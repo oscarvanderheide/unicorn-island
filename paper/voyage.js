@@ -37,7 +37,7 @@ export function voyage(S, ferry, over = null) {
   // the water, and comes up only when the other six are gold. Through it, and the island rises under the boat (Oscar: "it
   // doesnt rise next to us but underneath us. and we get sort of blasted upwards and then we land on the rainbow")
   const last = rings[6], OLD = { ...last.p }; let lastUp = 1;
-  const canBlast = () => !!over && !!S.shared.island && !S.shared.island.risen() && !!S.uni && !S.uni.away && !!S.shared.rainbow && !S.gear.wreck;
+  const canBlast = () => !!over && !!S.shared.island && !S.shared.island.risen() && !!S.uni && !S.uni.away && !!S.shared.rainbow;
 
   /* ---------------- the whale: a big paper card (cards3.js), rising out of the water ---------------- */
   const wp = along(.5, -8.5), whale = S.figure('walvis', CARDS3.walvis); whale.thing = true; whale.x = wp.x; whale.z = wp.z; whale.face = ux >= 0 ? 1 : -1; whale.g.visible = false;

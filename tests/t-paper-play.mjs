@@ -737,20 +737,19 @@ export default async function (t) {
     { const r = (await t.ev(`__p.toy('voyage')`)).ringsAt[6]; await t.ev(`__p.sail(${r[0]}, ${r[1]})`); }
     ok(await until(`__p.toy('boot').mode === 'blast'`, 30), 'through the last ring: the water boils under the boat');
     ok(await until(`__p.toy('opkomst').rising || __p.toy('opkomst').risen`, 4), 'the island rises right under her'); await t.sleep(900); await t.shot('tmp-shots/y-blast-land.png');
-    ok(await until(`__p.toy('regenboog').landed === 1`, 8), 'up into the sky, and down onto the top of the rainbow'); ok((await b()).wreck, 'the boat broke');
+    ok(await until(`__p.toy('regenboog').landed === 1`, 8), 'up into the sky, and down onto the top of the rainbow'); ok(await until(`__p.toy('boot').lies === 'regenboog' && !__p.toy('boot').mode`, 4), 'the boat came down by the island\'s jetty');
     ok(await until(`__p.toy('regenboog').mode === null`, 8), 'she slides down it'); { const i = await t.ev('__p.info()'); ok(i.set === 'regenboog' && i.lift === 0, 'and stands on the rainbow island'); ok(Math.hypot(i.uni[0] - i.girl[0], i.uni[1] - i.girl[1]) < 6, 'her unicorn came down beside the rainbow'); }
-    // home again on her grown unicorn: from the island's jetty, swimming
-    { const pl = await t.ev(`__p.places('regenboog')`); await t.ev(`__p.placeAt(${pl.start[0]}, ${pl.start[1]})`); await t.sleep(800);
-      await t.ev(`__p.tap('zwemring-regenboog')`); ok(await until(`__p.toy('zwemmen').mode === 'swim'`, 8), 'a tap on the swim ring: on her unicorn\'s back into the sea'); await t.sleep(600); await t.shot('tmp-shots/y-swim-land.png');
-      const m = s0.moors[0]; await t.ev(`__p.call('zwemmen', 'goTo', ${m[0] + 4}, ${m[1] + 2})`); await t.ev(`__p.keys(['a'])`); ok(await until(`__p.toy('zwemmen').mode === null && __p.info().set === 'strand'`, 12), 'it swims her in to the beach\'s jetty, and out they climb'); await t.ev('__p.keys([])'); }
-    // a new story round mends the boat: then it is the ferry it was, to the risen island
-    await t.ev(`__p.gear({ wreck: false })`); await t.sleep(600); ok(!(await b()).wreck && (await b()).at === 0, 'mended, the boat lies at the beach\'s jetty again');
-    await t.ev(`__p.placeAt(${s0.stands[0][0] - 2.5}, ${s0.stands[0][1] + .3})`); await t.sleep(1500); await t.ev(`__p.tap('boot')`); ok(await until(`__p.toy('boot').mode === 'sail'`, 6), 'in the boat again');
-    await t.ev(`__p.sail(${v1.bottle[0]}, ${v1.bottle[1]})`); ok(await until(`__p.toy('voyage').fished`, 14), 'rowing up to the bottle: she fishes it out');
-    await t.ev(`__p.sail(${s0.moors[1][0]}, ${s0.moors[1][1]})`); ok(await until(`(() => { const q = __p.toy('boot'); return Math.hypot(q.boat[0] - ${s0.moors[1][0]}, q.boat[1] - ${s0.moors[1][1]}) < 9; })()`, 30), 'on to the island'); await t.sleep(1200); await t.shot('tmp-shots/y-island-low-land.png');
-    ok(await until(`__p.toy('boot').mode === null && __p.info().set === 'regenboog'`, 30), 'near the island\'s jetty it glides in, and out she steps');
+    // from the rainbow island to the village's own jetty, past the bottle
+    const sail = async (x, z, near, secs) => { await t.ev(`__p.sail(${x}, ${z})`); return until(`(() => { const q = __p.toy('boot'); return !q.mode || Math.hypot(q.boat[0] - ${x}, q.boat[1] - ${z}) < ${near}; })()`, secs); };
+    { const pl = await t.ev(`__p.places('regenboog')`); await t.ev(`__p.placeAt(${pl.start[0]}, ${pl.start[1]})`); await t.sleep(1200); }
+    await t.ev(`__p.tap('boot')`); ok(await until(`__p.toy('boot').mode === 'sail'`, 8), 'in the boat at the island\'s jetty');
+    await t.ev(`__p.sail(${v1.bottle[0]}, ${v1.bottle[1]})`); ok(await until(`__p.toy('voyage').fished`, 20), 'rowing up to the bottle: she fishes it out');
+    const st = await b(), dorp = st.moors[st.names.indexOf('dorp')]; ok(!!dorp && st.names.includes('wei') && st.names.includes('bos'), 'the village, the meadow and the forest have jetties too (' + st.names.join(', ') + ')');
+    for (const [x, z] of [[64, 56], [34, 56], [12, 36]]) await sail(x, z, 2, 40); await sail(dorp[0], dorp[1], 2, 40);   // (round the south of the beach, clear of the seal's rock: the bridges between the islands close the sea in between)
+    ok(await until(`__p.toy('boot').mode === null && __p.info().set === 'dorp'`, 20), 'on to the village: at its jetty it glides in, and out she steps'); await t.shot('tmp-shots/y-boat-dorp-land.png');
     const i1 = await t.ev('__p.info()'); ok(i1.lift === 0 && Math.hypot(i1.uni[0] - i1.girl[0], i1.uni[1] - i1.girl[1]) < 2.5, 'her unicorn came along');
-    await t.ev(`__p.tap('boot')`); ok(await until(`__p.toy('boot').mode === 'sail'`, 6), 'in again'); await t.ev(`__p.sail(${s0.moors[0][0]}, ${s0.moors[0][1]})`); ok(await until(`__p.toy('boot').mode === null && __p.info().set === 'strand'`, 40), 'and all the way back to the beach');
-    await t.ev(`__p.placeAt(${s0.stands[1][0]}, ${s0.stands[1][1]})`); await t.sleep(400); ok(await until(`__p.toy('boot').empty`, 3), 'she waits on the far jetty: the boat comes over by itself'); ok(await until(`__p.toy('boot').at === 1 && !__p.toy('boot').empty`, 25), 'and lies there for her');
+    // she waits at the meadow's jetty: the boat rows off, and comes in to her there; then home to the beach
+    { const w = st.stands[st.names.indexOf('wei')]; await t.ev(`__p.placeAt(${w[0]}, ${w[1]})`); await t.sleep(400); ok(await until(`__p.toy('boot').empty`, 4), 'she waits on the meadow\'s jetty: the boat goes to fetch her'); ok(await until(`__p.toy('boot').lies === 'wei' && !__p.toy('boot').empty`, 30), 'and comes in there for her'); }
+    await t.ev(`__p.tap('boot')`); ok(await until(`__p.toy('boot').mode === 'sail'`, 6), 'in again'); await sail(s0.moors[0][0], s0.moors[0][1], 2, 40); ok(await until(`__p.toy('boot').mode === null && __p.info().set === 'strand'`, 20), 'and all the way back to the beach');
   }
 }

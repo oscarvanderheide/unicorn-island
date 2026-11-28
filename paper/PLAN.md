@@ -185,18 +185,19 @@ islands (except the castle of course and maybe the snow island) should be reacha
 to enter land or depart to see with the unicorn".
 
 - **The last ring** (voyage.js) waits down in the water right over the sunk island, and comes up only when the other six are
-  gold. Through it: the water boils, the island rises fast right under the boat, and the boat is thrown high into the sky and
-  breaks into planks (boat.js). She does a somersault and comes down on the very top of the rainbow and slides down it; her
-  unicorn lands beside it. (Only with her unicorn along; without it the island rises beside the boat as before.)
+  gold. Through it: the water boils, the island rises fast right under the boat, and they are thrown high into the sky. She
+  does a somersault and comes down on the very top of the rainbow and slides down it; her unicorn lands beside it; the boat
+  tumbles over and splashes down by the island's jetty, where it lies for her (boat.js). (Only with her unicorn along;
+  without it the island rises beside the boat as before.)
 - **The rainbow** (wonders.js): no more being carried up one side. Little clouds rest on its left half; a tap and she hops up
   them to the top, and slides down the other side.
-- **The unicorn as boat** (swim.js): the boat is gone until a new story round. Every island but the castle's and the snow
-  island has a jetty of its own look (the village: white with blue posts and a lantern; the meadow: rustic, a box of flowers;
-  the forest: round logs, moss on the posts; the beach and the rainbow island: the jetties they had). A red and white swim ring
-  hangs at the end: a tap, and on her grown unicorn's back she goes into the sea, steered as the boat is, and swims in at any
-  other jetty. Not grown yet: the little one shakes its head at the water. On the rainbow island the fruit to grow it is right
-  there, so she is never stuck.
-- **A new story round** (paper.js goHome) mends the boat and puts the island back under the sea, to rise under her once more.
+- **Jetties everywhere** (jetty.js; Oscar, after trying the swimming unicorn: "kinda dumb ... keep the jetties at the other
+  islands we can then travel by boat"): every island but the castle's and the snow island has a jetty of its own look (the
+  village: white with blue posts and a lantern; the meadow: rustic, a box of flowers; the forest: round logs, moss on the
+  posts; the beach and the rainbow island: the jetties they had). The boat comes in at any of them; standing at the end of one
+  where the boat is not, it rows off and comes in to fetch her. Where it lies is kept in the save. The bridges close the sea
+  between the islands into parts: from the rainbow island to the village it goes round the south of the beach.
+- **A new story round** (paper.js goHome) puts the boat back at the beach and the island back under the sea, to rise under her once more.
 
 ## Every island its own (Oscar, 2026-11-27)
 

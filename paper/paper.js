@@ -851,7 +851,7 @@ function goHome() {
     for (const f of [girl, zus, uni]) { f.floatY = undefined; f.lift = 0; f.asleep = false; f.dozing = false; f.poseName = null; }
     // a new beginning: the story starts again; what she owns stays
     quest.stage = 'dream'; gear.grown = false; gear.wings = false; gear.feathers = []; gear.potion = false; gear.cycle = (gear.cycle || 0) + 1;
-    gear.island = false; gear.wreck = false;   // (the rainbow island goes down under the sea again, to rise under her boat once more, and the boat is mended: voyage.js, boat.js)
+    gear.island = false; gear.boat = 'strand';   // (the rainbow island goes down under the sea again, to rise under her boat once more, and the boat is back at the beach: voyage.js, boat.js)
     for (const k of ['magie', 'feest', 'poort-1', 'poort-2', 'poort-3', 'trap-gezien', 'kist-0', 'kist-1', 'kist-2']) purse.seen.delete(k);   // (the gates on the stair down again, the treasure chests full)
     uni.away = true; uni.g.visible = false; uni.busy = false; uni.become(FIGS.baby); zus.out = false; showCoins();
     [girl.x, girl.z] = home.beds[girl.kid]; girl.y = 0; standOn(home); camCut = true; fadeEl.style.opacity = 0; home.sleep(girl.kid); writeSave();
@@ -1416,7 +1416,7 @@ if (savesBtn) { if (ASK.has('set') || TESTING) savesBtn.hidden = true; savesBtn.
    times that are behind her). It plays in a save of its own, so the girls' saves are never touched. A point may do one
    thing more once it is there (`after`: the feast unfolding, the flight home). Text, not pictures: it is for Oscar */
 const FEATHERS3 = ['uil', 'meeuw', 'papegaai'], GATES = ['poort-1', 'poort-2', 'poort-3', 'trap-gezien'];
-const T0 = { potion: true }, T1 = { ...T0, hook: true, snorkel: true }, T2 = { ...T1, island: true, wreck: true }, T3 = { ...T2, grown: true }, T4 = { ...T3, wings: true };
+const T0 = { potion: true }, T1 = { ...T0, hook: true, snorkel: true }, T2 = { ...T1, island: true, boat: 'regenboog' }, T3 = { ...T2, grown: true }, T4 = { ...T3, wings: true };
 const STORY_POINTS = [
   ['The beginning', [
     ['The dream (a new game)', null],
@@ -1431,7 +1431,7 @@ const STORY_POINTS = [
     ['The beach: the boat and the seven rings', { stage: 'baby', gear: T1, at: ['boat'], seen: ['ei', 'uitgekomen'] }],
     ['Candy island, after the blast: the fruit', { stage: 'baby', gear: T2, at: ['regenboog', 'tree'], seen: ['ei', 'uitgekomen', 'eiland'] }]]],
   ['The big unicorn', [
-    ['Grown: swimming from the jetty', { stage: 'baby', gear: T3, at: ['regenboog', 'start'], seen: ['ei', 'uitgekomen', 'eiland'] }],
+    ['Grown: the boat to the other islands', { stage: 'baby', gear: T3, at: ['regenboog', 'start'], seen: ['ei', 'uitgekomen', 'eiland'] }],
     ['Three feathers: to the witch', { stage: 'baby', gear: { ...T3, feathers: FEATHERS3 }, at: ['bos', 'witch'], seen: ['ei', 'uitgekomen', 'eiland'] }],
     ['Wings: flying', { stage: 'baby', gear: T4, at: ['dorp', 'start'], seen: ['ei', 'uitgekomen', 'eiland'], coins: 40 }],
     ['The snow island', { stage: 'baby', gear: T4, at: ['sneeuw', 'start'], seen: ['ei', 'uitgekomen', 'eiland'], coins: 40 }]]],
@@ -1455,7 +1455,7 @@ function pointWhere(at) {
 function goToPoint(name, o) {
   saving = false;
   if (!o) store.del(slotKey('test'));
-  else store.set(slotKey('test'), JSON.stringify({ v: 1, who: girl.kid, stage: o.stage, gear: { snorkel: false, hook: false, potion: false, grown: false, wings: false, island: false, wreck: false, feathers: [], ...(o.gear || {}) },
+  else store.set(slotKey('test'), JSON.stringify({ v: 1, who: girl.kid, stage: o.stage, gear: { snorkel: false, hook: false, potion: false, grown: false, wings: false, island: false, boat: 'strand', feathers: [], ...(o.gear || {}) },
     coins: o.coins || 0, seen: o.seen || [], taken: [], own: [], on: {}, where: pointWhere(o.at), eve: o.eve || 0, t: Date.now(), point: name, after: o.after || null }));
   location.replace(location.href);
 }
