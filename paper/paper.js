@@ -313,7 +313,14 @@ function buildSet(def) {
     morning: () => { eveTarget = 0; skyIcon(false); },
     findEgg: (x, z) => { coins.reward('ei', x, 1, z); quest.stage = 'ei'; eggF.x = x; eggF.z = z; eggF.y = heightAt(x, z) ?? 0; eggF.hopV = 2.6; },   // the egg is hers: it hops along behind her
     eggAt: () => [eggF.x, eggF.z],
-    hatch: (x, z) => { coins.reward('uitgekomen', x, 1, z); quest.stage = 'baby'; eggShow = 0; uni.away = false; uni.x = x; uni.z = z; uni.y = heightAt(x, z) ?? 0; uni.hopV = 3.6; sfx.neigh(); confetti(x, uni.y + .9, z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 26, starGeo, 3); },   // the egg opens: from now on the unicorn is with her
+    eggHop: v => { if (!(eggF.hop > 0)) eggF.hopV = v; },
+    /** the egg goes into a nest at [x, y, z] (the world's measure), or (null) hops after her again */
+    eggInNest: p => { eggNest = p; if (!p) eggF.floatY = undefined; else eggF.hopV = 2.4; },
+    /** the egg glows (0 not at all, 1 brightly): warm in the dark before it hatches */
+    eggGlow: k => { const m = eggF.mat; if (k > 0) { if (m.emissiveMap !== m.map) { m.emissiveMap = m.map; m.needsUpdate = true; } m.emissive.set('#fff2c4'); m.emissiveIntensity = k * .7; } else if (m.emissiveMap) { m.emissive.set('#000000'); m.emissiveMap = null; m.emissiveIntensity = 1; m.needsUpdate = true; } },
+    /** how dark it is (0 day, 1 night) */
+    eve: () => eve,
+    hatch: (x, z) => { coins.reward('uitgekomen', x, 1, z); quest.stage = 'baby'; eggShow = 0; eggNest = null; eggF.floatY = undefined; uni.away = false; uni.x = x; uni.z = z; uni.y = heightAt(x, z) ?? 0; uni.hopV = 3.6; sfx.neigh(); confetti(x, uni.y + .9, z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 26, starGeo, 3); },   // the egg opens: from now on the unicorn is with her
     water: (h, pts, open = false) => { s.floors.push({ h, pts: pts.map(W), swim: true, open }); },   // light water: a floor only for somebody with a snorkel, and she swims on it (`open`: a bathing place, anyone may swim)
     offer: fn => { offers.push(fn); s.offers.push(fn); },   // something she holds that whoever she taps next may be given
     hand: () => { girl.g.updateMatrixWorld(true); return girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).hold); },   // where her two hands are, in the world: for what she carries
@@ -458,8 +465,9 @@ for (const f of [girl, uni]) tapTarget(f.g, () => tapFigure(f), baseTaps, baseSp
 /* the egg: once she has found it (quest.stage 'ei') it hops along behind her, as the unicorn will */
 const eggF = makeFigure('ei', EGG); eggF.g.visible = false; eggF.onTap = () => { eggF.hopV = 2.4; sfx.peep(); }; tapTarget(eggF.g, () => tapFigure(eggF), baseTaps, baseSpots);
 eggF.act = tick => { eggF.setFrame(eggShow); eggF.tilt = eggF.hop > 0 ? Math.sin(tick * 1.4) * .16 : 0; };
+let eggNest = null;   // [x, y, z]: the egg sits in the nest on the meadow's hill (hatch.js) instead of hopping after her
 function stepEgg(dt) {
-  const on = quest.stage === 'ei'; eggF.g.visible = on; eggF.follows = on; if (!on || playing) return;
+  const on = quest.stage === 'ei'; eggF.g.visible = on; eggF.follows = on && !eggNest; if (on && eggNest) { [eggF.x, eggF.floatY, eggF.z] = eggNest; eggF.y = eggNest[1]; return; } if (!on || playing) return;
   const dx = girl.x - eggF.x, dz = girl.z - eggF.z, d = Math.hypot(dx, dz); if (d < 1.25) return;
   const s = Math.min(3.1, (d - 1.0) * 3) * dt;
   if (move(eggF, dx / d * s, dz / d * s)) { if (!(eggF.hop > 0)) eggF.hopV = 2.3; if (Math.abs(dx) > .1) eggF.face = Math.sign(dx); }
@@ -1479,7 +1487,7 @@ const STORY_POINTS = [
     ['The egg found, in its cave', { stage: 'ei', at: ['hol', 'start'], seen: ['ei'] }],
     ['The witch, with the egg', { stage: 'ei', at: ['bos', 'witch'], seen: ['ei'] }],
     ['The potion: to the brambles', { stage: 'ei', gear: T0, at: ['dorp', 'thorns'], seen: ['ei'] }],
-    ['The meadow: the warm star hatches it', { stage: 'ei', gear: T0, at: ['wei', 'start'], seen: ['ei'] }]]],
+    ['The meadow: the egg to the nest on the hill', { stage: 'ei', gear: T0, at: ['wei', 'start'], seen: ['ei'] }]]],
   ['The little unicorn', [
     ['The unicorn is out', { stage: 'baby', gear: T0, at: ['wei', 'start'], seen: ['ei', 'uitgekomen'] }],
     ['The hook, in the cave behind the waterfall', { stage: 'baby', gear: T0, at: ['grot', 'start'], seen: ['ei', 'uitgekomen'] }],
@@ -1795,7 +1803,7 @@ window.__p = {
   info() { return { set: set.name, lift: girl.lift || 0, pose: girl.poseName, girl: [girl.x, girl.z, girl.y], uni: [uni.x, uni.z], eve, h: heightAt(girl.x, girl.z), ...Object.assign({}, ...sets.map(q => q.info ? q.info() : {})) }; },
   /** throw away what exists and build the set called `name` with its neighbours; gives how long that took */
   load(name) { loadWorld(name); return world.ms; },
-  dbg: { get set() { return set; }, scene, renderer, figures, camera },
+  dbg: { get set() { return set; }, scene, renderer, figures, camera, heightAt: (x, z) => heightAt(x, z) },
   /** what exists right now: to see that a set thrown away is really gone */
   count() { const all = k => sets.reduce((n, q) => n + q[k].length, 0); return { set: set.name, ms: world.ms, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs.length, newest: Math.max(...renderer.info.programs.map(p => p.id)), calls: stat.calls, taps: all('taps'), solids: all('solids'), trees: all('trees'), ground: all('ground'), figures: figures.length, things: scene.children.length }; },
   /** which of the set's named places she can walk to from where she starts: a flood over the floor in small steps, by the same rule as her walk */

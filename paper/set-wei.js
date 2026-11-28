@@ -1,4 +1,4 @@
-// The meadow: a wide, open island of flowers east of the village, over the bridge the brambles shut. Not a copy of the
+// The meadow: a wide, open island of flowers east of the village, over the bridge the pumpkin shuts. Not a copy of the
 // pixel game's meadow: it keeps the waterfall with its singing stones and the kite, and is otherwise made for paper.
 //   the windy hill   two steps of land in the north-west; on its top lies a kite. Run and it flies; up here the wind holds it
 //   the balloon      on its rope at the back, in the north-east (so it never stands between her and the camera): up she goes, and the camera goes back until the islands lie below
@@ -16,7 +16,8 @@ import { kite, balloon } from './toys.js';
 import { butterfly } from './critters.js';
 import { baker, painter, musician } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
-import { sheep, lamb, otter, star } from './critters2.js';
+import { sheep, lamb, otter } from './critters2.js';
+import { nest } from './hatch.js';
 import { befriend } from './companion.js';
 import { gift, SNORKEL } from './gear.js';
 import { scatter, goldGrass } from './flora.js';
@@ -97,7 +98,8 @@ export default {
     const herd = { schaap: sheep(S, 5.2, 5.1), schaap2: sheep(S, 7.5, 5.9, 'schaap2'), lam: befriend(S, lamb(S, 6.5, 4.4), { hop: 2.2, speed: 2.6, hello: () => S.sfx.peep() }),   /* the meadow's companion: it bounds along after her (companion.js) */ otter: otter(S, 21.6, -1.75, [[21.6, -1.75], [25.6, -1.9], [21.6, -4.3]], o => { if (!S.gear.snorkel && !S.playing()) { found++; present([o.x, .35, o.z], () => { S.gear.snorkel = true; S.coins.reward('snorkel', S.girl.x, S.girl.y + 1.1, S.girl.z); }); } }) };   // critters2.js
     herd.schaap2.f.face = -1;
     for (const [cx, cz] of [[-6.0, -5.2], [8.0, 6.6], [28.0, -2.0], [-1.2, 8.6]]) S.coinAt(cx, cz);   // coins lying about: on the hill's top, by the sheep, at the far end, in the south
-    herd.ster = star(S, [[-5.3, H_TOP + .22, -6.0], [-2.1, H_HILL + .22, -4.2], [1.5, H_GRASS + .22, 1.0]]);   // the warm star that hatches the egg: on the hill's top, then lower, then by the crossing
+    // the nest on the hill's top where the egg hatches, once the sun is put to bed (hatch.js); the castle's keep is far off to the east
+    herd.nest = nest(S, -5.2, H_TOP, -6.1, [53.6, 4.4, -7.2]);
     const benches = [bench(S, -3.0, H_HILL, -4.5), bench(S, 29.6, H_GRASS, -3.6)];
     const lamps = [[X[0] + 2.4, X[1] + 1.3], [17.3, -.4]].map(([x, z], n) => lantern(S, x, H_GRASS, z, n));
     const mills = [];   // (the toy windmills are the village's)
