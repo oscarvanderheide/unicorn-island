@@ -25,6 +25,7 @@ import kasteelzaal from './set-kasteelzaal.js';
 import kasteeltoren from './set-kasteeltoren.js';
 import schatkamer from './set-schatkamer.js';
 import kasteeltrap from './set-kasteeltrap.js';
+import { puzzel1 as kasteelpuzzel1, puzzel2 as kasteelpuzzel2, puzzel3 as kasteelpuzzel3 } from './set-kasteelpuzzel.js';
 import sneeuw from './set-sneeuw.js';
 import boomhut from './set-boomhut.js';
 import blokhut from './set-blokhut.js';
@@ -33,7 +34,7 @@ import { CARDS3 } from './cards3.js';
 import { openShop } from './shopui.js';
 import { PRICES } from './props.js';
 import { ORIGIN, WORLDS, SPREAD } from './lands.js';
-const SETS = { eiland, dorp, bos, huis, wei, strand, regenboog, kasteel, grot, hol, winkel, boomhut, blokhut, kasteelzaal, kasteeltoren, schatkamer, kasteeltrap, sneeuw };
+const SETS = { eiland, dorp, bos, huis, wei, strand, regenboog, kasteel, grot, hol, winkel, boomhut, blokhut, kasteelzaal, kasteeltoren, schatkamer, kasteeltrap, kasteelpuzzel1, kasteelpuzzel2, kasteelpuzzel3, sneeuw };
 
 // switches in the address, for measuring on a phone what costs what: ?fps shows a readout; ?shadows=0, ?dof=0 (no soft focus),
 // ?post=0 (no lens and film pass at all), ?dpr=1 (pixels per point; default the screen's, at most 2), ?bake=0 (every piece drawn on its own). Also ?who=fenna and ?wear=kroon,ballon.
@@ -322,6 +323,12 @@ function buildSet(def) {
     dry: (x, z) => { const f = floorAt(x, z); return !!f && !f.swim; },   // is there ground here (any island's, a jetty, a mountain), not water? (the boat keeps off it)
     land: (x, z) => s.floors.some(f => f.pts && !f.swim && f.h !== null && inPoly(f.pts, x, z)),   // is this spot (the world's measure) on this island's own ground (not a bridge, not the water)?
     where: () => set.name,   // the set she stands on now
+    /** a thing the finger can drag: obj's pieces call d.start(x, y), d.move(x, y), d.end(x, y) with the finger's place on the screen */
+    drag: (obj, d) => { obj.traverse(o => { if (o.isMesh) { o.userData.drag = d; drags.push(o); } }); },   // (d.start gives false when it will not be dragged now)
+    /** where on the screen a point of the world is ([x, y] in the page's pixels) */
+    onScreen: (x, y, z) => onScreen(x, y, z),
+    /** where the finger points, on the upright plane through `at` (a Vector3 in the world) that faces the camera */
+    fingerAt: (cx, cy, at) => { const r = canvas.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); const n = new THREE.Vector3(); camera.getWorldDirection(n); n.y = 0; n.normalize().negate(); return ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n, at), new THREE.Vector3()); },
     world: obj => { scene.add(obj); return obj; },
     dropFrom: (kind, x, z, top) => { const [wx, wz] = W([x, z]); dropFrom(kind, new THREE.Vector3(wx, heightAt(wx, wz) ?? 0, wz), top, 'leaf'); },   // something falls out of a tree here (the set's measure; top: how high)
     lying: kind => fallen.filter(o => o.kind === kind && !o.gone).length,   // how many of these lie about (or are held) just now
@@ -937,7 +944,7 @@ function giveWings() {
    camera wide and following, big paper wings beating. In the air a tap anywhere is only where to fly (no toys, no doors),
    over the water too, over the islands only. The same button lands: straight down where there is ground to stand on, or
    first to the nearest such ground. While flying it is the only button (Oscar, in the pixel game: one button to land) */
-const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 }, ALT = 3.6, OUTSIDE = new Set(['huis', 'hol', 'grot', 'winkel', 'boomhut', 'blokhut', 'kasteelzaal', 'kasteeltoren', 'schatkamer', 'kasteeltrap']);
+const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 }, ALT = 3.6, OUTSIDE = new Set(['huis', 'hol', 'grot', 'winkel', 'boomhut', 'blokhut', 'kasteelzaal', 'kasteeltoren', 'schatkamer', 'kasteeltrap', 'kasteelpuzzel1', 'kasteelpuzzel2', 'kasteelpuzzel3']);
 const flyBtn = document.getElementById('fly'); if (flyBtn) flyBtn.style.backgroundImage = `url(${wingIcon().toDataURL()})`;
 function bounds() { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const s of sets) if (!OUTSIDE.has(s.name) && s.box) { x0 = Math.min(x0, s.box[0]); z0 = Math.min(z0, s.box[1]); x1 = Math.max(x1, s.box[2]); z1 = Math.max(z1, s.box[3]); } return [x0 - 4, z0 - 4, x1 + 4, z1 + 4]; }
 const landable = (x, z) => { const fl = floorAt(x, z); return !!fl && !fl.swim && !OUTSIDE.has(fl.set.name) && free(x, z, fl.h); };
@@ -1207,15 +1214,22 @@ canvas.addEventListener('pointerdown', e => {
     return;
   }
   if (flight.on) { const p = groundPoint(e.clientX, e.clientY); if (p && !flight.landing) target = { x: p.x, z: p.z }; return; }   // in the air a tap is only where to fly
-  const hit = pickAt(e.clientX, e.clientY);
+  { const dh = dragPick(e.clientX, e.clientY); if (dh) { dragging = { id: e.pointerId, d: dh }; return; } }   // something to drag with the finger comes first (the castle's keys, to their gate)
+  const hit = pickAt(e.clientX, e.clientY);   // something to drag with the finger (the castle's keys, to their gate)
   if (hit && hit.object.userData.tap) { hit.object.userData.tap(hit); return; }   // (the hit goes along: a field of flowers is one piece and has to know which flower)
   const near = nearTap(e.clientX, e.clientY); if (near) { near.fn(); return; }
   if (hit) target = goTo(hit.point.x, hit.point.z);
   else { const p = groundPoint(e.clientX, e.clientY); if (p) target = goTo(p.x, p.z); }
   hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
 });
-canvas.addEventListener('pointermove', e => { if (hold && hold.id === e.pointerId) { hold.x = e.clientX; hold.y = e.clientY; } });
-const endHold = e => { if (hold && hold.id === e.pointerId) { if (playing) { hold.up = time; return; } if (performance.now() - hold.t > 220) target = null; hold = null; } };
+let dragging = null;
+const drags = [];   // the pieces of things that can be dragged (S.drag); each piece's userData.drag answers start / move / end
+/** a draggable thing under the finger that is willing to be dragged now (its start says so), or null */
+function dragPick(cx, cy) { const live = drags.filter(o => { let v = true; o.traverseAncestors(a => { if (!a.visible) v = false; }); return v && o.parent && o.parent.visible; }); if (!live.length) return null;
+  const r = canvas.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera);
+  for (const h of ray.intersectObjects(live, false)) { const d = h.object.userData.drag; if (d && d.start(cx, cy) !== false) return d; } return null; }
+canvas.addEventListener('pointermove', e => { if (dragging && dragging.id === e.pointerId) { dragging.d.move(e.clientX, e.clientY); return; } if (hold && hold.id === e.pointerId) { hold.x = e.clientX; hold.y = e.clientY; } });
+const endHold = e => { if (dragging && dragging.id === e.pointerId) { const d = dragging.d; dragging = null; d.end(e.clientX, e.clientY); return; } if (hold && hold.id === e.pointerId) { if (playing) { hold.up = time; return; } if (performance.now() - hold.t > 220) target = null; hold = null; } };
 canvas.addEventListener('pointerup', endHold); canvas.addEventListener('pointercancel', endHold);
 
 /* ---------------- day and evening ---------------- */
@@ -1460,6 +1474,8 @@ const STORY_POINTS = [
     ['The great hall', { stage: 'baby', gear: T4, at: ['kasteelzaal', 'start'], seen: ['ei', 'uitgekomen', 'eiland'], coins: 40 }],
     ['The treasure room', { stage: 'baby', gear: T4, at: ['schatkamer', 'start'], seen: ['ei', 'uitgekomen', 'eiland'], coins: 40 }],
     ['The stair, at the bottom', { stage: 'baby', gear: T4, at: ['kasteeltrap', 'start'], seen: ['ei', 'uitgekomen', 'eiland'], coins: 40 }],
+    ['A puzzle room: the paintings', { stage: 'baby', gear: T4, at: ['kasteelpuzzel1', 'start'], seen: ['ei', 'uitgekomen', 'eiland'], coins: 40 }],
+    ['The stair, with the first key', { stage: 'baby', gear: T4, at: ['kasteeltrap', 'start'], seen: ['ei', 'uitgekomen', 'eiland', 'sleutel-1'], coins: 40 }],
     ['The stair, its gates open', { stage: 'baby', gear: T4, at: ['kasteeltrap', 'start'], seen: ['ei', 'uitgekomen', 'eiland', ...GATES], coins: 40 }],
     ['The tower top: the magic', { stage: 'baby', gear: T4, at: ['kasteeltoren', 'start'], seen: ['ei', 'uitgekomen', 'eiland', ...GATES], coins: 40 }]]],
   ['The end', [

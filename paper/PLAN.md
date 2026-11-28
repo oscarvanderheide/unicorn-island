@@ -177,6 +177,31 @@ characters (the girls, the witch, the unicorn) dancing in the middle". So the ca
    to the camera, and cheers and claps on the beat; in the middle the girls, the witch and the unicorn dance. Freeze when the
    music stops, three dances, then the sleepy end as before.
 
+**Third version (Oscar, 2026-11-28, after playing it):** the courtyard "feels random"; the hall "small and besides the three
+characters not much to do. maybe lift the camera"; "the gold piles ... should be paper style. and when we interact we get
+coin"; the crown and the chests paper style too; on the stair "the stairs in front of the camera just disappear which makes
+it look weird. the puzzles are cramped. we should have like separate puzzle rooms and we get rewarded a key that we drag to
+the gate"; "at the top, we should have a nice view of the island. the outline ... does in no way resemble a unicorn"; both
+girls dancing, then asleep lying down, the unicorn flying (wings) them home, standing by the bed and walking out, "only then
+do they start the dream. make sure it doesnt feel rushed". So:
+
+- **The garden** (set-kasteel.js): one plan mirrored on the gate's axis: a round court with the golden ball, a long avenue
+  south, a cross avenue east-west, two box-hedged rose beds in rows, cones lining the avenue, the peacock's checkerboard lawn
+  west and the carousel east, cypresses in pairs.
+- **The hall**: a higher camera; a throne (she sits, a fanfare, the castle's people bow; it folds away at the feast); the
+  chandelier swings at a tap.
+- **The treasure room**: gold heaps of stepped gold card with paper coins, a coin a tap (five a heap each story round); paper
+  chests; the shop's paper crown, worn as part of her drawing while she twirls. The unicorn waits by the door.
+- **The stair**: a higher camera following her up, so no step folds away (one hanging right over her goes see-through). A
+  door on each landing to a puzzle room of its own (set-kasteelpuzzel.js: the paintings, the kitten, the shape box); the
+  puzzle gives a key in the gate's colour (castlekey.js), she carries it out and it is dragged with a finger to the lock (a
+  tap on the gate does it too). Keys are `sleutel-k` in the purse, so they survive the door.
+- **The top**: the first time up each round, a slow look from the castle's top over the garden and the sea; the stars draw
+  her whole body, from her own drawing.
+- **The ending**: slower everywhere (the feast unfolds in about eleven seconds, three dances of nine, a round of applause,
+  a sleepy part of sixteen seconds, a flight of twenty-four); the girls lie asleep on red cushions (kids.js napL/napR); the
+  wings beat on the flight; at home the unicorn stands by her bed, bends to her, and walks out before the dream begins.
+
 ## The island rises under the boat (Oscar, 2026-11-28)
 
 "how about this. it doesnt rise next to us but underneath us. and we get sort of blasted upwards and then we land on the
