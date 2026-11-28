@@ -203,6 +203,54 @@ do they start the dream. make sure it doesnt feel rushed". So:
   a sleepy part of sixteen seconds, a flight of twenty-four); the girls lie asleep on red cushions (kids.js napL/napR); the
   wings beat on the flight; at home the unicorn stands by her bed, bends to her, and walks out before the dream begins.
 
+## The story: a mama in the stars (Oscar, 2026-11-28; agreed, not built)
+
+Oscar: "the more i think about it the weaker the story feels ... there's no real purpose in going to the castle. no real
+problem to solve ... there's also really no purpose or change to the world when the unicorn grows. taking the rainbow apple
+from the tree on candy island and giving it to the unicorn is also ... a bit random". Of the ideas (looking for mama, bring
+the colour back, her party, friends who join) he picked this one: "yeah that sounds amazing".
+
+**The one want, from the first dream to the end: the baby unicorn misses her mama, and her mama is the unicorn in the
+stars.** Every step answers *why*, not only *how*. Picture-book models: Are You My Mother?, Owl Babies, Ponyo; Rupsje
+Nooitgenoeg for the growing. Nobody leaves at the end: the baby stays with the girls, her mama shines over their house.
+
+1. **The dream** (set-huis.js, `dream` in story.js): the night sky over the islands, and in it stars that make a unicorn.
+   She bends her head, one star slips loose and falls, glowing, down into the forest. That star is the egg (the pixel game
+   already had a `ster` egg). Then morning.
+2. **The egg's cave**: as now. The egg glows like the falling star did.
+3. **The hatching** (the warm star on the meadow): as now, and now it belongs: a star warms a star's egg. The first thing
+   the baby does is look up at the sky and call.
+4. **"Are you my mama?"**: on each island she runs to the wrong mama first: the dog in the village, the lamb on the meadow,
+   the fawn in the forest, the crab on the beach, the little dragon at the castle (the companions, `companion.js`), and
+   people too (the witch, grandma). Each one a funny little scene (the crab pinches, the lamb says baa, the dragon sneezes
+   a spark); then she looks up again. It gives every island's companion a part in the story.
+5. **Growing, one island at a time** (instead of the rainbow apple alone): she eats one thing on each island, something
+   that grows there (a carrot from the village's bed, an apple at the forest's picnic, the meadow's, the beach's, and last
+   the rainbow fruit), and after each she is a little bigger and her mane gains that island's colour. The rainbow tree
+   becomes **her mama's tree**: in the dream her mama eats from it, and it only fruits when the baby comes near. The last
+   fruit makes her big enough to ride. Growth is seen in the world, not only on her: flowers open where she has walked,
+   the animals turn to look at how big she has grown.
+6. **Wings**: as now (the three feathers, the witch brews them). She wants them to go up to the sky, to her mama.
+7. **The castle**: its tower top is the highest place in the world, the closest to the stars. That is why they fly there.
+   Hall, treasure room, stair and puzzles as now; they are the climb.
+8. **The top**: the stars she lights one by one are her mama. When the picture is whole it comes alive, and her mama comes
+   down the sky to her baby (the meeting is the moment of the game: slow, close, not rushed).
+9. **The feast**: a welcome for her mama, the guest of honour beside the king; she dances with the girls, the witch and the
+   baby in the ring.
+10. **Home**: mama and baby fly the sleeping girls home side by side. At the house mama goes back up to the sky; the baby
+    stays, stands by the bed and walks out. Through the bedroom window the star unicorn shines and winks.
+11. **The next round**: another star slips loose and falls: the new dream, the new egg.
+
+**Still to pick:**
+
+- The food per island (the carrot, the apple, the meadow's, the beach's, the rainbow fruit) and its colour; how many
+  sizes of the baby that means (each one drawn cards: the cost of this step).
+- Whether her growing also opens the world (Spyro, Yoshi: a horn that glows in dark places, big enough to jump a gap) in
+  place of some found tools, or only shows.
+- Where the unicorns of earlier rounds are: stars beside their mama in the sky, or living on the meadow.
+- Whether the star unicorn can be seen in the sky every evening (from the bedroom window, from the beach), so the want is
+  in view all the way through.
+
 ## The island rises under the boat (Oscar, 2026-11-28)
 
 "how about this. it doesnt rise next to us but underneath us. and we get sort of blasted upwards and then we land on the
