@@ -203,25 +203,55 @@ do they start the dream. make sure it doesnt feel rushed". So:
   a sleepy part of sixteen seconds, a flight of twenty-four); the girls lie asleep on red cushions (kids.js napL/napR); the
   wings beat on the flight; at home the unicorn stands by her bed, bends to her, and walks out before the dream begins.
 
-## The story, second take (Oscar, 2026-11-28; decided in part, not built)
+## The story, second take (Oscar, 2026-11-28; built the night of 28 to 29 November)
 
 Oscar: "the more i think about it the weaker the story feels ... there's no real purpose in going to the castle. no real
-problem to solve". A first draft (her mama is a unicorn in the stars, a star slips loose and is the egg; she grows on each
-island's food; the companions as wrong mamas) and a second agent's ideas were turned down. What stands:
+problem to solve". A first draft (a mama made of stars, growing on each island's food, the companions as wrong mamas) and
+a second agent's ideas were turned down. What he decided, and what was built that night (each a commit of its own):
 
-- **The baby unicorn stays a baby the whole game.** The girls love her, and the grown one takes up a lot of room in the
-  rooms. No more growing, so no rainbow fruit. The grown unicorn's drawing becomes **her mama**. **The baby can carry one
-  girl** (Oscar: "the baby unicorn can definitly carry one girl"): riding and, with the wings, flying are on the baby.
-- **The start stays as built**: the girls dream of the egg and of the unicorn hatching from it. Then they find the egg in
-  the cave.
-- **The bridge to the meadow gets a new, more creative blocker** (no longer brambles), and **the witch helps with a funny
-  potion** of three things: one is **a red mushroom with white dots**, found in the forest; one is **something that is
-  only found in the treehouse**; the third is still to pick.
-- **The hatching is still open**: not the shy star that hops away.
-- **After the hatching, a look at the sky**: the camera goes up to the stars and the castle's tower; the baby wags her
-  tail and makes it clear that that is where she wants to go. That is why the castle, and so she needs wings (the three
-  feathers and the witch, as built).
-- **Still open**: what the beach and the candy island are for now that she does not grow; whether her mama is at the castle (and the stars at the tower's top call her).
+- **The baby stays a baby the whole game** ("my girls like the baby unicorn"; the big one takes too much room in the rooms)
+  and **carries one girl** ("the baby unicorn can definitly carry one girl"): the ride button is her head from the moment
+  she hatches; the witch's wings are little wings on the baby (`figures.js` `babyWings`, `wingAt`, `seat`). No growing:
+  the rainbow fruit is just a fruit. Old saves where she had grown come back as the baby.
+- **The grown unicorn is her mama**: a figure of the stage (`paper.js` `mama`, `S.mama()`), shown only where a set says.
+- **The start as built**: the dream of the egg and the unicorn hatching, the egg's cave.
+- **The giant pumpkin** (his pick from the ideas): the witch's growing potion went wrong in the night and one of her
+  pumpkins, as big as a house, sits on the bridge to the meadow (`pumpkin.js`; the brambles are gone). Her **shrinking
+  potion** wants, as he asked, **the red mushroom with white dots** (the forest's clearing), **something only in the
+  treehouse** (the tiniest acorn, which the squirrel picks out of its store in the treehouse room) and grandma's smallest
+  button (`potion.js`, three new cards). What she finds flies into her row by the coins (it survives doors and saves); a
+  tap on the witch and in it goes. She brews, tastes, and her own hat shrinks to a thimble for a while (`story.js`, four
+  more witch frames). Poured over the pumpkin: it shrinks with a squeak and hops to the side of the bridge.
+- **The hatching: putting the sun to bed** (his pick): a nest on the meadow hill's top glows while the egg is still to be
+  brought; the egg hops in; by day a big paper sun with a sleepy face hangs over the sea behind the hill and three taps put
+  it to bed (the sky button works too); in the dark the egg glows, wobbles, cracks, and the baby is there (`hatch.js`).
+- **The look up** (his idea): then the camera looks out east with them, low, at the stars and the castle far off with a warm
+  light at the top of its keep; she wags, hops, tries to fly there and plops on her bottom. That is why the castle, and
+  why wings. Then morning.
+- **The feathers** (his yes to the episodes, `feathers.js`): on the beach the gull steals her ice cream and sits with it on
+  the red parasol by the cart; scared, it drops it and its feather. On the candy island the parrot plays back what she
+  drums on four candy drums; after three tunes its feather comes. The owl's is still a tap.
+- **The end** (his words: "at the top of the castle tower in the end we make the mama grown unicorn appear. she lands next
+  to us. then baby and moma take anna and fenna down for the feast and dancing"): when the stars' picture comes alive,
+  mama steps out of it and glides down to the tower beside her baby; they nuzzle; the sister comes up the stair; one girl
+  on each unicorn, they fly down to the feast. Mama stands beside the king and dances in the middle.
+- **Falling asleep is new** ("i dont like how right now there appear like red beds all of a sudden and the fallping asleep
+  is looking wierd ... we could even play with camera"): no cushions and no lying cards; the girls sit down at mama's
+  feet, lean on each other and fall asleep under her bent head, the baby close by, the ring nods off, and the camera rises
+  slowly from close and low up over the whole candle-lit hall. Then mama and the baby fly them home, one girl each; at home
+  both stand by the bed and walk out, and the dream comes.
+
+Tests: `tests/t-paper-story.mjs` (`ONLY=hatch|potion|feathers`), `tests/t-paper-ending.mjs` (`ONLY=tower|sleep`). Every
+story point in the `?test` book loads.
+
+**Not done yet, or to look at:**
+
+- The storyboard page from the evening shows the old star story; it is stale.
+- New cards were drawn in code that night (mushroom, acorn, button, the witch's tiny hat, the baby's folded wings, the sun's
+  face): worth a look on the sheets, and helpers may redraw them per STYLE.md.
+- The sky look's camera was tuned on the 750 x 313 phone picture: the castle sits at the left, partly behind a tree.
+- The dream is as built (Oscar: keep it); nothing in it points to the hill yet, only the nest's glow does.
+- Whether mama should stay somewhere in the world after the first round (now she is only at the castle's end).
 
 ## The island rises under the boat (Oscar, 2026-11-28)
 
