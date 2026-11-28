@@ -831,7 +831,7 @@ const closet = {
    coins and tools stay; the unicorn hatches and grows anew, and the castle sleeps again until the next time */
 let homeTrip = null;
 /** what a new story round forgets: the castle's puzzles, gates and keys, its chests and gold, the magic and the feast */
-const RESET_KEYS = ['magie', 'feest', 'poort-1', 'poort-2', 'poort-3', 'sleutel-1', 'sleutel-2', 'sleutel-3', 'trap-gezien', 'kist-0', 'kist-1', 'kist-2', 'goud-0', 'goud-1', 'goud-2', 'goud-3', 'goud-4', 'goud-5', 'goud-6', 'goud-7', 'goud-8', 'goud-9'];
+const RESET_KEYS = ['magie', 'feest', 'poort-1', 'poort-2', 'poort-3', 'sleutel-1', 'sleutel-2', 'sleutel-3', 'trap-gezien', 'toren-uitzicht', 'kist-0', 'kist-1', 'kist-2', 'goud-0', 'goud-1', 'goud-2', 'goud-3', 'goud-4', 'goud-5', 'goud-6', 'goud-7', 'goud-8', 'goud-9'];
 function goHome() {
   if (homeTrip) return; const castle = sets.find(q => q.name === 'kasteel'), dorp = sets.find(q => q.name === 'dorp'), home = sets.find(q => q.name === 'huis');
   if (!castle || !dorp || !home) return;

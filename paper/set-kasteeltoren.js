@@ -10,9 +10,14 @@ import { THREE, paper, slab, card, circlePts, PAPER, edgeMat, whiteEdge } from '
 import { cutout, FIGS } from './figures.js';
 
 const R = 3.2;
-/** the unicorn's head in stars, in the sky's own measure (x across, y up): horn, ear, mane, neck, chin, nose, and back to the horn */
-const DOTS = [[1.5, 5.6], [.75, 4.5], [.1, 4.75], [-.6, 4.2], [-1.5, 3.4], [-1.55, 2.2], [.25, 2.35], [1.7, 3.05], [1.35, 3.95]].map(([x, y]) => [x * 1.15, y * .8 - .35]);
-const NOTES = [523.3, 587.3, 659.3, 784, 880, 1046.5, 1174.7, 1318.5, 1568];
+/** the whole unicorn in stars (Oscar: the head outline "does in no way resemble a unicorn"): taken from her own drawing
+ *  (figures.js drawGrown, 280 x 284), so the picture that comes alive fits the lines. Round her: the horn's tip, her nose,
+ *  her chest, a front hoof, her belly, a back hoof, her rump, the tip of her tail, her back, her ear, and back to the horn.
+ *  In the sky's measure: facing left, as the picture does; PX is one drawing unit, the height a little squeezed */
+const PX = .023, SQ = .8, CX0 = .1, CY0 = 3.6;
+const sky = ([u, v]) => [CX0 - (u - 140) * PX, CY0 + (142 - v) * PX * SQ];
+const DOTS = [[238, 28], [264, 116], [214, 190], [196, 272], [150, 226], [112, 272], [80, 166], [22, 226], [140, 146], [190, 56]].map(sky);
+const NOTES = [523.3, 587.3, 659.3, 784, 880, 987.8, 1046.5, 1174.7, 1318.5, 1568];
 
 export default {
   name: 'kasteeltoren',
@@ -24,7 +29,7 @@ export default {
     for (let i = 0; i < 9; i++) { const a = Math.PI * (1.05 + i * .1), x = Math.cos(a) * (R - .15), z = Math.sin(a) * (R - .15), m = new THREE.Mesh(new THREE.BoxGeometry(.5, i % 2 ? .55 : .8, .3), P(i % 2 ? '#c4bccf' : '#d6d0de')); m.position.set(x, (i % 2 ? .55 : .8) / 2, z); m.rotation.y = -a + Math.PI / 2; m.castShadow = true; root.add(m); }
     root.add(slab([[-.55, R - .9], [.55, R - .9], [.55, R - .2], [-.55, R - .2]], .012, .01, P('#4a3f5c'), P('#4a3f5c')));   // the hatch to the stairs
     S.floor(0, circlePts(R - .25, 961, 40));
-    S.door('toren', [-R, R - .6, R, R + .3], [0, R - 1.3], [0, 1]);   // (down the hatch: the top of the stair, set-kasteeltrap.js)
+    S.door('toren', [-R, R - .6, R, R + .3], [0, R - 1.3], [0, 1], false, () => startView());   // (down the hatch: the top of the stair, set-kasteeltrap.js)
     S.door('feest', [90, 90, 91, 91], [0, R - 1.3], [0, 1]);   // (after the magic: straight to the hall, where the feast unfolds. Its zone is nowhere)
     // the night sky: a big dark card, a moon, little stars everywhere
     const SKY_Z = -R - 1.2;
@@ -43,21 +48,28 @@ export default {
       if (i !== next || done >= 0) { if (done < 0) { b.g.userData.wob = 1; sfx.peep(); } return; }
       sfx.note(NOTES[i]); b.glow.material.opacity = .6; S.confetti(...S.at([b.x, SKY_Z + .3]).flatMap((v, j) => j ? [b.y, v] : [v]), ['#fff3c4', '#ffe9a8'], 6, S.starGeo, 1.2);
       if (i > 0) lineTo(big[i - 1], b); next++;
-      if (next === big.length) { lineTo(big[big.length - 1], big[1]); done = 0; made++; } }, 'ster' + i));
+      if (next === big.length) { lineTo(big[big.length - 1], big[0]); done = 0; made++; } }, 'ster' + i));
     // the picture that comes alive: her unicorn's own drawing, glowing, filling the outline
     const tex = new THREE.CanvasTexture(cutout(FIGS.grown.w, FIGS.grown.h, c => FIGS.grown.draw(c, 0), PAPER, 1)); tex.colorSpace = THREE.SRGBColorSpace;
-    const alive = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6 * FIGS.grown.h / FIGS.grown.w), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false })); alive.position.set(.1, 2.75, SKY_Z + .02); alive.scale.y = .85; alive.scale.x = -1; root.add(alive);
+    const alive = new THREE.Mesh(new THREE.PlaneGeometry(FIGS.grown.w * PX, FIGS.grown.h * PX), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false })); alive.position.set(CX0, CY0 + (142 - FIGS.grown.h / 2) * PX * SQ, SKY_Z + .02); alive.scale.y = SQ; alive.scale.x = -1; root.add(alive);
     const shoot = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .06), lit('#fff8dc')); shoot.visible = false; root.add(shoot);
     const light = S.lamp(0, '#c8d0ff', 9, 1.3); light.position.set(0, 3, 0);
     // the magic: the camera goes back, the stars rain, then down to the feast
-    const magic = { look: S.at([0, SKY_Z + 1.5]), rate: .5, shot: { span: 13, tall: 10, rise: .1, riseTall: .16, ly: 2.2, dof: .2, range: 6, fx: 1, fz: 1, lag: 1 }, step() { } };
-    const look = { span: 10.5, tall: 8, rise: .1, riseTall: .16, ly: 1.5, dof: .25, range: 5 };
+    const magic = { look: S.at([0, SKY_Z + 1.5]), rate: .5, shot: { span: 14.5, tall: 11, rise: .1, riseTall: .16, ly: 3.2, dof: .2, range: 6, fx: 1, fz: 1, lag: 1 }, step() { } };
+    const look = { span: 13.5, tall: 10.8, rise: .1, riseTall: .16, ly: 2.9, dof: .25, range: 5 };   // (wide and looking up: the whole picture in the sky shows)
+    /* the view (Oscar: "when at the top, we should have a nice view of the island"): the first time up here each story round,
+       before the stars, the camera looks out from the top of the castle over its garden, the mountains round it and the sea,
+       turning slowly; then back to her, and night falls */
+    const view = { t: 0, look: [0, 0], rate: .6, shot: { span: 25, tall: 16, rise: .62, riseTall: .78, yaw: Math.PI - .45, ly: 0, dof: .08, range: 12, fx: 1, fz: 1, lag: 1 }, step(dt, inp) {
+      const t = view.t += dt, k = Math.min(1, t / 7); view.shot.yaw = Math.PI - .45 + k * .9; view.shot.span = 24 - k * 3;
+      if (t > 7.5 || (t > 1.5 && (inp.act || inp.x || inp.y))) { S.cut(); S.stopPlay(); S.night(); } } };
+    const startView = () => { const m = S.middle('kasteel'); if (!m || S.coins.had('toren-uitzicht')) return; S.coins.had('toren-uitzicht', true); view.t = 0; view.look = [m[0], m[1] + 2.6]; S.play(view); S.cut(); sfx.swish(2); };
 
     return {
       start: [0, R - 1.3], uni: [-1.0, R - 1.6],
       shadow: { follow: 20 },
       step({ dt, time }) {
-        if (first) { first = false; if (S.coins.had('magie')) { next = big.length; for (let i = 1; i < big.length; i++) lineTo(big[i - 1], big[i]); lineTo(big[big.length - 1], big[1]); for (const l of lines) l.t = 1; done = 99; } }   // (drawn before, in this save: the picture is there)
+        if (first) { first = false; if (S.coins.had('magie')) { next = big.length; for (let i = 1; i < big.length; i++) lineTo(big[i - 1], big[i]); lineTo(big[big.length - 1], big[0]); for (const l of lines) l.t = 1; done = 99; } }   // (drawn before, in this save: the picture is there)
         light.intensity += (1.6 - light.intensity) * Math.min(1, dt * 3);
         for (const [i, m] of twinkle.entries()) m.material.opacity = .55 + Math.sin(time * (1 + i % 4) + i) * .35;
         big.forEach((b, i) => { const want = i === next && done < 0 ? .4 + Math.sin(time * 5) * .25 : i < next || done >= 0 ? .3 : 0; b.glow.material.opacity += (want - b.glow.material.opacity) * Math.min(1, dt * 6); b.s.scale.setScalar(i === next && done < 0 ? 1.25 + Math.sin(time * 5) * .2 : 1);
@@ -74,7 +86,7 @@ export default {
           if (was < 6.4 && done >= 6.4) { S.coins.had('magie', true); S.shared.unfoldNext = true; S.coins.reward('magie-sterren', girl.x, girl.y + 1.4, girl.z); S.stopPlay(); S.through('feest'); } }   // (down to the hall, which wakes up: set-kasteelzaal.js)
         else alive.material.opacity = 0;
       },
-      toys: { toren: { state: () => ({ next, of: big.length, done: done >= 0, made, magic: S.coins.had('magie') }) } },
+      toys: { toren: { view: () => startView(), state: () => ({ next, of: big.length, done: done >= 0, made, magic: S.coins.had('magie') }) } },
       shots: [{ name: 'toren', ax: 0, az: 0, fx: .3, fy: .2, fz: .2, lag: 1, ...look }],
       spots: Object.fromEntries(big.map((b, i) => ['ster' + i, [b.x, b.y, SKY_Z + .05]])),
       places: { start: [0, R - 1.3], middle: [0, 0] },
