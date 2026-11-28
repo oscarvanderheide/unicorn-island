@@ -210,7 +210,8 @@ problem to solve". A first draft (her mama is a unicorn in the stars, a star sli
 island's food; the companions as wrong mamas) and a second agent's ideas were turned down. What stands:
 
 - **The baby unicorn stays a baby the whole game.** The girls love her, and the grown one takes up a lot of room in the
-  rooms. No more growing, so no rainbow fruit and no riding a big unicorn. The grown unicorn's drawing becomes **her mama**.
+  rooms. No more growing, so no rainbow fruit. The grown unicorn's drawing becomes **her mama**. **The baby can carry one
+  girl** (Oscar: "the baby unicorn can definitly carry one girl"): riding and, with the wings, flying are on the baby.
 - **The start stays as built**: the girls dream of the egg and of the unicorn hatching from it. Then they find the egg in
   the cave.
 - **The bridge to the meadow gets a new, more creative blocker** (no longer brambles), and **the witch helps with a funny
@@ -220,8 +221,7 @@ island's food; the companions as wrong mamas) and a second agent's ideas were tu
 - **After the hatching, a look at the sky**: the camera goes up to the stars and the castle's tower; the baby wags her
   tail and makes it clear that that is where she wants to go. That is why the castle, and so she needs wings (the three
   feathers and the witch, as built).
-- **Still open**: what the beach and the candy island are for now that she does not grow; how the girl gets to the castle
-  with a baby too small to carry her; whether her mama is at the castle (and the stars at the tower's top call her).
+- **Still open**: what the beach and the candy island are for now that she does not grow; whether her mama is at the castle (and the stars at the tower's top call her).
 
 ## The island rises under the boat (Oscar, 2026-11-28)
 
