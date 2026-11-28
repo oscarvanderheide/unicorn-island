@@ -188,8 +188,9 @@ do they start the dream. make sure it doesnt feel rushed". So:
 - **The garden** (set-kasteel.js): one plan mirrored on the gate's axis: a round court with the golden ball, a long avenue
   south, a cross avenue east-west, two box-hedged rose beds in rows, cones lining the avenue, the peacock's checkerboard lawn
   west and the carousel east, cypresses in pairs.
-- **The hall**: a higher camera; a throne (she sits, a fanfare, the castle's people bow; it folds away at the feast); the
-  chandelier swings at a tap.
+- **The hall**: a higher camera; the king on his throne (cards6.js `koning`, drawn sitting: a tap and he waves, laughs, dozes
+  off); her own little chair beside the dais (she sits, a fanfare, the king waves, the castle's people bow); at the feast the
+  throne stands at the head of the hall and he claps along and dozes off at the end; the chandelier swings at a tap.
 - **The treasure room**: gold heaps of stepped gold card with paper coins, a coin a tap (five a heap each story round); paper
   chests; the shop's paper crown, worn as part of her drawing while she twirls. The unicorn waits by the door.
 - **The stair**: a higher camera following her up, so no step folds away (one hanging right over her goes see-through). A

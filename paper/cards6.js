@@ -1,5 +1,5 @@
 // A sixth batch of paper cards (see STYLE.md): the people of the castle's entrance hall. A friendly little knight, a
-// jester and a court lady, each with a few funny moves to answer a tap. Cut by the same scissors as cards3.js and
+// jester, a court lady and the king on his throne, each with a few funny moves to answer a tap. Cut by the same scissors as cards3.js and
 // cards5.js (their helpers are copied here: those files are not this one's to change). All face right (the world flips
 // them). The sheet is cards6.html.
 import { E, S, C, U, P, piece, ink, line } from './cut.js';
@@ -250,6 +250,63 @@ function drawJonkvrouw(g, f) {
   if (f === 2) { piece(g, k.heart, heart(cx + 64, 92, 12), 1); piece(g, k.pink2, heart(cx + 78, 60, 8), .8); }
 }
 
+
+/* ---------------- the king ---------------- */
+// a round, kind old king who sits on the hall's throne (the chair is the throne itself: he is drawn sitting): a red cape
+// with an ermine collar, a purple tunic over a round belly, a golden crown, a white beard and moustache, a sceptre.
+// 0 sits smiling; 1 waves, his hand up high; 2 laughs, his head back and his hand on his belly; 3 dozes, chin on his chest,
+// eyes shut, little z's rising
+const KING = { cape: '#C9433F', cape2: '#A8332F', tunic: '#9A7BD6', tunic2: '#7F62BE', ermine: '#FBF5EA', spot: '#33262E', gold: '#F2C65C', gold2: '#D9A43E', hose: '#6F5AA8', shoe: '#C9433F', beard: '#F4ECDC', beard2: '#E2D6C1', gem: '#E8505B', gem2: '#5F86B0', zz: '#BFD6EE' };
+function kingHead(g, x, y, rot, f) {
+  const k = KING;
+  head(g, x, y, rot, { skin: ROSE, r: 38, eyes: f === 3 ? 'shut' : f === 2 ? 'glad' : 'open', mouth: f === 2 ? 'grin' : 'smile', ear: true,
+    back: (gg, r) => { piece(g, k.beard, E(-r * .7, 8, 14, 20), .5); },
+    top: (gg, r) => {
+      piece(g, k.beard, U(E(-30, -2, 11, 18), E(36, -4, 7, 10)), .4);   // white hair over his ears
+      const crown = P([[-30, -26], [-36, -66], [-18, -46], [-2, -74], [14, -48], [30, -66], [30, -26]]);
+      piece(g, k.gold, crown, .8);
+      within(g, crown, () => { g.fillStyle = k.gold2; g.fillRect(-40, -34, 80, 8); });
+      ink(g, k.gem, E(-2, -46, 4.5, 4.5)); ink(g, k.gem2, U(E(-20, -40, 3.4, 3.4), E(16, -40, 3.4, 3.4)));
+      for (const [a, b] of [[-36, -66], [-2, -74], [30, -66]]) piece(g, k.ermine, E(a, b, 4.2, 4.2), .3);
+    },
+    front: () => {
+      // a big soft beard under his mouth, and a moustache over it
+      const beard = S([[-10, 22], [12, 30], [44, 22], [44, 42], [30, 66], [10, 70], [-4, 56], [-14, 36]]);
+      piece(g, k.beard, beard, .6);
+      within(g, beard, () => { g.strokeStyle = k.beard2; g.lineWidth = 2; for (const t of [0, 1, 2]) { g.beginPath(); g.moveTo(4 + t * 12, 38); g.quadraticCurveTo(8 + t * 12, 52, 6 + t * 10, 62); g.stroke(); } });
+      piece(g, k.beard, U(E(8, 22, 11, 5.5, -.2), E(28, 21, 11, 5.5, .2)), .5);
+    } });
+}
+function drawKoning(g, f) {
+  const k = KING, cx = 104;
+  // the cape, behind everything, falling over the seat
+  const cape = S([[cx - 46, 112], [cx + 22, 112], [cx + 30, 196], [cx + 4, 258], [cx - 60, 262], [cx - 70, 196]]);
+  piece(g, k.cape, cape);
+  within(g, cape, () => { g.fillStyle = k.ermine; g.fillRect(0, 246, 300, 20); g.fillStyle = k.spot; for (let x = cx - 64; x < cx + 10; x += 14) { g.beginPath(); E(x, 254, 2.2, 3.4)(g); g.fill(); } });
+  // the far arm on the throne's arm, the sceptre in its hand
+  const fh = [cx - 50, 186];
+  piece(g, k.gold, C(fh[0] + 2, fh[1] + 8, fh[0] + 14, fh[1] - 70, 4.5), .6); piece(g, k.gold, E(fh[0] + 15, fh[1] - 76, 9, 9), .7); ink(g, k.gem, E(fh[0] + 15, fh[1] - 76, 4, 4));
+  arm(g, k.cape2, ROSE[1], [cx - 26, 132], [cx - 48, 160], fh, 11, 9.5);
+  // sitting: the thighs forward, the shins hanging down, the feet just off the floor
+  leg(g, k.tunic2, k.shoe, [cx - 4, 214], [cx + 34, 220], [cx + 36, 272], 13);
+  const body = E(cx + 4, 176, 46, 50);
+  piece(g, k.tunic, body);
+  within(g, body, () => { g.fillStyle = k.tunic2; g.beginPath(); E(cx + 30, 200, 20, 26)(g); g.fill(); g.fillStyle = k.gold; g.fillRect(0, 196, 300, 9); });
+  piece(g, k.gold, round([[cx + 16, 193], [cx + 32, 193], [cx + 32, 208], [cx + 16, 208]], 3), .4);
+  leg(g, k.hose, k.shoe, [cx + 6, 218], [cx + 44, 224], [cx + 46, 276], 13);
+  // the ermine collar
+  const collar = U(C(cx - 38, 124, cx + 30, 122, 13));
+  piece(g, k.ermine, collar, .6);
+  within(g, collar, () => { g.fillStyle = k.spot; for (let x = cx - 32; x < cx + 30; x += 13) { g.beginPath(); E(x, 124 + (x % 2) * 2, 2, 3)(g); g.fill(); } });
+  // the near arm: on his belly, waving high, patting his belly as he laughs, folded as he dozes
+  const near = f === 1 ? [[cx + 22, 132], [cx + 52, 112], [cx + 62, 76]] : f === 2 ? [[cx + 22, 132], [cx + 48, 158], [cx + 34, 186]] : f === 3 ? [[cx + 22, 134], [cx + 40, 166], [cx + 18, 184]] : [[cx + 22, 132], [cx + 44, 162], [cx + 32, 188]];
+  arm(g, k.cape, ROSE[0], ...near, 11, 9.5);
+  kingHead(g, cx + 6, 90 + (f === 3 ? 10 : 0), f === 2 ? -.24 : f === 3 ? .32 : 0, f);   // (the head after the arm: his beard falls over it)
+  if (f === 1) sparkles(g, k.gold, [[cx + 84, 64, 7], [cx + 76, 40, 5]]);
+  if (f === 2) sparkles(g, k.gold, [[cx + 72, 40, 7], [cx - 44, 50, 6], [cx + 84, 90, 5]]);
+  if (f === 3) for (const [x, y, s2] of [[cx + 56, 56, 1], [cx + 72, 34, .8], [cx + 86, 16, .6]]) piece(g, k.zz, P([[x - 8 * s2, y - 8 * s2], [x + 8 * s2, y - 8 * s2], [x + 8 * s2, y - 4 * s2], [x - 2 * s2, y + 4 * s2], [x + 8 * s2, y + 4 * s2], [x + 8 * s2, y + 8 * s2], [x - 8 * s2, y + 8 * s2], [x - 8 * s2, y + 4 * s2], [x + 2 * s2, y - 4 * s2], [x - 8 * s2, y - 4 * s2]]), .4);
+}
+
 /** a drawing moved on its card (room round it for the backing card) */
 const moved = (fn, dx, dy) => (g, f) => { g.save(); g.translate(dx, dy); fn(g, f); g.restore(); };
 
@@ -257,4 +314,5 @@ export const CARDS6 = {
   ridder: { w: 244, h: 318, draw: moved(drawRidder, 10, 16), frames: 4, size: 1.6, does: ['stand', 'salute', 'clang', 'bow'] },
   nar: { w: 236, h: 314, draw: moved(drawNar, 0, 12), frames: 4, size: 1.45, does: ['stand', 'juggle', 'handstand', 'bow'] },
   jonkvrouw: { w: 200, h: 338, draw: moved(drawJonkvrouw, 0, 8), frames: 4, size: 1.6, does: ['stand', 'curtsy', 'kiss', 'laugh'] },
+  koning: { w: 230, h: 300, draw: moved(drawKoning, 6, 6), frames: 4, size: 1.7, does: ['sit', 'wave', 'laugh', 'doze'] },   // (drawn sitting: he sits on the throne)
 };

@@ -62,9 +62,12 @@ export default {
     // back from the tower's top, after the magic: a cut straight to here, and the hall unfolds (the door's zone is nowhere: only S.through gets here)
     S.door('feest', [-90, -90, -89, -89], [-.3, 1.35], [0, -1], false, () => { girl.lift = 0; girl.poseName = null; if (S.shared.unfoldNext && unfolding < 0) { S.shared.unfoldNext = false; unfold(); } });
 
-    /* ---------------- the throne, on its dais in the back right: a tap, she climbs up and sits; a fanfare, and the castle's
-       people turn to her and bow (at the feast it folds away for the tables) ---------------- */
-    const TX = 2.75, TZ0 = -D / 2 + .7, throne = new THREE.Group(); throne.position.set(TX, 0, TZ0); root.add(throne);
+    /* ---------------- the king on his throne, on a dais in the back right (Oscar: "lets also have a king on a chair"). A
+       tap on him: he waves; again: he laughs; again: he dozes off, little z's, until the next tap wakes him. Beside the dais
+       her own little chair: a tap, she climbs up and sits; a fanfare, the king waves to her, and the castle's people turn to
+       her and bow. At the feast the throne stands at the head of the hall between the two tables, and he watches the dance
+       (clapping, laughing) and dozes off with everybody at the end ---------------- */
+    const TX = 2.75, TZ0 = -D / 2 + .7, throne = new THREE.Group(); throne.position.set(TX, 0, TZ0); throne.userData.live = true; root.add(throne);   // (live: it moves to the head of the hall at the feast)
     { const add = (m, x, y, z) => { m.position.set(x, y, z); throne.add(m); return m; };
       add(box(1.9, .14, 1.2, '#d9c3a8'), 0, .07, .1); add(box(1.4, .14, .95, '#e8d5b0'), 0, .21, .05);
       add(box(.9, .42, .7, '#c9433f'), 0, .49, 0); add(box(.96, .1, .76, GOLD), 0, .73, 0);
@@ -72,18 +75,29 @@ export default {
       add(card([[-.5, 0], [.5, 0], [.5, 1.3], [.3, 1.5], [0, 1.75], [-.3, 1.5], [-.5, 1.3]], .08, P(GOLD), P(GOLD2)), 0, .7, -.36);
       add(card([[-.36, 0], [.36, 0], [.36, 1.05], [0, 1.3], [-.36, 1.05]], .04, P('#c9433f')), 0, .82, -.3);
       add(card([[-.13, 0], [-.16, .2], [-.07, .11], [0, .26], [.07, .11], [.16, .2], [.13, 0]], .03, P('#f2c65c')), 0, 2.28, -.3); }
-    const throneWall = S.wall(TX, TZ0, .95, .62);
-    const [tx, tz] = S.at([TX, TZ0]); let sits = 0;
-    const sitToy = { look: [tx - 1.6, tz + 1.4], mode: 'on', t: 0, step(dt, inp) {
+    const throneWall = S.wall(TX, TZ0, .95, .62), FEAST_AT = [0, -D / 2 + .5];
+    const king = S.figure('koning', CARDS6.koning); king.face = -1; let kingHow = null, kingT = 0, kingTaps = 0, kingFrame = 0;
+    king.act = () => king.setFrame(kingFrame);
+    const kingDo = how => { kingHow = how; kingT = 0; if (how === 'wave') { sfx.hello(); king.hopV = 1.2; } if (how === 'laugh') { sfx.giggle(); king.hopV = 1.6; } if (how === 'doze') sfx.yawn ? sfx.yawn() : sfx.peep(); };
+    king.onTap = () => { if (dancing || sleepy >= 0) return; if (kingHow === 'doze') { kingHow = null; king.hopV = 2.4; sfx.hello(); return; } kingDo(['wave', 'laugh', 'doze'][kingTaps++ % 3]); };
+    // her own little chair beside the dais: red velvet, a golden back
+    const CX = TX - 1.4, CZ = TZ0 + .2, SEAT = .55, chair = new THREE.Group(); chair.position.set(CX, 0, CZ); chair.userData.live = true; root.add(chair);
+    { const add = (m, x, y, z) => { m.position.set(x, y, z); chair.add(m); return m; };
+      add(box(.55, .4, .5, '#c9433f'), 0, .2, 0); add(box(.6, .08, .55, GOLD), 0, .44, 0); for (const lx of [-.24, .24]) add(box(.06, .1, .5, GOLD), lx, .54, 0);
+      add(card([[-.3, 0], [.3, 0], [.3, .7], [0, .88], [-.3, .7]], .05, P(GOLD), P(GOLD2)), 0, .4, -.24); add(card([[-.2, 0], [.2, 0], [.2, .5], [0, .62], [-.2, .5]], .03, P('#c9433f')), 0, .5, -.2); }
+    S.solid({ x: CX, z: CZ, r: .32 });
+    const [tx, tz] = S.at([CX, CZ]); let sits = 0;
+    const sitToy = { look: [tx - .5, tz + 1.3], mode: 'on', t: 0, step(dt, inp) {
       const q = sitToy; q.t += dt;
-      if (uni && !uni.away) { uni.busy = true; const [ux, uz] = S.at([TX - 1.5, TZ0 + 1.0]); uni.x += (ux - uni.x) * Math.min(1, dt * 3); uni.z += (uz - uni.z) * Math.min(1, dt * 3); uni.face = 1; }   // (her unicorn stands by the dais, not in front of it)
-      if (q.mode === 'on') { const k = Math.min(1, q.t / .45); girl.x = tx; girl.z = tz + 1.3 - .9 * k; girl.lift = .78 * k + Math.sin(k * Math.PI) * .3; girl.poseName = k > .6 ? 'sit' : null; girl.view = k > .6 ? 'front' : 'back';
-        if (k >= 1) { q.mode = 'sit'; q.t = 0; sits++; sfx.song('fanfare', 'trumpet'); S.coins.reward('troon', tx, 2.4, tz); S.confetti(tx, 2.0, tz, ['#f2c65c', '#fbf5ea', '#f4a6c4'], 18, S.starGeo, 2); for (const p of folk) if (!p.how) { p.how = 'homage'; p.t = 0; } } return; }
-      if (q.mode === 'sit') { girl.lift = .78; girl.poseName = 'sit'; girl.view = 'front'; girl.x = tx; girl.z = tz + .4;
+      if (uni && !uni.away) { uni.busy = true; const [ux, uz] = S.at([CX - 1.1, CZ + .9]); uni.x += (ux - uni.x) * Math.min(1, dt * 3); uni.z += (uz - uni.z) * Math.min(1, dt * 3); uni.face = 1; }   // (her unicorn stands by the dais, not in front of it)
+      if (q.mode === 'on') { const k = Math.min(1, q.t / .45); girl.x = tx; girl.z = tz + 1.0 - .8 * k; girl.lift = SEAT * k + Math.sin(k * Math.PI) * .3; girl.poseName = k > .6 ? 'sit' : null; girl.view = k > .6 ? 'front' : 'back';
+        if (k >= 1) { q.mode = 'sit'; q.t = 0; sits++; sfx.song('fanfare', 'trumpet'); S.coins.reward('troon', tx, 2.4, tz); S.confetti(tx, 1.8, tz, ['#f2c65c', '#fbf5ea', '#f4a6c4'], 18, S.starGeo, 2); kingDo('wave'); for (const p of folk) if (!p.how) { p.how = 'homage'; p.t = 0; } } return; }
+      if (q.mode === 'sit') { girl.lift = SEAT; girl.poseName = 'sit'; girl.view = 'front'; girl.x = tx; girl.z = tz + .2;
         if (q.t > .6 && (inp.act || inp.x || inp.y)) { q.mode = 'off'; q.t = 0; } return; }
-      const k = Math.min(1, q.t / .4); girl.z = tz + .4 + .9 * k; girl.lift = .78 * (1 - k) + Math.sin(k * Math.PI) * .25; girl.poseName = null; girl.view = 'front';
+      const k = Math.min(1, q.t / .4); girl.z = tz + .2 + .8 * k; girl.lift = SEAT * (1 - k) + Math.sin(k * Math.PI) * .25; girl.poseName = null; girl.view = 'front';
       if (k >= 1) { girl.lift = 0; S.stopPlay(); } } };
-    S.tap(throne, () => { if (S.playing() || feast.visible) return; S.walkThen(tx, tz + 1.3, () => { if (S.playing()) return; sitToy.mode = 'on'; sitToy.t = 0; S.play(sitToy); }, .5); }, 'troon');
+    S.tap(chair, () => { if (S.playing() || feast.visible) return; S.walkThen(tx, tz + 1.0, () => { if (S.playing()) return; sitToy.mode = 'on'; sitToy.t = 0; S.play(sitToy); }, .5); }, 'troon');
+    S.tap(throne, () => king.onTap(), 'koning');
 
     /* ---------------- the portraits: a tap swings one crooked, and back ---------------- */
     const paints = [FIGS.grown, ANIMALS2.draakje, ANIMALS2.pauw].map((spec, i) => {
@@ -159,7 +173,7 @@ export default {
     const food = FOOD.map(([n, spec], i) => { const f = S.figure('feest-' + n + i, spec); f.thing = true; f.g.visible = false; const x = [-3.1, -2.4, -1.7, -1.1, 1.3, 3.1][i]; [f.x, f.z] = S.at([x, TZ + .2]); f.floatY = f.y = .82; f.face = 1;
       const q = { f, x, gone: 0 }; f.onTap = () => { if (q.gone > 0 || dancing) return; S.walkThen(...S.at([x, TZ + .95]), () => { q.gone = 6; f.g.visible = false; sfx.munch(); girl.hopV = 2; S.confetti(f.x, 1.1, f.z, ['#f4a6c4', '#f2c65c', '#9ed9cf'], 8, S.starGeo, 1.6); }, .9); }; return q; });
     // everybody from the islands, behind the table and at its ends: [name, drawing, x, z, frame to stand in, frame to cheer in]
-    const GUESTS = [['bakker', PEOPLE.bakker, -2.7, -1.75, 2, 0], ['winkelier', PEOPLE.winkelier, -1.8, -1.75, 2, 0], ['heks', STORY.heks, -.9, -1.8, 3, 2], ['harpist', PEOPLE2.harpist, .9, -1.75, 0, 1],
+    const GUESTS = [['bakker', PEOPLE.bakker, -2.7, -1.75, 2, 0], ['winkelier', PEOPLE.winkelier, -1.8, -1.75, 2, 0], ['heks', STORY.heks, -1.2, -1.8, 3, 2], ['harpist', PEOPLE2.harpist, 1.2, -1.75, 0, 1],
       ['schilder', PEOPLE.schilder, 1.8, -1.75, 3, 0], ['ijsverkoper', CARDS3.ijsverkoper, 2.7, -1.75, 3, 0], ['fluitist', PEOPLE2.fluitist, -3.7, -1.0, 0, 1], ['trompetter', PEOPLE2.trompetter, 3.75, -1.1, 0, 1],
       ['gitarist', PEOPLE2.gitarist, -3.9, .2, 0, 1], ['suikerspin', CARDS3.suikerspin, 3.95, -.1, 2, 1], ['kind', CARDS3.kind, -1.4, .35, 3, 0], ['muzikant', PEOPLE.muzikant, 1.9, .5, 0, 1],
       ['hond', ANIMALS.hond, -2.2, .95, 0, 0], ['pauw', ANIMALS2.pauw, 3.1, 1.05, 0, 0], ['draakje', ANIMALS2.draakje, 1.2, 1.25, 0, 0], ['lam', ANIMALS2.lam, -1.7, 1.75, 0, 0], ['alpaca', CARDS3.alpaca, -3.3, 1.4, 0, 3], ['eend', ANIMALS.eend, 3.6, 1.85, 0, 0]];
@@ -216,7 +230,19 @@ export default {
         for (const q of paints) { q.sw = Math.max(0, q.sw - dt * .7); q.g.rotation.z = Math.sin(q.sw * 14) * q.sw * .35; }
         stepFolk(dt, time);
         for (const w of tableWalls) w[2] = feast.visible && table.scale.y > .5 ? 1.35 : 0;
-        throne.visible = !feast.visible; throneWall[2] = feast.visible ? 0 : .95;
+        // the throne: in the back right by day, at the head of the hall at the feast; the king on its seat; her chair only by day
+        { const [bx, bz] = feast.visible ? FEAST_AT : [TX, TZ0], [wx, wz] = S.at([bx, bz]); throne.position.set(bx, 0, bz); throne.scale.setScalar(feast.visible ? .9 : 1); throneWall[0] = wx; throneWall[1] = wz; throneWall[2] = feast.visible ? .85 : .95;
+          king.x = wx; king.z = wz + .16; king.floatY = king.y = (feast.visible ? .9 : 1) * .78 - .45; chair.visible = !feast.visible; }   // (the king's seat: where his card's hips are, a quarter up from its foot)
+        // what the king does: waves, laughs, dozes; at the feast he claps along to the dance and dozes off at the end
+        kingT += dt;
+        if (sleepy > 3) kingFrame = 3;
+        else if (dancing) kingFrame = frozen ? 0 : (Math.floor(time * 2.2) % 2 ? 1 : 2);
+        else if (bravo >= 0) kingFrame = Math.floor(time * 2.6) % 2 ? 1 : 2;
+        else if (kingHow === 'wave') { kingFrame = 1; if (kingT > 2) kingHow = null; }
+        else if (kingHow === 'laugh') { kingFrame = 2; if (Math.floor(kingT * 5) !== Math.floor((kingT - dt) * 5)) king.hopV = .9; if (kingT > 2.2) kingHow = null; }
+        else if (kingHow === 'doze') kingFrame = 3;
+        else kingFrame = 0;
+        if (kingHow === 'doze' && Math.floor(kingT / 1.6) !== Math.floor((kingT - dt) / 1.6)) S.confetti(king.x - .1, 2.0, king.z, ['#bfd6ee'], 1, S.starGeo, .4);
         // the unfolding: colour, the table, the garland, everybody popping up, one by one
         if (unfolding >= 0) { unfolding += dt; const u = unfolding;
           setAwake(Math.min(1, u / 3)); feast.visible = true; const tk = Math.min(1, Math.max(0, (u - 1.0) / 1.0)); table.scale.set(1, Math.max(.01, tk * (1 + Math.sin(tk * Math.PI) * .15)), 1); garland.scale.x = Math.max(.01, Math.min(1, (u - 2.0) / 1.2));
@@ -279,7 +305,7 @@ export default {
       toys: { zaal: { state: () => ({ door: doorOpen > .5, awake: awake(), unfolding: unfolding >= 0, dancing, frozen, round, sleepy: sleepy >= 0, dances, guests: guests.filter(q => q.f.g.visible).length, folk: folk.map(q => [q.n, q.taps, q.how]), gather: +gather.toFixed(2) }) } },
       shots: [{ ...roomShot('kasteelzaal', 9.4, 7.2), rise: .55, riseTall: .7, fx: .55 }],   // (from higher up: the hall's floor shows, Oscar: "maybe lift the camera a bit higher")
       spots: { door: [0, 1.2, -D / 2 + .1], paint0: [-3.5, 2.0, -D / 2 + .1], paint1: [-2.35, 2.0, -D / 2 + .1], paint2: [-1.2, 2.0, -D / 2 + .1], muziekdoos: [4.25, .7, 1.6] },
-      places: { throne: [TX, TZ0 + 1.3], start: [0, D / 2 - .95], door: [0, -D / 2 + 1.1], knight: [-.4, -1.1], jester: [.75, 1.1], lady: [-2.15, .5], musicbox: [3.6, 2.0] },
+      places: { throne: [CX, CZ + 1.0], start: [0, D / 2 - .95], door: [0, -D / 2 + 1.1], knight: [-.4, -1.1], jester: [.75, 1.1], lady: [-2.15, .5], musicbox: [3.6, 2.0] },
     };
   },
 };
