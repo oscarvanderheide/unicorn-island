@@ -830,15 +830,17 @@ const closet = {
    the picture dips again: they are in their beds, and the dream cloud comes: an egg. The story begins again: her clothes,
    coins and tools stay; the unicorn hatches and grows anew, and the castle sleeps again until the next time */
 let homeTrip = null;
+/** what a new story round forgets: the castle's puzzles, gates and keys, its chests and gold, the magic and the feast */
+const RESET_KEYS = ['magie', 'feest', 'poort-1', 'poort-2', 'poort-3', 'sleutel-1', 'sleutel-2', 'sleutel-3', 'trap-gezien', 'kist-0', 'kist-1', 'kist-2', 'goud-0', 'goud-1', 'goud-2', 'goud-3', 'goud-4', 'goud-5', 'goud-6', 'goud-7', 'goud-8', 'goud-9'];
 function goHome() {
   if (homeTrip) return; const castle = sets.find(q => q.name === 'kasteel'), dorp = sets.find(q => q.name === 'dorp'), home = sets.find(q => q.name === 'huis');
   if (!castle || !dorp || !home) return;
   fadeEl.style.transition = 'opacity .6s linear'; fadeEl.style.opacity = 1;
-  const door = dorp.spots.door || [dorp.ox, 0, dorp.oz], A = [castle.ox - 4, castle.oz + 6], B = [door[0], door[2] + 2.5], T = 17;
+  const door = dorp.spots.door || [dorp.ox, 0, dorp.oz], A = [castle.ox - 4, castle.oz + 6], B = [door[0], door[2] + 2.5], T = 24;   // (slow: Oscar, "make sure it doesnt feel rushed")
   homeTrip = { t: -.7, A, B };
   const trip = { look: A, rate: .7, shot: { span: 26, tall: 16, rise: .4, riseTall: .55, ly: 3, dof: .15, range: 7, fx: 1, fz: 1, lag: 1 }, step(dt) {
     const q = homeTrip; q.t += dt; if (q.t < 0) return;
-    if (!q.started) { q.started = true; fadeEl.style.opacity = 0; if (ride.on) dismount(true); eve = eveTarget = 1; skyIcon(true); uni.away = false; uni.g.visible = true; uni.become(FIGS.grownRide || FIGS.grown); zus.out = true; standOn(castle); camCut = true; sfx.whoosh(); }
+    if (!q.started) { q.started = true; fadeEl.style.opacity = 0; if (ride.on) dismount(true); eve = eveTarget = 1; skyIcon(true); uni.away = false; uni.g.visible = true; uni.become(FIGS.grownRide || FIGS.grown); uni.flapping = true; zus.out = true; standOn(castle); camCut = true; sfx.whoosh(); }   // (flapping: her big wings beat, as when she flies with her: stepFlight)
     const k = Math.min(1, q.t / T), e = k * k * (3 - 2 * k), x = A[0] + (B[0] - A[0]) * e, z = A[1] + (B[1] - A[1]) * e + Math.sin(k * Math.PI) * 6, alt = 2.2 + Math.sin(k * Math.PI) * 4.5 - k * 1.2, face = B[0] < A[0] ? -1 : 1;
     uni.x = x; uni.z = z; uni.floatY = uni.y = WATER_Y; uni.lift = alt - WATER_Y; uni.face = face; uni.view = 'side'; uni.busy = true;
     for (const [f, back] of [[girl, .08], [zus, .5]]) { f.x = x - face * back; f.z = z + .06 - back * .1; f.floatY = f.y = WATER_Y; f.lift = alt - WATER_Y + BACK; f.poseName = 'sit'; f.view = 'side'; f.face = face; f.asleep = true; f.dozing = true; f.g.visible = true; }
@@ -847,14 +849,32 @@ function goHome() {
     if (k >= 1 && !q.down) { q.down = true; fadeEl.style.opacity = 1; setTimeout(toBed, 700); }
   } };
   const toBed = () => {
-    stopPlay(); homeTrip = null; fadeEl.style.transition = 'opacity .13s linear';
-    for (const f of [girl, zus, uni]) { f.floatY = undefined; f.lift = 0; f.asleep = false; f.dozing = false; f.poseName = null; }
+    stopPlay(); homeTrip = null; fadeEl.style.transition = 'opacity 1.2s linear'; uni.flapping = false;
+    for (const f of [girl, zus, uni]) { f.floatY = undefined; f.lift = 0; f.asleep = false; f.dozing = false; f.poseName = null; f.lean = 0; }
     // a new beginning: the story starts again; what she owns stays
     quest.stage = 'dream'; gear.grown = false; gear.wings = false; gear.feathers = []; gear.potion = false; gear.cycle = (gear.cycle || 0) + 1;
     gear.island = false; gear.boat = 'strand';   // (the rainbow island goes down under the sea again, to rise under her boat once more, and the boat is back at the beach: voyage.js, boat.js)
-    for (const k of ['magie', 'feest', 'poort-1', 'poort-2', 'poort-3', 'trap-gezien', 'kist-0', 'kist-1', 'kist-2']) purse.seen.delete(k);   // (the gates on the stair down again, the treasure chests full)
-    uni.away = true; uni.g.visible = false; uni.busy = false; uni.become(FIGS.baby); zus.out = false; showCoins();
-    [girl.x, girl.z] = home.beds[girl.kid]; girl.y = 0; standOn(home); camCut = true; fadeEl.style.opacity = 0; home.sleep(girl.kid); writeSave();
+    for (const k of RESET_KEYS) purse.seen.delete(k);   // (the gates on the stair down again, the treasure chests full, the gold heaps whole)
+    zus.out = false; showCoins(); writeSave();
+    /* home, in the night: both asleep in their beds; her unicorn stands by her bed a while, then walks out of the room
+       (Oscar: "would also be nice if we see the unicorn in the house standing next to the bed ... and then walk out of the
+       house. only then do they start the dream"). Only then the dream cloud */
+    const b = home.beds[girl.kid], side = b[2] > 0 ? 1 : -1, by = home.bedY || 0, mid = [(home.beds.anna[0] + home.beds.fenna[0]) / 2, b[1]];
+    const lie = () => { girl.x = b[0]; girl.z = b[1]; girl.floatY = girl.y = by; girl.lift = home.lie; girl.lean = b[2]; girl.poseName = side > 0 ? 'bedL' : 'bedR'; girl.view = 'front'; girl.asleep = true; };
+    const stand = [b[0] + side * 1.05, b[1] + .95], out = [mid[0] + side * .3, b[1] + 3.9];
+    standOn(home); lie(); uni.away = false; uni.g.visible = true; uni.become(FIGS.grown); uni.busy = true; [uni.x, uni.z] = stand; uni.y = by; uni.face = -side; uni.view = 'side';
+    camCut = true; fadeEl.style.opacity = 0;
+    const scene = { t: 0, look: [(b[0] + mid[0]) / 2, b[1] + .4], rate: .5, shot: { span: 7.4, tall: 5.4, rise: .3, riseTall: .44, ly: .6, fx: 1, fz: 1, lag: 1 }, step(dt) {
+      const t = scene.t += dt; lie();
+      if (t < 4.6) { uni.face = -side; uni.view = 'side'; if (t > 2 && t - dt <= 2) { uni.lean = -side * .12; uni.hopV = .8; } if (t > 2.8) uni.lean *= Math.exp(-dt * 3); }   // (she stands by the bed, bends her head to her a moment)
+      else if (t < 5.4) { uni.lean = 0; uni.view = 'front'; }   // (turns round)
+      else { const dx = out[0] - uni.x, dz = out[1] - uni.z, d = Math.hypot(dx, dz);   // and walks slowly out at the front of the room
+        if (d > .05) { const st = Math.min(d, 1.05 * dt); uni.x += dx / d * st; uni.z += dz / d * st; uni.strolling = true; uni.dirX = dx / d; uni.dirZ = dz / d; uni.view = viewFor(uni); if (Math.abs(dx) > .1) uni.face = Math.sign(dx); }
+        else uni.strolling = false;
+        if (uni.z > b[1] + 2.9 && !scene.gone) { scene.gone = true; uni.strolling = false; uni.away = true; uni.g.visible = false; sfx.door(false); } }
+      if (scene.gone && t > (scene.goneAt ??= t) + 1.6) { stopPlay(); uni.busy = false; uni.strolling = false; uni.become(FIGS.baby); home.sleep(girl.kid); writeSave(); }
+    } };
+    uni.dirX = 0; uni.dirZ = 1; play(scene);
   };
   play(trip);
 }
@@ -930,7 +950,7 @@ function stepFlight(dt) {
   if (flight.on && flight.landing && want === 0) { target = null; [girl.x, girl.z] = flight.landAt; if (flight.alt < .05) { flight.on = false; flight.landing = false; flight.alt = 0; sfx.thud(); confetti(girl.x, girl.y + .2, girl.z, ['#d8c9a8', '#efe6d4'], 10, undefined, 1.6); } }
   if (flight.on) { const [x0, z0, x1, z1] = bounds(); girl.x = clamp(girl.x, x0, x1); girl.z = clamp(girl.z, z0, z1); }   // (in the air: over the islands only)
   // her wings: two big paper wings at the unicorn's shoulder, beating while she flies (folded on her side otherwise)
-  wingsG.visible = flight.alt > .15; if (wingsG.visible) { const beat = Math.sin(time * 7) * .55, [w0, w1] = wingsG.children;
+  wingsG.visible = flight.alt > .15 || !!uni.flapping; if (wingsG.visible) { const beat = Math.sin(time * (uni.flapping ? 4 : 7)) * .55, [w0, w1] = wingsG.children;
     if (uni.view === 'side') {   // from the side: both at her shoulder, one behind the other
       w0.position.x = w1.position.x = 0; w0.scale.x = w1.scale.x = 1; w0.rotation.z = .35 + beat; w1.rotation.z = .55 + beat * .8;
       wingsG.position.set((168 / 280 - .5) * (uni.W || uni.H * 280 / 284) * (uni.face || 1), (1 - 150 / 284) * uni.H, -.01); wingsG.scale.x = uni.face || 1; }
@@ -1571,7 +1591,7 @@ function frame(now) {
   stepFlight(dt); stepRide(dt); showRide(); showFly();
   {
     const dx = girl.x - uni.x, dz = girl.z - uni.z, d = Math.hypot(dx, dz);
-    uni.walking = false;
+    uni.walking = !!uni.strolling;   // (a scene may walk her somewhere itself: the house at the end of the story)
     uni.g.visible = !uni.away;
     if (ride.on) { uni.g.visible = true; uni.walking = ride.moving; }
     else if (uni.busy || uni.away) { /* a toy has the unicorn (the seesaw): it stays where the toy puts it; or it is not hatched yet */ }

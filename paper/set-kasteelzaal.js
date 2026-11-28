@@ -154,7 +154,7 @@ export default {
       const horn = new THREE.Mesh(new THREE.ConeGeometry(.32, .7, 16, 1, true), P(GOLD, { side: THREE.DoubleSide })); horn.position.set(.15, 1.05, -.05); horn.rotation.z = -.9; horn.castShadow = true; gram.add(horn);
       const disc = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .02, 18), P('#33262E')); disc.position.y = .74; disc.userData.live = true; gram.add(disc); gram.userData.disc = disc; }
     S.solid({ x: 4.25, z: 1.6, r: .35 });
-    let wasHere = false, ended = false, dancing = false, frozen = false, round = 0, dt0 = 0, song = null, sleepy = -1, dances = 0, gather = 0, plain = null;
+    let bravo = -1, wasHere = false, ended = false, dancing = false, frozen = false, round = 0, dt0 = 0, song = null, sleepy = -1, dances = 0, gather = 0, plain = null;
     const startRound = () => { round++; frozen = false; dt0 = 0; song = sfx.song('dans', 'guitar'); if (round > 1) { sfx.cheer(); S.confetti(...S.at(MID).flatMap((v, j) => j ? [2.2, v] : [v]), ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 18, S.starGeo, 2.4); } };
     const startDance = () => { dancing = true; round = 0; dances++; gather = 0; for (const r of ringers) { r.from = [r.f.x, r.f.z]; } witch.from = [witch.f.x, witch.f.z];
       for (const q of folk) { q.how = null; q.dx = 0; q.f.lean = 0; for (const b of balls) b.visible = false; heartM.visible = false; }
@@ -168,6 +168,9 @@ export default {
     { const ring = new THREE.Mesh(new THREE.TorusGeometry(.7, .04, 6, 24), P(GOLD)); ring.rotation.x = Math.PI / 2; ch.add(ring); const chain = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, 1, 4), P(GOLD2)); chain.position.y = .5; ch.add(chain);
       for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, c = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .16, 6), P('#fbf5ea')); c.position.set(Math.cos(a) * .7, .1, Math.sin(a) * .7); ch.add(c); const f = new THREE.Mesh(new THREE.SphereGeometry(.035, 6, 5), flame); f.scale.y = 1.6; f.position.set(Math.cos(a) * .7, .22, Math.sin(a) * .7); ch.add(f); } }
     const light = S.lamp(0, '#ffcf8a', 10, 1.3); light.position.set(0, 3.2, .2); let candles = 1;
+    // two red velvet cushions for the girls to sleep on, brought at the end (their heads lie on a red cushion of their own drawing too)
+    const NAP = .3, cushions = [-1, 1].map(s2 => { const c = new THREE.Mesh(new THREE.BoxGeometry(1.35, .12, .62), P('#b8433f')); c.castShadow = c.receiveShadow = true; c.position.set(MID[0] + s2 * .78, .06, MID[1] + .5); c.visible = false; root.add(c); return c; });
+    const sleepToy = { look: S.at([MID[0] + .4, MID[1] + .4]), rate: .7, shot: { span: 5.6, tall: 4.2, rise: .34, riseTall: .5, ly: .5, fx: 1, fz: 1, lag: 1, dof: .9, range: 2.2 }, step() { } };
 
     /* ---------------- waking: the pop-up unfolding, after the tower's magic ---------------- */
     const awake = () => had('magie');
@@ -190,19 +193,19 @@ export default {
         for (const w of tableWalls) w[2] = feast.visible && table.scale.y > .5 ? 1.35 : 0;
         // the unfolding: colour, the table, the garland, everybody popping up, one by one
         if (unfolding >= 0) { unfolding += dt; const u = unfolding;
-          setAwake(Math.min(1, u / 2)); feast.visible = true; const tk = Math.min(1, Math.max(0, (u - .6) / .6)); table.scale.set(1, Math.max(.01, tk * (1 + Math.sin(tk * Math.PI) * .15)), 1); garland.scale.x = Math.max(.01, Math.min(1, (u - 1.2) / .8));
-          guests.forEach((q, i) => { const at = 2 + i * .22; if (u > at && q.pop < 0) { q.pop = 0; q.f.g.visible = true; [q.f.x, q.f.z] = S.at(q.seat); q.f.hopV = 3; sfx.click(); S.confetti(q.f.x, 1.2, q.f.z, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 6, S.starGeo, 1.4); } });
-          if (u > 2 + guests.length * .22 + .3) food.forEach(q => { q.f.g.visible = q.gone <= 0; });
+          setAwake(Math.min(1, u / 3)); feast.visible = true; const tk = Math.min(1, Math.max(0, (u - 1.0) / 1.0)); table.scale.set(1, Math.max(.01, tk * (1 + Math.sin(tk * Math.PI) * .15)), 1); garland.scale.x = Math.max(.01, Math.min(1, (u - 2.0) / 1.2));
+          guests.forEach((q, i) => { const at = 3.4 + i * .42; if (u > at && q.pop < 0) { q.pop = 0; q.f.g.visible = true; [q.f.x, q.f.z] = S.at(q.seat); q.f.hopV = 3; sfx.click(); S.confetti(q.f.x, 1.2, q.f.z, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 6, S.starGeo, 1.4); } });
+          if (u > 3.4 + guests.length * .42 + .4) food.forEach(q => { q.f.g.visible = q.gone <= 0; });
           const z = S.zus(); if (z) { [z.x, z.z] = S.at([.7, 1.4]); z.face = -1; }
-          if (u > 2 + guests.length * .22 + 1.4) { unfolding = -1; mark('feest'); S.stopPlay(); sfx.chime(); } }
+          if (u > 3.4 + guests.length * .42 + 2.2) { unfolding = -1; mark('feest'); S.stopPlay(); sfx.chime(); } }
         else if (awake() && awakeK < 1 && !S.shared.unfoldNext) { setAwake(1); feast.visible = true; table.scale.y = 1; garland.scale.x = 1; for (const q of guests) q.f.g.visible = true; food.forEach(q => { q.f.g.visible = true; }); const z = S.zus(); if (z && S.where() === 'kasteelzaal') { z.out = true; [z.x, z.z] = S.at([.7, 1.4]); } }
         for (const q of food) if (q.gone > 0) { q.gone -= dt; if (q.gone <= 0 && !dancing) { q.f.g.visible = true; q.f.hopV = 1.2; } }
         // dance mode: the table folds away, everybody makes a ring and cheers, the girls, the witch and her unicorn dance in the middle
         const z = S.zus();
-        if (dancing) { dt0 += dt; gather = Math.min(1, gather + dt / 1.2); const g = ease(gather); gram.userData.disc.rotation.y += frozen ? 0 : dt * 4;
+        if (dancing) { dt0 += dt; gather = Math.min(1, gather + dt / 2.2); const g = ease(gather); gram.userData.disc.rotation.y += frozen ? 0 : dt * 4;
           table.scale.y = Math.max(.01, 1 - gather * 1.4); for (const q of food) q.f.g.visible = false;
-          if (!frozen && dt0 > 6.5) { frozen = true; dt0 = 0; if (song && song.stop) song.stop(); }
-          else if (frozen && dt0 > 2.4) { if (round >= 3) { dancing = false; frozen = false; sleepy = 0; if (uni) uni.busy = false; } else startRound(); }
+          if (!frozen && dt0 > 9) { frozen = true; dt0 = 0; if (song && song.stop) song.stop(); }
+          else if (frozen && dt0 > 2.8) { if (round >= 3) { dancing = false; frozen = false; bravo = 0; sfx.cheer(); S.confetti(...S.at(MID).flatMap((v, j) => j ? [2.4, v] : [v]), ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 30, S.starGeo, 2.8); } else startRound(); }
           // the ring: everybody walks to their place, then cheers on the beat (hops, sways), and freezes when the music stops
           for (const r of ringers) { const f = r.f; if (!f.g.visible && r.q) continue; const [tx, tz] = S.at(r.at); f.x = r.from[0] + (tx - r.from[0]) * g; f.z = r.from[1] + (tz - r.from[1]) * g; const [mx, mz] = S.at(MID);
             if (gather >= 1 && !frozen) { const b = (time * 2.2 + r.ph) % 1; if (b < dt * 2.2 && !(f.hop > 0)) f.hopV = 1.6 + (r.ph % 1) * 1.2; f.lean = Math.sin(time * 4.4 + r.ph * 6) * .1; f.face = Math.sign(mx - f.x) || 1; if (r.folk) r.folk.frame = Math.floor(time * 2.2 + r.ph) % 2 ? (r.folk.n === 'nar' ? 1 : r.folk.n === 'ridder' ? 1 : 3) : 0; }
@@ -219,13 +222,31 @@ export default {
         // her sister comes along to the feast, and goes home to bed when she leaves the castle (not when the unicorn flies them both)
         const here = S.where() === 'kasteelzaal'; if (z && wasHere && !here && !ended) { z.out = false; z.poseName = null; }
         if (wasHere && !here && dancing) { dancing = false; frozen = false; gather = 0; if (song && song.stop) song.stop(); if (uni) uni.busy = false; table.scale.y = 1;   // (she walked out in the middle of a dance: it stops, and everybody goes back to the table)
-          for (const q of guests) [q.f.x, q.f.z] = S.at(q.seat); for (const q of folk) { [q.f.x, q.f.z] = S.at(q.home); q.f.face = q.face; } } if (here && !wasHere) ended = false; wasHere = here;
-        // sleepy: the candles go low, the girls sit down and their eyes close; then home to bed
-        if (sleepy >= 0) { const was = sleepy; sleepy += dt; candles = Math.max(.25, 1 - sleepy / 4);
+          for (const q of guests) [q.f.x, q.f.z] = S.at(q.seat); for (const q of folk) { [q.f.x, q.f.z] = S.at(q.home); q.f.face = q.face; } } if (here && !wasHere) { ended = false; if (z && awake() && !S.shared.unfoldNext && unfolding < 0) { z.out = true; z.dozing = false; z.poseName = null; [z.x, z.z] = S.at([.7, 1.4]); z.face = -1; } } wasHere = here;
+        // the last dance done: the ring claps and cheers for them a while (the girls bow), and only then it gets sleepy
+        if (bravo >= 0) { const was = bravo; bravo += dt; const [mx] = S.at(MID);
+          for (const r of ringers) { if ((time * 2.6 + r.ph) % 1 < dt * 2.6) r.f.hopV = 1.2; r.f.face = Math.sign(mx - r.f.x) || 1; }
+          if (Math.floor(bravo / 1.1) !== Math.floor(was / 1.1)) sfx.clap();
+          if (was < .6 && bravo >= .6) { girl.poseName = null; girl.view = 'front'; girl.hopV = 2; if (z && z.out) { z.poseName = null; z.view = 'front'; z.hopV = 2; } }
+          if (was < 4 && bravo >= 4) { bravo = -1; sleepy = 0; } }
+        /* sleepy: the candles go low, a lullaby; the girls yawn and stretch, sit down, and lie down on two red cushions in the
+           middle and close their eyes. The camera comes close; her unicorn comes and stands by them. Then home (paper.js goHome).
+           Slow on purpose (Oscar: "make sure it doesnt feel rushed") */
+        if (sleepy >= 0) { const was = sleepy; sleepy += dt; candles = Math.max(.22, 1 - sleepy / 7);
+          const [gx0, gz0] = S.at([MID[0] - .15, MID[1] + .55]), [zx0, zz0] = S.at([MID[0] + .15, MID[1] + .55]);
           if (was < .3 && sleepy >= .3) { S.night(); sfx.song('twinkle', 'musicbox'); for (const r of ringers) r.f.lean = 0; witch.f.lean = 0; }
-          if (sleepy > 1) { girl.poseName = 'sit'; girl.view = 'front'; if (z && z.out) { z.poseName = 'sit'; z.view = 'front'; } }
-          if (sleepy > 3.2) { girl.asleep = true; if (z) z.dozing = true; for (const r of ringers) r.f.lean = Math.sin(time * .8 + r.ph) * .05; }
-          if (was < 6.5 && sleepy >= 6.5) { sleepy = -1; candles = 1; ended = true; table.scale.y = 1; for (const q of folk) { [q.f.x, q.f.z] = S.at(q.home); q.f.face = q.face; } S.ending(); } }
+          if (sleepy > 1.2 && sleepy < 3.2) { girl.view = 'front'; girl.poseName = 'up'; if (z && z.out) { z.view = 'front'; z.poseName = sleepy > 1.7 ? 'up' : null; } }   // (a big yawn and a stretch)
+          if (sleepy >= 3.2 && sleepy < 6) { girl.poseName = 'sit'; girl.view = 'front'; if (z && z.out) { z.poseName = 'sit'; z.view = 'front'; } }
+          if (was < 3.2 && sleepy >= 3.2) for (const c of cushions) c.visible = true;
+          if (sleepy >= 6) {   // lying down, eyes shut
+            girl.x = gx0; girl.z = gz0; girl.lift = NAP; girl.lean = Math.PI / 2; girl.poseName = 'napL'; girl.view = 'front'; girl.asleep = true;
+            if (z) { z.out = true; z.dozing = true; z.x = zx0; z.z = zz0; z.floatY = z.y = 0; z.lift = NAP; z.lean = -Math.PI / 2; z.poseName = 'napR'; z.view = 'front'; } }
+          if (was < 6 && sleepy >= 6) S.play(sleepToy);
+          { const [wx, wz] = S.at([MID[0] - 2.3, MID[1] - .55]), k = Math.min(1, dt * 1.2); if (sleepy > 1) { witch.f.x += (wx - witch.f.x) * k; witch.f.z += (wz - witch.f.z) * k; witch.f.face = 1; } }   // (the witch goes back to the ring: the girls have the middle)
+          if (sleepy > 6) for (const r of ringers) r.f.lean = Math.sin(time * .8 + r.ph) * .05;
+          // her unicorn comes over and stands by them, its head bent to them
+          if (uni && !uni.away && sleepy > 8.5) { uni.busy = true; const [ux, uz] = S.at([MID[0] + 1.9, MID[1] + .35]), d = Math.hypot(ux - uni.x, uz - uni.z); if (d > .05) { const st = Math.min(d, 1.1 * dt); uni.x += (ux - uni.x) / d * st; uni.z += (uz - uni.z) / d * st; uni.strolling = d > .1; uni.face = -1; } else { uni.strolling = false; uni.face = -1; uni.lean = sleepy > 11 ? Math.min(.14, (sleepy - 11) * .1) : 0; } }
+          if (was < 16 && sleepy >= 16) { sleepy = -1; candles = 1; ended = true; table.scale.y = 1; for (const c of cushions) c.visible = false; if (uni) { uni.strolling = false; uni.lean = 0; } for (const q of folk) { [q.f.x, q.f.z] = S.at(q.home); q.f.face = q.face; } S.ending(); } }
         light.intensity += ((candles * 2.1) - light.intensity) * Math.min(1, dt * 3); flame.emissiveIntensity = (1.2 + Math.sin(time * 11) * .15) * candles;
       },
       toys: { zaal: { state: () => ({ door: doorOpen > .5, awake: awake(), unfolding: unfolding >= 0, dancing, frozen, round, sleepy: sleepy >= 0, dances, guests: guests.filter(q => q.f.g.visible).length, folk: folk.map(q => [q.n, q.taps, q.how]), gather: +gather.toFixed(2) }) } },

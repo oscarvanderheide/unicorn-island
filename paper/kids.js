@@ -251,9 +251,9 @@ function kidFB(g, o, R, wear, eyes, back) {
    from the front and the card is laid on its side; 'bedL': the bed's mattress is to the drawing's left (the pillow lies
    there, under her head), 'bedR' the other way. Her blanket goes from her chin to past her toes. */
 const QUILT = { anna: ['#EF9FB8', '#F8C6D6'], fenna: ['#EFCB58', '#F7E29A'] };
-function pillow(g, o, cx, d) {
+function pillow(g, o, cx, d, col = '#FBF5EA') {
   const hy = o.headY, r = o.head, px = cx - d * r * .78;
-  piece(g, '#FBF5EA', S([[px - r * .62, hy - r * 1.45], [px + r * .62, hy - r * 1.5], [px + r * .7, hy], [px + r * .62, hy + r * 1.5], [px - r * .62, hy + r * 1.45], [px - r * .7, hy]]), .5);
+  piece(g, col, S([[px - r * .62, hy - r * 1.45], [px + r * .62, hy - r * 1.5], [px + r * .7, hy], [px + r * .62, hy + r * 1.5], [px - r * .62, hy + r * 1.45], [px - r * .7, hy]]), .5);
   line(g, 'rgba(120,100,90,.18)', 2, [[px - d * r * .3, hy - r * 1.1], [px - d * r * .42, hy], [px - d * r * .3, hy + r * 1.1]]);
 }
 function quilt(g, o, who, cx, d) {
@@ -276,7 +276,9 @@ function quilt(g, o, who, cx, d) {
 
 /** draw a sister: who 'anna' | 'fenna'; f is the walk drawing (1..WALK) when pose is 'walk' */
 export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = NONE, eyes = 'open' } = {}) {
-  const bed = pose === 'bedL' ? 1 : pose === 'bedR' ? -1 : 0;
+  const bed = pose === 'bedL' ? 1 : pose === 'bedR' ? -1 : 0, nap = pose === 'napL' ? 1 : pose === 'napR' ? -1 : 0;
+  // asleep on the castle's floor after the feast: as in bed, on a red velvet cushion, with no blanket
+  if (nap) { const o = KID[who], R = rig(o, 'front', 'stand', 0); pillow(g, o, R.cx, nap, '#C9433F'); kidFB(g, o, R, wear || NONE, eyes, false); return; }
   if (bed) { const o = KID[who], R = rig(o, 'front', 'stand', 0); pillow(g, o, R.cx, bed); kidFB(g, o, R, wear || NONE, eyes, false); quilt(g, o, who, R.cx, bed); return; }
   const o = KID[who], R = rig(o, view, pose, f);
   if (view === 'side') kidSide(g, o, R, wear || NONE, eyes); else kidFB(g, o, R, wear || NONE, eyes, view === 'back');
