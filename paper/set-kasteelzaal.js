@@ -62,6 +62,29 @@ export default {
     // back from the tower's top, after the magic: a cut straight to here, and the hall unfolds (the door's zone is nowhere: only S.through gets here)
     S.door('feest', [-90, -90, -89, -89], [-.3, 1.35], [0, -1], false, () => { girl.lift = 0; girl.poseName = null; if (S.shared.unfoldNext && unfolding < 0) { S.shared.unfoldNext = false; unfold(); } });
 
+    /* ---------------- the throne, on its dais in the back right: a tap, she climbs up and sits; a fanfare, and the castle's
+       people turn to her and bow (at the feast it folds away for the tables) ---------------- */
+    const TX = 2.75, TZ0 = -D / 2 + .7, throne = new THREE.Group(); throne.position.set(TX, 0, TZ0); root.add(throne);
+    { const add = (m, x, y, z) => { m.position.set(x, y, z); throne.add(m); return m; };
+      add(box(1.9, .14, 1.2, '#d9c3a8'), 0, .07, .1); add(box(1.4, .14, .95, '#e8d5b0'), 0, .21, .05);
+      add(box(.9, .42, .7, '#c9433f'), 0, .49, 0); add(box(.96, .1, .76, GOLD), 0, .73, 0);
+      for (const s2 of [-1, 1]) { add(box(.12, .35, .7, GOLD), s2 * .48, .9, 0); add(new THREE.Mesh(new THREE.SphereGeometry(.08, 10, 8), P('#f2c65c')), s2 * .48, 1.1, .3); }
+      add(card([[-.5, 0], [.5, 0], [.5, 1.3], [.3, 1.5], [0, 1.75], [-.3, 1.5], [-.5, 1.3]], .08, P(GOLD), P(GOLD2)), 0, .7, -.36);
+      add(card([[-.36, 0], [.36, 0], [.36, 1.05], [0, 1.3], [-.36, 1.05]], .04, P('#c9433f')), 0, .82, -.3);
+      add(card([[-.13, 0], [-.16, .2], [-.07, .11], [0, .26], [.07, .11], [.16, .2], [.13, 0]], .03, P('#f2c65c')), 0, 2.28, -.3); }
+    const throneWall = S.wall(TX, TZ0, .95, .62);
+    const [tx, tz] = S.at([TX, TZ0]); let sits = 0;
+    const sitToy = { look: [tx - 1.6, tz + 1.4], mode: 'on', t: 0, step(dt, inp) {
+      const q = sitToy; q.t += dt;
+      if (uni && !uni.away) { uni.busy = true; const [ux, uz] = S.at([TX - 1.5, TZ0 + 1.0]); uni.x += (ux - uni.x) * Math.min(1, dt * 3); uni.z += (uz - uni.z) * Math.min(1, dt * 3); uni.face = 1; }   // (her unicorn stands by the dais, not in front of it)
+      if (q.mode === 'on') { const k = Math.min(1, q.t / .45); girl.x = tx; girl.z = tz + 1.3 - .9 * k; girl.lift = .78 * k + Math.sin(k * Math.PI) * .3; girl.poseName = k > .6 ? 'sit' : null; girl.view = k > .6 ? 'front' : 'back';
+        if (k >= 1) { q.mode = 'sit'; q.t = 0; sits++; sfx.song('fanfare', 'trumpet'); S.coins.reward('troon', tx, 2.4, tz); S.confetti(tx, 2.0, tz, ['#f2c65c', '#fbf5ea', '#f4a6c4'], 18, S.starGeo, 2); for (const p of folk) if (!p.how) { p.how = 'homage'; p.t = 0; } } return; }
+      if (q.mode === 'sit') { girl.lift = .78; girl.poseName = 'sit'; girl.view = 'front'; girl.x = tx; girl.z = tz + .4;
+        if (q.t > .6 && (inp.act || inp.x || inp.y)) { q.mode = 'off'; q.t = 0; } return; }
+      const k = Math.min(1, q.t / .4); girl.z = tz + .4 + .9 * k; girl.lift = .78 * (1 - k) + Math.sin(k * Math.PI) * .25; girl.poseName = null; girl.view = 'front';
+      if (k >= 1) { girl.lift = 0; S.stopPlay(); } } };
+    S.tap(throne, () => { if (S.playing() || feast.visible) return; S.walkThen(tx, tz + 1.3, () => { if (S.playing()) return; sitToy.mode = 'on'; sitToy.t = 0; S.play(sitToy); }, .5); }, 'troon');
+
     /* ---------------- the portraits: a tap swings one crooked, and back ---------------- */
     const paints = [FIGS.grown, ANIMALS2.draakje, ANIMALS2.pauw].map((spec, i) => {
       const x = [-3.5, -2.35, -1.2][i], g = new THREE.Group(); g.position.set(x, 2.0, -D / 2 + .1); g.userData.live = true; root.add(g);
@@ -71,7 +94,7 @@ export default {
       const q = { g, sw: 0 }; S.tap(g, () => { q.sw = 1; sfx.click(); }, 'schilderij' + i); return q; });
 
     /* ---------------- the castle's people ---------------- */
-    const FOLK = [['ridder', -1.35, -1.55, 1], ['nar', 2.7, .1, -1], ['jonkvrouw', -3.1, .05, 1]];
+    const FOLK = [['ridder', -1.35, -1.55, 1], ['nar', 1.55, .75, -1], ['jonkvrouw', -3.1, .05, 1]];
     const folk = FOLK.map(([n, x, z, face]) => { const f = S.figure(n, CARDS6[n]); [f.x, f.z] = S.at([x, z]); f.face = face; f.floatY = f.y = 0;
       const q = { n, f, home: [x, z], face, taps: 0, how: null, t: 0, frame: 0, dx: 0 }; f.act = () => f.setFrame(q.frame); return q; });
     const [knight, jester, lady] = folk;
@@ -116,6 +139,7 @@ export default {
           heartM.visible = t > .3 && k < 1; heartM.position.set(f.x - ox + (girl.x - f.x) * k, 1.4 + Math.sin(k * Math.PI) * .5 + (girl.y + .9 - 1.4) * k, f.z - oz + (girl.z - f.z) * k + .1); heartM.scale.setScalar(1 + Math.sin(t * 9) * .15);
           if (k >= 1 && t - dt < 1.7) { girl.hopV = 2.8; sfx.chime(); S.confetti(girl.x, girl.y + 1.1, girl.z, ['#f4a6c4', '#f8dde4', '#e8505b'], 12, S.starGeo, 1.6); }
           if (t > 2.4) { q.how = null; heartM.visible = false; } }
+        else if (q.how === 'homage') { f.face = Math.sign(girl.x - f.x) || 1; q.frame = t > .5 && t < 2.2 ? (q.n === 'jonkvrouw' ? 1 : 3) : 0; if (t > .5 && t - dt <= .5) f.hopV = 1.2; if (t > 2.6) { q.how = null; f.face = q.face; } }
         else if (q.how === 'giggle') { q.frame = 3; f.lean = Math.sin(t * 14) * .05; if (t > 1.8) { q.how = null; f.lean = 0; } }
         if (!q.how) q.frame = 0;
         const [x, z] = S.at([q.home[0] + q.dx, q.home[1]]); f.x = x; f.z = z; }
@@ -167,7 +191,8 @@ export default {
     const flame = new THREE.MeshStandardMaterial({ color: '#ffd98a', emissive: '#ffb84d', emissiveIntensity: 1.4, roughness: .8 });
     { const ring = new THREE.Mesh(new THREE.TorusGeometry(.7, .04, 6, 24), P(GOLD)); ring.rotation.x = Math.PI / 2; ch.add(ring); const chain = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, 1, 4), P(GOLD2)); chain.position.y = .5; ch.add(chain);
       for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, c = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .16, 6), P('#fbf5ea')); c.position.set(Math.cos(a) * .7, .1, Math.sin(a) * .7); ch.add(c); const f = new THREE.Mesh(new THREE.SphereGeometry(.035, 6, 5), flame); f.scale.y = 1.6; f.position.set(Math.cos(a) * .7, .22, Math.sin(a) * .7); ch.add(f); } }
-    const light = S.lamp(0, '#ffcf8a', 10, 1.3); light.position.set(0, 3.2, .2); let candles = 1;
+    const light = S.lamp(0, '#ffcf8a', 10, 1.3); light.position.set(0, 3.2, .2); let candles = 1, swing = 0;
+    S.tap(ch, () => { swing = 1; sfx.jingle(); S.confetti(...S.at([0, .2]).flatMap((v, j) => j ? [3.3, v] : [v]), ['#ffd98a', '#fbf5ea'], 10, S.starGeo, 1.2); }, 'kroonluchter');
     // two red velvet cushions for the girls to sleep on, brought at the end (their heads lie on a red cushion of their own drawing too)
     const NAP = .3, cushions = [-1, 1].map(s2 => { const c = new THREE.Mesh(new THREE.BoxGeometry(1.35, .12, .62), P('#b8433f')); c.castShadow = c.receiveShadow = true; c.position.set(MID[0] + s2 * .78, .06, MID[1] + .5); c.visible = false; root.add(c); return c; });
     const sleepToy = { look: S.at([MID[0] + .4, MID[1] + .4]), rate: .7, shot: { span: 5.6, tall: 4.2, rise: .34, riseTall: .5, ly: .5, fx: 1, fz: 1, lag: 1, dof: .9, range: 2.2 }, step() { } };
@@ -191,6 +216,7 @@ export default {
         for (const q of paints) { q.sw = Math.max(0, q.sw - dt * .7); q.g.rotation.z = Math.sin(q.sw * 14) * q.sw * .35; }
         stepFolk(dt, time);
         for (const w of tableWalls) w[2] = feast.visible && table.scale.y > .5 ? 1.35 : 0;
+        throne.visible = !feast.visible; throneWall[2] = feast.visible ? 0 : .95;
         // the unfolding: colour, the table, the garland, everybody popping up, one by one
         if (unfolding >= 0) { unfolding += dt; const u = unfolding;
           setAwake(Math.min(1, u / 3)); feast.visible = true; const tk = Math.min(1, Math.max(0, (u - 1.0) / 1.0)); table.scale.set(1, Math.max(.01, tk * (1 + Math.sin(tk * Math.PI) * .15)), 1); garland.scale.x = Math.max(.01, Math.min(1, (u - 2.0) / 1.2));
@@ -247,12 +273,13 @@ export default {
           // her unicorn comes over and stands by them, its head bent to them
           if (uni && !uni.away && sleepy > 8.5) { uni.busy = true; const [ux, uz] = S.at([MID[0] + 1.9, MID[1] + .35]), d = Math.hypot(ux - uni.x, uz - uni.z); if (d > .05) { const st = Math.min(d, 1.1 * dt); uni.x += (ux - uni.x) / d * st; uni.z += (uz - uni.z) / d * st; uni.strolling = d > .1; uni.face = -1; } else { uni.strolling = false; uni.face = -1; uni.lean = sleepy > 11 ? Math.min(.14, (sleepy - 11) * .1) : 0; } }
           if (was < 16 && sleepy >= 16) { sleepy = -1; candles = 1; ended = true; table.scale.y = 1; for (const c of cushions) c.visible = false; if (uni) { uni.strolling = false; uni.lean = 0; } for (const q of folk) { [q.f.x, q.f.z] = S.at(q.home); q.f.face = q.face; } S.ending(); } }
-        light.intensity += ((candles * 2.1) - light.intensity) * Math.min(1, dt * 3); flame.emissiveIntensity = (1.2 + Math.sin(time * 11) * .15) * candles;
+        swing = Math.max(0, swing - dt * .35); ch.rotation.z = Math.sin(time * 3.2) * swing * .22; ch.rotation.x = Math.cos(time * 2.6) * swing * .1;
+        light.intensity += ((candles * (2.1 + swing * 1.2)) - light.intensity) * Math.min(1, dt * 3); flame.emissiveIntensity = (1.2 + Math.sin(time * 11) * .15) * candles;
       },
       toys: { zaal: { state: () => ({ door: doorOpen > .5, awake: awake(), unfolding: unfolding >= 0, dancing, frozen, round, sleepy: sleepy >= 0, dances, guests: guests.filter(q => q.f.g.visible).length, folk: folk.map(q => [q.n, q.taps, q.how]), gather: +gather.toFixed(2) }) } },
-      shots: [{ ...roomShot('kasteelzaal', 9.0, 6.8), fx: .55 }],
+      shots: [{ ...roomShot('kasteelzaal', 9.4, 7.2), rise: .55, riseTall: .7, fx: .55 }],   // (from higher up: the hall's floor shows, Oscar: "maybe lift the camera a bit higher")
       spots: { door: [0, 1.2, -D / 2 + .1], paint0: [-3.5, 2.0, -D / 2 + .1], paint1: [-2.35, 2.0, -D / 2 + .1], paint2: [-1.2, 2.0, -D / 2 + .1], muziekdoos: [4.25, .7, 1.6] },
-      places: { start: [0, D / 2 - .95], door: [0, -D / 2 + 1.1], knight: [-.4, -1.1], jester: [1.75, .55], lady: [-2.15, .5], musicbox: [3.6, 2.0] },
+      places: { throne: [TX, TZ0 + 1.3], start: [0, D / 2 - .95], door: [0, -D / 2 + 1.1], knight: [-.4, -1.1], jester: [.75, 1.1], lady: [-2.15, .5], musicbox: [3.6, 2.0] },
     };
   },
 };
