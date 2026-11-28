@@ -136,7 +136,7 @@ export default {
         { name: 'regenboog', span: 15, tall: 8.5, rise: .32 },
       ],
       spots: { regenboog: [2.55, 2.55, -5.04], paddenstoel: [-10.08, .6, -2.1] },
-      places: { start: [BR.x1 + 1.2, 0], middle: [-0.28, 1.68], tree: [2.52, 4.2], bow: [-0.14, -3.08], paint: [-6.44, 6.44], pond: [7.28, 5.04], shrooms: [-7.84, -1.68], rabbit: [4.76, 8.26], west: [BR.x0 + 2, 0], memory: [-16.2, -2.8], candyfloss: [-10.1, 3.9], alpacas: [-12.5, 5.2], children: [12.8, 5.8], monkey: [12.2, .6], stamps: [15.7, -1.4], xylophone: [7.8, -8.4] },
+      places: { start: [BR.x1 + 1.2, 0], middle: [-0.28, 1.68], drums: [5.4, .4], tree: [2.52, 4.2], bow: [-0.14, -3.08], paint: [-6.44, 6.44], pond: [7.28, 5.04], shrooms: [-7.84, -1.68], rabbit: [4.76, 8.26], west: [BR.x0 + 2, 0], memory: [-16.2, -2.8], candyfloss: [-10.1, 3.9], alpacas: [-12.5, 5.2], children: [12.8, 5.8], monkey: [12.2, .6], stamps: [15.7, -1.4], xylophone: [7.8, -8.4] },
     };
   },
 };

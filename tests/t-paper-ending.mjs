@@ -8,7 +8,7 @@ export default async function (t) {
   const point = async name => { await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/paper/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     await t.ev(`__p.storyPoint(${JSON.stringify(name)})`); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500); };
   if (!only || only === 'tower') {
-    await point('The tower top: the magic'); ok(await t.ev(`__p.info().set === 'kasteeltoren'`), 'at the top of the tower');
+    await point('The tower top: the stars, and mama comes'); ok(await t.ev(`__p.info().set === 'kasteeltoren'`), 'at the top of the tower');
     await t.ev(`(() => { const v = __p.toy('toren'); return v; })()`);
     for (let i = 0; i < 10; i++) { await t.ev(`__p.tap('ster${i}')`); await t.sleep(350); }
     ok(await until(`__p.toy('toren').done`, 4), 'all ten stars: the picture is drawn'); await t.sleep(2600); await t.shot('tmp-shots/e-alive-land.png');

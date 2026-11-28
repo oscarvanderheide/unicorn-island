@@ -326,7 +326,7 @@ export default {
         swing = Math.max(0, swing - dt * .35); ch.rotation.z = Math.sin(time * 3.2) * swing * .22; ch.rotation.x = Math.cos(time * 2.6) * swing * .1;
         light.intensity += ((candles * (2.1 + swing * 1.2)) - light.intensity) * Math.min(1, dt * 3); flame.emissiveIntensity = (1.2 + Math.sin(time * 11) * .15) * candles;
       },
-      toys: { zaal: { state: () => ({ door: doorOpen > .5, awake: awake(), unfolding: unfolding >= 0, dancing, frozen, round, sleepy: sleepy >= 0, dances, guests: guests.filter(q => q.f.g.visible).length, folk: folk.map(q => [q.n, q.taps, q.how]), gather: +gather.toFixed(2) }) } },
+      toys: { zaal: { sleep: () => { if (sleepy < 0 && awake()) { dancing = false; bravo = -1; sleepy = 0; } }, state: () => ({ door: doorOpen > .5, awake: awake(), unfolding: unfolding >= 0, dancing, frozen, round, sleepy: sleepy >= 0, dances, guests: guests.filter(q => q.f.g.visible).length, folk: folk.map(q => [q.n, q.taps, q.how]), gather: +gather.toFixed(2) }) } },
       shots: [{ ...roomShot('kasteelzaal', 9.4, 7.2), rise: .55, riseTall: .7, fx: .55 }],   // (from higher up: the hall's floor shows, Oscar: "maybe lift the camera a bit higher")
       spots: { door: [0, 1.2, -D / 2 + .1], paint0: [-3.5, 2.0, -D / 2 + .1], paint1: [-2.35, 2.0, -D / 2 + .1], paint2: [-1.2, 2.0, -D / 2 + .1], muziekdoos: [4.25, .7, 1.6] },
       places: { throne: [CX, CZ + 1.0], start: [0, D / 2 - .95], door: [0, -D / 2 + 1.1], knight: [-.4, -1.1], jester: [.75, 1.1], lady: [-2.15, .5], musicbox: [3.6, 2.0] },

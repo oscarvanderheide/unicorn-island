@@ -1490,21 +1490,25 @@ if (savesBtn) { if (ASK.has('set') || TESTING) savesBtn.hidden = true; savesBtn.
    thing more once it is there (`after`: the feast unfolding, the flight home). Text, not pictures: it is for Oscar */
 const FEATHERS3 = ['uil', 'meeuw', 'papegaai'], GATES = ['poort-1', 'poort-2', 'poort-3', 'trap-gezien'];
 const T0 = { potion: true }, T1 = { ...T0, hook: true, snorkel: true }, T2 = { ...T1, island: true, boat: 'regenboog' }, T3 = { ...T2 }, T4 = { ...T3, wings: true };
+const BITS3 = ['paddenstoel', 'eikel', 'knoop'];
 const STORY_POINTS = [
   ['The beginning', [
     ['The dream (a new game)', null],
     ['Morning: looking for the egg', { stage: 'zoek', at: ['dorp', 'start'] }],
     ['The egg found, in its cave', { stage: 'ei', at: ['hol', 'start'], seen: ['ei'] }],
     ['The witch, with the egg', { stage: 'ei', at: ['bos', 'witch'], seen: ['ei'] }],
+    ['The pumpkin on the bridge', { stage: 'ei', at: ['dorp', 'thorns'], seen: ['ei'] }],
+    ['The witch: mushroom, acorn, button found', { stage: 'ei', gear: { bits: BITS3 }, at: ['bos', 'witch'], seen: ['ei'] }],
     ['The potion: to the pumpkin on the bridge', { stage: 'ei', gear: T0, at: ['dorp', 'thorns'], seen: ['ei'] }],
     ['The meadow: the egg to the nest on the hill', { stage: 'ei', gear: T0, at: ['wei', 'start'], seen: ['ei'] }]]],
   ['The little unicorn', [
-    ['The unicorn is out', { stage: 'baby', gear: T0, at: ['wei', 'start'], seen: ['ei', 'uitgekomen'] }],
+    ['The unicorn is out (she can ride her)', { stage: 'baby', gear: T0, at: ['wei', 'hill'], seen: ['ei', 'uitgekomen'] }],
     ['The hook, in the cave behind the waterfall', { stage: 'baby', gear: T0, at: ['grot', 'start'], seen: ['ei', 'uitgekomen'] }],
+    ['The beach: the gull and the ice cream', { stage: 'baby', gear: T1, at: ['strand', 'icecream'], seen: ['ei', 'uitgekomen'] }],
     ['The beach: the boat and the seven rings', { stage: 'baby', gear: T1, at: ['boat'], seen: ['ei', 'uitgekomen'] }],
-    ['Candy island, after the blast', { stage: 'baby', gear: T2, at: ['regenboog', 'tree'], seen: ['ei', 'uitgekomen', 'eiland'] }]]],
+    ['Candy island, after the blast', { stage: 'baby', gear: T2, at: ['regenboog', 'tree'], seen: ['ei', 'uitgekomen', 'eiland'] }],
+    ['Candy island: the parrot and the drums', { stage: 'baby', gear: T2, at: ['regenboog', 'drums'], seen: ['ei', 'uitgekomen', 'eiland'] }]]],
   ['Wings', [
-    ['Candy island: the boat back', { stage: 'baby', gear: T3, at: ['regenboog', 'start'], seen: ['ei', 'uitgekomen', 'eiland'] }],
     ['Three feathers: to the witch', { stage: 'baby', gear: { ...T3, feathers: FEATHERS3 }, at: ['bos', 'witch'], seen: ['ei', 'uitgekomen', 'eiland'] }],
     ['Wings: flying', { stage: 'baby', gear: T4, at: ['dorp', 'start'], seen: ['ei', 'uitgekomen', 'eiland'], coins: 40 }],
     ['The snow island', { stage: 'baby', gear: T4, at: ['sneeuw', 'start'], seen: ['ei', 'uitgekomen', 'eiland'], coins: 40 }]]],
@@ -1516,10 +1520,11 @@ const STORY_POINTS = [
     ['A puzzle room: the paintings', { stage: 'baby', gear: T4, at: ['kasteelpuzzel1', 'start'], seen: ['ei', 'uitgekomen', 'eiland'], coins: 40 }],
     ['The stair, with the first key', { stage: 'baby', gear: T4, at: ['kasteeltrap', 'start'], seen: ['ei', 'uitgekomen', 'eiland', 'sleutel-1'], coins: 40 }],
     ['The stair, its gates open', { stage: 'baby', gear: T4, at: ['kasteeltrap', 'start'], seen: ['ei', 'uitgekomen', 'eiland', ...GATES], coins: 40 }],
-    ['The tower top: the magic', { stage: 'baby', gear: T4, at: ['kasteeltoren', 'start'], seen: ['ei', 'uitgekomen', 'eiland', ...GATES], coins: 40 }]]],
+    ['The tower top: the stars, and mama comes', { stage: 'baby', gear: T4, at: ['kasteeltoren', 'start'], seen: ['ei', 'uitgekomen', 'eiland', ...GATES], coins: 40 }]]],
   ['The end', [
     ['The feast unfolds', { stage: 'baby', gear: T4, at: ['kasteeltoren', 'start'], seen: ['ei', 'uitgekomen', 'eiland', ...GATES, 'magie'], coins: 40, after: 'unfold' }],
     ['The feast: the music box for the dance', { stage: 'baby', gear: T4, at: ['kasteelzaal', 'musicbox'], seen: ['ei', 'uitgekomen', 'eiland', ...GATES, 'magie', 'feest'], coins: 40 }],
+    ['Falling asleep, and the flight home', { stage: 'baby', gear: T4, at: ['kasteelzaal', 'start'], seen: ['ei', 'uitgekomen', 'eiland', ...GATES, 'magie', 'feest'], coins: 40, eve: 1, after: 'sleepy' }],
     ['The flight home, and the dream again', { stage: 'baby', gear: T4, at: ['kasteelzaal', 'start'], seen: ['ei', 'uitgekomen', 'eiland', ...GATES, 'magie', 'feest'], coins: 40, eve: 1, after: 'ending' }]]],
 ];
 /** where a point puts her, in the world's measure */
@@ -1567,7 +1572,8 @@ else if (STORY) {
 if (TESTING && SAVED && SAVED.after) {   // a story point that does one thing more once she is there
   const after = SAVED.after; delete SAVED.after; setTimeout(() => {
     if (after === 'unfold') { const d = (sets.find(q => q.name === 'kasteeltoren') || { doors: [] }).doors.find(q => q.name === 'feest'); if (d) { shared.unfoldNext = true; goThrough(d); } }
-    if (after === 'ending') goHome(); }, 1200); }
+    if (after === 'ending') goHome();
+    if (after === 'sleepy') { const z = sets.find(q => q.name === 'kasteelzaal'); if (z && z.toys && z.toys.zaal && z.toys.zaal.sleep) z.toys.zaal.sleep(); } }, 1200); }
 /* the button with her sister's face: a tap, and she is her sister (who was asleep at home, and now the other one is) */
 const whoBtn = document.getElementById('who');
 function showWho() { if (!whoBtn) return; whoBtn.style.backgroundImage = `url(${faceCut(zus.kid, 128).toDataURL()})`; whoBtn.style.backgroundSize = '100%'; whoBtn.style.backgroundPosition = 'center'; }
