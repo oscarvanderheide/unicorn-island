@@ -45,7 +45,7 @@ export const BITS = {
 /** the red mushroom in the forest (the set's measure): it stands there; once the egg is found and the witch wants it, a tap
  *  and she picks it and it flies to her row. Before that a tap only makes it wobble. One a story round */
 export function mushroom(S, x, z) {
-  const { girl, sfx } = S, f = S.figure('paddenstoel', BITS.paddenstoel); [f.x, f.z] = S.at([x, z]); f.y = S.heightAt(f.x, f.z) ?? 0; f.g.scale.setScalar(1.25);
+  const { girl, sfx } = S, f = S.figure('paddenstoel', BITS.paddenstoel); [f.x, f.z] = S.at([x, z]); f.y = S.heightAt(f.x, f.z) ?? 0; f.g.scale.setScalar(1.7);
   const take = () => {
     if (S.playing()) return;
     if (!S.bits.wants('paddenstoel')) { f.hopV = 1.4; sfx.peep(); return; }

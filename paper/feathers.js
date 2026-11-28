@@ -60,12 +60,13 @@ export function drums(S, x, y, z, parrot) {
     S.tap(g, () => hit(i, true), 'trommel' + i);
     S.solid({ x: x + (i - 1.5) * .72, z: z + (i % 2) * .18, r: r + .05 });
   }
-  let tune = [], quiet = 0, play = null, copies = 0, plays = 0;
+  let tune = [], quiet = 0, play = null, copies = 0, plays = 0, cycle = S.gear.cycle || 0;
   function hit(i, hers) {
     const d = list[i]; d.glow = 1; d.hop = 1; sfx.note(DRUM_NOTES[i]);
     if (hers) { if (play) return; tune.push(i); if (tune.length > 6) tune.shift(); quiet = 0; p.face = Math.sign(d.g.position.x - p.x) || p.face; }
   }
-  return { state: () => ({ tune: [...tune], copies, playing: !!play, plays }), step({ dt }) {
+  return { state: () => ({ tune: [...tune], copies, playing: !!play, plays, at: list.map(d => { const v = new THREE.Vector3(); d.g.getWorldPosition(v); return [v.x, v.y + .44, v.z]; }) }), step({ dt }) {
+    if ((S.gear.cycle || 0) !== cycle) { cycle = S.gear.cycle || 0; copies = 0; }   // (a new story round)
     for (const d of list) { d.glow = Math.max(0, d.glow - dt * 2.4); d.skin.material.emissiveIntensity = d.glow * .9; d.hop = Math.max(0, d.hop - dt * 4); d.g.position.y = y + Math.sin(d.hop * Math.PI) * .06; d.g.scale.set(1 + d.hop * .06, 1 - d.hop * .08, 1 + d.hop * .06); }
     // she stops: the parrot plays it back, note by note, bobbing and squawking
     if (tune.length && !play) { quiet += dt; if (quiet > 1.3) { play = { notes: [...tune], k: 0, t: 0 }; tune = []; plays++; p.hopV = 1.6; sfx.squawk ? sfx.squawk() : sfx.peep(); } }

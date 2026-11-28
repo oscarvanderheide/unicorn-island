@@ -31,7 +31,7 @@ export function nest(S, x, y, z, keep) {
   const NEST_Y = y + .1;
 
   // the sun of this evening: a big paper sun on a thread, low over the sea behind the hill, with a sleepy face
-  const SUN = [x + 3.2, y + 1.7, z - 9.5], sunG = new THREE.Group(); sunG.position.set(...SUN); sunG.userData.live = true; sunG.visible = false; S.root.add(sunG);
+  const SUN = [x + 2.6, y + 1.35, z - 6.5], sunG = new THREE.Group(); sunG.position.set(...SUN); sunG.userData.live = true; sunG.visible = false; S.root.add(sunG);
   { const body = new THREE.Group(); body.name = 'body'; sunG.add(body);
     body.add(card(sunPts(1.25, 14), .08, paper('#f2b94e', { extra: { emissive: '#f2a93e', emissiveIntensity: .55 } })));
     const face = card(circlePts(.82, 7, 30), .02, paper('#f7cf6a', { extra: { emissive: '#f2b94e', emissiveIntensity: .5 } })); face.position.z = .06; body.add(face);
@@ -71,22 +71,22 @@ export function nest(S, x, y, z, keep) {
   }, 'zon');
 
   return {
-    state: () => ({ inNest, sun: +sunK.toFixed(2), taps, hatching: hatching >= 0, t: +hatching.toFixed(1), looked, hatched }),
+    state: () => ({ inNest, sun: +sunK.toFixed(2), sunAt: (v => (sunG.getWorldPosition(v), [v.x, v.y, v.z]))(new THREE.Vector3()), nestAt: [wx, NEST_Y, wz], taps, hatching: hatching >= 0, t: +hatching.toFixed(1), looked, hatched }),
     step({ dt, time }) {
       const eve = S.eve(), waiting = egg() && !inNest;
       // the nest glows and sparkles while the egg is still to be brought
       halo.material.opacity = waiting ? .22 + Math.sin(time * 2.4) * .1 : inNest && hatching < 0 ? .12 : 0;
       if (waiting && Math.floor(time / 1.3) !== Math.floor((time - dt) / 1.3)) S.confetti(wx + (Math.random() - .5) * .5, NEST_Y + .4, wz + .1, ['#fff3c4', '#f2c65c', '#fbf5ea'], 3, S.starGeo, 1.1);
       if (wob > 0) { wob = Math.max(0, wob - dt * 2.5); g.rotation.z = Math.sin(wob * 18) * .05 * wob; }
-      // a new round (the story starts again after the flight home): the nest is empty
-      if (!egg() && S.quest.stage !== 'baby' && inNest) { inNest = false; sunTo = sunK = 0; hatching = -1; }
+      // a new round (the story starts again after the flight home): the nest is empty, the sun can be put to bed again
+      if (!egg() && S.quest.stage !== 'baby' && (inNest || sunTo > 0)) { inNest = false; sunTo = sunK = 0; hatching = -1; }
       // the sun: by day, with the egg in the nest, it hangs there; each tap sinks it a third of the way into the sea
       sunK += (sunTo - sunK) * Math.min(1, dt * 1.8);
       const sunUp = inNest && hatching < 0 && (eve < .6 || sunK > .02);
-      sunG.visible = sunUp; if (sunUp) { const [sx, sy, sz] = SUN; sunG.position.set(sx, lerp(sy, sy - 3.8, ease(sunK)), sz);
+      sunG.visible = sunUp; if (sunUp) { const [sx, sy, sz] = SUN; sunG.position.set(sx, lerp(sy, sy - 3.4, ease(sunK)), sz);
         const b = sunG.getObjectByName('body'), w = sunG.userData.wob || 0; sunG.userData.wob = Math.max(0, w - dt * 2); b.scale.setScalar(1 + (sunTo < 1 ? Math.sin(time * 3.2) * .05 : 0) + w * .08); b.rotation.z = Math.sin(w * 14) * .12 * w; }
       // night (the sun put to bed, or the sky button): the egg in the nest hatches
-      if (inNest && egg() && hatching < 0 && eve > .8 && !S.playing()) { hatching = 0; watch.look = [wx, wz + .2]; S.play(watch); girl.face = 1; }
+      if (inNest && egg() && hatching < 0 && eve > .8 && !S.playing() && Math.hypot(girl.x - wx, girl.z - wz) < 7) { hatching = 0; watch.look = [wx, wz + .2]; S.play(watch); girl.face = 1; }
       if (hatching >= 0) { const was = hatching; hatching += dt; const t = hatching;
         if (t < 5.2) { S.eggGlow(Math.min(1, t / 1.5)); girl.face = Math.sign(wx - girl.x) || 1; }
         if (t > 1.6 && t < 5 && Math.floor(t * 2.6) !== Math.floor((t - dt) * 2.6)) S.eggHop(1.2 + t * .2);
@@ -108,7 +108,7 @@ export function nest(S, x, y, z, keep) {
           keepGlow.material.opacity = Math.min(.85, (t - 7) / 2) * (.75 + Math.sin(time * 3) * .25);
           const k = ease(Math.min(1, (t - 7) / 3)); sky.shot.ly = lerp(.9, 1.5, k);
           girl.face = SKYFACE; girl.view = 'side'; if (kite) kite.g.visible = false; }
-        if (was < 17 && t >= 17) { hatching = -1; looked++; if (kite) kite.g.visible = true; keepGlow.material.opacity = 0; if (u) { u.busy = false; u.lean = 0; } S.stopPlay(); setTimeout(() => S.morning(), 2500); } }
+        if (was < 17 && t >= 17) { hatching = -1; looked++; sunTo = sunK = 0; if (kite) kite.g.visible = true; keepGlow.material.opacity = 0; if (u) { u.busy = false; u.lean = 0; } S.stopPlay(); setTimeout(() => S.morning(), 2500); } }
       // the stars over the sea come out at night
       starsG.visible = eve > .05; starMat.opacity = Math.max(0, (eve - .3) / .7) * (.8 + Math.sin(time * 2) * .1);
     },

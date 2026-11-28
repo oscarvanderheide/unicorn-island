@@ -28,7 +28,7 @@ export function pumpkin(S, x, y, z, span, potion, wishFor, wishFrame = 0) {
   // the little pumpkin it becomes: hops to the side of the bridge, at the meadow's end, and stays
   const SIDE = [x + R * .9, z + span / 2 - .22];
   let at = 0, t = 0, show = 0, wob = 0, boing = 0;   // at: 0 big, 1 shrinking, 2 small
-  const set = n => { at = n; if (n === 2) { body.scale.setScalar(.13); g.position.set(SIDE[0], y, SIDE[1]); wall[2] = 0; } };
+  const set = n => { at = n; if (n === 2) { body.scale.setScalar(.13); g.position.set(SIDE[0], y, SIDE[1]); wall[2] = 0; } if (n === 0) { body.scale.setScalar(1); g.position.set(x, y, z); wall[2] = R * .95; } };
   S.tap(g, () => {
     if (S.playing()) return;
     if (at === 2) { boing = 1; sfx.boing ? sfx.boing() : sfx.hop(); return; }
@@ -37,6 +37,8 @@ export function pumpkin(S, x, y, z, span, potion, wishFor, wishFrame = 0) {
     wob = 1; show = 2.4; wish.hopV = 2.2; sfx.thud(); potion.hint();   // bonk: it wobbles, and shows what it wants
   }, 'pompoen');
   return { state: () => ({ stage: at, open: at === 2, wishing: show > 0 }), openGate() { set(2); }, step({ dt, tick, stepped, time }) {
+    // a new story round (after the flight home): the witch's pumpkin is big on the bridge again
+    if (at === 2 && S.quest.stage !== 'baby' && !S.coins.had('pompoen')) set(0);
     if (at === 1) { t += dt;
       // a long squeaky shrink, wobbling as it goes
       const k = Math.min(1, t / 1.8), e = 1 - (1 - k) * (1 - k); body.scale.set(1 - e * .87 + Math.sin(t * 20) * .04 * (1 - k), 1 - e * .87 - Math.sin(t * 20) * .04 * (1 - k), 1 - e * .87);

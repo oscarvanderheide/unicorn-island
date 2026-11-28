@@ -871,7 +871,7 @@ const closet = {
    coins and tools stay; the unicorn hatches and grows anew, and the castle sleeps again until the next time */
 let homeTrip = null;
 /** what a new story round forgets: the castle's puzzles, gates and keys, its chests and gold, the magic and the feast */
-const RESET_KEYS = ['magie', 'feest', 'poort-1', 'poort-2', 'poort-3', 'sleutel-1', 'sleutel-2', 'sleutel-3', 'trap-gezien', 'toren-uitzicht', 'kist-0', 'kist-1', 'kist-2', 'goud-0', 'goud-1', 'goud-2', 'goud-3', 'goud-4', 'goud-5', 'goud-6', 'goud-7', 'goud-8', 'goud-9'];
+const RESET_KEYS = ['pompoen', 'nest', 'magie', 'feest', 'poort-1', 'poort-2', 'poort-3', 'sleutel-1', 'sleutel-2', 'sleutel-3', 'trap-gezien', 'toren-uitzicht', 'kist-0', 'kist-1', 'kist-2', 'goud-0', 'goud-1', 'goud-2', 'goud-3', 'goud-4', 'goud-5', 'goud-6', 'goud-7', 'goud-8', 'goud-9'];
 function goHome() {
   if (homeTrip) return; const castle = sets.find(q => q.name === 'kasteel'), dorp = sets.find(q => q.name === 'dorp'), home = sets.find(q => q.name === 'huis');
   if (!castle || !dorp || !home) return;
@@ -1440,7 +1440,7 @@ function restoreSave(sv) {
   quest.stage = sv.stage; Object.assign(gear, sv.gear || {}); delete gear.grown; gear.feathers = [...(gear.feathers || [])]; gear.bits = [...(gear.bits || [])]; uni.become(uniSpec()); purse.coins = sv.coins || 0; for (const k of sv.seen || []) purse.seen.add(k);
   for (const id of sv.own || []) wardrobe.own.add(id); Object.assign(wardrobe.on, sv.on || {}); redressBoth(); showCoins();
   uni.away = ['dream', 'zoek', 'ei'].includes(quest.stage); uni.g.visible = !uni.away;
-  if (gear.potion) for (const s of sets) if (s.toys && s.toys.braam && s.toys.braam.openGate) s.toys.braam.openGate();   // the pumpkin shrank for her potion
+  if (purse.seen.has('pompoen') || quest.stage === 'baby') for (const s of sets) if (s.toys && s.toys.braam && s.toys.braam.openGate) s.toys.braam.openGate();   // the pumpkin shrank when she poured the potion over it (not just because she has the potion: then she still pours it)
   eve = eveTarget = sv.eve ? 1 : 0; skyIcon(!!eveTarget);
   // the rainbow island is up in this save (or she was standing on it, in a save from before it could sink): up it comes at once, before she is put back
   if (shared.island) { const q = sets.find(s => s.name === 'regenboog'); if (gear.island || (q && sv.where && sv.where[0] > q.box[0] && sv.where[0] < q.box[2] && sv.where[1] > q.box[1] && sv.where[1] < q.box[3])) shared.island.now(); }
@@ -1816,7 +1816,7 @@ window.__p = {
   view(name = 'girl') { return figures.find(f => f.name === name).view; },
   uniOk() { return heightAt(uni.x, uni.z) !== null; },
   hop(name) { return figures.find(f => f.name === name).hop; },
-  info() { return { set: set.name, lift: girl.lift || 0, pose: girl.poseName, girl: [girl.x, girl.z, girl.y], uni: [uni.x, uni.z], eve, h: heightAt(girl.x, girl.z), ...Object.assign({}, ...sets.map(q => q.info ? q.info() : {})) }; },
+  info() { return { set: set.name, playing: !!playing, lift: girl.lift || 0, pose: girl.poseName, girl: [girl.x, girl.z, girl.y], uni: [uni.x, uni.z], eve, h: heightAt(girl.x, girl.z), ...Object.assign({}, ...sets.map(q => q.info ? q.info() : {})) }; },
   /** throw away what exists and build the set called `name` with its neighbours; gives how long that took */
   load(name) { loadWorld(name); return world.ms; },
   dbg: { get set() { return set; }, scene, renderer, figures, camera, heightAt: (x, z) => heightAt(x, z) },

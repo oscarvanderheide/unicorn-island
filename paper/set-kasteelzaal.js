@@ -262,6 +262,7 @@ export default {
         for (const q of food) if (q.gone > 0) { q.gone -= dt; if (q.gone <= 0 && !dancing) { q.f.g.visible = true; q.f.hopV = 1.2; } }
         // mama: in the hall once it has woken (she came down from the tower with them)
         if (S.where() === 'kasteelzaal' && (awake() || unfolding >= 0)) { mama.keep = true; mama.g.visible = true; mama.busy = true; mama.floatY = undefined; mama.lift = 0;
+          { const [hx, hz] = S.at(HONOUR); if (Math.hypot(mama.x - hx, mama.z - hz) > 12) { mama.x = hx; mama.z = hz; mama.face = -1; mama.view = 'side'; } }   // (not in the hall yet: a story point straight to the feast; she is simply there)
           if (!dancing && sleepy < 0) { if (unfolding < 0 && !mamaTo) mamaTo = HONOUR; if (mamaTo && mamaWalk(mamaTo, dt)) { mama.face = -1; mama.view = 'side'; mama.lean *= Math.exp(-dt * 3); } }
           if (dancing) { mamaTo = null; const a = time * 1.3 + 2, [ux, uz] = S.at([MAMA_DANCE[0] + (frozen ? 0 : Math.cos(a) * .22), MAMA_DANCE[1] + (frozen ? 0 : Math.sin(a) * .12)]); if (!frozen) { mama.x += (ux - mama.x) * Math.min(1, dt * 3); mama.z += (uz - mama.z) * Math.min(1, dt * 3); if ((time * 2.2 + .5) % 1 < dt * 2.2) mama.hopV = 1.8; mama.face = Math.floor(time * 1.1) % 2 ? -1 : 1; } } }
         // dance mode: the table folds away, everybody makes a ring and cheers, the girls, the witch and her unicorn dance in the middle

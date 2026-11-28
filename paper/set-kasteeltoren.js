@@ -63,7 +63,7 @@ export default {
     // mama's coming: the camera follows her down, then holds the two of them close; it is the stage's, so mama shows while it plays
     const meet = { mama: true, look: S.at([0, 0]), rate: .9, shot: { span: 9, tall: 6.6, rise: .14, riseTall: .22, ly: 1.6, dof: .5, range: 3, fx: 1, fz: 1, lag: 1 }, step() { } };
     const LAND = [1.25, -.55], BABY = [-.15, -.35], HATCH = [0, R - .75];
-    let mt = -1;   // mama's moment: -1 not yet, then the time since she stepped out of the picture
+    let mt = -1, cycle = S.gear.cycle || 0;   // mama's moment: -1 not yet, then the time since she stepped out of the picture; the story round
     const look = { span: 13.5, tall: 10.8, rise: .1, riseTall: .16, ly: 2.9, dof: .25, range: 5 };   // (wide and looking up: the whole picture in the sky shows)
     /* the view (Oscar: "when at the top, we should have a nice view of the island"): the first time up here each story round,
        before the stars, the camera looks out from the top of the castle over its garden, the mountains round it and the sea,
@@ -104,8 +104,8 @@ export default {
       if (was < 10 && t >= 10) { girl.hopV = 2.6; if (zus) zus.hopV = 2.6; sfx.hop(); }
       // and off they fly, over the battlements at the front, down to the hall
       if (t >= 12.5 && t < 15.2) { const k = ease(Math.min(1, (t - 12.5) / 2.7)); mama.flapping = true; if (uni) uni.flapping = true;
-        for (const [u, x0, z0, up] of [[mama, lx, lz, 0], uni ? [uni, bx, bz, .3] : null].filter(Boolean)) { u.x = x0 + k * 3.2; u.z = z0 + k * 3.0; u.floatY = u.y = 0; u.lift = up + Math.sin(k * Math.PI) * 1.6 - k * 1.2; }
-        meet.shot.span = lerp(6.0, 8.5, k); meet.shot.ly = 1.2 + mama.lift * .6; meet.look = [(mama.x + (uni ? uni.x : mama.x)) / 2 - .4, (mama.z + (uni ? uni.z : mama.z)) / 2 - .6]; if (Math.floor(t * 5) !== Math.floor((t - dt) * 5)) S.confetti(mama.x - 1, mama.lift + 1, mama.z, ['#fff3c4', '#e2d8f4'], 2, S.starGeo, .8); }
+        for (const [u, x0, z0, up] of [[mama, lx, lz, 0], uni ? [uni, bx, bz, .3] : null].filter(Boolean)) { u.x = x0 + k * 2.6; u.z = z0 + k * 1.6; u.floatY = u.y = 0; u.lift = up + k * 1.5 + Math.sin(k * Math.PI) * .5; }   // (up and away off the front of the tower: the hall is below)
+        meet.shot.span = lerp(6.0, 8.5, k); meet.shot.ly = 1.2 + mama.lift * .6; meet.look = [(mama.x + (uni ? uni.x : mama.x)) / 2 - .2, (mama.z + (uni ? uni.z : mama.z)) / 2 - .9]; if (Math.floor(t * 5) !== Math.floor((t - dt) * 5)) S.confetti(mama.x - 1, mama.lift + 1, mama.z, ['#fff3c4', '#e2d8f4'], 2, S.starGeo, .8); }
       if (was < 12.5 && t >= 12.5) { sfx.whoosh(); sfx.neigh(); }
       if (t >= 10 && t < 15.2) { if (uni) { uni.face = 1; uni.view = 'side'; ride(girl, uni); } mama.face = 1; if (zus) ride(zus, mama); }
       if (was < 15.2 && t >= 15.2) {   // down to the hall, which wakes up for the feast
@@ -118,6 +118,8 @@ export default {
       start: [0, R - 1.3], uni: [-1.0, R - 1.6],
       shadow: { follow: 20 },
       step({ dt, time }) {
+        // a new story round (after the flight home): the stars are dark again, the picture undrawn
+        if ((S.gear.cycle || 0) !== cycle) { cycle = S.gear.cycle || 0; for (const l of lines) { root.remove(l.m); l.m.geometry.dispose(); } lines.length = 0; next = 0; done = -1; mt = -1; alive.material.opacity = 0; first = true; }
         if (first) { first = false; if (S.coins.had('magie')) { next = big.length; for (let i = 1; i < big.length; i++) lineTo(big[i - 1], big[i]); lineTo(big[big.length - 1], big[0]); for (const l of lines) l.t = 1; done = 99; } }   // (drawn before, in this save: the picture is there)
         light.intensity += (1.6 - light.intensity) * Math.min(1, dt * 3);
         for (const [i, m] of twinkle.entries()) m.material.opacity = .55 + Math.sin(time * (1 + i % 4) + i) * .35;
