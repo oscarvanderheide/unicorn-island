@@ -1,7 +1,9 @@
 // The voyage to the rainbow island (Oscar: "we need to travel further over sea and encounter things like whales, maybe rings
 // to row through, other kind of sea things"). Out on the open water between the beach's jetty and the island's:
 //   the rings      seven floating rings, red and white, in a winding row along the way. Rowing through one: it turns
-//                  gold with a little tune, one note higher for each; all seven on one trip and a coin
+//                  gold with a little tune, one note higher for each; all seven on one trip and a coin. Through the last
+//                  (while the island still lies under the sea): only onwards, east, in a band; the sea rumbles, more and
+//                  more, and further east the island rises right under the boat and throws her up onto the rainbow
 //   the whale      a big blue paper whale about halfway, a little off the way. When the boat comes near it rises, blows a
 //                  fountain from its back, and slaps its tail as it goes down again. A tap on it, and it blows for her too
 //   the dolphins   two dolphins that leap beside the boat now and then, for a stretch of the way
@@ -15,7 +17,7 @@ import { CARDS3 } from './cards3.js';
 
 const m3 = (geo, col, o) => { const m = new THREE.Mesh(geo, paper(col, o)); m.castShadow = m.receiveShadow = true; return m; };
 
-/** `over`: a place over the sunk island (the world's measure) where the last ring waits while the island can still rise under the boat */
+/** `over`: a place over the sunk island (the world's measure): at the end of the band after the last ring, the island rises there under the boat */
 export function voyage(S, ferry, over = null) {
   const { girl, sfx } = S, st = ferry.state(), [A, B] = st.moors.map(([x, z]) => ({ x, z }));
   const dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
@@ -32,12 +34,17 @@ export function voyage(S, ferry, over = null) {
     const parts = []; for (let s = 0; s < 8; s++) { const m = new THREE.Mesh(new THREE.TorusGeometry(2.05, .17, 8, 10, Math.PI / 4), s % 2 ? white : red); m.rotation.z = s * Math.PI / 4; m.castShadow = true; g.add(m); parts.push(m); }   // (big enough for the boat with her unicorn standing in it: Oscar saw it go through the ring)
     return { g, p, parts, done: false, wob: 0 };
   });
-  let passed = 0, trips = -1, allRings = 0, cineT = 0, blasts = 0;
-  // the last ring: while the island lies under the sea (and her unicorn is with her), it waits right over the island, down in
-  // the water, and comes up only when the other six are gold. Through it, and the island rises under the boat (Oscar: "it
-  // doesnt rise next to us but underneath us. and we get sort of blasted upwards and then we land on the rainbow")
-  const last = rings[6], OLD = { ...last.p }; let lastUp = 1;
+  let passed = 0, trips = -1, allRings = 0, cineT = 0, blasts = 0, bands = 0;
+  // the last ring is one more on the way, as far from the one before as the others (Oscar). Through it, with all seven gold
+  // and the island still under the sea: the band (Oscar: "when we go through that last one we can only move east in a band
+  // and the sea starts rumbling and at some point further east the island rises"). It rises under the boat, as before
+  // (Oscar: "it doesnt rise next to us but underneath us. and we get sort of blasted upwards and then we land on the rainbow")
+  const last = rings[6];
   const canBlast = () => !!over && !!S.shared.island && !S.shared.island.risen() && !!S.uni && !S.uni.away && !!S.shared.rainbow;
+  const sunk = () => !!over && !!S.shared.island && !S.shared.island.risen();
+  let band = null;   // { x0, z0, ux, uz, len, half, shake, t }: from just before the last ring to `over`
+  const riseFar = bt => { if (!S.shared.island || !S.shared.island.rise()) return; const [ix, iz] = S.shared.island.middle;   // the island rises out of the sea, and the camera goes far back to watch
+    ferry.cine({ look: [(bt.x + ix * 2) / 3, (bt.z + iz * 2) / 3], shot: { span: 64, tall: 38, rise: .34, riseTall: .5, dof: .1, range: 12, fx: 1, fz: 1, lag: 1 }, rate: .5 }); cineT = 7.5; };
 
   /* ---------------- the whale: a big paper card (cards3.js), rising out of the water ---------------- */
   const wp = along(.5, -8.5), whale = S.figure('walvis', CARDS3.walvis); whale.thing = true; whale.x = wp.x; whale.z = wp.z; whale.face = ux >= 0 ? 1 : -1; whale.g.visible = false;
@@ -67,23 +74,34 @@ export function voyage(S, ferry, over = null) {
   const turtle = S.figure('zeeschildpad', ANIMALS2.schildpad); turtle.thing = true; turtle.g.scale.setScalar(1.3); const tc = along(.88, 5);
   let ta = 0; turtle.onTap = () => { turtle.hopV = 2; sfx.peep(); };
 
-  return { state: () => ({ rings: rings.map(r => r.done), passed, allRings, blasts, lastUp: +lastUp.toFixed(2), blastable: canBlast(), whale: { up: W.up > .5, blows: W.blows, at: [wp.x, wp.z], frame: whale.frame }, fished, rang, ringsAt: rings.map(r => [r.p.x, r.p.z]), bottle: [bp.x, bp.z], buoy: [yp.x, yp.z] }),
+  return { state: () => ({ rings: rings.map(r => r.done), passed, allRings, blasts, bands, band: band ? +((band.got || 0)).toFixed(2) : null, over: over ? [over.x, over.z] : null, blastable: canBlast(), whale: { up: W.up > .5, blows: W.blows, at: [wp.x, wp.z], frame: whale.frame }, fished, rang, ringsAt: rings.map(r => [r.p.x, r.p.z]), bottle: [bp.x, bp.z], buoy: [yp.x, yp.z] }),
     step({ dt, time }) {
       const fs = ferry.state(), bt = boatAt();
       if (cineT > 0) { cineT -= dt; if (cineT <= 0) ferry.cine(null); }
       // a new trip: the rings are red and white again
       if (fs.crossings !== trips) { trips = fs.crossings; passed = 0; for (const r of rings) { r.done = false; r.parts.forEach((m, s) => m.material = s % 2 ? white : red); } }
-      { const blastable = canBlast(), at = blastable ? over : OLD; last.p.x = at.x ?? at[0]; last.p.z = at.z ?? at[1]; last.g.position.x = last.p.x; last.g.position.z = last.p.z;
-        const want = !blastable || passed >= 6 || last.done ? 1 : 0; if (want > lastUp && lastUp < .02) { sfx.chime(); S.confetti(last.p.x, WATER_Y + .6, last.p.z, ['#f2c65c', '#fbf5ea', '#cfeaf0'], 16, S.starGeo, 2.6); }
-        lastUp += (want - lastUp) * Math.min(1, dt * 2.5); last.g.scale.setScalar(Math.max(.01, lastUp)); last.g.visible = lastUp > .02; }
+      // the band: onwards only, the sea rumbling more the further she goes; at its end the island rises under her
+      if (band) { band.t += dt;
+        if (!sailing() || !sunk()) { band = null; ferry.lane(null); ferry.cine(null); }
+        else { const got = Math.max(0, Math.min(1, ((bt.x - band.x0) * band.ux + (bt.z - band.z0) * band.uz) / band.len)), r = .3 + .7 * got; band.got = got; band.shake = r;
+          // the water boils round the boat, and ahead where the island is coming; a low rumble, closer together as she goes
+          if (Math.floor(band.t * (3 + 7 * r)) !== Math.floor((band.t - dt) * (3 + 7 * r))) { const a = Math.random() * 6.283, d = 1.2 + Math.random() * 2.2; S.confetti(bt.x + Math.cos(a) * d, WATER_Y + .1, bt.z + Math.sin(a) * d, ['#cfeaf0', '#ffffff', '#9fd3e0'], 6 + Math.round(8 * r), undefined, 1.8 + 1.8 * r); }
+          if (Math.floor(band.t * 4) !== Math.floor((band.t - dt) * 4)) { const a = Math.random() * 6.283, d = Math.random() * 3; S.confetti(over.x + Math.cos(a) * d, WATER_Y + .1, over.z + Math.sin(a) * d, ['#cfeaf0', '#ffffff', '#f4a6c4'], 3 + Math.round(5 * got), undefined, 1.2 + 2 * got); }
+          const beat = 1.3 - .8 * got; if (band.t - band.lastRumble > beat) { band.lastRumble = band.t; sfx.rumble(r); }
+          // the camera: behind her and a little wider, looking on along the band, shaking with the sea
+          const sh = .22 * r; ferry.cine({ look: [bt.x + band.ux * 4 + Math.sin(band.t * 23) * sh, bt.z + band.uz * 4 + Math.sin(band.t * 19 + 1) * sh], shot: { span: 21, tall: 13, rise: .4, riseTall: .56, dof: .3, range: 5, fx: 1, fz: 1, lag: 1 }, rate: 6 });
+          if (got >= 1 || Math.hypot(bt.x - over.x, bt.z - over.z) < 1.5) { band = null; ferry.lane(null); ferry.cine(null);
+            if (canBlast() && ferry.blast({ wait: .6, to: S.shared.rainbow.top, uniTo: S.shared.rainbow.foot, uniY: 0, onUp: () => S.shared.island.rise(true), onLand: () => S.shared.rainbow.land() })) blasts++;   // (up into the sky: boat.js)
+            else riseFar(bt); } } }   // (she can never be left in the band with the island still down)
       for (const r of rings) {
-        r.g.position.y = WATER_Y + .15 + Math.sin(time * 1.4 + r.p.x) * .06 - (r === last ? (1 - lastUp) * 2.2 : 0);
-        if (r === last && lastUp < .9) continue; r.wob = Math.max(0, r.wob - dt); r.g.rotation.z = Math.sin(r.wob * 14) * r.wob * .25;
+        r.g.position.y = WATER_Y + .15 + Math.sin(time * 1.4 + r.p.x) * .06;
+        r.wob = Math.max(0, r.wob - dt); r.g.rotation.z = Math.sin(r.wob * 14) * r.wob * .25;
         if (!r.done && sailing() && near(r.p, 1.8)) { r.done = true; r.wob = 1; passed++; for (const m of r.parts) m.material = gold; sfx.note(523 * Math.pow(2, (passed - 1) / 7 * 1.2));
           S.confetti(r.p.x, WATER_Y + 1.1, r.p.z, ['#f2c65c', '#fbf5ea', '#e8505b'], 14, S.starGeo, 2.4);
-          if (passed === rings.length && r === last && canBlast() && ferry.blast({ to: S.shared.rainbow.top, uniTo: S.shared.rainbow.foot, uniY: 0, onUp: () => S.shared.island.rise(true), onLand: () => S.shared.rainbow.land() })) { blasts++; }   // (up into the sky: boat.js)
-          else if (passed === rings.length && S.shared.island && S.shared.island.rise()) { const [ix, iz] = S.shared.island.middle;   // all seven: the island rises out of the sea, and the camera goes far back to watch
-            ferry.cine({ look: [(bt.x + ix * 2) / 3, (bt.z + iz * 2) / 3], shot: { span: 64, tall: 38, rise: .34, riseTall: .5, dof: .1, range: 12, fx: 1, fz: 1, lag: 1 }, rate: .5 }); cineT = 7.5; }
+          if (passed === rings.length && r === last && canBlast()) {   // into the band: from a little before the ring, on to the place over the island
+            const ex = over.x - r.p.x, ez = over.z - r.p.z, l = Math.hypot(ex, ez), ux = ex / l, uz = ez / l;
+            band = { x0: r.p.x - ux * 2.2, z0: r.p.z - uz * 2.2, ux, uz, len: l + 2.2, half: 2.4, shake: .3, t: 0, lastRumble: -9, got: 0 }; bands++; ferry.lane(band); sfx.rumble(.5); }
+          else if (passed === rings.length) riseFar(bt);   // (all seven, but not this way: it rises while the camera watches from far back)
           if (passed === rings.length) { allRings++; sfx.chime(); S.coins.reward('ringen', bt.x, WATER_Y + 1.4, bt.z); S.confetti(bt.x, WATER_Y + 1.4, bt.z, ['#e98f8f', '#f2b56b', '#f2d86b', '#9ed9a0', '#8fc3e0', '#bba6ea'], 30, S.starGeo, 3.2); } }
       }
       // the whale: up when the boat comes near (or when tapped), a blow, a while to look at it, then down with its tail up

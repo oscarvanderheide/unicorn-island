@@ -9,6 +9,7 @@
 //                the snow island has one (Oscar: "keep the jetties at the other islands we can then travel by boat"):
 //                the beach, the rainbow island, and the village, the meadow and the forest (jetty.js)
 //   far side     if she stands at the end of a jetty and the boat lies at another, it rows off and comes in to fetch her
+//   the band     after the last ring, on the way to the sunk island: only onwards, east, in a band, while the sea rumbles (voyage.js)
 // The boat belongs to no island (S.world): it is on the water between them, and never put away with one.
 import { THREE, paper, WATER_Y } from './kit.js';
 
@@ -41,7 +42,7 @@ export function ferry(S, ends0) {
     if (!uni.away) { uni.busy = true; uni.x = boat.x - fx * .55; uni.z = boat.z - fz * .55; uni.lift = WATER_Y + .36 - uni.y; uni.face = girl.face; }
   };
   const SAIL = { span: 19, tall: 12, rise: .46, riseTall: .62, dof: .35, range: 4, fx: 1, fz: 1, lag: 1 }, LOW = { span: 9.5, tall: 6.5, rise: .1, riseTall: .16, ly: .5, yaw: -.85, dof: .5, range: 3, fx: 1, fz: 1, lag: 1 };   // (yaw: from the south-west, so the island stands before her)
-  let cine = null;   // (the voyage may take the camera for a while: { look, shot, rate })
+  let cine = null, lane = null;   // (lane: the band after the last ring, { x0, z0, ux, uz, half, shake }: voyage.js)   // (the voyage may take the camera for a while: { look, shot, rate })
   // the island rising under the boat (voyage.js): a rumble, then the boat is thrown up into the sky; she and her unicorn fly
   // in a high arc, she onto the top of the rainbow (set-regenboog.js), it down beside it, and the boat tumbles over and comes
   // down with a splash by the island's jetty, where it lies for her (Oscar: "its ok to just have the boat at the jetty")
@@ -55,13 +56,19 @@ export function ferry(S, ends0) {
       if (k >= 1) { mode = 'sail'; t = 0; left = false; boat.v = 0; sfx.splash(); } return; }
     if (mode === 'sail') {
       // steering: turn towards where she wants to go, row faster the straighter the boat points there; let go and it drifts to a stop
-      const m = inp.move;
-      if (m) { const want = Math.atan2(-m[1], m[0]); let d = want - boat.a; d = Math.atan2(Math.sin(d), Math.cos(d)); boat.a += Math.sign(d) * Math.min(Math.abs(d), TURN * dt); boat.v += (SPEED * Math.max(.25, Math.cos(d)) - boat.v) * Math.min(1, dt * 1.6); }
+      let m = inp.move, pull = 0;
+      // in the band after the last ring (voyage.js): only onwards. Steering back is not heard, and with nothing to steer the sea carries her on, slowly
+      if (lane) { const la = Math.atan2(-lane.uz, lane.ux); let d0 = m ? Math.atan2(-m[1], m[0]) - la : 0; d0 = Math.atan2(Math.sin(d0), Math.cos(d0));
+        if (!m || Math.cos(d0) < -.2) { m = [lane.ux, lane.uz]; pull = 1; } else { const w = la + Math.max(-.6, Math.min(.6, d0)); m = [Math.cos(w), -Math.sin(w)]; } }
+      if (m) { const want = Math.atan2(-m[1], m[0]); let d = want - boat.a; d = Math.atan2(Math.sin(d), Math.cos(d)); boat.a += Math.sign(d) * Math.min(Math.abs(d), TURN * dt); boat.v += ((pull ? 1.1 : SPEED) * Math.max(.25, Math.cos(d)) - boat.v) * Math.min(1, dt * 1.6); }
       else boat.v *= Math.exp(-dt * 1.1);
-      const fx = Math.cos(boat.a), fz = -Math.sin(boat.a), nx = boat.x + fx * boat.v * dt, nz = boat.z + fz * boat.v * dt;
+      const fx = Math.cos(boat.a), fz = -Math.sin(boat.a); let nx = boat.x + fx * boat.v * dt, nz = boat.z + fz * boat.v * dt;
+      // (and it keeps to the band: never further to the side than `half`, never back behind where it began)
+      if (lane) { const sx = -lane.uz, sz = lane.ux, side = (nx - lane.x0) * sx + (nz - lane.z0) * sz, on = (nx - lane.x0) * lane.ux + (nz - lane.z0) * lane.uz, cs = Math.max(-lane.half, Math.min(lane.half, side)), co = Math.max(0, on);
+        nx = lane.x0 + lane.ux * co + sx * cs; nz = lane.z0 + lane.uz * co + sz * cs; }
       // land ahead (the bow and both sides of it): it bumps and stops
       if (boat.v > .05 && [0, .45, -.45].some(o => S.dry(nx + fx * 1.15 - fz * o, nz + fz * 1.15 + fx * o))) { if (boat.v > .8) { sfx.thud(); bumps++; S.confetti(nx + fx * 1.1, WATER_Y + .2, nz + fz * 1.1, ['#cfeaf0', '#f6efe2'], 8, undefined, 1.6); } boat.v = 0; }
-      else place(nx, nz, boat.a, Math.sin(t * 3) * .03);
+      else place(nx, nz, boat.a, Math.sin(t * 3) * .03 + (lane ? (Math.sin(t * 29) * .05 + Math.sin(t * 17) * .03) * lane.shake : 0));
       if (Math.hypot(boat.x - ends[at].moor[0], boat.z - ends[at].moor[1]) > DOCK + 2) left = true;
       oarsGo(Math.min(1, boat.v / SPEED), t * (.6 + boat.v / SPEED));
       if (boat.v > .8 && Math.floor(t * 1.6) !== Math.floor((t - dt) * 1.6)) { sfx.swish(1); S.confetti(boat.x - fx * 1.0, WATER_Y + .15, boat.z - fz * 1.0 + .2, ['#cfeaf0', '#f6efe2'], 4, undefined, 1.1); }
@@ -77,12 +84,12 @@ export function ferry(S, ends0) {
       for (let i = 0; i < ends.length; i++) { if (i === at && !left) continue; if (ends[i].open && !ends[i].open()) continue; if (Math.hypot(boat.x - ends[i].moor[0], boat.z - ends[i].moor[1]) < DOCK) { mode = 'dock'; t = 0; from = { ...boat }; to = dock(i); at = i; remember(); sfx.chime(); break; } }
       return; }
     if (mode === 'blast') { const B = blastQ; B.t += dt; const T = B.t;
-      if (T < 1.5) {   // the rumble: the water boils round the boat, it shakes
+      if (T < B.wait) {   // the rumble: the water boils round the boat, it shakes
         place(boat.x, boat.z, boat.a, Math.sin(T * 34) * .05 * T); seat(); boat.v = 0; oarsGo(0, t);
         if (Math.floor(T * 8) !== Math.floor((T - dt) * 8)) { const a = Math.random() * 6.283, r = 1 + Math.random() * 1.5; S.confetti(boat.x + Math.cos(a) * r, WATER_Y + .1, boat.z + Math.sin(a) * r, ['#cfeaf0', '#ffffff', '#9fd3e0'], 6, undefined, 2.4); sfx.splash(); }
         toy.look = [boat.x, boat.z]; toy.shot = { span: 15, tall: 10, rise: .3, riseTall: .45, dof: .3, range: 5, fx: 1, fz: 1, lag: 1 }; toy.rate = 1.2; return; }
       if (!B.up) { B.up = true; B.from = { x: boat.x, z: boat.z, a: boat.a, ux: uni.x, uz: uni.z }; B.onUp(); sfx.whoosh(); S.confetti(boat.x, WATER_Y + .8, boat.z, ['#cfeaf0', '#ffffff', '#9fd3e0', '#8fc3e0'], 30, undefined, 4.2); }
-      const k = Math.min(1, (T - 1.5) / 2.8), e = k, top = 8.5, [tx, ty, tz] = B.to;   // (up high, then down onto the arch's top)
+      const k = Math.min(1, (T - B.wait) / 2.8), e = k, top = 8.5, [tx, ty, tz] = B.to;   // (up high, then down onto the arch's top)
       const gy = WATER_Y + .4 + (ty - WATER_Y - .4) * e + Math.sin(k * Math.PI) * top;
       girl.x = B.from.x + (tx - B.from.x) * e; girl.z = B.from.z + (tz - B.from.z) * e; girl.lift = gy - girl.y; girl.view = 'side'; girl.face = tx >= B.from.x ? 1 : -1; girl.poseName = k < .8 ? 'up' : 'sit'; girl.lean = k < .8 ? -k / .8 * Math.PI * 2 * girl.face : 0;   // (a somersault on the way)
       if (!uni.away) { const ku = Math.min(1, k * 1.02), [ux, uz] = B.uniTo, uy = WATER_Y + .36 + (B.uniY - WATER_Y - .36) * ku + Math.sin(ku * Math.PI) * (top - 1); uni.busy = true; uni.x = B.from.ux + (ux - B.from.ux) * ku; uni.z = B.from.uz + (uz - B.from.uz) * ku; uni.lift = uy - uni.y; uni.face = girl.face; uni.lean = Math.sin(k * Math.PI) * .4 * -uni.face; }
@@ -105,8 +112,8 @@ export function ferry(S, ends0) {
   const board = () => { if (S.playing() || mode || empty) return; const [sx, sz] = ends[at].stand; S.walkThen(sx, sz, () => { if (S.playing() || mode) return; mode = 'in'; t = 0; toy.look = [boat.x, boat.z]; S.play(toy); sfx.hop(); }, .9); };
   S.tap(g, () => { if (!mode && !empty && Math.hypot(girl.x - ends[at].stand[0], girl.z - ends[at].stand[1]) < 10) board(); }, 'boot');
   const outOf = i => { const [mx, mz] = ends[i].moor, [sx, sz] = ends[i].stand, l = Math.hypot(mx - sx, mz - sz) || 1; return [(mx - sx) / l, (mz - sz) / l]; };   // (from that jetty out to sea)
-  return { toy, goTo: (x, z) => { boat.x = x; boat.z = z; }, cine: o => { cine = o; }, blast: o => { if (mode !== 'sail') return false; allEnds(); cine = null; mode = 'blast'; blastQ = { t: 0, up: false, at: Math.max(0, ends.findIndex(e => e.name === 'regenboog')), ...o }; sfx.whoosh(); return true; },
-    state: () => ({ at, lies: ends[at].name, mode, crossings, empty, bumps, cine: !!cine, stands: ends.map(e => e.stand), moors: ends.map(e => e.moor), names: ends.map(e => e.name), boat: [boat.x, boat.z], v: boat.v }), boat, step({ dt, time }) {
+  return { toy, goTo: (x, z) => { boat.x = x; boat.z = z; }, cine: o => { cine = o; }, lane: o => { lane = o; }, blast: o => { if (mode !== 'sail') return false; allEnds(); cine = null; lane = null; mode = 'blast'; blastQ = { t: 0, up: false, wait: 1.5, at: Math.max(0, ends.findIndex(e => e.name === 'regenboog')), ...o }; sfx.whoosh(); return true; },
+    state: () => ({ at, lies: ends[at].name, mode, lane: !!lane, crossings, empty, bumps, cine: !!cine, stands: ends.map(e => e.stand), moors: ends.map(e => e.moor), names: ends.map(e => e.name), boat: [boat.x, boat.z], v: boat.v }), boat, step({ dt, time }) {
     allEnds();
     // where the save says it lies (and back at the beach in a new story round, paper.js goHome)
     if (!mode && !empty) { const i = ends.findIndex(e => e.name === (S.gear.boat || 'strand')); if (i >= 0 && i !== at && (!ends[i].open || ends[i].open())) at = i; }

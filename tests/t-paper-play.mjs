@@ -730,12 +730,17 @@ export default async function (t) {
     await t.ev(`__p.placeAt(${s0.stands[0][0] - 2.5}, ${s0.stands[0][1] + .3})`); await t.sleep(2400); await t.ev(`__p.tap('boot')`); ok(await until(`__p.toy('boot').mode === 'sail'`, 6), 'a tap on the boat: she walks out on the jetty and climbs in');
     await t.sleep(1500); ok((await b()).v < .1, 'it waits for her to steer');
     await t.ev(`__p.keys(['d'])`); await t.sleep(3200); await t.ev('__p.keys([])'); const s1 = await b(); ok(Math.hypot(s1.boat[0] - s0.moors[0][0], s1.boat[1] - s0.moors[0][1]) > 2, `the arrow turns it round and rows it out (${s1.boat.map(v => v.toFixed(1))})`);
-    const v0 = await t.ev(`__p.toy('voyage')`); let through = 0; ok(v0.blastable && v0.lastUp < .1, 'the last ring waits down in the water, over the sunk island');
+    const v0 = await t.ev(`__p.toy('voyage')`); let through = 0; ok(v0.blastable, 'the island lies under the sea: it can rise under the boat');
+    { const g = v0.ringsAt.slice(1).map((r, i) => Math.hypot(r[0] - v0.ringsAt[i][0], r[1] - v0.ringsAt[i][1])); ok(g[5] < Math.max(...g.slice(0, 5)) + .5, `the last ring is no further from the one before than the others (${g.map(v => v.toFixed(1)).join(', ')})`); }
     for (const r of v0.ringsAt.slice(0, 6)) { await t.ev(`__p.sail(${r[0]}, ${r[1]})`); for (let i = 0; i < 40; i++) { await t.sleep(300); const q = await b(); if (Math.hypot(q.boat[0] - r[0], q.boat[1] - r[1]) < 1.2) break; } if (!through) { await t.sleep(400); await t.shot('tmp-shots/y-boat-land.png'); } through++; }
     const v1 = await t.ev(`__p.toy('voyage')`); ok(v1.passed === 6, `a tap on the water rows there: through six rings (${v1.passed})`); ok(v1.whale.blows > 0, 'the whale came up and blew');
-    ok(await until(`__p.toy('voyage').lastUp > .9`, 3), 'and the last ring comes up, over the island');
-    { const r = (await t.ev(`__p.toy('voyage')`)).ringsAt[6]; await t.ev(`__p.sail(${r[0]}, ${r[1]})`); }
-    ok(await until(`__p.toy('boot').mode === 'blast'`, 30), 'through the last ring: the water boils under the boat');
+    { const r = v1.ringsAt[6]; await t.ev(`__p.sail(${r[0]}, ${r[1]})`); }
+    ok(await until(`__p.toy('boot').lane`, 30), 'through the last ring: into the band');
+    { const x0 = (await b()).boat[0]; await t.ev(`__p.sail(${x0 - 20}, ${v1.ringsAt[6][1] - 8})`); await t.sleep(2500); const q = await b(); ok(q.boat[0] >= x0 - .2 && q.lane, `steering back west: she still goes on east (${x0.toFixed(1)} → ${q.boat[0].toFixed(1)})`); }
+    await t.sleep(600); await t.shot('tmp-shots/y-band-land.png');
+    await t.ev(`__p.sail(${v1.over[0] + 6}, ${v1.over[1] + 8})`); await t.sleep(1500); { const q = await b(), v = await t.ev(`__p.toy('voyage')`); ok(q.lane && Math.abs(q.boat[1] - v1.ringsAt[6][1]) < 3.5, `steering off to the side: she stays in the band (${q.boat.map(v => v.toFixed(1))}, ${v.band})`); }
+    await t.ev(`__p.sail(${v1.over[0] + 3}, ${v1.over[1]})`);
+    ok(await until(`__p.toy('boot').mode === 'blast'`, 30), 'further east: the water boils under the boat');
     ok(await until(`__p.toy('opkomst').rising || __p.toy('opkomst').risen`, 4), 'the island rises right under her'); await t.sleep(900); await t.shot('tmp-shots/y-blast-land.png');
     ok(await until(`__p.toy('regenboog').landed === 1`, 8), 'up into the sky, and down onto the top of the rainbow'); ok(await until(`__p.toy('boot').lies === 'regenboog' && !__p.toy('boot').mode`, 4), 'the boat came down by the island\'s jetty');
     ok(await until(`__p.toy('regenboog').mode === null`, 8), 'she slides down it'); { const i = await t.ev('__p.info()'); ok(i.set === 'regenboog' && i.lift === 0, 'and stands on the rainbow island'); ok(Math.hypot(i.uni[0] - i.girl[0], i.uni[1] - i.girl[1]) < 6, 'her unicorn came down beside the rainbow'); }

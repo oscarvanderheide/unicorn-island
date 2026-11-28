@@ -584,6 +584,7 @@ const sfx = {
   whoosh() { noise(.5, .08, 700); tone(300, .45, 'sine', .04, 2.2); },
   boing() { tone(260, .22, 'sine', .09, 2.1); },
   thud() { tone(120, .12, 'sine', .12, .6); noise(.08, .05, 400); },
+  rumble(v = 1) { tone(46, .9, 'sine', .16 * v, .8, 5); tone(70, .7, 'triangle', .05 * v, .75); noise(.8, .05 * v, 60); },   // the sea rumbling (voyage.js: the band)
   cluck() { tone(520, .07, 'square', .05, .8); setTimeout(() => tone(640, .1, 'square', .05, .7), 110); },
   peep() { tone(1500, .08, 'sine', .06, 1.2); },
   meow() { tone(760, .35, 'triangle', .045, .7, 6); },
