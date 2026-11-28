@@ -27,7 +27,7 @@ export default async function (t) {
     await t.ev(`__p.placeAt(${d.thorns[0]}, ${d.thorns[1]})`); await t.sleep(2400); await t.ev(`__p.tap('pompoen')`); await t.sleep(500); ok((await toy('pompoen')).wishing, 'a tap on the pumpkin: bonk, and it shows the potion'); await t.shot('tmp-shots/p-1-pumpkin-land.png');
     await toWitch(); ok(await until(`__p.toy('heks').here`, 6), 'the witch is there by her pot'); await t.sleep(400); await t.shot('tmp-shots/p-2-witch-wants-land.png');
     // the mushroom in the forest
-    const m = await at('paddenstoel'); await t.ev(`__p.placeAt(${m[0] - 1.2}, ${m[1] + 1.0})`); await t.sleep(2400); await t.shot('tmp-shots/p-3-mushroom-land.png'); await t.ev(`__p.tap('paddenstoel')`); ok(await until(`__p.toy('paddenstoel') && !__p.toy('paddenstoel').here`, 6), 'she picks the red mushroom: it goes to her row'); await t.sleep(800); await t.shot('tmp-shots/p-4-row-land.png');
+    const m = await at('paddenstoel'); await t.ev(`__p.placeAt(${m[0] - 1.2}, ${m[1] + 1.0})`); await t.sleep(2400); await t.shot('tmp-shots/p-3-mushroom-land.png'); await t.ev(`__p.tap('paddenstoel')`); ok(await until(`__p.toy('rodepaddenstoel') && !__p.toy('rodepaddenstoel').here`, 6), 'she picks the red mushroom: it goes to her row'); await t.sleep(800); await t.shot('tmp-shots/p-4-row-land.png');
     // the acorn in the treehouse
     await t.ev(`__p.placeAt(${hut.start[0]}, ${hut.start[1]})`); await t.sleep(2600); await t.shot('tmp-shots/p-5-treehouse-land.png'); await t.ev(`__p.tap('voorraad')`); ok(await until(`__p.toy('voorraad').given > 0`, 8), 'the squirrel in the treehouse gives the tiniest acorn'); await t.sleep(800);
     // grandma's button
@@ -40,5 +40,22 @@ export default async function (t) {
     await t.ev(`__p.placeAt(${d.thorns[0]}, ${d.thorns[1]})`); await t.sleep(2400); await t.ev(`__p.tap('pompoen')`); await t.sleep(2200); await t.shot('tmp-shots/p-9-shrinking-land.png');
     ok(await until(`__p.toy('pompoen').open`, 8), 'poured over the pumpkin: it shrinks, and the way is open'); await t.sleep(800); await t.shot('tmp-shots/p-10-small-land.png');
     ok(await t.ev(`__p.canReach(${w.cross[0]}, ${w.cross[1]})`), 'the meadow can be walked to');
+  }
+  if (!only || only === 'feathers') {
+    await point('The beach: the boat and the seven rings');
+    const at = n => t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === '${n}'))`);
+    const v = await at('ijsverkoper'); await t.ev(`__p.placeAt(${v[0] + 1.6}, ${v[1] + 1.2})`); await t.sleep(2600); await t.ev(`__p.tap('ijsverkoper')`); ok(await until(`__p.toy('ijsverkoper').held`, 6), 'the ice cream man gives her an ice cream');
+    await t.ev(`__p.walkTo(${v[0] + 3.5}, ${v[1] + 1.6})`); await t.sleep(1200);
+    ok(await until(`__p.toy('dief').mode === 'swoop'`, 6), 'the gull swoops down'); await t.sleep(700); await t.shot('tmp-shots/f-1-swoop-land.png');
+    ok(await until(`__p.toy('dief').mode === 'off' || __p.toy('dief').mode === 'perch'`, 4) && !(await t.ev(`__p.toy('ijsverkoper').held`)), 'and steals her ice cream'); await t.sleep(1500); await t.shot('tmp-shots/f-2-stolen-land.png');
+    ok(await until(`__p.toy('dief').mode === 'perch'`, 4), 'off to the far post with it');
+    await t.ev(`__p.tap('meeuw')`); await t.sleep(2400); await t.shot('tmp-shots/f-3-drop-land.png');
+    const fv = (await t.ev('__p.fallen()')).find(o => o.kind === 'veer-meeuw'); ok(!!fv, 'scared: it drops the ice cream and a feather drifts down');
+    if (fv) { await t.ev(`__p.walkTo(${fv.at[0]}, ${fv.at[1]})`); ok(await until(`__p.ride().feathers.includes('meeuw')`, 8), 'she walks over it: the gull\'s feather is hers'); }
+    await point('Candy island, after the blast');
+    const p = await at('papegaai'); await t.ev(`__p.placeAt(${p[0] - .6}, ${p[1] + 2.4})`); await t.sleep(2600); await t.shot('tmp-shots/f-4-drums-land.png');
+    for (let r = 0; r < 3; r++) { for (const i of [0, 2, 1, 3].slice(0, 2 + r)) { await t.ev(`__p.tap('trommel${i}')`); await t.sleep(350); } ok(await until(`__p.toy('trommels').playing`, 4), `tune ${r + 1}: the parrot plays it back`); if (r === 0) { await t.sleep(900); await t.shot('tmp-shots/f-5-parrot-land.png'); } await until(`!__p.toy('trommels').playing`, 6); }
+    ok((await t.ev(`__p.toy('trommels')`)).copies >= 3, 'three tunes copied'); await t.sleep(1800); await t.shot('tmp-shots/f-6-feather-land.png');
+    ok((await t.ev('__p.fallen()')).some(o => o.kind === 'veer-papegaai'), 'and the parrot\'s feather drifts down');
   }
 }

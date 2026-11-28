@@ -20,6 +20,7 @@ import { digging, sealBall, iceCream, lifeguard, sunbather } from './beach2.js';
 import { CARDS3 } from './cards3.js';
 import { lagoon } from './lagoon.js';
 import { musician } from './folk.js';
+import { gullSteals } from './feathers.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 
 const H_SAND = -.32, H_DUNE = 0, H_ROCK = -.02, DECK = -.12;
@@ -85,12 +86,14 @@ export default {
       meeuw: gull(S, [[perch[0][0], perch[0][1], DECK + .9], [perch[1][0], perch[1][1], DECK + .9], [perch[2][0], perch[2][1], DECK + .9]]),
       zeehond: seal(S, 5.4, 14.45, -.3),
     };
-    S.featherFrom(live.meeuw.f, 'meeuw'); pool.wade(live.krab.f);   // (the crab, following her into the lagoon, is in it up to its middle)
+    pool.wade(live.krab.f);   // (the gull's feather comes when it steals her ice cream: feathers.js, below)   // (the crab, following her into the lagoon, is in it up to its middle)
     // more to do, and more people (beach2.js): the spade and the treasure, the seal's ball, the fish kite, the ice cream man, the lifeguard, the sunbather
     const digOk = (x, z) => inPoly(SAND, x, z) && edgeDist(SAND, x, z) > .7 && !inPoly(DUNE, x, z) && edgeDist(DUNE, x, z) > .3 && !inPoly(ROCK, x, z) && !laid.some(o => inPoly(o, x, z)) && !(x > PIER.x0 - .4 && x < PIER.x1 + .4 && z > PIER.z0 - .4) && !pool.has(x, z);
     const spade = digging(S, -1.6, 4.0, H_SAND, [-8.8, 5.6], digOk), sealToy = sealBall(S, live.zeehond, [1.2, 14.7], DECK);
     const fishKite = kite(S, -9.6, H_DUNE, -3.2, () => true, CARDS3.viskite, 'viskite');   // (the whole beach is windy)
     const people = { ijsverkoper: iceCream(S, -5.6, .3), badmeester: lifeguard(S, 9.75, 6.25), zonnebader: sunbather(S, 11.9, 3.3) }; people.badmeester.f.face = -1;   // (the lifeguard on her chair at the lagoon's east end, looking out over it)   // the gull's feather for the wings (paper.js)
+    // the gull swoops down and steals her ice cream, and flies off with it to the top of the parasol; scared there, it drops it, and a feather (feathers.js)
+    const theft = gullSteals(S, live.meeuw, people.ijsverkoper, [-7.62, 3.3, H_SAND + 1.92]);   // (to the top of the red parasol by the cart, where she can see it)
     // the boat to the rainbow island, at a short jetty where the bridge used to start (boat.js): the rainbow island's end of it is its jetty (set-regenboog.js)
     const RB = { z0: -.6, z1: .6 }, JX = 14.3, JE = JX + 2.2, RBJ = regenboogLand().bridge, rb = [ORIGIN.regenboog[0] - ORIGIN.strand[0], ORIGIN.regenboog[1] - ORIGIN.strand[1]];   // (the beach's jetty, out east where the old bridge began; the island's, far out at sea)
     for (let x = JX; x < JE; x += .32) root.add(slab([[x, RB.z0 - .05], [x + .28, RB.z0 - .05], [x + .28, RB.z1 + .05], [x, RB.z1 + .05]], -.12, .06, paper('#c9a878'), edgeMat));
@@ -115,11 +118,11 @@ export default {
       start: [0, -7.4], uni: [-.8, -7.0],
       shadow: { follow: 20 }, back: BACK, sky: 2.6,
       step(e) {
-        theBoat.step(e); theVoyage.step(e); spade.step(e); sealToy.step(e); fishKite.step(e); for (const q of Object.values(people)) q.step(e);
+        theft.step(e); theBoat.step(e); theVoyage.step(e); spade.step(e); sealToy.step(e); fishKite.step(e); for (const q of Object.values(people)) q.step(e);
         light.step(e); castle.step(e); bunch.step(e); grass.step(e); gap.step(e); disc.step(e); guitar.step(e); pool.step(e);
         for (const q of [...palms, ...benches, ...lamps, ...mills, ...Object.values(live)]) q.step(e);
       },
-      toys: { ...live, ...people, ...pool.toys, schep: spade, zeehondbal: sealToy, viskite: fishKite, boot: theBoat, voyage: theVoyage, gitarist: guitar, frisbee: disc, kloof: gap, vuurtoren: light, zandkasteel: castle, palm: palms[2], bos: bunch, gras: grass, bank: benches[0] },
+      toys: { ...live, ...people, dief: theft, ...pool.toys, schep: spade, zeehondbal: sealToy, viskite: fishKite, boot: theBoat, voyage: theVoyage, gitarist: guitar, frisbee: disc, kloof: gap, vuurtoren: light, zandkasteel: castle, palm: palms[2], bos: bunch, gras: grass, bank: benches[0] },
       shots: [
         { name: 'brug-zuid', zone: [-1.1, BR.z0 + .9, 1.1, BR.z1 - .2], span: 24, tall: 13, rise: .55, dof: .7, range: 2.2, play: false },   // the bridge from the meadow: far back and high
         { name: 'pier', zone: [.2, 9.4, 3.8, 16.2], span: 13, tall: 8, rise: .5 },                                                           // out on the pier: looking down on the water, the gull and the seal

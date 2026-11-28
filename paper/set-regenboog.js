@@ -8,6 +8,7 @@ import { THREE, rng, paper, slab, card, blob, ribbon, circlePts, inPoly, edgeDis
 import { shore, meadow, bouquet, pinwheel, bench, lantern, GROUND } from './props.js';
 import { rainbow, paint, mushroom, rainbowTree, BANDS } from './wonders.js';
 import { flamingo, parrot, rabbit } from './critters2.js';
+import { drums } from './feathers.js';
 import { candyFloss, alpaca, monkey, children } from './candy.js';
 import { regenboogLand, BACK } from './lands.js';
 import { gameHouse } from './games.js';
@@ -54,11 +55,12 @@ export default {
 
     /* ---------------- things ---------------- */
     const bow = rainbow(S, 0, H_GRASS, -5.04), bunch = bouquet(S); S.shared.rainbow = bow;   // (the voyage throws her onto its top: voyage.js, boat.js)
-    const fruitTree = rainbowTree(S, 2.52, H_GRASS, 2.24);   // the rainbow tree, in the island's open middle: its fruit makes the baby unicorn grow (wonders.js)
+    const fruitTree = rainbowTree(S, 2.52, H_GRASS, 2.24);   // the rainbow tree, in the island's open middle: a rainbow fruit to give away (wonders.js; she no longer grows from it)
     const pots = paint(S, [{ x: -6.44, z: 4.76, r: .62, col: '#e98f8f' }, { x: -3.08, z: 6.44, r: .56, col: '#8fc3e0' }, { x: 0.84, z: 5.88, r: .6, col: '#f2d86b' }], H_GRASS);
     const shrooms = [mushroom(S, -9.8, H_GRASS, -4.48, .42, '#e98f8f', .6), mushroom(S, -8.4, H_GRASS, -3.22, .5, '#f2b56b', 1), mushroom(S, -10.08, H_GRASS, -2.1, .62, '#bba6ea', 1.6), mushroom(S, -11.48, H_GRASS, -3.5, .36, '#9ed9a0', .3)];
     const live = { flamingo: flamingo(S, 8.68, 3.5), flamingo2: flamingo(S, 10.22, 4.06, 'flamingo2'), papegaai: parrot(S, 6.16, -3.08, 1.25), konijn: rabbit(S, [[4.48, 6.44], [7.56, 7.28], [2.66, 7.84]]) };
-    S.featherFrom(live.papegaai.f, 'papegaai', -.4);   // the parrot's feather for the wings (paper.js): red, a yellow band, a blue tip
+    // four candy drums by the parrot's perch: it plays back what she played, and after three tunes its feather drifts down (feathers.js)
+    const drumKit = drums(S, 6.0, H_GRASS, -1.75, live.papegaai);
     live.flamingo.pair(live.flamingo2); live.flamingo2.pair(live.flamingo); live.flamingo2.f.face = -1; for (const q of [live.flamingo, live.flamingo2]) q.f.floatY = q.f.y = H_GRASS + .02;
     // the parrot's perch, and the rabbit's holes
     { const p = new THREE.Mesh(new THREE.CylinderGeometry(.035, .04, 1.25, 6), P('post')); p.position.set(6.16, .625, -3.08); p.castShadow = true; root.add(p); const bar = new THREE.Mesh(new THREE.BoxGeometry(.6, .05, .05), P('post')); bar.position.set(6.16, 1.23, -3.08); root.add(bar); S.solid({ x: 6.16, z: -3.08, r: .1 }); }
@@ -124,10 +126,10 @@ export default {
           if (Math.floor(was / .35) !== Math.floor(rising / .35)) { for (let i = 0; i < 3; i++) { const [x, z] = shoreAt(Math.random() * SAND.length); S.confetti(x, -.6, z, ['#cfeaf0', '#ffffff', '#9fd3e0'], 10, undefined, 3.2); } S.sfx.splash(); }
           if (k >= 1) { riseNow(); S.sfx.chime(); S.coins.reward('eiland', mx, 2, mz); for (const f of S.myFigures()) S.confetti(f.x, (f.y || 0) + .6, f.z, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 6, S.starGeo, 1.6); } }
         if (!risen && rising < 0) return;
-        bow.step(e); pots.step(e); bunch.step(e); grass.step(e); fruitTree.step(e);
+        drumKit.step(e); bow.step(e); pots.step(e); bunch.step(e); grass.step(e); fruitTree.step(e);
         for (const q of [...shrooms, ...benches, ...lamps, ...mills, ...Object.values(live), ...Object.values(folk)]) q.step(e);
       },
-      toys: { opkomst: { state: () => ({ risen, rising: rising >= 0, rises }), rise: () => S.shared.island.rise() }, ...live, ...folk, boom: fruitTree, regenboog: bow, verf: pots, paddenstoel: shrooms[2], bos: bunch, gras: grass, ...Object.fromEntries(Object.entries(games).map(([k, h]) => ['huisje-' + k, h])) },
+      toys: { opkomst: { state: () => ({ risen, rising: rising >= 0, rises }), rise: () => S.shared.island.rise() }, ...live, ...folk, trommels: drumKit, boom: fruitTree, regenboog: bow, verf: pots, paddenstoel: shrooms[2], bos: bunch, gras: grass, ...Object.fromEntries(Object.entries(games).map(([k, h]) => ['huisje-' + k, h])) },
       shots: [
         { name: 'brug-regenboog', zone: [BR.x0 + .9, -1.5, BR.x1 - .2, 1.5], span: 26, tall: 13, rise: .42, dof: .7, range: 2.2, play: false },
         { name: 'boog', zone: [-6.72, -7.56, 6.72, -1.68], span: 17, tall: 10, rise: .3 },   // by the rainbow: far enough back to see the whole arch

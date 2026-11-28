@@ -100,7 +100,9 @@ export function vendor(S, who, item, x, z, fr) {
   S.offer(to => { if (!held || to !== uni) return null; held = false; it.g.visible = false; S.hands.free(me); girl.poseName = null; uni.hopV = 3; sfx.neigh(); S.confetti(uni.x, (uni.y || 0) + 1, uni.z, ['#f4a6c4', '#9ed9cf', '#f8dde4'], 12, undefined, 2.2); return item; });
   f.onTap = () => { if (S.playing() || mode || held) return; S.walkThen(wx + 1.4, wz + .9, () => { girl.face = -1; girl.view = 'side'; mode = 'make'; t = 0; sfx.click(); }, .8); };
   f.act = () => f.setFrame(fr[mode || 'rest']);
-  return { f, state: () => ({ mode, held, given, eaten, frame: f.frame }), step({ dt }) {
+  /** something takes it out of her hands (the gull on the beach: feathers.js): it is gone, and true if she had one */
+  const steal = () => { if (!held) return false; held = false; it.g.visible = false; S.hands.free(me); girl.poseName = null; return true; };
+  return { f, steal, state: () => ({ mode, held, given, eaten, frame: f.frame }), step({ dt }) {
     if (mode) { t += dt;
       if (mode === 'make' && t > 1.1) { mode = 'give'; t = 0; sfx.peep(); }
       else if (mode === 'give' && t > .6) { mode = 'wave'; t = 0; held = true; given++; S.hands.take(me, eat); sfx.hop(); }

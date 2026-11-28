@@ -133,7 +133,7 @@ export default {
     const theShroom = mushroom(S, cx + 2.8, cz + 1.4);
     return {
       step: e => { theShroom.step(e); for (const c of Object.values(live)) c.step(e); for (const b of Object.values(flies)) b.step(e); bunch.step(e); grass.step(e); harp.step(e); heks.step(e); house.step(e); theTree.step(e); theCabin.step(e); },
-      toys: { ...live, ...flies, heks, paddenstoel: theShroom, harpist: harp, boomhut: theTree, picknick: thePicnic, hut: theCabin, bos: bunch, gras: grass },
+      toys: { ...live, ...flies, heks, rodepaddenstoel: theShroom, harpist: harp, boomhut: theTree, picknick: thePicnic, hut: theCabin, bos: bunch, gras: grass },
       start: [BR[0] - .3, BR[1] - 2.2], uni: [BR[0] + .6, BR[1] - 1.6],
       shadow: { follow: 20 }, back: BACK, sky: 2,
       shots: [
