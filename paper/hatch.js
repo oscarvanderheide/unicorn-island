@@ -52,7 +52,7 @@ export function nest(S, x, y, z, keep) {
   const [kwx, kwz] = S.at([kx, kz]);
 
   const kite = S.myFigures().find(f => f.name === 'vlieger');   // (it lies on the hill's top, between the camera and her baby in the look up)
-  let inNest = false, sunTo = 0, sunK = 0, hatching = -1, wob = 0, taps = 0, looked = 0, hatched = 0;
+  let downAt = -1, inNest = false, sunTo = 0, sunK = 0, hatching = -1, wob = 0, taps = 0, looked = 0, hatched = 0;
   const egg = () => S.quest.stage === 'ei';
   // the camera: close and low by the nest while it hatches; then up at the sky, east, over her and her baby to the castle
   const watch = { look: [wx, wz], rate: 1.1, shot: { span: 5.6, tall: 4.2, rise: .2, riseTall: .32, ly: .1, fx: 1, fz: 1, lag: 1, dof: 1.4, range: .9, yaw: 0 }, step() { } };
@@ -67,7 +67,7 @@ export function nest(S, x, y, z, keep) {
   S.tap(sunG, () => {
     if (!inNest || hatching >= 0 || sunTo >= 1) { sunG.userData.wob = 1; sfx.peep(); return; }
     taps++; sunTo = Math.min(1, sunTo + 1 / 3); sfx.swish(1); sunG.userData.wob = 1;
-    if (sunTo >= 1) { S.night(); sfx.chime(); }
+    if (sunTo >= 1) { S.night(); sfx.chime(); downAt = 0; }
   }, 'zon');
 
   return {
@@ -81,6 +81,8 @@ export function nest(S, x, y, z, keep) {
       // a new round (the story starts again after the flight home): the nest is empty, the sun can be put to bed again
       if (!egg() && S.quest.stage !== 'baby' && (inNest || sunTo > 0)) { inNest = false; sunTo = sunK = 0; hatching = -1; }
       // the sun: by day, with the egg in the nest, it hangs there; each tap sinks it a third of the way into the sea
+      // day came back (the sky button) before it hatched: up comes the sun again, to be put to bed once more
+      if (downAt >= 0) { downAt += dt; if (downAt > 4 && eve < .3 && hatching < 0) { sunTo = 0; downAt = -1; } }
       sunK += (sunTo - sunK) * Math.min(1, dt * 1.8);
       const sunUp = inNest && hatching < 0 && (eve < .6 || sunK > .02);
       sunG.visible = sunUp; if (sunUp) { const [sx, sy, sz] = SUN; sunG.position.set(sx, lerp(sy, sy - 3.4, ease(sunK)), sz);

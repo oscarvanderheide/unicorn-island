@@ -241,8 +241,20 @@ a second agent's ideas were turned down. What he decided, and what was built tha
   slowly from close and low up over the whole candle-lit hall. Then mama and the baby fly them home, one girl each; at home
   both stand by the bed and walk out, and the dream comes.
 
-Tests: `tests/t-paper-story.mjs` (`ONLY=hatch|potion|feathers`), `tests/t-paper-ending.mjs` (`ONLY=tower|sleep`). Every
-story point in the `?test` book loads.
+Tests: `tests/t-paper-story.mjs` (`ONLY=hatch|potion|feathers`, pressing things where they are on the 750 x 313 screen),
+`tests/t-paper-ending.mjs` (`ONLY=tower|sleep`), `tests/t-paper-round.mjs` (an old save from when she grew; the falling-asleep
+point; a second story round in the same sitting). The old `witch` and `hatch` parts of `t-paper-play.mjs` are gone (they
+tested the brambles and the star). Every story point in the `?test` book loads.
+
+Fixed after checking it as she meets it: the pumpkin is only small once the potion is poured (a reload no longer skips it);
+a second round in one sitting starts clean (pumpkin, sun, the tower's stars, the parrot's count); night hatches the egg
+only near the nest; if day comes back before it hatches, the sun comes up again; the witch takes the three things only when
+all three are found (till then she shows what is missing); a tap on the gull while its feather is wanted shows an ice
+cream above it, a tap on the parrot makes the drums play a little by themselves; every tune the parrot copies counts.
+
+The full `t-paper-play.mjs` run: 415 ok. What fails also fails on the code from before that night (the swing's flings, the
+hen and the ducks; the house's doorstep lands in the same place on both) or is by design (the trumpeter at the castle can
+only be flown to); the treasure-room coins were not compared.
 
 **Not done yet, or to look at:**
 

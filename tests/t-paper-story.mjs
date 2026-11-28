@@ -27,7 +27,7 @@ export default async function (t) {
     const toWitch = async () => { await t.ev(`__p.placeAt(${bos.witch[0] - .9}, ${bos.witch[1] + .3})`); await t.sleep(2600); };
     ok(!(await t.ev(`__p.canReach(${w.cross[0]}, ${w.cross[1]})`)), 'the pumpkin shuts the bridge to the meadow');
     await t.ev(`__p.placeAt(${d.thorns[0]}, ${d.thorns[1]})`); await t.sleep(2400); await t.ev(`__p.tap('pompoen')`); await t.sleep(500); ok((await toy('pompoen')).wishing, 'a tap on the pumpkin: bonk, and it shows the potion'); await t.shot('tmp-shots/p-1-pumpkin-land.png');
-    await toWitch(); ok(await until(`__p.toy('heks').here`, 6), 'the witch is there by her pot'); await t.sleep(400); await t.shot('tmp-shots/p-2-witch-wants-land.png');
+    await toWitch(); ok(await until(`__p.toy('heks').here`, 6), 'the witch is there by her pot'); await t.sleep(2600); await clickOn('heks'); await t.sleep(600); ok((await toy('heks')).wishing, 'a tap on her: she shows the three things'); await t.shot('tmp-shots/p-2-witch-wants-land.png');
     // the mushroom in the forest
     const m = await at('paddenstoel'); await t.ev(`__p.placeAt(${m[0] - 1.2}, ${m[1] + 1.0})`); await t.sleep(2400); await t.shot('tmp-shots/p-3-mushroom-land.png'); await clickOn('paddenstoel'); ok(await until(`__p.toy('rodepaddenstoel') && !__p.toy('rodepaddenstoel').here`, 6), 'she picks the red mushroom: it goes to her row'); await t.sleep(800); await t.shot('tmp-shots/p-4-row-land.png');
     // the acorn in the treehouse

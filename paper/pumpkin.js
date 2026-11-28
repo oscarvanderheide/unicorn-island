@@ -24,7 +24,7 @@ export function pumpkin(S, x, y, z, span, potion, wishFor, wishFrame = 0) {
     const vine = new THREE.Mesh(new THREE.TorusGeometry(.22, .025, 5, 14, Math.PI * 1.6), paper('#7f9d5e')); vine.position.set(-.25, R * 1.5, .35); vine.rotation.set(.4, .3, 1.2); body.add(vine); }
   S.glue(body);
   const wall = S.wall(x, z, R * .95, span / 2 + .2), [wx, wz] = S.at([x, z]);
-  const wish = S.figure('wens', wishFor); wish.g.visible = false; wish.x = wx; wish.z = wz + R; wish.act = () => wish.setFrame(wishFrame);
+  const wish = S.figure('wens', wishFor); wish.g.visible = false; wish.x = wx; wish.z = wz + R; wish.g.scale.setScalar(2.4); wish.act = () => wish.setFrame(wishFrame);
   // the little pumpkin it becomes: hops to the side of the bridge, at the meadow's end, and stays
   const SIDE = [x + R * .9, z + span / 2 - .22];
   let at = 0, t = 0, show = 0, wob = 0, boing = 0;   // at: 0 big, 1 shrinking, 2 small
@@ -46,7 +46,7 @@ export function pumpkin(S, x, y, z, span, potion, wishFor, wishFrame = 0) {
       if (t > 1.9 && t - dt <= 1.9) { sfx.chime(); S.confetti(wx, y + .8, wz, ['#ef8f3a', '#f8dde4', '#bba6ea', '#f2c65c'], 26, S.starGeo, 2.6); wall[2] = 0; }
       if (t > 1.9) { const k2 = Math.min(1, (t - 1.9) / .6); g.position.set(x + (SIDE[0] - x) * k2, y + Math.sin(k2 * Math.PI) * .8, z + (SIDE[1] - z) * k2); }
       if (t > 2.5) { set(2); S.coins.reward('pompoen', wx, y + 1, wz); } }
-    if (show > 0) { show -= dt; wish.g.visible = show > 0; wish.floatY = wish.y = y + R * 2.1; }
+    if (show > 0) { show -= dt; wish.g.visible = show > 0; wish.floatY = wish.y = y + R * 1.75; }
     if (stepped) { if (wob > .03) { wob *= .8; g.rotation.z = Math.sin(tick * 2.2) * .06 * wob; } else g.rotation.z = 0; }
     if (boing > 0) { boing = Math.max(0, boing - dt * 2.2); body.scale.set(.13 * (1 + Math.sin(boing * 14) * .2 * boing), .13 * (1 - Math.sin(boing * 14) * .2 * boing), .13); }
   } };

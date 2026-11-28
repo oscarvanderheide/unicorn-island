@@ -23,10 +23,12 @@ export function gullSteals(S, gull, vendor, far) {
     drop = { x: f.x + f.face * .2, z: f.z + .35, y: (f.floatY ?? f.y) + .4, vy: 0 }; ice.g.visible = true;
     if (S.feathers.wants('meeuw')) setTimeout(() => S.feathers.drop('meeuw', f.x, (f.floatY ?? f.y) + 1.0, f.z + .4), 250);
   };
-  f.onTap = () => { if (mode === 'perch') { scare(); return; } if (mode) return; if (own) own(); };
+  const wish = S.figure('wens-ijsje', CARDS3.ijsje); wish.thing = true; wish.g.visible = false; let showWish = 0;
+  f.onTap = () => { if (mode === 'perch') { scare(); return; } if (mode) return; if (S.feathers.wants('meeuw') && !vendor.state().held) { showWish = 2.6; wish.hopV = 2; sfx.squawk ? sfx.squawk() : sfx.peep(); f.hopV = 1.4; return; } if (own) own(); };   // (a hint: it wants an ice cream)
   const beak = () => [f.x + f.face * .22, (f.floatY ?? f.y) + .28, f.z + .03];
-  return { state: () => ({ mode, steals }), step({ dt }) {
+  return { state: () => ({ mode, steals, wishing: showWish > 0 }), step({ dt }) {
     const vs = vendor.state(), here = S.where() === 'strand';
+    if (showWish > 0) { showWish -= dt; wish.g.visible = showWish > 0; wish.x = f.x; wish.z = f.z + .1; wish.floatY = wish.y = (f.floatY ?? f.y) + .95; wish.g.scale.setScalar(1.6); } else wish.g.visible = false;
     if (!mode) { if (vs.held && here && S.feathers.wants('meeuw') && !gull.state().flying && !S.playing()) { wait += dt; if (wait > 1.6) { mode = 'swoop'; t = 0; wait = 0; from = [f.x, f.z, f.floatY ?? f.y]; sfx.flutter(); } } else wait = 0; }
     if (mode === 'swoop') { t += dt; const k = Math.min(1, t / 1.1), e = k * k * (3 - 2 * k), h = S.hand(), to = [h.x, h.z + .1, h.y + .15];
       f.x = from[0] + (to[0] - from[0]) * e; f.z = from[1] + (to[1] - from[1]) * e; f.floatY = f.y = from[2] + (to[2] - from[2]) * e + Math.sin(k * Math.PI) * .9; if (Math.abs(to[0] - from[0]) > .1) f.face = Math.sign(to[0] - from[0]); f.setFrame(1 + (Math.floor(t * 8) % 2));
@@ -60,19 +62,21 @@ export function drums(S, x, y, z, parrot) {
     S.tap(g, () => hit(i, true), 'trommel' + i);
     S.solid({ x: x + (i - 1.5) * .72, z: z + (i % 2) * .18, r: r + .05 });
   }
-  let tune = [], quiet = 0, play = null, copies = 0, plays = 0, cycle = S.gear.cycle || 0;
+  let tune = [], quiet = 0, play = null, copies = 0, plays = 0, cycle = S.gear.cycle || 0, hint = -1;
+  { const own = p.onTap; p.onTap = () => { if (own) own(); if (S.feathers.wants('papegaai') && !play) hint = 0; }; }   // (a hint: it plays the drums a little itself, so she sees them)
   function hit(i, hers) {
     const d = list[i]; d.glow = 1; d.hop = 1; sfx.note(DRUM_NOTES[i]);
     if (hers) { if (play) return; tune.push(i); if (tune.length > 6) tune.shift(); quiet = 0; p.face = Math.sign(d.g.position.x - p.x) || p.face; }
   }
   return { state: () => ({ tune: [...tune], copies, playing: !!play, plays, at: list.map(d => { const v = new THREE.Vector3(); d.g.getWorldPosition(v); return [v.x, v.y + .44, v.z]; }) }), step({ dt }) {
     if ((S.gear.cycle || 0) !== cycle) { cycle = S.gear.cycle || 0; copies = 0; }   // (a new story round)
+    if (hint >= 0) { const was = hint; hint += dt; for (let i = 0; i < 4; i++) if (was < .7 + i * .35 && hint >= .7 + i * .35) hit(i, false); if (hint > 2.4) hint = -1; }
     for (const d of list) { d.glow = Math.max(0, d.glow - dt * 2.4); d.skin.material.emissiveIntensity = d.glow * .9; d.hop = Math.max(0, d.hop - dt * 4); d.g.position.y = y + Math.sin(d.hop * Math.PI) * .06; d.g.scale.set(1 + d.hop * .06, 1 - d.hop * .08, 1 + d.hop * .06); }
     // she stops: the parrot plays it back, note by note, bobbing and squawking
     if (tune.length && !play) { quiet += dt; if (quiet > 1.3) { play = { notes: [...tune], k: 0, t: 0 }; tune = []; plays++; p.hopV = 1.6; sfx.squawk ? sfx.squawk() : sfx.peep(); } }
     if (play) { play.t += dt;
       if (play.k < play.notes.length && play.t > .55 + play.k * .45) { const i = play.notes[play.k++]; hit(i, false); p.hopV = 1.3; p.setFrame(2); p.face = Math.sign(list[i].g.position.x - p.x) || p.face; }
-      if (play.k >= play.notes.length && play.t > .55 + play.notes.length * .45 + .4) { if (play.notes.length >= 2) copies++; play = null; p.setFrame(0);
+      if (play.k >= play.notes.length && play.t > .55 + play.notes.length * .45 + .4) { copies++; play = null; p.setFrame(0);
         if (copies >= 3 && S.feathers.wants('papegaai')) { p.hopV = 2.6; sfx.chime(); setTimeout(() => S.feathers.drop('papegaai', p.x, (p.floatY ?? p.y) + .6, p.z + .5), 400); } } }
   } };
 }
