@@ -73,7 +73,7 @@ const LEAFY = [[0, 0], [.07, .04], [.16, .02], [.2, .1], [.12, .12], [.04, .09]]
 /** one paper flower of a kind, standing at the group's foot. Kinds: daisy, tulip, sun (tall, big), rose, spike (a stalk of little bells) */
 const KINDS = ['daisy', 'tulip', 'sun', 'rose', 'spike', 'daisy', 'tulip'];
 function bloom(kind, R, big = 1, col = null) {
-  const g = new THREE.Group(), pick = a => col && a.includes(col) ? col : a[Math.floor(R() * a.length)], stemMat = paper('#6f8f55');
+  const g = new THREE.Group(), pick = a => col && a.includes(col) ? col : (col && a.find(x => Array.isArray(x) && x[0] === col)) || a[Math.floor(R() * a.length)],   /* (a rose's colour by its first one: '#d9706c' red, '#bba6ea' lilac, '#f4a6c4' pink) */ stemMat = paper('#6f8f55');
   const h = (kind === 'sun' ? .5 : kind === 'spike' ? .34 : .24) * (.85 + R() * .4) * big, sc = (.9 + R() * .45) * big;
   const stem = new THREE.Mesh(new THREE.CylinderGeometry(.013, .013, h, 4), stemMat); stem.position.y = h / 2; stem.castShadow = stem.receiveShadow = true; g.add(stem);
   const leaf = card(LEAFY, .015, paper(pick(['#86a466', '#7f9d5e']))); leaf.position.y = h * .35; leaf.scale.setScalar(sc * .9); if (R() < .5) leaf.scale.x *= -1; g.add(leaf);
