@@ -203,49 +203,25 @@ do they start the dream. make sure it doesnt feel rushed". So:
   a sleepy part of sixteen seconds, a flight of twenty-four); the girls lie asleep on red cushions (kids.js napL/napR); the
   wings beat on the flight; at home the unicorn stands by her bed, bends to her, and walks out before the dream begins.
 
-## The story: a mama in the stars (Oscar, 2026-11-28; agreed, not built)
+## The story, second take (Oscar, 2026-11-28; decided in part, not built)
 
 Oscar: "the more i think about it the weaker the story feels ... there's no real purpose in going to the castle. no real
-problem to solve ... there's also really no purpose or change to the world when the unicorn grows. taking the rainbow apple
-from the tree on candy island and giving it to the unicorn is also ... a bit random". Of the ideas (looking for mama, bring
-the colour back, her party, friends who join) he picked this one: "yeah that sounds amazing".
+problem to solve". A first draft (her mama is a unicorn in the stars, a star slips loose and is the egg; she grows on each
+island's food; the companions as wrong mamas) and a second agent's ideas were turned down. What stands:
 
-**The one want, from the first dream to the end: the baby unicorn misses her mama, and her mama is the unicorn in the
-stars.** Every step answers *why*, not only *how*. Picture-book models: Are You My Mother?, Owl Babies, Ponyo.
-Nobody leaves at the end: the baby stays with the girls, her mama shines over their house.
-
-1. **The dream** (set-huis.js, `dream` in story.js): the night sky over the islands, and in it stars that make a unicorn.
-   She bends her head, one star slips loose and falls, glowing, down into the forest. That star is the egg (the pixel game
-   already had a `ster` egg). Then morning.
-2. **The egg's cave**: as now. The egg glows like the falling star did.
-3. **The hatching** (the warm star on the meadow): as now, and now it belongs: a star warms a star's egg. Then the first
-   thing the baby does is look up at the sky and call, and the camera looks up with her (Oscar: "should we sort of look up
-   to the sky with her and see the outline and somehow a hint we should go to castle?"). For a moment the day sky goes
-   dusky, and her mama's outline shows faintly in stars, high above the castle's card on the horizon, a few stars still
-   dark (the ones she lights at the top of the tower at the end). The mama bends her head towards the castle, a little
-   star runs down from her to the tower's top and twinkles there, then the sky is day again and the camera comes back down.
-   No words needed: the castle is where to go, and it is far (only flying gets there), so the whole middle is getting
-   ready. The tower top keeps a small twinkle from then on, wherever the castle is seen from.
-4. **Growing**: as now, for the time being (the rainbow fruit). How growing belongs to the want is still open: Oscar
-   did not want the companions as wrong mamas, nor a food and a colour per island with the rainbow tree as her mama's tree.
-5. **Wings**: as now (the three feathers, the witch brews them). She wants them to go up to the sky, to her mama.
-6. **The castle**: its tower top is the highest place in the world, the closest to the stars. That is why they fly there.
-   Hall, treasure room, stair and puzzles as now; they are the climb.
-7. **The top**: the stars she lights one by one are her mama. When the picture is whole it comes alive, and her mama comes
-   down the sky to her baby (the meeting is the moment of the game: slow, close, not rushed).
-8. **The feast**: a welcome for her mama, the guest of honour beside the king; she dances with the girls, the witch and the
-   baby in the ring.
-9. **Home**: mama and baby fly the sleeping girls home side by side. At the house mama goes back up to the sky; the baby
-   stays, stands by the bed and walks out. Through the bedroom window the star unicorn shines and winks.
-10. **The next round**: another star slips loose and falls: the new dream, the new egg.
-
-**Still to pick:**
-
-- Whether her growing also opens the world (Spyro, Yoshi: a horn that glows in dark places, big enough to jump a gap) in
-  place of some found tools, or only shows.
-- Where the unicorns of earlier rounds are: stars beside their mama in the sky, or living on the meadow.
-- Whether the star unicorn can be seen in the sky every evening (from the bedroom window, from the beach), so the want is
-  in view all the way through.
+- **The baby unicorn stays a baby the whole game.** The girls love her, and the grown one takes up a lot of room in the
+  rooms. No more growing, so no rainbow fruit and no riding a big unicorn. The grown unicorn's drawing becomes **her mama**.
+- **The start stays as built**: the girls dream of the egg and of the unicorn hatching from it. Then they find the egg in
+  the cave.
+- **The bridge to the meadow gets a new, more creative blocker** (no longer brambles), and **the witch helps with a funny
+  potion** of three things: one is **a red mushroom with white dots**, found in the forest; one is **something that is
+  only found in the treehouse**; the third is still to pick.
+- **The hatching is still open**: not the shy star that hops away.
+- **After the hatching, a look at the sky**: the camera goes up to the stars and the castle's tower; the baby wags her
+  tail and makes it clear that that is where she wants to go. That is why the castle, and so she needs wings (the three
+  feathers and the witch, as built).
+- **Still open**: what the beach and the candy island are for now that she does not grow; how the girl gets to the castle
+  with a baby too small to carry her; whether her mama is at the castle (and the stars at the tower's top call her).
 
 ## The island rises under the boat (Oscar, 2026-11-28)
 
