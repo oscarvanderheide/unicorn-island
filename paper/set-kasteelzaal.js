@@ -13,6 +13,11 @@
 //                makes a ring round the middle and cheers, and in the middle dance the girls, the witch and her unicorn;
 //                when the music stops everybody freezes; three dances, then yawns, the candles go low, the girls fall
 //                asleep, and the unicorn flies them home to bed (paper.js goHome)
+//   mama         the baby's mama (the grown unicorn) flew down from the tower with them: she stands beside the king, the guest
+//                of honour, dances in the middle with them, and when the girls get sleepy they sit down at her feet, lean on
+//                each other and fall asleep, her head bent over them, the baby beside them; the camera rises slowly up and
+//                away over the sleepy hall (Oscar: "i dont like how right now there appear like red beds all of a sudden and
+//                the fallping asleep is looking wierd ... we could even play with camera")
 //   out          walking down off the front of the hall, over the mat
 import { THREE, paper, slab, card, PAPER } from './kit.js';
 import { roomShell, roomShot } from './rooms.js';
@@ -173,7 +178,7 @@ export default {
     const food = FOOD.map(([n, spec], i) => { const f = S.figure('feest-' + n + i, spec); f.thing = true; f.g.visible = false; const x = [-3.1, -2.4, -1.7, -1.1, 1.3, 3.1][i]; [f.x, f.z] = S.at([x, TZ + .2]); f.floatY = f.y = .82; f.face = 1;
       const q = { f, x, gone: 0 }; f.onTap = () => { if (q.gone > 0 || dancing) return; S.walkThen(...S.at([x, TZ + .95]), () => { q.gone = 6; f.g.visible = false; sfx.munch(); girl.hopV = 2; S.confetti(f.x, 1.1, f.z, ['#f4a6c4', '#f2c65c', '#9ed9cf'], 8, S.starGeo, 1.6); }, .9); }; return q; });
     // everybody from the islands, behind the table and at its ends: [name, drawing, x, z, frame to stand in, frame to cheer in]
-    const GUESTS = [['bakker', PEOPLE.bakker, -2.7, -1.75, 2, 0], ['winkelier', PEOPLE.winkelier, -1.8, -1.75, 2, 0], ['heks', STORY.heks, -1.2, -1.8, 3, 2], ['harpist', PEOPLE2.harpist, 1.2, -1.75, 0, 1],
+    const GUESTS = [['bakker', PEOPLE.bakker, -2.7, -1.75, 2, 0], ['winkelier', PEOPLE.winkelier, -1.8, -1.75, 2, 0], ['heks', STORY.heks, -1.2, -1.8, 3, 2], ['harpist', PEOPLE2.harpist, 2.9, .2, 0, 1],
       ['schilder', PEOPLE.schilder, 1.8, -1.75, 3, 0], ['ijsverkoper', CARDS3.ijsverkoper, 2.7, -1.75, 3, 0], ['fluitist', PEOPLE2.fluitist, -3.7, -1.0, 0, 1], ['trompetter', PEOPLE2.trompetter, 3.75, -1.1, 0, 1],
       ['gitarist', PEOPLE2.gitarist, -3.9, .2, 0, 1], ['suikerspin', CARDS3.suikerspin, 3.95, -.1, 2, 1], ['kind', CARDS3.kind, -1.4, .35, 3, 0], ['muzikant', PEOPLE.muzikant, 1.9, .5, 0, 1],
       ['hond', ANIMALS.hond, -2.2, .95, 0, 0], ['pauw', ANIMALS2.pauw, 3.1, 1.05, 0, 0], ['draakje', ANIMALS2.draakje, 1.2, 1.25, 0, 0], ['lam', ANIMALS2.lam, -1.7, 1.75, 0, 0], ['alpaca', CARDS3.alpaca, -3.3, 1.4, 0, 3], ['eend', ANIMALS.eend, 3.6, 1.85, 0, 0]];
@@ -207,14 +212,17 @@ export default {
       for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, c = new THREE.Mesh(new THREE.CylinderGeometry(.03, .03, .16, 6), P('#fbf5ea')); c.position.set(Math.cos(a) * .7, .1, Math.sin(a) * .7); ch.add(c); const f = new THREE.Mesh(new THREE.SphereGeometry(.035, 6, 5), flame); f.scale.y = 1.6; f.position.set(Math.cos(a) * .7, .22, Math.sin(a) * .7); ch.add(f); } }
     const light = S.lamp(0, '#ffcf8a', 10, 1.3); light.position.set(0, 3.2, .2); let candles = 1, swing = 0;
     S.tap(ch, () => { swing = 1; sfx.jingle(); S.confetti(...S.at([0, .2]).flatMap((v, j) => j ? [3.3, v] : [v]), ['#ffd98a', '#fbf5ea'], 10, S.starGeo, 1.2); }, 'kroonluchter');
-    // two red velvet cushions for the girls to sleep on, brought at the end (their heads lie on a red cushion of their own drawing too)
-    const NAP = .3, cushions = [-1, 1].map(s2 => { const c = new THREE.Mesh(new THREE.BoxGeometry(1.35, .12, .62), P('#b8433f')); c.castShadow = c.receiveShadow = true; c.position.set(MID[0] + s2 * .78, .06, MID[1] + .5); c.visible = false; root.add(c); return c; });
-    const sleepToy = { look: S.at([MID[0] + .4, MID[1] + .4]), rate: .7, shot: { span: 5.6, tall: 4.2, rise: .34, riseTall: .5, ly: .5, fx: 1, fz: 1, lag: 1, dof: .9, range: 2.2 }, step() { } };
+    // falling asleep: the camera starts close and low by the girls and rises slowly up and away over the whole sleepy hall
+    const sleepToy = { mama: true, look: S.at([MID[0], MID[1] + .4]), rate: .35, shot: { span: 4.6, tall: 3.4, rise: .2, riseTall: .3, ly: .45, fx: 1, fz: 1, lag: 1, dof: 1.1, range: 1.6 }, step() { } };
+    /* her unicorn's mama: beside the king at the feast (the guest of honour), in the middle at the dance, over the girls as they fall asleep */
+    const mama = S.mama(), HONOUR = [1.2, -1.85], MAMA_DANCE = [MID[0] - 1.75, MID[1] - .05], MAMA_SLEEP = [MID[0] + .15, MID[1] - .35];
+    let mamaTo = null;
+    const mamaWalk = (to, dt, speed = 1.4) => { const [tx, tz] = S.at(to), d = Math.hypot(tx - mama.x, tz - mama.z); if (d > .04) { const st = Math.min(d, speed * dt); mama.dirX = (tx - mama.x) / d; mama.dirZ = (tz - mama.z) / d; mama.x += mama.dirX * st; mama.z += mama.dirZ * st; mama.strolling = true; if (Math.abs(tx - mama.x) > .05) mama.face = Math.sign(tx - mama.x); return false; } mama.strolling = false; return true; };
 
     /* ---------------- waking: the pop-up unfolding, after the tower's magic ---------------- */
     const awake = () => had('magie');
     const unfoldToy = { look: S.at([0, -.3]), rate: .8, shot: { span: 10.5, tall: 7.4, rise: .3, riseTall: .42, fx: 1, fz: 1, lag: 1 }, step() { } };
-    const unfold = () => { unfolding = 0; [girl.x, girl.z] = S.at([-.3, 1.35]); girl.face = 1; if (uni && !uni.away) [uni.x, uni.z] = S.at([-1.3, 1.7]); S.play(unfoldToy); sfx.song('fanfare', 'trumpet'); const z = S.zus(); if (z) z.out = true; };   // (in front of the table, where she sees it all happen)
+    const unfold = () => { unfolding = 0; [girl.x, girl.z] = S.at([-.3, 1.35]); girl.face = 1; if (uni && !uni.away) [uni.x, uni.z] = S.at([-1.3, 1.7]); [mama.x, mama.z] = S.at([1.75, 1.45]); mama.face = -1; mama.view = 'side'; mamaTo = null; S.play(unfoldToy); sfx.song('fanfare', 'trumpet'); const z = S.zus(); if (z) z.out = true; };   // (in front of the table, where she sees it all happen)
     const setAwake = k => { awakeK = k; for (const q of fades) q.m.color.lerpColors(q.a, q.b, k); };
     setAwake(0);
     const ease = k => k * k * (3 - 2 * k);
@@ -252,6 +260,10 @@ export default {
           if (u > 3.4 + guests.length * .42 + 2.2) { unfolding = -1; mark('feest'); S.stopPlay(); sfx.chime(); } }
         else if (awake() && awakeK < 1 && !S.shared.unfoldNext) { setAwake(1); feast.visible = true; table.scale.y = 1; garland.scale.x = 1; for (const q of guests) q.f.g.visible = true; food.forEach(q => { q.f.g.visible = true; }); const z = S.zus(); if (z && S.where() === 'kasteelzaal') { z.out = true; [z.x, z.z] = S.at([.7, 1.4]); } }
         for (const q of food) if (q.gone > 0) { q.gone -= dt; if (q.gone <= 0 && !dancing) { q.f.g.visible = true; q.f.hopV = 1.2; } }
+        // mama: in the hall once it has woken (she came down from the tower with them)
+        if (S.where() === 'kasteelzaal' && (awake() || unfolding >= 0)) { mama.keep = true; mama.g.visible = true; mama.busy = true; mama.floatY = undefined; mama.lift = 0;
+          if (!dancing && sleepy < 0) { if (unfolding < 0 && !mamaTo) mamaTo = HONOUR; if (mamaTo && mamaWalk(mamaTo, dt)) { mama.face = -1; mama.view = 'side'; mama.lean *= Math.exp(-dt * 3); } }
+          if (dancing) { mamaTo = null; const a = time * 1.3 + 2, [ux, uz] = S.at([MAMA_DANCE[0] + (frozen ? 0 : Math.cos(a) * .22), MAMA_DANCE[1] + (frozen ? 0 : Math.sin(a) * .12)]); if (!frozen) { mama.x += (ux - mama.x) * Math.min(1, dt * 3); mama.z += (uz - mama.z) * Math.min(1, dt * 3); if ((time * 2.2 + .5) % 1 < dt * 2.2) mama.hopV = 1.8; mama.face = Math.floor(time * 1.1) % 2 ? -1 : 1; } } }
         // dance mode: the table folds away, everybody makes a ring and cheers, the girls, the witch and her unicorn dance in the middle
         const z = S.zus();
         if (dancing) { dt0 += dt; gather = Math.min(1, gather + dt / 2.2); const g = ease(gather); gram.userData.disc.rotation.y += frozen ? 0 : dt * 4;
@@ -281,24 +293,36 @@ export default {
           if (Math.floor(bravo / 1.1) !== Math.floor(was / 1.1)) sfx.clap();
           if (was < .6 && bravo >= .6) { girl.poseName = null; girl.view = 'front'; girl.hopV = 2; if (z && z.out) { z.poseName = null; z.view = 'front'; z.hopV = 2; } }
           if (was < 4 && bravo >= 4) { bravo = -1; sleepy = 0; } }
-        /* sleepy: the candles go low, a lullaby; the girls yawn and stretch, sit down, and lie down on two red cushions in the
-           middle and close their eyes. The camera comes close; her unicorn comes and stands by them. Then home (paper.js goHome).
-           Slow on purpose (Oscar: "make sure it doesnt feel rushed") */
-        if (sleepy >= 0) { const was = sleepy; sleepy += dt; candles = Math.max(.22, 1 - sleepy / 7);
-          const [gx0, gz0] = S.at([MID[0] - .15, MID[1] + .55]), [zx0, zz0] = S.at([MID[0] + .15, MID[1] + .55]);
-          if (was < .3 && sleepy >= .3) { S.night(); sfx.song('twinkle', 'musicbox'); for (const r of ringers) r.f.lean = 0; witch.f.lean = 0; }
+        /* sleepy: the candles go low, a lullaby; the girls yawn and stretch. Mama walks into the middle; the girls go and sit
+           down at her feet, side by side, lean on each other and close their eyes; she bends her head over them and the baby
+           lies close by. The camera, close and low at first, rises slowly up and away over the whole hall, where everybody
+           nods off. Then home (paper.js goHome). Slow on purpose (Oscar: "make sure it doesnt feel rushed") */
+        if (sleepy >= 0) { const was = sleepy; sleepy += dt; candles = Math.max(.16, 1 - sleepy / 10);
+          const [gx0, gz0] = S.at([MID[0] - .28, MID[1] + .55]), [zx0, zz0] = S.at([MID[0] + .28, MID[1] + .55]), lerp = (a, b, k) => a + (b - a) * k;
+          if (was < .3 && sleepy >= .3) { S.night(); sfx.song('twinkle', 'musicbox'); for (const r of ringers) r.f.lean = 0; witch.f.lean = 0; S.play(sleepToy); }
           if (sleepy > 1.2 && sleepy < 3.2) { girl.view = 'front'; girl.poseName = 'up'; if (z && z.out) { z.view = 'front'; z.poseName = sleepy > 1.7 ? 'up' : null; } }   // (a big yawn and a stretch)
-          if (sleepy >= 3.2 && sleepy < 6) { girl.poseName = 'sit'; girl.view = 'front'; if (z && z.out) { z.poseName = 'sit'; z.view = 'front'; } }
-          if (was < 3.2 && sleepy >= 3.2) for (const c of cushions) c.visible = true;
-          if (sleepy >= 6) {   // lying down, eyes shut
-            girl.x = gx0; girl.z = gz0; girl.lift = NAP; girl.lean = Math.PI / 2; girl.poseName = 'napL'; girl.view = 'front'; girl.asleep = true;
-            if (z) { z.out = true; z.dozing = true; z.x = zx0; z.z = zz0; z.floatY = z.y = 0; z.lift = NAP; z.lean = -Math.PI / 2; z.poseName = 'napR'; z.view = 'front'; } }
-          if (was < 6 && sleepy >= 6) S.play(sleepToy);
+          if (sleepy >= 1.2) { mamaTo = null; if (mamaWalk(MAMA_SLEEP, dt, 1.0)) { mama.face = -1; mama.view = 'side'; } }   // mama into the middle
+          // the girls go and sit at her feet, side by side
+          if (sleepy >= 3.2) { const k = Math.min(1, (sleepy - 3.2) / 1.4);
+            girl.x = lerp(girl.x, gx0, Math.min(1, dt * 3)); girl.z = lerp(girl.z, gz0, Math.min(1, dt * 3)); girl.poseName = 'sit'; girl.view = 'front'; girl.lift = .1;   // (sitting on the carpet from the front: her short legs show in front of her)
+            if (z) { z.out = true; z.x = lerp(z.x, zx0, Math.min(1, dt * 3)); z.z = lerp(z.z, zz0, Math.min(1, dt * 3)); z.floatY = undefined; z.lift = .1; z.poseName = 'sit'; z.view = 'front'; }
+          }
+          // heavy eyes: their heads nod, and they lean together, asleep
+          if (sleepy >= 5.6) { const k = Math.min(1, (sleepy - 5.6) / 2.4), nod = sleepy < 8 ? Math.sin((sleepy - 5.6) * 3.2) * .05 * (1 - k) : 0;
+            girl.asleep = true; girl.lean = -.17 * k + nod; if (z) { z.dozing = true; z.lean = .17 * k - nod; } }
+          if (was < 5.6 && sleepy >= 5.6) sfx.yawn ? sfx.yawn() : sfx.peep();
+          // mama bends her head over them; her baby comes and lies down close by
+          if (sleepy >= 6.5) mama.lean = Math.min(.15, (sleepy - 6.5) * .08);
+          if (uni && !uni.away && sleepy > 4) { uni.busy = true; const [ux, uz] = S.at([MID[0] - 1.05, MID[1] + .5]), d = Math.hypot(ux - uni.x, uz - uni.z); if (d > .05) { const st = Math.min(d, 1.1 * dt); uni.x += (ux - uni.x) / d * st; uni.z += (uz - uni.z) / d * st; uni.strolling = d > .1; uni.face = 1; } else { uni.strolling = false; uni.face = 1; uni.lean = sleepy > 8 ? Math.min(.12, (sleepy - 8) * .08) : 0; } }
           { const [wx, wz] = S.at([MID[0] - 2.3, MID[1] - .55]), k = Math.min(1, dt * 1.2); if (sleepy > 1) { witch.f.x += (wx - witch.f.x) * k; witch.f.z += (wz - witch.f.z) * k; witch.f.face = 1; } }   // (the witch goes back to the ring: the girls have the middle)
-          if (sleepy > 6) for (const r of ringers) r.f.lean = Math.sin(time * .8 + r.ph) * .05;
-          // her unicorn comes over and stands by them, its head bent to them
-          if (uni && !uni.away && sleepy > 8.5) { uni.busy = true; const [ux, uz] = S.at([MID[0] + 1.9, MID[1] + .35]), d = Math.hypot(ux - uni.x, uz - uni.z); if (d > .05) { const st = Math.min(d, 1.1 * dt); uni.x += (ux - uni.x) / d * st; uni.z += (uz - uni.z) / d * st; uni.strolling = d > .1; uni.face = -1; } else { uni.strolling = false; uni.face = -1; uni.lean = sleepy > 11 ? Math.min(.14, (sleepy - 11) * .1) : 0; } }
-          if (was < 16 && sleepy >= 16) { sleepy = -1; candles = 1; ended = true; table.scale.y = 1; for (const c of cushions) c.visible = false; if (uni) { uni.strolling = false; uni.lean = 0; } for (const q of folk) { [q.f.x, q.f.z] = S.at(q.home); q.f.face = q.face; } S.ending(); } }
+          // everybody in the ring nods off too, one by one
+          if (sleepy > 6) ringers.forEach((r, i) => { const k = Math.min(1, Math.max(0, (sleepy - 6 - i * .18) / 1.5)); r.f.lean = (k * .14 + Math.sin(time * .8 + r.ph) * .03) * (i % 2 ? 1 : -1); });
+          if (sleepy > 8 && Math.floor(sleepy / 1.7) !== Math.floor(was / 1.7)) S.confetti(...S.at([MID[0], MID[1] + .5]).flatMap((v, j) => j ? [1.6, v] : [v]), ['#bfd6ee', '#fbf5ea'], 1, S.starGeo, .35);   // little z's of stars
+          // the camera: close and low by the sleepers, then slowly up and away until the whole hall lies below in the candle light
+          { const k = Math.max(0, Math.min(1, (sleepy - 7.5) / 9)), e = k * k * (3 - 2 * k), sh = sleepToy.shot;
+            sh.span = lerp(4.6, 15, e); sh.tall = lerp(3.4, 11, e); sh.rise = lerp(.2, .78, e); sh.riseTall = lerp(.3, .86, e); sh.ly = lerp(.45, 1.2, e); sh.dof = lerp(1.1, .2, e); sh.range = lerp(1.6, 6, e);
+            sleepToy.look = S.at([MID[0] + .05, MID[1] + .4 - e * .5]); }
+          if (was < 18.5 && sleepy >= 18.5) { sleepy = -1; candles = 1; ended = true; table.scale.y = 1; if (uni) { uni.strolling = false; uni.lean = 0; } mama.lean = 0; for (const r of ringers) r.f.lean = 0; for (const q of folk) { [q.f.x, q.f.z] = S.at(q.home); q.f.face = q.face; } girl.lean = 0; if (z) z.lean = 0; S.ending(); } }
         swing = Math.max(0, swing - dt * .35); ch.rotation.z = Math.sin(time * 3.2) * swing * .22; ch.rotation.x = Math.cos(time * 2.6) * swing * .1;
         light.intensity += ((candles * (2.1 + swing * 1.2)) - light.intensity) * Math.min(1, dt * 3); flame.emissiveIntensity = (1.2 + Math.sin(time * 11) * .15) * candles;
       },

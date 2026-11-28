@@ -275,7 +275,7 @@ function buildSet(def) {
   const root = new THREE.Group(); root.name = def.name; root.position.set(ox, 0, oz); scene.add(root);
   const s = into = { name: def.name, root, ox, oz, floors: [], walls: [], solids: [], local: [], taps: [], tapSpots: [], trees: [], ground: [], figs: [], lamps: [], doors: [], offers: [], names: {}, spots: {} };
   const S = {
-    THREE, FIGS, root, girl, uni, sfx, confetti, bitGeo, starGeo, lollipop, pine, umbrella,
+    THREE, FIGS, root, girl, uni, sfx, confetti, bitGeo, starGeo, heartGeo, lollipop, pine, umbrella,
     at: W,   // a place in the set's own measure -> where that is in the world (for whoever lives here: figures think in the world's measure)
     sea: o => { s.seaAsk = { fine: o.fine ?? 3, land: o.land.map(p => p.map(W)), all: o.land.map(p => p.map(W)), x0: (o.x0 ?? -30) + ox, x1: (o.x1 ?? 30) + ox, z0: (o.z0 ?? -9) + oz, z1: (o.z1 ?? 17) + oz, deep: o.deep ? [o.deep[0], o.deep[1], o.deep[2] + ox, o.deep[3] + oz] : [120, 80, ox, oz] }; },
     floor: (h, pts, inset = 0, band = 0) => { const f = { h, pts: pts.map(W), inset, band }; s.floors.push(f); return f; },   // (`band`: it is only there while she is within that much of its height: the castle's spiral stair, its steps over each other. Gives the floor back: `off` takes it away, a shut gate)
@@ -333,6 +333,10 @@ function buildSet(def) {
     dropFrom: (kind, x, z, top) => { const [wx, wz] = W([x, z]); dropFrom(kind, new THREE.Vector3(wx, heightAt(wx, wz) ?? 0, wz), top, 'leaf'); },   // something falls out of a tree here (the set's measure; top: how high)
     lying: kind => fallen.filter(o => o.kind === kind && !o.gone).length,   // how many of these lie about (or are held) just now
     hatched,
+    /** her unicorn's mama (the grown unicorn): a set that shows her says so every frame (mama.keep = true), or she is hidden */
+    mama: () => mama,
+    /** where a rider sits on a unicorn's back: [from the side, the front, the back, how far back along her] (figures.js `seat`) */
+    seat: f => seatOf(f),
     feathers, giveWings,
     /** a bird that gives a feather for the wings: its tap does what it always does, and drops the feather if it is still wanted */
     featherFrom(f, bird, up = 0) { const own = f.onTap; f.onTap = () => { if (own) own(); if (feathers.wants(bird)) setTimeout(() => feathers.drop(bird, f.x + f.face * .2, (f.y || 0) + (f.lift || 0) + f.H * .7 + up, f.z + .3), 400); }; },   // a thing that belongs to no one island (the zipline's cable over the water), in the world's measure: never put away with an island
@@ -523,6 +527,8 @@ function confetti(x, y, z, cols, n = 10, shape = bitGeo, up = 2.2, float = false
 // the very first confetti would make the graphics chip build its program while she watches: draw one bit out of sight at the start
 { const m = new THREE.Mesh(bitGeo, paper('#ffffff', { side: THREE.DoubleSide })); m.castShadow = true; m.frustumCulled = false; m.position.set(0, -30, 0); scene.add(m); setTimeout(() => scene.remove(m), 2000); }
 const starGeo = (() => { const s = new THREE.Shape(sunPts(.08, 5).map(([x, y]) => new THREE.Vector2(x, y))); return new THREE.ShapeGeometry(s); })();
+/** a little paper heart, for confetti (mama and her baby on the tower) */
+const heartGeo = (() => { const h = new THREE.Shape(), k = .09; h.moveTo(0, -k); h.bezierCurveTo(-k * 1.4, -k * .2, -k * 1.1, k * 1.1, 0, k * .45); h.bezierCurveTo(k * 1.1, k * 1.1, k * 1.4, -k * .2, 0, -k); return new THREE.ShapeGeometry(h); })();
 
 /* ---------------- sound: a few soft synth notes ---------------- */
 let ac = null;
@@ -885,7 +891,7 @@ function goHome() {
     standOn(home); lie(); uni.away = false; uni.g.visible = true; mama.g.visible = true; uni.become(FIGS.babyWings);
     for (const [u, p] of pair) { u.busy = true; [u.x, u.z] = p; u.y = by; u.floatY = undefined; u.face = -side; u.view = 'side'; }
     camCut = true; fadeEl.style.opacity = 0;
-    const scene = { t: 0, look: [(b[0] + mid[0]) / 2, b[1] + .4], rate: .5, shot: { span: 7.4, tall: 5.4, rise: .3, riseTall: .44, ly: .6, fx: 1, fz: 1, lag: 1 }, step(dt) {
+    const scene = { mama: true, t: 0, look: [(b[0] + mid[0]) / 2, b[1] + .4], rate: .5, shot: { span: 7.4, tall: 5.4, rise: .3, riseTall: .44, ly: .6, fx: 1, fz: 1, lag: 1 }, step(dt) {
       const t = scene.t += dt; lie();
       if (t < 4.6) { for (const [u] of pair) { u.face = -side; u.view = 'side'; } if (t > 2 && t - dt <= 2) { mama.lean = -side * .12; mama.hopV = .8; } if (t > 2.5 && t - dt <= 2.5) { uni.hopV = 1.6; sfx.neigh(); } if (t > 2.8) mama.lean *= Math.exp(-dt * 3); }   // (mama bends her head to her a moment; the baby gives a little hop)
       else if (t < 5.4) { mama.lean = 0; for (const [u] of pair) u.view = 'front'; }   // (they turn round)
@@ -1700,7 +1706,9 @@ function frame(now) {
   sun.position.y = lerp(4.6, 24, eve); moon.position.y = lerp(22, 4.8, eve);
   for (const s of stars.children) s.position.y = lerp(28, 3.5 + (s.id % 5) * .7, eve);
   { const here = floorAt(girl.x, girl.z); if (here && here.set !== set && !pinned) standOn(here.set); }   // which set she stands on
+  mama.keep = false;
   for (const q of sets) if (q.step) q.step({ dt, tick, stepped, eve, time });   // each set's own doors, lamps and animals
+  if (!mama.keep && !homeTrip && !(playing && playing.mama)) { mama.g.visible = false; mama.flapping = false; }   // (mama is only where a set or the ending shows her)
   // the two real lights go to the two lit lamps nearest her
   { const lit = sets.flatMap(q => q.lamps.filter(Boolean).map(d => ({ d, q }))).filter(o => o.d.intensity > .001).map(o => ({ ...o, far: Math.hypot(o.d.position.x + o.q.ox - girl.x, o.d.position.z + o.q.oz - girl.z) })).sort((a, b) => a.far - b.far);
     lamps.forEach((l, i) => { const o = lit[i]; if (!o) { l.intensity = 0; return; } l.color.set(o.d.color); l.distance = o.d.distance; l.decay = o.d.decay; l.intensity = o.d.intensity; l.position.set(o.d.position.x + o.q.ox, o.d.position.y, o.d.position.z + o.q.oz); }); }
@@ -1740,6 +1748,8 @@ requestAnimationFrame(frame);
 
 // for tests and screenshots
 window.__p = {
+  /** (for tests) start again at one of the story points, as Oscar's book does: `name` is its line in the book (needs ?test) */
+  storyPoint: name => { for (const [, pts] of STORY_POINTS) for (const [n, o] of pts) if (n === name) { goToPoint(n, o); return true; } return false; },
   placeAt(x, z) { girl.x = x; girl.z = z; uni.x = x; uni.z = z - .9; if (heightAt(uni.x, uni.z) === null) { uni.x = x - 1; uni.z = z; } target = null; },
   walkTo(x, z) { target = goTo(x, z); return target.way.map(([a, b]) => [+a.toFixed(2), +b.toFixed(2)]); },
   /** what fell from trees, and (for tests) let the tree nearest her drop this: 'appel', 'rups', 'sok', 'laars', 'vogelaar' */
