@@ -10,6 +10,7 @@ import { PEOPLE2, PROPS2 } from './people2.js';
 import { hedgehog, owl, squirrel, butterfly, deer, boars } from './critters.js';
 import { befriend } from './companion.js';
 import { picnic } from './picnic.js';
+import { mushroom } from './potion.js';
 import { treehouse } from './treehouse.js';
 import { bosLand, BACK, SPREAD } from './lands.js';
 
@@ -128,9 +129,11 @@ export default {
     const flies = { vlinder1: butterfly(S, cx + 1.4, cz - .6, 'v1'), vlinder2: butterfly(S, ox, oz + .3, 'v2', '#bba6ea', '#f6efe2') };
 
     jetty(S, 'bos', [-17.7, 10.2], [-.866, .5]);   // a jetty of round logs in the west, by the witch's house: the boat comes in here too (boat.js, jetty.js)
+    // the red mushroom with white dots the witch's shrinking potion wants, in the clearing (potion.js)
+    const theShroom = mushroom(S, cx + 2.8, cz + 1.4);
     return {
-      step: e => { for (const c of Object.values(live)) c.step(e); for (const b of Object.values(flies)) b.step(e); bunch.step(e); grass.step(e); harp.step(e); heks.step(e); house.step(e); theTree.step(e); theCabin.step(e); },
-      toys: { ...live, ...flies, heks, harpist: harp, boomhut: theTree, picknick: thePicnic, hut: theCabin, bos: bunch, gras: grass },
+      step: e => { theShroom.step(e); for (const c of Object.values(live)) c.step(e); for (const b of Object.values(flies)) b.step(e); bunch.step(e); grass.step(e); harp.step(e); heks.step(e); house.step(e); theTree.step(e); theCabin.step(e); },
+      toys: { ...live, ...flies, heks, paddenstoel: theShroom, harpist: harp, boomhut: theTree, picknick: thePicnic, hut: theCabin, bos: bunch, gras: grass },
       start: [BR[0] - .3, BR[1] - 2.2], uni: [BR[0] + .6, BR[1] - 1.6],
       shadow: { follow: 20 }, back: BACK, sky: 2,
       shots: [

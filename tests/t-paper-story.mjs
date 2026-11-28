@@ -19,4 +19,26 @@ export default async function (t) {
     await t.sleep(2600); await t.shot('tmp-shots/h-6-sky-land.png'); await t.sleep(2500); await t.shot('tmp-shots/h-7-wag-land.png'); await t.sleep(2200); await t.shot('tmp-shots/h-8-fly-land.png'); await t.sleep(1100); await t.shot('tmp-shots/h-9-plop-land.png');
     ok(await until(`__p.toy('nest').looked`, 8), 'the look up is over'); await t.sleep(4000); await t.shot('tmp-shots/h-10-after-land.png');
   }
+  if (!only || only === 'potion') {
+    await point('The witch, with the egg');
+    const toy = n => t.ev(`__p.toy('${n}')`), bos = await t.ev(`__p.places('bos')`), d = await t.ev(`__p.places('dorp')`), w = await t.ev(`__p.places('wei')`), hut = await t.ev(`__p.places('boomhut')`), at = n => t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === '${n}'))`);
+    const toWitch = async () => { await t.ev(`__p.placeAt(${bos.witch[0] - .9}, ${bos.witch[1] + .3})`); await t.sleep(2600); };
+    ok(!(await t.ev(`__p.canReach(${w.cross[0]}, ${w.cross[1]})`)), 'the pumpkin shuts the bridge to the meadow');
+    await t.ev(`__p.placeAt(${d.thorns[0]}, ${d.thorns[1]})`); await t.sleep(2400); await t.ev(`__p.tap('pompoen')`); await t.sleep(500); ok((await toy('pompoen')).wishing, 'a tap on the pumpkin: bonk, and it shows the potion'); await t.shot('tmp-shots/p-1-pumpkin-land.png');
+    await toWitch(); ok(await until(`__p.toy('heks').here`, 6), 'the witch is there by her pot'); await t.sleep(400); await t.shot('tmp-shots/p-2-witch-wants-land.png');
+    // the mushroom in the forest
+    const m = await at('paddenstoel'); await t.ev(`__p.placeAt(${m[0] - 1.2}, ${m[1] + 1.0})`); await t.sleep(2400); await t.shot('tmp-shots/p-3-mushroom-land.png'); await t.ev(`__p.tap('paddenstoel')`); ok(await until(`__p.toy('paddenstoel') && !__p.toy('paddenstoel').here`, 6), 'she picks the red mushroom: it goes to her row'); await t.sleep(800); await t.shot('tmp-shots/p-4-row-land.png');
+    // the acorn in the treehouse
+    await t.ev(`__p.placeAt(${hut.start[0]}, ${hut.start[1]})`); await t.sleep(2600); await t.shot('tmp-shots/p-5-treehouse-land.png'); await t.ev(`__p.tap('voorraad')`); ok(await until(`__p.toy('voorraad').given > 0`, 8), 'the squirrel in the treehouse gives the tiniest acorn'); await t.sleep(800);
+    // grandma's button
+    const o = await at('oma'); await t.ev(`__p.placeAt(${o[0] - 1.4}, ${o[1] + 1.0})`); await t.sleep(2600); await t.ev(`__p.tap('oma')`); await t.sleep(3500); await t.shot('tmp-shots/p-6-button-land.png');
+    // to the witch: in they go, she brews, tastes, and her hat shrinks
+    await toWitch(); await t.ev(`__p.tap('heks')`); ok(await until(`__p.toy('heks').mode === 'brew'`, 6), 'a tap on the witch: the three go in, and she brews'); await t.sleep(2600); await t.shot('tmp-shots/p-7-taste-land.png');
+    ok(await until(`__p.toy('heks').tiny`, 4), 'she tastes it: her hat shrinks'); await t.sleep(600); await t.shot('tmp-shots/p-8-tiny-hat-land.png');
+    ok(await until(`__p.toy('heks').potion`, 8), 'and the potion is hers');
+    // the pumpkin shrinks
+    await t.ev(`__p.placeAt(${d.thorns[0]}, ${d.thorns[1]})`); await t.sleep(2400); await t.ev(`__p.tap('pompoen')`); await t.sleep(2200); await t.shot('tmp-shots/p-9-shrinking-land.png');
+    ok(await until(`__p.toy('pompoen').open`, 8), 'poured over the pumpkin: it shrinks, and the way is open'); await t.sleep(800); await t.shot('tmp-shots/p-10-small-land.png');
+    ok(await t.ev(`__p.canReach(${w.cross[0]}, ${w.cross[1]})`), 'the meadow can be walked to');
+  }
 }

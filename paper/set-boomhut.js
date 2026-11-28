@@ -13,6 +13,8 @@ import { roomShell, roomShot } from './rooms.js';
 import { CARDS3 } from './cards3.js';
 import { cutout } from './figures.js';
 import { PAPER } from './kit.js';
+import { acornStore } from './potion.js';
+import { ANIMALS } from './animals.js';
 
 const W = 5.0, D = 3.2, H = 2.6, ZX = 1.5;   // (ZX: where the zipline doorway is in the back wall)
 const LEAF = ['#6f9a5e', '#7fa676', '#86ad6e', '#5f8a55'];
@@ -90,16 +92,18 @@ export default {
     const light = S.lamp(0, '#ffc98a', 7, 1.4); light.position.set(.75, 1.9, .1); let lit = true;   // (a lamp is placed in the set's own measure)
     S.tap(lantern, () => { lit = !lit; sfx.click(); }, 'lantaarn');
     root.add(slab(blob(.6, .6, 1.0, .55, 951, 32, .05), .018, .018, P('#9ed9cf'), whiteEdge));
+    // the squirrel's store of acorns in the corner: the witch's potion wants the tiniest one (potion.js)
+    const store = acornStore(S, -1.85, .55, ANIMALS.eekhoorn);
 
     return {
       start: [0, D / 2 - .95], uni: [.9, D / 2 - .85],
       shadow: { follow: 20 },
       step({ dt, time }) {
         light.intensity += ((lit ? 1.9 : .15) - light.intensity) * Math.min(1, dt * 6); glow.emissiveIntensity = lit ? 1.2 : .1;
-        lantern.rotation.z = Math.sin(time * 1.3) * .05; bar.rotation.z = Math.sin(time * 1.1) * .05;
+        store.step({ dt }); lantern.rotation.z = Math.sin(time * 1.3) * .05; bar.rotation.z = Math.sin(time * 1.1) * .05;
         if (S.playing() !== chairToy) { om += (-K * Math.sin(th) - .6 * om) * dt; th += om * dt; hang.rotation.z = th; }   // (empty, it sways to a stop)
       },
-      toys: { boomkamer: { state: () => ({ looks, looking: lt >= 0, rocks, lit, chair: S.playing() === chairToy ? chairToy.mode : null, best: +best.toFixed(2) }) } },
+      toys: { voorraad: store, boomkamer: { state: () => ({ looks, looking: lt >= 0, rocks, lit, chair: S.playing() === chairToy ? chairToy.mode : null, best: +best.toFixed(2) }) } },
       shots: [roomShot('boomhut', 7.4, 5.6)],
       spots: { telescope: [-.15, .62, -D / 2 + .7], chair: [HX, 1.0, HZ], zipline: [ZX, 1.4, -D / 2 - .3] },
       places: { start: [0, D / 2 - .95], zipline: [ZX, -D / 2 + 1.0], telescope: [.3, -D / 2 + 1.15] },

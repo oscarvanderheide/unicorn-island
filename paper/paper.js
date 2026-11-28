@@ -30,6 +30,7 @@ import sneeuw from './set-sneeuw.js';
 import boomhut from './set-boomhut.js';
 import blokhut from './set-blokhut.js';
 import { EGG } from './quest.js';
+import { BITS } from './potion.js';
 import { CARDS3 } from './cards3.js';
 import { openShop } from './shopui.js';
 import { PRICES } from './props.js';
@@ -344,7 +345,7 @@ function buildSet(def) {
     mama: () => mama,
     /** where a rider sits on a unicorn's back: [from the side, the front, the back, how far back along her] (figures.js `seat`) */
     seat: f => seatOf(f),
-    feathers, giveWings,
+    feathers, giveWings, bits: pocket,
     /** a bird that gives a feather for the wings: its tap does what it always does, and drops the feather if it is still wanted */
     featherFrom(f, bird, up = 0) { const own = f.onTap; f.onTap = () => { if (own) own(); if (feathers.wants(bird)) setTimeout(() => feathers.drop(bird, f.x + f.face * .2, (f.y || 0) + (f.lift || 0) + f.H * .7 + up, f.z + .3), 400); }; },   // a thing that belongs to no one island (the zipline's cable over the water), in the world's measure: never put away with an island
     coins, closet, coinAt: (x, z, y) => { const [wx, wz] = W([x, z]); s.coinN = (s.coinN || 0) + 1; return coinAt(wx, wz, y, s.name + ':' + s.coinN); },   // her coins; what she wears; a coin lying somewhere (the set's measure)
@@ -721,7 +722,7 @@ const uniSpec = () => FIGS[gear.wings ? 'babyWings' : 'baby'];
 /** she can carry one girl from the moment she has hatched */
 const hatched = () => quest.stage === 'baby';
 /** Her tools (gear.js): what she has for good. A start somewhere beyond the village has them all, like the open gates */
-const gear = { snorkel: false, hook: false, potion: false, wings: false, feathers: [] };   // (wings: the witch brewed them from three feathers. There is no growing any more: an old save's `grown` is dropped)
+const gear = { snorkel: false, hook: false, potion: false, wings: false, feathers: [], bits: [] };   // (bits: what she has found for the witch's shrinking potion: potion.js)   // (wings: the witch brewed them from three feathers. There is no growing any more: an old save's `grown` is dropped)
 /** the cards that are things, not somebody: nobody gives them a flower (the scarecrow and its birds do count as somebody) */
 const LIFELESS = new Set([...Object.entries(THINGS).filter(([n]) => n !== 'vogelverschrikker' && n !== 'vogel').map(([, v]) => v), ...Object.values(PROPS)]);
 /* Her hands: she carries one thing at a time. Whatever she takes says so (and how to put itself down); taking the next
@@ -818,7 +819,16 @@ const featherImgs = {}; const featherImg = b => featherImgs[b] || (featherImgs[b
 /** her coins: one coin and how many (Oscar: "when collecting coins i see all of them individually at the top. just show a number please") */
 function showCoins(pop) {
   const im = new Image(); im.src = coinImg(); im.className = 'munt' + (pop ? ' pop' : ''); const n = document.createElement('span'); n.className = 'n' + (pop ? ' pop' : ''); n.textContent = purse.coins;
-  coinRow.replaceChildren(im, n, ...(gear.wings ? [] : gear.feathers).map((b, i) => { const f = new Image(); f.src = featherImg(b); f.className = 'veer' + (pop && i === gear.feathers.length - 1 ? ' pop' : ''); return f; })); }   // (the feathers she has, after the coins: only those she has, never empty places)
+  coinRow.replaceChildren(im, n, ...(gear.wings ? [] : gear.feathers).map((b, i) => { const f = new Image(); f.src = featherImg(b); f.className = 'veer' + (pop && i === gear.feathers.length - 1 ? ' pop' : ''); return f; }),
+    ...(gear.potion ? [] : gear.bits || []).map((b, i) => { const f = new Image(); f.src = bitImg(b); f.className = 'veer' + (pop === b ? ' pop' : ''); return f; })); }   // (and what she has found for the witch's potion, until it is brewed)
+const bitImgs = {}; const bitImg = b => bitImgs[b] || (bitImgs[b] = cutout(BITS[b].w, BITS[b].h, c => BITS[b].draw(c, 0), PAPER, 1).toDataURL());
+/** what she finds for the witch's shrinking potion (potion.js): a find flies into her row; the witch takes them all at once */
+const pocket = {
+  wants: k => quest.stage !== 'dream' && quest.stage !== 'zoek' && !gear.potion && !(gear.bits || []).includes(k),
+  have: () => [...(gear.bits || [])],
+  add(k, x, y, z) { if (!pocket.wants(k)) return false; gear.bits = [...(gear.bits || []), k]; sfx.chime(); confetti(x, y, z, ['#fbf7ee', '#f2c65c', '#e98f8f'], 12, starGeo, 2); showCoins(k); writeSave(); return true; },
+  use() { gear.bits = []; showCoins(); },
+};   // (the feathers she has, after the coins: only those she has, never empty places)
 const onScreen = (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera), r = canvas.getBoundingClientRect(); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; };
 /** where a coin lands in her row, or leaves it from: her coin at the top */
 function slot() { const q = coinRow.querySelector('img.munt'), r = (q || coinRow).getBoundingClientRect(); return [r.left + Math.min(r.width, 34) / 2, r.top + Math.min(r.height, 34) / 2]; }
@@ -884,7 +894,7 @@ function goHome() {
     stopPlay(); homeTrip = null; fadeEl.style.transition = 'opacity 1.2s linear'; uni.flapping = false; mama.flapping = false;
     for (const f of [girl, zus, uni, mama]) { f.floatY = undefined; f.lift = 0; f.asleep = false; f.dozing = false; f.poseName = null; f.lean = 0; }
     // a new beginning: the story starts again; what she owns stays
-    quest.stage = 'dream'; gear.wings = false; gear.feathers = []; gear.potion = false; gear.cycle = (gear.cycle || 0) + 1;
+    quest.stage = 'dream'; gear.wings = false; gear.feathers = []; gear.bits = []; gear.potion = false; gear.cycle = (gear.cycle || 0) + 1;
     gear.island = false; gear.boat = 'strand';   // (the rainbow island goes down under the sea again, to rise under her boat once more, and the boat is back at the beach: voyage.js, boat.js)
     for (const k of RESET_KEYS) purse.seen.delete(k);   // (the gates on the stair down again, the treasure chests full, the gold heaps whole)
     zus.out = false; showCoins(); writeSave();
@@ -1421,16 +1431,16 @@ let lastSpot = null, testPoint = null;
 function writeSave() {
   if (!STORY || !saving || quest.stage === 'dream') return;
   if (!playing && !through && !flight.on && floorAt(girl.x, girl.z)) lastSpot = [+girl.x.toFixed(2), +girl.z.toFixed(2)];
-  store.set(slotKey(saveSlot), JSON.stringify({ v: 1, who: girl.kid, stage: quest.stage, gear: { ...gear, feathers: [...gear.feathers] }, coins: purse.coins, seen: [...purse.seen],
+  store.set(slotKey(saveSlot), JSON.stringify({ v: 1, who: girl.kid, stage: quest.stage, gear: { ...gear, feathers: [...gear.feathers], bits: [...(gear.bits || [])] }, coins: purse.coins, seen: [...purse.seen],
     taken: [...takenCoins], own: [...wardrobe.own], on: wardrobe.on, where: lastSpot, eve: eveTarget, t: Date.now(), point: testPoint }));
   if (!TESTING) store.set('eh-paper-slot', String(saveSlot));
 }
 function restoreSave(sv) {
   if (sv.who && sv.who !== girl.kid && FIGS[sv.who]) { const a = girl.kid; girl.become(FIGS[sv.who]); zus.become(FIGS[a]); }
-  quest.stage = sv.stage; Object.assign(gear, sv.gear || {}); delete gear.grown; gear.feathers = [...(gear.feathers || [])]; uni.become(uniSpec()); purse.coins = sv.coins || 0; for (const k of sv.seen || []) purse.seen.add(k);
+  quest.stage = sv.stage; Object.assign(gear, sv.gear || {}); delete gear.grown; gear.feathers = [...(gear.feathers || [])]; gear.bits = [...(gear.bits || [])]; uni.become(uniSpec()); purse.coins = sv.coins || 0; for (const k of sv.seen || []) purse.seen.add(k);
   for (const id of sv.own || []) wardrobe.own.add(id); Object.assign(wardrobe.on, sv.on || {}); redressBoth(); showCoins();
   uni.away = ['dream', 'zoek', 'ei'].includes(quest.stage); uni.g.visible = !uni.away;
-  if (gear.potion) for (const s of sets) if (s.toys && s.toys.braam && s.toys.braam.openGate) s.toys.braam.openGate();   // the brambles bloomed for her potion
+  if (gear.potion) for (const s of sets) if (s.toys && s.toys.braam && s.toys.braam.openGate) s.toys.braam.openGate();   // the pumpkin shrank for her potion
   eve = eveTarget = sv.eve ? 1 : 0; skyIcon(!!eveTarget);
   // the rainbow island is up in this save (or she was standing on it, in a save from before it could sink): up it comes at once, before she is put back
   if (shared.island) { const q = sets.find(s => s.name === 'regenboog'); if (gear.island || (q && sv.where && sv.where[0] > q.box[0] && sv.where[0] < q.box[2] && sv.where[1] > q.box[1] && sv.where[1] < q.box[3])) shared.island.now(); }
@@ -1486,7 +1496,7 @@ const STORY_POINTS = [
     ['Morning: looking for the egg', { stage: 'zoek', at: ['dorp', 'start'] }],
     ['The egg found, in its cave', { stage: 'ei', at: ['hol', 'start'], seen: ['ei'] }],
     ['The witch, with the egg', { stage: 'ei', at: ['bos', 'witch'], seen: ['ei'] }],
-    ['The potion: to the brambles', { stage: 'ei', gear: T0, at: ['dorp', 'thorns'], seen: ['ei'] }],
+    ['The potion: to the pumpkin on the bridge', { stage: 'ei', gear: T0, at: ['dorp', 'thorns'], seen: ['ei'] }],
     ['The meadow: the egg to the nest on the hill', { stage: 'ei', gear: T0, at: ['wei', 'start'], seen: ['ei'] }]]],
   ['The little unicorn', [
     ['The unicorn is out', { stage: 'baby', gear: T0, at: ['wei', 'start'], seen: ['ei', 'uitgekomen'] }],

@@ -75,6 +75,7 @@ const HX = 106;
 const SPOON = [[[HX + 62, 190], [HX + 102, 272]], [[HX + 104, 190], [HX + 124, 272]], [[HX - 49, 240], [HX - 70, 296]], [[HX - 67, 166], [HX - 80, 96]]];
 const PALM = [HX + 100, 212];
 function drawHeks(g, f) {
+  const tiny = f >= 4; f = f % 4;   // (frames 4 to 7: the same four, with her hat shrunk to a thimble by a sip of her own shrinking potion)
   const cx = HX, [sk, sk2] = SKIN.rose, moss = '#8BA862', moss2 = '#74914F', plum = '#96599F', plum2 = '#7F4789', sock = '#F4ECDC', sock2 = '#E2D6C1', red = '#E0625C', red2 = '#C4524D', shoe = '#7A5A3E', shoe2 = '#63482F', hair = '#DAD6DE', hair2 = '#BDB7C6', wood = '#C79A66', wood2 = '#A9825A', gold = '#F2C83F';
   const ask = f === 2, glad = f === 3, lean = f === 1 ? .07 : glad ? -.04 : 0, O = [cx, 296], at = p => about(p, O, lean);
   const [T, B] = SPOON[f], on = t => [T[0] + (B[0] - T[0]) * t, T[1] + (B[1] - T[1]) * t];
@@ -114,11 +115,13 @@ function drawHeks(g, f) {
   // a cream collar with a gold button, over her shoulders
   turn(g, ...O, lean, () => { piece(g, CREAM, U(E(cx - 7, 187, 14, 7.5, .4), E(cx + 21, 187, 14, 7.5, -.4)), .6); ink(g, gold, E(cx + 7, 190, 3.4, 3.4)); });
   const hat = () => {
+    if (tiny) { g.save(); g.translate(2, -40); g.scale(.32, .32); g.translate(0, 27); }
     const cone = S([[-43, -22], [-30, -70], [-10, -104], [8, -100], [24, -66], [43, -22], [0, -14]]);
     piece(g, plum, U(cone, C(-2, -95, -30, -108, 12, 7), C(-30, -108, -45, -97, 7, 5.5)));
     within(g, cone, () => ink(g, '#C7B4EE', P([[-60, -51], [60, -51], [60, -37], [-60, -37]])));
     piece(g, gold, P(starPts(3, -72, 13, 5.6)), .4);
     piece(g, plum2, E(0, -27, 61, 10.5, -.04), .8);
+    if (tiny) g.restore();
   };
   head(g, ...at([cx + 6, 136]), ask ? -.13 : glad ? -.2 : f ? .1 : 0, { skin: [sk, sk2], eyes: glad ? 'glad' : 'open', mouth: glad ? 'laugh' : 'big', brows: ask,
     back: () => piece(g, hair2, U(E(-30, 6, 27, 27), E(-36, 30, 17, 15))),
@@ -180,7 +183,7 @@ function drawSter(g, f) {
  *  heks: `feet` is where she stands (the middle between her shoes, on the ground), `spoon` the middle of the spoon's bowl in frames 0 and 1
  *  (the cauldron goes under it), `hand` the middle of her open palm in frame 2 (what she is given lies about 7 above it). All in canvas units. */
 export const STORY = {
-  heks: { w: 260, h: 340, draw: drawHeks, frames: 4, size: 1.7, does: ['stir', 'stir', 'ask', 'glad'], feet: [HX + 5, 327], spoon: [SPOON[0][1], SPOON[1][1]], hand: PALM },
+  heks: { w: 260, h: 340, draw: drawHeks, frames: 8, size: 1.7, does: ['stir', 'stir', 'ask', 'glad', 'stir, tiny hat', 'stir, tiny hat', 'ask, tiny hat', 'glad, tiny hat'], feet: [HX + 5, 327], spoon: [SPOON[0][1], SPOON[1][1]], hand: PALM },
   drankje: { w: 104, h: 122, draw: drawDrankje, frames: 2, size: .36, does: ['potion', 'twinkle'] },
   ster: { w: 142, h: 140, draw: drawSter, frames: 4, size: .5, does: ['shy', 'hop', 'beam', 'asleep'] },
 };
