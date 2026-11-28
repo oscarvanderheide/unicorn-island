@@ -9,7 +9,7 @@ export * from './kids.js';
 /* ---------- the unicorns ---------- */
 const UNI = { body: '#FCF8F1', shade: '#E6DCEA', pink: '#F4A6C4', lilac: '#BBA6EA', mint: '#9ED9CF', horn: '#EBC35E', horn2: '#C9993A', hoof: '#C9A9DE', hoof2: '#AE8CC8', muzzle: '#F8DDE4' };
 /** the baby: round and chubby, no neck, a little horn */
-export function drawBaby(g, f) {
+export function drawBaby(g, f, wing = false) {
   const s = swing(f), u = UNI;
   piece(g, u.shade, C(82, 150, 84 - s * 6, 176, 10.5)); piece(g, u.hoof2, E(86 - s * 6, 182, 12, 7));
   piece(g, u.shade, C(138, 150, 140 + s * 6, 176, 10.5)); piece(g, u.hoof2, E(142 + s * 6, 182, 12, 7));
@@ -18,6 +18,12 @@ export function drawBaby(g, f) {
   piece(g, u.body, E(98, 136, 58, 38));
   piece(g, u.body, C(70, 150, 66 - s * 6, 180, 12)); piece(g, u.hoof, E(68 - s * 6, 186, 13.5, 7.5));
   piece(g, u.body, C(124, 152, 126 + s * 6, 180, 12)); piece(g, u.hoof, E(128 + s * 6, 186, 13.5, 7.5));
+  // her little folded wing, once the witch has brewed it (a pastel row under a pearl row, like her mama's)
+  if (wing) {
+    piece(g, u.lilac, S([[128, 124], [120, 110], [100, 104], [78, 108], [56, 120], [70, 124], [54, 134], [72, 137], [62, 148], [84, 144], [92, 154], [110, 144]]), .8);
+    piece(g, '#FFFDF8', S([[130, 120], [124, 104], [106, 96], [86, 98], [64, 110], [78, 115], [62, 124], [80, 128], [72, 138], [92, 135], [100, 144], [116, 136]]), .8);
+    line(g, u.shade, 2, [[108, 112], [80, 118]]); line(g, u.shade, 2, [[112, 122], [86, 130]]);
+  }
   // head and muzzle in one piece, then the pink nose on top
   piece(g, u.body, U(E(160, 92, 40, 38), E(184, 108, 26, 22)));
   piece(g, u.muzzle, E(192, 112, 18, 14), .5);
@@ -31,11 +37,12 @@ export function drawBaby(g, f) {
   eye(g, 174, 90, 5.6); ink(g, 'rgba(240,120,150,.4)', E(172, 108, 8, 5.5));
 }
 /** the baby walking towards us: round chest, big face, two front legs stepping */
-export function drawBabyFront(g, f) {
+export function drawBabyFront(g, f, wing = false) {
   const s = swing(f), u = UNI, cx = 110, l1 = Math.max(0, s) * 8, l2 = Math.max(0, -s) * 8;
   piece(g, u.pink, E(cx + 50, 128, 12, 9, .5)); piece(g, u.lilac, E(cx + 54, 140, 9, 7, .2));   // the tail peeks out behind
   piece(g, u.shade, C(cx - 26, 150, cx - 26, 174 - l2, 9.5)); piece(g, u.hoof2, E(cx - 26, 180 - l2, 10, 6));
   piece(g, u.shade, C(cx + 26, 150, cx + 26, 174 - l1, 9.5)); piece(g, u.hoof2, E(cx + 26, 180 - l1, 10, 6));
+  if (wing) for (const d of [-1, 1]) { piece(g, u.lilac, E(cx + d * 46, 124, 15, 24, d * .45), .7); piece(g, '#FFFDF8', E(cx + d * 43, 119, 11, 19, d * .45), .6); }
   piece(g, u.body, E(cx, 140, 44, 36));
   piece(g, u.body, C(cx - 16, 156, cx - 16, 182 - l1, 11.5)); piece(g, u.hoof, E(cx - 16, 188 - l1, 12.5, 7));
   piece(g, u.body, C(cx + 16, 156, cx + 16, 182 - l2, 11.5)); piece(g, u.hoof, E(cx + 16, 188 - l2, 12.5, 7));
@@ -55,7 +62,7 @@ export function drawBabyFront(g, f) {
   if (g.colour) { g.save(); g.strokeStyle = '#c9788f'; g.lineWidth = 2.2; g.lineCap = 'round'; g.beginPath(); g.arc(cx, 120, 6, .4, Math.PI - .4); g.stroke(); g.restore(); }
 }
 /** the baby walking away: her round bottom with the curly tail, the back of her head and mane, the horn tip */
-export function drawBabyBack(g, f) {
+export function drawBabyBack(g, f, wing = false) {
   const s = swing(f), u = UNI, cx = 110, l1 = Math.max(0, s) * 8, l2 = Math.max(0, -s) * 8;
   piece(g, u.shade, C(cx - 24, 150, cx - 24, 174 - l2, 9.5)); piece(g, u.hoof2, E(cx - 24, 180 - l2, 10, 6));
   piece(g, u.shade, C(cx + 24, 150, cx + 24, 174 - l1, 9.5)); piece(g, u.hoof2, E(cx + 24, 180 - l1, 10, 6));
@@ -64,6 +71,7 @@ export function drawBabyBack(g, f) {
   piece(g, u.body, E(cx, 90, 38, 34));
   // the mane runs down the back of her head
   piece(g, u.mint, E(cx - 12, 84, 10, 22, .15), .7); piece(g, u.lilac, E(cx + 12, 84, 10, 22, -.15), .7); piece(g, u.pink, E(cx, 78, 12, 28), .7);
+  if (wing) for (const d of [-1, 1]) { piece(g, u.lilac, E(cx + d * 48, 128, 15, 24, d * .45), .7); piece(g, '#FFFDF8', E(cx + d * 45, 123, 11, 19, d * .45), .6); }
   piece(g, u.body, E(cx, 142, 46, 38));
   piece(g, u.body, C(cx - 18, 158, cx - 18, 182 - l1, 11.5)); piece(g, u.hoof, E(cx - 18, 188 - l1, 12.5, 7));
   piece(g, u.body, C(cx + 18, 158, cx + 18, 182 - l2, 11.5)); piece(g, u.hoof, E(cx + 18, 188 - l2, 12.5, 7));
@@ -162,11 +170,15 @@ export function drawGrownBack(g, f, wing = true, rider = false) {
 export const FIGS = {
   anna: { w: 200, h: 240, kid: 'anna', draw: kidDraw('anna', 'side'), front: kidDraw('anna', 'front'), back: kidDraw('anna', 'back'), frames: 1 + WALK, size: 1.2 },
   fenna: { w: 200, h: 276, kid: 'fenna', draw: kidDraw('fenna', 'side'), front: kidDraw('fenna', 'front'), back: kidDraw('fenna', 'back'), frames: 1 + WALK, size: 1.38 },
-  baby: { w: 220, h: 200, draw: drawBaby, front: drawBabyFront, back: drawBabyBack, frames: 1 + WALK, size: .95 },
-  grown: { w: 280, h: 284, draw: drawGrown, front: drawGrownFront, back: drawGrownBack, frames: 1 + WALK, size: 1.75 },
+  baby: { w: 220, h: 200, draw: drawBaby, front: drawBabyFront, back: drawBabyBack, frames: 1 + WALK, size: .95, wingAt: [118, 112, 128, .55], seat: [.42, .46, .36, -.05] },
+  // the baby with the wings the witch brewed (she stays a baby: Oscar, "the baby unicorn can definitly carry one girl")
+  babyWings: { w: 220, h: 200, draw: (g, f) => drawBaby(g, f, true), front: (g, f) => drawBabyFront(g, f, true), back: (g, f) => drawBabyBack(g, f, true), frames: 1 + WALK, size: .95, wingAt: [118, 112, 128, .55], seat: [.42, .46, .36, -.05] },
+  // the grown unicorn is the baby's mama (Oscar, 2026-11-28): she waits at the top of the castle's tower
+  // (wingAt: where the beating wings sit, side [u, v] and front v in drawing units, and how big; seat: a rider's lift from the side, the front, the back, and how far back along her)
+  grown: { w: 280, h: 284, draw: drawGrown, front: drawGrownFront, back: drawGrownBack, frames: 1 + WALK, size: 1.75, wingAt: [168, 150, 170, 1], seat: [.8, .84, .56, .08] },
   groot: { w: 280, h: 284, draw: (g, f) => drawGrown(g, f, false), front: (g, f) => drawGrownFront(g, f, false), back: (g, f) => drawGrownBack(g, f, false), frames: 1 + WALK, size: 1.75 },   // grown, before she has her wings
   // the same two while she is ridden: from behind, her rider hides her head
-  grownRide: { w: 280, h: 284, draw: drawGrown, front: drawGrownFront, back: (g, f) => drawGrownBack(g, f, true, true), frames: 1 + WALK, size: 1.75 },
+  grownRide: { w: 280, h: 284, draw: drawGrown, front: drawGrownFront, back: (g, f) => drawGrownBack(g, f, true, true), frames: 1 + WALK, size: 1.75, wingAt: [168, 150, 170, 1], seat: [.8, .84, .56, .08] },
   grootRide: { w: 280, h: 284, draw: (g, f) => drawGrown(g, f, false), front: (g, f) => drawGrownFront(g, f, false), back: (g, f) => drawGrownBack(g, f, false, true), frames: 1 + WALK, size: 1.75 },
 };
 

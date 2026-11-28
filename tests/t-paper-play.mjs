@@ -638,11 +638,8 @@ export default async function (t) {
     await open('', LAND); await t.sleep(1500); await t.ev(`__p.quest({ stage: 'zoek' })`); await t.ev(`__p.keys(['d'])`); await t.sleep(300); await t.ev(`__p.keys([])`); await t.sleep(900);
     await t.ev('__p.open()'); await t.ev('__p.rise(true)');   // (the rainbow island up out of the sea, as after the rings)
     const rb = await t.ev(`__p.places('regenboog')`), r = () => t.ev('__p.ride()');
-    await t.ev(`__p.placeAt(${rb.tree[0] - 1.2}, ${rb.tree[1] + .6})`); await t.ev('__p.hatched()'); await t.sleep(2600); ok(!(await r()).grown && !(await r()).button, 'a baby unicorn: no riding yet, no button');
-    await t.ev(`__p.tap('regenboogboom')`); await t.sleep(1800); ok(await t.ev(`__p.fallen().some(o => o.kind === 'regenboog' && o.mode === 'lie')`), 'a tap on the rainbow tree: a rainbow fruit falls'); await t.shot('tmp-shots/y-tree-fruit-land.png');
-    await t.ev(`__p.tap('val-regenboog')`); ok(await until(`__p.fallen().some(o => o.kind === 'regenboog' && o.mode === 'held')`, 5), 'she picks it up');
-    await t.sleep(400); await t.ev(`__p.tap('unicorn')`); await t.sleep(1400); await t.shot('tmp-shots/y-grow-land.png'); ok(await until(`__p.ride().grown`, 3), 'given to the baby: she eats it, and grows');
-    await t.sleep(2200); ok((await r()).button, 'the ride button shows'); await t.shot('tmp-shots/y-grown-land.png');
+    await t.ev(`__p.placeAt(${rb.tree[0] - 1.2}, ${rb.tree[1] + .6})`); await t.sleep(2000); ok(!(await r()).button, 'no unicorn yet: no ride button');
+    await t.ev('__p.hatched()'); await t.sleep(1200); ok((await r()).button, 'she has hatched: the ride button shows (she stays a baby, and carries one girl)'); await t.shot('tmp-shots/y-baby-button-land.png');
     const [bx, by] = await t.ev(`(r => [r.left + r.width / 2, r.top + r.height / 2])(document.getElementById('ride').getBoundingClientRect())`); await t.click(bx, by); await t.sleep(700);
     ok((await r()).on, 'a tap on the button: she is on her unicorn'); await t.shot('tmp-shots/y-ride-land.png');
     const g0 = (await t.ev('__p.info()')).girl; await t.ev(`__p.walkTo(${rb.middle[0] - 3}, ${rb.middle[1] + 1})`); await t.sleep(2000); const g1 = await t.ev('__p.info()'), u1 = await t.ev('__p.uniAt ? __p.uniAt() : null');
@@ -654,7 +651,7 @@ export default async function (t) {
   if (!only || only === 'wings') {
     await open('?set=bos', LAND); await t.sleep(1500); await t.ev(`__p.gear({ wings: false, feathers: [] })`);
     const toy = n => t.ev(`__p.toy('${n}')`), r = () => t.ev('__p.ride()'), bos = await t.ev(`__p.places('bos')`), at = n => t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === '${n}'))`);
-    ok((await r()).grown && !(await r()).wings, 'a grown unicorn without wings');
+    ok(!(await r()).wings, 'a baby unicorn without wings');
     await t.ev(`__p.placeAt(${bos.witch[0] - .9}, ${bos.witch[1] + .3})`); await t.sleep(2600); await t.ev(`__p.tap('heks')`); await t.sleep(600); ok((await toy('heks')).wingWish, 'a tap on the witch: she shows the three feathers her brew wants'); await t.shot('tmp-shots/y-wings-wish-land.png');
     const u = await at('uil'); await t.ev(`__p.placeAt(${u[0] + 1.6}, ${u[1] + 1.2})`); await t.sleep(2600); await t.ev(`__p.tap('uil')`); await t.sleep(2600);
     const fv = (await t.ev('__p.fallen()')).find(o => o.kind === 'veer-uil'); ok(fv && fv.mode === 'lie', 'a tap on the owl: a feather drifts down'); await t.shot('tmp-shots/y-feather-owl-land.png');
@@ -685,7 +682,7 @@ export default async function (t) {
     await open('', LAND); await t.sleep(1500); await t.ev(`__p.quest({ stage: 'zoek' })`); await t.ev(`__p.keys(['d'])`); await t.sleep(300); await t.ev(`__p.keys([])`); await t.sleep(900);
     await t.ev('__p.hatched()'); await t.ev(`__p.gear({ grown: true, wings: false, feathers: ['uil', 'papegaai'] })`); await t.sleep(5000);
     await t.go(`http://127.0.0.1:${port}/paper/`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500);
-    const a = await t.ev('__p.ride()'); ok(a.grown && !a.wings && a.feathers.join() === 'uil,papegaai', 'opened again: the grown unicorn, and the two feathers she had');
+    const a = await t.ev('__p.ride()'); ok(!a.wings && a.feathers.join() === 'uil,papegaai' && (await t.ev(`__p.dbg.figures.find(f => f.name === 'unicorn').spec === undefined || __p.dbg.figures.find(f => f.name === 'unicorn').w === 220`)), 'opened again (a save from when she grew): the baby unicorn, and the two feathers she had');
     await t.ev(`__p.gear({ wings: true, feathers: [] })`); await t.sleep(5000); await t.go(`http://127.0.0.1:${port}/paper/`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500);
     ok((await t.ev('__p.ride()')).wings, 'and her wings'); await t.shot('tmp-shots/y-save-wings-land.png');
   }

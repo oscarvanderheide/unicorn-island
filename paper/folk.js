@@ -215,7 +215,7 @@ export function witch(S, x, z) {
   wishes.water.act = () => wishes.water.setFrame(1); for (const w of Object.values(wishes)) { w.g.visible = false; w.thing = true; w.z = wpz + .08; }
   wishes.bloem.g.scale.setScalar(1.5); wishes.appel.g.scale.setScalar(1.4);
   const present = gift(S, 'drankje', STORY.drankje);
-  // her second brew, once the unicorn has grown: wings, from three feathers (the owl's, the gull's, the peacock's)
+  // her second brew, once the unicorn has hatched: wings, from three feathers (the owl's, the gull's, the peacock's)
   const featherWish = Object.fromEntries(['uil', 'meeuw', 'papegaai'].map(b => { const w = S.figure('heksveer-' + b, THINGS['veer-' + b]); w.g.visible = false; w.thing = true; w.z = wpz + .08; w.g.scale.setScalar(1.9); return [b, w]; }));
   let wingWish = false, wingsMade = 0;
   let mode = null, t = 0, show = 0, asks = 0, made = false, puff = 0, here = false, jig = 0;
@@ -232,7 +232,7 @@ export function witch(S, x, z) {
     if (!here) { jig = 1; sfx.click(); return; }   // only her cold pot: it wobbles
     const can = S.shared.can;
     if (made || S.gear.potion) {
-      if (S.grown() && !S.gear.wings) { if (S.feathers.all()) { mode = 'wings'; t = 0; sfx.splash(); f.hopV = 1.6; } else { mode = 'ask'; t = 0; show = 2.8; wingWish = true; asks++; sfx.hello(); } return; }   // the wings: all three feathers, or she shows the ones still missing
+      if (S.hatched() && !S.gear.wings) { if (S.feathers.all()) { mode = 'wings'; t = 0; sfx.splash(); f.hopV = 1.6; } else { mode = 'ask'; t = 0; show = 2.8; wingWish = true; asks++; sfx.hello(); } return; }   // the wings: all three feathers, or she shows the ones still missing
       mode = 'glad'; t = 0; sfx.hello(); return; }
     if (!have.water && can && can.holding()) { if (can.full()) { S.walkThen(wpx - .15, wpz + 1.0, () => { girl.view = 'back'; can.pourThen(() => put('water')); }, 1.3); return; } }
     mode = 'ask'; t = 0; show = 2.8; asks++; sfx.hello();
