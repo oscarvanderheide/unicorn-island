@@ -218,8 +218,14 @@ Nobody leaves at the end: the baby stays with the girls, her mama shines over th
    She bends her head, one star slips loose and falls, glowing, down into the forest. That star is the egg (the pixel game
    already had a `ster` egg). Then morning.
 2. **The egg's cave**: as now. The egg glows like the falling star did.
-3. **The hatching** (the warm star on the meadow): as now, and now it belongs: a star warms a star's egg. The first thing
-   the baby does is look up at the sky and call.
+3. **The hatching** (the warm star on the meadow): as now, and now it belongs: a star warms a star's egg. Then the first
+   thing the baby does is look up at the sky and call, and the camera looks up with her (Oscar: "should we sort of look up
+   to the sky with her and see the outline and somehow a hint we should go to castle?"). For a moment the day sky goes
+   dusky, and her mama's outline shows faintly in stars, high above the castle's card on the horizon, a few stars still
+   dark (the ones she lights at the top of the tower at the end). The mama bends her head towards the castle, a little
+   star runs down from her to the tower's top and twinkles there, then the sky is day again and the camera comes back down.
+   No words needed: the castle is where to go, and it is far (only flying gets there), so the whole middle is getting
+   ready. The tower top keeps a small twinkle from then on, wherever the castle is seen from.
 4. **Growing**: as now, for the time being (the rainbow fruit). How growing belongs to the want is still open: Oscar
    did not want the companions as wrong mamas, nor a food and a colour per island with the rainbow tree as her mama's tree.
 5. **Wings**: as now (the three feathers, the witch brews them). She wants them to go up to the sky, to her mama.
