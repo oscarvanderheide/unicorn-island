@@ -11,12 +11,12 @@ import { cutout, FIGS } from './figures.js';
 
 const R = 3.2;
 /** the whole unicorn in stars (Oscar: the head outline "does in no way resemble a unicorn"): taken from her own drawing
- *  (figures.js drawGrown, 280 x 284), so the picture that comes alive fits the lines. Round her: the horn's tip, her nose,
+ *  (figures.js drawGrown, 280 x 284; the horn a little longer, so it stands out as a spike), so the picture that comes alive fits the lines. Round her: the horn's tip, her nose,
  *  her chest, a front hoof, her belly, a back hoof, her rump, the tip of her tail, her back, her ear, and back to the horn.
  *  In the sky's measure: facing left, as the picture does; PX is one drawing unit, the height a little squeezed */
-const PX = .023, SQ = .8, CX0 = .1, CY0 = 3.6;
+const PX = .023, SQ = .8, CX0 = .1, CY0 = 3.4;
 const sky = ([u, v]) => [CX0 - (u - 140) * PX, CY0 + (142 - v) * PX * SQ];
-const DOTS = [[238, 28], [264, 116], [214, 190], [196, 272], [150, 226], [112, 272], [80, 166], [22, 226], [140, 146], [190, 56]].map(sky);
+const DOTS = [[250, 2], [264, 116], [214, 190], [196, 272], [150, 226], [112, 272], [80, 166], [22, 226], [140, 146], [190, 56]].map(sky);
 const NOTES = [523.3, 587.3, 659.3, 784, 880, 987.8, 1046.5, 1174.7, 1318.5, 1568];
 
 export default {
@@ -62,7 +62,7 @@ export default {
        turning slowly; then back to her, and night falls */
     const view = { t: 0, look: [0, 0], rate: .6, shot: { span: 25, tall: 16, rise: .62, riseTall: .78, yaw: Math.PI - .45, ly: 0, dof: .08, range: 12, fx: 1, fz: 1, lag: 1 }, step(dt, inp) {
       const t = view.t += dt, k = Math.min(1, t / 7); view.shot.yaw = Math.PI - .45 + k * .9; view.shot.span = 24 - k * 3;
-      if (t > 7.5 || (t > 1.5 && (inp.act || inp.x || inp.y))) { S.cut(); S.stopPlay(); S.night(); } } };
+      if (t > 7.5 || (t > 1.5 && (inp.act || inp.x || inp.y))) { S.cut(); S.stopPlay(); } } };
     const startView = () => { const m = S.middle('kasteel'); if (!m || S.coins.had('toren-uitzicht')) return; S.coins.had('toren-uitzicht', true); view.t = 0; view.look = [m[0], m[1] + 2.6]; S.play(view); S.cut(); sfx.swish(2); };
 
     return {

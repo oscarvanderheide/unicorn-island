@@ -88,7 +88,7 @@ export default {
         for (const [qx, qz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) spots.push([cx + qx * w / 4 + (a - 1) * w / 8.5, H_GRASS + .02, cz + qz * d / 4 + (b - .5) * d / 5, { kind: 'rose', col: rose, big: 1.1 }]); }
       if (kind === 'ring') for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283; spots.push([cx + Math.cos(a) * (w / 2 - .3), H_GRASS + .02, cz + Math.sin(a) * (d / 2 - .3), { kind: 'rose', col: rose, big: 1.05 }]); }
     };
-    for (const s of [-1, 1]) { parterre(s * 3.4, 5.4, 3.6, 2.8, 'cross', '#f4a6c4'); pair(5.5, 3.75, 'ball'); pair(5.5, 7.05, 'ball'); }   // the two rose beds, mirrored
+    for (const s of [-1, 1]) parterre(s * 3.4, 5.4, 3.6, 2.8, 'cross', '#f4a6c4'); pair(5.5, 3.75, 'ball'); pair(5.5, 7.05, 'ball');   // the two rose beds, mirrored
     parterre(-8.2, 4.4, 3.0, 2.4, 'checker');                      // the peacock's checkerboard lawn in the west (the carousel stands as far out in the east)
     parterre(7.2, -2.7, 2.0, 1.6, 'ring', '#d9706c'); topiary(S, 7.2, H_GRASS + .02, -2.7, 'two');   // a ring of red roses in the north-east (the dragon's rock is its partner in the north-west)
     let si = 0; const grass = meadow(S, spots.length, () => spots[si++] || null, 762, 0, undefined, bunch);

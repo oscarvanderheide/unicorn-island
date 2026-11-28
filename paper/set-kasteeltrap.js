@@ -188,7 +188,7 @@ export default {
         const here = S.where() === 'kasteeltrap', [lx, lz] = local();
         // the unicorn waits at the bottom while she climbs (it would only be in the way on the stair, and it is too big for it)
         if (here && uni) { if (!parked) wasAway = !!uni.away; parked = true; uni.waits = true; uni.busy = true; [uni.x, uni.z] = S.at(PARK); uni.floatY = 0; uni.face = -1; uni.away = girl.y > 1.4; }
-        else if (parked && uni) { parked = false; uni.waits = false; uni.busy = false; uni.floatY = undefined; uni.away = wasAway; }
+        else if (parked && uni) { parked = false; uni.waits = false; uni.busy = false; uni.floatY = undefined; uni.away = false; }   // (at the castle she always has her unicorn: not what it was on arrival, which may be a puzzle room's hiding it)
         // the steps in front that stand higher than she is, between her and the camera, fold out of the way
         const wide = S.playing() === intro || (!!lookingUp && S.playing() === lookingUp);   // (and those far above or below, out of the picture, are not drawn: unless the camera looks up the tower)
         const onLanding = onLand = girl.y > 1 && Math.abs(girl.y - Math.round(girl.y / TURN) * TURN) < .3;   // (on a landing, where the puzzles are: every higher step in front goes, so all of the landing shows; elsewhere only those right in front of her)
@@ -218,7 +218,7 @@ export default {
             if (!S.playing()) girl.poseName = 'hold'; keyWasHeld = true; }
           else if (keyWasHeld) { keyWasHeld = false; if (girl.poseName === 'hold') girl.poseName = null; } }
         // a step of the turn above that hangs right over her goes see-through (the camera looks down past it at her)
-        { const ga = Math.atan2(lz, lx); for (const p of pieces) { const pa = Math.atan2(p.c[1], p.c[0]), da = Math.abs(Math.atan2(Math.sin(pa - ga), Math.cos(pa - ga))), over = here && da < .6 && p.h - girl.y > 1.3 && p.h - girl.y < 4.6;
+        { const ga = Math.atan2(lz, lx), under = Math.hypot(lx, lz) < RO + .05; for (const p of pieces) { const pa = Math.atan2(p.c[1], p.c[0]), da = Math.abs(Math.atan2(Math.sin(pa - ga), Math.cos(pa - ga))), over = here && under && da < .6 && p.h - girl.y > 1.3 && p.h - girl.y < 4.6;
             const want = over ? .25 : 1; if (Math.abs(p.op - want) > .005) { p.op += (want - p.op) * Math.min(1, dt * 6); for (const m of p.mats) { m.transparent = p.op < .99; m.opacity = p.op; m.depthWrite = p.op > .99; } } } }
       },
       toys: { trap: { solve: k => { for (const g of gates) if (!k || g.k === k) openGate(g); }, state: () => ({ y: +girl.y.toFixed(2), onLand, hidden: pieces.filter(p => !p.g.visible).map(p => p.idx), step: Math.round(girl.y / RISE), gates: gates.map(g => gateOpen(g.k)), lifted: gates.map(g => +g.lift.toFixed(2)), held: keyHeld(S), dragging: drag.on, keyScreen: (() => { const k = keyHeld(S); if (!k) return null; const g = held[k], [ox, oz] = S.at([0, 0]); return S.onScreen(g.position.x + ox, g.position.y, g.position.z + oz); })(), lockScreen: [1, 2, 3].map(k => { const [x, y, z] = lockAt(gates[k - 1]), [ox, oz] = S.at([0, 0]); return S.onScreen(x + ox, y, z + oz); }), faded: pieces.filter(p => p.op < .9).map(p => p.idx), keys: keys.length, uniWaits: !!uni.waits }) } },
