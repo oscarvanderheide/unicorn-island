@@ -48,9 +48,9 @@ export function summit(S, on, at) {
     big.forEach((b, i) => { const at = 2.4 + i * .5; if (was < at && t >= at) { b.on = 1; sfx.note(NOTES[i]); if (i > 0) lineTo(big[i - 1], b); if (i === big.length - 1) lineTo(b, big[0]); }
       const want = b.on ? 1 : .18; b.s.material.opacity += (want - b.s.material.opacity) * Math.min(1, dt * 5); b.glow.material.opacity += ((b.on ? .3 + Math.sin(time * 3 + i) * .08 : 0) - b.glow.material.opacity) * Math.min(1, dt * 4); b.g.scale.setScalar(b.on ? 1.2 : 1); });
     for (const l of lines) { l.t = Math.min(1, l.t + dt * 2.4); l.m.material.opacity = .8; l.m.scale.x = Math.max(.001, l.L * l.t); l.m.position.set(l.a.x + Math.cos(l.m.rotation.z) * l.L * l.t / 2, l.a.y + Math.sin(l.m.rotation.z) * l.L * l.t / 2, .01); }
-    alive.material.opacity = t > 13.4 ? Math.min(.36, (t - 13.4) / 2.5) : 0;   // (and then it is plainly a unicorn)
-    if (u && !u.away && was < 14 && t >= 14) { u.hopV = 2.2; sfx.neigh(); }   // (when the picture is whole, her unicorn gives a little hop)
-    if (t > 20) done();
+    alive.material.opacity = t > 14.4 ? Math.min(.36, (t - 14.4) / 2.5) : 0;   // (and then it is plainly a unicorn)
+    if (u && !u.away && was < 15 && t >= 15) { u.hopV = 2.2; sfx.neigh(); }   // (when the picture is whole, her unicorn gives a little hop)
+    if (t > 21) done();
   } };
 }
 
