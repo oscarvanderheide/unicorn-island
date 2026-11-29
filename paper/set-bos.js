@@ -9,7 +9,8 @@ import { musician, witch } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { hedgehog, owl, squirrel, butterfly, deer, boars } from './critters.js';
 import { befriend } from './companion.js';
-import { way } from './paths.js';
+import { way, ground } from './paths.js';
+import { crossing } from './crossing.js';
 import { picnic } from './picnic.js';
 import { mushroom } from './potion.js';
 import { treehouse } from './treehouse.js';
@@ -56,13 +57,18 @@ export default {
     const lay = (pts, c, y = H_GRASS) => { const up = .015 + (layer++) * .003; root.add(slab(pts, y + up, up, typeof c === 'string' ? P(c) : c, whiteEdge)); laid.push(pts); return pts; };
     const stones = (line, seed) => { const R2 = rng(seed); line.forEach(([x, z], i) => { const st = slab(circlePts(.19 + R2() * .06, seed + i, 14).map(([px, pz]) => [px * 1.25, pz]), H_GRASS + .025, .025, P('path'), whiteEdge); st.position.set(x, 0, z); st.rotation.y = R2() * 3; root.add(st); laid.push(blob(x, z, .3, .3, 1, 8, 0)); }); };
     const [cx, cz] = T(30, 12.5), [ox, oz] = T(45, 12), [nx, nz] = T(16.5, 16.5), [ax, az] = T(23.5, 8);
-    lay(blob(cx, cz, 3.2, 2.3, 231, 44, .06), GROUND.grass);                          // the clearing
+    // the crossing (crossing.js): a round clearing, a ring of trodden earth round the old beech, and every path starts at the ring
+    const CR = [-2.9, -1.7];
+    lay(blob(CR[0], CR[1] + .1, 3.4, 2.6, 231, 44, .06), GROUND.grass);              // the clearing
+    lay(blob(CR[0], CR[1], 1.6, 1.25, 239, 36, .05), ground('trail'));                  // the ring of earth round the beech
+    lay(blob(CR[0], CR[1], .95, .72, 241, 30, .05), GROUND.grass);                      // (moss in the middle, round its roots)
     lay(blob(ox, oz, 2.6, 2.2, 232, 40, .06), GROUND.grass);                           // the orchard
     lay(blob(nx, nz, 1.9, 1.7, 233, 36, .06), GROUND.grass);                          // the nook
-    way(root, lay, [[BR[0], BR[1] - .3], ...kk([[4.4, 3.7], [3.1, 2.3], [1.3, 1.1], [-.6, -.1], [-1.4, -.6]])], .85, 234, 'trail');     // from the bridge into the clearing
-    way(root, lay, [...kk([[-.5, -1.6], [.7, -2.2], [1.5, -2.7]]), [rx, mouthZ + .35]], .8, 235, 'trail');                        // on to the mouth of the cave
-    stones(kk([[-3.5, -1.5], [-3.9, -1.75], [-4.3, -2.0], [-4.7, -2.2], [-5.1, -2.4], [-5.4, -2.55]]), 240);                                           // to the atelier
-    stones(kk([[4.3, 1.7], [4.75, 1.3], [5.2, .9], [5.65, .5], [6.1, .1]]), 250);                                                    // to the orchard
+    way(root, lay, [[BR[0], BR[1] - .3], ...kk([[4.4, 3.7], [3.1, 2.3], [1.3, 1.1]]), [-.5, -.25], [CR[0] + 1.3, CR[1] + .8]], .85, 234, 'trail');     // from the bridge to the ring
+    way(root, lay, [[CR[0] + 1.25, CR[1] - .85], ...kk([[.7, -2.2], [1.5, -2.7]]), [rx, mouthZ + .35]], .8, 235, 'trail');                        // from the ring up to the mouth of the cave
+    stones([[-5.0, -1.95], [-5.7, -2.3], [-6.4, -2.7], [-7.1, -3.1], [-7.8, -3.5], [-8.5, -3.85], [-9.2, -4.2]], 240);                          // west to the cabin
+    stones([[-9.95, -4.0], [-10.7, -3.75], [-11.45, -3.5], [-12.2, -3.25], [-12.9, -3.0]], 245);                                                  // and on past it to the witch's corner
+    stones([[-.35, -1.75], [.45, -1.6], [1.25, -1.45], [2.05, -1.3], [2.85, -1.15], [3.65, -1.0], [4.45, -.9], [5.25, -.85], [6.05, -.9], [6.85, -1.05], [7.65, -1.25], [8.45, -1.45], [9.25, -1.65]], 250);   // east to the orchard
     { const [tx0, tz0] = T(56.5, 13); lay(blob(tx0 - .2, tz0 + 2.0, 3.0, 1.9, 236, 40, .06), GROUND.grass); stones(kk([[8.9, -1.0], [9.4, -.8], [9.9, -.55], [10.4, -.3], [10.9, -.05], [11.4, .25], [11.9, .5]]), 255); }   // the glade under the big oak, and the way to it
 
     // the picnic's glade: off every path, in the trees south-west of the clearing, a ring of pines round it and open to the south
@@ -80,18 +86,21 @@ export default {
 
     /* ---------------- things, in grey: the atelier, the bushes somebody hides in, the big oak with the treehouse ---------------- */
     const theCabin = cabin(S, ax, H_GRASS, az);   // a cabin of logs where the pixel game had the atelier (Oscar: a log cabin, not a normal house)
-    const bushes = [[28, 15], [33, 11], [27, 11], [43, 13], [47, 12], [21, 12], [32, 15]].map(([tx, tz]) => T(tx + .5, tz + .5));
-    for (const [x, z] of bushes) { put(new THREE.Mesh(new THREE.SphereGeometry(.42, 12, 8), P('bush')), x, .28, z).castShadow = true; S.solid({ x, z, r: .36 }); }
+    // (none in front, on the camera's side: they would stand between us and her counting at the trunk)
+    // the old beech, its signpost and the bushes round the clearing, for hide and seek (crossing.js; they were grey balls)
+    const BUSHES = [[-80, 3.0, 2.4], [-130, 3.0, 2.4], [152, 3.1, 2.4], [120, 3.1, 2.5]].map(([a, rx2, rz2]) => [CR[0] + Math.cos(a / 180 * Math.PI) * rx2, CR[1] + Math.sin(a / 180 * Math.PI) * rz2]);
+    const cross = crossing(S, CR, BUSHES);
     const [tx, tz] = T(56.5, 13), theTree = treehouse(S, tx, tz);   // the big oak and its treehouse (treehouse.js)
 
     /* ---------------- trees: a forest's worth ---------------- */
-    const sights = [[ox - .4, oz + .2], [ox + 2.6, oz - 2.4], [ox - 3.4, oz - 2.2], [nx + 5.2, nz + 2.6], [nx + .3, nz + .2], [gx, gz], [gx + 2.3, gz + .4], [hx, hz], [cx - .2, cz - .25], [cx - 2.1, cz - .25], [cx + 1.7, cz - .25], [ax, az + 1.2], [hwx - 1.0, hwz + .4], [hwx + .6, hwz + .4], [tx - .6, tz + .8], [cx - 5.2, cz - 3.4], [ox + 4.6, oz + 2.8]];
+    const sights = [[CR[0], CR[1]], [CR[0] - 2.2, CR[1] + .4], [CR[0] + 2.2, CR[1] + .4], [ox - .4, oz + .2], [ox + 2.6, oz - 2.4], [ox - 3.4, oz - 2.2], [nx + 5.2, nz + 2.6], [nx + .3, nz + .2], [gx, gz], [gx + 2.3, gz + .4], [hx, hz], [cx - .2, cz - .25], [cx - 2.1, cz - .25], [cx + 1.7, cz - .25], [ax, az + 1.2], [hwx - 1.0, hwz + .4], [hwx + .6, hwz + .4], [tx - .6, tz + .8], [cx - 5.2, cz - 3.4], [ox + 4.6, oz + 2.8]];
     const greens = [['#7fa676', '#a3c08c'], ['#93b071', '#b3c98d'], ['#6f9670', '#8fb089']], R = rng(271); let n = 0;
     for (let i = 0; i < 3600 && n < 84; i++) {
       const x = (-15 + R() * 35) * K, z = (-7.6 + R() * 15.2) * K, pineTree = R() < .62, c = greens[Math.floor(R() * greens.length)];
       const on = inPoly(GRASS, x, z) ? GRASS : inPoly(GRASS_E, x, z) ? GRASS_E : null;
       if (!on || edgeDist(on, x, z) < .5 || inPoly(ROCK, x, z) || edgeDist(ROCK, x, z) < .7 || laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < .55)) continue;
       if (Math.abs(x - ax) < 1.9 && Math.abs(z - az) < 1.9 || Math.abs(x - BR[0]) < 1.3 && z > BR[1] - 3.4 || Math.abs(x - rx) < 2.6 && z > rz) continue;   // nothing between the cave's mouth and the camera: the shot there is close and low, and a tree in front would hide her
+      if (Math.abs(x - CR[0]) < 4.6 && z > CR[1] + 1.2 && z < CR[1] + 11) continue;   // the crossing is seen from the south, over open grass (Oscar: no trees folding away)
       if (sights.some(([px, pz]) => Math.abs(x - px) < 1.9 && z > pz - .4 && z < pz + 5.5)) continue;   // a clear view from the camera (in the south) to each place where something lives: no trees folding away here (Oscar), so none are planted in the way
       if (S.solids.some(s => Math.hypot(s.x - x, s.z - z) < 1.15)) continue;
       S.pine(x, z, H_GRASS, pineTree ? 1.4 + R() * .8 : 2.1 + R() * .9, ['#5f8665', '#6f9670', '#547a5c', '#7fa676'][n % 4]);   // a forest of pines, small and tall (the round trees are the village's)
@@ -138,17 +147,18 @@ export default {
     // up (potion.js). (It used to stand in the clearing where the paths meet, found before the witch was ever met. Oscar)
     const theShroom = mushroom(S, live.zwijn);
     return {
-      step: e => { theShroom.step(e); for (const c of Object.values(live)) c.step(e); for (const b of Object.values(flies)) b.step(e); bunch.step(e); grass.step(e); harp.step(e); heks.step(e); house.step(e); theTree.step(e); theCabin.step(e); thePicnic.step(e); },
-      toys: { ...live, ...flies, heks, rodepaddenstoel: theShroom, harpist: harp, boomhut: theTree, picknick: thePicnic, hut: theCabin, bos: bunch, gras: grass },
+      step: e => { cross.step(e); theShroom.step(e); for (const c of Object.values(live)) c.step(e); for (const b of Object.values(flies)) b.step(e); bunch.step(e); grass.step(e); harp.step(e); heks.step(e); house.step(e); theTree.step(e); theCabin.step(e); thePicnic.step(e); },
+      toys: { ...live, ...flies, heks, verstoppertje: cross, rodepaddenstoel: theShroom, harpist: harp, boomhut: theTree, picknick: thePicnic, hut: theCabin, bos: bunch, gras: grass },
       start: [BR[0] - .3, BR[1] - 2.2], uni: [BR[0] + .6, BR[1] - 1.6],
       shadow: { follow: 20 }, back: BACK, sky: 2,
       shots: [
+        { name: 'kruispunt', zone: [CR[0] - 3.6, CR[1] - 3.0, CR[0] + 3.6, CR[1] + 3.0], span: 10, tall: 7, rise: .2, ly: .3 },   // at the crossing the camera comes closer: the signpost's pictures, the bushes
         { name: 'grot', zone: [rx - 1.9, mouthZ - .2, rx + 1.9, mouthZ + 1.9], span: 8.5, tall: 6, rise: .22 },          // at the cave's mouth the camera comes close and low
         { name: 'eik', clearView: true, zone: [tx - 2.4, tz + .5, tx + 2.4, tz + 3.6], ax: tx, az: tz + 1.1, fx: .55, fz: .5, lag: 1, span: 9.5, tall: 7, min: 3, rise: -.16, riseTall: -.12, ly: 1.4, yaw: -.25, dof: 1.2, range: 1.4 },   // at the oak's foot the camera is already low on the grass, looking up at the treehouse
         { name: 'bos', span: 13, rise: .3 },
       ],
       spots: { grot: [rx, .6, mouthZ] },
-      places: { start: [BR[0] - .3, BR[1] - 2.2], hert: [ox - .4, oz + 2.4], zwijn: [nx + 5.2, nz + 4.4], picnic: [gx - .2, gz + 1.3], witch: [hwx - 2.3, hwz + 2.85], harp: [hx - .9, hz + 1.2], clearing: [cx + 1.6, cz + .4], grot: [rx, mouthZ + .5], atelier: [ax, az + 2.3], orchard: [ox, oz], nook: [nx, nz], oak: [tx, tz + 1.1] },
+      places: { start: [BR[0] - .3, BR[1] - 2.2], hert: [ox - .4, oz + 2.4], zwijn: [nx + 5.2, nz + 4.4], picnic: [gx - .2, gz + 1.3], witch: [hwx - 2.3, hwz + 2.85], harp: [hx - .9, hz + 1.2], clearing: [CR[0] + .3, CR[1] + 1.4], crossing: [CR[0] + .3, CR[1] + 1.4], grot: [rx, mouthZ + .5], atelier: [ax, az + 2.3], orchard: [ox, oz], nook: [nx, nz], oak: [tx, tz + 1.1] },
     };
   },
 };

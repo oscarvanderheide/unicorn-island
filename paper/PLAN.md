@@ -318,6 +318,23 @@ be shown like they are now"):
 - Story points: "The witch, with the egg (meeting her)" and "The witch met: nothing found yet". Test: `t-paper-story.mjs`
   `ONLY=potion`.
 
+**The forest's crossing, 2026-11-29** (Oscar: "a signpost would be nice but it needs more. its just a weird place. you can
+redesign some paths and whatnot"): the bridge path used to end at a bare lawn, the cave path began again beside it, and the
+stones east began in the trees. Now (`crossing.js`, `set-bos.js`):
+
+- **The old silver beech** stands in the middle of a round clearing in a ring of trodden earth, and every path starts at the
+  ring: from the bridge, up to the cave, stones west to the cabin and **on to the witch's corner** (her place had no way to
+  it), and stones east to the orchard (and on to the oak as before). No trees in front of it on the camera's side, and a shot
+  of its own that comes a little closer.
+- **A signpost** at its foot, one paper card: four boards with pictures, no words: the egg (the cave), the witch's hat, the
+  treehouse, a little house (the village).
+- **Hide and seek** (the forest's "hide and seek in the bushes", whose bushes stood there as grey balls): a tap on the beech
+  and she turns her back, leans on the trunk and counts ten notes, the camera close on her, while her sister runs in and
+  crouches behind one of the four bushes round the clearing. Near the right bush it rustles and the top of her head peeks
+  over. A tap on a bush: she walks over and looks; the wrong one, a little bird flutters out and her sister giggles and
+  peeks; the right one, her sister jumps up laughing (a coin the first time). She waits by the beech for another round, and
+  runs home when the girl walks off. Test: `t-paper-story.mjs` `ONLY=crossing`.
+
 **Not done yet, or to look at:**
 
 - The storyboard page from the evening shows the old star story; it is stale.
@@ -459,7 +476,7 @@ Also new: a seesaw on the playground for her and the unicorn (kick off just as s
 
 ### The forest (`bos`): built as a first pass
 
-Bigger than the pixel game's. A log cabin (no inside yet), the cave's rock with a close shot at its mouth (no inside yet), the clearing with the picnic the animals come to, the orchard, the nook, the oak with a platform. Hedgehog, owl, squirrel. To come: a fawn, a row of boar piglets, more squirrels (cards drawn); the inside of the cave and the cabin; the ride down the zipline from the oak to the village; hide and seek in the bushes; mushrooms.
+Bigger than the pixel game's. A log cabin (no inside yet), the cave's rock with a close shot at its mouth (no inside yet), the clearing with the picnic the animals come to, the orchard, the nook, the oak with a platform. Hedgehog, owl, squirrel. The crossing (2026-11-29): an old silver beech in a ring of trodden earth where every path starts, a picture signpost, and hide and seek with her sister in the bushes round it (`crossing.js`). To come: a fawn, a row of boar piglets, more squirrels (cards drawn); the inside of the cave and the cabin; the ride down the zipline from the oak to the village; hide and seek in the bushes; mushrooms.
 
 ### The meadow (`wei`): built as a first pass
 

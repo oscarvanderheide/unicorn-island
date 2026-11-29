@@ -60,6 +60,20 @@ export default async function (t) {
     ok(await until(`__p.toy('pompoen').open`, 8), 'poured over the pumpkin: it shrinks, and the way is open'); await t.sleep(800); await t.shot('tmp-shots/p-10-small-land.png');
     ok(await t.ev(`__p.canReach(${w.cross[0]}, ${w.cross[1]})`), 'the meadow can be walked to');
   }
+  if (!only || only === 'crossing') {
+    // the forest's crossing: the paths start at the old beech; hide and seek with her sister (crossing.js)
+    await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/paper/?set=bos`); for (let i = 0; i < 30 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(2500);
+    const b = await t.ev(`__p.places('bos')`);
+    for (const k of ['grot', 'witch', 'atelier', 'orchard', 'oak', 'picnic', 'harp', 'nook', 'zwijn']) ok(await t.ev(`__p.canReach(${b[k][0]}, ${b[k][1]})`), 'from the bridge she can walk to: ' + k);
+    await t.ev(`__p.placeAt(${b.crossing[0] + .4}, ${b.crossing[1] + 1.2})`); await t.sleep(2500); await t.shot('tmp-shots/x-1-crossing-land.png');
+    await t.ev(`__p.tap('beuk')`); ok(await until(`__p.toy('verstoppertje').mode === 'count'`, 6), 'a tap on the beech: she counts against the trunk'); await t.sleep(2200); await t.shot('tmp-shots/x-2-count-land.png');
+    ok(await until(`__p.toy('verstoppertje').mode === 'seek'`, 12), 'done counting: her sister is hiding'); await t.sleep(1200);
+    const st = await t.ev(`__p.toy('verstoppertje')`), wrong = (st.at + 1) % 4;
+    await t.ev(`__p.tap('struik${700 + wrong}')`); await t.sleep(3500); await t.shot('tmp-shots/x-3-wrong-land.png'); ok((await t.ev(`__p.toy('verstoppertje').mode`)) === 'seek', 'the wrong bush: a bird, and still looking');
+    await t.ev(`__p.tap('struik${700 + st.at}')`); ok(await until(`__p.toy('verstoppertje').mode === 'found'`, 8), 'the right bush: found her'); await t.sleep(300); await t.shot('tmp-shots/x-4-found-land.png');
+    ok(await until(`__p.toy('verstoppertje').mode === 'again'`, 5), 'she waits by the beech');
+    await t.ev(`__p.tap('beuk')`); ok(await until(`__p.toy('verstoppertje').mode === 'count'`, 6), 'a tap on the beech: again');
+  }
   if (!only || only === 'feathers') {
     await point('The beach: the boat and the seven rings');
     const at = n => t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === '${n}'))`);
