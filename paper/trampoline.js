@@ -8,7 +8,12 @@
 //                mat is a bowl: landing off the middle it throws her back towards it, and the further out, the harder
 //   off          bounce too far out and she flies off over the edge, onto the grass with a tumble. Or a tap on her: at
 //                the next landing she climbs off
+//   her sister   (Oscar: "more moments where both girls are doing something") comes running and climbs on from the other
+//                side; she bounces too, across the mat from her, about as high as she does. The mat is one: whoever lands
+//                while the other is down in it throws her up, extra high, with a giggle (and a somersault, if she is high
+//                already). When she gets off, her sister has one last bounce and runs home
 import { THREE, paper } from './kit.js';
+import { come, mine, run, home } from './sister.js';
 
 const m3 = (geo, col, o) => { const m = new THREE.Mesh(geo, paper(col, o)); m.castShadow = m.receiveShadow = true; return m; };
 const R = 1.25, TOP = .5, G = 14;   // (radius of the mat, its height, gravity as everywhere in the game)
@@ -26,8 +31,9 @@ export function trampoline(S, x, y, z) {
   { const st = m3(new THREE.BoxGeometry(.4, .22, .26), '#c79a66'); st.position.set(0, .11, R + .32); g.add(st); }
   S.solid({ x, z, r: R + .1 });
 
+  const sis = { mode: null, t: 0, px: 0, pz: 0, h: 0, vy: 0, want: .7, dip: 0, flip: 0, flipDur: 1, boost: 0, leave: false, from: null, bounces: 0, flips: 0, thrown: 0, threw: 0 };
   let clock = 0, held = false, flipDur = 1, mode = null, t = 0, px = 0, pz = 0, vx = 0, vz = 0, h = 0, vy = 0, want = .7, press = -9, flip = 0, bounces = 0, best = 0, flips = 0, offs = 0, dip = 0, leave = false;
-  const bend = (cx, cz, d) => { const p = matGeo.attributes.position.array; for (let i = 0; i < p.length; i += 3) { const dx = base[i] - cx, dz = base[i + 2] - cz, edge = 1 - Math.min(1, Math.hypot(base[i], base[i + 2]) / R); p[i + 1] = -d * Math.exp(-(dx * dx + dz * dz) / .35) * Math.min(1, edge * 2.2); } matGeo.attributes.position.needsUpdate = true; };
+  const bend = (cx, cz, d, cx2 = 0, cz2 = 0, d2 = 0) => { const p = matGeo.attributes.position.array; for (let i = 0; i < p.length; i += 3) { const dx = base[i] - cx, dz = base[i + 2] - cz, ex = base[i] - cx2, ez = base[i + 2] - cz2, edge = 1 - Math.min(1, Math.hypot(base[i], base[i + 2]) / R); p[i + 1] = -(d * Math.exp(-(dx * dx + dz * dz) / .35) + d2 * Math.exp(-(ex * ex + ez * ez) / .35)) * Math.min(1, edge * 2.2); } matGeo.attributes.position.needsUpdate = true; };   // (a second dip: her sister's)
   const toy = { look: [wx, wz], rate: 1.1, shot: { span: 10, tall: 7.5, rise: .26, riseTall: .4, ly: 0, dof: .6, range: 2.5, fx: 1, fz: 1, lag: 1 }, at: () => [wx + px, wz + pz], step(dt, inp) {
     t += dt; clock += dt; const pushed = !!(inp.x || inp.y || inp.act);
     if (pushed && !held) press = clock; held = pushed;   // (only a fresh push counts for the timing: a finger kept down is not a push every bounce)
@@ -44,6 +50,7 @@ export function trampoline(S, x, y, z) {
       if (out > R + .15 && h < TOP + .4) { mode = 'fall'; t = 0; return toy.step(0, inp); }   // over the edge
       if (h <= TOP && vy < 0) {   // she lands: the mat gives under her
         mode = 'mat'; t = 0; dip = 0; h = TOP; bounces++; sfx.thud(); flip = 0;
+        if (sis.mode === 'mat') { sis.boost = .9; sis.thrown++; }   // (her sister is down in the mat: she throws her up)
         // the mat is a bowl: off the middle it throws her back in, harder the further out; her own drift is damped
         vx = vx * .7 - px * 2.0; vz = vz * .7 - pz * 2.0; } }
     else if (mode === 'mat') {   // down into the mat and out again
@@ -52,24 +59,54 @@ export function trampoline(S, x, y, z) {
         const timed = clock - press < .32;   // pushed just as she landed: higher; not: a little lower
         want = Math.max(.45, Math.min(3.4, timed ? want * 1.08 + .45 : want * .82));
         if (leave) { mode = 'off'; t = 0; leave = false; want = .7; return; }
-        vy = Math.sqrt(2 * G * want); mode = 'air'; t = 0; sfx.boing(); if (want > 1.8) S.confetti(wx + px, y + TOP, wz + pz, ['#f4a6c4', '#f2c65c', '#9ed9cf'], 4, S.starGeo, 1.4);
-        if (want > 2.4) { flip = .001; flipDur = 2 * vy / G * .85; flips++; if (want >= 3.3) S.coins.reward('trampoline', wx + px, y + h + 2, wz + pz); } } }
+        vy = Math.sqrt(2 * G * (want + boost)); if (boost) { sfx.giggle(); S.confetti(wx + px, y + TOP + .3, wz + pz, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 8, S.starGeo, 1.8); } const big = want + boost > 2.4; boost = 0; mode = 'air'; t = 0; sfx.boing(); if (want > 1.8) S.confetti(wx + px, y + TOP, wz + pz, ['#f4a6c4', '#f2c65c', '#9ed9cf'], 4, S.starGeo, 1.4);
+        if (big) { flip = .001; flipDur = 2 * vy / G * .85; flips++; if (want >= 3.3) S.coins.reward('trampoline', wx + px, y + h + 2, wz + pz); } } }
     else if (mode === 'off') {   // she climbs off at the front
       const k = Math.min(1, t / .5), sx = px, sz = pz; px = sx + (0 - sx) * k; pz = sz + (R + .5 - sz) * k; h = TOP * (1 - k) + Math.sin(k * Math.PI) * .4;
-      if (k >= 1) { mode = null; girl.lift = 0; girl.lean = 0; S.stopPlay(); girl.x = wx; girl.z = wz + R + .55; return; } }
+      if (k >= 1) { mode = null; girl.lift = 0; girl.lean = 0; S.stopPlay(); girl.x = wx; girl.z = wz + R + .55; sis.leave = true; return; } }
     else if (mode === 'fall') {   // over the edge, down onto the grass, a tumble
       if (!toy.fall) { offs++; const d = Math.hypot(px, pz) || 1; toy.fall = { vx: px / d * 2.2, vz: pz / d * 2.2, vy: 2.5 }; sfx.whoosh(); }
       const f = toy.fall; f.vy -= G * dt; h += f.vy * dt; px += f.vx * dt; pz += f.vz * dt; flip = Math.min(1, flip + dt * 2);
-      if (h <= 0) { toy.fall = null; mode = null; flip = 0; girl.lift = 0; girl.lean = 0; S.stopPlay(); girl.x = wx + px; girl.z = wz + pz; girl.hopV = 2.6; sfx.thud(); S.confetti(girl.x, y + .2, girl.z, ['#9ed9a0', '#c6ead8'], 8, undefined, 1.6); return; } }
+      if (h <= 0) { toy.fall = null; mode = null; flip = 0; girl.lift = 0; girl.lean = 0; S.stopPlay(); sis.leave = true; if (mine(S, sis)) sfx.giggle(); girl.x = wx + px; girl.z = wz + pz; girl.hopV = 2.6; sfx.thud(); S.confetti(girl.x, y + .2, girl.z, ['#9ed9a0', '#c6ead8'], 8, undefined, 1.6); return; } }
     girl.x = wx + px; girl.z = wz + pz; girl.lift = h; girl.view = mode === 'air' && Math.abs(vx) > .4 ? 'side' : 'front'; if (Math.abs(vx) > .2) girl.face = Math.sign(vx);
     girl.poseName = mode === 'air' ? (vy > 0 ? 'up' : null) : null; girl.lean = flip > 0 ? flip * Math.PI * 2 * (girl.face || 1) : 0;
-    bend(px, pz, mode === 'mat' ? dip : 0);
+    bend(px, pz, mode === 'mat' ? dip : 0, sis.px, sis.pz, sis.mode === 'mat' ? sis.dip : 0);
     toy.look = [wx + px * .5, wz + pz * .5]; toy.shot.ly = Math.max(0, (h - TOP) * .45);
   } };
   let rest = false;
-  const climb = () => { if (S.playing() || mode) return; S.walkThen(wx, wz + R + .55, () => { if (S.playing()) return; mode = 'on'; t = 0; want = .7; leave = false; flip = 0; S.play(toy); sfx.hop(); }, .7); };
+  const climb = () => { if (S.playing() || mode) return; S.walkThen(wx, wz + R + .55, () => { if (S.playing()) return; mode = 'on'; t = 0; want = .7; leave = false; flip = 0; S.play(toy); sfx.hop(); sisCome(); }, .7); };
+  /* her sister on the mat: her own bounce (as high as the girl's, a little less), on the far side of the mat from her */
+  let boost = 0;   // (the girl's next bounce, thrown up by her sister)
+  const SIDE = [wx + R + .5, wz + .2];
+  const spot = () => { const d = Math.hypot(px, pz); return d < .35 ? [px < 0 ? .55 : -.55, -.1] : [-px / d * Math.max(.5, Math.min(.8, d)), -pz / d * Math.max(.5, Math.min(.8, d)) * .8]; };
+  const sisCome = () => { if (mine(S, sis) && sis.mode) { sis.leave = false; return; }   // (still on, or climbing off: she stays)
+     const z0 = come(S, sis, [wx + R + 4.6, wz + .9]); if (!z0) return; Object.assign(sis, { mode: 'come', t: 0, leave: false, boost: 0, want: .7, flip: 0, dip: 0, px: R + .5, pz: .2, h: 0, vy: 0 }); };
+  const stepSis = dt => {
+    if (!sis.mode) return; const zs = S.zus();
+    if (!mine(S, sis)) { sis.mode = null; sis.dip = 0; return; }
+    sis.t += dt;
+    if (sis.mode === 'come') { if (sis.leave) { home(S, sis, 1); sis.mode = null; return; } if (run(zs, SIDE[0], SIDE[1], dt)) { sis.mode = 'climb'; sis.t = 0; } else return; }
+    if (sis.mode === 'climb') { const k = Math.min(1, sis.t / .45), [tx, tz] = spot(); sis.px = R + .5 + (tx - R - .5) * k; sis.pz = .2 + (tz - .2) * k; sis.h = TOP * k + Math.sin(k * Math.PI) * .45;
+      if (k >= 1) { if (sis.leave) { sis.mode = 'off'; sis.t = 0; } else { sis.mode = 'air'; sis.t = 0; sis.vy = Math.sqrt(2 * G * sis.want); sis.h = TOP; sfx.boing(); } } }
+    else if (sis.mode === 'air') { const [tx, tz] = spot(); sis.px += (tx - sis.px) * Math.min(1, dt * 2.5); sis.pz += (tz - sis.pz) * Math.min(1, dt * 2.5);
+      sis.vy -= G * dt; sis.h += sis.vy * dt; if (sis.flip > 0) sis.flip = Math.min(1, sis.flip + dt / sis.flipDur);
+      if (sis.h <= TOP && sis.vy < 0) { sis.mode = 'mat'; sis.t = 0; sis.dip = 0; sis.h = TOP; sis.flip = 0; sis.bounces++; sfx.thud(); if (mode === 'mat') { boost = .9; sis.threw++; } } }   // (she lands while the girl is down in the mat: up the girl goes)
+    else if (sis.mode === 'mat') { const k = Math.min(1, sis.t / .2); sis.dip = Math.sin(k * Math.PI) * (.12 + sis.want * .06); sis.h = TOP - sis.dip;
+      if (k >= 1) { if (sis.leave) { sis.mode = 'off'; sis.t = 0; sis.dip = 0; }
+        else { sis.want += (Math.max(.6, want * .9) - sis.want) * .6; const w = sis.want + sis.boost; sis.vy = Math.sqrt(2 * G * w); sis.mode = 'air'; sis.t = 0; sfx.boing();
+          if (sis.boost) { sfx.giggle(); S.confetti(wx + sis.px, y + TOP + .3, wz + sis.pz, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 8, S.starGeo, 1.8); } sis.boost = 0;
+          if (w > 2.2) { sis.flip = .001; sis.flipDur = 2 * sis.vy / G * .85; sis.flips++; } } } }
+    else if (sis.mode === 'off') { const k = Math.min(1, sis.t / .5); if (!sis.from) sis.from = [sis.px, sis.pz]; sis.px = sis.from[0] + (R + .5 - sis.from[0]) * k; sis.pz = sis.from[1] + (.2 - sis.from[1]) * k; sis.h = TOP * (1 - k) + Math.sin(k * Math.PI) * .4;
+      if (k >= 1 && !sis.leave) { sis.from = null; sis.mode = 'climb'; sis.t = 0; return; }   // (the girl got back on meanwhile: so does she)
+      if (k >= 1) { sis.from = null; sis.mode = null; sis.dip = 0; zs.lift = 0; zs.lean = 0; zs.poseName = null; zs.x = SIDE[0]; zs.z = SIDE[1]; home(S, sis, 1); if (!S.playing()) bend(0, 0, 0); return; } }
+    zs.x = wx + sis.px; zs.z = wz + sis.pz; zs.lift = sis.h; zs.view = 'front'; zs.face = Math.sign(girl.x - zs.x) || -1;
+    zs.poseName = sis.leave || (sis.mode === 'air' && sis.vy > 0) ? 'up' : null;   // (with the girl off the mat, never a pose of none in the air: the stage would put her down on the grass)
+    zs.lean = sis.flip > 0 ? sis.flip * Math.PI * 2 * -zs.face : 0;
+    if (!S.playing()) bend(0, 0, 0, sis.px, sis.pz, sis.mode === 'mat' ? sis.dip : 0);
+  };
   S.tap(g, climb, 'trampoline');
-  return { toy, state: () => ({ mode, bounces, best: +best.toFixed(2), want: +want.toFixed(2), flips, offs, at: [px, pz] }), step({ dt }) {
-    if (!mode && !rest) { bend(0, 0, 0); rest = true; } else if (mode) rest = false;
+  return { toy, state: () => ({ mode, bounces, best: +best.toFixed(2), want: +want.toFixed(2), flips, offs, at: [px, pz], sister: { here: mine(S, sis), mode: sis.mode, bounces: sis.bounces, flips: sis.flips, thrown: sis.thrown, threw: sis.threw, h: +sis.h.toFixed(2) } }), step({ dt }) {
+    stepSis(dt);
+    if (!mode && !sis.mode && !rest) { bend(0, 0, 0); rest = true; } else if (mode || sis.mode) rest = false;
   } };
 }

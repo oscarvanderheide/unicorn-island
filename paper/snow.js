@@ -18,6 +18,7 @@
 import { THREE, rng, paper, card, circlePts, slab, inPoly, whiteEdge } from './kit.js';
 import { CARDS5 } from './cards5.js';
 import { wanderer } from './candy.js';
+import { come, mine, run, home } from './sister.js';
 
 const G = 14;   // gravity, as everywhere in the game
 const DS = { side: THREE.DoubleSide };
@@ -273,7 +274,7 @@ export function snowballs(S, x, y, z, targets, extent) {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), inv); p.rotation.x = -Math.PI / 2; p.position.set((x0 + x1) / 2, y + .06, (z0 + z1) / 2); p.castShadow = p.receiveShadow = false; field.add(p);
     const q = new THREE.Mesh(new THREE.PlaneGeometry(.1, .1), inv); q.rotation.x = -Math.PI / 2; q.position.set((x0 + x1) / 2, 400, (z0 + z1) / 2); field.add(q); }
   const drop = () => { if (!held) return; const b = held; held = null; S.hands.free(me); field.visible = false; girl.poseName = null; b.f.g.visible = false; S.confetti(girl.x + girl.face * .3, girl.y + .3, girl.z + .1, PUFF, 7, undefined, 1.2); sfx.rustle(); };
-  const take = () => { const b = balls.find(q => !q.fly && q !== held); if (!b) return; S.hands.take(me, drop); held = b; made++; b.f.g.visible = true; field.visible = true; sfx.hop(); };
+  const take = () => { const b = balls.find(q => !q.fly && q !== held); if (!b) return; S.hands.take(me, drop); held = b; made++; b.f.g.visible = true; field.visible = true; sfx.hop(); sisCome(); };
   const make = () => { if (held || scoop >= 0 || S.playing()) return; S.walkThen(wx + .95, wz + .7, () => { if (held || S.playing()) return; scoop = 0; girl.face = -1; girl.view = 'side'; S.confetti(wx + .5, y + .2, wz + .5, PUFF, 6, undefined, 1.2); sfx.rustle(); }, 1.2); };
   /** throw what she holds at a spot in the world (as high as `ty`); `who`: a target that was aimed at */
   const throwAt = (tx, ty, tz, who = null) => {
@@ -283,18 +284,60 @@ export function snowballs(S, x, y, z, targets, extent) {
     if (d > 9) { tx = sx + dx / d * 9; tz = sz + dz / d * 9; dx = tx - sx; dz = tz - sz; d = 9; ty = (S.heightAt(tx, tz) ?? 0) + .1; }
     const T = .42 + d * .055; b.fly = { x: sx, y: sy, z: sz, vx: dx / T, vz: dz / T, vy: (ty - sy + .5 * G * T * T) / T, t: 0, T, who, ducked: new Set() };
     if (Math.abs(dx) > .1) girl.face = Math.sign(dx); girl.view = 'side'; girl.poseName = 'up'; again = 0; aimed = who; sfx.swish(3);
+    if (mine(S, sis) && sis.owe < 0) sis.owe = 1.0 + T;   // (her sister answers it, once it has come down)
     return true;
   };
   me.throwAt = throwAt; thrower = { holding: () => !!held, throwAt };
+  /* her sister (Oscar: "more moments where both girls are doing something"): the first snowball she makes, and her sister
+     comes running from the side and stands a little way off across the snow. She scoops one of her own, and every ball
+     thrown, at her or anywhere, she answers with one back (a moment later, at where the girl stands then: walking on is
+     ducking). Hit, she plops down in the snow and giggles; now and then she hops out of the way. Nobody throws for a while,
+     or the girl leaves the island, and she runs home */
+  const sis = { mode: null, t: 0, owe: -1, idle: 0, near: 0, ducks: 0, hits: 0, hitHer: 0, throws: 0, held: false, fly: null };
+  const STAND = S.at([x + 4.3, z + .9]), FROM = S.at([x + 10.5, z + 1.4]);
+  const sisBall = S.figure('sneeuwbal-zus', CARDS5.sneeuwbal); sisBall.g.visible = false;
+  const zz = () => S.zus();
+  const sisFace = () => { const zs = zz(); zs.view = 'side'; zs.face = Math.sign(girl.x - zs.x) || -1; };
+  const sisCome = () => { if (mine(S, sis)) return; const zs = come(S, sis, FROM); if (!zs) return; sis.mode = 'come'; sis.t = 0; sis.idle = 0; sis.owe = -1; sis.held = false;
+    zs.onTap = () => { zs.hopV = 2.6; sfx.giggle(); }; };
+  const sisHit = () => { const zs = zz(); sis.hits++; sis.held = false; sis.mode = 'plop'; sis.t = 0; zs.poseName = 'sit'; zs.hopV = 1.6; sfx.giggle(); if (sis.owe < 0) sis.owe = .9; };
+  const sisDuck = () => { if (sis.mode !== 'ready' && sis.mode !== 'scoop') return false; if (++sis.near % 3) return false; sis.ducks++; const zs = zz(); zs.hopV = 3.4; sis.dodge = { t: 0, dx: (zs.z > STAND[1] ? -1 : 1) * .5 }; sfx.hop(); return true; };
+  const sisT = { f: null, at: () => { const zs = zz(); return [zs.x, (zs.y || 0) + zs.H * .5 + (zs.hop || 0), zs.z]; }, r: .5, hit: () => sisHit(), duck: () => sisDuck() };
+  const allTargets = () => { if (!mine(S, sis) || sis.mode === 'come') return targets(); sisT.f = zz(); return [...targets(), sisT]; };
+  const sisThrow = () => { const zs = zz(), h = S.hand(zs), sx = h.x, sy = h.y + .15, sz = h.z, aimX = girl.x + (Math.sin(sis.throws * 2.3) * .35), aimZ = girl.z + .05, ty = (girl.y || 0) + girl.H * .5;
+    const dx = aimX - sx, dz = aimZ - sz, d = Math.hypot(dx, dz), T = .5 + d * .06; sis.fly = { x: sx, y: sy, z: sz, vx: dx / T, vz: dz / T, vy: (ty - sy + .5 * G * T * T) / T, t: 0 };
+    sis.held = false; sis.throws++; sisFace(); zs.poseName = 'up'; sis.mode = 'throw'; sis.t = 0; sfx.swish(3); };
+  const stepSis = dt => {
+    const zs = zz();
+    if (sis.fly) { const q = sis.fly; q.t += dt; q.vy -= G * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
+      sisBall.x = q.x; sisBall.z = q.z; sisBall.floatY = sisBall.y = q.y - sisBall.H * .5; sisBall.g.visible = true; sisBall.tilt = (sisBall.tilt || 0) + dt * 9;
+      const gy = (girl.y || 0) + girl.H * .5 + (girl.hop || 0), ground = S.heightAt(q.x, q.z);
+      if (Math.hypot(q.x - girl.x, q.y - gy, q.z - girl.z) < .5 && !S.playing()) { sis.fly = null; sisBall.g.visible = false; sis.hitHer++; girl.hopV = 2.8; S.confetti(q.x, q.y, q.z, PUFF, 14, undefined, 2.4); sfx.rustle(); sfx.giggle(); }
+      else if ((ground !== null && q.y <= ground + .08) || q.y < -1.2 || q.t > 4) { sis.fly = null; sisBall.g.visible = false; if (ground === null) sfx.splash(); else splat(q.x, ground, q.z); } }
+    else sisBall.g.visible = sis.held && mine(S, sis);
+    if (!mine(S, sis)) { if (sis.mode) { sis.mode = null; sis.held = false; } return; }
+    sis.t += dt;
+    if (sis.dodge) { const q = sis.dodge; q.t += dt; const st = Math.min(dt, Math.max(0, .35 - (q.t - dt))) / .35; zs.z += q.dx * st; if (q.t > .35) sis.dodge = null; }
+    if (sis.mode === 'come') { if (run(zs, STAND[0], STAND[1], dt)) { sis.mode = 'scoop'; sis.t = 0; } return; }
+    if (sis.mode === 'plop') { zs.poseName = 'sit'; if (sis.t > 1.0) { zs.poseName = null; zs.hopV = 2.2; sis.mode = 'scoop'; sis.t = 0; } return; }
+    if (sis.mode === 'scoop') { sisFace(); zs.poseName = 'sit'; if (sis.t > .5) { zs.poseName = null; sis.held = true; sis.mode = 'ready'; sis.t = 0; sfx.rustle(); } return; }
+    if (sis.mode === 'throw') { if (sis.t > .3) { zs.poseName = null; sis.mode = 'scoop'; sis.t = 0; } return; }
+    if (sis.mode === 'ready') {
+      sisFace(); zs.poseName = 'hold'; const h = S.hand(zs); sisBall.x = h.x + zs.face * .06; sisBall.z = h.z + .16; sisBall.floatY = sisBall.y = h.y - sisBall.H * .5; sisBall.face = 1;
+      if (sis.owe >= 0) { sis.owe -= dt; if (sis.owe <= 0) { if (sis.fly) sis.owe = .2; else { sis.owe = -1; if (Math.hypot(girl.x - zs.x, girl.z - zs.z) < 9) sisThrow(); } } }
+      sis.idle = held || balls.some(b => b.fly) ? 0 : sis.idle + dt;
+      if (sis.idle > 22) { sis.held = false; zs.poseName = null; sis.mode = null; home(S, sis, 1); } }
+  };
   S.tap(heap, () => { if (held) throwAt(wx, y + .5, wz); else make(); }, 'sneeuwhoop');
   S.tap(field, hit => { if (!held) return; if (hit && hit.point) throwAt(hit.point.x, (S.heightAt(hit.point.x, hit.point.z) ?? 0) + .12, hit.point.z); else throwAt(girl.x + girl.face * 4, .1, girl.z); });
   // a tap on anybody while she holds one: thrown at them
-  S.offer(to => { if (!held) return null; const tg = targets().find(q => q.f === to); throwAt(to.x, (to.y || 0) + to.H * .55, to.z, tg || null); return 'sneeuwbal'; });
+  S.offer(to => { if (!held) return null; const tg = allTargets().find(q => q.f === to); throwAt(to.x, (to.y || 0) + to.H * .55, to.z, tg || null); return 'sneeuwbal'; });
   const splats = [];
   const splat = (px, py, pz) => { S.confetti(px, py + .1, pz, PUFF, 12, undefined, 2.2); sfx.rustle();
     const h = S.heightAt(px, pz); if (h === null || Math.abs(h - py) > .3) return;
     const m = new THREE.Mesh(new THREE.CircleGeometry(.22, 10), paper('#ffffff')); m.rotation.x = -Math.PI / 2; m.position.set(px - S.at([0, 0])[0], h + .02, pz - S.at([0, 0])[1]); m.receiveShadow = true; m.userData.live = true; S.root.add(m); splats.push({ m, t: 0 }); if (splats.length > 8) { const o = splats.shift(); S.root.remove(o.m); o.m.geometry.dispose(); } };
-  return { throwAt, holding: () => !!held, state: () => ({ held: !!held, made, thrown, hits, flying: balls.filter(b => b.fly).length, field: field.visible, ball: held ? [held.f.x, held.f.y + held.f.H / 2, held.f.z] : null }), step({ dt }) {
+  return { throwAt, holding: () => !!held, state: () => ({ held: !!held, made, thrown, hits, flying: balls.filter(b => b.fly).length, field: field.visible, ball: held ? [held.f.x, held.f.y + held.f.H / 2, held.f.z] : null, sister: { here: mine(S, sis), mode: sis.mode, held: sis.held, throws: sis.throws, hit: sis.hits, hitHer: sis.hitHer, ducks: sis.ducks, at: S.zus() ? [+S.zus().x.toFixed(2), +S.zus().z.toFixed(2)] : null } }), step({ dt }) {
+    stepSis(dt);
     if (scoop >= 0) { scoop += dt; girl.poseName = 'sit'; if (scoop > .45) { scoop = -1; girl.poseName = null; take(); } }
     if (held && S.where() !== 'sneeuw' && !S.playing()) drop();   // (carried off the island, by the sleigh: it melts away)
     if (held) { if (!S.playing()) { if (again < 0 || again > .25) girl.poseName = 'hold'; const h = S.hand(); held.f.x = h.x + girl.face * .06; held.f.z = h.z + .16; held.f.floatY = held.f.y = h.y - held.f.H * .5; held.f.face = 1; held.f.g.visible = true; } else held.f.g.visible = false; }
@@ -305,7 +348,7 @@ export function snowballs(S, x, y, z, targets, extent) {
       q.vy -= G * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt;
       b.f.x = q.x; b.f.z = q.z; b.f.floatY = b.f.y = q.y - b.f.H * .5; b.f.g.visible = true; b.f.tilt = (b.f.tilt || 0) + dt * 9;
       let hit = null;
-      for (const tg of q.who && q.who.at && !q.who.f ? [...targets(), q.who] : targets()) { const [tx, ty, tz] = tg.at(), dd = Math.hypot(q.x - tx, q.y - ty, q.z - tz);
+      for (const tg of q.who && q.who.at && !q.who.f ? [...allTargets(), q.who] : allTargets()) { const [tx, ty, tz] = tg.at(), dd = Math.hypot(q.x - tx, q.y - ty, q.z - tz);
         if (tg.duck && !q.ducked.has(tg.f) && Math.hypot(q.x - tx, q.z - tz) < 2.2 && q.vy < 3) { q.ducked.add(tg.f); if (tg.duck()) continue; }
         if (dd < tg.r) { hit = tg; break; } }
       const ground = S.heightAt(q.x, q.z);

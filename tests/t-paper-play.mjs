@@ -290,7 +290,7 @@ export default async function (t) {
     // kick off just as she lands, four times: the streak grows and the unicorn turns a somersault
     for (let k = 0; k < 4; k++) { await key(); await until(`__p.toy('wip').psi < 0`, 2); await until(`__p.toy('wip').psi === 1`, 4); }
     await t.sleep(250); const s1 = await toy(); ok(s1.best >= 3 && s1.flips >= 1, `kicking off just as she lands: higher each time, and a somersault (streak ${s1.best}, ${s1.flips} flips)`); ok(await until(`__p.coins() >= 1`, 3), 'the first somersault: a coin'); await t.shot('tmp-shots/y-wip-flip-land.png');
-    await t.sleep(1500); await space(); ok(await until(`__p.toy('wip').mode === null`, 4), 'a touch on her: off they hop'); ok(!(await toy()).sister, 'and her sister runs home to bed'); await t.sleep(600);
+    await t.sleep(1500); await space(); ok(await until(`__p.toy('wip').mode === null`, 4), 'a touch on her: off they hop'); ok(await until(`!__p.dbg.figures.find(f => f.name === 'zus').out`, 3), 'and her sister runs home to bed'); await t.sleep(600);
     const g = await t.ev('__p.info()'); ok(g.lift === 0 && g.h !== null && await t.ev('__p.uniOk()'), 'both stand on the ground again');
   }
 

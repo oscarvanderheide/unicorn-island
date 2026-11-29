@@ -5,6 +5,7 @@
 // One rule for every input: sideways pushes, touching her gets off. The toy moves her (S.girl: x, z, lift, lean, poseName,
 // face) and calls S.stopPlay() when she is off. toy.look is where the camera looks meanwhile, so the picture holds still.
 import { THREE, paper } from './kit.js';
+import { come, home } from './sister.js';
 
 const COL = { post: '#5f9fae', bar: '#e6b748', seat: '#d9706c', rope: '#efe8dc', chute: '#f2c65c', side: '#e2803e', rung: '#f4ecdc', deck: '#6fb0b8' };
 const box = (parent, w, h, d, x, y, z, col, rz = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paper(col)); m.position.set(x, y, z); m.rotation.z = rz; m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
@@ -210,7 +211,7 @@ export function seesaw(S, x, y, z) {
     if (mode === 'off') { const k = Math.min(1, t / .3);
       if (!freed) { girl.z = wz + .02 + k * .75; girl.lift = endY(-1) * (1 - k) + Math.sin(k * Math.PI) * .25; girl.poseName = null; if (k >= 1) { freed = true; girl.lift = 0; S.stopPlay(); } }
       if (k < 1) { uni.lift = (endY(1) - .12) * (1 - k) + Math.sin(k * Math.PI) * .4; uni.z = wz + .02 + k * .7; uni.poseName = null; }
-      else { const k3 = Math.min(1, (t - .3) / 1.2); uni.lift = 0; uni.poseName = null; uni.walking = k3 < 1; uni.face = 1; uni.x = wx + (A - .05) + k3 * 3.2; if (k3 >= 1) { uni.out = false; uni.walking = false; mode = null; } }   // she waves off and runs home to bed
+      else { uni.lift = 0; uni.poseName = null; home(S, toy, 1); mode = null; }   // she runs off home to bed (sister.js: even if the girl is straight onto something else)
       return; }
     // riding
     buf = Math.max(0, buf - dt); if (inp.x && !was) buf = .28; was = !!inp.x; if (inp.act) leave = true;   // a fresh push to the side is a kick (a little early counts); a touch on her: off, once she is down
@@ -230,7 +231,7 @@ export function seesaw(S, x, y, z) {
     if (uair > 0 || uairV > 0) { uair += uairV * dt; uairV -= 9.8 * dt; if (uair <= 0) { uair = 0; uairV = 0; flip = 0; } else if (flip > 0) flip = Math.max(.001, flip - dt / Math.max(.3, uT)); }
     pivot.rotation.z = psi * TMAX; seat(); useat(1);
   } };
-  S.tap(g, () => { if (S.playing() || mode) return; S.walkThen(wx - A + .05, wz + .72, () => { if (S.playing()) return; mode = 'on'; t = 0; psi = 1; om = 0; air = airV = uair = uairV = 0; was = true; leave = false; from = [wx + A + 3.2, wz + .4]; uni.x = from[0]; uni.z = from[1]; S.play(toy); }, 1.1); });
+  S.tap(g, () => { if (S.playing() || mode) return; S.walkThen(wx - A + .05, wz + .72, () => { if (S.playing()) return; mode = 'on'; t = 0; psi = 1; om = 0; air = airV = uair = uairV = 0; was = true; leave = false; come(S, toy, [wx + A + 3.2, wz + .4]); from = [uni.x, uni.z]; S.play(toy); }, 1.1); });
   return { toy, state: () => ({ mode, psi, streak, best, kicks, flips, air, uair, sister: !!uni.out }), step({ dt } = {}) { if (!mode) pivot.rotation.z = psi * TMAX; if (mode === 'off' && !S.playing() && dt) toy.step(dt, {}); } };
 }
 

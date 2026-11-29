@@ -35,6 +35,7 @@ import { wingOutline, drawWing } from './wing.js';
 import { CARDS3 } from './cards3.js';
 import { openShop } from './shopui.js';
 import { openMirror } from './mirrorui.js';
+import { tick as sisterTick } from './sister.js';
 import { PRICES } from './props.js';
 import { ORIGIN, WORLDS, SPREAD } from './lands.js';
 const SETS = { eiland, dorp, bos, huis, wei, strand, regenboog, kasteel, grot, hol, winkel, boomhut, blokhut, kasteelzaal, kasteeltoren, schatkamer, kasteeltrap, kasteelpuzzel1, kasteelpuzzel2, kasteelpuzzel3, sneeuw };
@@ -326,8 +327,8 @@ function buildSet(def) {
     hatch: (x, z) => { coins.reward('uitgekomen', x, 1, z); quest.stage = 'baby'; eggShow = 0; eggNest = null; eggF.floatY = undefined; uni.away = false; uni.x = x; uni.z = z; uni.y = heightAt(x, z) ?? 0; uni.hopV = 3.6; sfx.neigh(); confetti(x, uni.y + .9, z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 26, starGeo, 3); },   // the egg opens: from now on the unicorn is with her
     water: (h, pts, open = false) => { s.floors.push({ h, pts: pts.map(W), swim: true, open }); },   // light water: a floor only for somebody with a snorkel, and she swims on it (`open`: a bathing place, anyone may swim)
     offer: fn => { offers.push(fn); s.offers.push(fn); },   // something she holds that whoever she taps next may be given
-    hand: () => { girl.g.updateMatrixWorld(true); return girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).hold); },   // where her two hands are, in the world: for what she carries
-    head: () => { girl.g.updateMatrixWorld(true); return girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).top); },   // the top of her head, in the world
+    hand: (f = girl) => { f.g.updateMatrixWorld(true); return f.point(kidPoints(f.kid, f.view, f.poseOf(f.frame), f.frame).hold); },   // where her two hands are, in the world: for what she carries (or her sister's: S.hand(S.zus()))
+    head: (f = girl) => { f.g.updateMatrixWorld(true); return f.point(kidPoints(f.kid, f.view, f.poseOf(f.frame), f.frame).top); },   // the top of her head, in the world (or her sister's)
     glue: group => bake(group),   // a thing that moves as a whole (a windmill's sails): glue its pieces into one, so it is one draw
     move: (f, dx, dz) => move(f, dx, dz),   // for whoever lives here: a step that minds walls and edges; false if there was no way
     dry: (x, z) => { const f = floorAt(x, z); return !!f && !f.swim; },   // is there ground here (any island's, a jetty, a mountain), not water? (the boat keeps off it)
@@ -478,11 +479,13 @@ function stepEgg(dt) {
 }
 /* her sister: asleep in her own bed at home while the other one is out. The button swaps the two */
 const zus = fig('zus', girl.kid === 'anna' ? 'fenna' : 'anna'); zus.g.visible = false;
+tapTarget(zus.g, () => { if (!zus.out || give(zus)) return; if (zus.onTap) zus.onTap(); else { zus.hopV = 2.6; sfx.hello(); } }, baseTaps, baseSpots);   // (out with her: a tap is a hello, or what a moment makes of it (zus.onTap), or what she holds is given; asleep in bed she takes no tap)
 /* her unicorn's mama: the grown unicorn (Oscar, 2026-11-28). She is nowhere until she comes down to the top of the castle's
    tower; then she is with them at the feast and flies them home. A set or the ending moves her; nothing else does */
 const mama = fig('mama', 'grown'); mama.g.visible = false; mama.thing = false;
 tapTarget(mama.g, () => { if (mama.onTap) mama.onTap(); else { mama.hopV = 2.2; sfx.neigh(); } }, baseTaps, baseSpots);
-function stepSister() {
+function stepSister(dt) {
+  sisterTick(zus, set && set.name, dt);   // (a moment that asked her out to play: sister.js)
   if (zus.out) { zus.g.visible = true; zus.asleep = !!zus.dozing; if (zus.poseName === 'bedL' || zus.poseName === 'bedR') { zus.poseName = null; zus.lift = 0; zus.lean = 0; zus.floatY = undefined; }   // (out of bed: not in her bed's pose)
     if (!zus.dozing && !playing) { zus.lean = 0; zus.floatY = undefined; if (zus.lift > 0 && !zus.poseName) zus.lift = 0; } return; }   // (out of bed: upright, not still lying as in bed)   // (out with her: awake, unless she has dozed off at the feast)   // out playing (the seesaw)
   const home = sets.find(q => q.name === 'huis' && q.beds); zus.g.visible = !!home; if (!home) return;
@@ -1181,7 +1184,7 @@ function pickAt(cx, cy) {
   // a figure is a rectangle of card with a cutout on it: only the cutout (and a finger's width round it) takes the tap
   // (and a card that is put away, a bun not yet handed out, a note not yet played, takes no tap at all)
   const shown = o => { for (; o; o = o.parent) if (!o.visible && !o.userData.baked) return false; return true; };   // (glued pieces are hidden, but stand for what they were glued into)   // (a hidden thing is not there to tap: a plant not grown yet)
-  const fair = h => shown(h.object) && (!h.object.userData.fig || (h.object.userData.fig.g.visible && solidAt(h.object.userData.fig, h.uv))), first = hits.find(fair);
+  const fair = h => shown(h.object) && !(h.object.userData.fig === zus && !zus.out) && (!h.object.userData.fig || (h.object.userData.fig.g.visible && solidAt(h.object.userData.fig, h.uv))), first = hits.find(fair);
   if (first && first.object.userData.fig === girl) { const behind = hits.find(h => h !== first && fair(h) && h.object.userData.tap && h.object.userData.fig !== girl); if (behind) return behind; }   // (she is never in the way of what stands behind her: a tap there is for that, the kitten's tail behind her, not a hop)
   return first || null;
 }
@@ -1241,7 +1244,7 @@ function nearTap(cx, cy, reach = 24) {
   const r = canvas.getBoundingClientRect(), v = new THREE.Vector3(); let best = null, bd = reach;
   for (const s of [...baseSpots, ...sets.flatMap(q => q.tapSpots)]) {
     const f = s.obj.children[0]?.children[0]?.userData.fig;
-    if (f && !f.g.visible) continue;
+    if (f && (!f.g.visible || (f === zus && !zus.out))) continue;
     if (f) v.set(f.x, f.y + f.H * .45, f.z); else v.copy(s.c || (s.c = new THREE.Box3().setFromObject(s.obj).getCenter(new THREE.Vector3())));
     v.project(camera); if (v.z > 1) continue;
     const d = Math.hypot(r.left + (v.x + 1) / 2 * r.width - cx, r.top + (1 - v.y) / 2 * r.height - cy); if (d < bd) { bd = d; best = s; }
@@ -1678,7 +1681,7 @@ function frame(now) {
     else if (d > 1.35) { const s = Math.min(3.2, (d - 1.1) * 3) * dt; if (move(uni, dx / d * s, dz / d * s)) uni.walking = true; else if (d > 4) { const cands = [[girl.x - girl.face * .9, girl.z + .3], [girl.x, girl.z - .9], [girl.x, girl.z + .9], [girl.x, girl.z]]; const [cx, cz] = cands.find(([x, z]) => heightAt(x, z) !== null); uni.x = cx; uni.z = cz; } if (Math.abs(dx) > .3) uni.face = Math.sign(dx); }
   }
 
-  stepMask(dt); stepSister(); stepEgg(dt); stepFallen(dt, tick); stepSeaLife(dt);
+  stepMask(dt); stepSister(dt); stepEgg(dt); stepFallen(dt, tick); stepSeaLife(dt);
   // figures: smooth positions, poses that step like stop motion
   for (const f of figures) {
     const ground = f.floatY ?? heightAt(f.x, f.z) ?? f.y;
