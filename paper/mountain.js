@@ -3,13 +3,15 @@
 // sky so we see the girls and unicorns back and then in the sky we see a constellation lighting up one star at a time. and
 // thats it. and since meadow is close to the castle and there is a path to the east allready, we should have the unicorn
 // shown the thinking bubble with the wings"):
-//   summit     at the top of the waterfall's mountain, the first time each visit up there: the evening comes, she and her
+//   summit     at the top of the waterfall's mountain, in the evening (Oscar: "dont [start it by itself] ... let the icon to
+//              change to night draw our attention": by day the sky button wiggles while she is up there): she and her
 //              unicorn stand side by side with their backs to us, the camera low behind them looking out east over the sea at
 //              the castle far off, a warm light in its window (Oscar: "can we somehow make the castle also visible?"), and
 //              star by star a picture lights up in the sky above it, with a note each: a big unicorn (the very same one the stars on
-//              the castle's tower will draw at the end). A moment more, and the day comes back
-//   wish       at the meadow's east end, where the path goes on towards the castle: while she has no wings yet, her baby
-//              stops, looks out east, and a thought bubble shows wings
+//              the castle's tower will draw at the end). Her baby hops and hops, and from then on it is restless to go east
+//   wish       at the meadow's east end, where the path goes on towards the castle, a lookout of planks out over the water
+//              with a bench on it: while she has no wings yet and stands (or sits) on it, her baby looks out east and its thought
+//              bubble of wings stays up for as long as she is there (Oscar: it was too short to see)
 import { THREE, card, sunPts, PAPER } from './kit.js';
 import { cutout, FIGS } from './figures.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
@@ -40,11 +42,12 @@ export function summit(S, on, at) {
   let dir = [0, -1];   // which way she looks: towards the castle (found when she gets to the top)
   const look = { look: [wx, wz - 1.2], rate: .7, shot: { span: 10, tall: 7.5, rise: .03, riseTall: .05, ly: 3.0, min: 3, yaw: 0, fx: 1, fz: 1, lag: 1, dof: .15, range: 8 }, step() { } };
   let t = -1, armed = true, wasNight = false, shown = 0;
-  const done = () => { t = -1; sky.visible = false; keepGlow.material.opacity = keepHalo.material.opacity = 0; for (const l of lines) { sky.remove(l.m); l.m.geometry.dispose(); } lines.length = 0; for (const b of big) b.on = 0; const u = S.uni; if (u) u.busy = false; S.stopPlay(); if (!wasNight) S.morning(); };
+  const done = () => { t = -1; sky.visible = false; keepGlow.material.opacity = keepHalo.material.opacity = 0; for (const l of lines) { sky.remove(l.m); l.m.geometry.dispose(); } lines.length = 0; for (const b of big) b.on = 0; const u = S.uni; if (u) u.busy = false; S.stopPlay(); S.shared.sawStars = true; };   // (it stays evening: she chose it)
   return { state: () => ({ on: t >= 0, t: +t.toFixed(1), shown, stars: big.filter(b => b.on).length }), step({ dt, time }) {
     const here = on(girl.x, girl.z) && Math.abs((S.heightAt(girl.x, girl.z) ?? 0) - ay) < .2;
     if (!here && t < 0) armed = true;
-    if (here && armed && t < 0 && !S.playing() && !girl.walking) { armed = false; t = 0; shown++; wasNight = S.eve() > .5; S.night(); sfx.chime();
+    if (here && t < 0 && S.eve() < .5) S.nudgeSky();   // by day up here: the sky button asks to be pressed
+    if (here && armed && t < 0 && !S.playing() && !girl.walking && S.eve() > .5) { armed = false; t = 0; shown++; wasNight = true; sfx.chime();
       // look out towards the castle: the camera behind them, the picture in the sky over the castle, a glow at its keep
       const k = S.shared.keepAt; if (k) { const dx = k[0] - wx, dz = k[1] - wz, L = Math.hypot(dx, dz) || 1; dir = [dx / L, dz / L];
         keepGlow.position.set(k[0] - dir[0] * 1.2, k[2] - 1.0, k[1] - dir[1] * 1.2); keepHalo.position.set(k[0] - dir[0] * 1.3, k[2] - .6, k[1] - dir[1] * 1.3); }
@@ -62,18 +65,22 @@ export function summit(S, on, at) {
       const want = b.on ? 1 : .18; b.s.material.opacity += (want - b.s.material.opacity) * Math.min(1, dt * 5); b.glow.material.opacity += ((b.on ? .3 + Math.sin(time * 3 + i) * .08 : 0) - b.glow.material.opacity) * Math.min(1, dt * 4); b.g.scale.setScalar(b.on ? 1.2 : 1); });
     for (const l of lines) { l.t = Math.min(1, l.t + dt * 2.4); l.m.material.opacity = .8; l.m.scale.x = Math.max(.001, l.L * l.t); l.m.position.set(l.a.x + Math.cos(l.m.rotation.z) * l.L * l.t / 2, l.a.y + Math.sin(l.m.rotation.z) * l.L * l.t / 2, .01); }
     alive.material.opacity = t > 14.4 ? Math.min(.36, (t - 14.4) / 2.5) : 0;   // (and then it is plainly a unicorn)
-    if (u && !u.away && was < 15 && t >= 15) { u.hopV = 2.2; sfx.neigh(); }   // (when the picture is whole, her unicorn gives a little hop)
+    if (u && !u.away) [15, 15.9, 16.8, 18.2, 19.1].forEach((at, i) => { if (was < at && t >= at) { u.hopV = 2.2 + (i % 2) * .5; if (i % 2 === 0) sfx.neigh(); } });   // (when the picture is whole, her unicorn hops and hops: it wants to go there)
     if (t > 21) done();
   } };
 }
 
 /** at the meadow's east end (`east(x, z)`: is this spot there?), while she has no wings: her baby looks east and thinks of wings */
-export function wingWish(S, east) {
-  const think = bubbleOver(S, 'gedachte-vleugels-oost', THOUGHTS.vleugels, 0, 1.25); let wait = 0, shown = 0;
-  return { state: () => ({ shown, on: think.on() }), step({ dt }) {
-    think.step(dt); wait = Math.max(0, wait - dt);
-    const u = S.uni, girl = S.girl;
-    if (wait > 0 || !u || u.away || u.busy || S.gear.wings || S.quest.stage !== 'baby' || S.playing() || !east(girl.x, girl.z)) return;
-    wait = 22; shown++; u.face = 1; u.hopV = 2; S.sfx.neigh(); think.show(3.8, u, null, -1);
+export function wingWish(S, east, sitting = () => false) {
+  const think = bubbleOver(S, 'gedachte-vleugels-oost', THOUGHTS.vleugels, 0, 1.25); let shown = 0, there = false, fidget = 2;
+  return { state: () => ({ shown, on: think.on(), there }), step({ dt }) {
+    think.step(dt);
+    const u = S.uni, girl = S.girl, ok = u && !u.away && !u.busy && !S.gear.wings && S.quest.stage === 'baby' && (!S.playing() || sitting());
+    // after the stars on the mountain: restless, now and then a hop and a look east (while it is with her)
+    if (ok && S.shared.sawStars && !there) { fidget -= dt; if (fidget <= 0) { fidget = 3 + Math.random() * 2.5; u.hopV = 1.9; u.face = 1; if (Math.random() < .5) S.sfx.neigh(); } }
+    const on = ok && east(girl.x, girl.z);
+    if (on && !there) { shown++; u.face = 1; u.hopV = 2; S.sfx.neigh(); think.show(1, u, null, -1); }   // she steps onto the lookout: it looks east and thinks of wings
+    if (on) { think.keep(.6); u.face = 1; }   // and goes on thinking of them while she stays
+    there = on;
   } };
 }

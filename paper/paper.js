@@ -142,7 +142,7 @@ const world = { ms: 0 };
 const SHOT_KEYS = ['ax', 'az', 'fx', 'fy', 'fz', 'lag', 'span', 'tall', 'rise', 'riseTall', 'yaw', 'dof', 'range', 'ly', 'min'];
 const SHOT_DEF = { ax: 0, az: 0, fx: 1, fy: .5, fz: 1, lag: 1, span: 14, tall: 8, rise: .28, riseTall: .5, yaw: 0, dof: 1, range: 1, ly: 0, min: 8, pad: .8, play: true };
 const SHOT0 = { ...SHOT_DEF, name: 'eiland', fx: .7, fz: .6, lag: .8, span: 12.5, tall: 7.5 };   // the test island's, and the look it was approved with
-let shot = SHOT0, camYaw = 0, shotChanges = 0, lens = null;   // (lens: a set's wish for this frame only, S.lens: say a deeper sharp part while something far off matters)
+let shot = SHOT0, camYaw = 0, shotChanges = 0, lens = null, nudge = false;   // (nudge: for this frame, the sky button wiggles to be noticed)   // (lens: a set's wish for this frame only, S.lens: say a deeper sharp part while something far off matters)
 const cam = { ...SHOT0 };   // what the camera is doing right now: on its way to `shot`
 const inZone = (s, x, z, pad = 0) => !s.zone || (x > s.zone[0] - pad && x < s.zone[2] + pad && z > s.zone[1] - pad && z < s.zone[3] + pad);
 function shotFor(x, z) {
@@ -295,7 +295,8 @@ function buildSet(def) {
     door: (name, zone, stand, dir, any = false, arrive = null, y = null) => { s.doors.push({ name, zone: [zone[0] + ox, zone[1] + oz, zone[2] + ox, zone[3] + oz], stand: W(stand), dir, any, arrive, y }); },   // (`y`: only at that height: the top of the spiral stair)   // (`arrive`: what happens when she comes out of this door: the treehouse puts her on its ladder)   // (`any`: being in the zone is enough, whichever way she came: a way in through water)
     through: name => { const d = s.doors.find(q => q.name === name); if (d) goThrough(d); },
     cut: () => { camCut = true; },
-    lens: o => { lens = o; },   // for this frame: shot keys laid over the shot (the meadow's sun out over the sea, sharp while it hangs there)
+    lens: o => { lens = o; },
+    nudgeSky: () => { nudge = true; },   // for this frame: the day/night button wiggles now and then (the mountain's top by day: night is what is wanted)   // for this frame: shot keys laid over the shot (the meadow's sun out over the sea, sharp while it hangs there)
     night: () => { eveTarget = 1; skyIcon(true); },   // evening falls (the castle's feast: late, and sleepy)
     ending: () => goHome(),   // the end of the story: the unicorn flies the sleeping girls home to bed, and they dream of an egg again
     // an island under the sea (the rainbow island, until she has rowed through all seven rings: set-regenboog.js). Sunk, it has
@@ -1792,6 +1793,7 @@ function frame(now) {
       key.target.position.set(0, 0, 0).addScaledVector(rt, a).addScaledVector(up, b).addScaledVector(d, c); key.position.copy(key.target.position).add(sun3);
     }
     post.uniforms.dof.value = dofBase * cam.dof; post.uniforms.range.value = cam.range; }
+  if (skyBtn.classList.contains('nudge') !== nudge) skyBtn.classList.toggle('nudge', nudge); nudge = false;
   post.uniforms.focus.value = camera.position.distanceTo(new THREE.Vector3(girl.x, girl.y + .5, girl.z));
   if (stepped) post.uniforms.seed.value = (tick % 12) * 1.37;
 

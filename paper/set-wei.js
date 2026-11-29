@@ -110,8 +110,19 @@ export default {
     // the mountain's top: a star picture lights up in the sky; and at the east end the baby's wish for wings (mountain.js)
     { const [ox, oz] = S.at([0, 0]);
       herd.summit = summit(S, (x, z) => inPoly(CLIFF3, x - ox, z - oz), [23.6, 3.1, -8.0]);
-      herd.wish = wingWish(S, (x, z) => x - ox > 29.8 && z - oz > -5 && Math.abs(z - oz + 2.1) < 3.5); }
-    const benches = [bench(S, -3.0, H_HILL, -4.5), bench(S, 29.6, H_GRASS, -3.6)];
+      herd.wish = wingWish(S, (x, z) => x - ox > LK.shore - .3 && x - ox < LK.x1 && z - oz > LK.z0 - .1 && z - oz < LK.z1 + .1, () => S.playing() === benches[1].toy); }
+    // the lookout at the east end: a deck of planks out over the water towards the castle, a rail round it, the bench on it
+    // (Oscar: the bench stood at the foot of the mountain's stairs; and the baby's thought of wings needs somewhere to stay)
+    const LK = { x0: 30.0, x1: 33.9, z0: -3.25, z1: -1.15, h: .07, shore: 31.4 };   // (x0: it starts well in on the grass, so walking onto it is one floor into the next)
+    { const rect = (a, b, c, d) => [[a, b], [c, b], [c, d], [a, d]], wood = paper('#c9a878'), dark = paper('#8d6a48');
+      S.floor(LK.h, rect(LK.x0, LK.z0, LK.x1, LK.z1));
+      for (let x = LK.x0; x < LK.x1 - .05; x += .3) root.add(slab(rect(x, LK.z0, x + .27, LK.z1), LK.h, .06, wood, edgeMat));
+      const post = (x, z, top) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, top + 1.0, 7), dark); m.position.set(x, LK.h + top / 2 - .5, z); m.castShadow = true; root.add(m); };
+      for (const [x, z] of [[LK.shore, LK.z0], [LK.x1, LK.z0], [LK.x1, LK.z1], [LK.shore, LK.z1], [LK.x1, (LK.z0 + LK.z1) / 2]]) post(x, z, .62);
+      const rail = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), m = new THREE.Mesh(new THREE.BoxGeometry(L, .06, .06), wood); m.position.set((x0 + x1) / 2, LK.h + .6, (z0 + z1) / 2); m.rotation.y = -Math.atan2(z1 - z0, x1 - x0); m.castShadow = true; root.add(m); };
+      rail(LK.shore, LK.z0, LK.x1, LK.z0); rail(LK.x1, LK.z0, LK.x1, LK.z1);   // (the front, our side, stays open: nothing between us and her)
+      S.wall((LK.shore + LK.x1) / 2, LK.z0 - .02, (LK.x1 - LK.shore) / 2, .06); S.wall(LK.x1 + .02, (LK.z0 + LK.z1) / 2, .06, (LK.z1 - LK.z0) / 2); }
+    const benches = [bench(S, -3.0, H_HILL, -4.5), bench(S, 32.5, LK.h + .03, -2.75)];
     const lamps = [[X[0] + 2.4, X[1] + 1.3], [17.3, -.4]].map(([x, z], n) => lantern(S, x, H_GRASS, z, n));
     const mills = [];   // (the toy windmills are the village's)
     // dandelion clocks stand together, in two corners of their own
@@ -187,6 +198,7 @@ export default {
       },
       toys: { ...flies, ...folk, ...herd, ...field, trampoline: tramp, vlieger: theKite, ballon: theBalloon, bos: bunch, gras: grass, bank: benches[0], paardenbloem: clocks[0], stenen: { state: () => ({ sung }) }, duiken: { state: () => ({ found, snorkel: S.gear.snorkel, swimming: !!girl.swimming }) } },
       shots: [
+        { name: 'uitkijk', zone: [LK.shore - .6, LK.z0 - .4, LK.x1 + .4, LK.z1 + .5], span: 8.5, tall: 6.5, rise: .26, ly: .5 },   // on the lookout: close, so the baby's thought of wings is plain to see
         { name: 'heuvel', zone: [-10.6, -9.4, .6, -2.3], span: 17, tall: 9.5, rise: .4 },          // on the hill: further back, to see the meadow below and the kite above
         { name: 'waterval', zone: [18.4, -6.2, 29.2, -.5], span: 12.5, rise: .4 },                  // at the pool: looking down on the stones
         { name: 'wei', span: 15, tall: 8.5, rise: .3 },

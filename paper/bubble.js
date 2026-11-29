@@ -65,6 +65,8 @@ export function bubbleOver(S, name, spec, frame = 0, size = .95) {
   let b = card(1), t = 0, over = null, up = 0, side = 1;
   return { get fig() { return b; }, on: () => t > 0, show(secs, fig, u = null, s = 1) { t = secs; over = fig; up = u ?? (fig.H || 1.2) * 1.05; side = s; b.g.visible = false; b = card(s < 0 ? -1 : 1); b.hopV = 2.2; S.sfx.pop ? S.sfx.pop() : S.sfx.peep(); },
     hide() { t = 0; b.g.visible = false; },
+    /** keep it up a little longer without popping it again (shown already): for as long as she stands somewhere */
+    keep(secs = .4) { if (t > 0) t = Math.max(t, secs); },
     step(dt) { if (t <= 0) { b.g.visible = false; return; } t -= dt; b.g.visible = t > 0; if (!over) return;
       b.x = over.x + side * .45; b.z = over.z + .12; b.floatY = b.y = (over.floatY ?? over.y ?? 0) + (over.lift || 0) + up; b.face = 1; } };
 }

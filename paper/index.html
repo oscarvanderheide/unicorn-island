@@ -51,6 +51,8 @@ body.cinema #bars i{transform:none}
 body .btn,#coins{transition:opacity .6s}
 body.cinema .btn,body.cinema #coins{opacity:0;pointer-events:none}
 @keyframes coinpop{0%{transform:scale(.3)}100%{transform:scale(1)}}
+#sky.nudge{animation:skynudge 2.4s ease-in-out infinite}   /* (it asks to be pressed: a wiggle and a glow, then a rest) */
+@keyframes skynudge{0%,55%,100%{transform:none;box-shadow:0 0 0 0 rgba(255,214,120,0)}62%{transform:scale(1.14) rotate(-10deg)}70%{transform:scale(1.14) rotate(10deg);box-shadow:0 0 0 10px rgba(255,214,120,.55)}78%{transform:scale(1.06) rotate(-5deg)}86%{transform:none;box-shadow:0 0 0 16px rgba(255,214,120,0)}}
 .flycoin{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;z-index:5;transition:left .7s cubic-bezier(.4,0,.6,1),top .7s cubic-bezier(.3,-.4,.6,1),transform .7s}   /* (an svg does not hide by the hidden attribute alone: the moon hung under the sun) */
 /* the theatre curtains the game opens behind (curtain.js): two drapes of red velvet with a gold hem, a scalloped pelmet above */
 #curtain{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
