@@ -3,6 +3,8 @@
 // Two beds, a lamp between them, a rug, a window. She leaves by walking down over the doormat at the front.
 import { THREE, paper, slab, card, blob, edgeMat, whiteEdge } from './kit.js';
 import { dream } from './quest.js';
+import { cutout, drawKid, lookOf } from './figures.js';
+import { PAPER } from './kit.js';
 
 const W = 5.4, D = 3.3, H = 2.7;   // the room: wide, deep, high
 const COL = { floor: '#cda97c', wall: '#bfd9cf', wall2: '#a9c9be', skirt: '#f4ecdc', dark: '#43363a', wood: '#b9875a', wood2: '#9a6e47', sheet: '#fbf5ea', pink: '#f4a6c4', yellow: '#f2c65c', rug: '#e98f8f', rug2: '#f6dfc4', sky: '#9fcfd8', frame: '#f4ecdc', mat: '#b98f5c', shade: '#f6dfa6' };
@@ -87,6 +89,34 @@ export default {
     root.add(slab(blob(0, .35, 1.25, .8, 301, 40, .05), .018, .018, P('rug'), whiteEdge)); root.add(slab(blob(0, .35, .85, .5, 302, 32, .05), .03, .012, P('rug2'), whiteEdge));
     root.add(slab(rect(-.5, D / 2 - .42, .5, D / 2 - .08), .02, .02, P('mat'), whiteEdge));                 // the doormat: the way out
 
+    /* ---------------- the mirror (mirrorui.js): a tall standing mirror in the front corner by Fenna's bed. She shows in its glass
+       when she comes near; a tap, and she walks up to it and the sheet opens: skin, hair, a girl or a boy, glasses ---------------- */
+    const MX = 2.02, MZ = .42, MA = -.5, mirror = new THREE.Group(); mirror.position.set(MX, 0, MZ); mirror.rotation.y = MA; root.add(mirror);
+    const oval = (rx, ry, y0, n = 40) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [Math.cos(a) * rx, y0 + Math.sin(a) * ry]; });
+    { const fr = card(oval(.33, .58, 1.0), .05, P('wood'), edgeMat, [oval(.26, .5, 1.0).reverse()]); mirror.add(fr);
+      for (const s of [-1, 1]) { const leg = box(.05, .5, .05, 'wood2'); leg.position.set(s * .2, .25, 0); leg.rotation.z = s * .12; mirror.add(leg); }
+      const foot = box(.62, .05, .22, 'wood2'); foot.position.set(0, .025, 0); mirror.add(foot); }
+    // the glass is a canvas: pale blue with a white gleam, and her in it (seen from the front) while she is near
+    const gc = document.createElement('canvas'); gc.width = 208; gc.height = 400; const gg = gc.getContext('2d');
+    const glassTex = new THREE.CanvasTexture(gc); glassTex.colorSpace = THREE.SRGBColorSpace;
+    const glassMesh = new THREE.Mesh(new THREE.PlaneGeometry(.53, 1.02), new THREE.MeshStandardMaterial({ map: glassTex, alphaTest: .5, roughness: .35, metalness: .05, emissive: '#ffffff', emissiveMap: glassTex, emissiveIntensity: .25 }));
+    glassMesh.position.set(0, 1.0, .006); mirror.add(glassMesh);
+    let shown = null;
+    const paintGlass = me => {
+      const key = me ? me.key : ''; if (key === shown) return; shown = key;
+      gg.clearRect(0, 0, 208, 400); gg.save(); gg.beginPath(); gg.ellipse(104, 200, 102, 198, 0, 0, Math.PI * 2); gg.clip();
+      const gr = gg.createRadialGradient(80, 120, 10, 104, 200, 220); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.7, '#dcebf0'); gr.addColorStop(1, '#c4d9e0'); gg.fillStyle = gr; gg.fillRect(0, 0, 208, 400);
+      gg.fillStyle = 'rgba(190,170,140,.35)'; gg.fillRect(0, 330, 208, 70);   // the floor behind her, in the glass
+      if (me) { const h = 270, w = h * me.c.width / me.c.height; gg.drawImage(me.c, 104 - w / 2, 372 - h, w, h); }
+      gg.strokeStyle = 'rgba(255,255,255,.7)'; gg.lineWidth = 10; gg.lineCap = 'round'; gg.beginPath(); gg.moveTo(50, 110); gg.lineTo(86, 60); gg.moveTo(52, 150); gg.lineTo(64, 132); gg.stroke();
+      gg.restore(); glassTex.needsUpdate = true;
+    };
+    paintGlass(null);
+    const front = [MX + Math.sin(MA) * .62, MZ + Math.cos(MA) * .62];   // where she stands to look in it
+    S.wall(MX, MZ, .3, .2);
+    const openMirror = () => { if (S.playing() || document.getElementById('mirrorbook')) return; const [fx, fz] = S.at(front); S.walkThen(fx, fz, () => { girl.view = 'back'; S.looks.open(() => { girl.view = 'front'; }); }, .35); };
+    S.tap(mirror, openMirror, 'spiegel');
+
     S.floor(0, rect(-W / 2 + .05, -D / 2 + .1, W / 2 - .05, D / 2 - .02));
     S.door('voordeur', [-W / 2, D / 2 - .3, W / 2, D / 2 + .1], [0, D / 2 - .95], [0, 1]);   // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it)
 
@@ -113,14 +143,17 @@ export default {
     return {
       start: [0, D / 2 - .95], uni: [.9, D / 2 - .8],
       shadow: { follow: 20 },
-      step({ dt }) { light.intensity += ((lit ? 1.9 : 0) - light.intensity) * Math.min(1, dt * 6); bulbMat.emissiveIntensity = lit ? 1.6 : .15; theDream.step(dt); for (const [who, b] of Object.entries(beds)) b.flat.visible = !(S.sister() === who || (Math.abs(girl.lean || 0) > 1 && Math.abs(girl.x - S.at([b.x, b.z])[0]) < 1.2)); },
+      step({ dt }) {
+        { const [fx, fz] = S.at(front), near = Math.hypot(girl.x - fx, girl.z - fz) < 1.1 && !girl.asleep && Math.abs(girl.lean || 0) < .5;   // her reflection, drawn again only when she or her look changes
+          if (!near) paintGlass(null); else { const key = girl.kid + JSON.stringify(lookOf(girl.kid)) + JSON.stringify(girl.wear || {}); if (key !== shown) paintGlass({ key, c: cutout(200, girl.kid === 'fenna' ? 276 : 240, g => drawKid(g, girl.kid, { view: 'front', wear: girl.wear || {} }), PAPER, 1) }); } }
+        light.intensity += ((lit ? 1.9 : 0) - light.intensity) * Math.min(1, dt * 6); bulbMat.emissiveIntensity = lit ? 1.6 : .15; theDream.step(dt); for (const [who, b] of Object.entries(beds)) b.flat.visible = !(S.sister() === who || (Math.abs(girl.lean || 0) > 1 && Math.abs(girl.x - S.at([b.x, b.z])[0]) < 1.2)); },
       // for the stage: where each sister lies ([x, z, which way she faces]), and the game's start: asleep, the dream, then morning
       beds: Object.fromEntries(Object.entries(beds).map(([who, b]) => [who, [...S.at([b.x - b.side * LIE.feet, b.z]), -b.side * Math.PI / 2]])), bedY: 0, lie: LIE.lift,
       sleep(who) { lit = false; beds[who].sleep(); theDream.start(() => { if (S.quest.stage === 'dream') S.quest.stage = 'zoek'; S.morning(); lit = false; }); },
       shots: [{ name: 'kamer', ax: 0, az: -.1, fx: .3, fy: .2, fz: .25, lag: 1, span: 7.4, tall: 5.6, rise: .36, riseTall: .5 }],
-      spots: { bed: [beds.anna.x, .6, beds.anna.z], lamp: [0, .8, -D / 2 + .3] },
-      places: { start: [0, D / 2 - .95], bed: [beds.anna.x + .25, beds.anna.z + .78], middle: [0, .2] },
-      info: () => ({ lit, dreaming: theDream.on() }),
+      spots: { bed: [beds.anna.x, .6, beds.anna.z], lamp: [0, .8, -D / 2 + .3], mirror: [MX, 1, MZ] },
+      places: { start: [0, D / 2 - .95], bed: [beds.anna.x + .25, beds.anna.z + .78], middle: [0, .2], mirror: front },
+      info: () => ({ lit, dreaming: theDream.on(), mirror: !!document.getElementById('mirrorbook'), reflection: !!shown }),
     };
   },
 };

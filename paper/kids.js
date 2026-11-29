@@ -4,7 +4,7 @@
 //   drawKid(g, 'anna', { view: 'side' | 'front' | 'back', pose, f, wear: { head, neck, hand, dress, back }, eyes })
 //   kidPoints('anna', view, pose, f) -> where her hand, the top of her head and her seat are (for things she holds or sits on)
 // Plain (no pose, nothing on) she is drawn exactly as before the dolls had joints.
-import { E, S, C, U, P, piece, ink, line, swing } from './cut.js';
+import { E, S, C, U, P, TAU, piece, ink, line, swing } from './cut.js';
 
 export const KID = {
   anna: { skin: '#F4CDB0', skin2: '#E2B293', hair: '#EEC363', hair2: '#D4A648', dress: '#F58DB9', dress2: '#DC6A9E', collar: '#FBF3E6', shoe: '#5BAEE8', shoe2: '#3E8DCB', clip: '#FF6FA5',
@@ -17,6 +17,33 @@ export const WEAR = { head: ['strik', 'krans', 'hoed', 'kroon'], neck: ['ketting
 /** stand and walk (twelve drawings), sitting, arms out in front to hold something, both arms up.
  *  'hold' and 'up' walk too when f is a walk drawing, so she can carry something along */
 export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride'];
+
+/* ---------- how she looks (Oscar: a mirror at home "where we can change the hair style, hair color and also gender", so
+   friends' children can play themselves; set-huis.js, mirrorui.js). Her skin, her hair's colour and how she wears it, a
+   dress or a shirt and shorts, glasses. Each sister has her own look; what is not set is her own as drawn above. Only
+   colours and pieces change, never the measures (head, neck, hem, foot...), so every pose, seat, bed and dance still fits.
+     setLook('anna', { skin: 'bruin', hair: 'zwart', style: 'krul', body: 'jongen', bril: true }) */
+/** skin: the skin, its shade, the cheeks and the mouth (darker skin gets deeper cheeks and a darker mouth, so they show) */
+export const SKINS = {
+  licht: ['#F4CDB0', '#E2B293'], perzik: ['#EDBB94', '#D9A078'], honing: ['#D39A6A', '#BB8254', 'rgba(222,96,104,.4)', '#7a3040'],
+  bruin: ['#A86E48', '#8F5A38', 'rgba(206,78,96,.38)', '#4a1e26'], donker: ['#6E452C', '#5A3722', 'rgba(196,70,96,.4)', '#2a1216'] };
+/** hair: the colour and its shade (blond is Anna's own, bruin Fenna's) */
+export const HAIRS = { blond: ['#EEC363', '#D4A648'], rood: ['#DE7F45', '#C0612F'], lichtbruin: ['#B98450', '#9B6A3B'], bruin: ['#8A5634', '#6E4126'], zwart: ['#3B2C27', '#271C19'], roze: ['#F59CC4', '#DD78A8'], blauw: ['#86BDEB', '#5F9AD3'] };
+/** how she wears it: a ponytail (her own), two bunches, short, long and loose, a cloud of curls, a bun on top */
+export const STYLES = ['staart', 'twee', 'kort', 'lang', 'krul', 'knot'];
+/** a boy's own T-shirt (a pink or lilac one is the girls' dress colour): sea green for Anna's, sunny orange for Fenna's */
+const BOY_SHIRT = { anna: ['#7FC7A4', '#5FA986'], fenna: ['#F2A65A', '#D6883C'] };
+const LOOKS = { anna: {}, fenna: {} };
+export function setLook(who, look) { LOOKS[who] = { ...(look || {}) }; }
+export const lookOf = who => ({ ...(LOOKS[who] || {}) });
+/** her measures and colours with her look laid over them */
+function dollOf(who, look = LOOKS[who] || {}) {
+  const o = { ...KID[who], style: STYLES.includes(look.style) ? look.style : 'staart', boy: look.body === 'jongen', bril: !!look.bril };
+  const h = HAIRS[look.hair]; if (h) [o.hair, o.hair2] = h;
+  const s = SKINS[look.skin]; if (s) [o.skin, o.skin2, o.cheek, o.mouth] = s;
+  if (o.boy) [o.dress, o.dress2] = BOY_SHIRT[who] || BOY_SHIRT.anna;
+  return o;
+}
 
 const DRESS = { jurkgeel: ['#F7D04A', '#DDA92A'], jurkblauw: ['#7CC4EE', '#4E9CD4'] };
 const RAINBOW = ['#F2879B', '#F7A968', '#F7D76A', '#9ED9A0', '#7CC4EE', '#BBA6EA'];
@@ -73,6 +100,7 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
 const shoe = (g, col, [x, y], rx, toe) => piece(g, col, toe ? E(x + 5, y - 3, 7.5, rx) : E(x + 5, y + 6, rx, 7.5));
 /** the dress, a little A, with a band at the hem; a bought dress is another colour, the rainbow one is six strips */
 function dress(g, o, cx, wear) {
+  if (o.boy && !ones(wear)) { shirt(g, o, cx, wear); return; }
   if (ones(wear)) {   // the onesie: a rounded suit with a pale belly and three heart buttons
     const w1 = 24 + (o.hem - o.neck) * .04;
     piece(g, PINK, S([[cx - 16, o.neck - 4], [cx + 16, o.neck - 4], [cx + 19, o.neck + 10], [cx + w1, o.hem - 8], [cx + w1 - 4, o.hem + 8], [cx, o.hem + 12], [cx - w1 + 4, o.hem + 8], [cx - w1, o.hem - 8], [cx - 19, o.neck + 10]]));
@@ -87,6 +115,23 @@ function dress(g, o, cx, wear) {
     if (g.colour) { g.save(); g.beginPath(); body(g); g.clip(); const top = o.neck - 6, h = (o.hem + 10 - top) / 6; RAINBOW.forEach((c, i) => { g.fillStyle = c; g.fillRect(cx - 60, top + i * h, 120, h + 1); if (i) { g.fillStyle = 'rgba(90,60,70,.16)'; g.fillRect(cx - 60, top + i * h, 120, 1.2); } }); g.restore(); }
   } else piece(g, d ? d[1] : o.dress2, S([[cx - w1 + 3, o.hem - 9], [cx + w1 - 3, o.hem - 9], [cx + w1, o.hem - 1], [cx + w1 - 2, o.hem + 4], [cx, o.hem + 8], [cx - w1 + 2, o.hem + 4], [cx - w1, o.hem - 1]]), .6);
 }
+/* a boy: a T-shirt down to his waist and blue shorts below it (the seat here, the legs of the shorts go with his legs: shortLeg).
+   A dress bought at the stall colours his shirt instead */
+const SHORTS = ['#5B79B5', '#47609A'];
+const waistOf = o => Math.round(o.neck + (o.hem - o.neck) * .56);
+const shirtCol = (o, wear) => wear.dress === 'jurkregenboog' ? RAINBOW[0] : DRESS[wear.dress] ? DRESS[wear.dress][0] : o.dress;
+function shirt(g, o, cx, wear) {
+  const w0 = 16, wy = waistOf(o), d = DRESS[wear.dress], rainbow = wear.dress === 'jurkregenboog';
+  piece(g, SHORTS[0], S([[cx - w0 - 3, wy - 8], [cx + w0 + 3, wy - 8], [cx + w0 + 6, o.hem - 5], [cx + w0 - 2, o.hem - 2], [cx - w0 + 2, o.hem - 2], [cx - w0 - 6, o.hem - 5]]), .6);
+  const body = S([[cx - w0, o.neck - 4], [cx + w0, o.neck - 4], [cx + w0 + 3, o.neck + 10], [cx + w0 + 6, wy + 2], [cx, wy + 6], [cx - w0 - 6, wy + 2], [cx - w0 - 3, o.neck + 10]]);
+  piece(g, shirtCol(o, wear), body);
+  if (rainbow) { if (g.colour) { g.save(); g.beginPath(); body(g); g.clip(); const top = o.neck - 6, h = (wy + 8 - top) / 6; RAINBOW.forEach((c, i) => { g.fillStyle = c; g.fillRect(cx - 60, top + i * h, 120, h + 1); }); g.restore(); } }
+  else ink(g, d ? d[1] : o.dress2, S([[cx - w0 - 6, wy - 4], [cx + w0 + 6, wy - 4], [cx + w0 + 6, wy + 2], [cx, wy + 6], [cx - w0 - 6, wy + 2]]));
+}
+const along = ([x1, y1], [x2, y2], d) => { const l = Math.hypot(x2 - x1, y2 - y1) || 1, k = Math.min(1, d / l); return [x1 + (x2 - x1) * k, y1 + (y2 - y1) * k]; };
+/** the leg of his shorts over the top of a leg (hip to foot); his short sleeve over the top of an arm */
+const shortLeg = (g, hip, foot, shade) => piece(g, SHORTS[shade ? 1 : 0], C(...hip, ...along(hip, foot, 12), 10.5, 10), .5);
+const sleeve = (g, col, sh, hand) => piece(g, col, C(...sh, ...along(sh, hand, 13), 8.6, 8), .5);
 const dress2 = (o, wear) => ones(wear) ? PINK2 : wear.dress === 'jurkregenboog' ? RAINBOW[5] : DRESS[wear.dress] ? DRESS[wear.dress][1] : o.dress2;
 const collar = (g, o, cx) => piece(g, o.collar, S([[cx - 16, o.neck - 6], [cx + 16, o.neck - 6], [cx + 10, o.neck + 6], [cx, o.neck + 3], [cx - 10, o.neck + 6]]), .6);
 /** an eye: open, a dot with a glint; shut, a little arc */
@@ -94,7 +139,7 @@ function eyeAt(g, x, y, r, eyes) {
   if (eyes !== 'shut') { ink(g, '#33262e', E(x, y, r * .86, r * 1.08)); ink(g, '#fff', E(x + r * .3, y - r * .4, r * .32, r * .32)); return; }
   if (g.colour) { g.save(); g.strokeStyle = '#33262e'; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.arc(x, y - r * .5, r * 1.05, .2 * Math.PI, .8 * Math.PI); g.stroke(); g.restore(); }
 }
-function smile(g, x, y, a0, a1) { if (g.colour) { g.save(); g.strokeStyle = '#8a3d4c'; g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, 6, a0, a1); g.stroke(); g.restore(); } }
+function smile(g, x, y, a0, a1, col = '#8a3d4c') { if (g.colour) { g.save(); g.strokeStyle = col; g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, 6, a0, a1); g.stroke(); g.restore(); } }
 
 /* ---------- things to wear ---------- */
 /** the cuddly rabbit, held by its ears at (x, y) and dangling */
@@ -162,91 +207,176 @@ export function drawWearIcon(g, id) {
   piece(g, '#FBF3E6', E(60, 22, 12, 6), .4);
 }
 
+/* ---------- her hair, each way of wearing it in the three views, on the same joints (k: how far it swings as she walks) ---------- */
+/** a cloud of curls: an oval with round bumps all round its edge, one piece of paper */
+function puff(g, col, x, y, rx, ry, n, br) { const bs = [E(x, y, rx, ry)]; for (let i = 0; i < n; i++) { const a = i / n * TAU; bs.push(E(x + Math.cos(a) * rx, y + Math.sin(a) * ry, br, br)); } piece(g, col, U(...bs)); }
+/** little curls along an arc round (x, y): the top of a curly head, over the forehead */
+function curls(g, o, x, y, rr, a0, a1, n, br) { const bs = []; for (let i = 0; i < n; i++) { const a = a0 + (a1 - a0) * i / (n - 1); bs.push(E(x + Math.cos(a) * rr, y + Math.sin(a) * rr, br, br)); } piece(g, o.hair, U(...bs), .6); for (let i = 0; i < n; i += 2) { const a = a0 + (a1 - a0) * i / (n - 1); ink(g, o.hair2, E(x + Math.cos(a) * rr - 2, y + Math.sin(a) * rr + 2, br * .4, br * .4)); } }
+/** a bunch of hair tied at (x, y), hanging out to side d (1 right, -1 left), L long */
+function bunch(g, o, x, y, d, L, k) {
+  piece(g, o.hair, S([[x - d * 6, y - 10], [x + d * 14, y - 14], [x + d * 24 + k, y + 6], [x + d * 21 + k, y + L], [x + d * 9 + k, y + L + 8], [x + d * 4, y + 12]]));
+  ink(g, o.hair2, S([[x + d * 10, y - 4], [x + d * 18 + k, y + 8], [x + d * 15 + k, y + L - 2], [x + d * 10 + k, y + L * .6]]));
+}
+const tie = (g, o, x, y, a = 0) => piece(g, o.clip, E(x, y, 6, 8, a), .7);
+function glasses(g, pts, rx, ry, arms) {
+  if (!g.colour) return; g.save(); g.strokeStyle = '#B8405E'; g.lineWidth = 2.8; g.lineCap = 'round';
+  for (const [x, y] of pts) { g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, TAU); g.fill(); g.stroke(); }
+  g.beginPath(); for (const [a, b] of arms) { g.moveTo(...a); g.lineTo(...b); } g.stroke(); g.restore();
+}
+/* seen from the side (facing right): what hangs behind her body; the hair at the back of her head; the hair on top */
+function hairSideBehind(g, o, R) {
+  const { cx } = R, hy = o.headY, r = o.head, k = R.pony;
+  if (o.style === 'staart') {   // the ponytail, tied high at the back of her head: it swings out and curls down (longer for Fenna), and bounces as she walks
+    const L = o.pony, bx = cx - r * .55, by = hy - r * .62;
+    piece(g, o.hair, S([[bx + 6, by + 4], [bx - 14, by - 14], [bx - 38, by - 10], [bx - 50 + k, by + 10], [bx - 50 + k, by + L * .6], [bx - 40 + k, by + L + 12], [bx - 30 + k, by + L + 4],
+      [bx - 34 + k, by + L * .55], [bx - 28, by + 16], [bx - 12, by + 12]]));
+    ink(g, o.hair2, S([[bx - 34, by - 4], [bx - 44 + k, by + 12], [bx - 44 + k, by + L * .5], [bx - 38 + k, by + L * .6], [bx - 38, by + 14]]));
+  }
+  if (o.style === 'lang') {     // long and loose, down her back to below her shoulders
+    piece(g, o.hair, S([[cx + 4, hy - r * .9], [cx - r - 8, hy - r * .5], [cx - r - 12 + k, hy + 30], [cx - r - 10 + k, o.neck + 34], [cx - r + 8 + k, o.neck + 44], [cx - 6 + k, o.neck + 26], [cx - 6, hy + 20]]));
+    ink(g, o.hair2, S([[cx - r - 2, hy + 4], [cx - r - 6 + k, o.neck + 20], [cx - r + 4 + k, o.neck + 32], [cx - r + 8, hy + 14]]));
+  }
+}
+function hairSideBack(g, o, R) {
+  const { cx } = R, hy = o.headY, r = o.head;
+  if (o.style === 'krul') { puff(g, o.hair, cx - 6, hy - 8, r + 8, r + 4, 11, 12); for (const [x, y] of [[cx - r - 2, hy - 4], [cx - r + 8, hy + 20], [cx - 22, hy - r - 2]]) ink(g, o.hair2, E(x, y, 5, 5)); return; }
+  if (o.style === 'kort') { piece(g, o.hair2, E(cx - 4, hy - 8, r + 1, r - 8)); return; }
+  piece(g, o.hair2, E(cx - 6, hy - 6, r + 3, r - 3));
+  if (o.style === 'knot') { piece(g, o.hair, E(cx - 14, hy - r - 8, 16, 15)); ink(g, o.hair2, S([[cx - 22, hy - r - 10], [cx - 12, hy - r - 18], [cx - 6, hy - r - 8], [cx - 14, hy - r - 4]])); }
+}
+function hairSideTop(g, o, R) {
+  const { cx } = R, hy = o.headY, r = o.head, t = hy - r, k = R.pony;
+  if (o.style === 'krul') curls(g, o, cx + 4, hy - 2, r - 4, Math.PI * .86, Math.PI * 1.86, 9, 12);
+  else {
+    const n = o.style === 'kort' ? 12 : 30, m = o.style === 'kort' ? 6 : 18;   // how far down the back of her head the hair reaches
+    piece(g, o.hair, S([[cx - r + 14, hy + n], [cx - r - 5, hy + n * .2], [cx - r - 4, hy - 26], [cx - 22, t - 4], [cx + 6, t - 8], [cx + 34, t + 2], [cx + r + 6, hy - 22], [cx + r + 8, hy - 8],
+      [cx + r - 4, hy - 16], [cx + 30, hy - 10], [cx + 20, hy - 20], [cx + 8, hy - 8], [cx - 4, hy - 18], [cx - 14, hy - 2], [cx - 14, hy + m], [cx - 18, hy + n + 2]]));
+  }
+  if (o.style === 'twee') { const bx = cx - r + 4, by = hy + 4; bunch(g, o, bx, by, -1, o.pony * .7 + 10, k); tie(g, o, bx - 2, by - 3, .5); return; }
+  if (o.boy) return;
+  const bx = cx - r * .55, by = hy - r * .62;   // the clip
+  piece(g, o.clip, U(E(bx - 9, by - 7, 9, 6.5, -.9), E(bx + 3, by + 7, 9, 6.5, -.9)), .7); piece(g, o.clip, E(bx - 3, by, 5, 5), .9);
+}
+/* seen from the front: what peeks out behind her; the hair behind her face; the hair on top with its fringe */
+function hairFrontBehind(g, o, R) {
+  const { cx, k } = R, hy = o.headY, r = o.head;
+  if (o.style === 'staart') piece(g, o.hair2, S([[cx - r * .3, hy - r * .9], [cx - r - 10 + k, hy - r * .7], [cx - r - 20 + k, hy - r * .2], [cx - r - 18 + k, hy + o.pony * .5], [cx - r - 8 + k, hy + o.pony * .7], [cx - r - 6, hy - r * .1]]));   // the ponytail peeks out beside her head; it swings as she walks
+  if (o.style === 'lang') piece(g, o.hair2, S([[cx - r - 6, hy - 14], [cx + r + 6, hy - 14], [cx + r + 14 + k, o.neck + 28], [cx + r + 4 + k, o.neck + 42], [cx - r - 4 + k, o.neck + 42], [cx - r - 14 + k, o.neck + 28]]));
+  if (o.style === 'knot') { piece(g, o.hair, E(cx, hy - r - 8, 17, 15)); ink(g, o.hair2, S([[cx - 8, hy - r - 12], [cx + 4, hy - r - 18], [cx + 10, hy - r - 6], [cx - 2, hy - r - 4]])); }
+}
+function hairFrontBack(g, o, R) {
+  const { cx } = R, hy = o.headY, r = o.head;
+  if (o.style === 'krul') { puff(g, o.hair, cx, hy - 6, r + 10, r + 4, 12, 12); for (const [x, y] of [[cx - r - 4, hy + 10], [cx + r + 4, hy + 10], [cx - r + 2, hy - 20], [cx + r - 2, hy - 20]]) ink(g, o.hair2, E(x, y, 5, 5)); return; }
+  piece(g, o.hair2, o.style === 'kort' ? E(cx, hy - 6, r + 2, r - 8) : E(cx, hy - 3, r + 4, r - 2));
+}
+function hairFrontTop(g, o, R) {
+  const { cx, k } = R, hy = o.headY, r = o.head;
+  if (o.style === 'krul') curls(g, o, cx, hy - 2, r - 4, Math.PI * 1.08, Math.PI * 1.92, 9, 12);
+  else {
+    const L = o.style === 'kort' ? 0 : o.style === 'lang' ? 30 : 20, m = 4 + (L - 20) * .5;   // how far down beside her face
+    piece(g, o.hair, S([[cx - r - 3, hy + L], [cx - r - 6, hy - 10], [cx - r + 6, hy - r + 4], [cx - 14, hy - r - 6], [cx + 14, hy - r - 6], [cx + r - 6, hy - r + 4], [cx + r + 6, hy - 10], [cx + r + 3, hy + L],
+      [cx + r - 6, hy + m], [cx + r - 10, hy - 12], [cx + 22, hy - 8], [cx + 12, hy - 18], [cx, hy - 9], [cx - 12, hy - 18], [cx - 22, hy - 8], [cx - r + 10, hy - 12], [cx - r + 6, hy + m]]));
+  }
+  if (o.style === 'twee') { for (const d of [-1, 1]) { bunch(g, o, cx + d * (r + 2), hy - 6, d, o.pony * .7 + 10, k); tie(g, o, cx + d * (r + 4), hy - 9, d * .5); } return; }
+  if (o.boy) return;
+  piece(g, o.clip, U(E(cx - r * .62 - 8, hy - r * .78, 8, 6, -.6), E(cx - r * .62 + 4, hy - r * .9, 8, 6, -.6)), .7); piece(g, o.clip, E(cx - r * .62 - 2, hy - r * .84, 4.5, 4.5), .9);
+}
+/* seen from the back: the back of her head is all hair */
+function hairBack(g, o, R) {
+  const { cx, k } = R, hy = o.headY, r = o.head, by = hy - r * .6;
+  if (o.style === 'krul') { puff(g, o.hair, cx, hy - 6, r + 10, r + 4, 12, 12); for (const [x, y] of [[cx - 16, hy - 14], [cx + 14, hy - 4], [cx - 6, hy + 18], [cx + 20, hy + 22], [cx - 24, hy + 12]]) ink(g, o.hair2, E(x, y, 5, 5)); }
+  else piece(g, o.hair, o.style === 'kort' ? E(cx, hy - 5, r + 2, r - 4) : E(cx, hy - 2, r + 2, r));
+  if (o.style === 'staart' || o.style === 'lang' || o.style === 'twee') ink(g, o.hair2, S([[cx - 3, hy - r + 4], [cx + 3, hy - r + 4], [cx + 2, hy - r * (o.style === 'twee' ? -.2 : .55)], [cx - 2, hy - r * (o.style === 'twee' ? -.2 : .55)]]));   // the parting
+  if (o.style === 'staart') {   // the ponytail hangs down the middle
+    piece(g, o.hair, S([[cx - 11, by + 2], [cx + 11, by + 2], [cx + 15 + k, by + o.pony * .5 + 14], [cx + 9 + k, by + o.pony + 22], [cx + k, by + o.pony + 28], [cx - 9 + k, by + o.pony + 20], [cx - 15 + k, by + o.pony * .5 + 14]]));
+    ink(g, o.hair2, S([[cx - 3, by + 10], [cx + 3, by + 10], [cx + 3 + k, by + o.pony * .7 + 14], [cx - 3 + k, by + o.pony * .7 + 14]]));
+  }
+  if (o.style === 'lang') {
+    piece(g, o.hair, S([[cx - r - 2, hy - 10], [cx + r + 2, hy - 10], [cx + r + 10 + k, o.neck + 28], [cx + r + 2 + k, o.neck + 42], [cx + k, o.neck + 46], [cx - r - 2 + k, o.neck + 42], [cx - r - 10 + k, o.neck + 28]]));
+    for (const d of [-1, 1]) ink(g, o.hair2, S([[cx + d * 12, hy + 8], [cx + d * 16, hy + 8], [cx + d * 22 + k, o.neck + 34], [cx + d * 17 + k, o.neck + 36]]));
+  }
+  if (o.style === 'twee') { for (const d of [-1, 1]) { bunch(g, o, cx + d * (r + 2), hy - 6, d, o.pony * .7 + 10, k); tie(g, o, cx + d * (r + 4), hy - 9, d * .5); } return; }
+  if (o.style === 'knot') { piece(g, o.hair, E(cx, hy - r - 6, 17, 15)); ink(g, o.hair2, S([[cx - 8, hy - r - 10], [cx + 4, hy - r - 16], [cx + 10, hy - r - 4], [cx - 2, hy - r - 2]])); }
+  if (o.boy) return;
+  const cy = o.style === 'knot' ? hy - r + 6 : by;
+  piece(g, o.clip, U(E(cx - 10, cy, 9, 6.5, -.3), E(cx + 10, cy, 9, 6.5, .3)), .7); piece(g, o.clip, E(cx, cy + 1, 5, 5), .9);
+}
+
 /* ---------- the three views ---------- */
 function kidSide(g, o, R, wear, eyes) {
   const { cx, sh } = R, hy = o.headY, r = o.head, legR = 8;
   if (wear.back === 'vleugels') wing(g, cx - 8, sh + 2, -1, .92);
   // far leg and arm (in the shade); sitting, her legs lie on top of her dress and are drawn after it
   const on = ones(wear), sk = on ? PINK : o.skin, sk2 = on ? PINK2 : o.skin2;
-  const farLeg = () => { piece(g, sk2, C(...R.hipF, ...R.footF, legR)); shoe(g, o.shoe2, R.footF, 12, R.toe); };
-  const nearLeg = () => { piece(g, sk, C(...R.hipN, ...R.footN, legR)); shoe(g, o.shoe, R.footN, 13, R.toe); };
+  const boy = o.boy && !on, sc = shirtCol(o, wear);
+  const farLeg = () => { piece(g, sk2, C(...R.hipF, ...R.footF, legR)); shoe(g, o.shoe2, R.footF, 12, R.toe); if (boy) shortLeg(g, R.hipF, R.footF, true); };
+  const nearLeg = () => { piece(g, sk, C(...R.hipN, ...R.footN, legR)); shoe(g, o.shoe, R.footN, 13, R.toe); if (boy) shortLeg(g, R.hipN, R.footN, false); };
   if (on) tail(g, cx - 18, o.hem - 14, 1);
   if (!R.toe && !R.over) farLeg();
-  piece(g, sk2, C(...R.shF, ...R.handF, 6.5, 8));
-  // the ponytail, tied high at the back of her head: it swings out and curls down (longer for Fenna), and bounces as she walks
-  { const L = o.pony, k = R.pony, bx = cx - r * .55, by = hy - r * .62;
-    piece(g, o.hair, S([[bx + 6, by + 4], [bx - 14, by - 14], [bx - 38, by - 10], [bx - 50 + k, by + 10], [bx - 50 + k, by + L * .6], [bx - 40 + k, by + L + 12], [bx - 30 + k, by + L + 4],
-      [bx - 34 + k, by + L * .55], [bx - 28, by + 16], [bx - 12, by + 12]]));
-    ink(g, o.hair2, S([[bx - 34, by - 4], [bx - 44 + k, by + 12], [bx - 44 + k, by + L * .5], [bx - 38 + k, by + L * .6], [bx - 38, by + 14]])); }
+  piece(g, sk2, C(...R.shF, ...R.handF, 6.5, 8)); if (boy) sleeve(g, dress2(o, wear), R.shF, R.handF);
+  hairSideBehind(g, o, R);
   if (!R.toe && !R.over) nearLeg();
-  dress(g, o, cx, wear); collar(g, o, cx);
+  dress(g, o, cx, wear); if (!o.boy || on) collar(g, o, cx);
   if (R.toe || R.over) { farLeg(); nearLeg(); }
   if (wear.neck === 'ketting') beads(g, [0, 1, 2, 3, 4].map(i => [cx + 16 - i * 5.5, o.neck + 3 + Math.sin(i / 4 * Math.PI * .85) * 13]));
   if (wear.hand === 'knuffel') rabbit(g, R.handN[0] + 2, R.handN[1] + 3);
   // near arm with a round hand
-  piece(g, sk, C(...R.shN, ...R.handN, 6.5, 8)); if (on) piece(g, o.skin, E(...R.handN, 6, 6), .4);
-  // head: the hair behind, the face, then the hair on top with a fringe
-  piece(g, o.hair2, E(cx - 6, hy - 6, r + 3, r - 3));
+  piece(g, sk, C(...R.shN, ...R.handN, 6.5, 8)); if (on) piece(g, o.skin, E(...R.handN, 6, 6), .4); if (boy) sleeve(g, sc, R.shN, R.handN);
+  // head: the hair behind, the face, then the hair on top with a fringe (and the clip)
+  hairSideBack(g, o, R);
   piece(g, o.skin, E(cx + 4, hy, r, r - 1));
-  const t = hy - r;
-  piece(g, o.hair, S([[cx - r + 14, hy + 30], [cx - r - 5, hy + 6], [cx - r - 4, hy - 26], [cx - 22, t - 4], [cx + 6, t - 8], [cx + 34, t + 2], [cx + r + 6, hy - 22], [cx + r + 8, hy - 8],
-    [cx + r - 4, hy - 16], [cx + 30, hy - 10], [cx + 20, hy - 20], [cx + 8, hy - 8], [cx - 4, hy - 18], [cx - 14, hy - 2], [cx - 14, hy + 18], [cx - 18, hy + 32]]));
-  // the clip
-  { const bx = cx - r * .55, by = hy - r * .62;
-    piece(g, o.clip, U(E(bx - 9, by - 7, 9, 6.5, -.9), E(bx + 3, by + 7, 9, 6.5, -.9)), .7); piece(g, o.clip, E(bx - 3, by, 5, 5), .9); }
+  hairSideTop(g, o, R);
   if (on) { piece(g, PINK, arc(cx + 4, hy, r - 8, r + 9, Math.PI * .62, Math.PI * 1.86)); maneTuft(g, [[cx - r - 4, hy - 10], [cx - r - 2, hy + 4], [cx - r + 4, hy + 16], [cx - r + 2, hy - 24]]); hornEars(g, cx + 6, hy, r, .6); }
-  if (wear.head) headwear(g, wear.head, cx + 4, hy, r, true);
+  if (wear.head) headwear(g, wear.head, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
   // face: two dot eyes (the far one a little smaller), rosy cheeks, a small smile
   eyeAt(g, cx + 28, hy + 6, 5, eyes); eyeAt(g, cx + 8, hy + 6, 4.3, eyes);
-  ink(g, 'rgba(240,120,140,.45)', E(cx + 36, hy + 20, 8, 5.5)); ink(g, 'rgba(240,120,140,.35)', E(cx + 2, hy + 20, 6, 4.5));
-  smile(g, cx + 20, hy + 18, .35, Math.PI - .5);
+  ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx + 36, hy + 20, 8, 5.5)); ink(g, o.cheek || 'rgba(240,120,140,.35)', E(cx + 2, hy + 20, 6, 4.5));
+  smile(g, cx + 20, hy + 18, .35, Math.PI - .5, o.mouth);
+  if (o.bril) glasses(g, [[cx + 28, hy + 6]], 7.5, 10, [[[cx + 21, hy + 3], [cx - 6, hy]], [[cx + 35, hy + 4], [cx + 40, hy + 2]]]);
 }
 /** the same girl seen walking towards us (back = false) or away from us (back = true) */
 function kidFB(g, o, R, wear, eyes, back) {
   const { cx, sh, thigh, k } = R, hy = o.headY, r = o.head, legR = 8, on = ones(wear);
-  const arms = col => { if (on) col = col === o.skin ? PINK : PINK2; piece(g, col, C(...R.shL, ...R.handL, 6.5, 8)); piece(g, col, C(...R.shR, ...R.handR, 6.5, 8)); };
+  const boy = o.boy && !on;
+  const arms = col => { const near = col === o.skin; if (on) col = near ? PINK : PINK2; piece(g, col, C(...R.shL, ...R.handL, 6.5, 8)); piece(g, col, C(...R.shR, ...R.handR, 6.5, 8));
+    if (boy) { const sc = near && !back ? shirtCol(o, wear) : dress2(o, wear); sleeve(g, sc, R.shL, R.handL); sleeve(g, sc, R.shR, R.handR); } };
   if (!back && wear.back === 'vleugels') { wing(g, cx + 12, sh + 2, 1); wing(g, cx - 12, sh + 2, -1); }
-  // seen from the front the ponytail peeks out beside her head; it swings as she walks
-  if (!back) piece(g, o.hair2, S([[cx - r * .3, hy - r * .9], [cx - r - 10 + k, hy - r * .7], [cx - r - 20 + k, hy - r * .2], [cx - r - 18 + k, hy + o.pony * .5], [cx - r - 8 + k, hy + o.pony * .7], [cx - r - 6, hy - r * .1]]));
+  // seen from the front her ponytail or her long hair peeks out beside her head; it swings as she walks
+  if (!back) hairFrontBehind(g, o, R);
   // legs: the one that steps lifts its foot a little
   for (const [sx, l] of R.legs) {
     piece(g, on ? (back ? PINK2 : PINK) : back ? o.skin2 : o.skin, C(cx + sx, thigh, cx + sx, o.foot - 2 - l, legR));
     piece(g, back ? o.shoe2 : o.shoe, back ? E(cx + sx, o.foot + 1 - l, 10, 7) : R.big ? E(cx + sx, o.foot + 3 - l, 11.5, 10.5) : E(cx + sx, o.foot + 4 - l, 10.5, 8));
+    if (boy) shortLeg(g, [cx + sx, thigh - 4], [cx + sx, o.foot - 2 - l], back);
   }
   // arms at her sides, swinging forwards and back (seen as a little longer and shorter)
   if (!R.armsFront) arms(o.skin2);
   dress(g, o, cx, wear);
-  if (!back) collar(g, o, cx);
-  else piece(g, dress2(o, wear), U(E(cx - 6, o.neck + 16, 7, 4.5, .5), E(cx + 6, o.neck + 16, 7, 4.5, -.5)), .5);   // a little bow at the back of the dress
+  if (!back) { if (!boy) collar(g, o, cx); }
+  else if (!boy) piece(g, dress2(o, wear), U(E(cx - 6, o.neck + 16, 7, 4.5, .5), E(cx + 6, o.neck + 16, 7, 4.5, -.5)), .5);   // a little bow at the back of the dress
   if (!back && wear.neck === 'ketting') beads(g, [0, 1, 2, 3, 4, 5, 6].map(i => [cx + (i / 3 - 1) * 13, o.neck + 3 + Math.sin(i / 6 * Math.PI) * 15]));
   if (wear.hand === 'knuffel') { const h = back ? R.handL : R.handR; rabbit(g, h[0] + (back ? -1 : 1), h[1] + 3); }
   if (R.armsFront) arms(o.skin);
   if (back) {
     if (wear.back === 'vleugels') { wing(g, cx + 5, sh + 2, 1); wing(g, cx - 5, sh + 2, -1); piece(g, WING, E(cx, sh + 4, 7, 9), .6); }
-    // the back of her head is all hair, the ponytail hangs down the middle
+    // the back of her head is all hair (her ponytail hangs down the middle)
     piece(g, o.skin2, U(E(cx - r + 2, hy + 6, 7, 9), E(cx + r - 2, hy + 6, 7, 9)));   // ears
-    piece(g, o.hair, E(cx, hy - 2, r + 2, r));
-    ink(g, o.hair2, S([[cx - 3, hy - r + 4], [cx + 3, hy - r + 4], [cx + 2, hy - r * .55], [cx - 2, hy - r * .55]]));
-    const by = hy - r * .6;
-    piece(g, o.hair, S([[cx - 11, by + 2], [cx + 11, by + 2], [cx + 15 + k, by + o.pony * .5 + 14], [cx + 9 + k, by + o.pony + 22], [cx + k, by + o.pony + 28], [cx - 9 + k, by + o.pony + 20], [cx - 15 + k, by + o.pony * .5 + 14]]));
-    ink(g, o.hair2, S([[cx - 3, by + 10], [cx + 3, by + 10], [cx + 3 + k, by + o.pony * .7 + 14], [cx - 3 + k, by + o.pony * .7 + 14]]));
-    piece(g, o.clip, U(E(cx - 10, by, 9, 6.5, -.3), E(cx + 10, by, 9, 6.5, .3)), .7); piece(g, o.clip, E(cx, by + 1, 5, 5), .9);
+    hairBack(g, o, R);
     if (on) { piece(g, PINK, E(cx, hy - 3, r + 8, r + 5)); maneTuft(g, [[cx, hy - r + 2], [cx, hy - r + 14], [cx, hy - 8], [cx, hy + 4], [cx, hy + 16], [cx, hy + 28]]); hornEars(g, cx, hy, r); tail(g, cx + 4, o.hem - 12, -1); }
-    if (wear.head) headwear(g, wear.head, cx, hy, r, false);
+    if (wear.head) headwear(g, wear.head, cx, hy, o.style === 'krul' ? r + 8 : r, false);
     return;
   }
   // the face, straight on: hair behind at the sides, a fringe on top
   if (on) piece(g, PINK2, E(cx, hy - 1, r + 10, r + 7));
-  piece(g, o.hair2, E(cx, hy - 3, r + 4, r - 2));
+  hairFrontBack(g, o, R);
   piece(g, o.skin, E(cx, hy, r, r - 1));
-  piece(g, o.hair, S([[cx - r - 3, hy + 20], [cx - r - 6, hy - 10], [cx - r + 6, hy - r + 4], [cx - 14, hy - r - 6], [cx + 14, hy - r - 6], [cx + r - 6, hy - r + 4], [cx + r + 6, hy - 10], [cx + r + 3, hy + 20],
-    [cx + r - 6, hy + 4], [cx + r - 10, hy - 12], [cx + 22, hy - 8], [cx + 12, hy - 18], [cx, hy - 9], [cx - 12, hy - 18], [cx - 22, hy - 8], [cx - r + 10, hy - 12], [cx - r + 6, hy + 4]]));
-  piece(g, o.clip, U(E(cx - r * .62 - 8, hy - r * .78, 8, 6, -.6), E(cx - r * .62 + 4, hy - r * .9, 8, 6, -.6)), .7); piece(g, o.clip, E(cx - r * .62 - 2, hy - r * .84, 4.5, 4.5), .9);
+  hairFrontTop(g, o, R);
   if (on) { piece(g, PINK, arc(cx, hy, r - 9, r + 9, Math.PI * .92, Math.PI * 2.08)); maneTuft(g, [[cx - r - 6, hy - 14], [cx - r - 9, hy - 1], [cx - r - 8, hy + 12]]); hornEars(g, cx, hy, r); }
-  if (wear.head) headwear(g, wear.head, cx, hy, r, false);
+  if (wear.head) headwear(g, wear.head, cx, hy, o.style === 'krul' ? r + 8 : r, false);
   eyeAt(g, cx - 14, hy + 8, 5, eyes); eyeAt(g, cx + 14, hy + 8, 5, eyes);
-  ink(g, 'rgba(240,120,140,.45)', E(cx - 25, hy + 20, 7.5, 5)); ink(g, 'rgba(240,120,140,.45)', E(cx + 25, hy + 20, 7.5, 5));
-  smile(g, cx, hy + 17, .4, Math.PI - .4);
+  ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx - 25, hy + 20, 7.5, 5)); ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx + 25, hy + 20, 7.5, 5));
+  smile(g, cx, hy + 17, .4, Math.PI - .4, o.mouth);
+  if (o.bril) glasses(g, [[cx - 14, hy + 8], [cx + 14, hy + 8]], 10, 9.5, [[[cx - 4, hy + 7], [cx + 4, hy + 7]], [[cx - 24, hy + 6], [cx - r + 1, hy + 3]], [[cx + 24, hy + 6], [cx + r - 1, hy + 3]]]);
 }
 
 /* ---------- asleep in bed: her pillow and her blanket are part of her drawing ----------
@@ -278,12 +408,12 @@ function quilt(g, o, who, cx, d) {
 }
 
 /** draw a sister: who 'anna' | 'fenna'; f is the walk drawing (1..WALK) when pose is 'walk' */
-export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = NONE, eyes = 'open' } = {}) {
+export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = NONE, eyes = 'open', look } = {}) {
   const bed = pose === 'bedL' ? 1 : pose === 'bedR' ? -1 : 0, nap = pose === 'napL' ? 1 : pose === 'napR' ? -1 : 0;
   // asleep on the castle's floor after the feast: as in bed, on a red velvet cushion, with no blanket
-  if (nap) { const o = KID[who], R = rig(o, 'front', 'stand', 0); pillow(g, o, R.cx, nap, '#C9433F'); kidFB(g, o, R, wear || NONE, eyes, false); return; }
-  if (bed) { const o = KID[who], R = rig(o, 'front', 'stand', 0); pillow(g, o, R.cx, bed); kidFB(g, o, R, wear || NONE, eyes, false); quilt(g, o, who, R.cx, bed); return; }
-  const o = KID[who], R = rig(o, view, pose, f);
+  if (nap) { const o = dollOf(who, look), R = rig(o, 'front', 'stand', 0); pillow(g, o, R.cx, nap, '#C9433F'); kidFB(g, o, R, wear || NONE, eyes, false); return; }
+  if (bed) { const o = dollOf(who, look), R = rig(o, 'front', 'stand', 0); pillow(g, o, R.cx, bed); kidFB(g, o, R, wear || NONE, eyes, false); quilt(g, o, who, R.cx, bed); return; }
+  const o = dollOf(who, look), R = rig(o, view, pose, f);
   if (view === 'side') kidSide(g, o, R, wear || NONE, eyes); else kidFB(g, o, R, wear || NONE, eyes, view === 'back');
 }
 /** the old way in: frame 0 stands, frames 1..WALK walk */

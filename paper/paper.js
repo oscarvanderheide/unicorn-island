@@ -4,7 +4,7 @@
 // and thrown away by dropSet. Everything is made of the kit (kit.js).
 // Everything is drawn in code: the paper is noise + fibres, the figures are cut-paper shapes on canvases.
 import { THREE, rng, lerp, clamp, paperCanvas, PAPER, tex, paperBump, paper, sheetOf, card, whiteEdge, inPoly, edgeDist, wavyTop, cloudPts, sunPts, circlePts, WATER_Y } from './kit.js';
-import { FIGS, cutout, WALK, drawKid, kidPoints, drawBalloon, BALLOON, WEAR, KID } from './figures.js';
+import { FIGS, cutout, WALK, drawKid, kidPoints, drawBalloon, BALLOON, WEAR, KID, setLook, lookOf } from './figures.js';
 import eiland from './set-eiland.js';
 import dorp from './set-dorp.js';
 import bos from './set-bos.js';
@@ -34,6 +34,7 @@ import { BITS } from './potion.js';
 import { wingOutline, drawWing } from './wing.js';
 import { CARDS3 } from './cards3.js';
 import { openShop } from './shopui.js';
+import { openMirror } from './mirrorui.js';
 import { PRICES } from './props.js';
 import { ORIGIN, WORLDS, SPREAD } from './lands.js';
 const SETS = { eiland, dorp, bos, huis, wei, strand, regenboog, kasteel, grot, hol, winkel, boomhut, blokhut, kasteelzaal, kasteeltoren, schatkamer, kasteeltrap, kasteelpuzzel1, kasteelpuzzel2, kasteelpuzzel3, sneeuw };
@@ -349,7 +350,7 @@ function buildSet(def) {
     feathers, giveWings, bits: pocket,
     /** a bird that gives a feather for the wings: its tap does what it always does, and drops the feather if it is still wanted */
     featherFrom(f, bird, up = 0) { const own = f.onTap; f.onTap = () => { if (own) own(); if (feathers.wants(bird)) setTimeout(() => feathers.drop(bird, f.x + f.face * .2, (f.y || 0) + (f.lift || 0) + f.H * .7 + up, f.z + .3), 400); }; },   // a thing that belongs to no one island (the zipline's cable over the water), in the world's measure: never put away with an island
-    coins, closet, coinAt: (x, z, y) => { const [wx, wz] = W([x, z]); s.coinN = (s.coinN || 0) + 1; return coinAt(wx, wz, y, s.name + ':' + s.coinN); },   // her coins; what she wears; a coin lying somewhere (the set's measure)
+    coins, closet, looks, coinAt: (x, z, y) => { const [wx, wz] = W([x, z]); s.coinN = (s.coinN || 0) + 1; return coinAt(wx, wz, y, s.name + ':' + s.coinN); },   // her coins; what she wears; a coin lying somewhere (the set's measure)
     middle: name => { const q = sets.find(q => q.name === name); return q ? [q.ox, q.oz] : null; },   // where another island lies (its own 0, 0, in the world's measure): for the telescope
   };
   { const tapped = s.names, built = def.build(S); Object.assign(s, built); s.names = { ...tapped, ...(built.names || {}) }; }   // (names the set gives keep the ones its taps gave)
@@ -864,6 +865,13 @@ const closet = {
   open(keeper = () => { }) { return openShop({ kid: () => girl.kid, worn: closet.worn, owns: closet.owns, wearing: closet.wearing, have: coins.have, pay: (n, at, done) => coins.spend(n, at, 0, 0, done), buy: id => closet.buy(id), put: id => closet.put(id), coin: coinImg(), prices: PRICES, sfx, keeper }); },
   buy(id) { wardrobe.own.add(id); closet.put(id); },
   put(id) { const slotOf = Object.entries(WEAR).find(([, l]) => l.includes(id))[0], me = wardrobe.on[girl.kid]; if (me[slotOf] === id) delete me[slotOf]; else me[slotOf] = id; redressBoth(); girl.hopV = 2.6; sfx.hop(); confetti(girl.x, girl.y + 1, girl.z, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 14, starGeo, 2.2); },
+};
+/* how each sister looks (the mirror in her bedroom, mirrorui.js; kids.js setLook): skin, hair, a girl or a boy, glasses. Saved with the game */
+const looks = {
+  of: who => lookOf(who || girl.kid),
+  set(look) { setLook(girl.kid, look); redressBoth(); showWho(); girl.hopV = 2.6; sfx.hop(); confetti(girl.x, girl.y + 1, girl.z, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 12, starGeo, 2.2); },
+  /** the mirror's sheet; `done` when it closes */
+  open(done) { return openMirror({ kid: () => girl.kid, look: () => lookOf(girl.kid), set: looks.set, worn: closet.worn, sfx, done }); },
 };
 /* ---------------- the end of the story: home to bed ----------------
    After the castle's feast the girls fall asleep. The picture dips to dark; their unicorn, wings out, flies them home through
@@ -1443,13 +1451,13 @@ function writeSave() {
   if (!STORY || !saving || quest.stage === 'dream') return;
   if (!playing && !through && !flight.on && floorAt(girl.x, girl.z)) lastSpot = [+girl.x.toFixed(2), +girl.z.toFixed(2)];
   store.set(slotKey(saveSlot), JSON.stringify({ v: 1, who: girl.kid, stage: quest.stage, gear: { ...gear, feathers: [...gear.feathers], bits: [...(gear.bits || [])] }, coins: purse.coins, seen: [...purse.seen],
-    taken: [...takenCoins], own: [...wardrobe.own], on: wardrobe.on, where: lastSpot, eve: eveTarget, t: Date.now(), point: testPoint }));
+    taken: [...takenCoins], own: [...wardrobe.own], on: wardrobe.on, look: { anna: lookOf('anna'), fenna: lookOf('fenna') }, where: lastSpot, eve: eveTarget, t: Date.now(), point: testPoint }));
   if (!TESTING) store.set('eh-paper-slot', String(saveSlot));
 }
 function restoreSave(sv) {
   if (sv.who && sv.who !== girl.kid && FIGS[sv.who]) { const a = girl.kid; girl.become(FIGS[sv.who]); zus.become(FIGS[a]); }
   quest.stage = sv.stage; Object.assign(gear, sv.gear || {}); delete gear.grown; gear.feathers = [...(gear.feathers || [])]; gear.bits = [...(gear.bits || [])]; uni.become(uniSpec()); purse.coins = sv.coins || 0; for (const k of sv.seen || []) purse.seen.add(k);
-  for (const id of sv.own || []) wardrobe.own.add(id); Object.assign(wardrobe.on, sv.on || {}); redressBoth(); showCoins();
+  for (const id of sv.own || []) wardrobe.own.add(id); Object.assign(wardrobe.on, sv.on || {}); for (const w of ['anna', 'fenna']) setLook(w, sv.look && sv.look[w]); redressBoth(); showCoins();   // (the sister button's face is drawn after this, with her look)
   uni.away = ['dream', 'zoek', 'ei'].includes(quest.stage); uni.g.visible = !uni.away;
   if (purse.seen.has('pompoen') || quest.stage === 'baby') for (const s of sets) if (s.toys && s.toys.braam && s.toys.braam.openGate) s.toys.braam.openGate();   // the pumpkin shrank when she poured the potion over it (not just because she has the potion: then she still pours it)
   eve = eveTarget = sv.eve ? 1 : 0; skyIcon(!!eveTarget);
@@ -1469,9 +1477,9 @@ function savePicture(sv) {
   const out = sv && !['dream', 'zoek', 'ei'].includes(sv.stage), spec = out ? (sv.gear && sv.gear.wings ? FIGS.babyWings : FIGS.baby) : EGG, cv = cutout(spec.w, spec.h, c => spec.draw(c, 0), PAPER, 1);
   cv.style.cssText = 'width:' + (out ? 96 : 64) + 'px;height:auto;display:block' + (sv ? '' : ';opacity:.4'); return cv;
 }
-function faceOf(who) { const out = faceCut(who, 96); out.style.cssText = 'width:52px;height:52px;border-radius:50%;background:#fbf7ee'; return out; }
+function faceOf(who, look) { const out = faceCut(who, 96, look); out.style.cssText = 'width:52px;height:52px;border-radius:50%;background:#fbf7ee'; return out; }
 /** her face, cut square round the middle of her head (each sister's own measure: Fenna is drawn taller), `px` wide */
-function faceCut(who, px) { const sp = FIGS[who], S2 = 1.5, cv = cutout(sp.w, sp.h, c => drawKid(c, who, { view: 'front', pose: 'stand', f: 0, wear: {}, eyes: 'open' }), PAPER, S2), o = KID[who], hx = kidPoints(who, 'front').top[0], hy = o.headY - o.head * .12, r = o.head * 1.42;
+function faceCut(who, px, look) { const sp = FIGS[who], S2 = 1.5, cv = cutout(sp.w, sp.h, c => drawKid(c, who, { view: 'front', pose: 'stand', f: 0, wear: {}, eyes: 'open', look }), PAPER, S2), o = KID[who], hx = kidPoints(who, 'front').top[0], hy = o.headY - o.head * .12, r = o.head * 1.42;
   const out = document.createElement('canvas'); out.width = out.height = px; out.getContext('2d').drawImage(cv, (hx - r) * S2, (hy - r) * S2, 2 * r * S2, 2 * r * S2, 0, 0, px, px); return out; }
 function openSaves() {
   if (document.getElementById('savebook')) return; sfx.chime(); writeSave();
@@ -1480,7 +1488,7 @@ function openSaves() {
   for (let n = 1; n <= SLOTS; n++) {
     const sv = peekSave(n), [col, light] = SLOT_COLS[n - 1], colEl = document.createElement('div'); colEl.className = 'savecol';
     const b = document.createElement('button'); b.className = 'savecard padcard' + (n === saveSlot ? ' cur' : ''); b.style.background = `linear-gradient(${light},${col})`; b.setAttribute('aria-label', 'Spel ' + n);
-    const face = document.createElement('div'); face.className = 'saveface'; if (sv) face.appendChild(faceOf(sv.who || 'anna')); b.appendChild(face); b.appendChild(savePicture(sv));
+    const face = document.createElement('div'); face.className = 'saveface'; if (sv) face.appendChild(faceOf(sv.who || 'anna', (sv.look && sv.look[sv.who || 'anna']) || {})); b.appendChild(face); b.appendChild(savePicture(sv));
     b.onclick = () => { if (n === saveSlot) { sfx.click(); close(); } else { sfx.chime(); playSlot(n); } };
     colEl.appendChild(b);
     const bin = document.createElement('button'); bin.className = 'savebin' + (sv ? '' : ' gone'); bin.setAttribute('aria-label', 'Spel ' + n + ' weggooien (vasthouden)');
@@ -1820,6 +1828,8 @@ window.__p = {
   stats() { return { set: set.name, sets: sets.map(q => q.name), load: world.ms, px: innerWidth * innerHeight * DPR * DPR, fps: stat.fps, worst: stat.worst, her: stat.her, calls: stat.calls, tris: stat.tris, dpr: DPR, shadows: SHADOWS, dof: DOF, post: POST, bake: BAKE, baked }; },
   /** dress her: __p.wear(['kroon', 'ketting', 'jurkregenboog', 'vleugels', 'ballon']); pose her: __p.pose('sit' | 'hold' | 'up' | null); __p.sleep(true) shuts her eyes */
   wear(ids) { girl.redress(wearOf(ids || [])); return girl.wear; },
+  /** her look (the mirror): __p.look({ body: 'jongen', style: 'krul', hair: 'zwart', skin: 'bruin', bril: true }); __p.look() reads it */
+  look(l) { if (l) looks.set(l); return looks.of(); },
   pose(name) { girl.poseName = name || null; },
   sleep(on = true) { girl.asleep = on; },
   face(view) { girl.view = view; },

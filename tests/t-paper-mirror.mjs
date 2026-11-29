@@ -1,0 +1,40 @@
+// The mirror in her bedroom (set-huis.js, mirrorui.js, kids.js setLook): node cdp.mjs tests/t-paper-mirror.mjs (SERVE=port of a server in this folder)
+// A tap on the mirror: she walks up to it and the sheet opens; every card changes her (a boy, curls, black hair, dark skin,
+// glasses), in the sheet's mirror and in the world; her reflection shows in the glass; the look is saved, and each sister keeps her own.
+export default async function (t) {
+  const port = process.env.SERVE || 8765, fs = await import('node:fs'); fs.mkdirSync('tmp-shots', { recursive: true });
+  const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
+  const LAND = { width: 750, height: 313, deviceScaleFactor: 2, mobile: true };
+  const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { const v = await t.ev(expr); if (typeof v === 'string' && v.startsWith('ERR')) { console.log('FAIL the page threw: ' + v); return false; } if (v) return true; await t.sleep(50); } return false; };
+  const open = async q => { await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/paper/${q}`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); };
+  const card = (kind, val) => t.ev(`document.querySelector('.mir-card[data-kind=${kind}][data-val=${val}]').click()`);
+  const look = () => t.ev('__p.look()');
+
+  await open('?set=huis'); await t.sleep(2000); await t.shot('tmp-shots/m-0-room-land.png');
+  await t.ev(`__p.tap('spiegel')`);
+  ok(await until(`!!document.getElementById('mirrorbook')`, 6), 'a tap on the mirror: she walks up to it and the sheet opens');
+  ok(await t.ev(`__p.info().reflection === true`), 'her reflection shows in the glass');
+  ok(await t.ev(`document.querySelectorAll('#mirrorbook .mir-card').length === 21`), 'three rows of seven cards');
+  ok(await t.ev(`(() => { const r = document.querySelector('.mir-sheet').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })()`), 'the sheet fits a phone lying down');
+  await t.shot('tmp-shots/m-1-sheet-land.png');
+  await card('body', 'jongen'); ok((await look()).body === 'jongen' && (await look()).style === 'kort', 'a boy (with short hair to start with)');
+  await card('style', 'krul'); await card('hair', 'zwart'); await card('skin', 'bruin'); await card('bril', 'bril');
+  const l = await look(); ok(l.style === 'krul' && l.hair === 'zwart' && l.skin === 'bruin' && l.bril, 'curls, black hair, brown skin, glasses: ' + JSON.stringify(l));
+  ok(await t.ev(`['jongen', 'krul', 'zwart', 'bruin', 'bril'].every(v => document.querySelector('.mir-card[data-val=' + v + ']').classList.contains('on'))`), 'what she has is ringed');
+  await t.ev(`document.querySelector('.mir-glass').click()`); await t.sleep(600); await t.shot('tmp-shots/m-2-sheet-changed-land.png');
+  await t.ev(`document.querySelector('.mir-x').click()`); ok(await until(`!document.getElementById('mirrorbook')`, 2), 'the ✕ closes it');
+  await t.sleep(1200); await t.shot('tmp-shots/m-3-room-after-land.png');
+  await t.ev(`__p.walkTo(-1.5, .3)`); ok(await until(`__p.info().reflection === false`, 6), 'walking away, the glass is empty again');
+
+  // saved with the game, each sister her own
+  await open('?test&new'); await t.ev(`__p.storyPoint('Morning: looking for the egg')`); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500);
+  const who = (await t.ev('__p.who()')).girl;
+  await t.ev(`__p.look({ body: 'jongen', style: 'lang', hair: 'rood', skin: 'donker', bril: true })`); await t.ev('__p.swap()'); await t.sleep(400);
+  ok(!(await look()).body, 'her sister still looks like herself');
+  await t.ev(`__p.look({ style: 'twee', hair: 'roze' })`); await t.ev('__p.swap()'); await t.sleep(400);
+  ok((await look()).hair === 'rood', 'swapped back, she has her own look again');
+  await t.sleep(4500); await open('?test'); await t.sleep(3000);
+  const back = await look(); ok((await t.ev('__p.who()')).girl === who && back.hair === 'rood' && back.skin === 'donker' && back.bril, 'after a reload the look is still hers: ' + JSON.stringify(back));
+  await t.ev('__p.swap()'); await t.sleep(300); ok((await look()).hair === 'roze', 'and her sister\'s too');
+  await t.shot('tmp-shots/m-4-reloaded-land.png');
+}
