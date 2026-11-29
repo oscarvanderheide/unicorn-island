@@ -1,0 +1,308 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Zwemzee (proef)</title>
+<!-- A mockup, separate from the game: part of the sea by the beach turned into a big, calm, light swimming bay (instead of the
+     small lagoon in the sand), to see how the paper figures look in the sea. Two ways of making the light water, on a switch:
+       A  calm rows   the game's own sea of upright wavy cards, but pale, low and slow inside the bay
+       B  flat paper  sheets of pale paper laid on the water in three tones (shallow by the sand, deeper further out)
+     Either way a figure in the water is cut off at the waterline, so only what is above the water shows.
+     Tap the water: Anna swims there; tap the sand: she walks. Tap a swimmer and it does its thing.
+     The game's lens and film pass is copied in (soft focus, glow, film), so the colours compare. Not in here: the sky's clouds and sun. -->
+<style>
+html,body{margin:0;height:100%;background:#2c3b45;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#looks{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:calc(env(safe-area-inset-left) + 12px);display:flex;gap:8px}
+#looks button{font:700 14px/1 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;color:#5a4636;border:0;border-radius:22px;padding:11px 16px;background:#f3ead8;
+  box-shadow:0 3px 0 #b9a888,0 6px 14px rgba(0,0,0,.25);cursor:pointer}
+#looks button.on{background:#d8efe9;box-shadow:0 0 0 3px #9ed9cf,0 3px 0 #b9a888}
+#looks button:active{transform:translateY(2px)}
+</style>
+<canvas id="c"></canvas>
+<div id="looks"><button data-look="A" class="on">A · kalme golven</button><button data-look="B">B · plat papier</button></div>
+<script type="module">
+import { THREE, rng, paper, slab, card, whiteEdge, edgeMat, inPoly, edgeDist, wavyTop, circlePts, sandMap, sandBump, grassMap, grassBump, PAPER, paperBump, paperCanvas, tex } from './kit.js';
+import { cutout } from './cut.js';
+import { FIGS } from './figures.js';
+import { CARDS4 } from './cards4.js';
+
+/* ---------------- the stage: the game's renderer, light, sky and hills ---------------- */
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.localClippingEnabled = true;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(26, 1, .5, 140);
+scene.add(new THREE.HemisphereLight('#cfe6e4', '#8a6f58', .85));
+const key = new THREE.DirectionalLight('#ffe2b8', 2.6); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 40 });
+key.shadow.bias = -.0006; key.shadow.normalBias = .025; scene.add(key, key.target);
+const fill = new THREE.DirectionalLight('#9fc4d8', .45); fill.position.set(8, 4, -6); scene.add(fill);
+const skyMat = new THREE.ShaderMaterial({
+  uniforms: { t: { value: tex(paperCanvas(256, 11, 300, 1.4), 3) } },
+  vertexShader: `varying vec2 vUv; varying float vY; void main(){ vUv=uv; vY=(modelMatrix*vec4(position,1.)).y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform sampler2D t; varying vec2 vUv; varying float vY;
+    void main(){ float h=clamp((vY+1.)/9.,0.,1.);
+      vec3 c=mix(mix(vec3(1.,.84,.68),vec3(.97,.93,.80),smoothstep(.0,.35,h)),vec3(.42,.74,.78),smoothstep(.35,.9,h));
+      float p=texture2D(t,vUv*vec2(6.,2.)).r; c*=.86+.16*p; gl_FragColor=vec4(pow(c,vec3(2.2)),1.); }`,
+  side: THREE.BackSide, depthWrite: false, fog: false,
+});
+const sky = new THREE.Mesh(new THREE.CylinderGeometry(46, 46, 40, 48, 1, true, Math.PI * .35, Math.PI * 1.3), skyMat); sky.position.set(0, 16, 4); scene.add(sky);
+scene.background = new THREE.Color().setRGB(.42, .74, .78, THREE.SRGBColorSpace);
+scene.fog = new THREE.Fog('#efd2b4', 30, 95);
+for (const [col, z, h, s] of [['#7fb0ad', -16, 1.3, 1], ['#9cc4bb', -24, 1.9, 2], ['#bcd6c6', -33, 2.6, 3]]) { const m = card(wavyTop(80, h, s * 5, h * .35, 2 + s), .12, paper(col)); m.position.set(4, -1.2, z); m.castShadow = false; scene.add(m); }
+
+
+/* ---------------- the game's lens and film pass (paper.js), so the colours compare: soft focus, glow, film ---------------- */
+const post = new THREE.ShaderMaterial({
+  uniforms: { tColor: { value: null }, tDepth: { value: null }, res: { value: new THREE.Vector2() }, near: { value: camera.near }, far: { value: camera.far }, focus: { value: 14 }, dof: { value: 8 }, range: { value: 1 }, seed: { value: 0 }, eve: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
+  defines: { TAPS: 24 },
+  fragmentShader: `
+    uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 res; uniform float near, far, focus, dof, range, seed, eve; varying vec2 vUv;
+    float lin(float d){ float z=d*2.-1.; return 2.*near*far/(far+near-z*(far-near)); }
+    vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
+    vec3 srgb(vec3 c){ c=max(c,0.); return mix(c*12.92, 1.055*pow(c,vec3(1./2.4))-.055, step(vec3(.0031308),c)); }
+    float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233))+seed)*43758.5453); }
+    float cocAt(vec2 uv){ float d=lin(texture2D(tDepth,uv).r); float df=(d-focus)/range; return df>0. ? clamp((df-1.2)/7.,0.,1.) : clamp((-df-1.)/3.5,0.,1.); }
+    void main(){
+      float coc=cocAt(vUv);
+      float r=coc*dof; vec3 acc=vec3(0.); float wsum=0.; vec3 bl=vec3(0.);
+      for(int i=0;i<TAPS;i++){ float fi=float(i); float a=fi*2.39996; float rr=sqrt((fi+.5)/24.);
+        vec2 o=vec2(cos(a),sin(a))*rr;
+        vec2 uv=vUv+o*r/res;
+        float w=max(cocAt(uv), coc*.6)+.02;          // a sharp thing in front is not smeared over by the blur behind it
+        acc+=texture2D(tColor,uv).rgb*w; wsum+=w;
+      }
+      vec3 col=acc/wsum;
+      bl=max(textureLod(tColor,vUv,3.).rgb-.85,0.)*.5+max(textureLod(tColor,vUv,4.5).rgb-.75,0.)*.8+max(textureLod(tColor,vUv,6.).rgb-.6,0.);
+      col+=bl*(.25+eve*1.5);
+      col=aces(col*1.05);
+      // film: lifted blacks, warm highlights, a touch of teal in the shadows
+      float l=dot(col,vec3(.2126,.7152,.0722));
+      col=mix(col, col*vec3(.92,1.,1.04), (1.-l)*.35);
+      col=mix(vec3(l),col,1.12);
+      col=col*.97+.018;
+      vec2 q=vUv-.5; col*=1.-dot(q,q)*(.75+eve*.4);
+      vec3 o=srgb(col);
+      o+=(hash(vUv*res)-.5)*.035;
+      gl_FragColor=vec4(o,1.);
+    }`,
+  depthTest: false, depthWrite: false,
+});
+const postScene = new THREE.Scene(), postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+{ const tri = new THREE.BufferGeometry(); tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2)); const q = new THREE.Mesh(tri, post); q.frustumCulled = false; postScene.add(q); }
+let rt = null, dofBase = 9;
+
+/* ---------------- the land: the beach's sand, a green dune, the pier on the bay's west side ---------------- */
+const H_SAND = -.32, DECK = -.12, WY = -.6;   // the sand's top, the pier's, and the water's (where swimmers float)
+const SAND_C = paper('#ecd3a0', { map: sandMap, bump: sandBump }), GRASS_C = paper('#a3bf76', { map: grassMap, bump: grassBump });
+const shoreZ = x => .15 + Math.sin(x * .45) * .35 + Math.sin(x * 1.3 + 1) * .12;   // the sand's south edge, cut by hand
+const SAND = []; for (let x = -24; x <= 26; x += .35) SAND.push([x, shoreZ(x)]); SAND.push([26, -12], [-24, -12]);
+scene.add(slab(SAND, H_SAND, .55, SAND_C, edgeMat));
+const DUNE = (() => { const R = rng(3), p = []; for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; p.push([-8 + Math.cos(a) * 5.5 * (1 + (R() - .5) * .05), -6.2 + Math.sin(a) * 2.6]); } return p; })();
+scene.add(slab(DUNE, 0, .32, GRASS_C, edgeMat));
+const P = c => paper(c);
+const PIER = { x0: .3, x1: 1.5, z0: -1, z1: 9.4 };
+for (let z = PIER.z0; z < PIER.z1; z += .32) scene.add(slab([[PIER.x0 - .05, z], [PIER.x1 + .05, z], [PIER.x1 + .05, z + .28], [PIER.x0 - .05, z + .28]], DECK, .06, P('#c9a878'), edgeMat));
+const stake = (x, z, h = 1.6, top = DECK + .2) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, h, 8), P('#8d6a48')); m.castShadow = true; m.position.set(x, top - h / 2, z); scene.add(m); };
+for (let z = 1.4; z < PIER.z1; z += 1.7) for (const x of [PIER.x0, PIER.x1]) stake(x, z);
+// a parasol and the lifeguard's tall chair on the sand, looking out over the bay
+{ const pole = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, 1.7, 6), P('#fbf5ea')); pole.position.set(-3.2, H_SAND + .85, -2.2); pole.castShadow = true; scene.add(pole);
+  const top = new THREE.Mesh(new THREE.ConeGeometry(1.05, .42, 10, 1, true), [P('#e98a7a')]); top.position.set(-3.2, H_SAND + 1.75, -2.2); top.castShadow = true; scene.add(top);
+  for (const [x, z] of [[11.9, -1.2], [12.5, -1.2], [11.9, -.6], [12.5, -.6]]) stake(x, z, 1.5, H_SAND + 1.5);
+  scene.add(slab([[11.75, -1.35], [12.65, -1.35], [12.65, -.45], [11.75, -.45]], H_SAND + 1.5, .06, P('#f4ecdc'), whiteEdge));
+  const back = card([[0, 0], [.9, 0], [.9, .55], [0, .55]], .05, P('#e2803e'), whiteEdge); back.position.set(12.2 - .45, H_SAND + 1.5, -1.35); scene.add(back); }
+
+/* ---------------- the swimming bay: east of the pier, out to a line of floats ---------------- */
+// its outline (pier on the west, the floats on the south and east, the sand on the north)
+const BAY = [[PIER.x1 + .05, -1.5], [13.6, -1.5], [13.6, .6], [13.3, 2.6], [12.6, 4.6], [11.3, 6.1], [9.4, 6.9], [6.5, 7.2], [PIER.x1 + .05, 7.2]];
+const inBay = (x, z) => inPoly(BAY, x, z), inSand = (x, z) => inPoly(SAND, x, z);
+/** where a line along z crosses an outline: the stretch [a, b] of x inside it, or null */
+const across = (p, z) => { const xs = []; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if ((zi > z) !== (zj > z)) xs.push(xi + (z - zi) / (zj - zi) * (xj - xi)); } return xs.length >= 2 ? [Math.min(...xs), Math.max(...xs)] : null; };
+
+const DARK = ['#5f9fae', '#6fb0b8', '#4f8ea2', '#7fbcc0', '#5a97a8'];   // the game's sea
+const PALE = ['#9fe0d8', '#b6ebe2', '#92d8d2', '#c6f0e8', '#a8e3dc'];   // the bay: the lagoon's paper, a little lighter towards the sand
+const looks = { A: new THREE.Group(), B: new THREE.Group() }; scene.add(looks.A, looks.B);
+const rows = [];   // every wavy row: { m, base, k, calm, look }
+const bed = new THREE.Mesh(new THREE.PlaneGeometry(400, 300), paper('#3f6f80')); bed.rotation.x = -Math.PI / 2; bed.position.set(0, -1.05, 0); bed.receiveShadow = true; scene.add(bed);
+/** a row of wavy card from x a to b at z (as the game's buildSea makes them); calm rows are lower and stiller */
+function row(a, b, z, k, calm, look) {
+  const w = b - a; if (w < .5) return;
+  const n = Math.ceil(w * 1.8), pts = [[0, 0]];
+  for (let i = 0; i <= n; i++) { const x = i / n * w; pts.push([x, calm ? .47 + Math.sin((a + x) * 1.3 + k * 1.3) * .025 + Math.sin((a + x) * .5 + k) * .015 : .5 + Math.sin((a + x) * 2.1 + k * 1.3) * .09 + Math.sin((a + x) * .7 + k) * .05]); }
+  pts.push([w, 0]);
+  const cols = calm ? PALE : DARK, m = card(pts, .05, paper(cols[k % cols.length]), whiteEdge); m.position.set(a, -1.08, z); m.castShadow = false;
+  (look ? looks[look] : scene).add(m); rows.push({ m, base: a, k, calm });
+}
+// the rows, cut round the sand; inside the bay they are pale and calm (look A) or left out under the flat paper (look B)
+for (let z = -1.5, k = 0; z <= 30; z += .75, k++) {
+  const dry = []; { const s = across(SAND, z); if (s) dry.push([s[0] + .4, s[1] - .4]); }
+  const parts = []; let from = -40; for (const [a, b] of dry) { if (a > from) parts.push([from, a]); from = Math.max(from, b); } parts.push([from, 40]);
+  const bay = across(BAY, z);
+  for (const [a, b] of parts) {
+    if (!bay || bay[1] < a || bay[0] > b) { row(a, b, z, k, false); continue; }
+    const [c, d] = [Math.max(a, bay[0]), Math.min(b, bay[1])];
+    row(a, c, z, k, false); row(d, b, z, k, false);
+    row(c, d, z, k, true, 'A');
+  }
+}
+// look A: a pale bed under the bay, seen between its rows
+looks.A.add(slab(BAY, -1.03, .02, paper('#9ccfca'), paper('#9ccfca')));
+// look B: the bay is flat paper laid on the water, in three tones, each cut by hand: deep by the floats, shallow by the sand
+{ const R = rng(77), south = x => { for (let z = 7.3; z > -1.5; z -= .05) if (inPoly(BAY, x, z)) return z; return -1.5; };
+  // a band from the sand out to about zMax, its outer edge wavy, never past the bay's own edge
+  const band = (zMax, wob, seed) => { const p = []; for (let x = PIER.x1 + .1; x <= 13.5; x += .3) p.push([x, Math.min(zMax + Math.sin(x * .9 + seed) * wob + (R() - .5) * .05, south(x) - .2)]); p.push([13.5, -1.5], [PIER.x1 + .1, -1.5]); return p; };
+  const lay = (pts, y, col, edge) => looks.B.add(slab(pts, y, y + 1.05, paper(col), edge));
+  lay(BAY, WY, '#8fcdcb', paper('#7fbcc0'));
+  lay(band(4.4, .35, 1), WY + .006, '#a6dad5', whiteEdge);
+  lay(band(1.9, .28, 4), WY + .012, '#c4e9e1', whiteEdge);
+  // a white curl of foam where the flat water meets the sea, and a wet dark line along the sand
+  for (let i = 0; i < BAY.length - 1; i++) if (i >= 2) { const [ax, az] = BAY[i], [bx, bz] = BAY[i + 1], l = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / l, nz = (bx - ax) / l;
+    const pts = [[ax, az], [bx, bz], [bx + nx * .09, bz + nz * .09], [ax + nx * .09, az + nz * .09]]; looks.B.add(slab(pts, WY + .016, .01, paper('#eaf7f4'), whiteEdge)); }
+}
+// the line of floats: orange and cream, on a rope, from the pier round to the sand
+const floats = [];
+{ const line = BAY.slice(2).concat([[PIER.x1 + .05, 7.2]]), pts = [];
+  for (let i = 0; i < line.length - 1; i++) { const [ax, az] = line[i], [bx, bz] = line[i + 1], n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / .55)); for (let j = 0; j < n; j++) pts.push([ax + (bx - ax) * j / n, az + (bz - az) * j / n]); }
+  pts.push(line[line.length - 1]); pts.unshift([13.6, -.2]);
+  const rope = new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, WY + .04, z)));
+  const ropeM = new THREE.Mesh(new THREE.TubeGeometry(rope, 200, .018, 5), P('#f4ecdc')); ropeM.castShadow = true; scene.add(ropeM);
+  pts.forEach(([x, z], i) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .2, 10), P(i % 2 ? '#fcf8f1' : '#e2803e')); m.rotation.z = Math.PI / 2; m.rotation.y = Math.atan2(...(pts[i + 1] ? [pts[i + 1][1] - z, pts[i + 1][0] - x] : [0, 1])) * -1; m.position.set(x, WY + .05, z); m.castShadow = true; scene.add(m); floats.push({ m, ph: i * .7 }); });
+}
+
+/* ---------------- figures: the game's paper cards, cut off at the waterline ---------------- */
+const STEP = 1 / 12, WSTEP = 1 / 15;
+const waterline = new THREE.Plane(new THREE.Vector3(0, 1, 0), -WY);   // keeps what is above the water
+const figs = [];
+function figure(spec, { clip = true } = {}) {
+  const { w, h, size, frames } = spec, W = size * w / h, cache = new Map();
+  const geo = new THREE.PlaneGeometry(W, size); geo.translate(0, size / 2, 0);
+  const planes = clip ? [waterline] : [];
+  const mat = new THREE.MeshStandardMaterial({ alphaTest: .5, side: THREE.DoubleSide, roughness: .9, bumpMap: paperBump, bumpScale: .6, clippingPlanes: planes });
+  const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true;
+  mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: .5, clippingPlanes: planes });
+  const g = new THREE.Group(); g.add(mesh); scene.add(g);
+  const f = { spec, g, mesh, x: 0, z: 0, y: 0, face: 1, frame: -1, hop: 0, hopV: 0 };
+  f.setFrame = i => { if (i === f.frame) return; f.frame = i; let t = cache.get(i); if (!t) { t = new THREE.CanvasTexture(cutout(w, h, c => spec.draw(c, i), PAPER, 1.25)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; cache.set(i, t); } mat.map = t; mesh.customDepthMaterial.map = t; mat.needsUpdate = true; };
+  for (let i = 0; i < frames; i++) f.setFrame(i);
+  f.setFrame(0); mesh.userData.fig = f; figs.push(f); return f;
+}
+const place = f => { f.g.position.set(f.x, f.y + Math.round(f.hop * 24) / 24, f.z); f.g.scale.x = f.face; };
+
+// Anna and the baby unicorn: on the sand they stand on it, in the water they sink in (as in the game: .5 and .34)
+const anna = figure(FIGS.anna), baby = figure(FIGS.baby);
+anna.x = 6.2; anna.z = 2.6; baby.x = 4.9; baby.z = 2.2;
+const ground = (x, z) => inSand(x, z) ? H_SAND : null;
+
+/** a swimmer from the lagoon's cards (cards4.js): its drawing's waterline `wl` sits on the water */
+const swimmers = [];
+function swimmer(name, wl, way, speed, o = {}) {
+  const spec = CARDS4[name], f = figure(spec), q = { f, name, u: o.u || 0, way, speed, busy: 0, wait: false, face: o.face, act: o.act, rest: o.rest || (() => 0), ph: Math.random() * 6 };
+  f.base = WY - (spec.h - wl) / spec.h * spec.size + .012; [f.x, f.z] = way(q.u); f.face = o.face || 1; swimmers.push(q); return q;
+}
+const loop = (x, z, ax, az) => u => [x + Math.cos(u) * ax, z + Math.sin(u) * az];
+// spread out over the bay, with room between them
+swimmer('zwemkind', 150, loop(4.0, 1.5, .9, .45), .45, { act: 3, rest: (q, tick) => q.wait ? 0 : 1 + (Math.floor(tick / 4) % 2) });
+swimmer('drijver', 178, loop(10.4, 1.2, .25, .12), .1, { face: -1, act: 1 });
+swimmer('snorkelaar', 194, u => [6.8 + Math.sin(u) * 2.6, 4.9], .25, { u: 2, act: 2 });
+swimmer('zeehondje', 116, loop(8.6, 3.2, 1.4, .45), .5, { u: 1, act: 1 });
+swimmer('badeend', 184, () => [3.4, 5.4], 0, { act: 1 });
+
+/* ---------------- tapping ---------------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), waterPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -WY), hit = new THREE.Vector3();
+let goal = null;
+canvas.addEventListener('pointerdown', e => {
+  ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+  const sw = ray.intersectObjects(swimmers.map(q => q.f.mesh), false).find(h => { const uv = h.uv, t = h.object.material.map?.image; if (!t || !uv) return true; const c = t.getContext?.('2d'); if (!c) return true; return c.getImageData(uv.x * t.width | 0, (1 - uv.y) * t.height | 0, 1, 1).data[3] > 100; });
+  if (sw) { const q = swimmers.find(s => s.f.mesh === sw.object); q.busy = 1.4; q.f.hopV = 1.6; splash(q.f.x, q.f.z, 12); return; }
+  if (!ray.ray.intersectPlane(waterPlane, hit)) return;
+  let [x, z] = [hit.x, hit.z];
+  if (inSand(x, z)) { const p = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -H_SAND), new THREE.Vector3()); if (p) [x, z] = [p.x, p.z]; }
+  if (!inSand(x, z) && !inBay(x, z)) { // outside the floats: as far as the floats, no further
+    for (let i = 0; i < 60 && !inBay(x, z) && !inSand(x, z); i++) { x += (7 - x) * .06; z += (2.5 - z) * .06; }
+    wiggle = 1;
+  }
+  goal = [x, z];
+});
+let wiggle = 0;
+
+/* ---------------- splashes: little bits of paper ---------------- */
+const bits = [], bitGeo = new THREE.PlaneGeometry(.07, .07), bitMats = ['#8fc3cc', '#f6efe2', '#bfe6e2'].map(c => new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide }));
+function splash(x, z, n = 10) { for (let i = 0; i < n; i++) { const m = new THREE.Mesh(bitGeo, bitMats[i % 3]); m.position.set(x, WY + .2, z + .05); scene.add(m); const a = Math.random() * 6.28; bits.push({ m, vx: Math.cos(a) * .9, vz: Math.sin(a) * .3, vy: 1.6 + Math.random() * 1.2, t: 0 }); } }
+// ripples (look B): a ring of white paper that grows in three held steps round whoever swims, now and then
+const rings = [];
+function ripple(x, z) { const r0 = .22, pts = circlePts(r0 + .04, 1, 28), hole = circlePts(r0, 2, 28).reverse(); const m = slab(pts, WY + .02, .004, paper('#eaf7f4'), paper('#eaf7f4'), [hole]); m.castShadow = false; m.position.set(x, 0, z); m.scale.set(1.6, 1, 1); looks.B.add(m); rings.push({ m, t: 0, x, z }); }
+
+/* ---------------- look switch ---------------- */
+let look = 'A';
+const setLook = l => { look = l; looks.A.visible = l === 'A'; looks.B.visible = l === 'B'; document.querySelectorAll('#looks button').forEach(b => b.classList.toggle('on', b.dataset.look === l)); };
+document.querySelectorAll('#looks button').forEach(b => b.addEventListener('pointerdown', e => { e.stopPropagation(); setLook(b.dataset.look); }));
+setLook(new URLSearchParams(location.search).get('look') === 'B' ? 'B' : 'A');
+
+/* ---------------- the loop ---------------- */
+const camLook = new THREE.Vector3(anna.x, .5, anna.z);
+let camK = 1, last = performance.now(), acc = 0, wacc = 0, tick = 0, wtick = 0, time = 0;
+function resize() {
+  const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3e6 / (w * h))); renderer.setPixelRatio(dpr); renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.fov = w < h ? 34 : 24; camera.updateProjectionMatrix();
+  const pw = Math.floor(w * dpr), ph = Math.floor(h * dpr), half = renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float');
+  if (rt) rt.dispose();
+  rt = new THREE.WebGLRenderTarget(pw, ph, { type: half ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: 4, depthTexture: new THREE.DepthTexture(pw, ph) });
+  rt.depthTexture.type = THREE.UnsignedIntType; rt.texture.generateMipmaps = true; rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
+  post.uniforms.tColor.value = rt.texture; post.uniforms.tDepth.value = rt.depthTexture; post.uniforms.res.value.set(pw, ph); dofBase = (w < h ? 6 : 9) * dpr * Math.min(1.4, w / 1100 + .4);
+}
+addEventListener('resize', resize); resize();
+function wet(f) { return !inSand(f.x, f.z); }
+function move(f, tx, tz, speed, dt, gap = 0) {
+  const dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz); if (d <= gap + .03) return false;
+  const s = Math.min(d - gap, speed * dt); const wasWet = wet(f); f.x += dx / d * s; f.z += dz / d * s;
+  if (Math.abs(dx) > .02) f.face = Math.sign(dx);
+  if (wet(f) !== wasWet) { splash(f.x, f.z, wasWet ? 8 : 16); f.hopV = wasWet ? 2.6 : 3.4; }
+  return true;
+}
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now; time += dt;
+  acc += dt; wacc += dt; let stepped = false;
+  while (acc >= STEP) { acc -= STEP; tick++; stepped = true; }
+  while (wacc >= WSTEP) { wacc -= WSTEP; wtick++; }
+  // Anna goes where she was sent; the baby follows a step behind
+  const aw = wet(anna), going = goal && move(anna, goal[0], goal[1], aw ? 1.45 : 2.3, dt); if (goal && !going) goal = null;
+  const bw = wet(baby), bgo = move(baby, anna.x - anna.face * .9, anna.z - .25, (bw ? 1.45 : 2.3) * 1.05, dt, .15);
+  for (const [f, isWet, walking, sink] of [[anna, wet(anna), !!going, .5], [baby, wet(baby), bgo, .34]]) {
+    if (stepped) f.setFrame(walking ? 1 + (wtick % 12) : 0);
+    const bob = isWet && stepped ? Math.sin(time * 1.7 + (f === anna ? 0 : 2)) * .014 : 0;
+    f.y = isWet ? WY - sink + (stepped ? bob : (f.y - (WY - sink))) : H_SAND;
+  }
+  // the swimmers go round slowly; they wait while she is close, and look at her
+  for (const q of swimmers) {
+    const f = q.f; q.wait = Math.hypot(anna.x - f.x, anna.z - f.z) < 1.3;
+    if (q.busy > 0) q.busy -= dt;
+    if (!q.wait && q.busy <= 0 && q.speed) { const [x0] = q.way(q.u); q.u += q.speed * dt; const [x, z] = q.way(q.u); f.x = x; f.z = z; if (!q.face && Math.abs(x - x0) > 1e-4) f.face = Math.sign(x - x0); }
+    else if (q.wait && !q.face && Math.abs(anna.x - f.x) > .1) f.face = Math.sign(anna.x - f.x);
+    if (stepped) { f.setFrame(q.busy > 0 ? q.act : q.rest(q, tick)); f.y = f.base + Math.sin(time * 1.7 + q.ph) * .014; }
+  }
+  // hops (stop motion: the height is held in 24ths)
+  for (const f of figs) { if (f.hop > 0 || f.hopV) { f.hopV -= 14 * dt; f.hop = Math.max(0, f.hop + f.hopV * dt); if (!f.hop && f.hopV < 0) f.hopV = 0; } place(f); }
+  // the sea's rows sway, the bay's slower and less; the floats rock
+  if (stepped) for (const r of rows) r.m.position.x = r.base + (r.calm ? Math.sin(tick * .025 + r.k * 1.7) * .04 : Math.sin(tick * .05 + r.k * 1.7) * .12);
+  if (stepped) { wiggle = Math.max(0, wiggle - STEP * .8); for (const fl of floats) fl.m.position.y = WY + .05 + Math.sin(tick * .2 + fl.ph) * .012 + (wiggle ? Math.sin(tick * 2.3 + fl.ph) * .03 * wiggle : 0); }
+  // ripples round whoever is in the water (look B), three held steps
+  if (look === 'B' && stepped && tick % 14 === 0) for (const f of [anna, baby, ...swimmers.map(q => q.f)]) if (wet(f) && Math.random() < .5) ripple(f.x, f.z + .02);
+  for (let i = rings.length - 1; i >= 0; i--) { const r = rings[i]; r.t += dt; const s = 1 + Math.min(2, Math.floor(r.t / .3)) * .5; r.m.scale.set(1.6 * s, 1, s); if (r.t > .9) { looks.B.remove(r.m); r.m.geometry.dispose(); rings.splice(i, 1); } }
+  for (let i = bits.length - 1; i >= 0; i--) { const b = bits[i]; b.t += dt; b.vy -= 7 * dt; b.m.position.x += b.vx * dt; b.m.position.y += b.vy * dt; b.m.position.z += b.vz * dt; b.m.rotation.z += dt * 6; if (b.t > .9 || b.m.position.y < WY - .05) { scene.remove(b.m); bits.splice(i, 1); } }
+  // the camera: the game's beach shot (span 15, rise .32), following her
+  const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect, portrait = camera.aspect < 1;
+  // (in the water the lagoon's closer, lower shot: span 11.5, rise .26)
+  camK += ((wet(anna) ? 1 : 0) - camK) * Math.min(1, dt * 1.7);
+  const dist = Math.max(8, (portrait ? 8.5 - camK * 1.5 : 15 - camK * 3.5) / 2 / tanH), rise = portrait ? .5 : .32 - camK * .06;
+  camLook.lerp(new THREE.Vector3(anna.x, anna.y * .5 + .5, anna.z), Math.min(1, dt * 2));
+  camera.position.set(camLook.x, camLook.y + dist * rise, camLook.z + dist); camera.lookAt(camLook);
+  key.target.position.copy(camLook); key.position.copy(camLook).add(new THREE.Vector3(-7, 11, 8));
+  post.uniforms.dof.value = dofBase; post.uniforms.range.value = 1; post.uniforms.focus.value = camera.position.distanceTo(new THREE.Vector3(anna.x, anna.y + .5, anna.z));
+  if (stepped) post.uniforms.seed.value = (tick % 12) * 1.37;
+  renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(postScene, postCam);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__zz = { anna, baby, swimmers, setLook, go: (x, z) => { goal = [x, z]; }, at: (x, z) => { anna.x = x; anna.z = z; baby.x = x - 1; baby.z = z - .3; camLook.set(x, 0, z); } };
+</script>
