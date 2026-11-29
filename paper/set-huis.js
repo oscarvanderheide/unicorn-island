@@ -6,7 +6,7 @@ import { dream } from './quest.js';
 import { cutout, drawKid, lookOf } from './figures.js';
 import { PAPER } from './kit.js';
 
-const W = 5.4, D = 3.3, H = 2.7;   // the room: wide, deep, high
+const W = 6.6, D = 3.3, H = 2.7;   // the room: wide, deep, high (wider since the mirror came: it stands beside Fenna's bed, not in front of it)
 const COL = { floor: '#cda97c', wall: '#bfd9cf', wall2: '#a9c9be', skirt: '#f4ecdc', dark: '#43363a', wood: '#b9875a', wood2: '#9a6e47', sheet: '#fbf5ea', pink: '#f4a6c4', yellow: '#f2c65c', rug: '#e98f8f', rug2: '#f6dfc4', sky: '#9fcfd8', frame: '#f4ecdc', mat: '#b98f5c', shade: '#f6dfa6' };
 /** a blanket drawn on paper (Oscar: the boxes "like a 3d sheet on them" were "weird and ugly"): her colour, a patchwork of
  *  lighter squares with little stitches, a white folded hem at the pillow's end, and a scalloped edge that hangs over the
@@ -89,9 +89,9 @@ export default {
     root.add(slab(blob(0, .35, 1.25, .8, 301, 40, .05), .018, .018, P('rug'), whiteEdge)); root.add(slab(blob(0, .35, .85, .5, 302, 32, .05), .03, .012, P('rug2'), whiteEdge));
     root.add(slab(rect(-.5, D / 2 - .42, .5, D / 2 - .08), .02, .02, P('mat'), whiteEdge));                 // the doormat: the way out
 
-    /* ---------------- the mirror (mirrorui.js): a tall standing mirror in the front corner by Fenna's bed. She shows in its glass
+    /* ---------------- the mirror (mirrorui.js): a tall standing mirror against the back wall beside Fenna's bed (Oscar: not in front of a bed). She shows in its glass
        when she comes near; a tap, and she walks up to it and the sheet opens: skin, hair, a girl or a boy, glasses ---------------- */
-    const MX = 2.02, MZ = .42, MA = -.5, mirror = new THREE.Group(); mirror.position.set(MX, 0, MZ); mirror.rotation.y = MA; root.add(mirror);
+    const MX = 2.95, MZ = -.95, MA = -.35, mirror = new THREE.Group(); mirror.position.set(MX, 0, MZ); mirror.rotation.y = MA; root.add(mirror);
     const oval = (rx, ry, y0, n = 40) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2; return [Math.cos(a) * rx, y0 + Math.sin(a) * ry]; });
     { const fr = card(oval(.33, .58, 1.0), .05, P('wood'), edgeMat, [oval(.26, .5, 1.0).reverse()]); mirror.add(fr);
       for (const s of [-1, 1]) { const leg = box(.05, .5, .05, 'wood2'); leg.position.set(s * .2, .25, 0); leg.rotation.z = s * .12; mirror.add(leg); }
@@ -124,7 +124,7 @@ export default {
     const theDream = dream(S, [0, 1.96, -D / 2 + .5]);
     const bedToy = b => {
       let mode = 'on', t = 0; const [bx, bz] = S.at([b.x, b.z]);
-      const toy = { look: S.at([b.x * .5, 0]), get shot() { return theDream.on() ? { ly: .8, span: 8.2, tall: 6.2, rise: .3, riseTall: .46 } : null; }, step(dt, inp) {   // (while they dream the camera looks up a little, to the cloud)
+      const toy = { look: S.at([b.x * .5, 0]), get shot() { return theDream.on() ? { ly: .8, span: 9.4, tall: 6.2, rise: .3, riseTall: .46 } : null; }, step(dt, inp) {   // (while they dream the camera looks up a little, to the cloud)
         t += dt;
         if (mode === 'on') { const k = Math.min(1, t / .32); girl.x = bx - b.side * .25; girl.z = bz + (1 - k) * .75; girl.lift = .5 * k + Math.sin(k * Math.PI) * .3; girl.poseName = k > .5 ? 'sit' : null; girl.view = 'side'; girl.face = -b.side; if (k >= 1) { mode = 'bed'; t = 0; sfx.hop(); } return; }
         if (mode === 'bed') { const dreaming = S.quest.stage === 'dream'; girl.asleep = dreaming || t > 1.1; girl.z = bz;
@@ -150,7 +150,7 @@ export default {
       // for the stage: where each sister lies ([x, z, which way she faces]), and the game's start: asleep, the dream, then morning
       beds: Object.fromEntries(Object.entries(beds).map(([who, b]) => [who, [...S.at([b.x - b.side * LIE.feet, b.z]), -b.side * Math.PI / 2]])), bedY: 0, lie: LIE.lift,
       sleep(who) { lit = false; beds[who].sleep(); theDream.start(() => { if (S.quest.stage === 'dream') S.quest.stage = 'zoek'; S.morning(); lit = false; }); },
-      shots: [{ name: 'kamer', ax: 0, az: -.1, fx: .3, fy: .2, fz: .25, lag: 1, span: 7.4, tall: 5.6, rise: .36, riseTall: .5 }],
+      shots: [{ name: 'kamer', ax: 0, az: -.1, fx: .3, fy: .2, fz: .25, lag: 1, span: 8.6, tall: 5.6, rise: .36, riseTall: .5 }],
       spots: { bed: [beds.anna.x, .6, beds.anna.z], lamp: [0, .8, -D / 2 + .3], mirror: [MX, 1, MZ] },
       places: { start: [0, D / 2 - .95], bed: [beds.anna.x + .25, beds.anna.z + .78], middle: [0, .2], mirror: front },
       info: () => ({ lit, dreaming: theDream.on(), mirror: !!document.getElementById('mirrorbook'), reflection: !!shown }),

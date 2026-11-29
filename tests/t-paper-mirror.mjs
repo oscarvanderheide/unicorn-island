@@ -24,7 +24,7 @@ export default async function (t) {
   await t.ev(`document.querySelector('.mir-glass').click()`); await t.sleep(600); await t.shot('tmp-shots/m-2-sheet-changed-land.png');
   await t.ev(`document.querySelector('.mir-x').click()`); ok(await until(`!document.getElementById('mirrorbook')`, 2), 'the ✕ closes it');
   await t.sleep(1200); await t.shot('tmp-shots/m-3-room-after-land.png');
-  await t.ev(`__p.walkTo(-1.5, .3)`); ok(await until(`__p.info().reflection === false`, 6), 'walking away, the glass is empty again');
+  { const b = (await t.ev(`__p.places('huis')`)).bed; await t.ev(`__p.walkTo(${b[0]}, ${b[1]})`); } ok(await until(`__p.info().reflection === false`, 6), 'walking away, the glass is empty again');
 
   // saved with the game, each sister her own
   await open('?test&new'); await t.ev(`__p.storyPoint('Morning: looking for the egg')`); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500);
