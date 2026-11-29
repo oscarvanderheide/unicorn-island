@@ -1,5 +1,8 @@
 // Two of the three feathers for the baby's wings come with a little story of their own (Oscar, 2026-11-28: "yeah the
-// feather episodes. do it"); the owl in the forest still lets hers drift down at a tap.
+// feather episodes. do it"); and the owl's (2026-11-29, the story without the hookshot):
+//   the owl      in the forest, on the cave's ledge. By day she is asleep: a tap wakes her for a moment, and while her
+//                feather is wanted she thinks of the moon (a bubble) and the sun/moon button wiggles. At night she is
+//                awake: a tap and she hoots, and the girl hoots back; the third time, her feather drifts down
 //   the gull     on the beach. While its feather is wanted and she walks about with an ice cream from the ice cream man,
 //                the gull swoops down off its post, snatches the ice cream out of her hands and flaps off with it to the
 //                top of the parasol by the cart. A tap on the gull there (or running up to it): it squawks, drops the ice cream (plop) and a
@@ -10,6 +13,7 @@
 //                comes only while it is wanted
 import { THREE, paper, card, circlePts } from './kit.js';
 import { CARDS3 } from './cards3.js';
+import { bubbleOver, THOUGHTS } from './bubble.js';
 
 /** the gull that steals her ice cream. gull: the gull toy (critters2.js), vendor: the ice cream man (beach2.js),
  *  far: the post it flies off to, [x, z, height] in the set's measure */
@@ -78,5 +82,23 @@ export function drums(S, x, y, z, parrot) {
       if (play.k < play.notes.length && play.t > .55 + play.k * .45) { const i = play.notes[play.k++]; hit(i, false); p.hopV = 1.3; p.setFrame(2); p.face = Math.sign(list[i].g.position.x - p.x) || p.face; }
       if (play.k >= play.notes.length && play.t > .55 + play.notes.length * .45 + .4) { copies++; play = null; p.setFrame(0);
         if (copies >= 3 && S.feathers.wants('papegaai')) { p.hopV = 2.6; sfx.chime(); setTimeout(() => S.feathers.drop('papegaai', p.x, (p.floatY ?? p.y) + .6, p.z + .5), 400); } } }
+  } };
+}
+
+/** the owl's feather comes at night, in a game of hoots. owlToy: the owl (critters.js owl) */
+export function owlHoots(S, owlToy) {
+  const { girl, sfx } = S, f = owlToy.f, think = bubbleOver(S, 'gedachte-maan', THOUGHTS.maan, 0, 1.0), own = f.onTap;
+  let answers = 0, wait = -1, nudgeT = 0, moons = 0;
+  f.onTap = () => {
+    if (own) own();   // (she wakes, spreads her wings and hoots: critters.js)
+    if (!S.feathers.wants('uil')) return;
+    // by day: she wants the night (the bubble beside her, not above: she sits high on her ledge)
+    if (S.eve() < .5) { moons++; setTimeout(() => think.show(3.2, f, f.H * .3, 1), 500); nudgeT = 7; return; }
+    if (wait < 0) wait = .85;   // at night: she hoots, and the girl answers
+  };
+  return { state: () => ({ answers, moons, thinking: think.on() }), step({ dt }) {
+    think.step(dt); if (nudgeT > 0) { nudgeT -= dt; if (S.eve() < .5) S.nudgeSky(); else nudgeT = 0; }
+    if (wait >= 0) { wait -= dt; if (wait < 0) { answers++; girl.hopV = 2.2; girl.face = Math.sign(f.x - girl.x) || girl.face; sfx.hoot(); S.confetti(girl.x, girl.y + 1.3, girl.z + .1, ['#fbf7ee', '#bba6ea'], 4, S.starGeo, 1.2);
+      if (answers >= 3 && S.feathers.wants('uil')) { answers = 0; setTimeout(() => { f.hopV = 2.6; sfx.hoot(); sfx.chime(); S.feathers.drop('uil', f.x + f.face * .2, (f.y || 0) + (f.lift || 0) + f.H * .7, f.z + .3); }, 700); } } }
   } };
 }

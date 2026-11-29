@@ -50,7 +50,14 @@ function drawRoeispanen(g) {
   for (const [a, c] of [[.5, '#c79a66'], [-.5, '#b98a5a']]) { g.save(); g.translate(100, 112); g.rotate(a); piece(g, c, C(-74, 0, 40, 0, 5)); piece(g, '#e98f8f', U(E(62, 0, 28, 12), C(40, 0, 60, 0, 6)), .5); g.restore(); }
   for (const y of [26, 44]) line(g, '#8fc3e0', 5, [[22, y], [48, y - 8], [74, y], [100, y - 8], [126, y], [152, y - 8], [178, y]]);
 }
+/** the moon with a sleepy face and two stars: what the owl wants (she is awake only at night) */
+function drawMaan(g) {
+  piece(g, '#f6e7a6', E(96, 92, 60, 60)); ink(g, '#efd37a', E(118, 112, 14, 10)); ink(g, '#efd37a', E(74, 70, 9, 7));
+  line(g, '#8d6a48', 3, [[70, 92], [78, 98], [86, 92]]); line(g, '#8d6a48', 3, [[104, 92], [112, 98], [120, 92]]); line(g, '#e98f8f', 3, [[88, 116], [96, 120], [104, 116]]);
+  for (const [x, y, r] of [[172, 38, 13], [168, 140, 9]]) piece(g, '#f2c65c', P([[x, y - r], [x + r * .3, y - r * .3], [x + r, y], [x + r * .3, y + r * .3], [x, y + r], [x - r * .3, y + r * .3], [x - r, y], [x - r * .3, y - r * .3]]), .4);
+}
 export const THOUGHTS = {
+  maan: { w: 200, h: 180, draw: drawMaan, frames: 1, size: .5 },
   roeispanen: { w: 200, h: 170, draw: drawRoeispanen, frames: 1, size: .5 },
   nacht: { w: 220, h: 180, draw: drawNacht, frames: 1, size: .55 },
   pompoen: { w: 200, h: 170, draw: drawPompoen, frames: 1, size: .5 },

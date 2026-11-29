@@ -58,4 +58,16 @@ export default async function (t) {
     ok((await toy('boot')).oars, 'the boat has its oars');
     console.log('errors', JSON.stringify(errs()));
   }
+  if (!only || only === 'owl') {
+    await point('The beach: the gull and the ice cream');
+    const u = await t.ev(`(() => { const f = __p.dbg.figures.find(f => f.name === 'uil'); return [f.x, f.z]; })()`);
+    await t.ev(`__p.placeAt(${u[0] + 1.6}, ${u[1] + 1.4})`); await t.sleep(2800);
+    await t.ev(`__p.tap('uil')`); await t.sleep(1200); ok((await toy('uilroep')).thinking, 'by day the owl wakes for a moment and thinks of the moon'); await t.shot('tmp-shots/dv-13-owl-day-land.png');
+    ok(!(await t.ev('__p.fallen()')).some(o => o.kind === 'veer-uil'), 'and gives no feather');
+    await t.ev('__p.evening(true)'); await t.sleep(1500);
+    for (let i = 0; i < 3; i++) { await t.ev(`__p.tap('uil')`); await t.sleep(1500); }
+    await t.sleep(2500); await t.shot('tmp-shots/dv-14-owl-night-land.png');
+    ok((await t.ev('__p.fallen()')).some(o => o.kind === 'veer-uil'), 'at night: three hoots back and forth, and her feather drifts down');
+    console.log('errors', JSON.stringify(errs()));
+  }
 }

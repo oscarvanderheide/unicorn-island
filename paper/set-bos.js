@@ -8,6 +8,7 @@ import { findSpots, inOval, plantAt, fern, toadstool, fallenLeaf } from './flora
 import { musician, witch } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { hedgehog, owl, squirrel, butterfly, deer, boars } from './critters.js';
+import { owlHoots } from './feathers.js';
 import { befriend } from './companion.js';
 import { way, ground } from './paths.js';
 import { crossing } from './crossing.js';
@@ -130,7 +131,7 @@ export default {
     const live = { egel: hedgehog(S, nx + .3, nz + .2), uil: owl(S, rx - 2.3, rz + .45, 1.1), eekhoorn: squirrel(S, tx - .8, tz + .6, 1.4, 'eekhoorn', [tx, tz - .15, .5]),
       // more of the forest's own (Oscar: deer, boar, squirrels): a shy fawn that grazes in the orchard, a row of boar piglets rooting in the west, two more squirrels
       hert: deer(S, [[ox - .4, oz + .2], [ox + 2.6, oz - 2.4], [ox - 3.4, oz - 2.2]]), zwijn: boars(S, nx + 5.2, nz + 2.6), eekhoorn2: squirrel(S, ax + 3.0, az - .3, 1.3, 'eekhoorn2', [ax + 2.5, az - .5, .1]), eekhoorn3: squirrel(S, ox + 4.6, oz + 2.8, 1.2, 'eekhoorn3', [ox + 5.1, oz + 2.6, .1]) };
-    S.featherFrom(live.uil.f, 'uil');   // once the unicorn has grown, a tap on the owl lets a feather drift down for the wings (paper.js)
+    const hoots = owlHoots(S, live.uil);   // her feather for the wings comes at night, when the girl hoots back to her (feathers.js)
     befriend(S, live.hert, { byTap: false, isFriend: (st => () => st().mode === 'friend')(live.hert.state), own: false, speed: 2.4, gap: 1.4 });   // the forest's companion: the fawn, once it has come to her (she waits quietly), comes along (companion.js)
     // the picnic in the clearing: she sits down and the hedgehog and the squirrel come and sit with her (picnic.js); butterflies about
     // the witch's house in her own corner (laid above, before the trees: Oscar, "she needs her own little house")
@@ -147,8 +148,8 @@ export default {
     // up (potion.js). (It used to stand in the clearing where the paths meet, found before the witch was ever met. Oscar)
     const theShroom = mushroom(S, live.zwijn);
     return {
-      step: e => { cross.step(e); theShroom.step(e); for (const c of Object.values(live)) c.step(e); for (const b of Object.values(flies)) b.step(e); bunch.step(e); grass.step(e); harp.step(e); heks.step(e); house.step(e); theTree.step(e); theCabin.step(e); thePicnic.step(e); },
-      toys: { ...live, ...flies, heks, verstoppertje: cross, rodepaddenstoel: theShroom, harpist: harp, boomhut: theTree, picknick: thePicnic, hut: theCabin, bos: bunch, gras: grass },
+      step: e => { hoots.step(e); cross.step(e); theShroom.step(e); for (const c of Object.values(live)) c.step(e); for (const b of Object.values(flies)) b.step(e); bunch.step(e); grass.step(e); harp.step(e); heks.step(e); house.step(e); theTree.step(e); theCabin.step(e); thePicnic.step(e); },
+      toys: { ...live, ...flies, uilroep: hoots, heks, verstoppertje: cross, rodepaddenstoel: theShroom, harpist: harp, boomhut: theTree, picknick: thePicnic, hut: theCabin, bos: bunch, gras: grass },
       start: [BR[0] - .3, BR[1] - 2.2], uni: [BR[0] + .6, BR[1] - 1.6],
       shadow: { follow: 20 }, back: BACK, sky: 2,
       shots: [
