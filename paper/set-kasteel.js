@@ -22,6 +22,7 @@ export default {
   build(S) {
     const root = S.root, P = c => paper(COL[c] || c);
     const rect = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+    const roundRectPts = (cx, cz, w, d, r) => { const p = []; for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283, sx = Math.sign(Math.cos(a)) * (w / 2 - r) + Math.cos(a) * r, sz = Math.sign(Math.sin(a)) * (d / 2 - r) + Math.sin(a) * r; p.push([cx + sx, cz + sz]); } return p; };
     const { SAND, GRASS, bridge: BR } = kasteelLand();
 
     // the castle's own look (Oscar: the islands felt alike): 'the royal garden', pale gravel underfoot and on it formal lawns in box hedges
@@ -32,14 +33,21 @@ export default {
        and the sides, low rocky hills at the front so the garden shows over them. They are not ground to stand on: she can
        only come down inside, in the garden, on her winged unicorn */
     const peaks = [], MR = rng(781);
-    for (let a = 0; a < 6.283; a += .15) {   // (the island is bigger now: the ring with it, the peaks closer together)
-      const south = Math.sin(a) > .45, x = Math.cos(a) * 15.5, z = -.1 + Math.sin(a) * 11.6, back = Math.sin(a) < -.3;
-      const h = south ? .9 + MR() * .5 : back ? 3.4 + MR() * 1.8 : 2.2 + MR() * 1.2, r = south ? 1.25 + MR() * .3 : 1.55 + MR() * .45;
-      const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5 + Math.floor(MR() * 3)), paper(['#b7aed0', '#a99fc6', '#c3bbd8'][peaks.length % 3], { extra: { flatShading: true } })); m.position.set(x, h / 2 - .3, z); m.rotation.y = MR() * 6.28; m.castShadow = m.receiveShadow = true; root.add(m);
-      if (!south) { const cap = new THREE.Mesh(new THREE.ConeGeometry(r * .32, h * .3, 5), paper('#fbf7ee')); cap.position.set(x, h - .3 - h * .15 + .02, z); cap.rotation.y = m.rotation.y; root.add(cap); }
-      peaks.push(circlePts(r * .92, 790 + peaks.length, 14).map(([px, pz]) => [x + px, z + pz])); }
+    // (Oscar, 2026-11-29: "the mountains are pointy and in the way": towards the meadow, the west, and at the front they are
+    // low round hills now, so the castle shows over them from the meadow's mountain; tall snowy peaks only behind it)
+    for (let a = 0; a < 6.283; a += .12) {   // (the island is longer now, to the west: the ring with it)
+      const x = -5 + Math.cos(a) * 20.5, z = -.1 + Math.sin(a) * 11.6, south = Math.sin(a) > .45, back = Math.sin(a) < -.3 && Math.cos(a) > -.5, west = Math.cos(a) < -.5 && !back;
+      const col = ['#b7aed0', '#a99fc6', '#c3bbd8'][peaks.length % 3];
+      if (back) { const h = 3.4 + MR() * 1.8, r = 1.55 + MR() * .45;
+        const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 5 + Math.floor(MR() * 3)), paper(col, { extra: { flatShading: true } })); m.position.set(x, h / 2 - .3, z); m.rotation.y = MR() * 6.28; m.castShadow = m.receiveShadow = true; root.add(m);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(r * .32, h * .3, 5), paper('#fbf7ee')); cap.position.set(x, h - .3 - h * .15 + .02, z); cap.rotation.y = m.rotation.y; root.add(cap);
+        peaks.push(circlePts(r * .92, 790 + peaks.length, 14).map(([px, pz]) => [x + px, z + pz])); continue; }
+      // a round paper hill: low at the front and towards the meadow, a little higher at the sides
+      const h = south || west ? .8 + MR() * .45 : 1.5 + MR() * .7, r = 1.45 + MR() * .35;
+      const m = new THREE.Mesh(new THREE.SphereGeometry(r, 9, 5, 0, 6.283, 0, Math.PI / 2), paper(['#b9c7a0', '#a9bb92', '#c4cfae'][peaks.length % 3], { extra: { flatShading: true } })); m.scale.y = h / r; m.position.set(x, -.3, z); m.rotation.y = MR() * 6.28; m.castShadow = m.receiveShadow = true; root.add(m);
+      peaks.push(circlePts(r * .9, 790 + peaks.length, 14).map(([px, pz]) => [x + px, z + pz])); }
 
-    S.sea({ land: [SAND], x0: -40, x1: 32, z0: -24, z1: 26, deep: [230, 180, 0, 0], fine: 1.8 });
+    S.sea({ land: [SAND], x0: -50, x1: 32, z0: -24, z1: 26, deep: [230, 180, 0, 0], fine: 1.8 });
     for (const p of peaks) S.floor(null, p);   // (first: where a mountain stands there is no ground)
     S.floor(H_GRASS, GRASS); S.floor(H_SAND, SAND, .22);
 
@@ -53,7 +61,17 @@ export default {
     const lay = (pts, c, y = H_GRASS) => { const up = .015 + (layer++) * .003; root.add(slab(pts, y + up, up, typeof c === 'string' ? P(c) : c, whiteEdge)); laid.push(pts); return pts; };
     const AX = 0, CZ = .6, SOUTH = 9.0;
     lay(circlePts(2.4, 731, 48).map(([x, z]) => [AX + x, CZ + z * .82]), 'court');                              // the round court before the gate
-    lay(ribbon([[-10.6, CZ], [-6, CZ], [6, CZ], [10.4, CZ]], 1.0, 732, .015), 'path');                         // the cross avenue, from where she lands in the west to the east
+    lay(ribbon([[-20.6, CZ], [-6, CZ], [6, CZ], [10.4, CZ]], 1.0, 732, .015), 'path');                         // the cross avenue, from the far west (the meadow's side) to the east
+    /* the garden in front, towards the meadow (Oscar: "we can also make the castle area larger with like more garden"): the
+       cross avenue runs on west between two long lawns, a long still pond in the middle of it with lily pads, clipped
+       cones in a row on each side, and at its far end a round lawn with a ring of lavender where she can land */
+    const POND = roundRectPts(-15.8, CZ, 6.2, 1.5, .7);
+    root.add(slab(roundRectPts(-15.8, CZ, 6.7, 2.0, .9), H_GRASS + .05, .05, P('rock2'), P('rock')));   // its stone rim
+    root.add(slab(POND, H_GRASS + .03, .03, paper('#7fbcc0', { extra: { emissive: '#7fbcc0', emissiveIntensity: .08 } }), whiteEdge));
+    for (const [px, pz, r] of [[-17.8, CZ + .25, .22], [-16.4, CZ - .3, .18], [-14.5, CZ + .35, .2], [-13.3, CZ - .2, .16]]) { const pad = slab(circlePts(r, 740 + px * 10, 12), H_GRASS + .065, .01, paper('#7fae6a'), whiteEdge); pad.position.set(px, 0, pz); root.add(pad); }
+    S.solid({ x: -15.8, z: CZ, r: .01 }); S.wall(-15.8, CZ, 3.35, 1.0);   // (round it, not through it)
+    for (const s of [-1, 1]) for (const x of [-19.2, -17.4, -15.6, -13.8, -12.0]) topiary(S, x, H_GRASS, CZ + s * 1.75, 'cone');
+    lay(circlePts(2.0, 741, 40).map(([x, z]) => [-21.6 + x, CZ + z * .85]), 'court');
     lay(ribbon([[AX, CZ + 1.6], [AX, 5], [AX, SOUTH]], 1.1, 733, .015), 'path');                               // the long avenue south
     lay(circlePts(.95, 734, 28).map(([x, z]) => [AX + x, SOUTH + z]), 'court');                               // a little round at its end
     lay(ribbon([[0, -1.4], [0, -2.6], [0, -3.75]], 1.1, 735, .015), 'path');                                  // up to the gate
@@ -95,7 +113,7 @@ export default {
     let si = 0; const grass = meadow(S, spots.length, () => spots[si++] || null, 762, 0, undefined, bunch);
 
     return {
-      start: [BR.x1 + 1.2, .6], uni: [BR.x1 + .4, 1.2],
+      start: [-21.2, .6], uni: [-22.0, 1.3],
       shadow: { follow: 20 }, back: BACK, sky: 3,
       step(e) {
         burg.step(e); turn.step(e); well.step(e); bunch.step(e); grass.step(e);
@@ -107,7 +125,7 @@ export default {
         { name: 'kasteel', span: 15, tall: 8.5, rise: .32 },
       ],
       spots: { draaimolen: [8.0, 1.4, 4.4], raam0: [-1.95, 1.56, -4.33], raam1: [1.95, 1.56, -4.33], raam2: [0, 2.86, -4.38] },
-      places: { start: [BR.x1 + 1.2, .6], court: [0, 2.2], gate: [0, -3.4], carousel: [8.0, 7.0], peacock: [-6.4, 4.4], dragon: [-5.0, -.4], west: [-9.2, .6], south: [0, 8.6] },
+      places: { start: [-21.2, .6], court: [0, 2.2], gate: [0, -3.4], carousel: [8.0, 7.0], peacock: [-6.4, 4.4], dragon: [-5.0, -.4], west: [-9.2, .6], pond: [-15.8, 2.0], far: [-21.6, .6], south: [0, 8.6] },
     };
   },
 };

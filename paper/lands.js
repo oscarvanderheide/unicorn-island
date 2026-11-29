@@ -76,11 +76,11 @@ export function regenboogLand() {
 }
 
 /** the castle's island, east of the meadow's waterfall over a long bridge (its own, running west). Made at its real size */
-ORIGIN.kasteel = [ORIGIN.wei[0] + 30.7 + 12 + 10.9, ORIGIN.wei[1] - 2.1];
+ORIGIN.kasteel = [ORIGIN.wei[0] + 30.7 + 12 + 10.9 + 10, ORIGIN.wei[1] - 2.1];   // (+10: the castle further off, with more garden in front of it towards the meadow, Oscar 2026-11-29; the island's west edge stays as near)
 export function kasteelLand() {
   return {
-    SAND: blob(0, 0, 15.2, 11.6, 701, 96, .04), GRASS: blob(0, -.1, 14.4, 10.8, 702, 96, .04),   // (bigger: Oscar found it cramped)
-    bridge: { x0: -(10.9 + 12 + .2), x1: -10.3, z0: -.6, z1: .6 },
+    SAND: blob(-5, 0, 20.2, 11.6, 701, 110, .04), GRASS: blob(-5, -.1, 19.4, 10.8, 702, 110, .04),   // (bigger: Oscar found it cramped; and longer to the west, the meadow's side, for the garden in front)
+    bridge: { x0: -(10.9 + 12 + .2 + 10), x1: -20.3, z0: -.6, z1: .6 },
   };
 }
 
