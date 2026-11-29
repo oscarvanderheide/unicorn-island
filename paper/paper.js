@@ -313,7 +313,7 @@ function buildSet(def) {
     give: f => give(f),
     eggFrame: n => { eggShow = n; },   // the egg's card as it cracks (0 whole, 1 cracked, 2 open)
     sister: () => zus.kid,   // which of the two is at home asleep
-    swap: () => swapSisters(),   // the sisters change places, as the button does (a tap on her sister asleep in bed wakes her: set-huis.js)
+    swap: quiet => swapSisters(quiet),   // the sisters change places, as the button does (quiet: with no hop or confetti, for a moment that shows the change itself) (a tap on her sister asleep in bed wakes her: set-huis.js)
     zus: () => zus,   // her sister herself: a toy may ask her out to play (zus.out), and she goes back to bed when it lets her go
     morning: () => { eveTarget = 0; skyIcon(false); },
     findEgg: (x, z) => { coins.reward('ei', x, 1, z); quest.stage = 'ei'; eggF.x = x; eggF.z = z; eggF.y = heightAt(x, z) ?? 0; eggF.hopV = 2.6; },   // the egg is hers: it hops along behind her
@@ -1610,7 +1610,7 @@ if (TESTING && SAVED && SAVED.after) {   // a story point that does one thing mo
 /* the button with her sister's face: a tap, and she is her sister (who was asleep at home, and now the other one is) */
 const whoBtn = document.getElementById('who');
 function showWho() { if (!whoBtn) return; whoBtn.style.backgroundImage = `url(${faceCut(zus.kid, 128).toDataURL()})`; whoBtn.style.backgroundSize = '70%'; whoBtn.style.backgroundPosition = 'center'; }   // (a face inside the button with room round it: at full size it filled the button to its rim, too big. Oscar)
-function swapSisters() { if (playing || through) return false; const a = girl.kid, b = zus.kid; girl.become(FIGS[b]); zus.become(FIGS[a]); redressBoth(); showWho(); girl.hopV = 2.6; sfx.hop(); confetti(girl.x, girl.y + .8, girl.z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 14, starGeo, 2.2); return true; }
+function swapSisters(quiet) { if (playing || through) return false; const a = girl.kid, b = zus.kid; girl.become(FIGS[b]); zus.become(FIGS[a]); redressBoth(); showWho(); if (quiet === true) return true; girl.hopV = 2.6; sfx.hop(); confetti(girl.x, girl.y + .8, girl.z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 14, starGeo, 2.2); return true; }
 if (whoBtn) { showWho(); whoBtn.addEventListener('click', swapSisters); }
 
 /* ---------------- the readout (?fps): how smoothly it runs here and how big she is on this screen ---------------- */

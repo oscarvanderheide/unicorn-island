@@ -6,6 +6,7 @@ import { dream } from './quest.js';
 import { cutout, drawKid, lookOf } from './figures.js';
 import { PAPER } from './kit.js';
 import { rocker } from './hobbel.js';
+import { run } from './sister.js';
 
 const W = 7.2, D = 3.3, H = 2.7;   // the room: wide, deep, high (wider since the mirror came: it stands beside Fenna's bed with room on both sides)
 const BX = 1.45;   // how far each bed stands from the middle
@@ -29,6 +30,23 @@ function blanketCard(col, light, headLeft, up, w, h) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, transparent: false, roughness: .95, side: THREE.DoubleSide }));
   m.castShadow = true; m.receiveShadow = true; return m;
+}
+/** the same blanket's top, lying flat over the mattress from its front edge to the wall (Oscar: on the empty bed it "should cover
+ *  the depth of the bed. right now its like only on the side"): the patchwork in her colour, the white hem at the pillow's end,
+ *  a white paper border; `d` deep */
+function blanketTop(col, light, headLeft, w, d) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * d / w); const g = c.getContext('2d'), CW = c.width, CH = c.height;
+  if (!headLeft) { g.translate(CW, 0); g.scale(-1, 1); }
+  const shape = () => { g.beginPath(); g.roundRect(12, 12, CW - 24, CH - 24, 26); };
+  shape(); g.lineWidth = 20; g.strokeStyle = '#fbf7ee'; g.stroke(); g.fillStyle = '#fbf7ee'; g.fill();
+  g.save(); shape(); g.clip(); g.fillStyle = col; g.fillRect(0, 0, CW, CH);
+  const sq = 44; for (let y = 0; y < CH + sq; y += sq) for (let x = 0; x < CW + sq; x += sq) if (((x + y) / sq) % 2 === 0) { g.fillStyle = light; g.fillRect(x, y, sq, sq); }
+  g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 2.5; g.setLineDash([7, 6]); for (let y = sq; y < CH; y += sq) { g.beginPath(); g.moveTo(0, y); g.lineTo(CW, y); g.stroke(); } for (let x = sq; x < CW; x += sq) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, CH); g.stroke(); } g.setLineDash([]);
+  g.fillStyle = '#fbf7ee'; g.fillRect(0, 0, 34, CH); g.fillStyle = 'rgba(0,0,0,.05)'; g.fillRect(32, 0, 5, CH);
+  g.restore();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, roughness: .95 }));
+  m.rotation.x = -Math.PI / 2; m.receiveShadow = true; return m;
 }
 const bulbMat = new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffcf86', emissiveIntensity: 1.6 });
 
@@ -79,7 +97,7 @@ export default {
       const [bc, bl] = quilt === 'pink' ? ['#ef9fb8', '#f8c6d6'] : ['#efcb58', '#f7e29a'];
       // (when somebody sleeps here the blanket is part of her drawing, kids.js 'bedL' / 'bedR', and this one is put away)
       const flat = new THREE.Group(); flat.userData.live = true; g.add(flat); flat.add(pil);
-      { const m = blanketCard(bc, bl, s < 0, false, 1.08, .3); m.position.set(-s * .27, .5, .46); flat.add(m); }
+      { const m = blanketCard(bc, bl, s < 0, false, 1.08, .3); m.position.set(-s * .27, .44, .46); flat.add(m); const top = blanketTop(bc, bl, s < 0, 1.08, .86); top.position.set(-s * .27, .456, .02); flat.add(top); }   // (the front drape's top edge meets the flat top at the mattress's front)
       beds[who] = { g, flat, x: s * BX, z: -D / 2 + .62, side: s, who };
     }
     put(box(.5, .46, .42, 'wood'), 0, .23, -D / 2 + .3); S.wall(0, -D / 2 + .3, .3, .26);
@@ -121,7 +139,7 @@ export default {
     S.tap(mirror, openMirror, 'spiegel');
 
     /* ---------------- the rocking unicorn (hobbel.js) in the free corner left of Anna's bed: climb on and rock it, in time ---------------- */
-    const hobbel = rocker(S, -2.9, .3, [-1.25, 1.0]);   // (in front of the bed's end, not level with it: Oscar saw it run into the bed)
+    const hobbel = rocker(S, -2.45, .62, [-.9, 1.2]);   // (in front of the bed's end, not level with it: Oscar saw it run into the bed; and clear of the side wall, which its mane swept into as it rocked)
 
     S.floor(0, rect(-W / 2 + .05, -D / 2 + .1, W / 2 - .05, D / 2 - .02));
     S.door('voordeur', [-W / 2, D / 2 - .3, W / 2, D / 2 + .1], [0, D / 2 - .95], [0, 1]);   // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it)
@@ -146,8 +164,36 @@ export default {
       // girl hopped in on top of her, "buggy as fuck"). She walks up to the bed, they swap as the button swaps them (its face changes
       // too), and the one just woken hops out of bed; the other is the one asleep in her own bed now
       const sisterIn = () => { const z = S.zus(); return !z.out && z.kid === b.who; };
+      // waking her (Oscar: the swap was "too fast/much ... kinda buggy"): the two change who is who at a moment when nothing shows
+      // it: the one at the bedside becomes the one at the bedside, the sleeper the sleeper, only the button's face changes. Then it
+      // plays slowly: the sleeper opens her eyes (a few soft stars), sits up, climbs out; the one who woke her walks to her own bed
+      // and climbs in. The toy ends when both are where they belong
+      const wake = () => {
+        const g0 = { x: girl.x, z: girl.z, face: girl.face, view: girl.view };
+        if (!S.swap(true)) return;
+        const z = S.zus(), other = Object.values(beds).find(o => o !== b), [ox, oz] = S.at([other.x, other.z]), to = [ox - other.side * .25, oz + .78];
+        z.out = true; z.owner = null; z.leave = null; z.onTap = null; z.asleep = false; z.dozing = false; z.poseName = null; z.lift = 0; z.lean = 0; z.floatY = undefined;
+        z.x = g0.x; z.z = g0.z; z.face = g0.face; z.view = g0.view; z.way = null;
+        let w = 0, zs = 'wait', zt = 0, out = false;
+        const lie = () => { girl.x = bx - b.side * LIE.feet; girl.z = bz; girl.lift = LIE.lift; girl.lean = -b.side * Math.PI / 2; girl.poseName = b.side < 0 ? 'bedL' : 'bedR'; girl.view = 'front'; };
+        lie(); girl.asleep = true;
+        S.play({ look: S.at([0, 0]), step(dt) {
+          w += dt;
+          // the woken one: asleep a moment, eyes open, sits up, climbs down
+          if (w < 1.3) { lie(); if (w > .7 && girl.asleep) { girl.asleep = false; sfx.chime(); S.confetti(girl.x, .95, bz + .2, ['#f6efe2', '#f2c65c', '#b9a3e8'], 5, S.starGeo, 1.0, true); } }
+          else if (w < 2.1) { girl.asleep = false; girl.lean = 0; girl.x = bx - b.side * .25; girl.z = bz; girl.lift = .5; girl.poseName = 'sit'; girl.view = 'side'; girl.face = -b.side; if (!out) { out = true; sfx.hop(); } }
+          else if (w < 2.6) { const k = (w - 2.1) / .5, e = k * k * (3 - 2 * k); girl.z = bz + e * .78; girl.lift = .5 * (1 - e) + Math.sin(k * Math.PI) * .15; girl.poseName = null; }
+          else { girl.lift = 0; girl.z = bz + .78; girl.poseName = null; }
+          // the other one: once the sleeper's eyes are open she turns and walks to her own bed, climbs in and lies down
+          if (zs === 'wait') { if (w > .9) zs = 'go'; }
+          else if (zs === 'go') { if (run(z, to[0], to[1], dt, 1.6)) { zs = 'climb'; zt = 0; z.walking = false; } }
+          else if (zs === 'climb') { zt += dt; const k = Math.min(1, zt / .45), e = k * k * (3 - 2 * k); z.x = to[0]; z.z = oz + (1 - e) * .78; z.lift = .5 * e + Math.sin(k * Math.PI) * .2; z.poseName = k > .5 ? 'sit' : null; z.view = 'side'; z.face = -other.side; if (k >= 1) { zs = 'sit'; zt = 0; sfx.hop(); } }
+          else if (zs === 'sit') { zt += dt; z.lift = .5; z.poseName = 'sit'; if (zt > .6) { zs = 'in'; z.out = false; z.walking = false; S.confetti(ox - other.side * LIE.feet, .95, oz + .2, ['#f6efe2', '#cfeaf0'], 4, undefined, .7, true); } }
+          if (w > 2.7 && zs === 'in') { S.stopPlay(); }
+        } });
+      };
       return () => { if (S.playing()) return; S.walkThen(bx - b.side * .25, bz + .78, () => { if (S.playing()) return;
-        if (sisterIn()) { if (!S.swap()) return; girl.x = bx - b.side * .25; girl.z = bz; girl.lift = .5; girl.asleep = false; girl.lean = 0; girl.view = 'side'; mode = 'off'; t = 0; S.play(toy); return; }
+        if (sisterIn()) { wake(); return; }
         mode = 'on'; t = 0; S.play(toy); }, 1.2); };
     };
     for (const b of Object.values(beds)) S.tap(b.g, bedToy(b));
@@ -159,7 +205,7 @@ export default {
         hobbel.step({ dt });
         { const [fx, fz] = S.at(front), near = Math.hypot(girl.x - fx, girl.z - fz) < 1.1 && !girl.asleep && Math.abs(girl.lean || 0) < .5;   // her reflection, drawn again only when she or her look changes
           if (!near) paintGlass(null); else { const key = girl.kid + JSON.stringify(lookOf(girl.kid)) + JSON.stringify(girl.wear || {}); if (key !== shown) paintGlass({ key, c: cutout(200, girl.kid === 'fenna' ? 276 : 240, g => drawKid(g, girl.kid, { view: 'front', wear: girl.wear || {} }), PAPER, 1) }); } }
-        light.intensity += ((lit ? 1.9 : 0) - light.intensity) * Math.min(1, dt * 6); bulbMat.emissiveIntensity = lit ? 1.6 : .15; theDream.step(dt); for (const [who, b] of Object.entries(beds)) b.flat.visible = !(S.sister() === who || (Math.abs(girl.lean || 0) > 1 && Math.abs(girl.x - S.at([b.x, b.z])[0]) < 1.2)); },
+        light.intensity += ((lit ? 1.9 : 0) - light.intensity) * Math.min(1, dt * 6); bulbMat.emissiveIntensity = lit ? 1.6 : .15; theDream.step(dt); for (const [who, b] of Object.entries(beds)) b.flat.visible = !((S.sister() === who && !S.zus().out) || (Math.abs(girl.lean || 0) > 1 && Math.abs(girl.x - S.at([b.x, b.z])[0]) < 1.2)); },
       // for the stage: where each sister lies ([x, z, which way she faces]), and the game's start: asleep, the dream, then morning
       beds: Object.fromEntries(Object.entries(beds).map(([who, b]) => [who, [...S.at([b.x - b.side * LIE.feet, b.z]), -b.side * Math.PI / 2]])), bedY: 0, lie: LIE.lift,
       sleep(who) { lit = false; beds[who].sleep(); theDream.start(() => { if (S.quest.stage === 'dream') S.quest.stage = 'zoek'; S.morning(); lit = false; }); },
