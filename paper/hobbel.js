@@ -69,7 +69,7 @@ export function rocker(S0, x, z, wait, name = 'hobbel') {
     },
     step(dt, inp) {
       t += dt;
-      { const u = S0.uni(); if (u && !u.away && mode !== 'off') {   // her unicorn trots to its spot beside the rocking unicorn and watches
+      { const u = S0.uni; if (u && !u.away && mode !== 'off') {   // her unicorn trots to its spot beside the rocking unicorn and watches
           u.busy = true; const dx = ux - u.x, dz = uz - u.z, d = Math.hypot(dx, dz), s = Math.min(d, 2.4 * dt);
           if (d > .05) { u.x += dx / d * s; u.z += dz / d * s; u.walking = true; u.face = Math.sign(dx) || u.face; } else { u.walking = false; u.face = -1; } } }
       if (mode === 'on') {   // a hop up onto the saddle
@@ -94,7 +94,7 @@ export function rocker(S0, x, z, wait, name = 'hobbel') {
       }
       if (mode === 'off') {   // a hop down in front of it
         const k = Math.min(1, t / .3); girl.x = from[0] + (wx + .1 - from[0]) * k; girl.z = wz + .04 + .62 * k; girl.lift = from[1] * (1 - k) + Math.sin(k * Math.PI) * .25; girl.lean = 0; girl.poseName = null;
-        if (k >= 1) { girl.lift = 0; sfx.thud(); mode = null; const u = S0.uni(); if (u) u.busy = false; S0.stopPlay(); }
+        if (k >= 1) { girl.lift = 0; sfx.thud(); mode = null; const u = S0.uni; if (u) u.busy = false; S0.stopPlay(); }
       }
     },
   };
