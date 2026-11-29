@@ -4,10 +4,10 @@
 // doesnt feel magical ... when looking up the sky its not clear at all what we are looking for/at"). On the meadow hill's top:
 //   the nest     a round nest of twigs and hay. While the egg hops behind her it glows softly and sparkles now and then (the
 //                way to it is in the world, not in words). A tap with the egg behind her: she walks up, and the egg hops in
-//   the sun      by day, with the egg in the nest, a big paper sun with a face hangs on its thread just behind the hill's top,
-//                close, so it is as sharp as she is, bobbing a little. Each tap puts it further to bed: the first and it
-//                yawns, the second and its eyes close, the third and a paper cloud tucks it in like a blanket and down it
-//                goes behind the hill, with sleepy stars: evening. (However night comes, with the sky button too: an egg in
+//   the sun      by day, with the egg in the nest, a big paper sun with a face hangs on its thread out over the sea beyond the
+//                hill's top, bobbing a little. Each tap puts it further to bed: the first and it
+//                yawns, the second and its eyes close, the third and down it goes, slowly, into the sea out behind the hill
+//                (Oscar: it should set in the sea, not in the land behind the hill), with sleepy stars: evening. (However night comes, with the sky button too: an egg in
 //                the nest at night hatches, if she is near)
 //   hatching     slow, a little magic: fireflies come out of the grass and circle the nest, a music box plays, the egg glows
 //                in slow beats like a heart, rocks once, twice, three times, cracks with light shining out of the crack,
@@ -35,7 +35,7 @@ export function nest(S, x, y, z) {
   const NEST_Y = y + .1;
 
   // the sun: a paper sun with a face on its thread, close behind the hill's top; and the cloud that tucks it in
-  const SUN = [x + 1.9, y + 2.0, z - 2.3], sunG = new THREE.Group(); sunG.position.set(...SUN); sunG.userData.live = true; sunG.visible = false; S.root.add(sunG);
+  const SUN = [x + 1.9, y + 1.8, z - 8.6], DROP = 5.6, sunG = new THREE.Group(); sunG.position.set(...SUN); sunG.userData.live = true; sunG.visible = false; sunG.scale.setScalar(1.2); S.root.add(sunG);   // (out over the water, past the land behind the hill, so it sets in the sea: a little bigger, as it is further off)
   const body = new THREE.Group(); sunG.add(body);
   const lit = (c, k = .5) => paper(c, { side: THREE.DoubleSide, extra: { emissive: c, emissiveIntensity: k } }), dark = paper('#7a4e33');
   body.add(card(sunPts(.95, 14), .06, lit('#f2b94e', .55), whiteEdge));
@@ -75,7 +75,7 @@ export function nest(S, x, y, z) {
     if (!inNest || hatching >= 0 || sunTo >= 1 || sunIn < .9) { sunG.userData.wob = 1; sfx.peep(); return; }
     taps++; sunTo = Math.min(1, sunTo + 1 / 3); sunG.userData.wob = 1; face(taps);
     if (taps === 1) sfx.yawn ? sfx.yawn() : sfx.peep(); else sfx.swish(1);
-    if (sunTo >= 1) { blanket.visible = true; blanket.position.y = -2.2; sfx.chime(); setTimeout(() => S.night(), 2600); downAt = 0; }
+    if (sunTo >= 1) { sfx.chime(); setTimeout(() => S.night(), 2600); downAt = 0; }
   }, 'zon');
 
   return {
@@ -95,8 +95,9 @@ export function nest(S, x, y, z) {
       { const want = sunTo >= 1 ? 1 : sunTo * .4, sp = sunTo >= 1 ? .28 : .35; sunK += Math.sign(want - sunK) * Math.min(Math.abs(want - sunK), dt * sp); }
       const sunUp = inNest && hatching < 0 && (eve < .6 || sunK > .02);
       sunIn = sunUp ? Math.min(1, sunIn + dt / 2.6) : 0;   // (when the egg goes into the nest it is lowered in from above on its thread, slowly)
+      if (sunUp && Math.hypot(girl.x - wx, girl.z - wz) < 9) S.lens({ range: 3.6 });   // (it hangs far out over the sea: the sharp part reaches out to it while it is there)
       sunG.visible = sunUp; if (sunUp) { const [sx, sy, sz] = SUN, w = sunG.userData.wob || 0; sunG.userData.wob = Math.max(0, w - dt * 2);
-        sunG.position.set(sx, lerp(sy + 5, sy, ease(sunIn)) - 3.2 * ease(Math.min(1, sunK)) + Math.sin(time * 1.6) * .05, sz); body.scale.setScalar(1 + w * .08); body.rotation.z = Math.sin(w * 14) * .12 * w + Math.sin(time * 1.1) * .04;
+        sunG.position.set(sx, lerp(sy + 5, sy, ease(sunIn)) - DROP * ease(Math.min(1, sunK)) + Math.sin(time * 1.6) * .05, sz); body.scale.setScalar(1 + w * .08); body.rotation.z = Math.sin(w * 14) * .12 * w + Math.sin(time * 1.1) * .04;
         if (blanket.visible) blanket.position.y = Math.min(-.05, blanket.position.y + dt * 1.6);
         if (sunTo >= 1 && Math.floor(time * 1.5) !== Math.floor((time - dt) * 1.5)) S.confetti(sunG.position.x + S.root.position.x * 0 + (wx - x), sunG.position.y + .9, sunG.position.z + (wz - z), ['#bfd6ee', '#fbf7ee'], 1, S.starGeo, .5); }
       // night (the sun put to bed, or the sky button), and she is near: the egg in the nest hatches

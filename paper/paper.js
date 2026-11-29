@@ -142,7 +142,7 @@ const world = { ms: 0 };
 const SHOT_KEYS = ['ax', 'az', 'fx', 'fy', 'fz', 'lag', 'span', 'tall', 'rise', 'riseTall', 'yaw', 'dof', 'range', 'ly', 'min'];
 const SHOT_DEF = { ax: 0, az: 0, fx: 1, fy: .5, fz: 1, lag: 1, span: 14, tall: 8, rise: .28, riseTall: .5, yaw: 0, dof: 1, range: 1, ly: 0, min: 8, pad: .8, play: true };
 const SHOT0 = { ...SHOT_DEF, name: 'eiland', fx: .7, fz: .6, lag: .8, span: 12.5, tall: 7.5 };   // the test island's, and the look it was approved with
-let shot = SHOT0, camYaw = 0, shotChanges = 0;
+let shot = SHOT0, camYaw = 0, shotChanges = 0, lens = null;   // (lens: a set's wish for this frame only, S.lens: say a deeper sharp part while something far off matters)
 const cam = { ...SHOT0 };   // what the camera is doing right now: on its way to `shot`
 const inZone = (s, x, z, pad = 0) => !s.zone || (x > s.zone[0] - pad && x < s.zone[2] + pad && z > s.zone[1] - pad && z < s.zone[3] + pad);
 function shotFor(x, z) {
@@ -295,6 +295,7 @@ function buildSet(def) {
     door: (name, zone, stand, dir, any = false, arrive = null, y = null) => { s.doors.push({ name, zone: [zone[0] + ox, zone[1] + oz, zone[2] + ox, zone[3] + oz], stand: W(stand), dir, any, arrive, y }); },   // (`y`: only at that height: the top of the spiral stair)   // (`arrive`: what happens when she comes out of this door: the treehouse puts her on its ladder)   // (`any`: being in the zone is enough, whichever way she came: a way in through water)
     through: name => { const d = s.doors.find(q => q.name === name); if (d) goThrough(d); },
     cut: () => { camCut = true; },
+    lens: o => { lens = o; },   // for this frame: shot keys laid over the shot (the meadow's sun out over the sea, sharp while it hangs there)
     night: () => { eveTarget = 1; skyIcon(true); },   // evening falls (the castle's feast: late, and sleepy)
     ending: () => goHome(),   // the end of the story: the unicorn flies the sleeping girls home to bed, and they dream of an egg again
     // an island under the sea (the rainbow island, until she has rowed through all seven rings: set-regenboog.js). Sunk, it has
@@ -1774,7 +1775,8 @@ function frame(now) {
   // camera: a still diorama shot that leans a little towards her
   { const next = shotFor(girl.x, girl.z); if (next !== shot) { shot = next; shotChanges++; }
     const FLY = flight.alt > .2 ? { span: 22, tall: 14, rise: .42, riseTall: .58, ly: flight.alt * .85, dof: .3, range: 4, fx: 1, fz: 1, lag: 1, yaw: 0 } : null;
-    const want = playing && playing.shot ? { ...shot, ...playing.shot } : FLY ? { ...shot, ...FLY } : shot, k = camCut ? 1 : 1 - Math.exp(-dt * (playing && playing.shot ? playing.rate || .9 : FLY ? 1.2 : 1.7)); for (const n of SHOT_KEYS) cam[n] += (want[n] - cam[n]) * k;   // (a toy may bring its own way of looking: the balloon pulls the camera far back)
+    const base = lens ? { ...shot, ...lens } : shot; lens = null;
+    const want = playing && playing.shot ? { ...base, ...playing.shot } : FLY ? { ...base, ...FLY } : base, k = camCut ? 1 : 1 - Math.exp(-dt * (playing && playing.shot ? playing.rate || .9 : FLY ? 1.2 : 1.7)); for (const n of SHOT_KEYS) cam[n] += (want[n] - cam[n]) * k;   // (a toy may bring its own way of looking: the balloon pulls the camera far back)
     const vw = portrait ? cam.tall : cam.span, tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
     camDist = clamp(vw / 2 / tanH, cam.min, 110); camH = camDist * (portrait ? cam.riseTall : cam.rise);
     { const far = Math.max(0, camDist - 45); scene.fog.near = 30 + far * 1.6; scene.fog.far = 95 + far * 3; const cf = 140 + far * 3; if (Math.abs(camera.far - cf) > 1) { camera.far = cf; camera.updateProjectionMatrix(); post.uniforms.far.value = cf; } }   // from far back, the haze and the end of the picture move back too
