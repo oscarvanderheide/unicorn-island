@@ -23,6 +23,7 @@ import { summit, wingWish } from './mountain.js';
 import { befriend } from './companion.js';
 import { scatter, goldGrass } from './flora.js';
 import { weiLand, BACK } from './lands.js';
+import { giant } from './giant.js';
 
 const H_SAND = -.32, H_GRASS = 0, H_HILL = .48, H_TOP = .96;
 const COL = { path: '#e6e1d6', rock: '#bdb6c9', rock2: '#cbc5d6', water: '#7fbcc0', foam: '#f6efe2', fall: '#bfe3ea', stone: '#d9d2c4' };
@@ -103,6 +104,7 @@ export default {
     const folk = { bakker: baker(S, 4.75, -4.35), schilder: painter(S, 15.9, -3.9), fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, -8.2, -3.5, { sound: () => S.sfx.song('jacques', 'flute'), play: [0, 1], rest: 2, end: 3, from: [.45, .98], loop: 5.0, guests: () => [herd.schaap, herd.schaap2, herd.lam, ...meadowFolk()] }) };   // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
     const herd = { schaap: sheep(S, 5.2, 5.1), schaap2: sheep(S, 7.5, 5.9, 'schaap2'), lam: befriend(S, lamb(S, 6.5, 4.4), { hop: 2.2, speed: 2.6, hello: () => S.sfx.peep() }),   /* the meadow's companion: it bounds along after her (companion.js) */ otter: otter(S, 21.6, -1.75, [[21.6, -1.75], [25.6, -1.9], [21.6, -4.3]], null)   /* (it no longer brings up the snorkel: that lies in the beach's treasure now) */ };   // critters2.js
     herd.schaap2.f.face = -1;
+    herd.reus = giant(S, 18.0, H_GRASS, 6.0);   // the old giant asleep in the grass on the south shore (giant.js)
     for (const [cx, cz] of [[-6.0, -5.2], [8.0, 6.6], [28.0, -2.0], [-1.2, 8.6]]) S.coinAt(cx, cz);   // coins lying about: on the hill's top, by the sheep, at the far end, in the south
     // the nest on the hill's top where the egg hatches, once the sun is put to bed (hatch.js); the castle's keep is far off to the east
     herd.nest = nest(S, -5.2, H_TOP, -6.1);
@@ -202,7 +204,7 @@ export default {
         { name: 'waterval', zone: [18.4, -6.2, 29.2, -.5], span: 12.5, rise: .4 },                  // at the pool: looking down on the stones
         { name: 'wei', span: 15, tall: 8.5, rise: .3 },
       ],
-      spots: { ballon: [10.6, 3.3, -5.0], vlieger: [-6.4, H_TOP + .3, -6.5] },
+      spots: { ...herd.reus.spots, ballon: [10.6, 3.3, -5.0], vlieger: [-6.4, H_TOP + .3, -6.5] },
       places: { trampoline: [-5.4, 6.2], cows: [9.2, -.6], goat: [-3.6, -3.4], start: [W[0] + 1.4, W[1]], cross: [X[0], X[1]], hill: [-4.6, -3.4], top: [-6.4, -5.6], balloon: [11.6, -4.3], bakery: [3.2, -4.3], pool: [19.4, -2.2], far: [28.4, -2.6], south: [-.5, 9.1], sheep: [6.3, 6.4], fall: [23.5, -4.1] },
     };
   },

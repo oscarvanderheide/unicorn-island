@@ -300,6 +300,8 @@ function buildSet(def) {
     door: (name, zone, stand, dir, any = false, arrive = null, y = null, ok = null) => { s.doors.push({ name, zone: [zone[0] + ox, zone[1] + oz, zone[2] + ox, zone[3] + oz], stand: W(stand), dir, any, arrive, y, ok }); },   // (`y`: only at that height: the top of the spiral stair)   // (`arrive`: what happens when she comes out of this door: the treehouse puts her on its ladder)   // (`any`: being in the zone is enough, whichever way she came: a way in through water)
     through: name => { const d = s.doors.find(q => q.name === name); if (d) goThrough(d); },
     cut: () => { camCut = true; },
+    dip: (then, secs = .7) => dip(then, secs),   // the picture dips to dark over `secs`, `then` runs in the dark (and the camera jumps there), and it comes back over `secs`
+    fadeIn: (secs = .8) => dip(null, secs, true),   // (from dark at once: a door's swap that should come up slowly)
     lens: o => { lens = o; },
     nudgeSky: () => { nudge = true; },   // for this frame: the day/night button wiggles now and then (the mountain's top by day: night is what is wanted)   // for this frame: shot keys laid over the shot (the meadow's sun out over the sea, sharp while it hangs there)
     night: () => { eveTarget = 1; skyIcon(true); },   // evening falls (the castle's feast: late, and sleepy)
@@ -642,6 +644,10 @@ const sfx = {
   song: (name, inst) => playSong(name, inst),
   whirr() { noise(.7, .035, 2600); tone(1200, .5, 'triangle', .012, .7, 22); },
   click() { tone(900, .04, 'square', .04, .7); },
+  /* the meadow's sleeping giant (giant.js): a slow soft snore, a big sneeze, a giggle in his sleep */
+  snore() { tone(90, 1.1, 'sawtooth', .025, 1.15, 4); noise(1.0, .02, 300); },
+  sneeze() { tone(520, .25, 'triangle', .05, 1.4); setTimeout(() => { noise(.45, .12, 2200); tone(300, .4, 'sawtooth', .05, .45); }, 260); },
+  giggle() { [0, 90, 180].forEach((d, i) => setTimeout(() => tone(330 + i * 60, .1, 'triangle', .05, 1.3), d)); },
   squawk() { tone(880, .14, 'square', .035, 1.35); setTimeout(() => tone(700, .16, 'square', .03, .75), 130); },
   /** somebody says hello: two soft voiced notes */
   hello() { tone(294, .26, 'triangle', .045, 1.18, 5); setTimeout(() => tone(370, .36, 'triangle', .045, .92, 5), 190); },
@@ -935,7 +941,7 @@ function goHome() {
     const pair = [[mama, stand], [uni, [stand[0] - side * .15, stand[1] + .75]]];
     standOn(home); lie(); uni.away = false; uni.g.visible = true; mama.g.visible = true; uni.become(FIGS.babyWings);
     for (const [u, p] of pair) { u.busy = true; [u.x, u.z] = p; u.y = by; u.floatY = undefined; u.face = -side; u.view = 'side'; }
-    camCut = true; fadeEl.style.opacity = 0;
+    camCut = true; fadeEl.style.opacity = 0; setTimeout(() => { fadeEl.style.transition = FADE0; }, 1300);   // (and the doors' quick fade back after)
     const scene = { mama: true, t: 0, look: [(b[0] + mid[0]) / 2, b[1] + .4], rate: .5, shot: { span: 7.4, tall: 5.4, rise: .3, riseTall: .44, ly: .6, fx: 1, fz: 1, lag: 1 }, step(dt) {
       const t = scene.t += dt; lie();
       if (t < 4.6) { for (const [u] of pair) { u.face = -side; u.view = 'side'; } if (t > 2 && t - dt <= 2) { mama.lean = -side * .12; mama.hopV = .8; } if (t > 2.5 && t - dt <= 2.5) { uni.hopV = 1.6; sfx.neigh(); } if (t > 2.8) mama.lean *= Math.exp(-dt * 3); }   // (mama bends her head to her a moment; the baby gives a little hop)
@@ -1146,7 +1152,16 @@ let steerTo = null;   // where she steers a toy to (the boat): a tap on the wate
 let barsOn = false;
 function filmBars(on) { if (on === barsOn) return; barsOn = on; document.body.classList.toggle('cinema', on); }
 const fadeEl = document.body.appendChild(document.createElement('div'));
-fadeEl.style.cssText = 'position:fixed;inset:0;background:#2c2226;opacity:0;pointer-events:none;z-index:4;transition:opacity .13s linear';
+const FADE0 = 'opacity .13s linear';
+let dipT = 0;
+/** a slow dip to dark and back (a door's own fade is quick): `then` in the dark, the camera jumping there; from dark at once with `now` */
+function dip(then, secs, now = false) {
+  const id = ++dipT, up = () => { if (id !== dipT) return; camCut = true; fadeEl.style.transition = `opacity ${secs}s linear`; fadeEl.style.opacity = 0; setTimeout(() => { if (id === dipT) fadeEl.style.transition = FADE0; }, secs * 1000 + 60); };
+  if (now) { fadeEl.style.transition = 'none'; fadeEl.style.opacity = 1; void fadeEl.offsetWidth; requestAnimationFrame(up); return; }
+  fadeEl.style.transition = `opacity ${secs}s linear`; fadeEl.style.opacity = 1;
+  setTimeout(() => { if (id !== dipT) return; if (then) then(); camCut = true; setTimeout(up, 280); }, secs * 1000 + 40);
+}
+fadeEl.style.cssText = 'position:fixed;inset:0;background:#2c2226;opacity:0;pointer-events:none;z-index:4;transition:' + FADE0 + ';';
 function goThrough(d) { if (ride.on) dismount(true); const twin = sets.flatMap(q => q.doors).find(q => q.name === d.name && q !== d); if (!twin || through) return; through = { twin, t: 0, done: false }; fadeEl.style.opacity = 1; sfx.door(1); }
 function stepDoors(dt) {
   if (through) {

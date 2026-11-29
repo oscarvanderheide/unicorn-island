@@ -1,0 +1,22 @@
+// A memorable character for the meadow, the beach and the candy island (Oscar, 2026-11-30): the sleeping giant, Captain
+// Ko on his stuck ship, the giant gummy bear in the lemonade.   SERVE=8766 node cdp.mjs tests/t-paper-characters.mjs   ONLY=giant|captain|gummy
+export default async function (t) {
+  const port = process.env.SERVE || 8765, only = process.env.ONLY || '', fs = await import('node:fs'); fs.mkdirSync('tmp-shots', { recursive: true });
+  const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
+  const LAND = { width: 750, height: 313, deviceScaleFactor: 2, mobile: true };
+  const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { const v = await t.ev(expr); if (typeof v === 'string' && v.startsWith('ERR')) { console.log('FAIL the page threw: ' + v); return false; } if (v) return true; await t.sleep(50); } return false; };
+  const clickOn = async name => { const [sx, sy] = await t.ev(`__p.screen('${name}')`); await t.click(sx, sy); };
+  const open = async set => { await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/paper/?set=${set}`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(2500); };
+  const toy = n => t.ev(`__p.toy('${n}')`);
+  const errs = () => t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 3);
+
+  if (!only || only === 'giant') {
+    await open('wei');
+    const g = await t.ev(`(() => { const f = __p.dbg.figures.find(f => f.name === 'reus'); return [f.x, f.z]; })()`);
+    await t.ev(`__p.placeAt(${g[0] - 1.2}, ${g[1] + 1.6})`); await t.sleep(3000); await t.shot('tmp-shots/ch-giant-0-land.png');
+    await clickOn('reusneus'); ok(await until(`__p.toy('reus').sneezes === 1`, 3), 'a tap on his nose'); await t.sleep(1150); await t.shot('tmp-shots/ch-giant-1-sneeze-land.png');
+    await t.sleep(1500); await clickOn('reusbuik'); ok(await until(`__p.toy('reus').bird`, 3), 'a tap on his belly: it rumbles and the bird pops out of his beard'); await t.sleep(900); await t.shot('tmp-shots/ch-giant-2-bird-land.png');
+    await t.sleep(3500); await clickOn('reustenen'); ok(await until(`__p.toy('reus').giggles === 1`, 3), 'a tap on his toes: he giggles'); await t.sleep(400); await t.shot('tmp-shots/ch-giant-3-giggle-land.png');
+    console.log('errors', JSON.stringify(errs()));
+  }
+}
