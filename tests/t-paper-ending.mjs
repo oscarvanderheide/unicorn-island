@@ -7,6 +7,11 @@ export default async function (t) {
   const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { const v = await t.ev(expr); if (typeof v === 'string' && v.startsWith('ERR')) { console.log('FAIL the page threw: ' + v); return false; } if (v) return true; await t.sleep(50); } return false; };
   const point = async name => { await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/paper/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     await t.ev(`__p.storyPoint(${JSON.stringify(name)})`); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500); };
+  if (!only || only === 'view') {   // the view from the top, then a dip back to her, the camera rising from close by her to the stars
+    await point('The tower top: the stars, and mama comes'); await t.ev(`__p.toyDo('toren', 'view')`); await t.sleep(1500); await t.shot('tmp-shots/e-view-land.png');
+    await t.sleep(6600); await t.shot('tmp-shots/e-view-dark-land.png'); await t.sleep(1600); await t.shot('tmp-shots/e-view-close-land.png'); await t.sleep(3000); await t.shot('tmp-shots/e-view-sky-land.png');
+    ok(await t.ev(`!__p.info().playing`), 'and she is free to draw the stars');
+  }
   if (!only || only === 'tower') {
     await point('The tower top: the stars, and mama comes'); ok(await t.ev(`__p.info().set === 'kasteeltoren'`), 'at the top of the tower');
     await t.ev(`(() => { const v = __p.toy('toren'); return v; })()`);
@@ -19,7 +24,12 @@ export default async function (t) {
     await t.sleep(2200); await t.shot('tmp-shots/e-climb-land.png');
     await t.sleep(1600); await t.shot('tmp-shots/e-takeoff-land.png');
     ok(await until(`__p.info().set === 'kasteelzaal'`, 8), 'and down to the hall'); await t.sleep(3000); await t.shot('tmp-shots/e-unfold-land.png');
-    await t.sleep(12000); await t.shot('tmp-shots/e-feast-land.png');
+    await t.sleep(6000); await t.shot('tmp-shots/e-unfold2-land.png');
+    ok(await until(`__p.toy('zaal').feast`, 12), 'the feast: a moment at the table'); await t.sleep(3200); await t.shot('tmp-shots/e-feast-land.png');
+    ok(await until(`__p.toy('zaal').dancing`, 8), 'and the dance starts by itself'); await t.sleep(5000); await t.shot('tmp-shots/e-dance-movie-land.png');
+    ok(await until(`__p.toy('zaal').sleepy`, 20), 'one dance, and it gets sleepy'); await t.sleep(6000); await t.shot('tmp-shots/e-sleep-movie-land.png');
+    ok(await until(`__p.info().set !== 'kasteelzaal'`, 20), 'and home they fly, nobody touching anything'); await t.sleep(5000); await t.shot('tmp-shots/e-flight-movie-land.png');
+    ok(await until(`__p.info().set === 'huis'`, 30), 'home');
   }
   if (!only || only === 'sleep') {
     await point('The feast: the music box for the dance'); ok(await t.ev(`__p.info().set === 'kasteelzaal'`), 'in the hall at the feast'); await t.sleep(1500); await t.shot('tmp-shots/e-feast2-land.png');

@@ -9,6 +9,10 @@
 //                the baby's mama, the grown unicorn, wings beating: she glides down and lands on the tower beside her baby, who
 //                runs to her; hearts. Her sister comes up the stair after them; the girls climb on, one on each unicorn, and they
 //                fly down off the tower to the hall below, which wakes up for the feast (set-kasteelzaal.js)
+//                (Oscar, 2026-11-30: "very quickly already we just weirdly instantly transition to feast room. feels buggy"): the
+//                reunion takes its time (the baby hopping at her side), and the picture dips slowly to dark as they fly off
+//   view         first time up: the island from the top, then a dip to dark (not a jump) and the camera rises from close by
+//                her to the whole sky. The tower's shot shows her and the baby on the floor under the stars (landscape too)
 //   out          walking down off the front: down the stairs to the hall
 import { THREE, paper, slab, card, circlePts, PAPER, edgeMat, whiteEdge } from './kit.js';
 import { cutout, FIGS } from './figures.js';
@@ -62,18 +66,26 @@ export default {
     const magic = { look: S.at([0, SKY_Z + 1.5]), rate: .5, shot: { span: 14.5, tall: 11, rise: .1, riseTall: .16, ly: 3.2, dof: .2, range: 6, fx: 1, fz: 1, lag: 1 }, step() { } };
     // mama's coming: the camera follows her down, then holds the two of them close; it is the stage's, so mama shows while it plays
     const meet = { mama: true, look: S.at([0, 0]), rate: .9, shot: { span: 9, tall: 6.6, rise: .14, riseTall: .22, ly: 1.6, dof: .5, range: 3, fx: 1, fz: 1, lag: 1 }, step() { } };
+    const ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k;
     const LAND = [1.25, -.55], BABY = [-.15, -.35], HATCH = [0, R - .75];
     let mt = -1, cycle = S.gear.cycle || 0;   // mama's moment: -1 not yet, then the time since she stepped out of the picture; the story round
-    const look = { span: 13.5, tall: 10.8, rise: .1, riseTall: .16, ly: 2.9, dof: .25, range: 5 };   // (wide and looking up: the whole picture in the sky shows)
+    const look = { span: 16.5, tall: 10.8, rise: .1, riseTall: .16, ly: 2.15, dof: .25, range: 5 };   // (wide and looking up: the whole picture in the sky shows)
     /* the view (Oscar: "when at the top, we should have a nice view of the island"): the first time up here each story round,
        before the stars, the camera looks out from the top of the castle over its garden, the mountains round it and the sea,
        turning slowly; then back to her, and night falls */
     const view = { t: 0, look: [0, 0], rate: .6, shot: { span: 25, tall: 16, rise: .62, riseTall: .78, yaw: Math.PI - .45, ly: 0, dof: .08, range: 12, fx: 1, fz: 1, lag: 1 }, step(dt, inp) {
       const t = view.t += dt, k = Math.min(1, t / 7); view.shot.yaw = Math.PI - .45 + k * .9; view.shot.span = 24 - k * 3;
-      if (t > 7.5 || (t > 1.5 && (inp.act || inp.x || inp.y))) { S.cut(); S.stopPlay(); } } };
-    const startView = () => { const m = S.middle('kasteel'); if (!m || S.coins.had('toren-uitzicht')) return; S.coins.had('toren-uitzicht', true); view.t = 0; view.look = [m[0], m[1] + 2.6]; S.play(view); S.cut(); sfx.swish(2); };
+      if (!view.back && (t > 7.5 || (t > 1.5 && (inp.act || inp.x || inp.y)))) { view.back = true; S.dip(() => { S.play(rise); rise.t = 0; }, .7); } } };   // (Oscar: "all of a sudden we're out on top": a dip to dark between the two, not a jump)
+    /* back on top: the camera starts close by her and her baby and rises slowly back until the whole sky shows, the first star
+       shining in it. It ends where the tower's own shot is, so nothing jumps when it lets go */
+    const rise = { t: 0, look: [0, 0], rate: 8, shot: { ...look }, step(dt, inp) {
+      const t = rise.t += dt, k = ease(Math.min(1, t / 3.4)); rise.look = [girl.x, girl.z];
+      Object.assign(rise.shot, { span: lerp(5.6, look.span, k), tall: lerp(4.4, look.tall, k), ly: lerp(.35, look.ly, k), rise: lerp(.2, look.rise, k), riseTall: lerp(.28, look.riseTall, k), dof: lerp(.8, look.dof, k), range: lerp(2, look.range, k) });
+      if (uni && t < .1) { uni.face = 1; uni.hopV = 1.6; }
+      if (t > 3.6 || (t > 1 && (inp.act || inp.x || inp.y))) S.stopPlay(); } };
+    const startView = () => { const m = S.middle('kasteel'); if (!m || S.coins.had('toren-uitzicht')) return; S.coins.had('toren-uitzicht', true); view.t = 0; view.back = false; view.look = [m[0], m[1] + 2.6]; S.play(view); S.fadeIn(.9); sfx.swish(2); };
 
-    const mama = S.mama(), zus = S.zus(), ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k;
+    const mama = S.mama(), zus = S.zus();
     const sky0 = () => { const [x, z] = S.at([CX0 - .2, SKY_Z + .6]); return [x, CY0 + .2, z]; };
     function stepMama(dt, time) {
       const was = mt; mt += dt; const t = mt, [lx, lz] = S.at(LAND), [bx, bz] = S.at(BABY), [hx, hz] = S.at(HATCH);
@@ -85,33 +97,35 @@ export default {
         meet.look = [lerp(x0, (lx + bx) / 2, k), lerp(z0 + 1.5, (lz + bz) / 2, k)]; meet.shot.ly = lerp(3.4, 1.0, k); meet.shot.span = lerp(13, 6.8, k); meet.shot.tall = lerp(10, 5, k);
         if (Math.floor(t * 4) !== Math.floor((t - dt) * 4)) S.confetti(mama.x - mama.face * .8, mama.lift + 1.0, mama.z, ['#fff3c4', '#e2d8f4', '#f4a6c4'], 3, S.starGeo, .9);
         if (uni) { uni.view = 'side'; uni.face = Math.sign(mama.x - uni.x) || 1; if (Math.floor(t * 1.4) !== Math.floor((t - dt) * 1.4)) { uni.hopV = 2.4; sfx.neigh(); } } }
-      else if (t < 12.5) { mama.flapping = false; mama.lift = 0; mama.x = lx; mama.z = lz; mama.floatY = undefined; mama.face = t < 10 ? -1 : 1; mama.view = 'side'; }
+      else if (t < 13.6) { mama.flapping = false; mama.lift = 0; mama.x = lx; mama.z = lz; mama.floatY = undefined; mama.face = t < 11.6 ? -1 : 1; mama.view = 'side'; }
       if (was < 4.2 && t >= 4.2) { mama.hopV = 1.6; sfx.thud(); sfx.neigh(); S.confetti(lx, .2, lz + .1, ['#fff3c4', '#e2d8f4', '#bba6ea'], 16, S.starGeo, 2.2); girl.face = 1; }
-      if (t >= 4.4 && t < 10) { const [sx, sz] = S.at([-1.55, .35]), d = Math.hypot(sx - girl.x, sz - girl.z); if (d > .05) { const st = Math.min(d, 1.6 * dt); girl.dirX = (sx - girl.x) / d; girl.dirZ = (sz - girl.z) / d; girl.x += girl.dirX * st; girl.z += girl.dirZ * st; girl.walking = true; } else { girl.walking = false; girl.face = 1; girl.view = 'side'; } }
+      if (t >= 4.4 && t < 12) { const [sx, sz] = S.at([-1.55, .35]), d = Math.hypot(sx - girl.x, sz - girl.z); if (d > .05) { const st = Math.min(d, 1.6 * dt); girl.dirX = (sx - girl.x) / d; girl.dirZ = (sz - girl.z) / d; girl.x += girl.dirX * st; girl.z += girl.dirZ * st; girl.walking = true; } else { girl.walking = false; girl.face = 1; girl.view = 'side'; } }
       // her baby runs to her; they nuzzle; hearts
-      if (uni && t >= 4.2 && t < 12.5) { const d = Math.hypot(bx - uni.x, bz - uni.z); if (d > .05) { const st = Math.min(d, 2.6 * dt); uni.x += (bx - uni.x) / d * st; uni.z += (bz - uni.z) / d * st; uni.strolling = true; uni.face = 1; } else { uni.strolling = false; uni.face = 1; } }
-      if (t > 5.6 && t < 8.6) { mama.lean = Math.min(.16, (t - 5.6) * .3); if (uni) uni.lean = -Math.min(.1, (t - 5.6) * .2); } else if (t >= 8.6 && t < 12.5) { mama.lean *= Math.exp(-dt * 3); if (uni) uni.lean *= Math.exp(-dt * 3); }
+      if (uni && t >= 4.2 && t < 13.6) { const d = Math.hypot(bx - uni.x, bz - uni.z); if (d > .05) { const st = Math.min(d, 2.6 * dt); uni.x += (bx - uni.x) / d * st; uni.z += (bz - uni.z) / d * st; uni.strolling = true; uni.face = 1; } else { uni.strolling = false; uni.face = 1; } }
+      if (t > 5.6 && t < 10.4) { mama.lean = Math.min(.16, (t - 5.6) * .3); if (uni) uni.lean = -Math.min(.1, (t - 5.6) * .2); } else if (t >= 10.4 && t < 13.6) { mama.lean *= Math.exp(-dt * 3); if (uni) uni.lean *= Math.exp(-dt * 3); }
       if (was < 5.8 && t >= 5.8) { sfx.chime(); if (uni) uni.hopV = 2.8; }
-      if (t > 5.8 && t < 8.4 && Math.floor(t * 3) !== Math.floor((t - dt) * 3)) S.confetti((lx + bx) / 2, 1.5, (lz + bz) / 2 + .1, ['#f4a6c4', '#e98f8f', '#f8dde4'], 3, S.heartGeo || S.starGeo, 1.2);
-      if (t > 4.2 && t < 12.5) { meet.look = [(lx + bx) / 2 - .2, (lz + bz) / 2 + .2]; const k = Math.min(1, (t - 4.2) / 2); meet.shot.span = lerp(6.8, 6.0, k); meet.shot.ly = .9; }
+      if (t > 5.8 && t < 10.2 && Math.floor(t * 3) !== Math.floor((t - dt) * 3)) S.confetti((lx + bx) / 2, 1.5, (lz + bz) / 2 + .1, ['#f4a6c4', '#e98f8f', '#f8dde4'], 3, S.heartGeo || S.starGeo, 1.2);
+      // and she is so happy: little hops at her mama's side, a neigh now and then, mama bending down to her
+      if (uni && t > 6.6 && t < 10 && Math.floor(t / 1.1) !== Math.floor((t - dt) / 1.1)) { uni.hopV = 2 + (Math.floor(t) % 2) * .8; if (Math.floor(t / 1.1) % 2) sfx.neigh(); }
+      if (t > 4.2 && t < 13.6) { meet.look = [(lx + bx) / 2 - .2, (lz + bz) / 2 + .2]; const k = Math.min(1, (t - 4.2) / 2); meet.shot.span = lerp(6.8, 6.0, k); meet.shot.ly = .9; }
       // her sister comes up the stair after them, and runs over
-      if (zus && t >= 7.2 && t < 10) { zus.out = true; zus.dozing = false; zus.g.visible = true; zus.poseName = null; zus.lift = 0; zus.lean = 0; zus.asleep = false;
-        if (was < 7.2) { zus.x = hx; zus.z = hz; zus.y = 0; zus.hopV = 2.6; sfx.hop(); }
+      if (zus && t >= 9 && t < 12) { zus.out = true; zus.dozing = false; zus.g.visible = true; zus.poseName = null; zus.lift = 0; zus.lean = 0; zus.asleep = false;
+        if (was < 9) { zus.x = hx; zus.z = hz; zus.y = 0; zus.hopV = 2.6; sfx.hop(); }
         const [tx, tz] = S.at([LAND[0] + .95, LAND[1] + .75]), d = Math.hypot(tx - zus.x, tz - zus.z);
         if (d > .05) { const st = Math.min(d, 1.8 * dt); zus.dirX = (tx - zus.x) / d; zus.dirZ = (tz - zus.z) / d; zus.x += zus.dirX * st; zus.z += zus.dirZ * st; zus.walking = true; } else { zus.walking = false; zus.view = 'front'; } }
       // up they climb, one on each unicorn
       const ride = (f, u) => { const st = S.seat(u); f.x = u.x - u.face * st[3]; f.z = u.z + .06; f.floatY = f.y = 0; f.lift = (u.lift || 0) + st[0]; f.poseName = 'ride'; f.view = 'side'; f.face = u.face; f.walking = false; };
-      if (was < 10 && t >= 10) { girl.hopV = 2.6; if (zus) zus.hopV = 2.6; sfx.hop(); }
+      if (was < 12 && t >= 12) { girl.hopV = 2.6; if (zus) zus.hopV = 2.6; sfx.hop(); }
       // and off they fly, over the battlements at the front, down to the hall
-      if (t >= 12.5 && t < 15.2) { const k = ease(Math.min(1, (t - 12.5) / 2.7)); mama.flapping = true; if (uni) uni.flapping = true;
-        for (const [u, x0, z0, up] of [[mama, lx, lz, 0], uni ? [uni, bx, bz, .3] : null].filter(Boolean)) { u.x = x0 + k * 2.6; u.z = z0 + k * 1.6; u.floatY = u.y = 0; u.lift = up + k * 1.5 + Math.sin(k * Math.PI) * .5; }   // (up and away off the front of the tower: the hall is below)
+      if (t >= 13.6 && t < 17.4) { const k = ease(Math.min(1, (t - 13.6) / 3.4)); mama.flapping = true; if (uni) uni.flapping = true;
+        for (const [u, x0, z0, up] of [[mama, lx, lz, 0], uni ? [uni, bx, bz, .3] : null].filter(Boolean)) { u.x = x0 + k * 2.6; u.z = z0 + k * 1.6; u.floatY = u.y = 0; u.lift = up + k * 2.2 + Math.sin(k * Math.PI) * .5; }   // (up and away off the front of the tower: the hall is below)
         meet.shot.span = lerp(6.0, 8.5, k); meet.shot.ly = 1.2 + mama.lift * .6; meet.look = [(mama.x + (uni ? uni.x : mama.x)) / 2 - .2, (mama.z + (uni ? uni.z : mama.z)) / 2 - .9]; if (Math.floor(t * 5) !== Math.floor((t - dt) * 5)) S.confetti(mama.x - 1, mama.lift + 1, mama.z, ['#fff3c4', '#e2d8f4'], 2, S.starGeo, .8); }
-      if (was < 12.5 && t >= 12.5) { sfx.whoosh(); sfx.neigh(); }
-      if (t >= 10 && t < 15.2) { if (uni) { uni.face = 1; uni.view = 'side'; ride(girl, uni); } mama.face = 1; if (zus) ride(zus, mama); }
-      if (was < 15.2 && t >= 15.2) {   // down to the hall, which wakes up for the feast
+      if (was < 13.6 && t >= 13.6) { sfx.whoosh(); sfx.neigh(); }
+      if (t >= 12 && t < 17.4) { if (uni) { uni.face = 1; uni.view = 'side'; ride(girl, uni); } mama.face = 1; if (zus) ride(zus, mama); }
+      if (was < 15.6 && t >= 15.6) S.dip(() => {   // down to the hall, which wakes up for the feast: the picture dips to dark while they fly off, and in the hall they come flying in
         mt = -2; mama.flapping = false; mama.lift = 0; mama.lean = 0; mama.busy = false; if (uni) { uni.flapping = false; uni.lift = 0; uni.lean = 0; uni.busy = false; uni.strolling = false; }
         for (const f of [girl, zus].filter(Boolean)) { f.lift = 0; f.poseName = null; f.floatY = undefined; f.view = 'front'; f.walking = false; }
-        S.coins.had('magie', true); S.shared.unfoldNext = true; S.stopPlay(); S.through('feest'); }
+        S.coins.had('magie', true); S.shared.unfoldNext = true; S.stopPlay(); S.through('feest'); }, 1);
     }
 
     return {
