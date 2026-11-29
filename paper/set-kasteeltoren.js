@@ -100,7 +100,7 @@ export default {
         const [tx, tz] = S.at([LAND[0] + .95, LAND[1] + .75]), d = Math.hypot(tx - zus.x, tz - zus.z);
         if (d > .05) { const st = Math.min(d, 1.8 * dt); zus.dirX = (tx - zus.x) / d; zus.dirZ = (tz - zus.z) / d; zus.x += zus.dirX * st; zus.z += zus.dirZ * st; zus.walking = true; } else { zus.walking = false; zus.view = 'front'; } }
       // up they climb, one on each unicorn
-      const ride = (f, u) => { const st = S.seat(u); f.x = u.x - u.face * st[3]; f.z = u.z + .06; f.floatY = f.y = 0; f.lift = (u.lift || 0) + st[0]; f.poseName = 'sit'; f.view = 'side'; f.face = u.face; f.walking = false; };
+      const ride = (f, u) => { const st = S.seat(u); f.x = u.x - u.face * st[3]; f.z = u.z + .06; f.floatY = f.y = 0; f.lift = (u.lift || 0) + st[0]; f.poseName = 'ride'; f.view = 'side'; f.face = u.face; f.walking = false; };
       if (was < 10 && t >= 10) { girl.hopV = 2.6; if (zus) zus.hopV = 2.6; sfx.hop(); }
       // and off they fly, over the battlements at the front, down to the hall
       if (t >= 12.5 && t < 15.2) { const k = ease(Math.min(1, (t - 12.5) / 2.7)); mama.flapping = true; if (uni) uni.flapping = true;

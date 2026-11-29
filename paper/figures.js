@@ -170,12 +170,12 @@ export function drawGrownBack(g, f, wing = true, rider = false) {
 export const FIGS = {
   anna: { w: 200, h: 240, kid: 'anna', draw: kidDraw('anna', 'side'), front: kidDraw('anna', 'front'), back: kidDraw('anna', 'back'), frames: 1 + WALK, size: 1.2 },
   fenna: { w: 200, h: 276, kid: 'fenna', draw: kidDraw('fenna', 'side'), front: kidDraw('fenna', 'front'), back: kidDraw('fenna', 'back'), frames: 1 + WALK, size: 1.38 },
-  baby: { w: 220, h: 200, draw: drawBaby, front: drawBabyFront, back: drawBabyBack, frames: 1 + WALK, size: .95, wingAt: [118, 112, 128, .55], seat: [.42, .46, .36, -.05] },
+  baby: { w: 220, h: 200, draw: drawBaby, front: drawBabyFront, back: drawBabyBack, frames: 1 + WALK, size: .95, wingAt: [118, 112, 128, .55], seat: [.44, .46, .36, .12] },
   // the baby with the wings the witch brewed (she stays a baby: Oscar, "the baby unicorn can definitly carry one girl")
-  babyWings: { w: 220, h: 200, draw: (g, f) => drawBaby(g, f, true), front: (g, f) => drawBabyFront(g, f, true), back: (g, f) => drawBabyBack(g, f, true), frames: 1 + WALK, size: .95, wingAt: [118, 112, 128, .55], seat: [.42, .46, .36, -.05] },
+  babyWings: { w: 220, h: 200, draw: (g, f) => drawBaby(g, f, true), front: (g, f) => drawBabyFront(g, f, true), back: (g, f) => drawBabyBack(g, f, true), frames: 1 + WALK, size: .95, wingAt: [118, 112, 128, .55], seat: [.44, .46, .36, .12] },
   // the grown unicorn is the baby's mama (Oscar, 2026-11-28): she waits at the top of the castle's tower
   // (wingAt: where the beating wings sit, side [u, v] and front v in drawing units, and how big; seat: a rider's lift from the side, the front, the back, and how far back along her)
-  grown: { w: 280, h: 284, draw: drawGrown, front: drawGrownFront, back: drawGrownBack, frames: 1 + WALK, size: 1.75, wingAt: [168, 150, 170, 1], seat: [.8, .84, .56, .08] },
+  grown: { w: 280, h: 284, draw: drawGrown, front: drawGrownFront, back: drawGrownBack, frames: 1 + WALK, size: 1.75, wingAt: [168, 150, 170, 1], seat: [.8, .84, .56, .2] },
   groot: { w: 280, h: 284, draw: (g, f) => drawGrown(g, f, false), front: (g, f) => drawGrownFront(g, f, false), back: (g, f) => drawGrownBack(g, f, false), frames: 1 + WALK, size: 1.75 },   // grown, before she has her wings
   // the same two while she is ridden: from behind, her rider hides her head
   grownRide: { w: 280, h: 284, draw: drawGrown, front: drawGrownFront, back: (g, f) => drawGrownBack(g, f, true, true), frames: 1 + WALK, size: 1.75, wingAt: [168, 150, 170, 1], seat: [.8, .84, .56, .08] },

@@ -16,7 +16,7 @@ export const KID = {
 export const WEAR = { head: ['strik', 'krans', 'hoed', 'kroon'], neck: ['ketting'], hand: ['knuffel', 'ballon'], dress: ['jurkgeel', 'jurkblauw', 'jurkregenboog', 'onesie'], back: ['vleugels'] };
 /** stand and walk (twelve drawings), sitting, arms out in front to hold something, both arms up.
  *  'hold' and 'up' walk too when f is a walk drawing, so she can carry something along */
-export const POSES = ['stand', 'walk', 'sit', 'hold', 'up'];
+export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride'];
 
 const DRESS = { jurkgeel: ['#F7D04A', '#DDA92A'], jurkblauw: ['#7CC4EE', '#4E9CD4'] };
 const RAINBOW = ['#F2879B', '#F7A968', '#F7D76A', '#9ED9A0', '#7CC4EE', '#BBA6EA'];
@@ -45,6 +45,9 @@ function rig(o, view, pose, f) {
       hipN: [cx + 8, thigh], hipF: [cx - 8, thigh], footN: [cx + 8 + s * 11, o.foot - 2], footF: [cx - 8 - s * 11, o.foot - 2],
       shN: [cx + 13, sh], shF: [cx - 12, sh], handN: [cx + 20 + s * 9, sh + A], handF: [cx - 19 - s * 9, sh + A] };
     if (pose === 'sit') { r.toe = 1; r.hipN = [cx + 6, o.hem - 8]; r.hipF = [cx - 2, o.hem - 12]; r.footN = [cx + 28 + L, o.hem - 5]; r.footF = [cx + 20 + L, o.hem - 10]; r.handN = [cx + 27, sh + A * .86]; r.handF = [cx - 8, sh + A * .9]; }
+    // riding (Oscar: "thats not how you sit on a horse/unicorn ... her legs need to go down a bit"): astride, the near leg hanging
+    // down the unicorn's side over her dress, the far one hidden on the other side, her hands forward on the mane
+    if (pose === 'ride') { r.over = true; r.hipN = [cx + 4, o.hem - 10]; r.footN = [cx + 13, o.hem - 12 + L * .92]; r.hipF = [cx - 2, o.hem - 12]; r.footF = [cx + 1, o.hem - 2]; r.handN = [cx + 24, sh + A * .78]; r.handF = [cx + 12, sh + A * .86]; }
     if (pose === 'hold') { r.handN = [cx + 13 + A * .95, sh + A * .3]; r.handF = [cx + 2 + A * 1.05, sh + A * .42]; }
     if (pose === 'up') { r.handN = [cx + 13 + A * .9, sh - A * .7]; r.handF = [cx + 4 + A * .9, sh - A * .6]; }
     return r;
@@ -168,16 +171,16 @@ function kidSide(g, o, R, wear, eyes) {
   const farLeg = () => { piece(g, sk2, C(...R.hipF, ...R.footF, legR)); shoe(g, o.shoe2, R.footF, 12, R.toe); };
   const nearLeg = () => { piece(g, sk, C(...R.hipN, ...R.footN, legR)); shoe(g, o.shoe, R.footN, 13, R.toe); };
   if (on) tail(g, cx - 18, o.hem - 14, 1);
-  if (!R.toe) farLeg();
+  if (!R.toe && !R.over) farLeg();
   piece(g, sk2, C(...R.shF, ...R.handF, 6.5, 8));
   // the ponytail, tied high at the back of her head: it swings out and curls down (longer for Fenna), and bounces as she walks
   { const L = o.pony, k = R.pony, bx = cx - r * .55, by = hy - r * .62;
     piece(g, o.hair, S([[bx + 6, by + 4], [bx - 14, by - 14], [bx - 38, by - 10], [bx - 50 + k, by + 10], [bx - 50 + k, by + L * .6], [bx - 40 + k, by + L + 12], [bx - 30 + k, by + L + 4],
       [bx - 34 + k, by + L * .55], [bx - 28, by + 16], [bx - 12, by + 12]]));
     ink(g, o.hair2, S([[bx - 34, by - 4], [bx - 44 + k, by + 12], [bx - 44 + k, by + L * .5], [bx - 38 + k, by + L * .6], [bx - 38, by + 14]])); }
-  if (!R.toe) nearLeg();
+  if (!R.toe && !R.over) nearLeg();
   dress(g, o, cx, wear); collar(g, o, cx);
-  if (R.toe) { farLeg(); nearLeg(); }
+  if (R.toe || R.over) { farLeg(); nearLeg(); }
   if (wear.neck === 'ketting') beads(g, [0, 1, 2, 3, 4].map(i => [cx + 16 - i * 5.5, o.neck + 3 + Math.sin(i / 4 * Math.PI * .85) * 13]));
   if (wear.hand === 'knuffel') rabbit(g, R.handN[0] + 2, R.handN[1] + 3);
   // near arm with a round hand

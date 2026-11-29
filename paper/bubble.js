@@ -1,0 +1,70 @@
+// Thought bubbles, cut from paper (Oscar, 2026-11-29: "then show her thinking about the pumpkin"; and of the look up at
+// the sky: "its not clear at all what we are looking for/at"). Children who cannot read know a thought bubble: a soft
+// cloud over somebody's head, two little puffs down to them, and in it a picture of what they are thinking of.
+// A bubble is one card (it faces the camera like every card), so whatever is in it is as sharp as she is.
+//   thought(spec, frame)   the card of a bubble with spec's drawing in it
+//   bubbleOver(S, name, spec, frame)   a bubble that shows over somebody for a while: { show(secs, fig, up), step(dt) }
+// And the pictures that go in them: the pumpkin, the castle's tower with its light, a pair of wings.
+import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
+
+const CLOUD = '#FCF9F2', CLOUD2 = '#DCE6F2';
+/** a pumpkin, as on the bridge: fat lobes, a curly green stalk, a leaf */
+function drawPompoen(g) {
+  const o = '#EF8F3A', o2 = '#D9732A', o3 = '#F6A552';
+  piece(g, o2, E(100, 110, 88, 58));
+  for (const [x, rx, c] of [[34, 30, o], [166, 30, o], [64, 34, o3], [136, 34, o3], [100, 36, o]]) piece(g, c, E(x, 108, rx, 56), .4);
+  for (const x of [50, 80, 120, 150]) line(g, o2, 2.4, [[x, 66], [x + (x - 100) * .08, 108], [x, 156]]);
+  piece(g, '#6F8A45', SM([[92, 58], [96, 30], [104, 20], [116, 18], [110, 28], [106, 42], [108, 60]]), .6);
+  piece(g, '#86A466', SM([[110, 52], [132, 34], [158, 34], [150, 50], [128, 60]]), .5);
+  line(g, '#6F8A45', 2, [[118, 50], [148, 40]]);
+  ink(g, 'rgba(255,255,255,.3)', E(70, 86, 10, 18, .4));
+}
+/** the castle's tower far off, a warm light at its top: the place she wants to go */
+function drawKasteel(g) {
+  const wall = '#F6E7D8', wall2 = '#E2CDB6', roof = '#8FC3E0', roof2 = '#6FA6C6';
+  piece(g, wall2, P([[30, 210], [30, 120], [170, 120], [170, 210]]));
+  for (let i = 0; i < 7; i++) piece(g, wall2, P([[30 + i * 20, 120], [30 + i * 20, 108], [42 + i * 20, 108], [42 + i * 20, 120]]), .3);
+  piece(g, wall, P([[76, 210], [76, 76], [124, 76], [124, 210]]));
+  piece(g, roof, P([[68, 78], [100, 22], [132, 78]]));
+  ink(g, roof2, P([[100, 22], [132, 78], [112, 78]]));
+  piece(g, '#E98F8F', P([[100, 22], [100, 4], [118, 10], [100, 16]]), .3); line(g, '#8D6A48', 2, [[100, 24], [100, 4]]);
+  piece(g, '#8D6A48', U(E(100, 198, 14, 16), P([[86, 198], [86, 212], [114, 212], [114, 198]])), .3);
+  // its warm light: the window at the top glows
+  piece(g, '#FFE7A6', E(100, 98, 13, 15), .2); ink(g, '#FFD27A', E(100, 98, 9, 11)); ink(g, 'rgba(255,255,255,.8)', E(97, 94, 3, 4));
+  for (const [x, y] of [[50, 150], [150, 150]]) piece(g, '#FFD27A', P([[x - 6, y - 8], [x + 6, y - 8], [x + 6, y + 8], [x - 6, y + 8]]), .2);
+}
+/** a pair of paper wings, pearl over lilac */
+function drawVleugels(g) {
+  const wing = s => { const m = ([x, y]) => [110 + s * x, y];
+    piece(g, '#BBA6EA', SM([[8, 70], [30, 40], [62, 18], [96, 10], [86, 30], [102, 34], [84, 50], [96, 58], [74, 70], [80, 84], [52, 88]].map(m)), .6);
+    piece(g, '#FFFDF8', SM([[12, 70], [32, 46], [60, 28], [86, 22], [78, 38], [92, 42], [74, 56], [82, 62], [62, 74], [44, 80]].map(m)), .4);
+    line(g, '#D9CCF0', 2, [m([22, 66]), m([64, 40])]); line(g, '#D9CCF0', 2, [m([26, 74]), m([70, 58])]); };
+  wing(-1); wing(1);
+}
+export const THOUGHTS = {
+  pompoen: { w: 200, h: 170, draw: drawPompoen, frames: 1, size: .5 },
+  kasteel: { w: 200, h: 220, draw: drawKasteel, frames: 1, size: .6 },
+  vleugels: { w: 220, h: 100, draw: drawVleugels, frames: 1, size: .4 },
+};
+
+/** the card of a thought bubble with `spec`'s drawing in it (frame `frame`). The puffs go down to the left, towards the head */
+export function thought(spec, frame = 0, size = .95) {
+  const W = 300, H = 260, cx = 160, cy = 108, R = 96, k = Math.min(175 / spec.w, 150 / spec.h);
+  return { w: W, h: H, frames: 1, size, thing: true, draw(g) {
+    const cloud = U(E(cx, cy, R * 1.12, R * .82), E(cx - 70, cy + 10, 52, 46), E(cx + 74, cy + 8, 50, 46), E(cx - 34, cy - 50, 54, 44), E(cx + 36, cy - 52, 56, 44), E(cx, cy + 52, 64, 40));
+    piece(g, CLOUD2, cloud, .6); ink(g, CLOUD, U(E(cx, cy - 2, R * 1.06, R * .76), E(cx - 68, cy + 8, 46, 41), E(cx + 72, cy + 6, 44, 41), E(cx - 32, cy - 50, 48, 39), E(cx + 34, cy - 52, 50, 39), E(cx, cy + 48, 58, 35)));
+    for (const [x, y, r] of [[58, 204, 15], [36, 232, 10], [20, 252, 6]]) { piece(g, CLOUD2, E(x, y, r, r * .9), .4); ink(g, CLOUD, E(x, y - 1, r * .82, r * .72)); }
+    g.save(); g.translate(cx - spec.w * k / 2, cy - spec.h * k / 2); g.scale(k, k); spec.draw(g, frame); g.restore();
+  } };
+}
+
+/** a bubble that shows over somebody for a while. show(secs, fig, up): over `fig`'s head, `up` above its feet (default: its
+ *  height); it pops up and floats a little, and pops away when the time is over */
+export function bubbleOver(S, name, spec, frame = 0, size = .95) {
+  const b = S.figure(name, thought(spec, frame, size)); b.thing = true; b.g.visible = false;
+  let t = 0, over = null, up = 0, side = 1;
+  return { fig: b, on: () => t > 0, show(secs, fig, u = null, s = 1) { t = secs; over = fig; up = u ?? (fig.H || 1.2) * 1.05; side = s; b.hopV = 2.2; S.sfx.pop ? S.sfx.pop() : S.sfx.peep(); },
+    hide() { t = 0; b.g.visible = false; },
+    step(dt) { if (t <= 0) { b.g.visible = false; return; } t -= dt; b.g.visible = t > 0; if (!over) return;
+      b.x = over.x + side * .45; b.z = over.z + .12; b.floatY = b.y = (over.floatY ?? over.y ?? 0) + (over.lift || 0) + up; b.face = 1; } };
+}

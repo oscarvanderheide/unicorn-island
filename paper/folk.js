@@ -12,6 +12,7 @@ import { THREE, paper, card } from './kit.js';
 import { PEOPLE, PROPS } from './people.js';
 import { STORY } from './story.js';
 import { BITS } from './potion.js';
+import { bubbleOver, THOUGHTS } from './bubble.js';
 import { THINGS } from './things.js';
 import { gift } from './gear.js';
 
@@ -197,9 +198,12 @@ export function musician(S, name, spec, note, x, z, o) {
  *                              mushroom from the forest, the tiniest acorn from the treehouse, grandma's smallest button
  *                              (potion.js). What she has found is in her row by the coins; a tap on the witch (or the pot)
  *                              and in they go, one by one: a puff, and the brew changes colour
- *    all three in              she stirs hard, the pot boils over in stars; she tastes it to see if it is right, and
- *                              pop! her own hat shrinks to a thimble (it stays small a while). The potion flies up: it is
- *                              hers (S.gear.potion)
+ *    all three in              she stirs hard, the pot boils over in stars. Then she shows what it does (Oscar: "when the
+ *                              poiton is done. let the witch put her hat on the ground. then she pours some over it and it
+ *                              becomes small. then show her thinking about the pumpkin"): she takes off her hat and puts it
+ *                              on the ground, tips the bottle over it, pink drops, and the hat shrinks to a thimble; then a
+ *                              thought bubble over her: the big pumpkin. She pops the little hat on (it stays small a
+ *                              while) and the potion flies to her: it is hers (S.gear.potion)
  *  The potion shrinks the giant pumpkin on the bridge to the meadow (pumpkin.js, set-dorp.js). */
 export function witch(S, x, z) {
   const { girl, sfx } = S, f = make(S, 'heks', STORY.heks, x, z, 0), [px, pz] = [x + 1.02, z - .04], [wpx, wpz] = S.at([px, pz]);
@@ -218,6 +222,13 @@ export function witch(S, x, z) {
   for (const w of Object.values(wishes)) { w.g.visible = false; w.thing = true; w.z = wpz + .08; }
   wishes.paddenstoel.g.scale.setScalar(1.5); wishes.eikel.g.scale.setScalar(2.6); wishes.knoop.g.scale.setScalar(2.8);
   let feed = [], feedT = 0, tiny = 0;   // what goes into the pot next, from her row; how long her hat stays small
+  // her show of what the potion does: her hat on the ground, the bottle tipped over it, and her thought of the pumpkin
+  const hatF = S.figure('heks-hoed', STORY.hoed), showBottle = S.figure('heks-fles', STORY.drankje), think = bubbleOver(S, 'gedachte-pompoen', THOUGHTS.pompoen, 0, 1.5);
+  // the camera comes close while she shows it, so the hat, the drops and her thought are seen
+  const showToy = { look: [0, 0], rate: 1.2, shot: { span: 5.2, tall: 4, rise: .2, riseTall: .3, ly: .75, fx: 1, fz: 1, lag: 1, dof: .7, range: 2.2 }, step() { } };
+  for (const q of [hatF, showBottle]) { q.g.visible = false; q.thing = true; } hatF.g.scale.setScalar(1.6); showBottle.g.scale.setScalar(2);
+  let tip = 0; showBottle.act = () => { showBottle.setFrame(1); showBottle.tilt = tip; };
+  const HAT_AT = S.at([x - .55, z + .55]);
   const present = gift(S, 'drankje', STORY.drankje);
   // her second brew, once the unicorn has hatched: wings, from three feathers (the owl's, the gull's, the peacock's)
   const featherWish = Object.fromEntries(['uil', 'meeuw', 'papegaai'].map(b => { const w = S.figure('heksveer-' + b, THINGS['veer-' + b]); w.g.visible = false; w.thing = true; w.z = wpz + .08; w.g.scale.setScalar(1.9); return [b, w]; }));
@@ -239,14 +250,15 @@ export function witch(S, x, z) {
     if (made || S.gear.potion) {
       if (S.hatched() && !S.gear.wings) { if (S.feathers.all()) { mode = 'wings'; t = 0; sfx.splash(); f.hopV = 1.6; } else { mode = 'ask'; t = 0; show = 2.8; wingWish = true; asks++; sfx.hello(); } return; }   // the wings: all three feathers, or she shows the ones still missing
       mode = 'glad'; t = 0; sfx.hello(); return; }
-    if (feed.length || mode === 'taste') return;
+    if (feed.length || ['brew', 'hat', 'pourhat', 'think'].includes(mode)) return;
     if (feedPot()) { mode = 'glad'; t = 0; return; }
     mode = 'ask'; t = 0; show = 2.8; asks++; sfx.hello();
   };
   f.onTap = tap; S.tap(pot, () => { if (!S.give(f)) tap(); });
-  f.act = tick => f.setFrame((mode === 'ask' ? 2 : mode === 'glad' || mode === 'taste' ? 3 : mode === 'brew' || mode === 'wings' ? Math.floor(tick / 2) % 2 : near(f, girl, 5) ? Math.floor(tick / 6) % 2 : 0) + (tiny > 0 ? 4 : 0));
+  f.act = tick => f.setFrame((mode === 'ask' || mode === 'think' ? 2 : mode === 'glad' || mode === 'hat' || mode === 'pourhat' ? 3 : mode === 'brew' || mode === 'wings' ? Math.floor(tick / 2) % 2 : near(f, girl, 5) ? Math.floor(tick / 6) % 2 : 0) + (mode === 'hat' || mode === 'pourhat' || mode === 'think' ? 8 : tiny > 0 ? 4 : 0));
   return { f, state: () => ({ frame: f.frame, mode, asks, have: { ...have }, made, potion: S.gear.potion, wishing: show > 0, here, wingWish, wingsMade, tiny: tiny > 0 }), step({ dt, time }) {
     const y0 = (f.y || 0);
+    think.step(dt);
     if (tiny > 0) { tiny -= dt; if (tiny <= 0) { sfx.hop(); f.hopV = 1.8; S.confetti(f.x, y0 + 2.0, f.z, ['#96599f', '#f2c83f'], 8, S.starGeo, 1.4); } }   // pop! her hat is big again
     // a new story round: her pot is empty again
     if (!S.gear.potion && made && (S.quest.stage === 'dream' || S.quest.stage === 'zoek')) { made = false; here = false; for (const k in have) have[k] = false; }
@@ -261,10 +273,18 @@ export function witch(S, x, z) {
     { const missing = ['uil', 'meeuw', 'papegaai'].filter(b => !S.feathers.have().includes(b)); Object.entries(featherWish).forEach(([b, w]) => { const i = missing.indexOf(b); w.g.visible = on && wingWish && i >= 0; if (w.g.visible) { w.x = wpx + (i - (missing.length - 1) / 2) * .62; w.floatY = w.y = y0 + 1.45 + Math.sin(time * 3 + i) * .05; } }); }
     const missing = Object.keys(wishes).filter(k => !have[k] && !S.bits.have().includes(k)); Object.entries(wishes).forEach(([k, w]) => { const i = missing.indexOf(k); w.g.visible = on && here && !made && !S.gear.potion && !wingWish && i >= 0; if (w.g.visible) { w.x = wpx + (i - (missing.length - 1) / 2) * .72; w.floatY = w.y = y0 + 1.45 + Math.sin(time * 3 + i) * .04; } });
     if (!mode) return; t += dt;
-    if (mode === 'brew') { if (Math.floor(t * 6) !== Math.floor((t - dt) * 6)) S.confetti(wpx, y0 + 1.0, wpz, COLS, 3, S.starGeo, 1.8); if (t > 2.0) { mode = 'taste'; t = 0; f.hopV = 1.2; sfx.munch(); } }
-    // she tastes it, to see if it is right: and pop! her own hat shrinks to a thimble
-    else if (mode === 'taste') { if (t > .9 && t - dt <= .9) { tiny = 28; sfx.peep(); setTimeout(() => sfx.peep(), 120); setTimeout(() => sfx.peep(), 240); f.hopV = 2.4; S.confetti(f.x, y0 + 2.2, f.z, ['#96599f', '#c7b4ee', '#f2c83f'], 14, S.starGeo, 2); }
-      if (t > 2.4 && !S.playing()) { made = true; mode = 'glad'; t = 0; sfx.giggle ? sfx.giggle() : sfx.chime(); present([wpx, y0 + 1.0, wpz], () => { S.gear.potion = true; S.coins.reward('drankje', f.x, y0 + 1.4, f.z); }); } }
+    if (mode === 'brew') { if (Math.floor(t * 6) !== Math.floor((t - dt) * 6)) S.confetti(wpx, y0 + 1.0, wpz, COLS, 3, S.starGeo, 1.8); if (t > 2.0) { mode = 'hat'; t = 0; f.hopV = 1.4; sfx.hello(); showToy.look = [(f.x + HAT_AT[0]) / 2, (f.z + HAT_AT[1]) / 2 + .2]; if (!S.playing()) S.play(showToy); } }
+    // she takes off her hat and puts it on the ground in front of her
+    else if (mode === 'hat') { const k = Math.min(1, t / .9); hatF.g.visible = true; hatF.g.scale.setScalar(1.6); hatF.x = f.x + (HAT_AT[0] - f.x) * k; hatF.z = f.z + .1 + (HAT_AT[1] - f.z - .1) * k; hatF.floatY = hatF.y = y0 + (1 - k) * 1.9 + Math.sin(k * Math.PI) * .4; hatF.face = 1;
+      if (t > 1.4) { mode = 'pourhat'; t = 0; sfx.click(); } }
+    // the bottle over it, tipped: pink drops, and the hat shrinks to a thimble
+    else if (mode === 'pourhat') { showBottle.g.visible = true; showBottle.x = HAT_AT[0] + .28; showBottle.z = HAT_AT[1] + .25; showBottle.floatY = showBottle.y = y0 + .95; showBottle.face = -1; tip = Math.min(1, t * 2) * 1.6;
+      if (t > .5 && t < 1.8 && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) { S.confetti(HAT_AT[0] + .1, y0 + .85, HAT_AT[1] + .2, ['#f2709f', '#fbc3d6', '#fff6c9'], 4, S.starGeo, .8); if (Math.floor(t * 3) !== Math.floor((t - dt) * 3)) sfx.splash(); }
+      const s = 1.6 * (t < 1.8 ? 1 : Math.max(.25, 1 - (t - 1.8) / 1.0 * .75)); hatF.g.scale.setScalar(s * (1 + (t > 1.8 && t < 2.8 ? Math.sin(t * 24) * .04 : 0))); if (t > 1.8 && t < 2.8 && Math.floor(t * 7) !== Math.floor((t - dt) * 7)) sfx.peep();
+      if (t > 2.9 && t - dt <= 2.9) { S.confetti(HAT_AT[0], y0 + .3, HAT_AT[1] + .1, ['#96599f', '#c7b4ee', '#f2c83f', '#f2709f'], 14, S.starGeo, 1.8); sfx.chime(); }
+      if (t > 3.4) { showBottle.g.visible = false; tip = 0; mode = 'think'; t = 0; think.show(4.2, f, 2.1, -1); showToy.look = [f.x - .3, f.z + .2]; showToy.shot.ly = 1.3; showToy.shot.span = 6; f.face = Math.sign(girl.x - f.x) || 1; } }
+    // and she thinks of the big pumpkin on the bridge
+    else if (mode === 'think') { if (t > 4.4) { if (S.playing() === showToy) S.stopPlay(); hatF.g.visible = false; tiny = 28; f.hopV = 2; sfx.hop(); made = true; showToy.shot.ly = .75; showToy.shot.span = 5.2; mode = 'glad'; t = 0; sfx.giggle ? sfx.giggle() : sfx.chime(); present([wpx, y0 + 1.0, wpz], () => { S.gear.potion = true; S.coins.reward('drankje', f.x, y0 + 1.4, f.z); }); } }
     else if (mode === 'wings') { if (Math.floor(t * 6) !== Math.floor((t - dt) * 6)) S.confetti(wpx, y0 + 1.0, wpz, ['#fbf7ee', '#e2d8f4', '#bba6ea', '#f2c65c'], 3, S.starGeo, 1.8); if (t > 2.0) { mode = 'glad'; t = 0; wingsMade++; sfx.chime(); S.giveWings(); } }   // the feathers in the pot, a boil of stars, and the unicorn has wings
     else if (t > (mode === 'ask' ? 2.8 : 1.6)) mode = null;
   } };

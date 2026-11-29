@@ -885,7 +885,7 @@ function goHome() {
     // side by side over the sea: the baby with her in front, her mama with her sister a little behind and higher
     const mx = x - face * 1.9, mz = z - .9, malt = alt + .5 + Math.sin(q.t * 1.1) * .12;
     for (const [u, ux, uz, ua] of [[uni, x, z, alt], [mama, mx, mz, malt]]) { u.x = ux; u.z = uz; u.floatY = u.y = WATER_Y; u.lift = ua - WATER_Y; u.face = face; u.view = 'side'; u.busy = true; }
-    for (const [f, u] of [[girl, uni], [zus, mama]]) { const st = seatOf(u); f.x = u.x - face * st[3]; f.z = u.z + .06; f.floatY = f.y = WATER_Y; f.lift = u.lift + st[0]; f.poseName = 'sit'; f.view = 'side'; f.face = face; f.asleep = true; f.dozing = true; f.g.visible = true; }
+    for (const [f, u] of [[girl, uni], [zus, mama]]) { const st = seatOf(u); f.x = u.x - face * st[3]; f.z = u.z + .06; f.floatY = f.y = WATER_Y; f.lift = u.lift + st[0]; f.poseName = 'ride'; f.view = 'side'; f.face = face; f.asleep = true; f.dozing = true; f.g.visible = true; }
     trip.look = [x, z]; trip.shot.ly = alt * .7;
     if (Math.floor(q.t * .7) !== Math.floor((q.t - dt) * .7)) confetti(x - face * 1.2, alt + .6, z, ['#fbf7ee', '#e2d8f4', '#f2c65c'], 4, starGeo, 1);   // a trail of little stars
     if (k >= 1 && !q.down) { q.down = true; fadeEl.style.opacity = 1; setTimeout(toBed, 700); }
@@ -942,7 +942,7 @@ function stepRide(dt) {
   if (ride.moving) ride.view = viewFor(girl);
   uni.dirX = girl.dirX; uni.dirZ = girl.dirZ; uni.face = girl.face; uni.view = ride.view; uni.lift = flight.alt;
   const [sSide, sFront, sBack, sAlong] = seatOf(uni);
-  if (ride.view === 'side') { uni.x = girl.x + girl.face * sAlong; uni.z = girl.z - .06; girl.poseName = 'sit'; girl.view = 'side'; girl.lift = sSide * k + Math.sin(k * Math.PI) * .4 + flight.alt; }
+  if (ride.view === 'side') { uni.x = girl.x + girl.face * sAlong; uni.z = girl.z - .06; girl.poseName = 'ride'; girl.view = 'side'; girl.lift = sSide * k + Math.sin(k * Math.PI) * .4 + flight.alt; }
   else { uni.x = girl.x; uni.z = girl.z + .1; girl.poseName = null; girl.view = ride.view; girl.lift = (ride.view === 'front' ? sFront : sBack) * k + Math.sin(k * Math.PI) * .4 + flight.alt; }   // (from the front or the back she sits just behind the unicorn's card: her legs are hidden, her body shows above)
 }
 const rideBtn = document.getElementById('ride');
@@ -1683,7 +1683,7 @@ function frame(now) {
           f.eyes = f.asleep || (!still && !f.walking && tick >= f.blinkAt) ? 'shut' : 'open';
         }
         f.setFrame(f.walking ? 1 + ph : 0, f.view);
-        f.sitY = f.kid && f.poseName === 'sit' ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H : 0;   // sitting, she sits on the ground
+        f.sitY = f.kid && (f.poseName === 'sit' || f.poseName === 'ride') ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H : 0;   // sitting, she sits on the ground
         f.bob = f.walking ? (1 - Math.abs(sw)) * .045 : 0;
         f.tilt = f.walking ? sw * .03 : 0;
         if (!f.walking) f.phase = 0;

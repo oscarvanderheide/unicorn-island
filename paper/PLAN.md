@@ -256,6 +256,27 @@ The full `t-paper-play.mjs` run: 415 ok. What fails also fails on the code from 
 hen and the ducks; the house's doorstep lands in the same place on both) or is by design (the trumpeter at the castle can
 only be flown to); the treasure-room coins were not compared.
 
+**Redone on 2026-11-29 after Oscar played it** ("theres no kind of indication that its related to the potion at all";
+"the sun appears blurred"; "the hatching is way too fast and doesnt feel magical"; "when looking up the sky its not
+clear at all what we are looking for/at"; "shes too far in front and her legs need to go down a bit"):
+
+- **Thought bubbles** (`bubble.js`): a paper cloud card with a picture in it, over somebody's head, as sharp as she is.
+- **The pumpkin** is a paper honeycomb pumpkin, big and small (card slices round its middle). Tapped without the potion she
+  walks up, bonk, and thinks of the potion. With it, the camera comes close, the bottle floats out of her hands up over the
+  pumpkin and tips, pink drops fall on it, it sparkles, and then it shrinks.
+- **The witch shows what the potion does**: the camera comes close; she takes off her hat and puts it on the ground, tips
+  the bottle over it, and it shrinks to a thimble; then she thinks of the big pumpkin (a bubble); then she pops the little
+  hat on and gives the potion (`story.js` four hatless witch frames and her hat as a card).
+- **The sun** hangs close behind the hill's top, sharp, with a face: the first tap it yawns, the second its eyes close,
+  the third a paper cloud tucks it in and down it goes.
+- **The hatching** takes about twelve seconds: fireflies circle the nest, a music box, the egg glows in heartbeats, rocks
+  three times, cracks with light shining out, the horn and ears peep out, then a flash and the baby.
+- **The look up**: she wags and a bubble over her shows the castle; a whoosh and a cut to the real castle from the sea, its
+  window glowing warm; a cut back; she tries to fly, plops down, and a bubble shows wings. (The castle says where its keep
+  is: `S.shared.keepAt`.)
+- **Riding** has its own pose (`kids.js` 'ride'): astride, the near leg hanging down the unicorn's side, sitting further
+  back.
+
 **Not done yet, or to look at:**
 
 - The storyboard page from the evening shows the old star story; it is stale.
