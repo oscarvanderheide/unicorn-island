@@ -56,7 +56,22 @@ function drawMaan(g) {
   line(g, '#8d6a48', 3, [[70, 92], [78, 98], [86, 92]]); line(g, '#8d6a48', 3, [[104, 92], [112, 98], [120, 92]]); line(g, '#e98f8f', 3, [[88, 116], [96, 120], [104, 116]]);
   for (const [x, y, r] of [[172, 38, 13], [168, 140, 9]]) piece(g, '#f2c65c', P([[x, y - r], [x + r * .3, y - r * .3], [x + r, y], [x + r * .3, y + r * .3], [x, y + r], [x - r * .3, y + r * .3], [x - r, y], [x - r * .3, y - r * .3]]), .4);
 }
+/** a heap of sand with a red cross on it and the spade stuck in beside it: the treasure on the beach */
+function drawSchat(g) {
+  piece(g, '#ecd3a0', E(96, 132, 82, 30)); ink(g, '#e2c58a', E(96, 140, 70, 18));
+  for (const a of [.5, -.5]) { g.save(); g.translate(96, 128); g.rotate(a); piece(g, '#d9534f', P([[-40, -7], [40, -7], [40, 7], [-40, 7]]), .4); g.restore(); }
+  piece(g, '#f2d86b', C(160, 40, 150, 108, 5)); piece(g, '#f2d86b', C(146, 40, 174, 40, 5)); piece(g, '#f4a6c4', P([[138, 104], [162, 104], [158, 136], [142, 136]]), .5);
+}
+/** the little blue rowing boat, with its oars in */
+function drawBoot(g) {
+  piece(g, '#8fc3e0', P([[16, 92], [184, 92], [160, 130], [40, 130]])); piece(g, '#fbf5ea', P([[12, 86], [188, 86], [184, 94], [16, 94]]), .4);
+  piece(g, '#c79a66', C(40, 70, 150, 110, 4)); piece(g, '#e98f8f', E(160, 114, 16, 7, .35), .4);
+  piece(g, '#8d6a48', C(150, 92, 150, 34, 3)); piece(g, '#f4a6c4', P([[150, 34], [116, 44], [150, 54]]), .4);
+  for (const y of [146, 160]) line(g, '#8fc3e0', 4, [[20, y], [50, y - 6], [80, y], [110, y - 6], [140, y], [170, y - 6]]);
+}
 export const THOUGHTS = {
+  schat: { w: 200, h: 170, draw: drawSchat, frames: 1, size: .5 },
+  boot: { w: 200, h: 170, draw: drawBoot, frames: 1, size: .5 },
   maan: { w: 200, h: 180, draw: drawMaan, frames: 1, size: .5 },
   roeispanen: { w: 200, h: 170, draw: drawRoeispanen, frames: 1, size: .5 },
   nacht: { w: 220, h: 180, draw: drawNacht, frames: 1, size: .55 },

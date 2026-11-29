@@ -368,22 +368,23 @@ export default async function (t) {
     ok(await until(`__p.toy('draaimolen').mode === null`, 8), 'a touch on her: it stops, and off they get'); await t.sleep(600); const g = await t.ev('__p.info()'); ok(g.lift === 0 && g.h !== null && await t.ev('__p.uniOk()'), 'both stand on the ground again');
   }
 
-  /* ---------------- the snorkel: the otter brings it up; with it she swims in light water ---------------- */
+  /* ---------------- the snorkel (from the beach's treasure now: t-paper-dive.mjs): with it she swims in light water ---------------- */
   if (!only || only === 'swim') {
     await open('?set=dorp', LAND); await t.sleep(1200); await t.ev('__p.open(); __p.gear({ snorkel: false, hook: false })');
     const toy = n => t.ev(`__p.toy('${n}')`), w = await t.ev(`__p.places('wei')`), mid = [w.pool[0] + 4.1, w.pool[1] + .3];
     ok(!(await t.ev(`__p.canReach(${mid[0]}, ${mid[1]})`)), 'without the snorkel the pool cannot be walked into');
-    await t.ev(`__p.placeAt(${w.pool[0] - .6}, ${w.pool[1] + 1.4})`); await t.sleep(2400); await t.ev(`__p.tap('otter')`); ok(await until(`__p.toy('duiken').found === 1`, 8), 'a tap on the otter: it dives, and comes up with something for her'); await t.sleep(1300); await t.shot('tmp-shots/y-snorkel-gift-land.png');
-    ok(await until(`__p.toy('duiken').snorkel && !__p.toy('otter').on`, 6) && (await t.ev('__p.info()')).pose === null, 'she holds it up, and the snorkel is hers');
+    await t.ev(`__p.placeAt(${w.pool[0] - .6}, ${w.pool[1] + 1.4})`); await t.sleep(2400); await t.ev('__p.gear({ snorkel: true })');   // (the otter no longer brings it up)
+
     ok(await t.ev(`__p.canReach(${mid[0]}, ${mid[1]})`), 'now the pool can be walked into');
     await t.ev(`__p.walkTo(${mid[0]}, ${mid[1]})`); ok(await until(`__p.toy('duiken').swimming`, 8), 'she walks in, and swims'); await t.sleep(1500); await t.shot('tmp-shots/y-swim-land.png');
-    await t.ev(`__p.tap('otter')`); await until(`__p.toy('otter').dives >= 2 && !__p.toy('otter').mode`, 8); await t.sleep(300); ok((await toy('duiken')).found === 1, 'the otter gives it only once');
+
     await t.ev(`__p.walkTo(${w.pool[0] - .6}, ${w.pool[1] + 1.4})`); ok(await until(`!__p.toy('duiken').swimming`, 8), 'and out again, on dry land');
     const d = await t.ev(`__p.places('dorp')`); await t.ev(`__p.placeAt(${d.pond[0]}, ${d.pond[1]})`); await t.sleep(2200); await t.ev(`__p.walkTo(${d.pond[0]}, ${d.pond[1] - 2.4})`); ok(await until(`__p.toy('duiken').swimming`, 6), 'the village pond is light water too'); await t.sleep(900); await t.shot('tmp-shots/y-swim-pond-land.png');
   }
 
   /* ---------------- the hookshot: in a chest in the cave behind the waterfall; it pulls her over the gap in the beach bridge ---------------- */
-  if (!only || only === 'hook') {
+  // (the hookshot is gone, 2026-11-29: the gap, the snorkel's treasure, the dive and the boat's oars are t-paper-dive.mjs)
+  if (only === 'hook-old') {
     await open('?set=dorp', LAND); await t.sleep(1200); await t.ev('__p.gear({ snorkel: true, hook: false }); __p.dbg.set && 0');
     const toy = n => t.ev(`__p.toy('${n}')`), w = await t.ev(`__p.places('wei')`), b = await t.ev(`__p.places('strand')`);
     for (const s of ['braam']) await t.ev(`(q => q && 0)(0)`);
@@ -630,7 +631,7 @@ export default async function (t) {
     const toy = n => t.ev(`__p.toy('${n}')`), r = () => t.ev('__p.ride()'), bos = await t.ev(`__p.places('bos')`), at = n => t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === '${n}'))`);
     ok(!(await r()).wings, 'a baby unicorn without wings');
     await t.ev(`__p.placeAt(${bos.witch[0] - .9}, ${bos.witch[1] + .3})`); await t.sleep(2600); await t.ev(`__p.tap('heks')`); await t.sleep(600); ok((await toy('heks')).wingWish, 'a tap on the witch: she shows the three feathers her brew wants'); await t.shot('tmp-shots/y-wings-wish-land.png');
-    const u = await at('uil'); await t.ev(`__p.placeAt(${u[0] + 1.6}, ${u[1] + 1.2})`); await t.sleep(2600); await t.ev(`__p.tap('uil')`); await t.sleep(2600);
+    const u = await at('uil'); await t.ev(`__p.placeAt(${u[0] + 1.6}, ${u[1] + 1.2})`); await t.sleep(2600); await t.ev('__p.evening(true)'); await t.sleep(800); for (let i = 0; i < 3; i++) { await t.ev(`__p.tap('uil')`); await t.sleep(1500); } await t.sleep(2600);   // (at night, hooting back three times: feathers.js owlHoots)
     const fv = (await t.ev('__p.fallen()')).find(o => o.kind === 'veer-uil'); ok(fv && fv.mode === 'lie', 'a tap on the owl: a feather drifts down'); await t.shot('tmp-shots/y-feather-owl-land.png');
     await t.ev(`__p.walkTo(${fv.at[0]}, ${fv.at[1]})`); ok(await until(`__p.ride().feathers.includes('uil')`, 6), 'she walks over it: the feather is hers, beside her coins');
     await t.ev(`__p.tap('uil')`); await t.sleep(2600); ok(!(await t.ev('__p.fallen()')).some(o => o.kind === 'veer-uil'), 'the owl gives only one');

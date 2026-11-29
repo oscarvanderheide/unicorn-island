@@ -15,6 +15,9 @@ import { piece, line, S as S2 } from './cut.js';
 import { SNORKEL } from './gear.js';
 import { PROPS, PEOPLE } from './people.js';
 import { ANIMALS2 } from './animals2.js';
+import { ANIMALS } from './animals.js';
+import { STORY as STORYCARDS } from './story.js';
+import { bubbleOver, THOUGHTS } from './bubble.js';
 import strand from './set-strand.js';
 import regenboog from './set-regenboog.js';
 import kasteel from './set-kasteel.js';
@@ -754,7 +757,7 @@ const offers = [];   // what she is holding that can be given: each is asked whe
 function give(f) { for (const o of offers) { const kind = o(f); if (kind) { if (f.onGift) f.onGift(kind); return kind; } } return null; }
 function tapFigure(f) {
   if (f !== girl && !f.thing && give(f)) return;   // (what she holds is given to the living only: not to the kite, the can or a basket)
-  if (f === uni) { uni.hopV = 3; sfx.neigh(); confetti(uni.x, .9, uni.z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 12, starGeo, 2.4); }
+  if (f === uni) { uni.hopV = 3; sfx.neigh(); confetti(uni.x, .9, uni.z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 12, starGeo, 2.4); babyHint(); }   // (and she thinks of what is next)
   else if (f === girl) { if (inHand && !playing) { const d = inHand.drop; inHand = null; d(); return; } girl.hopV = 3.2; sfx.hop(); }   // (holding something: a tap on her puts it down)
   else if (f.onTap) f.onTap();
 }
@@ -982,6 +985,21 @@ function showRide() { if (!rideBtn) return; const can = hatched() && !uni.away &
    picks it up by walking over it; the feathers she has show after her coins. Given all three, the witch brews them into
    wings (folk.js): giveWings */
 const BIRDS = ['uil', 'meeuw', 'papegaai'];   // (the parrot's, not the peacock's: the castle can only be reached by flying, with the wings)
+/* the baby knows what is next (Oscar, 2026-11-29: "no hint at all for the kids"): a tap on her and, while the story has a
+   next step, she thinks of it in a bubble: the treasure on the beach (the snorkel), the oars under the waves, the boat,
+   the bird whose feather is still missing, the witch (to brew the wings), the castle. Made once here: she goes everywhere */
+const hintS = { figure: (name, spec) => makeFigure(name, spec), sfx };
+const HINTS = { schat: THOUGHTS.schat, roeispanen: THOUGHTS.roeispanen, boot: THOUGHTS.boot, uil: ANIMALS.uil, meeuw: ANIMALS2.meeuw, papegaai: ANIMALS2.papegaai, heks: STORYCARDS.heks, kasteel: THOUGHTS.kasteel };
+const hintBubbles = Object.fromEntries(Object.entries(HINTS).map(([k, spec]) => [k, bubbleOver(hintS, 'babydenkt-' + k, spec, k === 'heks' ? 2 : 0, 1.35)]));
+let hintsShown = 0, hintLast = null;
+function nextHint() {
+  if (!hatched() || uni.away) return null;
+  if (!gear.snorkel) return 'schat'; if (!gear.oars) return 'roeispanen'; if (!gear.island) return 'boot';
+  if (!gear.wings) return BIRDS.find(b => !gear.feathers.includes(b)) || 'heks';
+  return 'kasteel';
+}
+function babyHint() { const k = nextHint(); if (!k) return; for (const b of Object.values(hintBubbles)) b.hide(); hintBubbles[k].show(3.2, uni, null, uni.face < 0 ? -1 : 1); hintsShown++; hintLast = k; }
+function stepHints(dt) { for (const b of Object.values(hintBubbles)) b.step(dt); }
 const feathers = {
   wants: bird => hatched() && !gear.wings && !gear.feathers.includes(bird) && !fallen.some(o => o.kind === 'veer-' + bird && !o.gone),
   drop(bird, x, y, z) { dropFrom('veer-' + bird, new THREE.Vector3(x, heightAt(x, z) ?? 0, z), y, 'leaf'); },
@@ -1704,7 +1722,7 @@ function frame(now) {
     else if (d > 1.35) { const s = Math.min(3.2, (d - 1.1) * 3) * dt; if (move(uni, dx / d * s, dz / d * s)) uni.walking = true; else if (d > 4) { const cands = [[girl.x - girl.face * .9, girl.z + .3], [girl.x, girl.z - .9], [girl.x, girl.z + .9], [girl.x, girl.z]]; const [cx, cz] = cands.find(([x, z]) => heightAt(x, z) !== null); uni.x = cx; uni.z = cz; } if (Math.abs(dx) > .3) uni.face = Math.sign(dx); }
   }
 
-  stepMask(dt); stepSister(dt); stepEgg(dt); stepFallen(dt, tick); stepSeaLife(dt);
+  stepMask(dt); stepHints(dt); stepSister(dt); stepEgg(dt); stepFallen(dt, tick); stepSeaLife(dt);
   // figures: smooth positions, poses that step like stop motion
   for (const f of figures) {
     const ground = f.floatY ?? heightAt(f.x, f.z) ?? f.y;
@@ -1842,6 +1860,7 @@ window.__p = {
   ground: (x, z) => { const fl = floorAt(x, z); return fl ? { h: fl.h, set: fl.set.name, swim: fl.swim } : null; },
   storyPoints: () => STORY_POINTS.flatMap(p => p[1].map(q => q[0])), story: name => { const q = STORY_POINTS.flatMap(p => p[1]).find(q => q[0] === name); if (q) goToPoint(...q); return !!q; },   // (the ?test story points, for the tests)
   hatched: () => { quest.stage = 'baby'; uni.away = false; uni.x = girl.x - 1; uni.z = girl.z + .3; uni.y = heightAt(uni.x, uni.z) ?? 0; },   // (for tests: as if the egg had hatched here)
+  hint: () => ({ next: nextHint(), shown: hintsShown, last: hintLast, on: hintLast ? hintBubbles[hintLast].on() : false }),
   gear: o => { Object.assign(gear, o || {}); delete gear.grown; uni.become(uniSpec()); showCoins(); return { ...gear }; },   // (for tests)
   fallen: () => fallen.map(o => ({ kind: o.kind, mode: o.mode, at: [o.x, o.z], y: o.y })),
   drop(kind) { const t = set.trees.slice().sort((a, b) => Math.hypot(a.x + set.ox - girl.x, a.z + set.oz - girl.z) - Math.hypot(b.x + set.ox - girl.x, b.z + set.oz - girl.z))[0]; const p = new THREE.Vector3(); t.g.getWorldPosition(p); dropFrom(kind, p, p.y + t.top, t.kind); },

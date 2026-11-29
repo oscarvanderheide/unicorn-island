@@ -48,7 +48,7 @@ Claude's picks that he has seen working and not objected to, but never said yes 
 - **Flippers and a snorkel** (his idea: "flippers + snorkle somewhere that allows us to enter some waters"). The otter in the meadow's pool dives and brings them up; she holds them over her head (`gift` in `gear.js`), and from then on **light water** is a floor for her: she swims, up to her shoulders, the mask on her face, slower; the unicorn paddles along. Light water so far: the pool under the waterfall, the village pond, the flamingos' pond. The dark sea stays shut, so bridges and gates keep their meaning. (`S.water`, `S.gear`, `stepMask` in `paper.js`.)
 - **The cave behind the waterfall** (`set-grot.js`): swim under the fall and she is in it. Lilac stone, six crystals that each sing a note and glow, a chest. A tap on the chest: it opens, and **the hookshot** is hers.
 - **The gap in the bridge to the beach** (`hookGap` in `gear.js`): the planks are gone in the middle; a post with a golden ring stands at each lip. A tap on a post without the hookshot shows what is wanted; with it she throws the hook to the far post and is pulled over in an arc, the unicorn flying after. Both ways, every time.
-- So the adventure's chain of tools is: **watering can (brambles) -> snorkel (from the otter) -> hookshot (in the cave) -> the beach**, and beyond it the rainbow island.
+- So the adventure's chain of tools was: **watering can (brambles) -> snorkel (from the otter) -> hookshot (in the cave) -> the beach** (changed on 2026-11-29: see \"The story without the hookshot\").
 - A start by a direct link (`?set=strand` and the others) has both tools and open brambles, but the gap stays a gap, so the hookshot can be tried at once: from the beach link walk north onto the bridge and tap the post.
 **The story's first act, built 2026-11-27** (the thread put back in, from the start to the hatching; `tests/t-paper-play.mjs`, parts `egg`, `witch`, `hatch`):
 
@@ -343,6 +343,35 @@ stones east began in the trees. Now (`crossing.js`, `set-bos.js`):
 - The sky look's camera was tuned on the 750 x 313 phone picture: the castle sits at the left, partly behind a tree.
 - The dream is as built (Oscar: keep it); nothing in it points to the hill yet, only the nest's glow does.
 - Whether mama should stay somewhere in the world after the first round (now she is only at the castle's end).
+
+## The story without the hookshot (Oscar, 2026-11-29)
+
+Oscar: "the part on the meadow with the hookshot is fucked. no hint at all for the kids they need to enter the waterfall.
+also, we get two items really close after one another. the hookshot is only used once ... every island has something
+memorable. and every item is memorable." Of the proposed story line he kept everything but the hookshot ("i dont like the
+hookshot i guess. but the snorkle at the red cross yeah"), wanted "something else to be able to use the boat", found the
+proposed secrets for the waterfall cave lame, and asked for a side view when diving. Built that day:
+
+- **The gap in the beach bridge**: red and white tape at each lip; a tap and she climbs on her baby, who leaps it with her
+  in a big arc (`leapGap` in `gear.js`). Before the hatching she looks at the gap and thinks of the baby.
+- **The snorkel** lies in the red cross's treasure on the beach (`beach2.js`), not with the otter any more.
+- **The boat has no oars** (`boat.js`): a tap and she walks out and thinks of them under the waves (a bubble).
+- **The dive** (`set-duik.js`, a room seen from the side): with the snorkel she swims onto the ring of bubbles by the
+  pier's head in the bathing bay. Under the pier: cut-paper water in layers, light from the surface, the pier's posts
+  with weed and mussels, seaweed that sways harder at a tap, a school of fish that darts apart, a clam with a pearl (a
+  coin, once). She swims with the stick, the arrows or a finger beside her, lying along the water, mask on; the baby
+  paddles after her. A crab sits on one oar and a ray lies on the other until tapped; she takes both, and swims up at
+  the surface to be back at the beach. Now the boat goes.
+- **The owl's feather** comes at night (`owlHoots` in `feathers.js`): by day she thinks of the moon and the sky button
+  wiggles; at night the girl hoots back to her three times.
+- **The baby knows what is next**: a tap on her and she thinks of it (`babyHint` in `paper.js`): the treasure, the oars,
+  the boat, the missing bird, the witch, the castle.
+- **The waterfall cave** keeps its crystals; its chest gives coins. Its secret is still to be picked.
+- So the chain is now: **dream -> egg cave -> witch's potion (pumpkin) -> the meadow: the sun to bed, the hatching -> the
+  baby leaps the gap -> the beach: the treasure (snorkel) -> the dive (oars) -> the boat and the rings -> the candy island
+  -> three feathers (gull, parrot, owl at night) -> wings -> the castle.**
+- Not done yet: the snorkel's other dives (the village pond: the fisherman's lost boot), the otter showing the way under
+  the waterfall, the cave's secret. Test: `tests/t-paper-dive.mjs` (`ONLY=gap|snorkel|dive|owl|hint`).
 
 ## The island rises under the boat (Oscar, 2026-11-28)
 
