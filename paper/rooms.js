@@ -1,7 +1,7 @@
 // A room: the doll's-house box her bedroom is (set-huis.js), for the other rooms she can walk into (Oscar: the shop, the
 // treehouse and the log cabin "should also be like a room we enter, not us standing in the outside world"). A dark table
-// it stands on, a floor, a back wall with windows cut out of it and the sky behind them, two side walls opened a little like
-// a toy theatre, and the way out: walking down off the front of the room, over the mat (S.door, a cut to the door outside).
+// it stands on, a floor, a back wall with windows cut out of it and the sky behind them, two side walls standing on the
+// floor's edges, and the way out: walking down off the front of the room, over the mat (S.door, a cut to the door outside).
 import { THREE, paper, slab, card, edgeMat, whiteEdge } from './kit.js';
 
 /** o: { W, D, H: the room's size; floor, boards (the gaps between floorboards, or null), wall, side, dark, skirt: colours;
@@ -25,7 +25,7 @@ export function roomShell(S, o) {
     const f = .07, fr = o.frame || '#f4ecdc';
     put(card([[-w / 2 - f, -h / 2 - f], [w / 2 + f, -h / 2 - f], [w / 2 + f, h / 2 + f], [-w / 2 - f, h / 2 + f]], .03, P(fr), P(fr), [[[-w / 2, -h / 2], [-w / 2, h / 2], [w / 2, h / 2], [w / 2, -h / 2]]]), cx, cy, -D / 2 + .06);
   }
-  for (const s of [-1, 1]) { const side = card([[-D / 2, 0], [D / 2, 0], [D / 2, H], [-D / 2, H]], .08, P(o.side || o.wall), edgeMat), a = .28; side.rotation.y = s * (Math.PI / 2 + a); put(side, s * (W / 2 + D / 2 * Math.sin(a)), 0, -D / 2 + D / 2 * Math.cos(a)); }   // hinged at the back corners, the front ends opened out (they were turned the wrong way: closing in towards us, the back ends sticking out past the back wall)
+  for (const s of [-1, 1]) { const side = card([[-D / 2, 0], [D / 2, 0], [D / 2, H], [-D / 2, H]], .08, P(o.side || o.wall), edgeMat); side.rotation.y = s * Math.PI / 2; put(side, s * (W / 2 + .04), 0, 0); }   // standing straight on the floor's side edges, from the back wall to the front (Oscar: turned out they did not line up with the floor)
   if (o.mat) root.add(slab(rect(-.5, D / 2 - .42, .5, D / 2 - .08), .02, .02, P(o.mat), whiteEdge));
   S.floor(0, rect(-W / 2 + .05, -D / 2 + .1, W / 2 - .05, D / 2 - .02));
   // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it). `arrive`: what happens when she comes in
