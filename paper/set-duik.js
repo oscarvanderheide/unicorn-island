@@ -78,7 +78,7 @@ export default {
     for (const [x, z, h, c, ph] of [[-5.6, -1.6, 2.4, '#7fa86a', 0], [-5.3, -1.5, 1.8, '#93b97c', 1], [-.9, -1.7, 2.8, '#6f9a5c', 2], [-.6, -1.6, 2.0, '#93b97c', 3], [3.7, -1.7, 2.2, '#7fa86a', 4], [6.0, -1.5, 2.6, '#6f9a5c', 5], [-2.6, .55, .9, '#93b97c', 6], [6.5, .55, .8, '#7fa86a', 7]]) {
       const pts = [], n = 10; for (let i = 0; i <= n; i++) { const y = h * i / n; pts.push([.06 + Math.sin(i * .9 + ph) * .1 - .02 * i / n, y]); } for (let i = n; i >= 0; i--) { const y = h * i / n; pts.push([-.06 + Math.sin(i * .9 + ph) * .1, y]); }
       const g = new THREE.Group(); g.position.set(x, .15, z); g.userData.live = true; root.add(g); const m = card(pts, .03, P3(c), edgeMat); g.add(m);
-      const w = { g, ph, kick: 0 }; weeds.push(w); S.tap(g, () => { w.kick = 1; sfx.rustle(); S.confetti(ox + x, 1.0, oz + z, ['#fbf7ee', '#cfeaf0'], 4, undefined, 1, true); });
+      const w = { g, ph, kick: 0, top: h }; weeds.push(w); S.tap(g, () => { w.kick = 1; sfx.rustle(); S.confetti(ox + x, 1.0, oz + z, ['#fbf7ee', '#cfeaf0'], 4, undefined, 1, true); });
     }
 
     /* ---------------- the oars, the crab on one, the ray on the other ---------------- */
@@ -98,15 +98,29 @@ export default {
     /* ---------------- the fish ---------------- */
     const school = [...Array(6)].map((_, i) => { const f = S.figure('vis-duik' + i, FISH[i % 3]); f.thing = false; f.z = oz - .8 + (i % 3) * .12; return { f, dx: (i % 3 - 1) * .5, dy: (Math.floor(i / 3) - .5) * .35 + (i % 2) * .08, ph: i * 1.3, sx: 0, sy: 0, vx: 0, vy: 0 }; });
     let schoolT = 0, scatter = 0, sx = -2, sy = 2.2;
-    for (const q of school) q.f.onTap = () => { scatter = 1; sfx.splash(); for (const p of school) { const a = Math.random() * Math.PI * 2; p.vx = Math.cos(a) * 3; p.vy = Math.sin(a) * 2; } };
+    const scare = () => { if (scatter > .5) return; scatter = 1; sfx.splash(); for (const p of school) { const a = Math.random() * Math.PI * 2; p.vx = Math.cos(a) * 3; p.vy = Math.sin(a) * 2; } };
+    for (const q of school) q.f.onTap = scare;
 
     /* ---------------- she swims ---------------- */
-    let clock = 0, x = 0, h = SURF - .3, vx = 0, vh = 0, intro = 0, down = false, goal = null, bub = 0, leaving = 0, dives = 0, done = false, shine = 0;
-    const W = lx => lx + ox;
-    const take = i => { const o = oars[i]; if (o.held) return; o.held = true; held++; sfx.hello(); S.confetti(W(o.x), o.y + .3, oz + .3, ['#fbf7ee', '#f2c65c'], 8, S.starGeo, 1.6);
-      if (held === 2 && !S.gear.oars) { S.gear.oars = true; done = true; shine = 2.4; sfx.chime(); S.coins.reward('roeispanen', girl.x, girl.lift + 1.0, girl.z); } };
-    const toy = { mask: true, look: [ox, oz], shot: SHOT, rate: 1.4, lets: o => { for (let p = o; p; p = p.parent) if (p.userData && p.userData.tap) return true; return !!o.userData.tap; }, step(dt, inp) {
+    let upX = 0, topT = 0, clock = 0, x = 0, h = SURF - .3, vx = 0, vh = 0, intro = 0, down = false, goal = null, bub = 0, leaving = 0, dives = 0, done = false, shine = 0;
+    const W = lx => lx + ox, mine = new Set([crab.g, ray.g, clam.g, ...oars.map(o => o.g)]);
+    const glow = new THREE.Mesh(new THREE.CircleGeometry(.5, 24), new THREE.MeshBasicMaterial({ color: '#fffbea', transparent: true, opacity: .55, depthWrite: false })); glow.scale.set(1.8, .5, 1); glow.position.set(0, SURF - .05, -.6); glow.userData.live = true; root.add(glow);
+    // a finger anywhere above the water (or on the light on it): up she swims, and out (an invisible sheet over the air)
+    const air = new THREE.Mesh(new THREE.PlaneGeometry(40, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); air.position.set(0, SURF + 2.85, .9); air.userData.live = true; root.add(air);
+    S.tap(air, () => { goal = { x, h: SURF, then: () => {} }; }, 'luchtboven'); mine.add(air);
+    const lamp = S.lamp(0, '#e8f6ff', 14, 1.1); lamp.position.set(0, SURF + .5, 1.5);   // (down here it is light at night too)
+    const take = i => { const o = oars[i]; if (o.held) return; o.held = true; held++; mine.delete(o.g);   // (in her hands it takes no finger: a finger above her steers her up)
+      sfx.hello(); S.confetti(W(o.x), o.y + .3, oz + .3, ['#fbf7ee', '#f2c65c'], 8, S.starGeo, 1.6);
+      if (held === 2 && !S.gear.oars) { S.gear.oars = true; done = true; upX = Math.max(X0 + 1.5, Math.min(X1 - 1.5, x - 1.4)); shine = 2.4; sfx.chime(); S.coins.reward('roeispanen', girl.x, girl.lift + 1.0, girl.z); } };
+    const toy = { mask: true, look: [ox, oz], shot: SHOT, rate: 1.4, lets: o => { for (let p = o; p; p = p.parent) if (mine.has(p)) return true; return false; }, step(dt, inp) {   // (only the crab, the ray, the oars and the clam take a finger: anywhere else it steers her)
       intro = Math.max(0, intro - dt); clock += dt;
+      if (inp.act && !intro) {   // ✕ on the controller (or a tap on her): the nearest thing down here that waits for her
+        const cands = [];
+        if (crabMode === 'on') cands.push([1.25, () => crab.onTap()]); if (rayMode === 'on') cands.push([5.0, () => ray.onTap()]);
+        oars.forEach((o, i) => { if (!o.held && !S.gear.oars && free(i)) cands.push([o.x, () => { goal = { x: o.x, h: .7, then: () => take(i) }; }]); });
+        if (!cands.length && done) goal = { x, h: SURF, then: () => {} };   // (nothing left: up she goes)
+        cands.sort((a, b) => Math.abs(a[0] - x) - Math.abs(b[0] - x)); if (cands.length) cands[0][1]();
+      }
       let mx = inp.x || 0, my = -(inp.y || 0);
       if (mx || my) goal = null;
       if (goal) { const dx = goal.x - x, dy = goal.h - h, d = Math.hypot(dx, dy); if (d < .3) { const g2 = goal; goal = null; g2.then(); } else { mx = dx / d; my = dy / d; } }
@@ -116,17 +130,21 @@ export default {
       x = Math.max(X0, Math.min(X1, x + vx * dt)); h = Math.max(.55, Math.min(SURF - .3, h + vh * dt + Math.sin(clock * 2.2) * .002));
       if (h < SURF - 1.2) down = true;
       // up at the surface, still pushing up: out of the water, back to the beach
-      if (down && h >= SURF - .32 && my > .4 && !leaving) { leaving = 1; dives++; S.stopPlay(); uni.busy = false; uni.lean = 0; girl.z = oz + .45; sfx.splash(); S.confetti(girl.x, SURF, girl.z, ['#fbf7ee', '#cfeaf0'], 12, undefined, 2); return; }
+      topT = down && h >= SURF - .34 ? topT + dt : 0;
+      if (down && !leaving && h >= SURF - .34 && (my > .1 || topT > 1.2)) { leaving = 1; dives++; S.stopPlay(); uni.busy = false; uni.lean = 0; girl.z = oz + .45; sfx.splash(); S.confetti(girl.x, SURF, girl.z, ['#fbf7ee', '#cfeaf0'], 12, undefined, 2); return; }
       // she lies along the way she swims, head first; still, she treads water nearly upright
       const sp = Math.hypot(vx, vh); if (Math.abs(vx) > .2) girl.face = Math.sign(vx);
       const want = sp > .35 ? -girl.face * Math.max(.25, Math.PI / 2 - Math.atan2(vh, Math.abs(vx)) ) : -girl.face * .3;
       girl.lean = (girl.lean || 0) + (Math.max(-1.45, Math.min(1.45, want)) - (girl.lean || 0)) * Math.min(1, dt * 5);
       girl.view = 'side'; girl.poseName = 'up'; girl.x = W(x); girl.z = oz; girl.lift = h;
       // her baby paddles after her
-      if (!uni.away) { uni.busy = true; uni.view = 'side'; uni.walking = true; uni.face = girl.face; uni.x += (girl.x - girl.face * 1.0 - uni.x) * Math.min(1, dt * 2.2); uni.z = oz - .2; uni.lift = (uni.lift || 0) + (Math.max(.4, h - .25) - (uni.lift || 0)) * Math.min(1, dt * 2.2); uni.lean = -girl.face * .22; }
+      if (!uni.away) { const up = done && h < SURF - .8, ux = up ? W(upX) + .4 : girl.x - girl.face * 1.0, uh = up ? SURF - .45 : Math.max(.4, h - .25);   // (with both oars it swims up to the light and waits there: the way out)
+        uni.busy = true; uni.view = 'side'; uni.walking = true; uni.face = up ? (Math.sign(girl.x - uni.x) || 1) : girl.face; uni.x += (ux - uni.x) * Math.min(1, dt * 2.2); uni.z = oz - .2; uni.lift = (uni.lift || 0) + (uh - (uni.lift || 0)) * Math.min(1, dt * 2.2); uni.lean = up ? 0 : -girl.face * .22; if (up && Math.random() < dt * 1.5) uni.hopV = 1.2; }
       // the oars she has, in her hands
       const hand = S.hand(); oars.forEach((o, i) => { if (!o.held) return; o.g.userData.hit.visible = false; o.g.position.set(hand.x - ox + girl.face * (i ? .12 : -.05), hand.y + (i ? .06 : 0), .25 + i * .05); o.g.rotation.z = (girl.lean || 0) + Math.PI / 2 + (i ? .2 : -.1); o.g.scale.x = 1; });
       bub -= dt; if (bub <= 0) { bub = sp > .3 ? .35 : .8; const top = S.head(); S.confetti(top.x + girl.face * .1, top.y, top.z + .1, ['#f6efe2', '#cfeaf0'], done ? 4 : 2, undefined, .9, true); }
+      for (const q of school) if (Math.hypot(q.sx - x, q.sy - h) < .7) scare();   // (she swims into the school: they dart apart)
+      for (const w of weeds) if (Math.abs(w.g.position.x - x) < .3 && h < w.top + .3 && Math.hypot(vx, vh) > .5) w.kick = Math.max(w.kick, .6);   // (and through the seaweed: it sways)
       toy.look = [girl.x, oz];
     } };
     const begin = () => { x = Math.max(X0, Math.min(X1, girl.x - ox)); h = SURF - .3; vx = vh = 0; intro = 1.1; down = false; goal = null; leaving = 0; girl.lean = 0; if (!uni.away) { uni.x = girl.x - 1; uni.lift = h; } S.play(toy); sfx.splash(); };
@@ -140,7 +158,8 @@ export default {
         if (leaving) { leaving = Math.max(0, leaving - dt); }
         else if (S.where() === 'duik' && !S.playing()) begin();   // (here by a test's jump, not the door: dive at once)
         for (const w of weeds) { w.kick = Math.max(0, w.kick - dt * .8); w.g.rotation.z = Math.sin(time * 1.1 + w.ph) * (.07 + w.kick * .3); }
-        surf.position.x = Math.sin(time * .6) * .12;
+        surf.position.x = Math.sin(time * .6) * .12; lamp.intensity += (1.4 - lamp.intensity) * Math.min(1, dt * 4);
+        { glow.position.x += (upX - glow.position.x) * Math.min(1, dt * 1.5); const k = done ? 1 : .45; glow.material.opacity = (.35 + Math.sin(time * 2.4) * .15) * (.6 + k * .6); glow.scale.set(1.8 + Math.sin(time * 2.4) * .15 * k, .5, 1); }
         // the crab scuttles off the oar to the right, and digs in there
         if (crabMode === 'off') { crabT += dt; const k = Math.min(1, crabT / 1.4); crab.x = cwx + k * 1.9; crab.floatY = crab.y = .36 - k * .1; crab.setFrame(k >= 1 ? 3 : 1 + (Math.floor(crabT * 8) % 2)); if (k >= 1) crabMode = 'gone'; }
         // the ray lifts off and glides away, out of the picture to the left and up

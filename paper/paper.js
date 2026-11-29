@@ -995,7 +995,7 @@ let hintsShown = 0, hintLast = null;
 function nextHint() {
   if (!hatched() || uni.away) return null;
   if (!gear.snorkel) return 'schat'; if (!gear.oars) return 'roeispanen'; if (!gear.island) return 'boot';
-  if (!gear.wings) return BIRDS.find(b => !gear.feathers.includes(b)) || 'heks';
+  if (!gear.wings) return ['meeuw', 'papegaai', 'uil'].find(b => !gear.feathers.includes(b)) || 'heks';   // (in the order she meets them)
   return 'kasteel';
 }
 function babyHint() { const k = nextHint(); if (!k) return; for (const b of Object.values(hintBubbles)) b.hide(); hintBubbles[k].show(3.2, uni, null, uni.face < 0 ? -1 : 1); hintsShown++; hintLast = k; }

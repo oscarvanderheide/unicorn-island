@@ -105,7 +105,7 @@ export default {
     const theVoyage = voyage(S, theBoat, { x: ORIGIN.regenboog[0] - 13.5, z: ORIGIN.regenboog[1] + .6 });   // (over the sunk island, west of its rainbow: where it rises under the boat, at the end of the band after the last ring)   // what she meets on the way (voyage.js)
     // the ring of bubbles by the pier's head, in the bathing bay: down there lie the boat's oars. With the snorkel she swims
     // onto it and dives (set-duik.js, seen from the side); without it she thinks of the snorkel
-    const DIVE = [3.75, 12.7];
+    const DIVE = [7.6, 12.0];   // (clear of the rubber duck and east of the seal's rock, so nothing stands in front of her)
     const diveSpot = (() => {
       const g = new THREE.Group(); g.position.set(DIVE[0], WATER_Y + .03, DIVE[1]); g.userData.live = true; root.add(g);
       const shade = slab(circlePts(.62, 611, 18).map(([a, b]) => [a * 1.3, b * .8]), .006, .006, P('#5f9fb0'), P('#5f9fb0')); g.add(shade);
@@ -115,7 +115,7 @@ export default {
       S.tap(g, () => { if (S.playing()) return; const [wx, wz] = S.at(DIVE); if (!S.gear.snorkel) { S.walkThen(wx - .9, wz - 1.2, () => { wishes++; S.girl.face = 1; think.show(3, S.girl); S.sfx.rustle(); }, 1.6); return; } S.walkThen(wx, wz, () => {}, .3); }, 'duikplek');
       return { state: () => ({ wishes, wishing: think.on() }), step({ dt, time }) { think.step(dt); for (const b of bubs) { const k = (time * .7 + b.ph) % 1; b.m.position.set(Math.cos(b.a + time * .4) * b.r, Math.sin(k * Math.PI) * .06, Math.sin(b.a + time * .4) * b.r * .6); b.m.scale.setScalar(.6 + Math.sin(k * Math.PI) * .6); } } };
     })();
-    S.door('duik', [DIVE[0] - .4, DIVE[1] - .35, DIVE[0] + .4, DIVE[1] + .35], [DIVE[0] - .9, DIVE[1] - .9], [0, 1], true, null, null, () => !!S.gear.snorkel);
+    S.door('duik', [DIVE[0] - .4, DIVE[1] - .35, DIVE[0] + .4, DIVE[1] + .35], [DIVE[0] + 1.1, DIVE[1] - .5], [0, 1], true, null, null, () => !!S.gear.snorkel);
     // beach grass on the dune (with flowers to pick), and shells and pebbles on the sand
     const grass = meadow(S, 0, R2 => { const x = -13.5 + R2() * 12.5, z = -7.2 + R2() * 7.2; if (!inPoly(DUNE, x, z) || edgeDist(DUNE, x, z) < .3 || laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < .22) || S.solids.some(q => Math.hypot(q.x - x, q.z - z) < .5)) return null; return [x, H_DUNE, z]; }, 562, 10, ['#a8bd7c', '#b9c98a', '#93ad6a'], bunch);
     // planted, not scattered (PLAN.md): beach grass in clumps round the dune, the shells where the sea left them (a line along
@@ -145,8 +145,8 @@ export default {
         pool.shot,                                                                                                                            // by the bathing bay: a little lower and closer (lagoon.js)
         { name: 'strand', span: 15, tall: 8.5, rise: .32 },
       ],
-      spots: { duikplek: [3.75, WATER_Y + .05, 12.7], paal: [0, DECK + .7, GAP[1] + .12], paalnoord: [0, DECK + .7, GAP[0] - .12], zandkasteel: [-3.6, .08, 3.75], vuurtoren: [11.5, 1.6, -3.6], palm: [-4.2, 1.6, -6.6], bank: [-8.6, .1, 3.63] },
-      places: { dive: [3.75, 12.7], start: [0, -7.4], castle: [-3.5, 4.3], light: [10.6, -1.9], pier: [2.0, 15.0], dune: [-6.6, -2.8], crab: [5.2, 4.6], turtle: [-6.2, 7.0], spade: [-1.2, 4.4], cross: [-8.8, 6.3], icecream: [-4.2, 1.2], lifeguard: [9.0, 7.0], sunbather: [11.6, 4.4], ...pool.places, kite: [-9.2, -2.8], north: [0, BR.z0 + 2], lip: [0, GAP[1] + 1.2] },
+      spots: { duikplek: [7.6, WATER_Y + .05, 12.0], paal: [0, DECK + .7, GAP[1] + .12], paalnoord: [0, DECK + .7, GAP[0] - .12], zandkasteel: [-3.6, .08, 3.75], vuurtoren: [11.5, 1.6, -3.6], palm: [-4.2, 1.6, -6.6], bank: [-8.6, .1, 3.63] },
+      places: { dive: [7.6, 12.0], start: [0, -7.4], castle: [-3.5, 4.3], light: [10.6, -1.9], pier: [2.0, 15.0], dune: [-6.6, -2.8], crab: [5.2, 4.6], turtle: [-6.2, 7.0], spade: [-1.2, 4.4], cross: [-8.8, 6.3], icecream: [-4.2, 1.2], lifeguard: [9.0, 7.0], sunbather: [11.6, 4.4], ...pool.places, kite: [-9.2, -2.8], north: [0, BR.z0 + 2], lip: [0, GAP[1] + 1.2] },
     };
   },
 };
