@@ -41,12 +41,16 @@ export function summit(S, on, at) {
   const keepHalo = new THREE.Mesh(new THREE.CircleGeometry(1.2, 28), new THREE.MeshBasicMaterial({ color: '#ffe7b0', transparent: true, opacity: 0, depthWrite: false })); keepHalo.userData.live = true; S.world(keepHalo);
   let dir = [0, -1];   // which way she looks: towards the castle (found when she gets to the top)
   const look = { look: [wx, wz - 1.2], rate: .7, shot: { span: 10, tall: 7.5, rise: .03, riseTall: .05, ly: 3.0, min: 3, yaw: 0, fx: 1, fz: 1, lag: 1, dof: .15, range: 8 }, step() { } };
-  let t = -1, armed = true, wasNight = false, shown = 0;
+  let t = -1, armed = true, wasNight = false, shown = 0, wished = false;
+  const night = bubbleOver(S, 'gedachte-nacht', THOUGHTS.nacht, 0, 1.75);   // by day up here: her baby thinks of the night sky (and the sky button wiggles)
   const done = () => { t = -1; sky.visible = false; keepGlow.material.opacity = keepHalo.material.opacity = 0; for (const l of lines) { sky.remove(l.m); l.m.geometry.dispose(); } lines.length = 0; for (const b of big) b.on = 0; const u = S.uni; if (u) u.busy = false; S.stopPlay(); S.shared.sawStars = true; };   // (it stays evening: she chose it)
-  return { state: () => ({ on: t >= 0, t: +t.toFixed(1), shown, stars: big.filter(b => b.on).length }), step({ dt, time }) {
+  return { state: () => ({ on: t >= 0, t: +t.toFixed(1), shown, stars: big.filter(b => b.on).length, wish: night.on() }), step({ dt, time }) {
     const here = on(girl.x, girl.z) && Math.abs((S.heightAt(girl.x, girl.z) ?? 0) - ay) < .2;
     if (!here && t < 0) armed = true;
-    if (here && t < 0 && S.eve() < .5) S.nudgeSky();   // by day up here: the sky button asks to be pressed
+    night.step(dt);
+    const day = here && t < 0 && S.eve() < .5, u0 = S.uni, by = u0 && !u0.away ? u0 : girl;
+    if (day) { S.nudgeSky(); if (!wished) { wished = true; night.show(1, by, null, -1); sfx.neigh ? sfx.neigh() : 0; } night.keep(.6); }   // by day up here: the sky button asks to be pressed, and her baby thinks of the night
+    else { wished = false; if (night.on()) night.hide(); }
     if (here && armed && t < 0 && !S.playing() && !girl.walking && S.eve() > .5) { armed = false; t = 0; shown++; wasNight = true; sfx.chime();
       // look out towards the castle: the camera behind them, the picture in the sky over the castle, a glow at its keep
       const k = S.shared.keepAt; if (k) { const dx = k[0] - wx, dz = k[1] - wz, L = Math.hypot(dx, dz) || 1; dir = [dx / L, dz / L];

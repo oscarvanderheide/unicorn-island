@@ -38,7 +38,15 @@ function drawKasteel(g) {
 function drawVleugels(g) {
   drawWing(g, 102, 86, 76, 1); drawWing(g, 118, 86, 76, -1);   // (round and soft: wing.js)
 }
+/** the night: a fat yellow moon with a sleepy face and three twinkling stars, on a bit of dark blue sky */
+function drawNacht(g) {
+  piece(g, '#3E4A7A', E(110, 92, 104, 80), .5);
+  piece(g, '#F6D46A', U(E(88, 92, 52, 52)), .6); ink(g, '#3E4A7A', E(116, 76, 44, 46));   // the moon, a fat crescent
+  ink(g, '#E8B84E', E(64, 104, 6, 3)); ink(g, '#F29A7A', E(58, 116, 7, 4));   // its shut eye and its cheek
+  for (const [x, y, r] of [[150, 52, 15], [176, 108, 11], [134, 128, 9]]) { const st = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * .45 : r; return [x + Math.cos(a) * k, y + Math.sin(a) * k]; }); piece(g, '#FFF3C4', P(st), .4); }
+}
 export const THOUGHTS = {
+  nacht: { w: 220, h: 180, draw: drawNacht, frames: 1, size: .55 },
   pompoen: { w: 200, h: 170, draw: drawPompoen, frames: 1, size: .5 },
   kasteel: { w: 200, h: 220, draw: drawKasteel, frames: 1, size: .6 },
   vleugels: { w: 220, h: 100, draw: drawVleugels, frames: 1, size: .4 },
