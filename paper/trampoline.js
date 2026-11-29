@@ -18,6 +18,11 @@ import { come, mine, run, home } from './sister.js';
 const m3 = (geo, col, o) => { const m = new THREE.Mesh(geo, paper(col, o)); m.castShadow = m.receiveShadow = true; return m; };
 const R = 1.25, TOP = .5, G = 14;   // (radius of the mat, its height, gravity as everywhere in the game)
 
+/** how far round a somersault is, `u` of the way through her time in the air (Oscar: "they should jump upwards first and then
+ *  make a rotation ... but dont make it like vertically up, rotate, down"): she goes up straight, starts to tip as she slows,
+ *  turns fastest over the top, and is upright again a little before she lands. A smooth curve, never a stop */
+const turn = u => { const k = Math.max(0, Math.min(1, (u - .14) / .68)); return k * k * k * (k * (k * 6 - 15) + 10); };
+
 export function trampoline(S, x, y, z) {
   const { girl, sfx } = S, g = new THREE.Group(); g.position.set(x, y, z); S.root.add(g); const [wx, wz] = S.at([x, z]);
   // the mat: a disc whose middle gives (its points are moved every frame), the pad round it, the legs
@@ -60,7 +65,7 @@ export function trampoline(S, x, y, z) {
         want = Math.max(.45, Math.min(3.4, timed ? want * 1.08 + .45 : want * .82));
         if (leave) { mode = 'off'; t = 0; leave = false; want = .7; return; }
         vy = Math.sqrt(2 * G * (want + boost)); if (boost) { sfx.giggle(); S.confetti(wx + px, y + TOP + .3, wz + pz, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 8, S.starGeo, 1.8); } const big = want + boost > 2.4; boost = 0; mode = 'air'; t = 0; sfx.boing(); if (want > 1.8) S.confetti(wx + px, y + TOP, wz + pz, ['#f4a6c4', '#f2c65c', '#9ed9cf'], 4, S.starGeo, 1.4);
-        if (big) { flip = .001; flipDur = 2 * vy / G * .85; flips++; if (want >= 3.3) S.coins.reward('trampoline', wx + px, y + h + 2, wz + pz); } } }
+        if (big) { flip = .001; flipDur = 2 * vy / G; flips++; if (want >= 3.3) S.coins.reward('trampoline', wx + px, y + h + 2, wz + pz); } } }
     else if (mode === 'off') {   // she climbs off at the front
       const k = Math.min(1, t / .5), sx = px, sz = pz; px = sx + (0 - sx) * k; pz = sz + (R + .5 - sz) * k; h = TOP * (1 - k) + Math.sin(k * Math.PI) * .4;
       if (k >= 1) { mode = null; girl.lift = 0; girl.lean = 0; S.stopPlay(); girl.x = wx; girl.z = wz + R + .55; sis.leave = true; return; } }
@@ -69,7 +74,7 @@ export function trampoline(S, x, y, z) {
       const f = toy.fall; f.vy -= G * dt; h += f.vy * dt; px += f.vx * dt; pz += f.vz * dt; flip = Math.min(1, flip + dt * 2);
       if (h <= 0) { toy.fall = null; mode = null; flip = 0; girl.lift = 0; girl.lean = 0; S.stopPlay(); sis.leave = true; if (mine(S, sis)) sfx.giggle(); girl.x = wx + px; girl.z = wz + pz; girl.hopV = 2.6; sfx.thud(); S.confetti(girl.x, y + .2, girl.z, ['#9ed9a0', '#c6ead8'], 8, undefined, 1.6); return; } }
     girl.x = wx + px; girl.z = wz + pz; girl.lift = h; girl.view = mode === 'air' && Math.abs(vx) > .4 ? 'side' : 'front'; if (Math.abs(vx) > .2) girl.face = Math.sign(vx);
-    girl.poseName = mode === 'air' ? (vy > 0 ? 'up' : null) : null; girl.lean = flip > 0 ? flip * Math.PI * 2 * (girl.face || 1) : 0;
+    girl.poseName = mode === 'air' ? (vy > 0 ? 'up' : null) : null; girl.lean = flip > 0 ? turn(flip) * Math.PI * 2 * (girl.face || 1) : 0;
     bend(px, pz, mode === 'mat' ? dip : 0, sis.px, sis.pz, sis.mode === 'mat' ? sis.dip : 0);
     toy.look = [wx + px * .5, wz + pz * .5]; toy.shot.ly = Math.max(0, (h - TOP) * .45);
   } };
@@ -95,13 +100,13 @@ export function trampoline(S, x, y, z) {
       if (k >= 1) { if (sis.leave) { sis.mode = 'off'; sis.t = 0; sis.dip = 0; }
         else { sis.want += (Math.max(.6, want * .9) - sis.want) * .6; const w = sis.want + sis.boost; sis.vy = Math.sqrt(2 * G * w); sis.mode = 'air'; sis.t = 0; sfx.boing();
           if (sis.boost) { sfx.giggle(); S.confetti(wx + sis.px, y + TOP + .3, wz + sis.pz, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 8, S.starGeo, 1.8); } sis.boost = 0;
-          if (w > 2.2) { sis.flip = .001; sis.flipDur = 2 * sis.vy / G * .85; sis.flips++; } } } }
+          if (w > 2.2) { sis.flip = .001; sis.flipDur = 2 * sis.vy / G; sis.flips++; } } } }
     else if (sis.mode === 'off') { const k = Math.min(1, sis.t / .5); if (!sis.from) sis.from = [sis.px, sis.pz]; sis.px = sis.from[0] + (R + .5 - sis.from[0]) * k; sis.pz = sis.from[1] + (.2 - sis.from[1]) * k; sis.h = TOP * (1 - k) + Math.sin(k * Math.PI) * .4;
       if (k >= 1 && !sis.leave) { sis.from = null; sis.mode = 'climb'; sis.t = 0; return; }   // (the girl got back on meanwhile: so does she)
       if (k >= 1) { sis.from = null; sis.mode = null; sis.dip = 0; zs.lift = 0; zs.lean = 0; zs.poseName = null; zs.x = SIDE[0]; zs.z = SIDE[1]; home(S, sis, 1); if (!S.playing()) bend(0, 0, 0); return; } }
     zs.x = wx + sis.px; zs.z = wz + sis.pz; zs.lift = sis.h; zs.view = 'front'; zs.face = Math.sign(girl.x - zs.x) || -1;
     zs.poseName = sis.leave || (sis.mode === 'air' && sis.vy > 0) ? 'up' : null;   // (with the girl off the mat, never a pose of none in the air: the stage would put her down on the grass)
-    zs.lean = sis.flip > 0 ? sis.flip * Math.PI * 2 * -zs.face : 0;
+    zs.lean = sis.flip > 0 ? turn(sis.flip) * Math.PI * 2 * -zs.face : 0;
     if (!S.playing()) bend(0, 0, 0, sis.px, sis.pz, sis.mode === 'mat' ? sis.dip : 0);
   };
   S.tap(g, climb, 'trampoline');
