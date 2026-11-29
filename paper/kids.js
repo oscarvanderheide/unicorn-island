@@ -146,7 +146,7 @@ export function drawWearIcon(g, id) {
   if (id === 'ketting') { beads(g, [0, 1, 2, 3, 4, 5, 6].map(i => [60 + (i / 3 - 1) * 30, 40 + Math.sin(i / 6 * Math.PI) * 40])); return; }
   if (id === 'knuffel') { rabbit(g, 60, 26); return; }
   if (id === 'ballon') { g.save(); g.translate(20, 8); drawBalloon(g); g.restore(); return; }
-  if (id === 'vleugels') { wing(g, 54, 64, -1, .9); wing(g, 66, 64, 1, .9); return; }
+  if (id === 'vleugels') { g.save(); g.translate(60, 62); g.scale(.78, .78); g.translate(-60, -62); wing(g, 54, 64, -1, .9); wing(g, 66, 64, 1, .9); g.restore(); return; }   // (at full size the tips reached past the card's edges and were cut off: in the shop window, on the rail, in the shop sheet)
   if (id === 'onesie') {
     g.save(); g.translate(60, 64); g.scale(.92, .92); g.translate(-60, -58);
     for (const s of [-1, 1]) { piece(g, PINK2, C(60 + s * 12, 78, 60 + s * 14, 106, 9)); piece(g, PINK, C(60 + s * 18, 50, 60 + s * 34, 74, 7, 8)); }

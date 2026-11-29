@@ -1,7 +1,7 @@
 // The dog, and the ball that is hers to fetch. The dog waits where it lives until she comes: it never calls her.
 //   close by     it gets up and looks at her
-//   a tap        hello: a hop, two barks, and from then on it comes along with her, in the village and into the house; it
-//                into the shop; it never leaves the village (Oscar): when she goes over a bridge it sits at the edge and waits for her
+//   a tap        hello: a hop, two barks, and from then on it comes along with her, in the village, into the house and into the shop;
+//                it never leaves the village (Oscar): when she goes over a bridge it sits at the edge and waits for her
 //   she stops    it sits down beside her
 //   a tap again  it rolls over on its back
 //   the ball     a tap on the ball and she kicks it; it really rolls and bounces off things. The dog runs after it,

@@ -108,6 +108,12 @@ export default async function (t) {
     // through her front door the dog comes too
     await t.ev('__p.placeAt(.3, -3.4)'); await t.sleep(1500); await t.ev(`__p.keys(['w'])`); await until(`__p.info().set === 'huis'`, 4); await t.ev('__p.keys([])'); await t.sleep(900);
     const g3 = await t.ev('__p.info()'), d3 = await dogAt(); ok(g3.set === 'huis' && far(d3.at, g3.girl) < 2, 'into the house the dog comes along'); await t.shot('tmp-shots/y-dog-room-land.png');
+    // and into the shop: it stays by her there, it does not run off into a corner (Oscar: it ran to the top right, vanished and came back)
+    await t.ev(`__p.keys(['s'])`); await until(`__p.info().set === 'dorp'`, 4); await t.ev('__p.keys([])'); await t.ev(`__p.placeAt(-9.0, -5.2)`); await t.sleep(3000);
+    await t.ev(`__p.tap('winkel')`); ok(await until(`__p.info().set === 'winkel'`, 8), 'she goes into the shop'); await t.sleep(400);
+    { let worst = 0; const m = await t.ev(`__p.places('winkel')`); await t.ev(`__p.walkTo(${m.mirror[0]}, ${m.mirror[1]})`);
+      for (let i = 0; i < 25; i++) { const g = await t.ev('__p.info()'), d = await dogAt(); worst = Math.max(worst, far(d.at, g.girl)); await t.sleep(200); }
+      ok(worst < 2.6, `in the shop the dog stays by her (at most ${worst.toFixed(1)} steps away)`); ok((await dogAt()).frame === 3, 'and sits down when she stands still'); await t.shot('tmp-shots/y-dog-shop-land.png'); }
   }
 
   if (!only || only === 'animals') {
