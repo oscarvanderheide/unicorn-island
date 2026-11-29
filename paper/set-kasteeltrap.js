@@ -6,8 +6,8 @@
 //               comes down to her again. Her unicorn waits at the bottom (it is too big for the stair: nothing in the way)
 //   the steps   round and up. Only the steps near her are floor (paper.js floorAt, `band`): the turns stand over each other
 //   gates       a portcullis at the start of each turn above the first, a keyhole in its own colour. Beside it on the
-//               landing a door into a little puzzle room of its own (set-kasteelpuzzel.js): the paintings, the kitten,
-//               the shape box. The puzzle gives the key; she carries it out, and with a finger it is dragged to the lock
+//               landing a door into a little puzzle room of its own (set-kasteelpuzzel.js): the paintings, the story blocks,
+//               the footstool and the shelf. The puzzle gives the key; she carries it out, and with a finger it is dragged to the lock
 //               (or a tap on the gate): the key flies in, turns, the gate rattles up, and the camera looks up the next turn
 //   the camera  high, following her up: the steps in front pass under its line to her and the next turn over it, so no
 //               step has to fold away; a step of the turn above that hangs right over her goes see-through meanwhile

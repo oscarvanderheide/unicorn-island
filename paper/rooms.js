@@ -28,6 +28,7 @@ export function roomShell(S, o) {
   for (const s of [-1, 1]) { const side = card([[-D / 2, 0], [D / 2, 0], [D / 2, H], [-D / 2, H]], .08, P(o.side || o.wall), edgeMat); side.rotation.y = s * Math.PI / 2; put(side, s * (W / 2 + .04), 0, 0); }
   if (o.skirt) for (const s of [-1, 1]) { const L = D - .075, sk = card([[-L / 2, 0], [L / 2, 0], [L / 2, .16], [-L / 2, .16]], .03, P(o.skirt)); sk.rotation.y = s * Math.PI / 2; put(sk, s * (W / 2 - .02), 0, .0375); }   // the skirting board along each side wall too, from the back one's to the front   // standing straight on the floor's side edges, from the back wall to the front (Oscar: turned out they did not line up with the floor)
   if (o.mat) root.add(slab(rect(-.5, D / 2 - .42, .5, D / 2 - .08), .02, .02, P(o.mat), whiteEdge));
+  if (o.before) o.before();   // (floors higher up in the room go first: in a set the first floor that holds a spot counts)
   S.floor(0, rect(-W / 2 + .05, -D / 2 + .1, W / 2 - .05, D / 2 - .02));
   // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it). `arrive`: what happens when she comes in
   if (o.door) S.door(o.door, [-W / 2, D / 2 - .3, W / 2, D / 2 + .1], [0, D / 2 - .95], [0, 1], false, o.arrive || null);
