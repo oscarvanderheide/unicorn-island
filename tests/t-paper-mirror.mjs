@@ -28,18 +28,21 @@ export default async function (t) {
 
   // the rocking unicorn left of Anna's bed (hobbel.js): on, rocked high by pushing in time, off again
   await t.ev(`__p.tap('hobbel')`); ok(await until(`__p.toy('hobbel').mode === 'rock'`, 6), 'a tap on the rocking unicorn: she climbs on');
-  await t.ev(`window.__push = setInterval(() => { const s = __p.toy('hobbel'); __p.keys(s.om > .2 ? ['a'] : s.om < -.2 ? ['d'] : s.th <= 0 ? ['a'] : ['d']); }, 30)`);
+  await t.ev(`window.__push = setInterval(() => { const s = __p.toy('hobbel'); __p.keys(s.om > .2 ? ['a'] : s.om < -.2 ? ['d'] : s.th > .05 ? ['d'] : ['a']); }, 30)`);
   ok(await until(`Math.abs(__p.toy('hobbel').th) > .3`, 6), 'pushing in time rocks it high');
   await t.ev(`clearInterval(window.__push); __p.keys(['d'])`); await t.sleep(400); const fwd = await t.ev(`__p.toy('hobbel').th`); await t.ev(`__p.keys([])`);
   ok(fwd < 0, 'right tips it forward, over its head (' + fwd.toFixed(2) + ')');
-  await t.ev(`window.__push = setInterval(() => { const s = __p.toy('hobbel'); __p.keys(s.om > .2 ? ['a'] : s.om < -.2 ? ['d'] : s.th <= 0 ? ['a'] : ['d']); }, 30)`); await until(`Math.abs(__p.toy('hobbel').th) > .3`, 6);
+  await t.ev(`window.__push = setInterval(() => { const s = __p.toy('hobbel'); __p.keys(s.om > .2 ? ['a'] : s.om < -.2 ? ['d'] : s.th > .05 ? ['d'] : ['a']); }, 30)`); await until(`Math.abs(__p.toy('hobbel').th) > .3`, 6);
   await t.shot('tmp-shots/m-5-rocking-land.png'); await t.ev(`clearInterval(window.__push); __p.keys([])`);
-  { const [hx, hy] = await t.ev(`__p.screen('girl')`); await t.click(hx, hy); }
-  await t.sleep(120); ok(await t.ev(`__p.toy('hobbel').on && __p.toy('hobbel').braking`), 'a tap on her while it rocks: she stays on, and it brakes');
+  await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))`); await t.sleep(80);
+  ok(await t.ev(`__p.toy('hobbel').on && __p.toy('hobbel').braking`), 'Enter while it rocks: she stays on, and it brakes');
   ok(await until(`!__p.toy('hobbel').braking`, 3), 'it comes to a stop');
-  await t.sleep(700);
-  { const [hx, hy] = await t.ev(`__p.screen('girl')`); await t.click(hx, hy); }
-  ok(await until(`!__p.toy('hobbel').on && __p.info().lift === 0`, 3), 'a tap on her now it is still: she hops off');
+  // a tap on her pushes (one push per swing, so tapping along rocks it high); a tap further off gets her off
+  { const t0 = Date.now(); let best = 0; while (Date.now() - t0 < 5000) { const [hx, hy] = await t.ev(`__p.screen('girl')`); await t.click(hx, hy - 10); await t.sleep(140); best = Math.max(best, Math.abs((await t.ev(`__p.toy('hobbel')`)).th)); }
+    const s = await t.ev(`__p.toy('hobbel')`); ok(s.on && best > .25, `taps on her rock it, and she stays on (${best.toFixed(2)} high, ${s.taps} pushes)`); }
+  await t.shot('tmp-shots/m-6-tap-rocking-land.png');
+  { const [hx, hy] = await t.ev(`__p.screen('girl')`); await t.click(hx + 260, hy + 40); }
+  ok(await until(`!__p.toy('hobbel').on && __p.info().lift === 0`, 3), 'a tap further off: she hops off');
 
   // saved with the game, each sister her own
   await open('?test&new'); await t.ev(`__p.storyPoint('Morning: looking for the egg')`); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500);

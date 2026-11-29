@@ -1281,6 +1281,7 @@ canvas.addEventListener('pointerdown', e => {
   audio(); canvas.setPointerCapture(e.pointerId);
   if (playing) {   // while she plays the finger belongs to the toy: on her it lets go, beside her it pushes that way
     if (playing.lets) { const hit = pickAt(e.clientX, e.clientY); if (hit && hit.object.userData.tap && playing.lets(hit.object)) { hit.object.userData.tap(hit); return; } }   // (unless the toy lets a few things of its own be tapped: the picnic's food)
+    { const [hx, hy] = herOnScreen(); if (playing.touch && playing.touch(Math.hypot(e.clientX - hx, e.clientY - hy))) return; }   // (a toy that takes the taps itself, given how far from her they are: the rocking unicorn)
     const [hx, hy] = herOnScreen(); if (Math.hypot(e.clientX - hx, e.clientY - hy) < 34) playAct = true; else hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), since: time };
     return;
   }

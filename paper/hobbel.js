@@ -2,10 +2,11 @@
 // left for some piece of furniture ... im sure u come up with something"). A paper card: a white unicorn with a rainbow mane
 // and tail and a pink saddle, on wooden rockers. Like the swing in the village it is a little real thing to learn:
 //   a tap on it          she walks over and climbs on (her riding pose)
-//   a push              the stick, the arrows, or a finger beside her: with the rocking it adds, against it it brakes, so only
-//                       pushing in time rocks it high; at the top of a big rock it neighs
-//   a tap on her        (or ✕, Space, down) while it rocks: it brakes to a stop; when it is still: she hops off.
-//                       The empty unicorn rocks on by itself and settles
+//   a tap on or near her  a push the way it rocks, one per swing: tapping in rhythm rocks it high (from still: forward)
+//   a tap further off     she hops off
+//   the arrows, the stick  push left and right: with the rocking it adds, against it it brakes; at the top of a big rock it neighs
+//   ✕, Space, down        while it rocks: it brakes to a stop; when it is still: she hops off
+// The empty unicorn rocks on by itself and settles
 // It rocks on its rockers: turning about the middle of their curve, so it rolls a little as it tips, as a real one does.
 import { E, S, C, P, U, piece, ink } from './cut.js';
 
@@ -45,8 +46,8 @@ const SEAT = [108, 80];
 /** the rocking unicorn at (x, z) in the set's measure */
 export function rocker(S0, x, z, wait, name = 'hobbel') {
   const { girl, sfx } = S0, f = S0.figure(name, HOBBEL), [wx, wz] = S0.at([x, z]), [ux, uz] = S0.at(wait);   // wait: where her unicorn waits meanwhile, beside it (not in front)
-  const K = 22, DAMP = .8, PUSH = 4.5, MAX = .34, R = .55;   // R: the rockers' curve, how far it rolls as it tips
-  let th = 0, om = 0, mode = null, t = 0, bigAt = -9, rocks = 0, from = null, braking = false, stopAt = -9;
+  const K = 22, DAMP = .8, PUSH = 4.5, TAP = 1.0, MAX = .34, R = .55;   // R: the rockers' curve, how far it rolls as it tips
+  let th = 0, om = 0, mode = null, t = 0, bigAt = -9, rocks = 0, from = null, braking = false, stopAt = -9, pushed = 0, taps = 0;
   f.x = wx; f.z = wz; f.face = 1; f.view = 'side';
   const seat = () => {   // her seat in the world as the card is now: tipped by th about its foot
     const sx = (SEAT[0] / HOBBEL.w - .5) * f.W, sy = (1 - SEAT[1] / HOBBEL.h) * f.H, c = Math.cos(th), s = Math.sin(th);
@@ -55,6 +56,17 @@ export function rocker(S0, x, z, wait, name = 'hobbel') {
   const place = () => { f.lean = th; f.lift = R * (1 - Math.cos(th)); f.x = wx + R * (th - Math.sin(th)); };
   const toy = {
     look: [wx + .6, wz + .3],
+    /** a finger or a click while she rides (Oscar: "a tap on her should push. a tap further away should make us get off"):
+     *  on her or near her it is a push the way it rocks, one per swing, so tapping in rhythm builds it up and tapping fast does
+     *  no more; further off in the room she hops off. (The keys and the stick still push left and right; ✕, Space and down
+     *  brake, then get off) */
+    touch(d) {
+      if (mode !== 'rock') return true;
+      if (d > 150) { braking = false; mode = 'off'; t = 0; from = [girl.x, girl.lift]; return true; }
+      const dir = Math.abs(om) > .15 ? Math.sign(om) : -1;   // (from still: forward, over its head)
+      if (dir !== pushed) { om += dir * TAP * Math.cos(th) ** 2; pushed = dir; taps++; }
+      return true;
+    },
     step(dt, inp) {
       t += dt;
       { const u = S0.uni(); if (u && !u.away && mode !== 'off') {   // her unicorn trots to its spot beside the rocking unicorn and watches
@@ -63,10 +75,11 @@ export function rocker(S0, x, z, wait, name = 'hobbel') {
       if (mode === 'on') {   // a hop up onto the saddle
         const k = Math.min(1, t / .35), [sx, sy] = seat(); girl.x = from[0] + (sx - from[0]) * k; girl.z = from[1] + (wz + .04 - from[1]) * k; girl.lift = sy * k + Math.sin(k * Math.PI) * .3;
         girl.poseName = k > .5 ? 'ride' : null; girl.view = 'side'; girl.face = 1;
-        if (k >= 1) { mode = 'rock'; braking = false; sfx.hop(); } return;
+        if (k >= 1) { mode = 'rock'; braking = false; pushed = 0; sfx.hop(); } return;
       }
       if (mode === 'rock') {
         const calm = Math.abs(th) < .08 && Math.abs(om) < .6;
+        if (pushed && Math.sign(om) === -pushed && Math.abs(om) > .15) pushed = 0;   // it swung back: the next tap may push again
         // getting off: only once it is calm (Oscar: tapping to push, she came off far too easily). While it rocks, a tap on
         // her (or ✕, Space, down) brakes it to a stop instead; the next one, now it is still, hops her off
         if (inp.act || inp.y > 0) { if (calm && !braking && t - stopAt > .5) { mode = 'off'; t = 0; from = [girl.x, girl.lift]; return; } braking = true; }
@@ -95,6 +108,6 @@ export function rocker(S0, x, z, wait, name = 'hobbel') {
       if (mode !== 'rock') { om += (-K * Math.sin(th) - 1.6 * om) * dt; th += om * dt; if (Math.abs(th) > MAX) { th = Math.sign(th) * MAX; om *= -.3; } }
       place();
     },
-    state: () => ({ mode, th, om, rocks, braking }),
+    state: () => ({ mode, th, om, rocks, braking, taps }),
   };
 }
