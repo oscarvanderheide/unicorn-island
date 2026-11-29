@@ -155,7 +155,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
     if (held) { S.hands.free(me); putDown(); }
     S.hands.take(me, putDown); flying = { from: new THREE.Vector3(sp.x, y + .15, sp.z), kind: sp.kind, t: 0 }; inHand[sp.kind].g.visible = true;   // up it pops, into her hand
   }
-  S.tap(theWell.g, () => { if (S.playing() || theWell.busy()) return; S.walkBeside(theWell.mid[0], theWell.mid[1], () => { if (theWell.draw() && C.held) setTimeout(() => { C.full = 3; sfx.chime(); }, 600); }, 1.05, 1.2); });   // (beside the well, so the bucket is seen going down)
+  S.tap(theWell.g, () => { if (S.playing() || theWell.busy()) return; S.walkBeside(theWell.mid[0], theWell.mid[1], () => { if (theWell.draw() && C.held) setTimeout(() => { C.full = 3; sfx.chime(); }, 600); }, 1.5, .3); });   // (beside the well, so the bucket is seen going down; far enough out, and right there, that the can she holds out in front stays clear of the stones)
 
   return {
     state: () => ({ carrot: !!held, holding: held, fed, held: C.held, full: C.full, rows: rows.map(r => ({ kind: r.kind, stages: r.spots.map(sp => sp.stage) })), pulled, watered, can: C.at,

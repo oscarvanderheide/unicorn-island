@@ -50,10 +50,10 @@ function cabbageHeld(g) {
   piece(g, GR, S([[22, 58], [32, 40], [48, 34], [42, 52], [30, 68]]), .5); piece(g, GR, S([[78, 58], [68, 40], [52, 34], [58, 52], [70, 68]]), .5);
 }
 /* pumpkins: fat and ribbed, a curly stalk, a big leaf beside it on the vine */
-function pumpkinGround(g) {
-  line(g, GR2, 3, [[8, 110], [24, 104], [36, 108]]);
-  leaf(g, 24, 104, -1.1, 34, GR, 18);
-  pumpkin(g, 66, 92, 1);
+function pumpkinGround(g) {   // (smaller than it was, and the leaves tucked in behind it, whole: Oscar found it too big, its leaf cut off at the card's edge)
+  line(g, GR2, 3, [[14, 112], [28, 106], [40, 109]]);
+  leaf(g, 36, 106, -.7, 28, GR, 12); leaf(g, 90, 106, .75, 22, GR2, 10);
+  pumpkin(g, 63, 97, .82);
 }
 function pumpkin(g, x, y, k) {
   piece(g, '#E8893A', U(E(x - 18 * k, y, 20 * k, 20 * k), E(x + 18 * k, y, 20 * k, 20 * k), E(x, y - 1 * k, 22 * k, 22 * k)));
@@ -69,6 +69,6 @@ export const VEG = {
   wortel: { ground: { w: 120, h: 120, draw: carrotGround, size: .7 }, held: { w: 120, h: 120, draw: carrotHeld, frames: 1, size: .4 } },
   tomaat: { ground: { w: 120, h: 160, draw: tomatoGround, size: .8 }, held: { w: 100, h: 100, draw: tomatoHeld, frames: 1, size: .26 } },
   kool: { ground: { w: 120, h: 120, draw: cabbageGround, size: .72 }, held: { w: 100, h: 100, draw: cabbageHeld, frames: 1, size: .34 } },
-  pompoen: { ground: { w: 120, h: 120, draw: pumpkinGround, size: .78 }, held: { w: 100, h: 100, draw: pumpkinHeld, frames: 1, size: .38 } },
+  pompoen: { ground: { w: 120, h: 120, draw: pumpkinGround, size: .62 }, held: { w: 100, h: 100, draw: pumpkinHeld, frames: 1, size: .38 } },
 };
 export const ROWS = ['wortel', 'tomaat', 'kool', 'pompoen'];
