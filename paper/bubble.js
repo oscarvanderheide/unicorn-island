@@ -44,13 +44,14 @@ export const THOUGHTS = {
   vleugels: { w: 220, h: 100, draw: drawVleugels, frames: 1, size: .4 },
 };
 
-/** the card of a thought bubble with `spec`'s drawing in it (frame `frame`). The puffs go down to the left, towards the head */
-export function thought(spec, frame = 0, size = .95) {
-  const W = 300, H = 260, cx = 160, cy = 108, R = 96, k = Math.min(175 / spec.w, 150 / spec.h);
+/** the card of a thought bubble with `spec`'s drawing in it (frame `frame`). The puffs go down to the left, towards the head
+ *  (`flip`: down to the right, for a bubble that floats on the left of whoever thinks it) */
+export function thought(spec, frame = 0, size = .95, flip = false) {
+  const W = 300, H = 260, cx = flip ? 140 : 160, cy = 108, R = 96, k = Math.min(175 / spec.w, 150 / spec.h);
   return { w: W, h: H, frames: 1, size, thing: true, draw(g) {
     const cloud = U(E(cx, cy, R * 1.12, R * .82), E(cx - 70, cy + 10, 52, 46), E(cx + 74, cy + 8, 50, 46), E(cx - 34, cy - 50, 54, 44), E(cx + 36, cy - 52, 56, 44), E(cx, cy + 52, 64, 40));
     piece(g, CLOUD2, cloud, .6); ink(g, CLOUD, U(E(cx, cy - 2, R * 1.06, R * .76), E(cx - 68, cy + 8, 46, 41), E(cx + 72, cy + 6, 44, 41), E(cx - 32, cy - 50, 48, 39), E(cx + 34, cy - 52, 50, 39), E(cx, cy + 48, 58, 35)));
-    for (const [x, y, r] of [[58, 204, 15], [36, 232, 10], [20, 252, 6]]) { piece(g, CLOUD2, E(x, y, r, r * .9), .4); ink(g, CLOUD, E(x, y - 1, r * .82, r * .72)); }
+    for (const [x0, y, r] of [[58, 204, 15], [36, 232, 10], [20, 252, 6]]) { const x = flip ? W - x0 : x0; piece(g, CLOUD2, E(x, y, r, r * .9), .4); ink(g, CLOUD, E(x, y - 1, r * .82, r * .72)); }
     g.save(); g.translate(cx - spec.w * k / 2, cy - spec.h * k / 2); g.scale(k, k); spec.draw(g, frame); g.restore();
   } };
 }
@@ -58,9 +59,11 @@ export function thought(spec, frame = 0, size = .95) {
 /** a bubble that shows over somebody for a while. show(secs, fig, up): over `fig`'s head, `up` above its feet (default: its
  *  height); it pops up and floats a little, and pops away when the time is over */
 export function bubbleOver(S, name, spec, frame = 0, size = .95) {
-  const b = S.figure(name, thought(spec, frame, size)); b.thing = true; b.g.visible = false;
-  let t = 0, over = null, up = 0, side = 1;
-  return { fig: b, on: () => t > 0, show(secs, fig, u = null, s = 1) { t = secs; over = fig; up = u ?? (fig.H || 1.2) * 1.05; side = s; b.hopV = 2.2; S.sfx.pop ? S.sfx.pop() : S.sfx.peep(); },
+  // one card per side, so the puffs always point back at the head (both cut now: a figure is only made while its island is built)
+  const cards = { 1: S.figure(name, thought(spec, frame, size)), '-1': S.figure(name + '-links', thought(spec, frame, size, true)) }, card = s => cards[s];
+  for (const c of Object.values(cards)) { c.thing = true; c.g.visible = false; }
+  let b = card(1), t = 0, over = null, up = 0, side = 1;
+  return { get fig() { return b; }, on: () => t > 0, show(secs, fig, u = null, s = 1) { t = secs; over = fig; up = u ?? (fig.H || 1.2) * 1.05; side = s; b.g.visible = false; b = card(s < 0 ? -1 : 1); b.hopV = 2.2; S.sfx.pop ? S.sfx.pop() : S.sfx.peep(); },
     hide() { t = 0; b.g.visible = false; },
     step(dt) { if (t <= 0) { b.g.visible = false; return; } t -= dt; b.g.visible = t > 0; if (!over) return;
       b.x = over.x + side * .45; b.z = over.z + .12; b.floatY = b.y = (over.floatY ?? over.y ?? 0) + (over.lift || 0) + up; b.face = 1; } };

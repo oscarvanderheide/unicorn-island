@@ -80,7 +80,7 @@ function bush(S, x, z, seed, onTap) {   // (x, z: the set's measure; what it giv
 /** the crossing: `c` the beech's foot, `spots` the bushes, both in the set's measure */
 export function crossing(S, c, spots) {
   const { girl, sfx } = S, [cx, cz] = S.at(c);
-  const sign = S.figure('wegwijzer', WEGWIJZER); [sign.x, sign.z] = [cx - 1.05, cz + .62]; sign.face = 1; S.solid({ x: c[0] - 1.05, z: c[1] + .62, r: .16 });
+  const sign = S.figure('wegwijzer', WEGWIJZER); [sign.x, sign.z] = [cx + 1.05, cz + .62]; sign.face = 1; S.solid({ x: c[0] + 1.05, z: c[1] + .62, r: .16 });   // (on the beech's right: the bushes on its left stood in front of it)
   let signWob = 0; sign.onTap = () => { signWob = 1; sfx.click(); };
   sign.act = () => { sign.tilt = Math.sin(signWob * 18) * .05 * signWob; };
   const me = { mode: null, t: 0, at: -1, last: -1, peek: 0, peekT: 0, idle: 0, found: 0, rounds: 0, bird: 0 };

@@ -95,6 +95,7 @@ export function squirrel(S, x, z, high, name = 'eekhoorn', trunk = [x + .8, z - 
     else if (t < 1.8) { f.lift = W + high + Math.sin((t - 1.3) * 26) * .03; if (t - dt < 1.3) { sfx.rustle(); S.confetti(f.x, f.y + f.lift + .3, f.z, ['#7fa676', '#93b071', '#c79a66'], 7, undefined, 1.2); } if (t > 1.55) f.face = side; }   // a rummage in the leaves, and round
     else if (t < 2.5) { f.lift = W + high * (1 - ease((t - 1.8) / .7)); }                                                                                     // down, head first
     else if (t < 2.65) { const k = ease((t - 2.5) / .15); f.x = bark + (foot - bark) * k; f.lift = W * (1 - k); f.lean = -side * Q * (1 - k); f.face = side; if (t - dt < 2.5) { sfx.hop(); S.confetti(f.x, f.y + .4, f.z, ['#8d6a48', '#c79a66', '#7a5a3e'], 6, undefined, 1.5); } }   // off the trunk, with its acorn
+    if (t >= 2.9 && t - dt < 2.9 && S.bits?.wants('eikel')) S.bits.add('eikel', f.x, (f.y || 0) + .6, f.z);   // (and if the witch wants one, it is hers: every squirrel has acorns, not only the one in the treehouse)
     else if (t < 4.1) { f.x = foot; f.lift = 0; f.lean = 0; }
     else { const k = ease(Math.min(1, (t - 4.1) / .5)); f.x = foot + (home[0] - foot) * k; f.face = side; if (k >= 1) { t = -1; f.face = -side; } }          // and home again
     if (t >= 0) f.z = Z;

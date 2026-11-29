@@ -828,7 +828,7 @@ const featherImgs = {}; const featherImg = b => featherImgs[b] || (featherImgs[b
 function showCoins(pop) {
   const im = new Image(); im.src = coinImg(); im.className = 'munt' + (pop ? ' pop' : ''); const n = document.createElement('span'); n.className = 'n' + (pop ? ' pop' : ''); n.textContent = purse.coins;
   coinRow.replaceChildren(im, n, ...(gear.wings ? [] : gear.feathers).map((b, i) => { const f = new Image(); f.src = featherImg(b); f.className = 'veer' + (pop && i === gear.feathers.length - 1 ? ' pop' : ''); return f; }),
-    ...(gear.potion ? [] : gear.bits || []).map((b, i) => { const f = new Image(); f.src = bitImg(b); f.className = 'veer' + (pop === b ? ' pop' : ''); return f; })); }   // (and what she has found for the witch's potion, until it is brewed)
+    ...(gear.potion ? [] : gear.bits || []).map((b, i) => { const f = new Image(); f.src = bitImg(b); f.className = 'veer ding' + (pop === b ? ' pop' : ''); return f; })); }   // (and what she has found for the witch's potion, until it is brewed)
 const bitImgs = {}; const bitImg = b => bitImgs[b] || (bitImgs[b] = cutout(BITS[b].w, BITS[b].h, c => BITS[b].draw(c, 0), PAPER, 1).toDataURL());
 /** what she finds for the witch's shrinking potion (potion.js): a find flies into her row; the witch takes them all at once */
 const pocket = {

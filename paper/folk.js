@@ -257,7 +257,7 @@ export function witch(S, x, z, house = null) {
   const base = S.heightAt(f.x, f.z) ?? 0;   // (her ground: while she jumps out of the pot her own y is up in the air)   // the notes that rise out of the pot as it wakes
   let away = false, beckon = 0;
   const STAND = [wpx + .95, wpz + 1.0];   // where she stands to watch, and to give: in front of the pot, on the house's side, so the camera sees her, the pot and the witch
-  let mode = null, t = 0, show = 0, asks = 0, made = false, puff = 0, here = false, jig = 0;
+  let hints = [], mode = null, t = 0, show = 0, asks = 0, made = false, puff = 0, here = false, jig = 0;
   const egg = () => S.quest.stage !== 'zoek' && S.quest.stage !== 'dream';
   const meet = () => {   // the first time: saved first, then the film plays (mode 'meet' in step)
     S.gear.metWitch = true; S.save(); mode = 'meet'; t = 0; show = 0;
@@ -280,10 +280,14 @@ export function witch(S, x, z, house = null) {
       mode = 'glad'; t = 0; sfx.hello(); return; }
     if (feed.length || ['brew', 'hat', 'pourhat', 'think'].includes(mode)) return;
     if (feedPot()) return;
+    if (mode === 'hints') return;   // (she is still thinking them)
+    // her thought bubbles again, one for each thing still missing: what it is and where it is found
+    hints = ORDER.filter(k => !have[k] && !S.bits.have().includes(k));
+    if (hints.length) { mode = 'hints'; t = 0; asks++; sfx.hello(); f.hopV = 1.6; return; }
     mode = 'ask'; t = 0; show = 2.8; asks++; sfx.hello();
   };
   f.onTap = tap; S.tap(pot, () => { if (!S.give(f)) tap(); });
-  f.act = tick => f.setFrame((mode === 'meet' ? (t > 4.6 && t < 13.0 ? 2 : 3) : mode === 'ask' || mode === 'think' ? 2 : mode === 'glad' || mode === 'hat' || mode === 'pourhat' ? 3 : mode === 'brew' || mode === 'wings' ? Math.floor(tick / 2) % 2 : near(f, girl, 5) ? Math.floor(tick / 6) % 2 : 0) + (mode === 'hat' || mode === 'pourhat' || mode === 'think' ? 8 : tiny > 0 ? 4 : 0));
+  f.act = tick => f.setFrame((mode === 'meet' ? (t > 4.6 && t < 13.0 ? 2 : 3) : mode === 'ask' || mode === 'think' || mode === 'hints' ? 2 : mode === 'glad' || mode === 'hat' || mode === 'pourhat' ? 3 : mode === 'brew' || mode === 'wings' ? Math.floor(tick / 2) % 2 : near(f, girl, 5) ? Math.floor(tick / 6) % 2 : 0) + (mode === 'hat' || mode === 'pourhat' || mode === 'think' ? 8 : tiny > 0 ? 4 : 0));
   return { f, state: () => ({ frame: f.frame, mode, t: +t.toFixed(2), asks, have: { ...have }, made, potion: S.gear.potion, wishing: show > 0, here, wingWish, wingsMade, tiny: tiny > 0 }), step({ dt, time }) {
     const y0 = base;
     think.step(dt);
@@ -329,6 +333,9 @@ export function witch(S, x, z, house = null) {
       if (t >= 13.2 && t - dt < 13.2) { f.hopV = 2; f.face = Math.sign(girl.x - f.x) || 1; sfx.chime(); }
       if (t >= 14.2) { if (S.playing() === meetToy) S.stopPlay(); meetToy.shot.ly = .95; meetToy.shot.span = 5.8; delete meetToy.shot.min; mode = null; away = false; }
     }
+    else if (mode === 'hints') {
+      hints.forEach((k, i) => { const at = .3 + i * 2.8; if (t >= at && t - dt < at) { wishBub[k].show(2.5, f, 1.3, -1); f.face = -1; } });
+      if (t > .3 + hints.length * 2.8) { mode = null; f.face = Math.sign(girl.x - f.x) || 1; } }
     else if (mode === 'give') { if (t > 8 && !feed.length && !S.playing()) mode = null; }   // (she could not reach the pot: never stuck)
     else if (mode === 'brew') { if (Math.floor(t * 6) !== Math.floor((t - dt) * 6)) S.confetti(wpx, y0 + 1.0, wpz, COLS, 3, S.starGeo, 1.8); if (t > 2.0) { mode = 'hat'; t = 0; f.hopV = 1.4; sfx.hello(); showToy.look = [(f.x + HAT_AT[0]) / 2, (f.z + HAT_AT[1]) / 2 + .2]; if (!S.playing()) S.play(showToy); } }
     // she takes off her hat and puts it on the ground in front of her

@@ -7,8 +7,28 @@
 //                her sister does too, and runs home
 //   the apples    a tap (sitting, or she sits down first): she takes one and eats it, in three crunchy bites
 //   the nuts      a tap: she cracks a hazelnut open and pops it in her mouth; her guests hop for one too
+//   cake and ice cream (Oscar: "make them automatically eat paper food. like cake and icecream too"): a slice of cake and
+//                a cone on the cloth too. Sitting, she does not wait to be told: after a moment she takes the next thing
+//                herself (apple, cake, nut, ice cream, round again), and her sister takes one along. A tap still picks
 import { THREE, paper, slab } from './kit.js';
 import { THINGS } from './things.js';
+import { CARDS3 } from './cards3.js';
+import { E, S as SM, P, piece, ink, line } from './cut.js';
+
+/** a slice of cake, seen from the side: two sponge layers, jam and cream between, cream on top and a strawberry */
+function drawTaart(g) {
+  piece(g, '#F1E2C0', P([[14, 98], [14, 52], [110, 34], [110, 98]]), .5);                  // the sponge
+  piece(g, '#F6EEE0', P([[14, 76], [110, 66], [110, 74], [14, 82]]), .2);                   // cream between the layers
+  ink(g, '#E06A84', P([[14, 82], [110, 74], [110, 78], [14, 86]]));                         // and jam
+  piece(g, '#FCF8F1', SM([[10, 54], [40, 46], [70, 40], [112, 30], [116, 38], [96, 44], [70, 50], [40, 58], [12, 62]]), .4);   // cream on top, dripping a little
+  for (const [x, y] of [[34, 60], [62, 54], [90, 48]]) ink(g, '#FCF8F1', E(x, y, 5, 7));
+  piece(g, '#E8524F', SM([[60, 34], [52, 20], [58, 8], [70, 8], [76, 20], [68, 34]]), .4);  // the strawberry
+  for (const [x, y] of [[60, 18], [67, 14], [64, 26]]) ink(g, '#F6D26A', E(x, y, 1.2, 1.6));
+  piece(g, '#6F8A45', P([[56, 10], [64, 2], [72, 10], [64, 7]]), .3);
+  line(g, 'rgba(160,120,80,.35)', 1.4, [[20, 92], [104, 92]]);
+}
+const TAART = { w: 126, h: 104, draw: drawTaart, frames: 1, size: .3, thing: true };
+const IJS = CARDS3.ijsje;
 import { come, mine, run, home } from './sister.js';
 
 export function picnic(S, x, y, z, guests) {
@@ -20,54 +40,61 @@ export function picnic(S, x, y, z, guests) {
   const [cx0, cz0] = S.at([x, z]), card2 = (name, spec, dx, dz, up = 0) => { const f = S.figure(name, spec); f.x = cx0 + dx; f.z = cz0 + dz; f.floatY = f.y = y + .04 + up; f.thing = true; return f; };
   const basket = card2('appels', THINGS.mand, -.62, -.42), bowl = card2('noten', THINGS.schaal, -.78, .22);
   card2('picknickappel0', THINGS.appel, .5, -.38); card2('picknickpeer', THINGS.peer, .7, -.3);
+  const cake = card2('picknicktaart', TAART, -.2, -.5), cone = card2('picknickijs', IJS, .2, -.48);
   const [wx, wz] = S.at([x, z]); let mode = null, t = 0, sits = 0, cheered = false, eat = null, apples = 0, nuts = 0;
   const seats = [[wx - 1.25, wz - .15], [wx + 1.3, wz + .1]];
-  const appleF = S.figure('picknickappel', THINGS.appel), nutF = S.figure('picknicknoot', THINGS.noot); appleF.g.visible = nutF.g.visible = false;
-  const food = new Set(); for (const o of [basket, bowl]) o.g.traverse(m => { if (m.isMesh) food.add(m); });
+  const appleF = S.figure('picknickappel', THINGS.appel), nutF = S.figure('picknicknoot', THINGS.noot), cakeF = S.figure('picknicktaart-hand', TAART), iceF = S.figure('picknickijs-hand', IJS);
+  for (const F of [appleF, nutF, cakeF, iceF]) F.g.visible = false;
+  const held = { appel: appleF, noot: nutF, taart: cakeF, ijs: iceF }, BITE = { appel: ['#f6efe2', '#d9574f', '#f1e2c0'], taart: ['#fcf8f1', '#f1e2c0', '#e06a84'], ijs: ['#f4a6c4', '#9ed9cf', '#fcf8f1'] };
+  const NEXT = ['appel', 'taart', 'noot', 'ijs']; let turn = 0, idle = 0;   // what she takes by herself, round and round
+  const food = new Set(); for (const o of [basket, bowl, cake, cone]) o.g.traverse(m => { if (m.isMesh) food.add(m); });
   const crumbs = (c, n = 5) => { const h = S.head(); S.confetti(h.x + girl.face * .12, h.y - .25, h.z + .05, c, n, undefined, 1.3); };
   /* eating, while she sits: what she holds goes up to her mouth and gets smaller bite by bite */
   const stepEat = dt => {
-    if (!eat) return; eat.t += dt; const F = eat.kind === 'appel' ? appleF : nutF, hd = S.hand(), h = S.head(), k = Math.min(1, eat.t / .35);
+    if (!eat) return; eat.t += dt; const F = held[eat.kind], hd = S.hand(), h = S.head(), k = Math.min(1, eat.t / .35);
     F.g.visible = true; F.x = hd.x + girl.face * .1; F.z = hd.z + .06; F.floatY = F.y = hd.y + (h.y - .32 - hd.y) * k; F.face = girl.face;
-    if (eat.kind === 'appel') { const bites = Math.floor((eat.t - .35) / .5); if (bites > eat.n && bites <= 3) { eat.n = bites; sfx.munch(); crumbs(['#f6efe2', '#d9574f', '#f1e2c0']); F.g.scale.setScalar(1 - bites * .26); } if (eat.t > 2.1) { done(F); apples++; } }
+    if (eat.kind !== 'noot') { const bites = Math.floor((eat.t - .35) / .5); if (bites > eat.n && bites <= 3) { eat.n = bites; sfx.munch(); crumbs(BITE[eat.kind]); F.g.scale.setScalar(1 - bites * .26); } if (eat.t > 2.1) { if (eat.kind === 'appel') apples++; done(F); } }
     else { if (eat.t > .5 && !eat.cracked) { eat.cracked = true; sfx.click(); F.setFrame(1); crumbs(['#8a5e3a', '#9a6a40'], 4); } if (eat.t > 1.1 && eat.n < 1) { eat.n = 1; sfx.munch(); F.g.scale.setScalar(.5); for (const q of guests) if (q.guest.there()) { q.f.hopV = 2.2; } } if (eat.t > 1.5) { done(F); nuts++; } }
   };
   /* her sister on the cloth */
   const sis = { mode: null, t: 0, eat: null, apples: 0, nuts: 0 }, SEAT = [wx + .62, wz + .3], NEAR = [wx + .85, wz + 1.0];
-  const sApple = S.figure('picknickappel-zus', THINGS.appel), sNut = S.figure('picknicknoot-zus', THINGS.noot); sApple.g.visible = sNut.g.visible = false;
+  const sApple = S.figure('picknickappel-zus', THINGS.appel), sNut = S.figure('picknicknoot-zus', THINGS.noot), sCake = S.figure('picknicktaart-zus', TAART), sIce = S.figure('picknickijs-zus', IJS);
+  const sHeld = { appel: sApple, noot: sNut, taart: sCake, ijs: sIce }; for (const F of Object.values(sHeld)) F.g.visible = false;
   const sisCome = () => { const zs = come(S, sis, [wx + 1.6, wz + 5.2]); if (!zs) return; sis.mode = 'come'; sis.t = 0; sis.eat = null; zs.onTap = () => { zs.hopV = 1.6; sfx.giggle(); }; };
-  const sisDone = () => { if (sis.eat) { (sis.eat.kind === 'appel' ? sApple : sNut).g.visible = false; sis.eat = null; } if (sis.mode === 'sit' || sis.mode === 'on') { sis.mode = 'up'; sis.t = 0; } else if (sis.mode === 'come') { sis.mode = null; home(S, sis, 1); } };
+  const sisDone = () => { if (sis.eat) { sHeld[sis.eat.kind].g.visible = false; sis.eat = null; } if (sis.mode === 'sit' || sis.mode === 'on') { sis.mode = 'up'; sis.t = 0; } else if (sis.mode === 'come') { sis.mode = null; home(S, sis, 1); } };
   const stepSis = dt => {
     if (!sis.mode) return; const zs = S.zus();
-    if (!mine(S, sis)) { sis.mode = null; sApple.g.visible = sNut.g.visible = false; sis.eat = null; return; }
+    if (!mine(S, sis)) { sis.mode = null; for (const F of Object.values(sHeld)) F.g.visible = false; sis.eat = null; return; }
     sis.t += dt;
-    if (sis.mode === 'come') { if (run(zs, NEAR[0], NEAR[1], dt)) { sis.mode = 'on'; sis.t = 0; } return; }
+    if (sis.mode === 'come') { if (run(zs, NEAR[0], NEAR[1], dt, 5.2)) { sis.mode = 'on'; sis.t = 0; } return; }
     if (sis.mode === 'on') { const k = Math.min(1, sis.t / .3); zs.x = NEAR[0] + (SEAT[0] - NEAR[0]) * k; zs.z = NEAR[1] + (SEAT[1] - NEAR[1]) * k; zs.lift = .03 * k + Math.sin(k * Math.PI) * .25; zs.poseName = k > .5 ? 'sit' : 'up'; zs.view = 'side'; zs.face = -1; if (k >= 1) { sis.mode = 'sit'; sis.t = 0; sfx.hop(); } return; }
     if (sis.mode === 'up') { const k = Math.min(1, sis.t / .28); zs.z = SEAT[1] + k * .6; zs.lift = .03 + Math.sin(k * Math.PI) * .2; zs.poseName = 'up'; if (k >= 1) { zs.lift = 0; zs.poseName = null; sis.mode = null; home(S, sis, 1); } return; }
     // sitting: she eats along (what she has, up to her mouth, bite by bite)
     zs.x = SEAT[0]; zs.z = SEAT[1]; zs.lift = .03; zs.poseName = 'sit'; zs.view = 'side'; zs.face = -1;
     const q = sis.eat; if (!q) return; q.t += dt; if (q.t < 0) return;
-    const F = q.kind === 'appel' ? sApple : sNut, hd = S.hand(zs), h = S.head(zs), k = Math.min(1, q.t / .35);
+    const F = sHeld[q.kind], hd = S.hand(zs), h = S.head(zs), k = Math.min(1, q.t / .35);
     F.g.visible = true; F.x = hd.x + zs.face * .1; F.z = hd.z + .06; F.floatY = F.y = hd.y + (h.y - .32 - hd.y) * k; F.face = zs.face;
     const bits = (c, n) => S.confetti(h.x + zs.face * .12, h.y - .25, h.z + .05, c, n, undefined, 1.3);
-    if (q.kind === 'appel') { const b = Math.floor((q.t - .35) / .5); if (b > q.n && b <= 3) { q.n = b; sfx.munch(); bits(['#f6efe2', '#d9574f', '#f1e2c0'], 5); F.g.scale.setScalar(1 - b * .26); } if (q.t > 2.1) { F.g.visible = false; F.g.scale.setScalar(1); sis.eat = null; sis.apples++; zs.hopV = 1.2; } }
+    if (q.kind !== 'noot') { const b = Math.floor((q.t - .35) / .5); if (b > q.n && b <= 3) { q.n = b; sfx.munch(); bits(BITE[q.kind], 5); F.g.scale.setScalar(1 - b * .26); } if (q.t > 2.1) { F.g.visible = false; F.g.scale.setScalar(1); sis.eat = null; if (q.kind === 'appel') sis.apples++; zs.hopV = 1.2; } }
     else { if (q.t > .5 && !q.cracked) { q.cracked = true; sfx.click(); F.setFrame(1); bits(['#8a5e3a', '#9a6a40'], 4); } if (q.t > 1.1 && q.n < 1) { q.n = 1; sfx.munch(); F.g.scale.setScalar(.5); } if (q.t > 1.5) { F.g.visible = false; F.g.scale.setScalar(1); F.setFrame(0); sis.eat = null; sis.nuts++; zs.hopV = 1.2; } }
   };
   const done = F => { F.g.visible = false; F.g.scale.setScalar(1); F.setFrame(0); eat = null; girl.hopV = 1.2; S.confetti(girl.x, girl.y + 1.1, girl.z, ['#f4a6c4', '#f8dde4'], 5, undefined, 1.6); };
   const toy = { rest: true, look: [wx, wz + .4], lets: o => food.has(o), step(dt, inp) {
     t += dt;
     if (mode === 'on') { const k = Math.min(1, t / .3); girl.x = wx - .1; girl.z = wz + .35 + (1 - k) * .6; girl.lift = .03 * k + Math.sin(k * Math.PI) * .25; girl.poseName = k > .5 ? 'sit' : null; girl.view = 'side'; girl.face = 1;
-      if (k >= 1) { mode = 'sit'; t = 0; sits++; cheered = false; sfx.hop(); guests.forEach((q, i) => q.guest.invite(seats[i % seats.length])); } return; }
+      if (k >= 1) { mode = 'sit'; t = 0; idle = Math.max(idle, .4); sits++; cheered = false; sfx.hop(); guests.forEach((q, i) => q.guest.invite(seats[i % seats.length])); } return; }
     stepSis(dt);
     if (mode === 'sit') { girl.lift = .03; girl.poseName = 'sit'; stepEat(dt);
+      if (eat) idle = 0; else if ((idle += dt) > 1.4) { idle = 0; take(NEXT[turn % NEXT.length])(); }   // she helps herself: the next thing on the cloth
       if (!cheered && guests.every(q => q.guest.there())) { cheered = true; S.coins.reward('picknick', wx, y + 1.1, wz); sfx.chime(); S.confetti(wx, y + .9, wz, ['#f4a6c4', '#f8dde4', '#f2c65c'], 12, undefined, 2.2); }   // everybody is here
-      if (inp.act || inp.x) { mode = 'off'; t = 0; guests.forEach(q => q.guest.leave()); sisDone(); if (eat) { (eat.kind === 'appel' ? appleF : nutF).g.visible = false; eat = null; } } return; }
+      if (inp.act || inp.x) { mode = 'off'; t = 0; guests.forEach(q => q.guest.leave()); sisDone(); if (eat) { held[eat.kind].g.visible = false; eat = null; } } return; }
     const k = Math.min(1, t / .28); girl.z = wz + .35 + k * .65; girl.lift = Math.sin(k * Math.PI) * .2; girl.poseName = null; if (k >= 1) { girl.lift = 0; mode = null; S.stopPlay(); }
   } };
   const sitDown = then => { if (S.playing()) return; S.walkThen(wx - .1, wz + .95, () => { if (S.playing()) return; mode = 'on'; t = 0; S.play(toy); sisCome(); if (then) setTimeout(then, 450); }, 1.1); };
-  const take = kind => () => { if (mode === 'sit') { if (!eat) { eat = { kind, t: 0, n: 0 }; sfx.hop(); if (sis.mode === 'sit' && !sis.eat) sis.eat = { kind, t: -.35, n: 0 }; } } else if (!S.playing()) sitDown(take(kind)); };
+  const take = kind => () => { if (mode === 'on') { idle = 9; turn = NEXT.indexOf(kind); return; }   // (tapped before she sat: she takes it the moment she sits)
+    if (mode === 'sit') { if (!eat) { eat = { kind, t: 0, n: 0 }; turn = NEXT.indexOf(kind) + 1; sfx.hop(); if (sis.mode === 'sit' && !sis.eat) sis.eat = { kind, t: -.35, n: 0 }; } } else if (!S.playing()) sitDown(take(kind)); };
   S.tap(g, () => sitDown());
-  basket.onTap = take('appel'); bowl.onTap = take('noot');
+  basket.onTap = take('appel'); bowl.onTap = take('noot'); cake.onTap = take('taart'); cone.onTap = take('ijs');
   toy.pad = { x: take('appel'), tri: take('noot') };   // with a controller, sitting: ✕ an apple, △ a nut (○ gets up)
   return { toy, state: () => ({ mode, sits, cheered, there: guests.map(q => q.guest.there()), eating: eat ? eat.kind : null, apples, nuts, sister: { here: mine(S, sis), mode: sis.mode, eating: sis.eat ? sis.eat.kind : null, apples: sis.apples, nuts: sis.nuts } }), step({ dt }) { if (S.playing() !== toy) stepSis(dt); } };   // (while she sits, the picnic's own step moves her sister)
 }
