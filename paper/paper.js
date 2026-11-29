@@ -33,6 +33,7 @@ import sneeuw from './set-sneeuw.js';
 import duik from './set-duik.js';
 import boomhut from './set-boomhut.js';
 import blokhut from './set-blokhut.js';
+import kersthuis from './set-kersthuis.js';
 import { EGG } from './quest.js';
 import { BITS } from './potion.js';
 import { wingOutline, drawWing } from './wing.js';
@@ -42,7 +43,7 @@ import { openMirror } from './mirrorui.js';
 import { tick as sisterTick, attach as sisterAttach } from './sister.js';
 import { PRICES } from './props.js';
 import { ORIGIN, WORLDS, SPREAD } from './lands.js';
-const SETS = { eiland, dorp, bos, huis, wei, strand, regenboog, kasteel, grot, hol, winkel, boomhut, blokhut, kasteelzaal, kasteeltoren, schatkamer, kasteeltrap, kasteelpuzzel1, kasteelpuzzel2, kasteelpuzzel3, sneeuw, duik };
+const SETS = { eiland, dorp, bos, huis, wei, strand, regenboog, kasteel, grot, hol, winkel, boomhut, blokhut, kasteelzaal, kasteeltoren, schatkamer, kasteeltrap, kasteelpuzzel1, kasteelpuzzel2, kasteelpuzzel3, sneeuw, duik, kersthuis };
 
 // switches in the address, for measuring on a phone what costs what: ?fps shows a readout; ?shadows=0, ?dof=0 (no soft focus),
 // ?post=0 (no lens and film pass at all), ?dpr=1 (pixels per point; default the screen's, at most 2), ?bake=0 (every piece drawn on its own). Also ?who=fenna and ?wear=kroon,ballon.
@@ -1015,7 +1016,7 @@ function giveWings() {
    camera wide and following, big paper wings beating. In the air a tap anywhere is only where to fly (no toys, no doors),
    over the water too, over the islands only. The same button lands: straight down where there is ground to stand on, or
    first to the nearest such ground. While flying it is the only button (Oscar, in the pixel game: one button to land) */
-const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 }, ALT = 3.6, OUTSIDE = new Set(['huis', 'hol', 'grot', 'winkel', 'boomhut', 'blokhut', 'kasteelzaal', 'kasteeltoren', 'schatkamer', 'kasteeltrap', 'kasteelpuzzel1', 'kasteelpuzzel2', 'kasteelpuzzel3', 'duik']);
+const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 }, ALT = 3.6, OUTSIDE = new Set(['huis', 'hol', 'grot', 'winkel', 'boomhut', 'blokhut', 'kasteelzaal', 'kasteeltoren', 'schatkamer', 'kasteeltrap', 'kasteelpuzzel1', 'kasteelpuzzel2', 'kasteelpuzzel3', 'duik', 'kersthuis']);
 const flyBtn = document.getElementById('fly'); if (flyBtn) flyBtn.style.backgroundImage = `url(${wingIcon().toDataURL()})`;
 function bounds() { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const s of sets) if (!OUTSIDE.has(s.name) && s.box) { x0 = Math.min(x0, s.box[0]); z0 = Math.min(z0, s.box[1]); x1 = Math.max(x1, s.box[2]); z1 = Math.max(z1, s.box[3]); } return [x0 - 4, z0 - 4, x1 + 4, z1 + 4]; }
 const landable = (x, z) => { const fl = floorAt(x, z); return !!fl && !fl.swim && !OUTSIDE.has(fl.set.name) && free(x, z, fl.h); };

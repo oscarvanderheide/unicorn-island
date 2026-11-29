@@ -126,6 +126,11 @@ export function workshop(S, x, y, z) {
   box(.46, 1.1, .46, '#b65e4f', 1.05, H + .9, -.45); box(.56, .14, .56, SNOW, 1.05, H + 1.5, -.45);
   const smoke = [0, 1, 2, 3].map(i => { const m = new THREE.Mesh(new THREE.SphereGeometry(.16, 10, 6), paper('#efeae4')); m.castShadow = false; m.userData.live = true; g.add(m); return { m, t: i * .9 }; });
   S.wall(x, z, W / 2 + .1, D / 2 + .1);
+  // the green door is the way into Santa's house (set-kersthuis.js): walking into it, or a tap on the house walks her there and in
+  const dx = x - .75, dz = z + D / 2;
+  S.door('kersthuis', [dx - .4, dz + .05, dx + .4, dz + .5], [dx, dz + .9], [0, -1]);
+  const [sx, sz] = S.at([dx, dz + .45]);
+  S.tap(g, () => { if (S.playing()) return; S.sfx.thud(); setTimeout(() => S.sfx.thud(), 160); S.walkThen(sx, sz, () => S.through('kersthuis'), .5); }, 'werkplaats');
   const light = S.lamp(1, '#ffc98a', 7, 1.5); light.position.set(x + .8, y + 1.2, z + D / 2 + .6);
   return { door: [x - .75, z + D / 2 + .5], step({ dt, eve }) {
     pane.emissiveIntensity = .15 + eve * 1.6; light.intensity = eve * 2.2;
