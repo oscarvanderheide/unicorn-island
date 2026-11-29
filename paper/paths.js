@@ -30,8 +30,11 @@ function offset(sp, d, s0 = 0, s1 = sp[sp.length - 1].s, step = .35) {
 /** the top of the card the set's lay just put down (the last thing added to root) */
 function topOf(root) { const m = root.children[root.children.length - 1]; m.geometry.computeBoundingBox(); return m.geometry.boundingBox.max.y; }
 /** a little flat piece on the path: outline `pts` round 0, 0, turned by `rot`, at x, z, `h` proud of `top` */
+// (Oscar, later the same day: the raised pieces felt "like walking on lego. not nice. dont need 3d like stuff in the paths". So
+//  every piece lies flat now, a sliver of paper glued down with no edge of another colour showing: printed, not built)
+const FLAT = .004;
 function chip(root, pts, x, z, rot, top, h, mat, edge) {
-  const c = Math.cos(rot), s = Math.sin(rot), m = slab(pts.map(([px, pz]) => [x + px * c - pz * s, z + px * s + pz * c]), top + h, h, mat, edge);
+  const c = Math.cos(rot), s = Math.sin(rot), m = slab(pts.map(([px, pz]) => [x + px * c - pz * s, z + px * s + pz * c]), top + FLAT, FLAT, mat, mat);
   m.castShadow = false; root.add(m); return m;
 }
 
@@ -45,7 +48,7 @@ const STYLE = {
       const [x, z, nx, nz, ax, az] = along(sp, s), rot = Math.atan2(az, ax);
       for (let k = 0; k < across + 1; k++) {
         const d = -half + cw * (k + (row % 2 ? 0 : .5)); if (Math.abs(d) > half - cw * .45) continue;
-        if (R() < .1) continue;
+        if (R() < .5) continue;   // (loose stones here and there, not a grid of them)
         const sw = .075 + R() * .012, sd = cw * .4 + R() * .01;
         chip(root, blob(0, 0, sw, sd, Math.floor(R() * 1e6), 10, .1), x + nx * d + (R() - .5) * .02, z + nz * d + (R() - .5) * .02, -rot + (R() - .5) * .25, top, .022, shades[Math.floor(R() * shades.length)], edge);
       }
@@ -64,8 +67,8 @@ const STYLE = {
     for (let s = 1.0 + R() * 1.2; s < len - .6; s += 1.6 + R() * 1.8) {   // a root, out of the moss on one side and back into the earth part way across
       const [x, z, nx, nz, ax, az] = along(sp, s), side = R() < .5 ? -1 : 1, reach = .45 + R() * .45, bend = (R() - .5) * .5, pts = [];
       for (let i = 0; i <= 6; i++) { const t = i / 6, d = side * (w * .5 + .12 - t * w * reach), b = Math.sin(t * Math.PI) * bend * .3 + t * bend * .25; pts.push([x + nx * d + ax * b, z + nz * d + az * b]); }
-      const thick = .055 + R() * .03, a = ribbon(pts, thick, Math.floor(R() * 1e6), .25), m = slab(a, top + .02, .02, R() < .5 ? root1 : root2, edge); m.castShadow = false; root.add(m);
-      if (R() < .6) { const t0 = .2 + R() * .3, [px, pz] = pts[Math.round(t0 * 6)], [qx, qz] = [px - side * nx * .25 + ax * (R() - .5) * .4, pz - side * nz * .25 + az * (R() - .5) * .4], b = slab(ribbon([[px, pz], [(px + qx) / 2 + (R() - .5) * .06, (pz + qz) / 2 + (R() - .5) * .06], [qx, qz]], thick * .6, Math.floor(R() * 1e6), .2), top + .02, .02, root2, edge); b.castShadow = false; root.add(b); }   // a little side root
+      const thick = .055 + R() * .03, a = ribbon(pts, thick, Math.floor(R() * 1e6), .25), m = slab(a, top + FLAT, FLAT, R() < .5 ? root1 : root2, R() < .5 ? root1 : root2); m.castShadow = false; root.add(m);
+      if (R() < .6) { const t0 = .2 + R() * .3, [px, pz] = pts[Math.round(t0 * 6)], [qx, qz] = [px - side * nx * .25 + ax * (R() - .5) * .4, pz - side * nz * .25 + az * (R() - .5) * .4], b = slab(ribbon([[px, pz], [(px + qx) / 2 + (R() - .5) * .06, (pz + qz) / 2 + (R() - .5) * .06], [qx, qz]], thick * .6, Math.floor(R() * 1e6), .2), top + FLAT, FLAT, root2, root2); b.castShadow = false; root.add(b); }   // a little side root
     }
     for (let s = .3; s < len; s += .35 + R() * .6) {   // stones and pine needles
       const [x, z, nx, nz] = along(sp, s), d = (R() - .5) * w * .85;
@@ -80,7 +83,6 @@ const STYLE = {
       if (R() < .07) continue;
       const [x, z, , , ax, az] = along(sp, s), rot = Math.atan2(az, ax) + Math.PI / 2 + (R() - .5) * .12, l = w * (.86 + R() * .16) / 2, h = .12 + R() * .015, sh = (R() - .5) * .08;
       chip(root, [[-l, -h], [l, -h], [l, h], [-l, h]], x - az * sh, z + ax * sh, -rot, top, .03, woods[Math.floor(R() * woods.length)], edge);
-      for (const e of [-1, 1]) chip(root, circlePts(.016, 3, 6), x - az * sh + Math.cos(-rot) * e * (l - .07), z + ax * sh + Math.sin(-rot) * e * (l - .07), 0, top + .03, .004, nail, nail);   // a nail at each end
     }
   },
   /** the castle: raked pale gravel with kerbstones along both sides */
@@ -89,7 +91,7 @@ const STYLE = {
     for (const side of [-1, 1]) for (let s = .15, i = 0; s < len - .2; s += .5, i++) {
       const e = Math.min(len - .1, s + .46), [x0, z0, nx, nz] = along(sp, s), [x1, z1] = along(sp, e), d = side * (w / 2 - .06);
       const ax = x1 - x0, az = z1 - z0, l = Math.hypot(ax, az) || 1, ux = ax / l * .23, uz = az / l * .23, vx = nx * .055, vz = nz * .055, cx = (x0 + x1) / 2 + nx * d, cz = (z0 + z1) / 2 + nz * d;
-      const m = slab([[cx - ux - vx, cz - uz - vz], [cx + ux - vx, cz + uz - vz], [cx + ux + vx, cz + uz + vz], [cx - ux + vx, cz - uz + vz]], top + .035, .035, kerbs[i % 2], edge); m.castShadow = false; root.add(m);
+      const m = slab([[cx - ux - vx, cz - uz - vz], [cx + ux - vx, cz + uz - vz], [cx + ux + vx, cz + uz + vz], [cx - ux + vx, cz - uz + vz]], top + FLAT, FLAT, kerbs[i % 2], kerbs[i % 2]); m.castShadow = false; root.add(m);
     }
     for (let k = 0; k < len * 9; k++) { const s = R() * len, [x, z, nx, nz] = along(sp, s), d = (R() - .5) * (w - .2); chip(root, circlePts(.014 + R() * .012, k, 6), x + nx * d, z + nz * d, 0, top, .006, grit, grit); }   // a few loose bits of grit
   },
@@ -107,7 +109,7 @@ export function cobbledRound(root, lay, cx, cz, rx, rz, seed, hole, y) {
     const n = Math.max(6, Math.round(2 * Math.PI * r / .2)), ph = R() * 6;
     for (let i = 0; i < n; i++) {
       const a = ph + i / n * Math.PI * 2, x = cx + Math.cos(a) * r * rx / Math.max(rx, rz), z = cz + Math.sin(a) * r * rz / Math.max(rx, rz);
-      if (!inPoly(out, x, z) || edgeDist(out, x, z) < .1 || R() < .08) continue;
+      if (!inPoly(out, x, z) || edgeDist(out, x, z) < .1 || R() < .5) continue;
       chip(root, blob(0, 0, .075 + R() * .012, .068, Math.floor(R() * 1e6), 10, .1), x, z, -a + Math.PI / 2 + (R() - .5) * .25, top, .022, shades[Math.floor(R() * shades.length)], edge);
     }
   }
