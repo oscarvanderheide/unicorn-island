@@ -53,12 +53,12 @@ export function lagoon(S, { y, sand, x0 }) {
     for (let i = 0; i < edge.length - 1; i++) { const [ax, az] = edge[i], [bx, bz] = edge[i + 1], l = Math.hypot(bx - ax, bz - az); if (l > .6) continue; const nx = (bz - az) / l, nz = -(bx - ax) / l;
       S.root.add(slab([[ax, az], [bx, bz], [bx - nx * .1, bz - nz * .1], [ax - nx * .1, az - nz * .1]], TOP + .016, .01, paper(FOAM), whiteEdge)); }
     // the floats, orange and cream, on a rope just outside the foam: from the sand in the east round to the pier
-    const line = bayOutline(sand, x0, .3).filter(([x, z]) => z > shore(x) + .9 || x < x0), at = [];
+    const line = bayOutline(sand, x0, .3).filter(([x, z]) => z > shore(x) + .9 && x > x0 - .2), at = [];   // (not up along the pier)
     for (const p of line) if (!at.length || Math.hypot(p[0] - at[at.length - 1][0], p[1] - at[at.length - 1][1]) > .55) at.push(p);
     const rope = new THREE.CatmullRomCurve3(at.map(([x, z]) => new THREE.Vector3(x, TOP + .04, z)));
     const rm = new THREE.Mesh(new THREE.TubeGeometry(rope, at.length * 6, .018, 5), paper('#f4ecdc')); rm.castShadow = true; S.root.add(rm);
     at.forEach(([x, z], i) => { const [nx, nz] = at[i + 1] || at[i - 1], m = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .2, 10), paper(i % 2 ? '#fcf8f1' : '#e2803e'));
-      m.rotation.set(0, -Math.atan2(nz - z, nx - x), Math.PI / 2, 'YXZ');   // (lying along the rope) m.position.set(x, TOP + .05, z); m.castShadow = true; S.root.add(m); });
+      m.rotation.set(0, -Math.atan2(nz - z, nx - x), Math.PI / 2, 'YXZ'); m.position.set(x, TOP + .05, z); m.castShadow = true; S.root.add(m); });   // (lying along the rope)
   }
   S.water(y, pts, true);   // open water: anybody swims here (paper.js: S.water)
   const inside = (x, z, m = .45) => inPoly(pts, x, z) && edgeDist(pts, x, z) > m;   // (the set's measure)
