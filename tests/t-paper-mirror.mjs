@@ -1,4 +1,4 @@
-// The mirror in her bedroom (set-huis.js, mirrorui.js, kids.js setLook): node cdp.mjs tests/t-paper-mirror.mjs (SERVE=port of a server in this folder)
+// The mirror and the rocking unicorn in her bedroom (set-huis.js, mirrorui.js, kids.js setLook, hobbel.js): node cdp.mjs tests/t-paper-mirror.mjs (SERVE=port of a server in this folder)
 // A tap on the mirror: she walks up to it and the sheet opens; every card changes her (a boy, curls, black hair, dark skin,
 // glasses), in the sheet's mirror and in the world; her reflection shows in the glass; the look is saved, and each sister keeps her own.
 export default async function (t) {
@@ -25,6 +25,14 @@ export default async function (t) {
   await t.ev(`document.querySelector('.mir-x').click()`); ok(await until(`!document.getElementById('mirrorbook')`, 2), 'the ✕ closes it');
   await t.sleep(1200); await t.shot('tmp-shots/m-3-room-after-land.png');
   { const b = (await t.ev(`__p.places('huis')`)).bed; await t.ev(`__p.walkTo(${b[0]}, ${b[1]})`); } ok(await until(`__p.info().reflection === false`, 6), 'walking away, the glass is empty again');
+
+  // the rocking unicorn left of Anna's bed (hobbel.js): on, rocked high by pushing in time, off again
+  await t.ev(`__p.tap('hobbel')`); ok(await until(`__p.toy('hobbel').mode === 'rock'`, 6), 'a tap on the rocking unicorn: she climbs on');
+  await t.ev(`window.__push = setInterval(() => { const s = __p.toy('hobbel'); __p.keys(s.om > .2 ? ['d'] : s.om < -.2 ? ['a'] : s.th <= 0 ? ['d'] : ['a']); }, 30)`);
+  ok(await until(`Math.abs(__p.toy('hobbel').th) > .3`, 6), 'pushing in time rocks it high');
+  await t.shot('tmp-shots/m-5-rocking-land.png'); await t.ev(`clearInterval(window.__push); __p.keys([])`);
+  await t.ev(`window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))`);
+  ok(await until(`!__p.toy('hobbel').on && __p.info().lift === 0`, 3), 'Enter: she hops off');
 
   // saved with the game, each sister her own
   await open('?test&new'); await t.ev(`__p.storyPoint('Morning: looking for the egg')`); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500);

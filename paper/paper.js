@@ -352,6 +352,7 @@ function buildSet(def) {
     feathers, giveWings, bits: pocket,
     /** a bird that gives a feather for the wings: its tap does what it always does, and drops the feather if it is still wanted */
     featherFrom(f, bird, up = 0) { const own = f.onTap; f.onTap = () => { if (own) own(); if (feathers.wants(bird)) setTimeout(() => feathers.drop(bird, f.x + f.face * .2, (f.y || 0) + (f.lift || 0) + f.H * .7 + up, f.z + .3), 400); }; },   // a thing that belongs to no one island (the zipline's cable over the water), in the world's measure: never put away with an island
+    uni: () => uni,   // her unicorn (a toy may set uni.busy and put it somewhere to wait: the rocking unicorn)
     coins, closet, looks, coinAt: (x, z, y) => { const [wx, wz] = W([x, z]); s.coinN = (s.coinN || 0) + 1; return coinAt(wx, wz, y, s.name + ':' + s.coinN); },   // her coins; what she wears; a coin lying somewhere (the set's measure)
     middle: name => { const q = sets.find(q => q.name === name); return q ? [q.ox, q.oz] : null; },   // where another island lies (its own 0, 0, in the world's measure): for the telescope
   };

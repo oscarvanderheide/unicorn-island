@@ -5,6 +5,7 @@ import { THREE, paper, slab, card, blob, edgeMat, whiteEdge } from './kit.js';
 import { dream } from './quest.js';
 import { cutout, drawKid, lookOf } from './figures.js';
 import { PAPER } from './kit.js';
+import { rocker } from './hobbel.js';
 
 const W = 7.2, D = 3.3, H = 2.7;   // the room: wide, deep, high (wider since the mirror came: it stands beside Fenna's bed with room on both sides)
 const BX = 1.45;   // how far each bed stands from the middle
@@ -119,6 +120,9 @@ export default {
     const openMirror = () => { if (S.playing() || document.getElementById('mirrorbook')) return; const [fx, fz] = S.at(front); S.walkThen(fx, fz, () => { girl.view = 'back'; S.looks.open(() => { girl.view = 'front'; }); }, .35); };
     S.tap(mirror, openMirror, 'spiegel');
 
+    /* ---------------- the rocking unicorn (hobbel.js) in the free corner left of Anna's bed: climb on and rock it, in time ---------------- */
+    const hobbel = rocker(S, -2.85, -.55, [-1.4, .35]);
+
     S.floor(0, rect(-W / 2 + .05, -D / 2 + .1, W / 2 - .05, D / 2 - .02));
     S.door('voordeur', [-W / 2, D / 2 - .3, W / 2, D / 2 + .1], [0, D / 2 - .95], [0, 1]);   // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it)
 
@@ -152,6 +156,7 @@ export default {
       start: [0, D / 2 - .95], uni: [.9, D / 2 - .8],
       shadow: { follow: 20 },
       step({ dt }) {
+        hobbel.step({ dt });
         { const [fx, fz] = S.at(front), near = Math.hypot(girl.x - fx, girl.z - fz) < 1.1 && !girl.asleep && Math.abs(girl.lean || 0) < .5;   // her reflection, drawn again only when she or her look changes
           if (!near) paintGlass(null); else { const key = girl.kid + JSON.stringify(lookOf(girl.kid)) + JSON.stringify(girl.wear || {}); if (key !== shown) paintGlass({ key, c: cutout(200, girl.kid === 'fenna' ? 276 : 240, g => drawKid(g, girl.kid, { view: 'front', wear: girl.wear || {} }), PAPER, 1) }); } }
         light.intensity += ((lit ? 1.9 : 0) - light.intensity) * Math.min(1, dt * 6); bulbMat.emissiveIntensity = lit ? 1.6 : .15; theDream.step(dt); for (const [who, b] of Object.entries(beds)) b.flat.visible = !(S.sister() === who || (Math.abs(girl.lean || 0) > 1 && Math.abs(girl.x - S.at([b.x, b.z])[0]) < 1.2)); },
@@ -161,6 +166,7 @@ export default {
       shots: [{ name: 'kamer', ax: 0, az: -.1, fx: .3, fy: .2, fz: .25, lag: 1, span: 9.2, tall: 5.6, rise: .36, riseTall: .5 }],
       spots: { bed: [beds.anna.x, .6, beds.anna.z], lamp: [0, .8, -D / 2 + .3], mirror: [MX, 1, MZ] },
       places: { start: [0, D / 2 - .95], bed: [beds.anna.x + .25, beds.anna.z + .78], middle: [0, .2], mirror: front },
+      toys: { hobbel },
       info: () => ({ lit, dreaming: theDream.on(), mirror: !!document.getElementById('mirrorbook'), reflection: !!shown }),
     };
   },
