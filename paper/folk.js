@@ -106,18 +106,26 @@ const audiences = new WeakMap();
 function audience(S, c) {
   if (audiences.has(c)) return audiences.get(c);
   const figs = c.figs || [c.f], own = c.step, speed = 2.6; let seats = null, back = null, on = false, look = 0;
-  const stuck = figs.map(() => 0);
-  const go = (f, i, p, dt) => { const dx = p[0] - f.x, dz = p[1] - f.z, d = Math.hypot(dx, dz); if (d < .12) { f.walking = false; return true; }
-    const sp = Math.min(d, speed * dt), x0 = f.x, z0 = f.z; f.walking = S.move(f, dx / d * sp, dz / d * sp) && Math.hypot(f.x - x0, f.z - z0) > sp * .3; if (Math.abs(dx) > .1) f.face = Math.sign(dx);
-    stuck[i] = f.walking ? 0 : stuck[i] + dt; if (stuck[i] > .5) { f.x += dx / d * sp; f.z += dz / d * sp; f.walking = true; }   // (something in the way: it squeezes past)
+  // each walks a real way there, round things and up the steps, as she does (S.wayFor), never straight through a hill: going
+  // straight they pressed into the edge of the flute player's hilltop, half hidden in it, and then squeezed through it (Oscar)
+  const ways = figs.map(() => null), stuck = figs.map(() => 0), floats = figs.map(() => undefined);
+  const go = (f, i, p, dt) => {
+    if (Math.hypot(p[0] - f.x, p[1] - f.z) < .12) { f.walking = false; ways[i] = null; stuck[i] = 0; return true; }
+    let w = ways[i]; if (!w || w.goal !== p || (!w.pts.length && w.again <= 0)) { const pts = S.wayFor(f, p[0], p[1]); w = ways[i] = { goal: p, pts: pts.length ? pts : [p], again: .6 }; }
+    if (!w.pts.length) { w.again -= dt; f.walking = false; stuck[i] += dt; }   // as near as it could get: it looks again in a moment
+    else { const tgt = w.pts[0], dx = tgt[0] - f.x, dz = tgt[1] - f.z, d = Math.hypot(dx, dz);
+      if (d < .1) { w.pts.shift(); return false; }
+      const sp = Math.min(d, speed * dt), x0 = f.x, z0 = f.z; f.walking = S.move(f, dx / d * sp, dz / d * sp) && Math.hypot(f.x - x0, f.z - z0) > sp * .3; if (Math.abs(dx) > .1) f.face = Math.sign(dx);
+      stuck[i] = f.walking ? 0 : stuck[i] + dt; if (!f.walking && stuck[i] > .4) { w.pts = []; w.again = .2; } }
+    if (stuck[i] > 2.5) { f.x = p[0]; f.z = p[1]; f.hopV = 3; stuck[i] = 0; ways[i] = null; }   // no way at all (somebody in the way for good): one big hop there
     return false; };
   c.step = e => {
     if (!on) { own.call(c, e); return; }
     let all = true; figs.forEach((f, i) => { if (go(f, i, (seats || back)[i], e.dt)) { if (seats) f.face = Math.sign(look - f.x) || f.face; } else all = false; });
-    if (!seats && all) on = false;   // home again: its own life goes on
+    if (!seats && all) { on = false; figs.forEach((f, i) => { f.floatY = floats[i]; }); }   // home again: its own life goes on (and its own height, if it had one)
   };
   const a = { n: figs.length, figs,
-    invite(ps, mx) { if (!on) back = figs.map(f => [f.x, f.z]); seats = ps; look = mx; on = true; figs.forEach(f => { f.lift = 0; f.lean = 0; }); },
+    invite(ps, mx) { if (!on) { back = figs.map(f => [f.x, f.z]); figs.forEach((f, i) => { floats[i] = f.floatY; f.floatY = undefined; }); } seats = ps; look = mx; on = true; figs.forEach(f => { f.lift = 0; f.lean = 0; }); },   // (on the ground while it visits: a fixed height of its own would sink it into a hill)
     leave() { if (on) seats = null; },
     there: () => !!seats && figs.every((f, i) => Math.hypot(seats[i][0] - f.x, seats[i][1] - f.z) < .3) };
   audiences.set(c, a); return a;

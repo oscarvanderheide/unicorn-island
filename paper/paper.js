@@ -302,7 +302,7 @@ function buildSet(def) {
     seaLand: (on, now = true) => { if (!s.seaAsk) return; s.seaAsk.land = on ? s.seaAsk.all : []; if (now) buildSea(); },
     myFigures: () => s.figs,   // the camera jumps instead of gliding (the treehouse's telescope: from the room to an island far off, and back)
     // for toys (toys.js): take her over, give her back, send her somewhere first, ask where she can stand (the world's measure)
-    play, stopPlay, playing: () => playing, walkThen, walkBeside, besideSpot, faceTo, free: (x, z, fromH) => free(x, z, fromH), heightAt: (x, z) => heightAt(x, z),
+    play, stopPlay, playing: () => playing, walkThen, walkBeside, besideSpot, faceTo, wayFor: (f, x, z) => wayTo(x, z, f), free: (x, z, fromH) => free(x, z, fromH), heightAt: (x, z) => heightAt(x, z),
     pushing: () => push,   // which way she is pushing right now, in the world's measure ([0, 0]: not at all)
     hands,   // one thing in her hands at a time (see `hands`)
     gear,    // her tools (gear.js)
@@ -1060,31 +1060,32 @@ function walkBeside(x, z, then, gap = .6, near = .3) { const [px, pz] = besideSp
    past them. A finger held down steers her directly instead: no way-finding there. */
 const pathStat = { n: 0, ms: 0 };
 /** can she walk the straight line from a to b? */
-function clearWay(ax, az, bx, bz) {
+function clearWay(ax, az, bx, bz, me = girl) {
   const d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(d / .12)); let h = heightAt(ax, az); if (h === null) return false;
-  for (let i = 1; i <= n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; if (!free(x, z, h)) return false; h = heightAt(x, z); }
+  for (let i = 1; i <= n; i++) { const x = ax + (bx - ax) * i / n, z = az + (bz - az) * i / n; if (!free(x, z, h, me)) return false; h = heightAt(x, z); }
   return true;
 }
-/** the corners to walk through to get from her to (gx, gz), or as near to it as she can get */
-function wayTo(gx, gz) {
-  if (clearWay(girl.x, girl.z, gx, gz)) return [];
-  const t0 = performance.now(), step = .25, x0 = girl.x, z0 = girl.z, R = Math.min(34, Math.ceil((Math.hypot(gx - x0, gz - z0) + 3) / step));
+/** the corners to walk through to get from her (or `me`, another figure: an animal on its way to a musician) to (gx, gz),
+ *  or as near to it as she can get */
+function wayTo(gx, gz, me = girl) {
+  if (clearWay(me.x, me.z, gx, gz, me)) return [];
+  const t0 = performance.now(), step = .25, x0 = me.x, z0 = me.z, R = Math.min(34, Math.ceil((Math.hypot(gx - x0, gz - z0) + 3) / step));
   const key = (i, j) => (i + 64) * 256 + j + 64, from = new Map([[key(0, 0), null]]), hs = new Map([[key(0, 0), heightAt(x0, z0) ?? 0]]), q = [[0, 0]];
   let best = [0, 0], bd = Math.hypot(gx - x0, gz - z0);
   for (let n = 0; n < q.length && n < 1600 && bd > step * .75; n++) {
     const [i, j] = q[n], h = hs.get(key(i, j));
     for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
       const a = i + di, b = j + dj, k = key(a, b); if (from.has(k) || Math.abs(a) > R || Math.abs(b) > R) continue;
-      const x = x0 + a * step, z = z0 + b * step; if (!free(x, z, h)) continue;
+      const x = x0 + a * step, z = z0 + b * step; if (!free(x, z, h, me)) continue;
       from.set(k, [i, j]); hs.set(k, heightAt(x, z)); q.push([a, b]);
       const d = Math.hypot(gx - x, gz - z); if (d < bd) { bd = d; best = [a, b]; }
     }
   }
   const pts = []; for (let c = best; c; c = from.get(key(c[0], c[1]))) pts.push([x0 + c[0] * step, z0 + c[1] * step]); pts.reverse();
-  if (bd < step && clearWay(pts[pts.length - 1][0], pts[pts.length - 1][1], gx, gz)) pts.push([gx, gz]);
+  if (bd < step && clearWay(pts[pts.length - 1][0], pts[pts.length - 1][1], gx, gz, me)) pts.push([gx, gz]);
   // cut the corners: from each point on, go straight to the furthest one she can walk to in a line
   const out = []; let at = 0;
-  while (at < pts.length - 1) { let next = at + 1; for (let k = pts.length - 1; k > at + 1; k--) if (clearWay(pts[at][0], pts[at][1], pts[k][0], pts[k][1])) { next = k; break; } out.push(pts[next]); at = next; }
+  while (at < pts.length - 1) { let next = at + 1; for (let k = pts.length - 1; k > at + 1; k--) if (clearWay(pts[at][0], pts[at][1], pts[k][0], pts[k][1], me)) { next = k; break; } out.push(pts[next]); at = next; }
   pathStat.n++; pathStat.ms = performance.now() - t0;
   return out;
 }
