@@ -121,7 +121,7 @@ export default {
     S.tap(mirror, openMirror, 'spiegel');
 
     /* ---------------- the rocking unicorn (hobbel.js) in the free corner left of Anna's bed: climb on and rock it, in time ---------------- */
-    const hobbel = rocker(S, -2.85, -.55, [-1.4, .35]);
+    const hobbel = rocker(S, -2.9, .3, [-1.25, 1.0]);   // (in front of the bed's end, not level with it: Oscar saw it run into the bed)
 
     S.floor(0, rect(-W / 2 + .05, -D / 2 + .1, W / 2 - .05, D / 2 - .02));
     S.door('voordeur', [-W / 2, D / 2 - .3, W / 2, D / 2 + .1], [0, D / 2 - .95], [0, 1]);   // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it)
