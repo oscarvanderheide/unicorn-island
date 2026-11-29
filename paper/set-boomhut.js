@@ -93,7 +93,7 @@ export default {
     S.tap(lantern, () => { lit = !lit; sfx.click(); }, 'lantaarn');
     root.add(slab(blob(.6, .6, 1.0, .55, 951, 32, .05), .018, .018, P('#9ed9cf'), whiteEdge));
     // the squirrel's store of acorns in the corner: the witch's potion wants the tiniest one (potion.js)
-    const store = acornStore(S, -1.85, .55, ANIMALS.eekhoorn);
+    const store = acornStore(S, -1.85, .55, ANIMALS.grijzeEekhoorn);   // (the grey one: only she has the acorn)
 
     return {
       start: [0, D / 2 - .95], uni: [.9, D / 2 - .85],

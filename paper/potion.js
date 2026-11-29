@@ -50,7 +50,7 @@ export const BITS = {
 /** the witch's wishes, for her thought bubbles: each thing beside who has it */
 export const WISH = {
   paddenstoel: wishOf(BITS.paddenstoel, ANIMALS.zwijn, 3),
-  eikel: wishOf(BITS.eikel, ANIMALS.eekhoorn, 3),
+  eikel: wishOf(BITS.eikel, ANIMALS.grijzeEekhoorn, 3),
   knoop: wishOf(BITS.knoop, PEOPLE.oma, 0, 1.1),
 };
 
