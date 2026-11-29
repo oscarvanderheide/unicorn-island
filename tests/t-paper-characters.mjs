@@ -30,4 +30,17 @@ export default async function (t) {
     await t.sleep(2500); await clickOn('kanon'); ok(await until(`__p.toy('kapitein').booms === 1`, 3), 'a tap on the cannon: boom, confetti'); await t.sleep(250); await t.shot('tmp-shots/ch-captain-5-boom-land.png');
     console.log('errors', JSON.stringify(errs()));
   }
+  if (!only || only === 'gummy') {
+    await open('regenboog'); await t.ev('__p.rise && __p.rise(true)'); await t.sleep(1500);
+    const b = await t.ev(`(() => { const f = __p.dbg.figures.find(f => f.name === 'gombeer'); return [f.x, f.z]; })()`);
+    await t.ev(`__p.placeAt(${b[0] + 2.4}, ${b[1] + 3.0})`); await t.sleep(3000); await t.shot('tmp-shots/ch-gummy-0-land.png');
+    await clickOn('gombeer'); ok(await until(`__p.toy('gombeer').jiggles === 1`, 6), 'a tap on him: he jiggles'); await t.sleep(300); await t.shot('tmp-shots/ch-gummy-1-jiggle-land.png'); await t.sleep(1500);
+    await clickOn('snoeppot'); ok(await until(`__p.toy('gombeer').holding >= 0`, 6), 'a tap on the bowl: she takes a sweet'); await t.sleep(400);
+    await clickOn('gombeer'); ok(await until(`__p.toy('gombeer').colour === 'groen'`, 8), 'and gives it to him: he gobbles it and turns green'); await t.sleep(500); await t.shot('tmp-shots/ch-gummy-2-green-land.png'); await t.sleep(1500);
+    for (let i = 0; i < 2; i++) { await clickOn('snoeppot'); await until(`__p.toy('gombeer').holding >= 0`, 6); await t.sleep(300); await clickOn('gombeer'); await until(`!__p.toy('gombeer').mode && __p.toy('gombeer').holding < 0`, 8); await t.sleep(600); }
+    ok((await toy('gombeer')).colour === 'regenboog', 'three sweets later: a rainbow bear'); await t.shot('tmp-shots/ch-gummy-3-rainbow-land.png');
+    await clickOn('gombeerhoofd'); ok(await until(`__p.toy('gombeer').slides === 1`, 6), 'a tap on his head: she climbs up'); await t.sleep(1300); await t.shot('tmp-shots/ch-gummy-4-top-land.png');
+    ok(await until(`!__p.toy('gombeer').mode && !__p.info().playing`, 6), 'and slides down his tummy into the lemonade'); await t.shot('tmp-shots/ch-gummy-5-splash-land.png');
+    console.log('errors', JSON.stringify(errs()));
+  }
 }

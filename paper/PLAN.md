@@ -373,6 +373,23 @@ proposed secrets for the waterfall cave lame, and asked for a side view when div
 - Not done yet: the snorkel's other dives (the village pond: the fisherman's lost boot), the otter showing the way under
   the waterfall, the cave's secret. Test: `tests/t-paper-dive.mjs` (`ONLY=gap|snorkel|dive|owl|hint`).
 
+## A character to remember on the meadow, the beach and the candy island (Oscar, 2026-11-30)
+
+Oscar: "i think meadow needs a memorable characters to interact with. so do beach and cnady island ... not necessarily for
+story but jsut in general". Of the proposals, the three picks were built (none tied to the story):
+
+- **The meadow's sleeping giant** (`giant.js`), lying in the grass on the south shore: hat fallen off, white beard, a mossy
+  jumper with flowers on his belly, a big toe out of a hole in his boot. He breathes; close by he snores and a Z floats up.
+  Nose: a twitch, a twitch, ATCHOO, petals everywhere and everybody near jumps. Belly: it rumbles and a little blue bird pops
+  out of his beard for a loop. Toes: his toe wiggles and he giggles. He never wakes.
+- **Captain Ko** (`captain.js`) on his little ship stuck tilted in the sand north of the lighthouse path. A tap on him: his
+  brass horn, a wave of his hat and a laugh, a look through his telescope. The wheel spins and the ship rocks; the cannon
+  goes boom in confetti.
+- **The giant gummy bear** (`gummy.js`) in a pond of lemonade in the candy island's south, lemon slices floating. A tap: he
+  jiggles. The bowl of sweets beside the pond: she takes one, gives it to him, he gobbles it and turns its colour (red,
+  green, yellow, rainbow). His head: she climbs up and slides down his tummy into the lemonade.
+- Test: `tests/t-paper-characters.mjs` (`ONLY=giant|captain|gummy`). Not heard by ear: the snore, sneeze, foghorn, cannon.
+
 ## The island rises under the boat (Oscar, 2026-11-28)
 
 "how about this. it doesnt rise next to us but underneath us. and we get sort of blasted upwards and then we land on the
