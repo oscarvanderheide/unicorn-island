@@ -6,7 +6,8 @@ import { dream } from './quest.js';
 import { cutout, drawKid, lookOf } from './figures.js';
 import { PAPER } from './kit.js';
 
-const W = 6.6, D = 3.3, H = 2.7;   // the room: wide, deep, high (wider since the mirror came: it stands beside Fenna's bed, not in front of it)
+const W = 7.2, D = 3.3, H = 2.7;   // the room: wide, deep, high (wider since the mirror came: it stands beside Fenna's bed with room on both sides)
+const BX = 1.45;   // how far each bed stands from the middle
 const COL = { floor: '#cda97c', wall: '#bfd9cf', wall2: '#a9c9be', skirt: '#f4ecdc', dark: '#43363a', wood: '#b9875a', wood2: '#9a6e47', sheet: '#fbf5ea', pink: '#f4a6c4', yellow: '#f2c65c', rug: '#e98f8f', rug2: '#f6dfc4', sky: '#9fcfd8', frame: '#f4ecdc', mat: '#b98f5c', shade: '#f6dfa6' };
 /** a blanket drawn on paper (Oscar: the boxes "like a 3d sheet on them" were "weird and ugly"): her colour, a patchwork of
  *  lighter squares with little stitches, a white folded hem at the pillow's end, and a scalloped edge that hangs over the
@@ -51,11 +52,12 @@ export default {
       const fr = card([[-.64, 1.06], [.64, 1.06], [.64, 2.14], [-.64, 2.14]], .03, P('frame'), P('frame'), [win.slice().reverse()]); put(fr, 0, 0, -D / 2 + .06);
       put(card([[-.03, 1.15], [.03, 1.15], [.03, 2.05], [-.03, 2.05]], .02, P('frame')), 0, 0, -D / 2 + .06); put(card([[-.55, 1.57], [.55, 1.57], [.55, 1.63], [-.55, 1.63]], .02, P('frame')), 0, 0, -D / 2 + .06);
       for (const s of [-1, 1]) put(card([[0, 0], [s * .34, 0], [s * .22, -.5], [s * .3, -1.0], [0, -1.02]], .015, paper('#f3c9d3', { side: THREE.DoubleSide })), -s * .66, 2.16, -D / 2 + .1); }   // curtains
-    for (const s of [-1, 1]) { const side = card([[-D / 2, 0], [D / 2, 0], [D / 2, H], [-D / 2, H]], .08, P('wall2'), edgeMat); side.rotation.y = s * Math.PI / 2; put(side, s * (W / 2 + .04), 0, 0); }   // standing straight on the floor's side edges, from the back wall to the front (Oscar: turned out they did not line up with the floor)
+    for (const s of [-1, 1]) { const side = card([[-D / 2, 0], [D / 2, 0], [D / 2, H], [-D / 2, H]], .08, P('wall2'), edgeMat); side.rotation.y = s * Math.PI / 2; put(side, s * (W / 2 + .04), 0, 0); }
+    for (const s of [-1, 1]) { const L = D - .075, sk = card([[-L / 2, 0], [L / 2, 0], [L / 2, .16], [-L / 2, .16]], .03, P('skirt')); sk.rotation.y = s * Math.PI / 2; put(sk, s * (W / 2 - .02), 0, .0375); }   // the skirting board along each side wall too, from the back one's to the front   // standing straight on the floor's side edges, from the back wall to the front (Oscar: turned out they did not line up with the floor)
     // a picture on the wall: a heart cut from pink paper
-    { put(card([[-.3, -.26], [.3, -.26], [.3, .26], [-.3, .26]], .03, P('frame')), -1.75, 1.75, -D / 2 + .06);
+    { put(card([[-.3, -.26], [.3, -.26], [.3, .26], [-.3, .26]], .03, P('frame')), -BX, 1.75, -D / 2 + .06);
       const heart = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; heart.push([.17 * Math.sin(a) ** 3, .012 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))]); }
-      put(card(heart, .02, P('pink')), -1.75, 1.76, -D / 2 + .09); }
+      put(card(heart, .02, P('pink')), -BX, 1.76, -D / 2 + .09); }
 
     /* ---------------- two beds, the lamp between them, the rug ---------------- */
     const beds = {};
@@ -64,20 +66,20 @@ export default {
     // (the blanket stands a little in front of her card, which turns towards the camera and would otherwise come through it)
     const LIE = { feet: .5, lift: .62 };
     for (const [who, s, quilt] of [['anna', -1, 'pink'], ['fenna', 1, 'yellow']]) {
-      const g = new THREE.Group(); g.position.set(s * 1.72, 0, -D / 2 + .62); root.add(g);
+      const g = new THREE.Group(); g.position.set(s * BX, 0, -D / 2 + .62); root.add(g);
       const add = (m, x, y, z) => { m.position.set(x, y, z); g.add(m); return m; };
       add(box(1.6, .26, .9, 'wood'), 0, .2, 0); for (const lx of [-.72, .72]) for (const lz of [-.38, .38]) add(box(.09, .14, .09, 'wood2'), lx, .07, lz);
       add(box(.1, .78, .94, 'wood2'), s * .8, .46, 0);                                                    // the headboard, at the wall's end
       add(box(1.52, .12, .84, 'sheet'), 0, .39, 0);
       // the empty bed's pillow: a flat paper cushion lying on the sheet (asleep, her own drawing has its pillow under her head)
       const pil = new THREE.Mesh(new THREE.BoxGeometry(.42, .05, .6), P('sheet')); pil.castShadow = true; pil.position.set(s * .5, .47, 0);
-      S.wall(s * 1.72, -D / 2 + .62, .86, .5);
+      S.wall(s * BX, -D / 2 + .62, .86, .5);
       // her blanket, drawn on paper and standing at the bed's front: lying flat when the bed is empty, drawn up over whoever lies here
       const [bc, bl] = quilt === 'pink' ? ['#ef9fb8', '#f8c6d6'] : ['#efcb58', '#f7e29a'];
       // (when somebody sleeps here the blanket is part of her drawing, kids.js 'bedL' / 'bedR', and this one is put away)
       const flat = new THREE.Group(); flat.userData.live = true; g.add(flat); flat.add(pil);
       { const m = blanketCard(bc, bl, s < 0, false, 1.08, .3); m.position.set(-s * .27, .5, .46); flat.add(m); }
-      beds[who] = { g, flat, x: s * 1.72, z: -D / 2 + .62, side: s };
+      beds[who] = { g, flat, x: s * BX, z: -D / 2 + .62, side: s };
     }
     put(box(.5, .46, .42, 'wood'), 0, .23, -D / 2 + .3); S.wall(0, -D / 2 + .3, .3, .26);
     const lampG = new THREE.Group(); lampG.position.set(0, .46, -D / 2 + .3); root.add(lampG);
@@ -124,7 +126,7 @@ export default {
     const theDream = dream(S, [0, 1.96, -D / 2 + .5]);
     const bedToy = b => {
       let mode = 'on', t = 0; const [bx, bz] = S.at([b.x, b.z]);
-      const toy = { look: S.at([b.x * .5, 0]), get shot() { return theDream.on() ? { ly: .8, span: 9.4, tall: 6.2, rise: .3, riseTall: .46 } : null; }, step(dt, inp) {   // (while they dream the camera looks up a little, to the cloud)
+      const toy = { look: S.at([b.x * .5, 0]), get shot() { return theDream.on() ? { ly: .8, span: 10, tall: 6.2, rise: .3, riseTall: .46 } : null; }, step(dt, inp) {   // (while they dream the camera looks up a little, to the cloud)
         t += dt;
         if (mode === 'on') { const k = Math.min(1, t / .32); girl.x = bx - b.side * .25; girl.z = bz + (1 - k) * .75; girl.lift = .5 * k + Math.sin(k * Math.PI) * .3; girl.poseName = k > .5 ? 'sit' : null; girl.view = 'side'; girl.face = -b.side; if (k >= 1) { mode = 'bed'; t = 0; sfx.hop(); } return; }
         if (mode === 'bed') { const dreaming = S.quest.stage === 'dream'; girl.asleep = dreaming || t > 1.1; girl.z = bz;
@@ -150,7 +152,7 @@ export default {
       // for the stage: where each sister lies ([x, z, which way she faces]), and the game's start: asleep, the dream, then morning
       beds: Object.fromEntries(Object.entries(beds).map(([who, b]) => [who, [...S.at([b.x - b.side * LIE.feet, b.z]), -b.side * Math.PI / 2]])), bedY: 0, lie: LIE.lift,
       sleep(who) { lit = false; beds[who].sleep(); theDream.start(() => { if (S.quest.stage === 'dream') S.quest.stage = 'zoek'; S.morning(); lit = false; }); },
-      shots: [{ name: 'kamer', ax: 0, az: -.1, fx: .3, fy: .2, fz: .25, lag: 1, span: 8.6, tall: 5.6, rise: .36, riseTall: .5 }],
+      shots: [{ name: 'kamer', ax: 0, az: -.1, fx: .3, fy: .2, fz: .25, lag: 1, span: 9.2, tall: 5.6, rise: .36, riseTall: .5 }],
       spots: { bed: [beds.anna.x, .6, beds.anna.z], lamp: [0, .8, -D / 2 + .3], mirror: [MX, 1, MZ] },
       places: { start: [0, D / 2 - .95], bed: [beds.anna.x + .25, beds.anna.z + .78], middle: [0, .2], mirror: front },
       info: () => ({ lit, dreaming: theDream.on(), mirror: !!document.getElementById('mirrorbook'), reflection: !!shown }),
