@@ -19,4 +19,15 @@ export default async function (t) {
     await t.sleep(3500); await clickOn('reustenen'); ok(await until(`__p.toy('reus').giggles === 1`, 3), 'a tap on his toes: he giggles'); await t.sleep(400); await t.shot('tmp-shots/ch-giant-3-giggle-land.png');
     console.log('errors', JSON.stringify(errs()));
   }
+  if (!only || only === 'captain') {
+    await open('strand');
+    const k = await t.ev(`(() => { const f = __p.dbg.figures.find(f => f.name === 'kapitein'); return [f.x, f.z]; })()`);
+    await t.ev(`__p.placeAt(${k[0] + .8}, ${k[1] + 3.2})`); await t.sleep(3000); await t.shot('tmp-shots/ch-captain-0-land.png');
+    await clickOn('kapitein'); ok(await until(`__p.toy('kapitein').horns === 1`, 3), 'a tap on Captain Ko: he blows his horn'); await t.sleep(600); await t.shot('tmp-shots/ch-captain-1-horn-land.png');
+    await t.sleep(2000); await clickOn('kapitein'); await t.sleep(700); await t.shot('tmp-shots/ch-captain-2-wave-land.png'); await t.sleep(2200);
+    await clickOn('kapitein'); await t.sleep(900); await t.shot('tmp-shots/ch-captain-3-look-land.png'); await t.sleep(2200);
+    await clickOn('stuurwiel'); ok(await until(`__p.toy('kapitein').spins === 1`, 3), 'a tap on the wheel: it spins, the ship rocks'); await t.sleep(600); await t.shot('tmp-shots/ch-captain-4-wheel-land.png');
+    await t.sleep(2500); await clickOn('kanon'); ok(await until(`__p.toy('kapitein').booms === 1`, 3), 'a tap on the cannon: boom, confetti'); await t.sleep(250); await t.shot('tmp-shots/ch-captain-5-boom-land.png');
+    console.log('errors', JSON.stringify(errs()));
+  }
 }

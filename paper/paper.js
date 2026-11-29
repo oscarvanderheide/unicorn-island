@@ -648,6 +648,10 @@ const sfx = {
   snore() { tone(90, 1.1, 'sawtooth', .025, 1.15, 4); noise(1.0, .02, 300); },
   sneeze() { tone(520, .25, 'triangle', .05, 1.4); setTimeout(() => { noise(.45, .12, 2200); tone(300, .4, 'sawtooth', .05, .45); }, 260); },
   giggle() { [0, 90, 180].forEach((d, i) => setTimeout(() => tone(330 + i * 60, .1, 'triangle', .05, 1.3), d)); },
+  /* Captain Ko's ship on the beach (captain.js): his foghorn, his laugh, his cannon */
+  foghorn() { tone(110, 1.4, 'sawtooth', .05, .98, 3); tone(165, 1.3, 'square', .02, .98, 3); },
+  hoho() { tone(196, .22, 'triangle', .06, .9, 6); setTimeout(() => tone(175, .32, 'triangle', .06, .85, 6), 260); },
+  boom() { tone(60, .6, 'sine', .18, .5); noise(.5, .12, 500); setTimeout(() => noise(.6, .04, 3000), 120); },
   squawk() { tone(880, .14, 'square', .035, 1.35); setTimeout(() => tone(700, .16, 'square', .03, .75), 130); },
   /** somebody says hello: two soft voiced notes */
   hello() { tone(294, .26, 'triangle', .045, 1.18, 5); setTimeout(() => tone(370, .36, 'triangle', .045, .92, 5), 190); },
@@ -1947,6 +1951,7 @@ window.__p = {
   cam() { return { look: camLook.toArray(), pos: camPos.toArray() }; },
   /** what she is playing on (a toy's own state), or null */
   toy(name) { const q = sets.map(s => s.toys && s.toys[name]).find(Boolean); return q ? { ...q.state(), on: playing === q.toy } : null; },
+  toyDo(name, what) { const q = sets.map(s => s.toys && s.toys[name]).find(Boolean); if (q && typeof q[what] === 'function') { q[what](); return true; } return false; },   // (a toy's own test hook: the tower's view)
   /** (for tests) call a toy's own helper: __p.call('zaal', 'solve') */
   clock: () => time,
   /** (for tests) which toy plays now: its look and shot, to tell which */
