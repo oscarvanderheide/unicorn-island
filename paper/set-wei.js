@@ -10,6 +10,7 @@ import { wanderer } from './candy.js';
 import { CARDS3 } from './cards3.js';
 import { trampoline } from './trampoline.js';
 import { THREE, rng, paper, slab, card, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge, grassMap, grassBump } from './kit.js';
+import { way, ground } from './paths.js';
 import { jetty } from './jetty.js';
 import { cottage, shore, meadow, bouquet, pinwheel, bench, lantern, dandelion, GROUND } from './props.js';
 import { kite, balloon } from './toys.js';
@@ -78,11 +79,11 @@ export default {
     const lay = (pts, c, y = H_GRASS) => { const up = .015 + (layer++) * .003; root.add(slab(pts, y + up, up, typeof c === 'string' ? P(c) : c, whiteEdge)); laid.push(pts); return pts; };
     const stepping = (line, seed) => { const R2 = rng(seed); line.forEach(([x, z], i) => { const st = slab(circlePts(.19 + R2() * .06, seed + i, 14).map(([px, pz]) => [px * 1.25, pz]), H_GRASS + .025, .025, P('path'), whiteEdge); st.position.set(x, 0, z); st.rotation.y = R2() * 3; root.add(st); laid.push(blob(x, z, .3, .3, 1, 8, 0)); }); };
     const X = [-1.5, 2.2];   // where the paths meet
-    lay(blob(X[0], X[1], 1.9, 1.4, 431, 36, .06), 'path');
-    lay(ribbon([[W[0] - .3, W[1]], [-11, 2.1], [-7.5, 2.9], [-4.2, 2.0], [X[0] - 1.2, X[1]]], .9, 432), 'path');                                  // from the bridge
-    lay(ribbon([[X[0] - .4, X[1] - .9], [-2.7, .3], [-4.2, -.5], [-4.6, -1.0]], .8, 433), 'path');                                                // up to the hill's stairs
-    lay(ribbon([[X[0] + 1.3, X[1] + .1], [2.5, 2.7], [6.5, 1.5], [10.5, .3], [14.5, -.5], [17.6, -1.5], [19.2, -2.6]], .85, 434), 'path');        // east, to the pool
-    lay(ribbon([[X[0] + .2, X[1] + 1.0], [-1.0, 4.8], [-.3, 7.4], [-.5, 9.4]], .8, 435), 'path');                                                 // south, to where the bridge to the beach will be
+    lay(blob(X[0], X[1], 1.9, 1.4, 431, 36, .06), ground('lane'));
+    way(root, lay, [[W[0] - .3, W[1]], [-11, 2.1], [-7.5, 2.9], [-4.2, 2.0], [X[0] - 1.2, X[1]]], .9, 432, 'lane');                                  // from the bridge
+    way(root, lay, [[X[0] - .4, X[1] - .9], [-2.7, .3], [-4.2, -.5], [-4.6, -1.0]], .8, 433, 'lane');                                                // up to the hill's stairs
+    way(root, lay, [[X[0] + 1.3, X[1] + .1], [2.5, 2.7], [6.5, 1.5], [10.5, .3], [14.5, -.5], [17.6, -1.5], [19.2, -2.6]], .85, 434, 'lane');        // east, to the pool
+    way(root, lay, [[X[0] + .2, X[1] + 1.0], [-1.0, 4.8], [-.3, 7.4], [-.5, 9.4]], .8, 435, 'lane');                                                 // south, to where the bridge to the beach will be
     lay(blob(10.6, -5.0, 2.0, 1.5, 436, 36, .06), GROUND.high);                                                                                    // where the balloon stands
     stepping([[2.5, 2.0], [2.75, 1.1], [2.95, .2], [3.1, -.7], [3.2, -1.6], [3.2, -2.5], [3.2, -3.4]], 440);                                      // up to the bakery
     stepping([[10.4, -.6], [10.3, -1.5], [10.45, -2.4], [10.6, -3.2]], 450);                                                                     // up to the balloon

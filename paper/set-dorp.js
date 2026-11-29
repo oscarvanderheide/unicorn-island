@@ -6,6 +6,7 @@
 // (the site takes only paper/ from this branch). Trees, sea and shadows are the real thing, at the real count: they are
 // what the phone pays for.
 import { THREE, rng, paper, slab, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge } from './kit.js';
+import { way, cobbledRound } from './paths.js';
 import { jetty } from './jetty.js';
 import { cottage, shore, flowerBed, bouquet, meadow, pinwheel, fountain, bench, lantern, stall, pondDress, shop, GROUND } from './props.js';
 import { pumpkin } from './pumpkin.js';
@@ -90,14 +91,14 @@ export default {
     // every path starts inside the square's outline, so it is joined to it; benches and lanterns stand beside paths, never on them
     const SQ = [.6 * K, -.6 * K], F = [-1.2 * K, 9.6 * K];
     const SHOP = [-10.0, -8.1];   // the clothes shop, on open lawn north-west of the terrace, its own path to the door (Oscar: by the paddock it felt cramped; then it stood on the north bridge's path)   // the middle of the fountain square; the middle of the farm in the south
-    lay(blob(SQ[0], SQ[1], 3.3, 2.5, 61, 48, .05), 'high');                                                               // the square round the fountain
-    lay(ribbon(kk([[-3.5, -3.5], [-1.6, -3.36], [.3, -3.46], [2.2, -3.36], [3.85, -3.45]]), .82, 62), 'path', H_HIGH);      // along the terrace, past her door
-    lay(ribbon([[.3 * K, -2.9 * K + 1.3], [.34 * K, (-2.9 * K + SQ[1]) / 2], [SQ[0] - .3, SQ[1] - 2.0]], .95, 63, .04), 'path');                                                    // from the foot of the stairs onto the square
-    lay(ribbon([[SQ[0] + .1, SQ[1] + 2.0], ...kk([[.4, 2.0], [.75, 3.4], [.15, 4.8], [-.7, 5.9], [-1.15, 6.9], [-1.2, 7.7]]), [F[0] + .3, F[1] - 2.9]], .85, 64), 'path');   // south, winding down to the farm's well
-    lay(ribbon([[SQ[0] + 2.8, SQ[1] + .3], ...kk([[3.9, .5], [6.0, 1.85], [7.6, 2.45], [9.3, 2.4]])], .9, 65), 'path');                        // east to the bridge
-    lay(ribbon([[SQ[0] - 2.8, SQ[1] - .2], ...kk([[-2.6, -1.3], [-4.6, -2.15], [-7.0, -2.3], [-9.0, -1.5]]), [pcx + 3.3, pcz - .9]], .8, 66), 'path');  // west, round the north of the playground to the pond
-    lay(ribbon([[SHOP[0] + 1.0, SHOP[1] + 1.25], [SHOP[0] + 1.25, SHOP[1] + 2.4], [SHOP[0] + 2.0, SHOP[1] + 3.5], [-7.4, -3.9]], .8, 68), 'path');   // from the shop's door down to the path round the playground
-    lay(ribbon(kk([[6.0, -5.75], [5.9, -4.4], [5.35, -3.3], [5.5, -1.6], [6.05, .2], [6.5, 1.75]]), .85, 67), 'path');      // from the north bridge past the terrace's east stairs
+    cobbledRound(root, lay, SQ[0], SQ[1], 3.3, 2.5, 61, 1.25);                                                                 // the square round the fountain
+    way(root, lay, kk([[-3.5, -3.5], [-1.6, -3.36], [.3, -3.46], [2.2, -3.36], [3.85, -3.45]]), .82, 62, 'cobble', H_HIGH, undefined);      // along the terrace, past her door
+    way(root, lay, [[.3 * K, -2.9 * K + 1.3], [.34 * K, (-2.9 * K + SQ[1]) / 2], [SQ[0] - .3, SQ[1] - 2.0]], .95, 63, 'cobble', undefined, .04);                                                    // from the foot of the stairs onto the square
+    way(root, lay, [[SQ[0] + .1, SQ[1] + 2.0], ...kk([[.4, 2.0], [.75, 3.4], [.15, 4.8], [-.7, 5.9], [-1.15, 6.9], [-1.2, 7.7]]), [F[0] + .3, F[1] - 2.9]], .85, 64, 'cobble');   // south, winding down to the farm's well
+    way(root, lay, [[SQ[0] + 2.8, SQ[1] + .3], ...kk([[3.9, .5], [6.0, 1.85], [7.6, 2.45], [9.3, 2.4]])], .9, 65, 'cobble');                        // east to the bridge
+    way(root, lay, [[SQ[0] - 2.8, SQ[1] - .2], ...kk([[-2.6, -1.3], [-4.6, -2.15], [-7.0, -2.3], [-9.0, -1.5]]), [pcx + 3.3, pcz - .9]], .8, 66, 'cobble');  // west, round the north of the playground to the pond
+    way(root, lay, [[SHOP[0] + 1.0, SHOP[1] + 1.25], [SHOP[0] + 1.25, SHOP[1] + 2.4], [SHOP[0] + 2.0, SHOP[1] + 3.5], [-7.4, -3.9]], .8, 68, 'cobble');   // from the shop's door down to the path round the playground
+    way(root, lay, kk([[6.0, -5.75], [5.9, -4.4], [5.35, -3.3], [5.5, -1.6], [6.05, .2], [6.5, 1.75]]), .85, 67, 'cobble');      // from the north bridge past the terrace's east stairs
     lay(blob(-5.3 * K, .3 * K, 4.4, 2.8, 68, 44, .06), sandP);                                                                 // the playground's sand
     stones([0, 1, 2, 3, 4].map(i => [3.4 * K + .4 + (4.6 * K - 3.4 * K - .4) * (1 - i / 4) * .35, 4.3 * K - 2.0 - i * .52]), 160);                                                 // to the gate of the unicorns' meadow
 

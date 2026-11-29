@@ -79,7 +79,7 @@ export default {
       // (when somebody sleeps here the blanket is part of her drawing, kids.js 'bedL' / 'bedR', and this one is put away)
       const flat = new THREE.Group(); flat.userData.live = true; g.add(flat); flat.add(pil);
       { const m = blanketCard(bc, bl, s < 0, false, 1.08, .3); m.position.set(-s * .27, .5, .46); flat.add(m); }
-      beds[who] = { g, flat, x: s * BX, z: -D / 2 + .62, side: s };
+      beds[who] = { g, flat, x: s * BX, z: -D / 2 + .62, side: s, who };
     }
     put(box(.5, .46, .42, 'wood'), 0, .23, -D / 2 + .3); S.wall(0, -D / 2 + .3, .3, .26);
     const lampG = new THREE.Group(); lampG.position.set(0, .46, -D / 2 + .3); root.add(lampG);
@@ -138,7 +138,13 @@ export default {
         if (k >= 1) { girl.lift = 0; S.stopPlay(); }
       } };
       b.sleep = () => { mode = 'bed'; t = 5; S.play(toy); };   // (asleep in it from the start: the game's first picture)
-      return () => { if (S.playing()) return; S.walkThen(bx - b.side * .25, bz + .78, () => { if (S.playing()) return; mode = 'on'; t = 0; S.play(toy); }, 1.2); };
+      // her sister asleep in it: a tap (on her or her bed) wakes her, and she is the one who plays now (Oscar, 2026-11-29: before, the
+      // girl hopped in on top of her, "buggy as fuck"). She walks up to the bed, they swap as the button swaps them (its face changes
+      // too), and the one just woken hops out of bed; the other is the one asleep in her own bed now
+      const sisterIn = () => { const z = S.zus(); return !z.out && z.kid === b.who; };
+      return () => { if (S.playing()) return; S.walkThen(bx - b.side * .25, bz + .78, () => { if (S.playing()) return;
+        if (sisterIn()) { if (!S.swap()) return; girl.x = bx - b.side * .25; girl.z = bz; girl.lift = .5; girl.asleep = false; girl.lean = 0; girl.view = 'side'; mode = 'off'; t = 0; S.play(toy); return; }
+        mode = 'on'; t = 0; S.play(toy); }, 1.2); };
     };
     for (const b of Object.values(beds)) S.tap(b.g, bedToy(b));
 

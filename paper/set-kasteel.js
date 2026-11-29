@@ -5,6 +5,7 @@
 //   the garden    one plan mirrored on the gate's axis: a round court, avenues, two rose beds, clipped bushes in pairs
 // The castle stands in the north, behind everything.
 import { THREE, rng, paper, slab, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge, sandMap, sandBump, grassMap, grassBump } from './kit.js';
+import { way } from './paths.js';
 import { shore, meadow, bouquet, flowerBed, pinwheel, fountain, bench, lantern, GROUND } from './props.js';
 import { castle, carousel } from './castle.js';
 import { peacock, dragon } from './critters2.js';
@@ -61,7 +62,7 @@ export default {
     const lay = (pts, c, y = H_GRASS) => { const up = .015 + (layer++) * .003; root.add(slab(pts, y + up, up, typeof c === 'string' ? P(c) : c, whiteEdge)); laid.push(pts); return pts; };
     const AX = 0, CZ = .6, SOUTH = 9.0;
     lay(circlePts(2.4, 731, 48).map(([x, z]) => [AX + x, CZ + z * .82]), 'court');                              // the round court before the gate
-    lay(ribbon([[-20.6, CZ], [-6, CZ], [6, CZ], [10.4, CZ]], 1.0, 732, .015), 'path');                         // the cross avenue, from the far west (the meadow's side) to the east
+    way(root, lay, [[-20.6, CZ], [-6, CZ], [6, CZ], [10.4, CZ]], 1.0, 732, 'gravel', undefined, .015);                         // the cross avenue, from the far west (the meadow's side) to the east
     /* the garden in front, towards the meadow (Oscar: "we can also make the castle area larger with like more garden"): the
        cross avenue runs on west between two long lawns, a long still pond in the middle of it with lily pads, clipped
        cones in a row on each side, and at its far end a round lawn with a ring of lavender where she can land */
@@ -72,9 +73,9 @@ export default {
     S.solid({ x: -15.8, z: CZ, r: .01 }); S.wall(-15.8, CZ, 3.35, 1.0);   // (round it, not through it)
     for (const s of [-1, 1]) for (const x of [-19.2, -17.4, -15.6, -13.8, -12.0]) topiary(S, x, H_GRASS, CZ + s * 1.75, 'cone');
     lay(circlePts(2.0, 741, 40).map(([x, z]) => [-21.6 + x, CZ + z * .85]), 'court');
-    lay(ribbon([[AX, CZ + 1.6], [AX, 5], [AX, SOUTH]], 1.1, 733, .015), 'path');                               // the long avenue south
+    way(root, lay, [[AX, CZ + 1.6], [AX, 5], [AX, SOUTH]], 1.1, 733, 'gravel', undefined, .015);                               // the long avenue south
     lay(circlePts(.95, 734, 28).map(([x, z]) => [AX + x, SOUTH + z]), 'court');                               // a little round at its end
-    lay(ribbon([[0, -1.4], [0, -2.6], [0, -3.75]], 1.1, 735, .015), 'path');                                  // up to the gate
+    way(root, lay, [[0, -1.4], [0, -2.6], [0, -3.75]], 1.1, 735, 'gravel', undefined, .015);                                  // up to the gate
 
     /* ---------------- things ---------------- */
     S.shared.keepAt = [...S.at([0, -5.15]), H_GRASS + 4.1];   // (where the top of the keep is, in the world: the meadow's mountain looks out at it, mountain.js)

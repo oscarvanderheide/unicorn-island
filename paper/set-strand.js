@@ -6,6 +6,7 @@
 //   palms to shake (a coconut drops), a parasol and a bench to sit and look at the sea, a green dune with a lantern
 // Everything tall stands in the north or at the sides: nothing between her and the camera where she plays.
 import { THREE, rng, paper, slab, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge, WATER_Y } from './kit.js';
+import { way } from './paths.js';
 import { shore, meadow, bouquet, pinwheel, bench, lantern, GROUND } from './props.js';
 import { palm, parasol, lighthouse, sandcastle } from './beach.js';
 import { crab, gull, turtle, seal } from './critters2.js';
@@ -64,7 +65,7 @@ export default {
     const laid = []; let layer = 0;
     const lay = (pts, c, y = H_SAND) => { const up = .015 + (layer++) * .003; root.add(slab(pts, y + up, up, typeof c === 'string' ? P(c) : c, whiteEdge)); laid.push(pts); return pts; };
     const stepping = (line, seed) => { const R2 = rng(seed); line.forEach(([x, z], i) => { const st = slab(circlePts(.19 + R2() * .06, seed + i, 14).map(([px, pz]) => [px * 1.25, pz]), H_SAND + .025, .025, P('path'), whiteEdge); st.position.set(x, 0, z); st.rotation.y = R2() * 3; root.add(st); laid.push(blob(x, z, .3, .3, 1, 8, 0)); }); };
-    lay(ribbon([[0, BR.z1 - .2], [.3, -6.2], [-.4, -3.6], [.2, -1.2], [1.2, 1.6], [1.9, 4.6], [2.0, PIER.z0 + .3]], .85, 531), 'path');     // from the bridge down to the pier
+    way(root, lay, [[0, BR.z1 - .2], [.3, -6.2], [-.4, -3.6], [.2, -1.2], [1.2, 1.6], [1.9, 4.6], [2.0, PIER.z0 + .3]], .85, 531, 'boards');     // from the bridge down to the pier
     stepping([[1.6, -2.6], [2.9, -2.9], [4.2, -3.1], [5.5, -3.2], [6.8, -3.3], [8.1, -3.35]], 540);                                       // east, to the lighthouse
     stepping([[-.9, -4.4], [-1.9, -4.2], [-2.9, -3.9]], 550);                                                                             // west, up onto the dune
     stepping([[.4, 1.6], [-.6, 2.2], [-1.6, 2.7]], 555);

@@ -9,6 +9,7 @@ import { musician, witch } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { hedgehog, owl, squirrel, butterfly, deer, boars } from './critters.js';
 import { befriend } from './companion.js';
+import { way } from './paths.js';
 import { picnic } from './picnic.js';
 import { mushroom } from './potion.js';
 import { treehouse } from './treehouse.js';
@@ -58,8 +59,8 @@ export default {
     lay(blob(cx, cz, 3.2, 2.3, 231, 44, .06), GROUND.grass);                          // the clearing
     lay(blob(ox, oz, 2.6, 2.2, 232, 40, .06), GROUND.grass);                           // the orchard
     lay(blob(nx, nz, 1.9, 1.7, 233, 36, .06), GROUND.grass);                          // the nook
-    lay(ribbon([[BR[0], BR[1] - .3], ...kk([[4.4, 3.7], [3.1, 2.3], [1.3, 1.1], [-.6, -.1], [-1.4, -.6]])], .85, 234), 'path');     // from the bridge into the clearing
-    lay(ribbon([...kk([[-.5, -1.6], [.7, -2.2], [1.5, -2.7]]), [rx, mouthZ + .35]], .8, 235), 'path');                        // on to the mouth of the cave
+    way(root, lay, [[BR[0], BR[1] - .3], ...kk([[4.4, 3.7], [3.1, 2.3], [1.3, 1.1], [-.6, -.1], [-1.4, -.6]])], .85, 234, 'trail');     // from the bridge into the clearing
+    way(root, lay, [...kk([[-.5, -1.6], [.7, -2.2], [1.5, -2.7]]), [rx, mouthZ + .35]], .8, 235, 'trail');                        // on to the mouth of the cave
     stones(kk([[-3.5, -1.5], [-3.9, -1.75], [-4.3, -2.0], [-4.7, -2.2], [-5.1, -2.4], [-5.4, -2.55]]), 240);                                           // to the atelier
     stones(kk([[4.3, 1.7], [4.75, 1.3], [5.2, .9], [5.65, .5], [6.1, .1]]), 250);                                                    // to the orchard
     { const [tx0, tz0] = T(56.5, 13); lay(blob(tx0 - .2, tz0 + 2.0, 3.0, 1.9, 236, 40, .06), GROUND.grass); stones(kk([[8.9, -1.0], [9.4, -.8], [9.9, -.55], [10.4, -.3], [10.9, -.05], [11.4, .25], [11.9, .5]]), 255); }   // the glade under the big oak, and the way to it
@@ -71,6 +72,11 @@ export default {
     // the harp's glade: hidden far in the east of the forest, off every path, pines all round it but for a gap in front
     const [hx, hz] = [17.8, 4.9]; lay(blob(hx, hz, 2.1, 1.5, 238, 36, .06), GROUND.grass);
     for (let i = 0; i < 12; i++) { const a = (-200 + i * 20) / 180 * Math.PI, x = hx + Math.cos(a) * (2.9 + (i % 2) * .45), z = hz + Math.sin(a) * (2.1 + (i % 3) * .3); S.pine(x, z, H_GRASS, 2.0 + (i % 3) * .55, ['#547a5c', '#5f8665', '#6f9670'][i % 3]); }
+    // the witch's own corner: off every path, deep in the north-west among the pines, behind the hedgehog's nook. Nothing lies
+    // north of it, so her tall house stands in front of nothing (the camera looks from the south); from the picnic it shows
+    // over the trees at the back. (Oscar, 2026-11-29: "the picknick is behind the witches house which makes it difficult to
+    // see"; before, it stood straight south of the picnic's cloth)
+    const [hwx, hwz] = [-15.6, -3.2]; lay(blob(hwx - .3, hwz + .6, 2.8, 1.9, 239, 40, .06), paper('#7f9e6a'));
 
     /* ---------------- things, in grey: the atelier, the bushes somebody hides in, the big oak with the treehouse ---------------- */
     const theCabin = cabin(S, ax, H_GRASS, az);   // a cabin of logs where the pixel game had the atelier (Oscar: a log cabin, not a normal house)
@@ -79,7 +85,7 @@ export default {
     const [tx, tz] = T(56.5, 13), theTree = treehouse(S, tx, tz);   // the big oak and its treehouse (treehouse.js)
 
     /* ---------------- trees: a forest's worth ---------------- */
-    const sights = [[ox - .4, oz + .2], [ox + 2.6, oz - 2.4], [ox - 3.4, oz - 2.2], [nx + 5.2, nz + 2.6], [nx + .3, nz + .2], [gx, gz], [hx, hz], [cx - .2, cz - .25], [cx - 2.1, cz - .25], [cx + 1.7, cz - .25], [ax, az + 1.2], [tx - .6, tz + .8], [cx - 5.2, cz - 3.4], [ox + 4.6, oz + 2.8]];
+    const sights = [[ox - .4, oz + .2], [ox + 2.6, oz - 2.4], [ox - 3.4, oz - 2.2], [nx + 5.2, nz + 2.6], [nx + .3, nz + .2], [gx, gz], [gx + 2.3, gz + .4], [hx, hz], [cx - .2, cz - .25], [cx - 2.1, cz - .25], [cx + 1.7, cz - .25], [ax, az + 1.2], [hwx - 1.0, hwz + .4], [hwx + .6, hwz + .4], [tx - .6, tz + .8], [cx - 5.2, cz - 3.4], [ox + 4.6, oz + 2.8]];
     const greens = [['#7fa676', '#a3c08c'], ['#93b071', '#b3c98d'], ['#6f9670', '#8fb089']], R = rng(271); let n = 0;
     for (let i = 0; i < 3600 && n < 84; i++) {
       const x = (-15 + R() * 35) * K, z = (-7.6 + R() * 15.2) * K, pineTree = R() < .62, c = greens[Math.floor(R() * greens.length)];
@@ -118,8 +124,7 @@ export default {
     S.featherFrom(live.uil.f, 'uil');   // once the unicorn has grown, a tap on the owl lets a feather drift down for the wings (paper.js)
     befriend(S, live.hert, { byTap: false, isFriend: (st => () => st().mode === 'friend')(live.hert.state), own: false, speed: 2.4, gap: 1.4 });   // the forest's companion: the fawn, once it has come to her (she waits quietly), comes along (companion.js)
     // the picnic in the clearing: she sits down and the hedgehog and the squirrel come and sit with her (picnic.js); butterflies about
-    // the witch's house: her own corner of the forest, south of the picnic's glade, off every path (Oscar: "she needs her own little house")
-    const [hwx, hwz] = [-10.5, 8.8]; lay(blob(hwx - .3, hwz + .6, 2.8, 1.9, 239, 40, .06), paper('#7f9e6a'));
+    // the witch's house in her own corner (laid above, before the trees: Oscar, "she needs her own little house")
     const house = witchHouse(S, hwx, H_GRASS, hwz);
     for (const [cx, cz] of [[hx + .6, hz - .4], [nx + .8, nz + .6], [ox + 1.4, oz - 1.2], [gx + 1.6, gz - .8]]) S.coinAt(cx, cz);   // coins lying about: in the harp's glade, the nook, the orchard, the picnic's glade
     const heks = witch(S, hwx - 2.0, hwz + 1.5);   // the witch and her pot, outside her door, left of it (folk.js)
@@ -128,7 +133,7 @@ export default {
     const thePicnic = picnic(S, gx - .1, H_GRASS + .02, gz + .1, [live.egel, live.eekhoorn]);
     const flies = { vlinder1: butterfly(S, cx + 1.4, cz - .6, 'v1'), vlinder2: butterfly(S, ox, oz + .3, 'v2', '#bba6ea', '#f6efe2') };
 
-    jetty(S, 'bos', [-17.7, 10.2], [-.866, .5]);   // a jetty of round logs in the west, by the witch's house: the boat comes in here too (boat.js, jetty.js)
+    jetty(S, 'bos', [-17.7, 10.2], [-.866, .5]);   // a jetty of round logs in the west: the boat comes in here too (boat.js, jetty.js)
     // the red mushroom with white dots the witch's shrinking potion wants, in the clearing (potion.js)
     const theShroom = mushroom(S, cx + 2.8, cz + 1.4);
     return {
