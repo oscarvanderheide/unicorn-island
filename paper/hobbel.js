@@ -4,7 +4,8 @@
 //   a tap on it          she walks over and climbs on (her riding pose)
 //   a push              the stick, the arrows, or a finger beside her: with the rocking it adds, against it it brakes, so only
 //                       pushing in time rocks it high; at the top of a big rock it neighs
-//   a tap on her        (or ✕, Space, down) she hops off; the empty unicorn rocks on by itself and settles
+//   a tap on her        (or ✕, Space, down) while it rocks: it brakes to a stop; when it is still: she hops off.
+//                       The empty unicorn rocks on by itself and settles
 // It rocks on its rockers: turning about the middle of their curve, so it rolls a little as it tips, as a real one does.
 import { E, S, C, P, U, piece, ink } from './cut.js';
 
@@ -45,7 +46,7 @@ const SEAT = [108, 80];
 export function rocker(S0, x, z, wait, name = 'hobbel') {
   const { girl, sfx } = S0, f = S0.figure(name, HOBBEL), [wx, wz] = S0.at([x, z]), [ux, uz] = S0.at(wait);   // wait: where her unicorn waits meanwhile, beside it (not in front)
   const K = 22, DAMP = .8, PUSH = 4.5, MAX = .34, R = .55;   // R: the rockers' curve, how far it rolls as it tips
-  let th = 0, om = 0, mode = null, t = 0, bigAt = -9, rocks = 0, from = null;
+  let th = 0, om = 0, mode = null, t = 0, bigAt = -9, rocks = 0, from = null, braking = false, stopAt = -9;
   f.x = wx; f.z = wz; f.face = 1; f.view = 'side';
   const seat = () => {   // her seat in the world as the card is now: tipped by th about its foot
     const sx = (SEAT[0] / HOBBEL.w - .5) * f.W, sy = (1 - SEAT[1] / HOBBEL.h) * f.H, c = Math.cos(th), s = Math.sin(th);
@@ -62,16 +63,20 @@ export function rocker(S0, x, z, wait, name = 'hobbel') {
       if (mode === 'on') {   // a hop up onto the saddle
         const k = Math.min(1, t / .35), [sx, sy] = seat(); girl.x = from[0] + (sx - from[0]) * k; girl.z = from[1] + (wz + .04 - from[1]) * k; girl.lift = sy * k + Math.sin(k * Math.PI) * .3;
         girl.poseName = k > .5 ? 'ride' : null; girl.view = 'side'; girl.face = 1;
-        if (k >= 1) { mode = 'rock'; sfx.hop(); } return;
+        if (k >= 1) { mode = 'rock'; braking = false; sfx.hop(); } return;
       }
       if (mode === 'rock') {
-        const drive = inp.x * PUSH * Math.cos(th) ** 2, was = th;
-        om += (-K * Math.sin(th) - DAMP * om + drive) * dt; th += om * dt;
+        const calm = Math.abs(th) < .08 && Math.abs(om) < .6;
+        // getting off: only once it is calm (Oscar: tapping to push, she came off far too easily). While it rocks, a tap on
+        // her (or ✕, Space, down) brakes it to a stop instead; the next one, now it is still, hops her off
+        if (inp.act || inp.y > 0) { if (calm && !braking && t - stopAt > .5) { mode = 'off'; t = 0; from = [girl.x, girl.lift]; return; } braking = true; }
+        if (braking && calm) { braking = false; stopAt = t; }   // (and a moment's pause: quick taps brake it, they do not throw her off too)
+        const drive = braking ? 0 : -inp.x * PUSH * Math.cos(th) ** 2, was = th;   // (right tips her forward, over its head: Oscar, the other way felt backwards)
+        om += (-K * Math.sin(th) - (braking ? 7 : DAMP) * om + drive) * dt; th += om * dt;
         if (Math.abs(th) > MAX) { th = Math.sign(th) * MAX; om *= -.3; sfx.thud(); }
         if (Math.sign(was) !== Math.sign(th) && Math.abs(om) > 1.6) { rocks++; sfx.swish(Math.abs(om) * .8); }
         if (Math.abs(th) > .28 && Math.abs(om) < .5 && t - bigAt > 2.2) { bigAt = t; sfx.neigh(); }   // at the top of a big rock
         place(); const [sx, sy] = seat(); girl.x = sx; girl.z = wz + .04; girl.lift = sy; girl.lean = th; girl.poseName = 'ride'; girl.view = 'side'; girl.face = 1;
-        if (inp.act || inp.y > 0) { mode = 'off'; t = 0; from = [girl.x, girl.lift]; }
         return;
       }
       if (mode === 'off') {   // a hop down in front of it
@@ -90,6 +95,6 @@ export function rocker(S0, x, z, wait, name = 'hobbel') {
       if (mode !== 'rock') { om += (-K * Math.sin(th) - 1.6 * om) * dt; th += om * dt; if (Math.abs(th) > MAX) { th = Math.sign(th) * MAX; om *= -.3; } }
       place();
     },
-    state: () => ({ mode, th, om, rocks }),
+    state: () => ({ mode, th, om, rocks, braking }),
   };
 }
