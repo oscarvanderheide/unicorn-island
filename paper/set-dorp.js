@@ -99,7 +99,7 @@ export default {
     way(root, lay, [[SQ[0] - 2.8, SQ[1] - .2], ...kk([[-2.6, -1.3], [-4.6, -2.15], [-7.0, -2.3], [-9.0, -1.5]]), [pcx + 3.3, pcz - .9]], .8, 66, 'cobble');  // west, round the north of the playground to the pond
     way(root, lay, [[SHOP[0] + 1.0, SHOP[1] + 1.25], [SHOP[0] + 1.25, SHOP[1] + 2.4], [SHOP[0] + 2.0, SHOP[1] + 3.5], [-7.4, -3.9]], .8, 68, 'cobble');   // from the shop's door down to the path round the playground
     way(root, lay, kk([[6.0, -5.75], [5.9, -4.4], [5.35, -3.3], [5.5, -1.6], [6.05, .2], [6.5, 1.75]]), .85, 67, 'cobble');      // from the north bridge past the terrace's east stairs
-    lay(blob(-5.3 * K, .3 * K, 4.4, 2.8, 68, 44, .06), sandP);                                                                 // the playground's sand
+    lay(blob(-5.3 * K + 1.0, .3 * K, 5.4, 2.8, 68, 44, .06), sandP);                                                           // the playground's sand (a metre further east: the slide used to end right at its edge. Oscar)
     stones([0, 1, 2, 3, 4].map(i => [3.4 * K + .4 + (4.6 * K - 3.4 * K - .4) * (1 - i / 4) * .35, 4.3 * K - 2.0 - i * .52]), 160);                                                 // to the gate of the unicorns' meadow
 
     /* ---------------- her house, on the terrace ---------------- */
@@ -160,7 +160,7 @@ export default {
     // the zipline's post: where the ride from the treehouse in the forest ends (the cable and the ride are the forest's, treehouse.js)
     { const [zx, zz] = T(43.5, 35.5), zy = inPoly(HIGH, zx, zz) ? H_HIGH : H_GRASS;
       put(new THREE.Mesh(new THREE.CylinderGeometry(.09, .12, 3.0, 8), paper('#8d6a48')), zx, zy + 1.5, zz).castShadow = true; put(new THREE.Mesh(new THREE.BoxGeometry(.5, .08, .08), paper('#7a5a3e')), zx, zy + 2.85, zz).castShadow = true;
-      put(new THREE.Mesh(new THREE.CylinderGeometry(.55, .6, .1, 16), paper('#9fc4c9')), zx - .5, zy + .05, zz + .6).castShadow = true;   // a soft round mat to land on
+      put(new THREE.Mesh(new THREE.CylinderGeometry(.55, .57, .025, 20), paper('#9fc4c9')), zx - .5, zy + .0125, zz + .6).receiveShadow = true;   // a round mat to land on, flat on the grass (it was a raised disc her feet sank into)
       S.solid({ x: zx, z: zz, r: .16 }); S.shared.zipEnd = { at: S.at([zx - .5, zz + .6]), top: [...S.at([zx, zz]), zy + 2.85] }; }
     // the people of the village (folk.js): grandma knitting on the square's bench, the accordion player on the square, the gardener asleep
     // in his wheelbarrow by the carrots, the fisherman at the pond

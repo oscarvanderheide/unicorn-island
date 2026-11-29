@@ -435,7 +435,7 @@ function drawGeit(g, f) {
 
 /** a telescope on its tripod: three wooden legs, a brass tube with dark bands, a big lens at the front (looking up and to the right) */
 function drawKijker(g) {
-  for (const [x, y] of [[34, 196], [86, 198], [132, 194]]) line(g, '#8d6a48', 6, [[84, 104], [x, y]]);
+  for (const [x, y] of [[34, 196], [86, 198], [132, 194]]) piece(g, '#8d6a48', C(84, 104, x, y, 3.5, 3), .4);   // (the legs as pieces, not lines: a line is not part of the cut, and the telescope floated)
   piece(g, '#7a5a3e', E(84, 104, 9, 9));
   g.save(); g.translate(84, 92); g.rotate(-.42);
   piece(g, '#e0b453', U(C(-58, 0, 30, 0, 13), C(30, 0, 62, 0, 18)));
@@ -446,7 +446,7 @@ function drawKijker(g) {
 }
 /** a hanging basket chair: a rope from the ceiling, a round woven basket open at the front, a pink cushion in it */
 function drawHangstoel(g) {
-  line(g, '#d8c9a8', 6, [[100, 0], [100, 132]]); piece(g, '#c9a46a', E(100, 138, 12, 9));
+  piece(g, '#d8c9a8', C(100, 0, 100, 132, 3.5), .3); piece(g, '#c9a46a', E(100, 138, 12, 9));   // (the rope as a piece: a line is not part of the cut, so the chair hung from nothing)
   piece(g, '#e8c896', E(100, 226, 84, 86));
   g.save(); g.beginPath(); g.ellipse(100, 226, 80, 82, 0, 0, Math.PI * 2); g.clip(); for (let i = -8; i <= 8; i++) { line(g, '#d2ad74', 3, [[100 + i * 16 - 40, 140], [100 + i * 16 + 40, 312]]); line(g, '#d2ad74', 3, [[100 + i * 16 + 40, 140], [100 + i * 16 - 40, 312]]); } g.restore();   // (the weave, kept inside the basket)
   piece(g, '#b98a54', E(100, 214, 64, 66));

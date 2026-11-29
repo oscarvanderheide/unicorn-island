@@ -60,7 +60,8 @@ export function treehouse(S, x, z) {
   add(m3(new THREE.CylinderGeometry(.05, .06, 2.2, 6), '#7a5a3e'), DW / 2 - .15, DECK + 1.1, DD / 2 - .1);   // the cable's post on the deck
   const bar = new THREE.Group(); bar.visible = false; S.root.add(bar);   // (in the world's measure once the cable is laid: see lay)
   { const wheel = m3(new THREE.CylinderGeometry(.07, .07, .05, 12), '#e0b453'); wheel.rotation.x = Math.PI / 2; bar.add(wheel);
-    for (const s of [-1, 1]) { const r = m3(new THREE.CylinderGeometry(.012, .012, .62, 4), '#d8c9a8'); r.position.set(s * .2, -.33, 0); r.rotation.z = -s * .3; bar.add(r); }
+    for (const s of [-1, 1]) { const r = m3(new THREE.CylinderGeometry(.012, .012, .67, 4), '#d8c9a8'); r.position.set(s * .13, -.31, 0); r.rotation.z = s * .4; bar.add(r); }   // (from the wheel down to the grip's ends: they used to splay out and stop in the air)
+    { const cap = m3(new THREE.BoxGeometry(.2, .1, .09), '#c9973e'); cap.position.y = .03; bar.add(cap); const pin = m3(new THREE.CylinderGeometry(.02, .02, .14, 6), '#7a5a3e'); pin.rotation.x = Math.PI / 2; pin.position.y = -.02; bar.add(pin); }   // the trolley's housing over the wheel, the ropes hung from its pin
     const grip = m3(new THREE.CylinderGeometry(.035, .035, .55, 8), '#d9706c'); grip.rotation.z = Math.PI / 2; grip.position.y = -.62; bar.add(grip); }
   /** the cable: laid once the village (built after this island when the game starts here) has said where its post is */
   const lay = () => {

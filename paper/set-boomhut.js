@@ -1,7 +1,9 @@
 // Up in the treehouse: a room of its own far beside the world (Oscar: "i want to go inside a room when entering the
 // treehouse, like when entering a house. not just be in the outside world in a treehouse"). She comes in at the top of the
-// rope ladder (treehouse.js). Plank walls, a window full of leaves, a paper lantern.
-//   the telescope    a tap: she walks over and looks through it, and the picture is far out over another island, a
+// rope ladder (treehouse.js). Plank walls, and the back wide open to the leaves as the treehouse is outside, with a rail
+// across it (Oscar: "the treehouse is open on the front side so why ... does it even need a window?"); a beam overhead that
+// the chair and the lantern hang from; a braided rug.
+//   the telescope    on its tripod in the open side, looking out over the rail. A tap: she walks over and looks through it, and the picture is far out over another island, a
 //                    different one each time; a moment later (or a touch) she is back
 //   the chair        a hanging basket chair: a tap and she climbs in; it swings left and right, pushes in time swing it higher
 //   the lantern      a tap: on or off
@@ -16,18 +18,21 @@ import { PAPER } from './kit.js';
 import { acornStore } from './potion.js';
 import { ANIMALS } from './animals.js';
 
-const W = 5.0, D = 3.2, H = 2.6, ZX = 1.5;   // (ZX: where the zipline doorway is in the back wall)
+const W = 5.0, D = 3.2, H = 2.6, ZX = 1.5, LX = -.45, LW = 1.9;   // (ZX: where the zipline doorway is in the back wall; LX, LW: the open lookout)
 const LEAF = ['#6f9a5e', '#7fa676', '#86ad6e', '#5f8a55'];
 
 export default {
   name: 'boomhut',
   build(S) {
     const { girl, sfx } = S, root = S.root;
-    const { put, box, rect, P } = roomShell(S, { W, D, H, floor: '#d2a774', boards: '#b98a5a', wall: '#c99a68', side: '#b98a5a', dark: '#3d3430', windows: [[-.5, 1.55, .95, .8]], openings: [[ZX, .9, 1.8]], sky: '#bfe3ea', frame: '#8d6a48', door: 'boomhut' });
+    const { put, box, rect, P } = roomShell(S, { W, D, H, floor: '#d2a774', boards: '#b98a5a', wall: '#c99a68', side: '#b98a5a', dark: '#3d3430', windows: [], openings: [[LX, LW, H - .2], [ZX, .9, 1.8]], sky: '#bfe3ea', frame: '#8d6a48', door: 'boomhut' });
     // the planks of the back wall, and leaves crowding round outside the window and the doorway
-    for (let i = 0; i < 11; i++) { const x = -W / 2 + .45 * (i + 1); if (Math.abs(x - ZX) < .5 || (Math.abs(x + .5) < .55)) continue; put(box(.025, H - .05, .01, '#a97a4e'), x, H / 2, -D / 2 + .045); }
-    put(box(.025, .7, .01, '#a97a4e'), -.5, 2.3, -D / 2 + .045); put(box(.025, .9, .01, '#a97a4e'), -.5, .55, -D / 2 + .045);
-    for (const [x, y, r, k] of [[-.95, 1.2, .38, 0], [-.05, 1.95, .42, 1], [-.25, 1.15, .3, 2], [-.8, 2.0, .3, 3], [ZX - .55, 1.6, .45, 2], [ZX + .5, 1.3, .5, 0], [ZX + .2, 2.0, .5, 1], [ZX - .3, .5, .4, 3], [ZX + .45, .4, .35, 1]]) {
+    for (let i = 0; i < 11; i++) { const x = -W / 2 + .45 * (i + 1); if (Math.abs(x - ZX) < .5 || Math.abs(x - LX) < LW / 2 + .05) continue; put(box(.025, H - .05, .01, '#a97a4e'), x, H / 2, -D / 2 + .045); }
+    // the lookout: sky behind the leaves, a rail across it on three posts
+    put(new THREE.Mesh(new THREE.PlaneGeometry(LW + .6, H - .45), P('#bfe3ea')), LX, (H - .45) / 2, -D / 2 - .9);   // (no higher than the wall: from the camera it would show over its top)
+    for (const y of [.55, .95]) put(box(LW, .06, .06, '#a97a4e'), LX, y, -D / 2 + .05);
+    for (const s of [-1, 0, 1]) put(box(.07, .98, .07, '#8d6a48'), LX + s * (LW / 2 - .04), .49, -D / 2 + .05);
+    for (const [x, y, r, k] of [[-1.2, 1.3, .45, 0], [.1, 1.95, .5, 1], [-.35, 1.0, .35, 2], [-.85, 2.1, .4, 3], [-1.35, .45, .4, 1], [.3, .6, .38, 0], [ZX - .55, 1.6, .45, 2], [ZX + .5, 1.3, .5, 0], [ZX + .2, 2.0, .5, 1], [ZX - .3, .5, .4, 3], [ZX + .45, .4, .35, 1]]) {
       const c = new THREE.Mesh(new THREE.CircleGeometry(r, 16), P(LEAF[k])); put(c, x, y, -D / 2 - .4 - k * .05); }
     // outside the doorway: a bit of the deck, the cable going down past it, and the bar hanging in the doorway. A tap on any of
     // it (or walking into the doorway) and she is out on the bar
@@ -37,7 +42,8 @@ export default {
     { const cab = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, 3, 5), P('#5a4e66')); cab.rotation.z = Math.PI / 2 - .35; put(cab, ZX + .3, 2.0, -D / 2 - .3, out); }
     const bar = new THREE.Group(); bar.position.set(ZX - .05, 2.0 - .02, -D / 2 - .3); bar.userData.live = true; out.add(bar);
     { const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .05, 12), P('#e0b453')); wheel.rotation.x = Math.PI / 2; bar.add(wheel);
-      for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .62, 4), P('#d8c9a8')); r.position.set(s * .2, -.33, 0); r.rotation.z = -s * .3; bar.add(r); }
+      for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .67, 4), P('#d8c9a8')); r.position.set(s * .13, -.31, 0); r.rotation.z = s * .4; bar.add(r); }   // (from the wheel down to the grip's ends: they used to splay out and stop in the air)
+    { const cap = new THREE.Mesh(new THREE.BoxGeometry(.2, .1, .09), P('#c9973e')); cap.position.y = .03; bar.add(cap); const pin = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .14, 6), P('#7a5a3e')); pin.rotation.x = Math.PI / 2; pin.position.y = -.02; bar.add(pin); }   // the trolley's housing over the wheel, the ropes hung from its pin
       const grip = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .55, 8), P('#d9706c')); grip.rotation.z = Math.PI / 2; grip.position.y = -.62; grip.castShadow = true; bar.add(grip); }
     S.door('tokkel', [ZX - .45, -D / 2 + .02, ZX + .45, -D / 2 + .4], [ZX, -D / 2 + 1.0], [0, -1]);   // through the doorway: onto the bar outside (treehouse.js)
     const [zx, zz] = S.at([ZX, -D / 2 + .5]);
@@ -47,9 +53,9 @@ export default {
     for (const z of [D / 2 - .45, D / 2 - .22]) put(box(.5, .03, .05, '#a97a4e'), 0, .03, z);
     for (const s of [-1, 1]) put(box(.025, .02, .5, '#d8c9a8'), s * .22, .03, D / 2 - .34);
 
-    /* ---------------- the telescope at the window ---------------- */
-    const scope = S.figure('kijker', CARDS3.kijker); scope.thing = true; [scope.x, scope.z] = S.at([-.15, -D / 2 + .7]); scope.face = 1;   // (a paper card, as everything is)
-    S.solid({ x: -.15, z: -D / 2 + .7, r: .25 });
+    /* ---------------- the telescope in the open side, on its tripod by the rail ---------------- */
+    const scope = S.figure('kijker', CARDS3.kijker); scope.thing = true; [scope.x, scope.z] = S.at([-.3, -D / 2 + .45]); scope.face = 1;   // (a paper card, as everything is)
+    S.solid({ x: -.3, z: -D / 2 + .45, r: .25 });
     const views = () => ['dorp', 'wei', 'strand', 'kasteel', ...(S.shared.island && S.shared.island.risen() ? ['regenboog'] : [])].map(n => S.middle(n)).filter(Boolean);   // (the rainbow island only once it has risen from the sea)
     let looks = 0, lt = -1;
     const lookToy = { look: [0, 0], shot: { span: 34, tall: 22, rise: .55, riseTall: .7, dof: .1, range: 8, fx: 1, fz: 1, lag: 1 }, rate: 1, step(dt, inp) {
@@ -85,13 +91,15 @@ export default {
     const [hx, hz] = S.at([HX + .1, HZ + .6]);
     S.tap(hang, () => { if (S.playing()) return; S.walkThen(hx, hz, () => { if (S.playing()) return; chairToy.mode = 'on'; chairToy.t = 0; S.play(chairToy); }, .5); }, 'hangstoel');
 
-    /* ---------------- a paper lantern hanging from the roof, and a rug ---------------- */
-    const lantern = new THREE.Group(); lantern.position.set(.75, 2.0, .1); root.add(lantern);
+    /* ---------------- a beam overhead, a paper lantern hanging from it, and a rug ---------------- */
+    { const beam = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, W, 9), P('#9a6f46')); beam.rotation.z = Math.PI / 2; beam.castShadow = true; put(beam, 0, PY + .07, HZ); }   // the chair's rope and the lantern's cord hang from it
+    const lantern = new THREE.Group(); lantern.position.set(.75, 2.0, HZ); root.add(lantern);
     const glow = new THREE.MeshStandardMaterial({ color: '#f6dfa6', emissive: '#f2b866', emissiveIntensity: 1.2, roughness: .9 });
-    { const b = new THREE.Mesh(new THREE.SphereGeometry(.2, 12, 10), glow); b.scale.y = 1.15; lantern.add(b); for (const y of [-.2, .2]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .04, 10), P('#d9706c')); r.position.y = y; lantern.add(r); } const c = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .6, 4), P('#5a4e66')); c.position.y = .5; lantern.add(c); }
-    const light = S.lamp(0, '#ffc98a', 7, 1.4); light.position.set(.75, 1.9, .1); let lit = true;   // (a lamp is placed in the set's own measure)
+    { const b = new THREE.Mesh(new THREE.SphereGeometry(.2, 12, 10), glow); b.scale.y = 1.15; lantern.add(b); for (const y of [-.2, .2]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .04, 10), P('#d9706c')); r.position.y = y; lantern.add(r); } const c = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, PY - 2.0 - .2, 4), P('#5a4e66')); c.position.y = .2 + (PY - 2.0 - .2) / 2; lantern.add(c); }
+    const light = S.lamp(0, '#ffc98a', 7, 1.4); light.position.set(.75, 1.9, HZ); let lit = true;   // (a lamp is placed in the set's own measure)
     S.tap(lantern, () => { lit = !lit; sfx.click(); }, 'lantaarn');
-    root.add(slab(blob(.6, .6, 1.0, .55, 951, 32, .05), .018, .018, P('#9ed9cf'), whiteEdge));
+    // a round braided rug, rings of rose, cream and mustard (it was a pale blue blob that looked like a puddle)
+    ['#c9605c', '#f3e3c4', '#e0a14e', '#f3e3c4', '#d9706c', '#f6ead4'].forEach((c, i) => { const k = 1 - i * .16; root.add(slab(blob(.6, .55, 1.0 * k, .62 * k, 951 + i, 40, .015), .012 + i * .003, .012, P(c), P(c))); });
     // the squirrel's store of acorns in the corner: the witch's potion wants the tiniest one (potion.js)
     const store = acornStore(S, -1.85, .55, ANIMALS.grijzeEekhoorn);   // (the grey one: only she has the acorn)
 
@@ -105,7 +113,7 @@ export default {
       },
       toys: { voorraad: store, boomkamer: { state: () => ({ looks, looking: lt >= 0, rocks, lit, chair: S.playing() === chairToy ? chairToy.mode : null, best: +best.toFixed(2) }) } },
       shots: [roomShot('boomhut', 7.4, 5.6)],
-      spots: { telescope: [-.15, .62, -D / 2 + .7], chair: [HX, 1.0, HZ], zipline: [ZX, 1.4, -D / 2 - .3] },
+      spots: { telescope: [-.3, .62, -D / 2 + .45], chair: [HX, 1.0, HZ], zipline: [ZX, 1.4, -D / 2 - .3] },
       places: { start: [0, D / 2 - .95], zipline: [ZX, -D / 2 + 1.0], telescope: [.3, -D / 2 + 1.15] },
     };
   },
