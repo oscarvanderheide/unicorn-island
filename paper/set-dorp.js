@@ -167,7 +167,7 @@ export default {
     const omaKnoop = buttonFrom(S, folk.oma);   // grandma gives her smallest button for the witch's potion (potion.js)
     const thePlane = plane(S, .3 * K + 4.6, H_HIGH, -5.5 * K + 2.5);   // a paper aeroplane on the terrace: thrown from up here it sails out over the village (toys.js)
     const flipper = dolphin(S, EAST);   // leaps over her once on every crossing of the long bridge (critters2.js)
-    theFountain.tapped = () => { if (theFarm.holding() && !theFarm.full()) S.walkThen(SQ[0], SQ[1] + 1.45, () => theFarm.fill(), 1.6); };
+    theFountain.tapped = () => { if (theFarm.holding() && !theFarm.full()) S.walkBeside(SQ[0], SQ[1], () => theFarm.fill(), 1.45, 1.6); };
 
     /* ---------------- trees and grass, planted (PLAN.md, "How things are planted") ----------------
        Groves of two or three trees of one kind; flower plots of one kind and colour on a paler cut of grass; tufts in
@@ -191,14 +191,18 @@ export default {
     const roomy = (x, z) => grassOk(x, z) && [[1.7, 0], [-1.7, 0], [0, 1.0], [0, -1.0]].every(([dx, dz]) => grassOk(x + dx, z + dz) && yAt(x + dx, z + dz) === yAt(x, z));
     const PLOTS = [['daisy', ['#f2efe6']], ['tulip', ['#e98f8f', '#d9706c']], ['daisy', ['#f4a6c4']], ['daisy', ['#f2efe6', '#f2c65c']], ['tulip', ['#f2c65c']], ['daisy', ['#b9a3e0']]], planted = [];
     const plots = findSpots(R, 10, 5.4, anywhere, roomy);
+    // the farm's bed (farm.js lays it itself, so it is not in `laid`): a plot that would lie on it is left out (Oscar: a patch of grass
+    // with flowers lay over its front row). Its random numbers are still drawn, so everything else stays where it was
+    const BED = [F[0] - 4.6 - 1.75 - .3, F[1] - 1.95 - .3, F[0] - 4.6 + 1.75 + .3, F[1] + 2.55 + .3];
     plots.forEach(([cx, cz], k) => { const [kind, cs] = PLOTS[k % PLOTS.length], rx = 1.5 + R() * .55, rz = .85 + R() * .3, base = yAt(cx, cz), up = .012 + (layer++) * .003, mat = base === H_HIGH ? grassP : highP;
-      root.add(slab(blob(cx, cz, rx + .4, rz + .35, 700 + k, 26, .09), base + up, up, mat, mat));
-      inOval(R, cx, cz, rx, rz, 13, .27, grassOk).forEach(([x, z, rr], i) => planted.push([x, base + up, z, { kind, col: cs[i % cs.length], big: 1.25 - rr * .35 }]));
-      for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283 + R(), x = cx + Math.cos(a) * (rx + .15), z = cz + Math.sin(a) * (rz + .12); if (grassOk(x, z)) planted.push([x, base + up, z, { tuft: true }]); } });
+      const onBed = cx + rx + .4 > BED[0] && cx - rx - .4 < BED[2] && cz + rz + .35 > BED[1] && cz - rz - .35 < BED[3];
+      if (!onBed) root.add(slab(blob(cx, cz, rx + .4, rz + .35, 700 + k, 26, .09), base + up, up, mat, mat));
+      inOval(R, cx, cz, rx, rz, 13, .27, grassOk).forEach(([x, z, rr], i) => { if (!onBed) planted.push([x, base + up, z, { kind, col: cs[i % cs.length], big: 1.25 - rr * .35 }]); });
+      for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283 + R(), x = cx + Math.cos(a) * (rx + .15), z = cz + Math.sin(a) * (rz + .12); if (!onBed && grassOk(x, z)) planted.push([x, base + up, z, { tuft: true }]); } });
     findSpots(R, 9, 3.8, anywhere, grassOk, plots).forEach(([cx, cz]) => inOval(R, cx, cz, .6, .38, 5, .17, grassOk).forEach(([x, z]) => planted.push([x, yAt(x, z), z, { tuft: true }])));   // tufts in tight clumps
     for (const [x, y, z] of feet) for (const dx of [-.32, .3]) if (grassOk(x + dx, z + .18)) planted.push([x + dx, y, z + .18, { tuft: true }]);                                       // and at the foot of every tree
     for (let i = planted.length - 1; i >= 0; i--) { const [x, , z] = planted[i]; if (Math.abs(x - SHOP[0]) < 2.4 && z > SHOP[1] - 1.4 && z < SHOP[1] + 2.4) planted.splice(i, 1); }   // nothing grows in the shop or on its doorstep
-    for (let i = planted.length - 1; i >= 0; i--) { const [x, , z, o] = planted[i]; if (x > F[0] - 6.4 && x < F[0] - (o && o.tuft ? 1.9 : 2.8) && z > F[1] - 1.9 && z < F[1] + 2.1) planted.splice(i, 1); }   // nothing grows on the farm's dug bed (farm.js)
+    for (let i = planted.length - 1; i >= 0; i--) { const [x, , z, o] = planted[i]; if (x > F[0] - 6.6 && x < F[0] - (o && o.tuft ? 1.9 : 2.6) && z > F[1] - 2.2 && z < F[1] + 2.8) planted.splice(i, 1); }   // nothing grows on the farm's dug bed (farm.js)
     let pi = 0; const grass = meadow(S, planted.length, () => planted[pi++] || null, 401, 0, undefined, bunch);
 
     const [sx, sz] = T(31.5, 36.6);

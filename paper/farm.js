@@ -1,7 +1,9 @@
 // The farm: a loop of small real actions, each a tap away.
 //   the can      a tap and she walks over and picks it up (she carries it in front of her); a tap on it again puts it down
 //   the well     with the can: the bucket goes down and comes up full, and the can is full. Good for two rows
-//   the bed      one patch of dug brown soil with a raised ridge for each row; a tap anywhere on it means the row nearest
+//   the bed      one patch of dug brown soil, a single brown (Oscar: not darker ridges on a lighter patch), each seed in its own
+//                little hump with its tip peeking out, a few paper crumbs, and at the end of every row a seed packet on a stick with
+//                a picture of what grows there; a tap anywhere on it means the plant nearest
 //   the rows     four kinds of paper vegetables, a row each: carrots, tomatoes, cabbages, pumpkins (veg.js). Every plant is
 //                its own: with a full can she waters one seed, it sprouts and grows, in two steps you can watch
 //   grown        a tap pulls it out: it pops up into her hand, and whoever she taps next gets it (the pig, her unicorn, ...)
@@ -12,7 +14,9 @@
 import { THREE, paper, card, slab, blob, PAPER } from './kit.js';
 import { THINGS } from './things.js';
 import { VEG, ROWS } from './veg.js';
-import { cutout } from './cut.js';
+import { cutout, piece, rng } from './cut.js';
+
+const SOIL = '#9c7553', SOIL_EDGE = '#7a5639';
 
 const mesh = (geo, col, o) => { const m = new THREE.Mesh(geo, paper(col, o)); m.castShadow = m.receiveShadow = true; return m; };
 const box = (w, h, d, col) => mesh(new THREE.BoxGeometry(w, h, d), col), cyl = (r0, r1, h, col, n = 12) => mesh(new THREE.CylinderGeometry(r0, r1, h, n), col);
@@ -57,8 +61,23 @@ export function well(S, x, y, z) {
   let dip = 0;   // 1 while the bucket is on its way down and up
   const place = () => { const d = dip > 0 ? Math.sin(Math.PI * (1 - dip)) : 0, top = 1.38, py = 1.0 - d * .74; pail.position.y = py; rope.scale.y = top - py; rope.position.y = (top + py) / 2; };
   place();
-  return { g, at: S.at([x, z + 1.0]), draw() { if (dip > 0) return false; dip = 1; return true; }, busy: () => dip > 0,
+  return { g, at: S.at([x, z + 1.0]), mid: S.at([x, z]), draw() { if (dip > 0) return false; dip = 1; return true; }, busy: () => dip > 0,
     step(dt) { if (dip > 0) { const was = dip; dip = Math.max(0, dip - dt / .95); if (was > .5 && dip <= .5) { S.sfx.splash(); S.confetti(...S.at([x, z]).flatMap((v, i) => i ? [y + .6, v] : [v]), ['#8fc3cc', '#f6efe2', '#6fb0b8'], 8, undefined, 2); } place(); } } };
+}
+
+/** a seed packet: a little paper envelope in a colour of its own with a picture of the vegetable on it, like the ones you buy */
+const packets = {};
+function packetMat(kind) {
+  if (packets[kind]) return packets[kind];
+  const sp = VEG[kind].held, col = { wortel: '#f2c08a', tomaat: '#f4b4b4', kool: '#cfe5b4', pompoen: '#f6d58e' }[kind] || '#f2e6cf';
+  const t = new THREE.CanvasTexture(cutout(100, 120, g => {
+    piece(g, col, q => q.roundRect(6, 8, 88, 106, 8), .8);
+    piece(g, '#fbf5ea', q => q.roundRect(14, 22, 72, 72, 10), .4);
+    for (let i = 0; i < 5; i++) piece(g, '#fbf5ea', q => q.arc(18 + i * 16, 12, 5, 0, Math.PI * 2), .2);   // the zigzag top of the packet, torn paper
+    g.save(); g.translate(18, 26); g.scale(64 / sp.w, 64 / sp.h); sp.draw(g); g.restore();
+  }, PAPER, 1.5));
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return (packets[kind] = new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, side: THREE.DoubleSide, roughness: .95 }));
 }
 
 export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = null }) {
@@ -82,7 +101,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
     const row = { g, kind, n, mid: S.at([rx, rz]), spots: [] };
     for (const px of XS) {
       const sg = new THREE.Group(); sg.userData.live = true; sg.position.set(px, 0, 0); g.add(sg);
-      const mound = mesh(MOUND, '#8a6f50'); mound.scale.set(1, .45, .8); mound.position.y = .04; sg.add(mound);
+      const mound = mesh(MOUND, SOIL); mound.scale.set(1, .5, .8); mound.position.y = .035; sg.add(mound);   // (the same brown as the bed: a hump of it)
       const seed = mesh(SEED, '#efe2c4'); seed.position.set(.02, .095, .01); sg.add(seed);
       const sprout = new THREE.Group(); sg.add(sprout); { const a = card(LEAF, .02, paper('#86a466')); a.position.y = .06; a.scale.setScalar(.75); sprout.add(a); const b = card(LEAF, .02, paper('#9bb877')); b.position.set(.04, .06, .03); b.scale.setScalar(.65); b.rotation.y = .9; sprout.add(b); }
       const grown = cardOf(kind); grown.position.z = .02; sg.add(grown);
@@ -91,15 +110,22 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       sp.show = () => { seed.visible = sp.stage === 0; sprout.visible = sp.stage === 1; grown.visible = sp.stage === 2; mound.visible = sp.stage !== 2 || kind === 'wortel'; };
       sp.show(); S.tap(sg, () => tapSpot(sp)); row.spots.push(sp); spots.push(sp);
     }
-    // its ridge of heaped soil, darker than the bed
-    const ridge = slab(blob(rx, rz, 1.15, .2, 500 + n, 20, .04), y + .05, .03, paper('#957a5a'), paper('#7f6649')); S.root.add(ridge); S.tap(ridge, hit => tapNear(hit));
+    // at the west end of the row, a seed packet on a stick with a picture of what grows here
+    { const st = cyl(.016, .016, .4, '#b08a5e', 5); st.position.set(-1.22, .2, 0); g.add(st);
+      const pk = new THREE.Mesh(new THREE.PlaneGeometry(.3, .36), packetMat(kind)); pk.position.set(-1.22, .46, .02); pk.rotation.z = (n % 2 ? .07 : -.06); pk.castShadow = true; g.add(pk); S.tap(pk, () => tapSpot(row.spots[0])); }
     return row;
   });
   const tapNear = hit => { const p = hit && hit.point ? [hit.point.x, hit.point.z] : [girl.x, girl.z]; tapSpot(spots.slice().sort((a, b) => Math.hypot(a.x - p[0], a.z - p[1]) - Math.hypot(b.x - p[0], b.z - p[1]))[0]); };
   // the bed: one patch of dug soil under all the rows, a little wider than they are; a tap on it means the nearest plant
   { const zs = rowsAt.map(r => r[1]), xs0 = rowsAt.map(r => r[0]), cx = (Math.min(...xs0) + Math.max(...xs0)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
-    const bed = slab(blob(cx, cz, (Math.max(...xs0) - Math.min(...xs0)) / 2 + 1.55, (Math.max(...zs) - Math.min(...zs)) / 2 + .75, 520, 36, .05), y + .02, .02, paper('#a98f6f'), paper('#8d7557')); S.root.add(bed);
-    S.tap(bed, hit => tapNear(hit)); }
+    const brx = (Math.max(...xs0) - Math.min(...xs0)) / 2 + 1.75, brz = (Math.max(...zs) - Math.min(...zs)) / 2 + .9;
+    const bed = slab(blob(cx, cz, brx, brz, 520, 40, .05), y + .02, .02, paper(SOIL), paper(SOIL_EDGE)); S.root.add(bed);
+    S.tap(bed, hit => tapNear(hit));
+    // crumbs: little torn bits of paper, a shade lighter or darker, lying about between the rows (never on a row)
+    const R = rng(521), crumbs = new THREE.Group(); S.root.add(crumbs);
+    for (let i = 0, made = 0; i < 200 && made < 30; i++) { const a = R() * Math.PI * 2, rr = Math.sqrt(R()) * .9, x = cx + Math.cos(a) * brx * rr, z = cz + Math.sin(a) * brz * rr;
+      if (zs.some(rz => Math.abs(z - rz) < .2)) continue; made++;
+      const c = slab(blob(x, z, .04 + R() * .04, .025 + R() * .02, 530 + i, 7, .25), y + .045, .006, paper(made % 3 ? '#87613f' : '#b48e66'), paper(SOIL_EDGE)); c.castShadow = false; crumbs.add(c); } }
 
   /* ---------------- what she pulls: in her hand, given to somebody, or put down (and then the pig comes for it) ---------------- */
   const inHand = Object.fromEntries(ROWS.map(k => { const f = S.figure('groente-' + k, VEG[k].held); f.thing = true; f.g.visible = false; return [k, f]; }));
@@ -118,18 +144,18 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
   S.offer(who => { if (!held) return false; const kind = held; held = null; hideHeld(); girl.poseName = null; S.hands.free(me); fed++; S.coins.reward('wortel', who.x, (who.y || 0) + 1, who.z); who.hopV = 2.6; sfx.munch(); S.confetti(who.x, (who.y || 0) + .6, who.z, ['#f4a6c4', '#f8dde4', '#e8893a'], 8, undefined, 2); return kind; });
   function tapSpot(sp) {
     if (S.playing() || pour || !sp) return;
-    if (sp.stage === 2) { S.walkThen(sp.x, sp.z + .55, () => pull(sp), 1.1); return; }
+    if (sp.stage === 2) { S.walkBeside(sp.x, sp.z, () => pull(sp), .5, 1.1); return; }   // (beside it, so she does not hide what she does)
     if (sp.stage === 1 || sp.grow) { sp.sg.scale.y = 1.3; return; }
     if (sp.stage !== 0) return;
     if (!C.held || !C.full) { can.hopV = 2.6; sfx.peep(); return; }   // no can, or an empty one: the can gives a hop (she needs the well)
-    S.walkThen(sp.x, sp.z + .55, () => { pour = { t: 0, at: sp, done: () => { sp.grow = .01; watered++; } }; C.full--; sfx.swish(3); }, 1.1);
+    S.walkBeside(sp.x, sp.z, () => { pour = { t: 0, at: sp, done: () => { sp.grow = .01; watered++; } }; C.full--; sfx.swish(3); }, .5, 1.1);
   }
   function pull(sp) {
     if (sp.stage !== 2 || flying) return; sp.stage = -1; sp.back = 30; sp.show(); pulled++; sfx.boing();
     if (held) { S.hands.free(me); putDown(); }
     S.hands.take(me, putDown); flying = { from: new THREE.Vector3(sp.x, y + .15, sp.z), kind: sp.kind, t: 0 }; inHand[sp.kind].g.visible = true;   // up it pops, into her hand
   }
-  S.tap(theWell.g, () => { if (S.playing() || theWell.busy()) return; S.walkThen(theWell.at[0], theWell.at[1], () => { if (theWell.draw() && C.held) setTimeout(() => { C.full = 3; sfx.chime(); }, 600); }, 1.2); });
+  S.tap(theWell.g, () => { if (S.playing() || theWell.busy()) return; S.walkBeside(theWell.mid[0], theWell.mid[1], () => { if (theWell.draw() && C.held) setTimeout(() => { C.full = 3; sfx.chime(); }, 600); }, 1.05, 1.2); });   // (beside the well, so the bucket is seen going down)
 
   return {
     state: () => ({ carrot: !!held, holding: held, fed, held: C.held, full: C.full, rows: rows.map(r => ({ kind: r.kind, stages: r.spots.map(sp => sp.stage) })), pulled, watered, can: C.at,

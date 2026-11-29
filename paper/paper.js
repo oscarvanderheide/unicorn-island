@@ -302,7 +302,7 @@ function buildSet(def) {
     seaLand: (on, now = true) => { if (!s.seaAsk) return; s.seaAsk.land = on ? s.seaAsk.all : []; if (now) buildSea(); },
     myFigures: () => s.figs,   // the camera jumps instead of gliding (the treehouse's telescope: from the room to an island far off, and back)
     // for toys (toys.js): take her over, give her back, send her somewhere first, ask where she can stand (the world's measure)
-    play, stopPlay, playing: () => playing, walkThen, free: (x, z, fromH) => free(x, z, fromH), heightAt: (x, z) => heightAt(x, z),
+    play, stopPlay, playing: () => playing, walkThen, walkBeside, besideSpot, faceTo, free: (x, z, fromH) => free(x, z, fromH), heightAt: (x, z) => heightAt(x, z),
     pushing: () => push,   // which way she is pushing right now, in the world's measure ([0, 0]: not at all)
     hands,   // one thing in her hands at a time (see `hands`)
     gear,    // her tools (gear.js)
@@ -1041,6 +1041,18 @@ function hideTreesInFront() {
 function stopPlay() { steerTo = null; playing = null; girl.lift = 0; girl.lean = 0; girl.poseName = null; target = null; uni.busy = false; uni.lift = 0; uni.lean = 0; }
 /** send her to a spot and do something when she is there (or as near as she can get, if that is within `near`) */
 function walkThen(x, z, then, near = .3) { if (Math.hypot(girl.x - x, girl.z - z) < .2) { then(); return; } target = goTo(x, z, { then, near }); }
+/** where she stands to do something with a thing at (x, z): beside it as seen on the screen, on the side she comes from and a
+ *  little towards us, so she never hides what she does (Oscar: watering stood in front of the plant, and at the well she hid
+ *  the bucket going down). The other side when that one is not free; in front when neither is */
+function besideSpot(x, z, gap = .6, toward = .12) {
+  const rx = Math.cos(camYaw), rz = -Math.sin(camYaw), fx = Math.sin(camYaw), fz = Math.cos(camYaw), first = toScreen(girl.x - x, girl.z - z)[0] < 0 ? -1 : 1;
+  for (const s of [first, -first]) { const px = x + s * gap * rx + toward * fx, pz = z + s * gap * rz + toward * fz, h = heightAt(px, pz); if (h !== null && free(px, pz, h)) return [px, pz]; }
+  return [x + (gap + toward) * fx, z + (gap + toward) * fz];
+}
+/** she turns to the thing at (x, z), side on */
+function faceTo(x, z) { girl.face = toScreen(x - girl.x, z - girl.z)[0] < 0 ? -1 : 1; girl.dirX = Math.cos(camYaw) * girl.face; girl.dirZ = -Math.sin(camYaw) * girl.face; girl.view = 'side'; }
+/** walk up beside a thing, turn to it, and do `then` */
+function walkBeside(x, z, then, gap = .6, near = .3) { const [px, pz] = besideSpot(x, z, gap); walkThen(px, pz, () => { faceTo(x, z); then(); }, near); }
 
 /* ---------------- finding her way: a tap is a place to go, and she walks round what stands between ----------------
    If the straight line is free she takes it. If not, a flood over the floor in small steps from where she stands finds the

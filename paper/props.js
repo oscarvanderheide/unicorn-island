@@ -64,7 +64,7 @@ export function meadow(S, n, pick, seed, flowers = 2.5, greens = ['#86a466', '#9
   let picked = 0;
   if (bunch) S.tap(field, hit => { if (!hit || S.playing()) return; const hx = hit.point.x - origin[0], hz = hit.point.z - origin[1]; let best = null, bd = .45;
     for (const b of blooms) { const d = Math.hypot(b.x - hx, b.z - hz); if (!b.gone && d < bd) { bd = d; best = b; } }
-    if (best) S.walkThen(best.x + origin[0], best.z + origin[1] + .45, () => { if (best.gone) return; show(best, false); best.back = 50 + Math.random() * 30; picked++; bunch.add(best.x + origin[0], best.y, best.z + origin[1], best.o); }, 1.0); });
+    if (best) S.walkBeside(best.x + origin[0], best.z + origin[1], () => { if (best.gone) return; show(best, false); best.back = 50 + Math.random() * 30; picked++; bunch.add(best.x + origin[0], best.y, best.z + origin[1], best.o); }, .42, 1.0); });
   return { state: () => ({ flowers: blooms.length, picked, first: [blooms[0].x + origin[0], blooms[0].z + origin[1]] }), step({ dt }) { for (const b of blooms) if (b.back > 0) { b.back -= dt; if (b.back <= 0) show(b, true); } } };
 }
 const m3 = (geo, col, o) => { const m = new THREE.Mesh(geo, paper(col, o)); m.castShadow = m.receiveShadow = true; return m; };
@@ -108,7 +108,7 @@ export function flowerBed(S, cx, y, cz, seed, bunch, w = 3.6, d = 2.0, tints = [
     const gx = gx0 * sx, gz = .42 * sz; ring(gx, gz, 'daisy', rc, 5, .3, .78);
     TRIO.forEach(([dx, dz], i) => { const x = cx + gx + dx * 1.15, z = cz + gz + dz, what = { kind: 'tulip', seed: seed * 31 + g * 3 + i + 1, big: 1.35, col: tcol }, f = bloom(what.kind, rnd(what.seed), what.big, what.col); f.position.set(x, y + .012, z); S.root.add(f); f.userData.live = true; S.glue(f);
       const o = { f, at: S.at([x, z]), back: 0 }; tulips.push(o);
-      S.tap(f, () => { if (S.playing() || !f.visible) return; S.walkThen(o.at[0], o.at[1] + .75, () => { if (!f.visible) return; f.visible = false; o.back = 40 + R() * 20; bunch.add(o.at[0], y, o.at[1], what); }, 1.3); }); });
+      S.tap(f, () => { if (S.playing() || !f.visible) return; S.walkBeside(o.at[0], o.at[1], () => { if (!f.visible) return; f.visible = false; o.back = 40 + R() * 20; bunch.add(o.at[0], y, o.at[1], what); }, .55, 1.3); }); });
   });
   return { state: () => ({ tulips: tulips.map(o => ({ at: o.at, there: o.f.visible })) }), step({ dt }) { for (const o of tulips) if (o.back > 0) { o.back -= dt; if (o.back <= 0) o.f.visible = true; } } };
 }
