@@ -10,7 +10,7 @@ export default async function (t) {
   if (!only || only === 'tower') {
     await point('The tower top: the stars, and mama comes'); ok(await t.ev(`__p.info().set === 'kasteeltoren'`), 'at the top of the tower');
     await t.ev(`(() => { const v = __p.toy('toren'); return v; })()`);
-    for (let i = 0; i < 16; i++) { await t.ev(`__p.tap('ster${i}')`); await t.sleep(350); }
+    for (let i = 0; i < 24; i++) { await t.ev(`__p.tap('ster${i}')`); await t.sleep(350); }
     ok(await until(`__p.toy('toren').done`, 4), 'all ten stars: the picture is drawn'); await t.sleep(2600); await t.shot('tmp-shots/e-alive-land.png');
     ok(await until(`__p.toy('toren').mama > 1`, 6), 'mama steps out of the picture'); await t.sleep(1200); await t.shot('tmp-shots/e-mama-flies-land.png');
     await t.sleep(2400); await t.shot('tmp-shots/e-mama-lands-land.png');

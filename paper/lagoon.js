@@ -1,37 +1,79 @@
-// The bathing lagoon on the beach (Oscar: "the beach area actually could use a nice area where people/animals are swimming
-// and where we could swim as well"). A sheltered pool of pale water in the sand, a sand bar between it and the sea, the
-// lifeguard on her chair at its east end. Anybody may swim in it: she walks in with a splash, no snorkel needed.
-//   the girl in the ring    paddles round in the shallow west end. A tap: she waves and laughs, the water splashes
+// The bathing bay on the beach (Oscar: "the beach area actually could use a nice area where people/animals are swimming
+// and where we could swim as well"; then "the lagoon in the beach area is too small and feels cramped. i was actually more
+// thinking like having part of the sea be different, lighter calmer style where we can swim in"). The sea south of the sand,
+// east of the pier, is calm and light: flat sheets of pale paper laid on the water in three tones (palest by the sand), the
+// waves of the open sea cut round it, a white foam edge and a line of orange and cream floats where it ends. He picked this
+// look from the mockup (zwemzee.html, look B). Anybody may swim in it: she walks in off the sand with a splash, no snorkel.
+// Whoever swims makes rings on the water, white paper growing in three held steps.
+//   the girl in the ring    paddles round near the pier. A tap: she waves and laughs, the water splashes
 //   the grandpa             floats on his back at the east end, eyes shut. A tap: he blows a fountain like a whale, then
 //                           wiggles his toes and waves
-//   the snorkel boy         swims to and fro across the middle. A tap: face in, and he is under; only the tip of his
-//                           snorkel goes across the water, then he comes up and blows the water out of it
-//   the seal pup            paddles round the near side. A tap: it rolls over and claps; a tap while it claps and it dives,
+//   the snorkel boy         swims to and fro far out. A tap: face in, and he is under; only the tip of his snorkel goes
+//                           across the water, then he comes up and blows the water out of it
+//   the seal pup            paddles round the middle. A tap: it rolls over and claps; a tap while it claps and it dives,
 //                           and comes up again beside her if she is in the water
 //   the rubber duck         a big yellow one to ride. A tap: she climbs on (it squeaks) and sits; the stick, the arrows or a
 //                           finger on the water paddle it about; a tap on her and she slides off into the water
 // The swimmers wait while she is close by and look at her (the world waits for the child). They make a sound only when tapped.
-import { THREE, paper, slab, blob, inPoly, edgeDist, whiteEdge } from './kit.js';
+import { THREE, rng, paper, slab, inPoly, edgeDist, whiteEdge, circlePts } from './kit.js';
 import { CARDS4 } from './cards4.js';
 
-const WATER = '#a6dad5', DEEP = '#8fcdcb', WET = '#dcc08f', SPLASH = ['#8fc3cc', '#f6efe2', '#bfe6e2'];
+const DEEP = '#8fcdcb', MID = '#a6dad5', SHALLOW = '#c4e9e1', FOAM = '#eaf7f4', SIDE = '#7fbcc0', SPLASH = ['#8fc3cc', '#f6efe2', '#bfe6e2'];
 
-/** the lagoon round (cx, cz), rx by rz (the set's measure), its water at height `y` (the sand's) */
-export function lagoon(S, { y, cx, cz, rx, rz, seed = 571 }) {
+/** the furthest z inside the outline `p` along x (its south edge there), or null */
+function southOf(p, x) { let best = null; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const [xi, zi] = p[i], [xj, zj] = p[j]; if ((xi > x) !== (xj > x)) { const z = zi + (x - xi) / (xj - xi) * (zj - zi); if (best === null || z > best) best = z; } } return best; }
+/** an outline with a point every `d` steps along it (the sea's rows are cut round what they find near their own line) */
+function dense(p, d = .3) { const out = []; for (let i = 0; i < p.length; i++) { const [ax, az] = p[i], [bx, bz] = p[(i + 1) % p.length], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / d)); for (let k = 0; k < n; k++) out.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n]); } return out; }
+
+/** the bay's outline (the set's measure): from the pier's east side `x0` along the sand's south shore (a little under the
+ *  sand, which covers it) to the east, then out round the floats and back to the pier. `out` grows it to seaward */
+function bayOutline(sand, x0, out = 0) {
+  const C = [7.8, 9.2], R = rng(571), p = [];
+  for (let x = x0 - out; x <= 12.6; x += .3) p.push([x, southOf(sand, Math.max(x, x0)) - .35]);
+  const rim = [[13.2, 6.6], [13.45, 8.4], [13.2, 10.2], [12.4, 11.8], [11.0, 12.9], [9.2, 13.35], [7.2, 13.3], [5.4, 13.15], [3.9, 13.25], [x0, 13.2]];
+  for (const [x, z] of rim) { const dx = x - C[0], dz = z - C[1], l = Math.hypot(dx, dz); p.push([x + dx / l * out + (R() - .5) * .06, z + dz / l * out + (R() - .5) * .06]); }
+  p[p.length - 1][0] = x0 - out;
+  return dense(p);
+}
+
+/** the bay: `y` is its floor (the water's height: she swims there), `sand` the beach's outline, `x0` the pier's east side */
+export function lagoon(S, { y, sand, x0 }) {
   const { girl, sfx } = S, [ox, oz] = S.at([0, 0]), W = ([x, z]) => [x + ox, z + oz];
-  const pts = blob(cx, cz, rx, rz, seed, 48, .04), grow = (p, d) => p.map(([x, z]) => { const dx = x - cx, dz = (z - cz) * rx / rz, l = Math.hypot(dx, dz) || 1; return [x + dx / l * d, z + dz / l * d * rz / rx]; });
-  /* ---------------- the water: wet sand round it, the pale sheet with a white paper edge, a deeper middle ---------------- */
-  S.root.add(slab(grow(pts, .2), y + .007, .007, paper(WET), paper(WET)));
-  S.root.add(slab(pts, y + .022, .022, paper(WATER), whiteEdge));
-  S.root.add(slab(pts.map(([x, z]) => [cx + (x - cx) * .62, cz + (z - cz) * .55]), y + .026, .004, paper(DEEP), paper(DEEP)));
+  const pts = bayOutline(sand, x0), TOP = y + .022;
+  /* ---------------- the water: flat paper in three tones, foam where it meets the sea, a line of floats ---------------- */
+  {
+    const R = rng(77), far = x => southOf(pts, x) ?? 0, shore = x => southOf(sand, Math.max(x, x0)) - .35;
+    // a band from the sand out to about `d` from the shore, its outer edge wavy, never past the bay's own edge
+    const band = (d, wob, ph) => { const p = []; for (let x = x0 + .05; x <= 13.2; x += .3) p.push([x, Math.min(shore(x) + d + Math.sin(x * .9 + ph) * wob + (R() - .5) * .05, far(x) - .25)]); for (let x = 13.2; x >= x0 + .05; x -= .3) p.push([x, shore(x) - .1]); return p; };
+    S.root.add(slab(pts, TOP, TOP + 1.05, paper(DEEP), paper(SIDE)));
+    S.root.add(slab(band(3.0, .4, 1), TOP + .006, .006, paper(MID), whiteEdge));
+    S.root.add(slab(band(1.25, .3, 4), TOP + .012, .006, paper(SHALLOW), whiteEdge));
+    // the foam: a thin white strip along the edge to the open sea (not along the pier, nor under the sand)
+    const edge = pts.filter(([x, z]) => x > x0 + .1 && z > shore(x) + .3);
+    for (let i = 0; i < edge.length - 1; i++) { const [ax, az] = edge[i], [bx, bz] = edge[i + 1], l = Math.hypot(bx - ax, bz - az); if (l > .6) continue; const nx = (bz - az) / l, nz = -(bx - ax) / l;
+      S.root.add(slab([[ax, az], [bx, bz], [bx - nx * .1, bz - nz * .1], [ax - nx * .1, az - nz * .1]], TOP + .016, .01, paper(FOAM), whiteEdge)); }
+    // the floats, orange and cream, on a rope just outside the foam: from the sand in the east round to the pier
+    const line = bayOutline(sand, x0, .3).filter(([x, z]) => z > shore(x) + .9 || x < x0), at = [];
+    for (const p of line) if (!at.length || Math.hypot(p[0] - at[at.length - 1][0], p[1] - at[at.length - 1][1]) > .55) at.push(p);
+    const rope = new THREE.CatmullRomCurve3(at.map(([x, z]) => new THREE.Vector3(x, TOP + .04, z)));
+    const rm = new THREE.Mesh(new THREE.TubeGeometry(rope, at.length * 6, .018, 5), paper('#f4ecdc')); rm.castShadow = true; S.root.add(rm);
+    at.forEach(([x, z], i) => { const [nx, nz] = at[i + 1] || at[i - 1], m = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .2, 10), paper(i % 2 ? '#fcf8f1' : '#e2803e'));
+      m.rotation.set(0, -Math.atan2(nz - z, nx - x), Math.PI / 2, 'YXZ');   // (lying along the rope) m.position.set(x, TOP + .05, z); m.castShadow = true; S.root.add(m); });
+  }
   S.water(y, pts, true);   // open water: anybody swims here (paper.js: S.water)
-  const TOP = y + .022, inside = (x, z, m = .45) => inPoly(pts, x, z) && edgeDist(pts, x, z) > m;   // (the set's measure)
+  const inside = (x, z, m = .45) => inPoly(pts, x, z) && edgeDist(pts, x, z) > m;   // (the set's measure)
   const near = (f, d) => Math.hypot(girl.x - f.x, girl.z - f.z) < d, local = (x, z) => [x - ox, z - oz];
   const inWater = () => !girl.lift && inside(...local(girl.x, girl.z), 0);
   /** a card floating in the water: its drawing's waterline `wl` (drawing units from the top) at the surface */
   const floater = (name, spec, wl) => { const f = S.figure(name, spec); f.base = TOP - (spec.h - wl) / spec.h * spec.size + .012; f.floatY = f.y = f.base; return f; };
   const bob = (f, time, ph, a = .014) => { f.floatY = f.base + Math.sin(time * 1.7 + ph) * a; };
   const splash = (x, z, n = 10, v = 2.2, up = .2) => S.confetti(x, TOP + up, z + .05, SPLASH, n, undefined, v);
+  // rings on the water round whoever swims: a few rings of white paper, kept and used again, each growing in three held steps
+  const ringGroup = new THREE.Group(); ringGroup.userData.live = true; S.root.add(ringGroup);
+  const rings = [...Array(10)].map(() => { const m = slab(circlePts(.26, 1, 28), TOP + .02, .004, paper(FOAM), paper(FOAM), [circlePts(.22, 2, 28).reverse()]); m.castShadow = false; m.visible = false; ringGroup.add(m); return { m, t: 9 }; });
+  const ripple = (x, z) => { const r = rings.find(q => q.t > .9); if (!r) return; const [lx, lz] = local(x, z); r.t = 0; r.m.position.set(lx, 0, lz + .02); r.m.visible = true; };
+  const stepRings = dt => { for (const r of rings) { if (r.t > .9) continue; r.t += dt; const s = 1 + Math.min(2, Math.floor(r.t / .3)) * .5; r.m.scale.set(1.6 * s, 1, s); if (r.t > .9) r.m.visible = false; } };
+  const ringClock = new Map();
 
   /* ---------------- who swims here ---------------- */
   // each goes round its own loop (`way(u)`: a place in the set's measure); it waits while she is close, and looks at her
@@ -46,28 +88,28 @@ export function lagoon(S, { y, cx, cz, rx, rz, seed = 571 }) {
     return q;
   };
   const loop = (x, z, ax, az) => u => [x + Math.cos(u) * ax, z + Math.sin(u) * az];
-  const L = rx / 3.05, Z = rz / 1.42;   // (the loops were laid out for a lagoon of 3.05 by 1.42)
 
-  // they are laid out so the tall stand behind the small: the duck by the far bank, the swimmers before it, the pup nearest
+  // spread out over the bay, with water between them: the ring girl near the pier, the grandpa in the east, the pup in the
+  // middle, the snorkel boy far out, the duck waiting out by the pier
   // the girl in the ring: round and round in the west end
-  const kid = swimmer('zwemkind', CARDS4.zwemkind, 150, loop(cx - 2.2 * L, cz + .2 * Z, .42 * L, .28 * Z), .5);
+  const kid = swimmer('zwemkind', CARDS4.zwemkind, 150, loop(4.9, 9.9, .9, .4), .45);
   kid.f.onTap = () => { if (kid.mode) return; kid.mode = 'wave'; kid.t = 0; kid.taps++; kid.look(); kid.f.hopV = 1.6; sfx.hello(); splash(kid.f.x, kid.f.z, 12, 2.4, .3); };
   kid.f.act = tick => kid.f.setFrame(kid.mode === 'wave' ? 3 : kid.wait ? 0 : 1 + (Math.floor(tick / 4) % 2));
 
   // the grandpa on his back: hardly moves, turning slowly in the east end
-  const pa = swimmer('drijver', CARDS4.drijver, 178, loop(cx + 1.85 * L, cz + .2 * Z, .2, .1), .1, { face: -1 });
+  const pa = swimmer('drijver', CARDS4.drijver, 178, loop(10.9, 8.4, .2, .1), .1, { face: -1 });
   pa.f.onTap = () => { if (pa.mode) return; pa.mode = 'spout'; pa.t = 0; pa.taps++; sfx.whoosh(); };
   pa.f.act = () => pa.f.setFrame(pa.mode === 'spout' ? 1 : pa.mode === 'wiggle' ? 2 : 0);
 
   // the snorkel boy: to and fro across the middle; under water, only the tip of his snorkel goes along
-  const A = [cx - .6 * L, cz - .05 * Z], B = [cx + .55 * L, cz];
+  const A = [6.0, 12.0], B = [10.4, 11.6];
   const fro = u => { const k = (1 - Math.cos(u)) / 2; return [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k + Math.sin(u * 2) * .06]; };
   const boy = swimmer('snorkelaar', CARDS4.snorkelaar, 194, fro, .38, { u: 2 });
   boy.f.onTap = () => { if (boy.mode) return; boy.mode = 'in'; boy.t = 0; boy.taps++; boy.from = boy.u; sfx.splash(); splash(boy.f.x, boy.f.z, 8, 1.8); };
   boy.f.act = () => boy.f.setFrame(boy.mode === 'in' ? 1 : boy.mode === 'under' ? 3 : boy.mode === 'up' ? 2 : 0);
 
   // the seal pup: round the near side
-  const pup = swimmer('zeehondje', CARDS4.zeehondje, 116, loop(cx - .2 * L, cz + .85 * Z, 1.1 * L, .18 * Z), .55, { u: 1 });
+  const pup = swimmer('zeehondje', CARDS4.zeehondje, 116, loop(8.0, 10.2, 1.4, .4), .5, { u: 1 });
   pup.f.onTap = () => {
     if (pup.mode === 'clap' && pup.t > .3) { pup.mode = 'dive'; pup.t = 0; pup.dives = (pup.dives || 0) + 1; sfx.splash(); splash(pup.f.x, pup.f.z, 12, 2.6); return; }
     if (pup.mode) return; pup.mode = 'clap'; pup.t = 0; pup.taps++; pup.look(); pup.f.hopV = 1.4; sfx.yip(); setTimeout(() => sfx.yip(), 260);
@@ -107,7 +149,7 @@ export function lagoon(S, { y, cx, cz, rx, rz, seed = 571 }) {
   /* ---------------- the big rubber duck: she climbs on and paddles it about ---------------- */
   const duck = floater('badeend', CARDS4.badeend, 184), SEAT = .25, SPEED = 1.5;
   let mode = null, t = 0, vx = 0, vz = 0, rides = 0, bumps = 0, squeak = 0, from = null, alone = 0;
-  const HOME = W([cx - 1.3 * L, cz - .6 * Z]); [duck.x, duck.z] = HOME; duck.face = 1;   // (it waits by the west end of the far bank: the tallest thing in the water, behind the swimmers)
+  const HOME = W([4.0, 11.8]); [duck.x, duck.z] = HOME; duck.face = 1;   // (it waits out by the pier)
   const seatAt = () => [duck.x - duck.face * .08, duck.z + .07];   // she sits in its middle, in front of its card
   const seat = () => { const [sx, sz] = seatAt(); girl.x = sx; girl.z = sz; girl.lift = TOP + SEAT - girl.y; girl.poseName = 'sit'; girl.view = 'side'; girl.face = duck.face; };
   const toy = { steer: true, look: [0, 0], at: () => [duck.x, duck.z],
@@ -150,18 +192,23 @@ export function lagoon(S, { y, cx, cz, rx, rz, seed = 571 }) {
     pts, toy,
     /** somebody of this island who may walk into the water (the crab): there, they sit in it up to their middle */
     wade: f => { waders.push(f); },
-    /** is this spot (the set's measure) in the lagoon or on its wet rim? (no holes dug there, no shells laid) */
+    /** is this spot (the set's measure) in the bay or close by it? (no holes dug there, no shells laid) */
     has: (x, z) => inPoly(pts, x, z) || edgeDist(pts, x, z) < .35,
     toys: { zwemkind: { f: kid.f, state: () => ({ mode: kid.mode, taps: kid.taps, frame: kid.f.frame, at: [kid.f.x, kid.f.z] }) },
       drijver: { f: pa.f, state: () => ({ mode: pa.mode, taps: pa.taps, frame: pa.f.frame, at: [pa.f.x, pa.f.z] }) },
       snorkelaar: { f: boy.f, state: () => ({ mode: boy.mode, taps: boy.taps, frame: boy.f.frame, sink: boy.f.sink, at: [boy.f.x, boy.f.z] }) },
       zeehondje: { f: pup.f, state: () => ({ mode: pup.mode, taps: pup.taps, dives: pup.dives || 0, frame: pup.f.frame, shown: pup.f.g.visible, at: [pup.f.x, pup.f.z] }) },
       badeend: { toy, state: () => ({ mode, rides, bumps, at: [duck.x, duck.z], face: duck.face, frame: duck.frame }) } },
-    places: { lagoon: [cx - .4 * L, cz - rz - .55], swim: [cx, cz], duck: [cx - 1.3 * L, cz - .6 * Z] },
-    /** the camera by the lagoon: a little lower and closer */
-    shot: { name: 'lagune', zone: [cx - rx - .15, cz - rz - 1.1, cx + rx + .3, cz + rz + 1.2], span: 11.5, tall: 7, rise: .26 },
+    /** the bay's outline grown out to sea a little: the sea's rows are cut round it (set-strand.js, S.sea) */
+    land: bayOutline(sand, x0, .5),
+    places: { lagoon: [7.0, southOf(sand, 7.0) - .9], swim: [7.2, 10.0], duck: [4.0, 11.8] },
+    /** the camera by the bay: a little lower and closer */
+    shot: { name: 'lagune', zone: [x0 + .2, 6.4, 13.8, 14.0], span: 12.5, tall: 7.5, rise: .27 },
     step({ dt, time }) {
       stepSwimmers(dt, time);
+      // rings on the water round whoever swims in the bay, now and then
+      stepRings(dt);
+      for (const f of [girl, ...swimmers.map(q => q.f), duck]) { if (!f.g.visible || (f === girl && (!girl.swimming || girl.lift)) || !inPoly(pts, ...local(f.x, f.z))) continue; const t = (ringClock.get(f) ?? Math.random()) + dt; if (t > 1.3) { ripple(f.x, f.z); ringClock.set(f, 0); } else ringClock.set(f, t); }
       if (squeak > 0) squeak -= dt;
       bob(duck, time, 4.2, mode === 'ride' ? .02 : .012);
       // left out in the water, it drifts slowly back to its place by the bank once she has swum off (so it never hides the swimmers for long)

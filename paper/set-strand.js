@@ -5,7 +5,7 @@
 //   who lives here   the crab (dances, digs in), the turtle (tucks in, walks on), the gull, the seal
 //   palms to shake (a coconut drops), a parasol and a bench to sit and look at the sea, a green dune with a lantern
 // Everything tall stands in the north or at the sides: nothing between her and the camera where she plays.
-import { THREE, rng, paper, slab, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge } from './kit.js';
+import { THREE, rng, paper, slab, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge, WATER_Y } from './kit.js';
 import { shore, meadow, bouquet, pinwheel, bench, lantern, GROUND } from './props.js';
 import { palm, parasol, lighthouse, sandcastle } from './beach.js';
 import { crab, gull, turtle, seal } from './critters2.js';
@@ -54,8 +54,8 @@ export default {
     const perch = [[HEAD.x0, HEAD.z1 - .1], [HEAD.x1, HEAD.z1 - .1], [HEAD.x0, HEAD.z0 + .1]]; for (const [x, z] of perch) post(x, z, 2.4, DECK + .9);   // the tall posts at the pier's head: the gull's
     post(HEAD.x1, HEAD.z0 + .1);
 
-    S.sea({ land: [SAND, SEALROCK], x0: -40, x1: 40, z0: -26, z1: 30, deep: [230, 180, 0, 0], fine: 1.8 });
-    const pool = lagoon(S, { y: H_SAND, cx: 5.9, cz: 6.1, rx: 3.05, rz: 1.42 });   // the bathing lagoon in the south-east, between the pier and the lifeguard: anybody swims there (lagoon.js; its water before the sand's floor)
+    const pool = lagoon(S, { y: WATER_Y, sand: SAND, x0: 2.75 });   // the bathing bay: the sea south of the sand, east of the pier, calm and light; anybody swims there (lagoon.js; its water before the sand's floor)
+    S.sea({ land: [SAND, SEALROCK, pool.land], x0: -40, x1: 40, z0: -26, z1: 30, deep: [230, 180, 0, 0], fine: 1.8 });   // (the open sea's waves are cut round the bay)
 
     S.floorBox(DECK, BR.x0, BR.z0, BR.x1, BR.z1); S.floorBox(DECK, PIER.x0, PIER.z0, PIER.x1, HEAD.z0 + .1); S.floorBox(DECK, HEAD.x0, HEAD.z0, HEAD.x1, HEAD.z1);
     S.floor(H_ROCK, ROCK); S.floor(H_DUNE, DUNE); S.floor(H_SAND, SAND, .22);
@@ -91,7 +91,7 @@ export default {
     const digOk = (x, z) => inPoly(SAND, x, z) && edgeDist(SAND, x, z) > .7 && !inPoly(DUNE, x, z) && edgeDist(DUNE, x, z) > .3 && !inPoly(ROCK, x, z) && !laid.some(o => inPoly(o, x, z)) && !(x > PIER.x0 - .4 && x < PIER.x1 + .4 && z > PIER.z0 - .4) && !pool.has(x, z);
     const spade = digging(S, -1.6, 4.0, H_SAND, [-8.8, 5.6], digOk), sealToy = sealBall(S, live.zeehond, [1.2, 14.7], DECK);
     const fishKite = kite(S, -9.6, H_DUNE, -3.2, () => true, CARDS3.viskite, 'viskite');   // (the whole beach is windy)
-    const people = { ijsverkoper: iceCream(S, -5.6, .3), badmeester: lifeguard(S, 9.75, 6.25), zonnebader: sunbather(S, 11.9, 3.3) }; people.badmeester.f.face = -1;   // (the lifeguard on her chair at the lagoon's east end, looking out over it)   // the gull's feather for the wings (paper.js)
+    const people = { ijsverkoper: iceCream(S, -5.6, .3), badmeester: lifeguard(S, 9.75, 6.25), zonnebader: sunbather(S, 11.9, 3.3) }; people.badmeester.f.face = -1;   // (the lifeguard on her chair on the sand above the bay, looking out over it)   // the gull's feather for the wings (paper.js)
     // the gull swoops down and steals her ice cream, and flies off with it to the top of the parasol; scared there, it drops it, and a feather (feathers.js)
     const theft = gullSteals(S, live.meeuw, people.ijsverkoper, [-7.62, 3.3, H_SAND + 1.92]);   // (to the top of the red parasol by the cart, where she can see it)
     // the boat to the rainbow island, at a short jetty where the bridge used to start (boat.js): the rainbow island's end of it is its jetty (set-regenboog.js)
@@ -127,7 +127,7 @@ export default {
         { name: 'brug-zuid', zone: [-1.1, BR.z0 + .9, 1.1, BR.z1 - .2], span: 24, tall: 13, rise: .55, dof: .7, range: 2.2, play: false },   // the bridge from the meadow: far back and high
         { name: 'pier', zone: [.2, 9.4, 3.8, 16.2], span: 13, tall: 8, rise: .5 },                                                           // out on the pier: looking down on the water, the gull and the seal
         { name: 'vuurtoren', zone: [8.2, -5.8, 14.2, -1.2], span: 16, tall: 10, rise: .34 },                                                 // by the lighthouse: back far enough to see its lamp
-        pool.shot,                                                                                                                            // by the bathing lagoon: a little lower and closer (lagoon.js)
+        pool.shot,                                                                                                                            // by the bathing bay: a little lower and closer (lagoon.js)
         { name: 'strand', span: 15, tall: 8.5, rise: .32 },
       ],
       spots: { paal: [.82, DECK + .6, GAP[1] + .3], paalnoord: [.82, DECK + .6, GAP[0] - .3], zandkasteel: [-3.6, .08, 3.75], vuurtoren: [11.5, 1.6, -3.6], palm: [-4.2, 1.6, -6.6], bank: [-8.6, .1, 3.63] },

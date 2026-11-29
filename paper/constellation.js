@@ -1,9 +1,26 @@
 // Her mama in stars: the unicorn's outline as a dot-to-dot picture (Oscar, 2026-11-29: "the constellation self intersects
-// and doenst look like a unicorn at all"). The stars go round her mama's own drawing (figures.js drawGrown, 280 x 284 drawing
-// units, y down, facing right) in order, so the lines never cross: the tip of the horn, the forehead, the nose, the chin, the
-// chest, down the front leg to its hoof and up its back, the belly, down the hind leg to its hoof and up its back, the tip
-// of the tail, the rump, the back, the withers, the ear, and back to the horn. Used on the mountain by the waterfall (mountain.js) and at the top of the castle's
-// tower (set-kasteeltoren.js), so it is the same picture both times.
-export const UNICORN_STARS = [[240, 24], [230, 82], [266, 120], [240, 142], [216, 186], [204, 272], [184, 214], [146, 226], [122, 214], [116, 272], [88, 206], [24, 230], [78, 162], [138, 146], [176, 128], [198, 50]];
-/** one note per star, going up */
-export const STAR_NOTES = [523.3, 587.3, 659.3, 698.5, 784, 880, 987.8, 1046.5, 1174.7, 1318.5, 1396.9, 1568, 1760, 1975.5, 2093, 2349.3].map(f => f / (f > 1600 ? 1.5 : 1));
+// and doenst look like a unicorn at all"; then "the horn is not a horn. its not clear it is a unicorn until the unicorn
+// appears"). The stars go round her mama's own drawing (figures.js drawGrown, 280 x 284 drawing units, y down, facing
+// right) in order, so the lines never cross, and the things that make a unicorn are drawn plainly:
+//   the horn     a long thin spike: up from the back of its base to the tip, high above everything, and down to the front
+//                of its base (narrow, so it reads as a horn and not as an ear or a head)
+//   the head     the forehead, the end of the nose, the mouth, the throat
+//   the body     the chest, down the front leg to its hoof and up its back, the belly, down the hind leg and up, the tail
+//                swinging out behind, the rump, the back, the withers
+//   the ear      a small peak behind the horn, much lower than the horn's tip
+// Used on the mountain by the waterfall (mountain.js) and at the top of the castle's tower (set-kasteeltoren.js).
+export const UNICORN_STARS = [
+  [247, 0],                                        // the horn's tip
+  [237, 74],                                       // the front of the horn's base
+  [256, 96], [270, 120], [250, 140], [224, 134],   // the forehead, the end of the nose, the mouth, the throat
+  [214, 186],                                      // the chest
+  [204, 272], [186, 212],                          // the front leg: its hoof, the top of its back
+  [148, 226],                                      // the belly
+  [124, 212], [116, 272], [88, 206],               // the hind leg: its front, its hoof, its back
+  [22, 236], [42, 184],                            // the tail: its tip, and back up
+  [78, 162], [138, 146], [172, 128],               // the rump, the back, the withers
+  [192, 86], [198, 48], [222, 70],                 // the mane, the ear's tip, the back of the horn's base
+];
+/** one note per star: a pentatonic tune going up and coming down again */
+const STEPS = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+export const STAR_NOTES = [...STEPS, ...STEPS.slice(0, -1).reverse()].slice(0, UNICORN_STARS.length).map(s => 523.25 * 2 ** (s / 12));

@@ -1,7 +1,7 @@
 // The dog, and the ball that is hers to fetch. The dog waits where it lives until she comes: it never calls her.
 //   close by     it gets up and looks at her
 //   a tap        hello: a hop, two barks, and from then on it comes along with her, in the village and into the house; it
-//                never leaves the village (Oscar): when she goes over a bridge it sits at the edge and waits for her
+//                into the shop; it never leaves the village (Oscar): when she goes over a bridge it sits at the edge and waits for her
 //   she stops    it sits down beside her
 //   a tap again  it rolls over on its back
 //   the ball     a tap on the ball and she kicks it; it really rolls and bounces off things. The dog runs after it,
@@ -40,6 +40,9 @@ export function ball(S, x, y, z, color = '#e98f8f', name = 'bal', spec = null) {
   return b;
 }
 
+/** the village's rooms: the dog comes in with her and stays by her there (in the shop it used to run off after the door outside, far off in the corner, and pop back) */
+const INDOORS = new Set(['huis', 'winkel']);
+
 export function dog(S, x, z, theBall = null) {
   const { girl, sfx } = S, f = S.figure('hond', ANIMALS.hond), [hx, hz] = S.at([x, z]);
   f.x = hx; f.z = hz; f.face = 1;
@@ -76,7 +79,7 @@ export function dog(S, x, z, theBall = null) {
       return;
     }
     // the village is its home: when she is off it (a bridge, another island) it waits where she left, looking after her
-    const home = S.land(girl.x, girl.z) || S.where() === 'huis'; f.follows = home; if (S.land(girl.x, girl.z)) left = [girl.x, girl.z];
+    const home = S.land(girl.x, girl.z) || INDOORS.has(S.where()); f.follows = home; if (S.land(girl.x, girl.z)) left = [girl.x, girl.z];
     if (!home) { if (left && !runTo(left[0], left[1], dt, 3.3, .4)) { still = 0; return; } f.walking = false; still += dt; f.face = girl.x < f.x ? -1 : 1; return; }
     // coming along: a few steps behind her, sitting down when she has stood still for a while
     const d = dist(girl.x, girl.z);

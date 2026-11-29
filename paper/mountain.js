@@ -19,12 +19,12 @@ import { UNICORN_STARS as DOTS, STAR_NOTES as NOTES } from './constellation.js';
 export function summit(S, on, at) {
   const { girl, sfx } = S, [ax, ay, az] = at, [wx, wz] = S.at([ax, az]);
   // the picture in the sky, far behind the mountain (north), facing the camera; and little stars round it
-  const sky = new THREE.Group(); sky.position.set(ax, ay + 3.3, az - 9.5); sky.userData.live = true; sky.visible = false; S.root.add(sky);
-  const PX = .0152, SQ = 1, pos = ([u, v]) => [-(u - 140) * PX, (142 - v) * PX * SQ];   // (facing left, as on the tower)
+  const sky = new THREE.Group(); sky.position.set(ax, ay + 3.0, az - 9.5); sky.userData.live = true; sky.visible = false; S.root.add(sky);
+  const PX = .0142, SQ = 1, pos = ([u, v]) => [-(u - 140) * PX, (142 - v) * PX * SQ];   // (facing left, as on the tower)
   const lit = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthWrite: false });
   const big = DOTS.map(p => { const [x, y] = pos(p), g = new THREE.Group(); g.position.set(x, y, 0); sky.add(g);
-    const s = card(sunPts(.19, 4).map(([a, b], i) => [a * (i % 2 ? .36 : 1), b * (i % 2 ? .36 : 1)]), .01, lit('#fff6d0')); g.add(s);
-    const glow = new THREE.Mesh(new THREE.CircleGeometry(.12, 20), lit('#ffe9a8')); glow.position.z = -.01; g.add(glow); return { g, s, glow, x, y, on: 0 }; });
+    const s = card(sunPts(.16, 4).map(([a, b], i) => [a * (i % 2 ? .36 : 1), b * (i % 2 ? .36 : 1)]), .01, lit('#fff6d0')); g.add(s);
+    const glow = new THREE.Mesh(new THREE.CircleGeometry(.09, 20), lit('#ffe9a8')); glow.position.z = -.01; g.add(glow); return { g, s, glow, x, y, on: 0 }; });
   const lines = [];
   const lineTo = (a, b) => { const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy), m = new THREE.Mesh(new THREE.PlaneGeometry(1, .04), lit('#ffe9a8')); m.rotation.z = Math.atan2(dy, dx); sky.add(m); lines.push({ m, a, L, t: 0 }); };
   // when the last star is lit, her mama's own drawing glows in faintly inside the stars (as on the castle's tower)
@@ -45,12 +45,12 @@ export function summit(S, on, at) {
     girl.view = 'back'; girl.poseName = null; const u = S.uni; if (u && !u.away) { u.view = 'back'; u.strolling = false; }
     dustMat.opacity = Math.min(.9, t / 2) * (.7 + Math.sin(time * 2) * .2);
     // star by star, a note each, a line running from the last
-    big.forEach((b, i) => { const at = 2.4 + i * .65; if (was < at && t >= at) { b.on = 1; sfx.note(NOTES[i]); if (i > 0) lineTo(big[i - 1], b); if (i === big.length - 1) lineTo(b, big[0]); }
+    big.forEach((b, i) => { const at = 2.4 + i * .5; if (was < at && t >= at) { b.on = 1; sfx.note(NOTES[i]); if (i > 0) lineTo(big[i - 1], b); if (i === big.length - 1) lineTo(b, big[0]); }
       const want = b.on ? 1 : .18; b.s.material.opacity += (want - b.s.material.opacity) * Math.min(1, dt * 5); b.glow.material.opacity += ((b.on ? .3 + Math.sin(time * 3 + i) * .08 : 0) - b.glow.material.opacity) * Math.min(1, dt * 4); b.g.scale.setScalar(b.on ? 1.2 : 1); });
     for (const l of lines) { l.t = Math.min(1, l.t + dt * 2.4); l.m.material.opacity = .8; l.m.scale.x = Math.max(.001, l.L * l.t); l.m.position.set(l.a.x + Math.cos(l.m.rotation.z) * l.L * l.t / 2, l.a.y + Math.sin(l.m.rotation.z) * l.L * l.t / 2, .01); }
-    alive.material.opacity = t > 12.8 ? Math.min(.36, (t - 12.8) / 2.5) : 0;   // (and then it is plainly a unicorn)
-    if (u && !u.away && was < 13.4 && t >= 13.4) { u.hopV = 2.2; sfx.neigh(); }   // (when the picture is whole, her unicorn gives a little hop)
-    if (t > 19) done();
+    alive.material.opacity = t > 13.4 ? Math.min(.36, (t - 13.4) / 2.5) : 0;   // (and then it is plainly a unicorn)
+    if (u && !u.away && was < 14 && t >= 14) { u.hopV = 2.2; sfx.neigh(); }   // (when the picture is whole, her unicorn gives a little hop)
+    if (t > 20) done();
   } };
 }
 
