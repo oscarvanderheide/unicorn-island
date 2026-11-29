@@ -2,7 +2,8 @@
 // people"; "with the sea lion ... let us kick a ball towards him and he kicks it back to us"):
 //   the spade        a tap: she picks it up. With it in her hands, wherever she stops on the sand she digs a hole: a heap of
 //                    sand beside it, and now and then something in it (a shell, a starfish). Where the red cross is drawn
-//                    in the sand there is a treasure chest, once, full of coins. A tap on her puts the spade down
+//                    in the sand there is a treasure chest, once: in it lie flippers and a snorkel (the story: with them she dives for
+//                    the boat's oars under the pier), and coins. A tap on her puts the spade down
 //   the seal's ball  a beach ball on the pier's head. Kicked towards the seal on its rock, it flies to him: he catches it on
 //                    his nose, balances it, and heads it back to her
 //   the ice cream    the ice cream man at his cart: a tap and he scoops her a cone. A tap on her and she eats it; a tap on
@@ -12,6 +13,7 @@
 import { THREE, paper, slab, circlePts, whiteEdge } from './kit.js';
 import { CARDS3 } from './cards3.js';
 import { ball } from './dog.js';
+import { gift, SNORKEL } from './gear.js';
 
 const SAND_D = '#c9a46a', SAND_H = '#ecd3a0';
 
@@ -19,7 +21,7 @@ const SAND_D = '#c9a46a', SAND_H = '#ecd3a0';
 export function digging(S, x, z, y, cross, sandOk) {
   const { girl, sfx } = S, me = {}, spade = S.figure('schep', CARDS3.schep); spade.thing = true;
   let at = S.at([x, z]), held = false, still = 0, last = null, digs = 0, found = [], dig = -1, treasure = false;
-  const holes = [];
+  const holes = [], present = gift(S, 'duikbril-schat', SNORKEL);
   // the cross: two strips of red paper laid in the sand
   const X = new THREE.Group(); { const [cx, cz] = S.at(cross); X.position.set(cross[0], y + .02, cross[1]); X.userData.live = true; S.root.add(X);
     for (const a of [.75, -.75]) { const m = new THREE.Mesh(new THREE.BoxGeometry(.9, .02, .16), paper('#d9534f')); m.rotation.y = a; m.receiveShadow = true; X.add(m); } X.userData.at = [cx, cz]; }
@@ -35,7 +37,7 @@ export function digging(S, x, z, y, cross, sandOk) {
   const finish = () => {
     const [cx, cz] = X.userData.at, here = [girl.x + girl.face * .4, girl.z + .05];
     hole(...here); digs++; sfx.thud(); S.confetti(here[0], y + .3, here[1], [SAND_H, '#f7ecd0', '#e2c58a'], 12, undefined, 2);
-    if (!treasure && Math.hypot(here[0] - cx, here[1] - cz) < 1.0) { treasure = true; X.visible = false; found.push('schat'); S.coins.had('schat', true); chest(here); return; }   // (once in a save)
+    if (!treasure && Math.hypot(here[0] - cx, here[1] - cz) < 1.0) { treasure = true; X.visible = false; found.push('schat'); S.coins.had('schat', true); chest(here); return; }   // (once in a save: the cross stays until the snorkel is hers)
     const r = Math.random(); if (r < .35) { found.push('schelp'); S.confetti(here[0], y + .5, here[1], ['#fbf5ea', '#f4c6b8', '#f6dfa6'], 8, S.starGeo, 2.2); sfx.peep(); }
     else if (r < .5) { found.push('zeester'); S.confetti(here[0], y + .5, here[1], ['#f2b56b', '#e98f8f'], 8, S.starGeo, 2.4); sfx.chime(); }
   };
@@ -46,10 +48,12 @@ export function digging(S, x, z, y, cross, sandOk) {
     box(.5, .26, .32, '#b9875a', 0, .13, 0); for (const sx of [-.18, .18]) box(.05, .28, .34, '#f2c65c', sx, .14, 0);
     const lid = new THREE.Group(); lid.position.set(0, .26, -.16); g.add(lid); box(.52, .1, .34, '#9a6e47', 0, .05, .16, lid);
     let t = 0; const up = () => { t += 1 / 60; g.position.y = y - .3 + Math.min(1, t / .5) * .3; lid.rotation.x = -Math.min(1, Math.max(0, (t - .6) / .4)) * 1.8; if (t < 1.2) requestAnimationFrame(up); };
-    up(); sfx.hello(); setTimeout(() => { S.coins.earn(wx, y + .6, wz, 5); S.confetti(wx, y + .8, wz, ['#f2c65c', '#fbf5ea', '#e0a93a'], 24, S.starGeo, 3); }, 900);
+    up(); sfx.hello();
+    // out of it come the flippers and the snorkel: she holds them up high (gear.js gift), and then the coins
+    setTimeout(() => { if (held) { down(); S.hands.free(me); } if (!S.gear.snorkel) present([wx, y + .4, wz], () => { S.gear.snorkel = true; S.coins.reward('snorkel', girl.x, girl.y + 1.1, girl.z); S.coins.earn(wx, y + .6, wz, 3); }); else S.coins.earn(wx, y + .6, wz, 5); S.confetti(wx, y + .8, wz, ['#f2c65c', '#fbf5ea', '#9ed9cf'], 24, S.starGeo, 3); }, 1000);
   };
   return { state: () => ({ held, digs, found, treasure, holes: holes.length, at: S.at([0, 0]) && at, cross: X.userData.at }), step({ dt }) {
-    if (!treasure && S.coins.had('schat')) { treasure = true; X.visible = false; }   // (dug up already in this save: no cross)
+    if (!treasure && S.gear.snorkel) { treasure = true; X.visible = false; }   // (the snorkel is hers already: no cross)
     if (held && !S.playing()) {
       const h = S.hand(); if (dig < 0) girl.poseName = 'hold'; spade.x = h.x + girl.face * .1; spade.z = h.z + .04; spade.floatY = spade.y = h.y - .3; spade.face = girl.face; spade.lean = 0;
       // stopped somewhere new on open sand: she digs

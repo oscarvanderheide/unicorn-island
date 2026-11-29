@@ -1,9 +1,9 @@
 // The cave behind the waterfall: a room of its own, far beside the world, like her bedroom (a door is a cut: S.door).
 // She gets in by swimming under the fall in the meadow's pool, so only with the snorkel. A friendly cave: pale lilac
 // stone, crystals that each sing a note and glow, a pool of light. In the middle stands a chest: a tap and it opens, and
-// the hookshot is hers. She leaves through the water at the front.
+// coins fly out (once in a save; the hookshot that lay in it is gone). She leaves through the water at the front.
+// (A secret of its own for this cave is still to be picked with Oscar.)
 import { THREE, paper, slab, card, blob, circlePts, edgeMat, whiteEdge } from './kit.js';
-import { gift, HOOK } from './gear.js';
 
 const W = 6.6, D = 4.2;
 const COL = { dark: '#3d3550', floor: '#cfc8dc', floor2: '#bdb6c9', rock: '#a99fc0', rock2: '#b9b0cc', rock3: '#978daf', water: '#8fc3cc', wood: '#b9875a', wood2: '#9a6e47', gold: '#f2c65c', moss: '#9fbf8a' };
@@ -45,19 +45,19 @@ export default {
     const lid = new THREE.Group(); lid.position.set(0, .36, -.25); lid.userData.live = true; chest.add(lid);
     box(.84, .14, .54, 'wood2', 0, .07, .25, lid); for (const sx of [-.3, .3]) box(.07, .16, .56, 'gold', sx, .07, .25, lid); S.glue(lid);
     S.solid({ x: 0, z: -.55, r: .5 });
-    const [cx, cz] = S.at([0, -.55]), present = gift(S, 'haak', HOOK); let open = 0, opened = false, busy = false;
-    S.tap(chest, () => { if (S.playing() || opened || busy) return; busy = true; S.walkThen(cx, cz + 1.0, () => { opened = true; sfx.click(); setTimeout(() => { if (!S.gear.hook) present([cx, .7, cz], () => { S.gear.hook = true; S.coins.reward('haak', S.girl.x, S.girl.y + 1.1, S.girl.z); }); }, 450); }, 1.2); });
+    const [cx, cz] = S.at([0, -.55]); let open = 0, opened = false, busy = false;
+    S.tap(chest, () => { if (S.playing() || opened || busy) return; busy = true; S.walkThen(cx, cz + 1.0, () => { opened = true; sfx.click(); if (!S.coins.had('grotkist')) { S.coins.had('grotkist', true); setTimeout(() => { S.coins.earn(cx, .9, cz, 5); S.confetti(cx, 1.0, cz, ['#f2c65c', '#fbf5ea', '#bba6ea'], 24, S.starGeo, 3); sfx.chime(); }, 450); } }, 1.2); });
 
     return {
       start: [0, D / 2 - 1.15], uni: [.9, D / 2 - 1.0],
       shadow: { follow: 20 },
       step({ dt }) {
-        if (S.gear.hook) opened = true;   // (hers already: the chest stands open and empty)
+        if (S.coins.had('grotkist')) opened = true;   // (emptied already: it stands open)
         open += ((opened ? 1 : 0) - open) * Math.min(1, dt * 7); lid.rotation.x = -open * 1.9;
         light.intensity += (1.7 - light.intensity) * Math.min(1, dt * 4);
         for (const q of crystals) { if (q.glow > .01) q.glow *= Math.exp(-dt * 1.6); q.mat.emissiveIntensity = .35 + q.glow * 1.6; }
       },
-      toys: { kist: { state: () => ({ opened, hook: S.gear.hook, sung }) } },
+      toys: { kist: { state: () => ({ opened, sung }) } },
       shots: [{ name: 'grot', ax: 0, az: -.1, fx: .3, fy: .2, fz: .25, lag: 1, span: 8.6, tall: 6.4, rise: .36, riseTall: .5 }],
       spots: { kist: [.33, .42, -.3], kristal: [-2.5, .6, -D / 2 + .5] },
       places: { start: [0, D / 2 - 1.15], chest: [0, .6], left: [-1.6, .2] },

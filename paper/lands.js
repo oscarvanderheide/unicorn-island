@@ -16,7 +16,7 @@ export const ORIGIN = { eiland: [0, 0], dorp: [0, 0], bos: [1.2 * K, -12.5 * K -
 export const BACK = ORIGIN.bos[1] - 8.2 * K - 5 + 16;
 /** The worlds: every set of a world exists at once, built at the start (a far set costs nothing while it is out of view).
  *  The first test island is a world of its own; everything else is one world, joined by bridges and doors */
-export const WORLDS = [['eiland'], ['dorp', 'bos', 'huis', 'wei', 'strand', 'regenboog', 'kasteel', 'grot', 'hol', 'winkel', 'boomhut', 'blokhut', 'kasteelzaal', 'schatkamer', 'kasteeltrap', 'kasteelpuzzel1', 'kasteelpuzzel2', 'kasteelpuzzel3', 'kasteeltoren', 'sneeuw']];
+export const WORLDS = [['eiland'], ['dorp', 'bos', 'huis', 'wei', 'strand', 'regenboog', 'kasteel', 'grot', 'hol', 'winkel', 'boomhut', 'blokhut', 'kasteelzaal', 'schatkamer', 'kasteeltrap', 'kasteelpuzzel1', 'kasteelpuzzel2', 'kasteelpuzzel3', 'kasteeltoren', 'sneeuw', 'duik']];
 
 export function dorpLand() {
   // the terrace: a card with round corners (a blob would leave the street no room along its front)
@@ -86,6 +86,9 @@ export function kasteelLand() {
 
 /** the cave behind the waterfall: a room far beside the world, like her bedroom */
 ORIGIN.grot = [-260, 70];
+
+/** under the beach's pier, seen from the side: where she dives for the boat's oars (set-duik.js) */
+ORIGIN.duik = [-380, 370];
 
 /** the egg's cave in the forest: a room far beside the world */
 ORIGIN.hol = [-260, 140];

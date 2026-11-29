@@ -15,7 +15,8 @@ import { strandLand, regenboogLand, ORIGIN, BACK } from './lands.js';
 import { voyage } from './voyage.js';
 import { ferry } from './boat.js';
 import { findSpots, inOval, plantAt, beachGrass, starfish, driftwood, rowboat } from './flora.js';
-import { hookGap } from './gear.js';
+import { leapGap, SNORKEL } from './gear.js';
+import { bubbleOver } from './bubble.js';
 import { frisbee, kite } from './toys.js';
 import { digging, sealBall, iceCream, lifeguard, sunbather } from './beach2.js';
 import { CARDS3 } from './cards3.js';
@@ -41,11 +42,11 @@ export default {
     root.add(slab(ROCK, H_ROCK, .32, P('rock2'), P('rock'))); root.add(slab(SEALROCK, -.3, .5, P('rock2'), P('rock')));
     // the bridge from the meadow (this set's, all the way), and the pier
     const PIER = { x0: 1.4, x1: 2.6, z0: 7.6, z1: 15.6 }, HEAD = { x0: .5, x1: 3.5, z0: 14.2, z1: 15.8 };
-    // (the bridge has a gap in the middle: the planks are gone. The hookshot pulls her over, gear.js)
+    // (the bridge has a gap in the middle: the planks are gone. Her baby unicorn leaps it with her on its back, gear.js)
     const GAP = [-16.6, -13.4], spare = new THREE.Group(); spare.visible = false; spare.userData.live = true; root.add(spare);
     for (let z = BR.z0; z < BR.z1; z += .32) { const pl = slab(rect(BR.x0 - .05, z, BR.x1 + .05, z + .28), DECK, .06, P('plank'), edgeMat); if (z > GAP[0] - .1 && z < GAP[1] - .2) spare.add(pl); else root.add(pl); }
     for (let z = BR.z1 - 1.2; z > BR.z0 + .6; z -= 1.7) if (z < GAP[0] - .4 || z > GAP[1] + .4) for (const x of [BR.x0, BR.x1]) post(x, z);
-    const gap = hookGap(S, 0, GAP[0], GAP[1], DECK, spare);
+    const gap = leapGap(S, 0, GAP[0], GAP[1], DECK, spare);
     { const st = new THREE.Mesh(new THREE.CylinderGeometry(.27, .3, .3, 9), P('#d9cfc2')); st.position.set(8.1 - .24, H_SAND + .15, 1.55); st.castShadow = true; root.add(st); }
     const guitar = musician(S, 'gitarist', PEOPLE2.gitarist, PROPS2.noot2, 8.1, 1.6, { sound: () => S.sfx.song('oldmac', 'guitar'), play: [0, 1], rest: 2, end: 3, from: [-.05, .6], loop: 4.6, guests: () => [live.krab, live.schildpad] });   // she plays the guitar under the parasol (folk.js)
     const disc = frisbee(S, -1.0, H_SAND, 5.5);   // a frisbee on the sand: she throws, the unicorn fetches (toys.js)
@@ -102,6 +103,19 @@ export default {
     S.floorBox(-.12, JX, RB.z0, JE, RB.z1);
     const theBoat = ferry(S, [{ name: 'strand', stand: S.at([JE - .3, 0]), moor: S.at([JE + 1.2, 0]) }, { name: 'regenboog', stand: S.at([rb[0] + RBJ.x1 - 1.9, rb[1]]), moor: S.at([rb[0] + RBJ.x1 - 3.4, rb[1]]), low: true, open: () => !S.shared.island || S.shared.island.risen() }]);
     const theVoyage = voyage(S, theBoat, { x: ORIGIN.regenboog[0] - 13.5, z: ORIGIN.regenboog[1] + .6 });   // (over the sunk island, west of its rainbow: where it rises under the boat, at the end of the band after the last ring)   // what she meets on the way (voyage.js)
+    // the ring of bubbles by the pier's head, in the bathing bay: down there lie the boat's oars. With the snorkel she swims
+    // onto it and dives (set-duik.js, seen from the side); without it she thinks of the snorkel
+    const DIVE = [3.75, 12.7];
+    const diveSpot = (() => {
+      const g = new THREE.Group(); g.position.set(DIVE[0], WATER_Y + .03, DIVE[1]); g.userData.live = true; root.add(g);
+      const shade = slab(circlePts(.62, 611, 18).map(([a, b]) => [a * 1.3, b * .8]), .006, .006, P('#5f9fb0'), P('#5f9fb0')); g.add(shade);
+      for (const s2 of [-1, 1]) { const o = new THREE.Mesh(new THREE.BoxGeometry(.9, .01, .05), P('#4f8fa0')); o.position.set(s2 * .08, .008, s2 * .1); o.rotation.y = s2 * .5; g.add(o); }   // (the oars' shadows, down there)
+      const bubs = [...Array(7)].map((_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.05 + (i % 3) * .02, 8, 6), P('#fbf7ee')); m.castShadow = false; g.add(m); return { m, a: i * .9, r: .2 + (i % 3) * .15, ph: i * 1.7 }; });
+      const think = bubbleOver(S, 'gedachte-snorkel', SNORKEL, 0, 1.0); let wishes = 0;
+      S.tap(g, () => { if (S.playing()) return; const [wx, wz] = S.at(DIVE); if (!S.gear.snorkel) { S.walkThen(wx - .9, wz - 1.2, () => { wishes++; S.girl.face = 1; think.show(3, S.girl); S.sfx.rustle(); }, 1.6); return; } S.walkThen(wx, wz, () => {}, .3); }, 'duikplek');
+      return { state: () => ({ wishes, wishing: think.on() }), step({ dt, time }) { think.step(dt); for (const b of bubs) { const k = (time * .7 + b.ph) % 1; b.m.position.set(Math.cos(b.a + time * .4) * b.r, Math.sin(k * Math.PI) * .06, Math.sin(b.a + time * .4) * b.r * .6); b.m.scale.setScalar(.6 + Math.sin(k * Math.PI) * .6); } } };
+    })();
+    S.door('duik', [DIVE[0] - .4, DIVE[1] - .35, DIVE[0] + .4, DIVE[1] + .35], [DIVE[0] - .9, DIVE[1] - .9], [0, 1], true, null, null, () => !!S.gear.snorkel);
     // beach grass on the dune (with flowers to pick), and shells and pebbles on the sand
     const grass = meadow(S, 0, R2 => { const x = -13.5 + R2() * 12.5, z = -7.2 + R2() * 7.2; if (!inPoly(DUNE, x, z) || edgeDist(DUNE, x, z) < .3 || laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < .22) || S.solids.some(q => Math.hypot(q.x - x, q.z - z) < .5)) return null; return [x, H_DUNE, z]; }, 562, 10, ['#a8bd7c', '#b9c98a', '#93ad6a'], bunch);
     // planted, not scattered (PLAN.md): beach grass in clumps round the dune, the shells where the sea left them (a line along
@@ -119,11 +133,11 @@ export default {
       start: [0, -7.4], uni: [-.8, -7.0],
       shadow: { follow: 20 }, back: BACK, sky: 2.6,
       step(e) {
-        theft.step(e); theBoat.step(e); theVoyage.step(e); spade.step(e); sealToy.step(e); fishKite.step(e); for (const q of Object.values(people)) q.step(e);
+        diveSpot.step(e); theft.step(e); theBoat.step(e); theVoyage.step(e); spade.step(e); sealToy.step(e); fishKite.step(e); for (const q of Object.values(people)) q.step(e);
         light.step(e); castle.step(e); bunch.step(e); grass.step(e); gap.step(e); disc.step(e); guitar.step(e); pool.step(e);
         for (const q of [...palms, ...benches, ...lamps, ...mills, ...Object.values(live)]) q.step(e);
       },
-      toys: { ...live, ...people, dief: theft, ...pool.toys, schep: spade, zeehondbal: sealToy, viskite: fishKite, boot: theBoat, voyage: theVoyage, gitarist: guitar, frisbee: disc, kloof: gap, vuurtoren: light, zandkasteel: castle, palm: palms[2], bos: bunch, gras: grass, bank: benches[0] },
+      toys: { ...live, ...people, duikplek: diveSpot, dief: theft, ...pool.toys, schep: spade, zeehondbal: sealToy, viskite: fishKite, boot: theBoat, voyage: theVoyage, gitarist: guitar, frisbee: disc, kloof: gap, vuurtoren: light, zandkasteel: castle, palm: palms[2], bos: bunch, gras: grass, bank: benches[0] },
       shots: [
         { name: 'brug-zuid', zone: [-1.1, BR.z0 + .9, 1.1, BR.z1 - .2], span: 24, tall: 13, rise: .55, dof: .7, range: 2.2, play: false },   // the bridge from the meadow: far back and high
         { name: 'pier', zone: [.2, 9.4, 3.8, 16.2], span: 13, tall: 8, rise: .5 },                                                           // out on the pier: looking down on the water, the gull and the seal
@@ -131,8 +145,8 @@ export default {
         pool.shot,                                                                                                                            // by the bathing bay: a little lower and closer (lagoon.js)
         { name: 'strand', span: 15, tall: 8.5, rise: .32 },
       ],
-      spots: { paal: [.82, DECK + .6, GAP[1] + .3], paalnoord: [.82, DECK + .6, GAP[0] - .3], zandkasteel: [-3.6, .08, 3.75], vuurtoren: [11.5, 1.6, -3.6], palm: [-4.2, 1.6, -6.6], bank: [-8.6, .1, 3.63] },
-      places: { start: [0, -7.4], castle: [-3.5, 4.3], light: [10.6, -1.9], pier: [2.0, 15.0], dune: [-6.6, -2.8], crab: [5.2, 4.6], turtle: [-6.2, 7.0], spade: [-1.2, 4.4], cross: [-8.8, 6.3], icecream: [-4.2, 1.2], lifeguard: [9.0, 7.0], sunbather: [11.6, 4.4], ...pool.places, kite: [-9.2, -2.8], north: [0, BR.z0 + 2], lip: [0, GAP[1] + 1.2] },
+      spots: { duikplek: [3.75, WATER_Y + .05, 12.7], paal: [0, DECK + .7, GAP[1] + .12], paalnoord: [0, DECK + .7, GAP[0] - .12], zandkasteel: [-3.6, .08, 3.75], vuurtoren: [11.5, 1.6, -3.6], palm: [-4.2, 1.6, -6.6], bank: [-8.6, .1, 3.63] },
+      places: { dive: [3.75, 12.7], start: [0, -7.4], castle: [-3.5, 4.3], light: [10.6, -1.9], pier: [2.0, 15.0], dune: [-6.6, -2.8], crab: [5.2, 4.6], turtle: [-6.2, 7.0], spade: [-1.2, 4.4], cross: [-8.8, 6.3], icecream: [-4.2, 1.2], lifeguard: [9.0, 7.0], sunbather: [11.6, 4.4], ...pool.places, kite: [-9.2, -2.8], north: [0, BR.z0 + 2], lip: [0, GAP[1] + 1.2] },
     };
   },
 };

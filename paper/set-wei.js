@@ -21,7 +21,6 @@ import { sheep, lamb, otter } from './critters2.js';
 import { nest } from './hatch.js';
 import { summit, wingWish } from './mountain.js';
 import { befriend } from './companion.js';
-import { gift, SNORKEL } from './gear.js';
 import { scatter, goldGrass } from './flora.js';
 import { weiLand, BACK } from './lands.js';
 
@@ -100,9 +99,9 @@ export default {
     const meadowFolk = () => Object.values(field);
     const tramp = trampoline(S, -5.4, H_GRASS, 4.5);   // a trampoline on the lawn (trampoline.js)
     const theKite = kite(S, -6.4, H_TOP, -6.5), theBalloon = balloon(S, 10.6, H_GRASS + .03, -5.0), bunch = bouquet(S);
-    let found = 0; const present = gift(S, 'duikbril', SNORKEL);   // how often the otter brought something up for her; the moment it is hers
+    const found = 0;   // (the otter brought up the snorkel once; now it is in the beach's treasure, beach2.js)
     const folk = { bakker: baker(S, 4.75, -4.35), schilder: painter(S, 15.9, -3.9), fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, -8.2, -3.5, { sound: () => S.sfx.song('jacques', 'flute'), play: [0, 1], rest: 2, end: 3, from: [.45, .98], loop: 5.0, guests: () => [herd.schaap, herd.schaap2, herd.lam, ...meadowFolk()] }) };   // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
-    const herd = { schaap: sheep(S, 5.2, 5.1), schaap2: sheep(S, 7.5, 5.9, 'schaap2'), lam: befriend(S, lamb(S, 6.5, 4.4), { hop: 2.2, speed: 2.6, hello: () => S.sfx.peep() }),   /* the meadow's companion: it bounds along after her (companion.js) */ otter: otter(S, 21.6, -1.75, [[21.6, -1.75], [25.6, -1.9], [21.6, -4.3]], o => { if (!S.gear.snorkel && !S.playing()) { found++; present([o.x, .35, o.z], () => { S.gear.snorkel = true; S.coins.reward('snorkel', S.girl.x, S.girl.y + 1.1, S.girl.z); }); } }) };   // critters2.js
+    const herd = { schaap: sheep(S, 5.2, 5.1), schaap2: sheep(S, 7.5, 5.9, 'schaap2'), lam: befriend(S, lamb(S, 6.5, 4.4), { hop: 2.2, speed: 2.6, hello: () => S.sfx.peep() }),   /* the meadow's companion: it bounds along after her (companion.js) */ otter: otter(S, 21.6, -1.75, [[21.6, -1.75], [25.6, -1.9], [21.6, -4.3]], null)   /* (it no longer brings up the snorkel: that lies in the beach's treasure now) */ };   // critters2.js
     herd.schaap2.f.face = -1;
     for (const [cx, cz] of [[-6.0, -5.2], [8.0, 6.6], [28.0, -2.0], [-1.2, 8.6]]) S.coinAt(cx, cz);   // coins lying about: on the hill's top, by the sheep, at the far end, in the south
     // the nest on the hill's top where the egg hatches, once the sun is put to bed (hatch.js); the castle's keep is far off to the east

@@ -45,7 +45,13 @@ function drawNacht(g) {
   ink(g, '#E8B84E', E(64, 104, 6, 3)); ink(g, '#F29A7A', E(58, 116, 7, 4));   // its shut eye and its cheek
   for (const [x, y, r] of [[150, 52, 15], [176, 108, 11], [134, 128, 9]]) { const st = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * .45 : r; return [x + Math.cos(a) * k, y + Math.sin(a) * k]; }); piece(g, '#FFF3C4', P(st), .4); }
 }
+/** the boat's two oars, down under the waves: what the boat is missing */
+function drawRoeispanen(g) {
+  for (const [a, c] of [[.5, '#c79a66'], [-.5, '#b98a5a']]) { g.save(); g.translate(100, 112); g.rotate(a); piece(g, c, C(-74, 0, 40, 0, 5)); piece(g, '#e98f8f', U(E(62, 0, 28, 12), C(40, 0, 60, 0, 6)), .5); g.restore(); }
+  for (const y of [26, 44]) line(g, '#8fc3e0', 5, [[22, y], [48, y - 8], [74, y], [100, y - 8], [126, y], [152, y - 8], [178, y]]);
+}
 export const THOUGHTS = {
+  roeispanen: { w: 200, h: 170, draw: drawRoeispanen, frames: 1, size: .5 },
   nacht: { w: 220, h: 180, draw: drawNacht, frames: 1, size: .55 },
   pompoen: { w: 200, h: 170, draw: drawPompoen, frames: 1, size: .5 },
   kasteel: { w: 200, h: 220, draw: drawKasteel, frames: 1, size: .6 },

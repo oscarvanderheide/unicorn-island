@@ -27,6 +27,7 @@ import schatkamer from './set-schatkamer.js';
 import kasteeltrap from './set-kasteeltrap.js';
 import { puzzel1 as kasteelpuzzel1, puzzel2 as kasteelpuzzel2, puzzel3 as kasteelpuzzel3 } from './set-kasteelpuzzel.js';
 import sneeuw from './set-sneeuw.js';
+import duik from './set-duik.js';
 import boomhut from './set-boomhut.js';
 import blokhut from './set-blokhut.js';
 import { EGG } from './quest.js';
@@ -38,7 +39,7 @@ import { openMirror } from './mirrorui.js';
 import { tick as sisterTick, attach as sisterAttach } from './sister.js';
 import { PRICES } from './props.js';
 import { ORIGIN, WORLDS, SPREAD } from './lands.js';
-const SETS = { eiland, dorp, bos, huis, wei, strand, regenboog, kasteel, grot, hol, winkel, boomhut, blokhut, kasteelzaal, kasteeltoren, schatkamer, kasteeltrap, kasteelpuzzel1, kasteelpuzzel2, kasteelpuzzel3, sneeuw };
+const SETS = { eiland, dorp, bos, huis, wei, strand, regenboog, kasteel, grot, hol, winkel, boomhut, blokhut, kasteelzaal, kasteeltoren, schatkamer, kasteeltrap, kasteelpuzzel1, kasteelpuzzel2, kasteelpuzzel3, sneeuw, duik };
 
 // switches in the address, for measuring on a phone what costs what: ?fps shows a readout; ?shadows=0, ?dof=0 (no soft focus),
 // ?post=0 (no lens and film pass at all), ?dpr=1 (pixels per point; default the screen's, at most 2), ?bake=0 (every piece drawn on its own). Also ?who=fenna and ?wear=kroon,ballon.
@@ -292,7 +293,7 @@ function buildSet(def) {
     figure: (name, spec) => { const f = makeFigure(name, spec); f.thing = !!spec.thing || LIFELESS.has(spec); s.figs.push(f); tapTarget(f.g, () => tapFigure(f)); return f; },
     // a door: walking into `zone` in the direction `dir` is a cut to the door of the same name on another set, where she then
     // stands at its `stand`. S.through(name) takes her through at once (a tap on the house)
-    door: (name, zone, stand, dir, any = false, arrive = null, y = null) => { s.doors.push({ name, zone: [zone[0] + ox, zone[1] + oz, zone[2] + ox, zone[3] + oz], stand: W(stand), dir, any, arrive, y }); },   // (`y`: only at that height: the top of the spiral stair)   // (`arrive`: what happens when she comes out of this door: the treehouse puts her on its ladder)   // (`any`: being in the zone is enough, whichever way she came: a way in through water)
+    door: (name, zone, stand, dir, any = false, arrive = null, y = null, ok = null) => { s.doors.push({ name, zone: [zone[0] + ox, zone[1] + oz, zone[2] + ox, zone[3] + oz], stand: W(stand), dir, any, arrive, y, ok }); },   // (`y`: only at that height: the top of the spiral stair)   // (`arrive`: what happens when she comes out of this door: the treehouse puts her on its ladder)   // (`any`: being in the zone is enough, whichever way she came: a way in through water)
     through: name => { const d = s.doors.find(q => q.name === name); if (d) goThrough(d); },
     cut: () => { camCut = true; },
     lens: o => { lens = o; },
@@ -412,7 +413,7 @@ function loadWorld(name) {
   // the theatre stands behind everything that exists
   theatre.position.z = Math.min(...sets.map(s => s.back || 0)); { const k = Math.max(...sets.map(s => s.sky || 1)); sky.scale.set(k, 1, k); }
   [girl.x, girl.z] = set.start; [uni.x, uni.z] = set.uni; uni.face = 1;
-  gear.snorkel = gear.hook = gear.potion = gear.wings = name !== group[0]; quest.stage = 'baby'; uni.away = false; eggShow = 0; uni.become(uniSpec());
+  gear.snorkel = gear.oars = gear.potion = gear.wings = name !== group[0]; quest.stage = 'baby'; uni.away = false; eggShow = 0; uni.become(uniSpec());
   if (name !== group[0]) openGates();   // started beyond the village (a look at one island): the ways there are open
   // a new world is a cut: the camera is there at once
   shot = set.shots[set.shots.length - 1]; shot = shotFor(girl.x, girl.z); Object.assign(cam, shot); camCut = true;
@@ -499,9 +500,14 @@ function stepSister(dt) {
 /* the mask and snorkel she wears while she swims: a card of its own on her face */
 const mask = makeFigure('snorkel', SNORKEL); mask.thing = true; mask.g.visible = false; let bubble = 0;
 function stepMask(dt) {
-  mask.g.visible = !!girl.swimming && !playing && girl.view !== 'back' && !(floorAt(girl.x, girl.z) || {}).open; if (!mask.g.visible) return;   // (no mask in a bathing place: only where the snorkel is needed)
+  const diving = !!(playing && playing.mask);   // (the dive under the pier: a toy that wants her mask on, set-duik.js)
+  mask.g.visible = diving || (!!girl.swimming && !playing && girl.view !== 'back' && !(floorAt(girl.x, girl.z) || {}).open); if (!mask.g.visible) return;   // (no mask in a bathing place: only where the snorkel is needed)
   girl.g.updateMatrixWorld(true); const top = girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).top);
   const k = girl.H / 1.2; mask.g.scale.setScalar(k);   // (as big as her face: Fenna's is bigger)
+  if (diving) {   // she lies along the water: the mask goes with her head, turned as she is (lean turns her about her feet)
+    const a = girl.lean || 0, ux = -Math.sin(a), uy = Math.cos(a), d = (.21 + .51 * .72) * k, f = girl.face * .07 * k;
+    mask.x = top.x - ux * d + uy * f; mask.z = top.z + .04; mask.floatY = mask.y = top.y - uy * d + ux * f; mask.face = girl.face; mask.lean = a; return; }
+  mask.lean = 0;
   mask.x = top.x + (girl.view === 'side' ? girl.face * .07 * k : 0); mask.z = top.z + (girl.view === 'back' ? -.03 : .04); mask.floatY = mask.y = top.y - (.21 + .51 * .72) * k; mask.face = girl.view === 'side' ? girl.face : 1;
   bubble -= dt; if (bubble <= 0 && girl.walking) { bubble = .55; confetti(top.x, top.y - .45, top.z + .1, ['#f6efe2', '#cfeaf0'], 2, undefined, .9, true); }
 }
@@ -732,7 +738,7 @@ const uniSpec = () => FIGS[gear.wings ? 'babyWings' : 'baby'];
 /** she can carry one girl from the moment she has hatched */
 const hatched = () => quest.stage === 'baby';
 /** Her tools (gear.js): what she has for good. A start somewhere beyond the village has them all, like the open gates */
-const gear = { snorkel: false, hook: false, potion: false, wings: false, feathers: [], bits: [], metWitch: false };   // (metWitch: she has met the witch, so the things for her potion can be found: folk.js witch)   // (bits: what she has found for the witch's shrinking potion: potion.js)   // (wings: the witch brewed them from three feathers. There is no growing any more: an old save's `grown` is dropped)
+const gear = { snorkel: false, oars: false, potion: false, wings: false, feathers: [], bits: [], metWitch: false };   // (metWitch: she has met the witch, so the things for her potion can be found: folk.js witch)   // (bits: what she has found for the witch's shrinking potion: potion.js)   // (wings: the witch brewed them from three feathers. There is no growing any more: an old save's `grown` is dropped)
 /** the cards that are things, not somebody: nobody gives them a flower (the scarecrow and its birds do count as somebody) */
 const LIFELESS = new Set([...Object.entries(THINGS).filter(([n]) => n !== 'vogelverschrikker' && n !== 'vogel').map(([, v]) => v), ...Object.values(PROPS)]);
 /* Her hands: she carries one thing at a time. Whatever she takes says so (and how to put itself down); taking the next
@@ -991,7 +997,7 @@ function giveWings() {
    camera wide and following, big paper wings beating. In the air a tap anywhere is only where to fly (no toys, no doors),
    over the water too, over the islands only. The same button lands: straight down where there is ground to stand on, or
    first to the nearest such ground. While flying it is the only button (Oscar, in the pixel game: one button to land) */
-const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 }, ALT = 3.6, OUTSIDE = new Set(['huis', 'hol', 'grot', 'winkel', 'boomhut', 'blokhut', 'kasteelzaal', 'kasteeltoren', 'schatkamer', 'kasteeltrap', 'kasteelpuzzel1', 'kasteelpuzzel2', 'kasteelpuzzel3']);
+const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 }, ALT = 3.6, OUTSIDE = new Set(['huis', 'hol', 'grot', 'winkel', 'boomhut', 'blokhut', 'kasteelzaal', 'kasteeltoren', 'schatkamer', 'kasteeltrap', 'kasteelpuzzel1', 'kasteelpuzzel2', 'kasteelpuzzel3', 'duik']);
 const flyBtn = document.getElementById('fly'); if (flyBtn) flyBtn.style.backgroundImage = `url(${wingIcon().toDataURL()})`;
 function bounds() { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const s of sets) if (!OUTSIDE.has(s.name) && s.box) { x0 = Math.min(x0, s.box[0]); z0 = Math.min(z0, s.box[1]); x1 = Math.max(x1, s.box[2]); z1 = Math.max(z1, s.box[3]); } return [x0 - 4, z0 - 4, x1 + 4, z1 + 4]; }
 const landable = (x, z) => { const fl = floorAt(x, z); return !!fl && !fl.swim && !OUTSIDE.has(fl.set.name) && free(x, z, fl.h); };
@@ -1139,7 +1145,7 @@ function stepDoors(dt) {
   }
   const here = !flight.on && sets.flatMap(q => q.doors).find(d => inZone(d, girl.x, girl.z) && (d.y === null || d.y === undefined || Math.abs(girl.y - d.y) < .8));
   if (!here) { doorArmed = true; return; }
-  if (doorArmed && !playing && (here.any || push[0] * here.dir[0] + push[1] * here.dir[1] > .5)) goThrough(here);   // only when she walks into it, not past it
+  if (doorArmed && !playing && (!here.ok || here.ok()) && (here.any || push[0] * here.dir[0] + push[1] * here.dir[1] > .5)) goThrough(here);   // only when she walks into it, not past it
 }
 
 /* ---------------- where she can stand ---------------- */
@@ -1471,7 +1477,7 @@ function writeSave() {
 }
 function restoreSave(sv) {
   if (sv.who && sv.who !== girl.kid && FIGS[sv.who]) { const a = girl.kid; girl.become(FIGS[sv.who]); zus.become(FIGS[a]); }
-  quest.stage = sv.stage; Object.assign(gear, sv.gear || {}); delete gear.grown; gear.feathers = [...(gear.feathers || [])]; gear.bits = [...(gear.bits || [])]; if (gear.bits.length || gear.potion) gear.metWitch = true; uni.become(uniSpec()); purse.coins = sv.coins || 0; for (const k of sv.seen || []) purse.seen.add(k);
+  quest.stage = sv.stage; Object.assign(gear, sv.gear || {}); delete gear.grown; delete gear.hook; if (gear.island || (gear.boat && gear.boat !== 'strand')) gear.oars = true; gear.feathers = [...(gear.feathers || [])]; gear.bits = [...(gear.bits || [])]; if (gear.bits.length || gear.potion) gear.metWitch = true; uni.become(uniSpec()); purse.coins = sv.coins || 0; for (const k of sv.seen || []) purse.seen.add(k);
   for (const id of sv.own || []) wardrobe.own.add(id); Object.assign(wardrobe.on, sv.on || {}); for (const w of ['anna', 'fenna']) setLook(w, sv.look && sv.look[w]); redressBoth(); showCoins();   // (the sister button's face is drawn after this, with her look)
   uni.away = ['dream', 'zoek', 'ei'].includes(quest.stage); uni.g.visible = !uni.away;
   if (purse.seen.has('pompoen') || quest.stage === 'baby') for (const s of sets) if (s.toys && s.toys.braam && s.toys.braam.openGate) s.toys.braam.openGate();   // the pumpkin shrank when she poured the potion over it (not just because she has the potion: then she still pours it)
@@ -1523,7 +1529,7 @@ if (savesBtn) { if (ASK.has('set') || TESTING) savesBtn.hidden = true; savesBtn.
    times that are behind her). It plays in a save of its own, so the girls' saves are never touched. A point may do one
    thing more once it is there (`after`: the feast unfolding, the flight home). Text, not pictures: it is for Oscar */
 const FEATHERS3 = ['uil', 'meeuw', 'papegaai'], GATES = ['poort-1', 'poort-2', 'poort-3', 'trap-gezien'];
-const T0 = { potion: true, metWitch: true }, T1 = { ...T0, hook: true, snorkel: true }, T2 = { ...T1, island: true, boat: 'regenboog' }, T3 = { ...T2 }, T4 = { ...T3, wings: true };
+const T0 = { potion: true, metWitch: true }, T1 = { ...T0, snorkel: true }, T1b = { ...T1, oars: true }, T2 = { ...T1b, island: true, boat: 'regenboog' }, T3 = { ...T2 }, T4 = { ...T3, wings: true };
 const BITS3 = ['paddenstoel', 'eikel', 'knoop'];
 const STORY_POINTS = [
   ['The beginning', [
@@ -1538,9 +1544,12 @@ const STORY_POINTS = [
     ['The meadow: the egg to the nest on the hill', { stage: 'ei', gear: T0, at: ['wei', 'start'], seen: ['ei'] }]]],
   ['The little unicorn', [
     ['The unicorn is out (she can ride her)', { stage: 'baby', gear: T0, at: ['wei', 'hill'], seen: ['ei', 'uitgekomen'] }],
-    ['The hook, in the cave behind the waterfall', { stage: 'baby', gear: T0, at: ['grot', 'start'], seen: ['ei', 'uitgekomen'] }],
-    ['The beach: the gull and the ice cream', { stage: 'baby', gear: T1, at: ['strand', 'icecream'], seen: ['ei', 'uitgekomen'] }],
-    ['The beach: the boat and the seven rings', { stage: 'baby', gear: T1, at: ['boat'], seen: ['ei', 'uitgekomen'] }],
+    ['The gap in the beach bridge: the baby leaps it', { stage: 'baby', gear: T0, at: ['strand', 'north'], seen: ['ei', 'uitgekomen'] }],
+    ['The beach: the red cross (the snorkel)', { stage: 'baby', gear: T0, at: ['strand', 'spade'], seen: ['ei', 'uitgekomen'] }],
+    ['The dive under the pier: the oars', { stage: 'baby', gear: T1, at: ['duik', 'start'], seen: ['ei', 'uitgekomen', 'schat'] }],
+    ['The cave behind the waterfall', { stage: 'baby', gear: T1, at: ['grot', 'start'], seen: ['ei', 'uitgekomen', 'schat'] }],
+    ['The beach: the gull and the ice cream', { stage: 'baby', gear: T1b, at: ['strand', 'icecream'], seen: ['ei', 'uitgekomen'] }],
+    ['The beach: the boat and the seven rings', { stage: 'baby', gear: T1b, at: ['boat'], seen: ['ei', 'uitgekomen'] }],
     ['Candy island, after the blast', { stage: 'baby', gear: T2, at: ['regenboog', 'tree'], seen: ['ei', 'uitgekomen', 'eiland'] }],
     ['Candy island: the parrot and the drums', { stage: 'baby', gear: T2, at: ['regenboog', 'drums'], seen: ['ei', 'uitgekomen', 'eiland'] }]]],
   ['Wings', [
@@ -1873,7 +1882,7 @@ window.__p = {
     return { cells: seen.size, extra: extra.map(at), places: Object.fromEntries(sets.flatMap(q => Object.entries(q.places).map(([n, p]) => [(q === set ? '' : q.name + ' ') + n, at(p)]))) };
   },
   /** open every gate of the world */
-  open: () => { openGates(); gear.snorkel = gear.hook = gear.potion = true; for (const s of sets) for (const q of Object.values(s.toys || {})) if (q.mend) q.mend(); },   // (and gaps are planked over: the walk-everywhere check walks)
+  open: () => { openGates(); gear.snorkel = gear.oars = gear.potion = true; for (const s of sets) for (const q of Object.values(s.toys || {})) if (q.mend) q.mend(); },   // (and gaps are planked over: the walk-everywhere check walks)
   /** every door of the world, and whether one would take her now */
   doors: () => ({ list: sets.flatMap(q => q.doors.map(d => [q.name, d.name, d.zone.map(v => +v.toFixed(2)), !!d.any])), armed: doorArmed, through: !!through, here: (sets.flatMap(q => q.doors).find(d => inZone(d, girl.x, girl.z)) || {}).name || null, playing: !!playing }),
   /** where the story stands; who she is; swap the sisters (as the button does) */
