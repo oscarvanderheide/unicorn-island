@@ -10,6 +10,7 @@
 // The same toy as the brambles were (paper.js restoreSave and openGates call openGate; tests read state().open)
 import { THREE, paper, card, whiteEdge } from './kit.js';
 import { bubbleOver } from './bubble.js';
+import { STORY } from './story.js';
 
 /** the pumpkin's outline from the side, standing on y = 0: wide, a little flat, a dip at the stalk */
 function outline(rx, ry) {
@@ -33,7 +34,7 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
   const { girl, sfx } = S, g = new THREE.Group(); g.position.set(x, y, z); g.userData.live = true; S.root.add(g);
   const R = 1.35, body = paperPumpkin(R, .95); g.add(body); S.glue(body);
   const wall = S.wall(x, z, R * .95, span / 2 + .2), [wx, wz] = S.at([x, z]);
-  const think = bubbleOver(S, 'gedachte-drankje', wishFor, 0, 1.4);
+  const think = bubbleOver(S, 'gedachte-drankje', wishFor, 0, 1.4), thinkWitch = bubbleOver(S, 'gedachte-heks', STORY.heks, 3, 1.3);   // (before she has met the witch she thinks of her, not of a potion she has never seen)
   // the camera comes close while she pours, so the bottle and the drops are seen
   const pourToy = { look: [0, 0], rate: 1.2, shot: { span: 6.2, tall: 4.6, rise: .2, riseTall: .3, ly: .9, fx: 1, fz: 1, lag: 1, dof: .6, range: 2.4 }, step() { } };
   // the bottle she pours from, and the drops that fall out of it
@@ -51,12 +52,12 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
     side = girl.x < wx ? -1 : 1;
     S.walkThen(wx + side * (R + .35), wz + .25, () => { if (at !== 0) return; girl.face = -side; girl.view = 'side';
       if (potion.holding()) { pour = 0; sfx.click(); pourToy.look = [wx + side * (R * .5), wz + .3]; S.play(pourToy); }   // she holds the bottle over it and tips it
-      else { wob = 1; sfx.thud(); think.show(3.2, girl); } }, 1.0);   // bonk: and she thinks of what she needs
+      else { wob = 1; sfx.thud(); (S.gear.metWitch ? think : thinkWitch).show(3.2, girl); } }, 1.0);   // bonk: and she thinks of what she needs
   }, 'pompoen');
-  return { state: () => ({ stage: at, open: at === 2, wishing: think.on(), pouring: pour >= 0 }), openGate() { set(2); }, step({ dt, tick, stepped, time }) {
+  return { state: () => ({ stage: at, open: at === 2, wishing: think.on() || thinkWitch.on(), pouring: pour >= 0 }), openGate() { set(2); }, step({ dt, tick, stepped, time }) {
     // a new story round (after the flight home): the witch's pumpkin is big on the bridge again
     if (at === 2 && S.quest.stage !== 'baby' && !S.coins.had('pompoen')) set(0);
-    think.step(dt);
+    think.step(dt); thinkWitch.step(dt);
     // pouring: the bottle up over the pumpkin, tipped; pink drops fall on it; it sparkles pink; then it shrinks
     if (pour >= 0) { const was = pour; pour += dt; const h = S.hand();
       const up = Math.min(1, pour / .7), e = up * up * (3 - 2 * up);   // (out of her hands it floats up over the pumpkin's top, in front, and tips)

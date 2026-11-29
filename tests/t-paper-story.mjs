@@ -24,14 +24,25 @@ export default async function (t) {
     ok(await until(`__p.toy('nest').looked`, 15), 'the look up is over'); console.log('nest', JSON.stringify(await t.ev(`__p.toy('nest')`))); await t.sleep(4000); await t.shot('tmp-shots/h-10-after-land.png');
   }
   if (!only || only === 'potion') {
-    await point('The witch, with the egg');
+    await point('The pumpkin on the bridge');
     const toy = n => t.ev(`__p.toy('${n}')`), bos = await t.ev(`__p.places('bos')`), d = await t.ev(`__p.places('dorp')`), w = await t.ev(`__p.places('wei')`), hut = await t.ev(`__p.places('boomhut')`), at = n => t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === '${n}'))`);
-    const toWitch = async () => { await t.ev(`__p.placeAt(${bos.witch[0] - .9}, ${bos.witch[1] + .3})`); await t.sleep(2600); };
+    const toWitch = async () => { await t.ev(`__p.placeAt(${bos.witch[0] - 9}, ${bos.witch[1] + 2})`); await t.sleep(1500); await t.ev(`__p.placeAt(${bos.witch[0] - .9}, ${bos.witch[1] + .3})`); await t.sleep(2600); };
     ok(!(await t.ev(`__p.canReach(${w.cross[0]}, ${w.cross[1]})`)), 'the pumpkin shuts the bridge to the meadow');
-    await t.ev(`__p.placeAt(${d.thorns[0]}, ${d.thorns[1]})`); await t.sleep(2400); await clickAt(d.thorns[0] + 1.6, 1.2, d.thorns[1]); ok(await until(`__p.toy('pompoen').wishing`, 6), 'a tap on the pumpkin: she walks up, bonk, and she thinks of the potion'); await t.sleep(500); await t.shot('tmp-shots/p-1-pumpkin-land.png');
-    await toWitch(); ok(await until(`__p.toy('heks').here`, 6), 'the witch is there by her pot'); await t.sleep(2600); await clickOn('heks'); await t.sleep(600); ok((await toy('heks')).wishing, 'a tap on her: she shows the three things'); await t.shot('tmp-shots/p-2-witch-wants-land.png');
-    // the mushroom in the forest
-    const m = await at('paddenstoel'); await t.ev(`__p.placeAt(${m[0] - 1.2}, ${m[1] + 1.0})`); await t.sleep(2400); await t.shot('tmp-shots/p-3-mushroom-land.png'); await clickOn('paddenstoel'); ok(await until(`__p.toy('rodepaddenstoel') && !__p.toy('rodepaddenstoel').here`, 6), 'she picks the red mushroom: it goes to her row'); await t.sleep(800); await t.shot('tmp-shots/p-4-row-land.png');
+    await t.ev(`__p.placeAt(${d.thorns[0]}, ${d.thorns[1]})`); await t.sleep(2400); await clickAt(d.thorns[0] + 1.6, 1.2, d.thorns[1]); ok(await until(`__p.toy('pompoen').wishing`, 6), 'a tap on the pumpkin before she has met the witch: bonk, and she thinks of the witch'); await t.sleep(500); await t.shot('tmp-shots/p-1-pumpkin-land.png');
+    // before the witch is met, nothing for the potion can be found: the piglets only squeal and run
+    { const z = await at('zwijn'); await t.ev(`__p.placeAt(${z[0] + 1.4}, ${z[1] + .8})`); await t.sleep(2400); await clickOn('zwijn'); await t.sleep(3500); const m = await toy('rodepaddenstoel'); ok(!m.digging && !m.dug, 'before the witch: a tap on the piglets digs up no mushroom'); }
+    // the first meeting: a little film
+    await point('The witch, with the egg (meeting her)');
+    ok(await until(`__p.toy('heks').mode === 'meet'`, 4), 'coming near the witch\'s pot with the egg: the meeting begins');
+    ok(await t.ev(`document.body.classList.contains('cinema')`), 'film bars');
+    await until(`__p.toy('heks').t >= 1.6`, 6); await t.shot('tmp-shots/p-2a-pot-wakes-land.png');
+    await until(`__p.toy('heks').t >= 2.9`, 6); await t.shot('tmp-shots/p-2b-out-of-the-pot-land.png');
+    for (const [i, k] of [[0, 'mushroom'], [1, 'acorn'], [2, 'button']]) { await until(`__p.toy('heks').t >= ${5.6 + i * 2.8}`, 8); await t.shot(`tmp-shots/p-2c-thinks-${k}-land.png`); }
+    ok(await until(`__p.toy('heks').mode === null`, 10) && !(await t.ev('__p.info().playing')) && !(await t.ev(`document.body.classList.contains('cinema')`)), 'the film ends: she is there and the bars are gone');
+    ok((await toy('heks')).here, 'the witch stays by her pot');
+    // the mushroom: the piglets root it up
+    { const z = await at('zwijn'); await t.ev(`__p.placeAt(${z[0] + 1.4}, ${z[1] + .8})`); await t.sleep(2600); await clickOn('zwijn'); ok(await until(`__p.toy('rodepaddenstoel').digging`, 6), 'a tap on the piglets: they root'); await until(`__p.toy('rodepaddenstoel').here`, 5); await t.sleep(300); await t.shot('tmp-shots/p-3-mushroom-land.png');
+      ok(await until(`__p.toy('rodepaddenstoel').dug > 0`, 6), 'up comes the red mushroom: it goes to her row'); await t.sleep(800); await t.shot('tmp-shots/p-4-row-land.png'); }
     // the acorn in the treehouse
     await t.ev(`__p.placeAt(${bos.oak[0] - 1.4}, ${bos.oak[1] + 1.6})`); await t.sleep(2600); await t.ev(`__p.tap('ladder')`); await until(`__p.toy('boomhut').mode === 'ladder'`, 5); await t.ev(`__p.keys(['w'])`); ok(await until(`__p.info().set === 'boomhut'`, 8), 'up the ladder into the treehouse'); await t.ev('__p.keys([])'); await t.sleep(1500); await t.shot('tmp-shots/p-5-treehouse-land.png'); await clickOn('eekhoorn-huis'); ok(await until(`__p.toy('voorraad').given > 0`, 8), 'the squirrel in the treehouse gives the tiniest acorn'); await t.sleep(800);
     // out again by the zipline (the acorn is in her row, so it comes along)
@@ -39,7 +50,7 @@ export default async function (t) {
     // grandma's button
     const o = await at('oma'); await t.ev(`__p.placeAt(${o[0] - 1.4}, ${o[1] + 1.0})`); await t.sleep(2600); await clickOn('oma'); await t.sleep(3500); ok((await t.ev('__p.dbg.figures.length')) && true, '(grandma tapped)'); await t.shot('tmp-shots/p-6-button-land.png');
     // to the witch: in they go, she brews, tastes, and her hat shrinks
-    await toWitch(); await clickOn('heks'); ok(await until(`__p.toy('heks').mode === 'brew'`, 6), 'a tap on the witch: the three go in, and she brews');
+    await toWitch(); await clickOn('heks'); ok(await until(`__p.toy('heks').on || __p.info().playing`, 6), 'a tap on the witch: she walks up to the pot'); await t.sleep(1700); await t.shot('tmp-shots/p-6b-into-the-pot-land.png'); ok(await until(`__p.toy('heks').mode === 'brew'`, 10), 'one by one the three fly into the pot, and she brews');
     ok(await until(`__p.toy('heks').mode === 'hat'`, 5), 'she takes off her hat and puts it on the ground'); await t.sleep(1300); await t.shot('tmp-shots/p-7-hat-land.png');
     ok(await until(`__p.toy('heks').mode === 'pourhat'`, 3), 'she tips the potion over it'); await t.sleep(2500); await t.shot('tmp-shots/p-8-hat-small-land.png');
     ok(await until(`__p.toy('heks').mode === 'think'`, 4), 'the hat is small: she thinks of the pumpkin'); await t.sleep(1200); await t.shot('tmp-shots/p-8b-think-land.png');

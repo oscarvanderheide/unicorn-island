@@ -127,15 +127,16 @@ export default {
     // the witch's house in her own corner (laid above, before the trees: Oscar, "she needs her own little house")
     const house = witchHouse(S, hwx, H_GRASS, hwz);
     for (const [cx, cz] of [[hx + .6, hz - .4], [nx + .8, nz + .6], [ox + 1.4, oz - 1.2], [gx + 1.6, gz - .8]]) S.coinAt(cx, cz);   // coins lying about: in the harp's glade, the nook, the orchard, the picnic's glade
-    const heks = witch(S, hwx - 2.0, hwz + 1.5);   // the witch and her pot, outside her door, left of it (folk.js)
+    const heks = witch(S, hwx - 2.0, hwz + 1.5, house);   // the witch and her pot, outside her door, left of it (folk.js)
     const harp = musician(S, 'harpist', PEOPLE2.harpist, PROPS2.noot2, hx - .2, hz - .2, { sound: () => S.sfx.song('twinkle', 'harp'), play: [0, 1], rest: 0, end: 3, from: [.33, 1.0], sink: .09, solid: .5,
       loop: 4.6, guests: () => [live.egel, live.eekhoorn, live.eekhoorn2, live.eekhoorn3, live.hert, live.zwijn] });   // she sits and listens, and all the forest's animals come and sit round the harp (not the owl on her ledge)   // (folk.js)
     const thePicnic = picnic(S, gx - .1, H_GRASS + .02, gz + .1, [live.egel, live.eekhoorn]);
     const flies = { vlinder1: butterfly(S, cx + 1.4, cz - .6, 'v1'), vlinder2: butterfly(S, ox, oz + .3, 'v2', '#bba6ea', '#f6efe2') };
 
     jetty(S, 'bos', [-17.7, 10.2], [-.866, .5]);   // a jetty of round logs in the west: the boat comes in here too (boat.js, jetty.js)
-    // the red mushroom with white dots the witch's shrinking potion wants, in the clearing (potion.js)
-    const theShroom = mushroom(S, cx + 2.8, cz + 1.4);
+    // the red mushroom with white dots the witch's shrinking potion wants: once she has asked for it, the boar piglets root it
+    // up (potion.js). (It used to stand in the clearing where the paths meet, found before the witch was ever met. Oscar)
+    const theShroom = mushroom(S, live.zwijn);
     return {
       step: e => { theShroom.step(e); for (const c of Object.values(live)) c.step(e); for (const b of Object.values(flies)) b.step(e); bunch.step(e); grass.step(e); harp.step(e); heks.step(e); house.step(e); theTree.step(e); theCabin.step(e); thePicnic.step(e); },
       toys: { ...live, ...flies, heks, rodepaddenstoel: theShroom, harpist: harp, boomhut: theTree, picknick: thePicnic, hut: theCabin, bos: bunch, gras: grass },

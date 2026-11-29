@@ -3,13 +3,19 @@
 // needs to be a mushroom (red with white dots) that we can find in the forest. also something we can only find in the
 // treehouse"; then "giant pumpkin sounds fun"). Her growing potion went wrong overnight: a pumpkin as big as a house is
 // stuck on the bridge to the meadow (pumpkin.js). Small things make things small, so her shrinking potion wants:
-//   the mushroom   red with white dots, in the forest (a tap and she picks it)
+//   the mushroom   red with white dots: the boar piglets in the forest root it up (a tap on them)
 //   the acorn      the tiniest one, from the squirrel's store up in the treehouse (a tap: the squirrel picks it out for her)
 //   the button     grandma's smallest, from her knitting basket on the square (a tap on grandma)
-// Each one, once found, flies into her row beside the coins (paper.js `bits`); the witch takes them all at once.
+// None of them turns up before the witch has asked for it (Oscar, 2026-11-29: "the things to find for the witch should not
+// be findable before we have encountered the witch"; the mushroom lay in the forest's clearing, where the paths meet, and
+// was found on the way out of the egg's cave before she was ever met). She asks for them one by one in thought bubbles,
+// each thing beside who has it (WISH). Each one, once found, flies into her row beside the coins (paper.js `bits`); the
+// witch takes them all at once.
 // Three cards cut like the rest (STYLE.md), and the three places that give them.
 import { THREE, paper } from './kit.js';
 import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
+import { ANIMALS } from './animals.js';
+import { PEOPLE } from './people.js';
 
 /** a red mushroom with white dots: a round cap over a short pale stem */
 function drawPaddenstoel(g) {
@@ -41,18 +47,44 @@ export const BITS = {
   eikel: { w: 50, h: 64, draw: drawEikel, frames: 1, size: .16, thing: true },
   knoop: { w: 60, h: 60, draw: drawKnoop, frames: 1, size: .14, thing: true },
 };
+/** the witch's wishes, for her thought bubbles: each thing beside who has it */
+export const WISH = {
+  paddenstoel: wishOf(BITS.paddenstoel, ANIMALS.zwijn, 3),
+  eikel: wishOf(BITS.eikel, ANIMALS.eekhoorn, 3),
+  knoop: wishOf(BITS.knoop, PEOPLE.oma, 0, 1.1),
+};
 
-/** the red mushroom in the forest (the set's measure): it stands there; once the egg is found and the witch wants it, a tap
- *  and she picks it and it flies to her row. Before that a tap only makes it wobble. One a story round */
-export function mushroom(S, x, z) {
-  const { girl, sfx } = S, f = S.figure('paddenstoel', BITS.paddenstoel); [f.x, f.z] = S.at([x, z]); f.y = S.heightAt(f.x, f.z) ?? 0; f.g.scale.setScalar(1.7);
-  const take = () => {
-    if (S.playing()) return;
-    if (!S.bits.wants('paddenstoel')) { f.hopV = 1.4; sfx.peep(); return; }
-    S.walkThen(f.x - .55, f.z + .3, () => { if (!S.bits.wants('paddenstoel')) return; girl.face = 1; S.bits.add('paddenstoel', f.x, (f.y || 0) + .5, f.z); }, .8);
+/** what goes in a thought bubble when the witch asks for a thing: the thing, big, and beside it, smaller, who has it (the
+ *  piglet rooting, the squirrel with its acorn, grandma knitting), so a child who cannot read knows where to look */
+function wishOf(thing, who, frame, k = 1) {
+  const W = 236, H = 172;
+  return { w: W, h: H, frames: 1, size: 1, draw(g) {
+    const s1 = Math.min(112 / thing.w, 140 / thing.h); g.save(); g.translate(4, H - 16 - thing.h * s1); g.scale(s1, s1); thing.draw(g, 0); g.restore();
+    const s2 = Math.min(116 / who.w, (H - 8) / who.h) * k; g.save(); g.translate(W - who.w * s2, H - 4 - who.h * s2); g.scale(s2, s2); who.draw(g, frame); g.restore();
+  } };
+}
+
+/** the red mushroom: the boar piglets root it up (`pigs`: critters.js boars). Once the witch wants it, a tap on a piglet and
+ *  she walks over; all three root with their snouts in the earth, the earth flies, and pop! up comes the red mushroom with
+ *  white dots; it stands a moment and flies to her row. Before that a tap on them is their own squeal and run. One a round */
+export function mushroom(S, pigs) {
+  const { girl, sfx } = S, f = S.figure('paddenstoel', BITS.paddenstoel), lead = pigs.f; f.g.visible = false; f.thing = true; f.g.scale.setScalar(1.7);
+  const own = lead.onTap; let t = -1, dug = 0;
+  const dig = () => {
+    if (t >= 0 || S.playing()) return;
+    if (!S.bits.wants('paddenstoel')) { if (own) own(); return; }
+    S.walkThen(lead.x + 1.35, lead.z + .45, () => { if (!S.bits.wants('paddenstoel')) return; girl.face = -1; t = 0; sfx.oink(); }, 1.0);
   };
-  f.onTap = take;
-  return { f, state: () => ({ here: f.g.visible }), step() { f.g.visible = !S.bits.have().includes('paddenstoel') && !S.gear.potion; } };
+  for (const p of pigs.figs) { p.onTap = dig; const act = p.act; p.act = tick => { if (t >= 0 && t < 1.9) { p.setFrame(3); p.tilt = Math.sin(tick * 1.3 + p.x * 3) * .06; } else act(tick); }; }
+  return { f, state: () => ({ here: f.g.visible, dug, digging: t >= 0 }), step({ dt }) {
+    if (t < 0) { f.g.visible = false; return; }
+    t += dt;
+    for (const p of pigs.figs) if (t < 1.9) p.face = 1;   // (snouts to the spot, by her)
+    const nx = lead.x + .62, nz = lead.z + .12;
+    if (t < 1.9 && Math.floor(t * 3.5) !== Math.floor((t - dt) * 3.5)) { S.confetti(nx, (lead.y || 0) + .12, nz, ['#8d6a48', '#a98f6f', '#7a5a3e'], 5, undefined, 1.4); sfx.rustle(); }
+    if (t >= 1.9 && t - dt < 1.9) { f.x = nx; f.z = nz; f.y = S.heightAt(nx, nz) ?? 0; f.g.visible = true; f.hopV = 3.4; sfx.boing ? sfx.boing() : sfx.hop(); sfx.oink(); for (const p of pigs.figs) p.hopV = 2.2; S.confetti(nx, f.y + .3, nz, ['#e8524f', '#fff8ee', '#8d6a48'], 12, S.starGeo, 2); }
+    if (t >= 3.1) { t = -1; dug++; f.g.visible = false; S.bits.add('paddenstoel', f.x, (f.y || 0) + .5, f.z); }
+  } };
 }
 
 /** the squirrel's store in the treehouse: a little wooden crate of acorns in a corner, the squirrel sitting on its edge.

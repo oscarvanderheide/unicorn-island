@@ -436,14 +436,17 @@ export function witchHouse(S, x, y, z) {
     add(m3(new THREE.BoxGeometry(.02, .4, .02), '#7a5a3e'), .45, .78, D / 2 + .04); add(m3(new THREE.BoxGeometry(.4, .02, .02), '#7a5a3e'), .45, .78, D / 2 + .04); }
   // the crooked chimney, and its puffs
   { const ch = m3(new THREE.BoxGeometry(.24, .7, .24), '#8f7aa8'); ch.rotation.z = .12; add(ch, .5, H + .75, -.25); }
-  const puffs = [0, 1, 2].map(i => { const m = new THREE.Mesh(new THREE.SphereGeometry(.13, 10, 7), paper('#efe9f2')); m.userData.live = true; m.castShadow = false; g.add(m); return { m, off: i / 3 }; });
+  const puffMat = paper('#efe9f2').clone(), puffs = [0, 1, 2].map(i => { const m = new THREE.Mesh(new THREE.SphereGeometry(.13, 10, 7), puffMat);   // (its own material: it turns lilac when she comes, paper() is shared)
+ m.userData.live = true; m.castShadow = false; g.add(m); return { m, off: i / 3 }; });
   // pumpkins by the door
   for (const [px, pz, s] of [[.95, D / 2 + .35, 1], [1.25, D / 2 + .05, .75], [.62, D / 2 + .5, .6]]) { const p = m3(new THREE.SphereGeometry(.2 * s, 12, 8), '#e8893a'); p.scale.y = .72; add(p, px, .14 * s, pz); add(m3(new THREE.CylinderGeometry(.025, .03, .1, 5), '#6f9057'), px, .3 * s, pz); }
   S.solid({ x, z, r: 1.05 }); S.solid({ x: x + .95, z: z + D / 2 + .35, r: .25 }); S.solid({ x: x + 1.25, z: z + D / 2 + .05, r: .2 });
-  let t = 0;
-  return { g, step({ dt, eve = 0 }) {
-    t += dt; glow.emissiveIntensity += ((eve > .5 ? 1.5 : .05) - glow.emissiveIntensity) * Math.min(1, dt * 3);
-    for (const p of puffs) { const k = (t * .3 + p.off) % 1; p.m.position.set(.55 + k * .35 + Math.sin(k * 6) * .06, H + 1.15 + k * 1.1, -.25); p.m.scale.setScalar(.5 + k * .9); p.m.visible = k < .92; }
+  let t = 0, magic = 0;   // magic: how long the window still glows and the chimney puffs lilac and fast (the witch arriving: folk.js)
+  const puffWhite = puffMat.color.clone(), lilac = new THREE.Color('#c9b4ee');
+  return { g, magic(secs) { magic = secs; }, step({ dt, eve = 0 }) {
+    t += dt * (magic > 0 ? 3 : 1); if (magic > 0) magic -= dt;
+    glow.emissiveIntensity += ((magic > 0 ? 2.2 : eve > .5 ? 1.5 : .05) - glow.emissiveIntensity) * Math.min(1, dt * 3); glow.emissive.set(magic > 0 ? '#e7c8ff' : '#ffcf86');
+    for (const p of puffs) { const k = (t * .3 + p.off) % 1; p.m.position.set(.55 + k * .35 + Math.sin(k * 6) * .06, H + 1.15 + k * 1.1, -.25); p.m.scale.setScalar(.5 + k * .9); p.m.visible = k < .92; } puffMat.color.copy(magic > 0 ? lilac : puffWhite);
   } };
 }
 

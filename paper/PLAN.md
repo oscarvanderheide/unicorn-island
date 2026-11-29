@@ -219,7 +219,7 @@ a second agent's ideas were turned down. What he decided, and what was built tha
 - **The start as built**: the dream of the egg and the unicorn hatching, the egg's cave.
 - **The giant pumpkin** (his pick from the ideas): the witch's growing potion went wrong in the night and one of her
   pumpkins, as big as a house, sits on the bridge to the meadow (`pumpkin.js`; the brambles are gone). Her **shrinking
-  potion** wants, as he asked, **the red mushroom with white dots** (the forest's clearing), **something only in the
+  potion** wants, as he asked, **the red mushroom with white dots** (the forest's boar piglets root it up; it first stood in the clearing), **something only in the
   treehouse** (the tiniest acorn, which the squirrel picks out of its store in the treehouse room) and grandma's smallest
   button (`potion.js`, three new cards). What she finds flies into her row by the coins (it survives doors and saves); a
   tap on the witch and in it goes. She brews, tastes, and her own hat shrinks to a thimble for a while (`story.js`, four
@@ -293,6 +293,30 @@ wings ... the wings are not cute"):
   the lines never cross; when the last one is lit her drawing glows in faintly inside. The same picture on the castle's tower.
 - **At the meadow's east end**, while she has no wings, the baby looks east and thinks of wings (a bubble).
 - **Round wings** everywhere (`wing.js`): the folded ones on the drawings, the beating ones, the fly button, the bubble.
+
+**Meeting the witch, 2026-11-29** (Oscar: "the mushroom in the forest after getting the egg is way too easy to find ... paths
+meet but nothings there. when having picked up the mushroom and getting close to witch it is automatically given to her and
+things just happen so fast its difficult to understand. i think the things to find for the witch should not be findable
+before we have encountered the witch. and encountering her should have some special cinematic elements to it ... then she
+should have thinking bubbles for the items we need one by one. and when we come back to her later, the missing items could
+be shown like they are now"):
+
+- **Nothing for the potion before she has met the witch** (`gear.metWitch`, saved first, cleared each new round; an old save
+  with a find or the potion counts as met). Before that, the piglets only squeal, the squirrel only hops, grandma only waves,
+  and a bonk on the pumpkin makes her think of the witch (her card in a bubble), not of a potion she has never seen.
+- **The first meeting is a little film** (`folk.js` witch, mode `meet`, about 14 seconds): dark film bars slide in and the
+  buttons step aside (any toy with `cinema: true`, `paper.js` `filmBars`); she walks to the front of the pot; the house's
+  window glows and the chimney puffs lilac; the cold pot lights itself, bubbles, and six notes rise; pop, the witch jumps out
+  of the pot and lands beside it, glad to see the egg; the camera steps back and she thinks of the three things one bubble at
+  a time, **each thing beside who has it** (`potion.js` WISH: the mushroom and a piglet, the acorn and the squirrel, the
+  button and grandma).
+- **The mushroom** is rooted up by the boar piglets (a tap on them: snouts in the earth, earth flies, pop, the red mushroom,
+  and it flies to her row). The clearing where the paths meet is empty again: something for it is still to be picked.
+- **Coming back** she hops and shows what is still missing as cards over the pot, as before. With all three in her row she
+  beckons; a tap and she walks to the front of the pot, the film bars come, and each thing flies from her up into the pot one
+  by one (a splash, a new colour) before the brewing; the whole potion-making is in film bars.
+- Story points: "The witch, with the egg (meeting her)" and "The witch met: nothing found yet". Test: `t-paper-story.mjs`
+  `ONLY=potion`.
 
 **Not done yet, or to look at:**
 
