@@ -277,6 +277,21 @@ clear at all what we are looking for/at"; "shes too far in front and her legs ne
 - **Riding** has its own pose (`kids.js` 'ride'): astride, the near leg hanging down the unicorn's side, sitting further
   back.
 
+**And again on 2026-11-29** ("make it smoothly fall down from above ... no need to show the castle yet ... add like a mountain
+thing we can climb ... a constellation lighting up one star at a time ... the unicorn shown the thinking bubble with the
+wings ... the wings are not cute"):
+
+- The sun is lowered in from above on its thread when the egg is in the nest, and sinks at an even pace, a little per tap.
+- After the hatching no castle: the baby hops, a heart, and the morning comes.
+- **The mountain** (`set-wei.js`, `mountain.js`): the waterfall's cliff can be climbed, stone steps up its east side, ledge
+  by ledge (its old invisible wall is gone). At the top, evening comes, she and her unicorn stand with their backs to us, the
+  camera low behind them, and star by star (a note each) her mama's unicorn lights up in the sky; then the day comes back.
+- **The star picture** (`constellation.js`, his: "the constellation self intersects and doenst look like a unicorn at all"):
+  16 stars round mama's own outline in order (horn, nose, chin, chest, front leg, belly, hind leg, tail, back, ear), so
+  the lines never cross; when the last one is lit her drawing glows in faintly inside. The same picture on the castle's tower.
+- **At the meadow's east end**, while she has no wings, the baby looks east and thinks of wings (a bubble).
+- **Round wings** everywhere (`wing.js`): the folded ones on the drawings, the beating ones, the fly button, the bubble.
+
 **Not done yet, or to look at:**
 
 - The storyboard page from the evening shows the old star story; it is stale.

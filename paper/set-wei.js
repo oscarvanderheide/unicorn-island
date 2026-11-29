@@ -18,6 +18,7 @@ import { baker, painter, musician } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { sheep, lamb, otter } from './critters2.js';
 import { nest } from './hatch.js';
+import { summit, wingWish } from './mountain.js';
 import { befriend } from './companion.js';
 import { gift, SNORKEL } from './gear.js';
 import { scatter, goldGrass } from './flora.js';
@@ -44,8 +45,13 @@ export default {
     steps(HILL, -4.6, .6, H_GRASS); steps(TOP, -6.4, .55, H_HILL);
 
     /* ---------------- the waterfall: a cliff of pale stone, water falling in paper strips, a pool, five stones that sing ---------------- */
-    const CLIFF = blob(23.5, -7.6, 5.8, 2.3, 411, 44, .06), POOL = blob(23.5, -3.1, 4.5, 2.15, 412, 44, .05);
-    root.add(slab(CLIFF, 1.5, 1.5, P('rock'), P('rock2'))); root.add(slab(blob(23.3, -7.8, 4.6, 1.8, 413, 40, .06), 2.4, .9, P('rock2'), P('rock'))); root.add(slab(blob(23.6, -8.0, 3.3, 1.3, 414, 36, .06), 3.1, .7, P('rock'), P('rock2')));
+    const CLIFF = blob(23.5, -7.6, 5.8, 2.3, 411, 44, .06), POOL = blob(23.5, -3.1, 4.5, 2.15, 412, 44, .05), CLIFF2 = blob(23.3, -7.8, 4.6, 1.8, 413, 40, .06), CLIFF3 = blob(23.6, -8.0, 3.3, 1.3, 414, 36, .06);
+    root.add(slab(CLIFF, 1.5, 1.5, P('rock'), P('rock2'))); root.add(slab(CLIFF2, 2.4, .9, P('rock2'), P('rock'))); root.add(slab(CLIFF3, 3.1, .7, P('rock'), P('rock2')));
+    // the mountain can be climbed (Oscar, 2026-11-29: "add like a mountain thing we can climb (perhaps where the waterfall is as well)"):
+    // stone steps up its east side, tier by tier, to the top, where she looks up at the stars (mountain.js)
+    for (const [x0, z0, x1, z1, h, base] of [[29.25, -5.9, 30.15, -5.2, .3, 0], [29.25, -6.6, 30.15, -5.9, .6, 0], [29.25, -7.3, 30.15, -6.6, .9, 0], [29.25, -8.0, 30.15, -7.3, 1.2, 0], [28.4, -8.1, 29.4, -7.2, 1.5, 0],
+      [27.85, -8.25, 28.4, -7.35, 1.8, 1.5], [27.45, -8.25, 27.85, -7.35, 2.1, 1.5], [26.95, -8.4, 27.2, -7.6, 2.6, 2.4], [26.65, -8.4, 26.95, -7.6, 2.85, 2.4]]) {
+      const b = [x0, z0, x1, z1]; root.add(slab(rect(...b), h, h - base + .02, P('rock2'), P('rock'))); stairs.push({ b, h }); }
     root.add(slab(POOL, H_GRASS + .02, .02, P('water'), whiteEdge));
     const fallZ = (() => { let z = -7.6; for (const x of [22.3, 22.9, 23.5, 24.1, 24.7]) for (let v = -7.6; v < -4; v += .01) if (inPoly(CLIFF, x, v)) z = Math.max(z, v); return z; })();   // (in front of the cliff all along its width: where the cliff bulged, it covered a corner of the water)
     const fall = [0, 1, 2].map(ph => { const g = new THREE.Group(); g.userData.live = true; g.visible = ph === 0; g.position.set(23.5, 0, fallZ + .04); root.add(g);
@@ -54,15 +60,15 @@ export default {
       for (let i = 0; i < 5; i++) { const f = new THREE.Mesh(new THREE.CircleGeometry(.2 + ((i + ph) % 3) * .06, 10), P('foam')); f.rotation.x = -Math.PI / 2; f.position.set(-.9 + i * .45 + (ph - 1) * .08, .05, .35 + ((i + ph) % 2) * .22); g.add(f); }
       S.glue(g); return g; });
     const stones = [20.1, 21.8, 23.5, 25.2, 26.9].map((x, i) => { const g = new THREE.Group(); g.userData.live = true; g.position.set(x, 0, -3.0 + (i % 2 ? .18 : -.12)); root.add(g); const st = slab(circlePts(.5, 420 + i, 16), H_GRASS + .09, .09, P('stone'), P('rock')); g.add(st); S.glue(g); return { g, x, z: g.position.z, dip: 0, on: false }; });
-    S.wall(23.5, -7.6, 5.6, 2.0);
+    // (no wall round the cliff any more: its ledges are floors now, too high to step onto except by the steps)
 
     S.sea({ land: [SAND, SAND_E], x0: -34, x1: 58, z0: -24, z1: 22, deep: [230, 180, 0, 0], fine: 1.8 });
 
     // where she can stand: the first floor that holds the spot counts
     for (const s of stairs) S.floorBox(s.h, ...s.b);
     S.floorBox(H_GRASS + .09, 18.9, -3.4, 28.1, -2.7);   // the way over the pool: she hops from stone to stone (the hop is in step, below)
-    S.door('waterval', [22.6, fallZ - .1, 24.4, fallZ + .75], [23.5, fallZ + 1.5], [0, -1], true);   // under the fall: the way into the cave behind it (set-grot.js); she has to swim there
-    S.floor(null, CLIFF); S.water(H_GRASS, POOL);   // the pool is light water: with the snorkel she swims in it
+    S.door('waterval', [22.6, fallZ - .1, 24.4, fallZ + .75], [23.5, fallZ + 1.5], [0, -1], true, null, H_GRASS);   // (only down in the pool: not from the mountain's first ledge above it)   // under the fall: the way into the cave behind it (set-grot.js); she has to swim there
+    S.floor(3.1, CLIFF3); S.floor(2.4, CLIFF2); S.floor(1.5, CLIFF); S.water(H_GRASS, POOL);   // the pool is light water: with the snorkel she swims in it
     S.floor(H_TOP, TOP); S.floor(H_HILL, HILL);
     S.floor(H_GRASS, GRASS); S.floor(H_GRASS, GRASS_E);
     S.floor(H_GRASS, SAND, .22); S.floor(H_GRASS, SAND_E, .22);
@@ -99,7 +105,11 @@ export default {
     herd.schaap2.f.face = -1;
     for (const [cx, cz] of [[-6.0, -5.2], [8.0, 6.6], [28.0, -2.0], [-1.2, 8.6]]) S.coinAt(cx, cz);   // coins lying about: on the hill's top, by the sheep, at the far end, in the south
     // the nest on the hill's top where the egg hatches, once the sun is put to bed (hatch.js); the castle's keep is far off to the east
-    herd.nest = nest(S, -5.2, H_TOP, -6.1, [53.6, 4.4, -7.2]);
+    herd.nest = nest(S, -5.2, H_TOP, -6.1);
+    // the mountain's top: a star picture lights up in the sky; and at the east end the baby's wish for wings (mountain.js)
+    { const [ox, oz] = S.at([0, 0]);
+      herd.summit = summit(S, (x, z) => inPoly(CLIFF3, x - ox, z - oz), [23.6, 3.1, -8.0]);
+      herd.wish = wingWish(S, (x, z) => x - ox > 29.8 && z - oz > -5 && Math.abs(z - oz + 2.1) < 3.5); }
     const benches = [bench(S, -3.0, H_HILL, -4.5), bench(S, 29.6, H_GRASS, -3.6)];
     const lamps = [[X[0] + 2.4, X[1] + 1.3], [17.3, -.4]].map(([x, z], n) => lantern(S, x, H_GRASS, z, n));
     const mills = [];   // (the toy windmills are the village's)

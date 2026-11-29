@@ -31,6 +31,7 @@ import boomhut from './set-boomhut.js';
 import blokhut from './set-blokhut.js';
 import { EGG } from './quest.js';
 import { BITS } from './potion.js';
+import { wingOutline, drawWing } from './wing.js';
 import { CARDS3 } from './cards3.js';
 import { openShop } from './shopui.js';
 import { PRICES } from './props.js';
@@ -950,10 +951,7 @@ const rideBtn = document.getElementById('ride');
 { const head = cutout(FIGS.baby.w, FIGS.baby.h, c => FIGS.baby.draw(c, 0), PAPER, 1.5), out = document.createElement('canvas'); out.width = out.height = 128;
   out.getContext("2d").drawImage(head, 104 * 1.5, 12 * 1.5, 116 * 1.5, 116 * 1.5, 0, 0, 128, 128); if (rideBtn) rideBtn.style.backgroundImage = `url(${out.toDataURL()})`; }
 const wingIcon = () => cutout(120, 100, g => {
-  const m = pts => S2(pts.map(([x, y]) => [110 + x * 78, 88 - y * 78]));
-  piece(g, '#BBA6EA', m([[0, 0], [-.18, .25], [-.55, .62], [-.95, .86], [-1.25, .9], [-1.05, .7], [-1.3, .62], [-1.02, .44], [-1.2, .32], [-.85, .2], [-.95, .06], [-.5, .02]]));
-  piece(g, '#FFFDF8', m([[-.02, .02], [-.2, .24], [-.52, .54], [-.88, .74], [-1.1, .76], [-.92, .6], [-1.12, .52], [-.88, .38], [-1.0, .28], [-.72, .18], [-.78, .07], [-.42, .05]]), .6);
-  for (const [a, b] of [[[-.3, .2], [-.82, .58]], [[-.25, .12], [-.9, .34]]]) line(g, '#D9CCF0', 2, [[110 + a[0] * 78, 88 - a[1] * 78], [110 + b[0] * 78, 88 - b[1] * 78]]);
+  drawWing(g, 108, 84, 76);   // (round and soft, like every wing in the game: wing.js)
 }, PAPER, 1.4);
 if (rideBtn) rideBtn.addEventListener('click', e => { e.stopPropagation(); if (ride.on) { if (!flight.on) dismount(); } else mount(); });
 function showRide() { if (!rideBtn) return; const can = hatched() && !uni.away && !uni.waits && !playing && !through && !flight.on; rideBtn.hidden = !can; rideBtn.classList.toggle('on', ride.on); }
@@ -1004,7 +1002,7 @@ function beat(u, wg, on) {
 }
 // the beating wings: cut from pearl paper with a lilac underside, like her folded one
 function wingPair() { const wg = new THREE.Group(); wg.visible = false;
-  const pts = [[0, 0], [-.18, .25], [-.55, .62], [-.95, .86], [-1.25, .9], [-1.05, .7], [-1.3, .62], [-1.02, .44], [-1.2, .32], [-.85, .2], [-.95, .06], [-.5, .02]];
+  const pts = wingOutline();   // (round and soft: wing.js)
   for (const [k, col, z] of [[1, '#e2d8f4', -.02], [.92, '#fffdf8', .02]]) { const w = card(pts.map(([x, y]) => [x * k, y * k]), .015, paper(col, { side: THREE.DoubleSide }), whiteEdge); w.position.z = z; w.castShadow = true; wg.add(w); }
   return wg; }
 const wingsG = wingPair(), mamaWings = wingPair();

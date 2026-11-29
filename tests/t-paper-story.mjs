@@ -15,12 +15,12 @@ export default async function (t) {
     ok(await t.ev(`__p.quest().stage === 'ei'`), 'the egg is with her'); await t.shot('tmp-shots/h-0-land.png');
     await t.ev(`__p.placeAt(${w.top[0] + 1.6}, ${w.top[1] + .6})`); await t.sleep(2600); await t.shot('tmp-shots/h-1-nest-glows-land.png');
     { const n = (await nest()).nestAt; await clickAt(n[0], n[1] + .1, n[2]); } ok(await until(`__p.toy('nest').inNest`, 8), 'a finger on the nest: the egg hops in'); await t.sleep(1500); await t.shot('tmp-shots/h-2-in-nest-land.png');
-    await t.shot('tmp-shots/h-3-sun-land.png'); for (let i = 0; i < 3; i++) { const sa = (await nest()).sunAt; await clickAt(...sa); await t.sleep(1400); ok((await nest()).taps === i + 1, `a finger on the sun: yawn, eyes shut, tucked in (${i + 1})`); await t.shot(`tmp-shots/h-3${'abc'[i]}-sun-land.png`); }
-    ok(await until(`__p.toy('nest').hatching`, 8), 'three taps put the sun to bed: night, and the egg begins to hatch');
+    await t.sleep(2800); await t.shot('tmp-shots/h-3-sun-land.png'); for (let i = 0; i < 3; i++) { const sa = (await nest()).sunAt; await clickAt(...sa); await t.sleep(2200); ok((await nest()).taps === i + 1, `a finger on the sun: yawn, eyes shut, tucked in (${i + 1})`); await t.shot(`tmp-shots/h-3${'abc'[i]}-sun-land.png`); }
+    ok(await until(`__p.toy('nest').hatching`, 14), 'three taps put the sun to bed: night, and the egg begins to hatch');
     const at = async (secs, name) => { await until(`__p.toy('nest').t >= ${secs}`, 40); await t.shot(`tmp-shots/${name}-land.png`); };
     await at(3, 'h-4-fireflies'); await at(8.8, 'h-4b-crack'); await at(10.8, 'h-4c-horn'); await at(12.2, 'h-5-burst');
     ok(await t.ev(`__p.quest().stage === 'baby'`), 'it hatches: the baby unicorn');
-    await at(17.5, 'h-6-thinks-castle'); await at(22.5, 'h-7-the-castle'); await at(27.6, 'h-8-tries'); await at(28.8, 'h-8b-plop'); await at(30, 'h-9-thinks-wings');
+    await at(14.3, 'h-6-hello');
     ok(await until(`__p.toy('nest').looked`, 15), 'the look up is over'); console.log('nest', JSON.stringify(await t.ev(`__p.toy('nest')`))); await t.sleep(4000); await t.shot('tmp-shots/h-10-after-land.png');
   }
   if (!only || only === 'potion') {
@@ -65,5 +65,15 @@ export default async function (t) {
     for (let r = 0; r < 3; r++) { for (const i of [0, 2, 1, 3].slice(0, 2 + r)) { const a = (await t.ev(`__p.toy('trommels')`)).at[i]; await clickAt(...a); await t.sleep(350); } ok(await until(`__p.toy('trommels').playing`, 4), `tune ${r + 1}: the parrot plays it back`); if (r === 0) { await t.sleep(900); await t.shot('tmp-shots/f-5-parrot-land.png'); } await until(`!__p.toy('trommels').playing`, 6); }
     ok((await t.ev(`__p.toy('trommels')`)).copies >= 3, 'three tunes copied'); await t.sleep(1800); await t.shot('tmp-shots/f-6-feather-land.png');
     ok((await t.ev('__p.fallen()')).some(o => o.kind === 'veer-papegaai'), 'and the parrot\'s feather drifts down');
+  }
+  if (!only || only === 'mountain') {
+    await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/paper/?set=wei`); await t.sleep(3500); await t.ev(`__p.gear({ wings: false })`);
+    const w = await t.ev(`__p.places('wei')`); const ox = w.far[0] - 28.4, oz = w.far[1] + 2.6;
+    await t.ev(`__p.placeAt(${29.7 + ox}, ${-5 + oz})`); await t.sleep(2000);
+    for (const [x, z] of [[29.7, -7.6], [28.7, -7.6], [28.0, -7.8], [27.6, -7.8], [27.1, -8.0], [26.2, -8.0], [24.0, -8.0]]) { await t.ev(`__p.walkTo(${x + ox}, ${z + oz})`); await t.sleep(2200); }
+    ok(Math.abs((await t.ev('__p.info()')).h - 3.1) < .05, 'up the steps to the top of the mountain by the waterfall');
+    ok(await until(`__p.toy('summit').t > 0`, 4), 'at the top: evening, their backs to us, the sky'); await until(`__p.toy('summit').t >= 8`, 12); await t.shot('tmp-shots/m-stars-half-land.png'); await until(`__p.toy('summit').t >= 12.6`, 8); await t.shot('tmp-shots/m-stars-land.png');
+    ok((await t.ev(`__p.toy('summit')`)).stars >= 16, 'star by star the picture lights up'); await until(`__p.toy('summit').t >= 15.8`, 6); await t.shot('tmp-shots/m-stars-alive-land.png'); ok(await until(`__p.toy('summit').t < 0`, 12), 'and then the day comes back');
+    await t.ev(`__p.placeAt(${28.4 + ox}, ${-2.6 + oz})`); await t.sleep(2000); await t.ev(`__p.walkTo(${30.3 + ox}, ${-2.2 + oz})`); ok(await until(`__p.toy('wish').shown > 0`, 6), 'at the east end, her baby thinks of wings'); await t.sleep(600); await t.shot('tmp-shots/m-wish-land.png');
   }
 }

@@ -6,6 +6,7 @@
 //   bubbleOver(S, name, spec, frame)   a bubble that shows over somebody for a while: { show(secs, fig, up), step(dt) }
 // And the pictures that go in them: the pumpkin, the castle's tower with its light, a pair of wings.
 import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
+import { drawWing } from './wing.js';
 
 const CLOUD = '#FCF9F2', CLOUD2 = '#DCE6F2';
 /** a pumpkin, as on the bridge: fat lobes, a curly green stalk, a leaf */
@@ -35,11 +36,7 @@ function drawKasteel(g) {
 }
 /** a pair of paper wings, pearl over lilac */
 function drawVleugels(g) {
-  const wing = s => { const m = ([x, y]) => [110 + s * x, y];
-    piece(g, '#BBA6EA', SM([[8, 70], [30, 40], [62, 18], [96, 10], [86, 30], [102, 34], [84, 50], [96, 58], [74, 70], [80, 84], [52, 88]].map(m)), .6);
-    piece(g, '#FFFDF8', SM([[12, 70], [32, 46], [60, 28], [86, 22], [78, 38], [92, 42], [74, 56], [82, 62], [62, 74], [44, 80]].map(m)), .4);
-    line(g, '#D9CCF0', 2, [m([22, 66]), m([64, 40])]); line(g, '#D9CCF0', 2, [m([26, 74]), m([70, 58])]); };
-  wing(-1); wing(1);
+  drawWing(g, 102, 86, 76, 1); drawWing(g, 118, 86, 76, -1);   // (round and soft: wing.js)
 }
 export const THOUGHTS = {
   pompoen: { w: 200, h: 170, draw: drawPompoen, frames: 1, size: .5 },

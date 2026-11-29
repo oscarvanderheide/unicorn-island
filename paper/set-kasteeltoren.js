@@ -12,6 +12,7 @@
 //   out          walking down off the front: down the stairs to the hall
 import { THREE, paper, slab, card, circlePts, PAPER, edgeMat, whiteEdge } from './kit.js';
 import { cutout, FIGS } from './figures.js';
+import { UNICORN_STARS, STAR_NOTES } from './constellation.js';
 
 const R = 3.2;
 /** the whole unicorn in stars (Oscar: the head outline "does in no way resemble a unicorn"): taken from her own drawing
@@ -20,8 +21,7 @@ const R = 3.2;
  *  In the sky's measure: facing left, as the picture does; PX is one drawing unit, the height a little squeezed */
 const PX = .023, SQ = .8, CX0 = .1, CY0 = 3.4;
 const sky = ([u, v]) => [CX0 - (u - 140) * PX, CY0 + (142 - v) * PX * SQ];
-const DOTS = [[250, 2], [264, 116], [214, 190], [196, 272], [150, 226], [112, 272], [80, 166], [22, 226], [140, 146], [190, 56]].map(sky);
-const NOTES = [523.3, 587.3, 659.3, 784, 880, 987.8, 1046.5, 1174.7, 1318.5, 1568];
+const DOTS = UNICORN_STARS.map(sky), NOTES = STAR_NOTES;   // (her mama's outline, dot to dot, never crossing: constellation.js)
 
 export default {
   name: 'kasteeltoren',

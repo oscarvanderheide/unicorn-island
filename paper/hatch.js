@@ -12,18 +12,15 @@
 //   hatching     slow, a little magic: fireflies come out of the grass and circle the nest, a music box plays, the egg glows
 //                in slow beats like a heart, rocks once, twice, three times, cracks with light shining out of the crack,
 //                cracks again (the tip of a horn and two ears peep out), and then bursts in a flash: the baby unicorn
-//   the castle   then, so a child sees what she wants (Oscar: "make it clear"): she looks up and wags, and a thought bubble
-//                over her shows the castle's tower; the camera flies far out over the sea to that very castle, its window
-//                at the top glowing warm under the stars, and back to her; she tries to fly there, hops and plops down on her
-//                bottom, and a second bubble shows wings: that is what she needs. Then the next morning comes
+//   then         the baby hops and gives her a heart, and the next morning comes. (Oscar: "no need to show the castle yet": the
+//                star picture seen from the mountain by the waterfall, mountain.js, and the baby's wish for wings at the meadow's
+//                east end are the hints)
 import { THREE, paper, card, circlePts, sunPts, whiteEdge } from './kit.js';
-import { bubbleOver, THOUGHTS } from './bubble.js';
 
 const ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k;
-const SKYFACE = -1;   // which way her card faces to look at the castle (the camera stands west of her, looking east)
 
-/** x, y, z: where the nest stands (the set's measure). keep: the top of the castle's keep, [x, y, z] in the set's measure */
-export function nest(S, x, y, z, keep) {
+/** x, y, z: where the nest stands (the set's measure) */
+export function nest(S, x, y, z) {
   const { girl, sfx } = S, g = new THREE.Group(); g.position.set(x, y, z); S.root.add(g); const [wx, wz] = S.at([x, z]);
   // the nest: a ring of twigs round a bed of hay
   const twig = paper('#9a7350'), twig2 = paper('#b88d5f');
@@ -63,34 +60,22 @@ export function nest(S, x, y, z, keep) {
   for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(.07, 1.3), beamMat); b.geometry.translate(0, .65, 0); b.rotation.z = (i - 3) * .42; beams.add(b); }
   const flash = new THREE.Mesh(new THREE.CircleGeometry(1.4, 28), new THREE.MeshBasicMaterial({ color: '#fffbe6', transparent: true, opacity: 0, depthWrite: false })); flash.userData.live = true; flash.visible = false; S.world(flash);
 
-  // the castle far off: a warm light at the top of its keep, and stars round it, for the camera's flight out there
-  const [kx, ky, kz] = keep; let [kwx, kwz] = S.at([kx, kz]); const starsG = new THREE.Group(); starsG.userData.live = true; S.root.add(starsG); starsG.visible = false;
-  const starMat = new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0, depthWrite: false });
-  for (let i = 0; i < 22; i++) { const s = card(sunPts(.18 + (i % 3) * .08, 5), .02, starMat); s.position.set(kx - 14 + (i * 53 % 100) / 100 * 28, ky + 4 + (i * 71 % 100) / 100 * 9, kz - 8 - (i * 29 % 100) / 100 * 8); s.rotation.y = -Math.PI / 2; starsG.add(s); }
-  const keepGlow = new THREE.Mesh(new THREE.CircleGeometry(.42, 24), new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: 0, depthWrite: false }));
-  keepGlow.position.set(kx - .2, ky - .2, kz); keepGlow.rotation.y = -Math.PI / 2; keepGlow.userData.live = true; S.root.add(keepGlow);
 
-  const kite = S.myFigures().find(f => f.name === 'vlieger');   // (it lies on the hill's top, between the camera and her baby in the look up)
-  const castleThought = bubbleOver(S, 'gedachte-kasteel', THOUGHTS.kasteel, 0, 1.25), wingThought = bubbleOver(S, 'gedachte-vleugels', THOUGHTS.vleugels, 0, 1.25);
-  let downAt = -1, inNest = false, sunTo = 0, sunK = 0, hatching = -1, wob = 0, taps = 0, looked = 0, hatched = 0, song = null;
+  let downAt = -1, inNest = false, sunTo = 0, sunK = 0, sunIn = 0, hatching = -1, wob = 0, taps = 0, looked = 0, hatched = 0, song = null;
   const egg = () => S.quest.stage === 'ei';
   // the camera: close and low by the nest while it hatches
   const watch = { look: [wx, wz], rate: .7, shot: { span: 6.4, tall: 4.6, rise: .22, riseTall: .32, ly: .2, fx: 1, fz: 1, lag: 1, dof: 1.2, range: 1.1, yaw: 0 }, step() { } };
-  // then from just behind them, looking east along the line to the keep; it flies out to the castle and back
-  const toKeep = Math.atan2(-(kx - x), -(kz - z)), sky = { clearView: true, look: [wx, wz], rate: .55, shot: { span: 7.5, tall: 6, rise: .12, riseTall: .16, ly: .9, fx: 1, fz: 1, lag: 1, dof: .6, range: 3, yaw: toKeep - .35 }, step() { } };
 
-  // the castle itself, cut to like in a film: from the sea in front of it, above the mountains round it, its window glowing
-  const castleView = { look: [kwx, kwz], rate: 1, shot: { span: 17, tall: 12, rise: .42, riseTall: .5, ly: 2.2, fx: 1, fz: 1, lag: 1, dof: .15, range: 8, yaw: -.35 }, step() { } };
   const put = () => {
     if (S.playing() || !egg() || inNest) { wob = 1; sfx.rustle(); return; }
     S.walkThen(wx - .95, wz + .55, () => { if (!egg() || inNest) return; girl.face = 1; inNest = true; S.eggInNest([wx, NEST_Y, wz]); sfx.hop(); S.confetti(wx, NEST_Y + .3, wz + .1, ['#e8cf86', '#fbf5ea', '#f2c65c'], 10, S.starGeo, 1.6); S.coins.reward('nest', wx, NEST_Y + 1, wz); }, 1.1);
   };
   S.tap(g, put, 'nest'); S.tap(halo, put);
   S.tap(sunG, () => {
-    if (!inNest || hatching >= 0 || sunTo >= 1) { sunG.userData.wob = 1; sfx.peep(); return; }
+    if (!inNest || hatching >= 0 || sunTo >= 1 || sunIn < .9) { sunG.userData.wob = 1; sfx.peep(); return; }
     taps++; sunTo = Math.min(1, sunTo + 1 / 3); sunG.userData.wob = 1; face(taps);
     if (taps === 1) sfx.yawn ? sfx.yawn() : sfx.peep(); else sfx.swish(1);
-    if (sunTo >= 1) { blanket.visible = true; sfx.chime(); setTimeout(() => S.night(), 1200); downAt = 0; }
+    if (sunTo >= 1) { blanket.visible = true; blanket.position.y = -2.2; sfx.chime(); setTimeout(() => S.night(), 2600); downAt = 0; }
   }, 'zon');
 
   return {
@@ -106,11 +91,13 @@ export function nest(S, x, y, z, keep) {
       // day came back (the sky button) before it hatched: up comes the sun again, awake, to be put to bed once more
       if (downAt >= 0) { downAt += dt; if (downAt > 4 && eve < .3 && hatching < 0) { sunTo = 0; taps = 0; downAt = -1; face(0); blanket.visible = false; } }
       // the sun: by day, with the egg in the nest, it hangs there bobbing; each tap sinks it a little; the third tucks it in and down it goes
-      sunK += (sunTo - sunK) * Math.min(1, dt * 1.4);
+      // (smooth: it glides at an even pace towards where the taps say, a little per tap, all the way down after the third)
+      { const want = sunTo >= 1 ? 1 : sunTo * .4, sp = sunTo >= 1 ? .28 : .35; sunK += Math.sign(want - sunK) * Math.min(Math.abs(want - sunK), dt * sp); }
       const sunUp = inNest && hatching < 0 && (eve < .6 || sunK > .02);
-      sunG.visible = sunUp; if (sunUp) { const [sx, sy, sz] = SUN, down = sunTo >= 1 ? 1 : sunK * .45, w = sunG.userData.wob || 0; sunG.userData.wob = Math.max(0, w - dt * 2);
-        sunG.position.set(sx, lerp(sy, sy - 3.2, ease(Math.min(1, down))) + Math.sin(time * 1.6) * .05, sz); body.scale.setScalar(1 + w * .08); body.rotation.z = Math.sin(w * 14) * .12 * w + Math.sin(time * 1.1) * .04;
-        if (blanket.visible) blanket.position.y = Math.min(-.05, blanket.position.y + dt * 3.2);
+      sunIn = sunUp ? Math.min(1, sunIn + dt / 2.6) : 0;   // (when the egg goes into the nest it is lowered in from above on its thread, slowly)
+      sunG.visible = sunUp; if (sunUp) { const [sx, sy, sz] = SUN, w = sunG.userData.wob || 0; sunG.userData.wob = Math.max(0, w - dt * 2);
+        sunG.position.set(sx, lerp(sy + 5, sy, ease(sunIn)) - 3.2 * ease(Math.min(1, sunK)) + Math.sin(time * 1.6) * .05, sz); body.scale.setScalar(1 + w * .08); body.rotation.z = Math.sin(w * 14) * .12 * w + Math.sin(time * 1.1) * .04;
+        if (blanket.visible) blanket.position.y = Math.min(-.05, blanket.position.y + dt * 1.6);
         if (sunTo >= 1 && Math.floor(time * 1.5) !== Math.floor((time - dt) * 1.5)) S.confetti(sunG.position.x + S.root.position.x * 0 + (wx - x), sunG.position.y + .9, sunG.position.z + (wz - z), ['#bfd6ee', '#fbf7ee'], 1, S.starGeo, .5); }
       // night (the sun put to bed, or the sky button), and she is near: the egg in the nest hatches
       if (inNest && egg() && hatching < 0 && eve > .8 && !S.playing() && Math.hypot(girl.x - wx, girl.z - wz) < 7) { hatching = 0; watch.look = [wx, wz + .3]; S.play(watch); girl.face = 1; song = sfx.song ? sfx.song('twinkle', 'musicbox') : null; for (const f of flies) { f.a = Math.random() * 6.28; f.m.visible = true; } }
@@ -130,28 +117,7 @@ export function nest(S, x, y, z, keep) {
         if (flash.visible) { const k = (t - 12) / .9; flash.position.set(wx, NEST_Y + 1.0, wz + .3); flash.scale.setScalar(.4 + k * 1.5); flash.material.opacity = Math.max(0, .9 - k); if (k >= 1) flash.visible = false; }
         if (t > 13 && beams.visible && beamMat.opacity <= 0) beams.visible = false;
         if (u && t > 12.8 && t < 15) { u.busy = true; if (was < 13.2 && t >= 13.2) { u.hopV = 2.4; sfx.neigh(); } if (was < 14.2 && t >= 14.2) { u.hopV = 1.6; S.confetti(u.x, (u.y || 0) + 1, u.z, ['#f4a6c4', '#e98f8f'], 4, S.heartGeo || S.starGeo, 1.2); } }
-        // she looks up, wags, and thinks of the castle
-        if (was < 15.5 && t >= 15.5) { const [lx, lz] = S.at([x + 1.4, z + .3]); sky.look = [lx, lz]; S.play(sky); sfx.chime();
-          // where the castle really is (its island's middle, the keep 5 steps north of it): the light and the stars go there
-          { const m = S.shared.keepAt; if (m) { kwx = m[0]; kwz = m[1]; const ox = wx - x, oz = wz - z; keepGlow.position.set(kwx - ox, m[2] - 1.25, kwz - oz + 1.15); keepGlow.rotation.y = -.35; starsG.position.set(kwx - ox - kx, 0, kwz - oz - kz); } }
-          const [gx, gz] = S.at([x - .1, z + .45]), [bx, bz] = S.at([x + .7, z - .4]); girl.x = gx; girl.z = gz; girl.walking = false; if (u) { u.x = bx; u.z = bz; } }
-        if (t >= 15.5 && t < 33) { if (kite) kite.g.visible = false; girl.face = SKYFACE; girl.view = 'side';
-          if (u) { u.busy = true; u.view = 'side'; u.face = SKYFACE; u.lean = t < 18.5 ? Math.sin(t * 13) * .07 : u.lean * Math.exp(-dt * 4); if (t < 18.5 && Math.floor(t * 1.7) !== Math.floor((t - dt) * 1.7)) { u.hopV = 2; sfx.neigh(); } } }
-        if (was < 16.3 && t >= 16.3 && u) castleThought.show(3.6, u, null, -1);
-        // a whoosh, and there is the castle itself, far over the sea: its window at the top glowing warm under the stars
-        if (was < 20 && t >= 20) { castleView.look = [kwx, kwz + .6]; S.play(castleView); S.cut(); sfx.whoosh(); }
-        if (t >= 20 && t < 26) keepGlow.material.opacity = Math.min(.95, (t - 20) * 1.5) * (.7 + Math.sin(time * 3) * .3);
-        if (was < 26 && t >= 26) { keepGlow.material.opacity = 0; S.play(sky); S.cut(); sfx.whoosh(); }   // and back to her on the hill
-        // she tries to fly there, and plops down; and thinks of wings
-        if (u) { if (was < 27.2 && t >= 27.2) { u.hopV = 5.2; sfx.whoosh(); }
-          if (t >= 27.2 && t < 28.3) { u.x += dt * .4; u.z -= dt * .18; u.lean = -.25 * SKYFACE; }
-          if (was < 28.3 && t >= 28.3) { sfx.thud(); u.lean = .38 * SKYFACE; S.confetti(u.x, (u.y || 0) + .1, u.z + .1, ['#d8c9a8', '#efe6d4', '#c3d39a'], 12, undefined, 1.8); }
-          if (t >= 28.3 && t < 30.4) u.lean = .38 * SKYFACE * Math.max(0, 1 - Math.max(0, t - 29.4)); }
-        if (was < 29 && t >= 29 && u) wingThought.show(3.4, u, null, -1);
-        castleThought.step(dt); wingThought.step(dt);
-        if (was < 33 && t >= 33) { hatching = -1; looked++; keepGlow.material.opacity = 0; if (kite) kite.g.visible = true; if (u) { u.busy = false; u.lean = 0; } sunTo = sunK = 0; taps = 0; face(0); blanket.visible = false; if (song && song.stop) song.stop(); S.stopPlay(); setTimeout(() => S.morning(), 2500); } }
-      // the stars over the sea come out at night
-      starsG.visible = eve > .05; starMat.opacity = Math.max(0, (eve - .3) / .7) * (.8 + Math.sin(time * 2) * .1);
+        if (was < 16.5 && t >= 16.5) { hatching = -1; looked++; if (u) { u.busy = false; u.lean = 0; } sunTo = sunK = 0; taps = 0; face(0); blanket.visible = false; if (song && song.stop) song.stop(); S.stopPlay(); setTimeout(() => S.morning(), 3000); } }
     },
   };
 }

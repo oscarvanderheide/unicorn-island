@@ -3,6 +3,7 @@
 // The sisters live in kids.js (poses and things to wear), the shapes and the backing card in cut.js.
 import { E, S, C, U, piece, ink, line, eye, swing, WALK } from './cut.js';
 import { kidDraw } from './kids.js';
+import { drawWing } from './wing.js';
 export { rng, paperCanvas, cutout, WALK } from './cut.js';
 export * from './kids.js';
 
@@ -19,11 +20,7 @@ export function drawBaby(g, f, wing = false) {
   piece(g, u.body, C(70, 150, 66 - s * 6, 180, 12)); piece(g, u.hoof, E(68 - s * 6, 186, 13.5, 7.5));
   piece(g, u.body, C(124, 152, 126 + s * 6, 180, 12)); piece(g, u.hoof, E(128 + s * 6, 186, 13.5, 7.5));
   // her little folded wing, once the witch has brewed it (a pastel row under a pearl row, like her mama's)
-  if (wing) {
-    piece(g, u.lilac, S([[128, 124], [120, 110], [100, 104], [78, 108], [56, 120], [70, 124], [54, 134], [72, 137], [62, 148], [84, 144], [92, 154], [110, 144]]), .8);
-    piece(g, '#FFFDF8', S([[130, 120], [124, 104], [106, 96], [86, 98], [64, 110], [78, 115], [62, 124], [80, 128], [72, 138], [92, 135], [100, 144], [116, 136]]), .8);
-    line(g, u.shade, 2, [[108, 112], [80, 118]]); line(g, u.shade, 2, [[112, 122], [86, 130]]);
-  }
+  if (wing) drawWing(g, 128, 140, 52, 1, u.lilac);   // (round and soft: wing.js)
   // head and muzzle in one piece, then the pink nose on top
   piece(g, u.body, U(E(160, 92, 40, 38), E(184, 108, 26, 22)));
   piece(g, u.muzzle, E(192, 112, 18, 14), .5);
@@ -94,11 +91,7 @@ export function drawGrown(g, f, wing = true) {
   piece(g, u.body, C(116, 196, 112 - s * 9, 266, 12, 9)); piece(g, u.hoof, E(115 - s * 9, 272, 13, 8));
   piece(g, u.body, C(190, 196, 192 + s * 9, 266, 12, 9)); piece(g, u.hoof, E(195 + s * 9, 272, 13, 8));
   // the folded wing: a rounded shoulder and long feathers sweeping back, a pastel row under a pearl row (only once she has her wings)
-  if (wing) {
-  piece(g, u.lilac, S([[174, 170], [166, 150], [140, 142], [110, 146], [80, 158], [98, 164], [76, 174], [100, 178], [86, 190], [116, 186], [126, 196], [148, 186]]), .8);
-  piece(g, '#FFFDF8', S([[176, 166], [170, 144], [148, 134], [120, 136], [92, 148], [110, 154], [90, 164], [114, 168], [104, 180], [130, 176], [140, 186], [158, 178]]), .8);
-  line(g, u.shade, 2, [[150, 150], [112, 158]]); line(g, u.shade, 2, [[156, 160], [120, 170]]);
-  }
+  if (wing) drawWing(g, 176, 194, 80, 1, u.lilac);   // (round and soft: wing.js)
   g.save(); g.translate(-8, 24);
   // head and muzzle
   piece(g, u.body, U(E(228, 82, 35, 32, -.1), E(250, 100, 21, 18, .3)));
