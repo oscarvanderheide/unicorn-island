@@ -7,8 +7,11 @@
 //   2. a round stone: walk into it and it rolls the way she walks (Oscar: not in a straight line from the goal), and the
 //      golden plate lies across the room, off its line; rolled onto the plate, the stone door sinks away. It always stops
 //      a little short of the walls, so she can always get behind it
-//   3. a sunbeam falls from the roof onto a crystal: a tap turns the crystal and the beam swings to the next thing. On the
-//      moon painted on the wall nothing happens; on the bud a flower opens; on the sun-stone the petal door opens
+//   3. water for the bud (Oscar picked it: the sunbeam on a crystal was too hard to understand). The way on is a big flower
+//      bud, pale and drooping. Water trickles out of the back wall and runs along a groove in the floor towards it, but
+//      three stones lie in the groove and it stops and pools at each. A tap on a stone: she lifts it out and puts it
+//      aside, and the water runs on to the next (any order). At the bud it drinks: it stands up, its colour comes back,
+//      and it opens
 //   4. the nest, and in it the egg. A tap: she takes it, holds it up, and from then on it hops along behind her
 import { THREE, paper, slab, card, blob, circlePts, edgeMat, whiteEdge } from './kit.js';
 import { EGG } from './quest.js';
@@ -29,7 +32,7 @@ export default {
     // the floor: a long room with round corners, its edge a little uneven
     const FLOOR = []; for (let i = 0; i < 72; i++) { const a = i / 72 * 6.283, c = Math.cos(a), sn = Math.sin(a), k = 1 + .02 * Math.cos(a * 11); FLOOR.push([Math.sign(c) * Math.pow(Math.abs(c), .35) * W / 2 * k, Math.sign(sn) * Math.pow(Math.abs(sn), .6) * D / 2 * k]); }
     root.add(slab(FLOOR, 0, .14, P('floor'), P('floor2')));
-    for (const [x, z, rx, rz, c] of [[-13.6, -1.9, 1.5, .7, 'moss'], [-9.6, 2.0, 1.3, .6, 'moss2'], [-5.2, -2.1, 1.4, .6, 'moss'], [-1.6, 2.1, 1.1, .5, 'moss2'], [2.2, -2.2, 1.3, .6, 'moss'], [5.6, 2.0, 1.2, .5, 'moss2'], [12.6, -.4, 1.8, 1.2, 'moss2'], [10.2, -2.2, .9, .4, 'moss']]) root.add(slab(blob(x, z, rx, rz, 900 + Math.round(x * 3), 22, .1), .02, .02, P(c), P(c)));
+    for (const [x, z, rx, rz, c] of [[-13.6, -1.9, 1.5, .7, 'moss'], [-9.6, 2.0, 1.3, .6, 'moss2'], [-5.2, -2.1, 1.4, .6, 'moss'], [-1.6, 2.1, 1.1, .5, 'moss2'], [2.2, -2.2, 1.3, .6, 'moss'], [12.6, -.4, 1.8, 1.2, 'moss2'], [10.2, -2.2, .9, .4, 'moss']]) root.add(slab(blob(x, z, rx, rz, 900 + Math.round(x * 3), 22, .1), .02, .02, P(c), P(c)));
     // the walls: rows of rock, cut wavy, one behind the other
     const wavy = (w, h, seed, amp) => { const pts = [[-w / 2, 0]]; for (let i = 0; i <= 36; i++) { const x = -w / 2 + i / 36 * w; pts.push([x, h + Math.sin(i * .7 + seed) * amp + Math.sin(i * .31 + seed * 2) * amp * .7]); } pts.push([w / 2, 0]); return pts; };
     [[W + 4, 3.5, 1, .24, 'rock3', -D / 2 - .75], [W + 2.6, 2.7, 2, .22, 'rock', -D / 2 - .4], [W + 1.2, 1.75, 3, .16, 'rock2', -D / 2 - .05]].forEach(([w, h, sd, amp, c, z]) => { const m = card(wavy(w, h, sd, amp), .1, P(c), edgeMat); m.position.set(0, 0, z); root.add(m); });
@@ -63,11 +66,22 @@ export default {
     const door = new THREE.Group(); door.position.set(GX[1], 0, 0); door.userData.live = true; root.add(door);
     { const pts = [[-G - .1, 0]]; for (let i = 0; i <= 14; i++) { const a = Math.PI - i / 14 * Math.PI; pts.push([Math.cos(a) * (G + .1), 1.5 + Math.sin(a) * .85]); } pts.push([G + .1, 0]); const m = card(pts, .3, P('stone'), P('stone2')); m.rotation.y = Math.PI / 2; m.position.x = -.15; m.castShadow = true; door.add(m);
       const sw = card(circlePts(.32, 5, 20).map(([x, y], i) => [x * (1 + .12 * Math.cos(i * 1.57)), y * (1 + .12 * Math.cos(i * 1.57))]), .03, P('stone2')); sw.rotation.y = -Math.PI / 2; sw.position.set(-.17, 1.3, 0); door.add(sw); }
-    // 3: two big petals
-    const petals = [-1, 1].map(s => { const hold = new THREE.Group(); hold.position.set(GX[2], 0, s * (G + .1)); hold.userData.live = true; root.add(hold); const pts = [[0, 0]]; for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI / 2; pts.push([Math.sin(a) * (G + .15), 2.5 * Math.cos(a) * (1 - .25 * Math.sin(a * 2)) + (i === 12 ? 0 : 0)]); } pts.push([G + .15, 0]);
-      const m = card(pts.map(([x, y]) => [x, y]), .06, paper(s < 0 ? '#f4a6c4' : '#f8c6d8', { side: THREE.DoubleSide }), paper('#e98f8f')); m.rotation.y = s < 0 ? -Math.PI / 2 : Math.PI / 2; m.castShadow = true; hold.add(m); S.glue(hold); return { hold, s }; });
-    const sunMat = new THREE.MeshStandardMaterial({ color: '#e8cdb0', emissive: '#f2c65c', emissiveIntensity: 0, roughness: .8 });
-    { const pts = []; for (let i = 0; i < 24; i++) { const a = i / 24 * 6.283, r = i % 2 ? .3 : .44; pts.push([Math.cos(a) * r, Math.sin(a) * r]); } const sun = new THREE.Mesh(new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), { depth: .06, bevelEnabled: false }), sunMat); sun.rotation.y = -Math.PI / 2; sun.position.set(GX[2] - .3, 2.75, 0); root.add(sun); }
+    // 3: the bud: two big petals closed over the gap, pale and drooping until the water reaches them (their own paper, not
+    // the shared kind, so its colour can come back; not glued for the same reason)
+    const petals = [-1, 1].map(s => { const hold = new THREE.Group(); hold.position.set(GX[2], 0, s * (G + .1)); hold.userData.live = true; root.add(hold); const pts = [[0, 0]]; for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI / 2; pts.push([Math.sin(a) * (G + .15), 2.5 * Math.cos(a) * (1 - .25 * Math.sin(a * 2))]); } pts.push([G + .15, 0]);
+      const wet = new THREE.Color(s < 0 ? '#f4a6c4' : '#f8c6d8'), dry = new THREE.Color(s < 0 ? '#cdb7b2' : '#dccbc5'), mat = paper(s < 0 ? '#f4a6c4' : '#f8c6d8', { side: THREE.DoubleSide }).clone(); mat.color.copy(dry);
+      const m = card(pts, .06, mat, paper('#e98f8f')); m.rotation.y = s < 0 ? -Math.PI / 2 : Math.PI / 2; m.castShadow = true; hold.add(m); return { hold, s, mat, wet, dry }; });
+    // the flower that drinks: a tall stem at the front right of the room, clear of the door (Oscar: in front of it was a bad place; here, where a patch of moss was), its big closed head hanging down to the
+    // left. Watered, it stands up and opens to the camera (lilac, so it shows against the pink door), and the door opens with it
+    const FL = [5.7, 1.85], flower = new THREE.Group(); flower.position.set(FL[0], 0, FL[1]); flower.scale.setScalar(.6); flower.userData.live = true; root.add(flower); S.solid({ x: FL[0], z: FL[1], r: .14 });
+    const stemMat = paper(COL.moss2), top = new THREE.Group(); top.position.y = 1.15; flower.add(top);
+    { const st = new THREE.Mesh(new THREE.CylinderGeometry(.045, .06, 1.15, 7), stemMat); st.position.y = .575; st.castShadow = true; flower.add(st); const st2 = new THREE.Mesh(new THREE.CylinderGeometry(.04, .045, .85, 7), stemMat); st2.position.y = .425; st2.castShadow = true; top.add(st2); }
+    const leaves = [-1, 1].map((s, k) => { const hold = new THREE.Group(); hold.position.y = .35 + k * .25; flower.add(hold); const lf = card([[0, 0], [.16, .1], [.42, .06], [.6, .14], [.38, -.06], [.14, -.06]], .015, paper(k ? COL.moss : COL.vine, { side: THREE.DoubleSide })); lf.scale.x = s; lf.castShadow = true; hold.add(lf); return { hold, s }; });
+    const head = new THREE.Group(); head.position.y = .85; top.add(head);
+    for (const s of [-1, 1]) { const sp = card([[0, 0], [s * .2, .12], [s * .12, .3], [0, .1]], .015, paper(COL.moss, { side: THREE.DoubleSide })); sp.position.z = .05; head.add(sp); }   // the green cup
+    const fMat = paper('#bba6ea', { side: THREE.DoubleSide }).clone(), fMat2 = paper('#ddd0f6', { side: THREE.DoubleSide }).clone(), FWET = [new THREE.Color('#bba6ea'), new THREE.Color('#ddd0f6')], FDRY = [new THREE.Color('#cdb7b2'), new THREE.Color('#dccbc5')];
+    const fpetals = [...Array(7)].map((_, i) => { const h = new THREE.Group(); h.position.set(0, .08, .02 + (i % 2) * .012); head.add(h); const pc = card([[0, 0], [.13, .12], [.15, .36], [.07, .52], [0, .56], [-.07, .52], [-.15, .36], [-.13, .12]], .012, i % 2 ? fMat2 : fMat); pc.castShadow = true; h.add(pc); return { h, closed: (i - 3) * .09, open: (i - 3) / 7 * 6.283 }; });
+    const heart = new THREE.Mesh(new THREE.CircleGeometry(.13, 16), paper('#f2c65c')); heart.position.set(0, .08, .05); heart.scale.setScalar(.01); head.add(heart);
     S.glue(vines); S.glue(door);
 
     /* ---------------- 1: the three mushrooms ---------------- */
@@ -87,21 +101,41 @@ export default {
     const stone = new THREE.Group(); stone.userData.live = true; root.add(stone); { const b = new THREE.Mesh(new THREE.SphereGeometry(R, 14, 10), P('stone')); b.castShadow = true; stone.add(b); for (const [a, e] of [[.6, 1.0], [2.6, 1.8], [4.4, .8]]) { const d = new THREE.Mesh(new THREE.SphereGeometry(.09, 6, 5), P('moss')); d.scale.z = .3; d.position.set(Math.cos(a) * Math.sin(e) * R, Math.cos(e) * R, Math.sin(a) * Math.sin(e) * R); d.lookAt(0, 0, 0); stone.add(d); } S.glue(stone); }
     let sx = -5.6, sz = 1.5, rolled = 0, onPlate = false, rx = 0, rzz = 0; const sWall = S.wall(sx, sz, R, R), [wx0, wz0] = S.at([0, 0]);
 
-    /* ---------------- 3: the sunbeam and the crystal ---------------- */
-    const CX = 4.6, CZ = -.9, CY = 1.0, TARGETS = [[2.2, 1.85, -D / 2 + .1], [6.0, .12, 1.7], [GX[2] - .35, 2.75, 0]];
-    const stand = new THREE.Group(); stand.position.set(CX, 0, CZ); root.add(stand); { const ped = new THREE.Mesh(new THREE.CylinderGeometry(.24, .34, .72, 10), P('stone')); ped.position.y = .36; ped.castShadow = true; stand.add(ped); S.solid({ x: CX, z: CZ, r: .34 }); }
-    const lightM = new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: .26, depthWrite: false, side: THREE.DoubleSide });
-    { const fall = new THREE.Mesh(new THREE.CylinderGeometry(.14, .3, 4.2, 12, 1, true), lightM); fall.position.set(CX, CY + 2.1, CZ); fall.userData.live = true; root.add(fall); }
-    const crystal = new THREE.Group(); crystal.position.set(CX, CY, CZ); crystal.userData.live = true; root.add(crystal); { const mat = new THREE.MeshStandardMaterial({ color: '#cfeaf0', emissive: '#fff3c4', emissiveIntensity: .6, roughness: .3, flatShading: true }); const up = new THREE.Mesh(new THREE.ConeGeometry(.2, .36, 6), mat); up.position.y = .18; crystal.add(up); const dn = new THREE.Mesh(new THREE.ConeGeometry(.2, .28, 6), mat); dn.rotation.x = Math.PI; dn.position.y = -.14; crystal.add(dn); }
-    const beam = new THREE.Group(); beam.position.set(CX, CY, CZ); beam.userData.live = true; root.add(beam); { const m = new THREE.Mesh(new THREE.CylinderGeometry(.16, .05, 1, 10, 1, true), lightM); m.rotation.x = Math.PI / 2; m.position.z = .5; beam.add(m); }
-    const aim = i => { const [tx, ty, tz] = TARGETS[i], o = new THREE.Object3D(); o.position.copy(beam.position); root.add(o); o.lookAt(...at(tx, ty, tz)); root.remove(o); return { q: o.quaternion.clone(), len: Math.hypot(tx - CX, ty - CY, tz - CZ) }; };
-    let dir = 0, turns = 0, turnT = 1, fromQ = null, bloom = 0, bud = null, aims = null;
-    // the moon on the back wall; the bud on the floor
-    { const moon = card(circlePts(.34, 8, 22), .03, P('#f6efe2')); moon.position.set(TARGETS[0][0], TARGETS[0][1], -D / 2 + .08); root.add(moon); const bite = card(circlePts(.27, 9, 20), .035, P('rock2')); bite.position.set(TARGETS[0][0] + .16, TARGETS[0][1] + .08, -D / 2 + .09); root.add(bite); }
-    { bud = new THREE.Group(); bud.position.set(TARGETS[1][0], 0, TARGETS[1][2]); bud.userData.live = true; root.add(bud); const st = new THREE.Mesh(new THREE.CylinderGeometry(.02, .025, .22, 5), P('moss2')); st.position.y = .11; bud.add(st);
-      bud.petals = [...Array(6)].map((_, i) => { const hold = new THREE.Group(); hold.position.y = .22; hold.rotation.y = i / 6 * 6.283; const pt = card([[0, 0], [.07, .1], [0, .26], [-.07, .1]], .012, paper(i % 2 ? '#f4a6c4' : '#f8dde4', { side: THREE.DoubleSide })); hold.add(pt); bud.add(hold); return pt; }); }
-    const turn = () => { if (turnT < 1) return; fromQ = beam.quaternion.clone(); dir = (dir + 1) % 3; turns++; turnT = 0; sfx.click(); };
-    S.tap(crystal, turn); S.tap(stand, turn);
+    /* ---------------- 3: water for the bud ---------------- */
+    // the groove: from the spring at the back wall, across the room,
+    // to a little basin at the flower's foot
+    const WAY = new THREE.CatmullRomCurve3([[1.2, -2.5], [1.45, -1.75], [2.2, -1.05], [3.2, -.55], [4.0, .25], [4.8, 1.15], [5.6, 1.8]].map(([x, z]) => new THREE.Vector3(x, 0, z)));
+    const WL = WAY.getLength(), WN = 120, BASIN = [5.7, 1.85];
+    const ribbon = (w, y, mat) => { const pos = [], idx = []; for (let i = 0; i <= WN; i++) { const u = i / WN, p = WAY.getPointAt(u), t = WAY.getTangentAt(u), l = Math.hypot(t.x, t.z) || 1, nx = -t.z / l * w / 2, nz = t.x / l * w / 2;
+        pos.push(p.x + nx, y, p.z + nz, p.x - nx, y, p.z - nz); if (i < WN) idx.push(2 * i, 2 * i + 2, 2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 3); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; root.add(m); return m; };
+    ribbon(.4, .012, P('floor2'));                                                                                    // the groove, dug a little darker
+    const waterMat = new THREE.MeshStandardMaterial({ color: '#8fc3e0', emissive: '#6fa8cc', emissiveIntensity: .35, roughness: .35 });
+    const water = ribbon(.24, .024, waterMat); water.userData.live = true; water.geometry.setDrawRange(0, 0);
+    // the spring: a lip of stone in the back wall, a thin fall of water, a little pool at its foot
+    { const lip = new THREE.Mesh(new THREE.BoxGeometry(.4, .1, .22), P('stone')); lip.position.set(1.2, 1.05, -D / 2 + .1); lip.castShadow = true; root.add(lip);
+      const fall = new THREE.Mesh(new THREE.PlaneGeometry(.13, 1.02), waterMat); fall.position.set(1.2, .52, -D / 2 + .16); root.add(fall);
+      root.add(slab(blob(1.2, -2.5, .34, .2, 977, 18, .08), .015, .015, waterMat, whiteEdge)); }
+    // the basin at the bud's foot: fills when the water gets there
+    const basin = new THREE.Group(); basin.position.set(BASIN[0], 0, BASIN[1]); basin.userData.live = true; root.add(basin);
+    root.add(slab(blob(BASIN[0], BASIN[1], .55, .42, 978, 20, .06), .012, .012, P('floor2'), P('floor2')));
+    basin.add(slab(blob(0, 0, .48, .35, 979, 20, .06), .026, .01, waterMat, whiteEdge)); basin.scale.setScalar(.01);
+    // little white flecks that ride the water, so it is seen to run
+    const flecks = [...Array(7)].map(() => { const m = new THREE.Mesh(new THREE.CircleGeometry(.035, 6), new THREE.MeshBasicMaterial({ color: '#f4fbff' })); m.rotation.x = -Math.PI / 2; m.scale.set(1.8, 1, 1); m.userData.live = true; m.visible = false; root.add(m); return m; });
+    // where it waits behind a stone, it pools
+    const pool = new THREE.Group(); pool.userData.live = true; root.add(pool); pool.add(slab(blob(0, 0, .3, .22, 980, 16, .08), .026, .01, waterMat, whiteEdge)); pool.scale.setScalar(.01);
+    // the three stones in the groove
+    const SR = .27, stones = [.3, .55, .8].map((u, i) => {
+      const p = WAY.getPointAt(u), t = WAY.getTangentAt(u), l = Math.hypot(t.x, t.z), nx = -t.z / l, nz = t.x / l, back = Math.abs(p.z - nz * .8) < Math.abs(p.z + nz * .8) ? -1 : 1;   // put aside: off the groove, on the side away from the walls
+      const g = new THREE.Group(); g.position.set(p.x, SR * .62, p.z); g.userData.live = true; root.add(g);
+      const b = new THREE.Mesh(new THREE.SphereGeometry(SR, 12, 9), P(i % 2 ? 'stone2' : 'stone')); b.scale.set(1.15, .7, 1); b.rotation.y = i * 1.3; b.castShadow = true; g.add(b);
+      const d = new THREE.Mesh(new THREE.SphereGeometry(.09, 6, 5), P('moss')); d.scale.y = .35; d.position.set(.08, SR * .62, .05); g.add(d);
+      const q = { g, u, at: [p.x, p.z], to: [p.x + nx * .8 * back, p.z + nz * .8 * back], t: -1, out: false, wob: 0, wall: S.wall(p.x, p.z, SR * .8, SR * .8) };
+      S.tap(g, () => lift(q), 'kei' + i); return q; });
+    let reach = 0, drink = 0, lifting = null, drank = false;
+    // (a tap on another stone while she is still on her way changes her mind; one she cannot get to is let go after a while)
+    const lift = q => { if (q.out || (lifting && lifting.t >= 0) || S.playing()) return; lifting = q; q.wait = 6; S.walkBeside(...S.at(q.at), () => { if (lifting !== q) return; girl.poseName = 'hold'; q.t = 0; sfx.hop(); }, .55); };
+    const blocker = () => stones.find(q => !q.out);
 
     /* ---------------- 4: the nest and the egg ---------------- */
     const NX = 12.4, NZ = -.5;
@@ -111,7 +145,7 @@ export default {
     nestEgg.act = tick => { nestEgg.setFrame(0); nestEgg.tilt = Math.sin(tick * .5) * .05; };
     nestEgg.onTap = () => { if (S.playing() || taking || S.quest.stage !== 'zoek') return; taking = true; S.walkThen(nwx - 1.0, nwz + .35, () => { nestEgg.g.visible = false; present([nwx, .5, nwz], () => { S.findEgg(nwx - .2, nwz + .5); taking = false; }); }, 1.3); };
 
-    const openAll = () => { for (const q of shrooms) q.lit = true; for (let i = 0; i < 3; i++) { opened[i] = true; walls[i][2] = 0; } sx = PX; sz = PZ; onPlate = true; dir = 2; turnT = 1; };
+    const openAll = () => { for (const q of shrooms) q.lit = true; for (let i = 0; i < 3; i++) { opened[i] = true; walls[i][2] = 0; } sx = PX; sz = PZ; onPlate = true; lifting = null; for (const q of stones) { q.out = true; q.g.position.set(q.to[0], SR * .62, q.to[1]); q.g.rotation.y = q.u * 9 + 2.4; const [wx, wz] = S.at(q.to); q.wall[0] = wx; q.wall[1] = wz; } reach = WL; drink = 1; drank = true; };
     return {
       start: [-14.2, D / 2 - 1.5], uni: [-13.4, D / 2 - 1.4],
       shadow: { follow: 20 },
@@ -129,22 +163,36 @@ export default {
             const moved = Math.abs(nx - sx) + Math.abs(nz - sz); rolled += moved; if (Math.floor(rolled / .6) !== Math.floor((rolled - moved) / .6)) sfx.thud(); rx += (nz - sz) / R; rzz -= (nx - sx) / R; sx = nx; sz = nz;
             if (Math.hypot(sx - PX, sz - PZ) < .3) { sx = PX; sz = PZ; onPlate = true; sfx.click(); unlock(1); } } }
         sWall[0] = wx0 + sx; sWall[1] = wz0 + sz; stone.position.set(sx, R + (onPlate ? -.02 : 0), sz); stone.rotation.set(rx, 0, rzz); plate.position.y += ((onPlate ? -.03 : 0) - plate.position.y) * Math.min(1, dt * 8);
-        // 3
-        if (!aims) aims = [0, 1, 2].map(aim);
-        if (turnT < 1) { turnT = Math.min(1, turnT + dt / .55); const e = turnT * turnT * (3 - 2 * turnT); beam.quaternion.copy(fromQ).slerp(aims[dir].q, e); crystal.rotation.y += dt * 6; if (turnT >= 1) { if (dir === 2) unlock(2); else if (dir === 1) sfx.hop(); } }
-        else beam.quaternion.copy(aims[dir].q);
-        beam.scale.set(1, 1, aims[dir].len); bloom += ((dir === 1 && turnT >= 1 ? 1 : 0) - bloom) * Math.min(1, dt * 3); bud.petals.forEach(pt => { pt.rotation.x = .15 + bloom * 1.0; });
-        sunMat.emissiveIntensity += ((dir === 2 && turnT >= 1 ? 1.1 : 0) - sunMat.emissiveIntensity) * Math.min(1, dt * 4);
+        // 3: the stone she lifts: up into her hands, then over to the side of the groove with a thud
+        if (lifting && lifting.t < 0 && (lifting.wait -= dt) < 0) lifting = null;
+        if (lifting && lifting.t >= 0) { const q = lifting; q.t += dt; const [x0, z0] = q.at, [x1, z1] = q.to;
+          if (q.t < .35) { const e = q.t / .35; q.g.position.set(x0, SR * .62 + e * .42, z0); }
+          else { const e = Math.min(1, (q.t - .35) / .5), k = e * e * (3 - 2 * e); q.g.position.set(x0 + (x1 - x0) * k, SR * .62 + .42 * (1 - k) + Math.sin(e * Math.PI) * .35, z0 + (z1 - z0) * k); q.g.rotation.y = q.u * 9 + k * 2.4;
+            if (e >= 1) { q.out = true; lifting = null; girl.poseName = null; const [wx, wz] = S.at(q.to); q.wall[0] = wx; q.wall[1] = wz; sfx.thud(); S.confetti(...at(x1, .1, z1), ['#d8c9a8', '#efe6d4'], 6, undefined, 1.2); if (!blocker() || blocker().u > q.u) sfx.splash(); } } }
+        // the water runs along the groove up to the first stone still in it, and pools there; past the last, into the basin
+        { const b = blocker(), limit = b ? b.u * WL - SR - .08 : WL; reach = Math.min(limit, reach + dt * .95);
+          water.geometry.setDrawRange(0, Math.floor(Math.max(0, reach) / WL * WN) * 6);
+          const waiting = b && reach >= limit - .01, pp = WAY.getPointAt(Math.max(0, reach) / WL); pool.position.set(pp.x, 0, pp.z); pool.scale.setScalar(Math.max(.01, pool.scale.x + ((waiting ? 1 : 0) - pool.scale.x) * Math.min(1, dt * (waiting ? 1.2 : 4))));
+          for (const q of stones) { q.wob = q === b && waiting && !q.out && q !== lifting ? q.wob + dt : 0; if (!q.out && q.t < 0) q.g.rotation.z = Math.sin(q.wob * 7) * .06 * Math.min(1, q.wob); }   // the stone it waits at jiggles a little
+          flecks.forEach((m, k) => { m.visible = reach > .4; if (!m.visible) return; const s = (time * .8 + k * WL / flecks.length) % reach, p = WAY.getPointAt(s / WL), t = WAY.getTangentAt(s / WL); m.position.set(p.x, .03, p.z); m.rotation.z = Math.atan2(-t.z, t.x); });
+          basin.scale.setScalar(Math.max(.01, basin.scale.x + ((reach >= WL - .01 ? 1 : 0) - basin.scale.x) * Math.min(1, dt * 1.5))); }
+        // the bud drinks: it stands up, its colour comes back, three rising notes, and it opens
+        if (reach >= WL - .01 && !drank) { const d0 = drink; drink = Math.min(1, drink + dt / 2.6); for (let k = 0; k < 3; k++) if (d0 < (k + 1) / 3.4 && drink >= (k + 1) / 3.4) sfx.note(NOTES[k]); if (d0 === 0) sfx.splash(); if (drink >= 1) { drank = true; S.confetti(...at(GX[2] - .3, 2.2, 0), ['#f4a6c4', '#f8c6d8', '#fbf5ea'], 14, S.starGeo, 2); unlock(2); } }
+        { const e = drink * drink * (3 - 2 * drink); for (const pt of petals) { pt.mat.color.lerpColors(pt.dry, pt.wet, e); }
+          top.rotation.z = 1.35 * (1 - e) + Math.sin(time * 1.3) * .03; head.rotation.z = .5 * (1 - e);   // hanging its head to the left, then up
+          for (const lf of leaves) lf.hold.rotation.z = lf.s * (-.75 * (1 - e) + .25 * e);
+          const o = Math.max(0, (drink - .55) / .45), oe = o * o * (3 - 2 * o); fMat.color.lerpColors(FDRY[0], FWET[0], e); fMat2.color.lerpColors(FDRY[1], FWET[1], e);
+          for (const fp of fpetals) fp.h.rotation.z = fp.closed + (fp.open - fp.closed) * oe; heart.scale.setScalar(Math.max(.01, oe)); }
         // the gates
         for (let i = 0; i < 3; i++) open[i] += ((opened[i] ? 1 : 0) - open[i]) * Math.min(1, dt * 3.5);
         vines.position.y = open[0] * 2.3; door.position.y = -open[1] * 2.6; for (const { hold, s } of petals) hold.rotation.y = s * open[2] * 1.45;
         // the egg glows a little in its nest
         glowT += dt;
       },
-      toys: { hol: { openGate: openAll, state: () => ({ lit: shrooms.map(q => q.lit), stone: [sx, sz], plate: [PX, PZ], onPlate, dir, turns, opened: [...opened], egg: nestEgg.g.visible, taking }) } },
+      toys: { hol: { openGate: openAll, state: () => ({ lit: shrooms.map(q => q.lit), stone: [sx, sz], plate: [PX, PZ], onPlate, water: reach / WL, stones: stones.map(q => q.out), drink, opened: [...opened], egg: nestEgg.g.visible, taking }) } },
       // one shot per room: the camera stays on the room she is in, so the next one is not seen until she goes through its gate
       shots: [...[-12.3, -4.1, 4.1, 12.3].map((cx, i) => ({ name: 'kamer' + (i + 1), zone: [cx - 4.1, -D, cx + 4.1, D], pad: .5, ax: cx, az: .2, fx: .18, fz: .5, lag: 1, span: 8.4, tall: 6.2, rise: .42, riseTall: .55 })), { name: 'hol', span: 8.4, tall: 6.2, rise: .42, riseTall: .55 }],
-      spots: { uit: [-14.2, .03, D / 2 - .7], zwam0: [-13.0, .5, -1.6], zwam1: [-11.2, .62, -2.2], zwam2: [-9.6, .45, -.6], kristal2: [CX, CY + .12, CZ], nest: [NX, .4, NZ] },
+      spots: { uit: [-14.2, .03, D / 2 - .7], zwam0: [-13.0, .5, -1.6], zwam1: [-11.2, .62, -2.2], zwam2: [-9.6, .45, -.6], ...Object.fromEntries(stones.map((q, i) => ['kei' + i, [q.at[0], .3, q.at[1]]])), nest: [NX, .4, NZ] },
       places: { start: [-14.2, D / 2 - 1.5], one: [-11.4, .4], two: [-4.6, 1.0], three: [4.4, 1.0], nest: [11.6, .4], stone: [-5.6, 1.5] },
     };
   },
