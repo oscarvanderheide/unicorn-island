@@ -35,7 +35,7 @@ import { wingOutline, drawWing } from './wing.js';
 import { CARDS3 } from './cards3.js';
 import { openShop } from './shopui.js';
 import { openMirror } from './mirrorui.js';
-import { tick as sisterTick } from './sister.js';
+import { tick as sisterTick, attach as sisterAttach } from './sister.js';
 import { PRICES } from './props.js';
 import { ORIGIN, WORLDS, SPREAD } from './lands.js';
 const SETS = { eiland, dorp, bos, huis, wei, strand, regenboog, kasteel, grot, hol, winkel, boomhut, blokhut, kasteelzaal, kasteeltoren, schatkamer, kasteeltrap, kasteelpuzzel1, kasteelpuzzel2, kasteelpuzzel3, sneeuw };
@@ -480,6 +480,7 @@ function stepEgg(dt) {
 /* her sister: asleep in her own bed at home while the other one is out. The button swaps the two */
 const zus = fig('zus', girl.kid === 'anna' ? 'fenna' : 'anna'); zus.g.visible = false;
 tapTarget(zus.g, () => { if (!zus.out || give(zus)) return; if (zus.onTap) zus.onTap(); else { zus.hopV = 2.6; sfx.hello(); } }, baseTaps, baseSpots);   // (out with her: a tap is a hello, or what a moment makes of it (zus.onTap), or what she holds is given; asleep in bed she takes no tap)
+sisterAttach({ seen: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return v.z < 1 && Math.abs(v.x) < 1.04 && Math.abs(v.y) < 1.06; }, way: (f, x, z) => wayTo(x, z, f) });   // (her sister comes and goes outside the picture, round things: sister.js)
 /* her unicorn's mama: the grown unicorn (Oscar, 2026-11-28). She is nowhere until she comes down to the top of the castle's
    tower; then she is with them at the feast and flies them home. A set or the ending moves her; nothing else does */
 const mama = fig('mama', 'grown'); mama.g.visible = false; mama.thing = false;
@@ -1205,7 +1206,7 @@ const spotAt = s => { const f = s.obj.children[0]?.children[0]?.userData.fig; if
 function nearestThing() {
   let best = null, bd = 2.4; const trees = new Set(sets.flatMap(q => q.trees.map(t => t.g)));
   for (const s of [...baseSpots, ...sets.flatMap(q => q.tapSpots)]) {
-    const f = s.obj.children[0]?.children[0]?.userData.fig; if (f === girl || (f === uni && !inHand && !heldFall) || f === zus || (f && f.thing && !f.onTap)) continue;   // (and not a picture that does nothing: the fruit on the stall's counter)   // (the unicorn only to give her something)
+    const f = s.obj.children[0]?.children[0]?.userData.fig; if (f === girl || (f === uni && !inHand && !heldFall) || (f === zus && !zus.owner) || (f && f.thing && !f.onTap)) continue;   // (and not a picture that does nothing: the fruit on the stall's counter)   // (the unicorn only to give her something)
     const v = spotAt(s); if (!v || Math.abs(v.y - girl.y) > 3) continue;
     let d = Math.hypot(v.x - girl.x, v.z - girl.z) * (trees.has(s.obj) ? 1.8 : 1); if ((v.x - girl.x) * girl.face < -.4) d += .4;   // (what is in front of her first; trees last)
     if (d < bd) { bd = d; best = s; } }
