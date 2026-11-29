@@ -59,6 +59,7 @@ export default {
     lay(ribbon([[0, -1.4], [0, -2.6], [0, -3.75]], 1.1, 735, .015), 'path');                                  // up to the gate
 
     /* ---------------- things ---------------- */
+    S.shared.keepAt = [...S.at([0, -5.15]), H_GRASS + 4.1];   // (where the top of the keep is, in the world: the meadow's mountain looks out at it, mountain.js)
     const burg = castle(S, 0, H_GRASS, -4.9, 'kasteelzaal'), turn = carousel(S, 8.0, H_GRASS, 4.4), well = goldBall(S, AX, H_GRASS + .015, CZ), bunch = bouquet(S);
     const beds = [];
     for (const s of [-1, 1]) { roseHedge(S, s * 1.3, -2.9, s * 3.9, -2.9, H_GRASS, 760 + s); roseHedge(S, s * 3.9, -2.9, s * 3.9, -1.5, H_GRASS, 764 + s); }   // (the rose hedges round the castle's front, as they were: already mirrored)

@@ -4,8 +4,9 @@
 // thats it. and since meadow is close to the castle and there is a path to the east allready, we should have the unicorn
 // shown the thinking bubble with the wings"):
 //   summit     at the top of the waterfall's mountain, the first time each visit up there: the evening comes, she and her
-//              unicorn stand side by side with their backs to us, the camera low behind them looking out at the sky, and
-//              star by star a picture lights up in the sky, with a note each: a big unicorn (the very same one the stars on
+//              unicorn stand side by side with their backs to us, the camera low behind them looking out east over the sea at
+//              the castle far off, a warm light in its window (Oscar: "can we somehow make the castle also visible?"), and
+//              star by star a picture lights up in the sky above it, with a note each: a big unicorn (the very same one the stars on
 //              the castle's tower will draw at the end). A moment more, and the day comes back
 //   wish       at the meadow's east end, where the path goes on towards the castle: while she has no wings yet, her baby
 //              stops, looks out east, and a thought bubble shows wings
@@ -20,7 +21,7 @@ export function summit(S, on, at) {
   const { girl, sfx } = S, [ax, ay, az] = at, [wx, wz] = S.at([ax, az]);
   // the picture in the sky, far behind the mountain (north), facing the camera; and little stars round it
   const sky = new THREE.Group(); sky.position.set(ax, ay + 3.0, az - 9.5); sky.userData.live = true; sky.visible = false; S.root.add(sky);
-  const PX = .0142, SQ = 1, pos = ([u, v]) => [-(u - 140) * PX, (142 - v) * PX * SQ];   // (facing left, as on the tower)
+  const PX = .0128, SQ = 1, pos = ([u, v]) => [-(u - 140) * PX, (142 - v) * PX * SQ];   // (facing left, as on the tower)
   const lit = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthWrite: false });
   const big = DOTS.map(p => { const [x, y] = pos(p), g = new THREE.Group(); g.position.set(x, y, 0); sky.add(g);
     const s = card(sunPts(.16, 4).map(([a, b], i) => [a * (i % 2 ? .36 : 1), b * (i % 2 ? .36 : 1)]), .01, lit('#fff6d0')); g.add(s);
@@ -33,17 +34,29 @@ export function summit(S, on, at) {
   const dust = new THREE.Group(); sky.add(dust); const dustMat = lit('#fbf5ea');
   for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.CircleGeometry(.03 + (i % 3) * .02, 6), dustMat); m.position.set(((i * 37) % 100) / 100 * 22 - 11, ((i * 53) % 100) / 100 * 9 - 3, -.05); dust.add(m); }
   // the camera: low behind them, looking out north at the sky; they stand with their backs to it at the bottom of the picture
-  const look = { look: [wx, wz - 1.2], rate: .7, shot: { span: 10, tall: 7.5, rise: .03, riseTall: .05, ly: 2.9, min: 3, yaw: 0, fx: 1, fz: 1, lag: 1, dof: .15, range: 8 }, step() { } };
+  // the castle far off: a warm glow at its keep while she looks
+  const keepGlow = new THREE.Mesh(new THREE.CircleGeometry(.55, 24), new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: 0, depthWrite: false })); keepGlow.userData.live = true; S.world(keepGlow);
+  const keepHalo = new THREE.Mesh(new THREE.CircleGeometry(1.2, 28), new THREE.MeshBasicMaterial({ color: '#ffe7b0', transparent: true, opacity: 0, depthWrite: false })); keepHalo.userData.live = true; S.world(keepHalo);
+  let dir = [0, -1];   // which way she looks: towards the castle (found when she gets to the top)
+  const look = { look: [wx, wz - 1.2], rate: .7, shot: { span: 10, tall: 7.5, rise: .03, riseTall: .05, ly: 3.0, min: 3, yaw: 0, fx: 1, fz: 1, lag: 1, dof: .15, range: 8 }, step() { } };
   let t = -1, armed = true, wasNight = false, shown = 0;
-  const done = () => { t = -1; sky.visible = false; for (const l of lines) { sky.remove(l.m); l.m.geometry.dispose(); } lines.length = 0; for (const b of big) b.on = 0; const u = S.uni; if (u) u.busy = false; S.stopPlay(); if (!wasNight) S.morning(); };
+  const done = () => { t = -1; sky.visible = false; keepGlow.material.opacity = keepHalo.material.opacity = 0; for (const l of lines) { sky.remove(l.m); l.m.geometry.dispose(); } lines.length = 0; for (const b of big) b.on = 0; const u = S.uni; if (u) u.busy = false; S.stopPlay(); if (!wasNight) S.morning(); };
   return { state: () => ({ on: t >= 0, t: +t.toFixed(1), shown, stars: big.filter(b => b.on).length }), step({ dt, time }) {
     const here = on(girl.x, girl.z) && Math.abs((S.heightAt(girl.x, girl.z) ?? 0) - ay) < .2;
     if (!here && t < 0) armed = true;
-    if (here && armed && t < 0 && !S.playing() && !girl.walking) { armed = false; t = 0; shown++; wasNight = S.eve() > .5; S.night(); S.play(look); sky.visible = true; sfx.chime();
-      const [gx, gz] = S.at([ax - .45, az + .25]), [bx, bz] = S.at([ax + .5, az + .15]); girl.x = gx; girl.z = gz; const u = S.uni; if (u && !u.away) { u.busy = true; u.x = bx; u.z = bz; } }
+    if (here && armed && t < 0 && !S.playing() && !girl.walking) { armed = false; t = 0; shown++; wasNight = S.eve() > .5; S.night(); sfx.chime();
+      // look out towards the castle: the camera behind them, the picture in the sky over the castle, a glow at its keep
+      const k = S.shared.keepAt; if (k) { const dx = k[0] - wx, dz = k[1] - wz, L = Math.hypot(dx, dz) || 1; dir = [dx / L, dz / L];
+        keepGlow.position.set(k[0] - dir[0] * 1.2, k[2] - 1.0, k[1] - dir[1] * 1.2); keepHalo.position.set(k[0] - dir[0] * 1.3, k[2] - .6, k[1] - dir[1] * 1.3); }
+      const yaw = Math.atan2(-dir[0], -dir[1]); look.shot.yaw = yaw; look.look = [wx + dir[0] * 1.2, wz + dir[1] * 1.2]; keepGlow.rotation.y = keepHalo.rotation.y = yaw;
+      sky.position.set(ax + dir[0] * 9.5, ay + 3.6, az + dir[1] * 9.5); sky.rotation.y = yaw; S.play(look); sky.visible = true;
+      // side by side, across the way she looks, a step towards the castle
+      const px = -dir[1], pz = dir[0], [gx, gz] = S.at([ax + px * .45 + dir[0] * .3, az + pz * .45 + dir[1] * .3]), [bx, bz] = S.at([ax - px * .5 + dir[0] * .3, az - pz * .5 + dir[1] * .3]);
+      girl.x = gx; girl.z = gz; const u = S.uni; if (u && !u.away) { u.busy = true; u.x = bx; u.z = bz; } }
     if (t < 0) return; const was = t; t += dt;
     girl.view = 'back'; girl.poseName = null; const u = S.uni; if (u && !u.away) { u.view = 'back'; u.strolling = false; }
     dustMat.opacity = Math.min(.9, t / 2) * (.7 + Math.sin(time * 2) * .2);
+    { const g = Math.min(1, t / 3) * (t > 19 ? Math.max(0, 1 - (t - 19)) : 1); keepGlow.material.opacity = g * (.8 + Math.sin(time * 3) * .2); keepHalo.material.opacity = g * .18; }
     // star by star, a note each, a line running from the last
     big.forEach((b, i) => { const at = 2.4 + i * .5; if (was < at && t >= at) { b.on = 1; sfx.note(NOTES[i]); if (i > 0) lineTo(big[i - 1], b); if (i === big.length - 1) lineTo(b, big[0]); }
       const want = b.on ? 1 : .18; b.s.material.opacity += (want - b.s.material.opacity) * Math.min(1, dt * 5); b.glow.material.opacity += ((b.on ? .3 + Math.sin(time * 3 + i) * .08 : 0) - b.glow.material.opacity) * Math.min(1, dt * 4); b.g.scale.setScalar(b.on ? 1.2 : 1); });
