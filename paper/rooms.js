@@ -25,7 +25,7 @@ export function roomShell(S, o) {
     const f = .07, fr = o.frame || '#f4ecdc';
     put(card([[-w / 2 - f, -h / 2 - f], [w / 2 + f, -h / 2 - f], [w / 2 + f, h / 2 + f], [-w / 2 - f, h / 2 + f]], .03, P(fr), P(fr), [[[-w / 2, -h / 2], [-w / 2, h / 2], [w / 2, h / 2], [w / 2, -h / 2]]]), cx, cy, -D / 2 + .06);
   }
-  for (const s of [-1, 1]) { const side = card([[-D / 2, 0], [D / 2, 0], [D / 2, H], [-D / 2, H]], .08, P(o.side || o.wall), edgeMat); side.rotation.y = s * (Math.PI / 2 - .28); put(side, s * (W / 2 + .42), 0, 0); }
+  for (const s of [-1, 1]) { const side = card([[-D / 2, 0], [D / 2, 0], [D / 2, H], [-D / 2, H]], .08, P(o.side || o.wall), edgeMat), a = .28; side.rotation.y = s * (Math.PI / 2 + a); put(side, s * (W / 2 + D / 2 * Math.sin(a)), 0, -D / 2 + D / 2 * Math.cos(a)); }   // hinged at the back corners, the front ends opened out (they were turned the wrong way: closing in towards us, the back ends sticking out past the back wall)
   if (o.mat) root.add(slab(rect(-.5, D / 2 - .42, .5, D / 2 - .08), .02, .02, P(o.mat), whiteEdge));
   S.floor(0, rect(-W / 2 + .05, -D / 2 + .1, W / 2 - .05, D / 2 - .02));
   // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it). `arrive`: what happens when she comes in

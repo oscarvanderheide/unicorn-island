@@ -51,7 +51,7 @@ export default {
       const fr = card([[-.64, 1.06], [.64, 1.06], [.64, 2.14], [-.64, 2.14]], .03, P('frame'), P('frame'), [win.slice().reverse()]); put(fr, 0, 0, -D / 2 + .06);
       put(card([[-.03, 1.15], [.03, 1.15], [.03, 2.05], [-.03, 2.05]], .02, P('frame')), 0, 0, -D / 2 + .06); put(card([[-.55, 1.57], [.55, 1.57], [.55, 1.63], [-.55, 1.63]], .02, P('frame')), 0, 0, -D / 2 + .06);
       for (const s of [-1, 1]) put(card([[0, 0], [s * .34, 0], [s * .22, -.5], [s * .3, -1.0], [0, -1.02]], .015, paper('#f3c9d3', { side: THREE.DoubleSide })), -s * .66, 2.16, -D / 2 + .1); }   // curtains
-    for (const s of [-1, 1]) { const side = card([[-D / 2, 0], [D / 2, 0], [D / 2, H], [-D / 2, H]], .08, P('wall2'), edgeMat); side.rotation.y = s * (Math.PI / 2 - .28); put(side, s * (W / 2 + .42), 0, 0); }
+    for (const s of [-1, 1]) { const side = card([[-D / 2, 0], [D / 2, 0], [D / 2, H], [-D / 2, H]], .08, P('wall2'), edgeMat), a = .28; side.rotation.y = s * (Math.PI / 2 + a); put(side, s * (W / 2 + D / 2 * Math.sin(a)), 0, -D / 2 + D / 2 * Math.cos(a)); }   // hinged at the back corners, the front ends opened out (they were turned the wrong way: closing in towards us, the back ends sticking out past the back wall)
     // a picture on the wall: a heart cut from pink paper
     { put(card([[-.3, -.26], [.3, -.26], [.3, .26], [-.3, .26]], .03, P('frame')), -1.75, 1.75, -D / 2 + .06);
       const heart = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; heart.push([.17 * Math.sin(a) ** 3, .012 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))]); }
