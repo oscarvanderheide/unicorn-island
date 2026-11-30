@@ -76,6 +76,7 @@ export default async function (t) {
   }
   if (!only || only === 'feathers') {
     await point('The beach: the boat and the seven rings');
+    await t.ev(`__p.gear({ wingTry: true, feathers: ['papegaai'] })`);   // (the gull's feather is wanted once the witch asked for it)
     const at = n => t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === '${n}'))`);
     const v = await at('ijsverkoper'); await t.ev(`__p.placeAt(${v[0] + 1.6}, ${v[1] + 1.2})`); await t.sleep(2600); await t.ev(`__p.tap('ijsverkoper')`); ok(await until(`__p.toy('ijsverkoper').held`, 6), 'the ice cream man gives her an ice cream');
     await t.ev(`__p.walkTo(${v[0] + 3.5}, ${v[1] + 1.6})`); await t.sleep(1200);
@@ -89,7 +90,7 @@ export default async function (t) {
     const p = await at('papegaai'); await t.ev(`__p.placeAt(${p[0] - .6}, ${p[1] + 2.4})`); await t.sleep(2600); await t.shot('tmp-shots/f-4-drums-land.png');
     for (let r = 0; r < 3; r++) { for (const i of [0, 2, 1, 3].slice(0, 2 + r)) { const a = (await t.ev(`__p.toy('trommels')`)).at[i]; await clickAt(...a); await t.sleep(350); } ok(await until(`__p.toy('trommels').playing`, 4), `tune ${r + 1}: the parrot plays it back`); if (r === 0) { await t.sleep(900); await t.shot('tmp-shots/f-5-parrot-land.png'); } await until(`!__p.toy('trommels').playing`, 6); }
     ok((await t.ev(`__p.toy('trommels')`)).copies >= 3, 'three tunes copied'); await t.sleep(1800); await t.shot('tmp-shots/f-6-feather-land.png');
-    ok((await t.ev('__p.fallen()')).some(o => o.kind === 'veer-papegaai'), 'and the parrot\'s feather drifts down');
+    ok(!(await t.ev('__p.fallen()')).some(o => o.kind === 'veer-papegaai'), 'but its feather comes only with the oar (t-paper-parrotoar.mjs)');
   }
   if (!only || only === 'mountain') {
     await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/paper/?set=wei`); await t.sleep(3500); await t.ev(`__p.gear({ wings: false })`);

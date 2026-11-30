@@ -84,7 +84,7 @@ export function drums(S, x, y, z, parrot) {
     if (play) { play.t += dt;
       if (play.k < play.notes.length && play.t > .55 + play.k * .45) { const i = play.notes[play.k++]; hit(i, false); p.hopV = 1.3; p.setFrame(2); p.face = Math.sign(list[i].g.position.x - p.x) || p.face; }
       if (play.k >= play.notes.length && play.t > .55 + play.notes.length * .45 + .4) { copies++; play = null; p.setFrame(0);
-        if (copies >= 3 && S.feathers.wants('papegaai')) { p.hopV = 2.6; sfx.chime(); setTimeout(() => S.feathers.drop('papegaai', p.x, (p.floatY ?? p.y) + .6, p.z + .5), 400); } } }
+        if (copies >= 3) { p.hopV = 2.6; sfx.chime(); } } }   // (its feather comes only with the oar, when it gives it back: parrotoar.js)
   } };
   return kit;
 }

@@ -949,7 +949,7 @@ function goHome() {
     stopPlay(); homeTrip = null; fadeEl.style.transition = 'opacity 1.2s linear'; uni.flapping = false; mama.flapping = false;
     for (const f of [girl, zus, uni, mama]) { f.floatY = undefined; f.lift = 0; f.asleep = false; f.dozing = false; f.poseName = null; f.lean = 0; }
     // a new beginning: the story starts again; what she owns stays
-    quest.stage = 'dream'; gear.wings = false; gear.feathers = []; gear.bits = []; gear.potion = false; gear.metWitch = false; delete gear.parrotOar; gear.cycle = (gear.cycle || 0) + 1;
+    quest.stage = 'dream'; gear.wings = false; gear.feathers = []; gear.bits = []; gear.potion = false; gear.metWitch = false; delete gear.parrotOar; delete gear.wingTry; gear.cycle = (gear.cycle || 0) + 1;
     gear.island = false; gear.boat = 'strand';   // (the rainbow island goes down under the sea again, to rise under her boat once more, and the boat is back at the beach: voyage.js, boat.js)
     for (const k of RESET_KEYS) purse.seen.delete(k);   // (the gates on the stair down again, the treasure chests full, the gold heaps whole)
     zus.out = false; showCoins(); writeSave();
@@ -1026,7 +1026,7 @@ function nextHint() {
   if (quest.stage === 'ei') return 'nacht';
   if (!hatched()) return null;
   if (!gear.snorkel) return 'schat'; if (!gear.oars) return 'roeispanen'; if (!gear.island) return 'boot';
-  if (!gear.wings) return ['meeuw', 'papegaai', 'uil'].find(b => !gear.feathers.includes(b)) || 'heks';   // (in the order she meets them)
+  if (!gear.wings) { if (!gear.feathers.includes('papegaai')) return 'papegaai'; if (!gear.wingTry && !feathers.all()) return 'heks'; return ['meeuw', 'uil'].find(b => !gear.feathers.includes(b)) || 'heks'; }   // (the parrot's first, then the witch, who asks for the gull's and the owl's, then the witch again)
   return 'kasteel';
 }
 /** the fortune-teller cat's crystal ball (set-kat.js): what is next comes up in a bubble over `fig` (Oscar: the baby's hint at
@@ -1034,11 +1034,26 @@ function nextHint() {
 function houseHint(fig, up, side = 1, size = 1) { const k = nextHint(); if (!k) return null; for (const b of Object.values(hintBubbles)) { b.hide(); b.fig.g.scale.setScalar(1); } hintBubbles[k].show(4.5, fig, up, side); hintBubbles[k].fig.g.scale.setScalar(size); hintsShown++; hintLast = k; return k; }
 function stepHints(dt) { for (const b of Object.values(hintBubbles)) b.step(dt); }
 const feathers = {
-  wants: bird => hatched() && !gear.wings && !gear.feathers.includes(bird) && !fallen.some(o => o.kind === 'veer-' + bird && !o.gone),
+  wants: bird => hatched() && !gear.wings && (bird === 'papegaai' || gear.wingTry || gear.feathers.length >= 2) && !gear.feathers.includes(bird) && !fallen.some(o => o.kind === 'veer-' + bird && !o.gone),   // (the gull's and the owl's only after the witch tried the parrot's and asked for them, Oscar 2026-11-30: folk.js; an old save that has two already goes on)
   drop(bird, x, y, z) { dropFrom('veer-' + bird, new THREE.Vector3(x, heightAt(x, z) ?? 0, z), y, 'leaf'); },
   have: () => [...gear.feathers], all: () => BIRDS.every(b => gear.feathers.includes(b)),
 };
-function takeFeather(o) { if (o.gone) return; removeFallen(o); const bird = o.kind.slice(5); if (!gear.feathers.includes(bird)) gear.feathers.push(bird); sfx.chime(); confetti(o.x, o.y + .4, o.z, ['#fbf7ee', '#f2c65c', '#bba6ea'], 10, starGeo, 1.8); showCoins(true); }
+function takeFeather(o) { if (o.gone) return; removeFallen(o); const bird = o.kind.slice(5); if (!gear.feathers.includes(bird)) gear.feathers.push(bird); sfx.chime(); confetti(o.x, o.y + .4, o.z, ['#fbf7ee', '#f2c65c', '#bba6ea'], 10, starGeo, 1.8); showCoins(true);
+  if (bird === 'papegaai' && !gear.wingTry && !feathers.all() && !uni.away && !playing) featherFloat(); writeSave(); }
+/* the parrot's feather is magic (Oscar, 2026-11-30: "somehow we need to get the idea to go to the witch"): her baby sniffs
+   it and floats up off the ground for a moment, wobbling, and plops down on its bottom; then it thinks of the witch, who
+   makes magic out of things */
+const floatToy = { cinema: true, look: [0, 0], rate: 1.4, shot: { span: 6, tall: 4.2, rise: .2, riseTall: .3, ly: .6, fx: 1, fz: 1, lag: 1, min: 4, dof: .7, range: 2.4 }, t: 0, floats: 0, step(dt) {
+  const t = floatToy.t += dt; uni.busy = true; floatToy.look = [(girl.x + uni.x) / 2, (girl.z + uni.z) / 2];
+  if (t < .8) { uni.face = Math.sign(girl.x - uni.x) || 1; if (Math.floor(t * 5) !== Math.floor((t - dt) * 5)) { uni.hopV = .5; sfx.peep(); } }   // (sniff, sniff)
+  else if (t < 3.2) { const k = (t - .8) / 2.4, up = Math.sin(Math.min(1, k * 1.6) * Math.PI / 2) * .9; uni.lift = up + Math.sin(t * 9) * .05; uni.lean = Math.sin(t * 5) * .25; if (t - dt < .8) { sfx.chime(); confetti(uni.x, uni.y + .5, uni.z, ['#D8574F', '#5B8FD0', '#F2CF5B', '#fbf7ee'], 14, starGeo, 1.6); }
+    if (Math.floor(t * 4) !== Math.floor((t - dt) * 4)) confetti(uni.x, uni.y + uni.lift + .2, uni.z, ['#fbf7ee', '#f2c65c'], 2, starGeo, .6); }
+  else if (t < 3.5) { uni.lift = Math.max(0, uni.lift - dt * 5); uni.lean = 0; }
+  else if (t - dt < 3.5) { uni.lift = 0; sfx.thud(); uni.hopV = 1.2; confetti(uni.x, uni.y + .1, uni.z, ['#e9d8b8', '#fbf5ea'], 8, undefined, 1.1); }
+  else if (t > 4.1 && t - dt <= 4.1) { for (const b of Object.values(hintBubbles)) b.hide(); hintBubbles.heks.show(3.6, uni, null, uni.face < 0 ? -1 : 1); hintLast = 'heks'; }
+  else if (t > 7.6) { uni.busy = false; uni.lean = 0; stopPlay(); }
+} };
+function featherFloat() { floatToy.t = 0; floatToy.floats++; floatToy.look = [uni.x, uni.z]; play(floatToy); }
 function giveWings() {
   gear.wings = true; gear.feathers = []; showCoins(); uni.become(uniSpec()); uni.hopV = 3.2; sfx.neigh(); sfx.chime();
   confetti(uni.x, uni.y + 1.4, uni.z, ['#fbf7ee', '#e2d8f4', '#bba6ea', '#f2c65c'], 30, starGeo, 3); coins.reward('vleugels', uni.x, uni.y + 1.8, uni.z);
@@ -1061,7 +1076,7 @@ function stepFlight(dt) {
   if (flight.on && flight.landing && want === 0) { target = null; [girl.x, girl.z] = flight.landAt; if (flight.alt < .05) { flight.on = false; flight.landing = false; flight.alt = 0; sfx.thud(); confetti(girl.x, girl.y + .2, girl.z, ['#d8c9a8', '#efe6d4'], 10, undefined, 1.6); } }
   if (flight.on) { const [x0, z0, x1, z1] = bounds(); girl.x = clamp(girl.x, x0, x1); girl.z = clamp(girl.z, z0, z1); }   // (in the air: over the islands only)
   // her wings: two paper wings at the unicorn's shoulder, beating while she flies (folded on her side otherwise); her mama's too, when she flies
-  beat(uni, wingsG, flight.alt > .15 || !!uni.flapping); beat(mama, mamaWings, !!mama.flapping && mama.g.visible);
+  beat(uni, wingsG, flight.alt > .15 || !!uni.flapping); beat(uni, oneWing, !!uni.oneWing); if (uni.oneWing) oneWing.scale.multiplyScalar(.8); beat(mama, mamaWings, !!mama.flapping && mama.g.visible);
 }
 /** a unicorn's two beating wings, where her drawing says (figures.js `wingAt`) */
 function beat(u, wg, on) {
@@ -1078,8 +1093,8 @@ function wingPair() { const wg = new THREE.Group(); wg.visible = false;
   const pts = wingOutline();   // (round and soft: wing.js)
   for (const [k, col, z] of [[1, '#e2d8f4', -.02], [.92, '#fffdf8', .02]]) { const w = card(pts.map(([x, y]) => [x * k, y * k]), .015, paper(col, { side: THREE.DoubleSide }), whiteEdge); w.position.z = z; w.castShadow = true; wg.add(w); }
   return wg; }
-const wingsG = wingPair(), mamaWings = wingPair();
-uni.g.add(wingsG); mama.g.add(mamaWings);
+const wingsG = wingPair(), mamaWings = wingPair(), oneWing = wingPair();   // (oneWing: the witch's try with only the parrot's feather: one little wing, folk.js)
+uni.g.add(wingsG, oneWing); mama.g.add(mamaWings);
 function showFly() { if (!flyBtn) return; flyBtn.hidden = !(ride.on && gear.wings && !playing && !through); flyBtn.classList.toggle('on', flight.on); }
 if (flyBtn) flyBtn.addEventListener('click', e => { e.stopPropagation(); if (flight.on) land(); else takeOff(); });
 const handPoint = () => { girl.g.updateMatrixWorld(true); return girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).hold); };
@@ -1608,10 +1623,11 @@ const STORY_POINTS = [
     ['The beach: the red cross (the snorkel)', { stage: 'baby', gear: T0, at: ['strand', 'spade'], seen: ['ei', 'uitgekomen'] }],
     ['The dive under the pier: the oars', { stage: 'baby', gear: T1, at: ['duik', 'start'], seen: ['ei', 'uitgekomen', 'schat'] }],
     ['The cave behind the waterfall', { stage: 'baby', gear: T1, at: ['grot', 'start'], seen: ['ei', 'uitgekomen', 'schat'] }],
-    ['The beach: the gull and the ice cream', { stage: 'baby', gear: T1b, at: ['strand', 'icecream'], seen: ['ei', 'uitgekomen'] }],
+    ['The beach: the gull and the ice cream', { stage: 'baby', gear: { ...T1b, wingTry: true, feathers: ['papegaai'] }, at: ['strand', 'icecream'], seen: ['ei', 'uitgekomen'] }],   // (the witch has asked for it: wingTry)
     ['The beach: the boat and the seven rings', { stage: 'baby', gear: T1b, at: ['boat'], seen: ['ei', 'uitgekomen'] }],
     ['Candy island, after the blast', { stage: 'baby', gear: T2, at: ['regenboog', 'tree'], seen: ['ei', 'uitgekomen', 'eiland'] }],
-    ['Candy island: the parrot and the drums', { stage: 'baby', gear: T2, at: ['regenboog', 'drums'], seen: ['ei', 'uitgekomen', 'eiland'] }]]],
+    ['Candy island: the parrot and the drums', { stage: 'baby', gear: T2, at: ['regenboog', 'drums'], seen: ['ei', 'uitgekomen', 'eiland'] }],
+    ["The parrot's feather: to the witch", { stage: 'baby', gear: { ...T2, parrotOar: 'back', feathers: ['papegaai'] }, at: ['bos', 'witch'], seen: ['ei', 'uitgekomen', 'eiland'] }]]],
   ['Wings', [
     ['Three feathers: to the witch', { stage: 'baby', gear: { ...T3, feathers: FEATHERS3 }, at: ['bos', 'witch'], seen: ['ei', 'uitgekomen', 'eiland'] }],
     ['Wings: flying', { stage: 'baby', gear: T4, at: ['dorp', 'start'], seen: ['ei', 'uitgekomen', 'eiland'], coins: 40 }],

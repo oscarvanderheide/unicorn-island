@@ -58,6 +58,7 @@ export function oarThief(S, parrot, kit, perch) {
   const api = {
     state: () => ({ mode, grabs, bonks, gives, has: S.gear.parrotOar === 'taken', queue: queue.length }),
     taken: () => S.gear.parrotOar === 'taken',
+    dropFeather() { if (S.feathers.wants('papegaai')) S.feathers.drop('papegaai', girl.x + 1.6, (girl.y || 0) + 1.6, girl.z + .4); },   // (a test hook: its feather, as it leaves it)
     grab() { if (mode) return false; mode = 'fly'; t = 0; from = [f.x, f.z, f.floatY ?? f.y]; S.play(film); sfx.flutter(); sfx.squawk(); return true; },   // (test hook too)
     step({ dt, time }) {
       const B = boat(), lies = B && B.state().lies === 'regenboog' && !B.state().mode && !B.state().empty;

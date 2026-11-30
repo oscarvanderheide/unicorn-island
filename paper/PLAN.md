@@ -389,8 +389,18 @@ is awesome"):
 - **The drums**: it plays them with the oar held by its end, swung up over its head and slammed on the drum two along. She
   plays a tune, it bonks it back; after the third it drags the oar to the boat, shoves it in, and its feather drifts down.
   Till then a tap on the boat makes her think of the parrot (`gear.parrotOar`, cleared each round).
-- Still to do: the feather pointing to the witch, the witch's film with one little wing, and the gull's and owl's feathers
-  only after that. Test: `tests/t-paper-parrotoar.mjs` (records it as a video).
+- **The parrot's feather points to the witch** (`paper.js` featherFloat): picked up, her baby sniffs it and floats up off
+  the ground, wobbling, plops down, and thinks of the witch. The drum game alone no longer gives the feather: only the oar.
+- **The witch tries it** (`folk.js`, mode `try`, a film of about 15 s): coming near her with it starts it. In goes the
+  feather, the pot boils red, and the baby gets ONE little wing: it flaps, goes round in circles a little off the ground,
+  and plops on its bottom. The wing goes poof, she laughs, the feather hops back out to her, and in the steam she shows
+  the two still missing, each with its bird over it: the owl and the gull (`gear.wingTry`, cleared each round).
+- **Only then** are the gull's and the owl's feathers wanted (an old save with two feathers already goes on). The next
+  thing (the cat's crystal ball): the parrot, the witch, the gull or the owl, the witch, the castle.
+- So the chain is now: **... the boat and the rings -> the candy island: the parrot takes the oar, drums, gives it back
+  with its feather -> the baby floats, thinks of the witch -> the witch's try: one wing -> the gull's and the owl's
+  feathers -> the witch's wings -> the castle.**
+- Tests: `tests/t-paper-parrotoar.mjs` and `tests/t-paper-witchtry.mjs` (`ONLY=float|try`), each records its videos.
 
 ## A character to remember on the meadow, the beach and the candy island (Oscar, 2026-11-30)
 
