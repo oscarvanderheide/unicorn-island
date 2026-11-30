@@ -712,6 +712,7 @@ gust.g.userData.live = true; gust.g.visible = false; scene.add(gust.g);
     const m = new THREE.Mesh(geo, mat); m.position.set(-c * 2.3 - (c % 2) * .7, 1.4 + ((c * 7) % 4) * .34, ((c * 5) % 3 - 1) * 1.1 - .6); m.scale.setScalar(.9 + (c % 3) * .2); gust.g.add(m); gust.curls.push(m);
   } }
 function stepWind(dt, stepped) {
+  stepFloaters(dt);
   if (!set.seaAsk) { gust.g.visible = false; gust.t = -1; return; }
   if (gust.t < 0) { if (playing && playing.cinema) return; /* (no gust starts across a story's film: its dark curls drew the eye away) */ gust.next -= dt; if (gust.next > 0) return; gust.t = 0; gust.n++; gust.x = camLook.x - 26; gust.z = camLook.z - 5 + Math.random() * 6; gust.next = 24 + Math.random() * 22; sfx.gust(); }
   if (playing && playing.cinema && gust.t < 5.6) gust.t = 5.6;   // (one on its way when a film starts fades away)
@@ -952,7 +953,7 @@ function goHome() {
     stopPlay(); homeTrip = null; fadeEl.style.transition = 'opacity 1.2s linear'; uni.flapping = false; mama.flapping = false;
     for (const f of [girl, zus, uni, mama]) { f.floatY = undefined; f.lift = 0; f.asleep = false; f.dozing = false; f.poseName = null; f.lean = 0; }
     // a new beginning: the story starts again; what she owns stays
-    quest.stage = 'dream'; gear.wings = false; gear.feathers = []; gear.bits = []; gear.potion = false; gear.metWitch = false; delete gear.parrotOar; delete gear.wingTry; gear.cycle = (gear.cycle || 0) + 1;
+    quest.stage = 'dream'; gear.wings = false; gear.feathers = []; gear.bits = []; gear.potion = false; gear.metWitch = false; delete gear.parrotOar; delete gear.wingTry; delete gear.sawMama; gear.cycle = (gear.cycle || 0) + 1;
     gear.island = false; gear.boat = 'strand';   // (the rainbow island goes down under the sea again, to rise under her boat once more, and the boat is back at the beach: voyage.js, boat.js)
     for (const k of RESET_KEYS) purse.seen.delete(k);   // (the gates on the stair down again, the treasure chests full, the gold heaps whole)
     zus.out = false; showCoins(); writeSave();
@@ -1040,9 +1041,23 @@ const feathers = {
   wants: bird => hatched() && !gear.wings && (bird === 'papegaai' || gear.wingTry || gear.feathers.length >= 2) && !gear.feathers.includes(bird) && !fallen.some(o => o.kind === 'veer-' + bird && !o.gone),   // (the gull's and the owl's only after the witch tried the parrot's and asked for them, Oscar 2026-11-30: folk.js; an old save that has two already goes on)
   drop(bird, x, y, z) { dropFrom('veer-' + bird, new THREE.Vector3(x, heightAt(x, z) ?? 0, z), y, 'leaf'); },
   have: () => [...gear.feathers], all: () => BIRDS.every(b => gear.feathers.includes(b)),
+  /** a big feather let go over her head: it rocks down to her like a real one, left, right, left, right, and is hers when it
+   *  reaches her hands (Oscar, 2026-11-30: the parrot's, "a bit larger and fall like a real father") */
+  floating: () => floaters.length > 0,
+  float(bird, x, y, z) { const f = makeFigure('veer-zweeft-' + bird + floaters.length, THINGS['veer-' + bird]); f.thing = true; f.g.scale.setScalar(2.4); const q = { f, bird, t: 0, x, y, z, tilt: 0 }; f.act = () => { f.setFrame(0); f.tilt = q.tilt; }; floaters.push(q); sfx.flutter(); },
 };
+const floaters = [];
+function stepFloaters(dt) {
+  for (const q of [...floaters]) { q.t += dt; const h = hands0(), sw = Math.sin(q.t * 2.3);
+    // it sways from side to side, tilting into each swing, sinking slowly, and drifts in towards her hands
+    q.y -= dt * (.42 + Math.abs(sw) * .25); q.x += (h.x - q.x) * Math.min(1, dt * .9); q.z += (h.z + .08 - q.z) * Math.min(1, dt * .9);
+    q.f.x = q.x + sw * .55; q.f.z = q.z; q.f.floatY = q.f.y = q.y + (1 - Math.abs(sw)) * .12; q.tilt = -Math.cos(q.t * 2.3) * .55; q.f.face = 1; q.f.g.visible = true;
+    if (q.y <= h.y + .05 || q.t > 9) { floaters.splice(floaters.indexOf(q), 1); scene.remove(q.f.g); q.f.dispose(); figures.splice(figures.indexOf(q.f), 1);
+      if (!gear.feathers.includes(q.bird)) gear.feathers.push(q.bird); girl.hopV = 2; sfx.chime(); confetti(h.x, h.y + .3, h.z, ['#fbf7ee', '#f2c65c', '#bba6ea'], 14, starGeo, 2); showCoins(true); writeSave(); } }
+}
+const hands0 = () => { girl.g.updateMatrixWorld(true); return girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).hold); };
 function takeFeather(o) { if (o.gone) return; removeFallen(o); const bird = o.kind.slice(5); if (!gear.feathers.includes(bird)) gear.feathers.push(bird); sfx.chime(); confetti(o.x, o.y + .4, o.z, ['#fbf7ee', '#f2c65c', '#bba6ea'], 10, starGeo, 1.8); showCoins(true);
-  if (bird === 'papegaai' && !gear.wingTry && !feathers.all() && !uni.away && !playing) featherFloat(); writeSave(); }
+  writeSave(); }   // (no more floating: the parrot's feather simply is hers until the witch sees it. Oscar, 2026-11-30)
 /* the parrot's feather is magic (Oscar, 2026-11-30: "somehow we need to get the idea to go to the witch"): her baby sniffs
    it and floats up off the ground for a moment, wobbling, and plops down on its bottom; then it thinks of the witch, who
    makes magic out of things */
@@ -1608,7 +1623,7 @@ if (savesBtn) { if (ASK.has('set') || TESTING) savesBtn.hidden = true; savesBtn.
    times that are behind her). It plays in a save of its own, so the girls' saves are never touched. A point may do one
    thing more once it is there (`after`: the feast unfolding, the flight home). Text, not pictures: it is for Oscar */
 const FEATHERS3 = ['uil', 'meeuw', 'papegaai'], GATES = ['poort-1', 'poort-2', 'poort-3', 'trap-gezien'];
-const T0 = { potion: true, metWitch: true }, T1 = { ...T0, snorkel: true }, T1b = { ...T1, oars: true }, T2 = { ...T1b, island: true, boat: 'regenboog' }, T3 = { ...T2 }, T4 = { ...T3, wings: true };
+const T0 = { potion: true, metWitch: true }, T1 = { ...T0, snorkel: true }, T1b = { ...T1, oars: true }, T2 = { ...T1b, island: true, boat: 'regenboog', sawMama: true }, T3 = { ...T2 }, T4 = { ...T3, wings: true };
 const BITS3 = ['paddenstoel', 'eikel', 'knoop'];
 const STORY_POINTS = [
   ['The beginning', [
@@ -1630,7 +1645,7 @@ const STORY_POINTS = [
     ['The cave behind the waterfall', { stage: 'baby', gear: T1, at: ['grot', 'start'], seen: ['ei', 'uitgekomen', 'schat'] }],
     ['The beach: the gull and the ice cream', { stage: 'baby', gear: { ...T1b, wingTry: true, feathers: ['papegaai'] }, at: ['strand', 'icecream'], seen: ['ei', 'uitgekomen'] }],   // (the witch has asked for it: wingTry)
     ['The beach: the boat and the seven rings', { stage: 'baby', gear: T1b, at: ['boat'], seen: ['ei', 'uitgekomen'] }],
-    ['Candy island, after the blast', { stage: 'baby', gear: T2, at: ['regenboog', 'tree'], seen: ['ei', 'uitgekomen', 'eiland'] }],
+    ['Candy island, after the blast', { stage: 'baby', gear: { ...T2, sawMama: false }, at: ['regenboog', 'tree'], seen: ['ei', 'uitgekomen', 'eiland'] }],
     ['Candy island: the parrot and the drums', { stage: 'baby', gear: T2, at: ['regenboog', 'drums'], seen: ['ei', 'uitgekomen', 'eiland'] }],
     ["The parrot's feather: to the witch", { stage: 'baby', gear: { ...T2, parrotOar: 'back', feathers: ['papegaai'] }, at: ['bos', 'witch'], seen: ['ei', 'uitgekomen', 'eiland'] }]]],
   ['Wings', [

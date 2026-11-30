@@ -20,6 +20,7 @@
 // checked along its whole length against the ground, the jetty, the boat, the stone and the drums, and lifted clear.
 // Every direction comes from the boat's own oar (ferry().oarAt()), the boat's angle and the jetty's stand/moor pair.
 // Kept in the save as gear.parrotOar: 'taken' (it has the oar, on its rock) or 'back'.
+import { along as curve } from './witchfly.js';
 import { THREE, WATER_Y } from './kit.js';
 import { paperOar } from './boat.js';
 
@@ -173,7 +174,7 @@ export function oarThief(S, parrot, kit, perch) {
       const B = boat(), lies = B && B.state().lies === 'regenboog' && !B.state().mode && !B.state().empty;
       // the moment: the boat lies at the jetty, she is on the island near it and nothing else goes on
       const nearBoat = lies && Math.hypot(girl.x - B.state().boat[0], girl.z - B.state().boat[1]) < 4.2;   // (when she comes near the boat: Oscar)
-      if (!mode && nearBoat && S.gear.oars && !S.gear.parrotOar && S.feathers.wants('papegaai') && S.where() === 'regenboog' && !S.playing()) { calm += dt; if (calm > .25) api.grab(); } else calm = 0;
+      if (!mode && nearBoat && S.gear.oars && S.gear.sawMama && !S.gear.parrotOar && S.feathers.wants('papegaai') && S.where() === 'regenboog' && !S.playing()) { calm += dt; if (calm > .25) api.grab(); } else calm = 0;
       if (!mode) { oar.visible = false; return; }
       t += dt; boatSolid = true; holding = null;
       if (aside) stepUni(dt);
@@ -250,10 +251,17 @@ export function oarThief(S, parrot, kit, perch) {
         boatSolid = false; const k = Math.min(1, t / .9), th = lerp(1.35, 0, smooth(k)), { G, d } = pivot(th); fr = 1 + (Math.floor(t * 10) % 2);
         put(G, d); holdAt(FEET, G); holding = FEET; lookAt(G);
         if (k >= 1) { mode = 'thanks'; t = 0; oar.visible = false; cur = null; B.oarGone(false); B.oarOut(0); S.gear.parrotOar = 'back'; sfx.thud(); sfx.chime(); fly = { from: [f.x, f.y, f.z] };
-          const { s, j } = jetty(); if (S.feathers.wants('papegaai')) setTimeout(() => S.feathers.drop('papegaai', s[0] + j[0] * .7, (S.heightAt(s[0], s[1]) ?? 0) + 1.6, s[1] + j[1] * .7), 300); S.save(); } }   // (its feather, onto the jetty)
-      else if (mode === 'thanks') { const k = Math.min(1, t / .6); fr = 1 + (Math.floor(t * 8) % 2); f.floatY = f.y = fly.from[1] + smooth(k) * .9; if (t > 1.4) { mode = 'home'; t = 0; fly = { from: [f.x, f.y, f.z] }; S.stopPlay(); sfx.flutter(); } }
-      else if (mode === 'home') { const k = Math.min(1, t / 2), e = smooth(k), a = fly.from; stand(lerp(a[0], PERCH[0], e), lerp(a[2], PERCH[1], e), lerp(a[1], PERCH[2], e) + Math.sin(k * Math.PI) * 1.2); f.face = Math.sign(PERCH[0] - a[0]) || 1; fr = 1 + (Math.floor(t * 8) % 2); f.lean = 0;
-        if (k >= 1) { mode = null; fr = 0; f.face = -1; letGo(); } }
+          S.save(); } }   // (its feather comes on the way home, over her head)
+      else if (mode === 'thanks') { const k = Math.min(1, t / .6); fr = 1 + (Math.floor(t * 8) % 2); f.floatY = f.y = fly.from[1] + smooth(k) * .9;
+        if (t > 1.4) { mode = 'home'; t = 0; const top = S.head(); fly = { from: [f.x, f.y, f.z], over: [top.x, top.y + 1.5, top.z + .1], dropped: false }; sfx.flutter(); } }
+      // home to its perch the long way (Oscar, 2026-11-30: "drop the oar at the boat and fly back again and over our heads and
+      // then it drops the feather"): right over her head, where it lets a big feather go, rocking down to her like a real one
+      else if (mode === 'home') { const k = Math.min(1, t / 3.2), e = smooth(k), a = fly.from, o = fly.over, p = curve([[a[0], a[1], a[2]], [o[0] + (a[0] > o[0] ? 1.2 : -1.2), o[1] + .3, o[2]], o, [PERCH[0], PERCH[2], PERCH[1]]], e);
+        film.look = [(p[0] + girl.x) / 2, (p[2] + girl.z) / 2]; film.shot.ly = .9; stand(p[0], p[2], p[1]); const nx = curve([[a[0], a[1], a[2]], [o[0] + (a[0] > o[0] ? 1.2 : -1.2), o[1] + .3, o[2]], o, [PERCH[0], PERCH[2], PERCH[1]]], Math.min(1, e + .02))[0]; if (Math.abs(nx - p[0]) > .002) f.face = Math.sign(nx - p[0]); fr = 1 + (Math.floor(t * 8) % 2); f.lean = 0;
+        if (!fly.dropped && e > .62) { fly.dropped = true; sfx.squawk(); if (S.feathers.wants('papegaai')) S.feathers.float('papegaai', f.x, f.y + .2, f.z); }
+        if (k >= 1) { mode = 'watch'; t = 0; fr = 0; f.face = -1; letGo(); } }
+      else if (mode === 'watch') {   // the camera stays with her while the feather comes down
+        film.look = [girl.x, girl.z]; film.shot.ly = .7; if (!S.feathers.floating() || t > 8) { mode = null; if (S.playing() === film) S.stopPlay(); } }
       sync(); note();
     },
     /** after the third tune: it flies the oar back to the boat, lays it in, and the feather comes (S.gear.parrotOar 'back') */
