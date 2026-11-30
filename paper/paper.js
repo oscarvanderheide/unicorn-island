@@ -1193,6 +1193,7 @@ function wayTo(gx, gz, me = girl) {
     for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
       const a = i + di, b = j + dj, k = key(a, b); if (from.has(k) || Math.abs(a) > R || Math.abs(b) > R) continue;
       const x = x0 + a * step, z = z0 + b * step; if (!free(x, z, h, me)) continue;
+      if (di && dj && Math.abs((heightAt(x, z) ?? h) - h) > .01 && !free(x - di * step / 2, z - dj * step / 2, h, me)) continue;   // (a step across a corner onto another height: the middle of it too, or it jumped a gap she cannot cross)
       from.set(k, [i, j]); hs.set(k, heightAt(x, z)); q.push([a, b]);
       const d = Math.hypot(gx - x, gz - z); if (d < bd) { bd = d; best = [a, b]; }
     }
@@ -1200,8 +1201,12 @@ function wayTo(gx, gz, me = girl) {
   const pts = []; for (let c = best; c; c = from.get(key(c[0], c[1]))) pts.push([x0 + c[0] * step, z0 + c[1] * step]); pts.reverse();
   if (bd < step && clearWay(pts[pts.length - 1][0], pts[pts.length - 1][1], gx, gz, me)) pts.push([gx, gz]);
   // cut the corners: from each point on, go straight to the furthest one she can walk to in a line
+  // (only where a band a little wider than a line is clear: a corner cut that grazes a drop let her slip off the line onto the
+  //  wrong side of it, and on the meadow's mountain she stood stuck at a tier's edge above the steps down)
+  const wide = (a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l * .1, nz = dx / l * .1;
+    return clearWay(a[0], a[1], b[0], b[1], me) && clearWay(a[0] + nx, a[1] + nz, b[0] + nx, b[1] + nz, me) && clearWay(a[0] - nx, a[1] - nz, b[0] - nx, b[1] - nz, me); };
   const out = []; let at = 0;
-  while (at < pts.length - 1) { let next = at + 1; for (let k = pts.length - 1; k > at + 1; k--) if (clearWay(pts[at][0], pts[at][1], pts[k][0], pts[k][1], me)) { next = k; break; } out.push(pts[next]); at = next; }
+  while (at < pts.length - 1) { let next = at + 1; for (let k = Math.min(pts.length - 1, at + 24); k > at + 1; k--) if (wide(pts[at], pts[k])) { next = k; break; } out.push(pts[next]); at = next; }
   pathStat.n++; pathStat.ms = performance.now() - t0;
   return out;
 }
@@ -1796,7 +1801,14 @@ function frame(now) {
   if (il > 0) {
     const mx = ix / il * speed * dt, mz = iz / il * speed * dt;
     if (flight.on) { girl.x += mx; girl.z += mz; { const l = Math.hypot(mx, mz) || 1; girl.dirX += (mx / l - girl.dirX) * .25; girl.dirZ += (mz / l - girl.dirZ) * .25; } girl.walking = true; }   // in the air nothing is in the way
-    else if (move(girl, mx, mz)) girl.walking = true; else if (target && !hold) { const q = target; target = null; if (q.then && Math.hypot(q.x - girl.x, q.z - girl.z) < q.near) q.then(); }
+    else if (move(girl, mx, mz)) girl.walking = true;
+    else if (target && !hold) {
+      // blocked on her way: look again from right where she stands (a corner counts as reached a little short of it, and the
+      // straight line on from there can run into a drop: coming down the meadow's mountain she stood stuck at a tier's edge,
+      // Oscar: "getting down from the mountian is hard"). Only when that finds nothing does she give up
+      const q = target, gx = q.gx ?? q.x, gz = q.gz ?? q.z; target = null;
+      if (q.again && Math.hypot(gx - girl.x, gz - girl.z) > .3) { const more = goTo(gx, gz, { then: q.then, near: q.near }); more.again = q.again - 1; if (more.way.length) target = more; }
+      if (!target && q.then && Math.hypot(q.x - girl.x, q.z - girl.z) < q.near) q.then(); }
     { const [sx] = toScreen(ix, iz); if (Math.abs(sx) > .2 * il) girl.face = Math.sign(sx); }
   }
   // the unicorn walks after her (or carries her)
