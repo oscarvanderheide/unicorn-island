@@ -64,14 +64,36 @@ function wishOf(thing, who, frame, k = 1) {
   } };
 }
 
+/** the moment a thing for the witch is given (Oscar, 2026-11-30: "it should hand us the special acorn in like a short movie
+ *  setting with fanfare ... same for the button and the mushroom"): the film bars slide in, the camera comes close, the thing
+ *  rises from who gives it and floats in an arc over to her, turning and sparkling; she holds it up high over her head, a
+ *  fanfare and a burst of stars; a moment so, and then it flies to her row. Made once per place: `give(x, y, z)` from there */
+export function giftFilm(S, kind) {
+  const { girl, sfx } = S, f = S.figure('gift-' + kind, BITS[kind]); f.thing = true; f.g.visible = false; f.g.scale.setScalar({ paddenstoel: 1.5, eikel: 2.6, knoop: 2.8 }[kind] || 2);
+  let t = -1, from = null, gave = 0; const UP = 1.35, HOLD = 4.1;
+  const toy = { cinema: true, look: [0, 0], rate: 1.3, shot: { span: 5.2, tall: 4, rise: .14, riseTall: .24, ly: .95, fx: 1, fz: 1, lag: 1, dof: .9, range: 2.2 }, step(dt) {
+    t += dt; const h = S.head(), top = [h.x, h.y + .14, h.z + .06]; toy.look = [girl.x, girl.z]; girl.walking = false;
+    if (t < UP) {   // up out of the giver's paws, and over to her in an arc
+      const k = t / UP, e = k * k * (3 - 2 * k); f.x = from[0] + (top[0] - from[0]) * e; f.z = from[2] + (top[2] - from[2]) * e; f.floatY = f.y = from[1] + (top[1] - from[1]) * e + Math.sin(k * Math.PI) * .75; f.tilt = Math.sin(t * 12) * .35 * (1 - k);
+      if (Math.floor(t * 8) !== Math.floor((t - dt) * 8)) S.confetti(f.x, f.y + .1, f.z, ['#fff3c4', '#fbf5ea'], 2, S.starGeo, .6);
+      girl.view = 'front'; return; }
+    if (t - dt < UP) { girl.poseName = 'up'; girl.view = 'front'; girl.hopV = 2.4; sfx.song('fanfare', 'trumpet'); S.confetti(top[0], top[1] + .2, top[2], ['#f2c65c', '#fbf5ea', '#f4a6c4', '#9ed9cf'], 22, S.starGeo, 2.4); }
+    if (t < HOLD) { girl.poseName = 'up'; girl.view = 'front'; f.x = top[0]; f.z = top[2]; f.floatY = f.y = top[1] + Math.sin(t * 4) * .04; f.tilt = Math.sin(t * 3) * .08;   // up high, over her head
+      if (Math.floor(t * 2.5) !== Math.floor((t - dt) * 2.5)) S.confetti(f.x, f.y + .15, f.z, ['#fff3c4', '#f2c65c'], 3, S.starGeo, .9); return; }
+    t = -1; gave++; f.g.visible = false; f.floatY = undefined; girl.poseName = null; S.stopPlay(); S.bits.add(kind, top[0], top[1], top[2]);
+  } };
+  return { f, busy: () => t >= 0, state: () => ({ gave, on: t >= 0 }), give(x, y, z) {
+    if (t >= 0) return; if (S.playing()) S.stopPlay(); from = [x, y, z]; t = 0; f.x = x; f.z = z; f.floatY = f.y = y; f.tilt = 0; f.g.visible = true; girl.face = Math.sign(x - girl.x) || 1; S.play(toy); sfx.chime(); } };
+}
+
 /** the red mushroom: the boar piglets root it up (`pigs`: critters.js boars). Once the witch wants it, a tap on a piglet and
  *  she walks over; all three root with their snouts in the earth, the earth flies, and pop! up comes the red mushroom with
  *  white dots; it stands a moment and flies to her row. Before that a tap on them is their own squeal and run. One a round */
 export function mushroom(S, pigs) {
-  const { girl, sfx } = S, f = S.figure('paddenstoel', BITS.paddenstoel), lead = pigs.f; f.g.visible = false; f.thing = true; f.g.scale.setScalar(1.7);
+  const { girl, sfx } = S, f = S.figure('paddenstoel', BITS.paddenstoel), lead = pigs.f, film = giftFilm(S, 'paddenstoel'); f.g.visible = false; f.thing = true; f.g.scale.setScalar(1.7);
   const own = lead.onTap; let t = -1, dug = 0;
   const dig = () => {
-    if (t >= 0 || S.playing()) return;
+    if (t >= 0 || S.playing() || film.busy()) return;
     if (!S.bits.wants('paddenstoel')) { if (own) own(); return; }
     S.walkThen(lead.x + 1.35, lead.z + .45, () => { if (!S.bits.wants('paddenstoel')) return; girl.face = -1; t = 0; sfx.oink(); }, 1.0);
   };
@@ -83,44 +105,40 @@ export function mushroom(S, pigs) {
     const nx = lead.x + .62, nz = lead.z + .12;
     if (t < 1.9 && Math.floor(t * 3.5) !== Math.floor((t - dt) * 3.5)) { S.confetti(nx, (lead.y || 0) + .12, nz, ['#8d6a48', '#a98f6f', '#7a5a3e'], 5, undefined, 1.4); sfx.rustle(); }
     if (t >= 1.9 && t - dt < 1.9) { f.x = nx; f.z = nz; f.y = S.heightAt(nx, nz) ?? 0; f.g.visible = true; f.hopV = 3.4; sfx.boing ? sfx.boing() : sfx.hop(); sfx.oink(); for (const p of pigs.figs) p.hopV = 2.2; S.confetti(nx, f.y + .3, nz, ['#e8524f', '#fff8ee', '#8d6a48'], 12, S.starGeo, 2); }
-    if (t >= 3.1) { t = -1; dug++; f.g.visible = false; S.bits.add('paddenstoel', f.x, (f.y || 0) + .5, f.z); }
+    if (t >= 2.8) { t = -1; dug++; f.g.visible = false; film.give(f.x, (f.y || 0) + .3, f.z); }   // (and it is hers, in a little film)
   } };
 }
 
-/** the squirrel's store in the treehouse: a little wooden crate of acorns in a corner, the squirrel sitting on its edge.
- *  A tap (once the witch wants it): the squirrel rummages, holds up the tiniest acorn, and it flies to her row */
-export function acornStore(S, x, z, squirrelSpec) {
-  const { girl, sfx } = S, g = new THREE.Group(); g.position.set(x, 0, z); S.root.add(g);
-  const wood = paper('#a97a4e'), wood2 = paper('#8d6a48');
-  const add = (w, h, d, m, px, py, pz) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(px, py, pz); b.castShadow = b.receiveShadow = true; g.add(b); return b; };
-  add(.62, .06, .42, wood2, 0, .03, 0); add(.62, .26, .04, wood, 0, .16, .19); add(.62, .26, .04, wood, 0, .16, -.19); add(.04, .26, .42, wood, -.29, .16, 0); add(.04, .26, .42, wood, .29, .16, 0);
-  const nut = paper('#b9874f'), cap = paper('#7a5636');
-  for (let i = 0; i < 9; i++) { const a = new THREE.Group(); a.position.set(-.2 + (i % 3) * .2 + (i > 5 ? .05 : 0), .26 + Math.floor(i / 3) * .03, -.1 + Math.floor(i / 3) * .1); const n = new THREE.Mesh(new THREE.SphereGeometry(.055, 8, 6), nut); n.scale.y = 1.25; a.add(n); const c = new THREE.Mesh(new THREE.SphereGeometry(.058, 8, 5, 0, 6.283, 0, 1.4), cap); c.position.y = .03; a.add(c); g.add(a); }
-  S.glue(g); S.solid({ x, z, r: .4 });
-  const sq = S.figure('eekhoorn-huis', squirrelSpec); [sq.x, sq.z] = S.at([x + .36, z + .05]); sq.floatY = sq.y = .2; sq.face = -1;
+/** the squirrel in the treehouse, sitting up on the lookout's rail with its acorn (Oscar, 2026-11-30: the crate of acorns it
+ *  sat in front of was annoying). A tap: before the witch wants it, a hop and a peep; once she does, she walks over, the
+ *  squirrel turns its acorn round in its paws, and gives her the tiniest one, in a little film (giftFilm). `x, z`: the set's
+ *  measure, `y` how high it sits */
+export function acornStore(S, x, z, squirrelSpec, y = 0) {
+  const { girl, sfx } = S, film = giftFilm(S, 'eikel');
+  const sq = S.figure('eekhoorn-huis', squirrelSpec); [sq.x, sq.z] = S.at([x, z]); sq.floatY = sq.y = y; sq.face = -1;
   let busy = -1, given = 0;
   const ask = () => {
-    if (S.playing() || busy >= 0) return;
+    if (S.playing() || busy >= 0 || film.busy()) return;
     if (!S.bits.wants('eikel')) { sq.hopV = 1.8; sfx.peep(); return; }
-    const [wx, wz] = S.at([x, z]); S.walkThen(wx - .7, wz + .6, () => { girl.face = 1; busy = 0; sfx.rustle(); }, .9);
+    const [wx, wz] = S.at([x, z]); S.walkThen(wx - .55, wz + .9, () => { girl.face = 1; girl.view = 'back'; busy = 0; sfx.rustle(); }, .5);
   };
-  S.tap(g, ask, 'voorraad'); sq.onTap = ask;
-  return { state: () => ({ given, busy: busy >= 0 }), step({ dt }) {
-    if (busy < 0) { sq.tilt = 0; return; } busy += dt;
-    sq.tilt = busy < 1.2 ? Math.sin(busy * 22) * .12 : 0;   // rummaging in the acorns
-    if (busy >= 1.2 && busy - dt < 1.2) { sq.hopV = 2.6; sfx.hello(); }
-    if (busy >= 1.7) { busy = -1; given++; S.bits.add('eikel', sq.x, (sq.y || 0) + .6, sq.z); }
+  sq.onTap = ask;
+  return { state: () => ({ given, busy: busy >= 0 || film.busy() }), step({ dt }) {
+    if (busy < 0) { sq.tilt = 0; sq.floatY = sq.y = y; return; } busy += dt;
+    sq.tilt = busy < 1.0 ? Math.sin(busy * 22) * .12 : 0;   // turning it round in its paws
+    if (busy >= 1.0 && busy - dt < 1.0) { sq.hopV = 2.6; sfx.hello(); }
+    if (busy >= 1.4) { busy = -1; given++; film.give(sq.x, y + .35, sq.z + .05); }
   } };
 }
 
 /** grandma gives her smallest button: wraps grandma's tap (folk.js). Once the witch wants it, a tap on her and she holds one
  *  up out of her knitting basket, and it flies to her row */
 export function buttonFrom(S, oma) {
-  const own = oma.f.onTap; let t = -1;
+  const own = oma.f.onTap, film = giftFilm(S, 'knoop'); let t = -1;
   oma.f.onTap = () => {
-    if (t >= 0) return;
+    if (t >= 0 || film.busy()) return;
     if (!S.bits.wants('knoop')) { if (own) own(); return; }
     S.walkThen(oma.f.x - .9, oma.f.z + .5, () => { S.girl.face = 1; t = 0; S.sfx.rustle(); }, 1.0);
   };
-  return { step({ dt }) { if (t < 0) return; t += dt; if (t > .5 && t - dt <= .5) { oma.f.hopV = 1.6; S.sfx.hello(); } if (t > 1.3) { t = -1; S.bits.add('knoop', oma.f.x, (oma.f.y || 0) + 1.0, oma.f.z); } } };
+  return { step({ dt }) { if (t < 0) return; t += dt; if (t > .5 && t - dt <= .5) { oma.f.hopV = 1.6; S.sfx.hello(); } if (t > 1.3) { t = -1; film.give(oma.f.x + .15, (oma.f.y || 0) + .9, oma.f.z + .05); } } };
 }
