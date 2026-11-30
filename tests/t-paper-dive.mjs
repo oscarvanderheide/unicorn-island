@@ -47,9 +47,8 @@ export default async function (t) {
     await clickOn('duikschelp'); await t.sleep(600); ok((await toy('duikschelp')).open, 'the clam opens on a pearl'); await t.shot('tmp-shots/dv-11-clam-land.png');
     await clickOn('roeispaan1'); await t.sleep(1500); ok((await toy('duik')).held === 0, 'the crab sits on the first oar');
     await clickOn('duikkrab'); ok(await until(`__p.toy('duikkrab').mode !== 'on'`, 4), 'a tap on the crab: it scuttles off'); await t.sleep(1500);
-    await clickOn('roeispaan1'); ok(await until(`__p.toy('duik').held === 1`, 10), 'she swims down and takes the first oar: ' + JSON.stringify(await toy('duik'))); await t.shot('tmp-shots/dv-8-oar1-land.png');
+    await clickOn('roeispaan1'); ok(await until(`__p.toy('duik').held === 1 && __p.gear().oars`, 10), 'she swims down and takes the oar (the boat has one): ' + JSON.stringify(await toy('duik'))); await t.shot('tmp-shots/dv-8-oar1-land.png');
     await clickOn('duikrog'); ok(await until(`__p.toy('duikrog').mode !== 'on'`, 4), 'a tap on the ray: it glides away'); await t.sleep(1200); await t.shot('tmp-shots/dv-9-ray-land.png');
-    await clickOn('roeispaan2'); ok(await until(`__p.toy('duik').held === 2 && __p.gear().oars`, 12), 'and the second: the oars are hers'); await t.sleep(600); await t.shot('tmp-shots/dv-10-both-land.png');
     await t.sleep(1500); await t.shot('tmp-shots/dv-10b-way-up-land.png');
     // swim up: a tap up in the air above the water
     { const [sx, sy] = await t.ev(`__p.point(...(() => { const i = __p.info(); return [i.girl[0], 4.6, i.girl[1]]; })())`); await t.click(sx, Math.max(30, sy));
@@ -85,7 +84,7 @@ export default async function (t) {
   if (!only || only === 'pad') {
     await point('The dive under the pier: the oars'); await t.sleep(1500);
     const x = async n => { for (let i = 0; i < n; i++) { await t.send('Input.dispatchKeyEvent', { type: 'keyDown', key: ' ', code: 'Space', windowsVirtualKeyCode: 32 }); await t.send('Input.dispatchKeyEvent', { type: 'keyUp', key: ' ', code: 'Space', windowsVirtualKeyCode: 32 }); await t.sleep(1900); } };   // (the space bar is ✕ while she plays)
-    await x(4); ok(await until(`__p.toy('duik').held === 2`, 6), 'with ✕ alone: the crab, an oar, the ray, the other oar: ' + JSON.stringify(await toy('duik')));
+    await x(2); ok(await until(`__p.toy('duik').held === 1`, 6), 'with ✕ alone: the crab, then the oar: ' + JSON.stringify(await toy('duik')));
     await t.ev('__p.evening(true)'); await t.sleep(1500); await t.shot('tmp-shots/dv-15-night-land.png');
     await x(1); ok(await until(`__p.info().set === 'strand'`, 10), 'and ✕ once more: up and out');
     console.log('errors', JSON.stringify(errs()));

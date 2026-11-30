@@ -373,6 +373,24 @@ proposed secrets for the waterfall cave lame, and asked for a side view when div
 - Not done yet: the snorkel's other dives (the village pond: the fisherman's lost boot), the otter showing the way under
   the waterfall, the cave's secret. Test: `tests/t-paper-dive.mjs` (`ONLY=gap|snorkel|dive|owl|hint`).
 
+## The parrot takes the oar (Oscar, 2026-11-30)
+
+He did not like the feather quest: all three feathers could be found at once after the hatching, nothing kept her on the
+candy island, and the witch only came in at the end. The plan he liked: something starts on the candy island and she
+cannot leave till she has it; the feather there makes her think of the witch; the witch tries it, shows one feather is not
+enough, and sends her for the gull's and the owl's. Built so far, as a prototype he approved ("the stealing the oar part
+is awesome"):
+- **The boat is cut from card and has one oar** (`boat.js`): painted card sides with white cut edges, the bow swept up, a
+  floor and two seats; she rows with one oar on her side. Under the pier there is one oar too, under the crab (`set-duik.js`).
+- **The grab** (`parrotoar.js`): when she comes near the boat at the candy island's jetty while the parrot's feather is
+  wanted, the camera goes to the boat: the parrot tugs the oar out, tumbles over backwards, and drags it (it is twice its
+  size) walking backwards to the candy drums, now by the jetty.
+- **The drums**: it plays them with the oar held by its end, swung up over its head and slammed on the drum two along. She
+  plays a tune, it bonks it back; after the third it drags the oar to the boat, shoves it in, and its feather drifts down.
+  Till then a tap on the boat makes her think of the parrot (`gear.parrotOar`, cleared each round).
+- Still to do: the feather pointing to the witch, the witch's film with one little wing, and the gull's and owl's feathers
+  only after that. Test: `tests/t-paper-parrotoar.mjs` (records it as a video).
+
 ## A character to remember on the meadow, the beach and the candy island (Oscar, 2026-11-30)
 
 Oscar: "i think meadow needs a memorable characters to interact with. so do beach and cnady island ... not necessarily for

@@ -138,7 +138,7 @@ export default {
       toys: { gombeer: gummy, opkomst: { state: () => ({ risen, rising: rising >= 0, rises }), rise: () => S.shared.island.rise() }, ...live, ...folk, trommels: drumKit, papegaairiem: thief, boom: fruitTree, regenboog: bow, verf: pots, paddenstoel: shrooms[2], bos: bunch, gras: grass, ...Object.fromEntries(Object.entries(games).map(([k, h]) => ['huisje-' + k, h])) },
       shots: [
         { name: 'brug-regenboog', zone: [BR.x0 + .9, -1.5, BR.x1 - .2, 1.5], span: 26, tall: 13, rise: .42, dof: .7, range: 2.2, play: false },
-        { name: 'trommels', zone: [DRUMS[0] - 2.4, DRUMS[1] - 1.6, DRUMS[0] + 3.4, DRUMS[1] + 2.4], span: 7.5, tall: 4.6, rise: .24, dof: .6, range: 2.6 },   // by the drums: close, so the parrot and its oar read
+        { name: 'trommels', zone: [DRUMS[0] - 2.6, DRUMS[1] - 1.6, DRUMS[0] + 3.4, DRUMS[1] + 2.6], ax: DRUMS[0] + .2, az: DRUMS[1], fx: .4, fz: .45, lag: .8, span: 6.2, tall: 4.2, rise: .2, min: 4, dof: .6, range: 2.4 },   // by the drums: close, so the parrot and its oar read
         { name: 'boog', zone: [-6.72, -7.56, 6.72, -1.68], span: 17, tall: 10, rise: .3 },   // by the rainbow: far enough back to see the whole arch
         { name: 'regenboog', span: 15, tall: 8.5, rise: .32 },
       ],

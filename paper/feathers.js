@@ -73,11 +73,11 @@ export function drums(S, x, y, z, parrot) {
     if (hers) { if (play) return; tune.push(i); if (tune.length > 6) tune.shift(); quiet = 0; p.face = Math.sign(d.g.position.x - p.x) || p.face; }
   }
   const at = () => list.map(d => { const v = new THREE.Vector3(); d.g.getWorldPosition(v); return [v.x, v.y - (d.g.position.y - y) + .44, v.z]; });
-  const kit = { player: null, at, hit: i => hit(i, false), hitQuiet: i => { list[i].hop = 1; }, listening: () => tune.length > 0,
+  const kit = { player: null, at, hit: i => hit(i, false), hitQuiet: i => { list[i].hop = 1; }, whack: i => { hit(i, false); list[i].big = 1; }, listening: () => tune.length > 0,   // (whack: the parrot's oar, a much bigger squash: parrotoar.js)
     state: () => ({ tune: [...tune], copies, playing: !!play, plays, at: at() }), step({ dt }) {
     if ((S.gear.cycle || 0) !== cycle) { cycle = S.gear.cycle || 0; copies = 0; }   // (a new story round)
     if (hint >= 0) { const was = hint; hint += dt; for (let i = 0; i < 4; i++) if (was < .7 + i * .35 && hint >= .7 + i * .35) hit(i, false); if (hint > 2.4) hint = -1; }
-    for (const d of list) { d.glow = Math.max(0, d.glow - dt * 2.4); d.skin.material.emissiveIntensity = d.glow * .9; d.hop = Math.max(0, d.hop - dt * 4); d.g.position.y = y + Math.sin(d.hop * Math.PI) * .06; d.g.scale.set(1 + d.hop * .06, 1 - d.hop * .08, 1 + d.hop * .06); }
+    for (const d of list) { d.glow = Math.max(0, d.glow - dt * 2.4); d.skin.material.emissiveIntensity = d.glow * .9; d.hop = Math.max(0, d.hop - dt * 4); d.big = Math.max(0, (d.big || 0) - dt * 3.2); const b = Math.sin(d.big * Math.PI * 2.5) * d.big; d.g.position.y = y + Math.sin(d.hop * Math.PI) * .06; d.g.scale.set(1 + d.hop * .06 + b * .14, 1 - d.hop * .08 - b * .22, 1 + d.hop * .06 + b * .14); }
     // she stops: the parrot plays it back, note by note, bobbing and squawking (or, with the oar, bonks it back: parrotoar.js)
     if (kit.player && kit.player.active()) { if (tune.length && !kit.player.busy()) { quiet += dt; if (quiet > 1.3) { const notes = [...tune]; tune = []; plays++; kit.player.copy(notes, () => { copies++; if (copies >= 3 && kit.player.giveBack) kit.player.giveBack(); }); } } return; }
     if (tune.length && !play) { quiet += dt; if (quiet > 1.3) { play = { notes: [...tune], k: 0, t: 0 }; tune = []; plays++; p.hopV = 1.6; sfx.squawk ? sfx.squawk() : sfx.peep(); } }

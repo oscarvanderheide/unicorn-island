@@ -1,12 +1,13 @@
 // Under the pier, seen from the side (Oscar, 2026-11-29: "when diving with the snorkle do we get a sideview or someting?").
 // With the flippers and the snorkel from the beach's treasure she swims onto the ring of bubbles by the pier's head, and
 // she is down here: a cut-paper sea seen from the side, layer behind layer, the pier's posts going down into the sand, light
-// coming down from the surface. The boat's two oars lie on the bottom (the story: the boat has none, so it cannot go).
+// coming down from the surface. The boat's oar lies on the bottom (the story: the boat has none, so it cannot go).
 //   swimming     the stick, the arrows, or a finger beside her: she swims that way, up and down too, lying along the water
 //                with her mask on; her baby unicorn paddles after her. Up at the surface, pushing up: back to the beach
-//   the crab     sits on the first oar and will not move until it is tapped: claws up, and it scuttles off
-//   the ray      lies flat on the second oar in the sand; a tap and it lifts off in a puff of sand and glides away
-//   the oars     a tap on a free one: she swims to it and takes it. With both: they shine, and the boat can go
+//   the crab     sits on the oar and will not move until it is tapped: claws up, and it scuttles off (the boat has one
+//                oar now, Oscar 2026-11-30)
+//   the ray      lies flat in the sand; a tap and it lifts off in a puff of sand and glides away
+//   the oar      a tap on it once the crab is off: she swims to it and takes it. It shines, and the boat can go
 //   for fun      a school of fish (a tap: they dart apart, and come together again), seaweed that sways harder at a tap,
 //                a clam that opens on a pearl (a coin, once)
 import { THREE, paper, card, edgeMat } from './kit.js';
@@ -83,7 +84,7 @@ export default {
 
     /* ---------------- the oars, the crab on one, the ray on the other ---------------- */
     const oar = () => { const g = new THREE.Group(); g.add(card(rect(-.75, -.025, .45, .025), .04, P3('#c79a66'), edgeMat)); g.add(card([[.45, -.07], [.82, -.08], [.86, 0], [.82, .08], [.45, .07]], .03, P3('#e98f8f'), edgeMat)); g.userData.live = true; root.add(g); const hit = new THREE.Mesh(new THREE.BoxGeometry(1.8, .55, .6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hit.position.set(.05, 0, -.36); g.add(hit); g.userData.hit = hit; return g; };   // (a finger's worth round the thin oar: an invisible box to tap)
-    const oars = [{ g: oar(), x: 1.4, y: .34, a: .06, held: false }, { g: oar(), x: 5.0, y: .3, a: -.08, held: false }];
+    const oars = [{ g: oar(), x: 1.4, y: .34, a: .06, held: false }];
     oars.forEach(o => { o.g.position.set(o.x, o.y, .3); o.g.rotation.z = o.a; });
     const crab = S.figure('krab-duik', ANIMALS2.krab), [cwx] = S.at([1.25, 0]); crab.x = cwx; crab.z = oz + .32; crab.floatY = crab.y = .36; crab.setFrame(0);
     const ray = S.figure('rog-duik', ROG); ray.x = ox + 5.0; ray.z = oz + .36; ray.floatY = ray.y = .2; ray.face = -1;
@@ -92,8 +93,8 @@ export default {
     crab.onTap = () => { if (crabMode !== 'on') { crab.hopV = 1.6; sfx.click(); return; } crabMode = 'off'; crabT = 0; crab.hopV = 2.2; sfx.click(); };
     ray.onTap = () => { if (rayMode !== 'on') return; rayMode = 'off'; rayT = 0; sfx.whoosh(); S.confetti(ray.x, .4, ray.z, ['#ecd3a0', '#d9bc85', '#f7ecd0'], 16, undefined, 1.8); };
     clam.onTap = () => { if (clamT > 0) return; clamT = 2.6; clam.setFrame(1); sfx.chime(); if (!S.coins.had('parel-duik')) { S.coins.had('parel-duik', true); pearls++; S.coins.earn(clam.x, .6, clam.z); } };
-    const free = i => i === 0 ? crabMode !== 'on' : rayMode !== 'on';
-    oars.forEach((o, i) => S.tap(o.g, () => { if (o.held || S.gear.oars) return; if (!free(i)) { const who = i ? ray : crab; who.hopV = 1.4; sfx.click(); return; } goal = { x: o.x, h: .7, then: () => take(i) }; }, 'roeispaan' + (i + 1)));
+    const free = () => crabMode !== 'on';
+    oars.forEach((o, i) => S.tap(o.g, () => { if (o.held || S.gear.oars) return; if (!free(i)) { crab.hopV = 1.4; sfx.click(); return; } goal = { x: o.x, h: .7, then: () => take(i) }; }, 'roeispaan' + (i + 1)));
 
     /* ---------------- the fish ---------------- */
     const school = [...Array(6)].map((_, i) => { const f = S.figure('vis-duik' + i, FISH[i % 3]); f.thing = false; f.z = oz - .8 + (i % 3) * .12; return { f, dx: (i % 3 - 1) * .5, dy: (Math.floor(i / 3) - .5) * .35 + (i % 2) * .08, ph: i * 1.3, sx: 0, sy: 0, vx: 0, vy: 0 }; });
@@ -111,7 +112,7 @@ export default {
     const lamp = S.lamp(0, '#e8f6ff', 14, 1.1); lamp.position.set(0, SURF + .5, 1.5);   // (down here it is light at night too)
     const take = i => { const o = oars[i]; if (o.held) return; o.held = true; held++; mine.delete(o.g);   // (in her hands it takes no finger: a finger above her steers her up)
       sfx.hello(); S.confetti(W(o.x), o.y + .3, oz + .3, ['#fbf7ee', '#f2c65c'], 8, S.starGeo, 1.6);
-      if (held === 2 && !S.gear.oars) { S.gear.oars = true; done = true; upX = Math.max(X0 + 1.5, Math.min(X1 - 1.5, x - 1.4)); shine = 2.4; sfx.chime(); S.coins.reward('roeispanen', girl.x, girl.lift + 1.0, girl.z); } };
+      if (held === oars.length && !S.gear.oars) { S.gear.oars = true; done = true; upX = Math.max(X0 + 1.5, Math.min(X1 - 1.5, x - 1.4)); shine = 2.4; sfx.chime(); S.coins.reward('roeispanen', girl.x, girl.lift + 1.0, girl.z); } };
     const toy = { mask: true, look: [ox, oz], shot: SHOT, rate: 1.4, lets: o => { for (let p = o; p; p = p.parent) if (mine.has(p)) return true; return false; }, step(dt, inp) {   // (only the crab, the ray, the oars and the clam take a finger: anywhere else it steers her)
       intro = Math.max(0, intro - dt); clock += dt;
       if (inp.act && !intro) {   // ✕ on the controller (or a tap on her): the nearest thing down here that waits for her
@@ -175,7 +176,7 @@ export default {
       },
       toys: { duik: { state: () => ({ x, h, held, oars: !!S.gear.oars, down, dives, playing: S.playing() === toy, crab: crabMode, ray: rayMode, pearls }) }, duikkrab: { f: crab, state: () => ({ mode: crabMode }) }, duikrog: { f: ray, state: () => ({ mode: rayMode }) }, duikschelp: { f: clam, state: () => ({ open: clamT > 0, pearls }) } },
       shots: [SHOT],
-      spots: { duikkrab: [1.25, .46, .32], duikrog: [5.0, .3, .36], roeispaan1: [1.0, .34, .3], roeispaan2: [4.4, .3, .3], duikschelp: [-3.5, .2, .5] },
+      spots: { duikkrab: [1.25, .46, .32], duikrog: [5.0, .3, .36], roeispaan1: [1.0, .34, .3], duikschelp: [-3.5, .2, .5] },
       places: { start: [0, 0] },
     };
   },

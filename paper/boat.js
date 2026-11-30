@@ -14,26 +14,60 @@
 //                oars under the waves. With them found, they lie in the boat and it goes
 //   the band     after the last ring, on the way to the sunk island: only onwards, east, in a band, while the sea rumbles (voyage.js)
 // The boat belongs to no island (S.world): it is on the water between them, and never put away with one.
-import { THREE, paper, WATER_Y } from './kit.js';
+import { THREE, paper, slab, card, whiteEdge, edgeMat, uvGen, paperBump, WATER_Y } from './kit.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
 import { ANIMALS2 } from './animals2.js';
 
 const m3 = (geo, col) => { const m = new THREE.Mesh(geo, paper(col)); m.castShadow = m.receiveShadow = true; return m; };
 const SPEED = 3.4, TURN = 2.4, DOCK = 2.8;
+// the hull's paint: blue planks with darker seams, a cream band along the top with little pink dots, as if painted on card
+const HULL = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 160; const x = c.getContext('2d');
+  x.fillStyle = '#8fc3e0'; x.fillRect(0, 0, 512, 160);
+  x.strokeStyle = '#6ea3c4'; x.lineWidth = 3; for (const y of [62, 92, 122]) { x.beginPath(); x.moveTo(0, y); for (let i = 0; i <= 16; i++) x.lineTo(i * 32, y + Math.sin(i * 1.7 + y) * 1.2); x.stroke(); }
+  x.fillStyle = '#fbf5ea'; x.fillRect(0, 0, 512, 34); x.fillStyle = '#5f8fb0'; x.fillRect(0, 34, 512, 4);
+  x.fillStyle = '#f4a6c4'; for (let i = 0; i < 12; i++) { x.beginPath(); x.arc(22 + i * 42, 17, 5, 0, Math.PI * 2); x.fill(); }
+  x.strokeStyle = 'rgba(40,60,90,.25)'; x.lineWidth = 2; x.setLineDash([6, 7]); x.beginPath(); x.moveTo(0, 46); x.lineTo(512, 46); x.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return new THREE.MeshStandardMaterial({ map: t, roughness: .9, bumpMap: paperBump, bumpScale: .6 }); })();
+/** a piece of card with a picture on both faces, stretched over its outline (the picture's top at the card's top) */
+function paintedCard(pts, t, mat, edge) {
+  const x0 = Math.min(...pts.map(p => p[0])), side = uvGen(t);
+  const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a, b))), { depth: t, bevelEnabled: false, curveSegments: 4,
+    UVGenerator: { generateTopUV: (gg, v, a, b, c2) => [a, b, c2].map(i => new THREE.Vector2((v[i * 3] - x0) / 1.2, (v[i * 3 + 1] + .18) / .62)), generateSideWallUV: side.generateSideWallUV } });
+  geo.translate(0, 0, -t / 2); const m = new THREE.Mesh(geo, [mat, edge]); m.castShadow = m.receiveShadow = true; return m;
+}
+/** the boat's oar, cut from card and lying flat: the handle's end at +.6, the blade's middle at -.62 (the parrot drags it: parrotoar.js) */
+export function paperOar() {
+  const o = new THREE.Group(), flat = m => { m.rotation.x = -Math.PI / 2; o.add(m); return m; };
+  flat(card([[-.47, -.028], [.6, -.028], [.6, .028], [-.47, .028]], .035, paper('#c79a66'), edgeMat));
+  flat(card([[-.47, -.05], [-.8, -.085], [-.86, 0], [-.8, .085], [-.47, .05]], .03, paper('#e98f8f'), whiteEdge));
+  flat(card([[.48, -.04], [.62, -.04], [.62, .04], [.48, .04]], .045, paper('#8d6a48'), edgeMat)).position.y = .005;   // (the grip)
+  return o;
+}
+
 
 /** `ends0`: the beach's and the rainbow island's jetties in the world's measure, each { name, stand: [x, z] where she gets in
  *  and out, moor: [x, z] where the boat lies }; the other islands' come from S.shared.jetties (jetty.js), when they are built */
 export function ferry(S, ends0) {
   const { girl, uni, sfx } = S, g = new THREE.Group(); S.world(g);
-  const hull = [[-1.0, 0], [-.7, .34], [.55, .36], [1.05, 0], [.55, -.36], [-.7, -.34]].map(([px, pz]) => new THREE.Vector2(px, pz)), sh = new THREE.Shape(hull), inner = new THREE.Shape(hull.map(v => v.clone().multiplyScalar(.82)));
-  const body = m3(new THREE.ExtrudeGeometry(sh, { depth: .3, bevelEnabled: false }), '#8fc3e0'); body.rotation.x = -Math.PI / 2; g.add(body);
-  const rim = m3(new THREE.ExtrudeGeometry(sh, { depth: .04, bevelEnabled: false }), '#fbf5ea'); rim.rotation.x = -Math.PI / 2; rim.position.y = .3; rim.scale.set(1.03, 1.03, 1); g.add(rim);
-  const deck = m3(new THREE.ShapeGeometry(inner), '#e8d5b0'); deck.rotation.x = -Math.PI / 2; deck.position.y = .345; g.add(deck);
-  for (const px of [-.3, .35]) { const seat = m3(new THREE.BoxGeometry(.16, .04, .6), '#c79a66'); seat.position.set(px, .37, 0); g.add(seat); }
-  const oars = [-1, 1].map(s => { const o = new THREE.Group(); o.position.set(.05, .42, s * .3); g.add(o); const shaft = m3(new THREE.BoxGeometry(1.2, .035, .05), '#c79a66'); o.add(shaft); const bl = m3(new THREE.BoxGeometry(.3, .03, .14), '#e98f8f'); bl.position.set(-.62, 0, 0); o.add(bl); return { o, s }; });
+  // the boat cut from card (Oscar, 2026-11-30: "the boat would be better with a paper design"): two sides and a stern of
+  // painted card with white cut edges, the bow swept up to a point, a floor, two seats, one oar (the parrot takes it)
+  { const side = (pts, x, z, ry) => { const m = paintedCard(pts, .03, HULL, whiteEdge); m.position.set(x, 0, z); m.rotation.y = ry; g.add(m); return m; };
+    const L = Math.hypot(.7, .34);
+    for (const s of [-1, 1]) {
+      side([[0, .03], [.06, -.05], [.16, -.08], [1.2, -.08], [1.2, .37], [.6, .35], [.25, .38], [0, .44]], -.9, s * .34, 0);   // (the long side, the stern a little up)
+      side([[0, -.08], [.42, -.06], [.66, .03], [L, .17], [L + .03, .42], [L - .02, .54], [.5, .42], [0, .37]], .3, s * .34, Math.atan2(s * .34, .7));   // (to the bow, swept up)
+    }
+    side([[0, .02], [.08, -.08], [.6, -.08], [.68, .02], [.68, .44], [.34, .4], [0, .44]], -.9, -.34, -Math.PI / 2);   // the stern
+    const top = [[-.9, -.33], [.3, -.33], [.99, 0], [.3, .33], [-.9, .33]];
+    g.add(slab(top, -.05, .03, paper('#7fb2d2'), whiteEdge));
+    g.add(slab(top.map(([x, z]) => [x * .95 + .01, z * .9]), .13, .03, paper('#e8d5b0'), whiteEdge));   // the floor inside
+    for (const px of [-.42, .2]) g.add(slab([[px - .09, -.33], [px + .09, -.33], [px + .09, .33], [px - .09, .33]], .36, .04, paper('#d9b384'), whiteEdge));   // two seats
+  }
+  const oars = [{ o: paperOar(), s: 1 }]; oars[0].o.position.set(.05, .42, .3); g.add(oars[0].o);   // (one oar, on her side)
   // a little pennant on a stick at the bow, so she can see which way it points
-  { const st = m3(new THREE.CylinderGeometry(.012, .012, .7, 5), '#8d6a48'); st.position.set(.85, .65, 0); g.add(st);
-    const fl = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(-.32, -.08), new THREE.Vector2(0, -.16)])), paper('#f4a6c4', { side: THREE.DoubleSide })); fl.position.set(.85, .98, 0); fl.userData.live = true; g.add(fl); g.userData.flag = fl; }
+  { const st = m3(new THREE.CylinderGeometry(.012, .012, .7, 5), '#8d6a48'); st.position.set(.9, .75, 0); g.add(st);
+    const fl = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(-.32, -.08), new THREE.Vector2(0, -.16)])), paper('#f4a6c4', { side: THREE.DoubleSide })); fl.position.set(.9, 1.08, 0); fl.userData.live = true; g.add(fl); g.userData.flag = fl; }
   const think = bubbleOver(S, 'gedachte-roeispanen', THOUGHTS.roeispanen, 0, 1.1), thinkParrot = bubbleOver(S, 'gedachte-papegaai', ANIMALS2.papegaai, 0, 1.1), oarsOk = () => !!S.gear.oars && S.gear.parrotOar !== 'taken'; let wished = 0, oarGone = false, oarOut = 0;   // (the parrot on the candy island has one of them: parrotoar.js)
   let at = 0, mode = null, t = 0, from = null, to = null, crossings = 0, empty = false, wait = 0, left = false, bumps = 0, fetchTo = -1;
   let ends = ends0; const allEnds = () => { const more = (S.shared.jetties || []).filter(j => !ends0.some(e => e.name === j.name)); if (ends.length !== ends0.length + more.length) ends = [...ends0, ...more]; return ends; };
@@ -118,7 +152,7 @@ export function ferry(S, ends0) {
   const board = () => { if (S.playing() || mode || empty) return; const [sx, sz] = ends[at].stand; if (!oarsOk()) { S.walkThen(sx, sz, () => { wished++; girl.face = Math.sign(boat.x - girl.x) || 1; (S.gear.parrotOar === 'taken' ? thinkParrot : think).show(3, girl); sfx.rustle(); }, .9); return; } S.walkThen(sx, sz, () => { if (S.playing() || mode) return; mode = 'in'; t = 0; toy.look = [boat.x, boat.z]; S.play(toy); sfx.hop(); }, .9); };
   S.tap(g, () => { if (!mode && !empty && Math.hypot(girl.x - ends[at].stand[0], girl.z - ends[at].stand[1]) < 10) board(); }, 'boot');
   const outOf = i => { const [mx, mz] = ends[i].moor, [sx, sz] = ends[i].stand, l = Math.hypot(mx - sx, mz - sz) || 1; return [(mx - sx) / l, (mz - sz) / l]; };   // (from that jetty out to sea)
-  const oarAt = i => { const o = oars[i].o, w = p => { const v = o.localToWorld(new THREE.Vector3(p, 0, 0)); return [v.x, v.y, v.z]; }; return { handle: w(.6), blade: w(-.62) }; };
+  const oarAt = () => { const o = oars[0].o, w = p => { const v = o.localToWorld(new THREE.Vector3(p, 0, 0)); return [v.x, v.y, v.z]; }; return { handle: w(.6), blade: w(-.62) }; };
   return { toy, oarAt, oarGone: b => { oarGone = b; }, oarOut: d => { oarOut = d; }, goTo: (x, z) => { boat.x = x; boat.z = z; }, cine: o => { cine = o; }, lane: o => { lane = o; }, blast: o => { if (mode !== 'sail') return false; allEnds(); cine = null; lane = null; mode = 'blast'; blastQ = { t: 0, up: false, wait: 1.5, at: Math.max(0, ends.findIndex(e => e.name === 'regenboog')), ...o }; sfx.whoosh(); return true; },
     state: () => ({ oars: oarsOk(), wished, wishing: think.on(), at, lies: ends[at].name, mode, lane: !!lane, crossings, empty, bumps, cine: !!cine, stands: ends.map(e => e.stand), moors: ends.map(e => e.moor), names: ends.map(e => e.name), boat: [boat.x, boat.z], v: boat.v }), boat, step({ dt, time }) {
     allEnds(); think.step(dt); thinkParrot.step(dt); for (const { o, s } of oars) { o.visible = !!S.gear.oars && !(s > 0 && (oarGone || S.gear.parrotOar === 'taken')); if (s > 0) o.position.x = .05 + oarOut; }
