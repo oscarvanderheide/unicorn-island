@@ -1,0 +1,60 @@
+// Each island's own calm music: recorded tracks Oscar picked by ear (sounds.html), free to use (CC0, see music/CREDITS.md).
+// It lives in a file of its own and only looks at the stage from outside (window.__p.stats().set: which set she stands on),
+// so paper.js needs no change. One track per island; a room or a cave keeps its island's track, softer. Moving to another
+// island crossfades over a few seconds. A track that loops seamlessly starts again with a short overlap; a piece with an
+// ending gets a breath of silence first. Only the current island's file is fetched, on arrival, and kept once decoded.
+const TRACKS = { dorp: 'dorp', eiland: 'dorp', bos: 'bos', wei: 'wei', strand: 'strand', regenboog: 'regenboog', kasteel: 'kasteel', sneeuw: 'sneeuw' };
+/** the rooms: each belongs to an island and plays its track, softer (so a save that starts inside one has the right music) */
+const ROOMS = { huis: 'dorp', winkel: 'dorp', kat: 'dorp', hol: 'bos', boomhut: 'bos', blokhut: 'bos', grot: 'wei', duik: 'strand', kersthuis: 'sneeuw' };
+const roomOf = n => ROOMS[n] || (n.startsWith('kasteel') || n === 'schatkamer' ? 'kasteel' : null);
+const LOOPS = new Set(['dorp', 'wei', 'regenboog', 'sneeuw']);   // the others end softly and are better after a pause
+const VOL = .3, INDOORS = .5, FADE = 3, OVERLAP = .4, BREATH = 7;
+let ac = null, master = null, now = null, want = null, indoors = false;
+const QUIET = /[?&](set|test)\b/.test(location.search) && !/[?&]music\b/.test(location.search);   // (no music in a test or a set opened on its own, unless ?music)
+const buffers = {}, loading = {};
+
+function audio() {
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = VOL; master.connect(ac.destination); } catch { ac = null; } }
+  if (ac && ac.state === 'suspended' && !document.hidden) ac.resume();
+  return ac;
+}
+function load(name) {
+  if (buffers[name] || loading[name]) return;
+  loading[name] = fetch(`./music/${name}.m4a`).then(r => r.arrayBuffer()).then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no)))
+    .then(buf => { buffers[name] = buf; }).catch(() => { }).finally(() => { delete loading[name]; });
+}
+/** one play of a track from `t`, fading in over `fin`; gives back its gain so it can be faded out */
+function playOnce(name, t, fin) {
+  const src = ac.createBufferSource(), g = ac.createGain(); src.buffer = buffers[name];
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + fin);
+  src.connect(g); g.connect(master); src.start(t);
+  const end = t + src.buffer.duration; if (LOOPS.has(name)) { g.gain.setValueAtTime(1, end - OVERLAP); g.gain.linearRampToValueAtTime(0, end); }
+  src.onended = () => g.disconnect();
+  return { g, src, end };
+}
+function fadeOut(p, t) { p.g.gain.cancelScheduledValues(t); p.g.gain.setValueAtTime(p.g.gain.value, t); p.g.gain.linearRampToValueAtTime(0, t + FADE); try { p.src.stop(t + FADE + .1); } catch { } }
+
+function step() {
+  if (QUIET || !ac || ac.state !== 'running') return;
+  const here = window.__p && window.__p.stats ? window.__p.stats().set : null;
+  if (here) { if (TRACKS[here]) { want = TRACKS[here]; indoors = false; } else { want = roomOf(here) || want || 'dorp'; indoors = true; } }   // (a room, a cave, under water: her island's music, softer)
+  if (!want) return;
+  const t = ac.currentTime;
+  master.gain.setTargetAtTime(VOL * (indoors ? INDOORS : 1), t, 1);
+  if (!buffers[want]) { load(want); return; }
+  if (!now || now.name !== want) {   // to another island: the old track fades out as the new one fades in
+    if (now) fadeOut(now.p, t);
+    now = { name: want, p: playOnce(want, t + .05, FADE) }; return;
+  }
+  // the same island: the next play starts a little before (a loop) or a while after (a piece) this one ends
+  const next = LOOPS.has(now.name) ? now.p.end - OVERLAP : now.p.end + BREATH;
+  if (next - t < 1.5) now.p = playOnce(now.name, Math.max(t + .05, next), LOOPS.has(now.name) ? OVERLAP : 1.5);
+}
+
+const wake = () => audio();
+for (const e of ['pointerdown', 'touchend', 'keydown']) addEventListener(e, wake, { passive: true });
+document.addEventListener('visibilitychange', () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });
+setInterval(step, 500);
+
+/** (for tests) what plays: the track, whether it is loaded, the volume */
+window.__music = () => ({ want, playing: now && now.name, indoors, state: ac && ac.state, loaded: Object.keys(buffers), vol: master ? +master.gain.value.toFixed(2) : 0 });
