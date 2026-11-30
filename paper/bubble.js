@@ -119,5 +119,6 @@ export function bubbleOver(S, name, spec, frame = 0, size = .95) {
       let hx = over.x, hy = (over.floatY ?? over.y ?? 0) + (over.lift || 0) + up;
       if (over.kid && S.head && !upGiven) { const p = S.head(over); hx = p.x; hy = p.y + .06; }   // (a sister: the top of her own head)
       const k = b.g.scale.x || 1, W = b.W * k;
-      b.x = hx + side * (W * TIP_X + (over.H ? .1 : 0));   // (beside the top of a head; right on a point, as the crystal ball's) b.z = over.z + .12; b.floatY = b.y = hy - b.H * k * TIP_Y; b.face = 1; } };
+      // (beside the top of a head; right on a point, as the crystal ball's)
+      b.x = hx + side * (W * TIP_X + (over.H ? .1 : 0)); b.z = over.z + .12; b.floatY = b.y = hy - b.H * k * TIP_Y; b.face = 1; } };
 }
