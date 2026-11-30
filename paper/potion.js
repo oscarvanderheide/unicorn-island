@@ -70,6 +70,9 @@ function wishOf(thing, who, frame, k = 1) {
  *  fanfare and a burst of stars; a moment so, and then it flies to her row. Made once per place: `give(x, y, z)` from there */
 export function giftFilm(S, kind) {
   const { girl, sfx } = S, f = S.figure('gift-' + kind, BITS[kind]); f.thing = true; f.g.visible = false; f.g.scale.setScalar({ paddenstoel: 1.5, eikel: 2.6, knoop: 2.8 }[kind] || 2);
+  // the thing is the star of its film: drawn over everything, so a lantern or a beam between it and the camera never hides
+  // it (Oscar, 2026-11-30: in the treehouse "the lamp is in front of the acorn"). Its material goes back to the pool as usual
+  f.mat.depthTest = false; f.mesh.renderOrder = 20; const dispose = f.dispose; f.dispose = () => { f.mat.depthTest = true; f.mesh.renderOrder = 0; dispose(); };
   let t = -1, from = null, gave = 0; const UP = 1.35, HOLD = 4.1;
   const toy = { cinema: true, look: [0, 0], rate: 1.3, shot: { span: 5.2, tall: 4, rise: .14, riseTall: .24, ly: .95, fx: 1, fz: 1, lag: 1, dof: .9, range: 2.2 }, step(dt) {
     t += dt; const h = S.head(), top = [h.x, h.y + .14, h.z + .06]; toy.look = [girl.x, girl.z]; girl.walking = false;
