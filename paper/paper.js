@@ -1857,6 +1857,7 @@ function frame(now) {
       f.pose.position.y = f.bob + Math.round(f.hop * 24) / 24 - (f.sink || 0) - (f.sitY || 0) - (f.swimY || 0);
       f.pose.rotation.z = f.tilt * f.face;
       f.mesh.scale.x = f.view === 'side' ? f.face : 1;
+      if (f.ghost) f.ghost.visible = !f.swimming;   // (in the water her legs are under it: no see-through of them over the water)
     }
     f.g.position.set(f.x, f.y + (f.lift || 0), f.z); f.g.rotation.z = f.lean || 0;   // a toy lifts her and leans her, smoothly, about the point she sits or stands on
     f.g.rotation.y = f.flat ? 0 : Math.atan2(camera.position.x - f.x, camera.position.z - f.z) * .85;   // (a figure lying flat on the ground, the giant, does not turn after the camera: it would swing round)

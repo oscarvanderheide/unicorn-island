@@ -58,7 +58,7 @@ ORIGIN.strand = [ORIGIN.wei[0] - .5, ORIGIN.wei[1] + 11.0 + SOUTH_GAP + 9.0];
 export function strandLand() {
   return {
     SAND: blob(0, 0, 15.5, 9.2, 501, 96, .04), DUNE: blob(-7.2, -3.6, 5.6, 3.2, 502, 56, .05),      // the beach; a green dune in the north-west
-    ROCK: blob(11.4, -3.4, 2.5, 1.9, 503, 36, .06), SEALROCK: blob(5.4, 14.4, 1.05, .75, 504, 24, .07),   // the lighthouse's rock; the seal's rock, out by the pier's end
+    ROCK: blob(11.4, -3.4, 2.5, 1.9, 503, 36, .06), SEALROCK: blob(-4.2, 14.4, 1.05, .75, 504, 24, .07),   // the lighthouse's rock; the seal's rock, out by the pier's end (west of it, clear of the bathing bay)
     bridge: { x0: -.6, x1: .6, z0: -9.0 - SOUTH_GAP - .6, z1: -8.3 },
   };
 }

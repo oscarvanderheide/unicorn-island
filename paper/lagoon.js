@@ -25,35 +25,38 @@ function southOf(p, x) { let best = null; for (let i = 0, j = p.length - 1; i < 
 /** an outline with a point every `d` steps along it (the sea's rows are cut round what they find near their own line) */
 function dense(p, d = .3) { const out = []; for (let i = 0; i < p.length; i++) { const [ax, az] = p[i], [bx, bz] = p[(i + 1) % p.length], n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / d)); for (let k = 0; k < n; k++) out.push([ax + (bx - ax) * k / n, az + (bz - az) * k / n]); } return out; }
 
-/** the bay's outline (the set's measure): from the pier's east side `x0` along the sand's south shore (a little under the
- *  sand, which covers it) to the east, then out round the floats and back to the pier. `out` grows it to seaward */
+/** the bay's outline (the set's measure): from its west end `x0` along the sand's south shore (a little under the sand,
+ *  which covers it) to the east, then out round the floats and back up its own west side to the sand. `out` grows it to
+ *  seaward. (Oscar, 2026-11-30: "the lagoon needs to be made larger and be completely surrounded by the floating thingies
+ *  as border. dont use the wooden pier as border": it is bigger to the east and south, and the pier stands off to the west) */
+const EAST = 14.4;
 function bayOutline(sand, x0, out = 0) {
-  const C = [7.8, 9.2], R = rng(571), p = [];
-  for (let x = x0 - out; x <= 12.6; x += .3) p.push([x, southOf(sand, Math.max(x, x0)) - .35]);
-  const rim = [[13.2, 6.6], [13.45, 8.4], [13.2, 10.2], [12.4, 11.8], [11.0, 12.9], [9.2, 13.35], [7.2, 13.3], [5.4, 13.15], [3.9, 13.25], [x0, 13.2]];
+  const C = [8.0, 10.6], R = rng(571), p = [];
+  for (let x = x0; x <= EAST - .5; x += .3) p.push([x, southOf(sand, x) - .35]);
+  const rim = [[EAST + .1, 5.6], [EAST + .5, 7.8], [EAST + .4, 10.0], [EAST - .4, 12.2], [EAST - 1.8, 13.9], [EAST - 3.8, 14.9], [EAST - 6.2, 15.3], [EAST - 8.6, 15.2], [x0 + 2.6, 14.8], [x0 + 1.0, 13.9], [x0 + .1, 12.6], [x0 - .2, 11.0], [x0 - .1, 9.6]];
   for (const [x, z] of rim) { const dx = x - C[0], dz = z - C[1], l = Math.hypot(dx, dz); p.push([x + dx / l * out + (R() - .5) * .06, z + dz / l * out + (R() - .5) * .06]); }
-  p[p.length - 1][0] = x0 - out;
+  if (out) { const [x, z] = p[0]; p.unshift([x - out, z]); }   // (grown: its west end a little further out too)
   return dense(p);
 }
 
-/** the bay: `y` is its floor (the water's height: she swims there), `sand` the beach's outline, `x0` the pier's east side */
+/** the bay: `y` is its floor (the water's height: she swims there), `sand` the beach's outline, `x0` its west end (east of the pier) */
 export function lagoon(S, { y, sand, x0 }) {
   const { girl, sfx } = S, [ox, oz] = S.at([0, 0]), W = ([x, z]) => [x + ox, z + oz];
   const pts = bayOutline(sand, x0), TOP = y + .022;
   /* ---------------- the water: flat paper in three tones, foam where it meets the sea, a line of floats ---------------- */
   {
-    const R = rng(77), far = x => southOf(pts, x) ?? 0, shore = x => southOf(sand, Math.max(x, x0)) - .35;
+    const R = rng(77), far = x => southOf(pts, x) ?? 0, shore = x => southOf(sand, Math.min(EAST, Math.max(x, x0))) - .35;
     // a band from the sand out to about `d` from the shore, its outer edge wavy, never past the bay's own edge
-    const band = (d, wob, ph) => { const p = []; for (let x = x0 + .05; x <= 13.2; x += .3) p.push([x, Math.min(shore(x) + d + Math.sin(x * .9 + ph) * wob + (R() - .5) * .05, far(x) - .25)]); for (let x = 13.2; x >= x0 + .05; x -= .3) p.push([x, shore(x) - .1]); return p; };
+    const band = (d, wob, ph) => { const p = []; for (let x = x0 + .05; x <= EAST - .3; x += .3) p.push([x, Math.min(shore(x) + d + Math.sin(x * .9 + ph) * wob + (R() - .5) * .05, far(x) - .25)]); for (let x = EAST - .3; x >= x0 + .05; x -= .3) p.push([x, shore(x) - .1]); return p; };
     S.root.add(slab(pts, TOP, TOP + 1.05, paper(DEEP), paper(SIDE)));
     S.root.add(slab(band(3.0, .4, 1), TOP + .006, .006, paper(MID), whiteEdge));
     S.root.add(slab(band(1.25, .3, 4), TOP + .012, .006, paper(SHALLOW), whiteEdge));
     // the foam: a thin white strip along the edge to the open sea (not along the pier, nor under the sand)
-    const edge = pts.filter(([x, z]) => x > x0 + .1 && z > shore(x) + .3);
+    const edge = pts.filter(([x, z]) => z > shore(x) + .3);   // (all round now: its west side too)
     for (let i = 0; i < edge.length - 1; i++) { const [ax, az] = edge[i], [bx, bz] = edge[i + 1], l = Math.hypot(bx - ax, bz - az); if (l > .6) continue; const nx = (bz - az) / l, nz = -(bx - ax) / l;
       S.root.add(slab([[ax, az], [bx, bz], [bx - nx * .1, bz - nz * .1], [ax - nx * .1, az - nz * .1]], TOP + .016, .01, paper(FOAM), whiteEdge)); }
     // the floats, orange and cream, on a rope just outside the foam: from the sand in the east round to the pier
-    const line = bayOutline(sand, x0, .3).filter(([x, z]) => z > shore(x) + .9 && x > x0 - .2), at = [];   // (not up along the pier)
+    const line = bayOutline(sand, x0, .3).filter(([x, z]) => z > shore(x) + .9), at = [];   // (all the way round, from the sand in the east to the sand in the west)
     for (const p of line) if (!at.length || Math.hypot(p[0] - at[at.length - 1][0], p[1] - at[at.length - 1][1]) > .55) at.push(p);
     const rope = new THREE.CatmullRomCurve3(at.map(([x, z]) => new THREE.Vector3(x, TOP + .04, z)));
     const rm = new THREE.Mesh(new THREE.TubeGeometry(rope, at.length * 6, .018, 5), paper('#f4ecdc')); rm.castShadow = true; S.root.add(rm);
@@ -203,7 +206,7 @@ export function lagoon(S, { y, sand, x0 }) {
     land: bayOutline(sand, x0, .5),
     places: { lagoon: [7.0, southOf(sand, 7.0) - .9], swim: [7.2, 10.0], duck: [4.0, 11.8] },
     /** the camera by the bay: a little lower and closer */
-    shot: { name: 'lagune', zone: [x0 + .2, 6.4, 13.8, 14.0], span: 12.5, tall: 7.5, rise: .27 },
+    shot: { name: 'lagune', zone: [x0 - .2, 5.6, EAST + .4, 15.2], span: 12.5, tall: 7.5, rise: .27 },
     step({ dt, time }) {
       stepSwimmers(dt, time);
       // rings on the water round whoever swims in the bay, now and then
