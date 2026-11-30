@@ -409,10 +409,13 @@ on: **first the problem is seen, then somebody thinks a cloud, and only then the
 know why they want it. And one wish carries the game after the hatching: **the baby wants to get to her mama** (her
 stars, and at the end the castle's tower).
 
-- **The witch's first meeting** (Oscar: she "doesnt even know what the problem is"): she pops out of the pot, glad about
-  the egg; then **both girls** each think of the giant pumpkin on the bridge (a cloud each); she looks at their clouds,
-  gasps, hand over her mouth (her pumpkin!), scratches her chin under a swirly cloud; **aha**: a star pings over her hat
-  and the hat springs up; only then her three clouds, one by one, each beside who has it.
+- **The witch's first meeting** (Oscar: she "doesnt even know what the problem is"): she **comes flying in on her
+  broom** (not out of the pot), a loop, and lands by the pot, glad about the egg; then **both girls** each think of the
+  giant pumpkin on the bridge (a cloud each); she looks at their clouds, gasps, hand over her mouth (her pumpkin!),
+  scratches her chin under a swirly cloud; **aha**: a star pings over her hat and the hat springs up; only then her three
+  clouds, one by one, each beside who has it.
+- **The pumpkin shrinks, and the witch comes to see**: on her broom, a happy loop over the bridge, and home again. So the
+  kids know she can fly before they need flying.
 - **The meadow: the hatching on top of the mountain** (Oscar's idea). The mountain is much higher, and the climb is a
   piece of its own with camera play (low under the cliff looking up, side-on on a ledge, wide over the meadow near the
   top). The nest is up there (its glow seen from below is the invitation; it leaves the hill). At the top: the egg in the
@@ -424,19 +427,28 @@ stars, and at the end the castle's tower).
   go. The spade is a big paper spade stuck upright by the sandcastle, red handle, one sparkle. Digging: each tap a scoop,
   sand flies, the hole deepens; anywhere it can turn up a little surprise (a shell, a crab, a lost sock) and the tide
   fills the holes later; at the red cross the chest's lid shows after a few scoops and the last one pops it out.
+  Holding it, a tap on sand walks there and digs a scoop (again on the same spot: deeper); the stick and arrows walk
+  without digging. A tap on her or the spade in her hands (a wide target) sticks it upright in the sand where she stands;
+  taken off the beach, it is back by the sandcastle next time.
 - **The dive:** the dive spot is cut-paper bubbles rising and popping in a ring. Taking the oar ends the dive by itself:
   she kicks up through a beam of light, splashes out and holds the oar over her head (the gift pose). She carries it on
   her shoulder, where it can be seen, to the boat and lays it in: clunk, the boat bobs, a sparkle.
-- **The candy island: why wings.** When the island rises and throws them onto the rainbow's top, the camera holds there
-  and turns: far off the castle stands high up where no boat can come (a cliff, or on a cloud), its tower window warm,
-  mama's stars right over it. The baby whinnies; they slide down. Below, the castle stays on the horizon; she looks at it,
-  tries to fly, plops on her bottom, and thinks of wings. Only then does the parrot take the oar (a reason to stay), the
-  drums, the oar and the feather back, the baby floats, and both girls think of the witch.
-- Still to think through: the rest of the story after the candy island (the witch's try, the gull, the owl, the castle).
+- **The candy island: why wings.** When the island rises and throws them onto the rainbow's top, **mama flies by**:
+  the big starlit unicorn glides across the sky, and the camera follows her all the way to the castle, high up where no
+  boat can come, where she lands on top of the tower. Then back to the baby: she wants to go too. **She has no wings**, so
+  no flapping: she rears up, stretches her neck after mama, kicks her front legs in the air, hops, and plops on her bottom.
+  Both girls think of the witch on her broom.
+- **The parrot** (Oscar: simpler than the drum game for the feather): it still takes the oar; when it is done it drops
+  the oar in the boat, flies back over their heads and lets a feather go. The feather is big and falls like a real one,
+  rocking left, right, left, right on its way down; it is hers by itself (in her row), and does nothing yet: no floating.
+- **The witch's try**: she sees them and the sad baby; the girls' clouds (mama on the tower, the baby plopping); she
+  thinks, **aha** with the feather, a spell, and the parrot's feather becomes little wings on the baby. She tries to fly,
+  lifts a little, wobbles, and bops down. The witch shows they need more: the gull's and the owl's feathers.
+- Still to think through: the gull, the owl, and the castle after the witch's try.
 - So the chain would be: **dream -> egg cave -> the pumpkin, the witch's aha, the potion -> the mountain: the sun to bed,
   the hatching, the hug, mama's stars, the shooting star -> the gap -> the beach: the boat's cloud, the treasure (snorkel)
-  -> the dive (oar) -> the rings -> the rainbow's top: the castle and mama's stars -> wings wanted -> the parrot and the
-  oar -> the feather -> the witch ...**
+  -> the dive (oar) -> the rings -> the rainbow's top -> mama flies to the tower -> the baby
+  plops, the girls think of the witch -> the parrot, the oar, the falling feather -> the witch's try -> more feathers ...**
 
 ## A character to remember on the meadow, the beach and the candy island (Oscar, 2026-11-30)
 
