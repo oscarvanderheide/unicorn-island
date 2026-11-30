@@ -467,7 +467,7 @@ function makeFigure(name, spec0) {
   let H = size, W = size * w / h;
   const geo = new THREE.PlaneGeometry(W, H); geo.translate(0, H / 2, 0);
   const [mat, depth] = figMats.pop() || [new THREE.MeshStandardMaterial({ alphaTest: .5, side: THREE.DoubleSide, roughness: .9, bumpMap: paperBump, bumpScale: .6 }), new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: .5 })];
-  const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true; mesh.receiveShadow = false;
+  const mesh = new THREE.Mesh(geo, mat); mesh.castShadow = true; mesh.receiveShadow = false; mesh.renderOrder = 2;   // (after the see-through ghosts: fig.seeThrough)
   mesh.customDepthMaterial = depth;
   const g = new THREE.Group(), pose = new THREE.Group(); g.userData.live = true; g.add(pose); pose.add(mesh); scene.add(g);
   const fig = { name, g, pose, mesh, mat, views, kid, w, h, W, H, cyc: frames > WALK, view: 'side', x: 0, z: 0, y: 0, face: 1, frame: 0, walking: false, hop: 0, hopV: 0, tilt: 0, dirX: 1, dirZ: 0,
@@ -479,14 +479,23 @@ function makeFigure(name, spec0) {
     return t;
   };
   fig.poseOf = poseOf;
-  fig.setFrame = (i, view = fig.view) => { if (!views[view]) view = 'side'; fig.frame = i; fig.view = view; const m = tex(view, i); if (mat.map !== m) { mat.map = m; mesh.customDepthMaterial.map = m; } };
+  fig.setFrame = (i, view = fig.view) => { if (!views[view]) view = 'side'; fig.frame = i; fig.view = view; const m = tex(view, i); if (mat.map !== m) { mat.map = m; mesh.customDepthMaterial.map = m; if (fig.ghost) fig.ghost.material.map = m; } };
+  /** a faint see-through of her wherever something stands between her and the camera (Oscar, 2026-11-30: climbing the
+   *  meadow's mountain "the character dissapears behind stairs and mountain parts like A LOT"). A copy of her card drawn only
+   *  where it is behind something (depth greater), pale and half clear; as her child it follows every flip, tilt and frame.
+   *  Drawn after the set but before every figure (renderOrder 1; figures are 2): so it shows through rocks, steps and walls,
+   *  never through her unicorn or her sister. Blended without being 'transparent', so it stays in that order */
+  fig.seeThrough = () => {
+    if (fig.ghost) return; const gm = new THREE.MeshBasicMaterial({ map: mat.map, color: '#fff4ea', opacity: .5, alphaTest: .5, depthWrite: false, depthFunc: THREE.GreaterDepth, side: THREE.DoubleSide, blending: THREE.CustomBlending });
+    fig.ghost = new THREE.Mesh(mesh.geometry, gm); fig.ghost.renderOrder = 1; fig.ghost.castShadow = false; fig.ghost.raycast = () => {}; mesh.add(fig.ghost);
+  };
   /** make the standing frame and the walk of every view ahead of time: at once (now) or a few per frame */
   fig.warmUp = now => { for (const v of Object.keys(views)) if (views[v]) for (let i = 0; i < frames; i++) { if (now) tex(v, i, i ? 'walk' : 'stand', 'open'); else warm.push(() => tex(v, i)); } };
   /** put other things on her: every drawing of her is thrown away and made again */
   fig.redress = wear => { fig.wear = wear || {}; for (const t of cache.values()) t.dispose(); cache.clear(); mat.map = null; fig.setFrame(fig.frame); fig.warmUp(false); };
   /** she becomes her sister (the two cards are not the same size): a new sheet of card and new drawings */
   fig.become = spec => { ({ w, h, size, kid } = spec); fig.spec = spec; H = size; W = size * w / h; views.side = spec.draw; views.front = spec.front; views.back = spec.back; Object.assign(fig, { kid, w, h, W, H }); if (!views[fig.view]) fig.view = 'side';
-    mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(W, H); mesh.geometry.translate(0, H / 2, 0); for (const t of cache.values()) t.dispose(); cache.clear(); mat.map = depth.map = null; fig.setFrame(fig.frame); fig.warmUp(false); };
+    mesh.geometry.dispose(); mesh.geometry = new THREE.PlaneGeometry(W, H); mesh.geometry.translate(0, H / 2, 0); if (fig.ghost) fig.ghost.geometry = mesh.geometry; for (const t of cache.values()) t.dispose(); cache.clear(); mat.map = depth.map = null; fig.setFrame(fig.frame); fig.warmUp(false); };
   /** a point on her card (drawing units) as a place in the world */
   fig.point = ([px, py]) => mesh.localToWorld(new THREE.Vector3((px / w - .5) * W, (1 - py / h) * H, 0));
   fig.dispose = () => { for (const t of cache.values()) t.dispose(); cache.clear(); mat.map = depth.map = null; figMats.push([mat, depth]); };
@@ -510,6 +519,7 @@ function stepEgg(dt) {
 }
 /* her sister: asleep in her own bed at home while the other one is out. The button swaps the two */
 const zus = fig('zus', girl.kid === 'anna' ? 'fenna' : 'anna'); zus.g.visible = false;
+for (const f of [girl, uni, zus]) f.seeThrough();   // (never lost behind a rock, a stair or a wall)
 tapTarget(zus.g, () => { if (!zus.out || give(zus)) return; if (zus.onTap) zus.onTap(); else { zus.hopV = 2.6; sfx.hello(); } }, baseTaps, baseSpots);   // (out with her: a tap is a hello, or what a moment makes of it (zus.onTap), or what she holds is given; asleep in bed she takes no tap)
 sisterAttach({ seen: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return v.z < 1 && Math.abs(v.x) < 1.04 && Math.abs(v.y) < 1.06; }, way: (f, x, z) => wayTo(x, z, f) });   // (her sister comes and goes outside the picture, round things: sister.js)
 /* her unicorn's mama: the grown unicorn (Oscar, 2026-11-28). She is nowhere until she comes down to the top of the castle's
