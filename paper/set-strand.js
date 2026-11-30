@@ -79,8 +79,7 @@ export default {
     parasol(S, -7.6, H_SAND, 3.3); parasol(S, 7.4, H_SAND, 1.2, '#9ed9cf', '#fbf5ea');
     const benches = [bench(S, -8.6, H_SAND, 3.5)];
     const lamps = [];   // (the lighthouse is the beach's light)
-    driftwood(S, -11.2, H_SAND, 5.4, .4);   // (the little blue boat is the real one now, at its jetty: boat.js)
-    driftwood(S, 4.4, H_SAND, -5.6, -.3, 1.1); driftwood(S, -1.6, H_SAND, 7.4, 1.1, .9);
+    // (no driftwood: the round 3D logs looked out of place on the paper beach. Oscar, 2026-11-30)
     const mills = [];
     for (const [cx, cz] of [[-7.6, -2.0], [9.4, -.8], [2.4, 15.4], [-5.0, 7.8]]) S.coinAt(cx, cz);   // coins lying about: on the dune, by the lighthouse, at the end of the pier, by the turtle
     const live = {
@@ -92,7 +91,7 @@ export default {
     pool.wade(live.krab.f);   // (the gull's feather comes when it steals her ice cream: feathers.js, below)   // (the crab, following her into the lagoon, is in it up to its middle)
     // more to do, and more people (beach2.js): the spade and the treasure, the seal's ball, the fish kite, the ice cream man, the lifeguard, the sunbather
     const digOk = (x, z) => inPoly(SAND, x, z) && edgeDist(SAND, x, z) > .7 && !inPoly(DUNE, x, z) && edgeDist(DUNE, x, z) > .3 && !inPoly(ROCK, x, z) && !laid.some(o => inPoly(o, x, z)) && !(x > PIER.x0 - .4 && x < PIER.x1 + .4 && z > PIER.z0 - .4) && !pool.has(x, z);
-    const spade = digging(S, -1.6, 4.0, H_SAND, [-8.8, 5.6], digOk), sealToy = sealBall(S, live.zeehond, [1.2, 14.7], DECK);
+    const spade = digging(S, -2.0, 3.75, H_SAND, [-8.8, 5.6], digOk), sealToy = sealBall(S, live.zeehond, [1.2, 14.7], DECK);
     const fishKite = kite(S, -9.6, H_DUNE, -3.2, () => true, CARDS3.viskite, 'viskite');   // (the whole beach is windy)
     const people = { ijsverkoper: iceCream(S, -5.6, .3), badmeester: lifeguard(S, 9.75, 6.25), zonnebader: sunbather(S, 11.9, 3.3) }; people.badmeester.f.face = -1;   // (the lifeguard on her chair on the sand above the bay, looking out over it)   // the gull's feather for the wings (paper.js)
     // the gull swoops down and steals her ice cream, and flies off with it to the top of the parasol; scared there, it drops it, and a feather (feathers.js)

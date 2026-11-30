@@ -47,7 +47,7 @@ function drawNacht(g) {
 }
 /** the boat's two oars, down under the waves: what the boat is missing */
 function drawRoeispanen(g) {
-  for (const [a, c] of [[.5, '#c79a66'], [-.5, '#b98a5a']]) { g.save(); g.translate(100, 112); g.rotate(a); piece(g, c, C(-74, 0, 40, 0, 5)); piece(g, '#e98f8f', U(E(62, 0, 28, 12), C(40, 0, 60, 0, 6)), .5); g.restore(); }
+  for (const [a, c] of [[.32, '#c79a66']]) { /* (one oar: the boat has one, Oscar 2026-11-30) */ g.save(); g.translate(100, 112); g.rotate(a); piece(g, c, C(-74, 0, 40, 0, 5)); piece(g, '#e98f8f', U(E(62, 0, 28, 12), C(40, 0, 60, 0, 6)), .5); g.restore(); }
   for (const y of [26, 44]) line(g, '#8fc3e0', 5, [[22, y], [48, y - 8], [74, y], [100, y - 8], [126, y], [152, y - 8], [178, y]]);
 }
 /** the moon with a sleepy face and two stars: what the owl wants (she is awake only at night) */

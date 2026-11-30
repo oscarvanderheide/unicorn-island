@@ -292,7 +292,8 @@ function buildSet(def) {
     floorBox: (h, x0, z0, x1, z1) => { s.floors.push({ h, box: [x0 + ox, z0 + oz, x1 + ox, z1 + oz] }); },
     wall: (cx, cz, hx, hz) => { const w = [cx + ox, cz + oz, hx, hz]; s.walls.push(w); return w; },   // (gives the wall back: a gate opens by making it nothing wide)
     solid: o => { s.local.push(o); s.solids.push({ ...o, x: o.x + ox, z: o.z + oz }); return o; }, solids: s.local,   // S.solids: what stands here so far, in the set's own measure
-    tap: (obj, fn, name) => { tapTarget(obj, fn); if (name) s.names[name] = fn; },   // (a name: the tests can tap it by name)
+    tap: (obj, fn, name) => { tapTarget(obj, fn); if (name) s.names[name] = fn; },
+    groundTap: fn => { s.groundTap = fn; },   // a tap on the bare ground (the world's measure): fn(x, z) says true if it took it (the beach's spade: dig there)   // (a name: the tests can tap it by name)
     // a lamp the set may light (two per set). The stage has only two real lights and gives them to the lit lamps nearest her
     lamp: (i, color, distance, decay) => (s.lamps[i] = { color, distance, decay, intensity: 0, position: new THREE.Vector3() }),
     figure: (name, spec) => { const f = makeFigure(name, spec); f.thing = !!spec.thing || LIFELESS.has(spec); s.figs.push(f); tapTarget(f.g, () => tapFigure(f)); return f; },
@@ -1373,6 +1374,7 @@ canvas.addEventListener('pointerdown', e => {
   { const dh = dragPick(e.clientX, e.clientY); if (dh) { dragging = { id: e.pointerId, d: dh }; return; } }   // something to drag with the finger comes first (the castle's keys, to their gate)
   const hit = pickAt(e.clientX, e.clientY);   // something to drag with the finger (the castle's keys, to their gate)
   if (hit && hit.object.userData.tap) { hit.object.userData.tap(hit); return; }   // (the hit goes along: a field of flowers is one piece and has to know which flower)
+  { const p = hit ? hit.point : groundPoint(e.clientX, e.clientY); if (p && sets.some(q => q.groundTap && q.groundTap(p.x, p.z))) return; }   // (a set may want a tap on the ground for itself, before what is only near the finger: the spade digs where she is told)
   const near = nearTap(e.clientX, e.clientY); if (near) { near.fn(); return; }
   if (hit) target = goTo(hit.point.x, hit.point.z);
   else { const p = groundPoint(e.clientX, e.clientY); if (p) target = goTo(p.x, p.z); }
