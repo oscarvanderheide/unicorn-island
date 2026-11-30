@@ -444,11 +444,25 @@ stars, and at the end the castle's tower).
 - **The witch's try**: she sees them and the sad baby; the girls' clouds (mama on the tower, the baby plopping); she
   thinks, **aha** with the feather, a spell, and the parrot's feather becomes little wings on the baby. She tries to fly,
   lifts a little, wobbles, and bops down. The witch shows they need more: the gull's and the owl's feathers.
-- Still to think through: the gull, the owl, and the castle after the witch's try.
+- **The witch's steam shows each bird doing its trick**, so the kids know who to visit: the gull gliding on the wind
+  by the lighthouse, the owl flying through the dark forest by night.
+- **The gull: a chick that won't fly** (Oscar's pick, replacing the stolen ice cream). On the lighthouse's gallery a gull
+  chick sits at the edge while its mama circles and calls. She climbs the lighthouse stair (a reason for that climb). The
+  chick hops, flaps and drops onto a ledge just below; the girls lift it back. The trick is a gust: the wind flutters the
+  flags and the lantern's pennant, and a chick lifted up into a gust soars off (a small timing skill, like the swing).
+  The baby watches it glide and wags; mama gull lets a big feather rock down as thanks.
+- **The owl: follow her by night** (Oscar's pick, replacing the three hoots). At night she has a lantern that lights a
+  small round of the dark forest. The owl flies a little ahead, waits on a branch and hoots; she hoots back and the owl
+  answers from the dark, then flies on (the hoots kept as the way to find her). On the way the lantern finds things:
+  fireflies, glowing toadstools, a fox's eyes. The owl leads them to her nest of owlets, and a feather lies in it.
+  The day hint stays: by day she sleeps and thinks of the moon, and the sky button wiggles. (Where the lantern comes
+  from is still to pick.)
+- Still to think through: the castle after the third feather.
 - So the chain would be: **dream -> egg cave -> the pumpkin, the witch's aha, the potion -> the mountain: the sun to bed,
   the hatching, the hug, mama's stars, the shooting star -> the gap -> the beach: the boat's cloud, the treasure (snorkel)
   -> the dive (oar) -> the rings -> the rainbow's top -> mama flies to the tower -> the baby
-  plops, the girls think of the witch -> the parrot, the oar, the falling feather -> the witch's try -> more feathers ...**
+  plops, the girls think of the witch -> the parrot, the oar, the falling feather -> the witch's try -> the gull chick on the
+  lighthouse -> the owl through the dark forest -> the witch's wings -> the castle ...**
 
 ## A character to remember on the meadow, the beach and the candy island (Oscar, 2026-11-30)
 
