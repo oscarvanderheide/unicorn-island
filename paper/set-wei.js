@@ -101,9 +101,9 @@ export default {
     lay(blob(10.6, -5.0, 2.0, 1.5, 436, 36, .06), GROUND.high);                                                                                    // where the balloon stands
     stepping([[2.5, 2.0], [2.75, 1.1], [2.95, .2], [3.1, -.7], [3.2, -1.6], [3.2, -2.5], [3.2, -3.4]], 440);                                      // up to the bakery
     stepping([[10.4, -.6], [10.3, -1.5], [10.45, -2.4], [10.6, -3.2]], 450);                                                                     // up to the balloon
-    lay(blob(6.2, 5.3, 2.7, 1.8, 437, 36, .06), GROUND.high);                                                                                     // the sheep's pasture: a paler patch of grass
+    lay(blob(5.8, 5.3, 2.2, 1.8, 437, 36, .06), GROUND.high);                                                                                     // the sheep's pasture: a paler patch of grass
     stepping([[-.5, 10.0], [-.45, 10.5]], 458);                                                                                                  // over the sand to the bridge to the beach (set-strand.js)
-    stepping([[28.0, -3.0], [28.7, -2.6], [29.3, -2.1], [30.0, -2.1], [30.6, -2.1]], 455);                                                                                   // on from the last stone
+    stepping([[28.0, -3.0], [28.7, -2.6], [29.3, -2.1]], 455);   // (the last ones lay under the lookout's deck)                                                                                   // on from the last stone
 
     /* ---------------- things ---------------- */
     let bake = null;   // the bakery's cake game (bakeui.js): a tap on the house, she goes to its door and makes a cake; it stands on a little table left of the door
@@ -114,10 +114,10 @@ export default {
       kalf: wanderer(S, CARDS3.kalf, [[9.0, -1.7], [11.2, -1.9], [8.4, -2.9]], 'kalf', () => S.sfx.moo()),
       geit: wanderer(S, CARDS3.geit, [[-3.2, -4.9], [-4.2, -3.8], [-2.6, -6.0]], 'geit', () => S.sfx.bleat()) };
     const meadowFolk = () => Object.values(field);
-    const tramp = trampoline(S, -5.4, H_GRASS, 4.5);   // a trampoline on the lawn (trampoline.js)
+    const tramp = trampoline(S, -5.4, H_GRASS, 5.0);   // a trampoline on the lawn, clear of the path from the bridge (trampoline.js)
     const theKite = kite(S, -6.4, H_TOP, -6.5), theBalloon = balloon(S, 10.6, H_GRASS + .03, -5.0), bunch = bouquet(S);
     const found = 0;   // (the otter brought up the snorkel once; now it is in the beach's treasure, beach2.js)
-    const folk = { bakker: baker(S, 4.75, -4.35), schilder: painter(S, 15.9, -3.9), fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, -8.2, -3.5, { sound: () => S.sfx.song('jacques', 'flute'), play: [0, 1], rest: 2, end: 3, from: [.45, .98], loop: 5.0, guests: () => [herd.schaap, herd.schaap2, herd.lam, ...meadowFolk()] }) };   // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
+    const folk = { bakker: baker(S, 4.75, -4.35), schilder: painter(S, 15.9, -3.3), fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, -8.2, -3.5, { sound: () => S.sfx.song('jacques', 'flute'), play: [0, 1], rest: 2, end: 3, from: [.45, .98], loop: 5.0, guests: () => [herd.schaap, herd.schaap2, herd.lam, ...meadowFolk()] }) };   // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
     const herd = { schaap: sheep(S, 5.2, 5.1), schaap2: sheep(S, 7.5, 5.9, 'schaap2'), lam: befriend(S, lamb(S, 6.5, 4.4), { hop: 2.2, speed: 2.6, hello: () => S.sfx.peep() }),   /* the meadow's companion: it bounds along after her (companion.js) */ otter: otter(S, 21.6, -1.75, [[21.6, -1.75], [25.6, -1.9], [21.6, -4.3]], null)   /* (it no longer brings up the snorkel: that lies in the beach's treasure now) */ };   // critters2.js
     herd.schaap2.f.face = -1;
     herd.reus = giant(S, 18.9, H_GRASS, 5.3);   // the old giant asleep in the grass on the south shore (giant.js); (east and in a little: his hat lay over the edge, Oscar)
@@ -245,7 +245,7 @@ export default {
         { name: 'wei', span: 15, tall: 8.5, rise: .3 },
       ],
       spots: { ...herd.reus.spots, ballon: [10.6, 3.3, -5.0], vlieger: [-6.4, H_TOP + .3, -6.5] },
-      places: { trampoline: [-5.4, 6.2], cows: [9.2, -.6], goat: [-3.6, -3.4], start: [W[0] + 1.4, W[1]], cross: [X[0], X[1]], hill: [-4.6, -3.4], top: [22.4, -10.4], climb: [29.7, -4.9], balloon: [11.6, -4.3], bakery: [3.2, -4.3], pool: [19.4, -2.2], far: [28.4, -2.6], south: [-.5, 9.1], sheep: [6.3, 6.4], fall: [23.5, -4.1] },
+      places: { trampoline: [-5.4, 6.7], cows: [9.2, -.6], goat: [-3.6, -3.4], start: [W[0] + 1.4, W[1]], cross: [X[0], X[1]], hill: [-4.6, -3.4], top: [22.4, -10.4], climb: [29.7, -4.9], balloon: [11.6, -4.3], bakery: [3.2, -4.3], pool: [19.4, -2.2], far: [28.4, -2.6], south: [-.5, 9.1], sheep: [6.3, 6.4], fall: [23.5, -4.1] },
     };
   },
 };

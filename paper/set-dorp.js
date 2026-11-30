@@ -111,7 +111,7 @@ export default {
     const beds = [-1, 1].map(s => flowerBed(S, .3 * K + s * 3.7, H_HIGH, -5.5 * K + .15, 320 + s, bunch, 3.6, 2.0, s < 0 ? ['#e98f8f', '#f2c65c'] : ['#bba6ea', '#f4a6c4']));
     // toy windmills (his idea too): one at the outer corner of each flower bed, one by the unicorns' gate, the playground, the pond. A tap, or running past, spins them
     const mills = [pinwheel(S, .3 * K - 5.75, H_HIGH, -5.5 * K + 1.15), pinwheel(S, .3 * K + 5.75, H_HIGH, -5.5 * K + 1.15, '#9ed9cf', '#f6efe2'), pinwheel(S, 3.4 * K - 3.7, H_GRASS, 4.3 * K - 2.3, '#bba6ea', '#f2c65c', .65),
-      pinwheel(S, -5.3 * K + 3.9, H_GRASS, .3 * K + 2.9, '#e98f8f', '#f6efe2'), pinwheel(S, pcx + 3.3, H_GRASS, pcz + 2.6, '#9ed9cf', '#f4a6c4')];
+      pinwheel(S, -5.3 * K + 5.1, H_GRASS, .3 * K + 2.9, '#e98f8f', '#f6efe2'), pinwheel(S, pcx + 3.3, H_GRASS, pcz + 2.6, '#9ed9cf', '#f4a6c4')];
     for (const dx of [-1.3, -.75, .75, 1.3]) { const [x, z] = [.3 * K + dx, -5.5 * K + 1.6]; put(cyl(.11, .2, 'dark'), x, H_HIGH + .1, z); S.solid({ x, z, r: .1 }); }   // the flower pots
     { const [x, z] = [.3 * K - 1.9, -5.5 * K + 1.7]; put(cyl(.09, .22, 'thing'), x, H_HIGH + .11, z); }                                                                    // the watering can
 
@@ -124,7 +124,7 @@ export default {
     const lamps = [[SQ[0] - 1.9, SQ[1] - 3.1], ...kk([[2.7, -2.1], [-7.3, -2.75], [4.9, -.1], [7.2, 1.5], [-.6, 3.3], [6.6, -3.0]]), [pcx + 4.4, pcz + 1.7]].map(([x, z], n) => lantern(S, x, inPoly(HIGH, x, z) ? H_HIGH : H_GRASS, z, n));
 
     /* ---------------- the playground: the swing and the slide (toys.js), and a ball ---------------- */
-    const SW = [-6.4 * K, -.4 * K], SL = [-4.9 * K, 1.05 * K];
+    const SW = [-6.4 * K, -.75 * K],   /* (further back: the seesaw in front of it ran across her feet on the swing) */ SL = [-4.9 * K, 1.05 * K];
     const theSwing = swing(S, SW[0], H_GRASS + .015, SW[1]), theSlide = slide(S, SL[0], H_GRASS + .015, SL[1]), theSeesaw = seesaw(S, -5.3 * K - 1.69, H_GRASS + .015, .3 * K + 1.54);   // (at the front of the sand, left of the slide's ladder: both ends on the sand)
     // the ball, and the dog who lives on the fountain square and fetches it (dog.js)
     const theBall = ball(S, -3.9 * K, H_GRASS + .015, -.5 * K), theDog = dog(S, SQ[0] - 1.5, SQ[1] + 1.2, theBall);   // on the square, in the open
@@ -197,7 +197,12 @@ export default {
     });
     const grassOk = (x, z) => { const on = groundAt(x, z); return !!on && edgeDist(on, x, z) > .3 && (on === HIGH || edgeDist(HIGH, x, z) > .3) && !inPoly(POND, x, z) && edgeDist(POND, x, z) > .25 && !laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < .22)
       && !(Math.abs(x - .3 * K) < 1.5 && z > -5.5 * K - 1.1 && z < -5.5 * K + 2.2) && !(Math.abs(Math.abs(x - .3 * K) - 3.7) < 2.3 && Math.abs(z - (-5.5 * K + .15)) < 1.5) && !S.solids.some(q => Math.hypot(q.x - x, q.z - z) < .45); };
-    const roomy = (x, z) => grassOk(x, z) && [[1.7, 0], [-1.7, 0], [0, 1.0], [0, -1.0]].every(([dx, dz]) => grassOk(x + dx, z + dz) && yAt(x + dx, z + dz) === yAt(x, z));
+    // a plot needs room all round its rim (its grass card reaches about 2.5 by 1.5): off the unicorns' pen and its fence, the
+    // terrace's stairs, the pig's mud, and away from the trees (Oscar, 2026-12-01: placement; a patch grew through the pen's
+    // fence, trees stood in patches, one ran into the mud, one sat at the foot of the stairs)
+    const inBox = (x, z, [x0, z0, x1, z1], m) => x > x0 - m && x < x1 + m && z > z0 - m && z < z1 + m;
+    const roomy = (x, z) => grassOk(x, z) && [[1.7, 0], [-1.7, 0], [0, 1.0], [0, -1.0], ...[...Array(12)].map((_, i) => [Math.cos(i / 12 * 6.283) * 2.5, Math.sin(i / 12 * 6.283) * 1.5])].every(([dx, dz]) => grassOk(x + dx, z + dz) && yAt(x + dx, z + dz) === yAt(x, z) && !inBox(x + dx, z + dz, PEN, .4) && !stairs.some(st => inBox(x + dx, z + dz, st.b, .3)))
+      && !feet.some(([fx, , fz]) => Math.hypot(fx - x, (fz - z) * 1.6) < 2.6);
     const PLOTS = [['daisy', ['#f2efe6']], ['tulip', ['#e98f8f', '#d9706c']], ['daisy', ['#f4a6c4']], ['daisy', ['#f2efe6', '#f2c65c']], ['tulip', ['#f2c65c']], ['daisy', ['#b9a3e0']]], planted = [];
     const plots = findSpots(R, 10, 5.4, anywhere, roomy);
     // the farm's bed (farm.js lays it itself, so it is not in `laid`): a plot that would lie on it is left out (Oscar: a patch of grass
