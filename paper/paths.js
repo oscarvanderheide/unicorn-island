@@ -55,11 +55,14 @@ const STYLE = {
     }
   },
   /** the meadow: a cart track, two worn ruts and a ridge of grass between them that comes and goes; pebbles at the sides */
+  // (Oscar, 2026-11-30: the meadow's paths looked weird, "make it less annoying for the eyes". Each rut and grass strip was a
+  //  piece of its own with a white cut edge, so the lane read as rails of thin lines. Now: two wide soft ruts a shade darker
+  //  than the lane, printed flat with no edge, and a grass ridge only now and then, long and soft)
   lane(root, sp, w, R, top, lay, seed) {
-    const len = sp[sp.length - 1].s, rut = P('#c8a874', SAND), ridge = P('#9fbb6c', GRASS), pebble = P('#d9d2c4'), edge = P('#c9bda6');
-    for (const side of [-1, 1]) lay(ribbon(offset(sp, side * w * .25, .25, len - .25), w * .2, seed + 7 + side, .12), rut);
-    for (let s = .5; s < len - .6;) { const l = .5 + R() * 1.1, e = Math.min(len - .5, s + l); if (e - s > .3) lay(ribbon(offset(sp, (R() - .5) * .04, s, e, .2), w * .13, seed + 20 + Math.floor(s * 10), .2), ridge); s = e + .25 + R() * .7; }
-    for (let s = .4; s < len; s += .5 + R() * .9) { const [x, z, nx, nz] = along(sp, s), d = (R() < .5 ? -1 : 1) * (w * .5 + .02 + R() * .08); chip(root, circlePts(.035 + R() * .03, Math.floor(R() * 1e6), 8), x + nx * d, z + nz * d, 0, top - .01, .03, pebble, edge); }
+    const len = sp[sp.length - 1].s, rut = P('#ddc99c', SAND), ridge = P('#c9cf8e', GRASS);
+    const flat = (pts, mat, k) => { const m = slab(pts, top + FLAT * k, FLAT, mat, mat); m.castShadow = false; root.add(m); };
+    for (const side of [-1, 1]) flat(ribbon(offset(sp, side * w * .2, .35, len - .35), w * .3, seed + 7 + side, .08), rut, 1);
+    for (let s = 1.0 + R() * 1.5; s < len - 1.2;) { const e = Math.min(len - .8, s + 1.4 + R() * 1.6); if (e - s > .8) flat(ribbon(offset(sp, 0, s, e, .25), w * .12, seed + 20 + Math.floor(s * 10), .1), ridge, 2); s = e + 1.6 + R() * 2.2; }
   },
   /** the forest: a trodden earth trail; roots cross it here and there, little stones and pine needles lie on it */
   trail(root, sp, w, R, top) {
