@@ -300,7 +300,7 @@ function buildSet(def) {
     // stands at its `stand`. S.through(name) takes her through at once (a tap on the house)
     door: (name, zone, stand, dir, any = false, arrive = null, y = null, ok = null) => { s.doors.push({ name, zone: [zone[0] + ox, zone[1] + oz, zone[2] + ox, zone[3] + oz], stand: W(stand), dir, any, arrive, y, ok }); },   // (`y`: only at that height: the top of the spiral stair)   // (`arrive`: what happens when she comes out of this door: the treehouse puts her on its ladder)   // (`any`: being in the zone is enough, whichever way she came: a way in through water)
     through: name => { const d = s.doors.find(q => q.name === name); if (d) goThrough(d); },
-    hint: (fig, up, side) => houseHint(fig, up, side),   // the fortune-teller's crystal ball (set-kat.js)
+    hint: (fig, up, side, size) => houseHint(fig, up, side, size),   // the fortune-teller's crystal ball (set-kat.js)
     cut: () => { camCut = true; },
     dip: (then, secs = .7) => dip(then, secs),   // the picture dips to dark over `secs`, `then` runs in the dark (and the camera jumps there), and it comes back over `secs`
     fadeIn: (secs = .8) => dip(null, secs, true),   // (from dark at once: a door's swap that should come up slowly)
@@ -1031,7 +1031,7 @@ function nextHint() {
 }
 /** the fortune-teller cat's crystal ball (set-kat.js): what is next comes up in a bubble over `fig` (Oscar: the baby's hint at
  *  every tap was too easy; now she has to go back to the village for it). Gives the hint's name */
-function houseHint(fig, up, side = 1) { const k = nextHint(); if (!k) return null; for (const b of Object.values(hintBubbles)) b.hide(); hintBubbles[k].show(4.5, fig, up, side); hintsShown++; hintLast = k; return k; }
+function houseHint(fig, up, side = 1, size = 1) { const k = nextHint(); if (!k) return null; for (const b of Object.values(hintBubbles)) { b.hide(); b.fig.g.scale.setScalar(1); } hintBubbles[k].show(4.5, fig, up, side); hintBubbles[k].fig.g.scale.setScalar(size); hintsShown++; hintLast = k; return k; }
 function stepHints(dt) { for (const b of Object.values(hintBubbles)) b.step(dt); }
 const feathers = {
   wants: bird => hatched() && !gear.wings && !gear.feathers.includes(bird) && !fallen.some(o => o.kind === 'veer-' + bird && !o.gone),

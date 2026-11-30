@@ -1,7 +1,7 @@
 // The fortune-teller cat (Oscar, 2026-11-30: the baby gave a hint at every tap, "too easy"; instead "a small house that you
 // can enter" on the starting island, with "a fun character" who gives hints, "so you really have to go back to the starting
-// island to get the hints", like the telephone booths in Link's Awakening). In the village, on the lawn south of the
-// playground, stands a little six-sided hut of purple card with a pointed roof and a golden star on top. Inside sits a
+// island to get the hints", like the telephone booths in Link's Awakening). In the village, past the duck pond in a
+// ring of pines, stands a little six-sided hut of lavender card with a pointed roof and a golden star on top. Inside sits a
 // ginger cat in a starry robe and a headscarf behind a round table with a crystal ball.
 //   the cat, the ball   a tap: she comes to the table; the cat lifts her paws over the ball, it glows and sparkles, and a
 //                       picture of what is next comes up out of it (the same pictures the baby used to think of, and before
@@ -52,7 +52,7 @@ export const KAT = { w: 260, h: 330, frames: 3, size: 1.55, draw(g, f) {
  *  she comes near. Walking into the door, or a tap on the hut, takes her in (S.door 'kat') */
 export function hut(S, x, y, z) {
   const { girl, sfx } = S, g = new THREE.Group(); g.position.set(x, y, z); S.root.add(g);
-  const R = .85, A = R * Math.cos(Math.PI / 6), HW = 1.45, wall = paper('#8E78C8'), wall2 = paper('#7D67B8'), trim = paper('#FBF5EA');
+  const R = .85, A = R * Math.cos(Math.PI / 6), HW = 1.45, wall = paper('#CDBFE8'), wall2 = paper('#BFAFE0'), trim = paper('#FBF5EA');
   const door = [[-.22, .02], [.22, .02], ...arc(0, .82, .22, 0, Math.PI, 10).slice(1, -1), [-.22, .82]].reverse();
   const starWin = [...Array(10)].map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? .08 : .18; return [Math.cos(a) * q, .95 + Math.sin(a) * q]; }).reverse();
   for (let i = 0; i < 6; i++) { const th = i * Math.PI / 3, front = i === 0, side = i === 1 || i === 5;
@@ -60,14 +60,14 @@ export function hut(S, x, y, z) {
     p.position.set(Math.sin(th) * A, 0, Math.cos(th) * A); p.rotation.y = th; g.add(p);
     if (side) { const glow = new THREE.Mesh(new THREE.PlaneGeometry(.4, .4), new THREE.MeshStandardMaterial({ color: '#3b3a45', emissive: '#ffcf7a', emissiveIntensity: .7 })); glow.position.set(Math.sin(th) * (A - .06), .95, Math.cos(th) * (A - .06)); glow.rotation.y = th; g.add(glow); } }
   // the roof: a six-sided point, a golden star at its tip
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(R + .22, 1.15, 6), paper('#4F3F86')); roof.rotation.y = Math.PI / 6 + Math.PI / 6; roof.position.y = HW + .57; roof.castShadow = true; g.add(roof);
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(R + .22, 1.15, 6), paper('#A893D4')); roof.rotation.y = Math.PI / 6 + Math.PI / 6; roof.position.y = HW + .57; roof.castShadow = true; g.add(roof);
   const top = card([...Array(10)].map((_, i) => { const a = Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? .09 : .2; return [Math.cos(a) * q, Math.sin(a) * q]; }), .04, paper(GOLD)); top.position.y = HW + 1.32; g.add(top);
   // a little crescent moon over the door, and a doorstep
   const moon = card([...arc(0, 0, .13, -Math.PI / 2, Math.PI / 2, 10), ...arc(.05, 0, .1, Math.PI / 2, -Math.PI / 2, 10)], .03, paper(GOLD)); moon.position.set(0, 1.28, A + .04); g.add(moon);
   { const st = new THREE.Mesh(new THREE.BoxGeometry(.62, .06, .3), paper('#d9c6a2')); st.position.set(0, .03, A + .14); st.receiveShadow = true; g.add(st); }
   // the door: rose red, with a round window and a golden knob; it swings in
   const dGroup = new THREE.Group(); dGroup.position.set(-.22, 0, A - .01); dGroup.userData.live = true; g.add(dGroup);
-  dGroup.add(card([[0, .02], [.44, .02], ...arc(.22, .82, .22, 0, Math.PI, 10).slice(1, -1), [0, .82]], .04, paper(SCARF), edgeMat));
+  dGroup.add(card([[0, .02], [.44, .02], ...arc(.22, .82, .22, 0, Math.PI, 10).slice(1, -1), [0, .82]], .04, paper('#EBA3B8'), edgeMat));
   { const k = new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 6), paper('#e2b04a')); k.position.set(.36, .5, .04); dGroup.add(k); const w = card(arc(0, 0, .07, 0, Math.PI * 2, 14), .02, trim); w.position.set(.22, .82, .03); dGroup.add(w); }
   S.solid({ x, z, r: R + .05 });
   S.door('kat', [x - .3, z + A + .05, x + .3, z + A + .4], [x, z + A + .95], [0, -1]);

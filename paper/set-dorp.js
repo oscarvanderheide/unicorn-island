@@ -39,10 +39,10 @@ export default {
     const rect = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
     /* ---------------- the land: a beach, the green, and a terrace in the north where her house stands ---------------- */
-    const { SAND, GRASS, SAND_S, GRASS_S, SAND_W, GRASS_W, HIGH } = dorpLand();
+    const { SAND, GRASS, SAND_S, GRASS_S, SAND_W, GRASS_W, SAND_G, GRASS_G, HIGH } = dorpLand();
     // the ground is the island's real printed paper (it costs what it will cost); what stands on it is still grey
     const sandP = GROUND.sand, grassP = GROUND.grass, highP = GROUND.high;
-    shore(S, [...[SAND, SAND_S, SAND_W].map(o => [o, H_SAND, .55, sandP]), ...[GRASS, GRASS_W, GRASS_S].map(o => [o, H_GRASS, .32, grassP]), [HIGH, H_HIGH, .48, highP]]);   // (no darker card under the land here: out in the water it showed as brown ledges between the waves)
+    shore(S, [...[SAND, SAND_S, SAND_W, SAND_G].map(o => [o, H_SAND, .55, sandP]), ...[GRASS, GRASS_W, GRASS_S, GRASS_G].map(o => [o, H_GRASS, .32, grassP]), [HIGH, H_HIGH, .48, highP]]);   // (no darker card under the land here: out in the water it showed as brown ledges between the waves)
 
     // stairs down from the terrace: in front of her door (south), and at its east end where the street goes on to the bridge
     const edge = (poly, at, axis) => { let best = -99; for (let v = -30; v <= 30; v += .01) if (axis === 'z' ? inPoly(poly, at, v) : inPoly(poly, v, at)) best = v; return best; };
@@ -71,15 +71,15 @@ export default {
     root.add(slab(POND, H_GRASS + .02, .02, P('water'), whiteEdge));
     const pondLook = pondDress(S, POND, pcx, pcz, H_GRASS, 86);   // the deeper middle, the pebbles round it, lily pads, ripples (props.js)
 
-    S.sea({ land: [SAND, SAND_S, SAND_W], x0: -60, x1: 60, z0: -22, z1: 34, deep: [230, 170, 0, 0], fine: 1.8 });
+    S.sea({ land: [SAND, SAND_S, SAND_W, SAND_G], x0: -60, x1: 60, z0: -22, z1: 34, deep: [230, 170, 0, 0], fine: 1.8 });
 
     // where she can stand: the first floor that holds the spot counts
     for (const s of stairs) S.floorBox(s.h, ...s.b);
     S.water(H_GRASS, POND);   // light water: with the snorkel she swims among the ducks
     S.floor(H_HIGH, HIGH);
-    S.floor(H_GRASS, GRASS); S.floor(H_GRASS, GRASS_W); S.floor(H_GRASS, GRASS_S);
+    S.floor(H_GRASS, GRASS); S.floor(H_GRASS, GRASS_W); S.floor(H_GRASS, GRASS_S); S.floor(H_GRASS, GRASS_G);
     S.floorBox(DECK, NORTH.x0, NORTH.z0, NORTH.x1, NORTH.z1); S.floorBox(DECK, EAST.x0, EAST.z0, EAST.x1, EAST.z1);
-    for (const s of [SAND, SAND_S, SAND_W]) S.floor(H_SAND, s, .22);
+    for (const s of [SAND, SAND_S, SAND_W, SAND_G]) S.floor(H_SAND, s, .22);
 
     /* ---------------- the square, the paths, the patches: all cut by hand ----------------
        The old map gives where things are, never the shape of anything: nothing here lies on a grid. A path is a ribbon of card
@@ -157,7 +157,11 @@ export default {
     const thorns = pumpkin(S, EAST.x0 + 3.6, DECK, 2.4 * K, 1.2, potion, STORY.drankje, 0);
     // the clothes shop with its shopkeeper, on the green between the square and the unicorns' meadow (props.js shop); and coins lying about, here and there
     const theShop = shop(S, SHOP[0], SHOP[1], H_GRASS);
-    const theHut = hut(S, -2.6, H_GRASS, 3.3);   // the fortune-teller cat's hut, on the lawn south of the playground: go in for a hint (fortune.js, set-kat.js)
+    // the fortune-teller cat's hut: go in for a hint (fortune.js, set-kat.js). Tucked away past the duck pond in a ring of pines
+    // on a grove of its own (Oscar: on the lawn it stood too much in the open, "it should be a bit more ... hidden"); from the
+    // village only its star shows over the trees. Stepping stones lead there from the pond
+    const theHut = hut(S, -27.4, H_GRASS, -2.5);
+    for (const [x, z, h] of [[-29.5, -3.9, 1.9], [-27.6, -4.4, 2.1], [-25.5, -3.9, 1.8], [-30.1, -1.6, 1.7], [-29.0, .5, 1.6], [-26.0, .7, 1.5], [-30.0, .1, 1.3]]) S.pine(x, z, H_GRASS, h, ['#6f9670', '#7fa676', '#5f8665'][Math.round(x * z) % 3 < 0 ? 0 : Math.round(x * z) % 3]);
     for (const [cx, cz] of [[-17.5, 2.0], [-8.2, 18.0], [6.2, 7.3], [13.8, -5.2], [15.0, 3.7]]) S.coinAt(cx, cz);
     // the zipline's post: where the ride from the treehouse in the forest ends (the cable and the ride are the forest's, treehouse.js)
     { const [zx, zz] = T(43.5, 35.5), zy = inPoly(HIGH, zx, zz) ? H_HIGH : H_GRASS;

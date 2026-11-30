@@ -28,16 +28,17 @@ export default {
     { const cloth = new THREE.Mesh(new THREE.CylinderGeometry(.66, .78, .56, 18, 1, true), paper('#c0577a', { side: THREE.DoubleSide })); cloth.position.y = .28; cloth.castShadow = cloth.receiveShadow = true; table.add(cloth);
       const top = new THREE.Mesh(new THREE.CircleGeometry(.66, 18), P('#d86b8e')); top.rotation.x = -Math.PI / 2; top.position.y = .565; table.add(top);
       for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, s = card(starPts(.05), .01, P('#f2c65c')); s.position.set(Math.sin(a) * .73, .2 + (i % 2) * .16, Math.cos(a) * .73); s.rotation.y = a; table.add(s); }
-      const stand = new THREE.Mesh(new THREE.CylinderGeometry(.1, .14, .08, 12), P('#e2b04a')); stand.position.y = .61; table.add(stand);
-      for (const sx of [-.45, .45]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .2, 8), P('#fbf5ea')); c.position.set(sx, .67, .1); table.add(c);
-        const fl = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), new THREE.MeshStandardMaterial({ color: '#ffd27a', emissive: '#ffb84d', emissiveIntensity: 1.4 })); fl.scale.y = 1.6; fl.position.set(sx, .82, .1); fl.userData.live = true; table.add(fl); } }
+      const stand = new THREE.Mesh(new THREE.CylinderGeometry(.1, .14, .08, 12), P('#e2b04a')); stand.position.set(-.2, .61, 0); table.add(stand);
+      for (const [sx, sz] of [[.47, .12], [.18, -.42]]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, .2, 8), P('#fbf5ea')); c.position.set(sx, .67, sz); table.add(c);
+        const fl = new THREE.Mesh(new THREE.SphereGeometry(.035, 8, 6), new THREE.MeshStandardMaterial({ color: '#ffd27a', emissive: '#ffb84d', emissiveIntensity: 1.4 })); fl.scale.y = 1.6; fl.position.set(sx, .82, sz); fl.userData.live = true; table.add(fl); } }
     const ballMat = new THREE.MeshStandardMaterial({ color: '#cfe8f4', transparent: true, opacity: .78, roughness: .08, emissive: '#9fd8f0', emissiveIntensity: .25 });
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(.24, 20, 14), ballMat); ball.position.set(0, .88, TZ); ball.userData.live = true; ball.castShadow = true; root.add(ball);
-    const shine = new THREE.Mesh(new THREE.CircleGeometry(.05, 10), new THREE.MeshBasicMaterial({ color: '#ffffff' })); shine.position.set(-.08, .96, TZ + .22); shine.userData.live = true; root.add(shine);
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(.24, 20, 14), ballMat); ball.position.set(-.2, .88, TZ); ball.userData.live = true; ball.castShadow = true; root.add(ball);
+    const shine = new THREE.Mesh(new THREE.CircleGeometry(.05, 10), new THREE.MeshBasicMaterial({ color: '#ffffff' })); shine.position.set(-.28, .96, TZ + .22); shine.userData.live = true; root.add(shine);
     S.solid({ x: 0, z: TZ, r: .8 });
     // the cat, behind the table
-    const cat = S.figure('waarzegster', KAT); [cat.x, cat.z] = S.at([0, TZ - .75]); cat.floatY = cat.y = .32; cat.face = 1;   // (on a high stool, so her face shows over the ball)
-    { const st = new THREE.Mesh(new THREE.CylinderGeometry(.24, .26, .32, 12), P('#8d6a48')); st.castShadow = true; put(st, 0, .16, TZ - .75); }
+    // the cat a little right of the ball: the bubble rises out of it on the left
+    const cat = S.figure('waarzegster', KAT); [cat.x, cat.z] = S.at([.35, TZ - .75]); cat.floatY = cat.y = .32; cat.face = 1;   // (on a high stool, so her face shows over the ball)
+    { const st = new THREE.Mesh(new THREE.CylinderGeometry(.24, .26, .32, 12), P('#8d6a48')); st.castShadow = true; put(st, .35, .16, TZ - .75); }
     S.wall(0, -D / 2 + .3, W / 2, .3);
     // a round rug, and a lamp low and warm
     root.add(slab(blob(0, .55, 1.3, .55, 931, 36, .04), .018, .018, P('#8e78c8'), whiteEdge));
@@ -57,16 +58,16 @@ export default {
         const [wx, wz] = S.at([0, TZ]);
         if (mode === 'magic') { t += dt;
           ballMat.emissiveIntensity = .25 + Math.min(1, t / 1.2) * 1.6 + Math.sin(t * 18) * .15; ball.scale.setScalar(1 + Math.sin(t * 9) * .03);
-          if (Math.floor(t * 5) !== Math.floor((t - dt) * 5) && t < 1.3) S.confetti(wx, .97, wz + .1, ['#fbf5ea', '#bba6ea', '#9fd8f0', '#f2c65c'], 4, S.starGeo, 1.4);
-          // (the bubble floats left of the cat, its puffs down to the ball: above her it went off the top of the screen)
-          if (t - dt < 1.4 && t >= 1.4) { const [ax, az] = S.at([-.8, TZ - .3]); last = S.hint({ x: ax, z: az, y: .5 }, 0, -1); sfx.peep(); }
+          if (Math.floor(t * 5) !== Math.floor((t - dt) * 5) && t < 1.3) S.confetti(wx - .2, .97, wz + .1, ['#fbf5ea', '#bba6ea', '#9fd8f0', '#f2c65c'], 4, S.starGeo, 1.4);
+          // (the bubble floats up left of the cat, its little puffs ending on top of the ball: it comes out of the ball. Oscar: they led to the table)
+          if (t - dt < 1.4 && t >= 1.4) { const [ax, az] = S.at([-.46, TZ + .05]); last = S.hint({ x: ax, z: az, y: 1.02 }, 0, -1, .8); sfx.peep(); }
           if (t > 1.9) { mode = 'purr'; t = 0; purrs++; (sfx.giggle || sfx.peep)(); cat.hopV = 1.2; } }
         else if (mode === 'purr') { t += dt; ballMat.emissiveIntensity += (.25 - ballMat.emissiveIntensity) * Math.min(1, dt * 2); if (t > 2.4) mode = null; }
         else ballMat.emissiveIntensity = .25 + Math.sin(time * 1.6) * .08;
       },
       toys: { waarzegster: { state: () => ({ mode, asked, last, purrs }) } },
-      shots: [roomShot('kat', 7.0, 5.6)],
-      spots: { ball: [0, .88, TZ], cat: [0, 1.3, TZ - .75] },
+      shots: [roomShot('kat', 7.6, 6.3)],
+      spots: { ball: [-.2, .88, TZ], cat: [.35, 1.3, TZ - .75] },
       places: { start: [0, D / 2 - .95], table: [1.0, TZ + .9] },
     };
   },

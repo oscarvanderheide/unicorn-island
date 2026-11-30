@@ -27,6 +27,7 @@ export function dorpLand() {
     SAND: blob(0, 0, 10.4, 8.5, 71, 80, .04), GRASS: blob(0, -.1, 9.5, 7.7, 72, 80, .04),
     SAND_S: blob(-1.2, 9.7, 6.3, 3.0, 73, 56, .05), GRASS_S: blob(-1.2, 9.6, 5.6, 2.5, 79, 56, .05),   // the south: the farm
     SAND_W: blob(-10.4, .3, 5.0, 4.0, 74, 56, .05), GRASS_W: blob(-10.3, .3, 4.3, 3.4, 75, 56, .05),   // the west: the duck pond
+    SAND_G: blob(-16.1, -1.0, 2.5, 2.4, 76, 48, .05), GRASS_G: blob(-16.0, -1.0, 2.0, 1.9, 77, 48, .05),   // past the pond: the pine grove where the fortune-teller cat's hut hides (Oscar: "it should be a bit more ... hidden")
     HIGH,
     under: [[0, .1, 10.8, 8.8, 81], [-1.2, 9.8, 6.6, 3.3, 82], [-10.4, .4, 5.3, 4.3, 83]].map(([cx, cz, rx, rz, seed]) => blob(cx, cz, rx, rz, seed, 56, .04)),
   });
