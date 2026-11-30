@@ -1618,7 +1618,8 @@ const STORY_POINTS = [
     ['The pumpkin on the bridge', { stage: 'ei', at: ['dorp', 'thorns'], seen: ['ei'] }],
     ['The witch: mushroom, acorn, button found', { stage: 'ei', gear: { bits: BITS3, metWitch: true }, at: ['bos', 'witch'], seen: ['ei'] }],
     ['The potion: to the pumpkin on the bridge', { stage: 'ei', gear: T0, at: ['dorp', 'thorns'], seen: ['ei'] }],
-    ['The meadow: the egg to the nest on the hill', { stage: 'ei', gear: T0, at: ['wei', 'start'], seen: ['ei'] }]]],
+    ['The meadow: the egg to the nest on the hill', { stage: 'ei', gear: T0, at: ['wei', 'start'], seen: ['ei'] }],
+    ['The mountain: the egg up to the nest on the top', { stage: 'ei', gear: T0, at: ['wei', 'top'], seen: ['ei'] }]]],
   ['The little unicorn', [
     ['The unicorn is out (she can ride her)', { stage: 'baby', gear: T0, at: ['wei', 'hill'], seen: ['ei', 'uitgekomen'] }],
     ['The gap in the beach bridge: the baby leaps it', { stage: 'baby', gear: T0, at: ['strand', 'north'], seen: ['ei', 'uitgekomen'] }],

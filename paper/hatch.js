@@ -16,11 +16,13 @@
 //                star picture seen from the mountain by the waterfall, mountain.js, and the baby's wish for wings at the meadow's
 //                east end are the hints)
 import { THREE, paper, card, circlePts, sunPts, whiteEdge } from './kit.js';
+import { come as sisterCome, run as sisterRun, home as sisterHome } from './sister.js';
 
 const ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k;
 
-/** x, y, z: where the nest stands (the set's measure) */
-export function nest(S, x, y, z) {
+/** x, y, z: where the nest stands (the set's measure). o.drop: how far the sun sinks (to the sea); o.after(done): what comes
+ *  after the hatching and the hug (the stars on the mountain), calling done() when it is over */
+export function nest(S, x, y, z, o = {}) {
   const { girl, sfx } = S, g = new THREE.Group(); g.position.set(x, y, z); S.root.add(g); const [wx, wz] = S.at([x, z]);
   // the nest: a ring of twigs round a bed of hay
   const twig = paper('#9a7350'), twig2 = paper('#b88d5f');
@@ -33,9 +35,14 @@ export function nest(S, x, y, z) {
   const halo = new THREE.Mesh(new THREE.CircleGeometry(.85, 28), new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0, depthWrite: false }));
   halo.rotation.x = -Math.PI / 2; halo.position.set(x, y + .015, z); halo.userData.live = true; S.root.add(halo);
   const NEST_Y = y + .1;
+  // and, seen from far below, a soft column of light standing up out of it (Oscar: "its glow seen from below is the
+  // invitation"): two crossed sheets of light, breathing, only while the egg is still to be brought
+  const beamCol = new THREE.Group(); beamCol.position.set(x, y, z); beamCol.userData.live = true; beamCol.visible = false; S.root.add(beamCol);
+  const colMat = new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+  for (const r of [0, Math.PI / 2]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.7, 7), colMat); m.geometry.translate(0, 3.5, 0); m.rotation.y = r; beamCol.add(m); }
 
   // the sun: a paper sun with a face on its thread, close behind the hill's top; and the cloud that tucks it in
-  const SUN = [x + 1.9, y + 1.8, z - 8.6], DROP = 5.6, sunG = new THREE.Group(); sunG.position.set(...SUN); sunG.userData.live = true; sunG.visible = false; sunG.scale.setScalar(1.2); S.root.add(sunG);   // (out over the water, past the land behind the hill, so it sets in the sea: a little bigger, as it is further off)
+  const so = o.sun || [1.9, 1.8, -8.6], SUN = [x + so[0], y + so[1], z + so[2]], DROP = o.drop ?? 5.6, sunG = new THREE.Group(); sunG.position.set(...SUN); sunG.userData.live = true; sunG.visible = false; sunG.scale.setScalar(1.2); S.root.add(sunG);   // (out over the water, past the land behind the hill, so it sets in the sea: a little bigger, as it is further off)
   const body = new THREE.Group(); sunG.add(body);
   const lit = (c, k = .5) => paper(c, { side: THREE.DoubleSide, extra: { emissive: c, emissiveIntensity: k } }), dark = paper('#7a4e33');
   body.add(card(sunPts(.95, 14), .06, lit('#f2b94e', .55), whiteEdge));
@@ -61,10 +68,11 @@ export function nest(S, x, y, z) {
   const flash = new THREE.Mesh(new THREE.CircleGeometry(1.4, 28), new THREE.MeshBasicMaterial({ color: '#fffbe6', transparent: true, opacity: 0, depthWrite: false })); flash.userData.live = true; flash.visible = false; S.world(flash);
 
 
+  const hugOwner = {};   // (her sister, out for the hug and the stars after it)
   let downAt = -1, inNest = false, sunTo = 0, sunK = 0, sunIn = 0, hatching = -1, wob = 0, taps = 0, looked = 0, hatched = 0, song = null;
   const egg = () => S.quest.stage === 'ei';
   // the camera: close and low by the nest while it hatches
-  const watch = { look: [wx, wz], rate: .7, shot: { span: 6.4, tall: 4.6, rise: .22, riseTall: .32, ly: .2, fx: 1, fz: 1, lag: 1, dof: 1.2, range: 1.1, yaw: 0 }, step() { } };
+  const watch = { cinema: true, look: [wx, wz], rate: .7, shot: { span: 6.4, tall: 4.6, rise: .22, riseTall: .32, ly: -.3, fy: 1, fx: 1, fz: 1, lag: 1, dof: 1.2, range: 1.1, yaw: 0 }, step() { } };   // (fy 1: up on the mountain the camera keeps her own height)
 
   const put = () => {
     if (S.playing() || !egg() || inNest) { wob = 1; sfx.rustle(); return; }
@@ -84,6 +92,7 @@ export function nest(S, x, y, z) {
       const eve = S.eve(), waiting = egg() && !inNest, u = S.uni;
       // the nest glows and sparkles while the egg is still to be brought
       halo.material.opacity = waiting ? .22 + Math.sin(time * 2.4) * .1 : inNest && hatching < 0 ? .12 : 0;
+      beamCol.visible = waiting && !!o.beacon; colMat.opacity = .16 + Math.sin(time * 1.6) * .06;
       if (waiting && Math.floor(time / 1.3) !== Math.floor((time - dt) / 1.3)) S.confetti(wx + (Math.random() - .5) * .5, NEST_Y + .4, wz + .1, ['#fff3c4', '#f2c65c', '#fbf5ea'], 3, S.starGeo, 1.1);
       if (wob > 0) { wob = Math.max(0, wob - dt * 2.5); g.rotation.z = Math.sin(wob * 18) * .05 * wob; }
       // a new round (the story starts again after the flight home): the nest is empty, the sun can be put to bed again
@@ -118,7 +127,19 @@ export function nest(S, x, y, z) {
         if (flash.visible) { const k = (t - 12) / .9; flash.position.set(wx, NEST_Y + 1.0, wz + .3); flash.scale.setScalar(.4 + k * 1.5); flash.material.opacity = Math.max(0, .9 - k); if (k >= 1) flash.visible = false; }
         if (t > 13 && beams.visible && beamMat.opacity <= 0) beams.visible = false;
         if (u && t > 12.8 && t < 15) { u.busy = true; if (was < 13.2 && t >= 13.2) { u.hopV = 2.4; sfx.neigh(); } if (was < 14.2 && t >= 14.2) { u.hopV = 1.6; S.confetti(u.x, (u.y || 0) + 1, u.z, ['#f4a6c4', '#e98f8f'], 4, S.heartGeo || S.starGeo, 1.2); } }
-        if (was < 16.5 && t >= 16.5) { hatching = -1; looked++; if (u) { u.busy = false; u.lean = 0; } sunTo = sunK = 0; taps = 0; face(0); blanket.visible = false; if (song && song.stop) song.stop(); S.stopPlay(); setTimeout(() => S.morning(), 3000); } }
+        // the girls hug their baby (Oscar, 2026-11-30: "before the constellation ... let the girls hug the cute baby unicorn"):
+        // her sister comes running, one girl each side, arms round it, hearts, the baby nuzzles each of them
+        if (u && !u.away && t > 14.6 && t < 20.0) { u.busy = true; const zs = S.zus(), L = [u.x - .5, u.z + .05], R = [u.x + .5, u.z + .05];
+          if (was < 14.6 && t >= 14.6) { const z0 = sisterCome(S, hugOwner, [u.x + 4, u.z + 1.5]); if (z0 && o.sisterFrom) { [z0.x, z0.z] = S.at(o.sisterFrom); z0.y = S.heightAt(z0.x, z0.z) ?? z0.y; } watch.look = [u.x, u.z + .2]; watch.shot.span = 6.8; }   // (up here she comes running up the last steps)
+          { const dx = L[0] - girl.x, dz = L[1] - girl.z, d = Math.hypot(dx, dz); if (d > .05) { const st = Math.min(d, 1.8 * dt); S.move(girl, dx / d * st, dz / d * st); girl.walking = true; } else girl.walking = false; girl.face = 1; girl.view = 'side'; }
+          if (zs && zs.out && zs.owner === hugOwner && sisterRun(zs, R[0], R[1], dt, 3.2)) { zs.face = -1; zs.view = 'side'; }
+          const hug = t > 16.4 && t < 19.4; girl.poseName = hug ? 'hold' : null; if (zs && zs.owner === hugOwner) zs.poseName = hug && !zs.walking ? 'hold' : null;
+          if (was < 16.2 && t >= 16.2) { sfx.giggle ? sfx.giggle() : sfx.hello(); u.hopV = 1.2; }
+          [16.4, 17.0, 17.6, 18.2].forEach((at, i) => { if (was < at && t >= at) { S.confetti(u.x + (i % 2 ? .3 : -.3), (u.y || 0) + 1.1, u.z + .1, ['#f4a6c4', '#e98f8f', '#f8c6d8'], 4, S.heartGeo || S.starGeo, 1.3); if (i % 2) { u.face = 1; u.hopV = .9; } else { u.face = -1; u.hopV = .9; } } });
+          if (was < 18.6 && t >= 18.6) sfx.neigh(); }
+        if (was < 20.0 && t >= 20.0) { hatching = -1; looked++; girl.poseName = null; const zs = S.zus(); if (zs && zs.owner === hugOwner) zs.poseName = null; if (u) { u.lean = 0; } sunTo = sunK = 0; taps = 0; face(0); blanket.visible = false; if (song && song.stop) song.stop();
+          const morning = () => { if (u) u.busy = false; setTimeout(() => { S.morning(); sisterHome(S, hugOwner, -1); }, 2500); };
+          if (o.after) { S.stopPlay(); o.after(morning); } else { S.stopPlay(); morning(); } } }
     },
   };
 }

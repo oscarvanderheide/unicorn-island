@@ -26,7 +26,7 @@ import { weiLand, BACK } from './lands.js';
 import { giant } from './giant.js';
 import { E as cE, C as cC, U as cU, P as cP, piece, line } from './cut.js';
 
-const H_SAND = -.32, H_GRASS = 0, H_HILL = .48, H_TOP = .96;
+const H_SAND = -.32, H_GRASS = 0, H_HILL = .48, H_TOP = .96, H_C4 = 4.1, H_TOPM = 5.5;   // (the mountain's two upper tiers)
 const COL = { path: '#e6e1d6', rock: '#bdb6c9', rock2: '#cbc5d6', water: '#7fbcc0', foam: '#f6efe2', fall: '#bfe3ea', stone: '#d9d2c4' };
 
 export default {
@@ -49,6 +49,18 @@ export default {
     /* ---------------- the waterfall: a cliff of pale stone, water falling in paper strips, a pool, five stones that sing ---------------- */
     const CLIFF = blob(23.5, -7.6, 5.8, 2.3, 411, 44, .06), POOL = blob(23.5, -3.1, 4.5, 2.15, 412, 44, .05), CLIFF2 = blob(23.3, -7.8, 4.6, 1.8, 413, 40, .06), CLIFF3 = blob(23.6, -8.0, 3.3, 1.3, 414, 36, .06);
     root.add(slab(CLIFF, 1.5, 1.5, P('rock'), P('rock2'))); root.add(slab(CLIFF2, 2.4, .9, P('rock2'), P('rock'))); root.add(slab(CLIFF3, 3.1, .7, P('rock'), P('rock2')));
+    // the mountain goes on up (Oscar, 2026-11-30: "the mountain could be much higher ... once on top, we could find the nice
+    // hatching spot there"): two more tiers behind, each a step further back, reaching down into the sea behind the island,
+    // stone steps up the front of each, and on the top the nest, with nothing but sea and sky behind it
+    const CLIFF4 = blob(23.4, -9.4, 2.9, 1.2, 415, 36, .06), TOPM = blob(23.8, -10.75, 2.45, 1.35, 416, 36, .05);
+    root.add(slab(CLIFF4, H_C4, H_C4 + .6, P('rock2'), P('rock'))); root.add(slab(TOPM, H_TOPM, H_TOPM + .6, P('rock'), P('rock2')));
+    // each tier wears a cap of grass a little in from its edge, so it reads as a mountain with rock faces, not a cake; the top a softer moss
+    { const MOSS = paper('#a9b878'), CAP = paper('#b7bf72'); root.add(slab(blob(23.8, -10.8, 2.1, 1.05, 417, 32, .05), H_TOPM + .012, .012, MOSS, MOSS));
+      for (const [b, h] of [[blob(23.5, -8.0, 5.2, 1.7, 418, 40, .07), 1.5], [blob(23.3, -8.2, 4.0, 1.25, 419, 36, .07), 2.4], [blob(23.6, -8.35, 2.8, .7, 420, 32, .07), 3.1], [blob(23.4, -9.55, 2.4, .75, 421, 32, .07), H_C4]]) root.add(slab(b, h + .01, .01, CAP, CAP)); }
+    // (each flight runs along the foot of the next tier's face, so it stands in the open in front of it, and she steps off its top step onto the tier)
+    for (const [x0, z0, x1, z1, h, base] of [[22.55, -8.35, 22.95, -7.85, 3.35, 3.1], [22.2, -8.35, 22.6, -7.85, 3.6, 3.1], [21.85, -8.4, 22.25, -7.85, 3.85, 3.1],   // from the ledge up to the next tier, going west
+      [23.6, -9.35, 23.97, -8.85, 4.35, 3.1], [23.95, -9.35, 24.32, -8.85, 4.6, 3.1], [24.3, -9.35, 24.67, -8.85, 4.85, 3.1], [24.65, -9.4, 25.02, -8.85, 5.1, 3.1], [25.0, -9.72, 25.4, -8.85, 5.3, 3.1]]) {   // and up to the top, going east
+      const b = [x0, z0, x1, z1]; root.add(slab(rect(...b), h, h - base + .02, P('rock2'), P('rock'))); stairs.push({ b, h }); }
     // the mountain can be climbed (Oscar, 2026-11-29: "add like a mountain thing we can climb (perhaps where the waterfall is as well)"):
     // stone steps up its east side, tier by tier, to the top, where she looks up at the stars (mountain.js)
     for (const [x0, z0, x1, z1, h, base] of [[29.25, -5.9, 30.15, -5.2, .3, 0], [29.25, -6.6, 30.15, -5.9, .6, 0], [29.25, -7.3, 30.15, -6.6, .9, 0], [29.25, -8.0, 30.15, -7.3, 1.2, 0], [28.4, -8.1, 29.4, -7.2, 1.5, 0],
@@ -70,7 +82,7 @@ export default {
     for (const s of stairs) S.floorBox(s.h, ...s.b);
     S.floorBox(H_GRASS + .09, 18.9, -3.4, 28.1, -2.7);   // the way over the pool: she hops from stone to stone (the hop is in step, below)
     S.door('waterval', [22.6, fallZ - .1, 24.4, fallZ + .75], [23.5, fallZ + 1.5], [0, -1], true, null, H_GRASS);   // (only down in the pool: not from the mountain's first ledge above it)   // under the fall: the way into the cave behind it (set-grot.js); she has to swim there
-    S.floor(3.1, CLIFF3); S.floor(2.4, CLIFF2); S.floor(1.5, CLIFF); S.water(H_GRASS, POOL);   // the pool is light water: with the snorkel she swims in it
+    S.floor(H_TOPM, TOPM); S.floor(H_C4, CLIFF4); S.floor(3.1, CLIFF3); S.floor(2.4, CLIFF2); S.floor(1.5, CLIFF); S.water(H_GRASS, POOL);   // the pool is light water: with the snorkel she swims in it
     S.floor(H_TOP, TOP); S.floor(H_HILL, HILL);
     S.floor(H_GRASS, GRASS); S.floor(H_GRASS, GRASS_E);
     S.floor(H_GRASS, SAND, .22); S.floor(H_GRASS, SAND_E, .22);
@@ -107,11 +119,11 @@ export default {
     herd.schaap2.f.face = -1;
     herd.reus = giant(S, 18.9, H_GRASS, 5.3);   // the old giant asleep in the grass on the south shore (giant.js); (east and in a little: his hat lay over the edge, Oscar)
     for (const [cx, cz] of [[-6.0, -5.2], [8.0, 6.6], [28.0, -2.0], [-1.2, 8.6]]) S.coinAt(cx, cz);   // coins lying about: on the hill's top, by the sheep, at the far end, in the south
-    // the nest on the hill's top where the egg hatches, once the sun is put to bed (hatch.js); the castle's keep is far off to the east
-    herd.nest = nest(S, -5.2, H_TOP, -6.1);
-    // the mountain's top: a star picture lights up in the sky; and at the east end the baby's wish for wings (mountain.js)
+    // the nest on the mountain's top, where the egg hatches once the sun is put to bed (hatch.js); then the girls hug the
+    // baby, and from up there her mama's stars light up in the sky, and a shooting star falls away south (mountain.js)
     { const [ox, oz] = S.at([0, 0]);
-      herd.summit = summit(S, (x, z) => inPoly(CLIFF3, x - ox, z - oz), [23.6, 3.1, -8.0]);
+      herd.summit = summit(S, (x, z) => inPoly(TOPM, x - ox, z - oz), [23.8, H_TOPM, -10.75]);
+      herd.nest = nest(S, 23.5, H_TOPM, -10.75, { drop: 8, sun: [-.4, 1.1, -8.6], sisterFrom: [24.15, -9.1], beacon: true, after: done => herd.summit.start(done) });
       herd.wish = wingWish(S, (x, z) => x - ox > LK.shore - .3 && x - ox < LK.x1 && z - oz > LK.z0 - .1 && z - oz < LK.z1 + .1, () => S.playing() === benches[1].toy); }
     // the lookout at the east end: a deck of planks out over the water towards the castle, a rail round it, the bench on it
     // (Oscar: the bench stood at the foot of the mountain's stairs; and the baby's thought of wings needs somewhere to stay)
@@ -183,6 +195,9 @@ export default {
     } };
     bales.forEach(([x, z], i) => { if (!bare(x, z)) return; const f = S.figure('baal' + i, BALE), [wx, wz] = S.at([x, z]); f.x = wx; f.z = wz; f.floatY = f.y = H_GRASS; f.face = i % 2 ? -1 : 1; S.solid({ x, z, r: .38 }); });
     let si = 0; const grass = meadow(S, spots.length, () => spots[si++] || null, 462, 0, ['#7f9d5e', '#8fb06c', '#86a466'], bunch);
+    // golden grass in tufts along the back of each tier, where it never hides her
+    for (const [cx, cz, h, n] of [[21.0, -8.7, 1.5, 5], [26.5, -8.6, 1.5, 4], [21.4, -8.7, 2.4, 4], [25.3, -8.9, 2.4, 3], [24.4, -8.9, 3.1, 3], [21.6, -9.9, H_C4, 4], [25.6, -10.0, H_C4, 2], [22.2, -11.4, H_TOPM, 4], [25.3, -11.3, H_TOPM, 3]])
+      for (let i = 0; i < n; i++) golden.push([cx + (i - n / 2) * .28 + R() * .1, h + .02, cz - R() * .25]);
     { let gi = 0; scatter(S, golden.length, () => golden[gi++] || null, 463, goldGrass); }
 
     const NOTES = [392, 440, 523.3, 587.3, 659.3]; let sung = 0, hopping = false;
@@ -204,13 +219,19 @@ export default {
       },
       toys: { ...flies, ...folk, ...herd, ...field, trampoline: tramp, vlieger: theKite, ballon: theBalloon, bos: bunch, gras: grass, bank: benches[0], paardenbloem: clocks[0], stenen: { state: () => ({ sung }) }, duiken: { state: () => ({ found, snorkel: S.gear.snorkel, swimming: !!girl.swimming }) } },
       shots: [
+        // the climb (Oscar: "with camera angles and whatnot we can play around"): low under the mountain looking up its
+        // steps; side-on along the ledge with the tiers towering over her; wider on the upper tier; and on the top the sea behind
+        { name: 'top', zone: [21.0, -12.3, 26.6, -9.62], span: 9.5, tall: 7, rise: .22, riseTall: .3, ly: .2, fy: 1 },   // (fy 1: the camera keeps her own height, high up here)
+        { name: 'klim3', zone: [20.0, -9.62, 26.6, -8.3], span: 9, tall: 7, rise: .14, riseTall: .22, ly: .7, yaw: .45, fy: 1 },
+        { name: 'klim2', zone: [20.0, -8.3, 27.3, -6.6], span: 8.5, tall: 6.5, rise: .05, riseTall: .1, ly: 1.1, yaw: -.35, fy: 1 },
+        { name: 'klim1', zone: [26.4, -8.6, 30.4, -6.25], span: 9.5, tall: 7, rise: .03, riseTall: .08, ly: 1.4, yaw: .3, fy: 1 },
         { name: 'uitkijk', zone: [LK.shore - .6, LK.z0 - .4, LK.x1 + .4, LK.z1 + .5], span: 8.5, tall: 6.5, rise: .26, ly: .5 },   // on the lookout: close, so the baby's thought of wings is plain to see
         { name: 'heuvel', zone: [-10.6, -9.4, .6, -2.3], span: 17, tall: 9.5, rise: .4 },          // on the hill: further back, to see the meadow below and the kite above
         { name: 'waterval', zone: [18.4, -6.2, 29.2, -.5], span: 12.5, rise: .4 },                  // at the pool: looking down on the stones
         { name: 'wei', span: 15, tall: 8.5, rise: .3 },
       ],
       spots: { ...herd.reus.spots, ballon: [10.6, 3.3, -5.0], vlieger: [-6.4, H_TOP + .3, -6.5] },
-      places: { trampoline: [-5.4, 6.2], cows: [9.2, -.6], goat: [-3.6, -3.4], start: [W[0] + 1.4, W[1]], cross: [X[0], X[1]], hill: [-4.6, -3.4], top: [-6.4, -5.6], balloon: [11.6, -4.3], bakery: [3.2, -4.3], pool: [19.4, -2.2], far: [28.4, -2.6], south: [-.5, 9.1], sheep: [6.3, 6.4], fall: [23.5, -4.1] },
+      places: { trampoline: [-5.4, 6.2], cows: [9.2, -.6], goat: [-3.6, -3.4], start: [W[0] + 1.4, W[1]], cross: [X[0], X[1]], hill: [-4.6, -3.4], top: [22.4, -10.4], climb: [29.7, -4.9], balloon: [11.6, -4.3], bakery: [3.2, -4.3], pool: [19.4, -2.2], far: [28.4, -2.6], south: [-.5, 9.1], sheep: [6.3, 6.4], fall: [23.5, -4.1] },
     };
   },
 };
