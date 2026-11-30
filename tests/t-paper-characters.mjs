@@ -1,5 +1,5 @@
 // A memorable character for the meadow, the beach and the candy island (Oscar, 2026-11-30): the sleeping giant, Captain
-// Ko on his stuck ship, the giant gummy bear in the lemonade.   SERVE=8766 node cdp.mjs tests/t-paper-characters.mjs   ONLY=giant|captain|gummy
+// Ko on his stuck ship, the giant gummy bear in the lemonade.   SERVE=8766 node cdp.mjs tests/t-paper-characters.mjs   ONLY=giant|captain|gummy|gumball
 export default async function (t) {
   const port = process.env.SERVE || 8765, only = process.env.ONLY || '', fs = await import('node:fs'); fs.mkdirSync('tmp-shots', { recursive: true });
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
@@ -43,6 +43,18 @@ export default async function (t) {
     ok((await toy('gombeer')).colour === 'regenboog', 'three sweets later: a rainbow bear'); await t.shot('tmp-shots/ch-gummy-3-rainbow-land.png');
     await clickOn('gombeerhoofd'); ok(await until(`__p.toy('gombeer').slides === 1`, 6), 'a tap on his head: she climbs up'); await t.sleep(1300); await t.shot('tmp-shots/ch-gummy-4-top-land.png');
     ok(await until(`!__p.toy('gombeer').mode && !__p.info().playing`, 6), 'and slides down his tummy into the lemonade'); await t.shot('tmp-shots/ch-gummy-5-splash-land.png');
+    console.log('errors', JSON.stringify(errs()));
+  }
+  if (!only || only === 'gumball') {   // the gumball machine on the round place in the middle (gumball.js)
+    await open('regenboog'); await t.ev('__p.rise && __p.rise(true)'); await t.sleep(1500);
+    const g = () => toy('kauwgom'), m = await t.ev(`(() => { const f = __p.dbg.figures.find(f => f.name === 'kauwgomautomaat'); return [f.x, f.z]; })()`);
+    ok((await g()).out === 0 && !(await g()).bubble, 'no gumball or bubble lies about before she turns the crank');
+    await t.ev(`__p.placeAt(${m[0] - 1.3}, ${m[1] + 2.0})`); await t.sleep(2500);
+    await clickOn('kauwgomautomaat'); ok(await until(`__p.toy('kauwgom').out === 1 && !__p.info().playing`, 6), 'a tap on the machine: she turns the crank, a gumball rolls out'); await t.shot('tmp-shots/ch-gumball-1-out-land.png');
+    await t.ev(`__p.placeAt(${m[0]}, ${m[1] + 1.8})`); await t.sleep(1200); await t.key('ArrowUp', 900); ok(await until(`__p.toy('kauwgom').cranks === 2 && __p.toy('kauwgom').out === 2`, 5), 'walking into its front turns the crank too');
+    await t.sleep(2000); const gum = (await g()).gums[0]; await t.ev(`__p.placeAt(${gum[0] + .8}, ${gum[1] + .6})`); await t.sleep(1200);
+    await clickOn('kauwgom0'); ok(await until(`__p.toy('kauwgom').bubble && __p.toy('kauwgom').lift > .5`, 6), 'a tap on a gumball: she chews and blows a bubble that lifts her up'); await t.shot('tmp-shots/ch-gumball-2-bubble-land.png');
+    ok(await until(`__p.toy('kauwgom').pops === 1 && !__p.toy('kauwgom').mode && !__p.info().lift`, 6), 'pop, and down she comes');
     console.log('errors', JSON.stringify(errs()));
   }
 }

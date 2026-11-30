@@ -14,6 +14,7 @@ import { candyFloss, alpaca, monkey, children } from './candy.js';
 import { regenboogLand, BACK } from './lands.js';
 import { gameHouse } from './games.js';
 import { gummyBear, lemonadePond } from './gummy.js';
+import { gumballs } from './gumball.js';
 import { findSpots, inOval, plantAt, cottonTree, pompom, sprinkle } from './flora.js';
 
 const H_SAND = -.32, H_GRASS = 0, DECK = -.12;
@@ -120,6 +121,7 @@ export default {
       const face = new THREE.Mesh(new THREE.CircleGeometry(.57, 32), SWIRLS[2]); face.position.set(0, 2.2, .005); g.add(face); S.solid({ x: 12.2, z: -.6, r: .22 }); }
     folk.aapje = monkey(S, 12.2, -.5, H_GRASS + 2.62);
 
+    const gumMachine = gumballs(S, .85, H_GRASS, .1);   // the gumball machine on the round place in the middle (Oscar: it felt empty): off the line to the rainbow, the gumballs roll out over the place (gumball.js)
     const gummy = gummyBear(S, 7.0, H_GRASS, 10.6);   // the giant gummy bear in his pond of lemonade, in the south-east (gummy.js); (not straight south of the painting corner: from the camera he stood in front of it)
     return {
       start: [BR.x1 + 1.2, 0], uni: [BR.x1 + .4, .6],
@@ -132,17 +134,17 @@ export default {
           if (Math.floor(was / .35) !== Math.floor(rising / .35)) { for (let i = 0; i < 3; i++) { const [x, z] = shoreAt(Math.random() * SAND.length); S.confetti(x, -.6, z, ['#cfeaf0', '#ffffff', '#9fd3e0'], 10, undefined, 3.2); } S.sfx.splash(); }
           if (k >= 1) { riseNow(); S.sfx.chime(); S.coins.reward('eiland', mx, 2, mz); for (const f of S.myFigures()) S.confetti(f.x, (f.y || 0) + .6, f.z, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 6, S.starGeo, 1.6); } }
         if (!risen && rising < 0) return;
-        gummy.step(e); drumKit.step(e); thief.step(e); bow.step(e); pots.step(e); bunch.step(e); grass.step(e); fruitTree.step(e);
+        gummy.step(e); gumMachine.step(e); drumKit.step(e); thief.step(e); bow.step(e); pots.step(e); bunch.step(e); grass.step(e); fruitTree.step(e);
         for (const q of [...shrooms, ...benches, ...lamps, ...mills, ...Object.values(live), ...Object.values(folk)]) q.step(e);
       },
-      toys: { gombeer: gummy, opkomst: { state: () => ({ risen, rising: rising >= 0, rises }), rise: () => S.shared.island.rise() }, ...live, ...folk, trommels: drumKit, papegaairiem: thief, boom: fruitTree, regenboog: bow, verf: pots, paddenstoel: shrooms[2], bos: bunch, gras: grass, ...Object.fromEntries(Object.entries(games).map(([k, h]) => ['huisje-' + k, h])) },
+      toys: { gombeer: gummy, kauwgom: gumMachine, opkomst: { state: () => ({ risen, rising: rising >= 0, rises }), rise: () => S.shared.island.rise() }, ...live, ...folk, trommels: drumKit, papegaairiem: thief, boom: fruitTree, regenboog: bow, verf: pots, paddenstoel: shrooms[2], bos: bunch, gras: grass, ...Object.fromEntries(Object.entries(games).map(([k, h]) => ['huisje-' + k, h])) },
       shots: [
         { name: 'brug-regenboog', zone: [BR.x0 + .9, -1.5, BR.x1 - .2, 1.5], span: 26, tall: 13, rise: .42, dof: .7, range: 2.2, play: false },
         { name: 'trommels', zone: [DRUMS[0] - 2.6, DRUMS[1] - 1.6, DRUMS[0] + 3.4, DRUMS[1] + 2.6], ax: DRUMS[0] + .2, az: DRUMS[1], fx: .4, fz: .45, lag: .8, span: 6.2, tall: 4.2, rise: .2, min: 4, dof: .6, range: 2.4 },   // by the drums: close, so the parrot and its oar read
         { name: 'boog', zone: [-6.72, -7.56, 6.72, -1.68], span: 17, tall: 10, rise: .3 },   // by the rainbow: far enough back to see the whole arch
         { name: 'regenboog', span: 15, tall: 8.5, rise: .32 },
       ],
-      spots: { snoeppot: gummy.spots.snoeppot, gombeerhoofd: gummy.spots.gombeerhoofd, regenboog: [2.55, 2.55, -5.04], paddenstoel: [-10.08, .6, -2.1] },
+      spots: { snoeppot: gummy.spots.snoeppot, kauwgomautomaat: gumMachine.spots.kauwgomautomaat, gombeerhoofd: gummy.spots.gombeerhoofd, regenboog: [2.55, 2.55, -5.04], paddenstoel: [-10.08, .6, -2.1] },
       places: { start: [BR.x1 + 1.2, 0], middle: [-0.28, 1.68], drums: [DRUMS[0] - 1.6, DRUMS[1] + 1.4], tree: [2.52, 4.2], bow: [-0.14, -3.08], paint: [-6.44, 6.44], pond: [7.28, 5.04], shrooms: [-7.84, -1.68], rabbit: [4.76, 8.26], west: [BR.x0 + 2, 0], memory: [-16.2, -2.8], candyfloss: [-10.1, 3.9], alpacas: [-12.5, 5.2], children: [12.8, 5.8], monkey: [12.2, .6], stamps: [15.7, -1.4], xylophone: [7.8, -8.4] },
     };
   },

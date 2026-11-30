@@ -129,7 +129,7 @@ export function gummyBear(S, x, y, z) {
   const spots = { gombeer: null, snoeppot: [BOWL[0], y + .4, BOWL[1]], gombeerhoofd: [x, y + GOMBEER.size * .72, z - .1] };
   return { f, spots, state: () => ({ colour: NAMES[colour], holding, jiggles, hugs, eaten, slides, mode, paws: paws.g.visible }), step({ dt, time }) {
     // walking into him is a hug too (with a sweet in her hand: he gets the sweet); not again straight after one, so she can walk away
-    rest = Math.max(0, rest - dt);
+    rest = Math.max(0, rest - dt); if (mode !== 'hug') paws.g.visible = false; if (holding < 0 && mode !== 'eat') sweet.g.visible = false;   // (the island rising shows every figure: what waits unseen is hidden again)
     if (!mode && !rest && girl.walking && !S.playing() && girl.z > bz + .3 && Math.hypot(girl.x - bx, girl.z - bz) < 1.12 && Math.abs(girl.x - bx) < .7) { if (holding >= 0) { girl.walking = false; eat(); } else hug(); }
     for (const l of lemons) { l.g.position.y = y + .05 + Math.sin(time * 1.4 + l.ph) * .012; l.g.rotation.y += dt * .1; }
     if (holding >= 0) { const h = S.hand(); sweet.x = h.x; sweet.z = h.z + .05; sweet.floatY = sweet.y = h.y - .05; }

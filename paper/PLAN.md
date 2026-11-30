@@ -420,6 +420,14 @@ story but jsut in general". Of the proposals, the three picks were built (none t
   jiggles. The bowl of sweets beside the pond: she takes one, gives it to him, he gobbles it and turns its colour (red,
   green, yellow, rainbow). His head: she climbs up and slides down his tummy into the lemonade. (2026-11-30: moved to the
   south-east, out from in front of the new painting corner; the bowl is a paper card of paper gummies.)
+  (2026-11-30, Oscar: "i can not enter the yellow patch ... i want to be able to hug the large gummy": the lemonade is a
+  shallow bathing place, she wades in ankle-deep (`S.water(h, pts, true, wade)`); a tap on him or walking into him is a hug:
+  he shuts his eyes, lifts her into his arms with his paws round her back, squishes, hearts. His old tap-jiggle is in the hug.)
+- **The gumball machine** (`gumball.js`, 2026-11-30, Oscar: the round white place in front of the rainbow "feels kinda empty"):
+  a red machine with a glass globe of gumballs at the back of the place, off the line to the rainbow. A tap or walking into
+  its front: she turns the crank and a gumball rolls out across the place, a real little ball (`dog.js` ball: rolls, bounces,
+  walking into it nudges it; six at most, a seventh puffs the oldest). A tap on a gumball: she chews it and blows a bubble of
+  its colour that swells until it lifts her off her feet, POP, down she comes giggling. Test: `ONLY=gumball`.
 - **The painting corner** on the candy island (2026-11-30, `wonders.js` paint): a sheet of paper taped to the ground, red,
   yellow and blue paint at one side, water at the other. Long trails; red, yellow and blue mix (blue over yellow: green);
   the water washes her feet clean.
