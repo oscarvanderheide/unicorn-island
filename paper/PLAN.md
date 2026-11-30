@@ -402,6 +402,42 @@ is awesome"):
   feathers -> the witch's wings -> the castle.**
 - Tests: `tests/t-paper-parrotoar.mjs` and `tests/t-paper-witchtry.mjs` (`ONLY=float|try`), each records its videos.
 
+## The story's thread, refined (Oscar, 2026-11-30; agreed, not built yet)
+
+Oscar played it through: the start up to the hatching works, but after it things get unclear or weird. The rule from now
+on: **first the problem is seen, then somebody thinks a cloud, and only then the answer.** Nobody gets a thing before they
+know why they want it. And one wish carries the game after the hatching: **the baby wants to get to her mama** (her
+stars, and at the end the castle's tower).
+
+- **The witch's first meeting** (Oscar: she "doesnt even know what the problem is"): she pops out of the pot, glad about
+  the egg; then **both girls** each think of the giant pumpkin on the bridge (a cloud each); she looks at their clouds,
+  gasps, hand over her mouth (her pumpkin!), scratches her chin under a swirly cloud; **aha**: a star pings over her hat
+  and the hat springs up; only then her three clouds, one by one, each beside who has it.
+- **The meadow: the hatching on top of the mountain** (Oscar's idea). The mountain is much higher, and the climb is a
+  piece of its own with camera play (low under the cliff looking up, side-on on a ledge, wide over the meadow near the
+  top). The nest is up there (its glow seen from below is the invitation; it leaves the hill). At the top: the egg in the
+  nest, the sun lowered in on its thread and put to bed, evening, the hatching. Then **both girls hug the baby** (hearts,
+  she nuzzles each). Then, from right there with the view, her mama's stars light up one by one. The last star comes
+  loose as a shooting star and falls south, over the gap towards the beach: that is where to go, and why the baby dares
+  the leap. Then morning.
+- **The beach:** coming near the boat shows the cloud of the missing oar under the waves by itself (once). The 3D logs
+  go. The spade is a big paper spade stuck upright by the sandcastle, red handle, one sparkle. Digging: each tap a scoop,
+  sand flies, the hole deepens; anywhere it can turn up a little surprise (a shell, a crab, a lost sock) and the tide
+  fills the holes later; at the red cross the chest's lid shows after a few scoops and the last one pops it out.
+- **The dive:** the dive spot is cut-paper bubbles rising and popping in a ring. Taking the oar ends the dive by itself:
+  she kicks up through a beam of light, splashes out and holds the oar over her head (the gift pose). She carries it on
+  her shoulder, where it can be seen, to the boat and lays it in: clunk, the boat bobs, a sparkle.
+- **The candy island: why wings.** When the island rises and throws them onto the rainbow's top, the camera holds there
+  and turns: far off the castle stands high up where no boat can come (a cliff, or on a cloud), its tower window warm,
+  mama's stars right over it. The baby whinnies; they slide down. Below, the castle stays on the horizon; she looks at it,
+  tries to fly, plops on her bottom, and thinks of wings. Only then does the parrot take the oar (a reason to stay), the
+  drums, the oar and the feather back, the baby floats, and both girls think of the witch.
+- Still to think through: the rest of the story after the candy island (the witch's try, the gull, the owl, the castle).
+- So the chain would be: **dream -> egg cave -> the pumpkin, the witch's aha, the potion -> the mountain: the sun to bed,
+  the hatching, the hug, mama's stars, the shooting star -> the gap -> the beach: the boat's cloud, the treasure (snorkel)
+  -> the dive (oar) -> the rings -> the rainbow's top: the castle and mama's stars -> wings wanted -> the parrot and the
+  oar -> the feather -> the witch ...**
+
 ## A character to remember on the meadow, the beach and the candy island (Oscar, 2026-11-30)
 
 Oscar: "i think meadow needs a memorable characters to interact with. so do beach and cnady island ... not necessarily for
