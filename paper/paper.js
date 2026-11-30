@@ -337,7 +337,7 @@ function buildSet(def) {
     /** how dark it is (0 day, 1 night) */
     eve: () => eve,
     hatch: (x, z) => { coins.reward('uitgekomen', x, 1, z); quest.stage = 'baby'; eggShow = 0; eggNest = null; eggF.floatY = undefined; uni.away = false; uni.x = x; uni.z = z; uni.y = heightAt(x, z) ?? 0; uni.hopV = 3.6; sfx.neigh(); confetti(x, uni.y + .9, z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 26, starGeo, 3); },   // the egg opens: from now on the unicorn is with her
-    water: (h, pts, open = false) => { s.floors.push({ h, pts: pts.map(W), swim: true, open }); },   // light water: a floor only for somebody with a snorkel, and she swims on it (`open`: a bathing place, anyone may swim)
+    water: (h, pts, open = false, wade = 0) => { s.floors.push({ h, pts: pts.map(W), swim: true, open, wade }); },   // light water: a floor only for somebody with a snorkel, and she swims on it (`open`: a bathing place, anyone may swim; `wade`: shallow, she wades in it this deep instead of swimming: the gummy bear's lemonade)
     offer: fn => { offers.push(fn); s.offers.push(fn); },   // something she holds that whoever she taps next may be given
     hand: (f = girl) => { f.g.updateMatrixWorld(true); return f.point(kidPoints(f.kid, f.view, f.poseOf(f.frame), f.frame).hold); },   // where her two hands are, in the world: for what she carries (or her sister's: S.hand(S.zus()))
     head: (f = girl) => { f.g.updateMatrixWorld(true); return f.point(kidPoints(f.kid, f.view, f.poseOf(f.frame), f.frame).top); },   // the top of her head, in the world (or her sister's)
@@ -1228,7 +1228,7 @@ function stepDoors(dt) {
  *  floor of height null is a hole: the pond); where two sets overlap (a bridge's end under the next shore) the higher one */
 function floorAt(x, z) {
   let best = null;
-  for (const s of sets) if (!s.sunk && x > s.box[0] && x < s.box[2] && z > s.box[1] && z < s.box[3]) for (const f of s.floors) if (!f.off && (!f.band || (f.h - girl.y >= -f.band && f.h - girl.y < f.band))) if (f.box ? x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3] : inPoly(f.pts, x, z) && (!f.inset || edgeDist(f.pts, x, z) > f.inset)) { if (f.h !== null && (!f.swim || f.open || gear.snorkel) && (!best || f.h > best.h)) best = { h: f.h, set: s, swim: !!f.swim, open: !!f.open }; break; }
+  for (const s of sets) if (!s.sunk && x > s.box[0] && x < s.box[2] && z > s.box[1] && z < s.box[3]) for (const f of s.floors) if (!f.off && (!f.band || (f.h - girl.y >= -f.band && f.h - girl.y < f.band))) if (f.box ? x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3] : inPoly(f.pts, x, z) && (!f.inset || edgeDist(f.pts, x, z) > f.inset)) { if (f.h !== null && (!f.swim || f.open || gear.snorkel) && (!best || f.h > best.h)) best = { h: f.h, set: s, swim: !!f.swim, open: !!f.open, wade: f.wade || 0 }; break; }
   return best;
 }
 const heightAt = (x, z) => { const f = floorAt(x, z); return f ? f.h : null; };
@@ -1786,8 +1786,8 @@ function frame(now) {
     let ground = f.floatY ?? heightAt(f.x, f.z) ?? f.y;
     if (f.floatY === undefined && !f.swimming && f.g.visible) { const k = f.foot; if (k && Math.abs(k[0] - f.x) < .03 && Math.abs(k[1] - f.z) < .03 && k[2] === ground) ground = k[3]; else { const t = topAt(f.x, f.z, ground); f.foot = [f.x, f.z, ground, t]; ground = t; } }   // (on the card drawn there, not in it)
     if (f === girl || f === uni) {
-      const wet = !f.lift && !(f === uni && uni.away) && !!floorAt(f.x, f.z)?.swim; f.swimY = (f.swimY || 0) + ((wet ? (f === girl ? .5 : .34) : 0) - (f.swimY || 0)) * Math.min(1, dt * 9);
-      if (wet !== !!f.swimming) { sfx.splash(); confetti(f.x, f.y + .15, f.z + .1, ['#8fc3cc', '#f6efe2', '#7fbcc0'], wet ? 18 : 10, undefined, wet ? 2.8 : 2.2); f.hopV = wet ? 3.6 : 2.6; }   // in she jumps with a big splash; out again with a little hop
+      const fl = floorAt(f.x, f.z), wet = !f.lift && !(f === uni && uni.away) && !!fl?.swim; f.swimY = (f.swimY || 0) + ((wet ? fl.wade || (f === girl ? .5 : .34) : 0) - (f.swimY || 0)) * Math.min(1, dt * 9);
+      if (wet !== !!f.swimming) { sfx.splash(); confetti(f.x, f.y + .15, f.z + .1, fl?.wade ? ['#f6e58a', '#fbf5ea', '#fbf0a8'] : ['#8fc3cc', '#f6efe2', '#7fbcc0'], wet ? 18 : 10, undefined, wet ? 2.8 : 2.2); f.hopV = wet ? 3.6 : 2.6; }   // in she jumps with a big splash; out again with a little hop
       f.swimming = wet;
     }
     f.y += (ground - f.y) * Math.min(1, dt * (ground > f.y ? 40 : 14)); if (ground > f.y + .05 && !f.floatY) f.y = ground - .05;   // (up a step at once, or her feet are in it while she climbs; down softly)

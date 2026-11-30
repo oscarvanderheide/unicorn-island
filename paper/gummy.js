@@ -1,7 +1,9 @@
 // The candy island's giant gummy bear (Oscar, 2026-11-29: the candy island "needs a memorable character"). A huge
 // see-through gummy bear sits in a pond of lemonade, lemon slices floating round him, and next to the pond stands a bowl
 // of gummy sweets in four colours.
-//   his tummy   a tap: he wobbles and jiggles all over, boing, and giggles
+//   the pond    real lemonade: she splashes in and wades about (a bathing place, paper.js S.water open)
+//   a hug       a tap on him, or walking into him: she wraps her arms round his tummy, he hugs her back with both paws,
+//               squishes all over and giggles, and hearts float up (Oscar: "i want to be able to hug the large gummy")
 //   a sweet     a tap on the bowl and she takes one (the next colour); a tap on him then and he gobbles it up, and turns
 //               that colour: red, green, yellow, and the rainbow one makes him a rainbow bear
 //   his head    a tap: he lets her climb up, and she slides down his tummy into the lemonade, splash, and hops out
@@ -26,15 +28,15 @@ const BOWLCARD = { w: 240, h: 200, frames: 1, size: .78, thing: true, draw(g) {
   piece(g, '#86C9BE', P([[92, 182], [148, 182], [160, 198], [80, 198]]), .3);
 } };
 
-/** frames: colour * 2 + (0 calm, 1 happy: mouth open, arms up) */
-export const GOMBEER = { w: 300, h: 340, frames: 8, size: 3.0, draw(g, f) {
-  const c = f >> 1, happy = f & 1, [body, shine, shade] = COLS[c] || ['#F2994A', '#FBD3A8', '#C9762A'];
+/** frames: colour * 2 + (0 calm, 1 happy: mouth open, arms up); 8 + colour: the hug, eyes shut and his arms round her */
+export const GOMBEER = { w: 300, h: 340, frames: 12, size: 3.0, draw(g, f) {
+  const hug = f >= 8, c = hug ? f - 8 : f >> 1, happy = !hug && f & 1, [body, shine, shade] = COLS[c] || ['#F2994A', '#FBD3A8', '#C9762A'];
   const fill = (build, base, lift = 1) => { if (c !== 3) { piece(g, base, build, lift); return; } piece(g, base, build, lift); g.save(); g.beginPath(); build(g); g.clip(); RAINBOW.forEach((col, i) => ink(g, col, P([[0, 30 + i * 52], [300, 30 + i * 52 - 30], [300, 30 + (i + 1) * 52 - 30], [0, 30 + (i + 1) * 52]]))); g.restore(); };
   // legs, sitting, his round feet towards us
   fill(U(E(98, 300, 44, 30), E(202, 300, 44, 30)), body); ink(g, shade, U(E(98, 304, 22, 14), E(202, 304, 22, 14)));
   // the arms: down on his tummy, or up for joy
   if (happy) { fill(U(C(78, 176, 28, 96, 26, 22), C(222, 176, 272, 96, 26, 22)), body); }
-  else { fill(U(C(78, 170, 70, 240, 26, 22), C(222, 170, 230, 240, 26, 22)), body); }
+  else if (!hug) { fill(U(C(78, 170, 70, 240, 26, 22), C(222, 170, 230, 240, 26, 22)), body); }
   // the body, the round tummy
   fill(E(150, 222, 86, 92), body); ink(g, 'rgba(255,255,255,.25)', E(150, 238, 52, 54));
   // the head and ears
@@ -42,13 +44,25 @@ export const GOMBEER = { w: 300, h: 340, frames: 8, size: 3.0, draw(g, f) {
   fill(E(150, 112, 74, 66), body);
   fill(E(150, 136, 34, 24), shine, .4);   // the snout
   ink(g, '#4A2E36', E(150, 124, 10, 7));
-  if (happy) { ink(g, '#8A3D4C', gg => { gg.moveTo(166, 140); gg.arc(150, 140, 16, 0, Math.PI); gg.closePath(); }); ink(g, '#EE8FA6', E(150, 150, 8, 4)); }
+  if (happy || hug) { ink(g, '#8A3D4C', gg => { gg.moveTo(166, 140); gg.arc(150, 140, 16, 0, Math.PI); gg.closePath(); }); ink(g, '#EE8FA6', E(150, 150, 8, 4)); }
   else line(g, '#8A3D4C', 3, [[136, 142], [143, 148], [150, 142], [157, 148], [164, 142]]);
-  eye(g, 120, 100, 7); eye(g, 180, 100, 7);
+  if (hug) { line(g, '#4A2E36', 4, [[110, 102], [120, 94], [130, 102]]); line(g, '#4A2E36', 4, [[170, 102], [180, 94], [190, 102]]); }   // eyes shut tight, as in a real hug
+  else { eye(g, 120, 100, 7); eye(g, 180, 100, 7); }
   ink(g, 'rgba(240,120,140,.45)', E(106, 128, 12, 8)); ink(g, 'rgba(240,120,140,.45)', E(194, 128, 12, 8));
   // the gummy shine: bright streaks, as on a real gummy sweet
   ink(g, 'rgba(255,255,255,.75)', E(110, 76, 16, 7, -.5)); ink(g, 'rgba(255,255,255,.6)', E(98, 190, 10, 26, .3)); ink(g, 'rgba(255,255,255,.5)', E(120, 290, 9, 5));
+  // hugging: his arms come round in front of his tummy, where she stands (his paws on her back are a card of their own, PAWS)
+  if (hug) { fill(U(C(80, 172, 122, 236, 26, 22), C(220, 172, 178, 236, 26, 22)), body); ink(g, 'rgba(255,255,255,.45)', E(96, 196, 6, 14, -.6)); }
 } };
+/** his two paws, round her back while he hugs her: a card in front of her, one frame per colour */
+const PAWS = { w: 200, h: 90, frames: 4, size: .62, thing: true, draw(g, f) {
+  const [body, shine, shade] = COLS[f] || ['#F2994A', '#FBD3A8', '#C9762A'];
+  for (const s of [-1, 1]) { const x = 100 + s * 30; piece(g, body, U(C(100 + s * 74, 36, x + s * 6, 52, 17, 16), E(x, 54, 24, 21)), .5);
+    if (f === 3) { g.save(); g.beginPath(); E(x, 54, 26, 22)(g); g.clip(); RAINBOW.forEach((col, i) => ink(g, col, P([[0, 30 + i * 9], [200, 30 + i * 9], [200, 39 + i * 9], [0, 39 + i * 9]]))); g.restore(); }
+    ink(g, shade, U(E(x - 9, 50, 5, 4), E(x, 46, 5, 4), E(x + 9, 50, 5, 4))); ink(g, 'rgba(255,255,255,.55)', E(x - s * 8, 60, 7, 4)); }
+} };
+/** the pond of lemonade, in the set's measure, for the set to lay down as a bathing place before its grass (paper.js: the first floor that holds a spot counts) */
+export const lemonadePond = (x, z) => blob(x, z, 2.5, 1.5, 771, 40, .05);
 /** a gummy sweet she carries: one per colour */
 const SWEET = { w: 70, h: 80, frames: 4, size: .3, thing: true, draw(g, f) {
   const [body, shine] = COLS[f] || ['#F2994A', '#FBD3A8'];
@@ -67,9 +81,12 @@ export function gummyBear(S, x, y, z) {
   const lemons = [[-1.6, .5], [1.4, .7], [1.9, -.2], [-1.0, .9]].map(([dx, dz], i) => { const g = new THREE.Group(); g.position.set(x + dx, y + .05, z + dz); g.userData.live = true; S.root.add(g);
     const rind = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, .03, 16), P3('#F2C14E')); g.add(rind); const flesh = new THREE.Mesh(new THREE.CylinderGeometry(.18, .18, .035, 16), P3('#FBF0A8')); g.add(flesh);
     for (let k = 0; k < 6; k++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.16, .04, .015), P3('#F7E27A')); s.rotation.y = k * Math.PI / 6; g.add(s); } return { g, ph: i * 1.7 }; });
-  for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2; S.solid({ x: x + Math.cos(a) * RX * .72, z: z + Math.sin(a) * RZ * .72, r: .7 }); } S.solid({ x, z, r: 1.2 });
-  // the bear, sitting in the back half of the pond, up to his ankles in it
+  // the pond is a bathing place (the set lays it down: lemonadePond): she splashes in and wades. Solid are only the bear
+  // himself and the strip of lemonade behind him, so she never disappears behind his card
+  S.solid({ x, z: z - .35, r: .72 }); for (const dx of [-1.3, -.65, 0, .65, 1.3]) S.solid({ x: x + dx, z: z - 1.05, r: .55 });
+  // the bear, sitting in the back half of the pond, his feet in the lemonade
   const f = S.figure('gombeer', GOMBEER), [bx, bz] = S.at([x, z - .35]); f.x = bx; f.z = bz; f.floatY = f.y = y - .05; f.face = 1; f.thing = true;   // (thing: what she holds goes to his own tap, not the gift system)
+  const paws = S.figure('gombeerpoten', PAWS); paws.g.visible = false; paws.face = 1;
   // the bowl of sweets by the pond, on her side
   // (cut from paper like him, Oscar: it was a 3D bowl of balls)
   const BOWL = [x + RX + .7, z + .7], bowl = S.figure('snoeppot', BOWLCARD); [bowl.x, bowl.z] = S.at(BOWL); bowl.floatY = bowl.y = y; bowl.face = 1;
@@ -78,9 +95,26 @@ export function gummyBear(S, x, y, z) {
   let colour = 0, holding = -1, nextSweet = 1, mode = null, t = 0, jiggles = 0, eaten = 0, slides = 0, slideFrom = null, eatC = 0;
   const drop = () => { holding = -1; sweet.g.visible = false; };
   bowl.onTap = () => { if (S.playing() || mode) return; S.walkThen(S.at(BOWL)[0] + .2, S.at(BOWL)[1] + .6, () => { holding = nextSweet; nextSweet = (nextSweet + 1) % 4; S.hands.take(me, drop); sweet.setFrame(holding); sweet.g.visible = true; sfx.peep(); bowl.hopV = 1.2; }, .9); };
-  const jiggle = () => { mode = 'jiggle'; t = 0; jiggles++; sfx.boing(); (sfx.giggle || sfx.peep)(); };
+  // the hug: she steps up to his tummy (her back to us), wraps her arms round him; he shuts his eyes, hugs her back with both
+  // paws, squishes and giggles, and hearts float up. A tap on him or walking into him, the same hug (one rule per thing)
+  const HUG = [bx, bz + .86], HUGUP = .55; let hugs = 0, rest = 0, hugFrom = null;
+  const hugToy = { look: [bx, bz + .6], step(dt) { t += dt; const was = t - dt;
+    if (t < .3) { const k = t / .3; girl.x = hugFrom[0] + (HUG[0] - hugFrom[0]) * k; girl.z = hugFrom[1] + (HUG[1] - hugFrom[1]) * k; girl.walking = true; girl.view = 'back'; girl.poseName = null; return; }
+    girl.x = HUG[0]; girl.z = HUG[1]; girl.walking = false; girl.view = 'back';
+    if (t < 2.1) { girl.poseName = 'up'; f.setFrame(8 + colour); paws.setFrame(colour); paws.g.visible = true;   // he lifts her up into his arms, her feet off the lemonade
+      const sq = Math.sin((t - .3) * 9) * .045 * Math.max(0, 1 - (t - .3) / 1.8); f.g.scale.set(1 + sq, 1 - sq, 1);
+      girl.lift = HUGUP * Math.min(1, (t - .3) / .35) * (1 - Math.max(0, (t - 1.8) / .3)) + sq * .6;
+      paws.x = girl.x; paws.z = girl.z + .07; paws.floatY = paws.y = girl.y + girl.lift + girl.H * .16;
+      if (was < .3) { sfx.boing(); (sfx.giggle || sfx.peep)(); }
+      if (Math.floor(was / .45) !== Math.floor(t / .45)) S.confetti(bx + (Math.random() - .5) * .8, f.y + GOMBEER.size * .55, bz + .5, ['#f4a6c4', '#e98f8f', '#f8dde4', '#fbf5ea'], 4, S.heartGeo || S.starGeo, 1.4);
+      return; }
+    paws.g.visible = false; f.g.scale.set(1, 1, 1); f.setFrame(colour * 2 + 1); girl.poseName = null; girl.lift = 0;
+    if (was < 2.1) { girl.view = 'front'; girl.z = HUG[1] + .12; girl.hopV = 2.4; f.hopV = 1.2; sfx.hop(); }
+    if (t > 2.6) { mode = null; rest = .8; f.setFrame(colour * 2); S.stopPlay(); }
+  } };
+  const hug = () => { if (mode || S.playing()) return; mode = 'hug'; t = 0; hugs++; jiggles++; hugFrom = [girl.x, girl.z]; S.play(hugToy); };
   const eat = () => { const c = holding; S.hands.free(me); drop(); mode = 'eat'; t = 0; eaten++; sweet.setFrame(c); sweet.g.visible = true; eatC = c; sfx.munch(); };
-  f.onTap = () => { if (mode || S.playing()) return; if (holding >= 0) { S.walkThen(bx + 1.6, bz + 1.9, eat, 1.2); return; } jiggle(); };
+  f.onTap = () => { if (mode || S.playing()) return; if (holding >= 0) { S.walkThen(bx + 1.6, bz + 1.9, eat, 1.2); return; } S.walkThen(HUG[0], HUG[1], hug, .5); };
   // his head: a tap and she climbs up and slides down his tummy into the lemonade
   const slideToy = { look: [bx, bz + .6], step(dt) { t += dt;
     const top = [bx, f.y + GOMBEER.size * .82], k1 = Math.min(1, t / .9), k2 = Math.max(0, Math.min(1, (t - 1.2) / .8));
@@ -93,11 +127,13 @@ export function gummyBear(S, x, y, z) {
   const head = new THREE.Mesh(new THREE.BoxGeometry(1.4, .9, .5), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); head.position.set(x, y + GOMBEER.size * .72, z - .1); head.userData.live = true; S.root.add(head);
   S.tap(head, () => { if (mode || S.playing()) return; if (holding >= 0) { f.onTap(); return; } S.walkThen(bx + .2, bz + RZ + 1.0, () => { if (S.playing()) return; mode = 'slide'; t = 0; slides++; slideToy.splashed = false; slideFrom = [girl.x, girl.z]; sfx.hop(); S.play(slideToy); }, 1.4); }, 'gombeerhoofd');
   const spots = { gombeer: null, snoeppot: [BOWL[0], y + .4, BOWL[1]], gombeerhoofd: [x, y + GOMBEER.size * .72, z - .1] };
-  return { f, spots, state: () => ({ colour: NAMES[colour], holding, jiggles, eaten, slides, mode }), step({ dt, time }) {
+  return { f, spots, state: () => ({ colour: NAMES[colour], holding, jiggles, hugs, eaten, slides, mode, paws: paws.g.visible }), step({ dt, time }) {
+    // walking into him is a hug too (with a sweet in her hand: he gets the sweet); not again straight after one, so she can walk away
+    rest = Math.max(0, rest - dt);
+    if (!mode && !rest && girl.walking && !S.playing() && girl.z > bz + .3 && Math.hypot(girl.x - bx, girl.z - bz) < 1.12 && Math.abs(girl.x - bx) < .7) { if (holding >= 0) { girl.walking = false; eat(); } else hug(); }
     for (const l of lemons) { l.g.position.y = y + .05 + Math.sin(time * 1.4 + l.ph) * .012; l.g.rotation.y += dt * .1; }
     if (holding >= 0) { const h = S.hand(); sweet.x = h.x; sweet.z = h.z + .05; sweet.floatY = sweet.y = h.y - .05; }
-    if (mode === 'jiggle') { t += dt; const k = Math.max(0, 1 - t / 1.4); f.g.scale.set(1 + Math.sin(t * 22) * .07 * k, 1 - Math.sin(t * 22) * .07 * k, 1); f.setFrame(colour * 2 + (t < 1 ? 1 : 0)); if (t > 1.4) { mode = null; f.g.scale.set(1, 1, 1); } }
-    else if (mode === 'eat') { t += dt; const k = Math.min(1, t / .6), h = S.hand(), mouth = [f.x, f.y + GOMBEER.size * .62, f.z + .2];
+    if (mode === 'eat') { t += dt; const k = Math.min(1, t / .6), h = S.hand(), mouth = [f.x, f.y + GOMBEER.size * .62, f.z + .2];
       sweet.x = h.x + (mouth[0] - h.x) * k; sweet.z = h.z + (mouth[2] - h.z) * k; sweet.floatY = sweet.y = h.y + (mouth[1] - h.y) * k + Math.sin(k * Math.PI) * .5;
       if (t > .6 && sweet.g.visible) { sweet.g.visible = false; colour = eatC; f.setFrame(colour * 2 + 1); sfx.chime(); S.confetti(f.x, f.y + GOMBEER.size * .5, f.z + .3, colour === 3 ? RAINBOW : [COLS[colour][0], COLS[colour][1], '#FBF5EA'], 26, S.starGeo, 3); f.hopV = 1.5; }
       if (t > .6) { const k2 = Math.max(0, 1 - (t - .6) / 1.2); f.g.scale.set(1 + Math.sin(t * 20) * .06 * k2, 1 - Math.sin(t * 20) * .06 * k2, 1); }

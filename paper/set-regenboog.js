@@ -13,7 +13,7 @@ import { oarThief } from './parrotoar.js';
 import { candyFloss, alpaca, monkey, children } from './candy.js';
 import { regenboogLand, BACK } from './lands.js';
 import { gameHouse } from './games.js';
-import { gummyBear } from './gummy.js';
+import { gummyBear, lemonadePond } from './gummy.js';
 import { findSpots, inOval, plantAt, cottonTree, pompom, sprinkle } from './flora.js';
 
 const H_SAND = -.32, H_GRASS = 0, DECK = -.12;
@@ -45,7 +45,7 @@ export default {
     S.shared.island = { risen: () => risen, middle: [mx, mz], now: () => { if (!risen) riseNow(); },
       rise: (fast = false) => { if (risen || rising >= 0) return false; rising = 0; riseT = fast ? 2.2 : 6.5; rises++; S.sink('rising'); S.sfx.whoosh(); return true; } };   // (fast: under her boat, which it throws up into the sky: voyage.js)
     S.floorBox(DECK, J0, BR.z0, BR.x1, BR.z1);
-    S.water(H_GRASS, POND); S.floor(H_GRASS, GRASS); S.floor(H_SAND, SAND, .22);
+    S.water(H_GRASS, POND); S.water(H_GRASS, lemonadePond(7.0, 10.6), true, .13); S.floor(H_GRASS, GRASS);   // (the gummy bear's lemonade is a bathing place: she wades in, gummy.js) S.floor(H_SAND, SAND, .22);
 
     /* ---------------- paths ---------------- */
     const laid = []; let layer = 0;

@@ -35,7 +35,8 @@ export default async function (t) {
     await open('regenboog'); await t.ev('__p.rise && __p.rise(true)'); await t.sleep(1500);
     const b = await t.ev(`(() => { const f = __p.dbg.figures.find(f => f.name === 'gombeer'); return [f.x, f.z]; })()`);
     await t.ev(`__p.placeAt(${b[0] + 2.4}, ${b[1] + 3.0})`); await t.sleep(3000); await t.shot('tmp-shots/ch-gummy-0-land.png');
-    await clickOn('gombeer'); ok(await until(`__p.toy('gombeer').jiggles === 1`, 6), 'a tap on him: he jiggles'); await t.sleep(300); await t.shot('tmp-shots/ch-gummy-1-jiggle-land.png'); await t.sleep(1500);
+    await clickOn('gombeer'); ok(await until(`__p.toy('gombeer').hugs === 1 && __p.toy('gombeer').paws`, 6), 'a tap on him: she wades in and hugs him, his paws round her'); await t.sleep(500); await t.shot('tmp-shots/ch-gummy-1-hug-land.png'); ok(await until(`!__p.toy('gombeer').mode && !__p.info().playing`, 5), 'and lets go'); await t.sleep(800);
+    await t.ev(`__p.placeAt(${b[0] + .5}, ${b[1] + 2.4})`); await t.sleep(800); await t.key('ArrowUp', 1400); ok(await until(`__p.toy('gombeer').hugs === 2`, 3), 'walking into him through the lemonade: a hug too'); await t.sleep(2600);
     await clickOn('snoeppot'); ok(await until(`__p.toy('gombeer').holding >= 0`, 6), 'a tap on the bowl: she takes a sweet'); await t.sleep(400);
     await clickOn('gombeer'); ok(await until(`__p.toy('gombeer').colour === 'groen'`, 8), 'and gives it to him: he gobbles it and turns green'); await t.sleep(500); await t.shot('tmp-shots/ch-gummy-2-green-land.png'); await t.sleep(1500);
     for (let i = 0; i < 2; i++) { await clickOn('snoeppot'); await until(`__p.toy('gombeer').holding >= 0`, 6); await t.sleep(300); await clickOn('gombeer'); await until(`!__p.toy('gombeer').mode && __p.toy('gombeer').holding < 0`, 8); await t.sleep(600); }
