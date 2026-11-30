@@ -29,7 +29,7 @@ function board(g, x, y, w, dir, tilt, icon) {
   g.scale(dir, 1); icon(g, -dir * 6); g.restore();
 }
 const icons = {
-  ei: (g, x) => { piece(g, '#FBF5EA', E(x, 0, 14, 18)); for (const [dx, dy, c] of [[-5, -6, '#F2A7C0'], [5, 2, '#9FD8D0'], [-3, 9, '#EAC15A'], [6, -10, '#B9A3E8']]) ink(g, c, E(x + dx, dy, 3, 3)); },
+  grot: (g, x) => { piece(g, '#A9A2B8', SM([[x - 27, 18], [x - 24, 2], [x - 13, -14], [x + 2, -20], [x + 17, -13], [x + 26, 2], [x + 28, 18]])); ink(g, '#CBC5D6', SM([[x - 17, -3], [x - 8, -13], [x + 6, -16], [x + 1, -9], [x - 10, -1]])); ink(g, '#3E3850', SM([[x - 11, 18], [x - 10, 3], [x - 5, -5], [x + 1, -7], [x + 7, -4], [x + 11, 4], [x + 12, 18]])); ink(g, '#7FA676', E(x, 19, 28, 3)); },   // the cave: a hump of rock with a big dark mouth (Oscar: show the cave, not the egg)
   heks: (g, x) => { piece(g, '#7A4F9A', P([[x - 20, 14], [x + 20, 14], [x + 8, 8], [x + 4, -18], [x - 4, -12], [x - 9, 8]])); ink(g, '#C7B4EE', P([[x - 9, 6], [x + 8, 6], [x + 9, 10], [x - 10, 10]])); ink(g, '#F2C83F', E(x + 1, -2, 3, 3)); },
   hut: (g, x) => { piece(g, '#7A9A5C', E(x, -6, 18, 12)); line(g, '#8D6A48', 4, [[x, 2], [x, 18]]); piece(g, '#C79A66', P([[x - 9, 4], [x + 9, 4], [x + 9, 12], [x - 9, 12]])); ink(g, '#E98F8F', P([[x - 11, 5], [x, -3], [x + 11, 5]])); },
   dorp: (g, x) => { piece(g, '#F6EFE2', P([[x - 13, -2], [x + 13, -2], [x + 13, 16], [x - 13, 16]])); piece(g, '#E98F8F', P([[x - 17, 0], [x, -16], [x + 17, 0]])); ink(g, '#8D6A48', P([[x - 3, 6], [x + 4, 6], [x + 4, 16], [x - 3, 16]])); },
@@ -38,7 +38,7 @@ function drawWegwijzer(g) {
   piece(g, WOOD2, P([[94, 300], [94, 30], [102, 22], [110, 30], [110, 300]]));
   ink(g, WOOD, P([[98, 298], [98, 32], [102, 28], [106, 32], [106, 298]]));
   ink(g, '#7FA676', E(102, 298, 30, 7));   // moss at its foot
-  board(g, 128, 62, 132, 1, -.22, icons.ei);      // the egg's cave: up the path to the right
+  board(g, 128, 62, 132, 1, -.22, icons.grot);    // the cave: up the path to the right
   board(g, 76, 120, 132, -1, .04, icons.heks);    // the witch: to the left
   board(g, 130, 172, 128, 1, .03, icons.hut);     // the treehouse: to the right
   board(g, 124, 226, 120, 1, .26, icons.dorp);    // the village: down to the right, over the bridge
@@ -52,7 +52,11 @@ function beech(S, x, z, onTap) {
   const [wx, wz] = S.at([x, z]), g = new THREE.Group(); g.position.set(x, S.heightAt(wx, wz) ?? 0, z); S.root.add(g);
   const bark = paper('#b8b3a6'), bark2 = paper('#a29d90');
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.3, .46, 2.0, 10), bark); trunk.position.y = 1.0; trunk.rotation.z = .05; trunk.castShadow = trunk.receiveShadow = true; g.add(trunk);
-  for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 + .4, r = new THREE.Mesh(new THREE.ConeGeometry(.17, .95, 6), i % 2 ? bark : bark2); r.position.set(Math.cos(a) * .48, .09, Math.sin(a) * .48); r.rotation.set(Math.sin(a) * 1.35, 0, -Math.cos(a) * 1.35); r.scale.z = .6; r.castShadow = true; g.add(r); }
+  // its roots: soft round humps where the trunk flares into the ground, like a big friendly foot (Oscar, 2026-11-30: the
+  // pointed roots it had, cones lying on the grass, made it look scary)
+  const dome = new THREE.SphereGeometry(1, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2);
+  for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 + .4, r = new THREE.Mesh(dome, i % 2 ? bark : bark2); r.position.set(Math.cos(a) * .36, 0, Math.sin(a) * .36); r.rotation.y = -a; r.scale.set(.42, .26, .2); r.castShadow = r.receiveShadow = true; g.add(r); }
+  { const foot = new THREE.Mesh(dome, bark); foot.scale.set(.56, .3, .56); foot.castShadow = foot.receiveShadow = true; g.add(foot); }
   for (const [dx, y, dz, a] of [[-.36, 1.9, 0, .9], [.34, 2.05, .05, -.8]]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(.08, .14, .9, 7), bark); b.position.set(dx, y, dz); b.rotation.z = a; b.castShadow = true; g.add(b); }
   const leaves = ['#8faa5e', '#a3b96a', '#7e9a55', '#b2c47a'];
   const crown = new THREE.Group(); crown.position.y = 2.75; g.add(crown);
@@ -80,7 +84,11 @@ function bush(S, x, z, seed, onTap) {   // (x, z: the set's measure; what it giv
 /** the crossing: `c` the beech's foot, `spots` the bushes, both in the set's measure */
 export function crossing(S, c, spots) {
   const { girl, sfx } = S, [cx, cz] = S.at(c);
-  const sign = S.figure('wegwijzer', WEGWIJZER); [sign.x, sign.z] = [cx + 1.05, cz + .62]; sign.face = 1; S.solid({ x: c[0] + 1.05, z: c[1] + .62, r: .16 });   // (on the beech's right: the bushes on its left stood in front of it)
+  // the signpost stands on the edge of the ring where the path from the bridge comes in: the first thing she meets coming
+  // from the village, in front of the beech and to its right so nothing stands before it and it hides her counting at the
+  // trunk from nobody, and from there every board points the way its path really goes (the bushes on the left stood in front)
+  const SP = [c[0] + .95, c[1] + 1.7];
+  const sign = S.figure('wegwijzer', WEGWIJZER); [sign.x, sign.z] = S.at(SP); sign.face = 1; S.solid({ x: SP[0], z: SP[1], r: .16 });
   let signWob = 0; sign.onTap = () => { signWob = 1; sfx.click(); };
   sign.act = () => { sign.tilt = Math.sin(signWob * 18) * .05 * signWob; };
   const me = { mode: null, t: 0, at: -1, last: -1, peek: 0, peekT: 0, idle: 0, found: 0, rounds: 0, bird: 0 };

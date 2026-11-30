@@ -316,6 +316,7 @@ function buildSet(def) {
     myFigures: () => s.figs,   // the camera jumps instead of gliding (the treehouse's telescope: from the room to an island far off, and back)
     // for toys (toys.js): take her over, give her back, send her somewhere first, ask where she can stand (the world's measure)
     play, stopPlay, playing: () => playing, walkThen, walkBeside, besideSpot, faceTo, wayFor: (f, x, z) => wayTo(x, z, f), free: (x, z, fromH) => free(x, z, fromH), heightAt: (x, z) => heightAt(x, z),
+    riding: () => ride.on, remount: () => mount(),   // (is she on her unicorn's back; up again, after a moment that took her off: the bridge's gap, gear.js)
     pushing: () => push,   // which way she is pushing right now, in the world's measure ([0, 0]: not at all)
     hands,   // one thing in her hands at a time (see `hands`)
     gear,    // her tools (gear.js)

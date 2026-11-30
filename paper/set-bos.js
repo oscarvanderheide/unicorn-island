@@ -61,15 +61,19 @@ export default {
     // the crossing (crossing.js): a round clearing, a ring of trodden earth round the old beech, and every path starts at the ring
     const CR = [-2.9, -1.7];
     lay(blob(CR[0], CR[1] + .1, 3.4, 2.6, 231, 44, .06), GROUND.grass);              // the clearing
-    lay(blob(CR[0], CR[1], 1.6, 1.25, 239, 36, .05), ground('trail'));                  // the ring of earth round the beech
-    lay(blob(CR[0], CR[1], .95, .72, 241, 30, .05), GROUND.grass);                      // (moss in the middle, round its roots)
     lay(blob(ox, oz, 2.6, 2.2, 232, 40, .06), GROUND.grass);                           // the orchard
     lay(blob(nx, nz, 1.9, 1.7, 233, 36, .06), GROUND.grass);                          // the nook
-    way(root, lay, [[BR[0], BR[1] - .3], ...kk([[4.4, 3.7], [3.1, 2.3], [1.3, 1.1]]), [-.5, -.25], [CR[0] + 1.3, CR[1] + .8]], .85, 234, 'trail');     // from the bridge to the ring
-    way(root, lay, [[CR[0] + 1.25, CR[1] - .85], ...kk([[.7, -2.2], [1.5, -2.7]]), [rx, mouthZ + .35]], .8, 235, 'trail');                        // from the ring up to the mouth of the cave
-    stones([[-5.0, -1.95], [-5.7, -2.3], [-6.4, -2.7], [-7.1, -3.1], [-7.8, -3.5], [-8.5, -3.85], [-9.2, -4.2]], 240);                          // west to the cabin
+    // (Oscar, 2026-11-30: "the paths around it dont form a nice circle". The ring is a true circle now, laid over the paths'
+    // ends, and every path comes in straight at it, as spokes to a hub: the bridge's from below on the right, the cave's from
+    // above on the right, the stepping stones west and east start just off its edge)
+    const RING = 1.75, spoke = (deg, r) => [CR[0] + Math.cos(deg / 180 * Math.PI) * r, CR[1] + Math.sin(deg / 180 * Math.PI) * r];
+    way(root, lay, [[BR[0], BR[1] - .3], ...kk([[4.4, 3.7], [3.1, 2.3], [1.3, 1.1]]), spoke(40, 2.75), spoke(40, 1.45)], .85, 234, 'trail');     // from the bridge to the ring
+    way(root, lay, [spoke(-32, 1.45), spoke(-32, 2.45), ...kk([[.7, -2.2], [1.5, -2.7]]), [rx, mouthZ + .35]], .8, 235, 'trail');                 // from the ring up to the mouth of the cave
+    lay(blob(CR[0], CR[1], RING, RING, 239, 56, 0), ground('trail'));                    // the ring of earth round the beech
+    lay(blob(CR[0], CR[1], 1.0, 1.0, 241, 44, 0), GROUND.grass);                         // (moss in the middle, round its roots)
+    stones([spoke(181, RING + .3), [-5.65, -1.95], [-6.35, -2.3], [-7.05, -2.7], [-7.75, -3.1], [-8.45, -3.5], [-9.2, -3.9]], 240);             // west to the cabin
     stones([[-9.95, -4.0], [-10.7, -3.75], [-11.45, -3.5], [-12.2, -3.25], [-12.9, -3.0]], 245);                                                  // and on past it to the witch's corner
-    stones([[-.35, -1.75], [.45, -1.6], [1.25, -1.45], [2.05, -1.3], [2.85, -1.15], [3.65, -1.0], [4.45, -.9], [5.25, -.85], [6.05, -.9], [6.85, -1.05], [7.65, -1.25], [8.45, -1.45], [9.25, -1.65]], 250);   // east to the orchard
+    stones([spoke(-1, RING + .3), [.05, -1.66], [.85, -1.54], [1.65, -1.4], [2.45, -1.25], [3.25, -1.1], [4.05, -.98], [4.85, -.9], [5.65, -.88], [6.45, -.95], [7.25, -1.12], [8.05, -1.32], [8.7, -1.5], [9.3, -1.66]], 250);   // east to the orchard
     { const [tx0, tz0] = T(56.5, 13); lay(blob(tx0 - .2, tz0 + 2.0, 3.0, 1.9, 236, 40, .06), GROUND.grass); stones(kk([[8.9, -1.0], [9.4, -.8], [9.9, -.55], [10.4, -.3], [10.9, -.05], [11.4, .25], [11.9, .5]]), 255); }   // the glade under the big oak, and the way to it
 
     // the picnic's glade: off every path, in the trees south-west of the clearing, a ring of pines round it and open to the south
