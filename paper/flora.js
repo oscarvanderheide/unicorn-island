@@ -9,10 +9,15 @@
 //   castle    cypresses, clipped bushes in pots, rose hedges, pennants, a golden ball on a pedestal
 // scatter(S, n, pick, seed, make) plants n of something: `pick(R)` gives a spot [x, y, z] or null, `make(R, k)` the thing.
 import { THREE, rng, paper, card, sunPts } from './kit.js';
+import { groundTops, levelUnder } from './props.js';
 
 const mesh = (geo, col, o) => { const m = new THREE.Mesh(geo, paper(col, o)); m.castShadow = m.receiveShadow = true; return m; };
 const pickOf = (R, list) => list[Math.floor(R() * list.length)];
-export function scatter(S, n, pick, seed, make) { const R = rng(seed); let k = 0; for (let tries = 0; k < n && tries < n * 40; tries++) { const at = pick(R); if (!at) continue; const o = make(R, k++); o.position.set(at[0], at[1], at[2]); S.root.add(o); } return k; }
+export function scatter(S, n, pick, seed, make) { const R = rng(seed), tops = groundTops(S), box = new THREE.Box3(); let k = 0;
+  for (let tries = 0; k < n && tries < n * 40; tries++) { const at = pick(R); if (!at) continue; const o = make(R, k++); o.position.set(0, 0, 0); o.updateMatrixWorld(true); box.setFromObject(o);
+    // (on one level: a plant half over the edge of a patch hung in the air, Oscar)
+    const w = Math.min(.4, Math.max(.04, (box.max.x - box.min.x) / 2)), y = levelUnder(tops, at[0], at[2], at[1], w); if (y === null) continue; o.position.set(at[0], Math.abs(y - at[1]) < .2 ? y : at[1], at[2]); S.root.add(o); }
+  return k; }
 
 /** room for `n` things at least `apart` from each other (and from `taken`): tries spots from `at(R)` ([x, z]) that `ok(x, z)` allows */
 export function findSpots(R, n, apart, at, ok, taken = []) { const out = []; for (let tries = 0; out.length < n && tries < n * 500; tries++) { const [x, z] = at(R); if (!ok(x, z) || out.some(([px, pz]) => Math.hypot(px - x, pz - z) < apart) || taken.some(([px, pz]) => Math.hypot(px - x, pz - z) < apart * .6)) continue; out.push([x, z]); } return out; }

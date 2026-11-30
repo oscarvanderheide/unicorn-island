@@ -34,17 +34,32 @@ export function bouquet(S) {
     },
   };
 }
+/** the top of the flat card (a slab) lying at a spot of the set as built so far, in the set's measure, or null: so a tuft
+ *  stands on a patch and not half over its edge, hanging in the air (Oscar) */
+export function groundTops(S) {
+  S.root.updateMatrixWorld(true); const ms = [], b = new THREE.Box3(); S.root.traverse(o => { if (o.isMesh && o.userData.slab !== undefined) { b.setFromObject(o); ms.push([o, b.min.x, b.min.z, b.max.x, b.max.z]); } });
+  const rc = new THREE.Raycaster(), d = new THREE.Vector3(0, -1, 0), v = new THREE.Vector3(), p = S.root.position;
+  return (x, z, y) => { const wx = x + p.x, wz = z + p.z, near = ms.filter(q => wx >= q[1] && wx <= q[3] && wz >= q[2] && wz <= q[4]).map(q => q[0]); if (!near.length) return null;
+    rc.set(v.set(wx, y + p.y + 1, wz), d); rc.far = 1.6; let top = null; for (const h of rc.intersectObjects(near, false)) if (h.face && h.face.normal.y > .9 && (top === null || h.point.y - p.y > top)) top = h.point.y - p.y; return top; };
+}
+/** does a thing `w` wide either side of (x, z) stand on one level? Gives that level, or null where it would hang over an edge */
+export function levelUnder(tops, x, z, y, w) {
+  const c = tops(x, z, y); if (c === null) return y;
+  for (const [dx, dz] of [[-w, 0], [w, 0], [0, -w * .5], [0, w * .5]]) { const q = tops(x + dx, z + dz, y); if (q === null || Math.abs(q - c) > .006) return null; }
+  return c;
+}
 /** what grows in grass: tufts of two greens and, now and then, a paper flower. `pick(R)` gives a spot [x, y, z] or null (the
  *  set knows where grass is and what lies on it); `n` things, `flowers` of every ten are flowers. The tufts are glued with
  *  the rest of the set. The flowers are one piece of their own, and each can be picked (given a `bunch`, see bouquet): a tap
  *  on one, she walks over, it is in her hand, and it grows back after a while. Gives back step() */
 export function meadow(S, n, pick, seed, flowers = 2.5, greens = ['#86a466', '#9bb877', '#7f9d5e'], bunch = null) {
-  const R = rnd(seed), tuft = card(TUFT, .02, paper(greens[0])).geometry, blooms = [];
+  const R = rnd(seed), tuft = card(TUFT, .02, paper(greens[0])).geometry, blooms = [], tops = groundTops(S);
   for (let k = 0, tries = 0; k < n && tries < n * 40; tries++) {
     const at = pick(R); if (!at) continue; k++; const [x, y, z, want] = at;   // (`want`: the set says what grows here; without it, chance does)
     if (want ? !!want.tuft : R() * 10 >= flowers) {
-      const g = paper(greens[Math.floor(R() * greens.length)]), t = new THREE.Mesh(tuft, [g, g]); t.castShadow = t.receiveShadow = true; t.position.set(x, y, z); t.rotation.y = R() * .6 - .3; t.scale.setScalar(.8 + R() * .7); S.root.add(t);
-      if (R() < .5) { const t2 = new THREE.Mesh(tuft, [g, g]); t2.castShadow = true; t2.position.set(x + .16 + R() * .1, y, z + R() * .12 - .06); t2.rotation.y = R() * .8 - .4; t2.scale.setScalar(.6 + R() * .4); S.root.add(t2); }   // tufts grow in twos and threes
+      const g = paper(greens[Math.floor(R() * greens.length)]), t = new THREE.Mesh(tuft, [g, g]); t.castShadow = t.receiveShadow = true; t.rotation.y = R() * .6 - .3; t.scale.setScalar(.8 + R() * .7);
+      const ty = levelUnder(tops, x, z, y, .17 * t.scale.x); if (ty !== null) { t.position.set(x, ty, z); S.root.add(t); }   // (not half over the edge of a patch)
+      if (R() < .5) { const t2 = new THREE.Mesh(tuft, [g, g]); t2.castShadow = true; t2.position.set(x + .16 + R() * .1, y, z + R() * .12 - .06); t2.rotation.y = R() * .8 - .4; t2.scale.setScalar(.6 + R() * .4); const y2 = levelUnder(tops, t2.position.x, t2.position.z, y, .17 * t2.scale.x); if (y2 !== null) { t2.position.y = y2; S.root.add(t2); } }   // tufts grow in twos and threes
     } else { const o = { kind: (want && want.kind) || ['daisy', 'daisy', 'tulip', 'rose', 'spike'][Math.floor(R() * 5)], seed: Math.floor(R() * 1e9) + 1, big: (want && want.big) || 1.05, col: (want && want.col) || null }, f = bloom(o.kind, rnd(o.seed), o.big, o.col); f.position.set(x, y, z); f.rotation.y = R() * .5 - .25; blooms.push({ f, o, x, y, z, back: 0 }); }
   }
   if (!blooms.length) return { step() {}, state: () => ({ flowers: 0 }) };
