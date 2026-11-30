@@ -68,10 +68,10 @@ export default {
        cones in a row on each side, and at its far end a round lawn with a ring of lavender where she can land */
     const POND = roundRectPts(-15.8, CZ, 6.2, 1.5, .7);
     root.add(slab(roundRectPts(-15.8, CZ, 6.7, 2.0, .9), H_GRASS + .05, .05, P('rock2'), P('rock')));   // its stone rim
-    root.add(slab(POND, H_GRASS + .03, .03, paper('#7fbcc0', { extra: { emissive: '#7fbcc0', emissiveIntensity: .08 } }), whiteEdge));
-    for (const [px, pz, r] of [[-17.8, CZ + .25, .22], [-16.4, CZ - .3, .18], [-14.5, CZ + .35, .2], [-13.3, CZ - .2, .16]]) { const pad = slab(circlePts(r, 740 + px * 10, 12), H_GRASS + .065, .01, paper('#7fae6a'), whiteEdge); pad.position.set(px, 0, pz); root.add(pad); }
+    root.add(slab(POND, H_GRASS + .065, .04, paper('#7fbcc0', { extra: { emissive: '#7fbcc0', emissiveIntensity: .08 } }), whiteEdge));
+    for (const [px, pz, r] of [[-17.8, CZ + .25, .22], [-16.4, CZ - .3, .18], [-14.5, CZ + .35, .2], [-13.3, CZ - .2, .16]]) { const pad = slab(circlePts(r, 740 + px * 10, 12), H_GRASS + .08, .01, paper('#7fae6a'), whiteEdge); pad.position.set(px, 0, pz); root.add(pad); }
     S.solid({ x: -15.8, z: CZ, r: .01 }); S.wall(-15.8, CZ, 3.35, 1.0);   // (round it, not through it)
-    for (const s of [-1, 1]) for (const x of [-19.2, -17.4, -15.6, -13.8, -12.0]) topiary(S, x, H_GRASS, CZ + s * 1.75, 'cone');
+    for (const s of [-1, 1]) for (const x of s > 0 ? [-19.2, -17.4, -14.0, -12.0] : [-19.2, -17.4, -15.6, -13.8, -12.0]) topiary(S, x, H_GRASS, CZ + s * 1.75, 'cone');   // (a gap in the front row opposite the pond's middle: a cone stood right in front of her there)
     lay(circlePts(2.0, 741, 40).map(([x, z]) => [-21.6 + x, CZ + z * .85]), 'court');
     way(root, lay, [[AX, CZ + 1.6], [AX, 5], [AX, SOUTH]], 1.1, 733, 'gravel', undefined, .015);                               // the long avenue south
     lay(circlePts(.95, 734, 28).map(([x, z]) => [AX + x, SOUTH + z]), 'court');                               // a little round at its end
@@ -88,10 +88,10 @@ export default {
     for (const x of [3.4, 5.8]) for (const z of [CZ - .95, CZ + .95]) pair(x, z, 'cone');   // cones lining the cross avenue
     pair(.95, SOUTH - 1.3, 'cone');                                  // two at the end of the long avenue
     root.add(slab(blob(-7.2, -2.7, 1.3, .9, 735, 20, .08), .34, .34, P('rock2'), P('rock'))); S.solid({ x: -7.2, z: -2.7, r: 1.0 });   // the dragon's rock in the north-west
-    for (const [cx, cz] of [[-5.0, 8.0], [5.0, 8.0], [AX, SOUTH + .1], [9.6, CZ]]) S.coinAt(cx, cz);   // coins lying about: by the two beds, at the end of the avenue, at the east end
-    const live = { pauw: peacock(S, -8.2, 3.9), draakje: befriend(S, dragon(S, -6.0, -1.6), { speed: 2.2, hop: 1.3 }),   /* the castle's companion (companion.js) */ trompetter: musician(S, 'trompetter', PEOPLE2.trompetter, PROPS2.noot2, -2.45, -3.7, { sound: () => S.sfx.song('ode', 'trumpet'), play: [0, 1], rest: 2, end: 3, from: [.68, 1.2], loop: 3.8, guests: () => [live.pauw, live.draakje] }) };
+    for (const [cx, cz] of [[-4.4, 8.0], [4.4, 8.0], [AX, SOUTH + .1], [9.6, CZ]]) S.coinAt(cx, cz);   // coins lying about: by the two beds, at the end of the avenue, at the east end
+    const live = { pauw: peacock(S, -8.2, 3.9), draakje: befriend(S, dragon(S, -4.6, -1.7), { speed: 2.2, hop: 1.3 }),   /* the castle's companion (companion.js) */ trompetter: musician(S, 'trompetter', PEOPLE2.trompetter, PROPS2.noot2, -2.45, -3.7, { sound: () => S.sfx.song('ode', 'trumpet'), play: [0, 1], rest: 2, end: 3, from: [.68, 1.2], loop: 3.8, guests: () => [live.pauw, live.draakje] }) };
     const benches = [], lamps = [], mills = [];
-    for (const s of [-1, 1]) { pennant(S, s * 1.25, H_GRASS, -3.7, '#f2c65c'); pennant(S, s * 9.4, H_GRASS, CZ - 1.2, '#e98f8f'); pennant(S, s * 9.4, H_GRASS, CZ + 1.2, '#bba6ea'); }
+    for (const s of [-1, 1]) { pennant(S, s * 1.25, H_GRASS, -3.7, '#f2c65c'); pennant(S, s < 0 ? -8.6 : 9.4, H_GRASS, CZ - 1.2, '#e98f8f'); pennant(S, s < 0 ? -8.6 : 9.4, H_GRASS, CZ + 1.2, '#bba6ea'); }   // (the west two off the spot where she stands)
 
     /* ---------------- trees in rows; the parterres ---------------- */
     [[-5.7, -5.7, 3.0], [-6.9, -5.1, 2.6], [-8.1, -4.3, 2.2], [5.7, -5.7, 3.0], [6.9, -5.1, 2.6], [8.1, -4.3, 2.2], [-10.6, CZ - 1.5, 2.3], [-10.6, CZ + 1.5, 2.3], [10.6, CZ - 1.5, 2.3], [10.6, CZ + 1.5, 2.3]].forEach(([x, z, h], k) => cypress(S, x, H_GRASS, z, h, k % 2 ? '#5f8665' : '#6f9670'));

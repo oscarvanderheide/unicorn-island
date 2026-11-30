@@ -66,7 +66,7 @@ export default {
     grove([[-4.6, -9.4, 1.2], [-2.8, -10.2, .95], [-5.9, -8.0, .8]]);                        // the north, left of the tree
     grove([[3.0, -9.9, 1.05], [4.6, -9.0, .85]]);                                             // the north, right of the tree
     grove([[15.3, -1.4, 1.0], [14.6, 1.6, .85], [15.6, 3.6, .75]]);                            // the east
-    grove([[-15.4, 1.0, .95], [-15.0, 3.2, .8]]);                                              // the west
+    grove([[-15.4, 1.0, .95], [-15.6, 3.6, .8]]);                                              // the west
     grove([[12.6, 7.6, 1.0], [14.2, 6.0, .8]]);                                                // the far south-east corner
     grove([[-13.8, 7.6, .8]]);
     // soft drifts of snow, in twos and threes along the edges (solid: she walks round them)
@@ -84,7 +84,7 @@ export default {
       const bell = new THREE.Mesh(new THREE.ConeGeometry(.04, .07, 6), paper('#fbfdff')); bell.position.set(.02, h - .02, 0); bell.rotation.z = .5; g.add(bell); return g; };
     { const R = rng(971); for (const [cx, cz] of [[5.2, 2.6], [6.0, 3.6], [13.9, 1.6]]) for (let i = 0; i < 14; i++) { const a = R() * 6.28, r = Math.sqrt(R()) * .55, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r * .7; if (inPoly(POND, x, z) || edgeDist(POND, x, z) < .25) continue; const o = snowdrop(R); o.position.set(x, H, z); root.add(o); } }
     // frosted reeds at the pond's south rim
-    { const R = rng(972); for (let i = 0; i < 26; i++) { const a = .3 + R() * 2.4, x = 9.6 + Math.cos(a) * 3.75, z = 1.0 + Math.sin(a) * 2.2 + .15; if (!inPoly(LAND, x, z) || edgeDist(LAND, x, z) < .4) continue; const h = .35 + R() * .3, m = new THREE.Mesh(new THREE.CylinderGeometry(.012, .018, h, 4), paper('#9fb6a0')); m.position.set(x, H + h / 2, z); m.rotation.z = (R() - .5) * .25; m.castShadow = true; root.add(m); if (i % 3 === 0) { const t = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .12, 6), paper('#8d6a48')); t.position.set(x, H + h - .02, z); root.add(t); const sn = new THREE.Mesh(new THREE.SphereGeometry(.04, 6, 4), paper('#f6f9fb')); sn.position.set(x, H + h + .05, z); root.add(sn); } } }
+    { const R = rng(972); for (let i = 0; i < 26; i++) { const a = .3 + R() * 2.4, x = 9.6 + Math.cos(a) * 3.95, z = 1.0 + Math.sin(a) * 2.4 + .15; if (!inPoly(LAND, x, z) || edgeDist(LAND, x, z) < .4 || inPoly(POND, x, z) || edgeDist(POND, x, z) < .2) continue;   /* (on the bank, never on the ice) */ const h = .35 + R() * .3, m = new THREE.Mesh(new THREE.CylinderGeometry(.012, .018, h, 4), paper('#9fb6a0')); m.position.set(x, H + h / 2, z); m.rotation.z = (R() - .5) * .25; m.castShadow = true; root.add(m); if (i % 3 === 0) { const t = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .12, 6), paper('#8d6a48')); t.position.set(x, H + h - .02, z); root.add(t); const sn = new THREE.Mesh(new THREE.SphereGeometry(.04, 6, 4), paper('#f6f9fb')); sn.position.set(x, H + h + .05, z); root.add(sn); } } }
     // a low wall of snow blocks by the yard: a fort to throw from
     for (let i = 0; i < 6; i++) { const a = -.9 + i * .32, x = -7.6 + Math.cos(a) * 1.9, z = 5.4 + Math.sin(a) * 1.4 + .9; const b = new THREE.Mesh(new THREE.BoxGeometry(.5, .32, .3), paper('#eaf1f7', { map: snowMap })); b.position.set(x, H + .16, z); b.rotation.y = -a - Math.PI / 2; b.castShadow = b.receiveShadow = true; root.add(b); S.solid({ x, z, r: .2 }); }
 

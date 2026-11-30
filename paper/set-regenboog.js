@@ -20,7 +20,7 @@ import { findSpots, inOval, plantAt, cottonTree, pompom, sprinkle } from './flor
 
 const H_SAND = -.32, H_GRASS = 0, DECK = -.12;
 const PERCH = [-15.4, 2.3, 1.25], DRUMS = [-17.4, 2.1];   // (the parrot's perch, and its stone with the drums round it, by the jetty south of the path: parrotoar.js)
-const COL = { plank: '#c9a878', post: '#8d6a48', path: '#f6ead8', pond: '#f4c6d4', hole: '#6f5a48' };
+const COL = { plank: '#c9a878', post: '#8d6a48', path: '#f6ead8', pond: '#e88fb4', hole: '#6f5a48' };   // (the flamingos' pond a deeper raspberry: in the old pale pink it hardly showed on the pink ground)
 
 export default {
   name: 'regenboog',
@@ -84,8 +84,9 @@ export default {
     const keepOff = [[-16, 5, -9.5, 10.5], [10.4, 5.6, 15.4, 9.6], [-13.4, 1.6, -8.6, 4.6], [10.8, -2.2, 13.6, .8], [-7.56, -7.28, 7.56, 10.64], [-13.72, -6.44, -6.44, 4.76], [BR.x1 - 1, -2.2, -7.6, 2.2], [3.64, 0.84, 13.16, 10.36], [-8.96, 2.8, 3.08, 10.36], ...HOUSES.map(([, hx, hz]) => [hx - 2.2, hz - 1.8, hx + 2.2, hz + 3.0])];
     // planted, not scattered (PLAN.md): groves of candy-floss trees of one colour, at the back and the sides
     const R = rng(661), feet = [], treeOk = (x, z) => inPoly(GRASS, x, z) && edgeDist(GRASS, x, z) > .7 && !inPoly(POND, x, z) && edgeDist(POND, x, z) > 1 && !keepOff.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) && !laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < .7) && !S.solids.some(q => Math.hypot(q.x - x, q.z - z) < 1.3); let n = 0;
-    findSpots(R, 10, 3.6, R2 => [-15.4 + R2() * 30.8, -10.6 + R2() * 21], treeOk).forEach(([gx, gz], k) => { const a0 = R() * 6.283, many = 2 + (k % 2), mine = [];
-      for (let i = 0; i < many; i++) { const a = a0 + i / many * 6.283, x = gx + Math.cos(a) * (.75 + R() * .3), z = gz + Math.sin(a) * (.5 + R() * .25); if (!inPoly(GRASS, x, z) || edgeDist(GRASS, x, z) < .6 || mine.some(([px, pz]) => Math.hypot(px - x, pz - z) < .9)) continue; mine.push([x, z]); cottonTree(S, x, H_GRASS, z, 670 + n, [BANDS[k % BANDS.length], '#fbf7ee']); feet.push([x, z]); n++; } });
+    findSpots(R, 10, 3.6, R2 => [-15.4 + R2() * 30.8, -10.6 + R2() * 21], (x, z) => treeOk(x, z) && (z < 6 || Math.abs(x) > 12)).forEach(   // (none at the front, between the camera and the island, but at the far sides)
+     ([gx, gz], k) => { const a0 = R() * 6.283, many = 2 + (k % 2), mine = [];
+      for (let i = 0; i < many; i++) { const a = a0 + i / many * 6.283, x = gx + Math.cos(a) * (.75 + R() * .3), z = gz + Math.sin(a) * (.5 + R() * .25); if (!inPoly(GRASS, x, z) || edgeDist(GRASS, x, z) < .6 || mine.some(([px, pz]) => Math.hypot(px - x, pz - z) < .9) || inPoly(POND, x, z) || edgeDist(POND, x, z) < 1 || keepOff.some(([x0, z0, x1, z1]) => x > x0 - .3 && x < x1 + .3 && z > z0 - .3 && z < z1 + .3)) continue;   /* (every tree of a grove kept off the houses' doors and the places, not only its middle) */ mine.push([x, z]); cottonTree(S, x, H_GRASS, z, 670 + n, [BANDS[k % BANDS.length], '#fbf7ee']); feet.push([x, z]); n++; } });
     const sweetSpot = R2 => {
       const x = -15.4 + R2() * 30.8, z = -10.6 + R2() * 21.2;
       if (!inPoly(GRASS, x, z) || edgeDist(GRASS, x, z) < .3 || inPoly(POND, x, z) || edgeDist(POND, x, z) < .3 || laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < .22) || S.solids.some(q => Math.hypot(q.x - x, q.z - z) < .5)) return null;
@@ -93,9 +94,9 @@ export default {
       return [x, H_GRASS, z];
     };
     // pompom flowers in plots of one colour each, on a cut of greener grass; sprinkles in a ring round every tree and round the middle
-    { const spotAt = (x, z) => { const v = [(x + 15.4) / 30.8, (z + 10.6) / 21.2]; let i = 0; return sweetSpot(() => v[i++]); }, okAt = (x, z) => !!spotAt(x, z), roomy = (x, z) => okAt(x, z) && okAt(x + 1.2, z) && okAt(x - 1.2, z) && okAt(x, z + .7) && okAt(x, z - .7);
+    { const spotAt = (x, z) => { const v = [(x + 15.4) / 30.8, (z + 10.6) / 21.2]; let i = 0; return sweetSpot(() => v[i++]); }, okAt = (x, z) => !!spotAt(x, z), roomy = (x, z) => okAt(x, z) && okAt(x + 1.2, z) && okAt(x - 1.2, z) && okAt(x, z + .7) && okAt(x, z - .7) && !feet.some(([fx, fz]) => Math.hypot(fx - x, (fz - z) * 1.4) < 2.2);   // (no tree standing in a plot)
       findSpots(R, 14, 3.9, R2 => [-15.4 + R2() * 30.8, -10.6 + R2() * 21.2], roomy).forEach(([cx, cz], k) => { const col = BANDS[k % BANDS.length], up = .012 + (layer++) * .003; root.add(slab(blob(cx, cz, 1.6, 1.0, 680 + k, 24, .09), H_GRASS + up, up, MINT, MINT));
-        plantAt(S, inOval(R, cx, cz, 1.25, .75, 14, .2, okAt).map(([x, z]) => [x, H_GRASS + up, z]), 690 + k, R3 => pompom(R3, col)); });
+        plantAt(S, inOval(R, cx, cz, 1.25, .75, 14, .2, okAt).map(([x, z]) => [x, H_GRASS + up, z]), 690 + k, R3 => pompom(R3, col)); laid.push(blob(cx, cz, 1.6, 1.0, 680 + k, 24, .09)); });   // (once planted, the plot is kept clear: no cloud, cane or lolly in it)
       const ring = (cx, cz, rx, rz, m) => { const out = []; for (let i = 0; i < m; i++) { const a = i / m * 6.283 + R() * .3, x = cx + Math.cos(a) * rx * (.9 + R() * .25), z = cz + Math.sin(a) * rz * (.9 + R() * .25); if (inPoly(GRASS, x, z) && edgeDist(GRASS, x, z) > .3 && !laid.some(o => inPoly(o, x, z))) out.push([x, H_GRASS, z]); } return out; };
       plantAt(S, [...feet.flatMap(([x, z]) => ring(x, z, .75, .55, 11)), ...ring(-.28, 1.26, 2.95, 2.2, 40)], 664, sprinkle); }
     // little clouds resting on the ground, and giant sweets: swirl lollipops and striped candy canes, in groups at the back and the sides
