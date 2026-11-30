@@ -222,9 +222,9 @@ export function musician(S, name, spec, note, x, z, o) {
  *    the egg behind her        the first time she comes near, a little film (Oscar, 2026-11-29: "encountering her should
  *                              have some special cinematic elements to it to make it feel different from interaction with
  *                              other characters ... then she should have thinking bubbles for the items we need one by
- *                              one"): dark bars slide in, the camera comes close, her house's window glows and its chimney
- *                              puffs lilac, the cold pot lights itself and bubbles while notes rise, and pop! the witch
- *                              jumps out of the pot and lands beside it. She is glad to see the egg, and then thinks, one
+ *                              one"): dark bars slide in, the camera looks off to the west, she flies in from there on her
+ *                              broom, swoops over the clearing and lands beside her pot, the cold pot lights itself and
+ *                              bubbles while notes rise. She is glad to see the egg, and then thinks, one
  *                              bubble at a time, of what her shrinking potion wants, each thing beside who has it: the red
  *                              mushroom (the boar piglets), the tiniest acorn (the squirrel), grandma's smallest button
  *                              (potion.js WISH). Only from then on can they be found (S.gear.metWitch, saved first)
@@ -239,16 +239,20 @@ export function musician(S, name, spec, note, x, z, o) {
  *                              while) and the potion flies to her: it is hers (S.gear.potion)
  *  The potion shrinks the giant pumpkin on the bridge to the meadow (pumpkin.js, set-dorp.js). */
 export function witch(S, x, z, house = null) {
-  const { girl, sfx } = S, f = make(S, 'heks', STORY.heks, x, z, 0), [px, pz] = [x + 1.02, z - .04], [wpx, wpz] = S.at([px, pz]);
+  // the pot stands right under the bowl of her spoon, its rim below her hands, so she stirs in it and not beside it: the
+  // spoon dips in through the brew and the pot's front hides its bowl (Oscar, 2026-11-30: "shes like stirring next to the
+  // pot not in the pot itself"). Her card stands through the pot's middle, a little in front of it
+  const POT = .75, POT_TOP = .84 * POT;   // (its size, and the height of its rim and brew)
+  const { girl, sfx } = S, f = make(S, 'heks', STORY.heks, x, z, 0), [px, pz] = [x + .45, z - .04], [wpx, wpz] = S.at([px, pz]);
   // the pot: round and plum-coloured on three little legs over a paper fire; what is in it shows on top
-  const pot = new THREE.Group(); pot.position.set(px, f.y || 0, pz); pot.userData.live = true; S.root.add(pot);   // (live: it wobbles, and its fire goes out)
+  const pot = new THREE.Group(); pot.position.set(px, f.y || 0, pz); pot.scale.setScalar(POT); pot.userData.live = true; S.root.add(pot);   // (live: it wobbles, and its fire goes out)
   const body = new THREE.Mesh(new THREE.SphereGeometry(.46, 16, 10, 0, 6.283, Math.PI * .22, Math.PI * .78), paper('#8a6f9c')); body.position.y = .5; body.castShadow = true; pot.add(body);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(.37, .05, 6, 18), paper('#6f5a80')); rim.rotation.x = Math.PI / 2; rim.position.y = .84; pot.add(rim);
   for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283 + .5, l = new THREE.Mesh(new THREE.CylinderGeometry(.04, .03, .2, 5), paper('#6f5a80')); l.position.set(Math.cos(a) * .3, .1, Math.sin(a) * .3); pot.add(l); }
   const fire = new THREE.Group(); fire.userData.live = true; pot.add(fire);   // (the fire burns only while she is there)
   for (const [dx, c, h] of [[-.14, '#f2b56b', .26], [.02, '#f2d86b', .34], [.16, '#e98f8f', .22]]) { const fl = card([[-.09, 0], [-.06, h * .5], [0, h], [.06, h * .5], [.09, 0]], .02, paper(c, { side: THREE.DoubleSide, extra: { emissive: c, emissiveIntensity: .5 } })); fl.position.set(dx, 0, .32); fire.add(fl); }
   const brewM = new THREE.MeshStandardMaterial({ color: '#bfe9c9', emissive: '#bfe9c9', emissiveIntensity: .35, roughness: .5 }), brew = new THREE.Mesh(new THREE.CircleGeometry(.36, 18), brewM); brew.rotation.x = -Math.PI / 2; brew.position.y = .83; brew.userData.live = true; pot.add(brew); S.glue(pot);
-  S.solid({ x: px, z: pz, r: .5 });
+  S.solid({ x: px, z: pz, r: .5 * POT + .05 });
   const COLS = ['#bfe9c9', '#f6e3a0', '#f8c6d8', '#f4a6c4'], have = { paddenstoel: false, eikel: false, knoop: false };
   // the wish cards: what her shrinking potion wants (potion.js)
   const wishes = Object.fromEntries(Object.keys(have).map(k => [k, S.figure('heks' + k, BITS[k])]));
@@ -297,11 +301,11 @@ export function witch(S, x, z, house = null) {
   const egg = () => S.quest.stage !== 'zoek' && S.quest.stage !== 'dream';
   const meet = () => {   // the first time: saved first, then the film plays (mode 'meet' in step)
     S.gear.metWitch = true; S.save(); mode = 'meet'; t = 0; show = 0;
-    meetToy.look = [wpx - .7, wpz + .1]; meetToy.shot.span = 10; meetToy.shot.ly = 2.0; S.play(meetToy); if (house) house.magic(6); sfx.rustle();   // (the house first: its window glows, its chimney puffs lilac, something is coming)
+    meetToy.look = [wpx - 2.6, wpz + 1.2]; meetToy.shot.span = 10; meetToy.shot.ly = 2.2; S.play(meetToy); sfx.rustle();   // (the camera looks off to the west, over the clearing: something is coming from there)
   };
   const settle = () => { here = true; S.solid({ x, z, r: .34 }); broom.lean(home[0] - .62, home[1] - .2); };   // (her broom leans beside her while she is on foot)   // (she is simply there: met before, or the potion made)
   const count = () => Object.values(have).filter(Boolean).length;
-  const put = kind => { have[kind] = true; puff = 1; f.hopV = 1.6; sfx.splash(); S.confetti(wpx, (f.y || 0) + 1.1, wpz, [COLS[count()], '#fbf7ee'], 14, S.starGeo, 2.2); if (count() === 3) { mode = 'brew'; t = 0; show = 0; } else { mode = 'glad'; t = 0; } };
+  const put = kind => { have[kind] = true; puff = 1; f.hopV = 1.6; sfx.splash(); S.confetti(wpx, (f.y || 0) + POT_TOP + .2, wpz, [COLS[count()], '#fbf7ee'], 14, S.starGeo, 2.2); if (count() === 3) { mode = 'brew'; t = 0; show = 0; } else { mode = 'glad'; t = 0; } };
   /** in they go from her row, one by one */
   const ready = () => { const mine = S.bits.have().filter(k => k in have && !have[k]); return mine.length && mine.length + count() >= 3 ? mine : null; };   // (only when all three are found: until then she shows the ones still missing)
   const feedPot = () => { const mine = ready(); if (!mine) return false;
@@ -335,7 +339,7 @@ export function witch(S, x, z, house = null) {
     for (const b of Object.values(wishBub)) b.step(dt);
     // what she found goes into the pot, one by one: each card flies from her up over and into the pot, a splash, a new colour
     if (feed.length) { feedT += dt; const k = feed[0], c = flyers[k], u = Math.max(0, Math.min(1, feedT / .9)), gy = (girl.y || 0) + 1.1;
-      c.g.visible = feedT >= 0 && u < 1; c.face = 1; c.x = girl.x + (wpx - girl.x) * u; c.z = girl.z + .1 + (wpz + .1 - girl.z - .1) * u; c.floatY = c.y = gy + (y0 + .95 - gy) * u + Math.sin(u * Math.PI) * .9;
+      c.g.visible = feedT >= 0 && u < 1; c.face = 1; c.x = girl.x + (wpx - girl.x) * u; c.z = girl.z + .1 + (wpz + .1 - girl.z - .1) * u; c.floatY = c.y = gy + (y0 + POT_TOP - gy) * u + Math.sin(u * Math.PI) * .9;
       if (feedT >= 0 && feedT - dt < 0) { sfx.whoosh(); girl.hopV = 1.4; }
       if (feedT >= .9 && feedT - dt < .9) put(k);
       if (feedT >= 1.6) { feed.shift(); feedT = 0; } }
@@ -344,7 +348,7 @@ export function witch(S, x, z, house = null) {
     if (here && !near(f, girl, 8)) away = true;
     if (here && (made || S.gear.potion) && !mode && !S.playing() && near(f, girl, 4) && wantsTry()) startTry();   // (she comes with the parrot's feather: the try starts by itself)
     if (here && away && near(f, girl, 4.5) && !mode && !S.playing()) { away = false; if (!made && !S.gear.potion && !ready()) { mode = 'ask'; t = 0; show = 2.8; asks++; f.hopV = 2; sfx.hello(); } else { mode = 'glad'; t = 0; f.hopV = 2; sfx.hello(); } }
-    if (here && !made && !S.gear.potion && !mode && !feed.length && ready() && near(f, girl, 4.5)) { beckon += dt; if (beckon > 2.2) { beckon = 0; f.hopV = 1.6; puff = 1; S.confetti(wpx, y0 + 1.0, wpz, ['#fbf7ee', '#f2c65c', '#c9b4ee'], 5, S.starGeo, 1.6); } }
+    if (here && !made && !S.gear.potion && !mode && !feed.length && ready() && near(f, girl, 4.5)) { beckon += dt; if (beckon > 2.2) { beckon = 0; f.hopV = 1.6; puff = 1; S.confetti(wpx, y0 + POT_TOP + .05, wpz, ['#fbf7ee', '#f2c65c', '#c9b4ee'], 5, S.starGeo, 1.6); } }
     f.g.visible = here; brew.visible = fire.visible = here || (mode === 'meet' && t > .2); if (!here && !broom.flying()) broom.fig.g.visible = false;
     if (jig > 0) { jig = Math.max(0, jig - dt * 2.5); pot.rotation.z = Math.sin(jig * 18) * .08 * jig; }
     brewM.color.set(COLS[count()]); brewM.emissive.set(COLS[count()]); brew.position.y = .83 + Math.sin(time * 3) * .012; if (puff > 0) puff = Math.max(0, puff - dt * 2); brew.scale.setScalar(1 + puff * .12);
@@ -354,22 +358,24 @@ export function witch(S, x, z, house = null) {
     const missing = Object.keys(wishes).filter(k => !have[k] && !S.bits.have().includes(k)); Object.entries(wishes).forEach(([k, w]) => { const i = missing.indexOf(k); w.g.visible = on && here && !made && !S.gear.potion && !wingWish && i >= 0; if (w.g.visible) { w.x = wpx + (i - (missing.length - 1) / 2) * .72; w.floatY = w.y = y0 + 1.45 + Math.sin(time * 3 + i) * .04; } });
     if (!mode) return; t += dt;
     if (mode === 'meet') {
-      // she and her sister step to where they see it all; the witch's house wakes: its window glows, its chimney puffs lilac
+      // she and her sister step to where they see it all, the camera looking off to the west
       if (t < 2.4) { const dx = STAND[0] - girl.x, dz = STAND[1] - girl.z, d = Math.hypot(dx, dz); if (d > .08) { const st = Math.min(d, 2.2 * dt); S.move(girl, dx / d * st, dz / d * st); girl.walking = true; girl.face = dx > .02 ? 1 : dx < -.02 ? -1 : girl.face; } else girl.face = -1; }
       if (t >= .2 && t - dt < .2) sisterCome(S, MEET_SIS, [SIS[0] + 3, SIS[1] + .6]);
       if (sisterMine(S, MEET_SIS)) { const z = S.zus(); if (sisterRun(z, SIS[0], SIS[1], dt, 2.4)) { z.face = -1; z.view = 'side'; } }
-      // whoosh! out of the chimney on her broom, a loop over the clearing, and down beside her pot
-      if (t >= 2.8 && t - dt < 2.8) { here = true; f.g.visible = true; const c = house ? house.chimney() : new THREE.Vector3(wpx - 1, y0 + 2.6, wpz - 1);
+      // whoosh! in on her broom from far off in the west, high over the clearing, a swoop round in front of her pot (west
+      // of her house, never by it), a turn, and down beside the pot (Oscar, 2026-11-30: "she seems to be flying from .. her own
+      // house. make her fly in from like west")
+      if (t >= 2.8 && t - dt < 2.8) { here = true; f.g.visible = true;
         const H0 = [home[0], y0, home[1]];
-        broom.fly([[c.x, c.y, c.z], [c.x + .3, c.y + .7, c.z + .3], [wpx + 2.2, y0 + 2.5, wpz + 1.1], [wpx + .4, y0 + 2.6, wpz + 1.9], [wpx - 1.8, y0 + 2.1, wpz + 1.1], [H0[0] - .5, y0 + .9, H0[2] + .3], H0], 4.8, () => {
+        broom.fly([[wpx - 9, y0 + 3.4, wpz + 1.2], [wpx - 5, y0 + 2.9, wpz + 1.8], [wpx - 1.8, y0 + 2.2, wpz + 2.5], [wpx + .3, y0 + 1.6, wpz + 2.6], [wpx + .2, y0 + 1.3, wpz + 1.6], [wpx - 1.2, y0 + 1.1, wpz + 1.3], [H0[0] - .6, y0 + .6, H0[2] + .3], H0], 5.0, () => {
           f.x = home[0]; f.z = home[1]; f.floatY = undefined; f.y = y0; settle(); f.hopV = 1.6; sfx.hop(); S.confetti(f.x, y0 + .1, f.z, ['#a98f6f', '#c9b4ee'], 10, undefined, 1.3); f.face = 1; });
-        sfx.whoosh(); S.confetti(c.x, c.y + .2, c.z, ['#c9b4ee', '#e7c8ff', '#fbf7ee', '#f2c65c'], 26, S.starGeo, 2.6);
-        meetToy.look = [wpx + .1, wpz + .5]; meetToy.shot.span = 12.5; meetToy.shot.ly = 1.75; meetToy.shot.min = 3; }
+        sfx.whoosh();
+        meetToy.look = [wpx - .5, wpz + .7]; meetToy.shot.span = 12.5; meetToy.shot.ly = 1.75; meetToy.shot.min = 3; }
       if (broom.flying() && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) S.confetti(f.x - f.face * .5, (f.y || 0) + .35, f.z, ['#c9b4ee', '#fbf7ee', '#f2c65c'], 2, S.starGeo, .8);
       // with a snap of her fingers the cold pot lights itself: its fire grows, it bubbles, notes rise
       fire.scale.setScalar(t < 7.9 ? .05 : Math.max(.05, Math.min(1, (t - 7.9) / 1.2)));
       if (t >= 7.9 && t - dt < 7.9) { sfx.click(); meetToy.look = [wpx + .3, wpz + .7]; meetToy.shot.span = 7.6; meetToy.shot.ly = .95; }
-      if (t > 7.9 && t < 9.2 && Math.floor(t * 7) !== Math.floor((t - dt) * 7)) S.confetti(wpx, y0 + .95, wpz, ['#c9b4ee', '#bfe9c9', '#fbf7ee'], 2, S.starGeo, 1.6);
+      if (t > 7.9 && t < 9.2 && Math.floor(t * 7) !== Math.floor((t - dt) * 7)) S.confetti(wpx, y0 + POT_TOP, wpz, ['#c9b4ee', '#bfe9c9', '#fbf7ee'], 2, S.starGeo, 1.6);
       RISE.forEach((hz, i) => { const at = 8.1 + i * .22; if (t >= at && t - dt < at) sfx.note(hz); });
       if (t >= 8.1 && t < 9.1) puff = Math.max(puff, (t - 8.1));
       // glad to see the egg
@@ -394,7 +400,7 @@ export function witch(S, x, z, house = null) {
       hints.forEach((k, i) => { const at = .3 + i * 2.8; if (t >= at && t - dt < at) { wishBub[k].show(2.5, f, 1.3, -1); f.face = -1; } });
       if (t > .3 + hints.length * 2.8) { mode = null; f.face = Math.sign(girl.x - f.x) || 1; } }
     else if (mode === 'give') { if (t > 8 && !feed.length && !S.playing()) mode = null; }   // (she could not reach the pot: never stuck)
-    else if (mode === 'brew') { if (Math.floor(t * 6) !== Math.floor((t - dt) * 6)) S.confetti(wpx, y0 + 1.0, wpz, COLS, 3, S.starGeo, 1.8); if (t > 2.0) { mode = 'hat'; t = 0; f.hopV = 1.4; sfx.hello(); showToy.look = [(f.x + HAT_AT[0]) / 2, (f.z + HAT_AT[1]) / 2 + .2]; if (!S.playing()) S.play(showToy); } }
+    else if (mode === 'brew') { if (Math.floor(t * 6) !== Math.floor((t - dt) * 6)) S.confetti(wpx, y0 + POT_TOP + .05, wpz, COLS, 3, S.starGeo, 1.8); if (t > 2.0) { mode = 'hat'; t = 0; f.hopV = 1.4; sfx.hello(); showToy.look = [(f.x + HAT_AT[0]) / 2, (f.z + HAT_AT[1]) / 2 + .2]; if (!S.playing()) S.play(showToy); } }
     // she takes off her hat and puts it on the ground in front of her
     else if (mode === 'hat') { const k = Math.min(1, t / .9); hatF.g.visible = true; hatF.g.scale.setScalar(1.6); hatF.x = f.x + (HAT_AT[0] - f.x) * k; hatF.z = f.z + .1 + (HAT_AT[1] - f.z - .1) * k; hatF.floatY = hatF.y = y0 + (1 - k) * 1.9 + Math.sin(k * Math.PI) * .4; hatF.face = 1;
       if (t > 1.4) { mode = 'pourhat'; t = 0; sfx.click(); } }
@@ -405,7 +411,7 @@ export function witch(S, x, z, house = null) {
       if (t > 2.9 && t - dt <= 2.9) { S.confetti(HAT_AT[0], y0 + .3, HAT_AT[1] + .1, ['#96599f', '#c7b4ee', '#f2c83f', '#f2709f'], 14, S.starGeo, 1.8); sfx.chime(); }
       if (t > 3.4) { showBottle.g.visible = false; tip = 0; mode = 'think'; t = 0; think.show(4.2, f, 2.1, -1); showToy.look = [f.x - .3, f.z + .2]; showToy.shot.ly = 1.3; showToy.shot.span = 6; f.face = Math.sign(girl.x - f.x) || 1; } }
     // and she thinks of the big pumpkin on the bridge
-    else if (mode === 'think') { if (t > 4.4) { if (S.playing() === showToy) S.stopPlay(); hatF.g.visible = false; tiny = 28; f.hopV = 2; sfx.hop(); made = true; showToy.shot.ly = .75; showToy.shot.span = 5.2; mode = 'glad'; t = 0; sfx.giggle ? sfx.giggle() : sfx.chime(); present([wpx, y0 + 1.0, wpz], () => { S.gear.potion = true; S.coins.reward('drankje', f.x, y0 + 1.4, f.z); }); } }
+    else if (mode === 'think') { if (t > 4.4) { if (S.playing() === showToy) S.stopPlay(); hatF.g.visible = false; tiny = 28; f.hopV = 2; sfx.hop(); made = true; showToy.shot.ly = .75; showToy.shot.span = 5.2; mode = 'glad'; t = 0; sfx.giggle ? sfx.giggle() : sfx.chime(); present([wpx, y0 + POT_TOP + .05, wpz], () => { S.gear.potion = true; S.coins.reward('drankje', f.x, y0 + 1.4, f.z); }); } }
     else if (mode === 'try') {
       // her try with the parrot's feather (Oscar, 2026-11-30: "when the witch sees us and she gets the aha with the feather
       // and does a magic spell and the unicorn gets the parrot feather as wings and tries to fly but fails and bops down.
@@ -425,10 +431,10 @@ export function witch(S, x, z, house = null) {
       if (t > 8 && t < 10.6 && Math.floor(t * 1.6) !== Math.floor((t - dt) * 1.6)) sfx.note(330 + Math.floor(t * 1.6) % 3 * 40);
       if (t >= 10.8 && t - dt < 10.8) { swirl.hide(); f.hopV = 3.4; sfx.chime(); sfx.whoosh(); S.confetti(f.x + .05, y0 + f.H + .25, f.z + .1, ['#f2c65c', '#fff3c4', '#f2c83f'], 22, S.starGeo, 2.4); tryToy.look = [wpx + .35, wpz + .7]; tryToy.shot.span = 6.6; tryToy.shot.ly = .8; }
       // the feather flies from her into the pot
-      if (t >= 11.8 && t < 12.7) { const u = (t - 11.8) / .9; tryFeather.g.visible = true; tryFeather.face = 1; tryFeather.x = girl.x + (wpx - girl.x) * u; tryFeather.z = girl.z + .1 + (wpz - girl.z) * u; tryFeather.floatY = tryFeather.y = gy + (y0 + .95 - gy) * u + Math.sin(u * Math.PI) * .9; if (t - dt < 11.8) { sfx.whoosh(); girl.hopV = 1.4; } }
+      if (t >= 11.8 && t < 12.7) { const u = (t - 11.8) / .9; tryFeather.g.visible = true; tryFeather.face = 1; tryFeather.x = girl.x + (wpx - girl.x) * u; tryFeather.z = girl.z + .1 + (wpz - girl.z) * u; tryFeather.floatY = tryFeather.y = gy + (y0 + POT_TOP - gy) * u + Math.sin(u * Math.PI) * .9; if (t - dt < 11.8) { sfx.whoosh(); girl.hopV = 1.4; } }
       if (t >= 12.7 && t - dt < 12.7) { tryFeather.g.visible = false; puff = 1; f.hopV = 1.6; sfx.splash(); S.confetti(wpx, y0 + 1.1, wpz, ['#D8574F', '#5B8FD0', '#F2CF5B', '#fbf7ee'], 16, S.starGeo, 2.2); }
       if (t > 12.7 && t < 20) { brewM.color.set('#e9837d'); brewM.emissive.set('#e9837d'); }
-      if (t > 12.7 && t < 14.2) { if (Math.floor(t * 6) !== Math.floor((t - dt) * 6)) S.confetti(wpx, y0 + 1.0, wpz, ['#D8574F', '#F2CF5B', '#fbf7ee'], 3, S.starGeo, 1.8); RISE.slice(0, 4).forEach((hz, i) => { const at = 12.9 + i * .3; if (t >= at && t - dt < at) sfx.note(hz); }); }
+      if (t > 12.7 && t < 14.2) { if (Math.floor(t * 6) !== Math.floor((t - dt) * 6)) S.confetti(wpx, y0 + POT_TOP + .05, wpz, ['#D8574F', '#F2CF5B', '#fbf7ee'], 3, S.starGeo, 1.8); RISE.slice(0, 4).forEach((hz, i) => { const at = 12.9 + i * .3; if (t >= at && t - dt < at) sfx.note(hz); }); }
       // her spell: a stream of sparkles from the pot to the baby, and poof: the parrot's feather is two little wings on her
       if (t > 14.0 && t < 15.0 && !uni.away && Math.floor(t * 12) !== Math.floor((t - dt) * 12)) { const k = (t - 14.0) / 1.0; S.confetti(wpx + (uni.x - wpx) * k, y0 + 1.2 + Math.sin(k * Math.PI) * .7 + ((uni.y || 0) + .6 - y0 - 1.2) * k, wpz + (uni.z - wpz) * k, ['#D8574F', '#5B8FD0', '#F2CF5B', '#fbf7ee'], 3, S.starGeo, .6); }
       if (t >= 15.0 && t - dt < 15.0 && !uni.away) { uni.oneWing = true; sfx.chime(); S.confetti(uni.x, (uni.y || 0) + .8, uni.z, ['#D8574F', '#5B8FD0', '#F2CF5B', '#fbf7ee'], 22, S.starGeo, 2); uni.hopV = 2; tryToy.look = [uni.x - .6, uni.z]; tryToy.shot.span = 7; tryToy.shot.ly = .55; }
@@ -438,13 +444,13 @@ export function witch(S, x, z, house = null) {
       if (t >= 18.85 && t - dt < 18.85 && !uni.away) { uni.lift = 0; uni.lean = .3; sfx.thud(); uni.hopV = 1.2; S.confetti(uni.x, (uni.y || 0) + .1, uni.z, ['#a98f6f', '#e9d8b8', '#fbf5ea'], 10, undefined, 1.2); }
       // the wings go poof, the witch laughs kindly, and the feather hops back out of the pot to her
       if (t >= 19.6 && t - dt < 19.6) { uni.oneWing = false; uni.lean = 0; S.confetti(uni.x, (uni.y || 0) + .8, uni.z, ['#fbf7ee', '#e2d8f4', '#bba6ea'], 12, S.starGeo, 1.4); f.hopV = 2.6; sfx.giggle ? sfx.giggle() : sfx.hello(); f.face = Math.sign(uni.x - f.x) || 1; tryToy.look = [wpx + .35, wpz + .7]; tryToy.shot.span = 6.6; }
-      if (t >= 20.2 && t < 21.0) { const u = (t - 20.2) / .8; tryFeather.g.visible = true; tryFeather.x = wpx + (girl.x - wpx) * u; tryFeather.z = wpz + (girl.z + .1 - wpz) * u; tryFeather.floatY = tryFeather.y = y0 + .95 + (gy - y0 - .95) * u + Math.sin(u * Math.PI) * .8; if (t - dt < 20.2) sfx.whoosh(); }
+      if (t >= 20.2 && t < 21.0) { const u = (t - 20.2) / .8; tryFeather.g.visible = true; tryFeather.x = wpx + (girl.x - wpx) * u; tryFeather.z = wpz + (girl.z + .1 - wpz) * u; tryFeather.floatY = tryFeather.y = y0 + POT_TOP + (gy - y0 - .95) * u + Math.sin(u * Math.PI) * .8; if (t - dt < 20.2) sfx.whoosh(); }
       if (t >= 21.0 && t - dt < 21.0) { tryFeather.g.visible = false; girl.hopV = 1.4; sfx.chime(); }
       // in the steam: the two feathers still missing, each with its bird (now they can be found)
       if (t >= 21.4 && t - dt < 21.4) { S.gear.wingTry = true; S.save(); show = 5; wingWish = true; f.hopV = 1.8; sfx.hello(); f.face = -1; tryToy.look = [wpx - .1, wpz + .4]; tryToy.shot.ly = 1.05; tryToy.shot.span = 8.6; }
       if (t > 26.6) { tryToy.shot.ly = .8; tryToy.shot.span = 6.6; if (S.playing() === tryToy) S.stopPlay(); uni.busy = false; uni.lean = 0; uni.lift = 0; mode = null; f.face = Math.sign(girl.x - f.x) || 1; sisterHome(S, TRY_SIS, 1); }
     }
-    else if (mode === 'wings') { if (Math.floor(t * 6) !== Math.floor((t - dt) * 6)) S.confetti(wpx, y0 + 1.0, wpz, ['#fbf7ee', '#e2d8f4', '#bba6ea', '#f2c65c'], 3, S.starGeo, 1.8); if (t > 2.0) { mode = 'glad'; t = 0; wingsMade++; sfx.chime(); S.giveWings(); } }   // the feathers in the pot, a boil of stars, and the unicorn has wings
+    else if (mode === 'wings') { if (Math.floor(t * 6) !== Math.floor((t - dt) * 6)) S.confetti(wpx, y0 + POT_TOP + .05, wpz, ['#fbf7ee', '#e2d8f4', '#bba6ea', '#f2c65c'], 3, S.starGeo, 1.8); if (t > 2.0) { mode = 'glad'; t = 0; wingsMade++; sfx.chime(); S.giveWings(); } }   // the feathers in the pot, a boil of stars, and the unicorn has wings
     else if (t > (mode === 'ask' ? 2.8 : 1.6)) mode = null;
   } };
 }
