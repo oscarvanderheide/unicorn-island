@@ -1094,7 +1094,7 @@ function stepFlight(dt) {
   if (flight.on && flight.landing && want === 0) { target = null; [girl.x, girl.z] = flight.landAt; if (flight.alt < .05) { flight.on = false; flight.landing = false; flight.alt = 0; sfx.thud(); confetti(girl.x, girl.y + .2, girl.z, ['#d8c9a8', '#efe6d4'], 10, undefined, 1.6); } }
   if (flight.on) { const [x0, z0, x1, z1] = bounds(); girl.x = clamp(girl.x, x0, x1); girl.z = clamp(girl.z, z0, z1); }   // (in the air: over the islands only)
   // her wings: two paper wings at the unicorn's shoulder, beating while she flies (folded on her side otherwise); her mama's too, when she flies
-  beat(uni, wingsG, flight.alt > .15 || !!uni.flapping); beat(uni, oneWing, !!uni.oneWing); if (uni.oneWing) oneWing.scale.multiplyScalar(.8); beat(mama, mamaWings, !!mama.flapping && mama.g.visible);
+  beat(uni, wingsG, flight.alt > .15 || !!uni.flapping); beat(uni, oneWing, !!uni.oneWing); if (uni.oneWing) oneWing.scale.multiplyScalar(.7); beat(mama, mamaWings, !!mama.flapping && mama.g.visible);
 }
 /** a unicorn's two beating wings, where her drawing says (figures.js `wingAt`) */
 function beat(u, wg, on) {
@@ -1107,11 +1107,11 @@ function beat(u, wg, on) {
     wg.position.set(0, (1 - wa[2] / u.h) * u.H, -.02); wg.scale.set(wa[3], wa[3], wa[3]); }
 }
 // the beating wings: cut from pearl paper with a lilac underside, like her folded one
-function wingPair() { const wg = new THREE.Group(); wg.visible = false;
+function wingPair(cols = ['#e2d8f4', '#fffdf8']) { const wg = new THREE.Group(); wg.visible = false;
   const pts = wingOutline();   // (round and soft: wing.js)
-  for (const [k, col, z] of [[1, '#e2d8f4', -.02], [.92, '#fffdf8', .02]]) { const w = card(pts.map(([x, y]) => [x * k, y * k]), .015, paper(col, { side: THREE.DoubleSide }), whiteEdge); w.position.z = z; w.castShadow = true; wg.add(w); }
+  for (const [k, col, z] of [[1, cols[0], -.02], [.92, cols[1], .02]]) { const w = card(pts.map(([x, y]) => [x * k, y * k]), .015, paper(col, { side: THREE.DoubleSide }), whiteEdge); w.position.z = z; w.castShadow = true; wg.add(w); }
   return wg; }
-const wingsG = wingPair(), mamaWings = wingPair(), oneWing = wingPair();   // (oneWing: the witch's try with only the parrot's feather: one little wing, folk.js)
+const wingsG = wingPair(), mamaWings = wingPair(), oneWing = wingPair(['#5B8FD0', '#D8574F']);   // (oneWing: the witch's try with only the parrot's feather: two little wings in the parrot's red and blue, folk.js)
 uni.g.add(wingsG, oneWing); mama.g.add(mamaWings);
 function showFly() { if (!flyBtn) return; flyBtn.hidden = !(ride.on && gear.wings && !playing && !through); flyBtn.classList.toggle('on', flight.on); }
 if (flyBtn) flyBtn.addEventListener('click', e => { e.stopPropagation(); if (flight.on) land(); else takeOff(); });
