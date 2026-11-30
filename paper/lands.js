@@ -94,7 +94,7 @@ ORIGIN.duik = [-380, 370];
 ORIGIN.hol = [-260, 140];
 
 /** rooms far beside the world, each in through a door: the clothes shop in the village, the room up in the treehouse, the log cabin's workshop */
-ORIGIN.winkel = [-260, 210]; ORIGIN.boomhut = [-260, 260]; ORIGIN.blokhut = [-260, 310]; ORIGIN.kasteelzaal = [-260, 370]; ORIGIN.kasteeltoren = [-260, 430]; ORIGIN.schatkamer = [-260, 490]; ORIGIN.kasteeltrap = [-260, 550]; ORIGIN.kasteelpuzzel1 = [-320, 370]; ORIGIN.kasteelpuzzel2 = [-320, 430]; ORIGIN.kasteelpuzzel3 = [-320, 490]; ORIGIN.kersthuis = [-320, 550]; ORIGIN.kat = [-320, 610];
+ORIGIN.winkel = [-260, 210]; ORIGIN.boomhut = [-260, 260]; ORIGIN.blokhut = [-260, 310]; ORIGIN.kasteelzaal = [-260, 370]; ORIGIN.kasteeltoren = [-260, 430]; ORIGIN.schatkamer = [-260, 490]; ORIGIN.kasteeltrap = [-260, 550]; ORIGIN.kasteelpuzzel1 = [-320, 370]; ORIGIN.kasteelpuzzel2 = [-320, 430]; ORIGIN.kasteelpuzzel3 = [-320, 490]; ORIGIN.kersthuis = [-320, 550]; ORIGIN.kat = [-200, 210];
 
 /** the snow island: a bonus far out in the north, beyond the forest, over open sea (only the flying unicorn gets there, and
  *  Santa's sleigh brings her back). Made at its real size (set-sneeuw.js) */

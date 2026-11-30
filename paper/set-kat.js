@@ -44,7 +44,7 @@ export default {
     const light = S.lamp(0, '#ffcf9a', 6, 1.4); light.position.set(0, 2.2, .3);
 
     let mode = null, t = 0, asked = 0, last = null, purrs = 0;
-    const [fx, fz] = S.at([.85, TZ + .8]);   // (she stands beside the table, not in front of the ball)
+    const [fx, fz] = S.at([1.0, TZ + .9]);   // (she stands beside the table, not in front of the ball)
     const ask = () => { if (S.playing() || mode) return; S.walkThen(fx, fz, () => { if (mode) return; girl.view = 'back'; mode = 'magic'; t = 0; asked++; sfx.chime(); }, .6); };
     cat.onTap = ask; S.tap(table, ask, 'waarzegtafel'); S.tap(ball, ask, 'glazenbol');
     cat.act = () => cat.setFrame(mode === 'magic' ? 1 : mode === 'purr' ? 2 : 0);
@@ -67,7 +67,7 @@ export default {
       toys: { waarzegster: { state: () => ({ mode, asked, last, purrs }) } },
       shots: [roomShot('kat', 7.0, 5.6)],
       spots: { ball: [0, .88, TZ], cat: [0, 1.3, TZ - .75] },
-      places: { start: [0, D / 2 - .95], table: [.85, TZ + .8] },
+      places: { start: [0, D / 2 - .95], table: [1.0, TZ + .9] },
     };
   },
 };
