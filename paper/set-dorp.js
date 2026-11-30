@@ -14,6 +14,7 @@ import { buttonFrom } from './potion.js';
 import { swing, slide, seesaw, plane } from './toys.js';
 import { dog, ball } from './dog.js';
 import { hen, chick, pig, duck, butterfly } from './critters.js';
+import { pondSecret } from './pondsecret.js';
 import { farm, well, scarecrow } from './farm.js';
 import { grandma, gardener, fisher, player } from './folk.js';
 import { dolphin } from './critters2.js';
@@ -134,6 +135,7 @@ export default {
     const theWell = well(S, F[0] + .3, H_GRASS, F[1] - 1.8), crow = scarecrow(S, F[0] - 7.6, H_GRASS, F[1] - .1);
     const live = { kip: hen(S, F[0] + 1.3, H_GRASS, F[1] + 2.0), kuiken1: chick(S, F[0] + .6, F[1] + 2.6, 'kuiken1'), kuiken2: chick(S, F[0] + 2.0, F[1] + 2.7, 'kuiken2'), varken: pig(S, F[0] + 5.4, F[1] + .7),
       eend1: duck(S, ...pondSpots[0], 'eend1', pondSpots), eend2: duck(S, ...pondSpots[1], 'eend2', [pondSpots[1], pondSpots[2], pondSpots[3], pondSpots[0]]) };
+    const secret = pondSecret(S, [pcx + .1, pcz + .05], H_GRASS + .02, [live.eend1.f, live.eend2.f]);   // the pond's secret: with the snorkel, a dive in the middle, and up she comes with something funny (pondsecret.js)
 
     const flies = { vlinder1: butterfly(S, .3 * K - 3.6, -5.5 * K + .3, 'v1'), vlinder2: butterfly(S, .3 * K + 3.7, -5.5 * K + .2, 'v2', '#9ed9cf', '#f6efe2'), vlinder3: butterfly(S, F[0] - 2.4, F[1] + 1.6, 'v3', '#f2c65c', '#e98f8f') };
     const theFarm = farm(S, { can: [F[0] + 1.7, F[1] - 1.3], well: theWell, rows: [0, 1, 2, 3].map(i => [F[0] - 4.6, F[1] - 1.05 + i * .9]), y: H_GRASS, pig: live.varken });   // (four rows: carrots, tomatoes, cabbages, pumpkins)
@@ -217,8 +219,8 @@ export default {
     return {
       start: [sx, sz], uni: [sx - 1.1, sz + .1],
       shadow: { follow: 20 }, back: BACK, sky: 2,     // the shadow sheet follows the camera; the theatre's hills stand behind the forest
-      step: e => { pondLook.step(e.time); HOUSE.step(e); theHut.step(e); theSwing.step(e); theSeesaw.step(e); theBall.step(e.dt); theDog.step(e); for (const c of Object.values(live)) c.step(e); for (const m of mills) m.step(e); theFarm.step(e); crow.step(e); theFountain.step(e); for (const b of beds) b.step(e); bunch.step(e); grass.step(e); for (const l of lamps) l.step(e); for (const b of Object.values(flies)) b.step(e); for (const b of benches) b.step(e); thorns.step(e); for (const q of Object.values(folk)) q.step(e); omaKnoop.step(e); flipper.step(e); thePlane.step(e); theStall.step(e); theShop.step(e); },
-      toys: { winkel: theShop, kathuis: theHut, ...live, ...flies, ...folk, dolfijn: flipper, vliegtuig: thePlane, kraam: theStall, braam: thorns, pompoen: thorns, molen: mills[0], fontein: theFountain, bank: benches[2], lantaarn: lamps[0], tuin: beds[1], bos: bunch, gras: grass, boerderij: theFarm, vogelverschrikker: crow, wip: theSeesaw, swing: theSwing, slide: theSlide, dog: theDog, ball: { state: () => ({ at: [theBall.x, theBall.z], lift: theBall.lift, held: !!theBall.held, kicks: theBall.kicks, moving: theBall.moving() }) } },
+      step: e => { pondLook.step(e.time); secret.step(e); HOUSE.step(e); theHut.step(e); theSwing.step(e); theSeesaw.step(e); theBall.step(e.dt); theDog.step(e); for (const c of Object.values(live)) c.step(e); for (const m of mills) m.step(e); theFarm.step(e); crow.step(e); theFountain.step(e); for (const b of beds) b.step(e); bunch.step(e); grass.step(e); for (const l of lamps) l.step(e); for (const b of Object.values(flies)) b.step(e); for (const b of benches) b.step(e); thorns.step(e); for (const q of Object.values(folk)) q.step(e); omaKnoop.step(e); flipper.step(e); thePlane.step(e); theStall.step(e); theShop.step(e); },
+      toys: { vijver: secret, winkel: theShop, kathuis: theHut, ...live, ...flies, ...folk, dolfijn: flipper, vliegtuig: thePlane, kraam: theStall, braam: thorns, pompoen: thorns, molen: mills[0], fontein: theFountain, bank: benches[2], lantaarn: lamps[0], tuin: beds[1], bos: bunch, gras: grass, boerderij: theFarm, vogelverschrikker: crow, wip: theSeesaw, swing: theSwing, slide: theSlide, dog: theDog, ball: { state: () => ({ at: [theBall.x, theBall.z], lift: theBall.lift, held: !!theBall.held, kicks: theBall.kicks, moving: theBall.moving() }) } },
       names: { house: HOUSE.toggle },
       info: () => ({ door: HOUSE.open }),
       // how the camera looks at each part (see the director in paper.js). On a bridge the camera looks straight along it:
