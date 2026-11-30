@@ -458,7 +458,7 @@ export function witchHouse(S, x, y, z) {
   S.solid({ x, z, r: 1.05 }); S.solid({ x: x + .95, z: z + D / 2 + .35, r: .25 }); S.solid({ x: x + 1.25, z: z + D / 2 + .05, r: .2 });
   let t = 0, magic = 0;   // magic: how long the window still glows and the chimney puffs lilac and fast (the witch arriving: folk.js)
   const puffWhite = puffMat.color.clone(), lilac = new THREE.Color('#c9b4ee');
-  return { g, magic(secs) { magic = secs; }, step({ dt, eve = 0 }) {
+  return { g, magic(secs) { magic = secs; }, /** the top of the chimney, in the world (the witch shoots out of it on her broom) */ chimney: () => g.localToWorld(new THREE.Vector3(.55, H + 1.15, -.25)), step({ dt, eve = 0 }) {
     t += dt * (magic > 0 ? 3 : 1); if (magic > 0) magic -= dt;
     glow.emissiveIntensity += ((magic > 0 ? 2.2 : eve > .5 ? 1.5 : .05) - glow.emissiveIntensity) * Math.min(1, dt * 3); glow.emissive.set(magic > 0 ? '#e7c8ff' : '#ffcf86');
     for (const p of puffs) { const k = (t * .3 + p.off) % 1; p.m.position.set(.55 + k * .35 + Math.sin(k * 6) * .06, H + 1.15 + k * 1.1, -.25); p.m.scale.setScalar(.5 + k * .9); p.m.visible = k < .92; } puffMat.color.copy(magic > 0 ? lilac : puffWhite);

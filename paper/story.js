@@ -75,7 +75,8 @@ const HX = 106;
 const SPOON = [[[HX + 62, 190], [HX + 102, 272]], [[HX + 104, 190], [HX + 124, 272]], [[HX - 49, 240], [HX - 70, 296]], [[HX - 67, 166], [HX - 80, 96]]];
 const PALM = [HX + 100, 212];
 function drawHeks(g, f) {
-  const tiny = f >= 4 && f < 8, bare = f >= 8; f = f % 4;   // (frames 4 to 7: the same four with her hat shrunk to a thimble by her own shrinking potion; 8 to 11: her hat off, on the ground)
+  const oops = f === 12, chin = f === 13;   // (12: a gasp, her hand over her mouth; 13: thinking hard, her hand under her chin. Both with her hat on)
+  const tiny = f >= 4 && f < 8, bare = f >= 8 && f < 12; f = oops || chin ? 2 : f % 4;   // (frames 4 to 7: the same four with her hat shrunk to a thimble by her own shrinking potion; 8 to 11: her hat off, on the ground)
   const cx = HX, [sk, sk2] = SKIN.rose, moss = '#8BA862', moss2 = '#74914F', plum = '#96599F', plum2 = '#7F4789', sock = '#F4ECDC', sock2 = '#E2D6C1', red = '#E0625C', red2 = '#C4524D', shoe = '#7A5A3E', shoe2 = '#63482F', hair = '#DAD6DE', hair2 = '#BDB7C6', wood = '#C79A66', wood2 = '#A9825A', gold = '#F2C83F';
   const ask = f === 2, glad = f === 3, lean = f === 1 ? .07 : glad ? -.04 : 0, O = [cx, 296], at = p => about(p, O, lean);
   const [T, B] = SPOON[f], on = t => [T[0] + (B[0] - T[0]) * t, T[1] + (B[1] - T[1]) * t];
@@ -111,7 +112,8 @@ function drawHeks(g, f) {
   // the near arm: on the spoon (stirring, at rest by her side, or up in the air)
   if (f >= 2) spoon();
   const S1 = at([cx - 8, 200]);
-  arm(g, moss, sk, S1, glad ? [cx - 48, 190] : ask ? [cx - 40, 228] : f ? [cx + 54, 230] : [cx + 30, 236], glad ? [cx - 71, 148] : ask ? [cx - 53, 254] : on(.44), 10.5, 10);
+  const lift = oops ? [[cx - 36, 218], [cx + 20, 160]] : chin ? [[cx - 34, 226], [cx + 16, 186]] : null;   // (the hand itself is drawn over her face, after the head)
+  if (!lift) arm(g, moss, sk, S1, glad ? [cx - 48, 190] : ask ? [cx - 40, 228] : f ? [cx + 54, 230] : [cx + 30, 236], glad ? [cx - 71, 148] : ask ? [cx - 53, 254] : on(.44), 10.5, 10);
   // a cream collar with a gold button, over her shoulders
   turn(g, ...O, lean, () => { piece(g, CREAM, U(E(cx - 7, 187, 14, 7.5, .4), E(cx + 21, 187, 14, 7.5, -.4)), .6); ink(g, gold, E(cx + 7, 190, 3.4, 3.4)); });
   const hat = () => {
@@ -124,9 +126,26 @@ function drawHeks(g, f) {
     piece(g, plum2, E(0, -27, 61, 10.5, -.04), .8);
     if (tiny) g.restore();
   };
-  head(g, ...at([cx + 6, 136]), ask ? -.13 : glad ? -.2 : f ? .1 : 0, { skin: [sk, sk2], eyes: glad ? 'glad' : 'open', mouth: glad ? 'laugh' : 'big', brows: ask,
+  head(g, ...at([cx + 6, 136]), oops ? .06 : chin ? -.22 : ask ? -.13 : glad ? -.2 : f ? .1 : 0, { skin: [sk, sk2], eyes: oops ? 'wide' : glad ? 'glad' : 'open', mouth: glad ? 'laugh' : chin ? 'smile' : 'big', brows: ask,
     back: () => piece(g, hair2, U(E(-30, 6, 27, 27), E(-36, 30, 17, 15))),
     top: () => { piece(g, hair, U(E(-36, -3, 12, 13), E(-39, 17, 11, 12), E(-33, 33, 9, 9)), .6); hat(); } });
+  if (lift) {   // the whole arm over her front, drawn last: her hand over her mouth, or under her chin (a darker rim, so a hand shows on a face)
+    piece(g, moss2, U(C(...S1, ...lift[0], 11.5), C(...lift[0], ...lift[1], 11.5, 10)));
+    piece(g, moss, U(C(...S1, ...lift[0], 10), C(...lift[0], ...lift[1], 10, 8.5)));
+    piece(g, sk2, E(lift[1][0], lift[1][1], 12, 11)); piece(g, sk, E(lift[1][0] - 1, lift[1][1] - 1, 9.5, 8.5));
+    for (const d of [-5, 0, 5]) line(g, sk2, 1.6, [[lift[1][0] + d, lift[1][1] - 8], [lift[1][0] + d, lift[1][1] - 2]]);   // (fingers)
+  }
+}
+
+/* ---------- her broom ---------- */
+// a long crooked stick with a fat bundle of straw tied on with a red band; she flies astride it, the straw behind her.
+// Drawn for flying to the right (the world flips it); the stick crosses her at the hips
+function drawBezem(g) {
+  const wood = '#C79A66', wood2 = '#A9825A', straw = '#EBCB72', straw2 = '#C9A24A', red = '#E0625C';
+  piece(g, straw, S([[108, 26], [70, 8], [26, 4], [4, 18], [0, 36], [6, 56], [30, 68], [72, 62], [108, 44]]));
+  for (const y of [14, 26, 38, 50, 60]) line(g, straw2, 2.2, [[104, 30 + (y - 36) * .3], [62, y + 1], [12, y + (y - 36) * .3]]);
+  piece(g, wood, C(100, 35, 312, 26, 6.5, 5.5)); ink(g, wood2, C(150, 37, 300, 30, 2, 1.6));
+  piece(g, red, P([[98, 22], [118, 22], [118, 48], [98, 48]]), .4); line(g, '#C4524D', 2, [[104, 22], [104, 48]]);
 }
 
 /* ---------- the potion ---------- */
@@ -196,7 +215,8 @@ function drawHoed(g) {
 }
 export const STORY = {
   hoed: { w: 140, h: 112, draw: drawHoed, frames: 1, size: .5, thing: true, does: ['her hat'] },
-  heks: { w: 260, h: 340, draw: drawHeks, frames: 12, size: 1.7, does: ['stir', 'stir', 'ask', 'glad', 'stir, tiny hat', 'stir, tiny hat', 'ask, tiny hat', 'glad, tiny hat', 'stir, no hat', 'stir, no hat', 'ask, no hat', 'glad, no hat'], feet: [HX + 5, 327], spoon: [SPOON[0][1], SPOON[1][1]], hand: PALM },
+  heks: { w: 260, h: 340, draw: drawHeks, frames: 14, size: 1.7, does: ['stir', 'stir', 'ask', 'glad', 'stir, tiny hat', 'stir, tiny hat', 'ask, tiny hat', 'glad, tiny hat', 'stir, no hat', 'stir, no hat', 'ask, no hat', 'glad, no hat', 'oops', 'chin'], feet: [HX + 5, 327], spoon: [SPOON[0][1], SPOON[1][1]], hand: PALM },
+  bezem: { w: 316, h: 72, draw: drawBezem, frames: 1, size: .36, thing: true, does: ['her broom'] },
   drankje: { w: 104, h: 122, draw: drawDrankje, frames: 2, size: .36, does: ['potion', 'twinkle'] },
   ster: { w: 142, h: 140, draw: drawSter, frames: 4, size: .5, does: ['shy', 'hop', 'beam', 'asleep'] },
 };

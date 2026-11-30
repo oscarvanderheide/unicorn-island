@@ -69,7 +69,14 @@ function drawBoot(g) {
   piece(g, '#8d6a48', C(150, 92, 150, 34, 3)); piece(g, '#f4a6c4', P([[150, 34], [116, 44], [150, 54]]), .4);
   for (const y of [146, 160]) line(g, '#8fc3e0', 4, [[20, y], [50, y - 6], [80, y], [110, y - 6], [140, y], [170, y - 6]]);
 }
+/** a swirl: somebody thinking hard, not knowing yet (the witch, before her aha) */
+function drawSwirl(g) {
+  const pts = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 5.2, r = 6 + i * 1.05; pts.push([100 + Math.cos(a) * r, 92 + Math.sin(a) * r * .86]); }
+  line(g, '#bba6ea', 9, pts); line(g, '#8f78c9', 3.4, pts);
+  for (const [x, y, r] of [[176, 40, 9], [30, 150, 7], [170, 150, 6]]) piece(g, '#f2c65c', P([[x, y - r], [x + r * .3, y - r * .3], [x + r, y], [x + r * .3, y + r * .3], [x, y + r], [x - r * .3, y + r * .3], [x - r, y], [x - r * .3, y - r * .3]]), .4);
+}
 export const THOUGHTS = {
+  swirl: { w: 200, h: 180, draw: drawSwirl, frames: 1, size: .5 },
   schat: { w: 200, h: 170, draw: drawSchat, frames: 1, size: .5 },
   boot: { w: 200, h: 170, draw: drawBoot, frames: 1, size: .5 },
   maan: { w: 200, h: 180, draw: drawMaan, frames: 1, size: .5 },
@@ -92,17 +99,25 @@ export function thought(spec, frame = 0, size = .95, flip = false) {
   } };
 }
 
+// where the smallest puff is on a bubble's card (thought(): at 20 of 300 across, 252 of 260 down), from the card's foot in
+// the middle: across as a share of its width (towards the side it floats on), up as a share of its height
+const TIP_X = .5 - 20 / 300, TIP_Y = 1 - 252 / 260;
 /** a bubble that shows over somebody for a while. show(secs, fig, up): over `fig`'s head, `up` above its feet (default: its
  *  height); it pops up and floats a little, and pops away when the time is over */
 export function bubbleOver(S, name, spec, frame = 0, size = .95) {
   // one card per side, so the puffs always point back at the head (both cut now: a figure is only made while its island is built)
   const cards = { 1: S.figure(name, thought(spec, frame, size)), '-1': S.figure(name + '-links', thought(spec, frame, size, true)) }, card = s => cards[s];
-  for (const c of Object.values(cards)) { c.thing = true; c.g.visible = false; }
-  let b = card(1), t = 0, over = null, up = 0, side = 1;
-  return { get fig() { return b; }, on: () => t > 0, show(secs, fig, u = null, s = 1) { t = secs; over = fig; up = u ?? (fig.H || 1.2) * 1.05; side = s; b.g.visible = false; b = card(s < 0 ? -1 : 1); b.hopV = 2.2; S.sfx.pop ? S.sfx.pop() : S.sfx.peep(); },
+  for (const c of Object.values(cards)) { c.thing = true; c.g.visible = false; c.mesh.castShadow = false; }   // (a thought casts no shadow)
+  let b = card(1), t = 0, over = null, up = 0, side = 1, upGiven = false;
+  return { get fig() { return b; }, on: () => t > 0, show(secs, fig, u = null, s = 1) { t = secs; over = fig; upGiven = u != null; up = u ?? (fig.H || 1.2) * 1.05; side = s; b.g.visible = false; b = card(s < 0 ? -1 : 1); b.hopV = 2.2; S.sfx.pop ? S.sfx.pop() : S.sfx.peep(); },
     hide() { t = 0; b.g.visible = false; },
     /** keep it up a little longer without popping it again (shown already): for as long as she stands somewhere */
     keep(secs = .4) { if (t > 0) t = Math.max(t, secs); },
     step(dt) { if (t <= 0) { b.g.visible = false; return; } t -= dt; b.g.visible = t > 0; if (!over) return;
-      b.x = over.x + side * .45; b.z = over.z + .12; b.floatY = b.y = (over.floatY ?? over.y ?? 0) + (over.lift || 0) + up; b.face = 1; } };
+      // the last little puff ends just over the thinker's head (Oscar, 2026-11-30: the puffs must really lead to whoever
+      // thinks it): the card is put so that its smallest puff, near its bottom corner, sits there, however big the card is
+      let hx = over.x, hy = (over.floatY ?? over.y ?? 0) + (over.lift || 0) + up;
+      if (over.kid && S.head && !upGiven) { const p = S.head(over); hx = p.x; hy = p.y + .06; }   // (a sister: the top of her own head)
+      const k = b.g.scale.x || 1, W = b.W * k;
+      b.x = hx + side * (W * TIP_X + .1); b.z = over.z + .12; b.floatY = b.y = hy - b.H * k * TIP_Y; b.face = 1; } };
 }

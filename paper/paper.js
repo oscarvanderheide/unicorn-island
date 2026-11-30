@@ -712,7 +712,8 @@ gust.g.userData.live = true; gust.g.visible = false; scene.add(gust.g);
   } }
 function stepWind(dt, stepped) {
   if (!set.seaAsk) { gust.g.visible = false; gust.t = -1; return; }
-  if (gust.t < 0) { gust.next -= dt; if (gust.next > 0) return; gust.t = 0; gust.n++; gust.x = camLook.x - 26; gust.z = camLook.z - 5 + Math.random() * 6; gust.next = 24 + Math.random() * 22; sfx.gust(); }
+  if (gust.t < 0) { if (playing && playing.cinema) return; /* (no gust starts across a story's film: its dark curls drew the eye away) */ gust.next -= dt; if (gust.next > 0) return; gust.t = 0; gust.n++; gust.x = camLook.x - 26; gust.z = camLook.z - 5 + Math.random() * 6; gust.next = 24 + Math.random() * 22; sfx.gust(); }
+  if (playing && playing.cinema && gust.t < 5.6) gust.t = 5.6;   // (one on its way when a film starts fades away)
   const before = gust.x; gust.t += dt; gust.x += 8.5 * dt; gust.g.visible = true; gust.g.position.set(gust.x, 0, gust.z);
   const k = Math.min(1, gust.t / .6, Math.max(0, (6.4 - gust.t) / .8)); gust.g.scale.setScalar(Math.max(.01, k));
   if (stepped) gust.curls.forEach((m, i) => { m.rotation.z = Math.sin(tick * .5 + i) * .25; });

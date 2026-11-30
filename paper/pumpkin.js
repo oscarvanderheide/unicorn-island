@@ -11,6 +11,7 @@
 import { THREE, paper, card, whiteEdge } from './kit.js';
 import { bubbleOver } from './bubble.js';
 import { STORY } from './story.js';
+import { broomFor } from './witchfly.js';
 
 /** the pumpkin's outline from the side, standing on y = 0: wide, a little flat, a dip at the stalk */
 function outline(rx, ry) {
@@ -41,6 +42,13 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
   const bottle = S.figure('pompoen-drankje', wishFor); bottle.thing = true; bottle.g.visible = false; bottle.g.scale.setScalar(2.2); let tip = 0; bottle.act = () => { bottle.setFrame(1); bottle.tilt = tip; };   // (the stage clears a card's tilt every step: it is set again here)
   const dropMat = paper('#f2709f', { extra: { emissive: '#f2709f', emissiveIntensity: .4 } }), drops = [];
   for (let i = 0; i < 10; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(.05, 8, 6), dropMat); d.scale.y = 1.4; d.visible = false; d.userData.live = true; S.world(d); drops.push({ d, t: -1, x: 0, y: 0, z: 0 }); }
+  // once it is small, the witch comes flying on her broom to see (Oscar, 2026-11-30): a happy loop over the bridge, a wave,
+  // and home again. So the children have seen her fly before the baby ever wants to
+  const flyer = S.figure('pompoen-heks', STORY.heks); flyer.g.visible = false; flyer.act = () => flyer.setFrame(3);
+  const broom = broomFor(S, flyer, 'pompoen-bezem'); let flyby = -1;
+  const flyBy = () => { const yW = S.heightAt(wx, wz) ?? y; flyby = 0; flyer.g.visible = true; pourToy.cinema = true; pourToy.shot.span = 10; pourToy.shot.ly = 1.1; pourToy.look = [(wx + girl.x) / 2, wz + .3]; sfx.whoosh();
+    broom.fly([[wx - 9, yW + 3.6, wz - 2.5], [wx - 3.5, yW + 2.3, wz + .4], [wx - .4, yW + 1.8, wz + 1.5], [wx + 1.6, yW + 2.2, wz + .8], [wx + .6, yW + 2.8, wz - .4], [wx - 1.3, yW + 2.3, wz + .5], [wx + .2, yW + 2.0, wz + 1.3], [wx + 4.5, yW + 3.0, wz + .4], [wx + 11, yW + 4.5, wz - 2.5]], 7.5,
+      () => { flyby = -1; flyer.g.visible = false; broom.hide(); pourToy.cinema = false; pourToy.shot.span = 6.2; pourToy.shot.ly = .9; pourToy.look = [wx, wz + .3]; if (S.playing() === pourToy) S.stopPlay(); }); };
   // the little pumpkin it becomes: hops to the side of the bridge, at the meadow's end, and stays
   const SIDE = [x + R * .9, z + span / 2 - .22], SMALL = .14;
   let at = 0, t = 0, wob = 0, boing = 0, pour = -1, side = 1, glow = 0;   // at: 0 big, 1 shrinking, 2 small; pour: how long she has been pouring
@@ -57,7 +65,9 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
   return { state: () => ({ stage: at, open: at === 2, wishing: think.on() || thinkWitch.on(), pouring: pour >= 0 }), openGate() { set(2); }, step({ dt, tick, stepped, time }) {
     // a new story round (after the flight home): the witch's pumpkin is big on the bridge again
     if (at === 2 && S.quest.stage !== 'baby' && !S.coins.had('pompoen')) set(0);
-    think.step(dt); thinkWitch.step(dt);
+    think.step(dt); thinkWitch.step(dt); broom.step(dt);
+    if (flyby >= 0) { const was = flyby; flyby += dt; if (Math.floor(flyby * 8) !== Math.floor(was * 8)) S.confetti(flyer.x - flyer.face * .5, (flyer.y || 0) + .35, flyer.z, ['#c9b4ee', '#fbf7ee', '#f2c65c'], 2, S.starGeo, .8);
+      if (was < 3.6 && flyby >= 3.6) { sfx.giggle ? sfx.giggle() : sfx.hello(); S.confetti(flyer.x, (flyer.y || 0) + 1.6, flyer.z, ['#f2c65c', '#c9b4ee', '#f4a6c4', '#fbf7ee'], 16, S.starGeo, 2); } }
     // pouring: the bottle up over the pumpkin, tipped; pink drops fall on it; it sparkles pink; then it shrinks
     if (pour >= 0) { const was = pour; pour += dt; const h = S.hand();
       const up = Math.min(1, pour / .7), e = up * up * (3 - 2 * up);   // (out of her hands it floats up over the pumpkin's top, in front, and tips)
@@ -73,7 +83,7 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
       if (Math.floor(t * 7) !== Math.floor((t - dt) * 7) && t < 2.2) sfx.peep();
       if (t > 2.3 && t - dt <= 2.3) { glow = 0; sfx.chime(); S.confetti(wx, y + .8, wz, ['#ef8f3a', '#f8dde4', '#bba6ea', '#f2c65c'], 26, S.starGeo, 2.6); wall[2] = 0; }
       if (t > 2.3) { const k2 = Math.min(1, (t - 2.3) / .6); g.position.set(x + (SIDE[0] - x) * k2, y + Math.sin(k2 * Math.PI) * .8, z + (SIDE[1] - z) * k2); }
-      if (t > 2.9) { set(2); S.coins.reward('pompoen', wx, y + 1, wz); if (S.playing() === pourToy) S.stopPlay(); } }
+      if (t > 2.9) { set(2); S.coins.reward('pompoen', wx, y + 1, wz); if (S.playing() === pourToy) flyBy(); } }
     if (stepped) { if (wob > .03) { wob *= .8; g.rotation.z = Math.sin(tick * 2.2) * .06 * wob; } else g.rotation.z = 0; }
     if (boing > 0) { boing = Math.max(0, boing - dt * 2.2); body.scale.set(SMALL * (1 + Math.sin(boing * 14) * .2 * boing), SMALL * (1 - Math.sin(boing * 14) * .2 * boing), SMALL); }
   } };
