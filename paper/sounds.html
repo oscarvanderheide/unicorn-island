@@ -1,0 +1,96 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Muziek per eiland</title>
+<!-- A listening sheet: for every island a few calm, free (CC0, public domain) tracks, played straight from OpenGameArt.
+     Tap the heart on the one you like; the picks are kept on this device and listed at the bottom to send to Claude.
+     Nothing here is part of the game yet: the picked tracks get downloaded, made small and looped into the game afterwards. -->
+<style>
+html,body{margin:0;min-height:100%;background:#e6d7bb}
+body{font:600 15px/1.35 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;color:#5a4636;padding:14px 14px 60px;box-sizing:border-box}
+h1{margin:4px 0 2px;font-size:20px;text-align:center}
+p.lead{margin:0 auto 10px;max-width:760px;text-align:center;font-weight:500;color:#7a6250}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;max-width:1400px;margin:0 auto}
+.isle{background:#fbf5ea;border-radius:14px;padding:10px 12px 12px;box-shadow:1px 3px 6px rgba(60,40,30,.18)}
+.isle h2{margin:0 0 6px;font-size:17px;display:flex;justify-content:space-between;align-items:baseline}
+.isle h2 small{font-weight:500;font-size:13px;color:#9a8270}
+.track{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;padding:7px 0;border-top:1px solid #eadfcc}
+.track:first-of-type{border-top:0}
+.t{font-size:15px}
+.meta{grid-column:1/2;font-weight:500;font-size:12.5px;color:#9a8270}
+.track audio{grid-column:1/3;width:100%;height:34px;margin-top:3px}
+.heart{grid-row:1/3;grid-column:2;border:0;background:#f1e6d3;border-radius:50%;width:42px;height:42px;font-size:21px;line-height:42px;cursor:pointer;color:#c9b9a3;padding:0}
+.heart.on{background:#f6c9d6;color:#d4507a}
+.track.picked{background:linear-gradient(90deg,#fdeef2,transparent);border-radius:8px}
+#picks{max-width:760px;margin:18px auto 0;background:#fbf5ea;border-radius:14px;padding:12px 14px;font-weight:500}
+#picks b{font-weight:700}
+#copy{margin-top:8px;border:0;border-radius:10px;padding:8px 14px;background:#7fa676;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+</style>
+<h1>Muziek per eiland</h1>
+<p class="lead">Free tracks (CC0: public domain, no credit needed). Each plays straight from OpenGameArt. Tap ♥ on the one that fits each island. Big ones (WAV) take a moment to start.</p>
+<div class="grid" id="grid"></div>
+<div id="picks"></div>
+<script>
+const F = 'https://opengameart.org/sites/default/files/', P = 'https://opengameart.org/content/';
+// [title, by, what it is, file, size, page]
+const ISLES = [
+  ['dorp', 'the village', [
+    ["The Bard's Tale", 'RandomMind', 'lute and flute, folk, peaceful', 'The_Bards_Tale.mp3', '3.8 MB', 'medieval-the-bards-tale'],
+    ['Champ de tournesol', 'Komiku', 'gentle guitars, breezy', 'Komiku_-_03_-_Champ_de_tournesol_0.mp3', '4.9 MB', 'champ-de-tournesol'],
+    ['A Small Fire Will Do', 'Trex0n', 'acoustic guitar, home, campfire', 'a_small_fire_will_do.wav', '17 MB', 'a-small-fire-will-do-calming-loop'],
+  ]],
+  ['bos', 'the forest', [
+    ['Etirwer', 'Kistol', 'nylon guitar, simple, loops', 'Etirwer%20%28Looped%29_0.ogg', '2 MB', 'etirwer'],
+    ['Forest Ambience', 'TinyWorlds', 'no music: birds and woods', 'Forest_Ambience.mp3', '0.7 MB', 'forest-ambience'],
+    ['Peaceful Forest', 'Samza', 'soft strings, ambient', 'Peaceful%20Forest.wav', '22 MB', 'peaceful-forest'],
+  ]],
+  ['wei', 'the meadow', [
+    ["Gone Fishin'", 'Memoraphile', 'banjo, lazy, country, loops', 'gone_fishin_by_memoraphile_CC0_0.mp3', '3.5 MB', 'gone-fishin'],
+    ['Harvest Season', 'RandomMind', 'folk, warm, calm', 'harvestseason_2.mp3', '8.6 MB', 'medieval-harvest-season'],
+    ['Slow Stride', 'isaiah658', 'slow, smooth, loops', 'Slow%20Stride%20Loop_0.ogg', '2 MB', 'slow-stride'],
+  ]],
+  ['strand', 'the beach', [
+    ['Just You and Me', 'Alex McCulloch', 'easy jazz guitar', 'Just%20you%20and%20me_2.mp3', '2.4 MB', 'just-you-and-me-guitar'],
+    ['Soaking Wet', 'Alex McCulloch', 'short classical piece', 'Soaking%20Wet_0.mp3', '0.5 MB', 'soaking-wet'],
+    ['Calm Track', 'pmiller', 'chill, loops', 'calm_track-loop.ogg', '3.4 MB', 'calm-track'],
+  ]],
+  ['regenboog', 'candy island', [
+    ['Good Morning', 'Cakeflaps', 'cute, bright, loops', 'Cakeflaps%20-%20Good%20Morning_0.ogg', '1.4 MB', 'good-morning'],
+    ['Up in the Sky', 'Memoraphile', 'dreamy, loops', 'Memoraphile%20-%20Up%20in%20the%20Sky_0.ogg', '3.4 MB', 'up-in-the-sky'],
+    ['A Simple Trifle', 'jestar', 'little piano piece', 'ASimpleTrifle_0.ogg', '0.4 MB', 'a-simple-trifle'],
+  ]],
+  ['kasteel', 'the castle', [
+    ['Rejoicing', 'RandomMind', 'medieval, happy, calm', 'Rejoicing_0.mp3', '4.1 MB', 'medieval-rejoicing'],
+    ['A New Town', 'The Cynic Project', 'harp, magical', '025_A_New_Town.mp3', '0.8 MB', 'a-new-town-rpg-theme'],
+    ['Peasant Theme', 'nihilocrat', 'medieval, simple', 'peasantry.ogg', '0.6 MB', 'peasant-theme'],
+  ]],
+  ['sneeuw', 'the snow', [
+    ['Heavenly Loop', 'isaiah658', 'soft choir, dreamy, loops', 'Heavenly%20Loop_0.ogg', '1.2 MB', 'heavenly-loop'],
+    ['Morning Sky', 'Centurion_of_war', 'calm, relaxed, loops', 'morning_2d.2_0.ogg', '7.5 MB', 'morning-sky'],
+    ['Chilly Bells', 'Alex McCulloch', 'bells, chill', 'chilly_bells_2.wav', '23 MB', 'chilly-bells'],
+  ]],
+];
+const KEY = 'eenhoornland-music-picks', picks = JSON.parse(localStorage.getItem(KEY) || '{}');
+const grid = document.getElementById('grid'), all = [];
+for (const [id, name, tracks] of ISLES) {
+  const box = document.createElement('div'); box.className = 'isle';
+  box.innerHTML = `<h2>${name}<small>${id}</small></h2>`;
+  for (const [t, by, what, file, size, page] of tracks) {
+    const row = document.createElement('div'); row.className = 'track';
+    row.innerHTML = `<div class="t">${t}</div><button class="heart" aria-label="pick">♥</button><div class="meta">${by} · ${what} · ${size} · <a href="${P + page}" target="_blank">page</a></div><audio controls preload="none" src="${F + file}"></audio>`;
+    const heart = row.querySelector('.heart'), audio = row.querySelector('audio');
+    const show = () => { const on = picks[id] === t; heart.classList.toggle('on', on); row.classList.toggle('picked', on); };
+    heart.onclick = () => { picks[id] = picks[id] === t ? undefined : t; localStorage.setItem(KEY, JSON.stringify(picks)); box.querySelectorAll('.track').forEach(r => r.refresh()); list(); };
+    row.refresh = show; show();
+    audio.onplay = () => all.forEach(a => a !== audio && a.pause());   // one at a time
+    all.push(audio); box.append(row);
+  }
+  grid.append(box);
+}
+function list() {
+  const el = document.getElementById('picks'), lines = ISLES.map(([id, name]) => `${name}: ${picks[id] || '—'}`);
+  el.innerHTML = `<b>Your picks</b><br>${lines.join('<br>')}<br><button id="copy">Copy to send to Claude</button>`;
+  document.getElementById('copy').onclick = () => navigator.clipboard.writeText('Music picks:\n' + lines.join('\n')).then(() => document.getElementById('copy').textContent = 'Copied ✓');
+}
+list();
+</script>
