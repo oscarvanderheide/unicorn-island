@@ -455,9 +455,9 @@ stars, and at the end the castle's tower).
   small round of the dark forest. The owl flies a little ahead, waits on a branch and hoots; she hoots back and the owl
   answers from the dark, then flies on (the hoots kept as the way to find her). On the way the lantern finds things:
   fireflies, glowing toadstools, a fox's eyes. The owl leads them to her nest of owlets, and a feather lies in it.
-  The day hint stays: by day she sleeps and thinks of the moon, and the sky button wiggles. (Where the lantern comes
-  from is still to pick.)
-- Still to think through: the castle after the third feather.
+  The day hint stays: by day she sleeps and thinks of the moon, and the sky button wiggles.
+  The lantern is simply in her hand when it is night in the forest while the owl's feather is wanted.
+- **The castle stays as it is** (Oscar). With this the story's thread is complete; next is building it.
 - So the chain would be: **dream -> egg cave -> the pumpkin, the witch's aha, the potion -> the mountain: the sun to bed,
   the hatching, the hug, mama's stars, the shooting star -> the gap -> the beach: the boat's cloud, the treasure (snorkel)
   -> the dive (oar) -> the rings -> the rainbow's top -> mama flies to the tower -> the baby
