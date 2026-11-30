@@ -12,6 +12,20 @@ const COLS = [['#E8505B', '#F59AA0', '#B8323F'], ['#5DBB63', '#A6E3A0', '#3C8E46
 const RAINBOW = ['#E8505B', '#F2994A', '#F2C14E', '#5DBB63', '#4FA3D8', '#9B72E8'];
 const NAMES = ['rood', 'groen', 'geel', 'regenboog'];
 
+/** a little gummy bear, cut from paper: see-through colour with a bright streak */
+const gummyBit = (g, x, y, s, col, a = 0) => { g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s);
+  piece(g, col, U(E(0, -16, 11, 10), E(-8, -24, 4.5, 4.5), E(8, -24, 4.5, 4.5), E(0, 4, 13, 15), E(-13, -2, 4.5, 6), E(13, -2, 4.5, 6), E(-7, 18, 5.5, 5), E(7, 18, 5.5, 5)), .4);
+  ink(g, 'rgba(255,255,255,.45)', E(-4, -2, 3, 8)); ink(g, 'rgba(255,255,255,.5)', E(-3, -19, 2.5, 2)); g.restore(); };
+/** the bowl of gummy sweets by his pond: a mint paper bowl with a white rim, heaped with little paper gummy bears */
+const BOWLCARD = { w: 240, h: 200, frames: 1, size: .78, thing: true, draw(g) {
+  const B = ['#E8505B', '#5DBB63', '#F2C14E', '#4FA3D8', '#F2994A', '#9B72E8'];
+  [[70, 92, -.4], [104, 74, .2], [138, 80, -.1], [172, 92, .45], [88, 104, .3], [122, 98, -.3], [156, 104, .1]].forEach(([bx, by, a], i) => gummyBit(g, bx, by, 1.15, B[i % B.length], a));
+  piece(g, '#9ED9CF', SM([[18, 118], [222, 118], [206, 162], [160, 184], [80, 184], [34, 162]]));
+  piece(g, '#FBF5EA', P([[12, 112], [228, 112], [226, 126], [14, 126]]), .4);
+  for (let i = 0; i < 6; i++) ink(g, '#F4A6C4', E(42 + i * 31, 150 + (i % 2) * 6, 7, 7));
+  piece(g, '#86C9BE', P([[92, 182], [148, 182], [160, 198], [80, 198]]), .3);
+} };
+
 /** frames: colour * 2 + (0 calm, 1 happy: mouth open, arms up) */
 export const GOMBEER = { w: 300, h: 340, frames: 8, size: 3.0, draw(g, f) {
   const c = f >> 1, happy = f & 1, [body, shine, shade] = COLS[c] || ['#F2994A', '#FBD3A8', '#C9762A'];
@@ -57,16 +71,13 @@ export function gummyBear(S, x, y, z) {
   // the bear, sitting in the back half of the pond, up to his ankles in it
   const f = S.figure('gombeer', GOMBEER), [bx, bz] = S.at([x, z - .35]); f.x = bx; f.z = bz; f.floatY = f.y = y - .05; f.face = 1; f.thing = true;   // (thing: what she holds goes to his own tap, not the gift system)
   // the bowl of sweets by the pond, on her side
-  const BOWL = [x + RX + .7, z + .7], bowl = new THREE.Group(); bowl.position.set(BOWL[0], y, BOWL[1]); bowl.userData.live = true; S.root.add(bowl);
-  { const b = new THREE.Mesh(new THREE.SphereGeometry(.38, 16, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), P3('#9ED9CF')); b.scale.y = .7; b.position.y = .3; b.castShadow = true; bowl.add(b);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(.38, .035, 6, 20), P3('#FBF5EA')); rim.rotation.x = Math.PI / 2; rim.position.y = .3; bowl.add(rim);
-    const st = new THREE.Mesh(new THREE.CylinderGeometry(.14, .2, .1, 12), P3('#9ED9CF')); st.position.y = .05; bowl.add(st);
-    for (let k = 0; k < 9; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), P3((COLS[k % 3] || [])[0] || RAINBOW[k % 6])); s.position.set(Math.cos(k * 2.4) * .2 * (k % 3 ? 1 : .4), .34 + (k % 2) * .05, Math.sin(k * 2.4) * .2 * (k % 3 ? 1 : .4)); s.scale.y = 1.3; bowl.add(s); } }
+  // (cut from paper like him, Oscar: it was a 3D bowl of balls)
+  const BOWL = [x + RX + .7, z + .7], bowl = S.figure('snoeppot', BOWLCARD); [bowl.x, bowl.z] = S.at(BOWL); bowl.floatY = bowl.y = y; bowl.face = 1;
   S.solid({ x: BOWL[0], z: BOWL[1], r: .45 });
   const sweet = S.figure('gombeersnoep', SWEET); sweet.g.visible = false; const me = {};
   let colour = 0, holding = -1, nextSweet = 1, mode = null, t = 0, jiggles = 0, eaten = 0, slides = 0, slideFrom = null, eatC = 0;
   const drop = () => { holding = -1; sweet.g.visible = false; };
-  S.tap(bowl, () => { if (S.playing() || mode) return; S.walkThen(S.at(BOWL)[0] + .2, S.at(BOWL)[1] + .6, () => { holding = nextSweet; nextSweet = (nextSweet + 1) % 4; S.hands.take(me, drop); sweet.setFrame(holding); sweet.g.visible = true; sfx.peep(); }, .9); }, 'snoeppot');
+  bowl.onTap = () => { if (S.playing() || mode) return; S.walkThen(S.at(BOWL)[0] + .2, S.at(BOWL)[1] + .6, () => { holding = nextSweet; nextSweet = (nextSweet + 1) % 4; S.hands.take(me, drop); sweet.setFrame(holding); sweet.g.visible = true; sfx.peep(); bowl.hopV = 1.2; }, .9); };
   const jiggle = () => { mode = 'jiggle'; t = 0; jiggles++; sfx.boing(); (sfx.giggle || sfx.peep)(); };
   const eat = () => { const c = holding; S.hands.free(me); drop(); mode = 'eat'; t = 0; eaten++; sweet.setFrame(c); sweet.g.visible = true; eatC = c; sfx.munch(); };
   f.onTap = () => { if (mode || S.playing()) return; if (holding >= 0) { S.walkThen(bx + 1.6, bz + 1.9, eat, 1.2); return; } jiggle(); };

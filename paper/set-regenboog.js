@@ -59,7 +59,7 @@ export default {
     /* ---------------- things ---------------- */
     const bow = rainbow(S, 0, H_GRASS, -5.04), bunch = bouquet(S); S.shared.rainbow = bow;   // (the voyage throws her onto its top: voyage.js, boat.js)
     const fruitTree = rainbowTree(S, 2.52, H_GRASS, 2.24);   // the rainbow tree, in the island's open middle: a rainbow fruit to give away (wonders.js; she no longer grows from it)
-    const pots = paint(S, [{ x: -6.44, z: 4.76, r: .62, col: '#e98f8f' }, { x: -3.08, z: 6.44, r: .56, col: '#8fc3e0' }, { x: 0.84, z: 5.88, r: .6, col: '#f2d86b' }], H_GRASS);
+    const pots = paint(S, [{ x: -6.75, z: 4.3, r: .5, col: '#e98f8f' }, { x: -6.95, z: 5.65, r: .5, col: '#f2d86b' }, { x: -6.75, z: 7.0, r: .5, col: '#8fc3e0' }], H_GRASS, [-5.75, 3.95, 1.05, 7.45], { x: 1.85, z: 5.7, r: .5 });   // the painting corner: a sheet of paper, the paints at its west side, water at its east (wonders.js)
     const shrooms = [mushroom(S, -9.8, H_GRASS, -4.48, .42, '#e98f8f', .6), mushroom(S, -8.4, H_GRASS, -3.22, .5, '#f2b56b', 1), mushroom(S, -10.08, H_GRASS, -2.1, .62, '#bba6ea', 1.6), mushroom(S, -11.48, H_GRASS, -3.5, .36, '#9ed9a0', .3)];
     const live = { flamingo: flamingo(S, 8.68, 3.5), flamingo2: flamingo(S, 10.22, 4.06, 'flamingo2'), papegaai: parrot(S, PERCH[0], PERCH[1], PERCH[2]), konijn: rabbit(S, [[4.48, 6.44], [7.56, 7.28], [2.66, 7.84]]) };
     // four candy drums by the parrot's perch: it plays back what she played, and after three tunes its feather drifts down (feathers.js)
@@ -87,7 +87,7 @@ export default {
     const sweetSpot = R2 => {
       const x = -15.4 + R2() * 30.8, z = -10.6 + R2() * 21.2;
       if (!inPoly(GRASS, x, z) || edgeDist(GRASS, x, z) < .3 || inPoly(POND, x, z) || edgeDist(POND, x, z) < .3 || laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < .22) || S.solids.some(q => Math.hypot(q.x - x, q.z - z) < .5)) return null;
-      if ([[-7.84, 3.64, 2.52, 7.84], [-12.32, -5.46, -7.28, -1.12], ...HOUSES.map(([, hx, hz]) => [hx - 1.8, hz - 1.4, hx + 1.8, hz + 2.6])].some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) return null;   // (clear ground round the paint and the mushrooms)
+      if ([[-7.84, 3.64, 2.52, 7.84], [-12.32, -5.46, -7.28, -1.12], [3.6, 8.6, 11.6, 12.8], ...HOUSES.map(([, hx, hz]) => [hx - 1.8, hz - 1.4, hx + 1.8, hz + 2.6])].some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) return null;   // (clear ground round the paint and the mushrooms)
       return [x, H_GRASS, z];
     };
     // pompom flowers in plots of one colour each, on a cut of greener grass; sprinkles in a ring round every tree and round the middle
@@ -120,7 +120,7 @@ export default {
       const face = new THREE.Mesh(new THREE.CircleGeometry(.57, 32), SWIRLS[2]); face.position.set(0, 2.2, .005); g.add(face); S.solid({ x: 12.2, z: -.6, r: .22 }); }
     folk.aapje = monkey(S, 12.2, -.5, H_GRASS + 2.62);
 
-    const gummy = gummyBear(S, -2.0, H_GRASS, 10.2);   // the giant gummy bear in his pond of lemonade, in the south (gummy.js)
+    const gummy = gummyBear(S, 7.0, H_GRASS, 10.6);   // the giant gummy bear in his pond of lemonade, in the south-east (gummy.js); (not straight south of the painting corner: from the camera he stood in front of it)
     return {
       start: [BR.x1 + 1.2, 0], uni: [BR.x1 + .4, .6],
       shadow: { follow: 20 }, back: BACK, sky: 3,

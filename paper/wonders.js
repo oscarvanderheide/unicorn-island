@@ -2,8 +2,9 @@
 //   rainbow    a real arch of six bands of card, big enough to walk under. A tap: she hops up the little clouds resting on
 //              its left half to the very top, sits, and slides down the other side, faster and faster. And once she comes
 //              down onto its top out of the sky (voyage.js: the island rising under her boat)
-//   paint      puddles of paint on the ground. Walking through one colours her feet: her next steps leave prints of that
-//              colour, and the prints stay
+//   paint      a painting corner: a big white sheet taped to the ground, three puddles of paint at its side and one of water.
+//              Walking through paint colours her feet: her steps leave prints, for a long walk, and the prints stay; over a
+//              print of another colour, or through another paint, the colours mix (blue on yellow: green); water washes her clean
 //   mushroom   big and springy. Walking onto one bounces her; the bigger the mushroom, the higher. A tap: it wobbles
 import { THREE, paper, circlePts, slab, whiteEdge } from './kit.js';
 
@@ -46,23 +47,52 @@ export function rainbow(S, x, y, z, R = 4.4) {
 }
 
 /** `puddles`: [{ x, z, r, col }] in the set's measure, on ground of height y */
-export function paint(S, puddles, y) {
-  const { girl, sfx } = S, origin = S.at([0, 0]), N = 140;
+/** colours of paint mixed, as on a palette: red and yellow make orange, blue and yellow green, red and blue purple. Only
+ *  two of the three paints mix (null otherwise): green walking over yellow stays green, and nothing turns to mud */
+const PAINTS = { '#e98f8f': 'r', '#8fc3e0': 'b', '#f2d86b': 'y' };
+const MIXED = { ry: '#f2a35e', by: '#8fcf7a', br: '#a98bd8' };
+export function mixPaint(a, b) {
+  if (a === b) return a; const k = [PAINTS[a], PAINTS[b]].sort().join('');
+  return MIXED[k] || null;
+}
+/** the painting corner (Oscar: the paint needs a dedicated area, "something like a canvas on the ground", the paint stopped
+ *  too early, a puddle of water to clean, and mixing: blue over yellow makes green). `puddles`: the paint ({ x, z, r, col });
+ *  `canvas`: [x0, z0, x1, z1], a big sheet of white paper taped to the ground; `water`: { x, z, r }, where her feet are
+ *  washed clean. Her steps leave prints of the paint on her feet, for a long walk; stepping on a print of another colour
+ *  mixes it into hers, and so does a dip in another paint */
+export function paint(S, puddles, y, canvas = null, water = null) {
+  const { girl, sfx } = S, origin = S.at([0, 0]), N = 900, STEPS = 140;
+  if (canvas) { const [x0, z0, x1, z1] = canvas, sheet = slab([[x0, z0], [x1, z0 + .05], [x1 - .04, z1], [x0 + .03, z1 - .04]], y + .012, .012, paper('#fbf8f0'), whiteEdge); S.root.add(sheet);
+    for (const [cx, cz, a] of [[x0, z0, .5], [x1, z0 + .05, -.5], [x1 - .04, z1, .5], [x0 + .03, z1 - .04, -.5]]) { const tp = slab([[-.22, -.07], [.22, -.07], [.22, .07], [-.22, .07]], y + .02, .006, paper('#f2e2a8'), paper('#f2e2a8')); tp.position.set(cx, 0, cz); tp.rotation.y = a; S.root.add(tp); } }   // (tape on its corners)
   for (const p of puddles) { const m = slab(circlePts(p.r, Math.round(p.x * 7 + p.z * 13) + 50, 22).map(([a, b]) => [a * 1.25, b]), y + .02, .02, paper(p.col), whiteEdge); m.position.set(p.x, 0, p.z); S.root.add(m); [p.wx, p.wz] = S.at([p.x, p.z]); }
+  if (water) { const m = slab(circlePts(water.r, 77, 22).map(([a, b]) => [a * 1.25, b]), y + .02, .02, paper('#bfe3ea'), whiteEdge); m.position.set(water.x, 0, water.z); S.root.add(m);
+    for (const [r, dx] of [[.32, -.1], [.18, .15]]) { const ring = new THREE.Mesh(new THREE.RingGeometry(r * .92, r, 24), paper('#f6fbfb')); ring.rotation.x = -Math.PI / 2; ring.position.set(water.x + dx, y + .045, water.z); ring.scale.x = 1.25; S.root.add(ring); }
+    [water.wx, water.wz] = S.at([water.x, water.z]); }
   const geo = new THREE.CircleGeometry(.075, 9); geo.rotateX(-Math.PI / 2); geo.scale(1, 1, 1.6);
   const prints = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: .9 }), N); prints.userData.live = true; prints.frustumCulled = false; prints.count = 0; prints.receiveShadow = true; S.root.add(prints);
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), ONE = new THREE.Vector3(1, 1, 1), C = new THREE.Color();
-  let wet = null, n = 0, made = 0, lx = girl.x, lz = girl.z, gone = 0, side = 1, dips = 0, inside = null;
-  return { state: () => ({ wet: wet ? wet.col : null, left: wet ? wet.n : 0, prints: made, dips }), step() {
+  const laid = [];   // where every print is and its colour (the world's measure), to mix with
+  let wet = null, n = 0, made = 0, lx = girl.x, lz = girl.z, gone = 0, side = 1, dips = 0, inside = null, washes = 0, mixes = 0, inWater = false;
+  const tint = col => { const m = wet && mixPaint(wet.col, col); if (m && m !== wet.col) { mixes++; wet = { col: m, n: STEPS }; sfx.chime ? sfx.chime() : sfx.peep(); S.confetti(girl.x, y + .2, girl.z, [wet.col, '#fbf7ee'], 8, S.starGeo, 1.6); } };
+  return { state: () => ({ wet: wet ? wet.col : null, left: wet ? wet.n : 0, prints: made, dips, washes, mixes }), step() {
+    if (S.playing()) return;
     const now = puddles.find(p => Math.hypot((girl.x - p.wx) / 1.25, girl.z - p.wz) < p.r * .85) || null;
-    if (now && now !== inside && !S.playing()) { wet = { col: now.col, n: 34 }; dips++; sfx.splash(); S.confetti(girl.x, y + .15, girl.z, [now.col, '#fbf7ee'], 9, undefined, 1.8); }
+    if (now && now !== inside) { dips++; sfx.splash(); S.confetti(girl.x, y + .15, girl.z, [now.col, '#fbf7ee'], 9, undefined, 1.8); if (wet && mixPaint(wet.col, now.col) && wet.col !== now.col) tint(now.col); else wet = { col: now.col, n: STEPS }; }
     inside = now;
+    const wash = !!water && Math.hypot((girl.x - water.wx) / 1.25, girl.z - water.wz) < water.r * .85;
+    if (wash && !inWater) { sfx.splash(); S.confetti(girl.x, y + .2, girl.z, ['#bfe3ea', '#f6fbfb', '#8fc3cc'], 14, undefined, 2.2); if (wet) { washes++; wet = null; girl.hopV = 1.8; } }   // her feet are clean again
+    inWater = wash;
     const d = Math.hypot(girl.x - lx, girl.z - lz); if (d > 1.5) { lx = girl.x; lz = girl.z; gone = 0; return; }   // (a door or a ride moved her: no prints across the gap)
     gone += d; const dx = girl.x - lx, dz = girl.z - lz; lx = girl.x; lz = girl.z;
-    if (wet && !now && !S.playing() && !(girl.lift > .05) && gone > .3 && d > 0) {
+    if (wet && !now && !(girl.lift > .05) && gone > .3 && d > 0) {
       gone = 0; side = -side; const a = Math.atan2(dx, dz), i = n % N; n++; made++;
-      Q.setFromAxisAngle(UP, a); M.compose(new THREE.Vector3(girl.x - origin[0] + Math.cos(a) * .08 * side, (S.heightAt(girl.x, girl.z) ?? y) + .022 + (i % 7) * .0006, girl.z - origin[1] - Math.sin(a) * .08 * side), Q, ONE);
+      const px = girl.x + Math.cos(a) * .08 * side, pz = girl.z - Math.sin(a) * .08 * side;
+      // her foot comes down on a print of another colour: the two mix, on her feet and in this print
+      const under = laid.find(q => q && Math.abs(q[0] - px) < .16 && Math.abs(q[1] - pz) < .16 && q[2] !== wet.col && mixPaint(q[2], wet.col));
+      if (under) tint(under[2]);
+      Q.setFromAxisAngle(UP, a); M.compose(new THREE.Vector3(px - origin[0], (S.heightAt(girl.x, girl.z) ?? y) + .03 + (i % 7) * .0006, pz - origin[1]), Q, ONE);
       prints.setMatrixAt(i, M); prints.setColorAt(i, C.set(wet.col)); prints.count = Math.min(N, n); prints.instanceMatrix.needsUpdate = true; if (prints.instanceColor) prints.instanceColor.needsUpdate = true;
+      laid[i] = [px, pz, wet.col];
       if (--wet.n <= 0) wet = null;
     }
   } };
