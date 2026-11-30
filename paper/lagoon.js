@@ -63,6 +63,14 @@ export function lagoon(S, { y, sand, x0 }) {
     at.forEach(([x, z], i) => { const [nx, nz] = at[i + 1] || at[i - 1], m = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, .2, 10), paper(i % 2 ? '#fcf8f1' : '#e2803e'));
       m.rotation.set(0, -Math.atan2(nz - z, nx - x), Math.PI / 2, 'YXZ'); m.position.set(x, TOP + .05, z); m.castShadow = true; S.root.add(m); });   // (lying along the rope)
   }
+  // a way in (Oscar, 2026-12-01: "the lagoon is like a jump down from the beach. i want to be able to sort of smoothly walk
+  // in"): three strips of wet sand along the shore, each a little lower and reaching a little further out, so she walks
+  // down them into the shallow water instead of hopping off the sand's edge. Floors before the water's, the highest first
+  { const STEPS = [[-.40, .5, '#e2c48f'], [-.48, .95, '#d8b984'], [-.56, 1.4, '#ccad79']], from = x0 + .2, to = EAST - .9;
+    const strip = (w, ph) => { const p = []; for (let x = from; x <= to; x += .3) p.push([x, southOf(sand, x) - .02]); for (let x = to; x >= from; x -= .3) p.push([x, southOf(sand, x) + w + Math.sin(x * .8 + ph) * .07]); return p; };
+    const bands = STEPS.map(([h, w], i) => ({ h, pts: strip(w, i * 1.7) }));
+    [...STEPS].reverse().forEach(([h, , c], k) => { const b = bands[STEPS.length - 1 - k]; S.root.add(slab(b.pts, h, h - y + .05, paper(c), paper('#bf9d6a'))); });
+    for (const b of bands) S.floor(b.h, b.pts); }
   S.water(y, pts, true);   // open water: anybody swims here (paper.js: S.water)
   const inside = (x, z, m = .45) => inPoly(pts, x, z) && edgeDist(pts, x, z) > m;   // (the set's measure)
   const near = (f, d) => Math.hypot(girl.x - f.x, girl.z - f.z) < d, local = (x, z) => [x - ox, z - oz];
