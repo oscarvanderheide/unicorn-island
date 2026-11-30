@@ -10,8 +10,8 @@
 //                it by the handle, walking backwards in little hops, the blade scraping along behind with puffs of dust
 //   the drums    it hops up onto its own grey rock behind four candy drums and plays them with the oar, held in its beak
 //                like a far too big drumstick: up over its head, and BONK on a drum; between tunes it holds the oar up
-//   her copy     a tap on the parrot starts it: she walks to her place in front of the drums, off to the left (so she never
-//                hides it), her unicorn beside her. It plays a little tune: 3 drums. She plays it after it; a wrong drum and
+//   her copy     a tap on the parrot starts it: she walks onto her mat in front of the drums, off to the left (so she never
+//                hides it), her unicorn beside her on it. It plays a little tune: 3 drums. She plays it after it; a wrong drum and
 //                it shakes its head and plays it again, and if she does nothing for 8 s it plays it again too (Oscar: 3.6 s
 //                was too short for his children). Then 4 drums, then 5. Walking off stops it till the next tap. After the
 //                third it is so happy it flies the oar back, lays it in the boat, and its feather drifts down onto the
@@ -121,9 +121,8 @@ export function oarThief(S, parrot, kit, perch) {
   const ready = () => { if (game !== 'walk') return; game = 'ready'; gt = 0; const st = kit.stone(); S.faceTo(st.x, st.z); };
   const startGame = () => {
     f.hopV = 1.6; sfx.squawk(); if (game !== 'idle') return; game = 'walk'; gt = 0;
-    const st = kit.stone(), aw = awayFromDrums(), sd = aw[1] > 0 ? [-aw[1], aw[0]] : [aw[1], -aw[0]], x = st.x - aw[0] * 1.5 + sd[0] * 2.3, z = st.z - aw[1] * 1.5 + sd[1] * 2.3;   // (in front, off to the left of the drums: not between the camera and the parrot)
-    const spots = [[sd[0], sd[1]], [sd[0] + aw[0], sd[1] + aw[1]], [aw[0], aw[1]], [sd[0] - aw[0], sd[1] - aw[1]]].map(([a, c]) => { const l = Math.hypot(a, c); return [x + a / l * .95, z + c / l * .95]; });
-    const us = spots.find(([a, c]) => freeAt(a, c)); if (uni && !uni.away && us) aside = { spot: [x, z], uniTo: us };   // (her unicorn waits beside her or behind her, away from the drums)
+    const pl = kit.places(), x = pl.her[0], z = pl.her[2];   // (her mat in front of the drums: feathers.js)
+    if (uni && !uni.away) aside = { spot: [x, z], uniTo: [pl.uni[0], pl.uni[2]] };   // (her unicorn on the mat beside her)
     if (freeAt(x, z)) S.walkThen(x, z, ready, .35); else ready();
   };
   { const own = f.onTap; f.onTap = () => { if (mode === 'band') startGame(); else if (own) own(); }; }

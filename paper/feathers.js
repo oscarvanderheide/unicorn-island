@@ -10,7 +10,7 @@
 //   the parrot   on the candy island, four candy drums round its own rock. It steals the boat's oar and, standing on the
 //                rock, drums a little tune with it (a tap on it starts it): 3 hits, then 4, then 5. She copies each; when all three are copied it
 //                brings the oar back and its feather drifts down (parrotoar.js). The drums play any time
-import { THREE, paper, card, circlePts } from './kit.js';
+import { THREE, paper, card, circlePts, slab, blob, whiteEdge } from './kit.js';
 import { CARDS3 } from './cards3.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
 
@@ -63,6 +63,11 @@ export function drums(S, x, y, z, parrot) {
     const rock = (r, h, px, pz, col) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), paper(col, { extra: { flatShading: true } })); m.scale.y = h / r; m.position.set(px, 0, pz); m.castShadow = m.receiveShadow = true; st.add(m); return m; };
     rock(STONE.r + .08, STONE.h, 0, 0, '#a9a49b'); rock(.14, .1, STONE.r + .12, .1, '#bdb8ae'); rock(.1, .07, -.2, STONE.r + .08, '#9b958b');
     S.solid({ x, z, r: STONE.r + .05 }); }
+  // her place for the game (Oscar: "a specific patch where we stand on", near the drums): a mint mat beside the leftmost drum,
+  // level with it, so she covers neither a drum nor the parrot; she stands at its front, her unicorn just behind her
+  const HER = [x - 2.05, z + .95], UNI = [x - 2.5, z + .3], MAT = [(HER[0] + UNI[0]) / 2, (HER[1] + UNI[1]) / 2 + .05];
+  S.root.add(slab(blob(MAT[0], MAT[1], .62, .72, 911, 40, .04), y + .02, .02, paper('#bfe8d8'), whiteEdge));
+  S.root.add(slab(blob(MAT[0], MAT[1], .48, .58, 912, 40, .04), y + .03, .01, paper('#f6ead8'), whiteEdge));
   for (let i = 0; i < 4; i++) {
     const dx = Math.sin(ARC[i]) * ARC_X, dz = Math.cos(ARC[i]) * ARC_Z;
     const g = new THREE.Group(); g.position.set(x + dx, y, z + dz); g.userData.live = true; S.root.add(g);
@@ -84,7 +89,8 @@ export function drums(S, x, y, z, parrot) {
   }
   const world = (gx, gy, gz) => { const v = new THREE.Vector3(gx, gy, gz); S.root.localToWorld(v); return [v.x, v.y, v.z]; };
   const at = () => list.map(d => world(d.g.position.x, y + .44, d.g.position.z));   // (the middle of each drum's skin, in the world)
-  const kit = { player: null, at, radius: i => list[i].r, stone: () => { const [sx, sy, sz] = world(x, y + STONE.h + .03, z); return { x: sx, z: sz, top: sy, r: STONE.r }; },
+  const kit = { player: null, at, radius: i => list[i].r, places: () => ({ her: world(HER[0], y, HER[1]), uni: world(UNI[0], y, UNI[1]) }),   // (on her mat, in the world)
+    stone: () => { const [sx, sy, sz] = world(x, y + STONE.h + .03, z); return { x: sx, z: sz, top: sy, r: STONE.r }; },
     hit: i => hit(i, false), whack: i => { hit(i, false); list[i].big = 1; },   // (whack: the parrot's oar, a much bigger squash: parrotoar.js)
     state: () => ({ hits, at: at(), stone: kit.stone() }), step({ dt }) {
     if (hint >= 0) { const was = hint; hint += dt; for (let i = 0; i < 4; i++) if (was < .7 + i * .35 && hint >= .7 + i * .35) hit(i, false); if (hint > 2.4) hint = -1; }
