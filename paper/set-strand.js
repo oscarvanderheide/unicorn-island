@@ -103,6 +103,7 @@ export default {
     for (const x of [JX + 1.1, JE - .15]) for (const z of [RB.z0, RB.z1]) { const m = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, 1.6, 8), paper('#8d6a48')); m.castShadow = true; m.position.set(x, -.72, z); root.add(m); }
     S.floorBox(-.12, JX, RB.z0, JE, RB.z1);
     const theBoat = ferry(S, [{ name: 'strand', stand: S.at([JE - .3, 0]), moor: S.at([JE + 1.2, 0]) }, { name: 'regenboog', stand: S.at([rb[0] + RBJ.x1 - 1.9, rb[1]]), moor: S.at([rb[0] + RBJ.x1 - 3.4, rb[1]]), low: true, open: () => !S.shared.island || S.shared.island.risen() }]);
+    S.shared.boat = theBoat;   // (the candy island's parrot takes one of its oars: parrotoar.js)
     const theVoyage = voyage(S, theBoat, { x: ORIGIN.regenboog[0] - 13.5, z: ORIGIN.regenboog[1] + .6 });   // (over the sunk island, west of its rainbow: where it rises under the boat, at the end of the band after the last ring)   // what she meets on the way (voyage.js)
     const ko = captain(S, 4.4, H_SAND, -5.3);   // Captain Ko on his ship, stuck in the sand north of the lighthouse path (captain.js)
     // the ring of bubbles by the pier's head, in the bathing bay: down there lie the boat's oars. With the snorkel she swims

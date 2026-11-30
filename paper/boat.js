@@ -16,6 +16,7 @@
 // The boat belongs to no island (S.world): it is on the water between them, and never put away with one.
 import { THREE, paper, WATER_Y } from './kit.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
+import { ANIMALS2 } from './animals2.js';
 
 const m3 = (geo, col) => { const m = new THREE.Mesh(geo, paper(col)); m.castShadow = m.receiveShadow = true; return m; };
 const SPEED = 3.4, TURN = 2.4, DOCK = 2.8;
@@ -33,7 +34,7 @@ export function ferry(S, ends0) {
   // a little pennant on a stick at the bow, so she can see which way it points
   { const st = m3(new THREE.CylinderGeometry(.012, .012, .7, 5), '#8d6a48'); st.position.set(.85, .65, 0); g.add(st);
     const fl = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(-.32, -.08), new THREE.Vector2(0, -.16)])), paper('#f4a6c4', { side: THREE.DoubleSide })); fl.position.set(.85, .98, 0); fl.userData.live = true; g.add(fl); g.userData.flag = fl; }
-  const think = bubbleOver(S, 'gedachte-roeispanen', THOUGHTS.roeispanen, 0, 1.1), oarsOk = () => !!S.gear.oars; let wished = 0;
+  const think = bubbleOver(S, 'gedachte-roeispanen', THOUGHTS.roeispanen, 0, 1.1), thinkParrot = bubbleOver(S, 'gedachte-papegaai', ANIMALS2.papegaai, 0, 1.1), oarsOk = () => !!S.gear.oars && S.gear.parrotOar !== 'taken'; let wished = 0, oarGone = false, oarOut = 0;   // (the parrot on the candy island has one of them: parrotoar.js)
   let at = 0, mode = null, t = 0, from = null, to = null, crossings = 0, empty = false, wait = 0, left = false, bumps = 0, fetchTo = -1;
   let ends = ends0; const allEnds = () => { const more = (S.shared.jetties || []).filter(j => !ends0.some(e => e.name === j.name)); if (ends.length !== ends0.length + more.length) ends = [...ends0, ...more]; return ends; };
   const boat = { x: 0, z: 0, a: 0, v: 0 };   // where the boat is and which way it points (a: as atan2(-dz, dx), so rotation.y = a)
@@ -114,12 +115,13 @@ export function ferry(S, ends0) {
       if (!uni.away) { uni.x = girl.x - .8; uni.z = girl.z + .2; uni.lift = (WATER_Y + .36 - uni.y) * (1 - k) + Math.sin(k * Math.PI) * .5; }
       if (k >= 1) { mode = null; girl.lift = 0; uni.lift = 0; S.stopPlay(); sfx.hop(); } }
   } };
-  const board = () => { if (S.playing() || mode || empty) return; const [sx, sz] = ends[at].stand; if (!oarsOk()) { S.walkThen(sx, sz, () => { wished++; girl.face = Math.sign(boat.x - girl.x) || 1; think.show(3, girl); sfx.rustle(); }, .9); return; } S.walkThen(sx, sz, () => { if (S.playing() || mode) return; mode = 'in'; t = 0; toy.look = [boat.x, boat.z]; S.play(toy); sfx.hop(); }, .9); };
+  const board = () => { if (S.playing() || mode || empty) return; const [sx, sz] = ends[at].stand; if (!oarsOk()) { S.walkThen(sx, sz, () => { wished++; girl.face = Math.sign(boat.x - girl.x) || 1; (S.gear.parrotOar === 'taken' ? thinkParrot : think).show(3, girl); sfx.rustle(); }, .9); return; } S.walkThen(sx, sz, () => { if (S.playing() || mode) return; mode = 'in'; t = 0; toy.look = [boat.x, boat.z]; S.play(toy); sfx.hop(); }, .9); };
   S.tap(g, () => { if (!mode && !empty && Math.hypot(girl.x - ends[at].stand[0], girl.z - ends[at].stand[1]) < 10) board(); }, 'boot');
   const outOf = i => { const [mx, mz] = ends[i].moor, [sx, sz] = ends[i].stand, l = Math.hypot(mx - sx, mz - sz) || 1; return [(mx - sx) / l, (mz - sz) / l]; };   // (from that jetty out to sea)
-  return { toy, goTo: (x, z) => { boat.x = x; boat.z = z; }, cine: o => { cine = o; }, lane: o => { lane = o; }, blast: o => { if (mode !== 'sail') return false; allEnds(); cine = null; lane = null; mode = 'blast'; blastQ = { t: 0, up: false, wait: 1.5, at: Math.max(0, ends.findIndex(e => e.name === 'regenboog')), ...o }; sfx.whoosh(); return true; },
+  const oarAt = i => { const o = oars[i].o, w = p => { const v = o.localToWorld(new THREE.Vector3(p, 0, 0)); return [v.x, v.y, v.z]; }; return { handle: w(.6), blade: w(-.62) }; };
+  return { toy, oarAt, oarGone: b => { oarGone = b; }, oarOut: d => { oarOut = d; }, goTo: (x, z) => { boat.x = x; boat.z = z; }, cine: o => { cine = o; }, lane: o => { lane = o; }, blast: o => { if (mode !== 'sail') return false; allEnds(); cine = null; lane = null; mode = 'blast'; blastQ = { t: 0, up: false, wait: 1.5, at: Math.max(0, ends.findIndex(e => e.name === 'regenboog')), ...o }; sfx.whoosh(); return true; },
     state: () => ({ oars: oarsOk(), wished, wishing: think.on(), at, lies: ends[at].name, mode, lane: !!lane, crossings, empty, bumps, cine: !!cine, stands: ends.map(e => e.stand), moors: ends.map(e => e.moor), names: ends.map(e => e.name), boat: [boat.x, boat.z], v: boat.v }), boat, step({ dt, time }) {
-    allEnds(); think.step(dt); for (const { o } of oars) o.visible = oarsOk();
+    allEnds(); think.step(dt); thinkParrot.step(dt); for (const { o, s } of oars) { o.visible = !!S.gear.oars && !(s > 0 && (oarGone || S.gear.parrotOar === 'taken')); if (s > 0) o.position.x = .05 + oarOut; }
     // where the save says it lies (and back at the beach in a new story round, paper.js goHome)
     if (!mode && !empty) { const i = ends.findIndex(e => e.name === (S.gear.boat || 'strand')); if (i >= 0 && i !== at && (!ends[i].open || ends[i].open())) at = i; }
     if (!mode && !empty) { const d = dock(at); place(d.x, d.z, d.a, Math.sin(time * 1.6) * .025);

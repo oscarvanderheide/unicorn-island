@@ -67,22 +67,26 @@ export function drums(S, x, y, z, parrot) {
     S.solid({ x: x + (i - 1.5) * .72, z: z + (i % 2) * .18, r: r + .05 });
   }
   let tune = [], quiet = 0, play = null, copies = 0, plays = 0, cycle = S.gear.cycle || 0, hint = -1;
-  { const own = p.onTap; p.onTap = () => { if (own) own(); if (S.feathers.wants('papegaai') && !play) hint = 0; }; }   // (a hint: it plays the drums a little itself, so she sees them)
+  { const own = p.onTap; p.onTap = () => { if (own) own(); if (S.feathers.wants('papegaai') && !play && S.gear.parrotOar !== 'taken') hint = 0; }; }   // (a hint: it plays the drums a little itself, so she sees them)
   function hit(i, hers) {
     const d = list[i]; d.glow = 1; d.hop = 1; sfx.note(DRUM_NOTES[i]);
     if (hers) { if (play) return; tune.push(i); if (tune.length > 6) tune.shift(); quiet = 0; p.face = Math.sign(d.g.position.x - p.x) || p.face; }
   }
-  return { state: () => ({ tune: [...tune], copies, playing: !!play, plays, at: list.map(d => { const v = new THREE.Vector3(); d.g.getWorldPosition(v); return [v.x, v.y + .44, v.z]; }) }), step({ dt }) {
+  const at = () => list.map(d => { const v = new THREE.Vector3(); d.g.getWorldPosition(v); return [v.x, v.y - (d.g.position.y - y) + .44, v.z]; });
+  const kit = { player: null, at, hit: i => hit(i, false), hitQuiet: i => { list[i].hop = 1; }, listening: () => tune.length > 0,
+    state: () => ({ tune: [...tune], copies, playing: !!play, plays, at: at() }), step({ dt }) {
     if ((S.gear.cycle || 0) !== cycle) { cycle = S.gear.cycle || 0; copies = 0; }   // (a new story round)
     if (hint >= 0) { const was = hint; hint += dt; for (let i = 0; i < 4; i++) if (was < .7 + i * .35 && hint >= .7 + i * .35) hit(i, false); if (hint > 2.4) hint = -1; }
     for (const d of list) { d.glow = Math.max(0, d.glow - dt * 2.4); d.skin.material.emissiveIntensity = d.glow * .9; d.hop = Math.max(0, d.hop - dt * 4); d.g.position.y = y + Math.sin(d.hop * Math.PI) * .06; d.g.scale.set(1 + d.hop * .06, 1 - d.hop * .08, 1 + d.hop * .06); }
-    // she stops: the parrot plays it back, note by note, bobbing and squawking
+    // she stops: the parrot plays it back, note by note, bobbing and squawking (or, with the oar, bonks it back: parrotoar.js)
+    if (kit.player && kit.player.active()) { if (tune.length && !kit.player.busy()) { quiet += dt; if (quiet > 1.3) { const notes = [...tune]; tune = []; plays++; kit.player.copy(notes, () => { copies++; if (copies >= 3 && kit.player.giveBack) kit.player.giveBack(); }); } } return; }
     if (tune.length && !play) { quiet += dt; if (quiet > 1.3) { play = { notes: [...tune], k: 0, t: 0 }; tune = []; plays++; p.hopV = 1.6; sfx.squawk ? sfx.squawk() : sfx.peep(); } }
     if (play) { play.t += dt;
       if (play.k < play.notes.length && play.t > .55 + play.k * .45) { const i = play.notes[play.k++]; hit(i, false); p.hopV = 1.3; p.setFrame(2); p.face = Math.sign(list[i].g.position.x - p.x) || p.face; }
       if (play.k >= play.notes.length && play.t > .55 + play.notes.length * .45 + .4) { copies++; play = null; p.setFrame(0);
         if (copies >= 3 && S.feathers.wants('papegaai')) { p.hopV = 2.6; sfx.chime(); setTimeout(() => S.feathers.drop('papegaai', p.x, (p.floatY ?? p.y) + .6, p.z + .5), 400); } } }
   } };
+  return kit;
 }
 
 /** the owl's feather comes at night, in a game of hoots. owlToy: the owl (critters.js owl) */
