@@ -17,7 +17,7 @@ import { gummyBear } from './gummy.js';
 import { findSpots, inOval, plantAt, cottonTree, pompom, sprinkle } from './flora.js';
 
 const H_SAND = -.32, H_GRASS = 0, DECK = -.12;
-const PERCH = [-15.4, 2.3, 1.25], DRUMS = [-17.4, 2.7];   // (the parrot and its drums by the jetty, south of the path: parrotoar.js)
+const PERCH = [-15.4, 2.3, 1.25], DRUMS = [-17.4, 2.1];   // (the parrot's perch, and its stone with the drums round it, by the jetty south of the path: parrotoar.js)
 const COL = { plank: '#c9a878', post: '#8d6a48', path: '#f6ead8', pond: '#f4c6d4', hole: '#6f5a48' };
 
 export default {
@@ -62,7 +62,7 @@ export default {
     const pots = paint(S, [{ x: -6.75, z: 4.3, r: .5, col: '#e98f8f' }, { x: -6.95, z: 5.65, r: .5, col: '#f2d86b' }, { x: -6.75, z: 7.0, r: .5, col: '#8fc3e0' }], H_GRASS, [-5.75, 3.95, 1.05, 7.45], { x: 1.85, z: 5.7, r: .5 });   // the painting corner: a sheet of paper, the paints at its west side, water at its east (wonders.js)
     const shrooms = [mushroom(S, -9.8, H_GRASS, -4.48, .42, '#e98f8f', .6), mushroom(S, -8.4, H_GRASS, -3.22, .5, '#f2b56b', 1), mushroom(S, -10.08, H_GRASS, -2.1, .62, '#bba6ea', 1.6), mushroom(S, -11.48, H_GRASS, -3.5, .36, '#9ed9a0', .3)];
     const live = { flamingo: flamingo(S, 8.68, 3.5), flamingo2: flamingo(S, 10.22, 4.06, 'flamingo2'), papegaai: parrot(S, PERCH[0], PERCH[1], PERCH[2]), konijn: rabbit(S, [[4.48, 6.44], [7.56, 7.28], [2.66, 7.84]]) };
-    // four candy drums by the parrot's perch: it plays back what she played, and after three tunes its feather drifts down (feathers.js)
+    // four candy drums round the parrot's own stone (feathers.js): with the oar it plays a tune on them from the stone, and she copies it (parrotoar.js)
     const drumKit = drums(S, DRUMS[0], H_GRASS, DRUMS[1], live.papegaai);
     // by the jetty (Oscar: something on the candy island that keeps her there): the parrot takes an oar from the boat and plays the drums with it (parrotoar.js)
     const thief = oarThief(S, live.papegaai, drumKit, PERCH);

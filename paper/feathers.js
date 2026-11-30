@@ -7,10 +7,9 @@
 //                the gull swoops down off its post, snatches the ice cream out of her hands and flaps off with it to the
 //                top of the parasol by the cart. A tap on the gull there (or running up to it): it squawks, drops the ice cream (plop) and a
 //                feather comes drifting down. She walks over it: hers
-//   the parrot   on the candy island, by four candy drums. A tap on a drum: a note and a bounce. Stop, and the parrot
-//                plays back what she played, drum by drum (it bobs and squawks the notes). After the third tune it has
-//                copied, it flaps its wings for joy and its feather drifts down. The drums play any time, the feather
-//                comes only while it is wanted
+//   the parrot   on the candy island, four candy drums round its own stone. It steals the boat's oar and, standing on the
+//                stone, drums a little tune with it: 3 hits, then 4, then 5. She copies each; when all three are copied it
+//                brings the oar back and its feather drifts down (parrotoar.js). The drums play any time
 import { THREE, paper, card, circlePts } from './kit.js';
 import { CARDS3 } from './cards3.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
@@ -52,39 +51,44 @@ export function gullSteals(S, gull, vendor, far) {
 }
 
 const DRUM_NOTES = [523.3, 659.3, 784, 1046.5], DRUM_COLS = [['#f4a6c4', '#fbe3ec'], ['#9ed9cf', '#e2f5f1'], ['#f2d86b', '#fbf2c6'], ['#bba6ea', '#ece4fb']];
-/** four candy drums in a row by the parrot's perch (x, z: the middle of the row, the set's measure; y the ground).
- *  parrot: the parrot toy (critters2.js) */
+const ARC = [-63, -21, 21, 63].map(d => d * Math.PI / 180), ARC_X = 1.45, ARC_Z = 1.2, STONE = { r: .36, h: .42 };
+/** four candy drums in an arc round the parrot's own stone (x, z: the stone, the set's measure; y the ground). The stone
+ *  stands behind them, seen from the camera, so the parrot on it never covers a drum. parrot: the parrot toy (critters2.js).
+ *  A tap on a drum: a note and a bounce. While the parrot has the oar, it leads a copying game from the stone (parrotoar.js,
+ *  kit.player); without it the parrot on its perch just bobs along */
 export function drums(S, x, y, z, parrot) {
   const { sfx } = S, p = parrot.f, list = [];
+  // the stone: a fat round sweet of a rock, lilac with a cream top
+  { const st = new THREE.Group(); st.position.set(x, y, z); S.root.add(st);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(STONE.r * .92, STONE.r * 1.1, STONE.h, 20), paper('#cdb8ea')); body.position.y = STONE.h / 2; body.castShadow = body.receiveShadow = true; st.add(body);
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(STONE.r * .86, STONE.r * .92, .04, 20), paper('#f6ead8')); top.position.y = STONE.h + .01; top.receiveShadow = true; st.add(top);
+    S.solid({ x, z, r: STONE.r + .05 }); }
   for (let i = 0; i < 4; i++) {
-    const g = new THREE.Group(); g.position.set(x + (i - 1.5) * .72, y, z + (i % 2) * .18); g.userData.live = true; S.root.add(g);
+    const dx = Math.sin(ARC[i]) * ARC_X, dz = Math.cos(ARC[i]) * ARC_Z;
+    const g = new THREE.Group(); g.position.set(x + dx, y, z + dz); g.userData.live = true; S.root.add(g);
     const [c, light] = DRUM_COLS[i], r = .28 + (i === 0 || i === 3 ? .02 : 0);
     const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.05, .42, 18), paper(c)); body.position.y = .21; body.castShadow = true; g.add(body);
     for (let k = 0; k < 5; k++) { const stripe = new THREE.Mesh(new THREE.BoxGeometry(.035, .4, .02), paper('#fbf5ea')); const a = k / 5 * Math.PI * 2; stripe.position.set(Math.cos(a) * r * 1.01, .21, Math.sin(a) * r * 1.01); stripe.rotation.y = -a; g.add(stripe); }
     const skin = new THREE.Mesh(new THREE.CylinderGeometry(r * .96, r * .96, .03, 18), paper(light, { extra: { emissive: c, emissiveIntensity: 0 } })); skin.position.y = .435; skin.userData.live = true; g.add(skin);
-    const d = { g, skin, glow: 0, hop: 0, i }; list.push(d);
+    const d = { g, skin, glow: 0, hop: 0, i, r }; list.push(d);
     S.tap(g, () => hit(i, true), 'trommel' + i);
-    S.solid({ x: x + (i - 1.5) * .72, z: z + (i % 2) * .18, r: r + .05 });
+    S.solid({ x: x + dx, z: z + dz, r: r + .05 });
   }
-  let tune = [], quiet = 0, play = null, copies = 0, plays = 0, cycle = S.gear.cycle || 0, hint = -1;
-  { const own = p.onTap; p.onTap = () => { if (own) own(); if (S.feathers.wants('papegaai') && !play && S.gear.parrotOar !== 'taken') hint = 0; }; }   // (a hint: it plays the drums a little itself, so she sees them)
+  let hits = 0, hint = -1;
+  { const own = p.onTap; p.onTap = () => { if (own) own(); if (S.feathers.wants('papegaai') && S.gear.parrotOar !== 'taken') hint = 0; }; }   // (a hint: it plays the drums a little itself, so she sees them)
   function hit(i, hers) {
     const d = list[i]; d.glow = 1; d.hop = 1; sfx.note(DRUM_NOTES[i]);
-    if (hers) { if (play) return; tune.push(i); if (tune.length > 6) tune.shift(); quiet = 0; p.face = Math.sign(d.g.position.x - p.x) || p.face; }
+    if (!hers) return; hits++;
+    if (kit.player && kit.player.active()) kit.player.heard(i);   // (the copying game: parrotoar.js)
+    else { p.hopV = 1; p.face = Math.sign(d.g.position.x - p.x) || p.face; }   // (the parrot on its perch bobs along)
   }
-  const at = () => list.map(d => { const v = new THREE.Vector3(); d.g.getWorldPosition(v); return [v.x, v.y - (d.g.position.y - y) + .44, v.z]; });
-  const kit = { player: null, at, hit: i => hit(i, false), hitQuiet: i => { list[i].hop = 1; }, whack: i => { hit(i, false); list[i].big = 1; }, listening: () => tune.length > 0,   // (whack: the parrot's oar, a much bigger squash: parrotoar.js)
-    state: () => ({ tune: [...tune], copies, playing: !!play, plays, at: at() }), step({ dt }) {
-    if ((S.gear.cycle || 0) !== cycle) { cycle = S.gear.cycle || 0; copies = 0; }   // (a new story round)
+  const world = (gx, gy, gz) => { const v = new THREE.Vector3(gx, gy, gz); S.root.localToWorld(v); return [v.x, v.y, v.z]; };
+  const at = () => list.map(d => world(d.g.position.x, y + .44, d.g.position.z));   // (the middle of each drum's skin, in the world)
+  const kit = { player: null, at, radius: i => list[i].r, stone: () => { const [sx, sy, sz] = world(x, y + STONE.h + .03, z); return { x: sx, z: sz, top: sy, r: STONE.r }; },
+    hit: i => hit(i, false), whack: i => { hit(i, false); list[i].big = 1; },   // (whack: the parrot's oar, a much bigger squash: parrotoar.js)
+    state: () => ({ hits, at: at(), stone: kit.stone() }), step({ dt }) {
     if (hint >= 0) { const was = hint; hint += dt; for (let i = 0; i < 4; i++) if (was < .7 + i * .35 && hint >= .7 + i * .35) hit(i, false); if (hint > 2.4) hint = -1; }
     for (const d of list) { d.glow = Math.max(0, d.glow - dt * 2.4); d.skin.material.emissiveIntensity = d.glow * .9; d.hop = Math.max(0, d.hop - dt * 4); d.big = Math.max(0, (d.big || 0) - dt * 3.2); const b = Math.sin(d.big * Math.PI * 2.5) * d.big; d.g.position.y = y + Math.sin(d.hop * Math.PI) * .06; d.g.scale.set(1 + d.hop * .06 + b * .14, 1 - d.hop * .08 - b * .22, 1 + d.hop * .06 + b * .14); }
-    // she stops: the parrot plays it back, note by note, bobbing and squawking (or, with the oar, bonks it back: parrotoar.js)
-    if (kit.player && kit.player.active()) { if (tune.length && !kit.player.busy()) { quiet += dt; if (quiet > 1.3) { const notes = [...tune]; tune = []; plays++; kit.player.copy(notes, () => { copies++; if (copies >= 3 && kit.player.giveBack) kit.player.giveBack(); }); } } return; }
-    if (tune.length && !play) { quiet += dt; if (quiet > 1.3) { play = { notes: [...tune], k: 0, t: 0 }; tune = []; plays++; p.hopV = 1.6; sfx.squawk ? sfx.squawk() : sfx.peep(); } }
-    if (play) { play.t += dt;
-      if (play.k < play.notes.length && play.t > .55 + play.k * .45) { const i = play.notes[play.k++]; hit(i, false); p.hopV = 1.3; p.setFrame(2); p.face = Math.sign(list[i].g.position.x - p.x) || p.face; }
-      if (play.k >= play.notes.length && play.t > .55 + play.notes.length * .45 + .4) { copies++; play = null; p.setFrame(0);
-        if (copies >= 3) { p.hopV = 2.6; sfx.chime(); } } }   // (its feather comes only with the oar, when it gives it back: parrotoar.js)
   } };
   return kit;
 }

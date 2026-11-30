@@ -1,136 +1,247 @@
 // The parrot and the oar (Oscar, 2026-11-30: "we need to start something on candy island and not be able to get off
-// before we have it"). A prototype of the two parts he doubted: the parrot taking an oar, and drumming with it.
+// before we have it"; then: "funny but buggy ... at first the parrot doesn't touch the oar, later all kinds of things
+// glitch through each other", and the drums: the parrot on a stone of its own, and she copies what it plays).
 //   the grab     the first time she comes near the boat at the candy island's jetty while the parrot's feather is wanted,
-//                the camera goes to the boat: the parrot flies in, lands on the jetty's end, grabs the handle of an oar in its beak
-//                and tugs, three times; it pops loose and the parrot tumbles over backwards with it
-//   the size     an oar is twice as long as the parrot, so it never lifts it: it drags it by the handle, walking backwards
-//                in little hops and flaps, the blade scraping along behind with puffs of dust
-//   the drums    it hops up onto the candy drums and plays them with the oar, held in its beak like a far too big
-//                drumstick: up, and BONK on the drum beside it, loud and all over the place
-//   her tune     she plays the drums herself: it stops, listens, and bonks her tune back with the oar, drum by drum.
-//                After the third tune it is so happy it drags the oar back to the boat, pushes it in, and its feather
-//                drifts down. Till then the boat cannot go (a tap on it: she thinks of the parrot)
-// Kept in the save as gear.parrotOar: 'taken' (it has the oar, on the drums) or 'back'.
-import { THREE } from './kit.js';
+//                she steps aside (and her unicorn with her) and the camera goes to the boat: the parrot flies in, takes the
+//                oar's handle in its toes and tugs, three times, flapping hard; the handle comes up a little each time,
+//                the blade still in the boat. Then it pops loose and the parrot shoots up with it, tumbling, the oar
+//                dangling under it
+//   the size     an oar is twice as long as the parrot, so it lands with it on the jetty, swaps it to its beak and drags
+//                it by the handle, walking backwards in little hops, the blade scraping along behind with puffs of dust
+//   the drums    it hops up onto its own stone behind four candy drums and plays them with the oar, held in its beak like
+//                a far too big drumstick: up over its head, and BONK on a drum
+//   her copy     it plays a little tune: 3 drums. She plays it after it; a wrong drum and it shakes its head and plays it
+//                again, and if she does nothing for a few seconds it plays it again too. Then 4 drums, then 5. After the
+//                third it is so happy it flies the oar back, lays it in the boat, and its feather drifts down onto the
+//                jetty. Till then the boat cannot go (a tap on it: she thinks of the parrot)
+// The oar is one rigid card held at one point (its grip) along one direction, never stretched; every pose of it is
+// checked along its whole length against the ground, the jetty, the boat, the stone and the drums, and lifted clear.
+// Every direction comes from the boat's own oar (ferry().oarAt()), the boat's angle and the jetty's stand/moor pair.
+// Kept in the save as gear.parrotOar: 'taken' (it has the oar, on its stone) or 'back'.
+import { THREE, WATER_Y } from './kit.js';
 import { paperOar } from './boat.js';
 
-const BEAK = [138, 72];   // (where the beak holds things, on the parrot's card: animals2.js drawPapegaai)
-const SHAFT = 1.2, BLADE = .62;   // (the boat's oar, boat.js: a shaft 1.2 long, the blade's middle .62 from its middle)
+const BEAK = [138, 72], FEET = [96, 172];   // (on the parrot's card, animals2.js drawPapegaai: where the beak and the toes hold things)
+const HANDLE = .6, GRIP = .52, MID = -.62, END = -.86;   // (along the boat's oar, boat.js paperOar: its handle's end, where it is held, the blade's middle and its end)
+const LONG = GRIP - END;   // (from the grip to the blade's end)
+const SAMPLES = [HANDLE, .2, -.2, MID, END];   // (the points checked for clearance)
+const CARRY = -.75;   // (flying, the oar trails down behind it at this slant: heavy, and lower on the screen than hanging straight down)
+const TUNES = [3, 4, 5], WAIT = 3.6, NEAR = 5.5;   // (the copying game: how long each tune is, how long it waits for her, how near she must be)
+const UP = .42, DOWN = .1, HOLD = .25, BEAT = .9;   // (one bonk: the swing up, the slam, the rest; one note every BEAT)
+const smooth = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k, lerpA = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
+const dirOf = (phi, eps) => [Math.cos(eps) * Math.cos(phi), Math.sin(eps), Math.cos(eps) * Math.sin(phi)];
+const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
 
-/** parrot: the parrot toy (critters2.js), kit: the candy drums (feathers.js drums), perch: [x, z, height] in the set's measure */
+/** parrot: the parrot toy (critters2.js), kit: the candy drums round its stone (feathers.js drums), perch: [x, z, height] in the set's measure */
 export function oarThief(S, parrot, kit, perch) {
-  const { girl, sfx } = S, f = parrot.f, root = S.root;
-  // the oar it carries (the boat's own is hidden meanwhile)
+  const { girl, sfx } = S, uni = S.uni, f = parrot.f, root = S.root;
   const oar = new THREE.Group(); oar.rotation.order = 'YZX'; oar.visible = false; oar.userData.live = true; root.add(oar);
   oar.add(paperOar());   // (the boat's own, cut from card: boat.js)
   const [px, pz] = S.at([perch[0], perch[1]]), PERCH = [px, pz, perch[2]];
-  const v = new THREE.Vector3(), local = p => root.worldToLocal(v.set(p[0], p[1], p[2]).clone());
-  /** the oar held at `grip` (distance along it from the blade's middle) at `hold`, its blade's middle at `tip` (world) */
-  const lay = (hold, tip) => {
-    const a = local(hold), b = local(tip), d = b.clone().sub(a), L = d.length() || 1; d.divideScalar(L);
-    const mid = a.clone().add(d.clone().multiplyScalar(L - BLADE));   // (the oar's middle: BLADE short of the blade)
-    oar.position.copy(mid); oar.rotation.set(0, Math.atan2(d.z, -d.x), Math.asin(Math.max(-1, Math.min(1, -d.y)))); oar.visible = true;
-  };
-  const beak = () => { const p = f.point(BEAK); return [p.x, p.y, p.z]; };
-  const drumTop = i => kit.at()[i];
   const boat = () => S.shared.boat;
-  let fr = 0; const setFr = n => { fr = n; }, ownAct = f.act; f.act = tick => mode ? f.setFrame(fr) : ownAct(tick);   // (while it is busy with the oar, its drawing is ours)
-  const film = { look: [f.x, f.z], shot: { fx: 1, fz: 1, lag: 1, min: 4, span: 6.5, tall: 4, rise: .2, riseTall: .3, dof: .6, range: 2.4 }, rate: 1.6, step() {} };
-  let mode = S.gear.parrotOar === 'taken' ? 'band' : null, t = 0, calm = 0, from = null, tip = null, on = 1, grabs = 0, bonks = 0, queue = [], whack = null, doneCb = null, gives = 0, dragT = 0;
-  
-  const hopTo = (i, k) => { const p = drumTop(i), q = drumTop(on); f.x = q[0] + (p[0] - q[0]) * k; f.z = q[2] - .05 + (p[2] - q[2]) * k; f.floatY = f.y = q[1] + (p[1] - q[1]) * k + Math.sin(k * Math.PI) * .25; };
-  // which drum it stands on to reach drum i: the one two along (the oar is long), and where on it (at the edge towards i)
-  const from2 = i => i < 2 ? i + 2 : i - 2, reach = from2;
-  const spot = i => { const p = drumTop(i), q = drumTop(reach(i)), s = Math.sign(q[0] - p[0]); return [p[0] + s * .16, p[1], p[2] - .04]; };
-  /** the oar held by its end in the beak, its blade's middle a turn `a` up from resting on the drum at p (radians, round the beak) */
-  const swing = (p, a) => { const b = beak(), dx = p[0] - b[0], dy = p[1] + .03 - b[1], dz = p[2] - b[2], h = Math.hypot(dx, dz) || 1, a0 = Math.atan2(dy, h), R = SHAFT - .02 + BLADE - .6;
-    const ang = a0 + a, ux = dx / h, uz = dz / h; f.face = Math.sign(dx) || f.face; lay(b, [b[0] + ux * Math.cos(ang) * R, b[1] + Math.sin(ang) * R, b[2] + uz * Math.cos(ang) * R]); };
-  const bonk = i => { whack = { i, t: 0 }; };
-  kit.player = { active: () => mode === 'band', busy: () => !!whack || queue.length > 0 || !!doneCb, copy(notes, done) { queue = [...notes]; doneCb = done; f.hopV = 1.6; sfx.squawk(); t = -.4; } };
-  const drag = (to, speed, dt) => {   // walking backwards towards `to`, the oar trailing behind on the ground
-    const dx = to[0] - f.x, dz = to[1] - f.z, d = Math.hypot(dx, dz); if (d < .05) return true;
-    const st = Math.min(d, speed * dt); f.x += dx / d * st; f.z += dz / d * st; dragT += dt;
-    const hop = (dragT * 3.4) % 1; f.floatY = f.y = (S.heightAt(f.x, f.z) ?? 0) + Math.sin(hop * Math.PI) * .07; setFr(hop < .45 ? 1 : 0); f.lean = -.25;
-    if (Math.floor(dragT * 3.4) !== Math.floor((dragT - dt) * 3.4)) { sfx.swish(1); S.confetti(tip[0], tip[1] + .03, tip[2], ['#e9d8b8', '#f4d2de', '#fbf5ea'], 3, undefined, .7); }
-    const b = beak(), gy = S.heightAt(tip[0], tip[2]) ?? 0, ex = tip[0] - b[0], ez = tip[2] - b[2], e = Math.hypot(ex, ez) || 1, R = SHAFT * .9;   // (the blade follows on a stiff stick, its middle on the ground)
-    tip = [b[0] + ex / e * R, gy + .03, b[2] + ez / e * R]; f.face = Math.sign(tip[0] - f.x) || f.face; lay(b, tip); return false;
+  let fr = 0; const ownAct = f.act; f.act = tick => mode ? f.setFrame(fr) : ownAct(tick);   // (while it is busy with the oar, its drawing is ours)
+  const SHOT = { fx: 1, fz: 1, lag: 1, min: 4, span: 6.5, tall: 4, rise: .2, riseTall: .3, dof: .6, range: 2.4 };
+  const film = { look: [f.x, f.z], shot: { ...SHOT }, rate: 1.6, step() {} };
+  const lookAt = G => { film.look = [G[0], G[2]]; film.shot.ly = Math.max(0, G[1] - .6) * .6; };   // (up in the air the camera looks up with it)
+
+  /* ---------- the parrot, placed now (not next frame): what it holds is where its beak or toes really are ---------- */
+  const sync = () => { f.g.position.set(f.x, f.y + (f.lift || 0), f.z); f.g.rotation.z = f.lean || 0; f.mesh.scale.x = (f.view || 'side') === 'side' ? f.face : 1; f.setFrame(fr); f.g.updateMatrixWorld(true); };
+  const pt = which => { const p = f.point(which); return [p.x, p.y, p.z]; };
+  const beak = () => (sync(), pt(BEAK));
+  /** moves the parrot so that its beak or toes (`which`) are at G */
+  const holdAt = (which, G) => { for (let n = 0; n < 2; n++) { sync(); const p = pt(which); f.x += G[0] - p[0]; f.z += G[2] - p[2]; f.floatY = f.y = f.y + G[1] - p[1]; } sync(); };
+  const stand = (x, z, y) => { f.x = x; f.z = z; f.floatY = f.y = y; };
+
+  /* ---------- what the oar must stay above ---------- */
+  let boatSolid = true;   // (off while the oar is in the boat itself: the grab and the laying back)
+  const groundAt = (x, z) => {
+    let g = S.heightAt(x, z); if (g === null || g === undefined) g = WATER_Y;
+    const st = kit.stone(); if (Math.hypot(x - st.x, z - st.z) < st.r + .02) g = Math.max(g, st.top);
+    kit.at().forEach(([dx, dy, dz], i) => { if (Math.hypot(x - dx, z - dz) < kit.radius(i) + .02) g = Math.max(g, dy + .01); });
+    const B = boat(); if (B && boatSolid) { const b = B.boat, c = Math.cos(b.a), s = Math.sin(b.a), ox = x - b.x, oz = z - b.z, lx = ox * c - oz * s, lz = ox * s + oz * c;
+      if (lx > -.98 && lx < 1.05 && Math.abs(lz) < .4) g = Math.max(g, WATER_Y + .4); }   // (the boat as a box up to its seats and rim)
+    return g;
   };
+  /* ---------- the oar: one rigid card, held at G (a point on it `grip` along from its middle), pointing d (from the grip to the blade) ---------- */
+  let cur = null;   // { G, d, grip }: how it lies now
+  const along = (G, d, grip, q) => [G[0] + d[0] * (grip - q), G[1] + d[1] * (grip - q), G[2] + d[2] * (grip - q)];
+  const clearance = (G, d, grip) => { let m = 9; for (const q of SAMPLES) { const p = along(G, d, grip, q); m = Math.min(m, p[1] - groundAt(p[0], p[2])); } return m; };
+  const v = new THREE.Vector3();
+  const put = (G, d, grip = GRIP) => {
+    const o = along(G, d, grip, 0); root.worldToLocal(v.set(o[0], o[1], o[2])); oar.position.copy(v);
+    oar.rotation.set(0, Math.atan2(d[2], -d[0]), Math.asin(Math.max(-1, Math.min(1, -d[1])))); oar.visible = true; cur = { G, d, grip };
+  };
+  /** held at G, turned phi round and eps up (radians): lifted just as far as it must be to lie on or above everything */
+  const aim = (G, phi, eps, grip = GRIP) => { let e = eps; for (let n = 0; n < 60 && e < 1.5 && clearance(G, dirOf(phi, e), grip) < .02; n++) e += .03; put(G, dirOf(phi, e), grip); return e; };
+  const tipNow = () => cur ? along(cur.G, cur.d, cur.grip, MID) : null;
+  const trail = (G, fallback) => { const p = tipNow(); if (!p) return fallback; const dx = p[0] - G[0], dz = p[2] - G[2]; return Math.hypot(dx, dz) > .04 ? Math.atan2(dz, dx) : fallback; };   // (the way it trails: towards where the blade is now)
+  const flat = () => cur ? Math.atan2(cur.d[2], cur.d[0]) : 0, elev = () => cur ? Math.asin(cur.d[1]) : 0;
+
+  /* ---------- the boat's oar, as it lies in the boat: the blade's end E, and u, from the blade towards the handle ---------- */
+  const inBoat = () => { const o = boat().oarAt(), h = o.handle, b = o.blade, d = norm([b[0] - h[0], b[1] - h[1], b[2] - h[2]]), E = [b[0] + d[0] * (MID - END), b[1] + d[1] * (MID - END), b[2] + d[2] * (MID - END)], l = Math.hypot(d[0], d[2]) || 1;
+    return { E, u: [-d[0] / l, -d[2] / l] }; };
+  /** the oar pivoting on its blade's end in the boat, the handle raised theta (radians): its grip G and its way d */
+  const pivot = th => { const { E, u } = inBoat(), G = [E[0] + u[0] * Math.cos(th) * LONG, E[1] + Math.sin(th) * LONG, E[2] + u[1] * Math.cos(th) * LONG]; return { G, d: norm([E[0] - G[0], E[1] - G[1], E[2] - G[2]]) }; };
+  /** the jetty: j points from the boat in to the land; s, where she gets in */
+  const jetty = () => { const st = boat().state(), i = st.names.indexOf('regenboog'), s = st.stands[i], m = st.moors[i], l = Math.hypot(s[0] - m[0], s[1] - m[1]) || 1; return { s, j: [(s[0] - m[0]) / l, (s[1] - m[1]) / l] }; };
+  const awayFromDrums = () => { const st = kit.stone(), dd = kit.at().map(p => [p[0] - st.x, p[2] - st.z]).reduce((a, c) => [a[0] + c[0], a[1] + c[1]], [0, 0]), m = Math.hypot(dd[0], dd[1]) || 1; return [-dd[0] / m, -dd[1] / m]; };
+
+  /* ---------- the girl and her unicorn step aside first, off the way the parrot will drag the oar ---------- */
+  let aside = null;   // { spot, uniTo }
+  const freeAt = (x, z) => { const h = S.heightAt(x, z); return h !== null && h !== undefined && S.free(x, z, h); };
+  const asideSpot = () => {
+    const { s, j } = jetty(), st = kit.stone(), root0 = [s[0] + j[0] * 2.6, s[1] + j[1] * 2.6];
+    let n = [-j[1], j[0]]; if ((st.x - root0[0]) * n[0] + (st.z - root0[1]) * n[1] > 0) n = [-n[0], -n[1]];   // (the side away from the stone)
+    for (const a of [1.7, 2.2, 1.3, 2.8]) for (const b of [0, .6, -.4, 1.2]) { const x = root0[0] + n[0] * a + j[0] * b, z = root0[1] + n[1] * a + j[1] * b, ux = x + j[0] * .95, uz = z + j[1] * .95;
+      if (freeAt(x, z)) return { spot: [x, z], uniTo: freeAt(ux, uz) ? [ux, uz] : [x + n[0] * .9, z + n[1] * .9] }; }
+    return { spot: [girl.x, girl.z], uniTo: [girl.x + n[0] * .9, girl.z + n[1] * .9] };
+  };
+  const stepUni = dt => {   // her unicorn walks to its spot beside her and waits there
+    if (!aside || !uni || uni.away) return; const [tx, tz] = aside.uniTo, dx = tx - uni.x, dz = tz - uni.z, d = Math.hypot(dx, dz);
+    uni.busy = true; if (d > .05) { const st = Math.min(d, 2.4 * dt); uni.x += dx / d * st; uni.z += dz / d * st; uni.strolling = true; if (Math.abs(dx) > .05) uni.face = Math.sign(dx); } else { uni.strolling = false; uni.face = Math.sign(f.x - uni.x) || uni.face; }
+  };
+  const letGo = () => { if (aside && uni) { uni.busy = false; uni.strolling = false; } aside = null; };
+
+  /* ---------- the copying game on the stone ---------- */
+  let mode = S.gear.parrotOar === 'taken' ? 'band' : null, t = 0, calm = 0, grabs = 0, bonks = 0, gives = 0, dragT = 0, route = null, fly = null, cruise = 0;
+  let round = 0, tune = [], heard = 0, game = 'idle', gt = 0, shown = 0, played = 0, wrong = 0, won = 0;
+  let arm = { phi: 0, eps: -1.2, grip: GRIP }, whack = null, on = 1, holding = null;   // (how the oar is held on the stone, the swing under way, the drum it rests on; BEAK or FEET: what holds it now)
+  const newTune = n => { const a = []; while (a.length < n) { const r = Math.floor(Math.random() * 4); if (r !== a[a.length - 1]) a.push(r); } return a; };
+  /** from the beak B to drum i: which way, and where along the oar to hold it so the blade's end lands just past the skin's middle (not out over the drum towards her) */
+  const toDrum = (i, B) => { const p = kit.at()[i], dx = p[0] - B[0], dz = p[2] - B[2], l = Math.hypot(dx, dz, p[1] - B[1]); return { phi: Math.atan2(dz, dx), grip: Math.max(.2, Math.min(GRIP, l + END - .1)), x: p[0] }; };
+  const bonk = i => { whack = { i, t: 0, from: { ...arm }, flipped: false }; };
+  const near = () => { const st = kit.stone(); return S.where() === 'regenboog' && Math.hypot(girl.x - st.x, girl.z - st.z) < NEAR; };
+  kit.player = { active: () => mode === 'band', heard(i) {
+    if (game !== 'listen') return; gt = 0;   // (while it plays, her drums just sound)
+    if (i === tune[heard]) { heard++; f.hopV = .9; if (heard >= tune.length) { game = 'yay'; gt = 0; won++; round++; f.hopV = 2.4; sfx.squawk(); sfx.chime(); const st = kit.stone(); S.confetti(st.x, st.top + .9, st.z + .3, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 14, S.starGeo, 2); } }
+    else { game = 'oops'; gt = 0; wrong++; heard = 0; sfx.squawk(); } } };
+  const stepGame = dt => {
+    gt += dt;
+    if (game !== 'yay' && game !== 'idle' && !near()) { game = 'idle'; gt = 0; }
+    if (game === 'idle') { if (near() && gt > .8) { game = 'show'; gt = -.4; shown = 0; heard = 0; if (!tune.length) tune = newTune(TUNES[round]); f.hopV = 1.6; sfx.squawk(); }
+      else if (!near() && !whack && gt > 2.2 + (bonks % 3) * .6) { gt = 0; bonk(Math.floor(Math.random() * 4)); } }   // (left alone: bonking away now and then)
+    else if (game === 'show') { if (!whack && shown < tune.length && gt >= shown * BEAT) { bonk(tune[shown]); shown++; } if (shown >= tune.length && !whack) { game = 'listen'; gt = 0; heard = 0; played++; } }
+    else if (game === 'listen') { if (gt > WAIT) { game = 'show'; gt = 0; shown = 0; heard = 0; f.hopV = 1.4; sfx.squawk(); } }   // (nothing, or only half, for a few seconds: once more)
+    else if (game === 'oops') { f.lean = Math.sin(gt * 22) * .12 * Math.max(0, 1 - gt / .8); if (gt > 1.3) { f.lean = 0; game = 'show'; gt = 0; shown = 0; } }   // (it shakes its head, and plays it again)
+    else if (game === 'yay') { if (Math.floor(gt / .45) !== Math.floor((gt - dt) / .45) && gt < 1.3) { f.hopV = 2; sfx.squawk(); }
+      if (gt > 1.8) { if (round >= TUNES.length) { api.giveBack(); return; } tune = newTune(TUNES[round]); game = 'show'; gt = -.3; shown = 0; heard = 0; } }
+  };
+  /** on the stone: the oar in its beak, resting on a drum, or swinging up over its head and down on one */
+  const stepArm = time => {
+    if (whack) { const w = whack, k = Math.min(1, w.t / UP);
+      if (!w.flipped && k > .5) { w.flipped = true; const s = Math.sign(kit.at()[w.i][0] - f.x); if (s && s !== f.face) { f.face = s; f.hopV = 1.2; } }   // (turning to it at the top of the swing)
+      const B = beak(), to = toDrum(w.i, B);
+      if (w.t < UP) { arm.phi = lerpA(w.from.phi, to.phi, smooth(k)); arm.grip = lerp(w.from.grip, to.grip, k); arm.eps = lerp(w.from.eps, 1.35, 1 - Math.pow(1 - k, 2)) + Math.sin(w.t * 30) * .04 * k; f.lean = -k * .3 * f.face; fr = k > .5 ? 1 : 0; }   // (wobbly on the way up: it is heavy)
+      else { const kd = Math.min(1, (w.t - UP) / DOWN); arm.phi = to.phi; arm.grip = to.grip; arm.eps = lerp(1.35, -1.2, kd * kd); f.lean = (w.t < UP + DOWN + .08 ? .3 : 0) * f.face; fr = 2; }
+      arm.eps = aim(beak(), arm.phi, arm.eps, lerp(arm.grip, GRIP, Math.max(0, Math.min(1, (arm.eps - .1) / .9))));   // (up high it holds it right at the end, so the handle never digs into its stone)
+      if (w.t >= UP + DOWN && !w.hit) { w.hit = true; on = w.i; kit.whack(w.i); sfx.thud(); bonks++; f.hopV = 1.3; const p = kit.at()[w.i]; S.confetti(p[0], p[1] + .08, p[2] + .05, ['#fbf5ea', '#f2c65c', '#f4a6c4'], 6, S.starGeo, 1.4); }
+      if (w.t > UP + DOWN + HOLD) { whack = null; f.lean = 0; fr = 0; }
+      return; }
+    const B = beak(), to = toDrum(on, B); arm.phi = to.phi; arm.grip = to.grip; arm.eps = aim(B, arm.phi, -1.2 + Math.sin(time * 2.2) * .02, arm.grip); if (game !== 'oops') f.lean = 0;
+  };
+  const onStone = () => { const st = kit.stone(); stand(st.x, st.z, st.top); };
+
+  /* ---------- for the tests: per part of the film, how far the oar's grip ever is from the beak or toes, how clear the oar stays, how near it comes to her and the unicorn ---------- */
+  const worst = {};
+  const note = () => { if (!mode || !cur || !oar.visible) return; const w = worst[mode] || (worst[mode] = { gap: 0, clear: 9, girl: 9, uni: 9 });
+    if (holding) { const p = pt(holding); w.gap = Math.max(w.gap, Math.hypot(p[0] - cur.G[0], p[1] - cur.G[1], p[2] - cur.G[2])); }
+    if (boatSolid) w.clear = Math.min(w.clear, clearance(cur.G, cur.d, cur.grip));
+    for (const q of SAMPLES) { const p = along(cur.G, cur.d, cur.grip, q); if (p[1] < girl.y + 1.4) w.girl = Math.min(w.girl, Math.hypot(p[0] - girl.x, p[2] - girl.z)); if (uni && !uni.away && p[1] < uni.y + 1.1) w.uni = Math.min(w.uni, Math.hypot(p[0] - uni.x, p[2] - uni.z)); } };
+
   const api = {
-    state: () => ({ mode, grabs, bonks, gives, has: S.gear.parrotOar === 'taken', queue: queue.length }),
+    state: () => ({ mode, grabs, bonks, gives, has: S.gear.parrotOar === 'taken', round, tune: [...tune], heard, game, played, wrong, won, on: !!mode, worst }),
     taken: () => S.gear.parrotOar === 'taken',
     dropFeather() { if (S.feathers.wants('papegaai')) S.feathers.drop('papegaai', girl.x + 1.6, (girl.y || 0) + 1.6, girl.z + .4); },   // (a test hook: its feather, as it leaves it)
-    grab() { if (mode) return false; mode = 'fly'; t = 0; from = [f.x, f.z, f.floatY ?? f.y]; S.play(film); sfx.flutter(); sfx.squawk(); return true; },   // (test hook too)
+    grab() { if (mode) return false; mode = 'aside'; t = 0; aside = asideSpot(); S.walkThen(aside.spot[0], aside.spot[1], () => { if (mode === 'aside') t = Math.max(t, 9); }, .35); f.hopV = 1.4; sfx.squawk(); return true; },   // (test hook too)
     step({ dt, time }) {
       const B = boat(), lies = B && B.state().lies === 'regenboog' && !B.state().mode && !B.state().empty;
-      // the moment: the boat lies at the jetty, she is on the island and nothing else goes on
-      const near = lies && Math.hypot(girl.x - B.state().boat[0], girl.z - B.state().boat[1]) < 4.2;   // (when she comes near the boat: Oscar)
-      if (!mode && near && S.gear.oars && !S.gear.parrotOar && S.feathers.wants('papegaai') && S.where() === 'regenboog' && !S.playing()) { calm += dt; if (calm > .25) api.grab(); } else calm = 0;
+      // the moment: the boat lies at the jetty, she is on the island near it and nothing else goes on
+      const nearBoat = lies && Math.hypot(girl.x - B.state().boat[0], girl.z - B.state().boat[1]) < 4.2;   // (when she comes near the boat: Oscar)
+      if (!mode && nearBoat && S.gear.oars && !S.gear.parrotOar && S.feathers.wants('papegaai') && S.where() === 'regenboog' && !S.playing()) { calm += dt; if (calm > .25) api.grab(); } else calm = 0;
       if (!mode) { oar.visible = false; return; }
-      t += dt;
-      const handle = () => B.oarAt();   // { handle, blade } of the boat's oar on her side
-      if (mode === 'fly') {   // from the perch to the end of the jetty, by the handle of the oar
-        const h = handle().handle, to = [h[0] + .42, h[2] + .02, S.heightAt(h[0] + .42, h[2]) ?? 0], k = Math.min(1, t / 1.6), e = k * k * (3 - 2 * k);
-        f.x = from[0] + (to[0] - from[0]) * e; f.z = from[1] + (to[1] - from[1]) * e; f.floatY = f.y = from[2] + (to[2] - from[2]) * e + Math.sin(k * Math.PI) * 1.2; f.face = Math.sign(to[0] - from[0]) || -1; setFr(1 + (Math.floor(t * 8) % 2)); f.lean = 0;
-        film.look = [f.x + (to[0] - f.x) * .5, f.z];
-        if (k >= 1) { mode = 'tug'; t = 0; f.face = -1; setFr(0); girl.hopV = 2.4; girl.face = Math.sign(f.x - girl.x) || 1; }
-      } else if (mode === 'tug') {   // three tugs; the oar slides out of the boat a little each time
-        const n = Math.min(3, Math.floor(t / .6)), ph = (t % .6) / .6, pull = Math.sin(Math.min(1, ph * 1.6) * Math.PI);
-        f.lean = -pull * .35; setFr(pull > .5 ? 1 : 0); if (Math.floor((t - dt) / .6) !== Math.floor(t / .6) && n < 3) { sfx.squawk(); grabs++; S.confetti(f.x, f.y + .5, f.z + .05, ['#D8574F', '#5B8FD0', '#F2CF5B'], 2, undefined, .6); }
-        B.oarOut((n + pull * .7) * .08);   // (the oar in the boat slides towards the jetty)
-        film.look = [f.x - .6, f.z];
-        if (t > 1.9) { mode = 'pop'; t = 0; B.oarGone(true); const o = handle(); tip = [o.blade[0], o.blade[1], o.blade[2]]; sfx.boing(); f.hopV = 2.6; }
-      } else if (mode === 'pop') {   // loose! it tumbles over backwards, the oar comes flying out after it
-        const k = Math.min(1, t / .55); f.lean = -.35 - Math.sin(k * Math.PI) * .9; f.x += dt * .6; setFr(1);
-        const b = beak(), gy = S.heightAt(f.x - 1, f.z) ?? -.12, aim = [b[0] - SHAFT * .9, gy + .03 + (1 - k) * .5, b[2]];
-        tip = [tip[0] + (aim[0] - tip[0]) * Math.min(1, dt * 9), tip[1] + (aim[1] - tip[1]) * Math.min(1, dt * 9), tip[2] + (aim[2] - tip[2]) * Math.min(1, dt * 9)]; lay(b, tip);
-        if (k >= 1) { mode = 'drag'; t = 0; sfx.thud(); S.confetti(tip[0], tip[1], tip[2], ['#e9d8b8', '#fbf5ea'], 6, undefined, 1); S.gear.parrotOar = 'taken'; S.save && S.save(); }
-      } else if (mode === 'drag') {   // backwards to the drums, the oar scraping behind
-        const p = drumTop(on), there = drag([p[0] - .55, p[2] + .05], 1.5, dt); film.look = [f.x, f.z];
-        if (there) { mode = 'up'; t = 0; }
-      } else if (mode === 'up') {   // onto the drum, the oar after it
-        const p = drumTop(on), k = Math.min(1, t / .4); f.x += (p[0] - f.x) * k; f.z += (p[2] - .05 - f.z) * k; f.floatY = f.y = (S.heightAt(f.x, f.z) ?? 0) * (1 - k) + p[1] * k + Math.sin(k * Math.PI) * .35; f.lean = 0;
-        lay(beak(), [p[0] + .8, p[1] + .25, p[2]]);
-        if (k >= 1) { mode = 'band'; from = null; t = 0; sfx.boing(); kit.hitQuiet(on); S.stopPlay(); }
-      } else if (mode === 'band') {   // on a drum, the oar held by its end: up over its head, and BONK on the drum two along
-        const sp = spot(on); f.x += (sp[0] - f.x) * Math.min(1, dt * 10); f.z = sp[2]; if (!from) f.floatY = f.y = sp[1];
-        if (whack) { whack.t += dt; const w = whack, p = drumTop(w.i), UP = .42, DOWN = .1, HOLD = .3;
-          // the swing: the blade's angle round the beak, from resting on the drum, up and over to behind its head, and down hard
-          const k = w.t < UP ? w.t / UP : w.t < UP + DOWN ? 1 - (w.t - UP) / DOWN : 0, e = w.t < UP ? 1 - Math.pow(1 - k, 2) : k * k;
-          swing(p, e * 1.95 + (w.t < UP ? Math.sin(w.t * 30) * .04 * k : 0));   // (wobbly on the way up: it is heavy)
-          f.lean = (w.t < UP ? e * .45 : w.t < UP + DOWN + .08 ? -.35 : 0) * -f.face; setFr(e > .5 ? 1 : w.t > UP ? 2 : 0);
-          if (w.t >= UP + DOWN && !w.hit) { w.hit = true; kit.whack(w.i); sfx.thud(); bonks++; f.hopV = 1.3; S.confetti(p[0], p[1] + .08, p[2] + .05, ['#fbf5ea', '#f2c65c', '#f4a6c4'], 6, S.starGeo, 1.4); }
-          if (w.t > UP + DOWN + HOLD) whack = null; }
-        else {
-          swing(drumTop(reach(on)), Math.sin(time * 2.2) * .05); setFr(0);
-          if (queue.length) {   // her tune, note by note: hop onto the drum two along from it, swing, bonk
-            if (t > 0) { const i = queue[0], want = from2(i);
-              if (want !== on) { if (!from || from.to !== want) from = { to: want, t: 0, was: on }; from.t += dt; const k = Math.min(1, from.t / .3), a = spot(from.was), b = spot(want);
-                f.x = a[0] + (b[0] - a[0]) * k; f.floatY = f.y = a[1] + (b[1] - a[1]) * k + Math.sin(k * Math.PI) * .4; setFr(1);
-                if (k >= 1) { on = want; from = null; sfx.boing(); kit.hitQuiet(on); } }
-              else { queue.shift(); bonk(i); t = 0; if (!queue.length) t = -.7; } } }
-          else if (doneCb && t > 0) { const cb = doneCb; doneCb = null; cb(); }
-          else if (!kit.listening() && t > .5 + (Math.sin(time * 7.3) * .5 + .5) * .5) {   // left alone: bonking away, now and then hopping to another drum
-            t = 0; if (Math.random() < .3) { on = (on + 1 + Math.floor(Math.random() * 3)) % 4; f.hopV = 2; sfx.boing(); kit.hitQuiet(on); } else bonk(reach(on)); }
-        }
-      } else if (mode === 'joy') {   // wings out for joy, hop, hop, and down off the drum with the oar
-        setFr(Math.floor(t * 6) % 2 ? 1 : 2); if (Math.floor(t / .45) !== Math.floor((t - dt) / .45)) { f.hopV = 2; sfx.squawk(); }
-        const rest = drumTop(on === 0 ? 1 : on - 1); lay(beak(), [rest[0], rest[1] + .06 + Math.sin(t * 9) * .1, rest[2]]);
-        if (t > 1.4) { mode = 'down'; t = 0; S.play(film); const b = beak(); tip = [b[0] + SHAFT * .9 * f.face, (S.heightAt(f.x, f.z) ?? 0) + .03, b[2]]; }
-      } else if (mode === 'down') { const k = Math.min(1, t / .35), gy = S.heightAt(f.x + .5, f.z + .4) ?? 0; f.x += dt * 1.2; f.z += dt * 1.0; f.floatY = f.y = (f.floatY ?? f.y) + (gy - (f.floatY ?? f.y)) * k; lay(beak(), tip); if (k >= 1) { mode = 'back'; t = 0; dragT = 0; } }
-      else if (mode === 'back') {   // backwards to the jetty's end, the oar trailing towards the boat
-        const h = handle().handle; film.look = [f.x, f.z]; if (drag([h[0] + 1.4, h[2] + .02], 1.6, dt)) { mode = 'push'; t = 0; } }
-      else if (mode === 'push') {   // it shoves the oar back into the boat
-        const k = Math.min(1, t / .8), o = handle(); f.lean = Math.sin(k * Math.PI * 3) * .25; setFr(k < .9 ? 1 : 0); f.x -= dt * .5;
-        tip = [tip[0] + (o.blade[0] - tip[0]) * k, tip[1] + (o.blade[1] - tip[1]) * k, tip[2] + (o.blade[2] - tip[2]) * k]; lay(beak(), tip);
-        if (k >= 1) { mode = 'thanks'; t = 0; oar.visible = false; B.oarGone(false); B.oarOut(0); S.gear.parrotOar = 'back'; sfx.thud(); sfx.chime(); f.hopV = 2.4;
-          if (S.feathers.wants('papegaai')) setTimeout(() => S.feathers.drop('papegaai', f.x, (f.floatY ?? f.y) + .6, f.z + .5), 300); S.save(); } }
-      else if (mode === 'thanks') { if (t > 1.4) { mode = 'home'; t = 0; from = [f.x, f.z, f.floatY ?? f.y]; S.stopPlay(); sfx.flutter(); } }
-      else if (mode === 'home') { const k = Math.min(1, t / 2), e = k * k * (3 - 2 * k); f.x = from[0] + (PERCH[0] - from[0]) * e; f.z = from[1] + (PERCH[1] - from[1]) * e; f.floatY = f.y = from[2] + (PERCH[2] - from[2]) * e + Math.sin(k * Math.PI) * 1.2; f.face = Math.sign(PERCH[0] - from[0]) || 1; setFr(1 + (Math.floor(t * 8) % 2)); f.lean = 0;
-        if (k >= 1) { mode = null; setFr(0); f.face = -1; } }
+      t += dt; boatSolid = true; holding = null;
+      if (aside) stepUni(dt);
+      if (mode === 'aside') {   // she steps off the way (the parrot ruffles on its perch), then the film starts
+        fr = Math.floor(t * 6) % 2;
+        if (t > 3.5) { girl.face = Math.sign(B.boat.x - girl.x) || 1; mode = 'fly'; t = 0; fly = { from: [f.x, f.y, f.z] }; S.play(film); sfx.flutter(); sfx.squawk(); }
+        return; }
+      if (mode === 'fly') {   // from the perch to the boat, its toes to the oar's handle
+        const k = Math.min(1, t / 1.7), e = smooth(k), G = pivot(0).G, a = fly.from;
+        fr = 1 + (Math.floor(t * 8) % 2); f.lean = 0; f.face = Math.sign(G[0] - a[0]) || -1; sync(); const p = pt(FEET), off = [f.x - p[0], f.y - p[1], f.z - p[2]];
+        stand(lerp(a[0], G[0] + off[0], e), lerp(a[2], G[2] + off[2], e), lerp(a[1], G[1] + off[1], e) + Math.sin(k * Math.PI) * 1.1);
+        lookAt([lerp(f.x, G[0], .5), lerp(f.y, G[1], .5), lerp(f.z, G[2], .5)]);
+        if (k >= 1) { mode = 'tug'; t = 0; B.oarGone(true); girl.hopV = 2.4; } }
+      else if (mode === 'tug') {   // three tugs, flapping: the handle comes up a little each time, the blade's end still in the boat
+        boatSolid = false; const n = Math.min(3, Math.floor(t / .62)), ph = (t % .62) / .62, pull = Math.sin(Math.min(1, ph * 1.6) * Math.PI);
+        const th = n * .1 + pull * .16, { G, d } = pivot(th); fr = 1 + (Math.floor(t * 10) % 2); f.lean = pull * .3 * f.face;
+        put(G, d); holdAt(FEET, G); holding = FEET;
+        if (Math.floor((t - dt) / .62) !== Math.floor(t / .62) && n < 3) { sfx.squawk(); grabs++; S.confetti(G[0], G[1] + .5, G[2] + .05, ['#D8574F', '#5B8FD0', '#F2CF5B'], 2, undefined, .6); }
+        lookAt(G);
+        if (t > 1.95) { mode = 'pop'; t = 0; sfx.boing(); fly = { th }; } }
+      else if (mode === 'pop') {   // loose! the handle shoots up, the parrot tumbles backwards with it, then the oar hangs from its toes
+        boatSolid = false; const k = Math.min(1, t / .45), th = lerp(fly.th, 1.35, 1 - Math.pow(1 - k, 3)), { G, d } = pivot(th);
+        fr = 1 + (Math.floor(t * 12) % 2); f.lean = -Math.sin(k * Math.PI) * .8 * f.face; put(G, d); holdAt(FEET, G); holding = FEET;
+        if (k >= 1) { mode = 'carry'; t = 0; S.gear.parrotOar = 'taken'; S.save && S.save(); const { s, j } = jetty(); fly = { from: G, to: [s[0] + j[0] * 1.25, 0, s[1] + j[1] * 1.25] }; fly.to[1] = groundAt(fly.to[0], fly.to[2]); cruise = fly.to[1] + LONG * Math.sin(-CARRY) + .3; f.lean = 0; } }
+      else if (mode === 'carry') {   // over to the jetty, high enough that the dangling oar clears the boat; then straight down onto the planks
+        const a = fly.from, b = fly.to, K = 1.5, k = Math.min(1, t / K), e = smooth(k); fr = 1 + (Math.floor(t * 9) % 2);
+        let G; if (k < 1) G = [lerp(a[0], b[0], e), lerp(a[1], cruise, Math.min(1, k * 2.2)), lerp(a[2], b[2], e)];
+        else { const kd = Math.min(1, (t - K) / .9); G = [b[0], lerp(cruise, b[1] + .1, smooth(kd)), b[2]]; }   // (its toes down on the planks: the blade touches first and lies down behind)
+        const { j } = jetty(), back = Math.atan2(-j[1], -j[0]), phi = k < 1 ? trail(G, back) : lerpA(trail(G, back), back, .2);
+        f.face = Math.sign(j[0]) || 1; holdAt(FEET, G); holding = FEET; aim(G, phi, lerp(elev(), CARRY, Math.min(1, dt * 4)));
+        lookAt(G);
+        if (k >= 1 && t > K + .9) { mode = 'swap'; t = 0; fr = 0; sfx.thud(); const tp = tipNow(); S.confetti(tp[0], tp[1], tp[2], ['#e9d8b8', '#fbf5ea'], 6, undefined, 1); fly = { tip: tp, feet: G }; f.face = Math.sign(-j[0]) || -1; } }
+      else if (mode === 'swap') {   // it turns to the oar, ducks, and takes the handle in its beak instead
+        const k = Math.min(1, t / .5); f.lean = Math.sin(k * Math.PI) * .35 * f.face; fr = k > .6 ? 0 : 2;
+        const B2 = beak(), G = [lerp(fly.feet[0], B2[0], smooth(k)), lerp(fly.feet[1], B2[1], smooth(k)), lerp(fly.feet[2], B2[2], smooth(k))], tp = fly.tip, dv = [tp[0] - G[0], tp[1] - G[1], tp[2] - G[2]], l = Math.hypot(dv[0], dv[1], dv[2]);
+        const dn = norm(dv); aim(G, Math.atan2(dn[2], dn[0]), Math.asin(dn[1]), Math.min(GRIP, l + MID)); holding = k >= 1 ? BEAK : null;
+        if (k >= 1) { mode = 'drag'; t = 0; dragT = 0; arm.grip = Math.min(GRIP, l + MID); const { s, j } = jetty(), st = kit.stone(), aw = awayFromDrums();
+          route = [[s[0] + j[0] * 2.5, s[1] + j[1] * 2.5], [st.x + aw[0] * .62, st.z + aw[1] * .62]]; } }   // (off the jetty, then round behind its stone, away from the drums)
+      else if (mode === 'drag') {   // backwards, in little hops, the blade scraping behind
+        const to = route[0], dx = to[0] - f.x, dz = to[1] - f.z, d = Math.hypot(dx, dz);
+        if (d < .05) { route.shift(); if (!route.length) { mode = 'up'; t = 0; fly = { from: [f.x, f.y, f.z] }; } }
+        else { const st = Math.min(d, 1.35 * dt); f.x += dx / d * st; f.z += dz / d * st; }
+        dragT += dt; const hop = (dragT * 3.4) % 1; f.floatY = f.y = (S.heightAt(f.x, f.z) ?? 0) + Math.sin(hop * Math.PI) * .07; fr = hop < .45 ? 1 : 0;
+        const phi = trail(beak(), Math.atan2(-dz, -dx)); f.face = Math.sign(Math.cos(phi)) || f.face; f.lean = -.2 * f.face;   // (facing the oar, leaning back into the pull)
+        const G = beak(); aim(G, trail(G, phi), -1.2, arm.grip); holding = BEAK;
+        if (Math.floor(dragT * 3.4) !== Math.floor((dragT - dt) * 3.4)) { sfx.swish(1); const tp = tipNow(); S.confetti(tp[0], tp[1] + .03, tp[2], ['#e9d8b8', '#f4d2de', '#fbf5ea'], 3, undefined, .7); }
+        lookAt([f.x, 0, f.z]); }
+      else if (mode === 'up') {   // a hop up onto its stone, the oar sliding after it
+        const st = kit.stone(), k = Math.min(1, t / .45), a = fly.from; stand(lerp(a[0], st.x, k), lerp(a[2], st.z, k), lerp(a[1], st.top, k) + Math.sin(k * Math.PI) * .4); f.lean = 0; fr = 1;
+        const G = beak(); aim(G, trail(G, flat()), -1.2, arm.grip); holding = BEAK;
+        if (k >= 1) { mode = 'band'; t = 0; sfx.boing(); fr = 0; arm = { phi: flat(), eps: elev(), grip: arm.grip }; on = 1; bonk(on); game = 'idle'; gt = 0; S.stopPlay(); letGo(); } }
+      else if (mode === 'band') {   // on its stone: the copying game
+        onStone(); if (!cur) { const to = toDrum(on, beak()); arm = { phi: to.phi, eps: -1.2, grip: to.grip }; f.face = Math.sign(to.x - f.x) || -1; }   // (back after a reload: on its stone, with the oar)
+        if (whack) whack.t += dt; stepGame(dt); if (mode === 'band') { stepArm(time); holding = BEAK; } }
+      else if (mode === 'joy') {   // wings out for joy, the oar waved high
+        onStone(); fr = Math.floor(t * 6) % 2 ? 1 : 2; if (Math.floor(t / .45) !== Math.floor((t - dt) / .45)) { f.hopV = 2; sfx.squawk(); }
+        arm.eps = aim(beak(), arm.phi, lerp(arm.eps, 1.15 + Math.sin(t * 9) * .15, Math.min(1, dt * 8)), GRIP); holding = BEAK;
+        if (t > 1.4) { mode = 'lift'; t = 0; S.play(film); sfx.flutter(); const st = kit.stone(), aw = awayFromDrums(); fly = { back: Math.atan2(aw[1], aw[0]), from: beak(), up: st.top + LONG * Math.sin(-CARRY) + .5 }; } }
+      else if (mode === 'lift') {   // up off the stone; it shifts the oar to its toes, and the oar swings down behind, away from the drums
+        const k = Math.min(1, t / .8), a = fly.from, st = kit.stone(); fr = 1 + (Math.floor(t * 9) % 2);
+        const G = [lerp(a[0], st.x, k * .3), lerp(a[1], fly.up, smooth(k)), lerp(a[2], st.z, k * .3)]; holdAt(FEET, G); holding = FEET;
+        aim(G, lerpA(flat(), fly.back, .15), lerp(elev(), CARRY, Math.min(1, dt * 4)));
+        lookAt(G);
+        if (k >= 1) { mode = 'carry back'; t = 0; const p = pivot(1.35); fly = { from: G }; cruise = Math.max(G[1], p.G[1]) + .9; } }
+      else if (mode === 'carry back') {   // over to the boat, high (over her head and the unicorn's), the oar dangling from its toes
+        const a = fly.from, b = pivot(1.35), K = 2.4, k = Math.min(1, t / K), e = smooth(k); fr = 1 + (Math.floor(t * 9) % 2);
+        const G = [lerp(a[0], b.G[0], e), lerp(a[1], b.G[1], e) + Math.sin(k * Math.PI) * (cruise - Math.max(a[1], b.G[1])), lerp(a[2], b.G[2], e)];
+        f.face = Math.sign(b.G[0] - a[0]) || -1; holdAt(FEET, G); holding = FEET;
+        aim(G, trail(G, Math.atan2(a[2] - b.G[2], a[0] - b.G[0])), lerp(elev(), CARRY, Math.min(1, dt * 4)));
+        if (k > .7) { const q = (k - .7) / .3, dd = norm([lerp(cur.d[0], b.d[0], q), lerp(cur.d[1], b.d[1], q), lerp(cur.d[2], b.d[2], q)]); if (clearance(G, dd, GRIP) >= .02) put(G, dd); }   // (coming in, it hangs as it will go into the boat)
+        lookAt(G);
+        if (k >= 1) { mode = 'stow'; t = 0; } }
+      else if (mode === 'stow') {   // and lays it back in the boat, blade's end first, handle last
+        boatSolid = false; const k = Math.min(1, t / .9), th = lerp(1.35, 0, smooth(k)), { G, d } = pivot(th); fr = 1 + (Math.floor(t * 10) % 2);
+        put(G, d); holdAt(FEET, G); holding = FEET; lookAt(G);
+        if (k >= 1) { mode = 'thanks'; t = 0; oar.visible = false; cur = null; B.oarGone(false); B.oarOut(0); S.gear.parrotOar = 'back'; sfx.thud(); sfx.chime(); fly = { from: [f.x, f.y, f.z] };
+          const { s, j } = jetty(); if (S.feathers.wants('papegaai')) setTimeout(() => S.feathers.drop('papegaai', s[0] + j[0] * .7, (S.heightAt(s[0], s[1]) ?? 0) + 1.6, s[1] + j[1] * .7), 300); S.save(); } }   // (its feather, onto the jetty)
+      else if (mode === 'thanks') { const k = Math.min(1, t / .6); fr = 1 + (Math.floor(t * 8) % 2); f.floatY = f.y = fly.from[1] + smooth(k) * .9; if (t > 1.4) { mode = 'home'; t = 0; fly = { from: [f.x, f.y, f.z] }; S.stopPlay(); sfx.flutter(); } }
+      else if (mode === 'home') { const k = Math.min(1, t / 2), e = smooth(k), a = fly.from; stand(lerp(a[0], PERCH[0], e), lerp(a[2], PERCH[1], e), lerp(a[1], PERCH[2], e) + Math.sin(k * Math.PI) * 1.2); f.face = Math.sign(PERCH[0] - a[0]) || 1; fr = 1 + (Math.floor(t * 8) % 2); f.lean = 0;
+        if (k >= 1) { mode = null; fr = 0; f.face = -1; letGo(); } }
+      sync(); note();
     },
-    /** after the third tune: drag it back to the boat, push it in, and the feather comes (S.gear.parrotOar 'back') */
-    giveBack() { if (mode !== 'band') return false; gives++; mode = 'joy'; t = 0; f.hopV = 2.6; sfx.squawk(); return true; },
+    /** after the third tune: it flies the oar back to the boat, lays it in, and the feather comes (S.gear.parrotOar 'back') */
+    giveBack() { if (mode !== 'band') return false; gives++; mode = 'joy'; t = 0; whack = null; game = 'idle'; f.hopV = 2.6; sfx.squawk(); return true; },
   };
-  kit.player.giveBack = () => api.giveBack();
   return api;
 }
