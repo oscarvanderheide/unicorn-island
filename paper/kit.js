@@ -100,7 +100,7 @@ export function slab(pts, top, depth, topMat, edgeMat, holes = []) {
   for (const h of holes) shape.holes.push(new THREE.Path(h.map(([x, z]) => new THREE.Vector2(x, -z))));
   const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 4, UVGenerator: uvGen(depth) });
   geo.rotateX(-Math.PI / 2); geo.translate(0, top - depth, 0);
-  const m = new THREE.Mesh(geo, [topMat, edgeMat]); m.castShadow = m.receiveShadow = true; return m;
+  const m = new THREE.Mesh(geo, [topMat, edgeMat]); m.castShadow = m.receiveShadow = true; m.userData.slab = top; return m;
 }
 /** an upright piece of card: outline in its own plane (x right, y up), `t` thick */
 export function card(pts, t, mat, edgeMat = mat, holes = []) {

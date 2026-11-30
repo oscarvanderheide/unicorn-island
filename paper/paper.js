@@ -371,8 +371,24 @@ function buildSet(def) {
   { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const f of s.floors) for (const [x, z] of f.box ? [[f.box[0], f.box[1]], [f.box[2], f.box[3]]] : f.pts) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); } s.box = [x0 - 1, z0 - 1, x1 + 1, z1 + 1]; s.box3 = new THREE.Box3(new THREE.Vector3(x0 - 4, -3, z0 - 4), new THREE.Vector3(x1 + 4, 9, z1 + 4)); }   // where its floors lie: a far set is passed over quickly
   s.shots = (s.shots || [SHOT0]).map(q => ({ ...SHOT_DEF, ...q, ax: (q.ax ?? SHOT_DEF.ax) + ox, az: (q.az ?? SHOT_DEF.az) + oz, ...(q.zone ? { zone: [q.zone[0] + ox, q.zone[1] + oz, q.zone[2] + ox, q.zone[3] + oz] } : {}) }));
   root.traverse(o => { if (o.isMesh && o.geometry.type === 'ExtrudeGeometry' && !o.userData.tap) s.ground.push(o); });   // card she can be sent to with a tap
+  // the flat card she can stand on, kept for her feet (topAt): a path or a plank lies a little above the floor it is on
+  { root.updateMatrixWorld(true); const b = new THREE.Box3(), live = o => { for (let q = o.parent; q && q !== root; q = q.parent) if (q.userData.live) return true; return false; };
+    s.slabs = []; root.traverse(o => { if (o.isMesh && o.userData.slab !== undefined && o.visible && !live(o)) { b.setFromObject(o); s.slabs.push({ m: o, box: [b.min.x - ox, b.min.z - oz, b.max.x - ox, b.max.z - oz, b.max.y - root.position.y] }); } }); }
   bake(root); s.farTrees = glueTrees(s); into = null; s.ms = performance.now() - t0;
   return s;
+}
+/** where her feet go at a spot whose floor is at h: on top of the card that is drawn there, if a path, a plank or a step
+ *  lies a little higher than the floor (Oscar: her feet disappeared into the planks of the lookout and the mountain's steps) */
+const FOOT = [[0, 0], [-.07, 0], [.07, 0], [0, -.05], [0, .05]], footRay = new THREE.Raycaster(), footDown = new THREE.Vector3(0, -1, 0), footFrom = new THREE.Vector3();
+function topAt(x, z, h) {
+  let best = h;
+  for (const s of sets) { if (s.sunk || !s.slabs || x < s.box[0] || x > s.box[2] || z < s.box[1] || z > s.box[3]) continue;
+    const lx = x - s.root.position.x, lz = z - s.root.position.z, ly = h - s.root.position.y, hit = [];
+    for (const q of s.slabs) { const [x0, z0, x1, z1, top] = q.box; if (lx >= x0 - .08 && lx <= x1 + .08 && lz >= z0 - .06 && lz <= z1 + .06 && top > ly + .005 && top < ly + .2) hit.push(q.m); }
+    if (!hit.length) continue;
+    for (const [dx, dz] of FOOT) { footRay.set(footFrom.set(x + dx, h + .2, z + dz), footDown); footRay.far = .2;   // (her two feet and a little round: the gaps between planks do not make her dip)
+      for (const i of footRay.intersectObjects(hit, false)) if (i.face && i.face.normal.y > .9 && i.point.y > best) best = i.point.y; } }
+  return best;
 }
 /** every tree of a set once more, all glued into one piece that stands still: what is drawn of them while she is on another
  *  set (a tree only moves when she taps it). The trees themselves are shown again the moment she steps onto their set */
@@ -1745,7 +1761,8 @@ function frame(now) {
   stepMask(dt); stepHints(dt); stepSister(dt); stepEgg(dt); stepFallen(dt, tick); stepSeaLife(dt);
   // figures: smooth positions, poses that step like stop motion
   for (const f of figures) {
-    const ground = f.floatY ?? heightAt(f.x, f.z) ?? f.y;
+    let ground = f.floatY ?? heightAt(f.x, f.z) ?? f.y;
+    if (f.floatY === undefined && !f.swimming && f.g.visible) { const k = f.foot; if (k && Math.abs(k[0] - f.x) < .03 && Math.abs(k[1] - f.z) < .03 && k[2] === ground) ground = k[3]; else { const t = topAt(f.x, f.z, ground); f.foot = [f.x, f.z, ground, t]; ground = t; } }   // (on the card drawn there, not in it)
     if (f === girl || f === uni) {
       const wet = !f.lift && !(f === uni && uni.away) && !!floorAt(f.x, f.z)?.swim; f.swimY = (f.swimY || 0) + ((wet ? (f === girl ? .5 : .34) : 0) - (f.swimY || 0)) * Math.min(1, dt * 9);
       if (wet !== !!f.swimming) { sfx.splash(); confetti(f.x, f.y + .15, f.z + .1, ['#8fc3cc', '#f6efe2', '#7fbcc0'], wet ? 18 : 10, undefined, wet ? 2.8 : 2.2); f.hopV = wet ? 3.6 : 2.6; }   // in she jumps with a big splash; out again with a little hop
@@ -1778,7 +1795,7 @@ function frame(now) {
       f.mesh.scale.x = f.view === 'side' ? f.face : 1;
     }
     f.g.position.set(f.x, f.y + (f.lift || 0), f.z); f.g.rotation.z = f.lean || 0;   // a toy lifts her and leans her, smoothly, about the point she sits or stands on
-    f.g.rotation.y = Math.atan2(camera.position.x - f.x, camera.position.z - f.z) * .85;
+    f.g.rotation.y = f.flat ? 0 : Math.atan2(camera.position.x - f.x, camera.position.z - f.z) * .85;   // (a figure lying flat on the ground, the giant, does not turn after the camera: it would swing round)
   }
   stepBalloon(dt);
   for (let n = 0; n < 2 && warm.length; n++) warm.shift()();   // drawings made ahead, a few per frame
@@ -1907,7 +1924,7 @@ window.__p = {
   info() { return { set: set.name, playing: !!playing, lift: girl.lift || 0, pose: girl.poseName, girl: [girl.x, girl.z, girl.y], uni: [uni.x, uni.z], eve, h: heightAt(girl.x, girl.z), ...Object.assign({}, ...sets.map(q => q.info ? q.info() : {})) }; },
   /** throw away what exists and build the set called `name` with its neighbours; gives how long that took */
   load(name) { loadWorld(name); return world.ms; },
-  dbg: { get set() { return set; }, scene, renderer, figures, camera, heightAt: (x, z) => heightAt(x, z) },
+  dbg: { get set() { return set; }, scene, renderer, figures, camera, heightAt: (x, z) => heightAt(x, z), topAt: (x, z) => topAt(x, z, heightAt(x, z) ?? 0) },
   /** what exists right now: to see that a set thrown away is really gone */
   count() { const all = k => sets.reduce((n, q) => n + q[k].length, 0); return { set: set.name, ms: world.ms, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs.length, newest: Math.max(...renderer.info.programs.map(p => p.id)), calls: stat.calls, taps: all('taps'), solids: all('solids'), trees: all('trees'), ground: all('ground'), figures: figures.length, things: scene.children.length }; },
   /** which of the set's named places she can walk to from where she starts: a flood over the floor in small steps, by the same rule as her walk */

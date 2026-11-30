@@ -15,7 +15,8 @@ export default async function (t) {
     const g = await t.ev(`(() => { const f = __p.dbg.figures.find(f => f.name === 'reus'); return [f.x, f.z]; })()`);
     await t.ev(`__p.placeAt(${g[0] - 1.2}, ${g[1] + 1.6})`); await t.sleep(3000); await t.shot('tmp-shots/ch-giant-0-land.png');
     await clickOn('reusneus'); ok(await until(`__p.toy('reus').sneezes === 1`, 3), 'a tap on his nose'); await t.sleep(1150); await t.shot('tmp-shots/ch-giant-1-sneeze-land.png');
-    await t.sleep(1500); await clickOn('reusbuik'); ok(await until(`__p.toy('reus').bird`, 3), 'a tap on his belly: it rumbles and the bird pops out of his beard'); await t.sleep(900); await t.shot('tmp-shots/ch-giant-2-bird-land.png');
+    await t.sleep(1500); await clickOn('reusbuik'); ok(await until(`__p.toy('reus').jumps >= 1`, 6), 'a tap on his belly: she climbs up and bounces on it'); await t.sleep(400); await t.shot('tmp-shots/ch-giant-2-bounce-land.png');
+    ok(await until(`__p.toy('reus').jumps >= 4 && __p.toy('reus').bird`, 10), 'four bounces, then it rumbles and the bird pops out of his beard'); await t.sleep(900); await t.shot('tmp-shots/ch-giant-2-bird-land.png');
     await t.sleep(3500); await clickOn('reustenen'); ok(await until(`__p.toy('reus').giggles === 1`, 3), 'a tap on his toes: he giggles'); await t.sleep(400); await t.shot('tmp-shots/ch-giant-3-giggle-land.png');
     console.log('errors', JSON.stringify(errs()));
   }

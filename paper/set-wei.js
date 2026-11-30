@@ -24,6 +24,7 @@ import { befriend } from './companion.js';
 import { scatter, goldGrass } from './flora.js';
 import { weiLand, BACK } from './lands.js';
 import { giant } from './giant.js';
+import { E as cE, C as cC, U as cU, P as cP, piece, line } from './cut.js';
 
 const H_SAND = -.32, H_GRASS = 0, H_HILL = .48, H_TOP = .96;
 const COL = { path: '#e6e1d6', rock: '#bdb6c9', rock2: '#cbc5d6', water: '#7fbcc0', foam: '#f6efe2', fall: '#bfe3ea', stone: '#d9d2c4' };
@@ -104,7 +105,7 @@ export default {
     const folk = { bakker: baker(S, 4.75, -4.35), schilder: painter(S, 15.9, -3.9), fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, -8.2, -3.5, { sound: () => S.sfx.song('jacques', 'flute'), play: [0, 1], rest: 2, end: 3, from: [.45, .98], loop: 5.0, guests: () => [herd.schaap, herd.schaap2, herd.lam, ...meadowFolk()] }) };   // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
     const herd = { schaap: sheep(S, 5.2, 5.1), schaap2: sheep(S, 7.5, 5.9, 'schaap2'), lam: befriend(S, lamb(S, 6.5, 4.4), { hop: 2.2, speed: 2.6, hello: () => S.sfx.peep() }),   /* the meadow's companion: it bounds along after her (companion.js) */ otter: otter(S, 21.6, -1.75, [[21.6, -1.75], [25.6, -1.9], [21.6, -4.3]], null)   /* (it no longer brings up the snorkel: that lies in the beach's treasure now) */ };   // critters2.js
     herd.schaap2.f.face = -1;
-    herd.reus = giant(S, 18.0, H_GRASS, 6.0);   // the old giant asleep in the grass on the south shore (giant.js)
+    herd.reus = giant(S, 19.6, H_GRASS, 5.3);   // the old giant asleep in the grass on the south shore (giant.js); (east and in a little: his hat lay over the edge, Oscar)
     for (const [cx, cz] of [[-6.0, -5.2], [8.0, 6.6], [28.0, -2.0], [-1.2, 8.6]]) S.coinAt(cx, cz);   // coins lying about: on the hill's top, by the sheep, at the far end, in the south
     // the nest on the hill's top where the egg hatches, once the sun is put to bed (hatch.js); the castle's keep is far off to the east
     herd.nest = nest(S, -5.2, H_TOP, -6.1);
@@ -170,13 +171,17 @@ export default {
     // big lone umbrella trees, one here and there at the back and the sides (paper.js umbrella), a few tufts at their feet
     const LONE = [[-12.7, -2.9, H_GRASS, 1.25], [.6, -7.6, H_GRASS, 1.05], [6.9, -7.0, H_GRASS, 1.3], [10.9, 7.8, H_GRASS, 1.15], [-2.1, -6.9, H_HILL, .95], [18.6, -7.4, H_GRASS, 1.1]];
     LONE.forEach(([x, z, y, r], k) => { S.umbrella(x, z, y, r, ['#7f9d5e', '#6f9057', '#86a466'][k % 3], '#a3bf76', 470 + k); for (const dx of [-.4, .35]) spots.push([x + dx, y, z + .2 + R() * .1, { tuft: true }]); });
-    // the hay: round bales lying at the wheat fields' ends, rolled paper with a spiral on each end
-    for (const [x, z] of bales) { if (!bare(x, z)) continue; const b = new THREE.Group(); b.position.set(x, H_GRASS, z); b.rotation.y = R() * .6 - .3; root.add(b);
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(.34, .34, .56, 18), paper('#e3c461')); m.rotation.z = Math.PI / 2; m.position.y = .34; m.castShadow = m.receiveShadow = true; b.add(m);
-      for (const sd of [-1, 1]) { const e = new THREE.Mesh(new THREE.CircleGeometry(.33, 18), paper('#d6b24f', { side: THREE.DoubleSide })); e.rotation.y = Math.PI / 2; e.position.set(sd * .285, .34, 0); b.add(e);
-        const sp = []; for (let i = 0; i <= 30; i++) { const a = i / 30 * 6.283 * 2.2, r2 = .04 + i / 30 * .26; sp.push(new THREE.Vector3(sd * .29, .34 + Math.sin(a) * r2, Math.cos(a) * r2)); }
-        b.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(sp), new THREE.LineBasicMaterial({ color: '#b8923e' }))); }
-      S.solid({ x, z, r: .38 }); }
+    // the hay: round bales lying at the wheat fields' ends, cut from paper like everything else (Oscar: they were 3D, paper
+    // style would be better): the roll seen from the side, its rolled-up end towards us with a spiral, straw sticking out
+    const BALE = { w: 220, h: 150, frames: 1, size: .72, thing: true, draw(g) {
+      piece(g, '#E3C461', cU(cC(78, 78, 178, 78, 64, 64)));
+      for (const y of [34, 58, 82, 106, 126]) line(g, '#C9A94A', 2.4, [[96, y], [132, y + 3], [176, y - 1], [206, y + 2]]);
+      for (const [x, y, a] of [[118, 16, -.5], [160, 18, .3], [204, 60, .9], [196, 118, 1.4], [140, 140, 1.8], [104, 142, 2.2]]) line(g, '#D9B957', 2, [[x, y], [x + Math.cos(a - 1.57) * 9, y + Math.sin(a - 1.57) * 9]]);
+      piece(g, '#D6B24F', cE(74, 78, 60, 64), .8); piece(g, '#E8CC6E', cE(74, 78, 50, 54), .3);
+      const sp = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2 * 2.6, r = 4 + i / 40 * 42; sp.push([74 + Math.cos(a) * r * .94, 78 + Math.sin(a) * r]); } line(g, '#B8923E', 2.6, sp);
+      piece(g, '#B9675A', cP([[120, 12], [130, 12], [130, 144], [120, 144]]), .2);   // a red band round it
+    } };
+    bales.forEach(([x, z], i) => { if (!bare(x, z)) return; const f = S.figure('baal' + i, BALE), [wx, wz] = S.at([x, z]); f.x = wx; f.z = wz; f.floatY = f.y = H_GRASS; f.face = i % 2 ? -1 : 1; S.solid({ x, z, r: .38 }); });
     let si = 0; const grass = meadow(S, spots.length, () => spots[si++] || null, 462, 0, ['#7f9d5e', '#8fb06c', '#86a466'], bunch);
     { let gi = 0; scatter(S, golden.length, () => golden[gi++] || null, 463, goldGrass); }
 

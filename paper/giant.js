@@ -3,7 +3,9 @@
 // back, his woolly hat fallen off behind his head, a mossy green jumper with flowers growing on his belly, patched
 // trousers, and big boots with a hole that his big toe pokes out of. He breathes slowly; close by he can be heard snoring.
 //   his nose    a tap: it twitches, twitches... ATCHOO! Petals fly everywhere and everybody near him jumps
-//   his belly   a tap: it rumbles, and a little blue bird that lives in his beard pops out, flies a loop, sings, and goes back
+//   his belly   a tap: she climbs up onto it and bounces, boing, boing (Oscar: "I want to be able to jump on the belly of the
+//               sleeping giant"); a tap while she bounces, one more. Then it rumbles, and a little blue bird that lives in his
+//               beard pops out, flies a loop, sings, and goes back
 //   his toes    a tap: his big toe wiggles and he giggles in his sleep
 // He never wakes up. Nothing here can go wrong.
 import { THREE } from './kit.js';
@@ -13,9 +15,9 @@ const SK = '#EBBD98', SK2 = '#D4A27C', BEARD = '#F4ECDC', BEARD2 = '#DCD2C0', JU
 const arc = (cx, cy, r, a0, a1, n = 10) => [...Array(n + 1)].map((_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
 const flower = (g, x, y, c) => { for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; piece(g, c, E(x + Math.cos(a) * 6, y + Math.sin(a) * 6, 5, 5), .3); } piece(g, '#F2D86B', E(x, y, 3.6, 3.6), .3); };
 
-/** frames: 0 breathing in, 1 breathing out, 2 the sneeze, 3 a giggle (his toe wiggled) */
-export const GIANT = { w: 720, h: 270, frames: 4, size: 2.7, draw(g, f) {
-  const lift = f === 0 ? 9 : f === 2 ? 14 : 0, GY = 262;
+/** frames: 0 breathing in, 1 breathing out, 2 the sneeze, 3 a giggle (his toe wiggled), 4 his belly pressed down (she lands on it) */
+export const GIANT = { w: 720, h: 270, frames: 5, size: 2.7, draw(g, f) {
+  const lift = f === 0 ? 9 : f === 2 ? 14 : f === 4 ? -14 : 0, GY = 262;
   // his hat, fallen off behind his head
   piece(g, HAT, P([[14, GY - 30], [86, GY - 74], [104, GY - 6], [36, GY - 2]])); piece(g, '#B8433F', P([[64, GY - 12], [100, GY - 22], [104, GY - 6], [60, GY - 2]]), .4); piece(g, BEARD, E(16, GY - 30, 15, 14), .5);
   // the far boot, behind
@@ -45,13 +47,13 @@ export const GIANT = { w: 720, h: 270, frames: 4, size: 2.7, draw(g, f) {
   for (const [x, y] of [[196, 206], [226, 214], [252, 206], [214, 236]]) line(g, BEARD2, 2.2, [[x, y], [x + 10, y + 12]]);
   // eyes, brows, the nose, the mouth
   if (f === 2) { line(g, DARK, 3.2, [[140, 150], [152, 156], [162, 148]]); line(g, DARK, 3.2, [[176, 152], [186, 158], [194, 150]]); }
-  else if (f === 3) { line(g, DARK, 3, arc(152, 152, 9, 1.15 * Math.PI, 1.85 * Math.PI, 6)); line(g, DARK, 3, arc(186, 154, 8, 1.15 * Math.PI, 1.85 * Math.PI, 6)); }
+  else if (f === 3 || f === 4) { line(g, DARK, 3, arc(152, 152, 9, 1.15 * Math.PI, 1.85 * Math.PI, 6)); line(g, DARK, 3, arc(186, 154, 8, 1.15 * Math.PI, 1.85 * Math.PI, 6)); }
   else { line(g, DARK, 3, arc(152, 150, 9, .15 * Math.PI, .85 * Math.PI, 6)); line(g, DARK, 3, arc(186, 152, 8, .15 * Math.PI, .85 * Math.PI, 6)); }
   piece(g, BEARD, E(150, 136, 16, 7), .3); piece(g, BEARD, E(186, 138, 14, 6), .3);
   piece(g, f === 2 ? '#E88F86' : SK, E(176, 112 - (f === 2 ? 4 : 0), 24, 28), .7); ink(g, 'rgba(240,120,140,.35)', E(182, 104, 10, 8)); ink(g, SK2, E(184, 126, 5, 3));   // the big round nose
   ink(g, 'rgba(240,120,140,.45)', E(132, 176, 12, 8));
   if (f === 2) { ink(g, MOUTH, E(202, 178, 13, 16)); ink(g, '#EE8FA6', E(202, 186, 7, 5)); }
-  else if (f === 3) line(g, MOUTH, 3, arc(200, 170, 11, .15 * Math.PI, .85 * Math.PI, 8));
+  else if (f === 3 || f === 4) line(g, MOUTH, 3, arc(200, 170, 11, .15 * Math.PI, .85 * Math.PI, 8));
   else ink(g, MOUTH, E(204, 178, f === 0 ? 5 : 7, f === 0 ? 4 : 6));
 } };
 /** a Z floating up out of his snore */
@@ -65,25 +67,37 @@ const BIRD = { w: 90, h: 70, frames: 2, size: .42, draw(g, f) {
 
 /** the giant lying at (x, z) in the set's measure, his feet on the ground at height y; head to the west */
 export function giant(S, x, y, z) {
-  const { sfx, girl } = S, f = S.figure('reus', GIANT), [wx, wz] = S.at([x, z]); f.x = wx; f.z = wz; f.floatY = f.y = y; f.face = 1;
+  const { sfx, girl } = S, f = S.figure('reus', GIANT), [wx, wz] = S.at([x, z]); f.x = wx; f.z = wz; f.floatY = f.y = y; f.face = 1; f.flat = true;
   const W = GIANT.size * GIANT.w / GIANT.h, at = (dx, dy) => [wx + (dx / GIANT.w - .5) * W, y + (1 - dy / GIANT.h) * GIANT.size];   // a point of the drawing, in the world
   for (let k = 0; k < 7; k++) S.solid({ x: x - W * .42 + k * W * .14, z, r: .6 });
   const zeds = [0, 1, 2].map(i => { const q = S.figure('reus-z' + i, ZED); q.g.visible = false; return { q, t: -1 }; });
   const bird = S.figure('reus-vogel', BIRD); bird.g.visible = false;
-  let mode = null, t = 0, breath = 0, sneezes = 0, giggles = 0, rumbles = 0, zedT = 0, zi = 0, birdT = -1;
+  let mode = null, t = 0, breath = 0, sneezes = 0, giggles = 0, rumbles = 0, zedT = 0, zi = 0, birdT = -1, jumps = 0, more = 0, from = null, squash = 0;
   const spots = {};
   const hit = (name, dx0, dy0, dx1, dy1, fn) => {   // an invisible box over a part of him, just in front of the card, for a finger
     const [ax, ay] = at(dx0, dy1), [bx, by] = at(dx1, dy0), m = new THREE.Mesh(new THREE.BoxGeometry(bx - ax, by - ay, .5), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
-    m.position.set((ax + bx) / 2 - wx + x, (ay + by) / 2, z + .3); m.userData.live = true; S.root.add(m); S.tap(m, () => { if (!mode) fn(); }, name); spots[name] = [m.position.x, m.position.y, m.position.z]; };
+    m.position.set((ax + bx) / 2 - wx + x, (ay + by) / 2, z + .3); m.userData.live = true; S.root.add(m); S.tap(m, () => { if (mode === 'jump') more = Math.min(more + 1, 6); else if (!mode) fn(); }, name); spots[name] = [m.position.x, m.position.y, m.position.z]; };
   const nose = () => { mode = 'sneeze'; t = 0; sneezes++; };
-  const belly = () => { mode = 'rumble'; t = 0; rumbles++; sfx.rumble(.5); };
+  const rumble = () => { mode = 'rumble'; t = 0; rumbles++; sfx.rumble(.5); };
+  // his belly: she climbs up onto it and bounces; it gives under her each time she lands, and he smiles in his sleep
+  const BX = 350, FRONT = .95, UP = .75, HOP = .72, HIGH = .6;
+  const jump = { look: [wx, wz], shot: { ly: 1.3 }, step(dt) { t += dt; const [bx, by] = at(BX, 96), top = by - girl.y, n = 4 + more;
+    if (t < UP) { const k = t / UP; girl.x = from[0] + (bx - from[0]) * k; girl.z = from[1] + (wz + .1 - from[1]) * k; girl.lift = top * k + Math.sin(k * Math.PI) * .7; girl.poseName = 'up'; girl.view = 'front'; return; }
+    const b = (t - UP) / HOP, i = Math.floor(b), p = b - i;
+    if (i < n) { if (i !== jump.i) { jump.i = i; squash = .16; jumps++; sfx.boing(); if (i % 2) (sfx.giggle || sfx.peep)(); S.confetti(bx, by + .1, wz + .2, ['#F4A6C4', '#FBF5EA', '#BBA6EA', '#F2B56B'], 4, undefined, 1.2); }
+      girl.x = bx; girl.z = wz + .1; girl.lift = top - (squash > 0 ? .12 : 0) + Math.sin(p * Math.PI) * HIGH * (i === n - 1 ? 1.3 : 1); girl.poseName = p < .5 ? 'up' : null; girl.view = 'front'; return; }
+    const k = Math.min(1, (t - UP - n * HOP) / .6); girl.x = bx + k * .4; girl.z = wz + .1 + (FRONT + .2) * k; girl.lift = top * (1 - k) + Math.sin(k * Math.PI) * .9; girl.poseName = 'up';
+    if (k >= 1) { girl.lift = 0; girl.poseName = null; girl.hopV = 2.4; sfx.thud(); S.stopPlay(); rumble(); } } };
+  const belly = () => { S.walkThen(at(BX, 96)[0] - .3, wz + FRONT, () => { if (S.playing() || mode) return; mode = 'jump'; t = 0; more = 0; jump.i = -1; from = [girl.x, girl.z]; sfx.hop(); S.play(jump); }, 1.0); };
   const toes = () => { mode = 'giggle'; t = 0; giggles++; };
   hit('reusneus', 90, 70, 236, 236, nose); hit('reusbuik', 236, 70, 500, 262, belly); hit('reustenen', 560, 96, 700, 262, toes);
   f.onTap = belly;
-  return { f, spots, state: () => ({ mode, sneezes, giggles, rumbles, frame: f.frame, bird: birdT >= 0 }), step({ dt }) {
-    t += dt; breath += dt;
+  return { f, spots, state: () => ({ mode, sneezes, giggles, rumbles, jumps, frame: f.frame, bird: birdT >= 0 }), step({ dt }) {
+    if (mode !== 'jump') t += dt; breath += dt; squash = Math.max(0, squash - dt);
     const near = Math.hypot(girl.x - wx, girl.z - wz) < 4.5;
-    if (mode === 'sneeze') {   // a twitch, a twitch... ATCHOO
+    if (mode === 'jump' && S.playing() !== jump) mode = null;   // (something else took her off him)
+    if (mode === 'jump') f.setFrame(squash > 0 ? 4 : 1);   // (her toy moves her; his belly gives each time she lands)
+    else if (mode === 'sneeze') {   // a twitch, a twitch... ATCHOO
       f.setFrame(t < .35 ? 1 : t < .55 ? 0 : t < .8 ? 1 : t < 1.0 ? 0 : t < 1.9 ? 2 : 1);
       if (t - dt < .35 && t >= .35 || t - dt < .8 && t >= .8) { sfx.peep(); f.hopV = .4; }
       if (t - dt < 1.0 && t >= 1.0) { sfx.sneeze ? sfx.sneeze() : sfx.whoosh(); const [nx, ny] = at(176, 90);
