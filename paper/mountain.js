@@ -40,7 +40,7 @@ export function summit(S, on, at) {
   const keepGlow = new THREE.Mesh(new THREE.CircleGeometry(.55, 24), new THREE.MeshBasicMaterial({ color: '#ffd27a', transparent: true, opacity: 0, depthWrite: false })); keepGlow.userData.live = true; S.world(keepGlow);
   const keepHalo = new THREE.Mesh(new THREE.CircleGeometry(1.2, 28), new THREE.MeshBasicMaterial({ color: '#ffe7b0', transparent: true, opacity: 0, depthWrite: false })); keepHalo.userData.live = true; S.world(keepHalo);
   let dir = [0, -1];   // which way she looks: towards the castle (found when she gets to the top)
-  const look = { look: [wx, wz - 1.2], rate: .7, shot: { span: 10, tall: 7.5, rise: .03, riseTall: .05, ly: 3.0, min: 3, yaw: 0, fx: 1, fz: 1, lag: 1, dof: .15, range: 8 }, step() { } };
+  const look = { look: [wx, wz - 1.2], rate: .7, shot: { span: 12, tall: 9, rise: .03, riseTall: .05, ly: 3.4, min: 3, yaw: 0, fx: 1, fz: 1, lag: 1, dof: .15, range: 8 }, step() { } };
   let t = -1, armed = true, wasNight = false, shown = 0, wished = false;
   const night = bubbleOver(S, 'gedachte-nacht', THOUGHTS.nacht, 0, 1.75);   // by day up here: her baby thinks of the night sky (and the sky button wiggles)
   const done = () => { t = -1; sky.visible = false; keepGlow.material.opacity = keepHalo.material.opacity = 0; for (const l of lines) { sky.remove(l.m); l.m.geometry.dispose(); } lines.length = 0; for (const b of big) b.on = 0; const u = S.uni; if (u) u.busy = false; S.stopPlay(); S.shared.sawStars = true; };   // (it stays evening: she chose it)
@@ -56,7 +56,8 @@ export function summit(S, on, at) {
       const k = S.shared.keepAt; if (k) { const dx = k[0] - wx, dz = k[1] - wz, L = Math.hypot(dx, dz) || 1; dir = [dx / L, dz / L];
         keepGlow.position.set(k[0] - dir[0] * 1.2, k[2] - 1.0, k[1] - dir[1] * 1.2); keepHalo.position.set(k[0] - dir[0] * 1.3, k[2] - .6, k[1] - dir[1] * 1.3); }
       const yaw = Math.atan2(-dir[0], -dir[1]); look.shot.yaw = yaw; look.look = [wx + dir[0] * 1.2, wz + dir[1] * 1.2]; keepGlow.rotation.y = keepHalo.rotation.y = yaw;
-      sky.position.set(ax + dir[0] * 9.5, ay + 3.6, az + dir[1] * 9.5); sky.rotation.y = yaw; S.play(look); sky.visible = true;
+      // (the picture higher, and the camera looks further up: the horn touched the top, the hooves the castle's tower. Oscar)
+      sky.position.set(ax + dir[0] * 9.5, ay + 4.1, az + dir[1] * 9.5); sky.rotation.y = yaw; S.play(look); sky.visible = true;
       // side by side, across the way she looks, a step towards the castle
       const px = -dir[1], pz = dir[0], [gx, gz] = S.at([ax + px * .45 + dir[0] * .3, az + pz * .45 + dir[1] * .3]), [bx, bz] = S.at([ax - px * .5 + dir[0] * .3, az - pz * .5 + dir[1] * .3]);
       girl.x = gx; girl.z = gz; const u = S.uni; if (u && !u.away) { u.busy = true; u.x = bx; u.z = bz; } }
@@ -65,8 +66,10 @@ export function summit(S, on, at) {
     dustMat.opacity = Math.min(.9, t / 2) * (.7 + Math.sin(time * 2) * .2);
     { const g = Math.min(1, t / 3) * (t > 19 ? Math.max(0, 1 - (t - 19)) : 1); keepGlow.material.opacity = g * (.8 + Math.sin(time * 3) * .2); keepHalo.material.opacity = g * .18; }
     // star by star, a note each, a line running from the last
-    big.forEach((b, i) => { const at = 2.4 + i * .5; if (was < at && t >= at) { b.on = 1; sfx.note(NOTES[i]); if (i > 0) lineTo(big[i - 1], b); if (i === big.length - 1) lineTo(b, big[0]); }
+    big.forEach((b, i) => { const at = 2.4 + i * .5; if (was < at && t >= at) { b.on = 1; sfx.note(NOTES[i]); if (i > 0) lineTo(big[i - 1], b); }
       const want = b.on ? 1 : .18; b.s.material.opacity += (want - b.s.material.opacity) * Math.min(1, dt * 5); b.glow.material.opacity += ((b.on ? .3 + Math.sin(time * 3 + i) * .08 : 0) - b.glow.material.opacity) * Math.min(1, dt * 4); b.g.scale.setScalar(b.on ? 1.2 : 1); });
+    // the last line, back to the first star, on a beat and a note of its own (Oscar: one sound made two lines appear, it looked buggy)
+    { const at = 2.4 + big.length * .5; if (was < at && t >= at) { lineTo(big[big.length - 1], big[0]); sfx.note(NOTES[0] * 2); } }
     for (const l of lines) { l.t = Math.min(1, l.t + dt * 2.4); l.m.material.opacity = .8; l.m.scale.x = Math.max(.001, l.L * l.t); l.m.position.set(l.a.x + Math.cos(l.m.rotation.z) * l.L * l.t / 2, l.a.y + Math.sin(l.m.rotation.z) * l.L * l.t / 2, .01); }
     alive.material.opacity = t > 14.4 ? Math.min(.36, (t - 14.4) / 2.5) : 0;   // (and then it is plainly a unicorn)
     if (u && !u.away) [15, 15.9, 16.8, 18.2, 19.1].forEach((at, i) => { if (was < at && t >= at) { u.hopV = 2.2 + (i % 2) * .5; if (i % 2 === 0) sfx.neigh(); } });   // (when the picture is whole, her unicorn hops and hops: it wants to go there)
