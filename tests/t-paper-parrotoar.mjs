@@ -10,7 +10,7 @@ export default async function (t) {
   await t.sleep(1500); console.log('waits till she is near the boat:', !(await mode())); await t.ev(`__p.tap('boot')`);   // she walks to the boat: then it starts
   for (let i = 0; i < 300 && (await mode()) !== 'band'; i++) await t.sleep(100);
   await t.sleep(4000);   // it bangs away on its own
-  await t.ev(`__p.walkTo(...__p.places().drums)`); await t.sleep(2500);   // she goes to the drums: it plays a tune, she copies it (3, 4, then 5 drums)
+  await t.ev(`__p.walkTo(...__p.places().drums)`); await t.sleep(2500); await t.ev(`__p.tap('papegaai')`); await t.sleep(2500);   // she goes to the drums, taps the parrot (she walks in front of the drums): it plays a tune, she copies it (3, 4, then 5 drums)
   for (let r = 0; r < 3; r++) {
     for (let i = 0; i < 150 && (await t.ev(`__p.toy('papegaairiem').game`)) !== 'listen'; i++) await t.sleep(100);
     for (const i of await t.ev(`__p.toy('papegaairiem').tune`)) { await t.ev(`__p.tap('trommel${i}')`); await t.sleep(450); }

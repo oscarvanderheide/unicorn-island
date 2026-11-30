@@ -7,8 +7,8 @@
 //                the gull swoops down off its post, snatches the ice cream out of her hands and flaps off with it to the
 //                top of the parasol by the cart. A tap on the gull there (or running up to it): it squawks, drops the ice cream (plop) and a
 //                feather comes drifting down. She walks over it: hers
-//   the parrot   on the candy island, four candy drums round its own stone. It steals the boat's oar and, standing on the
-//                stone, drums a little tune with it: 3 hits, then 4, then 5. She copies each; when all three are copied it
+//   the parrot   on the candy island, four candy drums round its own rock. It steals the boat's oar and, standing on the
+//                rock, drums a little tune with it (a tap on it starts it): 3 hits, then 4, then 5. She copies each; when all three are copied it
 //                brings the oar back and its feather drifts down (parrotoar.js). The drums play any time
 import { THREE, paper, card, circlePts } from './kit.js';
 import { CARDS3 } from './cards3.js';
@@ -52,16 +52,16 @@ export function gullSteals(S, gull, vendor, far) {
 
 const DRUM_NOTES = [523.3, 659.3, 784, 1046.5], DRUM_COLS = [['#f4a6c4', '#fbe3ec'], ['#9ed9cf', '#e2f5f1'], ['#f2d86b', '#fbf2c6'], ['#bba6ea', '#ece4fb']];
 const ARC = [-63, -21, 21, 63].map(d => d * Math.PI / 180), ARC_X = 1.45, ARC_Z = 1.2, STONE = { r: .36, h: .42 };
-/** four candy drums in an arc round the parrot's own stone (x, z: the stone, the set's measure; y the ground). The stone
+/** four candy drums in an arc round the parrot's own rock (x, z: the rock, the set's measure; y the ground). The stone
  *  stands behind them, seen from the camera, so the parrot on it never covers a drum. parrot: the parrot toy (critters2.js).
  *  A tap on a drum: a note and a bounce. While the parrot has the oar, it leads a copying game from the stone (parrotoar.js,
  *  kit.player); without it the parrot on its perch just bobs along */
 export function drums(S, x, y, z, parrot) {
   const { sfx } = S, p = parrot.f, list = [];
-  // the stone: a fat round sweet of a rock, lilac with a cream top
-  { const st = new THREE.Group(); st.position.set(x, y, z); S.root.add(st);
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(STONE.r * .92, STONE.r * 1.1, STONE.h, 20), paper('#cdb8ea')); body.position.y = STONE.h / 2; body.castShadow = body.receiveShadow = true; st.add(body);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(STONE.r * .86, STONE.r * .92, .04, 20), paper('#f6ead8')); top.position.y = STONE.h + .01; top.receiveShadow = true; st.add(top);
+  // the parrot's rock: a low grey boulder, cut in facets, with two pebbles at its foot (not a drum: Oscar, the lilac one looked like the purple drum)
+  { const st = new THREE.Group(); st.position.set(x, y, z); st.rotation.y = .7; S.root.add(st);
+    const rock = (r, h, px, pz, col) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), paper(col, { extra: { flatShading: true } })); m.scale.y = h / r; m.position.set(px, 0, pz); m.castShadow = m.receiveShadow = true; st.add(m); return m; };
+    rock(STONE.r + .08, STONE.h, 0, 0, '#a9a49b'); rock(.14, .1, STONE.r + .12, .1, '#bdb8ae'); rock(.1, .07, -.2, STONE.r + .08, '#9b958b');
     S.solid({ x, z, r: STONE.r + .05 }); }
   for (let i = 0; i < 4; i++) {
     const dx = Math.sin(ARC[i]) * ARC_X, dz = Math.cos(ARC[i]) * ARC_Z;
