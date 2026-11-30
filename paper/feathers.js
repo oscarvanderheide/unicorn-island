@@ -63,11 +63,11 @@ export function drums(S, x, y, z, parrot) {
     const rock = (r, h, px, pz, col) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 7, 4, 0, Math.PI * 2, 0, Math.PI / 2), paper(col, { extra: { flatShading: true } })); m.scale.y = h / r; m.position.set(px, 0, pz); m.castShadow = m.receiveShadow = true; st.add(m); return m; };
     rock(STONE.r + .08, STONE.h, 0, 0, '#a9a49b'); rock(.14, .1, STONE.r + .12, .1, '#bdb8ae'); rock(.1, .07, -.2, STONE.r + .08, '#9b958b');
     S.solid({ x, z, r: STONE.r + .05 }); }
-  // her place for the game (Oscar: "a specific patch where we stand on", near the drums): a mint mat beside the leftmost drum,
-  // level with it, so she covers neither a drum nor the parrot; she stands at its front, her unicorn just behind her
-  const HER = [x - 2.05, z + .95], UNI = [x - 2.5, z + .3], MAT = [(HER[0] + UNI[0]) / 2, (HER[1] + UNI[1]) / 2 + .05];
-  S.root.add(slab(blob(MAT[0], MAT[1], .62, .72, 911, 40, .04), y + .02, .02, paper('#bfe8d8'), whiteEdge));
-  S.root.add(slab(blob(MAT[0], MAT[1], .48, .58, 912, 40, .04), y + .03, .01, paper('#f6ead8'), whiteEdge));
+  // her place for the game (Oscar: "a specific patch where we stand on", in front of the drums): a mint mat in the open in front
+  // of the arc, a little to the left so she stands before the gap between the two left drums, not before a drum or the parrot; her unicorn beside her
+  const HER = [x - .9, z + 2.5], UNI = [x - 1.9, z + 2.4], MAT = [x - 1.4, z + 2.45];
+  S.root.add(slab(blob(MAT[0], MAT[1], 1.05, .5, 911, 40, .04), y + .02, .02, paper('#bfe8d8'), whiteEdge));
+  S.root.add(slab(blob(MAT[0], MAT[1], .88, .38, 912, 40, .04), y + .03, .01, paper('#f6ead8'), whiteEdge));
   for (let i = 0; i < 4; i++) {
     const dx = Math.sin(ARC[i]) * ARC_X, dz = Math.cos(ARC[i]) * ARC_Z;
     const g = new THREE.Group(); g.position.set(x + dx, y, z + dz); g.userData.live = true; S.root.add(g);
