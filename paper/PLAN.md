@@ -458,6 +458,17 @@ stars, and at the end the castle's tower).
   The day hint stays: by day she sleeps and thinks of the moon, and the sky button wiggles.
   The lantern is simply in her hand when it is night in the forest while the owl's feather is wanted.
 - **The castle stays as it is** (Oscar). With this the story's thread is complete; next is building it.
+- **Built the same day** (each a commit of its own; stills in tests/tmp): the witch's meeting film with the broom, the girls'
+  clouds, her gasp, thinking and aha (`folk.js`, `witchfly.js`, `t-paper-meet.mjs`), and her flight over the shrunk pumpkin
+  (`pumpkin.js`); the higher mountain, the climb's shots, the hatching on top, the hug, mama's stars and the shooting star
+  (`set-wei.js`, `hatch.js`, `mountain.js`, `t-paper-mountain.mjs`); the spade and the digging, the boat's own oar cloud, no
+  logs (`beach2.js`, `boat.js`, `t-paper-dig.mjs`); paper bubbles, the way up out of the dive, the oar carried to the boat
+  (`set-duik.js`, `oarcarry.js`, `t-paper-oarhome.mjs`); mama flying to the tower and the baby's plop (`mamafly.js`,
+  `t-paper-mama.mjs`); the parrot's feather over her head (`parrotoar.js`, `t-paper-parrotfeather.mjs`); the witch's try
+  (`folk.js`); the gull's chick (`gullchick.js`, `t-paper-gullchick.mjs`) and the owl's lantern walk (`feathers.js`,
+  `t-paper-owlwalk.mjs`). Thought bubbles now end their last puff on the thinker's head, whatever their size.
+- Not done yet: the witch's steam shows the gull and the owl standing over their feathers, not yet doing their tricks. The
+  older `t-paper-story.mjs` parts (hatch on the hill, the meeting's old timings, the ice cream theft) are out of date.
 - So the chain would be: **dream -> egg cave -> the pumpkin, the witch's aha, the potion -> the mountain: the sun to bed,
   the hatching, the hug, mama's stars, the shooting star -> the gap -> the beach: the boat's cloud, the treasure (snorkel)
   -> the dive (oar) -> the rings -> the rainbow's top -> mama flies to the tower -> the baby
