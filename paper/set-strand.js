@@ -53,7 +53,7 @@ export default {
     const gap = leapGap(S, 0, GAP[0], GAP[1], DECK, spare);
     { const st = new THREE.Mesh(new THREE.CylinderGeometry(.27, .3, .3, 9), P('#d9cfc2')); st.position.set(8.1 - .24, H_SAND + .15, 1.55); st.castShadow = true; root.add(st); }
     const guitar = musician(S, 'gitarist', PEOPLE2.gitarist, PROPS2.noot2, 8.1, 1.6, { sound: () => S.sfx.song('oldmac', 'guitar'), play: [0, 1], rest: 2, end: 3, from: [-.05, .6], loop: 4.6, guests: () => [live.krab, live.schildpad] });   // she plays the guitar under the parasol (folk.js)
-    const disc = frisbee(S, -1.0, H_SAND, 5.5);   // a frisbee on the sand: she throws, the unicorn fetches (toys.js)
+    const disc = frisbee(S, .5, H_SAND, 5.8);   // a frisbee on the sand: she throws, the unicorn fetches (toys.js)
     for (let z = PIER.z0; z < HEAD.z0; z += .32) root.add(slab(rect(PIER.x0 - .05, z, PIER.x1 + .05, z + .28), DECK, .06, P('plank'), edgeMat));
     for (let z = HEAD.z0; z < HEAD.z1; z += .32) root.add(slab(rect(HEAD.x0 - .05, z, HEAD.x1 + .05, z + .28), DECK, .06, P('plank'), edgeMat));
     for (let z = PIER.z0 + 1.6; z < HEAD.z0; z += 1.7) for (const x of [PIER.x0, PIER.x1]) post(x, z);
@@ -73,7 +73,7 @@ export default {
     way(root, lay, [[0, BR.z1 - .2], [.3, -6.2], [-.4, -3.6], [.2, -1.2], [.6, 1.6], [-.5, 4.6], [-1.0, PIER.z0 + .3]], .85, 531, 'boards');     // from the bridge down to the pier
     stepping([[1.6, -2.6], [2.9, -2.9], [4.2, -3.1], [5.5, -3.2], [6.8, -3.3], [8.1, -3.35]], 540);                                       // east, to the lighthouse
     stepping([[-.9, -4.4], [-1.9, -4.2], [-2.9, -3.9]], 550);                                                                             // west, up onto the dune
-    stepping([[.4, 1.6], [-.6, 2.2], [-1.6, 2.7]], 555);
+    stepping([[-.2, 1.9], [-.8, 2.3], [-1.6, 2.7]], 555);
     stepping([[3.4, .7], [4.8, .5], [6.2, .2], [8.6, .1], [10.0, .0], [11.4, -.05], [12.8, -.05], [14.0, 0]], 557);                                                   // east, to the bridge to the rainbow island (set-regenboog.js)                                                                                  // to the sandcastle
 
     /* ---------------- things ---------------- */

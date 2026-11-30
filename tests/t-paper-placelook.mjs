@@ -12,7 +12,7 @@ export default async function (t) {
     await t.sleep(1500);
     const places = await t.ev(`__p.places('${set}')`) || {};
     for (const [name, [x, z]] of Object.entries(places)) {
-      if (only && !only.includes(name)) continue;
+      if ((only && !only.includes(name)) || (!only && name === 'dive')) continue;   // (the beach's dive spot is a door: under water every later place would be shot there)
       await t.ev(`__p.placeAt(${x}, ${z})`); await t.sleep(2600);
       await t.shot(`tmp-shots/look-${set}-${name}.png`); console.log('shot', set, name);
     }
