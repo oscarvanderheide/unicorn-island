@@ -69,6 +69,7 @@ export function nest(S, x, y, z, o = {}) {
 
 
   const hugOwner = {};   // (her sister, out for the hug and the stars after it)
+  let hugAt = -1; const HUG = 5.6;   // (when the hug began in the film, and how long it lasts)
   let downAt = -1, inNest = false, sunTo = 0, sunK = 0, sunIn = 0, hatching = -1, wob = 0, taps = 0, looked = 0, hatched = 0, song = null;
   const egg = () => S.quest.stage === 'ei';
   // the camera: close and low by the nest while it hatches
@@ -110,7 +111,7 @@ export function nest(S, x, y, z, o = {}) {
         if (blanket.visible) blanket.position.y = Math.min(-.05, blanket.position.y + dt * 1.6);
         if (sunTo >= 1 && Math.floor(time * 1.5) !== Math.floor((time - dt) * 1.5)) S.confetti(sunG.position.x + S.root.position.x * 0 + (wx - x), sunG.position.y + .9, sunG.position.z + (wz - z), ['#bfd6ee', '#fbf7ee'], 1, S.starGeo, .5); }
       // night (the sun put to bed, or the sky button), and she is near: the egg in the nest hatches
-      if (inNest && egg() && hatching < 0 && eve > .8 && !S.playing() && Math.hypot(girl.x - wx, girl.z - wz) < 7) { hatching = 0; watch.look = [wx, wz + .3]; S.play(watch); girl.face = 1; song = sfx.song ? sfx.song('twinkle', 'musicbox') : null; for (const f of flies) { f.a = Math.random() * 6.28; f.m.visible = true; } }
+      if (inNest && egg() && hatching < 0 && eve > .8 && !S.playing() && Math.hypot(girl.x - wx, girl.z - wz) < 7) { hatching = 0; hugAt = -1; watch.look = [wx, wz + .3]; S.play(watch); girl.face = 1; song = sfx.song ? sfx.song('twinkle', 'musicbox') : null; for (const f of flies) { f.a = Math.random() * 6.28; f.m.visible = true; } }
       if (hatching >= 0) { const was = hatching; hatching += dt; const t = hatching;
         // fireflies out of the grass, drawing in to circle the nest
         flyMat.opacity = Math.min(1, t / 1.5) * (t < 12 ? 1 : Math.max(0, 1 - (t - 12) / 1.5)) * (.75 + Math.sin(time * 6) * .25);
@@ -127,17 +128,24 @@ export function nest(S, x, y, z, o = {}) {
         if (flash.visible) { const k = (t - 12) / .9; flash.position.set(wx, NEST_Y + 1.0, wz + .3); flash.scale.setScalar(.4 + k * 1.5); flash.material.opacity = Math.max(0, .9 - k); if (k >= 1) flash.visible = false; }
         if (t > 13 && beams.visible && beamMat.opacity <= 0) beams.visible = false;
         if (u && t > 12.8 && t < 15) { u.busy = true; if (was < 13.2 && t >= 13.2) { u.hopV = 2.4; sfx.neigh(); } if (was < 14.2 && t >= 14.2) { u.hopV = 1.6; S.confetti(u.x, (u.y || 0) + 1, u.z, ['#f4a6c4', '#e98f8f'], 4, S.heartGeo || S.starGeo, 1.2); } }
+        // her sister is there for it (Oscar, 2026-11-30: "it takes too longer for other girl to get there and the hugging feels
+        // rushed"): she sets off up the last steps as soon as it starts to hatch and stands by the nest watching with her
+        if (was < 1.0 && t >= 1.0) { const z0 = sisterCome(S, hugOwner, [wx + 4, wz + 1.5]); if (z0 && o.sisterFrom) { [z0.x, z0.z] = S.at(o.sisterFrom); z0.y = S.heightAt(z0.x, z0.z) ?? z0.y; } }
+        { const zs = S.zus(); if (t < 14.6 && zs && zs.out && zs.owner === hugOwner && sisterRun(zs, wx + 1.05, wz + .75, dt, 3.2)) { zs.face = -1; zs.view = 'side'; } }
         // the girls hug their baby (Oscar, 2026-11-30: "before the constellation ... let the girls hug the cute baby unicorn"):
-        // her sister comes running, one girl each side, arms round it, hearts, the baby nuzzles each of them
-        if (u && !u.away && t > 14.6 && t < 20.0) { u.busy = true; const zs = S.zus(), L = [u.x - .5, u.z + .05], R = [u.x + .5, u.z + .05];
-          if (was < 14.6 && t >= 14.6) { const z0 = sisterCome(S, hugOwner, [u.x + 4, u.z + 1.5]); if (z0 && o.sisterFrom) { [z0.x, z0.z] = S.at(o.sisterFrom); z0.y = S.heightAt(z0.x, z0.z) ?? z0.y; } watch.look = [u.x, u.z + .2]; watch.shot.span = 6.8; }   // (up here she comes running up the last steps)
-          { const dx = L[0] - girl.x, dz = L[1] - girl.z, d = Math.hypot(dx, dz); if (d > .05) { const st = Math.min(d, 1.8 * dt); S.move(girl, dx / d * st, dz / d * st); girl.walking = true; } else girl.walking = false; girl.face = 1; girl.view = 'side'; }
-          if (zs && zs.out && zs.owner === hugOwner && sisterRun(zs, R[0], R[1], dt, 3.2)) { zs.face = -1; zs.view = 'side'; }
-          const hug = t > 16.4 && t < 19.4; girl.poseName = hug ? 'hold' : null; if (zs && zs.owner === hugOwner) zs.poseName = hug && !zs.walking ? 'hold' : null;
-          if (was < 16.2 && t >= 16.2) { sfx.giggle ? sfx.giggle() : sfx.hello(); u.hopV = 1.2; }
-          [16.4, 17.0, 17.6, 18.2].forEach((at, i) => { if (was < at && t >= at) { S.confetti(u.x + (i % 2 ? .3 : -.3), (u.y || 0) + 1.1, u.z + .1, ['#f4a6c4', '#e98f8f', '#f8c6d8'], 4, S.heartGeo || S.starGeo, 1.3); if (i % 2) { u.face = 1; u.hopV = .9; } else { u.face = -1; u.hopV = .9; } } });
-          if (was < 18.6 && t >= 18.6) sfx.neigh(); }
-        if (was < 20.0 && t >= 20.0) { hatching = -1; looked++; girl.poseName = null; const zs = S.zus(); if (zs && zs.owner === hugOwner) zs.poseName = null; if (u) { u.lean = 0; } sunTo = sunK = 0; taps = 0; face(0); blanket.visible = false; if (song && song.stop) song.stop();
+        // one girl each side, and only once both are there does the hug begin; it lasts, with hearts, the baby nuzzling each
+        // in turn, and a quiet moment after it before the stars
+        if (u && !u.away && t > 14.6 && (hugAt < 0 || t < hugAt + HUG + 1.0)) { u.busy = true; const zs = S.zus(), L = [u.x - .5, u.z + .05], R = [u.x + .5, u.z + .05];
+          if (was < 14.6 && t >= 14.6) { watch.look = [u.x, u.z + .2]; watch.shot.span = 6.8; }
+          let inL = false; { const dx = L[0] - girl.x, dz = L[1] - girl.z, d = Math.hypot(dx, dz); if (d > .05) { const st = Math.min(d, 1.8 * dt); S.move(girl, dx / d * st, dz / d * st); girl.walking = true; } else { girl.walking = false; inL = true; } girl.face = 1; girl.view = 'side'; }
+          const sis = zs && zs.out && zs.owner === hugOwner; let inR = !sis;
+          if (sis && sisterRun(zs, R[0], R[1], dt, 3.2)) { zs.face = -1; zs.view = 'side'; inR = true; }
+          if (hugAt < 0 && ((inL && inR && t > 15.2) || t > 19.5)) { hugAt = t; sfx.giggle ? sfx.giggle() : sfx.hello(); u.hopV = 1.2; }
+          const k = hugAt < 0 ? -1 : t - hugAt, hug = k >= .2 && k < HUG; girl.poseName = hug ? 'hold' : null; if (sis) zs.poseName = hug && !zs.walking ? 'hold' : null;
+          [.5, 1.6, 2.7, 3.8, 4.9].forEach((at, i) => { if (hugAt >= 0 && was - hugAt < at && k >= at) { S.confetti(u.x + (i % 2 ? .3 : -.3), (u.y || 0) + 1.1, u.z + .1, ['#f4a6c4', '#e98f8f', '#f8c6d8'], 4, S.heartGeo || S.starGeo, 1.3); u.face = i % 2 ? 1 : -1; u.hopV = .9; } });
+          if (hugAt >= 0 && was - hugAt < 3.2 && k >= 3.2) sfx.neigh(); }
+        if (hugAt >= 0 ? was < hugAt + HUG + 1.0 && t >= hugAt + HUG + 1.0 : was < 21 && t >= 21) {   // (no baby to hug: on after a while all the same)
+          hatching = -1; looked++; girl.poseName = null; const zs = S.zus(); if (zs && zs.owner === hugOwner) zs.poseName = null; if (u) { u.lean = 0; } sunTo = sunK = 0; taps = 0; face(0); blanket.visible = false; if (song && song.stop) song.stop();
           const morning = () => { if (u) u.busy = false; setTimeout(() => { S.morning(); sisterHome(S, hugOwner, -1); }, 2500); };
           if (o.after) { S.stopPlay(); o.after(morning); } else { S.stopPlay(); morning(); } } }
     },

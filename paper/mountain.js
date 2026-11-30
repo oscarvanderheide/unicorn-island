@@ -77,23 +77,26 @@ export function summit(S, on, at) {
     const u = S.uni, z = S.zus(), them = [girl, u && !u.away ? u : null, z && z.out ? z : null].filter(Boolean);
     for (const f of them) { f.view = 'back'; f.poseName = null; f.walking = false; } if (u && !u.away) u.strolling = false;
     dustMat.opacity = Math.min(.9, t / 2) * (.7 + Math.sin(time * 2) * .2);
-    { const g = Math.min(1, t / 3) * (t > 17 ? Math.max(0, 1 - (t - 17)) : 1); keepGlow.material.opacity = g * (.8 + Math.sin(time * 3) * .2); keepHalo.material.opacity = g * .18; }
+    keepGlow.material.opacity = keepHalo.material.opacity = 0;   // (no light on the castle: Oscar, 2026-11-30 "dont do that")
     // star by star, a note each, a line running from the last
     big.forEach((b, i) => { const at = 2.4 + i * .5; if (was < at && t >= at) { b.on = 1; sfx.note(NOTES[i]); if (i > 0) lineTo(big[i - 1], b); }
       const want = b.on ? 1 : .18; b.s.material.opacity += (want - b.s.material.opacity) * Math.min(1, dt * 5); b.glow.material.opacity += ((b.on ? .3 + Math.sin(time * 3 + i) * .08 : 0) - b.glow.material.opacity) * Math.min(1, dt * 4); b.g.scale.setScalar(b.on ? 1.2 : 1); });
     // the last line, back to the first star, on a beat and a note of its own (Oscar: one sound made two lines appear, it looked buggy)
     { const at = 2.4 + big.length * .5; if (was < at && t >= at) { lineTo(big[big.length - 1], big[0]); sfx.note(NOTES[0] * 2); } }
+    // everything after the outline waits for it: the last line closes at 2.4 + n * .5 (23 stars: 13.9 s), so mama's drawing
+    // only glows in once the whole outline is there (Oscar, 2026-11-30: it "already appears before the entire outline is drawn")
+    const D = Math.max(0, 2.4 + big.length * .5 + 1.0 - 12.4), T = t - D, wasT = was - D;
     for (const l of lines) { l.t = Math.min(1, l.t + dt * 2.4); l.m.material.opacity = .8; l.m.scale.x = Math.max(.001, l.L * l.t); l.m.position.set(l.a.x + Math.cos(l.m.rotation.z) * l.L * l.t / 2, l.a.y + Math.sin(l.m.rotation.z) * l.L * l.t / 2, .01); }
-    alive.material.opacity = t > 12.4 ? Math.min(.36, (t - 12.4) / 2.5) : 0;   // (and then it is plainly a unicorn)
-    if (u && !u.away) [13.4, 14.3].forEach((at, i) => { if (was < at && t >= at) { u.hopV = 2.2 + i * .5; sfx.neigh(); } });   // her baby sees her mama, and hops
+    alive.material.opacity = T > 12.4 ? Math.min(.36, (T - 12.4) / 2.5) : 0;   // (and then it is plainly a unicorn)
+    if (u && !u.away) [13.4, 14.3].forEach((at, i) => { if (wasT < at && T >= at) { u.hopV = 2.2 + i * .5; sfx.neigh(); } });   // her baby sees her mama, and hops
     // the star at her horn twinkles harder and harder ...
     const hornStar = big[0];
-    if (t > 15.6 && t < 17.4) { const k = (t - 15.6) / 1.8; hornStar.g.scale.setScalar(1.2 + k * .9 + Math.sin(time * 18) * .2 * k); if (Math.floor(t * 4) !== Math.floor(was * 4)) sfx.note(NOTES[0] * (1 + k)); }
+    if (T > 15.6 && T < 17.4) { const k = (T - 15.6) / 1.8; hornStar.g.scale.setScalar(1.2 + k * .9 + Math.sin(time * 18) * .2 * k); if (Math.floor(T * 4) !== Math.floor(wasT * 4)) sfx.note(NOTES[0] * (1 + k)); }
     // ... comes loose, and shoots away up over our heads
-    if (was < 17.4 && t >= 17.4) { hornStar.g.visible = false; const p = hornStar.g.getWorldPosition(new THREE.Vector3()); sfx.whoosh(); sfx.chime();
+    if (wasT < 17.4 && T >= 17.4) { hornStar.g.visible = false; const p = hornStar.g.getWorldPosition(new THREE.Vector3()); sfx.whoosh(); sfx.chime();
       comet = { t: 0, pts: [[p.x, p.y, p.z], [p.x - dir[0] * 3, p.y + 1.5, p.z - dir[1] * 3], [wx - dir[0] * 9, ay + 9, wz - dir[1] * 9]], secs: 1.1 }; head.visible = true; }
     // a cut: we turn round, south, over the meadow to where the beach lies; the star falls out of the sky and comes down far off, past the gap
-    if (was < 18.8 && t >= 18.8) { const d = south, yaw = Math.atan2(-d[0], -d[1]); look.shot.yaw = yaw; look.shot.ly = .3; look.shot.span = 15; look.shot.rise = .14; look.look = [wx + d[0] * 3.5, wz + d[1] * 3.5]; S.cut(); place(d);
+    if (wasT < 18.8 && T >= 18.8) { const d = south, yaw = Math.atan2(-d[0], -d[1]); look.shot.yaw = yaw; look.shot.ly = .3; look.shot.span = 15; look.shot.rise = .14; look.look = [wx + d[0] * 3.5, wz + d[1] * 3.5]; S.cut(); place(d);
       const far = [bx, .6, bz]; comet = { t: 0, pts: [[wx + d[0] * 1 - d[1] * 3, ay + 9, wz + d[1] * 1 + d[0] * 3], [wx + d[0] * 9, ay + 5, wz + d[1] * 9], [wx + d[0] * 20, ay + 1.6, wz + d[1] * 20], far], secs: 2.6, land: far }; trail.length = 0; head.visible = true; sfx.whoosh(); }
     if (comet) { comet.t += dt; const k = Math.min(1, comet.t / comet.secs), q = along(comet.pts, k);
       head.position.set(...q); head.rotation.y = look.shot.yaw; head.material.opacity = 1; head.scale.setScalar(1 + Math.sin(time * 20) * .15);
@@ -103,9 +106,11 @@ export function summit(S, on, at) {
       if (k >= 1) { if (comet.land) { landGlow.visible = true; landGlow.position.set(...comet.land); landGlow.userData.t = 0; sfx.chime(); } head.visible = false; tail.forEach(m => { m.visible = false; }); comet = null; } }
     if (landGlow.visible) { const g = landGlow.userData.t = (landGlow.userData.t || 0) + dt; landGlow.scale.setScalar(.3 + g * .5); landGlow.material.opacity = Math.max(0, .85 - g * .35) * (.8 + Math.sin(time * 6) * .2); }
     // there! the baby whinnies and hops that way, and the girls with her
-    if (u && !u.away) [21.8, 22.6, 23.4].forEach((at, i) => { if (was < at && t >= at) { u.hopV = 2.6; if (i !== 1) sfx.neigh(); } });
-    if (was < 22.2 && t >= 22.2) { girl.hopV = 2; if (z && z.out) z.hopV = 2.2; }
-    if (t > 25.2) done();
+    if (u && !u.away) [21.8, 22.6, 23.4].forEach((at, i) => { if (wasT < at && T >= at) { u.hopV = 2.6; if (i !== 1) sfx.neigh(); } });
+    if (wasT < 22.2 && T >= 22.2) { girl.hopV = 2; if (z && z.out) z.hopV = 2.2; }
+    // and morning comes, as the film closes (Oscar, 2026-11-30: "after this movie thingy make it day again automatically")
+    if (wasT < 24.2 && T >= 24.2) S.morning();
+    if (T > 26.4) done();
   } };
 }
 
