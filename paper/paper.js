@@ -1903,7 +1903,7 @@ window.__p = {
   ground: (x, z) => { const fl = floorAt(x, z); return fl ? { h: fl.h, set: fl.set.name, swim: fl.swim } : null; },
   storyPoints: () => STORY_POINTS.flatMap(p => p[1].map(q => q[0])), story: name => { const q = STORY_POINTS.flatMap(p => p[1]).find(q => q[0] === name); if (q) goToPoint(...q); return !!q; },   // (the ?test story points, for the tests)
   hatched: () => { quest.stage = 'baby'; uni.away = false; uni.x = girl.x - 1; uni.z = girl.z + .3; uni.y = heightAt(uni.x, uni.z) ?? 0; },   // (for tests: as if the egg had hatched here)
-  hint: () => ({ next: nextHint(), shown: hintsShown, last: hintLast, on: hintLast ? hintBubbles[hintLast].on() : false }),
+  hint: show => (show && houseHint(uni, null, 1), { next: nextHint(), shown: hintsShown, last: hintLast, on: hintLast ? hintBubbles[hintLast].on() : false }),   // (`show`: as if the cat were asked, the bubble over the baby)
   gear: o => { Object.assign(gear, o || {}); delete gear.grown; uni.become(uniSpec()); showCoins(); return { ...gear }; },   // (for tests)
   fallen: () => fallen.map(o => ({ kind: o.kind, mode: o.mode, at: [o.x, o.z], y: o.y })),
   drop(kind) { const t = set.trees.slice().sort((a, b) => Math.hypot(a.x + set.ox - girl.x, a.z + set.oz - girl.z) - Math.hypot(b.x + set.ox - girl.x, b.z + set.oz - girl.z))[0]; const p = new THREE.Vector3(); t.g.getWorldPosition(p); dropFrom(kind, p, p.y + t.top, t.kind); },

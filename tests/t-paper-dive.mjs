@@ -71,7 +71,7 @@ export default async function (t) {
   }
   if (!only || only === 'hint') {
     await point('The beach: the red cross (the snorkel)');
-    const want = async (gear, k, name) => { await t.ev(`__p.gear(${JSON.stringify(gear)})`); await t.sleep(300); await t.ev(`__p.tap('unicorn')`); await t.sleep(700); const h = await t.ev('__p.hint()'); ok(h.last === k && h.on, 'a tap on the baby: she thinks of ' + name + ' (' + h.last + ')'); await t.shot(`tmp-shots/dv-h-${k}-land.png`); await t.sleep(2800); };
+    const want = async (gear, k, name) => { await t.ev(`__p.gear(${JSON.stringify(gear)})`); await t.sleep(300); await t.ev('__p.hint(true)'); await t.sleep(700); const h = await t.ev('__p.hint()'); ok(h.last === k && h.on, 'the crystal ball shows ' + name + ' (' + h.last + ')'); await t.shot(`tmp-shots/dv-h-${k}-land.png`); await t.sleep(2800); };
     await want({ snorkel: false }, 'schat', 'the treasure');
     await want({ snorkel: true, oars: false }, 'roeispanen', 'the oars under the waves');
     await want({ oars: true, island: false }, 'boot', 'the boat');

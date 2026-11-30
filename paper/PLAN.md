@@ -364,8 +364,9 @@ proposed secrets for the waterfall cave lame, and asked for a side view when div
   the surface to be back at the beach. Now the boat goes.
 - **The owl's feather** comes at night (`owlHoots` in `feathers.js`): by day she thinks of the moon and the sky button
   wiggles; at night the girl hoots back to her three times.
-- **The baby knows what is next**: a tap on her and she thinks of it (`babyHint` in `paper.js`): the treasure, the oars,
-  the boat, the missing bird, the witch, the castle.
+- **What is next** (changed 2026-11-30, Oscar: the baby's hint at every tap was "too easy"): the fortune-teller cat in her
+  purple hut in the village (`fortune.js`, `set-kat.js`) shows it in her crystal ball: the egg, the night, the treasure, the
+  oars, the boat, the missing bird, the witch, the castle (`houseHint` in `paper.js`). A tap on the baby gives no hint.
 - **The waterfall cave** keeps its crystals; its chest gives coins. Its secret is still to be picked.
 - So the chain is now: **dream -> egg cave -> witch's potion (pumpkin) -> the meadow: the sun to bed, the hatching -> the
   baby leaps the gap -> the beach: the treasure (snorkel) -> the dive (oars) -> the boat and the rings -> the candy island
@@ -399,13 +400,21 @@ story but jsut in general". Of the proposals, the three picks were built (none t
 - **The meadow's sleeping giant** (`giant.js`), lying in the grass on the south shore: hat fallen off, white beard, a mossy
   jumper with flowers on his belly, a big toe out of a hole in his boot. He breathes; close by he snores and a Z floats up.
   Nose: a twitch, a twitch, ATCHOO, petals everywhere and everybody near jumps. Belly: it rumbles and a little blue bird pops
-  out of his beard for a loop. Toes: his toe wiggles and he giggles. He never wakes.
+  out of his beard for a loop. Toes: his toe wiggles and he giggles. He never wakes. (2026-11-30: a tap on his belly now
+  has her climb up and bounce on it four times first, a tap while she bounces one more; he lies flat, no turning after the
+  camera; moved in so his hat is on the grass. The bounce is a fixed little film, not the trampoline's timed bounce.)
 - **Captain Ko** (`captain.js`) on his little ship stuck tilted in the sand north of the lighthouse path. A tap on him: his
   brass horn, a wave of his hat and a laugh, a look through his telescope. The wheel spins and the ship rocks; the cannon
   goes boom in confetti.
 - **The giant gummy bear** (`gummy.js`) in a pond of lemonade in the candy island's south, lemon slices floating. A tap: he
   jiggles. The bowl of sweets beside the pond: she takes one, gives it to him, he gobbles it and turns its colour (red,
-  green, yellow, rainbow). His head: she climbs up and slides down his tummy into the lemonade.
+  green, yellow, rainbow). His head: she climbs up and slides down his tummy into the lemonade. (2026-11-30: moved to the
+  south-east, out from in front of the new painting corner; the bowl is a paper card of paper gummies.)
+- **The painting corner** on the candy island (2026-11-30, `wonders.js` paint): a sheet of paper taped to the ground, red,
+  yellow and blue paint at one side, water at the other. Long trails; red, yellow and blue mix (blue over yellow: green);
+  the water washes her feet clean.
+- **Feet on the paper** (2026-11-30): figures stand on the flat card drawn under them (`topAt` in `paper.js`), so paths,
+  planks and steps no longer swallow their feet. Only cards made with `slab()` count: logs or boxes used as a floor do not.
 - Test: `tests/t-paper-characters.mjs` (`ONLY=giant|captain|gummy`). Not heard by ear: the snore, sneeze, foghorn, cannon.
 
 ## The island rises under the boat (Oscar, 2026-11-28)
