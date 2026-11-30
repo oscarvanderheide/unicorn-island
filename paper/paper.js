@@ -24,6 +24,7 @@ import kasteel from './set-kasteel.js';
 import grot from './set-grot.js';
 import hol from './set-hol.js';
 import winkel from './set-winkel.js';
+import kat from './set-kat.js';
 import kasteelzaal from './set-kasteelzaal.js';
 import kasteeltoren from './set-kasteeltoren.js';
 import schatkamer from './set-schatkamer.js';
@@ -43,7 +44,7 @@ import { openMirror } from './mirrorui.js';
 import { tick as sisterTick, attach as sisterAttach } from './sister.js';
 import { PRICES } from './props.js';
 import { ORIGIN, WORLDS, SPREAD } from './lands.js';
-const SETS = { eiland, dorp, bos, huis, wei, strand, regenboog, kasteel, grot, hol, winkel, boomhut, blokhut, kasteelzaal, kasteeltoren, schatkamer, kasteeltrap, kasteelpuzzel1, kasteelpuzzel2, kasteelpuzzel3, sneeuw, duik, kersthuis };
+const SETS = { eiland, dorp, bos, huis, wei, strand, regenboog, kasteel, grot, hol, winkel, kat, boomhut, blokhut, kasteelzaal, kasteeltoren, schatkamer, kasteeltrap, kasteelpuzzel1, kasteelpuzzel2, kasteelpuzzel3, sneeuw, duik, kersthuis };
 
 // switches in the address, for measuring on a phone what costs what: ?fps shows a readout; ?shadows=0, ?dof=0 (no soft focus),
 // ?post=0 (no lens and film pass at all), ?dpr=1 (pixels per point; default the screen's, at most 2), ?bake=0 (every piece drawn on its own). Also ?who=fenna and ?wear=kroon,ballon.
@@ -299,6 +300,7 @@ function buildSet(def) {
     // stands at its `stand`. S.through(name) takes her through at once (a tap on the house)
     door: (name, zone, stand, dir, any = false, arrive = null, y = null, ok = null) => { s.doors.push({ name, zone: [zone[0] + ox, zone[1] + oz, zone[2] + ox, zone[3] + oz], stand: W(stand), dir, any, arrive, y, ok }); },   // (`y`: only at that height: the top of the spiral stair)   // (`arrive`: what happens when she comes out of this door: the treehouse puts her on its ladder)   // (`any`: being in the zone is enough, whichever way she came: a way in through water)
     through: name => { const d = s.doors.find(q => q.name === name); if (d) goThrough(d); },
+    hint: (fig, up, side) => houseHint(fig, up, side),   // the fortune-teller's crystal ball (set-kat.js)
     cut: () => { camCut = true; },
     dip: (then, secs = .7) => dip(then, secs),   // the picture dips to dark over `secs`, `then` runs in the dark (and the camera jumps there), and it comes back over `secs`
     fadeIn: (secs = .8) => dip(null, secs, true),   // (from dark at once: a door's swap that should come up slowly)
@@ -784,7 +786,7 @@ const offers = [];   // what she is holding that can be given: each is asked whe
 function give(f) { for (const o of offers) { const kind = o(f); if (kind) { if (f.onGift) f.onGift(kind); return kind; } } return null; }
 function tapFigure(f) {
   if (f !== girl && !f.thing && give(f)) return;   // (what she holds is given to the living only: not to the kite, the can or a basket)
-  if (f === uni) { uni.hopV = 3; sfx.neigh(); confetti(uni.x, .9, uni.z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 12, starGeo, 2.4); babyHint(); }   // (and she thinks of what is next)
+  if (f === uni) { uni.hopV = 3; sfx.neigh(); confetti(uni.x, .9, uni.z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 12, starGeo, 2.4); }   // (no hint any more: the cat in the village has those, set-kat.js)
   else if (f === girl) { if (inHand && !playing) { const d = inHand.drop; inHand = null; d(); return; } girl.hopV = 3.2; sfx.hop(); }   // (holding something: a tap on her puts it down)
   else if (f.onTap) f.onTap();
 }
@@ -1016,16 +1018,20 @@ const BIRDS = ['uil', 'meeuw', 'papegaai'];   // (the parrot's, not the peacock'
    next step, she thinks of it in a bubble: the treasure on the beach (the snorkel), the oars under the waves, the boat,
    the bird whose feather is still missing, the witch (to brew the wings), the castle. Made once here: she goes everywhere */
 const hintS = { figure: (name, spec) => makeFigure(name, spec), sfx };
-const HINTS = { schat: THOUGHTS.schat, roeispanen: THOUGHTS.roeispanen, boot: THOUGHTS.boot, uil: ANIMALS.uil, meeuw: ANIMALS2.meeuw, papegaai: ANIMALS2.papegaai, heks: STORYCARDS.heks, kasteel: THOUGHTS.kasteel };
+const HINTS = { ei: EGG, nacht: THOUGHTS.nacht, schat: THOUGHTS.schat, roeispanen: THOUGHTS.roeispanen, boot: THOUGHTS.boot, uil: ANIMALS.uil, meeuw: ANIMALS2.meeuw, papegaai: ANIMALS2.papegaai, heks: STORYCARDS.heks, kasteel: THOUGHTS.kasteel };
 const hintBubbles = Object.fromEntries(Object.entries(HINTS).map(([k, spec]) => [k, bubbleOver(hintS, 'babydenkt-' + k, spec, k === 'heks' ? 2 : 0, 1.35)]));
 let hintsShown = 0, hintLast = null;
 function nextHint() {
-  if (!hatched() || uni.away) return null;
+  if (quest.stage === 'dream' || quest.stage === 'zoek') return 'ei';   // (before the egg hatches: find it; then the night, when it hatches)
+  if (quest.stage === 'ei') return 'nacht';
+  if (!hatched()) return null;
   if (!gear.snorkel) return 'schat'; if (!gear.oars) return 'roeispanen'; if (!gear.island) return 'boot';
   if (!gear.wings) return ['meeuw', 'papegaai', 'uil'].find(b => !gear.feathers.includes(b)) || 'heks';   // (in the order she meets them)
   return 'kasteel';
 }
-function babyHint() { const k = nextHint(); if (!k) return; for (const b of Object.values(hintBubbles)) b.hide(); hintBubbles[k].show(3.2, uni, null, uni.face < 0 ? -1 : 1); hintsShown++; hintLast = k; }
+/** the fortune-teller cat's crystal ball (set-kat.js): what is next comes up in a bubble over `fig` (Oscar: the baby's hint at
+ *  every tap was too easy; now she has to go back to the village for it). Gives the hint's name */
+function houseHint(fig, up, side = 1) { const k = nextHint(); if (!k) return null; for (const b of Object.values(hintBubbles)) b.hide(); hintBubbles[k].show(4.5, fig, up, side); hintsShown++; hintLast = k; return k; }
 function stepHints(dt) { for (const b of Object.values(hintBubbles)) b.step(dt); }
 const feathers = {
   wants: bird => hatched() && !gear.wings && !gear.feathers.includes(bird) && !fallen.some(o => o.kind === 'veer-' + bird && !o.gone),
@@ -1042,7 +1048,7 @@ function giveWings() {
    camera wide and following, big paper wings beating. In the air a tap anywhere is only where to fly (no toys, no doors),
    over the water too, over the islands only. The same button lands: straight down where there is ground to stand on, or
    first to the nearest such ground. While flying it is the only button (Oscar, in the pixel game: one button to land) */
-const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 }, ALT = 3.6, OUTSIDE = new Set(['huis', 'hol', 'grot', 'winkel', 'boomhut', 'blokhut', 'kasteelzaal', 'kasteeltoren', 'schatkamer', 'kasteeltrap', 'kasteelpuzzel1', 'kasteelpuzzel2', 'kasteelpuzzel3', 'duik', 'kersthuis']);
+const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 }, ALT = 3.6, OUTSIDE = new Set(['huis', 'hol', 'grot', 'winkel', 'kat', 'boomhut', 'blokhut', 'kasteelzaal', 'kasteeltoren', 'schatkamer', 'kasteeltrap', 'kasteelpuzzel1', 'kasteelpuzzel2', 'kasteelpuzzel3', 'duik', 'kersthuis']);
 const flyBtn = document.getElementById('fly'); if (flyBtn) flyBtn.style.backgroundImage = `url(${wingIcon().toDataURL()})`;
 function bounds() { let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9; for (const s of sets) if (!OUTSIDE.has(s.name) && s.box) { x0 = Math.min(x0, s.box[0]); z0 = Math.min(z0, s.box[1]); x1 = Math.max(x1, s.box[2]); z1 = Math.max(z1, s.box[3]); } return [x0 - 4, z0 - 4, x1 + 4, z1 + 4]; }
 const landable = (x, z) => { const fl = floorAt(x, z); return !!fl && !fl.swim && !OUTSIDE.has(fl.set.name) && free(x, z, fl.h); };
@@ -1768,7 +1774,7 @@ function frame(now) {
       if (wet !== !!f.swimming) { sfx.splash(); confetti(f.x, f.y + .15, f.z + .1, ['#8fc3cc', '#f6efe2', '#7fbcc0'], wet ? 18 : 10, undefined, wet ? 2.8 : 2.2); f.hopV = wet ? 3.6 : 2.6; }   // in she jumps with a big splash; out again with a little hop
       f.swimming = wet;
     }
-    f.y += (ground - f.y) * Math.min(1, dt * 14);
+    f.y += (ground - f.y) * Math.min(1, dt * (ground > f.y ? 40 : 14)); if (ground > f.y + .05 && !f.floatY) f.y = ground - .05;   // (up a step at once, or her feet are in it while she climbs; down softly)
     if (f.hopV || f.hop > 0) { f.hop += f.hopV * dt; f.hopV -= 14 * dt; if (f.hop <= 0) { f.hop = 0; f.hopV = 0; } }
     if (f.dive > 0) f.dive = Math.max(0, f.dive - dt);
     const cyc = f.cyc;

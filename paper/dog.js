@@ -41,7 +41,7 @@ export function ball(S, x, y, z, color = '#e98f8f', name = 'bal', spec = null) {
 }
 
 /** the village's rooms: the dog comes in with her and stays by her there (in the shop it used to run off after the door outside, far off in the corner, and pop back) */
-const INDOORS = new Set(['huis', 'winkel']);
+const INDOORS = new Set(['huis', 'winkel', 'kat']);
 
 export function dog(S, x, z, theBall = null) {
   const { girl, sfx } = S, f = S.figure('hond', ANIMALS.hond), [hx, hz] = S.at([x, z]);

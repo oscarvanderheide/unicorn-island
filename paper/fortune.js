@@ -1,0 +1,79 @@
+// The fortune-teller cat (Oscar, 2026-11-30: the baby gave a hint at every tap, "too easy"; instead "a small house that you
+// can enter" on the starting island, with "a fun character" who gives hints, "so you really have to go back to the starting
+// island to get the hints", like the telephone booths in Link's Awakening). In the village, on the lawn south of the
+// playground, stands a little six-sided hut of purple card with a pointed roof and a golden star on top. Inside sits a
+// ginger cat in a starry robe and a headscarf behind a round table with a crystal ball.
+//   the cat, the ball   a tap: she comes to the table; the cat lifts her paws over the ball, it glows and sparkles, and a
+//                       picture of what is next comes up out of it (the same pictures the baby used to think of, and before
+//                       the egg hatches: the egg, then the night). Then the cat purrs.
+// The room is set-kat.js; the hint itself is the stage's (paper.js S.hint).
+import { THREE, paper, card, edgeMat } from './kit.js';
+import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
+
+const FUR = '#F0A35E', FUR2 = '#D9824A', MUZZLE = '#FBF3E6', PINK = '#F4A6C4', ROBE = '#6E58A8', ROBE2 = '#5A4790', SCARF = '#C0577A', GOLD = '#F2C65C', DARK = '#33262E';
+const star = (cx, cy, r, n = 5) => P([...Array(n * 2)].map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r * .45 : r; return [cx + Math.cos(a) * q, cy + Math.sin(a) * q]; }));
+const arc = (cx, cy, r, a0, a1, n = 8) => [...Array(n + 1)].map((_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; });
+
+/** frames: 0 waiting (eyes open, paws on the table), 1 the magic (paws up over the ball, eyes shut), 2 a purr (happy eyes) */
+export const KAT = { w: 260, h: 330, frames: 3, size: 1.55, draw(g, f) {
+  // her tail, curling up behind
+  piece(g, FUR, U(C(206, 318, 238, 270, 13, 11), C(238, 270, 236, 226, 11, 10)));
+  ink(g, FUR2, C(237, 246, 236, 232, 9, 8));
+  // the robe: deep purple with golden stars
+  piece(g, ROBE, SM([[40, 330], [62, 236], [96, 194], [130, 186], [164, 194], [198, 236], [220, 330]]));
+  for (const [x, y, r] of [[78, 290, 9], [122, 256, 7], [170, 300, 10], [190, 246, 6], [104, 318, 6], [150, 226, 5]]) ink(g, GOLD, star(x, y, r));
+  // arms: down to the table, or up over the ball
+  if (f === 1) { piece(g, ROBE2, U(C(92, 214, 60, 150, 18, 15), C(168, 214, 200, 150, 18, 15))); piece(g, FUR, E(58, 140, 17, 15), .6); piece(g, FUR, E(202, 140, 17, 15), .6);
+    for (const x of [50, 58, 66]) ink(g, MUZZLE, E(x, 130, 3.4, 3)); for (const x of [194, 202, 210]) ink(g, MUZZLE, E(x, 130, 3.4, 3)); }
+  else { piece(g, ROBE2, U(C(92, 214, 100, 262, 18, 15), C(168, 214, 160, 262, 18, 15))); piece(g, FUR, E(100, 270, 17, 13), .6); piece(g, FUR, E(160, 270, 17, 13), .6); }
+  // ears, poking out of the headscarf
+  for (const s of [-1, 1]) { piece(g, FUR, P([[130 + s * 52, 98], [130 + s * 46, 34], [130 + s * 14, 74]])); ink(g, PINK, P([[130 + s * 44, 86], [130 + s * 42, 48], [130 + s * 22, 74]])); }
+  // the head
+  piece(g, FUR, E(130, 124, 64, 56));
+  for (const s of [-1, 1]) ink(g, FUR2, P([[130 + s * 60, 126], [130 + s * 44, 122], [130 + s * 60, 134]]));   // stripes on her cheeks
+  // the headscarf, knotted at the side, a star brooch on it
+  piece(g, SCARF, SM([[70, 106], [80, 76], [130, 62], [180, 76], [190, 106], [130, 92]]), .5);
+  piece(g, SCARF, U(E(194, 100, 12, 9), C(196, 104, 214, 130, 6, 4)), .4);
+  for (const [x, y] of [[100, 84], [130, 76], [160, 84]]) ink(g, '#E98FAE', E(x, y, 4, 4));
+  piece(g, GOLD, star(130, 84, 11), .4);
+  // the face
+  piece(g, MUZZLE, U(E(116, 146, 20, 15), E(144, 146, 20, 15)), .2);
+  ink(g, 'rgba(240,120,140,.35)', E(86, 140, 11, 7)); ink(g, 'rgba(240,120,140,.35)', E(174, 140, 11, 7));
+  if (f === 1) { line(g, DARK, 3.4, arc(106, 120, 9, .15 * Math.PI, .85 * Math.PI, 6)); line(g, DARK, 3.4, arc(154, 120, 9, .15 * Math.PI, .85 * Math.PI, 6)); }
+  else if (f === 2) { line(g, DARK, 3.4, arc(106, 126, 9, 1.15 * Math.PI, 1.85 * Math.PI, 6)); line(g, DARK, 3.4, arc(154, 126, 9, 1.15 * Math.PI, 1.85 * Math.PI, 6)); }
+  else { for (const x of [106, 154]) { ink(g, '#5E8A4A', E(x, 120, 10, 12)); ink(g, DARK, E(x, 121, 4.5, 9)); ink(g, '#fff', E(x + 3, 115, 2.6, 2.6)); } }
+  ink(g, PINK, P([[122, 136], [138, 136], [130, 145]]));
+  if (f === 1) ink(g, '#8A3D4C', E(130, 156, 5, 6));
+  else line(g, DARK, 2.4, [[118, 152], [124, 156], [130, 151], [136, 156], [142, 152]]);
+  for (const s of [-1, 1]) for (const dy of [-5, 4]) line(g, '#BCA58E', 1.8, [[130 + s * 30, 148 + dy * .4], [130 + s * 62, 144 + dy * 1.6]]);
+} };
+
+/** the hut outside, in the village: six panels of purple card, a pointed roof, a star on top, an arched door that opens when
+ *  she comes near. Walking into the door, or a tap on the hut, takes her in (S.door 'kat') */
+export function hut(S, x, y, z) {
+  const { girl, sfx } = S, g = new THREE.Group(); g.position.set(x, y, z); S.root.add(g);
+  const R = .85, A = R * Math.cos(Math.PI / 6), HW = 1.45, wall = paper('#8E78C8'), wall2 = paper('#7D67B8'), trim = paper('#FBF5EA');
+  const door = [[-.22, .02], [.22, .02], ...arc(0, .82, .22, 0, Math.PI, 10).slice(1, -1), [-.22, .82]].reverse();
+  const starWin = [...Array(10)].map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? .08 : .18; return [Math.cos(a) * q, .95 + Math.sin(a) * q]; }).reverse();
+  for (let i = 0; i < 6; i++) { const th = i * Math.PI / 3, front = i === 0, side = i === 1 || i === 5;
+    const pts = [[-R / 2 - .005, 0], [R / 2 + .005, 0], [R / 2 + .005, HW], [-R / 2 - .005, HW]], p = card(pts, .05, i % 2 ? wall2 : wall, edgeMat, front ? [door] : side ? [starWin] : []);
+    p.position.set(Math.sin(th) * A, 0, Math.cos(th) * A); p.rotation.y = th; g.add(p);
+    if (side) { const glow = new THREE.Mesh(new THREE.PlaneGeometry(.4, .4), new THREE.MeshStandardMaterial({ color: '#3b3a45', emissive: '#ffcf7a', emissiveIntensity: .7 })); glow.position.set(Math.sin(th) * (A - .06), .95, Math.cos(th) * (A - .06)); glow.rotation.y = th; g.add(glow); } }
+  // the roof: a six-sided point, a golden star at its tip
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(R + .22, 1.15, 6), paper('#4F3F86')); roof.rotation.y = Math.PI / 6 + Math.PI / 6; roof.position.y = HW + .57; roof.castShadow = true; g.add(roof);
+  const top = card([...Array(10)].map((_, i) => { const a = Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? .09 : .2; return [Math.cos(a) * q, Math.sin(a) * q]; }), .04, paper(GOLD)); top.position.y = HW + 1.32; g.add(top);
+  // a little crescent moon over the door, and a doorstep
+  const moon = card([...arc(0, 0, .13, -Math.PI / 2, Math.PI / 2, 10), ...arc(.05, 0, .1, Math.PI / 2, -Math.PI / 2, 10)], .03, paper(GOLD)); moon.position.set(0, 1.28, A + .04); g.add(moon);
+  { const st = new THREE.Mesh(new THREE.BoxGeometry(.62, .06, .3), paper('#d9c6a2')); st.position.set(0, .03, A + .14); st.receiveShadow = true; g.add(st); }
+  // the door: rose red, with a round window and a golden knob; it swings in
+  const dGroup = new THREE.Group(); dGroup.position.set(-.22, 0, A - .01); dGroup.userData.live = true; g.add(dGroup);
+  dGroup.add(card([[0, .02], [.44, .02], ...arc(.22, .82, .22, 0, Math.PI, 10).slice(1, -1), [0, .82]], .04, paper(SCARF), edgeMat));
+  { const k = new THREE.Mesh(new THREE.SphereGeometry(.03, 8, 6), paper('#e2b04a')); k.position.set(.36, .5, .04); dGroup.add(k); const w = card(arc(0, 0, .07, 0, Math.PI * 2, 14), .02, trim); w.position.set(.22, .82, .03); dGroup.add(w); }
+  S.solid({ x, z, r: R + .05 });
+  S.door('kat', [x - .3, z + A + .05, x + .3, z + A + .4], [x, z + A + .95], [0, -1]);
+  const [sx, sz] = S.at([x, z + A + .3]); let open = 0, want = 0, visits = 0;
+  const enter = () => { if (S.playing()) return; S.walkThen(sx, sz + .35, () => { visits++; S.through('kat'); }, .5); };
+  S.tap(g, enter, 'kathuis');
+  return { state: () => ({ door: want, visits }), places: { front: S.at([x, z + A + .95]) },
+    step({ dt }) { const near = Math.hypot(girl.x - sx, girl.z - sz) < 1.3 ? 1 : 0; if (near !== want) { want = near; sfx.door(near); } open += (want - open) * Math.min(1, dt * 6); dGroup.rotation.y = open * 1.5; } };
+}

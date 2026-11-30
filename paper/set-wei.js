@@ -53,7 +53,7 @@ export default {
     // stone steps up its east side, tier by tier, to the top, where she looks up at the stars (mountain.js)
     for (const [x0, z0, x1, z1, h, base] of [[29.25, -5.9, 30.15, -5.2, .3, 0], [29.25, -6.6, 30.15, -5.9, .6, 0], [29.25, -7.3, 30.15, -6.6, .9, 0], [29.25, -8.0, 30.15, -7.3, 1.2, 0], [28.4, -8.1, 29.4, -7.2, 1.5, 0],
       [27.85, -8.25, 28.4, -7.35, 1.8, 1.5], [27.45, -8.25, 27.85, -7.35, 2.1, 1.5], [26.95, -8.4, 27.2, -7.6, 2.6, 2.4], [26.65, -8.4, 26.95, -7.6, 2.85, 2.4]]) {
-      const b = [x0, z0, x1, z1]; root.add(slab(rect(...b), h, h - base + .02, P('rock2'), P('rock'))); stairs.push({ b, h }); }
+      const b = [x0, z0, x1, z1]; root.add(slab(rect(...b), h, h - base + .02, P('rock2'), P('rock'))); stairs.push({ b: x0 === 29.25 ? [x0 + .3, z0, x1, z1] : b, h }); }   // (she walks up the middle of the first flight, not along the cliff's side where its ledge hid her feet)
     root.add(slab(POOL, H_GRASS + .02, .02, P('water'), whiteEdge));
     const fallZ = (() => { let z = -7.6; for (const x of [22.3, 22.9, 23.5, 24.1, 24.7]) for (let v = -7.6; v < -4; v += .01) if (inPoly(CLIFF, x, v)) z = Math.max(z, v); return z; })();   // (in front of the cliff all along its width: where the cliff bulged, it covered a corner of the water)
     const fall = [0, 1, 2].map(ph => { const g = new THREE.Group(); g.userData.live = true; g.visible = ph === 0; g.position.set(23.5, 0, fallZ + .04); root.add(g);
