@@ -135,7 +135,10 @@ export default {
     const live = { egel: hedgehog(S, nx + .3, nz + .2), uil: owl(S, rx - 2.3, rz + .45, 1.1), eekhoorn: squirrel(S, tx - .8, tz + .6, 1.4, 'eekhoorn', [tx, tz - .15, .5]),
       // more of the forest's own (Oscar: deer, boar, squirrels): a shy fawn that grazes in the orchard, a row of boar piglets rooting in the west, two more squirrels
       hert: deer(S, [[ox - .4, oz + .2], [ox + 2.6, oz - 2.4], [ox - 3.4, oz - 2.2]]), zwijn: boars(S, nx + 5.2, nz + 2.6), eekhoorn2: squirrel(S, ax + 3.0, az - .3, 1.3, 'eekhoorn2', [ax + 2.5, az - .5, .1]), eekhoorn3: squirrel(S, ox + 4.6, oz + 2.8, 1.2, 'eekhoorn3', [ox + 5.1, oz + 2.6, .1]) };
-    const hoots = owlHoots(S, live.uil);   // her feather for the wings comes at night, when the girl hoots back to her (feathers.js)
+    // her feather at night: she leads the way with hoots, branch by branch, to her nest by the big oak; the lantern finds
+    // fireflies by the beech, glowing toadstools by the orchard and a fox's eyes on the way to the oak (feathers.js)
+    const hoots = owlHoots(S, live.uil, { way: [[CR[0] + 1.0, CR[1] - 1.2, 2.1], [ox + .9, oz - .9, 1.7], [tx + 1.8, tz + 1.3, .95]],
+      sights: [[CR[0] - .6, CR[1] + .9, 'vuurvliegjes'], [ox - 1.0, oz + .8, 'paddenstoelen'], [(ox + tx) / 2, (oz + tz) / 2 - 1.2, 'vos']] });   // her feather for the wings comes at night, when the girl hoots back to her (feathers.js)
     befriend(S, live.hert, { byTap: false, isFriend: (st => () => st().mode === 'friend')(live.hert.state), own: false, speed: 2.4, gap: 1.4 });   // the forest's companion: the fawn, once it has come to her (she waits quietly), comes along (companion.js)
     // the picnic in the clearing: she sits down and the hedgehog and the squirrel come and sit with her (picnic.js); butterflies about
     // the witch's house in her own corner (laid above, before the trees: Oscar, "she needs her own little house")

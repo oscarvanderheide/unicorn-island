@@ -26,6 +26,7 @@ import { gullSteals } from './feathers.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { captain } from './captain.js';
 import { oarCarry } from './oarcarry.js';
+import { gullChick } from './gullchick.js';
 import { card } from './kit.js';
 
 const H_SAND = -.32, H_DUNE = 0, H_ROCK = -.02, DECK = -.12;
@@ -76,7 +77,8 @@ export default {
     stepping([[3.4, .7], [4.8, .5], [6.2, .2], [8.6, .1], [10.0, .0], [11.4, -.05], [12.8, -.05], [14.0, 0]], 557);                                                   // east, to the bridge to the rainbow island (set-regenboog.js)                                                                                  // to the sandcastle
 
     /* ---------------- things ---------------- */
-    const light = lighthouse(S, 11.5, H_ROCK, -3.6), castle = sandcastle(S, -3.4, H_SAND, 3.2), bunch = bouquet(S);
+    const chick = gullChick(S, 11.5, H_ROCK, -3.6);   // the gull's chick on the lighthouse's gallery, that won't fly till she lifts it into a gust (gullchick.js)
+    const light = lighthouse(S, 11.5, H_ROCK, -3.6, () => chick.up()), castle = sandcastle(S, -3.4, H_SAND, 3.2), bunch = bouquet(S);
     const palms = [[-12.2, -1.2, 1], [-10.6, 2.4, 2], [-4.2, -6.6, 3], [5.6, -6.6, 4], [8.6, -6.9, 5], [7.0, -7.3, 6], [-1.9, -7.7, 7]].map(([x, z, n]) => palm(S, x, inPoly(DUNE, x, z) ? H_DUNE : H_SAND, z, 560 + n, 2.3 + (n % 3) * .3));
     parasol(S, -7.6, H_SAND, 3.3); parasol(S, 7.4, H_SAND, 1.2, '#9ed9cf', '#fbf5ea');
     const benches = [bench(S, -8.6, H_SAND, 3.5)];
@@ -97,7 +99,7 @@ export default {
     const fishKite = kite(S, -9.6, H_DUNE, -3.2, () => true, CARDS3.viskite, 'viskite');   // (the whole beach is windy)
     const people = { ijsverkoper: iceCream(S, -5.6, .3), badmeester: lifeguard(S, 9.75, 6.25), zonnebader: sunbather(S, 11.9, 3.3) }; people.badmeester.f.face = -1;   // (the lifeguard on her chair on the sand above the bay, looking out over it)   // the gull's feather for the wings (paper.js)
     // the gull swoops down and steals her ice cream, and flies off with it to the top of the parasol; scared there, it drops it, and a feather (feathers.js)
-    const theft = gullSteals(S, live.meeuw, people.ijsverkoper, [-7.62, 3.3, H_SAND + 1.92]);   // (to the top of the red parasol by the cart, where she can see it)
+    const theft = { step() {}, state: () => ({ mode: null, steals: 0 }) };   // (the gull no longer steals her ice cream for its feather: its chick on the lighthouse gives it now, gullchick.js. Oscar, 2026-11-30)   // (to the top of the red parasol by the cart, where she can see it)
     // the boat to the rainbow island, at a short jetty where the bridge used to start (boat.js): the rainbow island's end of it is its jetty (set-regenboog.js)
     const RB = { z0: -.6, z1: .6 }, JX = 14.3, JE = JX + 2.2, RBJ = regenboogLand().bridge, rb = [ORIGIN.regenboog[0] - ORIGIN.strand[0], ORIGIN.regenboog[1] - ORIGIN.strand[1]];   // (the beach's jetty, out east where the old bridge began; the island's, far out at sea)
     for (let x = JX; x < JE; x += .32) root.add(slab([[x, RB.z0 - .05], [x + .28, RB.z0 - .05], [x + .28, RB.z1 + .05], [x, RB.z1 + .05]], -.12, .06, paper('#c9a878'), edgeMat));
@@ -145,11 +147,11 @@ export default {
       start: [0, -7.4], uni: [-.8, -7.0],
       shadow: { follow: 20 }, back: BACK, sky: 2.6,
       step(e) {
-        ko.step(e); diveSpot.step(e); homeOar.step(e); theft.step(e); theBoat.step(e); theVoyage.step(e); spade.step(e); sealToy.step(e); fishKite.step(e); for (const q of Object.values(people)) q.step(e);
+        ko.step(e); diveSpot.step(e); homeOar.step(e); chick.step(e); theft.step(e); theBoat.step(e); theVoyage.step(e); spade.step(e); sealToy.step(e); fishKite.step(e); for (const q of Object.values(people)) q.step(e);
         light.step(e); castle.step(e); bunch.step(e); grass.step(e); gap.step(e); disc.step(e); guitar.step(e); pool.step(e);
         for (const q of [...palms, ...benches, ...lamps, ...mills, ...Object.values(live)]) q.step(e);
       },
-      toys: { ...live, ...people, roeithuis: homeOar, kapitein: ko, duikplek: diveSpot, dief: theft, ...pool.toys, schep: spade, zeehondbal: sealToy, viskite: fishKite, boot: theBoat, voyage: theVoyage, gitarist: guitar, frisbee: disc, kloof: gap, vuurtoren: light, zandkasteel: castle, palm: palms[2], bos: bunch, gras: grass, bank: benches[0] },
+      toys: { ...live, ...people, meeuwkuiken: chick, roeithuis: homeOar, kapitein: ko, duikplek: diveSpot, dief: theft, ...pool.toys, schep: spade, zeehondbal: sealToy, viskite: fishKite, boot: theBoat, voyage: theVoyage, gitarist: guitar, frisbee: disc, kloof: gap, vuurtoren: light, zandkasteel: castle, palm: palms[2], bos: bunch, gras: grass, bank: benches[0] },
       shots: [
         { name: 'brug-zuid', zone: [-1.1, BR.z0 + .9, 1.1, BR.z1 - .2], span: 24, tall: 13, rise: .55, dof: .7, range: 2.2, play: false },   // the bridge from the meadow: far back and high
         { name: 'pier', zone: [.2, 9.4, 3.8, 16.2], span: 13, tall: 8, rise: .5 },                                                           // out on the pier: looking down on the water, the gull and the seal

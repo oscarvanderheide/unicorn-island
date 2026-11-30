@@ -49,7 +49,7 @@ function glowTex() { if (glowT) return glowT; const c = document.createElement('
 function beamTex() { if (beamT) return beamT; const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d'), v = g.createLinearGradient(0, 0, 0, 256);
   v.addColorStop(0, 'rgba(255,255,255,.9)'); v.addColorStop(.25, 'rgba(255,255,255,.35)'); v.addColorStop(.7, 'rgba(255,255,255,.08)'); v.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = v; g.fillRect(0, 0, 64, 256);
   beamT = new THREE.CanvasTexture(c); beamT.colorSpace = THREE.SRGBColorSpace; return beamT; }
-export function lighthouse(S, x, y, z) {
+export function lighthouse(S, x, y, z, up = null) {   // (`up`: a tap on it that may take her up to its gallery first, gullchick.js)
   const g = new THREE.Group(); g.position.set(x, y, z); S.root.add(g); const H = 3.4, bands = 5;
   for (let i = 0; i < bands; i++) { const r0 = .78 - i * .06, r1 = r0 - .06, m = mesh(new THREE.CylinderGeometry(r1, r0, H / bands, 14), i % 2 ? '#fbf5ea' : '#d9706c'); m.position.y = H / bands * (i + .5); g.add(m); }
   const deck = mesh(new THREE.CylinderGeometry(.7, .7, .08, 14), '#6f625c'); deck.position.y = H + .04; g.add(deck);
@@ -70,7 +70,7 @@ export function lighthouse(S, x, y, z) {
   const lamp = S.lamp(4, '#ffc98a', 11, 1.3); lamp.position.set(x, y + H + .35, z); let glow = 0;   // (a lamp is placed in the set's own measure)
   S.wall(x, z, .8, .8);
   let on = false, byHand = null, taps = 0;
-  S.tap(g, () => { taps++; byHand = !on; S.sfx.click(); });
+  S.tap(g, () => { if (up && up()) return; taps++; byHand = !on; S.sfx.click(); }, 'vuurtoren');
   return { state: () => ({ lit: on, taps }), step({ dt, eve }) {
     const night = eve > .5; if (byHand !== null && byHand === night) byHand = null;   // (her switch holds until the day itself agrees with it)
     on = byHand !== null ? byHand : night; glow += ((on ? 1 : 0) - glow) * Math.min(1, dt * 4);

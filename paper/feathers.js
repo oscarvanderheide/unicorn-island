@@ -99,20 +99,76 @@ export function drums(S, x, y, z, parrot) {
   return kit;
 }
 
-/** the owl's feather comes at night, in a game of hoots. owlToy: the owl (critters.js owl) */
-export function owlHoots(S, owlToy) {
+/** the owl's feather (Oscar, 2026-11-30, "owl C": follow her by night). By day she sleeps on the cave's ledge and thinks of the
+ *  moon (the sky button wiggles). At night, while her feather is wanted, the girl has a lantern in her hand (its warm light
+ *  goes with her), and the owl leads the way through the dark forest: she flies a little way ahead, waits on a branch and
+ *  hoots; the girl hoots back (a tap on the owl, or coming near) and off she flies to the next. On the way the lantern finds
+ *  fireflies, glowing toadstools and a fox's eyes in the dark. The last stop is her nest by the big oak, two owlets in it;
+ *  she plucks a feather and lets it rock down to the girl. owlToy: the owl (critters.js owl);
+ *  o.way: the branches she waits on ([x, z, up] in the set's measure, the last is the nest); o.sights: [[x, z, kind], ...] */
+export function owlHoots(S, owlToy, o = {}) {
   const { girl, sfx } = S, f = owlToy.f, think = bubbleOver(S, 'gedachte-maan', THOUGHTS.maan, 0, 1.0), own = f.onTap;
-  let answers = 0, wait = -1, nudgeT = 0, moons = 0;
+  const home = [f.x, f.z, f.lift || 0], way = (o.way || []).map(([x, z, up]) => [...S.at([x, z]), up]), nestAt = way.length ? [...way[way.length - 1]] : null;
+  if (way.length) { const w = way[way.length - 1]; way[way.length - 1] = [w[0] + .5, w[1] + .02, w[2] + .12]; }   // (at the end she sits on the nest's rim, beside her owlets)
+  let stop = -1, fly = null, hoot = -1, answers = 0, nudgeT = 0, moons = 0, done = false, given = false, held = false;
+  // the lantern: a little paper lantern in her hand, and a warm light that goes with her
+  const lantern = S.figure('uil-lantaarn', LANTERN); lantern.thing = true; lantern.g.visible = false;
+  const lamp = S.lamp(7, '#ffc98a', 7, 1.4), [lox, loz] = S.at([0, 0]);
+  // the nest at the end: a ring of twigs on a stump, two owlets peeping over its edge
+  const last = nestAt, nest = new THREE.Group(); nest.userData.live = true; nest.visible = false;
+  if (last) { nest.position.set(last[0] - lox, S.heightAt(last[0], last[1]) ?? 0, last[1] - loz); S.root.add(nest);
+    const stump = new THREE.Mesh(new THREE.CylinderGeometry(.32, .38, last[2] - .1, 10), paper('#8d6a48')); stump.position.y = (last[2] - .1) / 2; stump.castShadow = true; nest.add(stump);
+    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, m = new THREE.Mesh(new THREE.BoxGeometry(.24, .045, .045), paper(i % 2 ? '#9a7350' : '#b88d5f')); m.position.set(Math.cos(a) * .3, last[2] - .05 + (i % 3) * .03, Math.sin(a) * .26); m.rotation.y = -a + Math.PI / 2; nest.add(m); } }
+  const owlets = [0, 1].map(i => { const q = S.figure('uilskuiken' + i, owlToy.f.spec); q.thing = true; q.g.scale.setScalar(.5); q.g.visible = false; q.act = tick => q.setFrame((Math.floor(tick / 5) + i) % 3 === 0 ? 2 : 0); return q; });
+  // what the lantern finds on the way: fireflies, glowing toadstools, a fox's eyes
+  const glowMat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, depthWrite: false });
+  const sights = (o.sights || []).map(([x, z, kind], i) => { const [wx, wz] = S.at([x, z]), y = S.heightAt(wx, wz) ?? 0, g = new THREE.Group(); g.position.set(x, y, z); g.userData.live = true; S.root.add(g); const mats = [];
+    if (kind === 'paddenstoelen') for (let k = 0; k < 4; k++) { const m = glowMat(k % 2 ? '#c9f2ff' : '#d9c8ff'); mats.push(m); const cap = new THREE.Mesh(new THREE.SphereGeometry(.09 + k * .015, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), m); cap.position.set((k - 1.5) * .22, .12 + (k % 2) * .05, (k % 2) * .12); const st = new THREE.Mesh(new THREE.CylinderGeometry(.025, .03, .12 + (k % 2) * .05, 6), paper('#efe6d4')); st.position.set(cap.position.x, (.12 + (k % 2) * .05) / 2, cap.position.z); g.add(cap, st); }
+    if (kind === 'vos') for (const dx of [-.07, .07]) { const m = glowMat('#ffe28a'); mats.push(m); const e = new THREE.Mesh(new THREE.CircleGeometry(.035, 10), m); e.position.set(dx, .42, .2); g.add(e); }
+    return { g, kind, wx, wz, y, mats, i, seen: 0 }; });
+  const night = () => S.eve() > .5, walking = () => night() && S.feathers.wants('uil') && S.where() === 'bos' && !done;
+  const toStop = i => { stop = i; const to = way[i]; fly = { t: 0, from: [f.x, (f.lift || 0), f.z], to }; f.hopV = 1.4; sfx.flutter(); };
   f.onTap = () => {
     if (own) own();   // (she wakes, spreads her wings and hoots: critters.js)
     if (!S.feathers.wants('uil')) return;
     // by day: she wants the night (the bubble beside her, not above: she sits high on her ledge)
-    if (S.eve() < .5) { moons++; setTimeout(() => think.show(3.2, f, f.H * .3, 1), 500); nudgeT = 7; return; }
-    if (wait < 0) wait = .85;   // at night: she hoots, and the girl answers
+    if (!night()) { moons++; setTimeout(() => think.show(3.2, f, f.H * .3, 1), 500); nudgeT = 7; return; }
+    if (!fly && hoot < 0) hoot = 0;   // at night: she hoots, and the girl answers; then on to the next branch
   };
-  return { state: () => ({ answers, moons, thinking: think.on() }), step({ dt }) {
-    think.step(dt); if (nudgeT > 0) { nudgeT -= dt; if (S.eve() < .5) S.nudgeSky(); else nudgeT = 0; }
-    if (wait >= 0) { wait -= dt; if (wait < 0) { answers++; girl.hopV = 2.2; girl.face = Math.sign(f.x - girl.x) || girl.face; sfx.hoot(); S.confetti(girl.x, girl.y + 1.3, girl.z + .1, ['#fbf7ee', '#bba6ea'], 4, S.starGeo, 1.2);
-      if (answers >= 3 && S.feathers.wants('uil')) { answers = 0; setTimeout(() => { f.hopV = 2.6; sfx.hoot(); sfx.chime(); S.feathers.drop('uil', f.x + f.face * .2, (f.y || 0) + (f.lift || 0) + f.H * .7, f.z + .3); }, 700); } } }
+  return { state: () => ({ answers, moons, thinking: think.on(), stop, flying: !!fly, lantern: lantern.g.visible, done }), step({ dt, time }) {
+    think.step(dt); if (nudgeT > 0) { nudgeT -= dt; if (!night()) S.nudgeSky(); else nudgeT = 0; }
+    const on = walking(); lantern.g.visible = on;
+    if (on) { const h = S.hand(); lantern.x = h.x + girl.face * .06; lantern.z = h.z + .05; lantern.floatY = lantern.y = h.y - .32; lantern.face = girl.face; if (!girl.poseName) girl.poseName = 'hold';
+      lamp.position.set(h.x - lox, h.y + .1, h.z - loz); lamp.intensity = 2.6 + Math.sin(time * 9) * .15;
+      if (stop < 0 && way.length) stop = 0; } else { lamp.intensity = 0; if (held && girl.poseName === 'hold') girl.poseName = null; }
+    held = on;
+    // the sights: they show when the lantern comes near
+    for (const q of sights) { const d = Math.hypot(girl.x - q.wx, girl.z - q.wz), k = on ? Math.max(0, 1 - (d - 1.5) / 3) : 0;
+      for (const m of q.mats) m.opacity = k * (q.kind === 'vos' ? (Math.floor(time * .7 + q.i) % 4 === 0 && Math.sin(time * 20) > 0 ? 0 : 1) : .8 + Math.sin(time * 3 + q.i) * .2);
+      if (q.kind === 'vuurvliegjes' && k > 0 && Math.floor(time * 3) !== Math.floor((time - dt) * 3)) S.confetti(q.wx + (Math.random() - .5) * 2, q.y + .4 + Math.random() * 1.2, q.wz + (Math.random() - .5) * 1.2, ['#fff3a6', '#f2e67a'], 2, S.starGeo, .3);
+      if (k > .6 && !q.seen) { q.seen = 1; sfx.chime(); } }
+    nest.visible = owlets[0].g.visible = owlets[1].g.visible = on || (done && !given) || stop === way.length - 1;
+    if (last) owlets.forEach((q, i) => { q.x = last[0] + (i ? .12 : -.12); q.z = last[1] + .05; q.floatY = q.y = (S.heightAt(last[0], last[1]) ?? 0) + last[2] - .05; q.face = i ? 1 : -1; });
+    if (!on && !done) { if (stop >= 0 || fly) { stop = -1; fly = null; hoot = -1; f.x = home[0]; f.z = home[1]; f.lift = home[2]; f.floatY = f.y = S.heightAt(f.x, f.z) ?? 0; } return; }
+    if (done) return;
+    // she waits on her branch; coming near is enough to start the hoots
+    const at = way[stop];
+    if (!fly && at) { f.x = at[0]; f.z = at[1]; f.floatY = f.y = S.heightAt(at[0], at[1]) ?? 0; f.lift = at[2]; if (hoot < 0 && Math.hypot(girl.x - f.x, girl.z - f.z) < 2.4) hoot = 0; }
+    if (hoot >= 0) { const was = hoot; hoot += dt;
+      if (was < .05 && hoot >= .05) { if (own) own(); else { f.hopV = 1.6; sfx.hoot(); } }
+      if (was < .95 && hoot >= .95) { answers++; girl.hopV = 2.2; girl.face = Math.sign(f.x - girl.x) || girl.face; sfx.hoot(); S.confetti(girl.x, girl.y + 1.3, girl.z + .1, ['#fbf7ee', '#bba6ea'], 4, S.starGeo, 1.2); }
+      if (hoot > 1.9) { hoot = -1;
+        if (stop < way.length - 1) toStop(stop + 1);
+        else if (!given) { given = true; done = true; sfx.chime(); owlets.forEach(q => { q.hopV = 2; }); setTimeout(() => S.feathers.float('uil', f.x, (f.y || 0) + f.lift + .8, f.z), 500); } } }
+    if (fly) { fly.t += dt; const k = Math.min(1, fly.t / 1.8), e = k * k * (3 - 2 * k), [x0, up0, z0] = [fly.from[0], fly.from[1], fly.from[2]], [x1, z1, up1] = fly.to;
+      f.x = x0 + (x1 - x0) * e; f.z = z0 + (z1 - z0) * e; f.floatY = f.y = 0; f.lift = up0 + (up1 - up0) * e + Math.sin(k * Math.PI) * 1.2 + (S.heightAt(f.x, f.z) ?? 0); f.face = Math.sign(x1 - x0) || f.face;
+      if (k >= 1) { fly = null; f.lift = up1; f.floatY = f.y = S.heightAt(x1, z1) ?? 0; } }
   } };
 }
+/** her lantern: a little paper lantern with a warm window and a handle */
+const LANTERN = { w: 80, h: 120, frames: 1, size: .34, thing: true, draw(g) {
+  g.strokeStyle = '#6f625c'; g.lineWidth = 5; g.beginPath(); g.arc(40, 22, 16, Math.PI, 0); g.stroke();
+  g.fillStyle = '#6f625c'; g.fillRect(16, 26, 48, 12); g.fillRect(12, 104, 56, 12);
+  g.fillStyle = '#ffd98a'; g.fillRect(20, 38, 40, 66); g.fillStyle = '#fff3c4'; g.fillRect(28, 46, 24, 50);
+  g.fillStyle = '#6f625c'; g.fillRect(38, 38, 4, 66);
+} };
