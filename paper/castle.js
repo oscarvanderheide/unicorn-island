@@ -19,6 +19,16 @@ export function castle(S, x, y, z, door = null) {   // (`door`: the name of the 
   add(new THREE.BoxGeometry(2.6, 3.5, 1.5), WALL, 0, 1.75, -.25); battlements(0, 3.5, 2.6, .37, 5);                     // the keep
   const roof = add(new THREE.ConeGeometry(1.5, 1.2, 4), '#8fc3e0', 0, 4.1, -.25); roof.rotation.y = Math.PI / 4;
   for (const s of [-1, 1]) { add(new THREE.CylinderGeometry(.82, .9, 3.2, 14), WALL2, s * 3.9, 1.6, .1); add(new THREE.CylinderGeometry(.98, .98, .16, 14), STONE, s * 3.9, 3.2, .1); add(new THREE.ConeGeometry(1.02, 1.4, 14), s < 0 ? '#e98f8f' : '#bba6ea', s * 3.9, 4.0, .1); }
+  /* the tower (Oscar: "the castle in the world itself doesnt seem to have a tower"): tall and round behind the keep, the one
+     the spiral stair goes up (set-kasteeltrap.js). No roof: its top is open, a ring of battlements round a flat floor, as she
+     finds it up there at night (set-kasteeltoren.js). Little slit windows wind up it with the stair */
+  { const TX = 1.55, TZ = -1.35, TH = 5.3, TR = .88;
+    add(new THREE.CylinderGeometry(TR, TR * 1.08, TH, 18), WALL, TX, TH / 2, TZ);
+    add(new THREE.CylinderGeometry(TR + .16, TR, .32, 18), STONE, TX, TH + .16, TZ);   // (the top juts out a little, on its corbels)
+    add(new THREE.CylinderGeometry(TR + .1, TR + .1, .04, 18), '#cfc8d6', TX, TH + .34, TZ);   // (its floor, the stone of the top up there)
+    for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, r = TR + .04, m = add(new THREE.BoxGeometry(.34, i % 2 ? .26 : .4, .2), i % 2 ? WALL2 : STONE, TX + Math.cos(a) * r, TH + .32 + (i % 2 ? .13 : .2), TZ + Math.sin(a) * r); m.rotation.y = -a + Math.PI / 2; }
+    for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + .55 + (i % 2 ? -.5 : .5), y2 = 2.4 + i * .78; if (Math.sin(a) < .2) continue; const w = card([[-.07, 0], [.07, 0], [.07, .36], [0, .44], [-.07, .36]], .02, paper('#4a3f5c')); w.position.set(TX + Math.cos(a) * (TR + .01), y2, TZ + Math.sin(a) * (TR + .01)); w.rotation.y = -a + Math.PI / 2; g.add(w); }
+    S.solid({ x: x + TX, z: z + TZ, r: TR + .1 }); }
   // flags
   for (const [fx, fy, fz, c] of [[-3.9, 4.7, .1, '#f2c65c'], [3.9, 4.7, .1, '#f2c65c'], [0, 4.7, -.25, '#e98f8f']]) { add(new THREE.CylinderGeometry(.016, .016, .6, 4), '#8d6a48', fx, fy + .3, fz); const f = card([[0, 0], [.34, -.1], [0, -.2]], .012, paper(c, { side: THREE.DoubleSide })); f.position.set(fx + .015, fy + .6, fz); g.add(f); }
   // the gate: a dark arch, two doors of wood

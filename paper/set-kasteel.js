@@ -122,7 +122,7 @@ export default {
       },
       toys: { ...live, kasteel: burg, draaimolen: turn, bal: well, bos: bunch, gras: grass },
       shots: [
-        { name: 'poort', zone: [-4.6, -4.2, 4.6, -.9], span: 17, tall: 11, rise: .26 },   // before the castle: low and far enough back to see its roofs
+        { name: 'poort', zone: [-4.6, -4.2, 4.6, -.9], span: 17, tall: 11, rise: .26, ly: 2.6 },   // before the castle: low and far enough back to see its roofs, and looking up a little: the tower's top shows
         { name: 'kasteel', span: 15, tall: 8.5, rise: .32 },
       ],
       spots: { draaimolen: [8.0, 1.4, 4.4], raam0: [-1.95, 1.56, -4.33], raam1: [1.95, 1.56, -4.33], raam2: [0, 2.86, -4.38] },
