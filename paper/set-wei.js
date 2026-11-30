@@ -4,7 +4,7 @@
 //   the balloon      on its rope at the back, in the north-east (so it never stands between her and the camera): up she goes, and the camera goes back until the islands lie below
 //   the waterfall    in the east: a cliff, falling water, a pool crossed by five stepping stones that each sing a note
 //   dandelions       a tap (or walking through one) and the seeds drift off
-//   the bakery       a cream house with a blue roof (no inside yet; the baker comes with the people)
+//   the bakery       a cream house with a blue roof: a tap and she makes a cake of her own at its door (bakeui.js)
 // Shapes are cut by hand; real ground, real trees and flowers; nothing here is a grey stand-in.
 import { wanderer } from './candy.js';
 import { CARDS3 } from './cards3.js';
@@ -16,6 +16,7 @@ import { cottage, shore, meadow, bouquet, pinwheel, bench, lantern, dandelion, G
 import { kite, balloon } from './toys.js';
 import { butterfly } from './critters.js';
 import { baker, painter, musician } from './folk.js';
+import { bakeryGame } from './bakeui.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { sheep, lamb, otter } from './critters2.js';
 import { nest } from './hatch.js';
@@ -105,7 +106,9 @@ export default {
     stepping([[28.0, -3.0], [28.7, -2.6], [29.3, -2.1], [30.0, -2.1], [30.6, -2.1]], 455);                                                                                   // on from the last stone
 
     /* ---------------- things ---------------- */
-    const bakery = cottage(S, 3.2, H_GRASS, -5.7, null, { wall: '#f6e7c8', roof: '#5f8fb0', door: '#b9675a' });
+    let bake = null;   // the bakery's cake game (bakeui.js): a tap on the house, she goes to its door and makes a cake; it stands on a little table left of the door
+    const bakery = cottage(S, 3.2, H_GRASS, -5.7, null, { wall: '#f6e7c8', roof: '#5f8fb0', door: '#b9675a', onTap: () => bake && bake.tap() });
+    bake = bakeryGame(S, bakery, [3.2, -4.45], [1.35, -4.2]);
     // more of the meadow's own (Oscar: "meadow needs more animals"): a cow and her calf on the east lawn, a goat on the hill (candy.js wanderer)
     const field = { koe: wanderer(S, CARDS3.koe, [[8.2, -2.2], [10.6, -2.7], [9.2, -1.3], [7.4, -3.0]], 'koe', () => S.sfx.moo()),
       kalf: wanderer(S, CARDS3.kalf, [[9.0, -1.7], [11.2, -1.9], [8.4, -2.9]], 'kalf', () => S.sfx.moo()),
@@ -228,7 +231,7 @@ export default {
         else if (hopping) { hopping = false; if (!S.playing()) girl.lift = 0; }
         stones.forEach((s, i) => { const on = !S.playing() && !(girl.lift > .05) && Math.abs(girl.x - S.at([s.x, s.z])[0]) < .5 && Math.abs(girl.z - S.at([s.x, s.z])[1]) < .5; if (on && !s.on) { s.dip = 1; sung++; sfx.note(NOTES[i]); S.confetti(...S.at([s.x, s.z]).flatMap((v, k) => k ? [.12, v] : [v]), ['#bfe3ea', '#f6efe2'], 5, undefined, 1.2); } s.on = on; if (s.dip > 0) s.dip = Math.max(0, s.dip - dt * 3); s.g.position.y = -.05 * Math.sin(s.dip * Math.PI); });
       },
-      toys: { ...flies, ...folk, ...herd, ...field, trampoline: tramp, vlieger: theKite, ballon: theBalloon, bos: bunch, gras: grass, bank: benches[0], paardenbloem: clocks[0], stenen: { state: () => ({ sung }) }, duiken: { state: () => ({ found, snorkel: S.gear.snorkel, swimming: !!girl.swimming }) } },
+      toys: { ...flies, ...folk, ...herd, ...field, bakkerij: bake, trampoline: tramp, vlieger: theKite, ballon: theBalloon, bos: bunch, gras: grass, bank: benches[0], paardenbloem: clocks[0], stenen: { state: () => ({ sung }) }, duiken: { state: () => ({ found, snorkel: S.gear.snorkel, swimming: !!girl.swimming }) } },
       shots: [
         // the climb (Oscar: "with camera angles and whatnot we can play around"): low under the mountain looking up its
         // steps; side-on along the ledge with the tiers towering over her; wider on the upper tier; and on the top the sea behind

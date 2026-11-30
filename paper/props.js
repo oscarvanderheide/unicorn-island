@@ -311,7 +311,7 @@ export function cottage(S, x, y, z, doorName = null, tint = {}) {
   const step0 = [x, z + HOUSE.d / 2 + .26], [sx, sz] = S.at(step0);   // the doorstep
   const toggle = doorName ? () => S.walkThen(sx, sz, () => S.through(doorName), .6) : () => { doorTarget = doorTarget ? 0 : 1; lightOn = !!doorTarget; S.sfx.door(doorTarget); };
   if (doorName) S.door(doorName, [x - .3, z + HOUSE.d / 2 + .12, x + .3, z + HOUSE.d / 2 + .4], [x, z + HOUSE.d / 2 + .85], [0, -1]);
-  S.tap(house, toggle);
+  S.tap(house, () => (tint.onTap || toggle)());   // (tint.onTap: the house's own tap instead, the bakery's cake game)
   S.wall(x, z, HOUSE.w / 2 + .15, HOUSE.d / 2 + .12);
   return { ...HOUSE, toggle, get open() { return doorTarget; },
     step({ dt, eve }) {
