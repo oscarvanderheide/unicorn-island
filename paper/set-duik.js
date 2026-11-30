@@ -103,8 +103,11 @@ export default {
     for (const q of school) q.f.onTap = scare;
 
     /* ---------------- she swims ---------------- */
-    let upX = 0, topT = 0, clock = 0, x = 0, h = SURF - .3, vx = 0, vh = 0, intro = 0, down = false, goal = null, bub = 0, leaving = 0, dives = 0, done = false, shine = 0;
+    let rise = -1, upX = 0, topT = 0, clock = 0, x = 0, h = SURF - .3, vx = 0, vh = 0, intro = 0, down = false, goal = null, bub = 0, leaving = 0, dives = 0, done = false, shine = 0;
     const W = lx => lx + ox, mine = new Set([crab.g, ray.g, clam.g, ...oars.map(o => o.g)]);
+    // the beam of light down from the surface where she goes up with the oar: the way out, plain to see
+    const beamM = new THREE.MeshBasicMaterial({ color: '#fffbea', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(1.1, SURF + .2), beamM); beam.geometry.translate(0, (SURF + .2) / 2 - .1, 0); beam.position.set(0, 0, -.7); beam.userData.live = true; root.add(beam);
     const glow = new THREE.Mesh(new THREE.CircleGeometry(.5, 24), new THREE.MeshBasicMaterial({ color: '#fffbea', transparent: true, opacity: .55, depthWrite: false })); glow.scale.set(1.8, .5, 1); glow.position.set(0, SURF - .05, -.6); glow.userData.live = true; root.add(glow);
     // a finger anywhere above the water (or on the light on it): up she swims, and out (an invisible sheet over the air)
     const air = new THREE.Mesh(new THREE.PlaneGeometry(40, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); air.position.set(0, SURF + 2.85, .9); air.userData.live = true; root.add(air);
@@ -112,7 +115,7 @@ export default {
     const lamp = S.lamp(0, '#e8f6ff', 14, 1.1); lamp.position.set(0, SURF + .5, 1.5);   // (down here it is light at night too)
     const take = i => { const o = oars[i]; if (o.held) return; o.held = true; held++; mine.delete(o.g);   // (in her hands it takes no finger: a finger above her steers her up)
       sfx.hello(); S.confetti(W(o.x), o.y + .3, oz + .3, ['#fbf7ee', '#f2c65c'], 8, S.starGeo, 1.6);
-      if (held === oars.length && !S.gear.oars) { S.gear.oars = true; done = true; upX = Math.max(X0 + 1.5, Math.min(X1 - 1.5, x - 1.4)); shine = 2.4; sfx.chime(); S.coins.reward('roeispanen', girl.x, girl.lift + 1.0, girl.z); } };
+      if (held === oars.length && !S.gear.oars) { S.gear.oars = true; S.shared.oarFresh = true; done = true; rise = 0; upX = Math.max(X0 + 1.5, Math.min(X1 - 1.5, x - 1.4)); shine = 2.4; sfx.chime(); S.coins.reward('roeispanen', girl.x, girl.lift + 1.0, girl.z); } };
     const toy = { mask: true, look: [ox, oz], shot: SHOT, rate: 1.4, lets: o => { for (let p = o; p; p = p.parent) if (mine.has(p)) return true; return false; }, step(dt, inp) {   // (only the crab, the ray, the oars and the clam take a finger: anywhere else it steers her)
       intro = Math.max(0, intro - dt); clock += dt;
       if (inp.act && !intro) {   // ✕ on the controller (or a tap on her): the nearest thing down here that waits for her
@@ -123,6 +126,9 @@ export default {
         cands.sort((a, b) => Math.abs(a[0] - x) - Math.abs(b[0] - x)); if (cands.length) cands[0][1]();
       }
       let mx = inp.x || 0, my = -(inp.y || 0);
+      // with the oar she goes up by herself (Oscar: "its not clear how to get out"): a moment to look at it, then she kicks up
+      // along the beam of light that comes down from the surface, out, and back to the beach
+      if (done && rise >= 0) { rise += dt; mx = my = 0; if (rise > 1.4) goal = { x: upX, h: SURF + .2, then: () => {} }; }
       if (mx || my) goal = null;
       if (goal) { const dx = goal.x - x, dy = goal.h - h, d = Math.hypot(dx, dy); if (d < .3) { const g2 = goal; goal = null; g2.then(); } else { mx = dx / d; my = dy / d; } }
       if (intro > 0) { mx = 0; my = -.7; }   // (coming down from the surface, by herself, a moment)
@@ -132,7 +138,7 @@ export default {
       if (h < SURF - 1.2) down = true;
       // up at the surface, still pushing up: out of the water, back to the beach
       topT = down && h >= SURF - .34 ? topT + dt : 0;
-      if (down && !leaving && h >= SURF - .34 && (my > .1 || topT > 1.2)) { leaving = 1; dives++; S.stopPlay(); uni.busy = false; uni.lean = 0; girl.z = oz + .45; sfx.splash(); S.confetti(girl.x, SURF, girl.z, ['#fbf7ee', '#cfeaf0'], 12, undefined, 2); return; }
+      if (down && !leaving && h >= SURF - .34 && (my > .1 || topT > 1.2)) { leaving = 1; rise = -1; dives++; S.stopPlay(); uni.busy = false; uni.lean = 0; girl.z = oz + .45; sfx.splash(); S.confetti(girl.x, SURF, girl.z, ['#fbf7ee', '#cfeaf0'], 12, undefined, 2); return; }
       // she lies along the way she swims, head first; still, she treads water nearly upright
       const sp = Math.hypot(vx, vh); if (Math.abs(vx) > .2) girl.face = Math.sign(vx);
       const want = sp > .35 ? -girl.face * Math.max(.25, Math.PI / 2 - Math.atan2(vh, Math.abs(vx)) ) : -girl.face * .3;
@@ -160,6 +166,7 @@ export default {
         else if (S.where() === 'duik' && !S.playing()) begin();   // (here by a test's jump, not the door: dive at once)
         for (const w of weeds) { w.kick = Math.max(0, w.kick - dt * .8); w.g.rotation.z = Math.sin(time * 1.1 + w.ph) * (.07 + w.kick * .3); }
         surf.position.x = Math.sin(time * .6) * .12; lamp.intensity += (1.4 - lamp.intensity) * Math.min(1, dt * 4);
+        beam.position.x = glow.position.x; beamM.opacity += ((done && !S.gear.oarsLaid ? .26 + Math.sin(time * 2.4) * .06 : 0) - beamM.opacity) * Math.min(1, dt * 2);
         { glow.position.x += (upX - glow.position.x) * Math.min(1, dt * 1.5); const k = done ? 1 : .45; glow.material.opacity = (.35 + Math.sin(time * 2.4) * .15) * (.6 + k * .6); glow.scale.set(1.8 + Math.sin(time * 2.4) * .15 * k, .5, 1); }
         // the crab scuttles off the oar to the right, and digs in there
         if (crabMode === 'off') { crabT += dt; const k = Math.min(1, crabT / 1.4); crab.x = cwx + k * 1.9; crab.floatY = crab.y = .36 - k * .1; crab.setFrame(k >= 1 ? 3 : 1 + (Math.floor(crabT * 8) % 2)); if (k >= 1) crabMode = 'gone'; }

@@ -25,6 +25,8 @@ import { musician } from './folk.js';
 import { gullSteals } from './feathers.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { captain } from './captain.js';
+import { oarCarry } from './oarcarry.js';
+import { card } from './kit.js';
 
 const H_SAND = -.32, H_DUNE = 0, H_ROCK = -.02, DECK = -.12;
 const COL = { plank: '#c9a878', post: '#8d6a48', rock: '#bdb6c9', rock2: '#cbc5d6', path: '#f3e6c4' };
@@ -103,6 +105,7 @@ export default {
     S.floorBox(-.12, JX, RB.z0, JE, RB.z1);
     const theBoat = ferry(S, [{ name: 'strand', stand: S.at([JE - .3, 0]), moor: S.at([JE + 1.2, 0]) }, { name: 'regenboog', stand: S.at([rb[0] + RBJ.x1 - 1.9, rb[1]]), moor: S.at([rb[0] + RBJ.x1 - 3.4, rb[1]]), low: true, open: () => !S.shared.island || S.shared.island.risen() }]);
     S.shared.boat = theBoat;   // (the candy island's parrot takes one of its oars: parrotoar.js)
+    const homeOar = oarCarry(S, theBoat);   // up from the dive with the oar: held up high, carried on her shoulder to the boat, laid in (oarcarry.js)
     const theVoyage = voyage(S, theBoat, { x: ORIGIN.regenboog[0] - 13.5, z: ORIGIN.regenboog[1] + .6 });   // (over the sunk island, west of its rainbow: where it rises under the boat, at the end of the band after the last ring)   // what she meets on the way (voyage.js)
     const ko = captain(S, 4.4, H_SAND, -5.3);   // Captain Ko on his ship, stuck in the sand north of the lighthouse path (captain.js)
     // the ring of bubbles by the pier's head, in the bathing bay: down there lie the boat's oars. With the snorkel she swims
@@ -112,10 +115,17 @@ export default {
       const g = new THREE.Group(); g.position.set(DIVE[0], WATER_Y + .03, DIVE[1]); g.userData.live = true; root.add(g);
       const shade = slab(circlePts(.62, 611, 18).map(([a, b]) => [a * 1.3, b * .8]), .006, .006, P('#5f9fb0'), P('#5f9fb0')); g.add(shade);
       for (const s2 of [-1, 1]) { const o = new THREE.Mesh(new THREE.BoxGeometry(.9, .01, .05), P('#4f8fa0')); o.position.set(s2 * .08, .008, s2 * .1); o.rotation.y = s2 * .5; g.add(o); }   // (the oars' shadows, down there)
-      const bubs = [...Array(7)].map((_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.05 + (i % 3) * .02, 8, 6), P('#fbf7ee')); m.castShadow = false; g.add(m); return { m, a: i * .9, r: .2 + (i % 3) * .15, ph: i * 1.7 }; });
+      // bubbles cut from paper (Oscar, 2026-11-30: "the bubbles where we can dive is weird. it should be drawn paper style"): a
+      // ring of little white paper dots of foam lying on the water, and round paper bubbles, each with a shine, rising out of
+      // the middle, swelling and popping
+      const foam = [...Array(12)].map((_, i) => { const m = slab(circlePts(.06 + (i % 3) * .025, 640 + i, 10), .012, .012, P('#fbf7ee'), whiteEdge); g.add(m); return { m, a: i / 12 * Math.PI * 2 }; });
+      const bubs = [...Array(6)].map((_, i) => { const b = new THREE.Group(), r = .07 + (i % 3) * .035; b.add(card(circlePts(r, 660 + i, 16), .012, P('#eef8fb'), whiteEdge)); const sh = card(circlePts(r * .3, 670 + i, 8), .006, P('#ffffff'), whiteEdge); sh.position.set(-r * .35, r * .35, .012); b.add(sh); b.castShadow = false; g.add(b); return { m: b, a: i * 1.05, r: .05 + (i % 3) * .08, ph: i / 6 }; });
       const think = bubbleOver(S, 'gedachte-snorkel', SNORKEL, 0, 1.0); let wishes = 0;
       S.tap(g, () => { if (S.playing()) return; const [wx, wz] = S.at(DIVE); if (!S.gear.snorkel) { S.walkThen(wx - .9, wz - 1.2, () => { wishes++; S.girl.face = 1; think.show(3, S.girl); S.sfx.rustle(); }, 1.6); return; } S.walkThen(wx, wz, () => {}, .3); }, 'duikplek');
-      return { state: () => ({ wishes, wishing: think.on() }), step({ dt, time }) { think.step(dt); for (const b of bubs) { const k = (time * .7 + b.ph) % 1; b.m.position.set(Math.cos(b.a + time * .4) * b.r, Math.sin(k * Math.PI) * .06, Math.sin(b.a + time * .4) * b.r * .6); b.m.scale.setScalar(.6 + Math.sin(k * Math.PI) * .6); } } };
+      return { state: () => ({ wishes, wishing: think.on() }), step({ dt, time }) { think.step(dt);
+        for (const f of foam) { const a = f.a + time * .25; f.m.position.set(Math.cos(a) * .62, .0, Math.sin(a) * .4); }
+        for (const b of bubs) { const k = (time * .45 + b.ph) % 1, was = (time * .45 - dt * .45 + b.ph) % 1; b.m.position.set(Math.cos(b.a) * b.r, .05 + k * .55, Math.sin(b.a) * b.r * .6); b.m.scale.setScalar(k < .85 ? .5 + k * .7 : 0);
+          if (was < .85 && k >= .85) S.confetti(...S.at([DIVE[0] + Math.cos(b.a) * b.r, DIVE[1]]).flatMap((v, j) => j ? [WATER_Y + .55, v] : [v]), ['#fbf7ee', '#cfeaf0'], 3, undefined, .6); } } };
     })();
     S.door('duik', [DIVE[0] - .4, DIVE[1] - .35, DIVE[0] + .4, DIVE[1] + .35], [DIVE[0] + 1.1, DIVE[1] - .5], [0, 1], true, null, null, () => !!S.gear.snorkel);
     // beach grass on the dune (with flowers to pick), and shells and pebbles on the sand
@@ -135,11 +145,11 @@ export default {
       start: [0, -7.4], uni: [-.8, -7.0],
       shadow: { follow: 20 }, back: BACK, sky: 2.6,
       step(e) {
-        ko.step(e); diveSpot.step(e); theft.step(e); theBoat.step(e); theVoyage.step(e); spade.step(e); sealToy.step(e); fishKite.step(e); for (const q of Object.values(people)) q.step(e);
+        ko.step(e); diveSpot.step(e); homeOar.step(e); theft.step(e); theBoat.step(e); theVoyage.step(e); spade.step(e); sealToy.step(e); fishKite.step(e); for (const q of Object.values(people)) q.step(e);
         light.step(e); castle.step(e); bunch.step(e); grass.step(e); gap.step(e); disc.step(e); guitar.step(e); pool.step(e);
         for (const q of [...palms, ...benches, ...lamps, ...mills, ...Object.values(live)]) q.step(e);
       },
-      toys: { ...live, ...people, kapitein: ko, duikplek: diveSpot, dief: theft, ...pool.toys, schep: spade, zeehondbal: sealToy, viskite: fishKite, boot: theBoat, voyage: theVoyage, gitarist: guitar, frisbee: disc, kloof: gap, vuurtoren: light, zandkasteel: castle, palm: palms[2], bos: bunch, gras: grass, bank: benches[0] },
+      toys: { ...live, ...people, roeithuis: homeOar, kapitein: ko, duikplek: diveSpot, dief: theft, ...pool.toys, schep: spade, zeehondbal: sealToy, viskite: fishKite, boot: theBoat, voyage: theVoyage, gitarist: guitar, frisbee: disc, kloof: gap, vuurtoren: light, zandkasteel: castle, palm: palms[2], bos: bunch, gras: grass, bank: benches[0] },
       shots: [
         { name: 'brug-zuid', zone: [-1.1, BR.z0 + .9, 1.1, BR.z1 - .2], span: 24, tall: 13, rise: .55, dof: .7, range: 2.2, play: false },   // the bridge from the meadow: far back and high
         { name: 'pier', zone: [.2, 9.4, 3.8, 16.2], span: 13, tall: 8, rise: .5 },                                                           // out on the pier: looking down on the water, the gull and the seal
