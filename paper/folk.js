@@ -19,7 +19,8 @@ import { ANIMALS2 } from './animals2.js';
 import { gift } from './gear.js';
 import { broomFor } from './witchfly.js';
 import { FIGS } from './figures.js';
-import { E as cE, P as cP, piece as cPiece, ink as cInk } from './cut.js';
+import { E as cE, P as cP, S as cS, piece as cPiece, ink as cInk } from './cut.js';
+import { standCard } from './cardfield.js';
 
 // what the girls show the witch before her try (Oscar, 2026-11-30: the girls' clouds first, then her aha): mama on top of the
 // castle's tower, and the baby on her bottom after trying to fly
@@ -848,12 +849,59 @@ export function musician(S, name, spec, note, x, z, o) {
  *                              thought bubble over her: the big pumpkin. She pops the little hat on (it stays small a
  *                              while) and the potion flies to her: it is hers (S.gear.potion)
  *  The potion shrinks the giant pumpkin on the bridge to the meadow (pumpkin.js, set-dorp.js). */
+/** the witch's pot cut from paper: 1 drawing unit is 1/200 of the pot's own measure, so the rim's top is at 0.88 of it and
+ *  the brew (a flat oval behind the card) shows just above it */
+const POTCARD = {
+  w: 200,
+  h: 190,
+  draw(g) {
+    // three stubby legs, then the belly, widest a little below the middle, drawing in to the rim
+    for (const [x0, x1] of [
+      [62, 54],
+      [100, 100],
+      [138, 146]
+    ])
+      cPiece(
+        g,
+        '#5e4a6e',
+        cP([
+          [x0 - 9, 168],
+          [x0 + 9, 168],
+          [x1 + 6, 184],
+          [x1 - 6, 184]
+        ]),
+        0.5
+      );
+    cPiece(
+      g,
+      '#8a6f9c',
+      cS([
+        [26, 28],
+        [10, 80],
+        [22, 128],
+        [56, 168],
+        [144, 168],
+        [178, 128],
+        [190, 80],
+        [174, 28]
+      ]),
+      1
+    );
+    // the lit side, printed on, and a darker belly underneath
+    cInk(g, 'rgba(60,40,70,.22)', cE(100, 150, 70, 16));
+    cInk(g, 'rgba(255,245,255,.22)', cE(60, 72, 16, 30, -0.3));
+    // the rim: a band of darker card round the top
+    cPiece(g, '#6f5a80', cE(100, 26, 84, 13), 0.8);
+    cInk(g, 'rgba(255,245,255,.18)', cE(100, 21, 70, 4));
+  }
+};
 export function witch(S, x, z, house = null) {
   // the pot stands right under the bowl of her spoon, its rim below her hands, so she stirs in it and not beside it: the
   // spoon dips in through the brew and the pot's front hides its bowl (Oscar, 2026-11-30: "shes like stirring next to the
   // pot not in the pot itself"). Her card stands through the pot's middle, a little in front of it
   const POT = 0.75,
-    POT_TOP = 0.84 * POT; // (its size, and the height of its rim and brew)
+    POT_TOP = 0.84 * POT, // (its size, and the height of its rim and brew)
+    POT_Z = 0.14; // (how far the pot's card stands in front of the pot's middle, towards the camera)
   const { girl, sfx } = S,
     f = make(S, 'heks', STORY.heks, x, z, 0),
     [px, pz] = [x + 0.45, z - 0.04],
@@ -864,28 +912,12 @@ export function witch(S, x, z, house = null) {
   pot.scale.setScalar(POT);
   pot.userData.live = true;
   S.root.add(pot); // (live: it wobbles, and its fire goes out)
-  // (folded card, six-sided: a belly that widens to the middle and draws in to the rim, open at the top)
-  const potM = paper('#8a6f9c', { side: THREE.DoubleSide });
-  for (const [r0, r1, y0, y1] of [
-    [0.22, 0.46, 0.05, 0.5],
-    [0.46, 0.38, 0.5, 0.84]
-  ]) {
-    const part = new THREE.Mesh(facet(new THREE.CylinderGeometry(r1, r0, y1 - y0, 6, 1, r1 > r0 ? false : true)), potM);
-    part.position.y = (y0 + y1) / 2;
-    part.castShadow = true;
-    pot.add(part);
-  }
-  // its rim: a six-sided frame of card round the brew
-  const hex = (r, a0 = 0) =>
-    [0, 1, 2, 3, 4, 5].map(i => [Math.cos(a0 + (i / 6) * 6.283) * r, Math.sin(a0 + (i / 6) * 6.283) * r]);
-  const rim = slab(hex(0.44, Math.PI / 6), 0.88, 0.06, paper('#6f5a80'), paper('#6f5a80'), [hex(0.34, Math.PI / 6)]);
-  pot.add(rim);
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * 6.283 + 0.5,
-      l = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.03, 0.2, 5), paper('#6f5a80'));
-    l.position.set(Math.cos(a) * 0.3, 0.1, Math.sin(a) * 0.3);
-    pot.add(l);
-  }
+  // (a flat card cut from paper, turned to the camera like her, Oscar, 2026-12-01: "the witches pot should be flat paper i
+  // dont like it currently"): a plum belly on three stubby legs with a dark rim band, standing a little in front of her so
+  // its front hides her spoon's bowl. The brew is a flat oval just behind it, showing above the rim
+  const potCard = standCard(POTCARD, 0.95);
+  potCard.position.z = POT_Z;
+  pot.add(potCard);
   const fire = new THREE.Group();
   fire.userData.live = true;
   pot.add(fire); // (the fire burns only while she is there)
@@ -905,7 +937,7 @@ export function witch(S, x, z, house = null) {
       0.02,
       paper(c, { side: THREE.DoubleSide, extra: { emissive: c, emissiveIntensity: 0.5 } })
     );
-    fl.position.set(dx, 0, 0.32);
+    fl.position.set(dx, 0, POT_Z + 0.06);
     fire.add(fl);
   }
   const brewM = new THREE.MeshStandardMaterial({
@@ -914,9 +946,8 @@ export function witch(S, x, z, house = null) {
       emissiveIntensity: 0.35,
       roughness: 0.5
     }),
-    brew = new THREE.Mesh(new THREE.CircleGeometry(0.37, 6, Math.PI / 6), brewM);
-  brew.rotation.x = -Math.PI / 2;
-  brew.position.y = 0.83;
+    brew = new THREE.Mesh(new THREE.CircleGeometry(0.4, 24).scale(1, 0.2, 1), brewM);
+  brew.position.set(0, 0.9, POT_Z - 0.02);
   brew.userData.live = true;
   pot.add(brew);
   S.glue(pot);
@@ -1345,7 +1376,12 @@ export function witch(S, x, z, house = null) {
       }
       brewM.color.set(COLS[count()]);
       brewM.emissive.set(COLS[count()]);
-      brew.position.y = 0.83 + Math.sin(time * 3) * 0.012;
+      brew.position.y = 0.9 + Math.sin(time * 3) * 0.012;
+      // the pot's card turns to the camera, as she does
+      {
+        const [cx, cz] = S.camAt();
+        pot.rotation.y = Math.atan2(cx - wpx, cz - wpz) * 0.85;
+      }
       if (puff > 0) puff = Math.max(0, puff - dt * 2);
       brew.scale.setScalar(1 + puff * 0.12);
       if (show > 0) show -= dt;

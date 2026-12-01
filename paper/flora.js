@@ -108,6 +108,55 @@ export function fern(R) {
   }
   return g;
 }
+/** a fern cut from paper, for cardfield.js (Oscar, 2026-12-01: "not really liking those 3d like plants in the forest"; they
+ *  were fronds of card fanned out in 3D): a clump of fronds rising from one foot and bending out, each a stalk with leaflets
+ *  cut as teeth on both sides, getting smaller to the tip; the back fronds a darker green. One colour per variant */
+const FERNCOLS = [
+  ['#4f7457', '#5f8665'],
+  ['#5d8460', '#6f9670'],
+  ['#466b50', '#547a5c']
+];
+function frond(g, col, x0, y0, ang, len, bend, R) {
+  // the stalk's points, curving out by `bend` as it goes
+  const n = 7,
+    sp = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n,
+      a = ang + bend * t;
+    sp.push([x0 + Math.sin(a) * len * t, y0 - Math.cos(a) * len * t * (1 - 0.15 * t)]);
+  }
+  const left = [],
+    right = [];
+  for (let i = 0; i < n; i++) {
+    const [x, y] = sp[i],
+      [x2, y2] = sp[i + 1],
+      dx = x2 - x,
+      dy = y2 - y,
+      d = Math.hypot(dx, dy) || 1,
+      nx = -dy / d,
+      ny = dx / d,
+      w = (1 - i / n) * len * 0.16 + 2 + R() * 1.5;
+    // a leaflet each side: out and a little forward, then back in at the stalk
+    left.push([x + nx * 2, y + ny * 2], [x + dx * 0.7 + nx * w, y + dy * 0.7 + ny * w]);
+    right.push([x - nx * 2, y - ny * 2], [x + dx * 0.7 - nx * w, y + dy * 0.7 - ny * w]);
+  }
+  piece(g, col, P([...left, sp[n], ...right.reverse()]), 0.5);
+}
+export const FERNCARD = {
+  w: 200,
+  h: 120,
+  size: 0.42,
+  n: 3,
+  border: 4,
+  draw(g, v) {
+    const R = rng(611 + v * 7),
+      [back, front] = FERNCOLS[v % 3];
+    for (const a of [-1.05, -0.35, 0.35, 1.05])
+      frond(g, back, 100, 110, a + (R() - 0.5) * 0.15, 78 + R() * 10, a * 0.5, R);
+    for (const a of [-0.75, 0, 0.75])
+      frond(g, front, 100, 112, a + (R() - 0.5) * 0.15, 70 + R() * 12, a * 0.55 + (a ? 0 : 0.2), R);
+  }
+};
 /** the fairy rings' toadstools cut from paper, for cardfield.js (they were little 3D domes on sticks): a brown cap like half a
  *  moon with pale dots, its gills a cream strip under it, on a short pale stalk. Variants 1 and 3 have a small one beside */
 const TOADCAPS = ['#b9785a', '#c98a5e', '#a8684e', '#d9a066'];
