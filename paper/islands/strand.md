@@ -114,7 +114,8 @@ Built as briefed, not yet seen by Oscar:
 - **The boardwalk** runs from the bridge in one gentle line to a square of planks at (0.3, -2.0), and on to the pier. The
   old one wiggled five times.
   - West from the square: two wooden treads up onto the green dune, and boards across it to the foot of the kite's top.
-  - East: past Ko's ship, along the lighthouse rock's foot, to the jetty.
+  - East: past Ko's ship, along the lighthouse rock's foot, to the jetty. The lighthouse's camera zone now ends at z -1.5,
+    so walking the way does not switch to it and back.
   - The four rows of stepping stones are gone.
 - **The landings:** the bridge, the pier and the jetty each come into a notch cut in the sand. Their planks end there, and
   two treads of the same wood step down to the sand. The way starts as wide as the planks and narrows to its own width,
@@ -137,5 +138,8 @@ Not changed: the bridge and its gap, the pier's head, the jetty's end and the bo
 Ko's ship, the sandcastle, the spade, the red cross, the parasols, the bench, the guitarist, the coins on the dune, the
 pier and by the turtle.
 
-Still to judge: from the dune and the kite, the red parasol of the family's corner stands in the blurred foreground
-below her. It does not cover her, and it was there before.
+Still to judge:
+- From the dune and the kite, the red parasol of the family's corner stands in the blurred foreground below her. It does
+  not cover her, and it was there before.
+- The map report names twelve pieces, none of them layout. Three are the bay's water sheets (`lagoon.js`). Nine are the
+  boardwalk's own boards (`paths.js`) reaching a little past its base where a way starts or bends.

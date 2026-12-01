@@ -217,7 +217,9 @@ export default {
     }); // she plays the guitar under the parasol (folk.js)
     const disc = frisbee(S, 2.6, H_SAND, 4.6); // a frisbee on the open sand east of the boardwalk: she throws, the unicorn fetches (toys.js)
     for (let z = PIER.z0; z < HEAD.z0; z += 0.32)
-      root.add(slab(rect(PIER.x0 - 0.05, z, PIER.x1 + 0.05, z + 0.28), DECK, 0.06, P('plank'), edgeMat));
+      root.add(
+        slab(rect(PIER.x0 - 0.05, z, PIER.x1 + 0.05, Math.min(z + 0.28, HEAD.z0)), DECK, 0.06, P('plank'), edgeMat)
+      );
     for (let z = HEAD.z0; z < HEAD.z1; z += 0.32)
       root.add(slab(rect(HEAD.x0 - 0.05, z, HEAD.x1 + 0.05, z + 0.28), DECK, 0.06, P('plank'), edgeMat));
     for (let z = PIER.z0 + 1.6; z < HEAD.z0; z += 1.7) for (const x of [PIER.x0, PIER.x1]) post(x, z);
@@ -244,28 +246,29 @@ export default {
 
     /* ---------------- paths: boards laid on the sand ---------------- */
     const laid = [];
-    let layer = 0;
-    const lay = (pts, c, y = H_SAND, edge = whiteEdge) => {
-      const up = 0.015 + layer++ * 0.003,
-        m = typeof c === 'string' ? P(c) : c;
-      root.add(slab(pts, y + up, up, m, edge === true ? m : edge));
+    let layer = 0,
+      top = H_SAND; // (the top of the last piece laid)
+    const lay = (pts, c, y = H_SAND) => {
+      const up = 0.015 + layer++ * 0.003;
+      root.add(slab(pts, y + up, up, typeof c === 'string' ? P(c) : c, whiteEdge));
       laid.push(pts);
+      top = y + up;
       return pts;
     };
     const WOODS = ['#d9b98c', '#cfac7c', '#e2c59c', '#c8a676'];
-    // a board across a way: [middle, which way the way runs (a unit), half its length, half its width]
-    const board = ([x, z], [ax, az], hl, hw, k, y = H_SAND) =>
-      lay(
-        [
+    // a board across a way, on the piece laid last: [middle, which way the way runs (a unit), half its length, half its
+    // width]. A sliver of paper printed on it, no edge of another colour, like the boardwalk's own boards (paths.js; Oscar
+    // found raised pieces "like walking on lego")
+    const board = ([x, z], [ax, az], hl, hw, k) => {
+      const m = P(WOODS[k % WOODS.length]),
+        pts = [
           [x - az * hl - ax * hw, z + ax * hl - az * hw],
           [x - az * hl + ax * hw, z + ax * hl + az * hw],
           [x + az * hl + ax * hw, z - ax * hl + az * hw],
           [x + az * hl - ax * hw, z - ax * hl - az * hw]
-        ],
-        WOODS[k % WOODS.length],
-        y,
-        true
-      ); // (printed flat, no edge of another colour, like the boardwalk's own boards: paths.js)
+        ];
+      root.add(slab(pts, top + 0.004, 0.004, m, m));
+    };
     // where a way leaves a bridge, the pier or the jetty it is as wide as the planks and narrows to its own width over a
     // step or so, boards laid across all the way (Oscar on the meadow: "the bridge is wider than the start of the path")
     const FLARE = 1.3;
@@ -286,7 +289,7 @@ export default {
     way(
       root,
       lay,
-      [[X[0] + SQ - 0.02, X[1]], [4.0, -1.9], [7.4, -1.55], [10.0, -1.1], [12.4, -0.5], from(NJ)],
+      [[X[0] + SQ - 0.02, X[1]], [4.0, -1.8], [7.4, -1.3], [10.0, -0.95], [12.4, -0.45], from(NJ)],
       0.75,
       532,
       'boards'
@@ -410,8 +413,8 @@ export default {
         slab(
           [
             [x, RB.z0 - 0.05],
-            [x + 0.28, RB.z0 - 0.05],
-            [x + 0.28, RB.z1 + 0.05],
+            [Math.min(x + 0.28, JE), RB.z0 - 0.05],
+            [Math.min(x + 0.28, JE), RB.z1 + 0.05],
             [x, RB.z1 + 0.05]
           ],
           -0.12,
@@ -707,7 +710,7 @@ export default {
           play: false
         }, // the bridge from the meadow: far back and high
         { name: 'pier', zone: [-2.8, 9.4, 0.8, 16.2], span: 13, tall: 8, rise: 0.5 }, // out on the pier: looking down on the water, the gull and the seal
-        { name: 'vuurtoren', zone: [8.2, -5.8, 14.2, -1.2], span: 16, tall: 10, rise: 0.34 }, // by the lighthouse: back far enough to see its lamp
+        { name: 'vuurtoren', zone: [8.2, -5.8, 14.2, -1.5], span: 16, tall: 10, rise: 0.34 }, // by the lighthouse: back far enough to see its lamp
         pool.shot, // by the bathing bay: a little lower and closer (lagoon.js)
         { name: 'strand', span: 15, tall: 8.5, rise: 0.32 }
       ],
