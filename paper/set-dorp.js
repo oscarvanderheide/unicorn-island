@@ -101,7 +101,7 @@ export default {
     way(root, lay, [[SQ[0] - 2.8, SQ[1] - .2], ...kk([[-2.6, -1.3], [-4.6, -2.15], [-7.0, -2.3], [-9.0, -1.5]]), [pcx + 3.3, pcz - .9]], .8, 66, 'cobble');  // west, round the north of the playground to the pond
     way(root, lay, [[SHOP[0] + 1.0, SHOP[1] + 1.25], [SHOP[0] + 1.25, SHOP[1] + 2.4], [SHOP[0] + 2.0, SHOP[1] + 3.5], [-7.4, -3.9]], .8, 68, 'cobble');   // from the shop's door down to the path round the playground
     way(root, lay, kk([[6.0, -5.75], [5.9, -4.4], [5.35, -3.3], [5.5, -1.6], [6.05, .2], [6.5, 1.75]]), .85, 67, 'cobble');      // from the north bridge past the terrace's east stairs
-    lay(blob(-5.3 * K + 1.0, .3 * K, 5.4, 2.8, 68, 44, .06), sandP);                                                           // the playground's sand (a metre further east: the slide used to end right at its edge. Oscar)
+    lay(blob(-5.3 * K + .6, .3 * K, 5.8, 2.8, 68, 44, .06), sandP);                                                           // the playground's sand (a metre further east: the slide used to end right at its edge. Oscar)
     stones([0, 1, 2, 3, 4].map(i => [3.4 * K + .4 + (4.6 * K - 3.4 * K - .4) * (1 - i / 4) * .35, 4.3 * K - 2.0 - i * .52]), 160);                                                 // to the gate of the unicorns' meadow
 
     /* ---------------- her house, on the terrace ---------------- */
@@ -111,7 +111,7 @@ export default {
     const beds = [-1, 1].map(s => flowerBed(S, .3 * K + s * 3.7, H_HIGH, -5.5 * K + .15, 320 + s, bunch, 3.6, 2.0, s < 0 ? ['#e98f8f', '#f2c65c'] : ['#bba6ea', '#f4a6c4']));
     // toy windmills (his idea too): one at the outer corner of each flower bed, one by the unicorns' gate, the playground, the pond. A tap, or running past, spins them
     const mills = [pinwheel(S, .3 * K - 5.75, H_HIGH, -5.5 * K + 1.15), pinwheel(S, .3 * K + 5.75, H_HIGH, -5.5 * K + 1.15, '#9ed9cf', '#f6efe2'), pinwheel(S, 3.4 * K - 3.7, H_GRASS, 4.3 * K - 2.3, '#bba6ea', '#f2c65c', .65),
-      pinwheel(S, -5.3 * K + 5.1, H_GRASS, .3 * K + 2.9, '#e98f8f', '#f6efe2'), pinwheel(S, pcx + 3.3, H_GRASS, pcz + 2.6, '#9ed9cf', '#f4a6c4')];
+      pinwheel(S, -5.3 * K + 7.1, H_GRASS, .3 * K - 1.0, '#e98f8f', '#f6efe2'), pinwheel(S, pcx + 3.3, H_GRASS, pcz + 2.6, '#9ed9cf', '#f4a6c4')];
     for (const dx of [-1.3, -.75, .75, 1.3]) { const [x, z] = [.3 * K + dx, -5.5 * K + 1.6]; put(cyl(.11, .2, 'dark'), x, H_HIGH + .1, z); S.solid({ x, z, r: .1 }); }   // the flower pots
     { const [x, z] = [.3 * K - 1.9, -5.5 * K + 1.7]; put(cyl(.09, .22, 'thing'), x, H_HIGH + .11, z); }                                                                    // the watering can
 
@@ -124,10 +124,12 @@ export default {
     const lamps = [[SQ[0] - 1.9, SQ[1] - 3.1], ...kk([[2.7, -2.1], [-7.3, -2.75], [4.9, -.1], [7.2, 1.5], [-.6, 3.3], [6.6, -3.0]]), [pcx + 4.4, pcz + 1.7]].map(([x, z], n) => lantern(S, x, inPoly(HIGH, x, z) ? H_HIGH : H_GRASS, z, n));
 
     /* ---------------- the playground: the swing and the slide (toys.js), and a ball ---------------- */
-    const SW = [-6.4 * K, -.75 * K],   /* (further back: the seesaw in front of it ran across her feet on the swing) */ SL = [-4.9 * K, 1.05 * K];
-    const theSwing = swing(S, SW[0], H_GRASS + .015, SW[1]), theSlide = slide(S, SL[0], H_GRASS + .015, SL[1]), theSeesaw = seesaw(S, -5.3 * K - 1.69, H_GRASS + .015, .3 * K + 1.54);   // (at the front of the sand, left of the slide's ladder: both ends on the sand)
+    // side by side, west to east: the seesaw, the swing (a little further back), the slide. One behind another, each was
+    // half hidden from the front (the seesaw ran across her feet on the swing, its end across the swing's legs: 2026-12-01)
+    const SS = [-6.82 * K, .53 * K], SW = [-4.82 * K, -.35 * K], SL = [-3.7 * K, .53 * K];
+    const theSwing = swing(S, SW[0], H_GRASS + .015, SW[1]), theSlide = slide(S, SL[0], H_GRASS + .015, SL[1]), theSeesaw = seesaw(S, SS[0], H_GRASS + .015, SS[1]);   // (at the front of the sand, left of the slide's ladder: both ends on the sand)
     // the ball, and the dog who lives on the fountain square and fetches it (dog.js)
-    const theBall = ball(S, -3.9 * K, H_GRASS + .015, -.5 * K), theDog = dog(S, SQ[0] - 1.5, SQ[1] + 1.2, theBall);   // on the square, in the open
+    const theBall = ball(S, -2.7 * K, H_GRASS + .015, -.5 * K), theDog = dog(S, SQ[0] - 1.5, SQ[1] + 1.2, theBall);   // on the square, in the open
     // who else lives here (critters.js): the hen and her chicks by the carrot patch, the pig in its mud, two ducks on the pond
     const pondSpots = [[pcx - .8, pcz - .35], [pcx + .85, pcz + .5], [pcx + .05, pcz - .85], [pcx - .55, pcz + .75]];
     /* ---------------- the farm, in the south (farm.js): the well, the can, three rows of carrots, the scarecrow, the pig's mud, the hen ---------------- */
@@ -240,7 +242,7 @@ export default {
         { name: 'boerderij', zone: [F[0] - 9.6, F[1] - 3.7, F[0] + 9.6, F[1] + 4.8], span: 12.5, rise: .34 },              // the farm in the south
         { name: 'dorp', span: 14 },                                                                              // everywhere else
       ],
-      spots: { wip: [-5.3 * K - 1.69, .6, .3 * K + 1.54], bank: [SQ[0] + 1.9, .42, SQ[1] - 2.87], swing: [SW[0], .55, SW[1]], slide: [SL[0] + 1.4, .85, SL[1]], door: [HOUSE.x, H_HIGH + .6, HOUSE.z + HOUSE.d / 2], fountain: [T(32, 41)[0], .5, T(32, 41)[1]] },
+      spots: { wip: [SS[0], .6, SS[1]], bank: [SQ[0] + 1.9, .42, SQ[1] - 2.87], swing: [SW[0], .55, SW[1]], slide: [SL[0] + 1.4, .85, SL[1]], door: [HOUSE.x, H_HIGH + .6, HOUSE.z + HOUSE.d / 2], fountain: [T(32, 41)[0], .5, T(32, 41)[1]] },
       /** named places of the old map, for tests and for the plan: where they are on this set */
       places: { start: [sx, sz], fountain: [SQ[0], SQ[1] + 2.0], stall: T(37, 41.8), swing: [SW[0], SW[1] + .95], slide: [SL[0] - .4, SL[1] + .15], pond: [pcx, pcz + 2.6], bench: [SQ[0] + 2.3, SQ[1] - 2.2], pen: [3.4 * K + .4, 4.3 * K], arch: T(44.5, 46.6), pole: T(43.5, 35.5), mud: [F[0] + 5.4, F[1] - .9], well: [F[0] + .3, F[1] - .8], rows: [F[0] - 4.6, F[1] - .35], crow: [F[0] - 7.6, F[1] + 1.0], north: [6 * K, NORTH.z1 - 3.5], east: [EAST.x0 + 1.9, 2.4 * K], thorns: [EAST.x0 + 2.5, 2.4 * K] },
     };

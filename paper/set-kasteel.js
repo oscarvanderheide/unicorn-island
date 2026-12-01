@@ -44,7 +44,7 @@ export default {
         const cap = new THREE.Mesh(new THREE.ConeGeometry(r * .32, h * .3, 5), paper('#fbf7ee')); cap.position.set(x, h - .3 - h * .15 + .02, z); cap.rotation.y = m.rotation.y; root.add(cap);
         peaks.push(circlePts(r * .92, 790 + peaks.length, 14).map(([px, pz]) => [x + px, z + pz])); continue; }
       // a round paper hill: low at the front and towards the meadow, a little higher at the sides
-      const h = south || west ? .8 + MR() * .45 : 1.5 + MR() * .7, r = 1.45 + MR() * .35;
+      const h = south ? .38 + MR() * .2 : west ? .8 + MR() * .45 : 1.5 + MR() * .7, r = 1.45 + MR() * .35;   // (the front row half as high: at .8 to 1.25 it hid her legs at the garden's south places, 2026-12-01)
       const m = new THREE.Mesh(new THREE.SphereGeometry(r, 9, 5, 0, 6.283, 0, Math.PI / 2), paper(['#b9c7a0', '#a9bb92', '#c4cfae'][peaks.length % 3], { extra: { flatShading: true } })); m.scale.y = h / r; m.position.set(x, -.3, z); m.rotation.y = MR() * 6.28; m.castShadow = m.receiveShadow = true; root.add(m);
       peaks.push(circlePts(r * .9, 790 + peaks.length, 14).map(([px, pz]) => [x + px, z + pz])); }
 
