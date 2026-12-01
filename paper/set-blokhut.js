@@ -7,7 +7,7 @@
 //                 taking the place of the oldest)
 //   the fire      a tap: it flares up and crackles
 //   out           walking down off the front of the room, over the mat
-import { THREE, paper, slab, card, blob, whiteEdge } from './kit.js';
+import { THREE, paper, slab, card, blob, facet, whiteEdge } from './kit.js';
 import { roomShell, roomShot } from './rooms.js';
 import { openColoring, pagePicture } from './atelier.js';
 
@@ -35,7 +35,7 @@ export default {
       door: 'blokhut',
       mat: '#b9675a'
     });
-    // the logs: round logs laid along the back wall, one on the other
+    // the logs: six-sided logs of folded card laid along the back wall, one on the other
     const LOGS = ['#b9875a', '#a97a4e', '#c1905f'];
     for (let k = 0; k < 10; k++) {
       const y = 0.13 + k * 0.26;
@@ -45,7 +45,7 @@ export default {
             [-1.13, W / 2]
           ]
         : [[-W / 2, W / 2]]) {
-        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, x1 - x0, 8), P(LOGS[k % 3]));
+        const m = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.13, 0.13, x1 - x0, 6)), P(LOGS[k % 3]));
         m.rotation.z = Math.PI / 2;
         m.castShadow = m.receiveShadow = true;
         put(m, (x0 + x1) / 2, y, -D / 2 + 0.1);
@@ -85,7 +85,7 @@ export default {
         [-0.25, '#9ed9cf'],
         [0.5, '#f2c65c']
       ]) {
-        const j = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.16, 10), P(c));
+        const j = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.06, 0.07, 0.16, 6)), P(c));
         j.position.set(x, 1.18, 0.1);
         hearth.add(j);
       }
@@ -93,7 +93,7 @@ export default {
         [-0.12, 0.3],
         [0.12, -0.3]
       ]) {
-        const l = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.5, 8), P('#7a5a3e'));
+        const l = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.06, 0.06, 0.5, 6)), P('#7a5a3e'));
         l.rotation.set(Math.PI / 2, 0, rot + Math.PI / 2);
         l.position.set(x, 0.08, 0.02);
         hearth.add(l);
@@ -157,11 +157,11 @@ export default {
           table.add(l);
         }
       ['#f4a6c4', '#f2c65c', '#8fc3e0', '#9ed9a0', '#bba6ea'].forEach((c, i) => {
-        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 10), P('#fbf5ea'));
+        const p = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.07, 0.07, 0.1, 6)), P('#fbf5ea'));
         p.position.set(-0.42 + i * 0.2, 0.71, -0.1 + (i % 2) * 0.16);
         table.add(p);
-        const d = new THREE.Mesh(new THREE.CircleGeometry(0.06, 10), P(c));
-        d.rotation.x = -Math.PI / 2;
+        const d = new THREE.Mesh(new THREE.CircleGeometry(0.06, 6), P(c));
+        d.rotation.set(-Math.PI / 2, 0, Math.PI / 6);
         d.position.set(-0.42 + i * 0.2, 0.765, -0.1 + (i % 2) * 0.16);
         table.add(d);
       });

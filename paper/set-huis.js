@@ -1,7 +1,7 @@
 // Inside her house: the girls' bedroom, built like a doll's house with the front wall taken off. It stands far beside
 // the world (lands.js ORIGIN), out of every other shot; her front door in the village is a cut to here (S.door).
 // Two beds, a lamp between them, a rug, a window. She leaves by walking down over the doormat at the front.
-import { THREE, paper, slab, card, blob, edgeMat, whiteEdge } from './kit.js';
+import { THREE, paper, slab, card, blob, facet, edgeMat, whiteEdge } from './kit.js';
 import { dream } from './quest.js';
 import { cutout, drawKid, lookOf } from './figures.js';
 import { PAPER } from './kit.js';
@@ -45,13 +45,28 @@ function windowMat(night) {
   g.fillStyle = night ? '#24304f' : '#9fcfd8';
   g.fillRect(0, 0, 260, 220);
   if (night) {
-    for (const [x, y, r] of [[40, 40, 3], [90, 120, 2.4], [200, 60, 2.6], [150, 30, 2], [60, 170, 2.2], [220, 160, 2.8], [120, 80, 1.8], [30, 110, 1.8]])
+    for (const [x, y, r] of [
+      [40, 40, 3],
+      [90, 120, 2.4],
+      [200, 60, 2.6],
+      [150, 30, 2],
+      [60, 170, 2.2],
+      [220, 160, 2.8],
+      [120, 80, 1.8],
+      [30, 110, 1.8]
+    ])
       blob('#f6e9b8', x, y, r);
     blob('#f0d98a', 180, 110, 34);
     blob('#24304f', 196, 98, 30);
   } else {
     blob('#f2c65c', 70, 70, 30);
-    for (const [x, y, r] of [[150, 140, 26], [178, 128, 30], [208, 142, 24], [178, 152, 22]]) blob('#fcf8f1', x, y, r);
+    for (const [x, y, r] of [
+      [150, 140, 26],
+      [178, 128, 30],
+      [208, 142, 24],
+      [178, 152, 22]
+    ])
+      blob('#fcf8f1', x, y, r);
   }
   g.globalCompositeOperation = 'multiply';
   g.drawImage(PAPER, 0, 0, 260, 220);
@@ -480,17 +495,20 @@ export default {
     lampG.position.set(0, 0.46, -D / 2 + 0.3);
     root.add(lampG);
     {
-      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.09, 0.26, 10), P('wood2'));
+      // (folded card: a square foot, a square glowing bulb, a four-sided shade)
+      const foot = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.03, 0.09, 0.26, 4)), P('wood2'));
+      foot.rotation.y = Math.PI / 4;
       foot.position.y = 0.13;
       lampG.add(foot);
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), bulbMat);
+      const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.1), bulbMat);
       bulb.position.y = 0.3;
       lampG.add(bulb);
       const shade = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.12, 0.2, 0.22, 14, 1, true),
+        facet(new THREE.CylinderGeometry(0.15, 0.25, 0.22, 4, 1, true)),
         paper(COL.shade, { side: THREE.DoubleSide, extra: { emissive: '#f2b866', emissiveIntensity: 0.35 } })
       );
       shade.position.y = 0.34;
+      shade.rotation.y = Math.PI / 4;
       lampG.add(shade);
     }
     const light = S.lamp(0, '#ffc98a', 5.5, 1.5);

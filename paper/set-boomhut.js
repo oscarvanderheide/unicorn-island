@@ -14,6 +14,7 @@ import { THREE, paper, slab, card, blob, whiteEdge } from './kit.js';
 import { roomShell, roomShot } from './rooms.js';
 import { CARDS3 } from './cards3.js';
 import { cutout } from './figures.js';
+import { E, piece, ink } from './cut.js';
 import { PAPER } from './kit.js';
 import { acornStore } from './potion.js';
 import { ANIMALS } from './animals.js';
@@ -374,39 +375,60 @@ export default {
 
     /* ---------------- a beam overhead, a paper lantern hanging from it, and a rug ---------------- */
     {
-      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, W, 9), P('#9a6f46'));
-      beam.rotation.z = Math.PI / 2;
+      // (a square beam of folded card)
+      const beam = new THREE.Mesh(new THREE.BoxGeometry(W, 0.15, 0.15), P('#9a6f46'));
       beam.castShadow = true;
       put(beam, 0, PY + 0.07, HZ); // the chair's rope and the lantern's cord hang from it
       for (const [x, c] of [
         [HX, '#d8c9a8'],
         [0.75, '#5a4e66']
       ]) {
-        const knot = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.022, 6, 14), P(c));
-        knot.rotation.y = Math.PI / 2;
+        const knot = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.19, 0.19), P(c));
         put(knot, x, PY + 0.07, HZ);
-      } // (the rope and the cord tied round it)
+      } // (the rope and the cord tied round it: a band of their colour)
       for (const s2 of [-1, 1]) put(box(0.12, PY + 0.07, 0.12, '#8d6a48'), s2 * (W / 2 - 0.1), (PY + 0.07) / 2, HZ);
     } // (and a post under each end, at the walls)
     const LY = PY - 0.5,
       lantern = new THREE.Group();
     lantern.position.set(0.75, LY, HZ);
     root.add(lantern);
+    // the paper lantern: a card cut from paper, a round of warm paper with ribs and a red rim top and bottom; it glows
+    // (the paper glows, the red rims a little less)
+    const lampTex = new THREE.CanvasTexture(
+      cutout(
+        100,
+        120,
+        g => {
+          piece(g, '#d9706c', q => q.roundRect(32, 6, 36, 14, 4), 0.5);
+          piece(g, '#d9706c', q => q.roundRect(32, 100, 36, 14, 4), 0.5);
+          piece(g, '#f6dfa6', E(50, 60, 44, 46), 0.7);
+          for (const k of [-2, -1, 1, 2]) ink(g, 'rgba(217,150,90,.45)', E(50 + k * 14, 60, 1.4, 42 - Math.abs(k) * 6));
+          for (const y of [36, 60, 84]) ink(g, 'rgba(217,150,90,.3)', E(50, y, 40 - Math.abs(y - 60) * 0.5, 1.2));
+        },
+        PAPER,
+        2,
+        4
+      )
+    );
+    lampTex.colorSpace = THREE.SRGBColorSpace;
     const glow = new THREE.MeshStandardMaterial({
-      color: '#f6dfa6',
+      map: lampTex,
+      emissiveMap: lampTex,
+      alphaTest: 0.5,
+      side: THREE.DoubleSide,
       emissive: '#f2b866',
       emissiveIntensity: 1.2,
       roughness: 0.9
     });
     {
-      const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), glow);
-      b.scale.y = 1.15;
+      const b = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.5), glow);
+      b.castShadow = true;
+      b.customDepthMaterial = new THREE.MeshDepthMaterial({
+        depthPacking: THREE.RGBADepthPacking,
+        map: lampTex,
+        alphaTest: 0.5
+      });
       lantern.add(b);
-      for (const y of [-0.2, 0.2]) {
-        const r = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 10), P('#d9706c'));
-        r.position.y = y;
-        lantern.add(r);
-      }
       const c = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, PY - LY - 0.2, 4), P('#5a4e66'));
       c.position.y = 0.2 + (PY - LY - 0.2) / 2;
       lantern.add(c);

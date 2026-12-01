@@ -13,7 +13,57 @@
 //      aside, and the water runs on to the next (any order). At the bud it drinks: it stands up, its colour comes back,
 //      and it opens
 //   4. the nest, and in it the egg. A tap: she takes it, holds it up, and from then on it hops along behind her
-import { THREE, paper, slab, card, blob, circlePts, edgeMat, whiteEdge } from './kit.js';
+import { THREE, paper, slab, card, blob, circlePts, facet, edgeMat, whiteEdge, PAPER, paperBump } from './kit.js';
+import { cutout, E, piece, ink } from './cut.js';
+
+/** a mushroom cut from paper: a domed cap of colour `c` with pale spots on a white stem. A card, its foot at its bottom;
+ *  it glows in its own colour (emissiveMap), as much as its material's emissiveIntensity says */
+const shroomTex = new Map();
+function shroomCard(c, height, intensity) {
+  let t = shroomTex.get(c);
+  if (!t) {
+    t = new THREE.CanvasTexture(
+      cutout(
+        100,
+        100,
+        g => {
+          piece(g, '#fbf5ea', q => q.roundRect(38, 46, 24, 48, 10), 0.5);
+          piece(g, c, q => q.ellipse(50, 50, 44, 40, 0, Math.PI, 0), 0.8);
+          piece(g, c, q => q.roundRect(6, 44, 88, 10, 5), 0.6);
+          for (const [x, y, r] of [
+            [30, 34, 6],
+            [56, 22, 7],
+            [74, 38, 5],
+            [46, 42, 4]
+          ])
+            ink(g, 'rgba(251,247,238,.85)', E(x, y, r, r * 0.8));
+        },
+        PAPER,
+        1.5,
+        4
+      )
+    );
+    t.colorSpace = THREE.SRGBColorSpace;
+    shroomTex.set(c, t);
+  }
+  const geo = new THREE.PlaneGeometry(height, height);
+  geo.translate(0, height / 2, 0);
+  const mat = new THREE.MeshStandardMaterial({
+    map: t,
+    alphaTest: 0.5,
+    side: THREE.DoubleSide,
+    roughness: 0.8,
+    bumpMap: paperBump,
+    bumpScale: 0.6,
+    emissive: c,
+    emissiveMap: t,
+    emissiveIntensity: intensity
+  });
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true;
+  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5 });
+  return m;
+}
 import { EGG } from './quest.js';
 import { gift } from './gear.js';
 
@@ -117,8 +167,7 @@ export default {
     S.door('eihol', [-15.1, D / 2 - 0.75, -13.3, D / 2 + 0.3], [-14.2, D / 2 - 1.5], [0, 1], true);
 
     /* ---------------- little glowing mushrooms and fireflies: the cave's own light ---------------- */
-    const glowMat = c =>
-      new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.7, roughness: 0.7 });
+    // (paper cards that glow; each colour's drawing is cut once)
     for (const [x, z, r, c] of [
       [-15.2, -2.3, 0.1, '#bfe9c9'],
       [-8.9, -2.5, 0.12, '#f6e3a0'],
@@ -130,13 +179,9 @@ export default {
       [-12.3, 2.5, 0.09, '#f6e3a0'],
       [6.8, -2.5, 0.1, '#bfe9c9']
     ]) {
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.3, r * 0.4, r * 1.4, 6), P('#fbf5ea'));
-      st.position.set(x, r * 0.7, z);
-      root.add(st);
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(r, 9, 6, 0, 6.283, 0, Math.PI / 2), glowMat(c));
-      cap.scale.y = 0.7;
-      cap.position.set(x, r * 1.4, z);
-      root.add(cap);
+      const m = shroomCard(c, r * 2.3, 0.7);
+      m.position.set(x, 0, z);
+      root.add(m);
     }
     const flies = new THREE.Group();
     flies.userData.live = true;
@@ -378,31 +423,10 @@ export default {
       g.position.set(x, 0, z);
       g.userData.live = true;
       root.add(g);
-      const mat = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.05, roughness: 0.8 });
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.3, r * 0.4, r * 1.5, 9), P('#fbf5ea'));
-      st.position.y = r * 0.75;
-      st.castShadow = true;
-      g.add(st);
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 8, 0, 6.283, 0, Math.PI / 2), mat);
-      cap.scale.y = 0.68;
-      cap.position.y = r * 1.5;
-      cap.castShadow = true;
-      g.add(cap);
-      for (const [a, e] of [
-        [0.5, 0.55],
-        [2.4, 0.8],
-        [4.2, 0.5],
-        [5.4, 0.95]
-      ]) {
-        const d = new THREE.Mesh(new THREE.SphereGeometry(r * 0.14, 7, 5), P('#fbf7ee'));
-        d.scale.y = 0.35;
-        d.position.set(
-          Math.cos(a) * Math.sin(e) * r * 0.92,
-          r * 1.5 + Math.cos(e) * r * 0.68,
-          Math.sin(a) * Math.sin(e) * r * 0.92
-        );
-        g.add(d);
-      }
+      // a paper card, lit by its own material when tapped
+      const card1 = shroomCard(c, r * 2.6, 0.05),
+        mat = card1.material;
+      g.add(card1);
       S.solid({ x, z, r: r * 0.5 });
       const q = { g, mat, lit: false, squash: 0, t: 0 };
       S.tap(g, () => {
@@ -429,11 +453,12 @@ export default {
     plate.userData.live = true;
     root.add(plate);
     {
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.06, 20), P('gold'));
-      p.position.y = 0.045;
+      // (flat sheets of card: gold, a round of stone in it)
+      const p = slab(circlePts(0.5, 433, 28), 0.075, 0.06, P('gold'), P('gold'));
+      delete p.userData.slab;
       plate.add(p);
-      const q = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.07, 20), P('stone'));
-      q.position.y = 0.045;
+      const q = slab(circlePts(0.36, 434, 24), 0.08, 0.07, P('stone'), P('stone2'));
+      delete q.userData.slab;
       plate.add(q);
       S.glue(plate);
     }
@@ -563,14 +588,15 @@ export default {
         g.position.set(p.x, SR * 0.62, p.z);
         g.userData.live = true;
         root.add(g);
-        const b = new THREE.Mesh(new THREE.SphereGeometry(SR, 12, 9), P(i % 2 ? 'stone2' : 'stone'));
+        // (a boulder of folded card: twenty flat faces)
+        const b = new THREE.Mesh(facet(new THREE.IcosahedronGeometry(SR, 0)), P(i % 2 ? 'stone2' : 'stone'));
         b.scale.set(1.15, 0.7, 1);
         b.rotation.y = i * 1.3;
         b.castShadow = true;
         g.add(b);
-        const d = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 5), P('moss'));
-        d.scale.y = 0.35;
-        d.position.set(0.08, SR * 0.62, 0.05);
+        const d = new THREE.Mesh(new THREE.CircleGeometry(0.1, 6), P('moss'));
+        d.rotation.x = -Math.PI / 2;
+        d.position.set(0.04, SR * 0.6, 0.03);
         g.add(d);
         const q = {
           g,
@@ -614,7 +640,7 @@ export default {
       const nest = new THREE.Group();
       nest.position.set(NX, 0, NZ);
       root.add(nest);
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.7, 0.16, 16), P('moss2'));
+      const base = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.62, 0.7, 0.16, 6)), P('moss2'));
       base.position.y = 0.08;
       nest.add(base);
       for (let i = 0; i < 16; i++) {

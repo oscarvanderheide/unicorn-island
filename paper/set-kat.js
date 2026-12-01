@@ -4,13 +4,35 @@
 //   the cat, the ball, the table   a tap: she comes to the table; the cat lifts her paws, the ball glows and sparkles, and
 //                                  what is next in the story comes up out of it in a bubble; then the cat purrs
 //   out                            walking down off the front of the room, over the mat
-import { THREE, paper, slab, blob, card, whiteEdge } from './kit.js';
+import { THREE, paper, slab, blob, card, facet, whiteEdge, PAPER, paperBump } from './kit.js';
+import { cutout, E, S as SM, C, P as CUT, piece, ink, line } from './cut.js';
 import { roomShell, roomShot } from './rooms.js';
 import { KAT } from './fortune.js';
 
 const W = 4.6,
   D = 3.2,
   H = 2.7;
+/** a drawing cut from paper as a flat card `h` tall standing on its foot (or round its middle: `mid`), facing the room.
+ *  `glow`: it can glow (the emissive colour; the material's emissiveIntensity is the caller's) */
+function paperCard(w, h, draw, height, glow = null, mid = false) {
+  const t = new THREE.CanvasTexture(cutout(w, h, draw, PAPER, 2, 4));
+  t.colorSpace = THREE.SRGBColorSpace;
+  const geo = new THREE.PlaneGeometry((height * w) / h, height);
+  if (!mid) geo.translate(0, height / 2, 0);
+  const mat = new THREE.MeshStandardMaterial({
+    map: t,
+    alphaTest: 0.5,
+    side: THREE.DoubleSide,
+    roughness: 0.9,
+    bumpMap: paperBump,
+    bumpScale: 0.6,
+    ...(glow ? { emissive: glow, emissiveMap: t, emissiveIntensity: 0.25 } : {})
+  });
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true;
+  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5 });
+  return m;
+}
 const starPts = (r, n = 5) =>
   [...Array(n * 2)].map((_, i) => {
     const a = Math.PI / 2 + (i * Math.PI) / n,
@@ -63,73 +85,146 @@ export default {
     }
     // a shelf of little bottles on the left
     put(box(1.2, 0.05, 0.26, '#8d6a48'), -1.55, 1.3, -D / 2 + 0.16);
-    ['#9ed9cf', '#f4a6c4', '#bba6ea', '#f2c65c', '#9fd8a0'].forEach((c, i) => {
-      const b = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.2 + (i % 2) * 0.08, 8), P(c));
-      put(b, -2.0 + i * 0.22, 1.42 + (i % 2) * 0.04, -D / 2 + 0.16);
-      const k = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 4), P('#c79a66'));
-      put(k, -2.0 + i * 0.22, 1.55 + (i % 2) * 0.08, -D / 2 + 0.16);
-    });
+    // (the bottles: one card of paper bottles standing in a row)
+    put(
+      paperCard(
+        240,
+        90,
+        g =>
+          ['#9ed9cf', '#f4a6c4', '#bba6ea', '#f2c65c', '#9fd8a0'].forEach((c, i) => {
+            const x = 26 + i * 47,
+              tall = i % 2 ? 62 : 50,
+              top = 86 - tall;
+            piece(g, c, q => q.roundRect(x - 17, top + 16, 34, tall - 16, 9), 0.7);
+            piece(g, c, q => q.roundRect(x - 7, top + 4, 14, 16, 3), 0.5);
+            piece(g, '#c79a66', q => q.roundRect(x - 8, top - 4, 16, 10, 4), 0.4);
+            ink(g, 'rgba(255,255,255,.4)', q => q.roundRect(x - 11, top + 24, 5, tall - 34, 2.5));
+          }),
+        0.36
+      ),
+      -1.56,
+      1.325,
+      -D / 2 + 0.17
+    );
+    const flame = paperCard(
+        40,
+        60,
+        g => {
+          piece(
+            g,
+            '#ffb84d',
+            SM([
+              [20, 6],
+              [32, 34],
+              [28, 52],
+              [12, 52],
+              [8, 34]
+            ]),
+            0.3
+          );
+          piece(g, '#ffe39a', E(20, 40, 6, 9), 0.2);
+        },
+        0.12,
+        '#ffb84d'
+      ),
+      flameGeo = flame.geometry,
+      flameMat = flame.material;
+    flameMat.emissiveIntensity = 1.4;
     // the round table under its cloth, the crystal ball on a little golden stand, two candles
     const TZ = -0.35,
       table = new THREE.Group();
     table.position.set(0, 0, TZ);
     root.add(table);
     {
+      // (folded card: six panels of rose cloth, a six-sided top)
       const cloth = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.66, 0.78, 0.56, 18, 1, true),
+        facet(new THREE.CylinderGeometry(0.68, 0.8, 0.56, 6, 1, true)),
         paper('#c0577a', { side: THREE.DoubleSide })
       );
       cloth.position.y = 0.28;
       cloth.castShadow = cloth.receiveShadow = true;
       table.add(cloth);
-      const top = new THREE.Mesh(new THREE.CircleGeometry(0.66, 18), P('#d86b8e'));
-      top.rotation.x = -Math.PI / 2;
+      const top = new THREE.Mesh(new THREE.CircleGeometry(0.68, 6), P('#d86b8e'));
+      top.rotation.set(-Math.PI / 2, 0, Math.PI / 6);
       top.position.y = 0.565;
       table.add(top);
-      for (let i = 0; i < 10; i++) {
-        const a = (i / 10) * Math.PI * 2,
-          s = card(starPts(0.05), 0.01, P('#f2c65c'));
-        s.position.set(Math.sin(a) * 0.73, 0.2 + (i % 2) * 0.16, Math.cos(a) * 0.73);
-        s.rotation.y = a;
+      // a golden star on each panel, high and low by turns
+      for (let i = 0; i < 6; i++) {
+        const a = Math.PI / 6 + (i * Math.PI) / 3,
+          y = 0.2 + (i % 2) * 0.16,
+          r = (0.8 + ((0.68 - 0.8) * y) / 0.56) * Math.cos(Math.PI / 6) + 0.012,
+          s = card(starPts(0.06), 0.01, P('#f2c65c'));
+        s.position.set(Math.sin(a) * r, y, Math.cos(a) * r);
+        s.rotation.set(-0.2, a, 0, 'YXZ');
         table.add(s);
       }
-      const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 0.08, 12), P('#e2b04a'));
+      const stand = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.1, 0.14, 0.08, 6)), P('#e2b04a'));
       stand.position.set(-0.2, 0.61, 0);
       table.add(stand);
       for (const [sx, sz] of [
         [0.47, 0.12],
         [0.18, -0.42]
       ]) {
-        const c = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.2, 8), P('#fbf5ea'));
+        // a square candle of card, its flame a little glowing card
+        const c = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.2, 0.075), P('#fbf5ea'));
         c.position.set(sx, 0.67, sz);
         table.add(c);
-        const fl = new THREE.Mesh(
-          new THREE.SphereGeometry(0.035, 8, 6),
-          new THREE.MeshStandardMaterial({ color: '#ffd27a', emissive: '#ffb84d', emissiveIntensity: 1.4 })
-        );
-        fl.scale.y = 1.6;
-        fl.position.set(sx, 0.82, sz);
+        const fl = new THREE.Mesh(flameGeo, flameMat);
+        fl.position.set(sx, 0.77, sz);
         fl.userData.live = true;
         table.add(fl);
       }
     }
-    const ballMat = new THREE.MeshStandardMaterial({
-      color: '#cfe8f4',
-      transparent: true,
-      opacity: 0.78,
-      roughness: 0.08,
-      emissive: '#9fd8f0',
-      emissiveIntensity: 0.25
-    });
-    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.24, 20, 14), ballMat);
+    // the crystal ball: a round of pale blue paper cut out, with a swirl, stars and a gleam; it glows (its own material)
+    const ballCard = paperCard(
+        120,
+        120,
+        g => {
+          piece(
+            g,
+            '#e2b04a',
+            CUT([
+              [34, 108],
+              [86, 108],
+              [80, 100],
+              [40, 100]
+            ]),
+            0.4
+          );
+          piece(g, '#9fcfe4', E(60, 56, 46, 46), 0.8);
+          piece(g, '#cfe8f4', E(60, 56, 39, 39), 0.4);
+          ink(
+            g,
+            'rgba(159,207,228,.7)',
+            SM([
+              [34, 60],
+              [48, 40],
+              [70, 44],
+              [74, 62],
+              [60, 70],
+              [52, 58],
+              [60, 54]
+            ])
+          );
+          for (const [x, y, r] of [
+            [44, 70, 4],
+            [74, 40, 3],
+            [78, 72, 2.5]
+          ])
+            ink(g, '#fbf5ea', E(x, y, r, r));
+          ink(g, '#ffffff', E(44, 36, 9, 5.5, -0.6));
+        },
+        0.62,
+        '#cfeefa',
+        true
+      ),
+      ballMat = ballCard.material;
+    const ball = new THREE.Mesh(ballCard.geometry, ballMat);
+    ball.customDepthMaterial = ballCard.customDepthMaterial;
     ball.position.set(-0.2, 0.88, TZ);
     ball.userData.live = true;
     ball.castShadow = true;
     root.add(ball);
-    const shine = new THREE.Mesh(new THREE.CircleGeometry(0.05, 10), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
-    shine.position.set(-0.28, 0.96, TZ + 0.22);
-    shine.userData.live = true;
-    root.add(shine);
     S.solid({ x: 0, z: TZ, r: 0.8 });
     // the cat, behind the table
     // the cat a little right of the ball: the bubble rises out of it on the left
@@ -138,7 +233,7 @@ export default {
     cat.floatY = cat.y = 0.32;
     cat.face = 1; // (on a high stool, so her face shows over the ball)
     {
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.32, 12), P('#8d6a48'));
+      const st = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.24, 0.26, 0.32, 6)), P('#8d6a48'));
       st.castShadow = true;
       put(st, 0.35, 0.16, TZ - 0.75);
     }

@@ -5,7 +5,7 @@
 //   the counter, the shopkeeper, the clothes    a tap: she walks to the counter, and the shop's sheet opens (shopui.js)
 //   the mirror                                    a tap: she walks over, looks at herself and gives a little twirl
 //   out                                            walking down off the front of the room, over the mat
-import { THREE, paper, slab, blob, whiteEdge } from './kit.js';
+import { THREE, paper, slab, blob, card, edgeMat, whiteEdge } from './kit.js';
 import { cutout } from './figures.js';
 import { drawWearIcon } from './kids.js';
 import { PEOPLE } from './people.js';
@@ -15,6 +15,21 @@ import { roomShell, roomShot } from './rooms.js';
 const W = 5.6,
   D = 3.4,
   H = 2.8;
+/** a band of card along an arc (r outside, r0 inside; r0 = 0: a whole disc), from angle a0 to a1 */
+const arcBand = (r, r0, a0, a1, n = 12) => {
+  const out = Array.from({ length: n + 1 }, (_, i) => {
+    const a = a0 + ((a1 - a0) * i) / n;
+    return [Math.cos(a) * r, Math.sin(a) * r];
+  });
+  if (!r0) return out;
+  return [
+    ...out,
+    ...Array.from({ length: n + 1 }, (_, i) => {
+      const a = a1 - ((a1 - a0) * i) / n;
+      return [Math.cos(a) * r0, Math.sin(a) * r0];
+    })
+  ];
+};
 
 export default {
   name: 'winkel',
@@ -68,7 +83,8 @@ export default {
       for (const s of [-1, 1]) put(box(0.05, 0.3, 0.3, '#a97a4e'), 0.2 + s * 1.45, 2.05, -D / 2 + 0.16, clothes);
       ['jurkgeel', 'onesie', 'jurkregenboog', 'vleugels', 'jurkblauw'].forEach((id, i) => {
         const x = -0.95 + i * 0.58;
-        const hook = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.012, 5, 10, Math.PI * 1.3), P('#8d6a48'));
+        // (a hook cut from card)
+        const hook = card(arcBand(0.05, 0.036, -Math.PI * 0.15, Math.PI * 1.15), 0.02, P('#8d6a48'));
         put(hook, x, 2.05, -D / 2 + 0.32, clothes);
         put(pic(id, 0.62), x, 1.66, -D / 2 + 0.34 + (i % 2) * 0.02, clothes);
       });
@@ -101,8 +117,13 @@ export default {
       shine.rotation.z = -0.5;
       shine.position.set(-0.12, 1.25, 0.04);
       mirror.add(shine);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.045, 6, 28), P('#c79a66'));
-      rim.scale.y = 1.58;
+      // the frame: an oval of card with an oval hole, as the mirror in her room
+      const ring = (rx, ry, n = 40) =>
+        Array.from({ length: n }, (_, i) => [
+          Math.cos((i / n) * Math.PI * 2) * rx,
+          Math.sin((i / n) * Math.PI * 2) * ry
+        ]);
+      const rim = card(ring(0.44, 0.66), 0.05, P('#c79a66'), edgeMat, [ring(0.355, 0.57).reverse()]);
       rim.position.set(0, 1.05, 0.02);
       rim.castShadow = true;
       mirror.add(rim);
@@ -131,8 +152,25 @@ export default {
         ['#9ed9cf', 0.96],
         ['#f2c65c', 0.92]
       ].forEach(([c, w], i) => add(box(0.36 * w, 0.07, 0.28, c), 0.6, 0.93 + i * 0.075, 0));
-      const bell = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), P('#e0b453'));
+      // the counter's bell: a dome of gold card on a little foot, a knob on top
+      const bell = card(
+        [
+          [-0.09, 0],
+          [0.09, 0],
+          [0.09, 0.012],
+          [0.072, 0.012],
+          ...Array.from({ length: 9 }, (_, i) => {
+            const a = (i / 8) * Math.PI;
+            return [Math.cos(a) * 0.07, 0.012 + Math.sin(a) * 0.07];
+          }),
+          [-0.072, 0.012],
+          [-0.09, 0.012]
+        ],
+        0.05,
+        P('#e0b453')
+      );
       add(bell, -0.6, 0.89, 0.05);
+      add(card(arcBand(0.018, 0, 0, Math.PI * 2, 10), 0.03, P('#e0b453')), -0.6, 0.995, 0.05);
       const k = pic('knuffel', 0.42);
       add(k, 0.05, 1.08, 0.05);
       const b = pic('ballon', 0.5);
