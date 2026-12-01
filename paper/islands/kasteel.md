@@ -1,0 +1,101 @@
+# The castle's island (`kasteel`): inventory and brief
+
+Map: `SETS=kasteel node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as of 2026-12-01 is next to this file
+(`kasteel-map.jpg`, `kasteel-map-labels.jpg`). The map is in the world's measure; the set's own is world = set + (107.75,
+-0.57). Coordinates below are the set's own, as in the code. Only the grounds: the hall, the stair, the puzzle rooms, the
+tower and the treasure room are sets of their own and not part of this.
+
+## What is there now
+
+| What | Where (set) | Hangs on it |
+| --- | --- | --- |
+| Land: one long oval of gravel, longer to the west (the meadow's side) | `kasteelLand()` in `lands.js` | the sea's edge |
+| A ring of mountains on the beach: snowy peaks at the back, low round hills at the front and the west | `peaks` in the set, null floors | nobody walks in or out: she only gets here on the winged unicorn. `t-paper-play` castle checks the meadow cannot be walked to |
+| No bridge, no jetty | `kasteelLand().bridge` is still in `lands.js` but nothing builds it | (so the notch rule has nothing to do here) |
+| The castle | (0, -4.9), door at (0, -4.2) | the door to `kasteelzaal`; three windows with somebody behind (spots `raam0`–`raam2`); `S.shared.keepAt` and `towerTop` (the meadow's mountain looks at it; mama lands on the tower, `mamafly.js`); camera `poort`; place `gate` (the story book's "baby" start); `t-paper-play` castle, `t-paper-castlepuzzles`, `t-paper-ending` |
+| Rose hedges round the castle's front, two clipped bushes and two yellow pennants by the gate | x ±1.3 to ±3.9, z -2.9 to -1.5 | the windows test stands her in the east pocket (2.6, -1.8) |
+| The trumpeter | (-2.45, -3.7), between the west hedge and the west tower | the herald (`folk.js` musician): a tap, she sits, he plays, the peacock and the dragon come and sit round; `t-paper-play` music (its "she can walk to the trompetter" starts on the meadow, so it fails on main and will) |
+| The round court with the golden ball | (0, 0.6) | toy `bal`; place `court` |
+| The cross walk | from the landing (-20.6) to the east end (10.4), z 0.6 | runs straight through the court, under the canal, and ends at bare gravel in the east |
+| The canal | (-15.8, 0.6), 6.2 × 1.5, lily pads, five cones each side | place `pond` |
+| The landing round | (-21.6, 0.6), a pale round | where she lands: places `start`, `far`, the unicorn at (-22.0, 1.3) |
+| The long walk south and its little round | x 0, to (0, 9.0) | coin at its end; place `south` |
+| Two rose beds (box hedge, a cross, roses in rows) | (±3.4, 5.4) | roses to pick; four clipped balls at their corners; coins (±4.4, 8.0) |
+| The peacock's checkerboard lawn | (-8.2, 4.4) | the peacock (-8.2, 3.9); place `peacock` |
+| The carousel | (8.0, 4.4) | she and the unicorn ride it; spot `draaimolen`; place `carousel` (8.0, 7.0) |
+| The dragon's rock | (-7.2, -2.7) | the baby dragon sleeps at (-4.6, -1.7), the castle's companion (`companion.js`); place `dragon` |
+| The red rose ring | (7.2, -2.7), a ring of roses round a clipped bush | roses to pick |
+| Cypresses | three in a row behind each of the castle's side towers, a pair each side of the cross walk at x ±10.6 | |
+| Cones along the cross walk | x ±3.4, ±5.8 | |
+| Pink and purple pennants | (-8.6, -0.6 / 1.8), (9.4, -0.6 / 1.8) | |
+| Coins | (-4.4, 8.0), (4.4, 8.0), (0, 9.1), (9.6, 0.6) | |
+
+## What the map shows
+
+![the castle's island from above](kasteel-map.jpg)
+
+- **The middle is good and stays.** The plan of 2026-11-28 laid the court, the gate, the long walk south, the two rose beds,
+  the cones and the cypresses out on the gate's axis, mirrored. That was the answer to "random patches" here, and it reads.
+- **The ways do not end at things:**
+  - The cross walk runs under the canal (the biggest overlap, 6 m²) and straight through the court and the landing round.
+  - In the east it stops on bare gravel by the hills, with a coin.
+  - The long walk south ends in a little round against the front hills, with a coin.
+  - No way reaches the carousel, the peacock's lawn, the dragon's rock or the red rose ring. Each stands alone on the gravel.
+- **Things jammed:** the trumpeter stands half a step from the west tower, behind the rose hedge, his back to the wall. The
+  pennants stand in the walking lane west of the court.
+- **The dragon is not by its rock:** it sleeps 2.8 away, against the rose hedge.
+- **The west half is empty.** Between the canal and the court, and north and south of the canal, there is only gravel.
+  The code speaks of "two long lawns" by the canal and "a ring of lavender" round the landing; neither is there.
+- **Flat everywhere.** The only height is the ring of mountains.
+- The 15 overlaps the report gives are the walk under the canal, the walk through the court and the rounds, and kerbstones
+  where the ways end inside them.
+
+## Brief (a proposal for Oscar to change)
+
+**Idea: the king's garden on two axes.** She lands on a round of lawn in the west. One walk takes her east past the long
+canal to the court with the golden ball. From there the castle's own axis runs north to the gate and south to a little
+lookout mount. Everything else stands in hedged rooms on those two axes, mirrored, and the ground rises at the corners.
+
+**Landmarks:** the castle (north, middle), the golden ball in its court, the canal (west), the carousel (south-east), the
+landing mount with its ring of roses (far west).
+
+**Zones**
+- **The landing:** a low round mount of lawn (0.25) with a ring of roses, open to the east, and the pink and purple pennants
+  where the walk leaves it, like flags put out for her.
+- **The canal garden:** the canal in a gravel apron she can walk round, cones along both sides, and outside them two long
+  lawns edged in box (the "two long lawns" the code meant). A pair of cypresses closes it at its east end.
+- **The cross walk's two crossings,** at x -8.2 and 8.0, each a round of gravel. From each one way goes north up onto a
+  low rise and one south to a room:
+  - west: north to **the dragon's knoll** (0.2), its rock on top, the dragon asleep at the rock's foot; south to the
+    peacock's checkerboard lawn;
+  - east: north to **the rose terrace** (0.2), the red rose ring on it; south to the carousel, between the two pennants
+    that stood in the lane.
+- **The forecourt:** the court, the rose hedges, the gate, as now. The trumpeter moves out from behind the hedge to the
+  court's north-west rim, beside the hedge's end, facing the court: there he greets her and his audience can sit round him
+  on the court.
+- **The rose beds** on the long walk south, as now.
+- **The lookout mount:** the long walk south ends on a low round mount (0.3) with four clipped balls, from where the camera
+  looks back up the walk at the castle.
+
+**Paths** (each from somewhere to somewhere)
+- The landing → the canal's apron (round both sides) → the west crossing → the court's rim.
+- The court → north to the gate; → south past the rose beds to the lookout mount; → east to the east crossing.
+- Each crossing → north to the knoll or the terrace, south to the peacock's lawn or the carousel.
+- The ways end at the rims of the court, the rounds and the apron, not through them.
+
+**Height**
+- Four low rises, walked onto anywhere: the landing mount (0.25, far west), the dragon's knoll and the rose terrace (0.2,
+  the two back corners, beside the castle), the lookout mount (0.3, the south end, low so nothing stands tall in front).
+- The court, the walks, the beds, the carousel and the canal stay flat.
+
+**Trees:** the cypress rows behind the side towers stay; the last of each row stands on the knoll or the terrace. The canal's
+east pair moves in to close the canal garden. The pair that stood by the cross walk's east end closes the walk there.
+
+**What must stay**
+- The castle, its door, windows, `keepAt` and `towerTop`; the mountains; the place `gate` (paper.js's story book).
+- The windows test's spot in the east hedge pocket (2.6, -1.8): kept empty.
+- The trumpeter, the dragon, the peacock, the carousel, the golden ball: moved at most, with their places and the points the
+  tests stand her at (`t-paper-play` castle, music, friends).
+- Every place name, `start` and `uni` inside the landing; the four coins, moved to where the ways end.
+
+Built without Oscar's pick (README step 3) at the caller's instruction, for him to look at before it ships.
