@@ -10,7 +10,7 @@
 //   the bottle     a bottle bobbing on the waves with a note rolled up inside: rowing up to it she fishes it out (a coin)
 //   the turtle     a sea turtle paddling slowly round in circles near the island
 // All in the world's measure (S.world): they are on the water between two islands, and belong to neither.
-import { THREE, paper, WATER_Y } from './kit.js';
+import { THREE, paper, card, WATER_Y } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 import { CARDS3 } from './cards3.js';
 import { E, S as SH, C, piece, ink, line, eye } from './cut.js';
@@ -111,10 +111,24 @@ export function voyage(S, ferry, over = null) {
     const q = along(Math.min(1, k + 0.02), Math.sin(i * 1.25 + 0.3) * 4.5);
     g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); // it faces the way, so the boat goes through
     const parts = [];
+    // folded card (Oscar, 2026-12-01: "just do it all": nothing smooth and round): eight thick pieces of card, red and
+    // white, standing as an eight-sided ring with a flat side down on the water
+    const IN = 1.9 / Math.cos(Math.PI / 8),
+      OUT = 2.24 / Math.cos(Math.PI / 8);
     for (let s = 0; s < 8; s++) {
-      const m = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.17, 8, 10, Math.PI / 4), s % 2 ? white : red);
-      m.rotation.z = (s * Math.PI) / 4;
-      m.castShadow = true;
+      const a0 = ((s - 0.5) * Math.PI) / 4,
+        a1 = ((s + 0.5) * Math.PI) / 4,
+        m = card(
+          [
+            [Math.cos(a0) * IN, Math.sin(a0) * IN],
+            [Math.cos(a0) * OUT, Math.sin(a0) * OUT],
+            [Math.cos(a1) * OUT, Math.sin(a1) * OUT],
+            [Math.cos(a1) * IN, Math.sin(a1) * IN]
+          ],
+          0.3,
+          s % 2 ? white : red
+        );
+      m.receiveShadow = false;
       g.add(m);
       parts.push(m);
     } // (big enough for the boat with her unicorn standing in it: Oscar saw it go through the ring)

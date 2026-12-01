@@ -65,7 +65,8 @@ export default {
       return m;
     };
     const post = (x, z, h = 1.6, top = DECK + 0.2) => {
-      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, h, 8), P('post'));
+      // (square posts: folded card, not a smooth round)
+      const m = new THREE.Mesh(new THREE.BoxGeometry(0.11, h, 0.11), P('post'));
       m.castShadow = true;
       return put(m, x, top - h / 2, z);
     };
@@ -96,7 +97,11 @@ export default {
       if (z < GAP[0] - 0.4 || z > GAP[1] + 0.4) for (const x of [BR.x0, BR.x1]) post(x, z);
     const gap = leapGap(S, 0, GAP[0], GAP[1], DECK, spare);
     {
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.3, 0.3, 9), P('#d9cfc2'));
+      // (six folded sides)
+      const st = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.27, 0.3, 0.3, 6),
+        paper('#d9cfc2', { extra: { flatShading: true } })
+      );
       st.position.set(8.1 - 0.24, H_SAND + 0.15, 1.55);
       st.castShadow = true;
       root.add(st);
@@ -310,7 +315,7 @@ export default {
       );
     for (const x of [JX + 1.1, JE - 0.15])
       for (const z of [RB.z0, RB.z1]) {
-        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), paper('#8d6a48'));
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.6, 0.11), paper('#8d6a48'));
         m.castShadow = true;
         m.position.set(x, -0.72, z);
         root.add(m);

@@ -425,7 +425,7 @@ function treeCard(key, D, W, H) {
 }
 /** a paper tree standing at (x, y, z): the card `m` in a group that wobbles when tapped. It turns to the camera as a figure
  *  does (in the frame loop) and is never glued, so it stays itself while she is on another island too */
-function paperTree(x, z, y, m, top, kind, r = 0.3) {
+function paperTree(x, z, y, m, top, kind, r = 0.3, tap = null) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   into.root.add(g);
@@ -440,7 +440,9 @@ function paperTree(x, z, y, m, top, kind, r = 0.3) {
   tapTarget(g, () => {
     t.wob = 1;
     sfx.rustle();
-    shake(t);
+    // (a tree with a tap of its own, the beach's palms: their coconut, not the apples and socks every other tree drops)
+    if (tap) tap(t);
+    else shake(t);
   });
   return t;
 }
@@ -756,7 +758,8 @@ function buildSet(def) {
     umbrella,
     // a tree cut from paper: drawing D ({ w, h, draw(g) }, cut out once per `key` and shared), `height` tall, standing at
     // (x, y, z); it turns to the camera, wobbles when tapped and is glued with the others while she is elsewhere.
-    // o: { top (where fruit falls from, default 0.7 of the height), kind ('leaf' | 'pine'), r (how wide it stands) }
+    // o: { top (where fruit falls from, default 0.7 of the height), kind ('leaf' | 'pine'), r (how wide it stands),
+    //      tap (fn(t): what a tap does instead of shaking something down) }
     cardTree: (x, z, y, key, D, height, o = {}) =>
       paperTree(
         x,
@@ -765,7 +768,8 @@ function buildSet(def) {
         treeCard(key, D, (height * D.w) / D.h, height),
         o.top ?? height * 0.7,
         o.kind || 'leaf',
-        o.r ?? 0.3
+        o.r ?? 0.3,
+        o.tap
       ),
     at: W, // a place in the set's own measure -> where that is in the world (for whoever lives here: figures think in the world's measure)
     sea: o => {

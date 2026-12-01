@@ -6,6 +6,7 @@
 //                gate, a third tower, a flag. It stays as she left it. A tap on the finished castle: she jumps on it, and
 //                it is a heap again
 import { THREE, rng, paper, card, circlePts, slab } from './kit.js';
+import { E, P, piece, line } from './cut.js';
 import { ball } from './dog.js';
 import { CARDS3 } from './cards3.js';
 
@@ -14,77 +15,116 @@ const mesh = (geo, col, o) => {
   m.castShadow = m.receiveShadow = true;
   return m;
 };
-const FROND = [
-  [0, 0],
-  [0.22, 0.1],
-  [0.55, 0.13],
-  [0.9, 0.06],
-  [1.12, -0.12],
-  [0.88, -0.03],
-  [0.58, 0.0],
-  [0.28, -0.05]
-];
+/** folded card: a few flat faces with crisp folds between them (flat shading), not a smooth round */
+const folded = (geo, col) => mesh(geo, col, { extra: { flatShading: true } });
+// palms, cut from paper (Oscar, 2026-12-01: "make everything but the world itself paper style ... just do it all"): a
+// leaning trunk of rings, each ring a piece of card glued over the one below, under a crown of notched fronds and a bunch of
+// coconuts. `v` (0..2) picks one of three cuts, each leaning its own way, so a row of palms is not one tree copied
+function palmTree(v) {
+  const L = [-42, 24, 52][v],
+    bx = 160,
+    by = 410;
+  return {
+    w: 320,
+    h: 420,
+    lean: L,
+    draw(g) {
+      const R = rng(81 + v * 17),
+        T = [bx + L, 128],
+        Q = [bx - L * 0.1, 260],
+        at = t => [
+          (1 - t) * (1 - t) * bx + 2 * (1 - t) * t * Q[0] + t * t * T[0],
+          (1 - t) * (1 - t) * by + 2 * (1 - t) * t * Q[1] + t * t * T[1]
+        ];
+      // the trunk: seven rings from the foot up, each a little narrower, the upper one lying over the lower
+      for (let i = 0; i < 7; i++) {
+        const t0 = i / 7,
+          t1 = Math.min(1, (i + 1) / 7 + 0.03),
+          [x0, y0] = at(t0),
+          [x1, y1] = at(t1),
+          a = Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2,
+          w0 = 14 - t0 * 6,
+          w1 = 12.5 - t1 * 6,
+          c = Math.cos(a),
+          s = Math.sin(a);
+        piece(
+          g,
+          i % 2 ? '#b98a5a' : '#a97a4e',
+          P([
+            [x0 + c * w0, y0 + s * w0],
+            [x1 + c * w1, y1 + s * w1],
+            [x1 - c * w1, y1 - s * w1],
+            [x0 - c * w0, y0 - s * w0]
+          ]),
+          0.5
+        );
+      }
+      // the fronds: a notched leaf each, arching out and down; the drooping ones behind, the rising ones in front
+      const frond = (deg, len, droop, col) => {
+        const a = (deg * Math.PI) / 180,
+          n = 12,
+          mid = [],
+          up = [],
+          dn = [];
+        for (let k = 0; k <= n; k++) {
+          const t = k / n;
+          mid.push([T[0] + Math.cos(a) * len * t, T[1] + Math.sin(a) * len * t + droop * len * t * t]);
+        }
+        for (let k = 1; k < n; k++) {
+          const [px, py] = mid[k - 1],
+            [nx, ny] = mid[k + 1],
+            d = Math.hypot(nx - px, ny - py) || 1,
+            ox = -(ny - py) / d,
+            oy = (nx - px) / d,
+            hw = 17 * Math.pow(Math.sin((Math.PI * k) / n), 0.7) * (k % 2 ? 1 : 0.5);
+          up.push([mid[k][0] + ox * hw, mid[k][1] + oy * hw]);
+          dn.push([mid[k][0] - ox * hw, mid[k][1] - oy * hw]);
+        }
+        piece(g, col, P([mid[0], ...up, mid[n], ...dn.reverse()]), 0.7);
+        line(g, 'rgba(70,90,50,.35)', 1.6, mid.slice(1, -1));
+      };
+      const lens = () => 100 + R() * 22;
+      frond(158, lens(), 0.5, '#7fa676');
+      frond(22, lens(), 0.5, '#7fa676');
+      frond(-172, lens(), 0.55, '#93b071');
+      frond(-8, lens(), 0.55, '#93b071');
+      // the coconuts, hanging under the crown
+      for (const [dx, dy] of [
+        [-11, 13],
+        [10, 15],
+        [0, 25]
+      ])
+        piece(g, dy > 20 ? '#7a5a3e' : '#8d6a48', E(T[0] + dx, T[1] + dy, 10, 10.5), 0.6);
+      frond(-138, lens(), 0.6, '#7fa676');
+      frond(-42, lens(), 0.6, '#7fa676');
+      frond(-108 + (R() - 0.5) * 10, lens() * 0.85, 0.75, '#93b071');
+      frond(-74 + (R() - 0.5) * 10, lens() * 0.85, 0.75, '#a3bd80');
+      piece(g, '#93b071', E(T[0], T[1] - 2, 11, 8), 0.5);
+    }
+  };
+}
 
 export function palm(S, x, y, z, seed = 1, h = 2.5) {
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
-  S.root.add(g);
-  const R = rng(seed),
-    lean = (R() - 0.5) * 0.7,
-    N = 6,
-    seg = h / N;
-  let px = 0,
-    py = 0;
-  for (let i = 0; i < N; i++) {
-    const a = lean * (i / (N - 1)),
-      m = mesh(
-        new THREE.CylinderGeometry(0.08 - i * 0.006, 0.1 - i * 0.006, seg + 0.03, 7),
-        i % 2 ? '#b98a5a' : '#a97a4e'
-      );
-    m.position.set(px + (Math.sin(a) * seg) / 2, py + (Math.cos(a) * seg) / 2, 0);
-    m.rotation.z = -a;
-    px += Math.sin(a) * seg;
-    py += Math.cos(a) * seg;
-    g.add(m);
-  }
-  const crown = new THREE.Group();
-  crown.position.set(px, py, 0);
-  crown.userData.live = true;
-  g.add(crown);
-  for (let i = 0; i < 7; i++) {
-    const hold = new THREE.Group();
-    hold.rotation.y = (i / 7) * Math.PI * 2 + R() * 0.3;
-    const lf = card(FROND, 0.016, paper(i % 2 ? '#7fa676' : '#93b071', { side: THREE.DoubleSide }));
-    lf.rotation.x = -1.0;
-    lf.rotation.z = -0.18 - R() * 0.22;
-    lf.scale.setScalar(0.95 + R() * 0.3);
-    hold.add(lf);
-    crown.add(hold);
-  }
-  for (const [nx, nz] of [
-    [0.1, 0.08],
-    [-0.09, 0.04]
-  ]) {
-    const c = mesh(new THREE.SphereGeometry(0.085, 8, 6), '#8d6a48');
-    c.position.set(nx, -0.1, nz);
-    crown.add(c);
-  }
-  S.glue(crown);
-  S.solid({ x, z, r: 0.14 });
+  const v = seed % 3,
+    D = palmTree(v),
+    H = (h * 420) / 282,
+    W = (H * D.w) / D.h,
+    px = (D.lean / D.w) * W, // (where the crown is, sideways from the foot: the coconut falls from there)
+    py = h;
+  // a tap: it shakes (paper.js wobbles every paper tree) and the coconut drops
+  let onTap = () => {};
+  const t = S.cardTree(x, z, y, 'palm|' + v, D, H, { top: py, r: 0.14, tap: () => onTap() });
   // the coconut: a paper card (cards3.js). A shake and it drops; on the sand it is a ball she can kick (Oscar: "the coconuts
   // falling from the trees should be paper. let us kick them"). Kicked far away, the next shake drops a new one
   const nut = ball(S, x + px + 0.25, y, z + 0.3, undefined, 'kokos' + seed, CARDS3.kokosnoot);
   nut.f.g.visible = false;
-  let wob = 0,
-    fall = -1,
+  let fall = -1,
     nuts = 0,
     taps = 0,
     down = false;
   const [wx, wz] = S.at([x, z]);
-  S.tap(g, () => {
-    wob = 1;
+  onTap = () => {
     taps++;
-    S.sfx.rustle();
     const away = !down || Math.hypot(nut.x - (wx + px + 0.25), nut.z - (wz + 0.3)) > 2.5;
     if (fall < 0 && away) {
       nuts++;
@@ -95,17 +135,12 @@ export function palm(S, x, y, z, seed = 1, h = 2.5) {
       nut.vx = nut.vz = nut.vy = 0;
       nut.f.g.visible = true;
     }
-  });
+  };
   return {
     nut,
+    tree: t,
     state: () => ({ taps, nuts, down, at: [nut.x, nut.z], kicks: nut.kicks }),
-    step({ dt, tick, stepped }) {
-      if (stepped) {
-        if (wob > 0.03) {
-          wob *= 0.8;
-          crown.rotation.z = Math.sin(tick * 2.1) * 0.12 * wob;
-        } else crown.rotation.z = 0;
-      }
+    step({ dt }) {
       if (fall >= 0) {
         fall += dt;
         const yy = py - 0.15 - 4.9 * fall * fall;
@@ -189,36 +224,56 @@ export function lighthouse(S, x, y, z, up = null) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   S.root.add(g);
+  // folded card, eight-sided (Oscar, 2026-12-01: "just do it all": nothing smooth and round): eight flat faces, one of them
+  // looking at us, five bands of red and white, each a little narrower than the one below
   const H = 3.4,
-    bands = 5;
+    bands = 5,
+    N = 8,
+    FACE = Math.PI / N, // (turned so a face, not a corner, looks south: the door and the window lie flat on it)
+    flat = col => paper(col, { extra: { flatShading: true } }),
+    fold = (geo, col) => {
+      const m = new THREE.Mesh(geo, flat(col));
+      m.castShadow = m.receiveShadow = true;
+      return m;
+    },
+    apo = Math.cos(Math.PI / N);
   for (let i = 0; i < bands; i++) {
     const r0 = 0.78 - i * 0.06,
       r1 = r0 - 0.06,
-      m = mesh(new THREE.CylinderGeometry(r1, r0, H / bands, 14), i % 2 ? '#fbf5ea' : '#d9706c');
+      m = fold(new THREE.CylinderGeometry(r1, r0, H / bands, N, 1, false, FACE), i % 2 ? '#fbf5ea' : '#d9706c');
     m.position.y = (H / bands) * (i + 0.5);
     g.add(m);
   }
-  const deck = mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.08, 14), '#6f625c');
+  const deck = fold(new THREE.CylinderGeometry(0.74, 0.74, 0.08, N, 1, false, FACE), '#6f625c');
   deck.position.y = H + 0.04;
   g.add(deck);
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2,
-      p = mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.26, 4), '#6f625c');
-    p.position.set(Math.cos(a) * 0.64, H + 0.2, Math.sin(a) * 0.64);
+  // the rail: a post at every corner and a straight bar from post to post
+  const RR = 0.66,
+    railM = flat('#6f625c');
+  for (let i = 0; i < N; i++) {
+    const a = FACE + (i / N) * Math.PI * 2,
+      p = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.26, 0.035), railM);
+    p.position.set(Math.sin(a) * RR, H + 0.2, Math.cos(a) * RR);
+    p.rotation.y = a;
+    p.castShadow = true;
     g.add(p);
+    const m = (i + 0.5) / N,
+      am = FACE + m * Math.PI * 2,
+      bar = new THREE.Mesh(new THREE.BoxGeometry(2 * RR * Math.sin(Math.PI / N) + 0.03, 0.03, 0.03), railM);
+    bar.position.set(Math.sin(am) * RR * apo, H + 0.33, Math.cos(am) * RR * apo);
+    bar.rotation.y = am;
+    bar.castShadow = true;
+    g.add(bar);
   }
-  const rail = mesh(new THREE.TorusGeometry(0.64, 0.016, 4, 16), '#6f625c');
-  rail.rotation.x = Math.PI / 2;
-  rail.position.y = H + 0.33;
-  g.add(rail);
   // the lamp room: glass that glows when it is lit, as the street lamps do, and a soft halo round it
   const glassM = new THREE.MeshStandardMaterial({
     color: '#f6dfa6',
     emissive: '#ffcf86',
     emissiveIntensity: 0,
-    roughness: 0.6
+    roughness: 0.6,
+    flatShading: true
   });
-  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.5, 12), glassM);
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.5, N, 1, false, FACE), glassM);
   glass.position.y = H + 0.33;
   glass.userData.live = true;
   g.add(glass);
@@ -236,7 +291,7 @@ export function lighthouse(S, x, y, z, up = null) {
   halo.position.y = H + 0.35;
   halo.userData.live = true;
   g.add(halo);
-  const roof = mesh(new THREE.ConeGeometry(0.5, 0.45, 10), '#d9706c');
+  const roof = fold(new THREE.ConeGeometry(0.5, 0.45, N, 1, false, FACE), '#d9706c');
   roof.position.y = H + 0.8;
   g.add(roof);
   const door = card(
@@ -252,10 +307,12 @@ export function lighthouse(S, x, y, z, up = null) {
     0.03,
     paper('#6f625c')
   );
-  door.position.set(0, 0, 0.775);
+  door.position.set(0, 0, 0.78 * apo + 0.012);
+  door.rotation.x = -Math.atan2(0.06, H / bands);
   g.add(door);
   const win = card(circlePts(0.11, 3, 12), 0.03, paper('#f6dfa6'));
-  win.position.set(0, H * 0.58, 0.66);
+  win.position.set(0, H * 0.58, (0.78 - 0.06 * 0.58 * bands) * apo + 0.014);
+  win.rotation.x = -Math.atan2(0.06, H / bands); // (lying on the tapering face)
   g.add(win);
   // the beams: two long soft cones of light that fade out as they go, turning slowly (no hard edges: light, not paper)
   const beams = new THREE.Group();
@@ -329,14 +386,15 @@ export function sandcastle(S, x, y, z) {
   g.add(heap);
   const tower = (px, pz, r, h) => {
     const t = new THREE.Group();
-    const b = mesh(new THREE.CylinderGeometry(r * 0.88, r, h, 10), SAND);
+    // (six folded sides, a battlement on each)
+    const b = folded(new THREE.CylinderGeometry(r * 0.88, r, h, 6, 1, false, Math.PI / 6), SAND);
     b.position.y = h / 2;
     t.add(b);
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2,
-        c = mesh(new THREE.BoxGeometry(r * 0.5, r * 0.42, r * 0.5), SAND2);
-      c.position.set(Math.cos(a) * r * 0.68, h + r * 0.2, Math.sin(a) * r * 0.68);
-      c.rotation.y = -a;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2,
+        c = mesh(new THREE.BoxGeometry(r * 0.42, r * 0.42, r * 0.22), SAND2);
+      c.position.set(Math.sin(a) * r * 0.66, h + r * 0.2, Math.cos(a) * r * 0.66);
+      c.rotation.y = a;
       t.add(c);
     }
     t.position.set(px, 0.07, pz);
@@ -389,7 +447,7 @@ export function sandcastle(S, x, y, z) {
     S.glue(p);
   });
   // the bucket and the spade lie beside it
-  const bucket = mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.2, 10), '#7fbcc0');
+  const bucket = folded(new THREE.CylinderGeometry(0.13, 0.1, 0.2, 6, 1, false, Math.PI / 6), '#7fbcc0');
   bucket.position.set(1.05, 0.1, 0.35);
   g.add(bucket);
   const spade = mesh(new THREE.BoxGeometry(0.05, 0.02, 0.34), '#e98f8f');

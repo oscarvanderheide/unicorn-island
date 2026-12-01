@@ -19,6 +19,23 @@ import { CARDS3 } from './cards3.js';
 import { ball } from './dog.js';
 import { gift, SNORKEL } from './gear.js';
 
+// the heap beside a dug hole: three cut layers of sand, each smaller than the one under it, seven-sided (folded card, not a
+// smooth dome). One shape for every hole
+const HEAP = new THREE.LatheGeometry(
+  [
+    [0, 0],
+    [0.22, 0],
+    [0.22, 0.07],
+    [0.155, 0.07],
+    [0.155, 0.14],
+    [0.09, 0.14],
+    [0.09, 0.21],
+    [0, 0.21]
+  ]
+    .reverse()
+    .map(([r, y]) => new THREE.Vector2(r, y)),
+  7
+);
 const SAND_D = '#c9a46a',
   SAND_H = '#ecd3a0';
 
@@ -382,7 +399,7 @@ export function digging(S, x, z, y, cross, sandOk) {
       paper('#a9844f')
     );
     g.add(pit);
-    const heap = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), paper(SAND_H));
+    const heap = new THREE.Mesh(HEAP, paper(SAND_H, { extra: { flatShading: true } }));
     heap.position.set(-side * 0.62, 0, -0.08);
     heap.castShadow = heap.receiveShadow = true;
     g.add(heap);
@@ -402,7 +419,8 @@ export function digging(S, x, z, y, cross, sandOk) {
     o.heap.scale.set(0.5 + o.pile * 0.35, 0.15 + o.pile * 0.3, 0.4 + o.pile * 0.25);
   };
   // the clump of sand on the blade, flung onto the heap
-  const lump = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 5), paper(SAND_H));
+  // (a crumpled bit of card: a few flat faces, not a smooth ball)
+  const lump = new THREE.Mesh(new THREE.DodecahedronGeometry(0.09, 0), paper(SAND_H, { extra: { flatShading: true } }));
   lump.scale.set(1.3, 0.75, 1);
   lump.visible = false;
   lump.castShadow = true;

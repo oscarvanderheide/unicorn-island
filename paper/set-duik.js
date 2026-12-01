@@ -221,11 +221,18 @@ export default {
     );
     // the bay's floats, far back: orange and cream on a rope along the surface, and the ropes that hold it down to stones
     put(card(rect(-16, SURF - 0.012, 16, SURF + 0.012), 0.02, P3('#f4ecdc')), 0, 0, -1.6);
-    for (let i = 0, x = -15.6; x < 16; i++, x += 0.62) {
-      const f = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.2, 10), P3(i % 2 ? '#fcf8f1' : '#e2803e'));
-      f.rotation.z = Math.PI / 2;
-      put(f, x, SURF + 0.02, -1.6);
-    }
+    // (each float a flat card with round corners, as everything down here is: Oscar, 2026-12-01, "just do it all")
+    const floatPts = [];
+    for (let k = 0; k < 4; k++)
+      for (let j = 0; j <= 4; j++) {
+        const a = ((k + j / 4) * Math.PI) / 2;
+        floatPts.push([
+          (k === 0 || k === 3 ? 0.06 : -0.06) + Math.cos(a) * 0.06,
+          (k < 2 ? 0.03 : -0.03) + Math.sin(a) * 0.06
+        ]);
+      }
+    for (let i = 0, x = -15.6; x < 16; i++, x += 0.62)
+      put(card(floatPts, 0.04, P3(i % 2 ? '#fcf8f1' : '#e2803e')), x, SURF + 0.02, -1.6);
     for (const x of [-4.3, 2.9]) {
       /* (between the rocks and the weed) */
       put(card(rect(x - 0.012, 0.45, x + 0.012, SURF), 0.02, P3('#d8c9a8')), 0, 0, -1.62);

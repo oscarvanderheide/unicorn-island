@@ -146,7 +146,11 @@ export function lagoon(S, { y, sand, x0 }) {
     S.root.add(rm);
     at.forEach(([x, z], i) => {
       const [nx, nz] = at[i + 1] || at[i - 1],
-        m = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.2, 10), paper(i % 2 ? '#fcf8f1' : '#e2803e'));
+        // (six folded sides: folded card, not a smooth round)
+        m = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.11, 0.2, 6),
+          paper(i % 2 ? '#fcf8f1' : '#e2803e', { extra: { flatShading: true } })
+        );
       m.rotation.set(0, -Math.atan2(nz - z, nx - x), Math.PI / 2, 'YXZ');
       m.position.set(x, TOP + 0.05, z);
       m.castShadow = true;
