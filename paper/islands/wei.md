@@ -114,4 +114,15 @@ Drawn by `tests/islands/wei-layout.py` (coordinates are the world's, as on the m
 - Trees go in groves: the hill's back, behind the farmhouse, the south-west and south-east corners.
 - Gone: the tree and the bale against the mountain, and the three fields in the east half.
 
-**Next:** Oscar's scribbles, if any; then the rebuild, once the paper conversions of the 3D props are done.
+## Rebuilt (2026-12-01)
+
+![the meadow from above, rebuilt](wei-map-rebuilt.jpg)
+
+Built as drawn, with these changes:
+- **The pen** moved in from the shore. Oscar: "the sheep pen is partly outside the island".
+- **The ways and the bridges:** every way meets its bridge or the jetty at a landing of trodden earth as wide as the
+  planks, cut along the shore. Oscar: "either they should touch or not, but now one doesnt and the other overlaps the bridge".
+- **No groves along the south shore** (south-west, south-east). From the camera they stood in front of her.
+- **The pasture has no fence yet.** The village's fence is built of 3D boxes; a paper one is still to be made.
+
+Not changed: the mountain, the pool, the hill, the giant, the nest, the kite, the bridges' own planks.

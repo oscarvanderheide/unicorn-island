@@ -78,11 +78,54 @@ export default {
     const MEADOW = paper('#bcc56e', { map: grassMap, bump: grassBump }),
       HILLG = paper('#cdc978', { map: grassMap, bump: grassBump }),
       TOPG = paper('#dccf86', { map: grassMap, bump: grassBump });
+    // The meadow is a farm valley between two heights (Oscar, 2026-12-01, paper/islands/wei.md): the windy hill in the west,
+    // the waterfall mountain in the east, and between them the fields as a quilt, strips side by side sharing their
+    // hedgerows, each quilt on a low rise of its own. A rise is low enough to walk onto anywhere (she steps up 0.34).
+    // a rounded oblong: w long, d deep, turned by ang; pad: that much bigger all round
+    const oblong = (cx, cz, w, d, ang, pad = 0) => {
+      const pts = [],
+        hw = w / 2 + pad,
+        hd = d / 2 + pad,
+        rr = Math.min(hd, 0.35 + pad);
+      for (let i = 0; i < 40; i++) {
+        const a = (i / 40) * 6.283,
+          sx = Math.sign(Math.cos(a)) * (hw - rr) + Math.cos(a) * rr,
+          sz = Math.sign(Math.sin(a)) * (hd - rr) + Math.sin(a) * rr;
+        pts.push([cx + sx * Math.cos(ang) - sz * Math.sin(ang), cz + sx * Math.sin(ang) + sz * Math.cos(ang)]);
+      }
+      return pts;
+    };
+    // the quilts: [middle, size, kinds side by side, which way the strips lie ('x': next to each other going east, 'z': going south), height]
+    const QUILTS = [
+      { at: [-9.5, -0.25], strip: [2.1, 2.0], kinds: ['wheat', 'poppy', 'lavender'], along: 'x', h: 0.25 }, // at the hill's foot
+      { at: [7.6, -6.4], strip: [3.4, 2.2], kinds: ['wheat'], along: 'x', h: 0.15 }, // the farm's own wheat, beside the farmhouse
+      { at: [4.1, 5.9], strip: [5.6, 1.2], kinds: ['lavender', 'poppy', 'wheat'], along: 'z', h: 0.2 } // south of the lane
+    ];
+    const FIELDS = [],
+      RISES = [];
+    for (const q of QUILTS) {
+      const [w, d] = q.strip,
+        n = q.kinds.length,
+        step = (q.along === 'x' ? w : d) + 0.3; // (0.3 apart: their hedgerows, 0.2 wide each, run into one)
+      q.kinds.forEach((kind, i) => {
+        const o = (i - (n - 1) / 2) * step;
+        FIELDS.push({ at: q.along === 'x' ? [q.at[0] + o, q.at[1]] : [q.at[0], q.at[1] + o], size: [w, d], ang: 0, kind, y: q.h });
+      });
+      const W2 = q.along === 'x' ? n * step - 0.3 : w,
+        D2 = q.along === 'z' ? n * step - 0.3 : d;
+      RISES.push({ pts: oblong(q.at[0], q.at[1], W2, D2, 0, 0.65), h: q.h });
+    }
+    const RISEG = paper('#c3c872', { map: grassMap, bump: grassBump });
+    const riseAt = (x, z) => {
+      for (const r of RISES) if (inPoly(r.pts, x, z)) return r.h;
+      return H_GRASS;
+    };
     shore(S, [
       [SAND, H_GRASS, 0.87, MEADOW],
       [SAND_E, H_GRASS, 0.87, MEADOW], // (no beach round the meadow: the grass goes right to the water. Oscar: "i dont think we even need a coastline for meadow")
       [HILL, H_HILL, 0.48, HILLG],
-      [TOP, H_TOP, 0.48, TOPG]
+      [TOP, H_TOP, 0.48, TOPG],
+      ...RISES.map(r => [r.pts, r.h, r.h, RISEG])
     ]);
     // stairs: three card steps up the south side of a level
     const edge = (poly, at) => {
@@ -223,6 +266,7 @@ export default {
     S.water(H_GRASS, POOL); // the pool is light water: with the snorkel she swims in it
     S.floor(H_TOP, TOP);
     S.floor(H_HILL, HILL);
+    for (const r of RISES) S.floor(r.h, r.pts);
     S.floor(H_GRASS, GRASS);
     S.floor(H_GRASS, GRASS_E);
     S.floor(H_GRASS, SAND, 0.22);
@@ -253,18 +297,38 @@ export default {
         laid.push(blob(x, z, 0.3, 0.3, 1, 8, 0));
       });
     };
+    // where a way meets a bridge or the jetty: a landing of trodden earth as wide as the planks, its outer side cut along
+    // the shore, so the way runs right up to the planks and never over them (Oscar: "either they should touch or not, but
+    // now one doesnt and the other overlaps the bridge"). From (cx, cz) on land, out along (ux, uz); gives back the point
+    // a way should end at, a little in from the shore
+    const onLand = (x, z) => inPoly(SAND, x, z) || inPoly(SAND_E, x, z);
+    const landing = (cx, cz, ux, uz, half) => {
+      const l = Math.hypot(ux, uz),
+        dx = ux / l,
+        dz = uz / l,
+        out = [],
+        inn = [];
+      for (let s = -half; s <= half + 1e-6; s += half / 6) {
+        const px = cx - dz * s,
+          pz = cz + dx * s;
+        let t = 0;
+        while (onLand(px + dx * (t + 0.01), pz + dz * (t + 0.01)) && t < 6) t += 0.01;
+        out.push([px + dx * t, pz + dz * t]);
+        inn.push([px + dx * (t - 0.7), pz + dz * (t - 0.7)]);
+      }
+      lay([...out, ...inn.reverse()], ground('lane'));
+      const mid = out[Math.floor(out.length / 2)];
+      return [mid[0] - dx * 0.35, mid[1] - dz * 0.35];
+    };
     const X = [-1.5, 2.2]; // where the paths meet
     lay(blob(X[0], X[1], 1.9, 1.4, 431, 36, 0.06), ground('lane'));
+    const fromVillage = landing(W[0] + 0.3, W[1], -1, 0, 0.66), // the village's bridge (set-dorp.js), 1.2 wide
+      toBeach = landing(-0.5, 10.8, 0, 1, 0.66), // the beach's bridge (set-strand.js)
+      toJetty = landing(8.6, 8.6, 1, 1, 0.64); // the jetty (jetty.js, below)
     way(
       root,
       lay,
-      [
-        [W[0] - 0.3, W[1]],
-        [-11, 2.1],
-        [-7.5, 2.9],
-        [-4.2, 2.0],
-        [X[0] - 1.2, X[1]]
-      ],
+      [fromVillage, [-11, 2.5], [-7.5, 2.9], [-4.2, 2.0], [X[0] - 1.2, X[1]]],
       0.9,
       432,
       'lane'
@@ -287,75 +351,74 @@ export default {
       lay,
       [
         [X[0] + 1.3, X[1] + 0.1],
-        [2.5, 2.7],
-        [6.5, 1.5],
-        [10.5, 0.3],
-        [14.5, -0.5],
-        [17.6, -1.5],
+        [2.5, 1.6],
+        [5.5, 1.0],
+        [9.0, 1.0],
+        [12.5, 0.8],
+        [15.5, 0.3],
+        [17.6, -0.9],
+        [18.7, -2.1],
         [19.2, -2.6]
       ],
       0.85,
       434,
       'lane'
-    ); // east, to the pool
+    ); // east past the farmyard and the green, to the pool's singing stones
     way(
       root,
       lay,
       [
-        [X[0] + 0.2, X[1] + 1.0],
-        [-1.0, 4.8],
-        [-0.3, 7.4],
-        [-0.5, 9.4]
+        [17.0, -0.5],
+        [19.6, 0.1],
+        [22.5, 0.3],
+        [25.6, 0.0],
+        [27.8, -0.9],
+        [29.2, -2.4],
+        [29.7, -4.85]
       ],
+      0.8,
+      439,
+      'lane'
+    ); // and on round the pool's south bank to the foot of the mountain's steps
+    way(
+      root,
+      lay,
+      [[X[0] + 0.2, X[1] + 1.0], [-1.0, 4.8], [-0.3, 7.4], [-0.5, 9.4], toBeach],
       0.8,
       435,
       'lane'
-    ); // south, to where the bridge to the beach will be
-    lay(blob(10.6, -5.0, 2.0, 1.5, 436, 36, 0.06), GROUND.high); // where the balloon stands
-    stepping(
+    ); // south, to the bridge to the beach
+    way(
+      root,
+      lay,
       [
-        [2.5, 2.0],
-        [2.75, 1.1],
-        [2.95, 0.2],
-        [3.1, -0.7],
-        [3.2, -1.6],
-        [3.2, -2.5],
-        [3.2, -3.4]
+        [3.1, 1.3],
+        [3.3, -0.6],
+        [3.4, -2.3]
       ],
-      440
-    ); // up to the bakery
-    stepping(
-      [
-        [10.4, -0.6],
-        [10.3, -1.5],
-        [10.45, -2.4],
-        [10.6, -3.2]
-      ],
-      450
-    ); // up to the balloon
-    lay(blob(5.8, 5.3, 2.2, 1.8, 437, 36, 0.06), GROUND.high); // the sheep's pasture: a paler patch of grass
-    stepping(
-      [
-        [-0.5, 10.0],
-        [-0.45, 10.5]
-      ],
-      458
-    ); // over the sand to the bridge to the beach (set-strand.js)
-    stepping(
-      [
-        [28.0, -3.0],
-        [28.7, -2.6],
-        [29.3, -2.1]
-      ],
-      455
-    ); // (on towards the east shore)                                                                                   // on from the last stone
-
+      0.6,
+      440,
+      'lane'
+    ); // up into the farmyard
+    lay(blob(3.45, -3.25, 2.5, 1.1, 441, 36, 0.06), ground('lane')); // the farmyard: trodden earth in front of the farmhouse
+    way(
+      root,
+      lay,
+      [[8.8, 1.0], [8.9, 4.0], [8.7, 6.4], toJetty],
+      0.6,
+      442,
+      'lane'
+    ); // down to the jetty
+    lay(blob(13.0, -2.5, 3.3, 2.3, 436, 36, 0.06), GROUND.high); // the green: open lawn for the balloon and the trampoline
+    lay(blob(-6.8, 5.6, 3.4, 1.7, 437, 36, 0.06), GROUND.high); // the sheep's pasture: a paler patch of grass
+    stepping([[28.45, -2.85]], 455); // from the last singing stone onto the bank path
     /* ---------------- things ---------------- */
     let bake = null; // the bakery's cake game (bakeui.js): a tap on the house, she goes to its door and makes a cake; it stands on a little table left of the door
+    // the farmhouse (it was the bakery: Oscar, "farmhouse is fine"); the cake game is still at its door
     const bakery = cottage(S, 3.2, H_GRASS, -5.7, null, {
-      wall: '#f6e7c8',
-      roof: '#5f8fb0',
-      door: '#b9675a',
+      wall: '#f4ead6',
+      roof: '#b85c45',
+      door: '#5f7f4e',
       onTap: () => bake && bake.tap()
     });
     bake = bakeryGame(S, bakery, [3.2, -4.45], [1.35, -4.2]);
@@ -365,10 +428,10 @@ export default {
         S,
         CARDS3.koe,
         [
-          [8.2, -2.2],
-          [10.6, -2.7],
-          [9.2, -1.3],
-          [7.4, -3.0]
+          [21.3, 1.5],
+          [23.4, 1.3],
+          [22.4, 2.4],
+          [20.6, 2.2]
         ],
         'koe',
         () => S.sfx.moo()
@@ -377,9 +440,9 @@ export default {
         S,
         CARDS3.kalf,
         [
-          [9.0, -1.7],
-          [11.2, -1.9],
-          [8.4, -2.9]
+          [22.0, 1.9],
+          [23.8, 2.1],
+          [21.4, 2.7]
         ],
         'kalf',
         () => S.sfx.moo()
@@ -397,16 +460,16 @@ export default {
       )
     };
     const meadowFolk = () => Object.values(field);
-    const tramp = trampoline(S, -5.4, H_GRASS, 5.0); // a trampoline on the lawn, clear of the path from the bridge (trampoline.js)
+    const tramp = trampoline(S, 10.9, H_GRASS, -1.8); // a trampoline on the green, by the balloon (trampoline.js)
     const theKite = kite(S, -6.4, H_TOP, -6.5),
-      theBalloon = balloon(S, 10.6, H_GRASS + 0.03, -5.0),
+      theBalloon = balloon(S, 14.6, H_GRASS + 0.03, -3.7),
       bunch = bouquet(S);
     // the meadow's flowers, wheat and dandelion clocks: cut-paper cards that turn to the camera, every one can be picked (cardfield.js)
     const flora = cardField(S, { lavender: LAVENDER, poppy: POPPY, wheat: WHEAT, dandelion: DANDELION }, bunch);
     const found = 0; // (the otter brought up the snorkel once; now it is in the beach's treasure, beach2.js)
     const folk = {
       bakker: baker(S, 4.75, -4.35),
-      schilder: painter(S, 15.9, -3.3),
+      schilder: painter(S, 16.4, -2.4), // on the pool's west bank, facing the fall, her easel between her and the water
       fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, -8.2, -3.5, {
         sound: () => S.sfx.song('jacques', 'flute'),
         play: [0, 1],
@@ -418,9 +481,9 @@ export default {
       })
     }; // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
     const herd = {
-      schaap: sheep(S, 5.2, 5.1),
-      schaap2: sheep(S, 7.5, 5.9, 'schaap2'),
-      lam: befriend(S, lamb(S, 6.5, 4.4), { hop: 2.2, speed: 2.6, hello: () => S.sfx.peep() }),
+      schaap: sheep(S, -7.6, 5.4),
+      schaap2: sheep(S, -5.8, 6.2, 'schaap2'),
+      lam: befriend(S, lamb(S, -6.6, 4.8), { hop: 2.2, speed: 2.6, hello: () => S.sfx.peep() }),
       /* the meadow's companion: it bounds along after her (companion.js) */ otter: otter(
         S,
         21.6,
@@ -437,11 +500,11 @@ export default {
     herd.reus = giant(S, 18.9, H_GRASS, 5.3); // the old giant asleep in the grass on the south shore (giant.js); (east and in a little: his hat lay over the edge, Oscar)
     for (const [cx, cz] of [
       [-6.0, -5.2],
-      [8.0, 6.6],
+      [-8.4, 6.0],
       [28.0, -2.0],
       [-1.2, 8.6]
     ])
-      S.coinAt(cx, cz); // coins lying about: on the hill's top, by the sheep, at the far end, in the south
+      S.coinAt(cx, cz); // coins lying about: on the hill's top, in the sheep's pasture, at the far end, in the south
     // the nest on the mountain's top, where the egg hatches once the sun is put to bed (hatch.js); then the girls hug the
     // baby, and from up there her mama's stars light up in the sky, and a shooting star falls away south (mountain.js)
     {
@@ -458,21 +521,21 @@ export default {
     const benches = [bench(S, -3.0, H_HILL, -4.5)];
     const lamps = [
       [X[0] + 2.4, X[1] + 1.3],
-      [17.3, -0.4]
+      [18.7, 1.1]
     ].map(([x, z], n) => lantern(S, x, H_GRASS, z, n));
     const mills = []; // (the toy windmills are the village's)
-    // dandelion clocks stand together, in two corners of their own
+    // dandelion clocks stand together, in two wild corners of their own (by the jetty's track; past the giant)
     const CLOCKS = [
-      [-3.4, 6.2],
-      [-2.6, 6.9],
-      [-3.9, 7.1],
-      [-2.9, 7.7],
-      [-4.4, 6.4],
-      [12.6, -1.5],
-      [13.5, -2.1],
-      [12.9, -2.7],
-      [14.2, -1.4],
-      [13.8, -2.9]
+      [10.5, 4.7],
+      [11.3, 4.4],
+      [11.0, 5.3],
+      [11.8, 5.0],
+      [10.4, 5.4],
+      [24.8, 3.1],
+      [25.6, 2.8],
+      [25.2, 3.7],
+      [26.0, 3.5],
+      [24.6, 3.8]
     ];
     // a tap: she picks one, like any flower; walking through one blows its seeds off, and it is a bare stalk for a while
     const clocks = CLOCKS.map(([x, z], i) => {
@@ -533,67 +596,53 @@ export default {
       root.add(slab(blob(cx, cz, rx, rz, seed, 28, 0.09), H_GRASS + up, up, mat, mat));
       return H_GRASS + up;
     }; // a patch of other grass (not in `laid`: things grow on it)
-    // the fields: long rounded oblongs at a slant, each one kind in straight rows, a dark green hedgerow round it
-    const FIELDS = [
-      { at: [-9.7, 5.6], size: [4.8, 2.3], ang: 0.12, kind: 'lavender' },
-      { at: [-10.4, -0.8], size: [4.0, 2.1], ang: -0.1, kind: 'wheat' },
-      { at: [2.7, 7.4], size: [3.6, 1.7], ang: -0.16, kind: 'lavender' },
-      { at: [10.6, 4.6], size: [4.4, 2.2], ang: 0.08, kind: 'poppy' }, // (off the south path; the poppies inland, not hanging over the edge)
-      { at: [15.8, -5.7], size: [3.8, 2.0], ang: -0.06, kind: 'wheat' },
-      { at: [20.7, 1.9], size: [3.2, 1.7], ang: 0.14, kind: 'poppy' },
-      { at: [25.6, 3.7], size: [3.8, 1.9], ang: -0.12, kind: 'wheat' },
-      { at: [2.3, 4.3], size: [2.4, 1.3], ang: 0.05, kind: 'poppy' } // (where the trampoline was: it stands west of the south path now)
-    ];
+    // the fields (FIELDS, above: strips of a quilt, each lying on its quilt's rise): each one kind in straight rows, a
+    // dark green hedgerow round it
     const LOOK = { lavender: ['#a9b56c', '#8e9b5c'], wheat: ['#e2c66c', '#cdb05a'], poppy: ['#b6c26a', '#9aa85a'] };
-    const oblong = (cx, cz, w, d, ang, pad = 0) => {
-      const pts = [],
-        hw = w / 2 + pad,
-        hd = d / 2 + pad,
-        rr = Math.min(hd, 0.35 + pad);
-      for (let i = 0; i < 40; i++) {
-        const a = (i / 40) * 6.283,
-          sx = Math.sign(Math.cos(a)) * (hw - rr) + Math.cos(a) * rr,
-          sz = Math.sign(Math.sin(a)) * (hd - rr) + Math.sin(a) * rr;
-        pts.push([cx + sx * Math.cos(ang) - sz * Math.sin(ang), cz + sx * Math.sin(ang) + sz * Math.cos(ang)]);
-      }
-      return pts;
-    };
     const at = (f, u, v) => [
       f.at[0] + u * Math.cos(f.ang) - v * Math.sin(f.ang),
       f.at[1] + u * Math.sin(f.ang) + v * Math.cos(f.ang)
     ];
     const spots = [],
       golden = [],
-      R = rng(461),
-      bales = [];
-    FIELDS.forEach((f, k) => {
+      R = rng(461);
+    FIELDS.forEach(f => {
       const [w, d] = f.size,
-        [base, row] = LOOK[f.kind];
-      root.add(slab(oblong(...f.at, w, d, f.ang, 0.2), H_GRASS + 0.005, 0.005, paper('#6f8f55'), paper('#6f8f55'))); // the hedgerow: a dark green rim
-      root.add(slab(oblong(...f.at, w, d, f.ang), H_GRASS + 0.008, 0.003, paper(base), paper(base)));
+        [base, row] = LOOK[f.kind],
+        y = f.y;
+      root.add(slab(oblong(...f.at, w, d, f.ang, 0.2), y + 0.005, 0.005, paper('#6f8f55'), paper('#6f8f55'))); // the hedgerow: a dark green rim
+      root.add(slab(oblong(...f.at, w, d, f.ang), y + 0.008, 0.003, paper(base), paper(base)));
       const rows = Math.max(3, Math.round(d / 0.36));
       for (let r = 0; r < rows; r++) {
         const v = -d / 2 + ((r + 0.5) * d) / rows;
-        root.add(slab(oblong(...at(f, 0, v), w - 0.5, 0.14, f.ang), H_GRASS + 0.011, 0.003, paper(row), paper(row))); // the furrow under the row
+        root.add(slab(oblong(...at(f, 0, v), w - 0.5, 0.14, f.ang), y + 0.011, 0.003, paper(row), paper(row))); // the furrow under the row
         for (let u = -w / 2 + 0.35; u <= w / 2 - 0.35; u += f.kind === 'wheat' ? 0.24 : 0.3) {
           const [x, z] = at(f, u + (R() - 0.5) * 0.06, v + (R() - 0.5) * 0.05);
-          if (bare(x, z)) flora.add(f.kind, x, H_GRASS + 0.012, z, { scale: 0.9 + R() * 0.2 }); // (a paper card: cardfield.js)
+          if (bare(x, z)) flora.add(f.kind, x, y + 0.012, z, { scale: 0.9 + R() * 0.2 }); // (a paper card: cardfield.js)
         }
       }
-      if (f.kind === 'wheat') bales.push(at(f, w / 2 + 0.55, d * 0.15), at(f, -w / 2 - 0.5, -d * 0.2)); // round bales of hay at the field's ends
     });
-    cut(-3.4, 6.9, 1.5, 1.1, 495, GROUND.high);
-    cut(13.4, -2.2, 1.4, 1.1, 496, GROUND.high); // the dandelions' two corners
-    // groves: two or three trees of one colour together, at the back and the sides
-    // big lone umbrella trees, one here and there at the back and the sides (paper.js umbrella), a few tufts at their feet
-    const LONE = [
-      [-12.7, -2.9, H_GRASS, 1.25],
-      [0.6, -7.6, H_GRASS, 1.05],
-      [6.9, -7.0, H_GRASS, 1.3],
-      [10.9, 7.8, H_GRASS, 1.15],
-      [-2.1, -6.9, H_HILL, 0.95],
-      [18.6, -7.4, H_GRASS, 1.1]
+    // the hay lies in the farmyard, at the front of the farm's wheat
+    const bales = [
+      [6.5, -3.9],
+      [7.6, -3.6]
     ];
+    // the dandelions' two corners: wild, at the edges (by the track to the jetty, and in the east past the giant)
+    cut(11.1, 4.9, 1.4, 1.0, 495, GROUND.high);
+    cut(25.3, 3.3, 1.3, 1.0, 496, GROUND.high);
+    // groves of umbrella trees (paper.js umbrella), two or three together, at the back and the sides, never in a row and
+    // never at the rock; a few tufts at their feet
+    const LONE = [
+      [-12.5, -3.4, H_GRASS, 1.2],
+      [-11.4, -5.0, H_GRASS, 1.05],
+      [-12.6, -5.7, H_GRASS, 1.15], // west of the hill
+      [-2.1, -6.9, H_HILL, 0.95], // on the hill's back
+      [1.4, -8.0, H_GRASS, 1.05],
+      [2.7, -8.7, H_GRASS, 1.25],
+      [4.1, -8.1, H_GRASS, 1.0], // behind the farmhouse
+      [10.9, -7.0, H_GRASS, 1.1],
+      [11.6, -5.9, H_GRASS, 0.95] // past the farm's wheat
+    ]; // (none along the south shore: there they stand between the camera and her)
     LONE.forEach(([x, z, y, r], k) => {
       S.umbrella(x, z, y, r, ['#7f9d5e', '#6f9057', '#86a466'][k % 3], '#a3bf76', 470 + k);
       for (const dx of [-0.4, 0.35]) spots.push([x + dx, y, z + 0.2 + R() * 0.1, { tuft: true }]);
@@ -838,22 +887,22 @@ export default {
         { name: 'waterval', zone: [18.4, -6.2, 29.2, -0.5], span: 12.5, rise: 0.4 }, // at the pool: looking down on the stones
         { name: 'wei', span: 15, tall: 8.5, rise: 0.3 }
       ],
-      spots: { ...herd.reus.spots, ballon: [10.6, 3.3, -5.0], vlieger: [-6.4, H_TOP + 0.3, -6.5] },
+      spots: { ...herd.reus.spots, ballon: [14.6, 3.3, -3.7], vlieger: [-6.4, H_TOP + 0.3, -6.5] },
       places: {
-        trampoline: [-5.4, 6.7],
-        cows: [9.2, -0.6],
+        trampoline: [10.9, -0.1],
+        cows: [22.3, 0.9],
         goat: [-3.6, -3.4],
         start: [W[0] + 1.4, W[1]],
         cross: [X[0], X[1]],
         hill: [-4.6, -3.4],
         top: [22.4, -10.4],
         climb: [29.7, -4.9],
-        balloon: [11.6, -4.3],
+        balloon: [15.6, -3.0],
         bakery: [3.2, -4.3],
         pool: [19.4, -2.2],
         far: [28.4, -2.6],
         south: [-0.5, 9.1],
-        sheep: [6.3, 6.4],
+        sheep: [-6.0, 4.4],
         fall: [23.5, -4.1]
       }
     };
