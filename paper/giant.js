@@ -8,16 +8,17 @@
 //               beard pops out, flies a loop, sings, and goes back
 //   his toes    a tap: his big toe wiggles and he giggles in his sleep
 // The bell (Oscar, 2026-12-01: "a hidden cave ... a special bell ... with the bell we should be able to wake up the giant. and
-// then we should have some insane, magical interaction with it"): found in the cave behind the waterfall (set-grot.js). With
-// it, a tap on his head (not his nose: that still sneezes), or on the bell in her row at the top while she is near him, and
-// she rings it by his ear. He stirs, yawns an enormous yawn and stretches, opens his eyes, and waves; his near arm is now a
-// paper arm of its own on a pin at his shoulder. Awake:
-//   his head or his hand   he scoops her up in his palm, lifts her high, and throws her up into the sky, somersaulting,
-//                          far above the meadow; his red spotted hanky opens over her as a parachute and she floats down,
-//                          steered left and right (stick, arrows, a finger beside her) through golden stars that each sing
-//   his belly              she bounces on it, and he laughs her much higher each time
-//   his toes               the giggle, awake
-// Left alone a while he yawns and falls asleep again, so the bell is worth ringing again. Nothing here can go wrong.
+// then we should have some insane, magical interaction with it"): found in the chest in the cave behind the waterfall
+// (set-grot.js). With it, any tap on him (or on the bell in her row at the top, near him) is a little film: she walks to her
+// spot, the bell flies up over his face, wiggles and rings; he twitches, yawns, opens his eyes, and in a puff of paper smoke
+// he stands up, his hat back on his head (GIANT_UP, his arms paper arms on pins at his shoulders). Standing:
+//   his head or a hand   the toss: his hand down on the grass, she climbs into his palm, up over his head, hup, hup, HUP,
+//                        and he hurls her far up into the sky, spinning; his red spotted hanky opens over her as a parachute
+//                        and she floats down, steered left and right (stick, arrows, a finger beside her) through golden
+//                        stars that each sing
+//   his belly or feet    a stomp: he jumps, and lands with a THUMP that makes everybody near him hop
+// Left alone a while he yawns, and in a puff lies down to sleep again, so the bell is worth ringing again. Nothing here can
+// go wrong.
 import { THREE } from './kit.js';
 import { E, S as SM, C, U, P, piece, ink, line, eye } from './cut.js';
 import { THINGS } from './things.js';
@@ -56,41 +57,58 @@ const flower = (g, x, y, c) => {
   piece(g, '#F2D86B', E(x, y, 3.6, 3.6), 0.3);
 };
 
-/** frames: 0 breathing in, 1 breathing out, 2 the sneeze, 3 a giggle (his toe wiggled), 4 his belly pressed down (she lands on it);
- *  awake, his near arm is a card of its own (GIANT_ARM), so these have none: 5 awake, smiling, 6 laughing, 7 an enormous yawn,
- *  8 laughing with his belly pressed down */
+/** frames: 0 breathing in, 1 breathing out, 2 the sneeze, 3 a giggle (his toe wiggled), 4 his belly pressed down (she lands on it),
+ *  5 waking: his eyes open, smiling, 6 waking: an enormous yawn. (Awake he stands up: GIANT_UP.) The drawing starts PAD to the
+ *  right on its card, so his hat can lie on the grass beside his head, not behind it (Oscar, 2026-12-01: "when lying the hat
+ *  also looks weird") */
+export const PAD = 80;
 export const GIANT = {
-  w: 720,
+  w: 720 + PAD,
   h: 270,
-  frames: 9,
+  frames: 7,
   size: 2.7,
   draw(g, f) {
-    const lift = f === 0 || f === 6 ? 9 : f === 2 || f === 7 ? 14 : f === 4 || f === 8 ? -14 : 0,
-      awake = f >= 5,
+    const lift = f === 0 ? 9 : f === 2 || f === 6 ? 14 : f === 4 ? -14 : 0,
       GY = 262;
-    // his hat, fallen off behind his head
+    g.save();
+    g.translate(PAD, 0);
+    // his woolly hat, fallen off: it lies on its side on the grass beside his head, its turned-up brim towards him, the
+    // pompom at its tip
     piece(
       g,
       HAT,
-      P([
-        [14, GY - 30],
-        [86, GY - 74],
-        [104, GY - 6],
-        [36, GY - 2]
+      SM([
+        [34, GY - 2],
+        [32, GY - 64],
+        [4, GY - 66],
+        [-30, GY - 54],
+        [-58, GY - 38],
+        [-64, GY - 24],
+        [-40, GY - 6]
       ])
     );
+    for (const [x0, y0, x1, y1] of [
+      [8, GY - 62, 10, GY - 6],
+      [-14, GY - 58, -12, GY - 8],
+      [-36, GY - 48, -30, GY - 10]
+    ])
+      ink(g, '#C4433F', C(x0, y0, x1, y1, 2));
     piece(
       g,
       '#B8433F',
-      P([
-        [64, GY - 12],
-        [100, GY - 22],
-        [104, GY - 6],
-        [60, GY - 2]
+      SM([
+        [20, GY - 2],
+        [18, GY - 64],
+        [34, GY - 72],
+        [48, GY - 62],
+        [50, GY - 2]
       ]),
-      0.4
-    );
-    piece(g, BEARD, E(16, GY - 30, 15, 14), 0.5);
+      0.5
+    ); // (the brim, turned up)
+    for (const x of [27, 35, 43]) ink(g, '#D9534F', C(x, GY - 62, x, GY - 8, 1.6));
+    piece(g, BEARD, E(-66, GY - 30, 17, 16), 0.6); // the pompom, at its tip
+    ink(g, BEARD2, E(-70, GY - 34, 4, 3));
+    ink(g, BEARD2, E(-60, GY - 24, 4, 3));
     // the far boot, behind
     piece(
       g,
@@ -192,11 +210,9 @@ export const GIANT = {
     flower(g, 352, bt - 10, '#FBF5EA');
     flower(g, 402, bt - 4, '#BBA6EA');
     flower(g, 430, bt + 12, '#F2B56B');
-    // his arm, lying on his belly (awake it is a card of its own, on a pin at his shoulder)
-    if (!awake) {
-      piece(g, JUMPER2, U(C(236, 214, 318, bt + 62, 22, 20)));
-      piece(g, SK, E(330, bt + 56, 22, 20), 0.7);
-    } else piece(g, JUMPER2, E(238, 212, 24, 24), 0.5);
+    // his arm, lying on his belly
+    piece(g, JUMPER2, U(C(236, 214, 318, bt + 62, 22, 20)));
+    piece(g, SK, E(330, bt + 56, 22, 20), 0.7);
     // his head, looking up at the sky
     piece(g, BEARD2, U(E(88, 182, 34, 46), E(110, 140, 30, 22))); // (his white hair, at the back of his head on the grass)
     piece(g, SK2, E(104, 188, 14, 18), 0.5);
@@ -230,10 +246,7 @@ export const GIANT = {
     if (f === 5) {
       eye(g, 152, 144, 7);
       eye(g, 186, 146, 6.4);
-    } else if (f === 6 || f === 8) {
-      line(g, DARK, 3, arc(152, 150, 9, 1.15 * Math.PI, 1.85 * Math.PI, 6));
-      line(g, DARK, 3, arc(186, 152, 8, 1.15 * Math.PI, 1.85 * Math.PI, 6));
-    } else if (f === 2 || f === 7) {
+    } else if (f === 2 || f === 6) {
       line(g, DARK, 3.2, [
         [140, 146],
         [152, 152],
@@ -259,28 +272,16 @@ export const GIANT = {
     ink(g, 'rgba(255,235,220,.45)', E(168, 167, 6, 4, -0.4));
     ink(g, SK2, E(182, 182, 4.5, 2.6));
     ink(g, 'rgba(240,120,140,.45)', E(132, 172, 12, 8));
-    if (f === 7) {
+    if (f === 6) {
       ink(g, MOUTH, E(204, 196, 15, 20));
       ink(g, '#EE8FA6', E(204, 208, 8, 6));
-    } else if (f === 6 || f === 8) {
-      ink(
-        g,
-        MOUTH,
-        SM([
-          [190, 186],
-          [218, 186],
-          [212, 200],
-          [204, 205],
-          [196, 200]
-        ])
-      );
-      ink(g, '#EE8FA6', E(204, 200, 6, 3.5));
     } else if (f === 5) line(g, MOUTH, 3.2, arc(203, 184, 11, 0.15 * Math.PI, 0.85 * Math.PI, 8));
     else if (f === 2) {
       ink(g, MOUTH, E(202, 192, 11, 12));
       ink(g, '#EE8FA6', E(202, 198, 6, 4));
     } else if (f === 3 || f === 4) line(g, MOUTH, 3, arc(200, 186, 10, 0.15 * Math.PI, 0.85 * Math.PI, 8));
     else ink(g, MOUTH, E(203, 191, f === 0 ? 5 : 7, f === 0 ? 4 : 6));
+    g.restore();
   }
 };
 /** his near arm, awake: a paper arm on a pin, the pin at the bottom middle of the card (his shoulder), the arm pointing up
@@ -316,6 +317,231 @@ export const GIANT_ARM = {
     ink(g, 'rgba(240,120,140,.3)', E(60, 88, 14, 6));
     piece(g, JUMPER2, E(60, 276, 22, 22), 0.4); // his shoulder, where the pin is
     ink(g, '#E6B748', E(60, 276, 5, 5)); // (the brass pin)
+  }
+};
+/** the giant awake, standing up, seen from the front (Oscar, 2026-12-01: "awake giant should not remain lying down. he should get
+ *  up"): his woolly hat back on his head, his white beard over his mossy jumper with the flowers, patched trousers, the boot
+ *  with the toe out. His arms are cards of their own on pins at his shoulders (GIANT_ARM, SHOULDERS). Frames: 0 smiling,
+ *  1 laughing, 2 a yawn, 3 "hup!" (eyes squeezed, mouth round: the throw) */
+export const SHOULDERS = [
+  [126, 320],
+  [294, 320]
+];
+export const GIANT_UP = {
+  w: 420,
+  h: 660,
+  frames: 4,
+  size: 6.2,
+  draw(g, f) {
+    // boots, the right one with his big toe out of the hole
+    piece(
+      g,
+      BOOT,
+      SM([
+        [118, 650],
+        [120, 612],
+        [150, 598],
+        [196, 604],
+        [204, 650]
+      ])
+    );
+    piece(
+      g,
+      BOOT,
+      SM([
+        [216, 650],
+        [224, 604],
+        [270, 598],
+        [300, 612],
+        [302, 650]
+      ])
+    );
+    piece(
+      g,
+      BOOT2,
+      P([
+        [116, 650],
+        [116, 640],
+        [206, 640],
+        [206, 650]
+      ]),
+      0.4
+    );
+    piece(
+      g,
+      BOOT2,
+      P([
+        [214, 650],
+        [214, 640],
+        [304, 640],
+        [304, 650]
+      ]),
+      0.4
+    );
+    piece(g, SK, E(292, 606, 11, 10), 0.6);
+    // his legs in patched trousers
+    piece(g, TROUSERS, U(C(168, 500, 162, 612, 36), C(252, 500, 258, 612, 36)));
+    ink(g, TROUSERS2, C(210, 520, 210, 600, 6));
+    piece(
+      g,
+      PATCH,
+      P([
+        [142, 556],
+        [176, 554],
+        [178, 586],
+        [144, 588]
+      ]),
+      0.3
+    );
+    for (const x of [150, 160, 170])
+      line(g, '#B98A4A', 1.6, [
+        [x, 558],
+        [x + 1, 586]
+      ]);
+    // his body: the big mossy jumper, flowers growing on his belly
+    piece(g, JUMPER, E(210, 420, 150, 150));
+    piece(
+      g,
+      JUMPER2,
+      SM([
+        [86, 500],
+        [210, 548],
+        [334, 500],
+        [320, 540],
+        [210, 572],
+        [100, 540]
+      ]),
+      0.4
+    ); // (the hem)
+    for (let i = 0; i < 7; i++) ink(g, JUMPER2, C(120 + i * 30, 380 + Math.abs(i - 3) * 16, 120 + i * 30, 540, 2.4));
+    ink(g, 'rgba(255,255,255,.16)', E(240, 380, 70, 24));
+    flower(g, 166, 432, '#F4A6C4');
+    flower(g, 246, 452, '#BBA6EA');
+    flower(g, 206, 486, '#FBF5EA');
+    flower(g, 276, 412, '#F2B56B');
+    // his head: white hair round it, ears, his face
+    piece(g, BEARD2, U(E(124, 214, 30, 46), E(296, 214, 30, 46)));
+    piece(g, SK, E(116, 214, 15, 21), 0.5);
+    piece(g, SK, E(304, 214, 15, 21), 0.5);
+    piece(g, SK, E(210, 204, 92, 88));
+    // the beard: a big soft cloud from his cheeks down over his chest
+    piece(
+      g,
+      BEARD,
+      SM([
+        [124, 214],
+        [142, 262],
+        [176, 318],
+        [210, 352],
+        [244, 318],
+        [278, 262],
+        [296, 214],
+        [270, 244],
+        [210, 258],
+        [150, 244]
+      ])
+    );
+    for (const [x, y] of [
+      [164, 282],
+      [196, 306],
+      [228, 300],
+      [258, 276]
+    ])
+      line(g, BEARD2, 2.2, [
+        [x, y],
+        [x + 6, y + 14]
+      ]);
+    // eyes and bushy white brows
+    if (f === 0) {
+      eye(g, 174, 186, 9);
+      eye(g, 246, 186, 9);
+    } else if (f === 1) {
+      line(g, DARK, 3.4, arc(174, 192, 11, 1.15 * Math.PI, 1.85 * Math.PI, 6));
+      line(g, DARK, 3.4, arc(246, 192, 11, 1.15 * Math.PI, 1.85 * Math.PI, 6));
+    } else {
+      line(g, DARK, 3.4, [
+        [160, 184],
+        [174, 192],
+        [188, 184]
+      ]);
+      line(g, DARK, 3.4, [
+        [232, 184],
+        [246, 192],
+        [260, 184]
+      ]);
+    }
+    piece(g, BEARD, E(172, 162, 22, 9), 0.4);
+    piece(g, BEARD, E(248, 162, 22, 9), 0.4);
+    ink(g, 'rgba(240,120,140,.42)', E(150, 222, 16, 10));
+    ink(g, 'rgba(240,120,140,.42)', E(270, 222, 16, 10));
+    // the big round nose, the moustache, the mouth in the beard
+    piece(g, '#EFAA8E', E(210, 214, 22, 19), 1);
+    ink(g, 'rgba(255,235,220,.45)', E(202, 207, 7, 5));
+    piece(g, BEARD, U(E(186, 244, 28, 12), E(234, 244, 28, 12)), 0.5);
+    if (f === 1) {
+      ink(
+        g,
+        MOUTH,
+        SM([
+          [190, 256],
+          [230, 256],
+          [224, 276],
+          [210, 284],
+          [196, 276]
+        ])
+      );
+      ink(g, '#EE8FA6', E(210, 276, 9, 5));
+    } else if (f === 2) {
+      ink(g, MOUTH, E(210, 270, 15, 19));
+      ink(g, '#EE8FA6', E(210, 282, 8, 5));
+    } else if (f === 3) ink(g, MOUTH, E(210, 266, 10, 11));
+    else line(g, MOUTH, 3.4, arc(210, 254, 14, 0.2 * Math.PI, 0.8 * Math.PI, 8));
+    // his hat, back on his head
+    piece(
+      g,
+      HAT,
+      SM([
+        [116, 150],
+        [124, 96],
+        [160, 62],
+        [210, 52],
+        [260, 62],
+        [296, 96],
+        [304, 150]
+      ])
+    );
+    for (const x of [160, 210, 260]) ink(g, '#C4433F', C(x + (x - 210) * 0.1, 70, x + (x - 210) * 0.2, 138, 2));
+    piece(
+      g,
+      '#B8433F',
+      SM([
+        [108, 130],
+        [210, 122],
+        [312, 130],
+        [314, 162],
+        [210, 156],
+        [106, 162]
+      ]),
+      0.5
+    );
+    for (let i = 0; i < 11; i++) ink(g, '#D9534F', C(120 + i * 18, 132, 120 + i * 18, 156, 1.6));
+    piece(g, BEARD, E(210, 42, 24, 22), 0.6); // the pompom
+    ink(g, BEARD2, E(204, 38, 4, 3));
+    ink(g, BEARD2, E(218, 48, 4, 3));
+  }
+};
+/** a puff of paper smoke, for his getting up and lying down again (Oscar: "make him sort of dissapear and appear with
+ *  smoke/confetti") */
+const PUFF = {
+  w: 220,
+  h: 180,
+  frames: 1,
+  size: 2.2,
+  thing: true,
+  draw(g) {
+    piece(g, '#E8E0F2', U(E(70, 110, 52, 48), E(150, 108, 56, 52), E(110, 70, 56, 50), E(110, 130, 74, 40)));
+    piece(g, '#FBF7EE', U(E(74, 100, 40, 36), E(146, 98, 42, 38), E(110, 66, 42, 36)), 0.5);
+    ink(g, 'rgba(187,166,234,.35)', E(110, 150, 60, 14));
   }
 };
 /** a Z floating up out of his snore */
@@ -410,15 +636,16 @@ export function giant(S, x, y, z) {
     f = S.figure('reus', GIANT),
     [wx, wz] = S.at([x, z]),
     ox = wx - x,
-    oz = wz - z;
-  f.x = wx;
+    oz = wz - z,
+    W = (GIANT.size * GIANT.w) / GIANT.h,
+    cx0 = wx - (PAD / 2) * (W / GIANT.w); // (his card is wider for the hat by his head: it stands a little west, so he lies where he did)
+  f.x = cx0;
   f.z = wz;
   f.floatY = f.y = y;
   f.face = 1;
   f.flat = true;
-  const W = (GIANT.size * GIANT.w) / GIANT.h,
-    at = (dx, dy) => [wx + (dx / GIANT.w - 0.5) * W, y + (1 - dy / GIANT.h) * GIANT.size]; // a point of the drawing, in the world
-  for (let k = 0; k < 7; k++) S.solid({ x: x - W * 0.42 + k * W * 0.14, z, r: 0.6 });
+  const at = (dx, dy) => [cx0 + ((dx + PAD) / GIANT.w - 0.5) * W, y + (1 - dy / GIANT.h) * GIANT.size]; // a point of the drawing, in the world
+  for (let k = 0; k < 7; k++) S.solid({ x: x - 7.2 * 0.42 + k * 7.2 * 0.14, z, r: 0.6 });
   const zeds = [0, 1, 2].map(i => {
     const q = S.figure('reus-z' + i, ZED);
     q.g.visible = false;
@@ -426,30 +653,50 @@ export function giant(S, x, y, z) {
   });
   const bird = S.figure('reus-vogel', BIRD);
   bird.g.visible = false;
-  // awake: his near arm on its pin at his shoulder; the bell she rings; his hanky; the stars in the sky
-  const arm = S.figure('reus-arm', GIANT_ARM),
-    [shX, shY] = at(238, 212),
-    PIN = [shX, shY - 0.24],
-    REACH = 2.5, // (from the pin to where she stands in his palm)
-    REST = -1.2; // (lying across his belly)
-  arm.flat = true;
-  arm.thing = true;
-  arm.g.visible = false;
-  arm.x = PIN[0];
-  arm.z = wz + 0.14;
-  arm.floatY = arm.y = PIN[1];
-  arm.lean = REST;
-  const palm = (a = arm.lean) => [PIN[0] - Math.sin(a) * REACH, PIN[1] + Math.cos(a) * REACH]; // where her feet go in his hand
+
+  // awake, he stands: a card of his own, where his belly was, with his arms on pins at his shoulders
+  const up = S.figure('reus-staand', GIANT_UP),
+    UW = (GIANT_UP.size * GIANT_UP.w) / GIANT_UP.h,
+    sx = at(330, 0)[0];
+  up.flat = true;
+  up.g.visible = false;
+  up.x = sx;
+  up.z = wz;
+  up.floatY = up.y = y;
+  const atU = (dx, dy) => [sx + (dx / GIANT_UP.w - 0.5) * UW, y + (1 - dy / GIANT_UP.h) * GIANT_UP.size];
+  const ARMS = 0.95,
+    REACH = 2.5 * ARMS,
+    PINUP = 0.24 * ARMS;
+  const arms = SHOULDERS.map(([dx, dy], i) => {
+    const a = S.figure('reus-arm' + i, GIANT_ARM),
+      [px, py] = atU(dx, dy);
+    a.flat = true;
+    a.thing = true;
+    a.g.visible = false;
+    a.g.scale.setScalar(ARMS);
+    a.face = i ? 1 : -1; // (the left one is the right one turned over)
+    a.x = px;
+    a.z = wz + 0.12;
+    a.pin = [px, py - PINUP];
+    a.floatY = a.y = a.pin[1];
+    a.rest = i ? -2.78 : 2.78; // (hanging down by his sides)
+    a.lean = a.rest;
+    return a;
+  });
+  const [armL, armR] = arms;
+  const palm = (a, k = a.lean) => [a.pin[0] - Math.sin(k) * REACH, a.pin[1] + Math.cos(k) * REACH]; // where her feet go in his hand
+  const k0 = -Math.acos(Math.max(-1, Math.min(1, (y + 0.8 - armR.pin[1]) / REACH))); // (his right hand down on the grass)
   const bell = S.figure('reus-bel', THINGS.bel),
-    hanky = S.figure('reus-zakdoek', THINGS.zakdoek);
-  for (const q of [bell, hanky]) {
+    hanky = S.figure('reus-zakdoek', THINGS.zakdoek),
+    puffs = [...Array(8)].map((_, i) => S.figure('reus-puf' + i, PUFF));
+  for (const q of [bell, hanky, ...puffs]) {
     q.thing = true;
     q.flat = true;
     q.g.visible = false;
   }
-  bell.g.scale.setScalar(1.5);
+  bell.g.scale.setScalar(2.1);
   const starGeo = (() => {
-      // a five-pointed star a hand across, cut from gold card, with a thin edge
+      // a five-pointed star a hand across, cut from gold card
       const sh = new THREE.Shape();
       for (let i = 0; i < 10; i++) {
         const a = Math.PI / 2 + (i / 10) * Math.PI * 2,
@@ -470,7 +717,7 @@ export function giant(S, x, y, z) {
   let mode = null,
     awake = false,
     alone = 0,
-    wave = 0,
+    wave = 9,
     t = 0,
     breath = 0,
     sneezes = 0,
@@ -478,24 +725,26 @@ export function giant(S, x, y, z) {
     rumbles = 0,
     wakes = 0,
     tosses = 0,
+    stomps = 0,
     caught = 0,
-    zedT = 0,
     zi = 0,
     birdT = -1,
     jumps = 0,
     more = 0,
     from = null,
-    squash = 0;
-  const spots = {};
-  const hit = (name, dx0, dy0, dx1, dy1, fn) => {
-    // an invisible box over a part of him, just in front of the card, for a finger
-    const [ax, ay] = at(dx0, dy1),
-      [bx, by] = at(dx1, dy0),
-      m = new THREE.Mesh(
-        new THREE.BoxGeometry(bx - ax, by - ay, 0.5),
-        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
-      );
-    m.position.set((ax + bx) / 2 - wx + x, (ay + by) / 2, z + 0.3);
+    squash = 0,
+    puffT = -1,
+    puffTo = false;
+  const spots = {},
+    lyingHits = [],
+    standingHits = [];
+  /** an invisible box for a finger, in the world's measure (x0, y0) to (x1, y1), just in front of him */
+  const box = (name, x0, y0, x1, y1, fn, list) => {
+    const m = new THREE.Mesh(
+      new THREE.BoxGeometry(x1 - x0, y1 - y0, 0.5),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    );
+    m.position.set((x0 + x1) / 2 - ox, (y0 + y1) / 2, z + 0.3);
     m.userData.live = true;
     S.root.add(m);
     S.tap(
@@ -507,9 +756,83 @@ export function giant(S, x, y, z) {
       name
     );
     spots[name] = [m.position.x, m.position.y, m.position.z];
+    list.push(m);
   };
+  const hit = (name, dx0, dy0, dx1, dy1, fn) => {
+    const [ax, ay] = at(dx0, dy1),
+      [bx, by] = at(dx1, dy0);
+    box(name, ax, ay, bx, by, fn, lyingHits);
+  };
+  const hitUp = (name, dx0, dy0, dx1, dy1, fn) => {
+    const [ax, ay] = atU(dx0, dy1),
+      [bx, by] = atU(dx1, dy0);
+    box(name, ax, ay, bx, by, fn, standingHits);
+  };
+  /** lying or standing: which card shows, which boxes take a finger */
+  const stand = on => {
+    f.g.visible = !on;
+    up.g.visible = on;
+    for (const a of arms) {
+      a.g.visible = on;
+      a.lean = a.rest;
+    }
+    for (const m of lyingHits) m.scale.setScalar(on ? 1e-4 : 1);
+    for (const m of standingHits) m.scale.setScalar(on ? 1 : 1e-4);
+    if (on) {
+      for (const q of zeds) {
+        q.t = -1;
+        q.q.g.visible = false;
+      }
+      birdT = -1;
+      bird.g.visible = false;
+    }
+  };
+  /** a big puff of paper smoke over him; halfway, when it hides him, he is up (or down again) */
+  const poof = toStand => {
+    puffT = 0;
+    puffTo = toStand;
+    sfx.whoosh();
+    sfx.rumble(0.6);
+  };
+  const PUFFAT = [
+    [140, 0.7],
+    [260, 1.1],
+    [380, 0.8],
+    [500, 1.0],
+    [620, 0.7],
+    [330, 2.6],
+    [300, 4.0],
+    [360, 5.3]
+  ];
+  const stepPuff = dt => {
+    if (puffT < 0) return;
+    puffT += dt;
+    const k = puffT;
+    puffs.forEach((q, i) => {
+      const [px] = at(PUFFAT[i][0], 0),
+        d = i * 0.05,
+        s = k < 0.5 + d ? Math.max(0, (k - d) / 0.5) * 1.5 : Math.max(0, 1.5 - (k - 0.5 - d) * 1.4);
+      q.g.visible = s > 0.02;
+      q.g.scale.setScalar(Math.max(0.01, s));
+      q.x = px + Math.sin(i * 2.1) * 0.3;
+      q.z = wz + 0.6 + (i % 3) * 0.12;
+      q.floatY = q.y = y + PUFFAT[i][1] - 0.6 + k * 0.5;
+    });
+    if (puffT - dt < 0.55 && puffT >= 0.55) {
+      stand(puffTo);
+      if (puffTo) up.setFrame(1);
+      else f.setFrame(1);
+      S.confetti(sx, y + 2, wz + 0.8, ['#F4A6C4', '#FBF5EA', '#BBA6EA', '#F2B56B', '#9ED9CF'], 30, S.starGeo, 4);
+      sfx.boing();
+    }
+    if (puffT > 1.8) {
+      puffT = -1;
+      for (const q of puffs) q.g.visible = false;
+    }
+  };
+
+  // asleep (without the bell): his nose sneezes, his belly bounces her, his toes giggle
   const nose = () => {
-    if (awake) return toss();
     mode = 'sneeze';
     t = 0;
     sneezes++;
@@ -520,8 +843,6 @@ export function giant(S, x, y, z) {
     rumbles++;
     sfx.rumble(0.5);
   };
-  // his belly: she climbs up onto it and bounces; it gives under her each time she lands, and he smiles in his sleep. Awake, he
-  // laughs, and his laugh throws her higher every time
   const BX = 350,
     FRONT = 0.95,
     UP = 0.75,
@@ -534,8 +855,7 @@ export function giant(S, x, y, z) {
       t += dt;
       const [bx, by] = at(BX, 96),
         top = by - girl.y,
-        n = 4 + more,
-        hop = awake ? HOP * 1.45 : HOP;
+        n = 4 + more;
       if (t < UP) {
         const k = t / UP;
         girl.x = from[0] + (bx - from[0]) * k;
@@ -545,7 +865,7 @@ export function giant(S, x, y, z) {
         girl.view = 'front';
         return;
       }
-      const b = (t - UP) / hop,
+      const b = (t - UP) / HOP,
         i = Math.floor(b),
         p = b - i;
       if (i < n) {
@@ -554,22 +874,17 @@ export function giant(S, x, y, z) {
           squash = 0.16;
           jumps++;
           sfx.boing();
-          if (awake) sfx.hoho();
-          else if (i % 2) (sfx.giggle || sfx.peep)();
+          if (i % 2) (sfx.giggle || sfx.peep)();
           S.confetti(bx, by + 0.1, wz + 0.2, ['#F4A6C4', '#FBF5EA', '#BBA6EA', '#F2B56B'], 4, undefined, 1.2);
         }
-        const high = awake ? 1.2 + i * 0.55 : HIGH * (i === n - 1 ? 1.3 : 1);
         girl.x = bx;
         girl.z = wz + 0.1;
-        girl.lift = top - (squash > 0 ? 0.12 : 0) + Math.sin(p * Math.PI) * high;
+        girl.lift = top - (squash > 0 ? 0.12 : 0) + Math.sin(p * Math.PI) * HIGH * (i === n - 1 ? 1.3 : 1);
         girl.poseName = p < 0.5 ? 'up' : null;
         girl.view = 'front';
-        girl.lean = awake && i === n - 1 && p < 0.92 ? -p * Math.PI * 2 : 0; // (the last one, awake: a somersault)
-        jump.shot.ly = awake ? 1.3 + girl.lift * 0.5 : 1.3;
         return;
       }
-      girl.lean = 0;
-      const k = Math.min(1, (t - UP - n * hop) / 0.6);
+      const k = Math.min(1, (t - UP - n * HOP) / 0.6);
       girl.x = bx + k * 0.4;
       girl.z = wz + 0.1 + (FRONT + 0.2) * k;
       girl.lift = top * (1 - k) + Math.sin(k * Math.PI) * 0.9;
@@ -580,11 +895,7 @@ export function giant(S, x, y, z) {
         girl.hopV = 2.4;
         sfx.thud();
         S.stopPlay();
-        if (awake) {
-          mode = 'laugh';
-          t = 0;
-          sfx.hoho();
-        } else rumble();
+        rumble();
       }
     }
   };
@@ -598,9 +909,7 @@ export function giant(S, x, y, z) {
         t = 0;
         more = 0;
         jump.i = -1;
-        jump.shot.ly = 1.3;
         from = [girl.x, girl.z];
-        alone = 0;
         sfx.hop();
         S.play(jump);
       },
@@ -613,144 +922,173 @@ export function giant(S, x, y, z) {
     giggles++;
   };
 
-  /* the bell: she stands by his head, holds it up and rings it by his ear; he stirs, yawns an enormous yawn and stretches his
-     arm up, opens his eyes and waves to her. A little film (bars, the camera back to see all of him) */
-  const RING = 1.9;
+  /* the bell wakes him (Oscar, 2026-12-01: "when having the bell, and clicking on the giant somewhere, we should get like a
+     movie where we walk to a fixed spot, the bell flies a bit into the air near/above giants face, it then wiggles left right
+     and rings. then the giant should awake ... he should get up"). She walks to her spot in front of him and holds up her
+     hands; the bell flies up over his face, wiggles and rings; it flies back to her. He twitches, yawns an enormous yawn,
+     opens his eyes, and in a big puff of paper smoke he is up on his feet, his hat on his head, laughing, and waves */
+  const SPOT = [at(262, 0)[0], wz + 1.9];
+  const BELLAT = [at(178, 110)[0], at(178, 110)[1] + 0.75, wz + 0.6];
   const wake = {
     cinema: true,
-    look: [at(330, 0)[0], wz],
-    rate: 1.4,
-    shot: { span: 12.5, tall: 9, rise: 0.3, riseTall: 0.44, ly: 1.2, fx: 1, fz: 1, lag: 1, dof: 0.4, range: 3 },
+    look: [sx - 0.6, wz],
+    rate: 1.3,
+    shot: { span: 12.5, tall: 9.5, rise: 0.26, riseTall: 0.4, ly: 1.1, fx: 1, fz: 1, lag: 1, dof: 0.35, range: 4 },
     step(dt) {
       t += dt;
+      const sh = wake.shot;
       girl.walking = false;
-      const h = S.head();
-      if (t < RING + 0.4) {
-        // up goes the bell, over her head, and it rings: ding, dong, ding
-        girl.view = 'front';
+      girl.view = 'front';
+      const h = S.head(),
+        hand = [h.x, h.y + 0.12, h.z + 0.05];
+      // the bell: up from her hands, over to his face, wiggling and ringing, back to her and into her row
+      if (t < 0.5) {
         girl.poseName = 'up';
         bell.g.visible = true;
-        bell.x = h.x;
-        bell.z = h.z + 0.05;
-        bell.floatY = bell.y = h.y + 0.08;
-        const k = Math.floor((t - 0.3) * 3.4);
-        if (t > 0.3 && k !== Math.floor((t - 0.3 - dt) * 3.4) && t < RING) {
-          bell.setFrame(k % 2 ? 1 : 2);
+        [bell.x, bell.floatY, bell.z] = hand;
+        bell.y = bell.floatY;
+      } else if (t < 1.4) {
+        const k = (t - 0.5) / 0.9,
+          e = k * k * (3 - 2 * k);
+        girl.poseName = 'up';
+        bell.x = hand[0] + (BELLAT[0] - hand[0]) * e;
+        bell.z = hand[2] + (BELLAT[2] - hand[2]) * e;
+        bell.floatY = bell.y = hand[1] + (BELLAT[1] - hand[1]) * e + Math.sin(k * Math.PI) * 0.9;
+        bell.lean = Math.sin(t * 9) * 0.2;
+      } else if (t < 3.5) {
+        if (t > 1.8) girl.poseName = null;
+        [bell.x, bell.floatY, bell.z] = BELLAT;
+        bell.y = bell.floatY;
+        const w = Math.sin((t - 1.4) * 11);
+        bell.lean = w * 0.42;
+        bell.setFrame(w > 0.3 ? 1 : w < -0.3 ? 2 : 0);
+        const k = Math.floor((t - 1.4) * 3.5);
+        if (k !== Math.floor((t - 1.4 - dt) * 3.5)) {
           ding(sfx, k);
-          const [ex, ey] = at(120, 150);
-          S.confetti(ex, ey, wz + 0.4, ['#fff3c4', '#f2c65c'], 3, S.starGeo, 1);
+          S.confetti(BELLAT[0], BELLAT[1] + 0.2, BELLAT[2], ['#fff3c4', '#f2c65c', '#fbf5ea'], 4, S.starGeo, 1.4);
         }
-        if (t >= RING) bell.setFrame(0);
+      } else if (t < 4.3) {
+        const k = (t - 3.5) / 0.8,
+          e = k * k;
+        bell.lean = 0;
+        bell.setFrame(0);
+        bell.x = BELLAT[0] + (hand[0] - BELLAT[0]) * e;
+        bell.z = BELLAT[2] + (hand[2] - BELLAT[2]) * e;
+        bell.floatY = bell.y = BELLAT[1] + (hand[1] - BELLAT[1]) * e + Math.sin(k * Math.PI) * 0.5;
+        bell.g.scale.setScalar(2.1 * (1 - k * 0.7));
       } else if (bell.g.visible) {
         bell.g.visible = false;
-        girl.poseName = null;
+        bell.g.scale.setScalar(2.1);
+        S.row('bel');
+        sfx.peep();
       }
-      // him: a twitch, a twitch, then the yawn and the stretch, then his eyes open and he waves
-      const Y0 = RING + 0.3,
-        Y1 = Y0 + 2.2;
-      if (t < Y0) f.setFrame(t > RING - 0.5 ? Math.floor(t * 8) % 2 : Math.sin(breath * 1.3) > 0 ? 0 : 1);
-      else if (t < Y1) {
-        if (!arm.g.visible) {
-          arm.g.visible = true;
-          arm.lean = REST;
-          sfx.foghorn();
-          f.hopV = 0.6;
-        }
-        f.setFrame(7);
-        const k = (t - Y0) / (Y1 - Y0);
-        arm.lean =
-          REST + (0.25 - REST) * Math.sin(Math.min(1, k * 1.6) * Math.PI * 0.5) * (k < 0.75 ? 1 : (1 - k) / 0.25 + 0.0);
-      } else {
-        if (!awake) {
-          awake = true;
-          wakes++;
-          sfx.hoho();
-          S.confetti(...at(150, 120), wz + 0.4, ['#f2c65c', '#fbf5ea', '#f4a6c4', '#9ed9cf'], 18, S.starGeo, 2.4);
-          f.hopV = 0.8;
-        }
-        f.setFrame(5);
-        wave = t - Y1;
-        arm.lean = waveLean(wave);
-        if (t > Y1 + 2.2) {
-          t = 0;
-          mode = null;
-          alone = 0;
-          arm.lean = REST;
-          S.stopPlay();
-        }
+      // him: asleep, a twitch, the yawn, his eyes open; the puff, and up he is
+      if (t < 3.0) f.setFrame(Math.sin(breath * 1.3) > 0 ? 0 : 1);
+      else if (t < 3.7) {
+        f.setFrame(Math.floor(t * 9) % 2);
+        if (t - dt < 3.0) f.hopV = 0.5;
+      } else if (t < 5.3) {
+        if (t - dt < 3.7) sfx.foghorn();
+        f.setFrame(6);
+      } else if (t < 6.0) f.setFrame(t > 5.7 && t < 5.82 ? 1 : 5);
+      else if (t - dt < 6.0) poof(true);
+      if (t > 6.55 && t - dt <= 6.55) {
+        awake = true;
+        wakes++;
+        up.hopV = 2.6;
+        girl.hopV = 3;
+        sfx.hoho();
+      }
+      if (t > 6.55) {
+        up.setFrame(t < 7.6 ? 1 : 0);
+        armL.lean = waveLean(t - 7.0, armL.rest, 1);
+        sh.ly += (3.1 - sh.ly) * Math.min(1, dt * 2);
+        sh.span += (17 - sh.span) * Math.min(1, dt * 2);
+        sh.tall += (13 - sh.tall) * Math.min(1, dt * 2);
+      }
+      if (t > 9.4) {
+        t = 0;
+        mode = null;
+        alone = 0;
+        wave = 0;
+        armL.lean = armL.rest;
+        S.stopPlay();
       }
     }
   };
-  /** his arm waving: up from his belly, three waves, down again (w: seconds since it began) */
-  const waveLean = w =>
-    w > 2
-      ? REST
-      : REST +
-        (-0.15 - REST) * Math.sin(Math.min(1, w / 2) * Math.PI) +
-        Math.sin(w * 9) * 0.18 * Math.sin(Math.min(1, w / 2) * Math.PI);
-  const ring = () => {
-    if (!S.gear.bell || awake || mode || S.playing()) return false;
-    const [hx] = at(150, 0);
+  /** an arm waving: up from his side, three waves, down again (w: seconds since it began; s: 1 for his left arm, -1 his right) */
+  const waveLean = (w, rest, s) => {
+    if (w < 0 || w > 2.4) return rest;
+    const k = Math.sin(Math.min(1, w / 2.4) * Math.PI);
+    return rest + (s * 0.35 - rest) * Math.min(1, k * 1.6) + Math.sin(w * 10) * 0.22 * k;
+  };
+  const wakeUp = () => {
+    if (awake || mode || S.playing() || puffT >= 0) return false;
     S.walkThen(
-      hx,
-      wz + 1.15,
+      SPOT[0],
+      SPOT[1],
       () => {
         if (S.playing() || mode || awake) return;
         mode = 'wake';
         t = 0;
+        wake.shot.ly = 1.1;
+        wake.shot.span = 12.5;
+        wake.shot.tall = 9.5;
         girl.face = -1;
         S.play(wake);
       },
-      0.9
+      0.4
     );
     return true;
   };
-  const head = () => {
-    if (awake) return toss();
-    if (!ring()) nose();
-  };
+  /** asleep: with the bell, any tap on him wakes him; without, his own answer */
+  const sleepy = fn => () => (S.gear.bell ? wakeUp() : fn());
 
-  /* the toss: he scoops her into his palm, lifts her high over him, winds back and throws her up, up, up into the sky,
-     somersaulting. At the top his red hanky opens over her and she floats down under it, swaying; a push left or right
-     steers her (through the golden stars that hang in the air: each one sings) */
-  const G = 6,
-    APEX = 14,
-    FALL = 1.5;
+  /* awake and standing, a tap on his head or a hand: the toss, fiercer (Oscar: "the sky toss should be more fierce"). His
+     right hand comes down on the grass beside her, she climbs into his palm, up she goes high over his head; he swings her
+     back and forth, hup, hup, HUP, further each time, and hurls her into the sky, spinning, far above the island. At the top
+     his red spotted hanky opens over her; she floats down under it, swaying, steered left and right through golden stars
+     that each sing */
+  const G = 10,
+    APEX = 30,
+    FALL = 2.2,
+    PUMP = 1.7;
   let fly = null;
   const toss = () => {
-    if (mode || S.playing()) return;
-    const sx = palm(-1.72)[0];
+    if (mode || S.playing() || !awake) return;
+    const [hx] = palm(armR, k0);
     S.walkThen(
-      sx,
-      wz + FRONT,
+      hx,
+      wz + 0.95,
       () => {
         if (S.playing() || mode || !awake) return;
         mode = 'toss';
         t = 0;
         tosses++;
         alone = 0;
-        fly = { ph: 'reach', x0: girl.x, z0: girl.z, vy: 0, vx: 0, spin: 0, chute: 0, notes: 0 };
+        fly = { ph: 'reach', z0: wz + 1.4, x0: hx, vy: 0, vx: 0, spin: 0, chute: 0, notes: 0, shake: 0 };
         throwToy.shot = {
-          span: 9,
-          tall: 7,
-          rise: 0.3,
-          riseTall: 0.44,
-          ly: 0.8,
+          span: 16.5,
+          tall: 12.5,
+          rise: 0.24,
+          riseTall: 0.38,
+          ly: 2.8,
           fx: 1,
           fz: 1,
           lag: 1,
-          dof: 0.35,
-          range: 4
+          dof: 0.3,
+          range: 5
         };
+        throwToy.rate = 1.6;
         girl.face = -1;
         S.play(throwToy);
       },
-      1.0
+      0.5
     );
   };
   const dropStars = (top, x0) => {
     for (const q of stars) q.m.visible = false;
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 8; i++) {
       let q = stars[i];
       if (!q) {
         const m = new THREE.Mesh(starGeo, starMat);
@@ -758,95 +1096,107 @@ export function giant(S, x, y, z) {
         S.root.add(m);
         q = stars[i] = { m };
       }
-      q.x = x0 + [-1.6, 1.4, -0.4, 2.0, -1.9, 0.8][i];
-      q.y = top - 2.2 - i * 1.9;
+      q.x = x0 + [-1.6, 1.5, -0.3, 2.1, -2.0, 0.9, -1.0, 1.8][i];
+      q.y = top - 3 - i * 2.9;
       q.m.position.set(q.x - ox, q.y, fly.z0 - 0.05 - oz);
       q.m.visible = true;
       q.got = false;
     }
   };
-  const SCALE = [523.3, 587.3, 659.3, 784, 880, 1046.5];
+  const SCALE = [523.3, 587.3, 659.3, 698.5, 784, 880, 987.8, 1046.5];
   const throwToy = {
-    look: [wx, wz],
-    rate: 2.2,
+    look: [sx, wz],
+    rate: 1.6,
     shot: null,
     step(dt, inp) {
       t += dt;
       const q = fly,
         sh = throwToy.shot;
       girl.walking = false;
-      const inHand = (a, zk) => {
-        arm.lean = a;
-        const [px, py] = palm(a);
+      const inHand = (k, zk, lean = 0) => {
+        armR.lean = k;
+        const [px, py] = palm(armR, k);
         girl.x = px;
-        girl.z = q.z0 + (wz + 0.32 - q.z0) * zk;
+        girl.z = wz + 0.95 + (wz + 0.34 - wz - 0.95) * zk;
         girl.lift = py - girl.y - 0.05;
+        girl.lean = lean;
       };
       if (q.ph === 'reach') {
-        // down comes his hand beside her; she climbs into his palm
-        const k = Math.min(1, t / 0.9);
-        arm.lean = REST + (-1.72 - REST) * k * k * (3 - 2 * k);
-        f.setFrame(5);
+        // down comes his right hand onto the grass beside her
+        const k = Math.min(1, t / 0.7);
+        armR.lean = armR.rest + (k0 - armR.rest) * k * k * (3 - 2 * k);
+        up.setFrame(0);
         if (k >= 1) {
           q.ph = 'lift';
           t = 0;
           sfx.hop();
-          girl.view = 'front';
         }
       } else if (q.ph === 'lift') {
-        // up she goes in his hand, high over him; he laughs
-        const k = Math.min(1, t / 1.6),
+        // she climbs into his palm, and up she goes, high over his head
+        const k = Math.min(1, t / 1.5),
           e = k * k * (3 - 2 * k);
-        inHand(-1.72 + (0.12 + 1.72) * e, Math.min(1, t / 0.4));
-        girl.poseName = k > 0.3 ? 'up' : null;
+        inHand(k0 * (1 - e), Math.min(1, t / 0.35));
+        if (t < 0.35) girl.lift = girl.lift * (t / 0.35) + Math.sin((t / 0.35) * Math.PI) * 0.5; // (a hop up into it)
+        girl.poseName = 'up';
         girl.view = 'front';
-        f.setFrame(k > 0.5 ? 6 : 5);
+        up.setFrame(k > 0.4 ? 1 : 0);
         if (Math.floor(t * 2) !== Math.floor((t - dt) * 2)) (sfx.giggle || sfx.peep)();
-        sh.ly = 0.8 + girl.lift * 0.6;
+        sh.ly = 2.6 + Math.max(0, girl.lift - 2.5) * 0.45;
         if (k >= 1) {
-          q.ph = 'wind';
+          q.ph = 'pump';
           t = 0;
         }
-      } else if (q.ph === 'wind') {
-        // back he winds... and throws!
-        const k = Math.min(1, t / 0.5);
-        inHand(0.12 + 0.38 * Math.sin(k * Math.PI * 0.5), 1);
-        if (k >= 1) {
-          q.ph = 'throw';
-          t = 0;
+      } else if (q.ph === 'pump') {
+        // hup, hup, HUP: back and forth over his head, further each time
+        const k = Math.min(1, t / PUMP),
+          a = (0.3 + 0.6 * k) * -Math.sin(k * Math.PI * 6);
+        inHand(a, 1, a * 0.9);
+        up.setFrame(3);
+        const n = Math.floor(k * 6);
+        if (n !== Math.floor((Math.max(0, t - dt) / PUMP) * 6) && n % 2 === 1) {
+          sfx.swish(2 + n);
+          sfx.hoho();
         }
-      } else if (q.ph === 'throw') {
-        const k = Math.min(1, t / 0.2);
-        inHand(0.5 - 1.0 * k, 1);
         if (k >= 1) {
+          // and away she goes
           q.ph = 'up';
           t = 0;
           q.vy = Math.sqrt(2 * G * (APEX - girl.lift));
-          q.vx = 0.25;
+          q.vx = 0.3;
+          q.shake = 0.5;
           sfx.whoosh();
-          sfx.hoho();
-          f.setFrame(6);
+          sfx.boom();
+          up.setFrame(1);
+          up.hopV = 2;
           S.confetti(
             girl.x,
             girl.y + girl.lift,
             girl.z,
             ['#f2c65c', '#fbf5ea', '#f4a6c4', '#9ed9cf', '#bba6ea'],
-            20,
+            40,
             S.starGeo,
-            3
+            5
           );
         }
       } else if (q.ph === 'up') {
-        // up into the sky, somersaulting
+        // up into the sky, spinning, a trail of stars behind her
         girl.lift += q.vy * dt;
         girl.x += q.vx * dt;
         q.vy -= G * dt;
-        q.spin += dt * 4.2;
+        q.spin += dt * 10;
         girl.lean = -q.spin;
         girl.poseName = 'up';
         girl.view = 'front';
-        if (Math.floor(t * 6) !== Math.floor((t - dt) * 6))
-          S.confetti(girl.x, girl.y + girl.lift, girl.z, ['#fff3c4', '#f2c65c', '#f4a6c4'], 2, S.starGeo, 0.6);
+        if (Math.floor(t * 12) !== Math.floor((t - dt) * 12))
+          S.confetti(
+            girl.x,
+            girl.y + girl.lift,
+            girl.z,
+            ['#fff3c4', '#f2c65c', '#f4a6c4', '#9ed9cf'],
+            3,
+            S.starGeo,
+            0.8
+          );
         if (q.vy <= 0) {
           // the top: pop! his hanky opens over her
           q.ph = 'down';
@@ -863,9 +1213,9 @@ export function giant(S, x, y, z) {
         q.chute = Math.min(1, q.chute + dt * 3);
         hanky.g.scale.setScalar(0.2 + 0.8 * (1 - Math.pow(1 - q.chute, 3)));
         q.vy += (-FALL - q.vy) * Math.min(1, dt * 2.5);
-        q.vx += ((inp.x || 0) * 2.2 - q.vx) * Math.min(1, dt * 2.2);
+        q.vx += ((inp.x || 0) * 2.4 - q.vx) * Math.min(1, dt * 2.2);
         let nx = girl.x + q.vx * dt;
-        if (nx < q.x0 - 3.5 || nx > q.x0 + 4.5 || !S.dry(nx, q.z0)) {
+        if (nx < sx - 5 || nx > sx + 6 || !S.dry(nx, q.z0)) {
           nx = girl.x;
           q.vx = 0;
         } // (she comes down on the grass in front of him, never in the sea)
@@ -905,29 +1255,30 @@ export function giant(S, x, y, z) {
           S.confetti(girl.x, girl.y + 0.1, girl.z, ['#d9534f', '#fbf5ea', '#9ed9cf'], 10, undefined, 1.6);
         }
       } else if (q.ph === 'land') {
-        // the hanky settles over her and blows away up to him; she giggles
+        // the hanky settles and is gone; she giggles
         hanky.floatY = hanky.y = Math.max(girl.y, hanky.y - dt * 1.2);
         hanky.lean *= 0.9;
         hanky.g.scale.setScalar(Math.max(0.01, 1 - t * 1.2));
         if (t > 0.9) endToss();
-        sh.ly += (0.8 - sh.ly) * Math.min(1, dt * 3);
+        sh.ly += (2.8 - sh.ly) * Math.min(1, dt * 3);
         return;
       }
       if (q.ph === 'up' || q.ph === 'down') {
-        // the camera goes up with her, a little back, and lets her lead a little higher in the picture
+        // the camera goes up with her, looking a little ahead while she shoots up, and shakes as she is thrown
         const hgt = girl.lift;
-        sh.ly = 0.8 + hgt * 0.92 + Math.max(0, q.vy) * 0.55; // (going up fast, it looks ahead of her)
-        throwToy.rate = 5;
-        sh.span = 9 + Math.min(hgt, APEX) * 0.45;
-        sh.tall = 7 + Math.min(hgt, APEX) * 0.35;
-        sh.rise = 0.3 - Math.min(hgt, APEX) * 0.012;
-        throwToy.look = [girl.x, wz];
-        if (q.ph === 'up') arm.lean += (REST - arm.lean) * Math.min(1, dt * 2);
-        else arm.lean = REST + Math.sin(t * 2.4) * 0.25 + 0.6; // (he watches her and waves her down)
-        f.setFrame(q.ph === 'up' ? 6 : 5);
+        q.shake = Math.max(0, q.shake - dt);
+        sh.ly = 0.8 + hgt * 0.92 + Math.max(0, q.vy) * 0.5;
+        sh.span = 10 + Math.min(hgt, 14) * 0.3; // (back a little as she climbs, never so far she is lost in the sky)
+        sh.tall = 8 + Math.min(hgt, 14) * 0.25;
+        sh.rise = 0.28 - Math.min(hgt, APEX) * 0.007;
+        throwToy.rate = 7;
+        throwToy.look = [girl.x + Math.sin(t * 60) * q.shake * 0.5, wz];
+        armR.lean += (armR.rest - armR.lean) * Math.min(1, dt * 2);
+        armL.lean = q.ph === 'down' && girl.lift < 8 ? waveLean((t % 3) + 0.2, armL.rest, 1) : armL.lean; // (he waves her down)
+        up.setFrame(q.ph === 'up' ? 1 : 0);
       } else {
-        throwToy.look = [wx, wz];
-        throwToy.rate = 2.2;
+        throwToy.look = [sx, wz];
+        throwToy.rate = 1.6;
       }
     }
   };
@@ -939,7 +1290,8 @@ export function giant(S, x, y, z) {
     girl.lean = 0;
     girl.lift = 0;
     girl.poseName = null;
-    arm.lean = REST;
+    armR.lean = armR.rest;
+    armL.lean = armL.rest;
     fly = null;
     mode = 'laugh';
     t = 0;
@@ -947,38 +1299,43 @@ export function giant(S, x, y, z) {
     if (S.playing() === throwToy) S.stopPlay();
     sfx.hoho();
   };
-  const hand = () => {
-    if (awake && !mode) toss();
+  /* his belly or his feet, standing: a stomp. He bends, jumps, and lands with a THUMP that makes the meadow jump: her, her
+     baby, her sister, everybody near hops up */
+  const stomp = () => {
+    if (mode || !awake) return;
+    mode = 'stomp';
+    t = 0;
+    stomps++;
+    alone = 0;
   };
-  arm.onTap = hand;
 
-  hit('reusoor', 0, 40, 150, 262, head);
-  hit('reusneus', 150, 70, 236, 236, nose);
-  hit('reusbuik', 236, 70, 500, 262, belly);
-  hit('reustenen', 560, 96, 700, 262, toes);
-  f.onTap = belly;
-  const onBell = () => Math.hypot(girl.x - wx, girl.z - wz) < 8 && ring(); // (the bell in her row at the top, tapped: rung near him, it wakes him)
+  hit('reusneus', -72, 40, 236, 262, sleepy(nose));
+  hit('reusbuik', 236, 70, 500, 262, sleepy(belly));
+  hit('reustenen', 560, 96, 700, 262, sleepy(toes));
+  hitUp('reuskop', 100, 30, 320, 300, () => toss());
+  hitUp('reusbuik2', 70, 300, 350, 560, stomp);
+  hitUp('reusvoeten', 100, 560, 320, 655, stomp);
+  for (const a of arms) a.onTap = () => !mode && toss();
+  f.onTap = sleepy(belly);
+  up.onTap = () => !mode && toss();
+  stand(false);
+  const onBell = () => Math.hypot(girl.x - wx, girl.z - wz) < 9 && wakeUp(); // (the bell in her row at the top, tapped: rung near him, it wakes him)
   if (S.bellHook) S.bellHook(onBell);
   return {
     f,
     spots,
-    ring,
     state: () => ({
       mode,
       awake,
+      standing: up.g.visible,
       sneezes,
       giggles,
       rumbles,
       jumps,
       wakes,
       tosses,
+      stomps,
       caught,
-      stars: stars
-        .filter(q => q.m.visible)
-        .map(q => {
-          const v = q.m.getWorldPosition(new THREE.Vector3());
-          return [+v.x.toFixed(1), +v.y.toFixed(1), +v.z.toFixed(1)];
-        }),
       fly: fly && fly.ph,
       lift: girl.lift,
       frame: f.frame,
@@ -988,45 +1345,70 @@ export function giant(S, x, y, z) {
       if (mode !== 'jump' && mode !== 'wake' && mode !== 'toss') t += dt;
       breath += dt;
       squash = Math.max(0, squash - dt);
-      const near = Math.hypot(girl.x - wx, girl.z - wz) < 4.5;
-      if (mode === 'jump' && S.playing() !== jump) {
-        mode = null;
-        girl.lean = 0;
-      } // (something else took her off him)
+      stepPuff(dt);
+      for (const a of arms) a.floatY = a.y = a.pin[1] + Math.round((up.hop || 0) * 24) / 24; // (his arms go up with him when he jumps)
+      const d = Math.hypot(girl.x - sx, girl.z - wz),
+        near = d < 4.5;
+      if (mode === 'jump' && S.playing() !== jump) mode = null; // (something else took her off him)
       if (mode === 'wake' && S.playing() !== wake) {
         mode = null;
         bell.g.visible = false;
-        if (!awake) arm.g.visible = false;
+        bell.g.scale.setScalar(2.1);
+        if (puffT < 0 && !awake) f.setFrame(1);
       }
       if (mode === 'toss' && S.playing() !== throwToy) endToss();
-      arm.g.visible = awake || mode === 'wake' ? arm.g.visible || awake : false;
-      // awake, left alone a while (or she is gone from him), he yawns and falls asleep again
-      if (awake && !mode) {
-        alone += dt * (Math.hypot(girl.x - wx, girl.z - wz) < 9 ? 1 : 3);
+      // standing, he is big: near him the camera steps back and looks up a little, so all of him is in the picture
+      if (awake && !S.playing() && d < 10) S.lens({ ly: 3.0, span: 17, tall: 13 });
+      // awake, left alone a while (or she is gone from him), he yawns and lies down to sleep again
+      if (awake && !mode && puffT < 0) {
+        alone += dt * (d < 10 ? 1 : 3);
         if (alone > 40) {
           mode = 'sleep';
           t = 0;
         }
       }
-      if (mode === 'jump') f.setFrame(awake ? (squash > 0 ? 8 : 6) : squash > 0 ? 4 : 1);
+      if (mode === 'jump') f.setFrame(squash > 0 ? 4 : 1);
       else if (mode === 'wake' || mode === 'toss') {
         // (their toys move him)
       } else if (mode === 'sleep') {
-        f.setFrame(t < 1.8 ? 7 : 1);
-        arm.lean = REST;
-        if (t - dt < 0.1 && t >= 0.1) sfx.foghorn();
-        if (t > 1.8) {
+        up.setFrame(t < 1.6 ? 2 : 0);
+        if (t - dt < 0.05) sfx.foghorn();
+        if (t > 1.6 && t - dt <= 1.6) poof(false);
+        if (t > 2.4) {
           awake = false;
-          arm.g.visible = false;
           mode = null;
         }
       } else if (mode === 'laugh') {
-        f.setFrame(Math.floor(t * 6) % 2 ? 6 : 5);
-        arm.lean = waveLean(t);
-        if (t > 1.6) {
+        up.setFrame(Math.floor(t * 6) % 2 ? 1 : 0);
+        armL.lean = waveLean(t, armL.rest, 1);
+        if (t > 2.4) {
           mode = null;
-          arm.lean = REST;
+          armL.lean = armL.rest;
         }
+      } else if (mode === 'stomp') {
+        // down a little, up he jumps, his arms flung up, and THUMP
+        up.setFrame(t < 0.3 ? 3 : t < 1.0 ? 1 : 0);
+        if (t - dt < 0.3 && t >= 0.3) {
+          up.hopV = 6;
+          sfx.hoho();
+        }
+        const air = t > 0.3 && t < 1.1;
+        armL.lean += ((air ? 0.9 : armL.rest) - armL.lean) * Math.min(1, dt * 8);
+        armR.lean += ((air ? -0.9 : armR.rest) - armR.lean) * Math.min(1, dt * 8);
+        if (t > 0.5 && !up.hop) {
+          mode = 'stomped';
+          t = 0;
+          sfx.boom();
+          sfx.thud();
+          S.confetti(sx, y + 0.1, wz + 0.4, ['#9ED9CF', '#C9E39A', '#FBF5EA', '#F4A6C4'], 36, undefined, 4);
+          for (const q of [girl, S.uni, S.zus && S.zus()].filter(Boolean))
+            if (!q.away && !q.lift && Math.hypot(q.x - sx, q.z - wz) < 9) q.hopV = 5;
+        }
+      } else if (mode === 'stomped') {
+        up.setFrame(Math.floor(t * 6) % 2 ? 1 : 0);
+        armL.lean += (armL.rest - armL.lean) * Math.min(1, dt * 6);
+        armR.lean += (armR.rest - armR.lean) * Math.min(1, dt * 6);
+        if (t > 1.2) mode = null;
       } else if (mode === 'sneeze') {
         // a twitch, a twitch... ATCHOO
         f.setFrame(t < 0.35 ? 1 : t < 0.55 ? 0 : t < 0.8 ? 1 : t < 1.0 ? 0 : t < 1.9 ? 2 : 1);
@@ -1053,22 +1435,21 @@ export function giant(S, x, y, z) {
           f.g.rotation.z = 0;
         }
       } else if (mode === 'giggle') {
-        // his toe wiggles, and he giggles (in his sleep, or awake)
-        f.setFrame(awake ? (Math.floor(t * 6) % 2 ? 6 : 5) : Math.floor(t * 6) % 2 ? 3 : 1);
+        // his toe wiggles, and he giggles in his sleep
+        f.setFrame(Math.floor(t * 6) % 2 ? 3 : 1);
         if (Math.floor(t * 6) !== Math.floor((t - dt) * 6)) (sfx.giggle || sfx.peep)();
         if (t > 1.6) mode = null;
       } else if (awake) {
-        // awake and watching her; now and then, when she is close, a wave
-        f.setFrame(5);
+        // awake, standing, watching her; now and then, when she is close, a wave
+        if (puffT < 0) up.setFrame(0);
         wave += dt;
-        if (wave > 7 && near) wave = 0;
-        arm.lean = wave < 2.2 ? waveLean(wave) : REST;
-      } else {
+        if (wave > 8 && near) wave = 0;
+        armL.lean = waveLean(wave, armL.rest, 1);
+      } else if (puffT < 0) {
         f.setFrame(Math.sin(breath * 1.3) > 0 ? 0 : 1);
         // close by, he can be heard snoring, and a Z floats up now and then
         if (near && Math.sin(breath * 1.3) > 0 && Math.sin((breath - dt) * 1.3) <= 0) {
           (sfx.snore || sfx.moo)();
-          zedT = 0;
           const z0 = zeds[zi++ % 3];
           z0.t = 0;
           z0.q.g.visible = true;

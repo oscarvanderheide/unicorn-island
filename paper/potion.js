@@ -186,7 +186,7 @@ function wishOf(thing, who, frame, k = 1) {
  *  rises from who gives it and floats in an arc over to her, turning and sparkling; she holds it up high over her head, a
  *  fanfare and a burst of stars; a moment so, and then it flies to her row. Made once per place: `give(x, y, z)` from there */
 export function giftFilm(S, kind, o = {}) {
-  // (o.spec: another drawing than the witch's things, o.scale its size, o.done(x, y, z) what happens at the end instead of
+  // (o.spec: another drawing than the witch's things, o.scale its size, o.shot the camera's, o.done(x, y, z) what happens at the end instead of
   // flying to the witch's things in her row: the giant's bell, set-grot.js)
   const { girl, sfx } = S,
     f = S.figure('gift-' + kind, o.spec || BITS[kind]);
@@ -212,7 +212,19 @@ export function giftFilm(S, kind, o = {}) {
     cinema: true,
     look: [0, 0],
     rate: 1.3,
-    shot: { span: 5.2, tall: 4, rise: 0.14, riseTall: 0.24, ly: 0.95, fx: 1, fz: 1, lag: 1, dof: 0.9, range: 2.2 },
+    shot: {
+      span: 5.2,
+      tall: 4,
+      rise: 0.14,
+      riseTall: 0.24,
+      ly: 0.95,
+      fx: 1,
+      fz: 1,
+      lag: 1,
+      dof: 0.9,
+      range: 2.2,
+      ...(o.shot || {})
+    }, // (o.shot: a wider look, where the thing is big: the giant's bell)
     step(dt) {
       t += dt;
       const h = S.head(),

@@ -524,21 +524,29 @@ fanfare when picking it up and bell icon in top left next to the number of coins
 up the giant. and then we should have some insane, magical interaction with it ... like being thrown really high up in the
 air and coming down with a parachute ... this is not something part of the story but just a special hidden reward."
 
-- **The bell** hangs in an arched hollow in the cave's back wall over the chest (`set-grot.js`), glowing, a silent gold
-  sparkle now and then. A tap: the acorn's gift film (`giftFilm` in potion.js, now with `spec`, `scale`, `hold`, `done`):
-  it floats down, she holds it up, the fanfare, it rings. `gear.bell`, saved; it stays through a new round. Her row shows
-  it right after the coin count (`showCoins`); **a tap on it there rings it** anywhere, and near the giant wakes him.
-- **Waking** (`giant.js`): with the bell, a tap on his head (hat, hair, eyes: not the nose, which still sneezes; belly and
-  toes are as before) and she walks to his ear and rings it. He twitches, yawns an enormous yawn (a foghorn) stretching his
-  arm up, opens his eyes (dot eyes), says ho ho and waves. Awake his near arm is a card of its own on a brass pin
-  (`GIANT_ARM`, turned with `lean`); four awake frames (smile, laugh, yawn, laugh pressed).
-- **Awake:** his head or his hand: **the sky toss**. He lowers his hand, she climbs into his palm, he lifts her high,
-  winds back and throws her 14 steps up, somersaulting, the camera rising with her; at the top his red spotted hanky opens
-  as a parachute (`THINGS.zakdoek`) and she floats down swaying, steered left and right (stick, arrows, a finger beside
-  her; only over the grass in front of him), through six golden stars that each sing the next note of a scale. She lands
-  with a giggle and he laughs and waves. His belly: she bounces and **his laugh throws her higher each time**, the last a
-  somersault. His toes: the giggle, awake. Left 40 seconds without her (sooner when she is far) he yawns and sleeps again.
-  Claude's picks: the hanky as the parachute, the stars to steer through, the bigger bounce, the wave, the bell in the row.
+- **The bell** lies in the waterfall cave's chest (`set-grot.js`; Oscar, the same evening: "the bell should be in the
+  treasure chest. get rid of the crystals that can be tapped"): a gold light leaks round the lid and now and then a silent
+  sparkle. A tap: the lid flies open and the bell rises out of it in the acorn's gift film (`giftFilm` in potion.js, with
+  `spec`, `scale`, `shot`, `hold`, `done`; wider here, he felt it cut off at the sides), the fanfare; then five coins once.
+  `gear.bell`, saved; it stays through a new round. Her row shows it right after the coin count (`showCoins`); a tap on it
+  there rings it anywhere, and near the giant wakes him. The crystals are gone.
+- **Waking** (`giant.js`, his second round: "clicking on the giant somewhere, we should get like a movie where we walk to
+  a fixed spot, the bell flies a bit into the air near/above giants face, it then wiggles left right and rings. then the
+  giant should awake. but awake giant should not remain lying down. he should get up ... we can just make him sort of
+  dissapear and appear with smoke"): with the bell any tap on him is the film. She walks to her spot in front of him and
+  holds up her hands; the bell flies up over his face, wiggles and rings, and flies back into her row. He twitches, yawns
+  (a foghorn), opens his eyes, and in a big puff of paper smoke (`PUFF`) he is up: `GIANT_UP`, a front view 6.2 tall,
+  his hat back on his head, his arms paper arms on brass pins at his shoulders (`GIANT_ARM`, `SHOULDERS`), and waves.
+  Lying, his hat now lies on the grass beside his head, tapering to its pompom (the card is `PAD` wider for it).
+- **Standing:** his head or a hand: **the toss** ("more fierce"). His right hand comes down beside her, she hops into his
+  palm, up over his head; he swings her back and forth, hup, hup, HUP, further each time, and hurls her 30 steps up,
+  spinning, with a trail of stars and a little shake of the camera; at the top his red spotted hanky opens
+  (`THINGS.zakdoek`) and she floats down, steered left and right (stick, arrows, a finger beside her; only over the grass
+  in front of him) through eight golden stars that each sing the next note of a scale; she lands, he laughs and waves.
+  His belly or feet: **a stomp**: he jumps, lands with a THUMP and everybody near him hops. Near him the camera steps back
+  so all of him is in the picture. Left 40 seconds without her (sooner when she is far) he yawns and, in a puff, lies
+  down asleep again. Asleep without the bell he is as before (sneeze, belly bounce, toes).
+  Claude's picks: the hanky as the parachute, the stars to steer through, hup hup HUP, the stomp, the wave, the bell in the row.
 - Test: `tests/t-paper-bell.mjs` (`ONLY=cave|giant`).
 
 ## The candy island, set right (Oscar, 2026-12-01)

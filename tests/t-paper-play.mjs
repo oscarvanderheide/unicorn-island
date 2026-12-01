@@ -393,7 +393,6 @@ export default async function (t) {
     await tapOn('paal'); await t.sleep(500); ok((await toy('kloof')).wishing && (await toy('kloof')).crossings === 0, 'a tap on the post without the hookshot: it shows what is wanted'); await t.shot('tmp-shots/y-gap-wish-land.png');
     // into the cave: swim under the fall
     await t.ev(`__p.placeAt(${w.pool[0] - .6}, ${w.pool[1] + 1.4})`); await t.sleep(2200); await t.ev(`__p.walkTo(${w.fall[0]}, ${w.fall[1] - .75})`); ok(await until(`__p.info().set === 'grot'`, 14), 'swimming under the waterfall: she is in the cave behind it'); await t.sleep(1500); await t.shot('tmp-shots/y-cave-land.png');
-    await tapOn('kristal'); await t.sleep(400); ok((await toy('kist')).sung === 1, 'a tap on a crystal: it sings');
     { const gl = await t.ev(`__p.places('grot').left`); await t.ev(`__p.placeAt(${gl[0] - .6}, ${gl[1] + .9})`); await t.sleep(900); }
     await tapOn('kist'); ok(await until(`__p.toy('kist').opened`, 7), 'a tap on the chest: it opens'); await t.sleep(1700); await t.shot('tmp-shots/y-cave-hook-land.png'); ok(await until(`__p.toy('kist').hook && __p.info().pose === null`, 6), 'and the hookshot is hers');
     const g0 = await t.ev(`__p.places('grot')`); await t.ev(`__p.walkTo(${g0.start[0]}, ${g0.start[1] + 1.2})`); ok(await until(`__p.info().set === 'wei'`, 10), 'out through the water at the front: back in the pool'); await t.sleep(800); ok((await toy('duiken')).swimming, 'swimming');
