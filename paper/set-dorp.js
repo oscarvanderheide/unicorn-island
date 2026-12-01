@@ -6,7 +6,7 @@
 // (the site takes only paper/ from this branch). Trees, sea and shadows are the real thing, at the real count: they are
 // what the phone pays for.
 import { THREE, rng, paper, slab, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge } from './kit.js';
-import { way, cobbledRound } from './paths.js';
+import { way, cobbledRound, ground } from './paths.js';
 import { jetty } from './jetty.js';
 import {
   cottage,
@@ -32,7 +32,7 @@ import { pondSecret } from './pondsecret.js';
 import { farm, well, scarecrow } from './farm.js';
 import { grandma, gardener, fisher, player } from './folk.js';
 import { dolphin } from './critters2.js';
-import { findSpots, inOval } from './flora.js';
+import { inOval } from './flora.js';
 import { STORY } from './story.js';
 import { hut } from './fortune.js';
 import { cardField } from './cardfield.js';
@@ -89,14 +89,118 @@ export default {
     ];
 
     /* ---------------- the land: a beach, the green, and a terrace in the north where her house stands ---------------- */
-    const { SAND, GRASS, SAND_S, GRASS_S, SAND_W, GRASS_W, SAND_G, GRASS_G, HIGH } = dorpLand();
+    const { SAND, GRASS: GRASS0, SAND_S, GRASS_S, SAND_W, GRASS_W, SAND_G, GRASS_G, HIGH } = dorpLand();
     // the ground is the island's real printed paper (it costs what it will cost); what stands on it is still grey
     const sandP = GROUND.sand,
       grassP = GROUND.grass,
       highP = GROUND.high;
+
+    // the bridges: planks on posts. East to the meadow; north to the forest, which is a set of its own standing in the same
+    // world (lands.js): the bridge is this set's, all the way to the forest's shore
+    const NORTH = { x0: 6 * K - 0.6, x1: 6 * K + 0.6, z0: ORIGIN.bos[1] + bosLand().bridge[1] - 0.7, z1: -5.5 * K },
+      EAST = { x0: 8.3 * K, x1: ORIGIN.wei[0] + weiLand().bridge[0] + 0.6, z0: 2.4 * K - 0.6, z1: 2.4 * K + 0.6 },
+      DECK = -0.12; // (the meadow is a set of its own too: this bridge is the village's, all the way over)
+    // where a bridge or the jetty comes in, a notch is cut out of the green's edge, as wide as its planks and a step deep,
+    // with two treads of its own wood up to the grass (as on the meadow, set-wei.js; Oscar: "cut out some part from the
+    // land", "like a little staircase"). The village has a beach: the planks cross the sand above it, so only the grass is
+    // cut. [a point on land, out along (ux, uz), half its width]
+    const JETTY_END = [10.3 + 3.2 / Math.SQRT2, 10.3 + 3.2 / Math.SQRT2]; // (where the jetty's end has always been: the boat stops there)
+    const NOTCHES = [
+      { c: [6 * K, -8.6], u: [0, -1], half: 0.65, wood: GREY.thing, path: 0.85 }, // the north bridge
+      { c: [13.2, 2.4 * K], u: [1, 0], half: 0.65, wood: GREY.thing, path: 0.9 }, // the east bridge
+      { c: [10.6, 7.8], u: [0.4, 1], half: 0.65, wood: '#f3ece0', path: 0.7 } // the jetty (jetty.js): turned a little south, past the pen's corner
+    ];
+    // where the line c + n s + u t leaves the polygon outward: the furthest crossing
+    const leave = (P, c, u, n, sv) => {
+      let best = null;
+      for (let i = 0; i < P.length; i++) {
+        const [ax, az] = P[i],
+          [bx, bz] = P[(i + 1) % P.length],
+          ox = c[0] + n[0] * sv,
+          oz = c[1] + n[1] * sv,
+          ex = bx - ax,
+          ez = bz - az,
+          den = u[0] * ez - u[1] * ex;
+        if (Math.abs(den) < 1e-9) continue;
+        const t = ((ax - ox) * ez - (az - oz) * ex) / den,
+          q = ((ax - ox) * u[1] - (az - oz) * u[0]) / den;
+        if (q < 0 || q > 1 || t < 0) continue;
+        if (!best || t > best.t) best = { t, i, q, pt: [ox + u[0] * t, oz + u[1] * t] };
+      }
+      return best;
+    };
+    const notch = (P, N) => {
+      const { u, n } = N,
+        A = leave(P, N.c, u, n, -N.half),
+        B = leave(P, N.c, u, n, N.half);
+      if (!A || !B) return P;
+      const inner = (sv, t) => [N.c[0] + n[0] * sv + u[0] * t, N.c[1] + n[1] * sv + u[1] * t];
+      A.inner = inner(-N.half, N.tIn);
+      B.inner = inner(N.half, N.tIn);
+      const L = P.length,
+        fwd = (B.i - A.i + L) % L,
+        back = (A.i - B.i + L) % L;
+      let [f, g] = fwd < back || (fwd === 0 && A.q < B.q) ? [A, B] : [B, A];
+      if (f.i === g.i && f.q > g.q) [f, g] = [g, f];
+      const out = [f.pt, f.inner, g.inner, g.pt],
+        m = f.i === g.i ? L : (f.i - g.i + L) % L;
+      for (let k = 0; k < m; k++) out.push(P[(g.i + 1 + k) % L]);
+      return out;
+    };
+    for (const N of NOTCHES) {
+      const l = Math.hypot(...N.u);
+      N.u = [N.u[0] / l, N.u[1] / l];
+      N.n = [-N.u[1], N.u[0]];
+      const ts = [-N.half, N.half].map(sv => leave(GRASS0, N.c, N.u, N.n, sv).t);
+      N.tIn = Math.min(...ts) - 1.0; // (one step deep, from the grass's nearer edge)
+      N.end = [N.c[0] + N.u[0] * (N.tIn - 0.02), N.c[1] + N.u[1] * (N.tIn - 0.02)];
+      N.at = (t, sv) => [N.c[0] + N.u[0] * t + N.n[0] * sv, N.c[1] + N.u[1] * t + N.n[1] * sv];
+    }
+    const GRASS = NOTCHES.reduce(notch, GRASS0);
+    // the planks reach in under the notch's treads
+    NORTH.z1 = NOTCHES[0].at(NOTCHES[0].tIn + 0.6, 0)[1];
+    EAST.x0 = NOTCHES[1].at(NOTCHES[1].tIn + 0.35, 0)[0];
+    // in each notch a little stair of two treads of the bridge's own wood, up from the planks (-0.12) to the grass
+    for (const N of NOTCHES) {
+      const w = N.half - 0.03;
+      [
+        [N.tIn - 0.05, N.tIn + 0.3, H_GRASS],
+        [N.tIn + 0.3, N.tIn + 0.6, H_GRASS - 0.06]
+      ].forEach(([t0, t1, h]) => {
+        const pts = [N.at(t0, -w), N.at(t1, -w), N.at(t1, w), N.at(t0, w)];
+        root.add(slab(pts, h, h + 0.6, paper(N.wood), edgeMat));
+        S.floor(h, pts);
+      });
+    }
+
+    // low rises, walked onto anywhere (she steps up 0.34 by herself): the flower bank on the south-west lawn, the east
+    // knoll on the east lawn, and the cat's grove in the far west, a knoll in its pines (Oscar, 2026-12-01: "some areas
+    // could benefit from like little hills to make it feel less flat")
+    const oblong = (cx, cz, w, d) => {
+      const pts = [],
+        hw = w / 2,
+        hd = d / 2,
+        rr = Math.min(hd, hw) * 0.9;
+      for (let i = 0; i < 40; i++) {
+        const a = (i / 40) * 6.283;
+        pts.push([
+          cx + Math.sign(Math.cos(a)) * (hw - rr) + Math.cos(a) * rr,
+          cz + Math.sign(Math.sin(a)) * (hd - rr) + Math.sin(a) * rr
+        ]);
+      }
+      return pts;
+    };
+    const H_G = 0.2,
+      RISES = [
+        { pts: oblong(-8.5, 6.6, 6.8, 2.6), h: 0.2 }, // the flower bank
+        { pts: oblong(13.5, -1.3, 3.6, 3.0), h: 0.25 }, // the east knoll, wild flowers on it and no trees (from the zipline's mat they stood in front of her)
+        { pts: GRASS_G, h: H_G } // the cat's grove
+      ];
     shore(S, [
       ...[SAND, SAND_S, SAND_W, SAND_G].map(o => [o, H_SAND, 0.55, sandP]),
-      ...[GRASS, GRASS_W, GRASS_S, GRASS_G].map(o => [o, H_GRASS, 0.32, grassP]),
+      ...[GRASS, GRASS_W, GRASS_S].map(o => [o, H_GRASS, 0.32, grassP]),
+      [GRASS_G, H_G, 0.32 + H_G, grassP],
+      ...RISES.slice(0, 2).map(r => [r.pts, r.h, r.h, grassP]),
       [HIGH, H_HIGH, 0.48, highP]
     ]); // (no darker card under the land here: out in the water it showed as brown ledges between the waves)
 
@@ -120,18 +224,13 @@ export default {
     steps('s', 0.3 * K, 0.55);
     steps('e', -3.4 * K, 0.55);
 
-    // the bridges: planks on posts. East to the meadow; north to the forest, which is a set of its own standing in the same
-    // world (lands.js): the bridge is this set's, all the way to the forest's shore
-    const NORTH = { x0: 6 * K - 0.6, x1: 6 * K + 0.6, z0: ORIGIN.bos[1] + bosLand().bridge[1] - 0.7, z1: -5.5 * K },
-      EAST = { x0: 8.3 * K, x1: ORIGIN.wei[0] + weiLand().bridge[0] + 0.6, z0: 2.4 * K - 0.6, z1: 2.4 * K + 0.6 },
-      DECK = -0.12; // (the meadow is a set of its own too: this bridge is the village's, all the way over)
     for (let z = NORTH.z0; z < NORTH.z1; z += 0.32)
       root.add(slab(rect(NORTH.x0 - 0.05, z, NORTH.x1 + 0.05, z + 0.28), DECK, 0.06, P('thing'), edgeMat));
     for (let x = EAST.x0; x < EAST.x1; x += 0.32)
       root.add(slab(rect(x, EAST.z0 - 0.05, x + 0.28, EAST.z1 + 0.05), DECK, 0.06, P('thing'), edgeMat));
     for (let z = NORTH.z1 - 1.7; z > NORTH.z0 + 0.6; z -= 1.7)
       for (const x of [NORTH.x0, NORTH.x1]) put(box(0.12, 1.6, 0.12, 'dark'), x, DECK - 0.6, z);
-    for (let x = EAST.x0 + 2; x < EAST.x1 - 0.6; x += 1.7)
+    for (let x = 8.3 * K + 2; x < EAST.x1 - 0.6; x += 1.7)
       for (const z of [EAST.z0, EAST.z1]) put(box(0.12, 1.6, 0.12, 'dark'), x, DECK - 0.6, z);
 
     // the pond: a sheet of water lying in the green; nobody walks on it
@@ -155,13 +254,17 @@ export default {
     for (const s of stairs) S.floorBox(s.h, ...s.b);
     S.water(H_GRASS, POND); // light water: with the snorkel she swims among the ducks
     S.floor(H_HIGH, HIGH);
+    for (const r of RISES) S.floor(r.h, r.pts);
     S.floor(H_GRASS, GRASS);
     S.floor(H_GRASS, GRASS_W);
     S.floor(H_GRASS, GRASS_S);
-    S.floor(H_GRASS, GRASS_G);
     S.floorBox(DECK, NORTH.x0, NORTH.z0, NORTH.x1, NORTH.z1);
     S.floorBox(DECK, EAST.x0, EAST.z0, EAST.x1, EAST.z1);
     for (const s of [SAND, SAND_S, SAND_W, SAND_G]) S.floor(H_SAND, s, 0.22);
+    const riseAt = (x, z) => {
+      for (const r of RISES) if (inPoly(r.pts, x, z)) return r.h;
+      return null;
+    };
 
     /* ---------------- the square, the paths, the patches: all cut by hand ----------------
        The old map gives where things are, never the shape of anything: nothing here lies on a grid. A path is a ribbon of card
@@ -175,16 +278,18 @@ export default {
       laid.push(pts);
       return pts;
     };
+    // stepping stones, each at the height of the ground under it
     const stones = (line, seed) => {
       const R2 = rng(seed);
       line.forEach(([x, z], i) => {
-        const st = slab(
-          circlePts(0.19 + R2() * 0.06, seed + i, 14).map(([px, pz]) => [px * 1.25, pz]),
-          H_GRASS + 0.025,
-          0.025,
-          P('path'),
-          whiteEdge
-        );
+        const y = riseAt(x, z) ?? H_GRASS,
+          st = slab(
+            circlePts(0.19 + R2() * 0.06, seed + i, 14).map(([px, pz]) => [px * 1.25, pz]),
+            y + 0.025,
+            0.025,
+            P('path'),
+            whiteEdge
+          );
         st.position.set(x, 0, z);
         st.rotation.y = R2() * 3;
         root.add(st);
@@ -193,9 +298,26 @@ export default {
     };
     // every path starts inside the square's outline, so it is joined to it; benches and lanterns stand beside paths, never on them
     const SQ = [0.6 * K, -0.6 * K],
-      F = [-1.2 * K, 9.6 * K];
-    const SHOP = [-10.0, -8.1]; // the clothes shop, on open lawn north-west of the terrace, its own path to the door (Oscar: by the paddock it felt cramped; then it stood on the north bridge's path)   // the middle of the fountain square; the middle of the farm in the south
+      F = [-1.2 * K, 9.6 * K]; // the middle of the fountain square; the middle of the farm in the south
+    // the clothes shop, on the lawn west of the terrace, a short way from its door down to the west lane (Oscar: by the
+    // paddock it felt cramped; then it stood on the north bridge's path; then it stood against the terrace's corner)
+    const SHOP = [-11.0, -6.2];
+    // the cat's door, past the pond: stepping stones lead there from the pond lane's end
+    const HUT = [-27.4, -2.5];
     cobbledRound(root, lay, SQ[0], SQ[1], 3.3, 2.5, 61, 1.25); // the square round the fountain
+    // where a way leaves a bridge or the jetty it is as wide as the planks and narrows softly to its own width (Oscar: "the
+    // bridge is wider than the start of the path. thats also kinda weird")
+    for (const N of NOTCHES) {
+      const side = [];
+      for (let k = 0; k <= 8; k++) {
+        const f = k / 8,
+          e = f * f * (3 - 2 * f);
+        side.push([N.tIn - 0.06 - f * 1.3, N.half - 0.03 + (N.path / 2 - (N.half - 0.03)) * e]);
+      }
+      lay([...side.map(([t, h]) => N.at(t, h)), ...side.reverse().map(([t, h]) => N.at(t, -h))], ground('cobble'));
+      N.into = N.at(N.tIn - 1.3, 0); // (where the way goes on from the flare)
+    }
+    const [fromNorth, fromEast, fromJetty] = NOTCHES;
     way(
       root,
       lay,
@@ -253,9 +375,10 @@ export default {
         ...kk([
           [3.9, 0.5],
           [6.0, 1.85],
-          [7.6, 2.45],
-          [9.3, 2.4]
-        ])
+          [7.6, 2.45]
+        ]),
+        [fromEast.into[0] + 0.3, fromEast.into[1]],
+        fromEast.end
       ],
       0.9,
       65,
@@ -272,48 +395,89 @@ export default {
           [-7.0, -2.3],
           [-9.0, -1.5]
         ]),
-        [pcx + 3.3, pcz - 0.9]
+        [pcx + 2.4, pcz - 2.6],
+        [pcx, pcz - 2.75],
+        [pcx - 2.4, pcz - 2.55],
+        [pcx - 3.5, pcz - 2.2]
       ],
       0.8,
       66,
       'cobble'
-    ); // west, round the north of the playground to the pond
+    ); // west, round the north of the playground, and along the pond's north bank in front of its benches
+    stones(
+      [
+        [-24.0, -1.2],
+        [-24.8, -0.95],
+        [-25.6, -0.85],
+        [-26.4, -0.95],
+        [-27.15, -1.2]
+      ],
+      166
+    ); // on through the pines to the cat's door
     way(
       root,
       lay,
       [
-        [SHOP[0] + 1.0, SHOP[1] + 1.25],
-        [SHOP[0] + 1.25, SHOP[1] + 2.4],
-        [SHOP[0] + 2.0, SHOP[1] + 3.5],
-        [-7.4, -3.9]
+        [SHOP[0] + 1.0, SHOP[1] + 1.15],
+        [SHOP[0] + 0.95, SHOP[1] + 1.8],
+        [SHOP[0] + 0.8, SHOP[1] + 2.45]
       ],
-      0.8,
+      0.75,
       68,
       'cobble'
-    ); // from the shop's door down to the path round the playground
+    ); // from the shop's door down to the west lane
     way(
       root,
       lay,
-      kk([
-        [6.0, -5.75],
-        [5.9, -4.4],
-        [5.35, -3.3],
-        [5.5, -1.6],
-        [6.05, 0.2],
-        [6.5, 1.75]
-      ]),
+      [
+        fromNorth.end,
+        fromNorth.into,
+        ...kk([
+          [5.9, -4.4],
+          [5.35, -3.3],
+          [5.5, -1.6],
+          [6.05, 0.2],
+          [6.5, 1.75]
+        ])
+      ],
       0.85,
       67,
       'cobble'
-    ); // from the north bridge past the terrace's east stairs
-    lay(blob(-5.3 * K + 1.0, 0.3 * K, 6.2, 2.8, 68, 44, 0.06), sandP); // the playground's sand (a metre further east: the slide used to end right at its edge. Oscar)
-    stones(
-      [0, 1, 2, 3, 4].map(i => [
-        3.4 * K + 0.4 + (4.6 * K - 3.4 * K - 0.4) * (1 - i / 4) * 0.35,
-        4.3 * K - 2.0 - i * 0.52
-      ]),
-      160
-    ); // to the gate of the unicorns' meadow
+    ); // from the north bridge past the terrace's east stairs, down to the east lane
+    way(
+      root,
+      lay,
+      [
+        [9.55, -6.7],
+        [10.6, -6.55],
+        [11.7, -6.2]
+      ],
+      0.7,
+      69,
+      'cobble'
+    ); // off it to the zipline's mat
+    way(
+      root,
+      lay,
+      [
+        [8.5, 2.05],
+        [7.5, 3.4],
+        [6.6, 4.6],
+        [3.4 * K + 0.4, 4.3 * K - 1.9]
+      ],
+      0.75,
+      70,
+      'cobble'
+    ); // off the east lane to the gate of the unicorns' pen
+    way(
+      root,
+      lay,
+      [[12.5, 4.3], [11.6, 5.6], [fromJetty.into[0] - 0.05, fromJetty.into[1] - 0.6], fromJetty.into, fromJetty.end],
+      0.7,
+      71,
+      'cobble'
+    ); // and south-east to the jetty
+    lay(blob(-5.3 * K + 0.7, 0.3 * K, 5.85, 2.8, 68, 44, 0.06), sandP); // the playground's sand (it used to reach into the square)
 
     /* ---------------- her house, on the terrace ---------------- */
     const HOUSE = cottage(S, 0.3 * K, H_HIGH, -5.5 * K, 'voordeur'); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
@@ -340,7 +504,7 @@ export default {
       pinwheel(S, 0.3 * K - 5.75, H_HIGH, -5.5 * K + 1.15),
       pinwheel(S, 0.3 * K + 5.75, H_HIGH, -5.5 * K + 1.15, '#9ed9cf', '#f6efe2'),
       pinwheel(S, 3.4 * K - 3.7, H_GRASS, 4.3 * K - 2.3, '#bba6ea', '#f2c65c', 0.65),
-      pinwheel(S, -5.3 * K + 7.7, H_GRASS, 0.3 * K - 1.0, '#e98f8f', '#f6efe2'),
+      pinwheel(S, -2.7, H_GRASS, 2.9, '#e98f8f', '#f6efe2'), // (at the sand's south-east corner: it stood on the square's cobbles)
       pinwheel(S, pcx + 3.3, H_GRASS, pcz + 2.6, '#9ed9cf', '#f4a6c4')
     ];
     // the flower pots by the front door: paper cards in the beds' field (the grey stand-in for a watering can is gone: the
@@ -357,8 +521,8 @@ export default {
     const theStall = stall(S, ...T(37, 40.5), H_GRASS); // the fruit stall: a real one now (props.js). A tap, and an apple to give away
     // two benches looking at the pond, one at the square
     const benches = [
-      [pcx - 1.5, pcz - 2.9],
-      [pcx + 1.6, pcz - 2.9],
+      [pcx - 1.5, pcz - 3.55],
+      [pcx + 1.6, pcz - 3.55], // (back a little: the lane runs along the bank in front of them)
       [SQ[0] + 2.3, SQ[1] - 3.0]
     ].map(([x, z], i) => bench(S, x, H_GRASS, z, i === 2 ? -0.3 : 0));
     // lanterns, each beside a path: a tap lights one, a tap puts it out (Oscar: "let me turn them on")
@@ -366,13 +530,13 @@ export default {
       [SQ[0] - 1.9, SQ[1] - 3.1],
       ...kk([
         [2.7, -2.1],
-        [-7.3, -2.75],
         [4.9, -0.1],
         [7.2, 1.5],
         [-0.6, 3.3],
         [6.6, -3.0]
       ]),
-      [pcx + 4.4, pcz + 1.7]
+      [SHOP[0] + 1.9, SHOP[1] + 1.75], // by the shop's way
+      [pcx - 3.4, pcz - 3.2] // where the stones to the cat's door begin (behind the lane: in front, it stood before her)
     ].map(([x, z], n) => lantern(S, x, inPoly(HIGH, x, z) ? H_HIGH : H_GRASS, z, n));
 
     /* ---------------- the playground: the swing and the slide (toys.js), and a ball ---------------- */
@@ -475,13 +639,13 @@ export default {
     S.shared.can = theFarm;
     // (Oscar, 2026-11-28: not brambles any more. The witch's growing potion went wrong: a pumpkin as big as a house sits on the
     // bridge, and her shrinking potion makes it small again: pumpkin.js, potion.js)
-    const thorns = pumpkin(S, EAST.x0 + 3.6, DECK, 2.4 * K, 1.2, potion, STORY.drankje, 0);
+    const thorns = pumpkin(S, 8.3 * K + 3.6, DECK, 2.4 * K, 1.2, potion, STORY.drankje, 0);
     // the clothes shop with its shopkeeper, on the green between the square and the unicorns' meadow (props.js shop); and coins lying about, here and there
     const theShop = shop(S, SHOP[0], SHOP[1], H_GRASS);
     // the fortune-teller cat's hut: go in for a hint (fortune.js, set-kat.js). Tucked away past the duck pond in a ring of pines
     // on a grove of its own (Oscar: on the lawn it stood too much in the open, "it should be a bit more ... hidden"); from the
     // village only its star shows over the trees. Stepping stones lead there from the pond
-    const theHut = hut(S, -27.4, H_GRASS, -2.5);
+    const theHut = hut(S, HUT[0], H_G, HUT[1]);
     for (const [x, z, h] of [
       [-29.5, -3.9, 1.9],
       [-27.6, -4.4, 2.1],
@@ -494,7 +658,7 @@ export default {
       S.pine(
         x,
         z,
-        H_GRASS,
+        riseAt(x, z) ?? H_GRASS,
         h,
         ['#6f9670', '#7fa676', '#5f8665'][Math.round(x * z) % 3 < 0 ? 0 : Math.round(x * z) % 3]
       );
@@ -537,90 +701,37 @@ export default {
       if (theFarm.holding() && !theFarm.full()) S.walkBeside(SQ[0], SQ[1], () => theFarm.fill(), 1.45, 1.6);
     };
 
-    /* ---------------- trees and grass, planted (PLAN.md, "How things are planted") ----------------
-       Groves of two or three trees of one kind; flower plots of one kind and colour on a paler cut of grass; tufts in
-       tight clumps and at the foot of the trees. Bare lawn between. Where a grove or a plot stands is found by chance among
-       the places that are free (the village is big, and full of things); never where a tree would hide her on a path. */
-    const busy = [
-      [SHOP[0] - 2.4, SHOP[1] - 1.6, SHOP[0] + 2.4, SHOP[1] + 2.6],
-      [-3.8, -7, 4.4, -2.9],
-      [-10.6, -1.3, -2.0, 0.4],
-      [-8.6, 2.0, 0.4, 5.6],
-      [7.5, 2.5, 9.5, 5],
-      [-4.2, 0.4, -1.6, 2.2]
-    ]
-      .map(kz)
-      .concat([
-        [F[0] - 9.5, F[1] - 3.6, F[0] + 8.5, F[1] + 4.6],
-        [3.4 * K - 3.2, 4.3 * K - 4.2, 3.4 * K + 4, 4.3 * K + 2.2],
-        [0.3 * K - 2.8, -2.9 * K - 0.3, 0.3 * K + 2.8, -0.45 * K - 1.6],
-        [SQ[0] - 4.6, SQ[1] - 3.6, SQ[0] + 4.6, SQ[1] + 5.2],
-        [pcx - 4.2, pcz - 4.2, pcx + 4.6, pcz + 4.8]
-      ]);
+    /* ---------------- trees and grass, planted (PLAN.md, "How things are planted"; paper/islands/dorp.md) ----------------
+       Every grove and every patch is placed by hand and belongs to something (Oscar, 2026-12-01: "the placement of the
+       patches of grass or flower beds feels random"): pines at the terrace's back corners, a pair of round trees west of
+       the shop, trees at the far corners of the farm. Flowers: a border along the foot of her
+       terrace, two plots of wild daisies on the flower bank, yellow daisies on the east knoll. Tufts at the feet of
+       trees, round the plots, at the pen's corners and beside the landings. None south of a place she plays. */
     const groundAt = (x, z) =>
         inPoly(HIGH, x, z)
           ? HIGH
-          : inPoly(GRASS, x, z)
-            ? GRASS
-            : inPoly(GRASS_W, x, z)
-              ? GRASS_W
-              : inPoly(GRASS_S, x, z)
-                ? GRASS_S
-                : null,
-      yAt = (x, z) => (groundAt(x, z) === HIGH ? H_HIGH : H_GRASS);
-    const anywhere = R2 => [(-15.5 + R2() * 26) * K, (-8 + R2() * 21) * K];
-    const treeGround = (x, z) => {
-      const on = groundAt(x, z);
-      if (
-        !on ||
-        edgeDist(on, x, z) < 0.5 ||
-        (on !== HIGH && edgeDist(HIGH, x, z) < 0.7) ||
-        inPoly(POND, x, z) ||
-        edgeDist(POND, x, z) < 0.5
-      )
-        return false;
-      if (
-        busy.some(([x0, z0, x1, z1]) => x > x0 - 0.35 && x < x1 + 0.35 && z > z0 - 0.35 && z < z1 + 0.35) ||
-        laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.55)
-      )
-        return false;
-      for (let d = 0.8; d < 4.4; d += 0.6) if (laid.some(o => inPoly(o, x, z - d))) return false; // a path close behind it: the tree would hide her there
-      return true;
-    };
+          : [GRASS, GRASS_W, GRASS_S, GRASS_G].find(g => inPoly(g, x, z) && edgeDist(g, x, z) > 0.3) ||
+            [GRASS, GRASS_W, GRASS_S, GRASS_G].find(g => inPoly(g, x, z)) ||
+            null,
+      yAt = (x, z) => (inPoly(HIGH, x, z) ? H_HIGH : (riseAt(x, z) ?? H_GRASS));
     const R = rng(91),
-      KINDS = [
-        ['#93b071', '#b3c98d'],
-        'pine',
-        ['#d8b35a', '#e8cd85'],
-        ['#7fa676', '#a3c08c'],
-        'pine',
-        ['#d9806c', '#e9a48f']
-      ],
       feet = [];
-    let n = 0;
-    findSpots(
-      R,
-      12,
-      4.8,
-      anywhere,
-      (x, z) => treeGround(x, z) && !S.solids.some(s => Math.hypot(s.x - x, s.z - z) < 1.6)
-    ).forEach(([gx, gz], k) => {
-      const kind = KINDS[k % KINDS.length],
-        many = 2 + (k % 2),
-        a0 = R() * 6.283,
-        mine = [];
-      for (let i = 0; i < many; i++) {
-        const a = a0 + (i / many) * 6.283,
-          x = gx + Math.cos(a) * (0.7 + R() * 0.3),
-          z = gz + Math.sin(a) * (0.5 + R() * 0.25);
-        if (!treeGround(x, z) || mine.some(([px, pz]) => Math.hypot(px - x, pz - z) < 0.85)) continue;
-        mine.push([x, z]);
-        const y = yAt(x, z);
-        if (kind === 'pine') S.pine(x, z, y, 1.3 + R() * 0.6, ['#6f9670', '#7fa676', '#5f8665'][n % 3]);
-        else S.lollipop(x, z, y, 0.42 + R() * 0.3, kind[0], kind[1], 100 + n, 0.9 + R() * 0.55);
-        n++;
-        feet.push([x, y, z]);
-      }
+    const GROVES = [
+      ['pine', -6.3, -10.4, 1.6],
+      ['pine', -5.3, -11.35, 1.9], // the terrace's back, west
+      ['pine', 5.9, -11.3, 1.8],
+      ['pine', 6.8, -10.3, 1.5], // the terrace's back, east
+      [['#93b071', '#b3c98d'], -14.2, -4.9, 0.6],
+      [['#93b071', '#b3c98d'], -15.3, -4.3, 0.5], // west of the shop
+      [['#d9806c', '#e9a48f'], 5.8, 15.2, 0.6],
+      [['#d9806c', '#e9a48f'], 6.6, 16.3, 0.5], // the farm's apple trees, past the pig
+      ['pine', -10.3, 15.6, 1.5] // and one pine behind the scarecrow
+    ];
+    GROVES.forEach(([kind, x, z, size], n) => {
+      const y = yAt(x, z);
+      if (kind === 'pine') S.pine(x, z, y, size, ['#6f9670', '#7fa676', '#5f8665'][n % 3]);
+      else S.lollipop(x, z, y, size, kind[0], kind[1], 100 + n, 1.0 + (n % 3) * 0.2);
+      feet.push([x, y, z]);
     });
     const grassOk = (x, z) => {
       const on = groundAt(x, z);
@@ -628,6 +739,7 @@ export default {
         !!on &&
         edgeDist(on, x, z) > 0.3 &&
         (on === HIGH || edgeDist(HIGH, x, z) > 0.3) &&
+        RISES.every(r => edgeDist(r.pts, x, z) > 0.2) &&
         !inPoly(POND, x, z) &&
         edgeDist(POND, x, z) > 0.25 &&
         !laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.22) &&
@@ -636,64 +748,40 @@ export default {
         !S.solids.some(q => Math.hypot(q.x - x, q.z - z) < 0.45)
       );
     };
-    // a plot needs room all round its rim (its grass card reaches about 2.5 by 1.5): off the unicorns' pen and its fence, the
-    // terrace's stairs, the pig's mud, and away from the trees (Oscar, 2026-12-01: placement; a patch grew through the pen's
-    // fence, trees stood in patches, one ran into the mud, one sat at the foot of the stairs)
-    const inBox = (x, z, [x0, z0, x1, z1], m) => x > x0 - m && x < x1 + m && z > z0 - m && z < z1 + m;
-    const roomy = (x, z) =>
-      grassOk(x, z) &&
-      [
-        [1.7, 0],
-        [-1.7, 0],
-        [0, 1.0],
-        [0, -1.0],
-        ...[...Array(12)].map((_, i) => [Math.cos((i / 12) * 6.283) * 2.5, Math.sin((i / 12) * 6.283) * 1.5])
-      ].every(
-        ([dx, dz]) =>
-          grassOk(x + dx, z + dz) &&
-          yAt(x + dx, z + dz) === yAt(x, z) &&
-          !inBox(x + dx, z + dz, PEN, 0.4) &&
-          !stairs.some(st => inBox(x + dx, z + dz, st.b, 0.3))
-      ) &&
-      !feet.some(([fx, , fz]) => Math.hypot(fx - x, (fz - z) * 1.6) < 2.6);
+    // the plots: [middle, half sizes, kind, colours]; each on a paler cut of grass
     const PLOTS = [
-        ['daisy', ['#f2efe6']],
-        ['tulip', ['#e98f8f', '#d9706c']],
-        ['daisy', ['#f4a6c4']],
-        ['daisy', ['#f2efe6', '#f2c65c']],
-        ['tulip', ['#f2c65c']],
-        ['daisy', ['#b9a3e0']]
+        [-10.0, 6.6, 1.0, 0.55, 'daisy', ['#f2efe6']],
+        [-7.0, 6.6, 1.0, 0.55, 'daisy', ['#f4a6c4']], // on the flower bank, lawn between them
+        [-3.4, -4.2, 1.5, 0.28, 'tulip', ['#e98f8f', '#d9706c']], // along the foot of her terrace, beside the stairs
+        [13.5, -1.3, 1.2, 0.5, 'daisy', ['#f2c65c', '#f2efe6']] // on the east knoll's slope
       ],
       planted = [];
-    const plots = findSpots(R, 10, 5.4, anywhere, roomy);
-    // the farm's bed (farm.js lays it itself, so it is not in `laid`): a plot that would lie on it is left out (Oscar: a patch of grass
-    // with flowers lay over its front row). Its random numbers are still drawn, so everything else stays where it was
-    const BED = [F[0] - 4.6 - 1.75 - 0.3, F[1] - 1.95 - 0.3, F[0] - 4.6 + 1.75 + 0.3, F[1] + 2.55 + 0.3];
-    plots.forEach(([cx, cz], k) => {
-      const [kind, cs] = PLOTS[k % PLOTS.length],
-        rx = 1.5 + R() * 0.55,
-        rz = 0.85 + R() * 0.3,
-        base = yAt(cx, cz),
+    PLOTS.forEach(([cx, cz, rx, rz, kind, cs], k) => {
+      const base = yAt(cx, cz),
         up = 0.012 + layer++ * 0.003,
         mat = base === H_HIGH ? grassP : highP;
-      const onBed =
-        cx + rx + 0.4 > BED[0] && cx - rx - 0.4 < BED[2] && cz + rz + 0.35 > BED[1] && cz - rz - 0.35 < BED[3];
-      if (!onBed) root.add(slab(blob(cx, cz, rx + 0.4, rz + 0.35, 700 + k, 26, 0.09), base + up, up, mat, mat));
-      inOval(R, cx, cz, rx, rz, 13, 0.27, grassOk).forEach(([x, z, rr], i) => {
-        if (!onBed) planted.push([x, base + up, z, { kind, col: cs[i % cs.length], big: 1.25 - rr * 0.35 }]);
-      });
+      root.add(slab(blob(cx, cz, rx + 0.4, rz + 0.35, 700 + k, 26, 0.09), base + up, up, mat, mat));
+      inOval(R, cx, cz, rx, rz, Math.round(rx * rz * 18) + 4, 0.27, grassOk).forEach(([x, z, rr], i) =>
+        planted.push([x, base + up, z, { kind, col: cs[i % cs.length], big: 1.25 - rr * 0.35 }])
+      );
       for (let i = 0; i < 4; i++) {
         const a = (i / 4) * 6.283 + R(),
           x = cx + Math.cos(a) * (rx + 0.15),
           z = cz + Math.sin(a) * (rz + 0.12);
-        if (!onBed && grassOk(x, z)) planted.push([x, base + up, z, { tuft: true }]);
+        if (grassOk(x, z)) planted.push([x, base + up, z, { tuft: true }]);
       }
     });
-    findSpots(R, 9, 3.8, anywhere, grassOk, plots).forEach(([cx, cz]) =>
+    // tufts in tight clumps: at the pen's corner posts, and on either side of each landing
+    const clumps = [
+      [2.7, 9.35],
+      [9.65, 9.3],
+      [9.65, 5.3],
+      ...NOTCHES.flatMap(N => [N.at(N.tIn - 0.5, N.half + 0.9), N.at(N.tIn - 0.5, -N.half - 0.9)])
+    ];
+    for (const [cx, cz] of clumps)
       inOval(R, cx, cz, 0.6, 0.38, 5, 0.17, grassOk).forEach(([x, z]) =>
         planted.push([x, yAt(x, z), z, { tuft: true }])
-      )
-    ); // tufts in tight clumps
+      );
     for (const [x, y, z] of feet)
       for (const dx of [-0.32, 0.3]) if (grassOk(x + dx, z + 0.18)) planted.push([x + dx, y, z + 0.18, { tuft: true }]); // and at the foot of every tree
     for (let i = planted.length - 1; i >= 0; i--) {
@@ -709,7 +797,13 @@ export default {
     const grass = meadow(S, planted.length, () => planted[pi++] || null, 401, 0, undefined, bunch);
 
     const [sx, sz] = T(31.5, 36.6);
-    jetty(S, 'dorp', [10.3, 10.3], [1, 1]); // a jetty in the south-east, white with blue posts: the boat comes in here too (boat.js, jetty.js)
+    // a jetty in the south-east, white with blue posts: the boat comes in here too (boat.js, jetty.js). Its planks begin in
+    // its notch; its end stays where it always was
+    {
+      const N = fromJetty,
+        at = N.at(N.tIn + 0.75, 0);
+      jetty(S, 'dorp', at, N.u, DECK, Math.hypot(JETTY_END[0] - at[0], JETTY_END[1] - at[1]));
+    }
     return {
       start: [sx, sz],
       uni: [sx - 1.1, sz + 0.1],
@@ -803,7 +897,7 @@ export default {
         { name: 'wei', zone: [3.4 * K - 2.5, 4.3 * K - 1.5, 3.4 * K + 3.3, 4.3 * K + 1.5], span: 12, rise: 0.36 }, // in the unicorns' meadow
         {
           name: 'brug-oost',
-          zone: [EAST.x0 + 5.2, 2.4 * K - 1.5, EAST.x1 - 0.2, 2.4 * K + 1.5],
+          zone: [8.3 * K + 5.2, 2.4 * K - 1.5, EAST.x1 - 0.2, 2.4 * K + 1.5],
           span: 26,
           tall: 13,
           rise: 0.42,
@@ -813,7 +907,7 @@ export default {
         }, // the bridge to the meadow: far back, she is small
         {
           name: 'brug-noord',
-          zone: [6 * K - 1.1, NORTH.z0 + 0.2, 6 * K + 1.1, NORTH.z1 - 0.9],
+          zone: [6 * K - 1.1, NORTH.z0 + 0.2, 6 * K + 1.1, -5.5 * K - 0.9],
           span: 24,
           tall: 13,
           rise: 0.55,
@@ -848,9 +942,13 @@ export default {
         well: [F[0] + 0.3, F[1] - 0.8],
         rows: [F[0] - 4.6, F[1] - 0.35],
         crow: [F[0] - 7.6, F[1] + 1.0],
-        north: [6 * K, NORTH.z1 - 3.5],
-        east: [EAST.x0 + 1.9, 2.4 * K],
-        thorns: [EAST.x0 + 2.5, 2.4 * K]
+        north: [6 * K, -5.5 * K - 3.5],
+        east: [8.3 * K + 1.9, 2.4 * K],
+        thorns: [8.3 * K + 2.5, 2.4 * K],
+        jetty: fromJetty.into,
+        bank: [-8.5, 5.0],
+        knoll: [11.2, -1.3],
+        stones: [-23.6, -2.0]
       }
     };
   }

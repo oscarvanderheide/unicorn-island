@@ -105,3 +105,29 @@ corners of the farm's lobe. None south of a place she plays, none on a path.
 - Every place, spot, shot and toy name.
 
 Built without Oscar's pick (README step 3) at the caller's instruction, for him to look at before it ships.
+
+## Rebuilt (2026-12-01)
+
+![the village from above, rebuilt](dorp-map-rebuilt.jpg)
+
+Built as the brief says, with these changes:
+- **The landings:**
+  - The north bridge, the east bridge and the jetty each come in through a notch cut in the grass, with two treads of
+    their own wood (grey card for the bridges, white for the jetty). Each way starts as wide as the planks.
+  - The jetty is turned a little south (along (0.4, 1)) so its flare clears the pen's corner. Its outer end, where the
+    boat stops, stays where it was.
+- **New ways:**
+  - to the jetty, the pen's gate (instead of the stones) and the zipline's mat;
+  - along the pond's north bank;
+  - stones from the pond to the cat's door.
+- **Moved:**
+  - the shop, to (-11, -6.2), off the terrace's corner;
+  - the pond's benches, 0.65 back from the bank;
+  - the playground's pinwheel, off the square's cobbles;
+  - two lanterns: one to the shop's way, one behind the start of the stones;
+  - the playground's sand, a little smaller and west, out of the square.
+- **The east knoll** carries yellow daisies and no trees. Round trees on it stood between the camera and her at the
+  zipline's mat.
+- **Trees:** 12 placed by hand, plus the cat's pines. **Plots:** 4. **Tufts:** at tree feet, plot rims, the pen's corners
+  and the landings. There are no random clumps.
+- **New places** for the place shots: `jetty`, `bank`, `knoll`, `stones`.
