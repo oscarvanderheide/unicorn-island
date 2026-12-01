@@ -17,6 +17,21 @@
 //   snowflakes     a few slow paper flakes falling round her
 import { THREE, rng, paper, card, circlePts, slab, inPoly, whiteEdge } from './kit.js';
 import { CARDS5 } from './cards5.js';
+import { standCard } from './cardfield.js';
+import {
+  firTree,
+  TREE,
+  MAN,
+  MAN_SEED,
+  MAN_BIG,
+  MAN_MID,
+  MAN_HEAD,
+  MAN_FACE,
+  MAN_ARMS,
+  MAN_HAT,
+  PUFF_CARD,
+  BALLS
+} from './snowcards.js';
 import { wanderer } from './candy.js';
 import { come, mine, run, home } from './sister.js';
 
@@ -203,76 +218,37 @@ const plankMap = canvasTex(
   1
 );
 
-/* ---------------- firs: a trunk, three or four tiers, a cap of snow with drips on each ---------------- */
-/** an open cone whose bottom edge drips: every other point of its rim hangs lower */
-function capGeo(r, h) {
-  const geo = new THREE.ConeGeometry(r, h, 12, 1, true),
-    p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    if (p.getY(i) > -h / 2 + 1e-4) continue;
-    const a = Math.atan2(p.getZ(i), p.getX(i)),
-      k = Math.round(a / ((Math.PI * 2) / 12)),
-      d = ((k % 2) + 2) % 2 ? h * 0.3 : 0,
-      f = 1 + d / h;
-    p.setXYZ(i, p.getX(i) * f, -h / 2 - d, p.getZ(i) * f);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
+/* ---------------- firs: cut from paper (snowcards.js firTree), a cap of snow dripping over every tier ---------------- */
+// (they were cones with caps of snow; Oscar, 2026-12-01, wants everything but the ground paper style.) A fir is one of the
+// stage's paper trees (S.cardTree): it turns to the camera, wobbles when tapped and is glued while she is elsewhere
 const FIRS = ['#4f7d6c', '#46705f', '#5a8a76'];
 export function fir(S, x, y, z, s = 1, seed = 1) {
   const R = rng(seed),
-    g = new THREE.Group();
-  g.position.set(x, y, z);
-  S.root.add(g);
-  const sway = new THREE.Group();
-  sway.userData.live = true;
-  g.add(sway);
-  const col = FIRS[seed % 3],
+    col = FIRS[seed % 3],
     tiers = 3 + (R() < 0.45 ? 1 : 0),
-    H = (2.0 + R() * 0.7) * s;
-  const tr = mesh(new THREE.CylinderGeometry(0.07 * s, 0.1 * s, 0.5 * s, 7), '#7a5a3e', DS);
-  tr.position.y = 0.25 * s;
-  sway.add(tr);
-  let top = 0;
-  for (let i = 0; i < tiers; i++) {
-    const k = i / (tiers - 1),
-      r = (0.85 - k * 0.5) * s,
-      ch = H * 0.44,
-      base = 0.36 * s + i * H * (0.66 / tiers);
-    const c = mesh(new THREE.ConeGeometry(r, ch, 11), col, DS);
-    c.position.y = base + ch / 2;
-    c.rotation.y = R() * 3;
-    sway.add(c);
-    const ck = 0.58,
-      cap = mesh(capGeo(r * ck + 0.025, ch * ck), SNOW, DS);
-    cap.position.y = base + ch - (ch * ck) / 2 + 0.012;
-    cap.rotation.y = R() * 3;
-    sway.add(cap);
-    top = base + ch;
-  }
-  S.glue(sway);
-  S.solid({ x, z, r: 0.4 * s });
-  const t = { x, z, top, wob: 0, sway };
+    H = (2.0 + R() * 0.7) * s,
+    v = seed % 2,
+    top = 0.36 * s + H * 0.66 * ((tiers - 1) / tiers) + H * 0.44;
+  const t = S.cardTree(x, z, y, ['fir', col, tiers, v].join('|'), firTree(col, tiers, v), top * 1.04, {
+    kind: 'pine',
+    r: 0.4 * s,
+    top: top * 0.8
+  });
   const [wx, wz] = S.at([x, z]),
+    puff = () => {
+      S.confetti(wx, y + top * 0.8, wz, PUFF, 14, undefined, 1.2, true);
+      S.confetti(wx, y + top * 0.5, wz + 0.3, PUFF, 8, undefined, 1.4);
+    },
     shake = () => {
       t.wob = 1;
       S.sfx.rustle();
-      S.confetti(wx, y + top * 0.8, wz, PUFF, 14, undefined, 1.2, true);
-      S.confetti(wx, y + top * 0.5, wz + 0.3, PUFF, 8, undefined, 1.4);
     };
-  tapOr(S, g, shake, null, { at: () => [wx, y + top * 0.55, wz], r: 0.75 * s, hit: shake });
-  t.step = ({ dt, time }) => {
-    if (t.wob < 0.01) {
-      if (t.wob) {
-        t.wob = 0;
-        sway.rotation.set(0, 0, 0);
-      }
-      return;
-    }
-    t.wob *= Math.exp(-dt * 2.6);
-    sway.rotation.z = Math.sin(time * 16) * 0.07 * t.wob;
-    sway.rotation.x = Math.cos(time * 12) * 0.03 * t.wob;
+  tapOr(S, t.g, shake, null, { at: () => [wx, y + top * 0.55, wz], r: 0.75 * s, hit: shake });
+  // the stage wobbles it (t.wob); every new wobble, however it was started, shakes the snow off it
+  let was = 0;
+  t.step = () => {
+    if (t.wob > was + 0.2) puff();
+    was = t.wob;
   };
   return t;
 }
@@ -285,24 +261,30 @@ const doorGlow = new THREE.MeshStandardMaterial({
   roughness: 0.9,
   side: THREE.DoubleSide
 });
+// folded from card (Oscar, 2026-12-01: nothing smooth and round): a dome of eight flat faces in two rings, a tunnel that is
+// half a six-sided prism, the doorway half a hexagon with a rim of card round it
 export function igloo(S, x, y, z, r) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   S.root.add(g);
-  const blocks = paper('#eef4f9', { map: blockMap, side: THREE.DoubleSide });
-  const dome = mesh(new THREE.SphereGeometry(r, 22, 10, 0, Math.PI * 2, 0, Math.PI / 2), blocks);
+  const blocks = paper('#eef4f9', { map: blockMap, side: THREE.DoubleSide, extra: { flatShading: true } });
+  const dome = mesh(new THREE.SphereGeometry(r, 8, 3, Math.PI / 8, Math.PI * 2, 0, Math.PI / 2), blocks);
   dome.scale.y = 0.84;
   g.add(dome);
   const tr = r * 0.44,
     tl = r * 0.75,
-    tun = mesh(new THREE.CylinderGeometry(tr, tr, tl, 14, 1, true, Math.PI / 2, Math.PI), blocks);
+    tun = mesh(new THREE.CylinderGeometry(tr, tr, tl, 3, 1, true, Math.PI / 2, Math.PI), blocks);
   tun.rotation.x = Math.PI / 2;
   tun.position.set(0, 0, r * 0.72 + tl / 2 - 0.1);
   g.add(tun);
-  const door = new THREE.Mesh(new THREE.CircleGeometry(tr * 0.8, 16, 0, Math.PI), doorGlow);
+  const door = new THREE.Mesh(new THREE.CircleGeometry(tr * 0.8, 3, 0, Math.PI), doorGlow);
   door.position.set(0, 0.01, r * 0.72 + tl - 0.09);
   g.add(door);
-  const rim = mesh(new THREE.TorusGeometry(tr * 0.9, 0.05, 6, 16, Math.PI), SNOW2);
+  const hex = (q, rev) => {
+    const pts = [0, 1, 2, 3].map(k => [Math.cos((k * Math.PI) / 3) * q, Math.sin((k * Math.PI) / 3) * q]);
+    return rev ? pts.reverse() : pts;
+  };
+  const rim = card([...hex(tr * 0.9 + 0.06), ...hex(tr * 0.9 - 0.05, true)], 0.07, paper(SNOW2));
   rim.position.copy(door.position);
   g.add(rim);
   S.solid({ x, z, r: r + 0.08 });
@@ -356,13 +338,21 @@ export function workshop(S, x, y, z) {
     g.add(s);
     box(W + 0.5, 0.12, L + 0.04, '#7a4a44', 0, 0, 0, s);
     box(W + 0.42, 0.2, L - 0.06, SNOW, 0, 0.15, -0.02 * sz, s);
-    if (sz > 0)
-      for (let i = 0; i < 9; i++) {
-        const b = mesh(new THREE.SphereGeometry(0.13 + (i % 3) * 0.03, 10, 6), SNOW);
-        b.scale.y = 0.7;
-        b.position.set(-W / 2 - 0.1 + (i * (W + 0.2)) / 8, 0.12, L / 2 - 0.02);
-        s.add(b);
-      }
+  }
+  // the snow hanging over the front eave: a strip of card with a scalloped edge (it was a row of balls of snow)
+  {
+    const pts = [],
+      w = W + 0.5,
+      n = 11;
+    pts.push([w / 2, 0.3], [-w / 2, 0.3]);
+    for (let i = 0; i <= n * 4; i++) {
+      const t = i / (n * 4),
+        k = (i % 4) / 4;
+      pts.push([-w / 2 + t * w, -0.04 - Math.sin(k * Math.PI) * (0.1 + ((i >> 2) % 3) * 0.025)]);
+    }
+    const edge = card(pts, 0.08, paper(SNOW), paper(SNOW2));
+    edge.position.set(0, H + 0.04, half + 0.04);
+    g.add(edge);
   }
   // icicles under the front eave
   for (let i = 0; i < 11; i++) {
@@ -376,8 +366,17 @@ export function workshop(S, x, y, z) {
   box(0.85, 1.35, 0.08, '#5f8f6a', -0.75, 0.675, D / 2 + 0.02);
   box(0.08, 0.08, 0.04, '#e6b748', -0.5, 0.66, D / 2 + 0.08);
   {
-    const wr = mesh(new THREE.TorusGeometry(0.2, 0.065, 8, 18), '#4f7d5c');
-    wr.position.set(-0.75, 1.02, D / 2 + 0.1);
+    // a ring of card with a leafy edge, inside and out
+    const ring = (q, d, rev) => {
+      const pts = [...Array(24)].map((_, i) => {
+        const a = (i / 24) * Math.PI * 2,
+          k = q + (i % 2 ? d : 0);
+        return [Math.cos(a) * k, Math.sin(a) * k];
+      });
+      return rev ? pts.reverse() : pts;
+    };
+    const wr = card(ring(0.25, 0.04), 0.05, paper('#4f7d5c'), paper('#3d6b4c'), [ring(0.11, -0.025, true)]);
+    wr.position.set(-0.75, 1.02, D / 2 + 0.08);
     g.add(wr);
     box(0.12, 0.1, 0.05, '#d9534f', -0.75, 0.84, D / 2 + 0.14);
     for (const [bx, by] of [
@@ -386,8 +385,8 @@ export function workshop(S, x, y, z) {
       [-0.8, 0.92],
       [-0.66, 1.17]
     ]) {
-      const b = mesh(new THREE.SphereGeometry(0.03, 6, 4), '#d9534f');
-      b.position.set(bx, by, D / 2 + 0.16);
+      const b = card(circlePts(0.035, 3, 6), 0.03, paper('#d9534f'));
+      b.position.set(bx, by, D / 2 + 0.13);
       g.add(b);
     }
   }
@@ -414,9 +413,12 @@ export function workshop(S, x, y, z) {
   // the chimney, and smoke puffing from it
   box(0.46, 1.1, 0.46, '#b65e4f', 1.05, H + 0.9, -0.45);
   box(0.56, 0.14, 0.56, SNOW, 1.05, H + 1.5, -0.45);
+  // (puffs of card that turn to the camera, all four one drawing)
+  const puffCard = standCard(PUFF_CARD, 0.36);
   const smoke = [0, 1, 2, 3].map(i => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 6), paper('#efeae4'));
+    const m = puffCard.clone();
     m.castShadow = false;
+    m.raycast = () => {};
     m.userData.live = true;
     g.add(m);
     return { m, t: i * 0.9 };
@@ -444,12 +446,16 @@ export function workshop(S, x, y, z) {
     step({ dt, eve }) {
       pane.emissiveIntensity = 0.15 + eve * 1.6;
       light.intensity = eve * 2.2;
+      const [cx, cz] = S.camAt(),
+        [ax, az] = S.at([x + 1.05, z - 0.45]),
+        turnY = Math.atan2(cx - ax, cz - az) * 0.85;
       for (const p of smoke) {
         p.t += dt;
         if (p.t > 3.6) p.t -= 3.6;
         const k = p.t / 3.6;
-        p.m.position.set(1.05 + Math.sin(p.t * 1.3) * 0.15 + k * 0.5, H + 1.65 + k * 1.6, -0.45);
+        p.m.position.set(1.05 + Math.sin(p.t * 1.3) * 0.15 + k * 0.5, H + 1.5 + k * 1.6, -0.45);
         p.m.scale.setScalar(0.5 + k * 1.3);
+        p.m.rotation.y = turnY;
         p.m.visible = k < 0.95;
       }
     }
@@ -469,9 +475,9 @@ export function iceLantern(S, x, y, z) {
   m.rotation.y = 0.5;
   m.castShadow = m.receiveShadow = true;
   S.root.add(m);
-  const cap = mesh(new THREE.SphereGeometry(0.17, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), SNOW);
-  cap.scale.y = 0.5;
-  cap.position.set(x, y + 0.34, z);
+  const cap = mesh(new THREE.CylinderGeometry(0.12, 0.2, 0.08, 6), SNOW);
+  cap.rotation.y = 0.5;
+  cap.position.set(x, y + 0.38, z);
   S.root.add(cap);
   S.solid({ x, z, r: 0.2 });
 }
@@ -480,65 +486,60 @@ export const lanternsLit = (eve, dt) => {
 };
 
 /* ---------------- the big Christmas tree ---------------- */
+// a card cut from paper (Oscar, 2026-12-01: nothing smooth and round; it was five cones and spheres): five tiers, a gold
+// garland, baubles (snowcards.js TREE), turned to the camera. Its lights are glowing dots of card on the garland, a hair in
+// front of the drawing, and turn with it; the star on top too
 export function christmasTree(S, x, y, z) {
   const { sfx } = S,
     [wx, wz] = S.at([x, z]),
     g = new THREE.Group();
   g.position.set(x, y, z);
   S.root.add(g);
-  const TIERS = 5,
-    yb = i => 0.5 + i * 0.72,
-    CH = 1.35,
-    Rr = i => 1.6 - i * 0.29;
-  {
-    const t = mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.7, 8), '#7a5a3e');
-    t.position.y = 0.35;
-    g.add(t);
-  }
-  for (let i = 0; i < TIERS; i++) {
-    const c = mesh(new THREE.ConeGeometry(Rr(i), CH, 14), i % 2 ? '#3f7f5a' : '#468a63');
-    c.position.y = yb(i) + CH / 2;
-    c.rotation.y = i;
-    g.add(c);
-  }
-  // the garland: a gold strip winding up round it
-  {
-    const pts = [];
-    for (let k = 0; k <= 160; k++) {
-      const t = k / 160,
-        yy = 0.9 + t * 3.5,
-        a = t * Math.PI * 2 * 3.3,
-        r = Math.max(0.12, 1.5 * (1 - (yy - 0.6) / 4.2)) + 0.05;
-      pts.push(new THREE.Vector3(Math.cos(a) * r, yy, Math.sin(a) * r));
-    }
-    g.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 220, 0.03, 5), '#f2c65c'));
-  }
-  // on a tier, a fraction u up it, at angle a: a point just outside its cone
-  const onTier = (i, u, a, out = 0.04) => {
-    const r = Rr(i) * (1 - u) + out;
-    return [Math.cos(a) * r, yb(i) + u * CH, Math.sin(a) * r];
-  };
-  const R = rng(941),
-    BAUBLES = ['#e0605a', '#f2c65c', '#f4a6c4', '#8fc3e0', '#fcf8f1'];
-  for (let i = 0; i < TIERS; i++)
-    for (let k = 0; k < 7 - i; k++) {
-      const [bx, by, bz] = onTier(i, 0.2 + R() * 0.12, (k / (7 - i)) * 6.283 + i * 0.7, 0.06);
-      const b = mesh(new THREE.SphereGeometry(0.12 - i * 0.012, 12, 8), BAUBLES[(k + i) % BAUBLES.length]);
-      b.position.set(bx, by, bz);
-      g.add(b);
-    }
-  // the lights: three kinds that take turns; glowing paper beads
+  const TIERS = TREE.TIERS,
+    yb = TREE.yb,
+    CH = TREE.CH;
+  const face = new THREE.Group();
+  face.userData.live = true;
+  g.add(face);
+  const H = TREE.h / 100,
+    foot = (TREE.h - TREE.y(0)) / 100,
+    pic = standCard(TREE, H);
+  pic.position.y = -foot;
+  face.add(pic);
+  // the lights: three kinds that take turns, little six-sided dots of glowing card along the garland (one piece per kind)
   const LIGHTS = ['#ffd37a', '#ff9b8a', '#a8e0ff'].map(
     c => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0, roughness: 0.6 })
   );
-  let n = 0;
-  for (let i = 0; i < TIERS; i++)
-    for (let k = 0; k < 10 - i; k++) {
-      const [lx, ly, lz] = onTier(i, 0.45 + (k % 2) * 0.18, (k / (10 - i)) * 6.283 + i * 1.3 + 0.3, 0.03);
-      const l = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), LIGHTS[n++ % 3]);
-      l.position.set(lx, ly, lz);
-      g.add(l);
+  {
+    const at = [[], [], []];
+    let n = 0;
+    for (let i = 0; i < TIERS; i++) {
+      const m = 9 - i;
+      for (let k = 0; k < m; k++) at[n++ % 3].push(TREE.garland(i, (k + 0.5) / m));
     }
+    at.forEach((list, j) => {
+      const p = [],
+        idx = [],
+        r = 0.065;
+      list.forEach(([lx, ly], q) => {
+        const o = p.length / 3;
+        p.push(lx, ly + 0.03, 0);
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2;
+          p.push(lx + Math.cos(a) * r, ly + 0.03 + Math.sin(a) * r, 0);
+          idx.push(o, o + 1 + k, o + 1 + ((k + 1) % 6));
+        }
+      });
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+      geo.setIndex(idx);
+      geo.computeVertexNormals();
+      const dots = new THREE.Mesh(geo, LIGHTS[j]);
+      dots.position.z = 0.03 + j * 0.002;
+      dots.raycast = () => {};
+      face.add(dots);
+    });
+  }
   // presents under it
   for (const [px, pz, w, h, c, rb, a] of [
     [-0.9, 1.1, 0.5, 0.38, '#e98f8f', '#f2c65c', 0.3],
@@ -559,8 +560,21 @@ export function christmasTree(S, x, y, z) {
       st.rotation.y = r;
       b.add(st);
     }
-    const bow = mesh(new THREE.TorusGeometry(0.07, 0.025, 6, 10), rb);
-    bow.position.y = h + 0.05;
+    // a bow of card on top
+    const bow = card(
+      [
+        [0, 0],
+        [-0.11, 0.07],
+        [-0.11, -0.03],
+        [0, 0],
+        [0.11, -0.03],
+        [0.11, 0.07]
+      ],
+      0.03,
+      paper(rb)
+    );
+    bow.position.y = h + 0.04;
+    bow.rotation.y = -a;
     b.add(bow);
   }
   // the star: a live piece of its own, turning slowly when it shines
@@ -578,8 +592,8 @@ export function christmasTree(S, x, y, z) {
   }
   const star = new THREE.Group();
   star.userData.live = true;
-  star.position.set(0, yb(TIERS - 1) + CH + 0.22, 0);
-  g.add(star);
+  star.position.set(0, yb(TIERS - 1) + CH + 0.22, 0.04);
+  face.add(star);
   {
     const sm = card(STAR, 0.07, starMat, paper('#cf9c35'));
     star.add(sm);
@@ -651,6 +665,8 @@ export function christmasTree(S, x, y, z) {
         ((lit ? (singing ? 1.6 + Math.sin(time * 8) * 0.4 : 1.2) : 0.05) - starMat.emissiveIntensity) *
         Math.min(1, dt * 6);
       star.rotation.y += dt * (singing ? 2.4 : lit ? 0.5 : 0);
+      const [cx, cz] = S.camAt();
+      face.rotation.y = Math.atan2(cx - wx, cz - wz) * 0.85;
       light.intensity = lit ? 1.0 + eve * 1.6 : 0;
     }
   };
@@ -664,92 +680,47 @@ export function snowman(S, x, y, z) {
     g = new THREE.Group();
   g.position.set(x, y, z);
   S.root.add(g);
-  const part = build => {
+  // every piece is a card cut from paper (snowcards.js MAN_*), all on one frame so they lie on each other exactly, a hair
+  // apart; they turn to the camera together (Oscar, 2026-12-01: nothing smooth and round; it was spheres and a cone)
+  const face = new THREE.Group();
+  face.userData.live = true;
+  g.add(face);
+  const FH = MAN.h / 100,
+    FOOT = MAN.foot / 100;
+  let dz = 0;
+  /** a piece: a card in a group at its own middle (cy high), so it grows from there */
+  const part = (D, cy) => {
     const p = new THREE.Group();
     p.userData.live = true;
     p.visible = false;
-    build(p);
-    g.add(p);
-    S.glue(p);
+    p.position.set(0, cy, dz);
+    dz += 0.012;
+    const m = standCard(D, FH);
+    m.position.y = -FOOT - cy;
+    p.add(m);
+    face.add(p);
     return p;
   };
-  const ball = (p, r, py) => {
-    const m = mesh(new THREE.SphereGeometry(r, 18, 12), SNOW);
-    m.scale.y = 0.92;
-    m.position.y = py;
-    p.add(m);
-  };
-  const seed = part(p => ball(p, 0.17, 0.15));
+  const seed = part(MAN_SEED, 0.15);
   const parts = [
-    part(p => ball(p, 0.5, 0.44)),
-    part(p => ball(p, 0.36, 1.1)),
-    part(p => ball(p, 0.27, 1.6)),
-    part(p => {
-      for (const ex of [-0.1, 0.1]) {
-        const e = mesh(new THREE.SphereGeometry(0.037, 8, 6), '#3b3238');
-        e.position.set(ex, 1.66, 0.235);
-        p.add(e);
-      }
-      const nose = mesh(new THREE.ConeGeometry(0.05, 0.3, 8), '#e2803e');
-      nose.rotation.x = Math.PI / 2;
-      nose.position.set(0, 1.58, 0.38);
-      p.add(nose);
-      for (let i = 0; i < 5; i++) {
-        const m = mesh(new THREE.SphereGeometry(0.022, 6, 4), '#3b3238');
-        const a = Math.PI * (0.2 + i * 0.15);
-        m.position.set(Math.cos(a) * 0.17, 1.52 - Math.sin(a) * 0.06 - 0.02, 0.23);
-        p.add(m);
-      }
-      for (const by of [1.0, 1.18]) {
-        const m = mesh(new THREE.SphereGeometry(0.035, 8, 6), '#3b3238');
-        m.position.set(0, by, 0.345);
-        p.add(m);
-      }
-    }),
-    part(p => {
-      for (const sx of [-1, 1]) {
-        const st = mesh(new THREE.CylinderGeometry(0.022, 0.03, 0.7, 5), '#7a5a3e');
-        st.position.set(sx * 0.58, 1.25, 0);
-        st.rotation.z = sx * -1.0;
-        p.add(st);
-        const tw = mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.18, 4), '#7a5a3e');
-        tw.position.set(sx * 0.78, 1.47, 0);
-        tw.rotation.z = sx * -0.3;
-        p.add(tw);
-      }
-      const sc = mesh(new THREE.TorusGeometry(0.24, 0.07, 8, 18), '#e0605a');
-      sc.rotation.x = Math.PI / 2;
-      sc.position.y = 1.37;
-      p.add(sc);
-      const tail = mesh(new THREE.BoxGeometry(0.13, 0.36, 0.05), '#e0605a');
-      tail.position.set(0.16, 1.2, 0.22);
-      tail.rotation.z = 0.25;
-      p.add(tail);
-      for (const yy of [1.1, 1.2]) {
-        const st = mesh(new THREE.BoxGeometry(0.135, 0.04, 0.055), '#f2c65c');
-        st.position.set(0.16 + (yy - 1.1) * 0.25, yy, 0.23);
-        st.rotation.z = 0.25;
-        p.add(st);
-      }
-    })
+    part(MAN_BIG, 0.44),
+    part(MAN_MID, 1.1),
+    part(MAN_HEAD, 1.6),
+    part(MAN_FACE, 1.35),
+    part(MAN_ARMS, 1.3)
   ];
-  // the hat: its own piece, so it can fly off
+  seed.visible = true;
+  // the hat: its own card, so it can fly off
   const hat = new THREE.Group();
   hat.userData.live = true;
   hat.visible = false;
-  g.add(hat);
+  face.add(hat);
   {
-    const brim = mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.035, 18), '#4b3d3d');
-    hat.add(brim);
-    const crown = mesh(new THREE.CylinderGeometry(0.17, 0.18, 0.3, 16), '#4b3d3d');
-    crown.position.y = 0.16;
-    hat.add(crown);
-    const band = mesh(new THREE.CylinderGeometry(0.185, 0.185, 0.06, 16), '#e0605a');
-    band.position.y = 0.05;
-    hat.add(band);
-    S.glue(hat);
+    const m = standCard(MAN_HAT, MAN_HAT.h / 100);
+    m.position.y = -MAN_HAT.foot / 100;
+    hat.add(m);
   }
-  const HAT0 = [0, 1.83, 0],
+  const HAT0 = [0, 1.83, dz + 0.01],
     STAGES = parts.length + 1;
   hat.position.set(...HAT0);
   hat.rotation.z = -0.12;
@@ -823,7 +794,7 @@ export function snowman(S, x, y, z) {
         fly = {
           x: 0,
           y: HAT0[1],
-          z: 0,
+          z: HAT0[2],
           vx: (Math.random() < 0.5 ? -1 : 1) * (0.9 + Math.random() * 0.6),
           vy: 4.2,
           vz: 0.6,
@@ -833,6 +804,10 @@ export function snowman(S, x, y, z) {
       } else sfx.thud();
     },
     step({ dt }) {
+      {
+        const [cx, cz] = S.camAt();
+        face.rotation.y = Math.atan2(cx - wx, cz - wz) * 0.85;
+      }
       if (t >= 0) {
         t += dt;
         if (job === 'build' && t > 0.35) {
@@ -943,28 +918,26 @@ export function snowballs(S, x, y, z, targets, extent) {
   const heap = new THREE.Group();
   heap.position.set(x, y, z);
   S.root.add(heap);
-  for (const [hx, hz, r, s] of [
-    [0, 0, 0.62, 0.55],
-    [-0.45, 0.2, 0.42, 0.5],
-    [0.42, 0.12, 0.38, 0.55],
-    [0.05, -0.32, 0.4, 0.6]
+  // (mounds folded from card, six-sided, and the balls ready on top a card of their own: nothing smooth and round)
+  // (the same paper as the drifts': one sheet)
+  const mound = paper('#eef3f8', { map: snowMap, extra: { flatShading: true } });
+  for (const [hx, hz, r, s, a] of [
+    [0, 0, 0.62, 0.55, 0.2],
+    [-0.45, 0.2, 0.42, 0.5, 0.9],
+    [0.42, 0.12, 0.38, 0.55, 0.5],
+    [0.05, -0.32, 0.4, 0.6, 1.3]
   ]) {
-    const m = mesh(new THREE.SphereGeometry(r, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), SNOW);
+    const m = mesh(new THREE.SphereGeometry(r, 6, 2, 0, Math.PI * 2, 0, Math.PI / 2), mound);
     m.scale.y = s;
+    m.rotation.y = a;
     m.position.set(hx, 0, hz);
     heap.add(m);
   }
-  for (const [bx, by, bz] of [
-    [0.05, 0.38, 0.12],
-    [-0.22, 0.3, 0.3],
-    [0.3, 0.28, 0.3],
-    [0.5, 0.12, 0.55],
-    [-0.55, 0.1, 0.5]
-  ]) {
-    const b = mesh(new THREE.SphereGeometry(0.1, 10, 8), '#eef3f8');
-    b.position.set(bx, by, bz);
-    heap.add(b);
-  }
+  const pile = new THREE.Group();
+  pile.position.set(0.05, 0.16, 0.32);
+  pile.userData.live = true;
+  pile.add(standCard(BALLS, BALLS.size));
+  heap.add(pile);
   S.solid({ x, z, r: 0.7 });
   // two snowballs: one in her hands while the other flies
   const balls = [0, 1].map(i => {
@@ -1359,6 +1332,10 @@ export function snowballs(S, x, y, z, targets, extent) {
       }
     }),
     step({ dt }) {
+      {
+        const [cx, cz] = S.camAt();
+        pile.rotation.y = Math.atan2(cx - wx, cz - wz) * 0.85;
+      }
       stepSis(dt);
       if (scoop >= 0) {
         scoop += dt;

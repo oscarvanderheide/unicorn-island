@@ -9,6 +9,8 @@
 // The camera looks from the south: tall things stand at the back and the sides, the south is open.
 import { THREE, rng, paper, slab, card, blob, ribbon, inPoly, edgeDist, whiteEdge } from './kit.js';
 import { sneeuwLand } from './lands.js';
+import { cardField } from './cardfield.js';
+import { HOLLY, SNOWDROP } from './snowcards.js';
 import {
   fir,
   igloo,
@@ -258,10 +260,12 @@ export default {
       [14.2, 6.0, 0.8]
     ]); // the far south-east corner
     grove([[-13.8, 7.6, 0.8]]);
-    // soft drifts of snow, in twos and threes along the edges (solid: she walks round them)
+    // drifts of snow, in twos and threes along the edges (solid: she walks round them), folded from six flat sheets
+    const DRIFT = paper('#eef3f8', { map: snowMap, extra: { flatShading: true } });
     const drift = (x, z, rx, rz, h) => {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), SNOWP);
+      const m = new THREE.Mesh(new THREE.SphereGeometry(1, 6, 2, 0, Math.PI * 2, 0, Math.PI / 2), DRIFT);
       m.scale.set(rx, h, rz);
+      m.rotation.y = x * 1.7;
       m.position.set(x, H, z);
       m.castShadow = m.receiveShadow = true;
       root.add(m);
@@ -283,54 +287,17 @@ export default {
       [-1.9, -6.6, 0.8, 0.55, 0.3]
     ])
       drift(x, z, rx, rz, h); // (the last three behind the big tree: no room there to be hidden by it)
-    // holly by Santa's door: dark leaves in round bushes, red berries
-    const holly = (x, z, s) => {
-      const g = new THREE.Group();
-      g.position.set(x, H, z);
-      root.add(g);
-      const R = rng(Math.round(x * 31 + z * 7));
-      for (let i = 0; i < 5; i++) {
-        const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22 * s, 0), paper(i % 2 ? '#3d6b52' : '#4a7a5e'));
-        b.position.set((R() - 0.5) * 0.4 * s, 0.2 * s + R() * 0.15 * s, (R() - 0.5) * 0.3 * s);
-        b.rotation.set(R() * 3, R() * 3, 0);
-        b.castShadow = true;
-        g.add(b);
-      }
-      for (let i = 0; i < 7; i++) {
-        const b = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 4), paper('#d9443f'));
-        const a = R() * 6.28;
-        b.position.set(Math.cos(a) * 0.26 * s, 0.3 * s + R() * 0.2 * s, Math.sin(a) * 0.2 * s + 0.08);
-        g.add(b);
-      }
-      const cap = new THREE.Mesh(
-        new THREE.SphereGeometry(0.2 * s, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2),
-        paper('#f3f6f9')
-      );
-      cap.scale.y = 0.45;
-      cap.position.y = 0.42 * s;
-      g.add(cap);
-      S.solid({ x, z, r: 0.3 * s });
-    };
+    // holly by Santa's door and snowdrops in two patches by the ice: cards cut from paper (snowcards.js), all one piece
+    const flora = cardField(S, { holly: HOLLY, snowdrop: SNOWDROP });
     for (const [x, z, s] of [
       [-6.6, -6.9, 1.0],
       [-6.0, -7.5, 0.8],
       [-12.3, -6.8, 0.9],
       [-11.6, -7.1, 0.7]
-    ])
-      holly(x, z, s);
-    // snowdrops in two patches by the ice, white bells on bent green stems
-    const snowdrop = R => {
-      const g = new THREE.Group(),
-        h = 0.16 + R() * 0.1,
-        st = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.01, h, 4), paper('#7fa56b'));
-      st.position.y = h / 2;
-      g.add(st);
-      const bell = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.07, 6), paper('#fbfdff'));
-      bell.position.set(0.02, h - 0.02, 0);
-      bell.rotation.z = 0.5;
-      g.add(bell);
-      return g;
-    };
+    ]) {
+      flora.add('holly', x, H, z, { scale: s });
+      S.solid({ x, z, r: 0.3 * s });
+    }
     {
       const R = rng(971);
       for (const [cx, cz] of [
@@ -338,17 +305,16 @@ export default {
         [6.0, 3.6],
         [13.9, 1.6]
       ])
-        for (let i = 0; i < 14; i++) {
+        for (let i = 0; i < 9; i++) {
           const a = R() * 6.28,
             r = Math.sqrt(R()) * 0.55,
             x = cx + Math.cos(a) * r,
             z = cz + Math.sin(a) * r * 0.7;
           if (inPoly(POND, x, z) || edgeDist(POND, x, z) < 0.25) continue;
-          const o = snowdrop(R);
-          o.position.set(x, H, z);
-          root.add(o);
+          flora.add('snowdrop', x, H, z, { scale: 0.8 + R() * 0.4 });
         }
     }
+    flora.build();
     // frosted reeds at the pond's south rim
     {
       const R = rng(972);
@@ -437,6 +403,7 @@ export default {
       sky: 2.6,
       step(e) {
         tree.step(e);
+        flora.step(e);
         shop.step(e);
         man.step(e);
         balls.step(e);
