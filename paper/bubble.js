@@ -8,117 +8,502 @@
 import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
 import { drawWing } from './wing.js';
 
-const CLOUD = '#FCF9F2', CLOUD2 = '#DCE6F2';
+const CLOUD = '#FCF9F2',
+  CLOUD2 = '#DCE6F2';
 /** a pumpkin, as on the bridge: fat lobes, a curly green stalk, a leaf */
 function drawPompoen(g) {
-  const o = '#EF8F3A', o2 = '#D9732A', o3 = '#F6A552';
+  const o = '#EF8F3A',
+    o2 = '#D9732A',
+    o3 = '#F6A552';
   piece(g, o2, E(100, 110, 88, 58));
-  for (const [x, rx, c] of [[34, 30, o], [166, 30, o], [64, 34, o3], [136, 34, o3], [100, 36, o]]) piece(g, c, E(x, 108, rx, 56), .4);
-  for (const x of [50, 80, 120, 150]) line(g, o2, 2.4, [[x, 66], [x + (x - 100) * .08, 108], [x, 156]]);
-  piece(g, '#6F8A45', SM([[92, 58], [96, 30], [104, 20], [116, 18], [110, 28], [106, 42], [108, 60]]), .6);
-  piece(g, '#86A466', SM([[110, 52], [132, 34], [158, 34], [150, 50], [128, 60]]), .5);
-  line(g, '#6F8A45', 2, [[118, 50], [148, 40]]);
-  ink(g, 'rgba(255,255,255,.3)', E(70, 86, 10, 18, .4));
+  for (const [x, rx, c] of [
+    [34, 30, o],
+    [166, 30, o],
+    [64, 34, o3],
+    [136, 34, o3],
+    [100, 36, o]
+  ])
+    piece(g, c, E(x, 108, rx, 56), 0.4);
+  for (const x of [50, 80, 120, 150])
+    line(g, o2, 2.4, [
+      [x, 66],
+      [x + (x - 100) * 0.08, 108],
+      [x, 156]
+    ]);
+  piece(
+    g,
+    '#6F8A45',
+    SM([
+      [92, 58],
+      [96, 30],
+      [104, 20],
+      [116, 18],
+      [110, 28],
+      [106, 42],
+      [108, 60]
+    ]),
+    0.6
+  );
+  piece(
+    g,
+    '#86A466',
+    SM([
+      [110, 52],
+      [132, 34],
+      [158, 34],
+      [150, 50],
+      [128, 60]
+    ]),
+    0.5
+  );
+  line(g, '#6F8A45', 2, [
+    [118, 50],
+    [148, 40]
+  ]);
+  ink(g, 'rgba(255,255,255,.3)', E(70, 86, 10, 18, 0.4));
 }
 /** the castle's tower far off, a warm light at its top: the place she wants to go */
 function drawKasteel(g) {
-  const wall = '#F6E7D8', wall2 = '#E2CDB6', roof = '#8FC3E0', roof2 = '#6FA6C6';
-  piece(g, wall2, P([[30, 210], [30, 120], [170, 120], [170, 210]]));
-  for (let i = 0; i < 7; i++) piece(g, wall2, P([[30 + i * 20, 120], [30 + i * 20, 108], [42 + i * 20, 108], [42 + i * 20, 120]]), .3);
-  piece(g, wall, P([[76, 210], [76, 76], [124, 76], [124, 210]]));
-  piece(g, roof, P([[68, 78], [100, 22], [132, 78]]));
-  ink(g, roof2, P([[100, 22], [132, 78], [112, 78]]));
-  piece(g, '#E98F8F', P([[100, 22], [100, 4], [118, 10], [100, 16]]), .3); line(g, '#8D6A48', 2, [[100, 24], [100, 4]]);
-  piece(g, '#8D6A48', U(E(100, 198, 14, 16), P([[86, 198], [86, 212], [114, 212], [114, 198]])), .3);
+  const wall = '#F6E7D8',
+    wall2 = '#E2CDB6',
+    roof = '#8FC3E0',
+    roof2 = '#6FA6C6';
+  piece(
+    g,
+    wall2,
+    P([
+      [30, 210],
+      [30, 120],
+      [170, 120],
+      [170, 210]
+    ])
+  );
+  for (let i = 0; i < 7; i++)
+    piece(
+      g,
+      wall2,
+      P([
+        [30 + i * 20, 120],
+        [30 + i * 20, 108],
+        [42 + i * 20, 108],
+        [42 + i * 20, 120]
+      ]),
+      0.3
+    );
+  piece(
+    g,
+    wall,
+    P([
+      [76, 210],
+      [76, 76],
+      [124, 76],
+      [124, 210]
+    ])
+  );
+  piece(
+    g,
+    roof,
+    P([
+      [68, 78],
+      [100, 22],
+      [132, 78]
+    ])
+  );
+  ink(
+    g,
+    roof2,
+    P([
+      [100, 22],
+      [132, 78],
+      [112, 78]
+    ])
+  );
+  piece(
+    g,
+    '#E98F8F',
+    P([
+      [100, 22],
+      [100, 4],
+      [118, 10],
+      [100, 16]
+    ]),
+    0.3
+  );
+  line(g, '#8D6A48', 2, [
+    [100, 24],
+    [100, 4]
+  ]);
+  piece(
+    g,
+    '#8D6A48',
+    U(
+      E(100, 198, 14, 16),
+      P([
+        [86, 198],
+        [86, 212],
+        [114, 212],
+        [114, 198]
+      ])
+    ),
+    0.3
+  );
   // its warm light: the window at the top glows
-  piece(g, '#FFE7A6', E(100, 98, 13, 15), .2); ink(g, '#FFD27A', E(100, 98, 9, 11)); ink(g, 'rgba(255,255,255,.8)', E(97, 94, 3, 4));
-  for (const [x, y] of [[50, 150], [150, 150]]) piece(g, '#FFD27A', P([[x - 6, y - 8], [x + 6, y - 8], [x + 6, y + 8], [x - 6, y + 8]]), .2);
+  piece(g, '#FFE7A6', E(100, 98, 13, 15), 0.2);
+  ink(g, '#FFD27A', E(100, 98, 9, 11));
+  ink(g, 'rgba(255,255,255,.8)', E(97, 94, 3, 4));
+  for (const [x, y] of [
+    [50, 150],
+    [150, 150]
+  ])
+    piece(
+      g,
+      '#FFD27A',
+      P([
+        [x - 6, y - 8],
+        [x + 6, y - 8],
+        [x + 6, y + 8],
+        [x - 6, y + 8]
+      ]),
+      0.2
+    );
 }
 /** a pair of paper wings, pearl over lilac */
 function drawVleugels(g) {
-  drawWing(g, 102, 86, 76, 1); drawWing(g, 118, 86, 76, -1);   // (round and soft: wing.js)
+  drawWing(g, 102, 86, 76, 1);
+  drawWing(g, 118, 86, 76, -1); // (round and soft: wing.js)
 }
 /** the night: a fat yellow moon with a sleepy face and three twinkling stars, on a bit of dark blue sky */
 function drawNacht(g) {
-  piece(g, '#3E4A7A', E(110, 92, 104, 80), .5);
-  piece(g, '#F6D46A', U(E(88, 92, 52, 52)), .6); ink(g, '#3E4A7A', E(116, 76, 44, 46));   // the moon, a fat crescent
-  ink(g, '#E8B84E', E(64, 104, 6, 3)); ink(g, '#F29A7A', E(58, 116, 7, 4));   // its shut eye and its cheek
-  for (const [x, y, r] of [[150, 52, 15], [176, 108, 11], [134, 128, 9]]) { const st = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * .45 : r; return [x + Math.cos(a) * k, y + Math.sin(a) * k]; }); piece(g, '#FFF3C4', P(st), .4); }
+  piece(g, '#3E4A7A', E(110, 92, 104, 80), 0.5);
+  piece(g, '#F6D46A', U(E(88, 92, 52, 52)), 0.6);
+  ink(g, '#3E4A7A', E(116, 76, 44, 46)); // the moon, a fat crescent
+  ink(g, '#E8B84E', E(64, 104, 6, 3));
+  ink(g, '#F29A7A', E(58, 116, 7, 4)); // its shut eye and its cheek
+  for (const [x, y, r] of [
+    [150, 52, 15],
+    [176, 108, 11],
+    [134, 128, 9]
+  ]) {
+    const st = Array.from({ length: 10 }, (_, i) => {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5,
+        k = i % 2 ? r * 0.45 : r;
+      return [x + Math.cos(a) * k, y + Math.sin(a) * k];
+    });
+    piece(g, '#FFF3C4', P(st), 0.4);
+  }
 }
 /** the boat's two oars, down under the waves: what the boat is missing */
 function drawRoeispanen(g) {
-  for (const [a, c] of [[.32, '#c79a66']]) { /* (one oar: the boat has one, Oscar 2026-11-30) */ g.save(); g.translate(100, 112); g.rotate(a); piece(g, c, C(-74, 0, 40, 0, 5)); piece(g, '#e98f8f', U(E(62, 0, 28, 12), C(40, 0, 60, 0, 6)), .5); g.restore(); }
-  for (const y of [26, 44]) line(g, '#8fc3e0', 5, [[22, y], [48, y - 8], [74, y], [100, y - 8], [126, y], [152, y - 8], [178, y]]);
+  for (const [a, c] of [[0.32, '#c79a66']]) {
+    /* (one oar: the boat has one, Oscar 2026-11-30) */ g.save();
+    g.translate(100, 112);
+    g.rotate(a);
+    piece(g, c, C(-74, 0, 40, 0, 5));
+    piece(g, '#e98f8f', U(E(62, 0, 28, 12), C(40, 0, 60, 0, 6)), 0.5);
+    g.restore();
+  }
+  for (const y of [26, 44])
+    line(g, '#8fc3e0', 5, [
+      [22, y],
+      [48, y - 8],
+      [74, y],
+      [100, y - 8],
+      [126, y],
+      [152, y - 8],
+      [178, y]
+    ]);
 }
 /** the moon with a sleepy face and two stars: what the owl wants (she is awake only at night) */
 function drawMaan(g) {
-  piece(g, '#f6e7a6', E(96, 92, 60, 60)); ink(g, '#efd37a', E(118, 112, 14, 10)); ink(g, '#efd37a', E(74, 70, 9, 7));
-  line(g, '#8d6a48', 3, [[70, 92], [78, 98], [86, 92]]); line(g, '#8d6a48', 3, [[104, 92], [112, 98], [120, 92]]); line(g, '#e98f8f', 3, [[88, 116], [96, 120], [104, 116]]);
-  for (const [x, y, r] of [[172, 38, 13], [168, 140, 9]]) piece(g, '#f2c65c', P([[x, y - r], [x + r * .3, y - r * .3], [x + r, y], [x + r * .3, y + r * .3], [x, y + r], [x - r * .3, y + r * .3], [x - r, y], [x - r * .3, y - r * .3]]), .4);
+  piece(g, '#f6e7a6', E(96, 92, 60, 60));
+  ink(g, '#efd37a', E(118, 112, 14, 10));
+  ink(g, '#efd37a', E(74, 70, 9, 7));
+  line(g, '#8d6a48', 3, [
+    [70, 92],
+    [78, 98],
+    [86, 92]
+  ]);
+  line(g, '#8d6a48', 3, [
+    [104, 92],
+    [112, 98],
+    [120, 92]
+  ]);
+  line(g, '#e98f8f', 3, [
+    [88, 116],
+    [96, 120],
+    [104, 116]
+  ]);
+  for (const [x, y, r] of [
+    [172, 38, 13],
+    [168, 140, 9]
+  ])
+    piece(
+      g,
+      '#f2c65c',
+      P([
+        [x, y - r],
+        [x + r * 0.3, y - r * 0.3],
+        [x + r, y],
+        [x + r * 0.3, y + r * 0.3],
+        [x, y + r],
+        [x - r * 0.3, y + r * 0.3],
+        [x - r, y],
+        [x - r * 0.3, y - r * 0.3]
+      ]),
+      0.4
+    );
 }
 /** a heap of sand with a red cross on it and the spade stuck in beside it: the treasure on the beach */
 function drawSchat(g) {
-  piece(g, '#ecd3a0', E(96, 132, 82, 30)); ink(g, '#e2c58a', E(96, 140, 70, 18));
-  for (const a of [.5, -.5]) { g.save(); g.translate(96, 128); g.rotate(a); piece(g, '#d9534f', P([[-40, -7], [40, -7], [40, 7], [-40, 7]]), .4); g.restore(); }
-  piece(g, '#f2d86b', C(160, 40, 150, 108, 5)); piece(g, '#f2d86b', C(146, 40, 174, 40, 5)); piece(g, '#f4a6c4', P([[138, 104], [162, 104], [158, 136], [142, 136]]), .5);
+  piece(g, '#ecd3a0', E(96, 132, 82, 30));
+  ink(g, '#e2c58a', E(96, 140, 70, 18));
+  for (const a of [0.5, -0.5]) {
+    g.save();
+    g.translate(96, 128);
+    g.rotate(a);
+    piece(
+      g,
+      '#d9534f',
+      P([
+        [-40, -7],
+        [40, -7],
+        [40, 7],
+        [-40, 7]
+      ]),
+      0.4
+    );
+    g.restore();
+  }
+  piece(g, '#f2d86b', C(160, 40, 150, 108, 5));
+  piece(g, '#f2d86b', C(146, 40, 174, 40, 5));
+  piece(
+    g,
+    '#f4a6c4',
+    P([
+      [138, 104],
+      [162, 104],
+      [158, 136],
+      [142, 136]
+    ]),
+    0.5
+  );
 }
 /** the little blue rowing boat, with its oars in */
 function drawBoot(g) {
-  piece(g, '#8fc3e0', P([[16, 92], [184, 92], [160, 130], [40, 130]])); piece(g, '#fbf5ea', P([[12, 86], [188, 86], [184, 94], [16, 94]]), .4);
-  piece(g, '#c79a66', C(40, 70, 150, 110, 4)); piece(g, '#e98f8f', E(160, 114, 16, 7, .35), .4);
-  piece(g, '#8d6a48', C(150, 92, 150, 34, 3)); piece(g, '#f4a6c4', P([[150, 34], [116, 44], [150, 54]]), .4);
-  for (const y of [146, 160]) line(g, '#8fc3e0', 4, [[20, y], [50, y - 6], [80, y], [110, y - 6], [140, y], [170, y - 6]]);
+  piece(
+    g,
+    '#8fc3e0',
+    P([
+      [16, 92],
+      [184, 92],
+      [160, 130],
+      [40, 130]
+    ])
+  );
+  piece(
+    g,
+    '#fbf5ea',
+    P([
+      [12, 86],
+      [188, 86],
+      [184, 94],
+      [16, 94]
+    ]),
+    0.4
+  );
+  piece(g, '#c79a66', C(40, 70, 150, 110, 4));
+  piece(g, '#e98f8f', E(160, 114, 16, 7, 0.35), 0.4);
+  piece(g, '#8d6a48', C(150, 92, 150, 34, 3));
+  piece(
+    g,
+    '#f4a6c4',
+    P([
+      [150, 34],
+      [116, 44],
+      [150, 54]
+    ]),
+    0.4
+  );
+  for (const y of [146, 160])
+    line(g, '#8fc3e0', 4, [
+      [20, y],
+      [50, y - 6],
+      [80, y],
+      [110, y - 6],
+      [140, y],
+      [170, y - 6]
+    ]);
 }
 /** a swirl: somebody thinking hard, not knowing yet (the witch, before her aha) */
 function drawSwirl(g) {
-  const pts = []; for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 5.2, r = 6 + i * 1.05; pts.push([100 + Math.cos(a) * r, 92 + Math.sin(a) * r * .86]); }
-  line(g, '#bba6ea', 9, pts); line(g, '#8f78c9', 3.4, pts);
-  for (const [x, y, r] of [[176, 40, 9], [30, 150, 7], [170, 150, 6]]) piece(g, '#f2c65c', P([[x, y - r], [x + r * .3, y - r * .3], [x + r, y], [x + r * .3, y + r * .3], [x, y + r], [x - r * .3, y + r * .3], [x - r, y], [x - r * .3, y - r * .3]]), .4);
+  const pts = [];
+  for (let i = 0; i <= 64; i++) {
+    const a = (i / 64) * Math.PI * 5.2,
+      r = 6 + i * 1.05;
+    pts.push([100 + Math.cos(a) * r, 92 + Math.sin(a) * r * 0.86]);
+  }
+  line(g, '#bba6ea', 9, pts);
+  line(g, '#8f78c9', 3.4, pts);
+  for (const [x, y, r] of [
+    [176, 40, 9],
+    [30, 150, 7],
+    [170, 150, 6]
+  ])
+    piece(
+      g,
+      '#f2c65c',
+      P([
+        [x, y - r],
+        [x + r * 0.3, y - r * 0.3],
+        [x + r, y],
+        [x + r * 0.3, y + r * 0.3],
+        [x, y + r],
+        [x - r * 0.3, y + r * 0.3],
+        [x - r, y],
+        [x - r * 0.3, y - r * 0.3]
+      ]),
+      0.4
+    );
 }
 export const THOUGHTS = {
-  swirl: { w: 200, h: 180, draw: drawSwirl, frames: 1, size: .5 },
-  schat: { w: 200, h: 170, draw: drawSchat, frames: 1, size: .5 },
-  boot: { w: 200, h: 170, draw: drawBoot, frames: 1, size: .5 },
-  maan: { w: 200, h: 180, draw: drawMaan, frames: 1, size: .5 },
-  roeispanen: { w: 200, h: 170, draw: drawRoeispanen, frames: 1, size: .5 },
-  nacht: { w: 220, h: 180, draw: drawNacht, frames: 1, size: .55 },
-  pompoen: { w: 200, h: 170, draw: drawPompoen, frames: 1, size: .5 },
-  kasteel: { w: 200, h: 220, draw: drawKasteel, frames: 1, size: .6 },
-  vleugels: { w: 220, h: 100, draw: drawVleugels, frames: 1, size: .4 },
+  swirl: { w: 200, h: 180, draw: drawSwirl, frames: 1, size: 0.5 },
+  schat: { w: 200, h: 170, draw: drawSchat, frames: 1, size: 0.5 },
+  boot: { w: 200, h: 170, draw: drawBoot, frames: 1, size: 0.5 },
+  maan: { w: 200, h: 180, draw: drawMaan, frames: 1, size: 0.5 },
+  roeispanen: { w: 200, h: 170, draw: drawRoeispanen, frames: 1, size: 0.5 },
+  nacht: { w: 220, h: 180, draw: drawNacht, frames: 1, size: 0.55 },
+  pompoen: { w: 200, h: 170, draw: drawPompoen, frames: 1, size: 0.5 },
+  kasteel: { w: 200, h: 220, draw: drawKasteel, frames: 1, size: 0.6 },
+  vleugels: { w: 220, h: 100, draw: drawVleugels, frames: 1, size: 0.4 }
 };
 
 /** the card of a thought bubble with `spec`'s drawing in it (frame `frame`). The puffs go down to the left, towards the head
  *  (`flip`: down to the right, for a bubble that floats on the left of whoever thinks it) */
-export function thought(spec, frame = 0, size = .95, flip = false) {
-  const W = 300, H = 260, cx = flip ? 140 : 160, cy = 108, R = 96, k = Math.min(175 / spec.w, 150 / spec.h);
-  return { w: W, h: H, frames: 1, size, thing: true, draw(g) {
-    const cloud = U(E(cx, cy, R * 1.12, R * .82), E(cx - 70, cy + 10, 52, 46), E(cx + 74, cy + 8, 50, 46), E(cx - 34, cy - 50, 54, 44), E(cx + 36, cy - 52, 56, 44), E(cx, cy + 52, 64, 40));
-    piece(g, CLOUD2, cloud, .6); ink(g, CLOUD, U(E(cx, cy - 2, R * 1.06, R * .76), E(cx - 68, cy + 8, 46, 41), E(cx + 72, cy + 6, 44, 41), E(cx - 32, cy - 50, 48, 39), E(cx + 34, cy - 52, 50, 39), E(cx, cy + 48, 58, 35)));
-    for (const [x0, y, r] of [[58, 204, 15], [36, 232, 10], [20, 252, 6]]) { const x = flip ? W - x0 : x0; piece(g, CLOUD2, E(x, y, r, r * .9), .4); ink(g, CLOUD, E(x, y - 1, r * .82, r * .72)); }
-    g.save(); g.translate(cx - spec.w * k / 2, cy - spec.h * k / 2); g.scale(k, k); spec.draw(g, frame); g.restore();
-  } };
+export function thought(spec, frame = 0, size = 0.95, flip = false) {
+  const W = 300,
+    H = 260,
+    cx = flip ? 140 : 160,
+    cy = 108,
+    R = 96,
+    k = Math.min(175 / spec.w, 150 / spec.h);
+  return {
+    w: W,
+    h: H,
+    frames: 1,
+    size,
+    thing: true,
+    draw(g) {
+      const cloud = U(
+        E(cx, cy, R * 1.12, R * 0.82),
+        E(cx - 70, cy + 10, 52, 46),
+        E(cx + 74, cy + 8, 50, 46),
+        E(cx - 34, cy - 50, 54, 44),
+        E(cx + 36, cy - 52, 56, 44),
+        E(cx, cy + 52, 64, 40)
+      );
+      piece(g, CLOUD2, cloud, 0.6);
+      ink(
+        g,
+        CLOUD,
+        U(
+          E(cx, cy - 2, R * 1.06, R * 0.76),
+          E(cx - 68, cy + 8, 46, 41),
+          E(cx + 72, cy + 6, 44, 41),
+          E(cx - 32, cy - 50, 48, 39),
+          E(cx + 34, cy - 52, 50, 39),
+          E(cx, cy + 48, 58, 35)
+        )
+      );
+      for (const [x0, y, r] of [
+        [58, 204, 15],
+        [36, 232, 10],
+        [20, 252, 6]
+      ]) {
+        const x = flip ? W - x0 : x0;
+        piece(g, CLOUD2, E(x, y, r, r * 0.9), 0.4);
+        ink(g, CLOUD, E(x, y - 1, r * 0.82, r * 0.72));
+      }
+      g.save();
+      g.translate(cx - (spec.w * k) / 2, cy - (spec.h * k) / 2);
+      g.scale(k, k);
+      spec.draw(g, frame);
+      g.restore();
+    }
+  };
 }
 
 // where the smallest puff is on a bubble's card (thought(): at 20 of 300 across, 252 of 260 down), from the card's foot in
 // the middle: across as a share of its width (towards the side it floats on), up as a share of its height
-const TIP_X = .5 - 20 / 300, TIP_Y = 1 - 252 / 260;
+const TIP_X = 0.5 - 20 / 300,
+  TIP_Y = 1 - 252 / 260;
 /** a bubble that shows over somebody for a while. show(secs, fig, up): over `fig`'s head, `up` above its feet (default: its
  *  height); it pops up and floats a little, and pops away when the time is over */
-export function bubbleOver(S, name, spec, frame = 0, size = .95) {
+export function bubbleOver(S, name, spec, frame = 0, size = 0.95) {
   // one card per side, so the puffs always point back at the head (both cut now: a figure is only made while its island is built)
-  const cards = { 1: S.figure(name, thought(spec, frame, size)), '-1': S.figure(name + '-links', thought(spec, frame, size, true)) }, card = s => cards[s];
-  for (const c of Object.values(cards)) { c.thing = true; c.g.visible = false; c.mesh.castShadow = false; }   // (a thought casts no shadow)
-  let b = card(1), t = 0, over = null, up = 0, side = 1, upGiven = false;
-  return { get fig() { return b; }, on: () => t > 0, show(secs, fig, u = null, s = 1) { t = secs; over = fig; upGiven = u != null; up = u ?? (fig.H || 1.2) * 1.05; side = s; b.g.visible = false; b = card(s < 0 ? -1 : 1); b.hopV = 2.2; S.sfx.pop ? S.sfx.pop() : S.sfx.peep(); },
-    hide() { t = 0; b.g.visible = false; },
+  const cards = {
+      1: S.figure(name, thought(spec, frame, size)),
+      '-1': S.figure(name + '-links', thought(spec, frame, size, true))
+    },
+    card = s => cards[s];
+  for (const c of Object.values(cards)) {
+    c.thing = true;
+    c.g.visible = false;
+    c.mesh.castShadow = false;
+  } // (a thought casts no shadow)
+  let b = card(1),
+    t = 0,
+    over = null,
+    up = 0,
+    side = 1,
+    upGiven = false;
+  return {
+    get fig() {
+      return b;
+    },
+    on: () => t > 0,
+    show(secs, fig, u = null, s = 1) {
+      t = secs;
+      over = fig;
+      upGiven = u != null;
+      up = u ?? (fig.H || 1.2) * 1.05;
+      side = s;
+      b.g.visible = false;
+      b = card(s < 0 ? -1 : 1);
+      b.hopV = 2.2;
+      S.sfx.pop ? S.sfx.pop() : S.sfx.peep();
+    },
+    hide() {
+      t = 0;
+      b.g.visible = false;
+    },
     /** keep it up a little longer without popping it again (shown already): for as long as she stands somewhere */
-    keep(secs = .4) { if (t > 0) t = Math.max(t, secs); },
-    step(dt) { if (t <= 0) { b.g.visible = false; return; } t -= dt; b.g.visible = t > 0; if (!over) return;
+    keep(secs = 0.4) {
+      if (t > 0) t = Math.max(t, secs);
+    },
+    step(dt) {
+      if (t <= 0) {
+        b.g.visible = false;
+        return;
+      }
+      t -= dt;
+      b.g.visible = t > 0;
+      if (!over) return;
       // the last little puff ends just over the thinker's head (Oscar, 2026-11-30: the puffs must really lead to whoever
       // thinks it): the card is put so that its smallest puff, near its bottom corner, sits there, however big the card is
-      let hx = over.x, hy = (over.floatY ?? over.y ?? 0) + (over.lift || 0) + up;
-      if (over.kid && S.head && !upGiven) { const p = S.head(over); hx = p.x; hy = p.y + .06; }   // (a sister: the top of her own head)
-      const k = b.g.scale.x || 1, W = b.W * k;
+      let hx = over.x,
+        hy = (over.floatY ?? over.y ?? 0) + (over.lift || 0) + up;
+      if (over.kid && S.head && !upGiven) {
+        const p = S.head(over);
+        hx = p.x;
+        hy = p.y + 0.06;
+      } // (a sister: the top of her own head)
+      const k = b.g.scale.x || 1,
+        W = b.W * k;
       // (beside the top of a head; right on a point, as the crystal ball's)
-      b.x = hx + side * (W * TIP_X + (over.H ? .1 : 0)); b.z = over.z + .12; b.floatY = b.y = hy - b.H * k * TIP_Y; b.face = 1; } };
+      b.x = hx + side * (W * TIP_X + (over.H ? 0.1 : 0));
+      b.z = over.z + 0.12;
+      b.floatY = b.y = hy - b.H * k * TIP_Y;
+      b.face = 1;
+    }
+  };
 }

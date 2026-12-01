@@ -11,27 +11,63 @@
 //     o.hello      a sound for becoming friends
 
 export function befriend(S, c, o = {}) {
-  const { girl, sfx } = S, f = c.f, own = { tap: f.onTap, step: c.step, state: c.state };
-  const speed = o.speed ?? 2.8, gap = o.gap ?? 1.2;
-  let friend = false, left = null, follows = 0;
-  const hearts = () => S.confetti(f.x, (f.y || 0) + .7, f.z, ['#f4a6c4', '#f8dde4', '#e98f8f'], 10, undefined, 2.3);
-  const make = () => { friend = true; f.hopV = 2.8; hearts(); (o.hello || (() => sfx.chime()))(); };
-  if (o.byTap !== false) f.onTap = () => { if (!friend) { make(); return; } if (own.tap) own.tap(); };
+  const { girl, sfx } = S,
+    f = c.f,
+    own = { tap: f.onTap, step: c.step, state: c.state };
+  const speed = o.speed ?? 2.8,
+    gap = o.gap ?? 1.2;
+  let friend = false,
+    left = null,
+    follows = 0;
+  const hearts = () => S.confetti(f.x, (f.y || 0) + 0.7, f.z, ['#f4a6c4', '#f8dde4', '#e98f8f'], 10, undefined, 2.3);
+  const make = () => {
+    friend = true;
+    f.hopV = 2.8;
+    hearts();
+    (o.hello || (() => sfx.chime()))();
+  };
+  if (o.byTap !== false)
+    f.onTap = () => {
+      if (!friend) {
+        make();
+        return;
+      }
+      if (own.tap) own.tap();
+    };
   c.state = () => ({ ...own.state(), friend, follows });
   c.step = e => {
-    if (!friend) { own.step(e); if (o.isFriend && o.isFriend()) { friend = true; hearts(); } return; }
-    const here = S.land(girl.x, girl.z); if (here) left = [girl.x, girl.z];
-    const [tx, tz] = here ? [girl.x - girl.face * gap, girl.z + .3] : left || [f.x, f.z];
-    const far = here ? Math.hypot(girl.x - f.x, girl.z - f.z) > gap + .5 : Math.hypot(tx - f.x, tz - f.z) > .35;
+    if (!friend) {
+      own.step(e);
+      if (o.isFriend && o.isFriend()) {
+        friend = true;
+        hearts();
+      }
+      return;
+    }
+    const here = S.land(girl.x, girl.z);
+    if (here) left = [girl.x, girl.z];
+    const [tx, tz] = here ? [girl.x - girl.face * gap, girl.z + 0.3] : left || [f.x, f.z];
+    const far = here ? Math.hypot(girl.x - f.x, girl.z - f.z) > gap + 0.5 : Math.hypot(tx - f.x, tz - f.z) > 0.35;
     if (far && !S.playing()) {
-      const dx = tx - f.x, dz = tz - f.z, d = Math.hypot(dx, dz) || 1, s = Math.min(d, speed * e.dt);
-      if (!S.move(f, dx / d * s, dz / d * s)) { if (d > 6 && here) { f.x = girl.x - girl.face * gap; f.z = girl.z + .3; } }   // stuck far behind: it turns up at her side
-      f.walking = true; if (Math.abs(dx) > .1) f.face = Math.sign(dx); follows++;
+      const dx = tx - f.x,
+        dz = tz - f.z,
+        d = Math.hypot(dx, dz) || 1,
+        s = Math.min(d, speed * e.dt);
+      if (!S.move(f, (dx / d) * s, (dz / d) * s)) {
+        if (d > 6 && here) {
+          f.x = girl.x - girl.face * gap;
+          f.z = girl.z + 0.3;
+        }
+      } // stuck far behind: it turns up at her side
+      f.walking = true;
+      if (Math.abs(dx) > 0.1) f.face = Math.sign(dx);
+      follows++;
       if (o.hop && !(f.hop > 0)) f.hopV = o.hop;
       return;
     }
-    f.walking = false; f.face = girl.x < f.x ? -1 : 1;
-    if (o.own !== false) own.step(e);   // standing by her: its own little life (a leap, a dance)
+    f.walking = false;
+    f.face = girl.x < f.x ? -1 : 1;
+    if (o.own !== false) own.step(e); // standing by her: its own little life (a leap, a dance)
   };
   return c;
 }

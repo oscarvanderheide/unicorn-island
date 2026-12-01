@@ -18,125 +18,459 @@ import { PAPER } from './kit.js';
 import { acornStore } from './potion.js';
 import { ANIMALS } from './animals.js';
 
-const W = 5.0, D = 3.2, H = 2.6, ZX = 1.5, LX = -.45, LW = 1.9;   // (ZX: where the zipline doorway is in the back wall; LX, LW: the open lookout)
+const W = 5.0,
+  D = 3.2,
+  H = 2.6,
+  ZX = 1.5,
+  LX = -0.45,
+  LW = 1.9; // (ZX: where the zipline doorway is in the back wall; LX, LW: the open lookout)
 const LEAF = ['#6f9a5e', '#7fa676', '#86ad6e', '#5f8a55'];
 
 export default {
   name: 'boomhut',
   build(S) {
-    const { girl, sfx } = S, root = S.root;
-    const { put, box, rect, P } = roomShell(S, { W, D, H, floor: '#d2a774', boards: '#b98a5a', wall: '#c99a68', side: '#b98a5a', dark: '#3d3430', windows: [], openings: [[LX, LW, H - .2], [ZX, .9, 1.8]], sky: '#bfe3ea', frame: '#8d6a48', door: 'boomhut' });
+    const { girl, sfx } = S,
+      root = S.root;
+    const { put, box, rect, P } = roomShell(S, {
+      W,
+      D,
+      H,
+      floor: '#d2a774',
+      boards: '#b98a5a',
+      wall: '#c99a68',
+      side: '#b98a5a',
+      dark: '#3d3430',
+      windows: [],
+      openings: [
+        [LX, LW, H - 0.2],
+        [ZX, 0.9, 1.8]
+      ],
+      sky: '#bfe3ea',
+      frame: '#8d6a48',
+      door: 'boomhut'
+    });
     // the planks of the back wall, and leaves crowding round outside the window and the doorway
-    for (let i = 0; i < 11; i++) { const x = -W / 2 + .45 * (i + 1); if (Math.abs(x - ZX) < .5 || Math.abs(x - LX) < LW / 2 + .05) continue; put(box(.025, H - .05, .01, '#a97a4e'), x, H / 2, -D / 2 + .045); }
+    for (let i = 0; i < 11; i++) {
+      const x = -W / 2 + 0.45 * (i + 1);
+      if (Math.abs(x - ZX) < 0.5 || Math.abs(x - LX) < LW / 2 + 0.05) continue;
+      put(box(0.025, H - 0.05, 0.01, '#a97a4e'), x, H / 2, -D / 2 + 0.045);
+    }
     // the lookout: sky behind the leaves, a rail across it on three posts
-    put(new THREE.Mesh(new THREE.PlaneGeometry(LW + .6, H - .45), P('#bfe3ea')), LX, (H - .45) / 2, -D / 2 - .9);   // (no higher than the wall: from the camera it would show over its top)
-    for (const y of [.55, .95]) put(box(LW, .06, .06, '#a97a4e'), LX, y, -D / 2 + .05);
-    for (const s of [-1, 0, 1]) put(box(.07, .98, .07, '#8d6a48'), LX + s * (LW / 2 - .04), .49, -D / 2 + .05);
-    for (const [x, y, r, k] of [[-1.2, 1.3, .45, 0], [.1, 1.95, .5, 1], [-.35, 1.0, .35, 2], [-.85, 2.1, .4, 3], [-1.35, .45, .4, 1], [.3, .6, .38, 0], [ZX - .55, 1.6, .45, 2], [ZX + .5, 1.3, .5, 0], [ZX + .2, 2.0, .5, 1], [ZX - .3, .5, .4, 3], [ZX + .45, .4, .35, 1]]) {
-      const c = new THREE.Mesh(new THREE.CircleGeometry(r, 16), P(LEAF[k])); put(c, x, y, -D / 2 - .4 - k * .05); }
+    put(new THREE.Mesh(new THREE.PlaneGeometry(LW + 0.6, H - 0.45), P('#bfe3ea')), LX, (H - 0.45) / 2, -D / 2 - 0.9); // (no higher than the wall: from the camera it would show over its top)
+    for (const y of [0.55, 0.95]) put(box(LW, 0.06, 0.06, '#a97a4e'), LX, y, -D / 2 + 0.05);
+    for (const s of [-1, 0, 1]) put(box(0.07, 0.98, 0.07, '#8d6a48'), LX + s * (LW / 2 - 0.04), 0.49, -D / 2 + 0.05);
+    for (const [x, y, r, k] of [
+      [-1.2, 1.3, 0.45, 0],
+      [0.1, 1.95, 0.5, 1],
+      [-0.35, 1.0, 0.35, 2],
+      [-0.85, 2.1, 0.4, 3],
+      [-1.35, 0.45, 0.4, 1],
+      [0.3, 0.6, 0.38, 0],
+      [ZX - 0.55, 1.6, 0.45, 2],
+      [ZX + 0.5, 1.3, 0.5, 0],
+      [ZX + 0.2, 2.0, 0.5, 1],
+      [ZX - 0.3, 0.5, 0.4, 3],
+      [ZX + 0.45, 0.4, 0.35, 1]
+    ]) {
+      const c = new THREE.Mesh(new THREE.CircleGeometry(r, 16), P(LEAF[k]));
+      put(c, x, y, -D / 2 - 0.4 - k * 0.05);
+    }
     // outside the doorway: a bit of the deck, the cable going down past it, and the bar hanging in the doorway. A tap on any of
     // it (or walking into the doorway) and she is out on the bar
-    const out = new THREE.Group(); root.add(out);
-    put(new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.4), P('#bfe3ea')), ZX, 1.1, -D / 2 - .9, out);
-    for (let i = 0; i < 3; i++) put(box(1.1, .05, .2, i % 2 ? '#c79a66' : '#d2a774'), ZX, .03, -D / 2 - .15 - i * .22, out);
-    { const cab = new THREE.Mesh(new THREE.CylinderGeometry(.014, .014, 3, 5), P('#5a4e66')); cab.rotation.z = Math.PI / 2 - .35; put(cab, ZX + .3, 2.0, -D / 2 - .3, out); }
-    const bar = new THREE.Group(); bar.position.set(ZX - .05, 2.0 - .02, -D / 2 - .3); bar.userData.live = true; out.add(bar);
-    { const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .05, 12), P('#e0b453')); wheel.rotation.x = Math.PI / 2; bar.add(wheel);
-      for (const s of [-1, 1]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, .67, 4), P('#d8c9a8')); r.position.set(s * .13, -.31, 0); r.rotation.z = s * .4; bar.add(r); }   // (from the wheel down to the grip's ends: they used to splay out and stop in the air)
-    { const cap = new THREE.Mesh(new THREE.BoxGeometry(.2, .1, .09), P('#c9973e')); cap.position.y = .03; bar.add(cap); const pin = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, .14, 6), P('#7a5a3e')); pin.rotation.x = Math.PI / 2; pin.position.y = -.02; bar.add(pin); }   // the trolley's housing over the wheel, the ropes hung from its pin
-      const grip = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .55, 8), P('#d9706c')); grip.rotation.z = Math.PI / 2; grip.position.y = -.62; grip.castShadow = true; bar.add(grip); }
-    S.door('tokkel', [ZX - .45, -D / 2 + .02, ZX + .45, -D / 2 + .4], [ZX, -D / 2 + 1.0], [0, -1]);   // through the doorway: onto the bar outside (treehouse.js)
-    const [zx, zz] = S.at([ZX, -D / 2 + .5]);
-    S.tap(out, () => { if (S.playing()) return; S.walkThen(zx, zz, () => S.through('tokkel'), .4); }, 'deur-tokkel');
+    const out = new THREE.Group();
+    root.add(out);
+    put(new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.4), P('#bfe3ea')), ZX, 1.1, -D / 2 - 0.9, out);
+    for (let i = 0; i < 3; i++)
+      put(box(1.1, 0.05, 0.2, i % 2 ? '#c79a66' : '#d2a774'), ZX, 0.03, -D / 2 - 0.15 - i * 0.22, out);
+    {
+      const cab = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 3, 5), P('#5a4e66'));
+      cab.rotation.z = Math.PI / 2 - 0.35;
+      put(cab, ZX + 0.3, 2.0, -D / 2 - 0.3, out);
+    }
+    const bar = new THREE.Group();
+    bar.position.set(ZX - 0.05, 2.0 - 0.02, -D / 2 - 0.3);
+    bar.userData.live = true;
+    out.add(bar);
+    {
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.05, 12), P('#e0b453'));
+      wheel.rotation.x = Math.PI / 2;
+      bar.add(wheel);
+      for (const s of [-1, 1]) {
+        const r = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.67, 4), P('#d8c9a8'));
+        r.position.set(s * 0.13, -0.31, 0);
+        r.rotation.z = s * 0.4;
+        bar.add(r);
+      } // (from the wheel down to the grip's ends: they used to splay out and stop in the air)
+      {
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.09), P('#c9973e'));
+        cap.position.y = 0.03;
+        bar.add(cap);
+        const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.14, 6), P('#7a5a3e'));
+        pin.rotation.x = Math.PI / 2;
+        pin.position.y = -0.02;
+        bar.add(pin);
+      } // the trolley's housing over the wheel, the ropes hung from its pin
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.55, 8), P('#d9706c'));
+      grip.rotation.z = Math.PI / 2;
+      grip.position.y = -0.62;
+      grip.castShadow = true;
+      bar.add(grip);
+    }
+    S.door('tokkel', [ZX - 0.45, -D / 2 + 0.02, ZX + 0.45, -D / 2 + 0.4], [ZX, -D / 2 + 1.0], [0, -1]); // through the doorway: onto the bar outside (treehouse.js)
+    const [zx, zz] = S.at([ZX, -D / 2 + 0.5]);
+    S.tap(
+      out,
+      () => {
+        if (S.playing()) return;
+        S.walkThen(zx, zz, () => S.through('tokkel'), 0.4);
+      },
+      'deur-tokkel'
+    );
     // the hatch at the front: a square hole with the ladder's top rungs in it
-    root.add(slab(rect(-.42, D / 2 - .62, .42, D / 2 - .06), .012, .012, P('#4a3a30'), P('#4a3a30')));
-    for (const z of [D / 2 - .45, D / 2 - .22]) put(box(.5, .03, .05, '#a97a4e'), 0, .03, z);
-    for (const s of [-1, 1]) put(box(.025, .02, .5, '#d8c9a8'), s * .22, .03, D / 2 - .34);
+    root.add(slab(rect(-0.42, D / 2 - 0.62, 0.42, D / 2 - 0.06), 0.012, 0.012, P('#4a3a30'), P('#4a3a30')));
+    for (const z of [D / 2 - 0.45, D / 2 - 0.22]) put(box(0.5, 0.03, 0.05, '#a97a4e'), 0, 0.03, z);
+    for (const s of [-1, 1]) put(box(0.025, 0.02, 0.5, '#d8c9a8'), s * 0.22, 0.03, D / 2 - 0.34);
 
     /* ---------------- the telescope in the open side, on its tripod by the rail ---------------- */
-    const scope = S.figure('kijker', CARDS3.kijker); scope.thing = true; [scope.x, scope.z] = S.at([-.3, -D / 2 + .45]); scope.face = 1;   // (a paper card, as everything is)
-    S.solid({ x: -.3, z: -D / 2 + .45, r: .25 });
-    const views = () => ['dorp', 'wei', 'strand', 'kasteel', ...(S.shared.island && S.shared.island.risen() ? ['regenboog'] : [])].map(n => S.middle(n)).filter(Boolean);   // (the rainbow island only once it has risen from the sea)
+    const scope = S.figure('kijker', CARDS3.kijker);
+    scope.thing = true;
+    [scope.x, scope.z] = S.at([-0.3, -D / 2 + 0.45]);
+    scope.face = 1; // (a paper card, as everything is)
+    S.solid({ x: -0.3, z: -D / 2 + 0.45, r: 0.25 });
+    const views = () =>
+      ['dorp', 'wei', 'strand', 'kasteel', ...(S.shared.island && S.shared.island.risen() ? ['regenboog'] : [])]
+        .map(n => S.middle(n))
+        .filter(Boolean); // (the rainbow island only once it has risen from the sea)
     /* looking through it (Oscar, 2026-11-30: "the telescope only shows us one random island. and when tapping or clicking we
        stop looking again. could be nicer"): the picture goes round, as through a spyglass, and travels from island to island
        over the sea, a few seconds each, gliding from one to the next. A tap anywhere, or the stick left or right, goes on to
        the next one (or back) at once; after the last one, or the stick down, she takes her eye from it */
-    const ring = document.getElementById('spyglass') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'spyglass' }));
-    ring.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .35s;background:radial-gradient(circle at 50% 50%, transparent 0, transparent 41vh, #b88a3e 41.5vh, #e0b453 43vh, #8d6a48 44.5vh, rgba(24,18,14,.94) 45vh)';
-    let looks = 0, lt = -1, V = [], vi = 0, seen = 0, from = null, glide = 1, lastX = 0;
-    const SHOT = { span: 22, tall: 15, rise: .5, riseTall: .62, dof: .1, range: 8, fx: 1, fz: 1, lag: 1 };
-    const to = d => { from = lookToy.look.slice(); vi = (vi + d + V.length) % V.length; glide = 0; lt = 0; seen++; looks++; sfx.swish(1); };
-    const done = () => { lt = -1; ring.style.opacity = 0; S.cut(); S.stopPlay(); };
-    const lookToy = { look: [0, 0], shot: SHOT, rate: 1, touch: () => { if (lt >= .3) { if (seen >= V.length) done(); else to(1); } return true; }, step(dt, inp) {
-      lt += dt; girl.view = 'back'; girl.walking = false;
-      if (glide < 1) { glide = Math.min(1, glide + dt / .9); const e = glide * glide * (3 - 2 * glide), [x1, z1] = V[vi]; lookToy.look = [from[0] + (x1 - from[0]) * e, from[1] + (z1 - from[1]) * e]; }
-      else { const [x1, z1] = V[vi]; lookToy.look = [x1 + Math.sin(lt * .5) * .8, z1]; }   // (and drifts a little, as a hand on a spyglass does)
-      const px = inp.x || 0; if (px && px !== lastX && lt > .3) to(px); lastX = px;
-      if (inp.act && lt > .3) { if (seen >= V.length) { done(); return; } to(1); }
-      if ((inp.y || 0) > 0 || (lt > 3.4 && seen >= V.length)) { done(); return; }
-      if (lt > 3.4) to(1);
-    } };
-    const [sx, sz] = S.at([.3, -D / 2 + 1.15]);
-    const look = () => { if (S.playing()) return; S.walkThen(sx, sz, () => { V = views(); if (!V.length) return; vi = Math.floor(Math.random() * V.length); lookToy.look = V[vi].slice(); seen = 1; looks++; glide = 1; lt = 0; lastX = 0; S.play(lookToy); S.cut(); ring.style.opacity = 1; sfx.swish(2); scope.hopV = 1.2; }, .4); };
+    const ring =
+      document.getElementById('spyglass') ||
+      document.body.appendChild(Object.assign(document.createElement('div'), { id: 'spyglass' }));
+    ring.style.cssText =
+      'position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .35s;background:radial-gradient(circle at 50% 50%, transparent 0, transparent 41vh, #b88a3e 41.5vh, #e0b453 43vh, #8d6a48 44.5vh, rgba(24,18,14,.94) 45vh)';
+    let looks = 0,
+      lt = -1,
+      V = [],
+      vi = 0,
+      seen = 0,
+      from = null,
+      glide = 1,
+      lastX = 0;
+    const SHOT = { span: 22, tall: 15, rise: 0.5, riseTall: 0.62, dof: 0.1, range: 8, fx: 1, fz: 1, lag: 1 };
+    const to = d => {
+      from = lookToy.look.slice();
+      vi = (vi + d + V.length) % V.length;
+      glide = 0;
+      lt = 0;
+      seen++;
+      looks++;
+      sfx.swish(1);
+    };
+    const done = () => {
+      lt = -1;
+      ring.style.opacity = 0;
+      S.cut();
+      S.stopPlay();
+    };
+    const lookToy = {
+      look: [0, 0],
+      shot: SHOT,
+      rate: 1,
+      touch: () => {
+        if (lt >= 0.3) {
+          if (seen >= V.length) done();
+          else to(1);
+        }
+        return true;
+      },
+      step(dt, inp) {
+        lt += dt;
+        girl.view = 'back';
+        girl.walking = false;
+        if (glide < 1) {
+          glide = Math.min(1, glide + dt / 0.9);
+          const e = glide * glide * (3 - 2 * glide),
+            [x1, z1] = V[vi];
+          lookToy.look = [from[0] + (x1 - from[0]) * e, from[1] + (z1 - from[1]) * e];
+        } else {
+          const [x1, z1] = V[vi];
+          lookToy.look = [x1 + Math.sin(lt * 0.5) * 0.8, z1];
+        } // (and drifts a little, as a hand on a spyglass does)
+        const px = inp.x || 0;
+        if (px && px !== lastX && lt > 0.3) to(px);
+        lastX = px;
+        if (inp.act && lt > 0.3) {
+          if (seen >= V.length) {
+            done();
+            return;
+          }
+          to(1);
+        }
+        if ((inp.y || 0) > 0 || (lt > 3.4 && seen >= V.length)) {
+          done();
+          return;
+        }
+        if (lt > 3.4) to(1);
+      }
+    };
+    const [sx, sz] = S.at([0.3, -D / 2 + 1.15]);
+    const look = () => {
+      if (S.playing()) return;
+      S.walkThen(
+        sx,
+        sz,
+        () => {
+          V = views();
+          if (!V.length) return;
+          vi = Math.floor(Math.random() * V.length);
+          lookToy.look = V[vi].slice();
+          seen = 1;
+          looks++;
+          glide = 1;
+          lt = 0;
+          lastX = 0;
+          S.play(lookToy);
+          S.cut();
+          ring.style.opacity = 1;
+          sfx.swish(2);
+          scope.hopV = 1.2;
+        },
+        0.4
+      );
+    };
     scope.onTap = look;
 
     /* ---------------- the hanging chair: a woven basket on a rope from the roof, at the left (Oscar: the hammock was clunky) ----------------
        A tap and she climbs in. It swings left and right like a real pendulum: a push the way it is already going, as it comes
        through the bottom, swings it higher (as the playground's swing); any other touch and she climbs out */
-    const CUT = 50, HX = -1.55, HZ = .45, PY = 2.45 - CUT / 320 * 2.1, LS = 1.62 - CUT / 320 * 2.1, hang = new THREE.Group(); hang.position.set(HX, PY, HZ); hang.userData.live = true; root.add(hang);
+    const CUT = 50,
+      HX = -1.55,
+      HZ = 0.45,
+      PY = 2.45 - (CUT / 320) * 2.1,
+      LS = 1.62 - (CUT / 320) * 2.1,
+      hang = new THREE.Group();
+    hang.position.set(HX, PY, HZ);
+    hang.userData.live = true;
+    root.add(hang);
     // (Oscar, 2026-11-30: "needs to be attached with a rope to the roof or at least not look like its just randomly floating in
     // mid air": the beam it hung from was above the picture. Its rope is shorter now and the beam lower, in the picture, the
     // rope tied round it)
-    { const HS = CARDS3.hangstoel.h - CUT, t = new THREE.CanvasTexture(cutout(CARDS3.hangstoel.w, HS, c => { c.translate(0, -CUT); CARDS3.hangstoel.draw(c, 0); }, PAPER, 1.5)); t.colorSpace = THREE.SRGBColorSpace;
-      const Hc = CARDS3.hangstoel.size * HS / CARDS3.hangstoel.h, Wc = Hc * CARDS3.hangstoel.w / HS, m = new THREE.Mesh(new THREE.PlaneGeometry(Wc, Hc), new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, roughness: .95, side: THREE.DoubleSide }));
-      m.position.y = -Hc / 2; m.castShadow = true; hang.add(m); }
-    S.solid({ x: HX, z: HZ, r: .45 });
-    let th = 0, om = 0, rocks = 0, best = 0;
-    const K = 9.8 / 1.62 * .8;   // (as it swung with its longer rope)
-    const chairToy = { look: S.at([HX + .5, HZ]), rest: true, mode: 'on', t: 0, step(dt, inp) {
-      const q = chairToy; q.t += dt; const [bx, bz] = S.at([HX, HZ]);
-      const seat = a => [bx + Math.sin(a) * LS, PY - Math.cos(a) * LS - .14];
-      if (q.mode === 'on') { const k = Math.min(1, q.t / .4), [x, y] = seat(th); girl.x = bx + (x - bx) * k; girl.z = bz + .5 * (1 - k) + .1; girl.lift = y * k + Math.sin(k * Math.PI) * .3; girl.poseName = k > .5 ? 'sit' : null; girl.view = 'side'; girl.face = 1;
-        if (k >= 1) { q.mode = 'in'; q.t = 0; rocks++; sfx.hop(); om = .9; } return; }
-      if (q.mode === 'in') {
-        // a pendulum: a push in time adds, against it brakes; it sways down by itself
-        const px = inp.x || 0; if (px && Math.abs(th) < .35) om += px * (Math.sign(px) === Math.sign(om || px) ? 2.4 : 1.2) * dt;
-        om += (-K * Math.sin(th) - .25 * om) * dt; th += om * dt; th = Math.max(-.9, Math.min(.9, th)); best = Math.max(best, Math.abs(th));
-        hang.rotation.z = th; const [x, y] = seat(th); girl.x = x; girl.z = bz + .1; girl.lift = y; girl.lean = th; girl.poseName = 'sit'; girl.view = 'side'; girl.face = om >= 0 ? 1 : -1;
-        if (q.t > .4 && (inp.act || inp.y)) { q.mode = 'off'; q.t = 0; } return; }
-      const k = Math.min(1, q.t / .35), [x, y] = seat(th); girl.x = x; girl.z = bz + .1 + k * .55; girl.lift = y * (1 - k) + Math.sin(k * Math.PI) * .25; girl.poseName = null; girl.lean = 0;
-      if (k >= 1) { girl.lift = 0; S.stopPlay(); } } };
-    const [hx, hz] = S.at([HX + .1, HZ + .6]);
-    S.tap(hang, () => { if (S.playing()) return; S.walkThen(hx, hz, () => { if (S.playing()) return; chairToy.mode = 'on'; chairToy.t = 0; S.play(chairToy); }, .5); }, 'hangstoel');
+    {
+      const HS = CARDS3.hangstoel.h - CUT,
+        t = new THREE.CanvasTexture(
+          cutout(
+            CARDS3.hangstoel.w,
+            HS,
+            c => {
+              c.translate(0, -CUT);
+              CARDS3.hangstoel.draw(c, 0);
+            },
+            PAPER,
+            1.5
+          )
+        );
+      t.colorSpace = THREE.SRGBColorSpace;
+      const Hc = (CARDS3.hangstoel.size * HS) / CARDS3.hangstoel.h,
+        Wc = (Hc * CARDS3.hangstoel.w) / HS,
+        m = new THREE.Mesh(
+          new THREE.PlaneGeometry(Wc, Hc),
+          new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, roughness: 0.95, side: THREE.DoubleSide })
+        );
+      m.position.y = -Hc / 2;
+      m.castShadow = true;
+      hang.add(m);
+    }
+    S.solid({ x: HX, z: HZ, r: 0.45 });
+    let th = 0,
+      om = 0,
+      rocks = 0,
+      best = 0;
+    const K = (9.8 / 1.62) * 0.8; // (as it swung with its longer rope)
+    const chairToy = {
+      look: S.at([HX + 0.5, HZ]),
+      rest: true,
+      mode: 'on',
+      t: 0,
+      step(dt, inp) {
+        const q = chairToy;
+        q.t += dt;
+        const [bx, bz] = S.at([HX, HZ]);
+        const seat = a => [bx + Math.sin(a) * LS, PY - Math.cos(a) * LS - 0.14];
+        if (q.mode === 'on') {
+          const k = Math.min(1, q.t / 0.4),
+            [x, y] = seat(th);
+          girl.x = bx + (x - bx) * k;
+          girl.z = bz + 0.5 * (1 - k) + 0.1;
+          girl.lift = y * k + Math.sin(k * Math.PI) * 0.3;
+          girl.poseName = k > 0.5 ? 'sit' : null;
+          girl.view = 'side';
+          girl.face = 1;
+          if (k >= 1) {
+            q.mode = 'in';
+            q.t = 0;
+            rocks++;
+            sfx.hop();
+            om = 0.9;
+          }
+          return;
+        }
+        if (q.mode === 'in') {
+          // a pendulum: a push in time adds, against it brakes; it sways down by itself
+          const px = inp.x || 0;
+          if (px && Math.abs(th) < 0.35) om += px * (Math.sign(px) === Math.sign(om || px) ? 2.4 : 1.2) * dt;
+          om += (-K * Math.sin(th) - 0.25 * om) * dt;
+          th += om * dt;
+          th = Math.max(-0.9, Math.min(0.9, th));
+          best = Math.max(best, Math.abs(th));
+          hang.rotation.z = th;
+          const [x, y] = seat(th);
+          girl.x = x;
+          girl.z = bz + 0.1;
+          girl.lift = y;
+          girl.lean = th;
+          girl.poseName = 'sit';
+          girl.view = 'side';
+          girl.face = om >= 0 ? 1 : -1;
+          if (q.t > 0.4 && (inp.act || inp.y)) {
+            q.mode = 'off';
+            q.t = 0;
+          }
+          return;
+        }
+        const k = Math.min(1, q.t / 0.35),
+          [x, y] = seat(th);
+        girl.x = x;
+        girl.z = bz + 0.1 + k * 0.55;
+        girl.lift = y * (1 - k) + Math.sin(k * Math.PI) * 0.25;
+        girl.poseName = null;
+        girl.lean = 0;
+        if (k >= 1) {
+          girl.lift = 0;
+          S.stopPlay();
+        }
+      }
+    };
+    const [hx, hz] = S.at([HX + 0.1, HZ + 0.6]);
+    S.tap(
+      hang,
+      () => {
+        if (S.playing()) return;
+        S.walkThen(
+          hx,
+          hz,
+          () => {
+            if (S.playing()) return;
+            chairToy.mode = 'on';
+            chairToy.t = 0;
+            S.play(chairToy);
+          },
+          0.5
+        );
+      },
+      'hangstoel'
+    );
 
     /* ---------------- a beam overhead, a paper lantern hanging from it, and a rug ---------------- */
-    { const beam = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, W, 9), P('#9a6f46')); beam.rotation.z = Math.PI / 2; beam.castShadow = true; put(beam, 0, PY + .07, HZ);   // the chair's rope and the lantern's cord hang from it
-      for (const [x, c] of [[HX, '#d8c9a8'], [.75, '#5a4e66']]) { const knot = new THREE.Mesh(new THREE.TorusGeometry(.095, .022, 6, 14), P(c)); knot.rotation.y = Math.PI / 2; put(knot, x, PY + .07, HZ); }   // (the rope and the cord tied round it)
-      for (const s2 of [-1, 1]) put(box(.12, PY + .07, .12, '#8d6a48'), s2 * (W / 2 - .1), (PY + .07) / 2, HZ); }   // (and a post under each end, at the walls)
-    const LY = PY - .5, lantern = new THREE.Group(); lantern.position.set(.75, LY, HZ); root.add(lantern);
-    const glow = new THREE.MeshStandardMaterial({ color: '#f6dfa6', emissive: '#f2b866', emissiveIntensity: 1.2, roughness: .9 });
-    { const b = new THREE.Mesh(new THREE.SphereGeometry(.2, 12, 10), glow); b.scale.y = 1.15; lantern.add(b); for (const y of [-.2, .2]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, .04, 10), P('#d9706c')); r.position.y = y; lantern.add(r); } const c = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, PY - LY - .2, 4), P('#5a4e66')); c.position.y = .2 + (PY - LY - .2) / 2; lantern.add(c); }
-    const light = S.lamp(0, '#ffc98a', 7, 1.4); light.position.set(.75, LY - .1, HZ); let lit = true;   // (a lamp is placed in the set's own measure)
-    S.tap(lantern, () => { lit = !lit; sfx.click(); }, 'lantaarn');
+    {
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, W, 9), P('#9a6f46'));
+      beam.rotation.z = Math.PI / 2;
+      beam.castShadow = true;
+      put(beam, 0, PY + 0.07, HZ); // the chair's rope and the lantern's cord hang from it
+      for (const [x, c] of [
+        [HX, '#d8c9a8'],
+        [0.75, '#5a4e66']
+      ]) {
+        const knot = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.022, 6, 14), P(c));
+        knot.rotation.y = Math.PI / 2;
+        put(knot, x, PY + 0.07, HZ);
+      } // (the rope and the cord tied round it)
+      for (const s2 of [-1, 1]) put(box(0.12, PY + 0.07, 0.12, '#8d6a48'), s2 * (W / 2 - 0.1), (PY + 0.07) / 2, HZ);
+    } // (and a post under each end, at the walls)
+    const LY = PY - 0.5,
+      lantern = new THREE.Group();
+    lantern.position.set(0.75, LY, HZ);
+    root.add(lantern);
+    const glow = new THREE.MeshStandardMaterial({
+      color: '#f6dfa6',
+      emissive: '#f2b866',
+      emissiveIntensity: 1.2,
+      roughness: 0.9
+    });
+    {
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), glow);
+      b.scale.y = 1.15;
+      lantern.add(b);
+      for (const y of [-0.2, 0.2]) {
+        const r = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 10), P('#d9706c'));
+        r.position.y = y;
+        lantern.add(r);
+      }
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, PY - LY - 0.2, 4), P('#5a4e66'));
+      c.position.y = 0.2 + (PY - LY - 0.2) / 2;
+      lantern.add(c);
+    }
+    const light = S.lamp(0, '#ffc98a', 7, 1.4);
+    light.position.set(0.75, LY - 0.1, HZ);
+    let lit = true; // (a lamp is placed in the set's own measure)
+    S.tap(
+      lantern,
+      () => {
+        lit = !lit;
+        sfx.click();
+      },
+      'lantaarn'
+    );
     // a round braided rug, rings of rose, cream and mustard, under the hanging chair: a cosy corner (Oscar, 2026-11-30: it lay
     // in a weird spot, in the middle against the hatch)
-    ['#c9605c', '#f3e3c4', '#e0a14e', '#f3e3c4', '#d9706c', '#f6ead4'].forEach((c, i) => { const k = 1 - i * .16; root.add(slab(blob(HX + .1, HZ + .3, .9 * k, .62 * k, 951 + i, 40, .015), .012 + i * .003, .012, P(c), P(c))); });
+    ['#c9605c', '#f3e3c4', '#e0a14e', '#f3e3c4', '#d9706c', '#f6ead4'].forEach((c, i) => {
+      const k = 1 - i * 0.16;
+      root.add(
+        slab(blob(HX + 0.1, HZ + 0.3, 0.9 * k, 0.62 * k, 951 + i, 40, 0.015), 0.012 + i * 0.003, 0.012, P(c), P(c))
+      );
+    });
     // the grey squirrel up on the lookout's rail, at its right end: the witch's potion wants its tiniest acorn (potion.js)
-    const store = acornStore(S, LX + LW / 2 - .38, -D / 2 + .1, ANIMALS.grijzeEekhoorn, .9);
+    const store = acornStore(S, LX + LW / 2 - 0.38, -D / 2 + 0.1, ANIMALS.grijzeEekhoorn, 0.9);
 
     return {
-      start: [0, D / 2 - .95], uni: [.9, D / 2 - .85],
+      start: [0, D / 2 - 0.95],
+      uni: [0.9, D / 2 - 0.85],
       shadow: { follow: 20 },
       step({ dt, time }) {
-        light.intensity += ((lit ? 1.9 : .15) - light.intensity) * Math.min(1, dt * 6); glow.emissiveIntensity = lit ? 1.2 : .1;
-        if (lt >= 0 && S.playing() !== lookToy) { lt = -1; ring.style.opacity = 0; }   // (taken away from it some other way)
-        store.step({ dt }); lantern.rotation.z = Math.sin(time * 1.3) * .05; bar.rotation.z = Math.sin(time * 1.1) * .05;
-        if (S.playing() !== chairToy) { om += (-K * Math.sin(th) - .6 * om) * dt; th += om * dt; hang.rotation.z = th; }   // (empty, it sways to a stop)
+        light.intensity += ((lit ? 1.9 : 0.15) - light.intensity) * Math.min(1, dt * 6);
+        glow.emissiveIntensity = lit ? 1.2 : 0.1;
+        if (lt >= 0 && S.playing() !== lookToy) {
+          lt = -1;
+          ring.style.opacity = 0;
+        } // (taken away from it some other way)
+        store.step({ dt });
+        lantern.rotation.z = Math.sin(time * 1.3) * 0.05;
+        bar.rotation.z = Math.sin(time * 1.1) * 0.05;
+        if (S.playing() !== chairToy) {
+          om += (-K * Math.sin(th) - 0.6 * om) * dt;
+          th += om * dt;
+          hang.rotation.z = th;
+        } // (empty, it sways to a stop)
       },
-      toys: { voorraad: store, boomkamer: { state: () => ({ looks, looking: lt >= 0, seen, of: V.length, rocks, lit, chair: S.playing() === chairToy ? chairToy.mode : null, best: +best.toFixed(2) }) } },
+      toys: {
+        voorraad: store,
+        boomkamer: {
+          state: () => ({
+            looks,
+            looking: lt >= 0,
+            seen,
+            of: V.length,
+            rocks,
+            lit,
+            chair: S.playing() === chairToy ? chairToy.mode : null,
+            best: +best.toFixed(2)
+          })
+        }
+      },
       shots: [roomShot('boomhut', 7.4, 5.6)],
-      spots: { telescope: [-.3, .62, -D / 2 + .45], chair: [HX, 1.0, HZ], zipline: [ZX, 1.4, -D / 2 - .3] },
-      places: { start: [0, D / 2 - .95], zipline: [ZX, -D / 2 + 1.0], telescope: [.3, -D / 2 + 1.15] },
+      spots: { telescope: [-0.3, 0.62, -D / 2 + 0.45], chair: [HX, 1.0, HZ], zipline: [ZX, 1.4, -D / 2 - 0.3] },
+      places: { start: [0, D / 2 - 0.95], zipline: [ZX, -D / 2 + 1.0], telescope: [0.3, -D / 2 + 1.15] }
     };
-  },
+  }
 };

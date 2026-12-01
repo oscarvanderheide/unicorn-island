@@ -34,30 +34,85 @@ const CSS = `
 .at-new.padsel{outline:4px solid #f4a6c4;outline-offset:2px}
 `;
 let styled = false;
-const style = () => { if (styled) return; styled = true; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); };
-const X_SVG = '<svg viewBox="0 0 22 22"><path d="M5 5l12 12M17 5 5 17" stroke="#6b5a4a" stroke-width="3.4" stroke-linecap="round"/></svg>';
-const STAR_SVG = c => `<svg viewBox="0 0 22 22"><path d="M11 1l2.9 6.6 7.1.6-5.4 4.7 1.6 7L11 16.2 4.8 19.9l1.6-7L1 8.2l7.1-.6z" fill="${c}" stroke="#fffdf7" stroke-width="1.2"/></svg>`;
+const style = () => {
+  if (styled) return;
+  styled = true;
+  const st = document.createElement('style');
+  st.textContent = CSS;
+  document.head.appendChild(st);
+};
+const X_SVG =
+  '<svg viewBox="0 0 22 22"><path d="M5 5l12 12M17 5 5 17" stroke="#6b5a4a" stroke-width="3.4" stroke-linecap="round"/></svg>';
+const STAR_SVG = c =>
+  `<svg viewBox="0 0 22 22"><path d="M11 1l2.9 6.6 7.1.6-5.4 4.7 1.6 7L11 16.2 4.8 19.9l1.6-7L1 8.2l7.1-.6z" fill="${c}" stroke="#fffdf7" stroke-width="1.2"/></svg>`;
 
 /** the paint: ten pots, each with its own note */
-const PAINT = ['#e8505b', '#f2994b', '#f2c65c', '#9ed96e', '#5dc88a', '#8fd3e8', '#4e9cd4', '#9a7ad6', '#f58db9', '#a9784e'];
+const PAINT = [
+  '#e8505b',
+  '#f2994b',
+  '#f2c65c',
+  '#9ed96e',
+  '#5dc88a',
+  '#8fd3e8',
+  '#4e9cd4',
+  '#9a7ad6',
+  '#f58db9',
+  '#a9784e'
+];
 const NOTE = [523.3, 587.3, 659.3, 698.5, 784, 880, 987.8, 1046.5, 1174.7, 1318.5];
-const BLANK = '#fffdf7', EDGE = '#5a4e66';
+const BLANK = '#fffdf7',
+  EDGE = '#5a4e66';
 
 /* ---------------- the drawings: each a list of pieces (Path2D in the 600 × 400 measure), laid one over the other, and
    a few dark details drawn on top that are not pieces (an eye, a smile, feelers) ---------------- */
 const P = d => new Path2D(d);
-const circles = (...cs) => { const p = new Path2D(); for (const [x, y, r] of cs) { p.moveTo(x + r, y); p.arc(x, y, r, 0, Math.PI * 2); } return p; };
-const oval = (x, y, rx, ry, rot = 0) => { const p = new Path2D(); p.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); return p; };
-const box = (x, y, w, h, r = 10) => { const p = new Path2D(); p.roundRect(x, y, w, h, r); return p; };
+const circles = (...cs) => {
+  const p = new Path2D();
+  for (const [x, y, r] of cs) {
+    p.moveTo(x + r, y);
+    p.arc(x, y, r, 0, Math.PI * 2);
+  }
+  return p;
+};
+const oval = (x, y, rx, ry, rot = 0) => {
+  const p = new Path2D();
+  p.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+  return p;
+};
+const box = (x, y, w, h, r = 10) => {
+  const p = new Path2D();
+  p.roundRect(x, y, w, h, r);
+  return p;
+};
 /** a band across an oval (the fish's stripes): between x0 and x1, along the oval's top and bottom edges */
-const band = (cx, cy, rx, ry, x0, x1) => { const yo = x => ry * Math.sqrt(Math.max(0, 1 - ((x - cx) / rx) ** 2)) * .985, p = new Path2D();
-  for (let i = 0; i <= 12; i++) { const x = x0 + (x1 - x0) * i / 12; i ? p.lineTo(x, cy - yo(x)) : p.moveTo(x, cy - yo(x)); }
-  for (let i = 0; i <= 12; i++) { const x = x1 - (x1 - x0) * i / 12; p.lineTo(x + Math.sin(i / 12 * Math.PI) * 8, cy + yo(x)); }
-  p.closePath(); return p; };
-const star = (x, y, R, r, n = 5) => { const p = new Path2D(); for (let i = 0; i < n * 2; i++) { const a = -Math.PI / 2 + i * Math.PI / n, q = i % 2 ? r : R; i ? p.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) : p.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } p.closePath(); return p; };
+const band = (cx, cy, rx, ry, x0, x1) => {
+  const yo = x => ry * Math.sqrt(Math.max(0, 1 - ((x - cx) / rx) ** 2)) * 0.985,
+    p = new Path2D();
+  for (let i = 0; i <= 12; i++) {
+    const x = x0 + ((x1 - x0) * i) / 12;
+    i ? p.lineTo(x, cy - yo(x)) : p.moveTo(x, cy - yo(x));
+  }
+  for (let i = 0; i <= 12; i++) {
+    const x = x1 - ((x1 - x0) * i) / 12;
+    p.lineTo(x + Math.sin((i / 12) * Math.PI) * 8, cy + yo(x));
+  }
+  p.closePath();
+  return p;
+};
+const star = (x, y, R, r, n = 5) => {
+  const p = new Path2D();
+  for (let i = 0; i < n * 2; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / n,
+      q = i % 2 ? r : R;
+    i ? p.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q) : p.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
+  }
+  p.closePath();
+  return p;
+};
 
 const PICTURES = [
-  {   /* the unicorn in the meadow, under the sun */
+  {
+    /* the unicorn in the meadow, under the sun */
     pieces: () => [
       circles([80, 78, 46]),
       P('M0 330 Q150 292 300 320 T600 308 L600 400 L0 400 Z'),
@@ -66,15 +121,39 @@ const PICTURES = [
       P('M212 212 C150 196 118 262 150 312 C166 282 186 262 214 250 Z'),
       oval(322, 228, 124, 64),
       P('M378 222 L416 128 L470 146 L442 244 Z'),
-      oval(478, 134, 58, 40, .28),
+      oval(478, 134, 58, 40, 0.28),
       P('M446 104 L454 60 L476 98 Z'),
       P('M484 102 L520 26 L506 108 Z'),
-      P('M446 92 C402 96 394 150 380 176 C368 202 372 228 386 244 C398 216 404 190 420 168 C432 150 448 128 462 112 Z'),
+      P('M446 92 C402 96 394 150 380 176 C368 202 372 228 386 244 C398 216 404 190 420 168 C432 150 448 128 462 112 Z')
     ],
-    deco(g) { g.fillStyle = EDGE; g.beginPath(); g.arc(497, 128, 7, 0, 7); g.fill(); g.lineWidth = 4; g.strokeStyle = EDGE; g.lineCap = 'round'; g.beginPath(); g.arc(510, 146, 12, .3, 1.8); g.stroke();
-      for (const [x, y] of [[40, 24], [120, 18], [148, 66], [128, 126], [36, 128], [18, 78]]) { g.beginPath(); g.moveTo(80 + (x - 80) * .78, 78 + (y - 78) * .78); g.lineTo(x, y); g.stroke(); } },
+    deco(g) {
+      g.fillStyle = EDGE;
+      g.beginPath();
+      g.arc(497, 128, 7, 0, 7);
+      g.fill();
+      g.lineWidth = 4;
+      g.strokeStyle = EDGE;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.arc(510, 146, 12, 0.3, 1.8);
+      g.stroke();
+      for (const [x, y] of [
+        [40, 24],
+        [120, 18],
+        [148, 66],
+        [128, 126],
+        [36, 128],
+        [18, 78]
+      ]) {
+        g.beginPath();
+        g.moveTo(80 + (x - 80) * 0.78, 78 + (y - 78) * 0.78);
+        g.lineTo(x, y);
+        g.stroke();
+      }
+    }
   },
-  {   /* the little house, the tree beside it, a cloud and the sun */
+  {
+    /* the little house, the tree beside it, a cloud and the sun */
     pieces: () => [
       circles([520, 74, 44]),
       circles([110, 84, 30], [148, 66, 36], [188, 86, 28]),
@@ -85,15 +164,31 @@ const PICTURES = [
       box(252, 190, 206, 146, 6),
       P('M226 198 L355 92 L484 198 Z'),
       box(318, 252, 58, 84, 22),
-      box(398, 220, 46, 46, 6),
+      box(398, 220, 46, 46, 6)
     ],
-    deco(g) { g.strokeStyle = EDGE; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(421, 222); g.lineTo(421, 264); g.moveTo(400, 243); g.lineTo(442, 243); g.stroke();
-      g.fillStyle = EDGE; g.beginPath(); g.arc(364, 298, 6, 0, 7); g.fill(); },
+    deco(g) {
+      g.strokeStyle = EDGE;
+      g.lineWidth = 5;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(421, 222);
+      g.lineTo(421, 264);
+      g.moveTo(400, 243);
+      g.lineTo(442, 243);
+      g.stroke();
+      g.fillStyle = EDGE;
+      g.beginPath();
+      g.arc(364, 298, 6, 0, 7);
+      g.fill();
+    }
   },
-  {   /* the fish in the sea, with a starfish and seaweed */
+  {
+    /* the fish in the sea, with a starfish and seaweed */
     pieces: () => [
       P('M0 340 Q160 316 320 336 T600 330 L600 400 L0 400 Z'),
-      P('M520 340 C500 300 540 270 518 230 C500 196 536 170 522 140 L548 140 C562 170 528 196 546 230 C568 270 528 300 550 340 Z'),
+      P(
+        'M520 340 C500 300 540 270 518 230 C500 196 536 170 522 140 L548 140 C562 170 528 196 546 230 C568 270 528 300 550 340 Z'
+      ),
       star(470, 350, 42, 19),
       circles([462, 96, 26], [498, 56, 19], [446, 40, 14]),
       P('M168 198 C130 150 90 120 60 112 C80 160 80 236 60 288 C92 280 130 250 168 204 Z'),
@@ -102,11 +197,23 @@ const PICTURES = [
       oval(300, 200, 150, 96),
       band(300, 200, 150, 96, 216, 250),
       band(300, 200, 150, 96, 286, 320),
-      circles([386, 178, 22]),
+      circles([386, 178, 22])
     ],
-    deco(g) { g.fillStyle = EDGE; g.beginPath(); g.arc(390, 178, 9, 0, 7); g.fill(); g.strokeStyle = EDGE; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.arc(424, 214, 16, 2.3, 3.4); g.stroke(); },
+    deco(g) {
+      g.fillStyle = EDGE;
+      g.beginPath();
+      g.arc(390, 178, 9, 0, 7);
+      g.fill();
+      g.strokeStyle = EDGE;
+      g.lineWidth = 5;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.arc(424, 214, 16, 2.3, 3.4);
+      g.stroke();
+    }
   },
-  {   /* the butterfly over a flower */
+  {
+    /* the butterfly over a flower */
     pieces: () => [
       circles([96, 300, 26], [128, 322, 26], [118, 358, 26], [76, 358, 26], [64, 322, 26]),
       circles([96, 336, 22]),
@@ -117,11 +224,31 @@ const PICTURES = [
       circles([230, 146, 28]),
       circles([430, 146, 28]),
       oval(330, 220, 17, 78),
-      circles([330, 132, 24]),
+      circles([330, 132, 24])
     ],
-    deco(g) { g.strokeStyle = EDGE; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(320, 112); g.quadraticCurveTo(300, 70, 282, 66); g.moveTo(340, 112); g.quadraticCurveTo(360, 70, 378, 66); g.stroke();
-      g.fillStyle = EDGE; for (const x of [282, 378]) { g.beginPath(); g.arc(x, 66, 8, 0, 7); g.fill(); } for (const x of [322, 338]) { g.beginPath(); g.arc(x, 128, 4.5, 0, 7); g.fill(); } },
-  },
+    deco(g) {
+      g.strokeStyle = EDGE;
+      g.lineWidth = 5;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(320, 112);
+      g.quadraticCurveTo(300, 70, 282, 66);
+      g.moveTo(340, 112);
+      g.quadraticCurveTo(360, 70, 378, 66);
+      g.stroke();
+      g.fillStyle = EDGE;
+      for (const x of [282, 378]) {
+        g.beginPath();
+        g.arc(x, 66, 8, 0, 7);
+        g.fill();
+      }
+      for (const x of [322, 338]) {
+        g.beginPath();
+        g.arc(x, 128, 4.5, 0, 7);
+        g.fill();
+      }
+    }
+  }
 ];
 /** how many drawings there are */
 export const PAGES = PICTURES.length;
@@ -134,19 +261,46 @@ const piecesFor = i => piecesOf.get(i) || (piecesOf.set(i, PICTURES[i].pieces())
  *  while paint is spreading in a piece from where she tapped */
 function render(g, page, colors, k, fill = null) {
   const pieces = piecesFor(page);
-  g.setTransform(k, 0, 0, k, 0, 0); g.fillStyle = BLANK; g.fillRect(0, 0, 600, 400);
-  g.lineJoin = 'round'; g.lineCap = 'round';
+  g.setTransform(k, 0, 0, k, 0, 0);
+  g.fillStyle = BLANK;
+  g.fillRect(0, 0, 600, 400);
+  g.lineJoin = 'round';
+  g.lineCap = 'round';
   pieces.forEach((p, i) => {
-    g.lineWidth = 11; g.strokeStyle = EDGE; g.stroke(p);
-    g.fillStyle = colors[i] || BLANK; g.fill(p);
-    if (fill && fill[0] === i) { g.save(); g.clip(p); g.fillStyle = fill[1]; g.beginPath(); g.arc(fill[2], fill[3], fill[4], 0, Math.PI * 2); g.fill(); g.restore(); }
-    if (colors[i] || (fill && fill[0] === i)) { g.save(); g.clip(p); g.fillStyle = 'rgba(255,255,255,.16)'; g.translate(-5, -5); g.fill(p); g.restore(); }   // a little light along each coloured piece's upper edge: paper, not flat paint
+    g.lineWidth = 11;
+    g.strokeStyle = EDGE;
+    g.stroke(p);
+    g.fillStyle = colors[i] || BLANK;
+    g.fill(p);
+    if (fill && fill[0] === i) {
+      g.save();
+      g.clip(p);
+      g.fillStyle = fill[1];
+      g.beginPath();
+      g.arc(fill[2], fill[3], fill[4], 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+    if (colors[i] || (fill && fill[0] === i)) {
+      g.save();
+      g.clip(p);
+      g.fillStyle = 'rgba(255,255,255,.16)';
+      g.translate(-5, -5);
+      g.fill(p);
+      g.restore();
+    } // a little light along each coloured piece's upper edge: paper, not flat paint
   });
   PICTURES[page].deco(g);
   g.setTransform(1, 0, 0, 1, 0, 0);
 }
 /** a drawing's empty outline as a canvas, `px` wide (for the easel in the room, or the new-page button) */
-export function pagePicture(page, px = 300, colors = []) { const c = document.createElement('canvas'); c.width = px; c.height = Math.round(px * 2 / 3); render(c.getContext('2d'), page % PAGES, colors, px / 600); return c; }
+export function pagePicture(page, px = 300, colors = []) {
+  const c = document.createElement('canvas');
+  c.width = px;
+  c.height = Math.round((px * 2) / 3);
+  render(c.getContext('2d'), page % PAGES, colors, px / 600);
+  return c;
+}
 
 /** where she was: which drawing, and its colours, while the game is loaded (so the sheet opens where she left it) */
 const kept = { page: 0, colors: {} };
@@ -155,64 +309,207 @@ const kept = { page: 0, colors: {} };
 export function openColoring(o) {
   if (document.getElementById('artbook')) return null;
   style();
-  const veil = document.createElement('div'); veil.id = 'artbook'; veil.className = 'padbook'; veil.dataset.cols = 2;
-  const sheet = document.createElement('div'); sheet.className = 'at-sheet'; veil.appendChild(sheet);
-  const x = document.createElement('button'); x.className = 'at-x shop-x'; x.setAttribute('aria-label', 'dicht'); x.innerHTML = X_SVG; sheet.appendChild(x);
-  const pots = document.createElement('div'); pots.className = 'at-pots';
-  const wrap = document.createElement('div'); wrap.className = 'at-wrap';
-  const cv = document.createElement('canvas'); cv.className = 'at-page'; cv.width = 1200; cv.height = 800; wrap.appendChild(cv);
-  const nb = document.createElement('button'); nb.className = 'at-new padcard'; nb.setAttribute('aria-label', 'nieuwe tekening'); const nbi = new Image(); nb.appendChild(nbi);
+  const veil = document.createElement('div');
+  veil.id = 'artbook';
+  veil.className = 'padbook';
+  veil.dataset.cols = 2;
+  const sheet = document.createElement('div');
+  sheet.className = 'at-sheet';
+  veil.appendChild(sheet);
+  const x = document.createElement('button');
+  x.className = 'at-x shop-x';
+  x.setAttribute('aria-label', 'dicht');
+  x.innerHTML = X_SVG;
+  sheet.appendChild(x);
+  const pots = document.createElement('div');
+  pots.className = 'at-pots';
+  const wrap = document.createElement('div');
+  wrap.className = 'at-wrap';
+  const cv = document.createElement('canvas');
+  cv.className = 'at-page';
+  cv.width = 1200;
+  cv.height = 800;
+  wrap.appendChild(cv);
+  const nb = document.createElement('button');
+  nb.className = 'at-new padcard';
+  nb.setAttribute('aria-label', 'nieuwe tekening');
+  const nbi = new Image();
+  nb.appendChild(nbi);
   sheet.append(pots, wrap, nb);
-  const g = cv.getContext('2d'), K = cv.width / 600;
-  let page = (o.page ?? kept.page) % PAGES, colors = kept.colors[page] || [], color = 0, anim = null, wins = 0, done = false, next = 0, shut = false;
-  if (colors.length && piecesFor(page).every((_, i) => colors[i])) colors = [];   // (finished last time: a clean one)
+  const g = cv.getContext('2d'),
+    K = cv.width / 600;
+  let page = (o.page ?? kept.page) % PAGES,
+    colors = kept.colors[page] || [],
+    color = 0,
+    anim = null,
+    wins = 0,
+    done = false,
+    next = 0,
+    shut = false;
+  if (colors.length && piecesFor(page).every((_, i) => colors[i])) colors = []; // (finished last time: a clean one)
   const draw = () => render(g, page, colors, K, anim && [anim.i, anim.col, anim.x, anim.y, anim.r]);
-  const showNext = () => { nbi.src = pagePicture((page + 1) % PAGES, 180).toDataURL(); };
-  const potEls = PAINT.map((c, i) => { const b = document.createElement('button'); b.className = 'at-pot padcard' + (i === color ? ' on' : ''); b.style.setProperty('--c', c); b.setAttribute('aria-label', 'verf');
-    b.onclick = () => { const viaPad = b.classList.contains('padsel'); color = i; potEls.forEach(q => q.classList.toggle('on', q === b)); o.sfx.click();
-      if (viaPad) { const n = piecesFor(page).length; let j = next; for (let k = 0; k < n && colors[j % n]; k++) j++; paint(j % n, 300, 200); next = (j + 1) % n; } };   // (with a controller: ✕ on a pot fills the next piece)
-    pots.appendChild(b); return b; });
+  const showNext = () => {
+    nbi.src = pagePicture((page + 1) % PAGES, 180).toDataURL();
+  };
+  const potEls = PAINT.map((c, i) => {
+    const b = document.createElement('button');
+    b.className = 'at-pot padcard' + (i === color ? ' on' : '');
+    b.style.setProperty('--c', c);
+    b.setAttribute('aria-label', 'verf');
+    b.onclick = () => {
+      const viaPad = b.classList.contains('padsel');
+      color = i;
+      potEls.forEach(q => q.classList.toggle('on', q === b));
+      o.sfx.click();
+      if (viaPad) {
+        const n = piecesFor(page).length;
+        let j = next;
+        for (let k = 0; k < n && colors[j % n]; k++) j++;
+        paint(j % n, 300, 200);
+        next = (j + 1) % n;
+      }
+    }; // (with a controller: ✕ on a pot fills the next piece)
+    pots.appendChild(b);
+    return b;
+  });
   function stars() {
-    const r = cv.getBoundingClientRect(), w = wrap.getBoundingClientRect();
-    for (let i = 0; i < 14; i++) { const s = document.createElement('div'); s.className = 'at-star'; s.innerHTML = STAR_SVG(PAINT[i % PAINT.length]);
-      s.style.left = (r.left - w.left + r.width / 2) + 'px'; s.style.top = (r.top - w.top + r.height / 2) + 'px'; const a = i / 14 * Math.PI * 2;
-      s.style.setProperty('--dx', Math.cos(a) * r.width * .55 + 'px'); s.style.setProperty('--dy', Math.sin(a) * r.height * .6 + 'px'); s.style.animationDelay = (i % 3) * 60 + 'ms'; wrap.appendChild(s); setTimeout(() => s.remove(), 1400); }
-    cv.classList.remove('yay'); void cv.offsetWidth; cv.classList.add('yay');
+    const r = cv.getBoundingClientRect(),
+      w = wrap.getBoundingClientRect();
+    for (let i = 0; i < 14; i++) {
+      const s = document.createElement('div');
+      s.className = 'at-star';
+      s.innerHTML = STAR_SVG(PAINT[i % PAINT.length]);
+      s.style.left = r.left - w.left + r.width / 2 + 'px';
+      s.style.top = r.top - w.top + r.height / 2 + 'px';
+      const a = (i / 14) * Math.PI * 2;
+      s.style.setProperty('--dx', Math.cos(a) * r.width * 0.55 + 'px');
+      s.style.setProperty('--dy', Math.sin(a) * r.height * 0.6 + 'px');
+      s.style.animationDelay = (i % 3) * 60 + 'ms';
+      wrap.appendChild(s);
+      setTimeout(() => s.remove(), 1400);
+    }
+    cv.classList.remove('yay');
+    void cv.offsetWidth;
+    cv.classList.add('yay');
   }
   function paint(i, px, py) {
-    if (anim) { colors[anim.i] = anim.col; anim = null; }
-    const col = PAINT[color]; if (colors[i] === col) { o.sfx.peep(); return; }
+    if (anim) {
+      colors[anim.i] = anim.col;
+      anim = null;
+    }
+    const col = PAINT[color];
+    if (colors[i] === col) {
+      o.sfx.peep();
+      return;
+    }
     o.sfx.note(NOTE[color]);
     anim = { i, col, x: px, y: py, r: 0, t0: performance.now() };
-    const grow = () => { if (!anim || anim.i !== i || shut) return; const k = Math.min(1, (performance.now() - anim.t0) / 260); anim.r = 20 + k * 620; draw();
-      if (k < 1) requestAnimationFrame(grow); else { colors[i] = col; anim = null; draw(); check(); } };
+    const grow = () => {
+      if (!anim || anim.i !== i || shut) return;
+      const k = Math.min(1, (performance.now() - anim.t0) / 260);
+      anim.r = 20 + k * 620;
+      draw();
+      if (k < 1) requestAnimationFrame(grow);
+      else {
+        colors[i] = col;
+        anim = null;
+        draw();
+        check();
+      }
+    };
     requestAnimationFrame(grow);
   }
   function check() {
-    kept.page = page; kept.colors[page] = colors;
+    kept.page = page;
+    kept.colors[page] = colors;
     if (done || !piecesFor(page).every((_, i) => colors[i])) return;
-    done = true; wins++; o.sfx.chime(); stars(); if (o.won) o.won('coloring');
+    done = true;
+    wins++;
+    o.sfx.chime();
+    stars();
+    if (o.won) o.won('coloring');
   }
   cv.addEventListener('pointerdown', e => {
-    const r = cv.getBoundingClientRect(), cx = (e.clientX - r.left) / r.width * cv.width, cy = (e.clientY - r.top) / r.height * cv.height, pieces = piecesFor(page);
-    g.setTransform(K, 0, 0, K, 0, 0); g.lineWidth = 11;
-    let hit = -1; for (let i = pieces.length - 1; i >= 0; i--) if (g.isPointInPath(pieces[i], cx, cy)) { hit = i; break; }
-    if (hit < 0) for (let i = pieces.length - 1; i >= 0; i--) if (g.isPointInStroke(pieces[i], cx, cy)) { hit = i; break; }   // (right on a line: the piece whose edge it is)
+    const r = cv.getBoundingClientRect(),
+      cx = ((e.clientX - r.left) / r.width) * cv.width,
+      cy = ((e.clientY - r.top) / r.height) * cv.height,
+      pieces = piecesFor(page);
+    g.setTransform(K, 0, 0, K, 0, 0);
+    g.lineWidth = 11;
+    let hit = -1;
+    for (let i = pieces.length - 1; i >= 0; i--)
+      if (g.isPointInPath(pieces[i], cx, cy)) {
+        hit = i;
+        break;
+      }
+    if (hit < 0)
+      for (let i = pieces.length - 1; i >= 0; i--)
+        if (g.isPointInStroke(pieces[i], cx, cy)) {
+          hit = i;
+          break;
+        } // (right on a line: the piece whose edge it is)
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (hit >= 0) paint(hit, cx / K, cy / K);
   });
-  const turn = () => { if (anim) { colors[anim.i] = anim.col; anim = null; } page = (page + 1) % PAGES; colors = []; done = false; next = 0; kept.page = page; kept.colors[page] = colors; o.sfx.swish(1); draw(); showNext(); };
+  const turn = () => {
+    if (anim) {
+      colors[anim.i] = anim.col;
+      anim = null;
+    }
+    page = (page + 1) % PAGES;
+    colors = [];
+    done = false;
+    next = 0;
+    kept.page = page;
+    kept.colors[page] = colors;
+    o.sfx.swish(1);
+    draw();
+    showNext();
+  };
   nb.onclick = turn;
-  const esc = e => { if (e.key === 'Escape') close(); };
+  const esc = e => {
+    if (e.key === 'Escape') close();
+  };
   function close() {
-    if (shut) return; shut = true; if (anim) { colors[anim.i] = anim.col; anim = null; draw(); }
-    kept.page = page; kept.colors[page] = colors; veil.remove(); removeEventListener('keydown', esc); o.sfx.click();
+    if (shut) return;
+    shut = true;
+    if (anim) {
+      colors[anim.i] = anim.col;
+      anim = null;
+      draw();
+    }
+    kept.page = page;
+    kept.colors[page] = colors;
+    veil.remove();
+    removeEventListener('keydown', esc);
+    o.sfx.click();
     if (o.keep && colors.some(Boolean)) o.keep(cv.toDataURL('image/png'), cv);
     if (o.closed) o.closed();
   }
-  addEventListener('keydown', esc); veil.addEventListener('pointerdown', e => { if (e.target === veil) close(); }); x.onclick = close;
-  document.body.appendChild(veil); draw(); showNext(); o.sfx.chime();
-  return { close, next: turn,
-    fill: (i, c = color) => { color = c; potEls.forEach((q, j) => q.classList.toggle('on', j === c)); paint(i, 300, 200); },
-    state: () => ({ page, pieces: piecesFor(page).length, colored: piecesFor(page).filter((_, i) => colors[i]).length, wins, done, color }) };
+  addEventListener('keydown', esc);
+  veil.addEventListener('pointerdown', e => {
+    if (e.target === veil) close();
+  });
+  x.onclick = close;
+  document.body.appendChild(veil);
+  draw();
+  showNext();
+  o.sfx.chime();
+  return {
+    close,
+    next: turn,
+    fill: (i, c = color) => {
+      color = c;
+      potEls.forEach((q, j) => q.classList.toggle('on', j === c));
+      paint(i, 300, 200);
+    },
+    state: () => ({
+      page,
+      pieces: piecesFor(page).length,
+      colored: piecesFor(page).filter((_, i) => colors[i]).length,
+      wins,
+      done,
+      color
+    })
+  };
 }

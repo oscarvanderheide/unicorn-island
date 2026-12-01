@@ -9,29 +9,126 @@ import { P, C, piece, ink, line } from './cut.js';
 import { FIGS } from './figures.js';
 import { bubbleOver } from './bubble.js';
 
-export const SNORKEL = { w: 120, h: 150, frames: 1, size: .72, thing: true, draw(g) {
-  piece(g, '#f2b56b', C(92, 100, 92, 34, 6.5)); piece(g, '#f2b56b', C(92, 100, 74, 108, 6)); piece(g, '#e98f8f', C(92, 34, 92, 22, 8.5), .5);            // the tube, its bend to her mouth, its red top
-  piece(g, '#5f9fae', P([[16, 62], [26, 52], [74, 52], [84, 62], [84, 84], [74, 94], [26, 94], [16, 84]]));                                              // the mask
-  piece(g, '#cfeaf0', P([[24, 64], [30, 59], [70, 59], [76, 64], [76, 82], [70, 87], [30, 87], [24, 82]]), .4);
-  ink(g, '#ffffff', P([[30, 64], [44, 62], [36, 72]]));
-} };
-export const FLIPPERS = { w: 150, h: 90, frames: 1, size: .26, thing: true, draw(g) {
-  for (const [x, c] of [[40, '#9ed9cf'], [104, '#7fbcc0']]) { piece(g, c, P([[x - 8, 14], [x + 8, 14], [x + 26, 70], [x + 10, 78], [x, 70], [x - 10, 78], [x - 26, 70]])); line(g, '#5f9fae', 2.4, [[x, 28], [x, 66]]); }
-} };
+export const SNORKEL = {
+  w: 120,
+  h: 150,
+  frames: 1,
+  size: 0.72,
+  thing: true,
+  draw(g) {
+    piece(g, '#f2b56b', C(92, 100, 92, 34, 6.5));
+    piece(g, '#f2b56b', C(92, 100, 74, 108, 6));
+    piece(g, '#e98f8f', C(92, 34, 92, 22, 8.5), 0.5); // the tube, its bend to her mouth, its red top
+    piece(
+      g,
+      '#5f9fae',
+      P([
+        [16, 62],
+        [26, 52],
+        [74, 52],
+        [84, 62],
+        [84, 84],
+        [74, 94],
+        [26, 94],
+        [16, 84]
+      ])
+    ); // the mask
+    piece(
+      g,
+      '#cfeaf0',
+      P([
+        [24, 64],
+        [30, 59],
+        [70, 59],
+        [76, 64],
+        [76, 82],
+        [70, 87],
+        [30, 87],
+        [24, 82]
+      ]),
+      0.4
+    );
+    ink(
+      g,
+      '#ffffff',
+      P([
+        [30, 64],
+        [44, 62],
+        [36, 72]
+      ])
+    );
+  }
+};
+export const FLIPPERS = {
+  w: 150,
+  h: 90,
+  frames: 1,
+  size: 0.26,
+  thing: true,
+  draw(g) {
+    for (const [x, c] of [
+      [40, '#9ed9cf'],
+      [104, '#7fbcc0']
+    ]) {
+      piece(
+        g,
+        c,
+        P([
+          [x - 8, 14],
+          [x + 8, 14],
+          [x + 26, 70],
+          [x + 10, 78],
+          [x, 70],
+          [x - 10, 78],
+          [x - 26, 70]
+        ])
+      );
+      line(g, '#5f9fae', 2.4, [
+        [x, 28],
+        [x, 66]
+      ]);
+    }
+  }
+};
 /** The moment a tool becomes hers. Made while the set is built (a card cannot be made later): gift(S, name, spec) gives
  *  back give(from, done). `from`: [x, y, z] in the world, where it comes up from. It flies up and over to her, she holds
  *  it over her head, stars; `done` when it is over. She is busy meanwhile (a toy of its own). */
 export function gift(S, name, spec) {
-  const { girl, sfx } = S, f = S.figure(name, spec); f.g.visible = false;
+  const { girl, sfx } = S,
+    f = S.figure(name, spec);
+  f.g.visible = false;
   return (from, done) => {
-    let t = 0, rang = false; f.g.visible = true; f.x = from[0]; f.z = from[2]; f.floatY = f.y = from[1];
-    const toy = { look: [girl.x, girl.z], step(dt) {
-      t += dt; const top = S.head(), k = Math.min(1, t / .9), e = k * k * (3 - 2 * k);
-      f.x = from[0] + (top.x - from[0]) * e; f.z = from[2] + (top.z + .05 - from[2]) * e; f.floatY = f.y = from[1] + (top.y + .14 - from[1]) * e + Math.sin(k * Math.PI) * 1.1;
-      girl.view = 'front'; girl.poseName = k > .7 ? 'up' : null;
-      if (!rang && k >= 1) { rang = true; sfx.chime(); S.confetti(top.x, top.y + .5, top.z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 22, S.starGeo, 2.8); }
-      if (t > 2.7) { f.g.visible = false; girl.poseName = null; S.stopPlay(); if (done) done(); }
-    } };
+    let t = 0,
+      rang = false;
+    f.g.visible = true;
+    f.x = from[0];
+    f.z = from[2];
+    f.floatY = f.y = from[1];
+    const toy = {
+      look: [girl.x, girl.z],
+      step(dt) {
+        t += dt;
+        const top = S.head(),
+          k = Math.min(1, t / 0.9),
+          e = k * k * (3 - 2 * k);
+        f.x = from[0] + (top.x - from[0]) * e;
+        f.z = from[2] + (top.z + 0.05 - from[2]) * e;
+        f.floatY = f.y = from[1] + (top.y + 0.14 - from[1]) * e + Math.sin(k * Math.PI) * 1.1;
+        girl.view = 'front';
+        girl.poseName = k > 0.7 ? 'up' : null;
+        if (!rang && k >= 1) {
+          rang = true;
+          sfx.chime();
+          S.confetti(top.x, top.y + 0.5, top.z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 22, S.starGeo, 2.8);
+        }
+        if (t > 2.7) {
+          f.g.visible = false;
+          girl.poseName = null;
+          S.stopPlay();
+          if (done) done();
+        }
+      }
+    };
     S.play(toy);
   };
 }
@@ -43,44 +140,186 @@ export function gift(S, name, spec) {
  *  the egg has hatched she looks at the gap and thinks of the baby (a bubble): that is who will get her over.
  *  (`mend(planks)` lays the planks for the tests' walk-everywhere check.) */
 export function leapGap(S, x, z0, z1, deck, planks) {
-  const { girl, uni, sfx } = S, [wx, wa] = S.at([x, z0]), wb = S.at([x, z1])[1], mid = (wa + wb) / 2;
-  const wall = S.wall(x, (z0 + z1) / 2, .95, (z1 - z0) / 2 - .05), tape = new THREE.Group(); S.root.add(tape);
-  for (const z of [z0 - .12, z1 + .12]) {
-    { const hit = new THREE.Mesh(new THREE.BoxGeometry(1.8, 1.1, .7), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hit.position.set(x, deck + .55, z); hit.userData.live = true; tape.add(hit); }   // (a finger's worth round the thin tape: an invisible box to tap)
+  const { girl, uni, sfx } = S,
+    [wx, wa] = S.at([x, z0]),
+    wb = S.at([x, z1])[1],
+    mid = (wa + wb) / 2;
+  const wall = S.wall(x, (z0 + z1) / 2, 0.95, (z1 - z0) / 2 - 0.05),
+    tape = new THREE.Group();
+  S.root.add(tape);
+  for (const z of [z0 - 0.12, z1 + 0.12]) {
+    {
+      const hit = new THREE.Mesh(
+        new THREE.BoxGeometry(1.8, 1.1, 0.7),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      hit.position.set(x, deck + 0.55, z);
+      hit.userData.live = true;
+      tape.add(hit);
+    } // (a finger's worth round the thin tape: an invisible box to tap)
   }
-  const think = bubbleOver(S, 'gedachte-baby-kloof', { w: FIGS.baby.w, h: FIGS.baby.h, draw: g => FIGS.baby.draw(g, 0), frames: 1, size: .5 }, 0, 1.1);
+  const think = bubbleOver(
+    S,
+    'gedachte-baby-kloof',
+    { w: FIGS.baby.w, h: FIGS.baby.h, draw: g => FIGS.baby.draw(g, 0), frames: 1, size: 0.5 },
+    0,
+    1.1
+  );
   // (Oscar, 2026-11-30: the red and white tape across the lips was annoying, the leap far too big, and riding up to the gap
   // nothing happened. No tape now: walking or riding into the lip is enough, a tap on the gap still works; the leap is a
   // small hop over; riding, the baby leaps straight away and she stays on its back)
-  let mode = null, t = 0, from = 0, to = 0, dir = 1, crossings = 0, wishes = 0, mended = false, rode = false, nudge = 0;
-  const seat = () => (uni.spec && uni.spec.seat) || [.44, .46, .36, .12];
-  const put = (z, up, k) => {   // the baby at z, `up` above the deck; she on its back (k: how far she has climbed on)
-    const [sSide, , , sAlong] = seat(); uni.busy = true; uni.walking = false; uni.view = 'side'; uni.face = dir; uni.x = wx; uni.z = z; uni.lift = up;
-    girl.view = 'side'; girl.face = dir; girl.poseName = k > .5 ? 'ride' : 'up'; girl.x = wx + dir * sAlong * k; girl.z = z - .06; girl.lift = (sSide + up) * k + Math.sin(k * Math.PI) * .35;
+  let mode = null,
+    t = 0,
+    from = 0,
+    to = 0,
+    dir = 1,
+    crossings = 0,
+    wishes = 0,
+    mended = false,
+    rode = false,
+    nudge = 0;
+  const seat = () => (uni.spec && uni.spec.seat) || [0.44, 0.46, 0.36, 0.12];
+  const put = (z, up, k) => {
+    // the baby at z, `up` above the deck; she on its back (k: how far she has climbed on)
+    const [sSide, , , sAlong] = seat();
+    uni.busy = true;
+    uni.walking = false;
+    uni.view = 'side';
+    uni.face = dir;
+    uni.x = wx;
+    uni.z = z;
+    uni.lift = up;
+    girl.view = 'side';
+    girl.face = dir;
+    girl.poseName = k > 0.5 ? 'ride' : 'up';
+    girl.x = wx + dir * sAlong * k;
+    girl.z = z - 0.06;
+    girl.lift = (sSide + up) * k + Math.sin(k * Math.PI) * 0.35;
   };
-  const toy = { look: [wx, mid], step(dt) {
-    t += dt;
-    if (mode === 'on') { const k = Math.min(1, t / .45); put(from, 0, k); if (k >= 1) { mode = 'crouch'; t = 0; } return; }
-    if (mode === 'crouch') { const k = Math.min(1, t / .35); put(from, -.06 * Math.sin(k * Math.PI), 1); if (k >= 1) { mode = 'leap'; t = 0; sfx.neigh(); sfx.swish(2); } return; }
-    if (mode === 'leap') { const k = Math.min(1, t / .75), e = k < .5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
-      put(from + (to - from) * e, Math.sin(k * Math.PI) * .55, 1); if (k >= 1) { mode = 'land'; t = 0; sfx.thud(); S.confetti(wx, deck + .3, to, ['#f4a6c4', '#fbf5ea', '#f2c65c'], 12, S.starGeo, 2); } return; }
-    if (mode === 'land') { const k = Math.min(1, t / .3); put(to, -.07 * Math.sin(k * Math.PI), 1);
-      if (k >= 1) { crossings++; mode = null; uni.lift = 0; uni.busy = false;
-        if (rode) { girl.x = wx; girl.z = to + dir * .15; S.stopPlay(); S.remount(); return; }   // (she came riding: she rides on)
-        girl.x = wx - dir * .55; girl.z = to + dir * .15; girl.lift = 0; girl.poseName = null; girl.hopV = 2.2; sfx.hop(); S.stopPlay(); } }
-  } };
-  const go = side => { if (S.playing() || mode) return; rode = S.riding(); from = side ? wb + .7 : wa - .7; to = side ? wa - .75 : wb + .75; dir = side ? -1 : 1; mode = rode ? 'crouch' : 'on'; t = 0; S.play(toy); sfx.hop(); if (rode) put(from, 0, 1); };
+  const toy = {
+    look: [wx, mid],
+    step(dt) {
+      t += dt;
+      if (mode === 'on') {
+        const k = Math.min(1, t / 0.45);
+        put(from, 0, k);
+        if (k >= 1) {
+          mode = 'crouch';
+          t = 0;
+        }
+        return;
+      }
+      if (mode === 'crouch') {
+        const k = Math.min(1, t / 0.35);
+        put(from, -0.06 * Math.sin(k * Math.PI), 1);
+        if (k >= 1) {
+          mode = 'leap';
+          t = 0;
+          sfx.neigh();
+          sfx.swish(2);
+        }
+        return;
+      }
+      if (mode === 'leap') {
+        const k = Math.min(1, t / 0.75),
+          e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
+        put(from + (to - from) * e, Math.sin(k * Math.PI) * 0.55, 1);
+        if (k >= 1) {
+          mode = 'land';
+          t = 0;
+          sfx.thud();
+          S.confetti(wx, deck + 0.3, to, ['#f4a6c4', '#fbf5ea', '#f2c65c'], 12, S.starGeo, 2);
+        }
+        return;
+      }
+      if (mode === 'land') {
+        const k = Math.min(1, t / 0.3);
+        put(to, -0.07 * Math.sin(k * Math.PI), 1);
+        if (k >= 1) {
+          crossings++;
+          mode = null;
+          uni.lift = 0;
+          uni.busy = false;
+          if (rode) {
+            girl.x = wx;
+            girl.z = to + dir * 0.15;
+            S.stopPlay();
+            S.remount();
+            return;
+          } // (she came riding: she rides on)
+          girl.x = wx - dir * 0.55;
+          girl.z = to + dir * 0.15;
+          girl.lift = 0;
+          girl.poseName = null;
+          girl.hopV = 2.2;
+          sfx.hop();
+          S.stopPlay();
+        }
+      }
+    }
+  };
+  const go = side => {
+    if (S.playing() || mode) return;
+    rode = S.riding();
+    from = side ? wb + 0.7 : wa - 0.7;
+    to = side ? wa - 0.75 : wb + 0.75;
+    dir = side ? -1 : 1;
+    mode = rode ? 'crouch' : 'on';
+    t = 0;
+    S.play(toy);
+    sfx.hop();
+    if (rode) put(from, 0, 1);
+  };
   const tap = () => {
     if (S.playing() || mended) return;
-    const side = girl.z < mid ? 0 : 1, lip = side ? wb + .7 : wa - .7;
-    if (S.quest.stage !== 'baby' || uni.away) { wishes++; S.walkThen(wx, lip, () => { girl.face = 1; think.show(2.8, girl); }, 1.4); return; }   // (no baby yet: she thinks of who will get her over)
+    const side = girl.z < mid ? 0 : 1,
+      lip = side ? wb + 0.7 : wa - 0.7;
+    if (S.quest.stage !== 'baby' || uni.away) {
+      wishes++;
+      S.walkThen(
+        wx,
+        lip,
+        () => {
+          girl.face = 1;
+          think.show(2.8, girl);
+        },
+        1.4
+      );
+      return;
+    } // (no baby yet: she thinks of who will get her over)
     S.walkThen(wx, lip, () => go(side), 1.4);
   };
   S.tap(tape, tap);
-  return { toy, tap, mend() { mended = true; wall[2] = 0; if (planks) planks.visible = true; }, state: () => ({ crossings, wishes, wishing: think.on(), mended, busy: !!mode }), step({ dt }) { think.step(dt);
-    // walking or riding into a lip, pushing on over the gap: over she goes (before the baby, she thinks of it)
-    if (mended || mode || S.playing() || Math.abs(girl.x - wx) > .9) { nudge = 0; return; }
-    const p = S.pushing(), side = girl.z > mid ? 1 : 0, edge = side ? wb : wa, near = side ? girl.z - edge < 1.15 && girl.z > edge : edge - girl.z < 1.15 && girl.z < edge;
-    nudge = near && (side ? p[1] < -.6 : p[1] > .6) ? nudge + dt : 0;
-    if (nudge > .25) { nudge = 0; if (S.quest.stage !== 'baby' || uni.away) { if (!think.on()) { wishes++; think.show(2.8, girl); } } else go(side); } } };
+  return {
+    toy,
+    tap,
+    mend() {
+      mended = true;
+      wall[2] = 0;
+      if (planks) planks.visible = true;
+    },
+    state: () => ({ crossings, wishes, wishing: think.on(), mended, busy: !!mode }),
+    step({ dt }) {
+      think.step(dt);
+      // walking or riding into a lip, pushing on over the gap: over she goes (before the baby, she thinks of it)
+      if (mended || mode || S.playing() || Math.abs(girl.x - wx) > 0.9) {
+        nudge = 0;
+        return;
+      }
+      const p = S.pushing(),
+        side = girl.z > mid ? 1 : 0,
+        edge = side ? wb : wa,
+        near = side ? girl.z - edge < 1.15 && girl.z > edge : edge - girl.z < 1.15 && girl.z < edge;
+      nudge = near && (side ? p[1] < -0.6 : p[1] > 0.6) ? nudge + dt : 0;
+      if (nudge > 0.25) {
+        nudge = 0;
+        if (S.quest.stage !== 'baby' || uni.away) {
+          if (!think.on()) {
+            wishes++;
+            think.show(2.8, girl);
+          }
+        } else go(side);
+      }
+    }
+  };
 }

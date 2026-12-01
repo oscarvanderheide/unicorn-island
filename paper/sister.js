@@ -13,43 +13,143 @@
 // stands in the way (the stage's own way-finding, as for the girl).
 let stage = { seen: () => false, way: () => [] };
 /** paper.js: `seen(x, y, z)` is a place in the picture; `way(f, x, z)` her way there round things ([] when it is straight) */
-export function attach(o) { stage = o; }
+export function attach(o) {
+  stage = o;
+}
 export function come(S, owner, from) {
-  const z = S.zus(); if (!z) return null;
-  if (!z.out || !z.owner) {   // (from outside the picture: further out the way she comes, while that spot is still in it)
-    const g = S.girl, dx = from[0] - g.x, dz = from[1] - g.z, d = Math.hypot(dx, dz) || 1; let at = from;
-    for (let k = 0; k <= 12 && stage.seen(at[0], (S.heightAt(at[0], at[1]) ?? 0) + .5, at[1]); k++) { const q = [from[0] + dx / d * k, from[1] + dz / d * k]; if (S.heightAt(q[0], q[1]) !== null) at = q; }
-    z.x = at[0]; z.z = at[1]; z.y = S.heightAt(at[0], at[1]) ?? 0; z.way = null; }
-  z.out = true; z.owner = owner; z.ownerSet = S.where(); z.leave = null; z.onTap = null;
-  z.asleep = false; z.dozing = false; z.poseName = null; z.lift = 0; z.lean = 0; z.floatY = undefined; z.walking = false;
+  const z = S.zus();
+  if (!z) return null;
+  if (!z.out || !z.owner) {
+    // (from outside the picture: further out the way she comes, while that spot is still in it)
+    const g = S.girl,
+      dx = from[0] - g.x,
+      dz = from[1] - g.z,
+      d = Math.hypot(dx, dz) || 1;
+    let at = from;
+    for (let k = 0; k <= 12 && stage.seen(at[0], (S.heightAt(at[0], at[1]) ?? 0) + 0.5, at[1]); k++) {
+      const q = [from[0] + (dx / d) * k, from[1] + (dz / d) * k];
+      if (S.heightAt(q[0], q[1]) !== null) at = q;
+    }
+    z.x = at[0];
+    z.z = at[1];
+    z.y = S.heightAt(at[0], at[1]) ?? 0;
+    z.way = null;
+  }
+  z.out = true;
+  z.owner = owner;
+  z.ownerSet = S.where();
+  z.leave = null;
+  z.onTap = null;
+  z.asleep = false;
+  z.dozing = false;
+  z.poseName = null;
+  z.lift = 0;
+  z.lean = 0;
+  z.floatY = undefined;
+  z.walking = false;
   return z;
 }
-export function mine(S, owner) { const z = S.zus(); return !!z && z.out && z.owner === owner && !z.leave; }
+export function mine(S, owner) {
+  const z = S.zus();
+  return !!z && z.out && z.owner === owner && !z.leave;
+}
 export function run(z, tx, tz, dt, v = 2.6) {
   // round what stands in the way: the way is worked out once per goal, and she runs it point by point
-  if (!z.way || z.way.goal[0] !== tx || z.way.goal[1] !== tz) z.way = { goal: [tx, tz], pts: [...stage.way(z, tx, tz), [tx, tz]] };
-  while (z.way.pts.length > 1 && Math.hypot(z.way.pts[0][0] - z.x, z.way.pts[0][1] - z.z) < .15) z.way.pts.shift();
+  if (!z.way || z.way.goal[0] !== tx || z.way.goal[1] !== tz)
+    z.way = { goal: [tx, tz], pts: [...stage.way(z, tx, tz), [tx, tz]] };
+  while (z.way.pts.length > 1 && Math.hypot(z.way.pts[0][0] - z.x, z.way.pts[0][1] - z.z) < 0.15) z.way.pts.shift();
   const [px, pz] = z.way.pts[0];
-  if (z.way.pts.length > 1) { const dx = px - z.x, dz = pz - z.z, d = Math.hypot(dx, dz), st = Math.min(d, v * dt); z.dirX = dx / d; z.dirZ = dz / d; z.x += z.dirX * st; z.z += z.dirZ * st; z.walking = true;
-    if (Math.abs(dx) > Math.abs(dz) * .6) { z.view = 'side'; z.face = Math.sign(dx); } else z.view = dz > 0 ? 'front' : 'back'; return false; }
-  const dx = tx - z.x, dz = tz - z.z, d = Math.hypot(dx, dz);
-  if (d < .06) { z.x = tx; z.z = tz; z.walking = false; return true; }
-  const st = Math.min(d, v * dt); z.dirX = dx / d; z.dirZ = dz / d; z.x += z.dirX * st; z.z += z.dirZ * st; z.walking = true;
-  if (Math.abs(dx) > Math.abs(dz) * .6) { z.view = 'side'; z.face = Math.sign(dx); } else z.view = dz > 0 ? 'front' : 'back';
+  if (z.way.pts.length > 1) {
+    const dx = px - z.x,
+      dz = pz - z.z,
+      d = Math.hypot(dx, dz),
+      st = Math.min(d, v * dt);
+    z.dirX = dx / d;
+    z.dirZ = dz / d;
+    z.x += z.dirX * st;
+    z.z += z.dirZ * st;
+    z.walking = true;
+    if (Math.abs(dx) > Math.abs(dz) * 0.6) {
+      z.view = 'side';
+      z.face = Math.sign(dx);
+    } else z.view = dz > 0 ? 'front' : 'back';
+    return false;
+  }
+  const dx = tx - z.x,
+    dz = tz - z.z,
+    d = Math.hypot(dx, dz);
+  if (d < 0.06) {
+    z.x = tx;
+    z.z = tz;
+    z.walking = false;
+    return true;
+  }
+  const st = Math.min(d, v * dt);
+  z.dirX = dx / d;
+  z.dirZ = dz / d;
+  z.x += z.dirX * st;
+  z.z += z.dirZ * st;
+  z.walking = true;
+  if (Math.abs(dx) > Math.abs(dz) * 0.6) {
+    z.view = 'side';
+    z.face = Math.sign(dx);
+  } else z.view = dz > 0 ? 'front' : 'back';
   return false;
 }
 export function home(S, owner, dir = 1) {
-  const z = S.zus(); if (!z || z.owner !== owner || !z.out) return;
-  z.poseName = null; z.lift = 0; z.lean = 0; z.floatY = undefined;
+  const z = S.zus();
+  if (!z || z.owner !== owner || !z.out) return;
+  z.poseName = null;
+  z.lift = 0;
+  z.lean = 0;
+  z.floatY = undefined;
   // where to: the nearest spot that way (or else towards us) that is out of the picture and has ground
-  let to = null; for (const [ux, uz] of [[dir || 1, .15], [0, 1], [-(dir || 1), .15]]) { for (let k = 2; k <= 16 && !to; k++) { const x = z.x + ux * k, zz = z.z + uz * k, h = S.heightAt(x, zz); if (h !== null && !stage.seen(x, h + .5, zz)) to = [x, zz]; } if (to) break; }
-  z.leave = { to: to || [z.x + (dir || 1) * 6, z.z + .3], t: 0 }; z.way = null;
+  let to = null;
+  for (const [ux, uz] of [
+    [dir || 1, 0.15],
+    [0, 1],
+    [-(dir || 1), 0.15]
+  ]) {
+    for (let k = 2; k <= 16 && !to; k++) {
+      const x = z.x + ux * k,
+        zz = z.z + uz * k,
+        h = S.heightAt(x, zz);
+      if (h !== null && !stage.seen(x, h + 0.5, zz)) to = [x, zz];
+    }
+    if (to) break;
+  }
+  z.leave = { to: to || [z.x + (dir || 1) * 6, z.z + 0.3], t: 0 };
+  z.way = null;
 }
 export function tick(z, here, dt) {
   if (!z || !z.owner) return;
-  if (!z.out) { z.owner = null; z.leave = null; z.onTap = null; return; }
-  if (here !== z.ownerSet) { z.out = false; z.owner = null; z.leave = null; z.onTap = null; z.walking = false; return; }   // (she is gone from here: home to bed at once)
-  const q = z.leave; if (!q) return;
-  q.t += dt; const there = run(z, q.to[0], q.to[1], dt, 3.0);
-  if ((q.t > .5 && !stage.seen(z.x, (z.y || 0) + .5, z.z) && !stage.seen(z.x, (z.y || 0) + z.H, z.z)) || there || q.t > 6) { z.out = false; z.owner = null; z.leave = null; z.onTap = null; z.walking = false; }   // (out of the picture: in bed)
+  if (!z.out) {
+    z.owner = null;
+    z.leave = null;
+    z.onTap = null;
+    return;
+  }
+  if (here !== z.ownerSet) {
+    z.out = false;
+    z.owner = null;
+    z.leave = null;
+    z.onTap = null;
+    z.walking = false;
+    return;
+  } // (she is gone from here: home to bed at once)
+  const q = z.leave;
+  if (!q) return;
+  q.t += dt;
+  const there = run(z, q.to[0], q.to[1], dt, 3.0);
+  if (
+    (q.t > 0.5 && !stage.seen(z.x, (z.y || 0) + 0.5, z.z) && !stage.seen(z.x, (z.y || 0) + z.H, z.z)) ||
+    there ||
+    q.t > 6
+  ) {
+    z.out = false;
+    z.owner = null;
+    z.leave = null;
+    z.onTap = null;
+    z.walking = false;
+  } // (out of the picture: in bed)
 }

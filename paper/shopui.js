@@ -11,7 +11,20 @@ import { drawWearIcon } from './kids.js';
 import { PAPER } from './kit.js';
 
 /** the order on the shelf: the onesie first (Oscar asked for it), the dresses, then the small things */
-export const SHELF = ['onesie', 'jurkregenboog', 'jurkgeel', 'jurkblauw', 'kroon', 'strik', 'krans', 'hoed', 'ketting', 'knuffel', 'ballon', 'vleugels'];
+export const SHELF = [
+  'onesie',
+  'jurkregenboog',
+  'jurkgeel',
+  'jurkblauw',
+  'kroon',
+  'strik',
+  'krans',
+  'hoed',
+  'ketting',
+  'knuffel',
+  'ballon',
+  'vleugels'
+];
 const CSS = `
 #shopbook{position:fixed;inset:0;z-index:10;background:rgba(40,52,60,.55);display:grid;place-items:center;touch-action:none}
 .shop-sheet{position:relative;display:flex;gap:14px;align-items:stretch;padding:14px;border-radius:22px;background:#f7f1e5;box-shadow:0 6px 0 #d8ccb4,0 14px 30px rgba(0,0,0,.35);
@@ -41,7 +54,8 @@ const CSS = `
 .shop-x{position:absolute;top:-14px;right:-14px;width:46px;height:46px;border-radius:50%;border:0;background:#f3ead8;box-shadow:0 3px 0 #b9a888,0 6px 12px rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer}
 .shop-x svg{width:22px;height:22px}
 `;
-const HEART = '<svg class="shop-heart" viewBox="0 0 20 18"><path d="M10 17 2.2 9.4A4.6 4.6 0 0 1 10 3.6a4.6 4.6 0 0 1 7.8 5.8z" fill="#f58db9" stroke="#fffdf7" stroke-width="1.5"/></svg>';
+const HEART =
+  '<svg class="shop-heart" viewBox="0 0 20 18"><path d="M10 17 2.2 9.4A4.6 4.6 0 0 1 10 3.6a4.6 4.6 0 0 1 7.8 5.8z" fill="#f58db9" stroke="#fffdf7" stroke-width="1.5"/></svg>';
 const icons = {};
 const iconOf = id => icons[id] || (icons[id] = cutout(120, 120, g => drawWearIcon(g, id), PAPER, 1).toDataURL());
 let styled = false;
@@ -49,42 +63,134 @@ let styled = false;
 /** o: { kid(), worn(), owns(id), wearing(id), have(), pay(n, [sx, sy], done) -> bool, buy(id), put(id), coin (an image url), prices, sfx, keeper(how) } */
 export function openShop(o) {
   if (document.getElementById('shopbook')) return null;
-  if (!styled) { styled = true; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); }
-  const veil = document.createElement('div'); veil.id = 'shopbook'; veil.className = 'padbook'; veil.dataset.cols = 6;
-  const sheet = document.createElement('div'); sheet.className = 'shop-sheet'; veil.appendChild(sheet);
-  const mirror = document.createElement('div'); mirror.className = 'shop-mirror'; const me = new Image(); mirror.appendChild(me); sheet.appendChild(mirror);
-  const grid = document.createElement('div'); grid.className = 'shop-grid'; sheet.appendChild(grid);
-  const x = document.createElement('button'); x.className = 'shop-x'; x.setAttribute('aria-label', 'dicht');
-  x.innerHTML = '<svg viewBox="0 0 22 22"><path d="M5 5l12 12M17 5 5 17" stroke="#6b5a4a" stroke-width="3.4" stroke-linecap="round"/></svg>'; sheet.appendChild(x);
+  if (!styled) {
+    styled = true;
+    const st = document.createElement('style');
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+  const veil = document.createElement('div');
+  veil.id = 'shopbook';
+  veil.className = 'padbook';
+  veil.dataset.cols = 6;
+  const sheet = document.createElement('div');
+  sheet.className = 'shop-sheet';
+  veil.appendChild(sheet);
+  const mirror = document.createElement('div');
+  mirror.className = 'shop-mirror';
+  const me = new Image();
+  mirror.appendChild(me);
+  sheet.appendChild(mirror);
+  const grid = document.createElement('div');
+  grid.className = 'shop-grid';
+  sheet.appendChild(grid);
+  const x = document.createElement('button');
+  x.className = 'shop-x';
+  x.setAttribute('aria-label', 'dicht');
+  x.innerHTML =
+    '<svg viewBox="0 0 22 22"><path d="M5 5l12 12M17 5 5 17" stroke="#6b5a4a" stroke-width="3.4" stroke-linecap="round"/></svg>';
+  sheet.appendChild(x);
   let busy = false;
-  const drawMe = hup => { me.src = cutout(200, 276, g => drawKid(g, o.kid(), { view: 'front', wear: o.worn() }), PAPER, 1.5).toDataURL(); me.className = ''; if (hup) { void me.offsetWidth; me.className = 'hup'; } };
-  const cards = [...SHELF].sort((a, b) => o.prices[a] - o.prices[b]).map(id => {   // (the cheapest first)
-    const b = document.createElement('button'); b.className = 'shop-card padcard'; b.setAttribute('aria-label', id); b.dataset.id = id;
-    const ic = new Image(); ic.className = 'icon'; ic.src = iconOf(id); b.appendChild(ic);
-    const cost = document.createElement('div'); cost.className = 'shop-cost'; b.appendChild(cost);
-    b.onclick = () => {
-      if (busy) return;
-      if (o.owns(id)) { o.put(id); o.sfx.click(); drawMe(true); show(); return; }
-      const r = b.getBoundingClientRect();
-      if (o.pay(o.prices[id], [r.left + r.width / 2, r.top + r.height * .4], () => { busy = false; o.buy(id); o.sfx.chime(); o.keeper('wave'); drawMe(true); show(); })) { busy = true; o.keeper('dress'); show(); return; }
-      o.sfx.peep(); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
-    };
-    grid.appendChild(b); return { id, b, cost };
-  });
+  const drawMe = hup => {
+    me.src = cutout(200, 276, g => drawKid(g, o.kid(), { view: 'front', wear: o.worn() }), PAPER, 1.5).toDataURL();
+    me.className = '';
+    if (hup) {
+      void me.offsetWidth;
+      me.className = 'hup';
+    }
+  };
+  const cards = [...SHELF]
+    .sort((a, b) => o.prices[a] - o.prices[b])
+    .map(id => {
+      // (the cheapest first)
+      const b = document.createElement('button');
+      b.className = 'shop-card padcard';
+      b.setAttribute('aria-label', id);
+      b.dataset.id = id;
+      const ic = new Image();
+      ic.className = 'icon';
+      ic.src = iconOf(id);
+      b.appendChild(ic);
+      const cost = document.createElement('div');
+      cost.className = 'shop-cost';
+      b.appendChild(cost);
+      b.onclick = () => {
+        if (busy) return;
+        if (o.owns(id)) {
+          o.put(id);
+          o.sfx.click();
+          drawMe(true);
+          show();
+          return;
+        }
+        const r = b.getBoundingClientRect();
+        if (
+          o.pay(o.prices[id], [r.left + r.width / 2, r.top + r.height * 0.4], () => {
+            busy = false;
+            o.buy(id);
+            o.sfx.chime();
+            o.keeper('wave');
+            drawMe(true);
+            show();
+          })
+        ) {
+          busy = true;
+          o.keeper('dress');
+          show();
+          return;
+        }
+        o.sfx.peep();
+        b.classList.remove('no');
+        void b.offsetWidth;
+        b.classList.add('no');
+      };
+      grid.appendChild(b);
+      return { id, b, cost };
+    });
   function show() {
     const have = o.have();
     for (const { id, b, cost } of cards) {
-      const own = o.owns(id), on = own && o.wearing(id), n = o.prices[id];
-      b.classList.toggle('own', own); b.classList.toggle('on', on); b.classList.toggle('can', !own && have >= n);
+      const own = o.owns(id),
+        on = own && o.wearing(id),
+        n = o.prices[id];
+      b.classList.toggle('own', own);
+      b.classList.toggle('on', on);
+      b.classList.toggle('can', !own && have >= n);
       if (own) cost.innerHTML = HEART;
-      else { const im = new Image(); im.src = o.coin; const t = document.createElement('span'); t.textContent = n; cost.replaceChildren(im, t); cost.classList.toggle('has', have >= n); }   // the price: a coin and a number (Oscar: "the prices should also just be numbers")
+      else {
+        const im = new Image();
+        im.src = o.coin;
+        const t = document.createElement('span');
+        t.textContent = n;
+        cost.replaceChildren(im, t);
+        cost.classList.toggle('has', have >= n);
+      } // the price: a coin and a number (Oscar: "the prices should also just be numbers")
     }
   }
-  const close = () => { veil.remove(); removeEventListener('keydown', esc); o.sfx.click(); o.keeper('smile'); };
-  const esc = e => { if (e.key === 'Escape') close(); };
+  const close = () => {
+    veil.remove();
+    removeEventListener('keydown', esc);
+    o.sfx.click();
+    o.keeper('smile');
+  };
+  const esc = e => {
+    if (e.key === 'Escape') close();
+  };
   addEventListener('keydown', esc);
-  veil.addEventListener('pointerdown', e => { if (e.target === veil) close(); });
+  veil.addEventListener('pointerdown', e => {
+    if (e.target === veil) close();
+  });
   x.onclick = close;
-  drawMe(false); show(); document.body.appendChild(veil); o.sfx.chime(); o.keeper('wave');
-  return { close, refresh: () => { drawMe(false); show(); } };
+  drawMe(false);
+  show();
+  document.body.appendChild(veil);
+  o.sfx.chime();
+  o.keeper('wave');
+  return {
+    close,
+    refresh: () => {
+      drawMe(false);
+      show();
+    }
+  };
 }

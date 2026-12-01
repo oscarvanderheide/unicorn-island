@@ -18,172 +18,856 @@ import { THREE, paper, slab, card, whiteEdge, edgeMat, uvGen, paperBump, WATER_Y
 import { bubbleOver, THOUGHTS } from './bubble.js';
 import { ANIMALS2 } from './animals2.js';
 
-const m3 = (geo, col) => { const m = new THREE.Mesh(geo, paper(col)); m.castShadow = m.receiveShadow = true; return m; };
-const SPEED = 3.4, TURN = 2.4, DOCK = 2.8;
+const m3 = (geo, col) => {
+  const m = new THREE.Mesh(geo, paper(col));
+  m.castShadow = m.receiveShadow = true;
+  return m;
+};
+const SPEED = 3.4,
+  TURN = 2.4,
+  DOCK = 2.8;
 // the hull's paint: blue planks with darker seams, a cream band along the top with little pink dots, as if painted on card
-const HULL = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 160; const x = c.getContext('2d');
-  x.fillStyle = '#8fc3e0'; x.fillRect(0, 0, 512, 160);
-  x.strokeStyle = '#6ea3c4'; x.lineWidth = 3; for (const y of [62, 92, 122]) { x.beginPath(); x.moveTo(0, y); for (let i = 0; i <= 16; i++) x.lineTo(i * 32, y + Math.sin(i * 1.7 + y) * 1.2); x.stroke(); }
-  x.fillStyle = '#fbf5ea'; x.fillRect(0, 0, 512, 34); x.fillStyle = '#5f8fb0'; x.fillRect(0, 34, 512, 4);
-  x.fillStyle = '#f4a6c4'; for (let i = 0; i < 12; i++) { x.beginPath(); x.arc(22 + i * 42, 17, 5, 0, Math.PI * 2); x.fill(); }
-  x.strokeStyle = 'rgba(40,60,90,.25)'; x.lineWidth = 2; x.setLineDash([6, 7]); x.beginPath(); x.moveTo(0, 46); x.lineTo(512, 46); x.stroke();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return new THREE.MeshStandardMaterial({ map: t, roughness: .9, bumpMap: paperBump, bumpScale: .6 }); })();
+const HULL = (() => {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 160;
+  const x = c.getContext('2d');
+  x.fillStyle = '#8fc3e0';
+  x.fillRect(0, 0, 512, 160);
+  x.strokeStyle = '#6ea3c4';
+  x.lineWidth = 3;
+  for (const y of [62, 92, 122]) {
+    x.beginPath();
+    x.moveTo(0, y);
+    for (let i = 0; i <= 16; i++) x.lineTo(i * 32, y + Math.sin(i * 1.7 + y) * 1.2);
+    x.stroke();
+  }
+  x.fillStyle = '#fbf5ea';
+  x.fillRect(0, 0, 512, 34);
+  x.fillStyle = '#5f8fb0';
+  x.fillRect(0, 34, 512, 4);
+  x.fillStyle = '#f4a6c4';
+  for (let i = 0; i < 12; i++) {
+    x.beginPath();
+    x.arc(22 + i * 42, 17, 5, 0, Math.PI * 2);
+    x.fill();
+  }
+  x.strokeStyle = 'rgba(40,60,90,.25)';
+  x.lineWidth = 2;
+  x.setLineDash([6, 7]);
+  x.beginPath();
+  x.moveTo(0, 46);
+  x.lineTo(512, 46);
+  x.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return new THREE.MeshStandardMaterial({ map: t, roughness: 0.9, bumpMap: paperBump, bumpScale: 0.6 });
+})();
 /** a piece of card with a picture on both faces, stretched over its outline (the picture's top at the card's top) */
 function paintedCard(pts, t, mat, edge) {
-  const x0 = Math.min(...pts.map(p => p[0])), side = uvGen(t);
-  const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a, b))), { depth: t, bevelEnabled: false, curveSegments: 4,
-    UVGenerator: { generateTopUV: (gg, v, a, b, c2) => [a, b, c2].map(i => new THREE.Vector2((v[i * 3] - x0) / 1.2, (v[i * 3 + 1] + .18) / .62)), generateSideWallUV: side.generateSideWallUV } });
-  geo.translate(0, 0, -t / 2); const m = new THREE.Mesh(geo, [mat, edge]); m.castShadow = m.receiveShadow = true; return m;
+  const x0 = Math.min(...pts.map(p => p[0])),
+    side = uvGen(t);
+  const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a, b))), {
+    depth: t,
+    bevelEnabled: false,
+    curveSegments: 4,
+    UVGenerator: {
+      generateTopUV: (gg, v, a, b, c2) =>
+        [a, b, c2].map(i => new THREE.Vector2((v[i * 3] - x0) / 1.2, (v[i * 3 + 1] + 0.18) / 0.62)),
+      generateSideWallUV: side.generateSideWallUV
+    }
+  });
+  geo.translate(0, 0, -t / 2);
+  const m = new THREE.Mesh(geo, [mat, edge]);
+  m.castShadow = m.receiveShadow = true;
+  return m;
 }
 /** the boat's oar, cut from card and lying flat: the handle's end at +.6, the blade's middle at -.62 (the parrot drags it: parrotoar.js) */
 export function paperOar() {
-  const o = new THREE.Group(), flat = m => { m.rotation.x = -Math.PI / 2; o.add(m); return m; };
-  flat(card([[-.47, -.028], [.6, -.028], [.6, .028], [-.47, .028]], .035, paper('#c79a66'), edgeMat));
-  flat(card([[-.47, -.05], [-.8, -.085], [-.86, 0], [-.8, .085], [-.47, .05]], .03, paper('#e98f8f'), whiteEdge));
-  flat(card([[.48, -.04], [.62, -.04], [.62, .04], [.48, .04]], .045, paper('#8d6a48'), edgeMat)).position.y = .005;   // (the grip)
+  const o = new THREE.Group(),
+    flat = m => {
+      m.rotation.x = -Math.PI / 2;
+      o.add(m);
+      return m;
+    };
+  flat(
+    card(
+      [
+        [-0.47, -0.028],
+        [0.6, -0.028],
+        [0.6, 0.028],
+        [-0.47, 0.028]
+      ],
+      0.035,
+      paper('#c79a66'),
+      edgeMat
+    )
+  );
+  flat(
+    card(
+      [
+        [-0.47, -0.05],
+        [-0.8, -0.085],
+        [-0.86, 0],
+        [-0.8, 0.085],
+        [-0.47, 0.05]
+      ],
+      0.03,
+      paper('#e98f8f'),
+      whiteEdge
+    )
+  );
+  flat(
+    card(
+      [
+        [0.48, -0.04],
+        [0.62, -0.04],
+        [0.62, 0.04],
+        [0.48, 0.04]
+      ],
+      0.045,
+      paper('#8d6a48'),
+      edgeMat
+    )
+  ).position.y = 0.005; // (the grip)
   return o;
 }
-
 
 /** `ends0`: the beach's and the rainbow island's jetties in the world's measure, each { name, stand: [x, z] where she gets in
  *  and out, moor: [x, z] where the boat lies }; the other islands' come from S.shared.jetties (jetty.js), when they are built */
 export function ferry(S, ends0) {
-  const { girl, uni, sfx } = S, g = new THREE.Group(); S.world(g);
+  const { girl, uni, sfx } = S,
+    g = new THREE.Group();
+  S.world(g);
   // the boat cut from card (Oscar, 2026-11-30: "the boat would be better with a paper design"): two sides and a stern of
   // painted card with white cut edges, the bow swept up to a point, a floor, two seats, one oar (the parrot takes it)
-  { const side = (pts, x, z, ry) => { const m = paintedCard(pts, .03, HULL, whiteEdge); m.position.set(x, 0, z); m.rotation.y = ry; g.add(m); return m; };
-    const L = Math.hypot(.7, .34);
+  {
+    const side = (pts, x, z, ry) => {
+      const m = paintedCard(pts, 0.03, HULL, whiteEdge);
+      m.position.set(x, 0, z);
+      m.rotation.y = ry;
+      g.add(m);
+      return m;
+    };
+    const L = Math.hypot(0.7, 0.34);
     for (const s of [-1, 1]) {
-      side([[0, .03], [.06, -.05], [.16, -.08], [1.2, -.08], [1.2, .37], [.6, .35], [.25, .38], [0, .44]], -.9, s * .34, 0);   // (the long side, the stern a little up)
-      side([[0, -.08], [.42, -.06], [.66, .03], [L, .17], [L + .03, .42], [L - .02, .54], [.5, .42], [0, .37]], .3, s * .34, Math.atan2(s * .34, .7));   // (to the bow, swept up)
+      side(
+        [
+          [0, 0.03],
+          [0.06, -0.05],
+          [0.16, -0.08],
+          [1.2, -0.08],
+          [1.2, 0.37],
+          [0.6, 0.35],
+          [0.25, 0.38],
+          [0, 0.44]
+        ],
+        -0.9,
+        s * 0.34,
+        0
+      ); // (the long side, the stern a little up)
+      side(
+        [
+          [0, -0.08],
+          [0.42, -0.06],
+          [0.66, 0.03],
+          [L, 0.17],
+          [L + 0.03, 0.42],
+          [L - 0.02, 0.54],
+          [0.5, 0.42],
+          [0, 0.37]
+        ],
+        0.3,
+        s * 0.34,
+        Math.atan2(s * 0.34, 0.7)
+      ); // (to the bow, swept up)
     }
-    side([[0, .02], [.08, -.08], [.6, -.08], [.68, .02], [.68, .44], [.34, .4], [0, .44]], -.9, -.34, -Math.PI / 2);   // the stern
-    const top = [[-.9, -.33], [.3, -.33], [.99, 0], [.3, .33], [-.9, .33]];
-    g.add(slab(top, -.05, .03, paper('#7fb2d2'), whiteEdge));
-    g.add(slab(top.map(([x, z]) => [x * .95 + .01, z * .9]), .13, .03, paper('#e8d5b0'), whiteEdge));   // the floor inside
-    for (const px of [-.42, .2]) g.add(slab([[px - .09, -.33], [px + .09, -.33], [px + .09, .33], [px - .09, .33]], .36, .04, paper('#d9b384'), whiteEdge));   // two seats
+    side(
+      [
+        [0, 0.02],
+        [0.08, -0.08],
+        [0.6, -0.08],
+        [0.68, 0.02],
+        [0.68, 0.44],
+        [0.34, 0.4],
+        [0, 0.44]
+      ],
+      -0.9,
+      -0.34,
+      -Math.PI / 2
+    ); // the stern
+    const top = [
+      [-0.9, -0.33],
+      [0.3, -0.33],
+      [0.99, 0],
+      [0.3, 0.33],
+      [-0.9, 0.33]
+    ];
+    g.add(slab(top, -0.05, 0.03, paper('#7fb2d2'), whiteEdge));
+    g.add(
+      slab(
+        top.map(([x, z]) => [x * 0.95 + 0.01, z * 0.9]),
+        0.13,
+        0.03,
+        paper('#e8d5b0'),
+        whiteEdge
+      )
+    ); // the floor inside
+    for (const px of [-0.42, 0.2])
+      g.add(
+        slab(
+          [
+            [px - 0.09, -0.33],
+            [px + 0.09, -0.33],
+            [px + 0.09, 0.33],
+            [px - 0.09, 0.33]
+          ],
+          0.36,
+          0.04,
+          paper('#d9b384'),
+          whiteEdge
+        )
+      ); // two seats
   }
-  const oars = [{ o: paperOar(), s: 1 }]; oars[0].o.position.set(.05, .42, .3); g.add(oars[0].o);   // (one oar, on her side)
+  const oars = [{ o: paperOar(), s: 1 }];
+  oars[0].o.position.set(0.05, 0.42, 0.3);
+  g.add(oars[0].o); // (one oar, on her side)
   // a little pennant on a stick at the bow, so she can see which way it points
-  { const st = m3(new THREE.CylinderGeometry(.012, .012, .7, 5), '#8d6a48'); st.position.set(.9, .75, 0); g.add(st);
-    const fl = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(-.32, -.08), new THREE.Vector2(0, -.16)])), paper('#f4a6c4', { side: THREE.DoubleSide })); fl.position.set(.9, 1.08, 0); fl.userData.live = true; g.add(fl); g.userData.flag = fl; }
-  const think = bubbleOver(S, 'gedachte-roeispanen', THOUGHTS.roeispanen, 0, 1.1), thinkParrot = bubbleOver(S, 'gedachte-papegaai', ANIMALS2.papegaai, 0, 1.1), oarsOk = () => !!S.gear.oars && S.gear.parrotOar !== 'taken' && S.gear.parrotOar !== 'water'; /* ('water': thrown out of the boat when the candy island rose, it floats by the jetty: parrotoar.js) */ let wished = 0, oarGone = false, oarOut = 0, nearBy = false, bob = 0;   // (the parrot on the candy island has one of them: parrotoar.js)
-  let at = 0, mode = null, t = 0, from = null, to = null, crossings = 0, empty = false, wait = 0, left = false, bumps = 0, fetchTo = -1;
-  let ends = ends0; const allEnds = () => { const more = (S.shared.jetties || []).filter(j => !ends0.some(e => e.name === j.name)); if (ends.length !== ends0.length + more.length) ends = [...ends0, ...more]; return ends; };
-  const boat = { x: 0, z: 0, a: 0, v: 0 };   // where the boat is and which way it points (a: as atan2(-dz, dx), so rotation.y = a)
-  const dock = i => { const [mx, mz] = ends[i].moor, [sx, sz] = ends[i].stand; return { x: mx, z: mz, a: Math.atan2(-(mz - sz), mx - sx) }; };   // moored: its bow out to sea, ready to go (Oscar, 2026-11-30: at the beach it lay with its bow to the jetty, and had to be turned right round before she could row east)
-  const place = (x, z, a, bob) => { boat.x = x; boat.z = z; boat.a = a; g.position.set(x, WATER_Y + bob, z); g.rotation.set(0, a, Math.sin(bob * 9) * .05); };
-  { const d = dock(0); place(d.x, d.z, d.a, 0); }
-  const oarsGo = (k, time) => { for (const { o, s } of oars) { o.position.set(.05 + oarOut, .42, .3); o.rotation.set(0, s * (.2 + Math.sin(time * 4.4) * .45 * k), Math.cos(time * 4.4) * .12 * k); } };
+  {
+    const st = m3(new THREE.CylinderGeometry(0.012, 0.012, 0.7, 5), '#8d6a48');
+    st.position.set(0.9, 0.75, 0);
+    g.add(st);
+    const fl = new THREE.Mesh(
+      new THREE.ShapeGeometry(
+        new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(-0.32, -0.08), new THREE.Vector2(0, -0.16)])
+      ),
+      paper('#f4a6c4', { side: THREE.DoubleSide })
+    );
+    fl.position.set(0.9, 1.08, 0);
+    fl.userData.live = true;
+    g.add(fl);
+    g.userData.flag = fl;
+  }
+  const think = bubbleOver(S, 'gedachte-roeispanen', THOUGHTS.roeispanen, 0, 1.1),
+    thinkParrot = bubbleOver(S, 'gedachte-papegaai', ANIMALS2.papegaai, 0, 1.1),
+    oarsOk = () => !!S.gear.oars && S.gear.parrotOar !== 'taken' && S.gear.parrotOar !== 'water';
+  /* ('water': thrown out of the boat when the candy island rose, it floats by the jetty: parrotoar.js) */ let wished = 0,
+    oarGone = false,
+    oarOut = 0,
+    nearBy = false,
+    bob = 0; // (the parrot on the candy island has one of them: parrotoar.js)
+  let at = 0,
+    mode = null,
+    t = 0,
+    from = null,
+    to = null,
+    crossings = 0,
+    empty = false,
+    wait = 0,
+    left = false,
+    bumps = 0,
+    fetchTo = -1;
+  let ends = ends0;
+  const allEnds = () => {
+    const more = (S.shared.jetties || []).filter(j => !ends0.some(e => e.name === j.name));
+    if (ends.length !== ends0.length + more.length) ends = [...ends0, ...more];
+    return ends;
+  };
+  const boat = { x: 0, z: 0, a: 0, v: 0 }; // where the boat is and which way it points (a: as atan2(-dz, dx), so rotation.y = a)
+  const dock = i => {
+    const [mx, mz] = ends[i].moor,
+      [sx, sz] = ends[i].stand;
+    return { x: mx, z: mz, a: Math.atan2(-(mz - sz), mx - sx) };
+  }; // moored: its bow out to sea, ready to go (Oscar, 2026-11-30: at the beach it lay with its bow to the jetty, and had to be turned right round before she could row east)
+  const place = (x, z, a, bob) => {
+    boat.x = x;
+    boat.z = z;
+    boat.a = a;
+    g.position.set(x, WATER_Y + bob, z);
+    g.rotation.set(0, a, Math.sin(bob * 9) * 0.05);
+  };
+  {
+    const d = dock(0);
+    place(d.x, d.z, d.a, 0);
+  }
+  const oarsGo = (k, time) => {
+    for (const { o, s } of oars) {
+      o.position.set(0.05 + oarOut, 0.42, 0.3);
+      o.rotation.set(0, s * (0.2 + Math.sin(time * 4.4) * 0.45 * k), Math.cos(time * 4.4) * 0.12 * k);
+    }
+  };
   /* rowing (Oscar, 2026-11-30: "its just the oar moving but not connected at all to the character"): the oar turns in a
      rowlock on the boat's side towards us, its grip always in her hands. She rocks forward and back as she pulls, her hands
      a little up as the blade dips, so it is her pulling that sweeps the blade through the water. `k`: how hard (0 at rest:
      she just holds it) */
-  const P0 = new THREE.Vector3(), H0 = new THREE.Vector3(), U0 = new THREE.Vector3(), X1 = new THREE.Vector3(1, 0, 0); let ph = 0;
+  const P0 = new THREE.Vector3(),
+    H0 = new THREE.Vector3(),
+    U0 = new THREE.Vector3(),
+    X1 = new THREE.Vector3(1, 0, 0);
+  let ph = 0;
   const rowing = (k, dt) => {
-    ph += dt * (2.4 + 3 * k) * (k > .05 ? 1 : 0); const c = Math.cos(ph) * k, fx = Math.cos(boat.a), fz = -Math.sin(boat.a);
-    girl.x += fx * c * .09; girl.z += fz * c * .09; girl.lift += Math.max(0, Math.sin(ph)) * .05 * k; girl.lean = -c * .09 * girl.face;
-    const o = oars[0].o; if (oarOut) { oarsGo(0, 0); return; }   // (the parrot has hold of it: parrotoar.js)
-    const h = S.hand(); H0.set(h.x, h.y, h.z); g.updateMatrixWorld(true); g.worldToLocal(H0);
-    P0.set(-.02, .44, (Math.cos(boat.a) >= -.05 ? 1 : -1) * .36); U0.subVectors(H0, P0); if (U0.lengthSq() < .01) U0.set(1, .3, 0); U0.normalize();
-    o.quaternion.setFromUnitVectors(X1, U0); o.position.copy(H0).addScaledVector(U0, -.6);   // (the grip's end, at +.6 along the oar, in her hands; the shaft through the rowlock)
+    ph += dt * (2.4 + 3 * k) * (k > 0.05 ? 1 : 0);
+    const c = Math.cos(ph) * k,
+      fx = Math.cos(boat.a),
+      fz = -Math.sin(boat.a);
+    girl.x += fx * c * 0.09;
+    girl.z += fz * c * 0.09;
+    girl.lift += Math.max(0, Math.sin(ph)) * 0.05 * k;
+    girl.lean = -c * 0.09 * girl.face;
+    const o = oars[0].o;
+    if (oarOut) {
+      oarsGo(0, 0);
+      return;
+    } // (the parrot has hold of it: parrotoar.js)
+    const h = S.hand();
+    H0.set(h.x, h.y, h.z);
+    g.updateMatrixWorld(true);
+    g.worldToLocal(H0);
+    P0.set(-0.02, 0.44, (Math.cos(boat.a) >= -0.05 ? 1 : -1) * 0.36);
+    U0.subVectors(H0, P0);
+    if (U0.lengthSq() < 0.01) U0.set(1, 0.3, 0);
+    U0.normalize();
+    o.quaternion.setFromUnitVectors(X1, U0);
+    o.position.copy(H0).addScaledVector(U0, -0.6); // (the grip's end, at +.6 along the oar, in her hands; the shaft through the rowlock)
   };
-  const seat = () => {   // she sits in the middle, her unicorn behind her
-    const fx = Math.cos(boat.a), fz = -Math.sin(boat.a);
-    girl.x = boat.x + fx * .05; girl.z = boat.z + fz * .05 + .05; girl.lift = WATER_Y + .4 - girl.y; girl.poseName = 'sit'; girl.view = 'side'; if (Math.abs(fx) > .2) girl.face = Math.sign(fx);
-    if (!uni.away) { uni.busy = true; uni.x = boat.x - fx * .55; uni.z = boat.z - fz * .55; uni.lift = WATER_Y + .36 - uni.y; uni.face = girl.face; }
+  const seat = () => {
+    // she sits in the middle, her unicorn behind her
+    const fx = Math.cos(boat.a),
+      fz = -Math.sin(boat.a);
+    girl.x = boat.x + fx * 0.05;
+    girl.z = boat.z + fz * 0.05 + 0.05;
+    girl.lift = WATER_Y + 0.4 - girl.y;
+    girl.poseName = 'sit';
+    girl.view = 'side';
+    if (Math.abs(fx) > 0.2) girl.face = Math.sign(fx);
+    if (!uni.away) {
+      uni.busy = true;
+      uni.x = boat.x - fx * 0.55;
+      uni.z = boat.z - fz * 0.55;
+      uni.lift = WATER_Y + 0.36 - uni.y;
+      uni.face = girl.face;
+    }
   };
-  const SAIL = { span: 19, tall: 12, rise: .46, riseTall: .62, dof: .35, range: 4, fx: 1, fz: 1, lag: 1 }, LOW = { span: 9.5, tall: 6.5, rise: .1, riseTall: .16, ly: .5, yaw: -.85, dof: .5, range: 3, fx: 1, fz: 1, lag: 1 };   // (yaw: from the south-west, so the island stands before her)
-  let cine = null, lane = null;   // (lane: the band after the last ring, { x0, z0, ux, uz, half, shake }: voyage.js)   // (the voyage may take the camera for a while: { look, shot, rate })
+  const SAIL = { span: 19, tall: 12, rise: 0.46, riseTall: 0.62, dof: 0.35, range: 4, fx: 1, fz: 1, lag: 1 },
+    LOW = {
+      span: 9.5,
+      tall: 6.5,
+      rise: 0.1,
+      riseTall: 0.16,
+      ly: 0.5,
+      yaw: -0.85,
+      dof: 0.5,
+      range: 3,
+      fx: 1,
+      fz: 1,
+      lag: 1
+    }; // (yaw: from the south-west, so the island stands before her)
+  let cine = null,
+    lane = null; // (lane: the band after the last ring, { x0, z0, ux, uz, half, shake }: voyage.js)   // (the voyage may take the camera for a while: { look, shot, rate })
   // the island rising under the boat (voyage.js): a rumble, then the boat is thrown up into the sky; she and her unicorn fly
   // in a high arc, she onto the top of the rainbow (set-regenboog.js), it down beside it, and the boat tumbles over and comes
   // down with a splash by the island's jetty, where it lies for her (Oscar: "its ok to just have the boat at the jetty")
   let blastQ = null;
-  const remember = () => { S.gear.boat = ends[at].name; };   // (where the boat lies is kept in the save: she is never left on an island without it)
-  const toy = { look: [0, 0], shot: SAIL, rate: 1.2, steer: true, at: () => [boat.x, boat.z], step(dt, inp) {
-    t += dt;
-    if (mode === 'in') {   // she climbs in from the jetty, her unicorn hops in behind
-      const k = Math.min(1, t / .5), [sx, sz] = ends[at].stand; girl.x = sx + (boat.x - sx) * k; girl.z = sz + (boat.z + .05 - sz) * k; girl.lift = Math.sin(k * Math.PI) * .4 + (WATER_Y + .4 - girl.y) * k; girl.poseName = k > .5 ? 'sit' : null; girl.view = 'side';
-      if (!uni.away) { uni.busy = true; uni.x = girl.x - .5; uni.z = girl.z - .02; uni.lift = Math.sin(k * Math.PI) * .5 + (WATER_Y + .36 - uni.y) * k; }
-      if (k >= 1) { mode = 'sail'; t = 0; left = false; boat.v = 0; sfx.splash(); } return; }   // (from here her hands are on the oar: rowing)
-    if (mode === 'sail') {
-      // steering: turn towards where she wants to go, row faster the straighter the boat points there; let go and it drifts to a stop
-      let m = inp.move, pull = 0;
-      // in the band after the last ring (voyage.js): only onwards. Steering back is not heard, and with nothing to steer the sea carries her on, slowly
-      if (lane) { const la = Math.atan2(-lane.uz, lane.ux); let d0 = m ? Math.atan2(-m[1], m[0]) - la : 0; d0 = Math.atan2(Math.sin(d0), Math.cos(d0));
-        if (!m || Math.cos(d0) < -.2) { m = [lane.ux, lane.uz]; pull = 1; } else { const w = la + Math.max(-.6, Math.min(.6, d0)); m = [Math.cos(w), -Math.sin(w)]; } }
-      if (m) { const want = Math.atan2(-m[1], m[0]); let d = want - boat.a; d = Math.atan2(Math.sin(d), Math.cos(d)); boat.a += Math.sign(d) * Math.min(Math.abs(d), TURN * dt); boat.v += ((pull ? 1.1 : SPEED) * Math.max(.25, Math.cos(d)) - boat.v) * Math.min(1, dt * 1.6); }
-      else boat.v *= Math.exp(-dt * 1.1);
-      const fx = Math.cos(boat.a), fz = -Math.sin(boat.a); let nx = boat.x + fx * boat.v * dt, nz = boat.z + fz * boat.v * dt;
-      // (and it keeps to the band: never further to the side than `half`, never back behind where it began)
-      if (lane) { const sx = -lane.uz, sz = lane.ux, side = (nx - lane.x0) * sx + (nz - lane.z0) * sz, on = (nx - lane.x0) * lane.ux + (nz - lane.z0) * lane.uz, cs = Math.max(-lane.half, Math.min(lane.half, side)), co = Math.max(0, on);
-        nx = lane.x0 + lane.ux * co + sx * cs; nz = lane.z0 + lane.uz * co + sz * cs; }
-      // land ahead (the bow and both sides of it): it bumps and stops
-      if (boat.v > .05 && [0, .45, -.45].some(o => S.dry(nx + fx * 1.15 - fz * o, nz + fz * 1.15 + fx * o))) { if (boat.v > .8) { sfx.thud(); bumps++; S.confetti(nx + fx * 1.1, WATER_Y + .2, nz + fz * 1.1, ['#cfeaf0', '#f6efe2'], 8, undefined, 1.6); } boat.v = 0; }
-      else place(nx, nz, boat.a, Math.sin(t * 3) * .03 + (lane ? (Math.sin(t * 29) * .05 + Math.sin(t * 17) * .03) * lane.shake : 0));
-      if (Math.hypot(boat.x - ends[at].moor[0], boat.z - ends[at].moor[1]) > DOCK + 2) left = true;
-      if (boat.v > .8 && Math.floor(t * 1.6) !== Math.floor((t - dt) * 1.6)) { sfx.swish(1); S.confetti(boat.x - fx * 1.0, WATER_Y + .15, boat.z - fz * 1.0 + .2, ['#cfeaf0', '#f6efe2'], 4, undefined, 1.1); }
-      seat(); rowing(Math.min(1, boat.v / SPEED), dt); toy.look = [boat.x + fx * 2.5, boat.z + fz * 1.5];
-      // the camera: as the voyage asks (the island rising: far back), or low over the water as she comes in to a jetty far out,
-      // so the island stands tall over her (Oscar: "when we get close to the part where we can park our boat we can get the
-      // camera low again for a different sensation of scale")
-      const far = ends.findIndex(e => e.low && Math.hypot(boat.x - e.moor[0], boat.z - e.moor[1]) < 13 && (!e.open || e.open()));
-      if (cine) { toy.look = cine.look; toy.shot = cine.shot; toy.rate = cine.rate || .5; }
-      else if (far >= 0) { const [jx, jz] = ends[far].moor; toy.look = [boat.x * .4 + jx * .6, boat.z * .4 + jz * .6]; toy.shot = LOW; toy.rate = .8; }
-      else { toy.shot = SAIL; toy.rate = 1.2; }
-      // near a jetty (the other one, or back at her own once she has been out): in it glides by itself
-      for (let i = 0; i < ends.length; i++) { if (i === at && !left) continue; if (ends[i].open && !ends[i].open()) continue; if (Math.hypot(boat.x - ends[i].moor[0], boat.z - ends[i].moor[1]) < DOCK) { mode = 'dock'; t = 0; from = { ...boat }; to = dock(i); at = i; remember(); sfx.chime(); break; } }
-      return; }
-    if (mode === 'blast') { const B = blastQ; B.t += dt; const T = B.t;
-      if (T < B.wait) {   // the rumble: the water boils round the boat, it shakes
-        place(boat.x, boat.z, boat.a, Math.sin(T * 34) * .05 * T); seat(); boat.v = 0; oarsGo(0, t);
-        if (Math.floor(T * 8) !== Math.floor((T - dt) * 8)) { const a = Math.random() * 6.283, r = 1 + Math.random() * 1.5; S.confetti(boat.x + Math.cos(a) * r, WATER_Y + .1, boat.z + Math.sin(a) * r, ['#cfeaf0', '#ffffff', '#9fd3e0'], 6, undefined, 2.4); sfx.splash(); }
-        toy.look = [boat.x, boat.z]; toy.shot = { span: 15, tall: 10, rise: .3, riseTall: .45, dof: .3, range: 5, fx: 1, fz: 1, lag: 1 }; toy.rate = 1.2; return; }
-      if (!B.up) { B.up = true; B.from = { x: boat.x, z: boat.z, a: boat.a, ux: uni.x, uz: uni.z }; B.onUp(); sfx.whoosh(); S.confetti(boat.x, WATER_Y + .8, boat.z, ['#cfeaf0', '#ffffff', '#9fd3e0', '#8fc3e0'], 30, undefined, 4.2); }
-      const k = Math.min(1, (T - B.wait) / 2.8), e = k, top = 8.5, [tx, ty, tz] = B.to;   // (up high, then down onto the arch's top)
-      const gy = WATER_Y + .4 + (ty - WATER_Y - .4) * e + Math.sin(k * Math.PI) * top;
-      girl.x = B.from.x + (tx - B.from.x) * e; girl.z = B.from.z + (tz - B.from.z) * e; girl.lift = gy - girl.y; girl.view = 'side'; girl.face = tx >= B.from.x ? 1 : -1; girl.poseName = k < .8 ? 'up' : 'sit'; girl.lean = k < .8 ? -k / .8 * Math.PI * 2 * girl.face : 0;   // (a somersault on the way)
-      if (!uni.away) { const ku = Math.min(1, k * 1.02), [ux, uz] = B.uniTo, uy = WATER_Y + .36 + (B.uniY - WATER_Y - .36) * ku + Math.sin(ku * Math.PI) * (top - 1); uni.busy = true; uni.x = B.from.ux + (ux - B.from.ux) * ku; uni.z = B.from.uz + (uz - B.from.uz) * ku; uni.lift = uy - uni.y; uni.face = girl.face; uni.lean = Math.sin(k * Math.PI) * .4 * -uni.face; }
-      toy.look = [girl.x, girl.z]; toy.shot = { span: 26, tall: 18, rise: .2, riseTall: .34, ly: gy + (k < .5 ? 1.2 : .2), dof: .15, range: 10, fx: 1, fz: 1, lag: 1 }; toy.rate = 4;   // (a little ahead of her on the way up: she goes up fast)
-      if (Math.floor(T * 6) !== Math.floor((T - dt) * 6)) S.confetti(girl.x, gy + .3, girl.z, ['#fbf7ee', '#e98f8f', '#f2d86b', '#8fc3e0'], 2, S.starGeo, .8);
-      { const kb = Math.min(1, k / .85), d = dock(B.at), by = Math.sin(kb * Math.PI) * (top + 1.5);   // the boat: tumbling over in the air, down by the island's jetty
-        boat.x = B.from.x + (d.x - B.from.x) * kb; boat.z = B.from.z + (d.z - B.from.z) * kb; g.position.set(boat.x, WATER_Y + by, boat.z); g.rotation.set(kb < 1 ? kb * Math.PI * 2 : 0, B.from.a + (d.a - B.from.a) * kb, kb < 1 ? kb * Math.PI * 1.3 : 0); oarsGo(kb < 1 ? 1 : 0, T * 3);
-        if (kb >= 1 && !B.splashed) { B.splashed = true; at = B.at; remember(); place(d.x, d.z, d.a, 0); sfx.splash(); if (!S.gear.sawMama && !S.gear.parrotOar && S.feathers.wants('papegaai')) { S.gear.parrotOar = 'water'; S.save(); } /* (its oar flew out as it tumbled: it floats off the jetty, and she cannot leave till the parrot fetches it, Oscar 2026-12-01) */ S.confetti(d.x, WATER_Y + .3, d.z, ['#cfeaf0', '#ffffff', '#9fd3e0'], 20, undefined, 3.2); } }
-      if (k >= 1) { mode = null; blastQ = null; girl.lean = 0; if (!uni.away) { uni.lift = 0; uni.lean = 0; uni.busy = false; uni.hopV = 3; } sfx.thud(); B.onLand(); }
-      return; }
-    if (mode === 'dock') {   // gliding in, and swinging round as it comes so it lies with its bow out to sea again
-      let d = to.a - from.a; d = Math.atan2(Math.sin(d), Math.cos(d)); const k = Math.min(1, t / (1.1 + Math.abs(d) * .3)), e = k * k * (3 - 2 * k);
-      place(from.x + (to.x - from.x) * e, from.z + (to.z - from.z) * e, from.a + d * e, Math.sin(t * 3) * .02); seat(); rowing((1 - k) * .6, dt); toy.look = [boat.x, boat.z];
-      if (k >= 1) { mode = 'out'; t = 0; crossings++; } return; }
-    if (mode === 'out') {   // out onto the jetty
-      const k = Math.min(1, t / .5), [sx, sz] = ends[at].stand; girl.x = boat.x + (sx - boat.x) * k; girl.z = boat.z + (sz - boat.z) * k; girl.lift = (WATER_Y + .4 - girl.y) * (1 - k) + Math.sin(k * Math.PI) * .4; girl.poseName = null;
-      if (!uni.away) { uni.x = girl.x - .8; uni.z = girl.z + .2; uni.lift = (WATER_Y + .36 - uni.y) * (1 - k) + Math.sin(k * Math.PI) * .5; }
-      if (k >= 1) { mode = null; girl.lift = 0; girl.lean = 0; uni.lift = 0; oarsGo(0, 0); S.stopPlay(); sfx.hop(); } }
-  } };
-  const board = () => { if (S.playing() || mode || empty) return; const [sx, sz] = ends[at].stand; if (!oarsOk()) { S.walkThen(sx, sz, () => { wished++; girl.face = Math.sign(boat.x - girl.x) || 1; (S.gear.parrotOar === 'taken' ? thinkParrot : think).show(3, girl); sfx.rustle(); }, .9); return; } S.walkThen(sx, sz, () => { if (S.playing() || mode) return; mode = 'in'; t = 0; toy.look = [boat.x, boat.z]; S.play(toy); sfx.hop(); }, .9); };
-  S.tap(g, () => { if (!mode && !empty && Math.hypot(girl.x - ends[at].stand[0], girl.z - ends[at].stand[1]) < 10) board(); }, 'boot');
-  const outOf = i => { const [mx, mz] = ends[i].moor, [sx, sz] = ends[i].stand, l = Math.hypot(mx - sx, mz - sz) || 1; return [(mx - sx) / l, (mz - sz) / l]; };   // (from that jetty out to sea)
-  const oarAt = () => { const o = oars[0].o, w = p => { const v = o.localToWorld(new THREE.Vector3(p, 0, 0)); return [v.x, v.y, v.z]; }; return { handle: w(.6), blade: w(-.62) }; };
-  return { toy, oarAt, bump: () => { bob = 1; }, oarGone: b => { oarGone = b; }, oarOut: d => { oarOut = d; }, goTo: (x, z) => { boat.x = x; boat.z = z; }, cine: o => { cine = o; }, lane: o => { lane = o; }, blast: o => { if (mode !== 'sail') return false; allEnds(); cine = null; lane = null; mode = 'blast'; blastQ = { t: 0, up: false, wait: 1.5, at: Math.max(0, ends.findIndex(e => e.name === 'regenboog')), ...o }; sfx.whoosh(); return true; },
-    state: () => ({ oars: oarsOk(), wished, wishing: think.on(), at, lies: ends[at].name, mode, lane: !!lane, crossings, empty, bumps, cine: !!cine, stands: ends.map(e => e.stand), moors: ends.map(e => e.moor), names: ends.map(e => e.name), boat: [boat.x, boat.z], v: boat.v }), boat, step({ dt, time }) {
-    allEnds(); think.step(dt); thinkParrot.step(dt);
-    // coming near the boat without its oar, she sees it is missing by herself (Oscar, 2026-11-30: "when getting near the boat,
-    // we should see a thinking cloud with the missing oar"): once each time she comes up to it
-    { const d = Math.hypot(girl.x - boat.x, girl.z - boat.z), quiet = !S.playing() && !mode && !empty;
-      if (d > 4.5) nearBy = false; else if (d < 2.6 && !nearBy && quiet && !oarsOk()) { nearBy = true; wished++; girl.face = Math.sign(boat.x - girl.x) || 1; (S.gear.parrotOar === 'taken' ? thinkParrot : think).show(3.4, girl); sfx.rustle(); } } for (const { o, s } of oars) { o.visible = !!S.gear.oars && !(s > 0 && (oarGone || S.gear.parrotOar === 'taken' || S.gear.parrotOar === 'water')); if (s > 0 && mode !== 'sail' && mode !== 'dock') o.position.x = .05 + oarOut; }   // (rowing, rowing() puts it in her hands)
-    // where the save says it lies (and back at the beach in a new story round, paper.js goHome)
-    if (!mode && !empty) { const i = ends.findIndex(e => e.name === (S.gear.boat || 'strand')); if (i >= 0 && i !== at && (!ends[i].open || ends[i].open())) at = i; }
-    bob = Math.max(0, bob - dt * 1.3);
-    if (!mode && !empty) { const d = dock(at); place(d.x, d.z, d.a, Math.sin(time * 1.6) * .025 - Math.sin(bob * 14) * .07 * bob);
-      // she waits at the end of another jetty: the boat rows off out to sea, and comes in to fetch her there
-      const j = !oarsOk() ? -1 : ends.findIndex((e, i) => i !== at && (!e.open || e.open()) && Math.hypot(girl.x - e.stand[0], girl.z - e.stand[1]) < 1.2);
-      wait = j >= 0 && !S.playing() ? wait + dt : 0; if (j >= 0 && wait > .8) { empty = true; t = 0; fetchTo = j; const [ox, oz] = outOf(at); from = dock(at); to = { x: from.x + ox * 9, z: from.z + oz * 9 }; sfx.swish(1); } }
-    else if (empty) { t += dt; const T = Math.hypot(to.x - from.x, to.z - from.z) / 4.5, k = Math.min(1, t / T), e = k * k * (3 - 2 * k), x = from.x + (to.x - from.x) * e, z = from.z + (to.z - from.z) * e;
-      let a = Math.atan2(-(to.z - from.z), to.x - from.x); if (to.a !== undefined && k > .6) { let d = to.a - a; d = Math.atan2(Math.sin(d), Math.cos(d)); const q = (k - .6) / .4; a += d * q * q * (3 - 2 * q); }   // (coming in to her jetty it swings round, to lie bow out)
-      place(x, z, a, Math.sin(t * 3) * .03); oarsGo(1, t);
-      if (k >= 1) { if (fetchTo >= 0) { const [ox, oz] = outOf(fetchTo), d = dock(fetchTo); from = { x: d.x + ox * 10, z: d.z + oz * 10 }; to = d; t = 0; at = fetchTo; fetchTo = -1; remember(); }   // (out of sight, then in from the open sea to her jetty)
-        else empty = false; } }
-    const fl = g.userData.flag; fl.rotation.y = Math.sin(time * 3) * .4 + (mode === 'sail' ? Math.PI * .1 * Math.min(1, boat.v) : 0);
-  } };
+  const remember = () => {
+    S.gear.boat = ends[at].name;
+  }; // (where the boat lies is kept in the save: she is never left on an island without it)
+  const toy = {
+    look: [0, 0],
+    shot: SAIL,
+    rate: 1.2,
+    steer: true,
+    at: () => [boat.x, boat.z],
+    step(dt, inp) {
+      t += dt;
+      if (mode === 'in') {
+        // she climbs in from the jetty, her unicorn hops in behind
+        const k = Math.min(1, t / 0.5),
+          [sx, sz] = ends[at].stand;
+        girl.x = sx + (boat.x - sx) * k;
+        girl.z = sz + (boat.z + 0.05 - sz) * k;
+        girl.lift = Math.sin(k * Math.PI) * 0.4 + (WATER_Y + 0.4 - girl.y) * k;
+        girl.poseName = k > 0.5 ? 'sit' : null;
+        girl.view = 'side';
+        if (!uni.away) {
+          uni.busy = true;
+          uni.x = girl.x - 0.5;
+          uni.z = girl.z - 0.02;
+          uni.lift = Math.sin(k * Math.PI) * 0.5 + (WATER_Y + 0.36 - uni.y) * k;
+        }
+        if (k >= 1) {
+          mode = 'sail';
+          t = 0;
+          left = false;
+          boat.v = 0;
+          sfx.splash();
+        }
+        return;
+      } // (from here her hands are on the oar: rowing)
+      if (mode === 'sail') {
+        // steering: turn towards where she wants to go, row faster the straighter the boat points there; let go and it drifts to a stop
+        let m = inp.move,
+          pull = 0;
+        // in the band after the last ring (voyage.js): only onwards. Steering back is not heard, and with nothing to steer the sea carries her on, slowly
+        if (lane) {
+          const la = Math.atan2(-lane.uz, lane.ux);
+          let d0 = m ? Math.atan2(-m[1], m[0]) - la : 0;
+          d0 = Math.atan2(Math.sin(d0), Math.cos(d0));
+          if (!m || Math.cos(d0) < -0.2) {
+            m = [lane.ux, lane.uz];
+            pull = 1;
+          } else {
+            const w = la + Math.max(-0.6, Math.min(0.6, d0));
+            m = [Math.cos(w), -Math.sin(w)];
+          }
+        }
+        if (m) {
+          const want = Math.atan2(-m[1], m[0]);
+          let d = want - boat.a;
+          d = Math.atan2(Math.sin(d), Math.cos(d));
+          boat.a += Math.sign(d) * Math.min(Math.abs(d), TURN * dt);
+          boat.v += ((pull ? 1.1 : SPEED) * Math.max(0.25, Math.cos(d)) - boat.v) * Math.min(1, dt * 1.6);
+        } else boat.v *= Math.exp(-dt * 1.1);
+        const fx = Math.cos(boat.a),
+          fz = -Math.sin(boat.a);
+        let nx = boat.x + fx * boat.v * dt,
+          nz = boat.z + fz * boat.v * dt;
+        // (and it keeps to the band: never further to the side than `half`, never back behind where it began)
+        if (lane) {
+          const sx = -lane.uz,
+            sz = lane.ux,
+            side = (nx - lane.x0) * sx + (nz - lane.z0) * sz,
+            on = (nx - lane.x0) * lane.ux + (nz - lane.z0) * lane.uz,
+            cs = Math.max(-lane.half, Math.min(lane.half, side)),
+            co = Math.max(0, on);
+          nx = lane.x0 + lane.ux * co + sx * cs;
+          nz = lane.z0 + lane.uz * co + sz * cs;
+        }
+        // land ahead (the bow and both sides of it): it bumps and stops
+        if (boat.v > 0.05 && [0, 0.45, -0.45].some(o => S.dry(nx + fx * 1.15 - fz * o, nz + fz * 1.15 + fx * o))) {
+          if (boat.v > 0.8) {
+            sfx.thud();
+            bumps++;
+            S.confetti(nx + fx * 1.1, WATER_Y + 0.2, nz + fz * 1.1, ['#cfeaf0', '#f6efe2'], 8, undefined, 1.6);
+          }
+          boat.v = 0;
+        } else
+          place(
+            nx,
+            nz,
+            boat.a,
+            Math.sin(t * 3) * 0.03 + (lane ? (Math.sin(t * 29) * 0.05 + Math.sin(t * 17) * 0.03) * lane.shake : 0)
+          );
+        if (Math.hypot(boat.x - ends[at].moor[0], boat.z - ends[at].moor[1]) > DOCK + 2) left = true;
+        if (boat.v > 0.8 && Math.floor(t * 1.6) !== Math.floor((t - dt) * 1.6)) {
+          sfx.swish(1);
+          S.confetti(
+            boat.x - fx * 1.0,
+            WATER_Y + 0.15,
+            boat.z - fz * 1.0 + 0.2,
+            ['#cfeaf0', '#f6efe2'],
+            4,
+            undefined,
+            1.1
+          );
+        }
+        seat();
+        rowing(Math.min(1, boat.v / SPEED), dt);
+        toy.look = [boat.x + fx * 2.5, boat.z + fz * 1.5];
+        // the camera: as the voyage asks (the island rising: far back), or low over the water as she comes in to a jetty far out,
+        // so the island stands tall over her (Oscar: "when we get close to the part where we can park our boat we can get the
+        // camera low again for a different sensation of scale")
+        const far = ends.findIndex(
+          e => e.low && Math.hypot(boat.x - e.moor[0], boat.z - e.moor[1]) < 13 && (!e.open || e.open())
+        );
+        if (cine) {
+          toy.look = cine.look;
+          toy.shot = cine.shot;
+          toy.rate = cine.rate || 0.5;
+        } else if (far >= 0) {
+          const [jx, jz] = ends[far].moor;
+          toy.look = [boat.x * 0.4 + jx * 0.6, boat.z * 0.4 + jz * 0.6];
+          toy.shot = LOW;
+          toy.rate = 0.8;
+        } else {
+          toy.shot = SAIL;
+          toy.rate = 1.2;
+        }
+        // near a jetty (the other one, or back at her own once she has been out): in it glides by itself
+        for (let i = 0; i < ends.length; i++) {
+          if (i === at && !left) continue;
+          if (ends[i].open && !ends[i].open()) continue;
+          if (Math.hypot(boat.x - ends[i].moor[0], boat.z - ends[i].moor[1]) < DOCK) {
+            mode = 'dock';
+            t = 0;
+            from = { ...boat };
+            to = dock(i);
+            at = i;
+            remember();
+            sfx.chime();
+            break;
+          }
+        }
+        return;
+      }
+      if (mode === 'blast') {
+        const B = blastQ;
+        B.t += dt;
+        const T = B.t;
+        if (T < B.wait) {
+          // the rumble: the water boils round the boat, it shakes
+          place(boat.x, boat.z, boat.a, Math.sin(T * 34) * 0.05 * T);
+          seat();
+          boat.v = 0;
+          oarsGo(0, t);
+          if (Math.floor(T * 8) !== Math.floor((T - dt) * 8)) {
+            const a = Math.random() * 6.283,
+              r = 1 + Math.random() * 1.5;
+            S.confetti(
+              boat.x + Math.cos(a) * r,
+              WATER_Y + 0.1,
+              boat.z + Math.sin(a) * r,
+              ['#cfeaf0', '#ffffff', '#9fd3e0'],
+              6,
+              undefined,
+              2.4
+            );
+            sfx.splash();
+          }
+          toy.look = [boat.x, boat.z];
+          toy.shot = { span: 15, tall: 10, rise: 0.3, riseTall: 0.45, dof: 0.3, range: 5, fx: 1, fz: 1, lag: 1 };
+          toy.rate = 1.2;
+          return;
+        }
+        if (!B.up) {
+          B.up = true;
+          B.from = { x: boat.x, z: boat.z, a: boat.a, ux: uni.x, uz: uni.z };
+          B.onUp();
+          sfx.whoosh();
+          S.confetti(boat.x, WATER_Y + 0.8, boat.z, ['#cfeaf0', '#ffffff', '#9fd3e0', '#8fc3e0'], 30, undefined, 4.2);
+        }
+        const k = Math.min(1, (T - B.wait) / 2.8),
+          e = k,
+          top = 8.5,
+          [tx, ty, tz] = B.to; // (up high, then down onto the arch's top)
+        const gy = WATER_Y + 0.4 + (ty - WATER_Y - 0.4) * e + Math.sin(k * Math.PI) * top;
+        girl.x = B.from.x + (tx - B.from.x) * e;
+        girl.z = B.from.z + (tz - B.from.z) * e;
+        girl.lift = gy - girl.y;
+        girl.view = 'side';
+        girl.face = tx >= B.from.x ? 1 : -1;
+        girl.poseName = k < 0.8 ? 'up' : 'sit';
+        girl.lean = k < 0.8 ? (-k / 0.8) * Math.PI * 2 * girl.face : 0; // (a somersault on the way)
+        if (!uni.away) {
+          const ku = Math.min(1, k * 1.02),
+            [ux, uz] = B.uniTo,
+            uy = WATER_Y + 0.36 + (B.uniY - WATER_Y - 0.36) * ku + Math.sin(ku * Math.PI) * (top - 1);
+          uni.busy = true;
+          uni.x = B.from.ux + (ux - B.from.ux) * ku;
+          uni.z = B.from.uz + (uz - B.from.uz) * ku;
+          uni.lift = uy - uni.y;
+          uni.face = girl.face;
+          uni.lean = Math.sin(k * Math.PI) * 0.4 * -uni.face;
+        }
+        toy.look = [girl.x, girl.z];
+        toy.shot = {
+          span: 26,
+          tall: 18,
+          rise: 0.2,
+          riseTall: 0.34,
+          ly: gy + (k < 0.5 ? 1.2 : 0.2),
+          dof: 0.15,
+          range: 10,
+          fx: 1,
+          fz: 1,
+          lag: 1
+        };
+        toy.rate = 4; // (a little ahead of her on the way up: she goes up fast)
+        if (Math.floor(T * 6) !== Math.floor((T - dt) * 6))
+          S.confetti(girl.x, gy + 0.3, girl.z, ['#fbf7ee', '#e98f8f', '#f2d86b', '#8fc3e0'], 2, S.starGeo, 0.8);
+        {
+          const kb = Math.min(1, k / 0.85),
+            d = dock(B.at),
+            by = Math.sin(kb * Math.PI) * (top + 1.5); // the boat: tumbling over in the air, down by the island's jetty
+          boat.x = B.from.x + (d.x - B.from.x) * kb;
+          boat.z = B.from.z + (d.z - B.from.z) * kb;
+          g.position.set(boat.x, WATER_Y + by, boat.z);
+          g.rotation.set(
+            kb < 1 ? kb * Math.PI * 2 : 0,
+            B.from.a + (d.a - B.from.a) * kb,
+            kb < 1 ? kb * Math.PI * 1.3 : 0
+          );
+          oarsGo(kb < 1 ? 1 : 0, T * 3);
+          if (kb >= 1 && !B.splashed) {
+            B.splashed = true;
+            at = B.at;
+            remember();
+            place(d.x, d.z, d.a, 0);
+            sfx.splash();
+            if (!S.gear.sawMama && !S.gear.parrotOar && S.feathers.wants('papegaai')) {
+              S.gear.parrotOar = 'water';
+              S.save();
+            }
+            /* (its oar flew out as it tumbled: it floats off the jetty, and she cannot leave till the parrot fetches it, Oscar 2026-12-01) */ S.confetti(
+              d.x,
+              WATER_Y + 0.3,
+              d.z,
+              ['#cfeaf0', '#ffffff', '#9fd3e0'],
+              20,
+              undefined,
+              3.2
+            );
+          }
+        }
+        if (k >= 1) {
+          mode = null;
+          blastQ = null;
+          girl.lean = 0;
+          if (!uni.away) {
+            uni.lift = 0;
+            uni.lean = 0;
+            uni.busy = false;
+            uni.hopV = 3;
+          }
+          sfx.thud();
+          B.onLand();
+        }
+        return;
+      }
+      if (mode === 'dock') {
+        // gliding in, and swinging round as it comes so it lies with its bow out to sea again
+        let d = to.a - from.a;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        const k = Math.min(1, t / (1.1 + Math.abs(d) * 0.3)),
+          e = k * k * (3 - 2 * k);
+        place(from.x + (to.x - from.x) * e, from.z + (to.z - from.z) * e, from.a + d * e, Math.sin(t * 3) * 0.02);
+        seat();
+        rowing((1 - k) * 0.6, dt);
+        toy.look = [boat.x, boat.z];
+        if (k >= 1) {
+          mode = 'out';
+          t = 0;
+          crossings++;
+        }
+        return;
+      }
+      if (mode === 'out') {
+        // out onto the jetty
+        const k = Math.min(1, t / 0.5),
+          [sx, sz] = ends[at].stand;
+        girl.x = boat.x + (sx - boat.x) * k;
+        girl.z = boat.z + (sz - boat.z) * k;
+        girl.lift = (WATER_Y + 0.4 - girl.y) * (1 - k) + Math.sin(k * Math.PI) * 0.4;
+        girl.poseName = null;
+        if (!uni.away) {
+          uni.x = girl.x - 0.8;
+          uni.z = girl.z + 0.2;
+          uni.lift = (WATER_Y + 0.36 - uni.y) * (1 - k) + Math.sin(k * Math.PI) * 0.5;
+        }
+        if (k >= 1) {
+          mode = null;
+          girl.lift = 0;
+          girl.lean = 0;
+          uni.lift = 0;
+          oarsGo(0, 0);
+          S.stopPlay();
+          sfx.hop();
+        }
+      }
+    }
+  };
+  const board = () => {
+    if (S.playing() || mode || empty) return;
+    const [sx, sz] = ends[at].stand;
+    if (!oarsOk()) {
+      S.walkThen(
+        sx,
+        sz,
+        () => {
+          wished++;
+          girl.face = Math.sign(boat.x - girl.x) || 1;
+          (S.gear.parrotOar === 'taken' ? thinkParrot : think).show(3, girl);
+          sfx.rustle();
+        },
+        0.9
+      );
+      return;
+    }
+    S.walkThen(
+      sx,
+      sz,
+      () => {
+        if (S.playing() || mode) return;
+        mode = 'in';
+        t = 0;
+        toy.look = [boat.x, boat.z];
+        S.play(toy);
+        sfx.hop();
+      },
+      0.9
+    );
+  };
+  S.tap(
+    g,
+    () => {
+      if (!mode && !empty && Math.hypot(girl.x - ends[at].stand[0], girl.z - ends[at].stand[1]) < 10) board();
+    },
+    'boot'
+  );
+  const outOf = i => {
+    const [mx, mz] = ends[i].moor,
+      [sx, sz] = ends[i].stand,
+      l = Math.hypot(mx - sx, mz - sz) || 1;
+    return [(mx - sx) / l, (mz - sz) / l];
+  }; // (from that jetty out to sea)
+  const oarAt = () => {
+    const o = oars[0].o,
+      w = p => {
+        const v = o.localToWorld(new THREE.Vector3(p, 0, 0));
+        return [v.x, v.y, v.z];
+      };
+    return { handle: w(0.6), blade: w(-0.62) };
+  };
+  return {
+    toy,
+    oarAt,
+    bump: () => {
+      bob = 1;
+    },
+    oarGone: b => {
+      oarGone = b;
+    },
+    oarOut: d => {
+      oarOut = d;
+    },
+    goTo: (x, z) => {
+      boat.x = x;
+      boat.z = z;
+    },
+    cine: o => {
+      cine = o;
+    },
+    lane: o => {
+      lane = o;
+    },
+    blast: o => {
+      if (mode !== 'sail') return false;
+      allEnds();
+      cine = null;
+      lane = null;
+      mode = 'blast';
+      blastQ = {
+        t: 0,
+        up: false,
+        wait: 1.5,
+        at: Math.max(
+          0,
+          ends.findIndex(e => e.name === 'regenboog')
+        ),
+        ...o
+      };
+      sfx.whoosh();
+      return true;
+    },
+    state: () => ({
+      oars: oarsOk(),
+      wished,
+      wishing: think.on(),
+      at,
+      lies: ends[at].name,
+      mode,
+      lane: !!lane,
+      crossings,
+      empty,
+      bumps,
+      cine: !!cine,
+      stands: ends.map(e => e.stand),
+      moors: ends.map(e => e.moor),
+      names: ends.map(e => e.name),
+      boat: [boat.x, boat.z],
+      v: boat.v
+    }),
+    boat,
+    step({ dt, time }) {
+      allEnds();
+      think.step(dt);
+      thinkParrot.step(dt);
+      // coming near the boat without its oar, she sees it is missing by herself (Oscar, 2026-11-30: "when getting near the boat,
+      // we should see a thinking cloud with the missing oar"): once each time she comes up to it
+      {
+        const d = Math.hypot(girl.x - boat.x, girl.z - boat.z),
+          quiet = !S.playing() && !mode && !empty;
+        if (d > 4.5) nearBy = false;
+        else if (d < 2.6 && !nearBy && quiet && !oarsOk()) {
+          nearBy = true;
+          wished++;
+          girl.face = Math.sign(boat.x - girl.x) || 1;
+          (S.gear.parrotOar === 'taken' ? thinkParrot : think).show(3.4, girl);
+          sfx.rustle();
+        }
+      }
+      for (const { o, s } of oars) {
+        o.visible =
+          !!S.gear.oars && !(s > 0 && (oarGone || S.gear.parrotOar === 'taken' || S.gear.parrotOar === 'water'));
+        if (s > 0 && mode !== 'sail' && mode !== 'dock') o.position.x = 0.05 + oarOut;
+      } // (rowing, rowing() puts it in her hands)
+      // where the save says it lies (and back at the beach in a new story round, paper.js goHome)
+      if (!mode && !empty) {
+        const i = ends.findIndex(e => e.name === (S.gear.boat || 'strand'));
+        if (i >= 0 && i !== at && (!ends[i].open || ends[i].open())) at = i;
+      }
+      bob = Math.max(0, bob - dt * 1.3);
+      if (!mode && !empty) {
+        const d = dock(at);
+        place(d.x, d.z, d.a, Math.sin(time * 1.6) * 0.025 - Math.sin(bob * 14) * 0.07 * bob);
+        // she waits at the end of another jetty: the boat rows off out to sea, and comes in to fetch her there
+        const j = !oarsOk()
+          ? -1
+          : ends.findIndex(
+              (e, i) => i !== at && (!e.open || e.open()) && Math.hypot(girl.x - e.stand[0], girl.z - e.stand[1]) < 1.2
+            );
+        wait = j >= 0 && !S.playing() ? wait + dt : 0;
+        if (j >= 0 && wait > 0.8) {
+          empty = true;
+          t = 0;
+          fetchTo = j;
+          const [ox, oz] = outOf(at);
+          from = dock(at);
+          to = { x: from.x + ox * 9, z: from.z + oz * 9 };
+          sfx.swish(1);
+        }
+      } else if (empty) {
+        t += dt;
+        const T = Math.hypot(to.x - from.x, to.z - from.z) / 4.5,
+          k = Math.min(1, t / T),
+          e = k * k * (3 - 2 * k),
+          x = from.x + (to.x - from.x) * e,
+          z = from.z + (to.z - from.z) * e;
+        let a = Math.atan2(-(to.z - from.z), to.x - from.x);
+        if (to.a !== undefined && k > 0.6) {
+          let d = to.a - a;
+          d = Math.atan2(Math.sin(d), Math.cos(d));
+          const q = (k - 0.6) / 0.4;
+          a += d * q * q * (3 - 2 * q);
+        } // (coming in to her jetty it swings round, to lie bow out)
+        place(x, z, a, Math.sin(t * 3) * 0.03);
+        oarsGo(1, t);
+        if (k >= 1) {
+          if (fetchTo >= 0) {
+            const [ox, oz] = outOf(fetchTo),
+              d = dock(fetchTo);
+            from = { x: d.x + ox * 10, z: d.z + oz * 10 };
+            to = d;
+            t = 0;
+            at = fetchTo;
+            fetchTo = -1;
+            remember();
+          } // (out of sight, then in from the open sea to her jetty)
+          else empty = false;
+        }
+      }
+      const fl = g.userData.flag;
+      fl.rotation.y = Math.sin(time * 3) * 0.4 + (mode === 'sail' ? Math.PI * 0.1 * Math.min(1, boat.v) : 0);
+    }
+  };
 }

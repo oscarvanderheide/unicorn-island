@@ -18,136 +18,583 @@
 import { THREE, paper, card, circlePts, sunPts, whiteEdge } from './kit.js';
 import { come as sisterCome, run as sisterRun, home as sisterHome } from './sister.js';
 
-const ease = k => k * k * (3 - 2 * k), lerp = (a, b, k) => a + (b - a) * k;
+const ease = k => k * k * (3 - 2 * k),
+  lerp = (a, b, k) => a + (b - a) * k;
 
 /** x, y, z: where the nest stands (the set's measure). o.drop: how far the sun sinks (to the sea); o.after(done): what comes
  *  after the hatching and the hug (the stars on the mountain), calling done() when it is over */
 export function nest(S, x, y, z, o = {}) {
-  const { girl, sfx } = S, g = new THREE.Group(); g.position.set(x, y, z); S.root.add(g); const [wx, wz] = S.at([x, z]);
+  const { girl, sfx } = S,
+    g = new THREE.Group();
+  g.position.set(x, y, z);
+  S.root.add(g);
+  const [wx, wz] = S.at([x, z]);
   // the nest: a ring of twigs round a bed of hay
-  const twig = paper('#9a7350'), twig2 = paper('#b88d5f');
-  for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2, r = .42 + (i % 3) * .03, m = new THREE.Mesh(new THREE.BoxGeometry(.36, .055, .055), i % 2 ? twig : twig2);
-    m.position.set(Math.cos(a) * r, .07 + (i % 4) * .035, Math.sin(a) * r * .9); m.rotation.y = -a + Math.PI / 2 + (i % 2 ? .35 : -.3); m.rotation.z = (i % 3 - 1) * .2; m.castShadow = true; g.add(m); }
-  const hay = new THREE.Mesh(new THREE.CylinderGeometry(.4, .34, .09, 18), paper('#e8cf86')); hay.position.y = .05; g.add(hay);
+  const twig = paper('#9a7350'),
+    twig2 = paper('#b88d5f');
+  for (let i = 0; i < 22; i++) {
+    const a = (i / 22) * Math.PI * 2,
+      r = 0.42 + (i % 3) * 0.03,
+      m = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.055, 0.055), i % 2 ? twig : twig2);
+    m.position.set(Math.cos(a) * r, 0.07 + (i % 4) * 0.035, Math.sin(a) * r * 0.9);
+    m.rotation.y = -a + Math.PI / 2 + (i % 2 ? 0.35 : -0.3);
+    m.rotation.z = ((i % 3) - 1) * 0.2;
+    m.castShadow = true;
+    g.add(m);
+  }
+  const hay = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.34, 0.09, 18), paper('#e8cf86'));
+  hay.position.y = 0.05;
+  g.add(hay);
   S.glue(g);
-  S.solid({ x, z, r: .5 });
+  S.solid({ x, z, r: 0.5 });
   // its glow while it waits for the egg
-  const halo = new THREE.Mesh(new THREE.CircleGeometry(.85, 28), new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0, depthWrite: false }));
-  halo.rotation.x = -Math.PI / 2; halo.position.set(x, y + .015, z); halo.userData.live = true; S.root.add(halo);
-  const NEST_Y = y + .1;
+  const halo = new THREE.Mesh(
+    new THREE.CircleGeometry(0.85, 28),
+    new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0, depthWrite: false })
+  );
+  halo.rotation.x = -Math.PI / 2;
+  halo.position.set(x, y + 0.015, z);
+  halo.userData.live = true;
+  S.root.add(halo);
+  const NEST_Y = y + 0.1;
   // and, seen from far below, a soft column of light standing up out of it (Oscar: "its glow seen from below is the
   // invitation"): two crossed sheets of light, breathing, only while the egg is still to be brought
-  const beamCol = new THREE.Group(); beamCol.position.set(x, y, z); beamCol.userData.live = true; beamCol.visible = false; S.root.add(beamCol);
-  const colMat = new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-  for (const r of [0, Math.PI / 2]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(.7, 7), colMat); m.geometry.translate(0, 3.5, 0); m.rotation.y = r; beamCol.add(m); }
+  const beamCol = new THREE.Group();
+  beamCol.position.set(x, y, z);
+  beamCol.userData.live = true;
+  beamCol.visible = false;
+  S.root.add(beamCol);
+  const colMat = new THREE.MeshBasicMaterial({
+    color: '#fff3c4',
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  for (const r of [0, Math.PI / 2]) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 7), colMat);
+    m.geometry.translate(0, 3.5, 0);
+    m.rotation.y = r;
+    beamCol.add(m);
+  }
 
   // the sun: a paper sun with a face on its thread, close behind the hill's top; and the cloud that tucks it in
-  const so = o.sun || [1.9, 1.8, -8.6], SUN = [x + so[0], y + so[1], z + so[2]], DROP = o.drop ?? 5.6, sunG = new THREE.Group(); sunG.position.set(...SUN); sunG.userData.live = true; sunG.visible = false; sunG.scale.setScalar(1.2); S.root.add(sunG);   // (out over the water, past the land behind the hill, so it sets in the sea: a little bigger, as it is further off)
-  const body = new THREE.Group(); sunG.add(body);
-  const lit = (c, k = .5) => paper(c, { side: THREE.DoubleSide, extra: { emissive: c, emissiveIntensity: k } }), dark = paper('#7a4e33');
-  body.add(card(sunPts(.95, 14), .06, lit('#f2b94e', .55), whiteEdge));
-  { const face = card(circlePts(.62, 7, 30), .02, lit('#f7cf6a')); face.position.z = .05; body.add(face);
-    for (const s of [-1, 1]) { const c = card(circlePts(.09, 8, 12), .01, paper('#f29a7a')); c.position.set(s * .36, -.06, .07); body.add(c); } }
-  const eyesOpen = new THREE.Group(), eyesShut = new THREE.Group(), smile = new THREE.Group(), yawn = new THREE.Group(); body.add(eyesOpen, eyesShut, smile, yawn);
-  for (const s of [-1, 1]) { const e = card(circlePts(.065, 8, 14), .01, dark); e.position.set(s * .22, .12, .07); eyesOpen.add(e);
-    const a = card([[-.12, 0], [-.07, -.05], [0, -.065], [.07, -.05], [.12, 0], [.07, -.025], [0, -.035], [-.07, -.025]], .01, dark); a.position.set(s * .22, .12, .07); eyesShut.add(a); }
-  { const m = card([[-.1, 0], [0, -.07], [.1, 0], [0, -.03]], .01, dark); m.position.set(0, -.17, .07); smile.add(m);
-    const o = card(circlePts(.08, 9, 16), .01, dark); o.scale.y = 1.3; o.position.set(0, -.2, .07); yawn.add(o); }
-  const blanket = card([[-1.1, -.2], [-1.15, .2], [-.9, .45], [-.55, .4], [-.3, .62], [.1, .5], [.4, .66], [.75, .45], [1.1, .3], [1.15, -.2]], .05, lit('#fbf7ee', .25), whiteEdge);
-  blanket.position.set(0, -2.2, .16); blanket.visible = false; sunG.add(blanket);
-  { const thread = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 14, 4), paper('#efe8dc')); thread.position.y = 7.4; sunG.add(thread); }
-  const hit = new THREE.Mesh(new THREE.CircleGeometry(1.25, 12), new THREE.MeshBasicMaterial({ visible: false })); hit.position.z = .1; sunG.add(hit);
-  const face = n => { eyesOpen.visible = n < 2; eyesShut.visible = n >= 2; smile.visible = n !== 1; yawn.visible = n === 1; }; face(0);
+  const so = o.sun || [1.9, 1.8, -8.6],
+    SUN = [x + so[0], y + so[1], z + so[2]],
+    DROP = o.drop ?? 5.6,
+    sunG = new THREE.Group();
+  sunG.position.set(...SUN);
+  sunG.userData.live = true;
+  sunG.visible = false;
+  sunG.scale.setScalar(1.2);
+  S.root.add(sunG); // (out over the water, past the land behind the hill, so it sets in the sea: a little bigger, as it is further off)
+  const body = new THREE.Group();
+  sunG.add(body);
+  const lit = (c, k = 0.5) => paper(c, { side: THREE.DoubleSide, extra: { emissive: c, emissiveIntensity: k } }),
+    dark = paper('#7a4e33');
+  body.add(card(sunPts(0.95, 14), 0.06, lit('#f2b94e', 0.55), whiteEdge));
+  {
+    const face = card(circlePts(0.62, 7, 30), 0.02, lit('#f7cf6a'));
+    face.position.z = 0.05;
+    body.add(face);
+    for (const s of [-1, 1]) {
+      const c = card(circlePts(0.09, 8, 12), 0.01, paper('#f29a7a'));
+      c.position.set(s * 0.36, -0.06, 0.07);
+      body.add(c);
+    }
+  }
+  const eyesOpen = new THREE.Group(),
+    eyesShut = new THREE.Group(),
+    smile = new THREE.Group(),
+    yawn = new THREE.Group();
+  body.add(eyesOpen, eyesShut, smile, yawn);
+  for (const s of [-1, 1]) {
+    const e = card(circlePts(0.065, 8, 14), 0.01, dark);
+    e.position.set(s * 0.22, 0.12, 0.07);
+    eyesOpen.add(e);
+    const a = card(
+      [
+        [-0.12, 0],
+        [-0.07, -0.05],
+        [0, -0.065],
+        [0.07, -0.05],
+        [0.12, 0],
+        [0.07, -0.025],
+        [0, -0.035],
+        [-0.07, -0.025]
+      ],
+      0.01,
+      dark
+    );
+    a.position.set(s * 0.22, 0.12, 0.07);
+    eyesShut.add(a);
+  }
+  {
+    const m = card(
+      [
+        [-0.1, 0],
+        [0, -0.07],
+        [0.1, 0],
+        [0, -0.03]
+      ],
+      0.01,
+      dark
+    );
+    m.position.set(0, -0.17, 0.07);
+    smile.add(m);
+    const o = card(circlePts(0.08, 9, 16), 0.01, dark);
+    o.scale.y = 1.3;
+    o.position.set(0, -0.2, 0.07);
+    yawn.add(o);
+  }
+  const blanket = card(
+    [
+      [-1.1, -0.2],
+      [-1.15, 0.2],
+      [-0.9, 0.45],
+      [-0.55, 0.4],
+      [-0.3, 0.62],
+      [0.1, 0.5],
+      [0.4, 0.66],
+      [0.75, 0.45],
+      [1.1, 0.3],
+      [1.15, -0.2]
+    ],
+    0.05,
+    lit('#fbf7ee', 0.25),
+    whiteEdge
+  );
+  blanket.position.set(0, -2.2, 0.16);
+  blanket.visible = false;
+  sunG.add(blanket);
+  {
+    const thread = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 14, 4), paper('#efe8dc'));
+    thread.position.y = 7.4;
+    sunG.add(thread);
+  }
+  const hit = new THREE.Mesh(new THREE.CircleGeometry(1.25, 12), new THREE.MeshBasicMaterial({ visible: false }));
+  hit.position.z = 0.1;
+  sunG.add(hit);
+  const face = n => {
+    eyesOpen.visible = n < 2;
+    eyesShut.visible = n >= 2;
+    smile.visible = n !== 1;
+    yawn.visible = n === 1;
+  };
+  face(0);
 
   // the fireflies of the hatching, and the light that shines out of the cracks
   const flyMat = new THREE.MeshBasicMaterial({ color: '#fff3a6', transparent: true, opacity: 0, depthWrite: false });
-  const flies = Array.from({ length: 16 }, (_, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.045, 6, 5), flyMat); m.visible = false; m.userData.live = true; S.world(m); return { m, a: i / 16 * Math.PI * 2, r0: 2.2 + (i % 4) * .5, h: .2 + (i % 3) * .3, sp: .6 + (i % 5) * .12 }; });
-  const beamMat = new THREE.MeshBasicMaterial({ color: '#fff6cf', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-  const beams = new THREE.Group(); beams.userData.live = true; beams.visible = false; S.world(beams);
-  for (let i = 0; i < 7; i++) { const b = new THREE.Mesh(new THREE.PlaneGeometry(.07, 1.3), beamMat); b.geometry.translate(0, .65, 0); b.rotation.z = (i - 3) * .42; beams.add(b); }
-  const flash = new THREE.Mesh(new THREE.CircleGeometry(1.4, 28), new THREE.MeshBasicMaterial({ color: '#fffbe6', transparent: true, opacity: 0, depthWrite: false })); flash.userData.live = true; flash.visible = false; S.world(flash);
+  const flies = Array.from({ length: 16 }, (_, i) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 5), flyMat);
+    m.visible = false;
+    m.userData.live = true;
+    S.world(m);
+    return { m, a: (i / 16) * Math.PI * 2, r0: 2.2 + (i % 4) * 0.5, h: 0.2 + (i % 3) * 0.3, sp: 0.6 + (i % 5) * 0.12 };
+  });
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: '#fff6cf',
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+  const beams = new THREE.Group();
+  beams.userData.live = true;
+  beams.visible = false;
+  S.world(beams);
+  for (let i = 0; i < 7; i++) {
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 1.3), beamMat);
+    b.geometry.translate(0, 0.65, 0);
+    b.rotation.z = (i - 3) * 0.42;
+    beams.add(b);
+  }
+  const flash = new THREE.Mesh(
+    new THREE.CircleGeometry(1.4, 28),
+    new THREE.MeshBasicMaterial({ color: '#fffbe6', transparent: true, opacity: 0, depthWrite: false })
+  );
+  flash.userData.live = true;
+  flash.visible = false;
+  S.world(flash);
 
-
-  const hugOwner = {};   // (her sister, out for the hug and the stars after it)
-  let hugAt = -1; const HUG = 5.6;   // (when the hug began in the film, and how long it lasts)
-  let downAt = -1, inNest = false, sunTo = 0, sunK = 0, sunIn = 0, hatching = -1, wob = 0, taps = 0, looked = 0, hatched = 0, song = null;
+  const hugOwner = {}; // (her sister, out for the hug and the stars after it)
+  let hugAt = -1;
+  const HUG = 5.6; // (when the hug began in the film, and how long it lasts)
+  let downAt = -1,
+    inNest = false,
+    sunTo = 0,
+    sunK = 0,
+    sunIn = 0,
+    hatching = -1,
+    wob = 0,
+    taps = 0,
+    looked = 0,
+    hatched = 0,
+    song = null;
   const egg = () => S.quest.stage === 'ei';
   // the camera: close and low by the nest while it hatches
-  const watch = { cinema: true, look: [wx, wz], rate: .7, shot: { span: 6.4, tall: 4.6, rise: .22, riseTall: .32, ly: -.3, fy: 1, fx: 1, fz: 1, lag: 1, dof: 1.2, range: 1.1, yaw: 0 }, step() { } };   // (fy 1: up on the mountain the camera keeps her own height)
+  const watch = {
+    cinema: true,
+    look: [wx, wz],
+    rate: 0.7,
+    shot: {
+      span: 6.4,
+      tall: 4.6,
+      rise: 0.22,
+      riseTall: 0.32,
+      ly: -0.3,
+      fy: 1,
+      fx: 1,
+      fz: 1,
+      lag: 1,
+      dof: 1.2,
+      range: 1.1,
+      yaw: 0
+    },
+    step() {}
+  }; // (fy 1: up on the mountain the camera keeps her own height)
 
   const put = () => {
-    if (S.playing() || !egg() || inNest) { wob = 1; sfx.rustle(); return; }
-    S.walkThen(wx - .95, wz + .55, () => { if (!egg() || inNest) return; girl.face = 1; inNest = true; S.eggInNest([wx, NEST_Y, wz]); sfx.hop(); S.confetti(wx, NEST_Y + .3, wz + .1, ['#e8cf86', '#fbf5ea', '#f2c65c'], 10, S.starGeo, 1.6); S.coins.reward('nest', wx, NEST_Y + 1, wz); }, 1.1);
+    if (S.playing() || !egg() || inNest) {
+      wob = 1;
+      sfx.rustle();
+      return;
+    }
+    S.walkThen(
+      wx - 0.95,
+      wz + 0.55,
+      () => {
+        if (!egg() || inNest) return;
+        girl.face = 1;
+        inNest = true;
+        S.eggInNest([wx, NEST_Y, wz]);
+        sfx.hop();
+        S.confetti(wx, NEST_Y + 0.3, wz + 0.1, ['#e8cf86', '#fbf5ea', '#f2c65c'], 10, S.starGeo, 1.6);
+        S.coins.reward('nest', wx, NEST_Y + 1, wz);
+      },
+      1.1
+    );
   };
-  S.tap(g, put, 'nest'); S.tap(halo, put);
-  S.tap(sunG, () => {
-    if (!inNest || hatching >= 0 || sunTo >= 1 || sunIn < .9) { sunG.userData.wob = 1; sfx.peep(); return; }
-    taps++; sunTo = Math.min(1, sunTo + 1 / 3); sunG.userData.wob = 1; face(taps);
-    if (taps === 1) sfx.yawn ? sfx.yawn() : sfx.peep(); else sfx.swish(1);
-    if (sunTo >= 1) { sfx.chime(); setTimeout(() => S.night(), 2600); downAt = 0; }
-  }, 'zon');
+  S.tap(g, put, 'nest');
+  S.tap(halo, put);
+  S.tap(
+    sunG,
+    () => {
+      if (!inNest || hatching >= 0 || sunTo >= 1 || sunIn < 0.9) {
+        sunG.userData.wob = 1;
+        sfx.peep();
+        return;
+      }
+      taps++;
+      sunTo = Math.min(1, sunTo + 1 / 3);
+      sunG.userData.wob = 1;
+      face(taps);
+      if (taps === 1) sfx.yawn ? sfx.yawn() : sfx.peep();
+      else sfx.swish(1);
+      if (sunTo >= 1) {
+        sfx.chime();
+        setTimeout(() => S.night(), 2600);
+        downAt = 0;
+      }
+    },
+    'zon'
+  );
 
   return {
-    state: () => ({ inNest, sun: +sunK.toFixed(2), sunAt: (v => (sunG.getWorldPosition(v), [v.x, v.y, v.z]))(new THREE.Vector3()), nestAt: [wx, NEST_Y, wz], taps, hatching: hatching >= 0, t: +hatching.toFixed(1), looked, hatched }),
+    state: () => ({
+      inNest,
+      sun: +sunK.toFixed(2),
+      sunAt: (v => (sunG.getWorldPosition(v), [v.x, v.y, v.z]))(new THREE.Vector3()),
+      nestAt: [wx, NEST_Y, wz],
+      taps,
+      hatching: hatching >= 0,
+      t: +hatching.toFixed(1),
+      looked,
+      hatched
+    }),
     step({ dt, time }) {
-      const eve = S.eve(), waiting = egg() && !inNest, u = S.uni;
+      const eve = S.eve(),
+        waiting = egg() && !inNest,
+        u = S.uni;
       // the nest glows and sparkles while the egg is still to be brought
-      halo.material.opacity = waiting ? .22 + Math.sin(time * 2.4) * .1 : inNest && hatching < 0 ? .12 : 0;
-      beamCol.visible = waiting && !!o.beacon; colMat.opacity = .16 + Math.sin(time * 1.6) * .06;
-      if (waiting && Math.floor(time / 1.3) !== Math.floor((time - dt) / 1.3)) S.confetti(wx + (Math.random() - .5) * .5, NEST_Y + .4, wz + .1, ['#fff3c4', '#f2c65c', '#fbf5ea'], 3, S.starGeo, 1.1);
-      if (wob > 0) { wob = Math.max(0, wob - dt * 2.5); g.rotation.z = Math.sin(wob * 18) * .05 * wob; }
+      halo.material.opacity = waiting ? 0.22 + Math.sin(time * 2.4) * 0.1 : inNest && hatching < 0 ? 0.12 : 0;
+      beamCol.visible = waiting && !!o.beacon;
+      colMat.opacity = 0.16 + Math.sin(time * 1.6) * 0.06;
+      if (waiting && Math.floor(time / 1.3) !== Math.floor((time - dt) / 1.3))
+        S.confetti(
+          wx + (Math.random() - 0.5) * 0.5,
+          NEST_Y + 0.4,
+          wz + 0.1,
+          ['#fff3c4', '#f2c65c', '#fbf5ea'],
+          3,
+          S.starGeo,
+          1.1
+        );
+      if (wob > 0) {
+        wob = Math.max(0, wob - dt * 2.5);
+        g.rotation.z = Math.sin(wob * 18) * 0.05 * wob;
+      }
       // a new round (the story starts again after the flight home): the nest is empty, the sun can be put to bed again
-      if (!egg() && S.quest.stage !== 'baby' && (inNest || sunTo > 0)) { inNest = false; sunTo = sunK = 0; taps = 0; hatching = -1; face(0); blanket.visible = false; }
+      if (!egg() && S.quest.stage !== 'baby' && (inNest || sunTo > 0)) {
+        inNest = false;
+        sunTo = sunK = 0;
+        taps = 0;
+        hatching = -1;
+        face(0);
+        blanket.visible = false;
+      }
       // day came back (the sky button) before it hatched: up comes the sun again, awake, to be put to bed once more
-      if (downAt >= 0) { downAt += dt; if (downAt > 4 && eve < .3 && hatching < 0) { sunTo = 0; taps = 0; downAt = -1; face(0); blanket.visible = false; } }
+      if (downAt >= 0) {
+        downAt += dt;
+        if (downAt > 4 && eve < 0.3 && hatching < 0) {
+          sunTo = 0;
+          taps = 0;
+          downAt = -1;
+          face(0);
+          blanket.visible = false;
+        }
+      }
       // the sun: by day, with the egg in the nest, it hangs there bobbing; each tap sinks it a little; the third tucks it in and down it goes
       // (smooth: it glides at an even pace towards where the taps say, a little per tap, all the way down after the third)
-      { const want = sunTo >= 1 ? 1 : sunTo * .4, sp = sunTo >= 1 ? .28 : .35; sunK += Math.sign(want - sunK) * Math.min(Math.abs(want - sunK), dt * sp); }
-      const sunUp = inNest && hatching < 0 && (eve < .6 || sunK > .02);
-      sunIn = sunUp ? Math.min(1, sunIn + dt / 2.6) : 0;   // (when the egg goes into the nest it is lowered in from above on its thread, slowly)
-      if (sunUp && Math.hypot(girl.x - wx, girl.z - wz) < 9) S.lens({ range: 3.6 });   // (it hangs far out over the sea: the sharp part reaches out to it while it is there)
-      sunG.visible = sunUp; if (sunUp) { const [sx, sy, sz] = SUN, w = sunG.userData.wob || 0; sunG.userData.wob = Math.max(0, w - dt * 2);
-        sunG.position.set(sx, lerp(sy + 5, sy, ease(sunIn)) - DROP * ease(Math.min(1, sunK)) + Math.sin(time * 1.6) * .05, sz); body.scale.setScalar(1 + w * .08); body.rotation.z = Math.sin(w * 14) * .12 * w + Math.sin(time * 1.1) * .04;
-        if (blanket.visible) blanket.position.y = Math.min(-.05, blanket.position.y + dt * 1.6);
-        if (sunTo >= 1 && Math.floor(time * 1.5) !== Math.floor((time - dt) * 1.5)) S.confetti(sunG.position.x + S.root.position.x * 0 + (wx - x), sunG.position.y + .9, sunG.position.z + (wz - z), ['#bfd6ee', '#fbf7ee'], 1, S.starGeo, .5); }
+      {
+        const want = sunTo >= 1 ? 1 : sunTo * 0.4,
+          sp = sunTo >= 1 ? 0.28 : 0.35;
+        sunK += Math.sign(want - sunK) * Math.min(Math.abs(want - sunK), dt * sp);
+      }
+      const sunUp = inNest && hatching < 0 && (eve < 0.6 || sunK > 0.02);
+      sunIn = sunUp ? Math.min(1, sunIn + dt / 2.6) : 0; // (when the egg goes into the nest it is lowered in from above on its thread, slowly)
+      if (sunUp && Math.hypot(girl.x - wx, girl.z - wz) < 9) S.lens({ range: 3.6 }); // (it hangs far out over the sea: the sharp part reaches out to it while it is there)
+      sunG.visible = sunUp;
+      if (sunUp) {
+        const [sx, sy, sz] = SUN,
+          w = sunG.userData.wob || 0;
+        sunG.userData.wob = Math.max(0, w - dt * 2);
+        sunG.position.set(
+          sx,
+          lerp(sy + 5, sy, ease(sunIn)) - DROP * ease(Math.min(1, sunK)) + Math.sin(time * 1.6) * 0.05,
+          sz
+        );
+        body.scale.setScalar(1 + w * 0.08);
+        body.rotation.z = Math.sin(w * 14) * 0.12 * w + Math.sin(time * 1.1) * 0.04;
+        if (blanket.visible) blanket.position.y = Math.min(-0.05, blanket.position.y + dt * 1.6);
+        if (sunTo >= 1 && Math.floor(time * 1.5) !== Math.floor((time - dt) * 1.5))
+          S.confetti(
+            sunG.position.x + S.root.position.x * 0 + (wx - x),
+            sunG.position.y + 0.9,
+            sunG.position.z + (wz - z),
+            ['#bfd6ee', '#fbf7ee'],
+            1,
+            S.starGeo,
+            0.5
+          );
+      }
       // night (the sun put to bed, or the sky button), and she is near: the egg in the nest hatches
-      if (inNest && egg() && hatching < 0 && eve > .8 && !S.playing() && Math.hypot(girl.x - wx, girl.z - wz) < 7) { hatching = 0; hugAt = -1; watch.look = [wx, wz + .3]; S.play(watch); girl.face = 1; song = sfx.song ? sfx.song('twinkle', 'musicbox') : null; for (const f of flies) { f.a = Math.random() * 6.28; f.m.visible = true; } }
-      if (hatching >= 0) { const was = hatching; hatching += dt; const t = hatching;
+      if (inNest && egg() && hatching < 0 && eve > 0.8 && !S.playing() && Math.hypot(girl.x - wx, girl.z - wz) < 7) {
+        hatching = 0;
+        hugAt = -1;
+        watch.look = [wx, wz + 0.3];
+        S.play(watch);
+        girl.face = 1;
+        song = sfx.song ? sfx.song('twinkle', 'musicbox') : null;
+        for (const f of flies) {
+          f.a = Math.random() * 6.28;
+          f.m.visible = true;
+        }
+      }
+      if (hatching >= 0) {
+        const was = hatching;
+        hatching += dt;
+        const t = hatching;
         // fireflies out of the grass, drawing in to circle the nest
-        flyMat.opacity = Math.min(1, t / 1.5) * (t < 12 ? 1 : Math.max(0, 1 - (t - 12) / 1.5)) * (.75 + Math.sin(time * 6) * .25);
-        for (const f of flies) { f.a += dt * f.sp; const r = t < 12 ? lerp(f.r0, .7, ease(Math.min(1, t / 5))) : .7 + (t - 12) * 3, hy = t < 12 ? lerp(f.h, .5 + f.h, ease(Math.min(1, t / 5))) : .8 + f.h + (t - 12) * 2;
-          f.m.position.set(wx + Math.cos(f.a) * r, NEST_Y + hy + Math.sin(time * 3 + f.a) * .08, wz + Math.sin(f.a) * r * .6); f.m.visible = t < 14; }
+        flyMat.opacity =
+          Math.min(1, t / 1.5) * (t < 12 ? 1 : Math.max(0, 1 - (t - 12) / 1.5)) * (0.75 + Math.sin(time * 6) * 0.25);
+        for (const f of flies) {
+          f.a += dt * f.sp;
+          const r = t < 12 ? lerp(f.r0, 0.7, ease(Math.min(1, t / 5))) : 0.7 + (t - 12) * 3,
+            hy = t < 12 ? lerp(f.h, 0.5 + f.h, ease(Math.min(1, t / 5))) : 0.8 + f.h + (t - 12) * 2;
+          f.m.position.set(
+            wx + Math.cos(f.a) * r,
+            NEST_Y + hy + Math.sin(time * 3 + f.a) * 0.08,
+            wz + Math.sin(f.a) * r * 0.6
+          );
+          f.m.visible = t < 14;
+        }
         // the egg glows in slow beats, like a heart, brighter and brighter
-        if (t < 12) S.eggGlow(Math.min(1, .2 + t / 9) * (.65 + .35 * Math.max(0, Math.sin(t * 2.6))));
+        if (t < 12) S.eggGlow(Math.min(1, 0.2 + t / 9) * (0.65 + 0.35 * Math.max(0, Math.sin(t * 2.6))));
         girl.face = Math.sign(wx - girl.x) || 1;
-        for (const [at, v] of [[4.6, 1.2], [6.0, 1.6], [7.2, 2.2]]) if (was < at && t >= at) { S.eggHop(v); sfx.click(); }   // it rocks: once, twice, three times
-        if (was < 8.2 && t >= 8.2) { S.eggFrame(1); sfx.click(); beams.visible = true; S.confetti(wx, NEST_Y + .5, wz + .1, ['#fbf5ea', '#f2c65c'], 8, undefined, 1.4); }   // a crack, and light shines out
-        if (was < 10.2 && t >= 10.2) { S.eggFrame(2); sfx.click(); sfx.chime(); S.confetti(wx, NEST_Y + .5, wz + .1, ['#fbf5ea', '#f2c65c'], 10, undefined, 1.6); }   // the tip of a horn and two ears peep out
-        if (beams.visible) { beams.position.set(wx, NEST_Y + .45, wz + .08); beams.rotation.z = Math.sin(time * .8) * .2; const grow = t < 10.2 ? .5 : t < 12 ? .8 + (t - 10.2) * .4 : 1.6; beams.scale.setScalar(grow); beamMat.opacity = (t < 12 ? .55 : Math.max(0, .55 - (t - 12) * 1.2)) * (.8 + Math.sin(time * 9) * .2); }
-        if (was < 12 && t >= 12) { S.eggGlow(0); S.eggFrame(0); inNest = false; hatched++; S.hatch(wx, wz + .55); flash.visible = true; sfx.chime(); S.confetti(wx, NEST_Y + .8, wz + .2, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a', '#fbf5ea'], 40, S.starGeo, 3.2); }   // and bursts: the baby
-        if (flash.visible) { const k = (t - 12) / .9; flash.position.set(wx, NEST_Y + 1.0, wz + .3); flash.scale.setScalar(.4 + k * 1.5); flash.material.opacity = Math.max(0, .9 - k); if (k >= 1) flash.visible = false; }
+        for (const [at, v] of [
+          [4.6, 1.2],
+          [6.0, 1.6],
+          [7.2, 2.2]
+        ])
+          if (was < at && t >= at) {
+            S.eggHop(v);
+            sfx.click();
+          } // it rocks: once, twice, three times
+        if (was < 8.2 && t >= 8.2) {
+          S.eggFrame(1);
+          sfx.click();
+          beams.visible = true;
+          S.confetti(wx, NEST_Y + 0.5, wz + 0.1, ['#fbf5ea', '#f2c65c'], 8, undefined, 1.4);
+        } // a crack, and light shines out
+        if (was < 10.2 && t >= 10.2) {
+          S.eggFrame(2);
+          sfx.click();
+          sfx.chime();
+          S.confetti(wx, NEST_Y + 0.5, wz + 0.1, ['#fbf5ea', '#f2c65c'], 10, undefined, 1.6);
+        } // the tip of a horn and two ears peep out
+        if (beams.visible) {
+          beams.position.set(wx, NEST_Y + 0.45, wz + 0.08);
+          beams.rotation.z = Math.sin(time * 0.8) * 0.2;
+          const grow = t < 10.2 ? 0.5 : t < 12 ? 0.8 + (t - 10.2) * 0.4 : 1.6;
+          beams.scale.setScalar(grow);
+          beamMat.opacity = (t < 12 ? 0.55 : Math.max(0, 0.55 - (t - 12) * 1.2)) * (0.8 + Math.sin(time * 9) * 0.2);
+        }
+        if (was < 12 && t >= 12) {
+          S.eggGlow(0);
+          S.eggFrame(0);
+          inNest = false;
+          hatched++;
+          S.hatch(wx, wz + 0.55);
+          flash.visible = true;
+          sfx.chime();
+          S.confetti(
+            wx,
+            NEST_Y + 0.8,
+            wz + 0.2,
+            ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a', '#fbf5ea'],
+            40,
+            S.starGeo,
+            3.2
+          );
+        } // and bursts: the baby
+        if (flash.visible) {
+          const k = (t - 12) / 0.9;
+          flash.position.set(wx, NEST_Y + 1.0, wz + 0.3);
+          flash.scale.setScalar(0.4 + k * 1.5);
+          flash.material.opacity = Math.max(0, 0.9 - k);
+          if (k >= 1) flash.visible = false;
+        }
         if (t > 13 && beams.visible && beamMat.opacity <= 0) beams.visible = false;
-        if (u && t > 12.8 && t < 15) { u.busy = true; if (was < 13.2 && t >= 13.2) { u.hopV = 2.4; sfx.neigh(); } if (was < 14.2 && t >= 14.2) { u.hopV = 1.6; S.confetti(u.x, (u.y || 0) + 1, u.z, ['#f4a6c4', '#e98f8f'], 4, S.heartGeo || S.starGeo, 1.2); } }
+        if (u && t > 12.8 && t < 15) {
+          u.busy = true;
+          if (was < 13.2 && t >= 13.2) {
+            u.hopV = 2.4;
+            sfx.neigh();
+          }
+          if (was < 14.2 && t >= 14.2) {
+            u.hopV = 1.6;
+            S.confetti(u.x, (u.y || 0) + 1, u.z, ['#f4a6c4', '#e98f8f'], 4, S.heartGeo || S.starGeo, 1.2);
+          }
+        }
         // her sister is there for it (Oscar, 2026-11-30: "it takes too longer for other girl to get there and the hugging feels
         // rushed"): she sets off up the last steps as soon as it starts to hatch and stands by the nest watching with her
-        if (was < 1.0 && t >= 1.0) { const z0 = sisterCome(S, hugOwner, [wx + 4, wz + 1.5]); if (z0 && o.sisterFrom) { [z0.x, z0.z] = S.at(o.sisterFrom); z0.y = S.heightAt(z0.x, z0.z) ?? z0.y; } }
-        { const zs = S.zus(); if (t < 14.6 && zs && zs.out && zs.owner === hugOwner && sisterRun(zs, wx + 1.05, wz + .75, dt, 3.2)) { zs.face = -1; zs.view = 'side'; } }
+        if (was < 1.0 && t >= 1.0) {
+          const z0 = sisterCome(S, hugOwner, [wx + 4, wz + 1.5]);
+          if (z0 && o.sisterFrom) {
+            [z0.x, z0.z] = S.at(o.sisterFrom);
+            z0.y = S.heightAt(z0.x, z0.z) ?? z0.y;
+          }
+        }
+        {
+          const zs = S.zus();
+          if (t < 14.6 && zs && zs.out && zs.owner === hugOwner && sisterRun(zs, wx + 1.05, wz + 0.75, dt, 3.2)) {
+            zs.face = -1;
+            zs.view = 'side';
+          }
+        }
         // the girls hug their baby (Oscar, 2026-11-30: "before the constellation ... let the girls hug the cute baby unicorn"):
         // one girl each side, and only once both are there does the hug begin; it lasts, with hearts, the baby nuzzling each
         // in turn, and a quiet moment after it before the stars
-        if (u && !u.away && t > 14.6 && (hugAt < 0 || t < hugAt + HUG + 1.0)) { u.busy = true; const zs = S.zus(), L = [u.x - .5, u.z + .05], R = [u.x + .5, u.z + .05];
-          if (was < 14.6 && t >= 14.6) { watch.look = [u.x, u.z + .2]; watch.shot.span = 6.8; }
-          let inL = false; { const dx = L[0] - girl.x, dz = L[1] - girl.z, d = Math.hypot(dx, dz); if (d > .05) { const st = Math.min(d, 1.8 * dt); S.move(girl, dx / d * st, dz / d * st); girl.walking = true; } else { girl.walking = false; inL = true; } girl.face = 1; girl.view = 'side'; }
-          const sis = zs && zs.out && zs.owner === hugOwner; let inR = !sis;
-          if (sis && sisterRun(zs, R[0], R[1], dt, 3.2)) { zs.face = -1; zs.view = 'side'; inR = true; }
-          if (hugAt < 0 && ((inL && inR && t > 15.2) || t > 19.5)) { hugAt = t; sfx.giggle ? sfx.giggle() : sfx.hello(); u.hopV = 1.2; }
-          const k = hugAt < 0 ? -1 : t - hugAt, hug = k >= .2 && k < HUG; girl.poseName = hug ? 'hold' : null; if (sis) zs.poseName = hug && !zs.walking ? 'hold' : null;
-          [.5, 1.6, 2.7, 3.8, 4.9].forEach((at, i) => { if (hugAt >= 0 && was - hugAt < at && k >= at) { S.confetti(u.x + (i % 2 ? .3 : -.3), (u.y || 0) + 1.1, u.z + .1, ['#f4a6c4', '#e98f8f', '#f8c6d8'], 4, S.heartGeo || S.starGeo, 1.3); u.face = i % 2 ? 1 : -1; u.hopV = .9; } });
-          if (hugAt >= 0 && was - hugAt < 3.2 && k >= 3.2) sfx.neigh(); }
-        if (hugAt >= 0 ? was < hugAt + HUG + 1.0 && t >= hugAt + HUG + 1.0 : was < 21 && t >= 21) {   // (no baby to hug: on after a while all the same)
-          hatching = -1; looked++; girl.poseName = null; const zs = S.zus(); if (zs && zs.owner === hugOwner) zs.poseName = null; if (u) { u.lean = 0; } sunTo = sunK = 0; taps = 0; face(0); blanket.visible = false; if (song && song.stop) song.stop();
-          const morning = () => { if (u) u.busy = false; setTimeout(() => { S.morning(); sisterHome(S, hugOwner, -1); }, 2500); };
-          if (o.after) { S.stopPlay(); o.after(morning); } else { S.stopPlay(); morning(); } } }
-    },
+        if (u && !u.away && t > 14.6 && (hugAt < 0 || t < hugAt + HUG + 1.0)) {
+          u.busy = true;
+          const zs = S.zus(),
+            L = [u.x - 0.5, u.z + 0.05],
+            R = [u.x + 0.5, u.z + 0.05];
+          if (was < 14.6 && t >= 14.6) {
+            watch.look = [u.x, u.z + 0.2];
+            watch.shot.span = 6.8;
+          }
+          let inL = false;
+          {
+            const dx = L[0] - girl.x,
+              dz = L[1] - girl.z,
+              d = Math.hypot(dx, dz);
+            if (d > 0.05) {
+              const st = Math.min(d, 1.8 * dt);
+              S.move(girl, (dx / d) * st, (dz / d) * st);
+              girl.walking = true;
+            } else {
+              girl.walking = false;
+              inL = true;
+            }
+            girl.face = 1;
+            girl.view = 'side';
+          }
+          const sis = zs && zs.out && zs.owner === hugOwner;
+          let inR = !sis;
+          if (sis && sisterRun(zs, R[0], R[1], dt, 3.2)) {
+            zs.face = -1;
+            zs.view = 'side';
+            inR = true;
+          }
+          if (hugAt < 0 && ((inL && inR && t > 15.2) || t > 19.5)) {
+            hugAt = t;
+            sfx.giggle ? sfx.giggle() : sfx.hello();
+            u.hopV = 1.2;
+          }
+          const k = hugAt < 0 ? -1 : t - hugAt,
+            hug = k >= 0.2 && k < HUG;
+          girl.poseName = hug ? 'hold' : null;
+          if (sis) zs.poseName = hug && !zs.walking ? 'hold' : null;
+          [0.5, 1.6, 2.7, 3.8, 4.9].forEach((at, i) => {
+            if (hugAt >= 0 && was - hugAt < at && k >= at) {
+              S.confetti(
+                u.x + (i % 2 ? 0.3 : -0.3),
+                (u.y || 0) + 1.1,
+                u.z + 0.1,
+                ['#f4a6c4', '#e98f8f', '#f8c6d8'],
+                4,
+                S.heartGeo || S.starGeo,
+                1.3
+              );
+              u.face = i % 2 ? 1 : -1;
+              u.hopV = 0.9;
+            }
+          });
+          if (hugAt >= 0 && was - hugAt < 3.2 && k >= 3.2) sfx.neigh();
+        }
+        if (hugAt >= 0 ? was < hugAt + HUG + 1.0 && t >= hugAt + HUG + 1.0 : was < 21 && t >= 21) {
+          // (no baby to hug: on after a while all the same)
+          hatching = -1;
+          looked++;
+          girl.poseName = null;
+          const zs = S.zus();
+          if (zs && zs.owner === hugOwner) zs.poseName = null;
+          if (u) {
+            u.lean = 0;
+          }
+          sunTo = sunK = 0;
+          taps = 0;
+          face(0);
+          blanket.visible = false;
+          if (song && song.stop) song.stop();
+          const morning = () => {
+            if (u) u.busy = false;
+            setTimeout(() => {
+              S.morning();
+              sisterHome(S, hugOwner, -1);
+            }, 2500);
+          };
+          if (o.after) {
+            S.stopPlay();
+            o.after(morning);
+          } else {
+            S.stopPlay();
+            morning();
+          }
+        }
+      }
+    }
   };
 }

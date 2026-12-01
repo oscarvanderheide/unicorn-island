@@ -15,178 +15,798 @@ import { THREE, paper, card, edgeMat } from './kit.js';
 import { E, C, U, P, piece, ink, eye } from './cut.js';
 import { ANIMALS2 } from './animals2.js';
 
-const SURF = 3.6, X0 = -6.6, X1 = 6.6, SPEED = 1.9;
-const SHOT = { name: 'duik', span: 12.5, tall: 8, rise: .03, riseTall: .05, ly: 1.75, dof: .25, range: 5, fx: 1, fz: 1, lag: 1, min: 6 };
+const SURF = 3.6,
+  X0 = -6.6,
+  X1 = 6.6,
+  SPEED = 1.9;
+const SHOT = {
+  name: 'duik',
+  span: 12.5,
+  tall: 8,
+  rise: 0.03,
+  riseTall: 0.05,
+  ly: 1.75,
+  dof: 0.25,
+  range: 5,
+  fx: 1,
+  fz: 1,
+  lag: 1,
+  min: 6
+};
 
 /* ---------------- the cards of the sea ---------------- */
-const fishSpec = (body, fin) => ({ w: 120, h: 70, frames: 1, size: .28, draw(g) {
-  piece(g, fin, P([[30, 35], [6, 14], [12, 35], [6, 56]]));
-  piece(g, body, E(66, 35, 42, 22));
-  piece(g, fin, P([[60, 14], [78, 4], [84, 16]]), .5);
-  ink(g, 'rgba(255,255,255,.45)', E(74, 28, 18, 7));
-  eye(g, 92, 30, 4.2);
-} });
+const fishSpec = (body, fin) => ({
+  w: 120,
+  h: 70,
+  frames: 1,
+  size: 0.28,
+  draw(g) {
+    piece(
+      g,
+      fin,
+      P([
+        [30, 35],
+        [6, 14],
+        [12, 35],
+        [6, 56]
+      ])
+    );
+    piece(g, body, E(66, 35, 42, 22));
+    piece(
+      g,
+      fin,
+      P([
+        [60, 14],
+        [78, 4],
+        [84, 16]
+      ]),
+      0.5
+    );
+    ink(g, 'rgba(255,255,255,.45)', E(74, 28, 18, 7));
+    eye(g, 92, 30, 4.2);
+  }
+});
 const FISH = [fishSpec('#f2b56b', '#e98f6a'), fishSpec('#f2d86b', '#e9b84a'), fishSpec('#9ed9cf', '#6fb8b0')];
 /** the ray, lying flat in the sand: a low hump with two eyes on its top and a long thin tail; 1: its wings up, gliding */
-const ROG = { w: 240, h: 110, frames: 2, size: .62, draw(g, f) {
-  const c = '#cdb48a', c2 = '#b89a6a';
-  piece(g, c2, C(26, 88, 6, 70, 3, 2));
-  if (f === 1) piece(g, c, U(E(120, 70, 92, 22), P([[40, 66], [92, 18], [150, 18], [204, 66], [150, 72], [92, 72]])));
-  else piece(g, c, U(E(120, 82, 96, 24), E(120, 74, 62, 26)));
-  for (const [x, y] of [[90, 74], [128, 66], [160, 78], [108, 86]]) ink(g, c2, E(x, y, 7, 4));
-  eye(g, 150, f === 1 ? 56 : 58, 4.4); eye(g, 132, f === 1 ? 54 : 56, 4.4);
-} };
+const ROG = {
+  w: 240,
+  h: 110,
+  frames: 2,
+  size: 0.62,
+  draw(g, f) {
+    const c = '#cdb48a',
+      c2 = '#b89a6a';
+    piece(g, c2, C(26, 88, 6, 70, 3, 2));
+    if (f === 1)
+      piece(
+        g,
+        c,
+        U(
+          E(120, 70, 92, 22),
+          P([
+            [40, 66],
+            [92, 18],
+            [150, 18],
+            [204, 66],
+            [150, 72],
+            [92, 72]
+          ])
+        )
+      );
+    else piece(g, c, U(E(120, 82, 96, 24), E(120, 74, 62, 26)));
+    for (const [x, y] of [
+      [90, 74],
+      [128, 66],
+      [160, 78],
+      [108, 86]
+    ])
+      ink(g, c2, E(x, y, 7, 4));
+    eye(g, 150, f === 1 ? 56 : 58, 4.4);
+    eye(g, 132, f === 1 ? 54 : 56, 4.4);
+  }
+};
 /** a clam on the sand: 0 shut, 1 open on a pearl */
-const SCHELP = { w: 130, h: 110, frames: 2, size: .4, thing: false, draw(g, f) {
-  const c = '#e8b4c4', c2 = '#d98fa6';
-  piece(g, c2, E(65, 84, 52, 18));
-  if (f === 1) { piece(g, '#f7e3ea', E(65, 80, 44, 12), .4); piece(g, '#fbf7ee', E(65, 74, 11, 11)); ink(g, 'rgba(255,255,255,.9)', E(61, 70, 4, 4)); piece(g, c, P([[13, 76], [30, 22], [65, 10], [100, 22], [117, 76], [65, 64]])); }
-  else piece(g, c, P([[13, 84], [26, 50], [65, 38], [104, 50], [117, 84], [65, 76]]));
-  for (const x of [40, 65, 90]) ink(g, c2, C(65, f === 1 ? 62 : 78, x, f === 1 ? 22 : 46, 1.6));
-} };
+const SCHELP = {
+  w: 130,
+  h: 110,
+  frames: 2,
+  size: 0.4,
+  thing: false,
+  draw(g, f) {
+    const c = '#e8b4c4',
+      c2 = '#d98fa6';
+    piece(g, c2, E(65, 84, 52, 18));
+    if (f === 1) {
+      piece(g, '#f7e3ea', E(65, 80, 44, 12), 0.4);
+      piece(g, '#fbf7ee', E(65, 74, 11, 11));
+      ink(g, 'rgba(255,255,255,.9)', E(61, 70, 4, 4));
+      piece(
+        g,
+        c,
+        P([
+          [13, 76],
+          [30, 22],
+          [65, 10],
+          [100, 22],
+          [117, 76],
+          [65, 64]
+        ])
+      );
+    } else
+      piece(
+        g,
+        c,
+        P([
+          [13, 84],
+          [26, 50],
+          [65, 38],
+          [104, 50],
+          [117, 84],
+          [65, 76]
+        ])
+      );
+    for (const x of [40, 65, 90]) ink(g, c2, C(65, f === 1 ? 62 : 78, x, f === 1 ? 22 : 46, 1.6));
+  }
+};
 
 export default {
   name: 'duik',
   build(S) {
-    const root = S.root, { girl, uni, sfx } = S, [ox, oz] = S.at([0, 0]);
-    const P3 = c => paper(c), put = (m, x, y, z) => { m.position.set(x, y, z); root.add(m); return m; };
-    const wavy = (x0, x1, top, seed, amp, n = 30, bottom = -.4) => { const pts = [[x0, bottom]]; for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; pts.push([x, top + Math.sin(i * .7 + seed) * amp + Math.sin(i * .31 + seed * 2) * amp * .6]); } pts.push([x1, bottom]); return pts; };
-    const rect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    const root = S.root,
+      { girl, uni, sfx } = S,
+      [ox, oz] = S.at([0, 0]);
+    const P3 = c => paper(c),
+      put = (m, x, y, z) => {
+        m.position.set(x, y, z);
+        root.add(m);
+        return m;
+      };
+    const wavy = (x0, x1, top, seed, amp, n = 30, bottom = -0.4) => {
+      const pts = [[x0, bottom]];
+      for (let i = 0; i <= n; i++) {
+        const x = x0 + ((x1 - x0) * i) / n;
+        pts.push([x, top + Math.sin(i * 0.7 + seed) * amp + Math.sin(i * 0.31 + seed * 2) * amp * 0.6]);
+      }
+      pts.push([x1, bottom]);
+      return pts;
+    };
+    const rect = (x0, y0, x1, y1) => [
+      [x0, y0],
+      [x1, y0],
+      [x1, y1],
+      [x0, y1]
+    ];
 
     /* ---------------- the sea, layer behind layer ---------------- */
-    put(card(rect(-16, SURF, 16, 9), .05, P3('#f6efe2')), 0, 0, -3.4);                                        // the air above the water, far back
-    put(card(rect(-16, -.4, 16, SURF), .05, P3('#a9dcdc')), 0, 0, -3.3);                                       // the water: light near the top
-    put(card(wavy(-16, 16, 2.5, 1, .14, 40), .05, P3('#86c3c9'), edgeMat), 0, 0, -3.1);                        // deeper, bluer
-    put(card(wavy(-16, 16, 1.25, 4, .12, 40), .05, P3('#69a9b6'), edgeMat), 0, 0, -2.9);                       // and deepest down
-    { const ray = new THREE.MeshBasicMaterial({ color: '#fffbea', transparent: true, opacity: .16, depthWrite: false });   // light coming down through the water
-      for (const [x, w, lean] of [[-4.6, .7, .5], [-1.2, 1.0, .35], [2.4, .8, .45], [5.4, .6, .3]]) { const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(x - w / 2, SURF), new THREE.Vector2(x + w / 2, SURF), new THREE.Vector2(x + w / 2 + lean * 2.6, .2), new THREE.Vector2(x - w / 2 + lean * 2.6 - .5, .2)])), ray); m.position.z = -2.4; m.userData.live = true; root.add(m); } }
-    put(card(wavy(-16, 16, .62, 7, .1, 40), .05, P3('#d9bc85'), edgeMat), 0, 0, -2.0);                         // the sand far back, in dunes
+    put(card(rect(-16, SURF, 16, 9), 0.05, P3('#f6efe2')), 0, 0, -3.4); // the air above the water, far back
+    put(card(rect(-16, -0.4, 16, SURF), 0.05, P3('#a9dcdc')), 0, 0, -3.3); // the water: light near the top
+    put(card(wavy(-16, 16, 2.5, 1, 0.14, 40), 0.05, P3('#86c3c9'), edgeMat), 0, 0, -3.1); // deeper, bluer
+    put(card(wavy(-16, 16, 1.25, 4, 0.12, 40), 0.05, P3('#69a9b6'), edgeMat), 0, 0, -2.9); // and deepest down
+    {
+      const ray = new THREE.MeshBasicMaterial({
+        color: '#fffbea',
+        transparent: true,
+        opacity: 0.16,
+        depthWrite: false
+      }); // light coming down through the water
+      for (const [x, w, lean] of [
+        [-4.6, 0.7, 0.5],
+        [-1.2, 1.0, 0.35],
+        [2.4, 0.8, 0.45],
+        [5.4, 0.6, 0.3]
+      ]) {
+        const m = new THREE.Mesh(
+          new THREE.ShapeGeometry(
+            new THREE.Shape([
+              new THREE.Vector2(x - w / 2, SURF),
+              new THREE.Vector2(x + w / 2, SURF),
+              new THREE.Vector2(x + w / 2 + lean * 2.6, 0.2),
+              new THREE.Vector2(x - w / 2 + lean * 2.6 - 0.5, 0.2)
+            ])
+          ),
+          ray
+        );
+        m.position.z = -2.4;
+        m.userData.live = true;
+        root.add(m);
+      }
+    }
+    put(card(wavy(-16, 16, 0.62, 7, 0.1, 40), 0.05, P3('#d9bc85'), edgeMat), 0, 0, -2.0); // the sand far back, in dunes
     // the surface: a wavy strip of pale paper across the top, in front
-    const surf = put(card(wavy(-16, 16, SURF + .05, 2, .035, 60, SURF - .07), .03, P3('#e2f4f2'), P3('#cfeaf0')), 0, 0, .95);
+    const surf = put(
+      card(wavy(-16, 16, SURF + 0.05, 2, 0.035, 60, SURF - 0.07), 0.03, P3('#e2f4f2'), P3('#cfeaf0')),
+      0,
+      0,
+      0.95
+    );
     // the bay's floats, far back: orange and cream on a rope along the surface, and the ropes that hold it down to stones
-    put(card(rect(-16, SURF - .012, 16, SURF + .012), .02, P3('#f4ecdc')), 0, 0, -1.6);
-    for (let i = 0, x = -15.6; x < 16; i++, x += .62) { const f = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .2, 10), P3(i % 2 ? '#fcf8f1' : '#e2803e')); f.rotation.z = Math.PI / 2; put(f, x, SURF + .02, -1.6); }
-    for (const x of [-4.3, 2.9]) {   /* (between the rocks and the weed) */
-      put(card(rect(x - .012, .45, x + .012, SURF), .02, P3('#d8c9a8')), 0, 0, -1.62);
-      const st = []; for (let k = 0; k <= 12; k++) { const a = Math.PI * k / 12; st.push([x + Math.cos(a) * .3, .15 + Math.sin(a) * .32]); } put(card(st, .14, P3('#a99fc0'), edgeMat), 0, 0, -1.7);
+    put(card(rect(-16, SURF - 0.012, 16, SURF + 0.012), 0.02, P3('#f4ecdc')), 0, 0, -1.6);
+    for (let i = 0, x = -15.6; x < 16; i++, x += 0.62) {
+      const f = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.2, 10), P3(i % 2 ? '#fcf8f1' : '#e2803e'));
+      f.rotation.z = Math.PI / 2;
+      put(f, x, SURF + 0.02, -1.6);
+    }
+    for (const x of [-4.3, 2.9]) {
+      /* (between the rocks and the weed) */
+      put(card(rect(x - 0.012, 0.45, x + 0.012, SURF), 0.02, P3('#d8c9a8')), 0, 0, -1.62);
+      const st = [];
+      for (let k = 0; k <= 12; k++) {
+        const a = (Math.PI * k) / 12;
+        st.push([x + Math.cos(a) * 0.3, 0.15 + Math.sin(a) * 0.32]);
+      }
+      put(card(st, 0.14, P3('#a99fc0'), edgeMat), 0, 0, -1.7);
     }
     // the sand in front, the bottom she swims above
-    put(card(wavy(-16, 16, .24, 3, .06, 50), .3, P3('#ecd3a0'), edgeMat), 0, 0, .8);
-    for (const [x, c] of [[-5.2, '#fbf5ea'], [-1.6, '#f4c6b8'], [3.2, '#cbc5d6'], [6.1, '#f6dfa6']]) put(card([[-.08, 0], [.08, 0], [.05, .07], [-.05, .07]], .03, P3(c)), x, .26, .97);
+    put(card(wavy(-16, 16, 0.24, 3, 0.06, 50), 0.3, P3('#ecd3a0'), edgeMat), 0, 0, 0.8);
+    for (const [x, c] of [
+      [-5.2, '#fbf5ea'],
+      [-1.6, '#f4c6b8'],
+      [3.2, '#cbc5d6'],
+      [6.1, '#f6dfa6']
+    ])
+      put(
+        card(
+          [
+            [-0.08, 0],
+            [0.08, 0],
+            [0.05, 0.07],
+            [-0.05, 0.07]
+          ],
+          0.03,
+          P3(c)
+        ),
+        x,
+        0.26,
+        0.97
+      );
     // rocks and a coral
-    for (const [x, z, rx, ry, c] of [[-3.0, -1.4, .7, .45, '#bdb6c9'], [4.4, -1.5, .9, .55, '#a99fc0'], [-.4, -1.6, .45, .3, '#cbc5d6']]) { const pts = []; for (let i = 0; i <= 20; i++) { const a = Math.PI * i / 20; pts.push([Math.cos(a) * rx, Math.sin(a) * ry * (1 + Math.sin(i * 1.7) * .08)]); } put(card(pts, .2, P3(c), edgeMat), x, .1, z); }
-    { const coral = [[0, 0], [-.05, .5], [-.35, .9], [-.28, .95], [-.02, .62], [.02, 1.1], [.1, 1.1], [.08, .6], [.36, .86], [.42, .8], [.1, .42], [.08, 0]]; put(card(coral, .06, P3('#f4a6c4'), edgeMat), 2.0, .2, -1.3); put(card(coral.map(([x, y]) => [-x * .8, y * .8]), .06, P3('#f2b56b'), edgeMat), -5.0, .2, -1.25); }
+    for (const [x, z, rx, ry, c] of [
+      [-3.0, -1.4, 0.7, 0.45, '#bdb6c9'],
+      [4.4, -1.5, 0.9, 0.55, '#a99fc0'],
+      [-0.4, -1.6, 0.45, 0.3, '#cbc5d6']
+    ]) {
+      const pts = [];
+      for (let i = 0; i <= 20; i++) {
+        const a = (Math.PI * i) / 20;
+        pts.push([Math.cos(a) * rx, Math.sin(a) * ry * (1 + Math.sin(i * 1.7) * 0.08)]);
+      }
+      put(card(pts, 0.2, P3(c), edgeMat), x, 0.1, z);
+    }
+    {
+      const coral = [
+        [0, 0],
+        [-0.05, 0.5],
+        [-0.35, 0.9],
+        [-0.28, 0.95],
+        [-0.02, 0.62],
+        [0.02, 1.1],
+        [0.1, 1.1],
+        [0.08, 0.6],
+        [0.36, 0.86],
+        [0.42, 0.8],
+        [0.1, 0.42],
+        [0.08, 0]
+      ];
+      put(card(coral, 0.06, P3('#f4a6c4'), edgeMat), 2.0, 0.2, -1.3);
+      put(
+        card(
+          coral.map(([x, y]) => [-x * 0.8, y * 0.8]),
+          0.06,
+          P3('#f2b56b'),
+          edgeMat
+        ),
+        -5.0,
+        0.2,
+        -1.25
+      );
+    }
     // seaweed: tall ribbons that sway, in clumps; a tap and one sways harder
     const weeds = [];
-    for (const [x, z, h, c, ph] of [[-5.6, -1.6, 2.4, '#7fa86a', 0], [-5.3, -1.5, 1.8, '#93b97c', 1], [-.9, -1.7, 2.8, '#6f9a5c', 2], [-.6, -1.6, 2.0, '#93b97c', 3], [3.7, -1.7, 2.2, '#7fa86a', 4], [6.0, -1.5, 2.6, '#6f9a5c', 5], [-2.6, .55, .9, '#93b97c', 6], [6.5, .55, .8, '#7fa86a', 7]]) {
-      const pts = [], n = 10; for (let i = 0; i <= n; i++) { const y = h * i / n; pts.push([.06 + Math.sin(i * .9 + ph) * .1 - .02 * i / n, y]); } for (let i = n; i >= 0; i--) { const y = h * i / n; pts.push([-.06 + Math.sin(i * .9 + ph) * .1, y]); }
-      const g = new THREE.Group(); g.position.set(x, .15, z); g.userData.live = true; root.add(g); const m = card(pts, .03, P3(c), edgeMat); g.add(m);
-      const w = { g, ph, kick: 0, top: h }; weeds.push(w); S.tap(g, () => { w.kick = 1; sfx.rustle(); S.confetti(ox + x, 1.0, oz + z, ['#fbf7ee', '#cfeaf0'], 4, undefined, 1, true); });
+    for (const [x, z, h, c, ph] of [
+      [-5.6, -1.6, 2.4, '#7fa86a', 0],
+      [-5.3, -1.5, 1.8, '#93b97c', 1],
+      [-0.9, -1.7, 2.8, '#6f9a5c', 2],
+      [-0.6, -1.6, 2.0, '#93b97c', 3],
+      [3.7, -1.7, 2.2, '#7fa86a', 4],
+      [6.0, -1.5, 2.6, '#6f9a5c', 5],
+      [-2.6, 0.55, 0.9, '#93b97c', 6],
+      [6.5, 0.55, 0.8, '#7fa86a', 7]
+    ]) {
+      const pts = [],
+        n = 10;
+      for (let i = 0; i <= n; i++) {
+        const y = (h * i) / n;
+        pts.push([0.06 + Math.sin(i * 0.9 + ph) * 0.1 - (0.02 * i) / n, y]);
+      }
+      for (let i = n; i >= 0; i--) {
+        const y = (h * i) / n;
+        pts.push([-0.06 + Math.sin(i * 0.9 + ph) * 0.1, y]);
+      }
+      const g = new THREE.Group();
+      g.position.set(x, 0.15, z);
+      g.userData.live = true;
+      root.add(g);
+      const m = card(pts, 0.03, P3(c), edgeMat);
+      g.add(m);
+      const w = { g, ph, kick: 0, top: h };
+      weeds.push(w);
+      S.tap(g, () => {
+        w.kick = 1;
+        sfx.rustle();
+        S.confetti(ox + x, 1.0, oz + z, ['#fbf7ee', '#cfeaf0'], 4, undefined, 1, true);
+      });
     }
 
     /* ---------------- the oars, the crab on one, the ray on the other ---------------- */
-    const oar = () => { const g = new THREE.Group(); g.add(card(rect(-.75, -.025, .45, .025), .04, P3('#c79a66'), edgeMat)); g.add(card([[.45, -.07], [.82, -.08], [.86, 0], [.82, .08], [.45, .07]], .03, P3('#e98f8f'), edgeMat)); g.userData.live = true; root.add(g); const hit = new THREE.Mesh(new THREE.BoxGeometry(1.8, .55, .6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hit.position.set(.05, 0, -.36); g.add(hit); g.userData.hit = hit; return g; };   // (a finger's worth round the thin oar: an invisible box to tap)
-    const oars = [{ g: oar(), x: 1.4, y: .34, a: .06, held: false }];
-    oars.forEach(o => { o.g.position.set(o.x, o.y, .3); o.g.rotation.z = o.a; });
-    const crab = S.figure('krab-duik', ANIMALS2.krab), [cwx] = S.at([1.25, 0]); crab.x = cwx; crab.z = oz + .32; crab.floatY = crab.y = .36; crab.setFrame(0);
-    const ray = S.figure('rog-duik', ROG); ray.x = ox + 5.0; ray.z = oz + .36; ray.floatY = ray.y = .2; ray.face = -1;
-    const clam = S.figure('schelp-duik', SCHELP); clam.x = ox - 3.5; clam.z = oz + .5; clam.floatY = clam.y = .14;
-    let crabMode = 'on', crabT = 0, rayMode = 'on', rayT = 0, clamT = 0, held = 0, pearls = 0;
-    crab.onTap = () => { if (crabMode !== 'on') { crab.hopV = 1.6; sfx.click(); return; } crabMode = 'off'; crabT = 0; crab.hopV = 2.2; sfx.click(); };
-    ray.onTap = () => { if (rayMode !== 'on') return; rayMode = 'off'; rayT = 0; sfx.whoosh(); S.confetti(ray.x, .4, ray.z, ['#ecd3a0', '#d9bc85', '#f7ecd0'], 16, undefined, 1.8); };
-    clam.onTap = () => { if (clamT > 0) return; clamT = 2.6; clam.setFrame(1); sfx.chime(); if (!S.coins.had('parel-duik')) { S.coins.had('parel-duik', true); pearls++; S.coins.earn(clam.x, .6, clam.z); } };
+    const oar = () => {
+      const g = new THREE.Group();
+      g.add(card(rect(-0.75, -0.025, 0.45, 0.025), 0.04, P3('#c79a66'), edgeMat));
+      g.add(
+        card(
+          [
+            [0.45, -0.07],
+            [0.82, -0.08],
+            [0.86, 0],
+            [0.82, 0.08],
+            [0.45, 0.07]
+          ],
+          0.03,
+          P3('#e98f8f'),
+          edgeMat
+        )
+      );
+      g.userData.live = true;
+      root.add(g);
+      const hit = new THREE.Mesh(
+        new THREE.BoxGeometry(1.8, 0.55, 0.6),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      hit.position.set(0.05, 0, -0.36);
+      g.add(hit);
+      g.userData.hit = hit;
+      return g;
+    }; // (a finger's worth round the thin oar: an invisible box to tap)
+    const oars = [{ g: oar(), x: 1.4, y: 0.34, a: 0.06, held: false }];
+    oars.forEach(o => {
+      o.g.position.set(o.x, o.y, 0.3);
+      o.g.rotation.z = o.a;
+    });
+    const crab = S.figure('krab-duik', ANIMALS2.krab),
+      [cwx] = S.at([1.25, 0]);
+    crab.x = cwx;
+    crab.z = oz + 0.32;
+    crab.floatY = crab.y = 0.36;
+    crab.setFrame(0);
+    const ray = S.figure('rog-duik', ROG);
+    ray.x = ox + 5.0;
+    ray.z = oz + 0.36;
+    ray.floatY = ray.y = 0.2;
+    ray.face = -1;
+    const clam = S.figure('schelp-duik', SCHELP);
+    clam.x = ox - 3.5;
+    clam.z = oz + 0.5;
+    clam.floatY = clam.y = 0.14;
+    let crabMode = 'on',
+      crabT = 0,
+      rayMode = 'on',
+      rayT = 0,
+      clamT = 0,
+      held = 0,
+      pearls = 0;
+    crab.onTap = () => {
+      if (crabMode !== 'on') {
+        crab.hopV = 1.6;
+        sfx.click();
+        return;
+      }
+      crabMode = 'off';
+      crabT = 0;
+      crab.hopV = 2.2;
+      sfx.click();
+    };
+    ray.onTap = () => {
+      if (rayMode !== 'on') return;
+      rayMode = 'off';
+      rayT = 0;
+      sfx.whoosh();
+      S.confetti(ray.x, 0.4, ray.z, ['#ecd3a0', '#d9bc85', '#f7ecd0'], 16, undefined, 1.8);
+    };
+    clam.onTap = () => {
+      if (clamT > 0) return;
+      clamT = 2.6;
+      clam.setFrame(1);
+      sfx.chime();
+      if (!S.coins.had('parel-duik')) {
+        S.coins.had('parel-duik', true);
+        pearls++;
+        S.coins.earn(clam.x, 0.6, clam.z);
+      }
+    };
     const free = () => crabMode !== 'on';
-    oars.forEach((o, i) => S.tap(o.g, () => { if (o.held || S.gear.oars) return; if (!free(i)) { crab.hopV = 1.4; sfx.click(); return; } goal = { x: o.x, h: .7, then: () => take(i) }; }, 'roeispaan' + (i + 1)));
+    oars.forEach((o, i) =>
+      S.tap(
+        o.g,
+        () => {
+          if (o.held || S.gear.oars) return;
+          if (!free(i)) {
+            crab.hopV = 1.4;
+            sfx.click();
+            return;
+          }
+          goal = { x: o.x, h: 0.7, then: () => take(i) };
+        },
+        'roeispaan' + (i + 1)
+      )
+    );
 
     /* ---------------- the fish ---------------- */
-    const school = [...Array(6)].map((_, i) => { const f = S.figure('vis-duik' + i, FISH[i % 3]); f.thing = false; f.z = oz - .8 + (i % 3) * .12; return { f, dx: (i % 3 - 1) * .5, dy: (Math.floor(i / 3) - .5) * .35 + (i % 2) * .08, ph: i * 1.3, sx: 0, sy: 0, vx: 0, vy: 0 }; });
-    let schoolT = 0, scatter = 0, sx = -2, sy = 2.2;
-    const scare = () => { if (scatter > .5) return; scatter = 1; sfx.splash(); for (const p of school) { const a = Math.random() * Math.PI * 2; p.vx = Math.cos(a) * 3; p.vy = Math.sin(a) * 2; } };
+    const school = [...Array(6)].map((_, i) => {
+      const f = S.figure('vis-duik' + i, FISH[i % 3]);
+      f.thing = false;
+      f.z = oz - 0.8 + (i % 3) * 0.12;
+      return {
+        f,
+        dx: ((i % 3) - 1) * 0.5,
+        dy: (Math.floor(i / 3) - 0.5) * 0.35 + (i % 2) * 0.08,
+        ph: i * 1.3,
+        sx: 0,
+        sy: 0,
+        vx: 0,
+        vy: 0
+      };
+    });
+    let schoolT = 0,
+      scatter = 0,
+      sx = -2,
+      sy = 2.2;
+    const scare = () => {
+      if (scatter > 0.5) return;
+      scatter = 1;
+      sfx.splash();
+      for (const p of school) {
+        const a = Math.random() * Math.PI * 2;
+        p.vx = Math.cos(a) * 3;
+        p.vy = Math.sin(a) * 2;
+      }
+    };
     for (const q of school) q.f.onTap = scare;
 
     /* ---------------- she swims ---------------- */
-    let rise = -1, upX = 0, topT = 0, clock = 0, x = 0, h = SURF - .3, vx = 0, vh = 0, intro = 0, down = false, goal = null, bub = 0, leaving = 0, dives = 0, done = false, shine = 0;
-    const W = lx => lx + ox, mine = new Set([crab.g, ray.g, clam.g, ...oars.map(o => o.g)]);
+    let rise = -1,
+      upX = 0,
+      topT = 0,
+      clock = 0,
+      x = 0,
+      h = SURF - 0.3,
+      vx = 0,
+      vh = 0,
+      intro = 0,
+      down = false,
+      goal = null,
+      bub = 0,
+      leaving = 0,
+      dives = 0,
+      done = false,
+      shine = 0;
+    const W = lx => lx + ox,
+      mine = new Set([crab.g, ray.g, clam.g, ...oars.map(o => o.g)]);
     // the beam of light down from the surface where she goes up with the oar: the way out, plain to see
-    const beamM = new THREE.MeshBasicMaterial({ color: '#fffbea', transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
-    const beam = new THREE.Mesh(new THREE.PlaneGeometry(1.1, SURF + .2), beamM); beam.geometry.translate(0, (SURF + .2) / 2 - .1, 0); beam.position.set(0, 0, -.7); beam.userData.live = true; root.add(beam);
-    const glow = new THREE.Mesh(new THREE.CircleGeometry(.5, 24), new THREE.MeshBasicMaterial({ color: '#fffbea', transparent: true, opacity: .55, depthWrite: false })); glow.scale.set(1.8, .5, 1); glow.position.set(0, SURF - .05, -.6); glow.userData.live = true; root.add(glow);
+    const beamM = new THREE.MeshBasicMaterial({
+      color: '#fffbea',
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const beam = new THREE.Mesh(new THREE.PlaneGeometry(1.1, SURF + 0.2), beamM);
+    beam.geometry.translate(0, (SURF + 0.2) / 2 - 0.1, 0);
+    beam.position.set(0, 0, -0.7);
+    beam.userData.live = true;
+    root.add(beam);
+    const glow = new THREE.Mesh(
+      new THREE.CircleGeometry(0.5, 24),
+      new THREE.MeshBasicMaterial({ color: '#fffbea', transparent: true, opacity: 0.55, depthWrite: false })
+    );
+    glow.scale.set(1.8, 0.5, 1);
+    glow.position.set(0, SURF - 0.05, -0.6);
+    glow.userData.live = true;
+    root.add(glow);
     // a finger anywhere above the water (or on the light on it): up she swims, and out (an invisible sheet over the air)
-    const air = new THREE.Mesh(new THREE.PlaneGeometry(40, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); air.position.set(0, SURF + 2.85, .9); air.userData.live = true; root.add(air);
-    S.tap(air, () => { goal = { x, h: SURF, then: () => {} }; }, 'luchtboven'); mine.add(air);
-    const lamp = S.lamp(0, '#e8f6ff', 14, 1.1); lamp.position.set(0, SURF + .5, 1.5);   // (down here it is light at night too)
-    const take = i => { const o = oars[i]; if (o.held) return; o.held = true; held++; mine.delete(o.g);   // (in her hands it takes no finger: a finger above her steers her up)
-      sfx.hello(); S.confetti(W(o.x), o.y + .3, oz + .3, ['#fbf7ee', '#f2c65c'], 8, S.starGeo, 1.6);
-      if (held === oars.length && !S.gear.oars) { S.gear.oars = true; S.shared.oarFresh = true; done = true; rise = 0; upX = Math.max(X0 + 1.5, Math.min(X1 - 1.5, x - 1.4)); shine = 2.4; sfx.chime(); S.coins.reward('roeispanen', girl.x, girl.lift + 1.0, girl.z); } };
-    const toy = { mask: true, look: [ox, oz], shot: SHOT, rate: 1.4, lets: o => { for (let p = o; p; p = p.parent) if (mine.has(p)) return true; return false; }, step(dt, inp) {   // (only the crab, the ray, the oars and the clam take a finger: anywhere else it steers her)
-      intro = Math.max(0, intro - dt); clock += dt;
-      if (inp.act && !intro) {   // ✕ on the controller (or a tap on her): the nearest thing down here that waits for her
-        const cands = [];
-        if (crabMode === 'on') cands.push([1.25, () => crab.onTap()]); if (rayMode === 'on') cands.push([5.0, () => ray.onTap()]);
-        oars.forEach((o, i) => { if (!o.held && !S.gear.oars && free(i)) cands.push([o.x, () => { goal = { x: o.x, h: .7, then: () => take(i) }; }]); });
-        if (!cands.length && done) goal = { x, h: SURF, then: () => {} };   // (nothing left: up she goes)
-        cands.sort((a, b) => Math.abs(a[0] - x) - Math.abs(b[0] - x)); if (cands.length) cands[0][1]();
+    const air = new THREE.Mesh(
+      new THREE.PlaneGeometry(40, 6),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+    );
+    air.position.set(0, SURF + 2.85, 0.9);
+    air.userData.live = true;
+    root.add(air);
+    S.tap(
+      air,
+      () => {
+        goal = { x, h: SURF, then: () => {} };
+      },
+      'luchtboven'
+    );
+    mine.add(air);
+    const lamp = S.lamp(0, '#e8f6ff', 14, 1.1);
+    lamp.position.set(0, SURF + 0.5, 1.5); // (down here it is light at night too)
+    const take = i => {
+      const o = oars[i];
+      if (o.held) return;
+      o.held = true;
+      held++;
+      mine.delete(o.g); // (in her hands it takes no finger: a finger above her steers her up)
+      sfx.hello();
+      S.confetti(W(o.x), o.y + 0.3, oz + 0.3, ['#fbf7ee', '#f2c65c'], 8, S.starGeo, 1.6);
+      if (held === oars.length && !S.gear.oars) {
+        S.gear.oars = true;
+        S.shared.oarFresh = true;
+        done = true;
+        rise = 0;
+        upX = Math.max(X0 + 1.5, Math.min(X1 - 1.5, x - 1.4));
+        shine = 2.4;
+        sfx.chime();
+        S.coins.reward('roeispanen', girl.x, girl.lift + 1.0, girl.z);
       }
-      let mx = inp.x || 0, my = -(inp.y || 0);
-      // with the oar she goes up by herself (Oscar: "its not clear how to get out"): a moment to look at it, then she kicks up
-      // along the beam of light that comes down from the surface, out, and back to the beach
-      if (done && rise >= 0) { rise += dt; mx = my = 0; if (rise > 1.4) goal = { x: upX, h: SURF + .2, then: () => {} }; }
-      if (mx || my) goal = null;
-      if (goal) { const dx = goal.x - x, dy = goal.h - h, d = Math.hypot(dx, dy); if (d < .3) { const g2 = goal; goal = null; g2.then(); } else { mx = dx / d; my = dy / d; } }
-      if (intro > 0) { mx = 0; my = -.7; }   // (coming down from the surface, by herself, a moment)
-      const l = Math.hypot(mx, my); if (l > 1) { mx /= l; my /= l; }
-      vx += (mx * SPEED - vx) * Math.min(1, dt * 3.5); vh += (my * SPEED * .85 - vh) * Math.min(1, dt * 3.5);
-      x = Math.max(X0, Math.min(X1, x + vx * dt)); h = Math.max(.55, Math.min(SURF - .3, h + vh * dt + Math.sin(clock * 2.2) * .002));
-      if (h < SURF - 1.2) down = true;
-      // up at the surface, still pushing up: out of the water, back to the beach
-      topT = down && h >= SURF - .34 ? topT + dt : 0;
-      if (down && !leaving && h >= SURF - .34 && (my > .1 || topT > 1.2)) { leaving = 1; rise = -1; dives++; S.stopPlay(); uni.busy = false; uni.lean = 0; girl.z = oz + .45; sfx.splash(); S.confetti(girl.x, SURF, girl.z, ['#fbf7ee', '#cfeaf0'], 12, undefined, 2); return; }
-      // she lies along the way she swims, head first; still, she treads water nearly upright
-      const sp = Math.hypot(vx, vh); if (Math.abs(vx) > .2) girl.face = Math.sign(vx);
-      const want = sp > .35 ? -girl.face * Math.max(.25, Math.PI / 2 - Math.atan2(vh, Math.abs(vx)) ) : -girl.face * .3;
-      girl.lean = (girl.lean || 0) + (Math.max(-1.45, Math.min(1.45, want)) - (girl.lean || 0)) * Math.min(1, dt * 5);
-      girl.view = 'side'; girl.poseName = 'up'; girl.x = W(x); girl.z = oz; girl.lift = h;
-      // her baby paddles after her
-      if (!uni.away) { const up = done && h < SURF - .8, ux = up ? W(upX) + .4 : girl.x - girl.face * 1.0, uh = up ? SURF - .45 : Math.max(.4, h - .25);   // (with both oars it swims up to the light and waits there: the way out)
-        uni.busy = true; uni.view = 'side'; uni.walking = true; uni.face = up ? (Math.sign(girl.x - uni.x) || 1) : girl.face; uni.x += (ux - uni.x) * Math.min(1, dt * 2.2); uni.z = oz - .2; uni.lift = (uni.lift || 0) + (uh - (uni.lift || 0)) * Math.min(1, dt * 2.2); uni.lean = up ? 0 : -girl.face * .22; if (up && Math.random() < dt * 1.5) uni.hopV = 1.2; }
-      // the oars she has, in her hands
-      const hand = S.hand(); oars.forEach((o, i) => { if (!o.held) return; o.g.userData.hit.visible = false; o.g.position.set(hand.x - ox + girl.face * (i ? .12 : -.05), hand.y + (i ? .06 : 0), .25 + i * .05); o.g.rotation.z = (girl.lean || 0) + Math.PI / 2 + (i ? .2 : -.1); o.g.scale.x = 1; });
-      bub -= dt; if (bub <= 0) { bub = sp > .3 ? .35 : .8; const top = S.head(); S.confetti(top.x + girl.face * .1, top.y, top.z + .1, ['#f6efe2', '#cfeaf0'], done ? 4 : 2, undefined, .9, true); }
-      for (const q of school) if (Math.hypot(q.sx - x, q.sy - h) < .7) scare();   // (she swims into the school: they dart apart)
-      for (const w of weeds) if (Math.abs(w.g.position.x - x) < .3 && h < w.top + .3 && Math.hypot(vx, vh) > .5) w.kick = Math.max(w.kick, .6);   // (and through the seaweed: it sways)
-      toy.look = [girl.x, oz];
-    } };
-    const begin = () => { x = Math.max(X0, Math.min(X1, girl.x - ox)); h = SURF - .3; vx = vh = 0; intro = 1.1; down = false; goal = null; leaving = 0; girl.lean = 0; if (!uni.away) { uni.x = girl.x - 1; uni.lift = h; } S.play(toy); sfx.splash(); };
-    S.floor(0, rect(-7.2, -.6, 7.2, .6));
-    S.door('duik', [-7.2, .3, 7.2, .6], [0, 0], [0, 1], true, begin);   // (the front strip: swum out of at the surface, the toy puts her there; arriving, she starts at the top)
+    };
+    const toy = {
+      mask: true,
+      look: [ox, oz],
+      shot: SHOT,
+      rate: 1.4,
+      lets: o => {
+        for (let p = o; p; p = p.parent) if (mine.has(p)) return true;
+        return false;
+      },
+      step(dt, inp) {
+        // (only the crab, the ray, the oars and the clam take a finger: anywhere else it steers her)
+        intro = Math.max(0, intro - dt);
+        clock += dt;
+        if (inp.act && !intro) {
+          // ✕ on the controller (or a tap on her): the nearest thing down here that waits for her
+          const cands = [];
+          if (crabMode === 'on') cands.push([1.25, () => crab.onTap()]);
+          if (rayMode === 'on') cands.push([5.0, () => ray.onTap()]);
+          oars.forEach((o, i) => {
+            if (!o.held && !S.gear.oars && free(i))
+              cands.push([
+                o.x,
+                () => {
+                  goal = { x: o.x, h: 0.7, then: () => take(i) };
+                }
+              ]);
+          });
+          if (!cands.length && done) goal = { x, h: SURF, then: () => {} }; // (nothing left: up she goes)
+          cands.sort((a, b) => Math.abs(a[0] - x) - Math.abs(b[0] - x));
+          if (cands.length) cands[0][1]();
+        }
+        let mx = inp.x || 0,
+          my = -(inp.y || 0);
+        // with the oar she goes up by herself (Oscar: "its not clear how to get out"): a moment to look at it, then she kicks up
+        // along the beam of light that comes down from the surface, out, and back to the beach
+        if (done && rise >= 0) {
+          rise += dt;
+          mx = my = 0;
+          if (rise > 1.4) goal = { x: upX, h: SURF + 0.2, then: () => {} };
+        }
+        if (mx || my) goal = null;
+        if (goal) {
+          const dx = goal.x - x,
+            dy = goal.h - h,
+            d = Math.hypot(dx, dy);
+          if (d < 0.3) {
+            const g2 = goal;
+            goal = null;
+            g2.then();
+          } else {
+            mx = dx / d;
+            my = dy / d;
+          }
+        }
+        if (intro > 0) {
+          mx = 0;
+          my = -0.7;
+        } // (coming down from the surface, by herself, a moment)
+        const l = Math.hypot(mx, my);
+        if (l > 1) {
+          mx /= l;
+          my /= l;
+        }
+        vx += (mx * SPEED - vx) * Math.min(1, dt * 3.5);
+        vh += (my * SPEED * 0.85 - vh) * Math.min(1, dt * 3.5);
+        x = Math.max(X0, Math.min(X1, x + vx * dt));
+        h = Math.max(0.55, Math.min(SURF - 0.3, h + vh * dt + Math.sin(clock * 2.2) * 0.002));
+        if (h < SURF - 1.2) down = true;
+        // up at the surface, still pushing up: out of the water, back to the beach
+        topT = down && h >= SURF - 0.34 ? topT + dt : 0;
+        if (down && !leaving && h >= SURF - 0.34 && (my > 0.1 || topT > 1.2)) {
+          leaving = 1;
+          rise = -1;
+          dives++;
+          S.stopPlay();
+          uni.busy = false;
+          uni.lean = 0;
+          girl.z = oz + 0.45;
+          sfx.splash();
+          S.confetti(girl.x, SURF, girl.z, ['#fbf7ee', '#cfeaf0'], 12, undefined, 2);
+          return;
+        }
+        // she lies along the way she swims, head first; still, she treads water nearly upright
+        const sp = Math.hypot(vx, vh);
+        if (Math.abs(vx) > 0.2) girl.face = Math.sign(vx);
+        const want =
+          sp > 0.35 ? -girl.face * Math.max(0.25, Math.PI / 2 - Math.atan2(vh, Math.abs(vx))) : -girl.face * 0.3;
+        girl.lean = (girl.lean || 0) + (Math.max(-1.45, Math.min(1.45, want)) - (girl.lean || 0)) * Math.min(1, dt * 5);
+        girl.view = 'side';
+        girl.poseName = 'up';
+        girl.x = W(x);
+        girl.z = oz;
+        girl.lift = h;
+        // her baby paddles after her
+        if (!uni.away) {
+          const up = done && h < SURF - 0.8,
+            ux = up ? W(upX) + 0.4 : girl.x - girl.face * 1.0,
+            uh = up ? SURF - 0.45 : Math.max(0.4, h - 0.25); // (with both oars it swims up to the light and waits there: the way out)
+          uni.busy = true;
+          uni.view = 'side';
+          uni.walking = true;
+          uni.face = up ? Math.sign(girl.x - uni.x) || 1 : girl.face;
+          uni.x += (ux - uni.x) * Math.min(1, dt * 2.2);
+          uni.z = oz - 0.2;
+          uni.lift = (uni.lift || 0) + (uh - (uni.lift || 0)) * Math.min(1, dt * 2.2);
+          uni.lean = up ? 0 : -girl.face * 0.22;
+          if (up && Math.random() < dt * 1.5) uni.hopV = 1.2;
+        }
+        // the oars she has, in her hands
+        const hand = S.hand();
+        oars.forEach((o, i) => {
+          if (!o.held) return;
+          o.g.userData.hit.visible = false;
+          o.g.position.set(hand.x - ox + girl.face * (i ? 0.12 : -0.05), hand.y + (i ? 0.06 : 0), 0.25 + i * 0.05);
+          o.g.rotation.z = (girl.lean || 0) + Math.PI / 2 + (i ? 0.2 : -0.1);
+          o.g.scale.x = 1;
+        });
+        bub -= dt;
+        if (bub <= 0) {
+          bub = sp > 0.3 ? 0.35 : 0.8;
+          const top = S.head();
+          S.confetti(
+            top.x + girl.face * 0.1,
+            top.y,
+            top.z + 0.1,
+            ['#f6efe2', '#cfeaf0'],
+            done ? 4 : 2,
+            undefined,
+            0.9,
+            true
+          );
+        }
+        for (const q of school) if (Math.hypot(q.sx - x, q.sy - h) < 0.7) scare(); // (she swims into the school: they dart apart)
+        for (const w of weeds)
+          if (Math.abs(w.g.position.x - x) < 0.3 && h < w.top + 0.3 && Math.hypot(vx, vh) > 0.5)
+            w.kick = Math.max(w.kick, 0.6); // (and through the seaweed: it sways)
+        toy.look = [girl.x, oz];
+      }
+    };
+    const begin = () => {
+      x = Math.max(X0, Math.min(X1, girl.x - ox));
+      h = SURF - 0.3;
+      vx = vh = 0;
+      intro = 1.1;
+      down = false;
+      goal = null;
+      leaving = 0;
+      girl.lean = 0;
+      if (!uni.away) {
+        uni.x = girl.x - 1;
+        uni.lift = h;
+      }
+      S.play(toy);
+      sfx.splash();
+    };
+    S.floor(0, rect(-7.2, -0.6, 7.2, 0.6));
+    S.door('duik', [-7.2, 0.3, 7.2, 0.6], [0, 0], [0, 1], true, begin); // (the front strip: swum out of at the surface, the toy puts her there; arriving, she starts at the top)
 
     return {
-      start: [0, 0], uni: [-1, 0],
+      start: [0, 0],
+      uni: [-1, 0],
       shadow: { follow: 20 },
       step({ dt, time }) {
-        if (leaving) { leaving = Math.max(0, leaving - dt); }
-        else if (S.where() === 'duik' && !S.playing()) begin();   // (here by a test's jump, not the door: dive at once)
-        for (const w of weeds) { w.kick = Math.max(0, w.kick - dt * .8); w.g.rotation.z = Math.sin(time * 1.1 + w.ph) * (.07 + w.kick * .3); }
-        surf.position.x = Math.sin(time * .6) * .12; lamp.intensity += (1.4 - lamp.intensity) * Math.min(1, dt * 4);
-        beam.position.x = glow.position.x; beamM.opacity += ((done && !S.gear.oarsLaid ? .26 + Math.sin(time * 2.4) * .06 : 0) - beamM.opacity) * Math.min(1, dt * 2);
-        { glow.position.x += (upX - glow.position.x) * Math.min(1, dt * 1.5); const k = done ? 1 : .45; glow.material.opacity = (.35 + Math.sin(time * 2.4) * .15) * (.6 + k * .6); glow.scale.set(1.8 + Math.sin(time * 2.4) * .15 * k, .5, 1); }
+        if (leaving) {
+          leaving = Math.max(0, leaving - dt);
+        } else if (S.where() === 'duik' && !S.playing()) begin(); // (here by a test's jump, not the door: dive at once)
+        for (const w of weeds) {
+          w.kick = Math.max(0, w.kick - dt * 0.8);
+          w.g.rotation.z = Math.sin(time * 1.1 + w.ph) * (0.07 + w.kick * 0.3);
+        }
+        surf.position.x = Math.sin(time * 0.6) * 0.12;
+        lamp.intensity += (1.4 - lamp.intensity) * Math.min(1, dt * 4);
+        beam.position.x = glow.position.x;
+        beamM.opacity +=
+          ((done && !S.gear.oarsLaid ? 0.26 + Math.sin(time * 2.4) * 0.06 : 0) - beamM.opacity) * Math.min(1, dt * 2);
+        {
+          glow.position.x += (upX - glow.position.x) * Math.min(1, dt * 1.5);
+          const k = done ? 1 : 0.45;
+          glow.material.opacity = (0.35 + Math.sin(time * 2.4) * 0.15) * (0.6 + k * 0.6);
+          glow.scale.set(1.8 + Math.sin(time * 2.4) * 0.15 * k, 0.5, 1);
+        }
         // the crab scuttles off the oar to the right, and digs in there
-        if (crabMode === 'off') { crabT += dt; const k = Math.min(1, crabT / 1.4); crab.x = cwx + k * 1.9; crab.floatY = crab.y = .36 - k * .1; crab.setFrame(k >= 1 ? 3 : 1 + (Math.floor(crabT * 8) % 2)); if (k >= 1) crabMode = 'gone'; }
+        if (crabMode === 'off') {
+          crabT += dt;
+          const k = Math.min(1, crabT / 1.4);
+          crab.x = cwx + k * 1.9;
+          crab.floatY = crab.y = 0.36 - k * 0.1;
+          crab.setFrame(k >= 1 ? 3 : 1 + (Math.floor(crabT * 8) % 2));
+          if (k >= 1) crabMode = 'gone';
+        }
         // the ray lifts off and glides away, out of the picture to the left and up
-        if (rayMode === 'off') { rayT += dt; const k = Math.min(1, rayT / 4); ray.setFrame(1); ray.x = ox + 5.0 - k * 13; ray.floatY = ray.y = .2 + Math.sin(Math.min(1, k * 3) * Math.PI / 2) * 1.6 + k * .6; ray.g.scale.y = 1 + Math.sin(rayT * 5) * .12; if (k >= 1) { rayMode = 'gone'; ray.g.visible = false; } }
-        if (clamT > 0) { clamT -= dt; if (clamT <= 0) clam.setFrame(0); }
+        if (rayMode === 'off') {
+          rayT += dt;
+          const k = Math.min(1, rayT / 4);
+          ray.setFrame(1);
+          ray.x = ox + 5.0 - k * 13;
+          ray.floatY = ray.y = 0.2 + Math.sin((Math.min(1, k * 3) * Math.PI) / 2) * 1.6 + k * 0.6;
+          ray.g.scale.y = 1 + Math.sin(rayT * 5) * 0.12;
+          if (k >= 1) {
+            rayMode = 'gone';
+            ray.g.visible = false;
+          }
+        }
+        if (clamT > 0) {
+          clamT -= dt;
+          if (clamT <= 0) clam.setFrame(0);
+        }
         // the school: along together, slowly to and fro; scattered, they swim back into their places
-        schoolT += dt; scatter = Math.max(0, scatter - dt * .45); const tx = Math.sin(schoolT * .18) * 4.6, ty = 2.2 + Math.sin(schoolT * .5) * .5, dir = Math.cos(schoolT * .18) >= 0 ? 1 : -1; sx = tx; sy = ty;
-        for (const q of school) { const gx = sx + q.dx + Math.sin(time * 1.3 + q.ph) * .12, gy = sy + q.dy + Math.cos(time * 1.1 + q.ph) * .08;
-          q.vx += ((gx - q.sx) * 1.6 - q.vx) * Math.min(1, dt * (scatter > .2 ? .4 : 2.5)); q.vy += ((gy - q.sy) * 1.6 - q.vy) * Math.min(1, dt * (scatter > .2 ? .4 : 2.5)); q.sx += q.vx * dt; q.sy += q.vy * dt;
-          q.f.x = ox + q.sx; q.f.floatY = q.f.y = q.sy; q.f.face = Math.abs(q.vx) > .15 ? Math.sign(q.vx) : dir; }
-        if (shine > 0) { shine -= dt; for (const o of oars) o.g.scale.y = 1 + Math.sin(shine * 12) * .08 * Math.min(1, shine); }
-        for (const o of oars) o.g.visible = o.held || !S.gear.oars;   // (hers already, from another dive: they are in the boat)
+        schoolT += dt;
+        scatter = Math.max(0, scatter - dt * 0.45);
+        const tx = Math.sin(schoolT * 0.18) * 4.6,
+          ty = 2.2 + Math.sin(schoolT * 0.5) * 0.5,
+          dir = Math.cos(schoolT * 0.18) >= 0 ? 1 : -1;
+        sx = tx;
+        sy = ty;
+        for (const q of school) {
+          const gx = sx + q.dx + Math.sin(time * 1.3 + q.ph) * 0.12,
+            gy = sy + q.dy + Math.cos(time * 1.1 + q.ph) * 0.08;
+          q.vx += ((gx - q.sx) * 1.6 - q.vx) * Math.min(1, dt * (scatter > 0.2 ? 0.4 : 2.5));
+          q.vy += ((gy - q.sy) * 1.6 - q.vy) * Math.min(1, dt * (scatter > 0.2 ? 0.4 : 2.5));
+          q.sx += q.vx * dt;
+          q.sy += q.vy * dt;
+          q.f.x = ox + q.sx;
+          q.f.floatY = q.f.y = q.sy;
+          q.f.face = Math.abs(q.vx) > 0.15 ? Math.sign(q.vx) : dir;
+        }
+        if (shine > 0) {
+          shine -= dt;
+          for (const o of oars) o.g.scale.y = 1 + Math.sin(shine * 12) * 0.08 * Math.min(1, shine);
+        }
+        for (const o of oars) o.g.visible = o.held || !S.gear.oars; // (hers already, from another dive: they are in the boat)
       },
-      toys: { duik: { state: () => ({ x, h, held, oars: !!S.gear.oars, down, dives, playing: S.playing() === toy, crab: crabMode, ray: rayMode, pearls }) }, duikkrab: { f: crab, state: () => ({ mode: crabMode }) }, duikrog: { f: ray, state: () => ({ mode: rayMode }) }, duikschelp: { f: clam, state: () => ({ open: clamT > 0, pearls }) } },
+      toys: {
+        duik: {
+          state: () => ({
+            x,
+            h,
+            held,
+            oars: !!S.gear.oars,
+            down,
+            dives,
+            playing: S.playing() === toy,
+            crab: crabMode,
+            ray: rayMode,
+            pearls
+          })
+        },
+        duikkrab: { f: crab, state: () => ({ mode: crabMode }) },
+        duikrog: { f: ray, state: () => ({ mode: rayMode }) },
+        duikschelp: { f: clam, state: () => ({ open: clamT > 0, pearls }) }
+      },
       shots: [SHOT],
-      spots: { duikkrab: [1.25, .46, .32], duikrog: [5.0, .3, .36], roeispaan1: [1.0, .34, .3], duikschelp: [-3.5, .2, .5] },
-      places: { start: [0, 0] },
+      spots: {
+        duikkrab: [1.25, 0.46, 0.32],
+        duikrog: [5.0, 0.3, 0.36],
+        roeispaan1: [1.0, 0.34, 0.3],
+        duikschelp: [-3.5, 0.2, 0.5]
+      },
+      places: { start: [0, 0] }
     };
-  },
+  }
 };

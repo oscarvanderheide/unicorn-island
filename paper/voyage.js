@@ -15,128 +15,438 @@ import { THREE, paper, WATER_Y } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 import { CARDS3 } from './cards3.js';
 
-const m3 = (geo, col, o) => { const m = new THREE.Mesh(geo, paper(col, o)); m.castShadow = m.receiveShadow = true; return m; };
+const m3 = (geo, col, o) => {
+  const m = new THREE.Mesh(geo, paper(col, o));
+  m.castShadow = m.receiveShadow = true;
+  return m;
+};
 
 /** `over`: a place over the sunk island (the world's measure): at the end of the band after the last ring, the island rises there under the boat */
 export function voyage(S, ferry, over = null) {
-  const { girl, sfx } = S, st = ferry.state(), [A, B] = st.moors.map(([x, z]) => ({ x, z }));
-  const dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, nx = -uz, nz = ux;
+  const { girl, sfx } = S,
+    st = ferry.state(),
+    [A, B] = st.moors.map(([x, z]) => ({ x, z }));
+  const dx = B.x - A.x,
+    dz = B.z - A.z,
+    L = Math.hypot(dx, dz),
+    ux = dx / L,
+    uz = dz / L,
+    nx = -uz,
+    nz = ux;
   /** a place along the way: k from the beach (0) to the island (1), `side` steps off the line (+ to the right going out) */
   const along = (k, side = 0) => ({ x: A.x + dx * k + nx * side, z: A.z + dz * k + nz * side });
-  const boatAt = () => ferry.boat, sailing = () => ferry.state().mode === 'sail';
+  const boatAt = () => ferry.boat,
+    sailing = () => ferry.state().mode === 'sail';
   const near = (p, r) => Math.hypot(boatAt().x - p.x, boatAt().z - p.z) < r;
 
   /* ---------------- the rings ---------------- */
-  const gold = paper('#f2c65c'), red = paper('#e8505b'), white = paper('#fbf5ea');
+  const gold = paper('#f2c65c'),
+    red = paper('#e8505b'),
+    white = paper('#fbf5ea');
   const rings = [0, 1, 2, 3, 4, 5, 6].map(i => {
-    const k = .12 + i * .115, p = along(k, Math.sin(i * 1.25) * 4.5), g = new THREE.Group(); g.position.set(p.x, WATER_Y + .15, p.z); S.world(g);
-    const q = along(Math.min(1, k + .02), Math.sin(i * 1.25 + .3) * 4.5); g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z);   // it faces the way, so the boat goes through
-    const parts = []; for (let s = 0; s < 8; s++) { const m = new THREE.Mesh(new THREE.TorusGeometry(2.05, .17, 8, 10, Math.PI / 4), s % 2 ? white : red); m.rotation.z = s * Math.PI / 4; m.castShadow = true; g.add(m); parts.push(m); }   // (big enough for the boat with her unicorn standing in it: Oscar saw it go through the ring)
+    const k = 0.12 + i * 0.115,
+      p = along(k, Math.sin(i * 1.25) * 4.5),
+      g = new THREE.Group();
+    g.position.set(p.x, WATER_Y + 0.15, p.z);
+    S.world(g);
+    const q = along(Math.min(1, k + 0.02), Math.sin(i * 1.25 + 0.3) * 4.5);
+    g.rotation.y = Math.atan2(q.x - p.x, q.z - p.z); // it faces the way, so the boat goes through
+    const parts = [];
+    for (let s = 0; s < 8; s++) {
+      const m = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.17, 8, 10, Math.PI / 4), s % 2 ? white : red);
+      m.rotation.z = (s * Math.PI) / 4;
+      m.castShadow = true;
+      g.add(m);
+      parts.push(m);
+    } // (big enough for the boat with her unicorn standing in it: Oscar saw it go through the ring)
     return { g, p, parts, done: false, wob: 0 };
   });
-  let passed = 0, trips = -1, allRings = 0, cineT = 0, blasts = 0, bands = 0;
+  let passed = 0,
+    trips = -1,
+    allRings = 0,
+    cineT = 0,
+    blasts = 0,
+    bands = 0;
   // the last ring is one more on the way, as far from the one before as the others (Oscar). Through it, with all seven gold
   // and the island still under the sea: the band (Oscar: "when we go through that last one we can only move east in a band
   // and the sea starts rumbling and at some point further east the island rises"). It rises under the boat, as before
   // (Oscar: "it doesnt rise next to us but underneath us. and we get sort of blasted upwards and then we land on the rainbow")
   const last = rings[6];
-  const canBlast = () => !!over && !!S.shared.island && !S.shared.island.risen() && !!S.uni && !S.uni.away && !!S.shared.rainbow;
+  const canBlast = () =>
+    !!over && !!S.shared.island && !S.shared.island.risen() && !!S.uni && !S.uni.away && !!S.shared.rainbow;
   const sunk = () => !!over && !!S.shared.island && !S.shared.island.risen();
-  let band = null;   // { x0, z0, ux, uz, len, half, shake, t }: from just before the last ring to `over`
-  const riseFar = bt => { if (!S.shared.island || !S.shared.island.rise()) return; const [ix, iz] = S.shared.island.middle;   // the island rises out of the sea, and the camera goes far back to watch
-    ferry.cine({ look: [(bt.x + ix * 2) / 3, (bt.z + iz * 2) / 3], shot: { span: 64, tall: 38, rise: .34, riseTall: .5, dof: .1, range: 12, fx: 1, fz: 1, lag: 1 }, rate: .5 }); cineT = 7.5; };
+  let band = null; // { x0, z0, ux, uz, len, half, shake, t }: from just before the last ring to `over`
+  const riseFar = bt => {
+    if (!S.shared.island || !S.shared.island.rise()) return;
+    const [ix, iz] = S.shared.island.middle; // the island rises out of the sea, and the camera goes far back to watch
+    ferry.cine({
+      look: [(bt.x + ix * 2) / 3, (bt.z + iz * 2) / 3],
+      shot: { span: 64, tall: 38, rise: 0.34, riseTall: 0.5, dof: 0.1, range: 12, fx: 1, fz: 1, lag: 1 },
+      rate: 0.5
+    });
+    cineT = 7.5;
+  };
 
   /* ---------------- the whale: a big paper card (cards3.js), rising out of the water ---------------- */
-  const wp = along(.5, -8.5), whale = S.figure('walvis', CARDS3.walvis); whale.thing = true; whale.x = wp.x; whale.z = wp.z; whale.face = ux >= 0 ? 1 : -1; whale.g.visible = false;
+  const wp = along(0.5, -8.5),
+    whale = S.figure('walvis', CARDS3.walvis);
+  whale.thing = true;
+  whale.x = wp.x;
+  whale.z = wp.z;
+  whale.face = ux >= 0 ? 1 : -1;
+  whale.g.visible = false;
   const W = { t: -1, up: 0, blows: 0, met: false, blowT: 0 };
-  const spout = () => new THREE.Vector3(whale.x + whale.face * whale.W * .18, whale.y + whale.H * .95, whale.z + .1);
-  const blow = () => { W.blows++; W.blowT = 1.3; sfx.whoosh(); const top = spout(); for (let i = 0; i < 4; i++) setTimeout(() => S.confetti(top.x, top.y, top.z, ['#cfeaf0', '#ffffff', '#9fd3e0'], 12, undefined, 3.6), i * 120); };
-  whale.onTap = () => { if (W.up > .5 && W.t < 5.6) blow(); else if (W.t < 0) W.t = 0; };
+  const spout = () => new THREE.Vector3(whale.x + whale.face * whale.W * 0.18, whale.y + whale.H * 0.95, whale.z + 0.1);
+  const blow = () => {
+    W.blows++;
+    W.blowT = 1.3;
+    sfx.whoosh();
+    const top = spout();
+    for (let i = 0; i < 4; i++)
+      setTimeout(() => S.confetti(top.x, top.y, top.z, ['#cfeaf0', '#ffffff', '#9fd3e0'], 12, undefined, 3.6), i * 120);
+  };
+  whale.onTap = () => {
+    if (W.up > 0.5 && W.t < 5.6) blow();
+    else if (W.t < 0) W.t = 0;
+  };
   whale.act = () => whale.setFrame(W.t > 5.8 ? 2 : W.blowT > 0 ? 1 : 0);
 
   /* ---------------- the dolphins ---------------- */
-  const dolphins = [0, 1].map(i => { const f = S.figure('zeedolfijn' + i, ANIMALS2.dolfijn); f.thing = true; f.g.visible = false; f.g.scale.setScalar(1.25); return { f, t: -1.5 - i * 1.6, leap: null }; });
+  const dolphins = [0, 1].map(i => {
+    const f = S.figure('zeedolfijn' + i, ANIMALS2.dolfijn);
+    f.thing = true;
+    f.g.visible = false;
+    f.g.scale.setScalar(1.25);
+    return { f, t: -1.5 - i * 1.6, leap: null };
+  });
 
   /* ---------------- the bottle: a paper card (cards3.js), bobbing on the waves ---------------- */
-  const bp = along(.3, 5.5), bottle = S.figure('fles', CARDS3.fles); bottle.thing = true; bottle.x = bp.x; bottle.z = bp.z; bottle.face = 1;
+  const bp = along(0.3, 5.5),
+    bottle = S.figure('fles', CARDS3.fles);
+  bottle.thing = true;
+  bottle.x = bp.x;
+  bottle.z = bp.z;
+  bottle.face = 1;
   let fished = false;
 
   /* ---------------- the bell buoy ---------------- */
-  const yp = along(.66, -3.2), buoy = new THREE.Group(); buoy.position.set(yp.x, WATER_Y, yp.z); S.world(buoy);
-  { const float = m3(new THREE.CylinderGeometry(.42, .5, .5, 14), '#e8505b'); float.position.y = .1; buoy.add(float);
-    const band = m3(new THREE.CylinderGeometry(.43, .45, .14, 14), '#fbf5ea'); band.position.y = .2; buoy.add(band);
-    for (let i = 0; i < 3; i++) { const a = i / 3 * 6.283, leg = m3(new THREE.CylinderGeometry(.03, .03, 1.0, 5), '#8d6a48'); leg.position.set(Math.cos(a) * .2, .8, Math.sin(a) * .2); leg.rotation.set(Math.sin(a) * .2, 0, -Math.cos(a) * .2); buoy.add(leg); }
-    const bell = m3(new THREE.CylinderGeometry(.08, .2, .3, 12, 1, true), '#e0b453', { side: THREE.DoubleSide }); bell.position.y = 1.25; buoy.add(bell); buoy.userData.bell = bell; }
-  let rang = 0, ringT = 0;
-  S.tap(buoy, () => { ringT = 1.2; sfx.note(1046); setTimeout(() => sfx.note(784), 260); rang++; }, 'boei');
+  const yp = along(0.66, -3.2),
+    buoy = new THREE.Group();
+  buoy.position.set(yp.x, WATER_Y, yp.z);
+  S.world(buoy);
+  {
+    const float = m3(new THREE.CylinderGeometry(0.42, 0.5, 0.5, 14), '#e8505b');
+    float.position.y = 0.1;
+    buoy.add(float);
+    const band = m3(new THREE.CylinderGeometry(0.43, 0.45, 0.14, 14), '#fbf5ea');
+    band.position.y = 0.2;
+    buoy.add(band);
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * 6.283,
+        leg = m3(new THREE.CylinderGeometry(0.03, 0.03, 1.0, 5), '#8d6a48');
+      leg.position.set(Math.cos(a) * 0.2, 0.8, Math.sin(a) * 0.2);
+      leg.rotation.set(Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2);
+      buoy.add(leg);
+    }
+    const bell = m3(new THREE.CylinderGeometry(0.08, 0.2, 0.3, 12, 1, true), '#e0b453', { side: THREE.DoubleSide });
+    bell.position.y = 1.25;
+    buoy.add(bell);
+    buoy.userData.bell = bell;
+  }
+  let rang = 0,
+    ringT = 0;
+  S.tap(
+    buoy,
+    () => {
+      ringT = 1.2;
+      sfx.note(1046);
+      setTimeout(() => sfx.note(784), 260);
+      rang++;
+    },
+    'boei'
+  );
 
   /* ---------------- the turtle ---------------- */
-  const turtle = S.figure('zeeschildpad', ANIMALS2.schildpad); turtle.thing = true; turtle.g.scale.setScalar(1.3); const tc = along(.88, 5);
-  let ta = 0; turtle.onTap = () => { turtle.hopV = 2; sfx.peep(); };
+  const turtle = S.figure('zeeschildpad', ANIMALS2.schildpad);
+  turtle.thing = true;
+  turtle.g.scale.setScalar(1.3);
+  const tc = along(0.88, 5);
+  let ta = 0;
+  turtle.onTap = () => {
+    turtle.hopV = 2;
+    sfx.peep();
+  };
 
-  return { state: () => ({ rings: rings.map(r => r.done), passed, allRings, blasts, bands, band: band ? +((band.got || 0)).toFixed(2) : null, over: over ? [over.x, over.z] : null, blastable: canBlast(), whale: { up: W.up > .5, blows: W.blows, at: [wp.x, wp.z], frame: whale.frame }, fished, rang, ringsAt: rings.map(r => [r.p.x, r.p.z]), bottle: [bp.x, bp.z], buoy: [yp.x, yp.z] }),
+  return {
+    state: () => ({
+      rings: rings.map(r => r.done),
+      passed,
+      allRings,
+      blasts,
+      bands,
+      band: band ? +(band.got || 0).toFixed(2) : null,
+      over: over ? [over.x, over.z] : null,
+      blastable: canBlast(),
+      whale: { up: W.up > 0.5, blows: W.blows, at: [wp.x, wp.z], frame: whale.frame },
+      fished,
+      rang,
+      ringsAt: rings.map(r => [r.p.x, r.p.z]),
+      bottle: [bp.x, bp.z],
+      buoy: [yp.x, yp.z]
+    }),
     step({ dt, time }) {
-      const fs = ferry.state(), bt = boatAt();
-      if (cineT > 0) { cineT -= dt; if (cineT <= 0) ferry.cine(null); }
+      const fs = ferry.state(),
+        bt = boatAt();
+      if (cineT > 0) {
+        cineT -= dt;
+        if (cineT <= 0) ferry.cine(null);
+      }
       // a new trip: the rings are red and white again
-      if (fs.crossings !== trips) { trips = fs.crossings; passed = 0; for (const r of rings) { r.done = false; r.parts.forEach((m, s) => m.material = s % 2 ? white : red); } }
+      if (fs.crossings !== trips) {
+        trips = fs.crossings;
+        passed = 0;
+        for (const r of rings) {
+          r.done = false;
+          r.parts.forEach((m, s) => (m.material = s % 2 ? white : red));
+        }
+      }
       // the band: onwards only, the sea rumbling more the further she goes; at its end the island rises under her
-      if (band) { band.t += dt;
-        if (!sailing() || !sunk()) { band = null; ferry.lane(null); ferry.cine(null); }
-        else { const got = Math.max(0, Math.min(1, ((bt.x - band.x0) * band.ux + (bt.z - band.z0) * band.uz) / band.len)), r = .3 + .7 * got; band.got = got; band.shake = r;
+      if (band) {
+        band.t += dt;
+        if (!sailing() || !sunk()) {
+          band = null;
+          ferry.lane(null);
+          ferry.cine(null);
+        } else {
+          const got = Math.max(0, Math.min(1, ((bt.x - band.x0) * band.ux + (bt.z - band.z0) * band.uz) / band.len)),
+            r = 0.3 + 0.7 * got;
+          band.got = got;
+          band.shake = r;
           // the water boils round the boat, and ahead where the island is coming; a low rumble, closer together as she goes
-          if (Math.floor(band.t * (3 + 7 * r)) !== Math.floor((band.t - dt) * (3 + 7 * r))) { const a = Math.random() * 6.283, d = 1.2 + Math.random() * 2.2; S.confetti(bt.x + Math.cos(a) * d, WATER_Y + .1, bt.z + Math.sin(a) * d, ['#cfeaf0', '#ffffff', '#9fd3e0'], 6 + Math.round(8 * r), undefined, 1.8 + 1.8 * r); }
-          if (Math.floor(band.t * 4) !== Math.floor((band.t - dt) * 4)) { const a = Math.random() * 6.283, d = Math.random() * 3; S.confetti(over.x + Math.cos(a) * d, WATER_Y + .1, over.z + Math.sin(a) * d, ['#cfeaf0', '#ffffff', '#f4a6c4'], 3 + Math.round(5 * got), undefined, 1.2 + 2 * got); }
-          const beat = 1.3 - .8 * got; if (band.t - band.lastRumble > beat) { band.lastRumble = band.t; sfx.rumble(r); }
+          if (Math.floor(band.t * (3 + 7 * r)) !== Math.floor((band.t - dt) * (3 + 7 * r))) {
+            const a = Math.random() * 6.283,
+              d = 1.2 + Math.random() * 2.2;
+            S.confetti(
+              bt.x + Math.cos(a) * d,
+              WATER_Y + 0.1,
+              bt.z + Math.sin(a) * d,
+              ['#cfeaf0', '#ffffff', '#9fd3e0'],
+              6 + Math.round(8 * r),
+              undefined,
+              1.8 + 1.8 * r
+            );
+          }
+          if (Math.floor(band.t * 4) !== Math.floor((band.t - dt) * 4)) {
+            const a = Math.random() * 6.283,
+              d = Math.random() * 3;
+            S.confetti(
+              over.x + Math.cos(a) * d,
+              WATER_Y + 0.1,
+              over.z + Math.sin(a) * d,
+              ['#cfeaf0', '#ffffff', '#f4a6c4'],
+              3 + Math.round(5 * got),
+              undefined,
+              1.2 + 2 * got
+            );
+          }
+          const beat = 1.3 - 0.8 * got;
+          if (band.t - band.lastRumble > beat) {
+            band.lastRumble = band.t;
+            sfx.rumble(r);
+          }
           // the camera: behind her and a little wider, looking on along the band, shaking with the sea
-          const sh = .22 * r; ferry.cine({ look: [bt.x + band.ux * 4 + Math.sin(band.t * 23) * sh, bt.z + band.uz * 4 + Math.sin(band.t * 19 + 1) * sh], shot: { span: 21, tall: 13, rise: .4, riseTall: .56, dof: .3, range: 5, fx: 1, fz: 1, lag: 1 }, rate: 6 });
-          if (got >= 1 || Math.hypot(bt.x - over.x, bt.z - over.z) < 1.5) { band = null; ferry.lane(null); ferry.cine(null);
-            if (canBlast() && ferry.blast({ wait: .6, to: S.shared.rainbow.top, uniTo: S.shared.rainbow.foot, uniY: 0, onUp: () => S.shared.island.rise(true), onLand: () => S.shared.rainbow.land() })) blasts++;   // (up into the sky: boat.js)
-            else riseFar(bt); } } }   // (she can never be left in the band with the island still down)
+          const sh = 0.22 * r;
+          ferry.cine({
+            look: [
+              bt.x + band.ux * 4 + Math.sin(band.t * 23) * sh,
+              bt.z + band.uz * 4 + Math.sin(band.t * 19 + 1) * sh
+            ],
+            shot: { span: 21, tall: 13, rise: 0.4, riseTall: 0.56, dof: 0.3, range: 5, fx: 1, fz: 1, lag: 1 },
+            rate: 6
+          });
+          if (got >= 1 || Math.hypot(bt.x - over.x, bt.z - over.z) < 1.5) {
+            band = null;
+            ferry.lane(null);
+            ferry.cine(null);
+            if (
+              canBlast() &&
+              ferry.blast({
+                wait: 0.6,
+                to: S.shared.rainbow.top,
+                uniTo: S.shared.rainbow.foot,
+                uniY: 0,
+                onUp: () => S.shared.island.rise(true),
+                onLand: () => S.shared.rainbow.land()
+              })
+            )
+              blasts++; // (up into the sky: boat.js)
+            else riseFar(bt);
+          }
+        }
+      } // (she can never be left in the band with the island still down)
       for (const r of rings) {
-        r.g.position.y = WATER_Y + .15 + Math.sin(time * 1.4 + r.p.x) * .06;
-        r.wob = Math.max(0, r.wob - dt); r.g.rotation.z = Math.sin(r.wob * 14) * r.wob * .25;
-        if (!r.done && sailing() && near(r.p, 1.8)) { r.done = true; r.wob = 1; passed++; for (const m of r.parts) m.material = gold; sfx.note(523 * Math.pow(2, (passed - 1) / 7 * 1.2));
+        r.g.position.y = WATER_Y + 0.15 + Math.sin(time * 1.4 + r.p.x) * 0.06;
+        r.wob = Math.max(0, r.wob - dt);
+        r.g.rotation.z = Math.sin(r.wob * 14) * r.wob * 0.25;
+        if (!r.done && sailing() && near(r.p, 1.8)) {
+          r.done = true;
+          r.wob = 1;
+          passed++;
+          for (const m of r.parts) m.material = gold;
+          sfx.note(523 * Math.pow(2, ((passed - 1) / 7) * 1.2));
           S.confetti(r.p.x, WATER_Y + 1.1, r.p.z, ['#f2c65c', '#fbf5ea', '#e8505b'], 14, S.starGeo, 2.4);
-          if (passed === rings.length && r === last && canBlast()) {   // into the band: from a little before the ring, on to the place over the island
-            const ex = over.x - r.p.x, ez = over.z - r.p.z, l = Math.hypot(ex, ez), ux = ex / l, uz = ez / l;
-            band = { x0: r.p.x - ux * 2.2, z0: r.p.z - uz * 2.2, ux, uz, len: l + 2.2, half: 2.4, shake: .3, t: 0, lastRumble: -9, got: 0 }; bands++; ferry.lane(band); sfx.rumble(.5); }
-          else if (passed === rings.length) riseFar(bt);   // (all seven, but not this way: it rises while the camera watches from far back)
-          if (passed === rings.length) { allRings++; sfx.chime(); S.coins.reward('ringen', bt.x, WATER_Y + 1.4, bt.z); S.confetti(bt.x, WATER_Y + 1.4, bt.z, ['#e98f8f', '#f2b56b', '#f2d86b', '#9ed9a0', '#8fc3e0', '#bba6ea'], 30, S.starGeo, 3.2); } }
+          if (passed === rings.length && r === last && canBlast()) {
+            // into the band: from a little before the ring, on to the place over the island
+            const ex = over.x - r.p.x,
+              ez = over.z - r.p.z,
+              l = Math.hypot(ex, ez),
+              ux = ex / l,
+              uz = ez / l;
+            band = {
+              x0: r.p.x - ux * 2.2,
+              z0: r.p.z - uz * 2.2,
+              ux,
+              uz,
+              len: l + 2.2,
+              half: 2.4,
+              shake: 0.3,
+              t: 0,
+              lastRumble: -9,
+              got: 0
+            };
+            bands++;
+            ferry.lane(band);
+            sfx.rumble(0.5);
+          } else if (passed === rings.length) riseFar(bt); // (all seven, but not this way: it rises while the camera watches from far back)
+          if (passed === rings.length) {
+            allRings++;
+            sfx.chime();
+            S.coins.reward('ringen', bt.x, WATER_Y + 1.4, bt.z);
+            S.confetti(
+              bt.x,
+              WATER_Y + 1.4,
+              bt.z,
+              ['#e98f8f', '#f2b56b', '#f2d86b', '#9ed9a0', '#8fc3e0', '#bba6ea'],
+              30,
+              S.starGeo,
+              3.2
+            );
+          }
+        }
       }
       // the whale: up when the boat comes near (or when tapped), a blow, a while to look at it, then down with its tail up
       if (W.t < 0 && sailing() && near(wp, 11)) W.t = 0;
       W.blowT = Math.max(0, W.blowT - dt);
-      if (W.t >= 0) { W.t += dt;
-        if (W.t - dt < 1.5 && W.t >= 1.5) { blow(); if (!W.met) { W.met = true; S.coins.reward('walvis', wp.x, WATER_Y + 1.6, wp.z); } }
+      if (W.t >= 0) {
+        W.t += dt;
+        if (W.t - dt < 1.5 && W.t >= 1.5) {
+          blow();
+          if (!W.met) {
+            W.met = true;
+            S.coins.reward('walvis', wp.x, WATER_Y + 1.6, wp.z);
+          }
+        }
         if (W.t - dt < 4.2 && W.t >= 4.2) blow();
         if (W.t - dt < 5.8 && W.t >= 5.8) sfx.splash();
-        if (W.t - dt < 7.0 && W.t >= 7.0) { sfx.splash(); S.confetti(wp.x, WATER_Y + .3, wp.z, ['#cfeaf0', '#ffffff'], 22, undefined, 3.4); }
+        if (W.t - dt < 7.0 && W.t >= 7.0) {
+          sfx.splash();
+          S.confetti(wp.x, WATER_Y + 0.3, wp.z, ['#cfeaf0', '#ffffff'], 22, undefined, 3.4);
+        }
         // up over 1.2 s, there till 5.6; then only its tail, rising and going down again by 7.4
-        W.up = W.t < 1.2 ? W.t / 1.2 : W.t < 5.6 ? 1 : W.t < 5.8 ? 1 - (W.t - 5.6) / .2 : W.t < 6.4 ? (W.t - 5.8) / .6 : Math.max(0, 1 - (W.t - 6.4) / 1.0);
-        if (W.t > 9 + (near(wp, 11) ? 6 : 0)) W.t = -1; }
-      whale.g.visible = W.up > .01; whale.floatY = whale.y = WATER_Y - whale.H * (.9 - .86 * W.up) + Math.sin(time) * .04 * W.up;   // (its belly line, at the card's foot, on the water)
+        W.up =
+          W.t < 1.2
+            ? W.t / 1.2
+            : W.t < 5.6
+              ? 1
+              : W.t < 5.8
+                ? 1 - (W.t - 5.6) / 0.2
+                : W.t < 6.4
+                  ? (W.t - 5.8) / 0.6
+                  : Math.max(0, 1 - (W.t - 6.4) / 1.0);
+        if (W.t > 9 + (near(wp, 11) ? 6 : 0)) W.t = -1;
+      }
+      whale.g.visible = W.up > 0.01;
+      whale.floatY = whale.y = WATER_Y - whale.H * (0.9 - 0.86 * W.up) + Math.sin(time) * 0.04 * W.up; // (its belly line, at the card's foot, on the water)
       // the dolphins: leaping beside the boat for the middle stretch of the way. Each leap is laid down in the water where it
       // starts, along the way the boat was going then: steering does not swing them about (Oscar: "when i steer the boat, they
       // also change their jumping direction and that feels weird"). One leap at a time each, unhurried, with a rest between
-      const k = ((bt.x - A.x) * ux + (bt.z - A.z) * uz) / L, fx = Math.cos(bt.a), fz = -Math.sin(bt.a);
+      const k = ((bt.x - A.x) * ux + (bt.z - A.z) * uz) / L,
+        fx = Math.cos(bt.a),
+        fz = -Math.sin(bt.a);
       for (const [i, d] of dolphins.entries()) {
-        const onWay = sailing() && bt.v > 1 && ((k > .12 && k < .26) || (k > .74 && k < .88)) && W.t < 0 && !near(wp, 16);   // (Oscar: "when the whale is there no dolphins please": early on, and late, never by the whale)
-        if (!d.leap) { d.f.g.visible = false; if (!onWay) { d.t = -1.5 - i * 1.6; continue; } d.t += dt; if (d.t < 0) continue;
-          const side = i ? -2.3 : 2.5; d.leap = { x: bt.x + fx * 1.2 - fz * side, z: bt.z + fz * 1.2 + fx * side, dx: fx, dz: fz, v: Math.max(1.5, bt.v) + .5, t: 0 }; sfx.splash(); S.confetti(d.leap.x, WATER_Y + .1, d.leap.z, ['#cfeaf0', '#f6efe2'], 6, undefined, 1.4); }
-        const q = d.leap; q.t += dt; const u = q.t / 1.6;
-        if (u >= 1) { d.leap = null; d.t = -1.8 - Math.random() * 1.6; d.f.g.visible = false; sfx.splash(); S.confetti(d.f.x, WATER_Y + .1, d.f.z, ['#cfeaf0', '#f6efe2'], 8, undefined, 1.6); continue; }
+        const onWay =
+          sailing() && bt.v > 1 && ((k > 0.12 && k < 0.26) || (k > 0.74 && k < 0.88)) && W.t < 0 && !near(wp, 16); // (Oscar: "when the whale is there no dolphins please": early on, and late, never by the whale)
+        if (!d.leap) {
+          d.f.g.visible = false;
+          if (!onWay) {
+            d.t = -1.5 - i * 1.6;
+            continue;
+          }
+          d.t += dt;
+          if (d.t < 0) continue;
+          const side = i ? -2.3 : 2.5;
+          d.leap = {
+            x: bt.x + fx * 1.2 - fz * side,
+            z: bt.z + fz * 1.2 + fx * side,
+            dx: fx,
+            dz: fz,
+            v: Math.max(1.5, bt.v) + 0.5,
+            t: 0
+          };
+          sfx.splash();
+          S.confetti(d.leap.x, WATER_Y + 0.1, d.leap.z, ['#cfeaf0', '#f6efe2'], 6, undefined, 1.4);
+        }
+        const q = d.leap;
+        q.t += dt;
+        const u = q.t / 1.6;
+        if (u >= 1) {
+          d.leap = null;
+          d.t = -1.8 - Math.random() * 1.6;
+          d.f.g.visible = false;
+          sfx.splash();
+          S.confetti(d.f.x, WATER_Y + 0.1, d.f.z, ['#cfeaf0', '#f6efe2'], 8, undefined, 1.6);
+          continue;
+        }
         const face = q.dx >= 0 ? 1 : -1;
-        d.f.g.visible = true; d.f.x = q.x + q.dx * q.v * q.t; d.f.z = q.z + q.dz * q.v * q.t; d.f.floatY = d.f.y = WATER_Y - .3 + Math.sin(u * Math.PI) * 1.2; d.f.face = face; d.f.lean = (.5 - u) * 1.4 * face;
-        d.f.act = () => d.f.setFrame(u < .35 ? 0 : u < .65 ? 1 : 2);
+        d.f.g.visible = true;
+        d.f.x = q.x + q.dx * q.v * q.t;
+        d.f.z = q.z + q.dz * q.v * q.t;
+        d.f.floatY = d.f.y = WATER_Y - 0.3 + Math.sin(u * Math.PI) * 1.2;
+        d.f.face = face;
+        d.f.lean = (0.5 - u) * 1.4 * face;
+        d.f.act = () => d.f.setFrame(u < 0.35 ? 0 : u < 0.65 ? 1 : 2);
       }
       // the bottle: bobbing, and fished out when the boat comes alongside
-      if (!fished) { bottle.floatY = bottle.y = WATER_Y - .18 + Math.sin(time * 2) * .05; bottle.lean = Math.sin(time * 1.7) * .25;
-        if (sailing() && near(bp, 1.7)) { fished = true; sfx.splash(); bottle.g.visible = false; S.confetti(bp.x, WATER_Y + .8, bp.z, ['#9fd8b8', '#fbf5ea', '#f2c65c'], 16, S.starGeo, 2.6); S.coins.earn(bp.x, WATER_Y + 1, bp.z); } }
+      if (!fished) {
+        bottle.floatY = bottle.y = WATER_Y - 0.18 + Math.sin(time * 2) * 0.05;
+        bottle.lean = Math.sin(time * 1.7) * 0.25;
+        if (sailing() && near(bp, 1.7)) {
+          fished = true;
+          sfx.splash();
+          bottle.g.visible = false;
+          S.confetti(bp.x, WATER_Y + 0.8, bp.z, ['#9fd8b8', '#fbf5ea', '#f2c65c'], 16, S.starGeo, 2.6);
+          S.coins.earn(bp.x, WATER_Y + 1, bp.z);
+        }
+      }
       // the bell buoy: it rings as the boat goes by
-      if (sailing() && near(yp, 2.6) && ringT <= 0 && time - (buoy.userData.last || -9) > 4) { buoy.userData.last = time; ringT = 1.2; sfx.note(1046); setTimeout(() => sfx.note(784), 260); rang++; }
-      ringT = Math.max(0, ringT - dt); buoy.rotation.z = Math.sin(time * 1.2) * .06 + Math.sin(ringT * 18) * ringT * .2; buoy.position.y = WATER_Y + Math.sin(time * 1.6) * .05; buoy.userData.bell.rotation.z = Math.sin(ringT * 22) * ringT * .5;
+      if (sailing() && near(yp, 2.6) && ringT <= 0 && time - (buoy.userData.last || -9) > 4) {
+        buoy.userData.last = time;
+        ringT = 1.2;
+        sfx.note(1046);
+        setTimeout(() => sfx.note(784), 260);
+        rang++;
+      }
+      ringT = Math.max(0, ringT - dt);
+      buoy.rotation.z = Math.sin(time * 1.2) * 0.06 + Math.sin(ringT * 18) * ringT * 0.2;
+      buoy.position.y = WATER_Y + Math.sin(time * 1.6) * 0.05;
+      buoy.userData.bell.rotation.z = Math.sin(ringT * 22) * ringT * 0.5;
       // the turtle, paddling round
-      ta += dt * .25; turtle.x = tc.x + Math.cos(ta) * 2.6; turtle.z = tc.z + Math.sin(ta) * 1.6; turtle.floatY = turtle.y = WATER_Y - .18; turtle.face = -Math.sin(ta) >= 0 ? 1 : -1; turtle.walking = true;
-    } };
+      ta += dt * 0.25;
+      turtle.x = tc.x + Math.cos(ta) * 2.6;
+      turtle.z = tc.z + Math.sin(ta) * 1.6;
+      turtle.floatY = turtle.y = WATER_Y - 0.18;
+      turtle.face = -Math.sin(ta) >= 0 ? 1 : -1;
+      turtle.walking = true;
+    }
+  };
 }

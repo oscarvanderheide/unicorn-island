@@ -8,32 +8,165 @@ import { THREE, paper, slab, card, edgeMat, whiteEdge } from './kit.js';
  *  windows: [[cx, cy, w, h]] in the back wall; openings: [[cx, w, h]] doorways in it, down to the floor; sky: what shows through them; door: the name of the door out; mat: its colour }
  *  Gives back helpers in the set's measure: put(mesh, x, y, z), box(w, h, d, col), rect(x0, z0, x1, z1), and the back wall */
 export function roomShell(S, o) {
-  const { W, D, H } = o, root = S.root, P = c => paper(c);
-  const put = (m, x, y, z, to = root) => { m.position.set(x, y, z); to.add(m); return m; };
-  const box = (w, h, d, c) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), P(c)); m.castShadow = m.receiveShadow = true; return m; };
-  const rect = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-  const table = new THREE.Mesh(new THREE.PlaneGeometry(44, 30), P(o.dark)); table.rotation.x = -Math.PI / 2; table.position.set(0, -.06, 0); table.receiveShadow = true; root.add(table);
+  const { W, D, H } = o,
+    root = S.root,
+    P = c => paper(c);
+  const put = (m, x, y, z, to = root) => {
+    m.position.set(x, y, z);
+    to.add(m);
+    return m;
+  };
+  const box = (w, h, d, c) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), P(c));
+    m.castShadow = m.receiveShadow = true;
+    return m;
+  };
+  const rect = (x0, z0, x1, z1) => [
+    [x0, z0],
+    [x1, z0],
+    [x1, z1],
+    [x0, z1]
+  ];
+  const table = new THREE.Mesh(new THREE.PlaneGeometry(44, 30), P(o.dark));
+  table.rotation.x = -Math.PI / 2;
+  table.position.set(0, -0.06, 0);
+  table.receiveShadow = true;
+  root.add(table);
   put(new THREE.Mesh(new THREE.PlaneGeometry(44, 18), P(o.dark)), 0, 6, -D / 2 - 1.4);
-  root.add(slab(rect(-W / 2, -D / 2, W / 2, D / 2), 0, .12, P(o.floor), edgeMat));
-  if (o.boards) for (let i = 1; i < 6; i++) { const z = -D / 2 + i * D / 6, l = slab(rect(-W / 2, z - .012, W / 2, z + .012), .004, .004, P(o.boards), P(o.boards)); l.castShadow = false; root.add(l); }
-  const holes = (o.windows || []).map(([cx, cy, w, h]) => [[cx - w / 2, cy - h / 2], [cx - w / 2, cy + h / 2], [cx + w / 2, cy + h / 2], [cx + w / 2, cy - h / 2]]);
-  for (const [cx, w, h] of o.openings || []) holes.push([[cx - w / 2, .03], [cx - w / 2, h], [cx + w / 2, h], [cx + w / 2, .03]]);   // a doorway in the back wall, down to the floor (the room's own door to somewhere else)
-  const back = put(card([[-W / 2, 0], [W / 2, 0], [W / 2, H], [-W / 2, H]], .08, P(o.wall), edgeMat, holes), 0, 0, -D / 2);
-  if (o.skirt) put(card([[-W / 2, 0], [W / 2, 0], [W / 2, .16], [-W / 2, .16]], .03, P(o.skirt)), 0, 0, -D / 2 + .06);
+  root.add(slab(rect(-W / 2, -D / 2, W / 2, D / 2), 0, 0.12, P(o.floor), edgeMat));
+  if (o.boards)
+    for (let i = 1; i < 6; i++) {
+      const z = -D / 2 + (i * D) / 6,
+        l = slab(rect(-W / 2, z - 0.012, W / 2, z + 0.012), 0.004, 0.004, P(o.boards), P(o.boards));
+      l.castShadow = false;
+      root.add(l);
+    }
+  const holes = (o.windows || []).map(([cx, cy, w, h]) => [
+    [cx - w / 2, cy - h / 2],
+    [cx - w / 2, cy + h / 2],
+    [cx + w / 2, cy + h / 2],
+    [cx + w / 2, cy - h / 2]
+  ]);
+  for (const [cx, w, h] of o.openings || [])
+    holes.push([
+      [cx - w / 2, 0.03],
+      [cx - w / 2, h],
+      [cx + w / 2, h],
+      [cx + w / 2, 0.03]
+    ]); // a doorway in the back wall, down to the floor (the room's own door to somewhere else)
+  const back = put(
+    card(
+      [
+        [-W / 2, 0],
+        [W / 2, 0],
+        [W / 2, H],
+        [-W / 2, H]
+      ],
+      0.08,
+      P(o.wall),
+      edgeMat,
+      holes
+    ),
+    0,
+    0,
+    -D / 2
+  );
+  if (o.skirt)
+    put(
+      card(
+        [
+          [-W / 2, 0],
+          [W / 2, 0],
+          [W / 2, 0.16],
+          [-W / 2, 0.16]
+        ],
+        0.03,
+        P(o.skirt)
+      ),
+      0,
+      0,
+      -D / 2 + 0.06
+    );
   for (const [cx, cy, w, h] of o.windows || []) {
-    put(new THREE.Mesh(new THREE.PlaneGeometry(w + .2, h + .2), P(o.sky || '#9fcfd8')), cx, cy, -D / 2 - .14);
-    const f = .07, fr = o.frame || '#f4ecdc';
-    put(card([[-w / 2 - f, -h / 2 - f], [w / 2 + f, -h / 2 - f], [w / 2 + f, h / 2 + f], [-w / 2 - f, h / 2 + f]], .03, P(fr), P(fr), [[[-w / 2, -h / 2], [-w / 2, h / 2], [w / 2, h / 2], [w / 2, -h / 2]]]), cx, cy, -D / 2 + .06);
+    put(new THREE.Mesh(new THREE.PlaneGeometry(w + 0.2, h + 0.2), P(o.sky || '#9fcfd8')), cx, cy, -D / 2 - 0.14);
+    const f = 0.07,
+      fr = o.frame || '#f4ecdc';
+    put(
+      card(
+        [
+          [-w / 2 - f, -h / 2 - f],
+          [w / 2 + f, -h / 2 - f],
+          [w / 2 + f, h / 2 + f],
+          [-w / 2 - f, h / 2 + f]
+        ],
+        0.03,
+        P(fr),
+        P(fr),
+        [
+          [
+            [-w / 2, -h / 2],
+            [-w / 2, h / 2],
+            [w / 2, h / 2],
+            [w / 2, -h / 2]
+          ]
+        ]
+      ),
+      cx,
+      cy,
+      -D / 2 + 0.06
+    );
   }
-  for (const s of [-1, 1]) { const side = card([[-D / 2, 0], [D / 2, 0], [D / 2, H], [-D / 2, H]], .08, P(o.side || o.wall), edgeMat); side.rotation.y = s * Math.PI / 2; put(side, s * (W / 2 + .04), 0, 0); }
-  if (o.skirt) for (const s of [-1, 1]) { const L = D - .075, sk = card([[-L / 2, 0], [L / 2, 0], [L / 2, .16], [-L / 2, .16]], .03, P(o.skirt)); sk.rotation.y = s * Math.PI / 2; put(sk, s * (W / 2 - .02), 0, .0375); }   // the skirting board along each side wall too, from the back one's to the front   // standing straight on the floor's side edges, from the back wall to the front (Oscar: turned out they did not line up with the floor)
-  if (o.mat) root.add(slab(rect(-.5, D / 2 - .42, .5, D / 2 - .08), .02, .02, P(o.mat), whiteEdge));
-  if (o.before) o.before();   // (floors higher up in the room go first: in a set the first floor that holds a spot counts)
-  S.floor(0, rect(-W / 2 + .05, -D / 2 + .1, W / 2 - .05, D / 2 - .02));
+  for (const s of [-1, 1]) {
+    const side = card(
+      [
+        [-D / 2, 0],
+        [D / 2, 0],
+        [D / 2, H],
+        [-D / 2, H]
+      ],
+      0.08,
+      P(o.side || o.wall),
+      edgeMat
+    );
+    side.rotation.y = (s * Math.PI) / 2;
+    put(side, s * (W / 2 + 0.04), 0, 0);
+  }
+  if (o.skirt)
+    for (const s of [-1, 1]) {
+      const L = D - 0.075,
+        sk = card(
+          [
+            [-L / 2, 0],
+            [L / 2, 0],
+            [L / 2, 0.16],
+            [-L / 2, 0.16]
+          ],
+          0.03,
+          P(o.skirt)
+        );
+      sk.rotation.y = (s * Math.PI) / 2;
+      put(sk, s * (W / 2 - 0.02), 0, 0.0375);
+    } // the skirting board along each side wall too, from the back one's to the front   // standing straight on the floor's side edges, from the back wall to the front (Oscar: turned out they did not line up with the floor)
+  if (o.mat) root.add(slab(rect(-0.5, D / 2 - 0.42, 0.5, D / 2 - 0.08), 0.02, 0.02, P(o.mat), whiteEdge));
+  if (o.before) o.before(); // (floors higher up in the room go first: in a set the first floor that holds a spot counts)
+  S.floor(0, rect(-W / 2 + 0.05, -D / 2 + 0.1, W / 2 - 0.05, D / 2 - 0.02));
   // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it). `arrive`: what happens when she comes in
-  if (o.door) S.door(o.door, [-W / 2, D / 2 - .3, W / 2, D / 2 + .1], [0, D / 2 - .95], [0, 1], false, o.arrive || null);
+  if (o.door)
+    S.door(o.door, [-W / 2, D / 2 - 0.3, W / 2, D / 2 + 0.1], [0, D / 2 - 0.95], [0, 1], false, o.arrive || null);
   return { put, box, rect, back, P };
 }
 
 /** the usual shot for a room: the whole box, from in front and a little above */
-export const roomShot = (name, span = 7.6, tall = 5.8) => ({ name, ax: 0, az: -.1, fx: .3, fy: .2, fz: .25, lag: 1, span, tall, rise: .36, riseTall: .5 });
+export const roomShot = (name, span = 7.6, tall = 5.8) => ({
+  name,
+  ax: 0,
+  az: -0.1,
+  fx: 0.3,
+  fy: 0.2,
+  fz: 0.25,
+  lag: 1,
+  span,
+  tall,
+  rise: 0.36,
+  riseTall: 0.5
+});

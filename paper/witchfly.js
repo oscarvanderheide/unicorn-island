@@ -9,29 +9,84 @@ import { STORY } from './story.js';
 
 /** a point on a smooth curve through pts (Catmull-Rom), u from 0 to 1 */
 export function along(pts, u) {
-  const n = pts.length - 1, s = Math.min(n - 1e-6, Math.max(0, u * n)), i = Math.floor(s), k = s - i;
-  const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(n, i + 2)];
-  return [0, 1, 2].map(j => .5 * ((2 * p1[j]) + (-p0[j] + p2[j]) * k + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * k * k + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * k * k * k));
+  const n = pts.length - 1,
+    s = Math.min(n - 1e-6, Math.max(0, u * n)),
+    i = Math.floor(s),
+    k = s - i;
+  const p0 = pts[Math.max(0, i - 1)],
+    p1 = pts[i],
+    p2 = pts[i + 1],
+    p3 = pts[Math.min(n, i + 2)];
+  return [0, 1, 2].map(
+    j =>
+      0.5 *
+      (2 * p1[j] +
+        (-p0[j] + p2[j]) * k +
+        (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * k * k +
+        (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * k * k * k)
+  );
 }
 
 export function broomFor(S, f, name = 'heks-bezem') {
-  const b = S.figure(name, STORY.bezem); b.thing = true; b.g.visible = false;
-  let ride = null, leanAt = null, tilt = 0;
-  b.act = () => { b.setFrame(0); b.tilt = tilt; };   // (the stage clears a card's tilt every step: set again here)
-  const HIP = .3;   // where the stick crosses her, above her feet (her card: hips at about 0.2 of her height)
-  return { fig: b,
+  const b = S.figure(name, STORY.bezem);
+  b.thing = true;
+  b.g.visible = false;
+  let ride = null,
+    leanAt = null,
+    tilt = 0;
+  b.act = () => {
+    b.setFrame(0);
+    b.tilt = tilt;
+  }; // (the stage clears a card's tilt every step: set again here)
+  const HIP = 0.3; // where the stick crosses her, above her feet (her card: hips at about 0.2 of her height)
+  return {
+    fig: b,
     flying: () => !!ride,
-    fly(points, secs, done) { ride = { points, secs, t: 0, done }; leanAt = null; b.g.visible = true; },
-    lean(x, z) { leanAt = [x, z]; ride = null; b.g.visible = true; },
-    hide() { ride = null; leanAt = null; b.g.visible = false; },
+    fly(points, secs, done) {
+      ride = { points, secs, t: 0, done };
+      leanAt = null;
+      b.g.visible = true;
+    },
+    lean(x, z) {
+      leanAt = [x, z];
+      ride = null;
+      b.g.visible = true;
+    },
+    hide() {
+      ride = null;
+      leanAt = null;
+      b.g.visible = false;
+    },
     step(dt) {
-      if (ride) { ride.t += dt; const u = Math.min(1, ride.t / ride.secs), e = u * u * (3 - 2 * u);
-        const [x, y, z] = along(ride.points, e), [nx, , nz] = along(ride.points, Math.min(1, e + .02));
-        if (Math.abs(nx - x) > .002) f.face = nx > x ? 1 : -1;
-        const rock = Math.sin(ride.t * 7) * .06;
-        f.x = x; f.z = z; f.floatY = f.y = y + rock; f.walking = false;
-        b.face = f.face; b.x = x - f.face * .12; b.z = z + .05; b.floatY = b.y = y + rock + HIP - b.H * .5; tilt = Math.sin(ride.t * 3.5) * .05;
-        if (u >= 1) { const d = ride.done; ride = null; if (d) d(); } }
-      else if (leanAt) { b.face = 1; tilt = 1.22; b.x = leanAt[0]; b.z = leanAt[1]; b.floatY = b.y = (S.heightAt(leanAt[0], leanAt[1]) ?? 0) + b.W / 2 * Math.sin(tilt) - .04; }   // (turned about its foot's middle: lifted so the straw stands on the ground)
-    } };
+      if (ride) {
+        ride.t += dt;
+        const u = Math.min(1, ride.t / ride.secs),
+          e = u * u * (3 - 2 * u);
+        const [x, y, z] = along(ride.points, e),
+          [nx, , nz] = along(ride.points, Math.min(1, e + 0.02));
+        if (Math.abs(nx - x) > 0.002) f.face = nx > x ? 1 : -1;
+        const rock = Math.sin(ride.t * 7) * 0.06;
+        f.x = x;
+        f.z = z;
+        f.floatY = f.y = y + rock;
+        f.walking = false;
+        b.face = f.face;
+        b.x = x - f.face * 0.12;
+        b.z = z + 0.05;
+        b.floatY = b.y = y + rock + HIP - b.H * 0.5;
+        tilt = Math.sin(ride.t * 3.5) * 0.05;
+        if (u >= 1) {
+          const d = ride.done;
+          ride = null;
+          if (d) d();
+        }
+      } else if (leanAt) {
+        b.face = 1;
+        tilt = 1.22;
+        b.x = leanAt[0];
+        b.z = leanAt[1];
+        b.floatY = b.y = (S.heightAt(leanAt[0], leanAt[1]) ?? 0) + (b.W / 2) * Math.sin(tilt) - 0.04;
+      } // (turned about its foot's middle: lifted so the straw stands on the ground)
+    }
+  };
 }

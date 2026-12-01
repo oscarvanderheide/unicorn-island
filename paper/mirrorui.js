@@ -40,54 +40,182 @@ const VIEWS = ['front', 'side', 'back'];
 /** o: { kid(), look(), set(look), worn(), sfx, done() } */
 export function openMirror(o) {
   if (document.getElementById('mirrorbook')) return null;
-  if (!styled) { styled = true; const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st); }
-  const veil = document.createElement('div'); veil.id = 'mirrorbook'; veil.className = 'padbook'; veil.dataset.cols = 7;
-  const sheet = document.createElement('div'); sheet.className = 'mir-sheet'; veil.appendChild(sheet);
-  const glass = document.createElement('div'); glass.className = 'mir-glass'; const me = new Image(); glass.appendChild(me); sheet.appendChild(glass);
-  const grid = document.createElement('div'); grid.className = 'mir-grid'; sheet.appendChild(grid);
-  const x = document.createElement('button'); x.className = 'mir-x shop-x'; x.setAttribute('aria-label', 'dicht');
-  x.innerHTML = '<svg viewBox="0 0 22 22"><path d="M5 5l12 12M17 5 5 17" stroke="#6b5a4a" stroke-width="3.4" stroke-linecap="round"/></svg>'; sheet.appendChild(x);
-  const who = () => o.kid(), sp = () => KID[who()], H = () => who() === 'fenna' ? 276 : 240;
+  if (!styled) {
+    styled = true;
+    const st = document.createElement('style');
+    st.textContent = CSS;
+    document.head.appendChild(st);
+  }
+  const veil = document.createElement('div');
+  veil.id = 'mirrorbook';
+  veil.className = 'padbook';
+  veil.dataset.cols = 7;
+  const sheet = document.createElement('div');
+  sheet.className = 'mir-sheet';
+  veil.appendChild(sheet);
+  const glass = document.createElement('div');
+  glass.className = 'mir-glass';
+  const me = new Image();
+  glass.appendChild(me);
+  sheet.appendChild(glass);
+  const grid = document.createElement('div');
+  grid.className = 'mir-grid';
+  sheet.appendChild(grid);
+  const x = document.createElement('button');
+  x.className = 'mir-x shop-x';
+  x.setAttribute('aria-label', 'dicht');
+  x.innerHTML =
+    '<svg viewBox="0 0 22 22"><path d="M5 5l12 12M17 5 5 17" stroke="#6b5a4a" stroke-width="3.4" stroke-linecap="round"/></svg>';
+  sheet.appendChild(x);
+  const who = () => o.kid(),
+    sp = () => KID[who()],
+    H = () => (who() === 'fenna' ? 276 : 240);
   // what she has now, each with its default filled in (so the card she has is ringed even before she chose)
-  const now = () => { const l = o.look(); return { body: l.body || 'meisje', style: l.style || 'staart', skin: l.skin || 'licht', hair: l.hair || ownHair(who()), bril: !!l.bril }; };
+  const now = () => {
+    const l = o.look();
+    return {
+      body: l.body || 'meisje',
+      style: l.style || 'staart',
+      skin: l.skin || 'licht',
+      hair: l.hair || ownHair(who()),
+      bril: !!l.bril
+    };
+  };
   let view = 0;
-  const outfit = () => { const w = { ...o.worn() }; if (w.dress === 'onesie') delete w.dress; return w; };   // (in the onesie her hood hides her hair: the mirror shows her without it)
-  const drawMe = hup => { me.src = cutout(200, H(), g => drawKid(g, who(), { view: VIEWS[view], wear: outfit(), look: now() }), PAPER, 1.4).toDataURL(); me.className = ''; if (hup) { void me.offsetWidth; me.className = 'hup'; } };
+  const outfit = () => {
+    const w = { ...o.worn() };
+    if (w.dress === 'onesie') delete w.dress;
+    return w;
+  }; // (in the onesie her hood hides her hair: the mirror shows her without it)
+  const drawMe = hup => {
+    me.src = cutout(
+      200,
+      H(),
+      g => drawKid(g, who(), { view: VIEWS[view], wear: outfit(), look: now() }),
+      PAPER,
+      1.4
+    ).toDataURL();
+    me.className = '';
+    if (hup) {
+      void me.offsetWidth;
+      me.className = 'hup';
+    }
+  };
   /** her face with a look, cut square round her head and hair (wide enough for bunches and curls) */
-  const face = look => { const s = sp(), S2 = 1, cv = cutout(200, H(), g => drawKid(g, who(), { view: 'front', look }), PAPER, S2), r = s.head * 1.95, hx = 100, hy = s.headY + 2;
-    const out = document.createElement('canvas'); out.width = out.height = 120; out.getContext('2d').drawImage(cv, (hx - r) * S2, (hy - r) * S2, 2 * r * S2, 2 * r * S2, 0, 0, 120, 120); return out.toDataURL(); };
-  const whole = look => cutout(200, H(), g => drawKid(g, who(), { view: 'front', look }), PAPER, .8).toDataURL();
+  const face = look => {
+    const s = sp(),
+      S2 = 1,
+      cv = cutout(200, H(), g => drawKid(g, who(), { view: 'front', look }), PAPER, S2),
+      r = s.head * 1.95,
+      hx = 100,
+      hy = s.headY + 2;
+    const out = document.createElement('canvas');
+    out.width = out.height = 120;
+    out.getContext('2d').drawImage(cv, (hx - r) * S2, (hy - r) * S2, 2 * r * S2, 2 * r * S2, 0, 0, 120, 120);
+    return out.toDataURL();
+  };
+  const whole = look => cutout(200, H(), g => drawKid(g, who(), { view: 'front', look }), PAPER, 0.8).toDataURL();
   const cards = [];
   const card = (kind, val, paint) => {
-    const b = document.createElement('button'); b.className = 'mir-card padcard ' + kind; b.setAttribute('aria-label', kind + ' ' + val); b.dataset.kind = kind; b.dataset.val = val;
-    b.onclick = () => pick(kind, val, b); grid.appendChild(b); cards.push({ b, kind, val, paint }); return b;
+    const b = document.createElement('button');
+    b.className = 'mir-card padcard ' + kind;
+    b.setAttribute('aria-label', kind + ' ' + val);
+    b.dataset.kind = kind;
+    b.dataset.val = val;
+    b.onclick = () => pick(kind, val, b);
+    grid.appendChild(b);
+    cards.push({ b, kind, val, paint });
+    return b;
   };
-  const img = (b, src) => { let im = b.querySelector('img'); if (!im) { im = new Image(); b.appendChild(im); } im.src = src; };
-  const dot = (b, col) => { if (!b.firstChild) { const d = document.createElement('div'); d.className = 'dot'; b.appendChild(d); } b.firstChild.style.background = col; };
-  for (const body of ['meisje', 'jongen']) card('body', body, (b, l) => img(b, whole({ ...l, body, style: l.body === body ? l.style : body === 'jongen' && l.style === 'staart' ? 'kort' : l.style })));
+  const img = (b, src) => {
+    let im = b.querySelector('img');
+    if (!im) {
+      im = new Image();
+      b.appendChild(im);
+    }
+    im.src = src;
+  };
+  const dot = (b, col) => {
+    if (!b.firstChild) {
+      const d = document.createElement('div');
+      d.className = 'dot';
+      b.appendChild(d);
+    }
+    b.firstChild.style.background = col;
+  };
+  for (const body of ['meisje', 'jongen'])
+    card('body', body, (b, l) =>
+      img(
+        b,
+        whole({
+          ...l,
+          body,
+          style: l.body === body ? l.style : body === 'jongen' && l.style === 'staart' ? 'kort' : l.style
+        })
+      )
+    );
   for (const skin of Object.keys(SKINS)) card('skin', skin, b => dot(b, SKINS[skin][0]));
   for (const style of STYLES) card('style', style, (b, l) => img(b, face({ ...l, style, bril: false })));
   card('bril', 'bril', (b, l) => img(b, face({ ...l, bril: true })));
   for (const hair of Object.keys(HAIRS)) card('hair', hair, b => dot(b, HAIRS[hair][0]));
   function show() {
     const l = now();
-    for (const c of cards) { c.b.classList.toggle('on', c.kind === 'bril' ? l.bril : l[c.kind] === c.val); if (c.paint) c.paint(c.b, l); }
+    for (const c of cards) {
+      c.b.classList.toggle('on', c.kind === 'bril' ? l.bril : l[c.kind] === c.val);
+      if (c.paint) c.paint(c.b, l);
+    }
   }
   function pick(kind, val, b) {
-    const l = now(), was = JSON.stringify(l);
+    const l = now(),
+      was = JSON.stringify(l);
     if (kind === 'bril') l.bril = !l.bril;
-    else if (kind === 'body') { if (l.body !== val) { if (val === 'jongen' && l.style === 'staart') l.style = 'kort'; if (val === 'meisje' && l.style === 'kort') l.style = 'staart'; } l.body = val; }   // (a boy starts with short hair, a girl with her ponytail; any style can be picked after)
+    else if (kind === 'body') {
+      if (l.body !== val) {
+        if (val === 'jongen' && l.style === 'staart') l.style = 'kort';
+        if (val === 'meisje' && l.style === 'kort') l.style = 'staart';
+      }
+      l.body = val;
+    } // (a boy starts with short hair, a girl with her ponytail; any style can be picked after)
     else l[kind] = val;
-    b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
-    if (JSON.stringify(l) === was) { o.sfx.click(); return; }
-    o.set(l); drawMe(true); show();
+    b.classList.remove('pop');
+    void b.offsetWidth;
+    b.classList.add('pop');
+    if (JSON.stringify(l) === was) {
+      o.sfx.click();
+      return;
+    }
+    o.set(l);
+    drawMe(true);
+    show();
   }
-  glass.addEventListener('click', () => { view = (view + 1) % VIEWS.length; o.sfx.click(); drawMe(true); });
-  const close = () => { veil.remove(); removeEventListener('keydown', esc); o.sfx.click(); if (o.done) o.done(); };
-  const esc = e => { if (e.key === 'Escape') close(); };
+  glass.addEventListener('click', () => {
+    view = (view + 1) % VIEWS.length;
+    o.sfx.click();
+    drawMe(true);
+  });
+  const close = () => {
+    veil.remove();
+    removeEventListener('keydown', esc);
+    o.sfx.click();
+    if (o.done) o.done();
+  };
+  const esc = e => {
+    if (e.key === 'Escape') close();
+  };
   addEventListener('keydown', esc);
-  veil.addEventListener('pointerdown', e => { if (e.target === veil) close(); });
+  veil.addEventListener('pointerdown', e => {
+    if (e.target === veil) close();
+  });
   x.onclick = close;
-  drawMe(false); show(); document.body.appendChild(veil); o.sfx.chime();
-  return { close, refresh: () => { drawMe(false); show(); } };
+  drawMe(false);
+  show();
+  document.body.appendChild(veil);
+  o.sfx.chime();
+  return {
+    close,
+    refresh: () => {
+      drawMe(false);
+      show();
+    }
+  };
 }
