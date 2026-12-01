@@ -308,7 +308,7 @@ export function oarThief(S, parrot, kit, perch) {
     return { phi: Math.atan2(dz, dx), grip: Math.max(0.2, Math.min(GRIP, l + END - 0.1)), x: p[0] };
   };
   const bonk = i => {
-    whack = { i, t: 0, from: { ...arm }, flipped: false };
+    whack = { i, t: 0, from: { ...arm, lean: -(f.lean || 0) * f.face }, flipped: false };
   };
   const near = () => {
     const st = kit.stone();
@@ -320,8 +320,9 @@ export function oarThief(S, parrot, kit, perch) {
       if (game !== 'listen') return;
       gt = 0; // (while it plays, her drums just sound)
       if (i === tune[heard]) {
+        // (no hop for a right drum: a hop that small is one stop-motion step, a twitch, oar and all. Oscar: "a weird jittery
+        // movement dont do that")
         heard++;
-        f.hopV = 0.9;
         if (heard >= tune.length) {
           game = 'yay';
           gt = 0;
@@ -449,31 +450,41 @@ export function oarThief(S, parrot, kit, perch) {
     if (whack) {
       const w = whack,
         k = Math.min(1, w.t / UP);
+      // one swing in one flow (Oscar: the bonk "feels ackward"): it leans back as the oar goes up, eases into the top,
+      // slams down leaning in, the oar bounces once off the skin, and it settles back upright. No hops, no wobble, no snaps
       if (!w.flipped && k > 0.5) {
         w.flipped = true;
         const s = Math.sign(kit.at()[w.i][0] - f.x);
-        if (s && s !== f.face) {
-          f.face = s;
-          f.hopV = 1.2;
-        }
+        if (s && s !== f.face) f.face = s;
       } // (turning to it at the top of the swing)
       const B = beak(),
-        to = toDrum(w.i, B);
+        to = toDrum(w.i, B),
+        BACK = 0.2,
+        IN = 0.16;
       if (w.t < UP) {
-        arm.phi = lerpA(w.from.phi, to.phi, smooth(k));
-        arm.grip = lerp(w.from.grip, to.grip, k);
-        arm.eps = lerp(w.from.eps, 1.35, 1 - Math.pow(1 - k, 2)) + Math.sin(w.t * 30) * 0.04 * k;
-        f.lean = -k * 0.3 * f.face;
-        fr = k > 0.5 ? 1 : 0;
-      } // (wobbly on the way up: it is heavy)
-      else {
+        const e = smooth(k);
+        arm.phi = lerpA(w.from.phi, to.phi, e);
+        arm.grip = lerp(w.from.grip, to.grip, e);
+        arm.eps = lerp(w.from.eps, 1.35, e);
+        f.lean = -lerp(w.from.lean || 0, BACK, e) * f.face;
+        fr = k > 0.3 ? 1 : 0;
+      } // (up over its head: wings out, it is heavy)
+      else if (w.t < UP + DOWN) {
         const kd = Math.min(1, (w.t - UP) / DOWN);
         arm.phi = to.phi;
         arm.grip = to.grip;
         arm.eps = lerp(1.35, -1.2, kd * kd);
-        f.lean = (w.t < UP + DOWN + 0.08 ? 0.3 : 0) * f.face;
-        fr = 2;
-      }
+        f.lean = lerp(-BACK, IN, kd) * f.face;
+        fr = 1;
+      } // (the slam)
+      else {
+        const h = Math.min(1, (w.t - UP - DOWN) / HOLD);
+        arm.phi = to.phi;
+        arm.grip = to.grip;
+        arm.eps = -1.2 + 0.28 * Math.sin(Math.PI * Math.min(1, h * 1.6)) * (1 - h);
+        f.lean = IN * (1 - smooth(h)) * f.face;
+        fr = h < 0.3 ? 1 : 0;
+      } // (the oar bounces once off the skin, and it settles)
       arm.eps = aim(beak(), arm.phi, arm.eps, lerp(arm.grip, GRIP, Math.max(0, Math.min(1, (arm.eps - 0.1) / 0.9)))); // (up high it holds it right at the end, so the handle never digs into its stone)
       if (w.t >= UP + DOWN && !w.hit) {
         w.hit = true;
@@ -481,7 +492,6 @@ export function oarThief(S, parrot, kit, perch) {
         kit.whack(w.i);
         sfx.thud();
         bonks++;
-        f.hopV = 1.3;
         const p = kit.at()[w.i];
         S.confetti(p[0], p[1] + 0.08, p[2] + 0.05, ['#fbf5ea', '#f2c65c', '#f4a6c4'], 6, S.starGeo, 1.4);
       }
