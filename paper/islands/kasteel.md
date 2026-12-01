@@ -7,28 +7,28 @@ tower and the treasure room are sets of their own and not part of this.
 
 ## What is there now
 
-| What | Where (set) | Hangs on it |
-| --- | --- | --- |
-| Land: one long oval of gravel, longer to the west (the meadow's side) | `kasteelLand()` in `lands.js` | the sea's edge |
-| A ring of mountains on the beach: snowy peaks at the back, low round hills at the front and the west | `peaks` in the set, null floors | nobody walks in or out: she only gets here on the winged unicorn. `t-paper-play` castle checks the meadow cannot be walked to |
-| No bridge, no jetty | `kasteelLand().bridge` is still in `lands.js` but nothing builds it | (so the notch rule has nothing to do here) |
-| The castle | (0, -4.9), door at (0, -4.2) | the door to `kasteelzaal`; three windows with somebody behind (spots `raam0`–`raam2`); `S.shared.keepAt` and `towerTop` (the meadow's mountain looks at it; mama lands on the tower, `mamafly.js`); camera `poort`; place `gate` (the story book's "baby" start); `t-paper-play` castle, `t-paper-castlepuzzles`, `t-paper-ending` |
-| Rose hedges round the castle's front, two clipped bushes and two yellow pennants by the gate | x ±1.3 to ±3.9, z -2.9 to -1.5 | the windows test stands her in the east pocket (2.6, -1.8) |
-| The trumpeter | (-2.45, -3.7), between the west hedge and the west tower | the herald (`folk.js` musician): a tap, she sits, he plays, the peacock and the dragon come and sit round; `t-paper-play` music (its "she can walk to the trompetter" starts on the meadow, so it fails on main and will) |
-| The round court with the golden ball | (0, 0.6) | toy `bal`; place `court` |
-| The cross walk | from the landing (-20.6) to the east end (10.4), z 0.6 | runs straight through the court, under the canal, and ends at bare gravel in the east |
-| The canal | (-15.8, 0.6), 6.2 × 1.5, lily pads, five cones each side | place `pond` |
-| The landing round | (-21.6, 0.6), a pale round | where she lands: places `start`, `far`, the unicorn at (-22.0, 1.3) |
-| The long walk south and its little round | x 0, to (0, 9.0) | coin at its end; place `south` |
-| Two rose beds (box hedge, a cross, roses in rows) | (±3.4, 5.4) | roses to pick; four clipped balls at their corners; coins (±4.4, 8.0) |
-| The peacock's checkerboard lawn | (-8.2, 4.4) | the peacock (-8.2, 3.9); place `peacock` |
-| The carousel | (8.0, 4.4) | she and the unicorn ride it; spot `draaimolen`; place `carousel` (8.0, 7.0) |
-| The dragon's rock | (-7.2, -2.7) | the baby dragon sleeps at (-4.6, -1.7), the castle's companion (`companion.js`); place `dragon` |
-| The red rose ring | (7.2, -2.7), a ring of roses round a clipped bush | roses to pick |
-| Cypresses | three in a row behind each of the castle's side towers, a pair each side of the cross walk at x ±10.6 | |
-| Cones along the cross walk | x ±3.4, ±5.8 | |
-| Pink and purple pennants | (-8.6, -0.6 / 1.8), (9.4, -0.6 / 1.8) | |
-| Coins | (-4.4, 8.0), (4.4, 8.0), (0, 9.1), (9.6, 0.6) | |
+| What                                                                                                 | Where (set)                                                                                           | Hangs on it                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Land: one long oval of gravel, longer to the west (the meadow's side)                                | `kasteelLand()` in `lands.js`                                                                         | the sea's edge                                                                                                                                                                                                                                                                                                                     |
+| A ring of mountains on the beach: snowy peaks at the back, low round hills at the front and the west | `peaks` in the set, null floors                                                                       | nobody walks in or out: she only gets here on the winged unicorn. `t-paper-play` castle checks the meadow cannot be walked to                                                                                                                                                                                                      |
+| No bridge, no jetty                                                                                  | `kasteelLand().bridge` is still in `lands.js` but nothing builds it                                   | (so the notch rule has nothing to do here)                                                                                                                                                                                                                                                                                         |
+| The castle                                                                                           | (0, -4.9), door at (0, -4.2)                                                                          | the door to `kasteelzaal`; three windows with somebody behind (spots `raam0`–`raam2`); `S.shared.keepAt` and `towerTop` (the meadow's mountain looks at it; mama lands on the tower, `mamafly.js`); camera `poort`; place `gate` (the story book's "baby" start); `t-paper-play` castle, `t-paper-castlepuzzles`, `t-paper-ending` |
+| Rose hedges round the castle's front, two clipped bushes and two yellow pennants by the gate         | x ±1.3 to ±3.9, z -2.9 to -1.5                                                                        | the windows test stands her in the east pocket (2.6, -1.8)                                                                                                                                                                                                                                                                         |
+| The trumpeter                                                                                        | (-2.45, -3.7), between the west hedge and the west tower                                              | the herald (`folk.js` musician): a tap, she sits, he plays, the peacock and the dragon come and sit round; `t-paper-play` music (its "she can walk to the trompetter" starts on the meadow, so it fails on main and will)                                                                                                          |
+| The round court with the golden ball                                                                 | (0, 0.6)                                                                                              | toy `bal`; place `court`                                                                                                                                                                                                                                                                                                           |
+| The cross walk                                                                                       | from the landing (-20.6) to the east end (10.4), z 0.6                                                | runs straight through the court, under the canal, and ends at bare gravel in the east                                                                                                                                                                                                                                              |
+| The canal                                                                                            | (-15.8, 0.6), 6.2 × 1.5, lily pads, five cones each side                                              | place `pond`                                                                                                                                                                                                                                                                                                                       |
+| The landing round                                                                                    | (-21.6, 0.6), a pale round                                                                            | where she lands: places `start`, `far`, the unicorn at (-22.0, 1.3)                                                                                                                                                                                                                                                                |
+| The long walk south and its little round                                                             | x 0, to (0, 9.0)                                                                                      | coin at its end; place `south`                                                                                                                                                                                                                                                                                                     |
+| Two rose beds (box hedge, a cross, roses in rows)                                                    | (±3.4, 5.4)                                                                                           | roses to pick; four clipped balls at their corners; coins (±4.4, 8.0)                                                                                                                                                                                                                                                              |
+| The peacock's checkerboard lawn                                                                      | (-8.2, 4.4)                                                                                           | the peacock (-8.2, 3.9); place `peacock`                                                                                                                                                                                                                                                                                           |
+| The carousel                                                                                         | (8.0, 4.4)                                                                                            | she and the unicorn ride it; spot `draaimolen`; place `carousel` (8.0, 7.0)                                                                                                                                                                                                                                                        |
+| The dragon's rock                                                                                    | (-7.2, -2.7)                                                                                          | the baby dragon sleeps at (-4.6, -1.7), the castle's companion (`companion.js`); place `dragon`                                                                                                                                                                                                                                    |
+| The red rose ring                                                                                    | (7.2, -2.7), a ring of roses round a clipped bush                                                     | roses to pick                                                                                                                                                                                                                                                                                                                      |
+| Cypresses                                                                                            | three in a row behind each of the castle's side towers, a pair each side of the cross walk at x ±10.6 |                                                                                                                                                                                                                                                                                                                                    |
+| Cones along the cross walk                                                                           | x ±3.4, ±5.8                                                                                          |                                                                                                                                                                                                                                                                                                                                    |
+| Pink and purple pennants                                                                             | (-8.6, -0.6 / 1.8), (9.4, -0.6 / 1.8)                                                                 |                                                                                                                                                                                                                                                                                                                                    |
+| Coins                                                                                                | (-4.4, 8.0), (4.4, 8.0), (0, 9.1), (9.6, 0.6)                                                         |                                                                                                                                                                                                                                                                                                                                    |
 
 ## What the map shows
 
@@ -60,6 +60,7 @@ lookout mount. Everything else stands in hedged rooms on those two axes, mirrore
 landing mount with its ring of roses (far west).
 
 **Zones**
+
 - **The landing:** a low round mount of lawn (0.25) with a ring of roses, open to the east, and the pink and purple pennants
   where the walk leaves it, like flags put out for her.
 - **The canal garden:** the canal in a gravel apron she can walk round, cones along both sides, and outside them two long
@@ -78,12 +79,14 @@ landing mount with its ring of roses (far west).
   looks back up the walk at the castle.
 
 **Paths** (each from somewhere to somewhere)
+
 - The landing → the canal's apron (round both sides) → the west crossing → the court's rim.
 - The court → north to the gate; → south past the rose beds to the lookout mount; → east to the east crossing.
 - Each crossing → north to the knoll or the terrace, south to the peacock's lawn or the carousel.
 - The ways end at the rims of the court, the rounds and the apron, not through them.
 
 **Height**
+
 - Four low rises, walked onto anywhere: the landing mount (0.25, far west), the dragon's knoll and the rose terrace (0.2,
   the two back corners, beside the castle), the lookout mount (0.3, the south end, low so nothing stands tall in front).
 - The court, the walks, the beds, the carousel and the canal stay flat.
@@ -92,6 +95,7 @@ landing mount with its ring of roses (far west).
 east pair moves in to close the canal garden. The pair that stood by the cross walk's east end closes the walk there.
 
 **What must stay**
+
 - The castle, its door, windows, `keepAt` and `towerTop`; the mountains; the place `gate` (paper.js's story book).
 - The windows test's spot in the east hedge pocket (2.6, -1.8): kept empty.
 - The trumpeter, the dragon, the peacock, the carousel, the golden ball: moved at most, with their places and the points the
@@ -105,6 +109,7 @@ Built without Oscar's pick (README step 3) at the caller's instruction, for him 
 ![the castle's island from above, rebuilt](kasteel-map-rebuilt.jpg)
 
 Built as the brief says, with these changes:
+
 - **The carousel and the rose terrace changed corners.** With the rose ring on its terrace in the north-east, right behind
   the carousel, the carousel stood between the camera and her up there. Now the carousel is at the back, beside the
   castle's east tower (8.0, -2.6), and the terrace with the red rose ring is low in front in the south-east (8.0, 4.4).
@@ -114,7 +119,13 @@ Built as the brief says, with these changes:
 - **Two clipped balls on the lookout mount, not four:** the front two stood before her.
 - **The cones along the cross walk** moved out from the court (x ±4.4 and ±6.0, from ±3.4 and ±5.8), so the trumpeter's
   audience has room on the court's west rim.
-- **The trumpeter** stands at (-2.6, -1.0), by the end of the west rose hedge, facing the court.
+- **The trumpeter** stands in the west rose hedge's pocket beside the gate (-2.55, -2.15), the hedge behind him, open to
+  the court, not on the court's rim as the brief said: there the camera at the gate cut him off at the bottom of its
+  picture. His audience sits on the court. `t-paper-play` music now stands her at him + (1.3, 2.5) (it was + (2.4, 2.6),
+  which is now the golden ball). The east pocket stays empty for the windows test.
+- **Smaller things that differ from the brief:** the pink and purple pennants by the carousel flank its front; the third
+  cypress of the east row stands behind the carousel, not on a rise; the canal is shorter (5.9 with its rim) and its middle
+  moved east to x -14.9; the places `carousel`, `dragon`, `west`, `south` and `pond` moved with what they look at.
 - **New places** for the place shots: `herald`, `knoll`, `terrace`.
 
 The map's report now names only kerbstones against their own way (16, each 0.1 m², where a short way's end tapers).

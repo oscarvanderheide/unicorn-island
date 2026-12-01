@@ -339,7 +339,7 @@ export default {
       /* the castle's companion (companion.js) */
       // the herald: on the court's north-west rim by the end of the rose hedge, facing the court, where his audience
       // sits round him on the open gravel (he stood squeezed between the hedge and the tower)
-      trompetter: musician(S, 'trompetter', PEOPLE2.trompetter, PROPS2.noot2, -2.6, -1.0, {
+      trompetter: musician(S, 'trompetter', PEOPLE2.trompetter, PROPS2.noot2, -2.55, -2.15, {
         sound: () => S.sfx.song('ode', 'trumpet'),
         play: [0, 1],
         rest: 2,
