@@ -518,7 +518,8 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     bt = -1,
     regrow = 0,
     pop = 0,
-    held = false;
+    held = false,
+    lastBite = false;
   const sg = W([cx + SX, TOP + 0.03, cz + SZ]),
     biteAt = k => [sg[0] + straw.at[k][0] * SB, sg[1] + straw.at[k][1] * SB, sg[2] + 0.05],
     sides = [W([cx + SX + 0.7, 0, cz + SZ + 0.15]), W([cx + SX - 0.7, 0, cz + SZ + 0.15])];
@@ -548,7 +549,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     },
     step(dt) {
       const was = bt,
-        last = eaten === 2 || eaten === 3;
+        last = lastBite;
       bt += dt;
       biteToy.look = [girl.x - girl.face * 0.3, girl.z - 0.3];
       // her baby steps to her other side, out from in front of the strawberry
@@ -624,6 +625,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
       () => {
         girl.face = eaten === 1 ? 1 : -1;
         bt = 0;
+        lastBite = eaten === 2;
         S.play(biteToy);
       },
       0.3

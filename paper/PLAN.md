@@ -529,6 +529,31 @@ arranged like a painters palette around the paper"; the hug "as if the gummy bea
   side and takes a big bite: a bitten card, pale inside, crumbs, a munch, a giggle, her baby hops. About eight seconds later it
   is whole again with a little pop. From below, a tap on it is a tap on the cake (up she goes first).
 
+## The cake, the strawberry and why wings, once more (Oscar, 2026-12-01)
+
+"the cake in the candy land can use another layer so it becomes higher. going up the stairs still feels buggy. the starting
+point of the stairs is also like behind the slide ... i want it to spiral upwards in the other direction ... we should be able
+to eat the entire strawberry. after we ate it, the movie with mama unicorn should start ... the baby tries to fly i think but
+its not really visible because she's behind our character ... the baby unicorn should first get visibly excited ... then she
+tries to fly ... she gets sad/dissapointed. then the girls think ... and think ... aha moment and think of the witch. the timing
+needs to feel right and not rushed".
+
+- **The cake** (macarons.js) has four tiers. Its stair (eighteen wafers) starts at the front on the right and winds up round
+  the back to the front of the top. The slide leaves the top's west edge, passes well over the wafers, and comes round the
+  west side to the lawn at the front left; while she climbs the west side it steps aside like the lollipops.
+- **The climb**: her baby comes a wafer behind her (it walked between her and the camera); a push held one way keeps her going
+  where the stair turns under it (held right she stood stuck on the last wafer); on the top a held key stops her a moment only.
+- **The strawberry** is eaten in three bites, one out of each side and the rest; its leaves are left lying. The camera comes
+  close for a bite and her baby takes its other side (mine: they share it). While her baby waits on the top it looks at the
+  strawberry, hops and calls, and the strawberry sparkles (mine: the girls cannot read). Eaten up during the story, it starts
+  mama's film (`hill.onEaten`) and stays eaten till the film is over; otherwise it grows whole again after a while.
+- **The film** (mamafly.js, beats in `B`): mama glides to the tower as before; then back on the cake the three stand across its
+  top side-on, her baby nearest the castle and nearest the camera. Excited (hops, turning about, neighs, little stars, about
+  3.5 s); she looks up after her mama; up on her hind legs kicking, a big hop, plop; a run-up of little hops, up, plop again;
+  sad (head down, three falling notes, two tears, the camera slowly in, about 4 s); the girls think, a swirl over each (about
+  4.5 s); aha, a star; both think of the witch on her broom while her baby looks up at their clouds. About 41 s in all.
+- Tests: `t-paper-candylead.mjs` and `t-paper-mama.mjs` eat the strawberry to start the film.
+
 ## The island rises under the boat (Oscar, 2026-11-28)
 
 "how about this. it doesnt rise next to us but underneath us. and we get sort of blasted upwards and then we land on the
