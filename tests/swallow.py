@@ -8,8 +8,8 @@ for f in sys.argv[1:] or sorted(glob.glob('paper/*.js')):
     for n, line in enumerate(open(f).read().split('\n'), 1):
         st = line.strip()
         if st.startswith('//') or st.startswith('*') or st.startswith('/*'): continue
-        i = line.find('   // ')
-        if i >= 0 and pat.search(line[i + 6:]):
-            print(f"FAIL {f}:{n}: code after a comment: ...{line[i + 6:][:110]}"); bad = 1
+        m = re.search(r'\s//\s', line)   # (a comment after code on the same line; prettier puts one space before it)
+        if m and pat.search(line[m.end():]):
+            print(f"FAIL {f}:{n}: code after a comment: ...{line[m.end():][:110]}"); bad = 1
 if not bad: print("ok   no code swallowed by a comment")
 sys.exit(bad)
