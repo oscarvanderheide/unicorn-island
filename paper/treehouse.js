@@ -21,7 +21,7 @@ export function treehouse(S, x, z) {
   const add = (m, px, py, pz, to = g) => { m.position.set(px, py, pz); to.add(m); return m; };
   const DECK = 4.0, DW = 2.4, DD = 1.9, UP = DECK - 2.6;   // (Oscar: "the treehouse can even be higher")
   // the oak: a thick trunk that narrows, two branches, and a crown of big round leaf-clumps behind and above the hut
-  add(m3(new THREE.CylinderGeometry(.34, .6, DECK + .1, 12), '#8d6a48'), 0, (DECK + .1) / 2, -.15);
+  const trunk = add(m3(new THREE.CylinderGeometry(.34, .6, DECK + .1, 12), '#8d6a48'), 0, (DECK + .1) / 2, -.15);
   add(m3(new THREE.CylinderGeometry(.26, .34, 1.9, 10), '#8d6a48'), 0, DECK + 1.0, -.45);
   for (const s of [-1, 1]) { const b = m3(new THREE.CylinderGeometry(.08, .15, 1.5, 8), '#7a5a3e'); b.rotation.z = s * .95; add(b, s * .75, DECK + 1.1, -.55); }
   for (const [cx, cy, cz, r, c] of [[0, 4.9, -.7, 1.45, '#6f9a5e'], [-1.25, 4.4, -.55, 1.05, '#7fa676'], [1.3, 4.45, -.5, 1.1, '#7fa676'], [-.6, 5.5, -.9, 1.0, '#86ad6e'], [.7, 5.45, -.85, 1.0, '#6f9a5e'], [0, 4.2, -.1, .8, '#86ad6e']]) {
@@ -51,9 +51,12 @@ export function treehouse(S, x, z) {
   const ladder = new THREE.Group(); ladder.position.set(0, DECK, DD / 2 + .02); ladder.userData.live = true; g.add(ladder);
   for (const s of [-1, 1]) add(m3(new THREE.CylinderGeometry(.015, .015, DECK, 5), '#d8c9a8'), s * .2, -DECK / 2, 0, ladder);
   const RUNGS = Math.round(DECK / .33); for (let i = 0; i < RUNGS; i++) add(m3(new THREE.BoxGeometry(.46, .04, .05), '#a97a4e'), 0, -DECK + .25 + i * (DECK - .35) / (RUNGS - 1), 0, ladder);
+  // (a tap a finger's width beside the thin ropes landed on the trunk or the grass, and walked her off: the ladder is
+  // tapped in a wider band, unseen, and the trunk behind it means the same)
+  { const hit = new THREE.Mesh(new THREE.BoxGeometry(.9, DECK, .3), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false })); hit.position.y = -DECK / 2; ladder.add(hit); }
   S.solid({ x, z: z - .15, r: .62 });
   const [wx, wz] = S.at([x, z]), foot = [wx, wz + DD / 2 + .45], top = [wx - .2, wz + .45], onLadder = wz + DD / 2 + .14;   // (climbing she is just in front of the ladder, not behind it)
-  let auto = 0, mode = null, t = 0, climbs = 0, sway = 0, rides = 0, back = -1, h = 0, rung = 0;
+  let wantUp = -9, upFor = 0, autoT = 0, auto = 0, mode = null, t = 0, climbs = 0, sway = 0, rides = 0, back = -1, h = 0, rung = 0;
   /* the zipline: from a post at the deck's front right corner to the village's post (set-dorp.js gives where it stands) */
   const ZT = 5.6, uni = S.uni;
   let end = null, A = null, B = null, at = null;
@@ -96,7 +99,10 @@ export function treehouse(S, x, z) {
     if (mode === 'ladder') {   // on the ladder, her back to us: up while she holds up, down while she holds down, still when she lets go; the camera low on the grass, looking up
       let v = -(inp.y || 0) * 1.35; const was = h;
       // (tapped: she climbs up by herself, until held down or sideways)
-      if (auto) { if (v < 0 || inp.x) auto = 0; else v = 1.35; } h = Math.max(0, Math.min(DECK, h + v * dt)); toy.shot = climbShot(); girl.view = 'back'; girl.x = foot[0]; girl.z = onLadder; girl.lift = h;
+      // (a quick tap pushes sideways for a moment too, when it lands beside her: the tap that set her climbing must not stop it)
+      // a tap above her while she hangs there (a short push up, not a hold): she climbs on up by herself
+      if (inp.y < 0) upFor += dt; else { if (upFor > 0 && upFor < .4 && !inp.x) auto = 1; upFor = 0; }
+      if (auto) { autoT += dt; if (v < 0 || inp.x && autoT > .4) auto = 0; else v = 1.35; } else autoT = 0; h = Math.max(0, Math.min(DECK, h + v * dt)); toy.shot = climbShot(); girl.view = 'back'; girl.x = foot[0]; girl.z = onLadder; girl.lift = h;
       if (v) { rung += Math.abs(h - was); girl.poseName = Math.floor(rung / .3) % 2 ? 'up' : 'hold'; sway = .03; if (Math.floor(rung / .3) !== Math.floor((rung - Math.abs(h - was)) / .3)) sfx.click(); }
       if (h <= 0 && v < 0 && t > .3) { mode = null; girl.lift = 0; girl.poseName = null; girl.view = 'front'; girl.z = foot[1]; S.stopPlay(); return; }   // at the foot, down again: off
       if (h <= 0 && !auto && (inp.x && !(inp.y < 0) || inp.act) && t > .3)   /* (a tap up the ladder, a little to one side, is up, not off) */ { mode = null; girl.lift = 0; girl.poseName = null; girl.z = foot[1]; S.stopPlay(); return; }
@@ -109,11 +115,11 @@ export function treehouse(S, x, z) {
   const onZip = () => { if (!A) { onTop(); return; } back = -1; barTo(.012); mode = 'grab'; t = 0; toy.shot = { ...ZIP, ly: DECK * .75 }; toy.rate = .9; toy.look = [top[0], top[1]]; S.play(toy); sfx.hop(); girl.x = top[0]; girl.z = top[1]; girl.lift = DECK + .04; };   // (the camera starts with her up on the deck, already wide: she is in the picture from the start)
   S.door('boomhut', [x - .3, z - .45, x - .05, z - .2], [x, z + DD / 2 + .45], [0, 1], false, onTop);   // (the doors' own spots are in the trunk, where she never walks: she only comes out of them)
   S.door('tokkel', [x + .05, z - .45, x + .3, z - .2], [x, z + DD / 2 + .45], [0, 1], false, onZip);
-  const begin = () => { if (S.playing() || mode) return; auto = 0; mode = 'ladder'; h = 0; rung = 0; t = 0; toy.shot = climbShot(); toy.look = null; toy.rate = 1.2; S.play(toy); girl.view = 'back'; sfx.hop(); };
+  const begin = () => { if (S.playing() || mode) return; auto = performance.now() - wantUp < 4000 ? 1 : 0; wantUp = -9; upFor = 0; mode = 'ladder'; h = 0; rung = 0; t = 0; toy.shot = climbShot(); toy.look = null; toy.rate = 1.2; S.play(toy); girl.view = 'back'; sfx.hop(); };
   // a tap on the ladder or the hut: she goes to its foot and climbs up by herself (Oscar, 2026-12-01: a tap used to leave her
   // at the foot waiting for "up", and a second tap let go of it and walked her off). Already on it: up she goes from there
-  const climb = () => { if (mode === 'ladder') { auto = 1; return; } if (S.playing() || mode) return; S.walkThen(foot[0], foot[1], () => { begin(); if (mode === 'ladder') auto = 1; }, 1.0); };
-  S.tap(bar, () => { if (!mode) climb(); }, 'zipline'); S.tap(ladder, climb, 'ladder'); S.tap(hut, climb);   // (from the grass, everything up there means: up the ladder)
+  const climb = () => { if (mode === 'ladder') { auto = 1; return; } if (S.playing() || mode) return; wantUp = performance.now(); S.walkThen(foot[0], foot[1], begin, 1.0); };   // (whichever takes hold first, the walk's end or walking into the foot, she then goes on up)
+  S.tap(bar, () => { if (!mode) climb(); }, 'zipline'); S.tap(ladder, climb, 'ladder'); S.tap(hut, climb); S.tap(trunk, climb);   // (from the grass, everything up there means: up the ladder)
   return { toy, state: () => ({ mode, climbs, rides, h, back, auto }), step({ dt, time }) {
     if (!A && !end) lay();
     // walking into the foot of the ladder she takes hold of it, as a tap on it does

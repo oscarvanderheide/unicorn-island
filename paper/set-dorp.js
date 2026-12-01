@@ -101,7 +101,7 @@ export default {
     way(root, lay, [[SQ[0] - 2.8, SQ[1] - .2], ...kk([[-2.6, -1.3], [-4.6, -2.15], [-7.0, -2.3], [-9.0, -1.5]]), [pcx + 3.3, pcz - .9]], .8, 66, 'cobble');  // west, round the north of the playground to the pond
     way(root, lay, [[SHOP[0] + 1.0, SHOP[1] + 1.25], [SHOP[0] + 1.25, SHOP[1] + 2.4], [SHOP[0] + 2.0, SHOP[1] + 3.5], [-7.4, -3.9]], .8, 68, 'cobble');   // from the shop's door down to the path round the playground
     way(root, lay, kk([[6.0, -5.75], [5.9, -4.4], [5.35, -3.3], [5.5, -1.6], [6.05, .2], [6.5, 1.75]]), .85, 67, 'cobble');      // from the north bridge past the terrace's east stairs
-    lay(blob(-5.3 * K + .6, .3 * K, 5.8, 2.8, 68, 44, .06), sandP);                                                           // the playground's sand (a metre further east: the slide used to end right at its edge. Oscar)
+    lay(blob(-5.3 * K + 1.0, .3 * K, 6.2, 2.8, 68, 44, .06), sandP);                                                           // the playground's sand (a metre further east: the slide used to end right at its edge. Oscar)
     stones([0, 1, 2, 3, 4].map(i => [3.4 * K + .4 + (4.6 * K - 3.4 * K - .4) * (1 - i / 4) * .35, 4.3 * K - 2.0 - i * .52]), 160);                                                 // to the gate of the unicorns' meadow
 
     /* ---------------- her house, on the terrace ---------------- */
@@ -111,7 +111,7 @@ export default {
     const beds = [-1, 1].map(s => flowerBed(S, .3 * K + s * 3.7, H_HIGH, -5.5 * K + .15, 320 + s, bunch, 3.6, 2.0, s < 0 ? ['#e98f8f', '#f2c65c'] : ['#bba6ea', '#f4a6c4']));
     // toy windmills (his idea too): one at the outer corner of each flower bed, one by the unicorns' gate, the playground, the pond. A tap, or running past, spins them
     const mills = [pinwheel(S, .3 * K - 5.75, H_HIGH, -5.5 * K + 1.15), pinwheel(S, .3 * K + 5.75, H_HIGH, -5.5 * K + 1.15, '#9ed9cf', '#f6efe2'), pinwheel(S, 3.4 * K - 3.7, H_GRASS, 4.3 * K - 2.3, '#bba6ea', '#f2c65c', .65),
-      pinwheel(S, -5.3 * K + 7.1, H_GRASS, .3 * K - 1.0, '#e98f8f', '#f6efe2'), pinwheel(S, pcx + 3.3, H_GRASS, pcz + 2.6, '#9ed9cf', '#f4a6c4')];
+      pinwheel(S, -5.3 * K + 7.7, H_GRASS, .3 * K - 1.0, '#e98f8f', '#f6efe2'), pinwheel(S, pcx + 3.3, H_GRASS, pcz + 2.6, '#9ed9cf', '#f4a6c4')];
     for (const dx of [-1.3, -.75, .75, 1.3]) { const [x, z] = [.3 * K + dx, -5.5 * K + 1.6]; put(cyl(.11, .2, 'dark'), x, H_HIGH + .1, z); S.solid({ x, z, r: .1 }); }   // the flower pots
     { const [x, z] = [.3 * K - 1.9, -5.5 * K + 1.7]; put(cyl(.09, .22, 'thing'), x, H_HIGH + .11, z); }                                                                    // the watering can
 
