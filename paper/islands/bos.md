@@ -53,7 +53,7 @@ The pines get smaller towards the south shore, the camera's side.
 
 **Trees:** a jittered grid about 1.6 apart over the whole island. A tree stands wherever a spot is free: not on a trail
 or within 0.6 of one, not in a clearing, not on a bank's edge, not in front of a door, not on the bridge's landing, not
-on the spots the tests stand her on. That makes about 205 pines.
+on the spots the tests stand her on. That makes about 190 pines.
 
 - **Cost:** on the forest itself a loose tree is a draw of its own. The forest from the bridge's start draws 490 times
   (before: 324; the village from her door: 410, the same as before, because there the forest's trees are glued).
