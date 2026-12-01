@@ -343,9 +343,9 @@ export default {
       [5.0, -7.4, 6],
       [-2.4, -4.8, 7]
     ].map(([x, z, n]) => palm(S, x, groundAt(x, z), z, 560 + n, 2.3 + (n % 3) * 0.3));
-    parasol(S, -7.6, H_SAND, 3.3);
+    parasol(S, -13.2, H_SAND, -0.6); // (the family's corner at the green dune's west tip, beside it, not in front of anybody looking north. Oscar's rule: nothing between the camera and her)
     parasol(S, 7.4, H_SAND, 1.2, '#9ed9cf', '#fbf5ea');
-    const benches = [bench(S, -8.6, H_SAND, 3.5)];
+    const benches = [bench(S, -14.0, H_SAND, -0.4)];
     const lamps = []; // (the lighthouse is the beach's light)
     // (no driftwood: the round 3D logs looked out of place on the paper beach. Oscar, 2026-11-30)
     const mills = [];
@@ -723,7 +723,7 @@ export default {
         zandkasteel: [-3.6, 0.08, 3.75],
         vuurtoren: [11.5, 1.6, -3.6],
         palm: [-3.4, 1.6, -5.6],
-        bank: [-8.6, 0.1, 3.63]
+        bank: [-14.0, 0.1, -0.27]
       },
       places: {
         dive: [7.6, 12.0],
@@ -742,6 +742,7 @@ export default {
         ...pool.places,
         kite: [-9.2, -2.8],
         square: [0.6, -1.3],
+        parasol: [-12.4, 0.7],
         jetty: [13.4, 0.1],
         north: [0, BR.z0 + 2],
         lip: [0, GAP[1] + 1.2]

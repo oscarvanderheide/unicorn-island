@@ -69,8 +69,8 @@ boat. Dunes rise at the back with the palms on them. The flat sand in front is f
   behind it. A low sand dune runs behind Ko's ship, with beach grass and three palms. Two palms at the green dune's
   corner by the bridge greet her as she arrives.
 - **The family's corner (west):**
-  - the parasol and the bench;
-  - the red cross in the open sand south of them;
+  - the parasol and the bench at the green dune's west tip (moved there in the rebuild, see below);
+  - the red cross in the open sand;
   - the turtle along the west shore.
 - **By the boardwalk:**
   - the sandcastle on its west side, the spade stuck in the sand next to it;
@@ -132,14 +132,15 @@ Built as briefed, not yet seen by Oscar:
   - the frisbee, off the boardwalk to (2.6, 4.6);
   - the coin by the lighthouse, onto its rock;
   - the shell heaps, out of the new ways, to the west and the east shore.
-- **New places** for the place shots: `square`, `jetty`.
+- **The family's corner** (the red parasol and the bench) moved to the green dune's west tip, at (-13.2, -0.6). In the
+  middle of the west sand it stood in the blurred foreground below her at the kite and the dune. Now it is beside the dune
+  and level with her, and behind her from the cross, the castle and the turtle.
+- **New places** for the place shots: `square`, `jetty`, `parasol`.
 
 Not changed: the bridge and its gap, the pier's head, the jetty's end and the boat, the bay, the dive, the lighthouse,
-Ko's ship, the sandcastle, the spade, the red cross, the parasols, the bench, the guitarist, the coins on the dune, the
+Ko's ship, the sandcastle, the spade, the red cross, the guitarist and her parasol, the coins on the dune, the
 pier and by the turtle.
 
 Still to judge:
-- From the dune and the kite, the red parasol of the family's corner stands in the blurred foreground below her. It does
-  not cover her, and it was there before.
 - The map report names twelve pieces, none of them layout. Three are the bay's water sheets (`lagoon.js`). Nine are the
   boardwalk's own boards (`paths.js`) reaching a little past its base where a way starts or bends.
