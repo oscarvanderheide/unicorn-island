@@ -242,6 +242,7 @@ export default {
     const CLEARINGS = [
       [CR[0], CR[1] + 0.2, 4.3, 3.5, false], // round the beech, its bushes and its signpost
       [rx, mouthZ + 1.0, 2.8, 1.6, false], // before the cave's mouth
+      [rx - 2.3, rz + 1.9, 1.3, 1.7, false], // (and below the owl's ledge: a pine there took her taps)
       [ax - 0.4, az + 0.6, 3.4, 2.4, false], // the cabin's
       [hwx - 0.3, hwz + 0.6, 3.4, 2.5, false], // the witch's garden (laid below in her own green)
       [nx, nz, 1.9, 1.7, true], // the hedgehog's nook
