@@ -83,11 +83,11 @@ treehouse (east), the witch's lilac house (west), the log cabin (north-west).
 No banks across a trail or under a toy. The middle and the south stay flat: that is where things happen.
 
 **Trees:** 11 stands of pines (`STANDS`; three more on the south side hold ferns only), each dense, tallest in its middle
-and back, plus the ring round the harp. Fewer than before (76 in all), because this is the heaviest set for the phone. All the old rules
+and back, plus the rings round the picnic and the harp. Fewer than before (76 in all), because this is the heaviest set for the phone. All the old rules
 for keeping the camera's view clear still hold. The spots the tests and toys stand her on are kept free of trunks.
 
 **Floor:** fern beds and leaf carpets at the stands' feet, fairy rings in their shade, bluebells on the back rims of the
-clearings where somebody lives (the fawn's, the oak's), never in front of her.
+clearings where somebody lives (the picnic's, the oak's), never in front of her.
 
 **What must stay:** the bridge and the jetty where they are (other sets own them). The rock, the beech's ring with its
 spokes (the signpost's boards point along them), every toy, every place name, and every camera. The coins stay where
@@ -120,7 +120,9 @@ Then, from the review of the place shots:
 - **Nothing on the camera's side.** The stands south of the east trail (in front of the fawn's clearing), in the south-east
   and by the jetty's trail stood between the camera and her: they are ferns only now, and the trees went to the stands at
   the back.
-- **The picnic's glade has no ring of pines any more.** It lies straight south of the cabin, and its pines stood big and
-  blurred at the foot of the pictures at the cabin's door and at the beech. Its bluebells went for the same reason. Open
-  question for Oscar: he once asked for it "surrounded by trees"; there is no spot round it that no camera looks across.
+- **The picnic's glade moved** from south-west of the beech (where its pines stood big and blurred at the foot of the
+  pictures at the cabin's door and at the beech) to the north-east, between the cave's rock and the fawn's clearing, at
+  (9.2, -5.2). Pines stand behind it and down both sides, it is open only towards the camera, and nothing lies north of
+  it but the deep wood, so its trees stand in front of nobody else. Its bluebells are on its back rim; the fawn's third
+  grazing spot moved off it to the clearing's south-west.
 - **The trails' rim of moss** has a mossy cut edge, not a white one, which read as a grey seam along the trail.

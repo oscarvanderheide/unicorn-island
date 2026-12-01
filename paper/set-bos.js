@@ -226,8 +226,13 @@ export default {
       [ax, az] = T(23.5, 8);
     // the rooms that lie off every trail: the picnic's glade, the harp's glade, the witch's garden (laid first, flat on the
     // floor: what is laid later lies a hair higher)
-    const [gx, gz] = [-9.2, 3.5];
-    lay(blob(gx, gz, 2.5, 1.8, 237, 40, 0.06), GROUND.grass);
+    // the picnic's glade: off every trail, in the trees north-east of the beech, between the cave's rock and the fawn's
+    // clearing, with pines behind it and on both sides and open only towards the camera (Oscar, 2026-11-27: "it should be
+    // more like within the forest in some area surrounded by trees not with paths"). Nothing lies north of it but the deep
+    // wood, so its trees stand in front of nobody else's picture (south-west of the beech they stood at the foot of the
+    // pictures at the cabin's door and at the beech)
+    const [gx, gz] = [9.2, -5.2];
+    lay(blob(gx, gz, 2.2, 1.6, 237, 40, 0.06), GROUND.grass);
     const [hx, hz] = [26.6, 5.4],
       oakX = T(56.5, 13)[0] - 0.6;
     lay(blob(hx, hz, 2.1, 1.5, 238, 36, 0.06), GROUND.grass);
@@ -329,9 +334,6 @@ export default {
     lay(blob(CR[0], CR[1], RING, RING, 239, 56, 0), ground('trail')); // the ring of earth round the beech
     lay(blob(CR[0], CR[1], 1.0, 1.0, 241, 44, 0), GROUND.grass); // (moss in the middle, round its roots)
 
-    // the picnic's glade: off every path, south-west of the clearing (Oscar, 2026-11-27: "it should be more like within the
-    // forest in some area surrounded by trees not with paths"). No ring of pines round it any more: the glade lies straight south of the cabin, and its pines stood between the
-    // camera and her at the cabin's door and at the beech, big and blurred at the picture's foot)
     // the harp's glade: hidden far in the east of the forest, off every path, pines all round it but for a gap in front.
     // Out at the island's east end, east of the zipline: where it was, the cable from the treehouse ran right across the
     // picture in front of her (Oscar, 2026-12-01). No pine on the glade's west side where it would stand in the oak's view
@@ -376,12 +378,10 @@ export default {
       [CR[0] + 2.2, CR[1] + 0.4],
       [ox - 0.4, oz + 0.2],
       [ox + 2.6, oz - 2.4],
-      [ox - 3.4, oz - 2.2],
+      [ox - 2.4, oz + 1.0],
       [nx + 5.2, nz + 2.6],
       [nx + 0.3, nz + 0.2],
       [gx, gz],
-      [gx, gz + 5],
-      [gx + 2.3, gz + 0.4],
       [hx, hz],
       [cx - 0.2, cz - 0.25],
       [cx - 2.1, cz - 0.25],
@@ -411,7 +411,6 @@ export default {
       [-3.9, -7.5, 1.9, 1.5, 5, 1.8, 2.8], // beside the rock, north of the beech
       [-6.6, -8.4, 1.6, 1.0, 4, 2.0, 2.9], // between the cabin and the rock
       [12.6, -9.1, 4.7, 1.25, 14, 2.2, 3.2], // the north-east wood, on its bank
-      [7.6, -4.9, 2.1, 1.6, 5, 1.7, 2.6], // between the cave and the fawn's clearing
       [18.8, -5.6, 2.2, 2.0, 9, 1.9, 2.9], // the east wood, north of the trail to the oak
       [18.6, 4.6, 2.2, 2.3, 0, 0, 0], // and south of it: ferns only (pines here stood between the camera and her)
       [26.4, -5.6, 3.2, 1.5, 9, 2.2, 3.1], // behind the oak
@@ -444,6 +443,15 @@ export default {
     };
     const R = rng(271);
     let n = 0;
+    // the picnic glade's ring: pines behind it and down both sides, none in front (the camera looks from the south)
+    for (let i = 0; i < 11; i++) {
+      const a = ((-180 + i * 18) / 180) * Math.PI,
+        x = gx + Math.cos(a) * (3.0 + (i % 2) * 0.4),
+        z = gz + 0.3 + Math.sin(a) * (2.05 + (i % 3) * 0.25);
+      if (!treeOk(x, z)) continue;
+      S.pine(x, z, riseAt(x, z), 1.9 + (i % 3) * 0.45 + (z < gz ? 0.4 : 0), ['#5f8665', '#6f9670', '#547a5c'][i % 3]);
+      n++;
+    }
     for (const [sx, sz, srx, srz, many, lo, hi] of STANDS)
       for (let i = 0, got = 0; i < many * 120 && got < many; i++) {
         const a = R() * 6.283,
@@ -485,7 +493,7 @@ export default {
         return [s[0] + Math.cos(a) * s[2] * r, s[1] + Math.sin(a) * s[3] * r];
       },
       CLEAR = [
-        [ox, oz, 2.6, 2.2],
+        [gx, gz, 2.2, 1.6],
         [tx - 0.2, tz + 2.0, 3.0, 1.9]
       ],
       onRim = R2 => {
@@ -537,7 +545,7 @@ export default {
       hert: deer(S, [
         [ox - 0.4, oz + 0.2],
         [ox + 2.6, oz - 2.4],
-        [ox - 3.4, oz - 2.2]
+        [ox - 2.4, oz + 1.0]
       ]),
       zwijn: boars(S, nx + 5.2, nz + 2.6),
       eekhoorn2: squirrel(S, ax + 3.0, az - 0.3, 1.3, 'eekhoorn2', [ax + 2.5, az - 0.5, 0.1]),
