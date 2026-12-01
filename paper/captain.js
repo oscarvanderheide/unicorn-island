@@ -6,8 +6,8 @@
 //                 and laughs, or looks out to sea through his telescope (and then at her)
 //   the wheel     a tap and he spins it: the ship rocks as if it sailed, though it goes nowhere
 //   the cannon    a tap: BOOM, and a burst of confetti and paper streamers flies out over the sand
-import { THREE, paper, edgeMat } from './kit.js';
-import { E, S as SM, C, U, P, piece, ink, line, eye } from './cut.js';
+import { THREE, paper, slab, blob, whiteEdge, PAPER } from './kit.js';
+import { E, S as SM, C, U, P, piece, ink, line, eye, cutout } from './cut.js';
 
 const NAVY = '#3F5C8C',
   NAVY2 = '#2F4870',
@@ -222,15 +222,331 @@ export const KAPITEIN = {
   }
 };
 
+/* ---------- the ship, cut from paper (Oscar, 2026-12-01: "the pirate boat has like a flcikering deck. the 3d version sucks
+   anyway. make it paper style, also the canon and the other things on it"). Flat cards standing one behind the other, like a
+   diorama: the far side of the hull, the deck, the mast and its sail, the flag, the wheel, the cannon, the near side of the
+   hull with its bands and portholes, and a bank of sand in front where it is stuck. 100 pixels on a card are one step ---------- */
+const K = 0.01,
+  HULL_PTS = [
+    [-1.7, -0.05],
+    [1.4, -0.05],
+    [1.9, 0.4],
+    [2.35, 1.38],
+    [2.12, 1.32],
+    [1.88, 1.2],
+    [-1.5, 1.2],
+    [-1.55, 1.82],
+    [-2.35, 1.92],
+    [-2.25, 1.2],
+    [-2.1, 0.5]
+  ];
+/** a card from a drawing w by h pixels; (ax, ay) the pixel that sits at the card's origin */
+function flatCard(w, h, draw, ax, ay) {
+  const t = new THREE.CanvasTexture(cutout(w, h, draw, PAPER, 2));
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  const geo = new THREE.PlaneGeometry(w * K, h * K);
+  geo.translate((w / 2 - ax) * K, (ay - h / 2) * K, 0);
+  const m = new THREE.Mesh(
+    geo,
+    new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 })
+  );
+  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5 });
+  m.castShadow = true;
+  return m;
+}
+/** the hull seen from its side, in the ship's steps (x along it, y up), on a card with its origin at the keel's middle */
+const HX = u => 245 + 100 * u,
+  HY = v => 210 - 100 * v,
+  hullPath = P(HULL_PTS.map(([u, v]) => [HX(u), HY(v)]));
+function drawHull(g, near) {
+  piece(g, near ? '#9A6E47' : '#7A5536', hullPath);
+  g.save();
+  g.beginPath();
+  hullPath(g);
+  g.clip();
+  // the planks, one strip of paper each, a shade apart
+  for (let k = 0; k < 10; k++)
+    if (k % 2)
+      ink(
+        g,
+        near ? 'rgba(120,80,45,.35)' : 'rgba(70,45,25,.3)',
+        P([
+          [0, HY(k * 0.2)],
+          [500, HY(k * 0.2)],
+          [500, HY(k * 0.2 + 0.2)],
+          [0, HY(k * 0.2 + 0.2)]
+        ])
+      );
+  if (near) {
+    piece(
+      g,
+      '#F2C65C',
+      P([
+        [0, HY(0.62)],
+        [500, HY(0.62)],
+        [500, HY(0.52)],
+        [0, HY(0.52)]
+      ]),
+      0.5
+    );
+    piece(
+      g,
+      '#E98F8F',
+      P([
+        [0, HY(0.92)],
+        [500, HY(0.92)],
+        [500, HY(0.82)],
+        [0, HY(0.82)]
+      ]),
+      0.5
+    );
+  }
+  g.restore();
+  // the rail along the top, a darker strip
+  piece(
+    g,
+    near ? '#6E4A2C' : '#5A3C24',
+    U(
+      C(HX(-1.5), HY(1.18), HX(1.88), HY(1.18), 5),
+      C(HX(1.9), HY(1.2), HX(2.3), HY(1.35), 4),
+      C(HX(-2.32), HY(1.9), HX(-1.56), HY(1.8), 5),
+      C(HX(-1.53), HY(1.8), HX(-1.5), HY(1.2), 4)
+    ),
+    0.4
+  );
+  if (!near) return;
+  // portholes: a gold rim, dark glass, a glint; a little window in the stern
+  for (const u of [-0.9, -0.1, 0.7]) {
+    piece(g, '#F2C65C', E(HX(u), HY(0.3), 14, 14), 0.6);
+    ink(g, '#33262E', E(HX(u), HY(0.3), 9.5, 9.5));
+    ink(g, 'rgba(255,255,255,.7)', E(HX(u) + 3, HY(0.3) - 4, 3, 2.4));
+  }
+  piece(
+    g,
+    '#F2C65C',
+    P([
+      [HX(-2.1), HY(1.62)],
+      [HX(-1.8), HY(1.64)],
+      [HX(-1.8), HY(1.38)],
+      [HX(-2.08), HY(1.36)]
+    ]),
+    0.5
+  );
+  ink(
+    g,
+    '#33262E',
+    P([
+      [HX(-2.05), HY(1.57)],
+      [HX(-1.85), HY(1.58)],
+      [HX(-1.85), HY(1.43)],
+      [HX(-2.04), HY(1.42)]
+    ])
+  );
+}
+/** the deck, lying flat: planks of pale wood */
+function drawDeck(g) {
+  piece(
+    g,
+    '#E8D5B0',
+    P([
+      [4, 4],
+      [366, 4],
+      [366, 66],
+      [4, 66]
+    ]),
+    0.2
+  );
+  for (let k = 1; k < 5; k++)
+    line(g, '#C9B08A', 2, [
+      [4, 4 + k * 12.4],
+      [366, 4 + k * 12.4]
+    ]);
+  for (const [x, r] of [
+    [60, 0],
+    [150, 1],
+    [240, 2],
+    [310, 3]
+  ])
+    line(g, '#C9B08A', 1.6, [
+      [x + r * 9, 4 + r * 12.4],
+      [x + r * 9, 16.4 + r * 12.4]
+    ]);
+}
+/** the mast, its yard, ropes, and the patched sail; origin at the deck's level under the mast */
+const SX = u => 95 + 100 * (u - 0.3),
+  SY = v => 425 - 100 * v;
+function drawSail(g) {
+  line(g, '#8D6A48', 1.6, [
+    [SX(-0.65), SY(3.6)],
+    [SX(-1.0), SY(1.0)]
+  ]);
+  line(g, '#8D6A48', 1.6, [
+    [SX(1.25), SY(3.6)],
+    [SX(1.5), SY(1.0)]
+  ]);
+  piece(g, '#8D6A48', C(SX(0.3), SY(0.9), SX(0.3), SY(4.22), 6.5, 5));
+  piece(
+    g,
+    '#F4ECDC',
+    P([
+      [SX(-0.62), SY(3.56)],
+      [SX(1.22), SY(3.56)],
+      [SX(1.34), SY(2.4)],
+      [SX(1.26), SY(1.86)],
+      [SX(0.35), SY(2.02)],
+      [SX(-0.6), SY(1.86)],
+      [SX(-0.7), SY(2.5)]
+    ]),
+    0.8
+  );
+  line(g, '#E0D4BC', 2, [
+    [SX(0.1), SY(3.5)],
+    [SX(0.0), SY(2.0)]
+  ]);
+  line(g, '#E0D4BC', 2, [
+    [SX(0.75), SY(3.5)],
+    [SX(0.85), SY(2.0)]
+  ]);
+  // the patch, sewn on with big stitches
+  piece(
+    g,
+    '#E2B86A',
+    P([
+      [SX(0.42), SY(2.95)],
+      [SX(0.8), SY(2.99)],
+      [SX(0.78), SY(2.62)],
+      [SX(0.4), SY(2.6)]
+    ]),
+    0.5
+  );
+  for (const [a, b2] of [
+    [
+      [0.44, 2.9],
+      [0.4, 2.84]
+    ],
+    [
+      [0.6, 2.98],
+      [0.6, 2.92]
+    ],
+    [
+      [0.78, 2.76],
+      [0.84, 2.76]
+    ],
+    [
+      [0.58, 2.62],
+      [0.58, 2.56]
+    ]
+  ])
+    line(g, '#8A6A3A', 1.6, [
+      [SX(a[0]), SY(a[1])],
+      [SX(b2[0]), SY(b2[1])]
+    ]);
+  piece(g, '#8D6A48', C(SX(-0.68), SY(3.6), SX(1.28), SY(3.6), 4.5), 0.6);
+}
+/** the flag: blue with a smiling orange fish, a notch in its tail; origin where it meets the mast */
+function drawFlag(g) {
+  piece(
+    g,
+    '#3F5C8C',
+    P([
+      [4, 4],
+      [76, 8],
+      [62, 25],
+      [76, 44],
+      [4, 46]
+    ])
+  );
+  piece(
+    g,
+    '#F2B56B',
+    U(
+      E(30, 25, 13, 8),
+      P([
+        [40, 25],
+        [52, 16],
+        [52, 34]
+      ])
+    ),
+    0.4
+  );
+  eye(g, 24, 23, 2.4);
+  line(g, '#8A3D4C', 1.4, [
+    [19, 27],
+    [22, 29],
+    [25, 28]
+  ]);
+}
+/** the ship's wheel, its middle at the card's middle; and the post it turns on */
+function drawWheel(g) {
+  for (let k = 0; k < 8; k++) {
+    const a = (k * Math.PI) / 4;
+    piece(g, '#B9875A', C(45, 45, 45 + Math.cos(a) * 40, 45 + Math.sin(a) * 40, 3.4, 4.6), 0.4);
+  }
+  piece(g, '#8D6A48', gg => {
+    gg.moveTo(45 + 31, 45);
+    gg.arc(45, 45, 31, 0, Math.PI * 2);
+    gg.moveTo(45 + 23, 45);
+    gg.arc(45, 45, 23, 0, Math.PI * 2, true);
+  });
+  piece(g, '#F2C65C', E(45, 45, 8, 8), 0.5);
+  ink(g, '#D9A43A', E(45, 45, 3.5, 3.5));
+}
+function drawPost(g) {
+  piece(
+    g,
+    '#8D6A48',
+    U(
+      C(16, 8, 16, 64, 6),
+      P([
+        [4, 64],
+        [28, 64],
+        [26, 72],
+        [6, 72]
+      ])
+    )
+  );
+}
+/** the cannon on its little cart; origin at the cart wheel's hub */
+function drawCannon(g) {
+  piece(g, '#4A4458', U(C(26, 44, 104, 26, 17, 13), E(22, 45, 13, 13)));
+  ink(g, 'rgba(255,255,255,.18)', C(34, 36, 96, 22, 4, 3));
+  piece(g, '#2E2A3A', E(108, 25, 8, 13), 0.5);
+  ink(g, '#141018', E(109, 25, 4.5, 8));
+  piece(g, '#5C556A', C(70, 36, 72, 30, 6), 0.3);
+  piece(
+    g,
+    '#8D6A48',
+    P([
+      [14, 52],
+      [74, 46],
+      [70, 62],
+      [18, 66]
+    ]),
+    0.5
+  );
+  piece(g, '#B9875A', E(40, 62, 13, 13), 0.6);
+  ink(g, '#6E4A2C', E(40, 62, 4, 4));
+}
+/** the bank of sand heaped in front of the hull, with a wavy top */
+function drawBank(g) {
+  const top = [];
+  for (let i = 0; i <= 26; i++)
+    top.push([
+      4 + i * 21.3,
+      18 + Math.sin(i * 0.9) * 5 + (i % 3 === 0 ? -4 : 0) + Math.pow(Math.abs(i - 13) / 13, 2) * 22
+    ]);
+  piece(g, '#E8CF98', P([...top, [558, 76], [4, 76]]), 0.6);
+  ink(
+    g,
+    'rgba(255,255,255,.35)',
+    P([...top.slice(4, 20).map(([x, y]) => [x, y + 5]), [top[19][0], top[19][1] + 11], [top[4][0], top[4][1] + 11]])
+  );
+}
+
 /** the ship lying in the sand at (x, z) in the set's measure, the sand at height y; its bow to the east */
 export function captain(S, x, y, z) {
-  const { sfx, girl } = S,
-    P3 = c => paper(c),
-    m3 = (geo, c) => {
-      const m = new THREE.Mesh(geo, P3(c));
-      m.castShadow = m.receiveShadow = true;
-      return m;
-    };
+  const { sfx, girl } = S;
   const ship = new THREE.Group();
   ship.position.set(x, y - 0.35, z);
   ship.rotation.set(0, -0.12, -0.09);
@@ -238,127 +554,49 @@ export function captain(S, x, y, z) {
   S.root.add(ship);
   const rock = new THREE.Group();
   ship.add(rock);
-  // the hull, seen from its side: a raised stern in the west, the bow up in the east; painted bands; portholes
-  const hull = [
-    [-1.7, 0],
-    [1.4, 0],
-    [2.3, 1.05],
-    [-1.55, 1.05],
-    [-1.62, 1.55],
-    [-2.25, 1.6],
-    [-2.1, 0.6]
-  ].map(([a, b]) => new THREE.Vector2(a, b));
-  const body = m3(new THREE.ExtrudeGeometry(new THREE.Shape(hull), { depth: 1.3, bevelEnabled: false }), '#9a6e47');
-  body.position.z = -0.65;
-  rock.add(body);
-  for (const [y0, c] of [
-    [0.55, '#F2C65C'],
-    [0.85, '#E98F8F']
-  ]) {
-    const band = m3(new THREE.BoxGeometry(3.6, 0.1, 1.34), c);
-    band.position.set(0.15 + y0 * 0.3, y0, 0);
-    rock.add(band);
-  }
-  for (const px of [-0.9, -0.1, 0.7]) {
-    const ph = m3(new THREE.CylinderGeometry(0.13, 0.13, 0.04, 14), '#33262E');
-    ph.rotation.x = Math.PI / 2;
-    ph.position.set(px, 0.32, 0.67);
-    rock.add(ph);
-    const rim = m3(new THREE.TorusGeometry(0.13, 0.03, 6, 14), '#F2C65C');
-    rim.position.set(px, 0.32, 0.68);
-    rock.add(rim);
-  }
-  const deck = m3(new THREE.BoxGeometry(3.6, 0.06, 1.2), '#e8d5b0');
-  deck.position.set(0.1, 1.02, 0);
+  const DECK = 1.02;
+  const far = flatCard(500, 215, g => drawHull(g, false), 245, 210);
+  far.position.z = -0.5;
+  rock.add(far);
+  const deck = flatCard(370, 70, drawDeck, 185, 35);
+  deck.rotation.x = -Math.PI / 2;
+  deck.position.set(0.05, DECK, -0.12);
   rock.add(deck);
-  // the mast, the patched sail and its flag: a smiling fish
-  const mast = m3(new THREE.CylinderGeometry(0.06, 0.07, 3.2, 8), '#8d6a48');
-  mast.position.set(0.3, 2.6, 0);
-  rock.add(mast);
-  const yard = m3(new THREE.CylinderGeometry(0.04, 0.04, 1.9, 6), '#8d6a48');
-  yard.rotation.z = Math.PI / 2;
-  yard.position.set(0.3, 3.6, 0.06);
-  rock.add(yard);
-  const sailShape = new THREE.Shape(
-    [
-      [-0.9, 0],
-      [0.9, 0],
-      [1.0, -1.7],
-      [0.1, -1.55],
-      [-1.0, -1.7]
-    ].map(([a, b]) => new THREE.Vector2(a, b))
-  );
-  const sail = new THREE.Mesh(new THREE.ShapeGeometry(sailShape), paper('#F4ECDC', { side: THREE.DoubleSide }));
-  sail.position.set(0.3, 3.58, 0.12);
-  sail.castShadow = true;
+  const sail = flatCard(255, 340, drawSail, 95, 425 - 100 * 0.0);
+  sail.position.set(0.3 - 0.3, 0, -0.36);
   rock.add(sail);
-  const patch = m3(new THREE.BoxGeometry(0.38, 0.34, 0.01), '#E2B86A');
-  patch.position.set(0.6, 2.75, 0.14);
-  patch.rotation.z = 0.1;
-  rock.add(patch);
-  const flagShape = new THREE.Shape(
-    [
-      [0, 0],
-      [0.7, -0.05],
-      [0.62, -0.2],
-      [0.72, -0.38],
-      [0, -0.42]
-    ].map(([a, b]) => new THREE.Vector2(a, b))
-  );
-  const flag = new THREE.Mesh(new THREE.ShapeGeometry(flagShape), paper('#3F5C8C', { side: THREE.DoubleSide }));
-  flag.position.set(0.33, 4.2, 0);
+  const flag = flatCard(80, 50, drawFlag, 4, 8);
+  flag.position.set(0.34, 4.18, -0.36);
   rock.add(flag);
-  const fish = m3(new THREE.SphereGeometry(0.1, 8, 6), '#F2B56B');
-  fish.scale.set(1.5, 0.8, 0.2);
-  fish.position.set(0.62, 4.0, 0.02);
-  rock.add(fish);
+  const post = flatCard(32, 76, drawPost, 16, 72);
+  post.position.set(-1.9, 1.62, -0.16);
+  rock.add(post);
   // the wheel at the stern (turned to face us, so she sees it spin), and the cannon at the bow
   const wheel = new THREE.Group();
-  wheel.position.set(-1.85, 2.05, 0.3);
+  wheel.position.set(-1.9, 2.2, -0.1);
   rock.add(wheel);
-  wheel.add(m3(new THREE.TorusGeometry(0.32, 0.04, 6, 18), '#8d6a48'));
-  for (let k = 0; k < 8; k++) {
-    const sp = m3(new THREE.CylinderGeometry(0.025, 0.025, 0.86, 5), '#b9875a');
-    sp.rotation.z = (k * Math.PI) / 8;
-    wheel.add(sp);
-  }
-  wheel.add(m3(new THREE.CylinderGeometry(0.08, 0.08, 0.08, 10), '#F2C65C').rotateX(Math.PI / 2));
-  const stand = m3(new THREE.BoxGeometry(0.12, 0.5, 0.12), '#8d6a48');
-  stand.position.set(-1.85, 1.75, 0.2);
-  rock.add(stand);
+  wheel.add(flatCard(90, 90, drawWheel, 45, 45));
   const cannon = new THREE.Group();
-  cannon.position.set(1.55, 1.25, 0.1);
-  cannon.rotation.z = 0.35;
+  const CANNON_X = 1.45;
+  cannon.position.set(CANNON_X, 1.12, 0.02);
+  cannon.rotation.z = 0.22;
   rock.add(cannon);
-  {
-    const barrel = m3(new THREE.CylinderGeometry(0.13, 0.17, 0.9, 12), '#4a4458');
-    barrel.rotation.z = -Math.PI / 2;
-    barrel.position.x = 0.3;
-    cannon.add(barrel);
-    const mouth = m3(new THREE.TorusGeometry(0.14, 0.035, 6, 12), '#2E2A3A');
-    mouth.rotation.y = Math.PI / 2;
-    mouth.position.x = 0.76;
-    cannon.add(mouth);
-    for (const s of [-1, 1]) {
-      const w = m3(new THREE.CylinderGeometry(0.15, 0.15, 0.06, 12), '#8d6a48');
-      w.rotation.x = Math.PI / 2;
-      w.position.set(0.05, -0.12, s * 0.2);
-      cannon.add(w);
-    }
-  }
+  cannon.add(flatCard(124, 80, drawCannon, 40, 62));
+  const near = flatCard(500, 215, g => drawHull(g, true), 245, 210);
+  near.position.z = 0.26;
+  rock.add(near);
+  const bank = flatCard(562, 80, drawBank, 281, 76);
+  bank.position.set(x + 0.1, y - 0.14, z + 0.55);
+  bank.rotation.y = -0.12;
+  S.root.add(bank); // (on the sand itself, not tilted with the ship: its foot stays under the sand)
   for (let k = 0; k < 5; k++) S.solid({ x: x - 1.8 + k * 0.95, z, r: 0.78 });
-  // the sand heaped round the hull where it got stuck
-  {
-    const heap = m3(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), '#e8cf98');
-    heap.scale.set(2.6, 0.3, 1.0);
-    heap.position.set(x, y, z + 0.2);
-    S.root.add(heap);
-  }
+  // the sand round the hull where it got stuck: a low paper patch
+  S.root.add(slab(blob(x + 0.1, z + 0.15, 2.9, 1.05, 913, 36, 0.06), y + 0.015, 0.02, paper('#E8CF98'), whiteEdge));
 
   // the captain, on deck by the wheel
   const f = S.figure('kapitein', KAPITEIN);
   const deckAt = () => {
-    const v = new THREE.Vector3(-1.05, 1.06, 0.1);
+    const v = new THREE.Vector3(-1.05, DECK, -0.1);
     rock.localToWorld(v);
     return v;
   };
@@ -408,7 +646,7 @@ export function captain(S, x, y, z) {
   }
   {
     const hb = hitBox(1.0, 0.6, 0.6);
-    hb.position.x = 0.3;
+    hb.position.set(0.3, 0.25, 0);
     cannon.add(hb);
     S.tap(
       cannon,
@@ -416,7 +654,7 @@ export function captain(S, x, y, z) {
         if (bursts.length) return;
         booms++;
         sfx.boom ? sfx.boom() : sfx.thud();
-        const v = new THREE.Vector3(0.85, 0, 0);
+        const v = new THREE.Vector3(0.7, 0.37, 0);
         cannon.localToWorld(v);
         S.confetti(
           v.x,
@@ -435,7 +673,7 @@ export function captain(S, x, y, z) {
       'kanon'
     );
   }
-  const spots = { kapitein: null, stuurwiel: [x - 1.85, y + 1.7, z + 0.3], kanon: [x + 1.9, y + 1.0, z + 0.1] };
+  const spots = { kapitein: null, stuurwiel: [x - 1.9, y + 1.75, z - 0.1], kanon: [x + 1.75, y + 1.0, z] };
   return {
     f,
     spots,
@@ -470,8 +708,9 @@ export function captain(S, x, y, z) {
       }
       for (const b of bursts) b.t += dt;
       if (bursts.length && bursts[0].t > 1.2) bursts.shift();
-      cannon.position.x += (1.55 - cannon.position.x) * Math.min(1, dt * 4);
-      flag.rotation.y = Math.sin(time * 2.6) * 0.35;
+      cannon.position.x += (CANNON_X - cannon.position.x) * Math.min(1, dt * 4);
+      flag.rotation.y = Math.sin(time * 2.6) * 0.3;
+      flag.scale.x = 1 - Math.abs(Math.sin(time * 2.6)) * 0.12; // (a paper flag: it bends at the pole and flutters)
     }
   };
 }
