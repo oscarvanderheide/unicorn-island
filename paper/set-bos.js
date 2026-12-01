@@ -208,7 +208,13 @@ export default {
     S.floor(H_GRASS, SAND, 0.22);
     S.floor(H_GRASS, SAND_E, 0.22);
 
-    /* ---------------- clearings and paths, cut by hand ---------------- */
+    /* ---------------- a wood to walk through: trails like tunnels, small clearings off them ---------------- */
+    // Oscar, 2026-12-01: "there's a lot of empty space. doesnt really feel like a forest. the idea is to discover things
+    // walking through the trees. the tree with the road signs also isnt really in a central area" (paper/islands/bos.md).
+    // The trees fill the island from shore to shore; the trails wind through them; everybody lives in a small clearing of
+    // their own off a trail, glimpsed between the trunks. The old silver beech stands in the middle, where the trails meet.
+    // A tree between the camera and her is taken away while it stands there (every shot here has clearView: paper.js
+    // hideTreesInFront), so the trees may stand on the camera's side too.
     const laid = [];
     // (each piece lies a hair higher than the one before: two flat cards at exactly the same height flicker where they overlap)
     let layer = 0;
@@ -220,32 +226,39 @@ export default {
       laid.push(pts);
       return pts;
     };
-    const [cx, cz] = T(30, 12.5),
-      [ox, oz] = T(45, 12),
+    const [ox, oz] = T(45, 12),
       [nx, nz] = T(16.5, 16.5),
-      [ax, az] = T(23.5, 8);
-    // the rooms that lie off every trail: the picnic's glade, the harp's glade, the witch's garden (laid first, flat on the
-    // floor: what is laid later lies a hair higher)
-    // the picnic's glade: off every trail, in the trees north-east of the beech, between the cave's rock and the fawn's
-    // clearing, with pines behind it and on both sides and open only towards the camera (Oscar, 2026-11-27: "it should be
-    // more like within the forest in some area surrounded by trees not with paths"). Nothing lies north of it but the deep
-    // wood, so its trees stand in front of nobody else's picture (south-west of the beech they stood at the foot of the
-    // pictures at the cabin's door and at the beech)
-    const [gx, gz] = [9.2, -5.2];
-    lay(blob(gx, gz, 2.2, 1.6, 237, 40, 0.06), GROUND.grass);
-    const [hx, hz] = [26.6, 5.4],
-      oakX = T(56.5, 13)[0] - 0.6;
-    lay(blob(hx, hz, 2.1, 1.5, 238, 36, 0.06), GROUND.grass);
-    const [hwx, hwz] = [-15.6, -3.2];
-    lay(blob(hwx - 0.3, hwz + 0.6, 2.8, 1.9, 239, 40, 0.06), paper('#7f9e6a'));
-    // The forest is a dark pine wood with sunny rooms in it (paper/islands/bos.md): each room a clearing where somebody lives,
-    // joined by trodden trails that all start at the ring round the old silver beech. No stepping stones across the moss: a
-    // trail goes from somewhere to somewhere, and the trees stand in stands between the rooms, not sprinkled evenly.
-    // the crossing (crossing.js): a ring of trodden earth round the old beech, and every trail starts at the ring
-    const CR = [-2.9, -1.7];
-    lay(blob(ox, oz, 2.6, 2.2, 232, 40, 0.06), GROUND.grass); // the fawn's clearing (the "orchard")
-    lay(blob(nx, nz, 1.9, 1.7, 233, 36, 0.06), GROUND.grass); // the hedgehog's nook
-    lay(blob(T(56.5, 13)[0] - 0.2, T(56.5, 13)[1] + 2.0, 3.0, 1.9, 236, 40, 0.06), GROUND.grass); // the glade under the big oak
+      [ax, az] = [-6.0, 7.6], // the log cabin, down in the south-west of the wood (Oscar: the witch's house, the cabin and the cave were "like too close")
+      [tx, tz] = T(56.5, 13);
+    const CR = [-0.5, 0.8], // the old beech, in the middle of the island
+      [gx, gz] = [8.8, -5.6], // the picnic, off every trail between the cave's rock and the fawn's clearing, in a wide sunny glade (Oscar: "within the forest in some area surrounded by trees not with paths"; "the picknick should be in some sort of open spot")
+      [hx, hz] = [26.6, 5.4], // the harpist, at the end of a little trail beyond the oak
+      [hwx, hwz] = [-15.6, -3.2], // the witch's house, where the west trail ends
+      [bx, bz] = [-10.4, -6.6], // the boar piglets, rooting in the deep wood at the end of a trail of their own
+      BELLS = [-12.2, 5.6], // a glade of bluebells, at the end of a little trail in the south-west
+      FAIRY = [13.6, 6.3], // a fairy ring of toadstools, at the end of a little trail east of the bridge's
+      SQ3 = [ox + 4.1, oz - 0.45]; // the third squirrel's round tree
+    // the clearings: [x, z, half its width, half its depth, laid as lawn?]. No tree stands in one
+    const CLEARINGS = [
+      [CR[0], CR[1] + 0.2, 4.3, 3.5, false], // round the beech, its bushes and its signpost
+      [rx, mouthZ + 1.0, 2.8, 1.6, false], // before the cave's mouth
+      [ax - 0.4, az + 0.6, 3.4, 2.4, false], // the cabin's
+      [hwx - 0.3, hwz + 0.6, 3.4, 2.5, false], // the witch's garden (laid below in her own green)
+      [nx, nz, 1.9, 1.7, true], // the hedgehog's nook
+      [bx, bz + 0.8, 2.4, 1.9, true], // the boar piglets'
+      [gx, gz + 0.2, 3.8, 2.7, false], // the picnic's: wide and sunny
+      [gx, gz, 2.6, 1.8, true], // (its lawn)
+      [ox, oz, 2.6, 2.2, true], // the fawn's
+      [SQ3[0] + 0.3, SQ3[1] - 0.1, 1.3, 1.1, false], // round the squirrel's tree
+      [tx - 0.2, tz + 1.2, 3.3, 2.6, false], // the oak's (its glade laid below)
+      [tx - 0.6, tz + 5.2, 2.2, 1.6, false], // (and where the oak's low camera stands: a pine there filled the picture, blurred)
+      [hx - 0.4, hz + 0.2, 2.5, 1.8, true], // the harpist's
+      [BELLS[0], BELLS[1], 1.7, 1.3, true], // the bluebells'
+      [FAIRY[0], FAIRY[1], 1.6, 1.2, true] // the fairy ring's
+    ];
+    lay(blob(hwx - 0.3, hwz + 0.6, 2.8, 1.9, 239, 40, 0.06), paper('#7f9e6a')); // the witch's garden
+    lay(blob(tx - 0.2, tz + 2.0, 3.0, 1.9, 236, 40, 0.06), GROUND.grass); // the glade under the big oak
+    CLEARINGS.forEach(([x, z, w, d, lawn], i) => lawn && lay(blob(x, z, w, d, 250 + i, 40, 0.06), GROUND.grass));
     // (Oscar, 2026-11-30: "the paths around it dont form a nice circle". The ring is a true circle, laid over the trails'
     // ends, and every trail comes in straight at it, as spokes to a hub)
     const RING = 1.75,
@@ -264,161 +277,114 @@ export default {
       N.way = at(N.tIn - 1.23, 0); // (the trail itself starts just inside the flare's narrow end)
     }
     const [fromBridge, fromJetty] = NOTCHES.map(N => N.way);
-    way(
-      root,
-      lay,
+    const trail = (line, w, seed) => way(root, lay, line, w, seed, 'trail');
+    // the main trail: from the bridge up through the wood to the beech
+    trail([fromBridge, [7.6, 8.0], [6.0, 5.4], [4.0, 3.6], spoke(48, 2.75), spoke(48, 1.45)], 0.85, 234);
+    // north, up to the cave's mouth
+    // (it leaves the ring to the north-east and bends back to the mouth: straight north of the beech she walked behind its
+    // crown, seen from the camera)
+    trail([spoke(-40, 1.45), spoke(-40, 2.45), [4.6, -2.6], [4.6, -4.4], [rx + 0.5, mouthZ + 0.35]], 0.75, 235);
+    // west, winding through the wood to the witch's garden
+    trail(
+      [spoke(186, 1.45), spoke(186, 2.45), [-3.6, 0.6], [-6.2, -0.4], [-8.4, -1.9], [-11.0, -2.5], [-13.1, -2.8]],
+      0.75,
+      242
+    );
+    // a trail of the boar piglets' own, north out of the west trail into the deep wood: it ends where they root
+    trail(
       [
-        fromBridge,
-        ...kk([
-          [4.4, 3.7],
-          [3.1, 2.3],
-          [1.3, 1.1]
-        ]),
-        spoke(40, 2.75),
-        spoke(40, 1.45)
+        [-8.6, -2.0],
+        [-9.4, -3.2],
+        [bx + 0.4, bz + 2.6]
       ],
-      0.85,
-      234,
-      'trail'
-    ); // the main trail: from the bridge to the ring
-    way(
-      root,
-      lay,
+      0.6,
+      247
+    );
+    // the bluebells' glade: a little trail south-west out of the west trail, ending in it
+    trail(
       [
-        spoke(-32, 1.45),
-        spoke(-32, 2.45),
-        ...kk([
-          [0.7, -2.2],
-          [1.5, -2.7]
-        ]),
-        [rx, mouthZ + 0.35]
+        [-5.4, -0.2],
+        [-6.8, 1.6],
+        [-9.0, 3.4],
+        [BELLS[0] + 1.4, BELLS[1] - 0.6]
       ],
-      0.8,
-      235,
-      'trail'
-    ); // from the ring up to the mouth of the cave
-    way(
-      root,
-      lay,
-      [spoke(183, 1.45), spoke(183, 2.4), [-6.6, -2.6], [-8.4, -3.5], [ax, az + 2.4], [-11.2, -3.45], [-13.1, -2.8]],
-      0.7,
-      242,
-      'trail'
-    ); // west: past the cabin's door (it runs right by the step) and on to the witch's garden
-    way(
-      root,
-      lay,
+      0.55,
+      248
+    );
+    // south-west from the beech, winding down through the wood and round to the cabin's door, which faces the camera
+    trail([spoke(128, 1.45), spoke(128, 2.5), [-2.9, 4.4], [-3.4, 7.2], [-4.4, 9.3], [ax, az + 1.75]], 0.6, 246);
+    // east, through the wood past the fawn's clearing to the glade under the oak
+    trail(
       [
-        spoke(-1, 1.45),
-        spoke(-1, 2.4),
-        [1.8, -1.35],
-        [5.2, -0.5],
-        [8.6, 0.55],
+        spoke(-6, 1.45),
+        spoke(-6, 2.45),
+        [6.2, -0.1],
+        [8.8, 0.7],
         [11.6, 1.05],
         [14.8, 1.2],
         [17.6, 0.95],
         [20.45, 0.95]
       ],
-      0.7,
-      243,
-      'trail'
-    ); // east: along the foot of the fawn's clearing, through the east wood, to the glade under the oak
-    way(
-      root,
-      lay,
-      [fromJetty, [-17.6, 7.9], [-19.4, 5.6], [-20.1, 3.0], [-19.7, 0.6], [-18.0, -1.32]],
-      0.7,
-      244,
-      'trail'
-    ); // from the jetty north, past the hedgehog's nook, to the witch's garden
+      0.75,
+      243
+    );
+    trail(
+      [
+        [24.6, 2.75],
+        [25.4, 3.8],
+        [hx - 0.9, hz - 0.5]
+      ],
+      0.55,
+      249
+    ); // and on from the oak's glade to the harpist, tucked away
+    // the fairy ring: a little trail east out of the main one, to a ring of toadstools in the wood
+    trail(
+      [
+        [6.7, 6.6],
+        [8.9, 7.3],
+        [11.2, 7.0],
+        [FAIRY[0] - 1.3, FAIRY[1] + 0.1]
+      ],
+      0.55,
+      251
+    );
+    // from the jetty north, past the hedgehog's nook, to the witch's pot
+    trail([fromJetty, [-17.6, 7.9], [-19.4, 5.6], [-20.1, 3.0], [-19.7, 0.6], [-18.0, -1.32]], 0.7, 244);
     lay(blob(CR[0], CR[1], RING, RING, 239, 56, 0), ground('trail')); // the ring of earth round the beech
     lay(blob(CR[0], CR[1], 1.0, 1.0, 241, 44, 0), GROUND.grass); // (moss in the middle, round its roots)
 
-    // the harp's glade: hidden far in the east of the forest, off every path, pines all round it but for a gap in front.
-    // Out at the island's east end, east of the zipline: where it was, the cable from the treehouse ran right across the
-    // picture in front of her (Oscar, 2026-12-01). No pine on the glade's west side where it would stand in the oak's view
-    for (let i = 0; i < 12; i++) {
-      if (Math.abs(hx + Math.cos(((-200 + i * 20) / 180) * Math.PI) * 2.9 - oakX) < 1.9) continue;
-      const a = ((-200 + i * 20) / 180) * Math.PI,
-        x = hx + Math.cos(a) * (2.9 + (i % 2) * 0.45),
-        z = hz + Math.sin(a) * (2.1 + (i % 3) * 0.3);
-      S.pine(x, z, H_GRASS, 2.0 + (i % 3) * 0.55, ['#547a5c', '#5f8665', '#6f9670'][i % 3]);
-    }
-    // the witch's own corner: off every path, deep in the north-west among the pines, behind the hedgehog's nook. Nothing lies
-    // north of it, so her tall house stands in front of nothing (the camera looks from the south); from the picnic it shows
-    // over the trees at the back. (Oscar, 2026-11-29: "the picknick is behind the witches house which makes it difficult to
-    // see"; before, it stood straight south of the picnic's cloth)
-
-    /* ---------------- things, in grey: the atelier, the bushes somebody hides in, the big oak with the treehouse ---------------- */
+    /* ---------------- things: the cabin, the beech and the bushes somebody hides in, the big oak with the treehouse ---------------- */
     const theCabin = cabin(S, ax, H_GRASS, az); // a cabin of logs where the pixel game had the atelier (Oscar: a log cabin, not a normal house)
-    // (none in front, on the camera's side: they would stand between us and her counting at the trunk)
     // the old beech, its signpost and the bushes round the clearing, for hide and seek (crossing.js; they were grey balls)
     const BUSHES = [
       [-80, 3.0, 2.4],
       [-130, 3.0, 2.4],
       [152, 3.1, 2.4],
-      [120, 3.1, 2.5]
+      [100, 3.1, 2.5]
     ].map(([a, rx2, rz2]) => [
       CR[0] + Math.cos((a / 180) * Math.PI) * rx2,
       CR[1] + Math.sin((a / 180) * Math.PI) * rz2
     ]);
     const cross = crossing(S, CR, BUSHES);
-    const [tx, tz] = T(56.5, 13),
-      theTree = treehouse(S, tx, tz); // the big oak and its treehouse (treehouse.js)
-
-    /* ---------------- trees: a forest's worth, in stands ---------------- */
-    // a tree each for the two squirrels that live away from the oak (planted first, so no pine grows into them). The east
-    // one's stood on the trail to the oak: it is now at the fawn's clearing's east edge
-    const SQ3 = [ox + 4.1, oz - 0.45];
-    S.lollipop(ax + 2.5, az - 0.5, H_GRASS, 0.7, '#7fa676', '#a3c08c', 480, 1.5);
+    const theTree = treehouse(S, tx, tz); // the big oak and its treehouse (treehouse.js)
+    // a tree each for the two squirrels that live away from the oak (planted first, so no pine grows into them)
+    S.lollipop(ax - 2.6, az - 0.4, H_GRASS, 0.7, '#7fa676', '#a3c08c', 480, 1.5);
     S.lollipop(SQ3[0] + 0.5, SQ3[1] - 0.2, H_GRASS, 0.65, '#93b071', '#b3c98d', 481, 1.4);
-    const sights = [
-      [CR[0], CR[1]],
-      [CR[0] - 2.2, CR[1] + 0.4],
-      [CR[0] + 2.2, CR[1] + 0.4],
-      [ox - 0.4, oz + 0.2],
-      [ox + 2.6, oz - 2.4],
-      [ox - 2.4, oz + 1.0],
-      [nx + 5.2, nz + 2.6],
-      [nx + 0.3, nz + 0.2],
-      [gx, gz],
-      [hx, hz],
-      [cx - 0.2, cz - 0.25],
-      [cx - 2.1, cz - 0.25],
-      [cx + 1.7, cz - 0.25],
-      [ax, az + 1.2],
-      [hwx - 1.0, hwz + 0.4],
-      [hwx + 0.6, hwz + 0.4],
-      [tx - 0.6, tz + 0.8],
-      [ax + 3.0, az - 0.3],
-      SQ3
-    ];
+
+    /* ---------------- the trees: the wood, from shore to shore ---------------- */
     // where the tests and the toys stand her: kept clear of trunks
     const KEEP = [
       [nx + 2.6, nz + 0.4],
       [nx + 1.2, nz + 0.4],
       [tx - 2.6, tz + 1.7],
       [tx - 1.4, tz + 2.7],
-      [ax + 1.5, az + 2.7]
+      [ax + 1.5, az + 2.7],
+      [hx - 2.1, hz + 1.2],
+      [gx + 1.4, gz + 2.7],
+      [hwx - 3.2, hwz + 3.15]
     ];
-    // The stands: dense and tall at the back on the mossy banks, a wood between each two rooms; in front, on the camera's
-    // side (it looks north), only ferns, no pines: they stood between the camera and her. Nothing in between: the open forest floor between the stands is where she walks.
-    // [x, z, half its width, half its depth, how many, smallest, tallest]
-    const STANDS = [
-      [-11.8, -9.75, 4.4, 1.25, 14, 2.2, 3.2], // the deep wood behind the cabin, on its bank
-      [-20.3, -4.9, 1.7, 1.3, 5, 1.9, 2.8], // behind the witch's corner, in the west
-      [3.06, -10.3, 3.9, 1.15, 6, 2.3, 3.2], // behind the cave's rock, on its bank
-      [-3.9, -7.5, 1.9, 1.5, 5, 1.8, 2.8], // beside the rock, north of the beech
-      [-6.6, -8.4, 1.6, 1.0, 4, 2.0, 2.9], // between the cabin and the rock
-      [12.6, -9.1, 4.7, 1.25, 14, 2.2, 3.2], // the north-east wood, on its bank
-      [18.8, -5.6, 2.2, 2.0, 9, 1.9, 2.9], // the east wood, north of the trail to the oak
-      [18.6, 4.6, 2.2, 2.3, 0, 0, 0], // and south of it: ferns only (pines here stood between the camera and her)
-      [26.4, -5.6, 3.2, 1.5, 9, 2.2, 3.1], // behind the oak
-      [31.0, 0.2, 1.6, 2.6, 5, 1.8, 2.7], // the east end
-      [-14.4, 8.6, 1.4, 1.1, 0, 0, 0], // the south-west, by the jetty's trail: ferns only
-      [-4.2, 10.6, 2.4, 0.9, 4, 1.2, 1.7], // along the south shore, low
-      [14.0, 6.6, 3.4, 2.1, 0, 0, 0] // the south-east: ferns only
-    ];
+    const inClearing = (x, z, pad = 0) =>
+      CLEARINGS.some(([cx2, cz2, w, d]) => ((x - cx2) / (w + pad)) ** 2 + ((z - cz2) / (d + pad)) ** 2 < 1);
     const treeOk = (x, z) => {
       const on = inPoly(GRASS, x, z) ? GRASS : inPoly(GRASS_E, x, z) ? GRASS_E : null;
       if (
@@ -426,49 +392,34 @@ export default {
         edgeDist(on, x, z) < 0.6 ||
         inPoly(ROCK, x, z) ||
         edgeDist(ROCK, x, z) < 0.7 ||
-        laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.55) ||
-        RISES.some(r => edgeDist(r.pts, x, z) < 0.5) // (on a bank or off it, never on its edge)
+        inClearing(x, z, 0.25) ||
+        laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.6) || // (a trail runs between trunks, never under one)
+        RISES.some(r => edgeDist(r.pts, x, z) < 0.5) || // (on a bank or off it, never on its edge)
+        Math.hypot(x - BR[0], z - (BR[1] - 1.5)) < 2.2 // (the bridge's landing stays open)
       )
         return false;
-      if (
-        (Math.abs(x - ax) < 1.9 && Math.abs(z - az) < 1.9) ||
-        (Math.abs(x - BR[0]) < 1.3 && z > BR[1] - 3.4) ||
-        (Math.abs(x - rx) < 2.6 && z > rz)
-      )
-        return false; // nothing between the cave's mouth and the camera: the shot there is close and low, and a tree in front would hide her
-      if (Math.abs(x - CR[0]) < 4.6 && z > CR[1] + 1.2 && z < CR[1] + 11) return false; // the crossing is seen from the south, over open grass (Oscar: no trees folding away)
-      if (sights.some(([px, pz]) => Math.abs(x - px) < 1.9 && z > pz - 0.4 && z < pz + 5.5)) return false; // a clear view from the camera (in the south) to each place where something lives: no trees folding away here (Oscar), so none are planted in the way
       if (KEEP.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.0)) return false;
-      return !S.solids.some(s => Math.hypot(s.x - x, s.z - z) < 1.1);
+      return !S.solids.some(s => Math.hypot(s.x - x, s.z - z) < 1.15);
     };
-    const R = rng(271);
+    // a jittered grid over the whole island: every spot that may hold a tree gets one, about 1.6 apart
+    const R = rng(271),
+      GAP = 1.6;
     let n = 0;
-    // the picnic glade's ring: pines behind it and down both sides, none in front (the camera looks from the south)
-    for (let i = 0; i < 11; i++) {
-      const a = ((-180 + i * 18) / 180) * Math.PI,
-        x = gx + Math.cos(a) * (3.0 + (i % 2) * 0.4),
-        z = gz + 0.3 + Math.sin(a) * (2.05 + (i % 3) * 0.25);
-      if (!treeOk(x, z)) continue;
-      S.pine(x, z, riseAt(x, z), 1.9 + (i % 3) * 0.45 + (z < gz ? 0.4 : 0), ['#5f8665', '#6f9670', '#547a5c'][i % 3]);
-      n++;
-    }
-    for (const [sx, sz, srx, srz, many, lo, hi] of STANDS)
-      for (let i = 0, got = 0; i < many * 120 && got < many; i++) {
-        const a = R() * 6.283,
-          rr = Math.sqrt(R()),
-          x = sx + Math.cos(a) * srx * rr,
-          z = sz + Math.sin(a) * srz * rr;
+    for (let gz2 = -14; gz2 < 14; gz2 += GAP * 0.87)
+      for (let gx2 = -26 + ((Math.round(gz2 / GAP) % 2) * GAP) / 2; gx2 < 34; gx2 += GAP) {
+        const x = gx2 + (R() - 0.5) * 0.9,
+          z = gz2 + (R() - 0.5) * 0.8;
         if (!treeOk(x, z)) continue;
-        // (the tallest in a stand's middle and back, smaller towards its front edge)
-        const h = lo + (hi - lo) * (0.55 * (1 - rr) + 0.45 * R()) * (z < sz ? 1 : 0.85);
+        // (tall at the back, where the island rises; smaller towards the south shore, which is the camera's side)
+        const back = Math.max(0, Math.min(1, (6 - z) / 16)),
+          h = 1.3 + back * 1.3 + R() * 0.7;
         S.pine(x, z, riseAt(x, z), h, ['#5f8665', '#6f9670', '#547a5c', '#7fa676'][n % 4]); // pines, small and tall (the round trees are the village's)
         n++;
-        got++;
       }
 
     // the forest's own floor (flora.js): ferns, toadstools, fallen leaves, and a few flowers to pick, no tufts. Planted, not
-    // scattered (PLAN.md): beds of ferns and carpets of fallen leaves at the feet of the stands, fairy rings in their shade,
-    // three plots of bluebells on the edges of the clearings where somebody lives
+    // scattered (PLAN.md): beds of ferns and carpets of fallen leaves among the trunks, fairy rings in the shade, a glade of
+    // bluebells at the end of its own little trail and a few on the back rims of the clearings where somebody lives
     const spotAt = (x, z) => {
         const on = inPoly(GRASS, x, z) ? GRASS : inPoly(GRASS_E, x, z) ? GRASS_E : null;
         if (
@@ -485,39 +436,28 @@ export default {
         return [x, riseAt(x, z) + (laid.some(o => inPoly(o, x, z)) ? 0.018 : 0), z];
       },
       okAt = (x, z) => !!spotAt(x, z),
-      // a spot in a stand: lo..hi of the way out from its middle (1 its edge)
-      inStand = (lo, hi) => R2 => {
-        const s = STANDS[Math.floor(R2() * STANDS.length)],
-          a = R2() * 6.283,
-          r = lo + R2() * (hi - lo);
-        return [s[0] + Math.cos(a) * s[2] * r, s[1] + Math.sin(a) * s[3] * r];
-      },
-      CLEAR = [
-        [gx, gz, 2.2, 1.6],
-        [tx - 0.2, tz + 2.0, 3.0, 1.9]
-      ],
-      onRim = R2 => {
-        const [x0, z0, crx, crz] = CLEAR[Math.floor(R2() * CLEAR.length)],
-          a = -0.3 - R2() * 2.5; // (on the far side, the back: flowers in front would stand before her)
-        return [x0 + Math.cos(a) * (crx + 0.9), z0 + Math.sin(a) * (crz + 0.7)];
-      },
+      inWood = (x, z) => okAt(x, z) && !inClearing(x, z, 0.3),
+      anywhere = R2 => [-25 + R2() * 58, -13 + R2() * 26],
       FR = rng(403);
-    const fernBeds = findSpots(FR, 18, 3.1, inStand(0.85, 1.3), okAt),
-      rings = findSpots(FR, 7, 4.6, inStand(0.3, 0.9), okAt, fernBeds),
-      carpets = findSpots(FR, 12, 3.4, inStand(0.6, 1.2), okAt, rings),
-      bells = findSpots(FR, 3, 7, onRim, (x, z) => okAt(x, z) && okAt(x + 1.3, z) && okAt(x - 1.3, z), fernBeds);
+    const fernBeds = findSpots(FR, 30, 3.0, anywhere, inWood),
+      rings = findSpots(FR, 6, 5, anywhere, inWood, fernBeds),
+      carpets = findSpots(FR, 14, 3.4, anywhere, inWood, rings),
+      bells = [BELLS, [gx + 0.3, gz - 2.2], [FAIRY[0] + 0.2, FAIRY[1] - 1.7]]; // (none by the nook: there they stood between her and the witch)
     // the ferns and the fairy rings' toadstools cut from paper, all of them one piece (cardfield.js)
     const shrooms = cardField(S, { toadstool: TOADSTOOL, fern: FERNCARD }),
       TR = rng(404);
     for (const [cx, cz] of fernBeds)
-      for (const [x, z] of inOval(FR, cx, cz, 1.0, 0.7, 8, 0.3, okAt)) {
+      for (const [x, z] of inOval(FR, cx, cz, 1.0, 0.7, 8, 0.3, inWood)) {
         const at = spotAt(x, z);
         if (at) shrooms.add('fern', at[0], at[1], at[2], { scale: 0.8 + TR() * 0.45 });
       }
-    for (const [cx, cz] of rings)
-      for (let i = 0; i < 7; i++) {
-        const at = spotAt(cx + Math.cos((i / 7) * 6.283) * 0.55, cz + Math.sin((i / 7) * 6.283) * 0.42);
-        if (at) shrooms.add('toadstool', at[0], at[1], at[2], { scale: 0.75 + TR() * 0.4 });
+    for (const [cx, cz, big] of [...rings, [FAIRY[0], FAIRY[1], 1.6]])
+      for (let i = 0, k = big ? 11 : 7; i < k; i++) {
+        const at = spotAt(
+          cx + Math.cos((i / k) * 6.283) * 0.55 * (big || 1),
+          cz + Math.sin((i / k) * 6.283) * 0.42 * (big || 1)
+        );
+        if (at) shrooms.add('toadstool', at[0], at[1], at[2], { scale: (0.75 + TR() * 0.4) * (big ? 1.2 : 1) });
       }
     shrooms.build();
     plantAt(
@@ -547,8 +487,8 @@ export default {
         [ox + 2.6, oz - 2.4],
         [ox - 2.4, oz + 1.0]
       ]),
-      zwijn: boars(S, nx + 5.2, nz + 2.6),
-      eekhoorn2: squirrel(S, ax + 3.0, az - 0.3, 1.3, 'eekhoorn2', [ax + 2.5, az - 0.5, 0.1]),
+      zwijn: boars(S, bx, bz),
+      eekhoorn2: squirrel(S, ax - 3.1, az - 0.2, 1.3, 'eekhoorn2', [ax - 2.6, az - 0.4, 0.1]),
       eekhoorn3: squirrel(S, SQ3[0], SQ3[1], 1.2, 'eekhoorn3', [SQ3[0] + 0.5, SQ3[1] - 0.2, 0.1])
     };
     // her feather at night: she leads the way with hoots, branch by branch, to her nest by the big oak; the lantern finds
@@ -599,7 +539,7 @@ export default {
     }); // she sits and listens, and all the forest's animals come and sit round the harp (not the owl on her ledge)   // (folk.js)
     const thePicnic = picnic(S, gx - 0.1, H_GRASS + 0.02, gz + 0.1, [live.egel, live.eekhoorn]);
     const flies = {
-      vlinder1: butterfly(S, cx + 1.4, cz - 0.6, 'v1'),
+      vlinder1: butterfly(S, BELLS[0] + 0.4, BELLS[1] - 0.3, 'v1'),
       vlinder2: butterfly(S, ox, oz + 0.3, 'v2', '#bba6ea', '#f6efe2')
     };
 
@@ -650,9 +590,17 @@ export default {
           span: 10,
           tall: 7,
           rise: 0.2,
-          ly: 0.3
+          ly: 0.3,
+          clearView: true
         }, // at the crossing the camera comes closer: the signpost's pictures, the bushes
-        { name: 'grot', zone: [rx - 1.9, mouthZ - 0.2, rx + 1.9, mouthZ + 1.9], span: 8.5, tall: 6, rise: 0.22 }, // at the cave's mouth the camera comes close and low
+        {
+          name: 'grot',
+          clearView: true,
+          zone: [rx - 1.9, mouthZ - 0.2, rx + 1.9, mouthZ + 1.9],
+          span: 8.5,
+          tall: 6,
+          rise: 0.22
+        }, // at the cave's mouth the camera comes close and low
         {
           name: 'eik',
           clearView: true,
@@ -672,13 +620,13 @@ export default {
           dof: 1.2,
           range: 1.4
         }, // at the oak's foot the camera is already low on the grass, looking up at the treehouse
-        { name: 'bos', span: 13, rise: 0.3 }
+        { name: 'bos', clearView: true, span: 13, rise: 0.3 } // (trees in front of her are taken away: paper.js hideTreesInFront)
       ],
       spots: { grot: [rx, 0.6, mouthZ] },
       places: {
         start: [BR[0] - 0.3, BR[1] - 2.2],
         hert: [ox - 0.4, oz + 2.4],
-        zwijn: [nx + 5.2, nz + 4.4],
+        zwijn: [bx, bz + 1.8],
         picnic: [gx - 0.2, gz + 1.3],
         witch: [hwx - 2.3, hwz + 2.85],
         harp: [hx - 0.9, hz + 1.2],

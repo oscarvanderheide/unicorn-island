@@ -1,128 +1,85 @@
-# The forest (`bos`): inventory and brief
+# The forest (`bos`): a wood to walk through
 
-Map: `SETS=bos node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). Copies as of 2026-12-01 are next to this file:
-`bos-map.jpg` and `bos-map-labels.jpg` (before), `bos-map-rebuilt.jpg` (after). The map is in the world's measure;
-`set-bos.js` uses its own: world = set + (2.04, -34.25). Coordinates below are the set's own, as in the code.
+Map: `SETS=bos node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). `bos-map-wood.jpg` is the map as of 2026-12-02.
+The map is in the world's measure; `set-bos.js` uses its own: world = set + (2.04, -34.25). Coordinates below are the
+set's own.
 
-## What is there now
+## Why again
 
-| What                                                  | Where (set)                                                                                     | Hangs on it                                                                                                                                   |
-| ----------------------------------------------------- | ----------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Land: a long oval and the east lobe                   | `bosLand()` in `lands.js`                                                                       | the sea's edge, the zipline's cable over the east lobe                                                                                        |
-| The village's bridge                                  | lands at (8.2, 11.7), coming from the south; its planks are set-dorp.js's, deck -0.12, 1.3 wide | the way in; place `start`; `t-paper-cross`                                                                                                    |
-| Jetty of round logs                                   | south-west (-17.7, 10.2), pointing south-west                                                   | the boat (`boat.js`, `jetty.js`); `t-paper-play` `boat`                                                                                       |
-| The crossing: the old silver beech in a ring of earth | (-2.9, -1.7)                                                                                    | signpost, hide and seek in four bushes (`crossing.js`); places `crossing`, `clearing`; camera `kruispunt`; story `crossing`                   |
-| The cave's rock and its dark mouth                    | (3.1, -7.9), mouth facing south                                                                 | the door to the egg's cave (`set-hol.js`); the owl asleep on its ledge; camera `grot`; place `grot`; play `egg`, `animals`; `t-paper-owlwalk` |
-| The log cabin                                         | (-9.7, -6.1), door south                                                                        | the workshop (`set-blokhut.js`); the second squirrel's round tree; place `atelier`; play `cabin`                                              |
-| The witch's lilac house and garden                    | (-15.6, -3.2)                                                                                   | the potion and the wings (`folk.js`); place `witch`; story `potion`, play `wings`                                                             |
-| The hedgehog's nook                                   | (-16.8, 2.6), a pale patch                                                                      | the hedgehog; a coin; place `nook`; play `animals`                                                                                            |
-| The picnic's glade                                    | (-9.2, 3.5), a ring of pines, off every path                                                    | the picnic (`picnic.js`); a coin; place `picnic`; `t-paper-sisters`                                                                           |
-| The boar piglets                                      | rooting at (-11.6, 5.2)                                                                         | the red mushroom for the potion (`potion.js`); place `zwijn`                                                                                  |
-| The "orchard"                                         | (12.2, -2.0), a pale patch, no fruit trees                                                      | the fawn grazes there; a coin; places `orchard`, `hert`; the owl's way at night                                                               |
-| The big oak and its treehouse                         | (24.0, -1.0), with a glade at its foot                                                          | ladder, treehouse, zipline (`treehouse.js`); the squirrel; camera `eik`; place `oak`; play `treehouse`                                        |
-| The harp's glade                                      | (26.6, 5.4), ring of pines, off every path                                                      | the harpist and the animals listening; a coin; place `harp`; play `music`                                                                     |
-| Pines                                                 | 84 scattered evenly at random, kept out of the camera's way to each place                       |                                                                                                                                               |
-| Forest floor                                          | 18 fern beds, 7 fairy rings, 12 leaf carpets, 3 plots of bluebells, each placed anywhere free   | the flowers to pick                                                                                                                           |
-
-## What the map shows
-
-![the forest from above, before](bos-map-labels.jpg)
-
-- **Two long lines of stepping stones across open moss**, one west from the beech to the cabin and the witch, and one of
-  21 stones east to the orchard and on to the oak. Nobody steps from stone to stone over dry ground. They are the
-  island's paths, but they read as dotted lines.
-- **The trees are sprinkled evenly** over the whole island, one here and one there, held off only where a camera needs
-  to see. So it looks like a park with pines, not a forest. Nothing is a stand and nothing is a clearing, except the two rings
-  round the picnic and the harp.
-- **Pale patches float in the lawn**: the clearing round the crossing, the orchard, the nook, the oak's glade. With trees
-  everywhere and nowhere they don't read as clearings. The clearing under the crossing lay partly under both trails (the
-  report's 6 overlaps).
-- **The bridge's planks stop at a straight shore** and the trail starts on the grass in front of them. **The jetty has no
-  way to it at all.**
-- **Flat everywhere** except the cave's rock.
-- **The floor plants were scattered anywhere free**, so a fern bed or a fairy ring could sit in the middle of open lawn.
+The first layout (2026-12-01, "a dark pine wood with sunny rooms") kept the trees away from every camera, so the middle
+of the island became open lawn with trees round the edges. Oscar played it: "not too happy about the forest. there's a
+lot of empty space. doesnt really feel like a forest. the idea is to discover things walking through the trees. the tree
+with the road signs also isnt really in a central area. this needs a redesign".
 
 ## Brief
 
-**Idea: a dark pine wood with sunny rooms in it.** Each room is a clearing where somebody lives. Trodden trails join
-them, and every trail starts at the ring round the old silver beech, the forest's heart.
+**Idea: a wood to walk through.** Trees from shore to shore. The trails wind between the trunks like tunnels. Everybody
+who lives here has a small clearing of their own off a trail, glimpsed between the trunks and found by walking.
 
-**Landmarks:** the cave's rock in its mossy bank (north, middle), the old silver beech (the heart), the big oak with the
-treehouse (east), the witch's lilac house (west), the log cabin (north-west).
+**The camera:** a tree between the camera and her is taken away while it stands there (`clearView: true` on every forest
+shot, `hideTreesInFront` in paper.js, which the oak already used). So the trees may stand on the camera's side as well.
+The one exception is the oak: its camera stands low on the grass, and the spot where it stands is kept open.
 
-**Zones**
+**Landmarks:** the old silver beech with its signpost in the middle, the cave's rock (north), the big oak with the
+treehouse (east), the witch's lilac house (west), the log cabin (south-west, near the shore). The witch's house, the
+cabin and the cave each have their own part of the wood (Oscar: "the witch house, wood cabin and cave are like too
+close"). They are 14 (witch to cabin), 18 (cabin to cave) and 19 (witch to cave) steps apart, with trees all the way
+between them; before they were 6.6 and 13 apart, nearly in a row.
 
-- **The heart:** the beech, the signpost, the four bushes. Open lawn south of it all the way to the bridge, so the camera
-  sees in (Oscar: no trees folding away).
-- **The deep wood** along the north shore: the tallest pines, dense, on low mossy banks, behind the cabin, the rock and
-  the north-east. The camera looks north, so tall goes at the back.
-- **The west:** the cabin's door on the trail, the witch's garden at the trail's end, the hedgehog's nook by the jetty's
-  trail, the picnic's glade and the boars in their own wood off every trail.
-- **The east:** the fawn's clearing beside the trail, the east wood, the oak's glade, the harp's glade hidden beyond it.
-- **The south side:** ferns only, no pines (one low stand on the shore south-west of the beech), so nothing stands
-  between the camera and her.
+**Trails** (trodden earth with a rim of moss; every one goes from somewhere to somewhere)
 
-**Paths** (all trodden earth with a rim of moss, `way(..., 'trail')`; no stepping stones anywhere)
+- **The main trail:** the bridge → north through the wood → the beech, in the middle where the trails meet.
+- **To the cave:** the beech → north-east, bending back to the cave's mouth. Straight north she walked behind the
+  beech's crown.
+- **West:** the beech → west through the wood → the witch's garden.
+- **The boars:** the boar piglets' own trail, north out of the west trail into the deep wood, a dead end where they root.
+- **The bluebells:** a little trail south-west out of the west trail, a dead end in a glade of bluebells (and a butterfly).
+- **The cabin:** the beech → south-west, winding down through the wood and round to the cabin's door, which faces the
+  camera.
+- **East:** the beech → east past the fawn's clearing → the glade under the oak. From there a little trail goes on to
+  the harpist, tucked away by the shore.
+- **The fairy ring:** a little trail east out of the main trail, a dead end at a ring of toadstools in the wood.
+- **The jetty:** north past the hedgehog's nook → the witch's pot.
+- **The landings:** the bridge and the jetty land in notches with two treads of their own wood, and the trail starts as
+  wide as the planks (as on the meadow).
 
-- The main trail: the bridge → the ring (as before).
-- The ring → the cave's mouth (as before).
-- The ring → west, right past the cabin's door step → the witch's garden.
-- The ring → east, along the foot of the fawn's clearing, through the east wood → the oak's glade.
-- The jetty → north, past the hedgehog's nook → the witch's garden, where it ends at her pot. This is new: the jetty had
-  no way.
-- The bridge and the jetty each land in a notch in the shore with two treads of their own wood (the bridge's grey
-  `#b4afa4`, the jetty's log brown `#a97a4e`). The trail starts as wide as the planks and narrows softly, as on the meadow.
-- The picnic and the harp stay off every trail (Oscar: "within the forest in some area surrounded by trees not with paths").
+**Clearings** (`CLEARINGS`: no tree stands in one; the small ones are laid in a lighter green): the beech's ring and its
+four bushes, the cave's mouth, the cabin, the witch's garden, the hedgehog's nook, the boar piglets, the picnic (off
+every trail between the rock and the fawn, in a wide sunny glade with trees round its edge: Oscar wanted it "within the
+forest in some area surrounded by trees not with paths", and then "in some sort of open spot"), the fawn's, the squirrel's round tree, the oak's glade, the harpist's, the bluebells, the fairy ring.
 
-**Height:** three low mossy banks at the back. The tall stands grow on them, and she can walk onto them anywhere.
+**Height:** three low mossy banks at the back, as before (the cave's rock sits in one); the tallest pines stand there.
+The pines get smaller towards the south shore, the camera's side.
 
-- the cave's bank, 0.25: round the rock's back and sides, not in front of its mouth;
-- behind the cabin, 0.2;
-- the north-east, 0.3.
+**Trees:** a jittered grid about 1.6 apart over the whole island. A tree stands wherever a spot is free: not on a trail
+or within 0.6 of one, not in a clearing, not on a bank's edge, not in front of a door, not on the bridge's landing, not
+on the spots the tests stand her on. That makes about 205 pines.
 
-No banks across a trail or under a toy. The middle and the south stay flat: that is where things happen.
+- **Cost:** on the forest itself a loose tree is a draw of its own. The forest from the bridge's start draws 490 times
+  (before: 324; the village from her door: 410, the same as before, because there the forest's trees are glued).
+- **If that is too heavy on the phone:** let the far loose trees of the set she stands on be glued too, in pieces by
+  area (a change in paper.js's `standOn`/`glueTrees`, not done).
 
-**Trees:** 11 stands of pines (`STANDS`; three more on the south side hold ferns only), each dense, tallest in its middle
-and back, plus the rings round the picnic and the harp. Fewer than before (76 in all), because this is the heaviest set for the phone. All the old rules
-for keeping the camera's view clear still hold. The spots the tests and toys stand her on are kept free of trunks.
+**Floor:** fern beds and leaf carpets among the trunks, fairy rings in the shade, bluebells in their own glade, by the
+fairy ring and on the picnic's back rim. None stand in front of the witch.
 
-**Floor:** fern beds and leaf carpets at the stands' feet, fairy rings in their shade, bluebells on the back rims of the
-clearings where somebody lives (the picnic's, the oak's), never in front of her.
+**What stayed:** every toy, place name, camera, coin and test spot. They moved only with what they belong to: the beech's
+places and camera, the cabin and its squirrel, the picnic, the boars' place.
 
-**What must stay:** the bridge and the jetty where they are (other sets own them). The rock, the beech's ring with its
-spokes (the signpost's boards point along them), every toy, every place name, and every camera. The coins stay where
-they were.
+## What is where (set coordinates)
 
-## Rebuilt (2026-12-01)
-
-![the forest from above, rebuilt](bos-map-rebuilt.jpg)
-
-Built as the brief says:
-
-- **Paths:** the stone lines became trails, plus the jetty's trail.
-- **Notches:** both landings have a notch, treads and a flare.
-- **Trees:** the trees stand in 11 stands.
-- **Banks:** three banks at the back.
-- **Patches:** the crossing's pale clearing patch is gone (the ring and the open lawn are the clearing). The other
-  clearings, the gardens and the glades are laid first, before the trails, so they lie flat on the floor.
-- **The east squirrel's round tree** stood on the new trail to the oak. It moved to the fawn's clearing's east edge.
-- **Bluebells:** none by the nook. There they stood between her and the witch.
-
-The map's report still names six joins. In each, a trail's mossy rim runs under the earth of the round it leads into:
-
-- four at the beech's ring (before, the same kind);
-- one where each trail leaves its bridge's or jetty's flare.
-
-Those are a path's own joins, not things lying over each other.
-
-Then, from the review of the place shots:
-
-- **Nothing on the camera's side.** The stands south of the east trail (in front of the fawn's clearing), in the south-east
-  and by the jetty's trail stood between the camera and her: they are ferns only now, and the trees went to the stands at
-  the back.
-- **The picnic's glade moved** from south-west of the beech (where its pines stood big and blurred at the foot of the
-  pictures at the cabin's door and at the beech) to the north-east, between the cave's rock and the fawn's clearing, at
-  (9.2, -5.2). Pines stand behind it and down both sides, it is open only towards the camera, and nothing lies north of
-  it but the deep wood, so its trees stand in front of nobody else. Its bluebells are on its back rim; the fawn's third
-  grazing spot moved off it to the clearing's south-west.
-- **The trails' rim of moss** has a mossy cut edge, not a white one, which read as a grey seam along the trail.
+| What                                       | Where                           | Hangs on it                                                                                 |
+| ------------------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------- |
+| The village's bridge                       | lands at (8.2, 11.7) in a notch | place `start`; `t-paper-cross`                                                              |
+| Jetty of round logs                        | (-17.7, 10.2) in a notch        | the boat; play `boat`                                                                       |
+| The old beech, ring, signpost, four bushes | (-0.5, 0.8)                     | hide and seek; places `crossing`, `clearing`; camera `kruispunt`; story `crossing`          |
+| The cave's rock and its mouth              | (3.1, -7.9)                     | door to the egg's cave; the owl; camera `grot`; place `grot`; play `egg`; `t-paper-owlwalk` |
+| The log cabin                              | (-6.0, 7.6)                     | the workshop; place `atelier`; play `cabin`                                                 |
+| The witch's house and pot                  | (-15.6, -3.2)                   | potion, wings; place `witch`                                                                |
+| The hedgehog's nook                        | (-16.8, 2.6)                    | place `nook`; play `animals`                                                                |
+| The boar piglets                           | (-10.4, -6.6)                   | the red mushroom; place `zwijn`                                                             |
+| The picnic                                 | (8.8, -5.6)                     | place `picnic`; `t-paper-sisters`, play `forest`                                            |
+| The fawn's clearing                        | (12.2, -2.0)                    | places `orchard`, `hert`                                                                    |
+| The big oak and treehouse                  | (24.0, -1.0)                    | camera `eik`; place `oak`; play `treehouse`                                                 |
+| The harpist                                | (26.6, 5.4)                     | place `harp`; play `music`                                                                  |
+| Bluebells glade, fairy ring                | (-12.2, 5.6), (13.6, 6.3)       | flowers to pick; a butterfly                                                                |
