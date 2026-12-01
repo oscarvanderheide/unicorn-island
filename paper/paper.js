@@ -1357,6 +1357,8 @@ function makeFigure(name, spec0) {
     kid = kid0;
   const views = { side: draw, front, back },
     cache = new Map();
+  // (left: the figure went with its set; its drawings still waiting in `warm` are not made)
+  let left = false;
   let H = size,
     W = (size * w) / h;
   const geo = new THREE.PlaneGeometry(W, H);
@@ -1451,7 +1453,7 @@ function makeFigure(name, spec0) {
       if (views[v])
         for (let i = 0; i < frames; i++) {
           if (now) tex(v, i, i ? 'walk' : 'stand', 'open');
-          else warm.push(() => tex(v, i));
+          else warm.push(() => left || tex(v, i));
         }
   };
   /** put other things on her: every drawing of her is thrown away and made again */
@@ -1486,12 +1488,15 @@ function makeFigure(name, spec0) {
   /** a point on her card (drawing units) as a place in the world */
   fig.point = ([px, py]) => mesh.localToWorld(new THREE.Vector3((px / w - 0.5) * W, (1 - py / h) * H, 0));
   fig.dispose = () => {
+    left = true;
     for (const t of cache.values()) t.dispose();
     cache.clear();
     mat.map = depth.map = null;
     figMats.push([mat, depth]);
   };
-  fig.warmUp(true);
+  // (only the standing frame now, the walk a few per frame afterwards: drawing every frame of every figure at once took
+  // most of the five to ten seconds the game needed to start, 2026-12-01)
+  fig.warmUp(false);
   fig.setFrame(0);
   mesh.userData.fig = fig;
   figures.push(fig);
@@ -6022,7 +6027,9 @@ function frame(now) {
     f.g.rotation.y = f.flat ? 0 : Math.atan2(camera.position.x - f.x, camera.position.z - f.z) * 0.85; // (a figure lying flat on the ground, the giant, does not turn after the camera: it would swing round)
   }
   stepBalloon(dt);
-  for (let n = 0; n < 2 && warm.length; n++) warm.shift()(); // drawings made ahead, a few per frame
+  // drawings made ahead, a few per frame: at least one, then more while the frame has time to spare
+  for (let n = 0, t0 = performance.now(); warm.length && (n < 1 || (n < 4 && performance.now() - t0 < 4)); n++)
+    warm.shift()();
   // trees wobble when tapped, in steps
   // the paper trees turn to the camera, as the figures do
   for (const q of sets) {

@@ -1,6 +1,6 @@
 // The kit: what every paper set is made of. Paper with grain, card slabs with a cut edge, hand-cut outlines.
 // No scene, no game: a set (set-*.js) and the stage (paper.js) both build with this.
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 export { THREE };
 
 /* ---------------- small helpers ---------------- */
