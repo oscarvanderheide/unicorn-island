@@ -10,6 +10,7 @@
 import { THREE, rng, paper, slab, card, blob, ribbon, inPoly, edgeDist, whiteEdge } from './kit.js';
 import { sneeuwLand } from './lands.js';
 import { cardField } from './cardfield.js';
+import { CARDS5 } from './cards5.js';
 import { HOLLY, SNOWDROP } from './snowcards.js';
 import {
   fir,
@@ -99,15 +100,16 @@ export default {
     lay(
       ribbon(
         [
-          [0.1, 8.0],
-          [0.3, 6.4],
-          [-0.3, 4.4],
+          [0.1, 7.9],
+          [1.3, 6.6],
+          [1.0, 5.0],
+          [-0.7, 3.8],
           [0, 2.0]
         ],
         0.95,
         913
       )
-    ); // from the landing up to the tree
+    ); // from the landing up to the tree, winding between the firs
     lay(
       ribbon(
         [
@@ -270,31 +272,123 @@ export default {
       );
 
     /* ---------------- planting: firs in groves on the banks, holly by Santa's door, snowdrops and reeds by the ice ---------------- */
+    // A snowy fir wood (Oscar, on the forest: "the idea is to discover things walking through the trees"): thick stands
+    // round the island and across the south, open snow only in the clearings you come upon (the square, Santa's yard, the
+    // igloo camp, the ice, the snowball yard, the landing). The shots hide a fir that stands between the camera and her
+    // (clearView, paper.js hideTreesInFront). [x, z, half its width, half its depth, how many, smallest, tallest]
+    const STANDS = [
+      [-6.4, 9.6, 4.4, 1.7, 9, 0.75, 1.05], // the south-west wood, along the shore
+      [6.2, 9.2, 4.4, 2.0, 9, 0.75, 1.05], // the south-east wood
+      [-2.9, 5.9, 1.7, 1.8, 5, 0.7, 1.0], // west of the winding way
+      [3.4, 5.2, 1.5, 2.0, 5, 0.7, 1.0], // east of it
+      [-4.8, -0.2, 1.4, 1.0, 3, 0.8, 1.05], // between the ways west and south-west
+      [4.9, 2.6, 1.3, 1.3, 3, 0.75, 1.0], // between the square and the ice
+      [-12.6, 7.6, 1.8, 1.3, 4, 0.75, 1.0], // the south-west corner, behind the yard
+      [11.8, 6.8, 2.6, 1.6, 6, 0.75, 1.05], // the south-east corner, past the ice
+      [15.0, -0.2, 1.2, 1.9, 3, 0.85, 1.05], // on the east bank
+      [-15.0, 1.4, 1.1, 1.9, 3, 0.8, 1.0], // on the west bank
+      [-4.0, -9.2, 1.9, 0.8, 4, 0.8, 1.2], // on the north bank, left of the tree
+      [3.2, -9.3, 1.6, 0.8, 4, 0.8, 1.15], // and right of it
+      [-4.6, -5.0, 1.5, 1.3, 4, 0.85, 1.15], // between the square and Santa's
+      [4.5, -5.6, 1.2, 1.3, 3, 0.85, 1.1] // between the square and the igloos
+    ];
+    const KEEP = [
+      [-11.2, -6.5],
+      [-6.6, -6.9],
+      [-6.0, -7.5],
+      [5.0, 0.3],
+      [13.3, 4.3],
+      [0, -1.3]
+    ]; // (the holly, the snowdrops and the big tree, planted after)
+    const OPEN = [
+      [-12.2, -6.9, -5.4, -2.8], // Santa's yard: the workshop's front, Santa, the sleigh and the reindeer's line
+      [-14.6, -3.6, -8.8, 0.4], // where the reindeer wander
+      [5.6, -9.8, 14.4, -0.8], // the igloo camp and the penguins' way down
+      [-13.2, 1.8, -4.4, 7.4], // the snowball yard: the heap, the fort, the snowman, her sister running about
+      [-2.6, -7.6, 2.6, -2.0] // behind the tree (the three drifts)
+    ];
+    const treeOk = (x, z) => {
+      if (!inPoly(LAND, x, z) || edgeDist(LAND, x, z) < 0.7) return false;
+      if (BANKS.some(b => edgeDist(b.pts, x, z) < 0.45)) return false; // (on a bank or off it, never on its edge)
+      if (laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.6)) return false;
+      if (edgeDist(POND, x, z) < 1.0 || Math.hypot(x, z - 8.6) < 2.3) return false; // (the ice's rim; the landing's opening)
+      if (OPEN.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) return false;
+      if (KEEP.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.0)) return false;
+      if (firs.some(t => Math.hypot(t.x0 - x, t.z0 - z) < 0.95)) return false;
+      return !S.solids.some(o => Math.hypot(o.x - x, o.z - z) < (o.r || 0.4) + 0.6);
+    };
     const firs = [];
     let seed = 1;
-    const grove = list => {
-      for (const [x, z, s] of list) firs.push(fir(S, x, H + riseAt(x, z), z, s, seed++));
+    const plant = (x, z, s) => {
+      const t = fir(S, x, H + riseAt(x, z), z, s, seed++);
+      t.x0 = x;
+      t.z0 = z;
+      firs.push(t);
     };
-    // (every fir at least 0.45 inside its bank; the west bank is bare: from Santa's camera, turned to the side, it is
-    // the foreground, and firs on it stood big and blurred at the foot of the picture)
-    grove([
-      [-13.0, -6.4, 1.1],
-      [-13.6, -5.9, 0.85]
-    ]); // the north-west bank, beside the workshop, behind the sleigh
-    grove([
-      [-4.8, -9.3, 1.2],
-      [-3.6, -9.1, 0.95],
-      [-2.6, -8.6, 0.75]
-    ]); // the north bank, left of the tree
-    grove([
-      [2.8, -9.6, 1.05],
-      [3.9, -9.2, 0.85],
-      [2.1, -8.8, 0.75]
-    ]); // the north bank, right of the tree
-    grove([
-      [15.0, -1.2, 1.0],
-      [15.1, 0.9, 0.8]
-    ]); // the east bank, past the ice
+    // the north-west bank, behind the sleigh: two placed by hand (the bank is small)
+    plant(-13.0, -6.4, 1.1);
+    plant(-13.6, -5.9, 0.85);
+    {
+      const R = rng(941);
+      for (const [sx, sz, srx, srz, many, lo, hi] of STANDS)
+        for (let i = 0, got = 0; i < many * 150 && got < many; i++) {
+          const a = R() * 6.283,
+            rr = Math.sqrt(R()),
+            x = sx + Math.cos(a) * srx * rr,
+            z = sz + Math.sin(a) * srz * rr;
+          if (!treeOk(x, z)) continue;
+          // (the tallest in a stand's middle and back, smaller towards its front edge)
+          plant(x, z, lo + (hi - lo) * (0.55 * (1 - rr) + 0.45 * R()) * (z < sz ? 1 : 0.85));
+          got++;
+        }
+    }
+    // two presents Santa lost in the wood, each under a fir beside a way: found while walking through the trees. A tap and
+    // it opens, something pops out; after a while it is wrapped again, to be found again
+    const lost = [
+      [2.6, 6.0, 2],
+      [-4.6, 0.4, 4]
+    ].map(([tx, tz, frame], i) => {
+      const near = firs.reduce((a, t) => (Math.hypot(t.x0 - tx, t.z0 - tz) < Math.hypot(a.x0 - tx, a.z0 - tz) ? t : a)),
+        x = near.x0 - 0.5,
+        z = near.z0 + 0.4,
+        [wx, wz] = S.at([x, z]),
+        y = H + riseAt(x, z),
+        box = S.figure('cadeau-bos' + (i + 1), CARDS5.cadeau),
+        toy = S.figure('verrassing-bos' + (i + 1), CARDS5.verrassing);
+      box.x = wx;
+      box.z = wz;
+      box.face = 1;
+      box.setFrame(frame);
+      toy.g.visible = false;
+      let open = 0,
+        found = 0;
+      box.onTap = () => {
+        if (open > 0) return;
+        open = 14;
+        found++;
+        box.setFrame(frame + 1);
+        toy.setFrame((found + i) % 3);
+        toy.x = wx;
+        toy.z = wz + 0.03;
+        toy.floatY = toy.y = y + 0.1;
+        toy.face = 1;
+        toy.g.visible = true;
+        toy.hopV = 4.2;
+        S.sfx.boing();
+        setTimeout(() => S.sfx.chime(), 200);
+        S.confetti(wx, y + 0.5, wz, ['#f2c65c', '#f4a6c4', '#9ed9cf', '#fcf8f1'], 18, S.starGeo, 2.6);
+      };
+      return {
+        step(dt) {
+          if (open > 0 && (open -= dt) <= 0) {
+            box.setFrame(frame);
+            toy.g.visible = false;
+          }
+        },
+        state: () => ({ open: open > 0, found }),
+        at: [x, z]
+      };
+    });
     // three folded drifts right behind the big tree (solid: there is no room there to be hidden by it)
     const DRIFT = paper('#eef3f8', { map: snowMap, extra: { flatShading: true } });
     const drift = (x, z, rx, rz, h) => {
@@ -436,6 +530,7 @@ export default {
         flock.step(e);
         sled.step(e);
         snowfall.step(e);
+        for (const l of lost) l.step(e.dt);
         ice.step(e);
         if (!sled.busy()) for (const d of deer) d.step(e);
         for (const t of firs) t.step(e);
@@ -453,16 +548,44 @@ export default {
         ...Object.fromEntries(deer.map(d => [d.f.name, d]))
       },
       shots: [
-        { name: 'iglo', zone: [5.4, -10.6, 16.6, -2.4], span: 11, tall: 7, rise: 0.2, riseTall: 0.34, dof: 1.2 }, // at the igloos: lower and closer, among the penguins
-        { name: 'werkplaats', zone: [-16.6, -10.6, -5.4, -0.6], span: 12.5, tall: 8, rise: 0.26, yaw: 0.22 }, // at Santa's: a little from the side, the workshop, Santa and the sleigh together
-        { name: 'achter', zone: [-4.6, -11.4, 4.6, -4.4], span: 13, tall: 8.5, rise: 0.75, riseTall: 0.9 }, // behind the big tree: from high up, looking down past it
-        { name: 'kerstboom', zone: [-3.6, -4.4, 3.6, 2.0], span: 15.5, tall: 10, rise: 0.26, ly: 1.1 }, // by the tree: further back and looking up, to see it to its star
-        { name: 'ijsbaan', zone: [5.4, -2.4, 14.6, 4.4], span: 12.5, tall: 8, rise: 0.44 }, // on the ice: looking down on it
-        { name: 'sneeuw', span: 15, tall: 8.5, rise: 0.32 }
+        {
+          name: 'iglo',
+          clearView: true,
+          zone: [5.4, -10.6, 16.6, -2.4],
+          span: 11,
+          tall: 7,
+          rise: 0.2,
+          riseTall: 0.34,
+          dof: 1.2
+        }, // at the igloos: lower and closer, among the penguins
+        {
+          name: 'werkplaats',
+          clearView: true,
+          zone: [-16.6, -10.6, -5.4, -0.6],
+          span: 12.5,
+          tall: 8,
+          rise: 0.26,
+          yaw: 0.22
+        }, // at Santa's: a little from the side, the workshop, Santa and the sleigh together
+        {
+          name: 'achter',
+          clearView: true,
+          zone: [-4.6, -11.4, 4.6, -4.4],
+          span: 13,
+          tall: 8.5,
+          rise: 0.75,
+          riseTall: 0.9
+        }, // behind the big tree: from high up, looking down past it
+        { name: 'kerstboom', clearView: true, zone: [-3.6, -4.4, 3.6, 2.0], span: 15.5, tall: 10, rise: 0.26, ly: 1.1 }, // by the tree: further back and looking up, to see it to its star
+        { name: 'ijsbaan', clearView: true, zone: [5.4, -2.4, 14.6, 4.4], span: 12.5, tall: 8, rise: 0.44 }, // on the ice: looking down on it
+        { name: 'sneeuw', clearView: true, span: 15, tall: 8.5, rise: 0.32 }
       ],
       spots: { kerstboom: [0, 2.5, -1.3], sneeuwpop: [-11.6, 0.8, 3.3], sneeuwhoop: [-7.6, 0.4, 5.4] },
       places: {
         start: [0, 8.6],
+        present: [lost[0].at[0] + 0.9, lost[0].at[1] + 0.3],
+        present2: [lost[1].at[0] + 0.9, lost[1].at[1] + 0.3],
+        way: [1.2, 5.6],
         tree: [0, 1.4],
         santa: [-6.3, -4.8],
         sleigh: [-13.6, -3.4],
