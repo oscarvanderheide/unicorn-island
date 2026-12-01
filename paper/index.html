@@ -28,6 +28,9 @@ html,body{margin:0;height:100%;background:#2c3b45;overflow:hidden;-webkit-user-s
 .savecard.cur{outline:5px solid #fbf7ee;outline-offset:3px}
 .savecard.padsel{transform:translateY(-6px) scale(1.04);box-shadow:0 0 0 5px #f2c65c,0 10px 22px rgba(0,0,0,.25)}
 .saveface{min-height:52px}
+.savefaces{display:flex;align-items:center}
+.savefaces canvas{position:relative;z-index:1;box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.savefaces canvas.second{width:44px!important;height:44px!important;margin-left:-8px;z-index:0}
 .savebin{width:52px;height:52px;border-radius:50%;border:0;background:#f3ead8;box-shadow:0 3px 0 #b9a888;display:grid;place-items:center;touch-action:none;cursor:pointer}
 .savebin svg{width:30px;height:30px}
 .savebin.hold{background:#e98f8f;box-shadow:0 0 0 9px #f4b9b9;transition:background 1.3s linear,box-shadow 1.3s linear;animation:binshake .18s linear infinite}
@@ -55,9 +58,13 @@ body.cinema .btn,body.cinema #coins{opacity:0;pointer-events:none}
 @keyframes skynudge{0%,100%{transform:scale(1);box-shadow:0 2px 0 #b9a888,0 0 0 0 rgba(255,200,90,.9)}20%{transform:scale(1.28) rotate(-14deg)}35%{transform:scale(1.28) rotate(14deg)}50%{transform:scale(1.2) rotate(-6deg)}65%{transform:scale(1.1);box-shadow:0 2px 0 #b9a888,0 0 0 22px rgba(255,200,90,0)}}
 .flycoin{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;z-index:5;transition:left .7s cubic-bezier(.4,0,.6,1),top .7s cubic-bezier(.3,-.4,.6,1),transform .7s}   /* (an svg does not hide by the hidden attribute alone: the moon hung under the sun) */
 /* the opening (paper.js): three bouncing dots while it loads, then the title and the saves to pick from */
-#opening{position:fixed;inset:0;z-index:30;background:#2c3b45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,5vh,34px);transition:background-color 1.2s ease,opacity .5s ease}
+#opening{position:fixed;inset:0;z-index:30;background:#2c3b45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,5vh,34px);transition:background-color 1.2s ease,opacity .5s ease,backdrop-filter .6s ease,-webkit-backdrop-filter .6s ease}
 #opening.ready{background-color:rgba(26,32,46,.5)}
 #opening.gone{opacity:0;pointer-events:none}
+#opening.picking{-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+#opening.quick .op-title span span{animation:none}
+.op-picks .savecol{gap:8px}
+.op-picks .savebin{width:44px;height:44px}
 .op-dots{display:flex;gap:16px}
 .op-dots i{width:20px;height:20px;border-radius:50%;box-shadow:0 3px 0 rgba(0,0,0,.25);animation:opdot 1.1s ease-in-out infinite}
 .op-dots i:nth-child(1){background:#f4a6c4}

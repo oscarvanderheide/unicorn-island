@@ -4926,6 +4926,21 @@ function faceOf(who, look) {
   out.style.cssText = 'width:52px;height:52px;border-radius:50%;background:#fbf7ee';
   return out;
 }
+/** both sisters' faces for a save's card (each can be dressed up in the mirror): the one played last in front and a
+ *  little bigger, her sister tucked in beside her (Oscar: "the save states should show both characters faces") */
+function facesOf(sv) {
+  const who = sv.who || 'anna',
+    other = who === 'anna' ? 'fenna' : 'anna',
+    looks = sv.look || {},
+    box = document.createElement('div');
+  box.className = 'savefaces';
+  const a = faceOf(who, looks[who] || {}),
+    b = faceOf(other, looks[other] || {});
+  b.classList.add('second');
+  box.appendChild(a);
+  box.appendChild(b);
+  return box;
+}
 /** her face, cut square round the middle of her head (each sister's own measure: Fenna is drawn taller), `px` wide */
 function faceCut(who, px, look) {
   const sp = FIGS[who],
@@ -4972,7 +4987,7 @@ function openSaves() {
     b.setAttribute('aria-label', 'Spel ' + n);
     const face = document.createElement('div');
     face.className = 'saveface';
-    if (sv) face.appendChild(faceOf(sv.who || 'anna', (sv.look && sv.look[sv.who || 'anna']) || {}));
+    if (sv) face.appendChild(facesOf(sv));
     b.appendChild(face);
     b.appendChild(savePicture(sv));
     b.onclick = () => {
@@ -5448,7 +5463,7 @@ function openingPicks() {
       b.setAttribute('aria-label', 'Spel ' + n);
       const face = document.createElement('div');
       face.className = 'saveface';
-      if (sv) face.appendChild(faceOf(sv.who || 'anna', (sv.look && sv.look[sv.who || 'anna']) || {}));
+      if (sv) face.appendChild(facesOf(sv));
       b.appendChild(face);
       b.appendChild(savePicture(sv));
       b.onclick = () => {
@@ -5456,12 +5471,58 @@ function openingPicks() {
         if (n === saveSlot) closeOpening(SAVED ? null : newNight);
         else playSlot(n);
       };
-      row.appendChild(b);
+      // under a card with a game in it: the bin, held a moment to throw that game away (as in the save book)
+      const colEl = document.createElement('div');
+      colEl.className = 'savecol';
+      colEl.appendChild(b);
+      colEl.appendChild(
+        holdBin(sv, n, () => {
+          sfx.thud();
+          store.del(slotKey(n));
+          if (n === saveSlot && SAVED) {
+            // (the game behind is the one thrown away: start the page again, straight to these cards)
+            saving = false;
+            try {
+              sessionStorage.setItem('eh-paper-go', 'picks');
+            } catch (e) {}
+            location.replace(location.href);
+            return;
+          }
+          row.remove();
+          openingPicks();
+        })
+      );
+      row.appendChild(colEl);
     });
   opening.appendChild(row);
+  opening.classList.add('picking');
 }
-function openingTitle() {
+/** a bin button that throws away when held for 1.3 seconds (it shakes and goes red while held); hidden when there is no game */
+function holdBin(sv, n, gone) {
+  const bin = document.createElement('button');
+  bin.className = 'savebin' + (sv ? '' : ' gone');
+  bin.setAttribute('aria-label', 'Spel ' + n + ' weggooien (vasthouden)');
+  bin.innerHTML =
+    '<svg viewBox="0 0 32 32"><path d="M9 11h14l-1.4 16H10.4z" fill="#e98f8f" stroke="#a85a5a" stroke-width="1.6"/><path d="M7 8h18M13 8V5h6v3" stroke="#a85a5a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+  let held = null;
+  const let_ = () => {
+    bin.classList.remove('hold');
+    clearTimeout(held);
+    held = null;
+  };
+  bin.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    bin.classList.add('hold');
+    held = setTimeout(gone, 1300);
+  });
+  bin.addEventListener('pointerup', let_);
+  bin.addEventListener('pointerleave', let_);
+  bin.addEventListener('pointercancel', let_);
+  return bin;
+}
+function openingTitle(quick) {
   opening.classList.add('ready');
+  if (quick) opening.classList.add('quick');
   const h = document.createElement('div');
   h.className = 'op-title';
   const cols = ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea', '#e98f8f'];
@@ -5481,19 +5542,21 @@ function openingTitle() {
     h.appendChild(wd);
   });
   opening.appendChild(h);
-  setTimeout(openingPicks, 1500);
+  setTimeout(openingPicks, quick ? 0 : 1500);
 }
 if (opening && opening.isConnected && STORY && !TESTING) {
   addEventListener('keydown', blockKeys, true);
   addEventListener('keyup', blockKeys, true);
   let go = false;
   try {
-    go = !!sessionStorage.getItem('eh-paper-go');
+    go = sessionStorage.getItem('eh-paper-go');
     sessionStorage.removeItem('eh-paper-go');
   } catch (e) {}
   // (two frames, so the world is on the screen behind it before the dark thins)
   requestAnimationFrame(() =>
-    requestAnimationFrame(() => (go ? closeOpening(SAVED ? null : newNight) : openingTitle()))
+    requestAnimationFrame(() =>
+      go === 'picks' ? openingTitle(true) : go ? closeOpening(SAVED ? null : newNight) : openingTitle()
+    )
   );
 } else {
   if (opening) opening.remove();
