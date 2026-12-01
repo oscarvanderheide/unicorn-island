@@ -30,6 +30,36 @@ const COL = {
   mat: '#b98f5c',
   shade: '#f6dfa6'
 };
+/** the picture out of the bedroom window: night (deep blue, a crescent moon, little stars) or day (pale blue, a sun, a cloud) */
+function windowMat(night) {
+  const c = document.createElement('canvas');
+  c.width = 260;
+  c.height = 220;
+  const g = c.getContext('2d');
+  const blob = (col, x, y, r) => {
+    g.fillStyle = col;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+  };
+  g.fillStyle = night ? '#24304f' : '#9fcfd8';
+  g.fillRect(0, 0, 260, 220);
+  if (night) {
+    for (const [x, y, r] of [[40, 40, 3], [90, 120, 2.4], [200, 60, 2.6], [150, 30, 2], [60, 170, 2.2], [220, 160, 2.8], [120, 80, 1.8], [30, 110, 1.8]])
+      blob('#f6e9b8', x, y, r);
+    blob('#f0d98a', 180, 110, 34);
+    blob('#24304f', 196, 98, 30);
+  } else {
+    blob('#f2c65c', 70, 70, 30);
+    for (const [x, y, r] of [[150, 140, 26], [178, 128, 30], [208, 142, 24], [178, 152, 22]]) blob('#fcf8f1', x, y, r);
+  }
+  g.globalCompositeOperation = 'multiply';
+  g.drawImage(PAPER, 0, 0, 260, 220);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshBasicMaterial({ map: t, transparent: !night, opacity: 1, depthWrite: night });
+}
+let skyDay = null;
 /** a blanket drawn on paper (Oscar: the boxes "like a 3d sheet on them" were "weird and ugly"): her colour, a patchwork of
  *  lighter squares with little stitches, a white folded hem at the pillow's end, and a scalloped edge that hangs over the
  *  side of the bed; cut out with a white border like every other card. `up`: somebody lies under it (a soft hump), or it
@@ -267,8 +297,20 @@ export default {
       -D / 2 + 0.06
     );
     {
-      const sky = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.1), P('sky'));
-      put(sky, 0, 1.6, -D / 2 - 0.12);
+      // what is out of the window: the night (deep blue, a moon, stars) and over it the day (blue, a sun, a cloud), which
+      // shows as the night goes (Oscar, 2026-12-01: "it should be at night ... after the dream it should become day
+      // (should be like visible through the window)"). Two pictures of their own, unlit, kept out of the baking
+      const view = (night, op) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.1), windowMat(night));
+        m.userData.live = true;
+        m.renderOrder = op;
+        return m;
+      };
+      const nightView = view(true, 0),
+        dayView = view(false, 1);
+      put(nightView, 0, 1.6, -D / 2 - 0.13);
+      put(dayView, 0, 1.6, -D / 2 - 0.12);
+      skyDay = dayView.material;
       const fr = card(
         [
           [-0.64, 1.06],
@@ -453,7 +495,10 @@ export default {
     }
     const light = S.lamp(0, '#ffc98a', 5.5, 1.5);
     light.position.set(0, 1.05, -D / 2 + 0.5);
-    let lit = true;
+    let lit = true,
+      dreamAt = Infinity,
+      wakeAt = Infinity,
+      sleeper = null;
     S.tap(lampG, () => {
       lit = !lit;
       sfx.click();
@@ -577,6 +622,8 @@ export default {
       let mode = 'on',
         t = 0;
       const [bx, bz] = S.at([b.x, b.z]);
+      let waking = -1,
+        woke = false;
       const toy = {
         look: S.at([b.x * 0.5, 0]),
         get shot() {
@@ -603,6 +650,20 @@ export default {
           if (mode === 'bed') {
             const dreaming = S.quest.stage === 'dream';
             girl.asleep = dreaming || t > 1.1;
+            // morning: she opens her eyes (a few soft stars), sits up a moment, and hops out of bed
+            if (waking >= 0) {
+              waking += dt;
+              if (waking > 0.6) girl.asleep = false;
+              if (waking > 0.6 && !woke) {
+                woke = true;
+                sfx.chime();
+                S.confetti(girl.x, 0.95, bz + 0.2, ['#f6efe2', '#f2c65c', '#b9a3e8'], 5, S.starGeo, 1.0, true);
+              }
+              if (waking > 2.4) {
+                waking = -1;
+                inp = { act: true };
+              }
+            }
             girl.z = bz;
             // asleep she lies down: the doll laid along the bed, her head on the pillow (Oscar: "they sit now instead of lying down")
             if (girl.asleep) {
@@ -642,7 +703,12 @@ export default {
       b.sleep = () => {
         mode = 'bed';
         t = 5;
+        waking = -1;
+        woke = false;
         S.play(toy);
+      };
+      b.wakeUp = () => {
+        if (mode === 'bed' && waking < 0) waking = 0;
       }; // (asleep in it from the start: the game's first picture)
       // her sister asleep in it: a tap (on her or her bed) wakes her, and she is the one who plays now (Oscar, 2026-11-29: before, the
       // girl hopped in on top of her, "buggy as fuck"). She walks up to the bed, they swap as the button swaps them (its face changes
@@ -817,6 +883,20 @@ export default {
         light.intensity += ((lit ? 1.9 : 0) - light.intensity) * Math.min(1, dt * 6);
         bulbMat.emissiveIntensity = lit ? 1.6 : 0.15;
         theDream.step(dt);
+        if (dreamAt < Infinity && (dreamAt -= dt) <= 0) {
+          dreamAt = Infinity;
+          theDream.start(() => {
+            if (S.quest.stage === 'dream') S.quest.stage = 'zoek';
+            S.morning();
+            lit = false;
+            wakeAt = 2.6;
+          });
+        }
+        if (wakeAt < Infinity && (wakeAt -= dt) <= 0) {
+          wakeAt = Infinity;
+          if (sleeper && beds[sleeper].wakeUp) beds[sleeper].wakeUp();
+        }
+        if (skyDay) skyDay.opacity = 1 - S.eve();
         for (const [who, b] of Object.entries(beds))
           b.flat.visible = !(
             (S.sister() === who && !S.zus().out) ||
@@ -832,14 +912,16 @@ export default {
       ),
       bedY: 0,
       lie: LIE.lift,
-      sleep(who) {
+      // asleep in bed, the lamp off; the dream comes `wait` seconds later (Infinity: not until dreamIn is called). After the
+      // dream the morning comes in at the window, and a little later she wakes up and hops out of bed
+      sleep(who, wait = 0) {
         lit = false;
+        sleeper = who;
         beds[who].sleep();
-        theDream.start(() => {
-          if (S.quest.stage === 'dream') S.quest.stage = 'zoek';
-          S.morning();
-          lit = false;
-        });
+        dreamAt = wait;
+      },
+      dreamIn(sec) {
+        dreamAt = sec;
       },
       shots: [
         {

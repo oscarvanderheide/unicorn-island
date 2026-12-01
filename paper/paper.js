@@ -4888,9 +4888,16 @@ addEventListener('pagehide', writeSave);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) writeSave();
 });
+/** a save chosen (here or on the opening's cards): the page starts again in it, without the title (opening, below) */
+const goAgain = () => {
+  try {
+    sessionStorage.setItem('eh-paper-go', '1');
+  } catch (e) {}
+};
 function playSlot(n) {
   writeSave();
   saving = false;
+  goAgain();
   saveSlot = n;
   store.set('eh-paper-slot', String(n));
   const u = new URL(location.href);
@@ -4901,6 +4908,7 @@ function wipeSlot(n) {
   store.del(slotKey(n));
   if (n === saveSlot) {
     saving = false;
+    goAgain();
     location.replace(location.href);
   }
 }
@@ -5359,7 +5367,8 @@ if (SAVED) {
   girl.y = 0;
   standOn(home);
   camCut = true;
-  home.sleep(girl.kid);
+  // asleep, and the dream waits: it comes a while after the opening (below) has let her in
+  home.sleep(girl.kid, Infinity);
 }
 if (TESTING && SAVED && SAVED.after) {
   // a story point that does one thing more once she is there
@@ -5379,6 +5388,116 @@ if (TESTING && SAVED && SAVED.after) {
       if (z && z.toys && z.toys.zaal && z.toys.zaal.sleep) z.toys.zaal.sleep();
     }
   }, 1200);
+}
+/* ---------------- the opening ----------------
+   Oscar, 2026-12-01: "a loading animation to make it clear something is going on. can be something simple. then when
+   its done loading ... show unicorn island in an appropriate font. then a save file selector appears (or just new game
+   when there is no save). the new game should start with the character personalization menu. then when done the
+   sleeping scene starts. take some more time before the dreaming of the egg starts".
+   index.html shows #opening from the first paint: the game's dark blue and three bouncing paper dots. Once the world is
+   built the dark thins to show the room behind, the title's letters pop up one by one, then the picker: the three
+   save cards as in the save book (a tap plays one), or with no save at all one big play button. A new game opens the
+   mirror (her look) first; when it closes she sleeps on a while, then the dream. A save chosen from the picker or the
+   save book starts the page again, and that start goes straight in (sessionStorage 'eh-paper-go') */
+const opening = document.getElementById('opening'),
+  DREAM_WAIT = 7;
+const homeSet = () => sets.find(q => q.name === 'huis');
+function newNight() {
+  setTimeout(
+    () =>
+      looks.open(() => {
+        const h = homeSet();
+        if (h && h.dreamIn) h.dreamIn(DREAM_WAIT);
+      }),
+    350
+  );
+}
+const blockKeys = e => {
+  if (document.getElementById('opening')) e.stopImmediatePropagation();
+};
+function closeOpening(then) {
+  opening.classList.add('gone');
+  removeEventListener('keydown', blockKeys, true);
+  removeEventListener('keyup', blockKeys, true);
+  setTimeout(() => opening.remove(), 600);
+  if (then) then();
+}
+function openingPicks() {
+  const row = document.createElement('div');
+  row.className = 'op-picks';
+  const saves = [1, 2, 3].map(peekSave);
+  if (!saves.some(Boolean)) {
+    // no game yet: one big play button
+    const b = document.createElement('button');
+    b.className = 'op-play';
+    b.setAttribute('aria-label', 'spelen');
+    b.innerHTML = '<svg viewBox="0 0 32 32"><path d="M11 7.5v17c0 1 1.1 1.6 2 1.1l13-8.5c.8-.5.8-1.7 0-2.2l-13-8.5c-.9-.5-2 .1-2 1.1z" fill="#fcf8f1"/></svg>';
+    b.onclick = () => {
+      sfx.chime();
+      closeOpening(SAVED ? null : newNight);
+    };
+    row.appendChild(b);
+  } else
+    saves.forEach((sv, i) => {
+      const n = i + 1,
+        [col, light] = SLOT_COLS[i],
+        b = document.createElement('button');
+      b.className = 'savecard' + (n === saveSlot ? ' cur' : '');
+      b.style.background = `linear-gradient(${light},${col})`;
+      b.style.animationDelay = i * 0.12 + 's';
+      b.setAttribute('aria-label', 'Spel ' + n);
+      const face = document.createElement('div');
+      face.className = 'saveface';
+      if (sv) face.appendChild(faceOf(sv.who || 'anna', (sv.look && sv.look[sv.who || 'anna']) || {}));
+      b.appendChild(face);
+      b.appendChild(savePicture(sv));
+      b.onclick = () => {
+        sfx.chime();
+        if (n === saveSlot) closeOpening(SAVED ? null : newNight);
+        else playSlot(n);
+      };
+      row.appendChild(b);
+    });
+  opening.appendChild(row);
+}
+function openingTitle() {
+  opening.classList.add('ready');
+  const h = document.createElement('div');
+  h.className = 'op-title';
+  const cols = ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea', '#e98f8f'];
+  let k = 0;
+  'Unicorn Island'.split(' ').forEach((word, w) => {
+    const wd = document.createElement('span');
+    wd.className = 'op-word';
+    for (const ch of word) {
+      const l = document.createElement('span');
+      l.textContent = ch;
+      l.style.color = cols[k % cols.length];
+      l.style.setProperty('--r', (k % 2 ? 4 : -4) * (0.5 + ((k * 7) % 5) / 5) + 'deg');
+      l.style.animationDelay = 0.15 + k * 0.07 + 's';
+      wd.appendChild(l);
+      k++;
+    }
+    h.appendChild(wd);
+  });
+  opening.appendChild(h);
+  setTimeout(openingPicks, 1500);
+}
+if (opening && opening.isConnected && STORY && !TESTING) {
+  addEventListener('keydown', blockKeys, true);
+  addEventListener('keyup', blockKeys, true);
+  let go = false;
+  try {
+    go = !!sessionStorage.getItem('eh-paper-go');
+    sessionStorage.removeItem('eh-paper-go');
+  } catch (e) {}
+  // (two frames, so the world is on the screen behind it before the dark thins)
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => (go ? closeOpening(SAVED ? null : newNight) : openingTitle()))
+  );
+} else {
+  if (opening) opening.remove();
+  if (STORY && !SAVED) homeSet().dreamIn(DREAM_WAIT);
 }
 /* the button with her sister's face: a tap, and she is her sister (who was asleep at home, and now the other one is) */
 const whoBtn = document.getElementById('who');
