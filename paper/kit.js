@@ -9,6 +9,28 @@ export function rng(seed) {
   return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
 }
 export const lerp = (a, b, t) => a + (b - a) * t;
+/** a picture on a texture that is drawn only when it is first needed: when a frame first shows it (or its shadow), when
+ *  code reads `t.image`, or when the stage gets round to it, a few per frame (LATER). Drawing every picture of all the
+ *  islands before the title was most of the wait at the start (2026-12-02). `make()` gives the canvas */
+export const LATER = [];
+export function lazyTex(make) {
+  const t = new THREE.CanvasTexture();
+  let cv = null,
+    gone = false;
+  Object.defineProperty(t.source, 'data', {
+    get: () => cv || (cv = make()),
+    set: v => {
+      cv = v;
+    },
+    configurable: true
+  });
+  t.addEventListener('dispose', () => {
+    gone = true;
+  });
+  // (one thrown away is not drawn ahead; drawn when it is asked for all the same)
+  LATER.push(() => gone || cv || t.image);
+  return t;
+}
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ---------------- paper ---------------- */
@@ -274,23 +296,33 @@ export function blob(cx, cz, rx, rz, seed, n = 64, wob = 0.07) {
 export function inPoly(p, x, z) {
   let c = false;
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-    const [xi, zi] = p[i],
-      [xj, zj] = p[j];
-    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+    const zi = p[i][1],
+      zj = p[j][1];
+    if (zi > z !== zj > z) {
+      const xi = p[i][0];
+      if (x < ((p[j][0] - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+    }
   }
   return c;
 }
+// (squared distances and one root at the end: the sets ask this some hundred thousand times while they are built)
 export function edgeDist(p, x, z) {
-  let best = 1e9;
+  let best = 1e18;
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-    const [ax, az] = p[j],
-      [bx, bz] = p[i],
-      dx = bx - ax,
-      dz = bz - az,
-      t = clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1);
-    best = Math.min(best, Math.hypot(ax + dx * t - x, az + dz * t - z));
+    const a = p[j],
+      b = p[i],
+      ax = a[0],
+      az = a[1],
+      dx = b[0] - ax,
+      dz = b[1] - az;
+    let t = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz);
+    t = t > 0 ? (t < 1 ? t : 1) : 0;
+    const ex = ax + dx * t - x,
+      ez = az + dz * t - z,
+      d = ex * ex + ez * ez;
+    if (d < best) best = d;
   }
-  return best;
+  return Math.sqrt(best);
 }
 
 /* ---------------- outlines used again and again ---------------- */

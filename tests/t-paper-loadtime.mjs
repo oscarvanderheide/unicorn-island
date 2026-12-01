@@ -8,13 +8,25 @@ export default async function (t) {
   if (process.env.PROFILE) { await t.send('Profiler.enable'); await t.send('Profiler.setSamplingInterval', { interval: 200 }); await t.send('Profiler.start'); }
   await t.send('Page.navigate', { url: `http://127.0.0.1:${port}/paper/${process.env.Q || ''}` });
   let ready = null;
-  for (let i = 0; i < 600 && !ready; i++) { await t.sleep(100); ready = await t.ev(`document.querySelector('#opening.ready') ? performance.now() : (window.__w ? -performance.now() : null)`); if (ready < 0 && process.env.Q) break; }
+  for (let i = 0; i < 600 && !ready; i++) { await t.sleep(100); ready = await t.ev(`document.querySelector('#opening.ready') ? performance.now() : null`); }
   const r = await t.ev(`(() => { const e = performance.getEntriesByType('resource'), n = performance.getEntriesByType('navigation')[0];
     const js = e.filter(x => /\\.js/.test(x.name));
     return { n: e.length, js: js.length, bytes: e.reduce((s, x) => s + (x.decodedBodySize || 0), 0), lastJs: Math.max(...js.map(x => x.responseEnd)),
       three: (e.find(x => /three/.test(x.name)) || {}).responseEnd, dcl: n.domContentLoadedEventEnd, load: n.loadEventEnd,
       big: e.filter(x => x.decodedBodySize > 150000).map(x => x.name.split('/').pop() + ' ' + (x.decodedBodySize / 1e3).toFixed(0) + 'k @' + x.responseEnd.toFixed(0)) }; })()`);
   console.log('ready (title) at', ready && ready.toFixed(0), 'ms;', JSON.stringify(r, null, 1));
+  // the frames after it: the title and the cards should not stutter while pictures are drawn ahead; then a tap on the
+  // card (or the play button of a new game) and the frames as the game begins
+  const worst = async ms => {
+    await t.ev(`(window.__fr = { max: 0, n: 0, last: performance.now(), on: true }, (function f(now) { const q = window.__fr; if (!q.on) return; q.max = Math.max(q.max, now - q.last); q.last = now; q.n++; requestAnimationFrame(f); })(performance.now()), 0)`);
+    await t.sleep(ms);
+    return t.ev(`(__fr.on = false, Math.round(__fr.max) + ' ms worst of ' + __fr.n + ' frames')`);
+  };
+  if (ready) {
+    console.log('title and cards:', await worst(4000));
+    await t.ev(`(document.querySelector('#opening .savecard.cur') || document.querySelector('#opening button')).click()`);
+    console.log('after the tap:  ', await worst(3000));
+  }
   if (process.env.PROFILE) {
     const { result: { profile: p } } = await t.send('Profiler.stop');
     const self = new Map(), byUrl = new Map(), dt = new Map();

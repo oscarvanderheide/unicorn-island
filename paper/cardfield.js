@@ -11,7 +11,7 @@
 //   pick   a tap on it: she walks over and has it in her hand (the island's bouquet); it grows back after a while
 //   hold   the drawing she holds when she has picked one ({ w, h, size, draw(g, v) }; default: the card's own drawing)
 //   res    drawing pixels per unit (default 1)
-import { THREE, paperBump, PAPER } from './kit.js';
+import { THREE, paperBump, PAPER, lazyTex } from './kit.js';
 import { cutout } from './cut.js';
 
 /** the island's plants as one piece. `kinds`: name -> kind; `bunch`: the island's bouquet (props.js), for picking (or a
@@ -51,43 +51,48 @@ export function cardField(S, kinds, bunch = null) {
       for (const kind of new Set(cards.map(c => c.kind))) {
         const K = kinds[kind];
         for (let v = 0; v < (K.n || 1); v++)
-          cells.set(kind + '|' + v, { cv: cutout(K.w, K.h, g => K.draw(g, v), PAPER, K.res || 1, K.border ?? 5) });
+          cells.set(kind + '|' + v, {
+            // (its size now, its drawing when the sheet is first shown: kit.js lazyTex; a canvas cuts a size to whole pixels)
+            w: Math.floor(K.w * (K.res || 1)),
+            h: Math.floor(K.h * (K.res || 1)),
+            make: () => cutout(K.w, K.h, g => K.draw(g, v), PAPER, K.res || 1, K.border ?? 5)
+          });
       } // (every drawing of a kind, also those no card shows yet: a dandelion's bare stalk)
       sheetCells = cells;
       const pad = 4,
-        list = [...cells.values()].sort((a, b) => b.cv.height - a.cv.height),
-        AW = Math.min(
-          2048,
-          Math.max(256, 2 ** Math.ceil(Math.log2(Math.max(...list.map(q => q.cv.width + pad * 2)))) * 2)
-        );
+        list = [...cells.values()].sort((a, b) => b.h - a.h),
+        AW = Math.min(2048, Math.max(256, 2 ** Math.ceil(Math.log2(Math.max(...list.map(q => q.w + pad * 2)))) * 2));
       let x = 0,
         y = 0,
         rowH = 0;
       for (const q of list) {
-        if (x + q.cv.width + pad * 2 > AW) {
+        if (x + q.w + pad * 2 > AW) {
           x = 0;
           y += rowH;
           rowH = 0;
         }
         q.px = x + pad;
         q.py = y + pad;
-        x += q.cv.width + pad * 2;
-        rowH = Math.max(rowH, q.cv.height + pad * 2);
+        x += q.w + pad * 2;
+        rowH = Math.max(rowH, q.h + pad * 2);
       }
-      const AH = 2 ** Math.ceil(Math.log2(y + rowH)),
-        sheet = document.createElement('canvas');
-      sheet.width = AW;
-      sheet.height = AH;
-      const sg = sheet.getContext('2d');
+      const AH = 2 ** Math.ceil(Math.log2(y + rowH));
       for (const q of list) {
-        sg.drawImage(q.cv, q.px, q.py);
         q.u0 = q.px / AW;
-        q.u1 = (q.px + q.cv.width) / AW;
-        q.v0 = 1 - (q.py + q.cv.height) / AH;
+        q.u1 = (q.px + q.w) / AW;
+        q.v0 = 1 - (q.py + q.h) / AH;
         q.v1 = 1 - q.py / AH;
       }
-      const alpha = sg.getImageData(0, 0, AW, AH).data;
-      const map = new THREE.CanvasTexture(sheet);
+      const map = lazyTex(() => {
+        const sheet = document.createElement('canvas');
+        sheet.width = AW;
+        sheet.height = AH;
+        const sg = sheet.getContext('2d');
+        for (const q of list) sg.drawImage(q.make(), q.px, q.py);
+        return sheet;
+      });
+      // (read back only when a tap first needs it: a read waits for every drawing queued on the graphics chip, 2026-12-02)
+      let alpha = null;
       map.colorSpace = THREE.SRGBColorSpace;
       map.anisotropy = 4;
       const mat = new THREE.MeshStandardMaterial({
@@ -152,6 +157,7 @@ export function cardField(S, kinds, bunch = null) {
         ]) {
           const xx = Math.min(AW - 1, Math.max(0, px + dx)),
             yy = Math.min(AH - 1, Math.max(0, py + dy));
+          alpha = alpha || map.image.getContext('2d').getImageData(0, 0, AW, AH).data;
           if (alpha[(yy * AW + xx) * 4 + 3] > 128) return true;
         }
         return false;
@@ -333,8 +339,8 @@ export function cardField(S, kinds, bunch = null) {
 /** one cut-paper card standing on its foot, `height` tall: drawing D ({ w, h, draw(g) }). Only the paper takes a tap. The
  *  caller turns it to the camera (`turn(S)` does that, once a frame) */
 export function standCard(D, height, res = 1.6) {
-  const cv = cutout(D.w, D.h, D.draw, PAPER, res),
-    map = new THREE.CanvasTexture(cv),
+  // (drawn when first shown: kit.js lazyTex)
+  const map = lazyTex(() => cutout(D.w, D.h, D.draw, PAPER, res)),
     W = (height * D.w) / D.h;
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 4;
@@ -354,14 +360,16 @@ export function standCard(D, height, res = 1.6) {
   m.castShadow = true;
   m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5 });
   m.userData.live = true;
-  const alpha = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data,
-    cast = THREE.Mesh.prototype.raycast;
+  let alpha = null;
+  const cast = THREE.Mesh.prototype.raycast;
   m.raycast = function (rc, out) {
     const tmp = [];
     cast.call(this, rc, tmp);
     for (const h of tmp) {
-      const px = Math.round(h.uv.x * (cv.width - 1)),
+      const cv = map.image,
+        px = Math.round(h.uv.x * (cv.width - 1)),
         py = Math.round((1 - h.uv.y) * (cv.height - 1));
+      alpha = alpha || cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
       if (alpha[(py * cv.width + px) * 4 + 3] > 128) out.push(h);
     }
   };

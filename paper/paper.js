@@ -22,7 +22,9 @@ import {
   cloudPts,
   sunPts,
   circlePts,
-  WATER_Y
+  WATER_Y,
+  lazyTex,
+  LATER
 } from './kit.js';
 import { FIGS, cutout, WALK, drawKid, kidPoints, drawBalloon, BALLOON, WEAR, KID, setLook, lookOf } from './figures.js';
 import eiland from './set-eiland.js';
@@ -386,13 +388,15 @@ const treeCards = new Map();
 function treeCard(key, D, W, H) {
   let k = treeCards.get(key);
   if (!k) {
-    const cv = cutout(D.w, D.h, D.draw, PAPER, 1.6),
-      map = new THREE.CanvasTexture(cv);
+    const map = lazyTex(() => cutout(D.w, D.h, D.draw, PAPER, 1.6));
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 4;
     k = {
-      cv,
-      alpha: cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data,
+      get cv() {
+        return map.image;
+      },
+      // (the cut-out's alpha is read back when a tap first needs it)
+      alpha: null,
       mat: new THREE.MeshStandardMaterial({
         map,
         alphaTest: 0.5,
@@ -418,6 +422,7 @@ function treeCard(key, D, W, H) {
     for (const h of tmp) {
       const px = Math.round(h.uv.x * (k.cv.width - 1)),
         py = Math.round((1 - h.uv.y) * (k.cv.height - 1));
+      k.alpha = k.alpha || k.cv.getContext('2d').getImageData(0, 0, k.cv.width, k.cv.height).data;
       if (k.alpha[(py * k.cv.width + px) * 4 + 3] > 128) out.push(h);
     }
   };
@@ -1419,13 +1424,13 @@ function makeFigure(name, spec0) {
     const key = kid ? `${view}|${ps}|${i}|${eyes}` : `${view}|${i}`;
     let t = cache.get(key);
     if (!t) {
-      t = new THREE.CanvasTexture(
+      // (drawn when first shown: what it is made of is taken now, as she may change clothes or become her sister later)
+      const [w1, h1, kid1, wear1, dv] = [w, h, kid, fig.wear, views[view] || views.side];
+      t = lazyTex(() =>
         cutout(
-          w,
-          h,
-          kid
-            ? c => drawKid(c, kid, { view, pose: ps, f: i, wear: fig.wear, eyes })
-            : c => (views[view] || views.side)(c, i),
+          w1,
+          h1,
+          kid1 ? c => drawKid(c, kid1, { view, pose: ps, f: i, wear: wear1, eyes }) : c => dv(c, i),
           PAPER,
           1.25
         )
@@ -1453,7 +1458,7 @@ function makeFigure(name, spec0) {
       if (views[v])
         for (let i = 0; i < frames; i++) {
           if (now) tex(v, i, i ? 'walk' : 'stand', 'open');
-          else warm.push(() => left || tex(v, i));
+          else warm.push(() => left || tex(v, i).image);
         }
   };
   /** put other things on her: every drawing of her is thrown away and made again */
@@ -6028,8 +6033,13 @@ function frame(now) {
   }
   stepBalloon(dt);
   // drawings made ahead, a few per frame: at least one, then more while the frame has time to spare
-  for (let n = 0, t0 = performance.now(); warm.length && (n < 1 || (n < 4 && performance.now() - t0 < 4)); n++)
-    warm.shift()();
+  // (first the walks, then every other picture not shown yet: kit.js lazyTex)
+  for (
+    let n = 0, t0 = performance.now();
+    (warm.length || LATER.length) && (n < 1 || (n < 4 && performance.now() - t0 < 4));
+    n++
+  )
+    (warm.length ? warm : LATER).shift()();
   // trees wobble when tapped, in steps
   // the paper trees turn to the camera, as the figures do
   for (const q of sets) {
