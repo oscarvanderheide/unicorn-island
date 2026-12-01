@@ -1515,8 +1515,10 @@ export default {
           }
         } else {
           // (only her arms the dance put up: the beach's spade puts them up too, and this set steps after it)
-          if (upHere && (movie || !S.playing()) && girl.poseName === 'up' && sleepy < 0) girl.poseName = null;
-          upHere = false;
+          if (upHere && (movie || !S.playing()) && sleepy < 0) {
+            if (girl.poseName === 'up') girl.poseName = null;
+            upHere = false;
+          }
           if (girls.length) {
             for (const q of girls) q.f.walking = false;
             girls = [];

@@ -790,7 +790,7 @@ function buildSet(def) {
     },
     groundTap: fn => {
       s.groundTap = fn;
-    }, // a tap on the bare ground (the world's measure): fn(x, z) says true if it took it (the beach's spade: dig there)   // (a name: the tests can tap it by name)
+    }, // a tap on the bare ground (the world's measure): fn(x, z, fromHer) says true if it took it (the beach's spade: dig there; fromHer: how far the finger is from her middle on the screen)   // (a name: the tests can tap it by name)
     // a lamp the set may light (two per set). The stage has only two real lights and gives them to the lit lamps nearest her
     lamp: (i, color, distance, decay) =>
       (s.lamps[i] = { color, distance, decay, intensity: 0, position: new THREE.Vector3() }),
@@ -4380,8 +4380,10 @@ canvas.addEventListener('pointerdown', e => {
     return;
   } // (the hit goes along: a field of flowers is one piece and has to know which flower)
   {
-    const p = hit ? hit.point : groundPoint(e.clientX, e.clientY);
-    if (p && sets.some(q => q.groundTap && q.groundTap(p.x, p.z))) return;
+    const p = hit ? hit.point : groundPoint(e.clientX, e.clientY),
+      [hx, hy] = herOnScreen(),
+      fromHer = Math.hypot(e.clientX - hx, e.clientY - hy);
+    if (p && sets.some(q => q.groundTap && q.groundTap(p.x, p.z, fromHer))) return;
   } // (a set may want a tap on the ground for itself, before what is only near the finger: the spade digs where she is told)
   const near = nearTap(e.clientX, e.clientY);
   if (near) {
@@ -5419,7 +5421,8 @@ function openingPicks() {
     const b = document.createElement('button');
     b.className = 'op-play';
     b.setAttribute('aria-label', 'spelen');
-    b.innerHTML = '<svg viewBox="0 0 32 32"><path d="M11 7.5v17c0 1 1.1 1.6 2 1.1l13-8.5c.8-.5.8-1.7 0-2.2l-13-8.5c-.9-.5-2 .1-2 1.1z" fill="#fcf8f1"/></svg>';
+    b.innerHTML =
+      '<svg viewBox="0 0 32 32"><path d="M11 7.5v17c0 1 1.1 1.6 2 1.1l13-8.5c.8-.5.8-1.7 0-2.2l-13-8.5c-.9-.5-2 .1-2 1.1z" fill="#fcf8f1"/></svg>';
     b.onclick = () => {
       sfx.chime();
       closeOpening(SAVED ? null : newNight);

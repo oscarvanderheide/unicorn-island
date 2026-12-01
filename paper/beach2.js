@@ -299,6 +299,8 @@ export function digging(S, x, z, y, cross, sandOk) {
   const down = spot => {
     held = false;
     dig = null;
+    clump = null;
+    lump.visible = false;
     girl.poseName = null;
     at = spot || [girl.x + girl.face * 0.4, girl.z + 0.12];
     sfx.thud();
@@ -423,8 +425,11 @@ export function digging(S, x, z, y, cross, sandOk) {
     let o = holes.find(q => Math.hypot(q.x - wx, q.z - wz) < 0.45);
     const [cx, cz] = X.userData.at;
     if (!o && !treasure && Math.hypot(wx - cx, wz - cz) < 1.0) [wx, wz] = [cx, cz];
-    const side = girl.x < (o ? o.x : wx) ? -1 : 1,
-      standX = (o ? o.x : wx) + side * 0.8,
+    // she stands beside the hole on the side she comes from, or on the other side when that is not sand (the sea, the dune)
+    let side = girl.x < (o ? o.x : wx) ? -1 : 1;
+    const hx = o ? o.x : wx;
+    if (!sandOk(hx + side * 0.8 - ox, wz - oz) && sandOk(hx - side * 0.8 - ox, wz - oz)) side = -side;
+    const standX = hx + side * 0.8,
       standZ = (o ? o.z : wz) + 0.1;
     S.walkThen(
       standX,
@@ -443,7 +448,7 @@ export function digging(S, x, z, y, cross, sandOk) {
       0.25
     );
   };
-  S.groundTap((wx, wz) => {
+  S.groundTap((wx, wz, fromHer = 99) => {
     if (S.playing()) return false;
     if (dig) return held;
     const lx = wx - ox,
@@ -464,6 +469,8 @@ export function digging(S, x, z, y, cross, sandOk) {
       return true;
     }
     if (!sandOk(lx, lz)) return false;
+    // (a tap on her puts the spade down: the ground is asked before what is near the finger, so leave her the taps on her)
+    if (fromHer < 34) return false;
     startDig(wx, wz);
     return true;
   });

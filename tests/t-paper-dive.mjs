@@ -34,7 +34,7 @@ export default async function (t) {
     ok((await t.ev('__p.info()')).set === 'strand', 'and does not dive');
     // dig at the cross
     await t.ev(`__p.placeAt(${b.spade[0] + .6}, ${b.spade[1] + .6})`); await t.sleep(2400); await clickOn('schep'); await t.sleep(1800);
-    await t.ev(`__p.walkTo(${b.cross[0]}, ${b.cross[1] - .6})`); ok(await until(`__p.gear().snorkel`, 14), 'she digs at the red cross: the flippers and the snorkel are hers'); await t.sleep(400); await t.shot('tmp-shots/dv-5-snorkel-land.png');
+    { const c = (await toy('schep')).cross, h = (await t.ev(`__p.ground(${c[0]}, ${c[1]})`)).h, [sx, sy] = await t.ev(`__p.point(${c[0]}, ${h}, ${c[1]})`); await t.click(sx, sy); } ok(await until(`__p.gear().snorkel`, 14), 'she digs at the red cross: the flippers and the snorkel are hers'); await t.sleep(400); await t.shot('tmp-shots/dv-5-snorkel-land.png');
     console.log('errors', JSON.stringify(errs()));
   }
   if (!only || only === 'dive') {
