@@ -13,8 +13,8 @@ export default async function (t) {
   await t.ev(`__p.tap('boot')`); await t.sleep(2600); await shot('0-boat'); ok((await t.ev(`__p.info()`)).set === 'regenboog' && !(await t.ev(`__p.info().playing`)), 'and she stays on the island');
   ok(await until(`__p.toy('mamavlucht').lead`, 8), 'her baby starts to lead'); await t.sleep(2500); await shot('1-lead');
   let n = 2; for (let i = 0; i < 140; i++) { const m = await t.ev(`__p.toy('mamavlucht')`); if (m.film || m.lead === 'top') break;
-    const u = (await t.ev('__p.info()')).uni; if (m.stair >= 0) { const S = await t.ev('__p.hillSteps()'); const k = Math.max(0, Math.min(S.length - 1, m.stair - 2)); await t.ev(`__p.walkTo(${S[k][0]}, ${S[k][1]})`); } else await t.ev(`__p.walkTo(${u[0] - .9}, ${u[1] + .4})`);
-    await t.sleep(700); if (i % 6 === 0) await shot('w' + String(n++).padStart(2, '0')); }
+    const u = (await t.ev('__p.info()')).uni; if (m.stair >= 0) { const S = await t.ev('__p.hillSteps()'); const g = (await t.ev('__p.info()')).girl; let at = 0, bd = 9; S.forEach((p, j) => { const d = Math.hypot(p[0] - g[0], p[1] - g[1]); if (d < bd) { bd = d; at = j; } }); const k = Math.min(S.length - 1, bd > 1.2 ? 0 : at + 1); await t.ev(`__p.walkTo(${S[k][0]}, ${S[k][1]})`); } else await t.ev(`__p.walkTo(${u[0] - .9}, ${u[1] + .4})`);
+    await t.sleep(700); if (i % 6 === 0) { await shot('w' + String(n++).padStart(2, '0')); console.log('lead', JSON.stringify(m), JSON.stringify((await t.ev('__p.info()')).uni)); } }
   ok((await t.ev(`__p.toy('mamavlucht')`)).lead === 'top' || (await t.ev(`__p.toy('mamavlucht')`)).film, 'the baby waits on the top');
   const S2 = await t.ev('__p.hillSteps()'); for (const p of S2.slice(-4)) { await t.ev(`__p.walkTo(${p[0]}, ${p[1]})`); await t.sleep(900); }
   const top = await t.ev('__p.hillTop()'); await t.ev(`__p.walkTo(${top[0]}, ${top[2]})`);
