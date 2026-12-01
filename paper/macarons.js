@@ -188,22 +188,31 @@ export function macaronHill(S, cx, cz, y, o = {}) {
           rr = (t.r + next.r) / 2 + 0.08;
         if (steps.some(([sx, , sz]) => Math.hypot(sx - cx - Math.cos(a) * rr, sz - cz - Math.sin(a) * rr) < 0.55))
           continue;
-        const b = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), paper(t.berry));
-        b.position.set(cx + Math.cos(a) * rr, t.y1 + 0.14, cz + Math.sin(a) * rr);
+        // (cut from card like everything else, Oscar: "the decorations on the sides of the layers of the cake should be
+        // paper style": a round card with a white cut edge facing out, a paler spot, a little leaf card on top)
+        const b = card(circlePts(0.14, 990 + i, 14), 0.03, paper(t.berry, { side: THREE.DoubleSide }), whiteEdge);
+        b.position.set(cx + Math.cos(a) * rr, t.y1 + 0.17, cz + Math.sin(a) * rr);
+        b.rotation.y = Math.PI / 2 - a;
         b.castShadow = true;
         root.add(b);
+        const shine = card(circlePts(0.035, 995 + i, 8), 0.01, paper('#fbf5ea'));
+        shine.position.set(-0.05, 0.05, 0.035);
+        b.add(shine);
         const leaf = card(
           [
             [0, 0],
-            [0.08, 0.05],
-            [0, 0.1],
-            [-0.08, 0.05]
+            [0.1, 0.06],
+            [0.03, 0.07],
+            [0, 0.13],
+            [-0.03, 0.07],
+            [-0.1, 0.06]
           ],
-          0.01,
-          paper('#86a466', { side: THREE.DoubleSide })
+          0.015,
+          paper('#86a466', { side: THREE.DoubleSide }),
+          whiteEdge
         );
-        leaf.position.set(b.position.x, b.position.y + 0.1, b.position.z);
-        root.add(leaf);
+        leaf.position.set(0, 0.11, 0.01);
+        b.add(leaf);
       }
     }
   }
@@ -372,6 +381,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
   slideG.userData.live = true;
   root.children.slice(c1).forEach(o => slideG.add(o));
   root.add(slideG);
+  if (S.glue) S.glue(slideG); // (glued into one piece per kind of paper inside its group: a few draws, not hundreds)
   const [wox, woz] = S.at([0, 0]),
     W = p => [p[0] + wox, p[1], p[2] + woz];
   const top = W([cx, TOP, cz]),
@@ -456,6 +466,17 @@ export function macaronHill(S, cx, cz, y, o = {}) {
       if (nearest().d > 0.45) return unit(e.x - girl.x, e.z - girl.z);
     } // (down from the top: first over to where the stair leaves it)
     const p = nearest();
+    // on the lawn by its foot, a push the way the stair goes up takes her onto it (held right she walked on past the foot)
+    if (keys && p.u < 0.6 && p.d < 1.2) {
+      const [tx, tz] = unit(LW[2].x - LW[0].x, LW[2].z - LW[0].z),
+        [px, pz] = unit(ix, iz);
+      const [fx, fz] = unit(LW[1].x - girl.x, LW[1].z - girl.z);
+      if (px * tx + pz * tz > 0.2 || px * fx + pz * fz > 0.7) {
+        auto = null;
+        const q = railAt(p.u + 0.7);
+        return unit(q.x - girl.x, q.z - girl.z);
+      }
+    }
     if (p.d > 0.75) {
       auto = null;
       return null;
@@ -752,7 +773,8 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     /** held: an eaten strawberry stays eaten (while the film it started plays) */
     hold(on) {
       held = on;
-    },
+      straw.leaves.visible = !on;
+    }, // (and while the film plays its leaves are away: they lay at her baby's feet)
     onEaten: null,
     R,
     flames,
@@ -833,7 +855,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
       {
         let a = Math.atan2(girl.z - top[2], girl.x - top[0]);
         if (a < 0) a += Math.PI * 2;
-        slideG.visible = !(lens && a > 1.6 && a < 3.7);
+        slideG.visible = !(lens && a > 1.6 && a < 3.7) && !held;
       }
       // whatever tall stands between the camera and her (a lollipop, a house) is lifted away while she climbs past it
       {

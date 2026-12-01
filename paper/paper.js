@@ -6167,6 +6167,8 @@ requestAnimationFrame(frame);
 // for tests and screenshots
 window.__p = {
   /** (for tests) start again at one of the story points, as Oscar's book does: `name` is its line in the book (needs ?test) */
+  /** where a point of the world is on the screen, in CSS pixels (for a test's real tap or held finger) */
+  screenOf: (x, y, z) => onScreen(x, y, z),
   storyPoint: name => {
     for (const [, pts] of STORY_POINTS)
       for (const [n, o] of pts)

@@ -553,6 +553,11 @@ needs to feel right and not rushed".
   sad (head down, three falling notes, two tears, the camera slowly in, about 4 s); the girls think, a swirl over each (about
   4.5 s); aha, a star; both think of the witch on her broom while her baby looks up at their clouds. About 41 s in all.
 - Tests: `t-paper-candylead.mjs` and `t-paper-mama.mjs` eat the strawberry to start the film.
+- **Paper berries** round the ledges (Oscar: "the decorations on the sides of the layers of the cake should be paper style"):
+  round cards with a white cut edge facing out, a pale spot and a leaf card, no more round balls.
+- Also: held right from the lawn left of the stair's foot now takes her onto it; if she slides down while her baby waits on
+  the top, her baby comes down and leads her up again; the slide is glued inside its own group (it can step aside and is
+  still a few draws: 191 near the cake, it was 671 unglued); `__p.screenOf(x, y, z)` for tests that tap the real screen.
 
 ## The island rises under the boat (Oscar, 2026-11-28)
 

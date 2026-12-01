@@ -255,6 +255,13 @@ export function mamaFlies(S, onIsland, hill = null) {
       // up there she looks at the big strawberry, hops and calls, and it sparkles: eat it! (mine: the girls cannot read, so
       // the strawberry has to ask for itself). Eaten up, mama comes (hill.onEaten, below)
       u.strolling = false;
+      // (down off the top without her, the slide: up again)
+      if (!hill.onTop(u.x, u.z)) {
+        lead.phase = 'go';
+        lead.onStair = -1;
+        lead.route = [];
+        return;
+      }
       const b = hill.berry();
       u.face = Math.sign(b[0] - u.x) || 1;
       lead.wait -= dt;
