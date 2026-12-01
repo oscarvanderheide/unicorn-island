@@ -92,8 +92,9 @@ south-east corner. None in a line, none at the rock.
 - The four coins. They may move to the new landmarks.
 - The tests that know the meadow: bakery, bell, characters, dorp, mountain, mountain-hidden, round, play, sisters, story.
 
-**Open questions for Oscar**
-- Does "farm valley between two heights" fit what you want from the meadow? Or would you rather it be something else, such
-  as a wildflower meadow round the waterfall, with no farm?
-- May the trampoline go to the green, by the balloon, so the west stays farm?
-- Should the bakery stay a bakery in a farmyard, or become a farmhouse with the bakery in it?
+**Oscar's answers (2026-12-01)**
+- The farm valley between two heights: "yeah sounds great".
+- The trampoline may go to the green by the balloon: "no problem its just for entertainment".
+- The bakery becomes a farmhouse (with the cake game at its door): "farmhouse is fine".
+
+**Next:** draw the layout on the map, rebuild once the paper conversions of the 3D props are done.
