@@ -77,11 +77,14 @@ export default {
       [-2.9, 0.9, 0.3, 'rock3'],
       [2.2, 1.3, 0.26, 'rock2']
     ]) {
-      const b = new THREE.Mesh(new THREE.SphereGeometry(r, 9, 7), P(c));
-      b.scale.y = 0.7;
-      b.position.set(x, r * 0.4, z);
-      b.castShadow = b.receiveShadow = true;
-      root.add(b);
+      // a boulder of stacked card (it was a smooth ball): a wide low slab cut with a few straight sides, a smaller one on top,
+      // their edges a shade darker, like the forest's rock by the egg's cave
+      const seed = Math.round((x + 5) * 37 + (z + 5) * 11),
+        edge = P(c === 'rock3' ? 'rock' : 'rock3');
+      root.add(slab(blob(x, z, r * 1.02, r * 0.86, seed, 7, 0.12), r * 0.62, r * 0.62 + 0.02, P(c), edge));
+      root.add(
+        slab(blob(x + r * 0.08, z - r * 0.08, r * 0.66, r * 0.56, seed + 1, 6, 0.12), r * 1.05, r * 0.45, P(c), edge)
+      );
       S.solid({ x, z, r: r * 0.9 });
     }
     S.floor(0, blob(0, 0, W / 2 - 0.15, D / 2 - 0.12, 801, 48, 0.05));
