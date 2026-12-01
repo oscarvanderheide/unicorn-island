@@ -59,7 +59,13 @@ body.cinema .btn,body.cinema #coins{opacity:0;pointer-events:none}
 </style>
 <canvas id="c"></canvas>
 <canvas id="curtain"></canvas>
-<script>if (/[?&](set|test)\b/.test(location.search)) document.getElementById('curtain').remove();   // (only when the game itself starts: never for a test or a set opened on its own)</script>
+<script>
+// ?dev&load=...: a report's link (devbar.js) carries a save; it becomes the dev save before the game reads it
+(() => { const q = new URLSearchParams(location.search), l = q.get('load'); if (!l) return;
+  try { const s = decodeURIComponent(escape(atob(l.replace(/-/g, '+').replace(/_/g, '/')))); JSON.parse(s); localStorage.setItem('eh-paper-save-test', s); } catch (e) { }
+  q.delete('load'); q.delete('test'); q.set('dev', ''); history.replaceState(null, '', location.pathname + '?' + q.toString().replace(/=(&|$)/g, '$1')); })();
+</script>
+<script>if (/[?&](set|test|dev)\b/.test(location.search)) document.getElementById('curtain').remove();   // (only when the game itself starts: never for a test or a set opened on its own)</script>
 <script src="./curtain.js"></script>
 <button class="btn" id="who" aria-label="Anna of Fenna"></button>
 <button class="btn" id="saves" aria-label="de drie spellen"><svg viewBox="0 0 32 32"><rect x="4" y="9" width="11" height="15" rx="2.5" fill="#f4a6c4" stroke="#b9708c" stroke-width="1.4" transform="rotate(-10 9 16)"/><rect x="10.5" y="7" width="11" height="15" rx="2.5" fill="#f2c65c" stroke="#b9913a" stroke-width="1.4"/><rect x="17" y="9" width="11" height="15" rx="2.5" fill="#8fd0c8" stroke="#4f9a92" stroke-width="1.4" transform="rotate(10 22 16)"/></svg></button>
@@ -72,3 +78,4 @@ body.cinema .btn,body.cinema #coins{opacity:0;pointer-events:none}
 <script type="module" src="./paper.js"></script>
 <script type="module">window.openCurtain?.();   // (after paper.js has built the world)</script>
 <script type="module" src="./music.js"></script>
+<script type="module" src="./devbar.js"></script>

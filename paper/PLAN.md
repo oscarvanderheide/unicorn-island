@@ -6,8 +6,8 @@ Read this before any work under `paper/`. Then `paper/STYLE.md` if you draw a fi
 
 ## Where the work lives
 
-- **Branch `paper`**, in the worktree `.claude/worktrees/paper` of the repository. The pixel game keeps existing on `main`; never commit 2.0 work to `main`.
-- Serve the worktree on its own port: `python3 serve.py 8766`, then `SERVE=8766 node cdp.mjs tests/t-paper-smoke.mjs`.
+- **Branch `paper`.** The pixel game keeps existing on `main`; never commit 2.0 work to `main`.
+- **One worktree per task** (since 2026-12-01): `.claude/tools/paper.sh start <name>` makes one from the latest paper and prints its server and test ports; `paper.sh ship` publishes; `paper.sh done` removes it. The how-to is `.claude/CLAUDE.md`. The old shared checkout `.claude/worktrees/paper` is no place for new work.
 - **A push to `paper` publishes** `paper/` at https://oscarvanderheide.github.io/eenhoornland/paper/ (start in the village: `?set=dorp`; readout: `&fps`; figure sheets: `figures.html`, `animals.html`, `people.html`). The workflow `.github/workflows/pages.yml` is the same file on `main` and `paper`; change it on both or not at all. It retries the deploy step once by itself.
 - **Everything the paper game loads lives under `paper/`.** The site takes only that folder from this branch; an import of `../js/...` would load the pixel game's file when live.
 

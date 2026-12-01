@@ -10,7 +10,7 @@ const roomOf = n => ROOMS[n] || (n.startsWith('kasteel') || n === 'schatkamer' ?
 const LOOPS = new Set(['dorp', 'wei', 'regenboog', 'sneeuw']);   // the others end softly and are better after a pause
 const VOL = .3, INDOORS = .5, FADE = 3, OVERLAP = .4, BREATH = 7;
 let ac = null, master = null, now = null, want = null, indoors = false;
-const QUIET = /[?&](set|test)\b/.test(location.search) && !/[?&]music\b/.test(location.search);   // (no music in a test or a set opened on its own, unless ?music)
+const QUIET = /[?&](set|test|dev)\b/.test(location.search) && !/[?&]music\b/.test(location.search);   // (no music in a test or a set opened on its own, unless ?music)
 const buffers = {}, loading = {};
 
 function audio() {

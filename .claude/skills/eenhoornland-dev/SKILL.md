@@ -1,13 +1,13 @@
 ---
 name: eenhoornland-dev
-description: How to add features to or fix bugs in Eenhoornland (the HD-2D pixel-art unicorn game for two young children) and prove they work. Use for any change to js/*.js, new areas, items, animals, quest stages, sprites, or when asked to test or screenshot the game.
+description: How to add features to or fix bugs in the PIXEL game of Eenhoornland (1.x, branch main: index.html, js/*.js) and prove they work: new areas, items, animals, quest stages, sprites, tests and screenshots of the pixel game. Not for the paper game (paper/, branch paper): for that, .claude/CLAUDE.md and paper/PLAN.md.
 ---
 
 # Working on Eenhoornland
 
 The players are two young children who cannot read. A bug that blocks them ends the fun, so every change is verified in a real browser before it is called done.
 
-**Version 2.0 (the paper game) lives in `paper/`.** Read `paper/PLAN.md` before any work there: it holds what is decided, the order of work, who may change what, and the list of every part of the game with its verdict. The rest of this file describes the pixel game (1.x), which stays as it is; its design rules below apply to 2.0 too.
+**This skill is about the pixel game (1.x) on `main`.** The paper game (2.0) lives on branch `paper`; how to work on it is in `.claude/CLAUDE.md` and `paper/PLAN.md`. The design rules below apply to 2.0 too.
 
 ## Rules of the game design
 - Every island has its own plants, rocks and animals (`map.js` vegetation per zone, `art-isles.js`): nothing grows or lives on two islands. A new thing for an island gets new art.

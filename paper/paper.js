@@ -1573,7 +1573,7 @@ bake(theatre); for (const g of hungs) bake(g);
    starts the save being played afresh (the tests use it) */
 const SLOTS = 3, SLOT_COLS = [['#f4a6c4', '#fbd9e6'], ['#f2c65c', '#fbe9b0'], ['#8fd0c8', '#d2f0ec']], slotKey = n => 'eh-paper-save-' + n;
 const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } }, del: k => { try { localStorage.removeItem(k); } catch (e) { } } };
-const TESTING = ASK.has('test');   // (Oscar's story points, below: then the game plays in a save of its own, and the girls' three are left alone)
+const TESTING = ASK.has('test') || ASK.has('dev');   // (?dev, or the older ?test: Oscar's story points, below: then the game plays in a save of its own, and the girls' three are left alone)
 let saveSlot = TESTING ? 'test' : Math.min(SLOTS, Math.max(1, +store.get('eh-paper-slot') || 1)), saving = true;
 function peekSave(n) { try { const s = JSON.parse(store.get(slotKey(n)) || 'null'); return s && s.stage && s.stage !== 'dream' ? s : null; } catch (e) { return null; } }
 function readSave() { if (ASK.has('new')) { store.del(slotKey(saveSlot)); const u = new URL(location.href); u.searchParams.delete('new'); history.replaceState(null, '', u.href); return null; } return peekSave(saveSlot); }

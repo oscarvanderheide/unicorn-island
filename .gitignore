@@ -3,3 +3,7 @@ dev.html
 *.png
 tmp-*
 .DS_Store
+
+# test output and scratch videos
+tests/tmp/
+/*.mp4
