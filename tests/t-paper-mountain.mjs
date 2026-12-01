@@ -10,13 +10,23 @@ export default async function (t) {
   const point = async name => { await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true }); await t.go(`http://127.0.0.1:${port}/paper/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     ok(await t.ev(`__p.storyPoint(${JSON.stringify(name)})`), name); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(300); await t.sleep(1500); };
   if (!only || only === 'climb') {
+    // up the three climbing walls (climbwall.js; Oscar, 2026-12-01: no stairs, small stones on the rock to climb), each by a
+    // tap on its stones, and from the top all the way down again by a tap on the sea
     await point('The meadow: the egg to the nest on the hill');
     const w = await t.ev(`__p.places('wei')`);
-    await t.ev(`__p.placeAt(${w.climb[0]}, ${w.climb[1]})`); await t.sleep(2500); await shot('c0-foot'); await t.ev(`__p.placeAt(${w.climb[0] - 10}, ${w.climb[1] + 6})`); await t.sleep(2500); await shot('c0-meadow');
-    const ox = w.climb[0] - 29.7, oz = w.climb[1] + 4.9;   // (the set's measure to the world's)
-    // up the way a child would tap it, landing by landing
-    const legs = [[29.7, -7.6], [27.0, -7.9], [24.0, -7.2], [22.75, -7.4], [22.05, -8.1], [22.4, -8.8], [23.3, -9.0], [25.2, -9.2], [24.8, -10.2], [23.6, -10.1]];
-    let n = 1; for (const [x, z] of legs) { await t.ev(`__p.walkTo(${x + ox}, ${z + oz})`); for (let i = 0; i < 40 && (await t.ev('__p.info().h')) !== null && !(await until(`Math.hypot(__p.who ? 0 : 0) === 0`, 0)); i++) { await t.sleep(250); const g = (await t.ev('__p.info()')).girl; if (Math.hypot(g[0] - x - ox, g[1] - z - oz) < .2) break; } await shot('c' + n++); const i = await t.ev('__p.info()'); console.log('leg', x, z, '->', (i.girl[0] - ox).toFixed(2), (i.girl[1] - oz).toFixed(2), 'h', i.h); }
+    await t.ev(`__p.placeAt(${w.climb[0]}, ${w.climb[1]})`); await t.sleep(2500); await shot('c0-foot');
+    const y = () => t.ev('__p.info().girl[2]');
+    for (const [i, h] of [[1, 3.1], [2, 4.1], [3, 5.5]]) {
+      await t.ev(`__p.tap('klimwand${i}')`);
+      await t.sleep(1800); await shot(`c${i}-climbing`);
+      ok(await until(`__p.info().girl[2] > ${h - 0.15} && !__p.info().playing`, 20), `up the ${['first', 'second', 'last'][i - 1]} wall (${(await y()).toFixed(2)} high)`);
+      await t.sleep(1500); await shot(`c${i}-up`);
+    }
+    // from the top a tap on the sea: down wall by wall
+    await t.click(80, 200);   // (the sea, on the left of the top's shot)
+    await t.sleep(2500); await shot('c4-going-down');
+    ok(await until(`__p.info().girl[2] < 0.2 && !__p.info().playing`, 45), `and all the way down (${(await y()).toFixed(2)} high)`);
+    await t.sleep(1000); await shot('c5-down');
   }
   if (!only || only === 'hatch') {
     await point('The mountain: the egg up to the nest on the top'); await shot('h0');

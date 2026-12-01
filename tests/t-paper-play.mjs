@@ -461,10 +461,10 @@ export default async function (t) {
       const [x, z] = await at(n); ok(await t.ev(`__p.canReach(${x + dx}, ${z + dz})`), `she can walk to the ${n}`); await t.ev(`__p.placeAt(${x + dx}, ${z + dz})`); await t.sleep(2500);
       ok(!(await toy(n)).playing, `the ${n} is silent until asked`); await t.ev(`__p.tap('${n}')`); ok(await until(`__p.toy('${n}').sitting && __p.toy('${n}').playing`, 6), `a tap: she sits down to listen, and the ${n} plays`); await t.sleep(1500); ok((await toy(n)).notes > 0, 'notes float up');
       await t.sleep(8000); const m = await toy(n); ok(m.playing && m.plays >= 1 && m.guests > 0, `the ${n} plays a whole song and keeps playing (${m.plays} runs), and the animals of the island come and sit round (${m.guests})`); await t.shot(`tmp-shots/y-${n}-land.png`);
-      if (n === 'fluitist') {   // on the hill: they come up the steps and stand on the hilltop, none sunk into it (Oscar: they half vanished at its edge); the otter stays in its pool
-        ok(await until(`__p.toy('fluitist').guests === __p.toy('fluitist').invited`, 20), 'every guest gets to its seat on the hilltop');
+      if (n === 'fluitist') {   // on the east lawn by the giant (once on the hill: they half vanished at its edge), none sunk in (Oscar: they half vanished at its edge); the otter stays in its pool
+        ok(await until(`__p.toy('fluitist').guests === __p.toy('fluitist').invited`, 20), 'every guest gets to its seat round him');
         const sunk = await t.ev(`(() => { const top = __p.dbg.figures.find(f => f.name === 'fluitist').y; return __p.toy('fluitist').who.map(([q]) => __p.dbg.figures.find(f => f.name === q)).filter(f => Math.abs(f.y - top) > .08).map(f => f.name + ' ' + f.y.toFixed(2)); })()`);
-        ok(Array.isArray(sunk) && sunk.length === 0, `all of them stand on the hilltop, at the flute player's height (${JSON.stringify(sunk)})`);
+        ok(Array.isArray(sunk) && sunk.length === 0, `all of them stand at the flute player's height, none sunk in (${JSON.stringify(sunk)})`);
         ok(!(await toy('fluitist')).who.some(([q]) => q === 'otter'), 'the otter stays in its pool'); await t.shot('tmp-shots/y-fluitist-all-land.png'); }
       await t.ev(`__p.keys(['d'])`); await t.sleep(150); await t.ev('__p.keys([])'); ok(await until(`!__p.toy('${n}').playing && !__p.toy('${n}').sitting`, 3), 'she moves: the music ends');
     }

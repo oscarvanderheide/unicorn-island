@@ -32,21 +32,23 @@ export default async function (t) {
     window.__hidU = () => (uni.g.visible ? __hid(uni) : 0);
   })()`);
   const w = await t.ev(`__p.places('wei')`),
-    ox = w.climb[0] - 29.7,
-    oz = w.climb[1] + 4.9;
-  const up = [[29.7, -7.6], [27.0, -7.9], [24.0, -7.2], [22.75, -7.4], [22.05, -8.1], [22.4, -8.8], [23.3, -9.0], [25.2, -9.2], [24.8, -10.2], [23.6, -10.1]];
-  const legs = [...up, ...up.slice(0, -1).reverse(), [29.7, -4.9]];
+    ox = 0,
+    oz = 0;
+  // up the three climbing walls and down again (climbwall.js), each by a tap on its stones
+  const legs = ['klimwand1', 'klimwand2', 'klimwand3', 'klimwand3', 'klimwand2', 'klimwand1'];
   await t.ev(`__p.placeAt(${w.climb[0]}, ${w.climb[1]})`);
   await t.sleep(2000);
   const worst = {};
   let frames = 0,
     hidden = 0;
-  for (const [x, z] of legs) {
-    await t.ev(`__p.walkTo(${x + ox}, ${z + oz})`);
-    for (let i = 0; i < 120; i++) {
+  for (const leg of legs) {
+    await t.ev(`__p.tap('${leg}')`);
+    let still = 0;
+    for (let i = 0; i < 400 && still < 12; i++) {
       await t.sleep(70);
-      const r = await t.ev(`({ h: __hid(), u: __hidU(), s: __p.shots().on, g: __p.info().girl })`);
+      const r = await t.ev(`({ h: __hid(), u: __hidU(), s: __p.shots().on, g: __p.info().girl, p: __p.info().playing })`);
       frames++;
+      still = r.p ? 0 : still + 1;
       const gx = +(r.g[0] - ox).toFixed(2),
         gz = +(r.g[1] - oz).toFixed(2);
       if (process.env.ALL) console.log(`${r.s.padEnd(8)} her ${(r.h * 100).toFixed(0).padStart(3)}%  uni ${(r.u * 100).toFixed(0).padStart(3)}%  ${gx} ${gz} y ${r.g[2].toFixed(2)}`);
@@ -62,7 +64,6 @@ export default async function (t) {
           fs.writeFileSync(`${dir}/${r.s}.png`, Buffer.from(p.result.data, 'base64'));
         }
       }
-      if (Math.hypot(r.g[0] - x - ox, r.g[1] - z - oz) < 0.25) break;
     }
   }
   console.log(`\n${hidden} of ${frames} moments more than a quarter hidden`);

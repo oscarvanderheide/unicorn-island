@@ -5,6 +5,7 @@
 // One rule for every input: sideways pushes, touching her gets off. The toy moves her (S.girl: x, z, lift, lean, poseName,
 // face) and calls S.stopPlay() when she is off. toy.look is where the camera looks meanwhile, so the picture holds still.
 import { THREE, paper } from './kit.js';
+import { S as cS } from './cut.js';
 import { come, home } from './sister.js';
 
 const COL = {
@@ -512,53 +513,134 @@ export function balloon(S, x, y, z) {
   const { girl, sfx } = S,
     [wx, wz] = S.at([x, z]),
     TOP = 15;
-  const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.3, 6), paper('#8d6a48'));
+  // cut from paper, flat (Oscar: "the balloon and basket should be flat paper style"): two cards that turn to the camera,
+  // the balloon with its ropes and the back of the basket, and the basket's front, which stands in front of her when she
+  // rides, so she is in it up to her waist
+  const peg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 0.02), paper('#8d6a48'));
   peg.position.set(x + 1.1, y + 0.15, z + 0.3);
   peg.castShadow = true;
   S.root.add(peg);
-  const car = new THREE.Group();
-  car.userData.live = true;
-  car.position.set(x, y, z);
-  S.root.add(car);
-  const basket = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.5, 0.8), paper('#c79a66'));
-  basket.position.y = 0.32;
-  basket.castShadow = basket.receiveShadow = true;
-  car.add(basket);
-  const rim = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.07, 0.87), paper('#a97a4e'));
-  rim.position.y = 0.58;
-  car.add(rim);
-  for (const [sx, sz] of [
-    [-0.42, -0.34],
-    [0.42, -0.34],
-    [-0.42, 0.34],
-    [0.42, 0.34]
-  ]) {
-    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.5, 4), paper('#efe8dc'));
-    r.position.set(sx * 1.15, 1.3, sz * 1.15);
-    r.rotation.z = -sx * 0.28;
-    r.rotation.x = sz * 0.28;
-    car.add(r);
-  }
-  const gores = ['#e98f8f', '#fbf5ea', '#f2c65c', '#fbf5ea', '#9ed9cf', '#fbf5ea', '#bba6ea', '#fbf5ea'];
-  // folded card (Oscar, 2026-12-01: "just do it all": nothing smooth and round): every gore one flat panel wide and five
-  // folds tall, so the envelope is a faceted paper lantern, still a balloon
-  gores.forEach((c, i) => {
-    const s = new THREE.Mesh(
-      new THREE.SphereGeometry(1.45, 1, 5, (i / 8) * 6.283, 6.283 / 8),
-      paper(c, { extra: { flatShading: true } })
-    );
-    s.scale.y = 1.18;
-    s.position.y = 3.35;
-    s.castShadow = true;
-    car.add(s);
-  });
-  const skirt = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.62, 0.46, 0.5, 8, 1, true),
-    paper('#e98f8f', { side: THREE.DoubleSide, extra: { flatShading: true } })
-  );
-  skirt.position.y = 1.9;
-  car.add(skirt);
-  S.glue(car);
+  const GORES = ['#e98f8f', '#fbf5ea', '#f2c65c', '#fbf5ea', '#9ed9cf', '#fbf5ea', '#bba6ea'];
+  // the envelope: a drop, round above and drawn in below; the gores are the same drop narrower and narrower inside it
+  const drop = k => {
+    const pts = [];
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2,
+        r = Math.sin(a) > 0 ? 1 - 0.38 * Math.sin(a) ** 2 : 1;
+      pts.push([150 + Math.cos(a) * 128 * r * k, 175 + Math.sin(a) * (Math.sin(a) > 0 ? 190 : 160)]);
+    }
+    return cS(pts);
+  };
+  const ENVELOPE = {
+    w: 300,
+    h: 560,
+    frames: 1,
+    size: 4.9,
+    thing: true,
+    draw(g) {
+      // the ropes, down to the basket's corners
+      for (const [ax, bx] of [
+        [96, 92],
+        [204, 208],
+        [130, 124],
+        [170, 176]
+      ])
+        piece(
+          g,
+          '#efe8dc',
+          P([
+            [ax - 2, 340],
+            [ax + 2, 340],
+            [bx + 2, 470],
+            [bx - 2, 470]
+          ]),
+          0
+        );
+      piece(g, GORES[0], drop(1));
+      GORES.slice(1).forEach((c, i) => piece(g, c, drop(1 - (i + 1) * 0.14), 0.4));
+      piece(
+        g,
+        '#e98f8f',
+        P([
+          [112, 330],
+          [188, 330],
+          [178, 372],
+          [122, 372]
+        ])
+      ); // the skirt
+      line(g, '#d07a7a', 2, [
+        [116, 340],
+        [184, 340]
+      ]);
+      piece(
+        g,
+        '#a97a4e',
+        P([
+          [84, 466],
+          [216, 466],
+          [212, 478],
+          [88, 478]
+        ])
+      ); // the basket's back rim
+      piece(
+        g,
+        '#c79a66',
+        P([
+          [90, 478],
+          [210, 478],
+          [204, 556],
+          [96, 556]
+        ])
+      );
+    }
+  };
+  const BASKET = {
+    w: 300,
+    h: 120,
+    frames: 1,
+    size: 4.9 * (120 / 560),
+    thing: true,
+    draw(g) {
+      piece(
+        g,
+        '#c79a66',
+        P([
+          [84, 30],
+          [216, 30],
+          [206, 116],
+          [94, 116]
+        ])
+      );
+      for (const yy of [52, 74, 96])
+        line(g, '#a97a4e', 3, [
+          [92, yy],
+          [208, yy]
+        ]);
+      for (let xx = 104; xx < 205; xx += 16)
+        line(g, '#b3854f', 2, [
+          [xx, 32],
+          [xx + 2, 114]
+        ]);
+      piece(
+        g,
+        '#a97a4e',
+        P([
+          [78, 18],
+          [222, 18],
+          [218, 34],
+          [82, 34]
+        ])
+      ); // the front rim
+    }
+  };
+  const car = S.figure('ballon', ENVELOPE),
+    front = S.figure('ballonmand', BASKET);
+  const place = () => {
+    car.x = front.x = wx;
+    car.z = wz;
+    front.z = wz + 0.16;
+    car.floatY = car.y = front.floatY = front.y = y + h;
+  };
   const rope = new THREE.Line(
     new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(x + 1.1, y + 0.3, z + 0.3),
@@ -573,6 +655,7 @@ export function balloon(S, x, y, z) {
     t = 0,
     h = 0,
     rides = 0;
+  place();
   const ease = k => k * k * (3 - 2 * k);
   const toy = {
     rest: true,
@@ -636,7 +719,7 @@ export function balloon(S, x, y, z) {
       girl.view = 'front';
     }
   };
-  S.tap(car, () => {
+  car.onTap = front.onTap = () => {
     if (S.playing()) return;
     S.walkThen(
       wx + 0.95,
@@ -649,12 +732,12 @@ export function balloon(S, x, y, z) {
       },
       1.3
     );
-  });
+  };
   return {
     toy,
     state: () => ({ mode, h, rides }),
     step() {
-      car.position.y = y + h;
+      place();
       const pa = rope.geometry.attributes.position;
       pa.setXYZ(1, x + 0.45, y + 0.2 + h, z + 0.1);
       pa.needsUpdate = true;

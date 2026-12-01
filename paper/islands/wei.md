@@ -126,3 +126,18 @@ Built as drawn, with these changes:
 - **The pasture's fence** is cut from card: low pointed posts and two rails. It is solid, with a gate on the north side facing the lane.
 
 Not changed: the mountain, the pool, the hill, the giant, the nest, the kite, the bridges' own planks.
+
+## Later the same day
+
+- **The mountain** has three tiers instead of five, and no stairs.
+  - The first tier is as tall as the waterfall, so the water comes over its lip and runs down the whole face into the pool.
+  - She climbs small stones stuck to the rock (`climbwall.js`), three walls zigzagging up to the nest: a tap and she
+    climbs by herself, and holding up or down steers her.
+  - From up there, a tap on anything lower takes her down wall by wall.
+  - Oscar: "the stairs up to the mountain are annoying and we flicker through them"; "the first climb can also be like
+    the entire height of the waterfall".
+- **The bridges and the jetty** run into notches cut out of the island's edge, and the ways begin at the notches' ends.
+  Oscar: "cut out some part from the land".
+- **The flute player** moved off the hill to the open lawn in the east, by the sleeping giant. There is room there for
+  her and the animals to sit round him. Oscar: "im sure there's a better spot on the island for him and us to sit".
+- **The balloon** is two flat paper cards: the envelope with its ropes, and the basket's front, which she stands behind.

@@ -38,6 +38,7 @@ import { PEOPLE2, PROPS2 } from './people2.js';
 import { sheep, lamb, otter } from './critters2.js';
 import { nest } from './hatch.js';
 import { summit } from './mountain.js';
+import { climbWall } from './climbwall.js';
 import { befriend } from './companion.js';
 import { weiLand, BACK } from './lands.js';
 import { giant } from './giant.js';
@@ -71,7 +72,66 @@ export default {
       [x1, z1],
       [x0, z1]
     ];
-    const { SAND, GRASS, SAND_E, GRASS_E, HILL, TOP, bridge: W } = weiLand();
+    const { SAND: SAND0, GRASS: GRASS0, SAND_E, GRASS_E, HILL, TOP, bridge: W } = weiLand();
+    // where a bridge or the jetty comes in, a notch is cut out of the island's edge, as wide as its planks and a step deep, and
+    // the planks run on into it at their own height (Oscar: "wouldnt it be nicer if the wood extends a bit into the island
+    // instead ... if necessary, cut out some part from the land"). The bridges' and the jetty's decks already reach that far
+    // in under the grass; the way begins at the notch's inner end. [a point on land, out along (ux, uz), half its width]
+    const NOTCHES = [
+      { c: [W[0] + 0.3, W[1]], u: [-1, 0], half: 0.7 }, // the village's bridge (set-dorp.js)
+      { c: [-0.5, 10.8], u: [0, 1], half: 0.7 }, // the beach's bridge (set-strand.js)
+      { c: [8.6, 8.6], u: [1, 1], half: 0.66 } // the jetty (jetty.js, below)
+    ];
+    // where the line c + n s + u t leaves the polygon outward: [t, edge, point], or null
+    const leave = (P, c, u, n, sv) => {
+      let best = null;
+      for (let i = 0; i < P.length; i++) {
+        const [ax, az] = P[i],
+          [bx, bz] = P[(i + 1) % P.length],
+          ox = c[0] + n[0] * sv,
+          oz = c[1] + n[1] * sv,
+          ex = bx - ax,
+          ez = bz - az,
+          den = u[0] * ez - u[1] * ex;
+        if (Math.abs(den) < 1e-9) continue;
+        const t = ((ax - ox) * ez - (az - oz) * ex) / den,
+          q = ((ax - ox) * u[1] - (az - oz) * u[0]) / den;
+        if (q < 0 || q > 1 || t < 0) continue;
+        if (!best || t > best.t) best = { t, i, q, pt: [ox + u[0] * t, oz + u[1] * t] };
+      }
+      return best;
+    };
+    const notch = (P, N) => {
+      const l = Math.hypot(...N.u),
+        u = [N.u[0] / l, N.u[1] / l],
+        n = [-u[1], u[0]],
+        A = leave(P, N.c, u, n, -N.half),
+        B = leave(P, N.c, u, n, N.half);
+      if (!A || !B) return P;
+      const tIn = N.tIn,
+        inner = (sv, t) => [N.c[0] + n[0] * sv + u[0] * t, N.c[1] + n[1] * sv + u[1] * t];
+      A.inner = inner(-N.half, tIn);
+      B.inner = inner(N.half, tIn);
+      const L = P.length,
+        fwd = (B.i - A.i + L) % L,
+        back = (A.i - B.i + L) % L;
+      let [f, g] = fwd < back || (fwd === 0 && A.q < B.q) ? [A, B] : [B, A];
+      if (f.i === g.i && f.q > g.q) [f, g] = [g, f];
+      const out = [f.pt, f.inner, g.inner, g.pt],
+        m = f.i === g.i ? L : (f.i - g.i + L) % L;
+      for (let k = 0; k < m; k++) out.push(P[(g.i + 1 + k) % L]);
+      return out;
+    };
+    for (const N of NOTCHES) {
+      const l = Math.hypot(...N.u),
+        u = [N.u[0] / l, N.u[1] / l],
+        n = [-u[1], u[0]],
+        ts = [-N.half, N.half].map(sv => leave(SAND0, N.c, u, n, sv).t);
+      N.tIn = Math.min(...ts) - 1.0; // (one step deep, from the shore's nearer side)
+      N.end = [N.c[0] + u[0] * (N.tIn - 0.02), N.c[1] + u[1] * (N.tIn - 0.02)];
+    }
+    const SAND = NOTCHES.reduce(notch, SAND0),
+      GRASS = NOTCHES.reduce(notch, GRASS0);
 
     /* ---------------- the land: a beach, the meadow, the hill and its top ---------------- */
     // the meadow's own look (Oscar: the islands felt alike): 'the patchwork hills', warm late-summer grass, fields cut like a quilt
@@ -156,11 +216,11 @@ export default {
     /* ---------------- the waterfall: a cliff of pale stone, water falling in paper strips, a pool, five stones that sing ---------------- */
     const CLIFF = blob(23.5, -7.6, 5.8, 2.3, 411, 44, 0.06),
       POOL = blob(23.5, -3.1, 4.5, 2.15, 412, 44, 0.05),
-      CLIFF2 = blob(23.3, -7.8, 4.6, 1.8, 413, 40, 0.06),
-      CLIFF3 = blob(23.6, -8.0, 3.3, 1.3, 414, 36, 0.06);
-    root.add(slab(CLIFF, 1.5, 1.5, P('rock'), P('rock2')));
-    root.add(slab(CLIFF2, 2.4, 0.9, P('rock2'), P('rock')));
-    root.add(slab(CLIFF3, 3.1, 0.7, P('rock'), P('rock2')));
+      H_T1 = 3.1;
+    // the first tier is as tall as the waterfall (Oscar: "the first climb can also be like the entire height of the
+    // waterfall. the watefall is like not connected to part of the mountain"): the water comes over its lip and runs down
+    // its whole face into the pool. (It was three low tiers, and the fall hung in the air in front of the upper two)
+    root.add(slab(CLIFF, H_T1, H_T1, P('rock'), P('rock2')));
     // the mountain goes on up (Oscar, 2026-11-30: "the mountain could be much higher ... once on top, we could find the nice
     // hatching spot there"): two more tiers behind, each a step further back, reaching down into the sea behind the island,
     // stone steps up the front of each, and on the top the nest, with nothing but sea and sky behind it
@@ -174,46 +234,11 @@ export default {
         CAP = paper('#b7bf72');
       root.add(slab(blob(23.8, -10.8, 2.1, 1.05, 417, 32, 0.05), H_TOPM + 0.012, 0.012, MOSS, MOSS));
       for (const [b, h] of [
-        [blob(23.5, -8.0, 5.2, 1.7, 418, 40, 0.07), 1.5],
-        [blob(23.3, -8.2, 4.0, 1.25, 419, 36, 0.07), 2.4],
-        [blob(23.6, -8.35, 2.8, 0.7, 420, 32, 0.07), 3.1],
+        [blob(23.5, -8.0, 5.2, 1.7, 418, 40, 0.07), H_T1],
         [blob(23.4, -9.55, 2.4, 0.75, 421, 32, 0.07), H_C4]
       ])
         root.add(slab(b, h + 0.01, 0.01, CAP, CAP));
     }
-    // (each flight runs along the foot of the next tier's face, so it stands in the open in front of it, and she steps off its top step onto the tier)
-    for (const [x0, z0, x1, z1, h, base] of [
-      [22.55, -8.35, 22.95, -7.85, 3.35, 3.1],
-      [22.2, -8.35, 22.6, -7.85, 3.6, 3.1],
-      [21.85, -8.4, 22.25, -7.85, 3.85, 3.1], // from the ledge up to the next tier, going west
-      [23.6, -9.35, 23.97, -8.85, 4.35, 3.1],
-      [23.95, -9.35, 24.32, -8.85, 4.6, 3.1],
-      [24.3, -9.35, 24.67, -8.85, 4.85, 3.1],
-      [24.65, -9.4, 25.02, -8.85, 5.1, 3.1],
-      [25.0, -9.72, 25.4, -8.85, 5.3, 3.1]
-    ]) {
-      // and up to the top, going east
-      const b = [x0, z0, x1, z1];
-      root.add(slab(rect(...b), h, h - base + 0.02, P('rock2'), P('rock')));
-      stairs.push({ b, h });
-    }
-    // the mountain can be climbed (Oscar, 2026-11-29: "add like a mountain thing we can climb (perhaps where the waterfall is as well)"):
-    // stone steps up its east side, tier by tier, to the top, where she looks up at the stars (mountain.js)
-    for (const [x0, z0, x1, z1, h, base] of [
-      [29.25, -5.9, 30.15, -5.2, 0.3, 0],
-      [29.25, -6.6, 30.15, -5.9, 0.6, 0],
-      [29.25, -7.3, 30.15, -6.6, 0.9, 0],
-      [29.25, -8.0, 30.15, -7.3, 1.2, 0],
-      [28.4, -8.1, 29.4, -7.2, 1.5, 0],
-      [27.85, -8.25, 28.4, -7.35, 1.8, 1.5],
-      [27.45, -8.25, 27.85, -7.35, 2.1, 1.5],
-      [26.95, -8.4, 27.2, -7.6, 2.6, 2.4],
-      [26.65, -8.4, 26.95, -7.6, 2.85, 2.4]
-    ]) {
-      const b = [x0, z0, x1, z1];
-      root.add(slab(rect(...b), h, h - base + 0.02, P('rock2'), P('rock')));
-      stairs.push({ b: x0 === 29.25 ? [x0 + 0.3, z0, x1, z1] : x0 === 28.4 ? [x0, z0, 29.62, z1] : b, h });
-    } // (she walks up the middle of the first flight, not along the cliff's side where its ledge hid her feet; the landing's floor reaches over to it, or between the two lay a strip of nothing she could not cross coming down)
     root.add(slab(POOL, H_GRASS + 0.02, 0.02, P('water'), whiteEdge));
     const fallZ = (() => {
       let z = -7.6;
@@ -266,9 +291,7 @@ export default {
     S.door('waterval', [22.6, fallZ - 0.1, 24.4, fallZ + 0.75], [23.5, fallZ + 1.5], [0, -1], true, null, H_GRASS); // (only down in the pool: not from the mountain's first ledge above it)   // under the fall: the way into the cave behind it (set-grot.js); she has to swim there
     S.floor(H_TOPM, TOPM);
     S.floor(H_C4, CLIFF4);
-    S.floor(3.1, CLIFF3);
-    S.floor(2.4, CLIFF2);
-    S.floor(1.5, CLIFF);
+    S.floor(H_T1, CLIFF);
     S.water(H_GRASS, POOL); // the pool is light water: with the snorkel she swims in it
     S.floor(H_TOP, TOP);
     S.floor(H_HILL, HILL);
@@ -303,34 +326,9 @@ export default {
         laid.push(blob(x, z, 0.3, 0.3, 1, 8, 0));
       });
     };
-    // where a way meets a bridge or the jetty: a landing of trodden earth as wide as the planks, its outer side cut along
-    // the shore, so the way runs right up to the planks and never over them (Oscar: "either they should touch or not, but
-    // now one doesnt and the other overlaps the bridge"). From (cx, cz) on land, out along (ux, uz); gives back the point
-    // a way should end at, a little in from the shore
-    const onLand = (x, z) => inPoly(SAND, x, z) || inPoly(SAND_E, x, z);
-    const landing = (cx, cz, ux, uz, half) => {
-      const l = Math.hypot(ux, uz),
-        dx = ux / l,
-        dz = uz / l,
-        out = [],
-        inn = [];
-      for (let s = -half; s <= half + 1e-6; s += half / 6) {
-        const px = cx - dz * s,
-          pz = cz + dx * s;
-        let t = 0;
-        while (onLand(px + dx * (t + 0.01), pz + dz * (t + 0.01)) && t < 6) t += 0.01;
-        out.push([px + dx * t, pz + dz * t]);
-        inn.push([px + dx * (t - 0.7), pz + dz * (t - 0.7)]);
-      }
-      lay([...out, ...inn.reverse()], ground('lane'));
-      const mid = out[Math.floor(out.length / 2)];
-      return [mid[0] - dx * 0.35, mid[1] - dz * 0.35];
-    };
     const X = [-1.5, 2.2]; // where the paths meet
     lay(blob(X[0], X[1], 1.9, 1.4, 431, 36, 0.06), ground('lane'));
-    const fromVillage = landing(W[0] + 0.3, W[1], -1, 0, 0.66), // the village's bridge (set-dorp.js), 1.2 wide
-      toBeach = landing(-0.5, 10.8, 0, 1, 0.66), // the beach's bridge (set-strand.js)
-      toJetty = landing(8.6, 8.6, 1, 1, 0.64); // the jetty (jetty.js, below)
+    const [fromVillage, toBeach, toJetty] = NOTCHES.map(N => N.end); // (the ways begin at the notches' inner ends)
     way(root, lay, [fromVillage, [-11, 2.5], [-7.5, 2.9], [-4.2, 2.0], [X[0] - 1.2, X[1]]], 0.9, 432, 'lane'); // from the bridge
     way(
       root,
@@ -372,13 +370,14 @@ export default {
         [22.5, 0.3],
         [25.6, 0.0],
         [27.8, -0.9],
-        [29.2, -2.4],
-        [29.7, -4.85]
+        [29.0, -2.6],
+        [28.6, -4.2],
+        [27.3, -5.0]
       ],
       0.8,
       439,
       'lane'
-    ); // and on round the pool's south bank to the foot of the mountain's steps
+    ); // and on round the pool's south bank to the foot of the climbing wall
     way(root, lay, [[X[0] + 0.2, X[1] + 1.0], [-1.0, 4.8], [-0.3, 7.4], [-0.5, 9.4], toBeach], 0.8, 435, 'lane'); // south, to the bridge to the beach
     way(
       root,
@@ -470,10 +469,10 @@ export default {
         S,
         CARDS3.koe,
         [
-          [21.3, 1.5],
-          [23.4, 1.3],
-          [22.4, 2.4],
-          [20.6, 2.2]
+          [19.8, 1.6],
+          [21.4, 1.3],
+          [20.7, 2.5],
+          [19.3, 2.4]
         ],
         'koe',
         () => S.sfx.moo()
@@ -482,9 +481,9 @@ export default {
         S,
         CARDS3.kalf,
         [
-          [22.0, 1.9],
-          [23.8, 2.1],
-          [21.4, 2.7]
+          [20.3, 2.0],
+          [21.8, 2.3],
+          [19.7, 2.9]
         ],
         'kalf',
         () => S.sfx.moo()
@@ -512,7 +511,7 @@ export default {
     const folk = {
       bakker: baker(S, 4.75, -4.35),
       schilder: painter(S, 16.4, -2.4), // on the pool's west bank, facing the fall, her easel between her and the water
-      fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, -8.2, -3.5, {
+      fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, 24.4, 2.0, {
         sound: () => S.sfx.song('jacques', 'flute'),
         play: [0, 1],
         rest: 2,
@@ -555,7 +554,7 @@ export default {
       herd.nest = nest(S, 23.5, H_TOPM, -10.75, {
         drop: 8,
         sun: [-0.4, 1.1, -8.6],
-        sisterFrom: [24.15, -9.1],
+        sisterFrom: [25.6, -10.4], // (she comes running in over the top: no steps up there any more)
         beacon: true,
         after: done => herd.summit.start(done)
       });
@@ -573,11 +572,11 @@ export default {
       [11.0, 5.3],
       [11.8, 5.0],
       [10.4, 5.4],
-      [24.8, 3.1],
-      [25.6, 2.8],
-      [25.2, 3.7],
-      [26.0, 3.5],
-      [24.6, 3.8]
+      [27.1, 2.4],
+      [27.9, 2.1],
+      [27.5, 3.0],
+      [28.3, 2.8],
+      [26.9, 3.1]
     ];
     // a tap: she picks one, like any flower; walking through one blows its seeds off, and it is a bare stalk for a while
     const clocks = CLOCKS.map(([x, z], i) => {
@@ -671,7 +670,7 @@ export default {
     ];
     // the dandelions' two corners: wild, at the edges (by the track to the jetty, and in the east past the giant)
     cut(11.1, 4.9, 1.4, 1.0, 495, GROUND.high);
-    cut(25.3, 3.3, 1.3, 1.0, 496, GROUND.high);
+    cut(27.6, 2.6, 1.3, 1.0, 496, GROUND.high);
     // groves of umbrella trees (paper.js umbrella), two or three together, at the back and the sides, never in a row and
     // never at the rock; a few tufts at their feet
     const LONE = [
@@ -754,11 +753,8 @@ export default {
     const grass = meadow(S, spots.length, () => spots[si++] || null, 462, 0, ['#7f9d5e', '#8fb06c', '#86a466'], bunch);
     // golden grass in tufts along the back of each tier, where it never hides her
     for (const [cx, cz, h, n] of [
-      [21.0, -8.7, 1.5, 5],
-      [26.5, -8.6, 1.5, 4],
-      [21.4, -8.7, 2.4, 4],
-      [25.3, -8.9, 2.4, 3],
-      [24.4, -8.9, 3.1, 3],
+      [21.0, -8.4, H_T1, 4],
+      [27.6, -7.6, H_T1, 4],
       [21.6, -9.9, H_C4, 4],
       [25.6, -10.0, H_C4, 2],
       [22.2, -11.4, H_TOPM, 4],
@@ -775,21 +771,95 @@ export default {
       [px1, pz1] = S.at([28.1, -2.7]),
       sx = stones.map(s => S.at([s.x, s.z])[0]);
     jetty(S, 'wei', [8.6, 8.6], [1, 1]); // a rustic jetty in the south-east, with a box of flowers: the boat comes in here too (boat.js, jetty.js)
-    // the way down the mountain (Oscar, 2026-11-30: "getting down from the mountian is hard with tapping on small screen"): up
-    // there the camera shows little but the tier she is on and the sea, and the steps are a sliver at the edge. So while she
-    // is up on it, a tap on the sea, on a rock face or on anything lower than where she stands takes her all the way down the
-    // steps to the mountain's foot. A tap on her own tier is a walk there, as anywhere
+    // the climb (climbwall.js): three walls of small stones on the rock faces, one up each tier, zigzagging up. The first
+    // beside the waterfall from the pool's bank, the whole height of the fall; the second up the next tier's face; the last
+    // up to the top and the nest. Up there a tap on anything lower takes her all the way down, wall by wall (Oscar,
+    // 2026-11-30: "getting down from the mountian is hard with tapping on small screen"), and from below a tap on a wall or
+    // on a tier above takes her up to it
+    const faceAt = (poly, x) => {
+      let best = -99;
+      for (let v = -14; v <= 0; v += 0.01) if (inPoly(poly, x, v)) best = v;
+      return best;
+    };
+    const walls = [
+      climbWall(S, {
+        x: 26.9,
+        face: faceAt(CLIFF, 26.9),
+        faceOf: x => faceAt(CLIFF, x),
+        y0: H_GRASS,
+        y1: H_T1,
+        seed: 610
+      }),
+      climbWall(S, {
+        x: 25.2,
+        face: faceAt(CLIFF4, 25.2),
+        faceOf: x => faceAt(CLIFF4, x),
+        y0: H_T1,
+        y1: H_C4,
+        seed: 620
+      }),
+      climbWall(S, { x: 22.5, face: faceAt(TOPM, 22.5), faceOf: x => faceAt(TOPM, x), y0: H_C4, y1: H_TOPM, seed: 630 })
+    ];
+    const LEVELS = [H_GRASS, H_T1, H_C4, H_TOPM];
     {
-      const [mx0, mz0] = S.at([19.8, -12.6]),
-        [mx1, mz1] = S.at([31.0, -5.0]),
-        [fx, fz] = S.at([29.7, -4.6]);
-      const up = () => girl.x > mx0 && girl.x < mx1 && girl.z > mz0 && girl.z < mz1 && (girl.y || 0) > 1.0;
+      const [mx0, mz0] = S.at([19.0, -12.6]),
+        [mx1, mz1] = S.at([31.0, -4.6]);
+      const onMountain = (x, z) => x > mx0 && x < mx1 && z > mz0 && z < mz1;
+      const levelOf = y => {
+        let k = 0;
+        LEVELS.forEach((h, i) => {
+          if (Math.abs(h - y) < Math.abs(LEVELS[k] - y)) k = i;
+        });
+        return k;
+      };
+      const here = () => levelOf(girl.y || 0);
+      // up, wall by wall, to tier `k`; then
+      const upTo = (k, then) => {
+        const l = here();
+        if (l >= k) {
+          if (then) then();
+          return;
+        }
+        walls[l].up(() => upTo(k, then));
+      };
+      const downTo = (k, then) => {
+        const l = here();
+        if (l <= k) {
+          if (then) then();
+          return;
+        }
+        walls[l - 1].down(() => downTo(k, then));
+      };
+      walls.forEach((w, i) =>
+        S.tap(
+          w.hit,
+          () => {
+            if (S.playing()) return;
+            const l = here();
+            if (l <= i) upTo(i + 1);
+            else downTo(i);
+          },
+          'klimwand' + (i + 1)
+        )
+      );
       S.groundTap((wx, wz) => {
-        if (S.playing() || !up()) return false;
-        const h = S.heightAt(wx, wz);
-        if (h !== null && h > (girl.y || 0) - 0.3) return false;
+        if (S.playing()) return false;
+        const h = S.heightAt(wx, wz),
+          l = here();
+        if (h === null) {
+          if (l === 0) return false;
+          sfx.hop();
+          downTo(0); // (a tap on the sea from up there: all the way down)
+          return true;
+        }
+        const k = levelOf(h);
+        if (k === l || Math.abs(LEVELS[k] - h) > 0.4) return false; // (her own tier, or the meadow's low rises: a walk)
+        if (k < l && !onMountain(girl.x, girl.z)) return false;
+        if (k > l && !onMountain(wx, wz)) return false;
         sfx.hop();
-        S.walkThen(fx, fz, () => {});
+        const go = () => S.walkThen(wx, wz, () => {});
+        if (k > l) upTo(k, go);
+        else downTo(k, go);
         return true;
       });
     }
@@ -810,6 +880,7 @@ export default {
         grass.step(e);
         flora.step(e);
         for (const q of [
+          ...walls,
           ...benches,
           ...lamps,
           ...mills,
@@ -905,24 +976,13 @@ export default {
         },
         {
           name: 'klim2',
-          zone: [20.0, -8.3, 27.3, -6.6],
+          zone: [19.5, -8.3, 29.4, -6.0],
           span: 8.5,
           tall: 6.5,
           rise: 0.13,
           riseTall: 0.17,
           ly: 1.1,
           yaw: -0.35,
-          fy: 1
-        },
-        {
-          name: 'klim1',
-          zone: [26.4, -8.6, 30.4, -6.25],
-          span: 9.5,
-          tall: 7,
-          rise: 0.1,
-          riseTall: 0.14,
-          ly: 1.4,
-          yaw: 0.3,
           fy: 1
         },
         { name: 'heuvel', zone: [-10.6, -9.4, 0.6, -2.3], span: 17, tall: 9.5, rise: 0.4 }, // on the hill: further back, to see the meadow below and the kite above
@@ -932,13 +992,13 @@ export default {
       spots: { ...herd.reus.spots, ballon: [14.6, 3.3, -3.7], vlieger: [-6.4, H_TOP + 0.3, -6.5] },
       places: {
         trampoline: [10.9, -0.1],
-        cows: [22.3, 0.9],
+        cows: [20.6, 0.9],
         goat: [-3.6, -3.4],
         start: [W[0] + 1.4, W[1]],
         cross: [X[0], X[1]],
         hill: [-4.6, -3.4],
         top: [22.4, -10.4],
-        climb: [29.7, -4.9],
+        climb: [27.2, -4.7], // (the foot of the first wall, beside the waterfall)
         balloon: [15.6, -3.0],
         bakery: [3.2, -4.3],
         pool: [19.4, -2.2],
