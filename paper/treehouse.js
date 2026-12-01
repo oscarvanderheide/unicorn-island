@@ -125,6 +125,7 @@ export function treehouse(S, x, z) {
     // walking into the foot of the ladder she takes hold of it, as a tap on it does
     if (!mode && !S.playing() && Math.hypot(girl.x - foot[0], girl.z - foot[1]) < .6) { const p = S.pushing(); if (p[1] < -.6) begin(); }
     if (back >= 0) { back += dt; const k = Math.min(1, back / 3.5); barTo(.987 - (.987 - .012) * k * k * (3 - 2 * k)); if (k >= 1) back = -1; }   // the bar slides back up by itself
-    sway = Math.max(0, sway - dt * .1); ladder.rotation.x = Math.abs(Math.sin(time * 4)) * sway;   // (only ever swinging back, away from her: forward, its foot went through her) flag.rotation.y = Math.sin(time * 2.2) * .35;
+    // (the ladder only ever swings back, away from her: forward, its foot went through her)
+    sway = Math.max(0, sway - dt * .1); ladder.rotation.x = Math.abs(Math.sin(time * 4)) * sway; flag.rotation.y = Math.sin(time * 2.2) * .35;
   } };
 }
