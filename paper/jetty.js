@@ -32,13 +32,16 @@ export function jetty(S, kind, at, dir, h = -0.12, len = 3.2) {
     S.floor(h, [p(-0.9, -W), p(len, -W), p(len, W), p(-0.9, W)]);
     if (kind === 'bos')
       for (let a = -0.7; a < len; a += 0.3) {
-        const lg = m3(new THREE.CylinderGeometry(0.14, 0.14, 2 * W + 0.1, 8), a % 0.6 < 0.3 ? LOOK.plank : '#b9875a');
+        const lg = m3(
+          new THREE.CylinderGeometry(0.14, 0.14, 2 * W + 0.1, 6, 1, false, Math.PI / 6),
+          a % 0.6 < 0.3 ? LOOK.plank : '#b9875a'
+        );
         const [cx, cz] = p(a + 0.14, 0);
         lg.rotateY(rot);
         lg.rotateX(Math.PI / 2);
         lg.position.set(cx, h - 0.1, cz);
         root.add(lg);
-      } // (round logs side by side, across the way)
+      } // (logs side by side, across the way: six-sided, folded card, flat on top)
     else
       for (let a = -0.7; a < len; a += 0.32)
         root.add(

@@ -10,6 +10,7 @@
 // scatter(S, n, pick, seed, make) plants n of something: `pick(R)` gives a spot [x, y, z] or null, `make(R, k)` the thing.
 import { THREE, rng, paper, card, sunPts } from './kit.js';
 import { groundTops, levelUnder } from './props.js';
+import { E, P, piece, ink } from './cut.js';
 
 const mesh = (geo, col, o) => {
   const m = new THREE.Mesh(geo, paper(col, o));
@@ -107,30 +108,44 @@ export function fern(R) {
   }
   return g;
 }
-export function toadstool(R) {
-  const g = new THREE.Group(),
-    r = 0.05 + R() * 0.04,
-    h = 0.06 + R() * 0.06,
-    stem = mesh(new THREE.CylinderGeometry(r * 0.32, r * 0.4, h, 6), '#f6efe2');
-  stem.position.y = h / 2;
-  g.add(stem);
-  const cap = mesh(
-    new THREE.SphereGeometry(r, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2),
-    pickOf(R, ['#b9785a', '#c98a5e', '#a8684e', '#d9a066'])
+/** the fairy rings' toadstools cut from paper, for cardfield.js (they were little 3D domes on sticks): a brown cap like half a
+ *  moon with pale dots, its gills a cream strip under it, on a short pale stalk. Variants 1 and 3 have a small one beside */
+const TOADCAPS = ['#b9785a', '#c98a5e', '#a8684e', '#d9a066'];
+function toad(g, x, foot, h, r, col) {
+  piece(
+    g,
+    '#f6efe2',
+    P([
+      [x - r * 0.3, foot],
+      [x + r * 0.3, foot],
+      [x + r * 0.22, foot - h],
+      [x - r * 0.22, foot - h]
+    ]),
+    0.5
   );
-  cap.scale.y = 0.65;
-  cap.position.y = h;
-  g.add(cap);
-  if (R() < 0.5) {
-    const s2 = g.clone();
-    s2.scale.setScalar(0.6);
-    s2.position.set(0.1, 0, 0.05);
-    const w = new THREE.Group();
-    w.add(g, s2);
-    return w;
-  }
-  return g;
+  piece(g, '#e9dcc4', E(x, foot - h, r * 0.9, r * 0.16), 0.4);
+  const dome = [];
+  for (let i = 0; i <= 12; i++)
+    dome.push([x + Math.cos((i / 12) * Math.PI) * r, foot - h - Math.sin((i / 12) * Math.PI) * r * 0.72]);
+  piece(g, col, P(dome), 0.7);
+  for (const [dx, dy, k] of [
+    [-0.4, 0.3, 0.14],
+    [0.15, 0.5, 0.12],
+    [0.5, 0.22, 0.1]
+  ])
+    ink(g, 'rgba(255,248,232,.75)', E(x + dx * r, foot - h - dy * r, k * r, k * r * 0.8));
 }
+export const TOADSTOOL = {
+  w: 96,
+  h: 80,
+  size: 0.2,
+  n: 4,
+  draw(g, v) {
+    const col = TOADCAPS[v % 4];
+    if (v % 2) toad(g, 72, 70, 12, 13, TOADCAPS[(v + 1) % 4]);
+    toad(g, v % 2 ? 40 : 48, 70, 22, 26, col);
+  }
+};
 const LEAF = [
     [0, 0],
     [0.05, 0.035],

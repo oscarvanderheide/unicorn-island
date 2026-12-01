@@ -375,7 +375,7 @@ export function owlHoots(S, owlToy, o = {}) {
   if (last) {
     nest.position.set(last[0] - lox, S.heightAt(last[0], last[1]) ?? 0, last[1] - loz);
     S.root.add(nest);
-    const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, last[2] - 0.1, 10), paper('#8d6a48'));
+    const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, last[2] - 0.1, 6), paper('#8d6a48'));
     stump.position.y = (last[2] - 0.1) / 2;
     stump.castShadow = true;
     nest.add(stump);
@@ -405,17 +405,30 @@ export function owlHoots(S, owlToy, o = {}) {
     g.userData.live = true;
     S.root.add(g);
     const mats = [];
+    // glowing toadstools: flat cards (a cap like half a moon on a pale stalk), the group turned to the camera in step
     if (kind === 'paddenstoelen')
       for (let k = 0; k < 4; k++) {
         const m = glowMat(k % 2 ? '#c9f2ff' : '#d9c8ff');
         mats.push(m);
-        const cap = new THREE.Mesh(
-          new THREE.SphereGeometry(0.09 + k * 0.015, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2),
-          m
+        const r = 0.09 + k * 0.015,
+          up = 0.12 + (k % 2) * 0.05,
+          dome = [];
+        for (let i = 0; i <= 8; i++)
+          dome.push([Math.cos((i / 8) * Math.PI) * r, Math.sin((i / 8) * Math.PI) * r * 0.7]);
+        const cap = card(dome, 0.01, m);
+        cap.castShadow = cap.receiveShadow = false;
+        cap.position.set((k - 1.5) * 0.22, up, (k % 2) * 0.12 + 0.012);
+        const st = card(
+          [
+            [-0.03, 0],
+            [0.03, 0],
+            [0.022, up + 0.01],
+            [-0.022, up + 0.01]
+          ],
+          0.01,
+          paper('#efe6d4')
         );
-        cap.position.set((k - 1.5) * 0.22, 0.12 + (k % 2) * 0.05, (k % 2) * 0.12);
-        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.03, 0.12 + (k % 2) * 0.05, 6), paper('#efe6d4'));
-        st.position.set(cap.position.x, (0.12 + (k % 2) * 0.05) / 2, cap.position.z);
+        st.position.set(cap.position.x, 0, cap.position.z - 0.006);
         g.add(cap, st);
       }
     if (kind === 'vos')
@@ -476,7 +489,9 @@ export function owlHoots(S, owlToy, o = {}) {
       }
       held = on;
       // the sights: they show when the lantern comes near
+      const [ccx, ccz] = S.camAt();
       for (const q of sights) {
+        if (q.kind === 'paddenstoelen') q.g.rotation.y = Math.atan2(ccx - q.wx, ccz - q.wz) * 0.85;
         const d = Math.hypot(girl.x - q.wx, girl.z - q.wz),
           k = on ? Math.max(0, 1 - (d - 1.5) / 3) : 0;
         for (const m of q.mats)

@@ -4,7 +4,8 @@
 import { THREE, rng, paper, slab, card, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge } from './kit.js';
 import { jetty } from './jetty.js';
 import { shore, meadow, bouquet, pinwheel, cabin, witchHouse, GROUND } from './props.js';
-import { findSpots, inOval, plantAt, fern, toadstool, fallenLeaf } from './flora.js';
+import { findSpots, inOval, plantAt, fern, TOADSTOOL, fallenLeaf } from './flora.js';
+import { cardField } from './cardfield.js';
 import { musician, witch } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { hedgehog, owl, squirrel, butterfly, deer, boars } from './critters.js';
@@ -385,16 +386,15 @@ export default {
       403,
       fern
     );
-    plantAt(
-      S,
-      rings.flatMap(([cx, cz]) =>
-        [0, 1, 2, 3, 4, 5, 6]
-          .map(i => spotAt(cx + Math.cos((i / 7) * 6.283) * 0.55, cz + Math.sin((i / 7) * 6.283) * 0.42))
-          .filter(Boolean)
-      ),
-      404,
-      toadstool
-    );
+    // the fairy rings: toadstools cut from paper, all of them one piece (cardfield.js)
+    const shrooms = cardField(S, { toadstool: TOADSTOOL }),
+      TR = rng(404);
+    for (const [cx, cz] of rings)
+      for (let i = 0; i < 7; i++) {
+        const at = spotAt(cx + Math.cos((i / 7) * 6.283) * 0.55, cz + Math.sin((i / 7) * 6.283) * 0.42);
+        if (at) shrooms.add('toadstool', at[0], at[1], at[2], { scale: 0.75 + TR() * 0.4 });
+      }
+    shrooms.build();
     plantAt(
       S,
       carpets.flatMap(([cx, cz]) => inOval(FR, cx, cz, 1.1, 0.75, 11, 0.16, okAt).map(([x, z]) => spotAt(x, z))),
@@ -495,6 +495,7 @@ export default {
         for (const b of Object.values(flies)) b.step(e);
         bunch.step(e);
         grass.step(e);
+        shrooms.step(e);
         harp.step(e);
         heks.step(e);
         house.step(e);

@@ -13,7 +13,8 @@
 //                        and she runs home
 // The signpost is one card cut like the rest (STYLE.md): four boards with pictures, no words, pointing the way the paths go:
 // the egg's cave (up and right), the witch (left), the treehouse (right), the village (down and right, the bridge).
-import { THREE, paper } from './kit.js';
+import { THREE, paper, rng } from './kit.js';
+import { standCard } from './cardfield.js';
 import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
 import { come, run, home, mine } from './sister.js';
 
@@ -214,8 +215,61 @@ function drawWegwijzer(g) {
 export const WEGWIJZER = { w: 220, h: 310, draw: drawWegwijzer, frames: 1, size: 1.75, thing: true };
 
 /* ---------------- the old beech ---------------- */
-/** x, z: its foot (the set's measure: the set's root is in it; figures and her are in the world's). Silver bark, roots spreading on the ground, a wide low crown: no other tree on any
- *  island looks like it. A tap gives `onTap` (hide and seek) */
+/** a leafy lump of paper: one piece cut round a few overlapping ovals ([x, y, r], a little flatter than round) */
+const lumps = (g, col, list, lift = 1, flat = 0.8) =>
+  piece(g, col, U(...list.map(([x, y, r]) => E(x, y, r, r * flat))), lift);
+/** the beech's crown cut from paper (Oscar, 2026-12-01: "make everything but the world itself paper style"): wide and low,
+ *  four greens, the lightest on top where the sun is. 440 x 210, the lumps' lowest edge near the bottom: the trunk and the
+ *  branches (folded, behind it) go up into it */
+const BEECH_CROWN = {
+  w: 440,
+  h: 210,
+  draw(g) {
+    lumps(g, '#7e9a55', [
+      [56, 150, 40],
+      [110, 128, 58],
+      [190, 104, 70],
+      [270, 104, 70],
+      [340, 124, 58],
+      [388, 152, 38],
+      [150, 160, 44],
+      [240, 162, 48],
+      [320, 166, 40],
+      [90, 168, 30]
+    ]);
+    lumps(g, '#8faa5e', [
+      [112, 118, 44],
+      [186, 90, 56],
+      [266, 90, 54],
+      [338, 116, 42],
+      [228, 130, 48]
+    ]);
+    lumps(g, '#a3b96a', [
+      [160, 80, 34],
+      [236, 66, 40],
+      [306, 88, 30]
+    ]);
+    lumps(
+      g,
+      '#b2c47a',
+      [
+        [206, 58, 22],
+        [140, 98, 16]
+      ],
+      0.6
+    );
+    for (const [x, y, rx] of [
+      [122, 136, 22],
+      [196, 112, 26],
+      [278, 118, 24],
+      [350, 140, 18]
+    ])
+      ink(g, 'rgba(255,255,235,.16)', E(x, y, rx, rx * 0.3, -0.2));
+  }
+};
+/** x, z: its foot (the set's measure: the set's root is in it; figures and her are in the world's). Silver bark, roots spreading
+ *  on the ground, a wide low crown: no other tree on any island looks like it. Its trunk, roots and branches are folded card
+ *  (few sides, crisp edges), its crown a paper card turned to the camera. A tap gives `onTap` (hide and seek) */
 function beech(S, x, z, onTap) {
   const [wx, wz] = S.at([x, z]),
     g = new THREE.Group();
@@ -223,26 +277,27 @@ function beech(S, x, z, onTap) {
   S.root.add(g);
   const bark = paper('#b8b3a6'),
     bark2 = paper('#a29d90');
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.46, 2.0, 10), bark);
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.46, 2.0, 6), bark);
   trunk.position.y = 1.0;
   trunk.rotation.z = 0.05;
   trunk.castShadow = trunk.receiveShadow = true;
   g.add(trunk);
-  // its roots: soft round humps where the trunk flares into the ground, like a big friendly foot (Oscar, 2026-11-30: the
-  // pointed roots it had, cones lying on the grass, made it look scary)
-  const dome = new THREE.SphereGeometry(1, 14, 7, 0, Math.PI * 2, 0, Math.PI / 2);
+  // its roots: low humps where the trunk flares into the ground, like a big friendly foot (Oscar, 2026-11-30: the pointed
+  // roots it had, cones lying on the grass, made it look scary). Now squat six-sided folds of card, flat on top
+  const hump = new THREE.CylinderGeometry(0.5, 1, 1, 6);
+  hump.translate(0, 0.5, 0);
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * 6.283 + 0.4,
-      r = new THREE.Mesh(dome, i % 2 ? bark : bark2);
+      r = new THREE.Mesh(hump, i % 2 ? bark : bark2);
     r.position.set(Math.cos(a) * 0.36, 0, Math.sin(a) * 0.36);
     r.rotation.y = -a;
-    r.scale.set(0.42, 0.26, 0.2);
+    r.scale.set(0.42, 0.22, 0.2);
     r.castShadow = r.receiveShadow = true;
     g.add(r);
   }
   {
-    const foot = new THREE.Mesh(dome, bark);
-    foot.scale.set(0.56, 0.3, 0.56);
+    const foot = new THREE.Mesh(hump, bark);
+    foot.scale.set(0.56, 0.28, 0.56);
     foot.castShadow = foot.receiveShadow = true;
     g.add(foot);
   }
@@ -250,32 +305,24 @@ function beech(S, x, z, onTap) {
     [-0.36, 1.9, 0, 0.9],
     [0.34, 2.05, 0.05, -0.8]
   ]) {
-    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.9, 7), bark);
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.9, 5), bark);
     b.position.set(dx, y, dz);
     b.rotation.z = a;
     b.castShadow = true;
     g.add(b);
   }
-  const leaves = ['#8faa5e', '#a3b96a', '#7e9a55', '#b2c47a'];
+  // the crown: a card a little in front of the trunk's top, so the branches go up behind it into the leaves; it turns to the
+  // camera round the trunk (turn), and wobbles when tapped (crown)
   const crown = new THREE.Group();
   crown.position.y = 2.75;
+  crown.userData.live = true;
   g.add(crown);
-  for (const [dx, dy, dz, r, c] of [
-    [0, 0.25, 0, 1.0, 0],
-    [-1.0, -0.05, 0.1, 0.78, 1],
-    [1.0, -0.05, 0.05, 0.8, 2],
-    [-0.45, 0.55, -0.35, 0.72, 3],
-    [0.5, 0.5, -0.3, 0.74, 1],
-    [0.1, -0.2, 0.45, 0.7, 3],
-    [-1.55, -0.3, -0.2, 0.5, 2],
-    [1.55, -0.32, -0.15, 0.52, 0]
-  ]) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), paper(leaves[c]));
-    m.position.set(dx, dy, dz);
-    m.scale.y = 0.78;
-    m.castShadow = true;
-    crown.add(m);
-  }
+  const turn = new THREE.Group();
+  turn.position.y = -0.82;
+  crown.add(turn);
+  const leaves = standCard(BEECH_CROWN, 2.1);
+  leaves.position.z = 0.3;
+  turn.add(leaves);
   S.solid({ x, z, r: 0.58 });
   S.tap(g, onTap, 'beuk');
   let wob = 0;
@@ -290,11 +337,55 @@ function beech(S, x, z, onTap) {
         wob = Math.max(0, wob - dt * 1.8);
         crown.rotation.z = Math.sin(wob * 20) * 0.03 * wob;
       }
+      const [cx, cz] = S.camAt();
+      turn.rotation.y = Math.atan2(cx - wx, cz - wz) * 0.85;
     }
   };
 }
 
 /* ---------------- the bushes she hides behind ---------------- */
+/** a bush cut from paper: three greens in lumps, red berries on the front. `v` (0..3) its own cut and berries. 170 x 112: as
+ *  wide and as tall as the round bushes were, so her sister crouched behind it is hidden and her head shows when she peeks */
+const bushDrawing = v => ({
+  w: 170,
+  h: 112,
+  draw(g) {
+    const R = rng(700 + v * 31),
+      j = () => (R() - 0.5) * 8;
+    lumps(g, '#46704b', [
+      [34 + j(), 74, 26],
+      [62 + j(), 52, 34],
+      [100 + j(), 48, 36],
+      [134 + j(), 70, 28],
+      [84, 80, 30],
+      [52, 86, 20],
+      [120, 86, 22]
+    ]);
+    lumps(g, '#4f7a52', [
+      [58 + j(), 64, 24],
+      [96 + j(), 54, 28],
+      [128 + j(), 74, 20],
+      [80, 82, 22]
+    ]);
+    lumps(
+      g,
+      '#5f8a5c',
+      [
+        [74 + j(), 42, 20],
+        [106 + j(), 38, 18],
+        [44 + j(), 70, 13]
+      ],
+      0.8
+    );
+    ink(g, 'rgba(255,255,235,.14)', E(80, 36, 14, 4, -0.2));
+    for (let i = 0; i < 7; i++) {
+      const x = 30 + R() * 110,
+        y = 50 + R() * 40;
+      piece(g, '#d9574f', E(x, y, 4.2, 4.2), 0.4);
+      ink(g, 'rgba(255,255,255,.55)', E(x - 1.3, y - 1.4, 1.3, 1));
+    }
+  }
+});
 function bush(S, x, z, seed, onTap) {
   // (x, z: the set's measure; what it gives back, the world's)
   const [wx, wz] = S.at([x, z]),
@@ -302,29 +393,10 @@ function bush(S, x, z, seed, onTap) {
   g.position.set(x, S.heightAt(wx, wz) ?? 0, z);
   g.userData.live = true;
   S.root.add(g);
-  const greens = ['#4f7a52', '#5f8a5c', '#46704b'],
-    R = (
-      k => () =>
-        (k = (k * 9301 + 49297) % 233280) / 233280
-    )(seed);
-  for (const [dx, dy, dz, r] of [
-    [0, 0.48, 0, 0.5],
-    [-0.42, 0.34, 0.1, 0.38],
-    [0.44, 0.34, 0.08, 0.4],
-    [-0.15, 0.3, 0.3, 0.34],
-    [0.2, 0.62, -0.12, 0.34]
-  ]) {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(r, 12, 9), paper(greens[Math.floor(R() * 3)]));
-    m.position.set(dx, dy, dz);
-    m.castShadow = true;
-    g.add(m);
-  }
-  for (let i = 0; i < 6; i++) {
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.045, 6, 5), paper('#d9574f'));
-    const a = R() * 6.283;
-    b.position.set(Math.cos(a) * 0.45, 0.3 + R() * 0.4, 0.3 + Math.sin(a) * 0.12);
-    g.add(b);
-  } // berries, on the side that faces us
+  // a paper card turned to the camera (it was five green balls and six red ones)
+  const turn = new THREE.Group();
+  g.add(turn);
+  turn.add(standCard(bushDrawing(seed % 4), 1.12));
   S.solid({ x, z, r: 0.55 });
   S.tap(g, onTap, 'struik' + seed);
   let wob = 0;
@@ -341,6 +413,8 @@ function bush(S, x, z, seed, onTap) {
         g.rotation.z = Math.sin(wob * 26) * 0.07 * wob;
         g.scale.setScalar(1 + Math.sin(wob * 13) * 0.03 * wob);
       }
+      const [cx, cz] = S.camAt();
+      turn.rotation.y = Math.atan2(cx - wx, cz - wz) * 0.85;
     }
   };
 }

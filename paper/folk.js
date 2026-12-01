@@ -8,7 +8,7 @@
 //   the accordion player  silent until tapped; then a few long soft notes out of the island's own chord, and he tips his cap
 // Nobody makes a sound by themselves. Every maker takes the set's toolbox and a place in the set's own measure, and gives
 // back { f, step, state } for the set to step and the tests to ask.
-import { THREE, paper, card } from './kit.js';
+import { THREE, paper, card, slab } from './kit.js';
 import { PEOPLE, PROPS } from './people.js';
 import { STORY } from './story.js';
 import { BITS, WISH } from './potion.js';
@@ -864,16 +864,21 @@ export function witch(S, x, z, house = null) {
   pot.scale.setScalar(POT);
   pot.userData.live = true;
   S.root.add(pot); // (live: it wobbles, and its fire goes out)
-  const body = new THREE.Mesh(
-    new THREE.SphereGeometry(0.46, 16, 10, 0, 6.283, Math.PI * 0.22, Math.PI * 0.78),
-    paper('#8a6f9c')
-  );
-  body.position.y = 0.5;
-  body.castShadow = true;
-  pot.add(body);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.05, 6, 18), paper('#6f5a80'));
-  rim.rotation.x = Math.PI / 2;
-  rim.position.y = 0.84;
+  // (folded card, six-sided: a belly that widens to the middle and draws in to the rim, open at the top)
+  const potM = paper('#8a6f9c', { side: THREE.DoubleSide });
+  for (const [r0, r1, y0, y1] of [
+    [0.22, 0.46, 0.05, 0.5],
+    [0.46, 0.38, 0.5, 0.84]
+  ]) {
+    const part = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, y1 - y0, 6, 1, r1 > r0 ? false : true), potM);
+    part.position.y = (y0 + y1) / 2;
+    part.castShadow = true;
+    pot.add(part);
+  }
+  // its rim: a six-sided frame of card round the brew
+  const hex = (r, a0 = 0) =>
+    [0, 1, 2, 3, 4, 5].map(i => [Math.cos(a0 + (i / 6) * 6.283) * r, Math.sin(a0 + (i / 6) * 6.283) * r]);
+  const rim = slab(hex(0.44, Math.PI / 6), 0.88, 0.06, paper('#6f5a80'), paper('#6f5a80'), [hex(0.34, Math.PI / 6)]);
   pot.add(rim);
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * 6.283 + 0.5,
@@ -909,7 +914,7 @@ export function witch(S, x, z, house = null) {
       emissiveIntensity: 0.35,
       roughness: 0.5
     }),
-    brew = new THREE.Mesh(new THREE.CircleGeometry(0.36, 18), brewM);
+    brew = new THREE.Mesh(new THREE.CircleGeometry(0.37, 6, Math.PI / 6), brewM);
   brew.rotation.x = -Math.PI / 2;
   brew.position.y = 0.83;
   brew.userData.live = true;

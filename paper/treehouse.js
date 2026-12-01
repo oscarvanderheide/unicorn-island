@@ -13,11 +13,70 @@
 //                  soft mat in the village. The bar slides back up by itself. (Up on the deck a tap was a push, and a push
 //                  sent her down the ladder: she never got to the bar. Oscar: "i cannot seem to reach the zipline")
 import { THREE, paper, card } from './kit.js';
+import { standCard } from './cardfield.js';
+import { E, U, piece, ink } from './cut.js';
 
 const m3 = (geo, col, o) => {
   const m = new THREE.Mesh(geo, paper(col, o));
   m.castShadow = m.receiveShadow = true;
   return m;
+};
+
+/** a leafy lump of paper: one piece cut round a few overlapping ovals ([x, y, r], a little flatter than round) */
+const lumps = (g, col, list, lift = 1) => piece(g, col, U(...list.map(([x, y, r]) => E(x, y, r, r * 0.8))), lift);
+/** the big oak's crown cut from paper: a deep, round cloud of leaves in four greens, the lightest on top where the sun is.
+ *  520 x 330; the hut stands in front of its lower middle */
+const OAK_CROWN = {
+  w: 520,
+  h: 330,
+  draw(g) {
+    lumps(g, '#5f8a52', [
+      [70, 236, 50],
+      [124, 176, 70],
+      [210, 128, 86],
+      [306, 122, 86],
+      [392, 168, 72],
+      [452, 232, 50],
+      [166, 250, 62],
+      [260, 240, 72],
+      [356, 252, 62],
+      [104, 280, 34],
+      [416, 280, 34],
+      [260, 290, 40]
+    ]);
+    lumps(g, '#6f9a5e', [
+      [130, 196, 54],
+      [206, 132, 66],
+      [304, 126, 64],
+      [384, 190, 52],
+      [256, 206, 60]
+    ]);
+    lumps(g, '#7fa676', [
+      [176, 112, 46],
+      [258, 86, 52],
+      [340, 116, 42],
+      [110, 214, 28],
+      [410, 210, 26]
+    ]);
+    lumps(
+      g,
+      '#93b77e',
+      [
+        [236, 70, 30],
+        [166, 120, 20],
+        [316, 98, 22]
+      ],
+      0.6
+    );
+    for (const [x, y, rx] of [
+      [150, 170, 26],
+      [238, 118, 30],
+      [330, 140, 26],
+      [400, 196, 20],
+      [226, 236, 24]
+    ])
+      ink(g, 'rgba(255,255,235,.15)', E(x, y, rx, rx * 0.3, -0.2));
+  }
 };
 
 export function treehouse(S, x, z) {
@@ -34,26 +93,21 @@ export function treehouse(S, x, z) {
     DW = 2.4,
     DD = 1.9,
     UP = DECK - 2.6; // (Oscar: "the treehouse can even be higher")
-  // the oak: a thick trunk that narrows, two branches, and a crown of big round leaf-clumps behind and above the hut
-  const trunk = add(m3(new THREE.CylinderGeometry(0.34, 0.6, DECK + 0.1, 12), '#8d6a48'), 0, (DECK + 0.1) / 2, -0.15);
-  add(m3(new THREE.CylinderGeometry(0.26, 0.34, 1.9, 10), '#8d6a48'), 0, DECK + 1.0, -0.45);
+  // the oak: a thick trunk that narrows and two branches, folded card with few sides; its crown a paper card behind and above
+  // the hut, turned to the camera (Oscar, 2026-12-01: "make everything but the world itself paper style")
+  const trunk = add(m3(new THREE.CylinderGeometry(0.34, 0.6, DECK + 0.1, 6), '#8d6a48'), 0, (DECK + 0.1) / 2, -0.15);
+  add(m3(new THREE.CylinderGeometry(0.26, 0.34, 1.9, 6), '#8d6a48'), 0, DECK + 1.0, -0.45);
   for (const s of [-1, 1]) {
-    const b = m3(new THREE.CylinderGeometry(0.08, 0.15, 1.5, 8), '#7a5a3e');
+    const b = m3(new THREE.CylinderGeometry(0.08, 0.15, 1.5, 5), '#7a5a3e');
     b.rotation.z = s * 0.95;
     add(b, s * 0.75, DECK + 1.1, -0.55);
   }
-  for (const [cx, cy, cz, r, c] of [
-    [0, 4.9, -0.7, 1.45, '#6f9a5e'],
-    [-1.25, 4.4, -0.55, 1.05, '#7fa676'],
-    [1.3, 4.45, -0.5, 1.1, '#7fa676'],
-    [-0.6, 5.5, -0.9, 1.0, '#86ad6e'],
-    [0.7, 5.45, -0.85, 1.0, '#6f9a5e'],
-    [0, 4.2, -0.1, 0.8, '#86ad6e']
-  ]) {
-    const c3 = m3(new THREE.SphereGeometry(r, 14, 10), c);
-    c3.scale.y = 0.78;
-    add(c3, cx, cy + UP, cz);
-  }
+  // (it stands well behind the hut, whose roof reaches back to 1.05 behind the trunk, and turns only a little: turning all
+  // the way, its wide ends swung forward through the roof and the deck)
+  const crown = new THREE.Group();
+  crown.userData.live = true;
+  add(crown, 0, DECK + 0.55, -1.45);
+  crown.add(standCard(OAK_CROWN, 3.3));
   // the deck: planks on two beams, a railing round three sides (open where the ladder comes up)
   for (let i = 0; i < 7; i++)
     add(
@@ -460,6 +514,10 @@ export function treehouse(S, x, z) {
     state: () => ({ mode, climbs, rides, h, back, auto }),
     step({ dt, time }) {
       if (!A && !end) lay();
+      {
+        const [cx, cz] = S.camAt();
+        crown.rotation.y = Math.max(-0.25, Math.min(0.25, Math.atan2(cx - wx, cz - wz + 1.45) * 0.85));
+      }
       // walking into the foot of the ladder she takes hold of it, as a tap on it does
       if (!mode && !S.playing() && Math.hypot(girl.x - foot[0], girl.z - foot[1]) < 0.6) {
         const p = S.pushing();

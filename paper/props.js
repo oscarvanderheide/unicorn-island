@@ -15,11 +15,11 @@ import {
   sandMap,
   sandBump
 } from './kit.js';
-import { cardField } from './cardfield.js';
+import { cardField, standCard } from './cardfield.js';
 import { BLOOMS, bloomVariant } from './bloomcards.js';
 import { THINGS } from './things.js';
 import { drawWearIcon } from './kids.js';
-import { E, U, S as S2, piece, ink, cutout } from './cut.js';
+import { E, U, C as CL, S as S2, piece, ink, cutout } from './cut.js';
 
 /** the printed papers the ground is cut from */
 export const GROUND = {
@@ -585,8 +585,9 @@ export function cabin(S, x, y, z) {
     r = 0.13,
     rows = 6,
     cols = ['#b9875a', '#a97a4e', '#c1905f'];
+  // (six-sided logs: folded card with crisp edges, a flat face to the front)
   const log = (len, px, py, pz, alongZ, k) => {
-    const m = m3(new THREE.CylinderGeometry(r, r, len, 8), cols[k % 3]);
+    const m = m3(new THREE.CylinderGeometry(r, r, len, 6, 1, false, Math.PI / 6), cols[k % 3]);
     m.rotation[alongZ ? 'x' : 'z'] = Math.PI / 2;
     m.position.set(px, py, pz);
     g.add(m);
@@ -637,7 +638,8 @@ export function cabin(S, x, y, z) {
       paper('#8d5a4a')
     )
   );
-  const knob = m3(new THREE.SphereGeometry(0.035, 8, 6), '#e2b04a');
+  const knob = m3(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 6), '#e2b04a');
+  knob.rotation.x = Math.PI / 2;
   knob.position.set(0.48, 0.53, 0.06);
   dGroup.add(knob);
   {
@@ -650,10 +652,14 @@ export function cabin(S, x, y, z) {
     step.position.set(0, 0.04, D / 2 + 0.3);
     g.add(step);
   }
-  const win = m3(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 14), '#f6dfa6', {
-    extra: { emissive: '#f2b866', emissiveIntensity: 0.25 }
-  });
-  win.rotation.x = Math.PI / 2;
+  // the round window: a circle of card, a little hand-cut
+  const win = card(
+    circlePts(0.2, 77, 16),
+    0.04,
+    paper('#f6dfa6', {
+      extra: { emissive: '#f2b866', emissiveIntensity: 0.25 }
+    })
+  );
   win.position.set(-0.82, 1.0, D / 2 + 0.13);
   g.add(win);
   const chim = m3(new THREE.BoxGeometry(0.36, 1.0, 0.36), '#bdb6c9');
@@ -1356,8 +1362,38 @@ export function pondDress(S, pts, cx, cz, y, seed = 7) {
  *  tall crooked roof of dark plum paper, a round-topped green door, a round window that glows in the evening, a crooked
  *  chimney that puffs little paper clouds, and pumpkins by the door (they grow nowhere else). (x, z): the middle of the
  *  house; its front looks south, to the camera. Gives back step({ dt, eve }) */
+/** a little cloud of smoke cut from card: five round bumps, `r` across, as an outline [x, y] */
+function cloudPuff(r) {
+  const pts = [];
+  for (let i = 0; i < 30; i++) {
+    const a = (i / 30) * Math.PI * 2,
+      k = 0.82 + 0.18 * Math.abs(Math.cos(a * 2.5));
+    pts.push([Math.cos(a) * r * k, Math.sin(a) * r * k * 0.9]);
+  }
+  return pts;
+}
+/** a pumpkin cut from paper: ribs of orange side by side, a curly green stem. `v` gives each its own lean */
+const PUMPKIN = v => ({
+  w: 120,
+  h: 96,
+  draw(g) {
+    const lean = (v - 1) * 3;
+    piece(g, '#6f9057', CL(60, 34, 64 + lean, 12, 4.5, 3.5), 0.5);
+    for (const [dx, rx, c] of [
+      [-28, 22, '#d9782f'],
+      [28, 22, '#d9782f'],
+      [-12, 24, '#e8893a'],
+      [12, 24, '#e8893a'],
+      [0, 20, '#ef9a4c']
+    ])
+      piece(g, c, E(60 + dx, 60, rx, 26), 0.6);
+    ink(g, 'rgba(255,245,220,.25)', E(50, 50, 6, 10, 0.2));
+    piece(g, '#86ad6e', E(76 + lean, 30, 9, 4, -0.5), 0.4);
+  }
+});
 export function witchHouse(S, x, y, z) {
-  const g = new THREE.Group();
+  const [wx, wz] = S.at([x, z]),
+    g = new THREE.Group();
   g.position.set(x, y, z);
   S.root.add(g);
   const add = (m, px, py, pz, to = g) => {
@@ -1413,7 +1449,11 @@ export function witchHouse(S, x, y, z) {
       arch.push([Math.cos((i / 12) * Math.PI) * 0.27, 0.5 + Math.sin((i / 12) * Math.PI) * 0.27]);
     arch.push([-0.27, 0.5]);
     add(card(arch, 0.04, paper('#5f8f6e')), -0.25, 0.12, D / 2 + 0.02);
-    add(m3(new THREE.SphereGeometry(0.035, 8, 6), '#f2c65c'), -0.08, 0.48, D / 2 + 0.06);
+    {
+      const knob = m3(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 6), '#f2c65c');
+      knob.rotation.x = Math.PI / 2;
+      add(knob, -0.08, 0.48, D / 2 + 0.06);
+    }
     add(m3(new THREE.BoxGeometry(0.7, 0.1, 0.3), '#a39e94'), -0.25, 0.05, D / 2 + 0.15);
   }
   // the round window: warm light in the evening
@@ -1427,7 +1467,10 @@ export function witchHouse(S, x, y, z) {
     const win = new THREE.Mesh(new THREE.CircleGeometry(0.2, 20), glow);
     win.userData.live = true;
     add(win, 0.45, 0.78, D / 2 + 0.025);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.21, 0.035, 6, 20), paper('#7a5a3e'));
+    // its frame: a ring cut from card
+    const ring = card(circlePts(0.25, 91, 18), 0.035, paper('#7a5a3e'), paper('#7a5a3e'), [
+      circlePts(0.19, 92, 18).reverse()
+    ]);
     add(ring, 0.45, 0.78, D / 2 + 0.03);
     add(m3(new THREE.BoxGeometry(0.02, 0.4, 0.02), '#7a5a3e'), 0.45, 0.78, D / 2 + 0.04);
     add(m3(new THREE.BoxGeometry(0.4, 0.02, 0.02), '#7a5a3e'), 0.45, 0.78, D / 2 + 0.04);
@@ -1438,25 +1481,29 @@ export function witchHouse(S, x, y, z) {
     ch.rotation.z = 0.12;
     add(ch, 0.5, H + 0.75, -0.25);
   }
+  // (the puffs: little clouds cut from card, turned to the camera. Their own material: it turns lilac when she comes, paper()
+  // is shared)
   const puffMat = paper('#efe9f2').clone(),
+    puffShape = cloudPuff(0.13),
     puffs = [0, 1, 2].map(i => {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 7), puffMat); // (its own material: it turns lilac when she comes, paper() is shared)
+      const m = card(puffShape, 0.012, puffMat);
       m.userData.live = true;
       m.castShadow = false;
       g.add(m);
       return { m, off: i / 3 };
     });
-  // pumpkins by the door
-  for (const [px, pz, s] of [
+  // pumpkins by the door: paper cards, each turned to the camera
+  const pumpkins = [
     [0.95, D / 2 + 0.35, 1],
     [1.25, D / 2 + 0.05, 0.75],
     [0.62, D / 2 + 0.5, 0.6]
-  ]) {
-    const p = m3(new THREE.SphereGeometry(0.2 * s, 12, 8), '#e8893a');
-    p.scale.y = 0.72;
-    add(p, px, 0.14 * s, pz);
-    add(m3(new THREE.CylinderGeometry(0.025, 0.03, 0.1, 5), '#6f9057'), px, 0.3 * s, pz);
-  }
+  ].map(([px, pz, s], i) => {
+    const q = new THREE.Group();
+    q.userData.live = true;
+    add(q, px, 0, pz);
+    q.add(standCard(PUMPKIN(i), 0.44 * s));
+    return q;
+  });
   S.solid({ x, z, r: 1.05 });
   S.solid({ x: x + 0.95, z: z + D / 2 + 0.35, r: 0.25 });
   S.solid({ x: x + 1.25, z: z + D / 2 + 0.05, r: 0.2 });
@@ -1484,6 +1531,11 @@ export function witchHouse(S, x, y, z) {
         p.m.visible = k < 0.92;
       }
       puffMat.color.copy(magic > 0 ? lilac : puffWhite);
+      {
+        const [cx, cz] = S.camAt();
+        for (const p of puffs) p.m.rotation.y = Math.atan2(cx - wx, cz - wz);
+        for (const q of pumpkins) q.rotation.y = Math.atan2(cx - wx, cz - wz) * 0.85;
+      }
     }
   };
 }
