@@ -301,7 +301,9 @@ export default {
         ],
         'alpaca2'
       ),
-      kinderen: children(S, 12.9, 7.1, 1.6, 1.0)
+      // (on the open lawn south of the painting corner, Oscar 2026-12-01: by the cake "the two children ... just walk through the
+      // slide. move them elsewhere. its too busy there now")
+      kinderen: children(S, -1.5, 11.3, 1.6, 0.9)
     };
     const benches = [],
       lamps = [],
@@ -321,7 +323,8 @@ export default {
     const keepOff = [
       HILLBOX,
       [-16, 5, -9.5, 10.5],
-      [10.4, 5.6, 15.4, 9.6],
+      [10.4, 5.6, 15.4, 9.6], // (where the children played, by the cake's slide: kept calm)
+      [-3.8, 9.9, 0.8, 12.8], // (the children's lawn)
       [-13.4, 1.6, -8.6, 4.6],
       [DRUMS[0] - 3.4, DRUMS[1] - 1.2, DRUMS[0] + 2.6, DRUMS[1] + 3.6], // (the drums, her mat and the parrot's perch)
       [10.8, -2.2, 13.6, 0.8],
@@ -745,7 +748,7 @@ export default {
         memory: [-16.2, -2.8],
         candyfloss: [-10.1, 3.9],
         alpacas: [-12.5, 5.2],
-        children: [12.8, 5.8],
+        children: [1.2, 10.6],
         monkey: [12.2, 0.6],
         stamps: [15.7, -1.4],
         xylophone: [7.8, -8.4]
