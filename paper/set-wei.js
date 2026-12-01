@@ -78,9 +78,9 @@ export default {
     // instead ... if necessary, cut out some part from the land"). The bridges' and the jetty's decks already reach that far
     // in under the grass; the way begins at the notch's inner end. [a point on land, out along (ux, uz), half its width]
     const NOTCHES = [
-      { c: [W[0] + 0.3, W[1]], u: [-1, 0], half: 0.7 }, // the village's bridge (set-dorp.js)
-      { c: [-0.5, 10.8], u: [0, 1], half: 0.7 }, // the beach's bridge (set-strand.js)
-      { c: [8.6, 8.6], u: [1, 1], half: 0.66 } // the jetty (jetty.js, below)
+      { c: [W[0] + 0.3, W[1]], u: [-1, 0], half: 0.7, wood: '#b4afa4', path: 0.9 }, // the village's bridge (set-dorp.js)
+      { c: [-0.5, 10.8], u: [0, 1], half: 0.7, wood: '#c9a878', path: 0.8 }, // the beach's bridge (set-strand.js)
+      { c: [8.6, 8.6], u: [1, 1], half: 0.66, wood: '#c9a878', path: 0.6 } // the jetty (jetty.js, below)
     ];
     // where the line c + n s + u t leaves the polygon outward: [t, edge, point], or null
     const leave = (P, c, u, n, sv) => {
@@ -132,7 +132,7 @@ export default {
     }
     const SAND = NOTCHES.reduce(notch, SAND0),
       GRASS = NOTCHES.reduce(notch, GRASS0);
-    // in each notch a little stair of two stone treads, up from the planks to the grass (Oscar: "when you cut a notch it
+    // in each notch a little stair of two wooden treads, up from the planks to the grass (Oscar: "when you cut a notch it
     // should then be like a little staircase"): the planks lie at -0.12, the treads at -0.06 and at the grass
     for (const N of NOTCHES) {
       const l = Math.hypot(...N.u),
@@ -145,7 +145,7 @@ export default {
         [N.tIn + 0.3, N.tIn + 0.6, H_GRASS - 0.06]
       ].forEach(([t0, t1, h]) => {
         const pts = [at(t0, -w), at(t1, -w), at(t1, w), at(t0, w)];
-        root.add(slab(pts, h, h + 0.6, P('stone'), edgeMat));
+        root.add(slab(pts, h, h + 0.6, P(N.wood), edgeMat)); // (of the bridge's own wood, Oscar: "make it the same color as the wooden planks from the bridge")
         S.floor(h, pts);
       });
     }
@@ -346,6 +346,21 @@ export default {
     const X = [-1.5, 2.2]; // where the paths meet
     lay(blob(X[0], X[1], 1.9, 1.4, 431, 36, 0.06), ground('lane'));
     const [fromVillage, toBeach, toJetty] = NOTCHES.map(N => N.end); // (the ways begin at the notches' inner ends)
+    // where a way leaves a bridge it is as wide as the planks and narrows to its own width over a step or so: trodden wide
+    // where everybody steps off (Oscar: "the bridge is wider than the start of the path. thats also kinda weird")
+    for (const N of NOTCHES) {
+      const l = Math.hypot(...N.u),
+        u = [N.u[0] / l, N.u[1] / l],
+        n = [-u[1], u[0]],
+        at = (t, sv) => [N.c[0] + u[0] * t + n[0] * sv, N.c[1] + u[1] * t + n[1] * sv],
+        side = [];
+      for (let k = 0; k <= 8; k++) {
+        const f = k / 8,
+          e = f * f * (3 - 2 * f); // (a soft curve in, not a straight funnel)
+        side.push([N.tIn - 0.02 - f * 1.3, N.half - 0.03 + (N.path / 2 - (N.half - 0.03)) * e]);
+      }
+      lay([...side.map(([t, h]) => at(t, h)), ...side.reverse().map(([t, h]) => at(t, -h))], ground('lane'));
+    }
     way(root, lay, [fromVillage, [-11, 2.5], [-7.5, 2.9], [-4.2, 2.0], [X[0] - 1.2, X[1]]], 0.9, 432, 'lane'); // from the bridge
     way(
       root,
