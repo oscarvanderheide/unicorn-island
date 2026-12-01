@@ -525,6 +525,9 @@ arranged like a painters palette around the paper"; the hug "as if the gummy bea
 - **The painting corner** lies on a big wooden palette a step up from the lawn, the paper on it, the three paints in a curve
   round its west end, the water by the thumb hole (mine: the palette's shape, the thumb hole).
 - **The hug**: his arms are one card from his shoulders round her back (gummy.js ARMS), no arms on his own drawing.
+- **The strawberry on the cake** (macarons.js; Oscar: "add the bite", my idea): up on the top a tap on it and she goes to its
+  side and takes a big bite: a bitten card, pale inside, crumbs, a munch, a giggle, her baby hops. About eight seconds later it
+  is whole again with a little pop. From below, a tap on it is a tap on the cake (up she goes first).
 
 ## The island rises under the boat (Oscar, 2026-11-28)
 

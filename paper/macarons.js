@@ -195,10 +195,12 @@ export function macaronHill(S, cx, cz, y, o = {}) {
       }
     }
   }
-  // candles round the top's edge, and a big strawberry in the middle of the back
-  // on the top, at its back edge (behind her for every camera, which all look north): a big strawberry cut from card
+  // on the top, at its back edge (behind her for every camera, which all look north): a big strawberry cut from card. She can
+  // take a bite out of it (Oscar, 2026-12-01: "add the bite"): then it is the bitten card, pale inside, until it grows whole
+  let straw = null;
   {
     const g = new THREE.Group();
+    g.userData.live = true; // (it sways, and is whole or bitten: not glued into the cake)
     g.position.set(cx, TOP + 0.03, cz - R + 0.3);
     root.add(g);
     const berry = card(
@@ -219,6 +221,36 @@ export function macaronHill(S, cx, cz, y, o = {}) {
       whiteEdge
     );
     g.add(berry);
+    const BITE = [
+        [0.4, 0.32],
+        [0.33, 0.34],
+        [0.27, 0.39],
+        [0.29, 0.45],
+        [0.24, 0.5],
+        [0.28, 0.56],
+        [0.35, 0.6]
+      ],
+      bitten = card(
+        [
+          [0, -0.02],
+          [0.28, 0.1],
+          ...BITE,
+          [0.2, 0.7],
+          [0, 0.72],
+          [-0.2, 0.7],
+          [-0.36, 0.58],
+          [-0.4, 0.34],
+          [-0.28, 0.1]
+        ],
+        0.05,
+        paper('#e0625c', { side: THREE.DoubleSide }),
+        whiteEdge
+      ),
+      flesh = card([...BITE, ...BITE.map(([x, y]) => [x - 0.05, y]).reverse()], 0.01, paper('#f8d3c8'));
+    flesh.position.z = 0.03;
+    bitten.visible = flesh.visible = false;
+    g.add(bitten, flesh);
+    straw = { g, berry, bitten, flesh, at: [0.3, 0.46] };
     for (const [x, y] of [
       [-0.18, 0.25],
       [0.05, 0.18],
@@ -436,6 +468,68 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     S.walkThen(LW[0].x, LW[0].z, () => (auto = 'up'), 0.35);
   };
   S.tap(cakeG, climb, 'taarttrap');
+  // the strawberry: a tap on it, up on the top, and she goes to its side and takes a big bite; crumbs, a munch, a giggle, her
+  // baby hops. A while later it is whole again. From below, a tap on it is a tap on the cake: up she goes first
+  let bites = 0,
+    bt = -1,
+    regrow = 0,
+    pop = 0;
+  const sg = W([cx, TOP + 0.03, cz - R + 0.3]),
+    biteAt = [sg[0] + straw.at[0] * 1.4, sg[1] + straw.at[1] * 1.4, sg[2] + 0.05],
+    side = W([cx + 0.78, 0, cz - R + 0.45]);
+  const whole = on => {
+    straw.berry.visible = on;
+    straw.bitten.visible = straw.flesh.visible = !on;
+  };
+  const biteToy = {
+    look: [top[0], top[2] - 0.4],
+    step(dt) {
+      const was = bt;
+      bt += dt;
+      girl.walking = false;
+      girl.view = 'side';
+      girl.face = -1;
+      girl.poseName = bt < 0.3 ? 'hold' : null;
+      if (was < 0.25 && bt >= 0.25) {
+        bites++;
+        whole(false);
+        regrow = 8;
+        pop = 1;
+        sfx.munch();
+        S.confetti(biteAt[0], biteAt[1], biteAt[2], ['#e0625c', '#f8d3c8', '#f6e3a0'], 12, undefined, 1.4);
+      }
+      if (was < 0.6 && bt >= 0.6) {
+        sfx.munch();
+        girl.hopV = 1.2;
+      }
+      if (was < 0.95 && bt >= 0.95) {
+        (sfx.giggle || sfx.hello)();
+        const u = S.uni;
+        if (u && !u.away && Math.hypot(u.x - girl.x, u.z - girl.z) < 3) u.hopV = 1.8;
+      }
+      if (bt > 1.3) {
+        bt = -1;
+        S.stopPlay();
+      }
+    }
+  };
+  const bite = () => {
+    if (S.playing() || ride >= 0) return;
+    if (!onTop(girl.x, girl.z)) {
+      climb();
+      return;
+    }
+    S.walkThen(
+      side[0],
+      side[2],
+      () => {
+        bt = 0;
+        S.play(biteToy);
+      },
+      0.3
+    );
+  };
+  S.tap(straw.g, bite, 'aardbei');
   S.groundTap((wx, wz) => {
     if (S.playing() || ride >= 0 || !(onTop(girl.x, girl.z) || onStair())) return false;
     sfx.hop();
@@ -555,6 +649,8 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     state: () => ({
       riding: ride >= 0,
       climb: auto,
+      bites,
+      bitten: regrow > 0,
       rides,
       k: ride >= 0 ? +(ride / T).toFixed(2) : null
     }),
@@ -562,6 +658,21 @@ export function macaronHill(S, cx, cz, y, o = {}) {
       flames.forEach(f => {
         f.rotation.z = Math.sin(time * 1.3) * 0.05;
       }); // (the strawberry sways a little)
+      // bitten, it squashes once; a while later it grows whole again with a little pop
+      if (regrow > 0) {
+        regrow -= dt;
+        if (regrow <= 0) {
+          whole(true);
+          pop = 1;
+          sfx.chime ? sfx.chime() : sfx.peep();
+          S.confetti(biteAt[0], biteAt[1], biteAt[2], ['#fbf5ea', '#f2d86b', '#e0625c'], 8, S.starGeo, 1.2);
+        }
+      }
+      if (pop > 0) {
+        pop = Math.max(0, pop - dt * 2.5);
+        const q = Math.sin(pop * Math.PI * 2) * 0.08 * pop;
+        straw.g.scale.set(1.4 * (1 + q), 1.4 * (1 - q), 1.4);
+      }
       let lens = false;
       if (ride < 0 && !S.playing()) {
         const p = onStair();
