@@ -50,6 +50,24 @@ export default {
       m.castShadow = m.receiveShadow = true;
       return m;
     };
+    // (nothing smooth and round: Oscar, 2026-12-01, "make everything but the world itself paper style". Round things here
+    // are folded with six sides, or flat card)
+    const hexPts = (r, turn = 0) =>
+      [...Array(6)].map((_, i) => [Math.cos(turn + (i * Math.PI) / 3) * r, Math.sin(turn + (i * Math.PI) / 3) * r]);
+    /** a flat ring of card, six-sided, lying down (its hole six-sided too) */
+    const hexRing = (r0, r1, t, col) => {
+      const m = card(hexPts(r1, Math.PI / 6), t, P(col), P(col), [hexPts(r0, Math.PI / 6).reverse()]);
+      m.rotation.x = -Math.PI / 2;
+      return m;
+    };
+    /** a sprig of fir or holly: a leaf of card with a spiky edge */
+    const sprig = (l, w) => {
+      const pts = [];
+      for (let i = 0; i <= 6; i++) pts.push([-l / 2 + (i * l) / 6, (i % 2 ? 1 : 0.55) * w]);
+      for (let i = 6; i >= 0; i--) pts.push([-l / 2 + (i * l) / 6, -(i % 2 ? 1 : 0.55) * w]);
+      pts[0][1] = pts[pts.length - 1][1] = 0;
+      return pts;
+    };
     // the night outside the window: snow falling past a moon
     put(new THREE.Mesh(new THREE.CircleGeometry(0.14, 16), P('#f6efc8')), 0.05, 1.82, -D / 2 - 0.12);
     for (let i = 0; i < 12; i++)
@@ -62,7 +80,8 @@ export default {
     put(box(1.05, 0.1, 0.2, FUR), -0.25, 1.15, -D / 2 + 0.1); // snow on the sill
     // a garland of fir along the top of the back wall, with red bows
     for (let i = 0; i < 15; i++) {
-      const b = mesh(new THREE.IcosahedronGeometry(0.12, 0), i % 2 ? '#3f7f5a' : '#4f8a63');
+      const b = card(sprig(0.34, 0.09), 0.03, P(i % 2 ? '#3f7f5a' : '#4f8a63'));
+      b.rotation.z = (i % 2 ? 0.35 : -0.35) + Math.sin(i * 2.3) * 0.2;
       put(
         b,
         -W / 2 + 0.25 + (i * (W - 0.5)) / 14,
@@ -98,20 +117,28 @@ export default {
         [-0.12, 0.3],
         [0.12, -0.3]
       ]) {
-        const l = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.48, 8), '#7a5a3e');
+        const l = mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.48, 6), '#7a5a3e');
         l.rotation.set(Math.PI / 2, 0, rot + Math.PI / 2);
         l.position.set(x, 0.08, 0.02);
         hearth.add(l);
       }
       // on the mantel: a candle and a little wooden reindeer
-      const cdl = mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.2, 10), FUR);
+      const cdl = mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.2, 6), FUR);
       cdl.position.set(0.55, 1.23, 0.1);
       hearth.add(cdl);
-      const fl = new THREE.Mesh(
-        new THREE.SphereGeometry(0.03, 8, 6),
+      // the candle's flame: a drop of glowing card
+      const fl = card(
+        [
+          [0, -0.04],
+          [0.028, -0.01],
+          [0.018, 0.025],
+          [0, 0.05],
+          [-0.018, 0.025],
+          [-0.028, -0.01]
+        ],
+        0.01,
         new THREE.MeshStandardMaterial({ color: '#ffd37a', emissive: '#ffbf6e', emissiveIntensity: 1.2 })
       );
-      fl.scale.y = 1.6;
       fl.position.set(0.55, 1.37, 0.1);
       hearth.add(fl);
       const deer = card(
@@ -237,35 +264,65 @@ export default {
       for (const sx of [-0.4, 0.4])
         for (const sz of [-0.3, 0.3])
           add(mesh(new THREE.CylinderGeometry(0.04, 0.03, 0.08, 8), '#5a3a2e'), sx, 0.04, sz);
-      // his spare hat lying on the seat
-      const hat = add(mesh(new THREE.ConeGeometry(0.17, 0.36, 12), RED), 0.1, 0.7, 0.08);
-      hat.rotation.z = -1.1;
-      add(mesh(new THREE.TorusGeometry(0.16, 0.05, 8, 16), FUR), -0.04, 0.63, 0.08).rotation.set(
-        0,
-        Math.PI / 2,
-        -1.1 + Math.PI / 2
-      );
-      add(mesh(new THREE.SphereGeometry(0.07, 10, 8), FUR), 0.3, 0.64, 0.08);
+      // his spare hat lying on the seat: cut from card, flopped over, a band of fur and a pompom
+      {
+        const hat = new THREE.Group();
+        hat.position.set(0.05, 0.56, 0.1);
+        hat.rotation.y = -0.25;
+        chair.add(hat);
+        const h = card(
+          [
+            [-0.2, 0.06],
+            [0.17, 0.06],
+            [0.1, 0.19],
+            [0.2, 0.13],
+            [0.26, 0.15],
+            [0.16, 0.27],
+            [0.02, 0.34],
+            [-0.11, 0.26]
+          ],
+          0.04,
+          P(RED),
+          P(RED2)
+        );
+        hat.add(h);
+        const band = card(
+          [
+            [-0.23, 0],
+            [0.21, 0],
+            [0.22, 0.09],
+            [-0.22, 0.09]
+          ],
+          0.05,
+          P(FUR)
+        );
+        band.position.z = 0.01;
+        hat.add(band);
+        const pom = card(hexPts(0.06), 0.05, P(FUR));
+        pom.position.set(0.27, 0.13, 0.02);
+        hat.add(pom);
+      }
     }
     S.solid({ x: -0.9, z: -0.55, r: 0.55 });
     const table = new THREE.Group();
     table.position.set(0.2, 0, -0.9);
     root.add(table);
     {
-      const top = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 18), '#9a6e47');
+      const top = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 6), '#9a6e47');
       top.position.y = 0.58;
       table.add(top);
-      const leg = mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.56, 8), '#7a5a3e');
+      const leg = mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.56, 6), '#7a5a3e');
       leg.position.y = 0.29;
       table.add(leg);
-      const foot = mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.04, 14), '#7a5a3e');
+      const foot = mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.04, 6), '#7a5a3e');
       foot.position.y = 0.02;
       table.add(foot);
-      const plate = mesh(new THREE.CylinderGeometry(0.17, 0.14, 0.02, 18), WHITE);
+      const plate = mesh(new THREE.CylinderGeometry(0.17, 0.14, 0.02, 6), WHITE);
+      plate.rotation.y = Math.PI / 6;
       plate.position.set(-0.06, 0.62, 0.06);
       table.add(plate);
       const glass = mesh(
-        new THREE.CylinderGeometry(0.055, 0.05, 0.18, 12),
+        new THREE.CylinderGeometry(0.055, 0.05, 0.18, 6),
         new THREE.MeshStandardMaterial({ color: '#fbfbf8', roughness: 0.5 })
       );
       glass.position.set(0.17, 0.7, -0.07);
@@ -280,14 +337,15 @@ export default {
       c.position.set(-0.06 + x, 0.64 + i * 0.012, 0.06 + z);
       c.userData.live = true;
       table.add(c);
-      const b = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 14), '#d9a463');
+      const b = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 6), '#d9a463');
+      b.rotation.y = i;
       c.add(b);
       for (const [cx, cz] of [
         [0.02, 0.02],
         [-0.03, 0.01],
         [0, -0.03]
       ]) {
-        const ch = mesh(new THREE.SphereGeometry(0.012, 6, 4), '#5a3a2e');
+        const ch = mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.006, 6), '#5a3a2e');
         ch.position.set(cx, 0.012, cz);
         c.add(ch);
       }
@@ -410,7 +468,7 @@ export default {
       );
       put(towel, 1.45, 1.55, -D / 2 + 0.12);
       for (let i = 0; i < 3; i++) put(box(0.36, 0.03, 0.035, FUR), 1.45, 1.1 + i * 0.05, -D / 2 + 0.14);
-      put(mesh(new THREE.SphereGeometry(0.035, 8, 6), GOLD), 1.45, 1.57, -D / 2 + 0.12);
+      put(card(hexPts(0.035), 0.03, P(GOLD)), 1.45, 1.57, -D / 2 + 0.12);
     }
 
     // the toilet
@@ -425,12 +483,13 @@ export default {
       to.add(m);
       return m;
     };
-    const bowl = add(mesh(new THREE.CylinderGeometry(0.25, 0.17, 0.38, 22), WHITE), 0, 0.19, 0.1);
+    const bowl = add(mesh(new THREE.CylinderGeometry(0.25, 0.17, 0.38, 6), WHITE), 0, 0.19, 0.1);
+    bowl.rotation.y = Math.PI / 6;
     bowl.scale.z = 1.2;
-    add(mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.05, 18), WHITE), 0, 0.025, 0.08);
+    add(mesh(new THREE.CylinderGeometry(0.17, 0.2, 0.05, 6), WHITE), 0, 0.025, 0.08).rotation.y = Math.PI / 6;
     const water = add(
       new THREE.Mesh(
-        new THREE.CircleGeometry(0.19, 22),
+        new THREE.CircleGeometry(0.2, 6, Math.PI / 6),
         new THREE.MeshStandardMaterial({ color: '#8fcbe0', roughness: 0.3 })
       ),
       0,
@@ -455,18 +514,16 @@ export default {
       }
       swirl.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 80, 0.012, 4), P('#e6f6fb')));
     }
-    // the seat: red velvet with a rim of white fur; the lid stands up against the cistern
-    const ring = add(mesh(new THREE.TorusGeometry(0.215, 0.045, 10, 28), RED), 0, 0.4, 0.1);
-    ring.rotation.x = Math.PI / 2;
+    // the seat: a six-sided ring of red velvet card on a rim of white fur; the lid, a six-sided card with a fur edge, stands up
+    // against the cistern
+    const ring = add(hexRing(0.17, 0.27, 0.04, RED), 0, 0.425, 0.1);
     ring.scale.y = 1.2;
-    const fur = add(mesh(new THREE.TorusGeometry(0.262, 0.028, 8, 28), FUR), 0, 0.4, 0.1);
-    fur.rotation.x = Math.PI / 2;
+    const fur = add(hexRing(0.2, 0.3, 0.03, FUR), 0, 0.395, 0.1);
     fur.scale.y = 1.18;
-    const lid = add(mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.04, 24), RED), 0, 0.66, -0.17);
-    lid.rotation.x = Math.PI / 2 - 0.12;
-    lid.scale.x = 1;
+    const lid = add(card(hexPts(0.25, Math.PI / 6), 0.04, P(RED), P(RED2)), 0, 0.66, -0.15);
+    lid.rotation.x = -0.12;
     {
-      const lf = add(mesh(new THREE.TorusGeometry(0.25, 0.022, 6, 26), FUR), 0, 0.66, -0.15);
+      const lf = add(card(hexPts(0.28, Math.PI / 6), 0.03, P(FUR)), 0, 0.66, -0.175);
       lf.rotation.x = -0.12;
     }
     // the cistern, with a golden bell for the flush
@@ -477,25 +534,53 @@ export default {
     bell.userData.live = true;
     loo.add(bell);
     {
-      const b = mesh(new THREE.SphereGeometry(0.06, 12, 8, 0, Math.PI * 2, 0, Math.PI * 0.6), GOLD);
-      b.position.y = -0.05;
+      // a bell cut from gold card, its clapper and a red bow
+      const b = card(
+        [
+          [-0.07, -0.1],
+          [0.07, -0.1],
+          [0.055, -0.08],
+          [0.045, -0.03],
+          [0.03, 0],
+          [0, 0.01],
+          [-0.03, 0],
+          [-0.045, -0.03],
+          [-0.055, -0.08]
+        ],
+        0.03,
+        P(GOLD),
+        P('#cf9c35')
+      );
       bell.add(b);
-      const k = mesh(new THREE.SphereGeometry(0.018, 6, 4), '#b8862f');
-      k.position.y = -0.1;
+      const k = card(hexPts(0.02), 0.02, P('#b8862f'));
+      k.position.set(0, -0.105, -0.005);
       bell.add(k);
-      const bow = mesh(new THREE.TorusGeometry(0.03, 0.012, 6, 10), RED);
-      bow.position.y = 0.01;
+      const bow = card(
+        [
+          [0, 0],
+          [-0.045, 0.03],
+          [-0.045, -0.02],
+          [0, 0],
+          [0.045, -0.02],
+          [0.045, 0.03]
+        ],
+        0.02,
+        P(RED)
+      );
+      bow.position.set(0, 0.01, 0.02);
       bell.add(bow);
+      S.glue(bell);
     }
     // a sprig of holly on the cistern's lid
     for (const [x, c] of [
       [0.12, '#3d6b52'],
       [0.19, '#4a7a5e']
     ]) {
-      const l = mesh(new THREE.IcosahedronGeometry(0.05, 0), c);
-      add(l, x, 1.01, -0.3);
+      const l = card(sprig(0.11, 0.035), 0.02, P(c));
+      l.rotation.z = x < 0.15 ? 0.5 : -0.5;
+      add(l, x, 1.02, -0.26);
     }
-    for (const x of [0.14, 0.17]) add(mesh(new THREE.SphereGeometry(0.022, 6, 4), '#d9443f'), x, 1.04, -0.27);
+    for (const x of [0.14, 0.17]) add(card(hexPts(0.022), 0.02, P('#d9443f')), x, 1.03, -0.24);
     S.solid({ x: TX, z: TZ - 0.05, r: 0.3 });
 
     // the paper: on a golden holder on the wall at the toilet's right, red and white like a candy cane
@@ -538,7 +623,7 @@ export default {
       }
     }
     const roll = mesh(
-      new THREE.CylinderGeometry(0.09, 0.09, 0.2, 18),
+      new THREE.CylinderGeometry(0.09, 0.09, 0.2, 6),
       new THREE.MeshStandardMaterial({ map: stripes, roughness: 0.95 })
     );
     roll.rotation.z = Math.PI / 2;
