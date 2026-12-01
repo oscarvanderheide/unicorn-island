@@ -19,7 +19,7 @@ export default async function (t) {
     ok(await until(`__p.info().set === 'grot'`, 14), 'under the waterfall: in the cave'); await t.sleep(2500);
     ok((await t.ev(`__p.toy('kist')`)).bell, 'the bell is in the chest'); await t.shot('tmp-shots/bell-0-cave-land.png');
     await clickOn('kist');
-    ok(await until(`__p.toy('kist').film`, 8), 'a tap on the chest: it opens and the bell rises out of it'); await t.sleep(1900); await t.shot('tmp-shots/bell-1-fanfare-land.png');
+    ok(await until(`__p.toy('kist').film`, 8), 'a tap on the chest: it opens and the bell rises out of it'); await t.sleep(2600); await t.shot('tmp-shots/bell-1-fanfare-land.png'); await t.sleep(160); await t.shot('tmp-shots/bell-1b-fanfare-land.png');
     ok(await until(`__p.gear().bell`, 8), 'and it is hers'); await t.sleep(1200);
     ok(await t.ev(`!!document.querySelector('#coins img.bel')`), 'the bell shows in her row'); await t.shot('tmp-shots/bell-2-row-land.png');
   }
@@ -34,8 +34,9 @@ export default async function (t) {
     ok(await until(`!__p.toy('reus').mode && !__p.info().playing`, 6), 'the film ends'); await t.sleep(1200); await t.shot('tmp-shots/bell-7-standing-land.png');
     await clickOn('reuskop');
     ok(await until(`__p.toy('reus').fly === 'lift'`, 8), 'a tap on his head: his hand comes down and she climbs in'); await t.sleep(1300); await t.shot('tmp-shots/bell-8-hand-land.png');
-    ok(await until(`__p.toy('reus').fly === 'pump'`, 5), 'hup, hup'); await t.sleep(900); await t.shot('tmp-shots/bell-9-pump-land.png');
-    ok(await until(`__p.toy('reus').fly === 'up'`, 5), 'HUP: up she goes'); await t.sleep(700); await t.shot('tmp-shots/bell-10-up-land.png');
+    ok(await until(`__p.toy('reus').fly === 'pop'`, 5), 'a flick: she pops up out of his hand'); await t.sleep(900); await t.shot('tmp-shots/bell-9-pump-land.png');
+    ok(await until(`__p.toy('reus').fly === 'crouch'`, 5), 'he crouches'); await t.sleep(450); await t.shot('tmp-shots/bell-9b-crouch-land.png');
+    ok(await until(`__p.toy('reus').fly === 'up'`, 5), 'and flings her up'); await t.sleep(700); await t.shot('tmp-shots/bell-10-up-land.png');
     ok(await until(`__p.toy('reus').fly === 'down'`, 6), 'the hanky opens at the top');
     console.log('     top: ' + (await g()).lift.toFixed(1)); await t.sleep(900); await t.shot('tmp-shots/bell-11-chute-land.png');
     { const x0 = (await t.ev(`__p.info().girl`))[0];
@@ -45,7 +46,7 @@ export default async function (t) {
     await t.sleep(5000); await t.shot('tmp-shots/bell-12-low-land.png');
     ok(await until(`!__p.toy('reus').fly`, 20), 'she lands'); await t.sleep(400);
     const inf = await t.ev(`__p.info()`); ok(!inf.playing && Math.abs(inf.lift) < 0.01, 'down on the grass, hers again'); await t.shot('tmp-shots/bell-13-landed-land.png');
-    console.log('     stars sung: ' + (await g()).caught);
+    console.log('     coins caught: ' + (await g()).caught);
     ok(await until(`!__p.toy('reus').mode`, 4), 'he has laughed');
     await clickOn('reusvoeten'); ok(await until(`__p.toy('reus').mode === 'stomped'`, 4), 'a tap on his feet: he jumps and lands with a THUMP');
     await t.sleep(150); await t.shot('tmp-shots/bell-14-stomp-land.png');

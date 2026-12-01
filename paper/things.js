@@ -780,11 +780,14 @@ function drawRegenboog(g) {
   ink(g, 'rgba(255,255,255,.55)', E(30, 38, 5, 8, 0.5));
 }
 /** a coin: round and golden, a lighter ring, a little star pressed in */
+const BELPAD = 36;
 /** the giant's bell (Oscar, 2026-12-01: hidden in the cave behind the waterfall; it wakes the sleeping giant): a little golden
  *  bell with a red bow, a clapper under its lip. Frame 0 hangs still, 1 and 2 swing one way and the other, ringing */
 function drawBel(g, f) {
+  // (the card is wider than the bell, so it can swing without being cut off: Oscar, 2026-12-01)
   const a = f === 1 ? -0.32 : f === 2 ? 0.32 : 0;
   g.save();
+  g.translate(BELPAD, 0);
   g.translate(60, 26);
   g.rotate(a);
   g.translate(-60, -26);
@@ -1249,7 +1252,7 @@ export const THINGS = {
   'veer-meeuw': { w: 62, h: 124, draw: drawVeerMeeuw, frames: 1, size: 0.34, does: ['gull feather'] },
   'veer-papegaai': { w: 62, h: 124, draw: drawVeerPapegaai, frames: 1, size: 0.34, does: ['parrot feather'] },
   regenboog: { w: 80, h: 84, draw: drawRegenboog, frames: 1, size: 0.26, does: ['rainbow fruit'] },
-  bel: { w: 120, h: 142, draw: drawBel, frames: 3, size: 0.42, does: ['still', 'ding', 'dong'] },
+  bel: { w: 120 + 2 * BELPAD, h: 142, draw: drawBel, frames: 3, size: 0.42, does: ['still', 'ding', 'dong'] },
   zakdoek: { w: 200, h: 214, draw: drawZakdoek, frames: 2, size: 1.5, does: ['open', 'puffed'] },
   munt: {
     w: 128,

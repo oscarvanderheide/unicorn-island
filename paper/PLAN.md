@@ -537,16 +537,20 @@ air and coming down with a parachute ... this is not something part of the story
   holds up her hands; the bell flies up over his face, wiggles and rings, and flies back into her row. He twitches, yawns
   (a foghorn), opens his eyes, and in a big puff of paper smoke (`PUFF`) he is up: `GIANT_UP`, a front view 6.2 tall,
   his hat back on his head, his arms paper arms on brass pins at his shoulders (`GIANT_ARM`, `SHOULDERS`), and waves.
-  Lying, his hat now lies on the grass beside his head, tapering to its pompom (the card is `PAD` wider for it).
-- **Standing:** his head or a hand: **the toss** ("more fierce"). His right hand comes down beside her, she hops into his
-  palm, up over his head; he swings her back and forth, hup, hup, HUP, further each time, and hurls her 30 steps up,
-  spinning, with a trail of stars and a little shake of the camera; at the top his red spotted hanky opens
-  (`THINGS.zakdoek`) and she floats down, steered left and right (stick, arrows, a finger beside her; only over the grass
-  in front of him) through eight golden stars that each sing the next note of a scale; she lands, he laughs and waves.
+  Lying, his hat lies on the grass with its brim still under the back of his head, tapering to its pompom (the card is
+  `PAD` wider for it). The bell's card is wider than the bell, so it is not cut off when it swings.
+- **Standing:** his head or a hand: **the toss** ("more fierce"). His right hand comes down beside her and she hops into
+  his palm; two flicks pop her up out of it and he catches her, the second higher; he crouches, his hand right down, and
+  springs up onto his toes as his arm swings up past his side and lets go at the top (Oscar, the third round: swinging her
+  back and forth over his head "looks weird ... we need upwards motion"). Up she shoots 30 steps, spinning, a trail of
+  stars, the camera shaking a little; at the top his red spotted hanky opens (`THINGS.zakdoek`) and she floats down,
+  steered left and right (stick, arrows, a finger beside her; only over the grass in front of him) through eight turning
+  paper coins, each one hers and a note of a scale (Oscar: coins, not stars: "i cant seem to collect all stars in one go,
+  so with coins thats nice because then we have incentive to go multiple times"); she lands, he laughs and waves.
   His belly or feet: **a stomp**: he jumps, lands with a THUMP and everybody near him hops. Near him the camera steps back
   so all of him is in the picture. Left 40 seconds without her (sooner when she is far) he yawns and, in a puff, lies
   down asleep again. Asleep without the bell he is as before (sneeze, belly bounce, toes).
-  Claude's picks: the hanky as the parachute, the stars to steer through, hup hup HUP, the stomp, the wave, the bell in the row.
+  Claude's picks: the hanky as the parachute, the two pops before the throw, the stomp, the wave, the bell in the row.
 - Test: `tests/t-paper-bell.mjs` (`ONLY=cave|giant`).
 
 ## The candy island, set right (Oscar, 2026-12-01)

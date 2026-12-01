@@ -12,10 +12,10 @@
 // (set-grot.js). With it, any tap on him (or on the bell in her row at the top, near him) is a little film: she walks to her
 // spot, the bell flies up over his face, wiggles and rings; he twitches, yawns, opens his eyes, and in a puff of paper smoke
 // he stands up, his hat back on his head (GIANT_UP, his arms paper arms on pins at his shoulders). Standing:
-//   his head or a hand   the toss: his hand down on the grass, she climbs into his palm, up over his head, hup, hup, HUP,
-//                        and he hurls her far up into the sky, spinning; his red spotted hanky opens over her as a parachute
-//                        and she floats down, steered left and right (stick, arrows, a finger beside her) through golden
-//                        stars that each sing
+//   his head or a hand   the toss: his hand down beside her, she hops into his palm; two flicks pop her up and he catches
+//                        her; he crouches and springs up, his arm swinging up, and lets go: up she shoots, spinning, far
+//                        into the sky; his red spotted hanky opens over her as a parachute and she floats down, steered left
+//                        and right (stick, arrows, a finger beside her) through paper coins hanging in the air
 //   his belly or feet    a stomp: he jumps, and lands with a THUMP that makes everybody near him hop
 // Left alone a while he yawns, and in a puff lies down to sleep again, so the bell is worth ringing again. Nothing here can
 // go wrong.
@@ -72,8 +72,10 @@ export const GIANT = {
       GY = 262;
     g.save();
     g.translate(PAD, 0);
-    // his woolly hat, fallen off: it lies on its side on the grass beside his head, its turned-up brim towards him, the
-    // pompom at its tip
+    // his woolly hat, slipping off: it lies on its side on the grass, its turned-up brim still under the back of his head
+    // (drawn before his head, so his hair covers the brim), the pompom at its tip (Oscar: lying apart, "detached from the head")
+    g.save();
+    g.translate(42, 0);
     piece(
       g,
       HAT,
@@ -109,6 +111,7 @@ export const GIANT = {
     piece(g, BEARD, E(-66, GY - 30, 17, 16), 0.6); // the pompom, at its tip
     ink(g, BEARD2, E(-70, GY - 34, 4, 3));
     ink(g, BEARD2, E(-60, GY - 24, 4, 3));
+    g.restore();
     // the far boot, behind
     piece(
       g,
@@ -684,7 +687,7 @@ export function giant(S, x, y, z) {
     return a;
   });
   const [armL, armR] = arms;
-  const palm = (a, k = a.lean) => [a.pin[0] - Math.sin(k) * REACH, a.pin[1] + Math.cos(k) * REACH]; // where her feet go in his hand
+  const palm = (a, k = a.lean) => [a.pin[0] - Math.sin(k) * REACH, (a.floatY ?? a.pin[1]) + Math.cos(k) * REACH]; // where her feet go in his hand
   const k0 = -Math.acos(Math.max(-1, Math.min(1, (y + 0.8 - armR.pin[1]) / REACH))); // (his right hand down on the grass)
   const bell = S.figure('reus-bel', THINGS.bel),
     hanky = S.figure('reus-zakdoek', THINGS.zakdoek),
@@ -695,25 +698,16 @@ export function giant(S, x, y, z) {
     q.g.visible = false;
   }
   bell.g.scale.setScalar(2.1);
-  const starGeo = (() => {
-      // a five-pointed star a hand across, cut from gold card
-      const sh = new THREE.Shape();
-      for (let i = 0; i < 10; i++) {
-        const a = Math.PI / 2 + (i / 10) * Math.PI * 2,
-          r = i % 2 ? 0.15 : 0.36;
-        sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r);
-      }
-      return new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: false });
-    })(),
-    starMat = new THREE.MeshStandardMaterial({
-      color: '#f2c65c',
-      emissive: '#f2b640',
-      emissiveIntensity: 0.9,
-      roughness: 0.6,
-      flatShading: true,
-      side: THREE.DoubleSide
-    }),
-    stars = [];
+  // the coins that hang in the air on her way down (Oscar: "i dont want to collect stars during the parachute flight but coins
+  // ... with coins thats nice because then we have incentive to go multiple times"): paper coins, turning
+  const skyCoins = [...Array(8)].map((_, i) => {
+    const m = S.figure('reus-munt' + i, THINGS.munt);
+    m.thing = true;
+    m.flat = true;
+    m.g.visible = false;
+    return { m, x: 0, y: 0, got: true };
+  });
+
   let mode = null,
     awake = false,
     alone = 0,
@@ -1044,15 +1038,20 @@ export function giant(S, x, y, z) {
   /** asleep: with the bell, any tap on him wakes him; without, his own answer */
   const sleepy = fn => () => (S.gear.bell ? wakeUp() : fn());
 
-  /* awake and standing, a tap on his head or a hand: the toss, fiercer (Oscar: "the sky toss should be more fierce"). His
-     right hand comes down on the grass beside her, she climbs into his palm, up she goes high over his head; he swings her
-     back and forth, hup, hup, HUP, further each time, and hurls her into the sky, spinning, far above the island. At the top
-     his red spotted hanky opens over her; she floats down under it, swaying, steered left and right through golden stars
-     that each sing */
+  /* awake and standing, a tap on his head or a hand: the toss. His right hand comes down beside her and she hops into his
+     palm. Two little flicks pop her up and he catches her, the second higher (Oscar: the swinging back and forth over his
+     head "looks weird ... we need upwards motion"); then he crouches, his hand right down, and springs up on his toes as he
+     swings it up past his side, and lets go at the top: up she shoots, spinning, far above the island (Oscar: "more
+     fierce"). At the top his red spotted hanky opens over her; she floats down under it, swaying, steered left and right
+     through paper coins hanging in the air (more than she can get in one go) */
   const G = 10,
     APEX = 30,
     FALL = 2.2,
-    PUMP = 1.7;
+    POPS = [
+      [0.75, 1.2],
+      [0.95, 2.2]
+    ], // (each little pop: how long, how high above his palm)
+    LOW = -3.05; // (his hand right down, crouching to throw)
   let fly = null;
   const toss = () => {
     if (mode || S.playing() || !awake) return;
@@ -1066,7 +1065,7 @@ export function giant(S, x, y, z) {
         t = 0;
         tosses++;
         alone = 0;
-        fly = { ph: 'reach', z0: wz + 1.4, x0: hx, vy: 0, vx: 0, spin: 0, chute: 0, notes: 0, shake: 0 };
+        fly = { ph: 'reach', z0: wz + 1.4, x0: hx, vy: 0, vx: 0, spin: 0, chute: 0, notes: 0, shake: 0, pop: 0 };
         throwToy.shot = {
           span: 16.5,
           tall: 12.5,
@@ -1086,22 +1085,16 @@ export function giant(S, x, y, z) {
       0.5
     );
   };
-  const dropStars = (top, x0) => {
-    for (const q of stars) q.m.visible = false;
-    for (let i = 0; i < 8; i++) {
-      let q = stars[i];
-      if (!q) {
-        const m = new THREE.Mesh(starGeo, starMat);
-        m.userData.live = true;
-        S.root.add(m);
-        q = stars[i] = { m };
-      }
+  const dropCoins = (top, x0) => {
+    skyCoins.forEach((q, i) => {
       q.x = x0 + [-1.6, 1.5, -0.3, 2.1, -2.0, 0.9, -1.0, 1.8][i];
       q.y = top - 3 - i * 2.9;
-      q.m.position.set(q.x - ox, q.y, fly.z0 - 0.05 - oz);
-      q.m.visible = true;
+      q.m.x = q.x;
+      q.m.z = fly.z0 - 0.05;
+      q.m.floatY = q.m.y = q.y - 0.3;
+      q.m.g.visible = true;
       q.got = false;
-    }
+    });
   };
   const SCALE = [523.3, 587.3, 659.3, 698.5, 784, 880, 987.8, 1046.5];
   const throwToy = {
@@ -1132,31 +1125,62 @@ export function giant(S, x, y, z) {
           sfx.hop();
         }
       } else if (q.ph === 'lift') {
-        // she climbs into his palm, and up she goes, high over his head
-        const k = Math.min(1, t / 1.5),
-          e = k * k * (3 - 2 * k);
-        inHand(k0 * (1 - e), Math.min(1, t / 0.35));
-        if (t < 0.35) girl.lift = girl.lift * (t / 0.35) + Math.sin((t / 0.35) * Math.PI) * 0.5; // (a hop up into it)
+        // she hops up into his palm
+        const k = Math.min(1, t / 0.6);
+        inHand(k0, Math.min(1, t / 0.35));
+        if (t < 0.35) girl.lift = girl.lift * (t / 0.35) + Math.sin((t / 0.35) * Math.PI) * 0.5;
         girl.poseName = 'up';
         girl.view = 'front';
-        up.setFrame(k > 0.4 ? 1 : 0);
-        if (Math.floor(t * 2) !== Math.floor((t - dt) * 2)) (sfx.giggle || sfx.peep)();
-        sh.ly = 2.6 + Math.max(0, girl.lift - 2.5) * 0.45;
+        up.setFrame(1);
         if (k >= 1) {
-          q.ph = 'pump';
+          q.ph = 'pop';
           t = 0;
         }
-      } else if (q.ph === 'pump') {
-        // hup, hup, HUP: back and forth over his head, further each time
-        const k = Math.min(1, t / PUMP),
-          a = (0.3 + 0.6 * k) * -Math.sin(k * Math.PI * 6);
-        inHand(a, 1, a * 0.9);
-        up.setFrame(3);
-        const n = Math.floor(k * 6);
-        if (n !== Math.floor((Math.max(0, t - dt) / PUMP) * 6) && n % 2 === 1) {
-          sfx.swish(2 + n);
-          sfx.hoho();
+      } else if (q.ph === 'pop') {
+        // a flick of his hand: she pops up out of it and he catches her; then once more, higher
+        const [T, H] = POPS[q.pop],
+          p = Math.min(1, t / T),
+          flick = p < 0.12 ? p / 0.12 : Math.max(0, 1 - (p - 0.12) / 0.3);
+        inHand(k0 + 0.55 * flick - (p > 0.92 ? 0.15 * Math.sin(((p - 0.92) / 0.08) * Math.PI) : 0), 1);
+        girl.lift += 4 * H * p * (1 - p);
+        girl.poseName = 'up';
+        girl.view = 'front';
+        up.setFrame(p < 0.5 ? 1 : 0);
+        if (t - dt <= 0) {
+          sfx.swish(2);
+          (sfx.giggle || sfx.peep)();
         }
+        sh.ly = 2.6 + Math.max(0, girl.lift - 2) * 0.5;
+        if (p >= 1) {
+          sfx.boing();
+          t = 0;
+          if (++q.pop >= POPS.length) q.ph = 'crouch';
+        }
+      } else if (q.ph === 'crouch') {
+        // down he goes, his knees bent, his hand right down low with her in it
+        const k = Math.min(1, t / 0.55),
+          e = k * k * (3 - 2 * k);
+        up.sink = 0.45 * e;
+        inHand(k0 + (LOW - k0) * e, 1);
+        girl.poseName = 'up';
+        up.setFrame(3);
+        if (t - dt <= 0) sfx.rumble(0.4);
+        sh.ly += (2.4 - sh.ly) * Math.min(1, dt * 4);
+        if (k >= 1) {
+          q.ph = 'fling';
+          t = 0;
+          up.hopV = 3.2;
+          sfx.hoho();
+          sfx.whoosh();
+        }
+      } else if (q.ph === 'fling') {
+        // and up! he springs onto his toes, his arm swings up past his side, faster and faster, and lets go at the top
+        const k = Math.min(1, t / 0.34),
+          e = k * k;
+        up.sink = 0.45 * (1 - k);
+        inHand(LOW + (-0.05 - LOW) * e, 1);
+        girl.poseName = 'up';
+        up.setFrame(1);
         if (k >= 1) {
           // and away she goes
           q.ph = 'up';
@@ -1164,10 +1188,8 @@ export function giant(S, x, y, z) {
           q.vy = Math.sqrt(2 * G * (APEX - girl.lift));
           q.vx = 0.3;
           q.shake = 0.5;
-          sfx.whoosh();
+          up.sink = 0;
           sfx.boom();
-          up.setFrame(1);
-          up.hopV = 2;
           S.confetti(
             girl.x,
             girl.y + girl.lift,
@@ -1206,7 +1228,7 @@ export function giant(S, x, y, z) {
           hanky.g.scale.setScalar(0.2);
           sfx.flutter();
           sfx.chime();
-          dropStars(girl.lift + girl.y, girl.x);
+          dropCoins(girl.lift + girl.y, girl.x);
         }
       } else if (q.ph === 'down') {
         // down she floats, swaying under the hanky; a push steers her
@@ -1232,16 +1254,15 @@ export function giant(S, x, y, z) {
         hanky.floatY = hanky.y = hd.y + 0.05;
         hanky.lean = sway;
         hanky.setFrame(Math.floor(t * 1.7) % 2);
-        for (const s of stars)
-          if (s.m.visible && !s.got) {
-            s.m.rotation.z = Math.sin(t * 2 + s.x) * 0.3;
-            s.m.scale.setScalar(1 + Math.sin(t * 5 + s.y) * 0.1); // (they twinkle)
-            if (Math.abs(s.x - girl.x) < 0.75 && Math.abs(s.y - (girl.y + girl.lift + 0.8)) < 0.9) {
-              s.got = true;
-              s.m.visible = false;
+        for (const c of skyCoins)
+          if (!c.got) {
+            c.m.g.scale.set(1.7 * Math.cos(t * 2.6 + c.y), 1.7, 1.7); // (turning, as a coin on the ground does)
+            if (Math.abs(c.x - girl.x) < 0.75 && Math.abs(c.y - (girl.y + girl.lift + 0.8)) < 0.9) {
+              c.got = true;
+              c.m.g.visible = false;
               caught++;
               sfx.note(SCALE[Math.min(SCALE.length - 1, q.notes++)]);
-              S.confetti(s.x, s.y, fly.z0, ['#fff3c4', '#f2c65c', '#fbf5ea'], 10, S.starGeo, 2);
+              S.coins.earn(c.x, c.y, fly.z0, 1);
             }
           }
         if (girl.lift <= 0) {
@@ -1286,7 +1307,11 @@ export function giant(S, x, y, z) {
     hanky.g.visible = false;
     hanky.lean = 0;
     hanky.g.scale.setScalar(1);
-    for (const s of stars) s.m.visible = false;
+    for (const c of skyCoins) {
+      c.got = true;
+      c.m.g.visible = false;
+    }
+    up.sink = 0;
     girl.lean = 0;
     girl.lift = 0;
     girl.poseName = null;
@@ -1346,7 +1371,7 @@ export function giant(S, x, y, z) {
       breath += dt;
       squash = Math.max(0, squash - dt);
       stepPuff(dt);
-      for (const a of arms) a.floatY = a.y = a.pin[1] + Math.round((up.hop || 0) * 24) / 24; // (his arms go up with him when he jumps)
+      for (const a of arms) a.floatY = a.y = a.pin[1] - (up.sink || 0) + Math.round((up.hop || 0) * 24) / 24; // (his arms go up with him when he jumps, down when he crouches)
       const d = Math.hypot(girl.x - sx, girl.z - wz),
         near = d < 4.5;
       if (mode === 'jump' && S.playing() !== jump) mode = null; // (something else took her off him)
