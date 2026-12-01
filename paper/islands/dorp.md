@@ -1,0 +1,107 @@
+# The village (`dorp`): inventory and brief
+
+Map: `SETS=dorp node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as of 2026-12-01 is next to this file
+(`dorp-map.jpg`, `dorp-map-labels.jpg`). The village stands at the world's origin, so the map's numbers are the set's own.
+`set-dorp.js` still writes many places at the old cramped measure times `K` (1.7); the table gives them worked out.
+
+## What is there now
+
+| What | Where | Hangs on it |
+| --- | --- | --- |
+| Land: the main lobe, the farm's lobe (south), the pond's lobe (west), the cat's grove (far west), a sand beach all round | `dorpLand()` in `lands.js` | the sea's edge; the bridges and the jetty |
+| The terrace (0.48) with her house, two flower beds, two windmills, the paper aeroplane | x -7.8 to 7.5, z -12.3 to -4.9; door (0.5, -9.4) | place `start`, spot `door`, camera `thuis`; the room inside (`set-huis.js`); `t-paper-dorp` walks from `start` down to z -1.5 |
+| Stairs south (from her door) and east (to the north bridge's lane) | (0.5, -4.5), (8.3, -5.8) | the walk down |
+| The fountain square | (1.0, -1.0), cobbled | fountain, stall (6.1, -1.5), grandma's bench (3.3, -4.0), accordion player, the dog and its ball; places `fountain`, `bench`, `stall` |
+| The playground | sand (-8, 0.5): seesaw, swing, slide | camera `speeltuin`; places `swing`, `slide`; `t-paper-play` swing, slide, seesaw; the sister rides the seesaw |
+| The duck pond | (-19.7, 0.9), benches on its north bank, the fisherman on its east bank | light water, the pond's secret (`pondsecret.js`), ducks; camera `vijver`; place `pond`; `t-paper-pond` |
+| The cat's hut | (-27.4, -2.5) in a ring of pines on the far-west grove | the door to `set-kat.js` |
+| The clothes shop | (-10, -8.1), north-west | the door to `set-winkel.js` |
+| The unicorns' pen | fence (3.2 to 9.2, 5.7 to 8.9), gate on its north side | place `pen`, camera `wei`; empty |
+| The farm | the south lobe, round (-2.0, 16.3): well, can, four rows, scarecrow, pig's mud, hen and chicks, the sleeping gardener | camera `boerderij`; places `well`, `rows`, `crow`, `mud`; `t-paper-play` farm |
+| The north bridge to the forest | x 10.2, planks at -0.12 | camera `brug-noord`, place `north`; the forest's end is the forest's |
+| The east bridge to the meadow | z 4.1, from x 14.1 | the pumpkin (17.7), places `east`, `thorns`, camera `brug-oost`, the dolphin |
+| The jetty (white, blue posts) | (10.3, 10.3) out to the south-east | the boat's stand and mooring (`jetty.js`, `boat.js`) |
+| The zipline's post and mat | (12.8, -6.6) | the ride from the treehouse ends here (`treehouse.js` reads `S.shared.zipEnd`); place `pole` |
+| Coins | (-17.5, 2), (-8.2, 18), (6.2, 7.3), (13.8, -5.2), (15, 3.7) | |
+| Trees, flower plots, tuft clumps | chosen by chance (`findSpots` on `rng(91)`) among the free places | picking flowers, shaking a tree |
+
+## What the map shows
+
+![the village from above](dorp-map.jpg)
+
+- **The green between the lanes is leftover, not planned.** Six pale flower plots and the tufts lie wherever chance found
+  room: three across the south-west lawn, one alone in the east, one by the pond. None belongs to a house, a bench or a
+  slope. The trees are the same: 23, mostly single, scattered along the shore and in front of things.
+- **Ways that end nowhere, and things no way reaches:**
+  - The stepping stones to the pen start on bare lawn.
+  - No way leads to the jetty, the zipline's mat or the cat's hut. The code promises stones from the pond to the hut, but
+    there are none.
+- **The landings:** both bridges' ways run onto the planks (report: the planks #59 to #63 under the east lane #708). The
+  jetty lies on the sand with grass behind it. There are no notches and no treads.
+- **Jammed:**
+  - The shop stands 0.4 from the terrace's west corner.
+  - The playground's sand reaches into the square (#113/#1161).
+  - The north lane runs over the foot of the east stairs (#14/#454).
+- **Flat** everywhere but the terrace.
+- **Structural, and fine:** lanes crossing from one lobe's card onto the next (#5, #6), and the stairs set into the
+  terrace's card (#8, #11).
+
+## Brief (a proposal for Oscar to change)
+
+**Idea: her home village round its fountain.** Her house looks down from the terrace onto the square. One lane leaves
+the square for each thing: the playground and the pond in the west, the farm in the south, the bridges in the north and
+east. The lawn between the lanes is gardens that belong to something.
+
+**Landmarks:**
+- her house on the terrace (north, middle);
+- the fountain square (the middle);
+- the playground's sand and swing (west);
+- the farm with its well (south);
+- the purple hut in its pines (far west).
+
+**Zones**
+- **Home:** the terrace with the house, its beds, the windmills and the aeroplane. Pines stand at its back corners. A
+  strip of wild flowers runs along the foot of the terrace wall, beside the stairs.
+- **The square:** fountain, stall, grandma's bench, the accordion, the dog. Nothing new.
+- **West:** the playground's sand, then the pond.
+  - The lane goes on along the pond's north bank, in front of the benches. They move back a little to make room, and a
+    bed of tulips stands behind them.
+  - Stepping stones lead from the lane's end to the cat's door.
+  - The cat's grove becomes a low knoll in its pines.
+- **The shop** moves off the terrace's corner, a little south-west onto the open lawn. A short way leads from its door
+  to the west lane.
+- **The flower bank:** the empty south-west lawn becomes a low rise. Two plots of wild daisies grow on it with lawn
+  between them, and tufts along its rim. Wild flowers grow on slopes.
+- **The east lawn:** a low knoll between the north lane and the shore, with a grove of round trees on it, a little
+  orchard.
+- **The pen:** a short lane from the east lane to its gate replaces the stones that started on the lawn. Tufts grow at
+  its corner posts.
+- **The farm:** unchanged.
+
+**Paths** (each from somewhere to somewhere)
+- Her door → down the stairs → the square.
+- Square → west → the playground → the pond's north bank → stones → the cat's door. A branch from the west lane goes up
+  to the shop's door.
+- Square → south → the farm's well.
+- Square → east → the east bridge's notch. A branch goes to the pen's gate, and one goes south-east to the jetty's notch.
+- The north bridge's notch → past the terrace's east stairs → the east lane. A branch goes to the zipline's mat.
+- At each bridge and the jetty: a notch cut in the grass (not the sand: the planks cross the beach above it), two treads
+  of that bridge's own wood, and the way starting as wide as the planks and narrowing softly.
+
+**Height**
+- The terrace stays at 0.48.
+- New low rises she walks onto anywhere: the flower bank (0.2), the orchard knoll (0.25), the cat's grove (0.2).
+- The square, the playground, the pond, the farm and the pen stay flat: their toys and water stand at a fixed height.
+
+**Trees:** in groves, hand-placed. Behind the terrace's corners, on the orchard knoll, west of the shop, at the far
+corners of the farm's lobe. None south of a place she plays, none on a path.
+
+**What must stay**
+- Her door, `start`, the stairs, the square, the playground, the pond, the farm and the pen, where they are. The tests
+  walk and shoot there: `t-paper-dorp`, `t-paper-pond`, `t-paper-play` (swing, slide, seesaw, farm, dog, people, flowers,
+  plane), `t-paper-story` (the pumpkin), `t-paper-sisters`.
+- Both bridges, the pumpkin and `thorns`, and the jetty's outer end (the boat's stand and mooring).
+- The zipline's post: the forest's cable ends there.
+- Every place, spot, shot and toy name.
+
+Built without Oscar's pick (README step 3) at the caller's instruction, for him to look at before it ships.
