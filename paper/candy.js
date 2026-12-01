@@ -12,7 +12,7 @@ import { POMPOM_TOP } from './sweetcards.js';
 
 /** a geometry with a crisp edge between every two faces (folded card, not a smooth round thing) */
 const facet = geo => {
-  const g = geo.toNonIndexed();
+  const g = geo.index ? geo.toNonIndexed() : geo;
   g.computeVertexNormals();
   return g;
 };

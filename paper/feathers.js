@@ -16,7 +16,7 @@ import { bubbleOver, THOUGHTS } from './bubble.js';
 
 /** a geometry with a crisp edge between every two faces (the candy drums: folded card, not a smooth round thing) */
 const drumFacet = geo => {
-  const g = geo.toNonIndexed();
+  const g = geo.index ? geo.toNonIndexed() : geo;
   g.computeVertexNormals();
   return g;
 };

@@ -31,6 +31,7 @@ import { PEOPLE2, PROPS2 } from './people2.js';
 import { kasteelLand, BACK } from './lands.js';
 import { roseHedge, pennant, goldBall } from './flora.js';
 import { cardField } from './cardfield.js';
+import { BUD } from './sweetcards.js';
 import { ROSE, CYPRESS, TOPIARY } from './flowercards.js';
 
 const H_SAND = -0.32,
@@ -185,7 +186,7 @@ export default {
     S.wall(-15.8, CZ, 3.35, 1.0); // (round it, not through it)
     // the roses, the cypresses and the clipped bushes in pots: cut-paper cards that turn to the camera (cardfield.js; Oscar,
     // 2026-12-01: paper, not 3D); a rose can be picked. (`bunch` is made further down: it is asked for once all is planted)
-    const flora = cardField(S, { rose: ROSE, cypress: CYPRESS, topiary: TOPIARY }, () => bunch),
+    const flora = cardField(S, { rose: ROSE, cypress: CYPRESS, topiary: TOPIARY, bud: BUD }, () => bunch),
       topiary = (S_, x, y, z, kind) => {
         flora.add('topiary', x, y, z, { v: { ball: 0, two: 1, cone: 2 }[kind], flip: false });
         S.solid({ x, z, r: 0.2 });
@@ -243,8 +244,8 @@ export default {
       bunch = bouquet(S);
     const beds = [];
     for (const s of [-1, 1]) {
-      roseHedge(S, s * 1.3, -2.9, s * 3.9, -2.9, H_GRASS, 760 + s);
-      roseHedge(S, s * 3.9, -2.9, s * 3.9, -1.5, H_GRASS, 764 + s);
+      roseHedge(S, s * 1.3, -2.9, s * 3.9, -2.9, H_GRASS, 760 + s, flora);
+      roseHedge(S, s * 3.9, -2.9, s * 3.9, -1.5, H_GRASS, 764 + s, flora);
     } // (the rose hedges round the castle's front, as they were: already mirrored)
     const pair = (x, z, k) => {
       topiary(S, -x, H_GRASS, z, k);

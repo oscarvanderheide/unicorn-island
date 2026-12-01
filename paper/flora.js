@@ -283,7 +283,15 @@ export function sprinkle(R) {
 
 /* ---------------- the castle ---------------- */
 /** a low hedge with roses, from (x0, z0) to (x1, z1) along x or along z */
-export function roseHedge(S, x0, z0, x1, z1, y, seed = 1) {
+/** (a geometry with a crisp edge between every two faces: the castle's things folded from card, not smooth and round) */
+const castleFacet = geo => {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  g.computeVertexNormals();
+  return g;
+};
+/** (`field`: the castle's cardfield; its roses are then little cut-paper cards in it, turned to the camera: Oscar,
+ *  2026-12-01, "make everything but the world itself paper style") */
+export function roseHedge(S, x0, z0, x1, z1, y, seed = 1, field = null) {
   const R = rng(seed),
     w = Math.abs(x1 - x0) + 0.34,
     d = Math.abs(z1 - z0) + 0.34,
@@ -292,8 +300,20 @@ export function roseHedge(S, x0, z0, x1, z1, y, seed = 1) {
   const b = mesh(new THREE.BoxGeometry(w, 0.36, d), '#5f8665');
   b.position.set(cx, y + 0.18, cz);
   S.root.add(b);
-  const n = Math.round((w + d) * 3);
+  const n = Math.round((w + d) * (field ? 2.2 : 3));
   for (let i = 0; i < n; i++) {
+    if (field) {
+      // (along the hedge, a little in front of its middle line, so they sit on its top and show over its front edge)
+      const u = (i + 0.5 + (R() - 0.5) * 0.5) / n;
+      field.add(
+        'bud',
+        x0 === x1 ? cx + (R() - 0.3) * (w - 0.14) * 0.6 : x0 + (x1 - x0) * u,
+        y + 0.3,
+        x0 === x1 ? z0 + (z1 - z0) * u : cz + (R() - 0.3) * (d - 0.14) * 0.6,
+        { v: i % 4 }
+      );
+      continue;
+    }
     const r = mesh(new THREE.SphereGeometry(0.045, 6, 5), pickOf(R, ['#e98f8f', '#d9706c', '#f4a6c4', '#f8dde4']));
     r.position.set(cx + (R() - 0.5) * (w - 0.1), y + 0.37, cz + (R() - 0.5) * (d - 0.1));
     S.root.add(r);
@@ -301,7 +321,7 @@ export function roseHedge(S, x0, z0, x1, z1, y, seed = 1) {
   S.wall(cx, cz, w / 2, d / 2);
 }
 export function pennant(S, x, y, z, col = '#e98f8f') {
-  const p = mesh(new THREE.CylinderGeometry(0.025, 0.03, 1.9, 6), '#8d6a48');
+  const p = mesh(castleFacet(new THREE.CylinderGeometry(0.025, 0.03, 1.9, 6)), '#8d6a48');
   p.position.set(x, y + 0.95, z);
   S.root.add(p);
   const f = card(
@@ -315,7 +335,7 @@ export function pennant(S, x, y, z, col = '#e98f8f') {
   );
   f.position.set(x + 0.02, y + 1.88, z);
   S.root.add(f);
-  const k = mesh(new THREE.SphereGeometry(0.045, 8, 6), '#f2c65c');
+  const k = mesh(castleFacet(new THREE.OctahedronGeometry(0.05)), '#f2c65c');
   k.position.set(x, y + 1.93, z);
   S.root.add(k);
   S.solid({ x, z, r: 0.08 });
@@ -325,26 +345,28 @@ export function goldBall(S, x, y, z) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   S.root.add(g);
+  // folded card (Oscar, 2026-12-01: "make everything but the world itself paper style"): a six-sided pedestal, and a ball
+  // folded from eight gores of gold paper in two shades, so its spin shows
   for (const [r, h, py] of [
-    [0.62, 0.14, 0.07],
-    [0.42, 0.5, 0.39],
-    [0.5, 0.1, 0.69]
+    [0.6, 0.14, 0.07],
+    [0.4, 0.5, 0.39],
+    [0.48, 0.1, 0.69]
   ]) {
-    const m = mesh(new THREE.CylinderGeometry(r * 0.92, r, h, 12), '#d9cfc2');
+    const m = mesh(castleFacet(new THREE.CylinderGeometry(r * 0.92, r, h, 6)), '#d9cfc2');
     m.position.y = py;
     g.add(m);
   }
   const spin = new THREE.Group();
-  spin.position.y = 1.08;
+  spin.position.y = 1.1;
   spin.userData.live = true;
   g.add(spin);
-  const ball = mesh(new THREE.SphereGeometry(0.34, 14, 10), '#f2c65c');
-  spin.add(ball);
-  for (let i = 0; i < 3; i++) {
-    const band = mesh(new THREE.TorusGeometry(0.345, 0.018, 4, 16), '#e2a94a');
-    band.rotation.y = (i * Math.PI) / 3;
-    spin.add(band);
-  }
+  for (let i = 0; i < 8; i++)
+    spin.add(
+      mesh(
+        castleFacet(new THREE.SphereGeometry(0.35, 1, 6, (i * Math.PI) / 4, Math.PI / 4)),
+        i % 2 ? '#e2a94a' : '#f2c65c'
+      )
+    );
   S.glue(spin);
   S.solid({ x, z, r: 0.62 });
   const [wx, wz] = S.at([x, z]);

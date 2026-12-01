@@ -5,9 +5,20 @@
 //   carousel   a merry-go-round. A tap: she gets on, and the unicorn too, across from her. A push to the side turns it,
 //              and it keeps turning (it is a real spinning thing: pushes add speed, the air takes a little away). The
 //              other way slows it. A touch on her: it stops, and off they get
-import { THREE, paper, card } from './kit.js';
+import { THREE, paper, card, circlePts } from './kit.js';
 import { ANIMALS } from './animals.js';
 
+/** a geometry with a crisp edge between every two faces (folded card, not a smooth round thing) */
+const facet = geo => {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  g.computeVertexNormals();
+  return g;
+};
+/** a prism or pyramid of `n` flat sides whose sides' middles are `r` out (not its corners), one side facing the front */
+const prism = (rTop, rBot, h, n, open = false) =>
+  facet(
+    new THREE.CylinderGeometry(rTop / Math.cos(Math.PI / n), rBot / Math.cos(Math.PI / n), h, n, 1, open, Math.PI / n)
+  );
 const mesh = (geo, col, o) => {
   const m = new THREE.Mesh(geo, paper(col, o));
   m.castShadow = m.receiveShadow = true;
@@ -40,10 +51,12 @@ export function castle(S, x, y, z, door = null) {
   battlements(0, 3.5, 2.6, 0.37, 5); // the keep
   const roof = add(new THREE.ConeGeometry(1.5, 1.2, 4), '#8fc3e0', 0, 4.1, -0.25);
   roof.rotation.y = Math.PI / 4;
+  // the two side towers folded from card (Oscar, 2026-12-01: "make everything but the world itself paper style"): six flat
+  // sides, a six-sided rim of stone, a six-sided pointed roof
   for (const s of [-1, 1]) {
-    add(new THREE.CylinderGeometry(0.82, 0.9, 3.2, 14), WALL2, s * 3.9, 1.6, 0.1);
-    add(new THREE.CylinderGeometry(0.98, 0.98, 0.16, 14), STONE, s * 3.9, 3.2, 0.1);
-    add(new THREE.ConeGeometry(1.02, 1.4, 14), s < 0 ? '#e98f8f' : '#bba6ea', s * 3.9, 4.0, 0.1);
+    add(prism(0.8, 0.86, 3.2, 6), WALL2, s * 3.9, 1.6, 0.1);
+    add(prism(0.94, 0.94, 0.16, 6), STONE, s * 3.9, 3.2, 0.1);
+    add(prism(0, 0.98, 1.4, 6), s < 0 ? '#e98f8f' : '#bba6ea', s * 3.9, 4.0, 0.1);
   }
   /* the tower (Oscar: "the castle in the world itself doesnt seem to have a tower"): tall and round behind the keep, the one
      the spiral stair goes up (set-kasteeltrap.js). No roof: its top is open, a ring of battlements round a flat floor, as she
@@ -53,11 +66,14 @@ export function castle(S, x, y, z, door = null) {
       TZ = -1.35,
       TH = 5.3,
       TR = 0.88;
-    add(new THREE.CylinderGeometry(TR, TR * 1.08, TH, 18), WALL, TX, TH / 2, TZ);
-    add(new THREE.CylinderGeometry(TR + 0.16, TR, 0.32, 18), STONE, TX, TH + 0.16, TZ); // (the top juts out a little, on its corbels)
-    add(new THREE.CylinderGeometry(TR + 0.1, TR + 0.1, 0.04, 18), '#cfc8d6', TX, TH + 0.34, TZ); // (its floor, the stone of the top up there)
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2,
+    // (eight flat sides, folded card, as the stair inside it and the room at its top)
+    add(prism(TR, TR * 1.08, TH, 8), WALL, TX, TH / 2, TZ);
+    // (the top juts out a little, on its corbels)
+    add(prism(TR + 0.16, TR, 0.32, 8), STONE, TX, TH + 0.16, TZ);
+    // (its floor, the stone of the top up there)
+    add(prism(TR + 0.1, TR + 0.1, 0.04, 8), '#cfc8d6', TX, TH + 0.34, TZ);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2,
         r = TR + 0.04,
         m = add(
           new THREE.BoxGeometry(0.34, i % 2 ? 0.26 : 0.4, 0.2),
@@ -291,16 +307,18 @@ export function carousel(S, x, y, z) {
   S.root.add(g);
   const R = 1.25,
     [wx, wz] = S.at([x, z]);
-  const base = mesh(new THREE.CylinderGeometry(1.75, 1.85, 0.16, 24), '#f6e7d8');
+  // folded card (Oscar, 2026-12-01: "make everything but the world itself paper style"): twelve-sided boards, a six-sided
+  // column, an ornament of two crossed cards on top
+  const base = mesh(prism(1.72, 1.8, 0.16, 12), '#f6e7d8');
   base.position.y = 0.08;
   g.add(base);
-  const col = mesh(new THREE.CylinderGeometry(0.2, 0.24, 2.5, 12), '#f2c65c');
+  const col = mesh(prism(0.19, 0.22, 2.5, 6), '#f2c65c');
   col.position.y = 1.25;
   g.add(col);
   const spin = new THREE.Group();
   spin.userData.live = true;
   g.add(spin);
-  const ring = mesh(new THREE.CylinderGeometry(1.62, 1.62, 0.06, 24), '#e98f8f');
+  const ring = mesh(prism(1.6, 1.6, 0.06, 12), '#e98f8f');
   ring.position.y = 0.19;
   spin.add(ring);
   const seats = ['#9ed9cf', '#f4a6c4', '#f2c65c', '#bba6ea', '#8fc3e0', '#f2b56b'];
@@ -308,7 +326,7 @@ export function carousel(S, x, y, z) {
     const a = (i / 6) * Math.PI * 2,
       px = Math.cos(a) * R,
       pz = Math.sin(a) * R;
-    const pole = mesh(new THREE.CylinderGeometry(0.022, 0.022, 2.2, 5), '#fbf5ea');
+    const pole = mesh(facet(new THREE.CylinderGeometry(0.022, 0.022, 2.2, 5)), '#fbf5ea');
     pole.position.set(px, 1.3, pz);
     spin.add(pole);
     if (i % 3 === 0) return;
@@ -323,16 +341,19 @@ export function carousel(S, x, y, z) {
   });
   for (let i = 0; i < 12; i++) {
     const s = mesh(
-      new THREE.ConeGeometry(1.95, 0.75, 1, 1, true, (i / 12) * Math.PI * 2, Math.PI / 6),
+      facet(new THREE.ConeGeometry(1.95, 0.75, 1, 1, true, (i / 12) * Math.PI * 2, Math.PI / 6)),
       i % 2 ? '#fbf5ea' : '#e98f8f',
       { side: THREE.DoubleSide }
     );
     s.position.y = 2.78;
     spin.add(s);
   }
-  const top = mesh(new THREE.SphereGeometry(0.13, 10, 8), '#f2c65c');
-  top.position.y = 3.2;
-  spin.add(top);
+  for (const k of [0, 1]) {
+    const top = card(circlePts(0.14, 333 + k, 10), 0.02, paper('#f2c65c'));
+    top.position.y = 3.22;
+    top.rotation.y = (k * Math.PI) / 2;
+    spin.add(top);
+  }
   S.glue(spin);
   S.solid({ x, z, r: 1.85 });
   let a = 0,

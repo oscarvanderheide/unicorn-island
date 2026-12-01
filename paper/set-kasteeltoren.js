@@ -42,7 +42,20 @@ export default {
     table.rotation.x = -Math.PI / 2;
     table.position.y = -0.06;
     root.add(table);
-    root.add(slab(circlePts(R, 961, 40), 0, 0.3, P('#cfc8d6'), P('#b3abc0')));
+    // (eight-sided, as the tower is outside: folded card, castle.js)
+    root.add(
+      slab(
+        [...Array(8)].map((_, i) => {
+          const a = Math.PI / 8 + (i * Math.PI) / 4,
+            r = R / Math.cos(Math.PI / 8);
+          return [Math.cos(a) * r, Math.sin(a) * r];
+        }),
+        0,
+        0.3,
+        P('#cfc8d6'),
+        P('#b3abc0')
+      )
+    );
     for (let i = 0; i < 9; i++) {
       const a = Math.PI * (1.05 + i * 0.1),
         x = Math.cos(a) * (R - 0.15),

@@ -148,3 +148,28 @@ export const POMPOM_TOP = {
     ink(g, 'rgba(255,255,255,.4)', E(30, 28, 6, 3.5, -0.5));
   }
 };
+
+/* ---------------- the castle ---------------- */
+const BUDS = ['#e98f8f', '#d9706c', '#f4a6c4', '#f8dde4'];
+/** a rose on the clipped hedges round the castle's front: a round head of petals, two little leaves */
+export const BUD = {
+  w: 60,
+  h: 52,
+  size: 0.17,
+  n: 4,
+  border: 3,
+  draw(g, v) {
+    const c = BUDS[v % 4];
+    piece(g, '#4f7656', E(18, 34, 12, 6, 0.4), 0.4);
+    piece(g, '#4f7656', E(42, 34, 12, 6, -0.4), 0.4);
+    piece(g, c, E(30, 24, 15, 13), 0.8);
+    piece(g, 'rgba(255,255,255,.28)', E(30, 21, 8, 6), 0.3);
+    line(g, 'rgba(120,40,50,.35)', 1.6, [
+      [26, 20],
+      [30, 17],
+      [34, 21],
+      [30, 25],
+      [27, 22]
+    ]);
+  }
+};
