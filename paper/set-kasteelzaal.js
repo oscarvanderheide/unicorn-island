@@ -199,15 +199,16 @@ export default {
       for (let k = 0; k < 3; k++) {
         const f = 1 - k * 0.3,
           h = r * 0.9;
-        root.add(
-          slab(
-            blob(x, -D / 2 - 0.45, r * f, r * 0.6 * f, 1180 + hi * 10 + k, 22, 0.1),
-            y - r * 0.25 + ((k + 1) * h) / 3,
-            h / 3,
-            heapGold,
-            heapGold
-          )
+        const layer = slab(
+          blob(x, -D / 2 - 0.45, r * f, r * 0.6 * f, 1180 + hi * 10 + k, 22, 0.1),
+          y - r * 0.25 + ((k + 1) * h) / 3,
+          h / 3,
+          heapGold,
+          heapGold
         );
+        // (not ground to stand on: it lies out of her reach, behind the door)
+        delete layer.userData.slab;
+        root.add(layer);
       }
     const leaves = [-1, 1].map(s => {
       const g = new THREE.Group();

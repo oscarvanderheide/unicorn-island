@@ -310,6 +310,7 @@ export function gummyBear(S, x, y, z) {
       s.rotation.y = (k * Math.PI) / 6;
       g.add(s);
     }
+    S.glue(g); // (rind, flesh and segments one piece: one draw)
     return { g, ph: i * 1.7 };
   });
   // the pond is ground, not water (Oscar: "the yellow patch ... behaves like water. dont do that"). Solid are only the bear
