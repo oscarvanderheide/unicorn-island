@@ -99,3 +99,23 @@ east pair moves in to close the canal garden. The pair that stood by the cross w
 - Every place name, `start` and `uni` inside the landing; the four coins, moved to where the ways end.
 
 Built without Oscar's pick (README step 3) at the caller's instruction, for him to look at before it ships.
+
+## Rebuilt (2026-12-01)
+
+![the castle's island from above, rebuilt](kasteel-map-rebuilt.jpg)
+
+Built as the brief says, with these changes:
+- **The carousel and the rose terrace changed corners.** With the rose ring on its terrace in the north-east, right behind
+  the carousel, the carousel stood between the camera and her up there. Now the carousel is at the back, beside the
+  castle's east tower (8.0, -2.6), and the terrace with the red rose ring is low in front in the south-east (8.0, 4.4).
+  So the crossings lead: west, north to the dragon's knoll and south to the peacock's lawn; east, north to the carousel
+  and south up onto the rose terrace.
+- **Nothing in the middle of the rose ring:** a clipped bush there hid her. She stands among the roses.
+- **Two clipped balls on the lookout mount, not four:** the front two stood before her.
+- **The cones along the cross walk** moved out from the court (x ±4.4 and ±6.0, from ±3.4 and ±5.8), so the trumpeter's
+  audience has room on the court's west rim.
+- **The trumpeter** stands at (-2.6, -1.0), by the end of the west rose hedge, facing the court.
+- **New places** for the place shots: `herald`, `knoll`, `terrace`.
+
+The map's report now names only kerbstones against their own way (16, each 0.1 m², where a short way's end tapers).
+Not changed: the castle, its door and windows, the mountains, the rose hedges at the gate, the two rose beds, the peacock.
