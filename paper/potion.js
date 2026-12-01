@@ -185,12 +185,14 @@ function wishOf(thing, who, frame, k = 1) {
  *  setting with fanfare ... same for the button and the mushroom"): the film bars slide in, the camera comes close, the thing
  *  rises from who gives it and floats in an arc over to her, turning and sparkling; she holds it up high over her head, a
  *  fanfare and a burst of stars; a moment so, and then it flies to her row. Made once per place: `give(x, y, z)` from there */
-export function giftFilm(S, kind) {
+export function giftFilm(S, kind, o = {}) {
+  // (o.spec: another drawing than the witch's things, o.scale its size, o.done(x, y, z) what happens at the end instead of
+  // flying to the witch's things in her row: the giant's bell, set-grot.js)
   const { girl, sfx } = S,
-    f = S.figure('gift-' + kind, BITS[kind]);
+    f = S.figure('gift-' + kind, o.spec || BITS[kind]);
   f.thing = true;
   f.g.visible = false;
-  f.g.scale.setScalar({ paddenstoel: 1.5, eikel: 2.6, knoop: 2.8 }[kind] || 2);
+  f.g.scale.setScalar(o.scale || { paddenstoel: 1.5, eikel: 2.6, knoop: 2.8 }[kind] || 2);
   // the thing is the star of its film: drawn over everything, so a lantern or a beam between it and the camera never hides
   // it (Oscar, 2026-11-30: in the treehouse "the lamp is in front of the acorn"). Its material goes back to the pool as usual
   f.mat.depthTest = false;
@@ -244,6 +246,7 @@ export function giftFilm(S, kind) {
         f.z = top[2];
         f.floatY = f.y = top[1] + Math.sin(t * 4) * 0.04;
         f.tilt = Math.sin(t * 3) * 0.08; // up high, over her head
+        if (o.hold) o.hold(f, t - UP, dt);
         if (Math.floor(t * 2.5) !== Math.floor((t - dt) * 2.5))
           S.confetti(f.x, f.y + 0.15, f.z, ['#fff3c4', '#f2c65c'], 3, S.starGeo, 0.9);
         return;
@@ -254,7 +257,8 @@ export function giftFilm(S, kind) {
       f.floatY = undefined;
       girl.poseName = null;
       S.stopPlay();
-      S.bits.add(kind, top[0], top[1], top[2]);
+      if (o.done) o.done(top[0], top[1], top[2]);
+      else S.bits.add(kind, top[0], top[1], top[2]);
     }
   };
   return {

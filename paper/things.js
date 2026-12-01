@@ -780,6 +780,79 @@ function drawRegenboog(g) {
   ink(g, 'rgba(255,255,255,.55)', E(30, 38, 5, 8, 0.5));
 }
 /** a coin: round and golden, a lighter ring, a little star pressed in */
+/** the giant's bell (Oscar, 2026-12-01: hidden in the cave behind the waterfall; it wakes the sleeping giant): a little golden
+ *  bell with a red bow, a clapper under its lip. Frame 0 hangs still, 1 and 2 swing one way and the other, ringing */
+function drawBel(g, f) {
+  const a = f === 1 ? -0.32 : f === 2 ? 0.32 : 0;
+  g.save();
+  g.translate(60, 26);
+  g.rotate(a);
+  g.translate(-60, -26);
+  piece(g, '#C98F2A', E(60, 126, 10, 9)); // the clapper, peeping out under the lip
+  piece(
+    g,
+    '#E0A93A',
+    S([
+      [60, 26],
+      [80, 34],
+      [88, 62],
+      [92, 96],
+      [106, 114],
+      [60, 120],
+      [14, 114],
+      [28, 96],
+      [32, 62],
+      [40, 34]
+    ])
+  );
+  piece(g, '#F2C65C', E(60, 114, 44, 7), 0.4); // the lip
+  ink(g, '#FBE7A6', C(46, 50, 40, 94, 6)); // a shine down its side
+  ink(g, '#C98F2A', C(30, 100, 90, 100, 2.2));
+  piece(g, '#D9534F', E(44, 22, 15, 10), 0.6); // the bow
+  piece(g, '#D9534F', E(76, 22, 15, 10), 0.6);
+  piece(g, '#B8433F', E(60, 22, 8, 8), 0.5);
+  g.restore();
+}
+/** the giant's red handkerchief with white dots, opened as a parachute over her: its four corners tied to strings that
+ *  meet where she holds them (the bottom middle of the card). Frame 0 open, 1 puffed up wider (it breathes as she sways) */
+function drawZakdoek(g, f) {
+  const w = f === 1 ? 6 : 0,
+    top = 18 - w * 0.5;
+  for (const x0 of [24 - w, 70, 130, 176 + w])
+    piece(g, '#9A7A5A', C(x0, 74, 100, 200, 1.8), 0.2); // (the strings stick out of the cloth: pieces, not ink)
+  piece(g, '#F4ECDC', E(100, 202, 9, 7), 0.5); // the knot she holds
+  piece(
+    g,
+    '#D9534F',
+    S([
+      [18 - w, 78],
+      [24 - w, 46],
+      [60, top + 2],
+      [100, top - 4],
+      [140, top + 2],
+      [176 + w, 46],
+      [182 + w, 78],
+      [160, 70],
+      [138, 80],
+      [100, 70],
+      [62, 80],
+      [40, 70]
+    ])
+  );
+  for (const [x, y, r] of [
+    [52, 40, 6],
+    [84, 28, 6],
+    [118, 28, 6],
+    [150, 40, 6],
+    [68, 60, 5],
+    [100, 50, 6],
+    [134, 60, 5],
+    [36, 62, 4],
+    [166, 62, 4]
+  ])
+    ink(g, '#FBF5EA', E(x, y, r, r));
+  ink(g, '#B8433F', C(40, 72, 160, 72, 3));
+}
 function drawMunt(g) {
   piece(g, '#E0A93A', E(32, 32, 26, 26));
   piece(g, '#F2C65C', E(32, 32, 21, 21), 0.3);
@@ -1176,6 +1249,8 @@ export const THINGS = {
   'veer-meeuw': { w: 62, h: 124, draw: drawVeerMeeuw, frames: 1, size: 0.34, does: ['gull feather'] },
   'veer-papegaai': { w: 62, h: 124, draw: drawVeerPapegaai, frames: 1, size: 0.34, does: ['parrot feather'] },
   regenboog: { w: 80, h: 84, draw: drawRegenboog, frames: 1, size: 0.26, does: ['rainbow fruit'] },
+  bel: { w: 120, h: 142, draw: drawBel, frames: 3, size: 0.42, does: ['still', 'ding', 'dong'] },
+  zakdoek: { w: 200, h: 214, draw: drawZakdoek, frames: 2, size: 1.5, does: ['open', 'puffed'] },
   munt: {
     w: 128,
     h: 128,

@@ -2,8 +2,13 @@
 // She gets in by swimming under the fall in the meadow's pool, so only with the snorkel. A friendly cave: pale lilac
 // stone, crystals that each sing a note and glow, a pool of light. In the middle stands a chest: a tap and it opens, and
 // coins fly out (once in a save; the hookshot that lay in it is gone). She leaves through the water at the front.
-// (A secret of its own for this cave is still to be picked with Oscar.)
+// Its secret (Oscar, 2026-12-01): high in the back wall, over the chest, a little arched hollow glows gold, and in it hangs a
+// golden bell with a red bow. A tap: it floats down to her, she holds it up, the fanfare, and it is hers for good (her row at
+// the top shows it after her coins). With it she can wake the sleeping giant on the meadow (giant.js).
 import { THREE, paper, slab, card, blob, circlePts, edgeMat, whiteEdge } from './kit.js';
+import { THINGS } from './things.js';
+import { giftFilm } from './potion.js';
+import { ding } from './giant.js';
 
 const W = 6.6,
   D = 4.2;
@@ -178,6 +183,76 @@ export default {
       );
     });
 
+    // the bell's hollow: a dark arch cut into the front row of rock, over the chest, between the blue and the green crystal
+    const BZ = -D / 2 + 0.125,
+      BY = 1.3;
+    {
+      const arch = [[-0.34, 0.9]];
+      for (let i = 0; i <= 12; i++) {
+        const a = Math.PI - (i / 12) * Math.PI;
+        arch.push([Math.cos(a) * 0.34, BY + Math.sin(a) * 0.34]);
+      }
+      arch.push([0.34, 0.9]);
+      const m = card(arch, 0.01, P('dark'), edgeMat);
+      m.position.set(0, 0, BZ - 0.005);
+      root.add(m);
+    }
+    const bellAt = S.at([0, BZ + 0.06]),
+      bell = S.figure('grot-bel', THINGS.bel),
+      bellLamp = S.lamp(1, '#ffd98a', 2.2, 1.6);
+    bellLamp.position.set(0, BY, BZ + 0.45);
+    bell.thing = true;
+    bell.flat = true;
+    bell.x = bellAt[0];
+    bell.z = bellAt[1];
+    bell.floatY = bell.y = BY - 0.32;
+    let sway = 0,
+      sparkle = 0,
+      took = false;
+    const film = giftFilm(S, 'bel', {
+      spec: THINGS.bel,
+      scale: 2.2,
+      hold(f, t, dt) {
+        const k = Math.floor(t * 3.2);
+        if (k !== Math.floor((t - dt) * 3.2) && t > 0.6) {
+          f.setFrame(k % 2 ? 1 : 2);
+          ding(sfx, k);
+        }
+      },
+      done(x, y, z) {
+        S.gear.bell = true;
+        S.row('bel');
+        S.save();
+      }
+    });
+    const take = () => {
+      if (S.gear.bell || took || film.busy() || S.playing()) return;
+      took = true;
+      S.walkThen(
+        cx,
+        cz + 1.0,
+        () => {
+          bell.g.visible = false;
+          film.give(bell.x, bell.y + 0.2, bell.z);
+        },
+        1.2
+      );
+      setTimeout(() => {
+        if (!film.busy() && !S.gear.bell) took = false;
+      }, 6000); // (she was stopped on the way: the bell waits for the next tap)
+    };
+    bell.onTap = take;
+    {
+      const hit = new THREE.Mesh(
+        new THREE.BoxGeometry(1.0, 1.0, 0.5),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      hit.position.set(0, BY - 0.05, BZ + 0.3);
+      hit.userData.live = true;
+      root.add(hit);
+      S.tap(hit, take, 'bel');
+    } // (a finger's worth round the little bell)
+
     return {
       start: [0, D / 2 - 1.15],
       uni: [0.9, D / 2 - 1.0],
@@ -187,12 +262,36 @@ export default {
         open += ((opened ? 1 : 0) - open) * Math.min(1, dt * 7);
         lid.rotation.x = -open * 1.9;
         light.intensity += (1.7 - light.intensity) * Math.min(1, dt * 4);
+        // the bell in its hollow: it sways a little, glows, and now and then a gold sparkle (no sound: it waits for her)
+        const here = !S.gear.bell && !took;
+        if (!film.busy()) bell.g.visible = here;
+        bellLamp.intensity += ((here ? 1.4 : 0) - bellLamp.intensity) * Math.min(1, dt * 3);
+        if (here) {
+          sway += dt;
+          bell.lean = Math.sin(sway * 1.3) * 0.05;
+          sparkle -= dt;
+          if (sparkle < 0) {
+            sparkle = 1.1 + Math.random() * 0.8;
+            S.confetti(
+              bell.x + (Math.random() - 0.5) * 0.4,
+              BY + 0.1,
+              bell.z + 0.15,
+              ['#fff3c4', '#f2c65c'],
+              2,
+              S.starGeo,
+              0.5
+            );
+          }
+        }
         for (const q of crystals) {
           if (q.glow > 0.01) q.glow *= Math.exp(-dt * 1.6);
           q.mat.emissiveIntensity = 0.35 + q.glow * 1.6;
         }
       },
-      toys: { kist: { state: () => ({ opened, sung }) } },
+      toys: {
+        kist: { state: () => ({ opened, sung }) },
+        bel: { state: () => ({ here: bell.g.visible, took, film: film.busy() }) }
+      },
       shots: [
         {
           name: 'grot',
@@ -208,7 +307,7 @@ export default {
           riseTall: 0.5
         }
       ],
-      spots: { kist: [0.33, 0.42, -0.3], kristal: [-2.5, 0.6, -D / 2 + 0.5] },
+      spots: { kist: [0.33, 0.42, -0.3], kristal: [-2.5, 0.6, -D / 2 + 0.5], bel: [0, BY - 0.05, BZ + 0.3] },
       places: { start: [0, D / 2 - 1.15], chest: [0, 0.6], left: [-1.6, 0.2] }
     };
   }

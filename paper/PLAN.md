@@ -373,7 +373,7 @@ proposed secrets for the waterfall cave lame, and asked for a side view when div
 - **What is next** (changed 2026-11-30, Oscar: the baby's hint at every tap was "too easy"): the fortune-teller cat in her
   purple hut in the village (`fortune.js`, `set-kat.js`) shows it in her crystal ball: the egg, the night, the treasure, the
   oars, the boat, the missing bird, the witch, the castle (`houseHint` in `paper.js`). A tap on the baby gives no hint.
-- **The waterfall cave** keeps its crystals; its chest gives coins. Its secret is still to be picked.
+- **The waterfall cave** keeps its crystals; its chest gives coins. Its secret (2026-12-01): the giant's bell, see below.
 - So the chain is now: **dream -> egg cave -> witch's potion (pumpkin) -> the meadow: the sun to bed, the hatching -> the
   baby leaps the gap -> the beach: the treasure (snorkel) -> the dive (oars) -> the boat and the rings -> the candy island
   -> three feathers (gull, parrot, owl at night) -> wings -> the castle.**
@@ -492,7 +492,7 @@ story but jsut in general". Of the proposals, the three picks were built (none t
 - **The meadow's sleeping giant** (`giant.js`), lying in the grass on the south shore: hat fallen off, white beard, a mossy
   jumper with flowers on his belly, a big toe out of a hole in his boot. He breathes; close by he snores and a Z floats up.
   Nose: a twitch, a twitch, ATCHOO, petals everywhere and everybody near jumps. Belly: it rumbles and a little blue bird pops
-  out of his beard for a loop. Toes: his toe wiggles and he giggles. He never wakes. (2026-11-30: a tap on his belly now
+  out of his beard for a loop. Toes: his toe wiggles and he giggles. He never wakes (until the bell, 2026-12-01: below). (2026-11-30: a tap on his belly now
   has her climb up and bounce on it four times first, a tap while she bounces one more; he lies flat, no turning after the
   camera; moved in so his hat is on the grass. The bounce is a fixed little film, not the trampoline's timed bounce.)
 - **Captain Ko** (`captain.js`) on his little ship stuck tilted in the sand north of the lighthouse path. A tap on him: his
@@ -516,6 +516,30 @@ story but jsut in general". Of the proposals, the three picks were built (none t
 - **Feet on the paper** (2026-11-30): figures stand on the flat card drawn under them (`topAt` in `paper.js`), so paths,
   planks and steps no longer swallow their feet. Only cards made with `slab()` count: logs or boxes used as a floor do not.
 - Test: `tests/t-paper-characters.mjs` (`ONLY=giant|captain|gummy`). Not heard by ear: the snore, sneeze, foghorn, cannon.
+
+## The giant's bell (Oscar, 2026-12-01)
+
+Oscar: "there is the waterfall. and there is a hidden cave in it. in it we should find a special bell. we should have the
+fanfare when picking it up and bell icon in top left next to the number of coins ... with the bell we should be able to wake
+up the giant. and then we should have some insane, magical interaction with it ... like being thrown really high up in the
+air and coming down with a parachute ... this is not something part of the story but just a special hidden reward."
+
+- **The bell** hangs in an arched hollow in the cave's back wall over the chest (`set-grot.js`), glowing, a silent gold
+  sparkle now and then. A tap: the acorn's gift film (`giftFilm` in potion.js, now with `spec`, `scale`, `hold`, `done`):
+  it floats down, she holds it up, the fanfare, it rings. `gear.bell`, saved; it stays through a new round. Her row shows
+  it right after the coin count (`showCoins`); **a tap on it there rings it** anywhere, and near the giant wakes him.
+- **Waking** (`giant.js`): with the bell, a tap on his head (hat, hair, eyes: not the nose, which still sneezes; belly and
+  toes are as before) and she walks to his ear and rings it. He twitches, yawns an enormous yawn (a foghorn) stretching his
+  arm up, opens his eyes (dot eyes), says ho ho and waves. Awake his near arm is a card of its own on a brass pin
+  (`GIANT_ARM`, turned with `lean`); four awake frames (smile, laugh, yawn, laugh pressed).
+- **Awake:** his head or his hand: **the sky toss**. He lowers his hand, she climbs into his palm, he lifts her high,
+  winds back and throws her 14 steps up, somersaulting, the camera rising with her; at the top his red spotted hanky opens
+  as a parachute (`THINGS.zakdoek`) and she floats down swaying, steered left and right (stick, arrows, a finger beside
+  her; only over the grass in front of him), through six golden stars that each sing the next note of a scale. She lands
+  with a giggle and he laughs and waves. His belly: she bounces and **his laugh throws her higher each time**, the last a
+  somersault. His toes: the giggle, awake. Left 40 seconds without her (sooner when she is far) he yawns and sleeps again.
+  Claude's picks: the hanky as the parachute, the stars to steer through, the bigger bounce, the wave, the bell in the row.
+- Test: `tests/t-paper-bell.mjs` (`ONLY=cave|giant`).
 
 ## The candy island, set right (Oscar, 2026-12-01)
 
@@ -1033,4 +1057,3 @@ Each girl and unicorn needs a side, front and back view.
 - **Anna and Fenna:** stand, walk, sit, arms up (a tool is hers), carrying overhead, riding, swimming, asleep, climbing. Eleven outfit pieces in five slots.
 - **Unicorns:** the egg (per kind), the baby, the friend she rides (with wings), the mama, the old unicorns.
 - **Animals, by island:** dog, chicken and chick, ducks, pig; hedgehog, owl, squirrel; sheep, deer, cricket, otter; crab, gull, turtle and babies; rabbit, parrot, flamingo; peacock, dragon; whale, dolphins, jellyfish.
-

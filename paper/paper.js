@@ -31,6 +31,7 @@ import bos from './set-bos.js';
 import huis from './set-huis.js';
 import wei from './set-wei.js';
 import { THINGS } from './things.js';
+import { ding } from './giant.js';
 import { piece, line, S as S2 } from './cut.js';
 import { umbrellaTree } from './flowercards.js';
 import { SNORKEL } from './gear.js';
@@ -1010,6 +1011,12 @@ function buildSet(def) {
     feathers,
     giveWings,
     bits: pocket,
+    /** her row at the top drawn again (after a thing of hers changed: the giant's bell); `pop` the one that just came */
+    row: pop => showCoins(pop),
+    /** what a tap on the bell in her row does besides ringing (the giant: wake up, if she is near) */
+    bellHook: fn => {
+      bellHook = fn;
+    },
     save: () => writeSave(), // (a moment saves what it changed before it plays)
     /** a bird that gives a feather for the wings: its tap does what it always does, and drops the feather if it is still wanted */
     featherFrom(f, bird, up = 0) {
@@ -2728,6 +2735,11 @@ document.body.appendChild(coinRow);
 let coinSrc = null;
 const coinImg = () =>
   coinSrc || (coinSrc = cutout(THINGS.munt.w, THINGS.munt.h, c => THINGS.munt.draw(c, 0), PAPER, 1).toDataURL());
+let bellSrc = null,
+  bellRings = 0,
+  bellHook = null;
+const bellImg = () =>
+  bellSrc || (bellSrc = cutout(THINGS.bel.w, THINGS.bel.h, c => THINGS.bel.draw(c, 0), PAPER, 1).toDataURL());
 const featherImgs = {};
 const featherImg = b =>
   featherImgs[b] ||
@@ -2746,9 +2758,26 @@ function showCoins(pop) {
   const n = document.createElement('span');
   n.className = 'n' + (pop ? ' pop' : '');
   n.textContent = purse.coins;
+  const bell = [];
+  if (gear.bell) {
+    const b = new Image();
+    b.src = bellImg();
+    b.className = 'veer bel' + (pop === 'bel' ? ' pop' : '');
+    b.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      e.preventDefault();
+      ding(sfx, bellRings++);
+      b.classList.remove('pop');
+      void b.offsetWidth;
+      b.classList.add('pop');
+      if (bellHook) bellHook();
+    }); // (a tap on it rings it, wherever she is; by the giant it wakes him)
+    bell.push(b);
+  } // (the giant's bell, found in the waterfall cave: right after her coins, for good. giant.js)
   coinRow.replaceChildren(
     im,
     n,
+    ...bell,
     ...(gear.wings ? [] : gear.feathers).map((b, i) => {
       const f = new Image();
       f.src = featherImg(b);
