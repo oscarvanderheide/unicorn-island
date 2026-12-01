@@ -123,6 +123,6 @@ Built as drawn, with these changes:
 - **The ways and the bridges:** every way meets its bridge or the jetty at a landing of trodden earth as wide as the
   planks, cut along the shore. Oscar: "either they should touch or not, but now one doesnt and the other overlaps the bridge".
 - **No groves along the south shore** (south-west, south-east). From the camera they stood in front of her.
-- **The pasture has no fence yet.** The village's fence is built of 3D boxes; a paper one is still to be made.
+- **The pasture's fence** is cut from card: low pointed posts and two rails. It is solid, with a gate on the north side facing the lane.
 
 Not changed: the mountain, the pool, the hill, the giant, the nest, the kite, the bridges' own planks.

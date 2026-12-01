@@ -109,7 +109,13 @@ export default {
         step = (q.along === 'x' ? w : d) + 0.3; // (0.3 apart: their hedgerows, 0.2 wide each, run into one)
       q.kinds.forEach((kind, i) => {
         const o = (i - (n - 1) / 2) * step;
-        FIELDS.push({ at: q.along === 'x' ? [q.at[0] + o, q.at[1]] : [q.at[0], q.at[1] + o], size: [w, d], ang: 0, kind, y: q.h });
+        FIELDS.push({
+          at: q.along === 'x' ? [q.at[0] + o, q.at[1]] : [q.at[0], q.at[1] + o],
+          size: [w, d],
+          ang: 0,
+          kind,
+          y: q.h
+        });
       });
       const W2 = q.along === 'x' ? n * step - 0.3 : w,
         D2 = q.along === 'z' ? n * step - 0.3 : d;
@@ -325,14 +331,7 @@ export default {
     const fromVillage = landing(W[0] + 0.3, W[1], -1, 0, 0.66), // the village's bridge (set-dorp.js), 1.2 wide
       toBeach = landing(-0.5, 10.8, 0, 1, 0.66), // the beach's bridge (set-strand.js)
       toJetty = landing(8.6, 8.6, 1, 1, 0.64); // the jetty (jetty.js, below)
-    way(
-      root,
-      lay,
-      [fromVillage, [-11, 2.5], [-7.5, 2.9], [-4.2, 2.0], [X[0] - 1.2, X[1]]],
-      0.9,
-      432,
-      'lane'
-    ); // from the bridge
+    way(root, lay, [fromVillage, [-11, 2.5], [-7.5, 2.9], [-4.2, 2.0], [X[0] - 1.2, X[1]]], 0.9, 432, 'lane'); // from the bridge
     way(
       root,
       lay,
@@ -380,14 +379,7 @@ export default {
       439,
       'lane'
     ); // and on round the pool's south bank to the foot of the mountain's steps
-    way(
-      root,
-      lay,
-      [[X[0] + 0.2, X[1] + 1.0], [-1.0, 4.8], [-0.3, 7.4], [-0.5, 9.4], toBeach],
-      0.8,
-      435,
-      'lane'
-    ); // south, to the bridge to the beach
+    way(root, lay, [[X[0] + 0.2, X[1] + 1.0], [-1.0, 4.8], [-0.3, 7.4], [-0.5, 9.4], toBeach], 0.8, 435, 'lane'); // south, to the bridge to the beach
     way(
       root,
       lay,
@@ -401,16 +393,66 @@ export default {
       'lane'
     ); // up into the farmyard
     lay(blob(3.45, -3.25, 2.5, 1.1, 441, 36, 0.06), ground('lane')); // the farmyard: trodden earth in front of the farmhouse
-    way(
-      root,
-      lay,
-      [[8.8, 1.0], [8.9, 4.0], [8.7, 6.4], toJetty],
-      0.6,
-      442,
-      'lane'
-    ); // down to the jetty
+    way(root, lay, [[8.8, 1.0], [8.9, 4.0], [8.7, 6.4], toJetty], 0.6, 442, 'lane'); // down to the jetty
     lay(blob(13.0, -2.5, 3.3, 2.3, 436, 36, 0.06), GROUND.high); // the green: open lawn for the balloon and the trampoline
-    lay(blob(-6.8, 5.6, 3.4, 1.7, 437, 36, 0.06), GROUND.high); // the sheep's pasture: a paler patch of grass
+    const PASTURE = lay(blob(-6.8, 5.6, 3.4, 1.7, 437, 36, 0.06), GROUND.high); // the sheep's pasture: a paler patch of grass
+    // its fence, cut from card like everything else (Oscar: "make the fence"): low posts with a pointed top and two rails
+    // between, a little in from the pasture's rim, open on the north side where a gate faces the lane. It is solid: she
+    // and the lamb go in and out through the gate
+    {
+      const WOOD = paper('#b98d5e'),
+        cx = -6.8,
+        cz = 5.6,
+        GATE = [-6.4, 0.7], // the gap: its middle (x) and half its width
+        ring = PASTURE.map(([x, z]) => [cx + (x - cx) * 0.95, cz + (z - cz) * 0.95]),
+        n = ring.length,
+        open = ([x, z]) => z < cz && Math.abs(x - GATE[0]) < GATE[1];
+      const post = (x, z, ang, tall) => {
+        const h = tall ? 0.62 : 0.48,
+          m = card(
+            [
+              [-0.045, 0],
+              [0.045, 0],
+              [0.045, h - 0.05],
+              [0, h],
+              [-0.045, h - 0.05]
+            ],
+            0.04,
+            WOOD,
+            whiteEdge
+          );
+        m.position.set(x, H_GRASS, z);
+        m.rotation.y = ang;
+        root.add(m);
+      };
+      for (let i = 0; i < n; i++) {
+        const a = ring[i],
+          b = ring[(i + 1) % n];
+        if (open(a) || open(b)) {
+          if (open(b) && !open(a)) post(...a, -Math.atan2(b[1] - a[1], b[0] - a[0]), true); // the gateposts, taller
+          if (open(a) && !open(b)) post(...b, -Math.atan2(b[1] - a[1], b[0] - a[0]), true);
+          continue;
+        }
+        const L = Math.hypot(b[0] - a[0], b[1] - a[1]),
+          ang = -Math.atan2(b[1] - a[1], b[0] - a[0]);
+        for (const [y0, y1] of [
+          [0.16, 0.22],
+          [0.32, 0.38]
+        ]) {
+          const r = card(rect(0, y0, L + 0.02, y1), 0.025, WOOD, whiteEdge);
+          r.position.set(a[0], H_GRASS, a[1]);
+          r.rotation.y = ang;
+          root.add(r);
+        }
+        if (i % 2 === 0) post(...a, ang, false);
+        S.wall(
+          (a[0] + b[0]) / 2,
+          (a[1] + b[1]) / 2,
+          Math.abs(b[0] - a[0]) / 2 + 0.08,
+          Math.abs(b[1] - a[1]) / 2 + 0.08
+        );
+      }
+    }
     stepping([[28.45, -2.85]], 455); // from the last singing stone onto the bank path
     /* ---------------- things ---------------- */
     let bake = null; // the bakery's cake game (bakeui.js): a tap on the house, she goes to its door and makes a cake; it stands on a little table left of the door
