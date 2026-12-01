@@ -32,7 +32,7 @@ import { gummyBear } from './gummy.js';
 import { gumballs } from './gumball.js';
 import { mamaFlies } from './mamafly.js';
 import { macaronHill } from './macarons.js';
-import { findSpots, inOval, plantAt, sprinkle } from './flora.js';
+import { inOval, plantAt, sprinkle } from './flora.js';
 import { cardField } from './cardfield.js';
 import { POMPOM, FLOSS } from './flowercards.js';
 import { LOLLY, CANE, CLOUD } from './sweetcards.js';
@@ -49,6 +49,7 @@ const H_GRASS = 0,
   H_PAL = 0.12;
 const PERCH = [-13.9, 2.3, 1.25],
   DRUMS = [-15.9, 2.1]; // (the parrot's perch, and its stone with the drums round it, by the jetty south of the path: parrotoar.js; a step and a half further in from the jetty, Oscar 2026-12-01: "the drums are also kinda close to the jetty")
+const MONKEY = [8.5, -4.5];
 const GUMMY = [9.6, 9.3]; // (the giant gummy bear and his lemonade: further in from the shore, Oscar 2026-12-01: "too close to the edge and the yellow patch is partly floating")
 const COL = { plank: '#c9a878', post: '#8d6a48', path: '#f6ead8', pond: '#e88fb4', hole: '#6f5a48' }; // (the flamingos' pond a deeper raspberry: in the old pale pink it hardly showed on the pink ground)
 
@@ -74,29 +75,104 @@ export default {
       [x1, z1],
       [x0, z1]
     ];
-    const { SAND, GRASS, POND, bridge: BR } = regenboogLand();
+    const { SAND: SAND0, GRASS: GRASS0, POND, bridge: BR } = regenboogLand();
+    // The candy island is a fair round a rainbow (Oscar, 2026-12-01, paper/islands/regenboog.md): from the jetty one striped
+    // candy way runs east to the round place in the middle, and from there a way goes to each thing: the rainbow, the
+    // houses, the monkey, the slide and the cake. Low rises at the back carry the candy-floss trees, the sweets and the clouds.
+    // Where the jetty comes in, a notch is cut out of the land as wide as its planks and a step deep, as on the meadow
+    // (set-wei.js): the planks run on into it and two treads of their own wood step up to the candy ground
+    const N = { c: [-19.4, 0], u: [-1, 0], n: [0, -1], half: 0.68, path: 0.95 };
+    N.at = (t, sv = 0) => [N.c[0] + N.u[0] * t + N.n[0] * sv, N.c[1] + N.u[1] * t + N.n[1] * sv];
+    // where the line c + n s + u t leaves the polygon outward: [t, edge, point], or null
+    const leave = (Pl, sv) => {
+      let best = null;
+      for (let i = 0; i < Pl.length; i++) {
+        const [ax, az] = Pl[i],
+          [bx, bz] = Pl[(i + 1) % Pl.length],
+          ox = N.c[0] + N.n[0] * sv,
+          oz = N.c[1] + N.n[1] * sv,
+          ex = bx - ax,
+          ez = bz - az,
+          den = N.u[0] * ez - N.u[1] * ex;
+        if (Math.abs(den) < 1e-9) continue;
+        const t = ((ax - ox) * ez - (az - oz) * ex) / den,
+          q = ((ax - ox) * N.u[1] - (az - oz) * N.u[0]) / den;
+        if (q < 0 || q > 1 || t < 0) continue;
+        if (!best || t > best.t) best = { t, i, q, pt: [ox + N.u[0] * t, oz + N.u[1] * t] };
+      }
+      return best;
+    };
+    N.shore = Math.min(leave(SAND0, -N.half).t, leave(SAND0, N.half).t);
+    N.tIn = N.shore - 1.0; // (one step deep, from the shore's nearer side)
+    N.deck = N.tIn + 0.6; // (the planks run on to the two treads)
+    N.end = N.at(N.tIn - 0.02);
+    const notch = Pl => {
+      const A = leave(Pl, -N.half),
+        B = leave(Pl, N.half);
+      if (!A || !B) return Pl;
+      const inner = sv => N.at(N.tIn, sv);
+      A.inner = inner(-N.half);
+      B.inner = inner(N.half);
+      const L = Pl.length,
+        fwd = (B.i - A.i + L) % L,
+        back = (A.i - B.i + L) % L;
+      let [f, g] = fwd < back || (fwd === 0 && A.q < B.q) ? [A, B] : [B, A];
+      if (f.i === g.i && f.q > g.q) [f, g] = [g, f];
+      const out = [f.pt, f.inner, g.inner, g.pt],
+        m = f.i === g.i ? L : (f.i - g.i + L) % L;
+      for (let k = 0; k < m; k++) out.push(Pl[(g.i + 1 + k) % L]);
+      return out;
+    };
+    const SAND = notch(SAND0),
+      GRASS = notch(GRASS0);
 
     // the rainbow island's own look (Oscar: the islands felt alike): 'candy land', ground of candy-floss pink, a striped path, clouds resting on the ground, giant sweets
     const CANDY = paper('#f4d2de', { map: grassMap, bump: grassBump }),
-      MINT = paper('#c6ead8', { map: grassMap, bump: grassBump });
+      MINT = paper('#c6ead8', { map: grassMap, bump: grassBump }),
+      KNOLL = paper('#f8dfe8', { map: grassMap, bump: grassBump });
+    // the rises at the back, low enough to walk onto anywhere (she steps up 0.34): the candy-floss wood in the north-west, the
+    // cloud hill behind the rainbow, the lolly knoll between the xylophone and the stamps. Nothing that wanders stands on them
+    const KNOLLS = [
+      { pts: blob(-10.2, -8.7, 4.2, 1.6, 671, 40, 0.05), h: 0.26 },
+      { pts: blob(-0.4, -10.9, 4.4, 1.35, 672, 40, 0.05), h: 0.2 },
+      { pts: blob(12.2, -8.95, 2.7, 1.3, 673, 36, 0.05), h: 0.22 }
+    ];
+    const groundAt = (x, z) => {
+      const k = KNOLLS.find(q => inPoly(q.pts, x, z));
+      return k ? k.h : H_GRASS;
+    };
     // no sand round it (Oscar, 2026-12-01: "i also dont think the candy island [needs] a coast line"): the candy ground reaches
     // the sea all round, as deep as the sand went. (GRASS, the old edge of the candy, is still what planting keeps inside)
-    shore(S, [[SAND, H_GRASS, 0.87, CANDY]]);
+    shore(S, [[SAND, H_GRASS, 0.87, CANDY], ...KNOLLS.map(q => [q.pts, q.h, q.h, KNOLL])]);
     root.add(slab(POND, H_GRASS + 0.02, 0.02, P('pond'), whiteEdge));
-    // no bridge from the beach any more (Oscar: the boat, as in the pixel game): a short jetty where the boat comes in (boat.js, set-strand.js)
-    const J0 = BR.x1 - 2.2;
-    let JE = J0;
-    while (JE < BR.x1 && !inPoly(SAND, JE, BR.z0) && !inPoly(SAND, JE, BR.z1)) JE += 0.05;
-    JE = Math.min(BR.x1, JE + 0.2); // (its planks end where the land begins: the land is no longer lower than them)
-    for (let x = J0; x < JE - 0.1; x += 0.32)
-      root.add(slab(rect(x, BR.z0 - 0.05, x + 0.28, BR.z1 + 0.05), DECK, 0.06, P('plank'), edgeMat));
-    for (const x of [J0 + 0.15, JE - 0.35])
+    // no bridge from the beach any more (Oscar: the boat, as in the pixel game): a short jetty where the boat comes in (boat.js,
+    // set-strand.js). Its planks run into the notch, up to the treads
+    const J0 = BR.x1 - 2.2,
+      JE = N.at(N.deck)[0];
+    for (let x = J0; x < JE - 0.02; x += 0.32)
+      root.add(slab(rect(x, BR.z0 - 0.05, Math.min(x + 0.28, JE), BR.z1 + 0.05), DECK, 0.06, P('plank'), edgeMat));
+    for (const x of [J0 + 0.15, N.at(N.shore + 0.15)[0]])
       for (const z of [BR.z0, BR.z1]) {
         const m = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 6)), P('post'));
         m.castShadow = true;
         m.position.set(x, DECK - 0.6, z);
         root.add(m);
       }
+    // in the notch two treads of the planks' own wood, up from the deck to the candy ground
+    const treads = [];
+    {
+      const w = N.half - 0.03;
+      [
+        [N.tIn - 0.05, N.tIn + 0.3, H_GRASS],
+        [N.tIn + 0.3, N.deck, H_GRASS - 0.06]
+      ].forEach(([t0, t1, h]) => {
+        const pts = [N.at(t0, -w), N.at(t1, -w), N.at(t1, w), N.at(t0, w)];
+        root.add(slab(pts, h, h + 0.7, P('plank'), edgeMat));
+        treads.push([h, pts]);
+      });
+      // (the ground's floor keeps 0.22 in from its edge, so a floor of candy runs on up to the first tread: she walks on)
+      treads.push([H_GRASS, [N.at(N.tIn - 0.4, -w), N.at(N.tIn, -w), N.at(N.tIn, w), N.at(N.tIn - 0.4, w)]]);
+    }
 
     S.sea({ land: [SAND], x0: -48, x1: 40, z0: -30, z1: 32, deep: [230, 180, 0, 0], fine: 1.8 });
     // under the sea until she has rowed through all seven rings (voyage.js); then it rises (Oscar: "it would be awesome if we
@@ -142,8 +218,8 @@ export default {
         return true;
       }
     }; // (fast: under her boat, which it throws up into the sky: voyage.js)
-    S.floorBox(DECK, J0, BR.z0, JE - 0.2, BR.z1);
-    S.floorBox(H_GRASS, JE - 0.25, BR.z0, JE + 0.5, BR.z1); // (from the planks straight onto the land: the land's floor keeps back from its edge)
+    S.floorBox(DECK, J0, BR.z0, JE, BR.z1);
+    for (const [h, pts] of treads) S.floor(h, pts);
     // the macaron hill in the east, with its stair and its long slide (macarons.js): its floors before the grass's, so they count
     const HILL = [16.0, 1.9],
       HILLBOX = [HILL[0] - 4, HILL[1] - 2.4, HILL[0] + 4, HILL[1] + 5],
@@ -153,6 +229,7 @@ export default {
     const PALETTE = palette(-3.2, 6.9, 5.0, 2.9),
       THUMB = blob(0.1, 8.1, 0.42, 0.3, 812, 18, 0.04);
     S.floor(H_PAL, PALETTE);
+    for (const q of KNOLLS) S.floor(q.h, q.pts);
     S.floor(H_GRASS, SAND, 0.22);
 
     /* ---------------- paths ---------------- */
@@ -164,53 +241,140 @@ export default {
       laid.push(pts);
       return pts;
     };
-    const stepping = (line, seed, cols = ['path']) => {
-      const R2 = rng(seed);
-      line.forEach(([x, z], i) => {
-        const st = slab(
-          circlePts(0.2 + R2() * 0.06, seed + i, 14).map(([px, pz]) => [px * 1.25, pz]),
-          H_GRASS + 0.025,
-          0.025,
-          paper(cols[i % cols.length]),
-          whiteEdge
-        );
-        st.position.set(x, 0, z);
-        st.rotation.y = R2() * 3;
-        root.add(st);
-        laid.push(blob(x, z, 0.3, 0.3, 1, 8, 0));
-      });
+    // a line through the points as the ribbons draw it (a soft curve), at about one step apart, with `a` cut off its start and
+    // `b` off its end
+    const along = (line, a = 0, b = 0) => {
+      const n = line.length,
+        at = i => line[Math.max(0, Math.min(n - 1, i))],
+        mid = [];
+      for (let i = 0; i < n - 1; i++)
+        for (let k = 0; k < 16; k++) {
+          const t = k / 16,
+            [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+          mid.push(
+            [0, 1].map(
+              j =>
+                0.5 *
+                (2 * p1[j] +
+                  (p2[j] - p0[j]) * t +
+                  (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t +
+                  (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t * t * t)
+            )
+          );
+        }
+      mid.push(line[n - 1]);
+      const d = [0];
+      for (let i = 1; i < mid.length; i++)
+        d.push(d[i - 1] + Math.hypot(mid[i][0] - mid[i - 1][0], mid[i][1] - mid[i - 1][1]));
+      const L = d[d.length - 1],
+        from = Math.min(a, L / 2 - 0.1),
+        to = Math.max(L - b, L / 2 + 0.1),
+        m = Math.max(2, Math.round((to - from) / 1.0)),
+        pt = s => {
+          let i = 1;
+          while (i < d.length - 1 && d[i] < s) i++;
+          const f = (s - d[i - 1]) / (d[i] - d[i - 1] || 1);
+          return [mid[i - 1][0] + (mid[i][0] - mid[i - 1][0]) * f, mid[i - 1][1] + (mid[i][1] - mid[i - 1][1]) * f];
+        };
+      return Array.from({ length: m + 1 }, (_, i) => pt(from + ((to - from) * i) / m));
     };
+    // the island's own kind of way: cream, with a lilac and a mint stripe down its middle. The stripes stop short of where it
+    // meets the round place, another way, a door's paved spot or the jetty's landing (`a`, `b`), so only the cream runs into them
+    const candyWay = (line, seed, a = 0, b = 0, w = 0.95) => {
+      lay(ribbon(along(line), w, seed, 0.03), 'path');
+      const inner = along(line, a, b);
+      lay(ribbon(inner, w * 0.65, seed, 0.03), '#cbb9f0');
+      lay(ribbon(inner, w * 0.32, seed, 0.03), '#bfe8d8');
+    };
+    // where the way leaves the jetty it is as wide as the planks and narrows to its own width over a step or so (Oscar on the
+    // meadow: "the bridge is wider than the start of the path. thats also kinda weird")
+    const FLARE = 1.3;
     {
-      const way = [
-        [BR.x1 - 0.3, 0],
-        [-12.04, 0.42],
-        [-8.68, -0.42],
-        [-5.04, 0.28],
-        [-1.96, 0.84]
-      ];
-      lay(ribbon(way, 0.95, 631), 'path');
-      lay(ribbon(way, 0.62, 631), '#cbb9f0');
-      lay(ribbon(way, 0.3, 631), '#bfe8d8');
-    } // from the bridge to the middle: a path in stripes
-    lay(blob(-0.28, 1.26, 2.6, 1.9, 632, 36, 0.06), 'path'); // the round place in the middle
-    stepping(
+      const side = [],
+        wide = f => N.half - 0.03 + (N.path / 2 - (N.half - 0.03)) * f * f * (3 - 2 * f); // (a soft curve in, not a straight funnel)
+      for (let k = 0; k <= 8; k++) side.push([N.tIn - 0.06 - (k / 8) * FLARE, wide(k / 8)]);
+      lay([...side.map(([t, h]) => N.at(t, h)), ...side.reverse().map(([t, h]) => N.at(t, -h))], 'path');
+    }
+    const MID = [-0.28, 1.26]; // the round place in the middle, where the ways meet
+    lay(blob(MID[0], MID[1], 2.6, 1.9, 632, 36, 0.06), 'path');
+    // the main way: from the jetty east, past the parrot's drums and the candy floss lady, to the round place
+    candyWay(
+      [N.at(N.tIn - FLARE + 0.1), [-15.6, 0.15], [-12.0, 0.45], [-8.0, 0.55], [-4.6, 0.9], [-2.4, 1.1]],
+      631,
+      0.3,
+      0.9
+    );
+    // north-west off it, to the memory house's door
+    candyWay(
       [
-        [-0.42, -1.12],
-        [-0.28, -2.24],
-        [-0.14, -3.36]
+        [-15.1, -0.22],
+        [-15.5, -1.2],
+        [-16.0, -2.4],
+        [-16.2, -3.1]
       ],
-      640,
-      BANDS
-    ); // up to the rainbow: stones in its colours
-    stepping(
+      633,
+      0.8,
+      0.4,
+      0.8
+    );
+    // north, to the foot of the rainbow
+    candyWay(
       [
-        [2.66, 1.82],
-        [4.06, 2.38],
-        [5.46, 2.94]
+        [-0.3, -0.2],
+        [-0.2, -1.8],
+        [-0.15, -3.5]
       ],
-      646,
-      BANDS
-    ); // to the pond
+      634,
+      0.7,
+      0
+    );
+    // and north-east off that, past the rainbow's east foot, to the xylophone house's door
+    candyWay(
+      [
+        [0.24, -1.95],
+        [2.4, -2.5],
+        [4.9, -3.9],
+        [6.5, -6.0],
+        [7.5, -7.9],
+        [7.8, -8.8]
+      ],
+      635,
+      0.8,
+      0.4,
+      0.8
+    );
+    // east, to the stamp house's door, the monkey on his lollipop beside it
+    candyWay(
+      [
+        [1.9, 0.6],
+        [4.8, -0.2],
+        [7.9, -1.1],
+        [10.1, -2.4],
+        [10.8, -3.3]
+      ],
+      636,
+      0.7,
+      0.4,
+      0.85
+    );
+    // south-east, past the rabbit's holes and between the flamingos' pond and the lemonade, to the slide's end and the cake's stair
+    candyWay(
+      [
+        [0.9, 2.8],
+        [3.4, 4.3],
+        [6.2, 5.6],
+        [9.2, 6.5],
+        [12.0, 7.2],
+        [14.0, 7.85],
+        [16.3, 7.6],
+        [17.8, 6.0],
+        [18.2, 5.0]
+      ],
+      637,
+      0.7,
+      0,
+      0.85
+    );
 
     laid.push([
       [HILLBOX[0], HILLBOX[1]],
@@ -256,7 +420,7 @@ export default {
       papegaai: parrot(S, PERCH[0], PERCH[1], PERCH[2]),
       konijn: rabbit(S, [
         [4.48, 6.44],
-        [7.56, 7.28],
+        [6.0, 7.6],
         [2.66, 7.84]
       ])
     };
@@ -281,7 +445,7 @@ export default {
     }
     for (const [x, z] of [
       [4.48, 6.44],
-      [7.56, 7.28],
+      [6.0, 7.6],
       [2.66, 7.84]
     ]) {
       const h = slab(
@@ -323,7 +487,7 @@ export default {
     // the game houses (games.js; Oscar: "in pixel art game we had houses with games"): memory in the west, stamps in the east, the xylophone at the back
     const HOUSES = [
       ['memory', -16.2, -5.0],
-      ['stamps', 15.7, -3.6],
+      ['stamps', 10.8, -5.4], // (west of the cake, not behind it: from the camera the cake hid her at its door; and it stood a step from the wafers)
       ['xylophone', 7.8, -10.6]
     ];
     const games = Object.fromEntries(HOUSES.map(([kind, hx, hz]) => [kind, gameHouse(S, hx, hz, H_GRASS, kind)]));
@@ -331,117 +495,48 @@ export default {
       lay(blob(hx, hz + 1.55, 0.75, 0.45, 700 + Math.round(hx), 18, 0.06), 'path');
     } // a little paved spot at each door
 
-    /* ---------------- trees in six colours, at the back and the sides; flowers everywhere ---------------- */
-    const keepOff = [
-      HILLBOX,
-      [-16, 5, -9.5, 10.5],
-      [10.4, 5.6, 15.4, 9.6], // (where the children played, by the cake's slide: kept calm)
-      [-3.2, 10.4, 0.8, 14], // (the children's lawn, round their maypole: south of the palette, out of its high shot)
-      [-13.4, 1.6, -8.6, 4.6],
-      [DRUMS[0] - 3.4, DRUMS[1] - 1.2, DRUMS[0] + 2.6, DRUMS[1] + 3.6], // (the drums, her mat and the parrot's perch)
-      [10.8, -2.2, 13.6, 0.8],
-      [-7.56, -7.28, 7.56, 10.64],
-      [-13.72, -6.44, -6.44, 4.76],
-      [BR.x1 - 1, -2.2, -7.6, 2.2],
-      [3.64, 0.84, 13.16, 10.36],
-      [-8.96, 2.8, 3.08, 10.36],
-      ...HOUSES.map(([, hx, hz]) => [hx - 2.2, hz - 1.8, hx + 2.2, hz + 3.0])
+    /* ---------------- planted, not scattered: groves on the rises, a bed by each door, sweets in groups ---------------- */
+    // candy-floss trees in groves of one colour each: on the floss wood's rise, on the cloud hill behind the rainbow, two by the
+    // jetty to greet her and two behind the cake [x, z, colour]
+    const GROVES = [
+      [[-12.9, -8.3], [-12.0, -9.3], [-13.6, -9.5], 0],
+      [[-7.9, -9.1], [-7.0, -8.3], 5],
+      [[-1.3, -11.3], [-0.2, -10.6], [0.9, -11.4], 3],
+      [[-18.7, -2.1], [-19.3, -3.1], 4],
+      [[18.3, -3.4], [18.9, -4.5], 1]
     ];
-    // planted, not scattered (PLAN.md): groves of candy-floss trees of one colour, at the back and the sides
-    const R = rng(661),
-      feet = [],
-      treeOk = (x, z) =>
-        inPoly(GRASS, x, z) &&
-        edgeDist(GRASS, x, z) > 0.7 &&
-        !inPoly(POND, x, z) &&
-        edgeDist(POND, x, z) > 1 &&
-        !keepOff.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) &&
-        !laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.7) &&
-        !S.solids.some(q => Math.hypot(q.x - x, q.z - z) < 1.3);
-    let n = 0;
-    findSpots(
-      R,
-      10,
-      3.6,
-      R2 => [-15.4 + R2() * 30.8, -10.6 + R2() * 21],
-      (x, z) => treeOk(x, z) && (z < 6 || Math.abs(x) > 12)
-    ).forEach(
-      // (none at the front, between the camera and the island, but at the far sides)
-      ([gx, gz], k) => {
-        const a0 = R() * 6.283,
-          many = 2 + (k % 2),
-          mine = [];
-        for (let i = 0; i < many; i++) {
-          const a = a0 + (i / many) * 6.283,
-            x = gx + Math.cos(a) * (0.75 + R() * 0.3),
-            z = gz + Math.sin(a) * (0.5 + R() * 0.25);
-          if (
-            !inPoly(GRASS, x, z) ||
-            edgeDist(GRASS, x, z) < 0.6 ||
-            mine.some(([px, pz]) => Math.hypot(px - x, pz - z) < 0.9) ||
-            inPoly(POND, x, z) ||
-            edgeDist(POND, x, z) < 1 ||
-            keepOff.some(([x0, z0, x1, z1]) => x > x0 - 0.3 && x < x1 + 0.3 && z > z0 - 0.3 && z < z1 + 0.3)
-          )
-            continue;
-          /* (every tree of a grove kept off the houses' doors and the places, not only its middle) */ mine.push([
-            x,
-            z
-          ]);
-          flora.add('floss', x, H_GRASS, z, { v: k % BANDS.length, scale: 0.85 + R() * 0.3 });
-          S.solid({ x, z, r: 0.12 });
-          feet.push([x, z]);
-          n++;
-        }
+    const feet = [];
+    for (const g of GROVES) {
+      const v = g[g.length - 1],
+        R2 = rng(661 + v);
+      for (const [x, z] of g.slice(0, -1)) {
+        flora.add('floss', x, groundAt(x, z), z, { v, scale: 0.85 + R2() * 0.3 });
+        S.solid({ x, z, r: 0.12 });
+        feet.push([x, z]);
       }
-    );
-    const sweetSpot = R2 => {
-      const x = -15.4 + R2() * 30.8,
-        z = -10.6 + R2() * 21.2;
-      if (
-        !inPoly(GRASS, x, z) ||
-        edgeDist(GRASS, x, z) < 0.3 ||
-        inPoly(POND, x, z) ||
-        edgeDist(POND, x, z) < 0.3 ||
-        laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.22) ||
-        S.solids.some(q => Math.hypot(q.x - x, q.z - z) < 0.5)
-      )
-        return null;
-      if (
-        [
-          HILLBOX,
-          [-8.4, 3.8, 2.0, 10.0],
-          [-12.32, -5.46, -7.28, -1.12],
-          [GUMMY[0] - 3, GUMMY[1] - 2, GUMMY[0] + 3.9, GUMMY[1] + 2.3],
-          ...HOUSES.map(([, hx, hz]) => [hx - 1.8, hz - 1.4, hx + 1.8, hz + 2.6])
-        ].some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)
-      )
-        return null; // (clear ground round the paint and the mushrooms)
-      return [x, H_GRASS, z];
-    };
-    // pompom flowers in plots of one colour each, on a cut of greener grass; sprinkles in a ring round every tree and round the middle
+    }
+    // pompom flowers in beds of one colour each, on a cut of greener grass: one by each house's door, a wild one on the floss
+    // wood's slope, and behind the rainbow a row of little beds in its own colours, red to violet [x, z, rx, rz, colour]
+    const R = rng(664),
+      BEDS = [
+        [-13.6, -3.2, 0.95, 0.55, 0],
+        [12.6, -3.8, 0.75, 0.45, 4],
+        [5.4, -9.2, 0.8, 0.45, 2],
+        [-10.0, -8.1, 1.0, 0.45, 1],
+        ...BANDS.map((c, i) => [-3.75 + i * 1.5, -7.45 - 0.35 * Math.cos(((i - 2.5) / 2.5) * 1.2), 0.55, 0.36, i])
+      ];
+    BEDS.forEach(([cx, cz, rx, rz, v], k) => {
+      const y = groundAt(cx, cz),
+        up = 0.012 + layer++ * 0.003,
+        pts = blob(cx, cz, rx, rz, 680 + k, 24, 0.09);
+      root.add(slab(pts, y + up, up, MINT, MINT));
+      const m = Math.round(rx * rz * 22);
+      for (const [x, z] of inOval(R, cx, cz, rx * 0.78, rz * 0.72, m, 0.2, () => true))
+        flora.add('pompom', x, y + up, z, { v, scale: 0.8 + R() * 0.45 });
+      laid.push(pts);
+    });
+    // sprinkles in a ring round every tree and round the middle
     {
-      const spotAt = (x, z) => {
-          const v = [(x + 15.4) / 30.8, (z + 10.6) / 21.2];
-          let i = 0;
-          return sweetSpot(() => v[i++]);
-        },
-        okAt = (x, z) => !!spotAt(x, z),
-        roomy = (x, z) =>
-          okAt(x, z) &&
-          okAt(x + 1.2, z) &&
-          okAt(x - 1.2, z) &&
-          okAt(x, z + 0.7) &&
-          okAt(x, z - 0.7) &&
-          !feet.some(([fx, fz]) => Math.hypot(fx - x, (fz - z) * 1.4) < 2.2); // (no tree standing in a plot)
-      findSpots(R, 14, 3.9, R2 => [-15.4 + R2() * 30.8, -10.6 + R2() * 21.2], roomy).forEach(([cx, cz], k) => {
-        const col = BANDS[k % BANDS.length],
-          up = 0.012 + layer++ * 0.003;
-        root.add(slab(blob(cx, cz, 1.6, 1.0, 680 + k, 24, 0.09), H_GRASS + up, up, MINT, MINT));
-        for (const [x, z] of inOval(R, cx, cz, 1.25, 0.75, 14, 0.2, okAt))
-          flora.add('pompom', x, H_GRASS + up, z, { v: BANDS.indexOf(col), scale: 0.8 + R() * 0.45 });
-        laid.push(blob(cx, cz, 1.6, 1.0, 680 + k, 24, 0.09));
-      }); // (once planted, the plot is kept clear: no cloud, cane or lolly in it)
       const ring = (cx, cz, rx, rz, m) => {
         const out = [];
         for (let i = 0; i < m; i++) {
@@ -449,32 +544,52 @@ export default {
             x = cx + Math.cos(a) * rx * (0.9 + R() * 0.25),
             z = cz + Math.sin(a) * rz * (0.9 + R() * 0.25);
           if (inPoly(GRASS, x, z) && edgeDist(GRASS, x, z) > 0.3 && !laid.some(o => inPoly(o, x, z)))
-            out.push([x, H_GRASS, z]);
+            out.push([x, groundAt(x, z), z]);
         }
         return out;
       };
       plantAt(
         S,
-        [...feet.flatMap(([x, z]) => ring(x, z, 0.75, 0.55, 11)), ...ring(-0.28, 1.26, 2.95, 2.2, 40)],
+        [...feet.flatMap(([x, z]) => ring(x, z, 0.75, 0.55, 11)), ...ring(MID[0], MID[1], 2.95, 2.2, 40)],
         664,
         sprinkle
       );
     }
-    // little clouds resting on the ground, and giant sweets: swirl lollipops and striped candy canes, in groups at the back and
-    // the sides. Cut from paper (Oscar, 2026-12-01: "make everything but the world itself paper style"): cards in the island's
-    // plant piece (sweetcards.js), turned to the camera, costing no draw of their own
+    // little clouds resting on the ground, and giant sweets: swirl lollipops and striped candy canes. Cut from paper (Oscar,
+    // 2026-12-01: "make everything but the world itself paper style"): cards in the island's plant piece (sweetcards.js),
+    // turned to the camera, costing no draw of their own. In groups on the rises at the back: clouds on the cloud hill and
+    // in the floss wood, lollies and canes on their own knoll between the xylophone and the stamps
     const lolly = (x, z, r, k) => {
-      flora.add('lolly', x, H_GRASS, z, { v: k % 4, scale: (1.3 + r * 1.85) / 2.05, flip: false });
+      flora.add('lolly', x, groundAt(x, z), z, { v: k % 4, scale: (1.3 + r * 1.85) / 2.05, flip: false });
       S.solid({ x, z, r: 0.2 });
     };
     const cane = (x, z, k) => {
-      flora.add('cane', x, H_GRASS, z, { flip: k % 2 === 1 });
+      flora.add('cane', x, groundAt(x, z), z, { flip: k % 2 === 1 });
       S.solid({ x, z, r: 0.18 });
     };
     const cloud = (x, z, s) => {
-      flora.add('cloud', x, H_GRASS - 0.04, z, { v: Math.round(s * 10) % 2, scale: s });
+      flora.add('cloud', x, groundAt(x, z) - 0.04, z, { v: Math.round(s * 10) % 2, scale: s });
       S.solid({ x, z, r: 0.55 * s });
     };
+    for (const [x, z, s] of [
+      [-3.6, -11.0, 1.0],
+      [2.7, -11.1, 0.85],
+      [-10.3, -9.4, 0.8]
+    ])
+      cloud(x, z, s);
+    let k = 0;
+    for (const [x, z, r] of [
+      [10.8, -9.0, 0.36],
+      [12.2, -9.6, 0.46],
+      [13.6, -8.7, 0.32]
+    ])
+      lolly(x, z, r, k++);
+    for (const [x, z] of [
+      [11.5, -8.3],
+      [12.9, -8.1],
+      [-6.8, -9.7]
+    ])
+      cane(x, z, k++);
     // the monkey's giant lollipop keeps its round face of paper on a six-sided stick (he sits on it)
     const SWIRL_MONKEY = new THREE.MeshStandardMaterial({
       map: (() => {
@@ -499,46 +614,14 @@ export default {
       roughness: 0.9,
       side: THREE.DoubleSide
     });
-    const free = (x, z, r = 0.8) =>
-      inPoly(GRASS, x, z) &&
-      edgeDist(GRASS, x, z) > r &&
-      !inPoly(POND, x, z) &&
-      edgeDist(POND, x, z) > 0.8 &&
-      !laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < r) &&
-      !S.solids.some(q => Math.hypot(q.x - x, q.z - z) < r + 0.3);
-    let k = 0;
-    for (const [x, z, s] of [
-      [-14.28, -5.04, 1.1],
-      [13.44, -7.28, 1.2],
-      [-14.56, 7.56, 1.0],
-      [13.86, 8.54, 0.9],
-      [-3.64, -9.24, 0.8],
-      [9.52, -8.96, 0.7]
-    ])
-      if (free(x, z, 0.9)) cloud(x, z, s);
-    for (const [x, z, r] of [
-      [-12.04, -7.84, 0.42],
-      [-10.64, -8.68, 0.32],
-      [11.2, -5.88, 0.46],
-      [12.46, -4.76, 0.34],
-      [-13.16, 5.32, 0.38],
-      [10.92, 7.28, 0.4]
-    ])
-      if (free(x, z, 0.5)) lolly(x, z, r, k++);
-    for (const [x, z] of [
-      [-9.24, -8.96],
-      [14.56, -5.04],
-      [-11.48, 8.82],
-      [13.9, 9.4]
-    ])
-      if (free(x, z, 0.5)) cane(x, z, k++);
-    const grass = meadow(S, 0, sweetSpot, 662, 0, undefined, bunch);
+    const grass = meadow(S, 0, () => null, 662, 0, undefined, bunch);
     flora.build();
-    // the giant lollipop the monkey sits on
+    // the giant lollipop the monkey sits on, on the lawn west of the stamp house (it stood south-west of the cake, where the
+    // slide hid him and her from the camera)
     const monkeyPole = new THREE.Group();
     {
       const g = monkeyPole;
-      g.position.set(12.2, H_GRASS, -0.6);
+      g.position.set(MONKEY[0], H_GRASS, MONKEY[1]);
       root.add(g);
       const st = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.06, 0.07, 1.7, 6)), paper('#fbf5ea'));
       st.position.y = 0.85;
@@ -551,9 +634,9 @@ export default {
       const face = new THREE.Mesh(new THREE.CircleGeometry(0.57, 32), SWIRL_MONKEY);
       face.position.set(0, 2.2, 0.005);
       g.add(face);
-      S.solid({ x: 12.2, z: -0.6, r: 0.22 });
+      S.solid({ x: MONKEY[0], z: MONKEY[1], r: 0.22 });
     }
-    folk.aapje = monkey(S, 12.2, -0.5, H_GRASS + 2.62);
+    folk.aapje = monkey(S, MONKEY[0], MONKEY[1] + 0.1, H_GRASS + 2.62);
 
     const gumMachine = gumballs(S, 0.85, H_GRASS, 0.1); // the gumball machine on the round place in the middle (Oscar: it felt empty): off the line to the rainbow, the gumballs roll out over the place (gumball.js)
     const gummy = gummyBear(S, GUMMY[0], H_GRASS, GUMMY[1]); // (between the pond's place and the children's: straight south of the pond it stood between the camera and her there)
@@ -561,7 +644,7 @@ export default {
     const mamaFilm = mamaFlies(S, () => true, hill); // the first time on the risen island: mama flies over to the castle's tower, and the baby wants to fly too (mamafly.js)   // the giant gummy bear in his pond of lemonade, in the south-east (gummy.js); (not straight south of the painting corner: from the camera he stood in front of it)
     return {
       start: [BR.x1 + 1.2, 0],
-      uni: [BR.x1 + 0.4, 0.6],
+      uni: [BR.x1 + 1.0, 0.75],
       shadow: { follow: 20 },
       back: BACK,
       sky: 3,
@@ -718,9 +801,13 @@ export default {
         candyfloss: [-10.1, 3.9],
         alpacas: [-12.5, 5.2],
         children: [1.2, 10.6],
-        monkey: [12.2, 0.6],
-        stamps: [15.7, -1.4],
-        xylophone: [7.8, -8.4]
+        monkey: [7.4, -2.9],
+        stamps: [10.8, -2.8],
+        xylophone: [7.8, -8.4],
+        // (for the place shots: the floss wood, the beds behind the rainbow, the slide's end)
+        wood: [-7.0, -6.8],
+        beds: [-2.0, -6.3],
+        slide: [13.2, 7.6]
       }
     };
   }
