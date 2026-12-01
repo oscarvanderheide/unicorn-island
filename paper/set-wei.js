@@ -132,6 +132,23 @@ export default {
     }
     const SAND = NOTCHES.reduce(notch, SAND0),
       GRASS = NOTCHES.reduce(notch, GRASS0);
+    // in each notch a little stair of two stone treads, up from the planks to the grass (Oscar: "when you cut a notch it
+    // should then be like a little staircase"): the planks lie at -0.12, the treads at -0.06 and at the grass
+    for (const N of NOTCHES) {
+      const l = Math.hypot(...N.u),
+        u = [N.u[0] / l, N.u[1] / l],
+        n = [-u[1], u[0]],
+        w = N.half - 0.03,
+        at = (t, sv) => [N.c[0] + u[0] * t + n[0] * sv, N.c[1] + u[1] * t + n[1] * sv];
+      [
+        [N.tIn - 0.05, N.tIn + 0.3, H_GRASS],
+        [N.tIn + 0.3, N.tIn + 0.6, H_GRASS - 0.06]
+      ].forEach(([t0, t1, h]) => {
+        const pts = [at(t0, -w), at(t1, -w), at(t1, w), at(t0, w)];
+        root.add(slab(pts, h, h + 0.6, P('stone'), edgeMat));
+        S.floor(h, pts);
+      });
+    }
 
     /* ---------------- the land: a beach, the meadow, the hill and its top ---------------- */
     // the meadow's own look (Oscar: the islands felt alike): 'the patchwork hills', warm late-summer grass, fields cut like a quilt

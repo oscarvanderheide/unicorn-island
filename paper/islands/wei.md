@@ -136,7 +136,7 @@ Not changed: the mountain, the pool, the hill, the giant, the nest, the kite, th
   - From up there, a tap on anything lower takes her down wall by wall.
   - Oscar: "the stairs up to the mountain are annoying and we flicker through them"; "the first climb can also be like
     the entire height of the waterfall".
-- **The bridges and the jetty** run into notches cut out of the island's edge, and the ways begin at the notches' ends.
+- **The bridges and the jetty** run into notches cut out of the island's edge, with two stone steps up from the planks to the grass, and the ways begin there.
   Oscar: "cut out some part from the land".
 - **The flute player** moved off the hill to the open lawn in the east, by the sleeping giant. There is room there for
   her and the animals to sit round him. Oscar: "im sure there's a better spot on the island for him and us to sit".
