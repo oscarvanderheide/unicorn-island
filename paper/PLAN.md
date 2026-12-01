@@ -430,11 +430,14 @@ stars, and at the end the castle's tower).
   loose as a shooting star and falls south, over the gap towards the beach: that is where to go, and why the baby dares
   the leap. Then morning.
 - **The beach:** coming near the boat shows the cloud of the missing oar under the waves by itself (once). The 3D logs
-  go. The spade is a big paper spade stuck upright by the sandcastle, red handle, one sparkle. Digging: each tap a scoop,
-  sand flies, the hole deepens; anywhere it can turn up a little surprise (a shell, a crab, a lost sock) and the tide
-  fills the holes later; at the red cross the chest's lid shows after a few scoops and the last one pops it out.
-  Holding it, a tap on sand walks there and digs a scoop (again on the same spot: deeper); the stick and arrows walk
-  without digging. A tap on her or the spade in her hands (a wide target) sticks it upright in the sand where she stands;
+  go. The spade is a big paper spade stuck upright by the sandcastle, red handle, one sparkle. She holds it by its grip
+  in both hands, the blade out ahead of her above the sand (2026-12-01: "its just randomly floating next to her").
+  Digging is one tap, one whole hole (Oscar: "when i had to dig three times for the treasure chest i was getting quite
+  frustrated"): three scoops in a row, each the blade stamped in, levered up with a clump on it and the clump flung onto
+  the heap; anywhere it can turn up a little surprise (a crab, a lost sock, a coin) and the tide fills the holes later.
+  A tap on the red cross (without the spade she fetches it first) is a little film: the paper chest's lid shows on the
+  second scoop, it pops out after the third, she sticks the spade in the sand, the lid lifts and opens on gold, and the
+  snorkel flies to her. The stick and arrows walk without digging. A tap on her or the spade in her hands (a wide target) sticks it upright in the sand where she stands;
   taken off the beach, it is back by the sandcastle next time.
 - **The dive:** the dive spot is cut-paper bubbles rising and popping in a ring. Taking the oar ends the dive by itself:
   she kicks up through a beam of light, splashes out and holds the oar over her head (the gift pose). She carries it on

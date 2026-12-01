@@ -1,9 +1,10 @@
 // More to do on the beach (Oscar: "theres nothing to do on the beach. let us dig holes. use a vlieger. there should be more
 // people"; "with the sea lion ... let us kick a ball towards him and he kicks it back to us"):
-//   the spade        a tap: she picks it up. With it in her hands, wherever she stops on the sand she digs a hole: a heap of
-//                    sand beside it, and now and then something in it (a shell, a starfish). Where the red cross is drawn
-//                    in the sand there is a treasure chest, once: in it lie flippers and a snorkel (the story: with them she dives for
-//                    the boat's oars under the pier), and coins. A tap on her puts the spade down
+//   the spade        a tap: she picks it up, and holds it by its grip, the blade over her shoulder. A tap on the sand and
+//                    she digs a whole hole there in one go (three scoops, the sand flung onto a heap), now and then with
+//                    something in it. Under the red cross (a tap on it, with the spade or without) a paper treasure chest
+//                    comes up, once: in it the snorkel (the story: with it she dives for the boat's oars under the pier),
+//                    and coins. A tap on her puts the spade down
 //   the seal's ball  a beach ball on the pier's head. Kicked towards the seal on its rock, it flies to him: he catches it on
 //                    his nose, balances it, and heads it back to her
 //   the ice cream    the ice cream man at his cart: a tap and he scoops her a cone. A tap on her and she eats it; a tap on
@@ -11,7 +12,7 @@
 //   the lifeguard    on her tall chair: a tap and she looks out through her binoculars, then waves and blows her whistle
 //   the sunbather    on her towel with a book: a tap and she peeks over it; another while she peeks and she sits up and waves
 import { THREE, paper, slab, circlePts, whiteEdge } from './kit.js';
-import { C, S, P, piece, ink } from './cut.js';
+import { C, S, P, E, piece, ink } from './cut.js';
 import { ANIMALS2 } from './animals2.js';
 import { THINGS } from './things.js';
 import { CARDS3 } from './cards3.js';
@@ -83,22 +84,189 @@ const round = (pts, r) =>
     })
   );
 
+/** where her hands hold the spade: on the red grip just under the T (drawing units, on the card's middle line) */
+const GRIP = 44;
+
+/** a little sparkle cut from paper: a four-pointed star */
+const sparkle = (x, y, r) =>
+  P([
+    [x, y - r],
+    [x + r * 0.28, y - r * 0.28],
+    [x + r, y],
+    [x + r * 0.28, y + r * 0.28],
+    [x, y + r],
+    [x - r * 0.28, y + r * 0.28],
+    [x - r, y],
+    [x - r * 0.28, y - r * 0.28]
+  ]);
+
+/** the treasure chest under the red cross, a paper card (Oscar, 2026-12-01: "the treasure with the snorkle should be paper
+ *  style"): a round-lidded wooden chest with two mustard bands and a lock plate.
+ *  Frames: 0 shut, 1 the lid lifting (a glow of gold in the slit), 2 open (the lid back, gold coins heaped inside) */
+const CHEST = {
+  w: 170,
+  h: 160,
+  frames: 3,
+  size: 0.62,
+  thing: true,
+  draw(g, f) {
+    const wood = '#B57E50',
+      dark = '#8D6A48',
+      band = '#E6B748',
+      band2 = '#CF9C35';
+    if (f === 2) {
+      // the lid thrown back: its inside, dark, standing up behind the box
+      piece(
+        g,
+        dark,
+        round(
+          [
+            [30, 82],
+            [36, 26],
+            [134, 26],
+            [140, 82]
+          ],
+          8
+        )
+      );
+      ink(
+        g,
+        '#7A5A3E',
+        round(
+          [
+            [40, 78],
+            [45, 34],
+            [125, 34],
+            [130, 78]
+          ],
+          6
+        )
+      );
+      for (const x of [58, 112]) piece(g, band2, C(x, 30, x + (x < 85 ? -2 : 2), 80, 6), 0.4);
+      // the inside of the box, and the gold heaped in it
+      piece(g, '#5E4330', E(85, 86, 56, 9), 0.3);
+      for (const [x, y, r] of [
+        [56, 84, 10],
+        [74, 79, 11],
+        [94, 78, 11],
+        [113, 83, 10],
+        [84, 72, 9],
+        [66, 74, 8],
+        [104, 72, 8]
+      ]) {
+        piece(g, band, E(x, y, r, r * 0.8), 0.5);
+        ink(g, '#F6E39A', E(x - r * 0.3, y - r * 0.25, r * 0.35, r * 0.25));
+      }
+      for (const [x, y, r] of [
+        [30, 22, 9],
+        [146, 30, 8],
+        [86, 14, 7]
+      ])
+        piece(g, '#FFF3C4', sparkle(x, y, r), 0.4);
+    }
+    // the box
+    piece(
+      g,
+      wood,
+      round(
+        [
+          [24, 84],
+          [146, 84],
+          [144, 146],
+          [26, 146]
+        ],
+        8
+      )
+    );
+    ink(g, '#A06E45', C(30, 108, 140, 108, 1.6));
+    ink(g, '#A06E45', C(30, 128, 140, 128, 1.6)); // its planks
+    if (f !== 2) {
+      // the lid, round on top (lifted a little and tipped back in frame 1, gold glowing in the slit)
+      const up = f === 1 ? 12 : 0;
+      if (f === 1)
+        piece(
+          g,
+          '#F6E39A',
+          S([
+            [30, 86],
+            [140, 86],
+            [138, 70],
+            [32, 70]
+          ]),
+          0.3
+        );
+      piece(
+        g,
+        dark,
+        S([
+          [22, 88 - up],
+          [20, 60 - up],
+          [40, 36 - up - (f === 1 ? 4 : 0)],
+          [130, 36 - up - (f === 1 ? 4 : 0)],
+          [150, 60 - up],
+          [148, 88 - up]
+        ])
+      );
+      ink(g, '#7E5C3E', C(30, 70 - up, 140, 70 - up, 1.6));
+      for (const x of [56, 114]) piece(g, band, C(x, 44 - up, x, 86 - up, 7), 0.5);
+      if (f === 1)
+        for (const [x, y, r] of [
+          [26, 62, 8],
+          [144, 58, 9],
+          [86, 30, 7]
+        ])
+          piece(g, '#FFF3C4', sparkle(x, y, r), 0.4);
+    }
+    // the bands down the box, the rim where the lid shuts, the lock
+    for (const x of [56, 114]) piece(g, band, C(x, 88, x, 142, 7), 0.5);
+    piece(g, band2, C(26, 88, 144, 88, 5), 0.5);
+    piece(
+      g,
+      band,
+      round(
+        [
+          [74, 84],
+          [96, 84],
+          [96, 110],
+          [74, 110]
+        ],
+        5
+      ),
+      0.6
+    );
+    ink(g, '#4B3D3D', E(85, 94, 3.6, 3.6));
+    ink(g, '#4B3D3D', C(85, 95, 85, 103, 1.8));
+  }
+};
+
 /** the spade, the holes, and the treasure under the cross. `sandOk(x, z)`: open sand where a hole may be (the set's measure);
  *  `y`: the sand's height. (Oscar, 2026-11-30: "the whole interaction with the shovel is weird ... shovelling should have a
- *  better mechanic"; and on putting it down: "by clicking on the shovel itself? so clicking on ground it digs then"):
+ *  better mechanic"; and on putting it down: "by clicking on the shovel itself? so clicking on ground it digs then"; then
+ *  2026-12-01: "holding the shovel is weird as fuck ... its just randomly floating next to her ... when i had to dig three
+ *  times for the treasure chest i was getting quite frustrated"):
  *    the spade     stands upright in the sand by the sandcastle, a sparkle now and then until she has had it. A tap: she
  *                  picks it up
- *    holding it    a tap on open sand: she walks there and digs one scoop, sand flying. The same spot again: deeper (three
- *                  scoops make a hole as deep as it goes). The stick and the arrows walk without digging. In a deep hole
- *                  now and then something: a crab that scuttles off, a lost sock, a coin. The tide fills the holes in again
- *    the cross     the first scoop there throws up sand, the second shows the top of a chest, the third pops it out
+ *    holding it    she holds it by its red grip in both hands, the blade out ahead of her above the sand, standing
+ *                  and walking
+ *    a tap on sand she walks there and digs a whole hole in one go: three scoops, each one the blade pushed into the sand
+ *                  (a little stamp), levered up with a clump of sand on it, the clump flung onto the heap across the hole.
+ *                  The stick and the arrows walk without digging. A finished hole now and then has something in it: a
+ *                  crab that scuttles off, a lost sock, a coin. The tide fills the holes in again
+ *    the cross     a tap on it (with the spade or without: then she fetches it first) and she digs there, a little film:
+ *                  on the second scoop the chest's lid shows, on the third it pops up out of the sand. She sticks the
+ *                  spade in the sand, the lid lifts, opens: gold, and the snorkel flies to her
  *    putting down  a tap on her (or on the spade in her hands): she sticks it upright in the sand where she stands. Off the
  *                  beach it is back by the sandcastle the next time (the beach is built again) */
 export function digging(S, x, z, y, cross, sandOk) {
   const { girl, sfx } = S,
     me = {},
-    spade = S.figure('schep', SPADE);
-  spade.thing = true;
+    spade = S.figure('schep', SPADE),
+    chest = S.figure('schatkist', CHEST);
+  spade.thing = chest.thing = true;
+  chest.g.visible = false;
+  const gH = (1 - GRIP / SPADE.h) * spade.H,
+    T = 1.2,
+    SCOOPS = 3;
   let at = S.at([x, z]),
     held = false,
     digs = 0,
@@ -106,7 +274,10 @@ export function digging(S, x, z, y, cross, sandOk) {
     dig = null,
     treasure = false,
     used = false,
-    glint = 0;
+    glint = 0,
+    lean = 0,
+    clump = null,
+    box = null;
   const holes = [],
     present = gift(S, 'duikbril-schat', SNORKEL),
     [ox, oz] = S.at([0, 0]);
@@ -125,36 +296,69 @@ export function digging(S, x, z, y, cross, sandOk) {
     }
     X.userData.at = [cx, cz];
   }
-  const down = () => {
+  const down = spot => {
     held = false;
     dig = null;
     girl.poseName = null;
-    at = [girl.x + girl.face * 0.4, girl.z + 0.12];
+    at = spot || [girl.x + girl.face * 0.4, girl.z + 0.12];
     sfx.thud();
     S.confetti(at[0], y + 0.1, at[1], [SAND_H, '#e2c58a'], 6, undefined, 1.2);
+  };
+  const take = () => {
+    S.hands.take(me, down);
+    held = true;
+    used = true;
+    girl.face = 1;
+    sfx.hop();
   };
   spade.onTap = () => {
     if (S.playing()) return;
     if (held) {
+      if (dig) return;
       S.hands.free(me);
       down();
       return;
     }
-    S.walkThen(
-      at[0] - 0.35,
-      at[1] + 0.1,
-      () => {
-        S.hands.take(me, down);
-        held = true;
-        used = true;
-        girl.face = 1;
-        sfx.hop();
-      },
-      0.9
-    );
+    S.walkThen(at[0] - 0.35, at[1] + 0.1, take, 0.9);
   };
-  // a hole: a ring of darker sand, the pit getting deeper and darker with each scoop, the heap beside it growing
-  const hole = (wx, wz) => {
+  /** the spade in her hands: its grip where her hands are, leaning `a` about its blade's tip (the card's foot), a little
+   *  behind her card (`back`, towards the camera when less than 0) so her hands are seen round the grip */
+  const inHands = (a, back) => {
+    const h = S.hand(),
+      phi = spade.g.rotation.y,
+      cam = phi / 0.85,
+      dx = -gH * Math.sin(a);
+    spade.x = h.x - dx * Math.cos(phi) - back * Math.sin(cam);
+    spade.z = h.z + dx * Math.sin(phi) - back * Math.cos(cam);
+    spade.floatY = spade.y = h.y - gH * Math.cos(a);
+    spade.lean = lean = a;
+    spade.face = girl.face;
+    // (at once, not on the next frame: she has already moved this frame, and the spade would trail her hands)
+    spade.g.position.set(spade.x, spade.y, spade.z);
+    spade.g.rotation.z = a;
+  };
+  /** how far the grip on the card is from her hands, in the world (for the tests: it should be about nothing) */
+  const gripGap = () => {
+    if (!held) return null;
+    spade.g.updateMatrixWorld(true);
+    const p = spade.point([SPADE.w / 2, GRIP]),
+      h = S.hand();
+    return +Math.hypot(p.x - h.x, p.y - h.y).toFixed(3);
+  };
+  /** the lean that puts the blade's tip at height `ty` with her hands where they are (she faces `face`) */
+  const reach = ty => {
+    const h = S.hand();
+    return girl.face * Math.acos(Math.max(-1, Math.min(1, (h.y - ty) / gH)));
+  };
+  /** where the blade is (a little up from its tip), in the world */
+  const bladeAt = () => {
+    const k = 0.18 * spade.H,
+      phi = spade.g.rotation.y,
+      dx = -k * Math.sin(lean);
+    return [spade.x + dx * Math.cos(phi), spade.floatY + k * Math.cos(lean), spade.z - dx * Math.sin(phi)];
+  };
+  // a hole: a ring of darker sand, the pit getting deeper and darker with each scoop, the heap across it from her growing
+  const hole = (wx, wz, side) => {
     const g = new THREE.Group();
     g.position.set(wx - ox, y, wz - oz);
     g.userData.live = true;
@@ -177,11 +381,11 @@ export function digging(S, x, z, y, cross, sandOk) {
     );
     g.add(pit);
     const heap = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), paper(SAND_H));
-    heap.scale.set(1.2, 0.55, 0.8);
-    heap.position.set(0.58, 0, -0.05);
+    heap.position.set(-side * 0.62, 0, -0.08);
     heap.castShadow = heap.receiveShadow = true;
     g.add(heap);
-    const o = { g, pit, heap, x: wx, z: wz, deep: 0, age: 0 };
+    const o = { g, pit, heap, x: wx, z: wz, deep: 0, pile: 0, age: 0 };
+    shape(o);
     holes.push(o);
     if (holes.length > 9) {
       const q = holes.shift();
@@ -191,78 +395,100 @@ export function digging(S, x, z, y, cross, sandOk) {
   };
   const shape = o => {
     const k = o.deep;
-    o.pit.scale.setScalar(0.6 + k * 0.25);
-    o.heap.scale.set(0.7 + k * 0.3, 0.3 + k * 0.25, 0.5 + k * 0.2);
-    o.g.scale.setScalar(0.85 + k * 0.1);
+    o.pit.scale.setScalar(0.45 + k * 0.3);
+    o.g.scale.setScalar(0.8 + k * 0.1);
+    o.heap.scale.set(0.5 + o.pile * 0.35, 0.15 + o.pile * 0.3, 0.4 + o.pile * 0.25);
   };
-  // the treasure chest: under the cross, showing a little more with each scoop
-  const chestG = new THREE.Group();
-  chestG.visible = false;
-  chestG.userData.live = true;
-  S.root.add(chestG);
-  {
-    const box = (w, h, d, c, px, py, pz, to = chestG) => {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paper(c));
-      m.position.set(px, py, pz);
-      m.castShadow = true;
-      to.add(m);
-      return m;
-    };
-    box(0.5, 0.26, 0.32, '#b9875a', 0, 0.13, 0);
-    for (const sx of [-0.18, 0.18]) box(0.05, 0.28, 0.34, '#f2c65c', sx, 0.14, 0);
-    const lid = new THREE.Group();
-    lid.position.set(0, 0.26, -0.16);
-    chestG.add(lid);
-    box(0.52, 0.1, 0.34, '#9a6e47', 0, 0.05, 0.16, lid);
-    chestG.userData.lid = lid;
-  }
-  let chestT = -1;
-  const openChest = ([wx, wz]) => {
-    chestT = 0;
-    sfx.hello();
-    S.confetti(wx, y + 0.6, wz, ['#f2c65c', '#fbf5ea', SAND_H], 18, S.starGeo, 2.2);
-    setTimeout(() => {
-      if (held) {
-        S.hands.free(me);
-        down();
-      }
-      if (!S.gear.snorkel)
-        present([wx, y + 0.4, wz], () => {
-          S.gear.snorkel = true;
-          S.coins.reward('snorkel', girl.x, girl.y + 1.1, girl.z);
-          S.coins.earn(wx, y + 0.6, wz, 3);
-        });
-      else S.coins.earn(wx, y + 0.6, wz, 5);
-    }, 1300);
+  // the clump of sand on the blade, flung onto the heap
+  const lump = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 5), paper(SAND_H));
+  lump.scale.set(1.3, 0.75, 1);
+  lump.visible = false;
+  lump.castShadow = true;
+  lump.userData.live = true;
+  S.world(lump);
+  const under = o => {
+    const [cx, cz] = X.userData.at;
+    return !treasure && Math.hypot(o.x - cx, o.z - cz) < 1.0;
   };
-  // one scoop in the hole at (wx, wz): she has walked up to it and faces it
-  const scoop = o => {
+  // the film at the cross: the camera comes in on the hole while she digs and the chest comes up
+  const film = {
+    cinema: true,
+    look: [0, 0],
+    rate: 1.2,
+    shot: { span: 6.2, tall: 4.4, rise: 0.22, riseTall: 0.32, ly: 0.45, fx: 1, fz: 1, lag: 1, dof: 0.8, range: 2.6 },
+    step() {}
+  };
+  // a tap on the sand: walk there and dig a hole (the stage asks every set first: S.groundTap)
+  const startDig = (wx, wz) => {
+    let o = holes.find(q => Math.hypot(q.x - wx, q.z - wz) < 0.45);
+    const [cx, cz] = X.userData.at;
+    if (!o && !treasure && Math.hypot(wx - cx, wz - cz) < 1.0) [wx, wz] = [cx, cz];
+    const side = girl.x < (o ? o.x : wx) ? -1 : 1,
+      standX = (o ? o.x : wx) + side * 0.8,
+      standZ = (o ? o.z : wz) + 0.1;
+    S.walkThen(
+      standX,
+      standZ,
+      () => {
+        if (!held || dig) return;
+        if (!o) o = hole(wx, wz, side);
+        girl.face = Math.sign(o.x - girl.x) || -side;
+        girl.view = 'side';
+        dig = { o, t: -0.5, from: lean, cross: under(o) };
+        if (dig.cross) {
+          film.look = [(girl.x + o.x) / 2, o.z];
+          S.play(film);
+        }
+      },
+      0.25
+    );
+  };
+  S.groundTap((wx, wz) => {
+    if (S.playing()) return false;
+    if (dig) return held;
+    const lx = wx - ox,
+      lz = wz - oz;
+    const [cx, cz] = X.userData.at;
+    if (!held) {
+      // the cross without the spade: she fetches it first, then digs there
+      if (treasure || !X.visible || Math.hypot(wx - cx, wz - cz) > 0.9) return false;
+      S.walkThen(
+        at[0] - 0.35,
+        at[1] + 0.1,
+        () => {
+          take();
+          startDig(cx, cz);
+        },
+        0.9
+      );
+      return true;
+    }
+    if (!sandOk(lx, lz)) return false;
+    startDig(wx, wz);
+    return true;
+  });
+  // one scoop's moment in the hole: the hole deeper (and under the cross the chest closer)
+  const deeper = o => {
     o.deep = Math.min(3, o.deep + 1);
     o.age = 0;
     shape(o);
     digs++;
-    sfx.thud();
-    S.confetti(o.x, y + 0.35, o.z, [SAND_H, '#f7ecd0', '#e2c58a'], 10 + o.deep * 4, undefined, 1.8 + o.deep * 0.3);
-    const [cx, cz] = X.userData.at;
-    if (!treasure && Math.hypot(o.x - cx, o.z - cz) < 1.0) {
-      // under the cross
-      chestG.position.set(o.x - ox, y - 0.34 + o.deep * 0.06, o.z - oz);
-      chestG.visible = o.deep >= 2;
-      X.visible = o.deep < 2;
-      if (o.deep === 2) {
-        sfx.click();
-        S.confetti(o.x, y + 0.3, o.z, ['#f2c65c', '#fbf5ea'], 6, S.starGeo, 1.4);
-      } // clonk: there is something down there!
-      if (o.deep === 3) {
-        treasure = true;
-        found.push('schat');
-        S.coins.had('schat', true);
-        openChest([o.x, o.z]);
-      }
-      return;
-    }
-    if (o.deep < 3) return;
-    const r = Math.random(); // a deep hole: now and then something in it
+    if (!dig || !dig.cross) return;
+    chest.g.visible = o.deep >= 2;
+    chest.x = o.x;
+    chest.z = o.z - 0.06;
+    chest.face = 1;
+    chest.setFrame(0);
+    chest.floatY = chest.y = y - chest.H * 0.62;
+    if (o.deep === 2) {
+      X.visible = false;
+      sfx.click();
+      S.confetti(o.x, y + 0.2, o.z, ['#f2c65c', '#fbf5ea'], 6, S.starGeo, 1.4);
+    } // clonk: there is something down there!
+  };
+  // a finished hole: now and then something in it
+  const finds = o => {
+    const r = Math.random();
     if (r < 0.3) {
       found.push('krab');
       popUp('krab', o);
@@ -272,6 +498,46 @@ export function digging(S, x, z, y, cross, sandOk) {
     } else if (r < 0.6) {
       found.push('munt');
       S.coins.earn(o.x, y + 0.3, o.z, 1);
+    }
+  };
+  // the chest out of the sand: it pops up, sits, the lid lifts, opens; then the snorkel and the coins
+  const chestStep = dt => {
+    box.t += dt;
+    const t = box.t,
+      [wx, wz] = [chest.x, chest.z];
+    if (t < 0.5) {
+      const k = t / 0.5;
+      chest.floatY = chest.y = y - chest.H * 0.62 * (1 - k) + Math.sin(k * Math.PI) * 0.35 - 0.03 * k;
+    } else chest.floatY = chest.y = y - 0.03;
+    if (t > 0.5 && t - dt <= 0.5) {
+      sfx.thud();
+      S.confetti(wx, y + 0.15, wz, [SAND_H, '#e2c58a'], 10, undefined, 1.6);
+    }
+    if (t > 0.9 && t - dt <= 0.9) down([girl.x - girl.face * 0.6, girl.z - 0.2]);
+    if (t > 1.5 && t - dt <= 1.5) {
+      chest.setFrame(1);
+      sfx.click();
+    }
+    if (t > 2.1 && t - dt <= 2.1) {
+      chest.setFrame(2);
+      sfx.hello();
+      S.confetti(wx, y + 0.6, wz, ['#f2c65c', '#fbf5ea', SAND_H], 18, S.starGeo, 2.2);
+    }
+    if (t > 3.0 && !box.gave) {
+      box.gave = true;
+      if (S.playing() === film) S.stopPlay();
+      S.hands.free(me);
+      if (!S.gear.snorkel)
+        present([wx, y + 0.45, wz], () => {
+          S.gear.snorkel = true;
+          S.coins.reward('snorkel', girl.x, girl.y + 1.1, girl.z);
+          S.coins.earn(wx, y + 0.6, wz, 3);
+        });
+      else S.coins.earn(wx, y + 0.6, wz, 5);
+    }
+    if (t > 30) {
+      chest.g.visible = false;
+      box = null;
     }
   };
   // what comes up out of a hole: a crab that scuttles off sideways, or a lost sock that lies there (a tap: it hops)
@@ -298,29 +564,77 @@ export function digging(S, x, z, y, cross, sandOk) {
     up = { f, t: 0, dir: Math.random() < 0.5 ? -1 : 1 };
     kind === 'krab' ? sfx.peep() : sfx.boing();
   };
-  // a tap on open sand while she holds it: walk there and dig (the stage asks every set first: S.groundTap)
-  S.groundTap((wx, wz) => {
-    if (!held || S.playing() || dig) return false;
-    const lx = wx - ox,
-      lz = wz - oz;
-    if (!sandOk(lx, lz)) return false;
-    let o = holes.find(q => Math.hypot(q.x - wx, q.z - wz) < 0.45);
-    const side = girl.x < wx ? -1 : 1,
-      standX = (o ? o.x : wx) + side * 0.55,
-      standZ = (o ? o.z : wz) + 0.08;
-    S.walkThen(
-      standX,
-      standZ,
-      () => {
-        if (!held) return;
-        if (!o) o = hole(wx, wz);
-        girl.face = -side;
-        dig = { o, t: 0 };
-      },
-      0.25
-    );
-    return true;
-  });
+  const ease = k => {
+    k = Math.max(0, Math.min(1, k));
+    return k * k * (3 - 2 * k);
+  };
+  /** carrying it: ready to dig, its grip in her hands, the blade out ahead of her a little above the sand. (Over her
+   *  shoulder it was hidden behind her: only a blob of blade by her hair showed.) Seen from the front, out to the side */
+  const carry = () => reach(y + 0.18);
+  // a dig: a swing down to the hole, then SCOOPS scoops, each T long
+  const digStep = dt => {
+    const d = dig,
+      o = d.o,
+      t0 = d.t;
+    d.t += dt;
+    girl.view = 'side';
+    const aim = reach(y + 0.1),
+      push = reach(y - 0.16),
+      lift = girl.face * 1.3,
+      fling = girl.face * 1.95;
+    if (d.t < 0) {
+      girl.poseName = 'hold';
+      inHands(d.from + (aim - d.from) * ease((d.t + 0.5) / 0.4), 0.06);
+      return;
+    }
+    const i = Math.floor(d.t / T),
+      u = d.t - i * T,
+      u0 = t0 - i * T,
+      hit = m => u >= m && u0 < m;
+    if (i >= SCOOPS) {
+      dig = null;
+      girl.poseName = 'hold';
+      inHands(aim, 0.06);
+      if (d.cross) {
+        treasure = true;
+        found.push('schat');
+        S.coins.had('schat', true);
+        box = { t: 0 };
+        sfx.hello();
+      } else finds(o);
+      return;
+    }
+    let a;
+    if (u < 0.25) a = aim;
+    else if (u < 0.4) a = aim + (push - aim) * ease((u - 0.25) / 0.15);
+    else if (u < 0.65) a = push + (lift - push) * ease((u - 0.4) / 0.25);
+    else if (u < 0.8) a = lift + (fling - lift) * ease((u - 0.65) / 0.15);
+    else a = fling + (aim - fling) * ease((u - 0.8) / 0.4);
+    girl.poseName = u >= 0.45 && u < 0.85 ? 'up' : 'hold';
+    inHands(a, 0.06);
+    if (hit(0.33)) {
+      // the blade into the sand: she stamps on it
+      sfx.thud();
+      girl.hopV = 1.4;
+      S.confetti(o.x, y + 0.12, o.z, [SAND_H, '#e2c58a'], 5, undefined, 1.1);
+    }
+    if (hit(0.45)) {
+      deeper(o);
+      clump = { t: -1 };
+      lump.visible = true;
+    }
+    if (clump && clump.t < 0) {
+      const [bx, by, bz] = bladeAt();
+      lump.position.set(bx, by + 0.05, bz);
+    }
+    if (hit(0.72) && clump) {
+      const [bx, by, bz] = bladeAt(),
+        hp = new THREE.Vector3();
+      o.heap.getWorldPosition(hp);
+      clump = { t: 0, o, from: [bx, by + 0.05, bz], to: [hp.x, y + 0.08 + o.pile * 0.05, hp.z] };
+      sfx.hop();
+    }
+  };
   return {
     state: () => ({
       held,
@@ -332,40 +646,33 @@ export function digging(S, x, z, y, cross, sandOk) {
       at,
       cross: X.userData.at,
       spade: [spade.x, spade.z],
-      digging: !!dig
+      digging: !!dig,
+      scoop: dig && dig.t >= 0 ? Math.floor(dig.t / T) + 1 : 0,
+      lean: +lean.toFixed(2),
+      grip: gripGap(),
+      chest: chest.g.visible ? { frame: chest.frame, y: +(chest.y - y).toFixed(2), at: [chest.x, chest.z] } : null
     }),
     step({ dt, time }) {
       if (!treasure && S.gear.snorkel) {
         treasure = true;
         X.visible = false;
       } // (the snorkel is hers already: no cross)
-      if (held && !S.playing()) {
-        const h = S.hand();
-        if (!dig) girl.poseName = 'hold';
-        spade.x = h.x + girl.face * 0.05;
-        spade.z = h.z + 0.04;
-        spade.floatY = spade.y = h.y - 0.55;
-        spade.face = girl.face;
-        spade.lean = -girl.face * 0.35;
-        if (dig) {
-          dig.t += dt;
-          const k = dig.t;
-          girl.poseName = Math.floor(k / 0.2) % 2 ? 'up' : 'hold';
-          spade.lean = girl.face * (Math.floor(k / 0.2) % 2 ? -0.2 : -0.9);
-          if (Math.floor(k / 0.2) !== Math.floor((k - dt) / 0.2))
-            S.confetti(dig.o.x, y + 0.2, dig.o.z, [SAND_H, '#e2c58a'], 3, undefined, 1.4);
-          if (k > 0.8) {
-            const o = dig.o;
-            dig = null;
-            girl.poseName = 'hold';
-            scoop(o);
-          }
+      if (dig && dig.t > -0.3 && girl.walking && S.playing() !== film) {
+        dig = null;
+        lump.visible = false;
+        clump = null;
+      } // (she was sent off somewhere else)
+      if (held) {
+        if (dig) digStep(dt);
+        else {
+          if (!S.playing() || S.playing() === film) girl.poseName = 'hold';
+          inHands(carry(), girl.view === 'front' ? -0.06 : 0.06);
         }
-      } else if (!held) {
+      } else {
         spade.x = at[0];
         spade.z = at[1];
         spade.floatY = spade.y = y - 0.16;
-        spade.lean = 0.08;
+        spade.lean = lean = 0.08;
         spade.face = 1; // (upright, its blade pushed into the sand)
         if (!used) {
           glint -= dt;
@@ -375,27 +682,40 @@ export function digging(S, x, z, y, cross, sandOk) {
           }
         }
       }
+      // the clump of sand flying onto the heap
+      if (clump && clump.t >= 0) {
+        clump.t += dt;
+        const k = Math.min(1, clump.t / 0.38),
+          { from: f, to } = clump;
+        lump.position.set(
+          f[0] + (to[0] - f[0]) * k,
+          f[1] + (to[1] - f[1]) * k + Math.sin(k * Math.PI) * 0.35,
+          f[2] + (to[2] - f[2]) * k
+        );
+        if (k >= 1) {
+          lump.visible = false;
+          const o = clump.o;
+          clump = null;
+          if (holes.includes(o)) {
+            o.pile = Math.min(3, o.pile + 1);
+            shape(o);
+          }
+          S.confetti(to[0], y + 0.15, to[2], [SAND_H, '#f7ecd0', '#e2c58a'], 8, undefined, 1.4);
+        }
+      }
       // the tide fills the holes in again, slowly
       for (const o of [...holes]) {
         o.age += dt;
         if (o.age > 40) {
           const k = Math.max(0, 1 - (o.age - 40) / 4);
-          o.g.scale.setScalar(k * (0.85 + o.deep * 0.1));
+          o.g.scale.setScalar(k * (0.8 + o.deep * 0.1));
           if (k <= 0) {
             S.root.remove(o.g);
             holes.splice(holes.indexOf(o), 1);
           }
         }
       }
-      if (chestT >= 0) {
-        chestT += dt;
-        chestG.position.y = Math.min(y, chestG.position.y + dt * 0.8);
-        chestG.userData.lid.rotation.x = -Math.min(1, Math.max(0, (chestT - 0.6) / 0.4)) * 1.8;
-        if (chestT > 30) {
-          chestT = -1;
-          chestG.visible = false;
-        }
-      }
+      if (box) chestStep(dt);
       if (up) {
         up.t += dt;
         if (up.f === crab) {

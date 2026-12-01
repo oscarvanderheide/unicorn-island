@@ -930,6 +930,7 @@ export default {
       dt0 = 0,
       song = null,
       sleepy = -1,
+      upHere = false,
       dances = 0,
       gather = 0,
       plain = null;
@@ -1497,8 +1498,12 @@ export default {
               const beat = Math.floor(time * 2.2);
               girl.view = ['front', 'side', 'front', 'back'][beat % 4];
               girl.poseName = beat % 2 ? 'up' : null;
+              upHere = true;
               if ((time * 2.2) % 1 < dt * 2.2) girl.hopV = 2;
-            } else girl.poseName = 'up';
+            } else {
+              girl.poseName = 'up';
+              upHere = true;
+            }
           }
           if (z && z.out && !z.walking) {
             if (!frozen) {
@@ -1509,7 +1514,9 @@ export default {
             } else z.poseName = 'up';
           }
         } else {
-          if ((movie || !S.playing()) && girl.poseName === 'up' && sleepy < 0) girl.poseName = null;
+          // (only her arms the dance put up: the beach's spade puts them up too, and this set steps after it)
+          if (upHere && (movie || !S.playing()) && girl.poseName === 'up' && sleepy < 0) girl.poseName = null;
+          upHere = false;
           if (girls.length) {
             for (const q of girls) q.f.walking = false;
             girls = [];
