@@ -64,8 +64,11 @@ From there a way goes to each thing:
 - east to the stamp house, where the monkey sits on his lollipop;
 - south-east between the flamingos and the lemonade to the slide's end and the cake's stair.
 
-Low rises at the back carry the candy-floss trees, the clouds and the sweets. The lawn in front stays open for the
-palette, the maypole, the alpacas and the rabbit.
+Low rises at the back carry the clouds and the sweets. All round, the island is a **candy wood**: candy-floss trees,
+giant lollies and canes in thick stands, one kind to a stand, and the ways wind through it. Open ground is only at the
+round place, the jetty's landing, the pond and the clearings where the things are. She comes upon the alpacas, the
+children at their maypole, the rabbit, the palette, the drums, the gummy bear and the candy floss lady as she walks
+(Oscar, on the forest: "there's a lot of empty space ... the idea is to discover things walking through the trees").
 
 **Landmarks**
 
@@ -131,7 +134,17 @@ Built as briefed, not yet seen by Oscar:
   step up to the ground. The way flares from the planks' width to its own. The old bridging floor is gone. A strip of
   ground floor runs up to the first tread, because the land's floor keeps 0.22 in from its edge. Walked with keys from
   the deck onto the land and back.
-- **Ways:** six, each from somewhere to something, as in the brief. The stepping stones are gone.
+- **Ways:** six, each from somewhere to something, as in the brief. Two side ways end at something to find: from the main
+  way past the candy floss lady to the alpacas' meadow, and from the rabbit's clearing on to the maypole. The stepping
+  stones are gone.
+- **The candy wood** (`STANDS`, `CLEARINGS` in `set-regenboog.js`): about 150 trees, lollies and canes on a jittered
+  grid. Each spot belongs to the nearest of fourteen stands, and each stand is one kind (floss of one colour, lollies or
+  canes). The wood keeps off the ways, the clearings, the houses, the cake, the named places and the shore.
+  - They are cards in the island's one plant piece, so the wood costs no draws: `__p.stats()` calls are 158 at `start`
+    and 258 at `middle`, the same as before.
+  - A tall card between the camera and her is taken away while it stands there (`clearInFront`, in the set's step). It
+    uses the same rule as `hideTreesInFront` in `paper.js`, which works only on `q.trees`, not on these cards. The shots
+    also carry `clearView: true`.
 - **Planted by hand** (`GROVES`, `BEDS`, and the lists of clouds, lollies and canes in `set-regenboog.js`), in place of
   `findSpots`:
   - five groves of one colour each: two in the floss wood, one on the cloud hill, two by the landing, two behind the cake;
@@ -145,11 +158,12 @@ Built as briefed, not yet seen by Oscar:
   - the stamp house, from (15.7, -3.6) to (10.8, -5.4), west of the cake (place `stamps` to (10.8, -2.8));
   - the monkey's lollipop, from (12.2, -0.6) to (8.5, -4.5), beside the stamp house (place `monkey` to (7.4, -2.9));
   - the rabbit's middle hole, from (7.56, 7.28) to (6.0, 7.6), off the south-east way;
-  - the unicorn's start, to (-19.4, 0.75), off the treads.
+  - the unicorn's start, to (-19.4, 0.75), off the treads;
+  - the gumball machine, from (0.85, 0.1) to (1.7, 1.4), and the rainbow tree, from (2.52, 2.24) to (3.9, 2.3) (place
+    `tree` with it). Both are off the line from the camera to her at the rainbow, where they stood blurred in front of her.
 - **New places** for the place shots: `wood`, `beds`, `slide`.
 
-Not changed: the jetty's end and the boat, the rainbow, the round place and the gumball machine, the rainbow tree, the
-mushrooms, the memory and xylophone houses, the drums, the parrot, the candy floss lady, the alpacas, the palette, the
+Not changed: the jetty's end and the boat, the rainbow, the round place, the mushrooms, the memory and xylophone houses, the drums, the parrot, the candy floss lady, the alpacas, the palette, the
 maypole, the pond, the flamingos, the gummy bear, the cake, the stair and the slide, the cameras.
 
 Still to judge:

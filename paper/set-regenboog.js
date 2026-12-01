@@ -50,7 +50,8 @@ const H_GRASS = 0,
 const PERCH = [-13.9, 2.3, 1.25],
   DRUMS = [-15.9, 2.1]; // (the parrot's perch, and its stone with the drums round it, by the jetty south of the path: parrotoar.js; a step and a half further in from the jetty, Oscar 2026-12-01: "the drums are also kinda close to the jetty")
 const MONKEY = [8.5, -4.5];
-const GUMMY = [9.6, 9.3]; // (the giant gummy bear and his lemonade: further in from the shore, Oscar 2026-12-01: "too close to the edge and the yellow patch is partly floating")
+const GUMMY = [9.6, 9.3];
+const GUM = [1.7, 1.4]; // (the gumball machine) // (the giant gummy bear and his lemonade: further in from the shore, Oscar 2026-12-01: "too close to the edge and the yellow patch is partly floating")
 const COL = { plank: '#c9a878', post: '#8d6a48', path: '#f6ead8', pond: '#e88fb4', hole: '#6f5a48' }; // (the flamingos' pond a deeper raspberry: in the old pale pink it hardly showed on the pink ground)
 
 /** a painter's palette lying on the lawn, in the set's measure: an oval with a bite out of its east end */
@@ -346,8 +347,8 @@ export default {
     // east, to the stamp house's door, the monkey on his lollipop beside it
     candyWay(
       [
-        [1.9, 0.6],
-        [4.8, -0.2],
+        [2.1, 0.3],
+        [4.8, -0.3],
         [7.9, -1.1],
         [10.1, -2.4],
         [10.8, -3.3]
@@ -375,6 +376,32 @@ export default {
       0,
       0.85
     );
+    // side ways that end at something to find in the candy wood: from the main way past the candy floss lady to the alpacas'
+    // meadow, and from the rabbit's clearing on to the maypole
+    candyWay(
+      [
+        [-12.3, 0.95],
+        [-12.7, 2.6],
+        [-12.5, 4.2],
+        [-12.6, 5.4]
+      ],
+      638,
+      0.7,
+      0,
+      0.75
+    );
+    candyWay(
+      [
+        [3.0, 8.6],
+        [2.3, 9.9],
+        [1.2, 10.9],
+        [0.6, 11.3]
+      ],
+      639,
+      0,
+      0,
+      0.75
+    );
 
     laid.push([
       [HILLBOX[0], HILLBOX[1]],
@@ -388,7 +415,9 @@ export default {
       // the pompom flowers and the candy-floss trees: cut-paper cards that turn to the camera; a pompom can be picked (cardfield.js)
       flora = cardField(S, { pompom: POMPOM, floss: FLOSS, lolly: LOLLY, cane: CANE, cloud: CLOUD }, bunch);
     S.shared.rainbow = bow; // (the voyage throws her onto its top: voyage.js, boat.js)
-    const fruitTree = rainbowTree(S, 2.52, H_GRASS, 2.24); // the rainbow tree, in the island's open middle: a rainbow fruit to give away (wonders.js; she no longer grows from it)
+    // the rainbow tree, by the round place in the island's open middle: a rainbow fruit to give away (wonders.js; she no longer
+    // grows from it). East of the place, off the line from the camera to her at the rainbow
+    const fruitTree = rainbowTree(S, 3.9, H_GRASS, 2.3);
     // the painting corner (Oscar, 2026-12-01: "the paper could be moved down. the paint patches could be in some heightened
     // part ... it feels kinda flat ... maybe more arranged like a painters palette around the paper"): a big wooden palette a
     // step up from the lawn, the sheet of paper on it, the three paints in a curve round the sheet's west end, the water by
@@ -614,8 +643,146 @@ export default {
       roughness: 0.9,
       side: THREE.DoubleSide
     });
+    /* ---------------- the candy wood ---------------- */
+    // (Oscar, on the forest: "there's a lot of empty space ... the idea is to discover things walking through the trees"): the
+    // island is a wood of candy-floss trees, lollies and canes in thick stands, each stand of one kind, and the ways wind
+    // through it. Open ground only at the round place, the jetty's landing, the pond and the clearings where the things are:
+    // she comes upon them. A tree between the camera and her is taken away while it stands there (below, in step)
+    const PLACES = {
+      hill: [HILL[0] + 1.9, HILL[1] + 2.6],
+      hilltop: [HILL[0] - 0.5, HILL[1]],
+      start: [BR.x1 + 1.2, 0],
+      middle: [-0.28, 1.68],
+      drums: [DRUMS[0] - 1.6, DRUMS[1] + 1.4],
+      tree: [3.9, 4.2],
+      bow: [-0.14, -3.08],
+      paint: [-8.9, 7.0],
+      pond: [7.28, 5.04],
+      shrooms: [-7.84, -1.68],
+      rabbit: [4.76, 8.26],
+      west: [BR.x0 + 2, 0],
+      memory: [-16.2, -2.8],
+      candyfloss: [-10.1, 3.9],
+      alpacas: [-12.5, 5.2],
+      children: [1.2, 10.6],
+      monkey: [7.4, -2.9],
+      stamps: [10.8, -2.8],
+      xylophone: [7.8, -8.4],
+      // (for the place shots: the floss wood, the beds behind the rainbow, the slide's end)
+      wood: [-7.0, -6.8],
+      beds: [-2.0, -6.3],
+      slide: [13.2, 7.6]
+    };
+    // the clearings [x, z, rx, rz]
+    const CLEARINGS = [
+      [MID[0], MID[1], 3.6, 2.9], // the round place
+      [-19.5, 0, 2.4, 2.0], // the jetty's landing
+      [DRUMS[0] - 0.3, DRUMS[1] + 1.6, 3.3, 2.6], // the parrot's drums and her mat
+      [-11.0, 3.0, 1.9, 1.5], // the candy floss lady
+      [-12.6, 7.8, 3.2, 2.4], // the alpacas' meadow
+      [-10.0, -3.2, 2.8, 2.2], // the mushrooms
+      [-3.2, 6.9, 6.3, 4.1], // the palette
+      [-1.2, 12.3, 2.9, 2.3], // the maypole
+      [4.3, 7.4, 2.5, 1.7], // the rabbit's holes
+      [9.24, 3.64, 3.6, 2.8], // the flamingos' pond
+      [10.0, 9.6, 3.6, 2.4], // the gummy bear's lemonade
+      [0, -4.6, 5.6, 3.0], // the rainbow
+      [3.9, 2.3, 1.4, 1.2], // the rainbow tree
+      [MONKEY[0], MONKEY[1], 1.3, 1.2] // the monkey's lollipop
+    ];
+    const BOXES = [
+      HILLBOX,
+      ...HOUSES.map(([, hx, hz]) => [hx - 2.0, hz - 1.6, hx + 2.0, hz + 2.6]),
+      [J0 - 1, -1.2, -18, 1.2]
+    ];
+    // the stands: each spot of the wood belongs to the nearest stand's middle [x, z, kind, colour]
+    const STANDS = [
+      [-16.5, 8.6, 'floss', 0],
+      [-7.5, 11.0, 'lolly', 0],
+      [-17.5, -2.5, 'floss', 4],
+      [-6.5, -1.2, 'floss', 3],
+      [-6.0, 2.6, 'cane', 0],
+      [3.4, 12.0, 'floss', 2],
+      [6.4, 10.4, 'lolly', 1],
+      [14.8, 10.0, 'cane', 0],
+      [5.2, 1.6, 'floss', 5],
+      [6.0, -3.6, 'lolly', 2],
+      [4.8, -8.2, 'floss', 1],
+      [-11.0, -6.2, 'floss', 5],
+      [16.8, -5.0, 'floss', 0],
+      [12.4, -6.0, 'cane', 0]
+    ];
+    const keepClear = (x, z) =>
+      !inPoly(GRASS, x, z) ||
+      edgeDist(GRASS, x, z) < 0.8 ||
+      CLEARINGS.some(([cx, cz, rx, rz]) => ((x - cx) / rx) ** 2 + ((z - cz) / rz) ** 2 < 1) ||
+      BOXES.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) ||
+      Object.values(PLACES).some(([px, pz]) => Math.hypot(px - x, pz - z) < 1.3) ||
+      laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.6) ||
+      S.solids.some(q => Math.hypot(q.x - x, q.z - z) < 0.9);
+    const wood = [];
+    {
+      const R3 = rng(677),
+        GAP = 1.3;
+      for (let row = 0, z = -14.4; z < 14.4; z += GAP * 0.87, row++)
+        for (let x = -20.8 + (row % 2) * GAP * 0.5; x < 20.8; x += GAP) {
+          const px = x + (R3() - 0.5) * 0.85,
+            pz = z + (R3() - 0.5) * 0.7,
+            roll = R3();
+          if (keepClear(px, pz)) continue;
+          let st = STANDS[0],
+            bd = 1e9;
+          for (const q of STANDS) {
+            const d = Math.hypot(q[0] - px, q[1] - pz);
+            if (d < bd) [bd, st] = [d, q];
+          }
+          const [, , kind, v] = st,
+            y = groundAt(px, pz),
+            c =
+              kind === 'floss'
+                ? flora.add('floss', px, y, pz, { v, scale: 0.85 + roll * 0.35 })
+                : kind === 'lolly'
+                  ? flora.add('lolly', px, y, pz, {
+                      v: (v + Math.floor(roll * 4)) % 4,
+                      scale: 0.8 + roll * 0.3,
+                      flip: false
+                    })
+                  : flora.add('cane', px, y, pz, { flip: roll > 0.5, scale: 0.85 + roll * 0.25 });
+          wood.push(c);
+          S.solid({ x: px, z: pz, r: 0.14 });
+        }
+    }
+    // (every tall card, the hand-planted ones too, is taken away while it stands between the camera and her)
+    const tall = () => flora.cards.filter(c => c.kind === 'floss' || c.kind === 'lolly' || c.kind === 'cane');
     const grass = meadow(S, 0, () => null, 662, 0, undefined, bunch);
     flora.build();
+    const tallCards = tall();
+    // a tall card hides while the line from the camera to her (or to what a film looks at) passes through it below its top,
+    // and comes back when it no longer does: the same rule as paper.js hideTreesInFront for the forest's trees
+    const clearInFront = () => {
+      const [cx, cz, cy] = S.camAt(),
+        g = S.girl,
+        gy = (g.y || 0) + (g.lift || 0) + 0.5,
+        hx = g.x - cx,
+        hz = g.z - cz,
+        L = Math.hypot(hx, hz) || 1,
+        ux = hx / L,
+        uz = hz / L;
+      for (const c of tallCards) {
+        const tx = c.x + mx - cx,
+          tz = c.z + mz - cz,
+          a = tx * ux + tz * uz;
+        let hide = false;
+        if (a > -0.6 && a < L - 0.45 && Math.abs(tx * uz - tz * ux) < c.hw + 0.4) {
+          const rayY = cy + ((gy - cy) * Math.max(0, a)) / L;
+          hide = rayY < c.y + c.H * 1.05 + 0.3;
+        }
+        if (hide !== !!c.hid) {
+          c.hid = hide;
+          flora.show(c, !hide);
+        }
+      }
+    };
     // the giant lollipop the monkey sits on, on the lawn west of the stamp house (it stood south-west of the cake, where the
     // slide hid him and her from the camera)
     const monkeyPole = new THREE.Group();
@@ -638,7 +805,9 @@ export default {
     }
     folk.aapje = monkey(S, MONKEY[0], MONKEY[1] + 0.1, H_GRASS + 2.62);
 
-    const gumMachine = gumballs(S, 0.85, H_GRASS, 0.1); // the gumball machine on the round place in the middle (Oscar: it felt empty): off the line to the rainbow, the gumballs roll out over the place (gumball.js)
+    // the gumball machine on the round place in the middle (Oscar: it felt empty), on its east side, off the line from the
+    // camera to her at the rainbow; the gumballs roll out south-west over the place (gumball.js)
+    const gumMachine = gumballs(S, GUM[0], H_GRASS, GUM[1]);
     const gummy = gummyBear(S, GUMMY[0], H_GRASS, GUMMY[1]); // (between the pond's place and the children's: straight south of the pond it stood between the camera and her there)
     hill.screens(root.children, [[monkeyPole, folk.aapje.f]]); // (what may stand in the way of the camera that goes round the cake with her)
     const mamaFilm = mamaFlies(S, () => true, hill); // the first time on the risen island: mama flies over to the castle's tower, and the baby wants to fly too (mamafly.js)   // the giant gummy bear in his pond of lemonade, in the south-east (gummy.js); (not straight south of the painting corner: from the camera he stood in front of it)
@@ -682,6 +851,7 @@ export default {
           }
         }
         if (!risen && rising < 0) return;
+        clearInFront();
         gummy.step(e);
         hill.step(e);
         mamaFilm.step(e);
@@ -729,7 +899,8 @@ export default {
           ly: 0.6,
           fy: 1,
           dof: 0.4,
-          range: 4
+          range: 4,
+          clearView: true
         },
         {
           name: 'brug-regenboog',
@@ -739,7 +910,8 @@ export default {
           rise: 0.42,
           dof: 0.7,
           range: 2.2,
-          play: false
+          play: false,
+          clearView: true
         },
         {
           name: 'trommels',
@@ -755,7 +927,8 @@ export default {
           riseTall: 0.5,
           min: 4,
           dof: 0.6,
-          range: 2.4
+          range: 2.4,
+          clearView: true
         }, // by the drums: close, so the parrot and its oar read, and from higher up, so she on her mat in front does not hide the drums
         // on the palette: from high up and nearly still, so the sheet she paints on reads whole (Oscar, 2026-12-01: "the normal
         // camera angle is kinda shitty for this"). It leans only a little after her, so her prints do not slide about
@@ -772,10 +945,11 @@ export default {
           riseTall: 1.15,
           dof: 0.25,
           range: 4,
-          min: 4
+          min: 4,
+          clearView: true
         },
-        { name: 'boog', zone: [-6.72, -7.56, 6.72, -1.68], span: 17, tall: 10, rise: 0.3 }, // by the rainbow: far enough back to see the whole arch
-        { name: 'regenboog', span: 15, tall: 8.5, rise: 0.32 }
+        { name: 'boog', zone: [-6.72, -7.56, 6.72, -1.68], span: 17, tall: 10, rise: 0.3, clearView: true }, // by the rainbow: far enough back to see the whole arch
+        { name: 'regenboog', span: 15, tall: 8.5, rise: 0.32, clearView: true }
       ],
       spots: {
         snoeppot: gummy.spots.snoeppot,
@@ -784,31 +958,7 @@ export default {
         regenboog: [2.55, 2.55, -5.04],
         paddenstoel: [-10.08, 0.6, -2.1]
       },
-      places: {
-        hill: [HILL[0] + 1.9, HILL[1] + 2.6],
-        hilltop: [HILL[0] - 0.5, HILL[1]],
-        start: [BR.x1 + 1.2, 0],
-        middle: [-0.28, 1.68],
-        drums: [DRUMS[0] - 1.6, DRUMS[1] + 1.4],
-        tree: [2.52, 4.2],
-        bow: [-0.14, -3.08],
-        paint: [-8.9, 7.0],
-        pond: [7.28, 5.04],
-        shrooms: [-7.84, -1.68],
-        rabbit: [4.76, 8.26],
-        west: [BR.x0 + 2, 0],
-        memory: [-16.2, -2.8],
-        candyfloss: [-10.1, 3.9],
-        alpacas: [-12.5, 5.2],
-        children: [1.2, 10.6],
-        monkey: [7.4, -2.9],
-        stamps: [10.8, -2.8],
-        xylophone: [7.8, -8.4],
-        // (for the place shots: the floss wood, the beds behind the rainbow, the slide's end)
-        wood: [-7.0, -6.8],
-        beds: [-2.0, -6.3],
-        slide: [13.2, 7.6]
-      }
+      places: PLACES
     };
   }
 };
