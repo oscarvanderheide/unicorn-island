@@ -6571,6 +6571,7 @@ window.__p = {
       pose: girl.poseOf(girl.frame),
       eyes: girl.eyes,
       warm: warm.length,
+      later: LATER.length,
       balloon: balloon.g.visible ? balloon.pos.toArray() : null,
       hand: girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).hand).toArray(),
       y: girl.y

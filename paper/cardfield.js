@@ -11,7 +11,7 @@
 //   pick   a tap on it: she walks over and has it in her hand (the island's bouquet); it grows back after a while
 //   hold   the drawing she holds when she has picked one ({ w, h, size, draw(g, v) }; default: the card's own drawing)
 //   res    drawing pixels per unit (default 1)
-import { THREE, paperBump, PAPER, lazyTex } from './kit.js';
+import { THREE, paperBump, PAPER, lazyTex, LATER } from './kit.js';
 import { cutout } from './cut.js';
 
 /** the island's plants as one piece. `kinds`: name -> kind; `bunch`: the island's bouquet (props.js), for picking (or a
@@ -83,12 +83,18 @@ export function cardField(S, kinds, bunch = null) {
         q.v0 = 1 - (q.py + q.h) / AH;
         q.v1 = 1 - q.py / AH;
       }
+      // (each drawing is its own job ahead of the sheet's, so no one frame draws a whole sheet of them)
+      for (const q of list) {
+        q.cv = null;
+        q.get = () => q.cv || (q.cv = q.make());
+        LATER.push(q.get);
+      }
       const map = lazyTex(() => {
         const sheet = document.createElement('canvas');
         sheet.width = AW;
         sheet.height = AH;
         const sg = sheet.getContext('2d');
-        for (const q of list) sg.drawImage(q.make(), q.px, q.py);
+        for (const q of list) sg.drawImage(q.get(), q.px, q.py);
         return sheet;
       });
       // (read back only when a tap first needs it: a read waits for every drawing queued on the graphics chip, 2026-12-02)

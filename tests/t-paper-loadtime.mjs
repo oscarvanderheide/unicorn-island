@@ -35,5 +35,16 @@ export default async function (t) {
       const k = (f.functionName || '(anon)') + ' ' + u + ':' + f.lineNumber; self.set(k, (self.get(k) || 0) + ms); byUrl.set(u, (byUrl.get(u) || 0) + ms); }
     const top = m => [...m].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => v.toFixed(0).padStart(6) + '  ' + k).join('\n');
     console.log('--- self time by file ---\n' + top(byUrl) + '\n--- self time by function ---\n' + top(self));
+    // and the time spent inside each function, its callees included (each sample counted once per function)
+    const parent = new Map(), byId = new Map(p.nodes.map(nd => [nd.id, nd])), incl = new Map();
+    for (const nd of p.nodes) for (const c of nd.children || []) parent.set(c, nd.id);
+    for (const [id, ms] of dt) {
+      const seen = new Set();
+      for (let n = id; n !== undefined; n = parent.get(n)) {
+        const f = byId.get(n).callFrame, k = (f.functionName || '(anon)') + ' ' + f.url.split('/').pop() + ':' + f.lineNumber;
+        if (!seen.has(k)) { seen.add(k); incl.set(k, (incl.get(k) || 0) + ms); }
+      }
+    }
+    console.log('--- time inside, callees included ---\n' + [...incl].filter(([k]) => /paper\/|\.js/.test(k) && !/three/.test(k)).sort((a, b) => b[1] - a[1]).slice(0, +process.env.TOP || 40).map(([k, v]) => v.toFixed(0).padStart(6) + '  ' + k).join('\n'));
   }
 }

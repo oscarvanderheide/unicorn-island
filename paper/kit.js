@@ -315,6 +315,9 @@ export function edgeDist(p, x, z) {
       az = a[1],
       dx = b[0] - ax,
       dz = b[1] - az;
+    // (a corner given twice made the old way of reckoning answer NaN for the whole outline, and the snow island's north-west
+    // bank has one: its planting was laid out with that answer, so it stays)
+    if (dx === 0 && dz === 0) return NaN;
     let t = ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz);
     t = t > 0 ? (t < 1 ? t : 1) : 0;
     const ex = ax + dx * t - x,
