@@ -593,6 +593,11 @@ to enter land or depart to see with the unicorn".
   the candy island is only for coming in: setting out, the usual shot, so left is west and the rings are ahead (it looked
   from the south-west, and left sent the boat north-west off the screen's edge).
 - **A new story round** (paper.js goHome) puts the boat back at the beach and the island back under the sea, to rise under her once more.
+- **The palette's own shot and the maypole** (Oscar, 2026-12-01: "the normal camera angle is kinda shitty for this"; "the two
+  kids with curly hair running in circles ... they arent running around anything"): on the painting palette the camera
+  glides up high and nearly still (shot `palet`), so the whole sheet and her prints read; it glides back down when she steps
+  off. The two children dance round a candy-striped maypole south of the palette (candy.js children), each holding a ribbon
+  from its top; two more ribbons hang loose and sway. A tap on the pole or on them and they jump. (The maypole is Claude's idea.)
 
 ## Every island its own (Oscar, 2026-11-27)
 

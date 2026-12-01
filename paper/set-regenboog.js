@@ -302,8 +302,8 @@ export default {
         'alpaca2'
       ),
       // (on the open lawn south of the painting corner, Oscar 2026-12-01: by the cake "the two children ... just walk through the
-      // slide. move them elsewhere. its too busy there now")
-      kinderen: children(S, -1.5, 11.3, 1.6, 0.9)
+      // slide. move them elsewhere. its too busy there now"; and they ran round nothing: now round a maypole, a ribbon each)
+      kinderen: children(S, -1.2, 12.4, 1.35)
     };
     const benches = [],
       lamps = [],
@@ -324,7 +324,7 @@ export default {
       HILLBOX,
       [-16, 5, -9.5, 10.5],
       [10.4, 5.6, 15.4, 9.6], // (where the children played, by the cake's slide: kept calm)
-      [-3.8, 9.9, 0.8, 12.8], // (the children's lawn)
+      [-3.2, 10.4, 0.8, 14], // (the children's lawn, round their maypole: south of the palette, out of its high shot)
       [-13.4, 1.6, -8.6, 4.6],
       [DRUMS[0] - 3.4, DRUMS[1] - 1.2, DRUMS[0] + 2.6, DRUMS[1] + 3.6], // (the drums, her mat and the parrot's perch)
       [10.8, -2.2, 13.6, 0.8],
@@ -722,6 +722,23 @@ export default {
           dof: 0.6,
           range: 2.4
         }, // by the drums: close, so the parrot and its oar read, and from higher up, so she on her mat in front does not hide the drums
+        // on the palette: from high up and nearly still, so the sheet she paints on reads whole (Oscar, 2026-12-01: "the normal
+        // camera angle is kinda shitty for this"). It leans only a little after her, so her prints do not slide about
+        {
+          name: 'palet',
+          zone: [-8.3, 4.1, 1.7, 9.7],
+          ax: -3.0,
+          az: 6.9,
+          fx: 0.3,
+          fz: 0.25,
+          span: 13,
+          tall: 9,
+          rise: 0.95,
+          riseTall: 1.15,
+          dof: 0.25,
+          range: 4,
+          min: 4
+        },
         { name: 'boog', zone: [-6.72, -7.56, 6.72, -1.68], span: 17, tall: 10, rise: 0.3 }, // by the rainbow: far enough back to see the whole arch
         { name: 'regenboog', span: 15, tall: 8.5, rise: 0.32 }
       ],

@@ -3,7 +3,7 @@
 //   the candy floss lady   at her cart: a tap and she spins her a candy floss (beach2.js vendor)
 //   the alpacas            two fluffy alpacas strolling about their corner. A tap: a happy hop and a hum, and it trots after her a little way
 //   the monkey             sitting on top of a giant lollipop. A tap: it claps; again: it hangs by one arm and swings; again: it waves
-//   the children           two children of the island playing tag round and round. When she comes near they cheer; a tap and they jump
+//   the children           two children of the island dancing round a maypole, a ribbon each. When she comes near they cheer; a tap and they jump
 import { CARDS3 } from './cards3.js';
 import { vendor } from './beach2.js';
 
@@ -111,17 +111,95 @@ export function monkey(S, x, z, y) {
   };
 }
 
-/** two children playing tag round an oval about (`cx`, `cz`) */
-export function children(S, cx, cz, rx = 2.2, rz = 1.3) {
-  const { girl, sfx } = S,
+/** a striped candy pole, top up, for the maypole: cream with a pink spiral, like the island's canes */
+function poleTex(THREE) {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fbf5ea';
+  g.fillRect(0, 0, 128, 128);
+  g.fillStyle = '#f4a6c4';
+  for (let y = -128; y < 256; y += 32) {
+    g.beginPath();
+    g.moveTo(0, y);
+    g.lineTo(128, y + 24);
+    g.lineTo(128, y + 38);
+    g.lineTo(0, y + 14);
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(1, 4);
+  return t;
+}
+
+/** two children dancing round a maypole at (`cx`, `cz`), each holding a ribbon from its top (Oscar, 2026-12-01: "the two kids
+ *  with curly hair running in circles ... they arent running around anything"). When she comes near they cheer; a tap on
+ *  them or on the pole and they jump. Two more ribbons hang loose from the top and sway */
+export function children(S, cx, cz, r = 1.35) {
+  const { girl, sfx, THREE, root } = S,
     [ox, oz] = S.at([cx, cz]),
+    [bx, bz] = S.at([0, 0]),
+    TOP = 2.05,
+    HAND = 0.5,
     kids = [0, 1].map(i => {
       const f = S.figure('kind' + (i ? '2' : ''), CARDS3.kind);
       if (i) f.g.scale.setScalar(0.9);
-      return { f, a: i * 2.6, jump: 0 };
+      return { f, a: i * Math.PI, jump: 0 };
     });
+  // the pole: a striped stick on a round cream foot, a pink pompom on top with a little lilac collar the ribbons hang from
+  const pole = new THREE.Group();
+  pole.position.set(cx, 0, cz);
+  root.add(pole);
+  const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, ...o });
+  const stick = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.055, 0.07, TOP, 12),
+    mat('#ffffff', { map: poleTex(THREE) })
+  );
+  stick.position.y = TOP / 2;
+  stick.castShadow = true;
+  pole.add(stick);
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.12, 20), mat('#f4ecdc'));
+  foot.position.y = 0.06;
+  foot.castShadow = foot.receiveShadow = true;
+  pole.add(foot);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.08, 16), mat('#bba6ea'));
+  collar.position.y = TOP - 0.02;
+  collar.castShadow = true;
+  pole.add(collar);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), mat('#f4a6c4'));
+  ball.position.y = TOP + 0.13;
+  ball.castShadow = true;
+  pole.add(ball);
+  S.solid({ x: cx, z: cz, r: 0.3 });
+  // the ribbons: thin paper strips from the collar, stretched to where each one ends every frame
+  const strips = new THREE.Group();
+  strips.userData.live = true;
+  root.add(strips);
+  const UP = new THREE.Vector3(0, 1, 0),
+    geo = new THREE.CylinderGeometry(0.022, 0.022, 1, 6).translate(0, 0.5, 0),
+    ribbons = ['#e98f8f', '#9ed9cf', '#f2d86b', '#bba6ea'].map(c => {
+      const m = new THREE.Mesh(geo, mat(c));
+      m.castShadow = true;
+      strips.add(m);
+      return m;
+    });
+  const from = new THREE.Vector3(),
+    to = new THREE.Vector3(),
+    dir = new THREE.Vector3();
+  const stretch = (m, ang, x, y, z) => {
+    from.set(cx + Math.cos(ang) * 0.12, TOP - 0.04, cz + Math.sin(ang) * 0.12);
+    to.set(x, y, z);
+    dir.subVectors(to, from);
+    const L = dir.length();
+    m.position.copy(from);
+    m.quaternion.setFromUnitVectors(UP, dir.divideScalar(L || 1));
+    m.scale.set(1, L, 1);
+  };
   let cheers = 0,
-    near = false;
+    near = false,
+    t = 0;
   const cheer = () => {
     cheers++;
     sfx.hello();
@@ -129,29 +207,47 @@ export function children(S, cx, cz, rx = 2.2, rz = 1.3) {
       k.jump = 1.2;
       k.f.hopV = 3;
     }
-    S.confetti(ox, 1.4, oz, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 14, S.starGeo, 2.2);
+    S.confetti(ox, 2.2, oz, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 14, S.starGeo, 2.2);
   };
+  S.tap(pole, cheer, 'meiboom');
   for (const k of kids) {
     k.f.onTap = cheer;
     k.f.act = tick => k.f.setFrame(k.jump > 0 ? 3 : 1 + (Math.floor(tick / 3) % 2));
   }
+  const place = k => {
+    k.f.x = ox + Math.cos(k.a) * r;
+    k.f.z = oz + Math.sin(k.a) * r;
+  };
+  for (const k of kids) place(k);
   return {
     kids: kids.map(k => k.f),
+    pole,
     state: () => ({ cheers, at: kids.map(k => [k.f.x, k.f.z]) }),
     step({ dt }) {
-      const close = Math.hypot(girl.x - ox, girl.z - oz) < rx + 2;
+      t += dt;
+      const close = Math.hypot(girl.x - ox, girl.z - oz) < r + 2;
       if (close && !near) cheer();
       near = close;
-      for (const k of kids) {
+      kids.forEach((k, i) => {
         k.jump = Math.max(0, k.jump - dt);
-        if (k.jump > 0) continue;
-        k.a += dt * 0.9;
-        const x = ox + Math.cos(k.a) * rx,
-          z = oz + Math.sin(k.a) * rz;
-        k.f.face = -Math.sin(k.a) >= 0 ? 1 : -1;
-        k.f.x = x;
-        k.f.z = z;
-        k.f.walking = true;
+        if (k.jump <= 0) {
+          k.a += dt * 0.9;
+          place(k);
+          // (going round the pole: west of it they run towards the camera, east of it away; she faces the way she runs)
+          k.f.face = -Math.sin(k.a) >= 0 ? 1 : -1;
+          k.f.walking = true;
+        }
+        // her ribbon ends in her hand, on the pole's side of her
+        const hx = k.f.x - Math.cos(k.a) * 0.14 - bx,
+          hz = k.f.z - Math.sin(k.a) * 0.14 - bz,
+          hy = (k.f.y || 0) + HAND * (i ? 0.9 : 1);
+        stretch(ribbons[i], k.a, hx, hy, hz);
+      });
+      // the two loose ones hang down the pole, swaying a little
+      for (const j of [2, 3]) {
+        const a = j * 1.9 + Math.sin(t * 1.3 + j) * 0.3,
+          out = 0.2 + Math.sin(t * 1.7 + j * 2) * 0.05;
+        stretch(ribbons[j], a, cx + Math.cos(a) * out, 0.22 + j * 0.08, cz + Math.sin(a) * out);
       }
     }
   };
