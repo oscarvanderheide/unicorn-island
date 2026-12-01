@@ -2,14 +2,15 @@
 // should be able to pluck them like other flowers. im also thinking i want the trees paper style"; "same in candy island
 // and castle"). A plant is a flat cut-paper card on a white backing card, drawn with cut.js like the figures, and it turns to
 // the camera as they do. An island's plants of every kind are one piece (one draw): the cards' drawings sit side by side on
-// one sheet, and every frame each card is turned to the camera and sways a little in the air.
+// one sheet, and each card is turned to the camera. They stand still: no wind (Oscar, 2026-12-01: the flowers waving in
+// the wind were "annoying and disturbing").
 //
-// A kind of plant: { w, h, size, n, draw(g, v), pick, hold, sway, res }
+// A kind of plant: { w, h, size, n, draw(g, v), pick, hold, res }
 //   w, h   the drawing's size in drawing units; size: how tall the card stands in the world (steps)
 //   n      how many drawings (variants) it has; draw(g, v) draws variant v (deterministic: no randomness inside)
 //   pick   a tap on it: she walks over and has it in her hand (the island's bouquet); it grows back after a while
 //   hold   the drawing she holds when she has picked one ({ w, h, size, draw(g, v) }; default: the card's own drawing)
-//   sway   how much its top moves in the air (part of its height; default .03); res: drawing pixels per unit (default 1)
+//   res    drawing pixels per unit (default 1)
 import { THREE, paperBump, PAPER } from './kit.js';
 import { cutout } from './cut.js';
 
@@ -36,7 +37,6 @@ export function cardField(S, kinds, bunch = null) {
         flip: o.flip ?? Math.sin(x * 3.1 + z * 7.7) > 0,
         pick: !!K.pick && o.pick !== false,
         onPick: o.onPick || null,
-        ph: (x * 1.7 + z * 2.3) % 6.283,
         gone: false,
         back: 0
       };
@@ -108,7 +108,6 @@ export function cardField(S, kinds, bunch = null) {
           q = cells.get(c.kind + '|' + c.v);
         c.H = K.size * c.s;
         c.hw = (c.H * K.w) / K.h / 2;
-        c.sw = K.sway ?? 0.03;
         const [a, b] = c.flip ? [q.u1, q.u0] : [q.u0, q.u1];
         uv.set([a, q.v0, b, q.v0, b, q.v1, a, q.v1], i * 8);
         idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
@@ -129,7 +128,7 @@ export function cardField(S, kinds, bunch = null) {
       mesh.userData.live = true;
       mesh.frustumCulled = false;
       S.root.add(mesh);
-      lay(0, true);
+      lay();
       // the piece's bounds, from where the cards stand (not where a picked one is put away)
       {
         const b = new THREE.Box3();
@@ -198,6 +197,7 @@ export function cardField(S, kinds, bunch = null) {
     /** a card shown or put away (picked) */
     show(c, on) {
       c.gone = !on;
+      moved = true;
     },
     /** a card shows another of its kind's drawings (a dandelion clock blown bare) */
     cell(c, v) {
@@ -225,14 +225,14 @@ export function cardField(S, kinds, bunch = null) {
         first: f ? [f.x + origin[0], f.z + origin[1]] : null
       };
     },
-    step({ dt, tick }) {
+    step({ dt }) {
       if (!mesh) return;
       for (const c of cards)
         if (c.back > 0) {
           c.back -= dt;
           if (c.back <= 0) me.show(c, true);
         }
-      if (S.root.visible) lay(tick || 0);
+      if (S.root.visible) lay();
     }
   };
   const nearHer = () => {
@@ -248,10 +248,18 @@ export function cardField(S, kinds, bunch = null) {
     return best;
   };
   let sheetCells = new Map(); // (the drawings' places on the sheet, for cell())
-  // every card turned to the camera (as a figure turns: a little less than all the way), its top moving in the air
-  function lay(tick) {
-    const [cx, cz] = S.camAt(),
-      P = mesh.geometry.attributes.position.array,
+  // every card turned to the camera (as a figure turns: a little less than all the way); only when the camera has moved or
+  // a card was picked or grew back
+  let moved = true,
+    lastX = NaN,
+    lastZ = NaN;
+  function lay() {
+    const [cx, cz] = S.camAt();
+    if (!moved && Math.abs(cx - lastX) < 1e-4 && Math.abs(cz - lastZ) < 1e-4) return;
+    moved = false;
+    lastX = cx;
+    lastZ = cz;
+    const P = mesh.geometry.attributes.position.array,
       N = mesh.geometry.attributes.normal.array;
     for (let i = 0; i < cards.length; i++) {
       const c = cards[i],
@@ -259,9 +267,6 @@ export function cardField(S, kinds, bunch = null) {
         rx = Math.cos(a) * c.hw,
         rz = -Math.sin(a) * c.hw,
         y = c.gone ? -60 : c.y,
-        lean = Math.sin(tick * 1.3 + c.ph) * c.sw * c.H,
-        lx = Math.cos(a) * lean,
-        lz = -Math.sin(a) * lean,
         k = i * 12;
       P[k] = c.x - rx;
       P[k + 1] = y;
@@ -269,12 +274,12 @@ export function cardField(S, kinds, bunch = null) {
       P[k + 3] = c.x + rx;
       P[k + 4] = y;
       P[k + 5] = c.z + rz;
-      P[k + 6] = c.x + rx + lx;
+      P[k + 6] = c.x + rx;
       P[k + 7] = y + c.H;
-      P[k + 8] = c.z + rz + lz;
-      P[k + 9] = c.x - rx + lx;
+      P[k + 8] = c.z + rz;
+      P[k + 9] = c.x - rx;
       P[k + 10] = y + c.H;
-      P[k + 11] = c.z - rz + lz;
+      P[k + 11] = c.z - rz;
       const nx = Math.sin(a),
         nz = Math.cos(a);
       for (let j = 0; j < 4; j++) {

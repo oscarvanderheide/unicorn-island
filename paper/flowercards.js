@@ -158,7 +158,6 @@ export const WHEAT = {
   n: 3,
   pick: true,
   border: 3,
-  sway: 0.045,
   draw(g, v) {
     const R = rng(361 + v * 29),
       m = 3 + (v === 1 ? 1 : 0);
@@ -308,7 +307,6 @@ export const FLOSS = {
   h: 300,
   size: 2.0,
   n: 6,
-  sway: 0.008,
   draw(g, v) {
     const col = SWEETS[v % 6],
       R = rng(611 + v * 13);
@@ -409,7 +407,6 @@ export const CYPRESS = {
   h: 320,
   size: 2.7,
   n: 2,
-  sway: 0.006,
   draw(g, v) {
     const [a, b] = v ? ['#5f8665', '#76a07a'] : ['#6f9670', '#86ad86'];
     piece(g, '#8d6a48', C(45, 310, 45, 280, 6, 5), 0.5);
@@ -452,7 +449,6 @@ export const TOPIARY = {
   h: 205,
   size: 1.5,
   n: 3,
-  sway: 0,
   draw(g, v) {
     const GY = 195,
       G = '#6f9670',
