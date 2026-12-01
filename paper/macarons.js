@@ -18,6 +18,13 @@
 import { THREE, paper, slab, card, circlePts, whiteEdge, edgeMat } from './kit.js';
 import { along } from './witchfly.js';
 
+/** a geometry with a crisp edge between every two faces (folded card, not a smooth round thing) */
+const facet = geo => {
+  const g = geo.toNonIndexed();
+  g.computeVertexNormals();
+  return g;
+};
+
 const ease = k => k * k * (3 - 2 * k);
 const TIERS = [
   // (bottom to top: radius, height, the sponge, the frosting on top and dripping down, the berries on its ledge)
@@ -53,11 +60,11 @@ function candle(root, x, y, z, col) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   root.add(g);
-  const st = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.5, 10), paper(col));
+  const st = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.06, 0.06, 0.5, 6)), paper(col));
   st.position.y = 0.25;
   st.castShadow = true;
   g.add(st);
-  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.06, 10), paper('#fffaf2'));
+  const band = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.064, 0.064, 0.06, 6)), paper('#fffaf2'));
   band.position.y = 0.3;
   g.add(band);
   const fl = card(
@@ -192,7 +199,12 @@ export function macaronHill(S, cx, cz, y, o = {}) {
           continue;
         // (every other one a candle, in the tier's own colours)
         if (i % 2) {
-          ledgeC.push([0.36, t.ice === '#fffaf2' ? '#f4a6c4' : '#9ed9cf', [cx + Math.cos(a) * rr, t.y1 + 0.03, cz + Math.sin(a) * rr], Math.PI / 2 - a]);
+          ledgeC.push([
+            0.36,
+            t.ice === '#fffaf2' ? '#f4a6c4' : '#9ed9cf',
+            [cx + Math.cos(a) * rr, t.y1 + 0.03, cz + Math.sin(a) * rr],
+            Math.PI / 2 - a
+          ]);
           continue;
         }
         // (cut from card like everything else, Oscar: "the decorations on the sides of the layers of the cake should be
@@ -361,7 +373,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
       seg.add(r);
     }
     if (i % 9 === 0 && p[1] > y + 0.4 && Math.hypot(p[0] - cx, p[2] - cz) > 3.6) {
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, p[1] - y, 8), paper('#e9636f'));
+      const leg = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.06, 0.06, p[1] - y, 6)), paper('#e9636f'));
       leg.position.set(p[0], y + (p[1] - y) / 2, p[2]);
       leg.castShadow = true;
       root.add(leg);

@@ -35,6 +35,14 @@ import { macaronHill } from './macarons.js';
 import { findSpots, inOval, plantAt, sprinkle } from './flora.js';
 import { cardField } from './cardfield.js';
 import { POMPOM, FLOSS } from './flowercards.js';
+import { LOLLY, CANE, CLOUD } from './sweetcards.js';
+
+/** a geometry with a crisp edge between every two faces (folded card, not a smooth round thing) */
+const facet = geo => {
+  const g = geo.toNonIndexed();
+  g.computeVertexNormals();
+  return g;
+};
 
 const H_GRASS = 0,
   DECK = -0.12,
@@ -84,7 +92,7 @@ export default {
       root.add(slab(rect(x, BR.z0 - 0.05, x + 0.28, BR.z1 + 0.05), DECK, 0.06, P('plank'), edgeMat));
     for (const x of [J0 + 0.15, JE - 0.35])
       for (const z of [BR.z0, BR.z1]) {
-        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), P('post'));
+        const m = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 6)), P('post'));
         m.castShadow = true;
         m.position.set(x, DECK - 0.6, z);
         root.add(m);
@@ -214,7 +222,7 @@ export default {
     const bow = rainbow(S, 0, H_GRASS, -5.04),
       bunch = bouquet(S),
       // the pompom flowers and the candy-floss trees: cut-paper cards that turn to the camera; a pompom can be picked (cardfield.js)
-      flora = cardField(S, { pompom: POMPOM, floss: FLOSS }, bunch);
+      flora = cardField(S, { pompom: POMPOM, floss: FLOSS, lolly: LOLLY, cane: CANE, cloud: CLOUD }, bunch);
     S.shared.rainbow = bow; // (the voyage throws her onto its top: voyage.js, boat.js)
     const fruitTree = rainbowTree(S, 2.52, H_GRASS, 2.24); // the rainbow tree, in the island's open middle: a rainbow fruit to give away (wonders.js; she no longer grows from it)
     // the painting corner (Oscar, 2026-12-01: "the paper could be moved down. the paint patches could be in some heightened
@@ -262,7 +270,7 @@ export default {
     for (const q of [live.flamingo, live.flamingo2]) q.f.floatY = q.f.y = H_GRASS + 0.02;
     // the parrot's perch, and the rabbit's holes
     {
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 1.25, 6), P('post'));
+      const p = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.035, 0.04, 1.25, 6)), P('post'));
       p.position.set(PERCH[0], 0.625, PERCH[1]);
       p.castShadow = true;
       root.add(p);
@@ -452,21 +460,30 @@ export default {
         sprinkle
       );
     }
-    // little clouds resting on the ground, and giant sweets: swirl lollipops and striped candy canes, in groups at the back and the sides
-    const sweetTex = (draw, w = 128, h = 128) => {
-      const c = document.createElement('canvas');
-      c.width = w;
-      c.height = h;
-      draw(c.getContext('2d'), w, h);
-      const t = new THREE.CanvasTexture(c);
-      t.colorSpace = THREE.SRGBColorSpace;
-      return t;
+    // little clouds resting on the ground, and giant sweets: swirl lollipops and striped candy canes, in groups at the back and
+    // the sides. Cut from paper (Oscar, 2026-12-01: "make everything but the world itself paper style"): cards in the island's
+    // plant piece (sweetcards.js), turned to the camera, costing no draw of their own
+    const lolly = (x, z, r, k) => {
+      flora.add('lolly', x, H_GRASS, z, { v: k % 4, scale: (1.3 + r * 1.85) / 2.05, flip: false });
+      S.solid({ x, z, r: 0.2 });
     };
-    const swirl = (a, b) =>
-      sweetTex((g, w) => {
-        g.fillStyle = a;
-        g.fillRect(0, 0, w, w);
-        g.strokeStyle = b;
+    const cane = (x, z, k) => {
+      flora.add('cane', x, H_GRASS, z, { flip: k % 2 === 1 });
+      S.solid({ x, z, r: 0.18 });
+    };
+    const cloud = (x, z, s) => {
+      flora.add('cloud', x, H_GRASS - 0.04, z, { v: Math.round(s * 10) % 2, scale: s });
+      S.solid({ x, z, r: 0.55 * s });
+    };
+    // the monkey's giant lollipop keeps its round face of paper on a six-sided stick (he sits on it)
+    const SWIRL_MONKEY = new THREE.MeshStandardMaterial({
+      map: (() => {
+        const c = document.createElement('canvas');
+        c.width = c.height = 128;
+        const g = c.getContext('2d');
+        g.fillStyle = '#9ed9cf';
+        g.fillRect(0, 0, 128, 128);
+        g.strokeStyle = '#fbf5ea';
         g.lineWidth = 9;
         g.beginPath();
         for (let i = 0; i < 160; i++) {
@@ -475,82 +492,13 @@ export default {
           g.lineTo(64 + Math.cos(t) * r, 64 + Math.sin(t) * r);
         }
         g.stroke();
-      });
-    const stripes = (a, b) => {
-      const t = sweetTex((g, w, h) => {
-        g.fillStyle = a;
-        g.fillRect(0, 0, w, h);
-        g.fillStyle = b;
-        for (let y = -h; y < h * 2; y += 32) {
-          g.beginPath();
-          g.moveTo(0, y);
-          g.lineTo(w, y + 24);
-          g.lineTo(w, y + 40);
-          g.lineTo(0, y + 16);
-          g.fill();
-        }
-      });
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(1, 3);
-      return t;
-    };
-    const SWIRLS = [
-      ['#f4a6c4', '#fbf5ea'],
-      ['#bba6ea', '#fbf5ea'],
-      ['#9ed9cf', '#fbf5ea'],
-      ['#f2d86b', '#e98f8f']
-    ].map(([a, b]) => new THREE.MeshStandardMaterial({ map: swirl(a, b), roughness: 0.9, side: THREE.DoubleSide }));
-    const CANE = new THREE.MeshStandardMaterial({ map: stripes('#fbf5ea', '#e9636f'), roughness: 0.9 });
-    const lolly = (x, z, r, k) => {
-      const g = new THREE.Group();
-      g.position.set(x, H_GRASS, z);
-      root.add(g);
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 1.3, 8), paper('#fbf5ea'));
-      st.position.y = 0.65;
-      st.castShadow = true;
-      g.add(st);
-      const back = card(circlePts(r + 0.05, 900 + k, 28), 0.04, whiteEdge);
-      back.position.set(0, 1.3 + r * 0.85, -0.03);
-      back.castShadow = true;
-      g.add(back);
-      const face = new THREE.Mesh(new THREE.CircleGeometry(r, 32), SWIRLS[k % SWIRLS.length]);
-      face.position.set(0, 1.3 + r * 0.85, 0.005);
-      g.add(face);
-      S.solid({ x, z, r: 0.2 });
-    };
-    const cane = (x, z, k) => {
-      const g = new THREE.Group();
-      g.position.set(x, H_GRASS, z);
-      g.rotation.y = k % 2 ? 0.4 : -0.3;
-      root.add(g);
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 1.5, 12), CANE);
-      st.position.y = 0.75;
-      st.castShadow = true;
-      g.add(st);
-      const hook = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.08, 10, 16, Math.PI), CANE);
-      hook.position.set(0.26, 1.5, 0);
-      hook.castShadow = true;
-      g.add(hook);
-      S.solid({ x, z, r: 0.18 });
-    };
-    const cloud = (x, z, s) => {
-      const g = new THREE.Group();
-      g.position.set(x, H_GRASS, z);
-      root.add(g);
-      for (const [dx, dy, dz, r] of [
-        [0, 0.22, 0, 0.5],
-        [-0.5, 0.14, 0.05, 0.36],
-        [0.48, 0.16, 0, 0.38],
-        [0.1, 0.4, -0.05, 0.34]
-      ]) {
-        const m = new THREE.Mesh(new THREE.SphereGeometry(r * s, 14, 10), paper('#fdfaf4'));
-        m.scale.y = 0.62;
-        m.position.set(dx * s, dy * s, dz * s);
-        m.castShadow = m.receiveShadow = true;
-        g.add(m);
-      }
-      S.solid({ x, z, r: 0.55 * s });
-    };
+        const t = new THREE.CanvasTexture(c);
+        t.colorSpace = THREE.SRGBColorSpace;
+        return t;
+      })(),
+      roughness: 0.9,
+      side: THREE.DoubleSide
+    });
     const free = (x, z, r = 0.8) =>
       inPoly(GRASS, x, z) &&
       edgeDist(GRASS, x, z) > r &&
@@ -592,7 +540,7 @@ export default {
       const g = monkeyPole;
       g.position.set(12.2, H_GRASS, -0.6);
       root.add(g);
-      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.7, 8), paper('#fbf5ea'));
+      const st = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.06, 0.07, 1.7, 6)), paper('#fbf5ea'));
       st.position.y = 0.85;
       st.castShadow = true;
       g.add(st);
@@ -600,7 +548,7 @@ export default {
       back.position.set(0, 2.2, -0.03);
       back.castShadow = true;
       g.add(back);
-      const face = new THREE.Mesh(new THREE.CircleGeometry(0.57, 32), SWIRLS[2]);
+      const face = new THREE.Mesh(new THREE.CircleGeometry(0.57, 32), SWIRL_MONKEY);
       face.position.set(0, 2.2, 0.005);
       g.add(face);
       S.solid({ x: 12.2, z: -0.6, r: 0.22 });

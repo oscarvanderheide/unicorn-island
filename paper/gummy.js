@@ -7,7 +7,7 @@
 //   a sweet     a tap on the bowl and she takes one (the next colour); a tap on him then and he gobbles it up, and turns
 //               that colour: red, green, yellow, and the rainbow one makes him a rainbow bear
 //   his head    a tap: he lets her climb up, and she slides down his tummy into the lemonade, splash, and hops out
-import { THREE, paper, slab, blob, whiteEdge } from './kit.js';
+import { THREE, paper, slab, card, circlePts, blob, whiteEdge } from './kit.js';
 import { E, S as SM, C, U, P, piece, ink, line, eye } from './cut.js';
 
 const COLS = [
@@ -298,9 +298,12 @@ export function gummyBear(S, x, y, z) {
     g.position.set(x + dx, y + 0.05, z + dz);
     g.userData.live = true;
     S.root.add(g);
-    const rind = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.03, 16), P3('#F2C14E'));
+    // (a slice cut from paper: two round cards lying flat, the segments on top)
+    const rind = card(circlePts(0.22, 310 + i, 20), 0.03, P3('#F2C14E'));
+    rind.rotation.x = -Math.PI / 2;
     g.add(rind);
-    const flesh = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.035, 16), P3('#FBF0A8'));
+    const flesh = card(circlePts(0.18, 320 + i, 18), 0.035, P3('#FBF0A8'));
+    flesh.rotation.x = -Math.PI / 2;
     g.add(flesh);
     for (let k = 0; k < 6; k++) {
       const s = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, 0.015), P3('#F7E27A'));

@@ -14,6 +14,13 @@ import { THREE, paper, card, circlePts, slab, blob, whiteEdge } from './kit.js';
 import { CARDS3 } from './cards3.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
 
+/** a geometry with a crisp edge between every two faces (the candy drums: folded card, not a smooth round thing) */
+const drumFacet = geo => {
+  const g = geo.toNonIndexed();
+  g.computeVertexNormals();
+  return g;
+};
+
 /** the gull that steals her ice cream. gull: the gull toy (critters2.js), vendor: the ice cream man (beach2.js),
  *  far: the post it flies off to, [x, z, height] in the set's measure */
 export function gullSteals(S, gull, vendor, far) {
@@ -234,24 +241,28 @@ export function drums(S, x, y, z, parrot) {
     S.root.add(g);
     const [c, light] = DRUM_COLS[i],
       r = 0.28 + (i === 0 || i === 3 ? 0.02 : 0);
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 1.05, 0.42, 18), paper(c));
+    // folded card (Oscar, 2026-12-01: "make everything but the world itself paper style"): a six-sided drum, a cream
+    // stripe down the middle of every side, a six-sided skin on top
+    const body = new THREE.Mesh(drumFacet(new THREE.CylinderGeometry(r, r * 1.05, 0.42, 6)), paper(c));
     body.position.y = 0.21;
     body.castShadow = true;
     g.add(body);
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 6; k++) {
       const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.4, 0.02), paper('#fbf5ea'));
-      const a = (k / 5) * Math.PI * 2;
-      stripe.position.set(Math.cos(a) * r * 1.01, 0.21, Math.sin(a) * r * 1.01);
-      stripe.rotation.y = -a;
+      const a = Math.PI / 6 + (k * Math.PI) / 3,
+        q = r * 1.025 * Math.cos(Math.PI / 6) + 0.006;
+      stripe.position.set(Math.sin(a) * q, 0.21, Math.cos(a) * q);
+      stripe.rotation.y = a;
       g.add(stripe);
     }
     const skin = new THREE.Mesh(
-      new THREE.CylinderGeometry(r * 0.96, r * 0.96, 0.03, 18),
+      drumFacet(new THREE.CylinderGeometry(r * 0.96, r * 0.96, 0.03, 6)),
       paper(light, { extra: { emissive: c, emissiveIntensity: 0 } })
     );
     skin.position.y = 0.435;
     skin.userData.live = true;
     g.add(skin);
+    S.glue(g); // (the drum and its stripes one piece, one draw; the skin, which lights up, stays itself)
     const d = { g, skin, glow: 0, hop: 0, i, r };
     list.push(d);
     S.tap(g, () => hit(i, true), 'trommel' + i);

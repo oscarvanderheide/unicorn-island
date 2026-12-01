@@ -10,7 +10,7 @@
 //               the bars; she plays it back and the bird dances, and the next tune is one note longer. Never wrong:
 //               a wrong bar and the bird just plays it again
 // Closing: the round ✕, a tap beside the sheet, Escape, or ○ on the controller (paper.js readPad: .padbook, .padcard).
-import { THREE, paper, card, PAPER } from './kit.js';
+import { THREE, paper, card, circlePts, PAPER } from './kit.js';
 import { cutout, FIGS } from './figures.js';
 import { ANIMALS } from './animals.js';
 import { ANIMALS2 } from './animals2.js';
@@ -617,22 +617,20 @@ export function gameHouse(S, x, z, y, kind, sign = signFor(kind)) {
     );
     door.position.set(0, 0, D / 2 + 0.01);
     g.add(door);
-    const knob = m3(new THREE.SphereGeometry(0.04, 8, 6), '#e0b453');
-    knob.position.set(0.18, 0.5, D / 2 + 0.06);
+    // (the knob, the windows and the sign's board: round cards, cut from paper)
+    const knob = card(circlePts(0.045, 61, 10), 0.03, paper('#e0b453'));
+    knob.position.set(0.18, 0.5, D / 2 + 0.05);
     g.add(knob);
     for (const s of [-1, 1]) {
-      const w = m3(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 18), '#fbf5ea');
-      w.rotation.x = Math.PI / 2;
+      const w = card(circlePts(0.2, 62 + s, 24), 0.04, paper('#fbf5ea'));
       w.position.set(s * 0.72, 0.95, D / 2 + 0.01);
       g.add(w);
-      const gl = m3(new THREE.CylinderGeometry(0.15, 0.15, 0.05, 18), '#8fc3e0');
-      gl.rotation.x = Math.PI / 2;
+      const gl = card(circlePts(0.15, 64 + s, 20), 0.05, paper('#8fc3e0'));
       gl.position.set(s * 0.72, 0.95, D / 2 + 0.02);
       g.add(gl);
     }
   }
-  const board = m3(new THREE.CylinderGeometry(0.36, 0.36, 0.05, 24), '#fbf5ea');
-  board.rotation.x = Math.PI / 2;
+  const board = card(circlePts(0.36, 66, 32), 0.05, paper('#fbf5ea'));
   board.position.set(0, HT + 0.38, D / 2 + 0.08);
   g.add(board);
   {

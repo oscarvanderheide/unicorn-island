@@ -6,10 +6,34 @@
 //              Walking through paint colours her feet: her steps leave prints, for a long walk, and the prints stay; over a
 //              print of another colour, or through another paint, the colours mix (blue on yellow: green); water washes her clean
 //   mushroom   big and springy. Walking onto one bounces her; the bigger the mushroom, the higher. A tap: it wobbles
-import { THREE, paper, circlePts, slab, whiteEdge } from './kit.js';
+import { THREE, rng, paper, circlePts, slab, card, whiteEdge } from './kit.js';
 import { standCard } from './cardfield.js';
 import { E, C, piece, ink } from './cut.js';
 
+/** a geometry with a crisp edge between every two faces (folded card, not a smooth round thing) */
+const facet = geo => {
+  const g = geo.toNonIndexed();
+  g.computeVertexNormals();
+  return g;
+};
+/** the outline of a cloud cut from card, `w` wide, standing on y = 0: three or four round lumps, the biggest in the middle */
+function puffPts(w, seed) {
+  const R = rng(seed),
+    n = 3 + (R() < 0.5 ? 1 : 0),
+    lumps = [...Array(n)].map((_, i) => {
+      const u = (i + 0.5) / n - 0.5,
+        r = w * (0.3 - Math.abs(u) * 0.22) * (0.9 + R() * 0.2);
+      return [u * w * 0.72, r * 0.2, r];
+    }),
+    pts = [];
+  for (let i = 0; i <= 48; i++) {
+    const x = -w / 2 + (w * i) / 48;
+    let y = 0.02 * w;
+    for (const [cx, cy, r] of lumps) if (Math.abs(x - cx) < r) y = Math.max(y, cy + Math.sqrt(r * r - (x - cx) ** 2));
+    pts.push([x, y]);
+  }
+  return [[-w / 2, 0], ...pts, [w / 2, 0]];
+}
 const mesh = (geo, col, o) => {
   const m = new THREE.Mesh(geo, paper(col, o));
   m.castShadow = m.receiveShadow = true;
@@ -32,16 +56,16 @@ export function rainbow(S, x, y, z, R = 4.4) {
     m.receiveShadow = false;
     g.add(m);
   });
+  // the clouds the arch stands in: cut from cream card (Oscar, 2026-12-01: "make everything but the world itself paper
+  // style"), one in front of each foot and one behind it, in the arch's own plane
+  const CREAM = paper('#fbf7ee');
   for (const s of [-1, 1])
-    for (const [dx, dy, dz, r] of [
-      [0, 0.28, 0.2, 0.5],
-      [0.42, 0.2, 0.3, 0.36],
-      [-0.4, 0.22, 0.28, 0.38],
-      [0.1, 0.5, 0.1, 0.34]
+    for (const [dx, dy, dz, w, seed] of [
+      [0.05, -0.04, 0.34, 1.7, 31],
+      [-0.1, 0.12, -0.26, 1.35, 37]
     ]) {
-      const c = mesh(new THREE.SphereGeometry(r, 10, 8), '#fbf7ee');
-      c.scale.y = 0.72;
-      c.position.set(s * (R - W * 3) + dx, dy, dz);
+      const c = card(puffPts(w, seed + (s > 0 ? 2 : 0)), 0.04, CREAM, whiteEdge);
+      c.position.set(s * (R - W * 3) + dx * s, dy, dz);
       g.add(c);
     }
   for (const s of [-1, 1]) S.solid({ x: x + s * (R - W * 3), z: z + 0.1, r: 0.55 });
@@ -55,17 +79,10 @@ export function rainbow(S, x, y, z, R = 4.4) {
     const cg = new THREE.Group();
     cg.position.set(-RR * Math.cos(s), RR * Math.sin(s) - 0.12, 0.2);
     g.add(cg);
-    for (const [dx, dy, r] of [
-      [0, 0, 0.26],
-      [-0.22, -0.04, 0.18],
-      [0.22, -0.03, 0.19],
-      [0.06, 0.1, 0.17]
-    ]) {
-      const c = mesh(new THREE.SphereGeometry(r, 10, 8), '#fbf7ee');
-      c.scale.set(1.1, 0.7, 0.8);
-      c.position.set(dx, dy, 0);
-      cg.add(c);
-    }
+    // (cut from cream card too: her feet land on its top)
+    const c = card(puffPts(0.8, 51 + STEPS.indexOf(s)), 0.04, CREAM, whiteEdge);
+    c.position.y = -0.2;
+    cg.add(c);
   }
   let mode = null,
     t = 0,
@@ -402,30 +419,50 @@ export function mushroom(S, x, y, z, r = 0.5, col = '#e98f8f', power = 1) {
   S.root.add(g);
   const h = r * 0.9,
     [wx, wz] = S.at([x, z]);
-  const stem = mesh(new THREE.CylinderGeometry(r * 0.3, r * 0.38, h, 10), '#fbf5ea');
+  // folded card (Oscar, 2026-12-01: "make everything but the world itself paper style"; she bounces on it, so it is a thing
+  // she stands on): a six-sided stem, a six-sided cap folded once, flat white dots glued on its faces
+  const stem = mesh(facet(new THREE.CylinderGeometry(r * 0.3, r * 0.38, h, 6)), '#fbf5ea');
   stem.position.y = h / 2;
   g.add(stem);
   const cap = new THREE.Group();
   cap.position.y = h;
   cap.userData.live = true;
   g.add(cap);
-  const dome = mesh(new THREE.SphereGeometry(r, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), col);
-  dome.scale.y = 0.62;
+  const domeGeo = facet(new THREE.SphereGeometry(r, 6, 2, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.62, 1)),
+    dome = mesh(domeGeo, col);
   cap.add(dome);
-  const under = mesh(new THREE.CircleGeometry(r, 14), '#f6e7c8', { side: THREE.DoubleSide });
+  const under = mesh(new THREE.CircleGeometry(r, 6), '#f6e7c8', { side: THREE.DoubleSide });
   under.rotation.x = Math.PI / 2;
   cap.add(under);
-  for (const [a, e, q] of [
-    [0.4, 0.5, 0.16],
-    [2.2, 0.7, 0.12],
-    [3.9, 0.45, 0.14],
-    [5.3, 0.8, 0.1],
-    [1.2, 1.15, 0.11]
-  ]) {
-    const d = mesh(new THREE.SphereGeometry(r * q, 8, 6), '#fbf7ee');
-    d.scale.y = 0.35;
-    d.position.set(Math.cos(a) * Math.sin(e) * r * 0.92, Math.cos(e) * r * 0.62, Math.sin(a) * Math.sin(e) * r * 0.92);
-    cap.add(d);
+  {
+    // each dot on the face nearest its direction, lying flat on it
+    const P = domeGeo.attributes.position,
+      faces = [];
+    for (let i = 0; i < P.count; i += 3) {
+      const A = new THREE.Vector3().fromBufferAttribute(P, i),
+        B = new THREE.Vector3().fromBufferAttribute(P, i + 1),
+        Cc = new THREE.Vector3().fromBufferAttribute(P, i + 2),
+        n = new THREE.Vector3().subVectors(B, A).cross(new THREE.Vector3().subVectors(Cc, A));
+      if (n.lengthSq() < 1e-8) continue;
+      faces.push({ c: A.add(B).add(Cc).divideScalar(3), n: n.normalize() });
+    }
+    const Z = new THREE.Vector3(0, 0, 1);
+    for (const [a, e, q] of [
+      [0.4, 0.5, 0.16],
+      [2.2, 0.7, 0.12],
+      [3.9, 0.45, 0.14],
+      [5.3, 0.8, 0.1],
+      [1.2, 1.15, 0.11]
+    ]) {
+      const want = new THREE.Vector3(Math.cos(a) * Math.sin(e), Math.cos(e) * 0.62, Math.sin(a) * Math.sin(e)),
+        f = faces.reduce((best, f) =>
+          f.c.distanceTo(want.clone().multiplyScalar(r)) < best.c.distanceTo(want.clone().multiplyScalar(r)) ? f : best
+        );
+      const d = mesh(new THREE.CircleGeometry(r * q, 6), '#fbf7ee');
+      d.position.copy(f.c).addScaledVector(f.n, 0.006);
+      d.quaternion.setFromUnitVectors(Z, f.n);
+      cap.add(d);
+    }
   }
   S.glue(cap);
   let squash = 0,

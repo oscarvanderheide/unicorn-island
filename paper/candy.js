@@ -6,6 +6,16 @@
 //   the children           two children of the island dancing round a maypole, a ribbon each. When she comes near they cheer; a tap and they jump
 import { CARDS3 } from './cards3.js';
 import { vendor } from './beach2.js';
+import { paper } from './kit.js';
+import { standCard } from './cardfield.js';
+import { POMPOM_TOP } from './sweetcards.js';
+
+/** a geometry with a crisp edge between every two faces (folded card, not a smooth round thing) */
+const facet = geo => {
+  const g = geo.toNonIndexed();
+  g.computeVertexNormals();
+  return g;
+};
 
 /** an alpaca: hums */
 export const alpaca = (S, spots, name = 'alpaca') =>
@@ -153,24 +163,25 @@ export function children(S, cx, cz, r = 1.35) {
   pole.position.set(cx, 0, cz);
   root.add(pole);
   const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, ...o });
+  // folded paper (Oscar, 2026-12-01: "make everything but the world itself paper style"): a six-sided striped stick on a
+  // six-sided foot, the pompom a round card of wool turned to the camera
   const stick = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.055, 0.07, TOP, 12),
-    mat('#ffffff', { map: poleTex(THREE) })
+    facet(new THREE.CylinderGeometry(0.055, 0.07, TOP, 6)),
+    paper('#ffffff', { map: poleTex(THREE) })
   );
   stick.position.y = TOP / 2;
   stick.castShadow = true;
   pole.add(stick);
-  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.32, 0.12, 20), mat('#f4ecdc'));
+  const foot = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.26, 0.32, 0.12, 6)), paper('#f4ecdc'));
   foot.position.y = 0.06;
   foot.castShadow = foot.receiveShadow = true;
   pole.add(foot);
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.08, 16), mat('#bba6ea'));
+  const collar = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.16, 0.12, 0.08, 6)), paper('#bba6ea'));
   collar.position.y = TOP - 0.02;
   collar.castShadow = true;
   pole.add(collar);
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 12), mat('#f4a6c4'));
-  ball.position.y = TOP + 0.13;
-  ball.castShadow = true;
+  const ball = standCard(POMPOM_TOP, 0.4);
+  ball.position.y = TOP - 0.05;
   pole.add(ball);
   S.solid({ x: cx, z: cz, r: 0.3 });
   // the ribbons: thin paper strips from the collar, stretched to where each one ends every frame
@@ -225,6 +236,7 @@ export function children(S, cx, cz, r = 1.35) {
     state: () => ({ cheers, at: kids.map(k => [k.f.x, k.f.z]) }),
     step({ dt }) {
       t += dt;
+      ball.userData.turn(S, { position: pole.position, rotation: ball.rotation });
       const close = Math.hypot(girl.x - ox, girl.z - oz) < r + 2;
       if (close && !near) cheer();
       near = close;
