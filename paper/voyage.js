@@ -8,17 +8,76 @@
 //                  fountain from its back, and slaps its tail as it goes down again. A tap on it, and it blows for her too
 //   the dolphins   two dolphins that leap beside the boat now and then, for a stretch of the way
 //   the bottle     a bottle bobbing on the waves with a note rolled up inside: rowing up to it she fishes it out (a coin)
-//   the bell buoy  a red buoy with a bell on top: it rings as the boat goes by
 //   the turtle     a sea turtle paddling slowly round in circles near the island
 // All in the world's measure (S.world): they are on the water between two islands, and belong to neither.
 import { THREE, paper, WATER_Y } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 import { CARDS3 } from './cards3.js';
+import { E, S as SH, C, piece, ink, line, eye } from './cut.js';
 
 const m3 = (geo, col, o) => {
   const m = new THREE.Mesh(geo, paper(col, o));
   m.castShadow = m.receiveShadow = true;
   return m;
+};
+
+/** the sea turtle, swimming, facing right: drawn from the waterline (y 92 on the card) up, the shell and head above the
+ *  water, the flippers reaching down into it. Four frames: the front flipper's stroke, back and down and forward again
+ *  (Oscar: the beach's walking turtle sunk in the sea "you just see his paws ... doesnt look like swimming") */
+const STROKE = [0.15, 0.55, 1.0, 0.6];
+const SEA_TURTLE = {
+  w: 240,
+  h: 130,
+  frames: 4,
+  size: 0.8,
+  thing: true,
+  draw(g, f) {
+    const sh = '#6FAE7A',
+      sh2 = '#57935F',
+      pat = '#A5D29A',
+      sk = '#BBDB8E',
+      sk2 = '#9DC576',
+      a = STROKE[f] || 0.15,
+      b = STROKE[(f + 2) % 4] || 0.6;
+    // the back flipper, far side, and the near one, short paddles under the shell's tail
+    piece(g, sk2, C(62, 94, 62 - Math.cos(b) * 26, 96 + Math.sin(b) * 22, 7, 4));
+    // the far front flipper, half a stroke behind the near one
+    piece(g, sk2, C(146, 92, 146 - Math.cos(b) * 50, 94 + Math.sin(b) * 34, 10, 4));
+    // the head on its neck, up out of the water, looking ahead
+    piece(g, sk, C(166, 88, 192, 78, 12, 11));
+    piece(g, sk, E(202, 74, 19, 15));
+    eye(g, 209, 69, 4.6);
+    ink(g, 'rgba(240,120,150,.4)', E(199, 81, 6, 4));
+    line(g, '#8A3D4C', 2, [
+      [208, 81],
+      [213, 83],
+      [218, 80]
+    ]);
+    // the shell: a low dome on the water, a cream rim along its foot
+    piece(g, '#F4ECDC', C(46, 94, 178, 94, 7));
+    piece(
+      g,
+      sh,
+      SH([
+        [40, 96],
+        [44, 70],
+        [74, 44],
+        [128, 40],
+        [168, 58],
+        [182, 96]
+      ])
+    );
+    for (const [x, y, rx, ry] of [
+      [110, 60, 18, 11],
+      [78, 72, 13, 10],
+      [142, 74, 13, 10],
+      [111, 82, 14, 6]
+    ])
+      piece(g, pat, E(x, y, rx, ry), 0.3);
+    piece(g, sh2, C(48, 92, 174, 92, 5), 0.5);
+    // the near front flipper: long, sweeping back and down through the water and forward again
+    piece(g, sk, C(150, 92, 150 - Math.cos(a) * 58, 94 + Math.sin(a) * 36, 11, 4));
+  }
 };
 
 /** `over`: a place over the sunk island (the world's measure): at the end of the band after the last ring, the island rises there under the boat */
@@ -129,47 +188,11 @@ export function voyage(S, ferry, over = null) {
   bottle.face = 1;
   let fished = false;
 
-  /* ---------------- the bell buoy ---------------- */
-  const yp = along(0.66, -3.2),
-    buoy = new THREE.Group();
-  buoy.position.set(yp.x, WATER_Y, yp.z);
-  S.world(buoy);
-  {
-    const float = m3(new THREE.CylinderGeometry(0.42, 0.5, 0.5, 14), '#e8505b');
-    float.position.y = 0.1;
-    buoy.add(float);
-    const band = m3(new THREE.CylinderGeometry(0.43, 0.45, 0.14, 14), '#fbf5ea');
-    band.position.y = 0.2;
-    buoy.add(band);
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * 6.283,
-        leg = m3(new THREE.CylinderGeometry(0.03, 0.03, 1.0, 5), '#8d6a48');
-      leg.position.set(Math.cos(a) * 0.2, 0.8, Math.sin(a) * 0.2);
-      leg.rotation.set(Math.sin(a) * 0.2, 0, -Math.cos(a) * 0.2);
-      buoy.add(leg);
-    }
-    const bell = m3(new THREE.CylinderGeometry(0.08, 0.2, 0.3, 12, 1, true), '#e0b453', { side: THREE.DoubleSide });
-    bell.position.y = 1.25;
-    buoy.add(bell);
-    buoy.userData.bell = bell;
-  }
-  let rang = 0,
-    ringT = 0;
-  S.tap(
-    buoy,
-    () => {
-      ringT = 1.2;
-      sfx.note(1046);
-      setTimeout(() => sfx.note(784), 260);
-      rang++;
-    },
-    'boei'
-  );
-
   /* ---------------- the turtle ---------------- */
-  const turtle = S.figure('zeeschildpad', ANIMALS2.schildpad);
+  const turtle = S.figure('zeeschildpad', SEA_TURTLE);
   turtle.thing = true;
-  turtle.g.scale.setScalar(1.3);
+  let stroke = 0;
+  turtle.act = () => turtle.setFrame(stroke);
   const tc = along(0.88, 5);
   let ta = 0;
   turtle.onTap = () => {
@@ -189,10 +212,8 @@ export function voyage(S, ferry, over = null) {
       blastable: canBlast(),
       whale: { up: W.up > 0.5, blows: W.blows, at: [wp.x, wp.z], frame: whale.frame },
       fished,
-      rang,
       ringsAt: rings.map(r => [r.p.x, r.p.z]),
-      bottle: [bp.x, bp.z],
-      buoy: [yp.x, yp.z]
+      bottle: [bp.x, bp.z]
     }),
     step({ dt, time }) {
       const fs = ferry.state(),
@@ -428,25 +449,16 @@ export function voyage(S, ferry, over = null) {
           S.coins.earn(bp.x, WATER_Y + 1, bp.z);
         }
       }
-      // the bell buoy: it rings as the boat goes by
-      if (sailing() && near(yp, 2.6) && ringT <= 0 && time - (buoy.userData.last || -9) > 4) {
-        buoy.userData.last = time;
-        ringT = 1.2;
-        sfx.note(1046);
-        setTimeout(() => sfx.note(784), 260);
-        rang++;
-      }
-      ringT = Math.max(0, ringT - dt);
-      buoy.rotation.z = Math.sin(time * 1.2) * 0.06 + Math.sin(ringT * 18) * ringT * 0.2;
-      buoy.position.y = WATER_Y + Math.sin(time * 1.6) * 0.05;
-      buoy.userData.bell.rotation.z = Math.sin(ringT * 22) * ringT * 0.5;
-      // the turtle, paddling round
+      // the turtle, swimming round: shell and head above the water (the card's waterline on it), rising and sinking a little
+      // with each stroke of its flippers, slow strokes and a glide between
       ta += dt * 0.25;
       turtle.x = tc.x + Math.cos(ta) * 2.6;
       turtle.z = tc.z + Math.sin(ta) * 1.6;
-      turtle.floatY = turtle.y = WATER_Y - 0.18;
+      const sp = (time * 0.55) % 1;
+      stroke = sp < 0.5 ? Math.min(3, Math.floor(sp * 8)) : 0;
+      turtle.floatY = turtle.y = WATER_Y - turtle.H * (22 / 130) + Math.sin(time * 1.1) * 0.025 + (stroke ? 0.02 : 0);
       turtle.face = -Math.sin(ta) >= 0 ? 1 : -1;
-      turtle.walking = true;
+      turtle.walking = false;
     }
   };
 }
