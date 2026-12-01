@@ -1,5 +1,20 @@
 // Things that stand on more than one set, built from the kit. Each takes the set's toolbox S and where to stand.
-import { THREE, lerp, paper, sheetOf, slab, card, edgeMat, grassMap, grassBump, sandMap, sandBump } from './kit.js';
+import {
+  THREE,
+  lerp,
+  paper,
+  sheetOf,
+  slab,
+  card,
+  blob,
+  edgeMat,
+  grassMap,
+  grassBump,
+  sandMap,
+  sandBump
+} from './kit.js';
+import { cardField } from './cardfield.js';
+import { BLOOMS, bloomVariant } from './bloomcards.js';
 import { THINGS } from './things.js';
 import { drawWearIcon } from './kids.js';
 import { E, U, S as S2, piece, ink, cutout } from './cut.js';
@@ -12,20 +27,6 @@ export const GROUND = {
   wood: paper('#8fb06c', { map: grassMap, bump: grassBump }),
   dark: paper('#8f8a80')
 };
-const PETALS = (() => {
-  const p = [];
-  for (let i = 0; i < 5; i++) {
-    const a = (i / 5) * Math.PI * 2;
-    for (let j = 0; j <= 6; j++) {
-      const b = a - 0.5 + j / 6;
-      p.push([
-        Math.cos(b) * (0.07 + 0.05 * Math.sin((j / 6) * Math.PI)),
-        Math.sin(b) * (0.07 + 0.05 * Math.sin((j / 6) * Math.PI))
-      ]);
-    }
-  }
-  return p;
-})();
 const TUFT = [
   [-0.16, 0],
   [-0.12, 0.2],
@@ -51,10 +52,9 @@ export function bouquet(S) {
     gifts = 0;
   const make = (o, big) => {
     // (a paper card from a card field, cardfield.js: not glued, its cut-out has its own shadow)
-    const b = o.card ? o.card(big) : bloom(o.kind, rnd(o.seed), o.big * big, o.col);
+    const b = o.card(big);
     b.userData.live = true;
     S.root.add(b);
-    if (!o.card) S.glue(b);
     return b;
   };
   // a card turns the way her own card turns, and stands a little nearer the camera than she does
@@ -198,8 +198,8 @@ export function levelUnder(tops, x, z, y, w) {
 export function meadow(S, n, pick, seed, flowers = 2.5, greens = ['#86a466', '#9bb877', '#7f9d5e'], bunch = null) {
   const R = rnd(seed),
     tuft = card(TUFT, 0.02, paper(greens[0])).geometry,
-    blooms = [],
     tops = groundTops(S);
+  let field = null;
   for (let k = 0, tries = 0; k < n && tries < n * 40; tries++) {
     const at = pick(R);
     if (!at) continue;
@@ -229,117 +229,20 @@ export function meadow(S, n, pick, seed, flowers = 2.5, greens = ['#86a466', '#9
         }
       } // tufts grow in twos and threes
     } else {
-      const o = {
-          kind: (want && want.kind) || ['daisy', 'daisy', 'tulip', 'rose', 'spike'][Math.floor(R() * 5)],
-          seed: Math.floor(R() * 1e9) + 1,
-          big: (want && want.big) || 1.05,
-          col: (want && want.col) || null
-        },
-        f = bloom(o.kind, rnd(o.seed), o.big, o.col);
-      f.position.set(x, y, z);
-      f.rotation.y = R() * 0.5 - 0.25;
-      blooms.push({ f, o, x, y, z, back: 0 });
+      // a paper flower: a card in the island's field of flowers (bloomcards.js). The same random numbers are drawn as when
+      // they were folded flowers, so every tuft stays where it was
+      const kind = (want && want.kind) || ['daisy', 'daisy', 'tulip', 'rose', 'spike'][Math.floor(R() * 5)],
+        seed = Math.floor(R() * 1e9) + 1;
+      R();
+      (field = field || cardField(S, BLOOMS, bunch)).add(kind, x, y, z, {
+        v: bloomVariant(kind, (want && want.col) || null, rnd(seed)),
+        scale: (want && want.big) || 1.05
+      });
     }
   }
-  if (!blooms.length) return { step() {}, state: () => ({ flowers: 0 }) };
-  // all the flowers as one piece: every corner keeps its colour, and each flower remembers which corners are its own
-  const pos = [],
-    nor = [],
-    uv = [],
-    col = [],
-    v = new THREE.Vector3(),
-    nm = new THREE.Matrix3();
-  let sheet = null;
-  for (const b of blooms) {
-    b.from = pos.length / 3;
-    b.f.updateMatrixWorld(true);
-    b.f.traverse(o => {
-      if (!o.isMesh) return;
-      const geo = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry,
-        P = geo.attributes.position,
-        N = geo.attributes.normal,
-        U = geo.attributes.uv,
-        mats = Array.isArray(o.material) ? o.material : [o.material],
-        groups =
-          Array.isArray(o.material) && geo.groups.length
-            ? geo.groups
-            : [{ start: 0, count: P.count, materialIndex: 0 }];
-      nm.getNormalMatrix(o.matrixWorld);
-      for (const gr of groups) {
-        const m = mats[gr.materialIndex] || mats[0];
-        sheet = sheet || sheetOf(m);
-        for (let i = gr.start, e = Math.min(P.count, gr.start + gr.count); i < e; i++) {
-          v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld);
-          pos.push(v.x, v.y, v.z);
-          v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize();
-          nor.push(v.x, v.y, v.z);
-          uv.push(U.getX(i), U.getY(i));
-          col.push(m.color.r, m.color.g, m.color.b);
-        }
-      }
-      o.geometry.dispose();
-      if (geo !== o.geometry) geo.dispose();
-    });
-    b.to = pos.length / 3;
-  }
-  const geo = new THREE.BufferGeometry(),
-    keep = Float32Array.from(pos);
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  const field = new THREE.Mesh(geo, sheet);
-  field.castShadow = field.receiveShadow = true;
-  field.userData.live = true;
-  field.frustumCulled = false;
-  S.root.add(field);
-  const origin = S.at([0, 0]),
-    P = geo.attributes.position;
-  const show = (b, on) => {
-    for (let i = b.from; i < b.to; i++) P.setY(i, on ? keep[i * 3 + 1] : -60);
-    P.needsUpdate = true;
-    b.gone = !on;
-  };
-  let picked = 0;
-  if (bunch)
-    S.tap(field, hit => {
-      if (!hit || S.playing()) return;
-      const hx = hit.point.x - origin[0],
-        hz = hit.point.z - origin[1];
-      let best = null,
-        bd = 0.45;
-      for (const b of blooms) {
-        const d = Math.hypot(b.x - hx, b.z - hz);
-        if (!b.gone && d < bd) {
-          bd = d;
-          best = b;
-        }
-      }
-      if (best)
-        S.walkBeside(
-          best.x + origin[0],
-          best.z + origin[1],
-          () => {
-            if (best.gone) return;
-            show(best, false);
-            best.back = 50 + Math.random() * 30;
-            picked++;
-            bunch.add(best.x + origin[0], best.y, best.z + origin[1], best.o);
-          },
-          0.42,
-          1.0
-        );
-    });
-  return {
-    state: () => ({ flowers: blooms.length, picked, first: [blooms[0].x + origin[0], blooms[0].z + origin[1]] }),
-    step({ dt }) {
-      for (const b of blooms)
-        if (b.back > 0) {
-          b.back -= dt;
-          if (b.back <= 0) show(b, true);
-        }
-    }
-  };
+  if (!field) return { step() {}, state: () => ({ flowers: 0 }) };
+  field.build();
+  return field;
 }
 const m3 = (geo, col, o) => {
   const m = new THREE.Mesh(geo, paper(col, o));
@@ -351,121 +254,43 @@ const disc = (r, col, n = 14) => {
   for (let i = 0; i < n; i++) pts.push([Math.cos((i / n) * 6.283) * r, Math.sin((i / n) * 6.283) * r]);
   return card(pts, 0.02, paper(col));
 };
-const LEAFY = [
-  [0, 0],
-  [0.07, 0.04],
-  [0.16, 0.02],
-  [0.2, 0.1],
-  [0.12, 0.12],
-  [0.04, 0.09]
-];
-/** one paper flower of a kind, standing at the group's foot. Kinds: daisy, tulip, sun (tall, big), rose, spike (a stalk of little bells) */
-const KINDS = ['daisy', 'tulip', 'sun', 'rose', 'spike', 'daisy', 'tulip'];
-function bloom(kind, R, big = 1, col = null) {
-  const g = new THREE.Group(),
-    pick = a =>
-      col && a.includes(col)
-        ? col
-        : (col && a.find(x => Array.isArray(x) && x[0] === col)) || a[Math.floor(R() * a.length)],
-    /* (a rose's colour by its first one: '#d9706c' red, '#bba6ea' lilac, '#f4a6c4' pink) */ stemMat = paper('#6f8f55');
-  const h = (kind === 'sun' ? 0.5 : kind === 'spike' ? 0.34 : 0.24) * (0.85 + R() * 0.4) * big,
-    sc = (0.9 + R() * 0.45) * big;
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, h, 4), stemMat);
-  stem.position.y = h / 2;
-  stem.castShadow = stem.receiveShadow = true;
-  g.add(stem);
-  const leaf = card(LEAFY, 0.015, paper(pick(['#86a466', '#7f9d5e'])));
-  leaf.position.y = h * 0.35;
-  leaf.scale.setScalar(sc * 0.9);
-  if (R() < 0.5) leaf.scale.x *= -1;
-  g.add(leaf);
-  const head = new THREE.Group();
-  head.position.y = h + 0.02;
-  head.scale.setScalar(sc);
-  g.add(head);
-  g.userData.h = h + 0.02;
-  if (kind === 'daisy') {
-    head.add(card(PETALS, 0.02, paper(pick(['#f2efe6', '#f4a6c4', '#f2c65c', '#b9a3e0']))));
-    const c = disc(0.04, '#e2a13c');
-    c.position.z = 0.012;
-    head.add(c);
-  } else if (kind === 'tulip')
-    head.add(
-      card(
-        [
-          [-0.06, 0],
-          [-0.09, 0.13],
-          [-0.04, 0.09],
-          [0, 0.16],
-          [0.04, 0.09],
-          [0.09, 0.13],
-          [0.06, 0],
-          [0, -0.03]
-        ],
-        0.03,
-        paper(pick(['#e98f8f', '#d9706c', '#f4a6c4', '#bba6ea', '#f2c65c']))
-      )
-    );
-  else if (kind === 'sun') {
-    const pts = [];
-    for (let i = 0; i < 28; i++) {
-      const a = (i / 28) * 6.283,
-        r = i % 2 ? 0.1 : 0.17;
-      pts.push([Math.cos(a) * r, Math.sin(a) * r]);
-    }
-    head.add(card(pts, 0.02, paper(pick(['#f2c65c', '#e6b748', '#f6dfa6']))));
-    const c = disc(0.075, '#8d6a48');
-    c.position.z = 0.012;
-    head.add(c);
-  } else if (kind === 'rose') {
-    const cols = pick([
-      ['#d9706c', '#e98f8f', '#f8dde4'],
-      ['#bba6ea', '#d3c6f2', '#f2efe6'],
-      ['#f4a6c4', '#f8dde4', '#fcf8f1']
-    ]);
-    [0.1, 0.068, 0.036].forEach((r, k) => {
-      const d = disc(r, cols[k]);
-      d.position.set(k * 0.012, k * 0.01, k * 0.012);
-      head.add(d);
-    });
-  } else {
-    const col = pick(['#bba6ea', '#9ed9cf', '#f4a6c4']);
-    for (let k = 0; k < 5; k++) {
-      const d = disc(0.04 - k * 0.004, col, 8);
-      d.scale.y = 1.4;
-      d.position.set(k % 2 ? 0.035 : -0.035, -k * 0.055 + 0.04, k * 0.004);
-      head.add(d);
-    }
-  }
-  return g;
+// a pebble cut from card: a flat chip with a cut edge (three outlines, cut once and used again everywhere), `r` across and
+// `h` thick, lying on y. Pebbles round a pond, round a flower bed
+const CHIPS = [0, 1, 2].map(i => slab(blob(0, 0, 1, 0.78, 911 + i, 9, 0.16), 1, 1, null, null).geometry);
+function pebble(parent, x, y, z, r, h, rot, i, cols) {
+  const m = new THREE.Mesh(CHIPS[i % 3], [paper(cols[i % cols.length]), paper(cols[(i + 1) % cols.length])]);
+  m.scale.set(r, h, r);
+  m.position.set(x, y, z);
+  m.rotation.y = rot;
+  m.castShadow = m.receiveShadow = true;
+  parent.add(m);
+  return m;
 }
 /** A flower garden laid out as somebody would plant it: a bed with an edge of white pebbles, tall sunflowers standing along
  *  the back, a row of tulips in two colours taking turns through the middle with a stalk of bells at each end, and small
  *  daisies along the front. Flowers only: no bare soil, no grass tufts. The tulips can be picked (into the set's bunch) and
  *  grow back. `w`, `d`: how wide and deep the bed is; `tints`: the tulips' two colours */
-export function flowerBed(S, cx, y, cz, seed, bunch, w = 3.6, d = 2.0, tints = ['#e98f8f', '#f2c65c']) {
+export function flowerBed(S, cx, y, cz, seed, bunch, w = 3.6, d = 2.0, tints = ['#e98f8f', '#f2c65c'], shared = null) {
+  // (the flowers are cards in a field of paper flowers, bloomcards.js; two beds can share one field, `shared`, which the set
+  // then builds and steps itself)
   const R = rnd(seed),
+    field = shared || cardField(S, BLOOMS, bunch),
     bed = [];
   for (let i = 0; i < 28; i++) {
     const a = (i / 28) * 6.283;
     bed.push([cx + ((Math.cos(a) * w) / 2) * (1 + 0.05 * Math.cos(2 * a)), cz + (Math.sin(a) * d) / 2]);
   }
   S.root.add(slab(bed, y + 0.012, 0.012, paper('#c6d795', { map: grassMap, bump: grassBump }), paper('#a9bf7c')));
-  const stone = new THREE.SphereGeometry(0.075, 7, 5);
+  // an edge of white pebbles: flat chips of card
   for (let i = 0; i < 26; i++) {
-    const a = (i / 26) * 6.283,
-      p = new THREE.Mesh(stone, paper(i % 2 ? '#f4ecdc' : '#e6dccb'));
-    p.scale.set(1.2, 0.55, 1);
-    p.position.set(cx + Math.cos(a) * (w / 2 + 0.06), y + 0.03, cz + Math.sin(a) * (d / 2 + 0.06));
-    p.castShadow = p.receiveShadow = true;
-    S.root.add(p);
+    const a = (i / 26) * 6.283;
+    pebble(S.root, cx + Math.cos(a) * (w / 2 + 0.06), y, cz + Math.sin(a) * (d / 2 + 0.06), 0.09, 0.05, i * 1.7, i, [
+      '#f4ecdc',
+      '#e6dccb'
+    ]);
   }
-  const plant = (kind, x, z, big, col) => {
-    const f = bloom(kind, R, big, col);
-    f.position.set(x, y + 0.012, z);
-    S.root.add(f);
-    return f;
-  };
+  const plant = (kind, x, z, big, col) =>
+    field.add(kind, x, y + 0.012, z, { v: bloomVariant(kind, col, R), scale: big * (0.92 + R() * 0.16), pick: false });
   // Posies, not rows (Oscar, 2026-11-27: "groups with different combinations of flowers"): five groups in the bed, three at the
   // back and two in front, each a few tall flowers of one kind in the middle with a ring of small ones of another kind round
   // them. The two beds beside her house are planted differently (`tints` says which). The tulips, in the two front posies, can be picked.
@@ -518,39 +343,15 @@ export function flowerBed(S, cx, y, cz, seed, bunch, w = 3.6, d = 2.0, tints = [
     TRIO.forEach(([dx, dz], i) => {
       const x = cx + gx + dx * 1.15,
         z = cz + gz + dz,
-        what = { kind: 'tulip', seed: seed * 31 + g * 3 + i + 1, big: 1.35, col: tcol },
-        f = bloom(what.kind, rnd(what.seed), what.big, what.col);
-      f.position.set(x, y + 0.012, z);
-      S.root.add(f);
-      f.userData.live = true;
-      S.glue(f);
-      const o = { f, at: S.at([x, z]), back: 0 };
-      tulips.push(o);
-      S.tap(f, () => {
-        if (S.playing() || !f.visible) return;
-        S.walkBeside(
-          o.at[0],
-          o.at[1],
-          () => {
-            if (!f.visible) return;
-            f.visible = false;
-            o.back = 40 + R() * 20;
-            bunch.add(o.at[0], y, o.at[1], what);
-          },
-          0.55,
-          1.3
-        );
-      });
+        c = field.add('tulip', x, y + 0.012, z, { v: bloomVariant('tulip', tcol, R), scale: 1.35 });
+      tulips.push({ c, at: S.at([x, z]) });
     });
   });
+  if (!shared) field.build();
   return {
-    state: () => ({ tulips: tulips.map(o => ({ at: o.at, there: o.f.visible })) }),
-    step({ dt }) {
-      for (const o of tulips)
-        if (o.back > 0) {
-          o.back -= dt;
-          if (o.back <= 0) o.f.visible = true;
-        }
+    state: () => ({ tulips: tulips.map(o => ({ at: o.at, there: !o.c.gone })) }),
+    step(e) {
+      if (!shared) field.step(e);
     }
   };
 }
@@ -1449,9 +1250,8 @@ export function pondDress(S, pts, cx, cz, y, seed = 7) {
   // the deeper middle: a second, darker sheet
   const inner = pts.map(([x, z]) => [cx + (x - cx) * 0.6, cz + (z - cz) * 0.6]);
   g.add(slab(inner, y + 0.03, 0.008, paper('#5f93ab'), paper('#5f93ab')));
-  // pebbles all round the edge, a little outside it
-  const PEB = new THREE.SphereGeometry(0.12, 9, 6),
-    COLS = ['#cfc8ba', '#bdb5a6', '#ddd6c8', '#aaa395', '#c6bfb0'];
+  // pebbles all round the edge, a little outside it: flat chips of card
+  const COLS = ['#cfc8ba', '#bdb5a6', '#ddd6c8', '#aaa395', '#c6bfb0'];
   const n = pts.length;
   let per = 0;
   for (let i = 0; i < n; i++) {
@@ -1476,12 +1276,20 @@ export function pondDress(S, pts, cx, cz, y, seed = 7) {
       oz = z - cz,
       ol = Math.hypot(ox, oz) || 1,
       out = 0.04 + R() * 0.07;
-    const m = new THREE.Mesh(PEB, paper(COLS[Math.floor(R() * COLS.length)]));
-    m.castShadow = m.receiveShadow = true;
-    m.position.set(x + (ox / ol) * out, y + 0.02, z + (oz / ol) * out);
-    m.scale.set(0.85 + R() * 0.55, 0.45 + R() * 0.3, 0.7 + R() * 0.4);
-    m.rotation.y = R() * 6.3;
-    g.add(m);
+    const c = Math.floor(R() * COLS.length),
+      sx = 0.85 + R() * 0.55,
+      sy = 0.45 + R() * 0.3;
+    pebble(
+      g,
+      x + (ox / ol) * out,
+      y - 0.01,
+      z + (oz / ol) * out,
+      0.13 * sx,
+      0.05 + 0.04 * sy,
+      R() * 6.3 + R(),
+      c,
+      COLS
+    );
   }
   // lily pads by the west edge: round, with a notch; one pink flower
   const pad = (r, notch) => {

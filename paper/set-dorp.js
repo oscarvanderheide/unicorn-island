@@ -35,6 +35,8 @@ import { dolphin } from './critters2.js';
 import { findSpots, inOval } from './flora.js';
 import { STORY } from './story.js';
 import { hut } from './fortune.js';
+import { cardField } from './cardfield.js';
+import { BLOOMS } from './bloomcards.js';
 import { dorpLand, bosLand, weiLand, ORIGIN, BACK, SPREAD } from './lands.js';
 
 /** a tile of the pixel game's map -> a place on this set (the fountain square is the middle; 0.6 of a step per tile, spread out by SPREAD) */
@@ -317,6 +319,8 @@ export default {
     const HOUSE = cottage(S, 0.3 * K, H_HIGH, -5.5 * K, 'voordeur'); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
     // a flower garden on both sides of the house (Oscar's idea, 2026-11-26): two beds of paper flowers
     const bunch = bouquet(S); // the flowers she has picked, from the beds or from the grass
+    // both beds' paper flowers are one field of cards (one draw)
+    const bedFlowers = cardField(S, BLOOMS, bunch);
     const beds = [-1, 1].map(s =>
       flowerBed(
         S,
@@ -327,9 +331,11 @@ export default {
         bunch,
         3.6,
         2.0,
-        s < 0 ? ['#e98f8f', '#f2c65c'] : ['#bba6ea', '#f4a6c4']
+        s < 0 ? ['#e98f8f', '#f2c65c'] : ['#bba6ea', '#f4a6c4'],
+        bedFlowers
       )
     );
+    bedFlowers.build();
     // toy windmills (his idea too): one at the outer corner of each flower bed, one by the unicorns' gate, the playground, the pond. A tap, or running past, spins them
     const mills = [
       pinwheel(S, 0.3 * K - 5.75, H_HIGH, -5.5 * K + 1.15),
@@ -732,6 +738,7 @@ export default {
         crow.step(e);
         theFountain.step(e);
         for (const b of beds) b.step(e);
+        bedFlowers.step(e);
         bunch.step(e);
         grass.step(e);
         for (const l of lamps) l.step(e);
