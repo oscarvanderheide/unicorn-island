@@ -18,23 +18,52 @@ const WITCH_FLYING = { w: 300, h: 340, frames: 1, size: .5, draw(g) { g.save(); 
 const ease = k => k * k * (3 - 2 * k);
 
 /** onIsland(x, z): she stands on the candy island (the world's measure) */
-export function mamaFlies(S, onIsland) {
+export function mamaFlies(S, onIsland, hill = null) {   // (hill: the macaron hill, macarons.js: her baby leads her up it, and the film plays on its top)
   const { girl, sfx } = S, me = {};
   const thinkA = bubbleOver(S, 'gedachte-heksvliegt', WITCH_FLYING, 0, 1.25), thinkB = bubbleOver(S, 'gedachte-heksvliegt-zus', WITCH_FLYING, 0, 1.25);
   const film = { cinema: true, mama: true, look: [0, 0], rate: .8, shot: { span: 14, tall: 10, rise: .12, riseTall: .2, ly: 2, fy: 1, fx: 1, fz: 1, lag: 1, min: 3, yaw: 0, dof: .2, range: 8 }, step() { } };
-  let t = -1, calm = 0, path = null, dir = [0, -1], keep = null, base = [0, 0];
+  let lead = null, calm = 0;
+  let t = -1, path = null, dir = [0, -1], keep = null, base = [0, 0];
   const start = () => {
     t = 0; sfx.chime(); const k = S.shared.towerTop || S.shared.keepAt; keep = k ? [k[0], k[2], k[1]] : [girl.x - 20, 4, girl.z - 50];
     const dx = keep[0] - girl.x, dz = keep[2] - girl.z, L = Math.hypot(dx, dz) || 1; dir = [dx / L, dz / L]; base = [girl.x, girl.z];
     // her way: from high behind them, over their heads, out over the sea, and down onto the top of the tower
-    path = [[girl.x - dir[0] * 9, 7, girl.z - dir[1] * 9], [girl.x + dir[0] * 1, 4.2, girl.z + dir[1] * 1], [girl.x + dir[0] * L * .35, 6.5, girl.z + dir[1] * L * .35], [keep[0] - dir[0] * 6, keep[1] + 3.2, keep[2] - dir[1] * 6], [keep[0], keep[1] + .05, keep[2]]];
+    const gy = girl.y || 0; path = [[girl.x - dir[0] * 9, gy + 4, girl.z - dir[1] * 9], [girl.x + dir[0] * 1, gy + 2.5, girl.z + dir[1] * 1], [girl.x + dir[0] * L * .35, Math.max(6.5, gy + 3), girl.z + dir[1] * L * .35], [keep[0] - dir[0] * 6, keep[1] + 3.2, keep[2] - dir[1] * 6], [keep[0], keep[1] + .05, keep[2]]];
     film.shot.yaw = Math.atan2(-dir[0], -dir[1]) + .7; film.look = [girl.x + dir[0] * 1.2, girl.z + dir[1] * 1.2]; film.shot.span = 7.5; film.shot.ly = .3; film.shot.rise = .14; S.play(film); S.cut();
     const u = S.uni; if (u && !u.away) { u.busy = true; u.face = Math.sign(dir[0]) || 1; } girl.face = Math.sign(dir[0]) || 1;
   };
-  return { state: () => ({ film: t >= 0, t: +t.toFixed(1), seen: !!S.gear.sawMama }), start, step({ dt }) {
+  /* her baby leads the way (Oscar, 2026-12-01: "we need to go somewhere or do something to see the movie"; idea A): soon after
+     they land she sniffs the air, neighs and trots off across the island to the macaron hill, stopping to look back and call
+     whenever the girl falls behind, up the little macarons to the top, and waits there; the girl on the top too: the film */
+  const fol = () => hill && hill.steps;
+  const leadRoute = () => { const s0 = hill.steps[0], out = [s0[0] - hill.top[0], s0[2] - hill.top[2]], l = Math.hypot(out[0], out[1]) || 1; return [s0[0] + out[0] / l * .9, s0[2] + out[1] / l * .9]; };
+  const stepLead = dt => {
+    const u = S.uni, ok = hill && !S.gear.sawMama && S.gear.island && S.where() === 'regenboog' && u && !u.away && S.quest.stage === 'baby';
+    if (!ok) { if (lead && u) { u.busy = false; u.strolling = false; } lead = null; calm = 0; return; }
+    if (!lead) { calm = !S.playing() && onIsland(girl.x, girl.z) ? calm + dt : 0; if (calm > 1.6) lead = { phase: 'sniff', t: 0, route: [], wait: 0, onStair: -1 }; return; }
+    if (S.playing()) return;   // (a toy or film of its own: she waits)
+    lead.t += dt; u.busy = true; const far = Math.hypot(girl.x - u.x, girl.z - u.z);
+    if (lead.phase === 'sniff') { u.strolling = false; u.face = Math.sign(hill.top[0] - u.x) || 1;
+      if (Math.floor(lead.t / .4) !== Math.floor((lead.t - dt) / .4) && lead.t < 1.6) { u.hopV = .9; sfx.peep(); }
+      if (lead.t > 1.9) { u.hopV = 2.8; sfx.neigh(); lead.phase = 'go'; lead.t = 0; } return; }
+    // she waits, looking back and calling, while the girl is far behind
+    const behind = lead.phase !== 'top' && far > (lead.onStair >= 0 ? 3.2 : 4.6), caught = far < (lead.onStair >= 0 ? 2.2 : 3.0);
+    if (lead.waiting && caught) lead.waiting = false; else if (!lead.waiting && behind) { lead.waiting = true; lead.wait = 0; }
+    if (lead.waiting) { u.strolling = false; u.face = Math.sign(girl.x - u.x) || u.face; lead.wait -= dt; if (lead.wait <= 0) { lead.wait = 1.4; u.hopV = 2.2; sfx.neigh(); } return; }
+    if (lead.phase === 'top') { u.strolling = false; u.face = Math.sign(dir0()[0]) || 1; lead.wait -= dt; if (lead.wait <= 0) { lead.wait = 2.2; u.hopV = 1.6; if (Math.random() < .6) sfx.neigh(); }
+      if (hill.onTop(girl.x, girl.z) && !girl.walking) { lead = null; start(); } return; }
+    // on she goes: across the island to the foot of the stair (found a stretch at a time), then up the little macarons
+    if (!lead.route.length) {
+      if (lead.onStair < 0) { const [fx, fz] = leadRoute(); if (Math.hypot(fx - u.x, fz - u.z) < .2) lead.onStair = 0; else lead.route = [...S.way(u, fx, fz), [fx, fz]].slice(0, 6); }
+      if (lead.onStair >= 0) { if (lead.onStair < hill.steps.length) { const p = hill.steps[lead.onStair++]; lead.route = [[p[0], p[2]]]; } else { const tp = [hill.top[0] + (hill.steps[hill.steps.length - 1][0] - hill.top[0]) * .25, hill.top[2] + (hill.steps[hill.steps.length - 1][2] - hill.top[2]) * .25]; if (Math.hypot(tp[0] - u.x, tp[1] - u.z) < .1) { lead.phase = 'top'; lead.wait = .4; u.hopV = 2.6; sfx.neigh(); return; } lead.route = [tp]; } } }
+    const [tx, tz] = lead.route[0], dx = tx - u.x, dz = tz - u.z, d = Math.hypot(dx, dz), sp = lead.onStair >= 0 ? 1.5 : 2.3;
+    if (d < .06) { lead.route.shift(); return; }
+    const st = Math.min(d, sp * dt); u.x += dx / d * st; u.z += dz / d * st; u.strolling = true; if (Math.abs(dx) > .03) u.face = Math.sign(dx);
+  };
+  const dir0 = () => { const k = S.shared.towerTop || S.shared.keepAt; if (!k) return [0, -1]; const dx = k[0] - girl.x, dz = k[1] - girl.z, L = Math.hypot(dx, dz) || 1; return [dx / L, dz / L]; };
+  return { state: () => ({ film: t >= 0, t: +t.toFixed(1), seen: !!S.gear.sawMama, lead: lead ? lead.phase : null, waiting: !!(lead && lead.waiting), stair: lead ? lead.onStair : -1 }), start, step({ dt }) {
     thinkA.step(dt); thinkB.step(dt);
-    if (t < 0) { const ok = !S.gear.sawMama && S.gear.island && S.where() === 'regenboog' && !S.playing() && !girl.walking && onIsland(girl.x, girl.z) && S.uni && !S.uni.away && S.quest.stage === 'baby';
-      calm = ok ? calm + dt : 0; if (calm > 1.4) start(); return; }
+    if (t < 0) { stepLead(dt); return; }
     const was = t; t += dt; const mama = S.mama(), u = S.uni;
     mama.keep = true;
     // mama: gliding in over them and away to the castle
@@ -53,7 +82,7 @@ export function mamaFlies(S, onIsland) {
       if (was < 11.4 && t >= 11.4) { mama.hopV = 1.4; sfx.neigh(); } }
     // back to the baby, who wants to go too
     if (was < 13.4 && t >= 13.4) { mama.g.visible = false; film.shot.yaw = 0; film.look = [u ? (girl.x + u.x) / 2 : girl.x, girl.z]; film.shot.span = 6.4; film.shot.ly = .5; film.shot.rise = .2; S.cut();
-      sisterCome(S, me, [girl.x + 4, girl.z + 1.4]); }
+      { const z0 = sisterCome(S, me, [girl.x + 4, girl.z + 1.4]); if (z0 && hill && hill.onTop(girl.x, girl.z)) { const p = hill.steps[hill.steps.length - 3]; z0.x = p[0]; z0.z = p[2]; } } }   // (up on the hill she comes running up the last little macarons)
     if (t >= 13.4 && u && !u.away) { u.busy = true; u.view = 'side'; u.face = Math.sign(dir[0]) || 1;
       // she rears up and stretches her neck after her mama, kicking her front legs ...
       if (t > 14.2 && t < 16.4) { const k = Math.min(1, (t - 14.2) / .5); u.lean = -u.face * .55 * k + Math.sin(t * 22) * .05; u.lift = .12 * k; if (Math.floor(t * 6) !== Math.floor(was * 6)) sfx.click(); }

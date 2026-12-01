@@ -344,7 +344,8 @@ function buildSet(def) {
     hand: (f = girl) => { f.g.updateMatrixWorld(true); return f.point(kidPoints(f.kid, f.view, f.poseOf(f.frame), f.frame).hold); },   // where her two hands are, in the world: for what she carries (or her sister's: S.hand(S.zus()))
     head: (f = girl) => { f.g.updateMatrixWorld(true); return f.point(kidPoints(f.kid, f.view, f.poseOf(f.frame), f.frame).top); },   // the top of her head, in the world (or her sister's)
     glue: group => bake(group),   // a thing that moves as a whole (a windmill's sails): glue its pieces into one, so it is one draw
-    move: (f, dx, dz) => move(f, dx, dz),   // for whoever lives here: a step that minds walls and edges; false if there was no way
+    move: (f, dx, dz) => move(f, dx, dz),
+    way: (f, x, z) => wayTo(x, z, f),   // the way for `f` to (x, z) round what stands there ([] when it is straight; a stretch at a time when far): her baby leading her (mamafly.js)   // for whoever lives here: a step that minds walls and edges; false if there was no way
     dry: (x, z) => { const f = floorAt(x, z); return !!f && !f.swim; },   // is there ground here (any island's, a jetty, a mountain), not water? (the boat keeps off it)
     land: (x, z) => s.floors.some(f => f.pts && !f.swim && f.h !== null && inPoly(f.pts, x, z)),   // is this spot (the world's measure) on this island's own ground (not a bridge, not the water)?
     where: () => set.name,   // the set she stands on now
@@ -1660,8 +1661,8 @@ const STORY_POINTS = [
     ['The cave behind the waterfall', { stage: 'baby', gear: T1, at: ['grot', 'start'], seen: ['ei', 'uitgekomen', 'schat'] }],
     ['The beach: the gull and the ice cream', { stage: 'baby', gear: { ...T1b, wingTry: true, feathers: ['papegaai'] }, at: ['strand', 'icecream'], seen: ['ei', 'uitgekomen'] }],   // (the witch has asked for it: wingTry)
     ['The beach: the boat and the seven rings', { stage: 'baby', gear: T1b, at: ['boat'], seen: ['ei', 'uitgekomen'] }],
-    ['Candy island, after the blast', { stage: 'baby', gear: { ...T2, sawMama: false }, at: ['regenboog', 'tree'], seen: ['ei', 'uitgekomen', 'eiland'] }],
-    ['Candy island: the parrot and the drums', { stage: 'baby', gear: T2, at: ['regenboog', 'drums'], seen: ['ei', 'uitgekomen', 'eiland'] }],
+    ['Candy island, after the blast', { stage: 'baby', gear: { ...T2, sawMama: false, parrotOar: 'water' }, at: ['regenboog', 'tree'], seen: ['ei', 'uitgekomen', 'eiland'] }],
+    ['Candy island: the parrot and the drums', { stage: 'baby', gear: { ...T2, parrotOar: 'water' }, at: ['regenboog', 'drums'], seen: ['ei', 'uitgekomen', 'eiland'] }],
     ["The parrot's feather: to the witch", { stage: 'baby', gear: { ...T2, parrotOar: 'back', feathers: ['papegaai'] }, at: ['bos', 'witch'], seen: ['ei', 'uitgekomen', 'eiland'] }]]],
   ['Wings', [
     ['Three feathers: to the witch', { stage: 'baby', gear: { ...T3, feathers: FEATHERS3 }, at: ['bos', 'witch'], seen: ['ei', 'uitgekomen', 'eiland'] }],
@@ -1942,6 +1943,8 @@ window.__p = {
   /** (for tests) start again at one of the story points, as Oscar's book does: `name` is its line in the book (needs ?test) */
   storyPoint: name => { for (const [, pts] of STORY_POINTS) for (const [n, o] of pts) if (n === name) { goToPoint(n, o); return true; } return false; },
   placeAt(x, z) { girl.x = x; girl.z = z; uni.x = x; uni.z = z - .9; if (heightAt(uni.x, uni.z) === null) { uni.x = x - 1; uni.z = z; } target = null; },
+  hillSteps() { const q = sets.find(s => s.name === 'regenboog'); const h = q && q.toys && q.toys.macaronberg; return h ? h.steps.map(p => [p[0], p[2]]) : null; },
+  hillTop() { const q = sets.find(s => s.name === 'regenboog'); const h = q && q.toys && q.toys.macaronberg; return h ? h.top : null; },
   walkTo(x, z) { target = goTo(x, z); return target.way.map(([a, b]) => [+a.toFixed(2), +b.toFixed(2)]); },
   /** what fell from trees, and (for tests) let the tree nearest her drop this: 'appel', 'rups', 'sok', 'laars', 'vogelaar' */
   coins: () => purse.coins,

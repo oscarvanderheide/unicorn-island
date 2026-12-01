@@ -87,6 +87,11 @@ export function oarThief(S, parrot, kit, perch) {
   const pivot = th => { const { E, u } = inBoat(), G = [E[0] + u[0] * Math.cos(th) * LONG, E[1] + Math.sin(th) * LONG, E[2] + u[1] * Math.cos(th) * LONG]; return { G, d: norm([E[0] - G[0], E[1] - G[1], E[2] - G[2]]) }; };
   /** the jetty: j points from the boat in to the land; s, where she gets in */
   const jetty = () => { const st = boat().state(), i = st.names.indexOf('regenboog'), s = st.stands[i], m = st.moors[i], l = Math.hypot(s[0] - m[0], s[1] - m[1]) || 1; return { s, j: [(s[0] - m[0]) / l, (s[1] - m[1]) / l] }; };
+  /** where the oar floats, thrown out of the boat when the island rose (Oscar, 2026-12-01: "the oar should be floating in the
+   *  water"): out from the jetty's end, off to the side of the boat, in plain sight. G: its grip, phi: which way it points */
+  const floating = time => { const { s, j } = jetty(), n = [-j[1], j[0]], st = kit.stone(), side = ((st.x - s[0]) * n[0] + (st.z - s[1]) * n[1]) > 0 ? -1 : 1;
+    const x = s[0] - j[0] * 3.6 + n[0] * 1.7 * side, z = s[1] - j[1] * 3.6 + n[1] * 1.7 * side;
+    return { G: [x + Math.sin(time * .7) * .06, WATER_Y + .05 + Math.sin(time * 1.9) * .025, z + Math.cos(time * .6) * .05], phi: Math.atan2(n[1], n[0]) + .5 + Math.sin(time * .5) * .12 }; };
   const awayFromDrums = () => { const st = kit.stone(), dd = kit.at().map(p => [p[0] - st.x, p[2] - st.z]).reduce((a, c) => [a[0] + c[0], a[1] + c[1]], [0, 0]), m = Math.hypot(dd[0], dd[1]) || 1; return [-dd[0] / m, -dd[1] / m]; };
 
   /* ---------- the girl and her unicorn step aside first, off the way the parrot will drag the oar ---------- */
@@ -174,15 +179,32 @@ export function oarThief(S, parrot, kit, perch) {
       const B = boat(), lies = B && B.state().lies === 'regenboog' && !B.state().mode && !B.state().empty;
       // the moment: the boat lies at the jetty, she is on the island near it and nothing else goes on
       const nearBoat = lies && Math.hypot(girl.x - B.state().boat[0], girl.z - B.state().boat[1]) < 4.2;   // (when she comes near the boat: Oscar)
-      if (!mode && nearBoat && S.gear.oars && S.gear.sawMama && !S.gear.parrotOar && S.feathers.wants('papegaai') && S.where() === 'regenboog' && !S.playing()) { calm += dt; if (calm > .25) api.grab(); } else calm = 0;
-      if (!mode) { oar.visible = false; return; }
+      const inWater = S.gear.parrotOar === 'water';
+      if (!mode && nearBoat && S.gear.oars && S.gear.sawMama && (inWater || !S.gear.parrotOar) && S.feathers.wants('papegaai') && S.where() === 'regenboog' && !S.playing()) { calm += dt; if (calm > .25) api.grab(); } else calm = 0;
+      // the oar out on the water, bobbing (until the parrot comes for it)
+      if ((!mode || mode === 'aside' || mode === 'fly') && inWater && B && S.where() === 'regenboog') { const fl = floating(time); boatSolid = false; put(fl.G, dirOf(fl.phi, 0)); oar.visible = true; if (Math.floor(time / 1.7) !== Math.floor((time - dt) / 1.7)) { const tp = tipNow(); S.confetti(tp[0], WATER_Y + .05, tp[2], ['#cfeaf0', '#fbf7ee'], 2, undefined, .4); } }
+      else if (!mode) oar.visible = false;
+      if (!mode) return;
       t += dt; boatSolid = true; holding = null;
       if (aside) stepUni(dt);
       if (mode === 'aside') {   // she steps off the way (the parrot ruffles on its perch), then the film starts
         fr = Math.floor(t * 6) % 2;
         if (t > 3.5) { girl.face = Math.sign(B.boat.x - girl.x) || 1; mode = 'fly'; t = 0; fly = { from: [f.x, f.y, f.z] }; S.play(film); sfx.flutter(); sfx.squawk(); }
         return; }
-      if (mode === 'fly') {   // from the perch to the boat, its toes to the oar's handle
+      if (mode === 'fly' && inWater) {   // from the perch out over the water, its toes down to the floating oar's grip
+        const k = Math.min(1, t / 2.0), e = smooth(k), fl = floating(time), G = fl.G, a = fly.from;
+        fr = 1 + (Math.floor(t * 8) % 2); f.lean = 0; f.face = Math.sign(G[0] - a[0]) || -1; sync(); const p = pt(FEET), off = [f.x - p[0], f.y - p[1], f.z - p[2]];
+        stand(lerp(a[0], G[0] + off[0], e), lerp(a[2], G[2] + off[2], e), lerp(a[1], G[1] + off[1], e) + Math.sin(k * Math.PI) * 1.3);
+        lookAt([lerp(f.x, G[0], .5), lerp(f.y, G[1], .5) + .4, lerp(f.z, G[2], .5)]);
+        if (k >= 1) { mode = 'pluck'; t = 0; fly = { G0: G, phi: fl.phi }; sfx.splash(); girl.hopV = 2.4; S.confetti(G[0], WATER_Y + .1, G[2], ['#cfeaf0', '#ffffff', '#9fd3e0'], 12, undefined, 1.8); } }
+      else if (mode === 'pluck') {   // wings beating hard, it lifts the oar out of the water with its claws, dripping, the blade last
+        boatSolid = false; const k = Math.min(1, t / 1.8), up = smooth(k) * 1.6 + Math.sin(t * 9) * .03, G = [fly.G0[0], fly.G0[1] + up, fly.G0[2]];
+        fr = 1 + (Math.floor(t * 12) % 2); f.lean = Math.sin(t * 7) * .12;
+        fly.eps = aim(G, fly.phi, lerp(0, CARRY, smooth(k))); holdAt(FEET, G); holding = FEET; lookAt([G[0], G[1] - .3, G[2]]);
+        if (Math.floor(t * 5) !== Math.floor((t - dt) * 5) && k < .9) { const tp = tipNow(); S.confetti(tp[0], tp[1], tp[2], ['#cfeaf0', '#9fd3e0', '#ffffff'], 3, undefined, .7); if (Math.floor(t * 5) % 2) sfx.splash(); }
+        if (Math.floor((t - dt) / .6) !== Math.floor(t / .6)) { sfx.squawk(); grabs++; }
+        if (k >= 1) { mode = 'carry'; t = 0; S.gear.parrotOar = 'taken'; S.save && S.save(); const { s, j } = jetty(); fly = { from: G, to: [s[0] + j[0] * 1.25, 0, s[1] + j[1] * 1.25] }; fly.to[1] = groundAt(fly.to[0], fly.to[2]); cruise = Math.max(G[1], fly.to[1] + LONG * Math.sin(-CARRY) + .3); f.lean = 0; } }
+      else if (mode === 'fly') {   // from the perch to the boat, its toes to the oar's handle
         const k = Math.min(1, t / 1.7), e = smooth(k), G = pivot(0).G, a = fly.from;
         fr = 1 + (Math.floor(t * 8) % 2); f.lean = 0; f.face = Math.sign(G[0] - a[0]) || -1; sync(); const p = pt(FEET), off = [f.x - p[0], f.y - p[1], f.z - p[2]];
         stand(lerp(a[0], G[0] + off[0], e), lerp(a[2], G[2] + off[2], e), lerp(a[1], G[1] + off[1], e) + Math.sin(k * Math.PI) * 1.1);

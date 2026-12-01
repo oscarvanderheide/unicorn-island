@@ -68,7 +68,7 @@ export function ferry(S, ends0) {
   // a little pennant on a stick at the bow, so she can see which way it points
   { const st = m3(new THREE.CylinderGeometry(.012, .012, .7, 5), '#8d6a48'); st.position.set(.9, .75, 0); g.add(st);
     const fl = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(-.32, -.08), new THREE.Vector2(0, -.16)])), paper('#f4a6c4', { side: THREE.DoubleSide })); fl.position.set(.9, 1.08, 0); fl.userData.live = true; g.add(fl); g.userData.flag = fl; }
-  const think = bubbleOver(S, 'gedachte-roeispanen', THOUGHTS.roeispanen, 0, 1.1), thinkParrot = bubbleOver(S, 'gedachte-papegaai', ANIMALS2.papegaai, 0, 1.1), oarsOk = () => !!S.gear.oars && S.gear.parrotOar !== 'taken'; let wished = 0, oarGone = false, oarOut = 0, nearBy = false, bob = 0;   // (the parrot on the candy island has one of them: parrotoar.js)
+  const think = bubbleOver(S, 'gedachte-roeispanen', THOUGHTS.roeispanen, 0, 1.1), thinkParrot = bubbleOver(S, 'gedachte-papegaai', ANIMALS2.papegaai, 0, 1.1), oarsOk = () => !!S.gear.oars && S.gear.parrotOar !== 'taken' && S.gear.parrotOar !== 'water'; /* ('water': thrown out of the boat when the candy island rose, it floats by the jetty: parrotoar.js) */ let wished = 0, oarGone = false, oarOut = 0, nearBy = false, bob = 0;   // (the parrot on the candy island has one of them: parrotoar.js)
   let at = 0, mode = null, t = 0, from = null, to = null, crossings = 0, empty = false, wait = 0, left = false, bumps = 0, fetchTo = -1;
   let ends = ends0; const allEnds = () => { const more = (S.shared.jetties || []).filter(j => !ends0.some(e => e.name === j.name)); if (ends.length !== ends0.length + more.length) ends = [...ends0, ...more]; return ends; };
   const boat = { x: 0, z: 0, a: 0, v: 0 };   // where the boat is and which way it points (a: as atan2(-dz, dx), so rotation.y = a)
@@ -149,7 +149,7 @@ export function ferry(S, ends0) {
       if (Math.floor(T * 6) !== Math.floor((T - dt) * 6)) S.confetti(girl.x, gy + .3, girl.z, ['#fbf7ee', '#e98f8f', '#f2d86b', '#8fc3e0'], 2, S.starGeo, .8);
       { const kb = Math.min(1, k / .85), d = dock(B.at), by = Math.sin(kb * Math.PI) * (top + 1.5);   // the boat: tumbling over in the air, down by the island's jetty
         boat.x = B.from.x + (d.x - B.from.x) * kb; boat.z = B.from.z + (d.z - B.from.z) * kb; g.position.set(boat.x, WATER_Y + by, boat.z); g.rotation.set(kb < 1 ? kb * Math.PI * 2 : 0, B.from.a + (d.a - B.from.a) * kb, kb < 1 ? kb * Math.PI * 1.3 : 0); oarsGo(kb < 1 ? 1 : 0, T * 3);
-        if (kb >= 1 && !B.splashed) { B.splashed = true; at = B.at; remember(); place(d.x, d.z, d.a, 0); sfx.splash(); S.confetti(d.x, WATER_Y + .3, d.z, ['#cfeaf0', '#ffffff', '#9fd3e0'], 20, undefined, 3.2); } }
+        if (kb >= 1 && !B.splashed) { B.splashed = true; at = B.at; remember(); place(d.x, d.z, d.a, 0); sfx.splash(); if (!S.gear.sawMama && !S.gear.parrotOar && S.feathers.wants('papegaai')) { S.gear.parrotOar = 'water'; S.save(); } /* (its oar flew out as it tumbled: it floats off the jetty, and she cannot leave till the parrot fetches it, Oscar 2026-12-01) */ S.confetti(d.x, WATER_Y + .3, d.z, ['#cfeaf0', '#ffffff', '#9fd3e0'], 20, undefined, 3.2); } }
       if (k >= 1) { mode = null; blastQ = null; girl.lean = 0; if (!uni.away) { uni.lift = 0; uni.lean = 0; uni.busy = false; uni.hopV = 3; } sfx.thud(); B.onLand(); }
       return; }
     if (mode === 'dock') {   // gliding in, and swinging round as it comes so it lies with its bow out to sea again
@@ -171,7 +171,7 @@ export function ferry(S, ends0) {
     // coming near the boat without its oar, she sees it is missing by herself (Oscar, 2026-11-30: "when getting near the boat,
     // we should see a thinking cloud with the missing oar"): once each time she comes up to it
     { const d = Math.hypot(girl.x - boat.x, girl.z - boat.z), quiet = !S.playing() && !mode && !empty;
-      if (d > 4.5) nearBy = false; else if (d < 2.6 && !nearBy && quiet && !oarsOk()) { nearBy = true; wished++; girl.face = Math.sign(boat.x - girl.x) || 1; (S.gear.parrotOar === 'taken' ? thinkParrot : think).show(3.4, girl); sfx.rustle(); } } for (const { o, s } of oars) { o.visible = !!S.gear.oars && !(s > 0 && (oarGone || S.gear.parrotOar === 'taken')); if (s > 0 && mode !== 'sail' && mode !== 'dock') o.position.x = .05 + oarOut; }   // (rowing, rowing() puts it in her hands)
+      if (d > 4.5) nearBy = false; else if (d < 2.6 && !nearBy && quiet && !oarsOk()) { nearBy = true; wished++; girl.face = Math.sign(boat.x - girl.x) || 1; (S.gear.parrotOar === 'taken' ? thinkParrot : think).show(3.4, girl); sfx.rustle(); } } for (const { o, s } of oars) { o.visible = !!S.gear.oars && !(s > 0 && (oarGone || S.gear.parrotOar === 'taken' || S.gear.parrotOar === 'water')); if (s > 0 && mode !== 'sail' && mode !== 'dock') o.position.x = .05 + oarOut; }   // (rowing, rowing() puts it in her hands)
     // where the save says it lies (and back at the beach in a new story round, paper.js goHome)
     if (!mode && !empty) { const i = ends.findIndex(e => e.name === (S.gear.boat || 'strand')); if (i >= 0 && i !== at && (!ends[i].open || ends[i].open())) at = i; }
     bob = Math.max(0, bob - dt * 1.3);
