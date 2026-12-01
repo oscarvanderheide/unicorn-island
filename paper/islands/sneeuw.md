@@ -104,9 +104,11 @@ Built as the brief says, not yet seen by Oscar. The map's report is quiet (it na
   - the north-west bank beside the workshop, behind the sleigh, 0.24;
   - the west bank behind the reindeer, 0.22;
   - the east bank past the pond, 0.2.
-- **Firs:** 12 (was 16), all in groves on the banks: three on the north-west bank, three and two on the north bank (open
-  behind the tree), two on the east bank, two at the west bank's north end (at its south end they stood in front of her
-  at the place `west`). None on the icy rim and none in the south corners any more.
+- **Firs:** 10 (was 16), all in groves on the banks, each at least 0.45 inside its bank's edge: two on the north-west
+  bank behind the sleigh, three and three on the north bank (open behind the tree), two on the east bank. None on the icy
+  rim and none in the south corners any more.
+- **The west bank is bare:** from Santa's camera, turned to the side, it is the foreground, and firs on it stood big and
+  blurred at the foot of the picture at the sleigh. Now it is a plain drift of snow beside the reindeer.
 - **Drifts:** the ten scattered folded mounds are gone, the banks are the drifts now. The three behind the tree stay.
 - **Ways:**
   - a landing round at `start`, where she arrives; the main way runs from it up to the square (it started at the shore);
@@ -125,6 +127,6 @@ heap and its fort, the snowman, the cameras, the spots, and the places `santa` a
 
 Still to judge:
 
-- At the sleigh (camera `werkplaats`, turned a little to the side) the west bank's two firs stand blurred at the left
-  edge of the picture, beside her, not in front. One fir stood there before too.
+- By the penguins (camera `iglo`, low and close) the east bank's firs stand at the right edge of the picture, beside
+  her, as the east firs did before.
 - The south half is still open snow with the landing in it. That is the camera's side, so nothing tall goes there.

@@ -275,28 +275,26 @@ export default {
     const grove = list => {
       for (const [x, z, s] of list) firs.push(fir(S, x, H + riseAt(x, z), z, s, seed++));
     };
+    // (every fir at least 0.45 inside its bank; the west bank is bare: from Santa's camera, turned to the side, it is
+    // the foreground, and firs on it stood big and blurred at the foot of the picture)
     grove([
-      [-14.0, -6.7, 1.15],
-      [-12.9, -7.7, 0.95],
-      [-14.6, -5.9, 0.8]
-    ]); // the north-west bank, beside the workshop
+      [-13.0, -6.4, 1.1],
+      [-13.6, -5.9, 0.85]
+    ]); // the north-west bank, beside the workshop, behind the sleigh
     grove([
-      [-4.6, -9.4, 1.2],
-      [-3.0, -9.9, 0.95],
-      [-5.4, -8.7, 0.8]
+      [-4.8, -9.3, 1.2],
+      [-3.6, -9.1, 0.95],
+      [-2.6, -8.6, 0.75]
     ]); // the north bank, left of the tree
     grove([
       [2.8, -9.6, 1.05],
-      [4.1, -9.0, 0.85]
+      [3.9, -9.2, 0.85],
+      [2.1, -8.8, 0.75]
     ]); // the north bank, right of the tree
     grove([
       [15.0, -1.2, 1.0],
       [15.1, 0.9, 0.8]
     ]); // the east bank, past the ice
-    grove([
-      [-15.3, -0.2, 0.95],
-      [-15.4, 1.5, 0.8]
-    ]); // the west bank, behind the reindeer and the snowman
     // three folded drifts right behind the big tree (solid: there is no room there to be hidden by it)
     const DRIFT = paper('#eef3f8', { map: snowMap, extra: { flatShading: true } });
     const drift = (x, z, rx, rz, h) => {
