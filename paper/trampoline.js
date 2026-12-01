@@ -12,7 +12,7 @@
 //                side; she bounces too, across the mat from her, about as high as she does. The mat is one: whoever lands
 //                while the other is down in it throws her up, extra high, with a giggle (and a somersault, if she is high
 //                already). When she gets off, her sister has one last bounce and runs home
-import { THREE, paper } from './kit.js';
+import { THREE, paper, slab } from './kit.js';
 import { come, mine, run, home } from './sister.js';
 
 const m3 = (geo, col, o) => {
@@ -48,11 +48,26 @@ export function trampoline(S, x, y, z) {
   g.add(mat);
   const base = matGeo.attributes.position.array.slice();
   const COLS = ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea', '#f2b56b', '#9ed9a0'];
+  // the pad: twelve flat cushions of card, one per colour in turn, each a trapezoid laid round the mat with a hair of a gap
+  // between them (folded card, not a smooth ring: Oscar, 2026-12-01, "just do it all")
   for (let i = 0; i < 12; i++) {
-    const p = m3(new THREE.TorusGeometry(R + 0.1, 0.09, 8, 10, (Math.PI * 2) / 12 + 0.01), COLS[i % COLS.length]);
-    p.rotation.x = Math.PI / 2;
-    p.rotation.z = (i * Math.PI * 2) / 12;
-    p.position.y = TOP + 0.02;
+    const a0 = (i * Math.PI * 2) / 12 + 0.012,
+      a1 = ((i + 1) * Math.PI * 2) / 12 - 0.012,
+      r0 = R - 0.01,
+      r1 = R + 0.21,
+      col = paper(COLS[i % COLS.length]),
+      p = slab(
+        [
+          [Math.cos(a0) * r0, Math.sin(a0) * r0],
+          [Math.cos(a0) * r1, Math.sin(a0) * r1],
+          [Math.cos(a1) * r1, Math.sin(a1) * r1],
+          [Math.cos(a1) * r0, Math.sin(a1) * r0]
+        ],
+        TOP + 0.1,
+        0.15,
+        col,
+        col
+      );
     g.add(p);
   }
   for (let i = 0; i < 6; i++) {

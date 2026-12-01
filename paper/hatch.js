@@ -15,7 +15,7 @@
 //   then         the baby hops and gives her a heart, and the next morning comes. (Oscar: "no need to show the castle yet": the
 //                star picture seen from the mountain by the waterfall, mountain.js, and the baby's wish for wings at the meadow's
 //                east end are the hints)
-import { THREE, paper, card, circlePts, sunPts, whiteEdge } from './kit.js';
+import { THREE, paper, card, slab, circlePts, sunPts, whiteEdge } from './kit.js';
 import { come as sisterCome, run as sisterRun, home as sisterHome } from './sister.js';
 
 const ease = k => k * k * (3 - 2 * k),
@@ -42,8 +42,12 @@ export function nest(S, x, y, z, o = {}) {
     m.castShadow = true;
     g.add(m);
   }
-  const hay = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.34, 0.09, 18), paper('#e8cf86'));
-  hay.position.y = 0.05;
+  // the hay: a flat cake of straw-coloured card with a ragged edge (folded card, not a smooth round)
+  const hayPts = circlePts(0.4, 7, 22).map(([px, pz], i) => {
+    const k = 1 + (i % 2 ? -0.08 : 0.04) + Math.sin(i * 2.3) * 0.03;
+    return [px * k, pz * k];
+  });
+  const hay = slab(hayPts, 0.095, 0.09, paper('#e8cf86'), paper('#d4b76c'));
   g.add(hay);
   S.glue(g);
   S.solid({ x, z, r: 0.5 });

@@ -540,16 +540,21 @@ export function balloon(S, x, y, z) {
     car.add(r);
   }
   const gores = ['#e98f8f', '#fbf5ea', '#f2c65c', '#fbf5ea', '#9ed9cf', '#fbf5ea', '#bba6ea', '#fbf5ea'];
+  // folded card (Oscar, 2026-12-01: "just do it all": nothing smooth and round): every gore one flat panel wide and five
+  // folds tall, so the envelope is a faceted paper lantern, still a balloon
   gores.forEach((c, i) => {
-    const s = new THREE.Mesh(new THREE.SphereGeometry(1.45, 5, 12, (i / 8) * 6.283, 6.283 / 8), paper(c));
+    const s = new THREE.Mesh(
+      new THREE.SphereGeometry(1.45, 1, 5, (i / 8) * 6.283, 6.283 / 8),
+      paper(c, { extra: { flatShading: true } })
+    );
     s.scale.y = 1.18;
     s.position.y = 3.35;
     s.castShadow = true;
     car.add(s);
   });
   const skirt = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.62, 0.46, 0.5, 12, 1, true),
-    paper('#e98f8f', { side: THREE.DoubleSide })
+    new THREE.CylinderGeometry(0.62, 0.46, 0.5, 8, 1, true),
+    paper('#e98f8f', { side: THREE.DoubleSide, extra: { flatShading: true } })
   );
   skirt.position.y = 1.9;
   car.add(skirt);
