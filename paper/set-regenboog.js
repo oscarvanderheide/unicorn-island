@@ -133,6 +133,7 @@ export default {
       }
     }; // (fast: under her boat, which it throws up into the sky: voyage.js)
     S.floorBox(DECK, J0, BR.z0, JE - 0.2, BR.z1);
+    S.floorBox(H_GRASS, JE - 0.25, BR.z0, JE + 0.5, BR.z1); // (from the planks straight onto the land: the land's floor keeps back from its edge)
     // the macaron hill in the east, with its stair and its long slide (macarons.js): its floors before the grass's, so they count
     const HILL = [16.0, 1.9],
       HILLBOX = [HILL[0] - 4, HILL[1] - 2.4, HILL[0] + 4, HILL[1] + 5],
@@ -582,8 +583,9 @@ export default {
       if (free(x, z, 0.5)) cane(x, z, k++);
     const grass = meadow(S, 0, sweetSpot, 662, 0, undefined, bunch);
     // the giant lollipop the monkey sits on
+    const monkeyPole = new THREE.Group();
     {
-      const g = new THREE.Group();
+      const g = monkeyPole;
       g.position.set(12.2, H_GRASS, -0.6);
       root.add(g);
       const st = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 1.7, 8), paper('#fbf5ea'));
@@ -603,7 +605,7 @@ export default {
 
     const gumMachine = gumballs(S, 0.85, H_GRASS, 0.1); // the gumball machine on the round place in the middle (Oscar: it felt empty): off the line to the rainbow, the gumballs roll out over the place (gumball.js)
     const gummy = gummyBear(S, GUMMY[0], H_GRASS, GUMMY[1]); // (between the pond's place and the children's: straight south of the pond it stood between the camera and her there)
-    hill.screens(root.children); // (what may stand in the way of the camera that goes round the cake with her)
+    hill.screens(root.children, [[monkeyPole, folk.aapje.f]]); // (what may stand in the way of the camera that goes round the cake with her)
     const mamaFilm = mamaFlies(S, () => true, hill); // the first time on the risen island: mama flies over to the castle's tower, and the baby wants to fly too (mamafly.js)   // the giant gummy bear in his pond of lemonade, in the south-east (gummy.js); (not straight south of the painting corner: from the camera he stood in front of it)
     return {
       start: [BR.x1 + 1.2, 0],

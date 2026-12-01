@@ -112,7 +112,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     const a = a0 + i * da,
       h = y + ((i + 1) * (TOP - y)) / (n + 1),
       t = tierAt(h),
-      ri = t.r - 0.05,
+      ri = t.r - 0.15, // (well into the tier: its own floor is a many-sided ring a little inside its round edge)
       ro = t.r + OUT,
       rm = (ri + ro) / 2;
     root.add(slab(wedge(a - da / 2 - 0.01, a + da / 2 + 0.01, t.r - 0.2, ro + 0.02), h, 0.16, waferM, waferM2));
@@ -129,7 +129,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     const f = line[0],
       rm0 = Math.hypot(f.x - cx, f.z - cz),
       l = line[n - 1],
-      aT = l.a + da * 0.9;
+      aT = l.a;
     line.unshift({
       x: cx + Math.cos(a0 - da * 1.2) * (rm0 + 0.15),
       y,
@@ -329,7 +329,9 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     }),
     NL = LW.length;
   let auto = null,
-    after = null;
+    after = null,
+    railed = false,
+    landed = false;
   const nearest = () => {
     const gy = girl.y || 0;
     let best = { d: 9, u: 0 };
@@ -367,10 +369,24 @@ export function macaronHill(S, cx, cz, y, o = {}) {
   S.guide((ix, iz, keys, goal) => {
     if (S.playing() || ride >= 0) return null;
     if (onTop(girl.x, girl.z)) {
+      // up off the stair with a key held: she stops on the top until it is let go (on she would walk into the slide's mouth,
+      // and her baby's film waits for her to stand on the top)
+      if (railed) landed = true;
+      railed = false;
+      if (landed && keys) return [0, 0];
+      landed = false;
+      // pushed off the top's edge near where the stair leaves it: onto the stair (not along the edge beside it)
+      if (keys) {
+        const e = LW[NL - 1],
+          [px, pz] = unit(ix, iz),
+          [ox, oz] = unit(girl.x - top[0], girl.z - top[2]);
+        if (Math.hypot(e.x - girl.x, e.z - girl.z) < 0.9 && px * ox + pz * oz > 0.3)
+          return unit(LW[NL - 2].x - girl.x, LW[NL - 2].z - girl.z);
+      }
       if (auto === 'up' || keys) auto = null;
       if (auto !== 'down') return null;
       const e = LW[NL - 1];
-      if (Math.hypot(e.x - girl.x, e.z - girl.z) > 0.3) return unit(e.x - girl.x, e.z - girl.z);
+      if (nearest().d > 0.45) return unit(e.x - girl.x, e.z - girl.z);
     } // (down from the top: first over to where the stair leaves it)
     const p = nearest();
     if (p.d > 0.75) {
@@ -401,6 +417,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
       return null;
     } // (down at its foot: on to where she was tapped to go)
     const q = railAt(p.u + dir * 0.7);
+    railed = dir > 0;
     return unit(q.x - girl.x, q.z - girl.z);
   });
   const climb = hit => {
@@ -510,7 +527,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
   let screens = [];
   return {
     /** the set's tall things round the cake that may stand in the climbing camera's way (each kept as a piece of its own) */
-    screens(list) {
+    screens(list, riders = []) {
       const b = new THREE.Box3(),
         c = new THREE.Vector3();
       screens = [];
@@ -522,7 +539,8 @@ export function macaronHill(S, cx, cz, y, o = {}) {
         const d = Math.hypot(c.x - top[0], c.z - top[2]);
         if (b.max.y - b.min.y < 1.1 || d > 10 || d < 3) continue;
         o.userData.live = true;
-        screens.push({ o, x: c.x, z: c.z, r: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2 });
+        const fig = (riders.find(([g]) => g === o) || [])[1];
+        screens.push({ o, fig, hid: false, x: c.x, z: c.z, r: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2 });
       }
       return screens.length;
     },
@@ -564,7 +582,10 @@ export function macaronHill(S, cx, cz, y, o = {}) {
             vz = q.z - ez,
             al = (vx * lx + vz * lz) / L,
             hide = lens && al > -q.r && al < L - 0.3 && Math.abs(vx * lz - vz * lx) / L < q.r + 0.4;
+          if (hide === q.hid) continue;
+          q.hid = hide;
           q.o.visible = !hide;
+          if (q.fig) q.fig.g.visible = !hide; // (who sits on it goes with it: the monkey on its lollipop)
         }
       }
       // into the slide's mouth from the top: off she goes
