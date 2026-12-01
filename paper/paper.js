@@ -5721,6 +5721,8 @@ let last = performance.now(),
   time = 0,
   wacc = 0,
   still = false; // still: the clock of the stop motion stands (for comparing screenshots)
+// (the island seen from above, for __p.map; null in the game)
+let mapCam = null;
 function frame(now) {
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
   last = now;
@@ -6228,10 +6230,17 @@ function frame(now) {
     tracking.last = now;
   }
   renderer.info.reset();
+  // the island seen from straight above (__p.map, for designing an island's layout): drawn instead of the game's camera
+  const eye = mapCam || camera;
+  // (no haze over the map: the game's fog is meant for a camera at her height)
+  if (mapCam) {
+    scene.fog.near = 500;
+    scene.fog.far = 600;
+  }
   // a set the camera cannot see sleeps: its pieces are big glued sheets, and without this every island is drawn all the time
   {
-    camera.updateMatrixWorld();
-    viewM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    eye.updateMatrixWorld();
+    viewM.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
     view.setFromProjectionMatrix(viewM);
     for (const s of sets) {
       s.root.visible = s.sunk !== 'down' && (s === set || view.intersectsBox(s.box3));
@@ -6241,12 +6250,12 @@ function frame(now) {
   }
   if (POST) {
     renderer.setRenderTarget(rt);
-    renderer.render(scene, camera);
+    renderer.render(scene, eye);
     renderer.setRenderTarget(null);
     renderer.render(postScene, postCam);
   } else {
     renderer.setRenderTarget(null);
-    renderer.render(scene, camera);
+    renderer.render(scene, eye);
   }
   measure(now);
   requestAnimationFrame(frame);
@@ -6277,6 +6286,77 @@ window.__p = {
       uni.z = z;
     }
     target = null;
+  },
+  /** (for designing an island: tests/t-paper-map.mjs) look at the set she is on from straight above, north up, and tell
+   *  what lies where, all in the world's measure: its floors, every flat piece of card (paths, beds, patches, water), trees,
+   *  figures, solids, walls, doors, named places and camera zones. map(false) gives the game its camera back. */
+  map(on = true, pad = 3) {
+    if (!on) {
+      mapCam = null;
+      return true;
+    }
+    const q = set,
+      [x0, z0, x1, z1] = q.box,
+      X0 = x0 - pad,
+      X1 = x1 + pad,
+      Z0 = z0 - pad,
+      Z1 = z1 + pad;
+    const cw = renderer.domElement.clientWidth,
+      ch = renderer.domElement.clientHeight;
+    // the box fitted into the screen, the rest of the screen round it
+    const k = Math.max((X1 - X0) / cw, (Z1 - Z0) / ch),
+      cx = (X0 + X1) / 2,
+      cz = (Z0 + Z1) / 2,
+      hw = (cw * k) / 2,
+      hh = (ch * k) / 2;
+    const c = new THREE.OrthographicCamera(-hw, hw, hh, -hh, 1, 200);
+    c.up.set(0, 0, -1);
+    c.position.set(cx, 90, cz);
+    c.lookAt(cx, 0, cz);
+    c.updateProjectionMatrix();
+    mapCam = c;
+    const r2 = v => Math.round(v * 100) / 100,
+      v = new THREE.Vector3(),
+      W = (x, z) => [r2(x + q.ox), r2(z + q.oz)];
+    const slabs = [];
+    for (const m of q.ground) {
+      if (m.userData.slab === undefined) continue;
+      const shapes = m.geometry.parameters && m.geometry.parameters.shapes;
+      if (!shapes) continue;
+      const mat = Array.isArray(m.material) ? m.material[0] : m.material;
+      for (const sh of [].concat(shapes)) {
+        const pts = sh.getPoints(4).map(p => {
+          v.set(p.x, m.userData.slab, -p.y).applyMatrix4(m.matrixWorld);
+          return [r2(v.x), r2(v.z)];
+        });
+        slabs.push({
+          top: r2(m.matrixWorld.elements[13] + m.userData.slab),
+          col: '#' + (mat.color ? mat.color.getHexString() : 'ffffff'),
+          pts
+        });
+      }
+    }
+    const figs = q.figs.map(f => {
+      f.g.getWorldPosition(v);
+      let shown = true;
+      for (let o = f.g; o; o = o.parent) if (!o.visible) shown = false;
+      return { name: f.name, x: r2(v.x), z: r2(v.z), shown };
+    });
+    return {
+      set: q.name,
+      view: { x: cx - hw, z: cz - hh, w: hw * 2, h: hh * 2 },
+      box: q.box,
+      floors: q.floors.map(f => ({ h: f.h, swim: !!f.swim, pts: f.pts, box: f.box })),
+      slabs,
+      trees: q.trees.map(t => ({ x: W(t.x, t.z)[0], z: W(t.x, t.z)[1], kind: t.kind })),
+      figs,
+      solids: q.solids.map(o => ({ ...o })),
+      walls: q.walls.map(w => [...w]),
+      doors: q.doors.map(d => ({ name: d.name, zone: d.zone })),
+      places: q.places,
+      shots: q.shots.filter(s => s.zone).map(s => ({ name: s.name, zone: s.zone })),
+      taps: Object.keys(q.names)
+    };
   },
   hillSteps() {
     const q = sets.find(s => s.name === 'regenboog');
