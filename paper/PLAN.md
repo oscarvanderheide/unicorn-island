@@ -679,6 +679,14 @@ Oscar asked whether what lives should be paper. The rule now:
 - **Air** (confetti, water drops, wind curls) is loose flat paper.
 - When unsure: would a child pick it up? Then it is a card.
 
+**Nothing smooth and round** (Oscar, 2026-12-01, after asking how Paper Mario does it: "i usually prefer the paper style. should we make everything but the world itself paper style? like all the trees and whatnot?"; then "just do it all"). Paper Mario's rule, which is ours: a thing that reads from one side is a flat card turned to the camera (plants, trees, food, small props, what she taps); a thing she walks round, into or on is folded card, real 3D but only flat sheets with crisp edges (houses, towers, bridges). What looks wrong is neither: spheres, smooth cylinders, cones and tori with many sides read as clay or plastic. So:
+
+- Plants, trees, sweets, food, small props and what she taps become cards: `S.cardTree` (paper.js) for a tree, `cardfield.js` for many small plants, `S.figure` for a prop.
+- Round structures become folded card with few sides: 6 (the cat's hut is the model), 8 or 12 where a stair or a ride must still fit inside (the castle's tower stair).
+- Kept round: the ground and water, light (beams, glows, halos, fireflies), the trampoline's mat, the egg cave's rolling stone, thin sticks and threads.
+- Done (2026-12-01): the pines (village, forest, the first island), cut from paper (`pineTree` in flowercards.js). Paper trees of another island than hers are glued one piece per drawing (`glueTrees`, `layFarCards`), so the forest's hundred pines seen from the village cost a handful of draws.
+- To do, island by island: the forest's oak and beech crowns (cards) and trunks (folded), bushes, cauldron, toadstools, log cabin and jetty logs; the cave's boulders; the village's fountain, well, lanterns, pebbles, seed mounds, `bloom()` flowers; the meadow's balloon and trampoline ring; the beach's lighthouse, voyage rings, palms, sandcastle towers, floats (also in the diving scene); the candy island's clouds, canes, lollies, maypole, mushrooms, drums; the castle's round towers, carousel, golden ball, rose-hedge roses; the snow island's snowman, Christmas tree, firs, igloos, snowball heap; the rooms' lamps, crystal ball, toilet, chandelier, mushrooms and the like.
+
 Calls made on the night of 26 to 27 November, by that rule:
 
 | Thing | It is | Why |

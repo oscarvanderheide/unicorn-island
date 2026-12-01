@@ -33,7 +33,7 @@ import wei from './set-wei.js';
 import { THINGS } from './things.js';
 import { ding } from './giant.js';
 import { piece, line, S as S2 } from './cut.js';
-import { umbrellaTree } from './flowercards.js';
+import { umbrellaTree, pineTree } from './flowercards.js';
 import { SNORKEL } from './gear.js';
 import { PROPS, PEOPLE } from './people.js';
 import { ANIMALS2 } from './animals2.js';
@@ -380,55 +380,62 @@ function lollipop(x, z, y, r, col, col2, seed, stickH = 1.25) {
   });
   return t;
 }
-// umbrella trees, the meadow's own: a cut-paper card (Oscar, 2026-12-01: "i want the trees paper style"), a dark trunk forking
-// under a wide, flat crown of three layers of paper (flowercards.js umbrellaTree). It turns to the camera as a figure does
-// (in the frame loop) and is never glued, so it stays itself while she is on another island too
-function umbrella(x, z, y, r = 1.1, col = '#7f9d5e', col2 = '#9bb877', seed = 1) {
+/** a paper tree's card: drawing D cut out once per `key` and shared by every tree of that key (a grove of pines is a handful
+ *  of drawings, not one each). Only the paper itself takes a tap, not the card's empty corners */
+const treeCards = new Map();
+function treeCard(key, D, W, H) {
+  let k = treeCards.get(key);
+  if (!k) {
+    const cv = cutout(D.w, D.h, D.draw, PAPER, 1.6),
+      map = new THREE.CanvasTexture(cv);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+    k = {
+      cv,
+      alpha: cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data,
+      mat: new THREE.MeshStandardMaterial({
+        map,
+        alphaTest: 0.5,
+        side: THREE.DoubleSide,
+        roughness: 0.9,
+        bumpMap: paperBump,
+        bumpScale: 0.6
+      }),
+      depth: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5 })
+    };
+    treeCards.set(key, k);
+  }
+  const geo = new THREE.PlaneGeometry(W, H);
+  geo.translate(0, H / 2, 0);
+  const m = new THREE.Mesh(geo, k.mat);
+  m.castShadow = true;
+  m.customDepthMaterial = k.depth;
+  m.userData.live = true;
+  const cast = THREE.Mesh.prototype.raycast;
+  m.raycast = function (rc, out) {
+    const tmp = [];
+    cast.call(this, rc, tmp);
+    for (const h of tmp) {
+      const px = Math.round(h.uv.x * (k.cv.width - 1)),
+        py = Math.round((1 - h.uv.y) * (k.cv.height - 1));
+      if (k.alpha[(py * k.cv.width + px) * 4 + 3] > 128) out.push(h);
+    }
+  };
+  return m;
+}
+/** a paper tree standing at (x, y, z): the card `m` in a group that wobbles when tapped. It turns to the camera as a figure
+ *  does (in the frame loop) and is never glued, so it stays itself while she is on another island too */
+function paperTree(x, z, y, m, top, kind, r = 0.3) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   into.root.add(g);
   const sway = new THREE.Group();
   sway.userData.live = true;
   g.add(sway);
-  const D = umbrellaTree(col, col2, seed),
-    W = r * 2.25,
-    H = (W * D.h) / D.w,
-    cv = cutout(D.w, D.h, D.draw, PAPER, 1.6),
-    map = new THREE.CanvasTexture(cv);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 4;
-  const geo = new THREE.PlaneGeometry(W, H);
-  geo.translate(0, H / 2, 0);
-  const m = new THREE.Mesh(
-    geo,
-    new THREE.MeshStandardMaterial({
-      map,
-      alphaTest: 0.5,
-      side: THREE.DoubleSide,
-      roughness: 0.9,
-      bumpMap: paperBump,
-      bumpScale: 0.6
-    })
-  );
-  m.castShadow = true;
-  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5 });
-  m.userData.live = true;
-  // only the paper itself takes a tap, not the card's empty corners (a tap there is for what stands behind)
-  const alpha = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data,
-    cast = THREE.Mesh.prototype.raycast;
-  m.raycast = function (rc, out) {
-    const tmp = [];
-    cast.call(this, rc, tmp);
-    for (const h of tmp) {
-      const px = Math.round(h.uv.x * (cv.width - 1)),
-        py = Math.round((1 - h.uv.y) * (cv.height - 1));
-      if (alpha[(py * cv.width + px) * 4 + 3] > 128) out.push(h);
-    }
-  };
   sway.add(m);
-  into.local.push({ x, z, r: 0.3 });
-  into.solids.push({ x: x + into.ox, z: z + into.oz, r: 0.3 });
-  const t = { g, sway, wob: 0, x, z, top: H * 0.72, kind: 'leaf', card: true };
+  into.local.push({ x, z, r });
+  into.solids.push({ x: x + into.ox, z: z + into.oz, r });
+  const t = { g, sway, wob: 0, x, z, top, kind, card: true };
   into.trees.push(t);
   tapTarget(g, () => {
     t.wob = 1;
@@ -437,39 +444,23 @@ function umbrella(x, z, y, r = 1.1, col = '#7f9d5e', col2 = '#9bb877', seed = 1)
   });
   return t;
 }
+// umbrella trees, the meadow's own: a cut-paper card (Oscar, 2026-12-01: "i want the trees paper style"), a dark trunk forking
+// under a wide, flat crown of three layers of paper (flowercards.js umbrellaTree)
+function umbrella(x, z, y, r = 1.1, col = '#7f9d5e', col2 = '#9bb877', seed = 1) {
+  const D = umbrellaTree(col, col2, seed),
+    W = r * 2.25,
+    H = (W * D.h) / D.w;
+  return paperTree(x, z, y, treeCard(['umbrella', col, col2, seed].join('|'), D, W, H), H * 0.72, 'leaf');
+}
+// pines, cut from paper too (they were three cones; Oscar, 2026-12-01, wants everything but the ground paper style): three
+// tiers with a zigzag hem on a short trunk (flowercards.js pineTree). `h` is how tall the old cones stood; the card is as tall.
+// Every pine of a colour shares one of three drawings
 function pine(x, z, y, h, col) {
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
-  into.root.add(g);
-  const sway = new THREE.Group();
-  sway.userData.live = true;
-  g.add(sway);
-  const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.05, 0.06, 0.4, 8),
-    paper('#7a5a3e', { side: THREE.DoubleSide })
-  );
-  trunk.position.y = 0.2;
-  trunk.castShadow = trunk.receiveShadow = true;
-  sway.add(trunk);
-  for (let i = 0; i < 3; i++) {
-    const r = 0.55 - i * 0.13,
-      hh = h * 0.45;
-    const c = new THREE.Mesh(new THREE.ConeGeometry(r, hh, 14, 1, true), paper(col, { side: THREE.DoubleSide }));
-    c.position.y = 0.35 + i * h * 0.22 + hh / 2;
-    c.castShadow = c.receiveShadow = true;
-    sway.add(c);
-  }
-  bake(sway);
-  into.local.push({ x, z, r: 0.32 });
-  into.solids.push({ x: x + into.ox, z: z + into.oz, r: 0.32 });
-  const t = { g, sway, wob: 0, x, z, top: 0.35 + h * 0.55, kind: 'pine' };
-  into.trees.push(t);
-  tapTarget(g, () => {
-    t.wob = 1;
-    sfx.rustle();
-    shake(t);
-  });
-  return t;
+  const v = Math.floor(Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453)) % 3,
+    D = pineTree(col, v),
+    H = 0.35 + h * 0.9,
+    W = (H * D.w) / D.h;
+  return paperTree(x, z, y, treeCard(['pine', col, v].join('|'), D, W, H), 0.35 + h * 0.55, 'pine', 0.32);
 }
 /** the sea: rows of wavy card, like a toy theatre, one sea for everything that exists. Every set says what water it wants
  *  round it (S.sea: the outlines its rows are cut around, how far it reaches); the stage makes one sea of all of that */
@@ -763,6 +754,19 @@ function buildSet(def) {
     lollipop,
     pine,
     umbrella,
+    // a tree cut from paper: drawing D ({ w, h, draw(g) }, cut out once per `key` and shared), `height` tall, standing at
+    // (x, y, z); it turns to the camera, wobbles when tapped and is glued with the others while she is elsewhere.
+    // o: { top (where fruit falls from, default 0.7 of the height), kind ('leaf' | 'pine'), r (how wide it stands) }
+    cardTree: (x, z, y, key, D, height, o = {}) =>
+      paperTree(
+        x,
+        z,
+        y,
+        treeCard(key, D, (height * D.w) / D.h, height),
+        o.top ?? height * 0.7,
+        o.kind || 'leaf',
+        o.r ?? 0.3
+      ),
     at: W, // a place in the set's own measure -> where that is in the world (for whoever lives here: figures think in the world's measure)
     sea: o => {
       s.seaAsk = {
@@ -1197,8 +1201,63 @@ function glueTrees(s) {
     m.receiveShadow = lot.m.receiveShadow;
     out.add(m);
   }
+  // the paper trees (cards that turn to the camera) are put together too: one piece per drawing, each card in it still turned
+  // to the camera (layFarCards). A forest of pines seen from the village is then a handful of draws, not a hundred
+  const cardLots = new Map();
+  for (const t of s.trees) {
+    const m = t.card && t.sway.children[0];
+    if (!m || !m.geometry.parameters) continue;
+    let lot = cardLots.get(m.material.uuid);
+    if (!lot) cardLots.set(m.material.uuid, (lot = { m, list: [] }));
+    lot.list.push({ t, hw: m.geometry.parameters.width / 2, H: m.geometry.parameters.height });
+  }
+  s.farCards = [];
+  for (const lot of cardLots.values()) {
+    const n = lot.list.length,
+      g = new THREE.BufferGeometry(),
+      uv = new Float32Array(n * 8),
+      idx = [];
+    for (let i = 0; i < n; i++) {
+      uv.set([0, 0, 1, 0, 1, 1, 0, 1], i * 8);
+      idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
+    }
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 12), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 12), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    const m = new THREE.Mesh(g, lot.m.material);
+    m.castShadow = true;
+    m.customDepthMaterial = lot.m.customDepthMaterial;
+    m.frustumCulled = false;
+    m.raycast = () => {};
+    out.add(m);
+    s.farCards.push({ m, list: lot.list });
+  }
   s.root.add(out);
   return out;
+}
+/** turn the cards of a set's glued paper trees to the camera (as the trees themselves turn), when the camera has moved */
+function layFarCards(s) {
+  const cx = camera.position.x,
+    cz = camera.position.z;
+  if (Math.abs(cx - (s.farCx ?? NaN)) < 1e-4 && Math.abs(cz - s.farCz) < 1e-4) return;
+  s.farCx = cx;
+  s.farCz = cz;
+  for (const { m, list } of s.farCards) {
+    const P = m.geometry.attributes.position.array,
+      N = m.geometry.attributes.normal.array;
+    list.forEach(({ t, hw, H }, i) => {
+      const a = Math.atan2(cx - (t.x + s.ox), cz - (t.z + s.oz)) * 0.85,
+        rx = Math.cos(a) * hw,
+        rz = -Math.sin(a) * hw,
+        y = t.g.position.y,
+        k = i * 12;
+      P.set([t.x - rx, y, t.z - rz, t.x + rx, y, t.z + rz, t.x + rx, y + H, t.z + rz, t.x - rx, y + H, t.z - rz], k);
+      for (let j = 0; j < 4; j++) N.set([Math.sin(a), 0, Math.cos(a)], k + j * 3);
+    });
+    m.geometry.attributes.position.needsUpdate = true;
+    m.geometry.attributes.normal.needsUpdate = true;
+  }
 }
 /** she stands on `s` now: its trees are themselves, every other set's are the glued piece */
 let pinned = false; // (a test may hold her on a set she does not stand on, to see that it makes no difference to the picture)
@@ -1207,7 +1266,7 @@ function standOn(s) {
   for (const q of sets)
     if (q.farTrees) {
       q.farTrees.visible = q !== s;
-      for (const t of q.trees) t.g.visible = q === s || !!t.card; // (a paper tree is never glued: it is itself everywhere)
+      for (const t of q.trees) t.g.visible = q === s;
     }
 }
 /** throw away what exists and build the set called `name` with its neighbours; she starts on `name` */
@@ -3743,7 +3802,7 @@ function hideTreesInFront() {
   // behind trees. only maybe in specific places or near the treehouse when the camera goes down to the ground")
   if (!(playing && playing.clearView) && !(shot && shot.clearView)) {
     if (treesHidden.size) {
-      for (const t of treesHidden) t.g.visible = !!t.card || !(t.q && t.q.farTrees && t.q !== set);
+      for (const t of treesHidden) t.g.visible = !(t.q && t.q.farTrees && t.q !== set);
       treesHidden.clear();
     }
     return;
@@ -3781,7 +3840,7 @@ function hideTreesInFront() {
         }
       }
     }
-  for (const t of treesHidden) if (!now.has(t)) t.g.visible = !!t.card || !(t.q && t.q.farTrees && t.q !== set);
+  for (const t of treesHidden) if (!now.has(t)) t.g.visible = !(t.q && t.q.farTrees && t.q !== set);
   for (const t of now) t.g.visible = false;
   treesHidden.clear();
   for (const t of now) treesHidden.add(t);
@@ -5960,10 +6019,12 @@ function frame(now) {
   for (let n = 0; n < 2 && warm.length; n++) warm.shift()(); // drawings made ahead, a few per frame
   // trees wobble when tapped, in steps
   // the paper trees turn to the camera, as the figures do
-  for (const q of sets)
+  for (const q of sets) {
+    if (q.farTrees && q.farTrees.visible && q.farCards && q.farCards.length) layFarCards(q);
     for (const t of q.trees)
-      if (t.card)
+      if (t.card && t.g.visible)
         t.g.rotation.y = Math.atan2(camera.position.x - (t.x + q.ox), camera.position.z - (t.z + q.oz)) * 0.85;
+  }
   if (stepped) {
     // a tree that stands between the camera and her folds down flat to the side, like a page of a pop-up book, and stands
     // up again when she has passed. Only on a set that asks for it (`fold: true`): Oscar, 2026-11-26, liked it but found it odd

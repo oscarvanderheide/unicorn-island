@@ -262,6 +262,46 @@ export function umbrellaTree(col, col2, seed) {
   };
 }
 
+/** a pine cut from paper (the forest's and the village's, which were 3D cones): a short trunk under three tiers of green,
+ *  each a triangle with a cut zigzag hem, the top one coming to a point; the lit side of each tier a little paler.
+ *  `v` (0..2) picks one of three cuts, so a grove is not one tree copied */
+export function pineTree(col, v) {
+  return {
+    w: 220,
+    h: 380,
+    draw(g) {
+      const R = rng(71 + v * 13),
+        cx = 110 + (R() - 0.5) * 6;
+      piece(g, '#6b4e36', C(110, 372, 110, 300, 11, 9), 0.6);
+      for (let i = 0; i < 3; i++) {
+        const bot = 322 - i * 92,
+          top = i === 2 ? 14 : bot - 158,
+          hw = 98 - i * 22 + (R() - 0.5) * 6,
+          x = cx + (i - 1) * (R() - 0.5) * 4,
+          teeth = 5 - i + (v % 2),
+          pts = [[x, top]];
+        pts.push([x + hw, bot]);
+        for (let k = 1; k < teeth * 2; k++) {
+          const t = k / (teeth * 2);
+          pts.push([x + hw - t * hw * 2, bot + (k % 2 ? 14 + R() * 5 : 0)]);
+        }
+        pts.push([x - hw, bot]);
+        piece(g, col, P(pts), 1 - i * 0.1);
+        // the lit side, printed on: a paler wedge from the tip down the left
+        ink(
+          g,
+          'rgba(255,252,225,.16)',
+          P([
+            [x, top + 6],
+            [x - hw + 8, bot - 2],
+            [x - hw * 0.25, bot - 2]
+          ])
+        );
+      }
+    }
+  };
+}
+
 /** a colour mixed towards cream by k (0..1): the lighter tone of a piece */
 const tint = (hex, k) => {
   const n = parseInt(hex.slice(1), 16),
