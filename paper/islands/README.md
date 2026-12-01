@@ -59,6 +59,14 @@ Write it before moving anything:
 - **Height:** she steps up anything up to 0.34 by herself (`paper.js`, the walk's step test), so low rises (about 0.15–0.3)
   need no stairs and can be walked over anywhere. Higher tiers need card steps. Use rises at the edges and the back, not in
   the middle of a walking lane.
+- **Bridges and jetties:** where one meets the land, cut a notch out of the island's edge as wide as the planks, about
+  a step deep. The deck runs into it at its own height, with two treads of the bridge's own wood up to the grass. The way
+  starts there as wide as the planks and narrows softly to its own width. The meadow does this (`NOTCHES` in
+  `set-wei.js`). Not loose planks lying on the grass, not a bare rectangle cut, not a path narrower than the bridge (Oscar
+  turned down each).
+- **Heights are climbed, not stair-stepped,** where it is a mountain or a cliff: stones on the rock (`climbwall.js`). A
+  waterfall runs down a face it touches.
+- **Things are flat paper:** a new prop is cut from card (`cut.js` drawings as figures, `card()` pieces), not a 3D solid.
 - **Check from both sides:** the map for the layout, and the place shots at 750 × 313 (`tests/t-paper-placelook.mjs`,
   `/paper-look`) for what the camera sees.
 
