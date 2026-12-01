@@ -41,6 +41,29 @@ export default {
     const root = S.root,
       { SNOW: RIM, ICE: LAND } = sneeuwLand(); // (lands.js: the outer outline is the icy shore, the inner one the snow on top)
     const POND = blob(9.6, 1.0, 3.5, 2.0, 911, 40, 0.05);
+    // banks of snow round the back and the sides (paper/islands/sneeuw.md): low enough to walk onto anywhere (she steps
+    // up 0.34), each pulled in to stay at least half a step inside the snow's edge. The fir woods stand on them.
+    const bank = (cx, cz, rx, rz, h, seed) => {
+      const pts = blob(cx, cz, rx, rz, seed, 36, 0.06).map(([x, z]) => {
+        for (let k = 1; k > 0; k -= 0.02) {
+          const px = cx + (x - cx) * k,
+            pz = cz + (z - cz) * k;
+          if (inPoly(LAND, px, pz) && edgeDist(LAND, px, pz) >= 0.5) return [px, pz];
+        }
+        return [cx, cz];
+      });
+      return { pts, h };
+    };
+    const BANKS = [
+      bank(-0.6, -9.3, 5.6, 1.6, 0.26, 931), // the north bank behind the tree
+      bank(-13.9, -6.9, 2.0, 1.7, 0.24, 932), // north-west, beside the workshop and behind the sleigh
+      bank(-15.0, 1.4, 1.3, 2.2, 0.22, 933), // west, behind the reindeer and the snowman
+      bank(15.0, -0.2, 1.4, 2.1, 0.2, 934) // east, past the pond
+    ];
+    const riseAt = (x, z) => {
+      for (const b of BANKS) if (inPoly(b.pts, x, z)) return b.h;
+      return H;
+    };
 
     /* ---------------- the land: an icy rim, thick snow on top, the frozen pond ---------------- */
     const SNOWP = paper('#eef3f8', { map: snowMap }),
@@ -50,6 +73,13 @@ export default {
     root.add(slab(RIM, SHORE, 0.55, RIMP, SIDE));
     root.add(slab(LAND, H, 0.32, SNOWP, SIDE));
     root.add(slab(POND, H + 0.025, 0.025, ICEP, paper('#e9f3f8')));
+    // (a bank's cut side a shade bluer than the snow, so the rise reads from the camera)
+    const BANKP = paper('#f2f6fa', { map: snowMap }),
+      BANKSIDE = paper('#cfdde8');
+    for (const b of BANKS) {
+      root.add(slab(b.pts, H + b.h, b.h, BANKP, BANKSIDE));
+      S.floor(H + b.h, b.pts);
+    }
     S.sea({ land: [RIM], x0: -40, x1: 40, z0: -30, z1: 30, deep: [230, 180, 0, 0], fine: 1.8 });
     S.floor(H, POND);
     S.floor(H, LAND);
@@ -65,18 +95,19 @@ export default {
       return pts;
     };
     lay(blob(0, -0.2, 3.3, 2.4, 912, 40, 0.06)); // the round place round the tree
+    lay(blob(0, 8.6, 1.7, 1.1, 920, 30, 0.06)); // the landing: where the unicorn puts her down
     lay(
       ribbon(
         [
-          [0.2, 11.4],
-          [0.4, 8.0],
-          [-0.3, 5.0],
+          [0.1, 8.0],
+          [0.3, 6.4],
+          [-0.3, 4.4],
           [0, 2.0]
         ],
         0.95,
         913
       )
-    ); // from the south up to the tree
+    ); // from the landing up to the tree
     lay(
       ribbon(
         [
@@ -106,6 +137,17 @@ export default {
     lay(
       ribbon(
         [
+          [10.5, -3.6],
+          [10.1, -2.5],
+          [9.8, -1.6]
+        ],
+        0.8,
+        921
+      )
+    ); // the penguins' way from their camp down to the ice (it stops on the bank: the ice is the ice)
+    lay(
+      ribbon(
+        [
           [-1.8, 1.6],
           [-4.2, 3.2],
           [-6.4, 4.6]
@@ -114,19 +156,20 @@ export default {
         918
       )
     ); // south-west, to the snowball yard
-    lay(blob(-8.8, 4.6, 3.4, 1.9, 919, 34, 0.06), '#e3ebf2');
+    lay(blob(-8.8, 4.6, 3.4, 1.9, 919, 34, 0.06)); // (the same trodden snow as its way: one piece where they meet)
 
     /* ---------------- the things ---------------- */
     const tree = christmasTree(S, 0, H, -1.3);
     const shop = workshop(S, -9.6, H, -8.1);
     const igloos = [igloo(S, 10.2, H, -7.4, 1.55), igloo(S, 13.7, H, -4.9, 1.0), igloo(S, 6.6, H, -8.6, 1.05)];
+    // lanterns where the ways begin: two at the landing, one at each way out of the square, one where the yard's way ends
     for (const [x, z] of [
-      [-3.9, -2.0],
-      [-6.6, -3.4],
-      [1.3, 5.4],
-      [-1.3, 7.8],
-      [4.2, -2.2],
-      [6.9, -3.6]
+      [-1.0, 7.1],
+      [1.1, 7.2],
+      [1.1, 2.7],
+      [-3.7, -2.4],
+      [3.9, -2.5],
+      [-5.6, 3.5]
     ])
       iceLantern(S, x, H, z);
     const man = snowman(S, -11.6, H, 3.3);
@@ -226,41 +269,35 @@ export default {
         POND.map(p => S.at(p))
       );
 
-    /* ---------------- planting: firs in groves at the back and the sides, holly, snowdrops, reeds by the ice ---------------- */
+    /* ---------------- planting: firs in groves on the banks, holly by Santa's door, snowdrops and reeds by the ice ---------------- */
     const firs = [];
     let seed = 1;
     const grove = list => {
-      for (const [x, z, s] of list) firs.push(fir(S, x, H, z, s, seed++));
+      for (const [x, z, s] of list) firs.push(fir(S, x, H + riseAt(x, z), z, s, seed++));
     };
     grove([
-      [-14.2, -6.6, 1.15],
-      [-12.6, -9.0, 1.0],
-      [-15.0, -4.4, 0.85]
-    ]); // behind Santa's workshop
+      [-14.0, -6.7, 1.15],
+      [-12.9, -7.7, 0.95],
+      [-14.6, -5.9, 0.8]
+    ]); // the north-west bank, beside the workshop
     grove([
       [-4.6, -9.4, 1.2],
-      [-2.8, -10.2, 0.95],
-      [-5.9, -8.0, 0.8]
-    ]); // the north, left of the tree
+      [-3.0, -9.9, 0.95],
+      [-5.4, -8.7, 0.8]
+    ]); // the north bank, left of the tree
     grove([
-      [3.0, -9.9, 1.05],
-      [4.6, -9.0, 0.85]
-    ]); // the north, right of the tree
+      [2.8, -9.6, 1.05],
+      [4.1, -9.0, 0.85]
+    ]); // the north bank, right of the tree
     grove([
-      [15.3, -1.4, 1.0],
-      [14.6, 1.6, 0.85],
-      [15.6, 3.6, 0.75]
-    ]); // the east
+      [15.0, -1.2, 1.0],
+      [15.1, 0.9, 0.8]
+    ]); // the east bank, past the ice
     grove([
-      [-15.4, 1.0, 0.95],
-      [-15.6, 3.6, 0.8]
-    ]); // the west
-    grove([
-      [12.6, 7.6, 1.0],
-      [14.2, 6.0, 0.8]
-    ]); // the far south-east corner
-    grove([[-13.8, 7.6, 0.8]]);
-    // drifts of snow, in twos and threes along the edges (solid: she walks round them), folded from six flat sheets
+      [-15.3, -0.2, 0.95],
+      [-15.4, 1.5, 0.8]
+    ]); // the west bank, behind the reindeer and the snowman
+    // three folded drifts right behind the big tree (solid: there is no room there to be hidden by it)
     const DRIFT = paper('#eef3f8', { map: snowMap, extra: { flatShading: true } });
     const drift = (x, z, rx, rz, h) => {
       const m = new THREE.Mesh(new THREE.SphereGeometry(1, 6, 2, 0, Math.PI * 2, 0, Math.PI / 2), DRIFT);
@@ -272,28 +309,18 @@ export default {
       S.solid({ x, z, r: Math.min(rx, rz) * 0.9 });
     };
     for (const [x, z, rx, rz, h] of [
-      [-8.2, -10.0, 1.4, 0.8, 0.5],
-      [-6.6, -10.6, 0.9, 0.6, 0.35],
-      [0.4, -10.9, 1.5, 0.7, 0.45],
-      [1.9, -10.4, 0.8, 0.5, 0.3],
-      [12.8, -9.2, 1.3, 0.8, 0.5],
-      [8.6, -10.0, 0.9, 0.6, 0.35],
-      [-16.0, -1.4, 0.7, 1.1, 0.4],
-      [16.2, -3.6, 0.7, 1.2, 0.45],
-      [4.8, 10.0, 1.0, 0.5, 0.3],
-      [-4.2, 10.4, 0.9, 0.45, 0.28],
       [-0.2, -5.4, 1.7, 0.9, 0.55],
       [1.9, -6.5, 0.9, 0.6, 0.35],
       [-1.9, -6.6, 0.8, 0.55, 0.3]
     ])
-      drift(x, z, rx, rz, h); // (the last three behind the big tree: no room there to be hidden by it)
-    // holly by Santa's door and snowdrops in two patches by the ice: cards cut from paper (snowcards.js), all one piece
+      drift(x, z, rx, rz, h);
+    // holly by Santa's door and by the workshop's east corner, snowdrops in two patches on the ice's banks: cards cut
+    // from paper (snowcards.js), all one piece
     const flora = cardField(S, { holly: HOLLY, snowdrop: SNOWDROP });
     for (const [x, z, s] of [
+      [-11.2, -6.5, 0.85],
       [-6.6, -6.9, 1.0],
-      [-6.0, -7.5, 0.8],
-      [-12.3, -6.8, 0.9],
-      [-11.6, -7.1, 0.7]
+      [-6.0, -7.5, 0.8]
     ]) {
       flora.add('holly', x, H, z, { scale: s });
       S.solid({ x, z, r: 0.3 * s });
@@ -301,9 +328,8 @@ export default {
     {
       const R = rng(971);
       for (const [cx, cz] of [
-        [5.2, 2.6],
-        [6.0, 3.6],
-        [13.9, 1.6]
+        [5.0, 0.3],
+        [13.3, 4.3]
       ])
         for (let i = 0; i < 9; i++) {
           const a = R() * 6.28,
@@ -315,16 +341,17 @@ export default {
         }
     }
     flora.build();
-    // frosted reeds at the pond's south rim
+    // frosted reeds in two clumps at the ends of the pond's south rim (the middle open: the camera looks across it)
     {
       const R = rng(972);
-      for (let i = 0; i < 26; i++) {
-        const a = 0.3 + R() * 2.4,
+      for (let i = 0; i < 22; i++) {
+        const a = i % 2 ? 0.25 + R() * 0.7 : 2.15 + R() * 0.7,
           x = 9.6 + Math.cos(a) * 3.95,
           z = 1.0 + Math.sin(a) * 2.4 + 0.15;
         if (!inPoly(LAND, x, z) || edgeDist(LAND, x, z) < 0.4 || inPoly(POND, x, z) || edgeDist(POND, x, z) < 0.2)
           continue;
-        /* (on the bank, never on the ice) */ const h = 0.35 + R() * 0.3,
+        // (on the bank, never on the ice)
+        const h = 0.35 + R() * 0.3,
           m = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.018, h, 4), paper('#9fb6a0'));
         m.position.set(x, H + h / 2, z);
         m.rotation.z = (R() - 0.5) * 0.25;
@@ -442,13 +469,13 @@ export default {
         santa: [-6.3, -4.8],
         sleigh: [-13.6, -3.4],
         reindeer: [-11.4, -1.0],
-        igloos: [10.2, -4.4],
+        igloos: [8.6, -4.2],
         penguins: [11.6, -3.2],
         pond: [9.6, 1.0],
         heap: [-6.6, 6.0],
         snowman: [-10.5, 3.8],
-        west: [-14.4, 0.6],
-        east: [13.4, 2.6],
+        west: [-13.4, 1.6],
+        east: [14.4, 2.6],
         north: [-1.0, -9.0]
       }
     };

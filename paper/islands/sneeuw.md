@@ -1,0 +1,130 @@
+# The snow island (`sneeuw`): inventory and brief
+
+Map: `SETS=sneeuw node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). Copies as of 2026-12-01 are next to this file:
+`sneeuw-map.jpg` and `sneeuw-map-labels.jpg` (before), `sneeuw-map-rebuilt.jpg` (after). The map is in the world's
+measure. `set-sneeuw.js` uses its own: world = set + (8.04, -96.25). Coordinates below are the set's own, as in the code.
+
+The island is reached only by the flying unicorn, so it has no bridge and no jetty, and there is nothing to notch.
+The Christmas house inside (`set-kersthuis.js`) is not part of this.
+
+## What is there now
+
+| What | Where (set) | Hangs on it |
+| --- | --- | --- |
+| Land: an icy rim (-0.32) round a thick oval of snow (0), 33 by 23 | `sneeuwLand()` in `lands.js` | the sea's edge |
+| Where she lands | `start` (0, 8.6), her unicorn at (-1.1, 9.0) | arriving by air; the generic camera `sneeuw` |
+| The big Christmas tree on a round square | (0, -1.3), square (0, -0.2) | a tap: lights to a tune (`christmasTree`); spot `kerstboom`; place `tree`; camera `kerstboom` |
+| Three folded drifts behind the tree | (-0.2, -5.4), (1.9, -6.5), (-1.9, -6.6) | on purpose: no room right behind the tree to be hidden by it |
+| Santa's red workshop | (-9.6, -8.1), the green door at (-10.35, -6.9) | the door into the Christmas house (`S.door('kersthuis')`); `t-paper-kersthuis` walks there from place `santa` |
+| Santa | (-7.7, -5.4), by his door | presents (`santa`); place `santa`; camera `werkplaats` |
+| The sleigh | (-13.2, -4.4); the reindeer line up east of it, up to 4.8 | a tap: she flies home to the village (`sleigh`); place `sleigh` |
+| Three reindeer | wandering round (-12, -1.5) | a hop and a jingle; places `reindeer`, `west` |
+| Three igloos | (10.2, -7.4) big, (13.7, -4.9), (6.6, -8.6) | the penguins' camp; the mother and chick go in at the big one; place `igloos`; camera `iglo` |
+| Penguins | waddle in (7.6..13.6, -5.2..-3.0), slide onto the pond from (8.2..11.0, -1.6) | belly slides (`penguins`); place `penguins` |
+| The frozen pond | (9.6, 1.0), 7 by 4 | gliding (`iceGlide`); place `pond`; camera `ijsbaan` |
+| The snowball yard | trodden round (-8.8, 4.6), the heap (-7.6, 5.4), a fort of six blocks on its south-east | snowballs (`snowballs`); spot `sneeuwhoop`; place `heap`; `t-paper-sisters` stands her at the heap + (1.2, 0.7) |
+| The snowman | (-11.6, 3.3) | built a ball at a time (`snowman`); spot `sneeuwpop`; place `snowman` |
+| Ways of packed snow | south up to the square; west to Santa's; east to the igloos; south-west to the yard | |
+| Six ice lanterns | along the west and east ways and beside the south way | lit in the evening |
+| Firs | 16, in twos and threes round the whole edge, three on the icy rim, three in the south corners | a tap shakes the snow off |
+| Drifts | 13 folded mounds (solid), scattered along the edges | |
+| Holly | two pairs, by the workshop's east and west corners | |
+| Snowdrops | three patches: two by the pond's west bank, partly over each other, one by its east end | |
+| Reeds | 26 along the pond's whole south rim | |
+| Icebergs | six far out on the sea | |
+
+## What the map shows
+
+![the snow island from above, before](sneeuw-map-labels.jpg)
+
+- **The south half is one empty sheet of snow.** The main way starts at the island's south edge, at nothing, and runs up to
+  the square. She arrives in the middle of nowhere.
+- **The pond has no way to it.** The penguins go down to it from their camp, but the girl walks over open snow.
+- **The way to the yard runs into the yard** in another colour of trodden snow: the report's one overlap (#9 and #10).
+- **Firs and drifts stand one by one round the edge**, never a grove. Three firs on the east side and four drifts at the
+  north stand on the icy rim against the snow's edge (the report's seven "against" hits). Three firs stand in the south
+  corners, on the camera's side.
+- **Flat everywhere.** The drifts are solid mounds to walk round, not ground she walks on.
+- **The reeds run along the whole south rim of the pond**, between the camera and her on the ice.
+- **The snowdrops** by the pond lie partly over each other.
+
+## Brief
+
+**Idea: a snowy hollow round the big tree.** Banks of snow with fir woods on them rise round the back and the sides and
+shelter it. The square with the tree is the middle; trodden ways run from there to Santa's door, to the penguins' camp
+and on down to the ice, and to the snowball yard. She lands at the open south, where the lanterns light the way in.
+
+**Landmarks:** the big tree (middle), Santa's red workshop (north-west), the big igloo (north-east), the frozen pond
+(south-east), the snowman (south-west).
+
+**Zones**
+
+- **The square:** the tree, nothing else on it. A lantern stands at each way out.
+- **Santa's yard (north-west):** the workshop, Santa at his door, holly beside the door, the sleigh and the reindeer on the
+  trodden snow in front. A fir bank behind it to the west.
+- **The north wood:** a long bank of snow behind the tree with two fir groves on it, open in the middle behind the tree
+  (the three folded drifts stay there).
+- **The penguins' camp (north-east):** the three igloos on trodden snow; the penguins' own way down to the ice.
+- **The ice (south-east):** the pond, a fir bank past its east end, reeds in two clumps at the ends of its south rim (the
+  middle open towards the camera), snowdrops on its west and south-east banks.
+- **The snowball yard (south-west):** the heap, the fort, the snowman; a fir bank behind them to the west.
+- **The landing (south):** a round of trodden snow where she lands, two lanterns at the way's start, open lawn of snow
+  all round. Nothing tall in the south.
+
+**Paths** (all one packed snow, so where a way meets its round they are one trodden piece)
+
+- The main way: the landing round → the square.
+- The square → west → Santa's yard (as before).
+- The square → east → the igloo camp (as before), and on from the camp → south → the pond's edge (new: the penguins' way).
+- The square → south-west → the snowball yard (as before, now the yard's own snow).
+
+**Height** (low banks, walkable anywhere, she steps up 0.34)
+
+- the north bank behind the tree, 0.26, with the two fir groves;
+- the north-west bank beside the workshop, 0.24, behind the sleigh;
+- the west bank behind the reindeer and the snowman, 0.22;
+- the east bank past the pond, 0.2.
+
+All half a step or more inside the snow's edge, none under a toy, a way or a figure's wandering. The middle and the
+south stay flat.
+
+**What must stay:** every toy where it is (the tree, the workshop and its door, Santa, the sleigh with room east of it for
+the reindeer, the igloos, the penguins' area and slide spots, the pond, the heap with its fort, the snowman). The places
+`santa` and `heap` and the spots, because `t-paper-kersthuis` and `t-paper-sisters` count from them. The cameras.
+
+## Rebuilt (2026-12-01)
+
+![the snow island from above, rebuilt](sneeuw-map-rebuilt.jpg)
+
+Built as the brief says, not yet seen by Oscar. The map's report is quiet (it named eight things before).
+
+- **Banks:** four low banks of snow (`BANKS` in `set-sneeuw.js`), each pulled in half a step from the snow's edge, with a
+  cut side a shade bluer than the snow so they read from the camera. She walks onto them anywhere.
+  - the north bank behind the tree, 0.26;
+  - the north-west bank beside the workshop, behind the sleigh, 0.24;
+  - the west bank behind the reindeer, 0.22;
+  - the east bank past the pond, 0.2.
+- **Firs:** 12 (was 16), all in groves on the banks: three on the north-west bank, three and two on the north bank (open
+  behind the tree), two on the east bank, two at the west bank's north end (at its south end they stood in front of her
+  at the place `west`). None on the icy rim and none in the south corners any more.
+- **Drifts:** the ten scattered folded mounds are gone, the banks are the drifts now. The three behind the tree stay.
+- **Ways:**
+  - a landing round at `start`, where she arrives; the main way runs from it up to the square (it started at the shore);
+  - new: the penguins' way from their camp down to the pond's north bank; it stops on the bank, short of the ice;
+  - the yard is the same trodden snow as its way (it was another colour, laid partly over it: the report's overlap).
+- **Lanterns:** two at the landing where the way starts, one at each of the three ways out of the square, one where the
+  yard's way ends.
+- **Holly:** the pair west of the workshop moved to beside its door. The east pair stays.
+- **Snowdrops:** two patches apart, on the pond's west bank and south-east of it (two lay partly over each other).
+- **Reeds:** two clumps at the ends of the pond's south rim; the middle is open towards the camera.
+- **Places:** `igloos` moved to the camp's west end (she stood in the big igloo's door), `west` off the bank's foot
+  beside its firs, `east` past the reeds.
+
+Not changed: the tree, the workshop and its door, Santa, the sleigh, the reindeer, the igloos, the penguins, the pond, the
+heap and its fort, the snowman, the cameras, the spots, and the places `santa` and `heap` the tests count from.
+
+Still to judge:
+
+- At the sleigh (camera `werkplaats`, turned a little to the side) the west bank's two firs stand blurred at the left
+  edge of the picture, beside her, not in front. One fir stood there before too.
+- The south half is still open snow with the landing in it. That is the camera's side, so nothing tall goes there.
