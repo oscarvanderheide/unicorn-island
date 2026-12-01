@@ -190,46 +190,52 @@ export const GOMBEER = {
     ink(g, 'rgba(255,255,255,.75)', E(110, 76, 16, 7, -0.5));
     ink(g, 'rgba(255,255,255,.6)', E(98, 190, 10, 26, 0.3));
     ink(g, 'rgba(255,255,255,.5)', E(120, 290, 9, 5));
-    // hugging: his arms come round in front of his tummy, where she stands (his paws on her back are a card of their own, PAWS)
-    if (hug) {
-      fill(U(C(80, 172, 122, 236, 26, 22), C(220, 172, 178, 236, 26, 22)), body);
-      ink(g, 'rgba(255,255,255,.45)', E(96, 196, 6, 14, -0.6));
-    }
+    // hugging: no arms on him here: they are the card in front of her (ARMS), from his shoulders round her back (Oscar,
+    // 2026-12-01: "as if the gummy bear gets an extra pair of arms out of nowhere": there were arms here and paws on her)
   }
 };
-/** his two paws, round her back while he hugs her: a card in front of her, one frame per colour */
-const PAWS = {
-  w: 200,
-  h: 90,
-  frames: 4,
-  size: 0.62,
+/** a piece of him in his colour; the rainbow bear's stripes lie where they lie on him (the same canvas as GOMBEER) */
+function bearPiece(g, c, build, lift = 1) {
+  const [body] = COLS[c] || ['#F2994A'];
+  piece(g, body, build, lift);
+  if (c !== 3) return;
+  g.save();
+  g.beginPath();
+  build(g);
+  g.clip();
+  RAINBOW.forEach((col, i) =>
+    ink(
+      g,
+      col,
+      P([
+        [0, 30 + i * 52],
+        [300, 30 + i * 52 - 30],
+        [300, 30 + (i + 1) * 52 - 30],
+        [0, 30 + (i + 1) * 52]
+      ])
+    )
+  );
+  g.restore();
+}
+/** his arms while he hugs her: a card of their own in front of her, on his own canvas and at his size, so each arm starts at
+ *  his shoulder and comes round her back to his paws. Frame: colour * 3 + how high she is in his arms (0 on her feet, 2 up) */
+const ARMS = {
+  w: 300,
+  h: 340,
+  frames: 12,
+  size: 3.0,
   thing: true,
   draw(g, f) {
-    const [body, shine, shade] = COLS[f] || ['#F2994A', '#FBD3A8', '#C9762A'];
+    const c = Math.floor(f / 3),
+      py = [282, 258, 234][f % 3],
+      [, , shade] = COLS[c] || ['#F2994A', '#FBD3A8', '#C9762A'];
     for (const s of [-1, 1]) {
-      const x = 100 + s * 30;
-      piece(g, body, U(C(100 + s * 74, 36, x + s * 6, 52, 17, 16), E(x, 54, 24, 21)), 0.5);
-      if (f === 3) {
-        g.save();
-        g.beginPath();
-        E(x, 54, 26, 22)(g);
-        g.clip();
-        RAINBOW.forEach((col, i) =>
-          ink(
-            g,
-            col,
-            P([
-              [0, 30 + i * 9],
-              [200, 30 + i * 9],
-              [200, 39 + i * 9],
-              [0, 39 + i * 9]
-            ])
-          )
-        );
-        g.restore();
-      }
-      ink(g, shade, U(E(x - 9, 50, 5, 4), E(x, 46, 5, 4), E(x + 9, 50, 5, 4)));
-      ink(g, 'rgba(255,255,255,.55)', E(x - s * 8, 60, 7, 4));
+      const sx = 150 + s * 66,
+        ex = 150 + s * 80,
+        px = 150 + s * 19;
+      bearPiece(g, c, U(C(sx, 176, ex, py - 22, 25, 22), C(ex, py - 22, px, py, 22, 19)), 0.8);
+      ink(g, shade, U(E(px - s * 2, py + 4, 5, 4), E(px + s * 6, py - 4, 4, 3)));
+      ink(g, 'rgba(255,255,255,.45)', E(sx - s * 2, 196, 5, 13, -0.4 * s));
     }
   }
 };
@@ -317,7 +323,7 @@ export function gummyBear(S, x, y, z) {
   f.floatY = f.y = y - 0.05;
   f.face = 1;
   f.thing = true; // (thing: what she holds goes to his own tap, not the gift system)
-  const paws = S.figure('gombeerpoten', PAWS);
+  const paws = S.figure('gombeerpoten', ARMS);
   paws.g.visible = false;
   paws.face = 1;
   // the bowl of sweets by the pond, on her side
@@ -364,8 +370,9 @@ export function gummyBear(S, x, y, z) {
   };
   // the hug: she steps up to his tummy (her back to us), wraps her arms round him; he shuts his eyes, hugs her back with both
   // paws, squishes and giggles, and hearts float up. A tap on him or walking into him, the same hug (one rule per thing)
-  const HUG = [bx, bz + 0.86],
-    HUGUP = 0.55;
+  const HUG = [bx, bz + 0.3],
+    HUGUP = 0.55,
+    OUT = bz + 1.0; // (close in front of his tummy for the hug; out of his reach again after it)
   let hugs = 0,
     rest = 0,
     hugFrom = null;
@@ -390,14 +397,24 @@ export function gummyBear(S, x, y, z) {
       if (t < 2.1) {
         girl.poseName = 'up';
         f.setFrame(8 + colour);
-        paws.setFrame(colour);
-        paws.g.visible = true; // he lifts her up into his arms, her feet off the lemonade
-        const sq = Math.sin((t - 0.3) * 9) * 0.045 * Math.max(0, 1 - (t - 0.3) / 1.8);
+        const sq = Math.sin((t - 0.3) * 9) * 0.045 * Math.max(0, 1 - (t - 0.3) / 1.8),
+          up = Math.min(1, (t - 0.3) / 0.35) * (1 - Math.max(0, (t - 1.8) / 0.3));
         f.g.scale.set(1 + sq, 1 - sq, 1);
-        girl.lift = HUGUP * Math.min(1, (t - 0.3) / 0.35) * (1 - Math.max(0, (t - 1.8) / 0.3)) + sq * 0.6;
-        paws.x = girl.x;
-        paws.z = girl.z + 0.07;
-        paws.floatY = paws.y = girl.y + girl.lift + girl.H * 0.16;
+        girl.lift = HUGUP * up + sq * 0.6;
+        paws.setFrame(colour * 3 + Math.round(up * 2));
+        paws.g.visible = true; // he lifts her up into his arms, her feet off the lemonade
+        // his arms stand a little in front of her, nearer the camera than he is: drawn smaller and moved towards the camera by
+        // just as much, they meet the screen where his shoulders are
+        {
+          const [cx, cz, cy] = S.camAt(),
+            b = [bx, f.y, bz],
+            d = Math.hypot(cx - b[0], cy - b[1], cz - b[2]) || 1,
+            k = 1 - (girl.z + 0.1 - bz) / d;
+          paws.x = cx + (b[0] - cx) * k;
+          paws.z = cz + (b[2] - cz) * k;
+          paws.floatY = paws.y = cy + (b[1] - cy) * k;
+          paws.g.scale.set((1 + sq) * k, (1 - sq) * k, k);
+        }
         if (was < 0.3) {
           sfx.boing();
           (sfx.giggle || sfx.peep)();
@@ -421,7 +438,7 @@ export function gummyBear(S, x, y, z) {
       girl.lift = 0;
       if (was < 2.1) {
         girl.view = 'front';
-        girl.z = HUG[1] + 0.12;
+        girl.z = OUT;
         girl.hopV = 2.4;
         f.hopV = 1.2;
         sfx.hop();
@@ -461,7 +478,7 @@ export function gummyBear(S, x, y, z) {
       S.walkThen(bx + 1.6, bz + 1.9, eat, 1.2);
       return;
     }
-    S.walkThen(HUG[0], HUG[1], hug, 0.5);
+    S.walkThen(HUG[0], OUT, hug, 0.5);
   };
   // his head: a tap and she climbs up and slides down his tummy into the lemonade
   const slideToy = {

@@ -965,8 +965,8 @@ function buildSet(def) {
     }, // (d.start gives false when it will not be dragged now)
     /** where on the screen a point of the world is ([x, y] in the page's pixels) */
     onScreen: (x, y, z) => onScreen(x, y, z),
-    /** where the camera stands on the floor's plan, [x, z] */
-    camAt: () => [camera.position.x, camera.position.z],
+    /** where the camera stands: [x, z] on the floor's plan, and its height */
+    camAt: () => [camera.position.x, camera.position.z, camera.position.y],
     /** where the finger points, on the upright plane through `at` (a Vector3 in the world) that faces the camera */
     fingerAt: (cx, cy, at) => {
       const r = canvas.getBoundingClientRect();

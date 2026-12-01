@@ -508,6 +508,24 @@ story but jsut in general". Of the proposals, the three picks were built (none t
   planks and steps no longer swallow their feet. Only cards made with `slab()` count: logs or boxes used as a floor do not.
 - Test: `tests/t-paper-characters.mjs` (`ONLY=giant|captain|gummy`). Not heard by ear: the snore, sneeze, foghorn, cannon.
 
+## The candy island, set right (Oscar, 2026-12-01)
+
+"the recently added cake in candy island is buggy ... i cannot for the life of me climb the stairs ... we should instead zoom
+in and have almost like a side view where we spiral around the cake"; the mat at the drums and the gummy bear's lemonade
+"floating" over the island's edge; "the candy island [does not need] a coast line"; the paint "feels kinda flat ... maybe more
+arranged like a painters palette around the paper"; the hug "as if the gummy bear gets an extra pair of arms".
+
+- **The cake's stair** (macarons.js) is fifteen wedge wafers with no gaps, once round the cake, and a rail (`S.guide` in
+  paper.js): any push on it is up or down along it. A tap on the cake: up by herself; up there a tap on the lawn: down and
+  over to it. The camera while she climbs is close, low and beside her, out from the cake, going round with her (`S.lens`);
+  tall things in its way are hidden while they are. The camera's turn always takes the short way round. The cake stands a
+  step further in from the shore.
+- **No sand round the candy island**: the candy ground goes to the sea. The drums, her mat and the parrot's perch a step and
+  a half further from the jetty; the gummy bear's pond further in (its wading floor had stayed at the old place).
+- **The painting corner** lies on a big wooden palette a step up from the lawn, the paper on it, the three paints in a curve
+  round its west end, the water by the thumb hole (mine: the palette's shape, the thumb hole).
+- **The hug**: his arms are one card from his shoulders round her back (gummy.js ARMS), no arms on his own drawing.
+
 ## The island rises under the boat (Oscar, 2026-11-28)
 
 "how about this. it doesnt rise next to us but underneath us. and we get sort of blasted upwards and then we land on the

@@ -34,12 +34,24 @@ import { mamaFlies } from './mamafly.js';
 import { macaronHill } from './macarons.js';
 import { findSpots, inOval, plantAt, cottonTree, pompom, sprinkle } from './flora.js';
 
-const H_SAND = -0.32,
-  H_GRASS = 0,
-  DECK = -0.12;
-const PERCH = [-15.4, 2.3, 1.25],
-  DRUMS = [-17.4, 2.1]; // (the parrot's perch, and its stone with the drums round it, by the jetty south of the path: parrotoar.js)
+const H_GRASS = 0,
+  DECK = -0.12,
+  H_PAL = 0.12;
+const PERCH = [-13.9, 2.3, 1.25],
+  DRUMS = [-15.9, 2.1]; // (the parrot's perch, and its stone with the drums round it, by the jetty south of the path: parrotoar.js; a step and a half further in from the jetty, Oscar 2026-12-01: "the drums are also kinda close to the jetty")
+const GUMMY = [9.6, 9.3]; // (the giant gummy bear and his lemonade: further in from the shore, Oscar 2026-12-01: "too close to the edge and the yellow patch is partly floating")
 const COL = { plank: '#c9a878', post: '#8d6a48', path: '#f6ead8', pond: '#e88fb4', hole: '#6f5a48' }; // (the flamingos' pond a deeper raspberry: in the old pale pink it hardly showed on the pink ground)
+
+/** a painter's palette lying on the lawn, in the set's measure: an oval with a bite out of its east end */
+function palette(cx, cz, rx, rz) {
+  const pts = [];
+  for (let i = 0; i < 64; i++) {
+    const a = (i / 64) * Math.PI * 2,
+      k = 1 - 0.3 * Math.exp(-((Math.atan2(Math.sin(a), Math.cos(a)) / 0.32) ** 2)) + 0.03 * Math.sin(a * 3 + 1);
+    pts.push([cx + Math.cos(a) * rx * k, cz + Math.sin(a) * rz * k]);
+  }
+  return pts;
+}
 
 export default {
   name: 'regenboog',
@@ -57,16 +69,18 @@ export default {
     // the rainbow island's own look (Oscar: the islands felt alike): 'candy land', ground of candy-floss pink, a striped path, clouds resting on the ground, giant sweets
     const CANDY = paper('#f4d2de', { map: grassMap, bump: grassBump }),
       MINT = paper('#c6ead8', { map: grassMap, bump: grassBump });
-    shore(S, [
-      [SAND, H_SAND, 0.55, GROUND.sand],
-      [GRASS, H_GRASS, 0.32, CANDY]
-    ]);
+    // no sand round it (Oscar, 2026-12-01: "i also dont think the candy island [needs] a coast line"): the candy ground reaches
+    // the sea all round, as deep as the sand went. (GRASS, the old edge of the candy, is still what planting keeps inside)
+    shore(S, [[SAND, H_GRASS, 0.87, CANDY]]);
     root.add(slab(POND, H_GRASS + 0.02, 0.02, P('pond'), whiteEdge));
     // no bridge from the beach any more (Oscar: the boat, as in the pixel game): a short jetty where the boat comes in (boat.js, set-strand.js)
     const J0 = BR.x1 - 2.2;
-    for (let x = J0; x < BR.x1; x += 0.32)
+    let JE = J0;
+    while (JE < BR.x1 && !inPoly(SAND, JE, BR.z0) && !inPoly(SAND, JE, BR.z1)) JE += 0.05;
+    JE = Math.min(BR.x1, JE + 0.2); // (its planks end where the land begins: the land is no longer lower than them)
+    for (let x = J0; x < JE - 0.1; x += 0.32)
       root.add(slab(rect(x, BR.z0 - 0.05, x + 0.28, BR.z1 + 0.05), DECK, 0.06, P('plank'), edgeMat));
-    for (const x of [J0 + 0.15, BR.x1 - 1.1])
+    for (const x of [J0 + 0.15, JE - 0.35])
       for (const z of [BR.z0, BR.z1]) {
         const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), P('post'));
         m.castShadow = true;
@@ -118,15 +132,18 @@ export default {
         return true;
       }
     }; // (fast: under her boat, which it throws up into the sky: voyage.js)
-    S.floorBox(DECK, J0, BR.z0, BR.x1, BR.z1);
+    S.floorBox(DECK, J0, BR.z0, JE - 0.2, BR.z1);
     // the macaron hill in the east, with its stair and its long slide (macarons.js): its floors before the grass's, so they count
     const HILL = [16.0, 1.9],
       HILLBOX = [HILL[0] - 4, HILL[1] - 2.4, HILL[0] + 4, HILL[1] + 5],
       hill = macaronHill(S, HILL[0], HILL[1], H_GRASS);
     S.water(H_GRASS, POND);
-    S.water(H_GRASS, lemonadePond(7.0, 10.6), true, 0.13);
-    S.floor(H_GRASS, GRASS);
-    S.floor(H_SAND, SAND, 0.22); // (the gummy bear's lemonade is a bathing place: she wades in, gummy.js)
+    S.water(H_GRASS, lemonadePond(GUMMY[0], GUMMY[1]), true, 0.13); // (the gummy bear's lemonade is a bathing place: she wades in, gummy.js)
+    // the painting corner lies on a big wooden palette, a step up from the lawn, with its thumb hole (wonders.js paint, below)
+    const PALETTE = palette(-3.2, 6.9, 5.0, 2.9),
+      THUMB = blob(0.1, 8.1, 0.42, 0.3, 812, 18, 0.04);
+    S.floor(H_PAL, PALETTE);
+    S.floor(H_GRASS, SAND, 0.22);
 
     /* ---------------- paths ---------------- */
     const laid = [];
@@ -196,16 +213,24 @@ export default {
       bunch = bouquet(S);
     S.shared.rainbow = bow; // (the voyage throws her onto its top: voyage.js, boat.js)
     const fruitTree = rainbowTree(S, 2.52, H_GRASS, 2.24); // the rainbow tree, in the island's open middle: a rainbow fruit to give away (wonders.js; she no longer grows from it)
+    // the painting corner (Oscar, 2026-12-01: "the paper could be moved down. the paint patches could be in some heightened
+    // part ... it feels kinda flat ... maybe more arranged like a painters palette around the paper"): a big wooden palette a
+    // step up from the lawn, the sheet of paper on it, the three paints in a curve round the sheet's west end, the water by
+    // the thumb hole at its east end
+    root.add(slab(PALETTE, H_PAL, 0.16, paper('#e8c99a'), paper('#c9a274')));
+    root.add(slab(THUMB, H_PAL + 0.004, 0.004, paper('#e9c2d0'), paper('#a8845e')));
+    root.add(slab(blob(0.1, 8.1, 0.3, 0.2, 813, 14, 0.04), H_PAL + 0.006, 0.002, paper('#f4d2de'), paper('#f4d2de')));
+    laid.push(PALETTE);
     const pots = paint(
       S,
       [
-        { x: -6.75, z: 4.3, r: 0.5, col: '#e98f8f' },
-        { x: -6.95, z: 5.65, r: 0.5, col: '#f2d86b' },
-        { x: -6.75, z: 7.0, r: 0.5, col: '#8fc3e0' }
+        { x: -6.3, z: 5.5, r: 0.45, col: '#e98f8f' },
+        { x: -7.0, z: 6.9, r: 0.45, col: '#f2d86b' },
+        { x: -6.3, z: 8.3, r: 0.45, col: '#8fc3e0' }
       ],
-      H_GRASS,
-      [-5.75, 3.95, 1.05, 7.45],
-      { x: 1.85, z: 5.7, r: 0.5 }
+      H_PAL,
+      [-5.5, 5.4, -0.9, 8.4],
+      { x: 0.0, z: 5.7, r: 0.42 }
     ); // the painting corner: a sheet of paper, the paints at its west side, water at its east (wonders.js)
     const shrooms = [
       mushroom(S, -9.8, H_GRASS, -4.48, 0.42, '#e98f8f', 0.6),
@@ -276,7 +301,7 @@ export default {
         ],
         'alpaca2'
       ),
-      kinderen: children(S, 12.8, 7.6, 2.0, 1.2)
+      kinderen: children(S, 12.9, 7.1, 1.6, 1.0)
     };
     const benches = [],
       lamps = [],
@@ -298,6 +323,7 @@ export default {
       [-16, 5, -9.5, 10.5],
       [10.4, 5.6, 15.4, 9.6],
       [-13.4, 1.6, -8.6, 4.6],
+      [DRUMS[0] - 3.4, DRUMS[1] - 1.2, DRUMS[0] + 2.6, DRUMS[1] + 3.6], // (the drums, her mat and the parrot's perch)
       [10.8, -2.2, 13.6, 0.8],
       [-7.56, -7.28, 7.56, 10.64],
       [-13.72, -6.44, -6.44, 4.76],
@@ -368,9 +394,9 @@ export default {
       if (
         [
           HILLBOX,
-          [-7.84, 3.64, 2.52, 7.84],
+          [-8.4, 3.8, 2.0, 10.0],
           [-12.32, -5.46, -7.28, -1.12],
-          [3.6, 8.6, 11.6, 12.8],
+          [GUMMY[0] - 3, GUMMY[1] - 2, GUMMY[0] + 3.9, GUMMY[1] + 2.3],
           ...HOUSES.map(([, hx, hz]) => [hx - 1.8, hz - 1.4, hx + 1.8, hz + 2.6])
         ].some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1)
       )
@@ -551,7 +577,7 @@ export default {
       [-9.24, -8.96],
       [14.56, -5.04],
       [-11.48, 8.82],
-      [12.04, 9.24]
+      [13.9, 9.4]
     ])
       if (free(x, z, 0.5)) cane(x, z, k++);
     const grass = meadow(S, 0, sweetSpot, 662, 0, undefined, bunch);
@@ -576,7 +602,7 @@ export default {
     folk.aapje = monkey(S, 12.2, -0.5, H_GRASS + 2.62);
 
     const gumMachine = gumballs(S, 0.85, H_GRASS, 0.1); // the gumball machine on the round place in the middle (Oscar: it felt empty): off the line to the rainbow, the gumballs roll out over the place (gumball.js)
-    const gummy = gummyBear(S, 9.9, H_GRASS, 10.4); // (between the pond's place and the children's: straight south of the pond it stood between the camera and her there)
+    const gummy = gummyBear(S, GUMMY[0], H_GRASS, GUMMY[1]); // (between the pond's place and the children's: straight south of the pond it stood between the camera and her there)
     hill.screens(root.children); // (what may stand in the way of the camera that goes round the cake with her)
     const mamaFilm = mamaFlies(S, () => true, hill); // the first time on the risen island: mama flies over to the castle's tower, and the baby wants to fly too (mamafly.js)   // the giant gummy bear in his pond of lemonade, in the south-east (gummy.js); (not straight south of the painting corner: from the camera he stood in front of it)
     return {
@@ -710,7 +736,7 @@ export default {
         drums: [DRUMS[0] - 1.6, DRUMS[1] + 1.4],
         tree: [2.52, 4.2],
         bow: [-0.14, -3.08],
-        paint: [-6.44, 6.44],
+        paint: [-8.9, 7.0],
         pond: [7.28, 5.04],
         shrooms: [-7.84, -1.68],
         rabbit: [4.76, 8.26],
