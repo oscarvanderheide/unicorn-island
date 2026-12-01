@@ -28,7 +28,7 @@ import { oarThief } from './parrotoar.js';
 import { candyFloss, alpaca, monkey, children } from './candy.js';
 import { regenboogLand, BACK } from './lands.js';
 import { gameHouse } from './games.js';
-import { gummyBear, lemonadePond } from './gummy.js';
+import { gummyBear } from './gummy.js';
 import { gumballs } from './gumball.js';
 import { mamaFlies } from './mamafly.js';
 import { macaronHill } from './macarons.js';
@@ -139,7 +139,6 @@ export default {
       HILLBOX = [HILL[0] - 4, HILL[1] - 2.4, HILL[0] + 4, HILL[1] + 5],
       hill = macaronHill(S, HILL[0], HILL[1], H_GRASS);
     S.water(H_GRASS, POND);
-    S.water(H_GRASS, lemonadePond(GUMMY[0], GUMMY[1]), true, 0.13); // (the gummy bear's lemonade is a bathing place: she wades in, gummy.js)
     // the painting corner lies on a big wooden palette, a step up from the lawn, with its thumb hole (wonders.js paint, below)
     const PALETTE = palette(-3.2, 6.9, 5.0, 2.9),
       THUMB = blob(0.1, 8.1, 0.42, 0.3, 812, 18, 0.04);

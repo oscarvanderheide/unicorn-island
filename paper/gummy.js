@@ -1,7 +1,7 @@
 // The candy island's giant gummy bear (Oscar, 2026-11-29: the candy island "needs a memorable character"). A huge
 // see-through gummy bear sits in a pond of lemonade, lemon slices floating round him, and next to the pond stands a bowl
 // of gummy sweets in four colours.
-//   the pond    real lemonade: she splashes in and wades about (a bathing place, paper.js S.water open)
+//   the pond    a yellow patch of lemonade she walks on like the lawn (Oscar, 2026-12-01: never water)
 //   a hug       a tap on him, or walking into him: she wraps her arms round his tummy, he hugs her back with both paws,
 //               squishes all over and giggles, and hearts float up (Oscar: "i want to be able to hug the large gummy")
 //   a sweet     a tap on the bowl and she takes one (the next colour); a tap on him then and he gobbles it up, and turns
@@ -239,8 +239,6 @@ const ARMS = {
     }
   }
 };
-/** the pond of lemonade, in the set's measure, for the set to lay down as a bathing place before its grass (paper.js: the first floor that holds a spot counts) */
-export const lemonadePond = (x, z) => blob(x, z, 2.5, 1.5, 771, 40, 0.05);
 /** a gummy sweet she carries: one per colour */
 const SWEET = {
   w: 70,
@@ -311,7 +309,7 @@ export function gummyBear(S, x, y, z) {
     }
     return { g, ph: i * 1.7 };
   });
-  // the pond is a bathing place (the set lays it down: lemonadePond): she splashes in and wades. Solid are only the bear
+  // the pond is ground, not water (Oscar: "the yellow patch ... behaves like water. dont do that"). Solid are only the bear
   // himself and the strip of lemonade behind him, so she never disappears behind his card
   S.solid({ x, z: z - 0.35, r: 0.72 });
   for (const dx of [-1.3, -0.65, 0, 0.65, 1.3]) S.solid({ x: x + dx, z: z - 1.05, r: 0.55 });
