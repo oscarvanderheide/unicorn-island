@@ -329,16 +329,9 @@ export default {
     lay(blob(CR[0], CR[1], RING, RING, 239, 56, 0), ground('trail')); // the ring of earth round the beech
     lay(blob(CR[0], CR[1], 1.0, 1.0, 241, 44, 0), GROUND.grass); // (moss in the middle, round its roots)
 
-    // the picnic's glade: off every path, in the trees south-west of the clearing, a ring of pines round it and open to the south
-    // (Oscar, 2026-11-27: "it should be more like within the forest in some area surrounded by trees not with paths")
-    for (let i = 0; i < 10; i++) {
-      // (the four at the back stood between the camera and her at the cabin's door, filling the picture's foot)
-      if (i >= 3 && i <= 6) continue;
-      const a = ((-172 + i * 18.2) / 180) * Math.PI,
-        x = gx + Math.cos(a) * (3.35 + (i % 2) * 0.5),
-        z = gz + Math.sin(a) * (2.5 + (i % 3) * 0.35);
-      S.pine(x, z, H_GRASS, 1.9 + (i % 3) * 0.5, ['#5f8665', '#6f9670', '#547a5c'][i % 3]);
-    }
+    // the picnic's glade: off every path, south-west of the clearing (Oscar, 2026-11-27: "it should be more like within the
+    // forest in some area surrounded by trees not with paths"). No ring of pines round it any more: the glade lies straight south of the cabin, and its pines stood between the
+    // camera and her at the cabin's door and at the beech, big and blurred at the picture's foot)
     // the harp's glade: hidden far in the east of the forest, off every path, pines all round it but for a gap in front.
     // Out at the island's east end, east of the zipline: where it was, the cable from the treehouse ran right across the
     // picture in front of her (Oscar, 2026-12-01). No pine on the glade's west side where it would stand in the oak's view
@@ -412,7 +405,7 @@ export default {
     // side (it looks north), only ferns, no pines: they stood between the camera and her. Nothing in between: the open forest floor between the stands is where she walks.
     // [x, z, half its width, half its depth, how many, smallest, tallest]
     const STANDS = [
-      [-11.8, -9.75, 4.4, 1.25, 12, 2.2, 3.2], // the deep wood behind the cabin, on its bank
+      [-11.8, -9.75, 4.4, 1.25, 14, 2.2, 3.2], // the deep wood behind the cabin, on its bank
       [-20.3, -4.9, 1.7, 1.3, 5, 1.9, 2.8], // behind the witch's corner, in the west
       [3.06, -10.3, 3.9, 1.15, 6, 2.3, 3.2], // behind the cave's rock, on its bank
       [-3.9, -7.5, 1.9, 1.5, 5, 1.8, 2.8], // beside the rock, north of the beech

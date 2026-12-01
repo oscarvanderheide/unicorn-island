@@ -83,7 +83,7 @@ treehouse (east), the witch's lilac house (west), the log cabin (north-west).
 No banks across a trail or under a toy. The middle and the south stay flat: that is where things happen.
 
 **Trees:** 11 stands of pines (`STANDS`; three more on the south side hold ferns only), each dense, tallest in its middle
-and back, plus the rings round the picnic and the harp. A little under the count before (82 in all), because this is the heaviest set for the phone. All the old rules
+and back, plus the ring round the harp. Fewer than before (76 in all), because this is the heaviest set for the phone. All the old rules
 for keeping the camera's view clear still hold. The spots the tests and toys stand her on are kept free of trunks.
 
 **Floor:** fern beds and leaf carpets at the stands' feet, fairy rings in their shade, bluebells on the back rims of the
@@ -120,6 +120,7 @@ Then, from the review of the place shots:
 - **Nothing on the camera's side.** The stands south of the east trail (in front of the fawn's clearing), in the south-east
   and by the jetty's trail stood between the camera and her: they are ferns only now, and the trees went to the stands at
   the back.
-- **The picnic's ring is open at the back** too: its four northern pines filled the foot of the cabin's picture. Its
-  bluebells went for the same reason.
+- **The picnic's glade has no ring of pines any more.** It lies straight south of the cabin, and its pines stood big and
+  blurred at the foot of the pictures at the cabin's door and at the beech. Its bluebells went for the same reason. Open
+  question for Oscar: he once asked for it "surrounded by trees"; there is no spot round it that no camera looks across.
 - **The trails' rim of moss** has a mossy cut edge, not a white one, which read as a grey seam along the trail.
