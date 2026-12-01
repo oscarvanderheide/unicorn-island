@@ -1,7 +1,8 @@
-// Under the pier, seen from the side (Oscar, 2026-11-29: "when diving with the snorkle do we get a sideview or someting?").
-// With the flippers and the snorkel from the beach's treasure she swims onto the ring of bubbles by the pier's head, and
-// she is down here: a cut-paper sea seen from the side, layer behind layer, the pier's posts going down into the sand, light
-// coming down from the surface. The boat's oar lies on the bottom (the story: the boat has none, so it cannot go).
+// Under the bathing bay, seen from the side (Oscar, 2026-11-29: "when diving with the snorkle do we get a sideview or someting?").
+// With the flippers and the snorkel from the beach's treasure she swims onto the ring of bubbles out in the bay, and
+// she is down here: a cut-paper sea seen from the side, layer behind layer, the bay's line of floats far back at the surface
+// with their ropes down to stones in the sand, light coming down from the surface. (It was under the pier; the pier moved
+// west of the bay on 2026-11-30 and is nowhere near the ring any more.) The boat's oar lies on the bottom (the story: the boat has none, so it cannot go).
 //   swimming     the stick, the arrows, or a finger beside her: she swims that way, up and down too, lying along the water
 //                with her mask on; her baby unicorn paddles after her. Up at the surface, pushing up: back to the beach
 //   the crab     sits on the oar and will not move until it is tapped: claws up, and it scuttles off (the boat has one
@@ -62,11 +63,12 @@ export default {
     put(card(wavy(-16, 16, .62, 7, .1, 40), .05, P3('#d9bc85'), edgeMat), 0, 0, -2.0);                         // the sand far back, in dunes
     // the surface: a wavy strip of pale paper across the top, in front
     const surf = put(card(wavy(-16, 16, SURF + .05, 2, .035, 60, SURF - .07), .03, P3('#e2f4f2'), P3('#cfeaf0')), 0, 0, .95);
-    // the pier from the side: its deck above the water, its posts down into the sand (weed and mussels on them)
-    put(card(rect(-9, SURF + .32, -.7, SURF + .54), .3, P3('#c9a878'), edgeMat), 0, 0, -1.0);
-    for (const x of [-6.2, -4.1, -2.0]) {
-      put(card(rect(x - .09, -.2, x + .09, SURF + .4), .16, P3('#8d6a48'), edgeMat), 0, 0, -1.0);
-      for (const [y, c] of [[.5, '#4f6f8f'], [.8, '#4f6f8f'], [1.15, '#7fa86a'], [1.6, '#7fa86a']]) { const b = new THREE.Mesh(new THREE.SphereGeometry(.07, 7, 5), P3(c)); b.scale.set(1.2, .8, .6); put(b, x + (y * 7 % 2 ? .08 : -.08), y, -.9); }
+    // the bay's floats, far back: orange and cream on a rope along the surface, and the ropes that hold it down to stones
+    put(card(rect(-16, SURF - .012, 16, SURF + .012), .02, P3('#f4ecdc')), 0, 0, -1.6);
+    for (let i = 0, x = -15.6; x < 16; i++, x += .62) { const f = new THREE.Mesh(new THREE.CylinderGeometry(.1, .1, .2, 10), P3(i % 2 ? '#fcf8f1' : '#e2803e')); f.rotation.z = Math.PI / 2; put(f, x, SURF + .02, -1.6); }
+    for (const x of [-4.3, 2.9]) {   /* (between the rocks and the weed) */
+      put(card(rect(x - .012, .45, x + .012, SURF), .02, P3('#d8c9a8')), 0, 0, -1.62);
+      const st = []; for (let k = 0; k <= 12; k++) { const a = Math.PI * k / 12; st.push([x + Math.cos(a) * .3, .15 + Math.sin(a) * .32]); } put(card(st, .14, P3('#a99fc0'), edgeMat), 0, 0, -1.7);
     }
     // the sand in front, the bottom she swims above
     put(card(wavy(-16, 16, .24, 3, .06, 50), .3, P3('#ecd3a0'), edgeMat), 0, 0, .8);

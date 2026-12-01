@@ -80,9 +80,11 @@ export default {
     // (Oscar, 2026-11-27: "it should be more like within the forest in some area surrounded by trees not with paths")
     const [gx, gz] = [-9.2, 3.5]; lay(blob(gx, gz, 2.5, 1.8, 237, 40, .06), GROUND.grass);
     for (let i = 0; i < 10; i++) { if (i === 4 || i === 5) continue; /* (the two at the back stood between the camera and the atelier and hid her there) */ const a = (-172 + i * 18.2) / 180 * Math.PI, x = gx + Math.cos(a) * (3.35 + (i % 2) * .5), z = gz + Math.sin(a) * (2.5 + (i % 3) * .35); S.pine(x, z, H_GRASS, 1.9 + (i % 3) * .5, ['#5f8665', '#6f9670', '#547a5c'][i % 3]); }
-    // the harp's glade: hidden far in the east of the forest, off every path, pines all round it but for a gap in front
-    const [hx, hz] = [17.8, 4.9]; lay(blob(hx, hz, 2.1, 1.5, 238, 36, .06), GROUND.grass);
-    for (let i = 0; i < 12; i++) { const a = (-200 + i * 20) / 180 * Math.PI, x = hx + Math.cos(a) * (2.9 + (i % 2) * .45), z = hz + Math.sin(a) * (2.1 + (i % 3) * .3); S.pine(x, z, H_GRASS, 2.0 + (i % 3) * .55, ['#547a5c', '#5f8665', '#6f9670'][i % 3]); }
+    // the harp's glade: hidden far in the east of the forest, off every path, pines all round it but for a gap in front.
+    // Out at the island's east end, east of the zipline: where it was, the cable from the treehouse ran right across the
+    // picture in front of her (Oscar, 2026-12-01). No pine on the glade's west side where it would stand in the oak's view
+    const [hx, hz] = [26.6, 5.4], oakX = T(56.5, 13)[0] - .6; lay(blob(hx, hz, 2.1, 1.5, 238, 36, .06), GROUND.grass);
+    for (let i = 0; i < 12; i++) { if (Math.abs(hx + Math.cos((-200 + i * 20) / 180 * Math.PI) * 2.9 - oakX) < 1.9) continue; const a = (-200 + i * 20) / 180 * Math.PI, x = hx + Math.cos(a) * (2.9 + (i % 2) * .45), z = hz + Math.sin(a) * (2.1 + (i % 3) * .3); S.pine(x, z, H_GRASS, 2.0 + (i % 3) * .55, ['#547a5c', '#5f8665', '#6f9670'][i % 3]); }
     // the witch's own corner: off every path, deep in the north-west among the pines, behind the hedgehog's nook. Nothing lies
     // north of it, so her tall house stands in front of nothing (the camera looks from the south); from the picnic it shows
     // over the trees at the back. (Oscar, 2026-11-29: "the picknick is behind the witches house which makes it difficult to
