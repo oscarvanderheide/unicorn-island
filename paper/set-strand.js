@@ -82,7 +82,7 @@ export default {
     const PIER = { x0: -1.6, x1: -0.4, z0: 7.6, z1: 15.6 },
       HEAD = { x0: -2.5, x1: 0.5, z0: 14.2, z1: 15.8 }; // (further west than it was: the bathing bay has the water east of it all to itself, with floats all round. Oscar, 2026-11-30)
     // (the bridge has a gap in the middle: the planks are gone. Her baby unicorn leaps it with her on its back, gear.js)
-    const GAP = [-16.6, -13.4],
+    const GAP = [-15.8, -14.2],
       spare = new THREE.Group();
     spare.visible = false;
     spare.userData.live = true;
