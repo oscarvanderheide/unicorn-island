@@ -100,6 +100,5 @@ export default async function (t) {
     ok(Math.abs((await t.ev('__p.info()')).h - 3.1) < .05, 'up the steps to the top of the mountain by the waterfall');
     ok(await until(`__p.toy('summit').t > 0`, 4), 'at the top: evening, their backs to us, the sky'); await until(`__p.toy('summit').t >= 8`, 12); await t.shot('tmp-shots/m-stars-half-land.png'); await until(`__p.toy('summit').t >= 14`, 8); await t.shot('tmp-shots/m-stars-land.png');
     ok((await t.ev(`__p.toy('summit')`)).stars >= 23, 'star by star the picture lights up'); await until(`__p.toy('summit').t >= 17.6`, 6); await t.shot('tmp-shots/m-stars-alive-land.png'); ok(await until(`__p.toy('summit').t < 0`, 12), 'and then the day comes back');
-    await t.ev(`__p.placeAt(${28.4 + ox}, ${-2.6 + oz})`); await t.sleep(2000); await t.ev(`__p.walkTo(${30.3 + ox}, ${-2.2 + oz})`); ok(await until(`__p.toy('wish').shown > 0`, 6), 'at the east end, her baby thinks of wings'); await t.sleep(600); await t.shot('tmp-shots/m-wish-land.png');
   }
 }

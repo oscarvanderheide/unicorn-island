@@ -1,4 +1,4 @@
-// Two quiet hints on the meadow of where the story goes next (Oscar, 2026-11-29: "add like a mountain thing we can climb
+// A quiet hint on the meadow of where the story goes next (Oscar, 2026-11-29: "add like a mountain thing we can climb
 // (perhaps where the waterfall is as well) ... and then the view changes to have camera low to the ground pointing to the
 // sky so we see the girls and unicorns back and then in the sky we see a constellation lighting up one star at a time. and
 // thats it. and since meadow is close to the castle and there is a path to the east allready, we should have the unicorn
@@ -8,13 +8,9 @@
 //              unicorn stand side by side with their backs to us, the camera low behind them looking out east over the sea at
 //              the castle far off, a warm light in its window (Oscar: "can we somehow make the castle also visible?"), and
 //              star by star a picture lights up in the sky above it, with a note each: a big unicorn (the very same one the stars on
-//              the castle's tower will draw at the end). Her baby hops and hops, and from then on it is restless to go east
-//   wish       at the meadow's east end, where the path goes on towards the castle, a lookout of planks out over the water
-//              with a bench on it: while she has no wings yet and stands (or sits) on it, her baby looks out east and its thought
-//              bubble of wings stays up for as long as she is there (Oscar: it was too short to see)
+//              the castle's tower will draw at the end). Her baby hops and hops
 import { THREE, card, sunPts, PAPER } from './kit.js';
 import { cutout, FIGS } from './figures.js';
-import { bubbleOver, THOUGHTS } from './bubble.js';
 import { UNICORN_STARS as DOTS, STAR_NOTES as NOTES } from './constellation.js';
 import { along } from './witchfly.js';
 
@@ -398,53 +394,6 @@ export function summit(S, on, at) {
       // and morning comes, as the film closes (Oscar, 2026-11-30: "after this movie thingy make it day again automatically")
       if (wasT < 24.2 && T >= 24.2) S.morning();
       if (T > 26.4) done();
-    }
-  };
-}
-
-/** at the meadow's east end (`east(x, z)`: is this spot there?), while she has no wings: her baby looks east and thinks of wings */
-export function wingWish(S, east, sitting = () => false) {
-  const think = bubbleOver(S, 'gedachte-vleugels-oost', THOUGHTS.vleugels, 0, 1.25);
-  let shown = 0,
-    there = false,
-    fidget = 2;
-  return {
-    state: () => ({ shown, on: think.on(), there }),
-    step({ dt }) {
-      think.step(dt);
-      const u = S.uni,
-        girl = S.girl,
-        ok =
-          u &&
-          !u.away &&
-          !u.busy &&
-          !S.gear.wings &&
-          S.gear.sawMama &&
-          S.quest.stage === 'baby' &&
-          (!S.playing() || sitting()); // (only once she has seen her mama fly to the castle: before that, wings mean nothing yet. Oscar, 2026-11-30)
-      // after the stars on the mountain: restless, now and then a hop and a look east (while it is with her)
-      if (ok && !there) {
-        fidget -= dt;
-        if (fidget <= 0) {
-          fidget = 3 + Math.random() * 2.5;
-          u.hopV = 1.9;
-          u.face = 1;
-          if (Math.random() < 0.5) S.sfx.neigh();
-        }
-      }
-      const on = ok && east(girl.x, girl.z);
-      if (on && !there) {
-        shown++;
-        u.face = 1;
-        u.hopV = 2;
-        S.sfx.neigh();
-        think.show(1, u, null, -1);
-      } // she steps onto the lookout: it looks east and thinks of wings
-      if (on) {
-        think.keep(0.6);
-        u.face = 1;
-      } // and goes on thinking of them while she stays
-      there = on;
     }
   };
 }

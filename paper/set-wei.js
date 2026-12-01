@@ -35,7 +35,7 @@ import { bakeryGame } from './bakeui.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { sheep, lamb, otter } from './critters2.js';
 import { nest } from './hatch.js';
-import { summit, wingWish } from './mountain.js';
+import { summit } from './mountain.js';
 import { befriend } from './companion.js';
 import { scatter, goldGrass } from './flora.js';
 import { weiLand, BACK } from './lands.js';
@@ -347,7 +347,7 @@ export default {
         [29.3, -2.1]
       ],
       455
-    ); // (the last ones lay under the lookout's deck)                                                                                   // on from the last stone
+    ); // (on towards the east shore)                                                                                   // on from the last stone
 
     /* ---------------- things ---------------- */
     let bake = null; // the bakery's cake game (bakeui.js): a tap on the house, she goes to its door and makes a cake; it stands on a little table left of the door
@@ -451,55 +451,8 @@ export default {
         beacon: true,
         after: done => herd.summit.start(done)
       });
-      herd.wish = wingWish(
-        S,
-        (x, z) => x - ox > LK.shore - 0.3 && x - ox < LK.x1 && z - oz > LK.z0 - 0.1 && z - oz < LK.z1 + 0.1,
-        () => S.playing() === benches[1].toy
-      );
     }
-    // the lookout at the east end: a deck of planks out over the water towards the castle, a rail round it, the bench on it
-    // (Oscar: the bench stood at the foot of the mountain's stairs; and the baby's thought of wings needs somewhere to stay)
-    const LK = { x0: 30.0, x1: 33.9, z0: -3.25, z1: -1.15, h: 0.07, shore: 31.4 }; // (x0: it starts well in on the grass, so walking onto it is one floor into the next)
-    {
-      const rect = (a, b, c, d) => [
-          [a, b],
-          [c, b],
-          [c, d],
-          [a, d]
-        ],
-        wood = paper('#c9a878'),
-        dark = paper('#8d6a48');
-      S.floor(LK.h, rect(LK.x0, LK.z0, LK.x1, LK.z1));
-      for (let x = LK.x0; x < LK.x1 - 0.05; x += 0.3)
-        root.add(slab(rect(x, LK.z0, x + 0.27, LK.z1), LK.h, 0.06, wood, edgeMat));
-      const post = (x, z, top) => {
-        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, top + 1.0, 7), dark);
-        m.position.set(x, LK.h + top / 2 - 0.5, z);
-        m.castShadow = true;
-        root.add(m);
-      };
-      for (const [x, z] of [
-        [LK.shore, LK.z0],
-        [LK.x1, LK.z0],
-        [LK.x1, LK.z1],
-        [LK.shore, LK.z1],
-        [LK.x1, (LK.z0 + LK.z1) / 2]
-      ])
-        post(x, z, 0.62);
-      const rail = (x0, z0, x1, z1) => {
-        const L = Math.hypot(x1 - x0, z1 - z0),
-          m = new THREE.Mesh(new THREE.BoxGeometry(L, 0.06, 0.06), wood);
-        m.position.set((x0 + x1) / 2, LK.h + 0.6, (z0 + z1) / 2);
-        m.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
-        m.castShadow = true;
-        root.add(m);
-      };
-      rail(LK.shore, LK.z0, LK.x1, LK.z0);
-      rail(LK.x1, LK.z0, LK.x1, LK.z1); // (the front, our side, stays open: nothing between us and her)
-      S.wall((LK.shore + LK.x1) / 2, LK.z0 - 0.02, (LK.x1 - LK.shore) / 2, 0.06);
-      S.wall(LK.x1 + 0.02, (LK.z0 + LK.z1) / 2, 0.06, (LK.z1 - LK.z0) / 2);
-    }
-    const benches = [bench(S, -3.0, H_HILL, -4.5), bench(S, 32.5, LK.h + 0.03, -2.75)];
+    const benches = [bench(S, -3.0, H_HILL, -4.5)];
     const lamps = [
       [X[0] + 2.4, X[1] + 1.3],
       [17.3, -0.4]
@@ -864,14 +817,6 @@ export default {
           yaw: 0.3,
           fy: 1
         },
-        {
-          name: 'uitkijk',
-          zone: [LK.shore - 0.6, LK.z0 - 0.4, LK.x1 + 0.4, LK.z1 + 0.5],
-          span: 8.5,
-          tall: 6.5,
-          rise: 0.26,
-          ly: 0.5
-        }, // on the lookout: close, so the baby's thought of wings is plain to see
         { name: 'heuvel', zone: [-10.6, -9.4, 0.6, -2.3], span: 17, tall: 9.5, rise: 0.4 }, // on the hill: further back, to see the meadow below and the kite above
         { name: 'waterval', zone: [18.4, -6.2, 29.2, -0.5], span: 12.5, rise: 0.4 }, // at the pool: looking down on the stones
         { name: 'wei', span: 15, tall: 8.5, rise: 0.3 }

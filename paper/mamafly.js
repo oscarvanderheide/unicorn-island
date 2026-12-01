@@ -11,8 +11,7 @@
 //               bottom; a run-up of little hops, up! plop again. Then she is sad: head down, falling notes, a tear
 //   the girls   her sister has come running up; they think ... and think (a swirl over each) ... aha! a star; and both
 //               think of the witch on her broom (she flies!), while her baby looks up at their clouds. Beats: B, below
-// S.gear.sawMama: seen (saved). Only then does the parrot take the oar (parrotoar.js), and the meadow's lookout shows the
-// baby's wish for wings (mountain.js).
+// S.gear.sawMama: seen (saved). Only then does the parrot take the oar (parrotoar.js).
 import { bubbleOver, THOUGHTS } from './bubble.js';
 import { STORY } from './story.js';
 import { along } from './witchfly.js';
