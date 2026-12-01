@@ -3,7 +3,7 @@
 // props.js); now each is a flat card turned to the camera, for cardfield.js, as the meadow's and the castle's are. Kinds:
 // daisy, tulip, sun (tall), rose, spike (a stalk of little bells). Every colour a set asks for has its own drawing, so a
 // set still plants "a white daisy" or "a lilac spike". Each stands on the bottom of its canvas.
-import { E, S as SM, C, U, piece, ink, line } from './cut.js';
+import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
 
 /** the colours of each kind, in the order of its drawings (bloom()'s colours, unchanged) */
 export const BLOOM_COLS = {
@@ -249,3 +249,55 @@ export function bloomVariant(kind, col, R) {
     i = col ? cs.indexOf(col) : -1;
   return i >= 0 ? i : Math.floor(R() * cs.length);
 }
+
+/** a flower pot by her front door: terracotta, a cushion of leaves, three flowers of one colour (drawing v: which colour) */
+const POT_COLS = ['#f4a6c4', '#f2c65c', '#bba6ea', '#e98f8f'];
+export const POT = {
+  w: 84,
+  h: 96,
+  size: 0.44,
+  n: 4,
+  border: 3,
+  draw(g, v) {
+    const col = POT_COLS[v];
+    piece(
+      g,
+      LEAF2,
+      SM([
+        [16, 52],
+        [20, 34],
+        [34, 26],
+        [50, 26],
+        [64, 34],
+        [68, 52]
+      ]),
+      0.5
+    );
+    for (const [x, y, s] of [
+      [28, 36, 0.9],
+      [44, 24, 1],
+      [60, 38, 0.85]
+    ]) {
+      const petals = [];
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + v;
+        petals.push(E(x + Math.cos(a) * 7 * s, y + Math.sin(a) * 7 * s, 5.5 * s, 4 * s));
+      }
+      piece(g, col, U(...petals), 0.6);
+      piece(g, '#e2a13c', E(x, y, 3.4 * s, 3.4 * s), 0.3);
+    }
+    piece(
+      g,
+      '#c9764f',
+      P([
+        [22, 62],
+        [62, 62],
+        [57, 93],
+        [27, 93]
+      ]),
+      0.6
+    );
+    piece(g, '#d98a5f', q => q.roundRect(14, 50, 56, 14, 4), 0.7);
+    ink(g, 'rgba(255,235,215,.35)', q => q.roundRect(18, 53, 30, 3, 1.5));
+  }
+};

@@ -36,7 +36,7 @@ import { findSpots, inOval } from './flora.js';
 import { STORY } from './story.js';
 import { hut } from './fortune.js';
 import { cardField } from './cardfield.js';
-import { BLOOMS } from './bloomcards.js';
+import { BLOOMS, POT } from './bloomcards.js';
 import { dorpLand, bosLand, weiLand, ORIGIN, BACK, SPREAD } from './lands.js';
 
 /** a tile of the pixel game's map -> a place on this set (the fountain square is the middle; 0.6 of a step per tile, spread out by SPREAD) */
@@ -130,9 +130,9 @@ export default {
     for (let x = EAST.x0; x < EAST.x1; x += 0.32)
       root.add(slab(rect(x, EAST.z0 - 0.05, x + 0.28, EAST.z1 + 0.05), DECK, 0.06, P('thing'), edgeMat));
     for (let z = NORTH.z1 - 1.7; z > NORTH.z0 + 0.6; z -= 1.7)
-      for (const x of [NORTH.x0, NORTH.x1]) put(cyl(0.06, 1.6, 'dark', 8), x, DECK - 0.6, z);
+      for (const x of [NORTH.x0, NORTH.x1]) put(box(0.12, 1.6, 0.12, 'dark'), x, DECK - 0.6, z);
     for (let x = EAST.x0 + 2; x < EAST.x1 - 0.6; x += 1.7)
-      for (const z of [EAST.z0, EAST.z1]) put(cyl(0.06, 1.6, 'dark', 8), x, DECK - 0.6, z);
+      for (const z of [EAST.z0, EAST.z1]) put(box(0.12, 1.6, 0.12, 'dark'), x, DECK - 0.6, z);
 
     // the pond: a sheet of water lying in the green; nobody walks on it
     // the pond lies well west of the playground, in the middle of the west lobe (Oscar: they were too close)
@@ -320,7 +320,7 @@ export default {
     // a flower garden on both sides of the house (Oscar's idea, 2026-11-26): two beds of paper flowers
     const bunch = bouquet(S); // the flowers she has picked, from the beds or from the grass
     // both beds' paper flowers are one field of cards (one draw)
-    const bedFlowers = cardField(S, BLOOMS, bunch);
+    const bedFlowers = cardField(S, { ...BLOOMS, pot: POT }, bunch);
     const beds = [-1, 1].map(s =>
       flowerBed(
         S,
@@ -335,7 +335,6 @@ export default {
         bedFlowers
       )
     );
-    bedFlowers.build();
     // toy windmills (his idea too): one at the outer corner of each flower bed, one by the unicorns' gate, the playground, the pond. A tap, or running past, spins them
     const mills = [
       pinwheel(S, 0.3 * K - 5.75, H_HIGH, -5.5 * K + 1.15),
@@ -344,15 +343,14 @@ export default {
       pinwheel(S, -5.3 * K + 7.7, H_GRASS, 0.3 * K - 1.0, '#e98f8f', '#f6efe2'),
       pinwheel(S, pcx + 3.3, H_GRASS, pcz + 2.6, '#9ed9cf', '#f4a6c4')
     ];
-    for (const dx of [-1.3, -0.75, 0.75, 1.3]) {
+    // the flower pots by the front door: paper cards in the beds' field (the grey stand-in for a watering can is gone: the
+    // real can is the farm's)
+    [-1.3, -0.75, 0.75, 1.3].forEach((dx, i) => {
       const [x, z] = [0.3 * K + dx, -5.5 * K + 1.6];
-      put(cyl(0.11, 0.2, 'dark'), x, H_HIGH + 0.1, z);
+      bedFlowers.add('pot', x, H_HIGH, z, { v: i, flip: false });
       S.solid({ x, z, r: 0.1 });
-    } // the flower pots
-    {
-      const [x, z] = [0.3 * K - 1.9, -5.5 * K + 1.7];
-      put(cyl(0.09, 0.22, 'thing'), x, H_HIGH + 0.11, z);
-    } // the watering can
+    });
+    bedFlowers.build();
 
     /* ---------------- the square: fountain, stall, benches, lanterns ---------------- */
     const theFountain = fountain(S, SQ[0], H_GRASS + 0.015, SQ[1]);
@@ -512,20 +510,15 @@ export default {
     {
       const [zx, zz] = T(43.5, 35.5),
         zy = inPoly(HIGH, zx, zz) ? H_HIGH : H_GRASS;
-      put(
-        new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 3.0, 8), paper('#8d6a48')),
-        zx,
-        zy + 1.5,
-        zz
-      ).castShadow = true;
+      put(new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.0, 0.18), paper('#8d6a48')), zx, zy + 1.5, zz).castShadow = true;
       put(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.08), paper('#7a5a3e')), zx, zy + 2.85, zz).castShadow =
         true;
-      put(
-        new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.57, 0.025, 20), paper('#9fc4c9')),
-        zx - 0.5,
-        zy + 0.0125,
-        zz + 0.6
-      ).receiveShadow = true; // a round mat to land on, flat on the grass (it was a raised disc her feet sank into)
+      // a round mat to land on, flat on the grass (it was a raised disc her feet sank into): a sheet of card
+      {
+        const mat = slab(circlePts(0.56, 518, 24), 0.025, 0.025, paper('#9fc4c9'), paper('#86adb3'));
+        delete mat.userData.slab;
+        put(mat, zx - 0.5, zy, zz + 0.6);
+      }
       S.solid({ x: zx, z: zz, r: 0.16 });
       S.shared.zipEnd = { at: S.at([zx - 0.5, zz + 0.6]), top: [...S.at([zx, zz]), zy + 2.85] };
     }

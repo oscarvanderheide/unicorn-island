@@ -11,7 +11,7 @@
 //   the spot     empty, it is a seed again after a while
 // When something is missing (no can, an empty can) the thing she needs gives a little hop: there is no wrong.
 // Also here: the scarecrow, with three birds that fly up when she rocks it and settle again after.
-import { THREE, paper, card, slab, blob, PAPER } from './kit.js';
+import { THREE, paper, card, slab, blob, facet, PAPER } from './kit.js';
 import { THINGS } from './things.js';
 import { VEG, ROWS } from './veg.js';
 import { cutout, piece, rng } from './cut.js';
@@ -35,8 +35,9 @@ const LEAF = [
   [0.1, 0.15],
   [0.1, 0]
 ];
-const MOUND = new THREE.SphereGeometry(0.12, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2),
-  SEED = new THREE.SphereGeometry(0.03, 8, 5);
+// a hump of soil and a seed on it: flat pieces of card with a cut edge (one paper each, so each is one draw)
+const MOUND = slab(blob(0, 0, 0.12, 0.095, 541, 12, 0.12), 0.075, 0.075, null, null).geometry,
+  SEED = slab(blob(0, 0, 0.036, 0.026, 542, 9, 0.1), 0.016, 0.016, null, null).geometry;
 
 let wellTex = null;
 function wellWater() {
@@ -110,31 +111,21 @@ export function well(S, x, y, z) {
   S.root.add(g);
   // a ring of stone, open at the top (Oscar: "the well looks like its solid"): the outside of cut paper stones, a rounded lip,
   // the dark inside wall, and the water lying well down in it
+  // (folded card: six panels of the stone paper, a six-sided lip of card with a six-sided hole, six dark panels inside)
   const outer = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.64, 0.67, 0.52, 24, 1, true),
+    facet(new THREE.CylinderGeometry(0.66, 0.69, 0.52, 6, 1, true)),
     new THREE.MeshStandardMaterial({ map: wellStones(), roughness: 0.95 })
   );
   outer.position.y = 0.26;
   outer.castShadow = outer.receiveShadow = true;
   g.add(outer);
-  const lip = new THREE.Mesh(
-    new THREE.LatheGeometry(
-      [
-        [0.47, 0.5],
-        [0.47, 0.55],
-        [0.5, 0.58],
-        [0.62, 0.58],
-        [0.66, 0.55],
-        [0.66, 0.5]
-      ].map(([r, h]) => new THREE.Vector2(r, h)),
-      28
-    ),
-    paper('#ddd7e6', { side: THREE.DoubleSide })
-  );
-  lip.castShadow = lip.receiveShadow = true;
+  const hex = (r, a0 = 0) =>
+    [...Array(6)].map((_, i) => [Math.sin(a0 + (i * Math.PI) / 3) * r, Math.cos(a0 + (i * Math.PI) / 3) * r]);
+  const lip = slab(hex(0.72), 0.58, 0.07, paper('#ddd7e6'), paper('#c9c2d6'), [hex(0.54).reverse()]);
+  delete lip.userData.slab;
   g.add(lip);
   const inner = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.48, 0.48, 0.5, 24, 1, true),
+    facet(new THREE.CylinderGeometry(0.55, 0.55, 0.5, 6, 1, true)),
     paper('#6f6882', { side: THREE.BackSide })
   );
   inner.position.y = 0.27;
@@ -142,10 +133,10 @@ export function well(S, x, y, z) {
   g.add(inner);
   // the water down in it: cut paper, pale blue with a few white wavy lines, as the pond's (Oscar: "the water in the well should be paper style")
   const water = new THREE.Mesh(
-    new THREE.CircleGeometry(0.48, 28),
+    new THREE.CircleGeometry(0.55, 6),
     new THREE.MeshStandardMaterial({ map: wellWater(), roughness: 0.95 })
   );
-  water.rotation.x = -Math.PI / 2;
+  water.rotation.set(-Math.PI / 2, 0, Math.PI / 6);
   water.position.y = 0.2;
   water.receiveShadow = true;
   g.add(water);
@@ -170,7 +161,8 @@ export function well(S, x, y, z) {
   const rope = cyl(0.012, 0.012, 1, '#efe8dc', 4);
   rope.castShadow = false;
   bucket.add(rope);
-  const pail = cyl(0.15, 0.12, 0.2, '#8d6a48', 10);
+  const pail = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.15, 0.12, 0.2, 6)), paper('#8d6a48'));
+  pail.castShadow = true;
   bucket.add(pail);
   S.solid({ x, z, r: 0.68 });
   let dip = 0; // 1 while the bucket is on its way down and up
@@ -315,11 +307,10 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       sg.position.set(px, 0, 0);
       g.add(sg);
       const mound = mesh(MOUND, SOIL);
-      mound.scale.set(1, 0.5, 0.8);
-      mound.position.y = 0.035;
+      mound.position.y = 0.02;
       sg.add(mound); // (the same brown as the bed: a hump of it)
       const seed = mesh(SEED, '#efe2c4');
-      seed.position.set(0.02, 0.095, 0.01);
+      seed.position.set(0.02, 0.094, 0.01);
       sg.add(seed);
       const sprout = new THREE.Group();
       sg.add(sprout);

@@ -387,3 +387,11 @@ export function ribbon(line, w, seed, wob = 0.09) {
   return [...left, ...right.reverse()];
 }
 export const WATER_Y = -0.62; // where things float
+/** folded card from a few-sided cylinder or cone (6 sides: a hexagonal pillar, 4: a square pyramid): every side a flat sheet
+ *  with a crisp fold, not shaded round as a smooth cylinder is */
+export function facet(geo) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  g.computeVertexNormals();
+  if (g !== geo) geo.dispose();
+  return g;
+}

@@ -53,18 +53,20 @@ export function jetty(S, kind, at, dir, h = -0.12, len = 3.2) {
     for (const a of [0.9, len - 0.15])
       for (const s of [-W, W]) {
         const [px, pz] = p(a, s),
-          m = m3(new THREE.CylinderGeometry(0.07, 0.07, 1.8, 8), LOOK.post);
+          m = m3(new THREE.BoxGeometry(0.13, 1.8, 0.13), LOOK.post);
         m.position.set(px, h - 0.55, pz);
+        m.rotation.y = rot;
         root.add(m);
         if (kind === 'bos') {
-          const moss = m3(new THREE.CylinderGeometry(0.09, 0.09, 0.1, 8), '#8fb36a');
+          const moss = m3(new THREE.BoxGeometry(0.17, 0.1, 0.17), '#8fb36a');
+          moss.rotation.y = rot;
           moss.position.set(px, h + 0.3, pz);
           root.add(moss);
         }
       }
     if (kind === 'dorp') {
       const [px, pz] = p(len - 0.15, W),
-        pole = m3(new THREE.CylinderGeometry(0.035, 0.035, 1.2, 6), '#5f86b0');
+        pole = m3(new THREE.BoxGeometry(0.07, 1.2, 0.07), '#5f86b0');
       pole.position.set(px, h + 0.6, pz);
       root.add(pole); // a little lantern on the end post
       const lamp = m3(new THREE.BoxGeometry(0.18, 0.24, 0.18), '#fbf5ea');

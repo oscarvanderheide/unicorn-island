@@ -14,6 +14,7 @@ import {
   edgeMat,
   whiteEdge,
   circlePts,
+  facet,
   grassMap,
   grassBump,
   sandMap,
@@ -274,17 +275,16 @@ export default {
     const lampLight = S.lamp(0, '#ffc77a', 5, 2);
     lampLight.position.set(JETTY.x1 - 0.05, JETTY.h + 1.45, JETTY.z1 - 0.35);
     {
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.04, 1.4, 8), paper('#3e3a3a'));
+      // folded card: a square post, a square lamp, a four-sided roof
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.4, 0.07), paper('#3e3a3a'));
       post.position.set(JETTY.x1 - 0.05, JETTY.h + 0.7, JETTY.z1 - 0.35);
       post.castShadow = true;
       scene.add(post);
-      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 10), bulbMat);
+      const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.2, 0.17), bulbMat);
       bulb.position.set(JETTY.x1 - 0.05, JETTY.h + 1.42, JETTY.z1 - 0.35);
       scene.add(bulb);
-      const hat = new THREE.Mesh(
-        new THREE.ConeGeometry(0.16, 0.14, 12, 1, true),
-        paper('#3e3a3a', { side: THREE.DoubleSide })
-      );
+      const hat = new THREE.Mesh(facet(new THREE.ConeGeometry(0.17, 0.12, 4)), paper('#3e3a3a'));
+      hat.rotation.y = Math.PI / 4;
       hat.position.copy(bulb.position).y += 0.12;
       hat.castShadow = true;
       scene.add(hat);

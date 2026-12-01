@@ -7,6 +7,8 @@ import {
   slab,
   card,
   blob,
+  facet,
+  circlePts,
   edgeMat,
   grassMap,
   grassBump,
@@ -366,11 +368,12 @@ export function fountain(S, x, y, z) {
     g.add(m);
     return m;
   };
-  add(m3(new THREE.CylinderGeometry(0.74, 0.8, 0.36, 22), '#c9c3d4'), 0, 0.18, 0);
-  add(m3(new THREE.CylinderGeometry(0.62, 0.62, 0.03, 22), '#7fbcc0'), 0, 0.36, 0);
-  add(m3(new THREE.CylinderGeometry(0.1, 0.14, 0.7, 10), '#bdb6c9'), 0, 0.7, 0);
-  add(m3(new THREE.CylinderGeometry(0.34, 0.16, 0.14, 16), '#c9c3d4'), 0, 1.08, 0);
-  add(m3(new THREE.CylinderGeometry(0.29, 0.29, 0.02, 16), '#8fd0e0'), 0, 1.15, 0);
+  // folded card: a basin of six panels, a six-sided pillar and bowl, the water a round sheet lying in each
+  add(m3(facet(new THREE.CylinderGeometry(0.76, 0.82, 0.36, 6)), '#c9c3d4'), 0, 0.18, 0);
+  g.add(slab(circlePts(0.6, 31, 24), 0.375, 0.02, paper('#7fbcc0'), paper('#6aa9ae')));
+  add(m3(facet(new THREE.CylinderGeometry(0.1, 0.14, 0.7, 6)), '#bdb6c9'), 0, 0.7, 0);
+  add(m3(facet(new THREE.CylinderGeometry(0.36, 0.17, 0.14, 6)), '#c9c3d4'), 0, 1.08, 0);
+  g.add(slab(circlePts(0.27, 32, 18), 1.16, 0.02, paper('#8fd0e0'), paper('#7fbcc0')));
   const dropG = new THREE.CircleGeometry(0.038, 8),
     phases = [0, 1, 2].map(ph => {
       const pg = new THREE.Group();
@@ -522,16 +525,28 @@ export function lantern(S, x, y, z, n) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   S.root.add(g);
-  const post = m3(new THREE.CylinderGeometry(0.035, 0.045, 1.25, 8), '#4b4450');
+  // folded card: a square post, a square lamp of paper that glows, a little four-sided roof, a square foot under the lamp
+  const post = m3(new THREE.BoxGeometry(0.07, 1.25, 0.07), '#4b4450');
   post.position.y = 0.625;
   g.add(post);
-  const lamp = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.26, 10, 1, true), mat);
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.26, 0.21), mat);
   lamp.position.y = 1.4;
   g.add(lamp);
-  const cap = m3(new THREE.ConeGeometry(0.2, 0.14, 10), '#4b4450');
+  for (const [sx, sz] of [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1]
+  ]) {
+    const rib = m3(new THREE.BoxGeometry(0.03, 0.27, 0.03), '#4b4450');
+    rib.position.set(sx * 0.105, 1.4, sz * 0.105);
+    g.add(rib);
+  }
+  const cap = m3(facet(new THREE.ConeGeometry(0.21, 0.14, 4)), '#4b4450');
+  cap.rotation.y = Math.PI / 4;
   cap.position.y = 1.6;
   g.add(cap);
-  const foot = m3(new THREE.CylinderGeometry(0.11, 0.11, 0.03, 10), '#4b4450');
+  const foot = m3(new THREE.BoxGeometry(0.24, 0.03, 0.24), '#4b4450');
   foot.position.y = 1.26;
   g.add(foot);
   S.solid({ x, z, r: 0.08 });
