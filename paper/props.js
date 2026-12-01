@@ -587,7 +587,7 @@ export function cabin(S, x, y, z) {
     cols = ['#b9875a', '#a97a4e', '#c1905f'];
   // (six-sided logs: folded card with crisp edges, a flat face to the front)
   const log = (len, px, py, pz, alongZ, k) => {
-    const m = m3(new THREE.CylinderGeometry(r, r, len, 6, 1, false, Math.PI / 6), cols[k % 3]);
+    const m = m3(facet(new THREE.CylinderGeometry(r, r, len, 6, 1, false, Math.PI / 6)), cols[k % 3]);
     m.rotation[alongZ ? 'x' : 'z'] = Math.PI / 2;
     m.position.set(px, py, pz);
     g.add(m);

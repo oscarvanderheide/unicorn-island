@@ -8,7 +8,7 @@
 //   the accordion player  silent until tapped; then a few long soft notes out of the island's own chord, and he tips his cap
 // Nobody makes a sound by themselves. Every maker takes the set's toolbox and a place in the set's own measure, and gives
 // back { f, step, state } for the set to step and the tests to ask.
-import { THREE, paper, card, slab } from './kit.js';
+import { THREE, paper, card, slab, facet } from './kit.js';
 import { PEOPLE, PROPS } from './people.js';
 import { STORY } from './story.js';
 import { BITS, WISH } from './potion.js';
@@ -870,7 +870,7 @@ export function witch(S, x, z, house = null) {
     [0.22, 0.46, 0.05, 0.5],
     [0.46, 0.38, 0.5, 0.84]
   ]) {
-    const part = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, y1 - y0, 6, 1, r1 > r0 ? false : true), potM);
+    const part = new THREE.Mesh(facet(new THREE.CylinderGeometry(r1, r0, y1 - y0, 6, 1, r1 > r0 ? false : true)), potM);
     part.position.y = (y0 + y1) / 2;
     part.castShadow = true;
     pot.add(part);

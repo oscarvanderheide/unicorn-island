@@ -10,7 +10,7 @@
 //   the parrot   on the candy island, four candy drums round its own rock. It steals the boat's oar and, standing on the
 //                rock, drums a little tune with it (a tap on it starts it): 3 hits, then 4, then 5. She copies each; when all three are copied it
 //                brings the oar back and its feather drifts down (parrotoar.js). The drums play any time
-import { THREE, paper, card, circlePts, slab, blob, whiteEdge } from './kit.js';
+import { THREE, paper, card, circlePts, slab, blob, whiteEdge, facet } from './kit.js';
 import { CARDS3 } from './cards3.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
 
@@ -375,7 +375,7 @@ export function owlHoots(S, owlToy, o = {}) {
   if (last) {
     nest.position.set(last[0] - lox, S.heightAt(last[0], last[1]) ?? 0, last[1] - loz);
     S.root.add(nest);
-    const stump = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, last[2] - 0.1, 6), paper('#8d6a48'));
+    const stump = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.32, 0.38, last[2] - 0.1, 6)), paper('#8d6a48'));
     stump.position.y = (last[2] - 0.1) / 2;
     stump.castShadow = true;
     nest.add(stump);

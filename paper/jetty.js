@@ -2,7 +2,7 @@
 // rainbow island have theirs already; the village, the meadow and the forest each get one of their own look: the village a
 // white one with blue posts and a lantern, the meadow a rustic one with a box of flowers, the forest one of round logs with
 // moss on its posts. The boat (boat.js) comes in at any of them; it finds them in S.shared.jetties.
-import { THREE, paper, slab, edgeMat, card, circlePts } from './kit.js';
+import { THREE, paper, slab, edgeMat, card, circlePts, facet } from './kit.js';
 
 const m3 = (geo, col, o) => {
   const m = new THREE.Mesh(geo, paper(col, o));
@@ -33,7 +33,7 @@ export function jetty(S, kind, at, dir, h = -0.12, len = 3.2) {
     if (kind === 'bos')
       for (let a = -0.7; a < len; a += 0.3) {
         const lg = m3(
-          new THREE.CylinderGeometry(0.14, 0.14, 2 * W + 0.1, 6, 1, false, Math.PI / 6),
+          facet(new THREE.CylinderGeometry(0.14, 0.14, 2 * W + 0.1, 6, 1, false, Math.PI / 6)),
           a % 0.6 < 0.3 ? LOOK.plank : '#b9875a'
         );
         const [cx, cz] = p(a + 0.14, 0);

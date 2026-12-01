@@ -13,7 +13,7 @@
 //                        and she runs home
 // The signpost is one card cut like the rest (STYLE.md): four boards with pictures, no words, pointing the way the paths go:
 // the egg's cave (up and right), the witch (left), the treehouse (right), the village (down and right, the bridge).
-import { THREE, paper, rng } from './kit.js';
+import { THREE, paper, rng, facet } from './kit.js';
 import { standCard } from './cardfield.js';
 import { E, S as SM, C, U, P, piece, ink, line } from './cut.js';
 import { come, run, home, mine } from './sister.js';
@@ -277,14 +277,14 @@ function beech(S, x, z, onTap) {
   S.root.add(g);
   const bark = paper('#b8b3a6'),
     bark2 = paper('#a29d90');
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.46, 2.0, 6), bark);
+  const trunk = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.3, 0.46, 2.0, 6)), bark);
   trunk.position.y = 1.0;
   trunk.rotation.z = 0.05;
   trunk.castShadow = trunk.receiveShadow = true;
   g.add(trunk);
   // its roots: low humps where the trunk flares into the ground, like a big friendly foot (Oscar, 2026-11-30: the pointed
   // roots it had, cones lying on the grass, made it look scary). Now squat six-sided folds of card, flat on top
-  const hump = new THREE.CylinderGeometry(0.5, 1, 1, 6);
+  const hump = facet(new THREE.CylinderGeometry(0.5, 1, 1, 6));
   hump.translate(0, 0.5, 0);
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * 6.283 + 0.4,
@@ -305,7 +305,7 @@ function beech(S, x, z, onTap) {
     [-0.36, 1.9, 0, 0.9],
     [0.34, 2.05, 0.05, -0.8]
   ]) {
-    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.9, 5), bark);
+    const b = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.08, 0.14, 0.9, 5)), bark);
     b.position.set(dx, y, dz);
     b.rotation.z = a;
     b.castShadow = true;

@@ -12,7 +12,7 @@
 //                  hand-bar and whizzes down it, the camera wide and following, the unicorn flying after; she drops onto a
 //                  soft mat in the village. The bar slides back up by itself. (Up on the deck a tap was a push, and a push
 //                  sent her down the ladder: she never got to the bar. Oscar: "i cannot seem to reach the zipline")
-import { THREE, paper, card } from './kit.js';
+import { THREE, paper, card, facet } from './kit.js';
 import { standCard } from './cardfield.js';
 import { E, U, piece, ink } from './cut.js';
 
@@ -95,10 +95,15 @@ export function treehouse(S, x, z) {
     UP = DECK - 2.6; // (Oscar: "the treehouse can even be higher")
   // the oak: a thick trunk that narrows and two branches, folded card with few sides; its crown a paper card behind and above
   // the hut, turned to the camera (Oscar, 2026-12-01: "make everything but the world itself paper style")
-  const trunk = add(m3(new THREE.CylinderGeometry(0.34, 0.6, DECK + 0.1, 6), '#8d6a48'), 0, (DECK + 0.1) / 2, -0.15);
-  add(m3(new THREE.CylinderGeometry(0.26, 0.34, 1.9, 6), '#8d6a48'), 0, DECK + 1.0, -0.45);
+  const trunk = add(
+    m3(facet(new THREE.CylinderGeometry(0.34, 0.6, DECK + 0.1, 6)), '#8d6a48'),
+    0,
+    (DECK + 0.1) / 2,
+    -0.15
+  );
+  add(m3(facet(new THREE.CylinderGeometry(0.26, 0.34, 1.9, 6)), '#8d6a48'), 0, DECK + 1.0, -0.45);
   for (const s of [-1, 1]) {
-    const b = m3(new THREE.CylinderGeometry(0.08, 0.15, 1.5, 5), '#7a5a3e');
+    const b = m3(facet(new THREE.CylinderGeometry(0.08, 0.15, 1.5, 5)), '#7a5a3e');
     b.rotation.z = s * 0.95;
     add(b, s * 0.75, DECK + 1.1, -0.55);
   }
