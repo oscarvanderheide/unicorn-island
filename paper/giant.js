@@ -206,33 +206,35 @@ export const GIANT = {
     // eyes, brows, the nose, the mouth
     if (f === 2) {
       line(g, DARK, 3.2, [
-        [140, 150],
-        [152, 156],
-        [162, 148]
+        [140, 146],
+        [152, 152],
+        [162, 144]
       ]);
       line(g, DARK, 3.2, [
-        [176, 152],
-        [186, 158],
-        [194, 150]
+        [176, 148],
+        [186, 154],
+        [194, 146]
       ]);
     } else if (f === 3 || f === 4) {
-      line(g, DARK, 3, arc(152, 152, 9, 1.15 * Math.PI, 1.85 * Math.PI, 6));
-      line(g, DARK, 3, arc(186, 154, 8, 1.15 * Math.PI, 1.85 * Math.PI, 6));
+      line(g, DARK, 3, arc(152, 148, 9, 1.15 * Math.PI, 1.85 * Math.PI, 6));
+      line(g, DARK, 3, arc(186, 150, 8, 1.15 * Math.PI, 1.85 * Math.PI, 6));
     } else {
-      line(g, DARK, 3, arc(152, 150, 9, 0.15 * Math.PI, 0.85 * Math.PI, 6));
-      line(g, DARK, 3, arc(186, 152, 8, 0.15 * Math.PI, 0.85 * Math.PI, 6));
+      line(g, DARK, 3, arc(152, 146, 9, 0.15 * Math.PI, 0.85 * Math.PI, 6));
+      line(g, DARK, 3, arc(186, 148, 8, 0.15 * Math.PI, 0.85 * Math.PI, 6));
     }
-    piece(g, BEARD, E(150, 136, 16, 7), 0.3);
-    piece(g, BEARD, E(186, 138, 14, 6), 0.3);
-    piece(g, f === 2 ? '#E88F86' : SK, E(176, 112 - (f === 2 ? 4 : 0), 24, 28), 0.7);
-    ink(g, 'rgba(240,120,140,.35)', E(182, 104, 10, 8));
-    ink(g, SK2, E(184, 126, 5, 3)); // the big round nose
-    ink(g, 'rgba(240,120,140,.45)', E(132, 176, 12, 8));
+    piece(g, BEARD, E(150, 132, 16, 7), 0.3);
+    piece(g, BEARD, E(186, 134, 14, 6), 0.3);
+    // the big round nose: in his face, under his eyes and over his mouth (Oscar: it stood on top of his head, "as if the nose
+    // is on the eyebrows")
+    piece(g, f === 2 ? '#E88F86' : '#EFAA8E', E(175, 173 - (f === 2 ? 2 : 0), 18, 15), 1);
+    ink(g, 'rgba(255,235,220,.45)', E(168, 167, 6, 4, -0.4));
+    ink(g, SK2, E(182, 182, 4.5, 2.6));
+    ink(g, 'rgba(240,120,140,.45)', E(132, 172, 12, 8));
     if (f === 2) {
-      ink(g, MOUTH, E(202, 178, 13, 16));
-      ink(g, '#EE8FA6', E(202, 186, 7, 5));
-    } else if (f === 3 || f === 4) line(g, MOUTH, 3, arc(200, 170, 11, 0.15 * Math.PI, 0.85 * Math.PI, 8));
-    else ink(g, MOUTH, E(204, 178, f === 0 ? 5 : 7, f === 0 ? 4 : 6));
+      ink(g, MOUTH, E(202, 192, 11, 12));
+      ink(g, '#EE8FA6', E(202, 198, 6, 4));
+    } else if (f === 3 || f === 4) line(g, MOUTH, 3, arc(200, 186, 10, 0.15 * Math.PI, 0.85 * Math.PI, 8));
+    else ink(g, MOUTH, E(203, 191, f === 0 ? 5 : 7, f === 0 ? 4 : 6));
   }
 };
 /** a Z floating up out of his snore */
@@ -491,7 +493,7 @@ export function giant(S, x, y, z) {
         }
         if (t - dt < 1.0 && t >= 1.0) {
           sfx.sneeze ? sfx.sneeze() : sfx.whoosh();
-          const [nx, ny] = at(176, 90);
+          const [nx, ny] = at(178, 160);
           S.confetti(nx, ny, wz + 0.3, ['#F4A6C4', '#FBF5EA', '#BBA6EA', '#F2B56B', '#F2D86B'], 40, S.starGeo, 5);
           for (const q of [girl, S.uni, S.zus && S.zus()].filter(Boolean))
             if (!q.away && Math.hypot(q.x - wx, q.z - wz) < 7) q.hopV = 4.2;
@@ -526,7 +528,7 @@ export function giant(S, x, y, z) {
       for (const q of zeds)
         if (q.t >= 0) {
           q.t += dt;
-          const [mx, my] = at(206, 160);
+          const [mx, my] = at(208, 182);
           q.q.x = mx + q.t * 0.25 + Math.sin(q.t * 3) * 0.08;
           q.q.z = wz + 0.2;
           q.q.floatY = q.q.y = my + q.t * 0.55;

@@ -50,11 +50,19 @@ export function bouquet(S) {
     picks = 0,
     gifts = 0;
   const make = (o, big) => {
-    const b = bloom(o.kind, rnd(o.seed), o.big * big, o.col);
+    // (a paper card from a card field, cardfield.js: not glued, its cut-out has its own shadow)
+    const b = o.card ? o.card(big) : bloom(o.kind, rnd(o.seed), o.big * big, o.col);
     b.userData.live = true;
     S.root.add(b);
-    S.glue(b);
+    if (!o.card) S.glue(b);
     return b;
+  };
+  // a card turns the way her own card turns, and stands a little nearer the camera than she does
+  const turn = (b, dz) => {
+    if (!b.userData.card) return [0, dz];
+    const a = girl.g.rotation.y;
+    b.rotation.y = a;
+    return [Math.sin(a) * dz, Math.cos(a) * dz];
   };
   const drop = b => {
     if (!b) return;
@@ -116,18 +124,20 @@ export function bouquet(S) {
         hand.g.visible = !S.playing();
         if (hand.g.visible) {
           girl.poseName = 'hold';
-          const h = S.hand();
+          const h = S.hand(),
+            [ox, oz] = turn(hand.g, 0.05);
           hand.g.position.set(
-            h.x - origin[0] + girl.face * 0.05,
+            h.x - origin[0] + girl.face * 0.05 + ox,
             h.y - hand.g.userData.h * 0.45,
-            h.z - origin[1] + 0.05
+            h.z - origin[1] + oz
           );
           hand.g.rotation.z = -girl.face * 0.22;
         }
       } // her hands round the middle of the stem, the flower leaning forward a little
       if (hair) {
-        const t = S.head();
-        hair.g.position.set(t.x - origin[0] + girl.face * 0.13, t.y - 0.1 - hair.g.userData.h, t.z - origin[1] + 0.03);
+        const t = S.head(),
+          [ox, oz] = turn(hair.g, 0.03);
+        hair.g.position.set(t.x - origin[0] + girl.face * 0.13 + ox, t.y - 0.1 - hair.g.userData.h, t.z - origin[1] + oz);
         hair.g.rotation.z = -girl.face * 0.3;
       }
     }
@@ -1323,86 +1333,6 @@ export function bramble(S, x, y, z, span, can, wishFor = THINGS.gieter, wishFram
     }
   };
 }
-/** a dandelion clock: a tap (or a bump as she walks through) and its seeds drift off on the air; it is a bare stalk for a
- *  while, and then it is a clock again */
-export function dandelion(S, x, y, z, seed = 1) {
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
-  S.root.add(g);
-  const h = 0.38 + (seed % 5) * 0.04,
-    stem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.014, h, 4), paper('#7f9d5e'));
-  stem.position.y = h / 2;
-  stem.castShadow = true;
-  g.add(stem);
-  const leafs = card(
-    [
-      [-0.2, 0],
-      [-0.1, 0.07],
-      [0, 0.02],
-      [0.1, 0.07],
-      [0.2, 0],
-      [0.1, -0.03],
-      [-0.1, -0.03]
-    ],
-    0.012,
-    paper('#86a466')
-  );
-  leafs.rotation.x = -1.2;
-  leafs.position.y = 0.03;
-  g.add(leafs);
-  const clock = new THREE.Group();
-  clock.userData.live = true;
-  clock.position.y = h + 0.08;
-  g.add(clock);
-  {
-    const pts = [];
-    for (let i = 0; i < 36; i++) {
-      const a = (i / 36) * 6.283,
-        r = i % 2 ? 0.1 : 0.135;
-      pts.push([Math.cos(a) * r, Math.sin(a) * r]);
-    }
-    for (const ry of [0, 1.57]) {
-      const c = card(pts, 0.012, paper('#fbf7ee', { side: THREE.DoubleSide }));
-      c.rotation.y = ry;
-      clock.add(c);
-    }
-    const core = disc(0.05, '#efe6d4');
-    core.position.z = 0.012;
-    clock.add(core);
-    S.glue(clock);
-  }
-  const bud = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 5), paper('#c9d79a'));
-  bud.position.y = h + 0.02;
-  bud.visible = false;
-  g.add(bud);
-  bud.userData.live = true;
-  const [wx, wz] = S.at([x, z]);
-  let back = 0,
-    blown = 0;
-  const blow = () => {
-    if (back > 0) return;
-    back = 28 + (seed % 7) * 3;
-    blown++;
-    clock.visible = false;
-    bud.visible = true;
-    S.sfx.flutter();
-    S.confetti(wx, y + h + 0.1, wz, ['#fbf7ee', '#f6efe2', '#fffdf8'], 14, undefined, 1.1, true);
-  };
-  S.tap(g, blow);
-  return {
-    state: () => ({ blown, full: back <= 0 }),
-    step({ dt }) {
-      if (back > 0) {
-        back -= dt;
-        if (back <= 0) {
-          clock.visible = true;
-          bud.visible = false;
-        }
-      } else if (S.girl.walking && Math.hypot(S.girl.x - wx, S.girl.z - wz) < 0.3) blow();
-    }
-  };
-}
-
 /** The fruit stall: a wooden counter under a striped awning, a basket of apples on it. A tap: she walks up and takes an
  *  apple. It is in her hands (one thing at a time), and whoever she taps next gets it, and munches */
 export function stall(S, x, z, y) {

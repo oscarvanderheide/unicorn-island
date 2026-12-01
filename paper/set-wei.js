@@ -27,7 +27,9 @@ import {
 } from './kit.js';
 import { way, ground } from './paths.js';
 import { jetty } from './jetty.js';
-import { cottage, shore, meadow, bouquet, pinwheel, bench, lantern, dandelion, GROUND } from './props.js';
+import { cottage, shore, meadow, bouquet, pinwheel, bench, lantern, GROUND } from './props.js';
+import { cardField } from './cardfield.js';
+import { LAVENDER, POPPY, WHEAT, DANDELION } from './flowercards.js';
 import { kite, balloon } from './toys.js';
 import { butterfly } from './critters.js';
 import { baker, painter, musician } from './folk.js';
@@ -37,7 +39,6 @@ import { sheep, lamb, otter } from './critters2.js';
 import { nest } from './hatch.js';
 import { summit } from './mountain.js';
 import { befriend } from './companion.js';
-import { scatter, goldGrass } from './flora.js';
 import { weiLand, BACK } from './lands.js';
 import { giant } from './giant.js';
 import { E as cE, C as cC, U as cU, P as cP, piece, line } from './cut.js';
@@ -400,6 +401,8 @@ export default {
     const theKite = kite(S, -6.4, H_TOP, -6.5),
       theBalloon = balloon(S, 10.6, H_GRASS + 0.03, -5.0),
       bunch = bouquet(S);
+    // the meadow's flowers, wheat and dandelion clocks: cut-paper cards that turn to the camera, every one can be picked (cardfield.js)
+    const flora = cardField(S, { lavender: LAVENDER, poppy: POPPY, wheat: WHEAT, dandelion: DANDELION }, bunch);
     const found = 0; // (the otter brought up the snorkel once; now it is in the beach's treasure, beach2.js)
     const folk = {
       bakker: baker(S, 4.75, -4.35),
@@ -471,7 +474,27 @@ export default {
       [14.2, -1.4],
       [13.8, -2.9]
     ];
-    const clocks = CLOCKS.map(([x, z], i) => dandelion(S, x, H_GRASS, z, i + 1));
+    // a tap: she picks one, like any flower; walking through one blows its seeds off, and it is a bare stalk for a while
+    const clocks = CLOCKS.map(([x, z], i) => {
+      const c = flora.add('dandelion', x, H_GRASS, z, { v: 0, scale: 0.9 + (i % 5) * 0.06 }),
+        [wx, wz] = S.at([x, z]);
+      let bare = 0;
+      return {
+        state: () => ({ blown: flora.state().blown, full: !bare && !c.gone }),
+        step({ dt }) {
+          if (bare > 0) {
+            bare -= dt;
+            if (bare <= 0) flora.cell(c, 0);
+          } else if (!c.gone && S.girl.walking && Math.hypot(S.girl.x - wx, S.girl.z - wz) < 0.3) {
+            bare = 28 + (i % 7) * 3;
+            flora.cell(c, 1);
+            flora.blow();
+            S.sfx.flutter();
+            S.confetti(wx, H_GRASS + c.H * 0.8, wz, ['#fbf7ee', '#f6efe2', '#fffdf8'], 14, undefined, 1.1, true);
+          }
+        }
+      };
+    });
     const flies = {
       vlinder1: butterfly(S, -6.5, 4.6, 'w1'),
       vlinder2: butterfly(S, 9.5, -1.6, 'w2', '#bba6ea', '#f6efe2'),
@@ -548,19 +571,9 @@ export default {
       for (let r = 0; r < rows; r++) {
         const v = -d / 2 + ((r + 0.5) * d) / rows;
         root.add(slab(oblong(...at(f, 0, v), w - 0.5, 0.14, f.ang), H_GRASS + 0.011, 0.003, paper(row), paper(row))); // the furrow under the row
-        for (let u = -w / 2 + 0.35; u <= w / 2 - 0.35; u += f.kind === 'wheat' ? 0.2 : 0.26) {
+        for (let u = -w / 2 + 0.35; u <= w / 2 - 0.35; u += f.kind === 'wheat' ? 0.24 : 0.3) {
           const [x, z] = at(f, u + (R() - 0.5) * 0.06, v + (R() - 0.5) * 0.05);
-          if (!bare(x, z)) continue;
-          if (f.kind === 'wheat') golden.push([x, H_GRASS + 0.012, z]);
-          else
-            spots.push([
-              x,
-              H_GRASS + 0.012,
-              z,
-              f.kind === 'lavender'
-                ? { kind: 'spike', col: '#bba6ea', big: 1.15 }
-                : { kind: 'tulip', col: '#d9706c', big: 0.85 }
-            ]);
+          if (bare(x, z)) flora.add(f.kind, x, H_GRASS + 0.012, z, { scale: 0.9 + R() * 0.2 }); // (a paper card: cardfield.js)
         }
       }
       if (f.kind === 'wheat') bales.push(at(f, w / 2 + 0.55, d * 0.15), at(f, -w / 2 - 0.5, -d * 0.2)); // round bales of hay at the field's ends
@@ -657,10 +670,8 @@ export default {
       [25.3, -11.3, H_TOPM, 3]
     ])
       for (let i = 0; i < n; i++) golden.push([cx + (i - n / 2) * 0.28 + R() * 0.1, h + 0.02, cz - R() * 0.25]);
-    {
-      let gi = 0;
-      scatter(S, golden.length, () => golden[gi++] || null, 463, goldGrass);
-    }
+    for (const [x, y, z] of golden) flora.add('wheat', x, y, z, { scale: 0.75 + R() * 0.2 }); // (golden grass: wheat gone wild)
+    flora.build();
 
     const NOTES = [392, 440, 523.3, 587.3, 659.3];
     let sung = 0,
@@ -702,6 +713,7 @@ export default {
         theBalloon.step(e);
         bunch.step(e);
         grass.step(e);
+        flora.step(e);
         for (const q of [
           ...benches,
           ...lamps,
@@ -766,6 +778,7 @@ export default {
         ballon: theBalloon,
         bos: bunch,
         gras: grass,
+        bloemen: flora,
         bank: benches[0],
         paardenbloem: clocks[0],
         stenen: { state: () => ({ sung }) },

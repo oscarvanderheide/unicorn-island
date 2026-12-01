@@ -1,0 +1,311 @@
+// Plants cut from paper (Oscar, 2026-12-01: "the flower like thingies in the meadow should be paper style not 3d. we
+// should be able to pluck them like other flowers. im also thinking i want the trees paper style"; "same in candy island
+// and castle"). A plant is a flat cut-paper card on a white backing card, drawn with cut.js like the figures, and it turns to
+// the camera as they do. An island's plants of every kind are one piece (one draw): the cards' drawings sit side by side on
+// one sheet, and every frame each card is turned to the camera and sways a little in the air.
+//
+// A kind of plant: { w, h, size, n, draw(g, v), pick, hold, sway, res }
+//   w, h   the drawing's size in drawing units; size: how tall the card stands in the world (steps)
+//   n      how many drawings (variants) it has; draw(g, v) draws variant v (deterministic: no randomness inside)
+//   pick   a tap on it: she walks over and has it in her hand (the island's bouquet); it grows back after a while
+//   hold   the drawing she holds when she has picked one ({ w, h, size, draw(g) }; default: variant 0 at its own size)
+//   sway   how much its top moves in the air (part of its height; default .03); res: drawing pixels per unit (default 1)
+import { THREE, paperBump, PAPER } from './kit.js';
+import { cutout } from './cut.js';
+
+/** the island's plants as one piece. `kinds`: name -> kind; `bunch`: the island's bouquet (props.js), for picking */
+export function cardField(S, kinds, bunch = null) {
+  const cards = [],
+    origin = S.at([0, 0]);
+  let mesh = null,
+    picked = 0,
+    blown = 0;
+  const me = {
+    /** a card of `kind` standing at (x, y, z) of the set. o: { v (which drawing), scale, flip, pick (false: not this one), onPick(card) } */
+    add(kind, x, y, z, o = {}) {
+      const K = kinds[kind];
+      const c = {
+        kind,
+        x,
+        y,
+        z,
+        v: (o.v ?? Math.floor(Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) * 97)) % (K.n || 1),
+        s: o.scale ?? 1,
+        flip: o.flip ?? Math.sin(x * 3.1 + z * 7.7) > 0,
+        pick: !!K.pick && o.pick !== false,
+        onPick: o.onPick || null,
+        ph: (x * 1.7 + z * 2.3) % 6.283,
+        gone: false,
+        back: 0
+      };
+      cards.push(c);
+      return c;
+    },
+    /** put the drawings on their sheet and make the piece; call once, after the last add */
+    build() {
+      if (!cards.length) return me;
+      // every drawing that is used, cut out once, packed onto one sheet in shelves
+      const cells = new Map();
+      for (const kind of new Set(cards.map(c => c.kind))) {
+        const K = kinds[kind];
+        for (let v = 0; v < (K.n || 1); v++)
+          cells.set(kind + '|' + v, { cv: cutout(K.w, K.h, g => K.draw(g, v), PAPER, K.res || 1, K.border ?? 5) });
+      } // (every drawing of a kind, also those no card shows yet: a dandelion's bare stalk)
+      sheetCells = cells;
+      const pad = 4,
+        list = [...cells.values()].sort((a, b) => b.cv.height - a.cv.height),
+        AW = Math.min(
+          2048,
+          Math.max(256, 2 ** Math.ceil(Math.log2(Math.max(...list.map(q => q.cv.width + pad * 2)))) * 2)
+        );
+      let x = 0,
+        y = 0,
+        rowH = 0;
+      for (const q of list) {
+        if (x + q.cv.width + pad * 2 > AW) {
+          x = 0;
+          y += rowH;
+          rowH = 0;
+        }
+        q.px = x + pad;
+        q.py = y + pad;
+        x += q.cv.width + pad * 2;
+        rowH = Math.max(rowH, q.cv.height + pad * 2);
+      }
+      const AH = 2 ** Math.ceil(Math.log2(y + rowH)),
+        sheet = document.createElement('canvas');
+      sheet.width = AW;
+      sheet.height = AH;
+      const sg = sheet.getContext('2d');
+      for (const q of list) {
+        sg.drawImage(q.cv, q.px, q.py);
+        q.u0 = q.px / AW;
+        q.u1 = (q.px + q.cv.width) / AW;
+        q.v0 = 1 - (q.py + q.cv.height) / AH;
+        q.v1 = 1 - q.py / AH;
+      }
+      const alpha = sg.getImageData(0, 0, AW, AH).data;
+      const map = new THREE.CanvasTexture(sheet);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.anisotropy = 4;
+      const mat = new THREE.MeshStandardMaterial({
+        map,
+        alphaTest: 0.5,
+        side: THREE.DoubleSide,
+        roughness: 0.9,
+        bumpMap: paperBump,
+        bumpScale: 0.6
+      });
+      const n = cards.length,
+        pos = new Float32Array(n * 12),
+        nor = new Float32Array(n * 12),
+        uv = new Float32Array(n * 8),
+        idx = [];
+      cards.forEach((c, i) => {
+        const K = kinds[c.kind],
+          q = cells.get(c.kind + '|' + c.v);
+        c.H = K.size * c.s;
+        c.hw = (c.H * K.w) / K.h / 2;
+        c.sw = K.sway ?? 0.03;
+        const [a, b] = c.flip ? [q.u1, q.u0] : [q.u0, q.u1];
+        uv.set([a, q.v0, b, q.v0, b, q.v1, a, q.v1], i * 8);
+        idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
+      });
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      geo.setIndex(idx);
+      mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = false;
+      mesh.customDepthMaterial = new THREE.MeshDepthMaterial({
+        depthPacking: THREE.RGBADepthPacking,
+        map,
+        alphaTest: 0.5
+      });
+      mesh.userData.live = true;
+      mesh.frustumCulled = false;
+      S.root.add(mesh);
+      lay(0, true);
+      // the piece's bounds, from where the cards stand (not where a picked one is put away)
+      {
+        const b = new THREE.Box3();
+        for (const c of cards)
+          b.expandByPoint(new THREE.Vector3(c.x, c.y, c.z)).expandByPoint(new THREE.Vector3(c.x, c.y + c.H, c.z));
+        b.expandByScalar(Math.max(...cards.map(c => c.hw)));
+        geo.boundingBox = b;
+        geo.boundingSphere = b.getBoundingSphere(new THREE.Sphere());
+      }
+      // only the cut-out part of a card that can be picked takes a tap (and a finger's width round it), so a card never stands
+      // in the way of what is behind it
+      const solid = h => {
+        const px = Math.round(h.uv.x * (AW - 1)),
+          py = Math.round((1 - h.uv.y) * (AH - 1));
+        for (const [dx, dy] of [
+          [0, 0],
+          [-5, 0],
+          [5, 0],
+          [0, -5],
+          [0, 5]
+        ]) {
+          const xx = Math.min(AW - 1, Math.max(0, px + dx)),
+            yy = Math.min(AH - 1, Math.max(0, py + dy));
+          if (alpha[(yy * AW + xx) * 4 + 3] > 128) return true;
+        }
+        return false;
+      };
+      const raycast = THREE.Mesh.prototype.raycast;
+      mesh.raycast = function (rc, out) {
+        if (!cards.some(c => c.pick)) return;
+        const tmp = [];
+        raycast.call(this, rc, tmp);
+        for (const h of tmp) {
+          const c = cards[Math.floor(h.faceIndex / 2)];
+          if (c && c.pick && !c.gone && h.uv && solid(h)) {
+            h.card = c;
+            out.push(h);
+          }
+        }
+      };
+      if (bunch && cards.some(c => c.pick))
+        S.tap(mesh, hit => {
+          const c = hit && hit.card;
+          if (!c || c.gone || S.playing()) return;
+          S.walkBeside(
+            c.x + origin[0],
+            c.z + origin[1],
+            () => {
+              if (c.gone) return;
+              me.show(c, false);
+              c.back = 50 + Math.random() * 30;
+              picked++;
+              if (c.onPick) c.onPick(c);
+              bunch.add(c.x + origin[0], c.y, c.z + origin[1], {
+                kind: c.kind,
+                card: big => held(c.kind, big)
+              });
+            },
+            0.42,
+            1.0
+          );
+        });
+      return me;
+    },
+    /** a card shown or put away (picked) */
+    show(c, on) {
+      c.gone = !on;
+    },
+    /** a card shows another of its kind's drawings (a dandelion clock blown bare) */
+    cell(c, v) {
+      if (c.v === v || !mesh) return;
+      c.v = v;
+      const i = cards.indexOf(c),
+        U = mesh.geometry.attributes.uv,
+        q = sheetCells.get(c.kind + '|' + v);
+      if (!q) return;
+      const [a, b] = c.flip ? [q.u1, q.u0] : [q.u0, q.u1];
+      U.array.set([a, q.v0, b, q.v0, b, q.v1, a, q.v1], i * 8);
+      U.needsUpdate = true;
+    },
+    cards,
+    /** a dandelion clock's seeds blown off: counted for the tests */
+    blow() {
+      blown++;
+    },
+    state: () => {
+      const f = cards.find(c => c.pick);
+      return {
+        flowers: cards.filter(c => c.pick).length,
+        picked,
+        blown,
+        first: f ? [f.x + origin[0], f.z + origin[1]] : null
+      };
+    },
+    step({ dt, tick }) {
+      if (!mesh) return;
+      for (const c of cards)
+        if (c.back > 0) {
+          c.back -= dt;
+          if (c.back <= 0) me.show(c, true);
+        }
+      if (S.root.visible) lay(tick || 0);
+    }
+  };
+  let sheetCells = new Map(); // (the drawings' places on the sheet, for cell())
+  // every card turned to the camera (as a figure turns: a little less than all the way), its top moving in the air
+  function lay(tick) {
+    const [cx, cz] = S.camAt(),
+      P = mesh.geometry.attributes.position.array,
+      N = mesh.geometry.attributes.normal.array;
+    for (let i = 0; i < cards.length; i++) {
+      const c = cards[i],
+        a = Math.atan2(cx - (c.x + origin[0]), cz - (c.z + origin[1])) * 0.85,
+        rx = Math.cos(a) * c.hw,
+        rz = -Math.sin(a) * c.hw,
+        y = c.gone ? -60 : c.y,
+        lean = Math.sin(tick * 1.3 + c.ph) * c.sw * c.H,
+        lx = Math.cos(a) * lean,
+        lz = -Math.sin(a) * lean,
+        k = i * 12;
+      P[k] = c.x - rx;
+      P[k + 1] = y;
+      P[k + 2] = c.z - rz;
+      P[k + 3] = c.x + rx;
+      P[k + 4] = y;
+      P[k + 5] = c.z + rz;
+      P[k + 6] = c.x + rx + lx;
+      P[k + 7] = y + c.H;
+      P[k + 8] = c.z + rz + lz;
+      P[k + 9] = c.x - rx + lx;
+      P[k + 10] = y + c.H;
+      P[k + 11] = c.z - rz + lz;
+      const nx = Math.sin(a),
+        nz = Math.cos(a);
+      for (let j = 0; j < 4; j++) {
+        N[k + j * 3] = nx;
+        N[k + j * 3 + 1] = 0;
+        N[k + j * 3 + 2] = nz;
+      }
+    }
+    mesh.geometry.attributes.position.needsUpdate = true;
+    mesh.geometry.attributes.normal.needsUpdate = true;
+  }
+  // the drawings she holds, one sheet and one material per kind, made when the field is built
+  const holds = new Map();
+  function held(kind, big) {
+    let h = holds.get(kind);
+    if (!h) {
+      const K = kinds[kind],
+        D = K.hold || { w: K.w, h: K.h, size: K.size, draw: g => K.draw(g, 0) },
+        t = new THREE.CanvasTexture(cutout(D.w, D.h, D.draw, PAPER, 1.25));
+      t.colorSpace = THREE.SRGBColorSpace;
+      h = {
+        D,
+        mat: new THREE.MeshStandardMaterial({
+          map: t,
+          alphaTest: 0.5,
+          side: THREE.DoubleSide,
+          roughness: 0.9,
+          bumpMap: paperBump,
+          bumpScale: 0.6
+        }),
+        depth: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5 })
+      };
+      holds.set(kind, h);
+    }
+    const H = h.D.size * big,
+      W = (H * h.D.w) / h.D.h,
+      geo = new THREE.PlaneGeometry(W, H);
+    geo.translate(0, H / 2, 0);
+    const m = new THREE.Mesh(geo, h.mat);
+    m.castShadow = true;
+    m.customDepthMaterial = h.depth;
+    const g = new THREE.Group();
+    g.add(m);
+    g.userData.h = H;
+    g.userData.card = true;
+    return g;
+  }
+  return me;
+}

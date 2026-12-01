@@ -1,0 +1,264 @@
+// The islands' plants drawn as cut paper (STYLE.md: few clean pieces, a white backing card, no outlines), for cardfield.js.
+// Every island has its own (Oscar: no plant shared between islands). Each drawing stands on the bottom of its canvas with a
+// margin of about 10 units. A draw function only uses its own seeded numbers, so it draws the same each time it is called.
+import { rng } from './kit.js';
+import { E, S as SM, C, P, piece, ink, line } from './cut.js';
+
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ---------------- the meadow ---------------- */
+
+// lavender: a clump of four or five stalks, each topped with a spike of little lilac buds
+function lavenderStalk(g, x0, y0, x1, y1) {
+  piece(g, '#7f9d5e', C(x0, y0, x1, y1, 2.2, 1.6), 0.4);
+  const n = 6;
+  for (let k = n; k >= 0; k--) {
+    const t = k / (n + 1),
+      x = lerp(x1, x0, t * 0.55),
+      y = lerp(y1, y0, t * 0.55),
+      s = k % 2 ? 1 : -1,
+      r = 6.2 - k * 0.35;
+    piece(g, k % 2 ? '#a58ed8' : '#bba6ea', E(x + s * 3.2, y, r * 0.85, r * 1.15, s * 0.4), 0.5);
+  }
+  piece(g, '#c9b8f0', E(x1, y1 - 3, 3.6, 4.6), 0.4);
+}
+export const LAVENDER = {
+  w: 110,
+  h: 150,
+  size: 0.44,
+  n: 3,
+  pick: true,
+  border: 3,
+  draw(g, v) {
+    const R = rng(301 + v * 17),
+      m = 4 + (v % 2);
+    for (const s of [-1, 1]) piece(g, '#8fa877', C(55, 140, 55 + s * 26, 112 - v * 4, 3, 1.5), 0.4); // two grey-green leaves at the foot
+    for (let i = 0; i < m; i++) {
+      const t = (i + 0.5) / m,
+        x1 = 18 + t * 74 + (R() - 0.5) * 8,
+        y1 = 26 + Math.abs(t - 0.5) * 34 + R() * 12;
+      lavenderStalk(g, 55 + (t - 0.5) * 10, 140, x1, y1);
+    }
+  },
+  hold: {
+    w: 50,
+    h: 150,
+    size: 0.46,
+    draw(g) {
+      lavenderStalk(g, 25, 140, 25, 26);
+    }
+  }
+};
+
+// poppies: a red cup of four petals with a dark middle on a hairy stalk, a bud nodding beside it, cut leaves at the foot
+function poppyHead(g, x, y, r) {
+  piece(g, '#c25550', E(x, y - r * 0.15, r * 1.05, r * 0.85), 0.6); // the back petals
+  piece(
+    g,
+    '#d9706c',
+    SM([
+      [x - r * 1.2, y - r * 0.5],
+      [x - r * 0.4, y + r * 0.9],
+      [x + r * 0.1, y + r * 0.2],
+      [x - r * 0.3, y - r * 0.6]
+    ]),
+    0.7
+  );
+  piece(
+    g,
+    '#e07a6e',
+    SM([
+      [x + r * 1.2, y - r * 0.5],
+      [x + r * 0.4, y + r * 0.9],
+      [x - r * 0.1, y + r * 0.2],
+      [x + r * 0.3, y - r * 0.6]
+    ]),
+    0.7
+  );
+  ink(g, '#4b3d3d', E(x, y - r * 0.45, r * 0.42, r * 0.2));
+  ink(g, 'rgba(255,230,220,.35)', E(x - r * 0.55, y - r * 0.05, r * 0.25, r * 0.12, -0.6));
+}
+export const POPPY = {
+  w: 110,
+  h: 120,
+  size: 0.4,
+  n: 3,
+  pick: true,
+  border: 3,
+  draw(g, v) {
+    const R = rng(331 + v * 23),
+      fx = 40 + v * 12,
+      fy = 30 + R() * 6;
+    for (const [s, l] of [
+      [-1, 30],
+      [1, 26]
+    ])
+      piece(
+        g,
+        '#7f9d5e',
+        SM([
+          [55, 112],
+          [55 + s * l * 0.5, 96],
+          [55 + s * l, 92],
+          [55 + s * l * 0.7, 102],
+          [55 + s * 8, 110]
+        ]),
+        0.4
+      ); // cut leaves
+    piece(g, '#86a466', C(55, 112, fx, fy + 10, 2.2, 1.8), 0.4);
+    const bx = v === 1 ? 26 : 84,
+      by = 52 + R() * 8;
+    piece(g, '#86a466', C(55, 112, bx, by, 1.8, 1.5), 0.4);
+    piece(g, '#9aa85a', E(bx + (bx < 55 ? -3 : 3), by + 4, 5, 7.5, bx < 55 ? 0.5 : -0.5), 0.5); // the bud, nodding
+    ink(g, '#c25550', E(bx + (bx < 55 ? -4 : 4), by + 7, 2.4, 3));
+    poppyHead(g, fx, fy, 23);
+    if (v === 2) {
+      piece(g, '#86a466', C(55, 112, 86, 46, 1.9, 1.6), 0.4);
+      poppyHead(g, 86, 40, 17);
+    }
+  },
+  hold: {
+    w: 60,
+    h: 130,
+    size: 0.36,
+    draw(g) {
+      piece(g, '#86a466', C(30, 120, 30, 38, 2.2, 1.8), 0.4);
+      piece(
+        g,
+        '#7f9d5e',
+        SM([
+          [30, 100],
+          [16, 88],
+          [10, 84],
+          [14, 94],
+          [28, 104]
+        ]),
+        0.4
+      );
+      poppyHead(g, 30, 30, 19);
+    }
+  }
+};
+
+// wheat: three or four stalks, each with a golden ear of grains in pairs, long blades of leaf
+function ear(g, x0, y0, x1, y1) {
+  piece(g, '#c9a94a', C(x0, y0, x1, y1 + 30, 1.8, 1.4), 0.4);
+  for (let k = 0; k < 6; k++) {
+    const t = k / 6,
+      x = lerp(x1, lerp(x0, x1, 0.86), t),
+      y = y1 + t * 34;
+    for (const s of [-1, 1]) piece(g, s < 0 ? '#cf9c35' : '#e3c461', E(x + s * 4.2, y, 4.4, 7, s * 0.35), 0.4);
+  }
+  piece(g, '#e8cc6e', E(x1, y1 - 4, 2.8, 5), 0.3);
+}
+export const WHEAT = {
+  w: 90,
+  h: 170,
+  size: 0.58,
+  n: 3,
+  pick: true,
+  border: 3,
+  sway: 0.045,
+  draw(g, v) {
+    const R = rng(361 + v * 29),
+      m = 3 + (v === 1 ? 1 : 0);
+    for (const s of [-1, 1]) piece(g, '#a8b47c', C(45, 160, 45 + s * 24, 112 + v * 6, 2.4, 1.2), 0.3); // blades of leaf
+    for (let i = 0; i < m; i++) {
+      const t = (i + 0.5) / m;
+      ear(g, 45 + (t - 0.5) * 8, 160, 16 + t * 58 + (R() - 0.5) * 6, 14 + Math.abs(t - 0.5) * 26 + R() * 10);
+    }
+  },
+  hold: {
+    w: 40,
+    h: 170,
+    size: 0.56,
+    draw(g) {
+      piece(g, '#a8b47c', C(20, 160, 30, 120, 2, 1.2), 0.3);
+      ear(g, 20, 160, 20, 14);
+    }
+  }
+};
+
+// a dandelion clock: a white ball of seeds on a stalk, a rosette of toothed leaves; drawing 1 is the stalk blown bare
+function dandelionDraw(g, v) {
+  piece(
+    g,
+    '#86a466',
+    P([
+      [14, 158],
+      [26, 146],
+      [30, 152],
+      [40, 142],
+      [44, 150],
+      [50, 144],
+      [56, 150],
+      [60, 142],
+      [70, 152],
+      [74, 146],
+      [86, 158]
+    ]),
+    0.3
+  );
+  piece(g, '#7f9d5e', C(50, 156, 50, 62, 2.2, 1.8), 0.4);
+  if (v === 1) {
+    piece(g, '#9aa85a', E(50, 58, 5, 6), 0.5); // the bare head
+    piece(g, '#c9d79a', E(50, 54, 3.2, 3.2), 0.3);
+    return;
+  }
+  const pts = [];
+  for (let i = 0; i < 28; i++) {
+    const a = (i / 28) * Math.PI * 2,
+      r = i % 2 ? 31 : 36;
+    pts.push([50 + Math.cos(a) * r, 44 + Math.sin(a) * r]);
+  }
+  piece(g, '#fcf8f1', SM(pts), 0.8);
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2;
+    line(g, '#e2d6c1', 1.4, [
+      [50 + Math.cos(a) * 6, 44 + Math.sin(a) * 6],
+      [50 + Math.cos(a) * 27, 44 + Math.sin(a) * 27]
+    ]);
+  }
+  ink(g, '#c79a66', E(50, 44, 5, 5));
+}
+export const DANDELION = {
+  w: 100,
+  h: 170,
+  size: 0.5,
+  n: 2,
+  pick: true,
+  border: 3,
+  draw: dandelionDraw,
+  hold: { w: 100, h: 170, size: 0.48, draw: g => dandelionDraw(g, 0) }
+};
+
+/** the meadow's umbrella tree (paper.js umbrella): a dark trunk forking into two branches under a wide, flat crown of three
+ *  layers of paper, a lighter one on top. Its own drawing for each tree (seed), in its colours */
+export function umbrellaTree(col, col2, seed) {
+  return {
+    w: 320,
+    h: 330,
+    draw(g) {
+      const R = rng(seed),
+        lean = (R() - 0.5) * 16;
+      piece(g, '#6b4e36', C(160, 320, 160 + lean, 150, 13, 9), 0.6);
+      for (const s of [-1, 1])
+        piece(g, '#6b4e36', C(160 + lean, 158, 160 + lean + s * 70, 108 + R() * 10, 7, 4.5), 0.6);
+      ink(g, 'rgba(255,240,220,.18)', C(156, 310, 156 + lean, 170, 3, 2));
+      const crown = (cx, cy, rx, ry, c, k) => {
+        const pts = [];
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2,
+            w = 1 + (R() - 0.5) * 0.12 + (Math.sin(a) < 0 ? 0.04 : 0);
+          pts.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w]);
+        }
+        piece(g, c, SM(pts), k);
+      };
+      crown(160 + lean, 96, 148, 46, col, 1.2);
+      crown(160 + lean + (R() - 0.5) * 20, 70, 112, 36, col2, 1);
+      crown(160 + lean + (R() - 0.5) * 30, 48, 64, 24, col, 0.8);
+      for (let i = 0; i < 4; i++)
+        ink(g, 'rgba(255,255,235,.16)', E(110 + i * 34 + lean, 62 + (i % 2) * 8, 16, 5, -0.15));
+    }
+  };
+}
