@@ -63,6 +63,9 @@ import duik from './set-duik.js';
 import boomhut from './set-boomhut.js';
 import blokhut from './set-blokhut.js';
 import kersthuis from './set-kersthuis.js';
+import raket from './set-raket.js';
+import maan from './set-maan.js';
+import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
 import { BITS } from './potion.js';
 import { wingOutline, drawWing } from './wing.js';
@@ -96,7 +99,9 @@ const SETS = {
   kasteelpuzzel3,
   sneeuw,
   duik,
-  kersthuis
+  kersthuis,
+  raket,
+  maan
 };
 
 // switches in the address, for measuring on a phone what costs what: ?fps shows a readout; ?shadows=0, ?dof=0 (no soft focus),
@@ -2813,6 +2818,8 @@ let bellSrc = null,
   bellHook = null;
 const bellImg = () =>
   bellSrc || (bellSrc = cutout(THINGS.bel.w, THINGS.bel.h, c => THINGS.bel.draw(c, 0), PAPER, 1).toDataURL());
+let pouchSrc = null;
+const pouchImg = () => pouchSrc || (pouchSrc = cutout(POUCH.w, POUCH.h, c => POUCH.draw(c, 0), PAPER, 1).toDataURL());
 const featherImgs = {};
 const featherImg = b =>
   featherImgs[b] ||
@@ -2847,6 +2854,21 @@ function showCoins(pop) {
     }); // (a tap on it rings it, wherever she is; by the giant it wakes him)
     bell.push(b);
   } // (the giant's bell, found in the waterfall cave: right after her coins, for good. giant.js)
+  if (gear.moonDust) {
+    const b = new Image();
+    b.src = pouchImg();
+    b.className = 'veer stof' + (pop === 'stof' ? ' pop' : '');
+    b.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      e.preventDefault();
+      b.classList.remove('pop');
+      void b.offsetWidth;
+      b.classList.add('pop');
+      if (playing || flight.on) return;
+      sprinkle({ figs: figures, girl, uni, riding: ride.on, confetti, sfx, starGeo });
+    });
+    bell.push(b);
+  } // (moon dust, from the moon's crater: a tap on the pouch and whoever is near floats up. dust.js)
   coinRow.replaceChildren(
     im,
     n,
@@ -3652,7 +3674,8 @@ const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 },
     'kasteelpuzzel2',
     'kasteelpuzzel3',
     'duik',
-    'kersthuis'
+    'kersthuis',
+    'maan'
   ]);
 const flyBtn = document.getElementById('fly');
 if (flyBtn) flyBtn.style.backgroundImage = `url(${wingIcon().toDataURL()})`;
@@ -6027,7 +6050,8 @@ function frame(now) {
       f.pose.rotation.z = f.tilt * f.face;
       f.mesh.scale.x = f.view === 'side' ? f.face : 1;
     }
-    f.g.position.set(f.x, f.y + (f.lift || 0), f.z);
+    // (moon dust: whoever it caught floats up a while, on top of where their own owner puts them: dust.js)
+    f.g.position.set(f.x, f.y + (f.lift || 0) + dustY(f, dt), f.z);
     f.g.rotation.z = f.lean || 0; // a toy lifts her and leans her, smoothly, about the point she sits or stands on
     f.g.rotation.y = f.flat ? 0 : Math.atan2(camera.position.x - f.x, camera.position.z - f.z) * 0.85; // (a figure lying flat on the ground, the giant, does not turn after the camera: it would swing round)
   }
@@ -6187,7 +6211,12 @@ function frame(now) {
       const far = Math.max(0, camDist - 45);
       scene.fog.near = 30 + far * 1.6;
       scene.fog.far = 95 + far * 3;
-      const cf = 140 + far * 3;
+      // (a film that looks down on the whole world from high up asks for clear air: the rocket's climb, set-raket.js)
+      if (playing && playing.clearAir) {
+        scene.fog.near = 260;
+        scene.fog.far = 700;
+      }
+      const cf = playing && playing.clearAir ? 700 : 140 + far * 3;
       if (Math.abs(camera.far - cf) > 1) {
         camera.far = cf;
         camera.updateProjectionMatrix();

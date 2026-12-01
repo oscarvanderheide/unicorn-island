@@ -59,7 +59,9 @@ export const WORLDS = [
     'sneeuw',
     'duik',
     'kersthuis',
-    'kat'
+    'kat',
+    'raket',
+    'maan'
   ]
 ];
 
@@ -198,3 +200,10 @@ ORIGIN.sneeuw = [ORIGIN.bos[0] + 6, ORIGIN.bos[1] - 62];
 export function sneeuwLand() {
   return { SNOW: blob(0, 0, 17.5, 12.5, 901, 110, 0.04), ICE: blob(0, 0.2, 16.6, 11.6, 902, 110, 0.04) };
 }
+
+/** the rocket islet: a bonus far out at sea north of the meadow, between the forest's and the castle's waters (only the
+ *  flying unicorn gets here; set-raket.js). Made at its real size, and inside the sea's reach that the other islands
+ *  already ask for, so the waves need no more room */
+ORIGIN.raket = [70, -55];
+/** the moon: a room far beside the world, seen from the side (set-maan.js); the rocket goes there and back */
+ORIGIN.maan = [-460, 640];
