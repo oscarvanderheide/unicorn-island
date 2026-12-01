@@ -1,5 +1,5 @@
 #!/bin/sh
-# git pre-commit check (installed in .git/hooks/pre-commit by `.claude/tools/paper.sh install`, shared by every
+# git pre-commit check (installed in .git/hooks/pre-commit by `.claude/tools/task.sh install`, shared by every
 # worktree): every staged file of the paper game must parse and have no code swallowed by a mid-line `//` comment.
 # This catches edits made with sed or scripts too, which the Claude edit hook does not see.
 root=$(git rev-parse --show-toplevel) || exit 0

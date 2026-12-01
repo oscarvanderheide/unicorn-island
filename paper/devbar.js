@@ -101,7 +101,7 @@ if (ASK.has('dev') || ASK.has('test')) {
       .replace(/\+/g, '-')
       .replace(/\//g, '_')
       .replace(/=+$/, '');
-    const text = `Eenhoornland: ${line(s)}${s.point ? ` (from the story point "${s.point}")` : ''}\n${location.origin}${location.pathname}?dev&load=${b64}`;
+    const text = `Unicorn Island: ${line(s)}${s.point ? ` (from the story point "${s.point}")` : ''}\n${location.origin}${location.pathname}?dev&load=${b64}`;
     let ok = false;
     try {
       await navigator.clipboard.writeText(text);

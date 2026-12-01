@@ -1,17 +1,17 @@
 ---
 name: paper-look
-description: A second pair of eyes on how a paper-game island looks from the camera before Oscar sees it. Shoots every named place of the island(s) at his phone's size and has a reviewer who did not build it look for overlaps, hidden figures, scattered planting, copied props and cramped spots. Use after placing, moving or adding things on a paper set, before shipping, or when asked "/paper-look <island>".
+description: A second pair of eyes on how an island of the game looks from the camera before Oscar sees it. Shoots every named place of the island(s) at his phone's size and has a reviewer who did not build it look for overlaps, hidden figures, scattered planting, copied props and cramped spots. Use after placing, moving or adding things on a set, before shipping, or when asked "/paper-look <island>".
 ---
 
 # /paper-look <island ...> [places]
 
 Many of Oscar's corrections are things a screenshot already showed: a prop running into the bed, a tree in front of her, flowers scattered like litter, a ladder through her. Whoever placed them looks at the shot and sees what they meant to build. This skill has someone else look.
 
-Islands (set names): `dorp` `bos` `wei` `strand` `regenboog` `sneeuw` `kasteel`, and rooms such as `huis` `boomhut` `kasteelzaal`. No island given: the ones changed on this branch (`git diff --name-only origin/paper -- paper/set-*.js`). Optional places: `PLACES=start,swing`.
+Islands (set names): `dorp` `bos` `wei` `strand` `regenboog` `sneeuw` `kasteel`, and rooms such as `huis` `boomhut` `kasteelzaal`. No island given: the ones changed on this branch (`git diff --name-only origin/main -- paper/set-*.js`). Optional places: `PLACES=start,swing`.
 
 ## 1. Shoot
 
-From the root of your task worktree, with its server running (`.claude/tools/paper.sh start` printed both ports; `cat "$(git rev-parse --absolute-git-dir)/task-ports"` shows them again):
+From the root of your task worktree, with its server running (`.claude/tools/task.sh start` printed both ports; `cat "$(git rev-parse --absolute-git-dir)/task-ports"` shows them again):
 
 ```sh
 SERVE=<port> PORT=<cdp port> SETS=wei,dorp node cdp.mjs tests/t-paper-placelook.mjs     # PLACES=a,b for only those

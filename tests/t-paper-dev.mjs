@@ -19,7 +19,7 @@ export default async function (t) {
   const link = report.split('\n')[1] || '', girl = await t.ev('__p.info().girl');
   ok(/\?dev&load=/.test(link), 'the report carries a link that loads this game');
   await t.ev(`localStorage.removeItem('eh-paper-save-test')`);
-  await t.go(link.replace(/^https?:\/\/[^/]+\/(eenhoornland\/)?paper\//, base)); await up();
+  await t.go(link.replace(/^https?:\/\/[^/]+\/(unicorn-island|paper)\//, base)); await up();
   const back = await t.ev('__p.info().girl'), url = await t.ev('location.search');
   ok(Math.hypot(back[0] - girl[0], back[1] - girl[1]) < .6, `the link puts her back at the same spot (${back[0].toFixed(2)}, ${back[1].toFixed(2)} vs ${girl[0].toFixed(2)}, ${girl[1].toFixed(2)})`);
   ok(url === '?dev', `and the address is tidied to ${url}`);

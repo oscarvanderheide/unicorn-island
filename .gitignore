@@ -7,3 +7,7 @@ tmp-*
 # test output and scratch videos
 tests/tmp/
 /*.mp4
+
+# worktrees of the tasks and local preview settings
+.claude/worktrees/
+.claude/launch.json
