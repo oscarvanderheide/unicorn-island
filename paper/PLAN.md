@@ -295,7 +295,9 @@ wings ... the wings are not cute"):
 - **The star picture** (`constellation.js`, his: "the constellation self intersects and doenst look like a unicorn at all"):
   16 stars round mama's own outline in order (horn, nose, chin, chest, front leg, belly, hind leg, tail, back, ear), so
   the lines never cross; when the last one is lit her drawing glows in faintly inside. The same picture on the castle's tower.
-- **At the meadow's east end**, while she has no wings, the baby looks east and thinks of wings (a bubble).
+- ~~**At the meadow's east end**, while she has no wings, the baby looks east and thinks of wings (a bubble).~~ Gone, with
+  its lookout of planks (Oscar, 2026-12-01: "it looks like a jetty but it doesnt behave as such. get rid of that lookout. its
+  no longer part of the storyline"). The meadow's one jetty is the rustic one in the south-east.
 - **Round wings** everywhere (`wing.js`): the folded ones on the drawings, the beating ones, the fly button, the bubble.
 
 **Meeting the witch, 2026-11-29** (Oscar: "the mushroom in the forest after getting the egg is way too easy to find ... paths
@@ -583,6 +585,10 @@ to enter land or depart to see with the unicorn".
   posts; the beach and the rainbow island: the jetties they had). The boat comes in at any of them; standing at the end of one
   where the boat is not, it rows off and comes in to fetch her. Where it lies is kept in the save. The bridges close the sea
   between the islands into parts: from the rainbow island to the village it goes round the south of the beach.
+  Running into a jetty or the shore beside it (within about six steps of where the boat lies) also brings it in (Oscar:
+  "cant seem to enter the jetty from boat at meadow island": from the side it stopped against the planks). The low camera at
+  the candy island is only for coming in: setting out, the usual shot, so left is west and the rings are ahead (it looked
+  from the south-west, and left sent the boat north-west off the screen's edge).
 - **A new story round** (paper.js goHome) puts the boat back at the beach and the island back under the sea, to rise under her once more.
 
 ## Every island its own (Oscar, 2026-11-27)

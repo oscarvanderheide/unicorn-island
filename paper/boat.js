@@ -266,6 +266,7 @@ export function ferry(S, ends0) {
     empty = false,
     wait = 0,
     left = false,
+    wide = false,
     bumps = 0,
     fetchTo = -1;
   let ends = ends0;
@@ -399,6 +400,7 @@ export function ferry(S, ends0) {
           mode = 'sail';
           t = 0;
           left = false;
+          wide = false;
           boat.v = 0;
           sfx.splash();
         }
@@ -444,7 +446,9 @@ export function ferry(S, ends0) {
           nz = lane.z0 + lane.uz * co + sz * cs;
         }
         // land ahead (the bow and both sides of it): it bumps and stops
+        let bumped = false;
         if (boat.v > 0.05 && [0, 0.45, -0.45].some(o => S.dry(nx + fx * 1.15 - fz * o, nz + fz * 1.15 + fx * o))) {
+          bumped = true;
           if (boat.v > 0.8) {
             sfx.thud();
             bumps++;
@@ -459,6 +463,7 @@ export function ferry(S, ends0) {
             Math.sin(t * 3) * 0.03 + (lane ? (Math.sin(t * 29) * 0.05 + Math.sin(t * 17) * 0.03) * lane.shake : 0)
           );
         if (Math.hypot(boat.x - ends[at].moor[0], boat.z - ends[at].moor[1]) > DOCK + 2) left = true;
+        if (Math.hypot(boat.x - ends[at].moor[0], boat.z - ends[at].moor[1]) > 14) wide = true;
         if (boat.v > 0.8 && Math.floor(t * 1.6) !== Math.floor((t - dt) * 1.6)) {
           sfx.swish(1);
           S.confetti(
@@ -476,9 +481,15 @@ export function ferry(S, ends0) {
         toy.look = [boat.x + fx * 2.5, boat.z + fz * 1.5];
         // the camera: as the voyage asks (the island rising: far back), or low over the water as she comes in to a jetty far out,
         // so the island stands tall over her (Oscar: "when we get close to the part where we can park our boat we can get the
-        // camera low again for a different sensation of scale")
+        // camera low again for a different sensation of scale"). Only coming in, not setting out from it (Oscar: "when leaving
+        // candy island by boat the camera is close to us but its really hard to go west towards the rings": the low shot looks
+        // from the south-west, so left on the screen was north-west and the boat sailed off the screen's edge)
         const far = ends.findIndex(
-          e => e.low && Math.hypot(boat.x - e.moor[0], boat.z - e.moor[1]) < 13 && (!e.open || e.open())
+          (e, i) =>
+            e.low &&
+            (i !== at || wide) &&
+            Math.hypot(boat.x - e.moor[0], boat.z - e.moor[1]) < 13 &&
+            (!e.open || e.open())
         );
         if (cine) {
           toy.look = cine.look;
@@ -493,11 +504,13 @@ export function ferry(S, ends0) {
           toy.shot = SAIL;
           toy.rate = 1.2;
         }
-        // near a jetty (the other one, or back at her own once she has been out): in it glides by itself
+        // near a jetty (the other one, or back at her own once she has been out): in it glides by itself. Bumping into the
+        // jetty, or the shore beside it, counts as coming in too (Oscar: "cant seem to enter the jetty from boat at meadow
+        // island": coming at it from the side, the boat ran into its planks short of where it glides in, and just stopped)
         for (let i = 0; i < ends.length; i++) {
           if (i === at && !left) continue;
           if (ends[i].open && !ends[i].open()) continue;
-          if (Math.hypot(boat.x - ends[i].moor[0], boat.z - ends[i].moor[1]) < DOCK) {
+          if (Math.hypot(boat.x - ends[i].moor[0], boat.z - ends[i].moor[1]) < (bumped ? DOCK + 3.2 : DOCK)) {
             mode = 'dock';
             t = 0;
             from = { ...boat };
