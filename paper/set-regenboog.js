@@ -120,8 +120,8 @@ export default {
     }; // (fast: under her boat, which it throws up into the sky: voyage.js)
     S.floorBox(DECK, J0, BR.z0, BR.x1, BR.z1);
     // the macaron hill in the east, with its stair and its long slide (macarons.js): its floors before the grass's, so they count
-    const HILL = [17.0, 1.2],
-      HILLBOX = [13.0, -1.2, 21.0, 6.2],
+    const HILL = [16.0, 1.9],
+      HILLBOX = [HILL[0] - 4, HILL[1] - 2.4, HILL[0] + 4, HILL[1] + 5],
       hill = macaronHill(S, HILL[0], HILL[1], H_GRASS);
     S.water(H_GRASS, POND);
     S.water(H_GRASS, lemonadePond(7.0, 10.6), true, 0.13);
@@ -577,6 +577,7 @@ export default {
 
     const gumMachine = gumballs(S, 0.85, H_GRASS, 0.1); // the gumball machine on the round place in the middle (Oscar: it felt empty): off the line to the rainbow, the gumballs roll out over the place (gumball.js)
     const gummy = gummyBear(S, 9.9, H_GRASS, 10.4); // (between the pond's place and the children's: straight south of the pond it stood between the camera and her there)
+    hill.screens(root.children); // (what may stand in the way of the camera that goes round the cake with her)
     const mamaFilm = mamaFlies(S, () => true, hill); // the first time on the risen island: mama flies over to the castle's tower, and the baby wants to fly too (mamafly.js)   // the giant gummy bear in his pond of lemonade, in the south-east (gummy.js); (not straight south of the painting corner: from the camera he stood in front of it)
     return {
       start: [BR.x1 + 1.2, 0],
@@ -651,8 +652,8 @@ export default {
         ...Object.fromEntries(Object.entries(games).map(([k, h]) => ['huisje-' + k, h]))
       },
       shots: [
-        // the macaron hill (Oscar: "we dont really have anything where we zoom out yet ... to make our characters look small while
-        // we control them"): on its top a closer look out over the island; on the stair and round its foot the camera far back and high
+        // the cake: on its top a closer look out over the island. On the stair the camera goes round with her, close and from the
+        // side (macarons.js; Oscar, 2026-12-01: "the zooming out with the camera feels wrong. we should instead zoom in")
         {
           name: 'macarontop',
           zone: [HILL[0] - 1.4, HILL[1] - 1.4, HILL[0] + 1.4, HILL[1] + 1.4],
@@ -664,19 +665,6 @@ export default {
           fy: 1,
           dof: 0.4,
           range: 4
-        },
-        {
-          name: 'macaronberg',
-          zone: [HILL[0] - 2.9, HILL[1] - 2.9, HILL[0] + 2.9, HILL[1] + 2.6],
-          span: 30,
-          tall: 20,
-          rise: 0.5,
-          riseTall: 0.62,
-          ly: 1.4,
-          fy: 0.7,
-          yaw: -0.25,
-          dof: 0.15,
-          range: 9
         },
         {
           name: 'brug-regenboog',

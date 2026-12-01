@@ -12,7 +12,10 @@ export default async function (t) {
   const st = await t.ev(`(() => { const s = window.__hillSteps; return s; })()`);
   // up the stair, step by step (as a child taps or steers it)
   const S = await t.ev(`__p.hillSteps ? __p.hillSteps() : null`);
-  if (S) { let n = 1; for (const [x, z] of S) { await t.ev(`__p.walkTo(${x}, ${z})`); for (let i = 0; i < 30; i++) { await t.sleep(200); const g = (await t.ev('__p.info()')).girl; if (Math.hypot(g[0] - x, g[1] - z) < .25) break; } if (n % 3 === 1) await shot('c' + n); n++; const i0 = await t.ev('__p.info()'); console.log('step', n - 1, i0.h.toFixed(2)); } }
+  // a tap on the cake: she goes to its foot and climbs all the way up by herself (Oscar: "i cannot for the life of me climb the stairs")
+  await t.ev(`__p.tap('taarttrap')`); for (let i = 0; i < 30 && (await t.ev('__p.info()')).h < 4; i++) { await t.sleep(500); if (i % 4 === 3) await shot('tap' + i); }
+  ok((await t.ev('__p.info()')).h > 4, 'a tap on the cake: up to its top');
+  if (S && process.env.STEPS) { let n = 1; for (const [x, z] of S) { await t.ev(`__p.walkTo(${x}, ${z})`); for (let i = 0; i < 30; i++) { await t.sleep(200); const g = (await t.ev('__p.info()')).girl; if (Math.hypot(g[0] - x, g[1] - z) < .25) break; } if (n % 3 === 1) await shot('c' + n); n++; const i0 = await t.ev('__p.info()'); console.log('step', n - 1, i0.h.toFixed(2)); } }
   const top = await t.ev(`__p.hillTop ? __p.hillTop() : null`); if (top) { await t.ev(`__p.walkTo(${top[0]}, ${top[2]})`); await t.sleep(2500); }
   console.log('at', JSON.stringify(await t.ev('__p.info()')).slice(0, 160)); await shot('t-top');
   await t.ev(`__p.tap('glijbaan')`); ok(await until(`__p.toy('macaronberg').riding`, 6), 'down the slide');

@@ -783,6 +783,11 @@ function buildSet(def) {
       tapTarget(obj, fn);
       if (name) s.names[name] = fn;
     },
+    // a rail she is led along (the candy island's cake stair): fn(ix, iz, keys, goal) turns her push into a way along it,
+    // [x, z], or null where it has nothing to say. keys: the push is her own (keys, stick); goal: where a walk is taking her
+    guide: fn => {
+      s.guide = fn;
+    },
     groundTap: fn => {
       s.groundTap = fn;
     }, // a tap on the bare ground (the world's measure): fn(x, z) says true if it took it (the beach's spade: dig there)   // (a name: the tests can tap it by name)
@@ -960,6 +965,8 @@ function buildSet(def) {
     }, // (d.start gives false when it will not be dragged now)
     /** where on the screen a point of the world is ([x, y] in the page's pixels) */
     onScreen: (x, y, z) => onScreen(x, y, z),
+    /** where the camera stands on the floor's plan, [x, z] */
+    camAt: () => [camera.position.x, camera.position.z],
     /** where the finger points, on the upright plane through `at` (a Vector3 in the world) that faces the camera */
     fingerAt: (cx, cy, at) => {
       const r = canvas.getBoundingClientRect();
@@ -5482,6 +5489,7 @@ function frame(now) {
     target = null;
     [ix, iz] = toFloor(ix, iz);
   } // the stick: left is left on the screen, up is away from the camera, whatever the shot
+  const ownPush = !!(ix || iz);
   if (hold && !flight.landing && performance.now() - hold.t > 220) {
     const p = groundPoint(hold.x, hold.y);
     if (p) target = { x: p.x, z: p.z };
@@ -5556,6 +5564,16 @@ function frame(now) {
       iz = dz / d;
     }
   }
+  // a rail (the cake's spiral stair): the set turns her push, or her walk's, into a way along it
+  if (!playing && !flight.on)
+    for (const q of sets)
+      if (q.guide) {
+        const g = q.guide(ix, iz, ownPush, target ? [target.gx ?? target.x, target.gz ?? target.z] : null);
+        if (g) {
+          [ix, iz] = g;
+          break;
+        }
+      }
   // never stuck: if she ever stands where she could not walk (a toy let her off inside a tree), she steps to the nearest spot where she can
   if (!playing && !flight.on) {
     const h = heightAt(girl.x, girl.z);
@@ -5866,7 +5884,11 @@ function frame(now) {
     lens = null;
     const want = playing && playing.shot ? { ...base, ...playing.shot } : FLY ? { ...base, ...FLY } : base,
       k = camCut ? 1 : 1 - Math.exp(-dt * (playing && playing.shot ? playing.rate || 0.9 : FLY ? 1.2 : 1.7));
-    for (const n of SHOT_KEYS) cam[n] += (want[n] - cam[n]) * k; // (a toy may bring its own way of looking: the balloon pulls the camera far back)
+    for (const n of SHOT_KEYS) {
+      // (the turn round her goes the short way: a shot that circles her, the cake's stair, may leave it a whole turn on)
+      const w = n === 'yaw' ? want.yaw + Math.PI * 2 * Math.round((cam.yaw - want.yaw) / (Math.PI * 2)) : want[n];
+      cam[n] += (w - cam[n]) * k;
+    } // (a toy may bring its own way of looking: the balloon pulls the camera far back)
     const vw = portrait ? cam.tall : cam.span,
       tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
     camDist = clamp(vw / 2 / tanH, cam.min, 110);

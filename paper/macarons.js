@@ -3,7 +3,10 @@
 // the cake"). A three-tier layer cake cut from paper: sponge tiers, frosting dripping over each edge, berries round the
 // ledges, a big strawberry on top; a stair of wafer biscuits stuck into its side winds up round it; and from its top a long
 // candy-striped slide sweeps down and round to the lawn. (The file keeps its first name.)
-//   the climb   up the wafers, round the cake: the camera far back and high, so she and her baby are small on it
+//   the climb   once round the cake on a rail of wafers (2026-12-01, Oscar: "i cannot for the life of me climb the stairs ...
+//               the zooming out with the camera feels wrong ... zoom in and have almost like a side view where we spiral
+//               around the cake"): a tap on the cake and she climbs all the way by herself; keys or a finger push her up or
+//               down along it. The camera close and low beside her, going round with her; tall things in its way step aside
 //   the top     a view over the island and the sea: where her baby leads her (mamafly.js)
 //   the slide   a tap on it (or walking into its mouth up top): she sits and whooshes down, faster and faster, round the bend
 //               and out onto the grass with a bump and a burst of sprinkles; her baby comes sliding after her. The camera
@@ -84,54 +87,61 @@ export function macaronHill(S, cx, cz, y, o = {}) {
   const TOP = h0,
     R = tiers[2].r,
     flames = [];
-  // the stair first (its floors before the tiers', so a biscuit over a ledge counts): wafers stuck into the side, round and up
-  const rAt = h => (tiers.find(t => h <= t.y1 + 0.05) || tiers[2]).r;
+  const c0 = root.children.length;
+  // the stair first (its floors before the tiers', so a biscuit over a ledge counts): wafers stuck into the side, one round
+  // the cake and up (Oscar, 2026-12-01: "i cannot for the life of me climb the stairs"; the wafers had gaps between them).
+  // Each wafer is a wedge from the tier's side outward, and the next one starts where it ends, a quarter step higher: no gaps
+  const tierAt = h => tiers.find(t => h < t.y1 + 0.04) || tiers[2];
   const steps = [],
     n = 15,
-    a0 = 0.75,
-    a1 = -2.6,
+    a0 = Math.PI / 2 + Math.PI * 2 - 14 * 0.41, // (so its last wafer is at the front of the top: a push towards us there is the way down)
+    da = 0.41,
+    OUT = 1.0,
     waferM = paper('#e8c48a'),
     waferM2 = paper('#d4a86a');
+  const wedge = (aa, ab, ri, ro, m = 6) => {
+    const pts = [];
+    for (let k = 0; k <= m; k++)
+      pts.push([Math.cos(aa + ((ab - aa) * k) / m) * ro, Math.sin(aa + ((ab - aa) * k) / m) * ro]);
+    for (let k = m; k >= 0; k--)
+      pts.push([Math.cos(aa + ((ab - aa) * k) / m) * ri, Math.sin(aa + ((ab - aa) * k) / m) * ri]);
+    return pts.map(([px, pz]) => [px + cx, pz + cz]);
+  };
+  const line = [];
   for (let i = 0; i < n; i++) {
-    const k = i / (n - 1),
-      a = a0 + (a1 - a0) * k,
+    const a = a0 + i * da,
       h = y + ((i + 1) * (TOP - y)) / (n + 1),
-      rt = rAt(h - 0.2),
-      rr = rt + 0.28,
-      x = cx + Math.cos(a) * rr,
-      z = cz + Math.sin(a) * rr;
-    const L = 0.95,
-      W = 0.5,
-      pts = [
-        [-W / 2, -L / 2],
-        [W / 2, -L / 2],
-        [W / 2, L / 2],
-        [-W / 2, L / 2]
-      ],
-      rot = ([px, pz]) => {
-        const c = Math.cos(a),
-          s2 = Math.sin(a);
-        return [px * -s2 + pz * c, px * c + pz * s2];
-      };
-    const wpts = pts.map(rot),
-      g = new THREE.Group();
-    g.position.set(x, 0, z);
-    root.add(g);
-    g.add(slab(wpts, h, 0.16, waferM, waferM2));
-    for (const d of [-0.25, 0, 0.25]) {
-      const line = [
-        [-W / 2 + 0.03, d - 0.02],
-        [W / 2 - 0.03, d - 0.02],
-        [W / 2 - 0.03, d + 0.02],
-        [-W / 2 + 0.03, d + 0.02]
-      ].map(rot);
-      g.add(slab(line, h + 0.006, 0.006, waferM2, waferM2));
-    } // (its grid of little grooves)
-    S.floor(
-      h,
-      wpts.map(([px, pz]) => [px + x, pz + z])
-    );
-    steps.push([x, h, z]);
+      t = tierAt(h),
+      ri = t.r - 0.05,
+      ro = t.r + OUT,
+      rm = (ri + ro) / 2;
+    root.add(slab(wedge(a - da / 2 - 0.01, a + da / 2 + 0.01, t.r - 0.2, ro + 0.02), h, 0.16, waferM, waferM2));
+    for (const d of [-0.28, 0, 0.28]) {
+      const aa = a + d * da;
+      root.add(slab(wedge(aa - 0.012, aa + 0.012, t.r + 0.05, ro - 0.05, 1), h + 0.006, 0.006, waferM2, waferM2));
+    } // (its little grooves)
+    S.floor(h, wedge(a - da / 2 - 0.004, a + da / 2 + 0.004, ri, ro));
+    steps.push([cx + Math.cos(a) * rm, h, cz + Math.sin(a) * rm]);
+    line.push({ x: cx + Math.cos(a) * rm, y: h, z: cz + Math.sin(a) * rm, a });
+  }
+  // the rail she is led along: from the lawn at its foot, the middle of every wafer, and onto the top
+  {
+    const f = line[0],
+      rm0 = Math.hypot(f.x - cx, f.z - cz),
+      l = line[n - 1],
+      aT = l.a + da * 0.9;
+    line.unshift({
+      x: cx + Math.cos(a0 - da * 1.2) * (rm0 + 0.15),
+      y,
+      z: cz + Math.sin(a0 - da * 1.2) * (rm0 + 0.15),
+      a: a0 - da * 1.2
+    });
+    line.push({
+      x: cx + Math.cos(aT) * (tiers[2].r - 0.6),
+      y: TOP + 0.03,
+      z: cz + Math.sin(aT) * (tiers[2].r - 0.6),
+      a: aT
+    });
   }
   // the tiers, from the top down (their floors in that order too)
   for (const t of [...tiers].reverse()) {
@@ -242,6 +252,10 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     g.scale.setScalar(1.4);
     flames.push(g);
   }
+  // the cake and its stair as one thing to tap: a tap on it and she climbs (or comes down, when she taps below her)
+  const cakeG = new THREE.Group();
+  root.children.slice(c0).forEach(o => cakeG.add(o));
+  root.add(cakeG);
   // the slide: a wide candy-striped chute on candy-cane legs, from the top's west edge sweeping south and round to the lawn
   // (out of the top's west side, down and round in front of the tower to the lawn south of it: clear of the stair)
   const sa = -3.3,
@@ -282,7 +296,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
       r.castShadow = true;
       seg.add(r);
     }
-    if (i % 9 === 0 && p[1] > y + 0.4) {
+    if (i % 9 === 0 && p[1] > y + 0.4 && Math.hypot(p[0] - cx, p[2] - cz) > 3.5) {
       const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, p[1] - y, 8), paper('#e9636f'));
       leg.position.set(p[0], y + (p[1] - y) / 2, p[2]);
       leg.castShadow = true;
@@ -306,6 +320,129 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     mouth = W(start);
   const onTop = (x, z) =>
     Math.hypot(x - top[0], z - top[2]) < R - 0.05 && Math.abs((S.heightAt(x, z) ?? 0) - TOP) < 0.1;
+  // the stair is a rail (paper.js S.guide): on it, whichever way she is pushed she goes up or down along it, never into the cake
+  // or off its edge. Towards the cake, or along it the way it climbs, is up; away from it, or back, is down. A tap on the
+  // cake: to its foot and all the way up by herself. Up there, a tap on the lawn: all the way down, then over to it
+  const LW = line.map(q => {
+      const [x, , z] = W([q.x, 0, q.z]);
+      return { x, y: q.y, z, a: q.a };
+    }),
+    NL = LW.length;
+  let auto = null,
+    after = null;
+  const nearest = () => {
+    const gy = girl.y || 0;
+    let best = { d: 9, u: 0 };
+    for (let j = 0; j < NL - 1; j++) {
+      const A = LW[j],
+        B = LW[j + 1],
+        vx = B.x - A.x,
+        vy = B.y - A.y,
+        vz = B.z - A.z;
+      const k = Math.max(
+          0,
+          Math.min(1, ((girl.x - A.x) * vx + (gy - A.y) * vy + (girl.z - A.z) * vz) / (vx * vx + vy * vy + vz * vz))
+        ),
+        d = Math.hypot(A.x + vx * k - girl.x, A.y + vy * k - gy, A.z + vz * k - girl.z);
+      if (d < best.d) best = { d, u: j + k };
+    }
+    return best;
+  };
+  const railAt = u => {
+    const v = Math.max(0, Math.min(NL - 1, u)),
+      j = Math.min(NL - 2, Math.floor(v)),
+      k = v - j,
+      A = LW[j],
+      B = LW[j + 1];
+    return { x: A.x + (B.x - A.x) * k, z: A.z + (B.z - A.z) * k, a: A.a + (B.a - A.a) * k };
+  };
+  const unit = (dx, dz) => {
+    const l = Math.hypot(dx, dz) || 1;
+    return [dx / l, dz / l];
+  };
+  const onStair = () => {
+    const p = nearest();
+    return p.d < 0.75 && p.u >= 0.6 ? p : null;
+  };
+  S.guide((ix, iz, keys, goal) => {
+    if (S.playing() || ride >= 0) return null;
+    if (onTop(girl.x, girl.z)) {
+      if (auto === 'up' || keys) auto = null;
+      if (auto !== 'down') return null;
+      const e = LW[NL - 1];
+      if (Math.hypot(e.x - girl.x, e.z - girl.z) > 0.3) return unit(e.x - girl.x, e.z - girl.z);
+    } // (down from the top: first over to where the stair leaves it)
+    const p = nearest();
+    if (p.d > 0.75) {
+      auto = null;
+      return null;
+    }
+    let dir = 0;
+    if (keys) {
+      auto = null;
+      if (p.u < 0.6) return null; // (on the lawn at its foot she walks as anywhere)
+      const r = railAt(p.u),
+        [px, pz] = unit(ix, iz),
+        [nx, nz] = unit(top[0] - girl.x, top[2] - girl.z),
+        score = px * -Math.sin(r.a) + pz * Math.cos(r.a) + 0.8 * (px * nx + pz * nz);
+      dir = score > 0.2 ? 1 : score < -0.2 ? -1 : 0;
+      if (!dir) return [0, 0];
+    } else if (auto) dir = auto === 'up' ? 1 : -1;
+    else if (goal && p.u >= 0.6) {
+      const gh = S.heightAt(goal[0], goal[1]) ?? y;
+      dir = gh > (girl.y || 0) + 0.1 ? 1 : gh < (girl.y || 0) - 0.1 ? -1 : 0;
+      if (!dir) return null;
+    } else return null;
+    if (dir < 0 && p.u <= 0.12) {
+      auto = null;
+      const a = after;
+      after = null;
+      if (a) S.walkThen(a[0], a[1], () => {}, 0.3);
+      return null;
+    } // (down at its foot: on to where she was tapped to go)
+    const q = railAt(p.u + dir * 0.7);
+    return unit(q.x - girl.x, q.z - girl.z);
+  });
+  const climb = hit => {
+    if (S.playing() || ride >= 0) return;
+    after = null;
+    if (onTop(girl.x, girl.z)) {
+      if (hit && hit.point && hit.point.y > TOP - 0.2) S.walkThen(hit.point.x, hit.point.z, () => {}, 0.3);
+      else if (hit && hit.point) auto = 'down';
+      return;
+    }
+    if (onStair()) {
+      auto = hit && hit.point && hit.point.y < (girl.y || 0) - 0.3 ? 'down' : 'up';
+      return;
+    }
+    auto = null;
+    S.walkThen(LW[0].x, LW[0].z, () => (auto = 'up'), 0.35);
+  };
+  S.tap(cakeG, climb, 'taarttrap');
+  S.groundTap((wx, wz) => {
+    if (S.playing() || ride >= 0 || !(onTop(girl.x, girl.z) || onStair())) return false;
+    sfx.hop();
+    auto = 'down';
+    after = [wx, wz];
+    return true;
+  });
+  // the camera while she climbs: close, low and from the side, out beyond her, going round the cake with her (Oscar: "zoom
+  // in and have almost like a side view where we spiral around the cake"), a little behind her so the wafers ahead show
+  const climbShot = {
+    span: 7,
+    tall: 5.5,
+    rise: 0.17,
+    riseTall: 0.26,
+    ly: 0.2,
+    fy: 1,
+    fx: 1,
+    fz: 1,
+    lag: 1,
+    dof: 0.5,
+    range: 3,
+    min: 3,
+    yaw: 0
+  };
   // the ride: she sits and slides; her baby after her
   let ride = -1,
     T = 3.6,
@@ -369,19 +506,67 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     f.lean = -f.face * Math.atan2(p[1] - q[1], Math.hypot(q[0] - p[0], q[2] - p[2])) * 0.5;
     return p;
   };
+  const own = new Set(root.children.slice(c0));
+  let screens = [];
   return {
+    /** the set's tall things round the cake that may stand in the climbing camera's way (each kept as a piece of its own) */
+    screens(list) {
+      const b = new THREE.Box3(),
+        c = new THREE.Vector3();
+      screens = [];
+      root.updateMatrixWorld(true);
+      for (const o of list) {
+        if (!o.isGroup || own.has(o)) continue;
+        b.setFromObject(o);
+        b.getCenter(c);
+        const d = Math.hypot(c.x - top[0], c.z - top[2]);
+        if (b.max.y - b.min.y < 1.1 || d > 10 || d < 3) continue;
+        o.userData.live = true;
+        screens.push({ o, x: c.x, z: c.z, r: Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2 });
+      }
+      return screens.length;
+    },
     top,
     mouth,
     steps: steps.map(W),
     onTop,
     TOP,
+    climbing: () => auto,
     R,
     flames,
-    state: () => ({ riding: ride >= 0, rides, k: ride >= 0 ? +(ride / T).toFixed(2) : null }),
+    state: () => ({
+      riding: ride >= 0,
+      climb: auto,
+      rides,
+      k: ride >= 0 ? +(ride / T).toFixed(2) : null
+    }),
     step({ dt, time }) {
       flames.forEach(f => {
         f.rotation.z = Math.sin(time * 1.3) * 0.05;
       }); // (the strawberry sways a little)
+      let lens = false;
+      if (ride < 0 && !S.playing()) {
+        const p = onStair();
+        if (p && p.u < NL - 1.4) {
+          climbShot.yaw = Math.PI / 2 - (railAt(p.u).a - 0.15);
+          S.lens(climbShot);
+          lens = true;
+        }
+      }
+      // whatever tall stands between the camera and her (a lollipop, a house) is lifted away while she climbs past it
+      {
+        const [ex, ez] = S.camAt(),
+          lx = girl.x - ex,
+          lz = girl.z - ez,
+          L = Math.hypot(lx, lz) || 1;
+        for (const q of screens) {
+          const vx = q.x - ex,
+            vz = q.z - ez,
+            al = (vx * lx + vz * lz) / L,
+            hide = lens && al > -q.r && al < L - 0.3 && Math.abs(vx * lz - vz * lx) / L < q.r + 0.4;
+          q.o.visible = !hide;
+        }
+      }
       // into the slide's mouth from the top: off she goes
       if (
         ride < 0 &&
