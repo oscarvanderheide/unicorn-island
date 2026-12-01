@@ -214,7 +214,9 @@ export default {
     let layer = 0;
     const lay = (pts, c, y = H_GRASS) => {
       const up = 0.015 + layer++ * 0.003;
-      root.add(slab(pts, y + up, up, typeof c === 'string' ? P(c) : c, whiteEdge));
+      const m = typeof c === 'string' ? P(c) : c;
+      // (a trail's rim of moss gets a mossy cut edge: a white one read as a grey seam along the trail)
+      root.add(slab(pts, y + up, up, m, m.color && m.color.getHexString() === '86a266' ? m : whiteEdge));
       laid.push(pts);
       return pts;
     };
@@ -330,9 +332,9 @@ export default {
     // the picnic's glade: off every path, in the trees south-west of the clearing, a ring of pines round it and open to the south
     // (Oscar, 2026-11-27: "it should be more like within the forest in some area surrounded by trees not with paths")
     for (let i = 0; i < 10; i++) {
-      if (i === 4 || i === 5) continue;
-      /* (the two at the back stood between the camera and the atelier and hid her there) */ const a =
-          ((-172 + i * 18.2) / 180) * Math.PI,
+      // (the four at the back stood between the camera and her at the cabin's door, filling the picture's foot)
+      if (i >= 3 && i <= 6) continue;
+      const a = ((-172 + i * 18.2) / 180) * Math.PI,
         x = gx + Math.cos(a) * (3.35 + (i % 2) * 0.5),
         z = gz + Math.sin(a) * (2.5 + (i % 3) * 0.35);
       S.pine(x, z, H_GRASS, 1.9 + (i % 3) * 0.5, ['#5f8665', '#6f9670', '#547a5c'][i % 3]);
@@ -406,24 +408,24 @@ export default {
       [tx - 1.4, tz + 2.7],
       [ax + 1.5, az + 2.7]
     ];
-    // The stands: dense and tall at the back on the mossy banks, a wood between each two rooms, low pines in front (the
-    // camera looks north). Nothing in between: the open forest floor between the stands is where she walks.
+    // The stands: dense and tall at the back on the mossy banks, a wood between each two rooms; in front, on the camera's
+    // side (it looks north), only ferns, no pines: they stood between the camera and her. Nothing in between: the open forest floor between the stands is where she walks.
     // [x, z, half its width, half its depth, how many, smallest, tallest]
     const STANDS = [
-      [-11.8, -9.75, 4.4, 1.25, 11, 2.2, 3.2], // the deep wood behind the cabin, on its bank
+      [-11.8, -9.75, 4.4, 1.25, 12, 2.2, 3.2], // the deep wood behind the cabin, on its bank
       [-20.3, -4.9, 1.7, 1.3, 5, 1.9, 2.8], // behind the witch's corner, in the west
       [3.06, -10.3, 3.9, 1.15, 6, 2.3, 3.2], // behind the cave's rock, on its bank
       [-3.9, -7.5, 1.9, 1.5, 5, 1.8, 2.8], // beside the rock, north of the beech
       [-6.6, -8.4, 1.6, 1.0, 4, 2.0, 2.9], // between the cabin and the rock
-      [12.6, -9.1, 4.7, 1.25, 12, 2.2, 3.2], // the north-east wood, on its bank
+      [12.6, -9.1, 4.7, 1.25, 14, 2.2, 3.2], // the north-east wood, on its bank
       [7.6, -4.9, 2.1, 1.6, 5, 1.7, 2.6], // between the cave and the fawn's clearing
-      [18.8, -5.6, 2.2, 2.0, 7, 1.9, 2.9], // the east wood, north of the trail to the oak
-      [18.6, 4.6, 2.2, 2.3, 5, 1.4, 2.0], // and south of it, lower
-      [26.4, -5.6, 3.2, 1.5, 7, 2.2, 3.1], // behind the oak
+      [18.8, -5.6, 2.2, 2.0, 9, 1.9, 2.9], // the east wood, north of the trail to the oak
+      [18.6, 4.6, 2.2, 2.3, 0, 0, 0], // and south of it: ferns only (pines here stood between the camera and her)
+      [26.4, -5.6, 3.2, 1.5, 9, 2.2, 3.1], // behind the oak
       [31.0, 0.2, 1.6, 2.6, 5, 1.8, 2.7], // the east end
-      [-14.4, 8.6, 1.4, 1.1, 4, 1.3, 1.8], // the south-west, by the jetty's trail, low
+      [-14.4, 8.6, 1.4, 1.1, 0, 0, 0], // the south-west, by the jetty's trail: ferns only
       [-4.2, 10.6, 2.4, 0.9, 4, 1.2, 1.7], // along the south shore, low
-      [14.0, 6.6, 3.4, 2.1, 8, 1.3, 2.0] // the south-east, low
+      [14.0, 6.6, 3.4, 2.1, 0, 0, 0] // the south-east: ferns only
     ];
     const treeOk = (x, z) => {
       const on = inPoly(GRASS, x, z) ? GRASS : inPoly(GRASS_E, x, z) ? GRASS_E : null;
@@ -491,8 +493,7 @@ export default {
       },
       CLEAR = [
         [ox, oz, 2.6, 2.2],
-        [tx - 0.2, tz + 2.0, 3.0, 1.9],
-        [gx, gz, 2.5, 1.8]
+        [tx - 0.2, tz + 2.0, 3.0, 1.9]
       ],
       onRim = R2 => {
         const [x0, z0, crx, crz] = CLEAR[Math.floor(R2() * CLEAR.length)],

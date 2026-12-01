@@ -59,7 +59,8 @@ treehouse (east), the witch's lilac house (west), the log cabin (north-west).
 - **The west:** the cabin's door on the trail, the witch's garden at the trail's end, the hedgehog's nook by the jetty's
   trail, the picnic's glade and the boars in their own wood off every trail.
 - **The east:** the fawn's clearing beside the trail, the east wood, the oak's glade, the harp's glade hidden beyond it.
-- **The south shore:** low pines in small stands, so nothing tall stands between the camera and her.
+- **The south side:** ferns only, no pines (one low stand on the shore south-west of the beech), so nothing stands
+  between the camera and her.
 
 **Paths** (all trodden earth with a rim of moss, `way(..., 'trail')`; no stepping stones anywhere)
 
@@ -81,12 +82,12 @@ treehouse (east), the witch's lilac house (west), the log cabin (north-west).
 
 No banks across a trail or under a toy. The middle and the south stay flat: that is where things happen.
 
-**Trees:** 14 stands (`STANDS`), each dense, tallest in its middle and back, plus the two rings round the picnic and
-the harp. About the same count as before (96 in all), because this is the heaviest set for the phone. All the old rules
+**Trees:** 11 stands of pines (`STANDS`; three more on the south side hold ferns only), each dense, tallest in its middle
+and back, plus the rings round the picnic and the harp. A little under the count before (82 in all), because this is the heaviest set for the phone. All the old rules
 for keeping the camera's view clear still hold. The spots the tests and toys stand her on are kept free of trunks.
 
 **Floor:** fern beds and leaf carpets at the stands' feet, fairy rings in their shade, bluebells on the back rims of the
-clearings where somebody lives (the fawn's, the oak's, the picnic's), never in front of her.
+clearings where somebody lives (the fawn's, the oak's), never in front of her.
 
 **What must stay:** the bridge and the jetty where they are (other sets own them). The rock, the beech's ring with its
 spokes (the signpost's boards point along them), every toy, every place name, and every camera. The coins stay where
@@ -100,7 +101,7 @@ Built as the brief says:
 
 - **Paths:** the stone lines became trails, plus the jetty's trail.
 - **Notches:** both landings have a notch, treads and a flare.
-- **Trees:** the trees stand in 14 stands.
+- **Trees:** the trees stand in 11 stands.
 - **Banks:** three banks at the back.
 - **Patches:** the crossing's pale clearing patch is gone (the ring and the open lawn are the clearing). The other
   clearings, the gardens and the glades are laid first, before the trails, so they lie flat on the floor.
@@ -113,3 +114,12 @@ The map's report still names six joins. In each, a trail's mossy rim runs under 
 - one where each trail leaves its bridge's or jetty's flare.
 
 Those are a path's own joins, not things lying over each other.
+
+Then, from the review of the place shots:
+
+- **Nothing on the camera's side.** The stands south of the east trail (in front of the fawn's clearing), in the south-east
+  and by the jetty's trail stood between the camera and her: they are ferns only now, and the trees went to the stands at
+  the back.
+- **The picnic's ring is open at the back** too: its four northern pines filled the foot of the cabin's picture. Its
+  bluebells went for the same reason.
+- **The trails' rim of moss** has a mossy cut edge, not a white one, which read as a grey seam along the trail.
