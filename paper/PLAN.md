@@ -288,6 +288,10 @@ wings ... the wings are not cute"):
 - **The mountain** (`set-wei.js`, `mountain.js`): the waterfall's cliff can be climbed, stone steps up its east side, ledge
   by ledge (its old invisible wall is gone). At the top, evening comes, she and her unicorn stand with their backs to us, the
   camera low behind them, and star by star (a note each) her mama's unicorn lights up in the sky; then the day comes back.
+- **No see-through figures** (Oscar, 2026-12-01: "since when do we get transparancy when character is behind something? i
+  never asked for it"). A pale copy of her showing through rocks and walls was added for his "the character dissapears behind
+  stairs and mountain parts" and is gone again: where she is hidden, fix the camera or the set. The climb's three shots look
+  up a little less steeply for it; `tests/t-paper-mountain-hidden.mjs` measures how much of her the mountain hides, up and down.
 - **The star picture** (`constellation.js`, his: "the constellation self intersects and doenst look like a unicorn at all"):
   16 stars round mama's own outline in order (horn, nose, chin, chest, front leg, belly, hind leg, tail, back, ear), so
   the lines never cross; when the last one is lit her drawing glows in faintly inside. The same picture on the castle's tower.

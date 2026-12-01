@@ -836,8 +836,8 @@ export default {
           zone: [20.0, -9.62, 26.6, -8.3],
           span: 9,
           tall: 7,
-          rise: 0.14,
-          riseTall: 0.22,
+          rise: 0.2,
+          riseTall: 0.26,
           ly: 0.7,
           yaw: 0.45,
           fy: 1
@@ -847,8 +847,8 @@ export default {
           zone: [20.0, -8.3, 27.3, -6.6],
           span: 8.5,
           tall: 6.5,
-          rise: 0.05,
-          riseTall: 0.1,
+          rise: 0.13,
+          riseTall: 0.17,
           ly: 1.1,
           yaw: -0.35,
           fy: 1
@@ -858,8 +858,8 @@ export default {
           zone: [26.4, -8.6, 30.4, -6.25],
           span: 9.5,
           tall: 7,
-          rise: 0.03,
-          riseTall: 0.08,
+          rise: 0.1,
+          riseTall: 0.14,
           ly: 1.4,
           yaw: 0.3,
           fy: 1

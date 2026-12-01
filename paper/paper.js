@@ -1289,7 +1289,6 @@ function makeFigure(name, spec0) {
   const mesh = new THREE.Mesh(geo, mat);
   mesh.castShadow = true;
   mesh.receiveShadow = false;
-  mesh.renderOrder = 2; // (after the see-through ghosts: fig.seeThrough)
   mesh.customDepthMaterial = depth;
   const g = new THREE.Group(),
     pose = new THREE.Group();
@@ -1359,31 +1358,7 @@ function makeFigure(name, spec0) {
     if (mat.map !== m) {
       mat.map = m;
       mesh.customDepthMaterial.map = m;
-      if (fig.ghost) fig.ghost.material.map = m;
     }
-  };
-  /** a faint see-through of her wherever something stands between her and the camera (Oscar, 2026-11-30: climbing the
-   *  meadow's mountain "the character dissapears behind stairs and mountain parts like A LOT"). A copy of her card drawn only
-   *  where it is behind something (depth greater), pale and half clear; as her child it follows every flip, tilt and frame.
-   *  Drawn after the set but before every figure (renderOrder 1; figures are 2): so it shows through rocks, steps and walls,
-   *  never through her unicorn or her sister. Blended without being 'transparent', so it stays in that order */
-  fig.seeThrough = () => {
-    if (fig.ghost) return;
-    const gm = new THREE.MeshBasicMaterial({
-      map: mat.map,
-      color: '#fff4ea',
-      opacity: 0.5,
-      alphaTest: 0.5,
-      depthWrite: false,
-      depthFunc: THREE.GreaterDepth,
-      side: THREE.DoubleSide,
-      blending: THREE.CustomBlending
-    });
-    fig.ghost = new THREE.Mesh(mesh.geometry, gm);
-    fig.ghost.renderOrder = 1;
-    fig.ghost.castShadow = false;
-    fig.ghost.raycast = () => {};
-    mesh.add(fig.ghost);
   };
   /** make the standing frame and the walk of every view ahead of time: at once (now) or a few per frame */
   fig.warmUp = now => {
@@ -1417,7 +1392,6 @@ function makeFigure(name, spec0) {
     mesh.geometry.dispose();
     mesh.geometry = new THREE.PlaneGeometry(W, H);
     mesh.geometry.translate(0, H / 2, 0);
-    if (fig.ghost) fig.ghost.geometry = mesh.geometry;
     for (const t of cache.values()) t.dispose();
     cache.clear();
     mat.map = depth.map = null;
@@ -1486,7 +1460,6 @@ function stepEgg(dt) {
 /* her sister: asleep in her own bed at home while the other one is out. The button swaps the two */
 const zus = fig('zus', girl.kid === 'anna' ? 'fenna' : 'anna');
 zus.g.visible = false;
-for (const f of [girl, uni, zus]) f.seeThrough(); // (never lost behind a rock, a stair or a wall)
 tapTarget(
   zus.g,
   () => {
@@ -5931,7 +5904,6 @@ function frame(now) {
       f.pose.position.y = f.bob + Math.round(f.hop * 24) / 24 - (f.sink || 0) - (f.sitY || 0) - (f.swimY || 0);
       f.pose.rotation.z = f.tilt * f.face;
       f.mesh.scale.x = f.view === 'side' ? f.face : 1;
-      if (f.ghost) f.ghost.visible = !f.swimming; // (in the water her legs are under it: no see-through of them over the water)
     }
     f.g.position.set(f.x, f.y + (f.lift || 0), f.z);
     f.g.rotation.z = f.lean || 0; // a toy lifts her and leans her, smoothly, about the point she sits or stands on
