@@ -124,8 +124,9 @@ Built as the brief says, with these changes:
   - the shop, to (-11, -6.2), off the terrace's corner;
   - the pond's benches, 0.65 back from the bank;
   - the playground's pinwheel, off the square's cobbles;
-  - two lanterns: one to the shop's way, one behind the start of the stones;
-  - the playground's sand, a little smaller and west, out of the square.
+  - two lanterns: one to the shop's way, one behind the start of the stones.
+- **Not moved: the playground's sand.** Made smaller to keep it out of the square, it left the slide's end on the grass,
+  as Oscar once complained. It is back as it was, and its rim just touches the square.
 - **The east knoll** carries yellow daisies and no trees. Round trees on it stood between the camera and her at the
   zipline's mat.
 - **Trees:** 12 placed by hand, plus the cat's pines. **Plots:** 4. **Tufts:** at tree feet, plot rims, the pen's corners

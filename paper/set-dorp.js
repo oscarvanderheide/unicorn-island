@@ -477,7 +477,7 @@ export default {
       71,
       'cobble'
     ); // and south-east to the jetty
-    lay(blob(-5.3 * K + 0.7, 0.3 * K, 5.85, 2.8, 68, 44, 0.06), sandP); // the playground's sand (it used to reach into the square)
+    lay(blob(-5.3 * K + 1.0, 0.3 * K, 6.2, 2.8, 68, 44, 0.06), sandP); // the playground's sand (a metre further east: the slide used to end right at its edge. Oscar. Its rim just touches the square)
 
     /* ---------------- her house, on the terrace ---------------- */
     const HOUSE = cottage(S, 0.3 * K, H_HIGH, -5.5 * K, 'voordeur'); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
