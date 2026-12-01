@@ -72,46 +72,6 @@ export const GIANT = {
       GY = 262;
     g.save();
     g.translate(PAD, 0);
-    // his woolly hat, slipping off: it lies on its side on the grass, its turned-up brim still under the back of his head
-    // (drawn before his head, so his hair covers the brim), the pompom at its tip (Oscar: lying apart, "detached from the head")
-    g.save();
-    g.translate(42, 0);
-    piece(
-      g,
-      HAT,
-      SM([
-        [34, GY - 2],
-        [32, GY - 64],
-        [4, GY - 66],
-        [-30, GY - 54],
-        [-58, GY - 38],
-        [-64, GY - 24],
-        [-40, GY - 6]
-      ])
-    );
-    for (const [x0, y0, x1, y1] of [
-      [8, GY - 62, 10, GY - 6],
-      [-14, GY - 58, -12, GY - 8],
-      [-36, GY - 48, -30, GY - 10]
-    ])
-      ink(g, '#C4433F', C(x0, y0, x1, y1, 2));
-    piece(
-      g,
-      '#B8433F',
-      SM([
-        [20, GY - 2],
-        [18, GY - 64],
-        [34, GY - 72],
-        [48, GY - 62],
-        [50, GY - 2]
-      ]),
-      0.5
-    ); // (the brim, turned up)
-    for (const x of [27, 35, 43]) ink(g, '#D9534F', C(x, GY - 62, x, GY - 8, 1.6));
-    piece(g, BEARD, E(-66, GY - 30, 17, 16), 0.6); // the pompom, at its tip
-    ink(g, BEARD2, E(-70, GY - 34, 4, 3));
-    ink(g, BEARD2, E(-60, GY - 24, 4, 3));
-    g.restore();
     // the far boot, behind
     piece(
       g,
@@ -220,6 +180,52 @@ export const GIANT = {
     piece(g, BEARD2, U(E(88, 182, 34, 46), E(110, 140, 30, 22))); // (his white hair, at the back of his head on the grass)
     piece(g, SK2, E(104, 188, 14, 18), 0.5);
     piece(g, SK, E(136, 186, 66, 62));
+    // his woolly hat, on his head (Oscar: "make it look like the giant is actually wearing the hat"): he lies on his back
+    // looking up, so the crown of his head is to the west. The hat is pulled down over it: its dome over his hair, its
+    // turned-up brim across his forehead behind his brows, tilted as his head is, the pompom out on the grass side
+    g.save();
+    g.translate(110, 186);
+    g.rotate(0.25);
+    piece(
+      g,
+      HAT,
+      SM([
+        [0, -72],
+        [-34, -66],
+        [-62, -44],
+        [-78, -10],
+        [-76, 22],
+        [-58, 52],
+        [-30, 70],
+        [0, 74]
+      ])
+    );
+    for (const [y0, y1] of [
+      [-60, -30],
+      [-20, -8],
+      [20, 8],
+      [60, 30]
+    ])
+      ink(g, '#C4433F', C(-6, y0, -64, y1 * 0.6, 2));
+    piece(g, BEARD, E(-84, -2, 18, 17), 0.6); // the pompom
+    ink(g, BEARD2, E(-88, -6, 4, 3));
+    ink(g, BEARD2, E(-78, 4, 4, 3));
+    piece(
+      g,
+      '#B8433F',
+      SM([
+        [-12, -76],
+        [8, -80],
+        [18, -70],
+        [20, 70],
+        [10, 80],
+        [-12, 76],
+        [-16, 0]
+      ]),
+      0.5
+    ); // the brim, turned up
+    for (const y of [-56, -36, -16, 4, 24, 44, 64]) ink(g, '#D9534F', C(-10, y, 14, y, 1.6));
+    g.restore();
     // the beard: a big soft cloud over his chin and down his chest
     piece(
       g,

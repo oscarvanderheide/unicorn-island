@@ -537,8 +537,9 @@ air and coming down with a parachute ... this is not something part of the story
   holds up her hands; the bell flies up over his face, wiggles and rings, and flies back into her row. He twitches, yawns
   (a foghorn), opens his eyes, and in a big puff of paper smoke (`PUFF`) he is up: `GIANT_UP`, a front view 6.2 tall,
   his hat back on his head, his arms paper arms on brass pins at his shoulders (`GIANT_ARM`, `SHOULDERS`), and waves.
-  Lying, his hat lies on the grass with its brim still under the back of his head, tapering to its pompom (the card is
-  `PAD` wider for it). The bell's card is wider than the bell, so it is not cut off when it swings.
+  Lying, he wears his hat (Oscar: "make it look like the giant is actually wearing the hat"): the beanie pulled over the
+  crown of his head (to the west, as he lies looking up), its turned-up brim across his forehead, the pompom out past his
+  head. (The card is still `PAD` wider than he is, from when the hat lay beside him.) The bell's card is wider than the bell, so it is not cut off when it swings.
 - **Standing:** his head or a hand: **the toss** ("more fierce"). His right hand comes down beside her and she hops into
   his palm; two flicks pop her up out of it and he catches her, the second higher; he crouches, his hand right down, and
   springs up onto his toes as his arm swings up past his side and lets go at the top (Oscar, the third round: swinging her
