@@ -1,11 +1,11 @@
 // The oar comes home (Oscar, 2026-11-30: "ok we can grab the oar but then its not clear how to get out. and its also a bit
-// weird that then the oar is immediatly in the boat ... clear that we found something to progress with the boat"). Back on
-// the beach from the dive with the oar:
-//   up         she holds it up high over her head, a chime and a burst of stars (a little film)
-//   carry      she carries it on her shoulder, where it can be seen, and walks to the boat by herself (a tap elsewhere and
-//              she goes there instead, the oar still on her shoulder; walking up to the boat herself does it too)
-//   in         at the boat she lays it in: it swings from her shoulder into the boat, clunk, the boat bobs, a sparkle
-// Until it is laid in, the boat's own oar is not shown. Leaving the beach with it, it is simply in the boat.
+// weird that then the oar is immediatly in the boat ... clear that we found something to progress with the boat"; then
+// 2026-12-01: "i'd rather the oar just sort of flies there on its own and we stay in the water"). Back up from the dive with
+// the oar, she stays in the water where she came up, and a little film:
+//   up         the oar bobs up out of the water beside her, turning, a chime and a burst of stars
+//   fly        it sails off by itself in a high arc to the boat, the camera going with it
+//   in         it drops into the boat: clunk, the boat bobs, a sparkle, a chime
+// Until it is in, the boat's own oar is not shown. Leaving the beach meanwhile, it is simply in the boat.
 import { THREE } from './kit.js';
 import { paperOar } from './boat.js';
 
@@ -27,37 +27,7 @@ export function oarCarry(S, theBoat) {
     shot: { span: 6.2, tall: 4.6, rise: 0.2, riseTall: 0.3, ly: 0.35, fx: 1, fz: 1, lag: 1, dof: 0.8, range: 2.4 },
     step() {}
   };
-  const lay = {
-    cinema: true,
-    look: [0, 0],
-    rate: 1.1,
-    shot: { span: 6.4, tall: 4.6, rise: 0.25, riseTall: 0.35, ly: 0.4, fx: 1, fz: 1, lag: 1, dof: 0.8, range: 2.6 },
-    step() {}
-  };
-  const stand = () => {
-    const s = theBoat.state(),
-      i = Math.max(0, s.names.indexOf('strand'));
-    return s.lies === 'strand' ? s.stands[i] : null;
-  };
-  const shoulder = () => {
-    const h = S.head();
-    return [h.x - girl.face * 0.12, h.y - 0.32, h.z + 0.08];
-  };
-  const startLay = () => {
-    if (mode !== 'carry') return;
-    const st = theBoat.state();
-    mode = 'in';
-    t = 0;
-    girl.face = Math.sign(st.boat[0] - girl.x) || 1;
-    from = shoulder();
-    lay.look = [(girl.x + st.boat[0]) / 2, (girl.z + st.boat[1]) / 2];
-    S.play(lay);
-  };
-  const walkToBoat = () => {
-    const s = stand();
-    if (s) S.walkThen(s[0], s[1], startLay, 0.7);
-  };
-  return {
+    return {
     state: () => ({ mode, t: +t.toFixed(1) }),
     step({ dt, time }) {
       // just up out of the water with it
@@ -66,6 +36,7 @@ export function oarCarry(S, theBoat) {
         theBoat.oarGone(true);
         mode = 'up';
         t = 0;
+        from = [girl.x + girl.face * 0.6, (girl.y || 0) + (girl.lift || 0) - 0.3, girl.z + 0.15];
         lift.look = [girl.x, girl.z];
         S.play(lift);
         sfx.splash();
@@ -78,58 +49,65 @@ export function oarCarry(S, theBoat) {
         theBoat.oarGone(false);
         return;
       } // (gone off the beach with it: it is in the boat)
+      const { handle, blade } = theBoat.oarAt(),
+        to = [(handle[0] + blade[0]) / 2, (handle[1] + blade[1]) / 2, (handle[2] + blade[2]) / 2];
       if (mode === 'up') {
-        const top = S.head();
-        girl.view = 'front';
-        girl.poseName = 'up';
+        // out of the water beside her, up to over her head, turning a little
+        const k = Math.min(1, t / 0.9),
+          e = k * k * (3 - 2 * k),
+          base = [from[0], from[1], from[2]];
+        girl.face = Math.sign(base[0] - girl.x) || girl.face;
         oar.visible = true;
-        oar.position.set(top.x, top.y + 0.18 + Math.sin(time * 6) * 0.02, top.z + 0.1);
-        oar.rotation.set(0, 0, Math.sin(time * 3) * 0.05);
-        if (t > 0.5 && t - dt <= 0.5) {
+        oar.position.set(base[0], base[1] + e * 1.3 + Math.sin(time * 6) * 0.03 * e, base[2]);
+        oar.rotation.set(0, 0, Math.sin(time * 3) * 0.12 + (1 - e) * 0.6);
+        if (t > 0.6 && t - dt <= 0.6) {
           sfx.chime();
-          S.confetti(top.x, top.y + 0.4, top.z, ['#f2c65c', '#fbf7ee', '#9fd8d0', '#f4a6c4'], 24, S.starGeo, 2.8);
+          const p = oar.position;
+          S.confetti(p.x, p.y + 0.3, p.z, ['#f2c65c', '#fbf7ee', '#9fd8d0', '#f4a6c4'], 24, S.starGeo, 2.8);
         }
-        if (t > 2.6) {
-          girl.poseName = null;
-          if (S.playing() === lift) S.stopPlay();
-          mode = 'carry';
+        if (t > 1.8) {
+          mode = 'fly';
           t = 0;
-          walkToBoat();
+          from = [oar.position.x, oar.position.y, oar.position.z];
+          sfx.whoosh ? sfx.whoosh() : sfx.hop();
         }
+        lift.look = [(girl.x * 2 + oar.position.x) / 3, (girl.z * 2 + oar.position.z) / 3];
         return;
       }
-      if (mode === 'carry') {
-        const [x, y, z] = shoulder();
-        oar.position.set(x, y, z);
-        oar.rotation.set(0, 0, girl.face * 0.55 + (girl.walking ? Math.sin(time * 9) * 0.04 : 0));
-        const s = stand();
-        if (s && !S.playing() && Math.hypot(girl.x - s[0], girl.z - s[1]) < 0.9) startLay();
-        return;
-      }
-      if (mode === 'in') {
-        const { handle, blade } = theBoat.oarAt(),
-          to = [(handle[0] + blade[0]) / 2, (handle[1] + blade[1]) / 2, (handle[2] + blade[2]) / 2],
-          k = Math.min(1, t / 0.9),
+      if (mode === 'fly') {
+        // off by itself in a high arc, spinning round once, and lying down flat as it comes over the boat
+        const L = Math.hypot(to[0] - from[0], to[2] - from[2]),
+          T = Math.max(1.4, Math.min(3, L * 0.22)),
+          k = Math.min(1, t / T),
           e = k * k * (3 - 2 * k);
-        if (k < 1) {
-          oar.position.set(
-            from[0] + (to[0] - from[0]) * e,
-            from[1] + (to[1] - from[1]) * e + Math.sin(k * Math.PI) * 0.5,
-            from[2] + (to[2] - from[2]) * e
-          );
-          oar.rotation.set((-e * Math.PI) / 2, 0, girl.face * 0.55 * (1 - e));
-        }
-        if (t >= 0.9 && t - dt < 0.9) {
+        const x = from[0] + (to[0] - from[0]) * e,
+          z = from[2] + (to[2] - from[2]) * e,
+          y = from[1] + (to[1] - from[1]) * e + Math.sin(k * Math.PI) * (1.2 + L * 0.12);
+        oar.position.set(x, y, z);
+        oar.rotation.set((-e * Math.PI) / 2, 0, (1 - e) * Math.PI * 2 * Math.sign(to[0] - from[0] || 1));
+        if (Math.floor(t * 8) !== Math.floor((t - dt) * 8))
+          S.confetti(x, y, z, ['#f2c65c', '#fbf7ee'], 1, S.starGeo, 0.5);
+        lift.look = [girl.x + (x - girl.x) * Math.min(1, k * 1.4), girl.z + (z - girl.z) * Math.min(1, k * 1.4)];
+        lift.shot.span = 6.2 + Math.sin(k * Math.PI) * Math.min(6, L * 0.4);
+        girl.face = Math.sign(x - girl.x) || girl.face;
+        if (k >= 1) {
+          mode = 'in';
+          t = 0;
           oar.visible = false;
           theBoat.oarGone(false);
           theBoat.bump();
           sfx.thud();
-          girl.hopV = 2.2;
           S.confetti(to[0], to[1] + 0.3, to[2], ['#f2c65c', '#fbf7ee', '#9fd8d0'], 18, S.starGeo, 2.2);
         }
-        if (t >= 1.3 && t - dt < 1.3) sfx.chime();
-        if (t > 2.4) {
-          if (S.playing() === lay) S.stopPlay();
+        return;
+      }
+      if (mode === 'in') {
+        lift.look = [to[0], to[2]];
+        lift.shot.span = 6.4;
+        if (t >= 0.4 && t - dt < 0.4) sfx.chime();
+        if (t > 1.8) {
+          if (S.playing() === lift) S.stopPlay();
+          lift.shot.span = 6.2;
           mode = null;
         }
       }

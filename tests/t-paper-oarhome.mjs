@@ -1,5 +1,5 @@
 // The dive's oar comes home (Oscar, 2026-11-30): paper bubbles at the dive spot; with the oar she rises by herself along a
-// beam of light; back on the beach she holds it up, carries it on her shoulder to the boat and lays it in.
+// beam of light; back up in the water (2026-12-01) she stays there, and the oar rises out of the water and flies by itself into the boat.
 //   SERVE=8766 node cdp.mjs tests/t-paper-oarhome.mjs     (stills: tests/tmp/oar)
 export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs'), dir = 'tests/tmp/oar'; fs.mkdirSync(dir, { recursive: true });
@@ -15,9 +15,10 @@ export default async function (t) {
   await clickOn('duikkrab'); await until(`__p.toy('duikkrab').mode !== 'on'`, 4); await t.sleep(1500);
   await clickOn('roeispaan1'); ok(await until(`__p.gear().oars`, 10), 'takes the oar'); await t.sleep(300); await shot('1-oar');
   await t.sleep(1800); await shot('2-rising'); await t.sleep(1000); await shot('3-rising');
-  ok(await until(`__p.info().set === 'strand'`, 12), 'up by herself, and back at the beach'); await t.sleep(900); await shot('4-holds-up');
-  ok(await until(`__p.toy('roeithuis').mode === 'carry'`, 6), 'then carries it'); await t.sleep(1500); await shot('5-carry');
-  ok(await until(`__p.toy('roeithuis').mode === 'in'`, 20), 'at the boat she lays it in'); await t.sleep(700); await shot('6-in'); await t.sleep(700); await shot('7-in');
-  ok(await until(`__p.toy('roeithuis').mode === null`, 6), 'done'); ok((await t.ev(`__p.toy('boot')`)).oars, 'the boat has its oar');
+  ok(await until(`__p.info().set === 'strand'`, 12), 'up by herself, and back at the beach'); const g0 = (await t.ev('__p.info()')).girl;
+  for (let i = 0; i < 14; i++) { await t.sleep(350); await shot('4-home' + String(i).padStart(2, '0')); }
+  ok(await until(`__p.toy('roeithuis').mode === 'in' || __p.toy('roeithuis').mode === null`, 10), 'the oar flies into the boat');
+  const g1 = (await t.ev('__p.info()')).girl; ok(Math.hypot(g1[0] - g0[0], g1[1] - g0[1]) < 0.3, 'and she stays where she came up: ' + JSON.stringify([g0, g1]));
+  ok(await until(`__p.toy('roeithuis').mode === null`, 8), 'done'); ok((await t.ev(`__p.toy('boot')`)).oars, 'the boat has its oar');
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }
