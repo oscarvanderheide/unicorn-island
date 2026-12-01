@@ -239,15 +239,18 @@ export function fir(S, x, y, z, s = 1, seed = 1) {
       S.confetti(wx, y + top * 0.8, wz, PUFF, 14, undefined, 1.2, true);
       S.confetti(wx, y + top * 0.5, wz + 0.3, PUFF, 8, undefined, 1.4);
     },
-    shake = () => {
+    // a tap is the stage's own for a paper tree (as a finger that just misses it gets): it wobbles, and now and then
+    // something drops out. A snowball against it only wobbles it
+    own = t.sway.children[0].userData.tap,
+    hit = () => {
       t.wob = 1;
       S.sfx.rustle();
     };
-  tapOr(S, t.g, shake, null, { at: () => [wx, y + top * 0.55, wz], r: 0.75 * s, hit: shake });
-  // the stage wobbles it (t.wob); every new wobble, however it was started, shakes the snow off it
+  tapOr(S, t.g, h => own(h), null, { at: () => [wx, y + top * 0.55, wz], r: 0.75 * s, hit });
+  // every new wobble, however it was started (not the wind's), shakes the snow off it
   let was = 0;
   t.step = () => {
-    if (t.wob > was + 0.2) puff();
+    if (t.wob > 0.9 && t.wob > was + 0.2) puff();
     was = t.wob;
   };
   return t;
