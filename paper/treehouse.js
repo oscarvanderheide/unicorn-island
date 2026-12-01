@@ -53,7 +53,7 @@ export function treehouse(S, x, z) {
   const RUNGS = Math.round(DECK / .33); for (let i = 0; i < RUNGS; i++) add(m3(new THREE.BoxGeometry(.46, .04, .05), '#a97a4e'), 0, -DECK + .25 + i * (DECK - .35) / (RUNGS - 1), 0, ladder);
   S.solid({ x, z: z - .15, r: .62 });
   const [wx, wz] = S.at([x, z]), foot = [wx, wz + DD / 2 + .45], top = [wx - .2, wz + .45], onLadder = wz + DD / 2 + .14;   // (climbing she is just in front of the ladder, not behind it)
-  let mode = null, t = 0, climbs = 0, sway = 0, rides = 0, back = -1, h = 0, rung = 0;
+  let auto = 0, mode = null, t = 0, climbs = 0, sway = 0, rides = 0, back = -1, h = 0, rung = 0;
   /* the zipline: from a post at the deck's front right corner to the village's post (set-dorp.js gives where it stands) */
   const ZT = 5.6, uni = S.uni;
   let end = null, A = null, B = null, at = null;
@@ -94,27 +94,31 @@ export function treehouse(S, x, z) {
       if (uni && !uni.away) { uni.x = mx - 1.0; uni.z = mz + .2; uni.lift = Math.max(0, uni.lift * (1 - k)); }
       if (k >= 1) { mode = null; girl.lift = 0; girl.poseName = null; girl.view = 'front'; sfx.thud(); S.coins.reward('tokkel', girl.x, girl.y + 1.2, girl.z); girl.hopV = 2.4; S.confetti(girl.x, girl.y + .6, girl.z, ['#f4a6c4', '#f2c65c', '#9ed9cf'], 14, S.starGeo, 2.2); if (uni && !uni.away) { uni.lift = 0; uni.hopV = 3; } back = 0; toy.shot = null; S.stopPlay(); } return; }
     if (mode === 'ladder') {   // on the ladder, her back to us: up while she holds up, down while she holds down, still when she lets go; the camera low on the grass, looking up
-      const v = -(inp.y || 0) * 1.35, was = h; h = Math.max(0, Math.min(DECK, h + v * dt)); toy.shot = climbShot(); girl.view = 'back'; girl.x = foot[0]; girl.z = onLadder; girl.lift = h;
-      if (v) { rung += Math.abs(h - was); girl.poseName = Math.floor(rung / .3) % 2 ? 'up' : 'hold'; sway = .06; if (Math.floor(rung / .3) !== Math.floor((rung - Math.abs(h - was)) / .3)) sfx.click(); }
+      let v = -(inp.y || 0) * 1.35; const was = h;
+      // (tapped: she climbs up by herself, until held down or sideways)
+      if (auto) { if (v < 0 || inp.x) auto = 0; else v = 1.35; } h = Math.max(0, Math.min(DECK, h + v * dt)); toy.shot = climbShot(); girl.view = 'back'; girl.x = foot[0]; girl.z = onLadder; girl.lift = h;
+      if (v) { rung += Math.abs(h - was); girl.poseName = Math.floor(rung / .3) % 2 ? 'up' : 'hold'; sway = .03; if (Math.floor(rung / .3) !== Math.floor((rung - Math.abs(h - was)) / .3)) sfx.click(); }
       if (h <= 0 && v < 0 && t > .3) { mode = null; girl.lift = 0; girl.poseName = null; girl.view = 'front'; girl.z = foot[1]; S.stopPlay(); return; }   // at the foot, down again: off
-      if (h <= 0 && (inp.x || inp.act) && t > .3) { mode = null; girl.lift = 0; girl.poseName = null; girl.z = foot[1]; S.stopPlay(); return; }
-      if (h >= DECK) { mode = 'in'; t = 0; climbs++; sfx.hop(); toy.look = null; toy.shot = null; S.through('boomhut'); } return; }   // at the top: in through the hut's door, into the room up there (set-boomhut.js)
+      if (h <= 0 && !auto && (inp.x && !(inp.y < 0) || inp.act) && t > .3)   /* (a tap up the ladder, a little to one side, is up, not off) */ { mode = null; girl.lift = 0; girl.poseName = null; girl.z = foot[1]; S.stopPlay(); return; }
+      if (h >= DECK) { auto = 0; mode = 'in'; t = 0; climbs++; sfx.hop(); toy.look = null; toy.shot = null; S.through('boomhut'); } return; }   // at the top: in through the hut's door, into the room up there (set-boomhut.js)
     if (mode === 'in') { if (t > .22) { mode = null; S.stopPlay(); } }   // (held up there until the cut at .15 s has put her in the room; the camera already looks at her, so it cuts straight to the room's own shot)
   } };
   /** out of the room by its hatch: she is on the ladder at the top, and climbs down holding down */
-  const onTop = () => { mode = 'ladder'; h = DECK - .05; rung = 0; t = .3; toy.shot = climbShot(); toy.look = null; toy.rate = 1.6; S.play(toy); girl.view = 'back'; girl.x = foot[0]; girl.z = onLadder; girl.lift = h; };
+  const onTop = () => { auto = 0; mode = 'ladder'; h = DECK - .05; rung = 0; t = .3; toy.shot = climbShot(); toy.look = null; toy.rate = 1.6; S.play(toy); girl.view = 'back'; girl.x = foot[0]; girl.z = onLadder; girl.lift = h; };
   /** out of the room by its zipline door: at the deck's corner she takes hold of the bar, and away she goes */
   const onZip = () => { if (!A) { onTop(); return; } back = -1; barTo(.012); mode = 'grab'; t = 0; toy.shot = { ...ZIP, ly: DECK * .75 }; toy.rate = .9; toy.look = [top[0], top[1]]; S.play(toy); sfx.hop(); girl.x = top[0]; girl.z = top[1]; girl.lift = DECK + .04; };   // (the camera starts with her up on the deck, already wide: she is in the picture from the start)
   S.door('boomhut', [x - .3, z - .45, x - .05, z - .2], [x, z + DD / 2 + .45], [0, 1], false, onTop);   // (the doors' own spots are in the trunk, where she never walks: she only comes out of them)
   S.door('tokkel', [x + .05, z - .45, x + .3, z - .2], [x, z + DD / 2 + .45], [0, 1], false, onZip);
-  const begin = () => { if (S.playing() || mode) return; mode = 'ladder'; h = 0; rung = 0; t = 0; toy.shot = climbShot(); toy.look = null; toy.rate = 1.2; S.play(toy); girl.view = 'back'; sfx.hop(); };
-  const climb = () => { if (S.playing() || mode) return; S.walkThen(foot[0], foot[1], begin, 1.0); };
+  const begin = () => { if (S.playing() || mode) return; auto = 0; mode = 'ladder'; h = 0; rung = 0; t = 0; toy.shot = climbShot(); toy.look = null; toy.rate = 1.2; S.play(toy); girl.view = 'back'; sfx.hop(); };
+  // a tap on the ladder or the hut: she goes to its foot and climbs up by herself (Oscar, 2026-12-01: a tap used to leave her
+  // at the foot waiting for "up", and a second tap let go of it and walked her off). Already on it: up she goes from there
+  const climb = () => { if (mode === 'ladder') { auto = 1; return; } if (S.playing() || mode) return; S.walkThen(foot[0], foot[1], () => { begin(); if (mode === 'ladder') auto = 1; }, 1.0); };
   S.tap(bar, () => { if (!mode) climb(); }, 'zipline'); S.tap(ladder, climb, 'ladder'); S.tap(hut, climb);   // (from the grass, everything up there means: up the ladder)
-  return { toy, state: () => ({ mode, climbs, rides, h, back }), step({ dt, time }) {
+  return { toy, state: () => ({ mode, climbs, rides, h, back, auto }), step({ dt, time }) {
     if (!A && !end) lay();
     // walking into the foot of the ladder she takes hold of it, as a tap on it does
     if (!mode && !S.playing() && Math.hypot(girl.x - foot[0], girl.z - foot[1]) < .6) { const p = S.pushing(); if (p[1] < -.6) begin(); }
     if (back >= 0) { back += dt; const k = Math.min(1, back / 3.5); barTo(.987 - (.987 - .012) * k * k * (3 - 2 * k)); if (k >= 1) back = -1; }   // the bar slides back up by itself
-    sway = Math.max(0, sway - dt * .1); ladder.rotation.x = Math.sin(time * 4) * sway; flag.rotation.y = Math.sin(time * 2.2) * .35;
+    sway = Math.max(0, sway - dt * .1); ladder.rotation.x = Math.abs(Math.sin(time * 4)) * sway;   // (only ever swinging back, away from her: forward, its foot went through her) flag.rotation.y = Math.sin(time * 2.2) * .35;
   } };
 }
