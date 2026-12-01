@@ -3,7 +3,7 @@
 //   the windy hill   two steps of land in the north-west; on its top lies a kite. Run and it flies; up here the wind holds it
 //   the balloon      on its rope at the back, in the north-east (so it never stands between her and the camera): up she goes, and the camera goes back until the islands lie below
 //   the waterfall    in the east: a cliff, falling water, a pool crossed by five stepping stones that each sing a note
-//   dandelions       a tap (or walking through one) and the seeds drift off
+//   dandelions       paper clocks: a tap picks one, like any flower; walking through one and the seeds drift off
 //   the bakery       a cream house with a blue roof: a tap and she makes a cake of her own at its door (bakeui.js)
 // Shapes are cut by hand; real ground, real trees and flowers; nothing here is a grey stand-in.
 import { wanderer } from './candy.js';
@@ -484,10 +484,14 @@ export default {
         step({ dt }) {
           if (bare > 0) {
             bare -= dt;
-            if (bare <= 0) flora.cell(c, 0);
+            if (bare <= 0) {
+              flora.cell(c, 0);
+              c.pick = true;
+            }
           } else if (!c.gone && S.girl.walking && Math.hypot(S.girl.x - wx, S.girl.z - wz) < 0.3) {
             bare = 28 + (i % 7) * 3;
             flora.cell(c, 1);
+            c.pick = false; // (a bare stalk is not picked: she would hold a clock)
             flora.blow();
             S.sfx.flutter();
             S.confetti(wx, H_GRASS + c.H * 0.8, wz, ['#fbf7ee', '#f6efe2', '#fffdf8'], 14, undefined, 1.1, true);

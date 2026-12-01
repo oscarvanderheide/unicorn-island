@@ -137,7 +137,11 @@ export function bouquet(S) {
       if (hair) {
         const t = S.head(),
           [ox, oz] = turn(hair.g, 0.03);
-        hair.g.position.set(t.x - origin[0] + girl.face * 0.13 + ox, t.y - 0.1 - hair.g.userData.h, t.z - origin[1] + oz);
+        hair.g.position.set(
+          t.x - origin[0] + girl.face * 0.13 + ox,
+          t.y - 0.1 - hair.g.userData.h,
+          t.z - origin[1] + oz
+        );
         hair.g.rotation.z = -girl.face * 0.3;
       }
     }

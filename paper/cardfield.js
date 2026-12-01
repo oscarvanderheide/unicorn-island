@@ -172,7 +172,8 @@ export function cardField(S, kinds, bunch = null) {
       };
       if (B() && cards.some(c => c.pick))
         S.tap(mesh, hit => {
-          const c = hit && hit.card;
+          // (no hit: a finger that just missed, or the controller's ✕: the flower nearest her, if one is close)
+          const c = hit ? hit.card : nearHer();
           if (!c || c.gone || S.playing()) return;
           S.walkBeside(
             c.x + origin[0],
@@ -233,6 +234,18 @@ export function cardField(S, kinds, bunch = null) {
         }
       if (S.root.visible) lay(tick || 0);
     }
+  };
+  const nearHer = () => {
+    let best = null,
+      bd = 1.2;
+    for (const c of cards) {
+      const d = Math.hypot(c.x + origin[0] - S.girl.x, c.z + origin[1] - S.girl.z);
+      if (c.pick && !c.gone && d < bd) {
+        bd = d;
+        best = c;
+      }
+    }
+    return best;
   };
   let sheetCells = new Map(); // (the drawings' places on the sheet, for cell())
   // every card turned to the camera (as a figure turns: a little less than all the way), its top moving in the air
