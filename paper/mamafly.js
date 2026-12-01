@@ -1,7 +1,7 @@
 // Why wings (Oscar, 2026-11-30: "the mama flying by and us following her to the castle where she lands on top of the tower and
 // then going back to the baby unicorn who then wants to fly is nice"). On the risen candy island her baby leads her to the cake
-// and up it; on its top she eats the big strawberry, and when it is all gone (2026-12-01, Oscar: "after we ate it, the movie
-// with mama unicorn should start"):
+// and up it; the first time she stands on its top (2026-12-01, Oscar: "when we go up the first time there should be the movie
+// with mama unicorn"; before that it waited for the big strawberry up there to be eaten, which is gone now):
 //   the sky     a chime; the camera behind them, looking out towards the castle far off
 //   mama        the big unicorn comes gliding in from behind, high over their heads, wings beating, and on out over the sea;
 //               the camera goes with her all the way, and she lands on top of the castle's tower, looks back, and whinnies
@@ -88,7 +88,8 @@ export function mamaFlies(S, onIsland, hill = null) {
     step() {}
   };
   let lead = null,
-    calm = 0;
+    calm = 0,
+    onTopT = 0;
   let t = -1,
     path = null,
     dir = [0, -1],
@@ -137,7 +138,7 @@ export function mamaFlies(S, onIsland, hill = null) {
   const start = () => {
     t = 0;
     sfx.chime();
-    if (hill) hill.hold(true); // (the strawberry stays eaten while the film plays)
+    if (hill) hill.hold(true); // (the slide and the top's candles away while the film plays)
     {
       const u = S.uni;
       if (hill && u && !u.away && Math.hypot(u.x - girl.x, u.z - girl.z) > 2) {
@@ -208,6 +209,17 @@ export function mamaFlies(S, onIsland, hill = null) {
       calm = 0;
       return;
     }
+    // the first time she stands on the cake's top (led up or gone up by herself): the film. A moment to arrive first
+    if (hill.onTop(girl.x, girl.z) && !S.playing()) {
+      onTopT += dt;
+      if ((onTopT > 0.6 && !girl.walking) || onTopT > 2) {
+        onTopT = 0;
+        u.strolling = false;
+        lead = null;
+        start();
+        return;
+      }
+    } else onTopT = 0;
     if (!lead) {
       calm = !S.playing() && onIsland(girl.x, girl.z) ? calm + dt : 0;
       if (calm > 1.6) lead = { phase: 'sniff', t: 0, route: [], wait: 0, onStair: -1 };
@@ -252,8 +264,7 @@ export function mamaFlies(S, onIsland, hill = null) {
       return;
     }
     if (lead.phase === 'top') {
-      // up there she looks at the big strawberry, hops and calls, and it sparkles: eat it! (mine: the girls cannot read, so
-      // the strawberry has to ask for itself). Eaten up, mama comes (hill.onEaten, below)
+      // up there she waits for her girl, looking down at her, hopping and calling (the film starts once the girl is up too)
       u.strolling = false;
       // (down off the top without her, the slide: up again)
       if (!hill.onTop(u.x, u.z)) {
@@ -262,19 +273,12 @@ export function mamaFlies(S, onIsland, hill = null) {
         lead.route = [];
         return;
       }
-      const b = hill.berry();
-      u.face = Math.sign(b[0] - u.x) || 1;
+      u.face = Math.sign(girl.x - u.x) || 1;
       lead.wait -= dt;
       if (lead.wait <= 0) {
         lead.wait = 2.2;
         u.hopV = 1.6;
         if (Math.random() < 0.6) sfx.neigh();
-        if (hill.eaten() < 3)
-          S.confetti(b[0], b[1] + 0.15, b[2] + 0.1, ['#fff3c4', '#f2c65c', '#fbf5ea'], 6, S.starGeo, 0.9);
-      }
-      if (hill.eaten() > 2 && hill.onTop(girl.x, girl.z) && !girl.walking) {
-        lead = null;
-        start();
       }
       return;
     }
@@ -320,24 +324,6 @@ export function mamaFlies(S, onIsland, hill = null) {
     u.strolling = true;
     if (Math.abs(dx) > 0.03) u.face = Math.sign(dx);
   };
-  // the strawberry on the cake eaten up: mama comes (whether her baby led her up or she went up by herself)
-  if (hill)
-    hill.onEaten = () => {
-      const u = S.uni;
-      if (
-        t < 0 &&
-        !S.gear.sawMama &&
-        S.gear.island &&
-        S.where() === 'regenboog' &&
-        u &&
-        !u.away &&
-        S.quest.stage === 'baby'
-      ) {
-        if (lead) u.strolling = false;
-        lead = null;
-        start();
-      }
-    };
   return {
     state: () => ({
       film: t >= 0,

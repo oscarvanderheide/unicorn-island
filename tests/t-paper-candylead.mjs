@@ -18,8 +18,8 @@ export default async function (t) {
   ok((await t.ev(`__p.toy('mamavlucht')`)).lead === 'top' || (await t.ev(`__p.toy('mamavlucht')`)).film, 'the baby waits on the top');
   const S2 = await t.ev('__p.hillSteps()'); for (const p of S2.slice(-4)) { await t.ev(`__p.walkTo(${p[0]}, ${p[1]})`); await t.sleep(900); }
   const top = await t.ev('__p.hillTop()'); await t.ev(`__p.walkTo(${top[0]}, ${top[2]})`);
-  await t.sleep(1200); for (let b = 0; b < 3; b++) { await t.ev(`__p.tap('aardbei')`); await t.sleep(b === 2 ? 3800 : 3000); } 
-  ok(await until(`__p.toy('mamavlucht').film`, 10), 'on the top, the strawberry eaten up: the film'); await shot('f0');
+  await t.sleep(1200); 
+  ok(await until(`__p.toy('mamavlucht').film`, 10), 'on the top: the film'); await shot('f0');
   for (const a of [3, 7, 11.5, 15, 19, 22.6, 26, 31, 36]) { await until(`__p.toy('mamavlucht').t >= ${a} || !__p.toy('mamavlucht').film`, 30); await shot('f' + a); }
   ok(await until(`__p.gear().sawMama`, 10), 'seen');
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
