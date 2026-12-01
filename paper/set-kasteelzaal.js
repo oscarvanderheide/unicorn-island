@@ -23,7 +23,23 @@
 //                away over the sleepy hall (Oscar: "i dont like how right now there appear like red beds all of a sudden and
 //                the fallping asleep is looking wierd ... we could even play with camera")
 //   out          walking down off the front of the hall, over the mat
-import { THREE, paper, slab, card, PAPER } from './kit.js';
+import { THREE, paper, slab, card, blob, circlePts, PAPER } from './kit.js';
+import { standCard } from './cardfield.js';
+import { E, P as P2, piece, ink } from './cut.js';
+
+/** one piece of card of one paper all round (its cut edge too), too small to cast a shadow: one draw, not three */
+const oneCard = m => {
+  m.geometry.clearGroups();
+  m.material = Array.isArray(m.material) ? m.material[0] : m.material;
+  m.castShadow = false;
+  return m;
+};
+/** a geometry with a crisp edge between every two faces (folded card, not a smooth round thing) */
+const facet = geo => {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  g.computeVertexNormals();
+  return g;
+};
 import { roomShell, roomShot } from './rooms.js';
 import { cutout, FIGS } from './figures.js';
 import { ANIMALS2 } from './animals2.js';
@@ -173,18 +189,26 @@ export default {
       1.4,
       -D / 2 - 0.6
     ); // (behind the door: the warm gold of the treasure room)
-    for (const [x, y, r] of [
-      [-0.35, 0.25, 0.35],
-      [0.3, 0.18, 0.28],
-      [0, 0.1, 0.45]
-    ]) {
-      const h = new THREE.Mesh(
-        new THREE.ConeGeometry(r, r * 0.9, 14),
-        new THREE.MeshStandardMaterial({ color: '#f2c65c', emissive: '#c98f1e', emissiveIntensity: 0.5 })
-      );
-      h.position.set(x, y + r * 0.2, -D / 2 - 0.45);
-      root.add(h);
-    }
+    // (heaps of gold as in the treasure room: stepped layers of gold card)
+    const heapGold = new THREE.MeshStandardMaterial({ color: '#f2c65c', emissive: '#c98f1e', emissiveIntensity: 0.5 });
+    for (const [x, y, r, hi] of [
+      [-0.35, 0.25, 0.35, 0],
+      [0.3, 0.18, 0.28, 1],
+      [0, 0.1, 0.45, 2]
+    ])
+      for (let k = 0; k < 3; k++) {
+        const f = 1 - k * 0.3,
+          h = r * 0.9;
+        root.add(
+          slab(
+            blob(x, -D / 2 - 0.45, r * f, r * 0.6 * f, 1180 + hi * 10 + k, 22, 0.1),
+            y - r * 0.25 + ((k + 1) * h) / 3,
+            h / 3,
+            heapGold,
+            heapGold
+          )
+        );
+      }
     const leaves = [-1, 1].map(s => {
       const g = new THREE.Group();
       g.position.set(s * 0.7, 0, -D / 2 + 0.1);
@@ -217,8 +241,8 @@ export default {
         p.position.z = 0.04;
         g.add(p);
       }
-      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), P('#fbf5ea'));
-      knob.position.set(-s * 0.58, 1.2, 0.07);
+      const knob = oneCard(card(circlePts(0.05, 1190 + s, 10), 0.03, P('#fbf5ea')));
+      knob.position.set(-s * 0.58, 1.2, 0.06);
       g.add(knob);
       return { g, s };
     });
@@ -260,7 +284,7 @@ export default {
       add(box(0.96, 0.1, 0.76, GOLD), 0, 0.73, 0);
       for (const s2 of [-1, 1]) {
         add(box(0.12, 0.35, 0.7, GOLD), s2 * 0.48, 0.9, 0);
-        add(new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), P('#f2c65c')), s2 * 0.48, 1.1, 0.3);
+        add(oneCard(card(circlePts(0.08, 1192 + s2, 12), 0.04, P('#f2c65c'))), s2 * 0.48, 1.1, 0.33);
       }
       add(
         card(
@@ -550,7 +574,11 @@ export default {
     const [knight, jester, lady] = folk;
     // the jester's three balls, and the lady's heart
     const balls = ['#f2c65c', '#bba6ea', '#9ed9cf'].map(c => {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), P(c));
+      // (round cards of paper, a lighter dot of shine on each)
+      const m = oneCard(card(circlePts(0.085, 1200, 14), 0.02, P(c)));
+      const shine = oneCard(card(circlePts(0.028, 1201, 8), 0.01, P('#fbf5ea')));
+      shine.position.set(-0.03, 0.03, 0.012);
+      m.add(shine);
       m.visible = false;
       m.userData.live = true;
       m.castShadow = true;
@@ -781,20 +809,44 @@ export default {
           table.add(l);
         }
     }
-    for (const [r, h, y, c] of [
-      [0.4, 0.22, 0.93, '#f8dde4'],
-      [0.3, 0.2, 1.14, '#fbf5ea'],
-      [0.2, 0.18, 1.33, '#f4a6c4']
-    ]) {
-      const l = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 18), P(c));
-      l.position.set(2.2, y, 0);
-      l.castShadow = true;
-      table.add(l);
-    }
+    // the cake: cut from paper (Oscar, 2026-12-01: "make everything but the world itself paper style"), three tiers with
+    // icing and a cherry on a card standing on the table
     {
-      const ch = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), P('#e8505b'));
-      ch.position.set(2.2, 1.48, 0);
-      table.add(ch);
+      const cake = standCard(
+        {
+          w: 118,
+          h: 100,
+          draw(g) {
+            for (const [x0, x1, y0, y1, c] of [
+              [9, 109, 68, 96, '#f8dde4'],
+              [21, 97, 44, 68, '#fbf5ea'],
+              [34, 84, 22, 44, '#f4a6c4']
+            ]) {
+              piece(
+                g,
+                c,
+                P2([
+                  [x0, y1],
+                  [x1, y1],
+                  [x1, y0],
+                  [x0, y0]
+                ]),
+                0.7
+              );
+              const n = Math.round((x1 - x0) / 10);
+              for (let i = 0; i < n; i++) {
+                const cx = x0 + ((i + 0.5) * (x1 - x0)) / n;
+                ink(g, c === '#fbf5ea' ? '#f4a6c4' : '#fbf5ea', E(cx, y0 + 3, (x1 - x0) / n / 2, 4 + (i % 2) * 2));
+              }
+            }
+            piece(g, '#e8505b', E(59, 14, 8, 8), 0.7);
+            ink(g, 'rgba(255,255,255,.5)', E(56, 11, 2.5, 2));
+          }
+        },
+        0.8
+      );
+      cake.position.set(2.2, 0.82, 0.05);
+      table.add(cake);
     }
     const tableWalls = [S.wall(-2.2, TZ, 0, 0.5), S.wall(2.2, TZ, 0, 0.5)]; // (no walls until the tables are there)
     const FOOD = [
@@ -905,15 +957,24 @@ export default {
       const b = box(0.55, 0.35, 0.45, '#9a6e47');
       b.position.y = 0.55;
       gram.add(b);
-      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.38, 10), P('#7a5a3e'));
+      // (folded card: a six-sided foot, a six-sided horn, a round card record that spins)
+      const leg = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.12, 0.18, 0.38, 6)), P('#7a5a3e'));
       leg.position.y = 0.19;
       gram.add(leg);
-      const horn = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.7, 16, 1, true), P(GOLD, { side: THREE.DoubleSide }));
+      const horn = new THREE.Mesh(
+        facet(new THREE.ConeGeometry(0.32, 0.7, 6, 1, true)),
+        P(GOLD, { side: THREE.DoubleSide })
+      );
       horn.position.set(0.15, 1.05, -0.05);
       horn.rotation.z = -0.9;
       horn.castShadow = true;
       gram.add(horn);
-      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.02, 18), P('#33262E'));
+      const disc = oneCard(card(circlePts(0.2, 1210, 24), 0.02, P('#33262E')));
+      disc.geometry.rotateX(-Math.PI / 2);
+      const label = oneCard(card(circlePts(0.07, 1211, 12), 0.01, P('#e98f8f')));
+      label.geometry.rotateX(-Math.PI / 2);
+      label.position.set(0.02, 0.012, 0);
+      disc.add(label);
       disc.position.y = 0.74;
       disc.userData.live = true;
       gram.add(disc);
@@ -1010,20 +1071,34 @@ export default {
       roughness: 0.8
     });
     {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.04, 6, 24), P(GOLD));
-      ring.rotation.x = Math.PI / 2;
-      ch.add(ring);
+      // (a flat ring of gold card with twelve sides, flames cut from card that glow)
+      const gon = (r, n = 12) =>
+        [...Array(n)].map((_, i) => [Math.cos((i / n) * Math.PI * 2) * r, Math.sin((i / n) * Math.PI * 2) * r]);
+      ch.add(slab(gon(0.76), 0.03, 0.06, P(GOLD), P(GOLD2), [gon(0.64).reverse()]));
       const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 4), P(GOLD2));
       chain.position.y = 0.5;
       ch.add(chain);
       for (let i = 0; i < 10; i++) {
         const a = (i / 10) * Math.PI * 2,
-          c = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 6), P('#fbf5ea'));
+          c = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 6)), P('#fbf5ea'));
         c.position.set(Math.cos(a) * 0.7, 0.1, Math.sin(a) * 0.7);
         ch.add(c);
-        const f = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 5), flame);
-        f.scale.y = 1.6;
-        f.position.set(Math.cos(a) * 0.7, 0.22, Math.sin(a) * 0.7);
+        const f = oneCard(
+          card(
+            [
+              [0, 0.11],
+              [0.026, 0.05],
+              [0.034, 0.02],
+              [0.02, 0],
+              [-0.02, 0],
+              [-0.034, 0.02],
+              [-0.026, 0.05]
+            ],
+            0.01,
+            flame
+          )
+        );
+        f.position.set(Math.cos(a) * 0.7, 0.18, Math.sin(a) * 0.7);
         ch.add(f);
       }
     }

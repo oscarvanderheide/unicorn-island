@@ -119,10 +119,20 @@ export default {
     put(new THREE.Mesh(new THREE.PlaneGeometry(40, 40), P('#2e2635')), 0, 10, -RW - 1.2);
     const WALL_H = TOP + 2.2;
     {
-      const wall = new THREE.Mesh(
-        new THREE.CylinderGeometry(RW + 0.08, RW + 0.08, WALL_H, 48, 1, true, Math.PI / 2 - 0.3, Math.PI + 0.6),
-        paper('#d7cfdc', { side: THREE.DoubleSide })
-      );
+      // (folded card, Oscar, 2026-12-01: "make everything but the world itself paper style": thirteen flat panels, one
+      // straight behind the door at the top; their middles stay out past RW, where the stones, windows and doors hang)
+      const wallGeo = new THREE.CylinderGeometry(
+        RW + 0.08,
+        RW + 0.08,
+        WALL_H,
+        13,
+        1,
+        true,
+        Math.PI / 2 - 0.3,
+        Math.PI + 0.6
+      ).toNonIndexed();
+      wallGeo.computeVertexNormals();
+      const wall = new THREE.Mesh(wallGeo, paper('#d7cfdc', { side: THREE.DoubleSide }));
       wall.position.y = WALL_H / 2;
       wall.receiveShadow = true;
       root.add(wall);
@@ -241,11 +251,12 @@ export default {
       [...Array(40)].map((_, i) => pol(RL, (i / 40) * Math.PI * 2))
     );
     {
-      const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.78, 0.32, 24), P('#bdb6c9'));
-      rim.position.y = 0.16;
-      rim.castShadow = rim.receiveShadow = true;
+      // (a twelve-sided ring of card round the water)
+      const gon = (r, n = 12) =>
+        [...Array(n)].map((_, i) => [Math.cos((i / n) * Math.PI * 2) * r, Math.sin((i / n) * Math.PI * 2) * r]);
+      const rim = slab(gon(0.78), 0.32, 0.32, P('#bdb6c9'), P('#aaa2b8'), [gon(0.62).reverse()]);
       root.add(rim);
-      const water = new THREE.Mesh(new THREE.CircleGeometry(0.62, 24), P('#8fc3e0'));
+      const water = new THREE.Mesh(new THREE.CircleGeometry(0.63, 12), P('#8fc3e0'));
       water.rotation.x = -Math.PI / 2;
       water.position.y = 0.3;
       root.add(water);
@@ -391,9 +402,27 @@ export default {
         y = k * TURN + 1.45;
       const st = box(0.06, 0.3, 0.06, '#7a5a3e');
       put(st, x, y, z);
-      const f = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), flame);
+      // (a flame cut from card that glows; it flickers by stretching)
+      const f = card(
+        [
+          [0, 0.14],
+          [0.045, 0.07],
+          [0.06, 0.03],
+          [0.035, 0],
+          [-0.035, 0],
+          [-0.06, 0.03],
+          [-0.045, 0.07]
+        ],
+        0.012,
+        flame
+      );
+      // (one draw: the flame's cut edge glows as its face does)
+      f.geometry.clearGroups();
+      f.material = flame;
+      f.castShadow = false;
       f.scale.y = 1.6;
-      put(f, x, y + 0.24, z);
+      f.rotation.y = facing(a);
+      put(f, x, y + 0.14, z);
       f.userData.live = true;
       flames.push(f);
     }

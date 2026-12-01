@@ -361,14 +361,65 @@ export default {
     const CX = -0.4,
       CZ = -1.35;
     {
-      const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.26, 0.7, 14), P('#e8d5b0'));
+      // (folded card: a six-sided pillar, a cushion with bevelled edges)
+      const pilGeo = new THREE.CylinderGeometry(0.23, 0.27, 0.7, 6).toNonIndexed();
+      pilGeo.computeVertexNormals();
+      const pil = new THREE.Mesh(pilGeo, P('#e8d5b0'));
       pil.position.set(CX, 0.35, CZ);
       pil.castShadow = true;
       root.add(pil);
-      const cush = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 8), P('#c9433f'));
-      cush.scale.set(1.2, 0.4, 1);
-      cush.position.set(CX, 0.78, CZ);
+      const R2 = 0.06,
+        cush = slab(
+          [
+            [-0.29 + R2, -0.24],
+            [0.29 - R2, -0.24],
+            [0.29, -0.24 + R2],
+            [0.29, 0.24 - R2],
+            [0.29 - R2, 0.24],
+            [-0.29 + R2, 0.24],
+            [-0.29, 0.24 - R2],
+            [-0.29, -0.24 + R2]
+          ],
+          0.12,
+          0.12,
+          P('#c9433f'),
+          P('#a8332f')
+        );
+      cush.position.set(CX, 0.72, CZ);
       root.add(cush);
+      const top = slab(
+        [
+          [-0.22, -0.17],
+          [0.22, -0.17],
+          [0.22, 0.17],
+          [-0.22, 0.17]
+        ],
+        0.035,
+        0.035,
+        P('#d9544f'),
+        P('#c9433f')
+      );
+      top.position.set(CX, 0.84, CZ);
+      root.add(top);
+      for (const [dx, dz] of [
+        [-0.29, -0.24],
+        [0.29, -0.24],
+        [0.29, 0.24],
+        [-0.29, 0.24]
+      ]) {
+        const tassel = card(
+          [
+            [-0.025, 0],
+            [0.025, 0],
+            [0.012, 0.07],
+            [-0.012, 0.07]
+          ],
+          0.01,
+          P('#f2c65c')
+        );
+        tassel.position.set(CX + dx * 0.92, 0.64, CZ + dz * 0.92);
+        root.add(tassel);
+      }
     }
     S.solid({ x: CX, z: CZ, r: 0.32 });
     const crown = new THREE.Group();
