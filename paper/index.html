@@ -54,19 +54,42 @@ body.cinema .btn,body.cinema #coins{opacity:0;pointer-events:none}
 #sky.nudge{animation:skynudge 1.5s ease-in-out infinite}   /* (it asks to be pressed: it swells, wiggles and sends out a warm ring, over and over) */
 @keyframes skynudge{0%,100%{transform:scale(1);box-shadow:0 2px 0 #b9a888,0 0 0 0 rgba(255,200,90,.9)}20%{transform:scale(1.28) rotate(-14deg)}35%{transform:scale(1.28) rotate(14deg)}50%{transform:scale(1.2) rotate(-6deg)}65%{transform:scale(1.1);box-shadow:0 2px 0 #b9a888,0 0 0 22px rgba(255,200,90,0)}}
 .flycoin{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;z-index:5;transition:left .7s cubic-bezier(.4,0,.6,1),top .7s cubic-bezier(.3,-.4,.6,1),transform .7s}   /* (an svg does not hide by the hidden attribute alone: the moon hung under the sun) */
-/* the paper theatre curtains the game opens behind (curtain.js draws them) */
-#curtain{position:fixed;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}
+/* the sheet the sisters walk on while the game loads (loader.js cuts them out; hideLoader takes it away) */
+#loader{position:fixed;inset:0;z-index:30;overflow:hidden;background-color:#cfe4ea;pointer-events:none;transition:opacity .55s ease,transform .55s ease}
+#loader.gone{opacity:0;transform:scale(1.05)}
+#loader>*{position:absolute;will-change:transform}
+#loader>*{opacity:0;transition:opacity .35s}
+#loader.drawn>*{opacity:1}
+.ld-sun{animation:ldsun 40s linear infinite}
+@keyframes ldsun{to{transform:rotate(360deg)}}
+.ld-cloud{left:0;width:100%;animation:ldcloud linear infinite}
+.ld-cloud canvas{display:block;transform:translateX(-160px)}
+@keyframes ldcloud{from{transform:translateX(100vw)}to{transform:translateX(-10vw)}}
+.ld-hill{left:0;animation:ldhill 7s linear infinite}
+@keyframes ldhill{to{transform:translateX(var(--tile))}}
+.ld-walker{overflow:hidden}
+.ld-walker canvas{display:block;animation:ldwalk 1.1s steps(12) infinite}
+@keyframes ldwalk{to{transform:translateX(-100%)}}
 </style>
 <canvas id="c"></canvas>
-<canvas id="curtain"></canvas>
+<div id="loader"></div>
 <script>
 // ?dev&load=...: a report's link (devbar.js) carries a save; it becomes the dev save before the game reads it
 (() => { const q = new URLSearchParams(location.search), l = q.get('load'); if (!l) return;
   try { const s = decodeURIComponent(escape(atob(l.replace(/-/g, '+').replace(/_/g, '/')))); JSON.parse(s); localStorage.setItem('eh-paper-save-test', s); } catch (e) { }
   q.delete('load'); q.delete('test'); q.set('dev', ''); history.replaceState(null, '', location.pathname + '?' + q.toString().replace(/=(&|$)/g, '$1')); })();
 </script>
-<script>if (/[?&](set|test|dev)\b/.test(location.search)) document.getElementById('curtain').remove();   // (only when the game itself starts: never for a test or a set opened on its own)</script>
-<script src="./curtain.js"></script>
+<script>
+// the loading sheet: only when the game itself starts, never for a test or a set opened on its own
+if (/[?&](set|test|dev)\b/.test(location.search)) document.getElementById('loader').remove();
+// paper.js has built the world: wait for two frames of it, then the sheet fades away
+window.hideLoader = () => {
+  const l = document.getElementById('loader');
+  if (!l || l.classList.contains('gone')) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => { l.classList.add('gone'); setTimeout(() => l.remove(), 700); }));
+};
+</script>
+<script type="module" async src="./loader.js"></script>
 <button class="btn" id="who" aria-label="Anna of Fenna"></button>
 <button class="btn" id="saves" aria-label="de drie spellen"><svg viewBox="0 0 32 32"><rect x="4" y="9" width="11" height="15" rx="2.5" fill="#f4a6c4" stroke="#b9708c" stroke-width="1.4" transform="rotate(-10 9 16)"/><rect x="10.5" y="7" width="11" height="15" rx="2.5" fill="#f2c65c" stroke="#b9913a" stroke-width="1.4"/><rect x="17" y="9" width="11" height="15" rx="2.5" fill="#8fd0c8" stroke="#4f9a92" stroke-width="1.4" transform="rotate(10 22 16)"/></svg></button>
 <button class="btn bottom" id="ride" aria-label="op de eenhoorn" hidden></button>
@@ -76,6 +99,6 @@ body.cinema .btn,body.cinema #coins{opacity:0;pointer-events:none}
   <svg id="moon" viewBox="0 0 32 32" hidden><path d="M21 4a12 12 0 1 0 7 17A10 10 0 0 1 21 4z" fill="#f0d98a" stroke="#c9a84e" stroke-width="1.6"/></svg>
 </button>
 <script type="module" src="./paper.js"></script>
-<script type="module">window.openCurtain?.();   // (after paper.js has built the world)</script>
+<script type="module">window.hideLoader?.();   // (after paper.js has built the world)</script>
 <script type="module" src="./music.js"></script>
 <script type="module" src="./devbar.js"></script>
