@@ -21,10 +21,15 @@ shot, `hideTreesInFront` in paper.js, which the oak already used). So the trees 
 The one exception is the oak: its camera stands low on the grass, and the spot where it stands is kept open.
 
 **Landmarks:** the old silver beech with its signpost in the middle, the cave's rock (north), the big oak with the
-treehouse (east), the witch's lilac house (west), the log cabin (south-west, near the shore). The witch's house, the
-cabin and the cave each have their own part of the wood (Oscar: "the witch house, wood cabin and cave are like too
-close"). They are 14 (witch to cabin), 18 (cabin to cave) and 19 (witch to cave) steps apart, with trees all the way
-between them; before they were 6.6 and 13 apart, nearly in a row.
+treehouse (east), the witch's lilac house (west), the log cabin (deep in the east wood). The witch's house, the cabin
+and the cave each have their own part of the wood (Oscar: "the witch house, wood cabin and cave are like too close").
+They are 34 (witch to cabin), 16 (cabin to cave) and 19 (witch to cave) steps apart, with trees all the way between
+them; before they were 6.6 and 13 apart, nearly in a row.
+
+**No building between the camera and her:** a tree in front of her is taken away, a house is not. So every building
+stands with nothing she walks to north of it: the cabin north of the east trail with its door onto its own side trail
+(in the south-west it stood between the camera and the west trail), the witch's house at the west trail's end, the rock
+at the back, the oak at the east end.
 
 **Trails** (trodden earth with a rim of moss; every one goes from somewhere to somewhere)
 
@@ -34,8 +39,7 @@ between them; before they were 6.6 and 13 apart, nearly in a row.
 - **West:** the beech → west through the wood → the witch's garden.
 - **The boars:** the boar piglets' own trail, north out of the west trail into the deep wood, a dead end where they root.
 - **The bluebells:** a little trail south-west out of the west trail, a dead end in a glade of bluebells (and a butterfly).
-- **The cabin:** the beech → south-west, winding down through the wood and round to the cabin's door, which faces the
-  camera.
+- **The cabin:** a short trail north out of the east trail, up to the cabin's door.
 - **East:** the beech → east past the fawn's clearing → the glade under the oak. From there a little trail goes on to
   the harpist, tucked away by the shore.
 - **The fairy ring:** a little trail east out of the main trail, a dead end at a ring of toadstools in the wood.
@@ -55,16 +59,26 @@ The pines get smaller towards the south shore, the camera's side.
 or within 0.6 of one, not in a clearing, not on a bank's edge, not in front of a door, not on the bridge's landing, not
 on the spots the tests stand her on. That makes about 190 pines.
 
-- **Cost:** on the forest itself a loose tree is a draw of its own. The forest from the bridge's start draws 490 times
-  (before: 324; the village from her door: 410, the same as before, because there the forest's trees are glued).
-- **If that is too heavy on the phone:** let the far loose trees of the set she stands on be glued too, in pieces by
-  area (a change in paper.js's `standOn`/`glueTrees`, not done).
+- **Two kinds of pine, for the phone.**
+  - Only a pine standing just south of a spot where she walks or stands is a tree of its own: within 3.8 south of a
+    trail's or a clearing's outline and 1.2 to either side. That is about 85 of them; a shot takes one away while it
+    stands in front of her, and a tap shakes it.
+  - All the others (about 105) are plain cards in one piece (`deepWood`, cardfield.js, one draw). They never stand
+    between the camera and her.
+- **Draw calls** (`__p.stats()`):
+
+  | Where                     | Before the wood (main) | All pines loose | Now |
+  | ------------------------- | ---------------------- | --------------- | --- |
+  | Start                     | 338                    | 490             | 368 |
+  | Crossing                  | 323                    | about 360       | 336 |
+  | Picnic                    | 308                    | about 330       | 310 |
+  | The village from her door | 406                    | 394–410         | 394 |
 
 **Floor:** fern beds and leaf carpets among the trunks, fairy rings in the shade, bluebells in their own glade, by the
 fairy ring and on the picnic's back rim. None stand in front of the witch.
 
 **What stayed:** every toy, place name, camera, coin and test spot. They moved only with what they belong to: the beech's
-places and camera, the cabin and its squirrel, the picnic, the boars' place.
+places and camera, the cabin and its squirrel (now in the east wood), the picnic, the boars' place.
 
 ## What is where (set coordinates)
 
@@ -74,7 +88,7 @@ places and camera, the cabin and its squirrel, the picnic, the boars' place.
 | Jetty of round logs                        | (-17.7, 10.2) in a notch        | the boat; play `boat`                                                                       |
 | The old beech, ring, signpost, four bushes | (-0.5, 0.8)                     | hide and seek; places `crossing`, `clearing`; camera `kruispunt`; story `crossing`          |
 | The cave's rock and its mouth              | (3.1, -7.9)                     | door to the egg's cave; the owl; camera `grot`; place `grot`; play `egg`; `t-paper-owlwalk` |
-| The log cabin                              | (-6.0, 7.6)                     | the workshop; place `atelier`; play `cabin`                                                 |
+| The log cabin                              | (18.6, -5.4)                    | the workshop; place `atelier`; play `cabin`                                                 |
 | The witch's house and pot                  | (-15.6, -3.2)                   | potion, wings; place `witch`                                                                |
 | The hedgehog's nook                        | (-16.8, 2.6)                    | place `nook`; play `animals`                                                                |
 | The boar piglets                           | (-10.4, -6.6)                   | the red mushroom; place `zwijn`                                                             |
