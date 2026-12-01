@@ -97,4 +97,21 @@ south-east corner. None in a line, none at the rock.
 - The trampoline may go to the green by the balloon: "no problem its just for entertainment".
 - The bakery becomes a farmhouse (with the cake game at its door): "farmhouse is fine".
 
-**Next:** draw the layout on the map, rebuild once the paper conversions of the 3D props are done.
+## The layout (drawn 2026-12-01, for Oscar to scribble on)
+
+![the meadow's new layout](wei-layout.jpg)
+
+Drawn by `tests/islands/wei-layout.py` (coordinates are the world's, as on the map). In short:
+- The lane runs from the village bridge through the crossing, past the farmyard and the green, and ends at the pool.
+  From there it goes round the pool's south bank to the mountain's steps. The singing stones are the other way, and
+  three more stones join them to the steps.
+- The north quilt: three strips at the hill's foot on a 0.25 rise. The farm's wheat goes beside the farmhouse, with the
+  bales there. The south quilt: three strips on a 0.2 rise. The fenced sheep pasture is in the south-west, with no field
+  under it.
+- The green between the halves holds the balloon (north) and the trampoline (south-west).
+- Cows drink at the pool. The painter stands on the west bank, facing the fall.
+- The east half is left open for the giant and its own dandelions.
+- Trees go in groves: the hill's back, behind the farmhouse, the south-west and south-east corners.
+- Gone: the tree and the bale against the mountain, and the three fields in the east half.
+
+**Next:** Oscar's scribbles, if any; then the rebuild, once the paper conversions of the 3D props are done.
