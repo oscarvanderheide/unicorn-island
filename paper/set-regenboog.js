@@ -32,7 +32,9 @@ import { gummyBear } from './gummy.js';
 import { gumballs } from './gumball.js';
 import { mamaFlies } from './mamafly.js';
 import { macaronHill } from './macarons.js';
-import { findSpots, inOval, plantAt, cottonTree, pompom, sprinkle } from './flora.js';
+import { findSpots, inOval, plantAt, sprinkle } from './flora.js';
+import { cardField } from './cardfield.js';
+import { POMPOM, FLOSS } from './flowercards.js';
 
 const H_GRASS = 0,
   DECK = -0.12,
@@ -210,7 +212,9 @@ export default {
     ]); // (nothing else grows or stands round the hill)
     /* ---------------- things ---------------- */
     const bow = rainbow(S, 0, H_GRASS, -5.04),
-      bunch = bouquet(S);
+      bunch = bouquet(S),
+      // the pompom flowers and the candy-floss trees: cut-paper cards that turn to the camera; a pompom can be picked (cardfield.js)
+      flora = cardField(S, { pompom: POMPOM, floss: FLOSS }, bunch);
     S.shared.rainbow = bow; // (the voyage throws her onto its top: voyage.js, boat.js)
     const fruitTree = rainbowTree(S, 2.52, H_GRASS, 2.24); // the rainbow tree, in the island's open middle: a rainbow fruit to give away (wonders.js; she no longer grows from it)
     // the painting corner (Oscar, 2026-12-01: "the paper could be moved down. the paint patches could be in some heightened
@@ -376,7 +380,8 @@ export default {
             x,
             z
           ]);
-          cottonTree(S, x, H_GRASS, z, 670 + n, [BANDS[k % BANDS.length], '#fbf7ee']);
+          flora.add('floss', x, H_GRASS, z, { v: k % BANDS.length, scale: 0.85 + R() * 0.3 });
+          S.solid({ x, z, r: 0.12 });
           feet.push([x, z]);
           n++;
         }
@@ -425,12 +430,8 @@ export default {
         const col = BANDS[k % BANDS.length],
           up = 0.012 + layer++ * 0.003;
         root.add(slab(blob(cx, cz, 1.6, 1.0, 680 + k, 24, 0.09), H_GRASS + up, up, MINT, MINT));
-        plantAt(
-          S,
-          inOval(R, cx, cz, 1.25, 0.75, 14, 0.2, okAt).map(([x, z]) => [x, H_GRASS + up, z]),
-          690 + k,
-          R3 => pompom(R3, col)
-        );
+        for (const [x, z] of inOval(R, cx, cz, 1.25, 0.75, 14, 0.2, okAt))
+          flora.add('pompom', x, H_GRASS + up, z, { v: BANDS.indexOf(col), scale: 0.8 + R() * 0.45 });
         laid.push(blob(cx, cz, 1.6, 1.0, 680 + k, 24, 0.09));
       }); // (once planted, the plot is kept clear: no cloud, cane or lolly in it)
       const ring = (cx, cz, rx, rz, m) => {
@@ -584,6 +585,7 @@ export default {
     ])
       if (free(x, z, 0.5)) cane(x, z, k++);
     const grass = meadow(S, 0, sweetSpot, 662, 0, undefined, bunch);
+    flora.build();
     // the giant lollipop the monkey sits on
     const monkeyPole = new THREE.Group();
     {
@@ -658,6 +660,7 @@ export default {
         bow.step(e);
         pots.step(e);
         bunch.step(e);
+        flora.step(e);
         grass.step(e);
         fruitTree.step(e);
         for (const q of [...shrooms, ...benches, ...lamps, ...mills, ...Object.values(live), ...Object.values(folk)])
@@ -678,6 +681,7 @@ export default {
         verf: pots,
         paddenstoel: shrooms[2],
         bos: bunch,
+        bloemen: flora,
         gras: grass,
         ...Object.fromEntries(Object.entries(games).map(([k, h]) => ['huisje-' + k, h]))
       },

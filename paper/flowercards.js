@@ -262,3 +262,146 @@ export function umbrellaTree(col, col2, seed) {
     }
   };
 }
+
+/** a colour mixed towards cream by k (0..1): the lighter tone of a piece */
+const tint = (hex, k) => {
+  const n = parseInt(hex.slice(1), 16),
+    m = (c, w) => Math.round(c + (w - c) * k);
+  return `rgb(${m(n >> 16, 252)},${m((n >> 8) & 255, 248)},${m(n & 255, 241)})`;
+};
+/** a round shape with a lumpy edge (wool, candy floss, a clipped bush): `n` lumps, `d` how deep */
+const lumpy = (cx, cy, rx, ry, n, d, turn = 0) => {
+  const pts = [];
+  for (let i = 0; i < n * 2; i++) {
+    const a = (i / (n * 2)) * Math.PI * 2 + turn,
+      k = i % 2 ? 1 + d : 1;
+    pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]);
+  }
+  return SM(pts);
+};
+
+/* ---------------- the candy island ---------------- */
+const SWEETS = ['#e98f8f', '#f2b56b', '#f2d86b', '#9ed9a0', '#8fc3e0', '#bba6ea']; // (wonders.js BANDS: a plot is all one of these)
+
+// a pompom flower: a fluffy ball of wool in one of the rainbow's colours on a pale stalk with two round leaves
+export const POMPOM = {
+  w: 70,
+  h: 110,
+  size: 0.36,
+  n: 6,
+  pick: true,
+  border: 3,
+  draw(g, v) {
+    const col = SWEETS[v % 6];
+    piece(g, '#b9d08a', C(35, 102, 35 + (v % 2 ? 3 : -3), 44, 2.2, 1.8), 0.4);
+    piece(g, '#a6c27a', E(24, 84, 9, 5, 0.5), 0.4);
+    piece(g, '#a6c27a', E(46, 76, 9, 5, -0.5), 0.4);
+    piece(g, col, lumpy(35 + (v % 2 ? 3 : -3), 32, 23, 22, 9, 0.12, v * 0.3), 0.9);
+    piece(g, tint(col, 0.35), lumpy(31 + (v % 2 ? 3 : -3), 27, 13, 12, 7, 0.14, v), 0.4);
+    ink(g, 'rgba(255,255,255,.4)', E(26 + (v % 2 ? 3 : -3), 22, 5, 3.5, -0.5));
+  }
+};
+
+/** a candy-floss tree: a striped candy stick under a big soft cloud of floss in one colour and cream */
+export const FLOSS = {
+  w: 200,
+  h: 300,
+  size: 2.0,
+  n: 6,
+  sway: 0.008,
+  draw(g, v) {
+    const col = SWEETS[v % 6],
+      R = rng(611 + v * 13);
+    piece(g, '#fbf5ea', C(100, 290, 100, 120, 7, 6), 0.6);
+    for (let y = 130; y < 285; y += 22) ink(g, col, P([[92, y + 10], [108, y], [108, y + 8], [92, y + 18]]));
+    const lump = (x, y, r, c) => piece(g, c, lumpy(x, y, r, r * 0.86, 8, 0.07, R() * 3), 0.9);
+    lump(100, 96, 62, col);
+    lump(52, 112, 40, '#fbf7ee');
+    lump(150, 108, 42, tint(col, 0.45));
+    lump(92, 50, 40, tint(col, 0.45));
+    lump(128, 62, 34, '#fbf7ee');
+    lump(70, 72, 30, col);
+    for (const [x, y] of [
+      [80, 40],
+      [140, 96],
+      [46, 100]
+    ])
+      ink(g, 'rgba(255,255,255,.35)', E(x, y, 10, 6, -0.4));
+  }
+};
+
+/* ---------------- the castle ---------------- */
+const ROSES = [
+  ['#f4a6c4', '#f8dde4', '#e48fb2'],
+  ['#d9706c', '#e98f8f', '#c25550']
+];
+function roseDraw(g, v, x = 40, top = 30) {
+  const [a, b, c] = ROSES[v % 2];
+  piece(g, '#6f8f55', C(x, 102, x, top + 14, 2.2, 2), 0.4);
+  piece(g, '#7f9d5e', SM([[x, 82], [x - 22, 70], [x - 16, 64], [x - 2, 74]]), 0.4);
+  piece(g, '#7f9d5e', SM([[x, 66], [x + 22, 56], [x + 16, 50], [x + 2, 60]]), 0.4);
+  piece(g, c, E(x, top, 21, 18), 0.8); // the outer petals
+  piece(g, a, SM([[x - 20, top - 2], [x - 8, top + 18], [x + 8, top + 18], [x + 20, top - 2], [x, top + 6]]), 0.7);
+  piece(g, b, E(x, top - 5, 11, 9), 0.5);
+  line(g, c, 2, [
+    [x - 6, top - 6],
+    [x - 1, top - 10],
+    [x + 5, top - 6],
+    [x + 1, top - 1],
+    [x - 3, top - 4]
+  ]);
+}
+/** a rose bush of the castle's beds: one big rose on a thorny stalk, two leaves */
+export const ROSE = {
+  w: 80,
+  h: 110,
+  size: 0.38,
+  n: 2,
+  pick: true,
+  border: 3,
+  draw: (g, v) => roseDraw(g, v)
+};
+
+/** a cypress: a tall green flame of paper, a lighter layer on its sunny side, a stump of trunk */
+export const CYPRESS = {
+  w: 90,
+  h: 320,
+  size: 2.7,
+  n: 2,
+  sway: 0.006,
+  draw(g, v) {
+    const [a, b] = v ? ['#5f8665', '#76a07a'] : ['#6f9670', '#86ad86'];
+    piece(g, '#8d6a48', C(45, 310, 45, 280, 6, 5), 0.5);
+    piece(g, a, SM([[45, 8], [70, 90], [78, 190], [70, 270], [45, 292], [20, 270], [12, 190], [20, 90]]), 1);
+    piece(g, b, SM([[45, 30], [56, 100], [60, 200], [52, 262], [42, 250], [38, 160], [40, 80]]), 0.4);
+    for (let y = 70; y < 270; y += 38) ink(g, 'rgba(40,70,50,.22)', E(34 + ((y / 38) % 2) * 22, y, 10, 4, 0.3));
+  }
+};
+
+/** a clipped bush in a terracotta pot: 0 a ball, 1 a ball on a ball, 2 a cone */
+export const TOPIARY = {
+  w: 90,
+  h: 205,
+  size: 1.5,
+  n: 3,
+  sway: 0,
+  draw(g, v) {
+    const GY = 195,
+      G = '#6f9670',
+      G2 = '#86ad86';
+    piece(g, '#c98a5e', P([[22, GY - 30], [68, GY - 30], [62, GY], [28, GY]]), 0.6);
+    piece(g, '#d89a6e', P([[18, GY - 34], [72, GY - 34], [72, GY - 26], [18, GY - 26]]), 0.4);
+    piece(g, '#8d6a48', C(45, GY - 32, 45, GY - 80, 3.4, 3), 0.4);
+    if (v === 2) {
+      piece(g, G, SM([[45, 30], [60, 70], [80, 150], [45, 146], [10, 150], [30, 70]]), 1);
+      piece(g, G2, SM([[45, 44], [54, 80], [62, 132], [46, 128], [40, 80]]), 0.4);
+      return;
+    }
+    piece(g, G, lumpy(45, GY - 106, 37, 36, 10, 0.06), 1);
+    piece(g, G2, lumpy(38, GY - 114, 18, 16, 6, 0.1), 0.4);
+    if (v === 1) {
+      piece(g, G, lumpy(45, 37, 23, 22, 8, 0.07), 1);
+      piece(g, G2, lumpy(40, 32, 11, 10, 5, 0.12), 0.4);
+    }
+  }
+};

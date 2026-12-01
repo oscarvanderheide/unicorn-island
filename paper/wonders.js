@@ -7,6 +7,8 @@
 //              print of another colour, or through another paint, the colours mix (blue on yellow: green); water washes her clean
 //   mushroom   big and springy. Walking onto one bounces her; the bigger the mushroom, the higher. A tap: it wobbles
 import { THREE, paper, circlePts, slab, whiteEdge } from './kit.js';
+import { standCard } from './cardfield.js';
+import { E, C, piece, ink } from './cut.js';
 
 const mesh = (geo, col, o) => {
   const m = new THREE.Mesh(geo, paper(col, o));
@@ -465,45 +467,39 @@ export function rainbowTree(S, x, y, z) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   S.root.add(g);
-  const mesh = (geo, col) => {
-    const m = new THREE.Mesh(geo, paper(col));
-    m.castShadow = m.receiveShadow = true;
-    return m;
-  };
-  const trunk = mesh(new THREE.CylinderGeometry(0.16, 0.26, 2.0, 10), '#e8d9c4');
-  trunk.position.y = 1.0;
-  g.add(trunk);
-  const crown = new THREE.Group();
-  crown.userData.live = true;
-  crown.position.y = 2.0;
+  // cut from paper (Oscar, 2026-12-01: the trees paper style): a cream trunk under a crown of six pale lumps in the
+  // rainbow's colours, the fruit hanging under its edge on little stalks. It turns to the camera as a figure does
+  const PASTEL = ['#f8d3d8', '#fbe0c4', '#fbf0bc', '#d5efd2', '#cfe6f4', '#e2d8f4'];
+  const crown = standCard(
+    {
+      w: 300,
+      h: 330,
+      draw(c) {
+        piece(c, '#e8d9c4', C(150, 320, 150, 150, 18, 13), 0.6);
+        ink(c, 'rgba(255,255,255,.3)', C(144, 310, 144, 170, 4, 3));
+        BANDS.forEach((col, i) => {
+          const fx = 50 + i * 40,
+            fy = 176 + (i % 2) * 16;
+          piece(c, '#7a5a3e', C(fx, fy - 30, fx, fy - 8, 1.8, 1.8), 0.3);
+          piece(c, col, E(fx, fy, 13, 13), 0.7);
+          ink(c, 'rgba(255,255,255,.45)', E(fx - 4, fy - 4, 4, 3));
+        });
+        [
+          [150, 100, 90, 0],
+          [72, 128, 64, 1],
+          [228, 126, 66, 2],
+          [112, 58, 58, 3],
+          [192, 56, 60, 4],
+          [150, 150, 56, 5]
+        ].forEach(([cx, cy, r, i]) => {
+          piece(c, PASTEL[i], E(cx, cy, r, r * 0.82), 0.9);
+          ink(c, 'rgba(255,255,255,.35)', E(cx - r * 0.35, cy - r * 0.35, r * 0.25, r * 0.14, -0.4));
+        });
+      }
+    },
+    3.3
+  );
   g.add(crown);
-  const PASTEL = ['#f8d3d8', '#fbe0c4', '#fbf0bc', '#d5efd2', '#cfe6f4', '#e2d8f4']; // the crown in the rainbow's colours, pale
-  [
-    [0, 0.55, 0, 0.95],
-    [-0.8, 0.25, 0.1, 0.7],
-    [0.82, 0.28, 0.05, 0.72],
-    [-0.35, 0.95, -0.1, 0.62],
-    [0.4, 0.98, -0.05, 0.64],
-    [0, 0.2, 0.45, 0.6]
-  ].forEach(([dx, dy, dz, r], i) => {
-    const c = mesh(new THREE.SphereGeometry(r, 14, 10), PASTEL[i]);
-    c.scale.y = 0.82;
-    c.position.set(dx, dy, dz);
-    crown.add(c);
-  });
-  // the fruit hangs under the crown's edge, on little stalks, where it shows
-  BANDS.forEach((c, i) => {
-    const a = ((i + 0.5) / BANDS.length) * Math.PI,
-      px = Math.cos(a) * 1.0,
-      pz = 0.25 + Math.sin(a) * 0.45,
-      fr = mesh(new THREE.SphereGeometry(0.12, 10, 8), c);
-    fr.position.set(px, -0.22 - (i % 2) * 0.12, pz);
-    crown.add(fr);
-    const st = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 4), '#7a5a3e');
-    st.position.set(px, -0.06 - (i % 2) * 0.06, pz);
-    crown.add(st);
-  });
-  S.glue(crown);
   S.solid({ x, z, r: 0.35 });
   let wob = 0,
     shakes = 0;
@@ -524,6 +520,7 @@ export function rainbowTree(S, x, y, z) {
         wob = Math.max(0, wob - dt * 1.6);
         crown.rotation.z = Math.sin(time * 22) * 0.06 * wob;
       }
+      crown.userData.turn(S, g);
     }
   };
 }

@@ -630,7 +630,7 @@ How each island does it:
 
 | Island | Patches | Trees | Its own twist |
 |---|---|---|---|
-| Meadow | nine flower patches placed by hand on darker grass, three drifts of golden grass | six groves of blossom trees, by hand | the dandelions' two corners |
+| Meadow | fields in rows: lavender, poppies, wheat (paper cards, all can be picked), golden grass on the mountain's tiers | six lone umbrella trees of paper, by hand | the dandelions' two corners |
 | Village | ten flower plots (daisies or tulips, one colour each) on paler grass, nine tight clumps of tufts | twelve groves: round trees of one colour, or pines | tufts at the foot of every tree; places found by chance among what is free, never with a path close behind a tree |
 | Forest | eighteen beds of ferns, twelve carpets of fallen leaves, three plots of bluebells | pines, as before | seven fairy rings of toadstools |
 | Beach | thirteen clumps of beach grass on the dune | palms, by hand | the shells lie where the sea left them: a line along the south shore and two heaps; starfish in threes |
@@ -642,8 +642,8 @@ How each island does it:
 Oscar asked whether what lives should be paper. The rule now:
 
 - **A flat cut-paper card on a white backing card** (a "figure": drawn in code with `cut.js`, always facing the camera): everything that **lives** (the sisters, unicorns, animals, people, birds, butterflies), and everything she **holds, carries, kicks, eats or is given** (the ball, the watering can, a carrot, an egg, a bun, a fish, a kite). Also a scarecrow, because it is a somebody.
-- **Folded and stacked card in three dimensions**: everything she **walks on, round, into or sits on**: land, water, bridges, houses, fences, benches, beds, the swing and slide, trees, lanterns, the fountain, the well, the picnic cloth.
-- **Plants** are little three-dimensional paper makes (a stem, a cut head); a picked flower stays that same make in her hand.
+- **Folded and stacked card in three dimensions**: everything she **walks on, round, into or sits on**: land, water, bridges, houses, fences, benches, beds, the swing and slide, lanterns, the fountain, the well, the picnic cloth.
+- **Plants and trees are becoming cards too** (Oscar, 2026-12-01: "the flower like thingies in the meadow should be paper style not 3d. we should be able to pluck them like other flowers. im also thinking i want the trees paper style"; "same in candy island and castle"). `cardfield.js` stands an island's plants as cut-paper cards (drawn in `flowercards.js`, each island its own), all one piece, each turned to the camera as a figure is and moving a little in the air; only the paper takes a tap; a flower that can be picked is held as the same card. Done: the meadow (lavender, poppies, wheat, golden grass, dandelion clocks, the umbrella trees), the candy island (pompoms, candy-floss trees, the rainbow tree), the castle (roses, cypresses, clipped bushes in pots). Still three-dimensional makes: the village's, forest's and beach's flowers and trees (`bloom()` in props.js, `S.lollipop`, `S.pine`, palms), the castle's rose hedges.
 - **Air** (confetti, water drops, wind curls) is loose flat paper.
 - When unsure: would a child pick it up? Then it is a card.
 

@@ -3,10 +3,10 @@
 // tufts everywhere doesn't make it feel like exploring a new area"). The village keeps the tufts, the garden flowers and
 // the toy windmills. Nothing in this file is used on two islands.
 //   forest    ferns, toadstools, fallen leaves
-//   meadow    golden grass in seed (beside its flowers and dandelions)
+//   meadow    its flowers, wheat, dandelions and umbrella trees are cut-paper cards now (flowercards.js, cardfield.js)
 //   beach     beach grass on the dune, starfish, driftwood, a rowing boat pulled up on the sand
-//   rainbow   candy-floss trees, pompom flowers, sprinkles on the ground
-//   castle    cypresses, clipped bushes in pots, rose hedges, pennants, a golden ball on a pedestal
+//   rainbow   sprinkles on the ground (its pompom flowers and candy-floss trees: paper cards, flowercards.js)
+//   castle    rose hedges, pennants, a golden ball on a pedestal (its roses, cypresses and clipped bushes: paper cards)
 // scatter(S, n, pick, seed, make) plants n of something: `pick(R)` gives a spot [x, y, z] or null, `make(R, k)` the thing.
 import { THREE, rng, paper, card, sunPts } from './kit.js';
 import { groundTops, levelUnder } from './props.js';
@@ -152,33 +152,6 @@ export function fallenLeaf(R) {
   return g;
 }
 
-/* ---------------- the meadow ---------------- */
-export function goldGrass(R) {
-  const g = new THREE.Group(),
-    n = 3 + Math.floor(R() * 3),
-    c = pickOf(R, ['#d9c27a', '#cbb86e', '#e2cf8c']);
-  for (let i = 0; i < n; i++) {
-    const h = 0.42 + R() * 0.3,
-      lean = (R() - 0.5) * 0.5,
-      turn = R() * 6.28,
-      st = mesh(new THREE.CylinderGeometry(0.008, 0.011, h, 4), '#a8b47c');
-    st.position.set(
-      (Math.sin(lean) * Math.cos(turn) * h) / 2 + (R() - 0.5) * 0.1,
-      h / 2,
-      (Math.sin(lean) * Math.sin(turn) * h) / 2 + (R() - 0.5) * 0.1
-    );
-    st.rotation.z = -lean * Math.cos(turn);
-    st.rotation.x = lean * Math.sin(turn);
-    g.add(st);
-    const ear = mesh(new THREE.SphereGeometry(0.03, 6, 4), c);
-    ear.scale.set(1, 2.6, 1);
-    ear.position.set(st.position.x * 2, h + 0.04, st.position.z * 2);
-    ear.rotation.copy(st.rotation);
-    g.add(ear);
-  }
-  return g;
-}
-
 /* ---------------- the beach ---------------- */
 const BLADE = [
     [-0.016, 0],
@@ -282,40 +255,6 @@ export function rowboat(S, x, y, z, a = 0.4) {
 
 /* ---------------- the rainbow island ---------------- */
 const SWEET = ['#f4a6c4', '#f2b56b', '#f2d86b', '#9ed9a0', '#8fc3e0', '#bba6ea'];
-export function cottonTree(S, x, y, z, seed = 1, cols = ['#f4c6d4', '#f8dde4']) {
-  const R = rng(seed),
-    g = new THREE.Group();
-  g.position.set(x, y, z);
-  S.root.add(g);
-  const h = 1.0 + R() * 0.5;
-  const st = mesh(new THREE.CylinderGeometry(0.045, 0.06, h, 6), '#fbf5ea');
-  st.position.y = h / 2;
-  g.add(st);
-  for (const [dx, dy, dz, r] of [
-    [0, 0.3, 0, 0.46],
-    [0.3, 0.12, 0.1, 0.32],
-    [-0.28, 0.16, 0.05, 0.34],
-    [0.05, 0.62, -0.02, 0.3],
-    [-0.05, 0.2, 0.26, 0.28]
-  ]) {
-    const p = mesh(new THREE.SphereGeometry(r, 10, 8), cols[Math.floor(R() * cols.length)]);
-    p.position.set(dx, h + dy, dz);
-    p.scale.y = 0.85;
-    g.add(p);
-  }
-  S.solid({ x, z, r: 0.12 });
-}
-export function pompom(R, col) {
-  const g = new THREE.Group(),
-    h = 0.16 + R() * 0.2,
-    st = mesh(new THREE.CylinderGeometry(0.008, 0.01, h, 4), '#b9d08a');
-  st.position.y = h / 2;
-  g.add(st);
-  const b = mesh(new THREE.SphereGeometry(0.05 + R() * 0.04, 8, 6), col || pickOf(R, SWEET));
-  b.position.y = h + 0.04;
-  g.add(b);
-  return g;
-}
 const sprinkleGeo = new THREE.BoxGeometry(0.1, 0.02, 0.032);
 export function sprinkle(R) {
   const f = new THREE.Mesh(sprinkleGeo, paper(pickOf(R, SWEET)));
@@ -328,43 +267,6 @@ export function sprinkle(R) {
 }
 
 /* ---------------- the castle ---------------- */
-export function cypress(S, x, y, z, h = 2.4, col = '#5f8665') {
-  const t = mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.3, 6), '#8d6a48');
-  t.position.set(x, y + 0.15, z);
-  S.root.add(t);
-  const c = mesh(new THREE.ConeGeometry(0.34, h, 9), col);
-  c.position.set(x, y + 0.25 + h / 2, z);
-  S.root.add(c);
-  S.solid({ x, z, r: 0.2 });
-}
-/** a clipped bush in a pot: 'ball', 'two' (a ball on a ball) or 'cone' */
-export function topiary(S, x, y, z, kind = 'ball') {
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
-  S.root.add(g);
-  const G = '#6f9670';
-  const pot = mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.22, 10), '#c98a5e');
-  pot.position.y = 0.11;
-  g.add(pot);
-  const st = mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.4, 5), '#8d6a48');
-  st.position.y = 0.4;
-  g.add(st);
-  if (kind === 'cone') {
-    const c = mesh(new THREE.ConeGeometry(0.26, 0.8, 10), G);
-    c.position.y = 0.78;
-    g.add(c);
-  } else {
-    const b = mesh(new THREE.SphereGeometry(0.27, 10, 8), G);
-    b.position.y = 0.78;
-    g.add(b);
-    if (kind === 'two') {
-      const b2 = mesh(new THREE.SphereGeometry(0.17, 10, 8), G);
-      b2.position.y = 1.16;
-      g.add(b2);
-    }
-  }
-  S.solid({ x, z, r: 0.2 });
-}
 /** a low hedge with roses, from (x0, z0) to (x1, z1) along x or along z */
 export function roseHedge(S, x0, z0, x1, z1, y, seed = 1) {
   const R = rng(seed),

@@ -8,14 +8,16 @@
 //   w, h   the drawing's size in drawing units; size: how tall the card stands in the world (steps)
 //   n      how many drawings (variants) it has; draw(g, v) draws variant v (deterministic: no randomness inside)
 //   pick   a tap on it: she walks over and has it in her hand (the island's bouquet); it grows back after a while
-//   hold   the drawing she holds when she has picked one ({ w, h, size, draw(g) }; default: variant 0 at its own size)
+//   hold   the drawing she holds when she has picked one ({ w, h, size, draw(g, v) }; default: the card's own drawing)
 //   sway   how much its top moves in the air (part of its height; default .03); res: drawing pixels per unit (default 1)
 import { THREE, paperBump, PAPER } from './kit.js';
 import { cutout } from './cut.js';
 
-/** the island's plants as one piece. `kinds`: name -> kind; `bunch`: the island's bouquet (props.js), for picking */
+/** the island's plants as one piece. `kinds`: name -> kind; `bunch`: the island's bouquet (props.js), for picking (or a
+ *  function that gives it, when the set makes it later) */
 export function cardField(S, kinds, bunch = null) {
-  const cards = [],
+  const B = () => (typeof bunch === 'function' ? bunch() : bunch),
+    cards = [],
     origin = S.at([0, 0]);
   let mesh = null,
     picked = 0,
@@ -168,7 +170,7 @@ export function cardField(S, kinds, bunch = null) {
           }
         }
       };
-      if (bunch && cards.some(c => c.pick))
+      if (B() && cards.some(c => c.pick))
         S.tap(mesh, hit => {
           const c = hit && hit.card;
           if (!c || c.gone || S.playing()) return;
@@ -181,9 +183,9 @@ export function cardField(S, kinds, bunch = null) {
               c.back = 50 + Math.random() * 30;
               picked++;
               if (c.onPick) c.onPick(c);
-              bunch.add(c.x + origin[0], c.y, c.z + origin[1], {
+              B().add(c.x + origin[0], c.y, c.z + origin[1], {
                 kind: c.kind,
-                card: big => held(c.kind, big)
+                card: big => held(c.kind, c.v, big)
               });
             },
             0.42,
@@ -273,12 +275,12 @@ export function cardField(S, kinds, bunch = null) {
   }
   // the drawings she holds, one sheet and one material per kind, made when the field is built
   const holds = new Map();
-  function held(kind, big) {
-    let h = holds.get(kind);
+  function held(kind, v, big) {
+    let h = holds.get(kind + '|' + v);
     if (!h) {
       const K = kinds[kind],
-        D = K.hold || { w: K.w, h: K.h, size: K.size, draw: g => K.draw(g, 0) },
-        t = new THREE.CanvasTexture(cutout(D.w, D.h, D.draw, PAPER, 1.25));
+        D = K.hold || { w: K.w, h: K.h, size: K.size, draw: (g, k) => K.draw(g, k) },
+        t = new THREE.CanvasTexture(cutout(D.w, D.h, g => D.draw(g, v), PAPER, 1.25));
       t.colorSpace = THREE.SRGBColorSpace;
       h = {
         D,
@@ -292,7 +294,7 @@ export function cardField(S, kinds, bunch = null) {
         }),
         depth: new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5 })
       };
-      holds.set(kind, h);
+      holds.set(kind + '|' + v, h);
     }
     const H = h.D.size * big,
       W = (H * h.D.w) / h.D.h,
@@ -308,4 +310,48 @@ export function cardField(S, kinds, bunch = null) {
     return g;
   }
   return me;
+}
+
+/** one cut-paper card standing on its foot, `height` tall: drawing D ({ w, h, draw(g) }). Only the paper takes a tap. The
+ *  caller turns it to the camera (`turn(S)` does that, once a frame) */
+export function standCard(D, height, res = 1.6) {
+  const cv = cutout(D.w, D.h, D.draw, PAPER, res),
+    map = new THREE.CanvasTexture(cv),
+    W = (height * D.w) / D.h;
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 4;
+  const geo = new THREE.PlaneGeometry(W, height);
+  geo.translate(0, height / 2, 0);
+  const m = new THREE.Mesh(
+    geo,
+    new THREE.MeshStandardMaterial({
+      map,
+      alphaTest: 0.5,
+      side: THREE.DoubleSide,
+      roughness: 0.9,
+      bumpMap: paperBump,
+      bumpScale: 0.6
+    })
+  );
+  m.castShadow = true;
+  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5 });
+  m.userData.live = true;
+  const alpha = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data,
+    cast = THREE.Mesh.prototype.raycast;
+  m.raycast = function (rc, out) {
+    const tmp = [];
+    cast.call(this, rc, tmp);
+    for (const h of tmp) {
+      const px = Math.round(h.uv.x * (cv.width - 1)),
+        py = Math.round((1 - h.uv.y) * (cv.height - 1));
+      if (alpha[(py * cv.width + px) * 4 + 3] > 128) out.push(h);
+    }
+  };
+  /** turn the card's group `g` (standing at the set's x, z) to the camera, as a figure turns */
+  m.userData.turn = (S, g) => {
+    const [cx, cz] = S.camAt(),
+      [wx, wz] = S.at([g.position.x, g.position.z]);
+    g.rotation.y = Math.atan2(cx - wx, cz - wz) * 0.85;
+  };
+  return m;
 }

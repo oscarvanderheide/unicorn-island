@@ -29,7 +29,9 @@ import { befriend } from './companion.js';
 import { musician } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { kasteelLand, BACK } from './lands.js';
-import { cypress, topiary, roseHedge, pennant, goldBall } from './flora.js';
+import { roseHedge, pennant, goldBall } from './flora.js';
+import { cardField } from './cardfield.js';
+import { ROSE, CYPRESS, TOPIARY } from './flowercards.js';
 
 const H_SAND = -0.32,
   H_GRASS = 0,
@@ -181,6 +183,17 @@ export default {
     }
     S.solid({ x: -15.8, z: CZ, r: 0.01 });
     S.wall(-15.8, CZ, 3.35, 1.0); // (round it, not through it)
+    // the roses, the cypresses and the clipped bushes in pots: cut-paper cards that turn to the camera (cardfield.js; Oscar,
+    // 2026-12-01: paper, not 3D); a rose can be picked. (`bunch` is made further down: it is asked for once all is planted)
+    const flora = cardField(S, { rose: ROSE, cypress: CYPRESS, topiary: TOPIARY }, () => bunch),
+      topiary = (S_, x, y, z, kind) => {
+        flora.add('topiary', x, y, z, { v: { ball: 0, two: 1, cone: 2 }[kind], flip: false });
+        S.solid({ x, z, r: 0.2 });
+      },
+      cypress = (S_, x, y, z, h) => {
+        flora.add('cypress', x, y, z, { v: Math.round(h * 10) % 2, scale: (h + 0.35) / 2.7 });
+        S.solid({ x, z, r: 0.2 });
+      };
     for (const s of [-1, 1])
       for (const x of s > 0 ? [-19.2, -17.4, -14.0, -12.0] : [-19.2, -17.4, -15.6, -13.8, -12.0])
         topiary(S, x, H_GRASS, CZ + s * 1.75, 'cone'); // (a gap in the front row opposite the pond's middle: a cone stood right in front of her there)
@@ -291,7 +304,7 @@ export default {
       [-10.6, CZ + 1.5, 2.3],
       [10.6, CZ - 1.5, 2.3],
       [10.6, CZ + 1.5, 2.3]
-    ].forEach(([x, z, h], k) => cypress(S, x, H_GRASS, z, h, k % 2 ? '#5f8665' : '#6f9670'));
+    ].forEach(([x, z, h]) => cypress(S, x, H_GRASS, z, h));
     const LAWN = paper('#9fcf73', { map: grassMap, bump: grassBump }),
       LAWN2 = paper('#78ad52', { map: grassMap, bump: grassBump }),
       BOX = paper('#4f7a4f'),
@@ -376,6 +389,9 @@ export default {
     parterre(7.2, -2.7, 2.0, 1.6, 'ring', '#d9706c');
     topiary(S, 7.2, H_GRASS + 0.02, -2.7, 'two'); // a ring of red roses in the north-east (the dragon's rock is its partner in the north-west)
     let si = 0;
+    for (const [x, y, z, o] of spots.splice(0))
+      flora.add('rose', x, y, z, { v: o.col === '#d9706c' ? 1 : 0, scale: o.big * 0.95 });
+    flora.build();
     const grass = meadow(S, spots.length, () => spots[si++] || null, 762, 0, undefined, bunch);
 
     return {
@@ -389,10 +405,11 @@ export default {
         turn.step(e);
         well.step(e);
         bunch.step(e);
+        flora.step(e);
         grass.step(e);
         for (const q of [...beds, ...benches, ...lamps, ...mills, ...Object.values(live)]) q.step(e);
       },
-      toys: { ...live, kasteel: burg, draaimolen: turn, bal: well, bos: bunch, gras: grass },
+      toys: { ...live, kasteel: burg, draaimolen: turn, bal: well, bos: bunch, gras: grass, bloemen: flora },
       shots: [
         { name: 'poort', zone: [-4.6, -4.2, 4.6, -0.9], span: 17, tall: 11, rise: 0.26, ly: 2.6 }, // before the castle: low and far enough back to see its roofs, and looking up a little: the tower's top shows
         { name: 'kasteel', span: 15, tall: 8.5, rise: 0.32 }
