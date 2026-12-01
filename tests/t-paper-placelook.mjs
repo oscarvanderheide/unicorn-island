@@ -10,6 +10,7 @@ export default async function (t) {
     await t.go(`http://127.0.0.1:${port}/paper/?set=${set}`);
     for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
     await t.sleep(1500);
+    for (let i = 0; i < 60 && (await t.ev('__p.info().playing')); i++) await t.sleep(500);   // (a film on arriving, like mama flying on the candy island: let it end first)
     const places = await t.ev(`__p.places('${set}')`) || {};
     for (const [name, [x, z]] of Object.entries(places)) {
       if ((only && !only.includes(name)) || (!only && name === 'dive')) continue;   // (the beach's dive spot is a door: under water every later place would be shot there)

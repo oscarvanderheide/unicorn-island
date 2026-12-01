@@ -124,7 +124,7 @@ export default {
     folk.aapje = monkey(S, 12.2, -.5, H_GRASS + 2.62);
 
     const gumMachine = gumballs(S, .85, H_GRASS, .1);   // the gumball machine on the round place in the middle (Oscar: it felt empty): off the line to the rainbow, the gumballs roll out over the place (gumball.js)
-    const gummy = gummyBear(S, 7.0, H_GRASS, 10.6);
+    const gummy = gummyBear(S, 9.9, H_GRASS, 10.4);   // (between the pond's place and the children's: straight south of the pond it stood between the camera and her there)
     const mamaFilm = mamaFlies(S, () => true);   // the first time on the risen island: mama flies over to the castle's tower, and the baby wants to fly too (mamafly.js)   // the giant gummy bear in his pond of lemonade, in the south-east (gummy.js); (not straight south of the painting corner: from the camera he stood in front of it)
     return {
       start: [BR.x1 + 1.2, 0], uni: [BR.x1 + .4, .6],
