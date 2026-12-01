@@ -199,10 +199,14 @@ export function lagoon(S, { y, sand, x0 }) {
   const ringGroup = new THREE.Group();
   ringGroup.userData.live = true;
   S.root.add(ringGroup);
+  // (Oscar, 2026-12-01: "the white circles ... are nice on the one hand but very distracting too": thinner, each fading into
+  // the water as it grows, and only round who is on the move, now and then)
+  const ringCol = new THREE.Color(FOAM),
+    waterCol = new THREE.Color(MID);
   const rings = [...Array(10)].map(() => {
-    const m = slab(circlePts(0.26, 1, 28), TOP + 0.02, 0.004, paper(FOAM), paper(FOAM), [
-      circlePts(0.22, 2, 28).reverse()
-    ]);
+    const mat = paper(FOAM).clone();
+    const m = slab(circlePts(0.25, 1, 28), TOP + 0.02, 0.004, mat, mat, [circlePts(0.232, 2, 28).reverse()]);
+    m.userData.mat = mat;
     m.castShadow = false;
     m.visible = false;
     ringGroup.add(m);
@@ -220,12 +224,15 @@ export function lagoon(S, { y, sand, x0 }) {
     for (const r of rings) {
       if (r.t > 0.9) continue;
       r.t += dt;
-      const s = 1 + Math.min(2, Math.floor(r.t / 0.3)) * 0.5;
+      const st = Math.min(2, Math.floor(r.t / 0.3)),
+        s = 1 + st * 0.5;
       r.m.scale.set(1.6 * s, 1, s);
+      r.m.userData.mat.color.copy(ringCol).lerp(waterCol, 0.35 + st * 0.3);
       if (r.t > 0.9) r.m.visible = false;
     }
   };
-  const ringClock = new Map();
+  const ringClock = new Map(),
+    ringAt = new Map();
 
   /* ---------------- who swims here ---------------- */
   // each goes round its own loop (`way(u)`: a place in the set's measure); it waits while she is close, and looks at her
@@ -258,7 +265,7 @@ export function lagoon(S, { y, sand, x0 }) {
   // spread out over the bay, with water between them: the ring girl near the pier, the grandpa in the east, the pup in the
   // middle, the snorkel boy far out, the duck waiting out by the pier
   // the girl in the ring: round and round in the west end
-  const kid = swimmer('zwemkind', CARDS4.zwemkind, 150, loop(4.9, 9.9, 0.9, 0.4), 0.45);
+  const kid = swimmer('zwemkind', CARDS4.zwemkind, 150, loop(5.0, 10.7, 0.9, 0.35), 0.45); // (further out: her loop's north side ran up into the sand)
   kid.f.onTap = () => {
     if (kid.mode) return;
     kid.mode = 'wave';
@@ -283,8 +290,9 @@ export function lagoon(S, { y, sand, x0 }) {
   pa.f.act = () => pa.f.setFrame(pa.mode === 'spout' ? 1 : pa.mode === 'wiggle' ? 2 : 0);
 
   // the snorkel boy: to and fro across the middle; under water, only the tip of his snorkel goes along
-  const A = [6.0, 12.0],
-    B = [10.4, 11.6];
+  // (a little south-east, Oscar 2026-12-01: he swam right through the dive spot at (7.6, 12.0))
+  const A = [7.0, 13.2],
+    B = [11.4, 12.8];
   const fro = u => {
     const k = (1 - Math.cos(u)) / 2;
     return [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k + Math.sin(u * 2) * 0.06];
@@ -622,8 +630,11 @@ export function lagoon(S, { y, sand, x0 }) {
       stepRings(dt);
       for (const f of [girl, ...swimmers.map(q => q.f), duck]) {
         if (!f.g.visible || (f === girl && (!girl.swimming || girl.lift)) || !inPoly(pts, ...local(f.x, f.z))) continue;
+        const last = ringAt.get(f),
+          moved = !last || Math.hypot(f.x - last[0], f.z - last[1]) > 0.25;
         const t = (ringClock.get(f) ?? Math.random()) + dt;
-        if (t > 1.3) {
+        if (t > 2.4 && moved) {
+          ringAt.set(f, [f.x, f.z]);
           ripple(f.x, f.z);
           ringClock.set(f, 0);
         } else ringClock.set(f, t);

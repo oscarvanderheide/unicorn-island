@@ -338,28 +338,17 @@ export default {
       g.position.set(DIVE[0], WATER_Y + 0.03, DIVE[1]);
       g.userData.live = true;
       root.add(g);
-      const shade = slab(
-        circlePts(0.62, 611, 18).map(([a, b]) => [a * 1.3, b * 0.8]),
-        0.006,
-        0.006,
-        P('#5f9fb0'),
-        P('#5f9fb0')
+      // (Oscar, 2026-12-01: "the diving spot there only really needs the bubbles and some sparkles as indicator": no dark
+      // patch, no oars' shadows, no ring of foam; a finger finds it by a patch nobody sees)
+      const hitPad = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.7, 0.7, 0.5, 16),
+        new THREE.MeshBasicMaterial({ visible: false })
       );
-      g.add(shade);
-      for (const s2 of [-1, 1]) {
-        const o = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.01, 0.05), P('#4f8fa0'));
-        o.position.set(s2 * 0.08, 0.008, s2 * 0.1);
-        o.rotation.y = s2 * 0.5;
-        g.add(o);
-      } // (the oars' shadows, down there)
-      // bubbles cut from paper (Oscar, 2026-11-30: "the bubbles where we can dive is weird. it should be drawn paper style"): a
-      // ring of little white paper dots of foam lying on the water, and round paper bubbles, each with a shine, rising out of
-      // the middle, swelling and popping
-      const foam = [...Array(12)].map((_, i) => {
-        const m = slab(circlePts(0.06 + (i % 3) * 0.025, 640 + i, 10), 0.012, 0.012, P('#fbf7ee'), whiteEdge);
-        g.add(m);
-        return { m, a: (i / 12) * Math.PI * 2 };
-      });
+      hitPad.scale.z = 0.7;
+      hitPad.position.y = 0.2;
+      g.add(hitPad);
+      // bubbles cut from paper (Oscar, 2026-11-30: "the bubbles where we can dive is weird. it should be drawn paper style"):
+      // round paper bubbles, each with a shine, rising out of the middle, swelling and popping; now and then a sparkle
       const bubs = [...Array(6)].map((_, i) => {
         const b = new THREE.Group(),
           r = 0.07 + (i % 3) * 0.035;
@@ -400,9 +389,17 @@ export default {
         state: () => ({ wishes, wishing: think.on() }),
         step({ dt, time }) {
           think.step(dt);
-          for (const f of foam) {
-            const a = f.a + time * 0.25;
-            f.m.position.set(Math.cos(a) * 0.62, 0.0, Math.sin(a) * 0.4);
+          if (Math.floor(time / 0.7) !== Math.floor((time - dt) / 0.7)) {
+            const a = time * 2.3;
+            S.confetti(
+              ...S.at([DIVE[0] + Math.cos(a) * 0.35, DIVE[1]]).flatMap((v, j) =>
+                j ? [WATER_Y + 0.15, v + Math.sin(a) * 0.2] : [v]
+              ),
+              ['#f2c65c', '#fbf7ee'],
+              2,
+              S.starGeo,
+              0.7
+            );
           }
           for (const b of bubs) {
             const k = (time * 0.45 + b.ph) % 1,
