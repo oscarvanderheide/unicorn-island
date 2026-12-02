@@ -24,7 +24,9 @@ const RW = 2.75,
   RISE = TURN / (PER + 1),
   TURNS = 4,
   TOP = TURN * TURNS,
-  BAND = 1.5;
+  BAND = 1.5,
+  // (how far out from her middle her feet stand, along the screen)
+  FOOT = 0.14;
 const A0 = -Math.PI * 0.75,
   A1 = -Math.PI * 0.25,
   STEP = (Math.PI * 1.5) / PER; // (the landings: at the back, from A0 to A1; the steps go on from A1, round by the right, the front and the left)
@@ -785,7 +787,8 @@ export default {
       },
       0
     );
-    let parked = false,
+    let footLift = false,
+      parked = false,
       wasAway = false,
       onLand = false,
       keyWasHeld = false;
@@ -799,6 +802,26 @@ export default {
       step({ dt, time }) {
         const here = S.where() === 'kasteeltrap',
           [lx, lz] = local();
+        // her feet on the stair: her card stands across the camera, so beside the next step up one foot was in that step.
+        // When a foot is over a higher step she stands on it (the other foot over the lower one, as on a real stair)
+        if (here && !S.playing() && girl.y > 0.05) {
+          const [cx, cz] = S.camAt(),
+            dx = cx - girl.x,
+            dz = cz - girl.z,
+            l = Math.hypot(dx, dz) || 1,
+            [rx, rz] = [dz / l, -dx / l],
+            h0 = S.heightAt(girl.x, girl.z) ?? girl.y;
+          let up = 0;
+          for (const s of [-1, 1]) {
+            const h = S.heightAt(girl.x + rx * s * FOOT, girl.z + rz * s * FOOT);
+            if (h !== null && h > h0 + 0.01) up = Math.max(up, Math.min(RISE, h - h0));
+          }
+          girl.lift = (girl.lift || 0) + (up - (girl.lift || 0)) * Math.min(1, dt * 20);
+          footLift = true;
+        } else if (footLift && !S.playing()) {
+          footLift = false;
+          girl.lift = 0;
+        }
         // the unicorn waits at the bottom while she climbs (it would only be in the way on the stair, and it is too big for it)
         if (here && uni) {
           if (!parked) wasAway = !!uni.away;

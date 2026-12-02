@@ -56,9 +56,10 @@ function room(k) {
         side: L.side,
         dark: '#2e2635',
         skirt: GOLD2,
+        // (in the paintings' room the windows stand further out: the paintings hang between them, not in front of them)
         windows: [
-          [-2.1, 2.2, 0.6, 0.8],
-          [2.1, 2.2, 0.6, 0.8]
+          [k === 1 ? -2.45 : -2.1, 2.2, 0.6, 0.8],
+          [k === 1 ? 2.45 : 2.1, 2.2, 0.6, 0.8]
         ],
         sky: ['#bfe3ea', '#cbd3ef', '#e8c6d8'][k - 1],
         frame: GOLD2,
@@ -144,7 +145,7 @@ function room(k) {
       /* ---------------- 1: the crooked paintings ---------------- */
       if (k === 1) {
         const PICS = [FIGS.grown, ANIMALS2.draakje, ANIMALS2.pauw],
-          PX = [-1.5, 0, 1.5];
+          PX = [-1.35, 0, 1.35];
         const paints = PICS.map((spec, i) => {
           const outer = new THREE.Group();
           put(outer, PX[i], 1.75, -D / 2 + 0.1);
@@ -511,13 +512,15 @@ function room(k) {
         const START3 = [sx, sz];
         const step3 = pre.step;
         step3.off = true;
-        const sWall = S.wall(sx, sz, SS / 2, SS / 2);
+        // (it keeps her out by her own half width too: she is stopped by its side, not with half of her inside it)
+        const BODY = 0.22,
+          sWall = S.wall(sx, sz, SS / 2 + BODY, SS / 2 + BODY);
         const place = () => {
           step3.pts = rect(sx - SS / 2, sz - SS / 2, sx + SS / 2, sz + SS / 2).map(S.at);
           const [wx, wz] = S.at([sx, sz]);
           sWall[0] = wx;
           sWall[1] = wz;
-          sWall[2] = sWall[3] = docked ? 0 : SS / 2;
+          sWall[2] = sWall[3] = docked ? 0 : SS / 2 + BODY;
           step3.off = !docked;
         };
         // a slide along one axis; it stops at the walls' margin, and against the chest it docks, lined up with it
