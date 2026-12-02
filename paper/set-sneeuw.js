@@ -153,14 +153,14 @@ export default {
       ribbon(
         [
           [-1.8, 1.6],
-          [-4.2, 3.2],
-          [-6.4, 4.6]
+          [-4.2, 2.3],
+          [-6.4, 2.8]
         ],
         0.85,
         918
       )
     ); // south-west, to the snowball yard
-    lay(blob(-8.8, 4.6, 3.4, 1.9, 919, 34, 0.06)); // (the same trodden snow as its way: one piece where they meet)
+    lay(blob(-8.8, 2.8, 3.4, 1.9, 919, 34, 0.06)); // (the same trodden snow as its way: one piece where they meet)
     // (the round place and the landing last, over the ends of the ways that meet in them; each yard comes after its way)
     lay(blob(0, -0.2, 3.3, 2.4, 912, 40, 0.06)); // the round place round the tree
     lay(blob(0, 8.6, 1.7, 1.1, 920, 30, 0.06)); // the landing: where the unicorn puts her down
@@ -176,10 +176,10 @@ export default {
       [1.1, 2.7],
       [-3.7, -2.4],
       [3.9, -2.5],
-      [-5.6, 3.5]
+      [-5.6, 1.7]
     ])
       iceLantern(S, x, H, z);
-    const man = snowman(S, -11.6, H, 3.3);
+    const man = snowman(S, -11.6, H, 1.5);
     const santaMan = santa(S, -7.7, -5.4);
     const deer = [
       reindeer(
@@ -242,7 +242,7 @@ export default {
       S,
       -7.6,
       H,
-      5.4,
+      3.6,
       () => [
         ...man.spheres().map(([x, y, z, r]) => ({ at: () => [x, y, z], r, hit: yy => man.hit(yy) })),
         ...flock.targets(),
@@ -310,7 +310,7 @@ export default {
       [-12.2, -6.9, -5.4, -2.8], // Santa's yard: the workshop's front, Santa, the sleigh and the reindeer's line
       [-14.6, -3.6, -8.8, 0.4], // where the reindeer wander
       [5.6, -9.8, 14.4, -0.8], // the igloo camp and the penguins' way down
-      [-13.2, 1.8, -4.4, 7.4], // the snowball yard: the heap, the fort, the snowman, her sister running about
+      [-13.2, 0.6, -4.4, 7.4], // the snowball yard: the heap, the fort, the snowman, her sister running about
       [-2.6, -7.6, 2.6, -2.0] // behind the tree (the three drifts)
     ];
     const treeOk = (x, z) => {
@@ -469,7 +469,7 @@ export default {
     for (let i = 0; i < 6; i++) {
       const a = -0.9 + i * 0.32,
         x = -7.6 + Math.cos(a) * 1.9,
-        z = 5.4 + Math.sin(a) * 1.4 + 0.9;
+        z = 3.6 + Math.sin(a) * 1.4 + 0.9;
       const b = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.32, 0.3), paper('#eaf1f7', { map: snowMap }));
       b.position.set(x, H + 0.16, z);
       b.rotation.y = -a - Math.PI / 2;
@@ -583,7 +583,7 @@ export default {
         { name: 'ijsbaan', zone: [5.4, -2.4, 14.6, 4.4], span: 12.5, tall: 8, rise: 0.44 }, // on the ice: looking down on it
         { name: 'sneeuw', span: 15, tall: 8.5, rise: 0.32 }
       ],
-      spots: { kerstboom: [0, 2.5, -1.3], sneeuwpop: [-11.6, 0.8, 3.3], sneeuwhoop: [-7.6, 0.4, 5.4] },
+      spots: { kerstboom: [0, 2.5, -1.3], sneeuwpop: [-11.6, 0.8, 1.5], sneeuwhoop: [-7.6, 0.4, 3.6] },
       places: {
         start: [0, 8.6],
         present: [lost[0].at[0] + 0.9, lost[0].at[1] + 0.3],
@@ -596,8 +596,8 @@ export default {
         igloos: [8.6, -4.2],
         penguins: [11.6, -3.2],
         pond: [9.6, 1.0],
-        heap: [-6.6, 6.0],
-        snowman: [-10.5, 3.8],
+        heap: [-6.6, 4.2],
+        snowman: [-10.5, 2.0],
         west: [-13.4, 1.6],
         east: [14.4, 2.6],
         north: [-1.0, -9.0]
