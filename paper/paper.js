@@ -4181,6 +4181,9 @@ function stepDoors(dt) {
       doorArmed = false;
       girl.x = stand[0];
       girl.z = stand[1];
+      // (through a door she stands on the floor there: a height a bed or a film held her at stays behind. Once one stayed
+      // on after the story's end, and out of the house she walked about sunk into the village's raised ground)
+      girl.floatY = undefined;
       girl.y = heightAt(girl.x, girl.z, girl) ?? 0;
       girl.dirX = -dir[0];
       girl.dirZ = -dir[1];

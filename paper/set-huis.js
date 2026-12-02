@@ -714,6 +714,8 @@ export default {
           girl.poseName = null;
           if (k >= 1) {
             girl.lift = 0;
+            // (out of bed she stands on the floor again: the bed's height, held while she lay there, lets go of her)
+            girl.floatY = undefined;
             S.stopPlay();
           }
         }
@@ -810,6 +812,8 @@ export default {
               girl.lift = 0;
               girl.z = bz + 0.78;
               girl.poseName = null;
+              // (she was the sister asleep in her bed, held at its height: now she stands on the floor)
+              girl.floatY = undefined;
             }
             // the other one: once the sleeper's eyes are open she turns and walks to her own bed, climbs in and lies down
             if (zs === 'wait') {
