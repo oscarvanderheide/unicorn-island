@@ -60,16 +60,15 @@ export default {
       }
       return p;
     };
-    const { SAND, GRASS, bridge: BR } = kasteelLand();
+    // (no beach round it any more, Oscar 2026-12-02: "the castle doesnt need a coastline": the gravel runs out to the
+    // island's rim, the sand's outline, and the mountains stand on that rim, half on the gravel and half in the sea)
+    const { SAND: RIM, bridge: BR } = kasteelLand();
 
     // the castle's own look (Oscar: the islands felt alike): 'the royal garden', pale gravel underfoot and on it formal lawns in box hedges
     const GRAVEL = paper('#e4dac6', { map: sandMap, bump: sandBump });
-    shore(S, [
-      [SAND, H_SAND, 0.55, GROUND.sand],
-      [GRASS, H_GRASS, 0.32, GRAVEL]
-    ]);
+    shore(S, [[RIM, H_GRASS, 0.87, GRAVEL]]);
     /* mountains all round the castle's island (Oscar: "add mountains around it. then players really need the flying unicorn to get there"):
-       no bridge any more, and a ring of paper peaks on the beach, their feet overlapping, tall and snow-capped at the back
+       no bridge any more, and a ring of paper peaks on the rim, their feet overlapping, tall and snow-capped at the back
        and the sides, low rocky hills at the front so the garden shows over them. They are not ground to stand on: she can
        only come down inside, in the garden, on her winged unicorn */
     const peaks = [],
@@ -82,7 +81,7 @@ export default {
     // heights still follow the cameras: tall only at the back (behind the castle, below its tower's top, where mama lands),
     // middling at the sides, low towards the meadow, and little at the front. The front row stood half a metre high because
     // at .8 to 1.25 it hid her legs when she walked right up to it (2026-12-01); now she is kept a step further off it
-    // there (a wider footprint inwards), and the mountains stand on the shore's outer edge, so they can be cute ones again.)
+    // there (a wider footprint inwards), and the little mountains stand a little out over the rim, so they can be cute ones again.)
     const SNOW = paper('#fbf7ee', { extra: { flatShading: true } });
     // the bell: wide at the foot, round at the top; s from the foot (0) to the top (1)
     const bellR = s => Math.pow(Math.log(0.1 + s * 0.9) / Math.log(0.1), 0.5);
@@ -146,18 +145,18 @@ export default {
         back = s < -0.3 && c > -0.5,
         west = c < -0.5 && !back,
         n = peaks.length,
-        // outwards, across the shore
+        // outwards, across the rim
         nl = Math.hypot(c / 20.5, s / 11.6),
         ox = c / 20.5 / nl,
         oz = s / 11.6 / nl;
       // the height and width for each stretch of the ring (the ceilings: see above)
       const [h, r, out, foot] = back
-        ? [2.7 + MR() * 1.0, 2.0 + MR() * 0.3, 0.4, 1.5]
+        ? [2.7 + MR() * 1.0, 2.0 + MR() * 0.3, 0.1, 1.5]
         : south
-          ? [0.9 + MR() * 0.18, 1.05 + MR() * 0.15, 0.75, 1.6]
+          ? [0.9 + MR() * 0.18, 1.05 + MR() * 0.15, 0.45, 1.6]
           : west
-            ? [1.0 + MR() * 0.25, 1.3 + MR() * 0.2, 0.3, 1.35]
-            : [1.7 + MR() * 0.55, 1.55 + MR() * 0.25, 0.3, 1.4];
+            ? [1.0 + MR() * 0.25, 1.3 + MR() * 0.2, 0, 1.35]
+            : [1.7 + MR() * 0.55, 1.55 + MR() * 0.25, 0, 1.4];
       mountain(x + ox * out, z + oz * out, h, r, (back ? LILAC : SOFT)[n % 4], 790 + n);
       // a baby mountain tucked in behind, between this one and the next
       const a2 = a + 0.06,
@@ -168,7 +167,7 @@ export default {
       peaks.push(circlePts(foot, 790 + n, 14).map(([px, pz]) => [x + px, z + pz]));
     }
 
-    S.sea({ land: [SAND], x0: -50, x1: 32, z0: -24, z1: 26, deep: [230, 180, 0, 0], fine: 1.8 });
+    S.sea({ land: [RIM], x0: -50, x1: 32, z0: -24, z1: 26, deep: [230, 180, 0, 0], fine: 1.8 });
 
     /* ---------------- the garden, laid out on its map (paper/islands/kasteel.md; Oscar, 2026-12-01: "the paths sometimes
        feel random ... some areas perhaps could benefit from like little hills"). The king's garden on two axes: she lands
@@ -205,8 +204,7 @@ export default {
     );
     for (const p of peaks) S.floor(null, p); // (first: where a mountain stands there is no ground)
     for (const r of Object.values(RISES)) S.floor(r.h, r.pts);
-    S.floor(H_GRASS, GRASS);
-    S.floor(H_SAND, SAND, 0.22);
+    S.floor(H_GRASS, RIM);
     const H_LAND = RISES.landing.h,
       H_KNOLL = RISES.knoll.h,
       H_TERR = RISES.terrace.h,
