@@ -248,9 +248,13 @@ export default {
     const laid = [];
     let layer = 0,
       top = H_SAND; // (the top of the last piece laid)
+    // (the boardwalk's ground gets a cut edge of its own colour: where a way runs into the square or into a landing, a pale
+    // one drew a seam across the boards, one piece laid on top of another instead of one boardwalk)
+    const BOARDS_HEX = ground('boards').color.getHexString();
     const lay = (pts, c, y = H_SAND) => {
       const up = 0.015 + layer++ * 0.003;
-      root.add(slab(pts, y + up, up, typeof c === 'string' ? P(c) : c, whiteEdge));
+      const m = typeof c === 'string' ? P(c) : c;
+      root.add(slab(pts, y + up, up, m, m.color && m.color.getHexString() === BOARDS_HEX ? m : whiteEdge));
       laid.push(pts);
       top = y + up;
       return pts;
