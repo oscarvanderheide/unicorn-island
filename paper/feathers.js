@@ -464,7 +464,11 @@ export function owlHoots(S, owlToy, o = {}) {
     glance.look = [(girl.x + to[0]) / 2, (girl.z + to[1]) / 2];
     glance.shot.span = Math.max(9, Math.hypot(to[0] - girl.x, to[1] - girl.z) * 1.7);
     glance.shot.ly = 0.6 + to[2] * 0.5;
-    if (!S.playing()) S.play(glance);
+    // (a toy takes her off her unicorn's back: on again when the glance is over)
+    if (!S.playing()) {
+      glance.rode = S.riding();
+      S.play(glance);
+    }
     // (slower the further she goes, so the girl sees where she flies to)
     fly = { t: 0, from: [f.x, f.lift || 0, f.z], to, secs: Math.max(1.8, Math.hypot(to[0] - f.x, to[1] - f.z) / 2.4) };
     f.hopV = 1.4;
@@ -486,6 +490,9 @@ export function owlHoots(S, owlToy, o = {}) {
     state: () => ({ answers, moons, thinking: think.on(), stop, flying: !!fly, lantern: lantern.g.visible, done }),
     step({ dt, time }) {
       think.step(dt);
+      // while she thinks of the night and the girl stands near the rock, the camera stands back and up a little, so her
+      // bubble is not under the buttons at the top of the close shot at the cave's mouth
+      if (think.on() && !S.playing() && Math.hypot(girl.x - f.x, girl.z - f.z) < 5) S.lens({ span: 8.5, ly: 1.3 });
       if (nudgeT > 0) {
         nudgeT -= dt;
         if (!night()) S.nudgeSky();
@@ -626,7 +633,11 @@ export function owlHoots(S, owlToy, o = {}) {
           f.lift = up1;
           f.floatY = f.y = S.heightAt(x1, z1) ?? 0;
           callT = 1.0;
-          setTimeout(() => S.playing() === glance && S.stopPlay(), 900);
+          setTimeout(() => {
+            if (S.playing() !== glance) return;
+            S.stopPlay();
+            if (glance.rode) S.remount();
+          }, 900);
         }
         // (a trail of little pale stars behind her as she flies: where she went)
         else if (Math.floor(fly.t * 8) !== Math.floor((fly.t - dt) * 8))

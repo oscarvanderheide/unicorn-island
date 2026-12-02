@@ -485,7 +485,7 @@ export default {
           h = 1.3 + back * 1.3 + R() * 0.7;
         // (none below the owl's ledge on the cave's right either. Left out here, after the dice are thrown, and not as a
         // clearing: one more clearing changed every throw after it and moved every pine on the island)
-        if (((x - rx - 2.0) / 1.65) ** 2 + ((z - rz - 2.6) / 2.65) ** 2 < 1) {
+        if (((x - rx - 2.3) / 1.65) ** 2 + ((z - rz - 2.6) / 2.65) ** 2 < 1) {
           n++;
           continue;
         }

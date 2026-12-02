@@ -643,9 +643,13 @@ witch: "kinda weird ... the girls hand her the feather as if they knew what was 
   calls every few seconds (wings out, a hoot, pale stars), and after each hoot back flies a short way on to the next of eight
   low branches beside the trails (they were three, high up, and south of her: above the top of the picture), a trail of
   little stars behind her, while the camera glides with her to where she lands (mine), and so on to her nest of owlets by
-  the oak. Test `t-paper-owlfind.mjs` (a shot from where the girl stands at each stop).
-- Not checked: the sounds by ear; the owl's day bubble in the close shot at the cave's mouth stands under the top-right
-  buttons (from the approach it is clear); the girls' sister does not come to the wings film.
+  the oak. While she thinks of the night near the rock the camera stands back a little (`S.lens`), so the bubble is clear
+  of the buttons in the close shot at the cave's mouth. Riding, the glide takes her off her unicorn's back as every toy does,
+  and puts her on again after. Test `t-paper-owlfind.mjs` (a shot from where the girl stands at each stop; `RIDE=1`).
+  Out of date since: `t-paper-owlwalk.mjs` (three stops) and `t-paper-witchtry.mjs` (the old try's timings).
+- Not checked: the sounds by ear; the moment the parrot's feather lands in her hair on the candy island. Seen, not changed:
+  standing right at the cave's mouth she is hidden behind the pine in front of it. Her sister does not come to the wings
+  film.
 
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 

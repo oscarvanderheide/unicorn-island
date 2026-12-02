@@ -29,6 +29,7 @@ export default async function (t) {
   // night falls with her at the cave: the owl is still on her ledge, awake, and calls
   await t.ev(`__p.placeAt(${w.grot[0]}, ${w.grot[1] + 2.4})`); await t.sleep(1000);
   await t.ev(`__p.evening(true)`); await t.sleep(3000);
+  if (process.env.RIDE) { await t.ev(`__p.mount()`); await t.sleep(500); ok((await t.ev(`__p.ride()`)).on, 'she rides'); }
   const o1 = await owl(); ok(Math.hypot(o1[0] - o0[0], o1[1] - o0[1]) < 0.1, 'at night she is still on her ledge: ' + JSON.stringify(o1));
   await shot('2-night-ledge');
   for (let i = 0; i < 10; i++) {
@@ -39,6 +40,7 @@ export default async function (t) {
     await t.sleep(900); await shot('3-fly' + i);
     await until(`!__p.toy('uilroep').flying`, 8); await t.sleep(500); await shot('4-perch' + i);
     console.log('stop', JSON.stringify(await st()), JSON.stringify(await owl()));
+    if (process.env.RIDE) { await until(`!__p.playing()`, 6); await t.sleep(200); ok((await t.ev(`__p.ride()`)).on, 'still on her unicorn after the glide'); }
     if ((await st()).done) break;
   }
   ok(await until(`__p.ride().feathers.includes('uil')`, 12), 'the owl’s feather is hers'); await shot('5-feather');
