@@ -131,3 +131,19 @@ the rainbow tree.
 
 Still to judge: from the default camera the gummy bear stands blurred in the foreground of the `pond`, `rabbit` and `tree`
 shots, as before.
+
+## No ways, three low rises (2026-12-02)
+
+Oscar, on the flat island: "now its flat but thats not necessary. we can have some heightened parts, but dont go too crazy
+with it. some house can be on a heightened part. if we want a really higher part, we can add pebbles to climb. i think the
+paths are ugly. how about no paths in candy island."
+
+- **No ways at all:** gone are the striped ways, the round place, the flare off the jetty and the paved spots at the
+  doors. The "Ways" part of the brief above no longer holds. She walks anywhere; the sweets, houses and rainbow are what she
+  walks to.
+- **Three low rises** (`RISES`, `H_RISE` 0.26: a single card with its cut edge, stepped up onto anywhere), one under each
+  game house with its bed: lilac under the memory house, lemon under the stamp house, mint under the xylophone house.
+  Things standing on a rise take its height (`riseAt`). The places `memory`, `stamps` and `xylophone` moved onto them.
+- **No high part with pebbles yet.** A game house is entered by walking to its door, which a climbing wall would break,
+  and `__p.reach` does not count climbing walls. If one is wanted, it should be a lookout of its own with nothing that has
+  to be walked to on top.
