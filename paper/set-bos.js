@@ -248,7 +248,7 @@ export default {
     const CLEARINGS = [
       [CR[0], CR[1] + 0.2, 4.3, 3.5, false], // round the beech, its bushes and its signpost
       [rx, mouthZ + 1.0, 2.8, 1.6, false], // before the cave's mouth
-      [rx - 2.3, rz + 2.6, 1.4, 2.4, false], // (and below the owl's ledge: a pine there took her taps)
+      [rx - 2.3, rz + 2.6, 1.4, 2.4, false], // (and below where the owl's ledge was, on the cave's left: a pine there took her taps)
       [ax + 0.4, az + 0.6, 3.4, 2.4, false], // the cabin's
       [hwx - 0.3, hwz + 0.6, 3.4, 2.5, false], // the witch's garden (laid below in her own green)
       [nx, nz, 1.9, 1.7, true], // the hedgehog's nook
@@ -483,6 +483,12 @@ export default {
         // (tall at the back, where the island rises; smaller towards the south shore, which is the camera's side)
         const back = Math.max(0, Math.min(1, (6 - z) / 16)),
           h = 1.3 + back * 1.3 + R() * 0.7;
+        // (none below the owl's ledge on the cave's right either. Left out here, after the dice are thrown, and not as a
+        // clearing: one more clearing changed every throw after it and moved every pine on the island)
+        if (((x - rx - 2.0) / 1.65) ** 2 + ((z - rz - 2.6) / 2.65) ** 2 < 1) {
+          n++;
+          continue;
+        }
         // a pine that can never stand between the camera (in the south) and her is a plain card in one piece with all the
         // others (one draw, for the phone); only the pines just south of where she walks are trees of their own, which a
         // shot takes away while they stand in front of her
@@ -564,7 +570,9 @@ export default {
     // who lives here (critters.js): the shy hedgehog in the nook, the owl asleep on the cave's ledge, the squirrel at the oak
     const live = {
       egel: hedgehog(S, nx + 0.3, nz + 0.2),
-      uil: owl(S, rx - 2.3, rz + 0.45, 1.1),
+      // (on the cave's right, Oscar 2026-12-02: "make it sit on the right side of the cave", so her thought bubble floats
+      // out over the grass beside the rock and not into it)
+      uil: owl(S, rx + 1.6, rz + 0.75, 1.1),
       eekhoorn: squirrel(S, tx - 0.8, tz + 0.6, 1.4, 'eekhoorn', [tx, tz - 0.15, 0.5]),
       // more of the forest's own (Oscar: deer, boar, squirrels): a shy fawn that grazes in the orchard, a row of boar piglets rooting in the west, two more squirrels
       hert: deer(S, [
@@ -579,9 +587,17 @@ export default {
     // her feather at night: she leads the way with hoots, branch by branch, to her nest by the big oak; the lantern finds
     // fireflies by the beech, glowing toadstools by the orchard and a fox's eyes on the way to the oak (feathers.js)
     const hoots = owlHoots(S, live.uil, {
+      // (from her ledge, branch by branch beside the trails, never further than she can be seen from the last: down from the
+      // cave, the beech, along the east trail, the orchard, on along it, and her nest by the oak)
+      // (low branches, about her girl's height: higher up, south of her, she was over the top of the picture)
       way: [
-        [CR[0] + 1.0, CR[1] - 1.2, 2.1],
-        [ox + 0.9, oz - 0.9, 1.7],
+        [5.5, -3.4, 1.0],
+        [CR[0] + 1.0, CR[1] - 1.2, 1.3],
+        [5.4, -1.0, 1.0],
+        [9.2, -0.5, 1.1],
+        [ox + 0.9, oz - 0.9, 1.1],
+        [17.6, -0.4, 1.1],
+        [21.4, -0.3, 1.1],
         [tx + 1.8, tz + 1.3, 0.95]
       ],
       sights: [

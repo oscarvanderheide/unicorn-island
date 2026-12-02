@@ -343,7 +343,9 @@ export function drums(S, x, y, z, parrot) {
 export function owlHoots(S, owlToy, o = {}) {
   const { girl, sfx } = S,
     f = owlToy.f,
-    think = bubbleOver(S, 'gedachte-maan', THOUGHTS.maan, 0, 1.0),
+    // (the night: a crescent moon on dark sky, like the sky button's moon. Oscar, 2026-12-02: "maybe don't do the sun ...
+    // but show the moon instead"; the round moon with a face read as the sun)
+    think = bubbleOver(S, 'gedachte-nacht', THOUGHTS.nacht, 0, 1.0),
     own = f.onTap;
   const home = [f.x, f.z, f.lift || 0],
     way = (o.way || []).map(([x, z, up]) => [...S.at([x, z]), up]),
@@ -352,6 +354,10 @@ export function owlHoots(S, owlToy, o = {}) {
     const w = way[way.length - 1];
     way[way.length - 1] = [w[0] + 0.5, w[1] + 0.02, w[2] + 0.12];
   } // (at the end she sits on the nest's rim, beside her owlets)
+  // her own ledge is the first stop: when night falls she is awake there and calls, and only when the girl has come and hooted
+  // back does she fly on (Oscar, 2026-12-02: "I don't know where to find the owl babies": she used to be gone from her ledge
+  // to the first branch the moment it was night, out of sight)
+  if (way.length) way.unshift([...home.slice(0, 2), home[2]]);
   let stop = -1,
     fly = null,
     hoot = -1,
@@ -360,7 +366,8 @@ export function owlHoots(S, owlToy, o = {}) {
     moons = 0,
     done = false,
     given = false,
-    held = false;
+    held = false,
+    callT = 1.2;
   // the lantern: a little paper lantern in her hand, and a warm light that goes with her
   const lantern = S.figure('uil-lantaarn', LANTERN);
   lantern.thing = true;
@@ -443,10 +450,23 @@ export function owlHoots(S, owlToy, o = {}) {
   });
   const night = () => S.eve() > 0.5,
     walking = () => night() && S.feathers.wants('uil') && S.where() === 'bos' && !done;
+  // while she flies on, the camera glides along with her to her next branch and waits there a moment, so the girls see where
+  // she went (mine): then it comes back to the girl
+  const glance = {
+    look: [0, 0],
+    rate: 1.1,
+    shot: { span: 9, ly: 0.9 },
+    step() {}
+  };
   const toStop = i => {
     stop = i;
     const to = way[i];
-    fly = { t: 0, from: [f.x, f.lift || 0, f.z], to };
+    glance.look = [(girl.x + to[0]) / 2, (girl.z + to[1]) / 2];
+    glance.shot.span = Math.max(9, Math.hypot(to[0] - girl.x, to[1] - girl.z) * 1.7);
+    glance.shot.ly = 0.6 + to[2] * 0.5;
+    if (!S.playing()) S.play(glance);
+    // (slower the further she goes, so the girl sees where she flies to)
+    fly = { t: 0, from: [f.x, f.lift || 0, f.z], to, secs: Math.max(1.8, Math.hypot(to[0] - f.x, to[1] - f.z) / 2.4) };
     f.hopV = 1.4;
     sfx.flutter();
   };
@@ -526,6 +546,7 @@ export function owlHoots(S, owlToy, o = {}) {
           q.face = i ? 1 : -1;
         });
       if (!on && !done) {
+        if (S.playing() === glance) S.stopPlay();
         if (stop >= 0 || fly) {
           stop = -1;
           fly = null;
@@ -546,6 +567,17 @@ export function owlHoots(S, owlToy, o = {}) {
         f.floatY = f.y = S.heightAt(at[0], at[1]) ?? 0;
         f.lift = at[2];
         if (hoot < 0 && Math.hypot(girl.x - f.x, girl.z - f.z) < 2.4) hoot = 0;
+        // while the girl is not near, she calls now and then from her branch: wings out, a hoot, a few pale stars over her,
+        // so she can be found in the dark
+        else if (hoot < 0 && (callT -= dt) <= 0) {
+          callT = 3.4;
+          if (own) own();
+          else {
+            f.hopV = 1.6;
+            sfx.hoot();
+          }
+          S.confetti(f.x, f.y + f.lift + f.H * 0.9, f.z + 0.05, ['#fff3a6', '#fbf7ee'], 4, S.starGeo, 0.8);
+        }
       }
       if (hoot >= 0) {
         const was = hoot;
@@ -580,7 +612,7 @@ export function owlHoots(S, owlToy, o = {}) {
       }
       if (fly) {
         fly.t += dt;
-        const k = Math.min(1, fly.t / 1.8),
+        const k = Math.min(1, fly.t / fly.secs),
           e = k * k * (3 - 2 * k),
           [x0, up0, z0] = [fly.from[0], fly.from[1], fly.from[2]],
           [x1, z1, up1] = fly.to;
@@ -593,7 +625,12 @@ export function owlHoots(S, owlToy, o = {}) {
           fly = null;
           f.lift = up1;
           f.floatY = f.y = S.heightAt(x1, z1) ?? 0;
+          callT = 1.0;
+          setTimeout(() => S.playing() === glance && S.stopPlay(), 900);
         }
+        // (a trail of little pale stars behind her as she flies: where she went)
+        else if (Math.floor(fly.t * 8) !== Math.floor((fly.t - dt) * 8))
+          S.confetti(f.x, f.lift + f.H * 0.5, f.z, ['#fff3a6', '#fbf7ee'], 1, S.starGeo, 0.25);
       }
     }
   };
