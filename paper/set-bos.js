@@ -86,7 +86,7 @@ export default {
     // [a point on land on the planks' line, out along (ux, uz), half the planks' width, their wood, the way's own width]
     const NOTCHES = [
       { c: [BR[0], BR[1] - 1], u: [0, 1], half: 0.7, wood: '#b4afa4', path: 0.85 }, // the village's bridge (set-dorp.js, deck -0.12)
-      { c: [-16.83, 9.7], u: [-0.866, 0.5], half: 0.66, wood: '#a97a4e', path: 0.7 } // the jetty of round logs (jetty.js, below)
+      { c: [-17.1, 9.4], u: [-0.6, 0.8], half: 0.66, wood: '#a97a4e', path: 0.7 } // the jetty of round logs (jetty.js, below), out to the south-south-west so its trail leaves it heading north
     ];
     // where the line c + n s + u t leaves the polygon outward: [t, edge, point], or null
     const leave = (P, c, u, n, sv) => {
@@ -214,8 +214,9 @@ export default {
     // walking through the trees. the tree with the road signs also isnt really in a central area" (paper/islands/bos.md).
     // The trees fill the island from shore to shore; the trails wind through them; everybody lives in a small clearing of
     // their own off a trail, glimpsed between the trunks. The old silver beech stands in the middle, where the trails meet.
-    // A tree between the camera and her is taken away while it stands there (every shot here has clearView: paper.js
-    // hideTreesInFront), so the trees may stand on the camera's side too.
+    // The trees stay where they stand, also between the camera and her (Oscar: "trees get hidden when im behind this but
+    // thats exactly what i dont want. i want to feel a bit lost in the forest"); only the low camera at the oak's foot takes
+    // a tree away from in front of the lens (clearView on its shot, as it always had).
     const laid = [];
     // (each piece lies a hair higher than the one before: two flat cards at exactly the same height flicker where they overlap)
     let layer = 0;
@@ -223,7 +224,10 @@ export default {
       const up = 0.015 + layer++ * 0.003;
       const m = typeof c === 'string' ? P(c) : c;
       // (a trail's rim of moss gets a mossy cut edge: a white one read as a grey seam along the trail)
-      root.add(slab(pts, y + up, up, m, m.color && m.color.getHexString() === '86a266' ? m : whiteEdge));
+      // (a trail's rim of moss gets a mossy cut edge, a white one read as a grey seam; and the trails' earth an earthen one,
+      // so where one trail's earth runs into another's, or into a landing's, they read as one piece, not one on top of another)
+      const hex = m.color && m.color.getHexString();
+      root.add(slab(pts, y + up, up, m, hex === '86a266' || hex === 'cbb089' ? m : whiteEdge));
       laid.push(pts);
       return pts;
     };
@@ -265,6 +269,13 @@ export default {
     // ends, and every trail comes in straight at it, as spokes to a hub)
     const RING = 1.75,
       spoke = (deg, r) => [CR[0] + Math.cos((deg / 180) * Math.PI) * r, CR[1] + Math.sin((deg / 180) * Math.PI) * r];
+    // Every trail's rim of moss is laid first and all their earth after, so where trails meet (and where a trail leaves a
+    // landing) the earth runs together into one shape with the moss only round its outside, instead of one trail's green
+    // rim lying across the next one's earth (Oscar: "the connections for other paths also feel weird. like just things
+    // added on top of each other instead of truly being connected")
+    const RIMS = [],
+      EARTH = [],
+      MOSSY = paper('#86a266', { map: grassMap, bump: grassBump });
     // where a trail leaves the bridge or the jetty it is as wide as the planks, and narrows softly to its own width
     for (const N of NOTCHES) {
       const [u, n] = unit(N),
@@ -275,13 +286,24 @@ export default {
           e = f * f * (3 - 2 * f); // (a soft curve in, not a straight funnel)
         side.push([N.tIn - 0.05 - f * 1.3, N.half - 0.03 + (N.path / 2 - (N.half - 0.03)) * e]);
       }
-      lay([...side.map(([t, h]) => at(t, h)), ...side.reverse().map(([t, h]) => at(t, -h))], ground('trail'));
-      N.way = at(N.tIn - 1.23, 0); // (the trail itself starts just inside the flare's narrow end)
+      // (with the trail's own rim of moss round it, so the trail and its wide start are one piece: Oscar, at the jetty, "the
+      // normal path with the green sides is like on top of some part without green sides and like at a very sharp weird angle")
+      const flare = [...side.map(([t, h]) => at(t, h)), ...[...side].reverse().map(([t, h]) => at(t, -h))];
+      RIMS.push([...side.map(([t, h]) => at(t, h + 0.16)), ...[...side].reverse().map(([t, h]) => at(t, -h - 0.16))]);
+      EARTH.push(() => lay(flare, ground('trail')));
+      N.way = at(N.tIn - 1.0, 0); // (the trail starts inside the flare's narrow end)
+      N.on = at(N.tIn - 2.2, 0); // (and runs on straight along the planks' line before it bends)
     }
-    const [fromBridge, fromJetty] = NOTCHES.map(N => N.way);
-    const trail = (line, w, seed) => way(root, lay, line, w, seed, 'trail');
+    const [fromBridge, fromJetty] = NOTCHES.map(N => N.way),
+      [onBridge, onJetty] = NOTCHES.map(N => N.on);
+    const trail = (line, w, seed) => {
+      RIMS.push(ribbon(line, w + 0.32, seed + 1, 0.16));
+      // (the trail's own rim is already in RIMS: paths.js way lays one first, skip it here)
+      const noRim = (pts, m, y) => (m.color && m.color.getHexString() === '86a266' ? null : lay(pts, m, y));
+      EARTH.push(() => way(root, noRim, line, w, seed, 'trail'));
+    };
     // the main trail: from the bridge up through the wood to the beech
-    trail([fromBridge, [7.6, 8.0], [6.0, 5.4], [4.0, 3.6], spoke(48, 2.75), spoke(48, 1.45)], 0.85, 234);
+    trail([fromBridge, onBridge, [7.6, 8.0], [6.0, 5.4], [4.0, 3.6], spoke(48, 2.75), spoke(48, 1.45)], 0.85, 234);
     // north, up to the cave's mouth
     // (it leaves the ring to the north-east and bends back to the mouth: straight north of the beech she walked behind its
     // crown, seen from the camera)
@@ -359,7 +381,9 @@ export default {
       251
     );
     // from the jetty north, past the hedgehog's nook, to the witch's pot
-    trail([fromJetty, [-17.6, 7.9], [-19.4, 5.6], [-20.1, 3.0], [-19.7, 0.6], [-18.0, -1.32]], 0.7, 244);
+    trail([fromJetty, onJetty, [-16.9, 6.6], [-18.4, 4.6], [-19.4, 2.6], [-19.3, 0.6], [-18.0, -1.32]], 0.7, 244);
+    for (const pts of RIMS) lay(pts, MOSSY);
+    for (const f of EARTH) f();
     lay(blob(CR[0], CR[1], RING, RING, 239, 56, 0), ground('trail')); // the ring of earth round the beech
     lay(blob(CR[0], CR[1], 1.0, 1.0, 241, 44, 0), GROUND.grass); // (moss in the middle, round its roots)
 
@@ -587,7 +611,7 @@ export default {
       vlinder2: butterfly(S, ox, oz + 0.3, 'v2', '#bba6ea', '#f6efe2')
     };
 
-    jetty(S, 'bos', [-17.7, 10.2], [-0.866, 0.5]); // a jetty of round logs in the west: the boat comes in here too (boat.js, jetty.js)
+    jetty(S, 'bos', [-17.7, 10.2], [-0.6, 0.8]); // a jetty of round logs in the west: the boat comes in here too (boat.js, jetty.js)
     // the red mushroom with white dots the witch's shrinking potion wants: once she has asked for it, the boar piglets root it
     // up (potion.js). (It used to stand in the clearing where the paths meet, found before the witch was ever met. Oscar)
     const theShroom = mushroom(S, live.zwijn);
@@ -634,12 +658,10 @@ export default {
           span: 10,
           tall: 7,
           rise: 0.2,
-          ly: 0.3,
-          clearView: true
+          ly: 0.3
         }, // at the crossing the camera comes closer: the signpost's pictures, the bushes
         {
           name: 'grot',
-          clearView: true,
           zone: [rx - 1.9, mouthZ - 0.2, rx + 1.9, mouthZ + 1.9],
           span: 8.5,
           tall: 6,
@@ -664,7 +686,7 @@ export default {
           dof: 1.2,
           range: 1.4
         }, // at the oak's foot the camera is already low on the grass, looking up at the treehouse
-        { name: 'bos', clearView: true, span: 13, rise: 0.3 } // (trees in front of her are taken away: paper.js hideTreesInFront)
+        { name: 'bos', span: 13, rise: 0.3 } // (trees stay where they stand, also in front of her: Oscar, "i want to feel a bit lost in the forest")
       ],
       spots: { grot: [rx, 0.6, mouthZ] },
       places: {
