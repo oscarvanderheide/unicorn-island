@@ -7,7 +7,7 @@
 //   the snowball yard in the south-west: a heap of snow to make snowballs from, and the snowman she builds
 //   the ice           the frozen pond: she glides on it
 // The camera looks from the south: tall things stand at the back and the sides, the south is open.
-import { THREE, rng, paper, slab, card, blob, ribbon, inPoly, edgeDist, whiteEdge } from './kit.js';
+import { THREE, rng, paper, slab, card, blob, ribbon, inPoly, edgeDist } from './kit.js';
 import { sneeuwLand } from './lands.js';
 import { cardField } from './cardfield.js';
 import { CARDS5 } from './cards5.js';
@@ -89,14 +89,16 @@ export default {
     /* ---------------- paths of packed snow ---------------- */
     const laid = [POND];
     let layer = 0;
+    // (packed snow gets a cut edge of its own: where a way runs into the round place, a yard or the landing, a pale one drew a
+    // seam across it, one piece laid on top of another instead of one trodden way. Oscar, of the forest: "the connections for
+    // other paths also feel weird. like just things added on top of each other instead of truly being connected")
     const lay = (pts, c = '#dbe5ee') => {
-      const up = 0.015 + layer++ * 0.003;
-      root.add(slab(pts, H + up, up, paper(c, { map: snowMap }), whiteEdge));
+      const up = 0.015 + layer++ * 0.003,
+        m = paper(c, { map: snowMap });
+      root.add(slab(pts, H + up, up, m, m));
       laid.push(pts);
       return pts;
     };
-    lay(blob(0, -0.2, 3.3, 2.4, 912, 40, 0.06)); // the round place round the tree
-    lay(blob(0, 8.6, 1.7, 1.1, 920, 30, 0.06)); // the landing: where the unicorn puts her down
     lay(
       ribbon(
         [
@@ -135,7 +137,6 @@ export default {
         916
       )
     ); // east, to the igloos
-    lay(blob(10.4, -4.4, 3.2, 1.4, 917, 30, 0.06));
     lay(
       ribbon(
         [
@@ -147,6 +148,7 @@ export default {
         921
       )
     ); // the penguins' way from their camp down to the ice (it stops on the bank: the ice is the ice)
+    lay(blob(10.4, -4.4, 3.2, 1.4, 917, 30, 0.06));
     lay(
       ribbon(
         [
@@ -159,6 +161,9 @@ export default {
       )
     ); // south-west, to the snowball yard
     lay(blob(-8.8, 4.6, 3.4, 1.9, 919, 34, 0.06)); // (the same trodden snow as its way: one piece where they meet)
+    // (the round place and the landing last, over the ends of the ways that meet in them; each yard comes after its way)
+    lay(blob(0, -0.2, 3.3, 2.4, 912, 40, 0.06)); // the round place round the tree
+    lay(blob(0, 8.6, 1.7, 1.1, 920, 30, 0.06)); // the landing: where the unicorn puts her down
 
     /* ---------------- the things ---------------- */
     const tree = christmasTree(S, 0, H, -1.3);
