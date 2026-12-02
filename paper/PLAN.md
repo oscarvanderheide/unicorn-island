@@ -597,13 +597,55 @@ needs to feel right and not rushed".
   top side-on, her baby nearest the castle and nearest the camera. Excited (hops, turning about, neighs, little stars, about
   3.5 s); she looks up after her mama; up on her hind legs kicking, a big hop, plop; a run-up of little hops, up, plop again;
   sad (head down, three falling notes, two tears, the camera slowly in, about 4 s); the girls think, a swirl over each (about
-  4.5 s); aha, a star; both think of the witch on her broom while her baby looks up at their clouds. About 41 s in all.
+  4.5 s); aha, a star; both think of the witch on her broom while her baby looks up at their clouds. About 41 s in all. (2026-12-02: about 45 s, with her wish bubble and her crying: see below.)
 - Tests: `t-paper-candylead.mjs` and `t-paper-mama.mjs` eat the strawberry to start the film.
 - **Paper berries** round the ledges (Oscar: "the decorations on the sides of the layers of the cake should be paper style"):
   round cards with a white cut edge facing out, a pale spot and a leaf card, no more round balls.
 - Also: held right from the lawn left of the stair's foot now takes her onto it; if she slides down while her baby waits on
   the top, her baby comes down and leads her up again; the slide is glued inside its own group (it can step aside and is
   still a few draws: 191 near the cake, it was 671 unglued); `__p.screenOf(x, y, z)` for tests that tap the real screen.
+
+## The wish to fly, the witch's feather films, the owl by night (Oscar, 2026-12-02)
+
+Oscar played from the cake to the owl: the baby's cry after her tries "not really obvious"; at the witch's try the baby
+"partly behind ... a tree"; the owl should "sit on the right side of the cave", her bubble was "partly inside of the cave"
+and showed something like a sun ("show the moon instead"); and "I don't know where to find the owl babies". Then, about the
+witch: "kinda weird ... the girls hand her the feather as if they knew what was going on". Built that day:
+
+- **The cake film** (mamafly.js): when the baby looks up after her mama she thinks a bubble: blue sky, her mama with her
+  wings out and she herself flying up after her (no wings of her own: mine, the wings are the witch's answer). Then the two
+  tries and plops. Then she cries plainly: two fat tears fall in turn from her eye, her shoulders shake, little sobs, and the
+  wish comes back over her head until the girls start to think. About 45 s. Test `t-paper-mama.mjs`.
+- **The feathers are worn in her hair** (paper.js `stepHairFeathers`, Oscar: "the feather after getting it from the parrot
+  should be worn by the character in hair"): every feather she has stands up behind her head in a little fan till the wings
+  are made. `S.feathers.inHair(bird, on)` hides one while a film flies it to the pot; `hairAt(bird)` is where it is.
+- **The witch's try, retold** (folk.js mode `try`, beats in `TRY`): the girls' clouds (mama on the tower, the baby plopping),
+  her swirl, aha; then she thinks of the feather (a bubble of it) and holds her open hand out to the girl while the feather in
+  her hair twinkles; it flies from her hair into the pot; she stirs and red, blue and yellow steam billows up (paper puffs,
+  `steamOf`); two little red wings rise out of the steam and fly onto the baby (`wingsCard`, `flyWings`); the flap, the
+  wobble, the plop; the wings go poof and the feather hops back into her hair; she thinks again, the owl with her feather on
+  a bit of night sky, then the gull with his on blue (`birdFeather`), one after the other. About 36 s.
+- **A tap on her later** while those feathers are missing: the same two bubbles, one after the other (mode `birds`), only
+  the birds still missing. (The old row of feathers in the steam is no longer shown for the wings.)
+- **The good wings** (mode `wings`, beats in `WINGS_T`, Oscar: "the good wings arise from the colored smoke ... and they go
+  on the unicorn. and then we girl steps on unicorn and she starts flying. and we go back to the game already on the unicorn
+  in flying mode"): coming near her with all three feathers starts it (a tap too). One by one they fly from her hair into
+  the pot, she stirs, pearly steam, the wings rise out of it and settle on the baby (`S.giveWings`), a flap up and round, the
+  witch cheers, the girl hops on, and the film ends with them taking off (`S.remount`, `S.takeOff`): she is in the air. About
+  15 s.
+- In both films the baby stands **on the witch's left, past her broom**, in the open (`BABY_AT`); on the girls' right a pine
+  stood between her and the camera.
+- Test `t-paper-witchfilms.mjs` (`ONLY=try|birds|wings`; the wings from the story point "Three feathers: to the witch").
+- **The owl** (set-bos.js, feathers.js `owlHoots`): her ledge is on the cave's right (`rx + 1.6`), so her bubble floats out
+  over the grass; the pine in front of it is left out after the tree dice are thrown (a new clearing would have moved every
+  pine on the island). By day her bubble is the night (`THOUGHTS.nacht`, a crescent moon on dark sky like the sky button's
+  moon). By night she no longer vanishes from her ledge to the beech: her ledge is her first stop, she waits there awake and
+  calls every few seconds (wings out, a hoot, pale stars), and after each hoot back flies a short way on to the next of eight
+  low branches beside the trails (they were three, high up, and south of her: above the top of the picture), a trail of
+  little stars behind her, while the camera glides with her to where she lands (mine), and so on to her nest of owlets by
+  the oak. Test `t-paper-owlfind.mjs` (a shot from where the girl stands at each stop).
+- Not checked: the sounds by ear; the owl's day bubble in the close shot at the cave's mouth stands under the top-right
+  buttons (from the approach it is clear); the girls' sister does not come to the wings film.
 
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 
