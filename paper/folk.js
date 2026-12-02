@@ -22,6 +22,145 @@ import { broomFor } from './witchfly.js';
 import { FIGS } from './figures.js';
 import { E as cE, P as cP, S as cS, piece as cPiece, ink as cInk } from './cut.js';
 import { standCard } from './cardfield.js';
+import { drawWing } from './wing.js';
+
+/* the witch's two feather films (Oscar, 2026-12-02): at her aha she thinks of the feather the girl wears in her hair and
+   holds out her hand for it; in the pot it goes, she stirs, coloured steam billows up, and wings rise out of it and fly onto
+   the baby. After the try she thinks of the two birds still to visit, each with its feather. With all three: the good wings */
+/** a bird with its feather beside it, for her thought bubble: who to go to, and what for. Behind the bird a bit of its own
+ *  sky (the owl's night, the gull's blue day), so the white gull does not vanish into the white cloud */
+const birdFeather = (bird, spec, sky, sky2) => ({
+  w: 260,
+  h: 190,
+  frames: 1,
+  size: 0.55,
+  draw(g) {
+    cPiece(g, sky, cE(92, 102, 92, 86), 0.4);
+    cInk(g, sky2, cE(92, 160, 80, 22));
+    const k = Math.min(170 / spec.w, 170 / spec.h);
+    g.save();
+    g.translate(8, 186 - spec.h * k);
+    g.scale(k, k);
+    spec.draw(g, 0);
+    g.restore();
+    const fe = THINGS['veer-' + bird],
+      q = 170 / fe.h;
+    g.save();
+    g.translate(222, 98);
+    g.rotate(0.3);
+    g.translate((-fe.w * q) / 2, (-fe.h * q) / 2);
+    g.scale(q, q);
+    fe.draw(g, 0);
+    g.restore();
+  }
+});
+/** the feather alone, big: "that feather of yours, please" */
+const FEATHER_ASK = {
+  w: 200,
+  h: 200,
+  frames: 1,
+  size: 0.5,
+  draw(g) {
+    const fe = THINGS['veer-papegaai'],
+      q = 186 / fe.h;
+    g.save();
+    g.translate(100, 100);
+    g.rotate(0.35);
+    g.translate((-fe.w * q) / 2, (-fe.h * q) / 2);
+    g.scale(q, q);
+    fe.draw(g, 0);
+    g.restore();
+    for (const [x, y, r] of [
+      [38, 40, 10],
+      [168, 150, 8],
+      [160, 36, 7]
+    ])
+      cPiece(
+        g,
+        '#f2c65c',
+        cP([
+          [x, y - r],
+          [x + r * 0.3, y - r * 0.3],
+          [x + r, y],
+          [x + r * 0.3, y + r * 0.3],
+          [x, y + r],
+          [x - r * 0.3, y + r * 0.3],
+          [x - r, y],
+          [x - r * 0.3, y - r * 0.3]
+        ]),
+        0.4
+      );
+  }
+};
+/** a pair of wings rising out of the steam and flying onto the baby (the parrot's red and blue, or the good pearl ones) */
+const wingsCard = (under, over) => ({
+  w: 240,
+  h: 120,
+  frames: 1,
+  size: 0.5,
+  thing: true,
+  draw(g) {
+    drawWing(g, 112, 96, 84, 1, under, over);
+    drawWing(g, 128, 96, 84, -1, under, over);
+  }
+});
+/** a puff of coloured steam, cut from paper */
+const puffCard = c => ({
+  w: 120,
+  h: 100,
+  frames: 1,
+  size: 0.42,
+  thing: true,
+  draw(g) {
+    cPiece(g, c, cE(60, 56, 40, 32), 0.4);
+    cPiece(g, c, cE(34, 62, 26, 22), 0.4);
+    cPiece(g, c, cE(86, 60, 28, 24), 0.4);
+    cPiece(g, c, cE(60, 34, 28, 24), 0.4);
+    cInk(g, 'rgba(255,255,255,.35)', cE(50, 40, 12, 9));
+  }
+});
+/** coloured steam out of the pot: puff(n) sends n more up; step(dt, x, y, z) moves them (the pot's top) */
+function steamOf(S, name, cols, n = 9) {
+  const ps = Array.from({ length: n }, (_, i) => {
+    const f = S.figure(name + i, puffCard(cols[i % cols.length]));
+    f.thing = true;
+    f.g.visible = false;
+    if (f.mesh) f.mesh.castShadow = false;
+    return { f, t: -1, dx: 0, i };
+  });
+  let next = 0;
+  return {
+    puff(k = 1) {
+      for (let j = 0; j < k; j++) {
+        const p = ps[next++ % n];
+        p.t = 0;
+        p.dx = (Math.random() - 0.5) * 0.9;
+      }
+    },
+    step(dt, x, y, z) {
+      for (const p of ps) {
+        if (p.t < 0) {
+          p.f.g.visible = false;
+          continue;
+        }
+        p.t += dt;
+        const k = p.t / 2.6;
+        if (k >= 1) {
+          p.t = -1;
+          p.f.g.visible = false;
+          continue;
+        }
+        // up it billows, swelling, swaying, and shrinks away at the top
+        p.f.g.visible = true;
+        p.f.face = 1;
+        p.f.x = x + p.dx * k + Math.sin(p.t * 3 + p.i) * 0.12;
+        p.f.z = z + 0.15 + p.i * 0.004;
+        p.f.floatY = p.f.y = y + k * 1.7;
+        p.f.g.scale.setScalar(Math.max(0.05, (0.6 + k * 1.4) * Math.min(1, (1 - k) * 4)));
+      }
+    }
+  };
+}
 
 // what the girls show the witch before her try (Oscar, 2026-11-30: the girls' clouds first, then her aha): mama on top of the
 // castle's tower, and the baby on her bottom after trying to fly
@@ -699,7 +838,9 @@ export function musician(S, name, spec, note, x, z, o) {
       uniToo = !!o.rim && u && !u.away,
       R = o.ring || Math.min(3.0, Math.max(1.9, (who.reduce((n, q) => n + q.w + 0.28, 0) + 0.84) / 3.3)),
       sizes = who.map(q => q.w).concat(uniToo ? [u.W || 1.2] : []),
-      { me, seats } = o.rim ? rimArc(...S.at([o.rim[0], o.rim[1]]), o.rim[2], o.rim[3], sizes, ok) : arc(f.x, f.z, R, sizes, ok);
+      { me, seats } = o.rim
+        ? rimArc(...S.at([o.rim[0], o.rim[1]]), o.rim[2], o.rim[3], sizes, ok)
+        : arc(f.x, f.z, R, sizes, ok);
     seat = me;
     for (const a of guests) a.seats = [];
     who.forEach((q, i) => {
@@ -1106,6 +1247,150 @@ export function witch(S, x, z, house = null) {
     f.hopV = 2;
     sfx.hello();
   };
+  // the try's beats after her think (the girls' clouds and her swirl come first, as before)
+  const TRY = { aha: 10.8, ask: 11.6, give: 14.8, wings: 18.4, poof: 27.2, birds: 29.2 };
+  TRY.end = TRY.birds + 2 * 3.4 + 0.4;
+  // where the baby stands for both films: on the witch's left, past her broom, in the open, where no pine stands between her
+  // and the camera (Oscar, 2026-12-02: on the girls' right she was "partly behind ... a tree")
+  const BABY_AT = S.at([x - 1.55, z + 0.55]);
+  // she and her baby step to where it can all be seen (the baby trots round in front of everybody to the witch's left)
+  const stand = dt => {
+    const dx = STAND[0] - girl.x,
+      dz = STAND[1] - girl.z,
+      d = Math.hypot(dx, dz);
+    if (t < 3 && d > 0.08) {
+      const st = Math.min(d, 2.2 * dt);
+      S.move(girl, (dx / d) * st, (dz / d) * st);
+      girl.walking = true;
+      girl.face = dx > 0.02 ? 1 : dx < -0.02 ? -1 : girl.face;
+    } else if (t < 3.2) {
+      girl.walking = false;
+      girl.face = -1;
+    }
+    const uni = S.uni;
+    if (uni.away) return;
+    uni.busy = true;
+    if (t < 4) {
+      const ux = BABY_AT[0] - uni.x,
+        uz = BABY_AT[1] - uni.z,
+        ud = Math.hypot(ux, uz);
+      // (round the front: while she is to the right of the pot she keeps well in front of it)
+      const tz = uni.x > wpx - 0.6 ? Math.max(BABY_AT[1], wpz + 1.9) : BABY_AT[1],
+        vx = BABY_AT[0] - uni.x,
+        vz = tz - uni.z,
+        vd = Math.hypot(vx, vz);
+      if (ud > 0.06 && vd > 0.001) {
+        const st = Math.min(vd, 2.8 * dt);
+        uni.x += (vx / vd) * st;
+        uni.z += (vz / vd) * st;
+        uni.walking = true;
+        uni.face = vx > 0.02 ? 1 : vx < -0.02 ? -1 : uni.face;
+      } else {
+        uni.walking = false;
+        uni.face = 1;
+      }
+    }
+  };
+  let flyFrom = null;
+  const askThought = bubbleOver(S, 'heks-vraagt-veer', FEATHER_ASK, 0, 1.0),
+    owlThought = bubbleOver(S, 'heks-denkt-uil', birdFeather('uil', ANIMALS.uil, '#3e4a7a', '#55608e'), 0, 1.15),
+    gullThought = bubbleOver(
+      S,
+      'heks-denkt-meeuw',
+      birdFeather('meeuw', ANIMALS2.meeuw, '#9fcbe8', '#7fb3d6'),
+      0,
+      1.15
+    );
+  const redSteam = steamOf(S, 'heks-stoom-rood', ['#f0a39b', '#a9c4ec', '#f4dc8a', '#f6c6d6']),
+    pearlSteam = steamOf(S, 'heks-stoom-parel', ['#e9def8', '#fbf7ee', '#f6d9e4', '#d6ecf4', '#f7ecc4'], 12);
+  const flying = (name, spec) => {
+    const w = S.figure(name, spec);
+    w.thing = true;
+    w.g.visible = false;
+    return w;
+  };
+  const redWings = flying('heks-vleugels-rood', wingsCard('#5B8FD0', '#D8574F')),
+    goodWings = flying('heks-vleugels-goed', wingsCard('#BBA6EA', '#FFFDF8'));
+  /** wings that rise out of the steam from `at` (1.2 s, growing), hang there a moment, and fly onto her back (to at + 2.4) */
+  const flyWings = (w, at, uni) => {
+    if (t < at || t >= at + 2.4 || uni.away) {
+      w.g.visible = false;
+      w.rang = t >= at;
+      return;
+    }
+    const top = y0now() + POT_TOP;
+    w.g.visible = true;
+    w.face = 1;
+    if (t < at + 1.4) {
+      const k = Math.min(1, (t - at) / 1.2);
+      w.x = wpx;
+      w.z = wpz + 0.2;
+      w.floatY = w.y = top + k * 1.0 + Math.sin(t * 5) * 0.04;
+      w.g.scale.setScalar(0.3 + k * 0.9);
+      if (!w.rang) {
+        w.rang = true;
+        sfx.chime();
+      }
+    } else {
+      const k = (t - at - 1.4) / 1.0,
+        e = k * k * (3 - 2 * k);
+      w.x = wpx + (uni.x - wpx) * e;
+      w.z = wpz + 0.2 + (uni.z + 0.05 - wpz - 0.2) * e;
+      w.floatY = w.y = top + 1.0 + ((uni.y || 0) + uni.H * 0.55 - top - 1.0) * e + Math.sin(k * Math.PI) * 0.5;
+      w.g.scale.setScalar(1.2 - e * 0.5);
+      if (Math.random() < 0.15) S.confetti(w.x, w.y + 0.1, w.z, ['#fff3c4', '#fbf7ee'], 1, S.starGeo, 0.3);
+    }
+  };
+  // the birds still to visit, each in a bubble over her with its feather, one after the other (from `at`)
+  const birdsMissing = () => ['uil', 'meeuw'].filter(b => !S.feathers.have().includes(b));
+  const birdLen = () => birdsMissing().length * 3.4 + 0.4;
+  const birdThoughts = (at, first = false) => {
+    if (first) {
+      birdOrder = birdsMissing();
+      birdShown = 0;
+    }
+    birdOrder.forEach((b, i) => {
+      if (t >= at + i * 3.4 && !(birdShown & (1 << i))) {
+        birdShown |= 1 << i;
+        (b === 'uil' ? owlThought : gullThought).show(3.1, f, 1.5, 1);
+        f.hopV = 1.2;
+      }
+    });
+  };
+  let birdOrder = [],
+    birdShown = 0;
+  const y0now = () => S.heightAt(f.x, f.z) ?? 0;
+  const startBirds = () => {
+    mode = 'birds';
+    t = 0;
+    birdShown = 0;
+    birdOrder = birdsMissing();
+    f.face = Math.sign(girl.x - f.x) || 1;
+    asks++;
+    sfx.hello();
+  };
+  // the good wings (all three feathers): a film of its own
+  const WINGS_T = { feathers: 2.4, stir: 6.0, wings: 8.6 };
+  WINGS_T.end = WINGS_T.wings + 3.2 + 2.2 + 1.6;
+  const wingToy = {
+    cinema: true,
+    look: [0, 0],
+    rate: 1,
+    shot: { ...tryToy.shot },
+    step() {}
+  };
+  const startWings = () => {
+    mode = 'wings';
+    t = 0;
+    show = 0;
+    wingToy.look = [wpx + 0.35, wpz + 0.7];
+    wingToy.shot.span = 6.6;
+    wingToy.shot.ly = 0.9;
+    S.play(wingToy);
+    f.hopV = 2;
+    f.face = 1;
+    sfx.hello();
+  };
   // the first meeting (a little film), her thought bubbles one by one, and the cards that fly into the pot
   const ORDER = ['paddenstoel', 'eikel', 'knoop'],
     home = [f.x, f.z];
@@ -1232,12 +1517,9 @@ export function witch(S, x, z, house = null) {
         return;
       }
       if (S.hatched() && !S.gear.wings) {
-        if (S.feathers.all()) {
-          mode = 'wings';
-          t = 0;
-          sfx.splash();
-          f.hopV = 1.6;
-        } else {
+        if (S.feathers.all()) startWings();
+        else if (S.gear.wingTry && birdsMissing().length) startBirds();
+        else {
           mode = 'ask';
           t = 0;
           show = 2.8;
@@ -1300,24 +1582,32 @@ export function witch(S, x, z, house = null) {
         : mode === 'try'
           ? t > 1.6 && t < 2.4
             ? 3
-            : t > 7.8 && t < 10.8
+            : t > 7.8 && t < TRY.aha
               ? 13
-              : t >= 10.8 && t < 12
+              : t >= TRY.aha && t < TRY.ask
                 ? 3
-                : t > 12.7 && t < 14.8
+                : t > TRY.give + 0.9 && t < TRY.wings + 1.4
                   ? Math.floor(tick / 2) % 2
-                  : t >= 19.6 && t < 20.4
+                  : t >= TRY.poof && t < TRY.poof + 0.8
                     ? 3
-                    : 2
-          : mode === 'ask' || mode === 'think' || mode === 'hints'
-            ? 2
-            : mode === 'glad' || mode === 'hat' || mode === 'pourhat'
-              ? 3
-              : mode === 'brew' || mode === 'wings'
-                ? Math.floor(tick / 2) % 2
-                : near(f, girl, 5)
-                  ? Math.floor(tick / 6) % 2
-                  : 0) + (mode === 'hat' || mode === 'pourhat' || mode === 'think' ? 8 : tiny > 0 ? 4 : 0)
+                    : t >= TRY.birds - 0.8 && t < TRY.birds
+                      ? 13
+                      : 2
+          : mode === 'wings'
+            ? t > WINGS_T.feathers + 3.3 && t < WINGS_T.wings + 1.4
+              ? Math.floor(tick / 2) % 2
+              : t > WINGS_T.wings + 3.2
+                ? 3
+                : 2
+            : mode === 'ask' || mode === 'think' || mode === 'hints' || mode === 'birds'
+              ? 2
+              : mode === 'glad' || mode === 'hat' || mode === 'pourhat'
+                ? 3
+                : mode === 'brew' || mode === 'wings'
+                  ? Math.floor(tick / 2) % 2
+                  : near(f, girl, 5)
+                    ? Math.floor(tick / 6) % 2
+                    : 0) + (mode === 'hat' || mode === 'pourhat' || mode === 'think' ? 8 : tiny > 0 ? 4 : 0)
     );
   return {
     f,
@@ -1345,6 +1635,11 @@ export function witch(S, x, z, house = null) {
       sisPumpkin.step(dt);
       mamaThought.step(dt);
       plopThought.step(dt);
+      askThought.step(dt);
+      owlThought.step(dt);
+      gullThought.step(dt);
+      redSteam.step(dt, wpx, y0now() + POT_TOP, wpz);
+      pearlSteam.step(dt, wpx, y0now() + POT_TOP, wpz);
       if (tiny > 0) {
         tiny -= dt;
         if (tiny <= 0) {
@@ -1389,6 +1684,19 @@ export function witch(S, x, z, house = null) {
       // coming back later: she hops and shows what is still missing (or, with all three in her row, beckons to the pot)
       if (here && !near(f, girl, 8)) away = true;
       if (here && (made || S.gear.potion) && !mode && !S.playing() && near(f, girl, 4) && wantsTry()) startTry(); // (she comes with the parrot's feather: the try starts by itself)
+      // (and with all three: the wings, by themselves too)
+      if (
+        here &&
+        (made || S.gear.potion) &&
+        !mode &&
+        !S.playing() &&
+        near(f, girl, 4) &&
+        S.hatched() &&
+        !S.gear.wings &&
+        S.feathers.all() &&
+        !S.uni.away
+      )
+        startWings();
       if (here && away && near(f, girl, 4.5) && !mode && !S.playing()) {
         away = false;
         if (!made && !S.gear.potion && !ready()) {
@@ -1711,39 +2019,21 @@ export function witch(S, x, z, house = null) {
           });
         }
       } else if (mode === 'try') {
-        // her try with the parrot's feather (Oscar, 2026-11-30: "when the witch sees us and she gets the aha with the feather
-        // and does a magic spell and the unicorn gets the parrot feather as wings and tries to fly but fails and bops down.
-        // then she tells us we need more"). First the girls show her the problem, then she thinks, then the aha
+        // her try with the parrot's feather (Oscar, 2026-11-30, and 2026-12-02: "the witch should get aha and then in a
+        // thinking bubble and perhaps pointing at hair ... then she puts it in the pot and stirs and there should be some sort
+        // of colored steam coming out and then red wings come out and the go on the unicorn and she tries them but fails. and
+        // then the witch will think again and show thinking bubbles with the owl and its feather and then the gull and its
+        // feather"). First the girls show her the problem, then she thinks, then the aha
         const uni = S.uni,
-          BX = SIS[0] + 0.95,
-          BZ = SIS[1] - 0.15,
+          [BX, BZ] = BABY_AT,
           gy = (girl.y || 0) + 1.1,
-          zs = S.zus(); // (the baby beside her sister, where nobody stands in front of her)
-        // she and her baby step to where it can all be seen; her sister comes running
-        if (t < 2) {
-          const dx = STAND[0] - girl.x,
-            dz = STAND[1] - girl.z,
-            d = Math.hypot(dx, dz);
-          if (d > 0.08) {
-            const st = Math.min(d, 2.2 * dt);
-            S.move(girl, (dx / d) * st, (dz / d) * st);
-            girl.walking = true;
-            girl.face = dx > 0.02 ? 1 : dx < -0.02 ? -1 : girl.face;
-          } else girl.face = -1;
-        }
+          zs = S.zus(),
+          T = TRY;
+        stand(dt);
         if (t >= 0.2 && t - dt < 0.2) sisterCome(S, TRY_SIS, [SIS[0] + 3, SIS[1] + 0.6]);
         if (sisterMine(S, TRY_SIS) && sisterRun(zs, SIS[0], SIS[1], dt, 2.6)) {
           zs.face = -1;
           zs.view = 'side';
-        }
-        if (!uni.away) {
-          uni.busy = true;
-          if (t < 2.2) {
-            uni.x += (BX - uni.x) * Math.min(1, dt * 3);
-            uni.z += (BZ - uni.z) * Math.min(1, dt * 3);
-            uni.walking = t < 1.8;
-            uni.face = -1;
-          }
         }
         if (t >= 1.6 && t - dt < 1.6) {
           f.hopV = 2;
@@ -1752,7 +2042,7 @@ export function witch(S, x, z, house = null) {
         }
         // the girls show her: mama far off on top of the castle's tower, and the baby on her bottom
         if (t >= 2.6 && t - dt < 2.6) {
-          tryToy.look = [(f.x + BX) / 2, wpz + 0.6];
+          tryToy.look = [(BX + SIS[0]) / 2, wpz + 0.6];
           tryToy.shot.span = 10.5;
           tryToy.shot.ly = 0.9;
           mamaThought.show(4.8, girl, null, -1);
@@ -1772,91 +2062,99 @@ export function witch(S, x, z, house = null) {
         }
         if (t > 8 && t < 10.6 && Math.floor(t * 1.6) !== Math.floor((t - dt) * 1.6))
           sfx.note(330 + (Math.floor(t * 1.6) % 3) * 40);
-        if (t >= 10.8 && t - dt < 10.8) {
+        if (t >= T.aha && t - dt < T.aha) {
           swirl.hide();
           f.hopV = 3.4;
           sfx.chime();
           sfx.whoosh();
           S.confetti(f.x + 0.05, y0 + f.H + 0.25, f.z + 0.1, ['#f2c65c', '#fff3c4', '#f2c83f'], 22, S.starGeo, 2.4);
-          tryToy.look = [wpx + 0.35, wpz + 0.7];
-          tryToy.shot.span = 6.6;
-          tryToy.shot.ly = 0.8;
         }
-        // the feather flies from her into the pot
-        if (t >= 11.8 && t < 12.7) {
-          const u = (t - 11.8) / 0.9;
+        // and what she thought of: the feather in the girl's hair. She holds out her hand for it, and it twinkles there
+        if (t >= T.ask && t - dt < T.ask) {
+          tryToy.look = [(f.x + girl.x) / 2, (f.z + girl.z) / 2 + 0.2];
+          tryToy.shot.span = 7.2;
+          tryToy.shot.ly = 0.95;
+          f.face = Math.sign(girl.x - f.x) || 1;
+          askThought.show(T.give - T.ask - 0.2, f, 1.72, 1);
+          sfx.hello();
+        }
+        if (t > T.ask + 0.6 && t < T.give && Math.floor(t * 2.5) !== Math.floor((t - dt) * 2.5)) {
+          const h = S.feathers.hairAt('papegaai');
+          if (h) S.confetti(h[0], h[1], h[2] + 0.05, ['#f2c65c', '#fff3c4'], 3, S.starGeo, 0.5);
+        }
+        if (t >= T.ask + 1.2 && t - dt < T.ask + 1.2) {
+          girl.hopV = 1.6;
+          girl.face = Math.sign(f.x - girl.x) || -1;
+        }
+        // the feather flies from her hair into the pot
+        if (t >= T.give && t < T.give + 0.9) {
+          const u = (t - T.give) / 0.9;
+          if (t - dt < T.give) {
+            flyFrom = S.feathers.hairAt('papegaai') || [girl.x, gy + 0.4, girl.z];
+            S.feathers.inHair('papegaai', false);
+            sfx.whoosh();
+            tryToy.look = [wpx + 0.35, wpz + 0.7];
+            tryToy.shot.span = 6.6;
+            tryToy.shot.ly = 0.8;
+          }
           tryFeather.g.visible = true;
           tryFeather.face = 1;
-          tryFeather.x = girl.x + (wpx - girl.x) * u;
-          tryFeather.z = girl.z + 0.1 + (wpz - girl.z) * u;
-          tryFeather.floatY = tryFeather.y = gy + (y0 + POT_TOP - gy) * u + Math.sin(u * Math.PI) * 0.9;
-          if (t - dt < 11.8) {
-            sfx.whoosh();
-            girl.hopV = 1.4;
-          }
+          tryFeather.x = flyFrom[0] + (wpx - flyFrom[0]) * u;
+          tryFeather.z = flyFrom[2] + 0.1 + (wpz - flyFrom[2]) * u;
+          tryFeather.floatY = tryFeather.y = flyFrom[1] + (y0 + POT_TOP - flyFrom[1]) * u + Math.sin(u * Math.PI) * 0.9;
         }
-        if (t >= 12.7 && t - dt < 12.7) {
+        if (t >= T.give + 0.9 && t - dt < T.give + 0.9) {
           tryFeather.g.visible = false;
           puff = 1;
           f.hopV = 1.6;
+          f.face = 1;
           sfx.splash();
           S.confetti(wpx, y0 + 1.1, wpz, ['#D8574F', '#5B8FD0', '#F2CF5B', '#fbf7ee'], 16, S.starGeo, 2.2);
         }
-        if (t > 12.7 && t < 20) {
+        // she stirs, and coloured steam billows up out of the pot
+        if (t > T.give + 0.9 && t < T.wings + 1.2) {
           brewM.color.set('#e9837d');
           brewM.emissive.set('#e9837d');
-        }
-        if (t > 12.7 && t < 14.2) {
-          if (Math.floor(t * 6) !== Math.floor((t - dt) * 6))
-            S.confetti(wpx, y0 + POT_TOP + 0.05, wpz, ['#D8574F', '#F2CF5B', '#fbf7ee'], 3, S.starGeo, 1.8);
+          if (Math.floor(t * 3.2) !== Math.floor((t - dt) * 3.2)) redSteam.puff(1);
           RISE.slice(0, 4).forEach((hz, i) => {
-            const at = 12.9 + i * 0.3;
+            const at = T.give + 1.1 + i * 0.5;
             if (t >= at && t - dt < at) sfx.note(hz);
           });
         }
-        // her spell: a stream of sparkles from the pot to the baby, and poof: the parrot's feather is two little wings on her
-        if (t > 14.0 && t < 15.0 && !uni.away && Math.floor(t * 12) !== Math.floor((t - dt) * 12)) {
-          const k = (t - 14.0) / 1.0;
-          S.confetti(
-            wpx + (uni.x - wpx) * k,
-            y0 + 1.2 + Math.sin(k * Math.PI) * 0.7 + ((uni.y || 0) + 0.6 - y0 - 1.2) * k,
-            wpz + (uni.z - wpz) * k,
-            ['#D8574F', '#5B8FD0', '#F2CF5B', '#fbf7ee'],
-            3,
-            S.starGeo,
-            0.6
-          );
-        }
-        if (t >= 15.0 && t - dt < 15.0 && !uni.away) {
+        // out of the steam rise two little red wings, and off they fly onto the baby
+        flyWings(redWings, T.wings, uni);
+        if (t >= T.wings + 2.4 && t - dt < T.wings + 2.4 && !uni.away) {
           uni.oneWing = true;
           sfx.chime();
           S.confetti(uni.x, (uni.y || 0) + 0.8, uni.z, ['#D8574F', '#5B8FD0', '#F2CF5B', '#fbf7ee'], 22, S.starGeo, 2);
           uni.hopV = 2;
-          tryToy.look = [uni.x - 0.6, uni.z];
-          tryToy.shot.span = 7;
+          tryToy.look = [uni.x + 0.6, uni.z];
+          tryToy.shot.span = 6.6;
           tryToy.shot.ly = 0.55;
         }
         // she tries: flap, flap, a little way up, wobbling ... and bops down on her bottom
-        if (t > 15.8 && t < 18.6 && !uni.away) {
-          const k = (t - 15.8) / 2.8;
+        const F = T.wings + 3.2;
+        if (t > F && t < F + 2.8 && !uni.away) {
+          const k = (t - F) / 2.8;
           uni.lift = Math.sin((Math.min(1, k * 2.2) * Math.PI) / 2) * 0.55 + Math.sin(t * 13) * 0.07;
           uni.lean = Math.sin(t * 6) * 0.3;
-          uni.face = Math.sin(t * 2.2) > 0 ? -1 : 1;
+          uni.face = Math.sin(t * 2.2) > 0 ? 1 : -1;
           if (Math.floor(t * 3) !== Math.floor((t - dt) * 3)) {
             sfx.flutter();
             S.confetti(uni.x, (uni.y || 0) + uni.lift + 0.4, uni.z, ['#fbf7ee', '#f8c6d8'], 2, undefined, 0.6);
           }
         }
-        if (t >= 18.6 && t < 18.85 && !uni.away) uni.lift = Math.max(0, (uni.lift || 0) - dt * 4);
-        if (t >= 18.85 && t - dt < 18.85 && !uni.away) {
+        if (t >= F + 2.8 && t < F + 3.05 && !uni.away) uni.lift = Math.max(0, (uni.lift || 0) - dt * 4);
+        if (t >= F + 3.05 && t - dt < F + 3.05 && !uni.away) {
           uni.lift = 0;
           uni.lean = 0.3;
+          uni.face = 1;
           sfx.thud();
           uni.hopV = 1.2;
           S.confetti(uni.x, (uni.y || 0) + 0.1, uni.z, ['#a98f6f', '#e9d8b8', '#fbf5ea'], 10, undefined, 1.2);
         }
-        // the wings go poof, the witch laughs kindly, and the feather hops back out of the pot to her
-        if (t >= 19.6 && t - dt < 19.6) {
+        // the wings go poof, the witch laughs kindly, and the feather hops back out of the pot into the girl's hair
+        if (t >= T.poof && t - dt < T.poof) {
           uni.oneWing = false;
           uni.lean = 0;
           S.confetti(uni.x, (uni.y || 0) + 0.8, uni.z, ['#fbf7ee', '#e2d8f4', '#bba6ea'], 12, S.starGeo, 1.4);
@@ -1866,33 +2164,36 @@ export function witch(S, x, z, house = null) {
           tryToy.look = [wpx + 0.35, wpz + 0.7];
           tryToy.shot.span = 6.6;
         }
-        if (t >= 20.2 && t < 21.0) {
-          const u = (t - 20.2) / 0.8;
+        if (t >= T.poof + 0.6 && t < T.poof + 1.4) {
+          const u = (t - T.poof - 0.6) / 0.8,
+            h = S.head();
           tryFeather.g.visible = true;
-          tryFeather.x = wpx + (girl.x - wpx) * u;
-          tryFeather.z = wpz + (girl.z + 0.1 - wpz) * u;
-          tryFeather.floatY = tryFeather.y = y0 + POT_TOP + (gy - y0 - 0.95) * u + Math.sin(u * Math.PI) * 0.8;
-          if (t - dt < 20.2) sfx.whoosh();
+          tryFeather.x = wpx + (h.x - wpx) * u;
+          tryFeather.z = wpz + (h.z + 0.1 - wpz) * u;
+          tryFeather.floatY = tryFeather.y =
+            y0 + POT_TOP + (h.y - 0.1 - y0 - POT_TOP) * u + Math.sin(u * Math.PI) * 0.8;
+          if (t - dt < T.poof + 0.6) sfx.whoosh();
         }
-        if (t >= 21.0 && t - dt < 21.0) {
+        if (t >= T.poof + 1.4 && t - dt < T.poof + 1.4) {
           tryFeather.g.visible = false;
+          S.feathers.inHair('papegaai', true);
           girl.hopV = 1.4;
           sfx.chime();
         }
-        // in the steam: the two feathers still missing, each with its bird (now they can be found)
-        if (t >= 21.4 && t - dt < 21.4) {
+        // she thinks again: who else has a feather? The owl, with hers ... and the gull, with his
+        if (t >= T.birds && t - dt < T.birds) {
           S.gear.wingTry = true;
           S.save();
-          show = 5;
-          wingWish = true;
           f.hopV = 1.8;
           sfx.hello();
-          f.face = -1;
-          tryToy.look = [wpx - 0.1, wpz + 0.4];
-          tryToy.shot.ly = 1.05;
-          tryToy.shot.span = 8.6;
+          f.face = 1;
+          tryToy.look = [f.x + 0.9, f.z + 0.4];
+          tryToy.shot.ly = 1.55;
+          tryToy.shot.span = 8.4;
+          birdThoughts(T.birds, true);
         }
-        if (t > 26.6) {
+        birdThoughts(T.birds);
+        if (t > T.end) {
           tryToy.shot.ly = 0.8;
           tryToy.shot.span = 6.6;
           if (S.playing() === tryToy) S.stopPlay();
@@ -1903,17 +2204,117 @@ export function witch(S, x, z, house = null) {
           f.face = Math.sign(girl.x - f.x) || 1;
           sisterHome(S, TRY_SIS, 1);
         }
+      } else if (mode === 'birds') {
+        // a tap on her while the owl's and the gull's feathers are still to find: she thinks of them again, one after the other
+        birdThoughts(0);
+        if (t > birdLen()) mode = null;
       } else if (mode === 'wings') {
-        if (Math.floor(t * 6) !== Math.floor((t - dt) * 6))
-          S.confetti(wpx, y0 + POT_TOP + 0.05, wpz, ['#fbf7ee', '#e2d8f4', '#bba6ea', '#f2c65c'], 3, S.starGeo, 1.8);
-        if (t > 2.0) {
+        // all three feathers (Oscar, 2026-12-02: "there should again be a cutscene where those feathers go in the pot and she
+        // stires and then the good wings arise from the colored smoke ... and they go on the unicorn. and then we girl steps on
+        // unicorn and she starts flying. and we go back to the game already on the unicorn in flying mode")
+        const uni = S.uni,
+          W = WINGS_T;
+        stand(dt);
+        // one by one the feathers fly from her hair into the pot, each a splash in its own colour
+        ['uil', 'meeuw', 'papegaai'].forEach((b, i) => {
+          const at = W.feathers + i * 1.1,
+            c = featherWish[b];
+          if (t >= at && t - dt < at) {
+            flyFrom = S.feathers.hairAt(b) || [girl.x, (girl.y || 0) + 1.5, girl.z];
+            c.from = flyFrom;
+            S.feathers.inHair(b, false);
+            sfx.whoosh();
+            girl.hopV = 1.2;
+          }
+          if (t >= at && t < at + 0.9) {
+            const u = (t - at) / 0.9,
+              p = c.from;
+            c.g.visible = true;
+            c.face = 1;
+            c.x = p[0] + (wpx - p[0]) * u;
+            c.z = p[2] + 0.1 + (wpz - p[2]) * u;
+            c.floatY = c.y = p[1] + (y0 + POT_TOP - p[1]) * u + Math.sin(u * Math.PI) * 0.8;
+          }
+          if (t >= at + 0.9 && t - dt < at + 0.9) {
+            c.g.visible = false;
+            puff = 1;
+            f.hopV = 1.4;
+            sfx.splash();
+            S.confetti(
+              wpx,
+              y0 + 1.1,
+              wpz,
+              [
+                ['#8d6a48', '#efe6d4'],
+                ['#fbf7ee', '#8fc3e0'],
+                ['#D8574F', '#5B8FD0']
+              ][i],
+              12,
+              S.starGeo,
+              2
+            );
+          }
+        });
+        // she stirs, and pearly, rosy steam billows up and up
+        if (t > W.stir && t < W.wings + 1.2) {
+          brewM.color.set('#d9c8ff');
+          brewM.emissive.set('#d9c8ff');
+          if (Math.floor(t * 4) !== Math.floor((t - dt) * 4)) pearlSteam.puff(1);
+          RISE.forEach((hz, i) => {
+            const at = W.stir + 0.3 + i * 0.4;
+            if (t >= at && t - dt < at) sfx.note(hz);
+          });
+        }
+        if (t >= W.stir && t - dt < W.stir) {
+          wingToy.look = [(wpx + BABY_AT[0]) / 2 + 0.3, wpz + 0.6];
+          wingToy.shot.span = 7.6;
+          wingToy.shot.ly = 1.1;
+        }
+        // the good wings rise out of the steam and fly onto her
+        flyWings(goodWings, W.wings, uni);
+        if (t >= W.wings + 2.4 && t - dt < W.wings + 2.4) {
+          S.giveWings();
+          for (const b of ['uil', 'meeuw', 'papegaai']) S.feathers.inHair(b, true);
+          wingsMade++;
+          wingToy.look = [uni.x + 0.5, uni.z];
+          wingToy.shot.span = 6;
+          wingToy.shot.ly = 0.6;
+        }
+        // she tries them: a flap, up off the ground, round, and down again, glad
+        const F = W.wings + 3.2;
+        if (t > F && t < F + 2.2 && !uni.away) {
+          const k = (t - F) / 2.2;
+          uni.flapping = true;
+          uni.lift = Math.sin(k * Math.PI) * 0.8;
+          uni.face = k < 0.5 ? 1 : -1;
+          if (Math.floor(t * 3) !== Math.floor((t - dt) * 3)) sfx.flutter();
+        }
+        if (t >= F + 2.2 && t - dt < F + 2.2 && !uni.away) {
+          uni.flapping = false;
+          uni.lift = 0;
+          uni.hopV = 2.4;
+          sfx.neigh();
+          f.hopV = 3;
+          sfx.giggle ? sfx.giggle() : sfx.chime();
+          S.confetti(uni.x, (uni.y || 0) + 1, uni.z, ['#fbf7ee', '#e2d8f4', '#bba6ea', '#f2c65c'], 18, S.starGeo, 2.4);
+        }
+        // the girl climbs on, and up they go: the film ends in the air, flying (so the girls find out how by doing it)
+        if (t >= W.end - 0.6 && t - dt < W.end - 0.6) {
+          girl.hopV = 2.4;
+          girl.face = Math.sign(uni.x - girl.x) || 1;
+        }
+        if (t > W.end) {
+          if (S.playing() === wingToy) S.stopPlay();
+          uni.busy = false;
+          uni.lean = 0;
+          uni.lift = 0;
+          uni.flapping = false;
           mode = 'glad';
           t = 0;
-          wingsMade++;
-          sfx.chime();
-          S.giveWings();
+          S.remount();
+          S.takeOff();
         }
-      } // the feathers in the pot, a boil of stars, and the unicorn has wings
+      } // (the films: the try, the birds again, the good wings)
       else if (t > (mode === 'ask' ? 2.8 : 1.6)) mode = null;
     }
   };

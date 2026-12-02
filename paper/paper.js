@@ -901,6 +901,7 @@ function buildSet(def) {
     free: (x, z, fromH) => free(x, z, fromH),
     heightAt: (x, z) => heightAt(x, z),
     riding: () => ride.on,
+    takeOff: () => takeOff(), // (on her winged unicorn's back: up they go, as the wing button does; the witch's wings film ends so)
     remount: () => mount(), // (is she on her unicorn's back; up again, after a moment that took her off: the bridge's gap, gear.js)
     pushing: () => push, // which way she is pushing right now, in the world's measure ([0, 0]: not at all)
     hands, // one thing in her hands at a time (see `hands`)
@@ -3567,6 +3568,15 @@ const feathers = {
     dropFrom('veer-' + bird, new THREE.Vector3(x, heightAt(x, z) ?? 0, z), y, 'leaf');
   },
   have: () => [...gear.feathers],
+  /** show or hide the feather in her hair (while a film flies it into the witch's pot); where it is, for the film's start */
+  inHair(bird, on = true) {
+    if (on) hairOff.delete(bird);
+    else hairOff.add(bird);
+  },
+  hairAt(bird) {
+    const f = hairFeathers[bird];
+    return f && f.g.visible ? [f.x, f.y + 0.2, f.z] : null;
+  },
   all: () => BIRDS.every(b => gear.feathers.includes(b)),
   /** a big feather let go over her head: it rocks down to her like a real one, left, right, left, right, and is hers when it
    *  reaches her hands (Oscar, 2026-11-30: the parrot's, "a bit larger and fall like a real father") */
@@ -3585,7 +3595,48 @@ const feathers = {
   }
 };
 const floaters = [];
+/* the feathers she has are worn in her hair, sticking up behind her head (Oscar, 2026-12-02: "the feather after getting it
+   from the parrot should be worn by the character in hair"), one beside the other in a little fan, till the witch makes the
+   wings. A film that sends one into the pot hides it there meanwhile (feathers.inHair(bird, false)) */
+const hairFeathers = {},
+  hairOff = new Set();
+function stepHairFeathers() {
+  const worn = hatched() && !gear.wings ? BIRDS.filter(b => gear.feathers.includes(b) && !hairOff.has(b)) : [];
+  if (!worn.length && !Object.keys(hairFeathers).length) return;
+  const on = girl.g.visible && worn.length;
+  let top = null;
+  if (on) {
+    girl.g.updateMatrixWorld(true);
+    top = girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).top);
+  }
+  BIRDS.forEach(b => {
+    const i = worn.indexOf(b);
+    let f = hairFeathers[b];
+    if (!on || i < 0) {
+      if (f) f.g.visible = false;
+      return;
+    }
+    if (!f) {
+      f = hairFeathers[b] = makeFigure('veer-haar-' + b, THINGS['veer-' + b]);
+      f.thing = true;
+      f.g.scale.setScalar(1.5);
+      f.act = () => {
+        f.setFrame(0);
+        f.tilt = f.lean2 || 0;
+      };
+    }
+    const back = girl.view === 'side' ? -(girl.face || 1) : 0,
+      k = i - (worn.length - 1) / 2;
+    f.g.visible = true;
+    f.face = 1;
+    f.x = top.x + back * 0.1 + k * 0.09;
+    f.z = top.z - 0.03;
+    f.floatY = f.y = top.y - 0.2;
+    f.lean2 = (back ? back * 0.45 : 0) - k * 0.35;
+  });
+}
 function stepFloaters(dt) {
+  stepHairFeathers();
   for (const q of [...floaters]) {
     q.t += dt;
     const h = hands0(),
