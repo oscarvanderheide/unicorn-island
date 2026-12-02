@@ -106,7 +106,7 @@ map's report names only these joins.
 - **The monkey's lollipop** (own idea to move it): the biggest, at the end of the row by the round place. West of the stamp
   house it stood between the camera and her at the xylophone house's door.
 - **Cane gate** (own idea): two canes, hooks turned to each other, beside the rainbow's way where it leaves the round
-  place. They frame the rainbow. They are not among the cards `clearInFront` hides, since they stand beside the way.
+  place. They frame the rainbow, beside the way.
 - **A stand of three canes** behind the xylophone house.
 - **Floss trees** in pairs, only along the back.
 - **Clouds** along the back.

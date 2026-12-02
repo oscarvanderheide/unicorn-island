@@ -3876,58 +3876,6 @@ function play(toy) {
   target = null;
   playAct = false;
 }
-/* a tree between the camera and her is taken away while it stands there (Oscar, at the treehouse: "there is a tree in front
-   of the camera which makes it look buggy"): low shots look along the ground, and a pine close to the lens filled the picture.
-   A tree hides when the line from the camera to her passes through it below its top, and comes back when it no longer does */
-const treesHidden = new Set();
-function hideTreesInFront() {
-  // (only where a toy or a shot asks for it: at the oak and on its ladder, with the camera low on the grass. Oscar: "its ok to get a bit hidden
-  // behind trees. only maybe in specific places or near the treehouse when the camera goes down to the ground")
-  if (!(playing && playing.clearView) && !(shot && shot.clearView)) {
-    if (treesHidden.size) {
-      for (const t of treesHidden) t.g.visible = !(t.q && t.q.farTrees && t.q !== set);
-      treesHidden.clear();
-    }
-    return;
-  }
-  const now = new Set(),
-    cx = camera.position.x,
-    cz = camera.position.z,
-    cy = camera.position.y,
-    gy = girl.y + (girl.lift || 0) + 0.5;
-  const sx = (playing && playing.look ? playing.look[0] : girl.x) - cx,
-    sz = (playing && playing.look ? playing.look[1] : girl.z) - cz,
-    d = Math.hypot(sx, sz) || 1;
-  const hx = girl.x - cx,
-    hz = girl.z - cz,
-    dh = Math.hypot(hx, hz) || 1;
-  for (const q of [set])
-    for (const t of q.trees) {
-      if (!t.g.visible && !treesHidden.has(t)) continue;
-      const tx = t.x + q.ox - cx,
-        tz = t.z + q.oz - cz,
-        r = t.kind === 'pine' ? 1.0 : 1.3;
-      for (const [ux, uz, L] of [
-        [sx / d, sz / d, d],
-        [hx / dh, hz / dh, dh]
-      ]) {
-        const a = tx * ux + tz * uz;
-        if (a < -r || a > L - 0.5) continue;
-        const side = Math.abs(tx * uz - tz * ux);
-        if (side > r) continue;
-        const rayY = cy + ((gy - cy) * Math.max(0, a)) / L;
-        if (rayY < (t.g.position.y || 0) + t.top * (t.kind === 'pine' ? 1.6 : 1.25) + 0.3) {
-          t.q = q;
-          now.add(t);
-          break;
-        }
-      }
-    }
-  for (const t of treesHidden) if (!now.has(t)) t.g.visible = !(t.q && t.q.farTrees && t.q !== set);
-  for (const t of now) t.g.visible = false;
-  treesHidden.clear();
-  for (const t of now) treesHidden.add(t);
-}
 function stopPlay() {
   steerTo = null;
   playing = null;
@@ -6355,7 +6303,6 @@ function frame(now) {
     camera.position.copy(camPos);
     camera.lookAt(camLook);
     camYaw = Math.atan2(camPos.x - camLook.x, camPos.z - camLook.z);
-    hideTreesInFront();
     if (shadowFollow) {
       // the shadow sheet goes where the camera looks, in whole stitches of its own weave, so shadows never crawl
       const d = sunDir.copy(sun3).normalize(),

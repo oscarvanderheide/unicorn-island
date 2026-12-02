@@ -571,38 +571,9 @@ export default {
       beds: [-2.0, -6.3],
       slide: [13.2, 7.6]
     };
-    // (every tall card, the hand-planted ones too, is taken away while it stands between the camera and her)
-    const tall = () =>
-      flora.cards.filter(c => (c.kind === 'floss' || c.kind === 'lolly' || c.kind === 'cane') && !gate.includes(c));
+    // (the tall candy stays standing when she is behind it: Oscar, 2026-12-02, trees disappearing "dont fucking do that")
     const grass = meadow(S, 0, () => null, 662, 0, undefined, bunch);
     flora.build();
-    const tallCards = tall();
-    // a tall card hides while the line from the camera to her (or to what a film looks at) passes through it below its top,
-    // and comes back when it no longer does: the same rule as paper.js hideTreesInFront for the forest's trees
-    const clearInFront = () => {
-      const [cx, cz, cy] = S.camAt(),
-        g = S.girl,
-        gy = (g.y || 0) + (g.lift || 0) + 0.5,
-        hx = g.x - cx,
-        hz = g.z - cz,
-        L = Math.hypot(hx, hz) || 1,
-        ux = hx / L,
-        uz = hz / L;
-      for (const c of tallCards) {
-        const tx = c.x + mx - cx,
-          tz = c.z + mz - cz,
-          a = tx * ux + tz * uz;
-        let hide = false;
-        if (a > -0.6 && a < L - 0.45 && Math.abs(tx * uz - tz * ux) < c.hw + 0.4) {
-          const rayY = cy + ((gy - cy) * Math.max(0, a)) / L;
-          hide = rayY < c.y + c.H * 1.05 + 0.3;
-        }
-        if (hide !== !!c.hid) {
-          c.hid = hide;
-          flora.show(c, !hide);
-        }
-      }
-    };
     // the giant lollipop the monkey sits on, at the end of the lollipop row (MONKEY)
     const monkeyPole = new THREE.Group();
     {
@@ -671,7 +642,6 @@ export default {
           }
         }
         if (!risen && rising < 0) return;
-        clearInFront();
         gummy.step(e);
         hill.step(e);
         mamaFilm.step(e);
@@ -719,8 +689,7 @@ export default {
           ly: 0.6,
           fy: 1,
           dof: 0.4,
-          range: 4,
-          clearView: true
+          range: 4
         },
         {
           name: 'brug-regenboog',
@@ -730,8 +699,7 @@ export default {
           rise: 0.42,
           dof: 0.7,
           range: 2.2,
-          play: false,
-          clearView: true
+          play: false
         },
         {
           name: 'trommels',
@@ -747,8 +715,7 @@ export default {
           riseTall: 0.5,
           min: 4,
           dof: 0.6,
-          range: 2.4,
-          clearView: true
+          range: 2.4
         }, // by the drums: close, so the parrot and its oar read, and from higher up, so she on her mat in front does not hide the drums
         // on the palette: from high up and nearly still, so the sheet she paints on reads whole (Oscar, 2026-12-01: "the normal
         // camera angle is kinda shitty for this"). It leans only a little after her, so her prints do not slide about
@@ -765,11 +732,10 @@ export default {
           riseTall: 1.15,
           dof: 0.25,
           range: 4,
-          min: 4,
-          clearView: true
+          min: 4
         },
-        { name: 'boog', zone: [-6.72, -7.56, 6.72, -1.68], span: 17, tall: 10, rise: 0.3, clearView: true }, // by the rainbow: far enough back to see the whole arch
-        { name: 'regenboog', span: 15, tall: 8.5, rise: 0.32, clearView: true }
+        { name: 'boog', zone: [-6.72, -7.56, 6.72, -1.68], span: 17, tall: 10, rise: 0.3 }, // by the rainbow: far enough back to see the whole arch
+        { name: 'regenboog', span: 15, tall: 8.5, rise: 0.32 }
       ],
       spots: {
         snoeppot: gummy.spots.snoeppot,

@@ -142,8 +142,8 @@ empty space ... the idea is to discover things walking through the trees"). Now:
   0.6 off every way and round, never on a bank's edge, and the tallest stand at each stand's back.
 - **The landing** at `start` is a small opening in the south wood. The way from it winds up between the firs to the
   square.
-- **The camera:** every shot of the island has `clearView`, so a fir between the camera and her is taken away while it
-  stands there (`hideTreesInFront` in `paper.js`). Firs at the picture's foot beside her stay, blurred.
+- **The camera:** a fir between the camera and her stays where it stands; she is hidden behind it a moment (Oscar,
+  2026-12-02: trees disappearing, "dont fucking do that"). Firs at the picture's foot beside her stay, blurred.
 - **Two presents Santa lost** in the wood, each under a fir beside a way (south-east of the winding way, and between the
   ways west and south-west). A tap: it opens and a teddy, a train or a drum pops out. After a while it is wrapped again.
   Places `present`, `present2`, and `way` (halfway up the winding way).

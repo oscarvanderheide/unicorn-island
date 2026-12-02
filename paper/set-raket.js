@@ -692,7 +692,6 @@ export default {
       shots: [
         {
           name: 'lanceerplaats',
-          clearView: true,
           zone: [-3.6, -5.6, 3.6, -0.2],
           span: 12.5,
           tall: 10,

@@ -16,9 +16,10 @@ with the road signs also isnt really in a central area. this needs a redesign".
 **Idea: a wood to walk through.** Trees from shore to shore. The trails wind between the trunks like tunnels. Everybody
 who lives here has a small clearing of their own off a trail, glimpsed between the trunks and found by walking.
 
-**The camera:** a tree between the camera and her is taken away while it stands there (`clearView: true` on every forest
-shot, `hideTreesInFront` in paper.js, which the oak already used). So the trees may stand on the camera's side as well.
-The one exception is the oak: its camera stands low on the grass, and the spot where it stands is kept open.
+**The camera:** a tree between the camera and her stays where it stands; she is hidden behind it a moment (Oscar,
+2026-12-02: trees disappearing, "dont fucking do that"; the rule that took them away is gone from the game). So plant
+the camera's side with care: thin there, so she is found again a step later. At the oak the camera stands low on the
+grass, and the spot where it stands is kept open.
 
 **Landmarks:** the old silver beech with its signpost in the middle, the cave's rock (north), the big oak with the
 treehouse (east), the witch's lilac house (west), the log cabin (deep in the east wood). The witch's house, the cabin

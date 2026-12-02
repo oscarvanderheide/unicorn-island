@@ -215,8 +215,8 @@ export default {
     // The trees fill the island from shore to shore; the trails wind through them; everybody lives in a small clearing of
     // their own off a trail, glimpsed between the trunks. The old silver beech stands in the middle, where the trails meet.
     // The trees stay where they stand, also between the camera and her (Oscar: "trees get hidden when im behind this but
-    // thats exactly what i dont want. i want to feel a bit lost in the forest"); only the low camera at the oak's foot takes
-    // a tree away from in front of the lens (clearView on its shot, as it always had).
+    // thats exactly what i dont want. i want to feel a bit lost in the forest"), the low camera at the oak's foot too
+    // (Oscar, 2026-12-02: trees disappearing "dont fucking do that", on every island).
     const laid = [];
     // (each piece lies a hair higher than the one before: two flat cards at exactly the same height flicker where they overlap)
     let layer = 0;
@@ -669,7 +669,6 @@ export default {
         }, // at the cave's mouth the camera comes close and low
         {
           name: 'eik',
-          clearView: true,
           zone: [tx - 2.4, tz + 0.5, tx + 2.4, tz + 3.6],
           ax: tx,
           az: tz + 1.1,

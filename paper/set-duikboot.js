@@ -928,7 +928,6 @@ export default {
       shots: [
         {
           name: 'haven',
-          clearView: true,
           zone: [-3.2, 4.4, 6.4, 11],
           span: 11,
           tall: 9,

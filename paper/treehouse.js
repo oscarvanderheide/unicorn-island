@@ -280,7 +280,6 @@ export function treehouse(S, x, z) {
     look: [wx, wz + 0.9],
     shot: null,
     rate: 0.9,
-    clearView: true,
     step(dt, inp) {
       t += dt;
       if (mode === 'grab') {
