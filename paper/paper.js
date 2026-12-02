@@ -65,6 +65,8 @@ import blokhut from './set-blokhut.js';
 import kersthuis from './set-kersthuis.js';
 import raket from './set-raket.js';
 import maan from './set-maan.js';
+import duikboot from './set-duikboot.js';
+import diepzee from './set-diepzee.js';
 import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
 import { BITS } from './potion.js';
@@ -101,7 +103,9 @@ const SETS = {
   duik,
   kersthuis,
   raket,
-  maan
+  maan,
+  duikboot,
+  diepzee
 };
 
 // switches in the address, for measuring on a phone what costs what: ?fps shows a readout; ?shadows=0, ?dof=0 (no soft focus),
@@ -2073,6 +2077,19 @@ const sfx = {
   click() {
     tone(900, 0.04, 'square', 0.04, 0.7);
   },
+  /* the deep sea (set-diepzee.js): the submarine's ping and its echo, the whale's song, a bubble */
+  sonar(f = 1480) {
+    tone(f, 1.1, 'sine', 0.06, 0.98);
+    setTimeout(() => tone(f, 0.9, 'sine', 0.018, 0.98), 420);
+  },
+  whale(f = 196) {
+    tone(f, 1.5, 'sine', 0.08, 1.18, 4);
+    tone(f * 1.5, 1.2, 'triangle', 0.012, 1.12, 4);
+  },
+  blub() {
+    tone(260, 0.14, 'sine', 0.06, 2.4);
+    setTimeout(() => tone(340, 0.1, 'sine', 0.04, 2.2), 110);
+  },
   /* the meadow's sleeping giant (giant.js): a slow soft snore, a big sneeze, a giggle in his sleep */
   snore() {
     tone(90, 1.1, 'sawtooth', 0.025, 1.15, 4);
@@ -3675,7 +3692,8 @@ const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 },
     'kasteelpuzzel3',
     'duik',
     'kersthuis',
-    'maan'
+    'maan',
+    'diepzee'
   ]);
 const flyBtn = document.getElementById('fly');
 if (flyBtn) flyBtn.style.backgroundImage = `url(${wingIcon().toDataURL()})`;

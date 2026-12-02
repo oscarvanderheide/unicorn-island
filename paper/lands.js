@@ -61,7 +61,9 @@ export const WORLDS = [
     'kersthuis',
     'kat',
     'raket',
-    'maan'
+    'maan',
+    'duikboot',
+    'diepzee'
   ]
 ];
 
@@ -207,3 +209,9 @@ export function sneeuwLand() {
 ORIGIN.raket = [70, -55];
 /** the moon: a room far beside the world, seen from the side (set-maan.js); the rocket goes there and back */
 ORIGIN.maan = [-460, 640];
+
+/** the submarine islet: a bonus out at sea between the village and the beach, south-west of the beach's dune (only the
+ *  flying unicorn gets here; set-duikboot.js). Made at its real size, inside the sea's reach the beach already asks for */
+ORIGIN.duikboot = [8, 50];
+/** the deep sea: a room far beside the world, seen from the side (set-diepzee.js); the submarine goes down there and back */
+ORIGIN.diepzee = [-760, 760];
