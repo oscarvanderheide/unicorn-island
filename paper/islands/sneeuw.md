@@ -22,8 +22,8 @@ The Christmas house inside (`set-kersthuis.js`) is not part of this.
 | Three igloos | (10.2, -7.4) big, (13.7, -4.9), (6.6, -8.6) | the penguins' camp; the mother and chick go in at the big one; place `igloos`; camera `iglo` |
 | Penguins | waddle in (7.6..13.6, -5.2..-3.0), slide onto the pond from (8.2..11.0, -1.6) | belly slides (`penguins`); place `penguins` |
 | The frozen pond | (9.6, 1.0), 7 by 4 | gliding (`iceGlide`); place `pond`; camera `ijsbaan` |
-| The snowball yard | trodden round (-8.8, 4.6), the heap (-7.6, 5.4), a fort of six blocks on its south-east | snowballs (`snowballs`); spot `sneeuwhoop`; place `heap`; `t-paper-sisters` stands her at the heap + (1.2, 0.7) |
-| The snowman | (-11.6, 3.3) | built a ball at a time (`snowman`); spot `sneeuwpop`; place `snowman` |
+| The snowball yard | trodden round (-8.8, 2.8), the heap (-7.6, 3.6), a fort of six blocks on its south-east; no firs south of it to (-12, 9.8), so none stands between the camera and the heap (Oscar, 2026-12-02: the snowballs were hard to tap behind the trees) | snowballs (`snowballs`); spot `sneeuwhoop`; place `heap`; `t-paper-sisters` stands her at the heap + (1.2, 0.7) |
+| The snowman | (-11.6, 1.5) | built a ball at a time (`snowman`); spot `sneeuwpop`; place `snowman` |
 | Ways of packed snow | south up to the square; west to Santa's; east to the igloos; south-west to the yard | |
 | Six ice lanterns | along the west and east ways and beside the south way | lit in the evening |
 | Firs | 16, in twos and threes round the whole edge, three on the icy rim, three in the south corners | a tap shakes the snow off |

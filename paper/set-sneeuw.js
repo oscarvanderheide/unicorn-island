@@ -311,6 +311,7 @@ export default {
       [-14.6, -3.6, -8.8, 0.4], // where the reindeer wander
       [5.6, -9.8, 14.4, -0.8], // the igloo camp and the penguins' way down
       [-13.2, 0.6, -4.4, 7.4], // the snowball yard: the heap, the fort, the snowman, her sister running about
+      [-12.0, 7.4, -5.2, 9.8], // and a clearing in the wood south of it, so no fir stands between the camera and the heap or the snowman
       [-2.6, -7.6, 2.6, -2.0] // behind the tree (the three drifts)
     ];
     const treeOk = (x, z) => {
