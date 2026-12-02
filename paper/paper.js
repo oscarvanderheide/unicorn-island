@@ -4410,7 +4410,7 @@ const PB = { X: 0, O: 1, SQ: 2, TRI: 3, L1: 4, R1: 5, L2: 6, R2: 7, OPT: 9, UP: 
 const pad = { on: false, prev: [], move: [0, 0], pick: 0, lastMove: 0 };
 const spotAt = s => {
   const f = s.obj.children[0]?.children[0]?.userData.fig;
-  if (f) return f.g.visible ? new THREE.Vector3(f.x, f.y + (f.lift || 0) + f.H * 0.45, f.z) : null;
+  if (f) return f.g.visible && f.pose.visible ? new THREE.Vector3(f.x, f.y + (f.lift || 0) + f.H * 0.45, f.z) : null;
   return s.c || (s.c = new THREE.Box3().setFromObject(s.obj).getCenter(new THREE.Vector3()));
 };
 function nearestThing() {
@@ -6500,7 +6500,7 @@ window.__p = {
     const figs = q.figs.map(f => {
       f.g.getWorldPosition(v);
       let shown = true;
-      for (let o = f.g; o; o = o.parent) if (!o.visible) shown = false;
+      for (let o = f.mesh; o; o = o.parent) if (!o.visible) shown = false;
       return { name: f.name, x: r2(v.x), z: r2(v.z), shown };
     });
     return {

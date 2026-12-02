@@ -569,7 +569,7 @@ export function gummyBear(S, x, y, z) {
       // walking into him is a hug too (with a sweet in her hand: he gets the sweet); not again straight after one, so she can walk away
       rest = Math.max(0, rest - dt);
       if (mode !== 'hug') paws.g.visible = false;
-      if (holding < 0 && mode !== 'eat') sweet.g.visible = false; // (the island rising shows every figure: what waits unseen is hidden again)
+      if (holding < 0 && mode !== 'eat') sweet.g.visible = false; // (what waits unseen stays hidden)
       if (
         !mode &&
         !rest &&
