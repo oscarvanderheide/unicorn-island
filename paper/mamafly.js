@@ -16,6 +16,78 @@ import { bubbleOver, THOUGHTS } from './bubble.js';
 import { STORY } from './story.js';
 import { along } from './witchfly.js';
 import { come as sisterCome, run as sisterRun, home as sisterHome } from './sister.js';
+import { FIGS } from './figures.js';
+import { E, U, P, piece, ink, line } from './cut.js';
+
+/** what she wishes (Oscar, 2026-12-02: "make it clear that it wants to fly"): herself up in the sky beside her mama, over the
+ *  clouds, no wings of her own (mine: the wings are the witch's answer, not the wish) */
+const BABY_FLY = {
+  w: 240,
+  h: 200,
+  frames: 1,
+  size: 0.6,
+  draw(g) {
+    piece(g, '#9fcbe8', E(120, 100, 118, 98), 0.4);
+    // little clouds below them
+    for (const [x, y, r] of [
+      [40, 182, 26],
+      [190, 186, 26]
+    ])
+      piece(g, '#fbf7ee', U(E(x, y, r, r * 0.6), E(x + r * 0.7, y + 4, r * 0.7, r * 0.45)), 0.4);
+    // her mama, high on the right, wings out
+    const gm = FIGS.grown,
+      km = 128 / gm.w;
+    g.save();
+    g.translate(110, 0);
+    g.scale(km, km);
+    gm.draw(g, 0);
+    g.restore();
+    // and she, flying up after her, nose to the sky: whoosh lines behind her
+    const gb = FIGS.baby,
+      kb = 124 / gb.w;
+    g.save();
+    g.translate(78, 128);
+    g.rotate(-0.42);
+    g.translate((-gb.w * kb) / 2, (-gb.h * kb) / 2);
+    g.scale(kb, kb);
+    gb.draw(g, 0);
+    g.restore();
+    for (const [y, l] of [
+      [150, 30],
+      [170, 24],
+      [132, 18]
+    ])
+      line(g, '#ffffff', 7, [
+        [4, y + 12],
+        [4 + l, y]
+      ]);
+    ink(g, 'rgba(255,255,255,.2)', E(80, 50, 34, 16));
+  }
+};
+/** a tear: a fat blue drop */
+const TEAR = {
+  w: 40,
+  h: 56,
+  frames: 1,
+  size: 0.2,
+  thing: true,
+  draw(g) {
+    piece(
+      g,
+      '#7fb8d6',
+      U(
+        E(20, 36, 15, 15),
+        P([
+          [7, 30],
+          [20, 4],
+          [33, 30]
+        ])
+      ),
+      0.4
+    );
+    ink(g, 'rgba(255,255,255,.7)', E(15, 33, 4, 6));
+  }
+};
 
 /** the witch on her broom, for a thought bubble */
 const WITCH_FLYING = {
@@ -42,17 +114,18 @@ const B = {
   back: 13.4, // back on the cake
   glad: 14.0, // she is so excited
   look: 17.6, // she stops and looks up after her mama
-  try1: 18.4, // up on her hind legs, kicking
-  jump1: 20.0, // a big hop
-  plop1: 21.0, // plop
-  try2: 22.2, // a run-up of little hops
-  jump2: 23.2, // up!
-  plop2: 24.1, // plop again
-  sad: 24.9, // her head goes down, falling notes, a tear
-  think: 29.0, // the girls think ... and think
-  aha: 33.6, // aha!
-  witch: 34.6, // the witch on her broom
-  end: 41.0
+  wish: 18.0, // and wishes: herself up there beside her (a bubble, 2026-12-02)
+  try1: 21.6, // up on her hind legs, kicking
+  jump1: 23.2, // a big hop
+  plop1: 24.2, // plop
+  try2: 25.4, // a run-up of little hops
+  jump2: 26.4, // up!
+  plop2: 27.3, // plop again
+  sad: 28.1, // her head goes down, falling notes, she cries; her wish comes back
+  think: 33.4, // the girls think ... and think
+  aha: 38.0, // aha!
+  witch: 39.0, // the witch on her broom
+  end: 45.4
 };
 
 /** onIsland(x, z): she stands on the candy island (the world's measure) */
@@ -63,7 +136,36 @@ export function mamaFlies(S, onIsland, hill = null) {
   const thinkA = bubbleOver(S, 'gedachte-heksvliegt', WITCH_FLYING, 0, 1.25),
     thinkB = bubbleOver(S, 'gedachte-heksvliegt-zus', WITCH_FLYING, 0, 1.25),
     swirlA = bubbleOver(S, 'gedachte-swirl', THOUGHTS.swirl, 0, 1.0),
-    swirlB = bubbleOver(S, 'gedachte-swirl-zus', THOUGHTS.swirl, 0, 1.0);
+    swirlB = bubbleOver(S, 'gedachte-swirl-zus', THOUGHTS.swirl, 0, 1.0),
+    wishB = bubbleOver(S, 'gedachte-vliegen', BABY_FLY, 0, 1.15);
+  // her tears: two drops that fall in turn from her eye while she cries
+  const tears = [0, 1].map(i => {
+    const q = S.figure('traan' + i, TEAR);
+    q.thing = true;
+    q.g.visible = false;
+    if (q.mesh) q.mesh.castShadow = false;
+    return q;
+  });
+  // the bubble's puffs end at her head, which is at the front of her drawing (side-on), not over her middle
+  let wishUp = 0.9;
+  const headOf = {
+    get x() {
+      const u = S.uni;
+      return u.x + (u.face || 1) * u.W * 0.3;
+    },
+    get z() {
+      return S.uni.z;
+    },
+    get y() {
+      return S.uni.y || 0;
+    },
+    get floatY() {
+      return S.uni.floatY ?? S.uni.y ?? 0;
+    },
+    get lift() {
+      return S.uni.lift || 0;
+    }
+  };
   const film = {
     cinema: true,
     mama: true,
@@ -338,7 +440,9 @@ export function mamaFlies(S, onIsland, hill = null) {
       thinkB.step(dt);
       swirlA.step(dt);
       swirlB.step(dt);
+      wishB.step(dt);
       if (t < 0) {
+        tears.forEach(q => (q.g.visible = false));
         if (hill) hill.hold(false);
         stepLead(dt);
         return;
@@ -422,7 +526,7 @@ export function mamaFlies(S, onIsland, hill = null) {
       // while she is sad the camera comes slowly in on her
       if (t >= B.sad && t < B.think && u) {
         const k = Math.min(1, dt * 0.6);
-        film.shot.span += (4.9 - film.shot.span) * k;
+        film.shot.span += (5.6 - film.shot.span) * k;
         film.look = [film.look[0] + (u.x - film.look[0]) * k, film.look[1] + (u.z - film.look[1]) * k];
       }
       // back on the cake, the three of them across its top, side-on to the camera: her baby nearest the castle and nearest us,
@@ -468,6 +572,19 @@ export function mamaFlies(S, onIsland, hill = null) {
           u.face = right;
           u.lean = u.lean * Math.exp(-dt * 6) + right * 0.12 * Math.min(1, (t - B.look) / 0.4);
           if (was < B.look + 0.2 && t >= B.look + 0.2) sfx.peep();
+        }
+        // and wishes: she, up there, flying beside her mama (the camera a little higher, so the bubble is in the picture)
+        if (was < B.wish && t >= B.wish) {
+          wishUp = u.H * 0.82;
+          wishB.show(B.try1 - B.wish - 0.3, headOf, wishUp, right);
+          film.shot.ly = 0.7;
+          film.shot.span = 6.8;
+          sfx.peep();
+        }
+        if (t >= B.wish && t < B.try1) u.lean = u.lean * Math.exp(-dt * 3) + right * 0.1 * dt * 3;
+        if (was < B.try1 && t >= B.try1) {
+          film.shot.ly = 0.05;
+          film.shot.span = 6.2;
         }
         // she tries: up on her hind legs, stretching after her mama, kicking her front legs ...
         if (t >= B.try1 && t < B.jump1) {
@@ -518,12 +635,36 @@ export function mamaFlies(S, onIsland, hill = null) {
         [B.sad, B.sad + 0.8, B.sad + 1.8].forEach((at, i) => {
           if (was < at && t >= at) sfx.note([392, 330, 262][i]);
         });
-        for (const at of [B.sad + 1.2, B.sad + 2.6]) {
-          if (was < at && t >= at)
-            S.confetti(u.x + right * 0.32, (u.y || 0) + 0.62, u.z + 0.05, ['#8fc3cc', '#a9d6e5'], 2, undefined, 0.25);
+        // she cries: fat tears fall from her eye one after the other, her shoulders shake, little sobs; and her wish comes back
+        // over her head (Oscar, 2026-12-02: "then it cries, I think, but it's not really obvious")
+        tears.forEach((q, i) => {
+          const c = t - B.sad - 0.8 - i * 0.45;
+          if (c < 0 || t > B.think + 0.6) {
+            q.g.visible = false;
+            return;
+          }
+          const k = (c % 0.9) / 0.9,
+            ex = u.x + right * u.W * 0.36,
+            ey = (u.y || 0) + u.H * 0.58;
+          q.g.visible = true;
+          q.face = 1;
+          q.x = ex + right * k * 0.06;
+          q.z = u.z + 0.06;
+          q.floatY = q.y = ey - k * k * (ey - (u.y || 0));
+        });
+        if (t > B.sad + 0.8 && t < B.think) {
+          u.lean += Math.sin(t * 26) * 0.012;
+          if (Math.floor((t - B.sad) / 1.3) !== Math.floor((was - B.sad) / 1.3))
+            sfx.note(294 - (Math.floor(t) % 2) * 32);
+        }
+        if (was < B.sad + 1.0 && t >= B.sad + 1.0) {
+          wishUp = u.H * 0.7;
+          wishB.show(B.think - B.sad - 1.3, headOf, wishUp, right);
+          film.shot.ly = 0.75;
         }
         // the girls see it, and think ... and think (a swirl over each) ... and aha! the witch on her broom: she flies!
         if (was < B.think && t >= B.think) {
+          wishB.hide();
           girl.face = side(u.x - girl.x, u.z - girl.z) || girl.face;
           film.look = [
             (spots.uni[0] + spots.girl[0] * 2 + spots.zus[0]) / 4,
@@ -575,6 +716,8 @@ export function mamaFlies(S, onIsland, hill = null) {
       }
       if (t > B.end) {
         t = -1;
+        tears.forEach(q => (q.g.visible = false));
+        wishB.hide();
         S.gear.sawMama = true;
         S.save();
         mama.busy = false;
