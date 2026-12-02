@@ -146,9 +146,10 @@ export function castle(S, x, y, z, door = null) {
     const d = card(
       [
         [0, 0],
-        [0, 1.36],
-        [0.3, 1.24],
-        [0.5, 0.92],
+        [0, 0.95],
+        [0.12, 1.12],
+        [0.28, 1.27],
+        [0.5, 1.36],
         [0.5, 0]
       ],
       0.03,
@@ -204,10 +205,20 @@ export function castle(S, x, y, z, door = null) {
     g.add(sill);
     const shut = [-1, 1].map(s => {
       const hinge = new THREE.Group();
-      hinge.position.set(px + s * 0.36, py, pz + 0.05);
+      hinge.position.set(px + s * 0.32, py, pz + 0.05);
       hinge.userData.live = true;
-      const d = mesh(new THREE.BoxGeometry(0.36, 0.62, 0.03), s < 0 ? '#8fc3e0' : '#8fc3e0');
-      d.position.set(-s * 0.18, 0.33, 0);
+      // (half of the arch: low at its hinge, up to the point where the two meet, a rim of the frame showing round it)
+      const d = card(
+        [
+          [0, 0.04],
+          [0, 0.47],
+          [0.14, 0.63],
+          [0.315, 0.69],
+          [0.315, 0.04]
+        ].map(([u, v]) => [-s * u, v]),
+        0.03,
+        paper('#8fc3e0')
+      );
       hinge.add(d);
       g.add(hinge);
       S.glue(hinge);
@@ -351,7 +362,11 @@ export function carousel(S, x, y, z) {
       geo,
       new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 })
     );
-    h.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5 });
+    h.customDepthMaterial = new THREE.MeshDepthMaterial({
+      depthPacking: THREE.RGBADepthPacking,
+      map: t,
+      alphaTest: 0.5
+    });
     h.castShadow = true;
     // side on: the card's face looks out from the middle; hers a little in, so she sits in front of it
     const rr = i === 1 ? R - 0.1 : R;
