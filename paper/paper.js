@@ -4202,8 +4202,10 @@ function floorAt(x, z) {
               ? x > f.box[0] && x < f.box[2] && z > f.box[1] && z < f.box[3]
               : inPoly(f.pts, x, z) && (!f.inset || edgeDist(f.pts, x, z) > f.inset)
           ) {
-            if (f.h !== null && (!f.swim || f.open || gear.snorkel) && (!best || f.h > best.h))
-              best = { h: f.h, set: s, swim: !!f.swim, open: !!f.open, wade: f.wade || 0 };
+            // (a floor may be a slope: `fn` gives its height at a spot, the world's measure; the candy island's smooth hills)
+            const fh = f.fn && f.h !== null ? f.fn(x, z) : f.h;
+            if (fh !== null && (!f.swim || f.open || gear.snorkel) && (!best || fh > best.h))
+              best = { h: fh, set: s, swim: !!f.swim, open: !!f.open, wade: f.wade || 0 };
             break;
           }
   return best;

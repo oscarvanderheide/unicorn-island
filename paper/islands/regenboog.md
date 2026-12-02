@@ -145,3 +145,7 @@ Still to judge:
 
 - The `hilltop` place shot starts mama's film the first time. Take it alone (`PLACES=hilltop`).
 - From the default camera, the gummy bear stands blurred in the foreground of the `pond` and `rabbit` shots, as before.
+
+## Smooth hills (2026-12-02)
+
+Oscar, on the terraced hills: "cant it be smooth hills at least for the larger one in top left? its a bit too much visually otherwise". The whole land is now one smooth sheet over the same height (soft pastel by height: candy pink in the valleys, lemon cream, mint, lilac on the tops). Her floor follows the slope: a floor may carry `fn` for its height (paper.js `floorAt`). Ways and the spring lie draped over the hills. Draw calls at the lookout: 134. All island tests pass.
