@@ -1,5 +1,5 @@
 // Candy island, the first time (Oscar, 2026-12-01): the oar floats off the jetty and the boat cannot go; her baby leads her
-// across the island and up the macaron hill; on the top the mama film. Stills: tests/tmp/lead
+// across the island and up the macaron hill; on the top the mama film, which ends with her baby fallen to the lawn. Stills: tests/tmp/lead
 //   SERVE=8766 node cdp.mjs tests/t-paper-candylead.mjs
 export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs'), dir = 'tests/tmp/lead'; fs.mkdirSync(dir, { recursive: true }); for (const f of fs.readdirSync(dir)) fs.unlinkSync(dir + '/' + f);
@@ -20,7 +20,7 @@ export default async function (t) {
   const top = await t.ev('__p.hillTop()'); await t.ev(`__p.walkTo(${top[0]}, ${top[2]})`);
   await t.sleep(1200); 
   ok(await until(`__p.toy('mamavlucht').film`, 10), 'on the top: the film'); await shot('f0');
-  for (const a of [3, 7, 11.5, 15, 19, 22.6, 26, 31, 36]) { await until(`__p.toy('mamavlucht').t >= ${a} || !__p.toy('mamavlucht').film`, 30); await shot('f' + a); }
-  ok(await until(`__p.gear().sawMama`, 10), 'seen');
+  for (const a of [3, 7, 11.5, 15, 19, 21, 23, 25.4, 27.5]) { await until(`__p.toy('mamavlucht').t >= ${a} || !__p.toy('mamavlucht').film`, 30); await shot('f' + a); }
+  ok(await until(`__p.toy('mamavlucht').parked`, 20), 'she fell off the cake and waits on the lawn (the rest: t-paper-mama.mjs)');
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }

@@ -1,16 +1,90 @@
-// Candy island, the first time (Oscar, 2026-11-30): mama flies over to the castle's tower; the baby rears up and plops;
-// she is so excited, wishes (herself flying beside her mama), tries twice and plops, cries; the girls think ... aha ... the witch on her broom (2026-12-01:
-// the film starts the first time she stands on the cake's top). Stills: tests/tmp/mama      SERVE=8766 node cdp.mjs tests/t-paper-mama.mjs
+// Candy island, the first time (Oscar, 2026-12-02): on the cake's top mama flies over to the castle's tower; her baby is so
+// excited, looks up, leaps off the top, paddles in the air, hangs there, looks down, looks at us, and drops to the lawn (the
+// first film ends); the girl comes down by the slide and goes to her baby: she thinks of a helicopter, the girls think ...
+// aha ... one bubble over both of them, the witch on her broom (the second film). The parrot takes the oar only after that.
+// Stills: tests/tmp/mama      SERVE=8766 node cdp.mjs tests/t-paper-mama.mjs     (AT=..., AT2=... seconds into each film;
+// TAP=1: the second film from a tap on her instead of coming near)
 export default async function (t) {
-  const port = process.env.SERVE || 8765, fs = await import('node:fs'), dir = 'tests/tmp/mama'; fs.mkdirSync(dir, { recursive: true });
+  const port = process.env.SERVE || 8765,
+    fs = await import('node:fs'),
+    dir = 'tests/tmp/mama';
+  fs.mkdirSync(dir, { recursive: true });
+  for (const f of fs.readdirSync(dir)) fs.unlinkSync(dir + '/' + f);
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
-  const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { const v = await t.ev(expr); if (v && !(typeof v === 'string' && v.startsWith('ERR'))) return true; await t.sleep(50); } return false; };
-  const shot = async n => { const r = await t.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(`${dir}/${n}.png`, Buffer.from(r.result.data, 'base64')); };
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true }); await t.go(`http://127.0.0.1:${port}/paper/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
-  ok(await t.ev(`__p.storyPoint("Candy island, after the blast")`), 'story point'); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
-  await until(`__p.toy('mamavlucht').lead`, 10); const top = await t.ev('__p.hillTop()'); await t.ev(`__p.placeAt(${top[0]}, ${top[2] + 0.5})`); await t.sleep(1500); 
-  ok(await until(`__p.toy('mamavlucht').film`, 6), 'on the top: the film starts');
-  for (const a of (process.env.AT || '1.5,4,8,11.2,13.8,15,17.9,18.9,20.5,22.1,23.5,24.4,25.8,26.7,27.5,29.6,31.5,34,38.2,40.5,44').split(',').map(Number)) { await until(`__p.toy('mamavlucht').t >= ${a} || !__p.toy('mamavlucht').film`, 30); await shot('m' + String(a).padStart(4, '0')); }
-  ok(await until(`!__p.toy('mamavlucht').film`, 10), 'it ends'); ok(await t.ev(`__p.gear().sawMama`), 'seen');
+  const until = async (expr, secs) => {
+    for (let i = 0; i < secs * 20; i++) {
+      const v = await t.ev(expr);
+      if (v && !(typeof v === 'string' && v.startsWith('ERR'))) return true;
+      await t.sleep(50);
+    }
+    return false;
+  };
+  const shot = async n => {
+    const r = await t.send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(`${dir}/${n}.png`, Buffer.from(r.result.data, 'base64'));
+  };
+  const film = () => t.ev(`__p.toy('mamavlucht')`);
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  await t.go(`http://127.0.0.1:${port}/paper/?test`);
+  for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
+  ok(await t.ev(`__p.storyPoint("Candy island, after the blast")`), 'story point');
+  await t.sleep(2500);
+  for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
+  await until(`__p.toy('mamavlucht').lead`, 10);
+  const top = await t.ev('__p.hillTop()');
+  await t.ev(`__p.placeAt(${top[0]}, ${top[2] + 0.5})`);
+  await t.sleep(1500);
+  ok(await until(`__p.toy('mamavlucht').film`, 6), 'on the top: the first film starts');
+  // the first film
+  for (const a of (process.env.AT || '4,11.2,14.5,17.6,18.8,19.4,19.9,20.6,21.6,22.6,23.1,23.8,24.45,24.85,25.4,26,27.5')
+    .split(',')
+    .map(Number)) {
+    await until(`__p.toy('mamavlucht').t >= ${a} || !__p.toy('mamavlucht').film`, 30);
+    await shot('a' + String(a).padStart(5, '0'));
+  }
+  ok(await until(`!__p.toy('mamavlucht').film`, 40), 'the first film ends');
+  let m = await film();
+  ok(m.fell && m.parked && !m.seen, 'she fell and waits on the lawn; not seen yet: ' + JSON.stringify(m));
+  const uni = (await t.ev('__p.info()')).uni;
+  ok(Math.hypot(uni[0] - m.land[0], uni[1] - m.land[1]) < 0.2, 'she is where she landed: ' + JSON.stringify(uni));
+  await t.sleep(1800);
+  await shot('b0-top-after');
+  await t.sleep(2500);
+  await shot('b0-top-after2');
+  // down the slide
+  await t.ev(`__p.tap('glijbaan')`);
+  ok(await until(`__p.toy('macaronberg').riding`, 6), 'she slides down');
+  await until(`!__p.toy('macaronberg').riding && !__p.info().playing`, 15);
+  await t.sleep(1200);
+  await shot('b1-lawn');
+  const u2 = (await t.ev('__p.info()')).uni;
+  ok(Math.hypot(u2[0] - m.land[0], u2[1] - m.land[1]) < 0.2, 'her baby stayed where she fell (not down the slide)');
+  // the parrot does not take the oar yet (she is put beside the boat at its jetty, and back)
+  const girlAt = (x, z) => t.ev(`(g => { g.x = ${x}; g.z = ${z}; })(__p.dbg.figures.find(f => f.name === 'girl'))`);
+  const back = (await t.ev('__p.info()')).girl,
+    stand = (await t.ev(`__p.toy('boot')`)).stands[1];
+  await girlAt(stand[0], stand[1]);
+  await t.sleep(4000);
+  ok(!(await t.ev(`__p.toy('papegaairiem').mode`)), 'at the boat: the parrot does not come yet');
+  ok(!(await film()).film2, 'and the second film has not started');
+  await girlAt(back[0], back[1]);
+  await t.sleep(1000);
+  // to her baby: the second film
+  if (process.env.TAP) {
+    await t.ev(`__p.tap('unicorn')`);
+  } else await t.ev(`__p.walkTo(${m.girlSpot[0] - 0.4}, ${m.girlSpot[1] + 0.3})`);
+  ok(await until(`__p.toy('mamavlucht').film2`, 15), 'near her: the second film');
+  for (const a of (process.env.AT2 || '0.5,2,3.5,5.5,7.5,9,11,12.8,13.6,14.8,16,18,20.4').split(',').map(Number)) {
+    await until(`__p.toy('mamavlucht').t2 >= ${a} || !__p.toy('mamavlucht').film2`, 30);
+    await shot('c' + String(a).padStart(4, '0'));
+  }
+  ok(await until(`!__p.toy('mamavlucht').film2`, 30), 'it ends');
+  m = await film();
+  ok(m.seen && !m.parked, 'seen: ' + JSON.stringify(m));
+  await t.sleep(1500);
+  await shot('d0-after');
+  // now the parrot takes the oar
+  await girlAt(stand[0], stand[1]);
+  ok(await until(`__p.toy('papegaairiem').mode`, 15), 'at the boat: the parrot comes for the oar now');
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }

@@ -11,7 +11,8 @@
 //               wafer behind her (it stood in front of her); a push held one way keeps her going where the stair turns under it;
 //               she stands on the higher wafer her feet are on (her feet were drawn in the next one up)
 //   the top     a view over the island and the sea: where her baby leads her (mamafly.js); the first time she stands on it
-//               her baby's mama film starts (2026-12-01: the big strawberry that had to be eaten first is gone)
+//               her baby's mama film starts (2026-12-01: the big strawberry that had to be eaten first is gone); at its end her baby
+//               has leapt off the top and waits below (2026-12-02)
 //   the slide   a tap on it (or walking into its mouth up top): she sits and whooshes down, faster and faster, round the bend
 //               and out onto the grass with a bump and a burst of sprinkles; her baby comes sliding after her. The camera
 //               starts close behind her, swings wide round the bend, and comes low to the ground for the landing
@@ -603,7 +604,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     rides++;
     S.play(toy);
     sfx.whoosh();
-    uniT = S.uni && !S.uni.away ? -0.7 : -9;
+    uniT = S.uni && !S.uni.away && !S.uni.waits ? -0.7 : -9; // (not when she waits somewhere: fallen off the cake, mamafly.js)
     return true;
   };
   const tapSlide = () => {

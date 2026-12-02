@@ -379,10 +379,10 @@ export const THOUGHTS = {
 
 /** the card of a thought bubble with `spec`'s drawing in it (frame `frame`). The puffs go down to the left, towards the head
  *  (`flip`: down to the right, for a bubble that floats on the left of whoever thinks it) */
-export function thought(spec, frame = 0, size = 0.95, flip = false) {
+export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true) {
   const W = 300,
     H = 260,
-    cx = flip ? 140 : 160,
+    cx = !puffs ? 150 : flip ? 140 : 160,
     cy = 108,
     R = 96,
     k = Math.min(175 / spec.w, 150 / spec.h);
@@ -414,11 +414,13 @@ export function thought(spec, frame = 0, size = 0.95, flip = false) {
           E(cx, cy + 48, 58, 35)
         )
       );
-      for (const [x0, y, r] of [
-        [58, 204, 15],
-        [36, 232, 10],
-        [20, 252, 6]
-      ]) {
+      for (const [x0, y, r] of puffs
+        ? [
+            [58, 204, 15],
+            [36, 232, 10],
+            [20, 252, 6]
+          ]
+        : []) {
         const x = flip ? W - x0 : x0;
         piece(g, CLOUD2, E(x, y, r, r * 0.9), 0.4);
         ink(g, CLOUD, E(x, y - 1, r * 0.82, r * 0.72));
@@ -504,6 +506,103 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95) {
       b.z = over.z + 0.12;
       b.floatY = b.y = hy - b.H * k * TIP_Y;
       b.face = 1;
+    }
+  };
+}
+
+/** a puff of a bubble's trail on a card of its own, `r` its radius in the world */
+const puffCard = r => ({
+  w: 44,
+  h: 40,
+  frames: 1,
+  size: (2 * r * 40) / 36,
+  thing: true,
+  draw(g) {
+    piece(g, CLOUD2, E(22, 20, 18, 16), 0.4);
+    ink(g, CLOUD, E(22, 19, 14.8, 13));
+  }
+});
+// where the cloud's lowest edge is on a bubble's card without puffs (thought(): its lowest lobe ends 200 of 260 down)
+const CLOUD_FOOT = 1 - 202 / 260;
+/** one bubble two think together (Oscar, 2026-12-02: "a single thining bubble with dots connected to both girls"): the cloud
+ *  over and between their heads, and from it a trail of three puffs down to each head, the smallest just over it, as
+ *  bubbleOver puts its own. show(secs, a, b) */
+export function bubbleOverTwo(S, name, spec, frame = 0, size = 1.25) {
+  const cloud = S.figure(name, thought(spec, frame, size, false, false));
+  // (the puffs as thought() draws its own, 15, 10 and 6 of the card's 260 high, and a little bigger: the trails are longer)
+  const R = [15, 10, 6].map(r => (r * size * 1.4) / 260),
+    trails = [0, 1].map(s =>
+      R.map((r, i) => {
+        const q = S.figure(`${name}-puf${s}${i}`, puffCard(r));
+        q.r = r;
+        return q;
+      })
+    ),
+    all = [cloud, ...trails.flat()];
+  for (const c of all) {
+    c.thing = true;
+    c.g.visible = false;
+    if (c.mesh) c.mesh.castShadow = false;
+  }
+  let t = 0,
+    a = null,
+    b = null;
+  const head = f => {
+    if (f.kid && S.head) {
+      const p = S.head(f);
+      return { x: p.x, y: p.y + 0.06, z: f.z };
+    }
+    return { x: f.x, y: (f.floatY ?? f.y ?? 0) + (f.lift || 0) + (f.H || 1.2) * 1.02, z: f.z };
+  };
+  return {
+    get fig() {
+      return cloud;
+    },
+    on: () => t > 0,
+    show(secs, fa, fb) {
+      t = secs;
+      a = fa;
+      b = fb;
+      for (const c of all) c.hopV = 2.2;
+      S.sfx.pop ? S.sfx.pop() : S.sfx.peep();
+    },
+    hide() {
+      t = 0;
+      for (const c of all) c.g.visible = false;
+    },
+    step(dt) {
+      if (t <= 0 || !a || !b) {
+        for (const c of all) c.g.visible = false;
+        return;
+      }
+      t -= dt;
+      const on = t > 0;
+      for (const c of all) c.g.visible = on;
+      if (!on) return;
+      const hs = [head(a), head(b)],
+        cx = (hs[0].x + hs[1].x) / 2,
+        top = Math.max(hs[0].y, hs[1].y),
+        foot = top + 0.33 * size,
+        cz = Math.max(hs[0].z, hs[1].z) + 0.14;
+      cloud.x = cx;
+      cloud.z = cz;
+      cloud.floatY = cloud.y = foot - cloud.H * CLOUD_FOOT;
+      cloud.face = 1;
+      // each trail: from under the cloud, a little out towards that head, down to just over it
+      hs.forEach((h, s) => {
+        const side = Math.sign(h.x - cx) || (s ? 1 : -1),
+          x0 = cx + side * 0.2 * size,
+          y0 = foot + 0.02;
+        trails[s].forEach((q, i) => {
+          const k = [0.16, 0.56, 1][i],
+            px = x0 + (h.x - x0) * k,
+            py = y0 + (h.y + q.r - y0) * k;
+          q.x = px;
+          q.z = cz - 0.01;
+          q.floatY = q.y = py - q.r;
+          q.face = 1;
+        });
+      });
     }
   };
 }

@@ -42,7 +42,7 @@ export default async function (t) {
   const top = await t.ev('__p.hillTop()');
   const gi = await t.ev('__p.info()');
   ok(Math.abs(gi.girl[2] - top[1]) < 0.3, 'on the top: ' + JSON.stringify(gi.girl));
-  // the first time up: her baby's mama film (mamafly.js), then the slide
+  // the first time up: her baby's mama film (mamafly.js; she falls off the top and waits below), then the slide
   ok(await until(`__p.toy('mamavlucht').film`, 5), 'first time on the top: the mama film');
   for (const a of [1, 16, 30]) {
     await until(`__p.toy('mamavlucht').t >= ${a} || !__p.toy('mamavlucht').film`, 40);

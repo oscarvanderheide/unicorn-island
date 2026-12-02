@@ -615,7 +615,7 @@ witch: "kinda weird ... the girls hand her the feather as if they knew what was 
 - **The cake film** (mamafly.js): when the baby looks up after her mama she thinks a bubble: blue sky, her mama with her
   wings out and she herself flying up after her (no wings of her own: mine, the wings are the witch's answer). Then the two
   tries and plops. Then she cries plainly: two fat tears fall in turn from her eye, her shoulders shake, little sobs, and the
-  wish comes back over her head until the girls start to think. About 45 s. Test `t-paper-mama.mjs`.
+  wish comes back over her head until the girls start to think. About 45 s. Test `t-paper-mama.mjs`. (Told again the same day: see "The fall off the cake" below; the wish bubble and the crying are gone.)
 - **The feathers are worn in her hair** (paper.js `stepHairFeathers`, Oscar: "the feather after getting it from the parrot
   should be worn by the character in hair"): every feather she has stands up behind her head in a little fan till the wings
   are made. `S.feathers.inHair(bird, on)` hides one while a film flies it to the pot; `hairAt(bird)` is where it is.
@@ -650,6 +650,41 @@ witch: "kinda weird ... the girls hand her the feather as if they knew what was 
 - Not checked: the sounds by ear; the moment the parrot's feather lands in her hair on the candy island. Seen, not changed:
   standing right at the cave's mouth she is hidden behind the pine in front of it. Her sister does not come to the wings
   film.
+
+## The fall off the cake, the helicopter, one bubble for two (Oscar, 2026-12-02)
+
+"after seeing mama fly the baby unicorn just jumps and in air tries to flap and then she's still midair and like how they
+did it in old cartoons (tom jerry, road runner) she then falls down. then we have to slide down and interact with unicorn.
+she should have a thinking balloon about a helicoptr ... then the girls think. and they get aha moment. and a single thining
+bubble with dots connected to both girls showing the witch on the broom. only then should we be able to do the oar retrieval
+scene / game with the parrot." Built that day (mamafly.js, beats `B` and `C2`):
+
+- **The first film** (on the cake's top, as before, about 28 s): mama to the tower; back on the top her girl and she stand
+  side-on, the camera square to the way she will leap (`FALL_A`: towards the lawn at the cake's front right, clear of the
+  wafers, the slide and the stair's foot). She is excited, looks up after her mama; then, mine: she wiggles her bottom, dashes
+  to the edge and leaps; in the air she paddles her legs and bobs, a flutter and a happy neigh (for a moment it works); her
+  legs stop; she hangs; looks down; turns and looks at us; a shiver; and drops out of the bottom of the picture with a slide
+  whistle (`sfx.whistle`), the camera cuts to the lawn and she lands with a thud, a boing and a puff of dust, little stars
+  round her head. Her girl runs to the edge to look down. The film ends there.
+- **Dropped**: the wish bubble of her flying beside her mama, the two tries and plops, the crying with tears: they told the
+  old version. The excitement and the look up after her mama stay. Her sister no longer comes to the first film.
+- **Between the films** (`gear.babyFell`, saved; a reload finds her where she fell): she sits on the lawn and waits (`uni.waits`:
+  no riding her), looking up at her girl and calling while she is on the cake, her head down while she is not. While her girl
+  is up there a wider camera has both (`waitShot`, mine). She does not go down the slide with her girl (macarons.js). Her girl
+  comes down by the slide or the stair; coming within a step and a half of her on the lawn, or a tap on her (`uni.onTap`, a
+  new hook in paper.js `tapFigure`), and her girl walks to her side: the second film.
+- **The second film** (about 21 s, from the island's own camera, so nothing cuts): she looks at her girl and sniffs, looks up
+  at the sky, and thinks a bubble of a candy pink helicopter (`HELI`, its rotor kept inside the cloud's top lobes), the rotor
+  fluttering, two hopeful hops; it pops, her head goes down. Her sister has come running. The girls think, a swirl over each;
+  aha; then one bubble over both (`bubbleOverTwo` in bubble.js: a cloud without puffs between and over their heads, and two
+  trails of three puff cards, placed every frame, the smallest just over each head, as `bubbleOver` does for one): the witch on
+  her broom. Her baby looks up at it, hops and neighs. Then `gear.sawMama`, and the parrot takes the oar.
+- Tests: `t-paper-mama.mjs` (the whole chain: the top, the fall, the slide, the parrot not coming, near her, the second
+  film, the parrot coming; `TAP=1` for the tap), `t-paper-candylead.mjs` (to the fall), `t-paper-cakestair.mjs`.
+- Story book (paper.js): two new points after the witch's try, "The gull: on the beach" (by the lighthouse) and "The owl: in
+  the forest" (a new place `owl` on the grass right of the cave, below her ledge: at the cave's mouth the pine hides her).
+- Not checked: the sounds by ear (the whistle, the boing, the rotor); a girl who rides off the island before the second film
+  (she cannot: the oar is in the water until then).
 
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 

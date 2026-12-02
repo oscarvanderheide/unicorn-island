@@ -2106,6 +2106,10 @@ const sfx = {
   click() {
     tone(900, 0.04, 'square', 0.04, 0.7);
   },
+  /** a slide whistle, high to low: something falling, as in an old cartoon (mamafly.js) */
+  whistle(d = 1.0) {
+    tone(1700, d, 'sine', 0.05, 0.22, 6);
+  },
   /* the deep sea (set-diepzee.js): the submarine's ping and its echo, the whale's song, a bubble */
   sonar(f = 1480) {
     tone(f, 1.1, 'sine', 0.06, 0.98);
@@ -2563,6 +2567,8 @@ function give(f) {
 function tapFigure(f) {
   if (f !== girl && !f.thing && give(f)) return; // (what she holds is given to the living only: not to the kite, the can or a basket)
   if (f === uni) {
+    // (a moment may want the tap on her for itself: on the candy island, fallen off the cake, she waits for her girl)
+    if (uni.onTap && uni.onTap()) return;
     uni.hopV = 3;
     sfx.neigh();
     confetti(uni.x, 0.9, uni.z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 12, starGeo, 2.4);
@@ -3268,6 +3274,7 @@ function goHome() {
     delete gear.parrotOar;
     delete gear.wingTry;
     delete gear.sawMama;
+    delete gear.babyFell;
     gear.cycle = (gear.cycle || 0) + 1;
     gear.island = false;
     gear.boat = 'strand'; // (the rainbow island goes down under the sea again, to rise under her boat once more, and the boat is back at the beach: voyage.js, boat.js)
