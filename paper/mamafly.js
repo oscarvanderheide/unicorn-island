@@ -212,11 +212,11 @@ export function mamaFlies(S, onIsland, hill = null) {
     look: [0, 0],
     rate: 0.9,
     shot: {
-      span: 7.4,
+      span: 8.2,
       tall: 9,
       rise: 0.16,
       riseTall: 0.2,
-      ly: 0.95,
+      ly: 0.85,
       fy: 1,
       fx: 1,
       fz: 1,
@@ -243,6 +243,7 @@ export function mamaFlies(S, onIsland, hill = null) {
     cutDown = false,
     parked = false,
     coming = false,
+    comingT = 0,
     callT = 0;
   // the cake's top, the way she leaps (screen right in the film's shot), and where she lands
   const J = [Math.cos(FALL_A), Math.sin(FALL_A)];
@@ -420,6 +421,9 @@ export function mamaFlies(S, onIsland, hill = null) {
     )
       comeTo();
     if (coming && S.playing()) coming = false; // (something else took her: try again later)
+    // (sent elsewhere on her way, a tap on the ground: once she stands still and the film has not begun, ready again)
+    comingT = coming && !girl.walking ? comingT + dt : 0;
+    if (comingT > 0.6) coming = false;
   };
   if (S.uni)
     S.uni.onTap = () => {

@@ -680,7 +680,10 @@ scene / game with the parrot." Built that day (mamafly.js, beats `B` and `C2`):
   trails of three puff cards, placed every frame, the smallest just over each head, as `bubbleOver` does for one): the witch on
   her broom. Her baby looks up at it, hops and neighs. Then `gear.sawMama`, and the parrot takes the oar.
 - Tests: `t-paper-mama.mjs` (the whole chain: the top, the fall, the slide, the parrot not coming, near her, the second
-  film, the parrot coming; `TAP=1` for the tap), `t-paper-candylead.mjs` (to the fall), `t-paper-cakestair.mjs`.
+  film, the parrot coming; a tap on her and then elsewhere does not block it; `TAP=1` for the tap, `STAIR=1` down the stair
+  instead of the slide), `t-paper-candylead.mjs` (to the fall), `t-paper-cakestair.mjs`.
+- Seen, not changed: while she hangs in the air the camera looks out from the cake's side, so below her there is only sea
+  until the cut to the lawn (a camera that also had the lawn below her made her too small).
 - Story book (paper.js): two new points after the witch's try, "The gull: on the beach" (by the lighthouse) and "The owl: in
   the forest" (a new place `owl` on the grass right of the cave, below her ledge: at the cave's mouth the pine hides her).
 - Not checked: the sounds by ear (the whistle, the boing, the rotor); a girl who rides off the island before the second film

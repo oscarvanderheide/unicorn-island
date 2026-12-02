@@ -69,8 +69,24 @@ export default async function (t) {
   ok(!(await film()).film2, 'and the second film has not started');
   await girlAt(back[0], back[1]);
   await t.sleep(1000);
+  // a tap on her from afar, then somewhere else before she gets there: no film, and later coming near still starts it
+  await t.ev(`__p.tap('unicorn')`);
+  await t.sleep(400);
+  await t.ev(`__p.walkTo(${back[0] - 2}, ${back[1] + 0.5})`);
+  await t.sleep(3500);
+  ok(!(await film()).film2, 'sent elsewhere on her way: no second film');
   // to her baby: the second film
-  if (process.env.TAP) {
+  if (process.env.STAIR) {
+    // (from the top again, a tap on the lawn by her: down the stair, whose foot is near her)
+    await girlAt(top[0], top[2] + 0.5);
+    await t.sleep(1500);
+    const p = await t.ev(`__p.screenOf(${m.land[0] + 1.1}, 0, ${m.land[1] + 0.3})`);
+    console.log('tap the lawn at', JSON.stringify(p));
+    await t.click(p[0], p[1]);
+    await t.sleep(2500);
+    await shot('b2-stair');
+    console.log('stair', JSON.stringify(await t.ev(`[__p.toy('macaronberg').climb, __p.info().girl]`)));
+  } else if (process.env.TAP) {
     await t.ev(`__p.tap('unicorn')`);
   } else await t.ev(`__p.walkTo(${m.girlSpot[0] - 0.4}, ${m.girlSpot[1] + 0.3})`);
   ok(await until(`__p.toy('mamavlucht').film2`, 15), 'near her: the second film');
