@@ -559,8 +559,10 @@ export default {
       const up = 0.015 + layer++ * 0.003,
         mat = typeof c === 'string' ? P(c) : c;
       // (over a hill the piece follows the land; on the flat it is a card with its cut edge)
+      // (the ways' cream gets a cut edge of its own colour: where a way runs into another, into the round place or into the
+      // jetty's landing, a pale one drew a seam across the cream, one piece laid on top of another instead of one way)
       if (y === H_GRASS && pts.some(([x, z]) => height(x, z) > 0.02)) drape(pts, mat, up + 0.01);
-      else root.add(slab(pts, y + up, up, mat, whiteEdge));
+      else root.add(slab(pts, y + up, up, mat, c === 'path' ? mat : whiteEdge));
       laid.push(pts);
       return pts;
     };
@@ -605,26 +607,46 @@ export default {
       for (let k = 0; k <= 8; k++) side.push([N.tIn - 0.06 - (k / 8) * FLARE, wide(k / 8)]);
       lay([...side.map(([t, h]) => N.at(t, h)), ...side.reverse().map(([t, h]) => N.at(t, -h))], 'path');
     }
-    lay(blob(MID[0], MID[1], 2.6, 1.9, 632, 36, 0.06), 'path');
+    // How the ways join (Oscar, of the forest: "the connections for other paths also feel weird. like just things added on
+    // top of each other instead of truly being connected"): a side way starts in the middle of the way it leaves and is laid
+    // first, so that way's cream and stripes go on over it and no blunt end lies across them; the round place comes last,
+    // over the ends of the ways that meet in it. (Only for laying: the valleys and the bridges keep WAYS as it is)
+    const joined = (line, into) => {
+      const [px, pz] = line[0],
+        trunk = along(WAYS[into]);
+      let best = null,
+        bd = Infinity;
+      for (let i = 0; i < trunk.length - 1; i++) {
+        const [ax, az] = trunk[i],
+          [bx, bz] = trunk[i + 1],
+          l2 = (bx - ax) ** 2 + (bz - az) ** 2 || 1,
+          f = Math.max(0, Math.min(1, ((px - ax) * (bx - ax) + (pz - az) * (bz - az)) / l2)),
+          q = [ax + (bx - ax) * f, az + (bz - az) * f],
+          d = Math.hypot(q[0] - px, q[1] - pz);
+        if (d < bd) [best, bd] = [q, d];
+      }
+      // (a start just off the middle is moved onto it; one further away gets the middle as one more point)
+      return bd < 0.8 ? [best, ...line.slice(1)] : [best, ...line];
+    };
+    // side ways that end at something to find: from the main way north-west to the memory house's door, past the candy floss
+    // lady to the alpacas' meadow, and up over the gumdrop mound and the marshmallow hill's terraces to the lookout on its top
+    candyWay(joined(WAYS.memory, 'main'), 633, 0.8, 0.4, 0.8);
+    candyWay(joined(WAYS.alpacas, 'main'), 638, 0.7, 0, 0.75);
+    candyWay(joined(WAYS.climb, 'main'), 641, 0.8, 0, 0.75);
+    // and north-east off the rainbow's way, past the rainbow's east foot, to the xylophone house's door
+    candyWay(joined(WAYS.xylo, 'rainbow'), 635, 0.8, 0.4, 0.8);
     // the main way: from the jetty east, past the parrot's drums and the candy floss lady, to the round place
     candyWay(WAYS.main, 631, 0.3, 0.9);
-    // north-west off it, to the memory house's door
-    candyWay(WAYS.memory, 633, 0.8, 0.4, 0.8);
     // north, to the foot of the rainbow
     candyWay(WAYS.rainbow, 634, 0.7, 0);
-    // and north-east off that, past the rainbow's east foot, to the xylophone house's door
-    candyWay(WAYS.xylo, 635, 0.8, 0.4, 0.8);
     // east, to the stamp house's door, the monkey on his lollipop beside it
     candyWay(WAYS.east, 636, 0.7, 0.4, 0.85);
     // south-east, past the rabbit's holes and between the flamingos' pond and the lemonade, to the slide's end and the cake's stair
     candyWay(WAYS.se, 637, 0.7, 0, 0.85);
-    // side ways that end at something to find: from the main way past the candy floss lady to the alpacas'
-    // meadow, and from the rabbit's clearing on to the maypole
-    candyWay(WAYS.alpacas, 638, 0.7, 0, 0.75);
+    // and from the rabbit's clearing on to the maypole
     candyWay(WAYS.maypole, 639, 0, 0, 0.75);
-
-    // up over the gumdrop mound and the marshmallow hill's terraces to the lookout on its top
-    candyWay(WAYS.climb, 641, 0.8, 0, 0.75);
+    // the round place in the middle, where the ways meet
+    lay(blob(MID[0], MID[1], 2.6, 1.9, 632, 36, 0.06), 'path');
 
     /* ---------------- the syrup river ---------------- */
     // pink syrup springs high on the hill behind the rainbow, falls down its terraces, winds along the valley under the
