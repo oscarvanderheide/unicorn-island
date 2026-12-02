@@ -28,6 +28,7 @@ import { hedgehog, owl, squirrel, butterfly, deer, boars } from './critters.js';
 import { owlHoots } from './feathers.js';
 import { befriend } from './companion.js';
 import { way, ground } from './paths.js';
+import { TRAIL, mockTrail, mockArea, mockRing } from './trailmock.js';
 import { crossing } from './crossing.js';
 import { picnic } from './picnic.js';
 import { mushroom } from './potion.js';
@@ -289,14 +290,25 @@ export default {
       // (with the trail's own rim of moss round it, so the trail and its wide start are one piece: Oscar, at the jetty, "the
       // normal path with the green sides is like on top of some part without green sides and like at a very sharp weird angle")
       const flare = [...side.map(([t, h]) => at(t, h)), ...[...side].reverse().map(([t, h]) => at(t, -h))];
-      RIMS.push([...side.map(([t, h]) => at(t, h + 0.16)), ...[...side].reverse().map(([t, h]) => at(t, -h - 0.16))]);
-      EARTH.push(() => lay(flare, ground('trail')));
+      const rim = [...side.map(([t, h]) => at(t, h + 0.16)), ...[...side].reverse().map(([t, h]) => at(t, -h - 0.16))];
+      // (?trail=<kind>: a mock-up of another kind of trail, trailmock.js; the trees keep off the same ground either way)
+      if (TRAIL !== 'now') {
+        laid.push(rim);
+        EARTH.push(() => mockArea(TRAIL, root, flare, [at(N.tIn - 0.05, 0), at(N.tIn - 1.0, 0)], N.path, H_GRASS));
+      } else {
+        RIMS.push(rim);
+        EARTH.push(() => lay(flare, ground('trail')));
+      }
       N.way = at(N.tIn - 1.0, 0); // (the trail starts inside the flare's narrow end)
       N.on = at(N.tIn - 2.2, 0); // (and runs on straight along the planks' line before it bends)
     }
     const [fromBridge, fromJetty] = NOTCHES.map(N => N.way),
       [onBridge, onJetty] = NOTCHES.map(N => N.on);
     const trail = (line, w, seed) => {
+      if (TRAIL !== 'now') {
+        laid.push(ribbon(line, w + 0.32, seed + 1, 0.16));
+        return EARTH.push(() => mockTrail(TRAIL, root, line, w, seed, H_GRASS));
+      }
       RIMS.push(ribbon(line, w + 0.32, seed + 1, 0.16));
       // (the trail's own rim is already in RIMS: paths.js way lays one first, skip it here)
       const noRim = (pts, m, y) => (m.color && m.color.getHexString() === '86a266' ? null : lay(pts, m, y));
@@ -384,8 +396,13 @@ export default {
     trail([fromJetty, onJetty, [-16.9, 6.6], [-18.4, 4.6], [-19.4, 2.6], [-19.3, 0.6], [-18.0, -1.32]], 0.7, 244);
     for (const pts of RIMS) lay(pts, MOSSY);
     for (const f of EARTH) f();
-    lay(blob(CR[0], CR[1], RING, RING, 239, 56, 0), ground('trail')); // the ring of earth round the beech
-    lay(blob(CR[0], CR[1], 1.0, 1.0, 241, 44, 0), GROUND.grass); // (moss in the middle, round its roots)
+    if (TRAIL !== 'now') {
+      laid.push(blob(CR[0], CR[1], RING, RING, 239, 56, 0), blob(CR[0], CR[1], 1.0, 1.0, 241, 44, 0));
+      mockRing(TRAIL, root, CR[0], CR[1], RING, 239, H_GRASS);
+    } else {
+      lay(blob(CR[0], CR[1], RING, RING, 239, 56, 0), ground('trail')); // the ring of earth round the beech
+      lay(blob(CR[0], CR[1], 1.0, 1.0, 241, 44, 0), GROUND.grass); // (moss in the middle, round its roots)
+    }
 
     /* ---------------- things: the cabin, the beech and the bushes somebody hides in, the big oak with the treehouse ---------------- */
     const theCabin = cabin(S, ax, H_GRASS, az); // a cabin of logs where the pixel game had the atelier (Oscar: a log cabin, not a normal house)
