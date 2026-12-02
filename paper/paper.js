@@ -6400,7 +6400,12 @@ function frame(now) {
     view.setFromProjectionMatrix(viewM);
     for (const s of sets) {
       s.root.visible = s.sunk !== 'down' && (s === set || view.intersectsBox(s.box3));
-      if (s.sunk) for (const f of s.figs) f.g.visible = false;
+      // (a sunk island's figures are hidden by their inner group, so each keeps its own `visible`: risen, a thought
+      // bubble that was not showing stays hidden, instead of standing at the world's middle, the village fountain)
+      if (s.sunk || s.wasSunk) {
+        for (const f of s.figs) f.pose.visible = !s.sunk;
+        s.wasSunk = !!s.sunk;
+      }
     }
     for (const c of seaChunks) c.m.visible = view.intersectsBox(c.box);
   }

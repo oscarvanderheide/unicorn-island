@@ -221,9 +221,8 @@ export default {
       S.raise(0);
       S.seaLand(true);
       S.gear.island = true;
-      for (const f of S.myFigures()) {
-        f.g.visible = true;
-      }
+      // (its figures show again by themselves, paper.js: each as it was; turning them all on put hidden thought bubbles
+      // at the world's middle, the village fountain)
     };
     S.shared.island = {
       risen: () => risen,
@@ -667,7 +666,8 @@ export default {
             S.sfx.chime();
             S.coins.reward('eiland', mx, 2, mz);
             for (const f of S.myFigures())
-              S.confetti(f.x, (f.y || 0) + 0.6, f.z, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 6, S.starGeo, 1.6);
+              if (f.g.visible)
+                S.confetti(f.x, (f.y || 0) + 0.6, f.z, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 6, S.starGeo, 1.6);
           }
         }
         if (!risen && rising < 0) return;

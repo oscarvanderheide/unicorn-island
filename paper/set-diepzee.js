@@ -1066,6 +1066,8 @@ export default {
         sub.g.position.set(sx, sy + Math.sin(time * 1.1) * 0.03, 0);
         sub.g.scale.x = Math.abs(fl) < 0.05 ? 0.05 * Math.sign(fl || 1) : fl;
         sub.g.rotation.z = mode === 'drive' ? Math.max(-0.12, Math.min(0.12, vy * 0.05)) * flip : 0;
+        // the captain is always at his porthole: away from it he stood at the world's middle, the village fountain
+        if (!mode || mode === 'gone') atPort(walrus, 0);
         sub.spin(dt, mode === 'drive' ? 0.3 + Math.min(1, Math.hypot(vx, vy) / SPEED) : mode === 'sink' ? 0.6 : 0);
         const d = sy < TWI ? 1 : sy < SUN ? (SUN - sy) / (SUN - TWI) : 0;
         depthK += ((S.where() === 'diepzee' ? d : 0) - depthK) * Math.min(1, dt * 1.5);
