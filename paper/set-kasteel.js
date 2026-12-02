@@ -176,6 +176,8 @@ export default {
     // the rounds where ways meet are of the ways' own raked gravel
     const round = (cx, cz, rx, rz, seed) => lay(blob(cx, cz, rx, rz, seed, 44, 0.015), ground('gravel'));
     const walk = (line, w, seed) => way(root, lay, line, w, seed, 'gravel', undefined, 0);
+    // the canal in a gravel apron she walks round on both sides (laid first: its stone rim, below, stands just above it)
+    lay(roundRect(CANAL, CZ, 7.4, 3.5, 1.3), ground('gravel'));
     // the cross walk: the landing, the canal's apron, the west crossing, the court, the east crossing
     walk(
       [
@@ -261,14 +263,12 @@ export default {
       0.8,
       744
     );
-    // the rounds and the canal's apron are laid after the walks, over their ends: each walk's kerbs run up to the round and
+    // the rounds are laid after the walks, over their ends: each walk's kerbs run up to the round and
     // stop there, and the gravel goes on as one floor (Oscar, of the forest: "the connections for other paths also feel
     // weird. like just things added on top of each other instead of truly being connected")
     round(AX, CZ, 2.4, 1.97, 731); // the round court before the gate
     round(XW, CZ, 1.0, 0.85, 736); // the west crossing
     round(XE, CZ, 1.0, 0.85, 737); // the east crossing
-    // the canal in a gravel apron she walks round on both sides
-    lay(roundRect(CANAL, CZ, 7.4, 3.5, 1.3), ground('gravel'));
 
     // the canal: a stone rim, still water with lily pads
     const POND = roundRect(CANAL, CZ, 5.4, 1.5, 0.7);
