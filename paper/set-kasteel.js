@@ -81,7 +81,7 @@ export default {
     // mountains shaped like a bell, a round top with a snow cap that drips, and a baby mountain tucked in between. The
     // heights still follow the cameras: tall only at the back (behind the castle, below its tower's top, where mama lands),
     // middling at the sides, low towards the meadow, and little at the front. The front row stood half a metre high because
-    // at .8 to 1.25 it hid her legs when she walked right up to it (2026-12-01); now she is kept two steps further off it
+    // at .8 to 1.25 it hid her legs when she walked right up to it (2026-12-01); now she is kept a step further off it
     // there (a wider footprint inwards), and the mountains stand on the shore's outer edge, so they can be cute ones again.)
     const SNOW = paper('#fbf7ee', { extra: { flatShading: true } });
     // the bell: wide at the foot, round at the top; s from the foot (0) to the top (1)
@@ -90,17 +90,18 @@ export default {
       const R = rng(seed),
         g = new THREE.Group(),
         prof = [new THREE.Vector2(r * 1.03, -0.06)];
-      for (let i = 0; i <= 12; i++) prof.push(new THREE.Vector2(r * bellR(i / 12) + 0.001, (i / 12) * h));
-      const m = new THREE.Mesh(new THREE.LatheGeometry(prof, 12), paper(col, { extra: { flatShading: true } }));
+      for (let i = 0; i <= 8; i++) prof.push(new THREE.Vector2(r * bellR(i / 8) + 0.001, (i / 8) * h));
+      const m = new THREE.Mesh(new THREE.LatheGeometry(prof, 10), paper(col, { extra: { flatShading: true } }));
       m.castShadow = m.receiveShadow = true;
       g.add(m);
       // the snow cap, its edge dripping down in rounded tongues (only the top: the mountain's own colour shows)
       const sc = h > 2.5 ? 0.72 : h > 1.4 ? 0.7 : 0.66,
         drips = 5 + Math.floor(R() * 3),
         ph = R() * 6.28,
-        J = 36,
-        M = 6,
+        J = 30,
+        M = 3,
         pos = [],
+        uv = [],
         idx = [];
       for (let j = 0; j <= J; j++) {
         const th = (j / J) * 6.283,
@@ -109,6 +110,7 @@ export default {
           const s = s0 + (1 - s0) * (i / M),
             rr = r * bellR(s) * 1.05 + 0.012;
           pos.push(Math.cos(th) * rr, s * h + 0.012, -Math.sin(th) * rr);
+          uv.push(j / J, i / M);
         }
       }
       for (let j = 0; j < J; j++)
@@ -119,6 +121,8 @@ export default {
         }
       const cg = new THREE.BufferGeometry();
       cg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      // (with a uv, so the stage glues it with the rest: one draw for all the caps)
+      cg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
       cg.setIndex(idx);
       cg.computeVertexNormals();
       const cap = new THREE.Mesh(cg, SNOW);
@@ -150,7 +154,7 @@ export default {
       const [h, r, out, foot] = back
         ? [2.7 + MR() * 1.0, 2.0 + MR() * 0.3, 0.4, 1.5]
         : south
-          ? [0.95 + MR() * 0.2, 1.05 + MR() * 0.15, 0.55, 2.2]
+          ? [0.9 + MR() * 0.18, 1.05 + MR() * 0.15, 0.75, 1.6]
           : west
             ? [1.0 + MR() * 0.25, 1.3 + MR() * 0.2, 0.3, 1.35]
             : [1.7 + MR() * 0.55, 1.55 + MR() * 0.25, 0.3, 1.4];
