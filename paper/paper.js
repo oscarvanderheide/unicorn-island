@@ -5481,6 +5481,14 @@ if (TESTING) {
 const STORY = !ASK.has('set');
 const SAVED = STORY ? readSave() : null; // the save being played (saves, below); with ?set=... nothing is saved
 if (SAVED) for (const id of SAVED.taken || []) takenCoins.add(id);
+// with the title up (index.html), one frame for it to be painted before the world is built: building takes seconds on a
+// phone, and a page that is busy from the start may show nothing until it is done (no frame comes in a tab not shown: then
+// a tenth of a second)
+if (document.querySelector('#opening .op-title'))
+  await new Promise(r => {
+    requestAnimationFrame(() => setTimeout(r, 0));
+    setTimeout(r, 100);
+  });
 loadWorld(STORY ? 'dorp' : SETS[ASK.get('set')] ? ASK.get('set') : 'eiland');
 if (SAVED) {
   restoreSave(SAVED);
@@ -5524,8 +5532,10 @@ if (TESTING && SAVED && SAVED.after) {
    its done loading ... show unicorn island in an appropriate font. then a save file selector appears (or just new game
    when there is no save). the new game should start with the character personalization menu. then when done the
    sleeping scene starts. take some more time before the dreaming of the egg starts".
-   index.html shows #opening from the first paint: the game's dark blue and three bouncing paper dots. Once the world is
-   built the dark thins to show the room behind, the title's letters pop up one by one, then the picker: the three
+   index.html shows #opening from the first paint: the game's dark blue, the title's letters popping up one by one and three
+   bouncing paper dots under it while the game comes and the world is built (Oscar, 2026-12-02: "title first"; it was dots
+   first, the title once built). Then the dark thins to show the room behind and the picker comes, at least 1.5 seconds
+   after the title began: the three
    save cards as in the save book (a tap plays one), or with no save at all one big play button. A new game opens the
    mirror (her look) first; when it closes she sleeps on a while, then the dream. A save chosen from the picker or the
    save book starts the page again, and that start goes straight in (sessionStorage 'eh-paper-go') */
@@ -5639,6 +5649,12 @@ function holdBin(sv, n, gone) {
 function openingTitle(quick) {
   opening.classList.add('ready');
   if (quick) opening.classList.add('quick');
+  // the title is up already (index.html puts it there at the first paint): the cards a while after it began, as ever
+  const up = opening.querySelector('.op-title');
+  if (up) {
+    setTimeout(openingPicks, Math.max(0, +opening.dataset.title + 1500 - performance.now()));
+    return;
+  }
   const h = document.createElement('div');
   h.className = 'op-title';
   const cols = ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea', '#e98f8f'];

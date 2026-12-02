@@ -59,7 +59,7 @@ body.cinema .btn,body.cinema #coins{opacity:0;pointer-events:none}
 #sky.nudge{animation:skynudge 1.5s ease-in-out infinite}   /* (it asks to be pressed: it swells, wiggles and sends out a warm ring, over and over) */
 @keyframes skynudge{0%,100%{transform:scale(1);box-shadow:0 2px 0 #b9a888,0 0 0 0 rgba(255,200,90,.9)}20%{transform:scale(1.28) rotate(-14deg)}35%{transform:scale(1.28) rotate(14deg)}50%{transform:scale(1.2) rotate(-6deg)}65%{transform:scale(1.1);box-shadow:0 2px 0 #b9a888,0 0 0 22px rgba(255,200,90,0)}}
 .flycoin{position:fixed;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;z-index:5;transition:left .7s cubic-bezier(.4,0,.6,1),top .7s cubic-bezier(.3,-.4,.6,1),transform .7s}   /* (an svg does not hide by the hidden attribute alone: the moon hung under the sun) */
-/* the opening (paper.js): three bouncing dots while it loads, then the title and the saves to pick from */
+/* the opening (below and paper.js): the title from the first paint with three bouncing dots under it while it loads, then the saves to pick from */
 #opening{position:fixed;inset:0;z-index:30;background:#2c3b45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,5vh,34px);transition:background-color 1.2s ease,opacity .5s ease,backdrop-filter .6s ease,-webkit-backdrop-filter .6s ease}
 #opening.ready{background-color:rgba(26,32,46,.5)}
 #opening.gone{opacity:0;pointer-events:none}
@@ -97,6 +97,36 @@ body.cinema .btn,body.cinema #coins{opacity:0;pointer-events:none}
   q.delete('load'); q.delete('test'); q.set('dev', ''); history.replaceState(null, '', location.pathname + '?' + q.toString().replace(/=(&|$)/g, '$1')); })();
 </script>
 <script>if (/[?&](set|test|dev)\b/.test(location.search)) document.getElementById('opening').remove();   // (the opening only when the game itself starts: never for a test or a set opened on its own)</script>
+<script>
+/* the title from the very first paint, while the game itself still comes and is built (Oscar, 2026-12-02: "title first"):
+   its letters pop up one by one over the dark, the dots bounce on under it, and paper.js brings the cards once the world
+   is there (openingTitle). Not when a restart goes straight in or straight to the cards (sessionStorage 'eh-paper-go') */
+(() => {
+  const op = document.getElementById('opening');
+  let go = null;
+  try { go = sessionStorage.getItem('eh-paper-go'); } catch (e) { }
+  if (!op || go) return;
+  const h = document.createElement('div'), cols = ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea', '#e98f8f'];
+  h.className = 'op-title';
+  let k = 0;
+  for (const word of 'Unicorn Island'.split(' ')) {
+    const wd = document.createElement('span');
+    wd.className = 'op-word';
+    for (const ch of word) {
+      const l = document.createElement('span');
+      l.textContent = ch;
+      l.style.color = cols[k % cols.length];
+      l.style.setProperty('--r', (k % 2 ? 4 : -4) * (0.5 + ((k * 7) % 5) / 5) + 'deg');
+      l.style.animationDelay = 0.15 + k * 0.07 + 's';
+      wd.appendChild(l);
+      k++;
+    }
+    h.appendChild(wd);
+  }
+  op.insertBefore(h, op.firstChild);
+  op.dataset.title = performance.now();
+})();
+</script>
 <button class="btn" id="who" aria-label="Anna of Fenna"></button>
 <button class="btn" id="saves" aria-label="de drie spellen"><svg viewBox="0 0 32 32"><rect x="4" y="9" width="11" height="15" rx="2.5" fill="#f4a6c4" stroke="#b9708c" stroke-width="1.4" transform="rotate(-10 9 16)"/><rect x="10.5" y="7" width="11" height="15" rx="2.5" fill="#f2c65c" stroke="#b9913a" stroke-width="1.4"/><rect x="17" y="9" width="11" height="15" rx="2.5" fill="#8fd0c8" stroke="#4f9a92" stroke-width="1.4" transform="rotate(10 22 16)"/></svg></button>
 <button class="btn bottom" id="ride" aria-label="op de eenhoorn" hidden></button>
