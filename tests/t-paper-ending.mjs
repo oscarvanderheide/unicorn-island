@@ -19,7 +19,7 @@ export default async function (t) {
     ok(await until(`__p.toy('toren').done`, 4), 'all ten stars: the picture is drawn'); await t.sleep(2600); await t.shot('tmp-shots/e-alive-land.png');
     ok(await until(`__p.toy('toren').mama > 1`, 6), 'mama steps out of the picture'); await t.sleep(1200); await t.shot('tmp-shots/e-mama-flies-land.png');
     await t.sleep(2400); await t.shot('tmp-shots/e-mama-lands-land.png');
-    await t.sleep(2400); await t.shot('tmp-shots/e-nuzzle-land.png');
+    await t.sleep(2400); await t.shot("tmp-shots/e-nuzzle-land.png"); await t.sleep(2500); await t.shot("tmp-shots/e-nuzzle2-land.png");
     await t.sleep(3000); await t.shot('tmp-shots/e-sister-land.png');
     await t.sleep(2200); await t.shot('tmp-shots/e-climb-land.png');
     await t.sleep(1600); await t.shot('tmp-shots/e-takeoff-land.png');

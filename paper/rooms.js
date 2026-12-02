@@ -87,8 +87,15 @@ export function roomShell(S, o) {
       0,
       -D / 2 + 0.06
     );
+  // (the sky in the windows goes dark at night: the feast in the hall, the house at the story's end)
+  const daySky = new THREE.Color(o.sky || '#9fcfd8'),
+    nightSky = new THREE.Color('#27305a');
   for (const [cx, cy, w, h] of o.windows || []) {
-    put(new THREE.Mesh(new THREE.PlaneGeometry(w + 0.2, h + 0.2), P(o.sky || '#9fcfd8')), cx, cy, -D / 2 - 0.14);
+    const skyM = P(o.sky || '#9fcfd8').clone(),
+      pane = new THREE.Mesh(new THREE.PlaneGeometry(w + 0.2, h + 0.2), skyM);
+    pane.userData.live = true;
+    pane.onBeforeRender = () => skyM.color.copy(daySky).lerp(nightSky, S.eve ? S.eve() : 0);
+    put(pane, cx, cy, -D / 2 - 0.14);
     const f = 0.07,
       fr = o.frame || '#f4ecdc';
     put(

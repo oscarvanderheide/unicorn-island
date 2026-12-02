@@ -869,8 +869,9 @@ function buildSet(def) {
     nudgeSky: () => {
       nudge = true;
     }, // for this frame: the day/night button wiggles now and then (the mountain's top by day: night is what is wanted)   // for this frame: shot keys laid over the shot (the meadow's sun out over the sea, sharp while it hangs there)
-    night: () => {
+    night: (now = false) => {
       eveTarget = 1;
+      if (now) eve = 1;
       skyIcon(true);
     }, // evening falls (the castle's feast: late, and sleepy)
     ending: () => goHome(), // the end of the story: the unicorn flies the sleeping girls home to bed, and they dream of an egg again

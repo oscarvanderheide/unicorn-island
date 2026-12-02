@@ -1141,6 +1141,8 @@ export default {
       step() {}
     };
     const unfold = () => {
+      // (the feast is at night: they come down from the stars, Oscar: "the feast and dance should be at night too")
+      S.night(true);
       unfolding = 0;
       movie = true;
       feastT = -1;
