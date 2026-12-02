@@ -75,8 +75,7 @@ const facet = geo => {
 
 const H_GRASS = 0,
   DECK = -0.12,
-  PAL_BASE = 0.5,
-  H_PAL = PAL_BASE + 0.12; // (the palette lies on a terrace of its own)
+  H_PAL = 0.12; // (the palette lies a step up from the lawn)
 const PERCH = [-13.9, 2.3, 1.25],
   DRUMS = [-15.9, 2.1]; // (the parrot's perch, and its stone with the drums round it, by the jetty south of the path: parrotoar.js; a step and a half further in from the jetty, Oscar 2026-12-01: "the drums are also kinda close to the jetty")
 const MONKEY = [8.5, -4.5];
@@ -293,175 +292,6 @@ export default {
         [5.6, 14.8]
       ]
     };
-    // Candy hills and a syrup river (Oscar, 2026-12-02: the candy wood was too like the forest, "for candy island it should
-    // have a different feel"; then, on the first hills: the land itself should roll). The island is one height that rises
-    // to the back (the camera looks north over it), cut into terraces of card 0.25 high, so she walks up them anywhere
-    // (she steps up 0.34). Big hills merge into each other; the ways and the river run in the valleys between them, and the
-    // things sit in hollows, flat at the ground's own height (the rabbit, the flamingos, the paints, the rainbow and the cake
-    // keep theirs)
-    // hills [x, z, height, how far east-west, how far north-south]
-    const BUMPS = [
-      [-9.8, -9.8, 2.2, 5.0, 3.2],
-      [-1.0, -11.8, 2.0, 5.4, 2.4],
-      [12.2, -9.8, 2.0, 4.2, 3.0],
-      [18.4, -5.6, 1.3, 2.6, 2.8],
-      [-18.6, -7.6, 1.0, 2.6, 2.8],
-      [-6.2, -3.6, 1.1, 2.0, 1.8],
-      [3.6, -4.8, 1.0, 1.9, 1.8],
-      [-17.4, 6.0, 0.9, 2.2, 2.2],
-      [-7.6, 11.6, 0.8, 2.6, 1.8],
-      [2.6, 12.4, 0.6, 2.2, 1.4],
-      [15.0, 10.6, 0.6, 2.8, 1.6],
-      [-7.6, 2.6, 0.6, 1.6, 1.0],
-      [-13.6, -1.6, 0.6, 1.4, 1.0],
-      [13.4, -1.8, 0.7, 1.4, 1.2]
-    ];
-    // hollows, flat at the ground [x, z, how far east-west, how far north-south]
-    const HOLLOWS = [
-      [-15.8, 3.6, 3.0, 2.3], // the parrot's drums and her mat
-      [-11.0, 3.0, 1.6, 1.3], // the candy floss lady
-      [-12.6, 7.6, 2.5, 2.0, 0.75], // the alpacas, on a terrace of their own (they walk on what is under them)
-      [-10.0, -3.2, 2.5, 2.0], // the mushrooms
-      [-3.6, 6.9, 6.3, 3.6, PAL_BASE], // the palette, on a terrace
-      [-1.2, 12.2, 2.4, 2.0], // the maypole
-      [4.2, 8.0, 2.3, 2.0], // the rabbit's holes
-      [9.24, 3.64, 3.0, 2.2], // the flamingos' pond
-      [10.2, 10.0, 3.4, 2.4], // the gummy bear's lemonade
-      [0.0, -5.2, 5.6, 3.2], // the rainbow and its beds
-      [0.6, 1.4, 4.2, 2.7], // the round place, the gumball machine, the rainbow tree
-      [15.4, 3.2, 4.2, 4.2], // the cake, its stair and its slide
-      [9.9, -4.6, 3.0, 2.2], // the stamp house and the monkey
-      [7.2, -9.6, 2.6, 1.9], // the xylophone house
-      [-15.6, -4.2, 2.8, 2.0], // the memory house
-      [-19.6, 0, 2.2, 1.6] // the landing
-    ];
-    const segD = (x, z, line) => {
-      let best = 1e9;
-      for (let i = 0; i < line.length - 1; i++) {
-        const [ax, az] = line[i],
-          [bx, bz] = line[i + 1],
-          ex = bx - ax,
-          ez = bz - az,
-          t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1)));
-        best = Math.min(best, Math.hypot(x - ax - ex * t, z - az - ez * t));
-      }
-      return best;
-    };
-    const VALLEYS = [
-      ...['main', 'memory', 'rainbow', 'xylo', 'east', 'se', 'alpacas', 'maypole'].map(n => [along(WAYS[n]), 0.65]),
-      [along(RIVER.valley), 1.0],
-      [along(RIVER.out), 1.0]
-    ];
-    const SLOPE = 0.5; // (how fast the land may rise beside a valley or a hollow: a terrace half a step wide)
-    const height = (x, z) => {
-      if (!inPoly(GRASS, x, z)) return 0;
-      let h = 0.8 + Math.max(0, Math.min(1, (14 - z) / 28)) * 0.8;
-      for (const [bx, bz, a, sx, sz] of BUMPS) h += a * Math.exp(-(((x - bx) / sx) ** 2 + ((z - bz) / sz) ** 2));
-      // (down to the shore in terraces: steep at the back, where the camera does not look, gentle at the front)
-      h = Math.min(h, (0.45 + 0.6 * Math.max(0, Math.min(1, -z / 12))) * (edgeDist(GRASS, x, z) - 0.5));
-      for (const [hx, hz, rx, rz, t = 0] of HOLLOWS) {
-        const e = Math.hypot((x - hx) / rx, (z - hz) / rz);
-        if (e < 3) h = Math.min(h, t + 0.1 + SLOPE * (e - 1) * Math.min(rx, rz));
-      }
-      for (const [line, w] of VALLEYS) h = Math.min(h, SLOPE * (segD(x, z, line) - w));
-      // (a raised hollow is a flat terrace with its own sides stepping down round it)
-      for (const [hx, hz, rx, rz, t = 0] of HOLLOWS) {
-        if (!t) continue;
-        const e = Math.hypot((x - hx) / rx, (z - hz) / rz);
-        h = e < 1 ? t + 0.1 : Math.max(h, t + 0.1 - SLOPE * (e - 1) * Math.min(rx, rz));
-      }
-      return Math.max(0, h);
-    };
-    // the land itself, smooth (Oscar, on the terraced hills: "cant it be smooth hills ... its a bit too much visually
-    // otherwise"): one sheet of card drawn over the land's height, soft pastel by height (candy pink in the valleys, lemon
-    // cream, mint, lilac on the tops). Her floor follows it (a floor with `fn`, paper.js floorAt)
-    const groundAt = (x, z) => height(x, z);
-    {
-      const GS = 0.3,
-        X0 = -22.4,
-        Z0 = -16,
-        NX = Math.ceil(44.8 / GS) + 1,
-        NZ = Math.ceil(32 / GS) + 1,
-        HG = new Float32Array(NX * NZ);
-      for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) HG[j * NX + i] = height(X0 + i * GS, Z0 + j * GS);
-      const STOPS = [
-          [0, new THREE.Color('#f4d2de')],
-          [0.55, new THREE.Color('#fbe9b8')],
-          [1.15, new THREE.Color('#cdeedd')],
-          [1.8, new THREE.Color('#ddd2f5')],
-          [2.6, new THREE.Color('#e9defa')]
-        ],
-        tint = h => {
-          for (let k = 0; k < STOPS.length - 1; k++)
-            if (h <= STOPS[k + 1][0]) {
-              const f = (h - STOPS[k][0]) / (STOPS[k + 1][0] - STOPS[k][0]);
-              return STOPS[k][1].clone().lerp(STOPS[k + 1][1], f * f * (3 - 2 * f));
-            }
-          return STOPS[STOPS.length - 1][1].clone();
-        };
-      const pos = [],
-        col = [],
-        uv = [],
-        idx = [],
-        vid = new Int32Array(NX * NZ).fill(-1),
-        vert = (i, j) => {
-          const n = j * NX + i;
-          if (vid[n] < 0) {
-            const x = X0 + i * GS,
-              z = Z0 + j * GS,
-              h = HG[n],
-              c = tint(h);
-            vid[n] = pos.length / 3;
-            // (where the land meets the flat ground the sheet dips just under it, so the two meet on a smooth line)
-            pos.push(x, h > 0.02 ? h + 0.004 : -0.03, z);
-            col.push(c.r, c.g, c.b);
-            uv.push(x / 4, z / 4);
-          }
-          return vid[n];
-        };
-      for (let j = 0; j < NZ - 1; j++)
-        for (let i = 0; i < NX - 1; i++) {
-          const q = [HG[j * NX + i], HG[j * NX + i + 1], HG[(j + 1) * NX + i + 1], HG[(j + 1) * NX + i]];
-          // (where the land lies flat at the ground the candy ground itself shows: no sheet over it)
-          if (Math.max(...q) < 0.02) continue;
-          const a = vert(i, j),
-            b = vert(i + 1, j),
-            c = vert(i + 1, j + 1),
-            d = vert(i, j + 1);
-          idx.push(a, d, b, b, d, c);
-        }
-      const geo = new THREE.BufferGeometry();
-      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-      geo.setIndex(idx);
-      geo.computeVertexNormals();
-      const land = new THREE.Mesh(
-        geo,
-        paper('#ffffff', {
-          map: grassMap,
-          bump: grassBump,
-          extra: { vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1 }
-        })
-      );
-      land.receiveShadow = land.castShadow = true;
-      // (not glued with the rest: glueing repaints a piece in its paper's one colour, and this one carries its own)
-      land.userData.live = true;
-      root.add(land);
-    }
-    // a flat piece of card laid over the land, following its rise and fall (a way up a hill, the spring's stream)
-    const drape = (pts, mat, lift) => {
-      const shape = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z))),
-        geo = new THREE.ShapeGeometry(shape, 2);
-      geo.rotateX(-Math.PI / 2);
-      const pa = geo.attributes.position;
-      for (let i = 0; i < pa.count; i++) pa.setY(i, height(pa.getX(i), pa.getZ(i)) + lift);
-      geo.computeVertexNormals();
-      const m = new THREE.Mesh(geo, mat);
-      m.receiveShadow = true;
-      root.add(m);
-      return m;
-    };
     // no sand round it (Oscar, 2026-12-01: "i also dont think the candy island [needs] a coast line"): the candy ground reaches
     // the sea all round, as deep as the sand went. (GRASS, the old edge of the candy, is still what planting keeps inside)
     shore(S, [[SAND, H_GRASS, 0.87, CANDY]]);
@@ -558,39 +388,11 @@ export default {
     const lay = (pts, c, y = H_GRASS) => {
       const up = 0.015 + layer++ * 0.003,
         mat = typeof c === 'string' ? P(c) : c;
-      // (over a hill the piece follows the land; on the flat it is a card with its cut edge)
       // (the ways' cream gets a cut edge of its own colour: where a way runs into another, into the round place or into the
       // jetty's landing, a pale one drew a seam across the cream, one piece laid on top of another instead of one way)
-      if (y === H_GRASS && pts.some(([x, z]) => height(x, z) > 0.02)) drape(pts, mat, up + 0.01);
-      else root.add(slab(pts, y + up, up, mat, c === 'path' ? mat : whiteEdge));
+      root.add(slab(pts, y + up, up, mat, c === 'path' ? mat : whiteEdge));
       laid.push(pts);
       return pts;
-    };
-    // a line cut where the ground under it changes height: [y, points] for each run. A lower run reaches on a little under
-    // the higher ground's cut edge, so the pieces meet with no gap; a higher one stops at its edge (Oscar: nothing floating)
-    const runs = pts => {
-      const fine = [];
-      for (let i = 0; i < pts.length - 1; i++)
-        for (let k = 0; k < 6; k++) {
-          const t = k / 6;
-          fine.push([pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t]);
-        }
-      fine.push(pts[pts.length - 1]);
-      const ys = fine.map(([x, z]) => groundAt(x, z)),
-        out = [];
-      let i = 0;
-      while (i < fine.length) {
-        let j = i;
-        while (j + 1 < fine.length && ys[j + 1] === ys[i]) j++;
-        const run = fine.slice(i, j + 1);
-        if (i > 0 && ys[i - 1] > ys[i]) run.unshift(fine[i - 1]);
-        if (j + 1 < fine.length && ys[j + 1] > ys[i]) run.push(fine[j + 1]);
-        // (thinned to about half a step apart: the ribbon makes its own soft curve between them)
-        const thin = run.filter((q, n) => n === 0 || n === run.length - 1 || n % 3 === 0);
-        if (thin.length > 1) out.push([ys[i], thin]);
-        i = j + 1;
-      }
-      return out;
     };
     const candyWay = (line, seed, a = 0, b = 0, w = 0.95) => {
       lay(ribbon(along(line), w, seed, 0.01), 'path');
@@ -717,21 +519,6 @@ export default {
       laid.push(edge);
       syrupFloors.push([y, edge]);
     };
-    // down the hill: a stream of syrup lying on the slope (a trickle she can step over)
-    {
-      const line = along(RIVER.spring);
-      drape(
-        band(line, () => 1.14),
-        EDGE,
-        0.03
-      );
-      drape(
-        band(line, () => 0.8),
-        SYRUP,
-        0.04
-      );
-      laid.push(band(line, () => 1.14));
-    }
     water(along(RIVER.valley), H_GRASS, wide, 653);
     water(along(RIVER.out), H_GRASS, wide, 654);
 
@@ -832,10 +619,7 @@ export default {
     for (const [y, deck] of bridgeFloors) S.floor(y, deck);
     for (const [y, pts] of syrupFloors) S.water(y, pts);
     S.floor(H_PAL, PALETTE);
-    {
-      const [ox, oz] = S.at([0, 0]);
-      S.floor(H_GRASS, GRASS).fn = (x, z) => height(x - ox, z - oz);
-    }
+    S.floor(H_GRASS, GRASS);
     S.floor(H_GRASS, SAND, 0.22);
 
     laid.push([
@@ -978,7 +762,7 @@ export default {
       const v = g[g.length - 1],
         R2 = rng(661 + v);
       for (const [x, z] of g.slice(0, -1)) {
-        flora.add('floss', x, groundAt(x, z), z, { v, scale: 0.85 + R2() * 0.3 });
+        flora.add('floss', x, H_GRASS, z, { v, scale: 0.85 + R2() * 0.3 });
         S.solid({ x, z, r: 0.12 });
         feet.push([x, z]);
       }
@@ -993,7 +777,7 @@ export default {
         ...BANDS.map((c, i) => [-3.75 + i * 1.5, -7.45 - 0.35 * Math.cos(((i - 2.5) / 2.5) * 1.2), 0.55, 0.36, i])
       ];
     BEDS.forEach(([cx, cz, rx, rz, v], k) => {
-      const y = groundAt(cx, cz),
+      const y = H_GRASS,
         up = 0.012 + layer++ * 0.003,
         pts = blob(cx, cz, rx, rz, 680 + k, 24, 0.09);
       root.add(slab(pts, y + up, up, MINT, MINT));
@@ -1011,7 +795,7 @@ export default {
             x = cx + Math.cos(a) * rx * (0.9 + R() * 0.25),
             z = cz + Math.sin(a) * rz * (0.9 + R() * 0.25);
           if (inPoly(GRASS, x, z) && edgeDist(GRASS, x, z) > 0.3 && !laid.some(o => inPoly(o, x, z)))
-            out.push([x, groundAt(x, z), z]);
+            out.push([x, H_GRASS, z]);
         }
         return out;
       };
@@ -1027,15 +811,15 @@ export default {
     // turned to the camera, costing no draw of their own. In groups on the hills: clouds on the cloud hill and the
     // marshmallow hill, lollies and canes on the gumdrop hill between the xylophone and the stamps
     const lolly = (x, z, r, k) => {
-      flora.add('lolly', x, groundAt(x, z), z, { v: k % 4, scale: (1.3 + r * 1.85) / 2.05, flip: false });
+      flora.add('lolly', x, H_GRASS, z, { v: k % 4, scale: (1.3 + r * 1.85) / 2.05, flip: false });
       S.solid({ x, z, r: 0.2 });
     };
     const cane = (x, z, k) => {
-      flora.add('cane', x, groundAt(x, z), z, { flip: k % 2 === 1 });
+      flora.add('cane', x, H_GRASS, z, { flip: k % 2 === 1 });
       S.solid({ x, z, r: 0.18 });
     };
     const cloud = (x, z, s) => {
-      flora.add('cloud', x, groundAt(x, z) - 0.04, z, { v: Math.round(s * 10) % 2, scale: s });
+      flora.add('cloud', x, H_GRASS - 0.04, z, { v: Math.round(s * 10) % 2, scale: s });
       S.solid({ x, z, r: 0.55 * s });
     };
     for (const [x, z, s] of [
@@ -1079,7 +863,7 @@ export default {
       [-2.0, -9.9, 2],
       [1.0, -9.8, 0]
     ]) {
-      flora.add('gumdrop', x, groundAt(x, z), z, { v, scale: 0.8 + ((((x * 7.3 + z * 3.1) % 1) + 1) % 1) * 0.5 });
+      flora.add('gumdrop', x, H_GRASS, z, { v, scale: 0.8 + ((((x * 7.3 + z * 3.1) % 1) + 1) % 1) * 0.5 });
       S.solid({ x, z, r: 0.18 });
     }
     // the monkey's giant lollipop keeps its round face of paper on a six-sided stick (he sits on it)
