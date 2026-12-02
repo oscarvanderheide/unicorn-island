@@ -462,11 +462,14 @@ export default {
       'lantaarn'
     );
     // a round braided rug, rings of rose, cream and mustard, under the hanging chair: a cosy corner (Oscar, 2026-11-30: it lay
-    // in a weird spot, in the middle against the hatch)
+    // in a weird spot, in the middle against the hatch). Its own place, not the chair's: when the chair moved away from the
+    // wall the rug went with it, over the hatch (Oscar, 2026-12-02: "now the rug is floating over the ladder hole"). Its
+    // right edge stays 0.15 short of the hatch, its left edge clear of the post at the wall
+    const RUG = [-1.45, HZ + 0.3];
     ['#c9605c', '#f3e3c4', '#e0a14e', '#f3e3c4', '#d9706c', '#f6ead4'].forEach((c, i) => {
       const k = 1 - i * 0.16;
       root.add(
-        slab(blob(HX + 0.1, HZ + 0.3, 0.9 * k, 0.62 * k, 951 + i, 40, 0.015), 0.012 + i * 0.003, 0.012, P(c), P(c))
+        slab(blob(RUG[0], RUG[1], 0.85 * k, 0.62 * k, 951 + i, 40, 0.015), 0.012 + i * 0.003, 0.012, P(c), P(c))
       );
     });
     // the grey squirrel up on the lookout's rail, at its right end: the witch's potion wants its tiniest acorn (potion.js)
