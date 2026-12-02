@@ -6,7 +6,7 @@
 // (the site takes only paper/ from this branch). Trees, sea and shadows are the real thing, at the real count: they are
 // what the phone pays for.
 import { THREE, rng, paper, slab, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge } from './kit.js';
-import { way, cobbledRound, ground } from './paths.js';
+import { way, cobbledRound, ground, spline } from './paths.js';
 import { jetty } from './jetty.js';
 import {
   cottage,
@@ -269,12 +269,18 @@ export default {
     /* ---------------- the square, the paths, the patches: all cut by hand ----------------
        The old map gives where things are, never the shape of anything: nothing here lies on a grid. A path is a ribbon of card
        that winds (kit.js ribbon), a square is a blob, a side path is a row of stepping stones. */
+    const COBBLE_HEX = ground('cobble').color.getHexString();
     const laid = []; // every outline lying on the ground, so no tree is planted on one
     // (each piece lies a hair higher than the one before: two flat cards at exactly the same height flicker where they overlap)
     let layer = 0;
     const lay = (pts, c, y = H_GRASS) => {
       const up = 0.015 + layer++ * 0.003;
-      root.add(slab(pts, y + up, up, typeof c === 'string' ? P(c) : c, whiteEdge));
+      const m = typeof c === 'string' ? P(c) : c;
+      // (the cobbled ways' ground gets a cut edge of its own colour: where one way runs into another, into the square or into
+      // a landing, they read as one piece of cobbles, not one laid on top of another with a pale seam across it. Oscar, of
+      // the forest: "the connections for other paths also feel weird. like just things added on top of each other")
+      const own = m.color && m.color.getHexString() === COBBLE_HEX;
+      root.add(slab(pts, y + up, up, m, own ? m : whiteEdge));
       laid.push(pts);
       return pts;
     };
@@ -304,7 +310,9 @@ export default {
     const SHOP = [-11.0, -6.2];
     // the cat's door, past the pond: stepping stones lead there from the pond lane's end
     const HUT = [-27.4, -2.5];
-    cobbledRound(root, lay, SQ[0], SQ[1], 3.3, 2.5, 61, 1.25); // the square round the fountain
+    // The ways are written down first and laid after, in an order (below): a side way goes under the way it joins
+    const WAYS = {},
+      W = (k, line, ...rest) => (WAYS[k] = [line, ...rest]);
     // where a way leaves a bridge or the jetty it is as wide as the planks and narrows softly to its own width (Oscar: "the
     // bridge is wider than the start of the path. thats also kinda weird")
     for (const N of NOTCHES) {
@@ -314,13 +322,13 @@ export default {
           e = f * f * (3 - 2 * f);
         side.push([N.tIn - 0.06 - f * 1.3, N.half - 0.03 + (N.path / 2 - (N.half - 0.03)) * e]);
       }
-      lay([...side.map(([t, h]) => N.at(t, h)), ...side.reverse().map(([t, h]) => N.at(t, -h))], ground('cobble'));
+      N.flare = [...side.map(([t, h]) => N.at(t, h)), ...side.reverse().map(([t, h]) => N.at(t, -h))];
       N.into = N.at(N.tIn - 1.3, 0); // (where the way goes on from the flare)
+      N.on = N.at(N.tIn - 2.2, 0); // (and on straight along the planks' line, before it bends)
     }
     const [fromNorth, fromEast, fromJetty] = NOTCHES;
-    way(
-      root,
-      lay,
+    W(
+      'terrace',
       kk([
         [-3.5, -3.5],
         [-1.6, -3.36],
@@ -334,9 +342,8 @@ export default {
       H_HIGH,
       undefined
     ); // along the terrace, past her door
-    way(
-      root,
-      lay,
+    W(
+      'stairs',
       [
         [0.3 * K, -2.9 * K + 1.3],
         [0.34 * K, (-2.9 * K + SQ[1]) / 2],
@@ -348,9 +355,8 @@ export default {
       undefined,
       0.04
     ); // from the foot of the stairs onto the square
-    way(
-      root,
-      lay,
+    W(
+      'south',
       [
         [SQ[0] + 0.1, SQ[1] + 2.0],
         ...kk([
@@ -367,9 +373,8 @@ export default {
       64,
       'cobble'
     ); // south, winding down to the farm's well
-    way(
-      root,
-      lay,
+    W(
+      'east',
       [
         [SQ[0] + 2.8, SQ[1] + 0.3],
         ...kk([
@@ -377,16 +382,16 @@ export default {
           [6.0, 1.85],
           [7.6, 2.45]
         ]),
-        [fromEast.into[0] + 0.3, fromEast.into[1]],
+        fromEast.on,
+        fromEast.into,
         fromEast.end
       ],
       0.9,
       65,
       'cobble'
     ); // east to the bridge
-    way(
-      root,
-      lay,
+    W(
+      'west',
       [
         [SQ[0] - 2.8, SQ[1] - 0.2],
         ...kk([
@@ -414,9 +419,8 @@ export default {
       ],
       166
     ); // on through the pines to the cat's door
-    way(
-      root,
-      lay,
+    W(
+      'shop',
       [
         [SHOP[0] + 1.0, SHOP[1] + 1.15],
         [SHOP[0] + 0.95, SHOP[1] + 1.8],
@@ -426,12 +430,12 @@ export default {
       68,
       'cobble'
     ); // from the shop's door down to the west lane
-    way(
-      root,
-      lay,
+    W(
+      'north',
       [
         fromNorth.end,
         fromNorth.into,
+        fromNorth.on,
         ...kk([
           [5.9, -4.4],
           [5.35, -3.3],
@@ -444,9 +448,8 @@ export default {
       67,
       'cobble'
     ); // from the north bridge past the terrace's east stairs, down to the east lane
-    way(
-      root,
-      lay,
+    W(
+      'zip',
       [
         [9.55, -6.7],
         [10.6, -6.55],
@@ -456,9 +459,8 @@ export default {
       69,
       'cobble'
     ); // off it to the zipline's mat
-    way(
-      root,
-      lay,
+    W(
+      'pen',
       [
         [8.5, 2.05],
         [7.5, 3.4],
@@ -469,14 +471,35 @@ export default {
       70,
       'cobble'
     ); // off the east lane to the gate of the unicorns' pen
-    way(
-      root,
-      lay,
-      [[12.5, 4.3], [11.6, 5.6], [fromJetty.into[0] - 0.05, fromJetty.into[1] - 0.6], fromJetty.into, fromJetty.end],
-      0.7,
-      71,
-      'cobble'
-    ); // and south-east to the jetty
+    W('jetty', [[12.5, 4.3], [11.6, 5.6], fromJetty.on, fromJetty.into, fromJetty.end], 0.7, 71, 'cobble'); // and south-east to the jetty
+    // How the ways join (Oscar, of the forest: "the connections for other paths also feel weird. like just things added on
+    // top of each other instead of truly being connected"): a side way's end runs on to the middle of the way it joins and is
+    // laid first, so that way's cobbles go on over it and no blunt end lies across them; the landings' wide starts are laid
+    // before everything, the way running over them up to the planks; and the square comes last, over every way's end
+    const joinTo = (k, end, into) => {
+      const line = WAYS[k][0],
+        i = end ? line.length - 1 : 0,
+        [px, pz] = line[i];
+      let best = null;
+      for (const q of spline(WAYS[into][0]))
+        if (!best || Math.hypot(q.x - px, q.z - pz) < Math.hypot(best.x - px, best.z - pz)) best = q;
+      // (a point just off the middle is moved onto it; one further away gets the middle as one more point)
+      if (Math.hypot(best.x - px, best.z - pz) < 0.8) line[i] = [best.x, best.z];
+      else if (end) line.push([best.x, best.z]);
+      else line.unshift([best.x, best.z]);
+    };
+    joinTo('zip', false, 'north');
+    joinTo('shop', true, 'west');
+    joinTo('pen', false, 'east');
+    joinTo('jetty', false, 'east');
+    joinTo('north', true, 'east');
+    // (a landing's wide start is cobbled too, in rows fanning out from the planks: it was a plain piece under the cobbled way)
+    NOTCHES.forEach((N, i) =>
+      cobbledRound(root, (pts, m, y) => lay(N.flare, m, y), ...N.at(N.tIn, 0), 1.7, 1.7, 75 + i, 0.15)
+    );
+    for (const k of ['zip', 'shop', 'pen', 'jetty', 'north', 'terrace', 'stairs', 'south', 'east', 'west'])
+      way(root, lay, ...WAYS[k]);
+    cobbledRound(root, lay, SQ[0], SQ[1], 3.3, 2.5, 61, 1.25); // the square round the fountain
     lay(blob(-5.3 * K + 1.0, 0.3 * K, 6.2, 2.8, 68, 44, 0.06), sandP); // the playground's sand (a metre further east: the slide used to end right at its edge. Oscar. Its rim just touches the square)
 
     /* ---------------- her house, on the terrace ---------------- */
