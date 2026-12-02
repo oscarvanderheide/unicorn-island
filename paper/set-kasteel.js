@@ -75,46 +75,93 @@ export default {
     const peaks = [],
       MR = rng(781);
     // (Oscar, 2026-11-29: "the mountains are pointy and in the way": towards the meadow, the west, and at the front they are
-    // low round hills now, so the castle shows over them from the meadow's mountain; tall snowy peaks only behind it)
+    // low, so the castle shows over them from the meadow's mountain; tall ones only behind it)
+    // (Oscar, 2026-12-02: "part of the castle surroundings spiky mountains and part of it flat things. those flat things are
+    // ugly. the mountains are too spiky. make it cuter mountains everywhere": one family all the way round now, soft paper
+    // mountains shaped like a bell, a round top with a snow cap that drips, and a baby mountain tucked in between. The
+    // heights still follow the cameras: tall only at the back (behind the castle, below its tower's top, where mama lands),
+    // middling at the sides, low towards the meadow, and little at the front. The front row stood half a metre high because
+    // at .8 to 1.25 it hid her legs when she walked right up to it (2026-12-01); now she is kept two steps further off it
+    // there (a wider footprint inwards), and the mountains stand on the shore's outer edge, so they can be cute ones again.)
+    const SNOW = paper('#fbf7ee', { extra: { flatShading: true } });
+    // the bell: wide at the foot, round at the top; s from the foot (0) to the top (1)
+    const bellR = s => Math.pow(Math.log(0.1 + s * 0.9) / Math.log(0.1), 0.5);
+    const mountain = (x, z, h, r, col, seed) => {
+      const R = rng(seed),
+        g = new THREE.Group(),
+        prof = [new THREE.Vector2(r * 1.03, -0.06)];
+      for (let i = 0; i <= 12; i++) prof.push(new THREE.Vector2(r * bellR(i / 12) + 0.001, (i / 12) * h));
+      const m = new THREE.Mesh(new THREE.LatheGeometry(prof, 12), paper(col, { extra: { flatShading: true } }));
+      m.castShadow = m.receiveShadow = true;
+      g.add(m);
+      // the snow cap, its edge dripping down in rounded tongues (only the top: the mountain's own colour shows)
+      const sc = h > 2.5 ? 0.72 : h > 1.4 ? 0.7 : 0.66,
+        drips = 5 + Math.floor(R() * 3),
+        ph = R() * 6.28,
+        J = 36,
+        M = 6,
+        pos = [],
+        idx = [];
+      for (let j = 0; j <= J; j++) {
+        const th = (j / J) * 6.283,
+          s0 = sc - 0.1 * Math.pow(0.5 + 0.5 * Math.cos(th * drips + ph), 2);
+        for (let i = 0; i <= M; i++) {
+          const s = s0 + (1 - s0) * (i / M),
+            rr = r * bellR(s) * 1.05 + 0.012;
+          pos.push(Math.cos(th) * rr, s * h + 0.012, -Math.sin(th) * rr);
+        }
+      }
+      for (let j = 0; j < J; j++)
+        for (let i = 0; i < M; i++) {
+          const p = j * (M + 1) + i,
+            q = p + M + 1;
+          idx.push(p, q, p + 1, q, q + 1, p + 1);
+        }
+      const cg = new THREE.BufferGeometry();
+      cg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      cg.setIndex(idx);
+      cg.computeVertexNormals();
+      const cap = new THREE.Mesh(cg, SNOW);
+      cap.castShadow = true;
+      g.add(cap);
+      g.position.set(x, -0.3, z);
+      g.rotation.y = R() * 6.28;
+      const sq = 0.88 + R() * 0.2;
+      g.scale.set(sq, 1, 2 - sq);
+      root.add(g);
+    };
+    const LILAC = ['#b7aed0', '#a99fc6', '#c3bbd8', '#b9b4d9'],
+      SOFT = ['#b9acd8', '#aaa7d6', '#c5afd6', '#aeb5dd'];
     for (let a = 0; a < 6.283; a += 0.12) {
       // (the island is longer now, to the west: the ring with it)
-      const x = -5 + Math.cos(a) * 20.5,
-        z = -0.1 + Math.sin(a) * 11.6,
-        south = Math.sin(a) > 0.45,
-        back = Math.sin(a) < -0.3 && Math.cos(a) > -0.5,
-        west = Math.cos(a) < -0.5 && !back;
-      const col = ['#b7aed0', '#a99fc6', '#c3bbd8'][peaks.length % 3];
-      if (back) {
-        const h = 3.4 + MR() * 1.8,
-          r = 1.55 + MR() * 0.45;
-        const m = new THREE.Mesh(
-          new THREE.ConeGeometry(r, h, 5 + Math.floor(MR() * 3)),
-          paper(col, { extra: { flatShading: true } })
-        );
-        m.position.set(x, h / 2 - 0.3, z);
-        m.rotation.y = MR() * 6.28;
-        m.castShadow = m.receiveShadow = true;
-        root.add(m);
-        const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.32, h * 0.3, 5), paper('#fbf7ee'));
-        cap.position.set(x, h - 0.3 - h * 0.15 + 0.02, z);
-        cap.rotation.y = m.rotation.y;
-        root.add(cap);
-        peaks.push(circlePts(r * 0.92, 790 + peaks.length, 14).map(([px, pz]) => [x + px, z + pz]));
-        continue;
-      }
-      // a round paper hill: low at the front and towards the meadow, a little higher at the sides
-      const h = south ? 0.38 + MR() * 0.2 : west ? 0.8 + MR() * 0.45 : 1.5 + MR() * 0.7,
-        r = 1.45 + MR() * 0.35; // (the front row half as high: at .8 to 1.25 it hid her legs at the garden's south places, 2026-12-01)
-      const m = new THREE.Mesh(
-        new THREE.SphereGeometry(r, 9, 5, 0, 6.283, 0, Math.PI / 2),
-        paper(['#b9c7a0', '#a9bb92', '#c4cfae'][peaks.length % 3], { extra: { flatShading: true } })
-      );
-      m.scale.y = h / r;
-      m.position.set(x, -0.3, z);
-      m.rotation.y = MR() * 6.28;
-      m.castShadow = m.receiveShadow = true;
-      root.add(m);
-      peaks.push(circlePts(r * 0.9, 790 + peaks.length, 14).map(([px, pz]) => [x + px, z + pz]));
+      const c = Math.cos(a),
+        s = Math.sin(a),
+        x = -5 + c * 20.5,
+        z = -0.1 + s * 11.6,
+        south = s > 0.45,
+        back = s < -0.3 && c > -0.5,
+        west = c < -0.5 && !back,
+        n = peaks.length,
+        // outwards, across the shore
+        nl = Math.hypot(c / 20.5, s / 11.6),
+        ox = c / 20.5 / nl,
+        oz = s / 11.6 / nl;
+      // the height and width for each stretch of the ring (the ceilings: see above)
+      const [h, r, out, foot] = back
+        ? [2.7 + MR() * 1.0, 2.0 + MR() * 0.3, 0.4, 1.5]
+        : south
+          ? [0.95 + MR() * 0.2, 1.05 + MR() * 0.15, 0.55, 2.2]
+          : west
+            ? [1.0 + MR() * 0.25, 1.3 + MR() * 0.2, 0.3, 1.35]
+            : [1.7 + MR() * 0.55, 1.55 + MR() * 0.25, 0.3, 1.4];
+      mountain(x + ox * out, z + oz * out, h, r, (back ? LILAC : SOFT)[n % 4], 790 + n);
+      // a baby mountain tucked in behind, between this one and the next
+      const a2 = a + 0.06,
+        bx = -5 + Math.cos(a2) * 20.5 + ox * (out + 0.7),
+        bz = -0.1 + Math.sin(a2) * 11.6 + oz * (out + 0.7);
+      if (n % 2 || back) mountain(bx, bz, h * (0.5 + MR() * 0.15), r * 0.7, SOFT[(n + 2) % 4], 990 + n);
+      // where nobody walks: the foot, kept wider inwards at the front, so she cannot come right up to the little ones there
+      peaks.push(circlePts(foot, 790 + n, 14).map(([px, pz]) => [x + px, z + pz]));
     }
 
     S.sea({ land: [SAND], x0: -50, x1: 32, z0: -24, z1: 26, deep: [230, 180, 0, 0], fine: 1.8 });
