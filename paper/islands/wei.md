@@ -70,6 +70,12 @@ house (middle north), the balloon (on an open green), the sleeping giant (south 
 - **The giant's shore:** he lies in the open south-east, with the bell's spot in front of him and nothing crowding him.
 
 **Paths**
+
+Since 2026-12-02 the ways are the grass trodden paler, flush with it (`trailmock.js` worn), and only three are drawn: the
+lane village bridge → crossing → past the farmyard and the green → the pool, and the crossing → south → the beach's
+bridge. Oscar, choosing from the forest's mock-ups: "i do like the lightgreen path ... maybe we can use the light green
+for meadow ... overall i think we can also use less paths there". The rest below is found across the grass.
+
 - The lane: village bridge → crossing → past the farmyard → the balloon green → the pool.
 - A fork from the crossing up the hill (as now), and a fork south to the beach bridge (as now).
 - From the pool, stepping stones over the stream and on round the pool to the mountain's steps. That is where the east

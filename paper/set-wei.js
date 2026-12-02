@@ -25,7 +25,7 @@ import {
   grassMap,
   grassBump
 } from './kit.js';
-import { way, ground, spline } from './paths.js';
+import { mockTrail, mockArea } from './trailmock.js';
 import { jetty } from './jetty.js';
 import { cottage, shore, meadow, bouquet, pinwheel, bench, lantern, GROUND } from './props.js';
 import { cardField } from './cardfield.js';
@@ -321,13 +321,10 @@ export default {
     /* ---------------- paths, cut by hand ---------------- */
     const laid = [];
     let layer = 0;
-    // (the lanes' trodden earth gets a cut edge of its own colour: where one lane runs into another, into the crossing or
-    // into a landing, they read as one piece, not one laid on top of another with a pale seam across it)
-    const LANE_HEX = ground('lane').color.getHexString();
     const lay = (pts, c, y = H_GRASS) => {
       const up = 0.015 + layer++ * 0.003;
       const m = typeof c === 'string' ? P(c) : c;
-      root.add(slab(pts, y + up, up, m, m.color && m.color.getHexString() === LANE_HEX ? m : whiteEdge));
+      root.add(slab(pts, y + up, up, m, whiteEdge));
       laid.push(pts);
       return pts;
     };
@@ -348,8 +345,8 @@ export default {
       });
     };
     const X = [-1.5, 2.2]; // where the paths meet
-    const [fromVillage, toBeach, toJetty] = NOTCHES.map(N => N.end); // (the ways begin at the notches' inner ends)
-    // The ways are written down first and laid after, in an order (below): a side way goes under the way it joins
+    const [fromVillage, toBeach] = NOTCHES.map(N => N.end); // (the ways begin at the notches' inner ends)
+    // The ways are written down first and laid after (below)
     const WAYS = {},
       WAY = (k, line, ...rest) => (WAYS[k] = [line, ...rest]);
     // where a way leaves a bridge it is as wide as the planks and narrows to its own width over a step or so: trodden wide
@@ -365,23 +362,11 @@ export default {
           e = f * f * (3 - 2 * f); // (a soft curve in, not a straight funnel)
         side.push([N.tIn - 0.02 - f * 1.3, N.half - 0.03 + (N.path / 2 - (N.half - 0.03)) * e]);
       }
-      lay([...side.map(([t, h]) => at(t, h)), ...side.reverse().map(([t, h]) => at(t, -h))], ground('lane'));
+      N.flare = [...side.map(([t, h]) => at(t, h)), ...side.reverse().map(([t, h]) => at(t, -h))];
       N.on = at(N.tIn - 2.2, 0); // (the way runs on straight along the planks' line before it bends)
     }
-    const [onVillage, onBeach, onJetty] = NOTCHES.map(N => N.on);
-    WAY('village', [fromVillage, onVillage, [-11, 2.5], [-7.5, 2.9], [-4.2, 2.0], [X[0] - 1.2, X[1]]], 0.9, 432, 'lane'); // from the bridge
-    WAY(
-      'hill',
-      [
-        [X[0] - 0.4, X[1] - 0.9],
-        [-2.7, 0.3],
-        [-4.2, -0.5],
-        [-4.6, -1.0]
-      ],
-      0.8,
-      433,
-      'lane'
-    ); // up to the hill's stairs
+    const [onVillage, onBeach] = NOTCHES.map(N => N.on);
+    WAY('village', [fromVillage, onVillage, [-11, 2.5], [-7.5, 2.9], [-4.2, 2.0], [X[0] - 1.2, X[1]]], 0.9, 432); // from the bridge
     WAY(
       'east',
       [
@@ -396,60 +381,28 @@ export default {
         [19.2, -2.6]
       ],
       0.85,
-      434,
-      'lane'
+      434
     ); // east past the farmyard and the green, to the pool's singing stones
-    WAY(
-      'pool',
-      [
-        [17.0, -0.5],
-        [19.6, 0.1],
-        [22.5, 0.3],
-        [25.6, 0.0],
-        [27.8, -0.9],
-        [29.0, -2.6],
-        [28.6, -4.2],
-        [27.3, -5.0]
-      ],
-      0.8,
-      439,
-      'lane'
-    ); // and on round the pool's south bank to the foot of the climbing wall
-    WAY('south', [[X[0] + 0.2, X[1] + 1.0], [-1.0, 4.8], [-0.3, 7.4], onBeach, toBeach], 0.8, 435, 'lane'); // south, to the bridge to the beach
-    WAY(
-      'farm',
-      [
-        [3.1, 1.3],
-        [3.3, -0.6],
-        [3.4, -2.3]
-      ],
-      0.6,
-      440,
-      'lane'
-    ); // up into the farmyard
-    WAY('jetty', [[8.8, 1.0], [8.9, 4.0], onJetty, toJetty], 0.6, 442, 'lane'); // down to the jetty
-    // How the ways join (Oscar, of the forest: "the connections for other paths also feel weird. like just things added on
-    // top of each other instead of truly being connected"): a side way's end runs on to the middle of the way it joins and is
-    // laid first, so that way's ruts go on over it and no blunt end lies across them; the crossing and the farmyard come
-    // last, over the ends of the ways that meet in them
-    const joinTo = (k, end, into) => {
-      const line = WAYS[k][0],
-        i = end ? line.length - 1 : 0,
-        [px, pz] = line[i];
-      let best = null;
-      for (const q of spline(WAYS[into][0]))
-        if (!best || Math.hypot(q.x - px, q.z - pz) < Math.hypot(best.x - px, best.z - pz)) best = q;
-      // (a point just off the middle is moved onto it; one further away gets the middle as one more point)
-      if (Math.hypot(best.x - px, best.z - pz) < 0.8) line[i] = [best.x, best.z];
-      else if (end) line.push([best.x, best.z]);
-      else line.unshift([best.x, best.z]);
-    };
-    joinTo('pool', false, 'east');
-    joinTo('farm', false, 'east');
-    joinTo('jetty', false, 'east');
-    for (const k of ['pool', 'farm', 'jetty', 'east', 'hill', 'village', 'south']) way(root, lay, ...WAYS[k]);
-    lay(blob(X[0], X[1], 1.9, 1.4, 431, 36, 0.06), ground('lane')); // the crossing, where the ways meet
-    lay(blob(3.45, -3.25, 2.5, 1.1, 441, 36, 0.06), ground('lane')); // the farmyard: trodden earth in front of the farmhouse
+    WAY('south', [[X[0] + 0.2, X[1] + 1.0], [-1.0, 4.8], [-0.3, 7.4], onBeach, toBeach], 0.8, 435); // south, to the bridge to the beach
+    // The ways are the grass itself trodden paler, flush with it (trailmock.js worn), and only these three: the lane from
+    // the village to the pool, and south to the beach's bridge. Oscar, 2026-12-02, choosing from the forest's mock-ups:
+    // "i do like the lightgreen path ... maybe we can use the light green for meadow ... overall i think we can also use
+    // less paths there". The hill's stairs, the farmyard, the jetty and the way on round the pool to the climbing wall are
+    // found across the grass. (Laid in `laid` all the same, so flowers and tufts keep off them.)
+    const TINT = ['#c3c58c', '#d1cb9c'];
+    for (const N of [NOTCHES[0], NOTCHES[1]]) {
+      laid.push(N.flare);
+      mockArea('worn', root, N.flare, null, 0, H_GRASS, TINT);
+    }
+    for (const [line, w, seed] of Object.values(WAYS)) {
+      laid.push(ribbon(line, w, seed));
+      mockTrail('worn', root, line, w, seed, H_GRASS, TINT);
+    }
+    // the crossing, where the ways meet, and the farmyard before the farmhouse: trodden rounds of the same
+    for (const pts of [blob(X[0], X[1], 1.6, 1.2, 431, 36, 0.06), blob(3.45, -3.25, 2.3, 1.0, 441, 36, 0.06)]) {
+      laid.push(pts);
+      mockArea('worn', root, pts, null, 0, H_GRASS, TINT);
+    }
     lay(blob(13.0, -2.5, 3.3, 2.3, 436, 36, 0.06), GROUND.high); // the green: open lawn for the balloon and the trampoline
     const PASTURE = lay(blob(-6.8, 5.6, 3.4, 1.7, 437, 36, 0.06), GROUND.high); // the sheep's pasture: a paler patch of grass
     // its fence, cut from card like everything else (Oscar: "make the fence"): low posts with a pointed top and two rails
@@ -509,7 +462,7 @@ export default {
         );
       }
     }
-    stepping([[28.45, -2.85]], 455); // from the last singing stone onto the bank path
+    stepping([[28.45, -2.85]], 455); // from the last singing stone onto the bank
     /* ---------------- things ---------------- */
     let bake = null; // the bakery's cake game (bakeui.js): a tap on the house, she goes to its door and makes a cake; it stands on a little table left of the door
     // the farmhouse (it was the bakery: Oscar, "farmhouse is fine"); the cake game is still at its door

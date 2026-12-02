@@ -6,7 +6,8 @@
 // (the site takes only paper/ from this branch). Trees, sea and shadows are the real thing, at the real count: they are
 // what the phone pays for.
 import { THREE, rng, paper, slab, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge } from './kit.js';
-import { way, cobbledRound, ground, spline } from './paths.js';
+import { cobbledRound, ground, spline } from './paths.js';
+import { mockTrail } from './trailmock.js';
 import { jetty } from './jetty.js';
 import {
   cottage,
@@ -284,17 +285,18 @@ export default {
       laid.push(pts);
       return pts;
     };
-    // stepping stones, each at the height of the ground under it
+    // stepping stones, each at the height of the ground under it, flat in the grass like the ways' (trailmock.js stones)
     const stones = (line, seed) => {
       const R2 = rng(seed);
       line.forEach(([x, z], i) => {
         const y = riseAt(x, z) ?? H_GRASS,
+          stone = P(['#c9c2b4', '#bdb5a6', '#d3cdc0'][i % 3]),
           st = slab(
             circlePts(0.19 + R2() * 0.06, seed + i, 14).map(([px, pz]) => [px * 1.25, pz]),
-            y + 0.025,
-            0.025,
-            P('path'),
-            whiteEdge
+            y + 0.006,
+            0.006,
+            stone,
+            stone
           );
         st.position.set(x, 0, z);
         st.rotation.y = R2() * 3;
@@ -328,34 +330,6 @@ export default {
     }
     const [fromNorth, fromEast, fromJetty] = NOTCHES;
     W(
-      'terrace',
-      kk([
-        [-3.5, -3.5],
-        [-1.6, -3.36],
-        [0.3, -3.46],
-        [2.2, -3.36],
-        [3.85, -3.45]
-      ]),
-      0.82,
-      62,
-      'cobble',
-      H_HIGH,
-      undefined
-    ); // along the terrace, past her door
-    W(
-      'stairs',
-      [
-        [0.3 * K, -2.9 * K + 1.3],
-        [0.34 * K, (-2.9 * K + SQ[1]) / 2],
-        [SQ[0] - 0.3, SQ[1] - 2.0]
-      ],
-      0.95,
-      63,
-      'cobble',
-      undefined,
-      0.04
-    ); // from the foot of the stairs onto the square
-    W(
       'south',
       [
         [SQ[0] + 0.1, SQ[1] + 2.0],
@@ -370,8 +344,7 @@ export default {
         [F[0] + 0.3, F[1] - 2.9]
       ],
       0.85,
-      64,
-      'cobble'
+      64
     ); // south, winding down to the farm's well
     W(
       'east',
@@ -387,8 +360,7 @@ export default {
         fromEast.end
       ],
       0.9,
-      65,
-      'cobble'
+      65
     ); // east to the bridge
     W(
       'west',
@@ -406,8 +378,7 @@ export default {
         [pcx - 3.5, pcz - 2.2]
       ],
       0.8,
-      66,
-      'cobble'
+      66
     ); // west, round the north of the playground, and along the pond's north bank in front of its benches
     stones(
       [
@@ -419,17 +390,6 @@ export default {
       ],
       166
     ); // on through the pines to the cat's door
-    W(
-      'shop',
-      [
-        [SHOP[0] + 1.0, SHOP[1] + 1.15],
-        [SHOP[0] + 0.95, SHOP[1] + 1.8],
-        [SHOP[0] + 0.8, SHOP[1] + 2.45]
-      ],
-      0.75,
-      68,
-      'cobble'
-    ); // from the shop's door down to the west lane
     W(
       'north',
       [
@@ -445,33 +405,8 @@ export default {
         ])
       ],
       0.85,
-      67,
-      'cobble'
+      67
     ); // from the north bridge past the terrace's east stairs, down to the east lane
-    W(
-      'zip',
-      [
-        [9.55, -6.7],
-        [10.6, -6.55],
-        [11.7, -6.2]
-      ],
-      0.7,
-      69,
-      'cobble'
-    ); // off it to the zipline's mat
-    W(
-      'pen',
-      [
-        [8.5, 2.05],
-        [7.5, 3.4],
-        [6.6, 4.6],
-        [3.4 * K + 0.4, 4.3 * K - 1.9]
-      ],
-      0.75,
-      70,
-      'cobble'
-    ); // off the east lane to the gate of the unicorns' pen
-    W('jetty', [[12.5, 4.3], [11.6, 5.6], fromJetty.on, fromJetty.into, fromJetty.end], 0.7, 71, 'cobble'); // and south-east to the jetty
     // How the ways join (Oscar, of the forest: "the connections for other paths also feel weird. like just things added on
     // top of each other instead of truly being connected"): a side way's end runs on to the middle of the way it joins and is
     // laid first, so that way's cobbles go on over it and no blunt end lies across them; the landings' wide starts are laid
@@ -488,17 +423,21 @@ export default {
       else if (end) line.push([best.x, best.z]);
       else line.unshift([best.x, best.z]);
     };
-    joinTo('zip', false, 'north');
-    joinTo('shop', true, 'west');
-    joinTo('pen', false, 'east');
-    joinTo('jetty', false, 'east');
     joinTo('north', true, 'east');
-    // (a landing's wide start is cobbled too, in rows fanning out from the planks: it was a plain piece under the cobbled way)
-    NOTCHES.forEach((N, i) =>
-      cobbledRound(root, (pts, m, y) => lay(N.flare, m, y), ...N.at(N.tIn, 0), 1.7, 1.7, 75 + i, 0.15)
-    );
-    for (const k of ['zip', 'shop', 'pen', 'jetty', 'north', 'terrace', 'stairs', 'south', 'east', 'west'])
-      way(root, lay, ...WAYS[k]);
+    // The ways are flat stepping stones in the grass, flush with it (trailmock.js stones), and only four: north to the
+    // forest's bridge, east to the meadow's, south to the farm and west to the playground and the pond. Oscar, 2026-12-02,
+    // choosing from the forest's mock-ups: "i do like ... the flat stones. maybe we can use ... the stones for teh starting
+    // island. but overall i think we can also use less paths there". Her terrace, the stairs, the shop, the zipline's mat,
+    // the pen and the jetty are found across the grass. (Each way's outline still goes into `laid`: no tree or flower
+    // stands on it.) The square round the fountain stays cobbled: a village square, not a way.
+    const stoneY = (x, z) => riseAt(x, z) ?? H_GRASS;
+    // (the north and east ways run on up to their planks themselves, so their landings need no stones of their own)
+    laid.push(fromNorth.flare, fromEast.flare);
+    for (const k of ['north', 'south', 'east', 'west']) {
+      const [line, w, seed] = WAYS[k];
+      laid.push(ribbon(line, w, seed));
+      mockTrail('stones', root, line, w, seed, stoneY);
+    }
     cobbledRound(root, lay, SQ[0], SQ[1], 3.3, 2.5, 61, 1.25); // the square round the fountain
     lay(blob(-5.3 * K + 1.0, 0.3 * K, 6.2, 2.8, 68, 44, 0.06), sandP); // the playground's sand (a metre further east: the slide used to end right at its edge. Oscar. Its rim just touches the square)
 

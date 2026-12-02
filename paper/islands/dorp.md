@@ -79,6 +79,12 @@ east. The lawn between the lanes is gardens that belong to something.
 - **The farm:** unchanged.
 
 **Paths** (each from somewhere to somewhere)
+
+Since 2026-12-02 the ways are flat stepping stones in the grass (`trailmock.js` stones), and only four are drawn: north to
+the forest's bridge, east to the meadow's, south to the farm, west past the playground to the pond (and on in stones to
+the cat's door). Oscar: "maybe we can use ... the stones for teh starting island. but overall i think we can also use less
+paths there". The square round the fountain stays cobbled. The rest below is found across the grass.
+
 - Her door → down the stairs → the square.
 - Square → west → the playground → the pond's north bank → stones → the cat's door. A branch from the west lane goes up
   to the shop's door.

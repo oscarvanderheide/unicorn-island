@@ -1,13 +1,16 @@
 // Mock-ups of other forest trails, to choose from (Oscar, 2026-12-02: "the paths in the forest are ugly, and kind of over
 // the top, too much. i dont know what i want though. maybe no paths would be better, maybe paths that are not heightened
 // with respect to the grass, maybe some path made of small sticks"). Switched with ?trail=<kind> on the game's address;
-// without it the forest is as it was ('now').
+// without it the forest has no trails ('none', Oscar's choice of 2026-12-02); ?trail=now brings back the trails it had.
 //   none    nothing drawn: only the gaps between the trees show the way (Oscar's idea)
 //   flat    the same earth, roots and stones, but flush with the moss: no rim, no edge (Oscar's idea)
 //   worn    the moss itself trodden paler and thinner where feet go, flush (Claude's idea)
 //   sticks  loose twigs lying across the way on the moss, no earth (Oscar's idea)
 //   edged   twigs lining both sides, the moss between them (Claude's take on Oscar's sticks)
 //   stones  flat stepping stones in the moss, one foot after the other (Claude's idea)
+// worn and stones are also the meadow's and the village's ways (Oscar: "i do like the lightgreen path though and the flat
+// stones. maybe we can use the light green for meadow and the stones for teh starting island"); `tint` gives worn an
+// island's own two greens: [the trodden strip, its barer middle].
 // Every piece is a flat sliver of paper (Oscar, of raised path pieces: "like walking on lego").
 import { rng, paper, slab, blob, ribbon, sandMap, sandBump, grassMap, grassBump } from './kit.js';
 import { spline, way } from './paths.js';
@@ -15,7 +18,7 @@ import { spline, way } from './paths.js';
 export const TRAILS = ['now', 'none', 'flat', 'worn', 'sticks', 'edged', 'stones'];
 export const TRAIL = (() => {
   const k = typeof location !== 'undefined' && new URLSearchParams(location.search).get('trail');
-  return TRAILS.includes(k) ? k : 'now';
+  return TRAILS.includes(k) ? k : 'none';
 })();
 
 // (each piece a hair above the one before, so two never lie at exactly one height and flicker; all of them within 2 cm of
@@ -23,6 +26,8 @@ export const TRAIL = (() => {
 let n = 0;
 const flush = () => 0.004 + (n++ % 50) * 0.0003;
 function flat(root, pts, y, mat) {
+  // (`y` may be a function of where the piece lies: the ground's height there, for an island with rises)
+  if (typeof y === 'function') y = y(pts[0][0], pts[0][1]);
   const h = flush(),
     m = slab(pts, y + h, h, mat, mat);
   m.castShadow = false;
@@ -31,8 +36,8 @@ function flat(root, pts, y, mat) {
 }
 
 const EARTH = () => paper('#cbb089', { map: sandMap, bump: sandBump }),
-  WORN = () => paper('#a9b57c', { map: grassMap, bump: grassBump }),
-  BARE = () => paper('#bdb98a', { map: grassMap, bump: grassBump }),
+  WORN = (tint = []) => paper(tint[0] || '#a9b57c', { map: grassMap, bump: grassBump }),
+  BARE = (tint = []) => paper(tint[1] || '#bdb98a', { map: grassMap, bump: grassBump }),
   TWIGS = ['#9c7650', '#a8845c', '#8a6a48', '#b08d66'].map(c => paper(c)),
   STONES = ['#c9c2b4', '#bdb5a6', '#d3cdc0'].map(c => paper(c, { map: sandMap, bump: sandBump }));
 
@@ -82,7 +87,7 @@ function twig(root, R, x, z, ux, uz, len, y) {
 }
 
 /** a trail along `line`, `w` wide, in the chosen kind (never 'now': the set lays that itself) */
-export function mockTrail(kind, root, line, w, seed, y) {
+export function mockTrail(kind, root, line, w, seed, y, tint) {
   const R = rng(seed * 13 + 7),
     sp = spline(line),
     len = sp[sp.length - 1].s;
@@ -97,12 +102,12 @@ export function mockTrail(kind, root, line, w, seed, y) {
       'trail'
     );
   else if (kind === 'worn') {
-    flat(root, ribbon(line, w * 0.95, seed, 0.22), y, WORN());
+    flat(root, ribbon(line, w * 0.95, seed, 0.22), y, WORN(tint));
     // (and barer in the middle, now and then, where the most feet went)
     for (let s = 0.4 + R() * 0.8; s < len - 0.5;) {
       const e = Math.min(len - 0.3, s + 0.8 + R() * 1.6),
         part = sp.filter(p => p.s >= s && p.s <= e).map(p => [p.x, p.z]);
-      if (part.length > 1) flat(root, ribbon(part, w * 0.4, seed + Math.floor(s * 10), 0.25), y, BARE());
+      if (part.length > 1) flat(root, ribbon(part, w * 0.4, seed + Math.floor(s * 10), 0.25), y, BARE(tint));
       s = e + 0.5 + R() * 1.4;
     }
   } else if (kind === 'sticks')
@@ -141,17 +146,17 @@ export function mockTrail(kind, root, line, w, seed, y) {
 }
 
 /** where a trail leaves the bridge or the jetty: the trodden shape `pts`, or along `line` (`w` wide) for the kinds that are pieces */
-export function mockArea(kind, root, pts, line, w, y) {
+export function mockArea(kind, root, pts, line, w, y, tint) {
   if (kind === 'flat') flat(root, pts, y, EARTH());
-  else if (kind === 'worn') flat(root, pts, y, WORN());
+  else if (kind === 'worn') flat(root, pts, y, WORN(tint));
   // (the others go on from the stair along its middle, as the trail itself does)
   else if (kind !== 'none') mockTrail(kind, root, line, w, 260, y);
 }
 
 /** the round where the trails meet, round the old beech */
-export function mockRing(kind, root, cx, cz, r, seed, y) {
+export function mockRing(kind, root, cx, cz, r, seed, y, tint) {
   if (kind === 'flat' || kind === 'worn') {
-    flat(root, blob(cx, cz, r, r, seed, 56, 0), y, kind === 'flat' ? EARTH() : WORN());
+    flat(root, blob(cx, cz, r, r, seed, 56, 0), y, kind === 'flat' ? EARTH() : WORN(tint));
     if (kind === 'flat')
       flat(root, blob(cx, cz, 1.0, 1.0, seed + 2, 44, 0), y, paper('#86a266', { map: grassMap, bump: grassBump }));
     return;

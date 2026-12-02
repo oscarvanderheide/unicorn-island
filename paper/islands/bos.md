@@ -32,7 +32,11 @@ stands with nothing she walks to north of it: the cabin north of the east trail 
 (in the south-west it stood between the camera and the west trail), the witch's house at the west trail's end, the rock
 at the back, the oak at the east end.
 
-**Trails** (trodden earth with a rim of moss; every one goes from somewhere to somewhere)
+**Trails**: since 2026-12-02 none is drawn. Oscar, choosing from the mock-ups in `trailmock.js`: "no paths for the
+forest. it will help to make it feel more like they have to explore. and it will give the signposts more purpose". The
+trees still keep off these lines, so they are gaps through the wood that the signpost by the beech points along
+(`?trail=now` shows the old trodden earth with its mossy rim, `?trail=<kind>` the other mock-ups). Every one goes from
+somewhere to somewhere:
 
 - **The main trail:** the bridge → north through the wood → the beech, in the middle where the trails meet.
 - **To the cave:** the beech → north-east, bending back to the cave's mouth. Straight north she walked behind the
