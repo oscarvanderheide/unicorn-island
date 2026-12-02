@@ -55,97 +55,79 @@ uses its own: world = set + (129.65, 53.53). Coordinates below are the set's own
 - **Flat**, all of it, except the palette and the cake.
 - The report's two hits: the path's inner stripes run into the round place.
 
-## Brief: candy hills and a syrup river (Oscar picked it, 2026-12-02)
+## History
 
-The first redo (2026-12-01) was a candy fair round a rainbow, on flat ground. The second filled it with a dense candy wood.
-Oscar: "for candy island it should have a different feel" (the wood was too like the forest). He picked **candy hills and
-a syrup river**.
+- 2026-12-01, first redo: a candy fair round a rainbow, on flat ground.
+- Then a dense candy wood. Oscar: "for candy island it should have a different feel" (too like the forest).
+- 2026-12-02, candy hills and a syrup river: terraces of card 0.25 high, then smooth hills (one height field, a land
+  sheet, draped ways). Oscar: "it looks messy as fuck. lets go back to the normal look ... it was really too much visually
+  with all the paper layers. we need a good redesign for this candy land."
 
-**Idea:** the land itself rolls. Big terraced hills of marshmallow and gumdrop merge into each other over most of the
-island, high at the back and low at the front. The ways and a pink syrup river run in the valleys between them, and
-little arched wafer bridges cross it. Sweets stand on the crests and shoulders. It is open and bright: you look out over
-it, and the cake hill fits right in. (A first try, separate small hills standing on a flat plain, read level and left the
-south bare. The coordinator turned it down.)
+## Brief: a flat, calm candy garden (2026-12-02)
+
+**Idea:** flat candy-pink ground like the other islands (flat card with cut edges, no stacked layers), where giant sweets
+each have one place of their own, and the striped ways lead from the jetty to each thing. Fewer things, each one reading
+clearly from the camera. Height comes only from the cake and the palette (a step up).
 
 **Landmarks**
 
-- the marshmallow hill (north-west, up to 2.0, a lookout on top);
-- the rainbow in its hollow, with the hill behind it where the syrup springs;
+- the rainbow at the back, with a gate of two candy canes in front of it;
 - the cake with its slide (east);
-- the syrup river and the flamingos' pond, now its syrup lake;
-- the three game houses, each in its own nook.
+- the lollipop row along the main way, ending at the monkey's giant lollipop by the round place;
+- the flamingos' pink pond.
 
-**The land** (`height` in `set-regenboog.js`): one height over the whole island, cut every 0.25 into terraces. A
-marching-squares pass over a fine grid gives each level's outline, and each level is one piece of card, its cut edge
-showing. She walks up them anywhere, because she steps up 0.34. The height is built in four parts:
+**Zones**
 
-- **A base** that rises from about 0.8 at the front to 1.6 at the back.
-- **Big hills** (`BUMPS`): north-west, behind the rainbow, north-east, behind the cake, by the landing, and low ones in
-  the middle and at the front.
-- **Valleys** along every way and the river (`VALLEYS`), down to the ground, with the land rising beside them at 0.5 a
-  step. Each terrace is about half a step wide.
-- **Hollows** (`HOLLOWS`) where things keep their own height: the drums, the candy floss lady, the mushrooms, the rainbow,
-  the round place, the rabbit, the pond, the gummy bear, the maypole, the cake, the landing and the three houses.
-  - Two hollows are raised terraces instead: the palette lies on a terrace at 0.5, and the alpacas' meadow is one at 0.75
-    (they walk on what is under them).
-  - Things with a fixed height stay at the ground: the rabbit, the flamingos, the maypole's pole, the rainbow, the cake
-    and the gummy bear.
-- **The coast:** the land steps down to the sea in terraces, steep at the back and gentle at the front.
+- **West, by the jetty:** the parrot's drums, the candy floss lady, the alpacas, the memory house.
+- **Middle:** the round place (gumball machine, rainbow tree), the mushroom ring north of the way, the palette south of it.
+- **North:** the rainbow, its row of beds behind it, the xylophone house.
+- **East:** the stamp house, the pond, the cake and slide.
+- **South:** the rabbit's holes, the gummy bear, the maypole.
 
-**The syrup river:**
+**Ways:** the main way from the jetty to the round place. From the round place they go:
 
-- It springs high on the hill behind the rainbow. A little fall of syrup runs down each cut edge.
-- It winds along the valley under the xylophone's way and the stamp house's way into the flamingos' pond (its lake),
-  then out under the slide's way to the sea.
-- It is one smooth ribbon, wider where it slows, glossy pink with a pale edge and a shine down its middle.
-- She cannot walk in it; with the snorkel she swims, as in the pond (`S.water`).
+- north, through the cane gate, to the rainbow;
+- north-east, off that way, to the xylophone house;
+- east, to the stamp house;
+- south-east, past the pond, to the slide's end and the cake's stair.
 
-**Bridges:** where a way crosses the river (worked out from the two lines), there is a little arch of wafer along the way:
+Side ways:
 
-- a gentle hump, its deck sliced into floors one a little higher than the last;
-- the wafer's grid pressed into it;
-- two rails of rolled wafer on red-and-white candy-cane posts.
+- off the main way: to the memory house and to the alpacas;
+- off the south-east way: between the rabbit's holes to the maypole (it used to start on bare lawn).
 
-**Ways:** they run in the valleys. One climbs: from the main way over the middle mound and up the marshmallow hill's
-terraces in a zigzag to the lookout. A way over changing ground is laid in pieces, one per terrace (`runs`).
+Side ways start in the middle of the way they leave and are laid first; the round place is laid last (`joined`). The
+map's report names only these joins.
 
-**Sweets, few, on the crests and shoulders:**
+**Sweets, each kind in one place** (and which ideas are the session's own):
 
-- floss trees in pairs;
-- lollies and canes on the north-east hill;
-- clouds;
-- gumdrops in little groups.
+- **Lollipop row** (own idea): three giant lollies a step north of the main way, never between the camera and her. A gap
+  where the mushroom ring opens onto the way.
+- **The monkey's lollipop** (own idea to move it): the biggest, at the end of the row by the round place. West of the stamp
+  house it stood between the camera and her at the xylophone house's door.
+- **Cane gate** (own idea): two canes, hooks turned to each other, beside the rainbow's way where it leaves the round
+  place. They frame the rainbow. They are not among the cards `clearInFront` hides, since they stand beside the way.
+- **A stand of three canes** behind the xylophone house.
+- **Floss trees** in pairs, only along the back.
+- **Clouds** along the back.
+- **Gumdrops** in three little heaps: behind the rainbow's beds, in the south-west corner, by the grove behind the memory
+  house.
+- **Beds:** one by each house's door, and the rainbow's row of beds.
 
-`clearInFront` still takes away a tall card between the camera and her, and every shot keeps `clearView: true`.
+**Gone**
 
-**What must stay**
+- The hills: `height`, the land sheet, `drape`, the terraces, hollows and valleys.
+- The climb and its lookout.
+- The syrup river and its three wafer bridges. On flat ground it had no source, and its one remaining crossing crowded the
+  pond, the rabbit and the gummy bear into one corner.
+- The places `lookout`, `spring`, `wood` and `bridge`. New: `lollies`. Moved: `monkey`.
+- The scattered gumdrops and the stray cane.
 
-- The jetty's outer end and posts: the boat docks there (`boat.js`, `voyage.js`).
-- The drums, the perch and her mat: placed on Oscar's own words, and `parrotoar.js` walks her there.
-- The rainbow at its place and at ground height: the voyage and the ride test depend on it.
-- The palette and `paint`: `t-paper-palet` derives its measure from that place.
-- The maypole, the gummy bear, the cake and `HILLBOX`: each placed on Oscar's own words, and the cake tests know them.
-- The big mushroom, the gumball machine, the round place and the rainbow tree.
+**What must stay** (unchanged): the jetty and its notch, the drums, perch and mat, the rainbow at (0, -5.04), the palette
+and `paint`, the maypole, the gummy bear, the cake and `HILLBOX`, the big mushroom, the gumball machine, the round place,
+the rainbow tree.
 
-## Built (2026-12-02), not yet seen by Oscar
+![the candy island from above, flat](regenboog-map-rebuilt.jpg)
 
-![the candy island from above, rebuilt](regenboog-map-rebuilt.jpg)
-
-- **Kept from the first redo:**
-  - the landing (a notch in the land, two treads of the jetty's wood, the way flaring from the planks' width);
-  - the ways from the round place to each thing, and the side ways to the alpacas and the maypole;
-  - the beds by the doors and the six rainbow beds;
-  - the stamp house and the monkey west of the cake;
-  - the gumball machine and the rainbow tree off the line to her at the rainbow.
-- **Places:** new ones are `lookout` (the marshmallow hill's top), `spring` and `bridge`. The `monkey` place moved to
-  (8.0, -2.6), off the river's bank. The rabbit's middle hole moved to (4.4, 9.4), west of the river.
-- **Speed and the map's report:** see the commit message.
-
-Still to judge:
-
-- The `hilltop` place shot starts mama's film the first time. Take it alone (`PLACES=hilltop`).
-- From the default camera, the gummy bear stands blurred in the foreground of the `pond` and `rabbit` shots, as before.
-
-## Smooth hills (2026-12-02)
-
-Oscar, on the terraced hills: "cant it be smooth hills at least for the larger one in top left? its a bit too much visually otherwise". The whole land is now one smooth sheet over the same height (soft pastel by height: candy pink in the valleys, lemon cream, mint, lilac on the tops). Her floor follows the slope: a floor may carry `fn` for its height (paper.js `floorAt`). Ways and the spring lie draped over the hills. Draw calls at the lookout: 134. All island tests pass.
+Still to judge: from the default camera the gummy bear stands blurred in the foreground of the `pond`, `rabbit` and `tree`
+shots, as before.
