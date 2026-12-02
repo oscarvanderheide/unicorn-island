@@ -246,8 +246,10 @@ export default {
     /* ---------------- the hanging chair: a woven basket on a rope from the roof, at the left (Oscar: the hammock was clunky) ----------------
        A tap and she climbs in. It swings left and right like a real pendulum: a push the way it is already going, as it comes
        through the bottom, swings it higher (as the playground's swing); any other touch and she climbs out */
+    // (Oscar, 2026-12-02: "the hammock in the treehouse when swinging can go into the wall on the left". It hangs a little
+    // further from that wall now, and where its basket meets the post there it knocks against it and swings back, thud)
     const CUT = 50,
-      HX = -1.55,
+      HX = -1.15,
       HZ = 0.45,
       PY = 2.45 - (CUT / 320) * 2.1,
       LS = 1.62 - (CUT / 320) * 2.1,
@@ -289,6 +291,12 @@ export default {
       rocks = 0,
       best = 0;
     const K = (9.8 / 1.62) * 0.8; // (as it swung with its longer rope)
+    // the basket's middle hangs BD below the beam and is BR wide to either side (the card's drawing: an ellipse 84 across
+    // round 176 below the top, at the card's scale); the furthest it can swing left before its side is at the post under the
+    // beam's end (it stands at the wall, as deep in the room as the chair)
+    const BD = (176 / 270) * ((CARDS3.hangstoel.size * 270) / 320),
+      BR = (86 / 270) * ((CARDS3.hangstoel.size * 270) / 320),
+      TH_WALL = Math.asin(Math.max(-1, (-W / 2 + 0.18 + BR - HX) / BD));
     const chairToy = {
       look: S.at([HX + 0.5, HZ]),
       rest: true,
@@ -323,6 +331,13 @@ export default {
           if (px && Math.abs(th) < 0.35) om += px * (Math.sign(px) === Math.sign(om || px) ? 2.4 : 1.2) * dt;
           om += (-K * Math.sin(th) - 0.25 * om) * dt;
           th += om * dt;
+          if (th < TH_WALL) {
+            th = TH_WALL;
+            if (om < 0) {
+              if (om < -0.4) sfx.thud();
+              om = -om * 0.35;
+            }
+          }
           th = Math.max(-0.9, Math.min(0.9, th));
           best = Math.max(best, Math.abs(th));
           hang.rotation.z = th;
