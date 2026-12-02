@@ -24,5 +24,17 @@
         ]
       }
     ]
+  },
+  "skillOverrides": {
+    "pixel-art-animator": "off",
+    "pixel-art-creator": "off",
+    "pixel-art-exporter": "off",
+    "pixel-art-professional": "off",
+    "manuscript-review": "off",
+    "research-critique": "off",
+    "docs-style": "off",
+    "minimal-readme": "off",
+    "frontend-slides": "off",
+    "concept-to-image": "off"
   }
 }
