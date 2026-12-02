@@ -810,3 +810,92 @@ export function star(S, spots) {
     }
   };
 }
+/** two swans on the castle's canal (Oscar, 2026-12-02: "we could use another animal and person to interact with in the
+ *  castle courtyard"): each drifts up and down its own half of the water. A tap on either and both glide to the middle,
+ *  face each other and bow, and their two necks make a heart; little hearts go up, and they lift their wings. Then off
+ *  they drift again. The first time, a coin. x0, x1: the water's ends; z: its middle (the set's measure) */
+export function swans(S, x0, x1, z) {
+  const { sfx } = S,
+    mid = (x0 + x1) / 2,
+    half = (mid - x0 - 0.9) / 2,
+    homes = [x0 + 0.4 + half, x1 - 0.4 - half],
+    meet = [mid - 0.37, mid + 0.37],
+    ease = k => k * k * (3 - 2 * k);
+  let mode = null,
+    t = 0,
+    time = 0,
+    hearts = 0;
+  const idle = i => homes[i] + Math.sin(time * 0.22 + i * 2.4) * half,
+    ws = [0, 1].map(i => {
+      const f = make(S, 'zwaan', idle(i), z + (i ? 0.12 : -0.12), 'zwaan' + i);
+      return { f, x: idle(i), from: 0, face: i ? -1 : 1 };
+    });
+  const place = w => {
+    const [wx, wz] = S.at([w.x, z + (w === ws[1] ? 0.12 : -0.12)]);
+    w.f.x = wx;
+    w.f.z = wz;
+    w.f.face = w.face;
+  };
+  for (const w of ws) {
+    place(w);
+    w.f.onTap = () => {
+      if (mode) return;
+      mode = 'come';
+      t = 0;
+      for (const v of ws) v.from = v.x;
+      sfx.flutter();
+    };
+    w.f.act = () => w.f.setFrame(mode === 'bow' ? 1 : mode === 'wings' ? 2 : 0);
+  }
+  return {
+    f: ws[0].f,
+    state: () => ({ mode, hearts, at: ws.map(w => w.x) }),
+    step({ dt }) {
+      const was = t;
+      t += dt;
+      if (!mode) {
+        time += dt;
+        for (const [i, w] of ws.entries()) {
+          const nx = idle(i);
+          if (Math.abs(nx - w.x) > 1e-4) w.face = Math.sign(nx - w.x);
+          w.x = nx;
+        }
+      } else if (mode === 'come' || mode === 'back') {
+        const k = ease(Math.min(1, t / 1.8));
+        for (const [i, w] of ws.entries()) {
+          const to = mode === 'come' ? meet[i] : idle(i);
+          w.x = w.from + (to - w.from) * k;
+          w.face = mode === 'come' ? (i ? -1 : 1) : Math.sign(to - w.from) || w.face;
+        }
+        if (k >= 1) {
+          if (mode === 'come') {
+            mode = 'bow';
+            t = 0;
+            hearts++;
+            sfx.chime();
+          } else mode = null;
+        }
+      } else if (mode === 'bow') {
+        if (Math.floor(t / 0.6) !== Math.floor(was / 0.6) && t < 3.2) {
+          const [hx, hz] = S.at([mid, z]);
+          S.confetti(hx, ws[0].f.y + 0.75, hz, ['#f4a6c4', '#f8dde4', '#e98f8f'], 3, S.heartGeo || S.starGeo, 0.9);
+        }
+        if (was < 0.8 && t >= 0.8) {
+          const [hx, hz] = S.at([mid, z]);
+          S.coins.reward('zwanen', hx, ws[0].f.y + 1.2, hz);
+        }
+        if (t > 3.8) {
+          mode = 'wings';
+          t = 0;
+          sfx.flutter();
+          for (const w of ws) w.f.hopV = 1.2;
+        }
+      } else if (mode === 'wings' && t > 0.8) {
+        mode = 'back';
+        t = 0;
+        for (const w of ws) w.from = w.x;
+      }
+      for (const w of ws) place(w);
+    }
+  };
+}

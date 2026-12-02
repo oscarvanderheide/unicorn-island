@@ -5,8 +5,10 @@
 //   carousel   a merry-go-round. A tap: she gets on, and the unicorn too, across from her. A push to the side turns it,
 //              and it keeps turning (it is a real spinning thing: pushes add speed, the air takes a little away). The
 //              other way slows it. A touch on her: it stops, and off they get
-import { THREE, paper, card, circlePts } from './kit.js';
+import { THREE, paper, card, circlePts, PAPER } from './kit.js';
 import { ANIMALS } from './animals.js';
+import { ANIMALS2 } from './animals2.js';
+import { cutout } from './cut.js';
 
 /** a geometry with a crisp edge between every two faces (folded card, not a smooth round thing) */
 const facet = geo => {
@@ -321,24 +323,43 @@ export function carousel(S, x, y, z) {
   const ring = mesh(prism(1.6, 1.6, 0.06, 12), '#e98f8f');
   ring.position.y = 0.19;
   spin.add(ring);
-  const seats = ['#9ed9cf', '#f4a6c4', '#f2c65c', '#bba6ea', '#8fc3e0', '#f2b56b'];
-  seats.forEach((c, i) => {
-    const a = (i / 6) * Math.PI * 2,
+  // the horses (Oscar, 2026-12-02: "the merry go around needs paperstyle animals instead of the weird blocks now"): paper
+  // cards on gold poles (animals2.js, molenpaard, a colour a frame), side on to the turning. She rides the one at the front
+  // (her place on the ring, a quarter round from the start), the unicorn stands across from her where there is none; the
+  // others go up and down as it turns. Not glued: they move
+  const horses = new THREE.Group();
+  horses.userData.live = true;
+  spin.add(horses);
+  const HD = ANIMALS2.molenpaard,
+    HK = HD.size / HD.h,
+    rides = [];
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI / 6 + (i / 6) * Math.PI * 2,
       px = Math.cos(a) * R,
       pz = Math.sin(a) * R;
-    const pole = mesh(facet(new THREE.CylinderGeometry(0.022, 0.022, 2.2, 5)), '#fbf5ea');
+    const pole = mesh(facet(new THREE.CylinderGeometry(0.022, 0.022, 2.2, 5)), '#f2c65c');
     pole.position.set(px, 1.3, pz);
     spin.add(pole);
-    if (i % 3 === 0) return;
-    const seat = mesh(new THREE.BoxGeometry(0.5, 0.16, 0.22), c);
-    seat.position.set(px, 0.62 + (i % 2) * 0.16, pz);
-    seat.rotation.y = -a + Math.PI / 2;
-    spin.add(seat);
-    const head = mesh(new THREE.BoxGeometry(0.14, 0.26, 0.16), c);
-    head.position.set(px - Math.sin(a) * 0.26, 0.8 + (i % 2) * 0.16, pz + Math.cos(a) * 0.26);
-    head.rotation.y = -a + Math.PI / 2;
-    spin.add(head);
-  });
+    if (i === 4) continue; // (the unicorn's place)
+    const t = new THREE.CanvasTexture(cutout(HD.w, HD.h, gg => HD.draw(gg, i % HD.frames), PAPER, 2));
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    const geo = new THREE.PlaneGeometry(HD.w * HK, HD.h * HK);
+    // (the pole through the saddle)
+    geo.translate((HD.w / 2 - 100) * HK, HD.h * HK * 0.5, 0);
+    const h = new THREE.Mesh(
+      geo,
+      new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 })
+    );
+    h.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5 });
+    h.castShadow = true;
+    // side on: the card's face looks out from the middle; hers a little in, so she sits in front of it
+    const rr = i === 1 ? R - 0.1 : R;
+    h.position.set(Math.cos(a) * rr, i === 1 ? 0.24 : 0.3 + Math.sin(i * 2.1) * 0.12, Math.sin(a) * rr);
+    h.rotation.y = Math.PI / 2 - a;
+    horses.add(h);
+    rides.push({ h, i, a });
+  }
   for (let i = 0; i < 12; i++) {
     const s = mesh(
       facet(new THREE.ConeGeometry(1.95, 0.75, 1, 1, true, (i / 12) * Math.PI * 2, Math.PI / 6)),
@@ -391,6 +412,8 @@ export function carousel(S, x, y, z) {
     step(dt, inp) {
       t += dt;
       spin.rotation.y = -a;
+      // up and down as it turns (not hers: she sits still on it)
+      for (const q of rides) if (q.i !== 1) q.h.position.y = 0.3 + Math.sin(a * 3 + q.i * 2.1) * 0.12;
       if (mode === 'on') {
         const k = Math.min(1, t / 0.4);
         ride(k);

@@ -906,6 +906,137 @@ function drawNoot2(g, f) {
   piece(g, gold, U(E(34, 53, 11.5, 8.6, -0.35), C(43.3, 50.5, 43.3, 10, 2.3)));
 }
 
+/** the castle's gardener (Oscar, 2026-12-02: "we could use another animal and person to interact with in the castle
+ *  courtyard"): a straw hat, green dungarees, a watering can. Frames: 0 stands, the can at her side; 1 waters, the can
+ *  tipped forward and drops falling; 2 waves, the can put down on the ground */
+const TUIN = { cx: 90 },
+  CAN = '#9ED9CF',
+  CAN2 = '#7FC2B6',
+  STRAW = '#E6C97A',
+  STRAW2 = '#CFAE5C',
+  DROP = '#8FC3E0';
+/** a watering can drawn about the top of its handle (0, 0), where the hand holds it */
+function wateringCan(g) {
+  piece(g, CAN2, strip([[-18, 22], [-12, 2], [10, 2], [16, 22]], 4), 0.6);
+  piece(
+    g,
+    CAN,
+    U(
+      round(
+        [
+          [-28, 20],
+          [26, 20],
+          [26, 62],
+          [-28, 62]
+        ],
+        8
+      ),
+      C(20, 46, 52, 16, 5, 4)
+    )
+  );
+  piece(g, CAN2, E(56, 12, 8, 6, -0.7), 0.6);
+  line(g, CAN2, 3, [
+    [-24, 30],
+    [22, 30]
+  ]);
+}
+function drawTuinier(g, f) {
+  const cx = TUIN.cx,
+    [sk, sk2] = SKIN.sun,
+    shoe = '#7A5A3E',
+    shoe2 = '#63482F',
+    hair = '#C97C48',
+    HC = [cx + 6, 96],
+    hr = [0, 0.12, -0.08][f];
+  leg(g, MOSS2, shoe2, [cx - 14, 262], [cx - 14, 284], [cx - 14, 302], 11);
+  leg(g, MOSS, shoe, [cx + 12, 262], [cx + 12, 284], [cx + 12, 303], 11);
+  // the can on the ground (she waves)
+  if (f === 2) put(g, cx + 76, 252, 1, 0, () => wateringCan(g));
+  // the far arm: a hand on her hip
+  sleeve(g, SAND, [cx - 20, 172], [cx - 50, 206], [cx - 36, 238]);
+  hand(g, sk2, [cx - 36, 238], 9);
+  // her shirt, and the dungarees over it: a bib with two straps
+  piece(
+    g,
+    CREAM,
+    S([
+      [cx - 28, 140],
+      [cx + 28, 140],
+      [cx + 40, 180],
+      [cx + 44, 250],
+      [cx, 262],
+      [cx - 44, 250],
+      [cx - 40, 180]
+    ])
+  );
+  piece(
+    g,
+    MOSS,
+    round(
+      [
+        [cx - 26, 186],
+        [cx + 30, 186],
+        [cx + 40, 274],
+        [cx - 38, 274]
+      ],
+      10
+    )
+  );
+  piece(g, MOSS, U(C(cx - 18, 188, cx - 22, 146, 4.5), C(cx + 22, 188, cx + 18, 146, 4.5)), 0.5);
+  piece(g, MOSS2, round([[cx - 10, 206], [cx + 14, 206], [cx + 14, 226], [cx - 10, 226]], 4), 0.4);
+  ink(g, GOLD, E(cx - 18, 192, 3.4, 3.4));
+  ink(g, GOLD, E(cx + 22, 192, 3.4, 3.4));
+  // the near arm and the can: at her side, held out tipped over the flowers, or up in a wave
+  if (f === 0) {
+    sleeve(g, CREAM, [cx + 20, 168], [cx + 36, 204], [cx + 34, 230]);
+    put(g, cx + 34, 230, 1, -0.04, () => wateringCan(g));
+    hand(g, sk, [cx + 34, 230]);
+  } else if (f === 1) {
+    sleeve(g, CREAM, [cx + 20, 168], [cx + 56, 186], [cx + 82, 186]);
+    put(g, cx + 82, 186, 1, 0.55, () => wateringCan(g));
+    hand(g, sk, [cx + 82, 186]);
+    for (const [x, y, r] of [
+      [cx + 128, 246, 4],
+      [cx + 122, 262, 3.6],
+      [cx + 134, 266, 3.4],
+      [cx + 126, 282, 3.4],
+      [cx + 136, 290, 3],
+      [cx + 120, 300, 3]
+    ])
+      piece(g, DROP, E(x, y, r * 0.8, r * 1.2), 0.4);
+  } else {
+    sleeve(g, CREAM, [cx + 20, 168], [cx + 52, 150], [cx + 58, 118]);
+    hand(g, sk, [cx + 58, 116], 10);
+  }
+  head(g, HC[0], HC[1], hr, {
+    skin: [sk, sk2],
+    ear: true,
+    mouth: f === 2 ? 'laugh' : 'smile',
+    back: (_, r) => piece(g, hair, U(E(-14, 4, r + 2, r - 2), E(-30, 30, 14, 18))),
+    top: (_, r) => {
+      // a fringe under a wide straw hat with a pink band
+      piece(g, hair, E(8, -r + 16, 30, 12, -0.1), 0.5);
+      piece(g, STRAW, E(0, -r + 6, 68, 15), 0.8);
+      piece(
+        g,
+        STRAW,
+        S([
+          [-32, -r + 6],
+          [-30, -r - 26],
+          [0, -r - 36],
+          [30, -r - 26],
+          [32, -r + 6]
+        ])
+      );
+      line(g, STRAW2, 1.6, [
+        [-56, -r + 8],
+        [56, -r + 8]
+      ]);
+      piece(g, ROSE, round([[-31, -r - 6], [31, -r - 6], [32, -r + 4], [-32, -r + 4]], 3), 0.4);
+    }
+  });
+}
+
 /** a drawing moved by (dx, dy) (to make room on its card) */
 const moved = (dx, dy, draw) => (g, f) => {
   g.save();
@@ -963,7 +1094,8 @@ export const PEOPLE2 = {
     note: [TROMP.cx + 184, 113 + TROMP.dy],
     mouth: [TROMP.cx + 29, 125 + TROMP.dy],
     feet: TROMP.cx + 5
-  }
+  },
+  tuinier: { w: 240, h: 330, draw: drawTuinier, frames: 3, size: 1.6, does: ['stand', 'water', 'wave'], feet: TUIN.cx }
 };
 export const PROPS2 = {
   noot2: { w: 78, h: 78, draw: moved(2, 5, drawNoot2), frames: 2, size: 0.22, does: ['crotchet', 'two semiquavers'] }

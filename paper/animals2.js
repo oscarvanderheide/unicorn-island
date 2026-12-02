@@ -1557,6 +1557,197 @@ function drawVlieger(g, f) {
   ]);
 }
 
+/** a swan on the castle's canal (Oscar, 2026-12-02: "we could use another animal ... in the castle courtyard"). Frames:
+ *  0 floats, neck up; 1 bows, the neck curved forward and down (two of them face to face make a heart); 2 wings up */
+const SWAN = { c: '#FCF8F1', c2: '#E9E1D3', beak: '#E2803E', knob: '#4B3D3D' };
+function drawZwaan(g, f) {
+  const k = SWAN;
+  // the far wing, up (frame 2)
+  if (f === 2)
+    piece(
+      g,
+      k.c2,
+      S([
+        [70, 112],
+        [58, 74],
+        [72, 50],
+        [96, 64],
+        [104, 100]
+      ])
+    );
+  // the tail, a little point up at the back
+  piece(
+    g,
+    k.c2,
+    S([
+      [44, 128],
+      [22, 100],
+      [30, 96],
+      [58, 112]
+    ])
+  );
+  piece(g, k.c, E(86, 128, 56, 28));
+  // the neck: up in an S, or bowed over forward and down
+  const neck =
+    f === 1
+      ? [
+          [118, 122],
+          [124, 94],
+          [138, 70],
+          [158, 64],
+          [170, 78],
+          [170, 98]
+        ]
+      : [
+          [116, 122],
+          [128, 98],
+          [126, 74],
+          [118, 56],
+          [124, 40]
+        ];
+  piece(g, k.c, strip(neck, 9));
+  const [hx, hy] = f === 1 ? [168, 104] : [132, 38],
+    down = f === 1;
+  piece(g, k.c, E(hx, hy, 13, 12));
+  // the orange beak with its dark knob
+  piece(
+    g,
+    k.beak,
+    down
+      ? S([
+          [160, 110],
+          [176, 108],
+          [172, 132],
+          [166, 130]
+        ])
+      : S([
+          [140, 32],
+          [142, 44],
+          [166, 46],
+          [166, 40]
+        ]),
+    0.6
+  );
+  ink(g, k.knob, down ? E(168, 110, 5, 4) : E(141, 38, 4, 5));
+  eye(g, down ? hx + 4 : hx + 2, down ? hy - 4 : hy - 3, 4.2);
+  cheek(g, down ? hx - 3 : hx - 1, down ? hy + 3 : hy + 5, 5, 3.5, 0.35);
+  // the near wing: folded on the back, or up and out
+  if (f === 2)
+    piece(
+      g,
+      k.c,
+      S([
+        [62, 118],
+        [44, 76],
+        [58, 46],
+        [84, 54],
+        [104, 92],
+        [100, 118]
+      ])
+    );
+  else
+    piece(
+      g,
+      k.c,
+      S([
+        [46, 120],
+        [70, 102],
+        [104, 106],
+        [112, 124],
+        [92, 136],
+        [58, 134]
+      ])
+    );
+  line(g, k.c2, 1.6, [
+    [62, 124],
+    [84, 116],
+    [100, 120]
+  ]);
+}
+/** a carousel horse, prancing (the castle's carousel, castle.js; Oscar, 2026-12-02: "the merry go around needs
+ *  paperstyle animals instead of the weird blocks"). Each frame is the same horse in another colour */
+const HORSES = [
+  { c: '#FCF8F1', c2: '#E9DFCF', mane: '#F4A6C4', mane2: '#DE86AC', saddle: '#BBA6EA' },
+  { c: '#F8DDE4', c2: '#EDC3CE', mane: '#BBA6EA', mane2: '#9C86D2', saddle: '#9ED9CF' },
+  { c: '#D3EEE7', c2: '#B6DDD3', mane: '#E6B748', mane2: '#CF9C35', saddle: '#F4A6C4' },
+  { c: '#E2D7F5', c2: '#CBBCEA', mane: '#F4A6C4', mane2: '#DE86AC', saddle: '#E6B748' },
+  { c: '#F6E6BC', c2: '#E8D29C', mane: '#9ED9CF', mane2: '#7FC2B6', saddle: '#E98F8F' }
+];
+function drawMolenpaard(g, f) {
+  const k = HORSES[f % HORSES.length],
+    hoof = '#E6B748';
+  // the far legs: the back one down, the front one lifted
+  piece(g, k.c2, U(C(76, 116, 70, 140, 9), C(70, 140, 66, 158, 9, 8)));
+  piece(g, hoof, E(64, 162, 9, 6), 0.5);
+  piece(g, k.c2, U(C(128, 114, 150, 124, 9), C(150, 124, 146, 142, 8)));
+  piece(g, hoof, E(146, 147, 7, 6, 0.4), 0.5);
+  // the tail, a few lumps falling back
+  piece(g, k.mane2, U(E(46, 96, 11, 9), E(36, 108, 10, 9), E(30, 122, 9, 9), E(30, 136, 8, 8)));
+  piece(g, k.c, E(96, 104, 50, 28));
+  // the near legs
+  piece(g, k.c, U(C(84, 118, 86, 142, 10), C(86, 142, 80, 160, 10, 9)));
+  piece(g, hoof, E(80, 164, 10, 6), 0.5);
+  piece(g, k.c, U(C(132, 116, 156, 132, 10), C(156, 132, 150, 150, 9)));
+  piece(g, hoof, E(150, 155, 8, 6, 0.4), 0.5);
+  // the neck and the big round head
+  piece(
+    g,
+    k.c,
+    S([
+      [112, 104],
+      [120, 74],
+      [140, 46],
+      [162, 50],
+      [156, 82],
+      [140, 104]
+    ])
+  );
+  piece(
+    g,
+    k.c2,
+    S([
+      [144, 28],
+      [150, 10],
+      [160, 26]
+    ]),
+    0.6
+  );
+  piece(g, k.c, E(160, 50, 24, 21));
+  piece(g, k.c, E(180, 62, 14, 12), 0.6);
+  // the mane, lumps down the back of the neck, and a forelock
+  piece(g, k.mane, U(E(140, 32, 10, 9), E(132, 44, 10, 10), E(124, 58, 10, 10), E(118, 72, 9, 9), E(114, 86, 8, 8)));
+  piece(g, k.mane, E(156, 31, 9, 7, -0.4), 0.6);
+  // the saddle and its cloth
+  piece(
+    g,
+    k.saddle,
+    S([
+      [80, 80],
+      [96, 74],
+      [116, 78],
+      [118, 96],
+      [100, 110],
+      [82, 104]
+    ]),
+    0.7
+  );
+  line(g, '#E6B748', 3, [
+    [84, 104],
+    [100, 109],
+    [116, 98]
+  ]);
+  // the face: an eye, a pink cheek, a nostril, a smile; the bridle printed on
+  eye(g, 166, 46, 4.8);
+  cheek(g, 166, 60, 6, 4);
+  ink(g, '#B9A39A', E(186, 58, 2.4, 2));
+  smile(g, 180, 62, 5, '#8A3D4C', 1.8);
+  line(g, k.saddle, 2.4, [
+    [150, 54],
+    [172, 70],
+    [186, 70]
+  ]);
+}
+
 /** canvas sizes (drawing units), how tall each card stands in the world (Anna is 1.2) and what each frame is */
 export const ANIMALS2 = {
   schaap: {
@@ -1587,5 +1778,14 @@ export const ANIMALS2 = {
   flamingo: { w: 160, h: 250, draw: drawFlamingo, frames: 3, size: 1.15, does: ['one leg', 'head down', 'wings out'] },
   pauw: { w: 264, h: 220, draw: drawPauw, frames: 3, size: 1.2, does: ['closed', 'half open', 'fan'] },
   draakje: { w: 240, h: 180, draw: drawDraakje, frames: 4, size: 0.9, does: ['sit', 'smoke ring', 'flame', 'asleep'] },
+  zwaan: { w: 196, h: 172, draw: drawZwaan, frames: 3, size: 0.8, does: ['float', 'bow (two make a heart)', 'wings up'] },
+  molenpaard: {
+    w: 214,
+    h: 182,
+    draw: drawMolenpaard,
+    frames: 5,
+    size: 0.72,
+    does: ['cream', 'pink', 'mint', 'lilac', 'butter']
+  },
   vlieger: { w: 140, h: 240, draw: drawVlieger, frames: 3, size: 0.9, does: ['straight', 'left', 'right'] }
 };

@@ -24,9 +24,9 @@ import {
 import { way, ground } from './paths.js';
 import { shore, meadow, bouquet, flowerBed, pinwheel, fountain, bench, lantern, GROUND } from './props.js';
 import { castle, carousel } from './castle.js';
-import { peacock, dragon } from './critters2.js';
+import { peacock, dragon, swans } from './critters2.js';
 import { befriend } from './companion.js';
-import { musician } from './folk.js';
+import { musician, roseKeeper } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { kasteelLand, BACK } from './lands.js';
 import { roseHedge, pennant, goldBall } from './flora.js';
@@ -64,9 +64,12 @@ export default {
     // island's rim, the sand's outline, and the mountains stand on that rim, half on the gravel and half in the sea)
     const { SAND: RIM, bridge: BR } = kasteelLand();
 
-    // the castle's own look (Oscar: the islands felt alike): 'the royal garden', pale gravel underfoot and on it formal lawns in box hedges
-    const GRAVEL = paper('#e4dac6', { map: sandMap, bump: sandBump });
-    shore(S, [[RIM, H_GRASS, 0.87, GRAVEL]]);
+    // the castle's own look (Oscar: the islands felt alike): 'the royal garden'. Grass all over now, gravel only for the
+    // ways and the rounds (Oscar, 2026-12-02: "the entire castle area should be grass with paths and pool and the bushes
+    // of course. now its white area")
+    const GRAVEL = paper('#e4dac6', { map: sandMap, bump: sandBump }),
+      TURF = paper('#a2c87c', { map: grassMap, bump: grassBump });
+    shore(S, [[RIM, H_GRASS, 0.87, TURF]]);
     /* mountains all round the castle's island (Oscar: "add mountains around it. then players really need the flying unicorn to get there"):
        no bridge any more, and a ring of paper peaks on the rim, their feet overlapping, tall and snow-capped at the back
        and the sides, low rocky hills at the front so the garden shows over them. They are not ground to stand on: she can
@@ -190,25 +193,69 @@ export default {
     const roundRect = roundRectPts,
       ell = (cx, cz, rx, rz, n = 44) =>
         Array.from({ length: n }, (_, i) => [cx + Math.cos((i / n) * 6.283) * rx, cz + Math.sin((i / n) * 6.283) * rz]);
-    // the low rises, walked onto anywhere (she steps up to 0.34 by herself): at the far west where she lands, at the two
-    // back corners beside the castle, and at the south end of the long walk; nothing tall stands on the one in front
-    const RISES = {
-      landing: { pts: ell(-21.1, CZ, 1.7, 1.5), h: 0.25, mat: LAWN },
-      knoll: { pts: blob(XW, -3.0, 2.1, 1.5, 771, 40, 0.05), h: 0.2, mat: KNOLL },
-      terrace: { pts: roundRect(XE, 4.4, 3.6, 2.9, 0.9), h: 0.2, mat: GRAVEL },
-      mount: { pts: ell(AX, 7.5, 1.5, 1.15), h: 0.3, mat: LAWN }
-    };
-    shore(
-      S,
-      Object.values(RISES).map(r => [r.pts, r.h, r.h, r.mat])
-    );
+    // (no raised patches any more, Oscar 2026-12-02: "i also dont like the heightened circular patch with the two plant
+    // pots on top. at the west side there is also a heightened part with flowers dont do that": the landing, the dragon's
+    // knoll, the rose terrace and the lookout mount are all on the lawn now)
     for (const p of peaks) S.floor(null, p); // (first: where a mountain stands there is no ground)
-    for (const r of Object.values(RISES)) S.floor(r.h, r.pts);
     S.floor(H_GRASS, RIM);
-    const H_LAND = RISES.landing.h,
-      H_KNOLL = RISES.knoll.h,
-      H_TERR = RISES.terrace.h,
-      H_MOUNT = RISES.mount.h;
+    const H_LAND = H_GRASS,
+      H_KNOLL = H_GRASS,
+      H_TERR = H_GRASS;
+
+    // the mountains' foot all the way round the rim (Oscar, 2026-12-02: "not nice how the mountains at the bottom of the
+    // island are not covering the side of the island itself"): a low lilac slope from just inside the rim down into the
+    // sea, its top in little waves, so between two mountains there is more mountain, never the island's cut side
+    {
+      const n = RIM.length,
+        pos = [],
+        uv = [],
+        idx = [],
+        prof = [
+          [-0.3, 0.012],
+          [0.2, 0.16],
+          [0.65, -0.06],
+          [1.2, -0.62]
+        ];
+      let mx = 0,
+        mz = 0;
+      for (const [x, z] of RIM) {
+        mx += x / n;
+        mz += z / n;
+      }
+      for (let i = 0; i <= n; i++) {
+        const [x, z] = RIM[i % n],
+          [xa, za] = RIM[(i + n - 1) % n],
+          [xb, zb] = RIM[(i + 1) % n];
+        let nx = zb - za,
+          nz = xa - xb;
+        const l = Math.hypot(nx, nz) || 1;
+        nx /= l;
+        nz /= l;
+        if (nx * (x - mx) + nz * (z - mz) < 0) {
+          nx = -nx;
+          nz = -nz;
+        }
+        const bump = 0.05 + 0.12 * Math.pow(0.5 + 0.5 * Math.sin(i * 1.3) * Math.cos(i * 0.47), 2);
+        prof.forEach(([d, y], j) => {
+          pos.push(x + nx * d, y + (j === 1 ? bump : 0), z + nz * d);
+          uv.push(i / n, j / 3);
+        });
+      }
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < 3; j++) {
+          const p = i * 4 + j,
+            q = p + 4;
+          idx.push(p, q, p + 1, q, q + 1, p + 1);
+        }
+      const fg = new THREE.BufferGeometry();
+      fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      fg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      fg.setIndex(idx);
+      fg.computeVertexNormals();
+      const foot = new THREE.Mesh(fg, paper(SOFT[1], { side: THREE.DoubleSide, extra: { flatShading: true } }));
+      foot.receiveShadow = true;
+      root.add(foot);
+    }
 
     const laid = [];
     let layer = 0;
@@ -260,7 +307,7 @@ export default {
       1.0,
       740
     );
-    // up to the gate, and the long walk south to the lookout mount
+    // up to the gate, and the long walk south to a little round at its end
     walk(
       [
         [AX, CZ - 1.85],
@@ -274,7 +321,7 @@ export default {
       [
         [AX, CZ + 1.85],
         [AX, 5],
-        [AX, 6.45]
+        [AX, 6.6]
       ],
       1.1,
       733
@@ -318,6 +365,7 @@ export default {
     round(AX, CZ, 2.4, 1.97, 731); // the round court before the gate
     round(XW, CZ, 1.0, 0.85, 736); // the west crossing
     round(XE, CZ, 1.0, 0.85, 737); // the east crossing
+    round(AX, 7.35, 1.0, 0.8, 745); // the end of the long walk south
 
     // the canal: a stone rim, still water with lily pads
     const POND = roundRect(CANAL, CZ, 5.4, 1.5, 0.7);
@@ -378,7 +426,6 @@ export default {
     };
     pair(1.25, -1.9, 'two'); // either side of the way to the gate
     for (const x of [4.4, 6.0]) for (const z of [CZ - 0.95, CZ + 0.95]) pair(x, z, 'cone'); // cones lining the cross walk (out from the court: the herald's audience sits on its west rim)
-    pair(0.9, 6.95, 'ball', H_MOUNT); // two clipped balls at the back of the lookout mount (none in front: they stood before her)
     // the dragon's rock on its knoll in the north-west; the dragon asleep at its foot
     root.add(slab(blob(XW - 0.1, -3.1, 1.2, 0.8, 735, 20, 0.08), H_KNOLL + 0.34, 0.34, P('rock2'), P('rock')));
     S.solid({ x: XW - 0.1, z: -3.1, r: 0.95 });
@@ -388,7 +435,7 @@ export default {
       [AX, 7.85],
       [XE + 1.3, CZ]
     ])
-      S.coinAt(cx, cz); // coins: by the two beds, on the lookout mount, where the cross walk ends in the east
+      S.coinAt(cx, cz); // coins: by the two beds, on the round at the end of the long walk, where the cross walk ends in the east
     const live = {
       pauw: peacock(S, XW, 3.9),
       draakje: befriend(S, dragon(S, -6.7, -2.2), { speed: 2.2, hop: 1.3 }),
@@ -403,7 +450,11 @@ export default {
         from: [0.68, 1.2],
         loop: 3.8,
         guests: () => [live.pauw, live.draakje]
-      })
+      }),
+      // the rose keeper with her watering can on the court's north-east rim, the herald's partner across the gate's way
+      // (2026-12-02, Oscar: "another animal and person to interact with in the castle courtyard"); and two swans on the canal
+      rozen: roseKeeper(S, 2.6, -2.1),
+      zwanen: swans(S, CANAL - 2.5, CANAL + 2.5, CZ)
     };
     const benches = [],
       lamps = [],
@@ -481,6 +532,16 @@ export default {
                 { kind: 'rose', col: rose, big: 1.1 }
               ]);
       }
+      if (kind === 'rows')
+        // a long bed of roses in two straight rows (on the lawn the plain lawns in box were only an empty frame)
+        for (let a = 0; a < Math.round(w / 0.55); a++)
+          for (const b of [-1, 1])
+            spots.push([
+              cx - w / 2 + 0.3 + a * ((w - 0.6) / (Math.round(w / 0.55) - 1)),
+              y + 0.02,
+              cz + b * d * 0.22,
+              { kind: 'rose', col: rose, big: 1.0 }
+            ]);
       if (kind === 'ring')
         for (let k = 0; k < 10; k++) {
           const a = (k / 10) * 6.283;
@@ -499,8 +560,8 @@ export default {
     parterre(XE, 4.5, 2.0, 1.6, 'ring', '#d9706c', H_TERR);
     // (the red rose ring on its terrace in the south-east, low in front: the peacock's lawn is its partner. Nothing in its
     // middle: there she stands among the roses, and a clipped bush there hid her from the camera)
-    // the two long lawns in box either side of the canal garden, outside its cones
-    for (const s of [-1, 1]) parterre(CANAL, CZ + s * 3.45, 5.8, 1.4, 'plain');
+    // the two long rose beds in box either side of the canal garden, outside its cones: pink behind, red in front
+    for (const s of [-1, 1]) parterre(CANAL, CZ + s * 3.45, 5.8, 1.4, 'rows', s < 0 ? '#f4a6c4' : '#d9706c');
     // the landing: a ring of pink roses round the mount's rim, open to the east where the walk leaves it
     for (let k = 0; k < 14; k++) {
       const a = (k / 14) * 6.283;

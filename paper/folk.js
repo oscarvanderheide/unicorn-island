@@ -10,6 +10,7 @@
 // back { f, step, state } for the set to step and the tests to ask.
 import { THREE, paper, card, slab, facet } from './kit.js';
 import { PEOPLE, PROPS } from './people.js';
+import { PEOPLE2 } from './people2.js';
 import { STORY } from './story.js';
 import { BITS, WISH } from './potion.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
@@ -1868,6 +1869,57 @@ export function witch(S, x, z, house = null) {
         }
       } // the feathers in the pot, a boil of stars, and the unicorn has wings
       else if (t > (mode === 'ask' ? 2.8 : 1.6)) mode = null;
+    }
+  };
+}
+/** the castle's rose keeper by the roses at the gate (Oscar, 2026-12-02: "we could use another animal and person to interact
+ *  with in the castle courtyard"; not the village's gardener, asleep in his wheelbarrow: she is awake). A tap: she waters the roses, the drops fall from her can and the roses give off a
+ *  sparkle of petals. A tap while she waters: she puts the can down and waves. The first time, a coin. Between times she
+ *  looks at whoever comes near */
+export function roseKeeper(S, x, z) {
+  const { girl, sfx } = S,
+    f = make(S, 'tuinier', PEOPLE2.tuinier, x, z, 0.34);
+  let mode = null,
+    t = 0,
+    waters = 0,
+    waves = 0;
+  f.onTap = () => {
+    if (mode === 'water' && t > 0.5) {
+      mode = 'wave';
+      t = 0;
+      waves++;
+      f.hopV = 1.6;
+      sfx.giggle();
+      return;
+    }
+    if (mode) return;
+    mode = 'water';
+    t = 0;
+    waters++;
+    sfx.splash();
+  };
+  f.act = () => f.setFrame(mode === 'water' ? 1 : mode === 'wave' ? 2 : 0);
+  return {
+    f,
+    state: () => ({ frame: f.frame, mode, waters, waves }),
+    step({ dt }) {
+      if (!mode) {
+        if (near(f, girl, 2.6)) f.face = girl.x < f.x ? -1 : 1;
+        return;
+      }
+      const was = t;
+      t += dt;
+      if (mode === 'water') {
+        // drops from the rose of her can
+        if (Math.floor(t * 6) !== Math.floor(was * 6))
+          S.confetti(f.x + f.face * 0.48, f.y + 0.45, f.z + 0.05, ['#8fc3e0', '#cfeaf0'], 2, undefined, 0.5);
+        if (was < 1.3 && t >= 1.3) {
+          S.confetti(f.x + f.face * 0.7, f.y + 0.35, f.z, ['#f4a6c4', '#f8dde4', '#fff3c4'], 12, S.starGeo, 1.6);
+          sfx.chime();
+          S.coins.reward('rozen-water', f.x, f.y + 1.9, f.z);
+        }
+        if (t > 2.8) mode = null;
+      } else if (t > 1.6) mode = null;
     }
   };
 }

@@ -5,6 +5,19 @@ Map: `SETS=kasteel node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy
 -0.57). Coordinates below are the set's own, as in the code. Only the grounds: the hall, the stair, the puzzle rooms, the
 tower and the treasure room are sets of their own and not part of this.
 
+## Changed on 2026-12-02 (Oscar)
+
+- **Grass all over**, gravel only for the ways, the rounds and the canal's apron ("the entire castle area should be grass
+  with paths and pool and the bushes of course").
+- **No raised patches**: the landing, the dragon's knoll, the rose terrace and the lookout mount are on the lawn; the two
+  clipped balls of the lookout mount are gone, and the long walk south ends in a little round (with its coin).
+- **The mountains' foot**: a low lilac slope all round the rim, so the island's cut side never shows between the mountains.
+- **The two long lawns by the canal** are rose beds in box (pink behind, red in front): on the grass they were an empty frame.
+- **The carousel's horses** (`molenpaard` in `animals2.js`, five colours) instead of the blocks; she rides the one at the front.
+- **New**: the rose keeper with her watering can on the court's north-east rim, the herald's partner (`roseKeeper` in
+  `folk.js`, drawing `tuinier` in `people2.js`); two swans on the canal that meet in the middle and make a heart with their
+  necks (`swans` in `critters2.js`, drawing `zwaan`). Both are new figures: on the sheets for Oscar to look at.
+
 ## What is there now
 
 | What                                                                                                 | Where (set)                                                                                           | Hangs on it                                                                                                                                                                                                                                                                                                                        |
