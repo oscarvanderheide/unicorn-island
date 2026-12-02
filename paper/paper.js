@@ -5343,6 +5343,25 @@ const STORY_POINTS = [
           at: ['bos', 'witch'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
+      ],
+      // after the witch's try: she asked for the gull's feather and the owl's (2026-12-02)
+      [
+        'The gull: on the beach',
+        {
+          stage: 'baby',
+          gear: { ...T2, parrotOar: 'back', wingTry: true, feathers: ['papegaai'] },
+          at: ['strand', 'light'],
+          seen: ['ei', 'uitgekomen', 'eiland']
+        }
+      ],
+      [
+        'The owl: in the forest',
+        {
+          stage: 'baby',
+          gear: { ...T2, parrotOar: 'back', wingTry: true, feathers: ['papegaai', 'meeuw'] },
+          at: ['bos', 'owl'],
+          seen: ['ei', 'uitgekomen', 'eiland']
+        }
       ]
     ]
   ],

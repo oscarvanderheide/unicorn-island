@@ -732,6 +732,8 @@ export default {
         clearing: [CR[0] + 0.3, CR[1] + 1.4],
         crossing: [CR[0] + 0.3, CR[1] + 1.4],
         grot: [rx, mouthZ + 0.5],
+        // (on the grass right of the cave, below the owl's ledge: the story book's owl point; at the mouth the pine hides her)
+        owl: [rx + 1.9, mouthZ + 1.6],
         atelier: [ax, az + 2.3],
         orchard: [ox, oz],
         nook: [nx, nz],
