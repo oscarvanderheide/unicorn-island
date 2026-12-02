@@ -27,3 +27,8 @@ Down below (`set-diepzee.js`, a room seen from the side): the shelf slopes from 
 on the right. Sunlit turquoise at the top (fish, seaweed), twilight blue in the middle (the wreck on a ledge with the shy
 octopus, the jellyfish, the whale far back), the deep at the bottom (the coral that plays notes, the bubble vents, the
 anglerfish that follows the headlight).
+
+The reward: once the octopus has come out of the wreck, a little chest shows in its hole. The claw lifts it, and back at
+the jetty the walrus opens it: the mermaid tail (`gear.tail`). With it the open sea is hers to swim in (paper.js `seaAt`:
+her and her unicorn only, from any beach; never within a few steps of the castle's shore, which stays for
+flying). Out at sea the tail's fin flicks up behind her now and then.

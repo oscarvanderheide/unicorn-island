@@ -20,7 +20,7 @@
 //   the angler   in the deep it takes the headlight for a friend and swims along in front of it
 // Back up at the surface, pushing up (or a tap on the air above the water): home to the islet's jetty.
 import { THREE, paper, card, edgeMat, sunPts, circlePts } from './kit.js';
-import { makeSub, PORTS, NOSE, BELLY } from './sub.js';
+import { makeSub, PORTS, NOSE, BELLY, haul } from './sub.js';
 import { SEA } from './zee.js';
 
 const SURF = 22, // the water's surface
@@ -423,6 +423,24 @@ export default {
       const f = S.figure(n, spec);
       return { f, x, y: bedY(x) - 0.04, held: false, vy: 0, wave: 0, rot: 0, home: x };
     });
+    // the treasure chest, in the octopus's hole: it shows once the octopus has come out (it was sitting on it). The claw
+    // lifts it like a sea star; brought up, the walrus opens it on the jetty: the mermaid tail. Once she has the tail, no
+    // chest. It is one more thing the claw picks up, after the stars (stars[3])
+    const CHEST_Y = HOLE[1] - 0.42;
+    const chest = {
+      f: S.figure('kist-zee', SEA.chest),
+      x: HOLE[0],
+      y: CHEST_Y,
+      held: false,
+      vy: 0,
+      wave: 0,
+      rot: 0,
+      home: HOLE[0],
+      chest: true,
+      inHole: true
+    };
+    stars.push(chest);
+    const chestHere = () => !S.gear.tail && (!chest.inHole || octoS.mode === 'out');
     const school = [...Array(7)].map((_, i) => {
       const f = S.figure('visje' + i, i % 2 ? SEA.fishA : SEA.fishB);
       f.thing = false;
@@ -905,6 +923,7 @@ export default {
               mode = 'gone';
               claw.L = 0.55;
               claw.mode = 'up';
+              if (claw.got === chest) haul.chest = true;
               for (const s of stars) if (s.held) s.held = false;
               claw.got = null;
               const q = S.zus();
@@ -923,7 +942,10 @@ export default {
             const dx = goal.x - sx,
               dy = goal.y - sy,
               d = Math.hypot(dx, dy);
-            if (d < (g0 => (g0.then ? 0.4 : 0.25))(goal) || (Math.abs(dx) < 0.25 && Math.abs(vy) < 0.05 && dy < 0 && sy <= floorUnder(sx) + 0.33)) {
+            if (
+              d < (g0 => (g0.then ? 0.4 : 0.25))(goal) ||
+              (Math.abs(dx) < 0.25 && Math.abs(vy) < 0.05 && dy < 0 && sy <= floorUnder(sx) + 0.33)
+            ) {
               const g2 = goal;
               goal = null;
               if (g2.then) g2.then();
@@ -1000,6 +1022,8 @@ export default {
         s.x = s.home;
         s.y = bedY(s.x) - 0.04;
       }
+      chest.inHole = true;
+      chest.y = CHEST_Y;
       octoS.mode = 'in';
       octoS.hide = 0;
       girl.poseName = null;
@@ -1093,7 +1117,8 @@ export default {
           if (claw.mode === 'down') {
             Lv = 2.4;
             const [tx, ty] = clawTip();
-            if (ty - 0.42 <= bedY(tx) || claw.L > 9) {
+            const toChest = chestHere() && chest.inHole && Math.abs(tx - chest.x) < 0.45 && ty - 0.42 <= chest.y + 0.35;
+            if (toChest || ty - 0.42 <= bedY(tx) || claw.L > 9) {
               claw.mode = 'grab';
               claw.t = 0;
               sfx.click();
@@ -1108,11 +1133,17 @@ export default {
           } else if (claw.mode === 'grab') {
             if (claw.t > 0.35 && !claw.got) {
               const [tx, ty] = clawTip();
-              const s = stars.find(q => !q.held && Math.hypot(q.x - tx, q.y + 0.2 - (ty - 0.4)) < 0.6);
+              const s = stars.find(
+                q => !q.held && (!q.chest || chestHere()) && Math.hypot(q.x - tx, q.y + 0.2 - (ty - 0.4)) < 0.6
+              );
               if (s) {
                 s.held = true;
                 claw.got = s;
                 sfx.chime();
+                if (s.chest) {
+                  s.inHole = false;
+                  S.confetti(W(s.x), s.y + 0.6, oz + 0.5, ['#E6B748', '#fff3c4', '#BBA6EA'], 18, S.starGeo, 1.6);
+                }
               } else sfx.thud();
             }
             if (claw.t > 0.5) claw.mode = 'reel';
@@ -1168,7 +1199,7 @@ export default {
             s.y = ty - 0.62;
             s.rot = claw.th;
           } else {
-            const fy = bedY(s.x) - 0.04;
+            const fy = s.chest && s.inHole ? CHEST_Y : bedY(s.x) - 0.04;
             if (s.y > fy) {
               s.vy = Math.max(-0.9, s.vy - dt * 1.2);
               s.y = Math.max(fy, s.y + s.vy * dt);
@@ -1182,10 +1213,13 @@ export default {
           }
           s.wave = Math.max(0, s.wave - dt);
           s.f.x = W(s.x);
-          s.f.z = oz + 0.3;
+          s.f.z = s.chest && s.inHole ? oz - 0.05 : oz + 0.3;
           s.f.floatY = s.f.y = s.y;
           s.f.lean = s.rot;
-          s.f.setFrame(s.wave > 0 || s.held ? 1 : 0);
+          if (s.chest) {
+            s.f.g.visible = chestHere();
+            s.f.setFrame(0);
+          } else s.f.setFrame(s.wave > 0 || s.held ? 1 : 0);
         }
         // the pings: rings going out, and whatever they pass answers
         {
@@ -1410,6 +1444,7 @@ export default {
             clawL: claw.L,
             clawTh: claw.th,
             holding: claw.got ? stars.indexOf(claw.got) : -1,
+            chest: chestHere() ? (chest.held ? 'held' : chest.inHole ? 'hole' : 'out') : 'none',
             octo: octoS.mode,
             frights: octoS.frights,
             colour: octoS.ci,

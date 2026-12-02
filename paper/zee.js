@@ -405,35 +405,154 @@ const fishSpec = (body, stripe) => ({
   frames: 1,
   size: 0.3,
   does: ['swim'],
-  draw: pad(g => {
-    piece(
-      g,
-      stripe,
-      P([
-        [30, 38],
-        [6, 16],
-        [12, 38],
-        [6, 60]
-      ])
-    );
-    piece(g, body, E(66, 38, 42, 24));
-    ink(g, stripe, U(E(56, 38, 5, 22), E(80, 38, 4, 20)));
-    piece(
-      g,
-      stripe,
-      P([
-        [58, 16],
-        [74, 4],
-        [80, 18]
-      ]),
-      0.5
-    );
-    eye(g, 92, 33, 4.2);
-  }, 10, 9)
+  draw: pad(
+    g => {
+      piece(
+        g,
+        stripe,
+        P([
+          [30, 38],
+          [6, 16],
+          [12, 38],
+          [6, 60]
+        ])
+      );
+      piece(g, body, E(66, 38, 42, 24));
+      ink(g, stripe, U(E(56, 38, 5, 22), E(80, 38, 4, 20)));
+      piece(
+        g,
+        stripe,
+        P([
+          [58, 16],
+          [74, 4],
+          [80, 18]
+        ]),
+        0.5
+      );
+      eye(g, 92, 33, 4.2);
+    },
+    10,
+    9
+  )
 });
 
+/* ---------------- the treasure chest from the wreck: in it, the mermaid tail ----------------
+   0 shut, 1 open (the lid up, gold glinting inside and the tail's lilac fin peeking over the rim) */
+function drawChest(g, f) {
+  const wood = '#9A6A45',
+    dark = '#7A5236',
+    G = 112;
+  // the box
+  piece(
+    g,
+    wood,
+    P([
+      [22, 56],
+      [138, 56],
+      [134, G],
+      [26, G]
+    ])
+  );
+  if (f === 1) {
+    // the lid, tipped up and back; the inside dark, gold in it, and the fin
+    piece(
+      g,
+      dark,
+      S([
+        [26, 58],
+        [28, 18],
+        [80, 6],
+        [132, 18],
+        [134, 58]
+      ])
+    );
+    piece(
+      g,
+      '#5A3D2A',
+      P([
+        [30, 56],
+        [130, 56],
+        [128, 66],
+        [32, 66]
+      ]),
+      0.4
+    );
+    piece(g, GOLD, U(E(48, 56, 12, 7), E(110, 56, 12, 7), E(78, 54, 9, 6)), 0.6);
+    piece(
+      g,
+      '#BBA6EA',
+      S([
+        [72, 60],
+        [60, 30],
+        [72, 34],
+        [82, 22],
+        [92, 34],
+        [102, 30],
+        [90, 60]
+      ])
+    );
+    line(g, '#9d88d2', 2, [
+      [82, 54],
+      [82, 32]
+    ]);
+  } else {
+    // the lid, shut: a rounded top
+    piece(
+      g,
+      dark,
+      S([
+        [20, 60],
+        [22, 34],
+        [80, 22],
+        [138, 34],
+        [140, 60]
+      ])
+    );
+  }
+  // gold bands and the lock
+  ink(
+    g,
+    GOLD,
+    P([
+      [44, 56],
+      [54, 56],
+      [54, G],
+      [44, G]
+    ])
+  );
+  ink(
+    g,
+    GOLD,
+    P([
+      [106, 56],
+      [116, 56],
+      [116, G],
+      [106, G]
+    ])
+  );
+  piece(g, GOLD, U(E(80, 62, 10, 10)), 0.5);
+  ink(g, dark, E(80, 64, 3, 4));
+  ink(
+    g,
+    'rgba(255,255,255,.18)',
+    P([
+      [26, 70],
+      [134, 70],
+      [134, 74],
+      [26, 74]
+    ])
+  );
+}
+
 export const SEA = {
-  walrus: { w: 226, h: 204, draw: pad(drawWalrus, 4, 8), frames: 3, size: 1.25, does: ['sit', 'tip cap', 'flipper forward'] },
+  walrus: {
+    w: 226,
+    h: 204,
+    draw: pad(drawWalrus, 4, 8),
+    frames: 3,
+    size: 1.25,
+    does: ['sit', 'tip cap', 'flipper forward']
+  },
   octopus: {
     w: 244,
     h: 214,
@@ -449,5 +568,6 @@ export const SEA = {
   starGold: starSpec('#E6B748', '#FFF3C4'),
   starLilac: starSpec('#BBA6EA', '#EEE6FA'),
   fishA: fishSpec('#F2D86B', '#E2803E'),
-  fishB: fishSpec('#9ED9CF', '#5F86B0')
+  fishB: fishSpec('#9ED9CF', '#5F86B0'),
+  chest: { w: 160, h: 124, draw: pad(drawChest, 0, 2), frames: 2, size: 0.6, thing: true, does: ['shut', 'open'] }
 };

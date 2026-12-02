@@ -36,7 +36,7 @@ import { THINGS } from './things.js';
 import { ding } from './giant.js';
 import { piece, line, S as S2 } from './cut.js';
 import { umbrellaTree, pineTree } from './flowercards.js';
-import { SNORKEL } from './gear.js';
+import { SNORKEL, TAILFIN } from './gear.js';
 import { PROPS, PEOPLE } from './people.js';
 import { ANIMALS2 } from './animals2.js';
 import { ANIMALS } from './animals.js';
@@ -1333,8 +1333,8 @@ function loadWorld(name) {
   shot = shotFor(girl.x, girl.z);
   Object.assign(cam, shot);
   camCut = true;
-  girl.y = heightAt(girl.x, girl.z) ?? 0;
-  uni.y = heightAt(uni.x, uni.z) ?? 0;
+  girl.y = heightAt(girl.x, girl.z, girl) ?? 0;
+  uni.y = heightAt(uni.x, uni.z, uni) ?? 0;
   target = null;
   hold = null;
   world.ms = performance.now() - t0;
@@ -1632,6 +1632,33 @@ function stepSister(dt) {
   zus.view = 'front';
   zus.asleep = true;
 }
+/* her mermaid tail's fin, out at sea: it flicks up out of the water behind her now and then, a kick of her tail */
+const fin = makeFigure('staartvin', TAILFIN);
+fin.thing = true;
+fin.g.visible = false;
+let finT = 0;
+function stepFin(dt) {
+  const fl = gear.tail && girl.swimming && !playing ? floorAt(girl.x, girl.z, girl) : null;
+  fin.g.visible = !!(fl && fl.sea);
+  if (!fin.g.visible) {
+    finT = 0;
+    return;
+  }
+  const was = finT % 2.2;
+  finT += dt;
+  const ph = finT % 2.2,
+    up = ph < 0.9 ? Math.sin((ph / 0.9) * Math.PI) : 0,
+    back = -(girl.face || 1);
+  fin.x = girl.x + back * 0.62;
+  fin.z = girl.z - 0.04;
+  fin.floatY = fin.y = SEA_H - 0.6 + up * 0.7;
+  fin.face = girl.face || 1;
+  fin.setFrame(ph < 0.45 ? 0 : 1);
+  if (ph >= 0.75 && was < 0.75) {
+    sfx.splash();
+    confetti(fin.x, SEA_H + 0.05, fin.z + 0.1, ['#8fc3cc', '#f6efe2', '#7fbcc0'], 8, undefined, 1.8);
+  }
+}
 /* the mask and snorkel she wears while she swims: a card of its own on her face */
 const mask = makeFigure('snorkel', SNORKEL);
 mask.thing = true;
@@ -1639,8 +1666,8 @@ mask.g.visible = false;
 let bubble = 0;
 function stepMask(dt) {
   const diving = !!(playing && playing.mask); // (the dive under the pier: a toy that wants her mask on, set-duik.js)
-  mask.g.visible =
-    diving || (!!girl.swimming && !playing && girl.view !== 'back' && !(floorAt(girl.x, girl.z) || {}).open);
+  const fl = girl.swimming ? floorAt(girl.x, girl.z, girl) || {} : {};
+  mask.g.visible = diving || (!!girl.swimming && !playing && girl.view !== 'back' && !fl.open && !fl.sea); // (no mask out at sea either: her mermaid tail is how she swims there)
   if (!mask.g.visible) return; // (no mask in a bathing place: only where the snorkel is needed)
   girl.g.updateMatrixWorld(true);
   const top = girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).top);
@@ -2476,7 +2503,7 @@ function stepWater(dt) {
       for (let a = 0; a < 8; a++)
         if (heightAt(girl.x + Math.cos(a * 0.785) * r, girl.z + Math.sin(a * 0.785) * r) === null)
           n += r < 2 ? 2 : r < 3 ? 1.2 : 0.7;
-  const low = (heightAt(girl.x, girl.z) ?? 0) < -0.05; // only down on the sand, or on planks over the water: up on the grass the waves are out of earshot (Oscar's wish)
+  const low = (heightAt(girl.x, girl.z, girl) ?? 0) < -0.05; // only down on the sand, or on planks over the water: up on the grass the waves are out of earshot (Oscar's wish)
   wash.near = low ? Math.min(1, n / 9) : 0;
   wash.g.gain.setTargetAtTime(wash.near * 0.06, ac.currentTime, 0.8);
   wash.lp.frequency.setTargetAtTime(500 + wash.near * 500, ac.currentTime, 0.5);
@@ -3966,13 +3993,13 @@ const pathStat = { n: 0, ms: 0 };
 function clearWay(ax, az, bx, bz, me = girl) {
   const d = Math.hypot(bx - ax, bz - az),
     n = Math.max(1, Math.ceil(d / 0.12));
-  let h = heightAt(ax, az);
+  let h = heightAt(ax, az, me);
   if (h === null) return false;
   for (let i = 1; i <= n; i++) {
     const x = ax + ((bx - ax) * i) / n,
       z = az + ((bz - az) * i) / n;
     if (!free(x, z, h, me)) return false;
-    h = heightAt(x, z);
+    h = heightAt(x, z, me);
   }
   return true;
 }
@@ -3987,7 +4014,7 @@ function wayTo(gx, gz, me = girl) {
     R = Math.min(34, Math.ceil((Math.hypot(gx - x0, gz - z0) + 3) / step));
   const key = (i, j) => (i + 64) * 256 + j + 64,
     from = new Map([[key(0, 0), null]]),
-    hs = new Map([[key(0, 0), heightAt(x0, z0) ?? 0]]),
+    hs = new Map([[key(0, 0), heightAt(x0, z0, me) ?? 0]]),
     q = [[0, 0]];
   let best = [0, 0],
     bd = Math.hypot(gx - x0, gz - z0);
@@ -4014,12 +4041,12 @@ function wayTo(gx, gz, me = girl) {
       if (
         di &&
         dj &&
-        Math.abs((heightAt(x, z) ?? h) - h) > 0.01 &&
+        Math.abs((heightAt(x, z, me) ?? h) - h) > 0.01 &&
         !free(x - (di * step) / 2, z - (dj * step) / 2, h, me)
       )
         continue; // (a step across a corner onto another height: the middle of it too, or it jumped a gap she cannot cross)
       from.set(k, [i, j]);
-      hs.set(k, heightAt(x, z));
+      hs.set(k, heightAt(x, z, me));
       q.push([a, b]);
       const d = Math.hypot(gx - x, gz - z);
       if (d < bd) {
@@ -4154,7 +4181,7 @@ function stepDoors(dt) {
       doorArmed = false;
       girl.x = stand[0];
       girl.z = stand[1];
-      girl.y = heightAt(girl.x, girl.z) ?? 0;
+      girl.y = heightAt(girl.x, girl.z, girl) ?? 0;
       girl.dirX = -dir[0];
       girl.dirZ = -dir[1];
       girl.view = viewFor(girl);
@@ -4209,7 +4236,52 @@ function stepDoors(dt) {
 /* ---------------- where she can stand ---------------- */
 /** how high the floor is at a spot, or null where there is none. In each set the first floor that holds the spot counts (a
  *  floor of height null is a hole: the pond); where two sets overlap (a bridge's end under the next shore) the higher one */
-function floorAt(x, z) {
+/* ---------------- the open sea, for her mermaid tail (set-diepzee.js gives it; Oscar: "a mermaid tail that should allow us
+   to swim in the open sea") ----------------
+   With the tail the open sea is a floor too, at the waves' height, for her and her unicorn only (and the baby that follows
+   her; never for an animal on its beach, and never for the flying, landing, dropping and placing that ask about a spot
+   for nobody). The sea is where an island's sea rectangle reaches and no land is: its land outlines less a strip along their edges, where the
+   beach floors stop short of the outline, so she can swim right up to the sand and step out. A spot of sea belongs to the
+   island whose middle is nearest. Never in a room (a set in OUTSIDE), and not in the first world (its sets ask no sea) */
+const SEA_H = -0.58;
+// (round the castle's island the sea stays out of reach, this far from its shore: the castle is for flying to)
+const SEA_KEEP = { kasteel: 3.5 };
+const seaGoer = f => !!gear.tail && !!f && (f === girl || f === uni || !!f.follows);
+function seaAt(x, z) {
+  let near = null,
+    nd = 1e9;
+  for (const s of sets) {
+    const a = s.seaAsk;
+    if (!a || s.sunk || OUTSIDE.has(s.name) || x < a.x0 || x > a.x1 || z < a.z0 || z > a.z1) continue;
+    const d = Math.hypot(x - (s.box[0] + s.box[2]) / 2, z - (s.box[1] + s.box[3]) / 2);
+    if (d < nd) {
+      nd = d;
+      near = s;
+    }
+  }
+  if (!near) return null;
+  for (const s of sets) {
+    const keep = SEA_KEEP[s.name] || 0;
+    for (const p of s.seaAsk?.land || []) {
+      let b = p.seaBox;
+      if (!b) {
+        b = p.seaBox = [1e9, 1e9, -1e9, -1e9];
+        for (const [px, pz] of p) {
+          b[0] = Math.min(b[0], px);
+          b[1] = Math.min(b[1], pz);
+          b[2] = Math.max(b[2], px);
+          b[3] = Math.max(b[3], pz);
+        }
+      }
+      if (x < b[0] - keep || x > b[2] + keep || z < b[1] - keep || z > b[3] + keep) continue;
+      const inside = inPoly(p, x, z);
+      if (inside ? edgeDist(p, x, z) > 0.3 : keep && edgeDist(p, x, z) < keep) return null;
+    }
+  }
+  return { h: SEA_H, set: near, swim: true, open: false, wade: 0, sea: true };
+}
+/** the floor at (x, z): the highest that is there (`who`: the figure asking; only she and hers have the open sea) */
+function floorAt(x, z, who = null) {
   let best = null;
   for (const s of sets)
     if (!s.sunk && x > s.box[0] && x < s.box[2] && z > s.box[1] && z < s.box[3])
@@ -4226,14 +4298,15 @@ function floorAt(x, z) {
               best = { h: fh, set: s, swim: !!f.swim, open: !!f.open, wade: f.wade || 0 };
             break;
           }
+  if (!best && seaGoer(who)) best = seaAt(x, z);
   return best;
 }
-const heightAt = (x, z) => {
-  const f = floorAt(x, z);
+const heightAt = (x, z, who = null) => {
+  const f = floorAt(x, z, who);
   return f ? f.h : null;
 };
 function free(x, z, fromH, me = girl) {
-  const h = heightAt(x, z);
+  const h = heightAt(x, z, me);
   if (h === null || Math.abs(h - fromH) > 0.34) return false;
   for (const s of sets) {
     if (x < s.box[0] || x > s.box[2] || z < s.box[1] || z > s.box[3]) continue;
@@ -4257,7 +4330,7 @@ function move(f, dx, dz) {
   return ok;
 }
 function tryMove(f, dx, dz) {
-  const fromH = heightAt(f.x, f.z) ?? 0;
+  const fromH = heightAt(f.x, f.z, f) ?? 0;
   if (free(f.x + dx, f.z + dz, fromH, f)) {
     f.x += dx;
     f.z += dz;
@@ -4930,7 +5003,7 @@ let lastSpot = null,
   testPoint = null;
 function writeSave() {
   if (!STORY || !saving || quest.stage === 'dream') return;
-  if (!playing && !through && !flight.on && floorAt(girl.x, girl.z))
+  if (!playing && !through && !flight.on && floorAt(girl.x, girl.z, girl))
     lastSpot = [+girl.x.toFixed(2), +girl.z.toFixed(2)];
   store.set(
     slotKey(saveSlot),
@@ -4995,7 +5068,7 @@ function restoreSave(sv) {
     )
       shared.island.now();
   }
-  const at = sv.where && floorAt(sv.where[0], sv.where[1]);
+  const at = sv.where && floorAt(sv.where[0], sv.where[1], girl);
   if (at) {
     [girl.x, girl.z] = sv.where;
     standOn(at.set);
@@ -5912,13 +5985,13 @@ function frame(now) {
       }
   // never stuck: if she ever stands where she could not walk (a toy let her off inside a tree), she steps to the nearest spot where she can
   if (!playing && !flight.on) {
-    const h = heightAt(girl.x, girl.z);
+    const h = heightAt(girl.x, girl.z, girl);
     if (h === null || !free(girl.x, girl.z, h))
       search: for (let r = 0.2; r < 4; r += 0.2)
         for (let a = 0; a < 12; a++) {
           const x = girl.x + Math.cos(a * 0.5236) * r,
             z = girl.z + Math.sin(a * 0.5236) * r,
-            hh = heightAt(x, z);
+            hh = heightAt(x, z, girl);
           if (hh !== null && free(x, z, hh)) {
             girl.x = x;
             girl.z = z;
@@ -6004,6 +6077,7 @@ function frame(now) {
   }
 
   stepMask(dt);
+  stepFin(dt);
   stepHints(dt);
   stepSister(dt);
   stepEgg(dt);
@@ -6011,7 +6085,7 @@ function frame(now) {
   stepSeaLife(dt);
   // figures: smooth positions, poses that step like stop motion
   for (const f of figures) {
-    let ground = f.floatY ?? heightAt(f.x, f.z) ?? f.y;
+    let ground = f.floatY ?? heightAt(f.x, f.z, f) ?? f.y;
     if (f.floatY === undefined && !f.swimming && f.g.visible) {
       const k = f.foot;
       if (k && Math.abs(k[0] - f.x) < 0.03 && Math.abs(k[1] - f.z) < 0.03 && k[2] === ground) ground = k[3];
@@ -6022,7 +6096,7 @@ function frame(now) {
       }
     } // (on the card drawn there, not in it)
     if (f === girl || f === uni) {
-      const fl = floorAt(f.x, f.z),
+      const fl = floorAt(f.x, f.z, f),
         wet = !f.lift && !(f === uni && uni.away) && !!fl?.swim;
       f.swimY =
         (f.swimY || 0) + ((wet ? fl.wade || (f === girl ? 0.5 : 0.34) : 0) - (f.swimY || 0)) * Math.min(1, dt * 9);
@@ -6177,7 +6251,7 @@ function frame(now) {
   moon.position.y = lerp(22, 4.8, eve);
   for (const s of stars.children) s.position.y = lerp(28, 3.5 + (s.id % 5) * 0.7, eve);
   {
-    const here = floorAt(girl.x, girl.z);
+    const here = floorAt(girl.x, girl.z, girl);
     if (here && here.set !== set && !pinned) standOn(here.set);
   } // which set she stands on
   mama.keep = false;
@@ -6660,7 +6734,7 @@ window.__p = {
       girl: [girl.x, girl.z, girl.y],
       uni: [uni.x, uni.z],
       eve,
-      h: heightAt(girl.x, girl.z),
+      h: heightAt(girl.x, girl.z, girl),
       ...Object.assign({}, ...sets.map(q => (q.info ? q.info() : {})))
     };
   },
@@ -6678,6 +6752,35 @@ window.__p = {
     figures,
     camera,
     heightAt: (x, z) => heightAt(x, z),
+    /** (for tests) every spot she can walk or swim to from (x, z), in steps of `step`: how many on each set's dry
+     *  floors, and how many in the open sea */
+    reachFrom(x, z, step = 0.4, max = 400000) {
+      const key = (i, j) => i * 100003 + j,
+        seen = new Set([key(0, 0)]),
+        q = [[0, 0, heightAt(x, z, girl)]],
+        out = {};
+      for (let n = 0; n < q.length && n < max; n++) {
+        const [i, j, h] = q[n],
+          fl = floorAt(x + i * step, z + j * step, girl);
+        const k = fl ? fl.set.name + (fl.sea ? ':sea' : fl.swim ? ':water' : '') : '?';
+        out[k] = (out[k] || 0) + 1;
+        for (const [a, b] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1]
+        ]) {
+          const kk = key(i + a, j + b);
+          if (seen.has(kk)) continue;
+          const px = x + (i + a) * step,
+            pz = z + (j + b) * step;
+          if (!free(px, pz, h, girl)) continue;
+          seen.add(kk);
+          q.push([i + a, j + b, heightAt(px, pz, girl)]);
+        }
+      }
+      return out;
+    },
     topAt: (x, z) => topAt(x, z, heightAt(x, z) ?? 0)
   },
   /** what exists right now: to see that a set thrown away is really gone */

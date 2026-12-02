@@ -17,7 +17,9 @@ h2{margin:34px 0 0;text-align:center;font-size:17px;letter-spacing:.04em;color:#
 <div id="sheet"><div id="dieren"></div></div>
 <h2>op de telefoon</h2><div id="phone" class="row"></div>
 <script type="module">
-import { SEA as ANIMALS2 } from './zee.js';
+import { SEA } from './zee.js';
+import { TAIL, TAILFIN } from './gear.js';
+const ANIMALS2 = { ...SEA, staart: { ...TAIL, does: ['the tail'] }, staartvin: { ...TAILFIN, does: ['up', 'tipped'] } };
 import { FIGS, cutout, paperCanvas } from './figures.js';
 const grain = paperCanvas(512, 7);
 const bg = paperCanvas(512, 3, 1200, 1.3);

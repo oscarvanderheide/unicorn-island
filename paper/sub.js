@@ -38,6 +38,9 @@ export const PORTS = [
 export const DOOR = [0.18, 1.78, 0.27]; // the round door in the tower's side: [x, y, r]
 export const NOSE = [2.12, 0.62]; // where the headlight shines from
 export const BELLY = [0.15, -0.14]; // where the claw's cable hangs from (under the keel)
+/** what the submarine brings up from the deep, for the islet to hand out when it is home (the chest with the mermaid tail:
+ *  set-diepzee.js puts it here as it surfaces, set-duikboot.js opens it on the jetty) */
+export const haul = { chest: false };
 
 export function makeSub(S) {
   const g = new THREE.Group();
@@ -86,7 +89,17 @@ export function makeSub(S) {
       const a = -Math.PI / 2 + (i / 12) * Math.PI;
       k.push([1.25 + Math.cos(a) * 0.15, 0.0 + Math.sin(a) * 0.15]);
     }
-    put(card(k.map(([x, y]) => [x, Math.min(y, 0.1)]), 0.03, P('#D46C36'), edgeMat), 0, 0, 0.05);
+    put(
+      card(
+        k.map(([x, y]) => [x, Math.min(y, 0.1)]),
+        0.03,
+        P('#D46C36'),
+        edgeMat
+      ),
+      0,
+      0,
+      0.05
+    );
   }
   for (let x = -1.8; x <= 1.9; x += 0.3) {
     const m = new THREE.Mesh(new THREE.CircleGeometry(0.03, 8), P('#D9A43A'));

@@ -1,6 +1,6 @@
 // The submarine islet and the deep sea (Oscar, 2026-12-01). The boarding film beat by beat, the sinking at the waterline,
 // driving in the three bands, the ping, the claw on a sea star, the octopus, the whale's duet, the coral, and home again.
-//   SERVE=8839 PORT=9439 node cdp.mjs tests/t-paper-sub.mjs      ONLY=board|sea|home
+//   SERVE=8839 PORT=9439 node cdp.mjs tests/t-paper-sub.mjs      ONLY=board|sea|home|chest
 export default async function (t) {
   const port = process.env.SERVE || 8765,
     only = process.env.ONLY || '',
@@ -149,7 +149,10 @@ export default async function (t) {
     await t.ev(`__p.call('diepzee', 'up')`);
     await t.sleep(800);
     await shot('30-surface');
-    ok(await until(`__p.info().set === 'duikboot'`, 8), 'home to the islet: ' + JSON.stringify((await t.ev('__p.info()')).set));
+    ok(
+      await until(`__p.info().set === 'duikboot'`, 8),
+      'home to the islet: ' + JSON.stringify((await t.ev('__p.info()')).set)
+    );
     await t.sleep(900);
     await shot('31-up');
     await t.sleep(1800);
@@ -159,6 +162,42 @@ export default async function (t) {
     ok(await until(`!__p.toy('duikboot').playing`, 10), 'out on the jetty');
     await t.sleep(800);
     await shot('34-jetty');
+  }
+  if (only === 'chest') {
+    // the chest: the octopus comes out (three frights), the claw lifts the chest out of its hole, up, and on the jetty
+    // the walrus opens it: the mermaid tail
+    await open('diepzee');
+    await t.sleep(800);
+    ok((await d()).chest === 'none', 'no chest while the octopus sits on it');
+    for (let k = 0; k < 3; k++) {
+      await t.ev(`__p.call('diepzee', 'at', -2.6, 12.6)`);
+      await t.sleep(300);
+      await t.ev(`__p.call('diepzee', 'claw')`);
+      await until(`__p.toy('diepzee').claw === 'up'`, 6);
+      await until(`__p.toy('diepzee').octo !== 'in' || ${k} < 2`, 7);
+      await t.sleep(k < 2 ? 4600 : 200);
+    }
+    ok(await until(`__p.toy('diepzee').octo === 'out'`, 10), 'the octopus is out');
+    ok((await d()).chest === 'hole', 'and the chest shows in its hole');
+    await t.sleep(600);
+    await shot('40-chest-hole');
+    await t.ev(`__p.call('diepzee', 'star', 3)`);
+    ok(await until(`__p.toy('diepzee').claw === 'down'`, 8), 'the claw goes down for it');
+    await until(`__p.toy('diepzee').claw === 'up'`, 8);
+    ok((await d()).chest === 'held', 'the claw has the chest: ' + (await d()).chest);
+    await shot('41-chest-claw');
+    await t.ev(`__p.call('diepzee', 'at', -3, 20.6)`);
+    await t.sleep(2600);
+    await t.ev(`__p.call('diepzee', 'up')`);
+    ok(await until(`__p.info().set === 'duikboot'`, 10), 'home with it');
+    ok(await until(`__p.toy('duikboot').beat === 'chest'`, 14), 'the walrus sets it down on the jetty');
+    await t.sleep(1400);
+    await shot('42-chest-open');
+    await t.sleep(2600);
+    await shot('42b-gift');
+    ok(await until(`__p.gear().tail === true`, 8), 'the mermaid tail is hers');
+    await t.sleep(300);
+    await shot('43-tail');
   }
   const e = errs();
   ok(!e.length, 'no errors' + (e.length ? ': ' + e.join(' | ') : ''));

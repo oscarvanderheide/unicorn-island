@@ -605,6 +605,22 @@ needs to feel right and not rushed".
   the top, her baby comes down and leads her up again; the slide is glued inside its own group (it can step aside and is
   still a few draws: 191 near the cake, it was 671 unglued); `__p.screenOf(x, y, z)` for tests that tap the real screen.
 
+## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
+
+A bonus after flying: "an island where we can enter a submarine thats at a jetty in the water. when we enter we go down in
+some sort of 2d sideview"; the reward "a mermaid tail that should allow us to swim in the open sea".
+- **The islet** (`set-duikboot.js`, brief `islands/duikboot.md`): reached only by flying. A walrus captain, his hut, a
+  harbour light, a jetty with a round yellow paper submarine (`sub.js`). A tap on it: her sister comes, the walrus opens
+  the tower's door, in they go, down it goes.
+- **The deep sea** (`set-diepzee.js`, a room seen from the side): sunlit, twilight and deep bands; everyone at a porthole;
+  the ping, the claw on a swinging cable, sea stars, bubble vents, the shy octopus in the wreck (three frights and it
+  comes out), the whale's duet, the anglerfish, the singing coral. Its figures are on `zee.html`.
+- **The tail:** the octopus was sitting on a chest. The claw lifts it, the walrus opens it on the jetty, and the tail is
+  hers (`gear.tail`). Then the open sea is a floor for her and her unicorn (`seaAt` in paper.js; everyone else's
+  floors are as before). Kept off the castle's shore, so the castle stays for flying. Its fin flicks up behind her.
+- Still open: her sister does not swim along (she goes home when they leave the islet, as from every island); a far tap from the sea onto land walks only as far as the way-finder
+  reaches (a tap is rarely far).
+
 ## The island rises under the boat (Oscar, 2026-11-28)
 
 "how about this. it doesnt rise next to us but underneath us. and we get sort of blasted upwards and then we land on the

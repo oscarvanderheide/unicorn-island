@@ -15,8 +15,22 @@
 //   4 down         the propeller turns, bubbles boil up round it, it settles lower; the picture dips, and the deep sea
 //                  (set-diepzee.js) begins with the camera half above and half below the water
 // Home again (from the deep): the submarine bobs up out of the waves at its jetty, the door opens, and out they come.
-import { THREE, paper, slab, card, blob, ribbon, edgeMat, whiteEdge, sunPts, circlePts, inPoly, WATER_Y } from './kit.js';
-import { makeSub, DOOR } from './sub.js';
+import {
+  THREE,
+  paper,
+  slab,
+  card,
+  blob,
+  ribbon,
+  edgeMat,
+  whiteEdge,
+  sunPts,
+  circlePts,
+  inPoly,
+  WATER_Y
+} from './kit.js';
+import { makeSub, DOOR, haul } from './sub.js';
+import { gift, TAIL } from './gear.js';
 import { SEA } from './zee.js';
 import { come } from './sister.js';
 
@@ -502,7 +516,15 @@ export default {
     const sub = makeSub(S);
     sub.g.position.set(SX, SY, SZ);
     root.add(sub.g);
+    // (solid: with her mermaid tail she can swim up to it, and not through it)
+    for (let x = SX - 1.9; x <= SX + 1.75; x += 0.9) S.solid({ x, z: SZ - 0.25, r: 0.55 });
     const walrus = S.figure('walrus', SEA.walrus);
+    // the chest the claw brought up from the wreck (sub.js haul): the walrus carries it out and opens it on the jetty, and
+    // the mermaid tail in it flies up to her (gear.js gift)
+    const kist = S.figure('kist', SEA.chest);
+    kist.g.visible = false;
+    const giveTail = gift(S, 'zeemeerminstaart', TAIL);
+    const KIST = [J + 0.42, JEND - 1.15];
     const WX = J - 0.32,
       WZ = JEND - 0.3;
     walrus.x = ox + WX;
@@ -751,11 +773,29 @@ export default {
             off(uni, (t - 1.8) / 2.0, J - 0.25, JEND - 2.9);
             if (z()) off(z(), (t - 2.6) / 2.2, J + 0.3, JEND - 3.5);
             if (t > 2.2) walrus.face = 1;
+            if (haul.chest) {
+              // in his flippers as he comes out; set down on the planks beside him once he is there
+              kist.g.visible = true;
+              kist.setFrame(0);
+              if (t < 2.2) {
+                kist.x = walrus.x + 0.45 * (walrus.face || 1);
+                kist.z = walrus.z + 0.1;
+                kist.floatY = kist.y = (walrus.y || 0) + (walrus.lift || 0) + 0.35;
+              } else {
+                kist.x = ox + KIST[0];
+                kist.z = oz + KIST[1];
+                kist.floatY = kist.y = DECK;
+              }
+            }
             if (t > 5.2) {
               sub.open(Math.max(0, 1 - (t - 5.2) / 0.6));
               if (t - dt <= 5.2) sfx.clang();
             }
-            if (t > 6.0) {
+            if (t > 6.0 && haul.chest) {
+              // the chest: closer, and from higher up, so the planks show between them
+              setBeat('chest', { span: 7, tall: 5.4, ly: 0.1, rise: 0.45, riseTall: 0.55 });
+              film.look = W([J + 0.2, JEND - 1.5]);
+            } else if (t > 6.0) {
               mode = null;
               homes++;
               for (const f of [girl, uni, walrus, z()]) if (f) f.lift = 0;
@@ -770,6 +810,44 @@ export default {
               }
               S.stopPlay();
               S.save();
+            }
+          } else if (beat === 'chest') {
+            // the walrus turns to it, a flipper on the lid, and up it opens: gold, and a lilac fin. Then the tail is hers
+            walrus.face = 1;
+            walrus.setFrame(t > 0.3 && t < 1.2 ? 2 : 0);
+            girl.face = -1;
+            if (t > 0.9 && t - dt <= 0.9) {
+              kist.setFrame(1);
+              sfx.chime();
+              S.confetti(
+                kist.x,
+                DECK + 0.7,
+                kist.z + 0.1,
+                ['#E6B748', '#fff3c4', '#BBA6EA', '#9ED9CF'],
+                22,
+                S.starGeo,
+                2.2
+              );
+            }
+            if (t > 2.4) {
+              mode = null;
+              homes++;
+              for (const f of [girl, uni, walrus, z()]) if (f) f.lift = 0;
+              walrus.x = ox + WX;
+              walrus.z = oz + WZ;
+              uni.busy = false;
+              const q = z();
+              if (q) {
+                q.owner = ZUS;
+                q.ownerSet = 'duikboot';
+              }
+              S.stopPlay();
+              giveTail([kist.x, DECK + 0.45, kist.z], () => {
+                S.gear.tail = true;
+                haul.chest = false;
+                kist.g.visible = false;
+                S.save();
+              });
             }
           }
         }
@@ -815,7 +893,8 @@ export default {
       S.play(film);
       S.fadeIn(0.9);
     };
-    S.door('diepzee', [40, 40, 41, 41], [J, JEND - 1.4], [0, 1], false, arriveHome);
+    // (its zone far off, beyond every sea she can swim in: only the deep sea's door brings her here)
+    S.door('diepzee', [400, 400, 401, 401], [J, JEND - 1.4], [0, 1], false, arriveHome);
 
     return {
       start: [2.6, 1.9],

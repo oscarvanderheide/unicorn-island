@@ -5,7 +5,7 @@
 // A tool is given in a moment of its own (give): it flies up from where it was, she holds it over her head, stars.
 // The cards are drawn here; the stage wears the mask on her (paper.js), the sets say where each tool is found and used.
 import { THREE, paper } from './kit.js';
-import { P, C, piece, ink, line } from './cut.js';
+import { P, C, E, S, piece, ink, line } from './cut.js';
 import { FIGS } from './figures.js';
 import { bubbleOver } from './bubble.js';
 
@@ -88,6 +88,134 @@ export const FLIPPERS = {
         [x, 66]
       ]);
     }
+  }
+};
+/** The mermaid tail (set-diepzee.js: in the chest the claw lifts out of the wreck; the walrus opens it on the jetty).
+ *  With it the open sea is hers to swim in, and her unicorn's (paper.js: seaAt). Mint, scales printed on, a lilac fin */
+export const TAIL = {
+  w: 130,
+  h: 200,
+  frames: 1,
+  size: 0.95,
+  thing: true,
+  draw(g) {
+    piece(
+      g,
+      '#7fc8bf',
+      S([
+        [36, 14],
+        [94, 14],
+        [98, 60],
+        [86, 108],
+        [74, 142],
+        [60, 150],
+        [52, 138],
+        [44, 100],
+        [32, 56]
+      ])
+    );
+    // the scales: little arcs printed in rows
+    for (let r = 0; r < 6; r++)
+      for (let i = 0; i < 4 - (r > 3 ? 1 : 0); i++) {
+        const x = 46 + i * 13 + (r % 2) * 6 + r * 2.2,
+          y = 34 + r * 18;
+        ink(g, '#a6ddd4', E(x, y, 5.5, 4));
+        ink(g, '#7fc8bf', E(x, y - 2.5, 5.5, 3.5));
+      }
+    // the waistband: a row of golden shells
+    piece(
+      g,
+      '#E6B748',
+      P([
+        [34, 12],
+        [96, 12],
+        [96, 22],
+        [34, 22]
+      ]),
+      0.6
+    );
+    for (let i = 0; i < 4; i++) ink(g, '#CF9C35', E(44 + i * 14, 17, 3, 3));
+    // the fin, two lobes
+    piece(
+      g,
+      '#BBA6EA',
+      S([
+        [66, 138],
+        [100, 156],
+        [114, 186],
+        [86, 178],
+        [64, 160]
+      ])
+    );
+    piece(
+      g,
+      '#BBA6EA',
+      S([
+        [60, 138],
+        [58, 162],
+        [36, 186],
+        [20, 176],
+        [42, 150]
+      ])
+    );
+    line(g, '#9d88d2', 2, [
+      [70, 152],
+      [96, 172]
+    ]);
+    line(g, '#9d88d2', 2, [
+      [56, 152],
+      [36, 174]
+    ]);
+  }
+};
+/** The tail's fin as it flicks up out of the water behind her while she swims in the sea (paper.js). Frame 0 up and
+ *  spread, frame 1 tipped over */
+export const TAILFIN = {
+  w: 160,
+  h: 150,
+  frames: 2,
+  size: 0.8,
+  thing: true,
+  draw(g, f) {
+    g.save();
+    g.translate(2, 12);
+    if (f === 1) {
+      g.translate(65, 104);
+      g.rotate(0.45);
+      g.translate(-65, -104);
+    }
+    piece(g, '#7fc8bf', C(65, 108, 65, 70, 13, 9));
+    piece(
+      g,
+      '#BBA6EA',
+      S([
+        [68, 72],
+        [96, 52],
+        [112, 22],
+        [86, 30],
+        [66, 54]
+      ])
+    );
+    piece(
+      g,
+      '#BBA6EA',
+      S([
+        [62, 72],
+        [34, 52],
+        [18, 22],
+        [44, 30],
+        [64, 54]
+      ])
+    );
+    line(g, '#9d88d2', 2, [
+      [70, 62],
+      [94, 38]
+    ]);
+    line(g, '#9d88d2', 2, [
+      [60, 62],
+      [36, 38]
+    ]);
+    g.restore();
   }
 };
 /** The moment a tool becomes hers. Made while the set is built (a card cannot be made later): gift(S, name, spec) gives
