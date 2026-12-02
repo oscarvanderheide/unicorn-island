@@ -620,6 +620,7 @@ export default {
       sink: 0.09,
       solid: 0.5,
       loop: 4.6,
+      rim: [hx - 0.4, hz + 0.2, 2.5, 1.8], // (the harpist's own lawn, CLEARINGS above: they sit round its rim)
       guests: () => [live.egel, live.eekhoorn, live.eekhoorn2, live.eekhoorn3, live.hert, live.zwijn]
     }); // she sits and listens, and all the forest's animals come and sit round the harp (not the owl on her ledge)   // (folk.js)
     const thePicnic = picnic(S, gx - 0.1, H_GRASS + 0.02, gz + 0.1, [live.egel, live.eekhoorn]);

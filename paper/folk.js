@@ -594,6 +594,53 @@ function arc(mx, mz, R, sizes, ok) {
   return { me, seats: out };
 }
 
+/** seats all round the rim of a round patch of lawn (centre cx, cz, half its width rx, half its depth rz, in the world's
+ *  measure): her own in front, then the others to her left and right in turn, as wide as each one is, round to the back,
+ *  where a gap is left behind the musician (there they would hide). Closer together when they do not all fit. Oscar, at the
+ *  harpist: "we sit down but not on the patch he's on but outside it. make us and the animals form like a circle on the
+ *  outer rim of the patch" */
+function rimArc(cx, cz, rx, rz, sizes, ok, gap = 1.3) {
+  const K = 0.78, // (on the lawn, a little in from its edge)
+    N = 360,
+    len = [0];
+  // the length along the rim from the front (a = 0, towards the camera) to the back (a = pi), on either side
+  for (let i = 1; i <= N; i++) {
+    const a0 = (Math.PI * (i - 1)) / N,
+      a1 = (Math.PI * i) / N;
+    len.push(len[i - 1] + Math.hypot((Math.sin(a1) - Math.sin(a0)) * rx * K, (Math.cos(a1) - Math.cos(a0)) * rz * K));
+  }
+  const half = len[N] - gap / 2,
+    at = (sAlong, k = K) => {
+      const d = Math.abs(sAlong);
+      let i = 1;
+      while (i < N && len[i] < d) i++;
+      const a = ((i - 1 + (d - len[i - 1]) / (len[i] - len[i - 1] || 1)) * Math.PI) / N,
+        side = sAlong < 0 ? -1 : 1;
+      return [cx + side * Math.sin(a) * rx * k, cz + Math.cos(a) * rz * k];
+    };
+  const pad = 0.14,
+    need = 0.84 + sizes.reduce((n, w) => n + w + 2 * pad, 0),
+    f = Math.min(1, (2 * half) / need);
+  const place = sAlong => {
+    for (const k of [K, K - 0.1, K + 0.1, K - 0.2]) {
+      const p = at(sAlong, k);
+      if (ok(...p)) return p;
+    }
+    return at(sAlong);
+  };
+  const me = place(0);
+  let cur = [-0.42 * f, 0.42 * f];
+  const seats = sizes.map((w, i) => {
+    const side = i % 2,
+      h = (w * 0.5 + pad) * f,
+      sAlong = side ? cur[1] + h : cur[0] - h;
+    if (side) cur[1] = sAlong + h;
+    else cur[0] = sAlong - h;
+    return place(Math.max(-half, Math.min(half, sAlong)));
+  });
+  return { me, seats };
+}
+
 /** A musician (the guitar on the beach, the harp in the forest, the flute on the meadow, the herald at the castle). Silent
  *  until tapped; a tap and she walks over and sits down in front to listen, and the music goes on and on (a run every
  *  `loop` seconds) until she moves: the stick, a key, a touch anywhere, ✕ (Oscar: "all the musicians should just play
@@ -647,21 +694,20 @@ export function musician(S, name, spec, note, x, z, o) {
       .map(c => audience(S, c));
     // the small ones nearest her in the middle, the big ones (the deer, the sheep) at the ends; the ring as wide as they need
     const who = guests.flatMap(a => a.figs.map((q, j) => ({ a, j, w: q.W || 0.8 }))).sort((p, q) => p.w - q.w);
-    const R = o.ring || Math.min(3.0, Math.max(1.9, (who.reduce((n, q) => n + q.w + 0.28, 0) + 0.84) / 3.3)),
-      { me, seats } = arc(
-        f.x,
-        f.z,
-        R,
-        who.map(q => q.w),
-        ok
-      );
+    // (on a patch of lawn of the musician's own, `o.rim`: all round its rim, her unicorn too, the biggest, nearest the back)
+    const u = S.uni,
+      uniToo = !!o.rim && u && !u.away,
+      R = o.ring || Math.min(3.0, Math.max(1.9, (who.reduce((n, q) => n + q.w + 0.28, 0) + 0.84) / 3.3)),
+      sizes = who.map(q => q.w).concat(uniToo ? [u.W || 1.2] : []),
+      { me, seats } = o.rim ? rimArc(...S.at([o.rim[0], o.rim[1]]), o.rim[2], o.rim[3], sizes, ok) : arc(f.x, f.z, R, sizes, ok);
     seat = me;
     for (const a of guests) a.seats = [];
     who.forEach((q, i) => {
       q.a.seats[q.j] = seats[i];
     });
+    uniSeat = uniToo ? seats[who.length] : null;
+    if (o.rim) return;
     // her own unicorn: it is big, so it stands at the back, beside and behind the musician, where it hides nobody
-    uniSeat = null;
     const near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1.1;
     search: for (const r of [1.5, 2.0, 2.6])
       for (const a of [2.3, -2.3, 2.7, -2.7, 1.95, -1.95]) {
