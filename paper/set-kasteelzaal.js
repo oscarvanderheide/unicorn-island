@@ -189,27 +189,6 @@ export default {
       1.4,
       -D / 2 - 0.6
     ); // (behind the door: the warm gold of the treasure room)
-    // (heaps of gold as in the treasure room: stepped layers of gold card)
-    const heapGold = new THREE.MeshStandardMaterial({ color: '#f2c65c', emissive: '#c98f1e', emissiveIntensity: 0.5 });
-    for (const [x, y, r, hi] of [
-      [-0.35, 0.25, 0.35, 0],
-      [0.3, 0.18, 0.28, 1],
-      [0, 0.1, 0.45, 2]
-    ])
-      for (let k = 0; k < 3; k++) {
-        const f = 1 - k * 0.3,
-          h = r * 0.9;
-        const layer = slab(
-          blob(x, -D / 2 - 0.45, r * f, r * 0.6 * f, 1180 + hi * 10 + k, 22, 0.1),
-          y - r * 0.25 + ((k + 1) * h) / 3,
-          h / 3,
-          heapGold,
-          heapGold
-        );
-        // (not ground to stand on: it lies out of her reach, behind the door)
-        delete layer.userData.slab;
-        root.add(layer);
-      }
     const leaves = [-1, 1].map(s => {
       const g = new THREE.Group();
       g.position.set(s * 0.7, 0, -D / 2 + 0.1);

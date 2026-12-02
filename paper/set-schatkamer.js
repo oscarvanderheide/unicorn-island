@@ -20,6 +20,20 @@ import { drawWearIcon } from './kids.js';
 const W = 6.6,
   D = 3.8,
   H = 3.2;
+/** how far down a cut-out canvas its card reaches (0 top, 1 bottom), and how far out from its middle (0 to 1 of half its width) */
+const reach = cv => {
+  const { width: w, height: h } = cv,
+    a = cv.getContext('2d').getImageData(0, 0, w, h).data;
+  let bot = 0,
+    side = 0;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      if (a[(y * w + x) * 4 + 3] > 127) {
+        bot = y + 1;
+        side = Math.max(side, Math.abs(x + 0.5 - w / 2) / (w / 2));
+      }
+  return { bot: bot / h, side };
+};
 const GOLD = '#e3b04b',
   GOLD2 = '#c9a46a',
   COIN = '#f2c65c';
@@ -122,9 +136,10 @@ export default {
     });
 
     /* ---------------- paper coins: the coin card she collects everywhere, as a flat texture ---------------- */
-    const coinTex = new THREE.CanvasTexture(
-      cutout(THINGS.munt.w, THINGS.munt.h, c => THINGS.munt.draw(c, 0), PAPER, 1)
-    );
+    const coinCv = cutout(THINGS.munt.w, THINGS.munt.h, c => THINGS.munt.draw(c, 0), PAPER, 1),
+      coinTex = new THREE.CanvasTexture(coinCv),
+      // (from the coin's middle to the bottom of its card, at scale 1: where it touches what it stands on)
+      COIN_LOW = (reach(coinCv).bot - 0.5) * 0.24;
     coinTex.colorSpace = THREE.SRGBColorSpace;
     const coinMat = new THREE.MeshStandardMaterial({
         map: coinTex,
@@ -146,8 +161,8 @@ export default {
 
     /* ---------------- the gold heaps: stepped layers of gold card, paper coins stuck all over ---------------- */
     const heaps = [
-      [-2.6, -1.25, 0.9, 0.55],
-      [0.6, -1.35, 0.62, 0.4]
+      [-2.4, -1.2, 0.75, 0.5],
+      [0.75, -1.35, 0.6, 0.4]
     ].map(([x, z, r, h], hi) => {
       const g = new THREE.Group();
       g.position.set(x, 0, z);
@@ -162,24 +177,29 @@ export default {
         m.castShadow = true;
         body.add(m);
       }
-      for (let i = 0; i < 16; i++) {
-        const k = i % L,
-          f = 1 - k * 0.23,
-          a = i * 2.39 + hi,
-          rr = r * f * 0.82,
-          c = coinCard(0.8 + (i % 3) * 0.15);
-        c.position.set(Math.cos(a) * rr, ((k + 1) * h) / L + 0.06, Math.sin(a) * rr * 0.7);
-        c.rotation.set(-0.5 - (i % 2) * 0.4, a * 0.3, ((i % 5) - 2) * 0.25);
-        body.add(c);
+      // (the coins: a row along the front of each step, leaning back on the step above and all facing out, one on top;
+      // they stay round when the heap sinks, and move down with it)
+      const coins = [];
+      const stand = (cx, top, cz, sc, tilt) => {
+        const c = coinCard(sc);
+        c.rotation.set(-0.22, 0, tilt);
+        c.position.set(cx, 0, cz);
+        c.userData.y0 = top + COIN_LOW * sc * Math.cos(0.22);
+        g.add(c);
+        coins.push(c);
+      };
+      for (let k = 0; k < L - 1; k++) {
+        const n = L - 1 - k,
+          rr = r * (1 - k * 0.23 - 0.115),
+          gap = 0.3 / rr;
+        for (let j = 0; j < n; j++) {
+          const a = Math.PI / 2 + (j - (n - 1) / 2) * gap;
+          stand(Math.cos(a) * rr, ((k + 1) * h) / L, Math.sin(a) * rr * 0.7, 0.8, (((j + k + hi) % 3) - 1) * 0.12);
+        }
       }
-      for (let i = 0; i < 3; i++) {
-        const c = coinCard(1.1);
-        c.position.set((i - 1) * r * 0.45, h + 0.1 + (i === 1 ? 0.06 : 0), (i % 2) * 0.05);
-        c.rotation.z = (i - 1) * 0.3;
-        body.add(c);
-      } // (a few standing up on top)
+      stand(0, h, 0, 1.05, 0);
       S.solid({ x, z, r: r * 0.8 });
-      return { g, body, x, z, r, h, wob: 0, hi };
+      return { g, body, coins, x, z, r, h, wob: 0, hi };
     });
     const rolling = [];
     const slide = q => {
@@ -189,13 +209,16 @@ export default {
         const c = coinCard();
         c.userData.live = true;
         root.add(c);
-        const a = Math.PI * (0.3 + Math.random() * 0.4);
+        const a = Math.PI * (0.3 + Math.random() * 0.4),
+          sx = Math.random() < 0.5 ? -1 : 1;
+        // (its face side on to the way it rolls)
+        c.rotation.y = Math.atan2(Math.cos(a) * 1.4 * sx, Math.sin(a) * 1.2) + Math.PI / 2;
         rolling.push({
           c,
           x: q.x,
           y: q.h * 0.8,
           z: q.z,
-          vx: Math.cos(a) * 1.4 * (Math.random() < 0.5 ? -1 : 1),
+          vx: Math.cos(a) * 1.4 * sx,
           vz: Math.sin(a) * 1.2,
           vy: 1.2,
           t: 0
@@ -220,9 +243,9 @@ export default {
 
     /* ---------------- the chests: cut card, three along the walls ---------------- */
     const CHESTS = [
-      [-3.0, 0.3, 0.9],
-      [-1.2, -1.45, 0],
-      [3.05, 0.5, -0.9]
+      [-2.6, 0.35, 0.9],
+      [-1.1, -1.3, 0],
+      [2.6, 0.5, -0.9]
     ]; // [x, z, turned]
     const WOOD = '#b9744c',
       WOOD2 = '#8f5639';
@@ -358,7 +381,7 @@ export default {
     });
 
     /* ---------------- the crown on its cushion, on a little pillar in the middle of the back ---------------- */
-    const CX = -0.4,
+    const CX = -0.3,
       CZ = -1.35;
     {
       // (folded card: a six-sided pillar, a cushion with bevelled edges)
@@ -422,17 +445,20 @@ export default {
       }
     }
     S.solid({ x: CX, z: CZ, r: 0.32 });
-    const crown = new THREE.Group();
+    const CROWN_Y = 0.9,
+      crown = new THREE.Group();
     crown.userData.live = true;
     root.add(crown);
     {
-      const t = new THREE.CanvasTexture(cutout(120, 120, c => drawWearIcon(c, 'kroon'), PAPER, 2));
+      const cv = cutout(120, 120, c => drawWearIcon(c, 'kroon'), PAPER, 2),
+        t = new THREE.CanvasTexture(cv);
       t.colorSpace = THREE.SRGBColorSpace;
       const m = new THREE.Mesh(
         new THREE.PlaneGeometry(0.62, 0.62),
         new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, roughness: 0.9, side: THREE.DoubleSide })
       );
-      m.position.y = 0.02;
+      // (the crown group stands at the cushion's top, 0.875: the card's lowest edge just on it)
+      m.position.y = 0.875 + 0.005 - CROWN_Y - (0.31 - reach(cv).bot * 0.62);
       m.castShadow = true;
       crown.add(m);
     }
@@ -529,7 +555,9 @@ export default {
         for (const q of heaps) {
           q.wob = Math.max(0, q.wob - dt * 1.6);
           q.g.rotation.z = Math.sin(q.wob * 22) * q.wob * 0.05;
-          q.g.scale.y = (1 - takenOf(q.hi) * 0.1) * (1 - Math.sin(q.wob * Math.PI) * 0.06);
+          const sy = (1 - takenOf(q.hi) * 0.1) * (1 - Math.sin(q.wob * Math.PI) * 0.06);
+          q.body.scale.y = sy;
+          for (const c of q.coins) c.position.y = c.userData.y0 * sy;
         }
         for (let i = rolling.length - 1; i >= 0; i--) {
           const r = rolling[i];
@@ -537,14 +565,26 @@ export default {
           r.vy -= 9 * dt;
           r.x += r.vx * dt;
           r.z += r.vz * dt;
-          r.y = Math.max(0.02, r.y + r.vy * dt);
-          if (r.y <= 0.02) {
-            r.vx *= 0.9;
-            r.vz *= 0.9;
+          // (on its edge on the floor: its lowest point touches it, never lower; it slows as it rolls, and the walls stop it)
+          const low = COIN_LOW;
+          r.y = Math.max(low, r.y + r.vy * dt);
+          if (r.y <= low) {
+            if (r.vy < 0) {
+              r.vx *= 0.9;
+              r.vz *= 0.9;
+            }
             r.vy = Math.abs(r.vy) > 1 ? -r.vy * 0.3 : 0;
+            const f = Math.max(0, 1 - dt * 1.8);
+            r.vx *= f;
+            r.vz *= f;
           }
+          if (Math.abs(r.x) > W / 2 - 0.15) {
+            r.x = Math.sign(r.x) * (W / 2 - 0.15);
+            r.vx = 0;
+          }
+          r.z = Math.min(r.z, D / 2 - 0.15);
           r.c.position.set(r.x, r.y, r.z);
-          r.c.rotation.x += dt * 9;
+          r.c.rotation.z -= (Math.hypot(r.vx, r.vz) / low) * dt + dt * 3 * (r.y > low ? 1 : 0);
           if (r.t > 1.6) {
             r.c.scale.setScalar(Math.max(0.01, 1 - (r.t - 1.6) * 3));
             if (r.t > 1.95) {
@@ -560,14 +600,14 @@ export default {
             q.opening = Math.max(0, q.opening - dt * 1.4);
             q.open = Math.min(1, q.open + dt * 4);
           }
-          q.lid.rotation.x = -q.open * 1.9 + (q.opening > 0 ? Math.sin(q.opening * 30) * 0.06 : 0);
+          q.lid.rotation.x = -q.open * 1.75 + (q.opening > 0 ? Math.sin(q.opening * 30) * 0.06 : 0);
         }
         // the crown: up from its cushion onto her head, a twirl, and back
         if (crownT >= 0) {
           crownT += dt;
           const h = S.head(),
             [ox, oz] = S.at([0, 0]),
-            home = new THREE.Vector3(CX, 0.9, CZ),
+            home = new THREE.Vector3(CX, CROWN_Y, CZ),
             on = new THREE.Vector3(h.x - ox, h.y - 0.2, h.z - oz + 0.03);
           // on her head it is part of her drawing (the shop's crown), while she twirls; then the card again, back to the cushion
           const wearing = crownT > 0.8 && crownT < 3.4;
@@ -595,7 +635,7 @@ export default {
           }
           if (crownT > 4.2) crownT = -1;
         } else {
-          crown.position.set(CX, 0.9, CZ);
+          crown.position.set(CX, CROWN_Y, CZ);
           crown.rotation.y = Math.sin(time * 0.8) * 0.35;
           crown.visible = true;
           if (worn) {
@@ -624,11 +664,11 @@ export default {
       },
       shots: [roomShot('schatkamer', 8.8, 6.4)],
       spots: {
-        kist0: [-3.0, 0.4, 0.3],
-        kist1: [-1.2, 0.4, -1.45],
-        kist2: [3.05, 0.4, 0.5],
+        kist0: [-2.6, 0.4, 0.35],
+        kist1: [-1.1, 0.4, -1.3],
+        kist2: [2.6, 0.4, 0.5],
         kroon: [CX, 0.95, CZ],
-        goudberg: [-2.6, 0.4, -1.25],
+        goudberg: [-2.4, 0.4, -1.2],
         stair: [2.1, 1.0, -D / 2 + 0.1]
       },
       places: { start: [0, D / 2 - 0.95], stair: [2.1, -D / 2 + 1.1], crown: [cpx, cpz] }
