@@ -463,9 +463,11 @@ export default {
     );
     // a round braided rug, rings of rose, cream and mustard, under the hanging chair: a cosy corner (Oscar, 2026-11-30: it lay
     // in a weird spot, in the middle against the hatch). Its own place, not the chair's: when the chair moved away from the
-    // wall the rug went with it, over the hatch (Oscar, 2026-12-02: "now the rug is floating over the ladder hole"). Its
-    // right edge stays 0.15 short of the hatch, its left edge clear of the post at the wall
-    const RUG = [-1.45, HZ + 0.3];
+    // wall the rug went with it, over the hatch (Oscar, 2026-12-02: "now the rug is floating over the ladder hole"); then
+    // "the rug should be centered below the hammock. but make sure its not overlapping with other shit". So it lies right
+    // under the chair's rope, as far back as the chair hangs: there its round front edge passes the hatch's back corner
+    // with 0.2 to spare, its left end stays 0.3 from the post at the wall, and the telescope stands well behind it
+    const RUG = [HX, HZ];
     ['#c9605c', '#f3e3c4', '#e0a14e', '#f3e3c4', '#d9706c', '#f6ead4'].forEach((c, i) => {
       const k = 1 - i * 0.16;
       root.add(
