@@ -525,29 +525,42 @@ export function lantern(S, x, y, z, n) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   S.root.add(g);
-  // folded card: a square post, a square lamp of paper that glows, a little four-sided roof, a square foot under the lamp
+  // folded card: a square post, a paper lamp that glows, a little four-sided roof, a square foot under the lamp. The lamp
+  // is narrow at the bottom and wide at the top, an old street lantern (Oscar: "nicer when they are a bit thinner at the
+  // bottom and wider at the top")
   const post = m3(new THREE.BoxGeometry(0.07, 1.25, 0.07), '#4b4450');
   post.position.y = 0.625;
   g.add(post);
-  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.26, 0.21), mat);
-  lamp.position.y = 1.4;
+  const LO = 0.07, // half its width at the bottom
+    HI = 0.13, // and at the top
+    LH = 0.28, // its height
+    LY = 1.41; // its middle
+  const lamp = new THREE.Mesh(facet(new THREE.CylinderGeometry(HI * Math.SQRT2, LO * Math.SQRT2, LH, 4)), mat);
+  lamp.rotation.y = Math.PI / 4;
+  lamp.position.y = LY;
   g.add(lamp);
+  // a dark rib up each corner, leaning out with the lamp's side
+  const lean = Math.atan2((HI - LO) * Math.SQRT2, LH);
   for (const [sx, sz] of [
     [-1, -1],
     [1, -1],
     [1, 1],
     [-1, 1]
   ]) {
-    const rib = m3(new THREE.BoxGeometry(0.03, 0.27, 0.03), '#4b4450');
-    rib.position.set(sx * 0.105, 1.4, sz * 0.105);
+    const rib = m3(new THREE.BoxGeometry(0.026, LH / Math.cos(lean) + 0.01, 0.026), '#4b4450');
+    const mid = ((LO + HI) / 2) * 1.02;
+    rib.position.set(sx * mid, LY, sz * mid);
+    rib.rotation.order = 'YXZ';
+    rib.rotation.y = Math.atan2(sx, sz);
+    rib.rotation.x = lean;
     g.add(rib);
   }
-  const cap = m3(facet(new THREE.ConeGeometry(0.21, 0.14, 4)), '#4b4450');
+  const cap = m3(facet(new THREE.ConeGeometry((HI + 0.04) * Math.SQRT2, 0.15, 4)), '#4b4450');
   cap.rotation.y = Math.PI / 4;
-  cap.position.y = 1.6;
+  cap.position.y = LY + LH / 2 + 0.075;
   g.add(cap);
-  const foot = m3(new THREE.BoxGeometry(0.24, 0.03, 0.24), '#4b4450');
-  foot.position.y = 1.26;
+  const foot = m3(new THREE.BoxGeometry(LO * 2 + 0.04, 0.03, LO * 2 + 0.04), '#4b4450');
+  foot.position.y = LY - LH / 2 - 0.01;
   g.add(foot);
   S.solid({ x, z, r: 0.08 });
   const light = S.lamp(10 + n, '#ffc98a', 6, 1.5);
