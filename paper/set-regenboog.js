@@ -75,7 +75,8 @@ const facet = geo => {
 
 const H_GRASS = 0,
   DECK = -0.12,
-  H_PAL = 0.12;
+  PAL_BASE = 0.5,
+  H_PAL = PAL_BASE + 0.12; // (the palette lies on a terrace of its own)
 const PERCH = [-13.9, 2.3, 1.25],
   DRUMS = [-15.9, 2.1]; // (the parrot's perch, and its stone with the drums round it, by the jetty south of the path: parrotoar.js; a step and a half further in from the jetty, Oscar 2026-12-01: "the drums are also kinda close to the jetty")
 const MONKEY = [8.5, -4.5];
@@ -159,70 +160,338 @@ export default {
     // the rainbow island's own look (Oscar: the islands felt alike): 'candy land', ground of candy-floss pink, a striped path, clouds resting on the ground, giant sweets
     const CANDY = paper('#f4d2de', { map: grassMap, bump: grassBump }),
       MINT = paper('#c6ead8', { map: grassMap, bump: grassBump });
+    // a line through the points as the ribbons draw it (a soft curve), at about one step apart, with `a` cut off its start and
+    // `b` off its end
+    const along = (line, a = 0, b = 0) => {
+      const n = line.length,
+        at = i => line[Math.max(0, Math.min(n - 1, i))],
+        mid = [];
+      for (let i = 0; i < n - 1; i++)
+        for (let k = 0; k < 16; k++) {
+          const t = k / 16,
+            [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+          mid.push(
+            [0, 1].map(
+              j =>
+                0.5 *
+                (2 * p1[j] +
+                  (p2[j] - p0[j]) * t +
+                  (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t +
+                  (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t * t * t)
+            )
+          );
+        }
+      mid.push(line[n - 1]);
+      const d = [0];
+      for (let i = 1; i < mid.length; i++)
+        d.push(d[i - 1] + Math.hypot(mid[i][0] - mid[i - 1][0], mid[i][1] - mid[i - 1][1]));
+      const L = d[d.length - 1],
+        from = Math.min(a, L / 2 - 0.1),
+        to = Math.max(L - b, L / 2 + 0.1),
+        m = Math.max(2, Math.round((to - from) / 1.0)),
+        pt = s => {
+          let i = 1;
+          while (i < d.length - 1 && d[i] < s) i++;
+          const f = (s - d[i - 1]) / (d[i] - d[i - 1] || 1);
+          return [mid[i - 1][0] + (mid[i][0] - mid[i - 1][0]) * f, mid[i - 1][1] + (mid[i][1] - mid[i - 1][1]) * f];
+        };
+      return Array.from({ length: m + 1 }, (_, i) => pt(from + ((to - from) * i) / m));
+    };
+    // the island's own kind of way: cream, with a lilac and a mint stripe down its middle. The stripes stop short of where it
+    // meets the round place, another way, a door's paved spot or the jetty's landing (`a`, `b`), so only the cream runs into them
+    // the ways' lines (drawn under paths, below): the valleys follow them
+    const WAYS = {
+      main: [N.at(N.tIn - 1.2), [-15.6, 0.15], [-12.0, 0.45], [-8.0, 0.55], [-4.6, 0.9], [-2.4, 1.1]],
+      memory: [
+        [-15.1, -0.22],
+        [-15.5, -1.2],
+        [-16.0, -2.4],
+        [-16.2, -3.1]
+      ],
+      rainbow: [
+        [-0.3, -0.2],
+        [-0.2, -1.8],
+        [-0.15, -3.5]
+      ],
+      xylo: [
+        [0.24, -1.95],
+        [2.4, -2.5],
+        [4.9, -3.9],
+        [6.5, -6.0],
+        [7.5, -7.9],
+        [7.8, -8.8]
+      ],
+      east: [
+        [2.1, 0.3],
+        [4.8, -0.3],
+        [7.9, -1.1],
+        [10.1, -2.4],
+        [10.8, -3.3]
+      ],
+      se: [
+        [0.9, 2.8],
+        [3.4, 4.3],
+        [6.2, 5.6],
+        [9.2, 6.5],
+        [12.0, 7.2],
+        [14.0, 7.85],
+        [16.3, 7.6],
+        [17.8, 6.0],
+        [18.2, 5.0]
+      ],
+      alpacas: [
+        [-12.3, 0.95],
+        [-12.7, 2.6],
+        [-12.5, 4.2],
+        [-12.6, 5.4]
+      ],
+      maypole: [
+        [3.0, 8.6],
+        [2.3, 9.9],
+        [1.2, 10.9],
+        [0.6, 11.3]
+      ],
+      climb: [
+        [-6.4, 0.2],
+        [-6.1, -2.3],
+        [-5.0, -4.3],
+        [-6.4, -5.9],
+        [-8.4, -6.5],
+        [-9.4, -7.9],
+        [-8.4, -9.0],
+        [-9.4, -10.0],
+        [-10.4, -10.4]
+      ]
+    };
+    // the round place in the middle, where the ways meet
+    const MID = [-0.28, 1.26];
+    // the syrup river: from its spring high on the hill behind the rainbow, down the terraces, along the valley into the
+    // flamingos' pond (its lake), and out of it to the sea
+    const RIVER = {
+      spring: [
+        [1.0, -12.6],
+        [1.9, -11.2],
+        [3.0, -9.6]
+      ],
+      valley: [
+        [3.0, -9.6],
+        [4.4, -8.2],
+        [5.6, -6.6],
+        [5.4, -4.9],
+        [6.3, -2.9],
+        [7.1, -1.0],
+        [7.4, 0.7],
+        [8.2, 2.6]
+      ],
+      out: [
+        [9.6, 4.6],
+        [9.4, 5.9],
+        [8.4, 6.9],
+        [6.9, 7.9],
+        [6.0, 9.8],
+        [5.8, 12.0],
+        [5.6, 14.8]
+      ]
+    };
     // Candy hills and a syrup river (Oscar, 2026-12-02: the candy wood was too like the forest, "for candy island it should
-    // have a different feel"): rolling hills of marshmallow and gumdrop, each in layered terraces cut from card, every step
-    // low enough to walk up anywhere (she steps up 0.34). High at the back, low at the front: the camera looks north over
-    // them. Nothing that wanders stands on them (the alpacas, the children, the rabbit and the flamingos keep their height)
-    const MALLOW = ['#fff1f6', '#fff8fb', '#ffffff', '#fdeaf2'],
-      GUMDROP = ['#bfe8d3', '#d3f0e1', '#e6f8ef'],
-      LEMON = ['#f8e7a6', '#fbefc4', '#fdf6dc'],
-      LILAC = ['#ddd0f4', '#e9e1f8', '#f4f0fc'];
-    // a hill: its terraces from the bottom up [x, z, rx, rz], each 0.25 higher than the one under it
-    const HILLS = [
-      // the marshmallow hill, north-west, four terraces with a lookout on top
-      {
-        cols: MALLOW,
-        seed: 671,
-        steps: [
-          [-9.6, -9.0, 4.6, 2.5],
-          [-9.8, -9.6, 3.0, 1.6],
-          [-10.0, -10.0, 1.6, 0.9],
-          [-10.1, -10.2, 0.85, 0.5]
-        ]
-      },
-      // the cloud hill behind the rainbow: the syrup springs from it
-      {
-        cols: LILAC,
-        seed: 674,
-        steps: [
-          [-0.6, -10.9, 4.6, 1.9],
-          [-0.6, -11.45, 2.9, 1.1],
-          [-0.9, -11.75, 1.4, 0.55]
-        ]
-      },
-      // the gumdrop hill between the xylophone and the stamps
-      {
-        cols: GUMDROP,
-        seed: 677,
-        steps: [
-          [12.4, -9.1, 2.9, 1.6],
-          [12.6, -9.4, 1.8, 1.0],
-          [12.7, -9.6, 0.9, 0.55]
-        ]
-      },
-      // a lemon hill behind the cake
-      {
-        cols: LEMON,
-        seed: 680,
-        steps: [
-          [18.0, -4.8, 2.0, 1.5],
-          [18.3, -5.1, 1.1, 0.8]
-        ]
-      },
-      // low mounds: on the way up to the marshmallow hill, at the front between the alpacas and the maypole, by the landing
-      // under its two floss trees, and south of the rabbit's holes
-      { cols: GUMDROP, seed: 683, steps: [[-6.0, -2.7, 1.5, 1.0]] },
-      { cols: MALLOW, seed: 686, steps: [[-6.4, 11.6, 1.8, 1.1]] },
-      { cols: LEMON, seed: 689, steps: [[-18.4, -3.6, 1.3, 1.1]] },
-      { cols: LILAC, seed: 692, steps: [[3.2, 12.1, 1.2, 0.8]] }
+    // have a different feel"; then, on the first hills: the land itself should roll). The island is one height that rises
+    // to the back (the camera looks north over it), cut into terraces of card 0.25 high, so she walks up them anywhere
+    // (she steps up 0.34). Big hills merge into each other; the ways and the river run in the valleys between them, and the
+    // things sit in hollows, flat at the ground's own height (the rabbit, the flamingos, the paints, the rainbow and the cake
+    // keep theirs)
+    // hills [x, z, height, how far east-west, how far north-south]
+    const BUMPS = [
+      [-9.8, -9.8, 2.2, 5.0, 3.2],
+      [-1.0, -11.8, 2.0, 5.4, 2.4],
+      [12.2, -9.8, 2.0, 4.2, 3.0],
+      [18.4, -5.6, 1.3, 2.6, 2.8],
+      [-18.6, -7.6, 1.0, 2.6, 2.8],
+      [-6.2, -3.6, 1.1, 2.0, 1.8],
+      [3.6, -4.8, 1.0, 1.9, 1.8],
+      [-17.4, 6.0, 0.9, 2.2, 2.2],
+      [-7.6, 11.6, 0.8, 2.6, 1.8],
+      [2.6, 12.4, 0.6, 2.2, 1.4],
+      [15.0, 10.6, 0.6, 2.8, 1.6],
+      [-7.6, 2.6, 0.6, 1.6, 1.0],
+      [-13.6, -1.6, 0.6, 1.4, 1.0],
+      [13.4, -1.8, 0.7, 1.4, 1.2]
     ];
-    const TIERS = HILLS.flatMap(({ cols, seed, steps }) =>
-      steps.map(([x, z, rx, rz], i) => ({
-        pts: blob(x, z, rx, rz, seed + i, 40, 0.05),
-        h: 0.25 * (i + 1),
-        col: cols[i]
-      }))
-    ).sort((a, b) => b.h - a.h);
+    // hollows, flat at the ground [x, z, how far east-west, how far north-south]
+    const HOLLOWS = [
+      [-15.8, 3.6, 3.0, 2.3], // the parrot's drums and her mat
+      [-11.0, 3.0, 1.6, 1.3], // the candy floss lady
+      [-12.6, 7.6, 2.5, 2.0, 0.75], // the alpacas, on a terrace of their own (they walk on what is under them)
+      [-10.0, -3.2, 2.5, 2.0], // the mushrooms
+      [-3.6, 6.9, 6.3, 3.6, PAL_BASE], // the palette, on a terrace
+      [-1.2, 12.2, 2.4, 2.0], // the maypole
+      [4.2, 8.0, 2.3, 2.0], // the rabbit's holes
+      [9.24, 3.64, 3.0, 2.2], // the flamingos' pond
+      [10.2, 10.0, 3.4, 2.4], // the gummy bear's lemonade
+      [0.0, -5.2, 5.6, 3.2], // the rainbow and its beds
+      [0.6, 1.4, 4.2, 2.7], // the round place, the gumball machine, the rainbow tree
+      [15.4, 3.2, 4.2, 4.2], // the cake, its stair and its slide
+      [9.9, -4.6, 3.0, 2.2], // the stamp house and the monkey
+      [7.2, -9.6, 2.6, 1.9], // the xylophone house
+      [-15.6, -4.2, 2.8, 2.0], // the memory house
+      [-19.6, 0, 2.2, 1.6] // the landing
+    ];
+    const segD = (x, z, line) => {
+      let best = 1e9;
+      for (let i = 0; i < line.length - 1; i++) {
+        const [ax, az] = line[i],
+          [bx, bz] = line[i + 1],
+          ex = bx - ax,
+          ez = bz - az,
+          t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1)));
+        best = Math.min(best, Math.hypot(x - ax - ex * t, z - az - ez * t));
+      }
+      return best;
+    };
+    const VALLEYS = [
+      ...['main', 'memory', 'rainbow', 'xylo', 'east', 'se', 'alpacas', 'maypole'].map(n => [along(WAYS[n]), 0.65]),
+      [along(RIVER.valley), 1.0],
+      [along(RIVER.out), 1.0]
+    ];
+    const SLOPE = 0.5; // (how fast the land may rise beside a valley or a hollow: a terrace half a step wide)
+    const height = (x, z) => {
+      if (!inPoly(GRASS, x, z)) return 0;
+      let h = 0.8 + Math.max(0, Math.min(1, (14 - z) / 28)) * 0.8;
+      for (const [bx, bz, a, sx, sz] of BUMPS) h += a * Math.exp(-(((x - bx) / sx) ** 2 + ((z - bz) / sz) ** 2));
+      // (down to the shore in terraces: steep at the back, where the camera does not look, gentle at the front)
+      h = Math.min(h, (0.45 + 0.6 * Math.max(0, Math.min(1, -z / 12))) * (edgeDist(GRASS, x, z) - 0.5));
+      for (const [hx, hz, rx, rz, t = 0] of HOLLOWS) {
+        const e = Math.hypot((x - hx) / rx, (z - hz) / rz);
+        if (e < 3) h = Math.min(h, t + 0.1 + SLOPE * (e - 1) * Math.min(rx, rz));
+      }
+      for (const [line, w] of VALLEYS) h = Math.min(h, SLOPE * (segD(x, z, line) - w));
+      // (a raised hollow is a flat terrace with its own sides stepping down round it)
+      for (const [hx, hz, rx, rz, t = 0] of HOLLOWS) {
+        if (!t) continue;
+        const e = Math.hypot((x - hx) / rx, (z - hz) / rz);
+        h = e < 1 ? t + 0.1 : Math.max(h, t + 0.1 - SLOPE * (e - 1) * Math.min(rx, rz));
+      }
+      return Math.max(0, h);
+    };
+    // the terraces: the land's height cut every 0.25 (marching squares over a fine grid), each level one piece of card
+    const LEVEL_COLS = ['#fbe9b8', '#cdeedd', '#fde6ef', '#ddd2f5', '#fff3d2', '#c3e8d4', '#fbdce9', '#e3d9f7'];
+    const TIERS = [];
+    {
+      const GS = 0.3,
+        X0 = -22.4,
+        Z0 = -16,
+        NX = Math.ceil(44.8 / GS) + 1,
+        NZ = Math.ceil(32 / GS) + 1,
+        HG = new Float32Array(NX * NZ);
+      for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) HG[j * NX + i] = height(X0 + i * GS, Z0 + j * GS);
+      for (let k = 1; k <= 8; k++) {
+        const L = 0.25 * k - 0.001,
+          v = (i, j) => HG[j * NX + i] - L,
+          pt = new Map(),
+          adj = new Map();
+        const ep = (kind, i, j) => {
+          const key = kind + i + '_' + j;
+          if (!pt.has(key)) {
+            const [i2, j2] = kind === 'h' ? [i + 1, j] : [i, j + 1],
+              a = v(i, j),
+              b = v(i2, j2),
+              t = a / (a - b);
+            pt.set(key, [X0 + (i + (i2 - i) * t) * GS, Z0 + (j + (j2 - j) * t) * GS]);
+          }
+          return key;
+        };
+        const link = (a, b) => {
+          for (const [p, q] of [
+            [a, b],
+            [b, a]
+          ]) {
+            if (!adj.has(p)) adj.set(p, []);
+            adj.get(p).push(q);
+          }
+        };
+        for (let j = 0; j < NZ - 1; j++)
+          for (let i = 0; i < NX - 1; i++) {
+            const a = v(i, j) > 0,
+              b = v(i + 1, j) > 0,
+              c = v(i + 1, j + 1) > 0,
+              d = v(i, j + 1) > 0,
+              cs = (a ? 1 : 0) | (b ? 2 : 0) | (c ? 4 : 0) | (d ? 8 : 0);
+            if (cs === 0 || cs === 15) continue;
+            const T = () => ep('h', i, j),
+              B = () => ep('h', i, j + 1),
+              Lf = () => ep('v', i, j),
+              Rt = () => ep('v', i + 1, j),
+              mid = (v(i, j) + v(i + 1, j) + v(i + 1, j + 1) + v(i, j + 1)) / 4 > 0;
+            const S2 = {
+              1: [[Lf, T]],
+              2: [[T, Rt]],
+              3: [[Lf, Rt]],
+              4: [[Rt, B]],
+              5: mid
+                ? [
+                    [T, Rt],
+                    [Lf, B]
+                  ]
+                : [
+                    [Lf, T],
+                    [Rt, B]
+                  ],
+              6: [[T, B]],
+              7: [[Lf, B]],
+              8: [[Lf, B]],
+              9: [[T, B]],
+              10: mid
+                ? [
+                    [Lf, T],
+                    [Rt, B]
+                  ]
+                : [
+                    [T, Rt],
+                    [Lf, B]
+                  ],
+              11: [[Rt, B]],
+              12: [[Lf, Rt]],
+              13: [[T, Rt]],
+              14: [[Lf, T]]
+            }[cs];
+            for (const [f, g] of S2) link(f(), g());
+          }
+        // chain the pieces into closed outlines
+        const seen = new Set(),
+          loops = [];
+        for (const start of adj.keys()) {
+          if (seen.has(start)) continue;
+          const loop = [];
+          let cur = start,
+            prev = null;
+          while (cur && !seen.has(cur)) {
+            seen.add(cur);
+            loop.push(pt.get(cur));
+            const nx = adj.get(cur).find(q => q !== prev && !seen.has(q));
+            prev = cur;
+            cur = nx;
+          }
+          if (loop.length > 8) loops.push(loop);
+        }
+        // a softer outline (one round of corner cutting), and a loop inside another of the same height is a hole: filled
+        const soft = loops.map(l =>
+          l
+            .flatMap((q, i) => {
+              const r = l[(i + 1) % l.length];
+              return [
+                [q[0] * 0.75 + r[0] * 0.25, q[1] * 0.75 + r[1] * 0.25],
+                [q[0] * 0.25 + r[0] * 0.75, q[1] * 0.25 + r[1] * 0.75]
+              ];
+            })
+            .filter((q, i) => i % 2 === 0)
+        );
+        const area = l =>
+          Math.abs(l.reduce((s, q, i) => s + q[0] * l[(i + 1) % l.length][1] - l[(i + 1) % l.length][0] * q[1], 0)) / 2;
+        for (const l of soft)
+          if (area(l) > 0.6 && !soft.some(o => o !== l && area(o) > area(l) && inPoly(o, l[0][0], l[0][1])))
+            TIERS.push({ pts: l, h: 0.25 * k, col: LEVEL_COLS[k - 1] });
+      }
+      TIERS.sort((a, b) => b.h - a.h);
+    }
     const groundAt = (x, z) => {
       const k = TIERS.find(q => inPoly(q.pts, x, z));
       return k ? k.h : H_GRASS;
@@ -235,7 +504,7 @@ export default {
     ]);
     root.add(slab(POND, H_GRASS + 0.02, 0.02, P('pond'), whiteEdge));
     // (its bank, as the river's)
-    root.add(slab(blob(9.24, 3.64, 2.68, 1.86, 603, 32, 0.06), H_GRASS + 0.008, 0.008, P('#d7799f'), P('#d7799f')));
+    root.add(slab(blob(9.24, 3.64, 2.68, 1.86, 603, 32, 0.06), H_GRASS + 0.008, 0.008, P('#fbd3e3'), P('#fbd3e3')));
     // no bridge from the beach any more (Oscar: the boat, as in the pixel game): a short jetty where the boat comes in (boat.js,
     // set-strand.js). Its planks run into the notch, up to the treads
     const J0 = BR.x1 - 2.2,
@@ -329,45 +598,6 @@ export default {
       laid.push(pts);
       return pts;
     };
-    // a line through the points as the ribbons draw it (a soft curve), at about one step apart, with `a` cut off its start and
-    // `b` off its end
-    const along = (line, a = 0, b = 0) => {
-      const n = line.length,
-        at = i => line[Math.max(0, Math.min(n - 1, i))],
-        mid = [];
-      for (let i = 0; i < n - 1; i++)
-        for (let k = 0; k < 16; k++) {
-          const t = k / 16,
-            [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
-          mid.push(
-            [0, 1].map(
-              j =>
-                0.5 *
-                (2 * p1[j] +
-                  (p2[j] - p0[j]) * t +
-                  (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t +
-                  (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t * t * t)
-            )
-          );
-        }
-      mid.push(line[n - 1]);
-      const d = [0];
-      for (let i = 1; i < mid.length; i++)
-        d.push(d[i - 1] + Math.hypot(mid[i][0] - mid[i - 1][0], mid[i][1] - mid[i - 1][1]));
-      const L = d[d.length - 1],
-        from = Math.min(a, L / 2 - 0.1),
-        to = Math.max(L - b, L / 2 + 0.1),
-        m = Math.max(2, Math.round((to - from) / 1.0)),
-        pt = s => {
-          let i = 1;
-          while (i < d.length - 1 && d[i] < s) i++;
-          const f = (s - d[i - 1]) / (d[i] - d[i - 1] || 1);
-          return [mid[i - 1][0] + (mid[i][0] - mid[i - 1][0]) * f, mid[i - 1][1] + (mid[i][1] - mid[i - 1][1]) * f];
-        };
-      return Array.from({ length: m + 1 }, (_, i) => pt(from + ((to - from) * i) / m));
-    };
-    // the island's own kind of way: cream, with a lilac and a mint stripe down its middle. The stripes stop short of where it
-    // meets the round place, another way, a door's paved spot or the jetty's landing (`a`, `b`), so only the cream runs into them
     // a line cut where the ground under it changes height: [y, points] for each run. A lower run reaches on a little under
     // the higher ground's cut edge, so the pieces meet with no gap; a higher one stops at its edge (Oscar: nothing floating)
     const runs = pts => {
@@ -404,221 +634,217 @@ export default {
     };
     // where the way leaves the jetty it is as wide as the planks and narrows to its own width over a step or so (Oscar on the
     // meadow: "the bridge is wider than the start of the path. thats also kinda weird")
-    const FLARE = 1.3;
+    const FLARE = 1.3; // (as WAYS.main's start)
     {
       const side = [],
         wide = f => N.half - 0.03 + (N.path / 2 - (N.half - 0.03)) * f * f * (3 - 2 * f); // (a soft curve in, not a straight funnel)
       for (let k = 0; k <= 8; k++) side.push([N.tIn - 0.06 - (k / 8) * FLARE, wide(k / 8)]);
       lay([...side.map(([t, h]) => N.at(t, h)), ...side.reverse().map(([t, h]) => N.at(t, -h))], 'path');
     }
-    const MID = [-0.28, 1.26]; // the round place in the middle, where the ways meet
     lay(blob(MID[0], MID[1], 2.6, 1.9, 632, 36, 0.06), 'path');
     // the main way: from the jetty east, past the parrot's drums and the candy floss lady, to the round place
-    candyWay(
-      [N.at(N.tIn - FLARE + 0.1), [-15.6, 0.15], [-12.0, 0.45], [-8.0, 0.55], [-4.6, 0.9], [-2.4, 1.1]],
-      631,
-      0.3,
-      0.9
-    );
+    candyWay(WAYS.main, 631, 0.3, 0.9);
     // north-west off it, to the memory house's door
-    candyWay(
-      [
-        [-15.1, -0.22],
-        [-15.5, -1.2],
-        [-16.0, -2.4],
-        [-16.2, -3.1]
-      ],
-      633,
-      0.8,
-      0.4,
-      0.8
-    );
+    candyWay(WAYS.memory, 633, 0.8, 0.4, 0.8);
     // north, to the foot of the rainbow
-    candyWay(
-      [
-        [-0.3, -0.2],
-        [-0.2, -1.8],
-        [-0.15, -3.5]
-      ],
-      634,
-      0.7,
-      0
-    );
+    candyWay(WAYS.rainbow, 634, 0.7, 0);
     // and north-east off that, past the rainbow's east foot, to the xylophone house's door
-    candyWay(
-      [
-        [0.24, -1.95],
-        [2.4, -2.5],
-        [4.9, -3.9],
-        [6.5, -6.0],
-        [7.5, -7.9],
-        [7.8, -8.8]
-      ],
-      635,
-      0.8,
-      0.4,
-      0.8
-    );
+    candyWay(WAYS.xylo, 635, 0.8, 0.4, 0.8);
     // east, to the stamp house's door, the monkey on his lollipop beside it
-    candyWay(
-      [
-        [2.1, 0.3],
-        [4.8, -0.3],
-        [7.9, -1.1],
-        [10.1, -2.4],
-        [10.8, -3.3]
-      ],
-      636,
-      0.7,
-      0.4,
-      0.85
-    );
+    candyWay(WAYS.east, 636, 0.7, 0.4, 0.85);
     // south-east, past the rabbit's holes and between the flamingos' pond and the lemonade, to the slide's end and the cake's stair
-    candyWay(
-      [
-        [0.9, 2.8],
-        [3.4, 4.3],
-        [6.2, 5.6],
-        [9.2, 6.5],
-        [12.0, 7.2],
-        [14.0, 7.85],
-        [16.3, 7.6],
-        [17.8, 6.0],
-        [18.2, 5.0]
-      ],
-      637,
-      0.7,
-      0,
-      0.85
-    );
+    candyWay(WAYS.se, 637, 0.7, 0, 0.85);
     // side ways that end at something to find: from the main way past the candy floss lady to the alpacas'
     // meadow, and from the rabbit's clearing on to the maypole
-    candyWay(
-      [
-        [-12.3, 0.95],
-        [-12.7, 2.6],
-        [-12.5, 4.2],
-        [-12.6, 5.4]
-      ],
-      638,
-      0.7,
-      0,
-      0.75
-    );
-    candyWay(
-      [
-        [3.0, 8.6],
-        [2.3, 9.9],
-        [1.2, 10.9],
-        [0.6, 11.3]
-      ],
-      639,
-      0,
-      0,
-      0.75
-    );
+    candyWay(WAYS.alpacas, 638, 0.7, 0, 0.75);
+    candyWay(WAYS.maypole, 639, 0, 0, 0.75);
 
     // up over the gumdrop mound and the marshmallow hill's terraces to the lookout on its top
-    candyWay(
-      [
-        [-6.4, 0.2],
-        [-6.2, -1.6],
-        [-6.6, -3.6],
-        [-7.4, -5.6],
-        [-8.4, -7.4],
-        [-9.3, -8.8],
-        [-9.9, -9.7]
-      ],
-      641,
-      0.8,
-      0,
-      0.75
-    );
+    candyWay(WAYS.climb, 641, 0.8, 0, 0.75);
 
     /* ---------------- the syrup river ---------------- */
-    // pink syrup springs from a little pool on the cloud hill behind the rainbow, runs down its terraces, winds south-east
-    // under the xylophone's way and the stamp house's way into the flamingos' pond (a syrup lake), and out of it under the
-    // slide's way to the sea. She cannot walk in it (with the snorkel she swims, as in the pond): three wafer bridges carry
-    // the ways over it
-    const SPRING = [1.5, -11.3];
-    const RIVER_IN = along(
-        [
-          SPRING,
-          [2.3, -10.5],
-          [3.0, -9.6],
-          [4.4, -8.3],
-          [5.3, -6.4],
-          [6.0, -4.4],
-          [6.6, -2.4],
-          [7.1, -0.4],
-          [7.5, 1.6],
-          [7.8, 3.0]
-        ],
-        0,
-        0
-      ),
-      RIVER_OUT = along(
-        [
-          [9.2, 4.6],
-          [8.7, 6.4],
-          [6.9, 7.7],
-          [5.8, 9.6],
-          [5.6, 11.8],
-          [5.5, 14.6]
-        ],
-        0,
-        0
-      );
-    const SYRUP = paper('#f08fba', { extra: { roughness: 0.35 } }),
-      BANK = paper('#d7799f'),
-      SHINE = paper('#fbd3e5', { extra: { roughness: 0.3 } }),
+    // pink syrup springs high on the hill behind the rainbow, falls down its terraces, winds along the valley under the
+    // xylophone's way and the stamp house's way into the flamingos' pond (its lake), and out of it under the slide's way to
+    // the sea. She cannot walk in it (with the snorkel she swims, as in the pond): little arched wafer bridges carry the ways
+    // over it where it bends
+    const SYRUP = paper('#f08fba', { extra: { roughness: 0.3 } }),
+      EDGE = paper('#fbd3e3'),
+      SHINE = paper('#fde9f2', { extra: { roughness: 0.25 } }),
       syrupFloors = [];
-    for (const [line, seed] of [
-      [RIVER_IN, 651],
-      [RIVER_OUT, 652]
-    ])
-      for (const [y, run] of runs(line)) {
-        const bank = ribbon(run, 1.35, seed, 0),
-          body = ribbon(run, 1.05, seed, 0);
-        root.add(slab(bank, y + 0.008, 0.008, BANK, BANK));
-        root.add(slab(body, y + 0.014, 0.006, SYRUP, SYRUP));
-        if (run.length > 4) root.add(slab(ribbon(run.slice(1, -2), 0.16, seed + 7, 0), y + 0.017, 0.003, SHINE, SHINE));
-        laid.push(bank);
-        syrupFloors.push([y, bank]);
+    // a ribbon along the line, its width w(f) (f: 0 at the start, 1 at the end), as soft as the ways' (kit.js ribbon)
+    const band = (line, w) => {
+      const n = line.length,
+        at = i => line[Math.max(0, Math.min(n - 1, i))],
+        mid = [];
+      for (let i = 0; i < n - 1; i++)
+        for (let k = 0; k < 8; k++) {
+          const t = k / 8,
+            [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+          mid.push(
+            [0, 1].map(
+              j =>
+                0.5 *
+                (2 * p1[j] +
+                  (p2[j] - p0[j]) * t +
+                  (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t +
+                  (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t * t * t)
+            )
+          );
+        }
+      mid.push(line[n - 1]);
+      const L = [],
+        R = [];
+      mid.forEach(([x, z], i) => {
+        const [px, pz] = mid[Math.max(0, i - 1)],
+          [qx, qz] = mid[Math.min(mid.length - 1, i + 1)],
+          l = Math.hypot(qx - px, qz - pz) || 1,
+          h = w(i / (mid.length - 1)) / 2;
+        L.push([x - ((qz - pz) / l) * h, z + ((qx - px) / l) * h]);
+        R.push([x + ((qz - pz) / l) * h, z - ((qx - px) / l) * h]);
+      });
+      return [...L, ...R.reverse()];
+    };
+    // wider where it slows in the valley, narrower where it runs fast down the hill and under a bridge
+    const wide = f => 1.05 + 0.4 * Math.sin(f * Math.PI * 3) ** 2;
+    const water = (line, y, w, seed) => {
+      root.add(
+        slab(
+          band(line, f => w(f) + 0.34),
+          y + 0.01,
+          0.01,
+          EDGE,
+          EDGE
+        )
+      );
+      root.add(slab(band(line, w), y + 0.016, 0.006, SYRUP, SYRUP));
+      if (line.length > 3)
+        root.add(
+          slab(
+            band(line.slice(1, -1), f => 0.12 + 0.08 * Math.sin(f * 9 + seed)),
+            y + 0.019,
+            0.003,
+            SHINE,
+            SHINE
+          )
+        );
+      const edge = band(line, f => w(f) + 0.34);
+      laid.push(edge);
+      syrupFloors.push([y, edge]);
+    };
+    // down the hill: a piece on each terrace, and a little fall of syrup down each cut edge
+    {
+      const pieces = runs(along(RIVER.spring));
+      pieces.forEach(([y, run], i) => {
+        water(run, y, () => 0.8, 650 + i);
+        const nx = pieces[i + 1];
+        if (nx && nx[0] < y) {
+          const [x0, z0] = run[run.length - 2],
+            [x1, z1] = run[run.length - 1],
+            fall = new THREE.Mesh(new THREE.PlaneGeometry(0.8, y - nx[0] + 0.02), SYRUP);
+          fall.position.set(x1, (y + nx[0]) / 2 + 0.01, z1);
+          fall.rotation.y = Math.atan2(x1 - x0, z1 - z0);
+          root.add(fall);
+        }
+      });
+    }
+    water(along(RIVER.valley), H_GRASS, wide, 653);
+    water(along(RIVER.out), H_GRASS, wide, 654);
+
+    // the wafer bridges: where a way crosses the river, a little arch of wafer along the way, with rails of rolled wafer on
+    // candy-cane posts. Each slice of its deck is a floor a little higher than the last (she walks up and over)
+    const WAFER = paper('#efcd92'),
+      WAFER2 = paper('#d5a965'),
+      CANE_R = paper('#e9636f'),
+      CANE_W = paper('#fbf5ea'),
+      bridgeFloors = [];
+    const cross = (A, B) => {
+      for (let i = 0; i < A.length - 1; i++)
+        for (let j = 0; j < B.length - 1; j++) {
+          const [ax, az] = A[i],
+            [bx, bz] = A[i + 1],
+            [cx, cz] = B[j],
+            [dx, dz] = B[j + 1],
+            den = (bx - ax) * (dz - cz) - (bz - az) * (dx - cx);
+          if (Math.abs(den) < 1e-9) continue;
+          const t = ((cx - ax) * (dz - cz) - (cz - az) * (dx - cx)) / den,
+            u = ((cx - ax) * (bz - az) - (cz - az) * (bx - ax)) / den;
+          if (t >= 0 && t <= 1 && u >= 0 && u <= 1) return [ax + (bx - ax) * t, az + (bz - az) * t, bx - ax, bz - az];
+        }
+      return null;
+    };
+    const rod = (a, b, r, m) => {
+      const v = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]),
+        l = v.length(),
+        c = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 6), m);
+      c.position.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+      c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize());
+      c.castShadow = true;
+      root.add(c);
+    };
+    const BRIDGES = [];
+    for (const w of ['xylo', 'east', 'se'])
+      for (const r of [RIVER.valley, RIVER.out]) {
+        const c = cross(along(WAYS[w]), along(r));
+        if (c) BRIDGES.push(c);
       }
-    // the wafer bridges: where a way crosses, a deck of wafer a low step (0.18) above the ground, along the way [x, z, which way it runs]
-    const WAFER = paper('#ecc98f'),
-      WAFER2 = paper('#d2a663'),
-      BRIDGES = [
-        [5.75, -5.1, [1.6, -2.1]],
-        [7.0, -0.85, [3.1, -0.8]],
-        [8.55, 6.35, [3.0, 0.9]]
-      ];
-    const bridgeFloors = [];
-    for (const [x, z, [dx, dz]] of BRIDGES) {
+    for (const [x, z, dx, dz] of BRIDGES) {
       const l = Math.hypot(dx, dz),
         ux = dx / l,
         uz = dz / l,
-        at = (t, s) => [x + ux * t - uz * s, z + uz * t + ux * s],
-        HL = 1.15,
-        HW = 0.55,
-        deck = [at(-HL, -HW), at(HL, -HW), at(HL, HW), at(-HL, HW)];
-      root.add(slab(deck, 0.18, 0.18, WAFER, WAFER2));
-      for (let t = -HL + 0.25; t < HL - 0.1; t += 0.3)
-        root.add(slab([at(t, -HW), at(t + 0.05, -HW), at(t + 0.05, HW), at(t, HW)], 0.184, 0.004, WAFER2, WAFER2));
-      for (const s of [-1, 1]) {
-        const rail = [
-          at(-HL + 0.1, s * (HW - 0.02)),
-          at(HL - 0.1, s * (HW - 0.02)),
-          at(HL - 0.1, s * (HW - 0.1)),
-          at(-HL + 0.1, s * (HW - 0.1))
-        ];
-        root.add(slab(rail, 0.4, 0.22, WAFER, WAFER2));
+        at = (t, sv) => [x + ux * t - uz * sv, z + uz * t + ux * sv],
+        HL = 1.35,
+        HW = 0.56,
+        n = 9,
+        hump = t => 0.04 + 0.26 * Math.cos((t / HL) * Math.PI * 0.5);
+      for (let i = 0; i < n; i++) {
+        const t0 = -HL + (2 * HL * i) / n,
+          t1 = t0 + (2 * HL) / n,
+          y = hump((t0 + t1) / 2),
+          deck = [at(t0, -HW), at(t1, -HW), at(t1, HW), at(t0, HW)];
+        root.add(slab(deck, y, y, WAFER, WAFER2));
+        // (the wafer's grid pressed into the deck)
+        root.add(
+          slab(
+            [at(t0 + 0.12, -HW), at(t0 + 0.16, -HW), at(t0 + 0.16, HW), at(t0 + 0.12, HW)],
+            y + 0.003,
+            0.003,
+            WAFER2,
+            WAFER2
+          )
+        );
+        for (const sv of [-0.3, 0, 0.3])
+          root.add(
+            slab(
+              [at(t0, sv - 0.02), at(t1, sv - 0.02), at(t1, sv + 0.02), at(t0, sv + 0.02)],
+              y + 0.003,
+              0.003,
+              WAFER2,
+              WAFER2
+            )
+          );
+        bridgeFloors.push([y, deck]);
       }
-      bridgeFloors.push(deck);
+      // the rails: a rolled wafer each side over striped posts at the ends and the middle
+      for (const sv of [-HW + 0.05, HW - 0.05]) {
+        const P3 = t => {
+          const [px, pz] = at(t, sv);
+          return [px, hump(Math.max(-HL + 0.01, Math.min(HL - 0.01, t))) + 0.32, pz];
+        };
+        for (let i = 0; i < 6; i++)
+          rod(P3(-HL + 0.1 + (i * (2 * HL - 0.2)) / 6), P3(-HL + 0.1 + ((i + 1) * (2 * HL - 0.2)) / 6), 0.04, WAFER);
+        for (const t of [-HL + 0.1, 0, HL - 0.1]) {
+          const [px, py, pz] = P3(t),
+            base = hump(t) - 0.02;
+          for (let k2 = 0; k2 < 3; k2++) {
+            const y0 = base + ((py - base) * k2) / 3,
+              y1 = base + ((py - base) * (k2 + 1)) / 3;
+            rod([px, y0, pz], [px, y1, pz], 0.045, k2 % 2 ? CANE_W : CANE_R);
+          }
+        }
+      }
     }
     // the floors: the bridges first, then the syrup, the palette, the terraces from the top down, and last the ground
-    for (const deck of bridgeFloors) S.floor(0.18, deck);
+    for (const [y, deck] of bridgeFloors) S.floor(y, deck);
     for (const [y, pts] of syrupFloors) S.water(y, pts);
     S.floor(H_PAL, PALETTE);
     for (const q of TIERS) S.floor(q.h, q.pts);
@@ -776,7 +1002,6 @@ export default {
         [-13.6, -3.2, 0.95, 0.55, 0],
         [12.6, -3.8, 0.75, 0.45, 4],
         [5.6, -10.4, 0.7, 0.4, 2],
-        [-12.6, -8.0, 0.8, 0.4, 1],
         ...BANDS.map((c, i) => [-3.75 + i * 1.5, -7.45 - 0.35 * Math.cos(((i - 2.5) / 2.5) * 1.2), 0.55, 0.36, i])
       ];
     BEDS.forEach(([cx, cz, rx, rz, v], k) => {

@@ -61,50 +61,62 @@ The first redo (2026-12-01) was a candy fair round a rainbow, on flat ground. Th
 Oscar: "for candy island it should have a different feel" (the wood was too like the forest). He picked **candy hills and
 a syrup river**.
 
-**Idea:** rolling, layered hills of marshmallow and gumdrop, and a pink syrup river winding across, with little wafer
-bridges. Sweets are dotted on the slopes. It is open and bright: you look out over it, and the cake hill fits right in.
+**Idea:** the land itself rolls. Big terraced hills of marshmallow and gumdrop merge into each other over most of the
+island, high at the back and low at the front. The ways and a pink syrup river run in the valleys between them, and
+little arched wafer bridges cross it. Sweets stand on the crests and shoulders. It is open and bright: you look out over
+it, and the cake hill fits right in. (A first try, separate small hills standing on a flat plain, read level and left the
+south bare. The coordinator turned it down.)
 
 **Landmarks**
 
-- the marshmallow hill (north-west, four terraces, a lookout on top);
-- the rainbow, with the cloud hill behind it where the syrup springs;
+- the marshmallow hill (north-west, up to 2.0, a lookout on top);
+- the rainbow in its hollow, with the hill behind it where the syrup springs;
 - the cake with its slide (east);
 - the syrup river and the flamingos' pond, now its syrup lake;
-- the three game houses.
+- the three game houses, each in its own nook.
 
-**Hills** (`HILLS` in `set-regenboog.js`): rounded terraces cut from card, stacked, each 0.25 higher than the one under
-it, so she walks up them anywhere (she steps up 0.34). The colours are soft: marshmallow white, lilac, gumdrop mint and
-lemon. High at the back, low at the front, because the camera looks north over them:
+**The land** (`height` in `set-regenboog.js`): one height over the whole island, cut every 0.25 into terraces. A
+marching-squares pass over a fine grid gives each level's outline, and each level is one piece of card, its cut edge
+showing. She walks up them anywhere, because she steps up 0.34. The height is built in four parts:
 
-- the marshmallow hill (4 terraces, to 1.0) in the north-west;
-- the cloud hill (3, to 0.75) behind the rainbow;
-- the gumdrop hill (3, to 0.75) between the xylophone and the stamp house;
-- the lemon hill (2) behind the cake;
-- low mounds (1): on the way up to the marshmallow hill, by the landing, at the front between the alpacas and the
-  maypole, and south of the rabbit's holes.
+- **A base** that rises from about 0.8 at the front to 1.6 at the back.
+- **Big hills** (`BUMPS`): north-west, behind the rainbow, north-east, behind the cake, by the landing, and low ones in
+  the middle and at the front.
+- **Valleys** along every way and the river (`VALLEYS`), down to the ground, with the land rising beside them at 0.5 a
+  step. Each terrace is about half a step wide.
+- **Hollows** (`HOLLOWS`) where things keep their own height: the drums, the candy floss lady, the mushrooms, the rainbow,
+  the round place, the rabbit, the pond, the gummy bear, the maypole, the cake, the landing and the three houses.
+  - Two hollows are raised terraces instead: the palette lies on a terrace at 0.5, and the alpacas' meadow is one at 0.75
+    (they walk on what is under them).
+  - Things with a fixed height stay at the ground: the rabbit, the flamingos, the maypole's pole, the rainbow, the cake
+    and the gummy bear.
+- **The coast:** the land steps down to the sea in terraces, steep at the back and gentle at the front.
 
-Nothing that wanders stands on a hill, because the alpacas, children, rabbit and flamingos keep a fixed height. The
-houses and toys stay on the ground.
+**The syrup river:**
 
-**The syrup river:** it springs on the cloud hill and runs down its terraces. It winds south-east under the xylophone's
-way and the stamp house's way into the flamingos' pond, then out under the slide's way to the sea.
+- It springs high on the hill behind the rainbow. A little fall of syrup runs down each cut edge.
+- It winds along the valley under the xylophone's way and the stamp house's way into the flamingos' pond (its lake),
+  then out under the slide's way to the sea.
+- It is one smooth ribbon, wider where it slows, glossy pink with a pale edge and a shine down its middle.
+- She cannot walk in it; with the snorkel she swims, as in the pond (`S.water`).
 
-- She cannot walk in it; with the snorkel she swims, as in the pond (`S.water`, the pond's own rule).
-- Three wafer bridges carry the ways over it. Each is a deck 0.18 up, along the way, with low rails.
+**Bridges:** where a way crosses the river (worked out from the two lines), there is a little arch of wafer along the way:
 
-**Ways** (as before, the candy kind): they now climb. A way laid over a hill is cut where the ground changes height, and
-each piece lies on its own terrace (`runs`). A new way leads from the main way over the gumdrop mound and up the
-marshmallow hill's terraces to the lookout.
+- a gentle hump, its deck sliced into floors one a little higher than the last;
+- the wafer's grid pressed into it;
+- two rails of rolled wafer on red-and-white candy-cane posts.
 
-**Sweets on the slopes, few:**
+**Ways:** they run in the valleys. One climbs: from the main way over the middle mound and up the marshmallow hill's
+terraces in a zigzag to the lookout. A way over changing ground is laid in pieces, one per terrace (`runs`).
 
-- gumdrops (a new card, `GUMDROP_CARD`) in little groups;
-- lollies and canes on the gumdrop hill;
-- clouds on the cloud hill and the marshmallow hill;
-- floss trees as accents, two of a colour.
+**Sweets, few, on the crests and shoulders:**
 
-The dense wood is gone. `clearInFront` still takes away a tall card between the camera and her, and every shot keeps
-`clearView: true`.
+- floss trees in pairs;
+- lollies and canes on the north-east hill;
+- clouds;
+- gumdrops in little groups.
+
+`clearInFront` still takes away a tall card between the camera and her, and every shot keeps `clearView: true`.
 
 **What must stay**
 
@@ -122,23 +134,12 @@ The dense wood is gone. `clearInFront` still takes away a tall card between the 
 - **Kept from the first redo:**
   - the landing (a notch in the land, two treads of the jetty's wood, the way flaring from the planks' width);
   - the ways from the round place to each thing, and the side ways to the alpacas and the maypole;
-  - the beds by the doors and the six rainbow beds behind the rainbow;
+  - the beds by the doors and the six rainbow beds;
   - the stamp house and the monkey west of the cake;
   - the gumball machine and the rainbow tree off the line to her at the rainbow.
-- **New places:** `lookout` (the marshmallow hill's top), `spring` (in front of the cloud hill), and `bridge` (the stamp
-  house's way's bridge). The `monkey` place moved to (8.0, -2.6), off the river's bank. The rabbit's middle hole moved
-  to (4.4, 9.4), west of the river.
-- **Speed:** `__p.stats()` at `start` / `middle` / `paint`:
-
-  |                         | calls           | triangles          |
-  | ----------------------- | --------------- | ------------------ |
-  | before (the candy wood) | 163 / 251 / 278 | 239k / 191k / 231k |
-  | after                   | 162 / 255 / 282 | 292k / 251k / 291k |
-
-  The extra triangles are the terraces, the river and the ways cut into pieces per terrace.
-
-- **The map report** names the bridges over their ways and the river's two ends in the pond. They lie on top of each
-  other on purpose: a bridge over a way, the river running into its lake.
+- **Places:** new ones are `lookout` (the marshmallow hill's top), `spring` and `bridge`. The `monkey` place moved to
+  (8.0, -2.6), off the river's bank. The rabbit's middle hole moved to (4.4, 9.4), west of the river.
+- **Speed and the map's report:** see the commit message.
 
 Still to judge:
 
