@@ -279,8 +279,9 @@ export default {
     /* ---------------- planting: firs in groves on the banks, holly by Santa's door, snowdrops and reeds by the ice ---------------- */
     // A snowy fir wood (Oscar, on the forest: "the idea is to discover things walking through the trees"): thick stands
     // round the island and across the south, open snow only in the clearings you come upon (the square, Santa's yard, the
-    // igloo camp, the ice, the snowball yard, the landing). The shots hide a fir that stands between the camera and her
-    // (clearView, paper.js hideTreesInFront). [x, z, half its width, half its depth, how many, smallest, tallest]
+    // igloo camp, the ice, the snowball yard, the landing). A fir between the camera and her stays where it is: she is hidden
+    // behind it a moment (Oscar, 2026-12-02: trees vanishing when she is behind them, "dont fucking do that"; so no clearView
+    // on these shots). [x, z, half its width, half its depth, how many, smallest, tallest]
     const STANDS = [
       [-6.4, 9.6, 4.4, 1.7, 9, 0.75, 1.05], // the south-west wood, along the shore
       [6.2, 9.2, 4.4, 2.0, 9, 0.75, 1.05], // the south-east wood
@@ -555,7 +556,6 @@ export default {
       shots: [
         {
           name: 'iglo',
-          clearView: true,
           zone: [5.4, -10.6, 16.6, -2.4],
           span: 11,
           tall: 7,
@@ -565,7 +565,6 @@ export default {
         }, // at the igloos: lower and closer, among the penguins
         {
           name: 'werkplaats',
-          clearView: true,
           zone: [-16.6, -10.6, -5.4, -0.6],
           span: 12.5,
           tall: 8,
@@ -574,16 +573,15 @@ export default {
         }, // at Santa's: a little from the side, the workshop, Santa and the sleigh together
         {
           name: 'achter',
-          clearView: true,
           zone: [-4.6, -11.4, 4.6, -4.4],
           span: 13,
           tall: 8.5,
           rise: 0.75,
           riseTall: 0.9
         }, // behind the big tree: from high up, looking down past it
-        { name: 'kerstboom', clearView: true, zone: [-3.6, -4.4, 3.6, 2.0], span: 15.5, tall: 10, rise: 0.26, ly: 1.1 }, // by the tree: further back and looking up, to see it to its star
-        { name: 'ijsbaan', clearView: true, zone: [5.4, -2.4, 14.6, 4.4], span: 12.5, tall: 8, rise: 0.44 }, // on the ice: looking down on it
-        { name: 'sneeuw', clearView: true, span: 15, tall: 8.5, rise: 0.32 }
+        { name: 'kerstboom', zone: [-3.6, -4.4, 3.6, 2.0], span: 15.5, tall: 10, rise: 0.26, ly: 1.1 }, // by the tree: further back and looking up, to see it to its star
+        { name: 'ijsbaan', zone: [5.4, -2.4, 14.6, 4.4], span: 12.5, tall: 8, rise: 0.44 }, // on the ice: looking down on it
+        { name: 'sneeuw', span: 15, tall: 8.5, rise: 0.32 }
       ],
       spots: { kerstboom: [0, 2.5, -1.3], sneeuwpop: [-11.6, 0.8, 3.3], sneeuwhoop: [-7.6, 0.4, 5.4] },
       places: {
