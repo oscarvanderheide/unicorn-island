@@ -293,10 +293,12 @@ export default {
     const K = (9.8 / 1.62) * 0.8; // (as it swung with its longer rope)
     // the basket's middle hangs BD below the beam and is BR wide to either side (the card's drawing: an ellipse 84 across
     // round 176 below the top, at the card's scale); the furthest it can swing left before its side is at the post under the
-    // beam's end (it stands at the wall, as deep in the room as the chair)
+    // beam's end (it stands at the wall, as deep in the room as the chair; its right face is 0.16 in from the wall, and the
+    // card's paper rim reaches past the drawn ellipse, so the basket stops 0.1 short of it: at 0.02 it still overlapped the
+    // post in the picture. Oscar, again, 2026-12-02)
     const BD = (176 / 270) * ((CARDS3.hangstoel.size * 270) / 320),
       BR = (86 / 270) * ((CARDS3.hangstoel.size * 270) / 320),
-      TH_WALL = Math.asin(Math.max(-1, (-W / 2 + 0.18 + BR - HX) / BD));
+      TH_WALL = Math.asin(Math.max(-1, (-W / 2 + 0.26 + BR - HX) / BD));
     const chairToy = {
       look: S.at([HX + 0.5, HZ]),
       rest: true,
