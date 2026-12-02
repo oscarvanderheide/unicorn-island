@@ -1,8 +1,25 @@
 // Tiny Chrome DevTools driver for interaction tests: node cdp.mjs <script.mjs> (or use t.mjs). Renders on the GPU (Metal):
 // ten times faster than the software renderer; GL=soft falls back to SwiftShader.
-import { spawn } from 'node:child_process';
+import { spawn, execFileSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 const port = +process.env.PORT || 9333;   // t.mjs gives every test its own port and profile so they can run side by side
+// A run never outlives its welcome (2026-12-02: two hung runs had drawn the game for 50 minutes and 2½ hours, load 90 on
+// Oscar's Mac). A whole run ends after LIMIT seconds (default 15 minutes), and a page that leaves one call unanswered for
+// a minute is stuck: either way the run says so and ends, and Chrome with it.
+const LIMIT = +process.env.LIMIT || 900, CALL_LIMIT = 60;
+const stuck = why => { console.log(`STUCK ${why}: ending the run`); console.log('--- page logs ---\n' + (globalThis.__cdpLogs || []).slice(-15).join('\n')); process.exit(2); };
+setTimeout(() => stuck(`the run took longer than LIMIT=${LIMIT} s (set LIMIT=<seconds> for a longer one)`), LIMIT * 1000).unref();
+// Sweep up headless Chromes whose driver was killed outright (kill -9 skips the exit handler below): they hang on
+// launchd (parent 1) and keep drawing the game. Only ours: headless, with an eh-cdp-profile.
+try {
+  for (const line of execFileSync('ps', ['-Ao', 'pid=,ppid=,command='], { encoding: 'utf8' }).split('\n')) {
+    const m = line.match(/^\s*(\d+)\s+1\s+.*Google Chrome --headless.*--user-data-dir=(\/tmp\/eh-cdp-profile-\d+)/);
+    if (!m) continue;
+    try { process.kill(+m[1], 'SIGKILL'); } catch {}
+    try { rmSync(m[2], { recursive: true, force: true, maxRetries: 3 }); } catch {}
+    console.log('swept away a left-behind headless Chrome', m[1], m[2]);
+  }
+} catch {}
 const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, ...(process.env.GL === 'soft' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']), '--window-size=1200,750', '--force-device-scale-factor=1', '--autoplay-policy=no-user-gesture-required', '--mute-audio', `--user-data-dir=/tmp/eh-cdp-profile-${port}`, 'about:blank'], { stdio: 'ignore' });
 // never leave a headless Chrome running the game behind (it slows the real browser down): close it however this script ends
 process.on('exit', () => { try { chrome.kill('SIGKILL'); } catch {} try { rmSync(`/tmp/eh-cdp-profile-${port}`, { recursive: true, force: true, maxRetries: 3 }); } catch {} });   // (and its profile: they had grown to 16 GB in /tmp by 2026-12-01)
@@ -11,9 +28,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 let targets; for (let i = 0; i < 50; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (targets.find(t => t.type === 'page')) break; } catch { } await sleep(200); }
 const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
 await new Promise(r => ws.onopen = r);
-let id = 0; const pend = new Map(); const logs = [];
+let id = 0; const pend = new Map(); const logs = (globalThis.__cdpLogs = []);
+ws.onclose = () => stuck('Chrome closed the connection');
+chrome.on('exit', () => stuck('Chrome went away'));
 ws.onmessage = e => { const m = JSON.parse(e.data); if (m.id && pend.has(m.id)) { pend.get(m.id)(m); pend.delete(m.id); } if (m.method === 'Runtime.consoleAPICalled') logs.push(m.params.args.map(a => a.value ?? a.description).join(' ')); if (m.method === 'Network.loadingFailed' && !m.params.canceled) logs.push('NETFAIL ' + m.params.errorText + ' ' + m.params.requestId); if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') logs.push('LOG ' + m.params.entry.text + ' ' + (m.params.entry.url || '')); if (m.method === 'Runtime.exceptionThrown') logs.push('EXC ' + JSON.stringify(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text)); };
-const send = (method, params = {}) => new Promise(r => { const i = ++id; pend.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const send = (method, params = {}) => new Promise(r => {
+  const i = ++id, timer = setTimeout(() => stuck(`${method} got no answer in ${CALL_LIMIT} s`), CALL_LIMIT * 1000);
+  pend.set(i, m => { clearTimeout(timer); r(m); }); ws.send(JSON.stringify({ id: i, method, params }));
+});
 await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable'); await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true });   // the profile is reused: never test yesterday's modules
 const api = {
   sleep, logs, send,
