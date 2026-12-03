@@ -1,0 +1,597 @@
+// Hide and seek with her sister, all over an island (Oscar, 2026-12-03: "do rain. then hide and seek. make sure characters
+// dont get into other objects"; the game itself is Claude's idea from the list he picked it from: "the sister hides
+// somewhere on the island, and a giggle or a bit of her dress peeks out. Find her, and she runs off to hide again").
+// The forest has its own round at the beech (crossing.js); this is every other island's.
+//   hidden     when the girl has been on an island a little while, free and by day, her sister is there before her: crouched
+//              behind one of three things of that island's own (`COVERS`, all three of one kind: a washing line in the
+//              village, corn stooks on the meadow, a giant cupcake on the candy island, an archery target at the castle).
+//              She was put there out of the picture, so nobody sees her come
+//   clues      now and then the thing rustles and she giggles; when the girl comes near she peeks over the top, more often;
+//              after half a minute unfound a few little hearts drift from the girl the way she is
+//   found      a tap on her or on what she hides behind, or walking right up to it: she jumps up laughing, they hop. Then she
+//              runs off (round things, as she always runs) to the next one, out of the picture if she can, and ducks
+//   the end    the third time: they both hop, hearts, a coin the first time on each island, and she runs home to bed.
+//              She hides again after a while (`REST`)
+// Nobody stands inside anything: each thing is a solid where the girl cannot walk; her sister is placed behind it as the
+// camera sees it, sunk just enough that her head stays under its top from the camera (worked out from where the camera
+// stands every frame), and walking up to the back of it finds her, so the two girls never stand in one place.
+// The spots were picked from each island's map by a script (flat lawn a step round, away from trees, walls, doors,
+// figures, puddles, the birdwatcher and the places toys stand her, and nothing tall between it and the camera) and looked
+// at in shots.
+import { E, S as SM, U, P, piece, ink, line, eye } from './cut.js';
+import { come, run, home, mine, seen } from './sister.js';
+
+/* the things she hides behind: drawn like everything else, one kind per island. `top`: the height (a share of the card's)
+   up to which it is wider than she is: her head stays under it while she hides */
+const COVER = {
+  // a washing line on two posts, a striped sheet and a dotted one
+  dorp: {
+    w: 250,
+    h: 200,
+    size: 1.06,
+    top: 0.8,
+    draw(g) {
+      for (const x of [22, 228]) {
+        piece(
+          g,
+          '#8D6A48',
+          P([
+            [x - 5, 22],
+            [x + 5, 22],
+            [x + 5, 192],
+            [x - 5, 192]
+          ])
+        );
+        piece(
+          g,
+          '#7A5A3E',
+          P([
+            [x - 12, 22],
+            [x + 12, 22],
+            [x + 12, 30],
+            [x - 12, 30]
+          ]),
+          0.6
+        );
+      }
+      line(g, '#E2D6C1', 2.4, [
+        [22, 32],
+        [125, 40],
+        [228, 32]
+      ]);
+      piece(
+        g,
+        '#F4ECDC',
+        SM([
+          [32, 36],
+          [122, 41],
+          [124, 120],
+          [122, 190],
+          [100, 184],
+          [78, 191],
+          [56, 184],
+          [34, 190],
+          [30, 118]
+        ])
+      );
+      for (const y of [70, 104, 138, 168])
+        ink(
+          g,
+          '#F4A6C4',
+          P([
+            [30, y],
+            [124, y + 1],
+            [124, y + 9],
+            [30, y + 8]
+          ])
+        );
+      piece(
+        g,
+        '#9ED9CF',
+        SM([
+          [128, 41],
+          [220, 36],
+          [222, 112],
+          [220, 188],
+          [198, 192],
+          [176, 185],
+          [152, 191],
+          [130, 186],
+          [126, 112]
+        ])
+      );
+      for (const [x, y] of [
+        [146, 66],
+        [182, 60],
+        [206, 86],
+        [160, 104],
+        [196, 128],
+        [148, 146],
+        [184, 166],
+        [210, 156]
+      ])
+        ink(g, '#FCF8F1', E(x, y, 6, 6));
+      for (const x of [40, 114, 136, 212])
+        piece(
+          g,
+          '#E6B748',
+          P([
+            [x - 3, 28],
+            [x + 3, 28],
+            [x + 3, 46],
+            [x - 3, 46]
+          ]),
+          0.5
+        );
+    }
+  },
+  // three sheaves of corn leant together, tied with a band
+  wei: {
+    w: 220,
+    h: 210,
+    size: 1.16,
+    top: 0.7,
+    draw(g) {
+      piece(g, '#C79A66', E(110, 196, 98, 9));
+      const sheaf = (pts, col, band) => {
+        piece(g, col, SM(pts));
+        ink(g, '#8D6A48', P(band));
+      };
+      sheaf(
+        [
+          [20, 198],
+          [34, 110],
+          [52, 52],
+          [80, 36],
+          [96, 84],
+          [98, 198]
+        ],
+        '#CF9C35',
+        [
+          [30, 124],
+          [96, 120],
+          [96, 130],
+          [28, 134]
+        ]
+      );
+      sheaf(
+        [
+          [122, 198],
+          [124, 84],
+          [140, 36],
+          [168, 52],
+          [186, 110],
+          [200, 198]
+        ],
+        '#CF9C35',
+        [
+          [124, 120],
+          [190, 124],
+          [192, 134],
+          [124, 130]
+        ]
+      );
+      sheaf(
+        [
+          [64, 200],
+          [72, 78],
+          [92, 22],
+          [128, 22],
+          [148, 78],
+          [156, 200]
+        ],
+        '#E6B748',
+        [
+          [70, 116],
+          [150, 116],
+          [151, 127],
+          [69, 127]
+        ]
+      );
+      for (let i = 0; i < 9; i++) {
+        const x = 88 + i * 5.5;
+        line(g, '#F2D987', 2, [
+          [x, 40],
+          [x + (i - 4) * 2.4, 14 + (i % 3) * 4]
+        ]);
+      }
+      for (let i = 0; i < 6; i++)
+        line(g, '#B98C3A', 1.6, [
+          [80 + i * 12, 150],
+          [82 + i * 12, 192]
+        ]);
+    }
+  },
+  // a giant cupcake: a pleated pink case, cream swirls, sprinkles and a cherry
+  regenboog: {
+    w: 220,
+    h: 214,
+    size: 1.04,
+    top: 0.6,
+    draw(g) {
+      piece(
+        g,
+        '#F4A6C4',
+        P([
+          [34, 118],
+          [186, 118],
+          [166, 204],
+          [54, 204]
+        ])
+      );
+      for (let i = 1; i < 8; i++) {
+        const x = 34 + i * 19;
+        line(g, '#E98FB0', 3, [
+          [x, 122],
+          [110 + (x - 110) * 0.86, 200]
+        ]);
+      }
+      piece(g, '#FCF8F1', U(E(110, 112, 88, 26), E(110, 84, 70, 28), E(110, 56, 48, 26), E(110, 34, 24, 16)));
+      ink(g, '#F4ECDC', E(96, 76, 40, 8, -0.1));
+      for (const [x, y, c, a] of [
+        [70, 104, '#9ED9CF', 0.6],
+        [146, 98, '#BBA6EA', -0.5],
+        [100, 70, '#E6B748', 0.3],
+        [134, 62, '#F4A6C4', 1.1],
+        [84, 50, '#BBA6EA', -0.9],
+        [122, 112, '#E2803E', 0.2]
+      ])
+        piece(g, c, E(x, y, 7, 2.6, a), 0.3);
+      line(g, '#6F8F4E', 2.6, [
+        [112, 20],
+        [124, 6]
+      ]);
+      piece(g, '#D9534F', E(110, 22, 12, 12));
+      ink(g, '#F2A3A0', E(106, 18, 4, 3));
+    }
+  },
+  // a round archery target on a bale of straw, an arrow in its gold
+  kasteel: {
+    w: 210,
+    h: 224,
+    size: 1.1,
+    top: 0.78,
+    draw(g) {
+      piece(
+        g,
+        '#E2C98A',
+        P([
+          [22, 160],
+          [188, 160],
+          [192, 214],
+          [18, 214]
+        ])
+      );
+      for (const y of [176, 194])
+        ink(
+          g,
+          '#C9A960',
+          P([
+            [20, y],
+            [190, y],
+            [190, y + 3],
+            [20, y + 3]
+          ])
+        );
+      piece(g, '#E2C98A', E(105, 92, 82, 80));
+      ink(g, '#FCF8F1', E(105, 92, 68, 66));
+      ink(g, '#4B3D3D', E(105, 92, 54, 52));
+      ink(g, '#7FB3CC', E(105, 92, 40, 39));
+      ink(g, '#E2803E', E(105, 92, 26, 25));
+      ink(g, '#E6B748', E(105, 92, 12, 12));
+      line(g, '#8D6A48', 3, [
+        [112, 88],
+        [176, 52]
+      ]);
+      piece(
+        g,
+        '#F4A6C4',
+        P([
+          [172, 46],
+          [190, 40],
+          [184, 58]
+        ]),
+        0.5
+      );
+    }
+  }
+};
+// (more to come: the beach a striped windbreak, the snow island a snowman; their islands have too little open lawn yet)
+
+const REST = 75; // seconds after a round before she hides again
+let rest = 20; // (shared by all islands: one sister)
+
+/** hide and seek on island `kind`, behind things at `spots` (the world's measure) */
+export function seeker(S, kind, spots) {
+  const D = COVER[kind];
+  if (!D) return null;
+  const { girl, sfx } = S,
+    [ox, oz] = S.at([0, 0]);
+  const covers = spots.map(([x, z], i) => {
+    const f = S.figure('verstop-' + kind + i, { ...D, frames: 1, thing: true, draw: g => D.draw(g) });
+    f.x = x;
+    f.z = z;
+    f.face = i % 2 ? -1 : 1;
+    f.wob = 0;
+    f.act = () => {
+      f.tilt = Math.sin(f.wob * 22) * 0.05 * f.wob;
+    };
+    f.onTap = () => tapCover(i);
+    S.solid({ x: x - ox, z: z - oz, r: f.W * 0.36 });
+    return f;
+  });
+  const me = { mode: null, at: -1, t: 0, round: 0, visit: 0, clue: 4, peek: 0, lost: 0, hints: 0 };
+  const zs = () => (mine(S, me) ? S.zus() : null);
+  const BACK = 0.62;
+  /** where she crouches behind cover i, as the camera sees it now, and how high her feet are: hidden or peeking (k 0..1) */
+  function behind(i, k) {
+    const c = covers[i],
+      [cx, cz, cy] = S.camAt();
+    let dx = c.x - cx,
+      dz = c.z - cz;
+    const l = Math.hypot(dx, dz) || 1;
+    dx /= l;
+    dz /= l;
+    const gy = S.heightAt(c.x, c.z) ?? 0,
+      top = c.H * D.top,
+      // (from up where the camera is, what stands BACK behind the top shows above it: so lower by the camera's slope)
+      slope = Math.max(0, (cy - gy - top) / l),
+      z = S.zus(),
+      H = z ? z.H : 1.3,
+      // (her feet as high as leaves her head just under its top as the camera sees it; peeking, her eyes over it)
+      base = top - BACK * slope - H,
+      hidden = base - 0.1,
+      peek = base + 0.9;
+    // (never up off the ground: standing is as high as she peeks)
+    return [c.x + dx * BACK, c.z + dz * BACK, gy, Math.min(0, hidden + (peek - hidden) * k)];
+  }
+  /** beside cover i, as the camera sees it: on the side away from the girl, a step clear of its edge */
+  function beside(i) {
+    const c = covers[i],
+      [cx, cz] = S.camAt();
+    let dx = c.x - cx,
+      dz = c.z - cz;
+    const l = Math.hypot(dx, dz) || 1;
+    dx /= l;
+    dz /= l;
+    const rx = -dz,
+      rz = dx,
+      side = (girl.x - c.x) * rx + (girl.z - c.z) * rz > 0 ? -1 : 1,
+      out = c.W * 0.5 + 0.32;
+    // (the side away from the girl if nothing stands there, a lamp post say; else the other side)
+    const gy = S.heightAt(c.x, c.z) ?? 0;
+    for (const sd of [side, -side]) {
+      const x = c.x + rx * sd * out + dx * 0.15,
+        z = c.z + rz * sd * out + dz * 0.15;
+      if (S.free(x, z, gy) && S.free(x + rx * sd * 0.3, z + rz * sd * 0.3, gy)) return [x, z];
+    }
+    for (const sd of [side, -side]) {
+      const x = c.x + rx * sd * out + dx * 0.15,
+        z = c.z + rz * sd * out + dz * 0.15;
+      if (S.heightAt(x, z) !== null) return [x, z];
+    }
+    return [c.x - dx * 0.9, c.z - dz * 0.9];
+  }
+  const far = i => {
+    const [x, z, y] = behind(i, 0);
+    return !seen(x, y + 0.6, z);
+  };
+  function place(z, i, k) {
+    const [x, zz, y, lift] = behind(i, k);
+    z.x = x;
+    z.z = zz;
+    z.y = y;
+    z.lift = lift;
+    z.walking = false;
+    z.view = 'front';
+  }
+  function hideAt(i) {
+    me.at = i;
+    me.mode = 'hide';
+    me.t = 0;
+    me.clue = 5 + Math.random() * 3;
+    me.peek = 0;
+    me.lost = 0;
+  }
+  function found() {
+    const z = zs();
+    if (!z || me.mode !== 'hide') return;
+    me.mode = 'found';
+    me.t = 0;
+    me.round++;
+  }
+  function tapCover(i) {
+    const c = covers[i];
+    c.wob = 1;
+    sfx.rustle();
+    if (me.mode === 'hide' && i === me.at) found();
+    else if (me.mode === 'hide') {
+      // (not here: somewhere her sister giggles, and her own thing rustles)
+      setTimeout(() => {
+        if (me.mode !== 'hide') return;
+        covers[me.at].wob = 0.6;
+        sfx.giggle();
+      }, 600);
+    }
+  }
+  /** the next one to run to: not this one, out of the picture if one is, else the furthest from the girl */
+  function next() {
+    const others = covers.map((c, i) => i).filter(i => i !== me.at),
+      out = others.filter(far),
+      pool = out.length ? out : others;
+    return pool.sort(
+      (a, b) =>
+        Math.hypot(covers[b].x - girl.x, covers[b].z - girl.z) - Math.hypot(covers[a].x - girl.x, covers[a].z - girl.z)
+    )[0];
+  }
+  function stop() {
+    me.mode = null;
+    me.visit = 0;
+    rest = REST;
+  }
+  return {
+    covers,
+    state: () => ({ mode: me.mode, at: me.at, to: me.to, round: me.round, peeking: me.peek > 0, sister: !!zs() }),
+    /** tests: hide her now behind cover i */
+    hideNow(i = 0) {
+      const z = come(S, me, behind(i, 0));
+      if (!z) return false;
+      z.onTap = () => (me.mode === 'hide' ? found() : ((z.hopV = 2), sfx.giggle()));
+      me.round = 0;
+      hideAt(i);
+      place(z, i, 0);
+      return true;
+    },
+    /** tests: she peeks now */
+    peekNow() {
+      if (me.mode === 'hide') me.peek = 1;
+    },
+    behind,
+    step({ dt }) {
+      for (const c of covers) if (c.wob > 0) c.wob = Math.max(0, c.wob - dt * 2);
+      const here = S.where() === kind;
+      if (!me.mode) {
+        if (!here) {
+          me.visit = 0;
+          return;
+        }
+        const z = S.zus();
+        // (out with another moment, or just back from one: she rests a while before she hides)
+        if (z && z.out) rest = Math.max(rest, 40);
+        rest = Math.max(0, rest - dt);
+        me.visit += dt;
+        if (rest > 0 || me.visit < 12 || !z || z.out || S.playing() || S.eve() > 0.3 || S.riding()) return;
+        // she is there before the girl: behind one of them that is out of the picture
+        const free = covers.map((c, i) => i).filter(far);
+        if (!free.length) return;
+        const i = free[Math.floor(Math.random() * free.length)];
+        if (!come(S, me, behind(i, 0))) return;
+        z.onTap = () => (me.mode === 'hide' ? found() : ((z.hopV = 2), sfx.giggle()));
+        me.round = 0;
+        hideAt(i);
+        place(z, i, 0);
+        return;
+      }
+      const z = zs();
+      if (!z) {
+        stop();
+        return;
+      } // (another moment took her, or the girl left the island: she is home in bed)
+      me.t += dt;
+      if (me.mode === 'hide') {
+        const c = covers[me.at],
+          d = Math.hypot(girl.x - c.x, girl.z - c.z),
+          near = d < 3.4;
+        // walking right up to it (round its back, too): found, so the two of them never stand in one place
+        if (d < c.W * 0.36 + 0.55) {
+          found();
+          return;
+        }
+        me.clue -= dt * (near ? 2 : 1);
+        if (me.clue <= 0) {
+          me.clue = 6 + Math.random() * 4;
+          c.wob = near ? 0.8 : 0.5;
+          sfx.giggle();
+          if (near) me.peek = 1;
+        }
+        if (me.peek > 0) me.peek = Math.max(0, me.peek - dt * 0.8);
+        place(z, me.at, Math.sin(me.peek * Math.PI) ** 0.6);
+        // (mine) not found for half a minute: a few little hearts drift from the girl the way she is
+        me.lost += dt;
+        if (me.lost > 30) {
+          me.lost = 18;
+          const dx = c.x - girl.x,
+            dz = c.z - girl.z,
+            l = Math.hypot(dx, dz) || 1;
+          for (let k = 1; k <= 3; k++)
+            setTimeout(
+              () =>
+                S.confetti(
+                  girl.x + (dx / l) * k * 0.7,
+                  (girl.y || 0) + 1.1,
+                  girl.z + (dz / l) * k * 0.7,
+                  ['#f2a7c0', '#f6c6d8'],
+                  2,
+                  S.heartGeo,
+                  0.8,
+                  true
+                ),
+              k * 260
+            );
+        }
+      } else if (me.mode === 'found') {
+        const c = covers[me.at];
+        if (me.t < dt * 1.5) {
+          me.from = [z.x, z.z, z.lift || 0];
+          me.side = beside(me.at);
+          z.hopV = 3.4;
+          girl.hopV = 2.4;
+          c.wob = 1;
+          sfx.giggle();
+          S.confetti(
+            z.x,
+            (z.y || 0) + 1,
+            z.z + 0.3,
+            ['#f2a7c0', '#f6c6d8', '#fbf7ee', '#eac15a'],
+            12,
+            S.heartGeo || S.starGeo,
+            2.2
+          );
+        }
+        // out she jumps, to the side away from the girl, into the open
+        const e = Math.min(1, me.t / 0.4),
+          k = e * e * (3 - 2 * e);
+        z.x = me.from[0] + (me.side[0] - me.from[0]) * k;
+        z.z = me.from[1] + (me.side[1] - me.from[1]) * k;
+        z.y = S.heightAt(z.x, z.z) ?? z.y;
+        z.lift = me.from[2] * (1 - k);
+        z.walking = false;
+        z.view = 'front';
+        if (me.round >= 3) {
+          if (me.t > 0.9 && me.t - dt <= 0.9) {
+            z.hopV = 2.8;
+            girl.hopV = 2.6;
+            sfx.chime();
+            S.confetti(
+              z.x,
+              (z.y || 0) + 1.2,
+              z.z,
+              ['#f2a7c0', '#f6c6d8', '#fbf7ee', '#eac15a'],
+              22,
+              S.heartGeo || S.starGeo,
+              2.8
+            );
+            S.coins.reward('verstop-' + kind, z.x, (z.y || 0) + 1.4, z.z);
+          }
+          if (me.t > 2.6) {
+            home(S, me, z.x < girl.x ? -1 : 1);
+            stop();
+          }
+        } else if (me.t > 1.3) {
+          me.mode = 'run';
+          me.t = 0;
+          me.to = next();
+          // (where to run is fixed when she sets off, as the camera then sees it: the way round things is worked out once)
+          me.goal = behind(me.to, 0);
+          sfx.giggle();
+        }
+      } else if (me.mode === 'run') {
+        // to its far side as the camera sees it, round things (it is a solid: she never runs through it)
+        const [tx, tz] = me.goal,
+          there = run(z, tx, tz, dt, 3.3);
+        z.lift = 0;
+        if (there || (me.t > 12 && far(me.to))) {
+          hideAt(me.to);
+          me.duck = 0;
+        }
+      }
+      if (me.mode === 'hide' && me.duck !== undefined && me.duck < 1) {
+        // she has just got there: she ducks, not drops
+        me.duck = Math.min(1, me.duck + dt * 3);
+        const [, , , lift] = behind(me.at, 0);
+        z.lift = lift * me.duck;
+        if (me.duck >= 1) me.duck = undefined;
+      }
+    }
+  };
+}

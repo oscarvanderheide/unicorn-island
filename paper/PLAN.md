@@ -948,6 +948,44 @@ now and then. When it stops a paper rainbow is let down behind the islands for a
 up slowly (half a minute), so there is time to jump in them in the sun. Test: `tests/t-paper-rain.mjs`
 (`ONLY=sky|splash|look`; `look` with `SETS=` shoots every puddle); `__p.rain(on, now)`, `__p.rainStats()`.
 
+## Hide and seek all over an island (Oscar, 2026-12-03)
+
+"do rain. then hide and seek. make sure characters dont get into other objects. spent a lot of time fixing those kind of
+visual bugs". The game is Claude's idea from the list he picked it from ("the sister hides somewhere on the island, and a
+giggle or a bit of her dress peeks out. Find her, and she runs off to hide again"); all of it below is Claude's. The forest
+keeps its own round at the beech (crossing.js); this is the village's, the meadow's, the candy island's and the castle's
+(seek.js, spots in paper.js `HIDES`).
+- **She is there before her**: when the girl has been on one of these islands 12 s, by day, free (no toy, not riding) and
+  her sister is in bed and has rested (75 s after a round, 40 s after any other moment had her out), her sister is
+  crouched behind one of three things of that island's own, one that is out of the picture, so nobody sees her come: a
+  washing line with a striped and a dotted sheet (village), three corn sheaves leant together (meadow), a giant cupcake
+  (candy island), an archery target on a straw bale (castle).
+- **Clues**: every 6 to 10 s the thing rustles and she giggles (twice as often when the girl is within 3.4); near, she
+  peeks: her head and eyes come up over the top for a moment. After 30 s unfound a few little hearts drift from the girl
+  the way she is.
+- **Found**: a tap on her or on what she hides behind, or walking right up to it: she jumps out to the side (away from
+  the girl, a side with nothing standing there), laughing, and they hop. A tap on the wrong one: a rustle, and somewhere
+  she giggles. Then she runs to the next one, out of the picture if one is, and ducks. The third time: both hop, hearts,
+  a chime, a coin the first time on each island (`verstop-<island>`), and she runs home to bed. Nothing counts rounds.
+- **Nobody inside anything**: each thing is a solid; she crouches behind it as the camera sees it, sunk just so far that
+  her head stays under its top from where the camera stands (worked out every frame); never lifted off the ground
+  (paper.js resets that), which is why the things are a little lower than she is. Walking up to its back finds her, so the
+  two girls never stand in one place. Her way between them now goes round everyone standing about as well as round
+  solids (paper.js `standing`, only for her sister's way: running to hide she went through the meadow's balloon basket
+  and the castle's peacock), and stretch by stretch (sister.js `run`: the way-finder looks only about 8 steps round her,
+  and after that stretch she ran straight on through whatever stood there; this was so in every moment that called her
+  from far). The candy floss and ice cream carts got a solid on their left too (beach2.js `vendor`): their solid sat to the
+  right, and the left half of the card was walk-through.
+- **The spots**: found by a script on each island's map (flat lawn a step round, away from trees, walls, doors, figures,
+  puddles, the birdwatcher and the places toys stand her, nothing tall in front), then checked in the page for anything the
+  map leaves out (a pinwheel, a flower bed's edge; nothing over 0.2 within reach, nothing tall in front up to 6 steps), and
+  looked at hidden, peeking and found at 750 × 313. The village is crowded: its third spot stands on the raised lawn
+  behind the clothes shop, which hides it from some places (and that is fine for hiding).
+- Not yet: the beach (a striped windbreak) and the snow island (a snowman): too little open lawn on their maps for three.
+- Test: `tests/t-paper-seek.mjs` (`SETS=`, `ONLY=look|near|spawn|play`): every spot hidden and peeking, nothing within reach,
+  she hides by herself out of the picture, and three rounds with a check that on her way she cuts into nobody's card (two
+  cards at about the same depth from the camera and overlapping side by side); `__p.seek(island, hide, peek)`.
+
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 
 A bonus after flying: "an island where we can enter a submarine thats at a jetty in the water. when we enter we go down in

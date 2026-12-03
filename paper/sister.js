@@ -16,6 +16,8 @@ let stage = { seen: () => false, way: () => [] };
 export function attach(o) {
   stage = o;
 }
+/** is a place of the world in the picture now */
+export const seen = (x, y, z) => stage.seen(x, y, z);
 export function come(S, owner, from) {
   const z = S.zus();
   if (!z) return null;
@@ -58,6 +60,14 @@ export function run(z, tx, tz, dt, v = 2.6) {
   if (!z.way || z.way.goal[0] !== tx || z.way.goal[1] !== tz)
     z.way = { goal: [tx, tz], pts: [...stage.way(z, tx, tz), [tx, tz]] };
   while (z.way.pts.length > 1 && Math.hypot(z.way.pts[0][0] - z.x, z.way.pts[0][1] - z.z) < 0.15) z.way.pts.shift();
+  // (the way-finder looks only so far round her: at the end of a stretch that is not yet the goal, the next stretch from
+  //  here, or she ran the rest in a straight line through whatever stood there)
+  if (z.way.pts.length === 1 && (z.way.more ?? 0) < 8 && Math.hypot(tx - z.x, tz - z.z) > 0.8) {
+    const more = (z.way.more ?? 0) + 1,
+      pts = stage.way(z, tx, tz);
+    if (pts.length) z.way = { goal: [tx, tz], pts: [...pts, [tx, tz]], more };
+    else z.way.more = 8;
+  }
   const [px, pz] = z.way.pts[0];
   if (z.way.pts.length > 1) {
     const dx = px - z.x,

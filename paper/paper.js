@@ -85,6 +85,7 @@ import diepzee from './set-diepzee.js';
 import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
 import { watcher } from './watcher.js';
+import { seeker } from './seek.js';
 import { BITS } from './potion.js';
 import { wingOutline, drawWing } from './wing.js';
 import { CARDS3 } from './cards3.js';
@@ -804,6 +805,30 @@ const WATCH = {
   kasteel: [98.6, 2.0],
   sneeuw: [17.6, -97.0]
 };
+/** where her sister hides on each island, in hide and seek (seek.js; the forest has its own round at the beech): three
+ *  spots each, the world's measure, picked from the island's map */
+const HIDES = {
+  dorp: [
+    [1.11, 6.38],
+    [10.61, 2.78],
+    [-4.89, -6.62]
+  ],
+  wei: [
+    [46.47, 1.49],
+    [68.47, 5.99],
+    [73.97, -4.01]
+  ],
+  regenboog: [
+    [120.05, 42.1],
+    [114.05, 59.6],
+    [123.05, 55.6]
+  ],
+  kasteel: [
+    [98.41, 7.26],
+    [119.91, -2.24],
+    [88.41, 3.76]
+  ]
+};
 function buildSet(def) {
   const t0 = performance.now(),
     [ox, oz] = ORIGIN[def.name] || [0, 0],
@@ -1161,6 +1186,16 @@ function buildSet(def) {
       s.step = e => {
         if (own) own(e);
         bw.step({ ...e, away: fallen.some(o => o.kind === 'vogelaar') });
+      };
+    }
+    // hide and seek with her sister on this island (seek.js)
+    const hs = HIDES[def.name] && seeker(S, def.name, HIDES[def.name]);
+    if (hs) {
+      const own = s.step;
+      s.seek = hs;
+      s.step = e => {
+        if (own) own(e);
+        hs.step(e);
       };
     }
     s.names = { ...tapped, ...(built.names || {}) };
@@ -1681,7 +1716,16 @@ sisterAttach({
     const v = new THREE.Vector3(x, y, z).project(camera);
     return v.z < 1 && Math.abs(v.x) < 1.04 && Math.abs(v.y) < 1.06;
   },
-  way: (f, x, z) => wayTo(x, z, f)
+  way: (f, x, z) => {
+    // (round whoever stands about too, not only round solids: running to hide she went through the meadow's balloon basket
+    //  and the castle's peacock, paper cutting into paper)
+    around = standing(f, x, z);
+    try {
+      return wayTo(x, z, f);
+    } finally {
+      around = null;
+    }
+  }
 }); // (her sister comes and goes outside the picture, round things: sister.js)
 /* her unicorn's mama: the grown unicorn (Oscar, 2026-11-28). She is nowhere until she comes down to the top of the castle's
    tower; then she is with them at the feast and flies them home. A set or the ending moves her; nothing else does */
@@ -4663,9 +4707,30 @@ const heightAt = (x, z, who = null) => {
   const f = floorAt(x, z, who);
   return f ? f.h : null;
 };
+/** while her sister's way is worked out: who stands about on the ground near it, [x, z, how far to keep off] (sister.js) */
+let around = null;
+function standing(me, gx, gz) {
+  const x0 = Math.min(me.x, gx) - 4,
+    x1 = Math.max(me.x, gx) + 4,
+    z0 = Math.min(me.z, gz) - 4,
+    z1 = Math.max(me.z, gz) + 4,
+    out = [];
+  for (const f of figures) {
+    if (f === me || !f.g.visible || f.H < 0.35 || f.x < x0 || f.x > x1 || f.z < z0 || f.z > z1) continue;
+    if (/^verstop-/.test(f.name)) continue; // (the things she hides behind are solids already)
+    const gy = heightAt(f.x, f.z, f) ?? f.y ?? 0;
+    if ((f.y || 0) + (f.lift || 0) - gy > 0.5) continue; // (up in the air: a bird, a kite)
+    const r = f.W * 0.5 + 0.3;
+    // (not one she starts or ends in: she would find no way at all)
+    if (Math.hypot(me.x - f.x, me.z - f.z) < r || Math.hypot(gx - f.x, gz - f.z) < r) continue;
+    out.push([f.x, f.z, r]);
+  }
+  return out;
+}
 function free(x, z, fromH, me = girl) {
   const h = heightAt(x, z, me);
   if (h === null || Math.abs(h - fromH) > 0.34) return false;
+  if (around) for (const [ax, az, r] of around) if (Math.hypot(x - ax, z - az) < r) return false;
   for (const s of sets) {
     if (x < s.box[0] || x > s.box[2] || z < s.box[1] || z > s.box[3]) continue;
     for (const o of s.solids) if (o.fig !== me && Math.hypot(x - o.x, z - o.z) < o.r + 0.18) return false;
@@ -7032,6 +7097,15 @@ window.__p = {
   watcher: name => {
     const q = sets.find(s => s.name === name);
     return q && q.watcher ? q.watcher.state() : null;
+  },
+  /** (for tests) hide and seek on island `name` (seek.js): its state; hide(i) hides her sister behind cover i now */
+  seek: (name, hide, peek) => {
+    const q = sets.find(s => s.name === name);
+    if (!q || !q.seek) return null;
+    if (hide !== undefined && hide !== null) q.seek.hideNow(hide);
+    if (peek) q.seek.peekNow();
+    const st = q.seek.state();
+    return { ...st, covers: q.seek.covers.map(c => [c.x, c.z, c.W, c.H]), zus: [zus.x, zus.z, zus.y, zus.lift] };
   },
   /** (for tests) figure `name` is given `kind` as if from her hands (gifts.js): `gave`, the flower's { kind, v } */
   gift(name, kind, gave) {
