@@ -21,6 +21,7 @@ import { THINGS } from './things.js';
 import { PROPS } from './people.js';
 import { VEG } from './veg.js';
 import { holdOf, HOLDS } from './cardfield.js';
+import { WEARABLE } from './wear.js';
 
 const GREENS = ['wortel', 'tomaat', 'kool', 'pompoen'];
 /** loves: what they love; act: how they show it (default 'hearts'); no: what they will not have; how: how they say no
@@ -148,9 +149,9 @@ export const groupOf = kind =>
 /** how each kind of one takes each kind of thing (the acts are below) */
 export const PLAIN = {
   person: { food: 'bite', flower: 'smell', clothes: 'huh', sweet: 'lick' },
-  peck: { food: 'peck', flower: 'peck', clothes: 'tug', sweet: 'peck' },
+  peck: { food: 'peck', flower: 'tug', clothes: 'tug', sweet: 'peck' },
   graze: { food: 'gobble', flower: 'gobble', clothes: 'chew', sweet: 'lick' },
-  nibble: { food: 'nibble', flower: 'nibble', clothes: 'toss', sweet: 'lick' },
+  nibble: { food: 'nibble', flower: 'smell', clothes: 'toss', sweet: 'lick' },
   gulp: { food: 'gulp', flower: 'toss', clothes: 'toss', sweet: 'lick' },
   dragon: { food: 'toast', flower: 'toast', clothes: 'toast', sweet: 'toast' }
 };
@@ -246,8 +247,8 @@ export function likes(S) {
       rot: 0,
       flip: 1,
       tw: null,
-      go(dur, fn) {
-        it.tw = { t: 0, dur, fn };
+      go(dur, fn, done = null) {
+        it.tw = { t: 0, dur, fn, done };
       },
       where() {
         const p = new THREE.Vector3();
@@ -269,7 +270,11 @@ export function likes(S) {
           it.tw.t += dt;
           const k = Math.min(1, it.tw.t / it.tw.dur);
           it.tw.fn(k);
-          if (k >= 1) it.tw = null;
+          if (k >= 1) {
+            const d = it.tw.done;
+            it.tw = null;
+            if (d) d();
+          }
         }
         m.visible = f.g.visible && f.view === 'side' && it.s > 0.02;
         m.position.set((it.fx - 0.5) * f.W + it.fwd, (1 - it.fy) * f.H + it.up, 0.014);
@@ -348,42 +353,46 @@ export function likes(S) {
       [1.55, () => ((f.hopV = 2.2), sfx.yum(), hearts(f, 5))]
     ],
     // a person smells a flower: sniff, and a happy sigh with a few hearts; then it is tucked away
-    smell: (f, it) => [
+    // (`keep`: a thing they can wear goes up onto their head at the end, wear.js; without it, it goes as before)
+    smell: (f, it, keep) => [
       [0.3, () => sfx.sniff()],
       [0.75, () => (sfx.chime(), hearts(f, 6), (f.hopV = 1.6))],
-      [1.5, () => it && it.go(0.3, k => (it.s = 1 - k))]
+      [1.5, () => (keep ? keep() : it && it.go(0.3, k => (it.s = 1 - k)))]
     ],
-    // a person looks at a sock: this way, that way, the other way, and tosses it away over their head
-    huh: (f, it) => [
+    // a person looks at a sock: this way, that way, the other way, and puts it on their head
+    huh: (f, it, keep) => [
       [0.35, () => (sfx.boing(), it && (it.flip = -1))],
       [0.65, () => it && (it.flip = 1)],
       [0.95, () => (sfx.boing(), it && (it.flip = -1))],
-      [1.35, () => (sfx.whoosh(), (f.hopV = 2), away(it))]
+      [1.35, () => (keep ? ((f.hopV = 2), keep()) : (sfx.whoosh(), (f.hopV = 2), away(it)))]
     ],
-    // a grazer chews on a boot, and spits it out: ptoo!
-    chew: (f, it) => [
+    // a grazer chews on a boot, and tosses it up onto its head (or spits it out: ptoo!)
+    chew: (f, it, keep) => [
       [0.3, () => (sfx.munch(), it && (it.rot = 0.3))],
       [0.6, () => (sfx.munch(), it && (it.rot = -0.3))],
       [0.9, () => (sfx.munch(), it && (it.rot = 0.2))],
-      [1.3, () => ((f.hopV = 1.8), sfx.ptoo(), away(it, 0.6, 1.2, 0.5))]
+      [
+        1.3,
+        () => (keep ? ((f.hopV = 2.2), sfx.boing(), keep()) : ((f.hopV = 1.8), sfx.ptoo(), away(it, 0.6, 1.2, 0.5)))
+      ]
     ],
-    // a bird tugs at it, and flaps off with it, up and away
-    tug: (f, it) => [
+    // a bird tugs at it, and with a flap it is on its head (or it flaps off with it, up and away)
+    tug: (f, it, keep) => [
       [0.3, () => ((f.hopV = 1.2), sfx.peep(), it && (it.rot = 0.4))],
       [0.55, () => ((f.hopV = 1.2), sfx.peep(), it && (it.rot = -0.3))],
       [0.8, () => ((f.hopV = 1.2), sfx.peep(), it && (it.rot = 0.2))],
-      [1.1, () => ((f.hopV = 3.4), sfx.flutter(), away(it))]
+      [1.1, () => ((f.hopV = 3.4), sfx.flutter(), keep ? keep() : away(it))]
     ],
     // little ones nibble: many tiny bites
     nibble: (f, it) =>
       [0.3, 0.42, 0.54, 0.66, 0.9, 1.02, 1.14, 1.26]
         .map((t, i) => [t, () => (sfx.nibble(), i % 2 || (f.hopV = 0.8), bites(it, 8 - i))])
         .concat([[1.6, () => ((f.hopV = 2.6), sfx.peep(), hearts(f, 6))]]),
-    // tossed up from the nose and caught, twice, and the third time it flies off
-    toss: (f, it) => [
+    // tossed up from the nose and caught, twice, and the third time it lands on their head (or flies off)
+    toss: (f, it, keep) => [
       [0.3, () => (sfx.boing(), (f.hopV = 1.4), hopUp(it))],
       [0.85, () => (sfx.boing(), (f.hopV = 1.4), hopUp(it))],
-      [1.4, () => (sfx.whoosh(), (f.hopV = 2.4), away(it, 0.8, 2))],
+      [1.4, () => (keep ? (sfx.boing(), keep()) : (sfx.whoosh(), (f.hopV = 2.4), away(it, 0.8, 2)))],
       [2.1, () => hearts(f, 6)]
     ],
     // a seal tosses it up and catches it in its mouth: gulp
@@ -463,6 +472,10 @@ export function likes(S) {
     'gulp',
     'lick'
   ]);
+  // (the acts in which the thing is eaten: it is not there any more to wear)
+  const EATEN = new Set(['peck', 'gobble', 'toast', 'bite', 'nibble', 'gulp', 'lick']),
+    // (the acts that put it on themselves at their end; after any other it goes on when they are done)
+    PUTS_ON = new Set(['smell', 'huh', 'chew', 'tug', 'toss']);
   const play = (f, kind, name) => {
     const type = TYPE[base(f.name)] || 'person';
     let it = null;
@@ -471,7 +484,35 @@ export function likes(S) {
       // (what is tossed starts on top of the head; what is pecked at lies in front of the feet)
       it = card(f, kind, name === 'toss' ? [at[0] - 0.1, 0.12] : at);
     }
-    run(f, ACTS[name](f, it), 0, it);
+    const W = S.wear,
+      what = kind === 'bloem' ? S.shared.gave : kind;
+    // it goes up onto their head: from their mouth (the card there flies up), and from then on it is worn
+    const keep =
+      W && WEARABLE.has(kind) && !EATEN.has(name) && W.can(f)
+        ? () => {
+            const p = W.head(f);
+            if (!it || !p) return void W.put(f, kind, what);
+            const [x0, y0, u0, w0, r0] = [it.fx, it.fy, it.up, it.fwd, it.rot];
+            it.flip = 1;
+            it.go(
+              0.35,
+              k => {
+                it.fx = x0 + (p[0] - x0) * k;
+                it.fy = y0 + (p[1] - y0) * k;
+                it.up = u0 * (1 - k) + Math.sin(k * Math.PI) * 0.25;
+                it.fwd = w0 * (1 - k);
+                it.rot = r0 * (1 - k);
+              },
+              () => {
+                it.off();
+                W.put(f, kind, what);
+              }
+            );
+          }
+        : null;
+    const list = ACTS[name](f, it, keep);
+    if (keep && !PUTS_ON.has(name)) list.push([list[list.length - 1][0] + 0.2, keep]);
+    run(f, list, 0, it);
   };
   return {
     /** she offers `kind` to f: true if f will not have it (and says no, the thing stays in her hands) */
@@ -506,12 +547,13 @@ export function likes(S) {
       return type && group ? PLAIN[type][group] : null;
     },
     type: f => TYPE[base(f.name)] || null,
+    base,
     /** for the tests: every one with a kind, drawn side by side with `kind` at their mouth, as a picture (data URL) */
     /** for the tests: a flower to give when she has not picked one */
     someFlower() {
       if (!S.shared.gave) S.shared.gave = { kind: [...HOLDS.keys()][0], v: 0 };
     },
-    sheet(figs, kind = 'appel') {
+    sheet(figs, kind = 'appel', worn = false) {
       if (kind === 'bloem') this.someFlower();
       const seen = new Set(),
         list = figs.filter(f => {
@@ -539,7 +581,8 @@ export function likes(S) {
         g.scale(k, k);
         f.views.side(g, 0);
         const at = mouthOf(f, TYPE[base(f.name)]);
-        if (c) {
+        if (worn) S.wear.sheetDraw(g, f, kind, S.shared.gave);
+        else if (c) {
           const hh = (Math.min(c.size, f.H * 0.28) / f.H) * f.h,
             ww = (hh * c.D.w) / c.D.h;
           g.translate(at[0] * f.w - ww / 2, at[1] * f.h - hh / 2);
@@ -548,7 +591,7 @@ export function likes(S) {
         }
         g.restore();
         g.fillStyle = '#c00';
-        g.fillRect(x0 + 5 + at[0] * f.w * k - 2, y0 + 5 + at[1] * f.h * k - 2, 4, 4);
+        if (!worn) g.fillRect(x0 + 5 + at[0] * f.w * k - 2, y0 + 5 + at[1] * f.h * k - 2, 4, 4);
         g.fillStyle = '#333';
         g.font = '13px sans-serif';
         g.fillText(base(f.name), x0 + 6, y0 + CH - 8);

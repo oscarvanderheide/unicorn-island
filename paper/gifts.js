@@ -39,7 +39,8 @@ export function matOf(key, D, v = 0) {
  *  the top left) on that point, turned `rot`. Gives back { set(key, D, v), off(), step() } */
 export function glued(f, at, size, anchor = [0.5, 1], rot = 0) {
   let mesh = null,
-    D = null;
+    D = null,
+    own = null; // (a material of its own, for a wearer cut at the water: the shared one stays whole)
   const me = {
     set(key, d, v = 0) {
       me.off();
@@ -57,6 +58,8 @@ export function glued(f, at, size, anchor = [0.5, 1], rot = 0) {
       if (!mesh) return;
       f.mesh.remove(mesh);
       mesh.geometry.dispose();
+      if (own) own.dispose();
+      own = null;
       mesh = null;
     },
     on: () => !!mesh,
@@ -65,6 +68,10 @@ export function glued(f, at, size, anchor = [0.5, 1], rot = 0) {
       const p = f.view === 'side' ? at(f.frame) : null;
       mesh.visible = !!p && f.g.visible;
       if (!p) return;
+      // (a swimmer's card is cut off at the water: what it wears is cut there too)
+      const cut = f.mat && f.mat.clippingPlanes;
+      if (cut && cut.length && !own) mesh.material = own = mesh.material.clone();
+      if (own) own.clippingPlanes = cut && cut.length ? cut : null;
       // (in front of the wearer's card by a hair: the figure's card is at 0, and her drawing faces +z)
       mesh.position.set((p[0] / f.w - 0.5) * f.W, (1 - p[1] / f.h) * f.H, 0.012);
     }
@@ -73,7 +80,7 @@ export function glued(f, at, size, anchor = [0.5, 1], rot = 0) {
 }
 
 /** the flower she gave, kept: `gave` is { kind, v } of the flower card (props.js bouquet) */
-const flowerOf = gave => {
+export const flowerOf = gave => {
   const D = gave && holdOf(gave.kind);
   return D ? { key: 'bloem|' + gave.kind + '|' + (gave.v || 0), D, v: gave.v || 0 } : null;
 };
@@ -82,12 +89,17 @@ const flowerOf = gave => {
  *  o: { at(frame), size, anchor, rot, D (the drawing, for things that are not flowers), done(f) (its own little act) } */
 export function keeps(S, f, name, kind, o) {
   const g = glued(f, o.at, o.size, o.anchor, o.rot);
+  // (one thing worn at a time: what they wore before comes off, wear.js; and what they wear that is not this kind is
+  // worn by wear.js, after a reload too)
+  if (S.keeper) S.keeper(name, kind);
   const put = what => {
     if (kind === 'bloem') {
       const fl = flowerOf(what);
       if (!fl) return false;
       g.set(fl.key, fl.D, fl.v);
-    } else g.set(name + '|' + kind, o.D, 0);
+    } else if (what === kind) g.set(name + '|' + kind, o.D, 0);
+    else return false;
+    if (S.wornSlot) S.wornSlot(f, g);
     return true;
   };
   let restored = false;

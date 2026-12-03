@@ -45,6 +45,7 @@ export default async function (t) {
       await t.ev(`__p.placeAt(${p[0] - 1.6}, ${p[1] + 1.2})`);
       await t.sleep(1800);
       const kids0 = await t.ev(`__p.dbg.figures.find(f => f.name === '${name}').mesh.children.length`);
+      const worn0 = (await t.ev(`__p.wears('${name}')`)) ? 1 : 0;
       const r = await t.ev(`__p.likesTry('${name}', '${kind}')`);
       ok(r === 'plain' || r === 'love', `${name} takes ${kind}: ${r} (${act})`);
       await t.sleep(act === 'toss' ? 1000 : 600);
@@ -67,7 +68,12 @@ export default async function (t) {
       const left = await t.ev(
         `(f => [f.mesh.children.length, f.lean || 0])(__p.dbg.figures.find(f => f.name === '${name}'))`
       );
-      ok(left[0] === kids0 && !left[1], `${name}: done, nothing left (${left})`);
+      // (what they put on stays on their head, wear.js: one card more)
+      const worn = (await t.ev(`__p.wears('${name}')`)) ? 1 : 0;
+      ok(
+        left[0] === kids0 - worn0 + worn && !left[1],
+        `${name}: done, nothing left but what they wear (${left}, ${worn})`
+      );
       ok(!(await t.ev(`__p.likes().busy`)).length, 'nobody still busy');
     }
   }

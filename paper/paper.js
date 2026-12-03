@@ -93,6 +93,7 @@ import { openMirror } from './mirrorui.js';
 import { tick as sisterTick, attach as sisterAttach } from './sister.js';
 import { PRICES } from './props.js';
 import { likes } from './likes.js';
+import { wearing } from './wear.js';
 import { ORIGIN, WORLDS, SPREAD } from './lands.js';
 const SETS = {
   eiland,
@@ -1010,6 +1011,8 @@ function buildSet(def) {
     water: (h, pts, open = false, wade = 0) => {
       s.floors.push({ h, pts: pts.map(W), swim: true, open, wade });
     }, // light water: a floor only for somebody with a snorkel, and she swims on it (`open`: a bathing place, anyone may swim; `wade`: shallow, she wades in it this deep instead of swimming: the gummy bear's lemonade)
+    wornSlot: (f, g) => wear.take(f, g), // (a keeper's worn thing, gifts.js: one at a time, wear.js)
+    keeper: (name, kind) => wear.keeper(name, kind),
     offer: (fn, peek) => {
       // (`peek`: what she holds, without giving it, or null: so that who will not have it can say no first, likes.js)
       if (peek) fn.peek = peek;
@@ -2665,7 +2668,17 @@ const hands = {
     return !!inHand && inHand.who !== who;
   }
 };
-const taste = likes({ sfx, confetti, heartGeo, starGeo, girl, shared, hand: () => hands0() }); // who loves what she gives, and who will not have it
+// gifts kept and worn on the head, one at a time (wear.js)
+const wear = wearing({
+  gear,
+  figures,
+  sfx,
+  confetti,
+  heartGeo,
+  typeOf: f => taste.type(f),
+  baseOf: n => taste.base(n)
+});
+const taste = likes({ sfx, confetti, heartGeo, starGeo, girl, shared, wear, hand: () => hands0() }); // who loves what she gives, and who will not have it
 const offers = []; // what she is holding that can be given: each is asked when somebody else is tapped, and says true if it was given
 /** she gives what she holds to `f`: the first thing that lets itself be given says what it was ('bloem', 'appel', 'broodje'), and `f` is told */
 function give(f) {
@@ -6439,6 +6452,7 @@ function frame(now) {
   stepEgg(dt);
   stepFallen(dt, tick);
   taste.step(dt);
+  wear.step();
   stepSeaLife(dt);
   // figures: smooth positions, poses that step like stop motion
   for (const f of figures) {
@@ -7005,13 +7019,18 @@ window.__p = {
   /** who is answering a gift right now (likes.js), and what she holds that can be given */
   likes: () => ({ busy: taste.state(), holds: offers.map(o => o.peek && o.peek()).find(Boolean) || null }),
   /** f (by name) is given `kind` as if she gave it: their favourite answer or their plain one (likes.js) */
-  likesTry: (name, kind) => {
+  likesTry: (name, kind, gave) => {
     const f = figures.find(q => q.name === name);
     if (!f) return null;
+    if (gave) shared.gave = gave;
     if (kind === 'bloem') taste.someFlower();
+    if (f.onGift && f.onGift(kind)) return 'own';
     return taste.love(f, kind) ? 'love' : taste.plain(f, kind) ? 'plain' : null;
   },
   likesSheet: kind => taste.sheet(figures, kind),
+  wearSheet: kind => taste.sheet(figures, kind, true),
+  wears: name => (f => f && wear.wears(f))(figures.find(q => q.name === name)),
+  wearHead: (name, fr = 0) => (f => f && [wear.headAt(f, fr), f.w, f.h])(figures.find(q => q.name === name)),
   /** where figure `name`'s middle is on the screen, in CSS pixels */
   screenOf: name => (f => f && onScreen(f.x, (f.y || 0) + f.H * 0.5, f.z))(figures.find(q => q.name === name)),
   fallen: () => fallen.map(o => ({ kind: o.kind, mode: o.mode, at: [o.x, o.z], y: o.y })),

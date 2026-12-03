@@ -916,7 +916,17 @@ before", then "yes, build it". Three layers on every gift (likes.js `TASTE`, all
   on a swimmer. One answer per gift: their very own (`onGift` says true: grandma's hair, the dog's sock, the fisherman's
   boot, the witch, the giant) wins over a favourite, a favourite over the plain answer. Who has no kind (the giant, the
   unicorns, the sea under the water, the scarecrow) answers as before.
-  Next round: keeping what they were given (a flower on everybody's head) needs a measured point for every drawing.
+- **Kept and worn, one at a time** (Oscar: "yeah do that. and when i give them something else, the first item
+  dissapears", 2026-12-03; wear.js). A flower, a sock or a boot that is not eaten ends on the head of whoever got it and
+  stays (saved, gear.worn by figure name): it flies from their mouth up onto their head at the end of their answer (the
+  people turn a boot over and put it on, grazers chew and toss it up, birds tug and flap, little ones toss it till it
+  lands). A sock is a night cap and a boot a hat, upside down; a flower stuck in at a slant (Claude's). A new thing to
+  wear takes the old one off with a puff; food leaves it on. Eaten, so not worn: food, the lolly, flowers for grazers,
+  everything for the dragon, a goat's sock. The head is measured in every drawing (the topmost paper in a narrow band
+  where the head is: `HEAD` by kind, `HEADS` by name), so it follows a walk, a bow, a deer grazing; contact sheet
+  `__p.wearSheet(kind)`. Grandma's, the accordion player's and the lamb's flower and the pig's boot keep their
+  hand-measured points (gifts.js `keeps`) and share the one slot. Not on the party's copies (`feest-`), nor from the
+  front or back. Test: `tests/t-paper-wear.mjs` (`ONLY=candy|oma|animals`).
 Most favourites are found on the same island (the castle and the rainbow island have no trees, so theirs are flowers
 and the rainbow lolly). Nothing counts who liked what. Test: `tests/t-paper-likes.mjs` (`ONLY=sock|apple|flower|bos|kasteel`,
 a real thing in her hands and a real tap; `__p.holdFlower()`, `__p.likes()`); `tests/t-paper-kinds.mjs` (`ONLY=<set>`, one
