@@ -25,8 +25,8 @@ const RW = 2.75,
   TURNS = 4,
   TOP = TURN * TURNS,
   BAND = 1.5,
-  // (how far out from her middle her feet stand, along the screen)
-  FOOT = 0.14;
+  // (how far out from her middle her feet reach, along the screen)
+  FOOT = 0.22;
 const A0 = -Math.PI * 0.75,
   A1 = -Math.PI * 0.25,
   STEP = (Math.PI * 1.5) / PER; // (the landings: at the back, from A0 to A1; the steps go on from A1, round by the right, the front and the left)
@@ -802,21 +802,25 @@ export default {
       step({ dt, time }) {
         const here = S.where() === 'kasteeltrap',
           [lx, lz] = local();
-        // her feet on the stair: her card stands across the camera, so beside the next step up one foot was in that step.
-        // When a foot is over a higher step she stands on it (the other foot over the lower one, as on a real stair)
+        // her feet on the stair: her card stands across the camera, so a step up beside her, or just in front of her, was drawn
+        // over her feet (Oscar, twice: "we can get our feet partly in the stairs"). When a step under any part of her feet, or
+        // just in front of them, is higher, she stands on it, as on the candy island's cake (macarons.js)
         if (here && !S.playing() && girl.y > 0.05) {
           const [cx, cz] = S.camAt(),
             dx = cx - girl.x,
             dz = cz - girl.z,
             l = Math.hypot(dx, dz) || 1,
             [rx, rz] = [dz / l, -dx / l],
+            [fx, fz] = [dx / l, dz / l],
             h0 = S.heightAt(girl.x, girl.z) ?? girl.y;
           let up = 0;
-          for (const s of [-1, 1]) {
-            const h = S.heightAt(girl.x + rx * s * FOOT, girl.z + rz * s * FOOT);
-            if (h !== null && h > h0 + 0.01) up = Math.max(up, Math.min(RISE, h - h0));
-          }
-          girl.lift = (girl.lift || 0) + (up - (girl.lift || 0)) * Math.min(1, dt * 20);
+          for (const s of [-1, -0.6, -0.3, 0, 0.3, 0.6, 1])
+            for (const d of [0, 0.1, 0.2]) {
+              const h = S.heightAt(girl.x + rx * s * FOOT + fx * d, girl.z + rz * s * FOOT + fz * d);
+              if (h !== null && h > h0 + 0.01) up = Math.max(up, Math.min(RISE, h - h0));
+            }
+          // (up at once, down softly)
+          girl.lift = up > (girl.lift || 0) ? up : girl.lift + (up - girl.lift) * Math.min(1, dt * 14);
           footLift = true;
         } else if (footLift && !S.playing()) {
           footLift = false;
