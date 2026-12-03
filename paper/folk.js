@@ -1029,7 +1029,7 @@ export function musician(S, name, spec, note, x, z, o) {
  *                              (potion.js WISH). Only from then on can they be found (S.gear.metWitch, saved first)
  *    coming back later         she hops and shows what is still missing, each as a card above the pot (a tap does too)
  *    all three in her row      she beckons; a tap and she walks up, the camera comes close, and one by one each thing flies
- *                              from her into the pot: a splash, and the brew changes colour
+ *                              from her into the pot: a splash
  *    all three in              she stirs hard, the pot boils over in stars. Then she shows what it does (Oscar: "when the
  *                              poiton is done. let the witch put her hat on the ground. then she pours some over it and it
  *                              becomes small. then show her thinking about the pumpkin"): she takes off her hat and puts it
@@ -1037,8 +1037,8 @@ export function musician(S, name, spec, note, x, z, o) {
  *                              thought bubble over her: the big pumpkin. She pops the little hat on (it stays small a
  *                              while) and the potion flies to her: it is hers (S.gear.potion)
  *  The potion shrinks the giant pumpkin on the bridge to the meadow (pumpkin.js, set-dorp.js). */
-/** the witch's pot cut from paper: 1 drawing unit is 1/200 of the pot's own measure, so the rim's top is at 0.88 of it and
- *  the brew (a flat oval behind the card) shows just above it */
+/** the witch's pot cut from paper: 1 drawing unit is 1/200 of the pot's own measure, so the rim's top is at 0.88 of it. No brew
+ *  shows on top (Oscar, 2026-12-03: a pale oval over the rim that turned red "looks weird"): the steam shows its colour */
 const POTCARD = {
   w: 200,
   h: 190,
@@ -1102,7 +1102,7 @@ export function witch(S, x, z, house = null) {
   S.root.add(pot); // (live: it wobbles, and its fire goes out)
   // (a flat card cut from paper, turned to the camera like her, Oscar, 2026-12-01: "the witches pot should be flat paper i
   // dont like it currently"): a plum belly on three stubby legs with a dark rim band, standing a little in front of her so
-  // its front hides her spoon's bowl. The brew is a flat oval just behind it, showing above the rim
+  // its front hides her spoon's bowl
   const potCard = standCard(POTCARD, 0.95);
   potCard.position.z = POT_Z;
   pot.add(potCard);
@@ -1128,16 +1128,6 @@ export function witch(S, x, z, house = null) {
     fl.position.set(dx, 0, POT_Z + 0.06);
     fire.add(fl);
   }
-  const brewM = new THREE.MeshStandardMaterial({
-      color: '#bfe9c9',
-      emissive: '#bfe9c9',
-      emissiveIntensity: 0.35,
-      roughness: 0.5
-    }),
-    brew = new THREE.Mesh(new THREE.CircleGeometry(0.4, 24).scale(1, 0.2, 1), brewM);
-  brew.position.set(0, 0.9, POT_Z - 0.02);
-  brew.userData.live = true;
-  pot.add(brew);
   S.glue(pot);
   S.solid({ x: px, z: pz, r: 0.5 * POT + 0.05 });
   const COLS = ['#bfe9c9', '#f6e3a0', '#f8c6d8', '#f4a6c4'],
@@ -1432,7 +1422,6 @@ export function witch(S, x, z, house = null) {
     show = 0,
     asks = 0,
     made = false,
-    puff = 0,
     here = false,
     jig = 0;
   const egg = () => S.quest.stage !== 'zoek' && S.quest.stage !== 'dream';
@@ -1457,7 +1446,6 @@ export function witch(S, x, z, house = null) {
   const count = () => Object.values(have).filter(Boolean).length;
   const put = kind => {
     have[kind] = true;
-    puff = 1;
     f.hopV = 1.6;
     sfx.splash();
     S.confetti(wpx, (f.y || 0) + POT_TOP + 0.2, wpz, [COLS[count()], '#fbf7ee'], 14, S.starGeo, 2.2);
@@ -1718,27 +1706,21 @@ export function witch(S, x, z, house = null) {
         if (beckon > 2.2) {
           beckon = 0;
           f.hopV = 1.6;
-          puff = 1;
-          S.confetti(wpx, y0 + POT_TOP + 0.05, wpz, ['#fbf7ee', '#f2c65c', '#c9b4ee'], 5, S.starGeo, 1.6);
+                S.confetti(wpx, y0 + POT_TOP + 0.05, wpz, ['#fbf7ee', '#f2c65c', '#c9b4ee'], 5, S.starGeo, 1.6);
         }
       }
       f.g.visible = here;
-      brew.visible = fire.visible = here || (mode === 'meet' && t > 0.2);
+      fire.visible = here || (mode === 'meet' && t > 0.2);
       if (!here && !broom.flying()) broom.fig.g.visible = false;
       if (jig > 0) {
         jig = Math.max(0, jig - dt * 2.5);
         pot.rotation.z = Math.sin(jig * 18) * 0.08 * jig;
       }
-      brewM.color.set(COLS[count()]);
-      brewM.emissive.set(COLS[count()]);
-      brew.position.y = 0.9 + Math.sin(time * 3) * 0.012;
       // the pot's card turns to the camera, as she does
       {
         const [cx, cz] = S.camAt();
         pot.rotation.y = Math.atan2(cx - wpx, cz - wpz) * 0.85;
       }
-      if (puff > 0) puff = Math.max(0, puff - dt * 2);
-      brew.scale.setScalar(1 + puff * 0.12);
       if (show > 0) show -= dt;
       const on = show > 0;
       if (!on) wingWish = false;
@@ -1848,7 +1830,6 @@ export function witch(S, x, z, house = null) {
           const at = 8.1 + i * 0.22;
           if (t >= at && t - dt < at) sfx.note(hz);
         });
-        if (t >= 8.1 && t < 9.1) puff = Math.max(puff, t - 8.1);
         // glad to see the egg
         if (t >= 9.3 && t - dt < 9.3) {
           f.hopV = 2.4;
@@ -2105,16 +2086,13 @@ export function witch(S, x, z, house = null) {
         }
         if (t >= T.give + 0.9 && t - dt < T.give + 0.9) {
           tryFeather.g.visible = false;
-          puff = 1;
-          f.hopV = 1.6;
+                f.hopV = 1.6;
           f.face = 1;
           sfx.splash();
           S.confetti(wpx, y0 + 1.1, wpz, ['#D8574F', '#5B8FD0', '#F2CF5B', '#fbf7ee'], 16, S.starGeo, 2.2);
         }
         // she stirs, and coloured steam billows up out of the pot
         if (t > T.give + 0.9 && t < T.wings + 1.2) {
-          brewM.color.set('#e9837d');
-          brewM.emissive.set('#e9837d');
           if (Math.floor(t * 3.2) !== Math.floor((t - dt) * 3.2)) redSteam.puff(1);
           RISE.slice(0, 4).forEach((hz, i) => {
             const at = T.give + 1.1 + i * 0.5;
@@ -2237,8 +2215,7 @@ export function witch(S, x, z, house = null) {
           }
           if (t >= at + 0.9 && t - dt < at + 0.9) {
             c.g.visible = false;
-            puff = 1;
-            f.hopV = 1.4;
+                    f.hopV = 1.4;
             sfx.splash();
             S.confetti(
               wpx,
@@ -2257,8 +2234,6 @@ export function witch(S, x, z, house = null) {
         });
         // she stirs, and pearly, rosy steam billows up and up
         if (t > W.stir && t < W.wings + 1.2) {
-          brewM.color.set('#d9c8ff');
-          brewM.emissive.set('#d9c8ff');
           if (Math.floor(t * 4) !== Math.floor((t - dt) * 4)) pearlSteam.puff(1);
           RISE.forEach((hz, i) => {
             const at = W.stir + 0.3 + i * 0.4;
