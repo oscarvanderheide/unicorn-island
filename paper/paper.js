@@ -4598,7 +4598,7 @@ canvas.addEventListener('pointerdown', e => {
     } // (unless the toy lets a few things of its own be tapped: the picnic's food)
     {
       const [hx, hy] = herOnScreen();
-      if (playing.touch && playing.touch(Math.hypot(e.clientX - hx, e.clientY - hy))) return;
+      if (playing.touch && playing.touch(Math.hypot(e.clientX - hx, e.clientY - hy), e.clientX, e.clientY)) return;
     } // (a toy that takes the taps itself, given how far from her they are: the rocking unicorn)
     const [hx, hy] = herOnScreen();
     if (Math.hypot(e.clientX - hx, e.clientY - hy) < 34) playAct = true;
@@ -5357,7 +5357,7 @@ const STORY_POINTS = [
         {
           stage: 'baby',
           gear: { ...T2, parrotOar: 'back', wingTry: true, feathers: ['papegaai'] },
-          at: ['strand', 'light'],
+          at: ['strand', 'gull'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
       ],

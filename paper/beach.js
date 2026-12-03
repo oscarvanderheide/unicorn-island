@@ -219,8 +219,7 @@ function beamTex() {
   beamT.colorSpace = THREE.SRGBColorSpace;
   return beamT;
 }
-export function lighthouse(S, x, y, z, up = null) {
-  // (`up`: a tap on it that may take her up to its gallery first, gullchick.js)
+export function lighthouse(S, x, y, z) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   S.root.add(g);
@@ -350,7 +349,6 @@ export function lighthouse(S, x, y, z, up = null) {
   S.tap(
     g,
     () => {
-      if (up && up()) return;
       taps++;
       byHand = !on;
       S.sfx.click();

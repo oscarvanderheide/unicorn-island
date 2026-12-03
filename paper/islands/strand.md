@@ -15,8 +15,9 @@ Map: `SETS=strand node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy 
 | The boardwalk | bridge (0, -8.3) to pier (-1, 7.9), wiggling five times | `t-paper-dig` digs just west of it at about (-1.6, 6.4) |
 | Stepping stones | four rows: east towards the lighthouse (stops short of it), east to the jetty (eight stones past the guitarist's stool), west onto the dune, west towards the sandcastle (stops short of it) | nothing |
 | The green dune | north-west, 0.32 above the sand | the fish kite (-9.6, -3.2); places `kite`, `dune`; coin (-7.6, -2.0); beach grass and flowers |
-| The lighthouse on its rock | (11.5, -3.6) on a rock 0.3 high | the gull's chick on the gallery (`gullchick.js`, `t-paper-gullchick`); place `light`; camera `vuurtoren`; coin (9.4, -0.8) |
+| The lighthouse on its rock | (11.5, -3.6) on a rock 0.3 high | place `light`; camera `vuurtoren`; coin (9.4, -0.8) |
 | Captain Ko's ship | (4.4, -5.3), stuck in the sand | `captain.js`; spots `stuurwiel`, `kanon` |
+| The gull's bucket game | three buckets at (-6.65..-5.45, 1.8), the gull right of them; a solid of r 0.95 | `gullgame.js`, `t-paper-gullgame`; place `gull` (where she stands to play) |
 | The sandcastle and the spade | (-3.4, 3.2) and (-2.0, 3.75) | `t-paper-dig`, `t-paper-play` (`beach`); places `castle`, `spade` |
 | The red cross | (-8.8, 5.6) | the treasure with the snorkel (`beach2.js`); place `cross` |
 | Parasol and bench | (-7.6, 3.3), bench (-8.6, 3.5) | spot `bank` |
@@ -103,7 +104,7 @@ boat. Dunes rise at the back with the palms on them. The flat sand in front is f
   `t-paper-dig` digs at fixed steps from the spade. The cross is the treasure.
 - `palms[2]` is the palm toy: it may move, with its spot, if it stays in sight of `start` + (-2.5, 2.4).
 - The four coins. They may move to the new landmarks.
-- The tests that know the beach: dig, dive, gullchick, oarhome, oarwater, characters, play (`beach`, `frisbee`, `boat`,
+- The tests that know the beach: dig, dive, gullgame, oarhome, oarwater, characters, play (`beach`, `frisbee`, `boat`,
   `hook`).
 
 ## Rebuilt (2026-12-01)

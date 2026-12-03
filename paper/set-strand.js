@@ -43,7 +43,7 @@ import { gullSteals } from './feathers.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { captain } from './captain.js';
 import { oarCarry } from './oarcarry.js';
-import { gullChick } from './gullchick.js';
+import { gullGame } from './gullgame.js';
 import { card } from './kit.js';
 
 const H_SAND = -0.32,
@@ -332,8 +332,10 @@ export default {
     S.floor(H_SAND, SAND, 0.22);
 
     /* ---------------- things ---------------- */
-    const chick = gullChick(S, 11.5, H_ROCK, -3.6); // the gull's chick on the lighthouse's gallery, that won't fly till she lifts it into a gust (gullchick.js)
-    const light = lighthouse(S, 11.5, H_ROCK, -3.6, () => chick.up()),
+    // the gull's bucket game, on the open sand west of the sandcastle: three upturned buckets, its fish under one (gullgame.js)
+    const bucketGame = gullGame(S, -6.05, 1.8);
+    S.solid({ x: -6.05, z: 1.8, r: 0.95 });
+    const light = lighthouse(S, 11.5, H_ROCK, -3.6),
       castle = sandcastle(S, -3.4, H_SAND, 3.2),
       bunch = bouquet(S);
     // palms in groves on the dunes at the back: two behind the kite's top, two at the green dune's corner by the bridge
@@ -405,7 +407,7 @@ export default {
     };
     people.badmeester.f.face = -1; // (the lifeguard on her chair on the sand above the bay, looking out over it)   // the gull's feather for the wings (paper.js)
     // the gull swoops down and steals her ice cream, and flies off with it to the top of the parasol; scared there, it drops it, and a feather (feathers.js)
-    const theft = { step() {}, state: () => ({ mode: null, steals: 0 }) }; // (the gull no longer steals her ice cream for its feather: its chick on the lighthouse gives it now, gullchick.js. Oscar, 2026-11-30)   // (to the top of the red parasol by the cart, where she can see it)
+    const theft = { step() {}, state: () => ({ mode: null, steals: 0 }) }; // (the gull no longer steals her ice cream for its feather: its bucket game gives it now, gullgame.js. Oscar, 2026-12-03)   // (to the top of the red parasol by the cart, where she can see it)
     // the boat to the rainbow island, at a short jetty where the bridge used to start (boat.js): the rainbow island's end of it is its jetty (set-regenboog.js)
     const RB = { z0: -0.6, z1: 0.6 },
       JX = NJ.at(NJ.deck)[0], // (its planks begin in its notch)
@@ -660,7 +662,7 @@ export default {
         ko.step(e);
         diveSpot.step(e);
         homeOar.step(e);
-        chick.step(e);
+        bucketGame.step(e);
         theft.step(e);
         theBoat.step(e);
         theVoyage.step(e);
@@ -681,7 +683,7 @@ export default {
       toys: {
         ...live,
         ...people,
-        meeuwkuiken: chick,
+        meeuwspel: bucketGame,
         roeithuis: homeOar,
         kapitein: ko,
         duikplek: diveSpot,
@@ -734,6 +736,7 @@ export default {
         start: [0, -7.4],
         castle: [-3.5, 4.3],
         light: [10.6, -1.9],
+        gull: [-7.7, 2.6],
         pier: [-1.0, 15.0],
         dune: [-6.6, -2.8],
         crab: [5.2, 4.6],

@@ -707,6 +707,31 @@ as well."
 - Checked: the climb, the film's shots (opening, side-on, the leap, the fall), the sister going down, `t-paper-mama.mjs`
   all ok. Not checked: the sister still on the stair when the second film begins (she would run on from there).
 
+## The gull's bucket game (Oscar, 2026-12-03)
+
+The lighthouse chick (above, "The gull: a chick that won't fly") is gone. Oscar: "i click on the lighthouse ... then all of
+a sudden im standing on top and its actually way to small for our character. then i jut randomly click and the bird starts
+flying and i get a feather. its not fun, its not cute, its not well-implemented and in the end just straight up
+confusing" and wanted "a little a puzzle". Of the ideas offered he picked "B", the gull's cup-and-ball game. Built that day
+(`gullgame.js`, `meeuwspel`):
+
+- On the open sand west of the sandcastle (set (-6.05, 1.8)) stand three upturned sand buckets in a row, the gull beside
+  them on the right with a little fish in its beak. While its feather is wanted it hops and squawks when she is near.
+- Walking up to them (while the feather is wanted), or a tap on a bucket or the gull, starts it: she stands at the row's
+  left, the camera close and low (a film's bars). A bucket lifts, the gull drops the fish under it, it comes down; the
+  buckets swap two at a time in little arcs (2, then 3, then 4 swaps, a little faster each round); the gull looks at her.
+- Her tap on a bucket lifts it. The fish: the gull flaps, squawks, takes it back in its beak, and the next round begins.
+  Wrong (mine): a crab under it waves its claws, the fish's bucket lifts too so she sees where it went, and the same round
+  again. No fail state.
+- After three right picks the gull flaps up over her head and lets its feather go (only while it is wanted); it rocks down
+  into her hands and her hair, as the others do. Otherwise it only flies its round. The game stays on the beach as a toy.
+- Leaving: the stick, the arrows, a finger pushing away from the row, or a tap on her. A toy's `touch` now also gets the
+  finger's screen position (paper.js), so the game can tell which bucket was meant.
+- The lighthouse is only a lighthouse again (a tap: its light). The story point "The gull: on the beach" stands her at the
+  new place `gull`.
+- Test `t-paper-gullgame.mjs` (walk up, one wrong pick, three right ones by real taps, the feather). Checked at 750 x 313:
+  the arrival, the hiding, a swap, the crab, the fish, the prize, after. Not checked: the sounds by ear; riding up to it.
+
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 
 A bonus after flying: "an island where we can enter a submarine thats at a jetty in the water. when we enter we go down in
