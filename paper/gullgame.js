@@ -89,6 +89,10 @@ export function gullGame(S, x, z) {
     picks = 0,
     games = 0,
     swaps = [],
+    swapK = 0,
+    swapT = 0,
+    hp = 'go', // the hiding's steps: 'go' (the gull waddles to the middle bucket), 'lift', 'back'
+    wt = 0, // the waddle's clock
     pick = -1,
     feather = false,
     armed = true,
@@ -160,6 +164,7 @@ export function gullGame(S, x, z) {
   };
   const hide = () => {
     mode = 'hide';
+    hp = 'go';
     t = 0;
     fishIn = -1;
     gf = 3;
@@ -171,11 +176,8 @@ export function gullGame(S, x, z) {
     armed = false;
     buckets.forEach(b => (b.want = 0));
     crab.g.visible = false;
-    gull.x = home[0];
-    gull.z = home[1];
-    gull.floatY = gull.y = gy;
     gf = 3;
-    fishIn = 1;
+    fishIn = -1; // (the fish back in its beak; the gull walks, or flies, home by itself: below)
     if (S.playing() === game) S.stopPlay();
   };
   const choose = i => {
@@ -191,6 +193,47 @@ export function gullGame(S, x, z) {
   gull.onTap = start;
   buckets.forEach(b => S.tap(b.g, start));
   const atSlot = s => buckets.find(b => b.slot === s);
+  /** the gull walks as gulls do: quick little steps, rocking from foot to foot, a tiny hop now and then. True when there */
+  const waddle = (tx, tz, dt) => {
+    const dx = tx - gull.x,
+      dz = tz - gull.z,
+      d = Math.hypot(dx, dz);
+    if (d < 0.02) {
+      gull.x = tx;
+      gull.z = tz;
+      gull.tilt = 0;
+      return true;
+    }
+    const v = Math.min(d, 0.8 * dt);
+    gull.x += (dx / d) * v;
+    gull.z += (dz / d) * v;
+    if (Math.abs(dx) > 0.02) gull.face = dx > 0 ? 1 : -1;
+    wt += dt;
+    gull.tilt = Math.sin(wt * 16) * 0.13;
+    if (Math.floor(wt * 5) !== Math.floor((wt - dt) * 5)) gull.hopV = 0.45;
+    return false;
+  };
+  /** the gull, away from its place by the row (after a game, or a game left half way): down from the air, then home on foot */
+  const goHome = dt => {
+    if (gull.y > gy + 0.01) {
+      const dx = home[0] - gull.x,
+        dz = home[1] - gull.z,
+        d = Math.hypot(dx, dz),
+        v = Math.min(d, 1.6 * dt);
+      if (d > 0.001) {
+        gull.x += (dx / d) * v;
+        gull.z += (dz / d) * v;
+        gull.face = dx > 0 ? 1 : -1;
+      }
+      gull.floatY = gull.y = Math.max(gy, gull.y - 1.1 * dt);
+      gf = 1 + (Math.floor(wt * 8) % 2);
+      wt += dt;
+      gull.tilt = 0;
+      return false;
+    }
+    gull.floatY = gull.y = gy;
+    return waddle(home[0], home[1], dt);
+  };
 
   return {
     // (for tests: where the fish is, by its place in the row, 0 left .. 2 right; and where each place is on the screen)
@@ -202,6 +245,8 @@ export function gullGame(S, x, z) {
       games,
       wanted: wanted(),
       gy,
+      gull: [+gull.x.toFixed(3), +gull.y.toFixed(3), +gull.z.toFixed(3)],
+      row: buckets.map(b => [+b.x.toFixed(3), +b.z.toFixed(3), b.slot]),
       fishSlot: fishIn >= 0 ? buckets[fishIn].slot : -1,
       screen: [0, 1, 2].map(k => {
         const b = atSlot(k);
@@ -211,7 +256,6 @@ export function gullGame(S, x, z) {
     start,
     step({ dt, time }) {
       if (!mode) gy = S.heightAt(wx, wz) ?? gy;
-      if (!mode) gull.floatY = gull.y = gy;
       // the buckets ease to where they should be, and up when lifted
       for (const b of buckets) {
         b.up += (b.want - b.up) * Math.min(1, dt * 9);
@@ -225,8 +269,13 @@ export function gullGame(S, x, z) {
       } else fish.visible = false;
       const near = Math.hypot(girl.x - wx, girl.z - wz);
       if (!mode || mode === 'walk') {
-        // waiting: the gull with its fish behind the buckets. While its feather is wanted it hops and calls when she is near
+        // waiting: the gull with its fish beside the buckets. While its feather is wanted it hops and calls when she is near
         gf = 3;
+        for (const b of buckets) {
+          b.x += (slotX(b.slot) - b.x) * Math.min(1, dt * 6);
+          b.z += (wz - b.z) * Math.min(1, dt * 6);
+        } // (a game left half way: the buckets slide back into their row)
+        if (!goHome(dt)) return;
         if (near > 2.4) armed = true;
         if (wanted() && near < 7) {
           call -= dt;
@@ -237,6 +286,7 @@ export function gullGame(S, x, z) {
           }
         }
         gull.face = girl.x < gull.x ? -1 : 1;
+        gull.floatY = gull.y = gy;
         if (!mode && armed && wanted() && near < 1.5 && !S.playing() && !S.riding()) start();
         // (on her way, but she went somewhere else: ready again, so it can never be stuck "on her way")
         if (mode === 'walk') {
@@ -252,77 +302,88 @@ export function gullGame(S, x, z) {
       girl.walking = false;
       girl.face = 1;
       if (mode === 'hide') {
-        // the gull hops behind the middle bucket's place, it lifts, the fish drops under it, down it comes
+        // the gull waddles over behind the middle bucket, it lifts, the fish drops under it, down it comes, and back it waddles
         const b = atSlot(1);
-        gull.x = t < 2.3 ? b.x + 0.34 : home[0];
-        gull.z = t < 2.3 ? wz - 0.32 : home[1];
-        gull.face = -1;
-        if (t > 0.3 && t - dt <= 0.3) gull.hopV = 1.2;
-        b.want = t > 0.6 && t < 2.0 ? 1 : 0;
-        if (t > 1.1 && fishIn < 0) {
-          fishIn = buckets.indexOf(b);
-          gf = 0;
-          sfx.peep();
+        gull.floatY = gull.y = gy;
+        if (hp === 'go') {
+          gf = 3;
+          if (waddle(b.x + 0.34, wz - 0.32, dt)) {
+            hp = 'lift';
+            t = 0;
+            gull.face = -1;
+          }
+          return;
         }
-        if (t > 2.6) {
-          mode = 'shuffle';
-          t = 0;
-          swaps = [];
-          let last = -1;
-          for (let k = 0; k < SWAPS[round]; k++) {
-            let p;
-            do p = Math.floor(Math.random() * 3);
-            while (p === last);
-            last = p;
-            const pair = [
+        if (hp === 'lift') {
+          gull.face = -1;
+          b.want = t > 0.1 && t < 1.2 ? 1 : 0;
+          if (t > 0.55 && fishIn < 0) {
+            fishIn = buckets.indexOf(b);
+            gf = 0;
+            gull.hopV = 0.8;
+            sfx.peep();
+          }
+          if (t > 1.6) hp = 'back';
+          return;
+        }
+        if (!waddle(home[0], home[1], dt)) return;
+        gull.face = -1;
+        mode = 'shuffle';
+        t = 0;
+        swaps = [];
+        swapK = 0;
+        swapT = 0;
+        let last = -1;
+        for (let k = 0; k < SWAPS[round]; k++) {
+          let p;
+          do p = Math.floor(Math.random() * 3);
+          while (p === last);
+          last = p;
+          swaps.push(
+            [
               [0, 1],
               [1, 2],
               [0, 2]
-            ][p];
-            swaps.push(pair);
-          }
-          buckets.forEach(q => (q.from = q.slot));
+            ][p]
+          );
         }
         return;
       }
       if (mode === 'shuffle') {
-        // two at a time they swap: one round the front, one round the back
-        const d = SWAP_T[round],
-          k = Math.floor(t / d),
-          f = (t % d) / d;
-        if (k >= swaps.length) {
-          buckets.forEach(q => {
-            q.x = slotX(q.slot);
-            q.z = wz;
-          });
+        // two at a time they swap: one round the front, one round the back. Each swap is finished before the next begins,
+        // whatever the frames do (they used to be finished only on a frame just before the end: a long frame skipped it, and
+        // the next swap took a bucket from where it no longer was, so two came to stand on top of each other)
+        const d = SWAP_T[round];
+        if (swapK >= swaps.length) {
           mode = 'wait';
           t = 0;
           gull.hopV = 1.2;
           sfx.squawk();
           return;
         }
-        const [a, c] = swaps[k],
+        const [a, c] = swaps[swapK],
           A = atSlot(a),
-          C = atSlot(c),
+          C = atSlot(c);
+        if (swapT === 0) {
+          gull.hopV = 0.7;
+          gull.face = gull.face > 0 ? -1 : 1;
+        } // (the gull nudges them with its head: a bob each swap, looking from one to the other)
+        swapT += dt;
+        const f = Math.min(1, swapT / d),
           e = f * f * (3 - 2 * f);
         A.x = slotX(a) + (slotX(c) - slotX(a)) * e;
         C.x = slotX(c) + (slotX(a) - slotX(c)) * e;
         A.z = wz + Math.sin(f * Math.PI) * 0.32;
         C.z = wz - Math.sin(f * Math.PI) * 0.32;
-        if (f + dt / d >= 1) {
+        if (f >= 1) {
           A.slot = c;
           C.slot = a;
-          A.x = slotX(c);
-          C.x = slotX(a);
           A.z = C.z = wz;
+          swapK++;
+          swapT = 0;
           sfx.swish();
         }
-        // the gull pushes them about with its head: a bob each swap, looking from one to the other
         gf = 0;
-        if (f < dt / d + 0.001) {
-          gull.hopV = 0.7;
-          gull.face = gull.face > 0 ? -1 : 1;
-        }
         return;
       }
       if (mode === 'wait') {
@@ -402,7 +463,7 @@ export function gullGame(S, x, z) {
           game.look = mid;
           game.shot.span = 5.8;
           game.shot.ly = 0.05;
-          leave();
+          leave(); // (it comes down beside its buckets by itself: goHome)
         }
       }
     }

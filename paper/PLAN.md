@@ -729,7 +729,12 @@ confusing" and wanted "a little a puzzle". Of the ideas offered he picked "B", t
   finger's screen position (paper.js), so the game can tell which bucket was meant.
 - The lighthouse is only a lighthouse again (a tap: its light). The story point "The gull: on the beach" stands her at the
   new place `gull`.
-- Test `t-paper-gullgame.mjs` (walk up, one wrong pick, three right ones by real taps, the feather). Checked at 750 x 313:
+- Set right the same day (Oscar: "sometimes the buckets glitch or get on top of each other ... the gull also warps to the
+  middle bucket ... make him walk like gulls do"): a swap was only finished on a frame just before its end, so a long frame
+  skipped it and the next swap moved a bucket from where it no longer stood; now each swap finishes before the next. The
+  gull no longer jumps anywhere: it waddles (quick steps, rocking from foot to foot, a tiny hop now and then) to the middle
+  bucket and back, and after the feather flies down to its place beside the row.
+- Test `t-paper-gullgame.mjs` (walk up, one wrong pick, three right ones by real taps, the feather). It also checks that the buckets stand in a row whenever it waits and that the gull never jumps; `SLOW=4` runs it on a slowed CPU. Checked at 750 x 313:
   the arrival, the hiding, a swap, the crab, the fish, the prize, after. Not checked: the sounds by ear; riding up to it.
 
 ## The owl: hide and seek by night (Oscar, 2026-12-03)
