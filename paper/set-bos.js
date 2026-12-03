@@ -474,7 +474,8 @@ export default {
     // behind a wall of pines from the camera)
     const OWL_HIDES = [
         [12.6, -7.2, 'stone'],
-        [2.6, -3.2, 'stump'],
+        // (up in a pine of the wood here, the one nearest this spot: a stump stood here for her, "ugly", Oscar)
+        [2.6, -3.2, 'pine'],
         [-5.0, -2.0, 'log'],
         [-13.5, 1.5, 'fern']
       ],
@@ -484,7 +485,9 @@ export default {
     // (the camera's side widens as it goes: it looks a little from the side as often as straight on)
     const toCam = (x, z, qx, qz, far) => z > qz && z < qz + far && Math.abs(x - qx) < 0.9 + (z - qz) * 0.35;
     const owlClear = (x, z) =>
-      OWL_HIDES.some(([qx, qz]) => Math.hypot(x - qx, z - qz) < 1.3 || toCam(x, z, qx, qz, 3.0)) ||
+      OWL_HIDES.some(
+        ([qx, qz, kind]) => kind !== 'pine' && (Math.hypot(x - qx, z - qz) < 1.3 || toCam(x, z, qx, qz, 3.0))
+      ) ||
       ((x - NEST[0]) / 1.8) ** 2 + ((z - NEST[1] - 0.4) / 1.5) ** 2 < 1 ||
       ((x - NEST[0]) / 1.5) ** 2 + ((z - NEST[1] - 1.9) / 1.3) ** 2 < 1 ||
       toCam(x, z, NEST[0], NEST[1] + 2, 5.2);
@@ -500,6 +503,7 @@ export default {
     });
     let n = 0,
       nDeep = 0;
+    const loosePines = [];
     for (let gz2 = -14; gz2 < 14; gz2 += GAP * 0.87)
       for (let gx2 = -26 + ((Math.round(gz2 / GAP) % 2) * GAP) / 2; gx2 < 34; gx2 += GAP) {
         const x = gx2 + (R() - 0.5) * 0.9,
@@ -527,10 +531,18 @@ export default {
           });
           S.solid({ x, z, r: 0.32 });
           nDeep++;
-        } else S.pine(x, z, riseAt(x, z), h, PINES[n % 4]); // pines, small and tall (the round trees are the village's)
+        } else loosePines.push(S.pine(x, z, riseAt(x, z), h, PINES[n % 4])); // pines, small and tall (the round trees are the village's)
         n++;
       }
     deepWood.build();
+    // (the owl's pine: the wood's own pine nearest the spot, given to her hide and seek)
+    for (const q of OWL_HIDES)
+      if (q[2] === 'pine') {
+        const t = loosePines.reduce((a, b) => (Math.hypot(b.x - q[0], b.z - q[1]) < Math.hypot(a.x - q[0], a.z - q[1]) ? b : a));
+        q[0] = t.x;
+        q[1] = t.z;
+        q[3] = t;
+      }
     // the nest's nook: pines close round its back and sides (some stood there already), its way in from the south open
     for (const [x, z, h] of [
       [-7.4, -9.7, 2.2],

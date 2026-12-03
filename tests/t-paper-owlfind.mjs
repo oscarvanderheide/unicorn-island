@@ -42,6 +42,7 @@ export default async function (t) {
   await t.sleep(1300);
   await shot('1-thinks');
   ok((await st()).thinking, 'by day she thinks of the night');
+  ok(!(await st()).owlets, 'no owlets to be seen before the game');
   // night falls: she is awake on her ledge and calls
   await t.ev(`__p.evening(true)`);
   await t.sleep(3000);
@@ -54,6 +55,14 @@ export default async function (t) {
   await shot('2-night-ledge');
   for (let i = 0; i <= s.n; i++) {
     s = await st();
+    // hidden behind something she only peeks out now and then: wait for a peek, and tap her then
+    if (i > 0) {
+      await shot(`5-hidden${i}-down`);
+      ok(await until(`__p.toy('uilroep').peeking`, 10), `stop ${i}: she peeks out`);
+      await t.sleep(450);
+      await shot(`5-hidden${i}-peek`);
+      s = await st();
+    }
     // tap her where she shows on the screen
     const p = await screen(s.head);
     ok(inside(p), `stop ${i}: her head is in the picture at ${p.map(Math.round)}`);
@@ -77,8 +86,7 @@ export default async function (t) {
     const [hx, hz] = s.spots[s.at - 1];
     await t.ev(`__p.walkTo(${hx - 1.2}, ${hz + 1.7})`);
     await until(`(() => { const g = __p.info(); return Math.hypot(g.x - ${hx - 1.2}, g.z - ${hz + 1.7}) < 0.4 })()`, 16);
-    await t.sleep(1500);
-    await shot(`5-hidden${i + 1}`);
+    await t.sleep(300);
   }
   // her nest: the girl walks to the old tree, and the feather comes
   s = await st();
@@ -86,7 +94,14 @@ export default async function (t) {
   await t.ev(`__p.walkTo(${s.nest[0] - 0.6}, ${s.nest[1] + 2.6})`);
   await t.sleep(5000);
   await shot('6-nest');
-  ok(await until(`__p.toy('uilroep').done`, 10), 'at the nest: done');
+  ok(!(await st()).owlets && !(await st()).done, 'at the nest: no owlets yet, and no feather');
+  const hp = await screen((await st()).head);
+  await t.click(hp[0], hp[1]);
+  ok(await until(`__p.toy('uilroep').mode === 'reveal'`, 2), 'a tap on her on her branch');
+  await t.sleep(1300);
+  await shot('6b-owlets');
+  ok((await st()).owlets, 'her owlets come up out of the hole');
+  ok(await until(`__p.toy('uilroep').done`, 6), 'at the nest: done');
   await t.sleep(1500);
   await shot('7-feather');
   ok(await until(`__p.ride().feathers.includes('uil')`, 12), 'the owl’s feather is hers');

@@ -780,6 +780,24 @@ spot." Built that day (`owlseek.js`, replacing `owlHoots` in feathers.js; placed
   the island's map (nothing runs into each other). Not checked: the sounds by ear; the companion fawn or the baby
   standing in front of a hiding place (they follow her and can; a tap on them then does what it always does).
 
+### Harder, and the owlets a surprise (Oscar, same day)
+
+"the weird tree log with spikes in front of the cave is ugly and serves no purpose. the hide and seek game is a little bit
+too easy. the baby owls are already visible before strating the game. they should only become visible after the owl is
+on its final position (the branch of the tree in which the baby owls are). and only after clicking on the owl there do
+the baby owls reveal themselves. and then we get the feather."
+
+- **The stump is gone.** Below the cave she now hides behind one of the wood's own pines (the nearest loose pine is moved
+  onto the spot, so the wood keeps its count): she peeks round its trunk, and a tap on the pine rustles it.
+- **Harder:** while hidden nothing of her shows. Every 5.5 to 7 s (3.2 to 4.7 when the girl is near) she peeks out for
+  under two seconds (up, a blink, down) and hoots on every other peek. The hint stars wait 25 s (was 16) and come again
+  every 13 s.
+- **The owlets:** the hole is dark and empty until she sits on her branch. She hoots there now and then; walking up does
+  nothing. A tap on her (or the tree): she hops and hoots, the owlets come up out of the hole one by one and peep, a
+  chime, everyone hops, and her feather rocks down. After the feather they stay, also by day.
+- Checked: `t-paper-owlfind.mjs` (all ok: no owlets before, a shot of every hiding place hidden and peeking at 750 × 313,
+  the nest empty, the owlets after the tap, the feather). Not checked: the sounds by ear, the day nest after the feather.
+
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 
 A bonus after flying: "an island where we can enter a submarine thats at a jetty in the water. when we enter we go down in

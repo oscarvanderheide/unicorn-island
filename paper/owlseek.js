@@ -3,20 +3,22 @@
 // and then it hides somewhere s.t. we can only see part of its body. then we click it and it flies off again. should be
 // like 4 times maybe ... and eventually it goes to its nest with the baby owls. and then we get the feather. but the
 // location of the nest right now is also kinda weird so out in the open near the harp. it needs to be a more secret-like
-// spot").
+// spot"). Made harder the same day ("a little bit too easy. the baby owls are already visible before starting the game.
+// they should only become visible after the owl is on its final position ... and only after clicking on the owl there do
+// the baby owls reveal themselves. and then we get the feather").
 //   by day     she sleeps on the cave's ledge; a tap while her feather is wanted and she thinks of the night (the moon),
 //              and the sun/moon button wiggles
 //   at night   the girl has a lantern. The owl is awake on her ledge and calls. A tap on her: found! she pops up with her
 //              wings out and hoots, the girl hoots back, and off she flies, out of the picture, a trail of pale stars
-//              behind her the way she went. She hides behind something in the wood (a mossy stone, a fallen log, a fern, an
-//              old stump), only part of her showing: her ear tufts and eyes over the top, or half of her round the side. Now
-//              and then she peeks up and blinks, and hoots softly (mine). A tap on her, or on what she hides behind: found,
-//              and off again. Four hiding places
-//   the nest   then she flies home: an old hollow tree in a nook of pines behind the cave, its hole in the trunk, two
-//              owlets peeping out of it (by day they sleep there: a secret to find any time). She sits on the branch beside
-//              the hole; when the girl comes to the tree (or taps it), the owlets hop and she lets a feather rock down
-//   a hint     (mine) when she has not been found for a while, a few pale stars drift from the girl the way she went
-// owlToy: the owl (critters.js owl); o.hides: [[x, z, kind], ...] in the set's measure (kind: stone, log, fern, stump);
+//              behind her the way she went. She hides behind something in the wood (a mossy stone, a pine, a fallen log,
+//              a fern) all the way down: nothing of her shows. Every few seconds (sooner when the girl is near) she peeks
+//              out for a moment, ear tufts and eyes over the top or half of her round the pine's trunk, blinks, and ducks
+//              again; every other peek a soft hoot. A tap on her, or on what she hides behind: found, and off again
+//   the nest   then she flies home: an old hollow tree in a nook of pines behind the cave, its hole dark and empty, and
+//              sits on the branch beside it, hooting now and then. A tap on her there: one by one the owlets come up out
+//              of the hole and peep, everyone hops, and her feather rocks down. After that the owlets stay
+//   a hint     (mine) when she has not been found for 25 s, a few pale stars drift from the girl the way she went
+// owlToy: the owl (critters.js owl); o.hides: [[x, z, kind], ...] in the set's measure (kind: stone, pine, log, fern);
 // o.nest: [x, z]; o.sights: [[x, z, kind], ...] what the lantern finds on the way (fireflies, glowing toadstools, a fox's eyes)
 import { THREE, paper, card, facet } from './kit.js';
 import { standCard } from './cardfield.js';
@@ -186,59 +188,75 @@ function standing(S, D, x, z, height, name, onTap) {
   };
 }
 
-/** what she hides behind. Each says how she sits behind it: `back` steps further from the camera, `side` steps to the
- *  camera's right (she peeks round it), `lift` how high her feet are (under the ground: only her top shows), `pop` how far
- *  she comes up when she peeks */
-function cover(S, kind, x, z, name, onTap) {
-  const bark = paper('#7a5a3e'),
-    wood = paper('#c79a66');
+/** what she hides behind. Each says how she sits behind it: `back` steps further from the camera, and two poses, hidden
+ *  (`hs`, `hl`: steps to the camera's right, how high her feet are; under the ground nothing of her shows) and peeking
+ *  (`side`, `lift`: her ear tufts and eyes over the top, or half of her round the side); `pop` how far she comes up when
+ *  she is found. kind: stone, log, fern (props of the forest's own), or pine (`tree`: a pine of the wood, S.pine's own) */
+function cover(S, kind, x, z, name, onTap, tree) {
+  if (kind === 'pine') {
+    // up in one of the wood's own pines, behind its card, peeking out round its side (the stump that stood below the cave
+    // for her was "ugly and serves no purpose": Oscar, 2026-12-03)
+    const H = 0.35 + ((tree.top - 0.35) / 0.55) * 0.9,
+      W = (H * 220) / 380,
+      [wx, wz] = S.at([tree.x, tree.z]);
+    S.tap(
+      tree.g,
+      () => {
+        tree.wob = 1;
+        S.sfx.rustle();
+        onTap();
+      },
+      name
+    );
+    return {
+      wx,
+      wz,
+      gy: S.heightAt(wx, wz) ?? 0,
+      back: 0.14,
+      hs: 0,
+      hl: H * 0.22,
+      side: W * 0.42,
+      lift: H * 0.22,
+      pop: 0.1,
+      shake(k = 1) {
+        tree.wob = Math.max(tree.wob, k);
+      },
+      step() {}
+    };
+  }
   if (kind === 'stone') {
     S.solid({ x, z, r: 0.45 });
-    return { ...standing(S, STONE, x, z, 0.62, name, onTap), back: 0.3, side: 0, lift: 0.02, pop: 0.16 };
+    return { ...standing(S, STONE, x, z, 0.62, name, onTap), back: 0.3, hs: 0, hl: -0.36, side: 0, lift: 0.02, pop: 0.16 };
   }
   if (kind === 'fern')
-    return { ...standing(S, FERN, x, z, 0.7, name, onTap), back: 0.2, side: 0, lift: -0.03, pop: 0.18 };
+    return { ...standing(S, FERN, x, z, 0.7, name, onTap), back: 0.2, hs: 0, hl: -0.42, side: 0, lift: -0.03, pop: 0.18 };
+  // a fallen log lying across the camera's view, its sawn ends pale, a little moss on its back
   const [wx, wz] = S.at([x, z]),
     gy = S.heightAt(wx, wz) ?? 0,
-    g = new THREE.Group();
+    g = new THREE.Group(),
+    bark = paper('#7a5a3e'),
+    wood = paper('#c79a66');
   g.position.set(x, gy, z);
   g.userData.live = true;
   S.root.add(g);
-  if (kind === 'log') {
-    // a fallen log lying across the camera's view, its sawn ends pale, a little moss on its back
-    const m = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.23, 0.25, 1.7, 7)), [bark, wood, wood]);
-    m.rotation.z = Math.PI / 2;
-    m.position.y = 0.22;
-    m.castShadow = m.receiveShadow = true;
-    g.add(m);
-    for (const [dx, s] of [
-      [-0.3, 0.16],
-      [0.25, 0.12]
-    ]) {
-      const moss = new THREE.Mesh(facet(new THREE.SphereGeometry(s, 6, 3)), paper('#7f9e5a'));
-      moss.scale.set(1.6, 0.45, 1);
-      moss.position.set(dx, 0.44, 0.02);
-      g.add(moss);
-    }
-    S.solid({ x: x - 0.5, z, r: 0.3 });
-    S.solid({ x: x + 0.5, z, r: 0.3 });
-    S.tap(g, onTap, name);
-    return { wx, wz, gy, back: 0.34, side: 0, lift: 0.0, pop: 0.14, shake() {}, step() {} };
-  }
-  // an old stump, broken off high, a jagged top: she peeks round its side, half of her showing
-  const m = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.3, 0.36, 0.86, 7)), [bark, wood, wood]);
-  m.position.y = 0.43;
+  const m = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.23, 0.25, 1.7, 7)), [bark, wood, wood]);
+  m.rotation.z = Math.PI / 2;
+  m.position.y = 0.22;
   m.castShadow = m.receiveShadow = true;
   g.add(m);
-  for (let i = 0; i < 4; i++) {
-    const a = (i / 4) * Math.PI * 2 + 0.3,
-      sp = new THREE.Mesh(facet(new THREE.ConeGeometry(0.1, 0.22 + (i % 2) * 0.1, 4)), bark);
-    sp.position.set(Math.cos(a) * 0.2, 0.92 + (i % 2) * 0.05, Math.sin(a) * 0.2);
-    g.add(sp);
+  for (const [dx, r] of [
+    [-0.3, 0.16],
+    [0.25, 0.12]
+  ]) {
+    const moss = new THREE.Mesh(facet(new THREE.SphereGeometry(r, 6, 3)), paper('#7f9e5a'));
+    moss.scale.set(1.6, 0.45, 1);
+    moss.position.set(dx, 0.44, 0.02);
+    g.add(moss);
   }
-  S.solid({ x, z, r: 0.38 });
+  S.solid({ x: x - 0.5, z, r: 0.3 });
+  S.solid({ x: x + 0.5, z, r: 0.3 });
   S.tap(g, onTap, name);
-  return { wx, wz, gy, back: 0.3, side: 0.4, lift: 0.0, pop: 0.1, shake() {}, step() {} };
+  return { wx, wz, gy, back: 0.34, hs: 0, hl: -0.4, side: 0, lift: 0.0, pop: 0.14, shake() {}, step() {} };
 }
 
 /** the old hollow tree her nest is in: a thick old trunk, its roots like a foot, a round hole facing the camera's side
@@ -372,7 +390,10 @@ export function owlSeek(S, owlToy, o = {}) {
     fly = null,
     callT = 1.2,
     peekT = 2.5,
+    peekRun = -1,
+    peeks = 0,
     peek = 0,
+    revealed = false,
     blink = 0,
     lost = 0,
     hints = 0,
@@ -386,14 +407,16 @@ export function owlSeek(S, owlToy, o = {}) {
     if (mode === 'wait' && at === i + 1) found();
     else covers[i].shake(0.6);
   };
-  const covers = (o.hides || []).map(([x, z, kind], i) => cover(S, kind, x, z, 'uil-schuil' + i, tapCover(i)));
+  const covers = (o.hides || []).map(([x, z, kind, tree], i) =>
+    cover(S, kind, x, z, 'uil-schuil' + i, tapCover(i), tree)
+  );
   const n = covers.length;
   const tree = o.nest ? hollowTree(S, o.nest[0], o.nest[1], () => tapNest()) : null;
   const owlets = [0, 1].map(i => {
     const q = S.figure('uilskuiken' + i, f.spec);
     q.thing = true;
     q.g.scale.setScalar(0.6);
-    q.g.visible = !!tree;
+    q.g.visible = false;
     q.onTap = () => tapNest();
     return q;
   });
@@ -450,8 +473,8 @@ export function owlSeek(S, owlToy, o = {}) {
   });
   const night = () => S.eve() > 0.5,
     playing = () => night() && S.feathers.wants('uil') && S.where() === 'bos' && mode !== 'done';
-  /** where she sits at stop i (the world's measure): x, z, lift */
-  const spot = i => {
+  /** where she sits at stop i (the world's measure): x, z, lift; k: how far she peeks out (0 hidden, 1 peeking) */
+  const spot = (i, k = 0) => {
     if (i === 0) return [home.x, home.z, (S.heightAt(home.x, home.z) ?? 0) + home.lift];
     if (i === n + 1 && tree) return tree.perch;
     const c = covers[i - 1],
@@ -462,13 +485,14 @@ export function owlSeek(S, owlToy, o = {}) {
     dx /= l;
     dz /= l;
     // (away from the camera behind it, and to the camera's right for a peek round its side)
-    return [c.wx + dx * c.back - dz * c.side, c.wz + dz * c.back + dx * c.side, c.gy + c.lift];
+    const side = c.hs + (c.side - c.hs) * k;
+    return [c.wx + dx * c.back - dz * side, c.wz + dz * c.back + dx * side, c.gy + c.hl + (c.lift - c.hl) * k];
   };
   /** not found for a while: a few pale stars drift from the girl towards (x, z) */
   const hint = (dt, x, z) => {
     lost += dt;
-    if (lost <= 16) return;
-    lost = 6;
+    if (lost <= 25) return;
+    lost = 12;
     hints++;
     const dx = x - girl.x,
       dz = z - girl.z,
@@ -494,21 +518,17 @@ export function owlSeek(S, owlToy, o = {}) {
     lost = 0;
     finds++;
   };
+  // home on her branch, a tap on her (or the tree) and her owlets come up out of the hole, one and then the other; they
+  // peep and hop, and she lets her feather go (Oscar: "only after clicking on the owl there do the baby owls reveal
+  // themselves. and then we get the feather")
   const tapNest = () => {
-    if (mode === 'nest') give();
-    else {
-      for (const q of owlets) q.hopV = 1.4;
-      sfx.peep();
-    }
-  };
-  const give = () => {
-    mode = 'done';
+    if (mode !== 'nest') return;
+    mode = 'reveal';
     t = 0;
-    sfx.chime();
-    for (const q of owlets) q.hopV = 2;
+    revealed = true;
     f.hopV = 1.6;
+    sfx.hoot();
     girl.face = Math.sign(f.x - girl.x) || girl.face;
-    setTimeout(() => S.feathers.float('uil', f.x, (f.y || 0) + (f.lift || 0) + 0.8, f.z), 600);
   };
   const reset = () => {
     at = 0;
@@ -531,7 +551,7 @@ export function owlSeek(S, owlToy, o = {}) {
       return;
     }
     if (mode === 'wait') found();
-    else if (mode === 'nest') give();
+    else if (mode === 'nest') tapNest();
   };
   return {
     covers,
@@ -543,6 +563,8 @@ export function owlSeek(S, owlToy, o = {}) {
       flying: !!fly,
       lantern: lantern.g.visible,
       done: mode === 'done',
+      peeking: peekRun >= 0,
+      owlets: owlets[0].g.visible,
       finds,
       hints,
       n,
@@ -608,16 +630,21 @@ export function owlSeek(S, owlToy, o = {}) {
           sfx.chime();
         }
       }
-      // the owlets in their hole: asleep by day, peeping out by night
-      if (tree)
+      // the owlets in their hole: nobody sees them till she has come home and been tapped there; after that they live
+      // there, asleep by day, peeping out by night. While they come up, each rises from behind the hole's lip
+      if (tree) {
+        const shown = revealed || S.feathers.have().includes('uil');
         owlets.forEach((q, i) => {
+          const up = mode === 'reveal' ? Math.max(0, Math.min(1, (t - 0.4 - i * 0.6) / 0.35)) : 1;
+          q.g.visible = shown && up > 0;
           q.x = tree.holeAt[0] + (i ? 0.09 : -0.09);
           q.z = tree.holeAt[1];
           q.floatY = q.y = 0;
-          q.lift = tree.holeAt[2] + (i ? 0.02 : 0);
+          q.lift = tree.holeAt[2] + (i ? 0.02 : 0) - (1 - up) * 0.32;
           q.face = i ? 1 : -1;
           q.setFrame(!night() ? 1 : (Math.floor(time * 2.5) + i) % 5 === 0 ? 2 : 0);
         });
+      }
       if (mode === 'done') {
         frame = null;
         return;
@@ -643,30 +670,45 @@ export function owlSeek(S, owlToy, o = {}) {
           }
           return;
         }
-        // hidden: now and then she peeks up a little and blinks, and hoots softly; more often when the girl is near
+        // hidden, all of her, behind it. Now and then (more often when the girl is near) she peeks out for a moment, her
+        // ear tufts and eyes over the top or half of her round the side, blinks, and goes down again; every other peek a
+        // soft hoot. A tap on her while she peeks, or on what she hides behind at any time, finds her
         const c = covers[at - 1],
           near = Math.hypot(girl.x - c.wx, girl.z - c.wz) < 3.2;
-        peekT -= dt;
-        if (peekT <= 0) {
-          peekT = near ? 2.4 : 4.2;
-          peek = 1;
-          if (near) c.shake(0.5);
-          sfx.hoot();
-          S.confetti(f.x, lift + f.H + 0.1, f.z, ['#fff3a6', '#fbf7ee'], 2, S.starGeo, 0.5);
+        if (peekRun < 0 && (peekT -= dt) <= 0) {
+          peekRun = 0;
+          peeks++;
+          peekT = (near ? 3.2 : 5.5) + Math.random() * 1.5;
+          if (near) c.shake(0.4);
+          if (peeks % 2) sfx.hoot();
         }
-        if (peek > 0) peek = Math.max(0, peek - dt * 0.9);
-        f.lift = lift + Math.sin((1 - peek) * Math.PI) * (peek > 0 ? c.pop : 0);
+        if (peekRun >= 0) {
+          peekRun += dt;
+          const r = peekRun;
+          peek = r < 0.3 ? r / 0.3 : r < 1.5 ? 1 : Math.max(0, 1 - (r - 1.5) / 0.3);
+          if (r >= 1.8) peekRun = -1;
+        } else peek = 0;
+        const e = peek * peek * (3 - 2 * peek),
+          [px, pz, plift] = spot(at, e);
+        f.x = px;
+        f.z = pz;
+        f.lift = plift;
         blink -= dt;
-        if (blink < -2.6) blink = 0.16;
+        if (blink < -1.1) blink = 0.16;
         frame = blink > 0 ? 1 : 0;
-        // (mine) not found for a while: a few pale stars drift from the girl the way she went
+        // (mine) not found for a long while: a few pale stars drift from the girl the way she went
         hint(dt, c.wx, c.wz);
         return;
       }
       if (mode === 'found') {
         // found! she pops up out of her hiding place, wings out, and hoots; the girl hoots back; then off she flies
-        const [, , lift] = spot(at);
-        if (at > 0) f.lift = lift + Math.min(1, t * 5) * (covers[at - 1].pop + 0.38);
+        if (at > 0) {
+          const [px, pz, plift] = spot(at, 1);
+          f.x = px;
+          f.z = pz;
+          f.lift = plift + Math.min(1, t * 5) * (covers[at - 1].pop + 0.38);
+        }
+        peekRun = -1;
         frame = t < 1.4 ? 2 : 0;
         if (t - dt <= 0.02 && t > 0.02) {
           f.hopV = 1.8;
@@ -704,37 +746,55 @@ export function owlSeek(S, owlToy, o = {}) {
         f.lift = up0 + (up1 + 0.3 * (1 - k) - up0) * e + Math.sin(k * Math.PI) * fly.up;
         f.face = Math.sign(x1 - x0) || f.face;
         frame = Math.floor(fly.t * 6) % 2 ? 2 : 0;
-        if (Math.floor(fly.t * 8) !== Math.floor((fly.t - dt) * 8))
+        // (a trail of pale stars for the first part of the flight only: which way she went, not where she came down)
+        if (k < 0.35 && Math.floor(fly.t * 8) !== Math.floor((fly.t - dt) * 8))
           S.confetti(f.x, f.lift + f.H * 0.5, f.z, ['#fff3a6', '#fbf7ee'], 1, S.starGeo, 0.25);
         if (k >= 1) {
           at = fly.to;
           fly = null;
           t = 0;
           peek = 0;
-          peekT = 3;
+          peekT = 2.5;
+          peekRun = -1;
           lost = 0;
           mode = at === n + 1 ? 'nest' : 'wait';
           frame = 0;
         }
         return;
       }
-      if (mode === 'nest') {
-        // home: she sits on the branch by her hole and the owlets peep; the girl comes to the tree (or taps it)
+      if (mode === 'nest' || mode === 'reveal') {
+        // home: she sits on the branch by the hole and hoots now and then; the hole is dark and empty
         const [x, z, lift] = spot(at);
         f.x = x;
         f.z = z;
         f.lift = lift;
         f.floatY = f.y = 0;
         f.face = -1;
-        frame = Math.floor(t * 1.2) % 4 === 0 && t % 0.83 < 0.4 ? 2 : 0;
-        if ((callT -= dt) <= 0) {
-          callT = 2.6;
-          sfx.peep();
-          owlets[Math.floor(t) % 2].hopV = 1.2;
+        if (mode === 'nest') {
+          if ((callT -= dt) <= 0) {
+            callT = 4;
+            sfx.hoot();
+          }
+          frame = callT > 3.4 ? 2 : 0;
+          // (and the way home, too: her nest is a secret, off every trail)
+          hint(dt, tree.wx, tree.wz + 0.9);
+          return;
         }
-        if (Math.hypot(girl.x - tree.wx, girl.z - (tree.wz + 0.9)) < 2.4) give();
-        // (and the way home, too: her nest is a secret, off every trail)
-        else hint(dt, tree.wx, tree.wz + 0.9);
+        // her owlets come up, one and then the other, peeping; they hop, and her feather comes
+        frame = t < 0.6 || (t > 2.0 && t < 2.6) ? 2 : 0;
+        owlets.forEach((q, i) => {
+          const at2 = 0.75 + i * 0.6;
+          if (t - dt < at2 && t >= at2) sfx.peep();
+        });
+        if (t - dt < 2.0 && t >= 2.0) {
+          sfx.chime();
+          for (const q of owlets) q.hopV = 2;
+          f.hopV = 1.6;
+        }
+        if (t >= 2.6) {
+          mode = 'done';
+          S.feathers.float('uil', f.x, (f.y || 0) + (f.lift || 0) + 0.8, f.z);
+        }
       }
     }
   };

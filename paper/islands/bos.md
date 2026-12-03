@@ -102,5 +102,5 @@ places and camera, the cabin and its squirrel (now in the east wood), the picnic
 | The big oak and treehouse                  | (24.0, -1.0)                    | camera `eik`; place `oak`; play `treehouse`                                                 |
 | The harpist                                | (26.6, 5.4)                     | place `harp`; play `music`                                                                  |
 | Bluebells glade, fairy ring                | (-12.2, 5.6), (13.6, 6.3)       | flowers to pick; a butterfly                                                                |
-| The owl's hiding places                    | (12.6, -7.2) stone, (2.6, -3.2) stump, (-5.0, -2.0) log, (-13.5, 1.5) fern | `OWL_HIDES`; hide and seek by night (`owlseek.js`); `t-paper-owlfind` |
+| The owl's hiding places                    | (12.6, -7.2) stone, (2.6, -3.2) pine, (-5.0, -2.0) log, (-13.5, 1.5) fern | `OWL_HIDES`; hide and seek by night (`owlseek.js`); `t-paper-owlfind` |
 | The owl's nest: an old hollow tree         | (-5.4, -9.7) in a nook of pines | `NEST`; owlets; the owl's feather                                                           |
