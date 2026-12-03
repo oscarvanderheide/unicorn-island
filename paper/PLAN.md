@@ -746,14 +746,18 @@ spot." Built that day (`owlseek.js`, replacing `owlHoots` in feathers.js; placed
   hoots; the girl hoots back; she flies off in a long arc, a trail of pale stars behind her, and lands out of the
   picture. The camera does not follow her any more (the glide showed where she went).
 - **Four hiding places**, each with something of the forest's own to hide behind (new props, cut like the rest): a mossy
-  stone behind the picnic (ear tufts and eyes over its top), an old broken stump west of the cave (half of her round its
-  side), a fern clump far west past the hedgehog's nook (ears and eyes over the fronds), a fallen log by the west trail
-  (head over it). She sits behind it as seen from wherever the camera is, so the right part shows from any side. Every
-  hop is sideways (east, far west, further west, back east): the camera sees far to the north, so a place north of her
-  stayed in the picture. Measured at 750 × 313: each landing is out of the picture from where the girl found her.
+  stone behind the picnic (ear tufts and eyes over its top), an old broken stump below the cave (half of her round its
+  side), a fallen log west of the beech's ring (head over it), a fern clump towards the hedgehog's nook (ears and eyes
+  over the fronds). She sits behind it as seen from wherever the camera is, so the right part shows from any side.
+- **Slightly out of the picture**: every hop goes sideways (east, then west three times), since the camera sees far to
+  the north and a place north of her stayed in the picture. Each place was picked by measuring, at 750 × 313 from where
+  the girl stands when she finds her, which spots land just past the edge: the landings are 50 to 175 px out. A first try
+  had two hops of about 15 steps (two screens away); one spot north of the witch's house was hidden by the house, and one
+  by the boars' trail behind a wall of pines.
 - While hidden she peeks up a little, blinks and hoots softly every few seconds, more often when the girl is near (the fern
   rustles). A tap on her, or on what she hides behind, finds her. Coming near alone does not (Oscar: "we click it").
-- Mine: if she is not found for 16 s, a few pale stars drift from the girl the way she went.
+- Mine: if she is not found for 16 s, a few pale stars drift from the girl the way she went; also on the long last
+  flight home, which goes north to a nest off every trail.
 - **Her nest**: an old hollow tree (thick folded trunk, a round hole with a lip of bark, a branch stub, a dark round crown)
   in a nook of pines at the back of the wood between the cave and the boar piglets, off every trail. Two owlets peep over
   the hole's lip; by day they sleep there, a secret to find any time. From the last hiding place she flies home and sits
@@ -761,14 +765,15 @@ spot." Built that day (`owlseek.js`, replacing `owlHoots` in feathers.js; placed
   down. The nest by the oak is gone.
 - The pines: none on a hiding place or in a widening wedge between it and the camera, none in the nook or in front of the
   tree; left out after the tree dice are thrown, as below her ledge, so no other pine moved. Two pines added to close the
-  nook's west side and back. 193 tree spots, 98 deep cards (was 106).
-- Sights on the new way: the fireflies west of the cave, the glowing toadstools by the log, the fox's eyes behind the nest.
+  nook's west side and back. 193 tree spots, 99 deep cards (was 106).
+- Sights on the new way: the fireflies by the picnic, the glowing toadstools by the log, the fox's eyes behind the nest.
 - Test `t-paper-owlfind.mjs`: the whole round on his phone's size, tapping the real screen where her head shows at every
-  stop, checking each landing is out of the picture, a shot at each. `t-paper-dive.mjs` owl part: a tap at night sends
+  stop, checking each landing is just out of the picture (no more than half a picture past the edge), a shot at each. `t-paper-dive.mjs` owl part: a tap at night sends
   her off.
-- Checked: that test (all ok), shots at every hiding place and the nest by night and by day, the island's map (nothing
-  runs into each other). Not checked: the sounds by ear; riding the unicorn through the round (`RIDE=1`); the companion
-  fawn or the baby standing in front of a hiding place (they follow her and can).
+- Checked: `t-paper-owlfind.mjs` (all ok, also `RIDE=1`), `t-paper-dive.mjs ONLY=owl`, shots at every hiding place and
+  the nest by night and by day, the nest from the west trail, the beech and the boars (only a blurred trunk far back),
+  the island's map (nothing runs into each other). Not checked: the sounds by ear; the companion fawn or the baby
+  standing in front of a hiding place (they follow her and can; a tap on them then does what it always does).
 
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 

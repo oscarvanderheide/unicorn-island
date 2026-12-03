@@ -69,12 +69,14 @@ export default async function (t) {
     s = await st();
     const landed = await screen(s.head);
     console.log(`  landed at ${s.at} (${s.mode}) head on screen ${landed.map(Math.round)} cam ${JSON.stringify((await t.ev('__p.cam()')).pos.map(v => +v.toFixed(1)))}`);
-    ok(!inside(landed) || s.mode === 'nest', `stop ${i}: she lands out of the picture`);
+    // (slightly out: no further than half a picture past its edge)
+    const near = landed[0] > -W / 2 && landed[0] < W * 1.5 && landed[1] > -H / 2 && landed[1] < H * 1.5;
+    ok((!inside(landed) && near) || s.mode === 'nest', `stop ${i}: she lands just out of the picture`);
     if (s.mode === 'nest') break;
     // the girl walks over to where she hides (to the camera's side of it) and looks
     const [hx, hz] = s.spots[s.at - 1];
-    await t.ev(`__p.walkTo(${hx - 0.9}, ${hz + 1.5})`);
-    await until(`(() => { const g = __p.info(); return Math.hypot(g.x - ${hx - 0.9}, g.z - ${hz + 1.5}) < 0.4 })()`, 14);
+    await t.ev(`__p.walkTo(${hx - 1.2}, ${hz + 1.7})`);
+    await until(`(() => { const g = __p.info(); return Math.hypot(g.x - ${hx - 1.2}, g.z - ${hz + 1.7}) < 0.4 })()`, 16);
     await t.sleep(1500);
     await shot(`5-hidden${i + 1}`);
   }

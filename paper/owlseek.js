@@ -464,6 +464,30 @@ export function owlSeek(S, owlToy, o = {}) {
     // (away from the camera behind it, and to the camera's right for a peek round its side)
     return [c.wx + dx * c.back - dz * c.side, c.wz + dz * c.back + dx * c.side, c.gy + c.lift];
   };
+  /** not found for a while: a few pale stars drift from the girl towards (x, z) */
+  const hint = (dt, x, z) => {
+    lost += dt;
+    if (lost <= 16) return;
+    lost = 6;
+    hints++;
+    const dx = x - girl.x,
+      dz = z - girl.z,
+      l = Math.hypot(dx, dz) || 1;
+    for (let k = 1; k <= 3; k++)
+      setTimeout(
+        () =>
+          S.confetti(
+            girl.x + (dx / l) * (0.8 + k * 0.7),
+            (girl.y || 0) + 1.1,
+            girl.z + (dz / l) * (0.8 + k * 0.7),
+            ['#fff3a6', '#fbf7ee'],
+            2,
+            S.starGeo,
+            0.4
+          ),
+        k * 260
+      );
+  };
   const found = () => {
     mode = 'found';
     t = 0;
@@ -636,28 +660,7 @@ export function owlSeek(S, owlToy, o = {}) {
         if (blink < -2.6) blink = 0.16;
         frame = blink > 0 ? 1 : 0;
         // (mine) not found for a while: a few pale stars drift from the girl the way she went
-        lost += dt;
-        if (lost > 16) {
-          lost = 6;
-          hints++;
-          const dx = c.wx - girl.x,
-            dz = c.wz - girl.z,
-            l = Math.hypot(dx, dz) || 1;
-          for (let k = 1; k <= 3; k++)
-            setTimeout(
-              () =>
-                S.confetti(
-                  girl.x + (dx / l) * (0.8 + k * 0.7),
-                  (girl.y || 0) + 1.1,
-                  girl.z + (dz / l) * (0.8 + k * 0.7),
-                  ['#fff3a6', '#fbf7ee'],
-                  2,
-                  S.starGeo,
-                  0.4
-                ),
-              k * 260
-            );
-        }
+        hint(dt, c.wx, c.wz);
         return;
       }
       if (mode === 'found') {
@@ -730,6 +733,8 @@ export function owlSeek(S, owlToy, o = {}) {
           owlets[Math.floor(t) % 2].hopV = 1.2;
         }
         if (Math.hypot(girl.x - tree.wx, girl.z - (tree.wz + 0.9)) < 2.4) give();
+        // (and the way home, too: her nest is a secret, off every trail)
+        else hint(dt, tree.wx, tree.wz + 0.9);
       }
     }
   };

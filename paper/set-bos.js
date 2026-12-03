@@ -466,14 +466,17 @@ export default {
     // the owl's hide and seek by night (owlseek.js, Oscar 2026-12-03): four hiding places in the wood west of the cave,
     // each a hop out of the picture from the last, and her nest in an old hollow tree in a nook of pines behind the cave
     // (it was by the oak, out in the open near the harp: "it needs to be a more secret-like spot")
-    // (every hop goes sideways: the camera looks far to the north, so a place north of her was still in the picture. East
-    // behind the picnic, west past the cave, far west past the hedgehog's nook, back east to the west trail; only the last
-    // flight, home, goes north. Not north of the witch's house: it stood between the camera and her)
+    // (every hop goes sideways and lands just out of the picture, measured at 750 x 313 from where she found her: the
+    // camera looks far to the north, so a place north of her was still in the picture, and twice as far was a long walk.
+    // East behind the picnic, west below the cave, west past the beech's ring, west again towards the hedgehog's nook;
+    // only the last flight, home, goes north (and the hint's stars show the way there too). Not north of the witch's
+    // house, which stood between the camera and her, not in the nest's view from the south, and not by the boars' trail,
+    // behind a wall of pines from the camera)
     const OWL_HIDES = [
         [12.6, -7.2, 'stone'],
-        [-3.6, -4.4, 'stump'],
-        [-19.0, 1.2, 'fern'],
-        [-10.4, 1.0, 'log']
+        [2.6, -3.2, 'stump'],
+        [-5.0, -2.0, 'log'],
+        [-13.5, 1.5, 'fern']
       ],
       NEST = [-5.4, -9.7];
     // (no pine on a hiding place or between it and the camera, and none in the nest's nook or its narrow way in from the
@@ -618,8 +621,8 @@ export default {
       hides: OWL_HIDES,
       nest: NEST,
       sights: [
-        [0.4, -5.6, 'vuurvliegjes'],
-        [-12.6, 1.8, 'paddenstoelen'],
+        [7.4, -2.6, 'vuurvliegjes'],
+        [-6.4, -2.9, 'paddenstoelen'],
         [-8.6, -9.3, 'vos']
       ]
     });
