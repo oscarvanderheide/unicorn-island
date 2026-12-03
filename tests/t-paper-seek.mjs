@@ -70,6 +70,7 @@ export default async function (t) {
       // by herself: after a little while on the island (and the rest after loading), she is hidden behind one that is
       // out of the picture
       await t.ev(`__p.placeAt(${st.covers[0][0] - 2.0}, ${st.covers[0][1] + 2.6})`);
+      await t.ev(`__p.seekAuto(true)`);
       let q;
       for (let k = 0; k < 70; k++) {
         await t.sleep(500);
@@ -81,7 +82,56 @@ export default async function (t) {
         `(() => { const v = __p.dbg.camera.position.clone().set(${q.zus[0]}, ${q.zus[2]} + 0.6, ${q.zus[1]}).project(__p.dbg.camera); return Math.abs(v.x) < 1 && Math.abs(v.y) < 1; })()`
       );
       ok(!inPic, `where she went was out of the picture (in it: ${inPic})`);
+      await t.ev(`__p.seekAuto(false)`);
       if (only === 'spawn') continue;
+    }
+    if (only === 'pairs' || (!only && s === sets[0])) {
+      // every way between two of them: on the way she stands on ground, in no solid or wall (but the two she runs
+      // between) and cuts into nobody's card
+      const n = st.covers.length;
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < n; j++) {
+          if (i === j) continue;
+          const [x, z] = st.covers[i];
+          await t.ev(`__p.placeAt(${x - 2.0}, ${z + 2.6})`);
+          await t.sleep(900);
+          await t.ev(`__p.seek('${s}', ${i}, false, ${j})`);
+          let worst = 9,
+            who = '',
+            bad = '',
+            q;
+          const t0 = Date.now();
+          for (let k = 0; k < 150; k++) {
+            await t.sleep(100);
+            q = await t.ev(`__p.seek('${s}')`);
+            if (q.mode !== 'run') break;
+            const r = await t.ev(`(() => {
+              const D = __p.dbg, z = D.figures.find(f => f.name === 'zus'), c = D.camera.position, cv = ${JSON.stringify(st.covers)};
+              const h = D.heightAt(z.x, z.z);
+              const nearEnds = [${i}, ${j}].some(k => Math.hypot(z.x - cv[k][0], z.z - cv[k][1]) < 1.2);
+              const bad = h == null ? 'no ground' : !nearEnds && !D.free(z.x, z.z, h) ? 'in a solid or wall' : '';
+              let dx = z.x - c.x, dz = z.z - c.z; const l = Math.hypot(dx, dz); dx /= l; dz /= l;
+              let m = [9, ''];
+              for (const f of D.figures) {
+                if (!f.g.visible || f === z || f.name === 'verstop-${s}${i}' || f.name === 'verstop-${s}${j}' || /^girl$|^unicorn$|^uni/.test(f.name)) continue;
+                const ex = f.x - z.x, ez = f.z - z.z, depth = Math.abs(ex * dx + ez * dz), side = Math.abs(ex * dz - ez * dx);
+                if (depth > 0.3 || Math.hypot(ex, ez) > 4) continue;
+                const fy = (f.y || 0) + (f.lift || 0), zy = (z.y || 0) + (z.lift || 0);
+                if (fy > zy + z.H || zy > fy + f.H) continue;
+                const gap = side - (f.W + z.W * 0.6) / 2;
+                if (gap < m[0]) m = [gap, f.name];
+              }
+              return [m[0], m[1], bad ? bad + ' at ' + z.x.toFixed(1) + ',' + z.z.toFixed(1) : ''];
+            })()`);
+            if (r[0] < worst) [worst, who] = r;
+            if (r[2] && !bad) bad = r[2];
+          }
+          ok(
+            q.mode === 'hide' && q.at === j && !bad && worst > -0.06,
+            `${s} ${i} -> ${j}: ${((Date.now() - t0) / 1000).toFixed(1)} s, ${bad || 'on ground, in nothing'}, closest card ${worst.toFixed(2)} ${who}`
+          );
+        }
+      if (only === 'pairs') continue;
     }
     if ((only && only !== 'play') || s !== sets[0]) continue;
     // three rounds

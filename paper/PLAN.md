@@ -981,9 +981,16 @@ keeps its own round at the beech (crossing.js); this is the village's, the meado
   map leaves out (a pinwheel, a flower bed's edge; nothing over 0.2 within reach, nothing tall in front up to 6 steps), and
   looked at hidden, peeking and found at 750 × 313. The village is crowded: its third spot stands on the raised lawn
   behind the clothes shop, which hides it from some places (and that is fine for hiding).
+- While a toy plays she stays hidden and still (no clues, not found by walking past); when a film starts she is let go,
+  in bed at once (a film that wants her takes her itself: the flight home sets her out without asking). In a test page
+  she does not hide by herself (`__p.seekAuto(true)` turns it on), so tests that stay a while find her in bed.
+- Her way also keeps a wider berth from thin solids (a pole, a flag), and when keeping off everyone closes the only gap in
+  reach (the castle's gardener by his hedge) it takes the plain way round solids and walls instead of ending short. While
+  she runs, someone walking into her way (a cow) makes her work it out again.
 - Not yet: the beach (a striped windbreak) and the snow island (a snowman): too little open lawn on their maps for three.
-- Test: `tests/t-paper-seek.mjs` (`SETS=`, `ONLY=look|near|spawn|play`): every spot hidden and peeking, nothing within reach,
-  she hides by herself out of the picture, and three rounds with a check that on her way she cuts into nobody's card (two
+- Test: `tests/t-paper-seek.mjs` (`SETS=`, `ONLY=look|near|spawn|pairs|play`): every spot hidden and peeking, nothing
+  within reach, she hides by herself out of the picture, every way between two spots (on ground, in no solid or wall,
+  into nobody's card), and three rounds with a check that on her way she cuts into nobody's card (two
   cards at about the same depth from the camera and overlapping side by side); `__p.seek(island, hide, peek)`.
 
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)

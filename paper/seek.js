@@ -300,6 +300,12 @@ const COVER = {
 
 const REST = 75; // seconds after a round before she hides again
 let rest = 20; // (shared by all islands: one sister)
+// (not by herself in a test page: tests that stay a while on an island would find her out of bed; t-paper-seek turns it on)
+let auto = typeof location === 'undefined' || !/[?&]test\b/.test(location.search);
+export const seekAuto = on => {
+  auto = on;
+  if (on) rest = 0;
+};
 
 /** hide and seek on island `kind`, behind things at `spots` (the world's measure) */
 export function seeker(S, kind, spots) {
@@ -322,7 +328,8 @@ export function seeker(S, kind, spots) {
   });
   const me = { mode: null, at: -1, t: 0, round: 0, visit: 0, clue: 4, peek: 0, lost: 0, hints: 0 };
   const zs = () => (mine(S, me) ? S.zus() : null);
-  const BACK = 0.62;
+  // (behind it: just past its solid and the way-finder's margin round it, so her way can end right there, round things)
+  const BACK = Math.max(0.62, covers[0].W * 0.36 + 0.25);
   /** where she crouches behind cover i, as the camera sees it now, and how high her feet are: hidden or peeking (k 0..1) */
   function behind(i, k) {
     const c = covers[i],
@@ -392,6 +399,7 @@ export function seeker(S, kind, spots) {
     me.clue = 5 + Math.random() * 3;
     me.peek = 0;
     me.lost = 0;
+    me.duck = undefined;
   }
   function found() {
     const z = zs();
@@ -442,6 +450,21 @@ export function seeker(S, kind, spots) {
       place(z, i, 0);
       return true;
     },
+    /** tests: she is found at cover `from` and runs to cover `to` */
+    runFrom(from, to) {
+      if (!this.hideNow(from)) return false;
+      const z = S.zus(),
+        [x, zz] = beside(from);
+      z.x = x;
+      z.z = zz;
+      z.lift = 0;
+      me.round = 1;
+      me.mode = 'run';
+      me.t = 0;
+      me.to = to;
+      me.goal = behind(to, 0);
+      return true;
+    },
     /** tests: she peeks now */
     peekNow() {
       if (me.mode === 'hide') me.peek = 1;
@@ -460,7 +483,7 @@ export function seeker(S, kind, spots) {
         if (z && z.out) rest = Math.max(rest, 40);
         rest = Math.max(0, rest - dt);
         me.visit += dt;
-        if (rest > 0 || me.visit < 12 || !z || z.out || S.playing() || S.eve() > 0.3 || S.riding()) return;
+        if (!auto || rest > 0 || me.visit < 12 || !z || z.out || S.playing() || S.eve() > 0.3 || S.riding()) return;
         // she is there before the girl: behind one of them that is out of the picture
         const free = covers.map((c, i) => i).filter(far);
         if (!free.length) return;
@@ -477,7 +500,23 @@ export function seeker(S, kind, spots) {
         stop();
         return;
       } // (another moment took her, or the girl left the island: she is home in bed)
+      const toy = S.playing();
+      if (toy && toy.cinema) {
+        // a film: she is let go at once, in bed (hidden she is out of sight anyway); a film that wants her takes her itself
+        z.out = false;
+        z.owner = null;
+        z.onTap = null;
+        z.lift = 0;
+        z.walking = false;
+        stop();
+        return;
+      }
       me.t += dt;
+      if (me.mode === 'hide' && toy) {
+        // (while she plays with a toy: her sister stays hidden and still, no clues, not found by walking past)
+        place(z, me.at, 0);
+        return;
+      }
       if (me.mode === 'hide') {
         const c = covers[me.at],
           d = Math.hypot(girl.x - c.x, girl.z - c.z),
@@ -577,8 +616,27 @@ export function seeker(S, kind, spots) {
         }
       } else if (me.mode === 'run') {
         // to its far side as the camera sees it, round things (it is a solid: she never runs through it)
-        const [tx, tz] = me.goal,
-          there = run(z, tx, tz, dt, 3.3);
+        const [tx, tz] = me.goal;
+        // (who walks about, a cow, may have stepped into her way since it was worked out: then it is worked out again)
+        me.look = (me.look || 0) - dt;
+        if (me.look <= 0 && z.way) {
+          me.look = 0.3;
+          const ax = z.x + (z.dirX || 0) * 0.7,
+            az = z.z + (z.dirZ || 0) * 0.7;
+          if (
+            S.myFigures().some(
+              f =>
+                f !== z &&
+                f.g.visible &&
+                !covers.includes(f) &&
+                f.H >= 0.35 &&
+                Math.hypot(f.x - ax, f.z - az) < f.W * 0.5 + 0.3 &&
+                Math.hypot(f.x - tx, f.z - tz) > f.W * 0.5 + 0.3
+            )
+          )
+            z.way = null;
+        }
+        const there = run(z, tx, tz, dt, 3.3);
         z.lift = 0;
         if (there || (me.t > 12 && far(me.to))) {
           hideAt(me.to);

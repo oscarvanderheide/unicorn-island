@@ -85,7 +85,7 @@ import diepzee from './set-diepzee.js';
 import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
 import { watcher } from './watcher.js';
-import { seeker } from './seek.js';
+import { seeker, seekAuto } from './seek.js';
 import { BITS } from './potion.js';
 import { wingOutline, drawWing } from './wing.js';
 import { CARDS3 } from './cards3.js';
@@ -1720,11 +1720,28 @@ sisterAttach({
     // (round whoever stands about too, not only round solids: running to hide she went through the meadow's balloon basket
     //  and the castle's peacock, paper cutting into paper)
     around = standing(f, x, z);
+    let pts;
     try {
-      return wayTo(x, z, f);
+      pts = wayTo(x, z, f);
     } finally {
       around = null;
     }
+    // (when keeping off everyone closes the only gap within reach, a gardener by his hedge, the plain way round solids and
+    //  walls is better than ending short and running the rest straight through the hedge)
+    const end = pts.length ? pts[pts.length - 1] : [f.x, f.z],
+      short = Math.hypot(end[0] - x, end[1] - z);
+    if (short > 0.6 && !clearWay(end[0], end[1], x, z, f)) {
+      around = standing(f, x, z, false);
+      let plain;
+      try {
+        plain = wayTo(x, z, f);
+      } finally {
+        around = null;
+      }
+      const e2 = plain.length ? plain[plain.length - 1] : [f.x, f.z];
+      if (Math.hypot(e2[0] - x, e2[1] - z) < short - 0.3) return plain;
+    }
+    return pts;
   }
 }); // (her sister comes and goes outside the picture, round things: sister.js)
 /* her unicorn's mama: the grown unicorn (Oscar, 2026-11-28). She is nowhere until she comes down to the top of the castle's
@@ -4709,13 +4726,13 @@ const heightAt = (x, z, who = null) => {
 };
 /** while her sister's way is worked out: who stands about on the ground near it, [x, z, how far to keep off] (sister.js) */
 let around = null;
-function standing(me, gx, gz) {
+function standing(me, gx, gz, people = true) {
   const x0 = Math.min(me.x, gx) - 4,
     x1 = Math.max(me.x, gx) + 4,
     z0 = Math.min(me.z, gz) - 4,
     z1 = Math.max(me.z, gz) + 4,
     out = [];
-  for (const f of figures) {
+  for (const f of people ? figures : []) {
     if (f === me || !f.g.visible || f.H < 0.35 || f.x < x0 || f.x > x1 || f.z < z0 || f.z > z1) continue;
     if (/^verstop-/.test(f.name)) continue; // (the things she hides behind are solids already)
     const gy = heightAt(f.x, f.z, f) ?? f.y ?? 0;
@@ -4724,6 +4741,16 @@ function standing(me, gx, gz) {
     // (not one she starts or ends in: she would find no way at all)
     if (Math.hypot(me.x - f.x, me.z - f.z) < r || Math.hypot(gx - f.x, gz - f.z) < r) continue;
     out.push([f.x, f.z, r]);
+  }
+  // (thin solids, a pole or a flag, the walk keeps off only by a hand's width: a card half as wide as she is brushed them)
+  for (const q of sets) {
+    if (q.box[2] < x0 || q.box[0] > x1 || q.box[3] < z0 || q.box[1] > z1) continue;
+    for (const o of q.solids) {
+      if (o.fig || o.r >= 0.3 || o.x < x0 || o.x > x1 || o.z < z0 || o.z > z1) continue;
+      const r = o.r + 0.38;
+      if (Math.hypot(me.x - o.x, me.z - o.z) < r || Math.hypot(gx - o.x, gz - o.z) < r) continue;
+      out.push([o.x, o.z, r]);
+    }
   }
   return out;
 }
@@ -7098,11 +7125,14 @@ window.__p = {
     const q = sets.find(s => s.name === name);
     return q && q.watcher ? q.watcher.state() : null;
   },
-  /** (for tests) hide and seek on island `name` (seek.js): its state; hide(i) hides her sister behind cover i now */
-  seek: (name, hide, peek) => {
+  /** (for tests) hide and seek on island `name` (seek.js): its state; `hide` i hides her sister behind cover i now, with
+   *  `runTo` j she is found there and runs to cover j. seekAuto(true): she hides by herself in a test page too */
+  seekAuto: on => seekAuto(on),
+  seek: (name, hide, peek, runTo) => {
     const q = sets.find(s => s.name === name);
     if (!q || !q.seek) return null;
-    if (hide !== undefined && hide !== null) q.seek.hideNow(hide);
+    if (runTo !== undefined) q.seek.runFrom(hide, runTo);
+    else if (hide !== undefined && hide !== null) q.seek.hideNow(hide);
     if (peek) q.seek.peekNow();
     const st = q.seek.state();
     return { ...st, covers: q.seek.covers.map(c => [c.x, c.z, c.W, c.H]), zus: [zus.x, zus.z, zus.y, zus.lift] };
@@ -7368,6 +7398,8 @@ window.__p = {
     figures,
     camera,
     heightAt: (x, z) => heightAt(x, z),
+    /** (for tests) is (x, z) clear of solids and walls, and ground no more than a step from height h */
+    free: (x, z, h) => free(x, z, h),
     /** (for tests) every spot she can walk or swim to from (x, z), in steps of `step`: how many on each set's dry
      *  floors, and how many in the open sea */
     reachFrom(x, z, step = 0.4, max = 400000) {
