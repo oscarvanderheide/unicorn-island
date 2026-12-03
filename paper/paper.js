@@ -26,7 +26,22 @@ import {
   lazyTex,
   LATER
 } from './kit.js';
-import { FIGS, cutout, WALK, drawKid, kidPoints, drawBalloon, BALLOON, WEAR, KID, setLook, lookOf } from './figures.js';
+import {
+  FIGS,
+  cutout,
+  WALK,
+  drawKid,
+  kidPoints,
+  drawBalloon,
+  BALLOON,
+  WEAR,
+  KID,
+  setLook,
+  lookOf,
+  setCoat,
+  coatIndex,
+  babySpec
+} from './figures.js';
 import eiland from './set-eiland.js';
 import dorp from './set-dorp.js';
 import bos from './set-bos.js';
@@ -959,6 +974,7 @@ function buildSet(def) {
     /** how dark it is (0 day, 1 night) */
     eve: () => eve,
     hatch: (x, z) => {
+      wearCoat();
       coins.reward('uitgekomen', x, 1, z);
       quest.stage = 'baby';
       eggShow = 0;
@@ -2032,9 +2048,9 @@ const sfx = {
     tone(open ? 220 : 180, 0.12, 'triangle', 0.1, open ? 1.3 : 0.7);
     noise(0.08, 0.05, 3000);
   },
-  neigh() {
-    tone(660, 0.4, 'triangle', 0.06, 1.25, 9);
-    setTimeout(() => tone(880, 0.3, 'sine', 0.05), 120);
+  neigh(p = 1) {
+    tone(660 * p, 0.4, 'triangle', 0.06, 1.25, 9);
+    setTimeout(() => tone(880 * p, 0.3, 'sine', 0.05), 120);
   },
   hop() {
     tone(440, 0.1, 'sine', 0.07, 1.6);
@@ -2529,6 +2545,19 @@ const quest = { stage: 'baby' },
 let eggShow = 0;
 /** the baby unicorn's drawing: she stays a baby the whole game (Oscar, 2026-11-28), with little wings once the witch brewed them */
 const uniSpec = () => FIGS[gear.wings ? 'babyWings' : 'baby'];
+/* Every round of the story has a baby of her own (Oscar, 2026-12-03): gear.coat is this round's coat (figures.js COATS),
+   gear.herd the coats of the babies of rounds gone by, who live in the village's pen (pen.js). wearCoat() makes every
+   drawing of the baby and the egg again in this round's coat: hers, the dream's, the thought bubbles' (spec.coat) */
+let coatShown = 0;
+function wearCoat() {
+  const n = gear.coat || 0;
+  if (coatIndex(n) === coatIndex(coatShown)) return;
+  coatShown = n;
+  setCoat(n);
+  for (const f of figures)
+    if (f.spec && (f.spec === FIGS.baby || f.spec === FIGS.babyWings || f.spec === EGG || f.spec.coat)) f.become(f.spec);
+  paintRideBtn();
+}
 /** she can carry one girl from the moment she has hatched */
 const hatched = () => quest.stage === 'baby';
 /** Her tools (gear.js): what she has for good. A start somewhere beyond the village has them all, like the open gates */
@@ -3283,6 +3312,11 @@ function goHome() {
     delete gear.sawMama;
     delete gear.babyFell;
     gear.cycle = (gear.cycle || 0) + 1;
+    // (her baby goes to live in the village's pen, and the next egg will be a baby in the next coat: she herself keeps
+    // her own coat tonight, by the bed, and the new one is put on when she has walked out: wearCoat below)
+    const was = gear.coat || 0;
+    gear.herd = [...(gear.herd || []), was].slice(-12);
+    gear.coat = was + 1;
     gear.island = false;
     gear.boat = 'strand'; // (the rainbow island goes down under the sea again, to rise under her boat once more, and the boat is back at the beach: voyage.js, boat.js)
     for (const k of RESET_KEYS) purse.seen.delete(k); // (the gates on the stair down again, the treasure chests full, the gold heaps whole)
@@ -3318,7 +3352,7 @@ function goHome() {
     uni.away = false;
     uni.g.visible = true;
     mama.g.visible = true;
-    uni.become(FIGS.babyWings);
+    uni.become(babySpec(was, true));
     for (const [u, p] of pair) {
       u.busy = true;
       [u.x, u.z] = p;
@@ -3395,6 +3429,7 @@ function goHome() {
             u.strolling = false;
           }
           uni.away = true;
+          wearCoat();
           uni.become(FIGS.baby);
           // the quiet room a while, both asleep, before the dream comes (Oscar: "more time between the unicorns leaving
           // ... and the start of the dream")
@@ -3485,13 +3520,14 @@ function stepRide(dt) {
 }
 const rideBtn = document.getElementById('ride');
 /* the two buttons are cut from paper like everything else: the unicorn's own head, and one of her wings */
-{
+function paintRideBtn() {
   const head = cutout(FIGS.baby.w, FIGS.baby.h, c => FIGS.baby.draw(c, 0), PAPER, 1.5),
     out = document.createElement('canvas');
   out.width = out.height = 128;
   out.getContext('2d').drawImage(head, 104 * 1.5, 12 * 1.5, 116 * 1.5, 116 * 1.5, 0, 0, 128, 128);
   if (rideBtn) rideBtn.style.backgroundImage = `url(${out.toDataURL()})`;
 }
+paintRideBtn(); // (in her own coat: again when it changes, wearCoat)
 const wingIcon = () =>
   cutout(
     120,
@@ -5204,6 +5240,7 @@ function restoreSave(sv) {
   gear.feathers = [...(gear.feathers || [])];
   gear.bits = [...(gear.bits || [])];
   if (gear.bits.length || gear.potion) gear.metWitch = true;
+  wearCoat();
   uni.become(uniSpec());
   purse.coins = sv.coins || 0;
   for (const k of sv.seen || []) purse.seen.add(k);
@@ -5288,8 +5325,19 @@ function wipeSlot(n) {
 const savesBtn = document.getElementById('saves');
 function savePicture(sv) {
   const out = sv && !['dream', 'zoek', 'ei'].includes(sv.stage),
-    spec = out ? (sv.gear && sv.gear.wings ? FIGS.babyWings : FIGS.baby) : EGG,
-    cv = cutout(spec.w, spec.h, c => spec.draw(c, 0), PAPER, 1);
+    spec = out ? babySpec((sv.gear && sv.gear.coat) || 0, !!(sv.gear && sv.gear.wings)) : EGG,
+    cv = cutout(
+      spec.w,
+      spec.h,
+      c => {
+        // (the egg in that save's coat, and back to this one's)
+        setCoat((sv && sv.gear && sv.gear.coat) || 0);
+        spec.draw(c, 0);
+        setCoat(coatShown);
+      },
+      PAPER,
+      1
+    );
   cv.style.cssText = 'width:' + (out ? 96 : 64) + 'px;height:auto;display:block' + (sv ? '' : ';opacity:.4');
   return cv;
 }
@@ -6740,6 +6788,15 @@ window.__p = {
   ending() {
     goHome();
     return true;
+  },
+  /** (for tests) this round's coat, and the babies in the pen: coat(n) puts her in coat n, herd(list) fills the pen */
+  coat(n, herd) {
+    if (herd) gear.herd = herd;
+    if (n !== undefined) {
+      gear.coat = n;
+      wearCoat();
+    }
+    return { coat: gear.coat || 0, herd: gear.herd || [] };
   },
   home: () => !!homeTrip,
   rise(now = false) {

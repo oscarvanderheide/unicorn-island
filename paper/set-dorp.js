@@ -37,6 +37,7 @@ import { inOval } from './flora.js';
 import { STORY } from './story.js';
 import { hut } from './fortune.js';
 import { cardField } from './cardfield.js';
+import { pen } from './pen.js';
 import { BLOOMS, POT } from './bloomcards.js';
 import { dorpLand, bosLand, weiLand, ORIGIN, BACK, SPREAD } from './lands.js';
 
@@ -574,6 +575,8 @@ export default {
       rail(x0, z0, x0, z1);
       rail(x1, z0, x1, z1);
     }
+    // the babies of the rounds gone by live in it (pen.js)
+    const thePen = pen(S, PEN);
 
     /* ---------------- single things: the sword's stone, the zipline's pole, the bike, the mud ---------------- */
     // the brambles that shut the bridge to the meadow: watered, they bloom into roses and curl aside (props.js). The fountain fills the can as well as the well
@@ -627,11 +630,11 @@ export default {
     for (const [cx, cz] of [
       [-17.5, 2.0],
       [-8.2, 18.0],
-      [6.2, 7.3],
+      [6.2, 9.8],
       [13.8, -5.2],
       [15.0, 3.7]
     ])
-      S.coinAt(cx, cz);
+      S.coinAt(cx, cz); // (the third lay in the pen's middle until the babies came to live there: now on the lawn in front of it)
     // the zipline's post: where the ride from the treehouse in the forest ends (the cable and the ride are the forest's, treehouse.js)
     {
       const [zx, zz] = T(43.5, 35.5),
@@ -781,6 +784,7 @@ export default {
         theSeesaw.step(e);
         theBall.step(e.dt);
         theDog.step(e);
+        thePen.step(e);
         for (const c of Object.values(live)) c.step(e);
         for (const m of mills) m.step(e);
         theFarm.step(e);

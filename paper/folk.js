@@ -229,6 +229,7 @@ const BABY_PLOP = {
   h: 200,
   frames: 1,
   size: 0.5,
+  coat: true,
   draw(g) {
     g.save();
     g.translate(115, 170);

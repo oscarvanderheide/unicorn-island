@@ -289,7 +289,7 @@ export function leapGap(S, x, z0, z1, deck, planks) {
   const think = bubbleOver(
     S,
     'gedachte-baby-kloof',
-    { w: FIGS.baby.w, h: FIGS.baby.h, draw: g => FIGS.baby.draw(g, 0), frames: 1, size: 0.5 },
+    { w: FIGS.baby.w, h: FIGS.baby.h, draw: g => FIGS.baby.draw(g, 0), frames: 1, size: 0.5, coat: true },
     0,
     1.1
   );

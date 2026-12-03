@@ -392,6 +392,7 @@ export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true
     frames: 1,
     size,
     thing: true,
+    coat: spec.coat, // (a baby in it: drawn again in each round's coat, paper.js wearCoat)
     draw(g) {
       const cloud = U(
         E(cx, cy, R * 1.12, R * 0.82),

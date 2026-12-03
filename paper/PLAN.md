@@ -828,6 +828,27 @@ this is our first time flying, cant we do something cool with the camera to give
   take-offs are as before.
 - Test: `tests/t-paper-firstflight.mjs` (stills of the film's end and every 0.7 s of the flight).
 
+## Every round its own baby, the old ones in the pen (Oscar, 2026-12-03)
+
+"yes please. not sure how you would implement a shy unicorn. but if its just different colors and things like that thats
+already fine. and the pen outside should have the baby unicorns. not grown versions."
+
+- **Six coats** (figures.js `COATS`): coat 0 is the first baby as she always was; then peach with stars, sky blue with a
+  moon, mint with a heart, lilac with spots, butter yellow with a flower (the mark on her flank, small on her bottom from
+  behind). Mane, horn and hooves change with the coat. The egg's spots, and its peeping baby, are in the coat of the baby
+  inside (quest.js `EGG`). All mine.
+- `gear.coat` is this round's coat, `gear.herd` the coats of earlier rounds' babies, both saved. At the end of a round
+  (paper.js `toBed`) her baby, still in her own coat, stands by the bed and walks out; then `wearCoat()` puts the next coat
+  on every drawing of the baby and the egg (hers, the dream's, the thought bubbles marked `coat`), and on the ride button.
+  An old save keeps its white baby until its round is over. `babySpec(n, wings)` is the baby in coat n.
+- **The pen** in the village (pen.js) is where the babies of rounds gone by live, as babies: the newest five, a back row
+  and a front row in turn so none stands in front of another. They wait: they look at her when she comes close; a tap on
+  one and she hops and neighs in a voice of her own with hearts in her colours, and the others answer one by one; when
+  she brings her own baby up to the pen they all hop hello. The coin that lay in the pen's middle lies in front of it now.
+- Test: `tests/t-paper-babies.mjs` (`ONLY=pen|coats|round`). Checked at 750 × 313: the pen from the west and the south,
+  each coat beside her on the meadow, the bed scene of a round's end. Not checked: the neighs by ear, the dream's cloud
+  showing the new coat (it is drawn by `wearCoat` like the rest, not looked at).
+
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 
 A bonus after flying: "an island where we can enter a submarine thats at a jetty in the water. when we enter we go down in

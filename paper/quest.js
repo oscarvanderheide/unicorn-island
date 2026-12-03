@@ -5,7 +5,7 @@
 // The stage keeps where the story stands (S.quest.stage: 'dream', 'zoek' = looking for the egg, 'baby' = the unicorn is
 // with her). A start by a direct link (?set=...) is at 'baby', so every island can be looked at with the unicorn there.
 import { THREE, paper, card, circlePts } from './kit.js';
-import { FIGS } from './figures.js';
+import { FIGS, coat } from './figures.js';
 import { P, C, piece, ink, line } from './cut.js';
 
 const OVAL = (cx, cy, rx, ry, n = 26, top = 1) => {
@@ -33,8 +33,10 @@ export const EGG = {
   size: 0.56,
   thing: true,
   draw(g, f) {
-    const shell = '#fbf5ea',
-      spot = ['#f4a6c4', '#bba6ea', '#9ed9cf', '#f2c65c'];
+    // (its spots in the colours of the baby inside: every round's egg is another baby, figures.js COATS)
+    const u = coat(),
+      shell = '#fbf5ea',
+      spot = [u.pink, u.lilac, u.mint, u.markCol || u.horn];
     const spots = () =>
       [
         [44, 62, 7],
@@ -61,10 +63,10 @@ export const EGG = {
       [24, 110]
     ];
     if (f === 2) {
-      piece(g, '#f6efe2', P(OVAL(62, 74, 26, 24, 18))); // a little white head
+      piece(g, u.body, P(OVAL(62, 74, 26, 24, 18))); // a little head
       piece(
         g,
-        '#f2c65c',
+        u.horn,
         P([
           [56, 54],
           [62, 22],
@@ -74,7 +76,7 @@ export const EGG = {
       ); // the horn
       piece(
         g,
-        '#f6efe2',
+        u.body,
         P([
           [38, 60],
           [42, 42],
@@ -84,7 +86,7 @@ export const EGG = {
       );
       piece(
         g,
-        '#f6efe2',
+        u.body,
         P([
           [86, 60],
           [82, 42],
@@ -92,7 +94,7 @@ export const EGG = {
         ]),
         0.5
       );
-      piece(g, '#f4a6c4', P(OVAL(50, 52, 8, 6, 10)), 0.4); // a tuft of mane
+      piece(g, u.pink, P(OVAL(50, 52, 8, 6, 10)), 0.4); // a tuft of mane
       ink(g, '#43363a', P(OVAL(52, 76, 3.4, 3.4, 10)));
       ink(g, '#43363a', P(OVAL(72, 76, 3.4, 3.4, 10)));
       ink(g, '#f4a6c4', P(OVAL(46, 84, 5, 3.4, 10)));

@@ -20,10 +20,142 @@ const UNI = {
   hoof2: '#AE8CC8',
   muzzle: '#F8DDE4'
 };
+/* Every round of the story hatches a baby of her own (Oscar, 2026-12-03: "different colors and things like that"):
+   coat 0 is the first baby as she always was, the others each a colour, a mane and a little mark on her side. Rounds
+   go through them in turn (gear.coat in paper.js); the babies of rounds gone by stand in the village's pen (pen.js).
+   pink, lilac and mint are the mane's three colours (their old names kept), mark: what she has on her flank */
+export const COATS = [
+  { ...UNI, mark: null },
+  {
+    body: '#FCEBDD',
+    shade: '#EFCFB9',
+    pink: '#F39A86',
+    lilac: '#F6CF6A',
+    mint: '#F7B37C',
+    horn: '#F2F0F6',
+    horn2: '#BDB7CC',
+    hoof: '#E8A890',
+    hoof2: '#D48F78',
+    muzzle: '#FAD4CB',
+    mark: 'stars',
+    markCol: '#EFAE3C'
+  },
+  {
+    body: '#E2EEFB',
+    shade: '#C3D5EF',
+    pink: '#8DB2EA',
+    lilac: '#FFFDF8',
+    mint: '#B6A4EE',
+    horn: '#EBC35E',
+    horn2: '#C9993A',
+    hoof: '#9FB3DC',
+    hoof2: '#879CC8',
+    muzzle: '#F4DCE8',
+    mark: 'moon',
+    markCol: '#F0BE45'
+  },
+  {
+    body: '#DFF4EB',
+    shade: '#BEE1D3',
+    pink: '#F4A6C4',
+    lilac: '#F6D06B',
+    mint: '#FFFDF8',
+    horn: '#F4B8CF',
+    horn2: '#D9819F',
+    hoof: '#8FCDB8',
+    hoof2: '#76B7A1',
+    muzzle: '#F8DDE4',
+    mark: 'heart',
+    markCol: '#F28DB0'
+  },
+  {
+    body: '#ECE2F8',
+    shade: '#D4C5EE',
+    pink: '#FFFDF8',
+    lilac: '#F4A6C4',
+    mint: '#F6D06B',
+    horn: '#F2F0F6',
+    horn2: '#BDB7CC',
+    hoof: '#B79FDE',
+    hoof2: '#9F86C8',
+    muzzle: '#F8DDE4',
+    mark: 'spots',
+    markCol: '#C2A8EE'
+  },
+  {
+    body: '#FCF3CF',
+    shade: '#EDDDA6',
+    pink: '#F39A86',
+    lilac: '#9ED9CF',
+    mint: '#8DB2EA',
+    horn: '#EBC35E',
+    horn2: '#C9993A',
+    hoof: '#E5BD6E',
+    hoof2: '#CFA557',
+    muzzle: '#FAD8D2',
+    mark: 'flower',
+    markCol: '#F39A86'
+  }
+];
+let coatNow = 0;
+/** which coat the baby of this round wears (paper.js sets it from the save; every baby drawing without its own coat takes it) */
+export const setCoat = n => (coatNow = n);
+export const coatIndex = (n = coatNow) => ((n % COATS.length) + COATS.length) % COATS.length;
+export const coat = (n = coatNow) => COATS[coatIndex(n)];
+const starPts = (x, y, R, r = R * 0.45, rot = 0) => {
+  const p = [];
+  for (let i = 0; i < 10; i++) {
+    const a = rot - Math.PI / 2 + (i * Math.PI) / 5,
+      q = i % 2 ? r : R;
+    p.push([x + Math.cos(a) * q, y + Math.sin(a) * q]);
+  }
+  return p;
+};
+/** her mark, small, at (x, y) on her flank (k: how big; back: the two sides of her bottom seen from behind) */
+function babyMark(g, u, x, y, k = 1) {
+  const c = u.markCol;
+  if (u.mark === 'stars') {
+    piece(g, c, S(starPts(x, y, 8 * k)), 0.4);
+    piece(g, c, S(starPts(x + 13 * k, y + 10 * k, 5 * k, 2.3 * k, 0.4)), 0.4);
+    piece(g, c, S(starPts(x - 9 * k, y + 13 * k, 4 * k, 1.8 * k, -0.3)), 0.4);
+  } else if (u.mark === 'moon') {
+    const m = g => {
+      g.beginPath();
+      g.arc(x, y, 9 * k, 0, Math.PI * 2);
+      g.arc(x + 5 * k, y - 3 * k, 7.5 * k, 0, Math.PI * 2, true);
+    };
+    piece(g, c, m, 0.4);
+    piece(g, c, S(starPts(x + 12 * k, y + 8 * k, 4 * k, 1.8 * k)), 0.4);
+  } else if (u.mark === 'heart')
+    piece(
+      g,
+      c,
+      U(
+        E(x - 5 * k, y - 3 * k, 6.5 * k, 6.5 * k),
+        E(x + 5 * k, y - 3 * k, 6.5 * k, 6.5 * k),
+        S([
+          [x - 11 * k, y - 1 * k],
+          [x + 11 * k, y - 1 * k],
+          [x, y + 12 * k]
+        ])
+      ),
+      0.4
+    );
+  else if (u.mark === 'spots') {
+    piece(g, c, E(x, y, 9 * k, 7 * k, 0.3), 0.3);
+    piece(g, c, E(x + 16 * k, y + 9 * k, 6 * k, 5 * k), 0.3);
+    piece(g, c, E(x - 10 * k, y + 14 * k, 5 * k, 4 * k), 0.3);
+  } else if (u.mark === 'flower') {
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      piece(g, c, E(x + Math.cos(a) * 6 * k, y + Math.sin(a) * 6 * k, 4.6 * k, 4.6 * k), 0.3);
+    }
+    piece(g, '#F6CF6A', E(x, y, 3.6 * k, 3.6 * k), 0.3);
+  }
+}
 /** the baby: round and chubby, no neck, a little horn */
-export function drawBaby(g, f, wing = false) {
-  const s = swing(f),
-    u = UNI;
+export function drawBaby(g, f, wing = false, u = coat()) {
+  const s = swing(f);
   piece(g, u.shade, C(82, 150, 84 - s * 6, 176, 10.5));
   piece(g, u.hoof2, E(86 - s * 6, 182, 12, 7));
   piece(g, u.shade, C(138, 150, 140 + s * 6, 176, 10.5));
@@ -37,6 +169,7 @@ export function drawBaby(g, f, wing = false) {
   piece(g, u.hoof, E(68 - s * 6, 186, 13.5, 7.5));
   piece(g, u.body, C(124, 152, 126 + s * 6, 180, 12));
   piece(g, u.hoof, E(128 + s * 6, 186, 13.5, 7.5));
+  babyMark(g, u, 78, 124, 1.25);
   // her little folded wing, once the witch has brewed it (a pastel row under a pearl row, like her mama's)
   if (wing) drawWing(g, 128, 140, 52, 1, u.lilac); // (round and soft: wing.js)
   // head and muzzle in one piece, then the pink nose on top
@@ -89,9 +222,8 @@ export function drawBaby(g, f, wing = false) {
   ink(g, 'rgba(240,120,150,.4)', E(172, 108, 8, 5.5));
 }
 /** the baby walking towards us: round chest, big face, two front legs stepping */
-export function drawBabyFront(g, f, wing = false) {
+export function drawBabyFront(g, f, wing = false, u = coat()) {
   const s = swing(f),
-    u = UNI,
     cx = 110,
     l1 = Math.max(0, s) * 8,
     l2 = Math.max(0, -s) * 8;
@@ -190,9 +322,8 @@ export function drawBabyFront(g, f, wing = false) {
   }
 }
 /** the baby walking away: her round bottom with the curly tail, the back of her head and mane, the horn tip */
-export function drawBabyBack(g, f, wing = false) {
+export function drawBabyBack(g, f, wing = false, u = coat()) {
   const s = swing(f),
-    u = UNI,
     cx = 110,
     l1 = Math.max(0, s) * 8,
     l2 = Math.max(0, -s) * 8;
@@ -244,6 +375,7 @@ export function drawBabyBack(g, f, wing = false) {
   piece(g, u.hoof, E(cx - 18, 188 - l1, 12.5, 7));
   piece(g, u.body, C(cx + 18, 158, cx + 18, 182 - l2, 11.5));
   piece(g, u.hoof, E(cx + 18, 188 - l2, 12.5, 7));
+  if (u.mark) for (const d of [-1, 1]) babyMark(g, u, cx + d * 26 - 4, 136, 0.6);
   // the curly tail, swishing as she walks
   const k = s * 5;
   piece(g, u.mint, E(cx + 7 + k, 142, 9, 12, -0.3), 0.7);
@@ -743,3 +875,32 @@ export const FIGS = {
     size: 1.75
   }
 };
+
+/** the baby of one round in particular (her coat n), with or without her wings: the pen's babies, and her own on the
+   night she is brought home while the next round's coat is already chosen */
+const babySpecs = new Map();
+export function babySpec(n, wings = false) {
+  const i = coatIndex(n),
+    key = i + (wings ? 'w' : '');
+  if (!babySpecs.has(key)) {
+    const u = COATS[i],
+      base = FIGS[wings ? 'babyWings' : 'baby'];
+    babySpecs.set(key, {
+      ...base,
+      draw: (g, f) => drawBaby(g, f, wings, u),
+      front: (g, f) => drawBabyFront(g, f, wings, u),
+      back: (g, f) => drawBabyBack(g, f, wings, u),
+      ...(wings
+        ? {
+            bare: {
+              draw: (g, f) => drawBaby(g, f, false, u),
+              front: (g, f) => drawBabyFront(g, f, false, u),
+              back: (g, f) => drawBabyBack(g, f, false, u)
+            }
+          }
+        : {}),
+      coatOf: i
+    });
+  }
+  return babySpecs.get(key);
+}
