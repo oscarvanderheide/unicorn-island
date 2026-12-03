@@ -412,6 +412,7 @@ export function owlSeek(S, owlToy, o = {}) {
   );
   const n = covers.length;
   const tree = o.nest ? hollowTree(S, o.nest[0], o.nest[1], () => tapNest()) : null;
+  const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const owlets = [0, 1].map(i => {
     const q = S.figure('uilskuiken' + i, f.spec);
     q.thing = true;
@@ -631,8 +632,9 @@ export function owlSeek(S, owlToy, o = {}) {
         }
       }
       // the owlets in their hole: nobody sees them till she has come home and been tapped there; after that they live
-      // there, asleep by day, peeping out by night. While they come up, each rises from behind the hole's lip
+      // there, asleep by day, peeping out by night. While they come up, each rises from behind the hole's lip, cut off at the height they stand on
       if (tree) {
+        floor.constant = -tree.holeAt[2];
         const shown = revealed || S.feathers.have().includes('uil');
         owlets.forEach((q, i) => {
           const up = mode === 'reveal' ? Math.max(0, Math.min(1, (t - 0.4 - i * 0.6) / 0.35)) : 1;
@@ -641,6 +643,9 @@ export function owlSeek(S, owlToy, o = {}) {
           q.z = tree.holeAt[1];
           q.floatY = q.y = 0;
           q.lift = tree.holeAt[2] + (i ? 0.02 : 0) - (1 - up) * 0.32;
+          // (below where they stand they are cut off while they come up, or they would show on the bark under the hole)
+          const cut = up < 1 && q.g.visible ? [floor] : null;
+          if (q.mat.clippingPlanes !== cut) q.mat.clippingPlanes = q.mesh.customDepthMaterial.clippingPlanes = cut;
           q.face = i ? 1 : -1;
           q.setFrame(!night() ? 1 : (Math.floor(time * 2.5) + i) % 5 === 0 ? 2 : 0);
         });

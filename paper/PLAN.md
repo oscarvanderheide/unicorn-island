@@ -795,6 +795,9 @@ the baby owls reveal themselves. and then we get the feather."
 - **The owlets:** the hole is dark and empty until she sits on her branch. She hoots there now and then; walking up does
   nothing. A tap on her (or the tree): she hops and hoots, the owlets come up out of the hole one by one and peep, a
   chime, everyone hops, and her feather rocks down. After the feather they stay, also by day.
+- Their rise showed through the trunk below the hole (Oscar: "during that movement they are already visible through the
+  tree"): while they come up they are cut off below the height they stand on (a clipping plane on their own material,
+  cleared when a figure's material goes back to the pool; `renderer.localClippingEnabled` in paper.js).
 - Checked: `t-paper-owlfind.mjs` (all ok: no owlets before, a shot of every hiding place hidden and peeking at 750 × 313,
   the nest empty, the owlets after the tap, the feather). Not checked: the sounds by ear, the day nest after the feather.
 

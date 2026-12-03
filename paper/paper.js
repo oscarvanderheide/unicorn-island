@@ -127,6 +127,8 @@ const SHADOWS = ASK.get('shadows') !== '0',
 const canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
 renderer.shadowMap.enabled = SHADOWS;
+// (a figure's material may cut it off at a plane: the owlets coming up out of their hole, owlseek.js)
+renderer.localClippingEnabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.info.autoReset = false;
 const scene = new THREE.Scene();
@@ -1508,6 +1510,7 @@ function makeFigure(name, spec0) {
     for (const t of cache.values()) t.dispose();
     cache.clear();
     mat.map = depth.map = null;
+    mat.clippingPlanes = depth.clippingPlanes = null;
     figMats.push([mat, depth]);
   };
   // (only the standing frame now, the walk a few per frame afterwards: drawing every frame of every figure at once took

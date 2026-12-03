@@ -98,7 +98,14 @@ export default async function (t) {
   const hp = await screen((await st()).head);
   await t.click(hp[0], hp[1]);
   ok(await until(`__p.toy('uilroep').mode === 'reveal'`, 2), 'a tap on her on her branch');
-  await t.sleep(1300);
+  // (halfway up, each: nothing of them below the hole)
+  await t.sleep(450);
+  await shot('6a-rising1');
+  await t.sleep(250);
+  await shot('6a-rising2');
+  await t.sleep(250);
+  await shot('6a-rising3');
+  await t.sleep(200);
   await shot('6b-owlets');
   ok((await st()).owlets, 'her owlets come up out of the hole');
   ok(await until(`__p.toy('uilroep').done`, 6), 'at the nest: done');
