@@ -4,7 +4,8 @@
 // the forest's owl, the meadow's lamb (the nearest thing to a bird there), the beach's gull, the candy island's
 // flamingos, the castle's peacock, the snow island's penguins. Nothing counts him: he is simply there to be found.
 //   A tap on him or his heap: up he pops, startled, arms in the air; then a wave; then down again behind his heap, peeking.
-//   Always the same. He waits for her: he never moves by himself.
+//   Always the same. He waits for her: he never moves by himself. While he is out of a tree (paper.js `fallen`), his
+//   heap stands empty.
 // Built for each island right after the island itself (paper.js, `WATCH`), at a spot in the world's measure.
 import { THINGS } from './things.js';
 import { E, U, C, piece, ink, line } from './cut.js';
@@ -137,8 +138,15 @@ export function watcher(S, kind, x, z) {
   return {
     f,
     heap,
-    state: () => ({ mode, found, at: [f.x, f.z] }),
-    step({ dt }) {
+    state: () => ({ mode, found, at: [f.x, f.z], shown: f.g.visible }),
+    step({ dt, away }) {
+      // (while he lies dazed under a tree he shook out of, or runs off, he is not behind his heap as well: one man)
+      f.g.visible = !away;
+      if (away) {
+        mode = null;
+        f.sink = DOWN;
+        return;
+      }
       if (!mode) {
         f.sink += (DOWN - f.sink) * Math.min(1, dt * 6);
         return;

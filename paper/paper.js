@@ -748,7 +748,7 @@ function stepSeaLife(dt) {
 /** build one set at its place in the world */
 /** where the birdwatcher hides on each island (the world's measure), a few steps from the birds he watches (watcher.js) */
 const WATCH = {
-  dorp: [-15.7, 3.2],
+  dorp: [-15.0, 3.2],
   bos: [3.8, -38.2],
   wei: [40.3, 3.5],
   strand: [33.0, 33.4],
@@ -1108,7 +1108,7 @@ function buildSet(def) {
       s.watcher = bw;
       s.step = e => {
         if (own) own(e);
-        bw.step(e);
+        bw.step({ ...e, away: fallen.some(o => o.kind === 'vogelaar') });
       };
     }
     s.names = { ...tapped, ...(built.names || {}) };

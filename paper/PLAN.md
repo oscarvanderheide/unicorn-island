@@ -877,9 +877,11 @@ every island (watcher.js; where, `WATCH` in paper.js): crouched behind a little 
 the village, ferns and leaves in the forest, hay on the meadow, sand with a spade on the beach, candy floss on the rainbow
 island, a clipped hedge ball at the castle, a snowdrift on the snow island), only his hat and his binoculars over it, a
 little way off the island's birds he is watching (ducks, owl, lamb, gull, flamingos, peacock, penguins). A tap on him or
-the heap: up he pops, startled, then waves, then ducks down again peeking. Always the same; nothing counts him. His spots
-are each at least 1.6 from anything, on flat ground all round (found by a script, checked against walls, ponds, trees,
-igloos). Test: `tests/t-paper-watcher.mjs` (`SETS=...`). The heaps, the spots and the peek drawing are mine.
+the heap: up he pops, startled, then waves, then ducks down again peeking. Always the same; nothing counts him. While
+he is out of a tree (dazed, waving, running off) his heap stands empty, so there is only ever one of him. His spots were
+found by a script: at least 1.6 from any figure (people, animals, figure props) and with ground 1.3 to every side; the
+shots were checked by eye for walls, ponds, trees and igloos. Test: `tests/t-paper-watcher.mjs` (`SETS=...`; on the first
+island also the tree tumble). The heaps, the spots and the peek drawing are mine.
 
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 

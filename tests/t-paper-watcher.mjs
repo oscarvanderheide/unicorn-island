@@ -27,5 +27,14 @@ export default async function (t) {
     await t.sleep(1100);
     await t.shot(`tmp-shots/watch-${s}-up.png`);
     ok((await t.ev(`__p.watcher('${s}')`)).found === 1, `${s}: a tap and up he pops`);
+    if (s !== sets[0]) continue;
+    // one man: while he is out of a tree, his heap stands empty
+    await t.ev(`__p.drop('vogelaar')`);
+    await t.sleep(1500);
+    const out = await t.ev(`__p.fallen().some(o => o.kind === 'vogelaar')`);
+    ok(out && !(await t.ev(`__p.watcher('${s}')`)).shown, `${s}: out of a tree, not behind his heap as well`);
+    for (let i = 0; i < 30 && (await t.ev(`__p.fallen().some(o => o.kind === 'vogelaar')`)); i++) await t.sleep(500);
+    await t.sleep(300);
+    ok((await t.ev(`__p.watcher('${s}')`)).shown, `${s}: gone off, and back behind his heap`);
   }
 }
