@@ -453,12 +453,13 @@ export function fisher(S, x, z, face = -1) {
      there is a fish on his line */
   let lucky = false;
   f.onGift = kind => {
-    if (kind !== 'laars' || mode) return;
+    if (kind !== 'laars' || mode) return false;
     mode = 'bite';
     t = 0;
     lucky = true;
     plop(16);
     S.sfx.hello();
+    return true;
   };
   f.act = () => f.setFrame(mode === 'bite' ? 1 : mode === 'fish' ? 2 : mode === 'boot' ? 3 : 0);
   return {
@@ -1506,9 +1507,10 @@ export function witch(S, x, z, house = null) {
     return true;
   };
   f.onGift = () => {
-    if (!here || ['meet', 'give', 'brew', 'hat', 'pourhat', 'think'].includes(mode)) return;
+    if (!here || ['meet', 'give', 'brew', 'hat', 'pourhat', 'think'].includes(mode)) return false;
     mode = 'glad';
     t = 0;
+    return true;
   };
   const tap = () => {
     if (S.playing() || ['brew', 'meet', 'give'].includes(mode)) return;

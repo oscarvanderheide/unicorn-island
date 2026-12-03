@@ -15,7 +15,7 @@ import { holdOf } from './cardfield.js';
 
 const mats = new Map();
 /** a paper card's material for drawing D ({ w, h, draw(g, v) }) variant v, made once */
-function matOf(key, D, v = 0) {
+export function matOf(key, D, v = 0) {
   if (!mats.has(key)) {
     const t = new THREE.CanvasTexture(cutout(D.w, D.h, g => D.draw(g, v), PAPER, 1.4));
     t.colorSpace = THREE.SRGBColorSpace;
@@ -92,11 +92,12 @@ export function keeps(S, f, name, kind, o) {
   };
   let restored = false;
   const prev = f.onGift;
+  // (says true when it answered the gift itself: then nobody else does, paper.js give)
   f.onGift = k => {
-    if (prev) prev(k);
-    if (k !== kind) return;
+    const own = prev ? prev(k) : false;
+    if (k !== kind) return own;
     const what = kind === 'bloem' ? S.shared.gave : kind;
-    if (!put(what)) return;
+    if (!put(what)) return own;
     (S.gear.worn ||= {})[name] = what;
     S.sfx.chime();
     S.confetti(
@@ -109,6 +110,7 @@ export function keeps(S, f, name, kind, o) {
       2.2
     );
     if (o.done) o.done(f);
+    return true;
   };
   return {
     worn: () => g.on(),

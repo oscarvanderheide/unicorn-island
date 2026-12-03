@@ -1356,15 +1356,17 @@ export function giant(S, x, y, z) {
   const EATS = new Set(['broodje', 'appel', 'denappel', 'wortel', 'regenboog', 'tomaat', 'kool', 'pompoen']);
   let burps = 0;
   f.onGift = kind => {
-    if (!EATS.has(kind) || mode || awake) return;
+    if (!EATS.has(kind) || mode || awake) return false;
     mode = 'burp';
     t = 0;
     burps++;
+    return true;
   };
   up.onGift = kind => {
-    if (!EATS.has(kind) || mode) return;
+    if (!EATS.has(kind) || mode) return false;
     sfx.munch();
     stomp();
+    return true;
   };
   stand(false);
   const onBell = () => Math.hypot(girl.x - wx, girl.z - wz) < 9 && wakeUp(); // (the bell in her row at the top, tapped: rung near him, it wakes him)

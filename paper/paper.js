@@ -2152,6 +2152,30 @@ const sfx = {
   munch() {
     [0, 110, 220].forEach(d => setTimeout(() => noise(0.06, 0.06, 1500), d));
   },
+  // a little nibble (likes.js: rabbits, squirrels)
+  nibble() {
+    noise(0.035, 0.045, 2800);
+  },
+  // "mm-mm!" (likes.js: somebody liked what they ate)
+  yum() {
+    tone(392, 0.18, 'sine', 0.06, 1.06);
+    setTimeout(() => tone(523, 0.3, 'sine', 0.06, 1.04), 200);
+  },
+  // a lick at a lolly
+  lick() {
+    tone(900, 0.1, 'sine', 0.035, 1.5);
+    noise(0.05, 0.025, 3200);
+  },
+  // gulp: swallowed whole
+  gulp() {
+    tone(240, 0.12, 'sine', 0.08, 0.5);
+    setTimeout(() => tone(170, 0.16, 'sine', 0.07, 0.6), 140);
+  },
+  // ptoo: spat out
+  ptoo() {
+    noise(0.07, 0.06, 2200);
+    tone(620, 0.14, 'sine', 0.05, 0.55);
+  },
   flutter() {
     [0, 70, 140, 210].forEach(d => setTimeout(() => noise(0.05, 0.035, 3200), d));
   },
@@ -2632,7 +2656,7 @@ const hands = {
     return !!inHand && inHand.who !== who;
   }
 };
-const taste = likes({ sfx, confetti, heartGeo, starGeo, girl, hand: () => hands0() }); // who loves what she gives, and who will not have it
+const taste = likes({ sfx, confetti, heartGeo, starGeo, girl, shared, hand: () => hands0() }); // who loves what she gives, and who will not have it
 const offers = []; // what she is holding that can be given: each is asked when somebody else is tapped, and says true if it was given
 /** she gives what she holds to `f`: the first thing that lets itself be given says what it was ('bloem', 'appel', 'broodje'), and `f` is told */
 function give(f) {
@@ -2642,8 +2666,10 @@ function give(f) {
   for (const o of offers) {
     const kind = o(f);
     if (kind) {
-      if (f.onGift) f.onGift(kind);
-      taste.love(f, kind);
+      // one answer to a gift: their very own (onGift: grandma's hair, the dog's sock ...), else a favourite's, else the
+      // way they take that kind of thing (likes.js)
+      const own = f.onGift && f.onGift(kind);
+      if (!own && !taste.love(f, kind)) taste.plain(f, kind);
       return kind;
     }
   }
@@ -6927,6 +6953,16 @@ window.__p = {
   },
   /** who is answering a gift right now (likes.js), and what she holds that can be given */
   likes: () => ({ busy: taste.state(), holds: offers.map(o => o.peek && o.peek()).find(Boolean) || null }),
+  /** f (by name) is given `kind` as if she gave it: their favourite answer or their plain one (likes.js) */
+  likesTry: (name, kind) => {
+    const f = figures.find(q => q.name === name);
+    if (!f) return null;
+    if (kind === 'bloem') taste.someFlower();
+    return taste.love(f, kind) ? 'love' : taste.plain(f, kind) ? 'plain' : null;
+  },
+  likesSheet: kind => taste.sheet(figures, kind),
+  /** where figure `name`'s middle is on the screen, in CSS pixels */
+  screenOf: name => (f => f && onScreen(f.x, (f.y || 0) + f.H * 0.5, f.z))(figures.find(q => q.name === name)),
   fallen: () => fallen.map(o => ({ kind: o.kind, mode: o.mode, at: [o.x, o.z], y: o.y })),
   drop(kind) {
     const t = set.trees

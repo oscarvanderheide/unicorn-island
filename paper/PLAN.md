@@ -898,10 +898,29 @@ before", then "yes, build it". Three layers on every gift (likes.js `TASTE`, all
   sniffs a flower and sneezes. The thing never leaves her hands (each offer has a `peek`, so `give` asks before anything
   is given), and she can try somebody else. Dislikes are few: socks for people, flowers for the dog, socks and boots
   for the alpaca.
-- **Everything else**: the plain answer of the thing, as before.
+- **Everything else** (Oscar: "it would be nice if every character had a unique interaction for each type of object",
+  the first round of it, 2026-12-03): the way their kind of one takes that kind of thing (likes.js `KIND`, `PLAIN`; the
+  answers are Claude's). Six kinds of one (people, peckers, grazers, nibblers, seals, the dragon) times four kinds of
+  thing (food, a flower, a sock or boot, the lolly):
+  | | food | flower | sock, boot | lolly |
+  |---|---|---|---|---|
+  | people | three bites, crumbs, "mm-mm" | smell it, a sigh, hearts | turn it over twice, toss it away up | lick, lick, lick |
+  | peckers | peck it smaller | peck | tug at it, flap off with it | peck |
+  | grazers | gobble and burp | gobble | chew, spit it out: ptoo | lick |
+  | nibblers | many tiny nibbles | nibble | toss it up and catch it, twice, then off | lick |
+  | seals | toss it up and gulp | toss | toss | lick |
+  | the dragon | toast, then eat | toast | toast | toast |
+  While they answer the thing is a little card on their own card at their mouth (a point by kind, `MOUTH`, and by name
+  for twenty whose mouth is elsewhere, `MOUTHS`, checked on a contact sheet: `__p.likesSheet(kind)`), and it goes: eaten
+  bite by bite, or thrown up into the sky, never sideways into anything. Not on a card seen from the front or back, nor
+  on a swimmer. One answer per gift: their very own (`onGift` says true: grandma's hair, the dog's sock, the fisherman's
+  boot, the witch, the giant) wins over a favourite, a favourite over the plain answer. Who has no kind (the giant, the
+  unicorns, the sea under the water, the scarecrow) answers as before.
+  Next round: keeping what they were given (a flower on everybody's head) needs a measured point for every drawing.
 Most favourites are found on the same island (the castle and the rainbow island have no trees, so theirs are flowers
 and the rainbow lolly). Nothing counts who liked what. Test: `tests/t-paper-likes.mjs` (`ONLY=sock|apple|flower|bos|kasteel`,
-a real thing in her hands and a real tap; `__p.holdFlower()`, `__p.likes()`).
+a real thing in her hands and a real tap; `__p.holdFlower()`, `__p.likes()`); `tests/t-paper-kinds.mjs` (`ONLY=<set>`, one
+of each kind with each kind of thing via `__p.likesTry`, a close-up shot of each, and nothing left over afterwards).
 
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 

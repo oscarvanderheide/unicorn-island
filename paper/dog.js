@@ -139,7 +139,7 @@ export function dog(S, x, z, theBall = null) {
   let socks = 0,
     spin = null;
   f.onGift = kind => {
-    if (kind !== 'sok') return;
+    if (kind !== 'sok') return false;
     spin = [f.x, f.z];
     sock.set('hond-sok', THINGS.sok);
     mode = 'sock';
@@ -147,6 +147,7 @@ export function dog(S, x, z, theBall = null) {
     socks++;
     f.follows = true;
     sfx.yip();
+    return true;
   };
   f.onTap = () => {
     if (mode === 'fetch' || mode === 'bring' || mode === 'sock') return;
