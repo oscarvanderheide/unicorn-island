@@ -318,7 +318,6 @@ export function macaronHill(S, cx, cz, y, o = {}) {
   };
   for (const c of ledgeC) candle(...c);
   const TOPC = ['#f4a6c4', '#9ed9cf', '#f2d86b', '#bba6ea', '#f4a6c4', '#9ed9cf', '#f2d86b'];
-  // (away while her baby's film plays up there: its side-on shot stood her right among them)
   const topC = new THREE.Group();
   topC.userData.live = true;
   root.add(topC);
@@ -391,7 +390,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
       whiteEdge
     )
   );
-  // (the slide as one piece: while she climbs the west side it is between her and the camera, and steps aside)
+  // (the slide as one piece)
   const slideG = new THREE.Group();
   slideG.userData.live = true;
   root.children.slice(c1).forEach(o => slideG.add(o));
@@ -545,7 +544,6 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     S.walkThen(LW[0].x, LW[0].z, () => (auto = 'up'), 0.35);
   };
   S.tap(cakeG, climb, 'taarttrap');
-  let held = false;
   S.groundTap((wx, wz) => {
     if (S.playing() || ride >= 0 || !(onTop(girl.x, girl.z) || onStair())) return false;
     sfx.hop();
@@ -682,12 +680,6 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     onTop,
     TOP,
     climbing: () => auto,
-    /** held: while her baby's film plays (the slide and the candles on the top are away: they ran into the baby and the
-     *  foreground) */
-    hold(on) {
-      held = on;
-      topC.visible = !on;
-    },
     R,
     flames,
     state: () => ({
@@ -751,12 +743,8 @@ export function macaronHill(S, cx, cz, y, o = {}) {
           lens = true;
         }
       }
-      // the slide, while she climbs the west side, where it sweeps round between her and the camera
-      {
-        let a = Math.atan2(girl.z - top[2], girl.x - top[0]);
-        if (a < 0) a += Math.PI * 2;
-        slideG.visible = !(lens && a > 1.6 && a < 3.7) && !held;
-      }
+      // (the slide and the top's candles stay where they are, on the climb and in her baby's film: Oscar, 2026-12-03, "near
+      // the top the slide disappears. that's not necessary")
       // whatever tall stands between the camera and her (a lollipop, a house) is lifted away while she climbs past it
       {
         const [ex, ez] = S.camAt(),

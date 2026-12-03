@@ -20,7 +20,7 @@
 import { bubbleOver, bubbleOverTwo, THOUGHTS } from './bubble.js';
 import { STORY } from './story.js';
 import { along } from './witchfly.js';
-import { come as sisterCome, run as sisterRun, home as sisterHome } from './sister.js';
+import { come as sisterCome, run as sisterRun, home as sisterHome, mine as sisterMine } from './sister.js';
 import { E, U, P, C, piece, ink, line } from './cut.js';
 
 /** the witch on her broom, for a thought bubble */
@@ -258,19 +258,30 @@ export function mamaFlies(S, onIsland, hill = null) {
     const [lx, lz] = landAt();
     return { uni: [lx, lz], girl: [lx - 1.0, lz], zus: [lx - 2.05, lz] };
   };
-  // back on the cake: her girl and she across its top, side-on to the camera, she on the side she will leap from
+  // back on the cake: her girl and she across its top, side-on to the camera, she on the side she will leap from, her sister
+  // on the girl's other side (all three on the leap's half of the top: from here the ring of candles along its back stands
+  // behind them, and the nearest one in front stays left of her sister)
   const stage = () => {
     const [px, pz] = topXZ();
     spots = {
-      uni: [px + J[0] * 0.4, pz + J[1] * 0.4],
-      girl: [px - J[0] * 0.45, pz - J[1] * 0.45],
+      uni: [px + J[0] * 0.62, pz + J[1] * 0.62],
+      girl: [px + J[0] * 0.05, pz + J[1] * 0.05],
       edge: [px + J[0] * 1.2, pz + J[1] * 1.2],
       peer: [px + J[0] * 0.95, pz + J[1] * 0.95],
-      hang: [px + J[0] * FALL_R, pz + J[1] * FALL_R]
+      hang: [px + J[0] * FALL_R, pz + J[1] * FALL_R],
+      zus: [px - J[0] * 0.5, pz - J[1] * 0.5]
     };
     girl.x = spots.girl[0];
     girl.z = spots.girl[1];
     girl.walking = false;
+    const z = sis();
+    if (z) {
+      z.x = spots.zus[0];
+      z.z = spots.zus[1];
+      z.walking = false;
+      z.view = 'side';
+      z.face = 1;
+    }
     const u = S.uni;
     if (u && !u.away) {
       u.x = spots.uni[0];
@@ -281,29 +292,55 @@ export function mamaFlies(S, onIsland, hill = null) {
     }
     // (the camera square to the way she leaps: she goes off to the right of the picture)
     film.shot.yaw = -FALL_A;
-    film.look = [(spots.uni[0] + spots.girl[0]) / 2, (spots.uni[1] + spots.girl[1]) / 2];
+    film.look = [(spots.uni[0] + spots.zus[0]) / 2, (spots.uni[1] + spots.zus[1]) / 2];
     film.shot.span = 6.2;
     film.shot.ly = 0.05;
     film.shot.rise = 0.16;
   };
+  // her sister, while this film has her (sister.js)
+  const sis = () => (sisterMine(S, me) ? S.zus() : null);
+  let zusDown = null;
   const start = () => {
     t = 0;
     cutDown = false;
+    zusDown = null;
     sfx.chime();
-    if (hill) hill.hold(true); // (the slide and the top's candles away while the film plays)
-    {
-      const u = S.uni;
-      if (hill && u && !u.away && Math.hypot(u.x - girl.x, u.z - girl.z) > 2) {
-        const p = [
-          [girl.x + 0.7, girl.z + 0.3],
-          [girl.x - 0.7, girl.z + 0.3],
-          [girl.x, girl.z + 0.7]
-        ].find(([x, z]) => hill.onTop(x, z));
-        if (p) [u.x, u.z] = p;
-      }
-    } // (she ate it up before her baby came up: her baby is there)
     const k = S.shared.towerTop || S.shared.keepAt;
     keep = k ? [k[0], k[2], k[1]] : [girl.x - 20, 4, girl.z - 50];
+    // all three of them up there as mama comes (Oscar, 2026-12-03: "the mama unicorn already flies past when its only the
+    // main character on top without the unicorn. we should see the unicorn and the other character there as well"): the
+    // film opens on a cut, so they stand side by side in the top's middle, her baby on one side of her and her sister on
+    // the other, looking out the way mama will go (her baby had been a wafer behind her on the stair, out of the picture);
+    // on the near half of the top, so the ring of candles along its back stands behind them
+    if (hill) {
+      const [cx, cz] = topXZ(),
+        ex = keep[0] - cx,
+        ez = keep[2] - cz,
+        el = Math.hypot(ex, ez) || 1,
+        sx = -ez / el,
+        sz = ex / el,
+        put = (f, w) => {
+          for (const s of [w, w * 0.8, w * 0.6]) {
+            const x = cx + sx * s - (ex / el) * 0.55,
+              z = cz + sz * s - (ez / el) * 0.55;
+            if (hill.onTop(x, z)) {
+              f.x = x;
+              f.z = z;
+              return;
+            }
+          }
+        };
+      put(girl, 0);
+      girl.walking = false;
+      const u = S.uni;
+      if (u && !u.away) put(u, 0.8);
+      const z = sisterCome(S, me, [cx, cz]);
+      if (z) {
+        put(z, -0.75);
+        z.y = topY();
+        z.way = null;
+      }
+    }
     const dx = keep[0] - girl.x,
       dz = keep[2] - girl.z,
       L = Math.hypot(dx, dz) || 1;
@@ -331,6 +368,45 @@ export function mamaFlies(S, onIsland, hill = null) {
       u.face = Math.sign(dir[0]) || 1;
     }
     girl.face = Math.sign(dir[0]) || 1;
+    const z = sis();
+    if (z) {
+      z.face = girl.face;
+      z.view = 'side';
+    }
+  };
+  /* after the first film her sister goes down the wafer stair herself, to the lawn beside where the baby fell, and keeps her
+     company there until her girl comes (the second film has her at that spot already) */
+  const stepZusDown = dt => {
+    const z = sis();
+    if (!zusDown || !z) {
+      zusDown = null;
+      return;
+    }
+    if (zusDown.pts.length) {
+      const [tx, tz] = zusDown.pts[0],
+        dx = tx - z.x,
+        dz = tz - z.z,
+        d = Math.hypot(dx, dz);
+      if (d < 0.05) {
+        zusDown.pts.shift();
+        return;
+      }
+      const st = Math.min(d, 1.7 * dt);
+      z.x += (dx / d) * st;
+      z.z += (dz / d) * st;
+      z.walking = true;
+      if (Math.abs(dx) > Math.abs(dz) * 0.6) {
+        z.view = 'side';
+        z.face = Math.sign(dx);
+      } else z.view = dz > 0 ? 'front' : 'back';
+      return;
+    }
+    // on the lawn: over to her spot beside the baby, and there she stays, turned to her
+    const s = lawnSpots();
+    if (sisterRun(z, s.zus[0], s.zus[1], dt, 2.2)) {
+      z.view = 'side';
+      z.face = Math.sign(S.uni.x - z.x) || 1;
+    }
   };
   /* between the films: she sits on the lawn where she fell and waits for her girl, looking up at her and calling while she
      is up on the cake, her head down while she is not near. Her girl coming near (or a tap on her): the second film */
@@ -436,6 +512,7 @@ export function mamaFlies(S, onIsland, hill = null) {
     };
   const begin2 = () => {
     coming = false;
+    zusDown = null;
     if (!fell() || t2 >= 0 || S.playing()) return;
     t2 = 0;
     const s = lawnSpots(),
@@ -699,7 +776,7 @@ export function mamaFlies(S, onIsland, hill = null) {
         return;
       }
       if (t < 0) {
-        if (hill) hill.hold(false);
+        if (fell()) stepZusDown(dt);
         if (fell()) stepParked(dt);
         else {
           if (parked) unpark();
@@ -760,6 +837,8 @@ export function mamaFlies(S, onIsland, hill = null) {
             u.hopV = 2.4;
             if (Math.floor(t * 1.3) % 2) sfx.neigh();
           }
+          const zs = sis();
+          if (zs && was < 2.6 && t >= 2.6) zs.hopV = 2.4;
         }
       }
       // she is on the tower's top: she looks back and whinnies (the camera close by the tower)
@@ -798,6 +877,13 @@ export function mamaFlies(S, onIsland, hill = null) {
         if (t < B.drop) girl.walking = false;
         girl.view = 'side';
         girl.face = 1;
+        const zs = sis();
+        if (zs) {
+          zs.walking = false;
+          zs.view = 'side';
+          zs.face = 1;
+          if (at(B.glad + 1.2) || at(B.leap + 0.15) || at(B.drop + 0.1)) zs.hopV = 2;
+        }
         // she is so excited: hop, hop, turning about, neighing, little stars and hearts
         if (t >= B.glad && t < B.look) {
           u.lean = Math.sin(t * 14) * 0.12;
@@ -966,7 +1052,6 @@ export function mamaFlies(S, onIsland, hill = null) {
         t = -1;
         mama.busy = false;
         mama.flapping = false;
-        if (hill) hill.hold(false);
         if (u) {
           u.lean = 0;
           u.lift = 0;
@@ -978,6 +1063,22 @@ export function mamaFlies(S, onIsland, hill = null) {
           S.gear.babyFell = true;
           S.save();
         }
+        // her sister: down the stair to the baby (or, with no cake, home)
+        const z = sis();
+        if (z && hill && fell()) {
+          const st = hill.steps,
+            l = st[st.length - 1];
+          zusDown = {
+            pts: [
+              [hill.top[0] + (l[0] - hill.top[0]) * 0.25, hill.top[2] + (l[2] - hill.top[2]) * 0.25],
+              ...st
+                .slice()
+                .reverse()
+                .map(p => [p[0], p[2]]),
+              leadRoute()
+            ]
+          };
+        } else if (z) sisterHome(S, me, -1);
         parked = false;
         if (fell()) park();
         else if (u) u.busy = false;

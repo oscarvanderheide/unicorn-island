@@ -586,7 +586,8 @@ needs to feel right and not rushed".
 
 - **The cake** (macarons.js) has four tiers. Its stair (eighteen wafers) starts at the front on the right and winds up round
   the back to the front of the top. The slide leaves the top's west edge, passes well over the wafers, and comes round the
-  west side to the lawn at the front left; while she climbs the west side it steps aside like the lollipops.
+  west side to the lawn at the front left. It stays where it is while she climbs (2026-12-03: it used to step aside on the
+  west side; Oscar: "that's not necessary").
 - **The climb**: her baby comes a wafer behind her (it walked between her and the camera); a push held one way keeps her going
   where the stair turns under it (held right she stood stuck on the last wafer); on the top a held key stops her a moment only.
 - **The strawberry** is eaten in three bites, one out of each side and the rest; its leaves are left lying. The camera comes
@@ -688,6 +689,23 @@ scene / game with the parrot." Built that day (mamafly.js, beats `B` and `C2`):
   the forest" (a new place `owl` on the grass right of the cave, below her ledge: at the cave's mouth the pine hides her).
 - Not checked: the sounds by ear (the whistle, the boing, the rotor); a girl who rides off the island before the second film
   (she cannot: the oar is in the water until then).
+
+### All three on the top (Oscar, 2026-12-03)
+
+"when walking up the stairs of the cake ... near the top the slide disappears. that's not necessary. when we get to the top,
+the scene starts but the candles on top of the cake have disappeared ... also the slide. and the mama unicorn already flies
+past when its only the main character on top without the unicorn. we should see the unicorn and the other character there
+as well."
+- The slide and the top's candles stay, on the climb and in the film (`hold()` is gone from macarons.js).
+- The film opens on a cut with her girl, her sister and the baby side by side on the near half of the top, looking out the
+  way mama goes (the baby used to be a wafer behind her on the stair, out of the picture). Her sister is back in the first
+  film: beside her girl in the side-on shot too, hopping with her. The three stand on the leap's half of the top now
+  (baby 0.62, girl 0.05, sister -0.5 along `J`), so the candle ring stands behind them and its nearest front candle left of
+  her sister.
+- After the film her sister walks down the wafer stair herself to her spot by the fallen baby and keeps her company; the
+  second film finds her there. Leaving the island sends her home as before; after a reload she comes running as before.
+- Checked: the climb, the film's shots (opening, side-on, the leap, the fall), the sister going down, `t-paper-mama.mjs`
+  all ok. Not checked: the sister still on the stair when the second film begins (she would run on from there).
 
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 
