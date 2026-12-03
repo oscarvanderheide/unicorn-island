@@ -1034,7 +1034,7 @@ function drawVogelaar(g, f) {
       [46, body + 10],
       [38, body + 44]
     ]);
-  } else {
+  } else if (f !== 3) {
     line(g, coat2, 12, [
       [46, body + 10],
       [34, body + 40]
@@ -1044,7 +1044,7 @@ function drawVogelaar(g, f) {
       [106, body + 40]
     ]);
   }
-  piece(
+  if (f !== 3) piece(
     g,
     '#33262E',
     round(
@@ -1057,8 +1057,11 @@ function drawVogelaar(g, f) {
       4
     )
   );
-  ink(g, '#8FB8C8', E(62, body + 20, 4, 4));
-  ink(g, '#8FB8C8', E(78, body + 20, 4, 4)); // the binoculars
+  // the binoculars on his chest (peeking: up at his eyes, below)
+  if (f !== 3) {
+    ink(g, '#8FB8C8', E(62, body + 20, 4, 4));
+    ink(g, '#8FB8C8', E(78, body + 20, 4, 4));
+  }
   const hy = body - 26;
   piece(g, skin, E(70, hy, 24, 24));
   eye(g, 61, hy + 2, f === 1 ? 2.6 : 3.6);
@@ -1072,6 +1075,38 @@ function drawVogelaar(g, f) {
       [77, hy + 13]
     ]);
   piece(g, hat, U(E(70, hy - 16, 26, 7), E(70, hy - 22, 18, 12)));
+  if (f === 3) {
+    // peeking: the binoculars up at his eyes, a hand round each barrel (watcher.js: hiding on every island)
+    line(g, coat2, 12, [
+      [46, body + 8],
+      [44, hy + 12]
+    ]);
+    line(g, coat2, 12, [
+      [94, body + 8],
+      [96, hy + 12]
+    ]);
+    piece(
+      g,
+      '#33262E',
+      round(
+        [
+          [50, hy - 7],
+          [90, hy - 7],
+          [90, hy + 11],
+          [50, hy + 11]
+        ],
+        6
+      )
+    );
+    piece(g, '#4A3A42', E(60, hy + 2, 9, 9), 0.5);
+    piece(g, '#4A3A42', E(80, hy + 2, 9, 9), 0.5);
+    ink(g, '#8FB8C8', E(60, hy + 2, 6, 6));
+    ink(g, '#8FB8C8', E(80, hy + 2, 6, 6));
+    ink(g, '#FFFFFF', E(58, hy, 2, 2));
+    ink(g, '#FFFFFF', E(78, hy, 2, 2));
+    piece(g, skin, E(46, hy + 8, 8, 8));
+    piece(g, skin, E(94, hy + 8, 8, 8));
+  }
   if (f === 1)
     for (const [x, y] of [
       [40, hy - 38],
@@ -1268,5 +1303,5 @@ export const THINGS = {
   rups: { w: 60, h: 122, draw: drawRups, frames: 2, size: 0.4, does: ['wriggle', 'wriggle'] },
   sok: { w: 90, h: 110, draw: drawSok, frames: 1, size: 0.22, does: ['sock'] },
   denappel: { w: 60, h: 78, draw: drawDenappel, frames: 1, size: 0.2, does: ['pinecone'] },
-  vogelaar: { w: 140, h: 196, draw: drawVogelaar, frames: 3, size: 1.15, does: ['tumble', 'dazed', 'wave'] }
+  vogelaar: { w: 140, h: 196, draw: drawVogelaar, frames: 4, size: 1.15, does: ['tumble', 'dazed', 'wave', 'peek'] }
 };

@@ -870,6 +870,17 @@ weird way or in things like walls or trees." A first round (all mine; more islan
   giant's chew and burp, the boot kept after a reload. Not checked: the burp by ear; the flowers of every island in
   grandma's hair (daisy and tulip seen).
 
+## The birdwatcher on every island (Oscar, 2026-12-03)
+
+"birdwatcher as a running gag is also nice." Besides tumbling out of a shaken tree now and then, the birdwatcher hides on
+every island (watcher.js; where, `WATCH` in paper.js): crouched behind a little heap of that island's own stuff (a bush in
+the village, ferns and leaves in the forest, hay on the meadow, sand with a spade on the beach, candy floss on the rainbow
+island, a clipped hedge ball at the castle, a snowdrift on the snow island), only his hat and his binoculars over it, a
+little way off the island's birds he is watching (ducks, owl, lamb, gull, flamingos, peacock, penguins). A tap on him or
+the heap: up he pops, startled, then waves, then ducks down again peeking. Always the same; nothing counts him. His spots
+are each at least 1.6 from anything, on flat ground all round (found by a script, checked against walls, ponds, trees,
+igloos). Test: `tests/t-paper-watcher.mjs` (`SETS=...`). The heaps, the spots and the peek drawing are mine.
+
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 
 A bonus after flying: "an island where we can enter a submarine thats at a jetty in the water. when we enter we go down in

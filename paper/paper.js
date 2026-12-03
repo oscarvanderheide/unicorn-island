@@ -84,6 +84,7 @@ import duikboot from './set-duikboot.js';
 import diepzee from './set-diepzee.js';
 import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
+import { watcher } from './watcher.js';
 import { BITS } from './potion.js';
 import { wingOutline, drawWing } from './wing.js';
 import { CARDS3 } from './cards3.js';
@@ -745,6 +746,16 @@ function stepSeaLife(dt) {
   }
 }
 /** build one set at its place in the world */
+/** where the birdwatcher hides on each island (the world's measure), a few steps from the birds he watches (watcher.js) */
+const WATCH = {
+  dorp: [-15.7, 3.2],
+  bos: [3.8, -38.2],
+  wei: [40.3, 3.5],
+  strand: [33.0, 33.4],
+  regenboog: [135.4, 55.6],
+  kasteel: [98.6, 2.0],
+  sneeuw: [17.6, -97.0]
+};
 function buildSet(def) {
   const t0 = performance.now(),
     [ox, oz] = ORIGIN[def.name] || [0, 0],
@@ -1089,6 +1100,17 @@ function buildSet(def) {
     const tapped = s.names,
       built = def.build(S);
     Object.assign(s, built);
+    // the birdwatcher hiding on this island (watcher.js), stepped after the island's own things
+    const w = WATCH[def.name];
+    if (w) {
+      const bw = watcher(S, def.name, w[0], w[1]),
+        own = s.step;
+      s.watcher = bw;
+      s.step = e => {
+        if (own) own(e);
+        bw.step(e);
+      };
+    }
     s.names = { ...tapped, ...(built.names || {}) };
   } // (names the set gives keep the ones its taps gave)
   s.start = W(s.start);
@@ -6792,6 +6814,11 @@ window.__p = {
   ending() {
     goHome();
     return true;
+  },
+  /** (for tests) the birdwatcher on island `name`: where he hides, and what he does */
+  watcher: name => {
+    const q = sets.find(s => s.name === name);
+    return q && q.watcher ? q.watcher.state() : null;
   },
   /** (for tests) figure `name` is given `kind` as if from her hands (gifts.js): `gave`, the flower's { kind, v } */
   gift(name, kind, gave) {
