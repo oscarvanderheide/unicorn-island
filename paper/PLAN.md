@@ -801,6 +801,29 @@ the baby owls reveal themselves. and then we get the feather."
 - Checked: `t-paper-owlfind.mjs` (all ok: no owlets before, a shot of every hiding place hidden and peeking at 750 × 313,
   the nest empty, the owlets after the tap, the feather). Not checked: the sounds by ear, the day nest after the feather.
 
+## One pair of wings, and the first flight (Oscar, 2026-12-03)
+
+Oscar: "the true wings come out of the pot. and they go on the unicorn. but then when she starts flying (and that part
+feels rushed anyways), she gets like additional wings that are used in the flying animation. that looks weird ... since
+this is our first time flying, cant we do something cool with the camera to give it a special feel."
+
+- **One pair of wings.** The baby's drawing has her folded wing painted on; the beating paper wings came on top of it. Now
+  a spec can say `bare` (figures.js): her drawings without the folded wing, used while the paper wings are out
+  (`fig.spread`, cached apart and warmed up ahead). The paper wings open out of the folded one (from its size, laid back
+  along her side) in under half a second and fold back into it; each is lilac with a smaller pearl wing on it, like the
+  folded wing and the wings out of the pot; from the side the near one is in front of her body, behind her rider. Mama
+  (`grown`, `grownRide`) gets the same.
+- **Not rushed.** After the try-out flap the witch's film keeps a glad moment, then the girl walks over to her unicorn and
+  hops on (about two seconds more).
+- **The first flight is a film of its own** (`takeOff(true)`, `FIRST` in paper.js, about eleven seconds; the camera ideas
+  are mine): on the ground the wings open and beat big and slow, close and low, the dust blowing; up they go slowly while
+  the camera stays down, looking up at them against the sky and the sun; above the pines it climbs up behind them, the beats
+  quicken, a trail of sparkles and a rising run of notes, and the camera swings once all the way round them as it pulls
+  back over the whole island; then they glide down to flying height and the girls fly on their own. They fly towards the
+  island's middle. No tap or stick and no wing button meanwhile. Only the witch's film starts it; the wing button's
+  take-offs are as before.
+- Test: `tests/t-paper-firstflight.mjs` (stills of the film's end and every 0.7 s of the flight).
+
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 
 A bonus after flying: "an island where we can enter a submarine thats at a jetty in the water. when we enter we go down in

@@ -1361,7 +1361,8 @@ export function witch(S, x, z, house = null) {
   };
   // the good wings (all three feathers): a film of its own
   const WINGS_T = { feathers: 2.4, stir: 6.0, wings: 8.6 };
-  WINGS_T.end = WINGS_T.wings + 3.2 + 2.2 + 1.6;
+  // (after the try-out flap: a glad moment, then she walks over to her unicorn and climbs on, each beat its own time)
+  WINGS_T.end = WINGS_T.wings + 3.2 + 2.2 + 3.6;
   const wingToy = {
     cinema: true,
     look: [0, 0],
@@ -1706,7 +1707,7 @@ export function witch(S, x, z, house = null) {
         if (beckon > 2.2) {
           beckon = 0;
           f.hopV = 1.6;
-                S.confetti(wpx, y0 + POT_TOP + 0.05, wpz, ['#fbf7ee', '#f2c65c', '#c9b4ee'], 5, S.starGeo, 1.6);
+          S.confetti(wpx, y0 + POT_TOP + 0.05, wpz, ['#fbf7ee', '#f2c65c', '#c9b4ee'], 5, S.starGeo, 1.6);
         }
       }
       f.g.visible = here;
@@ -2086,7 +2087,7 @@ export function witch(S, x, z, house = null) {
         }
         if (t >= T.give + 0.9 && t - dt < T.give + 0.9) {
           tryFeather.g.visible = false;
-                f.hopV = 1.6;
+          f.hopV = 1.6;
           f.face = 1;
           sfx.splash();
           S.confetti(wpx, y0 + 1.1, wpz, ['#D8574F', '#5B8FD0', '#F2CF5B', '#fbf7ee'], 16, S.starGeo, 2.2);
@@ -2215,7 +2216,7 @@ export function witch(S, x, z, house = null) {
           }
           if (t >= at + 0.9 && t - dt < at + 0.9) {
             c.g.visible = false;
-                    f.hopV = 1.4;
+            f.hopV = 1.4;
             sfx.splash();
             S.confetti(
               wpx,
@@ -2273,10 +2274,30 @@ export function witch(S, x, z, house = null) {
           sfx.giggle ? sfx.giggle() : sfx.chime();
           S.confetti(uni.x, (uni.y || 0) + 1, uni.z, ['#fbf7ee', '#e2d8f4', '#bba6ea', '#f2c65c'], 18, S.starGeo, 2.4);
         }
-        // the girl climbs on, and up they go: the film ends in the air, flying (so the girls find out how by doing it)
+        // the girl walks over to her unicorn (Oscar, 2026-12-03: the way up felt "rushed"), climbs on, and up they go: the
+        // film ends with the first flight's own film (paper.js FIRST), then they fly (so the girls find out how by doing it)
+        if (t > F + 3 && t < W.end - 0.7 && !uni.away) {
+          const side = girl.x < uni.x ? -1 : 1,
+            dx = uni.x + side * 0.6 - girl.x,
+            dz = uni.z + 0.25 - girl.z,
+            d = Math.hypot(dx, dz);
+          if (d > 0.06) {
+            const st = Math.min(d, 2 * dt);
+            S.move(girl, (dx / d) * st, (dz / d) * st);
+            girl.walking = true;
+            girl.face = dx > 0.02 ? 1 : dx < -0.02 ? -1 : girl.face;
+          } else {
+            girl.walking = false;
+            girl.face = Math.sign(uni.x - girl.x) || 1;
+            uni.face = -girl.face;
+          }
+          wingToy.look = [(uni.x + girl.x) / 2, uni.z];
+        }
         if (t >= W.end - 0.6 && t - dt < W.end - 0.6) {
+          girl.walking = false;
           girl.hopV = 2.4;
           girl.face = Math.sign(uni.x - girl.x) || 1;
+          sfx.giggle ? sfx.giggle() : sfx.chime();
         }
         if (t > W.end) {
           if (S.playing() === wingToy) S.stopPlay();
@@ -2287,7 +2308,7 @@ export function witch(S, x, z, house = null) {
           mode = 'glad';
           t = 0;
           S.remount();
-          S.takeOff();
+          S.takeOff(true);
         }
       } // (the films: the try, the birds again, the good wings)
       else if (t > (mode === 'ask' ? 2.8 : 1.6)) mode = null;

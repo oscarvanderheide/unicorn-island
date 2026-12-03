@@ -681,9 +681,12 @@ export const FIGS = {
     draw: (g, f) => drawBaby(g, f, true),
     front: (g, f) => drawBabyFront(g, f, true),
     back: (g, f) => drawBabyBack(g, f, true),
+    // her drawings while her paper wings beat: the folded wing is not painted on then, or she has two pairs (Oscar,
+    // 2026-12-03: "she gets like additional wings that are used in the flying animation")
+    bare: { draw: drawBaby, front: drawBabyFront, back: drawBabyBack },
     frames: 1 + WALK,
     size: 0.95,
-    wingAt: [118, 112, 128, 0.55],
+    wingAt: [124, 124, 128, 0.6],
     seat: [0.44, 0.46, 0.36, 0.12]
   },
   // the grown unicorn is the baby's mama (Oscar, 2026-11-28): she waits at the top of the castle's tower
@@ -694,6 +697,11 @@ export const FIGS = {
     draw: drawGrown,
     front: drawGrownFront,
     back: drawGrownBack,
+    bare: {
+      draw: (g, f) => drawGrown(g, f, false),
+      front: (g, f) => drawGrownFront(g, f, false),
+      back: (g, f) => drawGrownBack(g, f, false)
+    },
     frames: 1 + WALK,
     size: 1.75,
     wingAt: [168, 150, 170, 1],
@@ -715,6 +723,11 @@ export const FIGS = {
     draw: drawGrown,
     front: drawGrownFront,
     back: (g, f) => drawGrownBack(g, f, true, true),
+    bare: {
+      draw: (g, f) => drawGrown(g, f, false),
+      front: (g, f) => drawGrownFront(g, f, false),
+      back: (g, f) => drawGrownBack(g, f, false, true)
+    },
     frames: 1 + WALK,
     size: 1.75,
     wingAt: [168, 150, 170, 1],

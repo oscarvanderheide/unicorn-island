@@ -903,7 +903,7 @@ function buildSet(def) {
     free: (x, z, fromH) => free(x, z, fromH),
     heightAt: (x, z) => heightAt(x, z),
     riding: () => ride.on,
-    takeOff: () => takeOff(), // (on her winged unicorn's back: up they go, as the wing button does; the witch's wings film ends so)
+    takeOff: first => takeOff(first), // (on her winged unicorn's back: up they go, as the wing button does; the witch's wings film ends so, `first`: with the first flight's film)
     remount: () => mount(), // (is she on her unicorn's back; up again, after a moment that took her off: the bridge's gap, gear.js)
     pushing: () => push, // which way she is pushing right now, in the world's measure ([0, 0]: not at all)
     hands, // one thing in her hands at a time (see `hands`)
@@ -1433,12 +1433,14 @@ function makeFigure(name, spec0) {
   };
   const poseOf = i =>
     fig.poseName && fig.poseName !== 'sit' ? fig.poseName : fig.poseName === 'sit' && !i ? 'sit' : i ? 'walk' : 'stand';
-  const tex = (view, i, ps = poseOf(i), eyes = fig.eyes) => {
-    const key = kid ? `${view}|${ps}|${i}|${eyes}` : `${view}|${i}`;
+  const tex = (view, i, ps = poseOf(i), eyes = fig.eyes, spread = fig.spread) => {
+    // (a unicorn whose paper wings beat is drawn without her folded wing: `bare`, figures.js)
+    const bare = !kid && spread && fig.spec && fig.spec.bare;
+    const key = kid ? `${view}|${ps}|${i}|${eyes}` : `${view}|${i}${bare ? '|bare' : ''}`;
     let t = cache.get(key);
     if (!t) {
       // (drawn when first shown: what it is made of is taken now, as she may change clothes or become her sister later)
-      const [w1, h1, kid1, wear1, dv] = [w, h, kid, fig.wear, views[view] || views.side];
+      const [w1, h1, kid1, wear1, dv] = [w, h, kid, fig.wear, (bare && bare[view]) || views[view] || views.side];
       t = lazyTex(() =>
         cutout(
           w1,
@@ -1472,6 +1474,8 @@ function makeFigure(name, spec0) {
         for (let i = 0; i < frames; i++) {
           if (now) tex(v, i, i ? 'walk' : 'stand', 'open');
           else warm.push(() => left || tex(v, i).image);
+          // (and without her folded wing, for when her paper wings beat: ready before the first flight)
+          if (!kid && fig.spec && fig.spec.bare) warm.push(() => left || tex(v, i, undefined, undefined, true).image);
         }
   };
   /** put other things on her: every drawing of her is thrown away and made again */
@@ -3814,19 +3818,142 @@ function nearestLand() {
     }
   return null;
 }
-function takeOff() {
+function takeOff(first = false) {
   if (!ride.on || !gear.wings || flight.on || playing) return;
   flight.on = true;
   flight.landing = false;
   flight.flights++;
   target = null;
+  if (first) {
+    // the very first flight is a little film of its own (Oscar, 2026-12-03: "that part feels rushed ... since this is our
+    // first time flying, cant we do something cool with the camera"): FIRST below
+    // (towards the middle of the island she is on, so the world opens up below them, not the empty sea)
+    const b = set && set.box,
+      mx = b ? (b[0] + b[2]) / 2 - girl.x : 0,
+      mz = b ? (b[1] + b[3]) / 2 - girl.z : 0,
+      mid = Math.hypot(mx, mz) > 2,
+      dx = mid ? mx : girl.dirX || girl.face || 1,
+      dz = mid ? mz : girl.dirZ || 0,
+      l = Math.hypot(dx, dz) || 1;
+    flight.intro = { t: 0, x: girl.x, z: girl.z, dx: dx / l, dz: dz / l, rang: {} };
+    sfx.neigh();
+    return;
+  }
   sfx.whoosh();
   sfx.neigh();
   confetti(uni.x, uni.y + 0.5, uni.z, ['#fbf7ee', '#e2d8f4', '#bba6ea'], 14, starGeo, 2.4);
   coins.reward('vliegen', uni.x, uni.y + 2, uni.z);
 }
+/* The first flight, a film of about eleven seconds (my idea of a special first time, after Oscar's ask). Still on the ground
+   her wings open out of the folded one and beat big and slow, the camera close and low beside them; three strong beats blow
+   the dust about, and up they go, slowly, the camera staying down so we look up at them against the sky; above the pines
+   the beats quicken, they climb high with a trail of sparkles, and the camera swings once all the way round them while it
+   pulls back, until the whole world lies below; then they glide down to flying height and the girls fly on their own.
+   No tap or stick does anything meanwhile, the wing button hides. */
+const FIRST = { open: 1.6, lift: 4.4, climb: 6.4, swing: 9.8, end: 11.6, far: 7 };
+// the camera through it: [time, span, rise, how much of the height it looks up to, turn round them, sharp part]
+const FIRST_CAM = [
+  [0, 6.6, 0.12, 1, 0, 1],
+  [FIRST.open, 6, 0.04, 1, 0, 1],
+  [FIRST.lift, 8, -0.06, 1.05, 0, 1.6],
+  // (up behind them and over the pines first: the turn round them only once the camera is well above the trees)
+  [FIRST.climb, 15, 0.5, 0.85, 0.2, 2.4],
+  [FIRST.swing, 26, 0.55, 0.85, Math.PI * 2, 3.4],
+  [FIRST.end, 22, 0.42, 0.85, Math.PI * 2, 4]
+];
+const ease = k => k * k * (3 - 2 * k);
+function firstShot(t, alt) {
+  let i = 0;
+  while (i < FIRST_CAM.length - 2 && t > FIRST_CAM[i + 1][0]) i++;
+  const a = FIRST_CAM[i],
+    b = FIRST_CAM[i + 1],
+    k = ease(clamp((t - a[0]) / (b[0] - a[0]), 0, 1)),
+    at = j => a[j] + (b[j] - a[j]) * k;
+  return {
+    span: at(1),
+    tall: at(1) * 0.62,
+    rise: at(2),
+    riseTall: at(2) + 0.12,
+    ly: alt * at(3),
+    yaw: at(4),
+    range: at(5),
+    dof: 0.6,
+    min: 2,
+    fx: 1,
+    fz: 1,
+    lag: 1
+  };
+}
+/** the height and how far along at time t of the first flight */
+function firstPath(t) {
+  if (t < FIRST.open) return [0, 0];
+  if (t < FIRST.lift) {
+    const k = ease((t - FIRST.open) / (FIRST.lift - FIRST.open));
+    return [2.2 * k, 0.3 * k];
+  }
+  if (t < FIRST.swing) {
+    const k = ease((t - FIRST.lift) / (FIRST.swing - FIRST.lift));
+    return [2.2 + 3 * k, 0.3 + FIRST.far * k];
+  }
+  const k = ease(clamp((t - FIRST.swing) / (FIRST.end - FIRST.swing), 0, 1));
+  return [5.2 + (ALT - 5.2) * k, 0.3 + FIRST.far + 1.2 * k];
+}
+function stepFirst(dt) {
+  const I = flight.intro,
+    t0 = I.t;
+  I.t += dt;
+  const t = I.t,
+    once = (at, f) => {
+      if (t0 < at && t >= at) f();
+    };
+  const [alt, along] = firstPath(t),
+    [x0, z0, x1, z1] = bounds();
+  flight.alt = alt;
+  target = null;
+  {
+    const px = girl.x,
+      pz = girl.z;
+    girl.x = clamp(I.x + I.dx * along, x0, x1);
+    girl.z = clamp(I.z + I.dz * along, z0, z1);
+    girl.walking = Math.hypot(girl.x - px, girl.z - pz) > 0.001;
+  }
+  // the wings: big slow beats on the ground, quicker as they climb, flying's own up high
+  uni.beatRate = t < FIRST.open ? 2.6 : t < FIRST.lift ? 3.6 : t < FIRST.swing ? 5.5 : 0;
+  if (t < FIRST.lift && Math.floor(t * (uni.beatRate / 6.283)) !== Math.floor(t0 * (uni.beatRate / 6.283))) {
+    sfx.flutter();
+    if (alt < 0.8)
+      confetti(uni.x, (uni.y || 0) + 0.05, uni.z, ['#d8c9a8', '#efe6d4', '#c9e0a8'], 10, undefined, 1.8 - alt);
+  }
+  once(FIRST.open - 0.3, () => {
+    uni.hopV = 2.2;
+    sfx.whoosh();
+  });
+  once(FIRST.lift, () => {
+    sfx.whoosh();
+    sfx.chime();
+  });
+  // a rising run of notes as the world opens up, and sparkles behind them
+  [0, 1, 2, 3, 4, 5].forEach(i => once(FIRST.lift + 0.6 + i * 0.7, () => sfx.note([523, 587, 659, 784, 880, 1047][i])));
+  if (t > FIRST.lift && t < FIRST.end && Math.floor(t * 9) !== Math.floor(t0 * 9))
+    confetti(
+      uni.x - I.dx * 0.5,
+      uni.y + alt + 0.4,
+      uni.z - I.dz * 0.5,
+      ['#fbf7ee', '#e2d8f4', '#bba6ea', '#f2c65c'],
+      2,
+      starGeo,
+      0.6
+    );
+  once(FIRST.swing, () => sfx.neigh());
+  if (t >= FIRST.end) {
+    flight.intro = null;
+    uni.beatRate = 0;
+    girl.walking = false;
+    coins.reward('vliegen', uni.x, uni.y + alt + 2, uni.z);
+  }
+}
 function land() {
-  if (!flight.on || flight.landing) return;
+  if (!flight.on || flight.landing || flight.intro) return;
   flight.landAt = nearestLand();
   if (!flight.landAt) return;
   flight.landing = true;
@@ -3834,8 +3961,12 @@ function land() {
   sfx.swish(2);
 }
 function stepFlight(dt) {
-  const want =
-    flight.on && !(flight.landing && Math.hypot(flight.landAt[0] - girl.x, flight.landAt[1] - girl.z) < 0.3) ? ALT : 0;
+  if (flight.intro) stepFirst(dt);
+  const want = flight.intro
+    ? flight.alt
+    : flight.on && !(flight.landing && Math.hypot(flight.landAt[0] - girl.x, flight.landAt[1] - girl.z) < 0.3)
+      ? ALT
+      : 0;
   flight.alt += (want - flight.alt) * Math.min(1, dt * (want ? 1.6 : 2.4));
   if (flight.on && flight.landing && want === 0) {
     target = null;
@@ -3854,67 +3985,85 @@ function stepFlight(dt) {
     girl.z = clamp(girl.z, z0, z1);
   } // (in the air: over the islands only)
   // her wings: two paper wings at the unicorn's shoulder, beating while she flies (folded on her side otherwise); her mama's too, when she flies
-  beat(uni, wingsG, flight.alt > 0.15 || !!uni.flapping);
-  beat(uni, oneWing, !!uni.oneWing);
+  // (one pair only: while they are out her drawing has no folded wing, `spread`; the parrot's red try-wings are her only ones)
+  uni.spread = beat(uni, wingsG, flight.alt > 0.15 || !!uni.flapping || !!flight.intro, dt) > 0;
+  beat(uni, oneWing, !!uni.oneWing, dt);
   if (uni.oneWing) oneWing.scale.multiplyScalar(0.7);
-  beat(mama, mamaWings, !!mama.flapping && mama.g.visible);
+  mama.spread = beat(mama, mamaWings, !!mama.flapping && mama.g.visible, dt) > 0;
 }
-/** a unicorn's two beating wings, where her drawing says (figures.js `wingAt`) */
-function beat(u, wg, on) {
-  wg.visible = on;
-  if (!on) return;
-  const wa = (u.spec && u.spec.wingAt) || [168, 150, 170, 1],
-    b = Math.sin(time * (u.flapping ? 4 : 7)) * 0.55,
+/** a unicorn's two beating wings, where her drawing says (figures.js `wingAt`). They open out of her folded one (from about
+ *  its size, laid back along her side) and fold into it again, in under half a second: the same wing, not a second pair.
+ *  `u.beatRate` beats slower or faster than flying's (the first flight's big slow beats). Gives how far open they are */
+function beat(u, wg, on, dt) {
+  wg.open = clamp((wg.open || 0) + ((on ? 1 : -1) * dt) / 0.45, 0, 1);
+  if (!on && wg.open < 0.5) wg.open = 0;
+  wg.visible = wg.open > 0;
+  if (!wg.visible) return 0;
+  const e = wg.open * wg.open * (3 - 2 * wg.open),
+    wa = (u.spec && u.spec.wingAt) || [168, 150, 170, 1],
+    b = Math.sin(time * (u.beatRate || (u.flapping ? 4 : 7))) * 0.55 * e,
+    sc = wa[3] * (0.45 + 0.55 * e),
     [w0, w1] = wg.children;
   if (u.view === 'side') {
     // from the side: both at her shoulder, one behind the other
     w0.position.x = w1.position.x = 0;
     w0.scale.x = w1.scale.x = 1;
-    w0.rotation.z = 0.35 + b;
-    w1.rotation.z = 0.55 + b * 0.8;
-    wg.position.set((wa[0] / u.w - 0.5) * u.W * (u.face || 1), (1 - wa[1] / u.h) * u.H, -0.01);
-    wg.scale.set((u.face || 1) * wa[3], wa[3], wa[3]);
+    w0.rotation.z = 0.35 * e + b;
+    w1.rotation.z = 0.55 * e + b * 0.8;
+    // (the near one on her side, in front of her body and behind her rider; the far one behind her)
+    w0.position.z = 0.03;
+    w1.position.z = -0.03;
+    wg.position.set((wa[0] / u.w - 0.5) * u.W * (u.face || 1), (1 - wa[1] / u.h) * u.H, 0);
+    wg.scale.set((u.face || 1) * sc, sc, sc);
   } else {
     // from the front or the back: one to each side, beating together
     w0.position.x = -0.3;
     w1.position.x = 0.3;
     w0.scale.x = 1;
     w1.scale.x = -1;
-    w0.rotation.z = 0.25 + b;
-    w1.rotation.z = -(0.25 + b);
+    w0.rotation.z = 0.25 * e + b;
+    w1.rotation.z = -(0.25 * e + b);
+    w0.position.z = w1.position.z = 0;
     wg.position.set(0, (1 - wa[2] / u.h) * u.H, -0.02);
-    wg.scale.set(wa[3], wa[3], wa[3]);
+    wg.scale.set(sc, sc, sc);
   }
+  return wg.open;
 }
 // the beating wings: cut from pearl paper with a lilac underside, like her folded one
-function wingPair(cols = ['#e2d8f4', '#fffdf8']) {
+// each of the two a lilac wing with a smaller pearl one on it, as the folded wing on her drawing and the wings out of the
+// witch's pot: one wing, seen three ways. `two` instead: one wing in each colour (the parrot's red and blue try-wings)
+function wingPair(cols = ['#BBA6EA', '#FFFDF8'], two = false) {
   const wg = new THREE.Group();
   wg.visible = false;
-  const pts = wingOutline(); // (round and soft: wing.js)
-  for (const [k, col, z] of [
-    [1, cols[0], -0.02],
-    [0.92, cols[1], 0.02]
-  ]) {
-    const w = card(
-      pts.map(([x, y]) => [x * k, y * k]),
-      0.015,
-      paper(col, { side: THREE.DoubleSide }),
-      whiteEdge
-    );
-    w.position.z = z;
-    w.castShadow = true;
-    wg.add(w);
-  }
+  const pts = wingOutline(), // (round and soft: wing.js)
+    layer = (k, col, z, dy = 0) => {
+      const w = card(
+        pts.map(([x, y]) => [-0.6 + (x + 0.6) * k, 0.3 + (y - 0.3) * k + dy]),
+        0.015,
+        paper(col, { side: THREE.DoubleSide }),
+        whiteEdge
+      );
+      w.position.z = z;
+      w.castShadow = true;
+      return w;
+    };
+  if (two) wg.add(layer(1, cols[0], -0.02), layer(0.92, cols[1], 0.02));
+  else
+    for (let i = 0; i < 2; i++) {
+      const g = new THREE.Group();
+      g.add(layer(1, cols[0], -0.008), layer(0.8, cols[1], 0.008, 0.05));
+      wg.add(g);
+    }
   return wg;
 }
 const wingsG = wingPair(),
   mamaWings = wingPair(),
-  oneWing = wingPair(['#5B8FD0', '#D8574F']); // (oneWing: the witch's try with only the parrot's feather: two little wings in the parrot's red and blue, folk.js)
+  oneWing = wingPair(['#5B8FD0', '#D8574F'], true); // (oneWing: the witch's try with only the parrot's feather: two little wings in the parrot's red and blue, folk.js)
 uni.g.add(wingsG, oneWing);
 mama.g.add(mamaWings);
 function showFly() {
   if (!flyBtn) return;
-  flyBtn.hidden = !(ride.on && gear.wings && !playing && !through);
+  flyBtn.hidden = !(ride.on && gear.wings && !playing && !through && !flight.intro);
   flyBtn.classList.toggle('on', flight.on);
 }
 if (flyBtn)
@@ -4610,7 +4759,7 @@ canvas.addEventListener('pointerdown', e => {
   }
   if (flight.on) {
     const p = groundPoint(e.clientX, e.clientY);
-    if (p && !flight.landing) target = { x: p.x, z: p.z };
+    if (p && !flight.landing && !flight.intro) target = { x: p.x, z: p.z };
     return;
   } // in the air a tap is only where to fly
   {
@@ -5925,7 +6074,7 @@ function frame(now) {
   if (keys.has('arrowright') || keys.has('d')) ix += 1;
   if (keys.has('arrowup') || keys.has('w')) iz -= 1;
   if (keys.has('arrowdown') || keys.has('s')) iz += 1;
-  if (flight.landing) ix = iz = 0; // (coming down to land: she is set on where she lands)
+  if (flight.landing || flight.intro) ix = iz = 0; // (coming down to land: she is set on where she lands; the first flight flies itself)
   if (ix || iz) {
     target = null;
     [ix, iz] = toFloor(ix, iz);
@@ -6320,8 +6469,9 @@ function frame(now) {
       shot = next;
       shotChanges++;
     }
-    const FLY =
-      flight.alt > 0.2
+    const FLY = flight.intro
+      ? firstShot(flight.intro.t, flight.alt)
+      : flight.alt > 0.2
         ? {
             span: 22,
             tall: 14,
@@ -6339,7 +6489,9 @@ function frame(now) {
     const base = lens ? { ...shot, ...lens } : shot;
     lens = null;
     const want = playing && playing.shot ? { ...base, ...playing.shot } : FLY ? { ...base, ...FLY } : base,
-      k = camCut ? 1 : 1 - Math.exp(-dt * (playing && playing.shot ? playing.rate || 0.9 : FLY ? 1.2 : 1.7));
+      k = camCut
+        ? 1
+        : 1 - Math.exp(-dt * (playing && playing.shot ? playing.rate || 0.9 : flight.intro ? 3 : FLY ? 1.2 : 1.7));
     for (const n of SHOT_KEYS) {
       // (the turn round her goes the short way: a shot that circles her, the cake's stair, may leave it a whole turn on)
       const w = n === 'yaw' ? want.yaw + Math.PI * 2 * Math.round((cam.yaw - want.yaw) / (Math.PI * 2)) : want[n];
