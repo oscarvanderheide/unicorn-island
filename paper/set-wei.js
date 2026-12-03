@@ -36,6 +36,7 @@ import { baker, painter, musician } from './folk.js';
 import { bakeryGame } from './bakeui.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { sheep, lamb, otter } from './critters2.js';
+import { keeps } from './gifts.js';
 import { nest } from './hatch.js';
 import { summit } from './mountain.js';
 import { climbWall } from './climbwall.js';
@@ -546,7 +547,15 @@ export default {
         ],
         null
       ) /* (it no longer brings up the snorkel: that lies in the beach's treasure now) */
-    }; // critters2.js
+    };
+    // a flower she gives the lamb, the lamb wears on her head between her ears from then on (gifts.js)
+    const lambFlower = keeps(S, herd.lam.f, 'lam', 'bloem', {
+      at: fr => (fr === 3 ? [95, 30] : [102, 60]),
+      size: 0.38,
+      anchor: [0.5, 0.32],
+      rot: -0.2,
+      done: f => f.onTap()
+    });
     herd.schaap2.f.face = -1;
     herd.reus = giant(S, 18.9, H_GRASS, 5.3); // the old giant asleep in the grass on the south shore (giant.js); (east and in a little: his hat lay over the edge, Oscar)
     for (const [cx, cz] of [
@@ -885,6 +894,7 @@ export default {
         tramp.step(e);
         for (const q of Object.values(field)) q.step(e);
         theKite.step(e);
+        lambFlower.step();
         theBalloon.step(e);
         bunch.step(e);
         grass.step(e);

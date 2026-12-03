@@ -2106,6 +2106,10 @@ const sfx = {
   yip() {
     tone(700, 0.12, 'triangle', 0.07, 1.5);
   },
+  burp() {
+    tone(150, 0.6, 'square', 0.05, 0.55, 16);
+    noise(0.35, 0.03, 500);
+  },
   munch() {
     [0, 110, 220].forEach(d => setTimeout(() => noise(0.06, 0.06, 1500), d));
   },
@@ -6787,6 +6791,14 @@ window.__p = {
   /** (for tests) the end: the flight home and the new dream */
   ending() {
     goHome();
+    return true;
+  },
+  /** (for tests) figure `name` is given `kind` as if from her hands (gifts.js): `gave`, the flower's { kind, v } */
+  gift(name, kind, gave) {
+    const f = figures.find(q => q.name === name);
+    if (!f || !f.onGift) return false;
+    if (gave) shared.gave = gave;
+    f.onGift(kind);
     return true;
   },
   /** (for tests) this round's coat, and the babies in the pen: coat(n) puts her in coat n, herd(list) fills the pen */

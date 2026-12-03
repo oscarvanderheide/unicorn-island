@@ -38,6 +38,8 @@ import { STORY } from './story.js';
 import { hut } from './fortune.js';
 import { cardField } from './cardfield.js';
 import { pen } from './pen.js';
+import { keeps } from './gifts.js';
+import { PROPS } from './people.js';
 import { BLOOMS, POT } from './bloomcards.js';
 import { dorpLand, bosLand, weiLand, ORIGIN, BACK, SPREAD } from './lands.js';
 
@@ -659,6 +661,27 @@ export default {
       tuinman: gardener(S, F[0] - 4.4, F[1] - 2.9, theFarm),
       visser: fisher(S, pcx + 2.62, pcz - 0.4, -1)
     };
+    // gifts kept and worn (gifts.js): grandma tucks a flower into her hair, the pig wears a boot upside down as a hat
+    const wearers = [
+      keeps(S, folk.oma.f, 'oma', 'bloem', {
+        at: fr => (fr === 3 ? [70, 44] : [50, 36]),
+        size: 0.32,
+        anchor: [0.5, 0.3],
+        rot: 0.6,
+        done: f => f.onTap()
+      }),
+      keeps(S, live.varken.f, 'varken', 'laars', {
+        at: fr => (fr === 3 ? [130, 55] : [130, 41]),
+        size: 0.36,
+        anchor: [0.36, 0.14],
+        rot: Math.PI - 0.15,
+        D: PROPS.laars,
+        done: f => {
+          f.hopV = 2.6;
+          S.sfx.oink();
+        }
+      })
+    ];
     const omaKnoop = buttonFrom(S, folk.oma); // grandma gives her smallest button for the witch's potion (potion.js)
     const thePlane = plane(S, 0.3 * K + 4.6, H_HIGH, -5.5 * K + 2.5); // a paper aeroplane on the terrace: thrown from up here it sails out over the village (toys.js)
     const flipper = dolphin(S, EAST); // leaps over her once on every crossing of the long bridge (critters2.js)
@@ -799,6 +822,7 @@ export default {
         for (const b of benches) b.step(e);
         thorns.step(e);
         for (const q of Object.values(folk)) q.step(e);
+        for (const w of wearers) w.step();
         omaKnoop.step(e);
         flipper.step(e);
         thePlane.step(e);

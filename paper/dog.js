@@ -8,6 +8,8 @@
 //                brings it back and drops it at her feet. Walking into the ball nudges it along
 import { ANIMALS } from './animals.js';
 import { E, piece } from './cut.js';
+import { THINGS } from './things.js';
+import { glued } from './gifts.js';
 
 /** a ball that rolls: kicked by a tap (she walks up to it first) or nudged by walking into it. Cut from paper like the
  *  figures: a round card in six wedges of colour, like a beach ball, turning as it rolls */
@@ -130,8 +132,24 @@ export function dog(S, x, z, theBall = null) {
     } // stuck far behind (a wall between): it turns up at her side
     return false;
   };
+  /* a sock from a tree, given to her (Oscar, 2026-12-03, every gift its own answer: gifts.js): she grabs it in her mouth,
+     shakes it, and chases her own tail round and round on the spot with it (on the spot: not off through a flower bed),
+     then flops on her back and the sock flies off in a puff */
+  const sock = glued(f, fr => (fr <= 2 ? [165, 86] : null), 0.27, [0.42, 0.06], 0.25);
+  let socks = 0,
+    spin = null;
+  f.onGift = kind => {
+    if (kind !== 'sok') return;
+    spin = [f.x, f.z];
+    sock.set('hond-sok', THINGS.sok);
+    mode = 'sock';
+    t = 0;
+    socks++;
+    f.follows = true;
+    sfx.yip();
+  };
   f.onTap = () => {
-    if (mode === 'fetch' || mode === 'bring') return;
+    if (mode === 'fetch' || mode === 'bring' || mode === 'sock') return;
     f.hopV = 3.2;
     hellos++;
     hearts();
@@ -152,6 +170,29 @@ export function dog(S, x, z, theBall = null) {
   };
   const step = ({ dt }) => {
     t += dt;
+    sock.step();
+    if (mode === 'sock') {
+      // a shake on the spot, then round and round her, the sock flapping
+      if (t < 0.7) {
+        f.walking = false;
+        f.lean = Math.sin(t * 30) * 0.12;
+        if (Math.floor(t * 6) !== Math.floor((t - dt) * 6)) sfx.yip();
+      } else if (t < 4.2) {
+        f.lean = 0;
+        const a = (t - 0.7) * 5.5,
+          r = 0.42;
+        runTo(spin[0] + Math.cos(a) * r, spin[1] + Math.sin(a) * r * 0.7, dt, 4, 0.05);
+        f.face = Math.sin(a) > 0 ? -1 : 1;
+      } else {
+        mode = 'roll';
+        t = 0;
+        sock.off();
+        hearts();
+        sfx.bark();
+        S.confetti(f.x, f.y + 0.9, f.z, ['#fbf7ee', '#f08f8f', '#f6efe2'], 14, undefined, 2.6);
+      }
+      return;
+    }
     if (mode === 'wait') {
       f.walking = false;
       still = dist(girl.x, girl.z) < 3 ? 0 : 9;
@@ -220,5 +261,5 @@ export function dog(S, x, z, theBall = null) {
       if (d < 2.5) f.face = girl.x < f.x ? -1 : 1;
     }
   };
-  return { f, step, state: () => ({ mode, hellos, still, frame: f.frame, at: [f.x, f.z], home: f.follows }) };
+  return { f, step, state: () => ({ mode, socks, hellos, still, frame: f.frame, at: [f.x, f.z], home: f.follows }) };
 }

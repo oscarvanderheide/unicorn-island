@@ -758,15 +758,16 @@ export function giant(S, x, y, z) {
     spots[name] = [m.position.x, m.position.y, m.position.z];
     list.push(m);
   };
+  // (a tap anywhere on him while she holds something gives it to him first: gifts.js, his `onGift` below)
   const hit = (name, dx0, dy0, dx1, dy1, fn) => {
     const [ax, ay] = at(dx0, dy1),
       [bx, by] = at(dx1, dy0);
-    box(name, ax, ay, bx, by, fn, lyingHits);
+    box(name, ax, ay, bx, by, () => (S.give(f) ? null : fn()), lyingHits);
   };
   const hitUp = (name, dx0, dy0, dx1, dy1, fn) => {
     const [ax, ay] = atU(dx0, dy1),
       [bx, by] = atU(dx1, dy0);
-    box(name, ax, ay, bx, by, fn, standingHits);
+    box(name, ax, ay, bx, by, () => (S.give(up) ? null : fn()), standingHits);
   };
   /** lying or standing: which card shows, which boxes take a finger */
   const stand = on => {
@@ -1349,6 +1350,22 @@ export function giant(S, x, y, z) {
   for (const a of arms) a.onTap = () => !mode && toss();
   f.onTap = sleepy(belly);
   up.onTap = () => !mode && toss();
+  /* something to eat, given to him (Oscar, 2026-12-03, every gift its own answer): asleep, his mouth finds it by itself,
+     he chews and chews, and lets out an enormous burp that blows bubbles out over the grass, makes everybody near him
+     hop and sends the little blue bird out of his beard. Awake, he gobbles it and stomps for joy */
+  const EATS = new Set(['broodje', 'appel', 'denappel', 'wortel', 'regenboog', 'tomaat', 'kool', 'pompoen']);
+  let burps = 0;
+  f.onGift = kind => {
+    if (!EATS.has(kind) || mode || awake) return;
+    mode = 'burp';
+    t = 0;
+    burps++;
+  };
+  up.onGift = kind => {
+    if (!EATS.has(kind) || mode) return;
+    sfx.munch();
+    stomp();
+  };
   stand(false);
   const onBell = () => Math.hypot(girl.x - wx, girl.z - wz) < 9 && wakeUp(); // (the bell in her row at the top, tapped: rung near him, it wakes him)
   if (S.bellHook) S.bellHook(onBell);
@@ -1360,6 +1377,7 @@ export function giant(S, x, y, z) {
       awake,
       standing: up.g.visible,
       sneezes,
+      burps,
       giggles,
       rumbles,
       jumps,
@@ -1456,6 +1474,20 @@ export function giant(S, x, y, z) {
           f.hopV = 1.2;
         }
         if (t > 2.2) mode = null;
+      } else if (mode === 'burp') {
+        // munch, munch, munch ... a breath ... BURP
+        f.setFrame(t < 1.4 ? Math.floor(t * 7) % 2 : t < 1.9 ? 0 : t < 2.5 ? 2 : 1);
+        if ([0.25, 0.7, 1.15].some(k => t - dt < k && t >= k)) sfx.munch();
+        if (t - dt < 1.9 && t >= 1.9) {
+          (sfx.burp || sfx.rumble)(1);
+          const [nx, ny] = at(190, 168);
+          S.confetti(nx, ny + 0.2, wz + 0.3, ['#fbf5ea', '#dcefff', '#f8dde4', '#e2d8f4'], 34, undefined, 4.2, true);
+          for (const q of [girl, S.uni, S.zus && S.zus()].filter(Boolean))
+            if (!q.away && Math.hypot(q.x - wx, q.z - wz) < 7) q.hopV = 3.6;
+          f.hopV = 1;
+          birdT = 0;
+        }
+        if (t > 3.0) mode = null;
       } else if (mode === 'rumble') {
         // his tummy rumbles; the bird pops out of his beard
         f.setFrame(Math.floor(t * 10) % 2);

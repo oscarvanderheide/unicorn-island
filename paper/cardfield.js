@@ -16,7 +16,13 @@ import { cutout } from './cut.js';
 
 /** the island's plants as one piece. `kinds`: name -> kind; `bunch`: the island's bouquet (props.js), for picking (or a
  *  function that gives it, when the set makes it later) */
+/** what a picked plant looks like in a hand, by its kind's name: a flower given away and worn (gifts.js) is drawn again
+ *  from here after a reload. Filled as the islands are built */
+export const HOLDS = new Map();
+export const holdOf = kind => HOLDS.get(kind) || null;
 export function cardField(S, kinds, bunch = null) {
+  for (const [k, K] of Object.entries(kinds))
+    if (K.pick !== false && !HOLDS.has(k)) HOLDS.set(k, K.hold || { w: K.w, h: K.h, size: K.size, draw: (g, v) => K.draw(g, v) });
   const B = () => (typeof bunch === 'function' ? bunch() : bunch),
     cards = [],
     origin = S.at([0, 0]);
@@ -197,6 +203,7 @@ export function cardField(S, kinds, bunch = null) {
               if (c.onPick) c.onPick(c);
               B().add(c.x + origin[0], c.y, c.z + origin[1], {
                 kind: c.kind,
+                v: c.v,
                 card: big => held(c.kind, c.v, big)
               });
             },

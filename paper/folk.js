@@ -446,6 +446,17 @@ export function fisher(S, x, z, face = -1) {
     t = 0;
     plop(6);
   };
+  /* a boot from a tree, given to him (gifts.js): he throws it back into the pond with a big plop, and at once
+     there is a fish on his line */
+  let lucky = false;
+  f.onGift = kind => {
+    if (kind !== 'laars' || mode) return;
+    mode = 'bite';
+    t = 0;
+    lucky = true;
+    plop(16);
+    S.sfx.hello();
+  };
   f.act = () => f.setFrame(mode === 'bite' ? 1 : mode === 'fish' ? 2 : mode === 'boot' ? 3 : 0);
   return {
     f,
@@ -455,8 +466,10 @@ export function fisher(S, x, z, face = -1) {
       t += dt;
       if (mode === 'bite' && t > 0.9) {
         n++;
-        mode = n % 3 ? 'fish' : 'boot';
+        mode = lucky || n % 3 ? 'fish' : 'boot';
         t = 0;
+        if (lucky) S.confetti(f.x, (f.y || 0) + 1.4, f.z, ['#f4a6c4', '#f8dde4', '#f2c65c'], 10, S.heartGeo, 2);
+        lucky = false;
         f.hopV = 1.4;
         if (n % 3) sfx.hop();
         else sfx.boing();

@@ -849,6 +849,27 @@ already fine. and the pen outside should have the baby unicorns. not grown versi
   each coat beside her on the meadow, the bed scene of a round's end. Not checked: the neighs by ear, the dream's cloud
   showing the new coat (it is drawn by `wearCoat` like the rest, not looked at).
 
+## Every gift its own answer (Oscar, 2026-12-03)
+
+"yeah that sounds great. there's a lot of things to do here. make sure the objects dont glitch into the characters in a
+weird way or in things like walls or trees." A first round (all mine; more islands to come):
+
+- **Kept and worn** (gifts.js `keeps`): grandma tucks a flower into her hair (the very flower she picked: cardfield.js
+  `HOLDS` keeps each kind's drawing, props.js passes `S.shared.gave`); the pig wears a boot upside down on his head; the
+  lamb wears a flower between her ears. Saved in `gear.worn`, worn again after a reload.
+- **How worn things stay out of everything**: a worn thing is a little card glued onto the wearer's own card (`glued`), at
+  a point of the wearer's drawing per frame, measured on a sheet with a grid; a hair in front of it. It moves, hops, flips
+  and turns with the wearer, so it can never stick into a wall, a tree or anybody, and it hides in a drawing that has no
+  point for it.
+- **Little acts**: the dog grabs a sock, shakes it, chases her tail on the spot with it (not off through the flower beds)
+  and flops on her back as it flies off (dog.js); the fisherman throws a boot back into the pond and has a fish at once
+  (folk.js); the giant asleep finds bread or fruit with his mouth, chews and lets out an enormous burp (bubbles, everybody
+  near hops, the blue bird pops out); awake he gobbles it and stomps for joy (giant.js; a tap on any of his boxes gives first).
+- Test: `tests/t-paper-gifts.mjs` (`ONLY=dorp|reload|dog|wei`, `__p.gift(name, kind, gave)`). Checked at 750 × 313 (and
+  cropped up close): grandma's flower in her hair, the pig's boot in the mud, the lamb's tulip, the dog with the sock, the
+  giant's chew and burp, the boot kept after a reload. Not checked: the burp by ear; the flowers of every island in
+  grandma's hair (daisy and tulip seen).
+
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 
 A bonus after flying: "an island where we can enter a submarine thats at a jetty in the water. when we enter we go down in

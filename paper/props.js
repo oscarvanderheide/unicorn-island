@@ -80,6 +80,8 @@ export function bouquet(S) {
     };
   S.offer(who => {
     if (!hand) return false;
+    // (which flower it was, for whoever keeps it: grandma puts it in her hair, gifts.js)
+    S.shared.gave = { kind: hand.o.kind, v: hand.o.v || 0 };
     drop(hand);
     hand = null;
     S.hands.free(me);
