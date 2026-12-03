@@ -15,7 +15,7 @@ export default async function (t) {
   if (!only || only === 'tower') {
     await point('The tower top: the stars, and mama comes'); ok(await t.ev(`__p.info().set === 'kasteeltoren'`), 'at the top of the tower');
     await t.ev(`(() => { const v = __p.toy('toren'); return v; })()`);
-    for (let i = 0; i < 24; i++) { await t.ev(`__p.tap('ster${i}')`); await t.sleep(350); }
+    for (let i = 0; i <= 23; i++) { await t.ev(`__p.tap('ster${i % 23}')`); await t.sleep(350); }
     ok(await until(`__p.toy('toren').done`, 4), 'all ten stars: the picture is drawn'); await t.sleep(2600); await t.shot('tmp-shots/e-alive-land.png');
     ok(await until(`__p.toy('toren').mama > 1`, 6), 'mama steps out of the picture'); await t.sleep(1200); await t.shot('tmp-shots/e-mama-flies-land.png');
     await t.sleep(2400); await t.shot('tmp-shots/e-mama-lands-land.png');
@@ -25,8 +25,15 @@ export default async function (t) {
     await t.sleep(1600); await t.shot('tmp-shots/e-takeoff-land.png');
     ok(await until(`__p.info().set === 'kasteelzaal'`, 8), 'and down to the hall'); await t.sleep(3000); await t.shot('tmp-shots/e-unfold-land.png');
     await t.sleep(6000); await t.shot('tmp-shots/e-unfold2-land.png');
-    ok(await until(`__p.toy('zaal').feast`, 12), 'the feast: a moment at the table'); await t.sleep(3200); await t.shot('tmp-shots/e-feast-land.png');
-    ok(await until(`__p.toy('zaal').dancing`, 8), 'and the dance starts by itself'); await t.sleep(5000); await t.shot('tmp-shots/e-dance-movie-land.png');
+    ok(await until(`__p.toy('zaal').dancing`, 16), 'the party: the dance starts by itself, the tables stay'); await t.sleep(2500); await t.shot('tmp-shots/e-dance-movie-land.png');
+    const inTable = new Set();
+    for (const who of ['girl', 'zus', 'witch']) {
+      let seen = false;
+      for (let i = 0; i < 200 && !seen; i++) { const z = await t.ev(`__p.toy('zaal')`); for (const n of z.inTable || []) inTable.add(n); seen = z.solo === who; if (!seen) await t.sleep(60); }
+      ok(seen, 'her solo: ' + who); await t.sleep(1900); await t.shot(`tmp-shots/e-solo-${who}-a-land.png`); await t.sleep(900); await t.shot(`tmp-shots/e-solo-${who}-b-land.png`);
+      for (const n of (await t.ev(`__p.toy('zaal')`)).inTable || []) inTable.add(n);
+    }
+    ok(!inTable.size, 'nobody stands inside a table: ' + [...inTable].join(' '));
     ok(await until(`__p.toy('zaal').sleepy`, 20), 'one dance, and it gets sleepy'); await t.sleep(6000); await t.shot('tmp-shots/e-sleep-movie-land.png');
     ok(await until(`__p.info().set !== 'kasteelzaal'`, 20), 'and home they fly, nobody touching anything'); await t.sleep(5000); await t.shot('tmp-shots/e-flight-movie-land.png');
     ok(await until(`__p.info().set === 'huis'`, 30), 'home');

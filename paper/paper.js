@@ -3388,7 +3388,7 @@ function goHome() {
               }
             }
           }
-        if (scene.gone && t > (scene.goneAt ??= t) + 1.6) {
+        if (scene.gone && t > (scene.goneAt ??= t) + 2.4) {
           stopPlay();
           for (const [u] of pair) {
             u.busy = false;
@@ -3396,7 +3396,9 @@ function goHome() {
           }
           uni.away = true;
           uni.become(FIGS.baby);
-          home.sleep(girl.kid);
+          // the quiet room a while, both asleep, before the dream comes (Oscar: "more time between the unicorns leaving
+          // ... and the start of the dream")
+          home.sleep(girl.kid, 5);
           writeSave();
         }
       }

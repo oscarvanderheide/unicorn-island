@@ -153,14 +153,17 @@ export default {
       S.tap(
         b.g,
         () => {
-          if (i !== next || done >= 0) {
+          // after the last star the first one shines again: she closes the picture herself (Oscar: "the final edge gets
+          // auto drawn before we click on the first star again")
+          const want = next % big.length;
+          if (i !== want || done >= 0) {
             if (done < 0) {
               b.g.userData.wob = 1;
               sfx.peep();
             }
             return;
           }
-          sfx.note(NOTES[i]);
+          sfx.note(next === big.length ? NOTES[0] * 2 : NOTES[i]);
           b.glow.material.opacity = 0.6;
           S.confetti(
             ...S.at([b.x, SKY_Z + 0.3]).flatMap((v, j) => (j ? [b.y, v] : [v])),
@@ -169,13 +172,14 @@ export default {
             S.starGeo,
             1.2
           );
-          if (i > 0) lineTo(big[i - 1], b);
-          next++;
           if (next === big.length) {
             lineTo(big[big.length - 1], big[0]);
             done = 0;
             made++;
+            return;
           }
+          if (i > 0) lineTo(big[i - 1], b);
+          next++;
         },
         'ster' + i
       )
@@ -491,22 +495,37 @@ export default {
           zus.view = 'front';
         }
       }
-      // up they climb, one on each unicorn
-      const ride = (f, u) => {
-        const st = S.seat(u);
-        f.x = u.x - u.face * st[3];
-        f.z = u.z + 0.06;
+      /* up they climb, one on each unicorn: a little crouch, then a hop in an arc from where she stands up onto its back
+         (Oscar: "when the two girls get on the unicorn, its kinda weird it happens like instantly"); her sister a moment
+         after her. `k` 0 on the floor, 1 in the seat */
+      const ride = (f, u, k = 1) => {
+        const st = S.seat(u),
+          sx = u.x - u.face * st[3],
+          sz = u.z + 0.06,
+          from = f.hopFrom || [sx, sz],
+          e = ease(k);
+        f.x = lerp(from[0], sx, e);
+        f.z = lerp(from[1], sz, e);
         f.floatY = f.y = 0;
-        f.lift = (u.lift || 0) + st[0];
-        f.poseName = 'ride';
+        f.lift = ((u.lift || 0) + st[0]) * e + Math.sin(k * Math.PI) * 0.55;
+        f.poseName = k > 0.55 ? 'ride' : k > 0 ? 'up' : null;
         f.view = 'side';
-        f.face = u.face;
+        f.face = k < 1 ? Math.sign(sx - from[0]) || u.face : u.face;
         f.walking = false;
+        f.hopV = 0;
+        f.hop = 0;
       };
+      const HOP_T = 0.75,
+        ZUS_LAG = 0.45;
       if (was < HOP_ON && t >= HOP_ON) {
-        girl.hopV = 2.6;
-        if (zus) zus.hopV = 2.6;
-        sfx.hop();
+        girl.hopFrom = [girl.x, girl.z];
+        if (zus) zus.hopFrom = [zus.x, zus.z];
+      }
+      if (was < HOP_ON + 0.25 && t >= HOP_ON + 0.25) sfx.hop();
+      if (was < HOP_ON + 0.25 + ZUS_LAG && t >= HOP_ON + 0.25 + ZUS_LAG) sfx.hop();
+      if (was < HOP_ON + 0.25 + HOP_T && t >= HOP_ON + 0.25 + HOP_T) {
+        sfx.thud();
+        if (uni) uni.hopV = 1.2;
       }
       // and off they fly, over the battlements at the front, down to the hall
       if (t >= FLY && t < FLY_END) {
@@ -530,13 +549,15 @@ export default {
         sfx.neigh();
       }
       if (t >= HOP_ON && t < FLY_END) {
+        // (a crouch first: 0.25 s standing, knees bent, then the hop)
+        const kOf = lag => Math.min(1, Math.max(0, (t - HOP_ON - 0.25 - lag) / HOP_T));
         if (uni) {
           uni.face = 1;
           uni.view = 'side';
-          ride(girl, uni);
+          ride(girl, uni, kOf(0));
         }
         mama.face = 1;
-        if (zus) ride(zus, mama);
+        if (zus) ride(zus, mama, kOf(ZUS_LAG));
       }
       if (was < DIP && t >= DIP)
         S.dip(() => {
@@ -554,6 +575,7 @@ export default {
             uni.strolling = false;
           }
           for (const f of [girl, zus].filter(Boolean)) {
+            f.hopFrom = null;
             f.lift = 0;
             f.poseName = null;
             f.floatY = undefined;
@@ -603,9 +625,10 @@ export default {
         light.intensity += (1.6 - light.intensity) * Math.min(1, dt * 3);
         for (const [i, m] of twinkle.entries()) m.material.opacity = 0.55 + Math.sin(time * (1 + (i % 4)) + i) * 0.35;
         big.forEach((b, i) => {
-          const want = i === next && done < 0 ? 0.4 + Math.sin(time * 5) * 0.25 : i < next || done >= 0 ? 0.3 : 0;
+          const on = i === next % big.length && done < 0,
+            want = on ? 0.4 + Math.sin(time * 5) * 0.25 : i < next || done >= 0 ? 0.3 : 0;
           b.glow.material.opacity += (want - b.glow.material.opacity) * Math.min(1, dt * 6);
-          b.s.scale.setScalar(i === next && done < 0 ? 1.25 + Math.sin(time * 5) * 0.2 : 1);
+          b.s.scale.setScalar(on ? 1.25 + Math.sin(time * 5) * 0.2 : 1);
           b.g.userData.wob = Math.max(0, (b.g.userData.wob || 0) - dt * 2);
           b.g.rotation.z = Math.sin((b.g.userData.wob || 0) * 16) * (b.g.userData.wob || 0) * 0.3;
         });

@@ -175,9 +175,13 @@ characters (the girls, the witch, the unicorn) dancing in the middle". So the ca
    up the next turn. The steps over each other are floor only near her height (paper.js floorAt `band`), and the steps in
    front, higher than she is, fold out of the camera's way.
 4. **The top** (set-kasteeltoren.js): the magic, as before. Then straight to the hall: the feast unfolds.
-5. **The dance**: the table folds away, everybody (the castle's people too) makes a ring round the middle in two rows, open
-   to the camera, and cheers and claps on the beat; in the middle the girls, the witch and the unicorn dance. Freeze when the
-   music stops, three dances, then the sleepy end as before.
+5. **The party** (2026-12-03, Oscar: "combining the feast and the dance"): the tables and the food stay, nobody eats; the
+   music starts as soon as the hall has unfolded and everybody dances where they stand (placed so nobody is inside a table).
+   In the middle the girls and the two unicorns, the witch by the table. Each of the girls and the witch gets a solo at the
+   front and centre while everybody cheers (ours: two flips, a headspin, a twirl into the air and a cartwheel down). In the
+   film all three in one dance; with the music box one a dance in turn, freeze when the music stops, three dances, then the
+   sleepy end as before. Also that day: the last line of the stars waits for a tap on the first star; the girls hop on and
+   off the unicorns in an arc instead of at once; at home the quiet room lasts a few seconds longer before the dream.
 
 **Third version (Oscar, 2026-11-28, after playing it):** the courtyard "feels random"; the hall "small and besides the three
 characters not much to do. maybe lift the camera"; "the gold piles ... should be paper style. and when we interact we get

@@ -9,13 +9,16 @@
 //   the door     the golden door at the back opens when she comes near: the treasure room (set-schatkamer.js), and from
 //                there the tower's stair (set-kasteeltrap.js) up to the magic at the top (set-kasteeltoren.js)
 //   the film     (Oscar: "the feast and the party and the brining home can just be one single movie") back from the tower it all
-//                plays by itself: they come flying in and land, the hall unfolds, a moment at the table (the girls eat, the
-//                jester juggles, the king laughs), the music box starts and they dance one round, then sleep and the flight home.
-//                Coming back to an awake hall later (a story point), the feast is to play in, the music box for the dance, as below
-//   the feast    back from the tower the hall unfolds like a pop-up book: colour, a long table, and everybody from the islands
-//                pops up round it, her sister too. Food to tap. The music box: dance mode. The table folds away, everybody
-//                makes a ring round the middle and cheers, and in the middle dance the girls, the witch and her unicorn;
-//                when the music stops everybody freezes; three dances, then yawns, the candles go low, the girls fall
+//                plays by itself: they come flying in, land, sit a moment and hop down; the hall unfolds; the party; sleep and
+//                the flight home. Coming back to an awake hall later (a story point), the music box starts the party, as below
+//   the party    (2026-12-03, Oscar: "combining the feast and the dance ... the food and tables should just remain ... everyone
+//                just dances") back from the tower the hall unfolds like a pop-up book: colour, two long tables with food,
+//                and everybody from the islands pops up where they will dance, behind the tables or on the floor beside
+//                them, never inside one. The music plays and everybody dances where they stand; in the middle the girls,
+//                the two unicorns, the witch by the table. Then the solos ("each have their own moment of breakdance where
+//                they move to the front n center"): the girl two flips, her sister a headspin, the witch twirls up in
+//                stars and cartwheels down, everybody cheering. In the film all three in one dance; with the music box one
+//                a dance, and a freeze when the music stops; three dances, then yawns, the candles go low, the girls fall
 //                asleep, and the unicorn flies them home to bed (paper.js goHome)
 //   mama         the baby's mama (the grown unicorn) flew down from the tower with them: she stands beside the king, the guest
 //                of honour, dances in the middle with them, and when the girls get sleepy they sit down at her feet, lean on
@@ -862,26 +865,30 @@ export default {
       };
       return q;
     });
-    // everybody from the islands, behind the table and at its ends: [name, drawing, x, z, frame to stand in, frame to cheer in]
+    /* everybody from the islands: [name, drawing, x, z, frame to stand in, frame to cheer in]. The feast and the dance are
+       one party (Oscar: "the food and tables should just remain ... everyone just dances. make sure they dont get like
+       inside of the table"): each pops up where they dance, behind the tables or on the floor in front of them and at the
+       sides, never in a table's depth (z -1.45 to -0.55 where |x| is 0.9 to 3.5), and far enough from each other that no
+       two cards stand in one another. The middle and the front are the dancers' */
     const GUESTS = [
       ['bakker', PEOPLE.bakker, -2.7, -1.75, 2, 0],
       ['winkelier', PEOPLE.winkelier, -1.8, -1.75, 2, 0],
-      ['heks', STORY.heks, -1.2, -1.8, 3, 2],
-      ['harpist', PEOPLE2.harpist, 2.9, 0.2, 0, 1],
+      ['heks', STORY.heks, -1.35, -0.2, 3, 2],
+      ['harpist', PEOPLE2.harpist, 3.0, 0.05, 0, 1],
       ['schilder', PEOPLE.schilder, 1.8, -1.75, 3, 0],
       ['ijsverkoper', CARDS3.ijsverkoper, 2.7, -1.75, 3, 0],
-      ['fluitist', PEOPLE2.fluitist, -3.7, -1.0, 0, 1],
-      ['trompetter', PEOPLE2.trompetter, 3.75, -1.1, 0, 1],
-      ['gitarist', PEOPLE2.gitarist, -3.9, 0.2, 0, 1],
-      ['suikerspin', CARDS3.suikerspin, 3.95, -0.1, 2, 1],
-      ['kind', CARDS3.kind, -1.4, 0.35, 3, 0],
-      ['muzikant', PEOPLE.muzikant, 1.9, 0.5, 0, 1],
-      ['hond', ANIMALS.hond, -2.2, 0.95, 0, 0],
-      ['pauw', ANIMALS2.pauw, 3.1, 1.05, 0, 0],
-      ['draakje', ANIMALS2.draakje, 1.2, 1.25, 0, 0],
-      ['lam', ANIMALS2.lam, -1.7, 1.75, 0, 0],
-      ['alpaca', CARDS3.alpaca, -3.3, 1.4, 0, 3],
-      ['eend', ANIMALS.eend, 3.6, 1.85, 0, 0]
+      ['fluitist', PEOPLE2.fluitist, -3.85, -1.95, 0, 1],
+      ['trompetter', PEOPLE2.trompetter, 3.85, -1.95, 0, 1],
+      ['gitarist', PEOPLE2.gitarist, -4.15, 0.25, 0, 1],
+      ['suikerspin', CARDS3.suikerspin, 4.0, -0.3, 2, 1],
+      ['kind', CARDS3.kind, -2.55, 0.75, 3, 0],
+      ['muzikant', PEOPLE.muzikant, 2.85, 1.2, 0, 1],
+      ['hond', ANIMALS.hond, -2.6, 1.7, 0, 0],
+      ['pauw', ANIMALS2.pauw, 3.55, 1.55, 0, 0],
+      ['draakje', ANIMALS2.draakje, 2.2, 1.85, 0, 0],
+      ['lam', ANIMALS2.lam, -1.95, 2.2, 0, 0],
+      ['alpaca', CARDS3.alpaca, -4.1, 1.6, 0, 3],
+      ['eend', ANIMALS.eend, -3.3, 2.15, 0, 0]
     ];
     const guests = GUESTS.map(([n, spec, x, z, rest, dance], i) => {
       const f = S.figure('feest-' + n, spec);
@@ -921,11 +928,11 @@ export default {
       ...guests.filter(q => q !== witch).map(q => ({ f: q.f, q })),
       ...folk.map(q => ({ f: q.f, folk: q }))
     ];
+    // (the guests dance where they stand; the castle's people go to a free spot of their own, the knight to the witch's
+    // place behind the table, the jester and the lady to the sides)
+    const FOLK_PARTY = { ridder: [-1.2, -1.8], nar: [3.95, 0.8], jonkvrouw: [-3.1, 0.05] };
     ringers.forEach((r, i) => {
-      const n = ringers.length,
-        a = Math.PI * (0.93 + (i / (n - 1)) * 1.14),
-        row = i % 2 ? 0.45 : 0;
-      r.at = [MID[0] + Math.cos(a) * (3.55 + row), MID[1] + Math.sin(a) * (1.45 + row * 0.55)];
+      r.at = r.q ? r.q.seat : FOLK_PARTY[r.folk.n] || r.folk.home;
       r.ph = i * 0.41;
     });
 
@@ -974,12 +981,30 @@ export default {
       upHere = false,
       dances = 0,
       gather = 0,
-      plain = null;
+      plain = null,
+      songLeft = 0,
+      roundLen = 9,
+      soloPlan = [],
+      solo = null;
+    /* the solos (Oscar: "the girls and the witch each have their own moment of breakdance where they move to the front n
+       center and do some cool trick"): after a while of everybody dancing, one by one they come to the front, and do
+       their trick while everybody cheers, and go back. In the film all three in the one dance; with the music box one a
+       dance, in turn. The tricks are ours: the girl two flips, her sister a headspin, the witch twirls up into the air and
+       cartwheels down */
+    const SOLO_AT = [0, 2.0],
+      LEAD = 3.4,
+      SOLO_T = 5.6,
+      GAP = 1.2;
     const startRound = () => {
       round++;
       frozen = false;
       dt0 = 0;
       song = sfx.song('dans', 'guitar');
+      songLeft = song.dur;
+      const z = S.zus(),
+        all = ['girl', 'zus', 'witch'].filter(w => w !== 'zus' || (z && z.out));
+      soloPlan = movie ? all : [all[(round - 1) % all.length]];
+      roundLen = LEAD + soloPlan.length * (SOLO_T + GAP) + 2.4;
       if (round > 1) {
         sfx.cheer();
         S.confetti(
@@ -1019,6 +1044,197 @@ export default {
         }
       sfx.cheer();
       startRound();
+    };
+    /** a sister who is not dancing her solo cheers for whoever is: turned to her, arms up on the beat, little hops */
+    const cheerFor = (f, time, dt) => {
+      const beat = Math.floor(time * 2.2);
+      f.view = 'side';
+      f.face = Math.sign(solo.f.x - f.x) || 1;
+      f.poseName = beat % 2 ? 'up' : null;
+      if ((time * 2.2) % 1 < dt * 2.2) f.hopV = 1.4;
+      f.lean = 0;
+    };
+    const endSolo = () => {
+      if (!solo) return;
+      const f = solo.f;
+      if (!solo.skip) {
+        [f.x, f.z] = solo.base;
+        f.lean = 0;
+        f.lift = 0;
+        f.walking = false;
+        if (solo.who !== 'witch') {
+          f.poseName = null;
+          f.view = 'front';
+        }
+      }
+      solo = null;
+    };
+    /** the solo now due in this round (dt0 is the time since the round began) */
+    const stepSolos = dt => {
+      if (frozen || gather < 1) return;
+      const u = dt0 - LEAD,
+        i = Math.floor(u / (SOLO_T + GAP)),
+        s = u - i * (SOLO_T + GAP),
+        who = u >= 0 && i < soloPlan.length && s < SOLO_T ? soloPlan[i] : null;
+      if (solo && solo.who !== who) endSolo();
+      if (!who) return;
+      if (!solo) {
+        const z = S.zus(),
+          f = who === 'girl' ? girl : who === 'zus' ? z : witch.f;
+        // (with the music box, she dances her own solo only while nobody is steering her)
+        const skip = !f || (f === girl && !movie && (S.playing() || girl.walking));
+        solo = { who, f, skip, base: f ? [f.x, f.z] : null, s: 0 };
+        if (!skip) sfx.cheer();
+      }
+      if (!solo.skip) stepSolo(solo, s, dt);
+    };
+    const lerp = (a, b, k) => a + (b - a) * k;
+    /** one solo: to the front and centre, the trick, back. `s` the time since it began */
+    const stepSolo = (o, s, dt) => {
+      const f = o.f,
+        was = o.s,
+        kid = o.who !== 'witch',
+        [sx, sz] = S.at(SOLO_AT),
+        [bx, bz] = o.base,
+        c = (f.H || 1.2) / 2,
+        IN = 1.1,
+        OUT = SOLO_T - 1.1,
+        at = a => was < a && s >= a;
+      o.s = s;
+      let x = sx,
+        z = sz,
+        lift = 0,
+        lean = 0;
+      if (s < IN || s >= OUT) {
+        // walking out to the front (the witch floats over everyone's heads), and back
+        const k = ease(s < IN ? s / IN : (s - OUT) / (SOLO_T - OUT)),
+          [ax, az, tx, tz] = s < IN ? [bx, bz, sx, sz] : [sx, sz, bx, bz];
+        x = lerp(ax, tx, k);
+        z = lerp(az, tz, k);
+        if (kid) {
+          f.walking = k < 0.98;
+          f.dirX = tx - ax;
+          f.dirZ = tz - az;
+          f.poseName = null;
+          if (Math.abs(tx - ax) > 0.05) f.face = Math.sign(tx - ax);
+        } else {
+          lift = Math.sin(k * Math.PI) * 1.5;
+          f.face = Math.sign(tx - ax) || f.face;
+          if (Math.floor(s * 6) !== Math.floor((s - dt) * 6))
+            S.confetti(f.x, lift + 0.4, f.z, ['#bba6ea', '#e2d8f4', '#fff3c4'], 2, S.starGeo, 0.7);
+        }
+        if (at(OUT)) sfx.clap();
+      } else {
+        const t = s - IN;
+        if (kid) f.walking = false;
+        if (at(IN)) {
+          f.hopV = 2.4;
+          S.confetti(sx, 0.3, sz + 0.1, ['#fff3c4', '#f4a6c4', '#9ed9cf'], 10, S.starGeo, 1.6);
+        }
+        /** a turn all the way round about her middle, `k` 0..1, in the air */
+        const flip = (k, dir, high) => {
+          const e = ease(k),
+            th = dir * Math.PI * 2 * e;
+          lean = th;
+          x += c * Math.sin(th);
+          lift = Math.sin(k * Math.PI) * high + c * (1 - Math.cos(th));
+        };
+        if (o.who === 'girl') {
+          // two flips, one each way, and a pose
+          f.view = t < 0.45 || t > 2.5 ? 'front' : 'side';
+          f.poseName = 'up';
+          if (t >= 0.45 && t < 1.25) {
+            f.face = 1;
+            flip((t - 0.45) / 0.8, 1, 0.7);
+          } else if (t >= 1.55 && t < 2.35) {
+            f.face = -1;
+            flip((t - 1.55) / 0.8, -1, 0.7);
+          } else if (t >= 2.5) lean = Math.min(0.3, (t - 2.5) * 1.5) * (Math.floor(t * 2) % 2 ? 1 : -1);
+          if (at(IN + 0.45) || at(IN + 1.55)) sfx.whoosh();
+          if (at(IN + 1.25)) sfx.thud();
+          if (at(IN + 2.35)) {
+            sfx.thud();
+            sfx.chime();
+            S.confetti(sx, 1.2, sz + 0.1, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 18, S.starGeo, 2.2);
+          }
+        } else if (o.who === 'zus') {
+          // over onto her head, a headspin, and back up onto her feet
+          f.poseName = 'up';
+          if (t < 0.45) f.view = 'front';
+          else if (t < 0.8) {
+            f.view = 'side';
+            f.face = 1;
+            const k = (t - 0.45) / 0.35;
+            lean = Math.PI * k;
+            x += c * Math.sin(lean);
+            lift = c * (1 - Math.cos(lean)) + Math.sin(k * Math.PI) * 0.3;
+          } else if (t < 2.5) {
+            const n = Math.floor((t - 0.8) / 0.08);
+            f.view = ['front', 'side', 'back', 'side'][n % 4];
+            f.face = n % 4 === 3 ? -1 : 1;
+            lean = Math.PI;
+            lift = 2 * c;
+            if (Math.floor(t * 8) !== Math.floor((t - dt) * 8))
+              S.confetti(sx, 0.15, sz + 0.1, ['#fff3c4', '#9ed9cf'], 2, S.starGeo, 1.2);
+          } else if (t < 2.85) {
+            f.view = 'side';
+            f.face = 1;
+            const k = (t - 2.5) / 0.35;
+            lean = Math.PI * (1 + k);
+            x += c * Math.sin(lean);
+            lift = c * (1 - Math.cos(lean)) + Math.sin(k * Math.PI) * 0.4;
+          } else {
+            f.view = 'front';
+            lean = Math.min(0.3, (t - 2.85) * 1.5);
+          }
+          if (at(IN + 0.45)) sfx.whoosh();
+          if (at(IN + 0.8)) sfx.jingle();
+          if (at(IN + 2.85)) {
+            sfx.thud();
+            sfx.chime();
+            S.confetti(sx, 1.2, sz + 0.1, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 18, S.starGeo, 2.2);
+          }
+        } else {
+          // the witch: she twirls, faster and faster, up into the air in a swirl of stars, and cartwheels down
+          if (t < 0.3) lift = 0;
+          else if (t < 1.9) {
+            const k = (t - 0.3) / 1.6,
+              n = Math.floor((t - 0.3) * (4 + k * 10));
+            f.face = n % 2 ? 1 : -1;
+            lift = ease(k) * 1.1;
+            if (Math.floor(t * 10) !== Math.floor((t - dt) * 10)) {
+              const a = t * 9;
+              S.confetti(
+                sx + Math.cos(a) * 0.7,
+                lift + 0.8 + Math.sin(a * 0.5) * 0.4,
+                sz + Math.sin(a) * 0.3,
+                ['#bba6ea', '#e2d8f4', '#fff3c4', '#9ed9cf'],
+                2,
+                S.starGeo,
+                0.8
+              );
+            }
+          } else if (t < 2.7) {
+            const k = (t - 1.9) / 0.8;
+            f.face = 1;
+            flip(k, -1, 0);
+            lift += 1.1 * (1 - ease(k));
+          } else lean = Math.min(0.25, (t - 2.7) * 1.2) * -f.face;
+          if (at(IN + 0.3)) sfx.jingle();
+          if (at(IN + 1.9)) sfx.whoosh();
+          if (at(IN + 2.7)) {
+            sfx.thud();
+            sfx.chime();
+            S.confetti(sx, 1.0, sz + 0.1, ['#bba6ea', '#e2d8f4', '#fff3c4'], 22, S.starGeo, 2.4);
+          }
+        }
+        if (at(IN + 2.9)) sfx.cheer();
+      }
+      f.x = x;
+      f.z = z;
+      f.lift = lift;
+      f.lean = lean;
+      f.floatY = undefined;
     };
     S.tap(
       gram,
@@ -1111,9 +1327,9 @@ export default {
     };
     /* her unicorn's mama: beside the king at the feast (the guest of honour), in the middle at the dance, over the girls as they fall asleep */
     const mama = S.mama(),
-      HONOUR = [1.2, -1.85],
-      MAMA_DANCE = [MID[0] - 1.75, MID[1] - 0.05],
-      MAMA_SLEEP = [MID[0] + 0.15, MID[1] - 0.35];
+      HONOUR = [MID[0] + 1.85, MID[1]],
+      MAMA_DANCE = HONOUR,
+      MAMA_SLEEP = [MID[0] + 0.15, MID[1] - 0.35]; // (on the floor in front of the right table: she is a guest of the party, and never has to go through a table)
     let mamaTo = null;
     const mamaWalk = (to, dt, speed = 1.4) => {
       const [tx, tz] = S.at(to),
@@ -1161,15 +1377,21 @@ export default {
       const z = S.zus();
       if (z) z.out = true;
     }; // (in front of the table, where she sees it all happen)
-    /* they come flying in: down from the front of the hall, the baby with her on its back, mama with her sister, and land */
+    /* they come flying in: down from the front of the hall, the baby with her on its back, mama with her sister, and land.
+       They sit a moment, then hop down in an arc to the floor beside their unicorn, the girl first (Oscar: "when they hop
+       off in the castle room its also like instantly/flashy") */
     const FLY = 3.2,
+      OFF = FLY + 0.55,
+      OFF_T = 0.75,
+      OFF_LAG = 0.4,
+      FLY_DONE = OFF + OFF_LAG + OFF_T + 0.1,
       LANDS = () => [
-        [uni, [-1.05, 2.1], girl, [-0.3, 1.35]],
-        [mama, [1.75, 1.45], S.zus(), [0.7, 1.4]]
+        [uni, [-1.05, 2.1], girl, [-0.3, 1.35], 0],
+        [mama, [1.75, 1.45], S.zus(), [0.7, 1.4], OFF_LAG]
       ];
     const stepFlyIn = (u, dt) => {
       const k = ease(Math.min(1, u / FLY));
-      for (const [un, at, f, stand] of LANDS()) {
+      for (const [un, at, f, stand, lag] of LANDS()) {
         if (!un || (un === uni && uni.away)) continue;
         const [x1, z1] = S.at(at),
           face = un === mama ? -1 : 1;
@@ -1181,22 +1403,46 @@ export default {
         un.z = z1 + (1 - k) * 3.4;
         un.floatY = un.y = 0;
         un.lift = (1 - k) * 3.6 + Math.sin(k * Math.PI) * 0.4;
-        if (f) {
-          if (f !== girl) {
-            f.out = true;
-            f.g.visible = true;
-          }
-          if (u < FLY) {
-            const st = S.seat(un);
-            f.x = un.x - un.face * st[3];
-            f.z = un.z + 0.06;
-            f.floatY = f.y = 0;
-            f.lift = un.lift + st[0];
-            f.poseName = 'ride';
-            f.view = 'side';
-            f.face = un.face;
-            f.walking = false;
-          }
+        if (!f) continue;
+        if (f !== girl) {
+          f.out = true;
+          f.g.visible = true;
+        }
+        const st = S.seat(un),
+          sx = un.x - un.face * st[3],
+          sz = un.z + 0.06,
+          h = Math.min(1, Math.max(0, (u - OFF - lag) / OFF_T));
+        f.floatY = f.y = 0;
+        f.walking = false;
+        if (h <= 0) {
+          // on its back: flying in, and a moment after landing
+          f.x = sx;
+          f.z = sz;
+          f.lift = un.lift + st[0];
+          f.poseName = 'ride';
+          f.view = 'side';
+          f.face = un.face;
+          f.hopV = 0;
+          f.hop = 0;
+        } else if (h < 1) {
+          // down she hops, in an arc to the floor beside it
+          const [tx, tz] = S.at(stand),
+            e = ease(h);
+          f.x = sx + (tx - sx) * e;
+          f.z = sz + (tz - sz) * e;
+          f.lift = st[0] * (1 - e) + Math.sin(h * Math.PI) * 0.5;
+          f.poseName = h < 0.3 ? 'ride' : 'up';
+          f.view = 'side';
+          f.face = Math.sign(tx - sx) || f.face;
+        } else if (f.poseName === 'up' || f.lift > 0) {
+          [f.x, f.z] = S.at(stand);
+          f.lift = 0;
+          f.floatY = undefined;
+          f.poseName = null;
+          f.view = 'front';
+          f.hopV = 1.4;
+          un.hopV = 1.6;
+          sfx.hop();
         }
       }
       if (u < FLY && Math.floor(u * 5) !== Math.floor((u - dt) * 5))
@@ -1204,18 +1450,11 @@ export default {
       if (u >= FLY && u - dt < FLY) {
         sfx.thud();
         sfx.song('fanfare', 'trumpet');
-        for (const [un, , f, stand] of LANDS()) {
+        for (const [un] of LANDS()) {
+          if (!un) continue;
           un.flapping = false;
           un.lift = 0;
-          if (!f) continue;
-          [f.x, f.z] = S.at(stand);
-          f.lift = 0;
-          f.floatY = undefined;
-          f.poseName = null;
-          f.view = 'front';
-          f.hopV = 2.6;
         }
-        if (uni) uni.hopV = 2;
         S.confetti(
           ...S.at([0, 1.5]).flatMap((v, j) => (j ? [0.4, v] : [v])),
           ['#fff3c4', '#e2d8f4', '#bba6ea'],
@@ -1323,7 +1562,7 @@ export default {
               q.f.g.visible = q.gone <= 0;
             });
           const z = S.zus();
-          if (z) {
+          if (z && unfolding > FLY_DONE) {
             [z.x, z.z] = S.at([0.7, 1.4]);
             z.face = -1;
           }
@@ -1374,7 +1613,7 @@ export default {
             }
           } // (not in the hall yet: a story point straight to the feast; she is simply there)
           if (!dancing && sleepy < 0) {
-            if (unfolding < 0 && !mamaTo) mamaTo = HONOUR;
+            if (unfolding < 0 && !mamaTo && !dancing) mamaTo = HONOUR;
             if (mamaTo && mamaWalk(mamaTo, dt)) {
               mama.face = -1;
               mama.view = 'side';
@@ -1396,53 +1635,17 @@ export default {
             }
           }
         }
-        if (unfolding >= 0 && unfolding <= FLY + 0.05) stepFlyIn(unfolding, dt);
-        /* the feast, a moment in the film: the girls go to the table and eat, the jester juggles, the king laughs; then the
-           music box plays by itself and the dance begins */
+        if (unfolding >= 0 && unfolding <= FLY_DONE) stepFlyIn(unfolding, dt);
+        /* the party in the film: the hall has unfolded, a breath, and the music box plays by itself: everybody dances
+           where they stand, round the tables full of food (Oscar: "the girls dont go to the table to eat but the dance
+           starts") */
         if (feastT >= 0) {
           const was = feastT;
           feastT += dt;
-          const t = feastT,
-            z0 = S.zus();
-          const sh = unfoldToy.shot,
-            k = ease(Math.min(1, t / 2.5));
-          sh.span = 10.5 - k * 2.6;
-          sh.tall = 7.4 - k * 1.8;
-          sh.ly = k * 0.2;
-          unfoldToy.look = S.at([-0.6 * k, -0.3 - k * 0.2]);
-          for (const [f, at, i] of [
-            [girl, [-2.1, TZ + 0.85], 1],
-            z0 && z0.out ? [z0, [1.3, TZ + 0.85], 4] : null
-          ].filter(Boolean)) {
-            const [tx, tz] = S.at(at),
-              d = Math.hypot(tx - f.x, tz - f.z);
-            if (d > 0.05 && t < 4) {
-              const st = Math.min(d, 1.5 * dt);
-              f.dirX = (tx - f.x) / d;
-              f.dirZ = (tz - f.z) / d;
-              f.x += f.dirX * st;
-              f.z += f.dirZ * st;
-              f.walking = true;
-              f.view = 'back';
-              f.face = Math.sign(tx - f.x) || f.face;
-            } else {
-              f.walking = false;
-              f.view = 'side';
-              const q = food[i];
-              if (q) f.face = Math.sign(q.f.x - f.x) || 1;
-              if (q && q.gone <= 0 && t > 2.4) {
-                q.gone = 9;
-                q.f.g.visible = false;
-                sfx.munch();
-                f.hopV = 2;
-                S.confetti(q.f.x, 1.1, q.f.z, ['#f4a6c4', '#f2c65c', '#9ed9cf'], 8, S.starGeo, 1.6);
-              }
-            }
-          }
-          if (was < 1.2 && t >= 1.2 && !jester.how) begin(jester);
-          if (was < 3.4 && t >= 3.4) kingDo('laugh');
-          if (was < 5.6 && t >= 5.6) {
+          if (was < 0.4 && feastT >= 0.4) kingDo('laugh');
+          if (feastT >= 1.4) {
             feastT = -1;
+            const z0 = S.zus();
             for (const f of [girl, z0])
               if (f) {
                 f.walking = false;
@@ -1459,7 +1662,12 @@ export default {
           sh.span += (8.6 - sh.span) * k;
           sh.tall += (6.2 - sh.tall) * k;
           sh.ly += (0.2 - sh.ly) * k;
-          const [mx, mz] = S.at([MID[0], MID[1] - 0.2]);
+          const on = solo && !solo.skip,
+            [mx, mz] = S.at(on ? [SOLO_AT[0], SOLO_AT[1] - 0.5] : [MID[0], MID[1] - 0.2]);
+          if (on) {
+            sh.span += (7.4 - sh.span) * k;
+            sh.tall += (5.4 - sh.tall) * k;
+          }
           unfoldToy.look = [
             unfoldToy.look[0] + (mx - unfoldToy.look[0]) * k,
             unfoldToy.look[1] + (mz - unfoldToy.look[1]) * k
@@ -1472,11 +1680,16 @@ export default {
           gather = Math.min(1, gather + dt / 2.2);
           const g = ease(gather);
           gram.userData.disc.rotation.y += frozen ? 0 : dt * 4;
-          table.scale.y = Math.max(0.01, 1 - gather * 1.4);
-          for (const q of food) q.f.g.visible = false;
-          if (!frozen && dt0 > (movie ? 10 : 9)) {
+          // (the tune goes round again while the dance lasts)
+          if (!frozen && (songLeft -= dt) <= 0) {
+            song = sfx.song('dans', 'guitar');
+            songLeft = song.dur;
+          }
+          stepSolos(dt);
+          if (!frozen && dt0 > roundLen) {
             frozen = true;
             dt0 = 0;
+            endSolo();
             if (song && song.stop) song.stop();
           } else if (frozen && dt0 > 2.8) {
             if (round >= (movie ? 1 : 3)) {
@@ -1514,10 +1727,10 @@ export default {
           if (!frozen && gather >= 1 && Math.floor(time / 2.6) !== Math.floor((time - dt) / 2.6)) {
             Math.floor(time / 2.6) % 2 ? sfx.clap() : sfx.cheer();
           }
-          // the witch: into the middle, she dances too
-          {
+          // the witch: she dances at her place in front of the table (the middle is the girls'), the front is for her solo
+          if (!(solo && solo.f === witch.f)) {
             const f = witch.f,
-              [tx, tz] = S.at([MID[0], MID[1] - 0.45]);
+              [tx, tz] = S.at(witch.seat);
             f.x = witch.from[0] + (tx - witch.from[0]) * g;
             f.z = witch.from[1] + (tz - witch.from[1]) * g;
             if (!frozen && gather >= 1) {
@@ -1532,8 +1745,8 @@ export default {
             uni.busy = true;
             const a = time * 1.3,
               [ux, uz] = S.at([
-                MID[0] + 1.55 + (frozen ? 0 : Math.cos(a) * 0.25),
-                MID[1] + 0.05 + (frozen ? 0 : Math.sin(a) * 0.15)
+                MID[0] - 1.6 + (frozen ? 0 : Math.cos(a) * 0.25),
+                MID[1] + 0.1 + (frozen ? 0 : Math.sin(a) * 0.15)
               ]);
             if (!frozen) {
               uni.x += (ux - uni.x) * Math.min(1, dt * 4);
@@ -1543,6 +1756,7 @@ export default {
             }
           }
           for (const q of girls) {
+            if (solo && solo.f === q.f) continue;
             const [tx, tz] = S.at(q.to);
             q.f.x = q.from[0] + (tx - q.from[0]) * g;
             q.f.z = q.from[1] + (tz - q.from[1]) * g;
@@ -1552,7 +1766,9 @@ export default {
               q.f.view = 'side';
             }
           }
-          if ((movie || !S.playing()) && !girl.walking) {
+          const soloOn = solo && !solo.skip;
+          if (soloOn && solo.f !== girl && (movie || !S.playing()) && !girl.walking) cheerFor(girl, time, dt);
+          else if (!(soloOn && solo.f === girl) && (movie || !S.playing()) && !girl.walking) {
             if (!frozen) {
               const beat = Math.floor(time * 2.2);
               girl.view = ['front', 'side', 'front', 'back'][beat % 4];
@@ -1564,7 +1780,8 @@ export default {
               upHere = true;
             }
           }
-          if (z && z.out && !z.walking) {
+          if (z && z.out && !z.walking && soloOn && solo.f !== z) cheerFor(z, time, dt);
+          else if (z && z.out && !z.walking && !(soloOn && solo.f === z)) {
             if (!frozen) {
               const beat = Math.floor(time * 2.2 + 0.5);
               z.view = ['side', 'front', 'back', 'front'][beat % 4];
@@ -1724,15 +1941,7 @@ export default {
               uni.lean = sleepy > 8 ? Math.min(0.12, (sleepy - 8) * 0.08) : 0;
             }
           }
-          {
-            const [wx, wz] = S.at([MID[0] - 2.3, MID[1] - 0.55]),
-              k = Math.min(1, dt * 1.2);
-            if (sleepy > 1) {
-              witch.f.x += (wx - witch.f.x) * k;
-              witch.f.z += (wz - witch.f.z) * k;
-              witch.f.face = 1;
-            }
-          } // (the witch goes back to the ring: the girls have the middle)
+          if (sleepy > 1) witch.f.face = 1; // (the witch stays at her place by the table: the girls have the middle)
           // everybody in the ring nods off too, one by one
           if (sleepy > 6)
             ringers.forEach((r, i) => {
@@ -1810,7 +2019,23 @@ export default {
             dances,
             guests: guests.filter(q => q.f.g.visible).length,
             folk: folk.map(q => [q.n, q.taps, q.how]),
-            gather: +gather.toFixed(2)
+            gather: +gather.toFixed(2),
+            solo: solo && !solo.skip ? solo.who : null,
+            // (for tests: whoever stands inside a table's depth with their card across it; the tables only while the feast is out)
+            inTable: feast.visible
+              ? [girl, S.zus(), uni, mama, ...guests.map(q => q.f), ...folk.map(q => q.f)]
+                  .filter(f => f && f.g.visible)
+                  .filter(f => {
+                    const [ox, oz] = S.at([0, 0]),
+                      x = f.x - ox,
+                      z = f.z - oz,
+                      w = (f.W || 1) / 2;
+                    return (f.lift || 0) < 0.78 && Math.abs(z - TZ) < 0.47 && x + w > 0.9 && x - w < 3.5
+                      ? true
+                      : (f.lift || 0) < 0.78 && Math.abs(z - TZ) < 0.47 && x - w < -0.9 && x + w > -3.5;
+                  })
+                  .map(f => f.name)
+              : []
           })
         }
       },
