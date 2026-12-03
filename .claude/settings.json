@@ -1,4 +1,12 @@
 {
+  "permissions": {
+    "deny": [
+      "mcp__Claude_Browser",
+      "mcp__Claude_Code_iOS_Simulator",
+      "mcp__claude-artifacts",
+      "mcp__1a59c906-04da-521d-bda7-7f71b9f9e01c"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
