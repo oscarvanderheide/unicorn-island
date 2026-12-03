@@ -20,7 +20,7 @@ try {
     console.log('swept away a left-behind headless Chrome', m[1], m[2]);
   }
 } catch {}
-const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, ...(process.env.GL === 'soft' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']), '--window-size=1200,750', '--force-device-scale-factor=1', '--autoplay-policy=no-user-gesture-required', '--mute-audio', `--user-data-dir=/tmp/eh-cdp-profile-${port}`, 'about:blank'], { stdio: 'ignore' });
+const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, ...(process.env.GL === 'soft' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']), ...(process.env.FLAGS ? process.env.FLAGS.split(' ') : []), '--window-size=1200,750', '--force-device-scale-factor=1', '--autoplay-policy=no-user-gesture-required', '--mute-audio', `--user-data-dir=/tmp/eh-cdp-profile-${port}`, 'about:blank'], { stdio: 'ignore' });
 // never leave a headless Chrome running the game behind (it slows the real browser down): close it however this script ends
 process.on('exit', () => { try { chrome.kill('SIGKILL'); } catch {} try { rmSync(`/tmp/eh-cdp-profile-${port}`, { recursive: true, force: true, maxRetries: 3 }); } catch {} });   // (and its profile: they had grown to 16 GB in /tmp by 2026-12-01)
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => process.exit(1));

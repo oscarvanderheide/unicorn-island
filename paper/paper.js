@@ -132,11 +132,15 @@ const ASK = new URLSearchParams(location.search);
 // and soft focus, shadows and the film pass are paid per pixel. Over the budget the picture is drawn a little coarser and
 // stretched (it is soft and grainy anyway). ?px=4 sets another budget, ?px=0 none; ?dpr=1 fixes the pixels per point instead
 const BUDGET = ASK.has('px') ? +ASK.get('px') * 1e6 : 3e6;
+// ...and the budget follows the machine: when frames keep coming late it shrinks a step, after a long smooth while it grows
+// back a step (fitPixels; not when ?px or ?dpr asks for a size)
+let budget = BUDGET;
+const FIT = !!BUDGET && !ASK.has('px') && !ASK.get('dpr');
 let DPR = 1;
 const dprFor = (w, h) =>
   ASK.get('dpr')
     ? Math.max(0.5, Math.min(3, +ASK.get('dpr') || 1))
-    : Math.min(devicePixelRatio || 1, 2, BUDGET ? Math.sqrt(BUDGET / (w * h)) : 9);
+    : Math.min(devicePixelRatio || 1, 2, budget ? Math.sqrt(budget / (w * h)) : 9);
 const SHADOWS = ASK.get('shadows') !== '0',
   DOF = ASK.get('dof') !== '0',
   POST = ASK.get('post') !== '0',
@@ -149,6 +153,9 @@ renderer.localClippingEnabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.info.autoReset = false;
 const scene = new THREE.Scene();
+// (the scene itself never moves: without this, three.js works out every piece of every island again each frame, the
+// hidden ones too. Now a set's root decides for its own pieces: see `wake` in the frame loop)
+scene.matrixAutoUpdate = false;
 const camera = new THREE.PerspectiveCamera(26, 1, 0.5, 140);
 
 const STEP = 1 / 12; // figures move like stop motion: their poses change twelve times a second
@@ -1878,6 +1885,8 @@ const heartGeo = (() => {
 
 /* ---------------- sound: a few soft synth notes ---------------- */
 let ac = null;
+// the sound is set up on her first touch (that takes a tenth of a second here: in the middle of play it was a hitch)
+for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => audio(), { once: true, capture: true });
 function audio() {
   if (!ac) {
     try {
@@ -5002,11 +5011,16 @@ const post = new THREE.ShaderMaterial({
     void main(){
       float coc=cocAt(vUv);
       float r=coc*dof; vec3 acc=vec3(0.); float wsum=0.; vec3 bl=vec3(0.);
-      for(int i=0;i<TAPS;i++){ float fi=float(i); float a=fi*2.39996; float rr=sqrt((fi+.5)/24.);
+      // (a sharp pixel's taps all land on itself: the same colour without the 48 lookups, most of her part of the picture.
+      // Inside a branch a lookup cannot work out its own mip level, which drew a line where sharp meets soft: so each
+      // lookup is given the slopes it had before, worked out here, outside the branch)
+      vec2 gx=dFdx(vUv), gy=dFdy(vUv); float rx=dFdx(r), ry=dFdy(r);
+      if(r<=0.){ acc=textureGrad(tColor,vUv,gx,gy).rgb; wsum=1.; }
+      else for(int i=0;i<TAPS;i++){ float fi=float(i); float a=fi*2.39996; float rr=sqrt((fi+.5)/24.);
         vec2 o=vec2(cos(a),sin(a))*rr;
         vec2 uv=vUv+o*r/res;
         float w=max(cocAt(uv), coc*.6)+.02;          // a sharp thing in front is not smeared over by the blur behind it
-        acc+=texture2D(tColor,uv).rgb*w; wsum+=w;
+        acc+=textureGrad(tColor,uv,gx+o*rx/res,gy+o*ry/res).rgb*w; wsum+=w;
       }
       vec3 col=acc/wsum;
       bl=max(textureLod(tColor,vUv,3.).rgb-.85,0.)*.5+max(textureLod(tColor,vUv,4.5).rgb-.75,0.)*.8+max(textureLod(tColor,vUv,6.).rgb-.6,0.);
@@ -5056,13 +5070,14 @@ function resize() {
   const pw = Math.floor(w * DPR),
     ph = Math.floor(h * DPR);
   if (rt) rt.dispose();
+  // (?msaa=2, ?hdr=0 and ?mip=0 are for measuring what each part of the lens pass costs; the game uses none of them)
   rt = new THREE.WebGLRenderTarget(pw, ph, {
-    type: halfOK ? THREE.HalfFloatType : THREE.UnsignedByteType,
-    samples: 4,
+    type: halfOK && ASK.get('hdr') !== '0' ? THREE.HalfFloatType : THREE.UnsignedByteType,
+    samples: ASK.has('msaa') ? +ASK.get('msaa') : 4,
     depthTexture: new THREE.DepthTexture(pw, ph)
   });
   rt.depthTexture.type = THREE.UnsignedIntType;
-  rt.texture.generateMipmaps = true;
+  rt.texture.generateMipmaps = ASK.get('mip') !== '0';
   rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
   post.uniforms.tColor.value = rt.texture;
   post.uniforms.tDepth.value = rt.depthTexture;
@@ -6130,7 +6145,39 @@ const statEl = ASK.has('fps')
 if (statEl)
   statEl.style.cssText =
     'position:fixed;left:calc(env(safe-area-inset-left) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);padding:8px 12px;border-radius:10px;background:#f3ead8;color:#4a3b30;font:600 14px/1.45 ui-rounded,system-ui,sans-serif;box-shadow:0 2px 0 #b9a888;white-space:pre;pointer-events:none';
+/* The picture's size follows the machine. Most of a frame is the graphics chip's work per pixel (the lens pass above all:
+   measured on Oscar's M2, a million pixels fewer is two milliseconds a frame), and a laptop that runs warm, or has other
+   things to draw, slows down. Every two seconds: if more than one frame in eight came late (over 20 ms, a missed refresh
+   at 60 a second), the picture gets a fifth fewer pixels, down to 1.2 million (a phone has fewer and is never touched).
+   After 20 smooth seconds it tries a step back up; a step up that brings late frames back makes the next try wait twice as
+   long (at most two minutes). One hitch (a drawing made, a sound set up) is never enough to change anything. */
+const fit = { gaps: [], t0: 0, calm: 0, need: 10, up: -1e9 };
+function fitPixels(gap, now) {
+  // (a tab coming back after a while, and the first seconds of loading, are not the machine's pace)
+  if (!FIT || document.hidden || gap > 250 || time < 4 || mapCam) return;
+  fit.gaps.push(gap);
+  if (!fit.t0) fit.t0 = now;
+  if (now - fit.t0 < 2000) return;
+  const late = fit.gaps.filter(g => g > 20).length / fit.gaps.length,
+    px = innerWidth * innerHeight * DPR * DPR;
+  fit.gaps = [];
+  fit.t0 = now;
+  if (late > 0.12 && px > 1.25e6) {
+    if (now - fit.up < 12000) fit.need = Math.min(fit.need * 2, 60);
+    budget = Math.max(1.2e6, px * 0.8);
+    fit.calm = 0;
+    resize();
+  } else if (late < 0.02) {
+    if (budget < BUDGET && ++fit.calm >= fit.need) {
+      budget = Math.min(BUDGET, budget / 0.8);
+      fit.calm = 0;
+      fit.up = now;
+      resize();
+    }
+  } else fit.calm = 0;
+}
 function measure(now) {
+  if (stat.prev) fitPixels(now - stat.prev, now);
   if (stat.prev) stat.slow = Math.max(stat.slow, now - stat.prev);
   stat.prev = now;
   stat.n++;
@@ -6154,7 +6201,7 @@ function measure(now) {
     ).project(camera);
   stat.her = (Math.abs(top.y - feet.y) / 2) * innerHeight;
   if (statEl)
-    statEl.textContent = `${stat.fps.toFixed(0)} frames a second (slowest ${stat.worst.toFixed(0)})\nshe is ${stat.her.toFixed(0)} points tall (${shot.name}, ${set.name})\n${stat.calls} draws, ${(stat.tris / 1000).toFixed(0)}k triangles, built in ${world.ms.toFixed(0)} ms\n${innerWidth}×${innerHeight} at ×${+DPR.toFixed(2)}${SHADOWS ? '' : ', no shadows'}${DOF ? '' : ', no soft focus'}${POST ? '' : ', no lens'}${BAKE ? '' : ', nothing glued'}`;
+    statEl.textContent = `${stat.fps.toFixed(0)} frames a second (slowest ${stat.worst.toFixed(0)})\nshe is ${stat.her.toFixed(0)} points tall (${shot.name}, ${set.name})\n${stat.calls} draws, ${(stat.tris / 1000).toFixed(0)}k triangles, built in ${world.ms.toFixed(0)} ms\n${innerWidth}×${innerHeight} at ×${+DPR.toFixed(2)}${budget < BUDGET ? ' (fitted to the machine)' : ''}${SHADOWS ? '' : ', no shadows'}${DOF ? '' : ', no soft focus'}${POST ? '' : ', no lens'}${BAKE ? '' : ', nothing glued'}`;
 }
 
 /* ---------------- the loop ---------------- */
@@ -6171,6 +6218,7 @@ let last = performance.now(),
   time = 0,
   wacc = 0,
   still = false; // still: the clock of the stop motion stands (for comparing screenshots)
+const wakeBox = new THREE.Box3();
 // (the island seen from above, for __p.map; null in the game)
 let mapCam = null;
 function frame(now) {
@@ -6711,6 +6759,9 @@ function frame(now) {
     view.setFromProjectionMatrix(viewM);
     for (const s of sets) {
       s.root.visible = s.sunk !== 'down' && (s === set || view.intersectsBox(s.box3));
+      // a set far from the picture keeps the places its pieces had (its glued sheets and the hidden pieces under them
+      // were a fifth of every frame); it wakes a stretch before it comes into view, so nothing on it is ever seen out of place
+      s.root.matrixWorldAutoUpdate = s.root.visible || view.intersectsBox(wakeBox.copy(s.box3).expandByScalar(10));
       // (a sunk island's figures are hidden by their inner group, so each keeps its own `visible`: risen, a thought
       // bubble that was not showing stays hidden, instead of standing at the world's middle, the village fountain)
       if (s.sunk || s.wasSunk) {
@@ -7025,6 +7076,8 @@ window.__p = {
     return {
       set: set.name,
       sets: sets.map(q => q.name),
+      awake: sets.filter(q => q.root.matrixWorldAutoUpdate).map(q => q.name),
+      pieces: (n => (scene.traverse(() => n++), n))(0),
       load: world.ms,
       px: innerWidth * innerHeight * DPR * DPR,
       fps: stat.fps,
@@ -7033,6 +7086,7 @@ window.__p = {
       calls: stat.calls,
       tris: stat.tris,
       dpr: DPR,
+      budget,
       shadows: SHADOWS,
       dof: DOF,
       post: POST,
