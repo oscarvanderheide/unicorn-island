@@ -20,9 +20,12 @@ import { cutout } from './cut.js';
  *  from here after a reload. Filled as the islands are built */
 export const HOLDS = new Map();
 export const holdOf = kind => HOLDS.get(kind) || null;
+/** the card fields with flowers to pick, for the tests (__p.holdFlower) */
+export const FIELDS = [];
 export function cardField(S, kinds, bunch = null) {
   for (const [k, K] of Object.entries(kinds))
-    if (K.pick !== false && !HOLDS.has(k)) HOLDS.set(k, K.hold || { w: K.w, h: K.h, size: K.size, draw: (g, v) => K.draw(g, v) });
+    if (K.pick !== false && !HOLDS.has(k))
+      HOLDS.set(k, K.hold || { w: K.w, h: K.h, size: K.size, draw: (g, v) => K.draw(g, v) });
   const B = () => (typeof bunch === 'function' ? bunch() : bunch),
     cards = [],
     origin = S.at([0, 0]);
@@ -187,30 +190,36 @@ export function cardField(S, kinds, bunch = null) {
           }
         }
       };
-      if (B() && cards.some(c => c.pick))
+      const pick = c => {
+        if (c.gone) return;
+        me.show(c, false);
+        c.back = 50 + Math.random() * 30;
+        picked++;
+        if (c.onPick) c.onPick(c);
+        B().add(c.x + origin[0], c.y, c.z + origin[1], {
+          kind: c.kind,
+          v: c.v,
+          card: big => held(c.kind, c.v, big)
+        });
+      };
+      if (B() && cards.some(c => c.pick)) {
         S.tap(mesh, hit => {
           // (no hit: a finger that just missed, or the controller's ✕: the flower nearest her, if one is close)
           const c = hit ? hit.card : nearHer();
           if (!c || c.gone || S.playing()) return;
-          S.walkBeside(
-            c.x + origin[0],
-            c.z + origin[1],
-            () => {
-              if (c.gone) return;
-              me.show(c, false);
-              c.back = 50 + Math.random() * 30;
-              picked++;
-              if (c.onPick) c.onPick(c);
-              B().add(c.x + origin[0], c.y, c.z + origin[1], {
-                kind: c.kind,
-                v: c.v,
-                card: big => held(c.kind, c.v, big)
-              });
-            },
-            0.42,
-            1.0
-          );
+          S.walkBeside(c.x + origin[0], c.z + origin[1], () => pick(c), 0.42, 1.0);
         });
+        // (for tests: a flower in her hand at once, __p.holdFlower: the field nearest her, if it is in the world now)
+        const dist = c => Math.hypot(c.x + origin[0] - S.girl.x, c.z + origin[1] - S.girl.z);
+        me.nearest = () =>
+          mesh.parent ? Math.min(Infinity, ...cards.filter(c => c.pick && !c.gone).map(dist)) : Infinity;
+        me.pickOne = () => {
+          const c = cards.filter(c => c.pick && !c.gone).sort((a, b) => dist(a) - dist(b))[0];
+          if (c) pick(c);
+          return c ? c.kind : null;
+        };
+        FIELDS.push(me);
+      }
       return me;
     },
     /** a card shown or put away (picked) */

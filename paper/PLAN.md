@@ -883,6 +883,26 @@ found by a script: at least 1.6 from any figure (people, animals, figure props) 
 shots were checked by eye for walls, ponds, trees and igloos. Test: `tests/t-paper-watcher.mjs` (`SETS=...`; on the first
 island also the tree tumble). The heaps, the spots and the peek drawing are mine.
 
+### Who likes what (Oscar, 2026-12-03)
+
+"when i give flower to grandma it goes into her hair but when i give it to dog or the accordeanplayer its the same as
+before", then "yes, build it". Three layers on every gift (likes.js `TASTE`, all Claude's ideas):
+- **A favourite**: a big answer of its own, clearly more than the plain hop: hearts and a little act. `twirl` (up high,
+  turning round and round: the pig with an apple or a vegetable, squirrels with a pinecone, the rabbit, the monkey, the
+  jester, the candy children), `peck` (bobbing at crumbs: hens, chicks, ducks, swans with bread), `gobble` (three big bites
+  and a burp: the goat with a sock or a boot, the cow, sheep, alpaca, boar, gull, reindeer), `toast` (the little dragon
+  breathes a puff of fire on a flower first), `play` (the harpist, flute, guitar and herald play for her and she sits
+  down to listen), `hearts` (the rest). The accordion player tucks a flower into his cap's band and plays Happy Birthday
+  (gifts.js `keeps`, saved).
+- **A dislike**: a funny no. A head shake and "uh-uh"; green puffs waft from a sock in her hands (most people); the dog
+  sniffs a flower and sneezes. The thing never leaves her hands (each offer has a `peek`, so `give` asks before anything
+  is given), and she can try somebody else. Dislikes are few: socks for people, flowers for the dog, socks and boots
+  for the alpaca.
+- **Everything else**: the plain answer of the thing, as before.
+Most favourites are found on the same island (the castle and the rainbow island have no trees, so theirs are flowers
+and the rainbow lolly). Nothing counts who liked what. Test: `tests/t-paper-likes.mjs` (`ONLY=sock|apple|flower|bos|kasteel`,
+a real thing in her hands and a real tap; `__p.holdFlower()`, `__p.likes()`).
+
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 
 A bonus after flying: "an island where we can enter a submarine thats at a jetty in the water. when we enter we go down in

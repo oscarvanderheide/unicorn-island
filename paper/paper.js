@@ -92,6 +92,7 @@ import { openShop } from './shopui.js';
 import { openMirror } from './mirrorui.js';
 import { tick as sisterTick, attach as sisterAttach } from './sister.js';
 import { PRICES } from './props.js';
+import { likes } from './likes.js';
 import { ORIGIN, WORLDS, SPREAD } from './lands.js';
 const SETS = {
   eiland,
@@ -1002,7 +1003,9 @@ function buildSet(def) {
     water: (h, pts, open = false, wade = 0) => {
       s.floors.push({ h, pts: pts.map(W), swim: true, open, wade });
     }, // light water: a floor only for somebody with a snorkel, and she swims on it (`open`: a bathing place, anyone may swim; `wade`: shallow, she wades in it this deep instead of swimming: the gummy bear's lemonade)
-    offer: fn => {
+    offer: (fn, peek) => {
+      // (`peek`: what she holds, without giving it, or null: so that who will not have it can say no first, likes.js)
+      if (peek) fn.peek = peek;
       offers.push(fn);
       s.offers.push(fn);
     }, // something she holds that whoever she taps next may be given
@@ -2132,6 +2135,20 @@ const sfx = {
     tone(150, 0.6, 'square', 0.05, 0.55, 16);
     noise(0.35, 0.03, 500);
   },
+  // "uh-uh": no, thank you (likes.js)
+  nope() {
+    tone(380, 0.16, 'triangle', 0.07, 0.95);
+    setTimeout(() => tone(300, 0.26, 'triangle', 0.07, 0.85), 200);
+  },
+  // a sniff, sniff before a sneeze
+  sniff() {
+    [0, 160].forEach(d => setTimeout(() => noise(0.08, 0.03, 2600), d));
+  },
+  // "ah-choo!"
+  sneeze() {
+    tone(520, 0.22, 'sine', 0.05, 1.5);
+    setTimeout(() => noise(0.22, 0.08, 1800), 230);
+  },
   munch() {
     [0, 110, 220].forEach(d => setTimeout(() => noise(0.06, 0.06, 1500), d));
   },
@@ -2581,7 +2598,8 @@ function wearCoat() {
   coatShown = n;
   setCoat(n);
   for (const f of figures)
-    if (f.spec && (f.spec === FIGS.baby || f.spec === FIGS.babyWings || f.spec === EGG || f.spec.coat)) f.become(f.spec);
+    if (f.spec && (f.spec === FIGS.baby || f.spec === FIGS.babyWings || f.spec === EGG || f.spec.coat))
+      f.become(f.spec);
   paintRideBtn();
 }
 /** she can carry one girl from the moment she has hatched */
@@ -2614,13 +2632,18 @@ const hands = {
     return !!inHand && inHand.who !== who;
   }
 };
+const taste = likes({ sfx, confetti, heartGeo, starGeo, girl, hand: () => hands0() }); // who loves what she gives, and who will not have it
 const offers = []; // what she is holding that can be given: each is asked when somebody else is tapped, and says true if it was given
 /** she gives what she holds to `f`: the first thing that lets itself be given says what it was ('bloem', 'appel', 'broodje'), and `f` is told */
 function give(f) {
+  // who will not have it says no, and it stays in her hands (likes.js): nothing of it is given
+  const holds = offers.map(o => o.peek && o.peek()).find(Boolean);
+  if (holds && f !== uni && taste.refuse(f, holds)) return 'nee';
   for (const o of offers) {
     const kind = o(f);
     if (kind) {
       if (f.onGift) f.onGift(kind);
+      taste.love(f, kind);
       return kind;
     }
   }
@@ -2776,7 +2799,7 @@ function tapFallen(o) {
     0.9
   );
 }
-offers.push(who => {
+const giveFallen = who => {
   // what fell from a tree, given to whoever she taps next: fruit is eaten, anything else makes them jump
   const o = heldFall;
   if (!o) return false;
@@ -2797,7 +2820,9 @@ offers.push(who => {
     1.8
   );
   return o.kind;
-});
+};
+giveFallen.peek = () => heldFall && heldFall.kind;
+offers.push(giveFallen);
 function removeFallen(o) {
   o.f.g.visible = false;
   o.gone = true;
@@ -6339,6 +6364,7 @@ function frame(now) {
   stepSister(dt);
   stepEgg(dt);
   stepFallen(dt, tick);
+  taste.step(dt);
   stepSeaLife(dt);
   // figures: smooth positions, poses that step like stop motion
   for (const f of figures) {
@@ -6893,6 +6919,14 @@ window.__p = {
     showCoins();
     return { ...gear };
   }, // (for tests)
+  /** (for tests) a flower picked into her hand at once, from the first card field that has one */
+  async holdFlower() {
+    const { FIELDS } = await import('./cardfield.js');
+    const f = FIELDS.filter(q => q.nearest() < Infinity).sort((a, b) => a.nearest() - b.nearest())[0];
+    return f ? f.pickOne() : null;
+  },
+  /** who is answering a gift right now (likes.js), and what she holds that can be given */
+  likes: () => ({ busy: taste.state(), holds: offers.map(o => o.peek && o.peek()).find(Boolean) || null }),
   fallen: () => fallen.map(o => ({ kind: o.kind, mode: o.mode, at: [o.x, o.z], y: o.y })),
   drop(kind) {
     const t = set.trees

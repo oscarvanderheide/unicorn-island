@@ -471,20 +471,23 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
     S.hands.take(me, putDown);
     held = kind;
   };
-  S.offer(who => {
-    if (!held) return false;
-    const kind = held;
-    held = null;
-    hideHeld();
-    girl.poseName = null;
-    S.hands.free(me);
-    fed++;
-    S.coins.reward('wortel', who.x, (who.y || 0) + 1, who.z);
-    who.hopV = 2.6;
-    sfx.munch();
-    S.confetti(who.x, (who.y || 0) + 0.6, who.z, ['#f4a6c4', '#f8dde4', '#e8893a'], 8, undefined, 2);
-    return kind;
-  });
+  S.offer(
+    who => {
+      if (!held) return false;
+      const kind = held;
+      held = null;
+      hideHeld();
+      girl.poseName = null;
+      S.hands.free(me);
+      fed++;
+      S.coins.reward('wortel', who.x, (who.y || 0) + 1, who.z);
+      who.hopV = 2.6;
+      sfx.munch();
+      S.confetti(who.x, (who.y || 0) + 0.6, who.z, ['#f4a6c4', '#f8dde4', '#e8893a'], 8, undefined, 2);
+      return kind;
+    },
+    () => held || null
+  );
   function tapSpot(sp) {
     if (S.playing() || pour || !sp) return;
     if (sp.stage === 2) {

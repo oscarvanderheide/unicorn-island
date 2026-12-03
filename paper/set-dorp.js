@@ -670,6 +670,14 @@ export default {
         rot: 0.6,
         done: f => f.onTap()
       }),
+      // the accordion player tucks a flower into his cap's band and plays for her (Claude's idea)
+      keeps(S, folk.muzikant.f, 'muzikant', 'bloem', {
+        at: fr => (fr === 3 ? [66, 40] : fr === 2 ? [70, 64] : [67, 64]),
+        size: 0.3,
+        anchor: [0.5, 0.85],
+        rot: 0.55,
+        done: f => f.onTap()
+      }),
       keeps(S, live.varken.f, 'varken', 'laars', {
         at: fr => (fr === 3 ? [130, 55] : [130, 41]),
         size: 0.36,

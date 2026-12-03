@@ -314,20 +314,23 @@ export function baker(S, x, z) {
     bun.g.visible = false;
     girl.poseName = null;
   }; // (put down, it is simply gone: the baker has more)
-  S.offer(who => {
-    if (!held) return false;
-    down();
-    S.hands.free(me);
-    given++;
-    who.hopV = 2.6;
-    sfx.munch();
-    S.confetti(who.x, (who.y || 0) + 0.6, who.z, ['#e8c58f', '#d9a066', '#f6efe2'], 8, undefined, 1.6);
-    if (who === f) {
-      mode = 'laugh';
-      t = 0;
-    }
-    return 'broodje';
-  });
+  S.offer(
+    who => {
+      if (!held) return false;
+      down();
+      S.hands.free(me);
+      given++;
+      who.hopV = 2.6;
+      sfx.munch();
+      S.confetti(who.x, (who.y || 0) + 0.6, who.z, ['#e8c58f', '#d9a066', '#f6efe2'], 8, undefined, 1.6);
+      if (who === f) {
+        mode = 'laugh';
+        t = 0;
+      }
+      return 'broodje';
+    },
+    () => (held ? 'broodje' : null)
+  );
   f.onTap = () => {
     if (S.playing() || mode) return;
     S.walkThen(

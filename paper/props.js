@@ -78,20 +78,23 @@ export function bouquet(S) {
       drop(hair);
       hair = { o, g: make(o, 0.62) };
     };
-  S.offer(who => {
-    if (!hand) return false;
-    // (which flower it was, for whoever keeps it: grandma puts it in her hair, gifts.js)
-    S.shared.gave = { kind: hand.o.kind, v: hand.o.v || 0 };
-    drop(hand);
-    hand = null;
-    S.hands.free(me);
-    gifts++;
-    who.hopV = 2.8;
-    sfx.chime();
-    S.confetti(who.x, (who.y || 0) + 0.8, who.z, ['#f4a6c4', '#f8dde4', '#e98f8f', '#f2c65c'], 14, undefined, 2.4);
-    girl.poseName = null;
-    return 'bloem';
-  });
+  S.offer(
+    who => {
+      if (!hand) return false;
+      // (which flower it was, for whoever keeps it: grandma puts it in her hair, gifts.js)
+      S.shared.gave = { kind: hand.o.kind, v: hand.o.v || 0 };
+      drop(hand);
+      hand = null;
+      S.hands.free(me);
+      gifts++;
+      who.hopV = 2.8;
+      sfx.chime();
+      S.confetti(who.x, (who.y || 0) + 0.8, who.z, ['#f4a6c4', '#f8dde4', '#e98f8f', '#f2c65c'], 14, undefined, 2.4);
+      girl.poseName = null;
+      return 'bloem';
+    },
+    () => (hand ? 'bloem' : null)
+  );
   return {
     /** she picks the flower `o` ({ kind, seed, big, col }) that stood at x, y, z */
     add(x, y, z, o) {
@@ -1224,16 +1227,19 @@ export function stall(S, x, z, y) {
     apple.g.visible = false;
     girl.poseName = null;
   };
-  S.offer(who => {
-    if (!held) return false;
-    down();
-    S.hands.free(me);
-    given++;
-    who.hopV = 2.6;
-    sfx.munch();
-    S.confetti(who.x, (who.y || 0) + 0.6, who.z, ['#e98f8f', '#f6efe2', '#d9706c'], 8, undefined, 1.6);
-    return 'appel';
-  });
+  S.offer(
+    who => {
+      if (!held) return false;
+      down();
+      S.hands.free(me);
+      given++;
+      who.hopV = 2.6;
+      sfx.munch();
+      S.confetti(who.x, (who.y || 0) + 0.6, who.z, ['#e98f8f', '#f6efe2', '#d9706c'], 8, undefined, 1.6);
+      return 'appel';
+    },
+    () => (held ? 'appel' : null)
+  );
   const take = () => {
     if (S.playing() || held) {
       basket.hopV = 1.4;
