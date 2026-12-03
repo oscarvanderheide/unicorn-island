@@ -932,6 +932,22 @@ and the rainbow lolly). Nothing counts who liked what. Test: `tests/t-paper-like
 a real thing in her hands and a real tap; `__p.holdFlower()`, `__p.likes()`); `tests/t-paper-kinds.mjs` (`ONLY=<set>`, one
 of each kind with each kind of thing via `__p.likesTry`, a close-up shot of each, and nothing left over afterwards).
 
+## Rain and puddles (Oscar, 2026-12-03)
+
+"the girls love splashing in puddles in real life so a rain mode would be nice", then "do rain". The sky button goes
+day, evening, rain (a cloud with drops on it), day; the rain is saved with the game, and night ends it. In the rain (rain.js,
+all Claude's from here on): the light goes grey and soft and the colours a little cooler, four grey paper clouds are let
+down on their threads, paper drops fall in a box round her (snowflakes on the snow island; nothing on the moon, under the
+sea or indoors), with a soft hiss under the island's chord. Three puddles fill on each island at open flat spots
+(`PUDDLES`, found from the island's map by a script: on one card of path or lawn, a step from any edge, well away from
+trees, walls, doors and people, and none with a tree between it and the camera; every one looked at in a shot), with rings
+rippling where the drops land; on the candy island they are pink lemonade. She jumps in one and it splashes, bigger the
+higher she came down from (a tap hop, the trampoline, a drop from her unicorn), and a big splash makes whoever stands
+close hop; walking through, little splashes at her feet. Her unicorn and her sister splash too. The ducks hop and quack
+now and then. When it stops a paper rainbow is let down behind the islands for about half a minute, and the puddles dry
+up slowly (half a minute), so there is time to jump in them in the sun. Test: `tests/t-paper-rain.mjs`
+(`ONLY=sky|splash|look`; `look` with `SETS=` shoots every puddle); `__p.rain(on, now)`, `__p.rainStats()`.
+
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 
 A bonus after flying: "an island where we can enter a submarine thats at a jetty in the water. when we enter we go down in

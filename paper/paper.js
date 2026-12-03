@@ -94,6 +94,7 @@ import { tick as sisterTick, attach as sisterAttach } from './sister.js';
 import { PRICES } from './props.js';
 import { likes } from './likes.js';
 import { wearing } from './wear.js';
+import { rainWorld } from './rain.js';
 import { ORIGIN, WORLDS, SPREAD } from './lands.js';
 const SETS = {
   eiland,
@@ -283,6 +284,44 @@ theatre.add(stars);
     stars.add(g);
   }
 }
+
+// rain (rain.js): grey paper clouds on threads, let down while it rains, and a paper rainbow after it
+const GREY = {
+  sky: new THREE.Color('#b9c2c8'),
+  key: new THREE.Color('#cfd6dc'),
+  hemi: new THREE.Color('#aab6bf'),
+  fog: new THREE.Color('#c3c8cc')
+};
+const rainClouds = [
+  [-9, 3.4, -10.5, 3.0, 11],
+  [-2.5, 4.2, -12, 3.8, 12],
+  [4.5, 3.6, -10, 3.2, 13],
+  [11, 4.4, -12.5, 3.4, 14]
+].map(([x, y, z, w, sd]) => {
+  const c = card(cloudPts(w, sd), 0.08, paper('#aeb6be'), whiteEdge);
+  c.castShadow = false;
+  const g = hung(c, x, 26, z);
+  g.userData.y = y;
+  return g;
+});
+let rainbowT = 0,
+  rainbowK = 0;
+const rainbow = (() => {
+  const g = new THREE.Group(),
+    cols = ['#e98f8f', '#f2b56b', '#f2d36b', '#9ed9a0', '#9ec5ea', '#bba6ea'];
+  cols.forEach((col, i) => {
+    const r1 = 7.2 - i * 0.42,
+      r0 = r1 - 0.42,
+      pts = [];
+    for (let k = 0; k <= 32; k++) pts.push([Math.cos((Math.PI * k) / 32) * r1, Math.sin((Math.PI * k) / 32) * r1]);
+    for (let k = 32; k >= 0; k--) pts.push([Math.cos((Math.PI * k) / 32) * r0, Math.sin((Math.PI * k) / 32) * r0]);
+    const c = card(pts, 0.05, paper(col));
+    c.castShadow = false;
+    c.position.z = i * 0.01;
+    g.add(c);
+  });
+  return hung(g, 1.5, 26, -15.5);
+})();
 
 /* ---------------- sets: the places that exist right now ----------------
    A set is built by its file's build(S) under one group and thrown away whole. What a set tells the stage: floors (where
@@ -2075,8 +2114,8 @@ const sfx = {
     tone(520, 0.12, 'square', 0.05, 0.6);
     setTimeout(() => tone(500, 0.14, 'square', 0.05, 0.55), 150);
   },
-  splash() {
-    noise(0.35, 0.09, 900);
+  splash(v = 1) {
+    noise(0.35, 0.09 * v, 900);
   },
   rustle() {
     noise(0.4, 0.06, 2400);
@@ -2668,6 +2707,26 @@ const hands = {
     return !!inHand && inHand.who !== who;
   }
 };
+// rain, puddles and splashes (rain.js)
+const rains = rainWorld({
+  scene,
+  get girl() {
+    return girl;
+  },
+  get uni() {
+    return uni;
+  },
+  zus: () => zus,
+  figures,
+  sets: () => sets,
+  set: () => set,
+  heightAt: (x, z, f) => heightAt(x, z, f),
+  topAt: (x, z, h) => topAt(x, z, h),
+  confetti: (...a) => confetti(...a),
+  sfx,
+  audio: () => audio(),
+  circleGeo: new THREE.CircleGeometry(0.05, 8)
+});
 // gifts kept and worn on the head, one at a time (wear.js)
 const wear = wearing({
   gear,
@@ -4979,17 +5038,29 @@ const endHold = e => {
 canvas.addEventListener('pointerup', endHold);
 canvas.addEventListener('pointercancel', endHold);
 
-/* ---------------- day and evening ---------------- */
+/* ---------------- day, evening and rain ---------------- */
 let eve = 0,
-  eveTarget = 0;
+  eveTarget = 0,
+  rainTarget = 0; // (rain.js: 1 while it rains; never in the evening)
 const skyBtn = document.getElementById('sky');
-/** the button shows the sun by day and the moon at night (an svg has no `hidden` of its own: the attribute is set) */
+/** the button shows the sun by day, the moon at night and a cloud in the rain (an svg has no `hidden` of its own: the
+ *  attribute is set). Night always stops the rain */
 function skyIcon(night) {
-  document.getElementById('sun').toggleAttribute('hidden', night);
+  if (night) rainTarget = 0;
+  const wet = !night && !!rainTarget;
+  document.getElementById('sun').toggleAttribute('hidden', night || wet);
   document.getElementById('moon').toggleAttribute('hidden', !night);
+  document.getElementById('cloud').toggleAttribute('hidden', !wet);
 }
+// (Oscar, 2026-12-03: rain as the third sky; the order is Claude's: day, evening, rain, and the sun again with a rainbow)
 skyBtn.addEventListener('click', () => {
-  eveTarget = eveTarget ? 0 : 1;
+  if (eveTarget) {
+    eveTarget = 0;
+    rainTarget = 1;
+  } else if (rainTarget) {
+    rainTarget = 0;
+    rainbowT = 26;
+  } else eveTarget = 1;
   skyIcon(!!eveTarget);
   sfx.chime();
 });
@@ -5010,12 +5081,13 @@ const post = new THREE.ShaderMaterial({
     dof: { value: 8 },
     range: { value: 1 },
     seed: { value: 0 },
-    eve: { value: 0 }
+    eve: { value: 0 },
+    wet: { value: 0 }
   },
   vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`,
   defines: { TAPS: DOF ? 24 : 1 },
   fragmentShader: `
-    uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 res; uniform float near, far, focus, dof, range, seed, eve; varying vec2 vUv;
+    uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 res; uniform float near, far, focus, dof, range, seed, eve, wet; varying vec2 vUv;
     float lin(float d){ float z=d*2.-1.; return 2.*near*far/(far+near-z*(far-near)); }
     vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
     vec3 srgb(vec3 c){ c=max(c,0.); return mix(c*12.92, 1.055*pow(c,vec3(1./2.4))-.055, step(vec3(.0031308),c)); }
@@ -5042,7 +5114,9 @@ const post = new THREE.ShaderMaterial({
       // film: lifted blacks, warm highlights, a touch of teal in the shadows
       float l=dot(col,vec3(.2126,.7152,.0722));
       col=mix(col, col*vec3(.92,1.,1.04), (1.-l)*.35);
-      col=mix(vec3(l),col,1.12);
+      col=mix(vec3(l),col,1.12-.5*wet);
+      // rain (rain.js): greyer, a little cooler and darker
+      col*=mix(vec3(1.),vec3(.9,.95,1.02),wet);
       col=col*.97+.018;
       vec2 q=vUv-.5; col*=1.-dot(q,q)*(.75+eve*.4);
       vec3 o=srgb(col);
@@ -5325,6 +5399,7 @@ function writeSave() {
       look: { anna: lookOf('anna'), fenna: lookOf('fenna') },
       where: lastSpot,
       eve: eveTarget,
+      rain: rainTarget,
       t: Date.now(),
       point: testPoint
     })
@@ -5359,6 +5434,7 @@ function restoreSave(sv) {
   if (purse.seen.has('pompoen') || quest.stage === 'baby')
     for (const s of sets) if (s.toys && s.toys.braam && s.toys.braam.openGate) s.toys.braam.openGate(); // the pumpkin shrank when she poured the potion over it (not just because she has the potion: then she still pours it)
   eve = eveTarget = sv.eve ? 1 : 0;
+  rainTarget = sv.rain && !eveTarget ? 1 : 0;
   skyIcon(!!eveTarget);
   // the rainbow island is up in this save (or she was standing on it, in a save from before it could sink): up it comes at once, before she is put back
   if (shared.island) {
@@ -6608,8 +6684,10 @@ function frame(now) {
 
   // day and evening: the sun is pulled up out of view and the moon let down on its thread
   eve += (eveTarget - eve) * Math.min(1, dt * 1.6);
+  rains.step(dt, rainTarget);
   skyMat.uniforms.eve.value = eve;
   post.uniforms.eve.value = eve;
+  post.uniforms.wet.value = rains.rain;
   scene.background.copy(skyTop[0]).lerp(skyTop[1], eve);
   key.color.copy(C('#ffdcae', '#a9b8ea', eve));
   key.intensity = lerp(3.1, 1.0, eve);
@@ -6621,6 +6699,24 @@ function frame(now) {
   sun.position.y = lerp(4.6, 24, eve);
   moon.position.y = lerp(22, 4.8, eve);
   for (const s of stars.children) s.position.y = lerp(28, 3.5 + (s.id % 5) * 0.7, eve);
+  // rain: grey and soft, the sun pulled up, grey clouds let down; after it, the rainbow a while (rain.js)
+  {
+    const r = rains.rain;
+    if (r > 0.001) {
+      scene.background.lerp(GREY.sky, r * 0.7);
+      key.color.lerp(GREY.key, r * 0.6);
+      key.intensity *= 1 - 0.55 * r;
+      fill.intensity *= 1 - 0.3 * r;
+      hemi.color.lerp(GREY.hemi, r * 0.5);
+      scene.fog.color.lerp(GREY.fog, r * 0.6);
+      sun.position.y = Math.max(sun.position.y, lerp(4.6, 24, r));
+    }
+    rainClouds.forEach((c, i) => (c.position.y = lerp(26, c.userData.y, r)));
+    rainbowT = Math.max(0, rainbowT - dt);
+    const bow = rainbowT > 0 && r < 0.4 && eve < 0.3 ? 1 : 0;
+    rainbowK += (bow - rainbowK) * Math.min(1, dt * 0.7);
+    rainbow.position.y = lerp(26, -1.2, rainbowK);
+  }
   {
     const here = floorAt(girl.x, girl.z, girl);
     if (here && here.set !== set && !pinned) standOn(here.set);
@@ -7074,7 +7170,24 @@ window.__p = {
   evening(on = true) {
     eveTarget = on ? 1 : 0;
     eve = eveTarget;
+    skyIcon(!!eveTarget);
   },
+  /** (for tests) rain on or off, at once (`now`) or slowly; the puddles full at once with `now` */
+  rain(on = true, now = false) {
+    eveTarget = 0;
+    eve = now ? 0 : eve;
+    rainTarget = on ? 1 : 0;
+    skyIcon(false);
+    if (now) rains.now(on);
+    return { rain: rains.rain, wet: rains.wet, pools: rains.pools() };
+  },
+  rainStats: () => ({
+    ...rains.stats(),
+    rain: rains.rain,
+    wet: rains.wet,
+    rainbow: rainbowK,
+    icon: ['sun', 'moon', 'cloud'].find(id => !document.getElementById(id).hasAttribute('hidden'))
+  }),
   screen(name) {
     const f = figures.find(f => f.name === name);
     const v = f
