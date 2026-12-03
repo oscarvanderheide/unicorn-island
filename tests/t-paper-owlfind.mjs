@@ -1,48 +1,92 @@
-// The owl by night, as a child meets it (Oscar, 2026-12-02: "I don't know where to find the owl babies"): by day she sits on
-// the cave's right and thinks of the night; at night she waits on her ledge and calls, and after each hoot back she flies a
-// short way on. At every stop a shot from where the girl stands, so it shows whether the next branch can be seen from there.
-// Stills: tests/tmp/owlfind      SERVE=8766 node cdp.mjs tests/t-paper-owlfind.mjs
+// The owl's hide and seek by night (Oscar, 2026-12-03; paper/owlseek.js), played as a child plays it, on his phone's
+// screen: by day she thinks of the night; at night a tap on her on her ledge and she flies off; at each of her four hiding
+// places the test checks she landed out of the picture, walks the girl over, takes a shot, and taps the real screen where
+// her head shows; then her nest in the old hollow tree, and the feather.
+// Stills: tests/tmp/owlfind      SERVE=8766 node cdp.mjs tests/t-paper-owlfind.mjs      (RIDE=1: riding her unicorn)
 export default async function (t) {
-  const port = process.env.SERVE || 8765, fs = await import('node:fs'), dir = 'tests/tmp/owlfind';
+  const port = process.env.SERVE || 8765,
+    fs = await import('node:fs'),
+    dir = 'tests/tmp/owlfind',
+    W = 750,
+    H = 313;
   fs.mkdirSync(dir, { recursive: true });
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
-  const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { const v = await t.ev(expr); if (v && !(typeof v === 'string' && v.startsWith('ERR'))) return true; await t.sleep(50); } return false; };
-  const shot = async n => { const r = await t.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(`${dir}/${n}.png`, Buffer.from(r.result.data, 'base64')); };
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  const until = async (expr, secs) => {
+    for (let i = 0; i < secs * 20; i++) {
+      const v = await t.ev(expr);
+      if (v && !(typeof v === 'string' && v.startsWith('ERR'))) return true;
+      await t.sleep(50);
+    }
+    return false;
+  };
+  const shot = async n => {
+    const r = await t.send('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(`${dir}/${n}.png`, Buffer.from(r.result.data, 'base64'));
+  };
+  await t.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
   await t.go(`http://127.0.0.1:${port}/paper/?test`);
   for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
-  ok(await t.ev(`__p.storyPoint("The parrot's feather: to the witch")`), 'story point');
-  await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
-  await t.ev(`__p.gear({ wingTry: true, feathers: ['papegaai'] })`);
+  ok(await t.ev(`__p.storyPoint("The owl: in the forest")`), 'story point');
+  await t.sleep(2500);
+  for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
   await until(`!__p.playing()`, 40);
-  const owl = () => t.ev(`(() => { const f = __p.dbg.figures.find(f => f.name === 'uil'); return [f.x, f.z, f.lift]; })()`);
   const st = () => t.ev(`__p.toy('uilroep')`);
+  const screen = p => t.ev(`__p.screenOf(${p[0]}, ${p[1]}, ${p[2]})`);
+  const inside = ([x, y]) => x > 4 && x < W - 4 && y > 4 && y < H - 4;
   const w = await t.ev(`__p.places('bos')`);
-  // by day, coming up to the cave: she is on its right; a tap: she thinks of the night
-  await t.ev(`__p.placeAt(${w.grot[0]}, ${w.grot[1] + 2.4})`); await t.sleep(2500);
-  const o0 = await owl(); ok(o0[0] > w.grot[0] + 1.5, 'by day she sits on the cave’s right: ' + JSON.stringify(o0));
+  // by day: she sits on the cave's right; a tap and she thinks of the night
+  await t.ev(`__p.placeAt(${w.grot[0]}, ${w.grot[1] + 2.4})`);
+  await t.sleep(2500);
   await shot('0-day');
-  await t.ev(`__p.dbg.figures.find(f => f.name === 'uil').onTap()`); await t.sleep(1300); await shot('1-thinks');
-  ok((await st()).thinking, 'she thinks of the night');
-  await t.ev(`__p.placeAt(${w.grot[0] - 0.6}, ${w.grot[1] + 0.4})`); await t.sleep(1600); await shot('1b-thinks-close');
-  await t.ev(`__p.dbg.figures.find(f => f.name === 'uil').onTap()`); await t.sleep(1300); await shot('1c-thinks-close');
-  // night falls with her at the cave: the owl is still on her ledge, awake, and calls
-  await t.ev(`__p.placeAt(${w.grot[0]}, ${w.grot[1] + 2.4})`); await t.sleep(1000);
-  await t.ev(`__p.evening(true)`); await t.sleep(3000);
-  if (process.env.RIDE) { await t.ev(`__p.mount()`); await t.sleep(500); ok((await t.ev(`__p.ride()`)).on, 'she rides'); }
-  const o1 = await owl(); ok(Math.hypot(o1[0] - o0[0], o1[1] - o0[1]) < 0.1, 'at night she is still on her ledge: ' + JSON.stringify(o1));
-  await shot('2-night-ledge');
-  for (let i = 0; i < 10; i++) {
-    await until(`!__p.playing()`, 6);
-    const p = await owl();
-    await t.ev(`__p.walkTo(${p[0] - 0.9}, ${p[1] + 1.2})`);
-    ok(await until(`__p.toy('uilroep').flying || __p.toy('uilroep').done`, 25), 'stop ' + i + ': she hoots back, the owl flies on');
-    await t.sleep(900); await shot('3-fly' + i);
-    await until(`!__p.toy('uilroep').flying`, 8); await t.sleep(500); await shot('4-perch' + i);
-    console.log('stop', JSON.stringify(await st()), JSON.stringify(await owl()));
-    if (process.env.RIDE) { await until(`!__p.playing()`, 6); await t.sleep(200); ok((await t.ev(`__p.ride()`)).on, 'still on her unicorn after the glide'); }
-    if ((await st()).done) break;
+  await t.ev(`__p.dbg.figures.find(f => f.name === 'uil').onTap()`);
+  await t.sleep(1300);
+  await shot('1-thinks');
+  ok((await st()).thinking, 'by day she thinks of the night');
+  // night falls: she is awake on her ledge and calls
+  await t.ev(`__p.evening(true)`);
+  await t.sleep(3000);
+  if (process.env.RIDE) {
+    await t.ev(`__p.mount()`);
+    await t.sleep(500);
   }
-  ok(await until(`__p.ride().feathers.includes('uil')`, 12), 'the owl’s feather is hers'); await shot('5-feather');
+  let s = await st();
+  ok(s.lantern && s.at === 0 && s.mode === 'wait', 'at night: the lantern, and the owl waits on her ledge: ' + s.mode);
+  await shot('2-night-ledge');
+  for (let i = 0; i <= s.n; i++) {
+    s = await st();
+    // tap her where she shows on the screen
+    const p = await screen(s.head);
+    ok(inside(p), `stop ${i}: her head is in the picture at ${p.map(Math.round)}`);
+    await t.click(p[0], p[1]);
+    ok(await until(`__p.toy('uilroep').mode === 'found'`, 2), `stop ${i}: a tap on her finds her`);
+    if ((await st()).mode !== 'found') await t.ev(`__p.dbg.figures.find(f => f.name === 'uil').onTap()`);
+    await t.sleep(700);
+    await shot(`3-found${i}`);
+    ok(await until(`__p.toy('uilroep').mode === 'fly'`, 4), `stop ${i}: she flies off`);
+    await t.sleep(1200);
+    await shot(`4-fly${i}`);
+    ok(await until(`__p.toy('uilroep').mode === 'wait' || __p.toy('uilroep').mode === 'nest'`, 12), `stop ${i}: she lands`);
+    s = await st();
+    const landed = await screen(s.head);
+    console.log(`  landed at ${s.at} (${s.mode}) head on screen ${landed.map(Math.round)} cam ${JSON.stringify((await t.ev('__p.cam()')).pos.map(v => +v.toFixed(1)))}`);
+    ok(!inside(landed) || s.mode === 'nest', `stop ${i}: she lands out of the picture`);
+    if (s.mode === 'nest') break;
+    // the girl walks over to where she hides (to the camera's side of it) and looks
+    const [hx, hz] = s.spots[s.at - 1];
+    await t.ev(`__p.walkTo(${hx - 0.9}, ${hz + 1.5})`);
+    await until(`(() => { const g = __p.info(); return Math.hypot(g.x - ${hx - 0.9}, g.z - ${hz + 1.5}) < 0.4 })()`, 14);
+    await t.sleep(1500);
+    await shot(`5-hidden${i + 1}`);
+  }
+  // her nest: the girl walks to the old tree, and the feather comes
+  s = await st();
+  ok(s.mode === 'nest', 'she flew home to her nest');
+  await t.ev(`__p.walkTo(${s.nest[0] - 0.6}, ${s.nest[1] + 2.6})`);
+  await t.sleep(5000);
+  await shot('6-nest');
+  ok(await until(`__p.toy('uilroep').done`, 10), 'at the nest: done');
+  await t.sleep(1500);
+  await shot('7-feather');
+  ok(await until(`__p.ride().feathers.includes('uil')`, 12), 'the owl’s feather is hers');
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }

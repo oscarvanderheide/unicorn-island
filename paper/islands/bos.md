@@ -92,7 +92,7 @@ places and camera, the cabin and its squirrel (now in the east wood), the picnic
 | The village's bridge                       | lands at (8.2, 11.7) in a notch | place `start`; `t-paper-cross`                                                              |
 | Jetty of round logs                        | (-17.7, 10.2) in a notch        | the boat; play `boat`                                                                       |
 | The old beech, ring, signpost, four bushes | (-0.5, 0.8)                     | hide and seek; places `crossing`, `clearing`; camera `kruispunt`; story `crossing`          |
-| The cave's rock and its mouth              | (3.1, -7.9)                     | door to the egg's cave; the owl; camera `grot`; place `grot`; play `egg`; `t-paper-owlwalk` |
+| The cave's rock and its mouth              | (3.1, -7.9)                     | door to the egg's cave; the owl; camera `grot`; place `grot`; play `egg`; `t-paper-owlfind` |
 | The log cabin                              | (18.6, -5.4)                    | the workshop; place `atelier`; play `cabin`                                                 |
 | The witch's house and pot                  | (-15.6, -3.2)                   | potion, wings; place `witch`                                                                |
 | The hedgehog's nook                        | (-16.8, 2.6)                    | place `nook`; play `animals`                                                                |
@@ -102,3 +102,5 @@ places and camera, the cabin and its squirrel (now in the east wood), the picnic
 | The big oak and treehouse                  | (24.0, -1.0)                    | camera `eik`; place `oak`; play `treehouse`                                                 |
 | The harpist                                | (26.6, 5.4)                     | place `harp`; play `music`                                                                  |
 | Bluebells glade, fairy ring                | (-12.2, 5.6), (13.6, 6.3)       | flowers to pick; a butterfly                                                                |
+| The owl's hiding places                    | (12.6, -7.2) stone, (-3.6, -4.4) stump, (-19.0, 1.2) fern, (-10.4, 1.0) log | `OWL_HIDES`; hide and seek by night (`owlseek.js`); `t-paper-owlfind` |
+| The owl's nest: an old hollow tree         | (-5.4, -9.7) in a nook of pines | `NEST`; owlets; the owl's feather                                                           |

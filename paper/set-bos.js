@@ -25,7 +25,7 @@ import { pineTree } from './flowercards.js';
 import { musician, witch } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { hedgehog, owl, squirrel, butterfly, deer, boars } from './critters.js';
-import { owlHoots } from './feathers.js';
+import { owlSeek } from './owlseek.js';
 import { befriend } from './companion.js';
 import { way, ground } from './paths.js';
 import { TRAIL, mockTrail, mockArea, mockRing } from './trailmock.js';
@@ -463,6 +463,28 @@ export default {
         [0, 1, 2, 3, 4, 5, 6, 7].map(k => [x + Math.cos(k * 0.785) * w, z + Math.sin(k * 0.785) * d]).concat([[x, z]])
       )
     ];
+    // the owl's hide and seek by night (owlseek.js, Oscar 2026-12-03): four hiding places in the wood west of the cave,
+    // each a hop out of the picture from the last, and her nest in an old hollow tree in a nook of pines behind the cave
+    // (it was by the oak, out in the open near the harp: "it needs to be a more secret-like spot")
+    // (every hop goes sideways: the camera looks far to the north, so a place north of her was still in the picture. East
+    // behind the picnic, west past the cave, far west past the hedgehog's nook, back east to the west trail; only the last
+    // flight, home, goes north. Not north of the witch's house: it stood between the camera and her)
+    const OWL_HIDES = [
+        [12.6, -7.2, 'stone'],
+        [-3.6, -4.4, 'stump'],
+        [-19.0, 1.2, 'fern'],
+        [-10.4, 1.0, 'log']
+      ],
+      NEST = [-5.4, -9.7];
+    // (no pine on a hiding place or between it and the camera, and none in the nest's nook or its narrow way in from the
+    // south. Left out after the dice are thrown, like the one below her ledge, so no other pine moves)
+    // (the camera's side widens as it goes: it looks a little from the side as often as straight on)
+    const toCam = (x, z, qx, qz, far) => z > qz && z < qz + far && Math.abs(x - qx) < 0.9 + (z - qz) * 0.35;
+    const owlClear = (x, z) =>
+      OWL_HIDES.some(([qx, qz]) => Math.hypot(x - qx, z - qz) < 1.3 || toCam(x, z, qx, qz, 3.0)) ||
+      ((x - NEST[0]) / 1.8) ** 2 + ((z - NEST[1] - 0.4) / 1.5) ** 2 < 1 ||
+      ((x - NEST[0]) / 1.5) ** 2 + ((z - NEST[1] - 1.9) / 1.3) ** 2 < 1 ||
+      toCam(x, z, NEST[0], NEST[1] + 2, 5.2);
     const deepWood = cardField(S, {
       pine: {
         w: 220,
@@ -485,7 +507,7 @@ export default {
           h = 1.3 + back * 1.3 + R() * 0.7;
         // (none below the owl's ledge on the cave's right either. Left out here, after the dice are thrown, and not as a
         // clearing: one more clearing changed every throw after it and moved every pine on the island)
-        if (((x - rx - 2.3) / 1.65) ** 2 + ((z - rz - 2.6) / 2.65) ** 2 < 1) {
+        if (((x - rx - 2.3) / 1.65) ** 2 + ((z - rz - 2.6) / 2.65) ** 2 < 1 || owlClear(x, z)) {
           n++;
           continue;
         }
@@ -506,6 +528,12 @@ export default {
         n++;
       }
     deepWood.build();
+    // the nest's nook: pines close round its back and sides (some stood there already), its way in from the south open
+    for (const [x, z, h] of [
+      [-7.4, -9.7, 2.2],
+      [-5.6, -11.7, 2.4]
+    ])
+      if (!S.solids.some(q => Math.hypot(q.x - x, q.z - z) < 1.0)) S.pine(x, z, riseAt(x, z), h, PINES[2]);
     console.log('TREES', n, nDeep);
 
     // the forest's own floor (flora.js): ferns, toadstools, fallen leaves, and a few flowers to pick, no tufts. Planted, not
@@ -584,28 +612,17 @@ export default {
       eekhoorn2: squirrel(S, ax + 3.1, az - 0.2, 1.3, 'eekhoorn2', [ax + 2.6, az - 0.4, 0.1]),
       eekhoorn3: squirrel(S, SQ3[0], SQ3[1], 1.2, 'eekhoorn3', [SQ3[0] + 0.5, SQ3[1] - 0.2, 0.1])
     };
-    // her feather at night: she leads the way with hoots, branch by branch, to her nest by the big oak; the lantern finds
-    // fireflies by the beech, glowing toadstools by the orchard and a fox's eyes on the way to the oak (feathers.js)
-    const hoots = owlHoots(S, live.uil, {
-      // (from her ledge, branch by branch beside the trails, never further than she can be seen from the last: down from the
-      // cave, the beech, along the east trail, the orchard, on along it, and her nest by the oak)
-      // (low branches, about her girl's height: higher up, south of her, she was over the top of the picture)
-      way: [
-        [5.5, -3.4, 1.0],
-        [CR[0] + 1.0, CR[1] - 1.2, 1.3],
-        [5.4, -1.0, 1.0],
-        [9.2, -0.5, 1.1],
-        [ox + 0.9, oz - 0.9, 1.1],
-        [17.6, -0.4, 1.1],
-        [21.4, -0.3, 1.1],
-        [tx + 1.8, tz + 1.3, 0.95]
-      ],
+    // her feather at night: hide and seek through the wood to her nest in the old hollow tree (owlseek.js); the lantern
+    // finds fireflies, glowing toadstools and a fox's eyes on the way
+    const hoots = owlSeek(S, live.uil, {
+      hides: OWL_HIDES,
+      nest: NEST,
       sights: [
-        [CR[0] - 0.6, CR[1] + 0.9, 'vuurvliegjes'],
-        [ox - 1.0, oz + 0.8, 'paddenstoelen'],
-        [(ox + tx) / 2, (oz + tz) / 2 - 1.2, 'vos']
+        [0.4, -5.6, 'vuurvliegjes'],
+        [-12.6, 1.8, 'paddenstoelen'],
+        [-8.6, -9.3, 'vos']
       ]
-    }); // her feather for the wings comes at night, when the girl hoots back to her (feathers.js)
+    });
     befriend(S, live.hert, {
       byTap: false,
       isFriend: (
