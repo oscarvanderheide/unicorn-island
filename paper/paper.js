@@ -5868,7 +5868,7 @@ if (TESTING && SAVED && SAVED.after) {
    mirror (her look) first; when it closes she sleeps on a while, then the dream. A save chosen from the picker or the
    save book starts the page again, and that start goes straight in (sessionStorage 'eh-paper-go') */
 const opening = document.getElementById('opening'),
-  DREAM_WAIT = 7;
+  DREAM_WAIT = 4.9;
 const homeSet = () => sets.find(q => q.name === 'huis');
 function newNight() {
   setTimeout(
