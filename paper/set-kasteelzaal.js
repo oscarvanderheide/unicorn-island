@@ -1274,7 +1274,9 @@ export default {
           throneWall[1] = wz;
           throneWall[2] = feast.visible ? 0.85 : 0.95;
           king.x = wx;
-          king.z = wz + 0.16;
+          // (in front of the seat's front edge, z 0.38 on the throne: further back the seat box hid his lap and legs, Oscar: "the
+          // king ... is like inside of the chair")
+          king.z = wz + 0.42 * (feast.visible ? 0.9 : 1);
           king.floatY = king.y = (feast.visible ? 0.9 : 1) * 0.78 - 0.45;
           chair.visible = !feast.visible;
         } // (the king's seat: where his card's hips are, a quarter up from its foot)
