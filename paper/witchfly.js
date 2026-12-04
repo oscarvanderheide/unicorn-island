@@ -30,6 +30,8 @@ export function along(pts, u) {
 export function broomFor(S, f, name = 'heks-bezem') {
   const b = S.figure(name, STORY.bezem);
   b.thing = true;
+  // (it is hers: astride it, and as she gets off and props it up, it is against her drawing; the watchdog lets that be)
+  b.with = f;
   b.g.visible = false;
   let ride = null,
     leanAt = null,

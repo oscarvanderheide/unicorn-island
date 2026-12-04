@@ -603,7 +603,7 @@ needs to feel right and not rushed".
   3.5 s); she looks up after her mama; up on her hind legs kicking, a big hop, plop; a run-up of little hops, up, plop again;
   sad (head down, three falling notes, two tears, the camera slowly in, about 4 s); the girls think, a hand under each chin and a "..." cloud over each (about
   4.5 s); aha, a star; both think of the witch on her broom while her baby looks up at their clouds. About 41 s in all. (2026-12-02: about 45 s, with her wish bubble and her crying: see below.)
-- Tests: `t-paper-candylead.mjs` and `t-paper-mama.mjs` eat the strawberry to start the film.
+- Tests: `t-paper-cakeclimb.mjs` and `t-paper-mama.mjs` eat the strawberry to start the film.
 - **Paper berries** round the ledges (Oscar: "the decorations on the sides of the layers of the cake should be paper style"):
   round cards with a white cut edge facing out, a pale spot and a leaf card, no more round balls.
 - Also: held right from the lawn left of the stair's foot now takes her onto it; if she slides down while her baby waits on
@@ -686,7 +686,7 @@ scene / game with the parrot." Built that day (mamafly.js, beats `B` and `C2`):
   her broom. Her baby looks up at it, hops and neighs. Then `gear.sawMama`, and the parrot takes the oar.
 - Tests: `t-paper-mama.mjs` (the whole chain: the top, the fall, the slide, the parrot not coming, near her, the second
   film, the parrot coming; a tap on her and then elsewhere does not block it; `TAP=1` for the tap, `STAIR=1` down the stair
-  instead of the slide), `t-paper-candylead.mjs` (to the fall), `t-paper-cakestair.mjs`.
+  instead of the slide), `t-paper-cakeclimb.mjs` (up the cake to mama), `t-paper-cakestair.mjs`.
 - Seen, not changed: while she hangs in the air the camera looks out from the cake's side, so below her there is only sea
   until the cut to the lawn (a camera that also had the lawn below her made her too small).
 - Story book (paper.js): two new points after the witch's try, "The gull: on the beach" (by the lighthouse) and "The owl: in
@@ -1285,3 +1285,23 @@ and dissapearing would perhaps be better". So now somebody who does not know yet
 size, true)` in `bubble.js`) gets a cloud in which three dots come one by one and go again; she puts her hand under her chin
 and looks up, with a small closed "hmm" mouth (a sister's pose `think` in `kids.js`, the witch's drawing 13 in `story.js`),
 sways her head from side to side and hums "hmm-mm" (`sfx.hum`). Then the aha, as before.
+
+## Pacing and the climbs (Oscar, 2026-12-05)
+
+- **The witch's first meeting** (`folk.js`, `LAND`): she landed and began stirring at once ("weird and rushed"). Now, off her
+  broom, she stands a moment, laughs at the egg (a hop, arms up), holds her hand out over her cold pot for a breath, and only
+  then snaps it alight and stirs; every later beat is 3 s later (the film is about 36 s). Her broom is drawn against her
+  on purpose (`b.with`, witchfly.js). Test: `t-paper-meet.mjs`.
+- **Candy island**: the baby no longer leads her to the cake ("stop that. just make him behave as normal"): no sniffing,
+  neighing or trotting off; it follows her as everywhere. Nothing points her at the cake now; the film still comes the
+  first time she stands on its top.
+- **On the cake's top** ("the sister is there immediately in the scene. it feels too abrupt"; she was put there on a cut):
+  a few wafers up the stair her sister comes running from off the picture and up the wafers behind the baby
+  (`mamafly.js` `stepZusUp`, the stair as a rail: `hill.rail`). On the top the film starts without a cut: the girl walks to
+  her place, the baby comes round behind her to its own, her sister up the last wafers to hers; once all three stand
+  there, a breath, then mama (`stepGather`; after 9 s anyone still on the way is put there behind a cut). On the stair the
+  baby now walks to the stair's foot round the cake instead of being put on it. Test: `t-paper-cakeclimb.mjs`.
+- **Down the meadow's mountain** ("buggy jittery"): on each wall the baby was put at the foot a tier below the moment she
+  started down, fell there, and was put a step aside when she arrived. Now it walks to the wall's edge on her tier and
+  watches her climb, and once she is off the wall it bounds after her in one arc you can see (`climbwall.js`,
+  `uni.wallLeap`); her own step over the lip slides instead of jumping. Test: `t-paper-descend.mjs` (`UP=1` the way up).

@@ -1569,24 +1569,34 @@ export function witch(S, x, z, house = null) {
   S.tap(pot, () => {
     if (!S.give(f)) tap();
   });
+  // (Oscar, 2026-12-05: "she lands ... almost immediately she starts stirring her pot. that feels weird and rushed": after
+  // landing she stands a moment, is delighted to see the egg, turns to her cold pot, and only then lights it; every later
+  // beat comes LAND later)
+  const LAND = 3.0;
   const meetFrame = tick =>
-    t < 7.7
+    t < 7.8
       ? 3
-      : t < 9.3
-        ? Math.floor(tick / 2) % 2
-        : t < 10.6
+      : t < 8.5
+        ? 2
+        : t < 10.0
           ? 3
-          : t < 14.6
+          : t < 7.9 + LAND
             ? 2
-            : t < 16.9
-              ? 12
-              : t < 20.6
-                ? 13
-                : t < 22.0
-                  ? 3
-                  : t < 31.4
-                    ? 2
-                    : 3;
+            : t < 9.3 + LAND
+              ? Math.floor(tick / 2) % 2
+              : t < 10.6 + LAND
+                ? 3
+                : t < 14.6 + LAND
+                  ? 2
+                  : t < 16.9 + LAND
+                    ? 12
+                    : t < 20.6 + LAND
+                      ? 13
+                      : t < 22.0 + LAND
+                        ? 3
+                        : t < 31.4 + LAND
+                          ? 2
+                          : 3;
   f.act = tick =>
     f.setFrame(
       (mode === 'meet'
@@ -1841,37 +1851,46 @@ export function witch(S, x, z, house = null) {
         if (broom.flying() && Math.floor(t * 8) !== Math.floor((t - dt) * 8))
           S.confetti(f.x - f.face * 0.5, (f.y || 0) + 0.35, f.z, ['#c9b4ee', '#fbf7ee', '#f2c65c'], 2, S.starGeo, 0.8);
         // with a snap of her fingers the cold pot lights itself: its fire grows, it bubbles, notes rise
-        fire.scale.setScalar(t < 7.9 ? 0.05 : Math.max(0.05, Math.min(1, (t - 7.9) / 1.2)));
-        if (t >= 7.9 && t - dt < 7.9) {
+        fire.scale.setScalar(t < 7.9 + LAND ? 0.05 : Math.max(0.05, Math.min(1, (t - 7.9 - LAND) / 1.2)));
+        if (t >= 7.9 + LAND && t - dt < 7.9 + LAND) {
           sfx.click();
           meetToy.look = [wpx + 0.3, wpz + 0.7];
           meetToy.shot.span = 7.6;
           meetToy.shot.ly = 0.95;
         }
-        if (t > 7.9 && t < 9.2 && Math.floor(t * 7) !== Math.floor((t - dt) * 7))
+        if (t > 7.9 + LAND && t < 9.2 + LAND && Math.floor(t * 7) !== Math.floor((t - dt) * 7))
           S.confetti(wpx, y0 + POT_TOP, wpz, ['#c9b4ee', '#bfe9c9', '#fbf7ee'], 2, S.starGeo, 1.6);
         RISE.forEach((hz, i) => {
-          const at = 8.1 + i * 0.22;
+          const at = 8.1 + LAND + i * 0.22;
           if (t >= at && t - dt < at) sfx.note(hz);
         });
-        // glad to see the egg
-        if (t >= 9.3 && t - dt < 9.3) {
+        // down from her broom she stands a moment and looks at the girls; then she sees the egg and is delighted
+        if (t >= 8.5 && t - dt < 8.5) {
+          meetToy.look = [(f.x + girl.x) / 2, wpz + 0.7];
+          meetToy.shot.span = 8.6;
+          meetToy.shot.ly = 1.0;
           f.hopV = 2.4;
           f.face = 1;
           sfx.giggle ? sfx.giggle() : sfx.hello();
         }
+        // (then a breath with her hand out over her cold pot, frame 2, before the snap above)
+        // the pot bubbles: a small hop of glee
+        if (t >= 9.3 + LAND && t - dt < 9.3 + LAND) {
+          f.hopV = 1.4;
+          f.face = 1;
+        }
         // the camera steps back: the two girls each think of the giant pumpkin on the bridge
-        if (t >= 10.2 && t - dt < 10.2) {
+        if (t >= 10.2 + LAND && t - dt < 10.2 + LAND) {
           meetToy.look = [(f.x + SIS[0]) / 2, wpz + 0.6];
           meetToy.shot.span = 10;
           meetToy.shot.ly = 0.9;
           f.face = 1;
         }
-        if (t >= 10.8 && t - dt < 10.8) {
+        if (t >= 10.8 + LAND && t - dt < 10.8 + LAND) {
           girlPumpkin.show(6.0, girl, null, -1);
           girl.hopV = 1.2;
         }
-        if (t >= 12.0 && t - dt < 12.0) {
+        if (t >= 12.0 + LAND && t - dt < 12.0 + LAND) {
           const z = S.zus();
           if (sisterMine(S, MEET_SIS)) {
             sisPumpkin.show(4.8, z, null, 1);
@@ -1879,12 +1898,12 @@ export function witch(S, x, z, house = null) {
           }
         }
         // she looks: oh no, her pumpkin! A gasp, her hand over her mouth
-        if (t >= 14.6 && t - dt < 14.6) {
+        if (t >= 14.6 + LAND && t - dt < 14.6 + LAND) {
           f.hopV = 2.6;
           sfx.boing();
         }
         // she thinks hard: her hand under her chin, looking up, "..." in her cloud; she sways her head and hums
-        if (t >= 16.9 && t - dt < 16.9) {
+        if (t >= 16.9 + LAND && t - dt < 16.9 + LAND) {
           meetToy.look = [f.x + 0.4, f.z + 0.4];
           meetToy.shot.span = 8.4;
           meetToy.shot.ly = 1.25;
@@ -1892,7 +1911,7 @@ export function witch(S, x, z, house = null) {
           ponder.show(3.6, f, 1.72, -1);
         }
         // aha! a star pings over her hat and up she springs
-        if (t >= 20.6 && t - dt < 20.6) {
+        if (t >= 20.6 + LAND && t - dt < 20.6 + LAND) {
           ponder.hide();
           f.hopV = 3.4;
           sfx.chime();
@@ -1901,18 +1920,18 @@ export function witch(S, x, z, house = null) {
         }
         // and now she knows: her shrinking potion, and what it wants, one thing at a time, each beside who has it
         ORDER.forEach((k, i) => {
-          const at = 22.0 + i * 3.2;
+          const at = 22.0 + LAND + i * 3.2;
           if (t >= at && t - dt < at) {
             wishBub[k].show(3.0, f, 1.72, -1);
             f.face = -1;
           }
         });
-        if (t >= 31.6 && t - dt < 31.6) {
+        if (t >= 31.6 + LAND && t - dt < 31.6 + LAND) {
           f.hopV = 2;
           f.face = Math.sign(girl.x - f.x) || 1;
           sfx.chime();
         }
-        if (t >= 32.6) {
+        if (t >= 32.6 + LAND) {
           if (S.playing() === meetToy) S.stopPlay();
           meetToy.shot.ly = 0.95;
           meetToy.shot.span = 5.8;

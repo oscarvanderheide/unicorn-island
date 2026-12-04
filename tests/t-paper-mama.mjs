@@ -30,11 +30,11 @@ export default async function (t) {
   ok(await t.ev(`__p.storyPoint("Candy island, after the blast")`), 'story point');
   await t.sleep(2500);
   for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
-  await until(`__p.toy('mamavlucht').lead`, 10);
+  await t.sleep(1500); // (her baby no longer leads her to the cake: straight up)
   const top = await t.ev('__p.hillTop()');
   await t.ev(`__p.placeAt(${top[0]}, ${top[2] + 0.5})`);
   await t.sleep(1500);
-  ok(await until(`__p.toy('mamavlucht').film`, 6), 'on the top: the first film starts');
+  ok(await until(`__p.toy('mamavlucht').film`, 15), 'on the top: her sister comes up, then the first film starts');
   // the first film
   for (const a of (process.env.AT || '4,11.2,14.5,17.6,18.8,19.4,19.9,20.6,21.6,22.6,23.1,23.8,24.45,24.85,25.4,26,27.5')
     .split(',')

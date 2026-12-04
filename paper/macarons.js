@@ -18,6 +18,7 @@
 //               starts close behind her, swings wide round the bend, and comes low to the ground for the landing
 import { THREE, paper, slab, card, circlePts, whiteEdge, edgeMat } from './kit.js';
 import { along } from './witchfly.js';
+import { run as walkTo } from './sister.js';
 
 /** a geometry with a crisp edge between every two faces (folded card, not a smooth round thing) */
 const facet = geo => {
@@ -417,6 +418,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     frameDt = 1 / 60,
     keyDir = 0,
     herd = false,
+    herdIn = null,
     herdDir = 1,
     bu = 0,
     lastU = 0;
@@ -677,6 +679,9 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     top,
     mouth,
     steps: steps.map(W),
+    /** the stair as a rail (mamafly.js walks her sister and her baby up it): `at(u)` a point on it, u from 0 (the lawn at
+     *  its foot) to n - 1 (onto the top); `nearest(f)` the nearest u to a figure and how far off it is */
+    rail: { at: railAt, n: NL, nearest },
     onTop,
     TOP,
     climbing: () => auto,
@@ -705,23 +710,40 @@ export function macaronHill(S, cx, cz, y, o = {}) {
           if (!herd) {
             herd = true;
             const b = nearest(u);
-            bu = b.d < 1.2 ? b.u : Math.max(0, p.u - 1.3);
+            // (on the stair already: there; else from the stair's foot)
+            bu = b.d < 0.4 ? b.u : 0;
             lastU = p.u;
+            // (from where it was it walks onto the stair, round the cake's lowest tier, not put there: Oscar, 2026-12-05,
+            // "buggy jittery"; it was put there two steps at once, up onto a tier and down again)
+            const q0 = railAt(bu);
+            herdIn = Math.hypot(u.x - q0.x, u.z - q0.z) > 0.15 ? [q0.x, q0.z] : null;
+            u.way = null;
           }
-          if (p.u > lastU + 0.004) herdDir = 1;
-          else if (p.u < lastU - 0.004) herdDir = -1;
-          lastU = p.u;
-          const want = Math.max(0, Math.min(NL - 1, p.u - herdDir * 1.3)),
-            was = bu;
-          bu += Math.max(-dt * 2.6, Math.min(dt * 2.6, want - bu));
-          const q = railAt(bu);
-          u.busy = true;
-          u.strolling = Math.abs(bu - was) > dt * 0.2;
-          if (Math.abs(q.x - u.x) > 0.01) u.face = Math.sign(q.x - u.x);
-          u.x = q.x;
-          u.z = q.z;
+          if (herdIn) {
+            u.busy = true;
+            u.strolling = true;
+            if (walkTo(u, herdIn[0], herdIn[1], dt, 3.0) || p.u >= NL - 1.6) {
+              herdIn = null;
+              u.way = null;
+            }
+            lastU = p.u;
+          } else {
+            if (p.u > lastU + 0.004) herdDir = 1;
+            else if (p.u < lastU - 0.004) herdDir = -1;
+            lastU = p.u;
+            const want = Math.max(0, Math.min(NL - 1, p.u - herdDir * 1.3)),
+              was = bu;
+            bu += Math.max(-dt * 2.6, Math.min(dt * 2.6, want - bu));
+            const q = railAt(bu);
+            u.busy = true;
+            u.strolling = Math.abs(bu - was) > dt * 0.2;
+            if (Math.abs(q.x - u.x) > 0.01) u.face = Math.sign(q.x - u.x);
+            u.x = q.x;
+            u.z = q.z;
+          }
         } else if (herd) {
           herd = false;
+          herdIn = null;
           if (u) {
             u.busy = false;
             u.strolling = false;
