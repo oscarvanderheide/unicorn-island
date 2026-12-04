@@ -6442,7 +6442,8 @@ function swapSisters(quiet) {
   zus.become(FIGS[a]);
   redressBoth();
   showWho();
-  if (quiet === true) return true;
+  // (quiet: the caller trades their places too, so nothing moves in the picture; the watchdog is told who is who now)
+  if (quiet === true) return (watch.trade(girl, zus), true);
   girl.hopV = 2.6;
   sfx.hop();
   confetti(girl.x, girl.y + 0.8, girl.z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 14, starGeo, 2.2);

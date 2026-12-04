@@ -1402,7 +1402,9 @@ function kidFB(g, o, R, wear, eyes, back) {
 /* ---------- asleep in bed: her pillow and her blanket are part of her drawing ----------
    (Oscar: the blanket "should be more like its part of the character", and the 3D pillow swallowed her head.) She is drawn
    from the front and the card is laid on its side; 'bedL': the bed's mattress is to the drawing's left (the pillow lies
-   there, under her head), 'bedR' the other way. Her blanket goes from her chin to past her toes. */
+   there, under her head), 'bedR' the other way. Her blanket goes from her chin to past her toes. While she pulls it up
+   (getting into bed, set-huis.js) it is drawn part way: 'bedL0' no blanket yet, 'bedL1' over her legs, 'bedL2' to her
+   tummy, then 'bedL' up to her chin; the same for 'bedR'. */
 const QUILT = { anna: ['#EF9FB8', '#F8C6D6'], fenna: ['#EFCB58', '#F7E29A'] };
 function pillow(g, o, cx, d, col = '#FBF5EA') {
   const hy = o.headY,
@@ -1427,10 +1429,10 @@ function pillow(g, o, cx, d, col = '#FBF5EA') {
     [px - d * r * 0.3, hy + r * 1.1]
   ]);
 }
-function quilt(g, o, who, cx, d) {
+function quilt(g, o, who, cx, d, part = 1) {
   const [col, light] = QUILT[who] || QUILT.anna,
-    y0 = o.headY + o.head * 0.72,
     y1 = o.foot + 10,
+    y0 = y1 - (y1 - (o.headY + o.head * 0.72)) * part,
     hw = 50;
   // the edge away from the mattress is soft (a hump over her tummy and her knees), the side on the mattress straight
   const up = cx + d * hw,
@@ -1496,7 +1498,8 @@ function quilt(g, o, who, cx, d) {
 
 /** draw a sister: who 'anna' | 'fenna'; f is the walk drawing (1..WALK) when pose is 'walk' */
 export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = NONE, eyes = 'open', look } = {}) {
-  const bed = pose === 'bedL' ? 1 : pose === 'bedR' ? -1 : 0,
+  const bm = /^bed([LR])([0-2])?$/.exec(pose || ''),
+    bed = bm ? (bm[1] === 'L' ? 1 : -1) : 0,
     nap = pose === 'napL' ? 1 : pose === 'napR' ? -1 : 0;
   // asleep on the castle's floor after the feast: as in bed, on a red velvet cushion, with no blanket
   if (nap) {
@@ -1511,7 +1514,8 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
       R = rig(o, 'front', 'stand', 0);
     pillow(g, o, R.cx, bed);
     kidFB(g, o, R, wear || NONE, eyes, false);
-    quilt(g, o, who, R.cx, bed);
+    const part = bm[2] === undefined ? 1 : [0, 0.45, 0.75][+bm[2]];
+    if (part) quilt(g, o, who, R.cx, bed, part);
     return;
   }
   const o = dollOf(who, look),

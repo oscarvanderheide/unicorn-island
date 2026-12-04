@@ -39,6 +39,7 @@ export function makeWatch(on) {
   if (!on) {
     w.frame = () => {};
     w.excuse = () => {};
+    w.trade = () => {};
     return w;
   }
   const prevCam = new THREE.Vector3(),
@@ -283,6 +284,17 @@ export function makeWatch(on) {
           visibleUp(h.object) &&
           !(h.object.material && (h.object.material.opacity < 0.5 || h.object.material.visible === false))
       );
+  };
+
+  /** two figures change who is who and trade places in the same moment (the sisters, waking one in her bed: set-huis.js),
+   *  so the picture stays the same: what was seen of each goes with her to the other card, and neither has jumped */
+  w.trade = (a, b) => {
+    const pa = seen.get(a),
+      pb = seen.get(b);
+    seen.delete(a);
+    seen.delete(b);
+    if (pb) seen.set(a, pb);
+    if (pa) seen.set(b, pa);
   };
 
   /** one frame, just drawn. s: what the game is doing (paper.js frame) */

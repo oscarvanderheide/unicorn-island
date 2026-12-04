@@ -476,11 +476,12 @@ export default {
       S.wall(s * BX, -D / 2 + 0.62, 0.86, 0.5);
       // her blanket, drawn on paper and standing at the bed's front: lying flat when the bed is empty, drawn up over whoever lies here
       const [bc, bl] = quilt === 'pink' ? ['#ef9fb8', '#f8c6d6'] : ['#efcb58', '#f7e29a'];
-      // (when somebody sleeps here the blanket is part of her drawing, kids.js 'bedL' / 'bedR', and this one is put away)
+      // (when somebody sleeps here her own blanket is part of her drawing, kids.js 'bedL' / 'bedR', over this one)
       const flat = new THREE.Group();
       flat.userData.live = true;
       g.add(flat);
-      flat.add(pil);
+      pil.userData.live = true;
+      g.add(pil);
       {
         const m = blanketCard(bc, bl, s < 0, false, 1.08, 0.3);
         m.position.set(-s * 0.27, 0.44, 0.46);
@@ -489,7 +490,7 @@ export default {
         top.position.set(-s * 0.27, 0.456, 0.02);
         flat.add(top);
       } // (the front drape's top edge meets the flat top at the mattress's front)
-      beds[who] = { g, flat, x: s * BX, z: -D / 2 + 0.62, side: s, who };
+      beds[who] = { g, flat, pil, x: s * BX, z: -D / 2 + 0.62, side: s, who };
     }
     put(box(0.5, 0.46, 0.42, 'wood'), 0, 0.23, -D / 2 + 0.3);
     S.wall(0, -D / 2 + 0.3, 0.3, 0.26);
@@ -643,7 +644,8 @@ export default {
     {
       // the table: a square top of folded card on four thin legs, in the beds' wood
       put(box(0.66, 0.05, 0.5, 'wood'), TX, TH - 0.025, TZ);
-      for (const lx of [-0.27, 0.27]) for (const lz of [-0.19, 0.19]) put(box(0.05, TH - 0.05, 0.05, 'wood2'), TX + lx, (TH - 0.05) / 2, TZ + lz);
+      for (const lx of [-0.27, 0.27])
+        for (const lz of [-0.19, 0.19]) put(box(0.05, TH - 0.05, 0.05, 'wood2'), TX + lx, (TH - 0.05) / 2, TZ + lz);
       S.wall(TX, TZ, 0.36, 0.28);
     }
     const album = S.figure('fotoboek', PHOTOBOOK),
@@ -715,11 +717,76 @@ export default {
     S.floor(0, rect(-W / 2 + 0.05, -D / 2 + 0.1, W / 2 - 0.05, D / 2 - 0.02));
     S.door('voordeur', [-W / 2, D / 2 - 0.3, W / 2, D / 2 + 0.1], [0, D / 2 - 0.95], [0, 1]); // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it)
 
-    /* ---------------- a bed is a toy: she hops on and shuts her eyes; any push or a touch and she is up again ---------------- */
+    /* ---------------- a bed is a toy: she hops on and lies down under her blanket; any push or a touch and she is up again ---------------- */
     const theDream = dream(S, [0, 1.96, -D / 2 + 0.5]);
+    /* lying down and getting up (Oscar: getting into bed was "a bit abrupt", sitting one moment and asleep under the
+       blanket the next): one way between sitting on the bed (k = 0) and lying under her blanket (k = 1), for either
+       sister, both ways, so getting up is the same film backwards and a push halfway turns her round where she is.
+         0 to TIP   she turns to face us, sitting up in bed, and lays herself back until her head is on the pillow
+         TIP to 1   she pulls her blanket up, from her toes to her chin, in three steps (kids.js 'bedL0' .. 'bedL')
+       At 1 she lies exactly as her sister lies asleep (paper.js stepSister: home.beds, home.lie), so a hand-over never shows */
+    const TIP = 0.45,
+      LAYT = 1.6; // seconds from sitting to lying under the blanket
+    const ease = k => k * k * (3 - 2 * k);
+    const lay = (f, b, k) => {
+      const [bx, bz] = S.at([b.x, b.z]);
+      f.z = bz;
+      // (how high her seat is on her sitting drawing: sitting up in bed, her legs and the hem of her dress are down in
+      // the bed, under its bedspread, so she sits up in it and does not stand on it)
+      if (f.poseName === 'sit' && f.sitY > 0) f.seat = f.sitY;
+      if (k <= 0) {
+        f.x = bx - b.side * 0.25;
+        f.lift = 0.5;
+        f.lean = 0;
+        f.poseName = 'sit';
+        f.view = 'side';
+        f.face = -b.side;
+        return;
+      }
+      const e = ease(Math.min(1, k / TIP)),
+        lift0 = 0.3 - (f.seat || 0.3);
+      f.view = 'front';
+      f.x = bx - b.side * (0.25 + (LIE.feet - 0.25) * e);
+      f.lift = lift0 + (LIE.lift - lift0) * e;
+      f.lean = ((-b.side * Math.PI) / 2) * e;
+      const bed = b.side < 0 ? 'bedL' : 'bedR',
+        q = k >= 1 ? 3 : Math.floor(((k - TIP) / (1 - TIP)) * 3);
+      f.poseName = k < TIP ? null : q >= 3 ? bed : bed + q;
+    };
+    // out of bed (k from 0 to 1, half a second): sitting, she scoots to the bed's front edge, then drops down onto the floor
+    // in front of it (before, she stood up on the bedspread and glided down off it)
+    const hopOff = (f, b, k) => {
+      const [bx, bz] = S.at([b.x, b.z]);
+      f.lean = 0;
+      f.x = bx - b.side * 0.25;
+      f.view = 'side';
+      f.face = -b.side;
+      if (k < 0.5) {
+        const e = ease(k / 0.5);
+        f.poseName = 'sit';
+        f.z = bz + e * 0.5;
+        f.lift = 0.5 + Math.sin(e * Math.PI) * 0.05;
+      } else {
+        const e = ease((k - 0.5) / 0.5),
+          l0 = 0.5 - (f.seat || 0.3);
+        f.poseName = null;
+        f.z = bz + 0.5 + e * 0.28;
+        f.lift = Math.max(0, l0 * (1 - e) + Math.sin(e * Math.PI) * 0.06);
+      }
+      if (k >= 1) {
+        f.lift = 0;
+        // (out of bed she stands on the floor again: the bed's height, held while she lay there, lets go of her)
+        f.floatY = undefined;
+      }
+    };
+    // (a pose set between two stop-motion ticks shows only at the next one: drawn now, so no frame shows the old drawing)
+    const drawn = f => f.setFrame(0, f.view);
     const bedToy = b => {
       let mode = 'on',
-        t = 0;
+        t = 0,
+        k = 0,
+        want = 1,
+        shut = 0;
       const [bx, bz] = S.at([b.x, b.z]);
       let waking = -1,
         woke = false;
@@ -732,80 +799,67 @@ export default {
           // (while they dream the camera looks up a little, to the cloud)
           t += dt;
           if (mode === 'on') {
-            const k = Math.min(1, t / 0.32);
+            const k1 = Math.min(1, t / 0.32);
             girl.x = bx - b.side * 0.25;
-            girl.z = bz + (1 - k) * 0.75;
-            girl.lift = 0.5 * k + Math.sin(k * Math.PI) * 0.3;
-            girl.poseName = k > 0.5 ? 'sit' : null;
+            girl.z = bz + (1 - k1) * 0.75;
+            girl.lift = 0.5 * k1 + Math.sin(k1 * Math.PI) * 0.3;
+            girl.poseName = k1 > 0.5 ? 'sit' : null;
             girl.view = 'side';
             girl.face = -b.side;
-            if (k >= 1) {
+            if (k1 >= 1) {
               mode = 'bed';
               t = 0;
+              k = 0;
+              want = 1;
+              shut = 0;
               sfx.hop();
             }
             return;
           }
           if (mode === 'bed') {
             const dreaming = S.quest.stage === 'dream';
-            girl.asleep = dreaming || t > 1.1;
-            // morning: she opens her eyes (a few soft stars), sits up a moment, and hops out of bed
+            // morning: she opens her eyes (a few soft stars), and a moment later gets up
             if (waking >= 0) {
               waking += dt;
-              if (waking > 0.6) girl.asleep = false;
               if (waking > 0.6 && !woke) {
                 woke = true;
                 sfx.chime();
                 S.confetti(girl.x, 0.95, bz + 0.2, ['#f6efe2', '#f2c65c', '#b9a3e8'], 5, S.starGeo, 1.0, true);
               }
-              if (waking > 2.4) {
+              if (waking > 1.4) {
                 waking = -1;
-                inp = { act: true };
+                want = 0;
               }
             }
-            girl.z = bz;
-            // asleep she lies down: the doll laid along the bed, her head on the pillow (Oscar: "they sit now instead of lying down")
-            if (girl.asleep) {
-              girl.x = bx - b.side * LIE.feet;
-              girl.lift = LIE.lift;
-              girl.lean = (-b.side * Math.PI) / 2;
-              girl.poseName = b.side < 0 ? 'bedL' : 'bedR';
-              girl.view = 'front';
-            } else {
-              girl.x = bx - b.side * 0.25;
-              girl.lift = 0.5;
-              girl.lean = 0;
-              girl.poseName = 'sit';
-              girl.view = 'side';
-              girl.face = -b.side;
-            }
-            if (!dreaming && (inp.act || inp.x)) {
+            if (!dreaming && (inp.act || inp.x)) want = 0;
+            // (a moment sitting on the bed before she lies down)
+            if (want > k && t > 0.35) k = Math.min(1, k + dt / LAYT);
+            if (want < k) k = Math.max(0, k - dt / LAYT);
+            lay(girl, b, k);
+            // her eyes shut a little while after the blanket is up, and open as soon as she is getting up
+            shut = k >= 1 && want === 1 ? shut + dt : 0;
+            girl.asleep = dreaming || (shut > 0.5 && !woke);
+            if (k <= 0 && want === 0) {
               mode = 'off';
               t = 0;
               girl.asleep = false;
-              girl.lean = 0;
-              girl.x = bx - b.side * 0.25;
-              girl.view = 'side';
+              sfx.hop();
             }
             return;
           }
-          const k = Math.min(1, t / 0.3);
-          girl.z = bz + k * 0.78;
-          girl.lift = 0.5 * (1 - k) + Math.sin(k * Math.PI) * 0.25;
-          girl.poseName = null;
-          if (k >= 1) {
-            girl.lift = 0;
-            // (out of bed she stands on the floor again: the bed's height, held while she lay there, lets go of her)
-            girl.floatY = undefined;
-            S.stopPlay();
-          }
+          const k1 = Math.min(1, t / 0.5);
+          hopOff(girl, b, k1);
+          if (k1 >= 1) S.stopPlay();
         }
       };
       b.sleep = () => {
         mode = 'bed';
         t = 5;
+        k = want = 1;
+        shut = 1;
         waking = -1;
         woke = false;
+        lay(girl, b, 1);
         S.play(toy);
       };
       b.wakeUp = () => {
@@ -813,15 +867,17 @@ export default {
       }; // (asleep in it from the start: the game's first picture)
       // her sister asleep in it: a tap (on her or her bed) wakes her, and she is the one who plays now (Oscar, 2026-11-29: before, the
       // girl hopped in on top of her, "buggy as fuck"). She walks up to the bed, they swap as the button swaps them (its face changes
-      // too), and the one just woken hops out of bed; the other is the one asleep in her own bed now
+      // too), and the one just woken gets out of bed; the other is the one asleep in her own bed now
       const sisterIn = () => {
         const z = S.zus();
         return !z.out && z.kid === b.who;
       };
-      // waking her (Oscar: the swap was "too fast/much ... kinda buggy"): the two change who is who at a moment when nothing shows
-      // it: the one at the bedside becomes the one at the bedside, the sleeper the sleeper, only the button's face changes. Then it
-      // plays slowly: the sleeper opens her eyes (a few soft stars), sits up, climbs out; the one who woke her walks to her own bed
-      // and climbs in. The toy ends when both are where they belong
+      // waking her (Oscar: the swap was "too fast/much ... kinda buggy", then "buggy visually"): the two change who is who
+      // at a moment when nothing shows it: the one at the bedside becomes the one at the bedside, the sleeper the sleeper,
+      // drawn at once (before, the one at the bedside stood there for a few frames in the sleeper's drawing, blanket and
+      // all), only the button's face changes. Then it plays slowly: the sleeper opens her eyes (a few soft stars), pushes
+      // her blanket off and sits up (the lying down backwards), hops out; the one who woke her walks to her own bed (round
+      // the unicorn, not through it), climbs in and lies down the same way. The toy ends when both are where they belong
       const wake = () => {
         const g0 = { x: girl.x, z: girl.z, face: girl.face, view: girl.view };
         if (!S.swap(true)) return;
@@ -844,96 +900,94 @@ export default {
         z.face = g0.face;
         z.view = g0.view;
         z.way = null;
+        z.eyes = 'open';
+        lay(girl, b, 1);
+        girl.asleep = true;
+        girl.eyes = 'shut';
+        drawn(girl);
+        drawn(z);
+        // her way to her own bed: in front of the unicorn when it stands in the way
+        const path = [];
+        {
+          const u = S.uni;
+          if (u && !u.away && u.g.visible) {
+            const [ax, az] = [g0.x, g0.z],
+              dx = to[0] - ax,
+              dz = to[1] - az,
+              l2 = dx * dx + dz * dz || 1,
+              s1 = Math.max(0, Math.min(1, ((u.x - ax) * dx + (u.z - az) * dz) / l2));
+            if (Math.hypot(ax + dx * s1 - u.x, az + dz * s1 - u.z) < 0.6)
+              path.push([u.x, Math.max(u.z, az, to[1]) + 0.65]);
+          }
+          path.push(to);
+        }
         let w = 0,
+          k = 1,
+          zk = 0,
           zs = 'wait',
           zt = 0,
-          out = false;
-        const lie = () => {
-          girl.x = bx - b.side * LIE.feet;
-          girl.z = bz;
-          girl.lift = LIE.lift;
-          girl.lean = (-b.side * Math.PI) / 2;
-          girl.poseName = b.side < 0 ? 'bedL' : 'bedR';
-          girl.view = 'front';
-        };
-        lie();
-        girl.asleep = true;
+          off = -1;
         S.play({
           look: S.at([0, 0]),
           step(dt) {
             w += dt;
-            // the woken one: asleep a moment, eyes open, sits up, climbs down
-            if (w < 1.3) {
-              lie();
+            // the woken one: asleep a moment, eyes open, gets up (the lying down backwards), hops off the bed
+            if (off < 0) {
               if (w > 0.7 && girl.asleep) {
                 girl.asleep = false;
                 sfx.chime();
                 S.confetti(girl.x, 0.95, bz + 0.2, ['#f6efe2', '#f2c65c', '#b9a3e8'], 5, S.starGeo, 1.0, true);
               }
-            } else if (w < 2.1) {
-              girl.asleep = false;
-              girl.lean = 0;
-              girl.x = bx - b.side * 0.25;
-              girl.z = bz;
-              girl.lift = 0.5;
-              girl.poseName = 'sit';
-              girl.view = 'side';
-              girl.face = -b.side;
-              if (!out) {
-                out = true;
+              if (w > 1.2) k = Math.max(0, k - dt / LAYT);
+              lay(girl, b, k);
+              if (k <= 0 && w > 1.2) {
+                off = 0;
                 sfx.hop();
               }
-            } else if (w < 2.6) {
-              const k = (w - 2.1) / 0.5,
-                e = k * k * (3 - 2 * k);
-              girl.z = bz + e * 0.78;
-              girl.lift = 0.5 * (1 - e) + Math.sin(k * Math.PI) * 0.15;
-              girl.poseName = null;
-            } else {
-              girl.lift = 0;
-              girl.z = bz + 0.78;
-              girl.poseName = null;
-              // (she was the sister asleep in her bed, held at its height: now she stands on the floor)
-              girl.floatY = undefined;
+            } else if (off < 1) {
+              off = Math.min(1, off + dt / 0.5);
+              hopOff(girl, b, off);
             }
             // the other one: once the sleeper's eyes are open she turns and walks to her own bed, climbs in and lies down
             if (zs === 'wait') {
               if (w > 0.9) zs = 'go';
             } else if (zs === 'go') {
-              if (run(z, to[0], to[1], dt, 1.6)) {
-                zs = 'climb';
-                zt = 0;
-                z.walking = false;
+              if (run(z, path[0][0], path[0][1], dt, 1.6)) {
+                if (path.length > 1) path.shift();
+                else {
+                  zs = 'climb';
+                  zt = 0;
+                  z.walking = false;
+                }
               }
             } else if (zs === 'climb') {
               zt += dt;
-              const k = Math.min(1, zt / 0.45),
-                e = k * k * (3 - 2 * k);
+              const k1 = Math.min(1, zt / 0.45),
+                e = ease(k1);
               z.x = to[0];
               z.z = oz + (1 - e) * 0.78;
-              z.lift = 0.5 * e + Math.sin(k * Math.PI) * 0.2;
-              z.poseName = k > 0.5 ? 'sit' : null;
+              z.lift = 0.5 * e + Math.sin(k1 * Math.PI) * 0.2;
+              z.poseName = k1 > 0.5 ? 'sit' : null;
               z.view = 'side';
               z.face = -other.side;
-              if (k >= 1) {
-                zs = 'sit';
+              if (k1 >= 1) {
+                zs = 'lie';
                 zt = 0;
                 sfx.hop();
               }
-            } else if (zs === 'sit') {
+            } else if (zs === 'lie') {
               zt += dt;
-              z.lift = 0.5;
-              z.poseName = 'sit';
-              if (zt > 0.6) {
+              if (zt > 0.35) zk = Math.min(1, zk + dt / LAYT);
+              lay(z, other, zk);
+              if (zk >= 1 && zt > 0.35) {
+                // (she lies as stepSister lays her: it takes her over from here, and her eyes shut)
                 zs = 'in';
                 z.out = false;
                 z.walking = false;
                 S.confetti(ox - other.side * LIE.feet, 0.95, oz + 0.2, ['#f6efe2', '#cfeaf0'], 4, undefined, 0.7, true);
               }
             }
-            if (w > 2.7 && zs === 'in') {
-              S.stopPlay();
-            }
+            if (off >= 1 && zs === 'in') S.stopPlay();
           }
         });
       };
@@ -956,7 +1010,7 @@ export default {
         );
       };
     };
-    for (const b of Object.values(beds)) S.tap(b.g, bedToy(b));
+    for (const b of Object.values(beds)) S.tap(b.g, bedToy(b), 'bed-' + b.who);
 
     return {
       start: [0, D / 2 - 0.95],
@@ -1002,11 +1056,15 @@ export default {
           if (sleeper && beds[sleeper].wakeUp) beds[sleeper].wakeUp();
         }
         if (skyDay) skyDay.opacity = 1 - S.eve();
-        for (const [who, b] of Object.entries(beds))
-          b.flat.visible = !(
-            (S.sister() === who && !S.zus().out) ||
-            (Math.abs(girl.lean || 0) > 1 && Math.abs(girl.x - S.at([b.x, b.z])[0]) < 1.2)
-          );
+        // (the bed's own pillow gives way to the one drawn under her head once she lies flat; its bedspread stays, under
+        // the blanket she pulls up over herself: before, it went away the moment she lay down, a pop of the whole bed)
+        for (const b of Object.values(beds)) {
+          const bx = S.at([b.x, b.z])[0],
+            on = [girl, S.zus()].filter(
+              f => f.g.visible && /^bed[LR]/.test(f.poseName || '') && Math.abs(f.x - bx) < 1.2
+            );
+          b.pil.visible = !on.length;
+        }
       },
       // for the stage: where each sister lies ([x, z, which way she faces]), and the game's start: asleep, the dream, then morning
       beds: Object.fromEntries(

@@ -6,7 +6,9 @@
 //   row 3   seven hair colours
 // A tap changes her at once (in the mirror and in the world behind the sheet), the card she has gets a ring. A tap on her
 // in the mirror turns her round (front, side, back), so she can see her ponytail. Nothing costs coins, nothing is locked.
-//   closing   the round ✕, a tap beside the sheet, Escape, or ○ on the controller (paper.js readPad: .padbook, .shop-x)
+//   closing   the round green tick (Oscar: the ✕ should be "like a green checkmark or something to indicate we continue
+//             with that button": what she chose is kept, nothing is thrown away), a tap beside the sheet, Escape, or ○ on
+//             the controller (paper.js readPad: .padbook, .shop-x)
 import { cutout, drawKid, KID, SKINS, HAIRS, STYLES } from './figures.js';
 import { PAPER } from './kit.js';
 
@@ -29,8 +31,10 @@ const CSS = `
 .mir-card.padsel{transform:translateY(-4px) scale(1.06);box-shadow:0 0 0 4px #f4a6c4,0 6px 10px rgba(0,0,0,.2)}
 .mir-card.pop{animation:mirpop .35s ease-out}
 @keyframes mirpop{40%{transform:scale(1.15)}}
-.mir-x{position:absolute;top:-14px;right:-14px;width:46px;height:46px;border-radius:50%;border:0;background:#f3ead8;box-shadow:0 3px 0 #b9a888,0 6px 12px rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer}
-.mir-x svg{width:22px;height:22px}
+#mirrorbook .mir-x{position:absolute;top:-16px;right:-16px;width:54px;height:54px;border-radius:50%;border:0;background:#6cc47e;box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),0 4px 0 #3f9a55,0 7px 14px rgba(0,0,0,.25);display:grid;place-items:center;cursor:pointer;animation:mirtick 2.4s ease-in-out 1.2s infinite}
+#mirrorbook .mir-x:active{transform:translateY(3px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12),0 1px 0 #3f9a55}
+#mirrorbook .mir-x svg{width:30px;height:30px}
+@keyframes mirtick{0%,80%,100%{transform:scale(1)}88%{transform:scale(1.1)}}
 `;
 let styled = false;
 /** her own hair colour when none is chosen (Anna's is blond, Fenna's brown) */
@@ -63,9 +67,10 @@ export function openMirror(o) {
   sheet.appendChild(grid);
   const x = document.createElement('button');
   x.className = 'mir-x shop-x';
-  x.setAttribute('aria-label', 'dicht');
+  x.setAttribute('aria-label', 'klaar');
+  // (a white tick on green: done, on we go)
   x.innerHTML =
-    '<svg viewBox="0 0 22 22"><path d="M5 5l12 12M17 5 5 17" stroke="#6b5a4a" stroke-width="3.4" stroke-linecap="round"/></svg>';
+    '<svg viewBox="0 0 30 30"><path d="M7 15.5l5.5 5.5L23.5 9" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   sheet.appendChild(x);
   const who = () => o.kid(),
     sp = () => KID[who()],
