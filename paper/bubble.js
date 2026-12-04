@@ -334,39 +334,7 @@ function drawBoot(g) {
       [170, y - 6]
     ]);
 }
-/** a swirl: somebody thinking hard, not knowing yet (the witch, before her aha) */
-function drawSwirl(g) {
-  const pts = [];
-  for (let i = 0; i <= 64; i++) {
-    const a = (i / 64) * Math.PI * 5.2,
-      r = 6 + i * 1.05;
-    pts.push([100 + Math.cos(a) * r, 92 + Math.sin(a) * r * 0.86]);
-  }
-  line(g, '#bba6ea', 9, pts);
-  line(g, '#8f78c9', 3.4, pts);
-  for (const [x, y, r] of [
-    [176, 40, 9],
-    [30, 150, 7],
-    [170, 150, 6]
-  ])
-    piece(
-      g,
-      '#f2c65c',
-      P([
-        [x, y - r],
-        [x + r * 0.3, y - r * 0.3],
-        [x + r, y],
-        [x + r * 0.3, y + r * 0.3],
-        [x, y + r],
-        [x - r * 0.3, y + r * 0.3],
-        [x - r, y],
-        [x - r * 0.3, y - r * 0.3]
-      ]),
-      0.4
-    );
-}
 export const THOUGHTS = {
-  swirl: { w: 200, h: 180, draw: drawSwirl, frames: 1, size: 0.5 },
   schat: { w: 200, h: 170, draw: drawSchat, frames: 1, size: 0.5 },
   boot: { w: 200, h: 170, draw: drawBoot, frames: 1, size: 0.5 },
   maan: { w: 200, h: 180, draw: drawMaan, frames: 1, size: 0.5 },
@@ -377,23 +345,26 @@ export const THOUGHTS = {
   vleugels: { w: 220, h: 100, draw: drawVleugels, frames: 1, size: 0.4 }
 };
 
+// a pondering bubble's picture in three held poses (stop motion): upright, tipped one way, tipped the other
+const ROCK = [0, -0.2, 0.2];
 /** the card of a thought bubble with `spec`'s drawing in it (frame `frame`). The puffs go down to the left, towards the head
- *  (`flip`: down to the right, for a bubble that floats on the left of whoever thinks it) */
-export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true) {
+ *  (`flip`: down to the right, for a bubble that floats on the left of whoever thinks it). `rock`: three drawings, the
+ *  picture upright and tipped either way, for somebody turning it over in her mind (bubbleOver's `ponder`) */
+export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true, rock = false) {
   const W = 300,
     H = 260,
     cx = !puffs ? 150 : flip ? 140 : 160,
     cy = 108,
     R = 96,
-    k = Math.min(175 / spec.w, 150 / spec.h);
+    k = Math.min(175 / spec.w, 150 / spec.h) * (rock ? 0.86 : 1);
   return {
     w: W,
     h: H,
-    frames: 1,
+    frames: rock ? ROCK.length : 1,
     size,
     thing: true,
     coat: spec.coat, // (a baby in it: drawn again in each round's coat, paper.js wearCoat)
-    draw(g) {
+    draw(g, fr = 0) {
       const cloud = U(
         E(cx, cy, R * 1.12, R * 0.82),
         E(cx - 70, cy + 10, 52, 46),
@@ -427,8 +398,10 @@ export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true
         ink(g, CLOUD, E(x, y - 1, r * 0.82, r * 0.72));
       }
       g.save();
-      g.translate(cx - (spec.w * k) / 2, cy - (spec.h * k) / 2);
+      g.translate(cx, cy);
+      g.rotate(rock ? ROCK[fr] || 0 : 0);
       g.scale(k, k);
+      g.translate(-spec.w / 2, -spec.h / 2);
       spec.draw(g, frame);
       g.restore();
     }
@@ -440,12 +413,15 @@ export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true
 const TIP_X = 0.5 - 20 / 300,
   TIP_Y = 1 - 252 / 260;
 /** a bubble that shows over somebody for a while. show(secs, fig, up): over `fig`'s head, `up` above its feet (default: its
- *  height); it pops up and floats a little, and pops away when the time is over */
-export function bubbleOver(S, name, spec, frame = 0, size = 0.95) {
+ *  height); it pops up and floats a little, and pops away when the time is over.
+ *  `ponder`: she does not know yet, she is turning it over in her mind (Oscar, 2026-12-04, of the purple swirl that stood here
+ *  before: "its not clear to others at all this indicates thinking"). The picture is of what puzzles her, and while it shows
+ *  it rocks a little from side to side in the cloud, she sways her head along with it, and hums "hmm-mm" */
+export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false) {
   // one card per side, so the puffs always point back at the head (both cut now: a figure is only made while its island is built)
   const cards = {
-      1: S.figure(name, thought(spec, frame, size)),
-      '-1': S.figure(name + '-links', thought(spec, frame, size, true))
+      1: S.figure(name, thought(spec, frame, size, false, true, ponder)),
+      '-1': S.figure(name + '-links', thought(spec, frame, size, true, true, ponder))
     },
     card = s => cards[s];
   for (const c of Object.values(cards)) {
@@ -460,14 +436,23 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95) {
     over = null,
     up = 0,
     side = 1,
-    upGiven = false;
+    upGiven = false,
+    // (pondering: how long it has shown, and whose head sways; she stands up straight again when it goes)
+    pt = 0,
+    swayed = null;
+  const unsway = () => {
+    if (swayed) swayed.lean = 0;
+    swayed = null;
+  };
   return {
     get fig() {
       return b;
     },
     on: () => t > 0,
     show(secs, fig, u = null, s = 1) {
+      unsway();
       t = secs;
+      pt = 0;
       over = fig;
       upGiven = u != null;
       up = u ?? (fig.H || 1.2) * 1.05;
@@ -480,6 +465,7 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95) {
     hide() {
       t = 0;
       b.g.visible = false;
+      unsway();
     },
     /** keep it up a little longer without popping it again (shown already): for as long as she stands somewhere */
     keep(secs = 0.4) {
@@ -488,14 +474,29 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95) {
     step(dt) {
       if (t <= 0) {
         b.g.visible = false;
+        unsway();
         return;
       }
       t -= dt;
       b.g.visible = t > 0;
       if (!over) return;
+      if (ponder) {
+        // the picture held upright, tipped one way, upright, tipped the other, a pose every 0.45 s; her head goes with it
+        // (the whole card leans about her feet, a little, and eases there), and a hum now and then
+        const was = pt;
+        pt += dt;
+        const beat = Math.floor(pt / 0.45),
+          fr = [0, 1, 0, 2][beat % 4];
+        if (b.frame !== fr) b.setFrame(fr);
+        const want = fr === 1 ? 0.06 : fr === 2 ? -0.06 : 0;
+        over.lean = (over.lean || 0) + (want - (over.lean || 0)) * Math.min(1, dt * 6);
+        swayed = over;
+        if (Math.floor((pt - 0.3) / 1.8) !== Math.floor((was - 0.3) / 1.8) && pt > 0.3)
+          S.sfx.hum ? S.sfx.hum(over.kid ? 1.6 : 1) : S.sfx.note(330);
+      }
       // the last little puff ends just over the thinker's head (Oscar, 2026-11-30: the puffs must really lead to whoever
       // thinks it): the card is put so that its smallest puff, near its bottom corner, sits there, however big the card is
-      let hx = over.x,
+      let hx = over.x - Math.sin(over.lean || 0) * up,
         hy = (over.floatY ?? over.y ?? 0) + (over.lift || 0) + up;
       if (over.kid && S.head && !upGiven) {
         const p = S.head(over);

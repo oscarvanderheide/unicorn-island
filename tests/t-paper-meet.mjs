@@ -1,5 +1,5 @@
 // The first meeting with the witch (Oscar, 2026-11-30): she flies in on her broom, both girls think of the pumpkin, she
-// gasps, thinks (a swirl), has her aha, and only then thinks of her three wishes. Stills at each beat:
+// gasps, thinks (a cloud of the pumpkin, rocking), has her aha, and only then thinks of her three wishes. Stills at each beat:
 //   SERVE=8766 node cdp.mjs tests/t-paper-meet.mjs     (tests/tmp/meet/*.png)
 export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs');

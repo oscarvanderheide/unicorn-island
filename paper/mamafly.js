@@ -14,10 +14,12 @@
 //               Beats: B, below. The film ends there (gear.babyFell, saved): her girl is still up on the top and comes down
 //               herself (the slide or the stair, macarons.js) while her baby sits and waits below, looking up and calling.
 //   on the lawn coming near her baby (or a tap on her) is the second film (beats: C): she thinks of a helicopter (that flies
-//               too!); her sister has come running up; the girls think ... and think (a swirl over each) ... aha! a star; and
+//               too!); her sister has come running up; the girls think ... and think (a cloud over each, rocking as they hum: mama
+//               far off on the tower, the baby who fell) ... aha! a star; and
 //               one bubble over both of them (its puffs to each girl's head): the witch on her broom (she flies!)
 // S.gear.sawMama: both films seen (saved). Only then does the parrot take the oar (parrotoar.js).
-import { bubbleOver, bubbleOverTwo, THOUGHTS } from './bubble.js';
+import { bubbleOver, bubbleOverTwo } from './bubble.js';
+import { MAMA_TOWER, BABY_PLOP } from './folk.js';
 import { STORY } from './story.js';
 import { along } from './witchfly.js';
 import { come as sisterCome, run as sisterRun, home as sisterHome, mine as sisterMine } from './sister.js';
@@ -162,8 +164,10 @@ export function mamaFlies(S, onIsland, hill = null) {
     me = {};
   const thinkA = bubbleOver(S, 'gedachte-heksvliegt', WITCH_FLYING, 0, 1.25),
     both = bubbleOverTwo(S, 'gedachte-heksvliegt-samen', WITCH_FLYING, 0, 1.25),
-    swirlA = bubbleOver(S, 'gedachte-swirl', THOUGHTS.swirl, 0, 1.0),
-    swirlB = bubbleOver(S, 'gedachte-swirl-zus', THOUGHTS.swirl, 0, 1.0),
+    // (the girls turn it over in their minds, bubble.js: she of mama up on the castle's tower, her sister of the baby who
+    // fell; the same two pictures they show the witch later, folk.js)
+    swirlA = bubbleOver(S, 'gedachte-mama-toren', MAMA_TOWER, 0, 1.0, true),
+    swirlB = bubbleOver(S, 'gedachte-plof-zus', BABY_PLOP, 0, 1.0, true),
     heliB = bubbleOver(S, 'gedachte-helikopter', HELI, 0, 1.15);
   // the bubble's puffs end at her head, which is at the front of her drawing (side-on), not over her middle
   const headOf = {
@@ -712,11 +716,9 @@ export function mamaFlies(S, onIsland, hill = null) {
     if (t2 >= C2.sigh && t2 < C2.witch + 1.4) u.lean += (-u.face * 0.22 - u.lean) * Math.min(1, dt * 3);
     if (at(C2.sigh)) sfx.note(294);
     if (at(C2.sigh + 0.6)) sfx.note(247);
-    // the girls think ... and think (a swirl over each) ... aha!
+    // the girls think ... and think (a pondering cloud over each: mama far off, the baby who cannot fly) ... aha!
     if (at(C2.think)) swirlA.show(C2.aha - C2.think, girl, null, 1);
     if (at(C2.think + 0.9) && zus) swirlB.show(C2.aha - C2.think - 0.9, zus, null, -1);
-    if (t2 > C2.think + 0.8 && t2 < C2.aha - 0.2 && Math.floor(t2 * 1.6) !== Math.floor(was * 1.6))
-      sfx.note(330 + (Math.floor(t2 * 1.6) % 3) * 40);
     if (at(C2.aha)) {
       swirlA.hide();
       swirlB.hide();

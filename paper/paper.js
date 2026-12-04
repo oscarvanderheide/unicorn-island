@@ -2330,6 +2330,11 @@ const sfx = {
     tone(f, 1.7, 'sine', 0.07);
     tone(f * 2, 1.1, 'sine', 0.018);
   },
+  /** "hmm-mm": somebody thinking, with her mouth shut (bubble.js, a pondering cloud). `p` her pitch: 1 the witch, higher a girl */
+  hum(p = 1) {
+    voice(150 * p, 0, 0.5, 'sawtooth', 0.05, 520 * p, 0.12, 4);
+    voice(170 * p, 0.42, 0.75, 'sawtooth', 0.05, 520 * p, 0.1, 4);
+  },
   /** a whole song: { dur, stop() } (folk.js: the musicians) */
   song: (name, inst) => playSong(name, inst),
   whirr() {
