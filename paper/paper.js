@@ -97,6 +97,7 @@ import { likes } from './likes.js';
 import { wearing } from './wear.js';
 import { rainWorld } from './rain.js';
 import { makePhotos } from './camera.js';
+import { weather, weatherAuto } from './weather.js';
 import { ORIGIN, WORLDS, SPREAD } from './lands.js';
 const SETS = {
   eiland,
@@ -231,7 +232,8 @@ for (const [col, z, h, s] of hills) {
 }
 // clouds and the sun hang on threads from the top of the theatre
 const thread = new THREE.MeshStandardMaterial({ color: '#efe8dc', roughness: 1 }),
-  hungs = [];
+  hungs = [],
+  skyV = new THREE.Vector3();
 function hung(obj, x, y, z) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
@@ -303,7 +305,7 @@ const rainClouds = [
   const c = card(cloudPts(w, sd), 0.08, paper('#aeb6be'), whiteEdge);
   c.castShadow = false;
   const g = hung(c, x, 26, z);
-  g.userData.y = y;
+  Object.assign(g.userData, { y, side: x, far: -10 - z });
   return g;
 });
 let rainbowT = 0,
@@ -2801,6 +2803,24 @@ const rains = rainWorld({
   audio: () => audio(),
   circleGeo: new THREE.CircleGeometry(0.05, 8)
 });
+// showers by themselves now and then, and the little grey cloud that rains when tapped (weather.js)
+const skies = weather({
+  scene,
+  girl: () => girl,
+  camera,
+  set: () => set,
+  eve: () => eveTarget,
+  busy: () => !!(playing && playing.cinema) || flight.on,
+  raining: () => rains.rain,
+  start: () => (rainTarget = 1),
+  stop: bow => {
+    rainTarget = 0;
+    if (bow) rainbowT = 26;
+  },
+  // (not among the spots a finger that just missed looks for: those keep where they were found, and the cloud drifts)
+  tapTarget: (obj, fn) => tapTarget(obj, fn, baseTaps, []),
+  sfx
+});
 // gifts kept and worn on the head, one at a time (wear.js)
 const wear = wearing({
   gear,
@@ -5147,26 +5167,18 @@ canvas.addEventListener('pointercancel', endHold);
 /* ---------------- day, evening and rain ---------------- */
 let eve = 0,
   eveTarget = 0,
-  rainTarget = 0; // (rain.js: 1 while it rains; never in the evening)
+  rainTarget = 0; // (rain.js: 1 while it rains; never in the evening. It is not chosen: weather.js lets it rain)
 const skyBtn = document.getElementById('sky');
-/** the button shows the sun by day, the moon at night and a cloud in the rain (an svg has no `hidden` of its own: the
- *  attribute is set). Night always stops the rain */
+/** the button shows the sun by day and the moon at night (an svg has no `hidden` of its own: the attribute is set).
+ *  Night always stops the rain */
 function skyIcon(night) {
   if (night) rainTarget = 0;
-  const wet = !night && !!rainTarget;
-  document.getElementById('sun').toggleAttribute('hidden', night || wet);
+  document.getElementById('sun').toggleAttribute('hidden', night);
   document.getElementById('moon').toggleAttribute('hidden', !night);
-  document.getElementById('cloud').toggleAttribute('hidden', !wet);
 }
-// (Oscar, 2026-12-03: rain as the third sky; the order is Claude's: day, evening, rain, and the sun again with a rainbow)
+// (Oscar, 2026-12-04: rain is no longer a third sky on this button, "it serves no story purpose"; it comes by itself, weather.js)
 skyBtn.addEventListener('click', () => {
-  if (eveTarget) {
-    eveTarget = 0;
-    rainTarget = 1;
-  } else if (rainTarget) {
-    rainTarget = 0;
-    rainbowT = 26;
-  } else eveTarget = 1;
+  eveTarget = eveTarget ? 0 : 1;
   skyIcon(!!eveTarget);
   sfx.chime();
 });
@@ -5516,7 +5528,6 @@ function writeSave() {
       look: { anna: lookOf('anna'), fenna: lookOf('fenna') },
       where: lastSpot,
       eve: eveTarget,
-      rain: rainTarget,
       t: Date.now(),
       point: testPoint
     })
@@ -5551,7 +5562,7 @@ function restoreSave(sv) {
   if (purse.seen.has('pompoen') || quest.stage === 'baby')
     for (const s of sets) if (s.toys && s.toys.braam && s.toys.braam.openGate) s.toys.braam.openGate(); // the pumpkin shrank when she poured the potion over it (not just because she has the potion: then she still pours it)
   eve = eveTarget = sv.eve ? 1 : 0;
-  rainTarget = sv.rain && !eveTarget ? 1 : 0;
+  rainTarget = 0; // (a save from when rain was a sky of its own opens by day: the weather lets it rain, weather.js)
   skyIcon(!!eveTarget);
   // the rainbow island is up in this save (or she was standing on it, in a save from before it could sink): up it comes at once, before she is put back
   if (shared.island) {
@@ -6810,6 +6821,7 @@ function frame(now) {
 
   // day and evening: the sun is pulled up out of view and the moon let down on its thread
   eve += (eveTarget - eve) * Math.min(1, dt * 1.6);
+  skies.step(dt);
   rains.step(dt, rainTarget);
   skyMat.uniforms.eve.value = eve;
   post.uniforms.eve.value = eve;
@@ -6837,11 +6849,47 @@ function frame(now) {
       scene.fog.color.lerp(GREY.fog, r * 0.6);
       sun.position.y = Math.max(sun.position.y, lerp(4.6, 24, r));
     }
-    rainClouds.forEach((c, i) => (c.position.y = lerp(26, c.userData.y, r)));
+    // (they hang on their threads in front of the camera wherever she is: the theatre itself stands behind the village
+    // only. A few steps behind her, in front of the island's far trees, and at the height where they are in the
+    // picture: a phone lying down sees little sky, so the clouds come down to the top of the picture and the rainbow
+    // arches across it, behind the things round her)
     rainbowT = Math.max(0, rainbowT - dt);
     const bow = rainbowT > 0 && r < 0.4 && eve < 0.3 ? 1 : 0;
     rainbowK += (bow - rainbowK) * Math.min(1, dt * 0.7);
-    rainbow.position.y = lerp(26, -1.2, rainbowK);
+    if (r > 0.001 || rainbowK > 0.001) {
+      const fx = -Math.sin(camYaw),
+        fz = -Math.cos(camYaw),
+        D = Math.min(30, Math.max(12, Math.hypot(girl.x - camera.position.x, girl.z - camera.position.z) + 6));
+      const spot = (side, far) => [camera.position.x + fx * far - fz * side, camera.position.z + fz * far + fx * side];
+      // (the height at which a point at x, z is `sy` up the screen, -1..1)
+      const heightFor = (x, z, sy) => {
+        let lo = -40,
+          hi = 80;
+        for (let k = 0; k < 22; k++) {
+          const m = (lo + hi) / 2;
+          if (skyV.set(x, m, z).project(camera).y < sy) lo = m;
+          else hi = m;
+        }
+        return lo;
+      };
+      const hang = (o, side, far, sy, up) => {
+        const [x, z] = spot(side, far);
+        o.position.set(x - theatre.position.x, heightFor(x, z, sy) - up, z - theatre.position.z);
+        o.rotation.y = camYaw;
+      };
+      // (how far across the screen one step sideways is, there)
+      const [ax, az] = spot(0, D),
+        ay = heightFor(ax, az, 0.8),
+        across = skyV.set(ax - fz, ay, az + fx).project(camera).x - skyV.set(ax, ay, az).project(camera).x;
+      rainClouds.forEach(c => {
+        hang(c, (c.userData.side * D) / 22, D - 0.5 + c.userData.far * 0.3, 0.66 + (c.userData.y - 3.4) * 0.12, 0);
+        c.position.y += lerp(26, 0, r);
+      });
+      const k = Math.min(2, 0.62 / Math.max(0.01, 7.2 * Math.abs(across)));
+      rainbow.scale.setScalar(k);
+      hang(rainbow, 0, D, 0.93, 7.2 * k);
+      rainbow.position.y += lerp(26, 0, rainbowK);
+    } else rainbow.position.y = 26;
   }
   {
     const here = floorAt(girl.x, girl.z, girl);
@@ -7333,8 +7381,28 @@ window.__p = {
     rain: rains.rain,
     wet: rains.wet,
     rainbow: rainbowK,
-    icon: ['sun', 'moon', 'cloud'].find(id => !document.getElementById(id).hasAttribute('hidden'))
+    icon: ['sun', 'moon'].find(id => !document.getElementById(id).hasAttribute('hidden')),
+    shower: skies.shower,
+    cloud: skies.cloud
   }),
+  /** (for tests) the weather: `rain` a shower now, `cloud` the little cloud now, `tap` tap it, `clear` none;
+   *  `auto` true/false: showers and the cloud by themselves (off in a ?test page). `rain` takes the seconds it lasts;
+   *  `screen` is where the little cloud is on the screen, for a finger */
+  weather(what, on) {
+    if (what === 'auto') weatherAuto(on);
+    else if (what === 'rain') skies.rainNow(on);
+    else if (what === 'cloud') skies.cloudNow();
+    else if (what === 'tap') skies.tap();
+    else if (what === 'clear') skies.clear();
+    const v = skies.at().project(camera),
+      r = canvas.getBoundingClientRect();
+    return {
+      shower: skies.shower,
+      cloud: skies.cloud,
+      rain: rains.rain,
+      screen: [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]
+    };
+  },
   screen(name) {
     const f = figures.find(f => f.name === name);
     const v = f

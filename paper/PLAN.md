@@ -946,7 +946,19 @@ higher she came down from (a tap hop, the trampoline, a drop from her unicorn), 
 close hop; walking through, little splashes at her feet. Her unicorn and her sister splash too. The ducks hop and quack
 now and then. When it stops a paper rainbow is let down behind the islands for about half a minute, and the puddles dry
 up slowly (half a minute), so there is time to jump in them in the sun. Test: `tests/t-paper-rain.mjs`
-(`ONLY=sky|splash|look`; `look` with `SETS=` shoots every puddle); `__p.rain(on, now)`, `__p.rainStats()`.
+(`ONLY=sky|cloud|weather|splash|look`; `look` with `SETS=` shoots every puddle); `__p.rain(on, now)`, `__p.rainStats()`.
+
+Rain is weather now, not a sky (Oscar, 2026-12-04: "it serves no story purpose. its more like a nice gimmick"; the shape is
+Claude's, and he said "do 1 to 3"). The sky button is day and evening again; a save from when it rained opens by day.
+weather.js: when she comes onto an island that has puddles, by day, about one visit in six a shower starts by itself after
+15 to 45 seconds (never two visits in a row, never in the evening, a film or the air); it lasts two minutes, then the
+rainbow. About one visit in five instead, a little grey paper cloud is let down on its thread and drifts after her, over
+her head and to her left (as low as it must be to stay in the picture). A tap on it and it shivers and lets the rain go:
+the girls' own way to puddles when they want them. It goes up again after the shower, in the evening, or when she leaves
+the island. The grey clouds and the rainbow now hang in front of the camera wherever she is (the theatre stands behind the
+village only, so on the other islands they were never seen), a few steps behind her, at the height where they are in the
+picture: the rainbow arches across its top, behind the things round her. `__p.weather(what)`: `rain` (seconds), `cloud`,
+`tap`, `clear`, `auto` (off in a ?test page).
 
 ## Hide and seek all over an island (Oscar, 2026-12-03)
 

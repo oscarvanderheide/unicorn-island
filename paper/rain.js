@@ -1,5 +1,6 @@
 // Rain (Oscar, 2026-12-03: "the girls love splashing in puddles in real life so a rain mode would be nice", then "do
-// rain"). The sky button goes day -> evening -> rain -> day. In the rain (Claude's ideas from here on):
+// rain"). It is weather, not chosen (weather.js: a shower now and then, or the little cloud she taps). In the rain
+// (Claude's ideas from here on):
 //   the light goes grey and soft, grey paper clouds are let down on their threads, and paper drops fall round her
 //   (snowflakes on the snow island; nothing on the moon, nor indoors), with a soft hiss of rain under the island's chord;
 //   puddles fill at three open flat spots of each island (picked from its map: on a path or a lawn, all of it on the one

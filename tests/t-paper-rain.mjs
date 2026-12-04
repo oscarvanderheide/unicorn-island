@@ -1,7 +1,8 @@
-// Rain (rain.js): the sky button goes day -> evening -> rain -> day with a rainbow; puddles fill; she splashes in one,
+// Rain (rain.js, weather.js): the sky button is day and evening only; the little cloud rains when tapped, a shower comes by
+// itself on an island now and then, and ends with a rainbow; puddles fill; she splashes in one,
 // bigger the higher she comes down from; walking through splashes a little. A shot beside every puddle at 750 x 313 (and
 // a small copy, -s.png, for the eye), to look for things running into each other.
-//   SERVE=8766 node cdp.mjs tests/t-paper-rain.mjs        ONLY=sky|splash|look   SETS=dorp,bos (for look)
+//   SERVE=8766 node cdp.mjs tests/t-paper-rain.mjs        ONLY=sky|cloud|weather|splash|look   SETS=dorp,bos (for look)
 import { execSync } from 'child_process';
 export default async function (t) {
   const port = process.env.SERVE || 8765,
@@ -16,6 +17,7 @@ export default async function (t) {
   const st = () => t.ev('__p.rainStats()');
   const girl = `__p.dbg.figures.find(f => f.name === 'girl')`;
   if (!only || only === 'sky') {
+    // the sky button is day and evening only (weather.js lets it rain)
     await load('&set=dorp');
     await t.ev(`__p.evening(false)`);
     const icons = [];
@@ -24,21 +26,56 @@ export default async function (t) {
       await t.sleep(300);
       icons.push((await st()).icon);
     }
-    ok(icons.join() === 'moon,cloud,sun', `the button goes evening, rain, day (${icons})`);
-    await t.ev(`document.getElementById('sky').click()`);
-    await t.ev(`document.getElementById('sky').click()`);
+    ok(icons.join() === 'moon,sun,moon', `the button goes evening, day, evening (${icons})`);
+    ok((await st()).rain < 0.01, 'and it never rains from it');
+  }
+  if (!only || only === 'cloud') {
+    // the little grey cloud: let down near her, a finger on it, and a shower; it ends with a rainbow
+    await load('&set=dorp');
+    await t.ev(`__p.evening(false)`);
+    await t.ev(`__p.weather('cloud')`);
     await t.sleep(6000);
-    const s = await st();
-    ok(s.rain > 0.9 && s.wet > 0.5, `it rains and the puddles fill (${s.rain.toFixed(2)}, ${s.wet.toFixed(2)})`);
-    await t.shot('tmp-shots/rain-sky.png');
-    await t.ev(`document.getElementById('sky').click()`);
-    await t.sleep(5000);
+    let w = await t.ev(`__p.weather()`);
+    ok(w.cloud.shown && w.cloud.k > 0.9, `the little cloud hangs there (${w.cloud.k.toFixed(2)})`);
+    const [cx, cy] = w.screen;
+    ok(cx > 40 && cx < 710 && cy > 20 && cy < 200, `in the picture, above her (${cx.toFixed(0)}, ${cy.toFixed(0)})`);
+    await t.shot('tmp-shots/rain-cloud.png');
+    await t.click(cx, cy);
+    await t.sleep(6000);
+    w = await t.ev(`__p.weather()`);
+    ok(w.shower > 0 && w.rain > 0.9, `a finger on it and it rains (${w.shower.toFixed(0)} s left)`);
+    await t.shot('tmp-shots/rain-cloud-wet.png');
+    await t.ev(`__p.weather('clear')`);
+    await t.ev(`__p.weather('rain', 2)`);
+    await t.sleep(8000);
     const s2 = await st();
     ok(
-      s2.rainbow > 0.5 && s2.wet > 0.3,
-      `after it: a rainbow, the puddles still there (${s2.rainbow.toFixed(2)}, ${s2.wet.toFixed(2)})`
+      s2.rainbow > 0.5 && s2.wet > 0.1 && s2.rain < 0.1,
+      `after a shower: a rainbow, the puddles still there (${s2.rainbow.toFixed(2)}, ${s2.wet.toFixed(2)})`
     );
     await t.shot('tmp-shots/rain-rainbow.png');
+  }
+  if (!only || only === 'weather') {
+    // by itself: coming onto an island throws the dice (here loaded so it always comes up rain, then the cloud)
+    await load('&set=dorp');
+    await t.ev(`__p.evening(false)`);
+    await t.ev(`__p.weather('auto', true); window.__r = Math.random; Math.random = () => 0.01`);
+    const places = await t.ev(`__p.places('wei')`);
+    const p0 = Object.values(places)[0];
+    await t.ev(`__p.placeAt(${p0[0]}, ${p0[1]})`);
+    let w;
+    for (let i = 0; i < 30 && !((w = await t.ev(`__p.weather()`)).shower > 0); i++) await t.sleep(1000);
+    ok(w.shower > 0, 'on the meadow a shower starts by itself, after a while');
+    await t.ev(`__p.weather('clear')`);
+    const d0 = Object.values(await t.ev(`__p.places('dorp')`))[0];
+    await t.ev(`__p.placeAt(${d0[0]}, ${d0[1]})`);
+    for (let i = 0; i < 25 && !(w = await t.ev(`__p.weather()`)).cloud.on; i++) await t.sleep(1000);
+    ok(w.cloud.on && !(w.shower > 0), 'the next visit no shower (never two in a row), but the little cloud comes');
+    await t.ev(`__p.evening(true)`);
+    await t.sleep(3000);
+    w = await t.ev(`__p.weather()`);
+    ok(!w.cloud.on, 'in the evening it goes');
+    await t.ev(`Math.random = window.__r`);
   }
   if (!only || only === 'splash') {
     await load('&set=dorp');
