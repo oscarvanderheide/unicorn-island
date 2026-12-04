@@ -974,8 +974,10 @@ function buildSet(def) {
       if (d) goThrough(d);
     },
     hint: (fig, up, side, size) => houseHint(fig, up, side, size), // the fortune-teller's crystal ball (set-kat.js)
-    cut: () => {
+    // (a cut the camera makes in plain view: `why` says it is meant, and the watchdog notes it without counting it, watch.js)
+    cut: why => {
       camCut = true;
+      if (why) watch.meantCut = why;
     },
     dip: (then, secs = 0.7) => dip(then, secs), // the picture dips to dark over `secs`, `then` runs in the dark (and the camera jumps there), and it comes back over `secs`
     fadeIn: (secs = 0.8) => dip(null, secs, true), // (from dark at once: a door's swap that should come up slowly)
@@ -7197,6 +7199,7 @@ function watchLook(dt, cut) {
     canvas,
     cut,
     dark: !!through || +getComputedStyle(fadeEl).opacity > 0.85,
+    covered: screenCovered,
     map: !!mapCam,
     figures,
     sets,
@@ -7214,6 +7217,30 @@ function watchLook(dt, cut) {
     // (a solid right under someone's feet is theirs: a set put it there for them)
     ownSolid: (f, o) => Math.hypot(f.x - o.x, f.z - o.z) < 0.06
   });
+}
+/** is the middle of the picture covered by something over the game (a veil, the shop, the photo album)? Asked only when
+ *  the watchdog has found something: what nobody can see is no jump */
+function screenCovered() {
+  for (const e of document.body.querySelectorAll('body > *, body > * > *')) {
+    if (e === canvas || e.contains(canvas)) continue;
+    const r = e.getBoundingClientRect();
+    if (
+      r.left > innerWidth * 0.3 ||
+      r.right < innerWidth * 0.7 ||
+      r.top > innerHeight * 0.3 ||
+      r.bottom < innerHeight * 0.7
+    )
+      continue;
+    const cs = getComputedStyle(e);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.85) continue;
+    const bg = cs.backgroundColor;
+    if (
+      (bg && bg !== 'transparent' && !/rgba\(.*, 0\)$/.test(bg) && !/rgba\(.*, 0?\.[0-7]\d*\)$/.test(bg)) ||
+      /^(CANVAS|IMG|VIDEO)$/.test(e.tagName)
+    )
+      return true;
+  }
+  return false;
 }
 /** the name a set gives the toy that plays now */
 function toyName(toy) {

@@ -10,6 +10,7 @@
 //   ground       the camera went into the ground
 //   jump         someone on the screen moved a long way in one frame (set down somewhere instead of walking there)
 //   pop          someone on the screen appeared or vanished at once (written down, not counted: a puff of smoke may be meant)
+//   meant        a cut a scene says is meant, S.cut('why') (written down, not counted)
 //   cards        two paper figures at the same depth from the camera, side by side overlapping: they cut into each other
 //                (not a thought bubble, which reaches down to its thinker's head, nor steam or smoke (`fx`); not two that
 //                move as one; not a figure and the one its `with` names: a set says so for what belongs together standing
@@ -78,8 +79,9 @@ export function makeWatch(on) {
     havePrev = false;
   };
 
-  // write something down (or fold it into the same thing a moment ago)
+  // write something down (or fold it into the same thing a moment ago); nothing, if something covers the picture
   const note = (s, kind, who, what, extra = {}) => {
+    if (kind !== 'meant' && s.covered && s.covered()) return null;
     const key = kind + '|' + who,
       r = recent.get(key);
     if (r && clock - r.lastAt < (extra.fold ?? 1.5)) {
@@ -171,6 +173,9 @@ export function makeWatch(on) {
     return (Math.abs(v2.y - v.y) / 2) * innerHeight;
   };
   const SEEN = 18;
+  // (and not far behind her: what the picture is about is round her; penguins in the haze behind her are not)
+  let herFar = 10;
+  const near = (cam, f) => Math.hypot(f.x - cam.position.x, f.z - cam.position.z) <= Math.max(herFar * 1.6, herFar + 8);
   // where a card is on the screen, in points: left and right as u 0 and 1 of its picture (a card facing left is mirrored),
   // bottom and top
   const corner = new THREE.Vector3();
@@ -272,7 +277,8 @@ export function makeWatch(on) {
         turned = THREE.MathUtils.radToDeg(Math.acos(Math.max(-1, Math.min(1, dir.dot(prevDir))))),
         // (the camera's distance from her: a jump is measured against how far back it stands)
         far = Math.max(2, cam.position.distanceTo(v.set(s.girl.x, s.girl.y + 0.5, s.girl.z)));
-      if (s.cut) {
+      if (s.cut && w.meantCut) note(s, 'meant', 'camera', 'a cut the scene says is meant: ' + w.meantCut);
+      else if (s.cut) {
         if (moved > 0.05 * far || turned > 3)
           note(
             s,
@@ -303,16 +309,18 @@ export function makeWatch(on) {
         );
     }
     // ---- who is on the screen, and where
+    herFar = Math.hypot(s.girl.x - cam.position.x, s.girl.z - cam.position.z) || 10;
     const shown = [];
     for (const f of s.figures) {
       const vis = !!f.g && visibleUp(f.g) && (!f.pose || f.pose.visible) && (!f.mesh || f.mesh.visible) && f.H > 0.15,
         y = (f.y || 0) + (f.lift || 0),
-        on = vis && onScreen(cam, f.x, y + (f.H || 0.5) * 0.5, f.z) && tallOn(cam, f, y) >= SEEN,
+        on = vis && onScreen(cam, f.x, y + (f.H || 0.5) * 0.5, f.z) && tallOn(cam, f, y) >= SEEN && near(cam, f),
         p = seen.get(f),
         spot = [[f.x, y + f.H * 0.5, f.z]];
       if (!letOff && p && !s.cut) {
         const d = Math.hypot(f.x - p.x, y - p.y, f.z - p.z);
-        if ((on || p.on) && vis && p.vis && clock - p.since > 0.3 && d > Math.max(0.6, 10 * s.dt))
+        // (a jump: much further than it has been going, frame by frame: mama flying fast is not one, a broom set down is)
+        if ((on || p.on) && vis && p.vis && clock - p.since > 0.3 && d > 0.5 && d > 4 * (p.pace || 0) + 0.3)
           note(
             s,
             'jump',
@@ -325,7 +333,16 @@ export function makeWatch(on) {
       }
       // (how fast, to tell two that move as one: a rider and what she rides, the witch and her broom, a baby carried)
       f.watchV = p && s.dt > 0 ? [(f.x - p.x) / s.dt, (y - p.y) / s.dt, (f.z - p.z) / s.dt] : [0, 0, 0];
-      seen.set(f, { x: f.x, y, z: f.z, on, vis, since: p && p.vis === vis ? p.since : clock });
+      const step = p ? Math.hypot(f.x - p.x, y - p.y, f.z - p.z) : 0;
+      seen.set(f, {
+        x: f.x,
+        y,
+        z: f.z,
+        on,
+        vis,
+        since: p && p.vis === vis ? p.since : clock,
+        pace: p ? (p.pace || 0) * 0.7 + Math.min(step, 2) * 0.3 : 0
+      });
       if (on) shown.push(f);
     }
     if (!letOff) {
@@ -473,6 +490,7 @@ export function makeWatch(on) {
     prevCam.copy(cam.position);
     prevDir.copy(dir);
     havePrev = !letOff;
+    if (s.cut) w.meantCut = null;
     // keep this frame's picture for the next frame's "before"
     pic(s.canvas, prevPic);
     picOk = true;
