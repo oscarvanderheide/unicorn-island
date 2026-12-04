@@ -317,7 +317,7 @@ export default {
       beat = b;
       t = 0;
       film.shot = shotOf(sh);
-      S.cut();
+      S.cut('film: the rocket, a new beat');
     };
     /** where somebody stands inside, at a window: her face in the hole */
     const atWindow = (f, i) => {

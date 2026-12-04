@@ -361,7 +361,7 @@ export function mamaFlies(S, onIsland, hill = null) {
     film.shot.ly = 0.3;
     film.shot.rise = 0.14;
     S.play(film);
-    S.cut();
+    S.cut('film: the cake top, the first shot');
     const u = S.uni;
     if (u && !u.away) {
       u.busy = true;
@@ -866,7 +866,7 @@ export function mamaFlies(S, onIsland, hill = null) {
       if (was < B.back && t >= B.back) {
         mama.g.visible = false;
         stage();
-        S.cut();
+        S.cut('film: back on the cake');
       }
       if (t >= B.back && u && !u.away) {
         const at = x => was < x && t >= x,
@@ -1007,7 +1007,7 @@ export function mamaFlies(S, onIsland, hill = null) {
             film.shot.span = 6.6;
             film.shot.rise = 0.2;
             film.shot.dof = 0.2;
-            S.cut();
+            S.cut('film: down to her baby hanging in the air');
           }
           if (y > g0) {
             u.floatY = u.y = y;

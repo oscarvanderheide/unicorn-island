@@ -439,7 +439,7 @@ export default {
     };
     const shot = (o, cut) => {
       toy.shot = { fx: 1, fz: 1, fy: 0, lag: 1, dof: 0.25, range: 6, yaw: 0, min: 2, rise: 0.02, riseTall: 0.05, ...o };
-      if (cut) S.cut();
+      if (cut) S.cut('film: the moon, a new shot');
     };
     const walkShot = () => {
       // following her, never turning: the look between the moon's middle and her

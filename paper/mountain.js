@@ -225,7 +225,7 @@ export function summit(S, on, at) {
       sky.position.set(ax + dir[0] * 9.5, ay + 4.1, az + dir[1] * 9.5);
       sky.rotation.y = yaw;
       S.play(look);
-      S.cut();
+      S.cut('film: the look up at the castle from the top');
       sky.visible = true;
       place(dir);
     },
@@ -322,7 +322,7 @@ export function summit(S, on, at) {
         look.shot.span = 15;
         look.shot.rise = 0.14;
         look.look = [wx + d[0] * 3.5, wz + d[1] * 3.5];
-        S.cut();
+        S.cut('film: back to them on the top');
         place(d);
         const far = [bx, 0.6, bz];
         comet = {

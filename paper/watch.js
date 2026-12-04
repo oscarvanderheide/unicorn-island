@@ -10,7 +10,8 @@
 //   ground       the camera went into the ground
 //   jump         someone on the screen moved a long way in one frame (set down somewhere instead of walking there)
 //   pop          someone on the screen appeared or vanished at once (written down, not counted: a puff of smoke may be meant)
-//   meant        a cut a scene says is meant, S.cut('why') (written down, not counted)
+//   meant        a cut a scene says is meant, S.cut('why') (written down, not counted; but counted as a `cut` when it comes
+//                less than 2 s after the one before: a film may cut, but not in a rush)
 //   cards        two paper figures at the same depth from the camera, side by side overlapping: they cut into each other
 //                (not a thought bubble, which reaches down to its thinker's head, nor steam or smoke (`fx`); not two that
 //                move as one; not a figure and the one its `with` names: a set says so for what belongs together standing
@@ -48,7 +49,8 @@ export function makeWatch(on) {
     seen = new Map(), // figure -> { x, y, z, on (on the screen), since }
     open = new Map(), // key -> a lasting overlap being watched: { since, ev, worst, last }
     recent = new Map(); // key -> the last event of that kind and who, to fold repeats into it
-  let havePrev = false,
+  let lastCut = -9,
+    havePrev = false,
     frameNo = 0,
     clock = 0,
     hiddenProbe = null;
@@ -277,8 +279,12 @@ export function makeWatch(on) {
         turned = THREE.MathUtils.radToDeg(Math.acos(Math.max(-1, Math.min(1, dir.dot(prevDir))))),
         // (the camera's distance from her: a jump is measured against how far back it stands)
         far = Math.max(2, cam.position.distanceTo(v.set(s.girl.x, s.girl.y + 0.5, s.girl.z)));
-      if (s.cut && w.meantCut) note(s, 'meant', 'camera', 'a cut the scene says is meant: ' + w.meantCut);
-      else if (s.cut) {
+      // (a cut in a film is fine, as long as it does not feel rushed, Oscar 2026-12-04: one shot under 2 s is)
+      if (s.cut && w.meantCut) {
+        if (clock - lastCut < 2)
+          note(s, 'cut', 'camera', `rushed: a cut ${r2(clock - lastCut)} s after the one before (${w.meantCut})`);
+        else note(s, 'meant', 'camera', 'a cut the scene says is meant: ' + w.meantCut);
+      } else if (s.cut) {
         if (moved > 0.05 * far || turned > 3)
           note(
             s,
@@ -490,7 +496,10 @@ export function makeWatch(on) {
     prevCam.copy(cam.position);
     prevDir.copy(dir);
     havePrev = !letOff;
-    if (s.cut) w.meantCut = null;
+    if (s.cut) {
+      w.meantCut = null;
+      if (!letOff) lastCut = clock;
+    }
     // keep this frame's picture for the next frame's "before"
     pic(s.canvas, prevPic);
     picOk = true;

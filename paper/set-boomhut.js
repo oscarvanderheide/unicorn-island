@@ -172,7 +172,7 @@ export default {
     const done = () => {
       lt = -1;
       ring.style.opacity = 0;
-      S.cut();
+      S.cut('the telescope: her eye from it (Oscar: fine)');
       S.stopPlay();
     };
     const lookToy = {
@@ -233,7 +233,7 @@ export default {
           lt = 0;
           lastX = 0;
           S.play(lookToy);
-          S.cut();
+          S.cut('the telescope: through it to an island far off (Oscar: fine)');
           ring.style.opacity = 1;
           sfx.swish(2);
           scope.hopV = 1.2;

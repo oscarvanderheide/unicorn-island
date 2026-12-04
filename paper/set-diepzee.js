@@ -1037,7 +1037,7 @@ export default {
       toy.cinema = true;
       crew();
       S.play(toy);
-      S.cut();
+      S.cut('film: the deep sea, a new shot');
     };
     const startHere = () => {
       // (here by a test's jump or the story book: down in the sunlit band at once)
@@ -1049,7 +1049,7 @@ export default {
       toy.shot = { ...SHOT, ly: sy + 0.3 };
       crew();
       S.play(toy);
-      S.cut();
+      S.cut('film: the deep sea, a new shot');
     };
     S.floor(0, rect(-18, -1.5, 18, 1.5));
     S.door('diepzee', [-17.9, 1.4, -17.8, 1.5], [0, 0.5], [0, 1], false, begin);

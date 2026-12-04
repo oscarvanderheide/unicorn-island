@@ -566,7 +566,7 @@ export default {
       t = 0;
       if (sh) {
         film.shot = shotOf(sh);
-        S.cut();
+        S.cut('film: the submarine, a new beat');
       }
     };
     /** put f at the world's (x, y, z), y the height of its feet */
