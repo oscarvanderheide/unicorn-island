@@ -1,7 +1,7 @@
 // Why wings (Oscar, 2026-11-30: "the mama flying by and us following her to the castle where she lands on top of the tower and
-// then going back to the baby unicorn who then wants to fly is nice"). On the risen candy island her baby leads her to the cake
-// and up it; the first time she stands on its top (2026-12-01, Oscar: "when we go up the first time there should be the movie
-// with mama unicorn"):
+// then going back to the baby unicorn who then wants to fly is nice"). On the risen candy island, the first time she stands
+// on the cake's top (2026-12-01, Oscar: "when we go up the first time there should be the movie with mama unicorn"; her
+// sister has come up the stair after her, and since 2026-12-05 the baby no longer leads her there):
 //   the sky     a chime; the camera behind them, looking out towards the castle far off
 //   mama        the big unicorn comes gliding in from behind, high over their heads, wings beating, and on out over the sea;
 //               the camera goes with her all the way, and she lands on top of the castle's tower, looks back, and whinnies
@@ -164,7 +164,7 @@ const FALL_A = 1.2,
 
 /** onIsland(x, z): she stands on the candy island (the world's measure) */
 export function mamaFlies(S, onIsland, hill = null) {
-  // (hill: the macaron hill, macarons.js: her baby leads her up it, and the film plays on its top)
+  // (hill: the macaron hill, macarons.js: the film plays on its top)
   const { girl, sfx } = S,
     me = {};
   const thinkA = bubbleOver(S, 'gedachte-heksvliegt', WITCH_FLYING, 0, 1.25),
@@ -349,8 +349,9 @@ export function mamaFlies(S, onIsland, hill = null) {
     };
     if (c.ph === 'foot') {
       const p = R.nearest(f);
+      // (the baby has been on the stair behind her: on from where it is; her sister, coming from the lawn, from its foot)
       if (hill.onTop(f.x, f.z)) c.ph = 'spot';
-      else if (p.d < 0.15) {
+      else if (p.d < (isUni ? 0.75 : 0.15)) {
         c.ph = 'rail';
         c.u = p.u;
       } else {
@@ -361,12 +362,14 @@ export function mamaFlies(S, onIsland, hill = null) {
       }
     }
     if (c.ph === 'rail') {
-      const want = Math.min(capU, R.n - 1);
-      if (c.u < want - 0.02) {
+      // (up to `capU`; and back down when that drops: the girl turned round on the stair, her sister makes way)
+      const want = Math.max(0, Math.min(capU, R.n - 1));
+      if (Math.abs(c.u - want) > 0.02) {
         const a = R.at(Math.floor(c.u)),
           b = R.at(Math.floor(c.u) + 1),
-          seg = Math.hypot(b.x - a.x, b.z - a.z) || 0.5;
-        c.u = Math.min(want, c.u + (dt * v) / seg);
+          seg = Math.hypot(b.x - a.x, b.z - a.z) || 0.5,
+          du = (dt * v) / seg;
+        c.u = c.u < want ? Math.min(want, c.u + du) : Math.max(want, c.u - du);
         const q = R.at(c.u);
         if (Math.abs(q.x - f.x) > 0.005) f.face = Math.sign(q.x - f.x);
         f.x = q.x;
