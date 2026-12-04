@@ -1000,7 +1000,9 @@ export function sunbather(S, x, z) {
   f.x = wx;
   f.z = wz;
   f.face = -1;
-  S.solid({ x, z, r: 0.55 });
+  // (she lies the long way, her card two wide: one round solid in her middle let the unicorn trot over her head and feet,
+  // so three along her length)
+  for (const dx of [-0.6, 0, 0.6]) S.solid({ x: x + dx, z, r: 0.42 });
   let mode = null,
     t = 0,
     peeks = 0,

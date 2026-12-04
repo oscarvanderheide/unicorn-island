@@ -329,6 +329,7 @@ export default {
     king.face = -1;
     let kingHow = null,
       kingT = 0,
+      throneAt = null,
       kingTaps = 0,
       kingFrame = 0;
     king.act = () => king.setFrame(kingFrame);
@@ -583,7 +584,7 @@ export default {
     heartM.userData.live = true;
     root.add(heartM);
     const near = q => {
-      const [hx, hz] = q.home,
+      const [hx, hz] = q.base || q.home,
         s = hx > 0 ? -1 : 1;
       return S.at([hx + s * 0.95, hz + 0.45]);
     };
@@ -639,15 +640,43 @@ export default {
           );
       };
     const stepFolk = (dt, time) => {
+      const [ox0, oz0] = S.at([0, 0]);
       for (const q of folk) {
         const f = q.f;
-        if (dancing || unfolding >= 0) {
+        if (dancing) {
+          // (the dance puts them where they dance; from there they walk back after)
           q.how = null;
+          q.base = [f.x - ox0, f.z - oz0];
+          continue;
+        }
+        // where they stand: their own spot by day, their spot of the party at the feast; they walk there, hopping a little
+        // (the continuity watchdog: no jumping across the hall in plain view)
+        {
+          const to = feast.visible ? FOLK_PARTY[q.n] || q.home : q.home;
+          if (!q.base) q.base = [...to];
+          const d = Math.hypot(to[0] - q.base[0], to[1] - q.base[1]);
+          if (d > 0.01) {
+            const k = Math.min(1, (dt * 1.3) / d);
+            q.base[0] += (to[0] - q.base[0]) * k;
+            q.base[1] += (to[1] - q.base[1]) * k;
+            if (Math.abs(to[0] - q.base[0]) > 0.05) f.face = Math.sign(to[0] - q.base[0]);
+            q.hop = (q.hop || 0) + dt;
+            if (q.hop > 0.36) {
+              q.hop = 0;
+              f.hopV = 1.1;
+            }
+            if (k >= 1) f.face = q.face;
+          }
+        }
+        if (unfolding >= 0) {
+          q.how = null;
+          [f.x, f.z] = S.at(q.base);
           continue;
         }
         if (!q.how) {
           q.frame = 0;
           f.lean *= Math.exp(-dt * 6);
+          [f.x, f.z] = S.at(q.base);
           continue;
         }
         q.t += dt;
@@ -759,7 +788,7 @@ export default {
           }
         }
         if (!q.how) q.frame = 0;
-        const [x, z] = S.at([q.home[0] + q.dx, q.home[1]]);
+        const [x, z] = S.at([q.base[0] + q.dx, q.base[1]]);
         f.x = x;
         f.z = z;
       }
@@ -1506,18 +1535,29 @@ export default {
         for (const w of tableWalls) w[2] = feast.visible && table.scale.y > 0.5 ? 1.35 : 0;
         // the throne: in the back right by day, at the head of the hall at the feast; the king on its seat; her chair only by day
         {
-          const [bx, bz] = feast.visible ? FEAST_AT : [TX, TZ0],
+          const [tx, tz] = feast.visible ? FEAST_AT : [TX, TZ0],
+            ts = feast.visible ? 0.9 : 1;
+          // (it slides there, the king on it, as the feast unfolds: no jump in plain view; it is simply there when she comes in)
+          if (!throneAt || S.where() !== 'kasteelzaal') throneAt = [tx, tz, ts];
+          else {
+            const d = Math.hypot(tx - throneAt[0], tz - throneAt[1]),
+              k = d > 0 ? Math.min(1, (dt * 1.6) / d) : 1;
+            throneAt[0] += (tx - throneAt[0]) * k;
+            throneAt[1] += (tz - throneAt[1]) * k;
+            throneAt[2] += (ts - throneAt[2]) * Math.min(1, dt * 2);
+          }
+          const [bx, bz, bs] = throneAt,
             [wx, wz] = S.at([bx, bz]);
           throne.position.set(bx, 0, bz);
-          throne.scale.setScalar(feast.visible ? 0.9 : 1);
+          throne.scale.setScalar(bs);
           throneWall[0] = wx;
           throneWall[1] = wz;
           throneWall[2] = feast.visible ? 0.85 : 0.95;
           king.x = wx;
           // (in front of the seat's front edge, z 0.38 on the throne: further back the seat box hid his lap and legs, Oscar: "the
           // king ... is like inside of the chair")
-          king.z = wz + 0.42 * (feast.visible ? 0.9 : 1);
-          king.floatY = king.y = (feast.visible ? 0.9 : 1) * 0.78 - 0.45;
+          king.z = wz + 0.42 * bs;
+          king.floatY = king.y = bs * 0.78 - 0.45;
           chair.visible = !feast.visible;
         } // (the king's seat: where his card's hips are, a quarter up from its foot)
         // what the king does: waves, laughs, dozes; at the feast he claps along to the dance and dozes off at the end
@@ -1580,6 +1620,8 @@ export default {
           table.scale.y = 1;
           garland.scale.x = 1;
           for (const q of guests) q.f.g.visible = true;
+          // (the feast is simply on as she comes in: the castle's people already at their party spots)
+          for (const q of folk) q.base = null;
           food.forEach(q => {
             q.f.g.visible = true;
           });
@@ -1821,7 +1863,8 @@ export default {
           table.scale.y = 1; // (she walked out in the middle of a dance: it stops, and everybody goes back to the table)
           for (const q of guests) [q.f.x, q.f.z] = S.at(q.seat);
           for (const q of folk) {
-            [q.f.x, q.f.z] = S.at(q.home);
+            // (she is not here to see it: they are simply back at their spots)
+            q.base = null;
             q.f.face = q.face;
           }
         }
@@ -1991,6 +2034,7 @@ export default {
           mama.lean = 0;
           for (const r of ringers) r.f.lean = 0;
           for (const q of folk) {
+            q.base = [...q.home];
             [q.f.x, q.f.z] = S.at(q.home);
             q.f.face = q.face;
           }

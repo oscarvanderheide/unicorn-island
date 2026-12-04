@@ -33,6 +33,7 @@ export function broomFor(S, f, name = 'heks-bezem') {
   b.g.visible = false;
   let ride = null,
     leanAt = null,
+    settle = null,
     tilt = 0;
   b.act = () => {
     b.setFrame(0);
@@ -48,6 +49,8 @@ export function broomFor(S, f, name = 'heks-bezem') {
       b.g.visible = true;
     },
     lean(x, z) {
+      // (from where it was, as she gets off: she props it up there in half a second, it does not snap there)
+      settle = b.g.visible ? { x: b.x, y: b.y, z: b.z, tilt, t: 0 } : null;
       leanAt = [x, z];
       ride = null;
       b.g.visible = true;
@@ -55,6 +58,7 @@ export function broomFor(S, f, name = 'heks-bezem') {
     hide() {
       ride = null;
       leanAt = null;
+      settle = null;
       b.g.visible = false;
     },
     step(dt) {
@@ -86,6 +90,16 @@ export function broomFor(S, f, name = 'heks-bezem') {
         b.x = leanAt[0];
         b.z = leanAt[1];
         b.floatY = b.y = (S.heightAt(leanAt[0], leanAt[1]) ?? 0) + (b.W / 2) * Math.sin(tilt) - 0.04;
+        if (settle) {
+          settle.t += dt;
+          const u = Math.min(1, settle.t / 0.6),
+            e = u * u * (3 - 2 * u);
+          b.x = settle.x + (b.x - settle.x) * e;
+          b.z = settle.z + (b.z - settle.z) * e;
+          b.floatY = b.y = settle.y + (b.y - settle.y) * e;
+          tilt = settle.tilt + (tilt - settle.tilt) * e;
+          if (u >= 1) settle = null;
+        }
       } // (turned about its foot's middle: lifted so the straw stands on the ground)
     }
   };

@@ -328,6 +328,22 @@ export function leapGap(S, x, z0, z1, deck, planks) {
     look: [wx, mid],
     step(dt) {
       t += dt;
+      if (mode === 'come') {
+        // (the baby trots up to her at the lip first: it was a little way behind her, and does not jump to her side)
+        const d = Math.hypot(wx - uni.x, from - uni.z);
+        uni.busy = true;
+        if (d < 0.05 || t > 3) {
+          mode = 'on';
+          t = 0;
+        } else {
+          const st = Math.min(d, dt * 2.4);
+          uni.x += ((wx - uni.x) / d) * st;
+          uni.z += ((from - uni.z) / d) * st;
+          uni.walking = true;
+          if (Math.abs(wx - uni.x) > 0.05) uni.face = Math.sign(wx - uni.x);
+          return;
+        }
+      }
       if (mode === 'on') {
         const k = Math.min(1, t / 0.45);
         put(from, 0, k);
@@ -392,7 +408,7 @@ export function leapGap(S, x, z0, z1, deck, planks) {
     from = side ? wb + 0.7 : wa - 0.7;
     to = side ? wa - 0.75 : wb + 0.75;
     dir = side ? -1 : 1;
-    mode = rode ? 'crouch' : 'on';
+    mode = rode ? 'crouch' : 'come';
     t = 0;
     S.play(toy);
     sfx.hop();
