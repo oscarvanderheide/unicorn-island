@@ -814,8 +814,9 @@ const WATCH = {
  *  spots each, the world's measure, picked from the island's map */
 const HIDES = {
   dorp: [
-    [1.11, 6.38],
-    [10.61, 2.78],
+    // (the kennel just off the lane to the farm, the apple crates east of the fruit stall by the knoll, the washing line by her house)
+    [-1.3, 7.0],
+    [11.1, -2.2],
     [-4.89, -6.62]
   ],
   wei: [
@@ -4769,11 +4770,12 @@ function standing(me, gx, gz, people = true) {
     z1 = Math.max(me.z, gz) + 4,
     out = [];
   for (const f of people ? figures : []) {
-    if (f === me || !f.g.visible || f.H < 0.35 || f.x < x0 || f.x > x1 || f.z < z0 || f.z > z1) continue;
+    // (small things on the ground too, a chick or the paper aeroplane: she ran right through the aeroplane on the terrace)
+    if (f === me || !f.g.visible || f.H < 0.2 || f.x < x0 || f.x > x1 || f.z < z0 || f.z > z1) continue;
     if (/^verstop-/.test(f.name)) continue; // (the things she hides behind are solids already)
     const gy = heightAt(f.x, f.z, f) ?? f.y ?? 0;
     if ((f.y || 0) + (f.lift || 0) - gy > 0.5) continue; // (up in the air: a bird, a kite)
-    const r = f.W * 0.5 + 0.3;
+    const r = f.W * 0.5 + (f.H < 0.35 ? 0.15 : 0.3);
     // (not one she starts or ends in: she would find no way at all)
     if (Math.hypot(me.x - f.x, me.z - f.z) < r || Math.hypot(gx - f.x, gz - f.z) < r) continue;
     out.push([f.x, f.z, r]);
@@ -4797,7 +4799,10 @@ function free(x, z, fromH, me = girl) {
   for (const s of sets) {
     if (x < s.box[0] || x > s.box[2] || z < s.box[1] || z > s.box[3]) continue;
     for (const o of s.solids) if (o.fig !== me && Math.hypot(x - o.x, z - o.z) < o.r + 0.18) return false;
-    for (const [cx, cz, hx, hz] of s.walls) if (Math.abs(x - cx) < hx && Math.abs(z - cz) < hz) return false;
+    // (on a way round whoever stands about, the walls by a hand's width too: running round the end of the village's
+    //  slide she cut its corner)
+    const m = around ? 0.15 : 0;
+    for (const [cx, cz, hx, hz] of s.walls) if (Math.abs(x - cx) < hx + m && Math.abs(z - cz) < hz + m) return false;
   }
   return true;
 }

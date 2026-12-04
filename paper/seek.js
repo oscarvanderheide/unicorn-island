@@ -3,8 +3,9 @@
 // somewhere on the island, and a giggle or a bit of her dress peeks out. Find her, and she runs off to hide again").
 // The forest has its own round at the beech (crossing.js); this is every other island's.
 //   hidden     when the girl has been on an island a little while, free and by day, her sister is there before her: crouched
-//              behind one of three things of that island's own (`COVERS`, all three of one kind: a washing line in the
-//              village, corn stooks on the meadow, a giant cupcake on the candy island, an archery target at the castle).
+//              behind one of three things of that island's own (`COVER`: a dog's kennel, apple crates and the washing line
+//              by her house in the village, corn stooks on the meadow, a giant cupcake on the candy island, an archery
+//              target at the castle).
 //              She was put there out of the picture, so nobody sees her come
 //   clues      now and then the thing rustles and she giggles; when the girl comes near she peeks over the top, more often;
 //              after half a minute unfound a few little hearts drift from the girl the way she is
@@ -21,110 +22,378 @@
 import { E, S as SM, U, P, piece, ink, line, eye } from './cut.js';
 import { come, run, home, mine, seen } from './sister.js';
 
-/* the things she hides behind: drawn like everything else, one kind per island. `top`: the height (a share of the card's)
+/* the things she hides behind: drawn like everything else, one kind per island or one per spot. `top`: the height (a share of the card's)
    up to which it is wider than she is: her head stays under it while she hides */
 const COVER = {
-  // a washing line on two posts, a striped sheet and a dotted one
-  dorp: {
-    w: 250,
-    h: 200,
-    size: 1.06,
-    top: 0.8,
-    draw(g) {
-      for (const x of [22, 228]) {
+  // the village: three things of its own, one per spot (Oscar, 2026-12-04: "only one [washing line] near starting house
+  // is fine, use other things to hide behind"; the kennel and the crates are Claude's)
+  dorp: [
+    // by the lane to the farm: a dog's kennel, red roof, a bone on its plate and a bowl beside it
+    {
+      w: 220,
+      h: 200,
+      size: 0.92,
+      top: 0.55,
+      draw(g) {
         piece(
           g,
-          '#8D6A48',
+          '#C79A66',
           P([
-            [x - 5, 22],
-            [x + 5, 22],
-            [x + 5, 192],
-            [x - 5, 192]
+            [44, 98],
+            [176, 98],
+            [176, 192],
+            [44, 192]
+          ])
+        );
+        for (const x of [77, 110, 143])
+          line(g, '#A97E4E', 2, [
+            [x, 104],
+            [x, 190]
+          ]);
+        ink(
+          g,
+          '#4B3D3D',
+          U(
+            E(110, 146, 28, 26),
+            P([
+              [82, 146],
+              [138, 146],
+              [138, 192],
+              [82, 192]
+            ])
+          )
+        );
+        piece(
+          g,
+          '#C79A66',
+          P([
+            [42, 104],
+            [110, 46],
+            [178, 104]
           ])
         );
         piece(
           g,
-          '#7A5A3E',
+          '#D9534F',
           P([
-            [x - 12, 22],
-            [x + 12, 22],
-            [x + 12, 30],
-            [x - 12, 30]
-          ]),
-          0.6
+            [24, 108],
+            [110, 28],
+            [196, 108],
+            [184, 116],
+            [110, 48],
+            [36, 116]
+          ])
         );
-      }
-      line(g, '#E2D6C1', 2.4, [
-        [22, 32],
-        [125, 40],
-        [228, 32]
-      ]);
-      piece(
-        g,
-        '#F4ECDC',
-        SM([
-          [32, 36],
-          [122, 41],
-          [124, 120],
-          [122, 190],
-          [100, 184],
-          [78, 191],
-          [56, 184],
-          [34, 190],
-          [30, 118]
-        ])
-      );
-      for (const y of [70, 104, 138, 168])
+        piece(g, '#F4ECDC', E(110, 92, 20, 9), 0.5);
         ink(
+          g,
+          '#C79A66',
+          U(
+            E(100, 89, 4, 4),
+            E(100, 95, 4, 4),
+            E(120, 89, 4, 4),
+            E(120, 95, 4, 4),
+            P([
+              [100, 90],
+              [120, 90],
+              [120, 94],
+              [100, 94]
+            ])
+          )
+        );
+        piece(
+          g,
+          '#7FB3CC',
+          P([
+            [176, 178],
+            [206, 178],
+            [200, 192],
+            [182, 192]
+          ])
+        );
+        ink(g, '#8D6A48', E(191, 179, 13, 3));
+      }
+    },
+    // by the lane to the east bridge: apple crates, two on the grass and one on top, heaped with apples
+    {
+      w: 220,
+      h: 200,
+      size: 0.96,
+      top: 0.42,
+      draw(g) {
+        const crate = (x0, y0, x1, y1) => {
+          piece(
+            g,
+            '#E2C98A',
+            P([
+              [x0, y0],
+              [x1, y0],
+              [x1, y1],
+              [x0, y1]
+            ])
+          );
+          for (let y = y0 + 18; y < y1 - 6; y += 18)
+            ink(
+              g,
+              '#B08552',
+              P([
+                [x0, y],
+                [x1, y],
+                [x1, y + 4],
+                [x0, y + 4]
+              ])
+            );
+          for (const x of [x0, x1 - 9])
+            ink(
+              g,
+              '#C9A960',
+              P([
+                [x, y0],
+                [x + 9, y0],
+                [x + 9, y1],
+                [x, y1]
+              ])
+            );
+        };
+        for (const [x, y] of [
+          [30, 124],
+          [56, 120],
+          [84, 124],
+          [136, 124],
+          [162, 120],
+          [188, 124]
+        ])
+          piece(g, '#D9534F', E(x, y, 13, 12), 0.6);
+        crate(16, 126, 106, 192);
+        crate(114, 126, 204, 192);
+        for (const [x, y] of [
+          [78, 58],
+          [102, 52],
+          [126, 56],
+          [146, 60],
+          [90, 46],
+          [116, 44]
+        ])
+          piece(g, '#D9534F', E(x, y, 14, 13), 0.6);
+        piece(
+          g,
+          '#6F8F4E',
+          SM([
+            [116, 32],
+            [128, 24],
+            [134, 30],
+            [122, 36]
+          ]),
+          0.4
+        );
+        crate(64, 62, 160, 126);
+      }
+    },
+    // at home, beside her house: a washing line with small clothes (a T-shirt, trousers, a dress, socks) and a laundry basket
+    // under it, which she crouches behind (Oscar: "the things on it should be smaller and more recognizable")
+    {
+      w: 250,
+      h: 200,
+      size: 1.06,
+      top: 0.32,
+      draw(g) {
+        for (const x of [22, 228]) {
+          piece(
+            g,
+            '#8D6A48',
+            P([
+              [x - 5, 22],
+              [x + 5, 22],
+              [x + 5, 192],
+              [x - 5, 192]
+            ])
+          );
+          piece(
+            g,
+            '#7A5A3E',
+            P([
+              [x - 12, 22],
+              [x + 12, 22],
+              [x + 12, 30],
+              [x - 12, 30]
+            ]),
+            0.6
+          );
+        }
+        line(g, '#E2D6C1', 2.4, [
+          [22, 32],
+          [125, 40],
+          [228, 32]
+        ]);
+        // a pink T-shirt with a mint stripe
+        piece(
           g,
           '#F4A6C4',
           P([
-            [30, y],
-            [124, y + 1],
-            [124, y + 9],
-            [30, y + 8]
+            [48, 36],
+            [58, 36],
+            [64, 42],
+            [70, 36],
+            [80, 36],
+            [96, 50],
+            [89, 60],
+            [82, 55],
+            [82, 90],
+            [56, 90],
+            [56, 55],
+            [49, 60],
+            [42, 50]
           ])
         );
-      piece(
-        g,
-        '#9ED9CF',
-        SM([
-          [128, 41],
-          [220, 36],
-          [222, 112],
-          [220, 188],
-          [198, 192],
-          [176, 185],
-          [152, 191],
-          [130, 186],
-          [126, 112]
-        ])
-      );
-      for (const [x, y] of [
-        [146, 66],
-        [182, 60],
-        [206, 86],
-        [160, 104],
-        [196, 128],
-        [148, 146],
-        [184, 166],
-        [210, 156]
-      ])
-        ink(g, '#FCF8F1', E(x, y, 6, 6));
-      for (const x of [40, 114, 136, 212])
+        ink(
+          g,
+          '#9ED9CF',
+          P([
+            [40, 66],
+            [98, 66],
+            [98, 73],
+            [40, 73]
+          ])
+        );
+        // blue trousers, hung by the waist
         piece(
           g,
-          '#E6B748',
+          '#7FB3CC',
           P([
-            [x - 3, 28],
-            [x + 3, 28],
-            [x + 3, 46],
-            [x - 3, 46]
-          ]),
-          0.5
+            [104, 39],
+            [140, 39],
+            [143, 112],
+            [127, 112],
+            [122, 62],
+            [117, 112],
+            [101, 112]
+          ])
         );
+        ink(
+          g,
+          '#6A9CB6',
+          P([
+            [100, 39],
+            [144, 39],
+            [144, 46],
+            [100, 46]
+          ])
+        );
+        // a lilac dress with white dots
+        piece(
+          g,
+          '#BBA6EA',
+          P([
+            [162, 38],
+            [168, 38],
+            [174, 44],
+            [180, 38],
+            [186, 38],
+            [190, 52],
+            [186, 56],
+            [202, 100],
+            [148, 100],
+            [164, 56],
+            [160, 52]
+          ])
+        );
+        for (const [x, y] of [
+          [166, 70],
+          [182, 66],
+          [174, 84],
+          [160, 90],
+          [190, 88]
+        ])
+          ink(g, '#FCF8F1', E(x, y, 3.5, 3.5));
+        // a pair of yellow socks
+        for (const x of [204, 215])
+          piece(
+            g,
+            '#E6B748',
+            P([
+              [x, 35],
+              [x + 8, 35],
+              [x + 8, 56],
+              [x + 13, 62],
+              [x + 11, 68],
+              [x, 66]
+            ])
+          );
+        // pegs
+        for (const x of [52, 76, 108, 136, 165, 183, 208, 219])
+          piece(
+            g,
+            '#E2803E',
+            P([
+              [x - 2.5, 28],
+              [x + 2.5, 28],
+              [x + 2.5, 44],
+              [x - 2.5, 44]
+            ]),
+            0.5
+          );
+        // the laundry basket on the grass, a mint towel folded on top
+        piece(
+          g,
+          '#9ED9CF',
+          SM([
+            [70, 140],
+            [76, 124],
+            [118, 120],
+            [134, 128],
+            [132, 140]
+          ])
+        );
+        piece(
+          g,
+          '#F4ECDC',
+          SM([
+            [124, 140],
+            [134, 126],
+            [168, 124],
+            [180, 140]
+          ])
+        );
+        piece(
+          g,
+          '#C79A66',
+          P([
+            [50, 140],
+            [200, 140],
+            [192, 192],
+            [58, 192]
+          ])
+        );
+        for (const y of [156, 170, 184])
+          ink(
+            g,
+            '#A97E4E',
+            P([
+              [40, y],
+              [210, y],
+              [210, y + 2.5],
+              [40, y + 2.5]
+            ])
+          );
+        for (let x = 66; x < 190; x += 14)
+          line(g, '#A97E4E', 1.6, [
+            [x, 146],
+            [x + 2, 190]
+          ]);
+        piece(
+          g,
+          '#A97E4E',
+          P([
+            [44, 134],
+            [206, 134],
+            [206, 146],
+            [44, 146]
+          ])
+        );
+        for (const x of [62, 188]) ink(g, '#7A5A3E', E(x, 140, 7, 3));
+      }
     }
-  },
+  ],
   // three sheaves of corn leant together, tied with a band
   wei: {
     w: 220,
@@ -309,12 +578,15 @@ export const seekAuto = on => {
 
 /** hide and seek on island `kind`, behind things at `spots` (the world's measure) */
 export function seeker(S, kind, spots) {
-  const D = COVER[kind];
-  if (!D) return null;
+  if (!COVER[kind]) return null;
+  // (one kind for all three, or a list: a thing of its own at each spot)
+  const DS = [].concat(COVER[kind]);
   const { girl, sfx } = S,
     [ox, oz] = S.at([0, 0]);
   const covers = spots.map(([x, z], i) => {
-    const f = S.figure('verstop-' + kind + i, { ...D, frames: 1, thing: true, draw: g => D.draw(g) });
+    const D = DS[i % DS.length],
+      f = S.figure('verstop-' + kind + i, { ...D, frames: 1, thing: true, draw: g => D.draw(g) });
+    f.hideTop = D.top;
     f.x = x;
     f.z = z;
     f.face = i % 2 ? -1 : 1;
@@ -329,10 +601,11 @@ export function seeker(S, kind, spots) {
   const me = { mode: null, at: -1, t: 0, round: 0, visit: 0, clue: 4, peek: 0, lost: 0, hints: 0 };
   const zs = () => (mine(S, me) ? S.zus() : null);
   // (behind it: just past its solid and the way-finder's margin round it, so her way can end right there, round things)
-  const BACK = Math.max(0.62, covers[0].W * 0.36 + 0.25);
+  const back = c => Math.max(0.62, c.W * 0.36 + 0.25);
   /** where she crouches behind cover i, as the camera sees it now, and how high her feet are: hidden or peeking (k 0..1) */
   function behind(i, k) {
     const c = covers[i],
+      BACK = back(c),
       [cx, cz, cy] = S.camAt();
     let dx = c.x - cx,
       dz = c.z - cz;
@@ -340,7 +613,7 @@ export function seeker(S, kind, spots) {
     dx /= l;
     dz /= l;
     const gy = S.heightAt(c.x, c.z) ?? 0,
-      top = c.H * D.top,
+      top = c.H * c.hideTop,
       // (from up where the camera is, what stands BACK behind the top shows above it: so lower by the camera's slope)
       slope = Math.max(0, (cy - gy - top) / l),
       z = S.zus(),
