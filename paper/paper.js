@@ -817,7 +817,7 @@ const HIDES = {
     // (the kennel just off the lane to the farm, the apple crates east of the fruit stall by the knoll, the washing line by her house)
     [-1.3, 7.0],
     [11.1, -2.2],
-    [-4.89, -6.62]
+    [-3.9, -6.55]
   ],
   wei: [
     [46.47, 1.49],

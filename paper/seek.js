@@ -4,8 +4,8 @@
 // The forest has its own round at the beech (crossing.js); this is every other island's.
 //   hidden     when the girl has been on an island a little while, free and by day, her sister is there before her: crouched
 //              behind one of three things of that island's own (`COVER`: a dog's kennel, apple crates and the washing line
-//              by her house in the village, corn stooks on the meadow, a giant cupcake on the candy island, an archery
-//              target at the castle).
+//              by her house in the village; corn stooks by the farm and a rowing boat by the waterfall pool on the meadow;
+//              giant cupcakes on the candy island; a flower urn, a striped tent and an archery target at the castle).
 //              She was put there out of the picture, so nobody sees her come
 //   clues      now and then the thing rustles and she giggles; when the girl comes near she peeks over the top, more often;
 //              after half a minute unfound a few little hearts drift from the girl the way she is
@@ -566,6 +566,230 @@ const COVER = {
   }
 };
 // (more to come: the beach a striped windbreak, the snow island a snowman; their islands have too little open lawn yet)
+
+/* a thing of its own where the island's own kind made no sense (Oscar, 2026-12-04, after the washing lines all over the
+   village: "maybe you also did weird shit on other islands"; what stands there instead is Claude's) */
+// by the meadow's waterfall pool: a little rowing boat pulled up on the bank, its oars across it
+const BOAT = {
+  w: 250,
+  h: 150,
+  size: 0.72,
+  top: 0.7,
+  draw(g) {
+    // the far oar, leant against the hull
+    line(g, '#A97E4E', 5, [
+      [40, 30],
+      [150, 92]
+    ]);
+    piece(g, '#A97E4E', E(36, 28, 16, 7, 0.5));
+    piece(
+      g,
+      '#7FB3CC',
+      SM([
+        [14, 52],
+        [236, 52],
+        [222, 98],
+        [190, 132],
+        [120, 140],
+        [56, 132],
+        [26, 96]
+      ])
+    );
+    ink(
+      g,
+      '#FCF8F1',
+      P([
+        [10, 76],
+        [240, 76],
+        [240, 84],
+        [10, 84]
+      ])
+    );
+    piece(
+      g,
+      '#8D6A48',
+      P([
+        [8, 46],
+        [242, 46],
+        [238, 58],
+        [12, 58]
+      ])
+    );
+    // her name painted on: a little heart
+    ink(
+      g,
+      '#F4A6C4',
+      U(
+        E(176, 104, 6, 6),
+        E(186, 104, 6, 6),
+        P([
+          [170, 106],
+          [192, 106],
+          [181, 118]
+        ])
+      )
+    );
+    // the near oar
+    line(g, '#C79A66', 5, [
+      [210, 24],
+      [100, 98]
+    ]);
+    piece(g, '#C79A66', E(214, 22, 16, 7, -0.55));
+  }
+};
+// in the castle's garden among the hedges: a stone urn on a plinth, roses spilling over it
+const URN = {
+  w: 200,
+  h: 214,
+  size: 1.1,
+  top: 0.6,
+  draw(g) {
+    for (const [x, y, c] of [
+      [58, 62, '#6F8F4E'],
+      [142, 62, '#6F8F4E'],
+      [100, 44, '#7FA05C'],
+      [76, 46, '#7FA05C'],
+      [124, 46, '#7FA05C']
+    ])
+      piece(g, c, E(x, y, 26, 20));
+    for (const [x, y, c] of [
+      [62, 52, '#F4A6C4'],
+      [96, 34, '#D9534F'],
+      [128, 40, '#F4A6C4'],
+      [146, 64, '#D9534F'],
+      [80, 66, '#D9534F'],
+      [114, 60, '#F4A6C4'],
+      [52, 74, '#F4A6C4']
+    ]) {
+      piece(g, c, E(x, y, 10, 9), 0.5);
+      ink(g, 'rgba(255,255,255,.35)', E(x - 2, y - 2, 4, 3));
+    }
+    piece(
+      g,
+      '#D8D2E2',
+      U(
+        E(100, 96, 66, 30),
+        P([
+          [40, 92],
+          [160, 92],
+          [124, 138],
+          [76, 138]
+        ])
+      )
+    );
+    ink(
+      g,
+      '#C3BBD2',
+      P([
+        [36, 86],
+        [164, 86],
+        [164, 94],
+        [36, 94]
+      ])
+    );
+    piece(
+      g,
+      '#D8D2E2',
+      P([
+        [82, 136],
+        [118, 136],
+        [114, 150],
+        [86, 150]
+      ])
+    );
+    piece(
+      g,
+      '#E2D6C1',
+      P([
+        [38, 150],
+        [162, 150],
+        [162, 204],
+        [38, 204]
+      ])
+    );
+    ink(
+      g,
+      '#CFC2A9',
+      P([
+        [38, 150],
+        [162, 150],
+        [162, 160],
+        [38, 160]
+      ])
+    );
+    ink(
+      g,
+      '#CFC2A9',
+      P([
+        [62, 170],
+        [138, 170],
+        [138, 194],
+        [62, 194]
+      ])
+    );
+  }
+};
+// by the castle's carousel: a striped tent with a pennant, its door flap tied open a little
+const TENT = {
+  w: 220,
+  h: 190,
+  size: 1.06,
+  top: 0.58,
+  draw(g) {
+    piece(
+      g,
+      '#FCF8F1',
+      P([
+        [28, 72],
+        [192, 72],
+        [196, 180],
+        [24, 180]
+      ])
+    );
+    for (const x of [44, 88, 132, 176])
+      ink(
+        g,
+        '#E98FB0',
+        P([
+          [x - 14, 72],
+          [x + 8, 72],
+          [x + 9, 180],
+          [x - 15, 180]
+        ])
+      );
+    ink(
+      g,
+      '#4B3D3D',
+      P([
+        [100, 180],
+        [110, 104],
+        [124, 180]
+      ])
+    );
+    piece(
+      g,
+      '#F4A6C4',
+      P([
+        [110, 10],
+        [200, 76],
+        [20, 76]
+      ])
+    );
+    for (const k of [-2, -1, 0, 1, 2])
+      ink(
+        g,
+        '#FCF8F1',
+        P([
+          [110, 14],
+          [110 + k * 36 - 8, 76],
+          [110 + k * 36 + 8, 76]
+        ])
+      );
+    for (let i = 0; i < 9; i++) piece(g, i % 2 ? '#F4A6C4' : '#FCF8F1', E(30 + i * 20, 78, 11, 9), 0.5);
+  }
+};
+COVER.wei = [COVER.wei, COVER.wei, BOAT];
+COVER.kasteel = [URN, TENT, COVER.kasteel];
 
 const REST = 75; // seconds after a round before she hides again
 let rest = 20; // (shared by all islands: one sister)
