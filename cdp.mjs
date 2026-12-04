@@ -55,6 +55,13 @@ function printWatch() {
   const fs = require_fs();
   const counted = watched.filter(e => e.counted), seenOnly = watched.length - counted.length;
   console.log(`--- continuity (paper/watch.js): ${counted.length} to look at${seenOnly ? `, ${seenOnly} pop-ins/outs noted` : ''} ---`);
+  // (what the last watched run found, for task.sh ship to say before it publishes: in this worktree's own git folder)
+  try {
+    if (watched.length || watchPage) {
+      const gd = execFileSync('git', ['rev-parse', '--absolute-git-dir'], { encoding: 'utf8' }).trim();
+      fs.writeFileSync(gd + '/watch-last.json', JSON.stringify({ at: Math.floor(Date.now() / 1000), test: process.argv[2], env: ['ONLY', 'SET', 'SETS', 'FROM', 'TO'].filter(k => process.env[k]).map(k => k + '=' + process.env[k]).join(' '), counted: counted.length, lines: counted.slice(0, 12).map(e => `${e.kind} ${e.who}: ${e.what}${e.label ? ` ("${e.label}")` : ''}${e.toy ? ` (${e.toy})` : ''}`) }));
+    }
+  } catch {}
   if (!watched.length) return;
   const dir = process.env.WATCHDIR || 'tmp-shots/watch';
   fs.mkdirSync(dir, { recursive: true });

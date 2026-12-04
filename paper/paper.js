@@ -7158,7 +7158,27 @@ function frame(now) {
 requestAnimationFrame(frame);
 
 /* the watchdog's look at the frame just drawn (watch.js): what the game is doing, and who belongs together */
+let watchBroke = false;
 function watchFrame(dt, cut) {
+  // (the watchdog only looks: if it ever fails, the game goes on, and the failure is written down once)
+  if (watchBroke) return;
+  try {
+    watchLook(dt, cut);
+  } catch (e) {
+    watchBroke = true;
+    console.error('the continuity watchdog failed and stopped watching:', e);
+    watch.events.push({
+      kind: 'broken',
+      who: 'watchdog',
+      what: String(e && e.stack ? e.stack.split('\n').slice(0, 3).join(' | ') : e),
+      at: time,
+      n: 1,
+      counted: true,
+      her: [girl.x, girl.z]
+    });
+  }
+}
+function watchLook(dt, cut) {
   watch.frame({
     dt,
     time,
@@ -7648,6 +7668,8 @@ window.__p = {
     if (!watch.on) return { on: false };
     if (cmd === 'label') return ((watch.label = arg), true);
     if (cmd === 'excuse') return (watch.excuse(arg ?? 1.2, 'test'), true);
+    // (for the watchdog's own test: a camera cut in plain view, as a careless scene would make it)
+    if (cmd === 'cut') return ((camCut = true), true);
     return watch.report(cmd === 'take');
   },
   dbg: {

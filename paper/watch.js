@@ -383,7 +383,8 @@ export function makeWatch(on) {
         for (const q of s.sets) {
           if (f.x < q.box[0] || f.x > q.box[2] || f.z < q.box[1] || f.z > q.box[3]) continue;
           for (const o of q.solids) {
-            if (o.fig) continue;
+            // (a solid's own figure, or those it says may stand in it: the birdwatcher in his heap)
+            if (o.fig || (o.of && o.of.includes(f))) continue;
             const d = Math.hypot(f.x - o.x, f.z - o.z);
             if (d < o.r - 0.08 && !s.ownSolid(f, o))
               lasting(
@@ -423,6 +424,8 @@ export function makeWatch(on) {
           for (const p of pts) {
             const d = p.distanceTo(cam.position);
             ray.set(cam.position, p.clone().sub(cam.position).normalize());
+            // (a sprite asks the ray which camera it is seen from)
+            ray.camera = cam;
             ray.far = d - 0.25;
             ray.near = 0;
             const hit = ray

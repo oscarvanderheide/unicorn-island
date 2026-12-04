@@ -43,6 +43,23 @@ ports() {   # a server port and a headless-Chrome port of its own per task name,
   c=$((9400 + n)); while lsof -nP -iTCP:$c -sTCP:LISTEN >/dev/null 2>&1; do c=$((c + 1)); done
   echo "$s $c"
 }
+watch_note() {   # what the continuity watchdog (paper/watch.js) said in the last test run here; a note, never a stop
+  local f t last changed
+  f="$(git rev-parse --absolute-git-dir)/watch-last.json"
+  changed=$(git diff --name-only origin/main...HEAD -- paper/ | grep -E '\.js$' | grep -v -E '^paper/(watch|devbar)\.js$')
+  [ -n "$changed" ] || return 0
+  last=$(git log -1 --format=%ct origin/main..HEAD -- paper/)
+  if [ ! -f "$f" ]; then say "note: no test with the continuity watchdog ran in this worktree. Run the test of what you changed (any cdp.mjs run on a ?test page prints CONTINUITY lines) before you tell Oscar it is done"; return 0; fi
+  t=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['at'])" "$f")
+  [ "${last:-0}" -gt "$t" ] && say "note: the game changed after the last test run with the continuity watchdog ($(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['test'], d['env'])" "$f")). Run the test of what you changed again"
+  python3 - "$f" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1]))
+if d['counted']:
+    print(f"note: the last watched test run ({d['test']} {d['env']}) found {d['counted']} continuity problem(s): look at each (tmp-shots/watch/) and fix it or say why it is meant:")
+    for l in d['lines']: print('  ' + l)
+PY
+}
 cur_task() { local b; b=$(git symbolic-ref --short -q HEAD) || return 1; case "$b" in task/*) echo "${b#task/}";; *) return 1;; esac; }
 idle_hours() { local t; t=$(git -C "$1" log -g -1 --format=%ct HEAD 2>/dev/null || git -C "$1" log -1 --format=%ct); echo $(( ($(date +%s) - ${t:-0}) / 3600 )); }
 untracked() { git -C "$1" ls-files --others --exclude-standard; }
@@ -85,7 +102,7 @@ ship)
     fetch
     git rebase -q --autostash origin/main || die "the rebase on the latest main stopped on a conflict: resolve it (git status), git rebase --continue, then ship again"
     git merge-base --is-ancestor origin/main HEAD && [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] && { say "nothing to ship: main already has all of task/$name"; exit 0; }
-    if [ $try = 1 ]; then sh tests/parse.sh >/tmp/paper-parse.$$ 2>&1 || { cat /tmp/paper-parse.$$; die "not shipped: a main file does not parse (above)"; }; fi
+    if [ $try = 1 ]; then sh tests/parse.sh >/tmp/paper-parse.$$ 2>&1 || { cat /tmp/paper-parse.$$; die "not shipped: a main file does not parse (above)"; }; watch_note; fi
     push; r=$?
     [ $r = 0 ] && break
     [ $r = 2 ] && { say "main moved on meanwhile; rebasing again"; continue; }
