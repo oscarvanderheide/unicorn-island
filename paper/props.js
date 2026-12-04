@@ -1568,22 +1568,31 @@ export function witchHouse(S, x, y, z) {
  *  the shopkeeper behind her counter. A tap on the shop or on her: she walks up to the counter, the shopkeeper waves, and
  *  the shop's sheet opens (shopui.js: a mirror with her in it, a card for every thing, its price in coins under it).
  *  (x, z): the shop's middle, its open front to the south */
-/** what each thing costs, in coins (Oscar: "we should need much more coins to buy things. maybe a few coins for a ribbon ... but for
- *  something like the angel wings and the unicorn onesie it should not be easy"). About forty coins lie about or come the first
- *  time she does something; more come from the game houses, each time she wins, and now and then out of a shaken tree */
+/** what each thing costs, in coins (Oscar: "the required coins feels kinda random ... its ok to require >1 playthrough to be
+ *  able to get all items"). Counted in the code 2026-12-05: 25 coins lie about, 22 come once along the story, 19 from the
+ *  treasure room's chests and heaps, 42 more the first time for things off the path (13 of them on the bonus islands): 108
+ *  once only. A child playing the story through once ends with about 70 to 90 (an estimate: trees, digging and the game
+ *  houses add a few). Each new story round gives about 20 again (the treasure room, the pumpkin, the nest), and every
+ *  time the game is opened the beach's red cross gives 5 and the bottle 1. The prices follow the story: each step is what
+ *  she has by then.
+ *    2 to 3     a first visit, with the village's coins
+ *    5 to 6     after the forest and the meadow (about 20)
+ *    10 to 16   after the voyage (about 40): a dress or the crown
+ *    35 and 45  the end of the story: the wings or the onesie, not both in one round
+ *  Everything together is 152: one round and two or three more. */
 export const PRICES = {
   strik: 2,
   ballon: 3,
   krans: 3,
-  hoed: 4,
-  ketting: 4,
-  knuffel: 5,
-  jurkgeel: 8,
-  jurkblauw: 8,
-  kroon: 10,
-  jurkregenboog: 15,
-  vleugels: 25,
-  onesie: 30
+  hoed: 5,
+  ketting: 5,
+  knuffel: 6,
+  jurkgeel: 10,
+  jurkblauw: 10,
+  kroon: 12,
+  jurkregenboog: 16,
+  vleugels: 35,
+  onesie: 45
 };
 export function shop(S, x, z, y = 0) {
   // the clothes shop, from outside: a pink building with a striped awning, the onesie on a round sign on the roof, a shop

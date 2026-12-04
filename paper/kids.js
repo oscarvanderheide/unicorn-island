@@ -1009,7 +1009,7 @@ function hairSideTop(g, o, R) {
     tie(g, o, bx - 2, by - 3, 0.5);
     return;
   }
-  if (o.boy) return;
+  if (o.boy || o.tuck) return;
   const bx = cx - r * 0.55,
     by = hy - r * 0.62; // the clip
   piece(g, o.clip, U(E(bx - 9, by - 7, 9, 6.5, -0.9), E(bx + 3, by + 7, 9, 6.5, -0.9)), 0.7);
@@ -1116,7 +1116,7 @@ function hairFrontTop(g, o, R) {
     }
     return;
   }
-  if (o.boy) return;
+  if (o.boy || o.tuck) return;
   piece(
     g,
     o.clip,
@@ -1225,7 +1225,7 @@ function hairBack(g, o, R) {
       ])
     );
   }
-  if (o.boy) return;
+  if (o.boy || o.tuck) return;
   const cy = o.style === 'knot' ? hy - r + 6 : by;
   piece(g, o.clip, U(E(cx - 10, cy, 9, 6.5, -0.3), E(cx + 10, cy, 9, 6.5, 0.3)), 0.7);
   piece(g, o.clip, E(cx, cy + 1, 5, 5), 0.9);
