@@ -311,7 +311,7 @@ export default {
     S.floor(H_TOPM, TOPM, 0, 0, 0.32);
     S.floor(H_C4, CLIFF4, 0, 0, 0.32);
     S.floor(H_T1, CLIFF, 0, 0, 0.32);
-    S.water(H_GRASS, POOL); // the pool is light water: with the snorkel she swims in it
+    S.water(H_GRASS, POOL); // the pool is light water: she swims in it, snorkel or not
     S.floor(H_TOP, TOP);
     S.floor(H_HILL, HILL);
     for (const r of RISES) S.floor(r.h, r.pts);

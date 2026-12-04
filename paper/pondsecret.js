@@ -1,6 +1,6 @@
 // The duck pond's secret (Oscar, 2026-11-30: "i think we should be able to dive in the pond with the ducks in the starting
 // island for some funny secret"). In the middle of the village's pond little paper bubbles rise out of a ring of foam. With
-// the snorkel (it is light water: only then may she swim in it) a tap on the ring: she swims onto it and dives, in a little
+// or without the snorkel (anybody may swim in the pond now, Oscar 2026-12-04) a tap on the ring: she swims onto it and dives, in a little
 // film. Splash, she is gone, bubbles come up, the ducks paddle over and peer down... and up she pops with what she found,
 // held high, a different thing each time:
 //   1  an old boot. Water pours out of it, and a little fish jumps out of it back into the pond
@@ -141,10 +141,6 @@ export function pondSecret(S, at, y, ducks = []) {
   const splash = (x, z, k = 12, v = 2.4) => S.confetti(x, y + 0.2, z + 0.05, SPLASH, k, undefined, v);
   const dive = () => {
     if (S.playing() || t >= 0) return;
-    if (!S.gear.snorkel) {
-      sfx.rustle();
-      return;
-    } // (without it she cannot swim here at all)
     S.walkThen(
       wx,
       wz,

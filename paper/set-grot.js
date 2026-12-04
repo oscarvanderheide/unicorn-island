@@ -1,5 +1,5 @@
 // The cave behind the waterfall: a room of its own, far beside the world, like her bedroom (a door is a cut: S.door).
-// She gets in by swimming under the fall in the meadow's pool, so only with the snorkel. A friendly cave: pale lilac
+// She gets in by swimming under the fall in the meadow's pool (snorkel or not, since 2026-12-04). A friendly cave: pale lilac
 // stone, a pool of light (its singing crystals are gone: Oscar, 2026-12-01). In the middle stands a chest, its secret: in it
 // lies a golden bell with a red bow. A tap: the lid flies open, the bell rises out of it in a little film with the fanfare,
 // and it is hers for good (her row at the top shows it after her coins); then a few coins (once in a save). With the bell

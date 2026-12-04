@@ -368,14 +368,13 @@ export default async function (t) {
     ok(await until(`__p.toy('draaimolen').mode === null`, 8), 'a touch on her: it stops, and off they get'); await t.sleep(600); const g = await t.ev('__p.info()'); ok(g.lift === 0 && g.h !== null && await t.ev('__p.uniOk()'), 'both stand on the ground again');
   }
 
-  /* ---------------- the snorkel (from the beach's treasure now: t-paper-dive.mjs): with it she swims in light water ---------------- */
+  /* ---------------- light water: she swims in it, snorkel or not (2026-12-04) ---------------- */
   if (!only || only === 'swim') {
     await open('?set=dorp', LAND); await t.sleep(1200); await t.ev('__p.open(); __p.gear({ snorkel: false, hook: false })');
     const toy = n => t.ev(`__p.toy('${n}')`), w = await t.ev(`__p.places('wei')`), mid = [w.pool[0] + 4.1, w.pool[1] + .3];
-    ok(!(await t.ev(`__p.canReach(${mid[0]}, ${mid[1]})`)), 'without the snorkel the pool cannot be walked into');
-    await t.ev(`__p.placeAt(${w.pool[0] - .6}, ${w.pool[1] + 1.4})`); await t.sleep(2400); await t.ev('__p.gear({ snorkel: true })');   // (the otter no longer brings it up)
-
-    ok(await t.ev(`__p.canReach(${mid[0]}, ${mid[1]})`), 'now the pool can be walked into');
+    // (no snorkel needed any more, Oscar 2026-12-04: tests/t-paper-waterin.mjs)
+    await t.ev(`__p.placeAt(${w.pool[0] - .6}, ${w.pool[1] + 1.4})`); await t.sleep(2400);
+    ok(await t.ev(`__p.canReach(${mid[0]}, ${mid[1]})`), 'without the snorkel the pool can be walked into');
     await t.ev(`__p.walkTo(${mid[0]}, ${mid[1]})`); ok(await until(`__p.toy('duiken').swimming`, 8), 'she walks in, and swims'); await t.sleep(1500); await t.shot('tmp-shots/y-swim-land.png');
 
     await t.ev(`__p.walkTo(${w.pool[0] - .6}, ${w.pool[1] + 1.4})`); ok(await until(`!__p.toy('duiken').swimming`, 8), 'and out again, on dry land');

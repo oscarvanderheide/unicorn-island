@@ -256,7 +256,7 @@ export default {
 
     // where she can stand: the first floor that holds the spot counts
     for (const s of stairs) S.floorBox(s.h, ...s.b);
-    S.water(H_GRASS, POND); // light water: with the snorkel she swims among the ducks
+    S.water(H_GRASS, POND); // light water: she swims among the ducks, snorkel or not
     S.floor(H_HIGH, HIGH);
     for (const r of RISES) S.floor(r.h, r.pts);
     S.floor(H_GRASS, GRASS);

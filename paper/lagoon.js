@@ -3,7 +3,7 @@
 // thinking like having part of the sea be different, lighter calmer style where we can swim in"). The sea south of the sand,
 // east of the pier, is calm and light: flat sheets of pale paper laid on the water in three tones (palest by the sand), the
 // waves of the open sea cut round it, a white foam edge and a line of orange and cream floats where it ends. He picked this
-// look from the mockup (zwemzee.html, look B). Anybody may swim in it: she walks in off the sand with a splash, no snorkel.
+// look from the mockup (zwemzee.html, look B). Anybody may swim in it: she walks in off the sand, deeper step by step, no snorkel.
 // Whoever swims makes rings on the water, white paper growing in three held steps.
 //   the girl in the ring    paddles round near the pier. A tap: she waves and laughs, the water splashes
 //   the grandpa             floats on his back at the east end, eyes shut. A tap: he blows a fountain like a whale, then
@@ -157,6 +157,7 @@ export function lagoon(S, { y, sand, x0 }) {
       S.root.add(m);
     }); // (lying along the rope)
   }
+  let wetSand = null; // (the widest strip of wet sand: the shelf below is measured from it)
   // a way in (Oscar, 2026-12-01: "the lagoon is like a jump down from the beach. i want to be able to sort of smoothly walk
   // in"): three strips of wet sand along the shore, each a little lower and reaching a little further out, so she walks
   // down them into the shallow water instead of hopping off the sand's edge. Floors before the water's, the highest first
@@ -182,8 +183,11 @@ export function lagoon(S, { y, sand, x0 }) {
       S.root.add(slab(b.pts, h, h - y + 0.05, paper(c), paper('#bf9d6a')));
     });
     for (const b of bands) S.floor(b.h, b.pts);
+    wetSand = bands[bands.length - 1].pts;
   }
-  S.water(y, pts, true); // open water: anybody swims here (paper.js: S.water)
+  // open water: anybody swims here (paper.js: S.water). Past the wet sand it gets deeper step by step over two metres:
+  // she walks in, no jump (Oscar, 2026-12-04)
+  S.water(y, pts, true, 0, { d: 2, land: [sand, wetSand] });
   const inside = (x, z, m = 0.45) => inPoly(pts, x, z) && edgeDist(pts, x, z) > m; // (the set's measure)
   const near = (f, d) => Math.hypot(girl.x - f.x, girl.z - f.z) < d,
     local = (x, z) => [x - ox, z - oz];

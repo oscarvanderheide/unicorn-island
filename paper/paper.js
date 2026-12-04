@@ -1091,9 +1091,16 @@ function buildSet(def) {
       sfx.neigh();
       confetti(x, uni.y + 0.9, z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 26, starGeo, 3);
     }, // the egg opens: from now on the unicorn is with her
-    water: (h, pts, open = false, wade = 0) => {
-      s.floors.push({ h, pts: pts.map(W), swim: true, open, wade });
-    }, // light water: a floor only for somebody with a snorkel, and she swims on it (`open`: a bathing place, anyone may swim; `wade`: shallow, she wades in it this deep instead of swimming: the gummy bear's lemonade)
+    water: (h, pts, open = false, wade = 0, shelf = null) => {
+      s.floors.push({
+        h,
+        pts: pts.map(W),
+        swim: true,
+        open,
+        wade,
+        shelf: shelf && { d: shelf.d, land: shelf.land.map(p => p.map(W)) }
+      });
+    }, // light water: she swims on it, snorkel or not (Oscar, 2026-12-04: "lets not do that. let us just enter the water"). `open`: a bathing place, no mask there; `wade`: shallow, she wades in it this deep instead of swimming (the gummy bear's lemonade); `shelf` { d, land: [outlines] }: a sandy shore, she goes in deeper step by step over d from the land, no jump
     wornSlot: (f, g) => wear.take(f, g), // (a keeper's worn thing, gifts.js: one at a time, wear.js)
     keeper: (name, kind) => wear.keeper(name, kind),
     offer: (fn, peek) => {
@@ -1850,8 +1857,9 @@ let bubble = 0;
 function stepMask(dt) {
   const diving = !!(playing && playing.mask); // (the dive under the pier: a toy that wants her mask on, set-duik.js)
   const fl = girl.swimming ? floorAt(girl.x, girl.z, girl) || {} : {};
-  mask.g.visible = diving || (!!girl.swimming && !playing && girl.view !== 'back' && !fl.open && !fl.sea); // (no mask out at sea either: her mermaid tail is how she swims there)
-  if (!mask.g.visible) return; // (no mask in a bathing place: only where the snorkel is needed)
+  mask.g.visible =
+    diving || (!!girl.swimming && gear.snorkel && !playing && girl.view !== 'back' && !fl.open && !fl.sea); // (no mask out at sea either: her mermaid tail is how she swims there)
+  if (!mask.g.visible) return; // (no mask in a bathing place, nor before she has found it)
   girl.g.updateMatrixWorld(true);
   const top = girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).top);
   const k = girl.H / 1.2;
@@ -4751,6 +4759,12 @@ function seaAt(x, z) {
   }
   return { h: SEA_H, set: near, swim: true, open: false, wade: 0, sea: true };
 }
+/** how far out into a water with a sandy shelf (x, z) lies: 0 at the land's edge, 1 from `d` out */
+function shelfDeep({ d, land }, x, z) {
+  let m = Infinity;
+  for (const p of land) m = Math.min(m, inPoly(p, x, z) ? 0 : edgeDist(p, x, z));
+  return Math.min(1, m / d);
+}
 /** the floor at (x, z): the highest that is there (`who`: the figure asking; only she and hers have the open sea) */
 function floorAt(x, z, who = null) {
   let best = null;
@@ -4765,8 +4779,15 @@ function floorAt(x, z, who = null) {
           ) {
             // (a floor may be a slope: `fn` gives its height at a spot, the world's measure; the candy island's smooth hills)
             const fh = f.fn && f.h !== null ? f.fn(x, z) : f.h;
-            if (fh !== null && (!f.swim || f.open || gear.snorkel) && (!best || fh > best.h))
-              best = { h: fh, set: s, swim: !!f.swim, open: !!f.open, wade: f.wade || 0 };
+            if (fh !== null && (!best || fh > best.h))
+              best = {
+                h: fh,
+                set: s,
+                swim: !!f.swim,
+                open: !!f.open,
+                wade: f.wade || 0,
+                shelf: f.shelf
+              };
             break;
           }
   if (!best && seaGoer(who)) best = seaAt(x, z);
@@ -6747,9 +6768,16 @@ function frame(now) {
     if (f === girl || f === uni) {
       const fl = floorAt(f.x, f.z, f),
         wet = !f.lift && !(f === uni && uni.away) && !!fl?.swim;
+      // (how far in she is, 0 at the shore to 1, where a water has a sandy shelf)
+      const deep = wet && fl.shelf ? shelfDeep(fl.shelf, f.x, f.z) : 1;
       f.swimY =
-        (f.swimY || 0) + ((wet ? fl.wade || (f === girl ? 0.5 : 0.34) : 0) - (f.swimY || 0)) * Math.min(1, dt * 9);
-      if (wet !== !!f.swimming) {
+        (f.swimY || 0) +
+        ((wet ? (fl.wade || (f === girl ? 0.5 : 0.34)) * deep : 0) - (f.swimY || 0)) * Math.min(1, dt * 9);
+      // (off a sandy shore she walks in and out, deeper with each step: no jump, no splash. Oscar, 2026-12-04: "som sort of
+      // jumping animation and sound and splatter. its weird. we should like gradually enter the water")
+      const gently = wet ? deep < 1 : f.shelved && f.swimY < 0.2;
+      if (wet) f.shelved = !!fl.shelf;
+      if (wet !== !!f.swimming && !gently) {
         sfx.splash();
         confetti(
           f.x,
@@ -7688,6 +7716,8 @@ window.__p = {
       lift: girl.lift || 0,
       pose: girl.poseName,
       girl: [girl.x, girl.z, girl.y],
+      hop: girl.hop || 0,
+      swimY: girl.swimY || 0,
       uni: [uni.x, uni.z],
       eve,
       h: heightAt(girl.x, girl.z, girl),
