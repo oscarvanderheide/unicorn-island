@@ -170,9 +170,12 @@ export function lagoon(S, { y, sand, x0 }) {
       from = x0 - 0.2,
       to = EAST - 0.9,
       ease = x => Math.max(0, Math.min(1, (x - from) / 1.5, (to - x) / 1.5)); // (each strip narrows to nothing at both ends: no square corners)
+    // (each strip starts well under the sand, hidden there: the sand's floor stops 0.22 short of its drawn edge, and in
+    // between she fell through to the water's floor and climbed out again onto the first strip. Lower than the sand, so
+    // the sand's floor still wins wherever it is; where only the strip is, she stands on the sand drawn over it, topAt)
     const strip = (w, ph) => {
       const p = [];
-      for (let x = from; x <= to; x += 0.3) p.push([x, southOf(sand, x) - 0.02]);
+      for (let x = from; x <= to; x += 0.3) p.push([x, southOf(sand, x) - 0.45]);
       for (let x = to; x >= from; x -= 0.3)
         p.push([x, southOf(sand, x) - 0.02 + (w + 0.02 + Math.sin(x * 0.8 + ph) * 0.07) * ease(x)]);
       return p;
