@@ -11,8 +11,9 @@
 //   jump         someone on the screen moved a long way in one frame (set down somewhere instead of walking there)
 //   pop          someone on the screen appeared or vanished at once (written down, not counted: a puff of smoke may be meant)
 //   cards        two paper figures at the same depth from the camera, side by side overlapping: they cut into each other
-//                (not a thought bubble, which reaches down to its thinker's head; not two that move as one; not a figure
-//                and the one its `with` names: a set says so for what belongs together standing still)
+//                (not a thought bubble, which reaches down to its thinker's head, nor steam or smoke (`fx`); not two that
+//                move as one; not a figure and the one its `with` names: a set says so for what belongs together standing
+//                still, a feather in her hair, a balloon's basket)
 //   solid        someone stands inside a solid or a wall (in the bed, in the tree, in the counter)
 //   hidden       she is hidden behind something between her and the camera for more than a second
 // Nothing here changes the game: it only reads. A frame behind a dark dip, a door, the island map, or a moment a test
@@ -319,7 +320,7 @@ export function makeWatch(on) {
             `moved ${r2(d)} in one frame, from ${r2(p.x)}, ${r2(p.z)} to ${r2(f.x)}, ${r2(f.z)}`,
             { size: d, spots: spot }
           );
-        if (vis !== p.vis && (on || p.on) && clock - p.since > 0.5 && !f.bubble)
+        if (vis !== p.vis && (on || p.on) && clock - p.since > 0.5 && !f.bubble && !f.fx)
           note(s, 'pop', f.name, vis ? 'appeared at once' : 'vanished at once', { fold: 2, spots: spot });
       }
       // (how fast, to tell two that move as one: a rider and what she rides, the witch and her broom, a baby carried)
@@ -344,7 +345,8 @@ export function makeWatch(on) {
         for (let j = i + 1; j < shown.length; j++) {
           const b = shown[j];
           if (b.flat || b.H < 0.3) continue;
-          if (s.together(a, b) || a.bubble || b.bubble || a.with === b || b.with === a || asOne(a, b)) continue;
+          if (s.together(a, b) || a.bubble || b.bubble || a.fx || b.fx || a.with === b || b.with === a || asOne(a, b))
+            continue;
           const ex = b.x - a.x,
             ez = b.z - a.z;
           if (Math.abs(ex) > 4 || Math.abs(ez) > 4) continue;
@@ -355,9 +357,9 @@ export function makeWatch(on) {
           if (ay > by + b.H * 0.9 || by > ay + a.H * 0.9) continue;
           const gap = side - (a.W + b.W) * 0.35;
           if (gap >= -0.06) continue;
-          // (the cards overlap: do their drawings? a broom leaning against the witch has a wide card and a thin drawing)
+          // (the cards overlap: do their drawings, by more than a touch? a broom leaning against the witch has a wide card and a thin drawing; two girls hand in hand touch)
           const share = drawnOverlap(cam, a, b);
-          if (share > 0.05) {
+          if (share > 0.15) {
             const [p, q] = a.name < b.name ? [a, b] : [b, a];
             lasting(
               s,
@@ -383,8 +385,8 @@ export function makeWatch(on) {
         for (const q of s.sets) {
           if (f.x < q.box[0] || f.x > q.box[2] || f.z < q.box[1] || f.z > q.box[3]) continue;
           for (const o of q.solids) {
-            // (a solid's own figure, or those it says may stand in it: the birdwatcher in his heap)
-            if (o.fig || (o.of && o.of.includes(f))) continue;
+            // (a solid's own figure, or those it says may stand in it: the birdwatcher in his heap, by name)
+            if (o.fig || (o.of && o.of.includes(f.name))) continue;
             const d = Math.hypot(f.x - o.x, f.z - o.z);
             if (d < o.r - 0.08 && !s.ownSolid(f, o))
               lasting(
@@ -397,8 +399,13 @@ export function makeWatch(on) {
                 [[f.x, (f.y || 0) + f.H * 0.5, f.z]]
               );
           }
+          // (a wall right under someone is theirs: the rocking horse's own block)
           for (const [wx, wz, hx, hz] of q.walls)
-            if (Math.abs(f.x - wx) < hx - 0.05 && Math.abs(f.z - wz) < hz - 0.05)
+            if (
+              Math.abs(f.x - wx) < hx - 0.05 &&
+              Math.abs(f.z - wz) < hz - 0.05 &&
+              Math.hypot(f.x - wx, f.z - wz) > 0.06
+            )
               lasting(
                 s,
                 'solid',

@@ -7,7 +7,7 @@ const port = +process.env.PORT || 9333;   // t.mjs gives every test its own port
 // Oscar's Mac). A whole run ends after LIMIT seconds (default 15 minutes), and a page that leaves one call unanswered for
 // a minute is stuck: either way the run says so and ends, and Chrome with it.
 const LIMIT = +process.env.LIMIT || 900, CALL_LIMIT = 60;
-const stuck = why => { console.log(`STUCK ${why}: ending the run`); console.log('--- page logs ---\n' + (globalThis.__cdpLogs || []).slice(-15).join('\n')); process.exit(2); };
+const stuck = why => { console.log(`STUCK ${why}: ending the run`); try { globalThis.__printWatch && globalThis.__printWatch(); } catch {} console.log('--- page logs ---\n' + (globalThis.__cdpLogs || []).slice(-15).join('\n')); process.exit(2); };
 setTimeout(() => stuck(`the run took longer than LIMIT=${LIMIT} s (set LIMIT=<seconds> for a longer one)`), LIMIT * 1000).unref();
 // Sweep up headless Chromes whose driver was killed outright (kill -9 skips the exit handler below): they hang on
 // launchd (parent 1) and keep drawing the game. Only ours: headless, with an eh-cdp-profile.
@@ -74,6 +74,7 @@ function printWatch() {
     console.log(`CONTINUITY ${e.kind.padEnd(6)} ${String(e.at).padStart(6)} s  ${e.who}: ${e.what}${e.n > 1 ? ` (${e.n}x)` : ''}${e.dur ? `, ${e.dur} s long` : ''}  [${where}; her ${e.her.join(', ')}]${pics.length ? '  ' + pics.join(' ') : ''}`);
   });
 }
+globalThis.__printWatch = printWatch;   // (a run that gets stuck still says what the pages before it showed)
 let fsMod; const require_fs = () => fsMod;
 fsMod = await import('node:fs');
 const api = {

@@ -10,10 +10,7 @@
 export default async function (t) {
   const port = process.env.SERVE || 8765,
     secs = +(process.env.SECS || 30),
-    only = (process.env.ONLY || '')
-      .toLowerCase()
-      .split(',')
-      .filter(Boolean),
+    only = (process.env.ONLY || '').toLowerCase().split(',').filter(Boolean),
     from = +(process.env.FROM || 0),
     to = +(process.env.TO ?? 999);
   const open = async () => {
@@ -57,9 +54,10 @@ export default async function (t) {
         walked++;
       }
     }
-    const w = await t.ev(`__p.watch()`);
+    const w = await t.ev(`__p.watch()`),
+      c = await t.ev(`__p.watch('cost')`);
     console.log(
-      `${ok ? 'ok  ' : 'FAIL'} ${String(i).padStart(2)} ${name}: ${w.counted} to look at${walked ? `, walked to ${walked} places` : ''}`
+      `${ok ? 'ok  ' : 'FAIL'} ${String(i).padStart(2)} ${name}: ${w.counted} to look at${walked ? `, walked to ${walked} places` : ''}${c ? ` (watching cost ${(c.all / c.frames).toFixed(2)} ms a frame, ${c.worst.toFixed(0)} ms at worst, ${c.frames} frames)` : ''}`
     );
   }
 }

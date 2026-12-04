@@ -124,6 +124,8 @@ function steamOf(S, name, cols, n = 9) {
   const ps = Array.from({ length: n }, (_, i) => {
     const f = S.figure(name + i, puffCard(cols[i % cols.length]));
     f.thing = true;
+    // (steam drifts through itself and whatever it rises past: not someone running into something, watch.js)
+    f.fx = true;
     f.g.visible = false;
     if (f.mesh) f.mesh.castShadow = false;
     return { f, t: -1, dx: 0, i };

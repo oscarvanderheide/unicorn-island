@@ -118,7 +118,7 @@ export function watcher(S, kind, x, z) {
   heap.z = z + 0.1;
   // (he stands in his heap's solid, his legs behind its drawing: meant, so the continuity watchdog lets it be, watch.js)
   f.with = heap;
-  S.solid({ x: x - ox, z: z - oz, r: 0.5, of: [f, heap] });
+  S.solid({ x: x - ox, z: z - oz, r: 0.5, of: [f.name, heap.name] });
   const DOWN = 0.12, // (crouched: his eyes just over the heap)
     UP = 0.38; // (up: his feet still behind the heap, not standing in the air over it)
   f.sink = DOWN;

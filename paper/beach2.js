@@ -863,9 +863,10 @@ export function vendor(S, who, item, x, z, fr) {
   f.x = wx;
   f.z = wz;
   f.face = 1;
-  S.solid({ x: x + 0.5, z, r: 0.7 });
+  // (she stands in her own cart's solids: her card is her and her cart, watch.js)
+  S.solid({ x: x + 0.5, z, r: 0.7, of: [f.name] });
   // (and her own left side: the card is as wide there, and her sister running hide and seek cut through it: seek.js)
-  S.solid({ x: x - 0.45, z, r: 0.42 });
+  S.solid({ x: x - 0.45, z, r: 0.42, of: [f.name] });
   const it = S.figure(item, CARDS3[item]);
   it.thing = true;
   it.g.visible = false;

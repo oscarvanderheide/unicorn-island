@@ -1841,6 +1841,8 @@ function stepFin(dt) {
 /* the mask and snorkel she wears while she swims: a card of its own on her face */
 const mask = makeFigure('snorkel', SNORKEL);
 mask.thing = true;
+// (worn on her face: it belongs on her card, watch.js)
+mask.with = girl;
 mask.g.visible = false;
 let bubble = 0;
 function stepMask(dt) {
@@ -3936,6 +3938,8 @@ function stepHairFeathers() {
     if (!f) {
       f = hairFeathers[b] = makeFigure('veer-haar-' + b, THINGS['veer-' + b]);
       f.thing = true;
+      // (in her hair: it belongs on her card, watch.js)
+      f.with = girl;
       f.g.scale.setScalar(1.5);
       f.act = () => {
         f.setFrame(0);
@@ -7163,7 +7167,14 @@ function watchFrame(dt, cut) {
   // (the watchdog only looks: if it ever fails, the game goes on, and the failure is written down once)
   if (watchBroke) return;
   try {
+    const t0 = performance.now();
     watchLook(dt, cut);
+    // (what the watchdog costs: the slowest frame and the time all together, in ms)
+    const ms = performance.now() - t0;
+    watch.cost = watch.cost || { worst: 0, all: 0, frames: 0 };
+    watch.cost.worst = Math.max(watch.cost.worst, ms);
+    watch.cost.all += ms;
+    watch.cost.frames++;
   } catch (e) {
     watchBroke = true;
     console.error('the continuity watchdog failed and stopped watching:', e);
@@ -7670,6 +7681,7 @@ window.__p = {
     if (cmd === 'excuse') return (watch.excuse(arg ?? 1.2, 'test'), true);
     // (for the watchdog's own test: a camera cut in plain view, as a careless scene would make it)
     if (cmd === 'cut') return ((camCut = true), true);
+    if (cmd === 'cost') return watch.cost || null;
     return watch.report(cmd === 'take');
   },
   dbg: {

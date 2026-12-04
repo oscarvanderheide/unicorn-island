@@ -635,6 +635,8 @@ export function balloon(S, x, y, z) {
   };
   const car = S.figure('ballon', ENVELOPE),
     front = S.figure('ballonmand', BASKET);
+  // (the basket hangs under its balloon: one thing, watch.js)
+  front.with = car;
   const place = () => {
     car.x = front.x = wx;
     car.z = wz;
