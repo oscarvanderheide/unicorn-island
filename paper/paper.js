@@ -96,6 +96,7 @@ import { PRICES } from './props.js';
 import { likes } from './likes.js';
 import { wearing } from './wear.js';
 import { rainWorld } from './rain.js';
+import { makePhotos } from './camera.js';
 import { ORIGIN, WORLDS, SPREAD } from './lands.js';
 const SETS = {
   eiland,
@@ -1016,6 +1017,7 @@ function buildSet(def) {
     sister: () => zus.kid, // which of the two is at home asleep
     swap: quiet => swapSisters(quiet), // the sisters change places, as the button does (quiet: with no hop or confetti, for a moment that shows the change itself) (a tap on her sister asleep in bed wakes her: set-huis.js)
     zus: () => zus, // her sister herself: a toy may ask her out to play (zus.out), and she goes back to bed when it lets her go
+    photos: () => photos, // the camera's prints (camera.js): the board at home pins them up
     morning: () => {
       eveTarget = 0;
       skyIcon(false);
@@ -1452,6 +1454,8 @@ function loadWorld(name) {
   [uni.x, uni.z] = set.uni;
   uni.face = 1;
   gear.snorkel = gear.oars = gear.potion = gear.wings = name !== group[0];
+  // (a ?set= link has every tool, the camera too; a story start gets it from the save)
+  if (ASK.has('set')) gear.camera = true;
   quest.stage = 'baby';
   uni.away = false;
   eggShow = 0;
@@ -2307,6 +2311,15 @@ const sfx = {
   },
   click() {
     tone(900, 0.04, 'square', 0.04, 0.7);
+  },
+  /** the camera's shutter: a soft snick, open and shut (camera.js) */
+  shutter() {
+    noise(0.05, 0.12, 2500);
+    tone(1400, 0.03, 'square', 0.035, 0.6);
+    setTimeout(() => {
+      noise(0.07, 0.09, 1800);
+      tone(1000, 0.04, 'square', 0.03, 0.7);
+    }, 90);
   },
   /** a slide whistle, high to low: something falling, as in an old cartoon (mamafly.js) */
   whistle(d = 1.0) {
@@ -4967,6 +4980,7 @@ function readPad() {
       else takeOff();
     }
     if (press(PB.R1)) skyBtn.click();
+    if (press(PB.SQ) && gear.camera) photos.take();
     if (press(PB.OPT)) {
       pad.pick = saveSlot - 1;
       openSaves();
@@ -5452,6 +5466,16 @@ const store = {
 const TESTING = ASK.has('test') || ASK.has('dev'); // (?dev, or the older ?test: Oscar's story points, below: then the game plays in a save of its own, and the girls' three are left alone)
 let saveSlot = TESTING ? 'test' : Math.min(SLOTS, Math.max(1, +store.get('eh-paper-slot') || 1)),
   saving = true;
+/* the camera's prints are kept beside each save, in a key of their own (camera.js): a full store loses prints, never the game */
+const photoKey = n => 'eh-paper-fotos-' + n;
+const photos = makePhotos({
+  // (a ?set= link saves nothing, so its photos are kept only while the page is open)
+  key: ASK.has('set') ? null : photoKey(saveSlot),
+  button: document.getElementById('camera'),
+  sfx,
+  has: () => !!gear.camera,
+  canShoot: () => !(playing && playing.cinema) && !(+fadeEl.style.opacity > 0.05)
+});
 function peekSave(n) {
   try {
     const s = JSON.parse(store.get(slotKey(n)) || 'null');
@@ -5463,6 +5487,7 @@ function peekSave(n) {
 function readSave() {
   if (ASK.has('new')) {
     store.del(slotKey(saveSlot));
+    photos.wipe();
     const u = new URL(location.href);
     u.searchParams.delete('new');
     history.replaceState(null, '', u.href);
@@ -5588,6 +5613,7 @@ function playSlot(n) {
 }
 function wipeSlot(n) {
   store.del(slotKey(n));
+  store.del(photoKey(n));
   if (n === saveSlot) {
     saving = false;
     goAgain();
@@ -5961,6 +5987,10 @@ const STORY_POINTS = [
         }
       ],
       [
+        'The morning after a round: a present (the camera)',
+        { stage: 'zoek', gear: { cycle: 1, coat: 1, herd: [0] }, at: ['huis', 'start'] }
+      ],
+      [
         'The flight home, and the dream again',
         {
           stage: 'baby',
@@ -5987,7 +6017,10 @@ function pointWhere(at) {
 }
 function goToPoint(name, o) {
   saving = false;
-  if (!o) store.del(slotKey('test'));
+  if (!o) {
+    store.del(slotKey('test'));
+    store.del(photoKey('test'));
+  }
   else
     store.set(
       slotKey('test'),
@@ -6202,6 +6235,7 @@ function openingPicks() {
         holdBin(sv, n, () => {
           sfx.thud();
           store.del(slotKey(n));
+          store.del(photoKey(n));
           if (n === saveSlot && SAVED) {
             // (the game behind is the one thrown away: start the page again, straight to these cards)
             saving = false;
@@ -6930,6 +6964,7 @@ function frame(now) {
   }
   if (skyBtn.classList.contains('nudge') !== nudge) skyBtn.classList.toggle('nudge', nudge);
   nudge = false;
+  photos.show(!!gear.camera);
   post.uniforms.focus.value = camera.position.distanceTo(new THREE.Vector3(girl.x, girl.y + 0.5, girl.z));
   if (stepped) post.uniforms.seed.value = (tick % 12) * 1.37;
 
@@ -6982,6 +7017,8 @@ function frame(now) {
     renderer.setRenderTarget(null);
     renderer.render(scene, eye);
   }
+  // a photo is taken from the picture just drawn (the canvas keeps it only until this frame is shown: camera.js)
+  if (photos.wants()) photos.grab(canvas);
   measure(now);
   requestAnimationFrame(frame);
 }
@@ -7136,6 +7173,12 @@ window.__p = {
     if (peek) q.seek.peekNow();
     const st = q.seek.state();
     return { ...st, covers: q.seek.covers.map(c => [c.x, c.z, c.W, c.H]), zus: [zus.x, zus.z, zus.y, zus.lift] };
+  },
+  /** (for tests) the camera: does she have it, how many prints, is the button showing; `take`: a photo now */
+  camera(take) {
+    if (take) photos.take();
+    const b = document.getElementById('camera');
+    return { has: !!gear.camera, n: photos.list().length, button: !!b && !b.hidden, key: photos.key };
   },
   /** (for tests) figure `name` is given `kind` as if from her hands (gifts.js): `gave`, the flower's { kind, v } */
   gift(name, kind, gave) {

@@ -7,6 +7,8 @@ import { cutout, drawKid, lookOf } from './figures.js';
 import { PAPER } from './kit.js';
 import { rocker } from './hobbel.js';
 import { run } from './sister.js';
+import { gift } from './gear.js';
+import { CAMERA, PRESENT, photoBoard, openPhotoBook } from './camera.js';
 
 const W = 7.2,
   D = 3.3,
@@ -631,6 +633,64 @@ export default {
     /* ---------------- the rocking unicorn (hobbel.js) in the free corner left of Anna's bed: climb on and rock it, in time ---------------- */
     const hobbel = rocker(S, -2.45, 0.62, [-0.9, 1.2]); // (in front of the bed's end, not level with it: Oscar saw it run into the bed; and clear of the side wall, which its mane swept into as it rocked)
 
+    /* ---------------- the camera (camera.js): a present on the rug the morning after her first whole round, and the
+       cork board over Fenna's bed where the prints are pinned (right of the window, as the heart is left of it) ---------------- */
+    const photos = S.photos();
+    const board = photoBoard(photos, 1.1, 0.82);
+    put(board, 1.78, 1.6, -D / 2 + 0.05);
+    S.tap(
+      board,
+      () => {
+        if (S.playing() || !board.visible) return;
+        openPhotoBook(photos, sfx);
+      },
+      'fotos'
+    );
+    const PRX = -0.72,
+      PRZ = 0.22,
+      present = S.figure('cadeau', PRESENT),
+      [pwx, pwz] = S.at([PRX, PRZ]),
+      giveCamera = gift(S, 'fototoestel', CAMERA);
+    present.x = pwx;
+    present.z = pwz;
+    let unwrapping = false;
+    const presentDue = () =>
+      ((S.gear.cycle || 0) >= 1 || (S.gear.herd || []).length > 0) &&
+      !S.gear.camera &&
+      S.quest.stage !== 'dream' &&
+      !girl.asleep;
+    present.act = tick => {
+      present.setFrame(unwrapping ? 1 : 0);
+      present.tilt = unwrapping ? 0 : Math.sin(tick * 0.4) * 0.04;
+    };
+    present.onTap = () => {
+      if (S.playing() || unwrapping || !presentDue()) return;
+      S.walkThen(
+        pwx + 0.72,
+        pwz + 0.12,
+        () => {
+          if (unwrapping) return;
+          unwrapping = true;
+          girl.face = -1;
+          sfx.boing();
+          present.hopV = 2.2;
+          S.confetti(pwx, 0.7, pwz, ['#bba6ea', '#e6b748', '#f4a6c4', '#fcf8f1'], 16, S.starGeo, 2);
+          setTimeout(() => {
+            giveCamera([pwx, 0.45, pwz], () => {
+              S.gear.camera = true;
+              present.g.visible = false;
+              unwrapping = false;
+              // its first picture, by itself: her in her room, so the button means something before she presses it
+              girl.view = 'front';
+              photos.nudge();
+              setTimeout(() => photos.take(), 500);
+            });
+          }, 650);
+        },
+        0.3
+      );
+    };
+
     S.floor(0, rect(-W / 2 + 0.05, -D / 2 + 0.1, W / 2 - 0.05, D / 2 - 0.02));
     S.door('voordeur', [-W / 2, D / 2 - 0.3, W / 2, D / 2 + 0.1], [0, D / 2 - 0.95], [0, 1]); // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it)
 
@@ -883,6 +943,8 @@ export default {
       shadow: { follow: 20 },
       step({ dt }) {
         hobbel.step({ dt });
+        board.visible = !!S.gear.camera || photos.list().length > 0;
+        present.g.visible = unwrapping || presentDue();
         {
           const [fx, fz] = S.at(front),
             near = Math.hypot(girl.x - fx, girl.z - fz) < 1.1 && !girl.asleep && Math.abs(girl.lean || 0) < 0.5; // her reflection, drawn again only when she or her look changes
@@ -960,7 +1022,13 @@ export default {
           riseTall: 0.5
         }
       ],
-      spots: { bed: [beds.anna.x, 0.6, beds.anna.z], lamp: [0, 0.8, -D / 2 + 0.3], mirror: [MX, 1, MZ] },
+      spots: {
+        bed: [beds.anna.x, 0.6, beds.anna.z],
+        lamp: [0, 0.8, -D / 2 + 0.3],
+        mirror: [MX, 1, MZ],
+        board: [1.78, 1.6, -D / 2 + 0.1],
+        present: [PRX, 0.3, PRZ]
+      },
       places: {
         start: [0, D / 2 - 0.95],
         bed: [beds.anna.x + 0.25, beds.anna.z + 0.78],
@@ -972,7 +1040,10 @@ export default {
         lit,
         dreaming: theDream.on(),
         mirror: !!document.getElementById('mirrorbook'),
-        reflection: !!shown
+        reflection: !!shown,
+        present: present.g.visible,
+        board: board.visible,
+        album: !!document.getElementById('photobook')
       })
     };
   }

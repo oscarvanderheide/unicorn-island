@@ -993,6 +993,41 @@ keeps its own round at the beech (crossing.js); this is the village's, the meado
   into nobody's card), and three rounds with a check that on her way she cuts into nobody's card (two
   cards at about the same depth from the camera and overlapping side by side); `__p.seek(island, hide, peek)`.
 
+## The camera (Oscar, 2026-12-03)
+
+"the camera also sounds nice. should be some item we get from a secret island or maybe after finishing the story once."
+Everything below is Claude's (camera.js; the present and the board in set-huis.js):
+- **How she gets it: after the story, once.** The morning after her first whole round (the castle, the flight home, the
+  dream: `gear.cycle`, or `gear.herd` in a save from before that) a present with a mustard bow stands on the rug in her
+  bedroom. Chosen over a secret island because the story's end is already a coming home to this room, and the camera's
+  pictures go on this room's wall. A tap: she walks up, the lid pops off, the camera flies up over her head (`gift`,
+  gear.js), and it takes its first picture by itself (her in her room), so the button means something before she
+  presses it. The button wiggles a few times. A save that has finished a round finds the present the next time she is
+  home. The party film and the round's end were left as they are. A `?set=` link has the camera at once.
+- **The button**: round, bottom left (a little pink camera; raised above the dev readout with `?dev`); □ on the
+  controller. A tap is a photo of what is on the screen: a soft shutter click, a white flash, and the print slides up
+  out of the button, turns to show itself and flies off up. No photo in a film or in a door's fade (the buttons are
+  hidden there anyway). The frame loop takes it right after drawing (`photos.grab`): the canvas has no
+  `preserveDrawingBuffer`.
+- **The prints**: the middle of the screen, 4 by 3, 240 × 180, a JPEG of about 10 kB. They are kept beside each save in
+  a key of their own (`eh-paper-fotos-<save>`, the newest twelve), written and read back; when the browser's store is
+  full the oldest go first. That way a full store can never stop the game itself from being saved. Wiping a save (the
+  bin, `?new`, the story book's new game) wipes its prints. A `?set=` link keeps its photos only while the page is
+  open, as it saves nothing else.
+- **The wall**: a cork board in a wooden frame over Fenna's bed, right of the window as the heart is left of it, shown
+  once she has the camera. The prints are pinned on it newest first, each a little tilted with a coloured pin. There are
+  as many places as prints (one big, then two by two, three by three, four by three), so it is never half empty and
+  nothing asks to be filled. One canvas, painted again when a print comes. A tap on it: the prints come up big on a cork
+  sheet (newest first); a tap on one shows it over the whole screen; the ✕, a tap beside the sheet or ○ closes it.
+  Nothing counts the photos.
+- Story book point: "The morning after a round: a present (the camera)".
+- Test: `tests/t-paper-camera.mjs` (`ONLY=get|wall|layout`): the present after a round, a real tap unwraps it, the
+  first print by itself, the button with a real click, prints that are real pictures (their pixels differ), all still
+  there after a reload, the board in the room, the big sheet fitting 750 × 313, and no two buttons on top of each other
+  while riding with wings. Checked by eye at 750 × 313: the present on the rug, the camera over her head, the flash,
+  the board with four and with twelve prints, the sheet with four and with twelve, one print big, the buttons on the
+  meadow. Not checked: the shutter by ear, a real phone, the pad's □.
+
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 
 A bonus after flying: "an island where we can enter a submarine thats at a jetty in the water. when we enter we go down in
