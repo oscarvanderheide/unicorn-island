@@ -743,12 +743,19 @@ export default {
         f.face = -b.side;
         return;
       }
+      // (she turns about her hips, which stay up at the bedspread and rise to where they are lying down, so her body
+      // never goes down into the bed as she lays herself back or sits up: turned about her feet, down in the bed, it
+      // did, Oscar: "she disappears partly inside of the bed parts". Her legs, under the bedspread, swing up behind it.)
       const e = ease(Math.min(1, k / TIP)),
-        lift0 = 0.3 - (f.seat || 0.3);
+        up = 1 - (1 - e) * (1 - e),
+        h = f.seat || 0.3,
+        a = ((-b.side * Math.PI) / 2) * e,
+        hx = bx - b.side * (0.25 + (LIE.feet - h - 0.25) * e),
+        hy = 0.44 + (LIE.lift - 0.44) * up;
       f.view = 'front';
-      f.x = bx - b.side * (0.25 + (LIE.feet - 0.25) * e);
-      f.lift = lift0 + (LIE.lift - lift0) * e;
-      f.lean = ((-b.side * Math.PI) / 2) * e;
+      f.lean = a;
+      f.x = hx + h * Math.sin(a);
+      f.lift = hy - h * Math.cos(a);
       const bed = b.side < 0 ? 'bedL' : 'bedR',
         q = k >= 1 ? 3 : Math.floor(((k - TIP) / (1 - TIP)) * 3);
       f.poseName = k < TIP ? null : q >= 3 ? bed : bed + q;
