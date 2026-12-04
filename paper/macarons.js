@@ -710,8 +710,8 @@ export function macaronHill(S, cx, cz, y, o = {}) {
           if (!herd) {
             herd = true;
             const b = nearest(u);
-            // (on the stair already: there; else from the stair's foot)
-            bu = b.d < 0.4 ? b.u : 0;
+            // (on the stair already: there; else from the stair's foot, or from its top when it is up on the cake)
+            bu = b.d < 0.4 ? b.u : (u.y || 0) > TOP - 0.5 ? NL - 1 : 0;
             lastU = p.u;
             // (from where it was it walks onto the stair, round the cake's lowest tier, not put there: Oscar, 2026-12-05,
             // "buggy jittery"; it was put there two steps at once, up onto a tier and down again)
