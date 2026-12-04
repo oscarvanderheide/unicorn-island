@@ -422,7 +422,7 @@ stars, and at the end the castle's tower).
 - **The witch's first meeting** (Oscar: she "doesnt even know what the problem is"): she **comes flying in on her
   broom** (not out of the pot), a loop, and lands by the pot, glad about the egg; then **both girls** each think of the
   giant pumpkin on the bridge (a cloud each); she looks at their clouds, gasps, hand over her mouth (her pumpkin!),
-  scratches her chin under a cloud of the pumpkin, rocking, humming (was a swirl till 2026-12-04); **aha**: a star pings over her hat and the hat springs up; only then her three
+  scratches her chin under a "..." cloud, humming (was a swirl till 2026-12-04); **aha**: a star pings over her hat and the hat springs up; only then her three
   clouds, one by one, each beside who has it.
 - **The pumpkin shrinks, and the witch comes to see**: on her broom, a happy loop over the bridge, and home again. So the
   kids know she can fly before they need flying.
@@ -601,7 +601,7 @@ needs to feel right and not rushed".
 - **The film** (mamafly.js, beats in `B`): mama glides to the tower as before; then back on the cake the three stand across its
   top side-on, her baby nearest the castle and nearest the camera. Excited (hops, turning about, neighs, little stars, about
   3.5 s); she looks up after her mama; up on her hind legs kicking, a big hop, plop; a run-up of little hops, up, plop again;
-  sad (head down, three falling notes, two tears, the camera slowly in, about 4 s); the girls think, a pondering cloud over each (about
+  sad (head down, three falling notes, two tears, the camera slowly in, about 4 s); the girls think, a hand under each chin and a "..." cloud over each (about
   4.5 s); aha, a star; both think of the witch on her broom while her baby looks up at their clouds. About 41 s in all. (2026-12-02: about 45 s, with her wish bubble and her crying: see below.)
 - Tests: `t-paper-candylead.mjs` and `t-paper-mama.mjs` eat the strawberry to start the film.
 - **Paper berries** round the ledges (Oscar: "the decorations on the sides of the layers of the cake should be paper style"):
@@ -625,7 +625,7 @@ witch: "kinda weird ... the girls hand her the feather as if they knew what was 
   should be worn by the character in hair"): every feather she has stands up behind her head in a little fan till the wings
   are made. `S.feathers.inHair(bird, on)` hides one while a film flies it to the pot; `hairAt(bird)` is where it is.
 - **The witch's try, retold** (folk.js mode `try`, beats in `TRY`): the girls' clouds (mama on the tower, the baby plopping),
-  her pondering cloud (the baby who cannot fly), aha; then she thinks of the feather (a bubble of it) and holds her open hand out to the girl while the feather in
+  her "..." cloud, aha; then she thinks of the feather (a bubble of it) and holds her open hand out to the girl while the feather in
   her hair twinkles; it flies from her hair into the pot; she stirs and red, blue and yellow steam billows up (paper puffs,
   `steamOf`); two little red wings rise out of the steam and fly onto the baby (`wingsCard`, `flyWings`); the flap, the
   wobble, the plop; the wings go poof and the feather hops back into her hair; she thinks again, the owl with her feather on
@@ -680,7 +680,7 @@ scene / game with the parrot." Built that day (mamafly.js, beats `B` and `C2`):
   new hook in paper.js `tapFigure`), and her girl walks to her side: the second film.
 - **The second film** (about 21 s, from the island's own camera, so nothing cuts): she looks at her girl and sniffs, looks up
   at the sky, and thinks a bubble of a candy pink helicopter (`HELI`, its rotor kept inside the cloud's top lobes), the rotor
-  fluttering, two hopeful hops; it pops, her head goes down. Her sister has come running. The girls think, a pondering cloud over each (mama on the tower, the baby who fell);
+  fluttering, two hopeful hops; it pops, her head goes down. Her sister has come running. The girls think, a hand under each chin and a "..." cloud over each;
   aha; then one bubble over both (`bubbleOverTwo` in bubble.js: a cloud without puffs between and over their heads, and two
   trails of three puff cards, placed every frame, the smallest just over each head, as `bubbleOver` does for one): the witch on
   her broom. Her baby looks up at it, hops and neighs. Then `gear.sawMama`, and the parrot takes the oar.
@@ -1278,8 +1278,10 @@ Each girl and unicorn needs a side, front and back view.
 ## Thinking you can see (Oscar, 2026-12-04)
 
 Oscar: "in the cutscenes sometimes the witch or the sisters think and its indicated with a purple spiral but its not clear to
-others at all this indicates thinking". The spiral is gone. Somebody who does not know yet gets a **pondering cloud**
-(`bubbleOver(..., ponder = true)` in `bubble.js`): a picture of what puzzles her, as every other cloud holds a picture,
-which rocks from side to side in three held poses while she sways her head along and hums "hmm-mm" (`sfx.hum`). The witch's
-first meeting: the giant pumpkin (the girls thought of it just before). Her try: the baby who cannot fly. The girls before
-the witch on her broom: mama far off on the tower, and the baby who fell. Then the aha, as before.
+others at all this indicates thinking". The spiral is gone. A first try put a picture of the problem in the cloud (the
+pumpkin, the baby who fell, mama on the tower), rocking; Oscar: "rocking sway and humm can be fine. but the content of the
+thinking balloon not so much ... some sort of facial expression with hand under chin and like "..." with the dots appearing
+and dissapearing would perhaps be better". So now somebody who does not know yet (`bubbleOver(S, name, THOUGHTS.dots, 0,
+size, true)` in `bubble.js`) gets a cloud in which three dots come one by one and go again; she puts her hand under her chin
+and looks up, with a small closed "hmm" mouth (a sister's pose `think` in `kids.js`, the witch's drawing 13 in `story.js`),
+sways her head from side to side and hums "hmm-mm" (`sfx.hum`). Then the aha, as before.

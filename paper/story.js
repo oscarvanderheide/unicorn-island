@@ -89,6 +89,8 @@ function eyeAt(g, x, y, r, how, lw = 2.4, side = 1) {
   if (how === 'shut') return line(g, DARK, lw, arc(x, y - r * 0.5, r * 1.05, 0.2 * PI, 0.8 * PI));
   if (how === 'glad') return line(g, DARK, lw, arc(x, y + r * 0.7, r * 1.05, 1.2 * PI, 1.8 * PI));
   const k = how === 'wide' ? 1.3 : 1;
+  // ('up': looking up, thinking: the dot a little higher, its glint at the top)
+  if (how === 'up') y -= r * 0.45;
   ink(g, DARK, E(x, y, r * 0.86 * k, r * 1.08 * k));
   ink(g, '#fff', E(x + side * r * 0.3 * k, y - r * 0.4 * k, r * 0.32 * k, r * 0.32 * k));
 }
@@ -116,6 +118,13 @@ function head(g, x, y, rot, o) {
   ink(g, 'rgba(240,110,135,.48)', E(-5, 18, 6.5, 5));
   ink(g, sk2, E(16, 11, 4.4, 3.6));
   if (m === 'smile') line(g, MOUTH, 2.6, arc(16, 17, 7, 0.2 * PI, 0.8 * PI));
+  // "hmm": a small shut mouth pushed to one side, thinking
+  if (m === 'hmm')
+    line(g, MOUTH, 2.6, [
+      [13, 20],
+      [18, 18.5],
+      [23, 19.5]
+    ]);
   if (m === 'big') line(g, MOUTH, 2.8, arc(16, 12.5, 11.5, 0.16 * PI, 0.84 * PI, 8));
   if (m === 'laugh') {
     ink(g, MOUTH, gg => {
@@ -163,7 +172,7 @@ const SPOON = [
 const PALM = [HX + 100, 212];
 function drawHeks(g, f) {
   const oops = f === 12,
-    chin = f === 13; // (12: a gasp, her hand over her mouth; 13: thinking hard, her hand under her chin. Both with her hat on)
+    chin = f === 13; // (12: a gasp, her hand over her mouth; 13: thinking hard, her hand under her chin, looking up, her mouth a small "hmm". Both with her hat on)
   const tiny = f >= 4 && f < 8,
     bare = f >= 8 && f < 12;
   f = oops || chin ? 2 : f % 4; // (frames 4 to 7: the same four with her hat shrunk to a thimble by her own shrinking potion; 8 to 11: her hat off, on the ground)
@@ -371,9 +380,9 @@ function drawHeks(g, f) {
   };
   head(g, ...at([cx + 6, 136]), oops ? 0.06 : chin ? -0.22 : ask ? -0.13 : glad ? -0.2 : f ? 0.1 : 0, {
     skin: [sk, sk2],
-    eyes: oops ? 'wide' : glad ? 'glad' : 'open',
-    mouth: glad ? 'laugh' : chin ? 'smile' : 'big',
-    brows: ask,
+    eyes: oops ? 'wide' : glad ? 'glad' : chin ? 'up' : 'open',
+    mouth: glad ? 'laugh' : chin ? 'hmm' : 'big',
+    brows: ask || chin,
     back: () => piece(g, hair2, U(E(-30, 6, 27, 27), E(-36, 30, 17, 15))),
     top: () => {
       piece(g, hair, U(E(-36, -3, 12, 13), E(-39, 17, 11, 12), E(-33, 33, 9, 9)), 0.6);

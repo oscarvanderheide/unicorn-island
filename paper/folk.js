@@ -166,7 +166,7 @@ function steamOf(S, name, cols, n = 9) {
 
 // what the girls show the witch before her try (Oscar, 2026-11-30: the girls' clouds first, then her aha): mama on top of the
 // castle's tower, and the baby on her bottom after trying to fly
-export const MAMA_TOWER = {
+const MAMA_TOWER = {
   w: 220,
   h: 270,
   frames: 1,
@@ -226,7 +226,7 @@ export const MAMA_TOWER = {
     g.restore();
   }
 };
-export const BABY_PLOP = {
+const BABY_PLOP = {
   w: 230,
   h: 200,
   frames: 1,
@@ -1407,13 +1407,11 @@ export function witch(S, x, z, house = null) {
     home = [f.x, f.z];
   const wishBub = Object.fromEntries(ORDER.map(k => [k, bubbleOver(S, 'heks-wens-' + k, WISH[k], 0, 1.9)]));
   // the meeting's new parts (Oscar, 2026-11-30): she flies in on her broom; both girls think of the giant pumpkin; she gasps,
-  // thinks hard (a pondering cloud, bubble.js), and has her aha; only then her three wishes. Never rushed: every beat has its
+  // thinks hard ("..." in a cloud, bubble.js), and has her aha; only then her three wishes. Never rushed: every beat has its
   // own time
   const broom = broomFor(S, f),
-    // (what she turns over in her mind before her aha: the giant pumpkin on the bridge, as in the girls' clouds just before;
-    // and before her try's aha the baby who cannot fly, as in the sister's cloud)
-    pumpkinPonder = bubbleOver(S, 'heks-denkt-pompoen', THOUGHTS.pompoen, 0, 1.25, true),
-    babyPonder = bubbleOver(S, 'heks-denkt-plof', BABY_PLOP, 0, 1.25, true),
+    // (before each aha she thinks hard: "..." in her cloud, the dots coming and going, bubble.js)
+    ponder = bubbleOver(S, 'heks-denkt', THOUGHTS.dots, 0, 1.1, true),
     MEET_SIS = {};
   const girlPumpkin = bubbleOver(S, 'meet-pompoen-zij', THOUGHTS.pompoen, 0, 1.2),
     sisPumpkin = bubbleOver(S, 'meet-pompoen-zus', THOUGHTS.pompoen, 0, 1.2);
@@ -1644,8 +1642,7 @@ export function witch(S, x, z, house = null) {
       const y0 = base;
       think.step(dt);
       broom.step(dt);
-      pumpkinPonder.step(dt);
-      babyPonder.step(dt);
+      ponder.step(dt);
       girlPumpkin.step(dt);
       sisPumpkin.step(dt);
       mamaThought.step(dt);
@@ -1886,17 +1883,17 @@ export function witch(S, x, z, house = null) {
           f.hopV = 2.6;
           sfx.boing();
         }
-        // she thinks hard, her hand under her chin, the pumpkin in her cloud rocking as she sways and hums
+        // she thinks hard: her hand under her chin, looking up, "..." in her cloud; she sways her head and hums
         if (t >= 16.9 && t - dt < 16.9) {
           meetToy.look = [f.x + 0.4, f.z + 0.4];
           meetToy.shot.span = 8.4;
           meetToy.shot.ly = 1.25;
           f.face = 1;
-          pumpkinPonder.show(3.6, f, 1.72, -1);
+          ponder.show(3.6, f, 1.72, -1);
         }
         // aha! a star pings over her hat and up she springs
         if (t >= 20.6 && t - dt < 20.6) {
-          pumpkinPonder.hide();
+          ponder.hide();
           f.hopV = 3.4;
           sfx.chime();
           sfx.whoosh();
@@ -2058,17 +2055,17 @@ export function witch(S, x, z, house = null) {
           plopThought.show(4.2, zs, null, 1);
           zs.hopV = 1.2;
         }
-        // she thinks hard (her hand under her chin, and in her cloud the baby who cannot fly, rocking as she sways and hums)
-        // ... and aha! (a star over her hat, up she springs)
+        // she thinks hard (her hand under her chin, looking up, "..." in her cloud, swaying and humming) ... and aha! (a star
+        // over her hat, up she springs)
         if (t >= 7.8 && t - dt < 7.8) {
           tryToy.look = [f.x + 0.5, f.z + 0.4];
           tryToy.shot.span = 8;
           tryToy.shot.ly = 1.2;
           f.face = 1;
-          babyPonder.show(3, f, 1.72, -1);
+          ponder.show(3, f, 1.72, -1);
         }
         if (t >= T.aha && t - dt < T.aha) {
-          babyPonder.hide();
+          ponder.hide();
           f.hopV = 3.4;
           sfx.chime();
           sfx.whoosh();

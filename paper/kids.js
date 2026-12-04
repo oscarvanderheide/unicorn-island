@@ -250,6 +250,12 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 13 + A * 0.9, sh - A * 0.7];
       r.handF = [cx + 4 + A * 0.9, sh - A * 0.6];
     }
+    // thinking hard (bubble.js, a cloud with "..."): her near hand under her chin, the elbow out in front; she looks up
+    if (pose === 'think') {
+      r.think = true;
+      r.elbowN = [cx + 30, sh + A * 0.62];
+      r.handN = [cx + 24, o.headY + o.head + 1];
+    }
     return r;
   }
   const cx = 100,
@@ -288,6 +294,11 @@ function rig(o, view, pose, f) {
   if (pose === 'up') {
     r.handL = [cx - w0 - 2 - A, sh - A * 0.75];
     r.handR = [cx + w0 + 2 + A, sh - A * 0.75];
+  }
+  if (pose === 'think') {
+    r.think = true;
+    r.elbowR = [cx + w0 + 12, sh + A * 0.6];
+    r.handR = [cx + 10, o.headY + o.head + 1];
   }
   return r;
 }
@@ -477,6 +488,8 @@ const collar = (g, o, cx) =>
   );
 /** an eye: open, a dot with a glint; shut, a little arc */
 function eyeAt(g, x, y, r, eyes) {
+  // ('up': looking up, thinking: the dot a little higher)
+  if (eyes === 'up') y -= r * 0.45;
   if (eyes !== 'shut') {
     ink(g, '#33262e', E(x, y, r * 0.86, r * 1.08));
     ink(g, '#fff', E(x + r * 0.3, y - r * 0.4, r * 0.32, r * 0.32));
@@ -492,6 +505,26 @@ function eyeAt(g, x, y, r, eyes) {
     g.stroke();
     g.restore();
   }
+}
+/** "hmm": a small shut mouth pushed to one side, thinking (her pose 'think') */
+function hmm(g, x, y, col = '#8a3d4c') {
+  if (!g.colour) return;
+  g.save();
+  g.strokeStyle = col;
+  g.lineWidth = 2.6;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.moveTo(x - 4, y + 1.5);
+  g.lineTo(x + 1, y);
+  g.lineTo(x + 6, y + 1);
+  g.stroke();
+  g.restore();
+}
+/** her arm bent up, her hand under her chin (drawn over her face, with a darker rim so the hand shows on it) */
+function chinArm(g, sk, sk2, sh, el, hand) {
+  piece(g, sk, U(C(...sh, ...el, 6.5, 7), C(...el, ...hand, 7, 6.5)));
+  piece(g, sk2, E(hand[0], hand[1], 8.5, 7.5));
+  piece(g, sk, E(hand[0], hand[1] - 0.5, 7, 6), 0.4);
 }
 function smile(g, x, y, a0, a1, col = '#8a3d4c') {
   if (g.colour) {
@@ -1235,10 +1268,12 @@ function kidSide(g, o, R, wear, eyes) {
       [0, 1, 2, 3, 4].map(i => [cx + 16 - i * 5.5, o.neck + 3 + Math.sin((i / 4) * Math.PI * 0.85) * 13])
     );
   if (wear.hand === 'knuffel') rabbit(g, R.handN[0] + 2, R.handN[1] + 3);
-  // near arm with a round hand
-  piece(g, sk, C(...R.shN, ...R.handN, 6.5, 8));
-  if (on) piece(g, o.skin, E(...R.handN, 6, 6), 0.4);
-  if (boy) sleeve(g, sc, R.shN, R.handN);
+  // near arm with a round hand (thinking, it is bent up to her chin: drawn after her face)
+  if (!R.think) {
+    piece(g, sk, C(...R.shN, ...R.handN, 6.5, 8));
+    if (on) piece(g, o.skin, E(...R.handN, 6, 6), 0.4);
+    if (boy) sleeve(g, sc, R.shN, R.handN);
+  }
   // head: the hair behind, the face, then the hair on top with a fringe (and the clip)
   hairSideBack(g, o, R);
   piece(g, o.skin, E(cx + 4, hy, r, r - 1));
@@ -1255,11 +1290,16 @@ function kidSide(g, o, R, wear, eyes) {
   }
   if (wear.head) headwear(g, wear.head, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
   // face: two dot eyes (the far one a little smaller), rosy cheeks, a small smile
-  eyeAt(g, cx + 28, hy + 6, 5, eyes);
-  eyeAt(g, cx + 8, hy + 6, 4.3, eyes);
+  const look = R.think && eyes === 'open' ? 'up' : eyes;
+  eyeAt(g, cx + 28, hy + 6, 5, look);
+  eyeAt(g, cx + 8, hy + 6, 4.3, look);
   ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx + 36, hy + 20, 8, 5.5));
   ink(g, o.cheek || 'rgba(240,120,140,.35)', E(cx + 2, hy + 20, 6, 4.5));
-  smile(g, cx + 20, hy + 18, 0.35, Math.PI - 0.5, o.mouth);
+  if (R.think) {
+    hmm(g, cx + 21, hy + 21, o.mouth);
+    chinArm(g, sk, sk2, R.shN, R.elbowN, R.handN);
+    if (boy) sleeve(g, sc, R.shN, R.elbowN);
+  } else smile(g, cx + 20, hy + 18, 0.35, Math.PI - 0.5, o.mouth);
   if (o.bril)
     glasses(g, [[cx + 28, hy + 6]], 7.5, 10, [
       [
@@ -1284,11 +1324,12 @@ function kidFB(g, o, R, wear, eyes, back) {
     const near = col === o.skin;
     if (on) col = near ? PINK : PINK2;
     piece(g, col, C(...R.shL, ...R.handL, 6.5, 8));
-    piece(g, col, C(...R.shR, ...R.handR, 6.5, 8));
+    // (thinking, her right hand is under her chin: drawn after her face)
+    if (!R.think || back) piece(g, col, C(...R.shR, ...R.handR, 6.5, 8));
     if (boy) {
       const sc = near && !back ? shirtCol(o, wear) : dress2(o, wear);
       sleeve(g, sc, R.shL, R.handL);
-      sleeve(g, sc, R.shR, R.handR);
+      if (!R.think || back) sleeve(g, sc, R.shR, R.handR);
     }
   };
   if (!back && wear.back === 'vleugels') {
@@ -1368,11 +1409,15 @@ function kidFB(g, o, R, wear, eyes, back) {
     hornEars(g, cx, hy, r);
   }
   if (wear.head) headwear(g, wear.head, cx, hy, o.style === 'krul' ? r + 8 : r, false);
-  eyeAt(g, cx - 14, hy + 8, 5, eyes);
-  eyeAt(g, cx + 14, hy + 8, 5, eyes);
+  const look = R.think && eyes === 'open' ? 'up' : eyes;
+  eyeAt(g, cx - 14, hy + 8, 5, look);
+  eyeAt(g, cx + 14, hy + 8, 5, look);
   ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx - 25, hy + 20, 7.5, 5));
   ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx + 25, hy + 20, 7.5, 5));
-  smile(g, cx, hy + 17, 0.4, Math.PI - 0.4, o.mouth);
+  if (R.think) {
+    hmm(g, cx + 2, hy + 20, o.mouth);
+    chinArm(g, on ? PINK : o.skin, on ? PINK2 : o.skin2, R.shR, R.elbowR, R.handR);
+  } else smile(g, cx, hy + 17, 0.4, Math.PI - 0.4, o.mouth);
   if (o.bril)
     glasses(
       g,

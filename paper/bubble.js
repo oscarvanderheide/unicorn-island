@@ -334,6 +334,10 @@ function drawBoot(g) {
       [170, y - 6]
     ]);
 }
+/** "...": the first `n` of three round dots, cut from plum-grey paper (frame n) */
+function drawDots(g, n) {
+  for (let i = 0; i < n; i++) piece(g, '#8D7F8C', E(36 + i * 64, 38, 20, 20), 0.5);
+}
 export const THOUGHTS = {
   schat: { w: 200, h: 170, draw: drawSchat, frames: 1, size: 0.5 },
   boot: { w: 200, h: 170, draw: drawBoot, frames: 1, size: 0.5 },
@@ -342,25 +346,25 @@ export const THOUGHTS = {
   nacht: { w: 220, h: 180, draw: drawNacht, frames: 1, size: 0.55 },
   pompoen: { w: 200, h: 170, draw: drawPompoen, frames: 1, size: 0.5 },
   kasteel: { w: 200, h: 220, draw: drawKasteel, frames: 1, size: 0.6 },
-  vleugels: { w: 220, h: 100, draw: drawVleugels, frames: 1, size: 0.4 }
+  vleugels: { w: 220, h: 100, draw: drawVleugels, frames: 1, size: 0.4 },
+  // "...": somebody thinking who does not know yet; frame n shows the first n dots (0 to 3), bubbleOver's `ponder` plays them
+  dots: { w: 200, h: 70, draw: drawDots, frames: 4, size: 0.4 }
 };
 
-// a pondering bubble's picture in three held poses (stop motion): upright, tipped one way, tipped the other
-const ROCK = [0, -0.2, 0.2];
 /** the card of a thought bubble with `spec`'s drawing in it (frame `frame`). The puffs go down to the left, towards the head
- *  (`flip`: down to the right, for a bubble that floats on the left of whoever thinks it). `rock`: three drawings, the
- *  picture upright and tipped either way, for somebody turning it over in her mind (bubbleOver's `ponder`) */
-export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true, rock = false) {
+ *  (`flip`: down to the right, for a bubble that floats on the left of whoever thinks it). `live`: a drawing for each of
+ *  spec's frames (the card's frame is the picture's), for a picture that moves: the dots of bubbleOver's `ponder` */
+export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true, live = false) {
   const W = 300,
     H = 260,
     cx = !puffs ? 150 : flip ? 140 : 160,
     cy = 108,
     R = 96,
-    k = Math.min(175 / spec.w, 150 / spec.h) * (rock ? 0.86 : 1);
+    k = Math.min(175 / spec.w, 150 / spec.h);
   return {
     w: W,
     h: H,
-    frames: rock ? ROCK.length : 1,
+    frames: live ? spec.frames : 1,
     size,
     thing: true,
     coat: spec.coat, // (a baby in it: drawn again in each round's coat, paper.js wearCoat)
@@ -398,11 +402,9 @@ export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true
         ink(g, CLOUD, E(x, y - 1, r * 0.82, r * 0.72));
       }
       g.save();
-      g.translate(cx, cy);
-      g.rotate(rock ? ROCK[fr] || 0 : 0);
+      g.translate(cx - (spec.w * k) / 2, cy - (spec.h * k) / 2);
       g.scale(k, k);
-      g.translate(-spec.w / 2, -spec.h / 2);
-      spec.draw(g, frame);
+      spec.draw(g, live ? fr : frame);
       g.restore();
     }
   };
@@ -414,9 +416,11 @@ const TIP_X = 0.5 - 20 / 300,
   TIP_Y = 1 - 252 / 260;
 /** a bubble that shows over somebody for a while. show(secs, fig, up): over `fig`'s head, `up` above its feet (default: its
  *  height); it pops up and floats a little, and pops away when the time is over.
- *  `ponder`: she does not know yet, she is turning it over in her mind (Oscar, 2026-12-04, of the purple swirl that stood here
- *  before: "its not clear to others at all this indicates thinking"). The picture is of what puzzles her, and while it shows
- *  it rocks a little from side to side in the cloud, she sways her head along with it, and hums "hmm-mm" */
+ *  `ponder` (spec THOUGHTS.dots): she does not know yet, she is thinking hard (Oscar, 2026-12-04, of the purple swirl that
+ *  stood here before: "its not clear to others at all this indicates thinking", and then: "some sort of facial expression
+ *  with hand under chin and like "..." with the dots appearing and dissapearing"). In the cloud three dots come one by one
+ *  and go again; she puts her hand under her chin and looks up (a sister's pose 'think', kids.js; the witch has a drawing
+ *  of her own, set by her film), sways her head a little from side to side, and hums "hmm-mm" */
 export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false) {
   // one card per side, so the puffs always point back at the head (both cut now: a figure is only made while its island is built)
   const cards = {
@@ -437,11 +441,18 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false
     up = 0,
     side = 1,
     upGiven = false,
-    // (pondering: how long it has shown, and whose head sways; she stands up straight again when it goes)
+    // (pondering: how long it has shown, and who thinks; she stands up straight again when it goes, and a sister lets
+    // her chin go)
     pt = 0,
     swayed = null;
   const unsway = () => {
-    if (swayed) swayed.lean = 0;
+    if (swayed) {
+      swayed.lean = 0;
+      if (swayed.kid && swayed.poseName === 'think') {
+        swayed.poseName = null;
+        swayed.setFrame(0);
+      }
+    }
     swayed = null;
   };
   return {
@@ -481,15 +492,19 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false
       b.g.visible = t > 0;
       if (!over) return;
       if (ponder) {
-        // the picture held upright, tipped one way, upright, tipped the other, a pose every 0.45 s; her head goes with it
-        // (the whole card leans about her feet, a little, and eases there), and a hum now and then
+        // the dots: none, one, two, three (held a little), and gone again, a step every 0.4 s
         const was = pt;
         pt += dt;
-        const beat = Math.floor(pt / 0.45),
-          fr = [0, 1, 0, 2][beat % 4];
+        const fr = [0, 1, 2, 3, 3][Math.floor(pt / 0.4) % 5];
         if (b.frame !== fr) b.setFrame(fr);
-        const want = fr === 1 ? 0.06 : fr === 2 ? -0.06 : 0;
-        over.lean = (over.lean || 0) + (want - (over.lean || 0)) * Math.min(1, dt * 6);
+        // her head goes this way and that, a tilt every 0.9 s (the whole card leans about her feet, a little, and eases)
+        const want = Math.floor(pt / 0.9) % 2 ? -0.05 : 0.05;
+        over.lean = (over.lean || 0) + (want - (over.lean || 0)) * Math.min(1, dt * 5);
+        // a sister: her hand under her chin, looking up (not while she walks: then her legs need the walk)
+        if (over.kid && !over.walking && !over.poseName) {
+          over.poseName = 'think';
+          over.setFrame(0);
+        }
         swayed = over;
         if (Math.floor((pt - 0.3) / 1.8) !== Math.floor((was - 0.3) / 1.8) && pt > 0.3)
           S.sfx.hum ? S.sfx.hum(over.kid ? 1.6 : 1) : S.sfx.note(330);
