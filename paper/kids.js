@@ -123,6 +123,10 @@ const PINK = '#F7B6CF',
   PINK2 = '#E690B4',
   MANE = ['#F2879B', '#F7D76A', '#9ED9A0', '#7CC4EE', '#BBA6EA'];
 const ones = wear => wear.dress === 'onesie';
+/** in the onesie her hair is tucked into the hood (Oscar: the ponytail showing through the back of the head "doesnt feel like
+ *  a onesie"): no ponytail, bunches, long hair, bun or cloud of curls outside it, only her fringe under its rim (curly, if
+ *  her hair is curly) */
+const tucked = o => ({ ...o, style: o.style === 'krul' ? 'krul' : 'kort', tuck: true });
 const arc = (x, y, r0, r1, a0, a1, n = 14) => {
   const out = [],
     inn = [];
@@ -936,7 +940,7 @@ function hairSideBack(g, o, R) {
   const { cx } = R,
     hy = o.headY,
     r = o.head;
-  if (o.style === 'krul') {
+  if (o.style === 'krul' && !o.tuck) {
     puff(g, o.hair, cx - 6, hy - 8, r + 8, r + 4, 11, 12);
     for (const [x, y] of [
       [cx - r - 2, hy - 4],
@@ -1060,7 +1064,7 @@ function hairFrontBack(g, o, R) {
   const { cx } = R,
     hy = o.headY,
     r = o.head;
-  if (o.style === 'krul') {
+  if (o.style === 'krul' && !o.tuck) {
     puff(g, o.hair, cx, hy - 6, r + 10, r + 4, 12, 12);
     for (const [x, y] of [
       [cx - r - 4, hy + 10],
@@ -1127,7 +1131,7 @@ function hairBack(g, o, R) {
     hy = o.headY,
     r = o.head,
     by = hy - r * 0.6;
-  if (o.style === 'krul') {
+  if (o.style === 'krul' && !o.tuck) {
     puff(g, o.hair, cx, hy - 6, r + 10, r + 4, 12, 12);
     for (const [x, y] of [
       [cx - 16, hy - 14],
@@ -1239,7 +1243,8 @@ function kidSide(g, o, R, wear, eyes) {
     sk = on ? PINK : o.skin,
     sk2 = on ? PINK2 : o.skin2;
   const boy = o.boy && !on,
-    sc = shirtCol(o, wear);
+    sc = shirtCol(o, wear),
+    ho = on ? tucked(o) : o;
   const farLeg = () => {
     piece(g, sk2, C(...R.hipF, ...R.footF, legR));
     shoe(g, o.shoe2, R.footF, 12, R.toe);
@@ -1254,7 +1259,7 @@ function kidSide(g, o, R, wear, eyes) {
   if (!R.toe && !R.over) farLeg();
   piece(g, sk2, C(...R.shF, ...R.handF, 6.5, 8));
   if (boy) sleeve(g, dress2(o, wear), R.shF, R.handF);
-  hairSideBehind(g, o, R);
+  hairSideBehind(g, ho, R);
   if (!R.toe && !R.over) nearLeg();
   dress(g, o, cx, wear);
   if (!o.boy || on) collar(g, o, cx);
@@ -1275,9 +1280,9 @@ function kidSide(g, o, R, wear, eyes) {
     if (boy) sleeve(g, sc, R.shN, R.handN);
   }
   // head: the hair behind, the face, then the hair on top with a fringe (and the clip)
-  hairSideBack(g, o, R);
+  hairSideBack(g, ho, R);
   piece(g, o.skin, E(cx + 4, hy, r, r - 1));
-  hairSideTop(g, o, R);
+  hairSideTop(g, ho, R);
   if (on) {
     piece(g, PINK, arc(cx + 4, hy, r - 8, r + 9, Math.PI * 0.62, Math.PI * 1.86));
     maneTuft(g, [
@@ -1318,7 +1323,8 @@ function kidFB(g, o, R, wear, eyes, back) {
     hy = o.headY,
     r = o.head,
     legR = 8,
-    on = ones(wear);
+    on = ones(wear),
+    ho = on ? tucked(o) : o;
   const boy = o.boy && !on;
   const arms = col => {
     const near = col === o.skin;
@@ -1337,7 +1343,7 @@ function kidFB(g, o, R, wear, eyes, back) {
     wing(g, cx - 12, sh + 2, -1);
   }
   // seen from the front her ponytail or her long hair peeks out beside her head; it swings as she walks
-  if (!back) hairFrontBehind(g, o, R);
+  if (!back) hairFrontBehind(g, ho, R);
   // legs: the one that steps lifts its foot a little
   for (const [sx, l] of R.legs) {
     piece(g, on ? (back ? PINK2 : PINK) : back ? o.skin2 : o.skin, C(cx + sx, thigh, cx + sx, o.foot - 2 - l, legR));
@@ -1377,7 +1383,7 @@ function kidFB(g, o, R, wear, eyes, back) {
     }
     // the back of her head is all hair (her ponytail hangs down the middle)
     piece(g, o.skin2, U(E(cx - r + 2, hy + 6, 7, 9), E(cx + r - 2, hy + 6, 7, 9))); // ears
-    hairBack(g, o, R);
+    hairBack(g, ho, R);
     if (on) {
       piece(g, PINK, E(cx, hy - 3, r + 8, r + 5));
       maneTuft(g, [
@@ -1396,9 +1402,9 @@ function kidFB(g, o, R, wear, eyes, back) {
   }
   // the face, straight on: hair behind at the sides, a fringe on top
   if (on) piece(g, PINK2, E(cx, hy - 1, r + 10, r + 7));
-  hairFrontBack(g, o, R);
+  hairFrontBack(g, ho, R);
   piece(g, o.skin, E(cx, hy, r, r - 1));
-  hairFrontTop(g, o, R);
+  hairFrontTop(g, ho, R);
   if (on) {
     piece(g, PINK, arc(cx, hy, r - 9, r + 9, Math.PI * 0.92, Math.PI * 2.08));
     maneTuft(g, [
