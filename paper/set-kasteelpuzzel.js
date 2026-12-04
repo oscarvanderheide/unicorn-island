@@ -7,10 +7,11 @@
 //                     bench: the egg, the egg cracking, the baby unicorn, mixed up. A tap lifts one, a tap on another and the
 //                     two swap places. Under each place one, two or three dots. In order, the story plays (the egg rocks, the
 //                     cracked egg rocks harder, the baby hops) and the key comes out from behind
-//   3 the steps      the key lies on a shelf high on the back wall, over a toy chest too tall to climb onto. A red footstool
-//                     stands about: walking into it (or a tap) pushes it; against the chest it clicks into place as a step.
-//                     Up the stool, onto the chest, and she reaches the key. From the floor she tries on tiptoe and the stool
-//                     gives a little hop
+//   3 the steps      the key lies on a shelf high on the back wall, over a tall toy chest. A red footstool (one step) and
+//                     a blue toy block (two steps) stand about: walking into one (or a tap) pushes it. The block against the
+//                     chest clicks into place, then the stool against the block: a stair of three, up to the key. The stool
+//                     against the chest just stops (one step is not enough) and can be pushed away again. From the floor she
+//                     tries on tiptoe, and the piece needed next gives a little hop
 // The key: she holds it up, then carries it (castlekey.js) out over the front of the room, back onto the stair.
 // Her unicorn stays at the bottom of the stair meanwhile (these rooms are small, and it would stand in front of everything).
 import { THREE, paper, slab, card, PAPER } from './kit.js';
@@ -67,7 +68,12 @@ function room(k) {
         mat: '#d9534f',
         before: () => {
           if (k === 3) {
-            pre.chest = S.floor(0.62, [
+            pre.chest = S.floor(0.93, [
+              [0, 0],
+              [0, 0],
+              [0, 0]
+            ]);
+            pre.block = S.floor(0.62, [
               [0, 0],
               [0, 0],
               [0, 0]
@@ -415,18 +421,22 @@ function room(k) {
       }
 
       /* ---------------- 3: steps up to the shelf ---------------- */
+      // (Oscar 2026-12-04: one stool to push was too quick, and the key still looked far above her. Now a stair of three:
+      //  the red footstool, the blue toy block and the tall toy chest, each one step higher. The block must go against the
+      //  chest and the stool against the block; the other way round nothing clicks, and both can still be pushed away)
       if (k === 3) {
         const TX = 0.2,
           TS = 0.84,
-          TH = 0.62,
+          TH = 0.93,
           TZ = -D / 2 + 0.1 + TS / 2,
           SS = 0.62,
-          SH = 0.31,
-          SHELF = 1.86,
+          SHELF = 1.74,
           KEYAT = [TX, SHELF + 0.3, -D / 2 + 0.22];
+        // where a loose piece can go: never so near a wall that she cannot get round it (behind it too, so it can always be
+        // pushed out to the front again), never down where the room's way out is. The stair is built only towards us
         const XS = [-W / 2 + 0.9, W / 2 - 0.9],
-          ZS = [TZ, 0.55]; // where the stool can go: never so near a wall that she cannot get round it, never down where the room's way out is
-        // the toy chest under the shelf: too high to climb onto from the floor
+          ZS = [-D / 2 + 0.85, 0.55];
+        // the toy chest under the shelf: too high to climb onto from the floor, or from the stool
         {
           const g = new THREE.Group();
           g.position.set(TX, 0, TZ);
@@ -445,13 +455,13 @@ function room(k) {
           const star = card(
             Array.from({ length: 10 }, (_, i) => {
               const a = -Math.PI / 2 + (i * Math.PI) / 5,
-                r = i % 2 ? 0.07 : 0.15;
+                r = i % 2 ? 0.08 : 0.17;
               return [Math.cos(a) * r, -Math.sin(a) * r];
             }),
             0.02,
             P('#f2c65c')
           );
-          star.position.set(0, TH / 2, TS / 2 + 0.02);
+          star.position.set(0, TH * 0.55, TS / 2 + 0.02);
           g.add(star);
           pre.chest.pts = rect(TX - TS / 2, TZ - TS / 2, TX + TS / 2, TZ + TS / 2).map(S.at);
         }
@@ -478,133 +488,172 @@ function room(k) {
           cu.position.set(TX, SHELF + 0.08, -D / 2 + 0.22);
           root.add(cu);
         }
-        // the footstool: red, on four short legs. It slides the way she pushes it (walking into it, or a tap: she steps round to
-        // the side nearest her and gives it a push); against the chest it clicks into place, and then it is a step
-        const stool = new THREE.Group();
-        stool.userData.live = true;
-        root.add(stool);
+        // the two pieces she pushes. Each slides the way she pushes it (walking into it, or a tap: she steps round to the side
+        // nearest her and gives it a push); against the right thing it clicks into place, and then it is a step
+        const BODY = 0.22;
+        const piece = (name, h, x, z, floor, g) => {
+          g.userData.live = true;
+          root.add(g);
+          const p = { name, h, s: SS, x, z, start: [x, z], docked: false, hop: 0, g, floor, ease: null };
+          // (it keeps her out by her own half width too: she is stopped by its side, not with half of her inside it)
+          p.wall = S.wall(x, z, SS / 2 + BODY, SS / 2 + BODY);
+          floor.off = true;
+          return p;
+        };
+        // the footstool: red, on four short legs, one step high
+        const stoolG = new THREE.Group();
         {
+          const SH = 0.31;
           const seat = box(SS, 0.09, SS, '#d9534f');
           seat.position.y = SH - 0.045;
-          stool.add(seat);
+          stoolG.add(seat);
           const rim = box(SS + 0.03, 0.03, SS + 0.03, '#fbf5ea');
           rim.position.y = SH - 0.1;
-          stool.add(rim);
+          stoolG.add(rim);
           for (const [a, b2] of [
             [-1, -1],
             [1, -1],
-            [-1, 1],
-            [1, 1]
+            [1, 1],
+            [-1, 1]
           ]) {
             const leg = box(0.07, SH - 0.1, 0.07, '#9a6e47');
             leg.position.set(a * (SS / 2 - 0.07), (SH - 0.1) / 2, b2 * (SS / 2 - 0.07));
-            stool.add(leg);
+            stoolG.add(leg);
           }
         }
-        let sx = -1.7,
-          sz = 0.3,
-          docked = false,
-          shove = null,
+        // the toy block: blue, two steps high, a yellow moon on its front and a white edge round its top
+        const blockG = new THREE.Group();
+        {
+          const BH = 0.62;
+          const c = box(SS, BH, SS, '#6a9fd4');
+          c.position.y = BH / 2;
+          blockG.add(c);
+          const top = box(SS + 0.03, 0.05, SS + 0.03, '#fbf5ea');
+          top.position.y = BH - 0.025;
+          blockG.add(top);
+          const moon = card(
+            Array.from({ length: 24 }, (_, i) => {
+              const a = (i / 23) * Math.PI * 1.4 + Math.PI * 0.3;
+              return [Math.cos(a) * 0.17, Math.sin(a) * 0.17];
+            }).concat(
+              Array.from({ length: 16 }, (_, i) => {
+                const a = Math.PI * 1.7 - (i / 15) * Math.PI * 1.4;
+                return [0.07 + Math.cos(a) * 0.13, 0.03 + Math.sin(a) * 0.13];
+              })
+            ),
+            0.02,
+            P('#f2c65c')
+          );
+          moon.position.set(0, BH / 2, SS / 2 + 0.02);
+          blockG.add(moon);
+          const moonB = moon.clone();
+          moonB.position.z = -SS / 2 - 0.02;
+          moonB.rotation.y = Math.PI;
+          blockG.add(moonB);
+        }
+        const stool = piece('krukje', 0.31, -1.7, 0.3, pre.step, stoolG),
+          block = piece('blok', 0.62, 1.6, -0.15, pre.block, blockG),
+          pieces = [block, stool],
+          chest = { x: TX, z: TZ, s: TS, docked: true };
+        // what a piece clicks onto: the block onto the chest's front, the stool onto the block once the block is in place
+        const dockTo = (p, o, ax) =>
+          (p === block && o === chest && ax === 'z') || (p === stool && o === block && block.docked);
+        let shove = null,
           nudge = 0,
           reach = -1,
-          trying = -1,
-          stoolHop = 0;
-        const START3 = [sx, sz];
-        const step3 = pre.step;
-        step3.off = true;
-        // (it keeps her out by her own half width too: she is stopped by its side, not with half of her inside it)
-        const BODY = 0.22,
-          sWall = S.wall(sx, sz, SS / 2 + BODY, SS / 2 + BODY);
-        const place = () => {
-          step3.pts = rect(sx - SS / 2, sz - SS / 2, sx + SS / 2, sz + SS / 2).map(S.at);
-          const [wx, wz] = S.at([sx, sz]);
-          sWall[0] = wx;
-          sWall[1] = wz;
-          sWall[2] = sWall[3] = docked ? 0 : SS / 2 + BODY;
-          step3.off = !docked;
+          trying = -1;
+        const place = p => {
+          p.floor.pts = rect(p.x - SS / 2, p.z - SS / 2, p.x + SS / 2, p.z + SS / 2).map(S.at);
+          const [wx, wz] = S.at([p.x, p.z]);
+          p.wall[0] = wx;
+          p.wall[1] = wz;
+          p.wall[2] = p.wall[3] = p.docked ? 0 : SS / 2 + BODY;
+          p.floor.off = !p.docked;
         };
-        // a slide along one axis; it stops at the walls' margin, and against the chest it docks, lined up with it
-        const slide = (ax, d) => {
-          if (docked) return 0;
-          const half = (SS + TS) / 2;
-          if (ax === 'x') {
-            let nx = Math.max(XS[0], Math.min(XS[1], sx + d));
-            const overlapZ = Math.abs(sz - TZ) < half - 0.02;
-            if (overlapZ && Math.abs(nx - TX) < half) {
-              nx = TX - Math.sign(TX - sx) * half;
-              dock('x');
-            }
-            const m = Math.abs(nx - sx);
-            sx = nx;
-            return m;
-          }
-          let nz = Math.max(ZS[0], Math.min(ZS[1], sz + d));
-          const overlapX = Math.abs(sx - TX) < half - 0.02;
-          if (overlapX && nz - TZ < half) {
-            nz = TZ + half;
-            dock('z');
-          }
-          const m = Math.abs(nz - sz);
-          sz = nz;
-          return m;
-        };
-        const dock = ax => {
-          if (docked) return;
-          docked = true;
+        const dock = (p, o, ax) => {
+          if (p.docked) return;
+          p.docked = true;
           shove = null;
-          if (ax === 'x') sz = TZ;
-          else sx = TX;
+          // (lined up with what it clicked onto: a short slide sideways, not a jump)
+          p.ease = ax === 'x' ? ['z', o.z] : ['x', o.x];
           sfx.thud();
           setTimeout(() => sfx.click(), 120);
           S.confetti(
-            ...S.at([sx, sz]).flatMap((v, j) => (j ? [SH + 0.1, v] : [v])),
+            ...S.at([o.x + (p.x - o.x) * 0.5, o.z + (p.z - o.z) * 0.5]).flatMap((v, j) => (j ? [p.h + 0.1, v] : [v])),
             ['#f2c65c', '#fbf5ea'],
             10,
             S.starGeo,
             1.6
           );
+          // (the block in place: the stool hops, me next)
+          if (p === block && !stool.docked) setTimeout(() => (stool.hop = 1), 700);
+        };
+        // a slide along one axis; it stops at the walls' margin and against the chest and the other piece, and clicks into
+        // place where it belongs
+        const slide = (p, ax, d) => {
+          if (p.docked) return 0;
+          const A = ax === 'x' ? 'x' : 'z',
+            B = ax === 'x' ? 'z' : 'x',
+            lim = ax === 'x' ? XS : ZS;
+          let n = Math.max(lim[0], Math.min(lim[1], p[A] + d)),
+            hit = null;
+          for (const o of [chest, ...pieces]) {
+            if (o === p) continue;
+            const half = (p.s + o.s) / 2;
+            if (Math.abs(p[B] - o[B]) < half - 0.02 && Math.abs(n - o[A]) < half && Math.sign(o[A] - p[A]) === Math.sign(d)) {
+              n = o[A] - Math.sign(d) * half;
+              hit = o;
+            }
+          }
+          const m = Math.abs(n - p[A]);
+          p[A] = n;
+          if (hit && dockTo(p, hit, ax)) dock(p, hit, ax);
+          return m;
         };
         let rolled = 0;
         const moved = m => {
           rolled += m;
           if (Math.floor(rolled / 0.5) !== Math.floor((rolled - m) / 0.5)) sfx.thud();
         };
-        S.tap(
-          stool,
-          () => {
-            if (docked) {
-              tryKey();
-              return;
-            }
-            if (busy() || shove) return;
-            const [gx, gz] = local(),
-              dx = sx - gx,
-              dz = sz - gz,
-              ax = Math.abs(dx) > Math.abs(dz) ? 'x' : 'z',
-              sg = Math.sign(ax === 'x' ? dx : dz) || 1;
-            const from = ax === 'x' ? [sx - sg * (SS / 2 + 0.38), sz] : [sx, sz - sg * (SS / 2 + 0.38)];
-            S.walkThen(
-              ...S.at(from),
-              () => {
-                shove = { ax, sg, left: 0.7 };
-              },
-              0.25
-            );
-          },
-          'krukje'
-        );
+        const allIn = () => block.docked && stool.docked;
+        for (const p of pieces)
+          S.tap(
+            p.g,
+            () => {
+              if (p.docked) {
+                tryKey();
+                return;
+              }
+              if (busy() || shove) return;
+              const [gx, gz] = local(),
+                dx = p.x - gx,
+                dz = p.z - gz,
+                ax = Math.abs(dx) > Math.abs(dz) ? 'x' : 'z',
+                sg = Math.sign(ax === 'x' ? dx : dz) || 1;
+              const from = ax === 'x' ? [p.x - sg * (SS / 2 + 0.38), p.z] : [p.x, p.z - sg * (SS / 2 + 0.38)];
+              S.walkThen(
+                ...S.at(from),
+                () => {
+                  shove = { p, ax, sg, left: 0.7 };
+                },
+                0.25
+              );
+            },
+            p.name
+          );
         const tryKey = () => {
           if (had(KEYN) || busy()) return;
           if (onTop()) {
             reach = 0;
             return;
           }
-          if (docked) {
+          // (with the stair in place she climbs up, and reaches it from the top)
+          if (allIn()) {
             S.walkThen(...S.at([TX, TZ + 0.1]), () => {}, 0.2);
             return;
-          } // (with the step in place she climbs up, and reaches it from the top)
+          }
           S.walkThen(
-            ...S.at([TX, TZ + TS / 2 + 0.3]),
+            ...S.at([TX + 0.75, TZ + TS / 2 + 0.3]),
             () => {
               trying = 0;
               girl.poseName = 'up';
@@ -619,51 +668,74 @@ function room(k) {
           const [gx, gz] = local();
           return girl.y > TH - 0.06 && Math.abs(gx - TX) < TS / 2 + 0.05 && Math.abs(gz - TZ) < TS / 2 + 0.05;
         };
-        place();
+        const solvedPlace = () => {
+          block.x = stool.x = TX;
+          block.z = TZ + (TS + SS) / 2;
+          stool.z = block.z + SS;
+          block.docked = stool.docked = true;
+          block.ease = stool.ease = null;
+        };
+        for (const p of pieces) place(p);
         puzzle = {
-          state: () => ({ stool: [sx, sz], docked, onTop: onTop() }),
+          state: () => ({
+            stool: [stool.x, stool.z],
+            block: [block.x, block.z],
+            docked: stool.docked,
+            blockIn: block.docked,
+            onTop: onTop()
+          }),
           reset() {
-            docked = false;
-            [sx, sz] = START3;
+            for (const p of pieces) {
+              p.docked = false;
+              [p.x, p.z] = p.start;
+              p.ease = null;
+            }
             shove = null;
             reach = -1;
             trying = -1;
-            place();
+            for (const p of pieces) place(p);
           },
           step(dt) {
-            if ((had(KEYN) || had('poort-3')) && !docked) {
-              docked = true;
-              sx = TX;
-              sz = TZ + (SS + TS) / 2;
-            }
-            // walking into it: it slides the way she walks (along the bigger of her two directions), as the cave's stone does
-            if (!docked && !shove && !busy() && here()) {
-              const p = S.pushing(),
-                [gx, gz] = local(),
-                pl = Math.hypot(p[0], p[1]);
-              if (pl > 0.5) {
-                const ax = Math.abs(p[0]) >= Math.abs(p[1]) ? 'x' : 'z',
-                  sg = Math.sign(ax === 'x' ? p[0] : p[1]),
-                  along = ax === 'x' ? sx - gx : sz - gz,
-                  across = ax === 'x' ? sz - gz : sx - gx;
-                if (along * sg > 0 && Math.abs(along) < SS / 2 + 0.5 && Math.abs(across) < SS / 2 + 0.12)
-                  moved(slide(ax, sg * 1.1 * dt));
+            if ((had(KEYN) || had('poort-3')) && !allIn()) solvedPlace();
+            // walking into one: it slides the way she walks (along the bigger of her two directions), as the cave's stone does
+            if (!shove && !busy() && here() && girl.y < 0.1) {
+              const p0 = S.pushing(),
+                [gx, gz] = local();
+              if (Math.hypot(p0[0], p0[1]) > 0.5) {
+                const ax = Math.abs(p0[0]) >= Math.abs(p0[1]) ? 'x' : 'z',
+                  sg = Math.sign(ax === 'x' ? p0[0] : p0[1]);
+                for (const p of pieces) {
+                  if (p.docked) continue;
+                  const along = ax === 'x' ? p.x - gx : p.z - gz,
+                    across = ax === 'x' ? p.z - gz : p.x - gx;
+                  if (along * sg > 0 && Math.abs(along) < SS / 2 + 0.5 && Math.abs(across) < SS / 2 + 0.12) {
+                    moved(slide(p, ax, sg * 1.1 * dt));
+                    break;
+                  }
+                }
               }
             }
             if (shove) {
               const d = Math.min(shove.left, dt * 1.4);
               shove.left -= d;
-              const m = slide(shove.ax, shove.sg * d);
+              const m = slide(shove.p, shove.ax, shove.sg * d);
               moved(m);
               girl.poseName = 'hold';
-              if (shove && (shove.left <= 0 || m < 1e-4)) {
-                shove = null;
-                girl.poseName = null;
-              }
+              if (shove && (shove.left <= 0 || m < 1e-4)) shove = null;
               if (!shove) girl.poseName = null;
             }
-            place();
-            stool.position.set(sx, 0, sz);
+            for (const p of pieces) {
+              // (the short slide into line after it clicked)
+              if (p.ease) {
+                const [A, to] = p.ease,
+                  dd = to - p[A];
+                p[A] += Math.sign(dd) * Math.min(Math.abs(dd), dt * 1.6);
+                if (Math.abs(to - p[A]) < 1e-4) p.ease = null;
+              }
+              place(p);
+              p.hop = Math.max(0, p.hop - dt * 2.5);
+              p.g.position.set(p.x, Math.sin(p.hop * Math.PI) * 0.12, p.z);
+            }
             // the key: on the shelf until she reaches it from the top of the chest (by herself once she stands up there)
             if (!had(KEYN) && reward < 0) {
               flyKey.visible = true;
@@ -673,6 +745,11 @@ function room(k) {
             }
             if (reach < 0 && !had(KEYN) && reward < 0 && onTop() && !S.playing()) reach = 0;
             if (reach >= 0) {
+              // (up on her toes with a little hop, and her hands are at the key)
+              if (reach === 0) {
+                girl.hopV = 1.6;
+                sfx.hop();
+              }
               reach += dt;
               girl.poseName = 'up';
               girl.view = 'back';
@@ -682,21 +759,25 @@ function room(k) {
                 giveKey([...KEYAT]);
               }
             }
-            // from the floor: on tiptoe and a hop, but it is too high. The key wiggles, and the stool gives a little hop: use me
+            // too low (from the floor): on tiptoe and a hop, but it is too high. The key wiggles, and the piece that is
+            // needed next gives a little hop: use me
             if (trying >= 0) {
               trying += dt;
               if (trying > 0.2 && nudge === 0 && trying < 0.3) nudge = 1;
               if (trying > 0.8) {
                 trying = -1;
                 girl.poseName = null;
-                if (!docked) stoolHop = 1;
+                const next = pieces.find(p => !p.docked);
+                if (next) next.hop = 1;
               }
             }
-            stoolHop = Math.max(0, stoolHop - dt * 2.5);
-            stool.position.y = Math.sin(stoolHop * Math.PI) * 0.12;
           }
         };
-        puzzle.spots = { krukje: [START3[0], 0.2, START3[1]], sleutel: [...KEYAT] };
+        puzzle.spots = {
+          krukje: [stool.start[0], 0.2, stool.start[1]],
+          blok: [block.start[0], 0.4, block.start[1]],
+          sleutel: [...KEYAT]
+        };
       }
 
       let parked = false,

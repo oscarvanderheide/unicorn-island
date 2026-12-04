@@ -200,7 +200,7 @@ do they start the dream. make sure it doesnt feel rushed". So:
 - **The treasure room**: gold heaps of stepped gold card with paper coins, a coin a tap (five a heap each story round); paper
   chests; the shop's paper crown, worn as part of her drawing while she twirls. The unicorn waits by the door.
 - **The stair**: a higher camera following her up, so no step folds away (one hanging right over her goes see-through). A
-  door on each landing to a puzzle room of its own (set-kasteelpuzzel.js: the paintings, the kitten, the shape box; on 2026-11-29 Oscar swapped the last two for the story blocks, egg to baby in order, and a footstool pushed against a toy chest as a step up to a key on a high shelf); the
+  door on each landing to a puzzle room of its own (set-kasteelpuzzel.js: the paintings, the kitten, the shape box; on 2026-11-29 Oscar swapped the last two for the story blocks, egg to baby in order, and a footstool pushed against a toy chest as a step up to a key on a high shelf; on 2026-12-04, "maybe a second object to push would be nice ... its the last puzzle", a stair of three: the blue toy block against the taller chest, then the stool against the block, and the shelf a little lower so her hands reach the key); the
   puzzle gives a key in the gate's colour (castlekey.js), she carries it out and it is dragged with a finger to the lock (a
   tap on the gate does it too). Keys are `sleutel-k` in the purse, so they survive the door.
 - **The top**: the first time up each round, a slow look from the castle's top over the garden and the sea; the stars draw
