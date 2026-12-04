@@ -450,6 +450,8 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95) {
     card = s => cards[s];
   for (const c of Object.values(cards)) {
     c.thing = true;
+    // (a thought reaches down to its thinker's head: the watchdog does not count that as cutting into her, watch.js)
+    c.bubble = true;
     c.g.visible = false;
     c.mesh.castShadow = false;
   } // (a thought casts no shadow)
@@ -542,6 +544,7 @@ export function bubbleOverTwo(S, name, spec, frame = 0, size = 1.25) {
     all = [cloud, ...trails.flat()];
   for (const c of all) {
     c.thing = true;
+    c.bubble = true;
     c.g.visible = false;
     if (c.mesh) c.mesh.castShadow = false;
   }

@@ -37,10 +37,43 @@ const send = (method, params = {}) => new Promise(r => {
   pend.set(i, m => { clearTimeout(timer); r(m); }); ws.send(JSON.stringify({ id: i, method, params }));
 });
 await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable'); await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true });   // the profile is reused: never test yesterday's modules
+// The continuity watchdog (paper/watch.js) writes down, in a test page, what Oscar would otherwise point out: camera jumps,
+// cuts in plain view, figures set down instead of walking, cards cutting into each other, someone in a solid, her hidden.
+// Its notes are taken before each page is left and at the end, and printed as CONTINUITY lines with a picture of the frame
+// before (left) and after (right, a red ring where it happens) each in tmp-shots/watch/. WATCHDIR=<dir> puts them elsewhere. WATCH=0: not printed, WATCH=all:
+// the pop-ins and outs too.
+const watched = [];
+let watchPage = '';
+async function takeWatch() {
+  if (process.env.WATCH === '0') return;
+  const r = await send('Runtime.evaluate', { expression: `window.__p && __p.watch ? __p.watch('take') : null`, returnByValue: true });
+  const w = r.result && r.result.result && r.result.result.value;
+  if (w && w.on) for (const e of w.events) watched.push({ ...e, page: watchPage });
+}
+function printWatch() {
+  if (process.env.WATCH === '0') return;
+  const fs = require_fs();
+  const counted = watched.filter(e => e.counted), seenOnly = watched.length - counted.length;
+  console.log(`--- continuity (paper/watch.js): ${counted.length} to look at${seenOnly ? `, ${seenOnly} pop-ins/outs noted` : ''} ---`);
+  if (!watched.length) return;
+  const dir = process.env.WATCHDIR || 'tmp-shots/watch';
+  fs.mkdirSync(dir, { recursive: true });
+  for (const f of fs.readdirSync(dir)) if (f.endsWith('.png')) fs.rmSync(dir + '/' + f);
+  const show = process.env.WATCH === 'all' ? watched : counted;
+  show.forEach((e, i) => {
+    const n = String(i + 1).padStart(2, '0'), pics = [];
+    if (e.pic) { const f = `${dir}/${n}-${e.kind}.png`; fs.writeFileSync(f, Buffer.from(e.pic.split(',')[1], 'base64')); pics.push(f); }
+    const where = [e.label && `"${e.label}"`, e.toy && (e.film ? 'film ' : 'toy ') + e.toy, e.set, e.shot && 'shot ' + e.shot].filter(Boolean).join(', ');
+    console.log(`CONTINUITY ${e.kind.padEnd(6)} ${String(e.at).padStart(6)} s  ${e.who}: ${e.what}${e.n > 1 ? ` (${e.n}x)` : ''}${e.dur ? `, ${e.dur} s long` : ''}  [${where}; her ${e.her.join(', ')}]${pics.length ? '  ' + pics.join(' ') : ''}`);
+  });
+}
+let fsMod; const require_fs = () => fsMod;
+fsMod = await import('node:fs');
 const api = {
   sleep, logs, send,
   // nothing is cached, so wait for the world itself; the little python server sometimes resets a connection on a first load, so try again if it never comes
   async go(url) {
+    await takeWatch(); watchPage = url;
     for (let attempt = 0; attempt < 3; attempt++) {
       const t0 = Date.now(); await send('Page.navigate', { url }); await sleep(1500); if (!/debug/.test(url)) break;
       let up = false; for (let i = 0; i < 30 && !up; i++) { up = await this.ev(`!!window.__w && performance.timeOrigin > ${t0 - 50}`); if (!up) await sleep(500); }
@@ -55,4 +88,4 @@ const api = {
 };
 try { const mod = await import(process.cwd() + '/' + process.argv[2]); await mod.default(api); }
 catch (e) { console.log('TEST ERROR', e); }
-finally { console.log('--- page logs ---\n' + logs.slice(-15).join('\n')); ws.close(); chrome.kill(); process.exit(0); }
+finally { try { await takeWatch(); printWatch(); } catch (e) { console.log('(the watchdog\'s notes could not be read: ' + e.message + ')'); } console.log('--- page logs ---\n' + logs.slice(-15).join('\n')); ws.close(); chrome.kill(); process.exit(0); }

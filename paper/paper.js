@@ -99,6 +99,7 @@ import { rainWorld } from './rain.js';
 import { makePhotos, makeEye, openViewfinder, wipePrints } from './camera.js';
 import { weather, weatherAuto } from './weather.js';
 import { ORIGIN, WORLDS, SPREAD } from './lands.js';
+import { makeWatch } from './watch.js';
 const SETS = {
   eiland,
   dorp,
@@ -133,6 +134,10 @@ const SETS = {
 // switches in the address, for measuring on a phone what costs what: ?fps shows a readout; ?shadows=0, ?dof=0 (no soft focus),
 // ?post=0 (no lens and film pass at all), ?dpr=1 (pixels per point; default the screen's, at most 2), ?bake=0 (every piece drawn on its own). Also ?who=fenna and ?wear=kroon,ballon.
 const ASK = new URLSearchParams(location.search);
+// the continuity watchdog: in a test page (?test, or ?watch) it writes down camera jumps, cuts in plain view and things
+// running into each other (watch.js); ?watch=0 turns it off
+const watch = makeWatch((ASK.has('test') || ASK.has('watch')) && ASK.get('watch') !== '0');
+watch.excuse(2, 'the page starts');
 // how many pixels the picture may have, in millions: a phone lying down draws about one, a laptop's window at x2 five or more,
 // and soft focus, shadows and the film pass are paid per pixel. Over the budget the picture is drawn a little coarser and
 // stretched (it is soft and grainy anyway). ?px=4 sets another budget, ?px=0 none; ?dpr=1 fixes the pixels per point instead
@@ -6977,6 +6982,8 @@ function frame(now) {
   }
 
   // camera: a still diorama shot that leans a little towards her
+  // (was this frame a cut: for the watchdog, after the picture is drawn)
+  const wasCut = camCut;
   {
     const next = shotFor(girl.x, girl.z);
     if (next !== shot) {
@@ -7144,10 +7151,44 @@ function frame(now) {
   }
   // a photo is taken from the picture just drawn (the canvas keeps it only until this frame is shown: camera.js)
   if (photos.wants()) photos.grab(canvas, finder && finder.shutter);
+  if (watch.on) watchFrame(dt, wasCut);
   measure(now);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+
+/* the watchdog's look at the frame just drawn (watch.js): what the game is doing, and who belongs together */
+function watchFrame(dt, cut) {
+  watch.frame({
+    dt,
+    time,
+    camera,
+    canvas,
+    cut,
+    dark: !!through || +getComputedStyle(fadeEl).opacity > 0.85,
+    map: !!mapCam,
+    figures,
+    sets,
+    girl,
+    uni,
+    heightAt: (x, z) => heightAt(x, z),
+    toy: playing ? toyName(playing) : null,
+    film: !!(playing && playing.cinema),
+    setName: set && set.name,
+    shotName: shot && shot.name,
+    // (a rider and what she rides, or two cards put on the very same spot, belong together)
+    together: (a, b) =>
+      (ride.on && ((a === girl && b === uni) || (a === uni && b === girl))) || Math.hypot(a.x - b.x, a.z - b.z) < 0.05,
+    carried: f => (f === girl && ride.on) || (f === uni && !!uni.busy),
+    // (a solid right under someone's feet is theirs: a set put it there for them)
+    ownSolid: (f, o) => Math.hypot(f.x - o.x, f.z - o.z) < 0.06
+  });
+}
+/** the name a set gives the toy that plays now */
+function toyName(toy) {
+  for (const q of sets) if (q.toys) for (const k in q.toys) if (q.toys[k] === toy) return k;
+  return toy.name || 'a toy';
+}
 
 // for tests and screenshots
 window.__p = {
@@ -7158,12 +7199,15 @@ window.__p = {
     for (const [, pts] of STORY_POINTS)
       for (const [n, o] of pts)
         if (n === name) {
+          watch.excuse(1.5, 'story point');
+          watch.label = name;
           goToPoint(n, o);
           return true;
         }
     return false;
   },
   placeAt(x, z) {
+    watch.excuse(1.2, 'placeAt');
     girl.x = x;
     girl.z = z;
     uni.x = x;
@@ -7373,7 +7417,11 @@ window.__p = {
   storyPoints: () => STORY_POINTS.flatMap(p => p[1].map(q => q[0])),
   story: name => {
     const q = STORY_POINTS.flatMap(p => p[1]).find(q => q[0] === name);
-    if (q) goToPoint(...q);
+    if (q) {
+      watch.excuse(1.5, 'story point');
+      watch.label = name;
+      goToPoint(...q);
+    }
     return !!q;
   }, // (the ?test story points, for the tests)
   hatched: () => {
@@ -7590,8 +7638,17 @@ window.__p = {
   },
   /** throw away what exists and build the set called `name` with its neighbours; gives how long that took */
   load(name) {
+    watch.excuse(1.5, 'load');
     loadWorld(name);
     return world.ms;
+  },
+  /** the continuity watchdog (watch.js): what it wrote down; 'take' with the pictures, and afresh; 'label' names
+   *  what is being watched; 'excuse' lets the next `arg` seconds off (a test moving things by hand) */
+  watch(cmd, arg) {
+    if (!watch.on) return { on: false };
+    if (cmd === 'label') return ((watch.label = arg), true);
+    if (cmd === 'excuse') return (watch.excuse(arg ?? 1.2, 'test'), true);
+    return watch.report(cmd === 'take');
   },
   dbg: {
     get set() {
