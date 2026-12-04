@@ -4,6 +4,10 @@
 // rope ladder (treehouse.js): a tap and she walks to its foot and climbs up by herself; holding up climbs, holding down
 // climbs down, letting go she hangs there. At the top she pulls herself over the lip onto the ledge, and her unicorn
 // bounds up after her. From up there `down()` takes her over the lip and down to its foot.
+// Her unicorn (Oscar, 2026-12-05: on the way down "the behaviour of the unicorn ... is buggy jittery as fuck"; it was put
+// at the foot a tier below the moment she started down, fell there, and was put a step aside when she arrived): while she
+// climbs it walks to the wall's edge on her tier (at the foot going up, at the lip going down) and watches her; once she
+// is off the wall it bounds after her in one leap you can see, landing where it will wait for the next wall
 //   climbWall(S, o)   o: { x (the set's measure), face (z of the rock face at x), faceOf (x => that z, for the stones beside), y0 (the ground at its foot), y1 (the ledge
 //                     on top), seed, name (a tap name for tests) }
 //   gives back { foot, top (where she stands below and above, the world's measure), y0, y1, up(then), down(then), toy,
@@ -64,14 +68,61 @@ export function climbWall(S, o) {
     fz: 1,
     lag: 1
   });
-  const uniUp = (x2, z2, y) => {
+  // where it waits: below, beside the foot; above, back from the lip on the other side (the next wall up is that way)
+  // ([x, y, z]; the first of a few spots that is on that tier: beside the top of the last wall the summit ends a step away)
+  const spot = (x0, z0, y, tries) => {
+    for (const [dx, dz] of tries) {
+      const h = S.heightAt(x0 + dx, z0 + dz, uni);
+      if (h !== null && Math.abs(h - y) < 0.15) return [x0 + dx, h, z0 + dz];
+    }
+    return [x0 + tries[0][0], y, z0 + tries[0][1]];
+  };
+  const LOW = () =>
+      spot(foot[0], foot[1], y0, [
+        [0.75, 0.1],
+        [-0.75, 0.1],
+        [0.5, 0.5]
+      ]),
+    HIGH = () =>
+      spot(top[0], top[1], y1, [
+        [-0.8, 0.15],
+        [0.8, 0.15],
+        [-0.6, -0.3],
+        [0.6, -0.3],
+        [0, -0.6]
+      ]);
+  let going = 1; // (1 she started up from the foot, -1 down from the ledge)
+  // its leap is kept on the unicorn itself: the next wall begins while it is still in the air, and must leave it be
+  const uniLeap = to => {
     if (!uni || uni.away) return;
-    uni.x = x2 - 0.8;
-    uni.z = z2 + 0.15;
-    uni.y = y;
-    uni.hopV = 3.2;
-    S.confetti(uni.x, y + 0.4, uni.z, ['#f2a7c0', '#b9a3e8', '#9fd8d0'], 8, undefined, 1.6);
-  }; // (it bounds up or down after her in one leap)
+    const from = [uni.x, uni.floatY ?? uni.y ?? 0, uni.z];
+    // (onto the ground that is there: a ledge's top is not everywhere the height it was made at)
+    to = [to[0], S.heightAt(to[0], to[2], uni) ?? to[1], to[2]];
+    if (Math.hypot(to[0] - from[0], to[2] - from[2]) < 0.2 && Math.abs(to[1] - from[1]) < 0.2) return;
+    uni.wallLeap = { from, to, t: 0, T: 0.75, me: toy };
+    uni.busy = true;
+    uni.face = Math.sign(to[0] - from[0]) || uni.face;
+    sfx.hop();
+  };
+  // while she is on the wall: it walks to its spot on her tier and looks at her (never put there in one go)
+  const uniWait = dt => {
+    if (!uni || uni.away || uni.wallLeap) return;
+    uni.busy = true;
+    const [tx, , tz] = going > 0 ? LOW() : HIGH(),
+      dx = tx - uni.x,
+      dz = tz - uni.z,
+      d = Math.hypot(dx, dz);
+    if (d > 0.04) {
+      const st = Math.min(d, 2.4 * dt);
+      uni.x += (dx / d) * st;
+      uni.z += (dz / d) * st;
+      uni.strolling = true;
+      if (Math.abs(dx) > 0.02) uni.face = Math.sign(dx);
+    } else {
+      uni.strolling = false;
+      uni.face = Math.sign(girl.x - uni.x) || uni.face;
+    }
+  };
   const done = () => {
     mode = null;
     girl.lift = 0;
@@ -105,25 +156,22 @@ export function climbWall(S, o) {
         h = Math.max(0, Math.min(H, h + v * dt));
         toy.shot = shot();
         girl.view = 'back';
-        girl.x = foot[0];
-        girl.z = onWall;
+        // (onto the wall from where her walk ended, in a few frames rather than one)
+        girl.x += (foot[0] - girl.x) * Math.min(1, dt * 14);
+        girl.z += (onWall - girl.z) * Math.min(1, dt * 14);
         girl.lift = h;
         if (v) {
           rung += Math.abs(h - was);
           girl.poseName = Math.floor(rung / 0.34) % 2 ? 'up' : 'hold';
           if (Math.floor(rung / 0.34) !== Math.floor((rung - Math.abs(h - was)) / 0.34)) sfx.click();
         }
-        if (uni && !uni.away) {
-          uni.busy = true;
-          uni.x = foot[0] + 0.75;
-          uni.z = foot[1] + 0.1;
-          uni.face = -1;
-        } // (it waits at the foot, looking up at her)
+        uniWait(dt);
         if (h <= 0 && v < 0 && t > 0.3) {
-          girl.z = foot[1];
+          girl.z = onWall;
+          if (going < 0) uniLeap(LOW());
           done();
           return;
-        } // at the foot, down again: off
+        } // at the foot, down again: off (she steps back from the wall as she walks on)
         if (h >= H) {
           mode = 'over';
           t = 0;
@@ -133,33 +181,39 @@ export function climbWall(S, o) {
         return;
       }
       if (mode === 'over') {
-        // over the lip: up and back onto the ledge, a little hop
-        const k = Math.min(1, t / 0.4);
+        // over the lip: up and back onto the ledge, a little hop (her height held by hand over the lip, where the ground
+        // under her jumps a whole tier)
+        const k = Math.min(1, t / 0.4),
+          e = k * k * (3 - 2 * k);
         girl.x = foot[0];
         girl.view = 'back';
         girl.poseName = 'up';
-        if (k < 0.5) {
-          girl.z = onWall;
-          girl.lift = H + Math.sin(k * Math.PI) * 0.3;
-        } else {
-          girl.z = top[1];
-          girl.y = y1;
-          girl.lift = Math.sin(k * Math.PI) * 0.3;
-        }
+        girl.z = onWall + (top[1] - onWall) * e;
+        girl.lift = 0;
+        girl.floatY = girl.y = y1 + Math.sin(k * Math.PI) * 0.3;
+        uniWait(dt);
         if (k >= 1) {
+          girl.floatY = undefined;
+          girl.y = y1;
           ups++;
-          uniUp(top[0], top[1], y1);
+          uniLeap(HIGH());
           done();
         }
         return;
       }
       if (mode === 'drop') {
         // from the ledge back over the lip, onto the wall at the top, then down
-        const k = Math.min(1, t / 0.3);
-        girl.x = foot[0];
+        const k = Math.min(1, t / 0.35),
+          e = k * k * (3 - 2 * k);
+        girl.x += (foot[0] - girl.x) * Math.min(1, dt * 14);
         girl.view = 'back';
         girl.poseName = 'hold';
+        girl.z = top[1] + (onWall - top[1]) * e;
+        girl.lift = 0;
+        girl.floatY = girl.y = y1 + Math.sin(k * Math.PI) * 0.15 - 0.05 * e;
+        uniWait(dt);
         if (k >= 1) {
+          girl.floatY = undefined;
           girl.z = onWall;
           girl.y = y0;
           h = H - 0.05;
@@ -177,6 +231,7 @@ export function climbWall(S, o) {
     after = then || null;
     auto = 1;
     upFor = 0;
+    going = 1;
     mode = 'wall';
     h = 0;
     rung = 0;
@@ -207,10 +262,8 @@ export function climbWall(S, o) {
       top[1],
       () => {
         if (S.playing() || mode) return;
-        after = () => {
-          uniUp(foot[0], foot[1], y0);
-          if (then) then();
-        };
+        after = then || null;
+        going = -1;
         mode = 'drop';
         t = 0;
         rung = 0;
@@ -231,6 +284,32 @@ export function climbWall(S, o) {
     down,
     toy,
     state: () => ({ mode, h, ups, auto }),
-    step() {}
+    step({ dt }) {
+      // its leap after her: an arc from where it waited to where it waits next, a bounce and a few stars where it lands
+      const q = uni && uni.wallLeap;
+      if (!q || q.me !== toy) return;
+      if (uni.away) {
+        uni.wallLeap = null;
+        return;
+      }
+      q.t += dt;
+      const k = Math.min(1, q.t / q.T),
+        e = k * k * (3 - 2 * k),
+        [ax, ay, az] = q.from,
+        [bx, by, bz] = q.to;
+      uni.busy = true;
+      uni.strolling = false;
+      uni.x = ax + (bx - ax) * e;
+      uni.z = az + (bz - az) * e;
+      uni.floatY = uni.y = ay + (by - ay) * e + Math.sin(k * Math.PI) * (0.6 + Math.abs(by - ay) * 0.35);
+      if (k >= 1) {
+        uni.wallLeap = null;
+        uni.floatY = undefined;
+        uni.y = by;
+        uni.hopV = 1.6;
+        uni.busy = !!S.playing();
+        S.confetti(bx, by + 0.3, bz, ['#f2a7c0', '#b9a3e8', '#9fd8d0'], 8, undefined, 1.4);
+      }
+    }
   };
 }
