@@ -905,11 +905,15 @@ function buildSet(def) {
         deep: o.deep ? [o.deep[0], o.deep[1], o.deep[2] + ox, o.deep[3] + oz] : [120, 80, ox, oz]
       };
     },
-    floor: (h, pts, inset = 0, band = 0) => {
-      const f = { h, pts: pts.map(W), inset, band };
+    floor: (h, pts, inset = 0, band = 0, skirt = 0) => {
+      const f = { h, pts: pts.map(W), inset, band, skirt };
       s.floors.push(f);
       return f;
-    }, // (`band`: it is only there while she is within that much of its height: the castle's spiral stair, its steps over each other. Gives the floor back: `off` takes it away, a shut gate)
+    },
+    // (`band`: it is only there while she is within that much of its height: the castle's spiral stair, its steps over each
+    // other. Gives the floor back: `off` takes it away, a shut gate. `skirt`: from below, too high to step onto, it keeps
+    // whoever walks there this far off its outline. A rock face: she walked up to it with her middle on the edge, and half
+    // her card stood inside the rock, Oscar, 2026-12-04)
     floorBox: (h, x0, z0, x1, z1) => {
       s.floors.push({ h, box: [x0 + ox, z0 + oz, x1 + ox, z1 + oz] });
     },
@@ -4799,6 +4803,8 @@ function free(x, z, fromH, me = girl) {
   for (const s of sets) {
     if (x < s.box[0] || x > s.box[2] || z < s.box[1] || z > s.box[3]) continue;
     for (const o of s.solids) if (o.fig !== me && Math.hypot(x - o.x, z - o.z) < o.r + 0.18) return false;
+    for (const f of s.floors)
+      if (f.skirt && !f.off && f.h - fromH > 0.34 && edgeDist(f.pts, x, z) < f.skirt) return false;
     // (on a way round whoever stands about, the walls by a hand's width too: running round the end of the village's
     //  slide she cut its corner)
     const m = around ? 0.15 : 0;
@@ -6080,8 +6086,7 @@ function goToPoint(name, o) {
   if (!o) {
     store.del(slotKey('test'));
     dropPrints('test');
-  }
-  else
+  } else
     store.set(
       slotKey('test'),
       JSON.stringify({

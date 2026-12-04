@@ -307,9 +307,10 @@ export default {
     for (const s of stairs) S.floorBox(s.h, ...s.b);
     S.floorBox(H_GRASS + 0.09, 18.9, -3.4, 28.1, -2.7); // the way over the pool: she hops from stone to stone (the hop is in step, below)
     S.door('waterval', [22.6, fallZ - 0.1, 24.4, fallZ + 0.75], [23.5, fallZ + 1.5], [0, -1], true, null, H_GRASS); // (only down in the pool: not from the mountain's first ledge above it)   // under the fall: the way into the cave behind it (set-grot.js); she has to swim there
-    S.floor(H_TOPM, TOPM);
-    S.floor(H_C4, CLIFF4);
-    S.floor(H_T1, CLIFF);
+    // (each tier keeps her a step off its rock face from below: she stood half inside it)
+    S.floor(H_TOPM, TOPM, 0, 0, 0.32);
+    S.floor(H_C4, CLIFF4, 0, 0, 0.32);
+    S.floor(H_T1, CLIFF, 0, 0, 0.32);
     S.water(H_GRASS, POOL); // the pool is light water: with the snorkel she swims in it
     S.floor(H_TOP, TOP);
     S.floor(H_HILL, HILL);
