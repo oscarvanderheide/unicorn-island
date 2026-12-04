@@ -106,6 +106,27 @@ export function run(z, tx, tz, dt, v = 2.6) {
   } else z.view = dz > 0 ? 'front' : 'back';
   return false;
 }
+/** the nearest spot that way from her (or else towards us, or the other way) that is out of the picture and has ground */
+function outOfPicture(z, dir, heightAt) {
+  const s = dir || 1;
+  for (const [ux, uz] of [
+    [s, 0.15],
+    [s * 0.7, 0.7],
+    [0, 1],
+    [s * 0.7, -0.7],
+    [0, -1],
+    [-s * 0.7, 0.7],
+    [-s, 0.15],
+    [-s * 0.7, -0.7]
+  ])
+    for (let k = 2; k <= 24; k++) {
+      const x = z.x + ux * k,
+        zz = z.z + uz * k,
+        h = heightAt(x, zz);
+      if (h !== null && !stage.seen(x, h + 0.5, zz)) return [x, zz];
+    }
+  return null;
+}
 export function home(S, owner, dir = 1) {
   const z = S.zus();
   if (!z || z.owner !== owner || !z.out) return;
@@ -113,22 +134,8 @@ export function home(S, owner, dir = 1) {
   z.lift = 0;
   z.lean = 0;
   z.floatY = undefined;
-  // where to: the nearest spot that way (or else towards us) that is out of the picture and has ground
-  let to = null;
-  for (const [ux, uz] of [
-    [dir || 1, 0.15],
-    [0, 1],
-    [-(dir || 1), 0.15]
-  ]) {
-    for (let k = 2; k <= 16 && !to; k++) {
-      const x = z.x + ux * k,
-        zz = z.z + uz * k,
-        h = S.heightAt(x, zz);
-      if (h !== null && !stage.seen(x, h + 0.5, zz)) to = [x, zz];
-    }
-    if (to) break;
-  }
-  z.leave = { to: to || [z.x + (dir || 1) * 6, z.z + 0.3], t: 0 };
+  const to = outOfPicture(z, dir, S.heightAt);
+  z.leave = { to: to || [z.x + (dir || 1) * 6, z.z + 0.3], t: 0, dir, ground: S.heightAt };
   z.way = null;
 }
 export function tick(z, here, dt) {
@@ -150,12 +157,27 @@ export function tick(z, here, dt) {
   const q = z.leave;
   if (!q) return;
   q.t += dt;
-  const there = run(z, q.to[0], q.to[1], dt, 3.0);
-  if (
-    (q.t > 0.5 && !stage.seen(z.x, (z.y || 0) + 0.5, z.z) && !stage.seen(z.x, (z.y || 0) + z.H, z.z)) ||
-    there ||
-    q.t > 6
-  ) {
+  const there = run(z, q.to[0], q.to[1], dt, 3.0),
+    inSight = stage.seen(z.x, (z.y || 0) + 0.5, z.z) || stage.seen(z.x, (z.y || 0) + z.H, z.z);
+  // (there, or long on her way, and still in the picture: the camera went along with the girl, or the spot was never out
+  // of it. She runs on to a spot out of it from here; in plain view she was seen to vanish, the continuity watchdog found
+  // it, 2026-12-04)
+  if (inSight && (there || q.t > 6)) {
+    const to = q.ground && !(q.again > 6) ? outOfPicture(z, q.dir, q.ground) : null;
+    if (to) {
+      q.to = to;
+      q.again = (q.again || 0) + 1;
+      q.t = 3;
+      z.way = null;
+    } else {
+      // (nowhere out of the picture to run to: she stays, as a child would, until the picture moves off her)
+      q.to = [z.x, z.z];
+      z.walking = false;
+      q.t = 6;
+    }
+    return;
+  }
+  if ((q.t > 0.5 && !inSight) || there || q.t > 6) {
     z.out = false;
     z.owner = null;
     z.leave = null;

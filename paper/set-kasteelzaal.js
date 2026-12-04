@@ -978,6 +978,7 @@ export default {
       dt0 = 0,
       song = null,
       sleepy = -1,
+      tidyIn = 0,
       upHere = false,
       dances = 0,
       gather = 0,
@@ -1972,24 +1973,29 @@ export default {
           }
           if (was < 18.5 && sleepy >= 18.5) {
             sleepy = -1;
-            candles = 1;
             ended = true;
-            table.scale.y = 1;
-            if (uni) {
-              uni.strolling = false;
-              uni.lean = 0;
-            }
-            mama.lean = 0;
-            for (const r of ringers) r.f.lean = 0;
-            for (const q of folk) {
-              [q.f.x, q.f.z] = S.at(q.home);
-              q.f.face = q.face;
-            }
-            girl.lean = 0;
-            if (z) z.lean = 0;
             movie = false;
             S.ending();
+            // (the hall is tidied once the picture is dark: done at once, the jester and the king were seen jumping back to
+            // their places as the flight home began; the continuity watchdog saw it, 2026-12-04)
+            tidyIn = 0.75;
           }
+        }
+        if (tidyIn > 0 && (tidyIn -= dt) <= 0) {
+          candles = 1;
+          table.scale.y = 1;
+          if (uni) {
+            uni.strolling = false;
+            uni.lean = 0;
+          }
+          mama.lean = 0;
+          for (const r of ringers) r.f.lean = 0;
+          for (const q of folk) {
+            [q.f.x, q.f.z] = S.at(q.home);
+            q.f.face = q.face;
+          }
+          girl.lean = 0;
+          if (z) z.lean = 0;
         }
         swing = Math.max(0, swing - dt * 0.35);
         ch.rotation.z = Math.sin(time * 3.2) * swing * 0.22;

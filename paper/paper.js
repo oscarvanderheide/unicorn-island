@@ -3488,16 +3488,20 @@ function goHome() {
     B = [door[0], door[2] + 2.5],
     T = 24; // (slow: Oscar, "make sure it doesnt feel rushed")
   homeTrip = { t: -0.7, A, B };
+  // (while the picture goes dark the camera stays where it is: given the far castle at once it raced off over the world
+  // while it could still be seen; the continuity watchdog saw it, 2026-12-04)
+  const FLY_SHOT = { span: 26, tall: 16, rise: 0.4, riseTall: 0.55, ly: 3, dof: 0.15, range: 7, fx: 1, fz: 1, lag: 1 };
   const trip = {
-    look: A,
+    look: [camLook.x, camLook.z],
     rate: 0.7,
-    shot: { span: 26, tall: 16, rise: 0.4, riseTall: 0.55, ly: 3, dof: 0.15, range: 7, fx: 1, fz: 1, lag: 1 },
+    shot: Object.fromEntries(SHOT_KEYS.map(k => [k, cam[k]])),
     step(dt) {
       const q = homeTrip;
       q.t += dt;
       if (q.t < 0) return;
       if (!q.started) {
         q.started = true;
+        trip.shot = { ...FLY_SHOT };
         fadeEl.style.opacity = 0;
         if (ride.on) dismount(true);
         eve = eveTarget = 1;

@@ -259,6 +259,31 @@ export function makeWatch(on) {
     );
   };
   const r2 = n => +n.toFixed(2);
+  const inside = (cam, x, y, z) => {
+    v.set(x, y, z).project(cam);
+    return v.z < 1 && v.z > -1 && Math.abs(v.x) < 0.9 && Math.abs(v.y) < 0.85;
+  };
+  // is something of the world (not a figure) between the camera and this point: a tree, a house, a hill
+  const behind = (s, cam, x, y, z) => {
+    const p = new THREE.Vector3(x, y, z),
+      d = p.distanceTo(cam.position);
+    ray.set(cam.position, p.sub(cam.position).normalize());
+    ray.camera = cam;
+    ray.near = 0;
+    ray.far = d - 0.25;
+    return ray
+      .intersectObjects(
+        s.sets.filter(q => q.root.visible).map(q => q.root),
+        true
+      )
+      .some(
+        h =>
+          h.object.isMesh &&
+          !h.object.userData.fig &&
+          visibleUp(h.object) &&
+          !(h.object.material && (h.object.material.opacity < 0.5 || h.object.material.visible === false))
+      );
+  };
 
   /** one frame, just drawn. s: what the game is doing (paper.js frame) */
   w.frame = s => {
@@ -326,7 +351,12 @@ export function makeWatch(on) {
       if (!letOff && p && !s.cut) {
         const d = Math.hypot(f.x - p.x, y - p.y, f.z - p.z);
         // (a jump: much further than it has been going, frame by frame: mama flying fast is not one, a broom set down is)
-        if ((on || p.on) && vis && p.vis && clock - p.since > 0.3 && d > 0.5 && d > 4 * (p.pace || 0) + 0.3)
+        // (seen at either end: on the screen and not behind a tree or a house, where a jump is not seen)
+        // (and well inside it: one put just past its edge to walk in from there is not seen)
+        const sawIt = () =>
+          (on && inside(cam, f.x, y + f.H * 0.5, f.z) && !behind(s, cam, f.x, y + f.H * 0.6, f.z)) ||
+          (p.on && inside(cam, p.x, p.y + f.H * 0.5, p.z) && !behind(s, cam, p.x, p.y + f.H * 0.6, p.z));
+        if ((on || p.on) && vis && p.vis && clock - p.since > 0.3 && d > 0.5 && d > 4 * (p.pace || 0) + 0.3 && sawIt())
           note(
             s,
             'jump',
