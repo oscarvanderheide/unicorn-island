@@ -8,7 +8,7 @@ import { PAPER } from './kit.js';
 import { rocker } from './hobbel.js';
 import { run } from './sister.js';
 import { gift } from './gear.js';
-import { CAMERA, PRESENT, photoBoard, openPhotoBook } from './camera.js';
+import { CAMERA, PRESENT, PHOTOBOOK, openPhotoBook } from './camera.js';
 
 const W = 7.2,
   D = 3.3,
@@ -633,41 +633,58 @@ export default {
     /* ---------------- the rocking unicorn (hobbel.js) in the free corner left of Anna's bed: climb on and rock it, in time ---------------- */
     const hobbel = rocker(S, -2.45, 0.62, [-0.9, 1.2]); // (in front of the bed's end, not level with it: Oscar saw it run into the bed; and clear of the side wall, which its mane swept into as it rocked)
 
-    /* ---------------- the camera (camera.js): a present on the rug the morning after her first whole round, and the
-       cork board over Fenna's bed where the prints are pinned (right of the window, as the heart is left of it) ---------------- */
+    /* ---------------- the camera (camera.js): a present in the front left corner, there from the night her first whole
+       round ends (Oscar: "already visible when the unicorns are bringing the kids to bed"), and the photo book on a little
+       table in the front right corner ---------------- */
     const photos = S.photos();
-    const board = photoBoard(photos, 1.1, 0.82);
-    put(board, 1.78, 1.6, -D / 2 + 0.05);
-    S.tap(
-      board,
-      () => {
-        if (S.playing() || !board.visible) return;
-        openPhotoBook(photos, sfx);
-      },
-      'fotos'
-    );
-    const PRX = -0.72,
-      PRZ = 0.22,
+    const TX = 2.85,
+      TZ = 1.12,
+      TH = 0.5;
+    {
+      // the table: a square top of folded card on four thin legs, in the beds' wood
+      put(box(0.66, 0.05, 0.5, 'wood'), TX, TH - 0.025, TZ);
+      for (const lx of [-0.27, 0.27]) for (const lz of [-0.19, 0.19]) put(box(0.05, TH - 0.05, 0.05, 'wood2'), TX + lx, (TH - 0.05) / 2, TZ + lz);
+      S.wall(TX, TZ, 0.36, 0.28);
+    }
+    const album = S.figure('fotoboek', PHOTOBOOK),
+      [awx, awz] = S.at([TX, TZ]);
+    album.x = awx + 0.12;
+    album.z = awz - 0.02;
+    album.floatY = album.y = TH;
+    album.act = () => album.setFrame(0);
+    album.onTap = () => {
+      if (S.playing() || !album.g.visible || document.getElementById('photobook')) return;
+      S.walkThen(
+        awx - 0.68,
+        awz + 0.12,
+        () => {
+          if (S.playing()) return;
+          girl.face = 1;
+          girl.view = 'side';
+          openPhotoBook(photos, sfx);
+        },
+        0.4
+      );
+    };
+    // (low on the left, between the rocking unicorn and the rug: in the picture at bedtime too, when the camera is close)
+    const PRX = -1.58,
+      PRZ = 0.3,
       present = S.figure('cadeau', PRESENT),
       [pwx, pwz] = S.at([PRX, PRZ]),
       giveCamera = gift(S, 'fototoestel', CAMERA);
     present.x = pwx;
     present.z = pwz;
     let unwrapping = false;
-    const presentDue = () =>
-      ((S.gear.cycle || 0) >= 1 || (S.gear.herd || []).length > 0) &&
-      !S.gear.camera &&
-      S.quest.stage !== 'dream' &&
-      !girl.asleep;
+    const presentDue = () => ((S.gear.cycle || 0) >= 1 || (S.gear.herd || []).length > 0) && !S.gear.camera;
     present.act = tick => {
       present.setFrame(unwrapping ? 1 : 0);
       present.tilt = unwrapping ? 0 : Math.sin(tick * 0.4) * 0.04;
     };
     present.onTap = () => {
-      if (S.playing() || unwrapping || !presentDue()) return;
+      if (S.playing() || unwrapping || !presentDue() || girl.asleep) return;
       S.walkThen(
         pwx + 0.72,
-        pwz + 0.12,
+        pwz + 0.02,
         () => {
           if (unwrapping) return;
           unwrapping = true;
@@ -680,10 +697,14 @@ export default {
               S.gear.camera = true;
               present.g.visible = false;
               unwrapping = false;
-              // its first picture, by itself: her in her room, so the button means something before she presses it
-              girl.view = 'front';
-              photos.nudge();
-              setTimeout(() => photos.take(), 500);
+              // it shows what it does, by itself: the view glides into her eyes, looking into the room, click, and out
+              // again; then the button wiggles
+              S.eye(true);
+              setTimeout(() => photos.take(), 1500);
+              setTimeout(() => {
+                S.eye(false);
+                photos.nudge();
+              }, 2700);
             });
           }, 650);
         },
@@ -943,7 +964,7 @@ export default {
       shadow: { follow: 20 },
       step({ dt }) {
         hobbel.step({ dt });
-        board.visible = !!S.gear.camera || photos.list().length > 0;
+        album.g.visible = !!S.gear.camera || photos.list().length > 0;
         present.g.visible = unwrapping || presentDue();
         {
           const [fx, fz] = S.at(front),
@@ -1026,7 +1047,7 @@ export default {
         bed: [beds.anna.x, 0.6, beds.anna.z],
         lamp: [0, 0.8, -D / 2 + 0.3],
         mirror: [MX, 1, MZ],
-        board: [1.78, 1.6, -D / 2 + 0.1],
+        album: [TX, TH + 0.2, TZ],
         present: [PRX, 0.3, PRZ]
       },
       places: {
@@ -1042,8 +1063,8 @@ export default {
         mirror: !!document.getElementById('mirrorbook'),
         reflection: !!shown,
         present: present.g.visible,
-        board: board.visible,
-        album: !!document.getElementById('photobook')
+        album: album.g.visible,
+        book: !!document.getElementById('photobook')
       })
     };
   }

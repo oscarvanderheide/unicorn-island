@@ -1005,40 +1005,55 @@ keeps its own round at the beech (crossing.js); this is the village's, the meado
   into nobody's card), and three rounds with a check that on her way she cuts into nobody's card (two
   cards at about the same depth from the camera and overlapping side by side); `__p.seek(island, hide, peek)`.
 
-## The camera (Oscar, 2026-12-03)
+## The camera (Oscar, 2026-12-03 and 2026-12-04)
 
 "the camera also sounds nice. should be some item we get from a secret island or maybe after finishing the story once."
-Everything below is Claude's (camera.js; the present and the board in set-huis.js):
-- **How she gets it: after the story, once.** The morning after her first whole round (the castle, the flight home, the
-  dream: `gear.cycle`, or `gear.herd` in a save from before that) a present with a mustard bow stands on the rug in her
-  bedroom. Chosen over a secret island because the story's end is already a coming home to this room, and the camera's
-  pictures go on this room's wall. A tap: she walks up, the lid pops off, the camera flies up over her head (`gift`,
-  gear.js), and it takes its first picture by itself (her in her room), so the button means something before she
-  presses it. The button wiggles a few times. A save that has finished a round finds the present the next time she is
-  home. The party film and the round's end were left as they are. A `?set=` link has the camera at once.
-- **The button**: round, bottom left (a little pink camera; raised above the dev readout with `?dev`); □ on the
-  controller. A tap is a photo of what is on the screen: a soft shutter click, a white flash, and the print slides up
-  out of the button, turns to show itself and flies off up. No photo in a film or in a door's fade (the buttons are
-  hidden there anyway). The frame loop takes it right after drawing (`photos.grab`): the canvas has no
-  `preserveDrawingBuffer`.
-- **The prints**: the middle of the screen, 4 by 3, 240 × 180, a JPEG of about 10 kB. They are kept beside each save in
-  a key of their own (`eh-paper-fotos-<save>`, the newest twelve), written and read back; when the browser's store is
-  full the oldest go first. That way a full store can never stop the game itself from being saved. Wiping a save (the
-  bin, `?new`, the story book's new game) wipes its prints. A `?set=` link keeps its photos only while the page is
-  open, as it saves nothing else.
-- **The wall**: a cork board in a wooden frame over Fenna's bed, right of the window as the heart is left of it, shown
-  once she has the camera. The prints are pinned on it newest first, each a little tilted with a coloured pin. There are
-  as many places as prints (one big, then two by two, three by three, four by three), so it is never half empty and
-  nothing asks to be filled. One canvas, painted again when a print comes. A tap on it: the prints come up big on a cork
-  sheet (newest first); a tap on one shows it over the whole screen; the ✕, a tap beside the sheet or ○ closes it.
-  Nothing counts the photos.
+Then, after the first version: "cant we have like first person view for the camera? now it just takes picture of current
+screen. and we should have a poto book in the house instead of the pictures on the corkboard thing because we will quickly
+have too many. the present should already be visible when the unicorns are bringing the kids to bed. and it should be in
+like the bottom left corner i think. make a small table for the photo book". The rest is Claude's (camera.js; the present,
+the table and the book in set-huis.js):
+- **How she gets it: after the story, once.** From the night her first whole round ends (`gear.cycle`, or `gear.herd` in an
+  older save) a present with a mustard bow stands low on the left of her bedroom, between the rocking unicorn and the rug.
+  It is in the picture while the unicorns bring the girls to bed: the front left corner is out of that close shot, so the
+  present does not stand there. Chosen over a secret island because the story ends by coming home to this room. In the
+  morning a tap: she walks up, the lid pops off, the camera flies up over her head (`gift`, gear.js), and it shows what it
+  does by itself: the view glides into her eyes, click, and back out; then the button wiggles. A `?set=` link has the
+  camera at once.
+- **First person**: the button (round, bottom left, a little pink camera; □ on the controller) glides the view into her
+  eyes in about half a second. It is the game's own camera, moved after the camera director has placed it
+  (`makeEye().apply`), so every card turns to her eyes. The lens is wider (56° instead of 24°), the soft focus almost off,
+  and she (and the unicorn she rides) are hidden. A 4 by 3 frame of paper corners shows what the photo will be; outside it
+  is a little dimmed. A finger dragged anywhere turns her head: the world is held and pulled. The stick and arrows turn it
+  too. A big round shutter on the right takes the photo: a click, a white flash, and the print slides up and flies off. The
+  ✕ (or the camera button again, or ○) and the view glides back out. Standing, she is held still meanwhile (a toy of its
+  own; ✕ on the controller is the shutter). On a toy, riding or flying her eyes go along and the rest goes on. A film, a
+  door or the flight home shuts it. The other buttons are hidden while it is up.
+- **The prints**: the frame, 320 × 240, a JPEG each. They are kept per save in the browser's database (IndexedDB
+  `eh-paper-fotos`, store `prints`, by `slot`), up to 400 a save, the oldest going first after that. Never in the save:
+  a full store can never stop the game from being saved. Prints of the first version (a localStorage key per save,
+  `eh-paper-fotos-<save>`) are moved over the first time they are read. Wiping a save (the bin, `?new`, the story book's
+  new game) wipes its prints. A `?set=` link keeps its photos only while the page is open.
+- **The photo book**: a pink album standing on a little wooden table (folded card, four thin legs, a solid) in the front
+  right corner. The cork board of the first version is gone. A tap: she walks up beside the table and the book opens over
+  the game at its newest pages: two cream pages, one print a page, each a little tilted in four brown photo corners. Paper
+  arrows beside the book (or a swipe, or the arrow keys) turn the pages: one folds to its edge, the next unfolds. A tap on
+  a print shows it over the whole screen. The ✕, a tap beside the book or ○ closes it. No page numbers; nothing counts the
+  photos.
 - Story book point: "The morning after a round: a present (the camera)".
-- Test: `tests/t-paper-camera.mjs` (`ONLY=get|wall|layout`): the present after a round, a real tap unwraps it, the
-  first print by itself, the button with a real click, prints that are real pictures (their pixels differ), all still
-  there after a reload, the board in the room, the big sheet fitting 750 × 313, and no two buttons on top of each other
-  while riding with wings. Checked by eye at 750 × 313: the present on the rug, the camera over her head, the flash,
-  the board with four and with twelve prints, the sheet with four and with twelve, one print big, the buttons on the
-  meadow. Not checked: the shutter by ear, a real phone, the pad's □.
+- Test: `tests/t-paper-camera.mjs` (`ONLY=get|book|bed|layout`):
+  - the present after a round, unwrapped with a real tap, and the first picture from her eyes by itself;
+  - the button with a real click: the camera exactly at her eyes, she hidden, the wider lens, the other buttons gone;
+  - a mouse drag turns her head, and the shutter with a real click;
+  - prints that are real pictures (their pixels differ), written to the database and read back after a reload;
+  - the book from a real tap on it, opening at the newest pages, fitting 750 × 313, an arrow turning back, one print big;
+  - the present in the room at bedtime, the buttons while riding with wings, and riding from her eyes.
+- Checked by eye at 750 × 313: the present at bedtime and in the morning, the camera over her head, her eyes in the room
+  (the rocking unicorn up close), in the village (her house from the terrace) and riding on the meadow, the flash, the room
+  with the table and the book, the open book, a turned page, one print big.
+- Not checked: the shutter by ear, a real phone (the drag by finger rather than a mouse), the pad's □, ✕ and stick, the
+  viewfinder on the swing or while flying, a book with hundreds of prints, Safari's private mode (no database: the prints
+  then live only while the page is open).
 
 ## The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
 

@@ -96,7 +96,7 @@ import { PRICES } from './props.js';
 import { likes } from './likes.js';
 import { wearing } from './wear.js';
 import { rainWorld } from './rain.js';
-import { makePhotos } from './camera.js';
+import { makePhotos, makeEye, openViewfinder, wipePrints } from './camera.js';
 import { weather, weatherAuto } from './weather.js';
 import { ORIGIN, WORLDS, SPREAD } from './lands.js';
 const SETS = {
@@ -162,6 +162,8 @@ const scene = new THREE.Scene();
 // hidden ones too. Now a set's root decides for its own pieces: see `wake` in the frame loop)
 scene.matrixAutoUpdate = false;
 const camera = new THREE.PerspectiveCamera(26, 1, 0.5, 140);
+// (the game's own field of view: the camera's may be widened a while, looking through her eyes: camera.js makeEye)
+let camFov = 26;
 
 const STEP = 1 / 12; // figures move like stop motion: their poses change twelve times a second
 const WSTEP = 1 / 15; // ...but a walk has twelve drawings per two steps, 15 a second: two calm steps in 0.8 s
@@ -1019,7 +1021,8 @@ function buildSet(def) {
     sister: () => zus.kid, // which of the two is at home asleep
     swap: quiet => swapSisters(quiet), // the sisters change places, as the button does (quiet: with no hop or confetti, for a moment that shows the change itself) (a tap on her sister asleep in bed wakes her: set-huis.js)
     zus: () => zus, // her sister herself: a toy may ask her out to play (zus.out), and she goes back to bed when it lets her go
-    photos: () => photos, // the camera's prints (camera.js): the board at home pins them up
+    photos: () => photos, // the camera's prints (camera.js): the photo book at home shows them
+    eye: on => (on ? openEye() : closeEye()), // the view from her eyes through the camera, in or out (the camera's first picture)
     morning: () => {
       eveTarget = 0;
       skyIcon(false);
@@ -5000,7 +5003,7 @@ function readPad() {
       else takeOff();
     }
     if (press(PB.R1)) skyBtn.click();
-    if (press(PB.SQ) && gear.camera) photos.take();
+    if (press(PB.SQ) && gear.camera) finder ? closeEye() : openEye();
     if (press(PB.OPT)) {
       pad.pick = saveSlot - 1;
       openSaves();
@@ -5270,7 +5273,7 @@ function resize() {
   const a = w / h;
   camera.aspect = a;
   portrait = a < 1;
-  camera.fov = portrait ? 34 : 24;
+  camera.fov = camFov = portrait ? 34 : 24;
   camera.updateProjectionMatrix();
   const pw = Math.floor(w * DPR),
     ph = Math.floor(h * DPR);
@@ -5478,16 +5481,56 @@ const store = {
 const TESTING = ASK.has('test') || ASK.has('dev'); // (?dev, or the older ?test: Oscar's story points, below: then the game plays in a save of its own, and the girls' three are left alone)
 let saveSlot = TESTING ? 'test' : Math.min(SLOTS, Math.max(1, +store.get('eh-paper-slot') || 1)),
   saving = true;
-/* the camera's prints are kept beside each save, in a key of their own (camera.js): a full store loses prints, never the game */
+/* the camera's prints are kept per save in the browser's database, never in the save (camera.js): a full store loses
+   prints, never the game. (photoKey: where the first version kept them, in localStorage; moved over when read) */
 const photoKey = n => 'eh-paper-fotos-' + n;
+const dropPrints = n => {
+  store.del(photoKey(n));
+  wipePrints(String(n));
+};
 const photos = makePhotos({
   // (a ?set= link saves nothing, so its photos are kept only while the page is open)
-  key: ASK.has('set') ? null : photoKey(saveSlot),
+  slot: ASK.has('set') ? null : String(saveSlot),
   button: document.getElementById('camera'),
   sfx,
   has: () => !!gear.camera,
-  canShoot: () => !(playing && playing.cinema) && !(+fadeEl.style.opacity > 0.05)
+  canShoot: () => !(playing && playing.cinema) && !(+fadeEl.style.opacity > 0.05),
+  toggle: () => (finder ? closeEye() : openEye())
 });
+/* first person through the camera (camera.js makeEye): the view glides into her eyes, a finger dragged turns her head, the
+   shutter takes the photo. Standing, she is held still meanwhile (a toy of its own: the stick and arrows turn her head, ✕ on
+   the controller is the shutter, ○ closes); on a toy, riding or flying her eyes go along and the rest goes on */
+const eyeView = makeEye();
+let finder = null,
+  eyeToy = null,
+  eyeHid = [];
+function openEye() {
+  if (finder || !gear.camera || (playing && playing.cinema) || through || homeTrip) return false;
+  eyeView.open(camYaw);
+  if (!playing && !ride.on && !flight.on) {
+    eyeToy = {
+      step(dt, inp) {
+        eyeView.turn(-(inp.x || 0) * dt * 1.5, -(inp.y || 0) * dt * 1.0);
+        if (inp.act) closeEye();
+      },
+      pad: { x: () => photos.take() }
+    };
+    play(eyeToy);
+  }
+  finder = openViewfinder({ shoot: () => photos.take(), close: () => closeEye(), turn: (a, b) => eyeView.turn(a, b) });
+  sfx.click();
+  return true;
+}
+function closeEye() {
+  if (!finder) return false;
+  finder.remove();
+  finder = null;
+  eyeView.close();
+  if (eyeToy && playing === eyeToy) stopPlay();
+  eyeToy = null;
+  sfx.click();
+  return true;
+}
 function peekSave(n) {
   try {
     const s = JSON.parse(store.get(slotKey(n)) || 'null');
@@ -5499,6 +5542,7 @@ function peekSave(n) {
 function readSave() {
   if (ASK.has('new')) {
     store.del(slotKey(saveSlot));
+    store.del(photoKey(saveSlot));
     photos.wipe();
     const u = new URL(location.href);
     u.searchParams.delete('new');
@@ -5624,7 +5668,7 @@ function playSlot(n) {
 }
 function wipeSlot(n) {
   store.del(slotKey(n));
-  store.del(photoKey(n));
+  dropPrints(n);
   if (n === saveSlot) {
     saving = false;
     goAgain();
@@ -6030,7 +6074,7 @@ function goToPoint(name, o) {
   saving = false;
   if (!o) {
     store.del(slotKey('test'));
-    store.del(photoKey('test'));
+    dropPrints('test');
   }
   else
     store.set(
@@ -6246,7 +6290,7 @@ function openingPicks() {
         holdBin(sv, n, () => {
           sfx.thud();
           store.del(slotKey(n));
-          store.del(photoKey(n));
+          dropPrints(n);
           if (n === saveSlot && SAVED) {
             // (the game behind is the one thrown away: start the page again, straight to these cards)
             saving = false;
@@ -6958,7 +7002,7 @@ function frame(now) {
       cam[n] += (w - cam[n]) * k;
     } // (a toy may bring its own way of looking: the balloon pulls the camera far back)
     const vw = portrait ? cam.tall : cam.span,
-      tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect;
+      tanH = Math.tan(THREE.MathUtils.degToRad(camFov / 2)) * camera.aspect;
     camDist = clamp(vw / 2 / tanH, cam.min, 110);
     camH = camDist * (portrait ? cam.riseTall : cam.rise);
     {
@@ -7013,7 +7057,30 @@ function frame(now) {
   if (skyBtn.classList.contains('nudge') !== nudge) skyBtn.classList.toggle('nudge', nudge);
   nudge = false;
   photos.show(!!gear.camera);
+  // a film, a door or the camera taken away (a new game) shuts the viewfinder
+  if (finder && ((playing && playing.cinema && playing !== eyeToy) || through || homeTrip || !gear.camera)) closeEye();
+  if (eyeToy && playing !== eyeToy) eyeToy = null;
   post.uniforms.focus.value = camera.position.distanceTo(new THREE.Vector3(girl.x, girl.y + 0.5, girl.z));
+  {
+    // first person: the camera from the director, glided into her eyes; she (and the unicorn she rides) out of the way
+    const top = (1 - kidPoints(girl.kid, 'front').top[1] / girl.h) * girl.H,
+      s = eyeView.apply(camera, [girl.x, girl.y + (girl.lift || 0) + top - 0.2, girl.z], camFov, dt),
+      hide = s > 0.55;
+    if (hide !== eyeHid.length > 0) {
+      if (hide) {
+        eyeHid = [girl, ...(ride.on ? [uni] : [])].filter(f => f.g.visible);
+        for (const f of eyeHid) f.g.visible = false;
+      } else {
+        for (const f of eyeHid) f.g.visible = true;
+        eyeHid = [];
+      }
+    }
+    if (s > 0) {
+      // (sharp through her eyes: the diorama's soft focus is for looking down on it)
+      post.uniforms.focus.value += (6 - post.uniforms.focus.value) * s;
+      post.uniforms.dof.value *= 1 - 0.95 * s;
+    }
+  }
   if (stepped) post.uniforms.seed.value = (tick % 12) * 1.37;
 
   if (tracking) {
@@ -7066,7 +7133,7 @@ function frame(now) {
     renderer.render(scene, eye);
   }
   // a photo is taken from the picture just drawn (the canvas keeps it only until this frame is shown: camera.js)
-  if (photos.wants()) photos.grab(canvas);
+  if (photos.wants()) photos.grab(canvas, finder && finder.shutter);
   measure(now);
   requestAnimationFrame(frame);
 }
@@ -7225,9 +7292,25 @@ window.__p = {
   /** (for tests) the camera: does she have it, how many prints, is the button showing; `take`: a photo now */
   camera(take) {
     if (take) photos.take();
-    const b = document.getElementById('camera');
-    return { has: !!gear.camera, n: photos.list().length, button: !!b && !b.hidden, key: photos.key };
+    const b = document.getElementById('camera'),
+      top = (1 - kidPoints(girl.kid, 'front').top[1] / girl.h) * girl.H;
+    return {
+      has: !!gear.camera,
+      n: photos.list().length,
+      settled: photos.settled(),
+      urls: photos.list().map(p => p.url),
+      button: !!b && !b.hidden,
+      slot: photos.slot,
+      finder: !!finder,
+      eye: eyeView.k,
+      // how far the camera is from her eyes, and whether she is hidden
+      fromEyes: camera.position.distanceTo(new THREE.Vector3(girl.x, girl.y + (girl.lift || 0) + top - 0.2, girl.z)),
+      herHidden: !girl.g.visible,
+      fov: camera.fov
+    };
   },
+  /** (for tests) the viewfinder in or out, as the button does */
+  eye: on => (on ? openEye() : closeEye()),
   /** (for tests) figure `name` is given `kind` as if from her hands (gifts.js): `gave`, the flower's { kind, v } */
   gift(name, kind, gave) {
     const f = figures.find(q => q.name === name);
