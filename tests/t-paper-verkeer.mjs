@@ -1,5 +1,5 @@
 // The traffic island (Oscar, 2026-12-05): drive her car round freely, wait at the lights and the train, ride the boards.
-//   SERVE=8828 PORT=9428 node cdp.mjs tests/t-paper-verkeer.mjs      ONLY=look|drive|seat|wall|light|rails|tap|lay|outroad|outnear|gfar|garage|gtap|gfoot|ride|wait|board|soak
+//   SERVE=8828 PORT=9428 node cdp.mjs tests/t-paper-verkeer.mjs      ONLY=look|drive|seat|zebra|wall|light|rails|tap|lay|outroad|outnear|gfar|garage|gtap|gfoot|ride|wait|board|soak
 export default async function (t) {
   const port = process.env.SERVE || 8765,
     only = process.env.ONLY || '',
@@ -99,6 +99,38 @@ export default async function (t) {
     })()`);
     ok(j.n > 60 && j.uni < 0.01 && j.drv < 0.01, 'drawn in their seats: unicorn ' + j.uni.toFixed(3) + ', drivers ' + j.drv.toFixed(3) + ' (' + j.n + ' frames)');
     ok(j.uy < 0.005 && j.gy < 0.005, 'level: unicorn ' + j.uy.toFixed(3) + ', her ' + j.gy.toFixed(3));
+    await outOf();
+  }
+  if (!only || only === 'zebra') {
+    // her car standing with its trailer on the zebra as the geese set off: they wait at the kerb, never walk through it,
+    // and cross once she has driven on
+    await fresh();
+    await t.sleep(1000);
+    await inCar('zebra');
+    const Z = (await t.ev(`__p.toy('verkeer')`)).zebra;
+    await put(Z[0] + 1.35, Z[1] + 0.4, 0);
+    await t.ev(`__p.watch('excuse', 1.5)`);
+    await t.ev(`__p.toyDo('verkeer', 'geese')`);
+    let near = 9,
+      held = false;
+    for (let i = 0, since = 0; i < 125 && since < 20; i++) {
+      const v = await t.ev(`__p.toy('verkeer')`);
+      near = Math.min(near, v.gnear);
+      held = held || v.gheld;
+      if (held && ++since === 10) await t.shot('tmp-shots/verkeer-zebra-wait.png');
+      await t.sleep(200);
+    }
+    ok(held && near > 0.3, 'the geese wait for her trailer on the zebra (nearest ' + near.toFixed(2) + ')');
+    await t.ev(`__p.toyDo('auto', 'east')`);
+    let over = false;
+    for (let i = 0; i < 100 && !over; i++) {
+      const v = await t.ev(`__p.toy('verkeer')`);
+      near = Math.min(near, v.gnear);
+      over = v.geese[1] > (await t.ev(`__p.places('verkeer')`)).start[1] - 3 || v.geese[2] !== 1;
+      if (i === 25) await t.shot('tmp-shots/verkeer-zebra-cross.png');
+      await t.sleep(200);
+    }
+    ok(over && near > 0.3, 'and cross once she has gone (nearest ' + near.toFixed(2) + ')');
     await outOf();
   }
   if (!only || only === 'wall') {

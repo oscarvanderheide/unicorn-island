@@ -2578,18 +2578,46 @@ export default {
     let gs = G0,
       gdir = 0, // 1 going to the shore, -1 coming home, 0 resting
       grest = 6,
-      gface = 1;
+      gface = 1,
+      gheld = false;
+    // (is a car's or a trailer's body this near a point: any of them, her own too, which drives freely on no lane and
+    // stands where she leaves it)
+    const byCar = (x, z, r) =>
+      T.all.some(
+        v =>
+          !v.track &&
+          !v.ghost &&
+          Math.abs(v.x - x) < 3 &&
+          Math.abs(v.z - z) < 3 &&
+          ptSeg(x, z, ...stick(v)) < r + (v.wide || 0.5) * 0.7
+      );
+    // (the zebra: their way over the road, and a little either side)
+    const zebraPts = [];
+    for (let k = 0; k <= gooseLine.len; k += 0.25) {
+      const [x, z] = pointAt(gooseLine, k);
+      if (Math.abs(z - zebraZ) < 1.3) zebraPts.push([x, z]);
+    }
     const placeGeese = dt => {
       if (gdir) {
-        // (the one in front waits at the kerb till no car is near the zebra; on the road, on they go)
+        // (the one in front waits at the kerb while a car comes near the zebra or anything stands on it, her car and its
+        // trailer too; on the road, on they go. And whoever's next step would be into a car or a trailer stops, all of
+        // them with it, till it has gone: Oscar's girl stopped for them with her trailer on the zebra, and they walked
+        // through it)
         const lead = gdir > 0 ? gs : gs - BACK[3],
           nextLead = lead + gdir * 0.55 * dt,
           onRoadNext = Math.abs(pointAt(gooseLine, nextLead)[1] - zebraZ) < 1.2,
           onRoadNow = Math.abs(pointAt(gooseLine, lead)[1] - zebraZ) < 1.2;
-        const carNear = T.all.some(
-          v => !v.track && v.lat < 0.5 && Math.hypot(v.x - ZEBRA_X, v.z - zebraZ) < 2.6 && v.v > 0.2
-        );
-        if (!onRoadNext || onRoadNow || !carNear) gs += gdir * 0.55 * dt;
+        const carNear =
+          T.all.some(
+            v =>
+              !v.track && (v.frozen || v.lat < 0.5) && Math.hypot(v.x - ZEBRA_X, v.z - zebraZ) < 2.6 && Math.abs(v.v) > 0.2
+          ) || zebraPts.some(([x, z]) => byCar(x, z, 0.3));
+        const into = BACK.some(b => {
+          const [x, z] = pointAt(gooseLine, Math.max(0, Math.min(gooseLine.len, gs - b + gdir * 0.35)));
+          return byCar(x, z, 0.2);
+        });
+        gheld = into || (onRoadNext && !onRoadNow && carNear);
+        if (!gheld) gs += gdir * 0.55 * dt;
         if (gs >= gooseLine.len) {
           gs = gooseLine.len;
           gdir = 0;
@@ -2601,7 +2629,7 @@ export default {
         }
       } else if ((grest -= dt) <= 0) gdir = gs > G0 + 0.1 ? -1 : 1;
       if (gdir) gface = gdir;
-      const walking = !!gdir;
+      const walking = !!gdir && !gheld;
       [goose, ...goslings].forEach((f, i) => {
         const [x, z, hx] = pointAt(gooseLine, gs - BACK[i]);
         f.x = ox + x;
@@ -3368,6 +3396,7 @@ export default {
             noz: nozzle.position.toArray(),
             pump: S.onScreen(ox + pumpAt[0], 0.6, oz + pumpAt[1]),
             gwant,
+            trail: [trailV.x + ox, trailV.z + oz],
             // (the south road beside the pump: a tap there is a way, not the garage)
             layRoad: (p => S.onScreen(ox + p[0], 0.03, oz + p[1]))(layAt(WASH_S - 0.6, -0.45)),
             playing: S.playing() === toy,
@@ -3472,6 +3501,14 @@ export default {
               .filter(v => !v.frozen)
               .map(v => ({ name: v.name, x: v.x + ox, z: v.z + oz, v: v.v, waiting: v.waiting, dist: v.dist || 0 })),
             geese: [goose.x, goose.z, gdir],
+            gheld,
+            // (how near the geese come to her car and its trailer)
+            gnear: Math.min(
+              ...[goose, ...goslings].map(f =>
+                Math.min(ptSeg(f.x - ox, f.z - oz, ...stick(me)), ptSeg(f.x - ox, f.z - oz, ...stick(trailV)))
+              )
+            ),
+            zebra: [ZEBRA_X, zebraZ],
             riding: riding && riding.kind,
             rides,
             sisBoard: zb && zb.mode,
@@ -3482,6 +3519,11 @@ export default {
           }),
           off: () => {
             if (riding) offNext = true;
+          },
+          // (for the tests: the geese set off from their pond to the shore now)
+          geese: () => {
+            gs = G0 + 0.01;
+            gdir = 1;
           }
         }
       },
