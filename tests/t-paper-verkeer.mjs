@@ -90,6 +90,37 @@ export default async function (t) {
     await t.ev(`__p.toyDo('auto', 'out')`);
     await until(`__p.toy('auto').mode === null`, 10);
   }
+  if (!only || only === 'garage') {
+    // a tap on the garage from her car: there by the roads, onto the lay-by, the pump, the wash, out onto the road again
+    await fresh();
+    await t.sleep(1000);
+    await t.ev(`__p.tap('auto')`);
+    ok(await until(`__p.toy('auto').mode === 'drive'`, 14), 'in for the garage');
+    await t.ev(`__p.toyDo('auto', 'garage')`);
+    ok(await until(`__p.toy('auto').gmode === 'pump'`, 60), 'at the pump');
+    await t.sleep(600);
+    await t.shot('tmp-shots/verkeer-garage-1-out.png');
+    await t.sleep(2200);
+    await t.shot('tmp-shots/verkeer-garage-2-fill.png');
+    ok(await until(`__p.toy('auto').gmode === 'wash'`, 20), 'on to the wash (filled ' + (await t.ev(`__p.toy('auto').fills`)) + ')');
+    for (const [k, w] of [['3-foam', 2400], ['4-foamed', 2200], ['5-water', 2400], ['6-dry', 4000], ['7-dry2', 1600]]) {
+      await t.sleep(w);
+      await t.shot(`tmp-shots/verkeer-garage-${k}.png`);
+    }
+    ok(await until(`__p.toy('auto').gmode === 'shine'`, 10), 'washed');
+    await t.sleep(900);
+    await t.shot('tmp-shots/verkeer-garage-8-shine.png');
+    ok(await until(`__p.toy('auto').gmode === null`, 30), 'out onto the road again');
+    const a = await t.ev(`__p.toy('auto')`);
+    ok(a.mode === 'drive' && a.lat < 0.3 && a.fills === 1 && a.washes === 1, 'driving on: ' + JSON.stringify([a.mode, a.lat, a.fills, a.washes]));
+    await t.sleep(1500);
+    await t.shot('tmp-shots/verkeer-garage-9-on.png');
+    await t.ev(`__p.toyDo('auto', 'out')`);
+    await until(`__p.toy('auto').mode === null`, 12);
+    await t.ev(`__p.placeAt(${P.garage.join(',')})`);
+    await t.sleep(2000);
+    await t.shot('tmp-shots/verkeer-garage-foot.png');
+  }
   if (!only || only === 'stick') {
     await fresh();
     await t.sleep(1200);

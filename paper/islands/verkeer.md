@@ -29,3 +29,27 @@ unicorn like the other bonus islands. Everything below past his words is Claude'
    It stops by itself at a red light and behind another car, and goes on when it may. A tap on her: she parks at the
    kerb and hops out. Nobody ever bumps into anybody: every driver brakes for whoever is ahead, her on foot too.
 8. **What must stay:** the places `start`, `kruispunt`, `straat`, `noord`, `oost`, `west`; the toy `auto`.
+
+## More (Oscar, 2026-12-05: "well why dont you build those things": the petrol station, the car wash, riding the train, her sister along)
+
+Claude's own pitch, beat by beat.
+
+9. **The garage:** a lay-by along the south road's westbound lane, north of the road, under the train's oval (x 4 to 13):
+   a pump at its east end, a car wash at its west end. She gets there driving west along the south road: a push to the
+   right (north) as she passes, or a tap on the pump or the wash from anywhere. Her car slides sideways onto the lay-by
+   (the kerb's own move, deeper), so it never leaves its lane and nobody else's way changes.
+   - **The pump:** the car stops beside it. She hops out on the lay-by side, takes the nozzle (hands out), holds it to the
+     car's back; glug glug, the pump's round dial turns once and it dings. She hangs it back and hops in.
+   - **The wash:** the car rolls on under the wash's frame and stops. The frame rolls over car and trailer and back: first
+     foam (bubbles pile up on the car, on her, on the unicorn), the striped brushes spinning; then the water; then the
+     dryer, which blows the bubbles away. Open on every side, so she is never hidden for more than a moment.
+   - **Out:** the car twinkles a moment and waits for a gap, then pulls out onto the road; the stick is hers again.
+   - The shot: side-on, as the road is, a little closer while they stop.
+10. **The train ride:** a little open red coach right behind the engine (before the logs and the milk cans). The train
+    stops with the coach at the platform. A tap on the coach (or the train) while she is near: she walks onto the platform
+    and waits; when it stands there, she climbs in at the front bench, her unicorn on the back one. Round the town it
+    goes, the crossings shut for her too; at the station it stops a little while and goes on. A tap on the engine: the
+    frog toots. A tap on her: she gets off at the next stop (at once if it stands at the platform).
+11. **Her sister:** she comes running when the girl takes a board, takes the other one and rides behind her (along the
+    way the girl went, at her own distance), steps off when the girl does and runs home. On the train she comes running
+    to the platform and rides beside her on the front bench. Everybody stops for her as for the girl.

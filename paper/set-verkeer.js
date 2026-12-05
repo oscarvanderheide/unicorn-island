@@ -1162,6 +1162,12 @@ export default {
     /* ---------------- her car, and the unicorn's trailer ---------------- */
     const mine = makeCar('#f4a6c4', '#fcf8f1', { dots: '#fcf8f1' });
     root.add(mine.g);
+    // her car's filler cap, on its back deck on the kerb side
+    {
+      const cap = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.055, 0.055, 0.03, 8)), P('#8a8693'));
+      cap.position.set(-0.47, 0.45, 0.2);
+      mine.g.add(cap);
+    }
     for (const w of mine.wheels) w.userData.live = true;
     S.glue(mine.g);
     const trailer = (() => {
@@ -1232,6 +1238,7 @@ export default {
         latTo: 0.75,
         want: v => {
           if (mode !== 'drive') return 0;
+          if (gmode) return garageWant(v);
           // (out where the car may stand: on from the crossing a little first)
           if (wantOut) return me.seg.kind === 'lane' && !nearStop() ? 0 : 1.2;
           if (route) {
@@ -1350,14 +1357,8 @@ export default {
     };
     S.tap(mine.g, getIn, 'auto');
     S.tap(trailer, getIn);
-    const seat = () => {
-      girl.x = ox + me.x - me.hx * 0.12;
-      girl.z = oz + me.z - me.hz * 0.12 + 0.02;
-      girl.lift = 0.16;
-      girl.poseName = 'sit';
-      girl.view = 'side';
-      girl.walking = false;
-      if (Math.abs(me.hx) > 0.25) girl.face = Math.sign(me.hx);
+    const seat = (girlToo = true) => {
+      if (girlToo) seatGirl();
       if (!uni.away) {
         uni.busy = true;
         uni.x = ox + trailV.x;
@@ -1367,6 +1368,15 @@ export default {
         uni.walking = false;
         if (Math.abs(trailV.hx) > 0.25) uni.face = Math.sign(trailV.hx);
       }
+    };
+    const seatGirl = () => {
+      girl.x = ox + me.x - me.hx * 0.12;
+      girl.z = oz + me.z - me.hz * 0.12 + 0.02;
+      girl.lift = 0.16;
+      girl.poseName = 'sit';
+      girl.view = 'side';
+      girl.walking = false;
+      if (Math.abs(me.hx) > 0.25) girl.face = Math.sign(me.hx);
     };
     const DRIVE = { span: 12.5, tall: 8.5, rise: 0.36, riseTall: 0.5, dof: 0.4, range: 4, fx: 1, fz: 1, lag: 1 },
       HIGH = { span: 12.5, tall: 8.5, rise: 0.72, riseTall: 0.85, dof: 0.4, range: 4, fx: 1, fz: 1, lag: 1 },
@@ -1386,6 +1396,11 @@ export default {
           sfx.beep();
           honks++;
           for (const v of drivers) if (Math.hypot(v.x - me.x, v.z - me.z) < 5) waveT.set(v, 1.4);
+          return true;
+        }
+        if (gmode) return true;
+        if (garageTapped(cx, cy)) {
+          goGarage();
           return true;
         }
         const p = S.groundAt(cx, cy);
@@ -1426,16 +1441,25 @@ export default {
           return;
         }
         if (mode === 'drive' || mode === 'park') {
-          if (inp.act && mode === 'drive') wantOut = true;
-          push = inp.move && !wantOut ? inp.move : null;
-          if (push) route = null;
+          if (inp.act && mode === 'drive' && !gmode) wantOut = true;
+          push = inp.move && !wantOut && !gmode ? inp.move : null;
+          if (push) {
+            route = null;
+            gwant = false;
+          }
+          // the garage: a push to the right as she passes its lay-by, or on her way there after a tap on it
+          const byGarage = me.seg === GL && me.s > PUMP_S - 4.4 && me.s < PUMP_S - 1.2 && mode === 'drive' && !gmode;
+          if (byGarage && (gwant || (push && me.s < PUMP_S - 2.2 && push[0] * -me.hz + push[1] * me.hx > 0.55)))
+            startGarage();
           // turning round: she pushes back the way she came
-          if (push && me.seg.kind === 'lane' && me.v < 0.4 && push[0] * me.hx + push[1] * me.hz < -0.6) T.uturn(me);
+          if (!gmode && push && me.seg.kind === 'lane' && me.v < 0.4 && push[0] * me.hx + push[1] * me.hz < -0.6)
+            T.uturn(me);
           if (me.seg.kind === 'lane' && !me.going) me.next = chooseNext(me.seg);
           T.step(dt);
           for (const w of mine.wheels) w.rotation.z -= (me.v * dt) / 0.15;
+          const atPump = gmode ? garageStep(dt) : false;
           // out: once on a plain stretch of road, she pulls in at the kerb, stops, and hops out
-          if (wantOut && mode === 'drive' && me.seg.kind === 'lane' && !nearStop()) {
+          if (wantOut && mode === 'drive' && !gmode && me.seg.kind === 'lane' && !nearStop()) {
             mode = 'park';
             me.latTo = 0.75;
           }
@@ -1444,7 +1468,7 @@ export default {
             t = 0;
             from = [ox + me.x - me.hx * 0.12, oz + me.z - me.hz * 0.12];
           }
-          seat();
+          seat(!atPump);
           follow(dt);
           return;
         }
@@ -1506,7 +1530,25 @@ export default {
       sfx.tick();
     };
     // the camera: following the car, a little ahead of it; closer and lower while she waits at a light or a crossing
+    const GSHOT = {
+      span: 8.5,
+      tall: 6.5,
+      rise: 0.3,
+      riseTall: 0.42,
+      ly: 0.5,
+      dof: 0.5,
+      range: 3,
+      fx: 1,
+      fz: 1,
+      lag: 1
+    };
     const follow = () => {
+      if (gmode && gmode !== 'in' && gmode !== 'pull') {
+        toy.look = [ox + me.x - me.hx * 0.75 - me.hz * 0.5, oz + me.z - me.hz * 0.75 + me.hx * 0.5];
+        toy.shot = GSHOT;
+        toy.rate = 0.6;
+        return;
+      }
       const waiting = mode === 'drive' && me.v < 0.15 && (me.waiting === 'light' || me.waiting === 'train');
       if (waiting) {
         toy.look = [ox + me.x + me.hx * 1.2, oz + me.z + me.hz * 1.2];
@@ -1518,6 +1560,566 @@ export default {
         toy.shot = behind ? HIGH : DRIVE;
         toy.rate = 0.9;
       }
+    };
+
+    /* ---------------- the garage: a lay-by on the south road, a pump at its east end, a car wash at its west end ----------------
+       Driving west along the south road: a push to the right as she passes, or a tap on the pump or the wash from
+       anywhere. Her car slides sideways onto the lay-by (the kerb's own move, deeper: at that depth the others pass her by
+       and she them), so it never leaves its lane. At the pump she hops out and fills it up; at the wash a frame rolls over
+       car and trailer and back, foam, water, dryer; then it waits for a gap and pulls out onto the road again. */
+    const GL = laneOf('B', 'F'),
+      LAY = 1.6;
+    const sAtX = (L, x) => {
+      let best = 0,
+        bd = 1e9;
+      for (let k = 0; k < L.pts.length; k++) {
+        const d = Math.abs(L.pts[k][0] - x) + (L.pts[k][1] < 7 ? 99 : 0);
+        if (d < bd) {
+          bd = d;
+          best = L.cum[k];
+        }
+      }
+      return best;
+    };
+    const PUMP_S = sAtX(GL, 11.7),
+      WASH_S = sAtX(GL, 6.3);
+    /** a spot by the lay-by: `s` along the lane, `lat` to its right (north) */
+    const layAt = (s, lat) => {
+      const [x, z, hx, hz] = pointAt(GL, s);
+      return [x - hz * lat, z + hx * lat, hx, hz];
+    };
+    {
+      // the lay-by: asphalt from the road's edge, tapering in at both ends; a dashed line between it and the road
+      const s0 = PUMP_S - 3.6,
+        s1 = WASH_S + 2.4,
+        outer = [],
+        inner = [];
+      for (let s = s0; s <= s1 + 0.01; s += 0.3) {
+        const e = Math.min(1, (s - s0) / 1.4, (s1 - s) / 1.4),
+          w = 0.85 + (2.3 - 0.85) * Math.max(0, e);
+        inner.push(layAt(s, 0.85));
+        outer.push(layAt(s, w));
+      }
+      const poly = [...inner.map(p => [p[0], p[1]]), ...outer.reverse().map(p => [p[0], p[1]])];
+      root.add(slab(poly, RY - 0.002, 0.03, asphalt, edgeMat));
+      for (let s = s0 + 1.2; s < s1 - 1.2; s += 0.7) {
+        const [ax, az] = layAt(s, 0.88),
+          [bx, bz] = layAt(s + 0.35, 0.88);
+        root.add(
+          slab(
+            strip(
+              [
+                [ax, az],
+                [bx, bz]
+              ],
+              0.06
+            ),
+            RY + 0.002,
+            0.004,
+            white,
+            white
+          )
+        );
+      }
+      // the car wash's rails, on the lay-by
+      for (const l of [LAY - 0.62, LAY + 0.62]) {
+        const pts = [];
+        for (let s = WASH_S - 3.4; s <= WASH_S + 1.9; s += 0.3) pts.push(layAt(s, l).slice(0, 2));
+        root.add(slab(strip(pts, 0.05), RY + 0.004, 0.006, P('#5c4848'), P('#5c4848')));
+      }
+    }
+    // the pump: red, a round dial on its front with a needle that goes round while it fills, a nozzle on a hose
+    const pumpAt = layAt(PUMP_S + 0.3, LAY + 1.15);
+    const pump = new THREE.Group();
+    {
+      const kerb = box(0.8, 0.1, 0.45, '#d8cfc0');
+      kerb.position.y = 0.05;
+      const body = box(0.42, 0.82, 0.28, '#e0574f');
+      body.position.y = 0.51;
+      const top = box(0.48, 0.1, 0.32, '#fcf8f1');
+      top.position.y = 0.97;
+      const lamp = new THREE.Mesh(facet(new THREE.SphereGeometry(0.1, 8, 6)), P('#f6d55c'));
+      lamp.position.y = 1.1;
+      pump.add(kerb, body, top, lamp);
+      const face = card(circlePts(0.13, 3, 18), 0.02, P('#fcf8f1'));
+      face.position.set(0, 0.68, 0.15);
+      pump.add(face);
+      // (the needle turns about the dial's middle)
+      const needle = new THREE.Group();
+      needle.userData.live = true;
+      needle.position.set(0, 0.68, 0.165);
+      const nd = card(
+        [
+          [-0.012, 0],
+          [0.012, 0],
+          [0.006, 0.1],
+          [-0.006, 0.1]
+        ],
+        0.01,
+        P('#4b3d3d')
+      );
+      needle.add(nd);
+      pump.add(needle);
+      pump.userData.needle = needle;
+      for (let k = 0; k < 4; k++) {
+        const tk = box(0.012, 0.03, 0.01, '#4b3d3d');
+        const a = (k / 4) * Math.PI * 2;
+        tk.position.set(Math.sin(a) * 0.1, 0.68 + Math.cos(a) * 0.1, 0.165);
+        tk.rotation.z = -a;
+        pump.add(tk);
+      }
+      pump.position.set(pumpAt[0], H, pumpAt[1]);
+      // its front (the dial) towards the camera
+      root.add(pump);
+      S.solid({ x: pumpAt[0], z: pumpAt[1], r: 0.32 });
+    }
+    // where the nozzle hangs on the pump (its east side), in the island's measure
+    const hook = [pumpAt[0] + 0.27, 0.62, pumpAt[1] + 0.05];
+    const nozzle = new THREE.Group();
+    nozzle.userData.live = true;
+    {
+      const grip = box(0.08, 0.18, 0.08, '#4b3d3d');
+      const trig = box(0.09, 0.05, 0.1, '#e6b748');
+      trig.position.set(0, -0.03, 0.06);
+      const spout = box(0.05, 0.05, 0.16, '#8a8693');
+      spout.position.set(0, -0.07, 0.11);
+      nozzle.add(grip, trig, spout);
+      nozzle.position.set(...hook);
+      root.add(nozzle);
+    }
+    const hoseMat = P('#4b3d3d');
+    const hoseG = new THREE.Group();
+    hoseG.userData.live = true;
+    root.add(hoseG);
+    let hose = null;
+    const drawHose = () => {
+      const a = new THREE.Vector3(pumpAt[0] + 0.22, 0.6, pumpAt[1] + 0.02),
+        b = nozzle.position.clone().add(new THREE.Vector3(0, 0.05, 0)),
+        m = a.clone().lerp(b, 0.5);
+      m.y = Math.min(a.y, b.y) - 0.1;
+      const geo = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 10, 0.022, 5, false);
+      if (hose) {
+        hose.geometry.dispose();
+        hose.geometry = geo;
+      } else {
+        hose = new THREE.Mesh(geo, hoseMat);
+        hose.castShadow = true;
+        hoseG.add(hose);
+      }
+    };
+    drawHose();
+    S.tap(pump, () => {
+      if (!S.playing()) sfx.ding();
+    });
+    // the car wash: a blue frame on wheels that rolls along its rails, two brushes standing and one lying, all striped
+    const gantry = new THREE.Group();
+    gantry.userData.live = true;
+    const brushes = [];
+    {
+      const blue = '#5f8fb0';
+      for (const x of [-0.42, 0.42])
+        for (const z of [-0.66, 0.66]) {
+          const post = box(0.07, 1.55, 0.07, blue);
+          post.position.set(x, 0.78, z);
+          gantry.add(post);
+          const w = new THREE.Mesh(wheelGeo, P('#4b3d3d'));
+          w.scale.set(0.35, 0.35, 0.5);
+          w.position.set(x, 0.05, z);
+          gantry.add(w);
+        }
+      const beam = box(0.95, 0.14, 1.42, blue);
+      beam.position.y = 1.6;
+      gantry.add(beam);
+      // a sign on its camera side: blue with white bubbles
+      const sign = card(
+        [
+          [-0.5, 0],
+          [0.5, 0],
+          [0.5, 0.26],
+          [0.3, 0.36],
+          [-0.3, 0.36],
+          [-0.5, 0.26]
+        ],
+        0.03,
+        P('#8fb0c9'),
+        edgeMat
+      );
+      sign.position.set(0, 1.62, -0.73);
+      sign.rotation.y = Math.PI;
+      gantry.add(sign);
+      for (const [x, y, r] of [
+        [-0.28, 1.76, 0.07],
+        [-0.08, 1.82, 0.05],
+        [0.1, 1.75, 0.08],
+        [0.3, 1.8, 0.05]
+      ]) {
+        const b = card(circlePts(r, 7, 12), 0.02, P('#fcf8f1'));
+        b.position.set(x, y, -0.755);
+        gantry.add(b);
+      }
+      // the brushes: slats round an axis, in turns of colour, so it shows when they spin
+      const cols = ['#f4a6c4', '#e6b748', '#8fb0c9'];
+      const brush = (len, axis) => {
+        const g = new THREE.Group();
+        for (let k = 0; k < 6; k++) {
+          const a = (k / 6) * Math.PI * 2,
+            sl = axis === 'y' ? box(0.05, len, 0.2) : box(0.2, 0.05, len);
+          sl.material = P(cols[k % 3]);
+          if (axis === 'y') {
+            sl.position.set(Math.cos(a) * 0.08, 0, Math.sin(a) * 0.08);
+            sl.rotation.y = -a;
+          } else {
+            sl.position.set(Math.cos(a) * 0.08, Math.sin(a) * 0.08, 0);
+            sl.rotation.z = a;
+          }
+          g.add(sl);
+        }
+        g.userData.axis = axis;
+        brushes.push(g);
+        return g;
+      };
+      for (const z of [-0.5, 0.5]) {
+        const b = brush(0.8, 'y');
+        b.position.set(0, 0.52, z);
+        gantry.add(b);
+      }
+      const tb = brush(1.0, 'x');
+      tb.position.set(0, 1.36, 0);
+      gantry.add(tb);
+      root.add(gantry);
+      S.glue(gantry);
+    }
+    const IDLE = WASH_S + 1.35;
+    let gp = IDLE,
+      spin = 0;
+    const gantrySolid = S.solid({ x: 0, z: 0, r: 0.75 });
+    const placeGantry = () => {
+      const [x, z, hx, hz] = layAt(gp, LAY);
+      gantry.position.set(x, H, z);
+      gantry.rotation.y = Math.atan2(-hz, hx);
+      gantrySolid.move(x, z, 0.75);
+    };
+    placeGantry();
+    S.tap(gantry, () => {
+      if (S.playing()) return;
+      spin = 1.2;
+      sfx.swish(1);
+    });
+    // foam: white bubbles that pile up where the frame has passed (on the car, the trailer, her and her unicorn), and blow off
+    // (in a group of their own that is never baked into the island: they move)
+    const fxG = new THREE.Group();
+    fxG.userData.live = true;
+    root.add(fxG);
+    const bubbles = [];
+    {
+      const R = (k, a, b) => a + ((((Math.sin(k * 91.7) * 43758.5) % 1) + 1) % 1) * (b - a);
+      const mk = (k, who, ds, dl, y, r) => {
+        const m = card(circlePts(r, 20 + k, 10), 0.02, P(k % 4 ? '#fcf8f1' : '#e4f0f7'));
+        m.visible = false;
+        fxG.add(m);
+        bubbles.push({ m, who, ds, dl, y, r, k: 0, fly: 0, vx: R(k + 5, -0.8, 0.8) });
+      };
+      let k = 0;
+      // on the car (along it, across it), on the trailer, on her head, on the unicorn's back
+      for (let i = 0; i < 15; i++, k++)
+        mk(k, 'car', R(k, -0.62, 0.64), R(k + 1, -0.34, 0.34), R(k + 2, 0.4, 0.58), R(k + 3, 0.08, 0.15));
+      for (let i = 0; i < 11; i++, k++)
+        mk(k, 'trail', R(k, -0.58, 0.58), R(k + 1, -0.35, 0.35), R(k + 2, 0.45, 0.66), R(k + 3, 0.08, 0.14));
+      for (let i = 0; i < 5; i++, k++) mk(k, 'her', R(k, -0.16, 0.16), 0, R(k + 2, 0.92, 1.1), R(k + 3, 0.06, 0.1));
+      for (let i = 0; i < 6; i++, k++) mk(k, 'uni', R(k, -0.34, 0.34), 0, R(k + 2, 0.9, 1.22), R(k + 3, 0.06, 0.11));
+    }
+    // where a bubble sits now, and how far along the lane that is (the frame foams it as it passes over)
+    const bubbleAt = b => {
+      if (b.who === 'car') return [me.x + me.hx * b.ds - me.hz * b.dl, me.z + me.hz * b.ds + me.hx * b.dl, me.s + b.ds];
+      if (b.who === 'trail')
+        return [
+          trailV.x + trailV.hx * b.ds - trailV.hz * b.dl,
+          trailV.z + trailV.hz * b.ds + trailV.hx * b.dl,
+          me.s - 1.45 + b.ds
+        ];
+      if (b.who === 'her') return [girl.x - ox + b.ds, girl.z - oz + 0.05, me.s - 0.12];
+      return [uni.x - ox + b.ds, uni.z - oz + 0.05, me.s - 1.45 + b.ds];
+    };
+    // water: drops falling from the frame's beam while it rinses
+    const drops = [];
+    for (let i = 0; i < 20; i++) {
+      const d = card(
+        [
+          [0, 0.11],
+          [0.045, 0],
+          [0, -0.05],
+          [-0.045, 0]
+        ],
+        0.015,
+        P(i % 2 ? '#6f9fc9' : '#a9cfe6')
+      );
+      d.visible = false;
+      d.position.set(((i * 37) % 9) / 10 - 0.4, 1.4 - ((i * 0.37) % 1), ((i * 53) % 13) / 10 - 0.6);
+      gantry.add(d);
+      drops.push(d);
+    }
+    // twinkles on the clean car
+    const twinkles = [];
+    for (let i = 0; i < 5; i++) {
+      const pts = [];
+      for (let j = 0; j < 8; j++) {
+        const r = j % 2 ? 0.035 : 0.11,
+          a = (j / 8) * Math.PI * 2;
+        pts.push([Math.sin(a) * r, Math.cos(a) * r]);
+      }
+      const tw = card(pts, 0.015, P('#f6d55c'));
+      tw.visible = false;
+      fxG.add(tw);
+      twinkles.push(tw);
+    }
+    let gmode = null, // null, 'in' (onto the lay-by), 'pump', 'roll' (on to the wash), 'wash', 'pull' (out onto the road)
+      gt = 0,
+      gwant = false,
+      fills = 0,
+      washes = 0,
+      sndT = 0;
+    const startGarage = () => {
+      gmode = 'in';
+      gt = 0;
+      gwant = false;
+      route = null;
+      push = null;
+      wantOut = false;
+      me.latTo = LAY;
+      sfx.tick();
+    };
+    // the speed her car wants while it is at the garage
+    const garageWant = v => {
+      if (gmode === 'in') return v.s < PUMP_S ? Math.min(1.3, Math.sqrt(2 * 2.2 * Math.max(0, PUMP_S - v.s))) : 0;
+      if (gmode === 'roll') return v.s < WASH_S ? Math.min(1.1, Math.sqrt(2 * 2.2 * Math.max(0, WASH_S - v.s))) : 0;
+      if (gmode === 'pull') return me.latTo === 0 ? 1.0 : 0;
+      return 0;
+    };
+    // is the road free behind and beside her for pulling out
+    const gapFree = () =>
+      !T.all.some(
+        o =>
+          o !== me &&
+          o !== trailV &&
+          !o.frozen &&
+          !o.ghost &&
+          !o.track &&
+          o.lat < 0.5 &&
+          ((o.seg === GL && o.s > me.s - 7 && o.s < me.s + 2.5) || (o.seg.kind === 'turn' && o.seg.to === GL))
+      );
+    const ease = k => (k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k));
+    // one step of the visit; true while it has her (she is out of her seat)
+    const garageStep = dt => {
+      gt += dt;
+      sndT -= dt;
+      if (gmode === 'in' && me.v < 0.02 && me.s > PUMP_S - 0.1 && Math.abs(me.lat - LAY) < 0.03) {
+        gmode = 'pump';
+        gt = 0;
+        from = [girl.x, girl.z];
+      }
+      if (gmode === 'pump') {
+        // out of her seat, to her spot by the car's back beside the pump; the nozzle; filling; back; in
+        const [sx, sz] = layAt(me.s - 0.45, LAY + 0.7),
+          seatX = ox + me.x - me.hx * 0.12,
+          seatZ = oz + me.z - me.hz * 0.12 + 0.02;
+        const hand = [sx, 0.5, sz + 0.22];
+        if (gt < 0.6) {
+          const k = ease(gt / 0.55);
+          girl.x = seatX + (ox + sx - seatX) * k;
+          girl.z = seatZ + (oz + sz - seatZ) * k;
+          girl.lift = Math.sin(k * Math.PI) * 0.45 + 0.16 * (1 - k);
+          girl.poseName = k < 0.5 ? 'sit' : null;
+          girl.view = 'side';
+          girl.face = 1;
+        } else if (gt < 5.6) {
+          girl.x = ox + sx;
+          girl.z = oz + sz;
+          girl.lift = 0;
+          girl.walking = false;
+          // the nozzle off its hook, into her hands and to the car; back on the hook at the end
+          const kn = gt < 1.4 ? ease((gt - 0.7) / 0.6) : gt > 4.7 ? 1 - ease((gt - 4.75) / 0.6) : 1;
+          girl.poseName = kn > 0.3 ? 'hold' : null;
+          girl.view = gt < 0.9 || gt > 5.2 ? 'side' : 'front';
+          if (kn > 0.3) {
+            // (between her hands and the filler cap on the car's back deck, its spout in the cap)
+            const h = S.hand(),
+              [cx, cz] = layAt(me.s - 0.47, LAY + 0.2);
+            hand[0] = (h.x - ox) * 0.4 + cx * 0.6;
+            hand[1] = 0.56;
+            hand[2] = (h.z - oz) * 0.4 + cz * 0.6;
+          }
+          nozzle.position.set(
+            hook[0] + (hand[0] - hook[0]) * kn,
+            hook[1] + (hand[1] - hook[1]) * kn,
+            hook[2] + (hand[2] - hook[2]) * kn
+          );
+          nozzle.rotation.x = kn * 0.9;
+          drawHose();
+          girl.poseName = kn > 0.3 ? 'hold' : null;
+          girl.view = gt < 0.9 || gt > 5.2 ? 'side' : 'front';
+          girl.face = gt > 5.2 ? -1 : 1;
+          // filling: glug glug, the needle once round, a ding
+          if (gt > 1.5 && gt < 4.5) {
+            pump.userData.needle.rotation.z = -((gt - 1.5) / 3) * Math.PI * 2;
+            if (sndT <= 0) {
+              sndT = 0.5;
+              sfx.blub();
+            }
+          }
+          if (gt > 4.5 && gt - dt <= 4.5) {
+            sfx.ding();
+            fills++;
+          }
+        } else {
+          const k = ease((gt - 5.6) / 0.55);
+          girl.x = ox + sx + (seatX - ox - sx) * k;
+          girl.z = oz + sz + (seatZ - oz - sz) * k;
+          girl.lift = Math.sin(k * Math.PI) * 0.45 + 0.16 * k;
+          girl.poseName = k > 0.5 ? 'sit' : null;
+          girl.view = 'side';
+          if (k >= 1) {
+            gmode = 'roll';
+            gt = 0;
+            pump.userData.needle.rotation.z = 0;
+          }
+        }
+        return gmode === 'pump';
+      }
+      if (gmode === 'roll' && me.v < 0.02 && me.s > WASH_S - 0.1) {
+        gmode = 'wash';
+        gt = 0;
+        sfx.ding();
+        for (const b of bubbles) {
+          b.k = 0;
+          b.fly = 0;
+        }
+      }
+      if (gmode === 'wash') {
+        // three passes of the frame: foam going (east), water coming back, the dryer going again
+        const P1 = [0.8, 4.6],
+          P2 = [5.0, 8.8],
+          P3 = [9.2, 13.0],
+          far = me.s - 2.75;
+        const pass = (p, a, b) => a + (b - a) * ease((gt - p[0]) / (p[1] - p[0]));
+        const was = gp;
+        gp = gt < P1[1] ? pass(P1, IDLE, far) : gt < P2[1] ? pass(P2, far, IDLE) : pass(P3, IDLE, far);
+        const moving = Math.abs(gp - was) > 1e-4;
+        const stage = gt < P2[0] ? 'foam' : gt < P3[0] ? 'water' : 'dry';
+        if (moving) spin = 0.3;
+        if (moving && sndT <= 0) {
+          sndT = stage === 'dry' ? 0.9 : 0.45;
+          if (stage === 'foam') sfx.swish(0.8);
+          else if (stage === 'water') sfx.splash(0.5);
+          else sfx.whoosh();
+        }
+        if (gt > P1[1] && gt - dt <= P1[1]) sfx.giggle();
+        for (const b of bubbles) {
+          const [, , bs] = bubbleAt(b);
+          const under = Math.abs(bs - gp) < 0.3;
+          if (stage === 'foam' && under && b.k === 0) b.k = 0.01;
+          if (stage === 'dry' && under && b.k > 0 && !b.fly) b.fly = 0.01;
+        }
+        for (const [i, d] of drops.entries()) {
+          d.visible = stage === 'water' && moving;
+          if (d.visible) {
+            d.position.y -= dt * 2.4;
+            if (d.position.y < 0.35) d.position.y = 1.45 - (i % 3) * 0.05;
+          }
+        }
+        if (gt > P3[1]) {
+          gmode = 'shine';
+          gt = 0;
+          washes++;
+          sfx.chime();
+        }
+        return false;
+      }
+      if (gmode === 'shine') {
+        // a moment of twinkles on the clean car and trailer, and then out
+        twinkles.forEach((tw, i) => {
+          const ph = (gt * 1.6 + i * 0.37) % 1,
+            sc = Math.sin(ph * Math.PI);
+          tw.visible = gt < 2.2;
+          const ds = -2.4 + i * 0.75;
+          tw.position.set(
+            me.x + me.hx * ds - me.hz * -0.36,
+            0.55 + ((i * 0.19) % 0.35),
+            me.z + me.hz * ds + me.hx * -0.36
+          );
+          tw.scale.setScalar(Math.max(0.01, sc));
+        });
+        if (gt > 2.2) {
+          gmode = 'pull';
+          gt = 0;
+        }
+        return false;
+      }
+      if (gmode === 'pull') {
+        if (me.latTo !== 0 && gapFree()) {
+          me.latTo = 0;
+          sfx.beep();
+        }
+        if (me.latTo === 0 && me.lat < 0.3) gmode = null;
+      }
+      return false;
+    };
+    // the frame back to its place once the car is out of it, the brushes, the foam (every frame)
+    const garageFrame = dt => {
+      if (gmode !== 'wash' && Math.abs(gp - IDLE) > 1e-3 && (me.s > WASH_S + 2.6 || me.seg !== GL || me.lat < 0.5))
+        gp += Math.sign(IDLE - gp) * Math.min(Math.abs(IDLE - gp), dt * 0.8);
+      placeGantry();
+      if (spin > 0) {
+        spin -= dt;
+        for (const b of brushes) {
+          if (b.userData.axis === 'y') b.rotation.y += dt * 9;
+          else b.rotation.z += dt * 9;
+        }
+      }
+      for (const b of bubbles) {
+        if (b.k <= 0) {
+          b.m.visible = false;
+          continue;
+        }
+        // (they stay with what they sit on; blown off, they float up and away and shrink)
+        if (!b.fly && (gmode === null || gmode === 'pull') && b.who !== 'car' && b.who !== 'trail') b.fly = 0.01;
+        b.k = Math.min(1, b.k + dt * 4);
+        let [x, z] = bubbleAt(b),
+          y = b.y;
+        if (b.fly) {
+          b.fly += dt;
+          x += b.vx * b.fly;
+          y += b.fly * 1.6;
+          if (b.fly > 0.7) {
+            b.k = 0;
+            b.fly = 0;
+            continue;
+          }
+        }
+        b.m.visible = true;
+        b.m.position.set(x, y, z + 0.02);
+        b.m.scale.setScalar(
+          Math.max(0.01, (b.fly ? 1 - b.fly / 0.7 : b.k) * (0.85 + 0.15 * Math.sin(b.r * 90 + gt * 3)))
+        );
+      }
+      if (gmode !== 'shine') for (const tw of twinkles) tw.visible = false;
+    };
+    // a tap from her car on the pump, the frame or the lay-by: there by the roads, and in
+    const garageTapped = (cx, cy) => {
+      for (const [x, y, z] of [
+        [pumpAt[0], 0.6, pumpAt[1]],
+        [...layAt(WASH_S - 1, LAY).slice(0, 1), 0.9, layAt(WASH_S - 1, LAY)[1]],
+        [gantry.position.x, 1.0, gantry.position.z]
+      ]) {
+        const p = S.onScreen(ox + x, y, oz + z);
+        if (p && Math.hypot(cx - p[0], cy - p[1]) < 60) return true;
+      }
+      return false;
+    };
+    const goGarage = () => {
+      if (gmode) return;
+      if (me.seg === GL && me.s > PUMP_S - 4.4 && me.s < PUMP_S - 1.2) return startGarage();
+      gwant = true;
+      goTo(GL, PUMP_S - 3.4);
     };
 
     /* ---------------- the geese: over the zebra to the shore and back ---------------- */
@@ -1850,6 +2452,7 @@ export default {
         mine.g.position.set(me.x, RY - 0.03, me.z);
         mine.g.rotation.y = Math.atan2(-me.hz, me.hx);
         placeTrailer();
+        garageFrame(dt);
       },
       toys: {
         auto: {
@@ -1869,6 +2472,13 @@ export default {
             push,
             h: [me.hx, me.hz],
             drives,
+            gmode,
+            fills,
+            washes,
+            gp,
+            gt,
+            noz: nozzle.position.toArray(),
+            pump: S.onScreen(ox + pumpAt[0], 0.6, oz + pumpAt[1]),
             playing: S.playing() === toy,
             // (where on the screen: her car, and a spot on the main street in front of the houses)
             scr: S.onScreen(ox + me.x, 0.35, oz + me.z),
@@ -1885,6 +2495,10 @@ export default {
           east: () => (n => goTo(n.lane, n.s))(net.nearest(15.5, 2.0)),
           north: () => (n => goTo(n.lane, n.s))(net.nearest(-8, -9.4)),
           home: () => (n => goTo(n.lane, n.s))(net.nearest(-6, 10.8)),
+          // (as a tap on the pump while she drives)
+          garage: () => {
+            if (mode === 'drive') goGarage();
+          },
           // (for the test: the parked car back at its spot by the landing, so every part starts alike)
           back: () => {
             if (mode !== null) return;
@@ -1937,7 +2551,8 @@ export default {
         station: [TRAIN.cx + 1.2, TRAIN.cz - TRAIN.rz - 0.9],
         vijver: [-5.6, 6.8],
         rek: [RACK[0] + 1.7, RACK[1] + 0.9],
-        achter: [-9, -6.8]
+        achter: [-9, -6.8],
+        garage: layAt(WASH_S + 1.6, 3.0).slice(0, 2)
       }
     };
   }

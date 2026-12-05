@@ -1343,5 +1343,12 @@ his words is Claude's own.
   over the roofs (the shot `achter`, and the car's own high shot there).
 - Test: `tests/t-paper-verkeer.mjs` (`ONLY=look|drive|tap|north|stick|wait|board|soak`; soak: three minutes of traffic,
   nobody stuck for good).
-- Not yet: her sister along (her own car behind, or on the other board); riding the train; a car wash and a petrol
-  station for the empty lawn in the south-east; the traffic only moves while she is on the island.
+- **The garage** (Oscar: "well why dont you build those things"; Claude's pitch): a lay-by on the south road's westbound
+  lane under the train's oval, a red pump at its east end and a car wash at its west end. Driving west along the south
+  road a push to the right as she passes, or a tap on the pump or the wash from anywhere, and her car slides onto the
+  lay-by (the kerb's own sideways move, deeper: it never leaves its lane, the others pass it by). At the pump she hops
+  out, holds the nozzle in the filler cap on the car's back deck, glug glug, the dial's needle once round, ding, and in
+  again. At the wash a blue frame on rails rolls over car and trailer three times: foam (bubbles pile up on the car, on
+  her head, on the unicorn), water, the dryer blowing them off; the car twinkles, waits for a gap and pulls out. On foot:
+  a tap on the pump dings, on the wash its brushes spin. Test part `ONLY=garage`.
+- Not yet: her sister along; riding the train; the traffic only moves while she is on the island.
