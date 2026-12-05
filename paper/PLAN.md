@@ -1351,4 +1351,9 @@ his words is Claude's own.
   again. At the wash a blue frame on rails rolls over car and trailer three times: foam (bubbles pile up on the car, on
   her head, on the unicorn), water, the dryer blowing them off; the car twinkles, waits for a gap and pulls out. On foot:
   a tap on the pump dings, on the wash its brushes spin. Test part `ONLY=garage`.
-- Not yet: her sister along; riding the train; the traffic only moves while she is on the island.
+- **Riding the train** (Claude's pitch): a little open red coach right behind the engine, a bench at each end; the
+  train now stops with the coach at the platform. A tap on the train: she goes to the platform and waits; when it stands
+  there she climbs onto the front bench and her unicorn onto the back one, it waits a moment and goes. Round the town,
+  the crossings shutting for her too; at the station a short stop and round again. A tap on her: off at the next stop
+  (at once if it stands there). A tap on the engine while she rides: the frog toots and waves. Test part `ONLY=ride`.
+- Not yet: her sister along; the traffic only moves while she is on the island.

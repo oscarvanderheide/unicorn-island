@@ -817,6 +817,44 @@ export default {
       return g;
     };
 
+    // the coach she rides in: open, red, a bench at each end facing forward (her at the front one, her unicorn behind)
+    const COACH = 1.75;
+    const makeCoach = () => {
+      const g = new THREE.Group();
+      g.userData.live = true;
+      const h = COACH / 2;
+      const base = box(COACH, 0.14, 0.7, '#4b3d3d');
+      base.position.set(0, 0.3, 0);
+      g.add(base);
+      const floor = box(COACH - 0.06, 0.04, 0.64, '#c9a27a');
+      floor.position.set(0, 0.39, 0);
+      g.add(floor);
+      // low sides with a cream stripe, and the ends a little higher
+      for (const sz of [-1, 1]) {
+        const side = box(COACH, 0.2, 0.04, '#e0574f');
+        side.position.set(0, 0.5, sz * 0.33);
+        g.add(side);
+        const st = box(COACH - 0.1, 0.04, 0.045, '#fcf8f1');
+        st.position.set(0, 0.52, sz * 0.335);
+        g.add(st);
+      }
+      for (const sx of [-1, 1]) {
+        const end = box(0.05, 0.3, 0.7, '#e0574f');
+        end.position.set(sx * (h - 0.02), 0.55, 0);
+        g.add(end);
+      }
+      // the benches: a seat and a back each
+      for (const bx of [0.42, -0.42]) {
+        const seat = box(0.3, 0.06, 0.6, '#8d6a48');
+        seat.position.set(bx, 0.5, 0);
+        const back = box(0.05, 0.26, 0.6, '#8d6a48');
+        back.position.set(bx - 0.17, 0.62, 0);
+        g.add(seat, back);
+      }
+      addWheels(g, [-h + 0.35, h - 0.35], 0.72, '#e0574f', '#4b3d3d', 1.0);
+      return g;
+    };
+
     /* ---------------- the train's track: its bed, sleepers and rails, the crossings, the station ---------------- */
     const trackPts = [];
     for (let i = 0; i < 40; i++) {
@@ -882,7 +920,7 @@ export default {
           }
       }
     }
-    const trainLen = 1.5 + 0.2 + 1.1 + 0.2 + 1.1;
+    const trainLen = 1.5 + 0.2 + COACH + 0.2 + 1.1 + 0.2 + 1.1;
     let trainS = 0;
     const isClosed = X => {
       // from a while before the engine gets there until the last wagon is past
@@ -1061,6 +1099,9 @@ export default {
           stationS = track.cum[k];
         }
     }
+    // (the engine stops a little past the platform's middle, so that the coach behind it stands at the platform)
+    const GAP = [1.5 / 2 + 0.2 + COACH / 2, 1.5 / 2 + 0.2 + COACH + 0.2 + 1.1 / 2, 1.5 / 2 + 0.2 + COACH + 0.2 + 1.1 + 0.2 + 1.1 / 2];
+    stationS = (stationS + GAP[0] - 0.2) % track.len;
 
     /* ---------------- everybody on wheels ---------------- */
     const laneOf = (a, b) => net.lanes.find(L => L.from.name === a && L.to.name === b);
@@ -1118,7 +1159,8 @@ export default {
     const engine = makeEngine();
     root.add(engine);
     S.glue(engine);
-    const wagons = [makeWagon('#e6b748', 'logs'), makeWagon('#9ed9cf', 'cans')];
+    const coach = makeCoach();
+    const wagons = [coach, makeWagon('#e6b748', 'logs'), makeWagon('#9ed9cf', 'cans')];
     for (const w of wagons) {
       root.add(w);
       S.glue(w);
@@ -1141,7 +1183,7 @@ export default {
           let d = stationS - v.s;
           d = ((d % track.len) + track.len) % track.len;
           if (!departed && d < 0.05 + v.v * 0.02) {
-            if (dwell <= 0) dwell = 20;
+            if (dwell <= 0) dwell = rmode === 'ride' ? (offWanted ? 6 : 5) : 20;
             return 0;
           }
           if (departed && d > 3 && d < track.len - 3) departed = false;
@@ -1152,12 +1194,23 @@ export default {
       stationS + track.len * 0.5
     );
     const wagonV = wagons.map((g, i) =>
-      T.add({ name: 'wagon' + i, len: 1.1, track: 'rail', frozen: true, seenByAll: true, wide: 0.55, g }, track, 0)
+      T.add({ name: 'wagon' + i, len: i ? 1.1 : COACH, track: 'rail', frozen: true, seenByAll: true, wide: 0.55, g }, track, 0)
     );
+    // (a tap on the train: a toot or a chug, and she goes to the platform to ride it: below)
     S.tap(engine, () => {
       sfx.toot();
+      board();
     });
-    for (const w of wagons) S.tap(w, () => sfx.chug());
+    wagons.forEach((w, i) =>
+      S.tap(
+        w,
+        () => {
+          if (i) sfx.chug();
+          board();
+        },
+        i ? undefined : 'koets'
+      )
+    );
 
     /* ---------------- her car, and the unicorn's trailer ---------------- */
     const mine = makeCar('#f4a6c4', '#fcf8f1', { dots: '#fcf8f1' });
@@ -2339,6 +2392,138 @@ export default {
         b.kind === 'step' ? 'step' : 'skateboard'
       );
 
+    /* ---------------- riding the train: in the coach, round the town ----------------
+       A tap on the train: she goes to the platform and waits; when it stands there she climbs onto the coach's front
+       bench and her unicorn onto the back one. Round the town it goes, a little stop at the station, and round again. A
+       tap on her: off at the next stop (at once if it stands at the platform). A tap on the engine: the frog toots. */
+    const STOPC = pointAt(track, stationS - GAP[0]),
+      SPOT = [STOPC[0] + 0.42, TRAIN.cz - TRAIN.rz - 0.75];
+    let rmode = null, // null, 'wait' (on the platform for it), 'in', 'ride', 'out'
+      rt = 0,
+      rfrom = null,
+      rufrom = null,
+      offWanted = false,
+      rounds = 0,
+      trips = 0,
+      frogWave = 0;
+    const coachV = wagonV[0];
+    const atStation = () => dwell > 0 && train.v < 0.05;
+    const bench = d => [ox + coachV.x + coachV.hx * d, oz + coachV.z + coachV.hz * d + 0.02];
+    const board = () => {
+      if (S.playing() || rmode || mode) return;
+      S.walkThen(
+        ox + SPOT[0],
+        oz + SPOT[1],
+        () => {
+          if (!S.playing()) rmode = 'wait';
+        },
+        0.3
+      );
+    };
+    const RIDE = { span: 11, tall: 8, rise: 0.34, riseTall: 0.48, ly: 0.4, dof: 0.45, range: 4, fx: 1, fz: 1, lag: 1 };
+    const hop = (f, a, b, k, high, lift0, lift1) => {
+      f.x = a[0] + (b[0] - a[0]) * k;
+      f.z = a[1] + (b[1] - a[1]) * k;
+      f.lift = Math.sin(k * Math.PI) * high + lift0 + (lift1 - lift0) * k;
+    };
+    const GLIFT = 0.39,
+      ULIFT = 0.42;
+    const rit = {
+      look: [0, 0],
+      shot: RIDE,
+      rate: 0.8,
+      steer: false,
+      at: () => [girl.x, girl.z],
+      // a tap near her is hers (off at the next stop); on the engine a toot and the frog waves
+      touch(d, cx, cy) {
+        if (d < 34) return false;
+        const p = S.onScreen(ox + train.x, 0.7, oz + train.z);
+        if (p && Math.hypot(cx - p[0], cy - p[1]) < 60) {
+          sfx.toot();
+          frogWave = 1.4;
+        }
+        return true;
+      },
+      step(dt, inp) {
+        rt += dt;
+        if (inp.act && rmode === 'ride' && !offWanted) {
+          offWanted = true;
+          sfx.tick();
+        }
+        const front = bench(0.42),
+          back = bench(-0.42),
+          face = Math.abs(coachV.hx) > 0.2 ? Math.sign(coachV.hx) : girl.face;
+        if (rmode === 'in') {
+          const k = Math.min(1, rt / 0.6),
+            ku = Math.min(1, rt / 0.85);
+          hop(girl, rfrom, front, ease(k), 0.45, 0, GLIFT);
+          girl.poseName = k > 0.5 ? 'sit' : null;
+          girl.view = 'side';
+          if (!uni.away) hop(uni, rufrom, back, ease(ku), 0.8, 0, ULIFT);
+          if (ku >= 1) rmode = 'ride';
+        } else if (rmode === 'ride') {
+          girl.x = front[0];
+          girl.z = front[1];
+          girl.lift = GLIFT;
+          girl.poseName = 'sit';
+          girl.view = 'side';
+          girl.walking = false;
+          girl.face = face;
+          if (!uni.away) {
+            uni.x = back[0];
+            uni.z = back[1];
+            uni.lift = ULIFT;
+            uni.view = 'side';
+            uni.walking = false;
+            uni.face = face;
+          }
+          if (offWanted && atStation()) {
+            rmode = 'out';
+            rt = 0;
+            rfrom = front;
+            rufrom = back;
+          }
+        } else if (rmode === 'out') {
+          const k = Math.min(1, rt / 0.6),
+            ku = Math.min(1, rt / 0.85),
+            to = [ox + SPOT[0], oz + SPOT[1]],
+            uto = [ox + SPOT[0] - 1.0, oz + SPOT[1] - 0.15];
+          hop(girl, rfrom, to, ease(k), 0.45, GLIFT, 0.18);
+          girl.poseName = k < 0.5 ? 'sit' : null;
+          if (!uni.away) hop(uni, rufrom, uto, ease(ku), 0.8, ULIFT, 0.18);
+          if (ku >= 1) {
+            rmode = null;
+            offWanted = false;
+            girl.lift = 0;
+            girl.poseName = null;
+            uni.lift = 0;
+            uni.busy = false;
+            S.stopPlay();
+          }
+        }
+        rit.look = [ox + coachV.x + coachV.hx * 1.4, oz + coachV.z + coachV.hz * 1.0];
+      }
+    };
+    // (every frame: she waits on the platform until it stands there, and climbs in)
+    const trainFrame = () => {
+      if (rmode !== 'wait') return;
+      if (S.playing() || Math.hypot(girl.x - ox - SPOT[0], girl.z - oz - SPOT[1]) > 1.2) {
+        rmode = null;
+        return;
+      }
+      if (!atStation()) return;
+      rmode = 'in';
+      rt = 0;
+      trips++;
+      rfrom = [girl.x, girl.z];
+      rufrom = [uni.x, uni.z];
+      if (!uni.away) uni.busy = true;
+      // (it waits for her to sit down, and then goes soon)
+      dwell = 3.5;
+      rit.look = [girl.x, girl.z];
+      S.play(rit);
+    };
+
     /* ---------------- every frame ---------------- */
     let lastPhase = -1,
       bellT = 0,
@@ -2348,10 +2533,10 @@ export default {
       uni: [LANDING[0] - 1.2, LANDING[1] + 0.2],
       shadow: { follow: 24 },
       step({ dt, time }) {
-        const here = S.where() === 'verkeer' || S.playing() === toy || S.playing() === ride;
+        const here = S.where() === 'verkeer' || S.playing() === toy || S.playing() === ride || S.playing() === rit;
         // who walks, for the drivers to stop for: her (not in her car), her unicorn, the geese
         T.peds.length = 0;
-        if (S.playing() !== toy) {
+        if (S.playing() !== toy && S.playing() !== rit) {
           T.peds.push({ x: girl.x - ox, z: girl.z - oz, r: 0.3 });
           if (!uni.away) T.peds.push({ x: uni.x - ox, z: uni.z - oz, r: 0.45 });
         }
@@ -2364,9 +2549,8 @@ export default {
         trainS = train.s;
         for (const X of crossings) X.shut = isClosed(X);
         // the train's wagons behind the engine, its station stop
-        const gaps = [1.5 / 2 + 0.2 + 1.1 / 2, 1.5 / 2 + 0.2 + 1.1 + 0.2 + 1.1 / 2];
         wagonV.forEach((w, i) => {
-          const [x, z, hx, hz] = pointAt(track, train.s - gaps[i]);
+          const [x, z, hx, hz] = pointAt(track, train.s - GAP[i]);
           w.x = x;
           w.z = z;
           w.hx = hx;
@@ -2378,6 +2562,7 @@ export default {
           dwell -= dt;
           if (dwell <= 0) {
             departed = true;
+            if (rmode === 'ride') rounds++;
             if (Math.hypot(girl.x - ox - TRAIN.cx, girl.z - oz - TRAIN.cz) < 16) sfx.toot();
           }
         }
@@ -2386,6 +2571,9 @@ export default {
         frog.x = ox + train.x - train.hx * 0.45;
         frog.z = oz + train.z - train.hz * 0.45;
         frog.lift = 0.28;
+        frogWave -= dt;
+        frog.act = () => frog.setFrame(frogWave > 0 ? 1 : 0);
+        trainFrame(dt);
         if (Math.abs(train.hx) > 0.2) frog.face = Math.sign(train.hx);
         if (train.v > 0.3 && here && (chug -= dt) <= 0) {
           chug = 0.45;
@@ -2518,9 +2706,18 @@ export default {
             x: train.x + ox,
             z: train.z + oz,
             dwell,
+            rmode,
+            rounds,
+            trips,
+            offWanted,
+            girlAt: [girl.x, girl.z, girl.lift],
             shut: crossings.map(X => X.shut),
             crossings: crossings.map(X => [X.x + ox, X.z + oz])
-          })
+          }),
+          // (as a tap on her while she rides)
+          off: () => {
+            if (rmode === 'ride') offWanted = true;
+          }
         },
         verkeer: {
           state: () => ({

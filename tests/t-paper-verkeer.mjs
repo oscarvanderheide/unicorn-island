@@ -121,6 +121,26 @@ export default async function (t) {
     await t.sleep(2000);
     await t.shot('tmp-shots/verkeer-garage-foot.png');
   }
+  if (!only || only === 'ride') {
+    // a tap on the coach: to the platform, in when it stands there, once round the town, off at the station
+    await t.ev(`__p.placeAt(${P.station.join(',')})`);
+    await t.sleep(1200);
+    await t.ev(`__p.tap('koets')`);
+    ok(await until(`__p.toy('trein').rmode === 'ride'`, 60), 'in the coach');
+    const r0 = await t.ev(`__p.toy('trein')`);
+    await t.shot('tmp-shots/verkeer-ride-0-in.png');
+    for (let i = 1; i <= 6; i++) {
+      await t.sleep(2600);
+      await t.shot(`tmp-shots/verkeer-ride-${i}.png`);
+    }
+    ok(await until(`__p.toy('trein').rounds >= 1`, 40), 'once round the town (' + r0.trips + ' trip)');
+    await t.ev(`__p.toyDo('trein', 'off')`);
+    ok(await until(`__p.toy('trein').rmode === null`, 60), 'off at the station');
+    const r = await t.ev(`__p.toy('trein')`);
+    ok(Math.hypot(r.girlAt[0] - P.station[0], r.girlAt[1] - P.station[1]) < 1.6, 'on the platform: ' + r.girlAt.map(v => v.toFixed(1)));
+    await t.sleep(800);
+    await t.shot('tmp-shots/verkeer-ride-off.png');
+  }
   if (!only || only === 'stick') {
     await fresh();
     await t.sleep(1200);
