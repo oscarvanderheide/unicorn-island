@@ -22,6 +22,7 @@
 import { THREE, paper, slab, card, blob, edgeMat, whiteEdge, circlePts, facet, inPoly } from './kit.js';
 import { makeNet, makeTraffic, loop, measure, pointAt, offset, smooth, lightOf, hurry, ROAD, LANE } from './verkeer.js';
 import { VERKEER, PLANE, BOXBALL } from './verkeercards.js';
+import { come, run, home, mine as sisterHas } from './sister.js';
 
 const H = 0,
   SHORE = -0.32,
@@ -2385,6 +2386,7 @@ export default {
               rides++;
               ride.look = [girl.x, girl.z];
               S.play(ride);
+              sisBoardStart();
             },
             0.5
           );
@@ -2403,6 +2405,7 @@ export default {
       rfrom = null,
       rufrom = null,
       offWanted = false,
+      rGoing = false,
       rounds = 0,
       trips = 0,
       frogWave = 0;
@@ -2415,10 +2418,13 @@ export default {
         ox + SPOT[0],
         oz + SPOT[1],
         () => {
+          rGoing = false;
           if (!S.playing()) rmode = 'wait';
         },
         0.3
       );
+      rGoing = true;
+      sisTrainCome();
     };
     const RIDE = { span: 11, tall: 8, rise: 0.34, riseTall: 0.48, ly: 0.4, dof: 0.45, range: 4, fx: 1, fz: 1, lag: 1 };
     const hop = (f, a, b, k, high, lift0, lift1) => {
@@ -2450,9 +2456,45 @@ export default {
           offWanted = true;
           sfx.tick();
         }
-        const front = bench(0.42),
-          back = bench(-0.42),
+        const front = bench(0.5),
+          back = bench(-0.5),
           face = Math.abs(coachV.hx) > 0.2 ? Math.sign(coachV.hx) : girl.face;
+        if (zt && zt.z) {
+          const z = zt.z,
+            seat = sisSeat(dt);
+          if (zt.mode === 'in') {
+            const k = Math.min(1, Math.max(0, rt - 0.15) / 0.6);
+            hop(z, zt.from, seat, ease(k), 0.45, 0, GLIFT);
+            z.poseName = k > 0.5 ? 'sit' : null;
+            z.view = 'side';
+            z.walking = false;
+            z.with = girl;
+            if (k >= 1) zt.mode = 'ride';
+          } else if (zt.mode === 'ride') {
+            z.x = seat[0];
+            z.z = seat[1];
+            z.lift = GLIFT;
+            z.poseName = 'sit';
+            z.view = 'side';
+            z.face = face;
+            z.walking = false;
+            if (rmode === 'out') {
+              zt.mode = 'out';
+              zt.from = seat;
+            }
+          } else if (zt.mode === 'out') {
+            const k = Math.min(1, Math.max(0, rt - 0.1) / 0.6);
+            hop(z, zt.from, [ox + SPOT2[0], oz + SPOT2[1]], ease(k), 0.45, GLIFT, 0.18);
+            z.poseName = k < 0.5 ? 'sit' : null;
+            if (k >= 1) {
+              z.lift = 0;
+              z.poseName = null;
+              z.with = null;
+              home(S, ZT, 1);
+              zt = null;
+            }
+          }
+        }
         if (rmode === 'in') {
           const k = Math.min(1, rt / 0.6),
             ku = Math.min(1, rt / 0.85);
@@ -2512,7 +2554,21 @@ export default {
         return;
       }
       if (!atStation()) return;
+      // (the train waits for her sister too, while she comes running; not for ever)
+      if (zt && zt.mode === 'run' && zt.t < 12) {
+        dwell = Math.max(dwell, 1.5);
+        return;
+      }
+      if (zt && zt.mode === 'run') {
+        home(S, ZT, 1);
+        zt = null;
+      }
       rmode = 'in';
+      sisLat = Math.abs(coachV.hx) > 0.15 ? -0.17 * Math.sign(coachV.hx) : sisLat;
+      if (zt) {
+        zt.mode = 'in';
+        zt.from = [zt.z.x, zt.z.z];
+      }
       rt = 0;
       trips++;
       rfrom = [girl.x, girl.z];
@@ -2522,6 +2578,179 @@ export default {
       dwell = 3.5;
       rit.look = [girl.x, girl.z];
       S.play(rit);
+    };
+
+    /* ---------------- her sister along ----------------
+       On a board: when the girl takes one, her sister comes running, takes the other and rides behind her along the way
+       the girl went (2.5 back: behind her unicorn, which keeps closer); when the girl steps off, she rolls up, steps off
+       and runs home, and her board stays where she left it. On the train: when the girl goes to the platform her sister
+       comes running too; the train waits for both, she sits beside her on the front bench, and off they get together. */
+    const ZB = 'verkeer-plank',
+      ZT = 'verkeer-trein',
+      ztrail = [];
+    let zb = null,
+      zt = null,
+      sisRides = 0;
+    const sisBoardStart = () => {
+      const other = boards.find(q => q !== riding);
+      if (!other || zb || Math.hypot(other.x - (girl.x - ox), other.z - (girl.z - oz)) > 14) return;
+      const z = come(S, ZB, [ox + other.x, oz + other.z]);
+      if (!z) return;
+      zb = { mode: 'run', b: other, t: 0, z };
+      ztrail.length = 0;
+    };
+    // the point `d` back along the way the girl went
+    const trailBack = d => {
+      let px = girl.x,
+        pz = girl.z;
+      for (let i = ztrail.length - 1; i >= 0; i--) {
+        const l = Math.hypot(ztrail[i][0] - px, ztrail[i][1] - pz);
+        if (l >= d) {
+          const k = d / l;
+          return [px + (ztrail[i][0] - px) * k, pz + (ztrail[i][1] - pz) * k];
+        }
+        d -= l;
+        px = ztrail[i][0];
+        pz = ztrail[i][1];
+      }
+      // (the girl has not gone that far yet)
+      return null;
+    };
+    const stepSisBoard = dt => {
+      if (!zb) return;
+      const z = zb.z,
+        b = zb.b;
+      if (!sisterHas(S, ZB)) {
+        zb = null;
+        return;
+      }
+      zb.t += dt;
+      if (riding && bmode === 'ride') {
+        const last = ztrail[ztrail.length - 1];
+        if (!last || Math.hypot(girl.x - last[0], girl.z - last[1]) > 0.06) {
+          ztrail.push([girl.x, girl.z]);
+          if (ztrail.length > 300) ztrail.shift();
+        }
+      }
+      if (zb.mode === 'run') {
+        if (!riding) {
+          home(S, ZB, 1);
+          zb = null;
+          return;
+        }
+        // (to the near side of her board, out of the way of the girl and her unicorn by the rack)
+        if (run(z, ox + b.x, oz + b.z + (zb.near ?? (zb.near = S.free(ox + b.x, oz + b.z + 0.95) ? 0.95 : 0.3)), dt, 3.4)) {
+          zb.mode = 'on';
+          zb.t = 0;
+          zb.from = [z.x, z.z];
+          // (she puts her board down half a step nearer, out of the girl's way, and hops on)
+          const nz = S.free(ox + b.x, oz + b.z + 0.65) ? 0.65 : 0;
+          zb.bfrom = [b.x, b.z];
+          zb.bto = [b.x, b.z + nz];
+        }
+        return;
+      }
+      if (zb.mode === 'on') {
+        const k = Math.min(1, zb.t / 0.35);
+        b.x = zb.bfrom[0] + (zb.bto[0] - zb.bfrom[0]) * k;
+        b.z = zb.bfrom[1] + (zb.bto[1] - zb.bfrom[1]) * k;
+        putBoard(b);
+        z.lift = Math.sin(k * Math.PI) * 0.3 + 0.13 * k;
+        z.x = zb.from[0] + (ox + b.x - zb.from[0]) * k;
+        z.z = zb.from[1] + (oz + b.z - zb.from[1]) * k;
+        z.walking = false;
+        if (k >= 1) {
+          zb.mode = 'ride';
+          zb.t = 0;
+          sisRides++;
+        }
+        return;
+      }
+      if (zb.mode === 'ride') {
+        const [tx, tz] = trailBack(2.5) || [z.x, z.z],
+          dx = tx - z.x,
+          dz = tz - z.z,
+          d = Math.hypot(dx, dz);
+        let moving = false;
+        if (d > 0.05) {
+          const st = Math.min(d, (d > 1 ? 4.0 : 3.3) * dt);
+          moving = S.move(z, (dx / d) * st, (dz / d) * st);
+          if (d > 0.2) b.a = Math.atan2(-dz, dx);
+          if (Math.abs(dx) > 0.15) z.face = Math.sign(dx);
+        }
+        b.x = z.x - ox;
+        b.z = z.z - oz;
+        putBoard(b);
+        z.lift = 0.13;
+        z.poseName = null;
+        z.view = 'side';
+        // (a kick now and then while she rolls)
+        z.walking = moving && zb.t % 1.1 < 0.3;
+        if (!riding) zb.since = (zb.since || 0) + dt;
+        if (!riding && (d < 0.1 || zb.since > 2) && !zb.stop) {
+          zb.stop = true;
+          zb.mode = 'off';
+          zb.t = 0;
+          const sx = z.x - Math.sin(b.a) * 0.45,
+            sz = z.z - Math.cos(b.a) * 0.45;
+          zb.from = [z.x, z.z, ...(S.free(sx, sz) ? [sx, sz] : [z.x + Math.sin(b.a) * 0.45, z.z + Math.cos(b.a) * 0.45])];
+        }
+        return;
+      }
+      if (zb.mode === 'off') {
+        const k = Math.min(1, zb.t / 0.35);
+        z.lift = Math.sin(k * Math.PI) * 0.3 + 0.13 * (1 - k);
+        z.x = zb.from[0] + (zb.from[2] - zb.from[0]) * k;
+        z.z = zb.from[1] + (zb.from[3] - zb.from[1]) * k;
+        if (k >= 1 && zb.t > 0.9) {
+          z.lift = 0;
+          home(S, ZB, z.face || 1);
+          zb = null;
+        }
+      }
+    };
+    // on the train: she runs to her own spot on the platform beside the girl's, and waits there
+    const SPOT2 = [SPOT[0] + 0.7, SPOT[1] + 0.1];
+    const sisTrainCome = () => {
+      if (zt) return;
+      const z = come(S, ZT, [ox + SPOT2[0] + 3, oz + SPOT2[1]]);
+      if (z) zt = { mode: 'run', z, t: 0 };
+    };
+    const sisTrainStep = dt => {
+      if (!zt) return;
+      const z = zt.z;
+      if (!sisterHas(S, ZT)) {
+        z.with = null;
+        zt = null;
+        return;
+      }
+      zt.t += dt;
+      // (the girl went off somewhere else before the train came: home again)
+      if (!rmode && (!rGoing || zt.t > 25 || S.playing())) {
+        rGoing = false;
+        z.with = null;
+        z.poseName = null;
+        z.lift = 0;
+        home(S, ZT, 1);
+        zt = null;
+        return;
+      }
+      if (zt.mode === 'run' && run(z, ox + SPOT2[0], oz + SPOT2[1], dt, 3.4)) {
+        zt.mode = 'wait';
+        z.view = 'front';
+      }
+    };
+    // her seat: on the front bench beside the girl, a little behind her, on the side away from the camera (so the girl
+    // is in front; at the oval's ends she slides over along the bench, never in one jump)
+    let sisLat = 0.17;
+    const sisSeat = (dt = 0) => {
+      const want = Math.abs(coachV.hx) > 0.15 ? -0.17 * Math.sign(coachV.hx) : sisLat;
+      sisLat += Math.sign(want - sisLat) * Math.min(Math.abs(want - sisLat), dt * 0.5);
+      const [x, z] = [
+        coachV.x + coachV.hx * 0.34 - coachV.hz * sisLat,
+        coachV.z + coachV.hz * 0.34 + coachV.hx * sisLat
+      ];
+      return [ox + x, oz + z];
     };
 
     /* ---------------- every frame ---------------- */
@@ -2541,6 +2770,10 @@ export default {
           if (!uni.away) T.peds.push({ x: uni.x - ox, z: uni.z - oz, r: 0.45 });
         }
         T.peds.push({ x: goose.x - ox, z: goose.z - oz, r: 0.35 });
+        const zz = S.zus();
+        if (zz && zz.out && !(zt && zt.mode !== 'run' && zt.mode !== 'wait')) T.peds.push({ x: zz.x - ox, z: zz.z - oz, r: 0.3 });
+        stepSisBoard(dt);
+        sisTrainStep(dt);
         for (const f of goslings) T.peds.push({ x: f.x - ox, z: f.z - oz, r: 0.2 });
         if (here) {
           if (S.playing() !== toy) T.step(dt);
@@ -2707,6 +2940,7 @@ export default {
             z: train.z + oz,
             dwell,
             rmode,
+            sis: zt && zt.mode,
             rounds,
             trips,
             offWanted,
@@ -2726,7 +2960,10 @@ export default {
               .map(v => ({ name: v.name, x: v.x + ox, z: v.z + oz, v: v.v, waiting: v.waiting, dist: v.dist || 0 })),
             geese: [goose.x, goose.z, gdir],
             riding: riding && riding.kind,
-            rides
+            rides,
+            sisBoard: zb && zb.mode,
+            sisRides,
+            zus: S.zus() && [S.zus().x, S.zus().z, !!S.zus().out]
           }),
           off: () => {
             if (riding) offNext = true;

@@ -1356,4 +1356,10 @@ his words is Claude's own.
   there she climbs onto the front bench and her unicorn onto the back one, it waits a moment and goes. Round the town,
   the crossings shutting for her too; at the station a short stop and round again. A tap on her: off at the next stop
   (at once if it stands there). A tap on the engine while she rides: the frog toots and waves. Test part `ONLY=ride`.
-- Not yet: her sister along; the traffic only moves while she is on the island.
+- **Her sister along** (Claude's pitch): when the girl takes a board her sister comes running, puts the other one down
+  half a step nearer and rides behind her along the way the girl went (2.5 back, behind the unicorn), rolls up and steps
+  off when the girl does, and runs home; her board stays where she left it. When the girl goes to the platform her
+  sister comes running too, the train waits for both, and she sits beside her on the front bench (on the side away from
+  the camera, sliding over along the bench at the oval's ends); off they get together. Cars stop for her as for the girl.
+- Not yet: her sister in the car (the trailer is the unicorn's); other drivers at the garage; the traffic only moves
+  while she is on the island.

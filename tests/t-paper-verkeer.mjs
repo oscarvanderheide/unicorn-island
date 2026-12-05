@@ -127,6 +127,7 @@ export default async function (t) {
     await t.sleep(1200);
     await t.ev(`__p.tap('koets')`);
     ok(await until(`__p.toy('trein').rmode === 'ride'`, 60), 'in the coach');
+    ok(await until(`__p.toy('trein').sis === 'ride'`, 5), 'her sister beside her');
     const r0 = await t.ev(`__p.toy('trein')`);
     await t.shot('tmp-shots/verkeer-ride-0-in.png');
     for (let i = 1; i <= 6; i++) {
@@ -138,6 +139,7 @@ export default async function (t) {
     ok(await until(`__p.toy('trein').rmode === null`, 60), 'off at the station');
     const r = await t.ev(`__p.toy('trein')`);
     ok(Math.hypot(r.girlAt[0] - P.station[0], r.girlAt[1] - P.station[1]) < 1.6, 'on the platform: ' + r.girlAt.map(v => v.toFixed(1)));
+    ok(!r.sis, 'her sister off too (' + r.sis + ')');
     await t.sleep(800);
     await t.shot('tmp-shots/verkeer-ride-off.png');
   }
@@ -206,16 +208,28 @@ export default async function (t) {
     await t.sleep(3000);
     ok((await t.ev(`__p.toy('verkeer').riding`)) === 'step', 'on the scooter');
     await t.shot('tmp-shots/verkeer-board.png');
+    // her sister comes running and takes the skateboard
+    ok(await until(`__p.toy('verkeer').sisBoard === 'ride'`, 15), 'her sister on the skateboard');
+    await t.shot('tmp-shots/verkeer-board-sis.png');
     // ride east along the bike path with the arrow key held, then off
     await t.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
     await t.sleep(2500);
     await t.shot('tmp-shots/verkeer-board-ride.png');
+    await t.sleep(1500);
+    await t.shot('tmp-shots/verkeer-board-ride2.png');
     await t.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
-    const g0 = await t.ev(`__p.info().girl`);
+    const g0 = await t.ev(`__p.info().girl`),
+      v0 = await t.ev(`__p.toy('verkeer')`);
     ok(g0[0] > P.rek[0] + 4, 'rode east: ' + g0[0].toFixed(1));
+    const zd = Math.hypot(v0.zus[0] - g0[0], v0.zus[1] - g0[1]);
+    ok(v0.sisBoard === 'ride' && zd > 1.6 && zd < 3.6, 'her sister behind her: ' + zd.toFixed(1));
     await t.sleep(1500);
     await t.ev(`__p.toyDo('verkeer', 'off')`);
     ok(await until(`!__p.toy('verkeer').riding`, 5), 'off the scooter');
+    await t.sleep(600);
     await t.shot('tmp-shots/verkeer-board-off.png');
+    ok(await until(`!__p.toy('verkeer').sisBoard`, 10), 'her sister off too, and home');
+    await t.sleep(1500);
+    await t.shot('tmp-shots/verkeer-board-home.png');
   }
 }
