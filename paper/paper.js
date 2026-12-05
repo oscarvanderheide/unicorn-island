@@ -7249,12 +7249,23 @@ function watchLook(dt, cut) {
     setName: set && set.name,
     shotName: shot && shot.name,
     // (a rider and what she rides, or two cards put on the very same spot, belong together)
+    // (and either girl and a unicorn while she sits on it or is in the air hopping on or off it: the films seat her sister
+    // on mama and let her hop down in an arc beside her)
     together: (a, b) =>
-      (ride.on && ((a === girl && b === uni) || (a === uni && b === girl))) || Math.hypot(a.x - b.x, a.z - b.z) < 0.05,
+      (ride.on && ((a === girl && b === uni) || (a === uni && b === girl))) ||
+      Math.hypot(a.x - b.x, a.z - b.z) < 0.05 ||
+      riderOf(a, b) ||
+      riderOf(b, a),
     carried: f => (f === girl && ride.on) || (f === uni && !!uni.busy),
     // (a solid right under someone's feet is theirs: a set put it there for them)
     ownSolid: (f, o) => Math.hypot(f.x - o.x, f.z - o.z) < 0.06
   });
+}
+/** is `r` (one of the girls) on unicorn `u`, or getting on or off it (up in the air right beside it)? */
+function riderOf(r, u) {
+  if ((r !== girl && r !== zus) || (u !== uni && u !== mama)) return false;
+  if (Math.hypot(r.x - u.x, r.z - u.z) > 1.2) return false;
+  return r.poseName === 'ride' || (r.lift || 0) > 0.05 || (r.hop || 0) > 0.05;
 }
 /** is the middle of the picture covered by something over the game (a veil, the shop, the photo album)? Asked only when
  *  the watchdog has found something: what nobody can see is no jump */

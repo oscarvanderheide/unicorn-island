@@ -25,6 +25,11 @@ export const alpaca = (S, spots, name = 'alpaca') =>
   });
 export const candyFloss = (S, x, z) => vendor(S, 'suikerspin', 'spin', x, z, { rest: 0, make: 0, give: 1, wave: 2 });
 
+/** every wanderer, so they keep out of one another's way (a calf walked right through her mother the cow) */
+const WANDERERS = [];
+const inTheWay = (f, x, z) =>
+  WANDERERS.some(o => o !== f && Math.abs(o.z - z) < 0.4 && Math.abs(o.x - x) < (o.W + f.W) * 0.35 && o.g.visible);
+
 /** an animal wandering between `spots` (the set's measure): a tap and it is happy (frame 3), says so (`say`), and trots after her a little way */
 export function wanderer(S, spec, spots, name, say) {
   const { girl } = S,
@@ -32,6 +37,7 @@ export function wanderer(S, spec, spots, name, say) {
     f = S.figure(name, spec);
   [f.x, f.z] = P[0];
   f.face = 1;
+  WANDERERS.push(f);
   let at = 0,
     wait = 1 + Math.random() * 2,
     happy = 0,
@@ -64,8 +70,22 @@ export function wanderer(S, spec, spots, name, say) {
         }
         return;
       }
-      const v = (follow > 0 ? 2.2 : 0.7) * dt;
-      f.walking = S.move(f, (dx / d) * Math.min(d, v), (dz / d) * Math.min(d, v));
+      const v = (follow > 0 ? 2.2 : 0.7) * dt,
+        sx = (dx / d) * Math.min(d, v),
+        sz = (dz / d) * Math.min(d, v);
+      // (another wanderer in the way, and getting closer: off to the next spot instead, after a little wait)
+      if (
+        follow <= 0 &&
+        inTheWay(f, f.x + sx, f.z + sz) &&
+        inTheWay(f, f.x + sx * 8, f.z + sz * 8) &&
+        !inTheWay(f, f.x - sx * 8, f.z - sz * 8)
+      ) {
+        f.walking = false;
+        at = (at + 1) % P.length;
+        wait = 1 + Math.random() * 2;
+        return;
+      }
+      f.walking = S.move(f, sx, sz);
       if (Math.abs(dx) > 0.05) f.face = Math.sign(dx);
       if (!f.walking && follow <= 0) at = (at + 1) % P.length;
     }

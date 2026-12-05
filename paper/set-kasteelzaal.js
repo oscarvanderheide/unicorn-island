@@ -904,17 +904,17 @@ export default {
       ['winkelier', PEOPLE.winkelier, -1.8, -1.75, 2, 0],
       ['heks', STORY.heks, -1.35, -0.2, 3, 2],
       ['harpist', PEOPLE2.harpist, 3.0, 0.05, 0, 1],
-      ['schilder', PEOPLE.schilder, 1.8, -1.75, 3, 0],
-      ['ijsverkoper', CARDS3.ijsverkoper, 2.7, -1.75, 3, 0],
+      ['schilder', PEOPLE.schilder, 1.55, -1.75, 3, 0],
+      ['ijsverkoper', CARDS3.ijsverkoper, 2.85, -1.75, 3, 0],
       ['fluitist', PEOPLE2.fluitist, -3.85, -1.95, 0, 1],
       ['trompetter', PEOPLE2.trompetter, 3.85, -1.95, 0, 1],
       ['gitarist', PEOPLE2.gitarist, -4.15, 0.25, 0, 1],
       ['suikerspin', CARDS3.suikerspin, 4.0, -0.3, 2, 1],
       ['kind', CARDS3.kind, -2.55, 0.75, 3, 0],
-      ['muzikant', PEOPLE.muzikant, 2.85, 1.2, 0, 1],
+      ['muzikant', PEOPLE.muzikant, 3.1, 1.25, 0, 1],
       ['hond', ANIMALS.hond, -2.6, 1.7, 0, 0],
-      ['pauw', ANIMALS2.pauw, 3.55, 1.55, 0, 0],
-      ['draakje', ANIMALS2.draakje, 2.2, 1.85, 0, 0],
+      ['pauw', ANIMALS2.pauw, 2.7, 2.25, 0, 0],
+      ['draakje', ANIMALS2.draakje, 1.45, 1.95, 0, 0],
       ['lam', ANIMALS2.lam, -1.95, 2.2, 0, 0],
       ['alpaca', CARDS3.alpaca, -4.1, 1.6, 0, 3],
       ['eend', ANIMALS.eend, -3.3, 2.15, 0, 0]
@@ -1066,12 +1066,8 @@ export default {
       girls = [[girl, [MID[0] - 0.7, MID[1] + 0.35]], z && z.out ? [z, [MID[0] + 0.7, MID[1] + 0.35]] : null]
         .filter(Boolean)
         .map(([f, to]) => ({ f, to, from: [f.x, f.z] }));
-      if (!movie)
-        for (const q of girls) {
-          [q.f.x, q.f.z] = S.at(q.to);
-          q.f.hopV = 3;
-          girls = [];
-        }
+      // (they walk to their places in the middle as everybody gathers, in a film and out of one: they were put there in one
+      // frame when she set the music box going, across the hall)
       sfx.cheer();
       startRound();
     };
@@ -1792,8 +1788,11 @@ export default {
                 MID[1] + 0.1 + (frozen ? 0 : Math.sin(a) * 0.15)
               ]);
             if (!frozen) {
-              uni.x += (ux - uni.x) * Math.min(1, dt * 4);
-              uni.z += (uz - uni.z) * Math.min(1, dt * 4);
+              // (from wherever it was, at a trot: never faster than 3 a second, it was jumping a whole step a frame)
+              const ud = Math.hypot(ux - uni.x, uz - uni.z),
+                uk = Math.min(1, dt * 4, ud > 0 ? (dt * 3) / ud : 1);
+              uni.x += (ux - uni.x) * uk;
+              uni.z += (uz - uni.z) * uk;
               if ((time * 2.2) % 1 < dt * 2.2) uni.hopV = 2.4;
               uni.face = Math.floor(time * 1.1 + 0.5) % 2 ? 1 : -1;
             }
@@ -1808,6 +1807,14 @@ export default {
               q.f.face = Math.sign(tx - q.from[0]) || 1;
               q.f.view = 'side';
             }
+          }
+          // (out of a film she is free again once she is there: to dance on her own or walk off)
+          if (!movie && gather >= 1 && girls.length) {
+            for (const q of girls) {
+              q.f.walking = false;
+              q.f.hopV = 3;
+            }
+            girls = [];
           }
           const soloOn = solo && !solo.skip;
           if (soloOn && solo.f !== girl && (movie || !S.playing()) && !girl.walking) cheerFor(girl, time, dt);
