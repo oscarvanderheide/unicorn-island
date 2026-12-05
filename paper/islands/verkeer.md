@@ -20,7 +20,8 @@ unicorn like the other bonus islands. Everything below past his words is Claude'
    road network is data (`verkeer.js`): the slabs, the lanes, the turns, her car's way and the map all come from it.
    Card riders (the cyclists) ride only the bike path, which never crosses a road; folded cars read from every side.
 5. **Height:** flat, as a play mat is; tall things (the houses, the trees) stand north of the road they belong to, so
-   from the camera, which looks north, nobody drives behind them.
+   from the camera, which looks north, nobody drives behind them. Right behind the houses are their fenced back gardens,
+   so she never stands where the gables hide her; on the north road behind them the camera looks over the roofs.
 6. **Its own plants:** plane trees in a row along the main street (an avenue: a reason to be in a row), clipped box
    balls in square planters at the crossroads' corners.
 7. **Her car:** a tap on it and she climbs in, her unicorn hops into its trailer. The stick or the arrows drive (it

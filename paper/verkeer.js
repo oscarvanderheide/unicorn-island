@@ -353,7 +353,11 @@ export function makeTraffic(net) {
         const d = stopLine(v, v.seg);
         if (d < 3.5) {
           if (mayEnter(v, v.seg)) {
-            if (d < 0.8) v.going = true;
+            if (d < 0.8 && !v.going) {
+              // (committed: the junction is hers from now, so nobody else starts across it)
+              v.going = true;
+              v.seg.to.busy.add(v);
+            }
           } else {
             want = Math.min(want, Math.sqrt(2 * DEC * Math.max(0, d)));
             v.waiting = v.seg.to.lit ? 'light' : 'give';
@@ -408,8 +412,9 @@ export function makeTraffic(net) {
     }
   };
   T.uturn = v => {
-    if (v.seg.kind !== 'lane' || v.s > v.seg.len - 1.6 || v.s < 0.4) return false;
+    if (v.seg.kind !== 'lane' || v.s > v.seg.len - 0.3 || v.s < 0.2 || v.going) return false;
     const t = net.uturn(v.seg, v.s);
+    v.seg.to.busy.delete(v);
     v.seg = t;
     v.s = 0;
     v.going = false;

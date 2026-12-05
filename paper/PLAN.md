@@ -1323,7 +1323,8 @@ his words is Claude's own.
   time, and nobody goes in unless the way out is free.
 - **Her car:** pink, with a lilac trailer for her unicorn, parked by the landing. A tap and she climbs in, the unicorn
   hops into the trailer. The stick or the arrows drive: it keeps its lane and turns at a junction the way she pushes,
-  pushing back turns it round. A tap on a road drives there by the roads. It stops by itself at a red light, behind a car,
+  a tap on the road behind her turns it round (the down arrow is 'off the toy' here as everywhere). A tap on a road
+  drives there by the roads. It stops by itself at a red light, behind a car,
   before a closed level crossing; the camera comes closer and lower while she waits. A tap on the car: its horn (drivers
   near by wave). A tap on her: she pulls in at the kerb (never on the rails) and hops out.
 - **The others:** a fox (red car), a pig (mint car), a mouse (a little mustard car), a bear (a yellow truck of potted
@@ -1337,6 +1338,10 @@ his words is Claude's own.
 - **The boards:** a kick scooter and a skateboard on a rack by the landing. A tap and she rides it (stick, arrows, a
   finger), a kick now and then and gliding in between, no faster than her unicorn can trot; a tap on her and she steps
   off, and it waits where she left it.
-- Test: `tests/t-paper-verkeer.mjs` (`ONLY=look|drive|wait|board`).
+- **Behind the houses:** the gables are tall, so the strip right behind them is the houses' own back gardens (a low
+  white picket fence, washing on the line in two), and on the north road behind them the camera stands higher and looks
+  over the roofs (the shot `achter`, and the car's own high shot there).
+- Test: `tests/t-paper-verkeer.mjs` (`ONLY=look|drive|tap|north|stick|wait|board|soak`; soak: three minutes of traffic,
+  nobody stuck for good).
 - Not yet: her sister along (her own car behind, or on the other board); riding the train; a car wash and a petrol
   station for the empty lawn in the south-east; the traffic only moves while she is on the island.

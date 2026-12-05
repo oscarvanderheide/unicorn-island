@@ -931,7 +931,16 @@ function buildSet(def) {
     }, // (gives the wall back: a gate opens by making it nothing wide)
     solid: o => {
       s.local.push(o);
-      s.solids.push({ ...o, x: o.x + ox, z: o.z + oz });
+      const w = { ...o, x: o.x + ox, z: o.z + oz };
+      s.solids.push(w);
+      // (one that moves: the traffic island's cars. `o.move(x, z, r)` puts it somewhere else, in the set's measure)
+      o.move = (x, z, r = w.r) => {
+        o.x = x;
+        o.z = z;
+        w.x = x + ox;
+        w.z = z + oz;
+        w.r = o.r = r;
+      };
       return o;
     },
     solids: s.local, // S.solids: what stands here so far, in the set's own measure

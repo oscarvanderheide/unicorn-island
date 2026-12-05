@@ -121,6 +121,8 @@ const TRAIN = { cx: 9, cz: 1.5, rx: 4.3, rz: 5.0 }; // the train's loop: an oval
 const POND = blob(-8.5, 6.2, 2.0, 1.3, 1303, 36, 0.06);
 const ZEBRA_X = -2.6; // where the zebra crossing is, on the south road
 const LANDING = [-3.4, 15.6];
+// the strip behind the houses, up to the north road: the camera looks over their roofs there
+const BEHIND = [-18.5, -10.2, -0.9, -2.4];
 
 export default {
   name: 'verkeer',
@@ -144,7 +146,7 @@ export default {
     /* ---------------- the land ---------------- */
     root.add(slab(RIM, SHORE, 0.6, P('#d9cfb4'), P('#c7bb9c')));
     root.add(slab(LAND, H, 0.32, P('#a9c98e'), P('#93b178')));
-    S.sea({ land: [RIM], x0: -28, x1: 30, z0: -26, z1: 26, deep: [140, 110, 0, 0], fine: 1.8 });
+    S.sea({ land: [RIM], x0: -34, x1: 34, z0: -26, z1: 28, deep: [140, 110, 0, 0], fine: 1.8 });
     S.floor(H, LAND);
     S.floor(SHORE, RIM, 0.22);
 
@@ -230,21 +232,33 @@ export default {
     lay(blob(LANDING[0], LANDING[1], 1.5, 0.9, 1304, 30, 0.06));
     // (in two pieces: the bike path runs between them)
     {
-      const bz = pointAt(bikeLoop, (() => {
-        let b = 0,
-          bd = 1e9;
-        for (let k = 0; k < bikeLoop.pts.length; k++) {
-          const [x, z] = bikeLoop.pts[k],
-            d = Math.abs(x - ZEBRA_X) + (z < 5 ? 99 : 0);
-          if (d < bd) {
-            bd = d;
-            b = bikeLoop.cum[k];
+      const bz = pointAt(
+        bikeLoop,
+        (() => {
+          let b = 0,
+            bd = 1e9;
+          for (let k = 0; k < bikeLoop.pts.length; k++) {
+            const [x, z] = bikeLoop.pts[k],
+              d = Math.abs(x - ZEBRA_X) + (z < 5 ? 99 : 0);
+            if (d < bd) {
+              bd = d;
+              b = bikeLoop.cum[k];
+            }
           }
-        }
-        return b;
-      })())[1];
+          return b;
+        })()
+      )[1];
       lay(ribbonOf([LANDING, [ZEBRA_X - 0.3, 14.6], [ZEBRA_X, bz + 0.5]], 0.9), 1);
-      lay(ribbonOf([[ZEBRA_X, bz - 0.5], [ZEBRA_X, 11.6]], 0.9), 1);
+      lay(
+        ribbonOf(
+          [
+            [ZEBRA_X, bz - 0.5],
+            [ZEBRA_X, 11.6]
+          ],
+          0.9
+        ),
+        1
+      );
     }
     lay(
       ribbonOf(
@@ -456,11 +470,74 @@ export default {
         );
     }
 
+    /* ---------------- the houses' back gardens, each in a low white picket fence ----------------
+       (right behind the tall gables the camera cannot see her, so that strip is the houses' own: she walks round it) */
+    {
+      const GX0 = HOUSES[0][0] - 0.9,
+        GX1 = HOUSES[HOUSES.length - 1][0] + 0.9,
+        GZ0 = -2.5,
+        GZ1 = -5.6,
+        fenceMat = P('#f4eee2');
+      // one cut-out card per run of fence: a bottom rail with pointed pickets standing on it
+      const fence = len => {
+        const pts = [
+            [0, 0],
+            [len, 0]
+          ],
+          n = Math.max(2, Math.round(len / 0.24)),
+          step = len / n;
+        for (let i = n - 1; i >= 0; i--) {
+          const c = (i + 0.5) * step,
+            pw = step * 0.32;
+          pts.push([c + pw, 0.1], [c + pw, 0.38], [c, 0.47], [c - pw, 0.38], [c - pw, 0.1]);
+        }
+        return card(pts, 0.04, fenceMat, edgeMat);
+      };
+      const run = (x0, z0, x1, z1) => {
+        const m = fence(Math.hypot(x1 - x0, z1 - z0));
+        m.rotation.y = -Math.atan2(z1 - z0, x1 - x0);
+        put(m, x0, H, z0);
+      };
+      run(GX0, GZ1, GX1, GZ1);
+      run(GX0, GZ0, GX0, GZ1);
+      run(GX1, GZ0, GX1, GZ1);
+      for (let i = 1; i < HOUSES.length; i++) run(HOUSES[i][0] - 0.9, GZ0, HOUSES[i][0] - 0.9, GZ1);
+      S.wall((GX0 + GX1) / 2, (GZ0 + GZ1) / 2, (GX1 - GX0) / 2 + 0.05, (GZ0 - GZ1) / 2 + 0.05);
+      // washing out to dry in two of the gardens: two poles, a line, a few things pegged on it
+      const cloth = ['#f4a6c4', '#8fb0c9', '#e6b748', '#9ed9cf', '#f4eee2'];
+      for (const [gi, seed] of [
+        [1, 0],
+        [4, 2]
+      ]) {
+        const gx = HOUSES[gi][0],
+          gz = -4.1;
+        for (const sx of [-0.62, 0.62]) put(box(0.05, 1.05, 0.05, '#8a6a4a'), gx + sx, H + 0.52, gz);
+        put(box(1.3, 0.012, 0.012, '#5c4a3a'), gx, H + 1.0, gz);
+        for (let k = 0; k < 3; k++) {
+          const w = 0.22 + ((k + seed) % 2) * 0.08,
+            h = 0.26 + ((k + seed) % 3) * 0.05,
+            c = card(
+              [
+                [-w / 2, 0],
+                [w / 2, 0],
+                [w / 2, -h],
+                [-w / 2, -h]
+              ],
+              0.02,
+              P(cloth[(k + seed) % cloth.length])
+            );
+          put(c, gx - 0.36 + k * 0.36, H + 1.0, gz);
+        }
+      }
+    }
+
     /* ---------------- the plane trees: a row along the north road, on its far side ---------------- */
     {
       let i = 0;
       // (the ring from A over D to B goes round clockwise: its outside is on the left)
-      for (const e of net.edges.filter(q => (q.a.name === 'A' && q.b.name === 'D') || (q.a.name === 'D' && q.b.name === 'B')))
+      for (const e of net.edges.filter(
+        q => (q.a.name === 'A' && q.b.name === 'D') || (q.a.name === 'D' && q.b.name === 'B')
+      ))
         for (let s = 2.2; s < e.mid.len - 2.2; s += 3.1) {
           const [x, z, hx, hz] = pointAt(e.mid, s),
             tx = x + hz * 1.75,
@@ -811,11 +888,11 @@ export default {
       // from a while before the engine gets there until the last wagon is past
       let d = X.sTrack - trainS;
       d = ((d % track.len) + track.len) % track.len; // how far ahead of the engine the crossing is
-      return d < 5.5 || d > track.len - trainLen - 1.2;
+      return d < 4.2 || d > track.len - trainLen - 1.0;
     };
-    const lampA = new THREE.MeshBasicMaterial({ color: '#5c4848', fog: false }),
-      lampB = new THREE.MeshBasicMaterial({ color: '#5c4848', fog: false });
     for (const X of crossings) {
+      X.la = new THREE.MeshBasicMaterial({ color: '#5c4848', fog: false });
+      X.lb = new THREE.MeshBasicMaterial({ color: '#5c4848', fog: false });
       // a stop on each lane of the road before the track
       for (const lane of X.edge.lanes) {
         let sx = 0,
@@ -853,8 +930,8 @@ export default {
         lampBoard.position.set(0, 0.92, 0.05);
         g.add(lampBoard);
         for (const [dx, m] of [
-          [-0.1, lampA],
-          [0.1, lampB]
+          [-0.1, X.la],
+          [0.1, X.lb]
         ]) {
           const d = new THREE.Mesh(new THREE.CircleGeometry(0.06, 14), m);
           d.position.set(dx, 1.0, 0.075);
@@ -994,6 +1071,7 @@ export default {
       S.glue(car.g);
       const f = S.figure(name, spec);
       const v = T.add({ name, len: car.len, vmax: o.vmax || 2.1, car, fig: f, seat: o.truck ? 0.12 : -0.05 }, lane, s);
+      v.solid = S.solid({ x: v.x, z: v.z, r: 0.5, of: [name] });
       f.onTap = () => greet(v);
       S.tap(car.g, () => greet(v));
       drivers.push(v);
@@ -1063,7 +1141,7 @@ export default {
           let d = stationS - v.s;
           d = ((d % track.len) + track.len) % track.len;
           if (!departed && d < 0.05 + v.v * 0.02) {
-            if (dwell <= 0) dwell = 9;
+            if (dwell <= 0) dwell = 20;
             return 0;
           }
           if (departed && d > 3 && d < track.len - 3) departed = false;
@@ -1177,6 +1255,8 @@ export default {
       startS
     );
     const trailV = T.add({ name: 'aanhanger', len: 1.2, frozen: true }, startLane, startS);
+    const mySolid = S.solid({ x: 0, z: 0, r: 0 }),
+      trailSolid = S.solid({ x: 0, z: 0, r: 0 });
     // which way at the next junction: where she pushes, or the way a tap asked for; straight on by itself
     function chooseNext(lane) {
       const outs = lane.to.out.filter(n => n !== lane.rev);
@@ -1289,6 +1369,7 @@ export default {
       }
     };
     const DRIVE = { span: 12.5, tall: 8.5, rise: 0.36, riseTall: 0.5, dof: 0.4, range: 4, fx: 1, fz: 1, lag: 1 },
+      HIGH = { span: 12.5, tall: 8.5, rise: 0.72, riseTall: 0.85, dof: 0.4, range: 4, fx: 1, fz: 1, lag: 1 },
       WAIT = { span: 9, tall: 7, rise: 0.22, riseTall: 0.32, ly: 0.6, dof: 0.5, range: 3, fx: 1, fz: 1, lag: 1 };
     const toy = {
       look: [0, 0],
@@ -1316,6 +1397,7 @@ export default {
       },
       step(dt, inp) {
         t += dt;
+        if (mode !== 'drive' && mode !== 'park') T.step(dt);
         if (mode === 'in') {
           const k = Math.min(1, t / 0.55),
             sx = ox + me.x - me.hx * 0.12,
@@ -1394,24 +1476,29 @@ export default {
       }
     };
     // (not where the road must stay clear: the junctions' squares, before a crossing, on the zebra)
-    const nearStop = () =>
-      me.seg.stops.some(st => st.s - me.s < 2.6 && st.s - me.s > -4.4);
+    const nearStop = () => me.seg.stops.some(st => st.s - me.s < 2.6 && st.s - me.s > -4.4);
     const goTo = (lane, s) => {
       let from = me.seg,
         s0 = me.s;
       if (from.kind !== 'lane') {
+        s0 = from.kind === 'turn' ? from.toS : 0;
         from = from.to;
-        s0 = from.kind === 'turn' ? me.seg.toS : 0;
       }
+      const long = w => (w ? w.reduce((a, L) => a + L.len, 0) : 1e9);
       let way = net.route(from, s0, lane, s);
-      if (!way && lane.rev) {
-        // (it is behind her on this road: turn round first, then go)
-        way = net.route(from.rev, from.rev.len - s0, lane, s);
-        if (way && me.seg.kind === 'lane') T.uturn(me);
+      // (behind her on this road, or much nearer that way: turn round first, if she can turn here)
+      const canTurn = me.seg.kind === 'lane' && me.s > 0.2 && me.s < me.seg.len - 0.3 && !me.going;
+      if (canTurn && from.rev) {
+        const back = net.route(from.rev, from.rev.len - s0, lane, s);
+        if (back && long(back) + 3 < long(way)) {
+          T.uturn(me);
+          from = me.seg.to;
+          way = back;
+        }
       }
       if (way === null) return;
       route = {
-        lanes: [me.seg.kind === 'lane' ? me.seg : from, ...way],
+        lanes: [from, ...way],
         to: lane,
         s: Math.max(0.8, Math.min(lane.len - 1.2, s))
       };
@@ -1426,8 +1513,9 @@ export default {
         toy.shot = WAIT;
         toy.rate = 0.5;
       } else {
+        const behind = me.x > BEHIND[0] && me.x < BEHIND[2] && me.z > BEHIND[1] && me.z < BEHIND[3];
         toy.look = [ox + me.x + me.hx * 1.6, oz + me.z + me.hz * 1.0];
-        toy.shot = DRIVE;
+        toy.shot = behind ? HIGH : DRIVE;
         toy.rate = 0.9;
       }
     };
@@ -1443,39 +1531,42 @@ export default {
       [ZEBRA_X + 1.8, 16.4]
     ];
     const gooseLine = measure(smooth(GOOSE_WAY, 0.15));
-    let gs = 0,
+    // (the mother always at the shore's end of the family, her goslings strung out behind her on the way: to the shore she
+    // leads, home again they go first. So nobody is ever put somewhere else when they turn round)
+    const BACK = [0, 0.62, 1.04, 1.46],
+      G0 = BACK[3] + 0.05;
+    let gs = G0,
       gdir = 0, // 1 going to the shore, -1 coming home, 0 resting
-      grest = 6;
+      grest = 6,
+      gface = 1;
     const placeGeese = dt => {
       if (gdir) {
-        // (she waits at the kerb till the road is clear of cars near the zebra)
-        const nextS = gs + gdir * 0.55 * dt,
-          nz = pointAt(gooseLine, nextS)[1];
-        const onRoadNext = Math.abs(nz - zebraZ) < 1.2,
-          onRoadNow = Math.abs(pointAt(gooseLine, gs)[1] - zebraZ) < 1.2;
+        // (the one in front waits at the kerb till no car is near the zebra; on the road, on they go)
+        const lead = gdir > 0 ? gs : gs - BACK[3],
+          nextLead = lead + gdir * 0.55 * dt,
+          onRoadNext = Math.abs(pointAt(gooseLine, nextLead)[1] - zebraZ) < 1.2,
+          onRoadNow = Math.abs(pointAt(gooseLine, lead)[1] - zebraZ) < 1.2;
         const carNear = T.all.some(
           v => !v.track && v.lat < 0.5 && Math.hypot(v.x - ZEBRA_X, v.z - zebraZ) < 2.6 && v.v > 0.2
         );
-        if (!onRoadNext || onRoadNow || !carNear) gs = nextS;
+        if (!onRoadNext || onRoadNow || !carNear) gs += gdir * 0.55 * dt;
         if (gs >= gooseLine.len) {
           gs = gooseLine.len;
           gdir = 0;
-          grest = 7;
-        } else if (gs <= 0) {
-          gs = 0;
+          grest = 9;
+        } else if (gs <= G0) {
+          gs = G0;
           gdir = 0;
-          grest = 18;
+          grest = 20;
         }
-      } else if ((grest -= dt) <= 0) gdir = gs > 0 ? -1 : 1;
+      } else if ((grest -= dt) <= 0) gdir = gs > G0 + 0.1 ? -1 : 1;
+      if (gdir) gface = gdir;
       const walking = !!gdir;
-      const all = [goose, ...goslings];
-      all.forEach((f, i) => {
-        const back = i ? 0.55 + i * 0.42 : 0,
-          s = Math.max(0, Math.min(gooseLine.len, gs - gdir * back + (gdir ? 0 : i ? -(gs > 0 ? -1 : 1) * back : 0))),
-          [x, z, hx] = pointAt(gooseLine, s);
-        f.x = ox + x + (gdir ? 0 : i ? (i - 2) * 0.12 : 0);
+      [goose, ...goslings].forEach((f, i) => {
+        const [x, z, hx] = pointAt(gooseLine, gs - BACK[i]);
+        f.x = ox + x;
         f.z = oz + z;
-        if (Math.abs(hx) > 0.1) f.face = Math.sign(hx) * (gdir || 1);
+        if (Math.abs(hx) > 0.1) f.face = Math.sign(hx) * gface;
         f.walking = false;
         f.act = tick => f.setFrame(walking ? 1 + ((Math.floor(tick / 3) + i) % 2) : 0);
       });
@@ -1704,14 +1795,15 @@ export default {
         for (const X of crossings) {
           X.open += ((X.shut ? 0 : 1) - X.open) * Math.min(1, dt * 2.2);
           for (const a of X.arms) a.rotation.z = (X.open * Math.PI) / 2.05;
-          if (X.shut && Math.hypot(girl.x - ox - X.x, girl.z - oz - X.z) < 14) ringing = true;
+          if (X.shut && Math.hypot(girl.x - ox - X.x, girl.z - oz - X.z) < 7) ringing = true;
         }
-        const anyShut = crossings.some(X => X.shut),
-          on = Math.floor(flash * 2.4) % 2;
-        lampA.color.set(anyShut && on ? '#e0574f' : '#5c4848');
-        lampB.color.set(anyShut && !on ? '#e0574f' : '#5c4848');
+        const on = Math.floor(flash * 2.4) % 2;
+        for (const X of crossings) {
+          X.la.color.set(X.shut && on ? '#e0574f' : '#5c4848');
+          X.lb.color.set(X.shut && !on ? '#e0574f' : '#5c4848');
+        }
         if (ringing && here && (bellT -= dt) <= 0) {
-          bellT = 0.42;
+          bellT = 0.6;
           sfx.ding();
         }
         // the lights
@@ -1750,6 +1842,10 @@ export default {
                 : 0;
           f.act = () => f.setFrame(fr);
         }
+        // cars are solid: she walks round a stopped one, never into it (hers only while it stands parked)
+        for (const v of drivers) v.solid.move(v.x, v.z, 0.55);
+        mySolid.move(me.x, me.z, mode ? 0 : 0.55);
+        trailSolid.move(trailV.x, trailV.z, mode ? 0 : 0.55);
         // her car and trailer
         mine.g.position.set(me.x, RY - 0.03, me.z);
         mine.g.rotation.y = Math.atan2(-me.hz, me.hx);
@@ -1770,8 +1866,13 @@ export default {
             waiting: me.waiting,
             route: !!route,
             honks,
+            push,
+            h: [me.hx, me.hz],
             drives,
-            playing: S.playing() === toy
+            playing: S.playing() === toy,
+            // (where on the screen: her car, and a spot on the main street in front of the houses)
+            scr: S.onScreen(ox + me.x, 0.35, oz + me.z),
+            road: S.onScreen(ox - 9, 0.03, oz + 1.9)
           }),
           // (for the tests: push as the stick would, or let go)
           push: m => {
@@ -1783,7 +1884,17 @@ export default {
           // (a tap on the road far east, by B; on the north road; back by the landing)
           east: () => (n => goTo(n.lane, n.s))(net.nearest(15.5, 2.0)),
           north: () => (n => goTo(n.lane, n.s))(net.nearest(-8, -9.4)),
-          home: () => (n => goTo(n.lane, n.s))(net.nearest(-6, 10.8))
+          home: () => (n => goTo(n.lane, n.s))(net.nearest(-6, 10.8)),
+          // (for the test: the parked car back at its spot by the landing, so every part starts alike)
+          back: () => {
+            if (mode !== null) return;
+            for (const n of Object.values(net.nodes)) n.busy.delete(me);
+            Object.assign(me, { seg: startLane, s: startS, v: 0, going: false, lat: 0.75, latTo: 0.75 });
+            me.next = chooseNext(startLane);
+            const [x, z, hx, hz] = pointAt(startLane, startS);
+            Object.assign(me, { hx, hz, x: x - hz * 0.75, z: z + hx * 0.75 });
+            resetTrail();
+          }
         },
         lichten: { state: () => ({ phase: C.phase, ns: lightOf(C, 'ns'), ew: lightOf(C, 'ew') }) },
         trein: {
@@ -1801,7 +1912,7 @@ export default {
           state: () => ({
             cars: T.all
               .filter(v => !v.frozen)
-              .map(v => ({ name: v.name, x: v.x + ox, z: v.z + oz, v: v.v, waiting: v.waiting })),
+              .map(v => ({ name: v.name, x: v.x + ox, z: v.z + oz, v: v.v, waiting: v.waiting, dist: v.dist || 0 })),
             geese: [goose.x, goose.z, gdir],
             riding: riding && riding.kind,
             rides
@@ -1811,7 +1922,11 @@ export default {
           }
         }
       },
-      shots: [{ name: 'verkeer', span: 13.5, tall: 9, rise: 0.3, riseTall: 0.45, ly: 0.4 }],
+      shots: [
+        // behind the houses (their gardens, the north road behind them): from higher up, over their roofs
+        { name: 'achter', zone: BEHIND, span: 13, tall: 9, rise: 0.85, riseTall: 0.95, ly: 0.3 },
+        { name: 'verkeer', span: 13.5, tall: 9, rise: 0.3, riseTall: 0.45, ly: 0.4 }
+      ],
       places: {
         start: LANDING,
         kruispunt: [-2.6, 4.0],
@@ -1821,7 +1936,8 @@ export default {
         west: [-20.8, 1.5],
         station: [TRAIN.cx + 1.2, TRAIN.cz - TRAIN.rz - 0.9],
         vijver: [-5.6, 6.8],
-        rek: [RACK[0] + 1.7, RACK[1] + 0.9]
+        rek: [RACK[0] + 1.7, RACK[1] + 0.9],
+        achter: [-9, -6.8]
       }
     };
   }
