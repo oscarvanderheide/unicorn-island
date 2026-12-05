@@ -24,10 +24,15 @@ unicorn like the other bonus islands. Everything below past his words is Claude'
    so she never stands where the gables hide her; on the north road behind them the camera looks over the roofs.
 6. **Its own plants:** plane trees in a row along the main street (an avenue: a reason to be in a row), clipped box
    balls in square planters at the crossroads' corners.
-7. **Her car:** a tap on it and she climbs in, her unicorn hops into its trailer. The stick or the arrows drive (it
-   keeps to its lane by itself and turns at a junction the way she pushes); a tap on a road drives there by the roads.
-   It stops by itself at a red light and behind another car, and goes on when it may. A tap on her: she parks at the
-   kerb and hops out. Nobody ever bumps into anybody: every driver brakes for whoever is ahead, her on foot too.
+7. **Her car:** a tap on it and she climbs in, her unicorn hops into its trailer. It drives freely (Oscar, 2026-12-05:
+   "we can only stay on the road, the controls are counterintuitive, why not let us drive freely"): where the stick or
+   the arrows point, towards a finger held on the ground, or to where a tap was, as the boat steers; over the roads and
+   the grass alike. It turns as a car does (a little even standing still), and when she points away from a wall it
+   stands against it backs up and comes round by itself. Houses, fences, trees, the others and whoever walks stop it;
+   driving along a road it stops by itself at a red light, a shut crossing and the geese on the zebra (steering away
+   always works), and a shut barrier is solid. The others brake for her wherever she is, the train too. A tap on her:
+   on a road she pulls in at the kerb and hops out; on the grass she stops there, after driving on a little if she is
+   on the rails, the bike path or a road. Nobody ever bumps into anybody.
 8. **What must stay:** the places `start`, `kruispunt`, `straat`, `noord`, `oost`, `west`; the toy `auto`.
 
 ## More (Oscar, 2026-12-05: "well why dont you build those things": the petrol station, the car wash, riding the train, her sister along)
@@ -35,9 +40,10 @@ unicorn like the other bonus islands. Everything below past his words is Claude'
 Claude's own pitch, beat by beat.
 
 9. **The garage:** a lay-by along the south road's westbound lane, north of the road, under the train's oval (x 4 to 13):
-   a pump at its east end, a car wash at its west end. She gets there driving west along the south road: a push to the
-   right (north) as she passes, or a tap on the pump or the wash from anywhere. Her car slides sideways onto the lay-by
-   (the kerb's own move, deeper), so it never leaves its lane and nobody else's way changes.
+   a pump at its east end, a car wash at its west end. She gets there driving west along the south road and steering onto the
+   lay-by, or by a tap on the pump or the wash from anywhere (there by the roads). On the lay-by her car is put on the
+   road's lane and slides sideways (the kerb's own move, deeper), so nobody else's way changes; after the visit it is
+   free again.
    - **The pump:** the car stops beside it. She hops out on the lay-by side, takes the nozzle (hands out), holds it to the
      car's back; glug glug, the pump's round dial turns once and it dings. She hangs it back and hops in.
    - **The wash:** the car rolls on under the wash's frame and stops. The frame rolls over car and trailer and back: first

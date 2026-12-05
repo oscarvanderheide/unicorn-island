@@ -1033,6 +1033,10 @@ function buildSet(def) {
     takeOff: first => takeOff(first), // (on her winged unicorn's back: up they go, as the wing button does; the witch's wings film ends so, `first`: with the first flight's film)
     remount: () => mount(), // (is she on her unicorn's back; up again, after a moment that took her off: the bridge's gap, gear.js)
     pushing: () => push, // which way she is pushing right now, in the world's measure ([0, 0]: not at all)
+    // (forget where a tap sent the toy she steers: the traffic island's car, when a tap on the garage takes it there by the roads)
+    unsteer: () => {
+      steerTo = null;
+    },
     hands, // one thing in her hands at a time (see `hands`)
     gear, // her tools (gear.js)
     quest, // where the story stands (quest.js)
@@ -8019,10 +8023,10 @@ window.__p = {
     const q = sets.map(s => s.toys && s.toys[name]).find(Boolean);
     return q ? { ...q.state(), on: playing === q.toy } : null;
   },
-  toyDo(name, what) {
+  toyDo(name, what, ...args) {
     const q = sets.map(s => s.toys && s.toys[name]).find(Boolean);
     if (q && typeof q[what] === 'function') {
-      q[what]();
+      q[what](...args);
       return true;
     }
     return false;

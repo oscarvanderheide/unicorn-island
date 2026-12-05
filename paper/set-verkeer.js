@@ -1286,11 +1286,14 @@ export default {
       })();
     let mode = null, // null (parked), 'in', 'drive', 'park', 'out'
       t = 0,
-      route = null, // { lanes: [...], to: lane, s }
+      route = null, // { lanes: [...], to: lane, s }: on her way to the garage by the roads
       push = null, // her stick, in the world's measure
+      tpush = null, // (the tests' stick)
+      aim = null, // a place the car drives itself towards (the tests; off the road towards it, after a tap on the garage)
       wantOut = false,
       honks = 0,
-      drives = 0;
+      drives = 0,
+      bumps = 0;
     const me = T.add(
       {
         name: 'auto',
@@ -1298,6 +1301,7 @@ export default {
         vmax: 3.0,
         lat: 0.75,
         latTo: 0.75,
+        seenByAll: true,
         want: v => {
           if (mode !== 'drive') return 0;
           if (gmode) return garageWant(v);
@@ -1314,19 +1318,17 @@ export default {
             }
             return v.vmax;
           }
-          if (!push) return 0;
-          const dot = push[0] * v.hx + push[1] * v.hz;
-          return v.vmax * (0.55 + 0.45 * Math.max(0, dot));
+          return 0;
         },
         choose: lane => chooseNext(lane)
       },
       startLane,
       startS
     );
-    const trailV = T.add({ name: 'aanhanger', len: 1.2, frozen: true }, startLane, startS);
+    const trailV = T.add({ name: 'aanhanger', len: 1.2, frozen: true, seenByAll: true }, startLane, startS);
     const mySolid = S.solid({ x: 0, z: 0, r: 0 }),
       trailSolid = S.solid({ x: 0, z: 0, r: 0 });
-    // which way at the next junction: where she pushes, or the way a tap asked for; straight on by itself
+    // which way at the next junction: the way to the garage, or straight on
     function chooseNext(lane) {
       const outs = lane.to.out.filter(n => n !== lane.rev);
       if (!outs.length) return lane.rev;
@@ -1335,15 +1337,14 @@ export default {
         const n = i >= 0 ? route.lanes[i + 1] : route.lanes[0];
         if (n && outs.includes(n)) return n;
       }
-      const [, , hx, hz] = pointAt(lane, lane.len),
-        dir = push || [hx, hz];
+      const [, , hx, hz] = pointAt(lane, lane.len);
       let best = outs[0],
         bs = -9;
       for (const n of outs) {
         const [x0, z0] = pointAt(n, 0),
           [x1, z1] = pointAt(n, Math.min(n.len, 2.5)),
           l = Math.hypot(x1 - x0, z1 - z0) || 1,
-          sc = ((x1 - x0) * dir[0] + (z1 - z0) * dir[1]) / l;
+          sc = ((x1 - x0) * hx + (z1 - z0) * hz) / l;
         if (sc > bs) {
           bs = sc;
           best = n;
@@ -1351,53 +1352,283 @@ export default {
       }
       return best;
     }
-    // the trailer's way: it follows where the car's back has been
-    const trail = [];
+
+    /* ---------------- driving freely ----------------
+       (Oscar, 2026-12-05: "we can only stay on the road, the controls are counterintuitive, why not let us drive freely")
+       Her car goes where the stick points, or towards a finger held on the ground, or to where a tap was: anywhere the
+       ground is flat and free, on the roads and over the grass. It turns as a car does, a little even standing still, and
+       backs up by itself when she points away from a wall it stands against. It stops for houses, fences, trees, the others
+       and whoever walks, for a red light and a shut crossing while it drives along a road towards them (steering away
+       always works), and a shut barrier is solid. Only the garage visit, the way to it after a tap, and pulling in at the
+       kerb put it on a lane of the traffic; her next push takes it off again. */
+    const FREE = { kind: 'free', stops: [], len: 1e9 };
+    trailV.seg = FREE;
+    const VMAX = 3.0,
+      TL = 0.79; // (from the car's back to the trailer's middle)
+    const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+    let drawnA = Math.atan2(-me.hz, me.hx), // the way the car is drawn (it turns smoothly when a lane takes it over)
+      camH = [me.hx, me.hz], // the camera's sense of where she is heading (eased: a quick turn never swings the camera)
+      backT = 0,
+      stuckT = 0,
+      outT = 0,
+      outAt = null;
+    const detach = () => {
+      for (const n of Object.values(net.nodes)) n.busy.delete(me);
+      Object.assign(me, { frozen: true, seg: FREE, s: 0, going: false, lat: 0, latTo: 0, waiting: null });
+      route = null;
+    };
+    const attach = (lane, s, lat, latTo = 0) => {
+      Object.assign(me, { frozen: false, seg: lane, s, lat, latTo, going: false, v: Math.max(0, me.v), waiting: null });
+      me.next = chooseNext(lane);
+    };
+    // where on a lane a point is: how far along, and how far to its right (as `lat`)
+    const fit = (L, x, z) => {
+      let bs = 0,
+        bd = 1e9,
+        bx = 0,
+        bz = 0;
+      for (let i = 1; i < L.pts.length; i++) {
+        const [ax, az] = L.pts[i - 1],
+          [cx, cz] = L.pts[i],
+          ex = cx - ax,
+          ez = cz - az,
+          l2 = ex * ex + ez * ez || 1,
+          k = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l2)),
+          px = ax + ex * k,
+          pz = az + ez * k,
+          d = Math.hypot(px - x, pz - z);
+        if (d < bd) {
+          bd = d;
+          bs = L.cum[i - 1] + k * Math.sqrt(l2);
+          bx = px;
+          bz = pz;
+        }
+      }
+      const [, , hx, hz] = pointAt(L, bs);
+      return { lane: L, s: bs, d: bd, hx, hz, lat: (x - bx) * -hz + (z - bz) * hx };
+    };
+    // the lane of the road she is on that goes her way (the nearest one), or null
+    const laneHere = (need = 0.6) => {
+      const n = net.nearest(me.x, me.z);
+      if (!n || n.d > 1.4) return null;
+      let best = null;
+      for (const L of [n.lane, n.lane.rev]) {
+        if (!L) continue;
+        const f = fit(L, me.x, me.z),
+          dot = f.hx * me.hx + f.hz * me.hz;
+        if (dot > need && (!best || dot > best.dot)) best = { ...f, dot };
+      }
+      return best;
+    };
+    // what she stops for while she drives along a road: a red light, a shut crossing, geese on the zebra
+    const stopFor = f => {
+      me.waiting = null;
+      if (!f || Math.abs(f.lat) > 0.55) return 9;
+      let cap = 9;
+      const L = f.lane;
+      if (L.to.lit) {
+        const d = L.len - f.s - me.len / 2 + 0.25,
+          c = lightOf(L.to, L.axis);
+        if (d > -0.2 && d < 3.5 && (c === 'r' || (c === 'a' && d > (me.v * me.v) / 10 + 0.15))) {
+          cap = Math.sqrt(10 * Math.max(0, d));
+          me.waiting = 'light';
+        }
+      }
+      for (const st of L.stops || []) {
+        const d = st.s - f.s;
+        if (d > -0.05 && d < 4 && st.closed()) {
+          cap = Math.min(cap, Math.sqrt(10 * Math.max(0, d)));
+          me.waiting = 'train';
+        }
+      }
+      return cap;
+    };
+    // (how near a point is to a line: the rails, the bike path)
+    const lineD = (L, x, z) => {
+      let d = 1e9;
+      for (let i = 0; i < L.pts.length; i += 2) d = Math.min(d, Math.hypot(L.pts[i][0] - x, L.pts[i][1] - z));
+      return d;
+    };
+    // (a car left here would stop the train or the bikes for ever)
+    const inTheWay = () =>
+      [
+        [me.x, me.z],
+        [me.x + me.hx * 0.6, me.z + me.hz * 0.6],
+        [me.x - me.hx * 0.6, me.z - me.hz * 0.6],
+        [trailV.x, trailV.z]
+      ].some(([x, z]) => lineD(track, x, z) < 1.0 || lineD(bikeLoop, x, z) < 0.9 || net.nearest(x, z).d < 0.85);
+    // (sticks: from a back to a front)
+    const ptSeg = (px, pz, ax, az, bx, bz) => {
+      const ex = bx - ax,
+        ez = bz - az,
+        l2 = ex * ex + ez * ez || 1,
+        k = Math.max(0, Math.min(1, ((px - ax) * ex + (pz - az) * ez) / l2));
+      return Math.hypot(ax + ex * k - px, az + ez * k - pz);
+    };
+    const side = (ax, az, bx, bz, px, pz) => Math.sign((bx - ax) * (pz - az) - (bz - az) * (px - ax));
+    const segSeg = (a, b) => {
+      if (
+        side(a[0], a[1], a[2], a[3], b[0], b[1]) * side(a[0], a[1], a[2], a[3], b[2], b[3]) < 0 &&
+        side(b[0], b[1], b[2], b[3], a[0], a[1]) * side(b[0], b[1], b[2], b[3], a[2], a[3]) < 0
+      )
+        return 0;
+      return Math.min(
+        ptSeg(a[0], a[1], b[0], b[1], b[2], b[3]),
+        ptSeg(a[2], a[3], b[0], b[1], b[2], b[3]),
+        ptSeg(b[0], b[1], a[0], a[1], a[2], a[3]),
+        ptSeg(b[2], b[3], a[0], a[1], a[2], a[3])
+      );
+    };
+    const stick = o => [
+      o.x - o.hx * o.len * 0.5,
+      o.z - o.hz * o.len * 0.5,
+      o.x + o.hx * o.len * 0.5,
+      o.z + o.hz * o.len * 0.5
+    ];
+    // can the car stand here: flat ground, nothing solid, no shut barrier
+    const groundOk = (x, z) => {
+      const h = S.heightAt(ox + x, oz + z);
+      if (h === null || h === undefined || Math.abs(h - H) > 0.08 || !S.free(ox + x, oz + z, H)) return false;
+      for (const X of crossings)
+        if (X.open < 0.9 && Math.hypot(x - X.x, z - X.z) < 1.6 && lineD(track, x, z) < 0.55) return false;
+      return true;
+    };
+    const BODY = [
+        [0.64, 0.26],
+        [0.64, -0.26],
+        [-0.62, 0.26],
+        [-0.62, -0.26],
+        [0, 0.26],
+        [0, -0.26]
+      ],
+      TBODY = [
+        [0.5, 0.3],
+        [0.5, -0.3],
+        [-0.58, 0.3],
+        [-0.58, -0.3]
+      ];
+    // how much the car and its trailer would run into things standing at (x, z) heading `a`: points in something solid,
+    // and how far into the others' cars and whoever walks
+    const trailerFor = (x, z, hx, hz) => {
+      const bx = x - hx * 0.66,
+        bz = z - hz * 0.66,
+        dx = bx - trailV.x,
+        dz = bz - trailV.z,
+        l = Math.hypot(dx, dz) || 1;
+      return [bx - (dx / l) * TL, bz - (dz / l) * TL, dx / l, dz / l];
+    };
+    const clash = (x, z, a) => {
+      const hx = Math.cos(a),
+        hz = -Math.sin(a),
+        [tx, tz, thx, thz] = trailerFor(x, z, hx, hz);
+      let solid = 0,
+        pen = 0;
+      for (const [u, w] of BODY) if (!groundOk(x + hx * u - hz * w, z + hz * u + hx * w)) solid++;
+      for (const [u, w] of TBODY) if (!groundOk(tx + thx * u - thz * w, tz + thz * u + thx * w)) solid++;
+      const car = [x - hx * 0.62, z - hz * 0.62, x + hx * 0.62, z + hz * 0.62],
+        tr = [tx - thx * 0.55, tz - thz * 0.55, tx + thx * 0.5, tz + thz * 0.5];
+      for (const o of T.all) {
+        if (o === me || o === trailV || o.ghost) continue;
+        if (Math.abs(o.x - x) > 4 || Math.abs(o.z - z) > 4) continue;
+        const need = 0.3 + (o.wide || 0.5) * 0.6,
+          os = stick(o);
+        pen += Math.max(0, need - segSeg(car, os)) + Math.max(0, need - 0.04 - segSeg(tr, os));
+      }
+      for (const p of T.peds) {
+        const r = (p.r || 0.3) + 0.3;
+        pen += Math.max(0, r - ptSeg(p.x, p.z, ...car)) + Math.max(0, r - 0.05 - ptSeg(p.x, p.z, ...tr));
+      }
+      return { solid, pen };
+    };
+    // one step of driving: towards `dir` (a way in the world's measure, or null: let go)
+    const freeStep = (dt, dir) => {
+      const ha = Math.atan2(-me.hz, me.hx),
+        cap = stopFor(laneHere());
+      let tv = 0,
+        d = 0;
+      if (dir) {
+        d = wrap(Math.atan2(-dir[1], dir[0]) - ha);
+        // (pointing far behind her: round in a tight turn)
+        tv = Math.abs(d) < 2.3 ? VMAX * Math.max(0.33, Math.cos(d)) : 1.0;
+        tv = Math.min(tv, cap);
+      }
+      if (backT > 0) {
+        backT -= dt;
+        tv = -0.8;
+      }
+      me.v += Math.sign(tv - me.v) * Math.min(Math.abs(tv - me.v), (tv > me.v && me.v >= 0 ? 2.4 : 5) * dt);
+      const rate = Math.min(2.6, 1.0 + Math.abs(me.v) * 0.8),
+        turn = Math.sign(d) * Math.min(Math.abs(d), rate * dt),
+        ds = me.v * dt;
+      if (Math.abs(ds) < 1e-5 && Math.abs(turn) < 1e-5) return;
+      const now = clash(me.x, me.z, ha);
+      const tryPose = (a, s) => {
+        const x = me.x + Math.cos(a) * s,
+          z = me.z - Math.sin(a) * s,
+          c = clash(x, z, a);
+        // (a graze is let by: sliding past a stopped train, the trailer's corner came that near its engine)
+        return c.solid <= now.solid && (c.pen <= now.pen + 1e-4 || c.pen < 0.1) ? { x, z, a, s } : null;
+      };
+      // straight on as she steers; along a wall (a little more turned, either way); turning where it stands
+      const sd = Math.sign(d) || 1;
+      const p =
+        tryPose(ha + turn, ds) ||
+        (Math.abs(ds) > 1e-5 &&
+          (tryPose(ha + turn + sd * rate * dt, ds * 0.6) || tryPose(ha + turn - sd * rate * dt, ds * 0.6))) ||
+        (Math.abs(turn) > 1e-5 && tryPose(ha + turn, 0));
+      if (p) {
+        me.x = p.x;
+        me.z = p.z;
+        me.hx = Math.cos(p.a);
+        me.hz = -Math.sin(p.a);
+        if (p.s !== ds) me.v *= 0.6;
+        if (p.s === 0) me.v = 0;
+        stuckT = 0;
+        return;
+      }
+      // against something: stop (a bump if she was going), and if she points away from it, back up a little
+      if (Math.abs(me.v) > 0.8) {
+        sfx.tick();
+        bumps++;
+      }
+      me.v = 0;
+      if (backT > 0) backT = 0;
+      else if (dir && Math.abs(d) > 0.5 && (stuckT += dt) > 0.4) {
+        backT = 0.8;
+        stuckT = 0;
+      }
+    };
+
+    // the trailer: pulled along by its bar, it follows where the car's back has been and cuts the corners a little
     const resetTrail = () => {
-      trail.length = 0;
-      for (let k = 30; k >= 0; k--) trail.push([me.x - me.hx * k * 0.1, me.z - me.hz * k * 0.1]);
+      trailV.x = me.x - me.hx * (0.66 + TL);
+      trailV.z = me.z - me.hz * (0.66 + TL);
+      drawnA = Math.atan2(-me.hz, me.hx);
     };
     resetTrail();
     const placeTrailer = () => {
-      const last = trail[trail.length - 1];
-      if (Math.hypot(me.x - last[0], me.z - last[1]) > 0.05) {
-        trail.push([me.x, me.z]);
-        if (trail.length > 120) trail.shift();
-      }
-      // the hitch: 1.45 behind the car's middle along where it went; the trailer points from there to the car's back
-      let need = 1.45,
-        i = trail.length - 1,
-        px = me.x,
-        pz = me.z;
-      for (; i >= 0; i--) {
-        const d = Math.hypot(trail[i][0] - px, trail[i][1] - pz);
-        if (d >= need) {
-          const k = need / d;
-          px += (trail[i][0] - px) * k;
-          pz += (trail[i][1] - pz) * k;
-          need = 0;
-          break;
-        }
-        need -= d;
-        px = trail[i][0];
-        pz = trail[i][1];
-      }
-      const bx = me.x - me.hx * 0.66,
-        bz = me.z - me.hz * 0.66,
-        l = Math.hypot(bx - px, bz - pz) || 1;
-      trailV.x = px;
-      trailV.z = pz;
-      trailV.hx = (bx - px) / l;
-      trailV.hz = (bz - pz) / l;
+      const [tx, tz, thx, thz] = trailerFor(me.x, me.z, Math.cos(drawnA), -Math.sin(drawnA));
+      trailV.x = tx;
+      trailV.z = tz;
+      trailV.hx = thx;
+      trailV.hz = thz;
       trailV.lat = me.lat;
-      trailer.position.set(px, RY - 0.02, pz);
-      trailer.rotation.y = Math.atan2(-trailV.hz, trailV.hx);
+      trailer.position.set(tx, RY - 0.02, tz);
+      trailer.rotation.y = Math.atan2(-thz, thx);
     };
 
-    // getting in: she walks to the kerb side of her car, climbs in, her unicorn hops into the trailer
+    // getting in: she walks to the free side of her car, climbs in, her unicorn hops into the trailer
     let from = null,
       ufrom = null;
-    const kerbSpot = () => [me.x - me.hz * 0.85, me.z + me.hx * 0.85];
+    const walkable = ([x, z]) => {
+      const h = S.heightAt(ox + x, oz + z);
+      return h !== null && h !== undefined && S.free(ox + x, oz + z, h);
+    };
+    const kerbSpot = () => {
+      const r = [me.x - me.hz * 0.85, me.z + me.hx * 0.85],
+        l = [me.x + me.hz * 0.85, me.z - me.hx * 0.85];
+      return walkable(r) || !walkable(l) ? r : l;
+    };
     const getIn = () => {
       if (mode || S.playing()) return;
       const [kx, kz] = kerbSpot();
@@ -1432,13 +1663,39 @@ export default {
       }
     };
     const seatGirl = () => {
-      girl.x = ox + me.x - me.hx * 0.12;
-      girl.z = oz + me.z - me.hz * 0.12 + 0.02;
+      const hx = Math.cos(drawnA),
+        hz = -Math.sin(drawnA);
+      girl.x = ox + me.x - hx * 0.12;
+      girl.z = oz + me.z - hz * 0.12 + 0.02;
       girl.lift = 0.16;
       girl.poseName = 'sit';
       girl.view = 'side';
       girl.walking = false;
-      if (Math.abs(me.hx) > 0.25) girl.face = Math.sign(me.hx);
+      if (Math.abs(hx) > 0.25) girl.face = Math.sign(hx);
+    };
+    // out, off the road: where she stops is where the car stays, unless that is on the rails or by nothing she can hop to
+    const outFree = dt => {
+      const n = net.nearest(me.x, me.z);
+      if (n && n.d < 1.1) {
+        // on a road: along it to the kerb, as the others park
+        const f = laneHere(-2);
+        attach(f.lane, f.s, f.lat, f.lat);
+        return;
+      }
+      // (on the rails, on the bike path, or nowhere to hop to: on a little first; after a while out anyway)
+      outT += dt;
+      if (outT < 2.5 && (inTheWay() || !walkable(kerbSpot()))) {
+        freeStep(dt, [me.hx, me.hz]);
+        return;
+      }
+      freeStep(dt, null);
+      if (Math.abs(me.v) < 0.02) {
+        outT = 0;
+        mode = 'out';
+        t = 0;
+        outAt = kerbSpot();
+        from = [ox + me.x - me.hx * 0.12, oz + me.z - me.hz * 0.12];
+      }
     };
     const DRIVE = { span: 12.5, tall: 8.5, rise: 0.36, riseTall: 0.5, dof: 0.4, range: 4, fx: 1, fz: 1, lag: 1 },
       HIGH = { span: 12.5, tall: 8.5, rise: 0.72, riseTall: 0.85, dof: 0.4, range: 4, fx: 1, fz: 1, lag: 1 },
@@ -1449,7 +1706,8 @@ export default {
       rate: 1,
       steer: true,
       at: () => [ox + me.x, oz + me.z],
-      // a tap near her is hers (out); on her car or trailer the horn; on the ground: drive there by the roads
+      // a tap near her is hers (out); on her car or trailer the horn; on the pump or the wash: there; on the ground: drive
+      // there (the game steers her towards it, as it steers the boat)
       touch(d, cx, cy) {
         if (d < 34 || mode !== 'drive') return false;
         const [sx, sy] = S.onScreen(ox + me.x, 0.4, oz + me.z) || [-999, -999],
@@ -1465,12 +1723,8 @@ export default {
           goGarage();
           return true;
         }
-        const p = S.groundAt(cx, cy);
-        if (!p) return true;
-        const n = net.nearest(p[0] - ox, p[1] - oz);
-        if (!n || n.d > 4) return true;
-        goTo(n.lane, n.s);
-        return true;
+        aim = null;
+        return false;
       },
       step(dt, inp) {
         t += dt;
@@ -1496,47 +1750,100 @@ export default {
             mode = 'drive';
             t = 0;
             wantOut = false;
-            me.latTo = 0;
+            aim = null;
+            if (!me.frozen) detach();
             sfx.beep();
           }
           follow(dt);
           return;
         }
         if (mode === 'drive' || mode === 'park') {
-          if (inp.act && mode === 'drive' && !gmode) wantOut = true;
-          push = inp.move && !wantOut && !gmode ? inp.move : null;
-          if (push) {
-            route = null;
-            gwant = false;
+          if (inp.act && mode === 'drive' && !gmode && !wantOut) {
+            wantOut = true;
+            outT = 0;
           }
-          // the garage: a push to the right as she passes its lay-by, or on her way there after a tap on it
-          const byGarage = me.seg === GL && me.s > PUMP_S - 4.4 && me.s < PUMP_S - 1.2 && mode === 'drive' && !gmode;
-          if (byGarage && (gwant || (push && me.s < PUMP_S - 2.2 && push[0] * -me.hz + push[1] * me.hx > 0.55)))
-            startGarage();
-          // turning round: she pushes back the way she came
-          if (!gmode && push && me.seg.kind === 'lane' && me.v < 0.4 && push[0] * me.hx + push[1] * me.hz < -0.6)
-            T.uturn(me);
-          if (me.seg.kind === 'lane' && !me.going) me.next = chooseNext(me.seg);
+          const stick = inp.move || tpush;
+          push = stick && !wantOut && !gmode ? stick : null;
+          if (push) {
+            aim = null;
+            gwant = false;
+            // (her own push takes the car off a lane the way to the garage had put it on)
+            if (!me.frozen && mode === 'drive') detach();
+          }
+          if (me.frozen) {
+            // driving freely
+            if (wantOut && mode === 'drive') outFree(dt);
+            else {
+              let dir = push;
+              if (!dir && gwant) {
+                // (after a tap on the garage, off the road: to the nearest road first, then along the roads)
+                const n = net.nearest(me.x, me.z);
+                if (n && n.d < 0.7) {
+                  const f = laneHere(-2);
+                  attach(f.lane, f.s, f.lat, 0);
+                  goTo(GL, PUMP_S - 3.4);
+                  gwant = true;
+                } else if (n) {
+                  const [px, pz] = pointAt(n.lane, n.s);
+                  dir = [px - me.x, pz - me.z];
+                }
+              }
+              if (!dir && aim) {
+                const dx = aim[0] - me.x,
+                  dz = aim[1] - me.z,
+                  l = Math.hypot(dx, dz);
+                if (l < 1.0) aim = null;
+                else dir = [dx / l, dz / l];
+              }
+              if (me.frozen) freeStep(dt, dir);
+              // the garage: she drives onto its lay-by, going west along the south road
+              if (me.frozen && mode === 'drive' && !gmode) {
+                const g = fit(GL, me.x, me.z);
+                if (
+                  g.s > PUMP_S - 4.6 &&
+                  g.s < PUMP_S - 0.9 &&
+                  g.lat > 0.9 &&
+                  g.lat < 2.4 &&
+                  g.hx * me.hx + g.hz * me.hz > 0.7 &&
+                  me.v > 0.1
+                ) {
+                  attach(GL, g.s, g.lat, LAY);
+                  startGarage();
+                }
+              }
+            }
+          }
+          if (!me.frozen) {
+            // on a lane: on the way to the garage, at the garage, pulling in at the kerb
+            const byGarage = me.seg === GL && me.s > PUMP_S - 4.4 && me.s < PUMP_S - 1.2 && mode === 'drive' && !gmode;
+            if (byGarage && gwant) startGarage();
+            if (me.seg.kind === 'lane' && !me.going) me.next = chooseNext(me.seg);
+          }
           T.step(dt);
           for (const w of mine.wheels) w.rotation.z -= (me.v * dt) / 0.15;
           const atPump = gmode ? garageStep(dt) : false;
-          // out: once on a plain stretch of road, she pulls in at the kerb, stops, and hops out
           if (wantOut) gwant = false;
-          if (wantOut && mode === 'drive' && !gmode && me.seg.kind === 'lane' && !nearStop()) {
-            mode = 'park';
-            me.latTo = 0.75;
-          }
-          if (mode === 'park' && me.v < 0.02 && Math.abs(me.lat - 0.75) < 0.02) {
-            mode = 'out';
-            t = 0;
-            from = [ox + me.x - me.hx * 0.12, oz + me.z - me.hz * 0.12];
+          if (!me.frozen) {
+            // out: once on a plain stretch of road, she pulls in at the kerb, stops, and hops out
+            if (wantOut && mode === 'drive' && !gmode && me.seg.kind === 'lane' && !nearStop()) {
+              mode = 'park';
+              me.latTo = 0.75;
+            }
+            if (mode === 'park' && me.v < 0.02 && Math.abs(me.lat - 0.75) < 0.02) {
+              mode = 'out';
+              t = 0;
+              outAt = kerbSpot();
+              from = [ox + me.x - me.hx * 0.12, oz + me.z - me.hz * 0.12];
+            }
+            // (the lane's work done: free again)
+            if (mode === 'drive' && !gmode && !route && !wantOut && !gwant) detach();
           }
           seat(!atPump);
           follow(dt);
           return;
         }
         if (mode === 'out') {
-          const [kx, kz] = kerbSpot(),
+          const [kx, kz] = outAt,
             k = Math.min(1, t / 0.55);
           girl.x = from[0] + (ox + kx - from[0]) * k;
           girl.z = from[1] + (oz + kz - from[1]) * k;
@@ -1552,6 +1859,7 @@ export default {
           }
           if (t > 0.85) {
             mode = null;
+            me.v = 0;
             girl.lift = 0;
             girl.poseName = null;
             uni.lift = 0;
@@ -1564,8 +1872,8 @@ export default {
     };
     // (not where the road must stay clear: the junctions' squares, before a crossing, on the zebra)
     const nearStop = () => me.seg.stops.some(st => st.s - me.s < 2.6 && st.s - me.s > -4.4);
+    // the way to the garage along the roads, from the lane she is on
     const goTo = (lane, s) => {
-      // (a new way: no longer on her way to the garage, unless this is that way: goGarage sets it again)
       gwant = false;
       let from = me.seg,
         s0 = me.s;
@@ -1607,7 +1915,15 @@ export default {
       fz: 1,
       lag: 1
     };
-    const follow = () => {
+    const follow = (dt = 0) => {
+      // (the car drawn turning smoothly to where the lane points, when a lane takes it over)
+      const da = wrap(Math.atan2(-me.hz, me.hx) - drawnA);
+      drawnA = me.frozen ? Math.atan2(-me.hz, me.hx) : drawnA + Math.sign(da) * Math.min(Math.abs(da), dt * 3);
+      const k = Math.min(1, dt * 1.2);
+      camH = [
+        camH[0] + (me.hx * Math.sign(me.v || 1) - camH[0]) * k,
+        camH[1] + (me.hz * Math.sign(me.v || 1) - camH[1]) * k
+      ];
       if (gmode && gmode !== 'in' && gmode !== 'pull') {
         toy.look = [ox + me.x - me.hx * 0.75 - me.hz * 0.5, oz + me.z - me.hz * 0.75 + me.hx * 0.5];
         toy.shot = GSHOT;
@@ -1621,16 +1937,16 @@ export default {
         toy.rate = 0.5;
       } else {
         const behind = me.x > BEHIND[0] && me.x < BEHIND[2] && me.z > BEHIND[1] && me.z < BEHIND[3];
-        toy.look = [ox + me.x + me.hx * 1.6, oz + me.z + me.hz * 1.0];
+        toy.look = [ox + me.x + camH[0] * 1.6, oz + me.z + camH[1] * 1.0];
         toy.shot = behind ? HIGH : DRIVE;
         toy.rate = 0.9;
       }
     };
 
     /* ---------------- the garage: a lay-by on the south road, a pump at its east end, a car wash at its west end ----------------
-       Driving west along the south road: a push to the right as she passes, or a tap on the pump or the wash from
-       anywhere. Her car slides sideways onto the lay-by (the kerb's own move, deeper: at that depth the others pass her by
-       and she them), so it never leaves its lane. At the pump she hops out and fills it up; at the wash a frame rolls over
+       Driving west along the south road she steers onto the lay-by, or a tap on the pump or the wash from anywhere takes
+       her there by the roads. On the lay-by her car is put on the road's lane, slid sideways (the kerb's own move, deeper:
+       at that depth the others pass her by and she them), and the visit drives it. At the pump she hops out and fills it up; at the wash a frame rolls over
        car and trailer and back, foam, water, dryer; then it waits for a gap and pulls out onto the road again. */
     const GL = laneOf('B', 'F'),
       LAY = 1.6;
@@ -2196,6 +2512,18 @@ export default {
     };
     const goGarage = () => {
       if (gmode) return;
+      S.unsteer();
+      aim = null;
+      if (me.frozen) {
+        // (on a road: onto its lane and along the roads; off the road: to the nearest road first, see the car's step)
+        const n = net.nearest(me.x, me.z);
+        if (!n || n.d > 1.1) {
+          gwant = true;
+          return;
+        }
+        const f = laneHere(-2);
+        attach(f.lane, f.s, f.lat, 0);
+      }
       if (me.seg === GL && me.s > PUMP_S - 4.4 && me.s < PUMP_S - 1.2) return startGarage();
       goTo(GL, PUMP_S - 3.4);
       gwant = true;
@@ -2907,7 +3235,7 @@ export default {
         trailSolid.move(trailV.x, trailV.z, mode ? 0 : 0.55);
         // her car and trailer
         mine.g.position.set(me.x, RY - 0.03, me.z);
-        mine.g.rotation.y = Math.atan2(-me.hz, me.hx);
+        mine.g.rotation.y = drawnA;
         placeTrailer();
         garageFrame(dt);
       },
@@ -2925,6 +3253,11 @@ export default {
             lat: me.lat,
             waiting: me.waiting,
             route: !!route,
+            free: !!me.frozen,
+            sx: me.x,
+            sz: me.z,
+            bumps,
+            aim,
             honks,
             push,
             h: [me.hx, me.hz],
@@ -2946,17 +3279,42 @@ export default {
           }),
           // (for the tests: push as the stick would, or let go)
           push: m => {
-            push = m;
+            tpush = m;
+          },
+          // (drive by itself towards a place, in the set's measure: as a tap on the ground there)
+          to: (x, z) => {
+            aim = [x, z];
+          },
+          // (the car, driving, put somewhere by hand: at x, z heading `a` (0 east, π/2 north))
+          put: (x, z, a) => {
+            if (mode !== 'drive' || gmode) return;
+            detach();
+            Object.assign(me, { x, z, hx: Math.cos(a), hz: -Math.sin(a), v: 0 });
+            resetTrail();
+            S.unsteer();
+            aim = null;
+            tpush = null;
           },
           out: () => {
-            if (mode === 'drive') wantOut = true;
+            if (mode === 'drive' && !wantOut) {
+              wantOut = true;
+              outT = 0;
+            }
           },
           // (a tap on the road far east, by B; on the north road; back by the landing)
-          east: () => (n => goTo(n.lane, n.s))(net.nearest(15.5, 2.0)),
+          east: () => {
+            aim = [15.5, 2.0];
+          },
           // (on the south road's eastbound lane, just east of the garage)
-          south: () => (n => goTo(n.lane, n.s))(net.nearest(14.6, 10.7)),
-          north: () => (n => goTo(n.lane, n.s))(net.nearest(-8, -9.4)),
-          home: () => (n => goTo(n.lane, n.s))(net.nearest(-6, 10.8)),
+          south: () => {
+            aim = [14.6, 10.7];
+          },
+          north: () => {
+            aim = [-8, -9.4];
+          },
+          home: () => {
+            aim = [-6, 10.8];
+          },
           // (as a tap on the pump while she drives)
           garage: () => {
             if (mode === 'drive') goGarage();
@@ -2965,7 +3323,7 @@ export default {
           back: () => {
             if (mode !== null) return;
             for (const n of Object.values(net.nodes)) n.busy.delete(me);
-            Object.assign(me, { seg: startLane, s: startS, v: 0, going: false, lat: 0.75, latTo: 0.75 });
+            Object.assign(me, { frozen: false, seg: startLane, s: startS, v: 0, going: false, lat: 0.75, latTo: 0.75 });
             me.next = chooseNext(startLane);
             const [x, z, hx, hz] = pointAt(startLane, startS);
             Object.assign(me, { hx, hz, x: x - hz * 0.75, z: z + hx * 0.75 });

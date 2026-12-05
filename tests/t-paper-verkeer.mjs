@@ -1,5 +1,5 @@
-// The traffic island (Oscar, 2026-12-05): drive her car round, wait at the lights and the train, ride the boards.
-//   SERVE=8828 PORT=9428 node cdp.mjs tests/t-paper-verkeer.mjs      ONLY=look|drive|board|wait
+// The traffic island (Oscar, 2026-12-05): drive her car round freely, wait at the lights and the train, ride the boards.
+//   SERVE=8828 PORT=9428 node cdp.mjs tests/t-paper-verkeer.mjs      ONLY=look|drive|wall|light|rails|tap|lay|garage|gtap|gfoot|ride|wait|board|soak
 export default async function (t) {
   const port = process.env.SERVE || 8765,
     only = process.env.ONLY || '',
@@ -27,68 +27,174 @@ export default async function (t) {
       await t.shot(`tmp-shots/verkeer-place-${k}.png`);
     }
   }
-  if (!only || only === 'drive') {
-    await t.ev(`__p.placeAt(${P.start.join(',')})`);
-    await t.sleep(1200);
-    await t.ev(`__p.tap('auto')`);
-    ok(await until(`__p.toy('auto').mode === 'drive'`, 12), 'a tap on her car: she gets in and drives');
-    await t.shot('tmp-shots/verkeer-drive-01-in.png');
-    // a tap on the far east of the main street: the car drives there by the roads
-    await t.ev(`__p.toyDo('auto', 'east')`);
-    for (let i = 0; i < 14; i++) {
-      await t.sleep(2000);
-      const s = await t.ev(`__p.toy('auto')`);
-      console.log('     ', s.seg, s.from, '->', s.to, 'v', s.v.toFixed(2), 'waiting', s.waiting, 'route', s.route);
-      if (i % 3 === 1) await t.shot(`tmp-shots/verkeer-drive-${String(i).padStart(2, '0')}.png`);
-      if (!s.route && s.v < 0.05 && i > 2) break;
-    }
-    const s = await t.ev(`__p.toy('auto')`);
-    ok(Math.hypot(s.x - (P.oost[0] - 5.3), s.z - P.oost[1] - 0.5) < 3, 'got there: ' + s.x.toFixed(1) + ', ' + s.z.toFixed(1));
-    // out
-    await t.ev(`__p.toyDo('auto', 'out')`);
-    ok(await until(`!__p.toy('auto').playing`, 10), 'a tap on her: she parks and gets out (' + JSON.stringify(await t.ev(`__p.toy('auto').mode`)) + ')');
-    await t.shot('tmp-shots/verkeer-drive-out.png');
-  }
   const key = async (k, code, down) =>
     t.send('Input.dispatchKeyEvent', { type: down ? 'keyDown' : 'keyUp', key: k, code: k, windowsVirtualKeyCode: code });
+  const hold = async (k, code, ms) => {
+    await key(k, code, true);
+    await t.sleep(ms);
+    await key(k, code, false);
+  };
+  const A = () => t.ev(`__p.toy('auto')`);
   // every part starts with her car parked at its spot by the landing (an earlier part may have left it anywhere)
   const fresh = async () => {
     await t.ev(`__p.placeAt(${P.start.join(',')})`);
     await t.ev(`__p.toyDo('auto', 'back')`);
   };
+  const inCar = async what => {
+    if ((await t.ev(`__p.toy('auto').mode`)) === null) await t.ev(`__p.tap('auto')`);
+    ok(await until(`__p.toy('auto').mode === 'drive'`, 14), 'in her car (' + what + ')');
+  };
+  // (her car, driving, put somewhere by hand: x, z in the world's measure, heading a)
+  const put = async (x, z, a) => {
+    await t.ev(`__p.watch('excuse', 2.5)`);
+    await t.ev(`__p.toyDo('auto', 'put', ${x}, ${z}, ${a})`);
+    await t.sleep(1500);
+  };
+  const outOf = async () => {
+    await t.ev(`__p.toyDo('auto', 'out')`);
+    return until(`__p.toy('auto').mode === null`, 14);
+  };
+  if (!only || only === 'drive') {
+    // the stick drives her car where it points: east along the south road, north over the grass, east again
+    await fresh();
+    await t.sleep(1200);
+    await inCar('drive');
+    await t.shot('tmp-shots/verkeer-drive-01-in.png');
+    let a0 = await A();
+    await hold('ArrowRight', 39, 1800);
+    let a = await A();
+    ok(a.free && a.x > a0.x + 2.5, 'right: east, freely (' + a0.x.toFixed(1) + ' -> ' + a.x.toFixed(1) + ')');
+    await t.shot('tmp-shots/verkeer-drive-02-east.png');
+    a0 = a;
+    await key('ArrowUp', 38, true);
+    for (let i = 0; i < 4; i++) {
+      await t.sleep(700);
+      await t.shot(`tmp-shots/verkeer-drive-03-north${i}.png`);
+    }
+    await key('ArrowUp', 38, false);
+    a = await A();
+    ok(a.z < a0.z - 3, 'up: north over the grass (' + a0.z.toFixed(1) + ' -> ' + a.z.toFixed(1) + ', bumps ' + a.bumps + ')');
+    await t.sleep(1200);
+    await t.shot('tmp-shots/verkeer-drive-04-stop.png');
+    ok(await outOf(), 'out off the road: ' + JSON.stringify((await A()).mode));
+    await t.sleep(800);
+    await t.shot('tmp-shots/verkeer-drive-05-out.png');
+    // and in again from there
+    await inCar('again, off the road');
+  }
+  if (!only || only === 'wall') {
+    // nose first against the houses: it stops; pointing east it backs up and turns away by itself
+    await fresh();
+    await t.sleep(1000);
+    await inCar('wall');
+    await put(-9, 0.6, Math.PI / 2);
+    await key('ArrowUp', 38, true);
+    await t.sleep(2500);
+    let a = await A();
+    await t.shot('tmp-shots/verkeer-wall-1.png');
+    await key('ArrowUp', 38, false);
+    ok(a.sz > -2.4, 'stopped before the houses: z ' + a.sz.toFixed(2) + ', bumps ' + a.bumps);
+    const x1 = a.sx;
+    await key('ArrowRight', 39, true);
+    await t.sleep(3000);
+    await key('ArrowRight', 39, false);
+    a = await A();
+    ok(a.sx > x1 + 1.5, 'pointing east: away from the wall (' + x1.toFixed(1) + ' -> ' + a.sx.toFixed(1) + ')');
+    await t.shot('tmp-shots/verkeer-wall-2.png');
+  }
+  if (!only || only === 'light') {
+    // along the main street towards the lights: she stops at red, and goes on green
+    await fresh();
+    await t.sleep(1000);
+    await inCar('light');
+    const a0 = await A();
+    await until(`__p.toy('lichten').ew === 'g'`, 30);
+    await until(`__p.toy('lichten').ew !== 'g'`, 30);
+    await put(-6.5, 1.95, 0);
+    await key('ArrowRight', 39, true);
+    let waited = false;
+    for (let i = 0; i < 40; i++) {
+      await t.sleep(500);
+      const a = await A();
+      if (a.waiting === 'light' && a.v < 0.1) {
+        if (!waited) await t.shot('tmp-shots/verkeer-light-wait.png');
+        waited = true;
+      }
+      if (a.sx > 2.5) break;
+    }
+    await key('ArrowRight', 39, false);
+    const a = await A();
+    ok(waited, 'waited at the red light');
+    ok(a.sx > 2.5, 'and on over the junction at green: x ' + a.sx.toFixed(1));
+    await t.shot('tmp-shots/verkeer-light-on.png');
+  }
+  if (!only || only === 'rails') {
+    // on the rails off the road: the train stops for her; on she drives, on it goes
+    await fresh();
+    await t.sleep(1000);
+    await inCar('rails');
+    await put(9, 6.6, Math.PI / 2);
+    let a = await A();
+    console.log('      on the rails at', a.sx.toFixed(1), a.sz.toFixed(1));
+    let near = 1e9;
+    for (let i = 0; i < 60; i++) {
+      await t.sleep(500);
+      const tr = await t.ev(`__p.toy('trein')`);
+      near = Math.min(near, Math.hypot(tr.x - a.x, tr.z - a.z));
+      if (near < 2.6 && tr.v < 0.05) break;
+    }
+    await t.shot('tmp-shots/verkeer-rails-stop.png');
+    ok(near > 1.0 && near < 2.8, 'the train stopped for her: ' + near.toFixed(2) + ' away');
+    await hold('ArrowUp', 38, 2200);
+    await t.sleep(3000);
+    a = await A();
+    console.log('      off the rails at', a.sx.toFixed(1), a.sz.toFixed(1));
+    const tr = await t.ev(`__p.toy('trein')`);
+    ok(tr.v > 0.3, 'and on it goes when she is off the rails (' + tr.v.toFixed(2) + ')');
+    await t.shot('tmp-shots/verkeer-rails-on.png');
+  }
   if (!only || only === 'tap') {
-    // with real taps on the screen, at his phone's size: on the car, on a road, on her
+    // with real taps on the screen, at his phone's size: on the car, on a spot of grass, on her
     await fresh();
     await t.sleep(1500);
-    let a = await t.ev(`__p.toy('auto')`);
+    let a = await A();
     await t.click(a.scr[0], a.scr[1]);
     ok(await until(`__p.toy('auto').mode === 'drive'`, 12), 'a real tap on her car: in she gets');
     await t.sleep(800);
-    a = await t.ev(`__p.toy('auto')`);
-    await t.click(a.road[0], a.road[1]);
-    await t.sleep(600);
-    ok((await t.ev(`__p.toy('auto')`)).route, 'a real tap on the main street: a way there');
-    for (let i = 0; i < 12 && (await t.ev(`__p.toy('auto').route`)); i++) await t.sleep(1500);
-    a = await t.ev(`__p.toy('auto')`);
-    ok(Math.hypot(a.x - (P.straat[0]), a.z - (P.straat[1] - 1.6)) < 4, 'drove there: ' + a.x.toFixed(1) + ', ' + a.z.toFixed(1));
+    a = await A();
+    const gx = a.scr[0] + 220, gy = a.scr[1] - 60;
+    await t.click(gx, gy);
+    let moved = 0;
+    for (let i = 0; i < 12; i++) {
+      await t.sleep(500);
+      const b = await A();
+      moved = Math.max(moved, Math.hypot(b.x - a.x, b.z - a.z));
+    }
+    a = await A();
+    ok(moved > 3, 'a real tap on the ground: she drives there (' + moved.toFixed(1) + ' moved' + ')');
     await t.shot('tmp-shots/verkeer-tap-there.png');
-    a = await t.ev(`__p.toy('auto')`);
+    await t.sleep(1500);
+    a = await A();
     await t.click(a.scr[0], a.scr[1] - 18);
     ok(await until(`__p.toy('auto').mode === null`, 10), 'a real tap on her: out (' + (await t.ev(`__p.toy('auto').mode`)) + ')');
   }
-  if (!only || only === 'north') {
+  if (!only || only === 'lay') {
+    // driving west along the south road, she steers onto the lay-by: the garage takes over
     await fresh();
-    await t.sleep(1200);
-    if ((await t.ev(`__p.toy('auto').mode`)) === null) await t.ev(`__p.tap('auto')`);
-    ok(await until(`__p.toy('auto').mode === 'drive'`, 14), 'in for the north road');
-    await t.ev(`__p.toyDo('auto', 'north')`);
-    for (let i = 0; i < 16 && (await t.ev(`__p.toy('auto').route`)); i++) {
-      await t.sleep(1500);
-      if (i % 4 === 3) await t.shot(`tmp-shots/verkeer-north-${i}.png`);
-    }
-    await t.shot('tmp-shots/verkeer-north-there.png');
-    await t.ev(`__p.toyDo('auto', 'out')`);
-    await until(`__p.toy('auto').mode === null`, 10);
+    await t.sleep(1000);
+    await inCar('lay-by');
+    await put(15.5, 9.55, Math.PI);
+    await t.ev(`__p.toyDo('auto', 'push', [-1, 0])`);
+    await t.sleep(900);
+    await t.ev(`__p.toyDo('auto', 'push', [-0.8, -0.6])`);
+    const into = await until(`!!__p.toy('auto').gmode`, 6);
+    await t.ev(`__p.toyDo('auto', 'push', null)`);
+    ok(into, 'onto the lay-by: the garage (' + JSON.stringify(await t.ev(`__p.toy('auto').gmode`)) + ')');
+    ok(await until(`__p.toy('auto').gmode === 'pump'`, 20), 'at the pump');
+    await t.shot('tmp-shots/verkeer-lay-pump.png');
+    ok(await until(`__p.toy('auto').gmode === null`, 60), 'out again');
+    await t.sleep(1000);
+    ok((await A()).free, 'free again after the garage');
   }
   if (!only || only === 'garage') {
     // a tap on the garage from her car: there by the roads, onto the lay-by, the pump, the wash, out onto the road again
@@ -128,7 +234,8 @@ export default async function (t) {
     await t.ev(`__p.tap('auto')`);
     ok(await until(`__p.toy('auto').mode === 'drive'`, 14), 'in, for real taps on the garage');
     await t.ev(`__p.toyDo('auto', 'south')`);
-    await until(`!__p.toy('auto').route`, 60);
+    await t.sleep(500);
+    await until(`!__p.toy('auto').aim`, 60);
     await t.sleep(1500);
     let a = await t.ev(`__p.toy('auto')`);
     await t.shot('tmp-shots/verkeer-gtap-0.png');
@@ -140,18 +247,6 @@ export default async function (t) {
     await t.sleep(1000);
     a = await t.ev(`__p.toy('auto')`);
     await t.shot('tmp-shots/verkeer-gtap-1.png');
-    ok(seen(a.layRoad), 'the road beside the wash on the screen: ' + JSON.stringify(a.layRoad));
-    if (a.layRoad) await t.click(a.layRoad[0], a.layRoad[1]);
-    await t.sleep(600);
-    a = await t.ev(`__p.toy('auto')`);
-    ok(a.route && !a.gwant && !a.gmode, 'a real tap on the road beside it: a way there, not the garage (' + [a.route, a.gwant, a.gmode] + ')');
-    let into = false;
-    for (let i = 0; i < 60 && (await t.ev(`__p.toy('auto').route`)); i++) {
-      await t.sleep(500);
-      if (await t.ev(`__p.toy('auto').gmode`)) into = true;
-    }
-    ok(!into, 'drove there without turning in');
-    await t.shot('tmp-shots/verkeer-gtap-2.png');
     await t.ev(`__p.toyDo('auto', 'out')`);
     await until(`__p.toy('auto').mode === null`, 12);
   }
@@ -189,37 +284,6 @@ export default async function (t) {
     ok(!r.sis, 'her sister off too (' + r.sis + ')');
     await t.sleep(800);
     await t.shot('tmp-shots/verkeer-ride-off.png');
-  }
-  if (!only || only === 'stick') {
-    await fresh();
-    await t.sleep(1200);
-    if ((await t.ev(`__p.toy('auto').mode`)) === null) await t.ev(`__p.tap('auto')`);
-    ok(await until(`__p.toy('auto').mode === 'drive'`, 14), 'in again');
-    await key('ArrowUp', 38, true);
-    let sawNorth = false;
-    for (let i = 0; i < 16; i++) {
-      await t.sleep(500);
-      const a = await t.ev(`__p.toy('auto')`);
-      if (a.to === 'C' || a.to === 'D') sawNorth = true;
-    }
-    await key('ArrowUp', 38, false);
-    ok(sawNorth, 'holding up: at the junction she turns north (' + JSON.stringify(await t.ev(`__p.toy('auto').to`)) + ')');
-    await t.shot('tmp-shots/verkeer-stick-up.png');
-    await t.sleep(1500);
-    // (the down arrow is 'off the toy' in this game, as on the boat: turning round is the stick's, or a tap behind her)
-    const before = await t.ev(`__p.toy('auto')`);
-    await t.ev(`__p.toyDo('auto', 'home')`);
-    await t.sleep(100);
-    let turned = false;
-    for (let i = 0; i < 20 && !turned; i++) {
-      await t.sleep(300);
-      const a = await t.ev(`__p.toy('auto')`);
-      if (a.seg === 'turn' || (a.seg === 'lane' && a.to !== before.to)) turned = true;
-    }
-    ok(turned, 'a tap on the road behind her: she turns round (' + before.to + ')');
-    await t.shot('tmp-shots/verkeer-stick-back.png');
-    await t.ev(`__p.toyDo('auto', 'out')`);
-    await until(`__p.toy('auto').mode === null`, 10);
   }
   if (only === 'soak') {
     // three minutes of traffic with her on the lawn in the north-west: nobody ever stuck for good

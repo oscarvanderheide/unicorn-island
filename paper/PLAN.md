@@ -1322,11 +1322,15 @@ his words is Claude's own.
   middle has lights (a tap on a pole's yellow button turns them sooner); the other four junctions are give-way, one at a
   time, and nobody goes in unless the way out is free.
 - **Her car:** pink, with a lilac trailer for her unicorn, parked by the landing. A tap and she climbs in, the unicorn
-  hops into the trailer. The stick or the arrows drive: it keeps its lane and turns at a junction the way she pushes,
-  a tap on the road behind her turns it round (the down arrow is 'off the toy' here as everywhere). A tap on a road
-  drives there by the roads. It stops by itself at a red light, behind a car,
-  before a closed level crossing; the camera comes closer and lower while she waits. A tap on the car: its horn (drivers
-  near by wave). A tap on her: she pulls in at the kerb (never on the rails) and hops out.
+  hops into the trailer. It drives freely (Oscar, the same day: "why not let us drive freely"; it kept its lane at
+  first): where the stick points, towards a finger held on the ground, to where a tap was, over the roads and the grass,
+  as the boat steers. It turns as a car does, a little even standing still, and backs up by itself when she points away
+  from a wall. Houses, fences, trees, the others and whoever walks stop it; along a road it stops by itself for a red
+  light, a shut crossing and the geese (steering away always works), a shut barrier is solid, and everybody brakes for
+  it, the train too. The camera comes closer and lower while she waits. A tap on the car: its horn (drivers near by
+  wave). A tap on her: on a road she pulls in at the kerb, elsewhere she stops (never on the rails, the bike path or a
+  road) and hops out. Her car is a lane's only for the way to the garage after a tap on it, the visit itself and
+  pulling in at the kerb; her next push frees it.
 - **The others:** a fox (red car), a pig (mint car), a mouse (a little mustard car), a bear (a yellow truck of potted
   flowers); a rabbit on her bicycle and a hedgehog on a kick scooter on the bike path. A tap: a horn and a wave, or the
   bell. Figures on `verkeer.html`.
@@ -1341,18 +1345,18 @@ his words is Claude's own.
 - **Behind the houses:** the gables are tall, so the strip right behind them is the houses' own back gardens (a low
   white picket fence, washing on the line in two), and on the north road behind them the camera stands higher and looks
   over the roofs (the shot `achter`, and the car's own high shot there).
-- Test: `tests/t-paper-verkeer.mjs` (`ONLY=look|drive|tap|north|stick|wait|board|soak`; soak: three minutes of traffic,
+- Test: `tests/t-paper-verkeer.mjs` (`ONLY=look|drive|wall|light|rails|tap|lay|garage|gtap|gfoot|ride|wait|board|soak`; soak: three minutes of traffic,
   nobody stuck for good).
 - **The garage** (Oscar: "well why dont you build those things"; Claude's pitch): a lay-by on the south road's westbound
   lane under the train's oval, a red pump at its east end and a car wash at its west end. Driving west along the south
-  road a push to the right as she passes, or a tap on the pump or the wash from anywhere, and her car slides onto the
-  lay-by (the kerb's own sideways move, deeper: it never leaves its lane, the others pass it by). At the pump she hops
+  road she steers onto the lay-by, or a tap on the pump or the wash from anywhere takes her there, and her car slides onto
+  the lay-by (the kerb's own sideways move, deeper: it never leaves its lane, the others pass it by). At the pump she hops
   out, holds the nozzle in the filler cap on the car's back deck, glug glug, the dial's needle once round, ding, and in
   again. At the wash a blue frame on rails rolls over car and trailer three times: foam (bubbles pile up on the car, on
   her head, on the unicorn), water, the dryer blowing them off; the car twinkles, waits for a gap and pulls out. While the
   frame waits, its two standing brushes hang folded up under the beam (behind them she was hidden). On foot: a tap on the
-  pump dings, on the wash its brushes spin. Test parts `ONLY=garage` (by the test's hook), `gtap` (real taps on the pump
-  and on the road beside the wash: only the first turns in), `gfoot` (on foot right by the pump and the wash).
+  pump dings, on the wash its brushes spin. Test parts `ONLY=garage` (by the test's hook), `lay` (steering onto the lay-by),
+  `gtap` (a real tap on the pump), `gfoot` (on foot right by the pump and the wash).
 - **Riding the train** (Claude's pitch): a little open red coach right behind the engine, a bench at each end; the
   train now stops with the coach at the platform. A tap on the train: she goes to the platform and waits; when it stands
   there she climbs onto the front bench and her unicorn onto the back one, it waits a moment and goes. Round the town,
