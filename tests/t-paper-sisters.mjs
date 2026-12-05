@@ -57,7 +57,7 @@ export default async function (t) {
     const st = await t.ev(TS); ok(st.sister.bounces >= 8, 'she keeps bouncing with her: ' + JSON.stringify(st));
     ok(st.sister.thrown + st.sister.threw >= 1, 'now and then one lands while the other is down in the mat, and throws her up');
     ok(st.sister.flips >= 1 || st.flips >= 1, 'high up: somersaults');
-    await t.ev(`(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 's' })); dispatchEvent(new KeyboardEvent('keyup', { key: 's' })); })()`);
+    await t.ev(`(() => { dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' })); })()`);
     ok(await until(`!${TS}.mode`, 8), 'a press of the jump key: she climbs off (or tumbles off the edge)');
     ok(await until(`!${TS}.sister.here && !${TS}.sister.mode`, 6), 'her sister has a last bounce and runs off home');
     ok(await until(`!${Z}.out`, 3), 'and is in her bed again');

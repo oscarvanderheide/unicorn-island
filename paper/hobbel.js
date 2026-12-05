@@ -5,7 +5,7 @@
 //   a tap on or near her  a push the way it rocks, one per swing: tapping in rhythm rocks it high (from still: forward)
 //   a tap further off     she hops off
 //   the arrows, the stick  push left and right: with the rocking it adds, against it it brakes; at the top of a big rock it neighs
-//   ✕, Space, down        while it rocks: it brakes to a stop; when it is still: she hops off
+//   ✕, Space, Enter       while it rocks: it brakes to a stop; when it is still: she hops off
 // The empty unicorn rocks on by itself and settles
 // It rocks on its rockers: turning about the middle of their curve, so it rolls a little as it tips, as a real one does.
 import { E, S, C, P, U, piece, ink } from './cut.js';
@@ -304,8 +304,8 @@ export function rocker(S0, x, z, wait, name = 'hobbel') {
         const calm = Math.abs(th) < 0.08 && Math.abs(om) < 0.6;
         if (pushed && Math.sign(om) === -pushed && Math.abs(om) > 0.15) pushed = 0; // it swung back: the next tap may push again
         // getting off: only once it is calm (Oscar: tapping to push, she came off far too easily). While it rocks, a tap on
-        // her (or ✕, Space, down) brakes it to a stop instead; the next one, now it is still, hops her off
-        if (inp.act || inp.y > 0) {
+        // her (or ✕, Space, Enter) brakes it to a stop instead; the next one, now it is still, hops her off
+        if (inp.act) {
           if (calm && !braking && t - stopAt > 0.5) {
             mode = 'off';
             t = 0;

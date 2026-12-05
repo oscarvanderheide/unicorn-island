@@ -4951,7 +4951,8 @@ const keys = new Set();
 addEventListener('keydown', e => {
   keys.add(e.key.toLowerCase());
   audio();
-  if (playing && !e.repeat && [' ', 'enter', 's', 'arrowdown'].includes(e.key.toLowerCase())) playAct = true;
+  // Space or Enter: the toy's own act, getting off (Oscar: down and S are walking keys, they threw her off the car and the swing)
+  if (playing && !e.repeat && [' ', 'enter'].includes(e.key.toLowerCase())) playAct = true;
 });
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 addEventListener('blur', () => keys.clear());
