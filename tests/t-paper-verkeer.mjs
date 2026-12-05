@@ -1,5 +1,5 @@
 // The traffic island (Oscar, 2026-12-05): drive her car round freely, wait at the lights and the train, ride the boards.
-//   SERVE=8828 PORT=9428 node cdp.mjs tests/t-paper-verkeer.mjs      ONLY=look|drive|wall|light|rails|tap|lay|outroad|outnear|gfar|garage|gtap|gfoot|ride|wait|board|soak
+//   SERVE=8828 PORT=9428 node cdp.mjs tests/t-paper-verkeer.mjs      ONLY=look|drive|seat|wall|light|rails|tap|lay|outroad|outnear|gfar|garage|gtap|gfoot|ride|wait|board|soak
 export default async function (t) {
   const port = process.env.SERVE || 8765,
     only = process.env.ONLY || '',
@@ -81,6 +81,25 @@ export default async function (t) {
     await t.shot('tmp-shots/verkeer-drive-05-out.png');
     // and in again from there
     await inCar('again, off the road');
+  }
+  if (!only || only === 'seat') {
+    // in their seats, every frame: her unicorn in the trailer and the drivers in their cars drawn with them, not a frame
+    // behind, and level, not up and down over the road's paint (Oscar: the unicorn jittered like crazy)
+    await fresh();
+    await t.sleep(1000);
+    await inCar('seat');
+    await t.ev(
+      `window.__J = []; (function f() { const a = __p.toy('auto'); __J.push([...a.jit, a.v]); if (__J.length < 400) requestAnimationFrame(f); })()`
+    );
+    await t.ev(`__p.toyDo('auto', 'east')`);
+    await t.sleep(6000);
+    const j = await t.ev(`(() => {
+      const s = __J.filter(j => Math.abs(j[5]) > 0.5), m = k => Math.max(...s.map(j => j[k])), n = k => Math.min(...s.map(j => j[k]));
+      return { n: s.length, uni: m(0), drv: m(1), uy: m(2) - n(2), gy: m(4) - n(4) };
+    })()`);
+    ok(j.n > 60 && j.uni < 0.01 && j.drv < 0.01, 'drawn in their seats: unicorn ' + j.uni.toFixed(3) + ', drivers ' + j.drv.toFixed(3) + ' (' + j.n + ' frames)');
+    ok(j.uy < 0.005 && j.gy < 0.005, 'level: unicorn ' + j.uy.toFixed(3) + ', her ' + j.gy.toFixed(3));
+    await outOf();
   }
   if (!only || only === 'wall') {
     // nose first against the houses: it stops; pointing east it backs up and turns away by itself
@@ -378,6 +397,9 @@ export default async function (t) {
     // her sister comes running and takes the skateboard
     ok(await until(`__p.toy('verkeer').sisBoard === 'ride'`, 15), 'her sister on the skateboard');
     await t.shot('tmp-shots/verkeer-board-sis.png');
+    // her unicorn waits where it stood meanwhile (Oscar: it and her sister got in each other's way)
+    const u0 = (await t.ev(`__p.info()`)).uni;
+    ok(await t.ev(`__p.toy('verkeer').uniWaits`), 'her unicorn waits');
     // ride east along the bike path with the arrow key held, then off
     await t.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
     await t.sleep(2500);
@@ -389,7 +411,9 @@ export default async function (t) {
       v0 = await t.ev(`__p.toy('verkeer')`);
     ok(g0[0] > P.rek[0] + 4, 'rode east: ' + g0[0].toFixed(1));
     const zd = Math.hypot(v0.zus[0] - g0[0], v0.zus[1] - g0[1]);
-    ok(v0.sisBoard === 'ride' && zd > 1.6 && zd < 3.6, 'her sister behind her: ' + zd.toFixed(1));
+    ok(v0.sisBoard === 'ride' && zd > 1.2 && zd < 3.0, 'her sister behind her: ' + zd.toFixed(1));
+    const u1 = (await t.ev(`__p.info()`)).uni;
+    ok(Math.hypot(u1[0] - u0[0], u1[1] - u0[1]) < 0.1, 'her unicorn stayed: ' + Math.hypot(u1[0] - u0[0], u1[1] - u0[1]).toFixed(2));
     await t.sleep(1500);
     await t.ev(`__p.toyDo('verkeer', 'off')`);
     ok(await until(`!__p.toy('verkeer').riding`, 5), 'off the scooter');
@@ -398,5 +422,30 @@ export default async function (t) {
     ok(await until(`!__p.toy('verkeer').sisBoard`, 10), 'her sister off too, and home');
     await t.sleep(1500);
     await t.shot('tmp-shots/verkeer-board-home.png');
+    ok(!(await t.ev(`__p.toy('verkeer').uniWaits`)), 'her unicorn comes along again');
+    await t.sleep(2500);
+    const g2 = await t.ev(`__p.info()`);
+    ok(Math.hypot(g2.uni[0] - g2.girl[0], g2.uni[1] - g2.girl[1]) < 2.2, 'and is by her again');
+    // the skateboard first, where it lies by its ramp (not beside the scooter): her sister takes the scooter
+    const B = (await t.ev(`__p.toy('verkeer')`)).boards;
+    const sk = B.find(b => b[0] === 'skate'),
+      sc = B.find(b => b[0] === 'step');
+    console.log('     boards apart: ' + Math.hypot(sk[1] - sc[1], sk[2] - sc[2]).toFixed(1));
+    await t.ev(`__p.placeAt(${sk[1] + 1.2}, ${sk[2] + 1.0})`);
+    await t.sleep(1200);
+    await t.shot('tmp-shots/verkeer-board-skate0.png');
+    await t.ev(`__p.tap('skateboard')`);
+    ok(await until(`__p.toy('verkeer').riding === 'skate'`, 8), 'on the skateboard');
+    ok(await until(`__p.toy('verkeer').sisBoard === 'ride'`, 25), 'her sister on the scooter');
+    await t.shot('tmp-shots/verkeer-board-skate1.png');
+    await t.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
+    await t.sleep(2500);
+    await t.shot('tmp-shots/verkeer-board-skate2.png');
+    await t.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
+    await t.sleep(1200);
+    await t.ev(`__p.toyDo('verkeer', 'off')`);
+    ok(await until(`!__p.toy('verkeer').sisBoard`, 12), 'both off, her sister home');
+    await t.sleep(1500);
+    await t.shot('tmp-shots/verkeer-board-skate3.png');
   }
 }

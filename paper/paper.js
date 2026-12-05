@@ -6906,6 +6906,7 @@ function frame(now) {
     }
     // (moon dust: whoever it caught floats up a while, on top of where their own owner puts them: dust.js)
     f.g.position.set(f.x, f.y + (f.lift || 0) + dustY(f, dt), f.z);
+    f.drawnAt = [f.x, f.z];
     f.g.rotation.z = f.lean || 0; // a toy lifts her and leans her, smoothly, about the point she sits or stands on
     f.g.rotation.y = f.flat ? 0 : Math.atan2(camera.position.x - f.x, camera.position.z - f.z) * 0.85; // (a figure lying flat on the ground, the giant, does not turn after the camera: it would swing round)
   }
@@ -7057,6 +7058,17 @@ function frame(now) {
   } // which set she stands on
   mama.keep = false;
   for (const q of sets) if (q.step) q.step({ dt, tick, stepped, eve, time }); // each set's own doors, lamps and animals
+  // whoever a set's step moved after the figures were drawn (a driver in a car the set moves) is drawn where it is now,
+  // with its car, not where it was a frame ago: that frame's lag jittered them as the frames came faster and slower.
+  // (Not a jump, and not one whose drawing someone else has put somewhere since)
+  for (const f of figures) {
+    const a = f.drawnAt;
+    if (!a || (a[0] === f.x && a[1] === f.z) || f.g.position.x !== a[0] || f.g.position.z !== a[1]) continue;
+    if (Math.abs(f.x - a[0]) < 0.5 && Math.abs(f.z - a[1]) < 0.5) {
+      f.g.position.x = f.x;
+      f.g.position.z = f.z;
+    }
+  }
   if (!mama.keep && !homeTrip && !(playing && playing.mama)) {
     mama.g.visible = false;
     mama.flapping = false;

@@ -17,8 +17,9 @@
 //                  station a while and toots before it goes
 //   the geese      a mother goose and her goslings waddle from their pond over the zebra crossing to the shore and back;
 //                  everybody stops for them
-//   the boards     a kick scooter and a skateboard on a rack by the landing: a tap and she rides it (stick, arrows, a
-//                  finger); a tap on her and she steps off, and it waits where she left it
+//   the boards     a kick scooter on a rack by the landing, a skateboard by a little ramp east of it (apart: they look
+//                  alike, Oscar 2026-12-05): a tap and she rides it (stick, arrows, a finger); a tap on her and she steps
+//                  off, and it waits where she left it
 import { THREE, paper, slab, card, blob, edgeMat, whiteEdge, circlePts, facet, inPoly } from './kit.js';
 import { makeNet, makeTraffic, loop, measure, pointAt, offset, smooth, lightOf, hurry, ROAD, LANE } from './verkeer.js';
 import { VERKEER, PLANE, BOXBALL } from './verkeercards.js';
@@ -1116,6 +1117,8 @@ export default {
       root.add(car.g);
       S.glue(car.g);
       const f = S.figure(name, spec);
+      // (level in the seat, as the car is: not up and down with the road's paint under it)
+      f.floatY = RY;
       const v = T.add({ name, len: car.len, vmax: o.vmax || 2.1, car, fig: f, seat: o.truck ? 0.12 : -0.05 }, lane, s);
       v.solid = S.solid({ x: v.x, z: v.z, r: 0.5, of: [name] });
       f.onTap = () => greet(v);
@@ -1661,7 +1664,9 @@ export default {
     };
     S.tap(mine.g, getIn, 'auto');
     S.tap(trailer, getIn);
+    let seated = null;
     const seat = (girlToo = true) => {
+      seated = girlToo;
       if (girlToo) seatGirl();
       if (!uni.away) {
         uni.busy = true;
@@ -1707,7 +1712,8 @@ export default {
       }
       const f = laneHere(-2);
       if (f && f.d < 1.4) {
-        if (Math.abs(f.lat) < 0.3 && f.dot > 0.8 && f.s > 0.3 && f.s < f.lane.len - 0.3) attach(f.lane, f.s, f.lat, f.lat);
+        if (Math.abs(f.lat) < 0.3 && f.dot > 0.8 && f.s > 0.3 && f.s < f.lane.len - 0.3)
+          attach(f.lane, f.s, f.lat, f.lat);
         else freeStep(dt, along(f, 0), 1.2);
         return;
       }
@@ -2609,8 +2615,18 @@ export default {
     // made at the world's middle, which is the village square, where Oscar found the goose beside the dog)
     placeGeese(0);
 
-    /* ---------------- the boards: a kick scooter and a skateboard on a rack by the landing ---------------- */
-    const RACK = [-6.6, 15.2];
+    /* ---------------- the boards: a kick scooter on a rack by the landing, a skateboard by its ramp east of it ----------------
+       (not side by side: Oscar, 2026-12-05, "they look too much alike") */
+    const RACK = [-6.6, 15.2],
+      RAMP = [4.2, 15.4];
+    {
+      // the ramp: a little wooden launch, low on the west where the skateboard lies, a plank wall at its high end
+      const slope = box(1.1, 0.05, 0.8, '#c9a77a');
+      slope.rotation.z = 0.24;
+      put(slope, RAMP[0], H + 0.14, RAMP[1]);
+      put(box(0.06, 0.28, 0.8, '#a9845a'), RAMP[0] + 0.55, H + 0.14, RAMP[1]);
+      S.solid({ x: RAMP[0] + 0.15, z: RAMP[1], r: 0.45 });
+    }
     put(box(1.6, 0.08, 0.1, '#8d6a48'), RACK[0], H + 0.55, RACK[1] - 0.25);
     for (const dx of [-0.75, 0.75]) put(box(0.08, 0.6, 0.08, '#8d6a48'), RACK[0] + dx, H + 0.3, RACK[1] - 0.25);
     S.solid({ x: RACK[0], z: RACK[1] - 0.25, r: 0.2 });
@@ -2659,7 +2675,7 @@ export default {
     };
     const boards = [
       { kind: 'step', g: makeBoard('step'), x: RACK[0] - 0.4, z: RACK[1] + 0.15, a: 0, speed: 2.9 },
-      { kind: 'skate', g: makeBoard('skate'), x: RACK[0] + 0.45, z: RACK[1] + 0.15, a: 0, speed: 3.1 }
+      { kind: 'skate', g: makeBoard('skate'), x: RAMP[0] - 1.1, z: RAMP[1] + 0.1, a: 0, speed: 3.1 }
     ];
     const putBoard = b => {
       b.g.position.set(b.x, (S.heightAt(ox + b.x, oz + b.z) ?? 0) - 0.0, b.z);
@@ -2962,23 +2978,29 @@ export default {
     };
 
     /* ---------------- her sister along ----------------
-       On a board: when the girl takes one, her sister comes running, takes the other and rides behind her along the way
-       the girl went (2.5 back: behind her unicorn, which keeps closer); when the girl steps off, she rolls up, steps off
-       and runs home, and her board stays where she left it. On the train: when the girl goes to the platform her sister
+       On a board: when the girl takes one, her sister comes running (wherever the other one is), takes it and rides behind
+       her along the way the girl went, 1.8 back; when the girl steps off, she rolls up, steps off and runs home, and her
+       board stays where she left it. Her unicorn waits meanwhile where it stood, watching them, and comes along again
+       once her sister has gone (Oscar, 2026-12-05: "otherwise the sister and the unicorn get in each others way"). On the train: when the girl goes to the platform her sister
        comes running too; the train waits for both, she sits beside her on the front bench, and off they get together. */
     const ZB = 'verkeer-plank',
       ZT = 'verkeer-trein',
       ztrail = [];
     let zb = null,
       zt = null,
-      sisRides = 0;
+      sisRides = 0,
+      uniHeld = false;
     const sisBoardStart = () => {
       const other = boards.find(q => q !== riding);
-      if (!other || zb || Math.hypot(other.x - (girl.x - ox), other.z - (girl.z - oz)) > 14) return;
+      if (!other || zb || Math.hypot(other.x - (girl.x - ox), other.z - (girl.z - oz)) > 45) return;
       const z = come(S, ZB, [ox + other.x, oz + other.z]);
       if (!z) return;
       zb = { mode: 'run', b: other, t: 0, z };
       ztrail.length = 0;
+      if (!uni.away && !uni.busy) {
+        uni.busy = true;
+        uniHeld = true;
+      }
     };
     // the point `d` back along the way the girl went
     const trailBack = d => {
@@ -2998,6 +3020,19 @@ export default {
       return null;
     };
     const stepSisBoard = dt => {
+      if (uniHeld) {
+        if (S.playing() && S.playing() !== ride) {
+          // (her car or the train has taken the unicorn over: theirs now)
+          uniHeld = false;
+        } else if (!zb) {
+          uniHeld = false;
+          uni.busy = false;
+        } else {
+          // waiting: it stands and watches them
+          uni.walking = false;
+          if (Math.abs(girl.x - uni.x) > 0.4) uni.face = Math.sign(girl.x - uni.x);
+        }
+      }
       if (!zb) return;
       const z = zb.z,
         b = zb.b;
@@ -3050,7 +3085,7 @@ export default {
         return;
       }
       if (zb.mode === 'ride') {
-        const [tx, tz] = trailBack(2.5) || [z.x, z.z],
+        const [tx, tz] = trailBack(1.8) || [z.x, z.z],
           dx = tx - z.x,
           dz = tz - z.z,
           d = Math.hypot(dx, dz);
@@ -3142,6 +3177,7 @@ export default {
     };
 
     /* ---------------- every frame ---------------- */
+    const floated = new Set();
     let lastPhase = -1,
       bellT = 0,
       flash = 0;
@@ -3164,6 +3200,17 @@ export default {
         stepSisBoard(dt);
         sisTrainStep(dt);
         for (const f of goslings) T.peds.push({ x: f.x - ox, z: f.z - oz, r: 0.2 });
+        // her unicorn gives way to the geese as everybody does: walking after her it goes in front of or behind each one it
+        // passes, never through it (after waiting for the girls on their boards it may have far to go, over their way)
+        if (here && !uni.busy && !uni.away)
+          for (const f of [goose, ...goslings]) {
+            const ex = uni.x - f.x,
+              ez = uni.z - f.z;
+            if (Math.abs(ex) < 1.3 && Math.abs(ez) < 0.45) {
+              const need = (ez >= 0 ? 0.45 : -0.45) - ez;
+              S.move(uni, 0, Math.sign(need) * Math.min(Math.abs(need), dt * 3));
+            }
+          }
         if (here) {
           if (S.playing() !== toy) T.step(dt);
           placeGeese(dt);
@@ -3180,6 +3227,14 @@ export default {
           w.g.position.set(x, RY - 0.03, z);
           w.g.rotation.y = Math.atan2(-hz, hx);
         });
+        // (on the train: in their seats where the coach is drawn now, as in her car below)
+        const onTrain = S.playing() === rit && rmode === 'ride';
+        if (onTrain) {
+          [girl.x, girl.z] = bench(0.5);
+          if (!uni.away) [uni.x, uni.z] = bench(-0.5);
+        }
+        const sisOnTrain = !!(zt && zt.z && zt.mode === 'ride' && rmode);
+        if (sisOnTrain) [zt.z.x, zt.z.z] = sisSeat(0);
         if (dwell > 0 && here) {
           dwell -= dt;
           if (dwell <= 0) {
@@ -3262,6 +3317,24 @@ export default {
         mine.g.position.set(me.x, RY - 0.03, me.z);
         mine.g.rotation.y = drawnA;
         placeTrailer();
+        // her and her unicorn in their seats where the car and the trailer are drawn now (the toy's step, which runs
+        // before this, put them where the trailer was a frame ago: Oscar saw the unicorn jitter in it), and level with
+        // them, as the drivers are: not up and down over the road's paint and kerbs
+        const sat = S.playing() === toy && (mode === 'drive' || mode === 'park') && seated !== null;
+        if (sat) seat(seated);
+        for (const [f, on] of [
+          [girl, (sat && seated) || onTrain],
+          [uni, (sat || onTrain) && !uni.away],
+          [S.zus(), sisOnTrain]
+        ])
+          if (!f) continue;
+          else if (on) {
+            f.floatY = RY;
+            floated.add(f);
+          } else if (floated.has(f)) {
+            f.floatY = undefined;
+            floated.delete(f);
+          }
         garageFrame(dt);
       },
       toys: {
@@ -3298,6 +3371,22 @@ export default {
             // (the south road beside the pump: a tap there is a way, not the garage)
             layRoad: (p => S.onScreen(ox + p[0], 0.03, oz + p[1]))(layAt(WASH_S - 0.6, -0.45)),
             playing: S.playing() === toy,
+            // (for the tests: how far the unicorn and the drivers are drawn from their seats, as last drawn)
+            jit: [
+              Math.hypot(uni.g.position.x - ox - trailer.position.x, uni.g.position.z - oz - trailer.position.z),
+              Math.max(
+                0,
+                ...drivers.map(v =>
+                  Math.hypot(
+                    v.fig.g.position.x - ox - v.car.g.position.x - v.hx * v.seat,
+                    v.fig.g.position.z - oz - v.car.g.position.z - v.hz * v.seat
+                  )
+                )
+              ),
+              uni.g.position.y,
+              drivers[0].fig.g.position.y,
+              girl.g.position.y
+            ],
             // (where on the screen: her car, and a spot on the main street in front of the houses)
             scr: S.onScreen(ox + me.x, 0.35, oz + me.z),
             road: S.onScreen(ox - 9, 0.03, oz + 1.9)
@@ -3386,6 +3475,8 @@ export default {
             riding: riding && riding.kind,
             rides,
             sisBoard: zb && zb.mode,
+            uniWaits: uniHeld,
+            boards: boards.map(b => [b.kind, b.x + ox, b.z + oz]),
             sisRides,
             zus: S.zus() && [S.zus().x, S.zus().z, !!S.zus().out]
           }),
