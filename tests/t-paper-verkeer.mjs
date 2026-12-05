@@ -1,5 +1,5 @@
 // The traffic island (Oscar, 2026-12-05): drive her car round freely, wait at the lights and the train, ride the boards.
-//   SERVE=8828 PORT=9428 node cdp.mjs tests/t-paper-verkeer.mjs      ONLY=look|drive|wall|light|rails|tap|lay|garage|gtap|gfoot|ride|wait|board|soak
+//   SERVE=8828 PORT=9428 node cdp.mjs tests/t-paper-verkeer.mjs      ONLY=look|drive|wall|light|rails|tap|lay|outroad|outnear|gfar|garage|gtap|gfoot|ride|wait|board|soak
 export default async function (t) {
   const port = process.env.SERVE || 8765,
     only = process.env.ONLY || '',
@@ -195,6 +195,62 @@ export default async function (t) {
     ok(await until(`__p.toy('auto').gmode === null`, 60), 'out again');
     await t.sleep(1000);
     ok((await A()).free, 'free again after the garage');
+  }
+  // (is everybody still driving: each driver further on by at least `d` in `secs`)
+  const flowing = async (secs, d = 3) => {
+    const a = await t.ev(`__p.toy('verkeer').cars`);
+    await t.sleep(secs * 1000);
+    const b = await t.ev(`__p.toy('verkeer').cars`);
+    const still = b.filter((c, i) => !['auto', 'aanhanger'].includes(c.name) && !/^wagon/.test(c.name) && c.dist - a[i].dist < d);
+    return still.map(c => c.name);
+  };
+  if (!only || only === 'outroad') {
+    // out on the wrong side of a road: she drives on to the kerb of her own side and hops out there; traffic goes on
+    await fresh();
+    await t.sleep(1000);
+    await inCar('out on a road');
+    await put(-0.45, 6.2, Math.PI / 2);
+    await t.ev(`__p.toyDo('auto', 'out')`);
+    await t.sleep(2500);
+    await t.shot('tmp-shots/verkeer-outroad-0.png');
+    ok(await until(`__p.toy('auto').mode === null`, 40), 'out: ' + JSON.stringify(await t.ev(`__p.toy('auto').mode`)));
+    const a = await A();
+    console.log('      parked at', a.sx.toFixed(2), a.sz.toFixed(2), 'heading', a.h.map(v => v.toFixed(2)));
+    await t.shot('tmp-shots/verkeer-outroad.png');
+    const still = await flowing(25);
+    ok(!still.length, 'everybody drives on past it (' + still + ')');
+  }
+  if (!only || only === 'outnear') {
+    // out on the grass with the trailer's tail near a road: on a little first, then out; traffic goes on
+    await fresh();
+    await t.sleep(1000);
+    await inCar('out near a road');
+    await put(-14, 4.35, -Math.PI / 2);
+    await t.ev(`__p.toyDo('auto', 'out')`);
+    ok(await until(`__p.toy('auto').mode === null`, 14), 'out: ' + JSON.stringify(await t.ev(`__p.toy('auto').mode`)));
+    const a = await A();
+    console.log('      parked at', a.sx.toFixed(2), a.sz.toFixed(2));
+    ok(a.sz > 4.45, 'drove on a little before stopping');
+    await t.shot('tmp-shots/verkeer-outnear.png');
+    const still = await flowing(25);
+    ok(!still.length, 'everybody drives on (' + still + ')');
+  }
+  if (!only || only === 'gfar') {
+    // a tap on the garage from the far lane of the south road, and from the junction's mouth: onto a lane, and there
+    for (const [x, z, a, what] of [
+      [3, 10.45, 0, 'the far lane'],
+      [1.2, 10.45, 0, 'the junction']
+    ]) {
+      await fresh();
+      await t.sleep(1000);
+      await inCar('garage from ' + what);
+      await put(x, z, a);
+      await t.ev(`__p.toyDo('auto', 'garage')`);
+      ok(await until(`__p.toy('auto').gmode === 'pump'`, 60), 'from ' + what + ': at the pump');
+      await until(`__p.toy('auto').gmode === null`, 60);
+      await t.ev(`__p.toyDo('auto', 'out')`);
+      await until(`__p.toy('auto').mode === null`, 14);
+    }
   }
   if (!only || only === 'garage') {
     // a tap on the garage from her car: there by the roads, onto the lay-by, the pump, the wash, out onto the road again

@@ -1450,13 +1450,24 @@ export default {
       return d;
     };
     // (a car left here would stop the train or the bikes for ever)
+    // (every end and middle of the car and the trailer: the others brake for anything this near their way, and the geese
+    // walk their line whatever stands on it. At the kerb a car stands 0.75 from its lane's middle: out of the way)
     const inTheWay = () =>
       [
         [me.x, me.z],
-        [me.x + me.hx * 0.6, me.z + me.hz * 0.6],
-        [me.x - me.hx * 0.6, me.z - me.hz * 0.6],
-        [trailV.x, trailV.z]
-      ].some(([x, z]) => lineD(track, x, z) < 1.0 || lineD(bikeLoop, x, z) < 0.9 || net.nearest(x, z).d < 0.85);
+        [me.x + me.hx * 0.62, me.z + me.hz * 0.62],
+        [me.x - me.hx * 0.62, me.z - me.hz * 0.62],
+        [trailV.x, trailV.z],
+        [trailV.x + trailV.hx * 0.5, trailV.z + trailV.hz * 0.5],
+        [trailV.x - trailV.hx * 0.58, trailV.z - trailV.hz * 0.58]
+      ].some(
+        ([x, z]) =>
+          lineD(track, x, z) < 0.9 ||
+          lineD(bikeLoop, x, z) < 0.75 ||
+          lineD(gooseLine, x, z) < 0.7 ||
+          net.nearest(x, z).d < 0.65 ||
+          Object.values(net.nodes).some(n => Math.hypot(n.x - x, n.z - z) < 2.1)
+      );
     // (sticks: from a back to a front)
     const ptSeg = (px, pz, ax, az, bx, bz) => {
       const ex = bx - ax,
@@ -1541,7 +1552,7 @@ export default {
       return { solid, pen };
     };
     // one step of driving: towards `dir` (a way in the world's measure, or null: let go)
-    const freeStep = (dt, dir) => {
+    const freeStep = (dt, dir, vcap = 9) => {
       const ha = Math.atan2(-me.hz, me.hx),
         cap = stopFor(laneHere());
       let tv = 0,
@@ -1550,7 +1561,7 @@ export default {
         d = wrap(Math.atan2(-dir[1], dir[0]) - ha);
         // (pointing far behind her: round in a tight turn)
         tv = Math.abs(d) < 2.3 ? VMAX * Math.max(0.33, Math.cos(d)) : 1.0;
-        tv = Math.min(tv, cap);
+        tv = Math.min(tv, cap, vcap);
       }
       if (backT > 0) {
         backT -= dt;
@@ -1674,18 +1685,34 @@ export default {
       if (Math.abs(hx) > 0.25) girl.face = Math.sign(hx);
     };
     // out, off the road: where she stops is where the car stays, unless that is on the rails or by nothing she can hop to
+    // a way along a lane, drawing her `to` its middle (0) or its kerb (0.75)
+    const along = (f, to) => {
+      const k = to - f.lat,
+        x = f.hx * 1.6 - f.hz * k,
+        z = f.hz * 1.6 + f.hx * k,
+        l = Math.hypot(x, z) || 1;
+      return [x / l, z / l];
+    };
+    // first somewhere she may leave the car. On a road: onto the middle of her lane, and from there the lane pulls in
+    // at the kerb as the others park (past a junction or a crossing first, waiting its turn there). Off the road: on a
+    // little while the car or trailer is near a road, the rails, the bike path or the geese's way, or she has no room to
+    // hop out. Stuck on the way (against a wall, say): she stays in
     const outFree = dt => {
-      const n = net.nearest(me.x, me.z);
-      if (n && n.d < 1.1) {
-        // on a road: along it to the kerb, as the others park
-        const f = laneHere(-2);
-        attach(f.lane, f.s, f.lat, f.lat);
+      // (stuck, that is: not going and not waiting for a light, a train or the geese)
+      if (Math.abs(me.v) < 0.05 && !me.waiting) outT += dt;
+      if (outT > 3) {
+        wantOut = false;
+        sfx.tick();
         return;
       }
-      // (on the rails, on the bike path, or nowhere to hop to: on a little first; after a while out anyway)
-      outT += dt;
-      if (outT < 2.5 && (inTheWay() || !walkable(kerbSpot()))) {
-        freeStep(dt, [me.hx, me.hz]);
+      const f = laneHere(-2);
+      if (f && f.d < 1.4) {
+        if (Math.abs(f.lat) < 0.3 && f.dot > 0.8 && f.s > 0.3 && f.s < f.lane.len - 0.3) attach(f.lane, f.s, f.lat, f.lat);
+        else freeStep(dt, along(f, 0), 1.2);
+        return;
+      }
+      if (inTheWay() || !walkable(kerbSpot())) {
+        freeStep(dt, [me.hx, me.hz], 1.2);
         return;
       }
       freeStep(dt, null);
@@ -1776,16 +1803,19 @@ export default {
             else {
               let dir = push;
               if (!dir && gwant) {
-                // (after a tap on the garage, off the road: to the nearest road first, then along the roads)
-                const n = net.nearest(me.x, me.z);
-                if (n && n.d < 0.7) {
-                  const f = laneHere(-2);
+                // (after a tap on the garage: to the nearest road, onto the middle of its lane her way, and only then
+                // along the roads on the lane)
+                const f = laneHere(-2);
+                if (f && f.d < 0.3 && Math.abs(f.lat) < 0.3 && f.dot > 0.8 && f.s > 0.3 && f.s < f.lane.len - 0.3) {
                   attach(f.lane, f.s, f.lat, 0);
                   goTo(GL, PUMP_S - 3.4);
                   gwant = true;
-                } else if (n) {
-                  const [px, pz] = pointAt(n.lane, n.s);
-                  dir = [px - me.x, pz - me.z];
+                } else if (f && f.d < 1.4) dir = along(f, 0);
+                else {
+                  const n = net.nearest(me.x, me.z),
+                    [px, pz] = pointAt(n.lane, n.s),
+                    l = Math.hypot(px - me.x, pz - me.z) || 1;
+                  dir = [(px - me.x) / l, (pz - me.z) / l];
                 }
               }
               if (!dir && aim) {
@@ -2515,14 +2545,9 @@ export default {
       S.unsteer();
       aim = null;
       if (me.frozen) {
-        // (on a road: onto its lane and along the roads; off the road: to the nearest road first, see the car's step)
-        const n = net.nearest(me.x, me.z);
-        if (!n || n.d > 1.1) {
-          gwant = true;
-          return;
-        }
-        const f = laneHere(-2);
-        attach(f.lane, f.s, f.lat, 0);
+        // (onto a lane first, see the car's step)
+        gwant = true;
+        return;
       }
       if (me.seg === GL && me.s > PUMP_S - 4.4 && me.s < PUMP_S - 1.2) return startGarage();
       goTo(GL, PUMP_S - 3.4);
