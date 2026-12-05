@@ -1101,7 +1101,11 @@ export default {
         }
     }
     // (the engine stops a little past the platform's middle, so that the coach behind it stands at the platform)
-    const GAP = [1.5 / 2 + 0.2 + COACH / 2, 1.5 / 2 + 0.2 + COACH + 0.2 + 1.1 / 2, 1.5 / 2 + 0.2 + COACH + 0.2 + 1.1 + 0.2 + 1.1 / 2];
+    const GAP = [
+      1.5 / 2 + 0.2 + COACH / 2,
+      1.5 / 2 + 0.2 + COACH + 0.2 + 1.1 / 2,
+      1.5 / 2 + 0.2 + COACH + 0.2 + 1.1 + 0.2 + 1.1 / 2
+    ];
     stationS = (stationS + GAP[0] - 0.2) % track.len;
 
     /* ---------------- everybody on wheels ---------------- */
@@ -1195,7 +1199,11 @@ export default {
       stationS + track.len * 0.5
     );
     const wagonV = wagons.map((g, i) =>
-      T.add({ name: 'wagon' + i, len: i ? 1.1 : COACH, track: 'rail', frozen: true, seenByAll: true, wide: 0.55, g }, track, 0)
+      T.add(
+        { name: 'wagon' + i, len: i ? 1.1 : COACH, track: 'rail', frozen: true, seenByAll: true, wide: 0.55, g },
+        track,
+        0
+      )
     );
     // (a tap on the train: a toot or a chug, and she goes to the platform to ride it: below)
     S.tap(engine, () => {
@@ -2244,6 +2252,9 @@ export default {
         f.act = tick => f.setFrame(walking ? 1 + ((Math.floor(tick / 3) + i) % 2) : 0);
       });
     };
+    // (at home by their pond from the start: the frame step moves them only while she is on this island, and a figure is
+    // made at the world's middle, which is the village square, where Oscar found the goose beside the dog)
+    placeGeese(0);
 
     /* ---------------- the boards: a kick scooter and a skateboard on a rack by the landing ---------------- */
     const RACK = [-6.6, 15.2];
@@ -2656,7 +2667,9 @@ export default {
           return;
         }
         // (to the near side of her board, out of the way of the girl and her unicorn by the rack)
-        if (run(z, ox + b.x, oz + b.z + (zb.near ?? (zb.near = S.free(ox + b.x, oz + b.z + 0.95) ? 0.95 : 0.3)), dt, 3.4)) {
+        if (
+          run(z, ox + b.x, oz + b.z + (zb.near ?? (zb.near = S.free(ox + b.x, oz + b.z + 0.95) ? 0.95 : 0.3)), dt, 3.4)
+        ) {
           zb.mode = 'on';
           zb.t = 0;
           zb.from = [z.x, z.z];
@@ -2710,7 +2723,11 @@ export default {
           zb.t = 0;
           const sx = z.x - Math.sin(b.a) * 0.45,
             sz = z.z - Math.cos(b.a) * 0.45;
-          zb.from = [z.x, z.z, ...(S.free(sx, sz) ? [sx, sz] : [z.x + Math.sin(b.a) * 0.45, z.z + Math.cos(b.a) * 0.45])];
+          zb.from = [
+            z.x,
+            z.z,
+            ...(S.free(sx, sz) ? [sx, sz] : [z.x + Math.sin(b.a) * 0.45, z.z + Math.cos(b.a) * 0.45])
+          ];
         }
         return;
       }
@@ -2789,7 +2806,8 @@ export default {
         }
         T.peds.push({ x: goose.x - ox, z: goose.z - oz, r: 0.35 });
         const zz = S.zus();
-        if (zz && zz.out && !(zt && zt.mode !== 'run' && zt.mode !== 'wait')) T.peds.push({ x: zz.x - ox, z: zz.z - oz, r: 0.3 });
+        if (zz && zz.out && !(zt && zt.mode !== 'run' && zt.mode !== 'wait'))
+          T.peds.push({ x: zz.x - ox, z: zz.z - oz, r: 0.3 });
         stepSisBoard(dt);
         sisTrainStep(dt);
         for (const f of goslings) T.peds.push({ x: f.x - ox, z: f.z - oz, r: 0.2 });

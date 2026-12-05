@@ -6520,7 +6520,7 @@ if (statEl)
    at 60 a second), the picture gets a fifth fewer pixels, down to 1.2 million (a phone has fewer and is never touched).
    After 20 smooth seconds it tries a step back up; a step up that brings late frames back makes the next try wait twice as
    long (at most two minutes). One hitch (a drawing made, a sound set up) is never enough to change anything. */
-const fit = { gaps: [], t0: 0, calm: 0, need: 10, up: -1e9 };
+const fit = { gaps: [], t0: 0, calm: 0, need: 10, up: -1e9, resize: false };
 function fitPixels(gap, now) {
   // (a tab coming back after a while, and the first seconds of loading, are not the machine's pace)
   if (!FIT || document.hidden || gap > 250 || time < 4 || mapCam) return;
@@ -6535,13 +6535,13 @@ function fitPixels(gap, now) {
     if (now - fit.up < 12000) fit.need = Math.min(fit.need * 2, 60);
     budget = Math.max(1.2e6, px * 0.8);
     fit.calm = 0;
-    resize();
+    fit.resize = true;
   } else if (late < 0.02) {
     if (budget < BUDGET && ++fit.calm >= fit.need) {
       budget = Math.min(BUDGET, budget / 0.8);
       fit.calm = 0;
       fit.up = now;
-      resize();
+      fit.resize = true;
     }
   } else fit.calm = 0;
 }
@@ -6591,6 +6591,12 @@ const wakeBox = new THREE.Box3();
 // (the island seen from above, for __p.map; null in the game)
 let mapCam = null;
 function frame(now) {
+  // (a new picture size from fitPixels is set here, before drawing: setting it after the frame was drawn wiped the canvas,
+  // and Firefox showed the empty canvas for a frame, a dark flash every so often. Oscar 2026-12-05)
+  if (fit.resize) {
+    fit.resize = false;
+    resize();
+  }
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
   last = now;
   time += dt; // (never back: the first frame's stamp can be from before the world was built, and the clock started seconds below zero)
