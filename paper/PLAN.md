@@ -1349,8 +1349,10 @@ his words is Claude's own.
   lay-by (the kerb's own sideways move, deeper: it never leaves its lane, the others pass it by). At the pump she hops
   out, holds the nozzle in the filler cap on the car's back deck, glug glug, the dial's needle once round, ding, and in
   again. At the wash a blue frame on rails rolls over car and trailer three times: foam (bubbles pile up on the car, on
-  her head, on the unicorn), water, the dryer blowing them off; the car twinkles, waits for a gap and pulls out. On foot:
-  a tap on the pump dings, on the wash its brushes spin. Test part `ONLY=garage`.
+  her head, on the unicorn), water, the dryer blowing them off; the car twinkles, waits for a gap and pulls out. While the
+  frame waits, its two standing brushes hang folded up under the beam (behind them she was hidden). On foot: a tap on the
+  pump dings, on the wash its brushes spin. Test parts `ONLY=garage` (by the test's hook), `gtap` (real taps on the pump
+  and on the road beside the wash: only the first turns in), `gfoot` (on foot right by the pump and the wash).
 - **Riding the train** (Claude's pitch): a little open red coach right behind the engine, a bench at each end; the
   train now stops with the coach at the platform. A tap on the train: she goes to the platform and waits; when it stands
   there she climbs onto the front bench and her unicorn onto the back one, it waits a moment and goes. Round the town,

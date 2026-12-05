@@ -1513,6 +1513,7 @@ export default {
           for (const w of mine.wheels) w.rotation.z -= (me.v * dt) / 0.15;
           const atPump = gmode ? garageStep(dt) : false;
           // out: once on a plain stretch of road, she pulls in at the kerb, stops, and hops out
+          if (wantOut) gwant = false;
           if (wantOut && mode === 'drive' && !gmode && me.seg.kind === 'lane' && !nearStop()) {
             mode = 'park';
             me.latTo = 0.75;
@@ -1556,6 +1557,8 @@ export default {
     // (not where the road must stay clear: the junctions' squares, before a crossing, on the zebra)
     const nearStop = () => me.seg.stops.some(st => st.s - me.s < 2.6 && st.s - me.s > -4.4);
     const goTo = (lane, s) => {
+      // (a new way: no longer on her way to the garage, unless this is that way: goGarage sets it again)
+      gwant = false;
       let from = me.seg,
         s0 = me.s;
       if (from.kind !== 'lane') {
@@ -1832,9 +1835,12 @@ export default {
         brushes.push(g);
         return g;
       };
+      // (the two standing brushes hang folded up under the beam while it waits, and come down to wash: so that she is
+      // never hidden behind an idle frame)
       for (const z of [-0.5, 0.5]) {
         const b = brush(0.8, 'y');
-        b.position.set(0, 0.52, z);
+        b.position.set(0, 1.32, z);
+        b.scale.y = 0.3;
         gantry.add(b);
       }
       const tb = brush(1.0, 'x');
@@ -1845,7 +1851,8 @@ export default {
     }
     const IDLE = WASH_S + 1.35;
     let gp = IDLE,
-      spin = 0;
+      spin = 0,
+      down = 0;
     const gantrySolid = S.solid({ x: 0, z: 0, r: 0.75 });
     const placeGantry = () => {
       const [x, z, hx, hz] = layAt(gp, LAY);
@@ -2050,7 +2057,7 @@ export default {
       }
       if (gmode === 'wash') {
         // three passes of the frame: foam going (east), water coming back, the dryer going again
-        const P1 = [0.8, 4.6],
+        const P1 = [1.0, 4.6],
           P2 = [5.0, 8.8],
           P3 = [9.2, 13.0],
           far = me.s - 2.75;
@@ -2122,6 +2129,16 @@ export default {
       if (gmode !== 'wash' && Math.abs(gp - IDLE) > 1e-3 && (me.s > WASH_S + 2.6 || me.seg !== GL || me.lat < 0.5))
         gp += Math.sign(IDLE - gp) * Math.min(Math.abs(IDLE - gp), dt * 0.8);
       placeGantry();
+      // the standing brushes down while it washes, folded up again after
+      const want = gmode === 'wash' && gt < 12.8 ? 1 : 0;
+      if (down !== want) {
+        down += Math.sign(want - down) * Math.min(Math.abs(want - down), dt * 1.6);
+        for (const b of brushes)
+          if (b.userData.axis === 'y') {
+            b.position.y = 1.32 - 0.8 * ease(down);
+            b.scale.y = 0.3 + 0.7 * ease(down);
+          }
+      }
       if (spin > 0) {
         spin -= dt;
         for (const b of brushes) {
@@ -2172,8 +2189,8 @@ export default {
     const goGarage = () => {
       if (gmode) return;
       if (me.seg === GL && me.s > PUMP_S - 4.4 && me.s < PUMP_S - 1.2) return startGarage();
-      gwant = true;
       goTo(GL, PUMP_S - 3.4);
+      gwant = true;
     };
 
     /* ---------------- the geese: over the zebra to the shore and back ---------------- */
@@ -2490,7 +2507,7 @@ export default {
               z.lift = 0;
               z.poseName = null;
               z.with = null;
-              home(S, ZT, 1);
+              home(S, ZT, -1);
               zt = null;
             }
           }
@@ -2560,7 +2577,7 @@ export default {
         return;
       }
       if (zt && zt.mode === 'run') {
-        home(S, ZT, 1);
+        home(S, ZT, -1);
         zt = null;
       }
       rmode = 'in';
@@ -2710,10 +2727,11 @@ export default {
       }
     };
     // on the train: she runs to her own spot on the platform beside the girl's, and waits there
-    const SPOT2 = [SPOT[0] + 0.7, SPOT[1] + 0.1];
+    // (on the coach's side of the girl, a little further back: not behind the engine's cab)
+    const SPOT2 = [SPOT[0] - 0.75, SPOT[1] - 0.3];
     const sisTrainCome = () => {
       if (zt) return;
-      const z = come(S, ZT, [ox + SPOT2[0] + 3, oz + SPOT2[1]]);
+      const z = come(S, ZT, [ox + SPOT2[0] - 3, oz + SPOT2[1]]);
       if (z) zt = { mode: 'run', z, t: 0 };
     };
     const sisTrainStep = dt => {
@@ -2731,7 +2749,7 @@ export default {
         z.with = null;
         z.poseName = null;
         z.lift = 0;
-        home(S, ZT, 1);
+        home(S, ZT, -1);
         zt = null;
         return;
       }
@@ -2900,6 +2918,9 @@ export default {
             gt,
             noz: nozzle.position.toArray(),
             pump: S.onScreen(ox + pumpAt[0], 0.6, oz + pumpAt[1]),
+            gwant,
+            // (the south road beside the pump: a tap there is a way, not the garage)
+            layRoad: (p => S.onScreen(ox + p[0], 0.03, oz + p[1]))(layAt(WASH_S - 0.6, -0.45)),
             playing: S.playing() === toy,
             // (where on the screen: her car, and a spot on the main street in front of the houses)
             scr: S.onScreen(ox + me.x, 0.35, oz + me.z),
@@ -2914,6 +2935,8 @@ export default {
           },
           // (a tap on the road far east, by B; on the north road; back by the landing)
           east: () => (n => goTo(n.lane, n.s))(net.nearest(15.5, 2.0)),
+          // (on the south road's eastbound lane, just east of the garage)
+          south: () => (n => goTo(n.lane, n.s))(net.nearest(14.6, 10.7)),
           north: () => (n => goTo(n.lane, n.s))(net.nearest(-8, -9.4)),
           home: () => (n => goTo(n.lane, n.s))(net.nearest(-6, 10.8)),
           // (as a tap on the pump while she drives)
@@ -2986,7 +3009,9 @@ export default {
         vijver: [-5.6, 6.8],
         rek: [RACK[0] + 1.7, RACK[1] + 0.9],
         achter: [-9, -6.8],
-        garage: layAt(WASH_S + 1.6, 3.0).slice(0, 2)
+        garage: layAt(WASH_S + 1.6, 3.0).slice(0, 2),
+        pomp: [pumpAt[0], pumpAt[1] - 0.9],
+        wasstraat: layAt(IDLE, LAY + 1.25).slice(0, 2)
       }
     };
   }

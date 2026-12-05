@@ -121,11 +121,58 @@ export default async function (t) {
     await t.sleep(2000);
     await t.shot('tmp-shots/verkeer-garage-foot.png');
   }
+  if (!only || only === 'gtap') {
+    // real taps from her car: on the pump (there, and in), then on the south road beside the lay-by (only a way there)
+    await fresh();
+    await t.sleep(1000);
+    await t.ev(`__p.tap('auto')`);
+    ok(await until(`__p.toy('auto').mode === 'drive'`, 14), 'in, for real taps on the garage');
+    await t.ev(`__p.toyDo('auto', 'south')`);
+    await until(`!__p.toy('auto').route`, 60);
+    await t.sleep(1500);
+    let a = await t.ev(`__p.toy('auto')`);
+    await t.shot('tmp-shots/verkeer-gtap-0.png');
+    const seen = p => !!p && p[0] > 20 && p[0] < 730 && p[1] > 20 && p[1] < 300;
+    ok(seen(a.pump), 'the pump on the screen: ' + JSON.stringify(a.pump));
+    if (a.pump) await t.click(a.pump[0], a.pump[1]);
+    ok(await until(`__p.toy('auto').gmode === 'pump'`, 40), 'a real tap on the pump: there, and in');
+    ok(await until(`__p.toy('auto').gmode === null`, 60), 'and out again');
+    await t.sleep(1000);
+    a = await t.ev(`__p.toy('auto')`);
+    await t.shot('tmp-shots/verkeer-gtap-1.png');
+    ok(seen(a.layRoad), 'the road beside the wash on the screen: ' + JSON.stringify(a.layRoad));
+    if (a.layRoad) await t.click(a.layRoad[0], a.layRoad[1]);
+    await t.sleep(600);
+    a = await t.ev(`__p.toy('auto')`);
+    ok(a.route && !a.gwant && !a.gmode, 'a real tap on the road beside it: a way there, not the garage (' + [a.route, a.gwant, a.gmode] + ')');
+    let into = false;
+    for (let i = 0; i < 60 && (await t.ev(`__p.toy('auto').route`)); i++) {
+      await t.sleep(500);
+      if (await t.ev(`__p.toy('auto').gmode`)) into = true;
+    }
+    ok(!into, 'drove there without turning in');
+    await t.shot('tmp-shots/verkeer-gtap-2.png');
+    await t.ev(`__p.toyDo('auto', 'out')`);
+    await until(`__p.toy('auto').mode === null`, 12);
+  }
+  if (!only || only === 'gfoot') {
+    // on foot right by the pump and the wash frame: is she seen, does anything run into her
+    for (const k of ['pomp', 'wasstraat']) {
+      await t.ev(`__p.placeAt(${P[k].join(',')})`);
+      await t.sleep(2500);
+      await t.shot(`tmp-shots/verkeer-foot-${k}.png`);
+    }
+  }
   if (!only || only === 'ride') {
     // a tap on the coach: to the platform, in when it stands there, once round the town, off at the station
     await t.ev(`__p.placeAt(${P.station.join(',')})`);
     await t.sleep(1200);
     await t.ev(`__p.tap('koets')`);
+    if (await until(`__p.toy('trein').rmode === 'wait'`, 30)) {
+      await until(`__p.toy('trein').sis === 'wait'`, 6);
+      await t.shot('tmp-shots/verkeer-ride-wait.png');
+      if (await until(`__p.toy('trein').rmode === 'in'`, 40)) await t.shot('tmp-shots/verkeer-ride-arrive.png');
+    }
     ok(await until(`__p.toy('trein').rmode === 'ride'`, 60), 'in the coach');
     ok(await until(`__p.toy('trein').sis === 'ride'`, 5), 'her sister beside her');
     const r0 = await t.ev(`__p.toy('trein')`);
