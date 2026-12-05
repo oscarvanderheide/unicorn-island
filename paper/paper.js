@@ -81,6 +81,7 @@ import kersthuis from './set-kersthuis.js';
 import raket from './set-raket.js';
 import maan from './set-maan.js';
 import duikboot from './set-duikboot.js';
+import verkeer from './set-verkeer.js';
 import diepzee from './set-diepzee.js';
 import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
@@ -128,6 +129,7 @@ const SETS = {
   raket,
   maan,
   duikboot,
+  verkeer,
   diepzee
 };
 
@@ -1149,6 +1151,11 @@ function buildSet(def) {
       n.y = 0;
       n.normalize().negate();
       return ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n, at), new THREE.Vector3());
+    },
+    /** where the finger points on the ground: [x, z] in the world's measure, or null on the sky */
+    groundAt: (cx, cy) => {
+      const p = groundPoint(cx, cy);
+      return p ? [p.x, p.z] : null;
     },
     world: obj => {
       scene.add(obj);
@@ -2475,6 +2482,37 @@ const sfx = {
   flute() {
     const ch = CHORDS[tune.chord] || CHORDS[0];
     [2, 3, 2, 1, 3].forEach((n, i) => voice(ch[n] * 4, i * 0.95, 1.25, 'sine', 0.04, 3000, 0.16, 5));
+  },
+  /* the traffic island (set-verkeer.js): a toy car's horn, a bicycle's bell, the lights' tick, the level crossing's bell */
+  beep(p = 1) {
+    tone(523 * p, 0.12, 'square', 0.03, 0.99);
+    tone(659 * p, 0.12, 'triangle', 0.025, 0.99);
+    setTimeout(() => {
+      tone(523 * p, 0.2, 'square', 0.03, 0.98);
+      tone(659 * p, 0.2, 'triangle', 0.025, 0.98);
+    }, 170);
+  },
+  bell() {
+    [0, 150].forEach(at =>
+      setTimeout(() => {
+        tone(2093, 0.55, 'triangle', 0.04, 0.997);
+        tone(3136, 0.35, 'sine', 0.018);
+      }, at)
+    );
+  },
+  tick() {
+    tone(1500, 0.03, 'square', 0.015, 0.8);
+  },
+  ding() {
+    tone(1175, 0.35, 'triangle', 0.035, 0.995);
+    tone(1760, 0.2, 'sine', 0.012);
+  },
+  chug() {
+    noise(0.12, 0.035, 900);
+  },
+  toot() {
+    tone(587, 0.5, 'sawtooth', 0.02, 1, 5);
+    tone(740, 0.5, 'triangle', 0.025, 1, 5);
   },
   horn() {
     const ch = CHORDS[tune.chord] || CHORDS[0];

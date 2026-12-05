@@ -63,7 +63,8 @@ export const WORLDS = [
     'raket',
     'maan',
     'duikboot',
-    'diepzee'
+    'diepzee',
+    'verkeer'
   ]
 ];
 
@@ -215,3 +216,7 @@ ORIGIN.maan = [-460, 640];
 ORIGIN.duikboot = [8, 50];
 /** the deep sea: a room far beside the world, seen from the side (set-diepzee.js); the submarine goes down there and back */
 ORIGIN.diepzee = [-760, 760];
+
+/** the traffic island: a bonus out at sea south-west of the village, west of the submarine islet (only the flying unicorn
+ *  gets here; set-verkeer.js). Made at its real size, inside the sea's reach the village already asks for */
+ORIGIN.verkeer = [-34, 64];

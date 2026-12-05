@@ -1305,3 +1305,38 @@ sways her head from side to side and hums "hmm-mm" (`sfx.hum`). Then the aha, as
   started down, fell there, and was put a step aside when she arrived. Now it walks to the wall's edge on her tier and
   watches her climb, and once she is off the wall it bounds after her in one arc you can see (`climbwall.js`,
   `uni.wallLeap`); her own step over the lip slides instead of jumping. Test: `t-paper-descend.mjs` (`UP=1` the way up).
+
+## The traffic island (Oscar, 2026-12-05)
+
+"my kids like games where they can like drive around a bit in a car or scooter and wait for traffic lights and there's
+other characters in cars n bikes n whatnot ... it can be quite a large island no problem. feel free to be creative"; and
+then "we should also be able to ride a scooter, maybe a skateboard. let there be a train going around on tracks that we
+have to wait for every now and then". Built the same day (`set-verkeer.js`, brief `islands/verkeer.md`); what goes beyond
+his words is Claude's own.
+
+- **Where:** a bonus south-west of the village (`ORIGIN.verkeer`), reached by the flying unicorn like the rocket and the
+  submarine islets (`?set=verkeer` starts there). A paper toy town like a play mat: a ring road, a main street east to
+  west, a street north to south; a row of Dutch gabled houses on the main street; a red bike path round the outside.
+- **The roads are data** (`verkeer.js`): lanes on the right, turns through the junctions, the drivers. Everybody brakes
+  for whoever is ahead, her on foot, her unicorn and the geese included; nobody bumps into anybody. The crossroads in the
+  middle has lights (a tap on a pole's yellow button turns them sooner); the other four junctions are give-way, one at a
+  time, and nobody goes in unless the way out is free.
+- **Her car:** pink, with a lilac trailer for her unicorn, parked by the landing. A tap and she climbs in, the unicorn
+  hops into the trailer. The stick or the arrows drive: it keeps its lane and turns at a junction the way she pushes,
+  pushing back turns it round. A tap on a road drives there by the roads. It stops by itself at a red light, behind a car,
+  before a closed level crossing; the camera comes closer and lower while she waits. A tap on the car: its horn (drivers
+  near by wave). A tap on her: she pulls in at the kerb (never on the rails) and hops out.
+- **The others:** a fox (red car), a pig (mint car), a mouse (a little mustard car), a bear (a yellow truck of potted
+  flowers); a rabbit on her bicycle and a hedgehog on a kick scooter on the bike path. A tap: a horn and a wave, or the
+  bell. Figures on `verkeer.html`.
+- **The train:** a blue engine with a frog driving and two wagons (logs, milk cans) on an oval through the east of the
+  town; it crosses the main street twice. The barriers come down, the lamps blink, the bell rings, everybody waits. It
+  stops at its little station a while and toots before it goes.
+- **The geese:** a mother goose and three goslings waddle from their pond over the zebra crossing to the shore and back;
+  she waits at the kerb till no car is near, and everybody stops for them.
+- **The boards:** a kick scooter and a skateboard on a rack by the landing. A tap and she rides it (stick, arrows, a
+  finger), a kick now and then and gliding in between, no faster than her unicorn can trot; a tap on her and she steps
+  off, and it waits where she left it.
+- Test: `tests/t-paper-verkeer.mjs` (`ONLY=look|drive|wait|board`).
+- Not yet: her sister along (her own car behind, or on the other board); riding the train; a car wash and a petrol
+  station for the empty lawn in the south-east; the traffic only moves while she is on the island.
