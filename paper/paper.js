@@ -4703,6 +4703,7 @@ function goThrough(d) {
   if (ride.on) dismount(true);
   const twin = sets.flatMap(q => q.doors).find(q => q.name === d.name && q !== d);
   if (!twin || through) return;
+  reveal = null;
   through = { twin, t: 0, done: false };
   fadeEl.style.opacity = 1;
   sfx.door(1);
@@ -4750,6 +4751,18 @@ function stepDoors(dt) {
       balloon.on = false;
       camCut = true;
       if (through.twin.arrive) through.twin.arrive();
+      // the first time out of her front door, the village shows itself wide and the camera glides down to her (REVEAL)
+      const home = sets.find(q => q.name === 'huis');
+      if (
+        through.twin.name === 'voordeur' &&
+        home &&
+        !home.doors.includes(through.twin) &&
+        !coins.had('buiten', true)
+      ) {
+        reveal = { t: 0 };
+        // (and the morning comes up slowly out of the dark, as a film opens)
+        dip(null, 1.1, true);
+      }
     }
     if (through.t >= 0.32) through = null;
     return;
@@ -4770,6 +4783,47 @@ function stepDoors(dt) {
     (here.any || push[0] * here.dir[0] + push[1] * here.dir[1] > 0.5)
   )
     goThrough(here); // only when she walks into it, not past it
+}
+
+/* The first time out of the house (Oscar, 2026-12-07: "when exiting the house for the first time, i think we need some
+   camera movement where we maybe see the world (not fully) zoomed out a bit and in a smooth glide we zoom in to the normal
+   zoom level"). Once a save, the door's dark lifts on the village seen wide and from high up, looking past her doorstep
+   towards the square; it holds there a moment, then the camera comes in to her in one glide and ends on her shot.
+   Not a straight line (Claude's pick): the camera closes the distance first and loses its height later, so it comes in
+   along its view and then settles down behind her, as a crane does. She can walk the whole time; the glide ends on
+   whichever shot she is in by then. A toy's own shot or flying ends it at once. */
+const REVEAL = { hold: 1.9, glide: 5.4, lower: 0.9, span: 30, tall: 17, rise: 0.62, riseTall: 0.76, lean: 0.5 };
+let reveal = null;
+/** the shot over `base` at time t of the reveal: every number on its way from the wide view to the shot's own */
+function revealShot(t, base) {
+  const R = REVEAL,
+    // w: how far back it still is (1 wide, 0 at her); the height follows the distance a little later
+    w = 1 - ease(clamp((t - R.hold) / R.glide, 0, 1)),
+    wh = 1 - ease(clamp((t - R.hold - R.lower) / (R.glide - R.lower), 0, 1)),
+    mix = (a, b, k) => a + (b - a) * k,
+    dorp = sets.find(q => q.name === 'dorp'),
+    F = (dorp && dorp.spots.fountain) || [girl.x, 0, girl.z];
+  const o = {
+    span: mix(base.span, Math.max(base.span, R.span), w),
+    tall: mix(base.tall, Math.max(base.tall, R.tall), w),
+    rise: mix(base.rise, Math.max(base.rise, R.rise), wh),
+    riseTall: mix(base.riseTall, Math.max(base.riseTall, R.riseTall), wh),
+    dof: mix(base.dof, 0.35, w),
+    range: mix(base.range, 3.5, w),
+    ly: base.ly * (1 - w),
+    yaw: base.yaw * (1 - w)
+  };
+  // where it looks: between her and the square, each way blended as a point (the director looks at ax + (her - ax) * fx)
+  for (const [a, f, s] of [
+    ['ax', 'fx', F[0]],
+    ['az', 'fz', F[2]]
+  ]) {
+    const fx = mix(base[f], R.lean, w),
+      pull = (1 - base[f]) * base[a] * (1 - w) + (1 - R.lean) * s * w;
+    o[f] = fx;
+    o[a] = 1 - fx > 1e-4 ? pull / (1 - fx) : base[a];
+  }
+  return o;
 }
 
 /* ---------------- where she can stand ---------------- */
@@ -6197,7 +6251,8 @@ function goToPoint(name, o) {
           ...(o.gear || {})
         },
         coins: o.coins || 0,
-        seen: o.seen || [],
+        // (every point but the very start has been out of the house already: no first look over the village, REVEAL)
+        seen: [...(o.seen || []), 'buiten'],
         taken: [],
         own: [],
         on: {},
@@ -7123,10 +7178,22 @@ function frame(now) {
         : null;
     const base = lens ? { ...shot, ...lens } : shot;
     lens = null;
-    const want = playing && playing.shot ? { ...base, ...playing.shot } : FLY ? { ...base, ...FLY } : base,
+    if (reveal && ((playing && playing.shot) || flight.on)) reveal = null;
+    if (reveal && (reveal.t += dt) > REVEAL.hold + REVEAL.glide) reveal = null;
+    const want =
+        playing && playing.shot
+          ? { ...base, ...playing.shot }
+          : FLY
+            ? { ...base, ...FLY }
+            : reveal
+              ? { ...base, ...revealShot(reveal.t, base) }
+              : base,
       k = camCut
         ? 1
-        : 1 - Math.exp(-dt * (playing && playing.shot ? playing.rate || 0.9 : flight.intro ? 3 : FLY ? 1.2 : 1.7));
+        : 1 -
+          Math.exp(
+            -dt * (playing && playing.shot ? playing.rate || 0.9 : flight.intro ? 3 : FLY ? 1.2 : reveal ? 3 : 1.7)
+          );
     for (const n of SHOT_KEYS) {
       // (the turn round her goes the short way: a shot that circles her, the cake's stair, may leave it a whole turn on)
       const w = n === 'yaw' ? want.yaw + Math.PI * 2 * Math.round((cam.yaw - want.yaw) / (Math.PI * 2)) : want[n];
@@ -7383,6 +7450,12 @@ window.__p = {
         }
     return false;
   },
+  /** the first look over the village out of her front door: how far into it (seconds), or null; and whether it has been */
+  reveal: () => ({
+    t: reveal ? +reveal.t.toFixed(2) : null,
+    had: purse.seen.has('buiten'),
+    span: +cam.span.toFixed(2)
+  }),
   placeAt(x, z) {
     watch.excuse(1.2, 'placeAt');
     girl.x = x;

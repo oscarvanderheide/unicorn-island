@@ -828,6 +828,22 @@ this is our first time flying, cant we do something cool with the camera to give
   take-offs are as before.
 - Test: `tests/t-paper-firstflight.mjs` (stills of the film's end and every 0.7 s of the flight).
 
+## The first step outside (Oscar, 2026-12-07)
+
+"when exiting the house for the first time, i think we need some camera movement where we maybe see the world (not fully)
+zoomed out a bit and in a smooth glide we zoom in to the normal zoom level. not sure if it should be straight line glide or
+curved"
+
+- Once a save (`purse.seen` 'buiten'), coming out of her front door: the dark lifts slowly on the village seen wide and
+  from high up (the house, the square, the playground, the bridges and the forest across the water), it holds still a
+  moment, then the camera comes in to her in one glide of about five seconds and ends on the shot she is in (`REVEAL`,
+  `revealShot` in paper.js). About seven seconds all told.
+- **Curved, my pick:** the distance closes first and the height follows a little later, so the camera comes in along its
+  view and then settles down level behind her, as a crane does. No turn sideways. She can walk the whole time (no film
+  bars); a toy's own shot, flying or another door ends it.
+- Every story point but the very start counts as having been out; an old save sees it once, on its next way out.
+- Test: `tests/t-paper-reveal.mjs` (a new game, out of the door, stills every 0.5 s, and no second glide).
+
 ## Every round its own baby, the old ones in the pen (Oscar, 2026-12-03)
 
 "yes please. not sure how you would implement a shy unicorn. but if its just different colors and things like that thats
