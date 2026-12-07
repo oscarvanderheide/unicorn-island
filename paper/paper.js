@@ -6405,6 +6405,7 @@ function closeOpening(then) {
   setTimeout(() => opening.remove(), 600);
   if (then) then();
 }
+let thrownAway = false;
 function openingPicks() {
   const row = document.createElement('div');
   row.className = 'op-picks';
@@ -6437,7 +6438,11 @@ function openingPicks() {
       b.appendChild(savePicture(sv));
       b.onclick = () => {
         sfx.chime();
-        if (n === saveSlot) closeOpening(SAVED ? null : newNight);
+        // (the game behind was thrown away just now: a fresh one needs the page started again, straight in)
+        if (n === saveSlot && thrownAway) {
+          goAgain();
+          location.replace(location.href);
+        } else if (n === saveSlot) closeOpening(SAVED ? null : newNight);
         else playSlot(n);
       };
       // under a card with a game in it: the bin, held a moment to throw that game away (as in the save book)
@@ -6450,13 +6455,10 @@ function openingPicks() {
           store.del(slotKey(n));
           dropPrints(n);
           if (n === saveSlot && SAVED) {
-            // (the game behind is the one thrown away: start the page again, straight to these cards)
+            // the game behind is the one thrown away: it is no longer written, and the cards stay where they are
+            // (Oscar: the page starting again here looked as if the game reloaded)
             saving = false;
-            try {
-              sessionStorage.setItem('eh-paper-go', 'picks');
-            } catch (e) {}
-            location.replace(location.href);
-            return;
+            thrownAway = true;
           }
           row.remove();
           openingPicks();
@@ -6490,9 +6492,8 @@ function holdBin(sv, n, gone) {
   bin.addEventListener('pointercancel', let_);
   return bin;
 }
-function openingTitle(quick) {
+function openingTitle() {
   opening.classList.add('ready');
-  if (quick) opening.classList.add('quick');
   // the title is up already (index.html puts it there at the first paint): the cards a while after it began, as ever
   const up = opening.querySelector('.op-title');
   if (up) {
@@ -6518,7 +6519,7 @@ function openingTitle(quick) {
     h.appendChild(wd);
   });
   opening.appendChild(h);
-  setTimeout(openingPicks, quick ? 0 : 1500);
+  setTimeout(openingPicks, 1500);
 }
 if (opening && opening.isConnected && STORY && !TESTING) {
   addEventListener('keydown', blockKeys, true);
@@ -6530,9 +6531,7 @@ if (opening && opening.isConnected && STORY && !TESTING) {
   } catch (e) {}
   // (two frames, so the world is on the screen behind it before the dark thins)
   requestAnimationFrame(() =>
-    requestAnimationFrame(() =>
-      go === 'picks' ? openingTitle(true) : go ? closeOpening(SAVED ? null : newNight) : openingTitle()
-    )
+    requestAnimationFrame(() => (go ? closeOpening(SAVED ? null : newNight) : openingTitle()))
   );
 } else {
   if (opening) opening.remove();
