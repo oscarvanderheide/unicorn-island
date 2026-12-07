@@ -109,11 +109,12 @@ export const EGG = {
   }
 };
 
-/** The dream: built in the bedroom (set-huis.js). `at`: [x, y, z] in the set's measure, where the cloud hangs. Gives back
+/** The dream: built in the bedroom (set-huis.js). `at`: [x, y, z] in the set's measure, where the cloud hangs; `heads()`:
+ *  the two sleepers' heads in the world, for the puffs to end at. Gives back
  *  { start(done), step(dt), on() }. All cut paper (Oscar: "the dream should have paper egg/unicorn not 3d"): a cloud cut
  *  from pale card with two little puffs leading down to the sleepers; on it the egg's own card wobbles, cracks and opens,
  *  and the baby unicorn's own card hops out. Then the cloud folds away and `done` is called. */
-export function dream(S, at) {
+export function dream(S, at, heads = null) {
   const g = new THREE.Group();
   g.position.set(...at);
   g.visible = false;
@@ -161,23 +162,43 @@ export function dream(S, at) {
     front.position.set(0, -0.1, -0.02);
     g.add(front);
   }
-  // little puffs down to each sleeper: they share it
-  // (they step down towards the sleepers' heads and stop above them, clear of the beds)
-  for (const [x, y, r] of [
-    [-1.42, -0.62, 0.13],
-    [-1.72, -0.76, 0.09],
-    [-1.95, -0.86, 0.06],
-    [1.42, -0.62, 0.13],
-    [1.72, -0.76, 0.09],
-    [1.95, -0.86, 0.06]
-  ]) {
-    const b = card(circlePts(r + 0.025, 3, 16), 0.03, lit('#fbf7ee'));
-    b.position.set(x, y, -0.05);
-    g.add(b);
-    const f = card(circlePts(r, 3, 16), 0.03, lit('#bfcdf0'));
-    f.position.set(x, y, -0.02);
-    g.add(f);
-  }
+  // little puffs down to each sleeper: they share it. Each trail starts under the cloud's side and steps down to just over
+  // that sleeper's head, wherever it lies (Oscar 2026-12-07: they were at fixed spots, "kinda misplaced, especially for kid
+  // on the left")
+  const R = [0.13, 0.09, 0.06],
+    trails = [-1, 1].map(side =>
+      R.map((r, i) => {
+        const p = new THREE.Group(),
+          b = card(circlePts(r + 0.025, 3, 16), 0.03, lit('#fbf7ee')),
+          f = card(circlePts(r, 3, 16), 0.03, lit('#bfcdf0'));
+        b.position.z = -0.05;
+        f.position.z = -0.02;
+        p.add(b, f);
+        p.position.set(side * [1.42, 1.72, 1.95][i], [-0.62, -0.76, -0.86][i], 0);
+        g.add(p);
+        return p;
+      })
+    );
+  const v = new THREE.Vector3();
+  const aim = () => {
+    const hs = (heads && heads()) || [];
+    if (hs.length !== 2) return;
+    hs.sort((a, b) => a.x - b.x).forEach((h, s) => {
+      // (the head in the cloud's own measure: its set's measure, less where the cloud hangs. Lying down, the top of her
+      // head points to the bed's end: the last puff hangs a little in from it, over her face)
+      g.parent.worldToLocal(v.copy(h)).sub(g.position);
+      const side = s ? 1 : -1,
+        x0 = side * 1.32,
+        y0 = -0.66,
+        x1 = v.x - side * 0.2,
+        y1 = v.y + 0.24;
+      trails[s].forEach((p, i) => {
+        const k = [0, 0.5, 1][i];
+        p.position.x = x0 + (x1 - x0) * k;
+        p.position.y = y0 + (y1 - y0) * k;
+      });
+    });
+  };
   const egg = S.figure('droomei', EGG),
     baby = S.figure('droomeenhoorn', FIGS.baby),
     [wx, wz] = S.at([at[0], at[2]]);
@@ -224,10 +245,12 @@ export function dream(S, at) {
       frame = 0;
       g.visible = true;
       g.scale.setScalar(0.01);
+      aim();
     },
     step(dt) {
       if (t < 0) return;
       t += dt > 0 ? Math.min(dt, 0.05) : 0;
+      aim();
       const k = t < 0.9 ? t / 0.9 : t > 8.2 ? Math.max(0, 1 - (t - 8.2) / 0.7) : 1;
       g.scale.setScalar(Math.max(0.01, k * (1 + Math.sin(t * 1.3) * 0.015)));
       // the egg wobbles, cracks, and then (Oscar: "just let the egg hatch and then some confetti and then the egg dissapears and the baby unicorn appears") a burst of confetti: the egg is gone and the baby is there

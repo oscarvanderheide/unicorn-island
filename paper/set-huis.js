@@ -718,7 +718,9 @@ export default {
     S.door('voordeur', [-W / 2, D / 2 - 0.3, W / 2, D / 2 + 0.1], [0, D / 2 - 0.95], [0, 1]); // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it)
 
     /* ---------------- a bed is a toy: she hops on and lies down under her blanket; any push or a touch and she is up again ---------------- */
-    const theDream = dream(S, [0, 1.96, -D / 2 + 0.5]);
+    const theDream = dream(S, [0, 1.96, -D / 2 + 0.5], () =>
+      [girl, S.zus()].filter(f => f && f.g.visible && /^bed[LR]/.test(f.poseName || '')).map(f => S.head(f))
+    );
     /* lying down and getting up (Oscar: getting into bed was "a bit abrupt", sitting one moment and asleep under the
        blanket the next): one way between sitting on the bed (k = 0) and lying under her blanket (k = 1), for either
        sister, both ways, so getting up is the same film backwards and a push halfway turns her round where she is.
