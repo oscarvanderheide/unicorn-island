@@ -64,7 +64,10 @@ body.cinema .btn,body.cinema #coins{opacity:0;pointer-events:none}
 #opening.ready{background-color:rgba(26,32,46,.5)}
 #opening.gone{opacity:0;pointer-events:none}
 #opening.picking{-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
-#opening.quick .op-title span span{animation:none}
+/* a new game: the mirror comes over a plain dark (paper.js newNight), before anything of the game shows */
+#opening.mirror{background-color:#2c3b45}
+#opening .op-title,#opening .op-picks{transition:opacity .4s}
+#opening.mirror .op-title,#opening.mirror .op-picks{opacity:0;pointer-events:none}
 .op-picks .savecol{gap:20px}
 .op-picks .savebin{width:44px;height:44px}
 .op-dots{display:flex;gap:16px}

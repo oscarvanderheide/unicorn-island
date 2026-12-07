@@ -6380,23 +6380,30 @@ if (TESTING && SAVED && SAVED.after) {
    first, the title once built). Then the dark thins to show the room behind and the picker comes, at least 1.5 seconds
    after the title began: the three
    save cards as in the save book (a tap plays one), or with no save at all one big play button. A new game opens the
-   mirror (her look) first; when it closes she sleeps on a while, then the dream. A save chosen from the picker or the
+   mirror (her look) first, over the dark before anything of the game shows (Oscar: "the character selection should be
+   shown before the actual game starts with the girls in bed"); when it closes the dark lifts off the girls asleep in
+   their beds, and a while later the dream. A save chosen from the picker or the
    save book starts the page again, and that start goes straight in (sessionStorage 'eh-paper-go') */
 const opening = document.getElementById('opening'),
   DREAM_WAIT = 4.9;
 const homeSet = () => sets.find(q => q.name === 'huis');
 function newNight() {
-  setTimeout(
-    () =>
-      looks.open(() => {
-        const h = homeSet();
-        if (h && h.dreamIn) h.dreamIn(DREAM_WAIT);
-      }),
-    350
+  // the title and cards go, the dark thickens again, and the mirror comes over it (above the opening)
+  opening.classList.add('mirror');
+  looks.open(() =>
+    closeOpening(() => {
+      const h = homeSet();
+      if (h && h.dreamIn) h.dreamIn(DREAM_WAIT);
+    })
   );
+  const veil = document.getElementById('mirrorbook');
+  if (veil) veil.style.zIndex = 31;
 }
+/** into the game from the opening: a save goes straight in, a new game through the mirror first */
+const startGame = () => (SAVED ? closeOpening() : newNight());
+// (keys wait while the opening is up, except for the mirror on it)
 const blockKeys = e => {
-  if (document.getElementById('opening')) e.stopImmediatePropagation();
+  if (document.getElementById('opening') && !document.getElementById('mirrorbook')) e.stopImmediatePropagation();
 };
 function closeOpening(then) {
   opening.classList.add('gone');
@@ -6419,7 +6426,7 @@ function openingPicks() {
       '<svg viewBox="0 0 32 32"><path d="M11 7.5v17c0 1 1.1 1.6 2 1.1l13-8.5c.8-.5.8-1.7 0-2.2l-13-8.5c-.9-.5-2 .1-2 1.1z" fill="#fcf8f1"/></svg>';
     b.onclick = () => {
       sfx.chime();
-      closeOpening(SAVED ? null : newNight);
+      startGame();
     };
     row.appendChild(b);
   } else
@@ -6442,7 +6449,7 @@ function openingPicks() {
         if (n === saveSlot && thrownAway) {
           goAgain();
           location.replace(location.href);
-        } else if (n === saveSlot) closeOpening(SAVED ? null : newNight);
+        } else if (n === saveSlot) startGame();
         else playSlot(n);
       };
       // under a card with a game in it: the bin, held a moment to throw that game away (as in the save book)
@@ -6530,9 +6537,7 @@ if (opening && opening.isConnected && STORY && !TESTING) {
     sessionStorage.removeItem('eh-paper-go');
   } catch (e) {}
   // (two frames, so the world is on the screen behind it before the dark thins)
-  requestAnimationFrame(() =>
-    requestAnimationFrame(() => (go ? closeOpening(SAVED ? null : newNight) : openingTitle()))
-  );
+  requestAnimationFrame(() => requestAnimationFrame(() => (go ? startGame() : openingTitle())));
 } else {
   if (opening) opening.remove();
   if (STORY && !SAVED) homeSet().dreamIn(DREAM_WAIT);

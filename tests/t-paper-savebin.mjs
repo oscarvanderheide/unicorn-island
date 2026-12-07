@@ -58,7 +58,9 @@ export default async function (t) {
   // a tap on the emptied card: a new game in it
   await t.ev(`document.querySelectorAll('.op-picks .savecard')[0].click()`);
   await t.sleep(1500);
-  ok(await until(`!document.getElementById('opening')`, 20), 'into the game');
+  ok(await until(`!!document.getElementById('mirrorbook')`, 20), 'a new game: the mirror first');
+  await t.ev(`document.querySelector('.mir-x').click()`);
+  ok(await until(`!document.getElementById('opening')`, 5), 'into the game');
   ok(!(await t.ev(`window.__stay`)), 'started afresh');
   await t.sleep(3000);
   await shot('2-new');
