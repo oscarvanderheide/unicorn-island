@@ -52,4 +52,5 @@ No letters or digits anywhere: not on the monitor, the console or the signs.
 ## What must stay
 
 The places `start`, `deur`, `heli`, `ambulance`, `bank`; inside `start`, `scanner`, `dokter`, `weegschaal`,
-`controle`; the toy `mri` (the film).
+`lichtbak`, `controle`; the toys `mri` (the film), `dokter`, `weegschaal`, `lichtbak`, and outside `ambulance`, `heli`,
+`patient` (their code: `hospitaltoys.js`).

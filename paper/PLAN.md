@@ -1385,3 +1385,30 @@ his words is Claude's own.
   the camera, sliding over along the bench at the oval's ends); off they get together. Cars stop for her as for the girl.
 - Not yet: her sister in the car (the trailer is the unicorn's); other drivers at the garage; the traffic only moves
   while she is on the island.
+
+## The hospital island and the MRI scanner (Oscar, 2026-12-07)
+
+"How about creating a secret island with a hospital and inside it, there should be a way of going inside an MRI scanner
+and then operator will see something funny inside the character going inside the scanner. Could be a cutscene. Make sure
+there's enough other things to do see and interact with just like on other islands." (For a talk to MRI researchers,
+demoing what Claude Code can make.) Built the same day (`set-ziekenhuis.js` outside, `set-mri.js` inside, the toys in
+`hospitaltoys.js`, the scan pictures in `scan.js`, figures on `ziekenhuis.html`, brief `islands/ziekenhuis.md`); what
+goes beyond his words is Claude's own.
+
+- **Where:** a secret out at sea north-west beyond the forest (`ORIGIN.ziekenhuis`), reached only by the flying unicorn
+  (`?set=ziekenhuis` starts there). A white hospital with a pink heart-and-plus sign (not a red cross), glass doors that
+  slide open as she comes, birches and chamomile in patches.
+- **The scan (a film):** a tap on the scanner, its table or the nurse. She lies down on the table, the nurse lays the head
+  coil over her head, the table slides her in head first; the camera goes behind the glass to the operator while the
+  scanner knocks and buzzes and her head comes in line by line on the monitor, a grey sagittal slice. Then the funny
+  part, in turn: her brain's activity lighting up red and yellow in the shape of a unicorn (with a colour bar), a unicorn
+  running in a wheel in her head, the sweets she ate. The operator leans in, stares over her glasses and laughs till she
+  cries. Back out, a coin the first time.
+- **Inside, the check-up corner (Claude's):** the doctor listens to her heart with the stethoscope (ba-dum, paper hearts
+  float up), every other time her unicorn's, quicker and higher; a scale whose needle swings on a real spring, round and
+  round when her unicorn hops on; a light box with X-rays in turn: a cat that swallowed a fish, a dog with a rubber duck in
+  its tummy, a unicorn whose horn is a bone too.
+- **Outside (Claude's):** an ambulance whose blue lamps flash and sing two notes (it wakes the grandpa); a pink helicopter
+  on its pad: each tap gives the rotor a push, it slows by itself, and pushed fast enough it lifts off, hovers rocking and
+  settles again (a coin the first lift-off); a grandpa in a wheelchair with his leg in plaster under the birches, asleep,
+  who waves his crutch and wiggles his toes; three coins lying about.

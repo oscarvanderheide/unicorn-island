@@ -528,3 +528,96 @@ export function scanGag(kind, f = 0) {
   }
   return c;
 }
+
+/* ---------------- the light box's X-rays (hospitaltoys.js): white bones on dark blue film, something funny in each ----------------
+   'kat'      a cat, and the whole fish it swallowed, bones and all
+   'hond'     a dog, a rubber duck in its tummy
+   'eenhoorn' a unicorn: its horn is a bone too, and its heart a heart */
+export function xray(kind) {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 192;
+  const g = c.getContext('2d'),
+    soft = 'rgba(120,150,175,.32)',
+    bone = 'rgba(232,240,245,.95)',
+    line = (pts, w = 5, col = bone) => {
+      g.strokeStyle = col;
+      g.lineWidth = w;
+      g.lineCap = g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(...pts[0]);
+      for (const p of pts.slice(1)) g.lineTo(...p);
+      g.stroke();
+    },
+    ell = (x, y, rx, ry, col = bone, rot = 0) => {
+      g.fillStyle = col;
+      g.beginPath();
+      g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+      g.fill();
+    };
+  const bg = g.createLinearGradient(0, 0, 0, 192);
+  bg.addColorStop(0, '#16253a');
+  bg.addColorStop(1, '#0b1422');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, 256, 192);
+  g.filter = 'blur(0.8px)';
+  const spine = (x0, x1, y, n, bend = 0) => {
+    for (let i = 0; i <= n; i++) {
+      const k = i / n;
+      ell(x0 + (x1 - x0) * k, y - Math.sin(k * Math.PI) * bend, 5, 6);
+    }
+  };
+  if (kind === 'kat') {
+    ell(120, 104, 70, 36, soft);
+    ell(196, 76, 30, 26, soft);
+    line([[190, 54], [184, 34], [200, 50]], 10, soft);
+    line([[212, 54], [220, 34], [222, 56]], 10, soft);
+    spine(60, 176, 92, 12, 10);
+    for (let i = 0; i < 6; i++) line([[96 + i * 12, 86], [90 + i * 12, 118]], 3.4);
+    ell(198, 78, 22, 18, 'rgba(232,240,245,.55)');
+    ell(208, 74, 4, 4, '#16253a');
+    for (const x of [66, 84, 152, 170]) line([[x, 112], [x - 2, 156]], 4.5);
+    line([[52, 92], [30, 70], [26, 44]], 4);
+    // the fish inside: its spine, its ribs, its head and tail
+    line([[96, 112], [146, 112]], 3, '#ffffff');
+    for (let i = 0; i < 6; i++) line([[102 + i * 8, 104], [104 + i * 8, 120]], 2, '#ffffff');
+    ell(150, 112, 7, 6, '#ffffff');
+    line([[96, 112], [86, 104], [86, 120], [96, 112]], 2.4, '#ffffff');
+  } else if (kind === 'hond') {
+    ell(118, 100, 74, 34, soft);
+    ell(198, 70, 30, 24, soft);
+    ell(222, 78, 18, 12, soft);
+    spine(54, 176, 88, 12, 6);
+    for (let i = 0; i < 6; i++) line([[92 + i * 12, 82], [88 + i * 12, 116]], 3.4);
+    ell(200, 70, 20, 16, 'rgba(232,240,245,.55)');
+    line([[206, 82], [232, 84]], 5);
+    for (const x of [62, 80, 150, 168]) line([[x, 110], [x, 160]], 4.5);
+    line([[48, 86], [26, 74]], 4);
+    // the rubber duck it swallowed: round, bright, its beak and its eye
+    ell(124, 112, 16, 12, '#ffffff');
+    ell(138, 98, 9, 9, '#ffffff');
+    line([[146, 98], [154, 100]], 4, '#ffffff');
+    ell(140, 96, 1.8, 1.8, '#16253a');
+  } else {
+    ell(116, 100, 66, 32, soft);
+    line([[166, 86], [196, 50]], 22, soft);
+    ell(206, 50, 22, 15, soft, -0.3);
+    spine(58, 168, 90, 11, 8);
+    for (let i = 0; i < 6; i++) line([[92 + i * 12, 84], [88 + i * 12, 116]], 3.4);
+    line([[170, 84], [194, 54]], 6);
+    ell(206, 50, 15, 10, 'rgba(232,240,245,.6)', -0.3);
+    // its horn, a bone too, and its heart a heart
+    line([[200, 38], [214, 6]], 5, '#ffffff');
+    for (let i = 0; i < 4; i++) line([[201 + i * 3.4, 32 - i * 7], [207 + i * 3.4, 34 - i * 7]], 1.6, '#16253a');
+    g.fillStyle = 'rgba(255,170,200,.9)';
+    g.beginPath();
+    g.moveTo(140, 116);
+    g.bezierCurveTo(124, 104, 128, 88, 140, 96);
+    g.bezierCurveTo(152, 88, 156, 104, 140, 116);
+    g.fill();
+    for (const x of [66, 84, 146, 164]) line([[x, 112], [x + 2, 162]], 4.5);
+    line([[54, 92], [30, 112], [36, 130]], 5);
+  }
+  g.filter = 'none';
+  return c;
+}

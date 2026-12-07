@@ -2508,6 +2508,16 @@ const sfx = {
   buzz() {
     tone(880, 0.05, 'square', 0.009, 1);
   },
+  /* the hospital island (hospitaltoys.js): a heartbeat in the stethoscope (p: higher and quicker for a unicorn), the
+     ambulance's two notes, the scale's spring */
+  heart(p = 1) {
+    tone(72 * p, 0.14, 'sine', 0.16, 0.7);
+    setTimeout(() => tone(66 * p, 0.16, 'sine', 0.12, 0.7), 170 / p);
+  },
+  siren(hi) {
+    tone(hi ? 660 : 495, 0.46, 'triangle', 0.035, 1);
+    tone(hi ? 1320 : 990, 0.46, 'sine', 0.008, 1);
+  },
   /* the traffic island (set-verkeer.js): a toy car's horn, a bicycle's bell, the lights' tick, the level crossing's bell */
   beep(p = 1) {
     tone(523 * p, 0.12, 'square', 0.03, 0.99);
