@@ -284,7 +284,7 @@ export default async function (t) {
     await open('?set=dorp', LAND); await t.sleep(1200);
     const toy = () => t.ev(`__p.toy('wip')`), sp = await t.ev(`__p.dbg.set.spots.wip`), key = async () => { await t.ev(`__p.keys(['d'])`); await t.sleep(70); await t.ev(`__p.keys([])`); }, space = async () => { await t.send('Input.dispatchKeyEvent', { type: 'keyDown', key: ' ', code: 'Space', windowsVirtualKeyCode: 32 }); await t.send('Input.dispatchKeyEvent', { type: 'keyUp', key: ' ', code: 'Space', windowsVirtualKeyCode: 32 }); };
     await t.ev(`__p.placeAt(${sp[0] - 1}, ${sp[2] + 2})`); await t.sleep(2600); await t.shot('tmp-shots/y-wip-land.png');
-    await tapOn('wip'); ok(await until(`__p.toy('wip').mode === 'ride'`, 6), 'a tap on the seesaw: she sits on her end'); ok((await toy()).sister, 'and her sister comes running and hops onto the other'); await t.sleep(300); await t.shot('tmp-shots/y-wip-sister-land.png');
+    await tapOn('wip'); ok(await until(`__p.toy('wip').mode === 'ride'`, 14), 'a tap on the seesaw: she sits on her end, her sister runs over and hops on'); ok((await toy()).sister, 'and her sister comes running and hops onto the other'); await t.sleep(300); await t.shot('tmp-shots/y-wip-sister-land.png');
     ok((await toy()).psi === 1, 'it rests with her end down'); await key(); ok(await until(`__p.toy('wip').psi < 0`, 2), 'a push to the side: she kicks off and goes up'); await t.shot('tmp-shots/y-wip-up-land.png');
     ok(await until(`__p.toy('wip').psi === 1`, 4), 'the unicorn kicks off in its turn and she comes down again'); ok(await until(`__p.toy('wip').uair > .2`, 1), 'her end lands: the unicorn is thrown up');
     // kick off just as she lands, four times: the streak grows and the unicorn turns a somersault

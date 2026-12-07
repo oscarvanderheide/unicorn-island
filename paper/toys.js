@@ -6,7 +6,7 @@
 // face) and calls S.stopPlay() when she is off. toy.look is where the camera looks meanwhile, so the picture holds still.
 import { THREE, paper } from './kit.js';
 import { S as cS } from './cut.js';
-import { come, home } from './sister.js';
+import { come, home, run } from './sister.js';
 
 const COL = {
   post: '#5f9fae',
@@ -812,21 +812,28 @@ export function seesaw(S, x, y, z) {
     girl.view = 'side';
     girl.poseName = air > 0.06 ? 'up' : 'sit';
   };
-  // the other end is her sister's (Oscar: "when going on the seesaw, the other girl should join"): she comes running from the side, and runs home to bed when they get off
+  // the other end is her sister's (Oscar: "when going on the seesaw, the other girl should join"): she comes running from
+  // wherever she is, round what stands in the way, stops at the foot of her end (where the girl stood at hers) and hops on;
+  // she runs home to bed when they get off. (She used to be slid in a straight line from far out of the picture onto her
+  // seat in under a second: Oscar, 2026-12-07, "the other sister just like zapss really fast onto it. not realistic")
+  const foot = [wx + A - 0.05, wz + 0.72];
+  let uk = 0,
+    urun = 0;
   const useat = k => {
+    // k: how far through her hop from where she stood onto her seat
     const tx = wx + (A - 0.05) * Math.cos(psi * TMAX),
       ty = endY(1) - 0.12 + uair;
     uni.out = true;
     uni.asleep = false;
     uni.floatY = undefined;
     uni.y = y;
-    uni.walking = k < 0.75;
+    uni.walking = false;
     uni.view = 'side';
     uni.face = -1;
-    uni.poseName = k < 0.75 ? null : uair > 0.06 ? 'up' : 'sit';
+    uni.poseName = k < 0.6 ? null : uair > 0.06 ? 'up' : 'sit';
     uni.x = from[0] + (tx - from[0]) * k;
     uni.z = from[1] + (wz + 0.02 - from[1]) * k;
-    uni.lift = ty * k + Math.sin(k * Math.PI) * 0.5;
+    uni.lift = ty * k + Math.sin(k * Math.PI) * 0.3;
     uni.lean = flip > 0 ? (1 - flip) * Math.PI * 2 : 0;
   };
   const toy = {
@@ -835,14 +842,32 @@ export function seesaw(S, x, y, z) {
       t += dt;
       pivot.rotation.z = psi * TMAX;
       if (mode === 'on') {
-        const k = Math.min(1, t / 0.35),
-          k2 = Math.min(1, t / 1.1);
+        const k = Math.min(1, t / 0.35);
         seat();
         girl.z = wz + 0.02 + (1 - k) * 0.7;
         girl.lift = endY(-1) * k + Math.sin(k * Math.PI) * 0.3;
         girl.poseName = k > 0.6 ? 'sit' : null;
-        useat(k2 < 0.75 ? (k2 / 0.75) * 0.8 : 0.8 + ((k2 - 0.75) / 0.25) * 0.2);
-        if (k2 >= 1) {
+        if (!uk) {
+          // her sister runs over (she sits and waits, her end down)
+          uni.out = true;
+          uni.asleep = false;
+          uni.floatY = undefined;
+          uni.poseName = null;
+          uni.lift = 0;
+          urun += dt;
+          const there = run(uni, foot[0], foot[1], dt, 3.4);
+          uni.y = S.heightAt(uni.x, uni.z) ?? y;
+          // (stuck somewhere for long: she hops on from where she is)
+          if ((there || urun > 9) && k >= 1) {
+            uk = 0.001;
+            from = [uni.x, uni.z];
+            sfx.hop();
+          }
+          return;
+        }
+        uk = Math.min(1, uk + dt / 0.4);
+        useat(uk);
+        if (uk >= 1) {
           mode = 'ride';
           sfx.hop();
           land = 9;
@@ -975,7 +1000,8 @@ export function seesaw(S, x, y, z) {
         was = true;
         leave = false;
         come(S, toy, [wx + A + 3.2, wz + 0.4]);
-        from = [uni.x, uni.z];
+        uk = urun = 0;
+        from = foot;
         S.play(toy);
       },
       1.1

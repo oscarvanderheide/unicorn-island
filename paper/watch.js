@@ -445,6 +445,8 @@ export function makeWatch(on) {
       for (const f of shown) {
         if (f.flat || f.floatY !== undefined || (f.lift || 0) > 0.15 || f.H < 0.3) continue;
         if (s.carried(f)) continue;
+        // (who sits, sits on something: the seesaw's end rests 0.149 above the ground, and she sat "inside" its wall)
+        if (f.poseName === 'sit') continue;
         const gy = s.heightAt(f.x, f.z);
         if (gy !== null && (f.y || 0) - gy > 0.4) continue;
         for (const q of s.sets) {
