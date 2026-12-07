@@ -64,7 +64,9 @@ export const WORLDS = [
     'maan',
     'duikboot',
     'diepzee',
-    'verkeer'
+    'verkeer',
+    'ziekenhuis',
+    'mri'
   ]
 ];
 
@@ -220,3 +222,10 @@ ORIGIN.diepzee = [-760, 760];
 /** the traffic island: a bonus out at sea south-west of the village, west of the submarine islet (only the flying unicorn
  *  gets here; set-verkeer.js). Made at its real size, inside the sea's reach the village already asks for */
 ORIGIN.verkeer = [-34, 64];
+
+/** the hospital island: a secret out at sea north-west, beyond the forest's west shore and the fortune-teller's pines (only
+ *  the flying unicorn gets here; set-ziekenhuis.js). Made at its real size, inside the sea's reach the forest and the
+ *  traffic island already ask for */
+ORIGIN.ziekenhuis = [-56, -44];
+/** inside the hospital: the scanner's room far beside the world (set-mri.js), in through the hospital's doors */
+ORIGIN.mri = [-200, 300];

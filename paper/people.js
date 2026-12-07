@@ -1750,3 +1750,6 @@ export const PROPS = {
   wol: { w: 110, h: 80, draw: g => wool(g, 38, 38, 1.1), frames: 1, size: 0.26, does: ['wool'] },
   noot: { w: 78, h: 72, draw: moved(4, drawNoot), frames: 2, size: 0.22, does: ['quaver', 'two quavers'] }
 };
+
+/** the doll's parts, for people drawn in other files (the hospital's, hospitalcards.js) */
+export { head, arm, leg, hairTop, arc, round, strip, SKIN };

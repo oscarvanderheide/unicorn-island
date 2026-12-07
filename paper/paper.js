@@ -82,6 +82,8 @@ import raket from './set-raket.js';
 import maan from './set-maan.js';
 import duikboot from './set-duikboot.js';
 import verkeer from './set-verkeer.js';
+import ziekenhuis from './set-ziekenhuis.js';
+import mri from './set-mri.js';
 import diepzee from './set-diepzee.js';
 import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
@@ -130,6 +132,8 @@ const SETS = {
   maan,
   duikboot,
   verkeer,
+  ziekenhuis,
+  mri,
   diepzee
 };
 
@@ -2495,6 +2499,14 @@ const sfx = {
   flute() {
     const ch = CHORDS[tune.chord] || CHORDS[0];
     [2, 3, 2, 1, 3].forEach((n, i) => voice(ch[n] * 4, i * 0.95, 1.25, 'sine', 0.04, 3000, 0.16, 5));
+  },
+  /* the hospital's scanner (set-mri.js): its slow knock, and the fast buzz of a scan coming in (soft: Oscar's ears) */
+  knock() {
+    tone(150, 0.09, 'square', 0.022, 0.8);
+    noise(0.05, 0.02, 500);
+  },
+  buzz() {
+    tone(880, 0.05, 'square', 0.009, 1);
   },
   /* the traffic island (set-verkeer.js): a toy car's horn, a bicycle's bell, the lights' tick, the level crossing's bell */
   beep(p = 1) {
