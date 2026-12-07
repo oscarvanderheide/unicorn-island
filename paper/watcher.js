@@ -11,7 +11,19 @@ import { THINGS } from './things.js';
 import { E, U, C, piece, ink, line } from './cut.js';
 
 /* the heaps he hides behind, one kind per island: a paper card, wider than he is, drawn like everything else */
-const HEAP = { w: 220, h: 120, frames: 1, size: 0.62, thing: true };
+// The heaps are drawn on a 220 x 120 field, but they reach past it (bumps out to -16 and 236, bases down to 120) and the
+// backing card grows 5 round that: on a card of that size they were cut off straight at the sides and the bottom
+// (Oscar, 2026-12-07: "bushes with the dude with binoculars look cut off"). So the card is bigger and the drawing sits in
+// its middle (PAD), at the same size in the world (size goes with h), and sinks by what it rose so it stands where it stood.
+const PAD = [25, 15],
+  HEAP = { w: 270, h: 144, frames: 1, size: (0.62 * 144) / 120, thing: true },
+  HEAP_SINK = (0.62 / 120) * (144 - 120 - PAD[1]);
+const padded = draw => (g, fr) => {
+  g.save();
+  g.translate(PAD[0], PAD[1]);
+  draw(g, fr);
+  g.restore();
+};
 const bumps = (g, cols, n, y0) => {
   for (let i = 0; i < n; i++) {
     const x = 26 + (i * 168) / (n - 1),
@@ -109,13 +121,14 @@ const HEAPS = {
 export function watcher(S, kind, x, z) {
   const { sfx } = S,
     [ox, oz] = S.at([0, 0]),
-    heap = S.figure('vogelaar-hoop-' + kind, { ...HEAP, draw: HEAPS[kind] || HEAPS.dorp }),
+    heap = S.figure('vogelaar-hoop-' + kind, { ...HEAP, draw: padded(HEAPS[kind] || HEAPS.dorp) }),
     f = S.figure('vogelaar-' + kind, THINGS.vogelaar);
   // he stands a little behind his heap, so from the camera the heap is in front of his legs
   f.x = x;
   f.z = z - 0.14;
   heap.x = x;
   heap.z = z + 0.1;
+  heap.sink = HEAP_SINK;
   // (he stands in his heap's solid, his legs behind its drawing: meant, so the continuity watchdog lets it be, watch.js)
   f.with = heap;
   S.solid({ x: x - ox, z: z - oz, r: 0.5, of: [f.name, heap.name] });
