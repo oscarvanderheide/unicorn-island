@@ -104,6 +104,64 @@ function wellStones() {
   stoneTex.repeat.set(2, 1);
   return stoneTex;
 }
+// the well's bucket, drawn: little wooden planks, two dark hoops, and the handle the rope is tied to
+const PAIL_W = 0.3,
+  PAIL_H = 0.3,
+  PAIL_GEO = new THREE.PlaneGeometry(PAIL_W, PAIL_H);
+let pailMat = null;
+function pailMats() {
+  if (pailMat) return pailMat;
+  const t = new THREE.CanvasTexture(
+    cutout(
+      60,
+      60,
+      g => {
+        // the handle: a band of card in an arch over the top
+        piece(
+          g,
+          '#5f5a66',
+          q => {
+            q.arc(30, 24, 21, Math.PI, 0);
+            q.arc(30, 24, 17, 0, Math.PI, true);
+          },
+          0.3
+        );
+        // the body: wider at the top, planks of two browns side by side
+        const body = q => {
+          q.moveTo(11, 22);
+          q.lineTo(49, 22);
+          q.lineTo(45, 56);
+          q.lineTo(15, 56);
+          q.closePath();
+        };
+        piece(g, '#a07850', body, 0.8);
+        g.save();
+        g.beginPath();
+        body(g);
+        g.clip();
+        for (let i = 0; i < 5; i++) {
+          g.fillStyle = i % 2 ? '#8d6644' : '#b08659';
+          g.fillRect(11 + i * 7.6, 20, 7.6, 38);
+        }
+        g.fillStyle = 'rgba(70,45,30,.35)';
+        for (let i = 1; i < 5; i++) g.fillRect(10.5 + i * 7.6, 20, 1, 38);
+        g.restore();
+        // the hoops, and a light rim at the top
+        piece(g, '#5f5a66', q => q.roundRect(11, 27, 38, 5, 2), 0.3);
+        piece(g, '#5f5a66', q => q.roundRect(14, 46, 32, 5, 2), 0.3);
+        piece(g, '#c99f6e', q => q.roundRect(9, 20, 42, 5, 2.5), 0.4);
+      },
+      PAPER,
+      2
+    )
+  );
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return (pailMat = [
+    new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 }),
+    new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5 })
+  ]);
+}
 /** the well: a ring of pale stone, two posts, a little roof, and a bucket on a rope that goes down and comes up */
 export function well(S, x, y, z) {
   const g = new THREE.Group();
@@ -137,7 +195,9 @@ export function well(S, x, y, z) {
     new THREE.MeshStandardMaterial({ map: wellWater(), roughness: 0.95 })
   );
   water.rotation.set(-Math.PI / 2, 0, Math.PI / 6);
-  water.position.y = 0.2;
+  // (high up, just under the lip: from the game's low camera the near lip hid water lying deeper, and the well looked empty.
+  // Oscar: "cant see the water level in the well")
+  water.position.y = 0.46;
   water.receiveShadow = true;
   g.add(water);
   for (const s of [-1, 1]) {
@@ -161,7 +221,9 @@ export function well(S, x, y, z) {
   const rope = cyl(0.012, 0.012, 1, '#efe8dc', 4);
   rope.castShadow = false;
   bucket.add(rope);
-  const pail = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.15, 0.12, 0.2, 6)), paper('#8d6a48'));
+  // the bucket: a flat paper cut-out on the rope, as the figures are (Oscar: "the bucket seems to be solid. maybe make it paper style")
+  const pail = new THREE.Mesh(PAIL_GEO, pailMats()[0]);
+  pail.customDepthMaterial = pailMats()[1];
   pail.castShadow = true;
   bucket.add(pail);
   S.solid({ x, z, r: 0.68 });
@@ -169,10 +231,11 @@ export function well(S, x, y, z) {
   const place = () => {
     const d = dip > 0 ? Math.sin(Math.PI * (1 - dip)) : 0,
       top = 1.38,
-      py = 1.0 - d * 0.74;
+      py = 1.0 - d * 0.58,
+      hook = py + PAIL_H / 2 - 0.01;
     pail.position.y = py;
-    rope.scale.y = top - py;
-    rope.position.y = (top + py) / 2;
+    rope.scale.y = top - hook;
+    rope.position.y = (top + hook) / 2;
   };
   place();
   return {
