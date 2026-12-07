@@ -561,7 +561,7 @@ export default {
 
     return {
       start: [0, D / 2 - 0.95],
-      uni: [-0.9, D / 2 - 0.8],
+      uni: [0.75, D / 2 - 0.75],
       shadow: { follow: 20 },
       step(e) {
         light.intensity += (1.9 - light.intensity) * Math.min(1, e.dt * 4);

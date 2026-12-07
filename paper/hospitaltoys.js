@@ -52,15 +52,18 @@ export function checkup(S, o) {
   [doc.x, doc.z] = S.at(DOC);
   doc.floatY = doc.y = 0;
   doc.face = 1;
+  // she is solid: whoever walks past goes round her
+  S.solid({ x: DOC[0], z: DOC[1], r: 0.32 });
   let docFrame = 0,
     listen = -1,
     who = null,
     listens = 0,
     uniGo = null,
-    uniWait = false;
+    uniWait = null;
   doc.act = () => doc.setFrame(docFrame);
   const HERE = S.at([DOC[0] + 0.78, DOC[1] + 0.12]),
-    WAIT = S.at([DOC[0] + 1.6, DOC[1] + 0.75]),
+    WAIT = S.at([DOC[0] - 0.8, DOC[1] + 0.9]),
+    FRONT = S.at([DOC[0] + 0.55, DOC[1] + 1.15]),
     ASIDE = S.at([DOC[0] - 0.35, DOC[1] + 1.35]);
   doc.onTap = () => {
     if (listen >= 0 || S.playing()) return;
@@ -78,7 +81,8 @@ export function checkup(S, o) {
           // her unicorn waits beside her, not on the doctor's toes
           if (uniOn()) {
             uni.busy = true;
-            uniWait = true;
+            // round in front of her, not through her, when it came along on her east side
+            uniWait = uni.x > girl.x - 0.2 ? [FRONT, WAIT] : [WAIT];
           }
         },
         0.15
@@ -211,7 +215,9 @@ export function checkup(S, o) {
   }
   let lit = 0,
     filmI = -1,
-    looks = 0;
+    looks = 0,
+    park = null;
+  const MID = S.at([-3.6, 0]);
   const [lbx, lbz] = S.at([LB[0], -o.D / 2 + 0.85]);
   S.tap(
     lb,
@@ -222,6 +228,11 @@ export function checkup(S, o) {
         lbz,
         () => {
           girl.view = 'back';
+          // her unicorn waits to her side, not in front of the doctor
+          if (uniOn() && !uni.busy) {
+            uni.busy = true;
+            park = { at: S.at([-4.6, -0.3]), from: [girl.x, girl.z] };
+          }
           filmI = (filmI + 1) % films.length;
           lbMat.map = films[filmI];
           lit = 7;
@@ -237,6 +248,29 @@ export function checkup(S, o) {
 
   return {
     step({ dt }) {
+      // the unicorn parked by the light box goes back to her as soon as she walks on
+      if (park && uniOn()) {
+        if (stepTo(uni, park.at[0], park.at[1], dt, 1.5)) {
+          uni.face = 1;
+          uni.view = 'side';
+        }
+        if (Math.hypot(girl.x - park.from[0], girl.z - park.from[1]) > 0.8) {
+          uni.busy = false;
+          uni.walking = false;
+          park = null;
+        }
+      }
+      // she left the corner (out of the door) while a toy held her unicorn: it is hers again
+      if ((park || uniGo || uniWait || uniHop) && Math.hypot(girl.x - MID[0], girl.z - MID[1]) > 4) {
+        uni.busy = false;
+        uni.walking = false;
+        park = uniGo = uniHop = null;
+        uniWait = null;
+        if (who === uni) {
+          listen = -1;
+          who = null;
+        }
+      }
       // the doctor listening: the bell held out, three heartbeats, hearts floating up, then a laugh
       if (uniGo && uniOn()) {
         if (stepTo(uni, uniGo[0], uniGo[1], dt, 1.4)) {
@@ -247,9 +281,12 @@ export function checkup(S, o) {
           listen = 0;
         }
       }
-      if (uniWait && uniOn() && stepTo(uni, WAIT[0], WAIT[1], dt, 1.6)) {
-        uni.face = -1;
-        uni.view = 'side';
+      if (uniWait && uniWait.length && uniOn() && stepTo(uni, uniWait[0][0], uniWait[0][1], dt, 1.6)) {
+        if (uniWait.length > 1) uniWait.shift();
+        else {
+          uni.face = 1;
+          uni.view = 'side';
+        }
       }
       if (listen >= 0) {
         const was = listen;
@@ -266,8 +303,7 @@ export function checkup(S, o) {
               who === uni ? ['#f4a6c4', '#bba6ea', '#9ed9cf', '#f7d76a'] : ['#f08aaf', '#f4a6c4'],
               3,
               S.heartGeo,
-              1.1,
-              true
+              1.3
             );
           }
         if (listen >= 3.2 && was < 3.2) {
@@ -278,7 +314,7 @@ export function checkup(S, o) {
         if (listen > 4.4) {
           listen = -1;
           if (who === uni || uniWait) uni.busy = false;
-          uniWait = false;
+          uniWait = null;
           who = null;
         }
       }
@@ -352,9 +388,18 @@ export function outside(S, o) {
     // the cab's windows, the heart and plus on the box's side
     for (const s of [-1, 1]) add(box(0.5, 0.3, 0.01, '#bfe3ea'), -0.72, 0.74, s * 0.485);
     add(box(0.01, 0.3, 0.8, '#bfe3ea'), -1.13, 0.74, 0);
+    // a pink heart with a white plus in it, as on the hospital (not a red cross)
+    const heartPts = Array.from({ length: 28 }, (_, i) => {
+      const a = (i / 28) * Math.PI * 2;
+      return [
+        0.011 * 16 * Math.sin(a) ** 3,
+        0.011 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a))
+      ];
+    });
     for (const s of [-1, 1]) {
-      add(box(0.3, 0.09, 0.01, '#f08aaf'), 0.4, 0.92, s * 0.505);
-      add(box(0.09, 0.3, 0.01, '#f08aaf'), 0.4, 0.92, s * 0.505);
+      add(card(heartPts, 0.012, P('#f08aaf')), 0.4, 0.92, s * 0.507);
+      add(box(0.16, 0.05, 0.01, '#fffdf8'), 0.4, 0.94, s * 0.515);
+      add(box(0.05, 0.16, 0.01, '#fffdf8'), 0.4, 0.94, s * 0.515);
     }
     // the wheels: six-sided, folded
     for (const x of [-0.85, 0.75])

@@ -2511,8 +2511,12 @@ const sfx = {
   /* the hospital island (hospitaltoys.js): a heartbeat in the stethoscope (p: higher and quicker for a unicorn), the
      ambulance's two notes, the scale's spring */
   heart(p = 1) {
-    tone(72 * p, 0.14, 'sine', 0.16, 0.7);
-    setTimeout(() => tone(66 * p, 0.16, 'sine', 0.12, 0.7), 170 / p);
+    tone(120 * p, 0.12, 'triangle', 0.16, 0.6);
+    tone(240 * p, 0.07, 'sine', 0.05, 0.6);
+    setTimeout(() => {
+      tone(105 * p, 0.14, 'triangle', 0.12, 0.6);
+      tone(210 * p, 0.08, 'sine', 0.04, 0.6);
+    }, 170 / p);
   },
   siren(hi) {
     tone(hi ? 660 : 495, 0.46, 'triangle', 0.035, 1);
