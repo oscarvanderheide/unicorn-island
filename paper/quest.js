@@ -110,7 +110,7 @@ export const EGG = {
 };
 
 /** The dream: built in the bedroom (set-huis.js). `at`: [x, y, z] in the set's measure, where the cloud hangs; `heads()`:
- *  the two sleepers' heads in the world, for the puffs to end at. Gives back
+ *  over each sleeper's head in the world (x her head, y the top of her drawing), for the puffs to end just above. Gives back
  *  { start(done), step(dt), on() }. All cut paper (Oscar: "the dream should have paper egg/unicorn not 3d"): a cloud cut
  *  from pale card with two little puffs leading down to the sleepers; on it the egg's own card wobbles, cracks and opens,
  *  and the baby unicorn's own card hops out. Then the cloud folds away and `done` is called. */
@@ -184,14 +184,15 @@ export function dream(S, at, heads = null) {
     const hs = (heads && heads()) || [];
     if (hs.length !== 2) return;
     hs.sort((a, b) => a.x - b.x).forEach((h, s) => {
-      // (the head in the cloud's own measure: its set's measure, less where the cloud hangs. Lying down, the top of her
-      // head points to the bed's end: the last puff hangs a little in from it, over her face)
+      // (the head in the cloud's own measure: its set's measure, less where the cloud hangs. `h` is over her head: her head
+      // across, and as high as the top of her drawing; that card has an empty edge round her of about 0.2, so the last puff
+      // hangs a little into it: just over her hair, never in it)
       g.parent.worldToLocal(v.copy(h)).sub(g.position);
       const side = s ? 1 : -1,
         x0 = side * 1.32,
         y0 = -0.66,
         x1 = v.x - side * 0.2,
-        y1 = v.y + 0.24;
+        y1 = v.y + R[2] - 0.12;
       trails[s].forEach((p, i) => {
         const k = [0, 0.5, 1][i];
         p.position.x = x0 + (x1 - x0) * k;
