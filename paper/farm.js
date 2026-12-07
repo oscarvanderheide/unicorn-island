@@ -1,8 +1,8 @@
 // The farm: a loop of small real actions, each a tap away.
 //   the can      a tap and she walks over and picks it up (she carries it in front of her); a tap on it again puts it down
 //   the well     with the can: the bucket goes down and comes up full, and the can is full. Good for two rows
-//   the bed      one patch of dug brown soil, a single brown (Oscar: not darker ridges on a lighter patch), each seed a big pale
-//                pip standing up out of its own little dug hole, a few paper crumbs, and at the end of every row a seed packet on a stick with
+//   the bed      one patch of dug brown soil, a single brown (Oscar: not darker ridges on a lighter patch), each seed in its own
+//                little dug hole (a darker brown, no seed to see), a few paper crumbs, and at the end of every row a seed packet on a stick with
 //                a picture of what grows there; a tap anywhere on it means the plant nearest
 //   the rows     four kinds of paper vegetables, a row each: carrots, tomatoes, cabbages, pumpkins (veg.js). Every plant is
 //                its own: with a full can she waters one seed, it sprouts and grows, in two steps you can watch
@@ -35,57 +35,10 @@ const LEAF = [
   [0.1, 0.15],
   [0.1, 0]
 ];
-// a hump of soil and a seed on it: flat pieces of card with a cut edge (one paper each, so each is one draw)
 // a seed spot: a little hole dug in the bed, a darker brown (Oscar 2026-12-07, of the humps with a white dot that were here:
-// "looks weird and not at all like something i would think are planted seeds that can be watered")
+// "looks weird and not at all like something i would think are planted seeds that can be watered"). No seed to see in it:
+// a pale pip standing in it looked like an egg (Oscar: "not sure we even need white dots")
 const HOLE = slab(blob(0, 0, 0.13, 0.09, 543, 12, 0.1), 0.004, 0.004, null, null).geometry;
-// the seed: a big pale pumpkin-pip drawn on card, standing up out of the soil, its pointed end up
-const SEED_W = 0.1,
-  SEED_H = 0.14,
-  SEED_GEO = (() => {
-    const geo = new THREE.PlaneGeometry(SEED_W, SEED_H);
-    geo.translate(0, SEED_H / 2, 0);
-    return geo;
-  })();
-let seedMat = null;
-function seedMats() {
-  if (seedMat) return seedMat;
-  const pip = q => {
-    q.moveTo(25, 5);
-    q.bezierCurveTo(40, 16, 44, 42, 37, 58);
-    q.bezierCurveTo(31, 68, 19, 68, 13, 58);
-    q.bezierCurveTo(6, 42, 10, 16, 25, 5);
-  };
-  const t = new THREE.CanvasTexture(
-    cutout(
-      50,
-      70,
-      g => {
-        piece(g, '#E2D6C1', pip, 0.8);
-        piece(
-          g,
-          '#FCF8F1',
-          q => {
-            q.moveTo(25, 11);
-            q.bezierCurveTo(36, 20, 38, 42, 33, 55);
-            q.bezierCurveTo(28, 62, 22, 62, 17, 55);
-            q.bezierCurveTo(12, 42, 14, 20, 25, 11);
-          },
-          0.3
-        );
-      },
-      PAPER,
-      2,
-      4
-    )
-  );
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return (seedMat = [
-    new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 }),
-    new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5 })
-  ]);
-}
 
 let wellTex = null;
 function wellWater() {
@@ -417,17 +370,11 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       sg.userData.live = true;
       sg.position.set(px, 0, 0);
       g.add(sg);
-      // (a hole, and in it the seed standing up; pulled, the hole stays empty a while)
+      // (a hole, the seed hidden in it; pulled, the soil lies smooth a while, then the hole is there again)
       const mound = mesh(HOLE, '#6b4a30');
       mound.position.y = 0.021;
       mound.castShadow = false;
       sg.add(mound);
-      const seed = new THREE.Mesh(SEED_GEO, seedMats()[0]);
-      seed.customDepthMaterial = seedMats()[1];
-      seed.castShadow = true;
-      seed.position.set(0, -0.005, 0.02);
-      seed.rotation.z = ((px * 7.3 + n * 3.1) % 1) * 0.6 - 0.3;
-      sg.add(seed);
       const sprout = new THREE.Group();
       sg.add(sprout);
       {
@@ -445,12 +392,11 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       grown.position.z = 0.02;
       sg.add(grown);
       const [wx, wz] = S.at([rx + px, rz]);
-      const sp = { row, kind, sg, seed, sprout, grown, x: wx, z: wz, stage: 0, grow: 0, back: 0 };
+      const sp = { row, kind, sg, sprout, grown, x: wx, z: wz, stage: 0, grow: 0, back: 0 };
       sp.show = () => {
-        seed.visible = sp.stage === 0;
         sprout.visible = sp.stage === 1;
         grown.visible = sp.stage === 2;
-        mound.visible = sp.stage !== 2 || kind === 'wortel';
+        mound.visible = sp.stage !== -1 && (sp.stage !== 2 || kind === 'wortel');
       };
       sp.show();
       S.tap(sg, () => tapSpot(sp));
