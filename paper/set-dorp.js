@@ -513,8 +513,9 @@ export default {
     const theSwing = swing(S, SW[0], H_GRASS + 0.015, SW[1]),
       theSlide = slide(S, SL[0], H_GRASS + 0.015, SL[1]),
       theSeesaw = seesaw(S, SS[0], H_GRASS + 0.015, SS[1]); // (at the front of the sand, left of the slide's ladder: both ends on the sand)
-    // the ball, and the dog who lives on the fountain square and fetches it (dog.js)
-    const theBall = ball(S, -2.7 * K, H_GRASS + 0.015, -0.5 * K),
+    // the ball, and the dog who lives on the fountain square and fetches it (dog.js). It waits at the front of the sand,
+    // between the swing and the slide's ladder, in the open (Oscar, 2026-12-07: behind the slide it was too hard to see)
+    const theBall = ball(S, SL[0] - 1.0, H_GRASS + 0.015, SL[1] + 1.2),
       theDog = dog(S, SQ[0] - 1.5, SQ[1] + 1.2, theBall); // on the square, in the open
     // who else lives here (critters.js): the hen and her chicks by the carrot patch, the pig in its mud, two ducks on the pond
     const pondSpots = [
