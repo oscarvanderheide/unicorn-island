@@ -1128,10 +1128,7 @@ function buildSet(def) {
       offers.push(fn);
       s.offers.push(fn);
     }, // something she holds that whoever she taps next may be given
-    hand: (f = girl) => {
-      f.g.updateMatrixWorld(true);
-      return f.point(kidPoints(f.kid, f.view, f.poseOf(f.frame), f.frame).hold);
-    }, // where her two hands are, in the world: for what she carries (or her sister's: S.hand(S.zus()))
+    hand: (f = girl) => holdPoint(f), // where her two hands are, in the world: for what she carries (or her sister's: S.hand(S.zus()))
     head: (f = girl) => {
       f.g.updateMatrixWorld(true);
       return f.point(kidPoints(f.kid, f.view, f.poseOf(f.frame), f.frame).top);
@@ -1685,7 +1682,7 @@ function makeFigure(name, spec0) {
     fig.warmUp(false);
   };
   /** a point on her card (drawing units) as a place in the world */
-  fig.point = ([px, py]) => mesh.localToWorld(new THREE.Vector3((px / w - 0.5) * W, (1 - py / h) * H, 0));
+  fig.point = ([px, py], d = 0) => mesh.localToWorld(new THREE.Vector3((px / w - 0.5) * W, (1 - py / h) * H, d));
   fig.dispose = () => {
     left = true;
     for (const t of cache.values()) t.dispose();
@@ -4082,10 +4079,7 @@ function stepFloaters(dt) {
     }
   }
 }
-const hands0 = () => {
-  girl.g.updateMatrixWorld(true);
-  return girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).hold);
-};
+const hands0 = () => holdPoint(girl);
 function takeFeather(o) {
   if (o.gone) return;
   removeFallen(o);
@@ -4475,10 +4469,15 @@ if (flyBtn)
     if (flight.on) land();
     else takeOff();
   });
-const handPoint = () => {
-  girl.g.updateMatrixWorld(true);
-  return girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).hold);
-};
+const handPoint = () => holdPoint(girl);
+/** where her two hands are, in the world: what she carries goes there. Walking away from the camera her hands are
+ *  in front of her, so the point is well behind her card and her back hides what she holds (Oscar, 2026-12-08: "when
+ *  walking up while holding something, the object being held is still visible"; the watering can was drawn over her
+ *  back). Who carries something nudges it a little towards the camera from here, less than this */
+function holdPoint(f) {
+  f.g.updateMatrixWorld(true);
+  return f.point(kidPoints(f.kid, f.view, f.poseOf(f.frame), f.frame).hold, f.view === 'back' ? -0.2 : 0);
+}
 
 /* ---------------- toys: something that takes her over for a while (toys.js) ---------------- */
 let playing = null,
