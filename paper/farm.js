@@ -376,15 +376,25 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
     const p = hit && hit.point ? [hit.point.x, hit.point.z] : [girl.x, girl.z];
     tapSpot(spots.slice().sort((a, b) => Math.hypot(a.x - p[0], a.z - p[1]) - Math.hypot(b.x - p[0], b.z - p[1]))[0]);
   };
-  // the bed: one patch of dug soil under all the rows, a little wider than they are; a tap on it means the nearest plant
+  // the bed: one patch of dug soil under all the rows, a little wider than they are; a tap on it means the nearest plant.
+  // Not an oval but a soft rounded square, so the corner holes of the grid have as much soil round them as the others
+  // (Oscar 2026-12-08: "the bottom left seed place is too close to the border"; in the oval it had 0.16, now each edge
+  // hole has 0.4 to 0.6)
   {
     const zs = rowsAt.map(r => r[1]),
       xs0 = rowsAt.map(r => r[0]),
       cx = (Math.min(...xs0) + Math.max(...xs0)) / 2,
       cz = (Math.min(...zs) + Math.max(...zs)) / 2;
-    const brx = (Math.max(...xs0) - Math.min(...xs0)) / 2 + 1.7,
-      brz = (Math.max(...zs) - Math.min(...zs)) / 2 + 0.9;
-    const bed = slab(blob(cx, cz, brx, brz, 520, 40, 0.05), y + 0.02, 0.02, paper(SOIL), paper(SOIL_EDGE));
+    const brx = (Math.max(...xs0) - Math.min(...xs0)) / 2 + 1.85,
+      brz = (Math.max(...zs) - Math.min(...zs)) / 2 + 0.55;
+    const outline = blob(0, 0, brx, brz, 520, 40, 0.05).map(([px, pz]) => {
+      const a = Math.atan2(pz / brz, px / brx),
+        r = Math.hypot(px / brx, pz / brz),
+        c = Math.cos(a),
+        sn = Math.sin(a);
+      return [cx + Math.sign(c) * Math.abs(c) ** 0.55 * brx * r, cz + Math.sign(sn) * Math.abs(sn) ** 0.55 * brz * r];
+    });
+    const bed = slab(outline, y + 0.02, 0.02, paper(SOIL), paper(SOIL_EDGE));
     S.root.add(bed);
     S.tap(bed, hit => tapNear(hit));
     // crumbs: little torn bits of paper, a shade lighter or darker, lying about between the rows (never on a row)

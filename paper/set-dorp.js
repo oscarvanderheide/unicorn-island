@@ -632,7 +632,8 @@ export default {
       );
     for (const [cx, cz] of [
       [-17.5, 2.0],
-      [-8.2, 18.0],
+      // (on the lawn just in front of the farm's bed, off its corner: the squared-off bed reached the old spot)
+      [-8.4, 18.75],
       [6.2, 9.8],
       [13.8, -5.2],
       [15.0, 3.7]
