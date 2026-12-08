@@ -26,7 +26,7 @@ export default async function (t) {
   };
   const open = async set => {
     await t.send('Emulation.setDeviceMetricsOverride', LAND);
-    await t.go(`http://127.0.0.1:${port}/paper/?set=${set}`);
+    await t.go(`http://127.0.0.1:${port}/paper/?set=${set}&watch`);
     for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     await t.sleep(2500);
   };
@@ -89,7 +89,12 @@ export default async function (t) {
     }
     ok((await m()).mode === 'walk', 'on the moon, walking');
     // walk round to the right with the arrow key
-    await t.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
+    await t.send('Input.dispatchKeyEvent', {
+      type: 'keyDown',
+      key: 'ArrowRight',
+      code: 'ArrowRight',
+      windowsVirtualKeyCode: 39
+    });
     await t.sleep(2500);
     await shot('20-walk-right');
     await t.sleep(2500);
@@ -98,18 +103,29 @@ export default async function (t) {
     ok(s1.th > 0.6, 'the right arrow walks her round clockwise: ' + s1.th.toFixed(2));
     ok(await until(`__p.toy('maan').th > 2.6`, 12), 'held down, the arrow carries her on round the side and under');
     await shot('22-lower');
-    await t.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39 });
+    await t.send('Input.dispatchKeyEvent', {
+      type: 'keyUp',
+      key: 'ArrowRight',
+      code: 'ArrowRight',
+      windowsVirtualKeyCode: 39
+    });
     await t.sleep(600);
     // to the dust crater: a tap on it
     await clickOn('stofkuil');
-    ok(await until(`__p.toy('maan').mode === 'gift'`, 12), 'at the bottom, upside down: the dust crater gives the pouch');
+    ok(
+      await until(`__p.toy('maan').mode === 'gift'`, 12),
+      'at the bottom, upside down: the dust crater gives the pouch'
+    );
     await t.sleep(1500);
     await shot('23-dust-upside-down');
     ok(await until(`__p.gear().moonDust`, 6), 'moon dust is hers');
     ok(await t.ev(`!!document.querySelector('#coins img.stof')`), 'the pouch is in her row');
     await t.sleep(800);
     const s2 = await m();
-    ok(Math.abs(Math.abs(s2.th) - Math.PI) < 0.25, 'she is underneath: ' + s2.th.toFixed(2) + ' lean ' + s2.lean.toFixed(2));
+    ok(
+      Math.abs(Math.abs(s2.th) - Math.PI) < 0.25,
+      'she is underneath: ' + s2.th.toFixed(2) + ' lean ' + s2.lean.toFixed(2)
+    );
     await shot('24-after-dust');
     // a long leap: a tap far up the moon's side
     await t.click(130, 70);
@@ -125,12 +141,25 @@ export default async function (t) {
     ok(await until(`__p.toy('maan').flying`, 2), 'a tap: she throws it');
     await t.sleep(600);
     await shot('26-throw');
-    ok(await until(`!__p.toy('maan').flying`, 16), 'it came down, bonked her or became a star: ' + JSON.stringify(await m()));
+    ok(
+      await until(`!__p.toy('maan').flying`, 16),
+      'it came down, bonked her or became a star: ' + JSON.stringify(await m())
+    );
     console.log('     ' + JSON.stringify(await m()));
     // back up to the rocket with the left arrow
-    await t.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
+    await t.send('Input.dispatchKeyEvent', {
+      type: 'keyDown',
+      key: 'ArrowLeft',
+      code: 'ArrowLeft',
+      windowsVirtualKeyCode: 37
+    });
     ok(await until(`Math.abs(__p.toy('maan').th) < 0.5`, 12), 'the left arrow takes her back up');
-    await t.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowLeft', code: 'ArrowLeft', windowsVirtualKeyCode: 37 });
+    await t.send('Input.dispatchKeyEvent', {
+      type: 'keyUp',
+      key: 'ArrowLeft',
+      code: 'ArrowLeft',
+      windowsVirtualKeyCode: 37
+    });
     await clickOn('vlag');
     ok(await until(`__p.toy('maan').flag`, 8), 'the flag is planted');
     await t.sleep(1500);

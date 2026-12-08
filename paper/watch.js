@@ -249,6 +249,39 @@ export function makeWatch(on) {
       area = (k, r) => (k ? k.fill : 1) * (r.x1 - r.x0) * (r.y1 - r.y0);
     return shared / Math.max(1, Math.min(area(ka, ra), area(kb, rb)));
   };
+  /** of where two drawings overlap on the screen, how much can be seen (0 to 1): not behind the world's own things, a
+   *  rocket's hull with two girls climbing up inside it, say (asked only once they overlap: a few rays) */
+  const pv = new THREE.Vector3();
+  const overlapSeen = (s, cam, a, b) => {
+    const ra = cardRect(cam, a),
+      rb = cardRect(cam, b),
+      x0 = Math.max(ra.x0, rb.x0),
+      x1 = Math.min(ra.x1, rb.x1),
+      y0 = Math.max(ra.y0, rb.y0),
+      y1 = Math.min(ra.y1, rb.y1);
+    if (x1 <= x0 || y1 <= y0) return 0;
+    const ka = maskOf(a),
+      kb = maskOf(b),
+      G = 6;
+    // (the screen's depth of the nearer card, to send each ray to)
+    const nearer =
+      Math.hypot(a.x - cam.position.x, a.z - cam.position.z) < Math.hypot(b.x - cam.position.x, b.z - cam.position.z)
+        ? a
+        : b;
+    const nz = pv.set(nearer.x, (nearer.y || 0) + (nearer.lift || 0) + nearer.H * 0.5, nearer.z).project(cam).z;
+    let both = 0,
+      open = 0;
+    for (let i = 0; i < G; i++)
+      for (let j = 0; j < G; j++) {
+        const sx = x0 + ((i + 0.5) / G) * (x1 - x0),
+          sy = y0 + ((j + 0.5) / G) * (y1 - y0);
+        if (!(solidAt(ka, ra, sx, sy) && solidAt(kb, rb, sx, sy))) continue;
+        both++;
+        pv.set((sx / innerWidth) * 2 - 1, 1 - (sy / innerHeight) * 2, nz).unproject(cam);
+        if (!behind(s, cam, pv.x, pv.y, pv.z, 0.08)) open++;
+      }
+    return both ? open / both : 1;
+  };
   // two that move as one this frame (both moving, at the same speed the same way)
   const asOne = (a, b) => {
     const va = a.watchV || [0, 0, 0],
@@ -264,14 +297,15 @@ export function makeWatch(on) {
     v.set(x, y, z).project(cam);
     return v.z < 1 && v.z > -1 && Math.abs(v.x) < 0.9 && Math.abs(v.y) < 0.85;
   };
-  // is something of the world (not a figure) between the camera and this point: a tree, a house, a hill
-  const behind = (s, cam, x, y, z) => {
+  // is something of the world (not a figure) between the camera and this point: a tree, a house, a hill (nearer than `gap`
+  // to the point does not count: the ground she stands on)
+  const behind = (s, cam, x, y, z, gap = 0.25) => {
     const p = new THREE.Vector3(x, y, z),
       d = p.distanceTo(cam.position);
     ray.set(cam.position, p.sub(cam.position).normalize());
     ray.camera = cam;
     ray.near = 0;
-    ray.far = d - 0.25;
+    ray.far = d - gap;
     return ray
       .intersectObjects(
         s.sets.filter(q => q.root.visible).map(q => q.root),
@@ -424,7 +458,8 @@ export function makeWatch(on) {
           if (gap >= -0.06) continue;
           // (the cards overlap: do their drawings, by more than a touch? a broom leaning against the witch has a wide card and a thin drawing; two girls hand in hand touch)
           const share = drawnOverlap(cam, a, b);
-          if (share > 0.15) {
+          // (and where they overlap can be seen: two cards cutting into each other behind a wall are no harm)
+          if (share > 0.15 && overlapSeen(s, cam, a, b) > 0.2) {
             const [p, q] = a.name < b.name ? [a, b] : [b, a];
             lasting(
               s,

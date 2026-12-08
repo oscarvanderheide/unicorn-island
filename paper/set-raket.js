@@ -20,7 +20,7 @@
 // opens, and they walk down the ramp.
 import { THREE, paper, slab, card, blob, ribbon, edgeMat, whiteEdge, sunPts, cloudPts } from './kit.js';
 import { makeRocket, smokePuff, WINDOWS, DOOR, BUTTON } from './rocket.js';
-import { come } from './sister.js';
+import { come, seen } from './sister.js';
 
 const H = 0,
   SHORE = -0.32,
@@ -294,7 +294,12 @@ export default {
       p.m.scale.setScalar(0.1);
     };
     const clouds = [...Array(7)].map((_, i) => {
-      const m = card(cloudPts(2.2 + (i % 3) * 0.6, 1300 + i), 0.08, paper('#f7f1e6', { extra: { emissive: '#f7f1e6', emissiveIntensity: 0.55 } }), whiteEdge);
+      const m = card(
+        cloudPts(2.2 + (i % 3) * 0.6, 1300 + i),
+        0.08,
+        paper('#f7f1e6', { extra: { emissive: '#f7f1e6', emissiveIntensity: 0.55 } }),
+        whiteEdge
+      );
       m.castShadow = false;
       m.visible = false;
       m.userData.live = true;
@@ -340,7 +345,68 @@ export default {
       f.view = 'back';
       f.walking = k > 0 && k < 1;
       f.lean = 0;
-      if (k >= 1.05) f.z = RZ + oz - 0.17;
+      // (through the door: from its sill in, to the back of the inside where whoever climbs up goes behind those already
+      // at their windows)
+      if (k > 1) f.z = RAMP1 + oz + (RZ - 0.3 - RAMP1) * Math.min(1, (k - 1) / 0.05);
+    };
+    /** between the door, just inside (e 0), and her window (e 1): up inside the rocket, never there at once */
+    const doorWin = (f, i, e) => {
+      onRamp(f, 1.05);
+      const x0 = f.x,
+        l0 = f.lift;
+      atWindow(f, i);
+      const k = Math.max(0, Math.min(1, e)),
+        ss = u => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u)),
+        qx = ss(k / 0.5),
+        q = ss((k - 0.3) / 0.5),
+        qz = ss((k - 0.75) / 0.25);
+      // (over to her own window's side first, then up: not up behind the one already at the window over the door)
+      f.x = x0 + (f.x - x0) * qx;
+      f.lift = l0 + (f.lift - l0) * q;
+      // (up at the back, and forward to the window only once there)
+      f.z = RZ + oz - 0.3 + 0.13 * qz;
+    };
+    /** one step of a walk on the pad towards (x, z) (the world's measure); true once there */
+    const stepTo = (f, x, z, dt, v = 1.6) => {
+      const dx = x - f.x,
+        dz = z - f.z,
+        d = Math.hypot(dx, dz);
+      if (d < 0.03) {
+        f.walking = false;
+        return true;
+      }
+      const st = Math.min(d, v * dt);
+      f.x += (dx / d) * st;
+      f.z += (dz / d) * st;
+      f.walking = true;
+      f.lift = 0;
+      f.view = Math.abs(dx) > Math.abs(dz) * 0.6 ? 'side' : dz > 0 ? 'front' : 'back';
+      if (Math.abs(dx) > 0.02) f.face = Math.sign(dx);
+      return false;
+    };
+    // up the ramp one after the other: each waits at a spot of her own (none in front of another), walks to the ramp's
+    // foot once the one before her is well up it, climbs, and goes up inside to her window
+    const FOOT = () => [RAMPX + ox, RAMP0 + oz];
+    let line = [],
+      allIn = -1,
+      sisCalled = false;
+    const queueStep = dt => {
+      let prev = null;
+      for (const q of line) {
+        const f = q.f;
+        if (q.c < 0) {
+          const go = prev ? prev.c > prev.dur * 0.45 : t > 0.5;
+          if (go && stepTo(f, ...FOOT(), dt)) q.c = 0;
+          else if (!go && q.wait) stepTo(f, q.wait[0] + ox, q.wait[1] + oz, dt);
+        } else {
+          q.c += dt;
+          const k = q.c / q.dur;
+          if (k < 1.05) onRamp(f, k);
+          else doorWin(f, q.i, (k - 1.05) / 0.35);
+        }
+        prev = q;
+      }
+      if (allIn < 0 && line.every(q => q.c >= q.dur * 1.4)) allIn = t;
     };
     const film = {
       cinema: true,
@@ -375,42 +441,58 @@ export default {
             // her sister runs to the ramp's foot; she waits there, looking at the rocket
             girl.view = 'back';
             girl.walking = false;
+            // (asked out only once the camera is close in: she comes from outside the picture, and on this islet all of it
+            // is in the picture from further back)
+            if (!sisCalled) {
+              const q = S.zus(),
+                [fx, fz] = W([RAMPX + 6, RAMP0 + 2]);
+              if (!q || q.out || !seen(fx, (S.heightAt(fx, fz) ?? 0) + 0.5, fz) || t > 3) {
+                sisCalled = true;
+                const c = come(S, ZUS, [fx, fz]);
+                if (c) c.view = 'side';
+              }
+            }
+            // (the unicorn to a spot of its own beside her, out of her sister's way)
+            stepTo(uni, RAMPX + ox - 0.95, RAMP0 + oz + 0.6, dt);
+            // (her, as asked out just now)
+            const zc = zus();
             const there =
-              !z || S.zus().x === undefined || Math.hypot(z.x - (RAMPX + ox + 0.7), z.z - (RAMP0 + oz + 0.5)) < 0.2;
-            if (z && !there) {
-              const dx = RAMPX + ox + 0.7 - z.x,
-                dz = RAMP0 + oz + 0.5 - z.z,
+              sisCalled &&
+              (!zc ||
+                S.zus().x === undefined ||
+                Math.hypot(zc.x - (RAMPX + ox + 0.7), zc.z - (RAMP0 + oz + 0.5)) < 0.2);
+            if (zc && !there) {
+              const dx = RAMPX + ox + 0.7 - zc.x,
+                dz = RAMP0 + oz + 0.5 - zc.z,
                 d = Math.hypot(dx, dz),
                 st = Math.min(d, 2.6 * dt);
-              z.x += (dx / d) * st;
-              z.z += (dz / d) * st;
-              z.walking = true;
-              z.view = Math.abs(dx) > Math.abs(dz) * 0.6 ? 'side' : dz > 0 ? 'front' : 'back';
-              z.face = Math.sign(dx) || 1;
+              zc.x += (dx / d) * st;
+              zc.z += (dz / d) * st;
+              zc.walking = true;
+              zc.view = Math.abs(dx) > Math.abs(dz) * 0.6 ? 'side' : dz > 0 ? 'front' : 'back';
+              zc.face = Math.sign(dx) || 1;
             }
-            if (there || t > 4) {
-              if (z) z.walking = false;
+            // (and the unicorn there too; a long wait at most, should she be held up)
+            const uniThere = Math.hypot(uni.x - (RAMPX + ox - 0.95), uni.z - (RAMP0 + oz + 0.6)) < 0.05;
+            if ((there && uniThere) || t > 10) {
+              if (zc) zc.walking = false;
+              uni.walking = false;
+              uni.view = girl.view = 'back';
+              if (zc) zc.view = 'back';
+              line = [
+                { f: girl, i: 0, dur: 2.0, c: -1 },
+                ...(zc ? [{ f: zc, i: 1, dur: 2.0, c: -1, wait: [RAMPX + 0.7, RAMP0 + 0.5] }] : []),
+                { f: uni, i: 2, dur: 1.8, c: -1, wait: [RAMPX - 0.95, RAMP0 + 0.6] }
+              ];
+              allIn = -1;
               setBeat('ramp', { span: 9.5, tall: 9, ly: 1.15, rise: -0.04, riseTall: 0.1 });
               film.look = [rx, rz + 1.2];
             }
           } else if (beat === 'ramp') {
-            rk.open(Math.min(1, t / 0.6));
-            onRamp(girl, (t - 0.5) / 2.0 + (t > 2.5 ? (t - 2.5) * 2 : 0));
-            if (z) onRamp(z, (t - 1.6) / 2.0 + (t > 3.6 ? (t - 3.6) * 2 : 0));
-            onRamp(uni, (t - 2.6) / 1.8 + (t > 4.4 ? (t - 4.4) * 2 : 0));
-            if (z && t < 1.6) {
-              z.x = RAMPX + ox;
-              z.z = RAMP0 + oz + 0.3;
-              z.view = 'back';
-            }
-            if (t < 2.6) {
-              uni.x = RAMPX + ox + 0.15;
-              uni.z = RAMP0 + oz + 0.7;
-              uni.view = 'back';
-            }
-            if (t > 5.0) rk.open(Math.max(0, 1 - (t - 5.0) / 0.5));
-            if (t > 5.0 && t - dt <= 5.0) sfx.clang();
-            if (t > 6.0)
+            rk.open(allIn < 0 ? Math.min(1, t / 0.6) : Math.max(0, 1 - (t - allIn - 0.2) / 0.5));
+            queueStep(dt);
+            if (allIn >= 0 && t - dt <= allIn + 0.2 && t > allIn + 0.2) sfx.clang();
+            if (allIn >= 0 && t > allIn + 1.2)
               setBeat('window', { span: 5.2, tall: 5.2, ly: PAD + 2.35 - 0.5, rise: 0.02, riseTall: 0.05, dof: 0.15 });
           } else if (beat === 'window') {
             film.look = [rx, rz];
@@ -578,30 +660,40 @@ export default {
           } else if (beat === 'out') {
             rk.chute(Math.max(0, 1 - t / 1.2), time);
             rk.open(Math.min(1, Math.max(0, (t - 1.2) / 0.6)));
-            // out of the door and down the ramp: she first, the unicorn, her sister
-            onRamp(girl, 1.05 - Math.max(0, t - 1.8) / 1.8);
-            onRamp(uni, 1.05 - Math.max(0, t - 2.6) / 1.6);
-            if (z) onRamp(z, 1.05 - Math.max(0, t - 3.4) / 1.8);
-            for (const f of [girl, uni, z])
-              if (f) {
+            // out of the window, down inside to the door, down the ramp and on to a spot of each one's own: she first,
+            // the unicorn, her sister
+            let done = 0;
+            for (const [f, i, at, dur, to] of [
+              [girl, 0, 1.4, 1.8, [RAMPX - 0.1, RAMP0 + 0.95]],
+              [uni, 2, 2.4, 1.6, [RAMPX + 0.85, RAMP0 + 0.5]],
+              [z, 1, 3.4, 1.8, [RAMPX - 0.9, RAMP0 + 0.45]]
+            ]) {
+              if (!f) {
+                done++;
+                continue;
+              }
+              const u = t - at;
+              if (u < 0) atWindow(f, i);
+              else if (u < 0.4) doorWin(f, i, 1 - u / 0.4);
+              else if (u < 0.4 + dur * 1.05) {
+                onRamp(f, 1.05 - (u - 0.4) / dur);
                 if (f.z > RZ + oz) {
                   f.view = 'front';
                   f.face = 1;
-                } else atWindow(f, f === girl ? 0 : f === uni ? 2 : 1);
+                }
+              } else if (stepTo(f, to[0] + ox, to[1] + oz, dt, 1.3)) {
+                f.view = 'front';
+                done++;
               }
-            if (t > 5.6) {
+            }
+            if (done === 3 || t > 14) {
               rk.open(0);
               mode = null;
               homes++;
               girl.lift = uni.lift = 0;
-              girl.z = RAMP0 + oz + 0.5;
-              uni.x = girl.x + 0.9;
-              uni.z = girl.z + 0.1;
               uni.busy = false;
               if (z) {
                 z.lift = 0;
-                z.x = girl.x - 0.8;
-                z.z = girl.z + 0.2;
                 z.owner = ZUS;
                 z.ownerSet = 'raket';
               }
@@ -627,8 +719,9 @@ export default {
           rk.g.position.y = H + PAD;
           lampsOn(3);
           film.rate = 1.3;
-          const z = come(S, ZUS, W([RAMPX + 6, RAMP0 + 2]));
-          if (z) z.view = 'side';
+          // (her sister is asked out in the film's first beat, once the camera is in close: see 'come')
+          sisCalled = false;
+          line = [];
           beat = 'come';
           t = 0;
           film.shot = shotOf({ span: 10, tall: 9, ly: 1.4, rise: 0.12, riseTall: 0.2 });

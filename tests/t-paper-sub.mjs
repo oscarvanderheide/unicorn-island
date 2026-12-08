@@ -26,7 +26,7 @@ export default async function (t) {
   };
   const open = async set => {
     await t.send('Emulation.setDeviceMetricsOverride', LAND);
-    await t.go(`http://127.0.0.1:${port}/paper/?set=${set}`);
+    await t.go(`http://127.0.0.1:${port}/paper/?set=${set}&watch`);
     for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     await t.sleep(2500);
   };
@@ -85,6 +85,7 @@ export default async function (t) {
     await shot('20-ping');
     ok((await d()).pings === 1, 'ping');
     // the octopus: three taps change its colour; the claw pokes it
+    await t.ev(`__p.watch('excuse', 3)`);
     await t.ev(`__p.call('diepzee', 'at', -2.6, 12.6)`);
     await t.sleep(1500);
     await t.ev(`__p.call('diepzee', 'octo')`);
@@ -92,6 +93,7 @@ export default async function (t) {
     ok((await d()).colour === 1, 'a tap on the octopus: another colour');
     await shot('21-octo');
     for (let k = 0; k < 3; k++) {
+      await t.ev(`__p.watch('excuse', 3)`);
       await t.ev(`__p.call('diepzee', 'at', -2.6, 12.6)`);
       await t.sleep(300);
       await t.ev(`__p.call('diepzee', 'claw')`);
@@ -105,6 +107,7 @@ export default async function (t) {
     await t.sleep(400);
     await shot('23-octo-out');
     // the whale: three notes, three pings
+    await t.ev(`__p.watch('excuse', 3)`);
     await t.ev(`__p.call('diepzee', 'at', 6, 10.5)`);
     await t.sleep(1200);
     await t.ev(`__p.call('diepzee', 'whale')`);
@@ -119,6 +122,7 @@ export default async function (t) {
     await t.sleep(800);
     await shot('25-whale-happy');
     // the deep: the headlight, the angler, the coral
+    await t.ev(`__p.watch('excuse', 3)`);
     await t.ev(`__p.call('diepzee', 'at', 7, 2.4)`);
     await t.sleep(2500);
     ok((await d()).depth > 0.8, 'deep: dark, the headlight on');
@@ -127,6 +131,7 @@ export default async function (t) {
     await t.sleep(600);
     await shot('27-coral');
     // a sea star: the submarine goes over it and the claw drops
+    await t.ev(`__p.watch('excuse', 3)`);
     await t.ev(`__p.call('diepzee', 'at', 13, 4)`);
     await t.sleep(600);
     await t.ev(`__p.call('diepzee', 'star', 2)`);
@@ -144,6 +149,7 @@ export default async function (t) {
       await open('diepzee');
       await t.sleep(800);
     }
+    await t.ev(`__p.watch('excuse', 3)`);
     await t.ev(`__p.call('diepzee', 'at', -3, 20.6)`);
     await t.sleep(2600); // (the camera catches up with the jump)
     await t.ev(`__p.call('diepzee', 'up')`);
@@ -170,6 +176,7 @@ export default async function (t) {
     await t.sleep(800);
     ok((await d()).chest === 'none', 'no chest while the octopus sits on it');
     for (let k = 0; k < 3; k++) {
+      await t.ev(`__p.watch('excuse', 3)`);
       await t.ev(`__p.call('diepzee', 'at', -2.6, 12.6)`);
       await t.sleep(300);
       await t.ev(`__p.call('diepzee', 'claw')`);
@@ -186,6 +193,7 @@ export default async function (t) {
     await until(`__p.toy('diepzee').claw === 'up'`, 8);
     ok((await d()).chest === 'held', 'the claw has the chest: ' + (await d()).chest);
     await shot('41-chest-claw');
+    await t.ev(`__p.watch('excuse', 3)`);
     await t.ev(`__p.call('diepzee', 'at', -3, 20.6)`);
     await t.sleep(2600);
     await t.ev(`__p.call('diepzee', 'up')`);

@@ -298,7 +298,10 @@ export default {
     }
     {
       // (a finger's worth round the low crater: an invisible box to tap)
-      const hit = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.0, 0.4), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+      const hit = new THREE.Mesh(
+        new THREE.BoxGeometry(1.9, 1.0, 0.4),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
       hit.position.set(0, 0.35, 0.3);
       crater.add(hit);
     }
@@ -414,14 +417,39 @@ export default {
         goal = null;
       } else goal = { a, then };
     };
+    // at window i, her face in the hole, however the rocket is turned (it flies here on its side: she lies along it, and
+    // turns upright with it; lean turns a card about its feet, as the rocket turns about its own)
     const inside = (f, i) => {
       const [wx, wy] = WINDOWS[i];
-      f.x = ox + rk.g.position.x + wx;
+      const r = rk.g.rotation.z,
+        c = Math.cos(r),
+        s = Math.sin(r),
+        fy = wy + (i === 2 ? 0.34 : 0.3) - f.H;
+      f.x = ox + rk.g.position.x + wx * c - fy * s;
       f.z = oz + ZR - 0.17;
-      f.lift = rk.g.position.y + wy + (i === 2 ? 0.34 : 0.3) - f.H;
-      f.lean = 0;
+      f.lift = rk.g.position.y + wx * s + fy * c;
+      f.lean = r;
       f.view = 'front';
       f.walking = false;
+    };
+    // between her window (e 0) and the open door (e 1): inside, down to the door and out onto its sill, never at once
+    const winDoor = (f, i, e, a) => {
+      inside(f, i);
+      const x0 = f.x,
+        l0 = f.lift,
+        z0 = f.z;
+      hopOut(f, 0, a);
+      // (back from the window, down at the back of the inside, behind whoever is still at a window, and forward out of
+      // the door only at the end)
+      const k = Math.max(0, Math.min(1, e)),
+        ss = u => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u)),
+        back = ss(k / 0.2) * (1 - ss((k - 0.75) / 0.25)),
+        q = ss((k - 0.1) / 0.7),
+        qz = ss((k - 0.75) / 0.25);
+      f.x = x0 + (f.x - x0) * q;
+      f.lift = l0 + (f.lift - l0) * q;
+      f.z = z0 + (f.z - z0) * qz - 0.13 * back;
+      if (k < 0.5) f.view = 'front';
     };
     const doorAt = () => [rk.g.position.x + (DOOR.x0 + DOOR.x1) / 2, rk.g.position.y + DOOR.y0];
     // hop from the door down to the ground at `a` (k 0..1), or back up (k 1..0)
@@ -466,6 +494,12 @@ export default {
           s = z();
         if (mode === 'arrive') {
           toy.cinema = true;
+          // (all the way here they look out of their windows: the rocket is placed first below, so they ride with it)
+          const ride = () => {
+            inside(girl, 0);
+            if (!uni.away) inside(uni, 2);
+            if (s) inside(s, 1);
+          };
           // 1 the drift across the stars; 2 the push in, upright, down; 3 out they hop
           if (t < 6) {
             const k = t / 6;
@@ -481,6 +515,7 @@ export default {
               [4.8, 1046.5]
             ])
               if (t > at && t - dt <= at) sfx.note(f);
+            ride();
           } else if (t < 11.5) {
             const k = (t - 6) / 5.5,
               e = k * k * (3 - 2 * k);
@@ -502,6 +537,7 @@ export default {
             toy.shot.ly = 2.6 + (CY + R + 1.4 - 0.5 - 2.6) * e;
             toy.shot.span = 34 + (12.5 - 34) * e;
             toy.shot.tall = toy.shot.span * 0.9;
+            ride();
             if (t > 11.5 - dt) {
               standRocket();
               rk.fire(0, 0);
@@ -514,14 +550,15 @@ export default {
             const outA = -0.22,
               outU = -0.5,
               outZ = 0.22;
-            if (k < 0.8) inside(girl, 0);
-            else hopOut(girl, (k - 0.8) / 0.7, outA);
-            if (k < 1.5) inside(uni, 2);
-            else hopOut(uni, (k - 1.5) / 0.8, outU);
-            if (s) {
-              if (k < 2.2) inside(s, 1);
-              else hopOut(s, (k - 2.2) / 0.7, outZ);
-            }
+            // (each first comes down inside to the door, then hops out)
+            const out = (f, i, at, dur, a) => {
+              if (k < at - 0.4) inside(f, i);
+              else if (k < at) winDoor(f, i, (k - at + 0.4) / 0.4, a);
+              else hopOut(f, (k - at) / dur, a);
+            };
+            out(girl, 0, 0.8, 0.7, outA);
+            out(uni, 2, 1.5, 0.8, outU);
+            if (s) out(s, 1, 2.2, 0.7, outZ);
             if ([0.8, 1.5, 2.2].some(a => k > a && k - dt <= a)) sfx.hop();
             if ([1.5, 2.3, 2.9].some(a => k > a && k - dt <= a))
               S.confetti(girl.x, girl.lift, girl.z, ['#e2d6c1', '#ebe4d2'], 5, undefined, 0.8);
@@ -541,17 +578,16 @@ export default {
           toy.cinema = true;
           const k = t;
           rk.open(Math.min(1, k / 0.4) * (k < 2.8 ? 1 : Math.max(0, 1 - (k - 2.8) / 0.4)));
-          if (k < 0.6) place(girl, th, 0, face);
-          else if (k < 1.2) hopOut(girl, 1 - (k - 0.6) / 0.6, th);
-          else inside(girl, 0);
-          if (k < 1.2) place(uni, follow.u, 0, face);
-          else if (k < 1.9) hopOut(uni, 1 - (k - 1.2) / 0.7, follow.u);
-          else inside(uni, 2);
-          if (s) {
-            if (k < 1.9) place(s, follow.z, 0, face);
-            else if (k < 2.5) hopOut(s, 1 - (k - 1.9) / 0.6, follow.z);
-            else inside(s, 1);
-          }
+          // (each hops up to the door, then goes up inside to the window, never there at once)
+          const climbIn = (f, i, a, at, dur) => {
+            if (k < at) place(f, a, 0, face);
+            else if (k < at + dur) hopOut(f, 1 - (k - at) / dur, a);
+            else if (k < at + dur + 0.4) winDoor(f, i, 1 - (k - at - dur) / 0.4, a);
+            else inside(f, i);
+          };
+          climbIn(girl, 0, th, 0.6, 0.6);
+          climbIn(uni, 2, follow.u, 1.2, 0.7);
+          if (s) climbIn(s, 1, follow.z, 1.9, 0.6);
           if ([0.6, 1.2, 1.9].some(a => k > a && k - dt <= a)) sfx.hop();
           if (k > 3.3) {
             // lift-off: a small flame (the moon pulls little), up and away; the camera pulls back and the moon gets small

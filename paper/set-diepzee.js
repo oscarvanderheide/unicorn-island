@@ -665,6 +665,8 @@ export default {
       f.z = oz - 0.22;
       f.walking = false;
       f.lean = 0;
+      // (as the submarine's card turns, the faces in its portholes turn with it: thin, not piled up full width)
+      if (f.g) f.g.scale.x = Math.max(0.05, Math.abs(fl));
     };
     const crew = () => {
       atPort(walrus, 0);
@@ -921,6 +923,7 @@ export default {
               // (not null: until the door has taken her out of here, which takes a moment, `startHere` would see her
               // here with nothing going on and start her down here again)
               mode = 'gone';
+              for (const f of [girl, uni, walrus, S.zus()]) if (f && f.g) f.g.scale.x = 1;
               claw.L = 0.55;
               claw.mode = 'up';
               if (claw.got === chest) haul.chest = true;

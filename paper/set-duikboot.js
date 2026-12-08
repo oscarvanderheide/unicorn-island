@@ -517,7 +517,14 @@ export default {
     sub.g.position.set(SX, SY, SZ);
     root.add(sub.g);
     // (solid: with her mermaid tail she can swim up to it, and not through it)
-    for (let x = SX - 1.9; x <= SX + 1.75; x += 0.9) S.solid({ x, z: SZ - 0.25, r: 0.55 });
+    // (the one under its tower is where the crew climbs down inside: they may stand in that one)
+    for (let x = SX - 1.9; x <= SX + 1.75; x += 0.9)
+      S.solid({
+        x,
+        z: SZ - 0.25,
+        r: 0.55,
+        ...(Math.abs(x - SX) < 0.45 ? { of: ['girl', 'unicorn', 'zus', 'walrus'] } : {})
+      });
     const walrus = S.figure('walrus', SEA.walrus);
     // the chest the claw brought up from the wreck (sub.js haul): the walrus carries it out and opens it on the jetty, and
     // the mermaid tail in it flies up to her (gear.js gift)
@@ -598,6 +605,45 @@ export default {
         f.walking = false;
       }
     };
+    /** one step of a walk along the jetty towards (x, z) (the islet's measure); true once there */
+    const stepTo = (f, x, zz, dt, v = 1.6) => {
+      const dx = ox + x - f.x,
+        dz = oz + zz - f.z,
+        d = Math.hypot(dx, dz);
+      if (d < 0.03) {
+        f.walking = false;
+        return true;
+      }
+      const st = Math.min(d, v * dt);
+      f.x += (dx / d) * st;
+      f.z += (dz / d) * st;
+      f.walking = true;
+      f.view = Math.abs(dx) > Math.abs(dz) * 0.6 ? 'side' : dz > 0 ? 'front' : 'back';
+      if (Math.abs(dx) > 0.02) f.face = Math.sign(dx);
+      return false;
+    };
+    // where each waits on the jetty for her turn to go aboard: one behind the other, none in front of another
+    const UNI_WAIT = [J - 0.2, JEND - 1.7],
+      SIS_WAIT = [J + 0.3, JEND - 2.6],
+      HOP = [J + 0.3, SZ + 0.3]; // (where the hop onto the deck starts: board's k 0)
+    // aboard one after the other: each walks to the jetty's end once the one before her is on the deck, and goes
+    let line = [],
+      allIn = -1;
+    const lineStep = dt => {
+      let prev = null;
+      for (const q of line) {
+        if (q.c < 0) {
+          const go = prev ? prev.c > prev.dur * 0.4 : true;
+          if (go && stepTo(q.f, HOP[0], HOP[1], dt)) q.c = 0;
+          else if (!go && q.wait) stepTo(q.f, q.wait[0], q.wait[1], dt);
+        } else {
+          q.c += dt;
+          board(q.f, q.c / q.dur);
+        }
+        prev = q;
+      }
+      if (allIn < 0 && line.every(q => q.c >= q.dur * 1.4)) allIn = t;
+    };
     const film = {
       cinema: true,
       look: W([SX - 1, SZ - 1]),
@@ -613,8 +659,9 @@ export default {
             girl.view = 'side';
             girl.face = 1;
             girl.walking = false;
-            const tx = ox + J - 0.35,
-              tz = oz + JEND - 1.9;
+            const tx = ox + SIS_WAIT[0],
+              tz = oz + SIS_WAIT[1];
+            const uniThere = stepTo(uni, UNI_WAIT[0], UNI_WAIT[1], dt);
             let there = !zz;
             if (zz) {
               const dx = tx - zz.x,
@@ -630,8 +677,10 @@ export default {
                 zz.face = Math.sign(dx) || 1;
               }
             }
-            if (there || t > 4.5) {
+            // (a long wait at most, should she be held up)
+            if ((there && uniThere) || t > 10) {
               if (zz) zz.walking = false;
+              uni.walking = false;
               setBeat('jetty', { span: 8.5, tall: 6.5, ly: -0.1, rise: 0.1, riseTall: 0.16 });
             }
           } else if (beat === 'jetty') {
@@ -655,22 +704,29 @@ export default {
             }
             if (t > 1.7 && t - dt <= 1.7) sfx.whirr();
             if (t > 2.6 && t - dt <= 2.6) sfx.clang();
-            if (t > 2.9) setBeat('aboard');
+            if (t > 2.9) {
+              setBeat('aboard');
+              line = [
+                { f: girl, dur: 1.8, c: -1 },
+                { f: uni, dur: 1.6, c: -1, wait: UNI_WAIT },
+                ...(zz ? [{ f: zz, dur: 1.8, c: -1, wait: SIS_WAIT }] : [])
+              ];
+              allIn = -1;
+            }
           } else if (beat === 'aboard') {
             // in they go: she, her unicorn, her sister, and the walrus last
-            board(girl, t / 1.8);
-            board(uni, (t - 0.8) / 1.6);
-            if (zz) board(zz, (t - 1.6) / 1.8);
-            if (t > 3.6) {
-              const e = Math.min(1, (t - 3.6) / 0.5);
+            lineStep(dt);
+            const w = allIn < 0 ? -1 : t - allIn - 0.2;
+            if (w > 0) {
+              const e = Math.min(1, w / 0.5);
               stand(
                 walrus,
                 SX - 0.7 + 0.8 * e,
-                deckY() - (t > 4.1 ? Math.min(1.6, (t - 4.1) * 4) : 0),
+                deckY() - (w > 0.5 ? Math.min(1.6, (w - 0.5) * 4) : 0),
                 SZ + 0.08 - 0.33 * e
               );
             }
-            if (t > 4.8)
+            if (w > 1.2)
               setBeat('door', {
                 span: 3.2,
                 tall: 2.6,
@@ -777,14 +833,24 @@ export default {
               // in his flippers as he comes out; set down on the planks beside him once he is there
               kist.g.visible = true;
               kist.setFrame(0);
+              // (the side he holds it on follows his turn, round in front of him, not from one flipper to the other at once)
+              kistSide += ((walrus.face || 1) - kistSide) * Math.min(1, dt * 6);
+              // (in his flippers it is his, as a balloon's basket is the balloon's: until it stands on the planks)
+              kist.with = t < 2.8 ? walrus : null;
+              const hx = walrus.x + 0.45 * kistSide,
+                hz = walrus.z + 0.1 + 0.25 * (1 - Math.abs(kistSide)),
+                hy = (walrus.y || 0) + (walrus.lift || 0) + 0.35;
               if (t < 2.2) {
-                kist.x = walrus.x + 0.45 * (walrus.face || 1);
-                kist.z = walrus.z + 0.1;
-                kist.floatY = kist.y = (walrus.y || 0) + (walrus.lift || 0) + 0.35;
+                kist.x = hx;
+                kist.z = hz;
+                kist.floatY = kist.y = hy;
               } else {
-                kist.x = ox + KIST[0];
-                kist.z = oz + KIST[1];
-                kist.floatY = kist.y = DECK;
+                // (set down beside him on the planks)
+                const e = Math.min(1, (t - 2.2) / 0.6),
+                  q = e * e * (3 - 2 * e);
+                kist.x = hx + (ox + KIST[0] - hx) * q;
+                kist.z = hz + (oz + KIST[1] - hz) * q;
+                kist.floatY = kist.y = hy + (DECK - hy) * q;
               }
             }
             if (t > 5.2) {
@@ -878,9 +944,11 @@ export default {
     S.tap(sub.g, goAboard, 'duikboot');
     S.tap(plank, goAboard);
     // home from the deep: the deep sea's door takes her through; here the submarine comes up beside the jetty
-    let crewIn = false;
+    let crewIn = false,
+      kistSide = 1;
     const arriveHome = () => {
       mode = 'home';
+      kistSide = walrus.face || 1;
       sy = 2.6;
       sub.open(0);
       film.rate = 1.4;
