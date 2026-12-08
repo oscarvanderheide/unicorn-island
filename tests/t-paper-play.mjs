@@ -144,10 +144,10 @@ export default async function (t) {
     await open('?set=dorp', LAND); await t.sleep(1500);
     const farm = () => t.ev(`__p.toy('boerderij')`), pl = await t.ev('__p.places()'), tapAt = async (x, y, z) => { const [sx, sy] = await t.ev(`__p.point(${x}, ${y}, ${z})`); await t.click(sx, sy); };
     await t.ev(`__p.placeAt(${pl.well[0] - 1.6}, ${pl.well[1] + 2.4})`); await t.sleep(2800); await t.shot('tmp-shots/y-farm-land.png');
-    const sp0 = (await farm()).spots[2];   // the middle carrot
+    const sp0 = (await farm()).spots[2];   // a hole in the back row
     // a plant without a can: nothing happens but a hint
     await tapAt(sp0.at[0], .1, sp0.at[1]); await t.sleep(600); ok((await farm()).watered === 0, 'a tap on a seed with empty hands waters nothing');
-    ok((await farm()).rows.map(r => r.kind).join() === 'wortel,tomaat,kool,pompoen', 'four rows: carrots, tomatoes, cabbages, pumpkins');
+    ok((await farm()).rows.map(r => r.stages.length).join() === '4,4,4', 'three rows of four holes');
     // the can: a real tap
     const c0 = (await farm()).can; await tapAt(c0[0], .15, c0[1]); ok(await until(`__p.toy('boerderij').held`, 5), 'a tap on the watering can: she walks over and picks it up'); await t.sleep(300);
     ok((await t.ev('__p.info()')).pose === 'hold', 'she carries it in front of her');
@@ -157,11 +157,11 @@ export default async function (t) {
     // water one plant: that one grows, in two steps, the others stay seeds
     await tapAt(sp0.at[0], .1, sp0.at[1]); ok(await until(`__p.toy('boerderij').watered === 1`, 8), 'a tap on a seed: she walks over and pours');
     { const g = (await t.ev('__p.info()')).girl; ok(Math.abs(g[0] - sp0.at[0]) > .35 && Math.abs(g[1] - sp0.at[1]) < .3, `she waters it from beside it, not in front (${(g[0] - sp0.at[0]).toFixed(2)}, ${(g[1] - sp0.at[1]).toFixed(2)})`); await t.shot('tmp-shots/y-farm-pour-land.png'); }
-    ok(await until(`__p.toy('boerderij').spots[2].stage === 2`, 5), 'and that carrot grows'); const st = (await farm()).rows[0].stages; ok(st.filter(v => v === 2).length === 1, `only that one (${st})`);
-    const sp1 = (await farm()).spots[9]; await tapAt(sp1.at[0], .1, sp1.at[1]); ok(await until(`__p.toy('boerderij').spots[9].stage === 2`, 8), 'a tomato next'); await t.sleep(500); await t.shot('tmp-shots/y-farm-grown-land.png');
+    ok(await until(`__p.toy('boerderij').spots[2].stage === 2`, 5), `and something grows there (${(await farm()).spots[2].kind})`); const st = (await farm()).rows[0].stages; ok(st.filter(v => v === 2).length === 1, `only that one (${st})`);
+    const sp1 = (await farm()).spots[9]; await tapAt(sp1.at[0], .1, sp1.at[1]); ok(await until(`__p.toy('boerderij').spots[9].stage === 2`, 8), 'another one next'); await t.sleep(500); await t.shot('tmp-shots/y-farm-grown-land.png');
     // pull one: it pops into her hand
-    await tapAt(sp0.at[0], .15, sp0.at[1]); ok(await until(`__p.toy('boerderij').pulled === 1`, 6), 'a tap on the grown carrot: she pulls it out');
-    await t.sleep(900); const f1 = await farm(); ok(f1.spots[2].stage === -1 && f1.holding === 'wortel', 'it is gone from the bed, and in her hand'); await t.shot('tmp-shots/y-farm-carrot-land.png');
+    await tapAt(sp0.at[0], .15, sp0.at[1]); ok(await until(`__p.toy('boerderij').pulled === 1`, 6), 'a tap on the grown plant: she pulls it out');
+    await t.sleep(900); const f1 = await farm(); ok(f1.spots[2].stage === -1 && f1.holding === f1.spots[2].kind, 'it is gone from the bed, and in her hand'); await t.shot('tmp-shots/y-farm-carrot-land.png');
     // a tap on her: she puts it down, and the pig comes and eats it
     await t.ev(`__p.tap('girl')`);
     ok(await until(`__p.toy('boerderij').dropped.length === 1 || __p.toy('boerderij').eatenByPig === 1`, 2), 'a tap on her: she puts it down');

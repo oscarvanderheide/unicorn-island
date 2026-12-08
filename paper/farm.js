@@ -2,18 +2,19 @@
 //   the can      a tap and she walks over and picks it up (she carries it in front of her); a tap on it again puts it down
 //   the well     with the can: the bucket goes down and comes up full, and the can is full. Good for two rows
 //   the bed      one patch of dug brown soil, a single brown (Oscar: not darker ridges on a lighter patch), each seed in its own
-//                little dug hole (a darker brown, no seed to see), a few paper crumbs, and at the end of every row a seed packet on a stick with
-//                a picture of what grows there; a tap anywhere on it means the plant nearest
-//   the rows     four kinds of paper vegetables, a row each: carrots, tomatoes, cabbages, pumpkins (veg.js). Every plant is
-//                its own: with a full can she waters one seed, it sprouts and grows, in two steps you can watch
+//                little dug hole (a darker brown, no seed to see), a few paper crumbs; a tap anywhere on it means the plant nearest
+//   the holes    three rows of four, far enough apart that grown plants stand clear of each other. What comes up from a hole
+//                is a surprise: a carrot, a tomato, a cabbage or a pumpkin (veg.js), drawn when she waters it (Oscar
+//                2026-12-08: no signposts, no vegetable per row). Every plant is its own: with a full can she waters one seed,
+//                a paper sprout comes up, then the vegetable, in two steps you can watch
 //   grown        a tap pulls it out: it pops up into her hand, and whoever she taps next gets it (the pig, her unicorn, ...)
 //   put down     a tap on her while she holds it: it lies on the ground, and the pig trots out of its mud and eats it up
 //   the spot     empty, it is a seed again after a while
 // When something is missing (no can, an empty can) the thing she needs gives a little hop: there is no wrong.
 // Also here: the scarecrow, with three birds that fly up when she rocks it and settle again after.
-import { THREE, paper, card, slab, blob, facet, PAPER } from './kit.js';
+import { THREE, paper, slab, blob, facet, PAPER } from './kit.js';
 import { THINGS } from './things.js';
-import { VEG, ROWS } from './veg.js';
+import { VEG, KINDS, SPROUT } from './veg.js';
 import { cutout, piece, rng } from './cut.js';
 
 const SOIL = '#9c7553',
@@ -26,15 +27,6 @@ const mesh = (geo, col, o) => {
 };
 const box = (w, h, d, col) => mesh(new THREE.BoxGeometry(w, h, d), col),
   cyl = (r0, r1, h, col, n = 12) => mesh(new THREE.CylinderGeometry(r0, r1, h, n), col);
-const LEAF = [
-  [-0.1, 0],
-  [-0.07, 0.16],
-  [-0.02, 0.05],
-  [0.02, 0.22],
-  [0.06, 0.06],
-  [0.1, 0.15],
-  [0.1, 0]
-];
 // a seed spot: a little hole dug in the bed, a darker brown (Oscar 2026-12-07, of the humps with a white dot that were here:
 // "looks weird and not at all like something i would think are planted seeds that can be watered"). No seed to see in it:
 // a pale pip standing in it looked like an egg (Oscar: "not sure we even need white dots")
@@ -269,40 +261,6 @@ export function well(S, x, y, z) {
   };
 }
 
-/** a seed packet: a little paper envelope in a colour of its own with a picture of the vegetable on it, like the ones you buy */
-const packets = {};
-function packetMat(kind) {
-  if (packets[kind]) return packets[kind];
-  const sp = VEG[kind].held,
-    col = { wortel: '#f2c08a', tomaat: '#f4b4b4', kool: '#cfe5b4', pompoen: '#f6d58e' }[kind] || '#f2e6cf';
-  const t = new THREE.CanvasTexture(
-    cutout(
-      100,
-      120,
-      g => {
-        piece(g, col, q => q.roundRect(6, 8, 88, 106, 8), 0.8);
-        piece(g, '#fbf5ea', q => q.roundRect(14, 22, 72, 72, 10), 0.4);
-        for (let i = 0; i < 5; i++) piece(g, '#fbf5ea', q => q.arc(18 + i * 16, 12, 5, 0, Math.PI * 2), 0.2); // the zigzag top of the packet, torn paper
-        g.save();
-        g.translate(18, 26);
-        g.scale(64 / sp.w, 64 / sp.h);
-        sp.draw(g);
-        g.restore();
-      },
-      PAPER,
-      1.5
-    )
-  );
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return (packets[kind] = new THREE.MeshStandardMaterial({
-    map: t,
-    alphaTest: 0.5,
-    side: THREE.DoubleSide,
-    roughness: 0.95
-  }));
-}
-
 export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = null }) {
   const { girl, sfx } = S;
   /* ---------------- the watering can: a paper card like everything she holds (things.js: empty, full, pouring) ---------------- */
@@ -333,12 +291,12 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
   };
   can.act = () => can.setFrame(pour ? 2 : C.full ? 1 : 0);
 
-  /* ---------------- the vegetables: a row of each kind, every plant on its own (Oscar: "growing the vegetables should be one at
-     a time not entire row. and if we grow one, we can pick it") ---------------- */
+  /* ---------------- the vegetables: every plant on its own (Oscar: "growing the vegetables should be one at a time not entire
+     row. and if we grow one, we can pick it") ---------------- */
   const cardMats = {},
     cardOf = kind => {
-      // the grown plant: its paper drawing standing in the soil
-      const sp = VEG[kind].ground;
+      // a paper drawing standing in the soil: the sprout, or the grown plant (its `soil` row of pixels on the bed's top)
+      const sp = kind === 'kiem' ? SPROUT : VEG[kind].ground;
       if (!cardMats[kind]) {
         const t = new THREE.CanvasTexture(cutout(sp.w, sp.h, sp.draw, PAPER, 1.5));
         t.colorSpace = THREE.SRGBColorSpace;
@@ -351,22 +309,37 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       const [mat, depth] = cardMats[kind],
         h = sp.size,
         geo = new THREE.PlaneGeometry((h * sp.w) / sp.h, h);
-      geo.translate(0, h / 2 - 0.03, 0);
+      geo.translate(0, sp.soil ? h * (sp.soil / sp.h - 0.5) + 0.018 : h / 2 - 0.03, 0);
       const m = new THREE.Mesh(geo, mat);
       m.customDepthMaterial = depth;
       m.castShadow = true;
       return m;
     };
-  const XS = [-0.8, -0.4, 0, 0.4, 0.8],
+  // (0.7 apart: the widest grown drawing, the cabbage, is about 0.6 across with its paper edge. The middle row is set off
+  // by half of that, so from the game's low camera a plant in front stands between two behind it, not over one)
+  const XS = [-1.05, -0.35, 0.35, 1.05],
+    SHIFT = 0.175,
     spots = [];
+  // what comes up next: the four kinds in a shuffled turn, so it is a surprise but they all come round
+  let bag = [];
+  const nextKind = () => {
+    if (!bag.length) {
+      bag = KINDS.slice();
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [bag[i], bag[j]] = [bag[j], bag[i]];
+      }
+    }
+    return bag.pop();
+  };
   const rows = rowsAt.map(([rx, rz], n) => {
-    const kind = ROWS[n % ROWS.length],
-      g = new THREE.Group();
+    const g = new THREE.Group();
     g.position.set(rx, y, rz);
     S.root.add(g);
-    const row = { g, kind, n, mid: S.at([rx, rz]), spots: [] };
-    for (const px of XS) {
-      const sg = new THREE.Group();
+    const row = { g, n, mid: S.at([rx, rz]), spots: [] };
+    for (const px0 of XS) {
+      const px = px0 + (n % 2 ? SHIFT : -SHIFT),
+        sg = new THREE.Group();
       sg.userData.live = true;
       sg.position.set(px, 0, 0);
       g.add(sg);
@@ -375,45 +348,27 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       mound.position.y = 0.021;
       mound.castShadow = false;
       sg.add(mound);
-      const sprout = new THREE.Group();
+      const sprout = cardOf('kiem');
+      sprout.position.z = 0.02;
       sg.add(sprout);
-      {
-        const a = card(LEAF, 0.02, paper('#86a466'));
-        a.position.y = 0.06;
-        a.scale.setScalar(0.75);
-        sprout.add(a);
-        const b = card(LEAF, 0.02, paper('#9bb877'));
-        b.position.set(0.04, 0.06, 0.03);
-        b.scale.setScalar(0.65);
-        b.rotation.y = 0.9;
-        sprout.add(b);
-      }
-      const grown = cardOf(kind);
-      grown.position.z = 0.02;
-      sg.add(grown);
+      // a card of each kind, made when it first comes up here; one shows at a time
+      const grown = {};
       const [wx, wz] = S.at([rx + px, rz]);
-      const sp = { row, kind, sg, sprout, grown, x: wx, z: wz, stage: 0, grow: 0, back: 0 };
+      const sp = { row, kind: null, sg, sprout, grown, x: wx, z: wz, stage: 0, grow: 0, back: 0 };
       sp.show = () => {
         sprout.visible = sp.stage === 1;
-        grown.visible = sp.stage === 2;
-        mound.visible = sp.stage !== -1 && (sp.stage !== 2 || kind === 'wortel');
+        if (sp.stage === 2 && !grown[sp.kind]) {
+          grown[sp.kind] = cardOf(sp.kind);
+          grown[sp.kind].position.z = 0.02;
+          sg.add(grown[sp.kind]);
+        }
+        for (const k in grown) grown[k].visible = sp.stage === 2 && k === sp.kind;
+        mound.visible = sp.stage !== -1 && (sp.stage !== 2 || sp.kind === 'wortel');
       };
       sp.show();
       S.tap(sg, () => tapSpot(sp));
       row.spots.push(sp);
       spots.push(sp);
-    }
-    // at the west end of the row, a seed packet on a stick with a picture of what grows here
-    {
-      const st = cyl(0.016, 0.016, 0.4, '#b08a5e', 5);
-      st.position.set(-1.22, 0.2, 0);
-      g.add(st);
-      const pk = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.36), packetMat(kind));
-      pk.position.set(-1.22, 0.46, 0.02);
-      pk.rotation.z = n % 2 ? 0.07 : -0.06;
-      pk.castShadow = true;
-      g.add(pk);
-      S.tap(pk, () => tapSpot(row.spots[0]));
     }
     return row;
   });
@@ -427,7 +382,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       xs0 = rowsAt.map(r => r[0]),
       cx = (Math.min(...xs0) + Math.max(...xs0)) / 2,
       cz = (Math.min(...zs) + Math.max(...zs)) / 2;
-    const brx = (Math.max(...xs0) - Math.min(...xs0)) / 2 + 1.75,
+    const brx = (Math.max(...xs0) - Math.min(...xs0)) / 2 + 1.7,
       brz = (Math.max(...zs) - Math.min(...zs)) / 2 + 0.9;
     const bed = slab(blob(cx, cz, brx, brz, 520, 40, 0.05), y + 0.02, 0.02, paper(SOIL), paper(SOIL_EDGE));
     S.root.add(bed);
@@ -457,7 +412,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
 
   /* ---------------- what she pulls: in her hand, given to somebody, or put down (and then the pig comes for it) ---------------- */
   const inHand = Object.fromEntries(
-    ROWS.map(k => {
+    KINDS.map(k => {
       const f = S.figure('groente-' + k, VEG[k].held);
       f.thing = true;
       f.g.visible = false;
@@ -465,7 +420,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
     })
   );
   const pool = Object.fromEntries(
-    ROWS.map(k => [
+    KINDS.map(k => [
       k,
       [0, 1].map(i => {
         const f = S.figure('val-' + k + i, VEG[k].held);
@@ -574,6 +529,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
           t: 0,
           at: sp,
           done: () => {
+            sp.kind = nextKind();
             sp.grow = 0.01;
             watered++;
           }
@@ -624,7 +580,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       fed,
       held: C.held,
       full: C.full,
-      rows: rows.map(r => ({ kind: r.kind, stages: r.spots.map(sp => sp.stage) })),
+      rows: rows.map(r => ({ kinds: r.spots.map(sp => sp.kind), stages: r.spots.map(sp => sp.stage) })),
       pulled,
       watered,
       can: C.at,
@@ -633,6 +589,15 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       spots: spots.map(sp => ({ kind: sp.kind, stage: sp.stage, at: [sp.x, sp.z] }))
     }),
     places: { can: [C.at[0] - 0.35, C.at[1] + 0.1], well: theWell.at, row: [spots[0].x, spots[0].z + 0.55] },
+    /** (for tests: __p.toyDo('boerderij', 'ripen')) every hole grown at once, or (stage 1) sprouted */
+    ripen(stage = 2) {
+      for (const sp of spots) {
+        sp.kind = nextKind();
+        sp.stage = stage;
+        sp.grow = sp.back = 0;
+        sp.show();
+      }
+    },
     // for other things that want water (the fountain fills the can too; the brambles on the bridge are watered open)
     holding: () => C.held,
     full: () => C.full,

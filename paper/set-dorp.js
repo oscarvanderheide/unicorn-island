@@ -546,10 +546,10 @@ export default {
     const theFarm = farm(S, {
       can: [F[0] + 1.7, F[1] - 1.3],
       well: theWell,
-      rows: [0, 1, 2, 3].map(i => [F[0] - 4.6, F[1] - 1.05 + i * 0.9]),
+      rows: [0, 1, 2].map(i => [F[0] - 4.6, F[1] - 0.6 + i * 0.95]),
       y: H_GRASS,
       pig: live.varken
-    }); // (four rows: carrots, tomatoes, cabbages, pumpkins)
+    }); // (three rows of four holes; what comes up from each is a surprise)
     mills.push(pinwheel(S, F[0] - 2.6, H_GRASS, F[1] + 2.4, '#f2c65c', '#e98f8f'));
 
     /* ---------------- the unicorns' meadow: a fence with an open gate, and the race arch beside it ---------------- */

@@ -1,5 +1,6 @@
 // The farm's vegetables, cut from paper like everything else (Oscar: "in the farm there should be more varaity than just
-// carrots. and it should be paper style vegetables"). Four kinds, a row each: carrots, tomatoes, cabbages, pumpkins.
+// carrots. and it should be paper style vegetables"). Four kinds: carrots, tomatoes, cabbages, pumpkins; which one comes
+// up from a hole is a surprise (Oscar 2026-12-08: "dont have fixed vegetable per row, just randomly let something grow").
 // Each is drawn twice: as it grows in the bed (`ground`: the soil line at the bottom of the card) and on its own, pulled
 // out and held (`held`: a card she carries, gives to somebody, or drops for the pig).
 import { E, S, C, U, P, piece, ink, line } from './cut.js';
@@ -261,7 +262,31 @@ function pumpkinHeld(g) {
   pumpkin(g, 50, 62, 1.1);
 }
 
-/** kind -> { ground: card spec for the bed, held: the card she carries } (names in Dutch, as the rest) */
+/* the sprout every seed first pushes up, whatever it turns out to be: a little stem with two round leaves, flat paper like
+   the grown plants (Oscar 2026-12-08: "first some sort of 3d leafs grow. thats weird because the final vegetable is 2d paper") */
+function sproutGround(g) {
+  line(g, GR2, 4, [
+    [30, 70],
+    [31, 56],
+    [30, 40]
+  ]);
+  piece(g, GR, E(19, 36, 13, 7, 0.5), 0.6);
+  piece(g, GR3, E(41, 32, 14, 7.5, -0.5), 0.6);
+  line(g, GR2, 1.5, [
+    [28, 40],
+    [13, 32]
+  ]);
+  line(g, '#7FB069', 1.5, [
+    [32, 38],
+    [48, 27]
+  ]);
+}
+export const SPROUT = { w: 60, h: 70, draw: sproutGround, size: 0.3 };
+
+/** kind -> { ground: card spec for the bed, held: the card she carries } (names in Dutch, as the rest).
+ *  `soil`: the row of pixels in the ground card that lies on the bed's top. Without it the card's foot goes a little into
+ *  the soil (the carrot's shoulder, the tomato's stick). The cabbage and the pumpkin sit on it, their round bottoms whole
+ *  (Oscar 2026-12-08: "the lettuce and pumpkin are kind of weirdly into the ground"): their cards have room under them */
 export const VEG = {
   wortel: {
     ground: { w: 120, h: 120, draw: carrotGround, size: 0.7 },
@@ -272,12 +297,12 @@ export const VEG = {
     held: { w: 100, h: 100, draw: tomatoHeld, frames: 1, size: 0.26 }
   },
   kool: {
-    ground: { w: 120, h: 120, draw: cabbageGround, size: 0.72 },
+    ground: { w: 120, h: 128, draw: cabbageGround, size: 0.77, soil: 120 },
     held: { w: 100, h: 100, draw: cabbageHeld, frames: 1, size: 0.34 }
   },
   pompoen: {
-    ground: { w: 120, h: 120, draw: pumpkinGround, size: 0.62 },
+    ground: { w: 120, h: 124, draw: pumpkinGround, size: 0.64, soil: 118 },
     held: { w: 100, h: 100, draw: pumpkinHeld, frames: 1, size: 0.38 }
   }
 };
-export const ROWS = ['wortel', 'tomaat', 'kool', 'pompoen'];
+export const KINDS = ['wortel', 'tomaat', 'kool', 'pompoen'];
