@@ -150,8 +150,11 @@ function tomatoHeld(g) {
     [52, 18]
   ]);
 }
-/* cabbages: a round head of leaves, the outer leaves curling open */
+/* cabbages: a round head of leaves, the outer leaves curling open. Its card is 20 wider than the drawing's 120, the
+   drawing in the middle: the outer leaves reach past 0 and 120, and were cut off straight (Oscar 2026-12-08: "the left
+   and right edges of the lettuce leaves seem cut off") */
 function cabbageGround(g) {
+  g.translate(10, 0);
   for (const [x, y, rot] of [
     [30, 106, -1.2],
     [90, 106, 1.2],
@@ -297,7 +300,7 @@ export const VEG = {
     held: { w: 100, h: 100, draw: tomatoHeld, frames: 1, size: 0.26 }
   },
   kool: {
-    ground: { w: 120, h: 128, draw: cabbageGround, size: 0.77, soil: 120 },
+    ground: { w: 140, h: 128, draw: cabbageGround, size: 0.77, soil: 120 },
     held: { w: 100, h: 100, draw: cabbageHeld, frames: 1, size: 0.34 }
   },
   pompoen: {
