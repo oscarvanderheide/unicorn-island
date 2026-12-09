@@ -13,14 +13,19 @@ setTimeout(() => stuck(`the run took longer than LIMIT=${LIMIT} s (set LIMIT=<se
 // launchd (parent 1) and keep drawing the game. Only ours: headless, with an eh-cdp-profile.
 try {
   for (const line of execFileSync('ps', ['-Ao', 'pid=,ppid=,command='], { encoding: 'utf8' }).split('\n')) {
-    const m = line.match(/^\s*(\d+)\s+1\s+.*Google Chrome --headless.*--user-data-dir=(\/tmp\/eh-cdp-profile-\d+)/);
+    const m = line.match(/^\s*(\d+)\s+1\s+.*(?:Google Chrome|chrome) --headless.*--user-data-dir=(\/tmp\/eh-cdp-profile-\d+)/);
     if (!m) continue;
     try { process.kill(+m[1], 'SIGKILL'); } catch {}
     try { rmSync(m[2], { recursive: true, force: true, maxRetries: 3 }); } catch {}
     console.log('swept away a left-behind headless Chrome', m[1], m[2]);
   }
 } catch {}
-const chrome = spawn('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', `--remote-debugging-port=${port}`, ...(process.env.GL === 'soft' ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']), ...(process.env.FLAGS ? process.env.FLAGS.split(' ') : []), '--window-size=1200,750', '--force-device-scale-factor=1', '--autoplay-policy=no-user-gesture-required', '--mute-audio', `--user-data-dir=/tmp/eh-cdp-profile-${port}`, 'about:blank'], { stdio: 'ignore' });
+// Oscar's Mac: Google Chrome on the GPU. Anywhere else (a claude.ai/code cloud session runs Linux, without a GPU):
+// the Chromium installed there, with the software renderer and without the sandbox (it runs as root).
+const MAC = process.platform === 'darwin';
+const CHROME = process.env.CHROME || (MAC ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : '/opt/pw-browsers/chromium');
+const SOFT = process.env.GL ? process.env.GL === 'soft' : !MAC;
+const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, ...(MAC ? [] : ['--no-sandbox', '--disable-dev-shm-usage']), ...(SOFT ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']), ...(process.env.FLAGS ? process.env.FLAGS.split(' ') : []), '--window-size=1200,750', '--force-device-scale-factor=1', '--autoplay-policy=no-user-gesture-required', '--mute-audio', `--user-data-dir=/tmp/eh-cdp-profile-${port}`, 'about:blank'], { stdio: 'ignore' });
 // never leave a headless Chrome running the game behind (it slows the real browser down): close it however this script ends
 process.on('exit', () => { try { chrome.kill('SIGKILL'); } catch {} try { rmSync(`/tmp/eh-cdp-profile-${port}`, { recursive: true, force: true, maxRetries: 3 }); } catch {} });   // (and its profile: they had grown to 16 GB in /tmp by 2026-12-01)
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => process.exit(1));

@@ -22,6 +22,10 @@ Then EnterWorktree with the path it prints (or work there with absolute paths), 
 
 Ship as often as there is something worth showing Oscar. When the task is finished, after the last ship: `.claude/tools/task.sh done` removes the worktree and its branch; it refuses while anything is not on main or not committed. `start` also sweeps away finished worktrees that someone forgot (on main, clean, idle 12 hours). `task.sh list` shows them all. Never delete another session's worktree by hand, and don't edit in the main folder itself: `ship` moves it forward.
 
+## In a cloud session (claude.ai/code)
+
+The container runs Linux with no GPU. `cdp.mjs` then uses the Chromium at `/opt/pw-browsers/chromium` with the software renderer (on the Mac it stays Google Chrome on Metal). The game draws correctly, but at about 1 frame a second, so a smoke run takes about 2½ minutes and its `fps > 5` check fails. Pictures are trustworthy; timing, physics and fling checks are not. The cloud environment `unicorn-island` allows `cdn.jsdelivr.net` (three.js); without it the page stays empty. The container is already a clean checkout of its own: skip `task.sh start`, work on the session's branch, and push only to that branch unless Oscar says to put it on main. Oscar's memory notes stay on his Mac and are not here.
+
 ## Checking a change
 
 - Headless Chrome, not the app's browser pane (that one crawls at 1 fps when hidden): the server `start` printed, then `SERVE=<port> PORT=<cdp port> node cdp.mjs <script.mjs>` from the worktree root. A script is `export default async function (t)`; `t.go`, `t.ev`, `t.click`, `t.shot`. Locally the game is at `http://127.0.0.1:<port>/paper/`. Screenshots go to `tmp-shots/` and can be Read. A run ends by itself after 15 minutes (`LIMIT=<seconds>` for a longer one) or when the page leaves a call unanswered for a minute (it prints `STUCK ...`); the next run sweeps up any Chrome a killed run left behind.
