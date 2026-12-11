@@ -147,3 +147,48 @@ Not changed: the mountain, the pool, the hill, the giant, the nest, the kite, th
 - **The flute player** moved off the hill to the open lawn in the east, by the sleeping giant. There is room there for
   her and the animals to sit round him. Oscar: "im sure there's a better spot on the island for him and us to sit".
 - **The balloon** is two flat paper cards: the envelope with its ropes, and the basket's front, which she stands behind.
+
+## From the plan
+
+Moved here from `paper/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+
+### The giant's bell (Oscar, 2026-12-01)
+
+Oscar: "there is the waterfall. and there is a hidden cave in it. in it we should find a special bell. we should have the
+fanfare when picking it up and bell icon in top left next to the number of coins ... with the bell we should be able to wake
+up the giant. and then we should have some insane, magical interaction with it ... like being thrown really high up in the
+air and coming down with a parachute ... this is not something part of the story but just a special hidden reward."
+
+- **The bell** lies in the waterfall cave's chest (`set-grot.js`; Oscar, the same evening: "the bell should be in the
+  treasure chest. get rid of the crystals that can be tapped"): a gold light leaks round the lid and now and then a silent
+  sparkle. A tap: the lid flies open and the bell rises out of it in the acorn's gift film (`giftFilm` in potion.js, with
+  `spec`, `scale`, `shot`, `hold`, `done`; wider here, he felt it cut off at the sides), the fanfare; then five coins once.
+  `gear.bell`, saved; it stays through a new round. Her row shows it right after the coin count (`showCoins`); a tap on it
+  there rings it anywhere, and near the giant wakes him. The crystals are gone.
+- **Waking** (`giant.js`, his second round: "clicking on the giant somewhere, we should get like a movie where we walk to
+  a fixed spot, the bell flies a bit into the air near/above giants face, it then wiggles left right and rings. then the
+  giant should awake. but awake giant should not remain lying down. he should get up ... we can just make him sort of
+  dissapear and appear with smoke"): with the bell any tap on him is the film. She walks to her spot in front of him and
+  holds up her hands; the bell flies up over his face, wiggles and rings, and flies back into her row. He twitches, yawns
+  (a foghorn), opens his eyes, and in a big puff of paper smoke (`PUFF`) he is up: `GIANT_UP`, a front view 6.2 tall,
+  his hat back on his head, his arms paper arms on brass pins at his shoulders (`GIANT_ARM`, `SHOULDERS`), and waves.
+  Lying, he wears his hat (Oscar: "make it look like the giant is actually wearing the hat"): the beanie pulled over the
+  crown of his head (to the west, as he lies looking up), its turned-up brim across his forehead, the pompom out past his
+  head. (The card is still `PAD` wider than he is, from when the hat lay beside him.) The bell's card is wider than the bell, so it is not cut off when it swings.
+- **Standing:** his head or a hand: **the toss** ("more fierce"). His right hand comes down beside her and she hops into
+  his palm; two flicks pop her up out of it and he catches her, the second higher; he crouches, his hand right down, and
+  springs up onto his toes as his arm swings up past his side and lets go at the top (Oscar, the third round: swinging her
+  back and forth over his head "looks weird ... we need upwards motion"). Up she shoots 30 steps, spinning, a trail of
+  stars, the camera shaking a little; at the top his red spotted hanky opens (`THINGS.zakdoek`) and she floats down,
+  steered left and right (stick, arrows, a finger beside her; only over the grass in front of him) through eight turning
+  paper coins, each one hers and a note of a scale (Oscar: coins, not stars: "i cant seem to collect all stars in one go,
+  so with coins thats nice because then we have incentive to go multiple times"); she lands, he laughs and waves.
+  His belly or feet: **a stomp**: he jumps, lands with a THUMP and everybody near him hops. Near him the camera steps back
+  so all of him is in the picture. Left 40 seconds without her (sooner when she is far) he yawns and, in a puff, lies
+  down asleep again. Asleep without the bell he is as before (sneeze, belly bounce, toes).
+  Claude's picks: the hanky as the parachute, the two pops before the throw, the stomp, the wave, the bell in the row.
+- Test: `tests/t-paper-bell.mjs` (`ONLY=cave|giant`).
+
+### The meadow (`wei`): built as a first pass
+
+Not a port. East over the long bridge the brambles shut. A wide meadow of flowers with a windy hill on two levels (**the kite** lies on its top: run and it climbs, on the hill the wind holds it), **the balloon on a rope** at the back (up she goes and the camera pulls far back until the islands lie below like models), the waterfall with its pool and five stepping stones that each sing a note (she hops from stone to stone), the otter in the pool, dandelion clocks to blow, the sheep's pasture (puff, then the wool flies) with a lamb, the bakery with the baker outside (he hands her a bun to give away), the painter at her easel by the pool (tap by tap: strokes, a rainbow, a unicorn). To come: the inside of the bakery, the cave behind the waterfall, bees, a bridge south to the beach (the path already ends there).

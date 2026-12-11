@@ -143,3 +143,11 @@ Built as the brief says, with these changes:
 
 The map's report now names only kerbstones against their own way (16, each 0.1 m², where a short way's end tapers).
 Not changed: the castle, its door and windows, the mountains, the rose hedges at the gate, the two rose beds, the peacock.
+
+## From the plan
+
+Moved here from `paper/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+
+### The castle (`kasteel`): built as a first pass
+
+East of the meadow's waterfall over a long bridge (its own), so the world is a web and not one long line: village, forest north; meadow east; from the meadow the beach south and the castle east; from the beach the rainbow island east. **The castle** stands at the back: a wall with a gate, a keep, two towers. Three windows with shutters: a tap on one and it opens and somebody looks out (an owl, a chick, a squirrel: always the same one in the same window). **The carousel**: she and the unicorn ride across from each other; pushing turns it and it keeps turning; a touch on her stops it. The peacock (its tail opens into a fan; a tap on the fan and it shimmers), the baby dragon asleep by its rock (smoke ring, smoke ring, then a flame and fireworks). A fountain in the court, two flower beds. To come: the hall inside (the gate is a picture so far), the garden behind, somebody funny at the gate, the treasure.

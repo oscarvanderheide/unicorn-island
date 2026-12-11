@@ -32,3 +32,23 @@ The reward: once the octopus has come out of the wreck, a little chest shows in 
 the jetty the walrus opens it: the mermaid tail (`gear.tail`). With it the open sea is hers to swim in (paper.js `seaAt`:
 her and her unicorn only, from any beach; never within a few steps of the castle's shore, which stays for
 flying). Out at sea the tail's fin flicks up behind her now and then.
+
+## From the plan
+
+Moved here from `paper/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+
+### The submarine and the mermaid tail (Oscar, 2026-12-01; built 2026-12-02)
+
+A bonus after flying: "an island where we can enter a submarine thats at a jetty in the water. when we enter we go down in
+some sort of 2d sideview"; the reward "a mermaid tail that should allow us to swim in the open sea".
+- **The islet** (`set-duikboot.js`, brief `islands/duikboot.md`): reached only by flying. A walrus captain, his hut, a
+  harbour light, a jetty with a round yellow paper submarine (`sub.js`). A tap on it: her sister comes, the walrus opens
+  the tower's door, in they go, down it goes.
+- **The deep sea** (`set-diepzee.js`, a room seen from the side): sunlit, twilight and deep bands; everyone at a porthole;
+  the ping, the claw on a swinging cable, sea stars, bubble vents, the shy octopus in the wreck (three frights and it
+  comes out), the whale's duet, the anglerfish, the singing coral. Its figures are on `zee.html`.
+- **The tail:** the octopus was sitting on a chest. The claw lifts it, the walrus opens it on the jetty, and the tail is
+  hers (`gear.tail`). Then the open sea is a floor for her and her unicorn (`seaAt` in paper.js; everyone else's
+  floors are as before). Kept off the castle's shore, so the castle stays for flying. Its fin flicks up behind her.
+- Still open: her sister does not swim along (she goes home when they leave the islet, as from every island); a far tap from the sea onto land walks only as far as the way-finder
+  reaches (a tap is rarely far).

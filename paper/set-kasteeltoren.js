@@ -1,4 +1,4 @@
-// The top of the castle's tower: the magic (PLAN.md "The castle: the end of the story"). Up the spiral stair
+// The top of the castle's tower: the magic (paper/plan/story.md "The castle: the end of the story"). Up the spiral stair
 // (set-kasteeltrap.js): a round stone top with battlements, at night, under a sky full of paper stars, the moon low.
 //   the stars    one shines brighter than the rest and pulses: a tap on it, and a line of light runs to it from the last
 //                one, with a note (each one higher); the next one lights up. Star by star she draws a big unicorn in the sky

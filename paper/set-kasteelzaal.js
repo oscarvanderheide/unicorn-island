@@ -1,5 +1,5 @@
 // Inside the castle: the great hall, a room of its own far beside the world, in through the castle's gate. The end of the
-// story (PLAN.md "The castle: the end of the story"):
+// story (paper/plan/story.md "The castle: the end of the story"):
 //   the hall     the castle's people live here, each with a few funny things to do, one more at every tap (Oscar: "some
 //                sort of hall with some characters with funny/cute interactions (like a knight, a jester, a lady)")
 //     knight     salutes; then his visor clangs shut and he stumbles about blind; then he bows and his plume flops over

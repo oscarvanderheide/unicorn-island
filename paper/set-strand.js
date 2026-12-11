@@ -570,7 +570,7 @@ export default {
       ['#a8bd7c', '#b9c98a', '#93ad6a'],
       bunch
     );
-    // planted, not scattered (PLAN.md): beach grass in clumps round the dune, the shells where the sea left them (a line along
+    // planted, not scattered (paper/plan/look.md): beach grass in clumps round the dune, the shells where the sea left them (a line along
     // the south shore, and two heaps), starfish in threes by the water
     {
       const BR2 = rng(563),

@@ -279,3 +279,76 @@ Oscar agreed to these verdicts on the morning of 2026-11-26; by the evening he h
 |---|---|---|---|
 | Under the sea | later, redesign | A shadow-box set with depth, not a flat side view | |
 | Up in the clouds | later, redesign | Clouds on threads | |
+
+## Moved from PLAN.md on 2026-12-11
+
+The build rounds of 27 and 28 November and the order of work as it stood. Much of it has been changed since: where a note in `paper/plan/` or `paper/islands/` says otherwise, that note is what holds.
+
+**Built the same day, on his "go ahead with building":**
+
+- **Flippers and a snorkel** (his idea: "flippers + snorkle somewhere that allows us to enter some waters"). The otter in the meadow's pool dives and brings them up; she holds them over her head (`gift` in `gear.js`), and from then on **light water** is a floor for her: she swims, up to her shoulders, the mask on her face, slower; the unicorn paddles along. Light water so far: the pool under the waterfall, the village pond, the flamingos' pond. The dark sea stays shut, so bridges and gates keep their meaning. (`S.water`, `S.gear`, `stepMask` in `paper.js`.) **Since 2026-12-04 light water needs no snorkel** (Oscar: "we need to snorkle right now to be able to enter the water in meadow island to reach the waterfall cave. lets not do that"): she swims in the pool, the pond and the cave's way in without it, and dives for the pond's secret; the mask shows only once she has the snorkel. The bathing bay has a sandy shelf (`S.water(..., shelf)`): she goes in deeper step by step, no jump or splash.
+- **The cave behind the waterfall** (`set-grot.js`): swim under the fall and she is in it. Lilac stone, six crystals that each sing a note and glow, a chest. A tap on the chest: it opens, and **the hookshot** is hers.
+- **The gap in the bridge to the beach** (`hookGap` in `gear.js`): the planks are gone in the middle; a post with a golden ring stands at each lip. A tap on a post without the hookshot shows what is wanted; with it she throws the hook to the far post and is pulled over in an arc, the unicorn flying after. Both ways, every time.
+- So the adventure's chain of tools was: **watering can (brambles) -> snorkel (from the otter) -> hookshot (in the cave) -> the beach** (changed on 2026-11-29: see "The story without the hookshot").
+- A start by a direct link (`?set=strand` and the others) has both tools and open brambles, but the gap stays a gap, so the hookshot can be tried at once: from the beach link walk north onto the bridge and tap the post.
+
+**Oscar's round of 2026-11-27 (afternoon), built the same day** (each in its own commit on `paper`; tests in `tests/t-paper-play.mjs`):
+
+- **Sound:** the background drone is off (`DRONE` in `paper.js`; the chord still moves silently for the musicians).
+- **Village:** the duck pond has a pebble rim, a deeper middle, lily pads and ripples; grandma sits on the bench, not in it; the farm is one dug bed with seed rows, and a pulled carrot goes into her hand to give away; the seesaw stands on the sand and her sister comes running to ride the other end; the stall's fruit and the picnic's food are paper cards; **coins** (a row of paper coins at the top, no numbers; lying about, from a shaken tree, and as a reward the first time for a few story moments) and **the clothes shop** (a rack on the green by the square: the eleven things to wear with their prices in coins).
+- **Every island its own companion**, who never leaves its island (`companion.js`): the dog in the village (it waits at the edge when she goes over a bridge), the lamb on the meadow, the fawn in the forest, the crab on the beach, the little dragon at the castle.
+- **Shaking a tree** (any tree, any island): mostly fruit (apple or pinecone, to pick up and give), sometimes a caterpillar on a thread, now and then a sock, a boot or a coin, and very rarely a birdwatcher tumbles out.
+- **Forest:** the witch has her own little house (lilac, crooked roof, pumpkins) south of the picnic's glade; the squirrels really climb; at the picnic she can eat apples and crack nuts; at the harp she sits and listens as long as she likes and the forest's animals come and listen too; **the treehouse** in the big oak (4 steps up; a rope ladder climbed with the camera low on the grass looking up; a telescope that shows the other islands) and **the zipline** from it back to the village; the egg's cave is four big rooms that each hide the next, and the stone rolls in two directions to a plate off its line.
+- **Bedroom and dream:** drawn paper blankets fitted to each sleeper (face free); a round cloud like his picture, higher, its bubbles above the girls' heads; the egg in the dream (and on the meadow) cracks, confetti, and the baby is there.
+- **Coins, all round** (his yes, the same evening): 21 coins lie about the village, forest, meadow, beach and castle, and a coin comes the first time for: the egg found, the hatching, the potion, each of the cave's three puzzles, the hookshot's chest, the otter's snorkel, the first zipline ride, the first somersault on the seesaw, the first carrot fed, everyone at the harp, everyone at the picnic (`S.coins.reward` with its own key). Still to do: a camera push-in for buying.
+
+**The late round, 2026-11-27 (night):**
+
+- **Riding looks like riding:** the big unicorn walks (legs going), with front and back views as the girls have, riding and flying; the ride and fly buttons are paper drawings (her head, a cut-paper wing).
+- **Islands with a look of their own:** the meadow as a patchwork of fields with hay bales and umbrella trees; the castle on gravel with parterres; the rainbow island as candy land.
+- **The boat is back** (as in the pixel game): no bridge to the rainbow island, a jetty on each side and a rowing boat (`boat.js`); she rows across with her unicorn; waiting on the far jetty, the boat comes to fetch her.
+- **The castle is ringed by mountains** (null floors): only the flying unicorn gets her there.
+- **A PlayStation controller** (as the pixel game): stick walks, ✕ does the nearest thing (so nothing needs a tap from afar), ○ hop / off a toy, △ the toy's second thing or hello to the unicorn, L1 the other sister, L2 on/off the unicorn, R2 fly, R1 sun/moon, Options the saves. Test part `pad`.
+- **Treehouse:** coming near the oak the camera already sinks to the ground and looks up; she climbs from anywhere close, in front of the ladder.
+- **A livelier sea:** little sailboats tacking round the islands, fish leaping, gulls gliding and dipping, a whale that surfaces and blows now and then (`buildSeaLife` in `paper.js`).
+
+**The voyage round, 2026-11-27 (late night):**
+
+- **Asleep in bed** the blanket and the pillow are part of the girls' own drawing (kids.js poses `bedL` / `bedR`): tucked in to the chin, no 3D pillow over the head.
+- **The shop** is a real little shop on the village green with a shopkeeper behind her counter (people.js `winkelier`); at the counter a sheet opens with a mirror and a card per thing, prices in coins (shopui.js). New for sale: **the pink unicorn onesie** (hood, ears, golden horn, rainbow mane and tail). The washing line is gone; so is the home button to the pixel game.
+- **The treehouse ladder** is climbed by hand: hold up (stick, arrow, finger above her), hold down to come down. A tree between the camera and her is taken away while it stands there (any island).
+- **The voyage:** the candy island lies 50 steps out at sea (lands.js `VOYAGE`), bigger than before, and she steers the boat herself (stick, arrows, a tap or a held finger on the water); near a jetty it glides in. On the way (voyage.js): seven rings to row through (a coin for all seven), a whale that rises and blows, dolphins alongside, a bottle with a note, a bell buoy, a turtle. The castle's island is bigger too.
+- **Game houses** on the candy island (games.js): memory (six pairs of paper animals), stamps (eight stamps, eight inks; her picture hangs on the house), and a xylophone with a parrot that plays a tune to play back, one note longer each time.
+- **The farm:** four rows of paper vegetables (veg.js: carrots, tomatoes, cabbages, pumpkins), each plant grown on its own; a tap on her puts down what she holds, and the pig comes out of its mud to eat a vegetable on the ground. The well's water is paper. The scarecrow's birds only fly up when she rocks it.
+
+**The rooms and the rising island round, 2026-11-27 (evening):**
+
+- **Rooms you walk into** (rooms.js, a doll's-house box like her bedroom): the clothes shop (set-winkel.js: the shopkeeper behind her counter, a rail of dresses, a mirror to twirl in), the room up in the treehouse (set-boomhut.js: telescope, hammock, the hatch down, and an open doorway to the zipline: out of it she takes the bar), the log cabin's workshop (set-blokhut.js: a colouring easel, atelier.js, her pictures hang on the wall; a fire).
+- **The shop** stands on open lawn north-east of the square now, a closed shopfront with a door. Prices are much higher (the onesie 30, the wings 25, a bow 2; since 2026-12-05 they follow the counted budget, see `PRICES` in props.js: about 80 coins in a first playthrough, about 20 a new round; a bow 2, a dress 10, the wings 35, the onesie 45, all 152); her coins and the prices show as **one coin and a number** (Oscar asked for numbers), the cheapest things first.
+- **Coins** in the world are twice as big; **apples and pears** too. The well is a hollow stone ring. The duck pond has no white ripple rings any more.
+- **Trees step aside only where a toy asks** (the treehouse ladder, camera low); elsewhere she may be a little hidden behind a tree.
+- **The voyage:** the dolphins leap where they started, not swung round when she steers, slower and fewer; the whale and the sailing boats are paper cards (cards3.js). **The candy island lies under the sea** until she has rowed through all seven rings: then it rises, the camera far back; near its jetty the camera goes down low over the water. Risen is kept in the save (`gear.island`).
+- **The candy island** is bigger and everything on it further apart; new on it: the candy floss lady, two alpacas, two children playing tag, a monkey on a giant lollipop (candy.js).
+- **The beach** (beach2.js): a spade to dig holes with (a red cross in the sand hides a chest of five coins), a beach ball to kick to the seal (he catches it on his nose and heads it back), a fish kite, the ice cream man, a lifeguard on her tall chair, a sunbather; the palms drop paper coconuts to kick about; the lighthouse lights like a real lamp (a warm light, a halo, soft beams). The frisbee is bigger.
+- **The musicians** all play on until she moves, and the island's animals come and sit in an arc round them (folk.js `audience`).
+- **A trampoline** on the meadow (trampoline.js): push as she lands to go higher (a somersault when high), steer in the air to drift; the mat throws her back to the middle, too far out and she flies off onto the grass.
+- Found on the way: lamps placed in the world's measure never lit (the cave's light too); fixed.
+
+**The night round, 2026-11-28 (Oscar asleep):**
+
+- **The castle's ending is in** (below): the three puzzles, the stars in the sky, the pop-up feast, dance mode, falling asleep, the flight home and the new dream. Played through end to end; the hall and tower are set-kasteelzaal.js and set-kasteeltoren.js.
+- **Treehouse:** climbing keeps the oak's low camera, lifted as she goes up; the zipline starts wide with her in the picture; the hut outside matches the room (planks, window, door, a doorway to the zipline); the telescope is a paper card; the hammock is a hanging basket chair that swings left and right, pushed in time.
+- **The forest** and **the meadow** have no beach: the ground goes to the water.
+- **The beach's bathing lagoon** (lagoon.js, cards4.js): open water anyone may swim in (S.water(..., true)), a girl in a ring, a floating grandpa, a snorkeller, a seal pup, and a big rubber duck to ride.
+- **The snow island** (set-sneeuw.js, snow.js, cards5.js), far north, reached by the flying unicorn: Santa at his workshop gives presents; his sleigh with three reindeer flies her home to the village; a big Christmas tree that lights up to Jingle Bells, We Wish You a Merry Christmas and O Tannenbaum; igloos and penguins that belly-slide on the ice; a frozen pond to glide on; a snowman to build; snowballs to throw (at the snowman's hat, the penguins, Santa).
+- The drawing sheets for the new cards are paper/cards4.html and paper/cards5.html, for Oscar to look at.
+
+### Order of work
+
+Done: the paper things and forest animals; all sets at once; the brambles; the meadow; people; the beach; the first things with a little real mechanism in them (seesaw, aeroplane, kite, balloon, sandcastle).
+
+1. More things to work with her fingers, Lumino City and Pok Pok style, one per place: a lift on a rope up the oak (and the zipline down), a crank, a marble run down the windy hill, shutters with somebody behind them.
+2. The insides and the boat, see below (the rainbow island and the castle are built as first passes).
+3. The insides: the cave, the cabin, the bakery.
+4. The thread of the adventure (he said yes to it on 2026-11-27), and the hookshot as a try.
+5. What a game needs round it: the start screen with the two sisters, saves, the on-screen stick and buttons, the controller, bedtime.

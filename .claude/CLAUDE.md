@@ -2,7 +2,7 @@
 
 A game for Oscar's two young daughters, Anna and Fenna, who cannot read: a paper diorama world (in the spirit of Lumino City) where two sisters find an egg, hatch a baby unicorn, and gather feathers so it can fly. No words in the game. Everything the game loads lives in `paper/`; a push to `main` publishes that folder at https://oscarvanderheide.github.io/unicorn-island/ (`.github/workflows/pages.yml`).
 
-Read `paper/PLAN.md` before you change anything, and `paper/STYLE.md` before drawing a figure. Oscar wants finished work committed and pushed without asking.
+Read `paper/PLAN.md` before you change anything: it holds what Oscar decided for the whole game and says which notes in `paper/plan/` and `paper/islands/` to read for what you are changing. Read `paper/STYLE.md` before drawing a figure. Oscar wants finished work committed and pushed without asking.
 
 Until 2026-12-01 this game was branch `paper` of the repository `eenhoornland`, whose `main` is the older pixel-art game ("Eenhoornland 1.x"). Its history came along; that repository now only holds the pixel game, and its old address /eenhoornland/paper/ forwards here.
 

@@ -145,3 +145,41 @@ pier and by the turtle.
 Still to judge:
 - The map report names twelve pieces, none of them layout. Three are the bay's water sheets (`lagoon.js`). Nine are the
   boardwalk's own boards (`paths.js`) reaching a little past its base where a way starts or bends.
+
+## From the plan
+
+Moved here from `paper/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+
+### The gull's bucket game (Oscar, 2026-12-03)
+
+The lighthouse chick ("The gull: a chick that won't fly" in `paper/plan/story.md`) is gone. Oscar: "i click on the lighthouse ... then all of
+a sudden im standing on top and its actually way to small for our character. then i jut randomly click and the bird starts
+flying and i get a feather. its not fun, its not cute, its not well-implemented and in the end just straight up
+confusing" and wanted "a little a puzzle". Of the ideas offered he picked "B", the gull's cup-and-ball game. Built that day
+(`gullgame.js`, `meeuwspel`):
+
+- On the open sand west of the sandcastle (set (-6.05, 1.8)) stand three upturned sand buckets in a row, the gull beside
+  them on the right with a little fish in its beak. While its feather is wanted it hops and squawks when she is near.
+- Walking up to them (while the feather is wanted), or a tap on a bucket or the gull, starts it: she stands at the row's
+  left, the camera close and low (a film's bars). A bucket lifts, the gull drops the fish under it, it comes down; the
+  buckets swap two at a time in little arcs (2, then 3, then 4 swaps, a little faster each round); the gull looks at her.
+- Her tap on a bucket lifts it. The fish: the gull flaps, squawks, takes it back in its beak, and the next round begins.
+  Wrong (mine): a crab under it waves its claws, the fish's bucket lifts too so she sees where it went, and the same round
+  again. No fail state.
+- After three right picks the gull flaps up over her head and lets its feather go (only while it is wanted); it rocks down
+  into her hands and her hair, as the others do. Otherwise it only flies its round. The game stays on the beach as a toy.
+- Leaving: the stick, the arrows, a finger pushing away from the row, or a tap on her. A toy's `touch` now also gets the
+  finger's screen position (paper.js), so the game can tell which bucket was meant.
+- The lighthouse is only a lighthouse again (a tap: its light). The story point "The gull: on the beach" stands her at the
+  new place `gull`.
+- Set right the same day (Oscar: "sometimes the buckets glitch or get on top of each other ... the gull also warps to the
+  middle bucket ... make him walk like gulls do"): a swap was only finished on a frame just before its end, so a long frame
+  skipped it and the next swap moved a bucket from where it no longer stood; now each swap finishes before the next. The
+  gull no longer jumps anywhere: it waddles (quick steps, rocking from foot to foot, a tiny hop now and then) to the middle
+  bucket and back, and after the feather flies down to its place beside the row.
+- Test `t-paper-gullgame.mjs` (walk up, one wrong pick, three right ones by real taps, the feather). It also checks that the buckets stand in a row whenever it waits and that the gull never jumps; `SLOW=4` runs it on a slowed CPU. Checked at 750 x 313:
+  the arrival, the hiding, a swap, the crab, the fish, the prize, after. Not checked: the sounds by ear; riding up to it.
+
+### The beach (`strand`): built as a first pass
+
+South of the meadow over a long bridge (the beach's own). Not a port. A wide island of sand with a green dune. **The sandcastle**: every tap she builds a piece more (tower, tower, wall and gate, big tower, flag); it stays; a tap on the finished castle and she jumps on it. **The lighthouse** on its rock: a tap lights it and two beams turn over the sea; at night it is on by itself. The pier, with the gull on its posts (it flies from post to post, every other time with a fish) and the seal on a rock (claps; a tap on the clapping seal: a ball on its nose). The crab (dances; a tap on the dancing crab, or running at it: it digs in and comes up elsewhere). The turtle (tucks in, then walks on). Palms (a tap shakes one; the first time a coconut drops), parasols, benches, shells. To come: the boat to the rainbow island, shells to hold to her ear, something to dig up, the dolphin for this bridge (the dolphin code only knows bridges that run east-west).

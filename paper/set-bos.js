@@ -552,7 +552,7 @@ export default {
     console.log('TREES', n, nDeep);
 
     // the forest's own floor (flora.js): ferns, toadstools, fallen leaves, and a few flowers to pick, no tufts. Planted, not
-    // scattered (PLAN.md): beds of ferns and carpets of fallen leaves among the trunks, fairy rings in the shade, a glade of
+    // scattered (paper/plan/look.md): beds of ferns and carpets of fallen leaves among the trunks, fairy rings in the shade, a glade of
     // bluebells at the end of its own little trail and a few on the back rims of the clearings where somebody lives
     const spotAt = (x, z) => {
         const on = inPoly(GRASS, x, z) ? GRASS : inPoly(GRASS_E, x, z) ? GRASS_E : null;

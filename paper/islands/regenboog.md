@@ -147,3 +147,32 @@ paths are ugly. how about no paths in candy island."
 - **No high part with pebbles yet.** A game house is entered by walking to its door, which a climbing wall would break,
   and `__p.reach` does not count climbing walls. If one is wanted, it should be a lookout of its own with nothing that has
   to be walked to on top.
+
+## From the plan
+
+Moved here from `paper/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
+
+### The candy island, set right (Oscar, 2026-12-01)
+
+"the recently added cake in candy island is buggy ... i cannot for the life of me climb the stairs ... we should instead zoom
+in and have almost like a side view where we spiral around the cake"; the mat at the drums and the gummy bear's lemonade
+"floating" over the island's edge; "the candy island [does not need] a coast line"; the paint "feels kinda flat ... maybe more
+arranged like a painters palette around the paper"; the hug "as if the gummy bear gets an extra pair of arms".
+
+- **The cake's stair** (macarons.js) is fifteen wedge wafers with no gaps, once round the cake, and a rail (`S.guide` in
+  paper.js): any push on it is up or down along it. A tap on the cake: up by herself; up there a tap on the lawn: down and
+  over to it. The camera while she climbs is close, low and beside her, out from the cake, going round with her (`S.lens`);
+  tall things in its way are hidden while they are. The camera's turn always takes the short way round. The cake stands a
+  step further in from the shore.
+- **No sand round the candy island**: the candy ground goes to the sea. The drums, her mat and the parrot's perch a step and
+  a half further from the jetty; the gummy bear's pond further in (its wading floor had stayed at the old place).
+- **The painting corner** lies on a big wooden palette a step up from the lawn, the paper on it, the three paints in a curve
+  round its west end, the water by the thumb hole (mine: the palette's shape, the thumb hole).
+- **The hug**: his arms are one card from his shoulders round her back (gummy.js ARMS), no arms on his own drawing.
+- **The strawberry on the cake** (macarons.js; Oscar: "add the bite", my idea): up on the top a tap on it and she goes to its
+  side and takes a big bite: a bitten card, pale inside, crumbs, a munch, a giggle, her baby hops. About eight seconds later it
+  is whole again with a little pop. From below, a tap on it is a tap on the cake (up she goes first).
+
+### The rainbow island (`regenboog`): built as a first pass
+
+East of the beach over a long bridge (its own). (`eiland` is still the name of the first test island, a world of its own.) **A real rainbow** at the back, big enough to walk under: a tap and she is carried up one side, goes slowly over the top and fast down the other, the camera far back. **Paint**: three puddles; walking through one colours her feet and her next thirty-odd steps leave prints of that colour, which stay (the newest 140). **Mushrooms**: four springy ones; walking onto one bounces her, the big one highest. Two flamingos in a pink pond (tap one, the other does the same a moment later), the parrot on its perch (squawks), the rabbit and its three holes (a tap: down one, and it peeks out of the next; a tap on the peeking rabbit: found). Trees in the rainbow's six colours. To come: the rainbow tree and its fruit if the adventure wants them, the boat from the beach.

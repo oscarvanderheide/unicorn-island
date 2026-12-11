@@ -699,7 +699,7 @@ export default {
       if (theFarm.holding() && !theFarm.full()) S.walkBeside(SQ[0], SQ[1], () => theFarm.fill(), 1.45, 1.6);
     };
 
-    /* ---------------- trees and grass, planted (PLAN.md, "How things are planted"; paper/islands/dorp.md) ----------------
+    /* ---------------- trees and grass, planted (paper/plan/look.md, "How things are planted"; paper/islands/dorp.md) ----------------
        Every grove and every patch is placed by hand and belongs to something (Oscar, 2026-12-01: "the placement of the
        patches of grass or flower beds feels random"): pines at the terrace's back corners, a pair of round trees west of
        the shop, trees at the far corners of the farm. Flowers: a border along the foot of her
