@@ -23,7 +23,9 @@ it (`ORIGIN.ziekenhuis`). Only the flying unicorn gets there, as to the other bo
 
 ## Inside (`set-mri.js`, a room far beside the world, in through the doors)
 
-One wide doll's-house room in three parts, west to east:
+One wide doll's-house room in four parts, west to east:
+
+- **The west wing** (`ward.js`). The bandage trolley wraps either sister from her toes up, leaving a gap for her smile. Tap again to unwind. The first visit unlocks the outfit for both sisters in the clothes shop. The spotted giraffe measures her, then makes her grow or shrink for a few seconds. The walk-in X-ray takes turns with the child and her unicorn. The bar reveals their bones and a beating heart, quicker for the unicorn. The latest picture joins the three animal films on the wall.
 
 - **The check-up corner:** the doctor in her white coat with a stethoscope (a tap: she listens to her heart, ba-dum,
   ba-dum, and paper hearts float up; standing near her unicorn: its heart); a scale she steps onto (the needle swings and
@@ -52,7 +54,7 @@ No letters or digits anywhere: not on the monitor, the console or the signs.
 ## What must stay
 
 The places `start`, `deur`, `heli`, `ambulance`, `bank`; inside `start`, `scanner`, `dokter`, `weegschaal`,
-`lichtbak`, `controle`; the toys `mri` (the film), `dokter`, `weegschaal`, `lichtbak`, and outside `ambulance`, `heli`,
+`lichtbak`, `controle`; the toys `verband`, `meetlat`, `rontgen`, `mri` (the film), `dokter`, `weegschaal`, `lichtbak`, and outside `ambulance`, `heli`,
 `patient` (their code: `hospitaltoys.js`).
 
 ## From the plan

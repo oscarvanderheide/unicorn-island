@@ -9,7 +9,6 @@
 //              3 laughs, head back, 4 laughs bent double, a hand slapping her knee
 //   patient    a grandpa in a wheelchair, his leg in plaster stuck out in front
 //              0 dozes, 1 waves his crutch, 2 wiggles the toes sticking out of the plaster
-//   spoel      the head coil: a white cage with a window over her eyes, laid over her head on the table
 //   berk       the island's birch: a white trunk with black marks, a light, loose crown
 //   kamille    chamomile: white petals round a yellow eye (cardfield)
 import { E, S, C, U, P, piece, ink, line } from './cut.js';
@@ -597,68 +596,6 @@ function drawPatient(g, f) {
   });
 }
 
-/* ---------- the head coil: a white cage over her head, a window over her eyes ---------- */
-function drawSpoel(g) {
-  // drawn as it sits over a girl lying on her back, seen from the side, her head to the left: a dome, open at the bottom
-  piece(
-    g,
-    '#F2F0F6',
-    S([
-      [20, 150],
-      [16, 70],
-      [44, 26],
-      [110, 14],
-      [160, 34],
-      [178, 100],
-      [176, 150]
-    ])
-  );
-  piece(
-    g,
-    '#DCD8E6',
-    round(
-      [
-        [10, 142],
-        [186, 142],
-        [186, 160],
-        [10, 160]
-      ],
-      6
-    ),
-    0.6
-  );
-  // slots between the rungs, and the mirror window over her eyes
-  for (const x of [46, 78, 110, 142])
-    ink(
-      g,
-      '#C9C4D8',
-      round(
-        [
-          [x, 44],
-          [x + 14, 44],
-          [x + 14, 132],
-          [x, 132]
-        ],
-        6
-      )
-    );
-  piece(
-    g,
-    '#BFE3EA',
-    round(
-      [
-        [112, 22],
-        [158, 34],
-        [150, 58],
-        [104, 48]
-      ],
-      6
-    ),
-    0.4
-  );
-  ink(g, 'rgba(255,255,255,.7)', C(118, 32, 136, 38, 2.4));
-}
-
 /* ---------- the birch ---------- */
 function drawBerk(g) {
   // a slender white trunk, a little bent, with black marks; two thin boughs; a loose crown of three light clouds
@@ -736,8 +673,14 @@ export const ZIEKENHUIS = {
     size: 1.45,
     does: ['work', 'lean in', 'stare', 'laugh', 'laugh more']
   },
-  patient: { w: 290, h: 304, draw: (g, f) => (g.save(), g.translate(0, 12), drawPatient(g, f), g.restore()), frames: 3, size: 1.45, does: ['doze', 'wave', 'toes'] }
+  patient: {
+    w: 290,
+    h: 304,
+    draw: (g, f) => (g.save(), g.translate(0, 12), drawPatient(g, f), g.restore()),
+    frames: 3,
+    size: 1.45,
+    does: ['doze', 'wave', 'toes']
+  }
 };
-export const SPOEL = { w: 196, h: 170, draw: drawSpoel, frames: 1, size: 0.44, does: ['coil'] };
 export const BERK = { w: 300, h: 480, draw: drawBerk };
 export const KAMILLE = { w: 90, h: 124, size: 0.36, n: 1, pick: false, draw: g => drawKamille(g) };

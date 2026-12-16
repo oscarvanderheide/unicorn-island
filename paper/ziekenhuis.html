@@ -17,10 +17,15 @@ h2{margin:34px 0 0;text-align:center;font-size:17px;letter-spacing:.04em;color:#
 <div id="sheet"><div id="dieren"></div></div>
 <h2>op de telefoon</h2><div id="phone" class="row"></div>
 <script type="module">
-import { ZIEKENHUIS, SPOEL } from './hospitalcards.js';
+import { ZIEKENHUIS } from './hospitalcards.js';
 
-const ANIMALS2 = { ...ZIEKENHUIS, spoel: SPOEL };
-import { FIGS, cutout, paperCanvas } from './figures.js';
+
+import { FIGS, drawKid, cutout, paperCanvas } from './figures.js';
+const ANIMALS2 = { ...ZIEKENHUIS };
+for (const who of ['anna', 'fenna']) {
+  ANIMALS2[who] = { ...FIGS[who], frames: 2, does: ['rest', 'coil'],
+    draw: (g, f) => drawKid(g, who, { pose: f ? 'mriCoil' : 'mri' }) };
+}
 const grain = paperCanvas(512, 7);
 const bg = paperCanvas(512, 3, 1200, 1.3);
 document.body.style.backgroundImage = `url(${bg.toDataURL()})`; document.body.style.backgroundBlendMode = 'multiply';

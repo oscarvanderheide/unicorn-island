@@ -1,7 +1,8 @@
 // Inside the hospital (Oscar, 2026-12-07: "inside it, there should be a way of going inside an MRI scanner and then
 // operator will see something funny inside the character going inside the scanner. Could be a cutscene"). A room of its
-// own far beside the world, in through the hospital's doors (set-ziekenhuis.js). One wide doll's-house box in three parts,
+// own far beside the world, in through the hospital's doors (set-ziekenhuis.js). One wide doll's-house box in four parts,
 // west to east (paper/islands/ziekenhuis.md):
+//   the west wing        the bandage trolley, giraffe height chart and walk-in X-ray (ward.js)
 //   the check-up corner  the doctor, the scale, the light box with its X-rays (their toys: hospitaltoys.js)
 //   the scanner          a tall white housing of folded card with a round bore, its opening to the east where the table
 //                        runs out of it; the nurse beside it
@@ -16,9 +17,11 @@
 //   5 out      back at the scanner: the table slides out, the coil comes off, she sits up and hops down. The first time a coin
 import { THREE, paper, slab, card, blob, edgeMat, whiteEdge } from './kit.js';
 import { roomShell, roomShot } from './rooms.js';
-import { ZIEKENHUIS, SPOEL } from './hospitalcards.js';
+import { ZIEKENHUIS } from './hospitalcards.js';
 import { scanBase, scanGag } from './scan.js';
-import { checkup } from './hospitaltoys.js';
+import { KID } from './kids.js';
+import { ward, westWing, xrayFloor } from './ward.js';
+import { checkup, scaleFloor } from './hospitaltoys.js';
 
 export const W = 10,
   D = 4.2,
@@ -54,6 +57,7 @@ export default {
       [ox, oz] = S.at([0, 0]);
     const { put, box, P } = roomShell(S, {
       W,
+      westWing,
       D,
       H,
       floor: '#d9dee6',
@@ -67,6 +71,10 @@ export default {
         [4.3, 2.05, 0.8, 0.6]
       ],
       sky: '#bfe3ea',
+      before() {
+        scaleFloor(S);
+        xrayFloor(S);
+      },
       door: 'mri',
       mat: '#9ed9cf',
       arrive: () => {
@@ -284,9 +292,7 @@ export default {
     at(nurse, NURSE[0], NURSE[1], 1);
     let nurseFrame = 0;
     nurse.act = () => nurse.setFrame(nurseFrame);
-    const coil = S.figure('spoel', SPOEL);
-    coil.g.visible = false;
-    coil.act = () => coil.setFrame(0);
+    let fitted = false;
 
     /* ---------------- the scan: the film ---------------- */
     let mode = null,
@@ -315,11 +321,13 @@ export default {
     const ease = q => q * q * (3 - 2 * q);
     /** lying down on the table, as in her bed (set-huis.js lay): q 0 sitting on its edge, 1 lying on her back, her head
      *  to the bore. The cradle carries her in by `slide` */
-    const LIE = { feet: 0.5, lift: TOP + 0.12 },
+    const LIE = { feet: 0.5, lift: TOP + 0.137 },
       TIP = 0.45;
     const lay = q => {
       const bx = tx - slide,
         bz = tz;
+      // Keep her card parallel to the cradle as the camera moves around it.
+      girl.flat = q > 0;
       girl.z = bz;
       if (girl.poseName === 'sit' && girl.sitY > 0) girl.seat = girl.sitY;
       if (q <= 0) {
@@ -334,20 +342,19 @@ export default {
       const e = ease(Math.min(1, q / TIP)),
         up = 1 - (1 - e) * (1 - e),
         h = girl.seat || 0.3,
-        a = (Math.PI / 2) * e,
+        // Her head is wider than her shoes. Rest both on the pad by tipping
+        // the card just enough for the centre of her head to clear it.
+        head = girl.H * (1 - KID[girl.kid].headY / girl.h),
+        a = Math.acos((TOP + 0.28 - LIE.lift) / head) * e,
         hx = bx + (0.25 + (LIE.feet - h - 0.25) * e),
         hy = TOP - 0.06 + (LIE.lift - TOP + 0.06) * up;
       girl.view = 'front';
       girl.lean = a;
       girl.x = hx + h * Math.sin(a);
       girl.lift = hy - h * Math.cos(a);
-      const n = q >= 1 ? 3 : Math.floor(((q - TIP) / (1 - TIP)) * 3);
-      // (no blanket over her: the drawing with only her pillow)
-      girl.poseName = q < TIP ? null : 'bedL0';
-      void n;
+      girl.poseName = q < TIP ? null : fitted ? 'mriCoil' : 'mri';
     };
-    /** where her head is, lying (the world's measure) */
-    const headAt = () => [girl.x - girl.H + 0.34, girl.z];
+
     // her unicorn walks round the table's foot to the glass while she goes in, and back to the table after
     const uniOn = () => uni && uni.g.visible && !uni.away;
     const walkUni = (dt, speed = 1.6) => {
@@ -403,8 +410,9 @@ export default {
           lay(k);
           // the nurse holds out the coil, and lays it over her head
           if (t > 1.6) nurseFrame = 1;
-          if (t > 2.4 && !coil.g.visible) {
-            coil.g.visible = true;
+          if (t > 2.4 && !fitted) {
+            fitted = true;
+            girl.poseName = 'mriCoil';
             sfx.click();
           }
           if (t > 3.2) {
@@ -468,9 +476,9 @@ export default {
           slide = SLIDE * (1 - ease(Math.min(1, t / 2.6)));
           if (t < 0.1) sfx.whirr();
           lampMat.color.set('#8f8aa0');
-          if (t > 2.8 && coil.g.visible) {
+          if (t > 2.8 && fitted) {
             nurseFrame = 1;
-            coil.g.visible = false;
+            fitted = false;
             sfx.click();
           }
           if (t > 3.4) nurseFrame = 0;
@@ -501,16 +509,6 @@ export default {
             }
           }
         }
-        // the coil sits over her head as she lies and slides
-        if (coil.g.visible) {
-          const [hx, hz] = headAt();
-          coil.x = hx;
-          coil.z = hz + 0.22;
-          coil.y = 0;
-          coil.floatY = 0;
-          coil.lift = TOP;
-          coil.face = 1;
-        }
         heart.scale.setScalar(mode ? 0 : 1 + Math.max(0, Math.sin(time * 6)) * 0.25);
       }
     };
@@ -521,6 +519,7 @@ export default {
         tz + 0.75,
         () => {
           if (mode || S.playing()) return;
+          girl.floatY = 0;
           mode = 'scan';
           scans++;
           // (the first scan always the unicorn in her brain's activity: in a demo there is often only one)
@@ -556,6 +555,7 @@ export default {
       sfx.hello();
     };
     const corner = checkup(S, { x: -3.5, D, put, box, P });
+    const wing = ward(S, { put, box, P, hangFilm: corner.hangFilm });
     const light = S.lamp(0, '#fff2e0', 9, 1.4);
     light.position.set(0, 2.6, 0);
 
@@ -587,11 +587,12 @@ export default {
             op: opFrame
           })
         },
+        ...wing.toys,
         ...corner.toys
       },
       shots: [
-        { ...roomShot('mri', 11.5, 6.6), yaw: 0.22, zone: [-W / 2, -D / 2, W / 2, D / 2] },
-        { ...roomShot('mri-heel', 11.5, 6.6), yaw: 0.22 }
+        { ...roomShot('mri', 11.5, 5.7), fx: 0.79, yaw: 0.12, zone: [-W / 2 - westWing, -D / 2, W / 2, D / 2] },
+        { ...roomShot('mri-heel', 11.5, 5.7), fx: 0.79, yaw: 0.12 }
       ],
       spots: {
         scanner: [SX, 1.2, SZ],
@@ -599,12 +600,14 @@ export default {
         monitor: [MX, MY, MZ],
         laborant: [4.6, 0.8, -1.05],
         zuster: [NURSE[0], 0.9, NURSE[1]],
+        ...wing.spots,
         ...corner.spots
       },
       places: {
         start: [0, D / 2 - 0.95],
         scanner: [TX + 0.25, SZ + 0.75],
         controle: [3.9, 0.2],
+        ...wing.places,
         ...corner.places
       }
     };

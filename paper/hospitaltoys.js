@@ -41,6 +41,11 @@ function stepTo(f, x, z, dt, speed = 1.5) {
 }
 
 /** the check-up corner, at the room's west end (set-mri.js; the set's own measure). o: { D, put, box, P } */
+const SC = [-4.35, 0.8];
+export function scaleFloor(S) {
+  S.floorBox(0.092, SC[0] - 0.35, SC[1] - 0.28, SC[0] + 0.35, SC[1] + 0.28);
+}
+
 export function checkup(S, o) {
   const { girl, uni, sfx } = S,
     { put, box, P } = o;
@@ -103,8 +108,7 @@ export function checkup(S, o) {
   };
 
   /* ---------------- the scale: a low platform, a post, a round dial with a needle on a spring ---------------- */
-  const SC = [-4.35, 0.8],
-    sg = new THREE.Group();
+  const sg = new THREE.Group();
   S.root.add(sg);
   sg.position.set(SC[0], 0, SC[1]);
   {
@@ -162,7 +166,6 @@ export function checkup(S, o) {
     )
   );
   needle.add(card(disc(0.022, 8), 0.012, P('#4b3d5a')));
-  S.floorBox(0.09, SC[0] - 0.33, SC[1] - 0.26, SC[0] + 0.33, SC[1] + 0.26);
   S.solid({ x: SC[0], z: SC[1] - 0.24, r: 0.06 });
   let ang = 0,
     vel = 0,
@@ -247,6 +250,24 @@ export function checkup(S, o) {
   );
 
   return {
+    // The fourth clip holds just the latest exposure, independent of the moving scan bar.
+    hangFilm(canvas) {
+      if (!films[3]) {
+        const copy = document.createElement('canvas');
+        copy.width = 320;
+        copy.height = 240;
+        films[3] = new THREE.CanvasTexture(copy);
+        films[3].colorSpace = THREE.SRGBColorSpace;
+      }
+      const g = films[3].image.getContext('2d');
+      g.fillStyle = '#162d47';
+      g.fillRect(0, 0, 320, 240);
+      g.drawImage(canvas, 40, 0, 240, 240);
+      films[3].needsUpdate = true;
+      filmI = 3;
+      lbMat.map = films[filmI];
+      lit = 12;
+    },
     step({ dt }) {
       // the unicorn parked by the light box goes back to her as soon as she walks on
       if (park && uniOn()) {

@@ -51,7 +51,7 @@ export const WEAR = {
   head: ['strik', 'krans', 'hoed', 'kroon'],
   neck: ['ketting'],
   hand: ['knuffel', 'ballon'],
-  dress: ['jurkgeel', 'jurkblauw', 'jurkregenboog', 'onesie'],
+  dress: ['jurkgeel', 'jurkblauw', 'jurkregenboog', 'onesie', 'verband'],
   back: ['vleugels']
 };
 /** stand and walk (twelve drawings), sitting, arms out in front to hold something, both arms up.
@@ -695,6 +695,14 @@ function headwear(g, kind, hx, hy, r, side) {
 
 /** a thing to wear on its own, for the shop's rack: drawn in the middle of a 120 x 120 canvas */
 export function drawWearIcon(g, id) {
+  if (id === 'verband') {
+    g.save();
+    g.translate(5, -17);
+    g.scale(0.55, 0.55);
+    drawKid(g, 'anna', { view: 'front', wear: { dress: id } });
+    g.restore();
+    return;
+  }
   if (WEAR.head.includes(id)) {
     headwear(g, id, 60, id === 'kroon' ? 104 : id === 'hoed' ? 92 : id === 'krans' ? 96 : 100, 34, false);
     return;
@@ -1232,7 +1240,88 @@ function hairBack(g, o, R) {
 }
 
 /* ---------- the three views ---------- */
+// The hospital roll follows the same joints as her clothes, even on horseback.
+function bandages(g, o, R, wear, eyes, side, back) {
+  const { cx, sh } = R,
+    x = cx + (side ? 4 : 0),
+    y = o.headY;
+  const wrap = (shape, pitch, shade = false) => {
+    piece(g, shade ? '#d2dbe3' : '#fffaf0', shape);
+    if (!g.colour) return;
+    g.save();
+    g.beginPath();
+    shape(g);
+    g.clip();
+    for (let h = 12; h < 300; h += pitch) {
+      const skew = ((h / pitch) % 2 < 1 ? 1 : -1) * 0.13;
+      line(g, shade ? '#98a9ba' : '#bdcbd6', 2, [
+        [0, h - 100 * skew],
+        [200, h + 100 * skew]
+      ]);
+    }
+    g.restore();
+  };
+  if (wear.back && !back) {
+    wing(g, cx - 10, sh, -1);
+    if (!side) wing(g, cx + 10, sh, 1);
+  }
+  const legs = () => {
+    if (side) {
+      for (const k of ['F', 'N']) {
+        const [fx, fy] = R['foot' + k];
+        wrap(U(C(...R['hip' + k], fx, fy, 9), E(fx + 5, fy + (R.toe ? -2 : 5), 13, 8)), 8, k === 'F');
+      }
+    } else
+      for (const [dx, lift] of R.legs) {
+        const fy = o.foot - lift;
+        wrap(U(C(cx + dx, R.thigh, cx + dx, fy, 9), E(cx + dx, fy + 4, 11, 8)), 8);
+      }
+  };
+  const arm = (k, far) => wrap(C(...R['sh' + k], ...R['hand' + k], 8, 9), 8, far);
+  if (!R.toe && !R.over) legs();
+  arm(side ? 'F' : 'L', side);
+  wrap(C(cx, sh, cx, o.hem - 16, 20, 23), 12);
+  if (R.toe || R.over) legs();
+  if (wear.neck && !back)
+    beads(
+      g,
+      [-12, -6, 0, 6, 12].map(d => [cx + d, sh + 4 - Math.abs(d) * 0.4])
+    );
+  if (wear.hand === 'knuffel') rabbit(g, ...(side ? R.handN : back ? R.handL : R.handR));
+  arm(side ? 'N' : 'R', false);
+  if (back && wear.back) for (const s of [-1, 1]) wing(g, cx + s * 6, sh, s);
+  wrap(E(x, y, o.head + 6, o.head + 4), 13);
+  if (!back) {
+    const mid = x + (side ? 13 : 0),
+      gap = side ? 10 : 14;
+    piece(g, o.skin, E(mid, y + 11, side ? 29 : 34, 17), 0);
+    for (const s of [-1, 1]) eyeAt(g, mid + gap * s, y + 7, 4.7, eyes);
+    smile(g, mid, y + 16, 0.4, Math.PI - 0.4, o.mouth);
+    if (o.bril)
+      glasses(
+        g,
+        [
+          [mid - gap, y + 7],
+          [mid + gap, y + 7]
+        ],
+        9,
+        9,
+        [
+          [
+            [mid - gap + 9, y + 7],
+            [mid + gap - 9, y + 7]
+          ]
+        ]
+      );
+    // A sticking plaster pins the loose end to her forehead.
+    piece(g, '#f592ae', C(x - 26, y - 11, x - 7, y - 20, 6));
+    ink(g, '#fff0d9', E(x - 16, y - 16, 4, 4));
+  }
+  if (wear.head) headwear(g, wear.head, x, y, o.head + 4, side);
+}
+
 function kidSide(g, o, R, wear, eyes) {
+  if (wear.dress === 'verband') return bandages(g, o, R, wear, eyes, true, false);
   const { cx, sh } = R,
     hy = o.headY,
     r = o.head,
@@ -1319,6 +1408,7 @@ function kidSide(g, o, R, wear, eyes) {
 }
 /** the same girl seen walking towards us (back = false) or away from us (back = true) */
 function kidFB(g, o, R, wear, eyes, back) {
+  if (wear.dress === 'verband') return bandages(g, o, R, wear, eyes, false, back);
   const { cx, sh, thigh, k } = R,
     hy = o.headY,
     r = o.head,
@@ -1547,8 +1637,112 @@ function quilt(g, o, who, cx, d, part = 1) {
   );
 }
 
+// Draw in table coordinates, with the crown to the left. The rear cradle,
+// profile and vented side shell share a single cut edge with the rest of the doll.
+function scanPatient(g, o, wear, eyes, fitted) {
+  const rigged = rig(o, 'front', 'stand', 0);
+  g.save();
+  g.beginPath();
+  g.rect(0, o.neck - 7, 200, 300);
+  g.clip();
+  kidFB(g, o, rigged, { ...wear, head: null }, eyes, false);
+  g.restore();
+  g.save();
+  g.translate(rigged.cx, o.headY);
+  g.rotate(Math.PI / 2 - 0.18); // counter the body slope so the cradle rests flat
+  const r = o.head;
+  const shell = '#f6f5ee',
+    lining = '#afa1cf';
+  if (fitted) {
+    // Far half of the clamshell and the angled mirror above the eyes.
+    piece(
+      g,
+      '#ccc6de',
+      S([
+        [-54, 42],
+        [-54, -32],
+        [-32, -55],
+        [24, -55],
+        [42, -25],
+        [43, 41]
+      ])
+    );
+    piece(g, shell, C(-29, -49, 12, -51, 6));
+    piece(g, '#8cbabf', C(0, -47, 22, -42, 5));
+    ink(g, '#dbf4ee', C(3, -48, 16, -45, 1.8));
+  }
+  piece(g, o.hair2, E(-4, 1, r, r + 1));
+  piece(g, o.skin, U(E(4, -4, r - 4, r - 5), E(11, -38, 5, 5)));
+  piece(
+    g,
+    o.hair,
+    S([
+      [-16, -39],
+      [-43, -19],
+      [-43, 28],
+      [7, 48],
+      [32, 35],
+      [35, 18],
+      [4, 12],
+      [-12, 0],
+      [-8, -18]
+    ])
+  );
+  piece(g, o.hair, E(-14, -29, 16, 8, 0.42));
+  eyeAt(g, 3, -23, 4.7, eyes);
+  ink(g, o.cheek || '#ef9d88', E(16, -12, 7, 5));
+  line(g, o.mouth || '#8a3d4c', 2.6, [
+    [23, -28],
+    [24, -23],
+    [21, -19]
+  ]);
+  if (fitted) {
+    // The near half cups the crown, ear and jaw. Only the face is
+    // exposed through the scooped opening below the mirror.
+    piece(
+      g,
+      shell,
+      S([
+        [-55, 42],
+        [-56, -17],
+        [-45, -42],
+        [-29, -55],
+        [-10, -53],
+        [-13, -32],
+        [-10, -12],
+        [4, -7],
+        [30, -9],
+        [35, -24],
+        [33, -43],
+        [43, -34],
+        [48, -14],
+        [45, 17],
+        [34, 42]
+      ])
+    );
+    for (const [x, top] of [
+      [-40, -23],
+      [-26, -32],
+      [-12, 3],
+      [2, 4],
+      [16, 3],
+      [30, 1]
+    ]) {
+      ink(g, lining, C(x, top, x, 18, 3.8));
+      ink(g, '#80769d', C(x, top, x, 14, 2.4));
+    }
+    piece(g, '#dedbe9', C(-51, 34, 36, 34, 8), 0.4);
+    ink(g, '#aaa2bc', C(-47, 30, 34, 30, 1.6));
+    piece(g, shell, C(-53, 42, 38, 42, 4));
+    piece(g, '#82c6c2', C(21, 34, 30, 34, 3), 0.3);
+  }
+  g.restore();
+}
+
 /** draw a sister: who 'anna' | 'fenna'; f is the walk drawing (1..WALK) when pose is 'walk' */
 export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = NONE, eyes = 'open', look } = {}) {
+  if (pose === 'mri' || pose === 'mriCoil')
+    return scanPatient(g, dollOf(who, look), wear || NONE, eyes, pose === 'mriCoil');
   const bm = /^bed([LR])([0-2])?$/.exec(pose || ''),
     bed = bm ? (bm[1] === 'L' ? 1 : -1) : 0,
     nap = pose === 'napL' ? 1 : pose === 'napR' ? -1 : 0;

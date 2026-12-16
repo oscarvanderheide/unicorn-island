@@ -9,6 +9,7 @@ import { THREE, paper, slab, card, edgeMat, whiteEdge } from './kit.js';
  *  Gives back helpers in the set's measure: put(mesh, x, y, z), box(w, h, d, col), rect(x0, z0, x1, z1), and the back wall */
 export function roomShell(S, o) {
   const { W, D, H } = o,
+    west = -W / 2 - (o.westWing || 0), // extend left of the original room without moving its entrance
     root = S.root,
     P = c => paper(c);
   const put = (m, x, y, z, to = root) => {
@@ -33,11 +34,11 @@ export function roomShell(S, o) {
   table.receiveShadow = true;
   root.add(table);
   put(new THREE.Mesh(new THREE.PlaneGeometry(44, 18), P(o.dark)), 0, 6, -D / 2 - 1.4);
-  root.add(slab(rect(-W / 2, -D / 2, W / 2, D / 2), 0, 0.12, P(o.floor), edgeMat));
+  root.add(slab(rect(west, -D / 2, W / 2, D / 2), 0, 0.12, P(o.floor), edgeMat));
   if (o.boards)
     for (let i = 1; i < 6; i++) {
       const z = -D / 2 + (i * D) / 6,
-        l = slab(rect(-W / 2, z - 0.012, W / 2, z + 0.012), 0.004, 0.004, P(o.boards), P(o.boards));
+        l = slab(rect(west, z - 0.012, W / 2, z + 0.012), 0.004, 0.004, P(o.boards), P(o.boards));
       l.castShadow = false;
       root.add(l);
     }
@@ -57,10 +58,10 @@ export function roomShell(S, o) {
   const back = put(
     card(
       [
-        [-W / 2, 0],
+        [west, 0],
         [W / 2, 0],
         [W / 2, H],
-        [-W / 2, H]
+        [west, H]
       ],
       0.08,
       P(o.wall),
@@ -75,10 +76,10 @@ export function roomShell(S, o) {
     put(
       card(
         [
-          [-W / 2, 0],
+          [west, 0],
           [W / 2, 0],
           [W / 2, 0.16],
-          [-W / 2, 0.16]
+          [west, 0.16]
         ],
         0.03,
         P(o.skirt)
@@ -136,7 +137,7 @@ export function roomShell(S, o) {
       edgeMat
     );
     side.rotation.y = (s * Math.PI) / 2;
-    put(side, s * (W / 2 + 0.04), 0, 0);
+    put(side, s < 0 ? west - 0.04 : W / 2 + 0.04, 0, 0);
   }
   if (o.skirt)
     for (const s of [-1, 1]) {
@@ -152,14 +153,14 @@ export function roomShell(S, o) {
           P(o.skirt)
         );
       sk.rotation.y = (s * Math.PI) / 2;
-      put(sk, s * (W / 2 - 0.02), 0, 0.0375);
+      put(sk, s < 0 ? west + 0.02 : W / 2 - 0.02, 0, 0.0375);
     } // the skirting board along each side wall too, from the back one's to the front   // standing straight on the floor's side edges, from the back wall to the front (Oscar: turned out they did not line up with the floor)
   if (o.mat) root.add(slab(rect(-0.5, D / 2 - 0.42, 0.5, D / 2 - 0.08), 0.02, 0.02, P(o.mat), whiteEdge));
   if (o.before) o.before(); // (floors higher up in the room go first: in a set the first floor that holds a spot counts)
-  S.floor(0, rect(-W / 2 + 0.05, -D / 2 + 0.1, W / 2 - 0.05, D / 2 - 0.02));
+  S.floor(0, rect(west + 0.05, -D / 2 + 0.1, W / 2 - 0.05, D / 2 - 0.02));
   // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it). `arrive`: what happens when she comes in
   if (o.door)
-    S.door(o.door, [-W / 2, D / 2 - 0.3, W / 2, D / 2 + 0.1], [0, D / 2 - 0.95], [0, 1], false, o.arrive || null);
+    S.door(o.door, [west, D / 2 - 0.3, W / 2, D / 2 + 0.1], [0, D / 2 - 0.95], [0, 1], false, o.arrive || null);
   return { put, box, rect, back, P };
 }
 
