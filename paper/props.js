@@ -448,6 +448,7 @@ export function bench(S, x, y, z, seat = 0) {
   let mode = null,
     t = 0,
     sits = 0;
+  S.perch('bench:' + x + ':' + z, wx + seat, y + 0.43, wz + 0.1, { available: () => !mode });
   const toy = {
     rest: true,
     look: [wx, wz + 0.6],

@@ -1,4 +1,4 @@
-// The smaller animals: each lives in one spot, waits for her, and answers a tap in its own way, always the same.
+// The smaller animals and their own behaviour between visits, gifts and games.
 // (The dog has a bigger part and a file of its own, dog.js.) Drawings in animals.js; every maker takes the set's toolbox
 // and a place in the set's own measure, and gives back { f, step, state } for the set to step and the tests to ask.
 import { THREE, paper } from './kit.js';
@@ -196,11 +196,20 @@ export function hedgehog(S, x, z) {
   const { girl, sfx } = S,
     f = make(S, 'egel', x, z),
     g = guest(S, f, 3.4);
+  let dive = null, hidden = false;
+  f.relocate = () => {
+    dive = null;
+    hidden = false;
+    roll = 0;
+    calm = 2;
+  };
   let roll = 0,
     dir = 1,
     calm = 0,
     busy = false;
   f.onTap = () => {
+    dive = null;
+    hidden = false;
     roll = 0.9;
     dir = girl.x < f.x ? 1 : -1;
     sfx.peep();
@@ -208,17 +217,49 @@ export function hedgehog(S, x, z) {
   };
   f.act = tick => {
     const shy = near(f, girl, 1.5) && calm <= 0 && !busy;
-    f.setFrame(roll > 0 || shy ? 3 : f.walking ? 1 + (Math.floor(tick / 2) % 2) : 0);
-    f.tilt = roll > 0 ? tick * 0.9 : 0;
+    f.setFrame(dive || hidden || roll > 0 || shy ? 3 : f.walking ? 1 + (Math.floor(tick / 2) % 2) : 0);
+    f.tilt = dive || roll > 0 ? tick * 0.9 : 0;
   };
   return {
     f,
     guest: g,
-    state: () => ({ frame: f.frame, at: [f.x, f.z], there: g.there() }),
+    dive(x, z, landed) {
+      if (busy || dive || hidden || roll > 0 || f.perched) return;
+      roll = 0;
+      dive = { x, z, landed, left: 3 };
+      sfx.peep();
+    },
+    hidden: () => hidden,
+    uncover() {
+      if (!hidden && !dive) return;
+      dive = null;
+      hidden = false;
+      dir = -1;
+      roll = 0.68;
+      f.hopV = 3.3;
+      sfx.peep();
+    },
+    state: () => ({ frame: f.frame, at: [f.x, f.z], there: g.there(), hidden }),
     step({ dt }) {
       busy = g.mind(dt);
       if (busy) {
+        hidden = false;
+        dive = null;
         if (g.there()) look(f, girl);
+        return;
+      }
+      if (dive) {
+        const dx = dive.x - f.x, dz = dive.z - f.z, d = Math.hypot(dx, dz);
+        dive.left -= dt;
+        if (d < 0.08) {
+          hidden = true;
+          dive.landed();
+          dive = null;
+        } else if (dive.left <= 0) dive = null;
+        else {
+          const k = Math.min(1, 3.6 * dt / d);
+          S.move(f, dx * k, dz * k);
+        }
         return;
       }
       if (roll > 0) {
@@ -274,11 +315,17 @@ export function squirrel(S, x, z, high, name = 'eekhoorn', trunk = [x + 0.8, z -
   f.face = -side;
   const ease = k => k * k * (3 - 2 * k),
     Q = Math.PI / 2;
-  f.onTap = () => {
+  const forage = () => {
     if (t >= 0 || busy) return;
     t = 0;
     sfx.peep();
   };
+  f.relocate = () => {
+    t = -1;
+    f.lean = f.lift = 0;
+    g.leave();
+  };
+  f.onTap = forage;
   f.act = tick => {
     const run = 1 + (Math.floor(tick / 2) % 2);
     f.setFrame(
@@ -288,6 +335,7 @@ export function squirrel(S, x, z, high, name = 'eekhoorn', trunk = [x + 0.8, z -
   return {
     f,
     guest: g,
+    forage,
     state: () => ({ frame: f.frame, lift: f.lift || 0, climbing: t >= 0.5 && t < 2.5, busy: t >= 0, there: g.there() }),
     step({ dt }) {
       busy = g.mind(dt);
@@ -439,14 +487,25 @@ export function butterfly(S, x, z, name, col = '#f4a6c4', col2 = '#f2c65c') {
     wait = 0,
     calm = 0,
     on = false,
-    landings = 0;
+    landings = 0,
+    flower = null;
   return {
-    state: () => ({ sitting: on, landings, at: [px, pz] }),
+    visit(x, z, height) {
+      on = false;
+      flower = { x, z, height, left: 5 };
+    },
+    state: () => ({ sitting: on, visiting: !!flower, landings, at: [px, pz] }),
     step({ dt, tick, stepped, time }) {
       const near = Math.hypot(girl.x - px, girl.z - pz),
         base = S.heightAt(px, pz) ?? 0;
       calm = !girl.walking && !S.playing() && Math.hypot(girl.x - home[0], girl.z - home[1]) < 3.2 ? calm + dt : 0;
-      if (calm > 2.2 && !on && near < 4) {
+      if (flower && (flower.left -= dt) <= 0) flower = null;
+      if (flower) {
+        tx = flower.x;
+        tz = flower.z;
+        ty = flower.height + 0.08 + 0.45 * Math.max(0, flower.left - 4);
+        wait = 0;
+      } else if (calm > 2.2 && !on && near < 4) {
         const h = S.head();
         tx = h.x;
         tz = h.z + 0.02;
@@ -518,6 +577,13 @@ export function deer(S, spots) {
     if (Math.abs(dx) > 0.1) f.face = Math.sign(dx);
     return false;
   };
+  // A dropped apple can interrupt grazing, even if the player walks away.
+  let apple = null, sniff = 0;
+  f.relocate = () => {
+    apple = null;
+    mode = 'graze';
+    calm = 0;
+  };
   f.onTap = () => {
     f.hopV = 2.6;
     sfx.peep();
@@ -532,6 +598,29 @@ export function deer(S, spots) {
       const d = Math.hypot(girl.x - f.x, girl.z - f.z);
       t += dt;
       calm = !girl.walking && d < 5 ? calm + dt : 0;
+      sniff -= dt;
+      if (apple && (apple.gone || apple.mode !== 'lie' || !near(f, apple, 5))) apple = null;
+      if (!apple && sniff <= 0 && !S.playing()) {
+        sniff = 0.6;
+        apple = S.food.lying().find(o => o.kind === 'appel' && o.age > 1 && near(f, o, 4) && S.land(o.x,o.z));
+      }
+      if (apple && !S.playing()) {
+        f.face = apple.x > f.x ? 1 : -1;
+        if (near(f, apple, 0.65)) {
+          if (S.food.take(apple)) {
+            if (d < 7) sfx.munch();
+            f.hopV = 1.8;
+          }
+          apple = null;
+          f.walking = false;
+          mode = 'graze';
+        } else {
+          const k = dt * 1.9 / Math.hypot(apple.x - f.x, apple.z - f.z);
+          f.walking = S.move(f, (apple.x - f.x) * k, (apple.z - f.z) * k);
+          if (!f.walking) { apple = null; sniff = 2; }
+        }
+        return;
+      }
       if (mode === 'flee') {
         if (go(at[spot], dt, 4.2)) mode = 'graze';
         return;

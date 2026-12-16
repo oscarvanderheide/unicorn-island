@@ -1,0 +1,811 @@
+// Pick up the cutout itself. Until release nothing changes hands.
+import { THREE } from './kit.js';
+import { E, S as curve, C, piece, line } from './cut.js';
+import { BLOOMS } from './bloomcards.js';
+import { LAVENDER, POPPY, WHEAT, DANDELION } from './flowercards.js';
+
+const plants = { ...BLOOMS, lavender: LAVENDER, poppy: POPPY, wheat: WHEAT, dandelion: DANDELION };
+
+const art = (w, h, size, draw) => ({ w, h, size, draw, frames: 1, thing: true });
+const basketArt = art(160, 130, 0.72, g => {
+  for (let i = 0; i < 14; i++) {
+    const at = i => [80 + 52 * Math.cos((Math.PI * i) / 14), 69 - 53 * Math.sin((Math.PI * i) / 14)];
+    piece(g, '#ae703e', C(...at(i), ...at(i + 1), 5), 0);
+  }
+  piece(g, '#a85e3d', E(80, 68, 70, 19));
+  piece(g, '#603e37', E(80, 68, 61, 12));
+  piece(
+    g,
+    '#d79854',
+    curve([
+      [9, 69],
+      [80, 85],
+      [151, 69],
+      [136, 119],
+      [80, 125],
+      [24, 119]
+    ])
+  );
+  for (let i = 0; i < 7; i++)
+    line(g, '#ac663c', 4, [
+      [26 + i * 18, 81],
+      [37 + i * 14, 117]
+    ]);
+  for (let y = 87; y < 116; y += 12)
+    line(g, '#f1bc72', 5, [
+      [24, y],
+      [80, y + 6],
+      [136, y]
+    ]);
+  piece(g, '#db6852', C(14, 72, 146, 72, 5));
+});
+const stick = art(140, 64, 0.32, g => {
+  piece(g, '#945535', C(13, 49, 126, 22, 8, 6));
+  piece(g, '#945535', C(73, 35, 51, 13, 6, 4));
+  piece(g, '#9bba54', E(111, 19, 15, 7, -0.5));
+  piece(g, '#ffdc9a', E(13, 49, 4, 6));
+});
+const stone = art(100, 70, 0.3, g => {
+  piece(
+    g,
+    '#878494',
+    curve([
+      [5, 48],
+      [29, 14],
+      [69, 6],
+      [92, 30],
+      [96, 57],
+      [56, 64],
+      [8, 60]
+    ])
+  );
+  piece(g, '#b7b2bc', E(48, 30, 27, 13, -0.25));
+  piece(g, '#ffdb98', E(51, 32, 8, 5, -0.4));
+});
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+function bloom(kind, v) {
+  const d = plants[kind];
+  return art(d.w, d.h, d.size, g => d.draw(g, v));
+}
+
+export function playTable(S, animals) {
+  const { girl, uni, sfx } = S;
+  const props = [],
+    anchors = new Map(),
+    seats = new Set(animals);
+  const home = new Map(animals.map(f => [f, 'bos']));
+  const add = (name, spec, x, z) => {
+    const f = S.figure(name, spec);
+    [f.x, f.z] = S.at([x, z]);
+    f.thing = true;
+    f.onTap = () => {
+      if (!f.flower || anchors.get(f)?.name === 'hand') return carry(f);
+      S.walkBeside(f.x, f.z, () => {
+        if (Math.hypot(girl.x - f.x, girl.z - f.z) < 1) carry(f);
+      }, 0.42, 0.45);
+    };
+    props.push(f);
+    return f;
+  };
+  const basket = add('bosmand', basketArt, 6.85, 8.35);
+  for (const [i, [x, z]] of [
+    [7.65, 8.58],
+    [9.2, 7.23],
+    [4.2, 3.8],
+    [-7, 1.9],
+    [12.1, 6.55],
+    [17.7, -1.7]
+  ].entries())
+    add('vondst' + i, i % 2 ? stone : stick, x, z);
+  const stems = [];
+  function newStem() {
+    const f = add('pluk' + stems.length, bloom('spike', 0), 0, 0);
+    f.g.visible = false;
+    stems.push(f);
+    return f;
+  }
+  const petId = f => home.get(f) + '/' + f.name;
+  function follows(child, parent) {
+    for (let h = child; h; h = anchors.get(h)?.host) if (h === parent) return true;
+    return false;
+  }
+  const occupant = (name, except) => [...anchors].some(([f, a]) => f !== except && a.name === name);
+  const position = (f, x, y, z) => {
+    f.x = x;
+    f.y = y;
+    f.z = z;
+    f.g.position.set(x, y, z);
+    if (f.fall) Object.assign(f.fall, { x, y, z, age: 0 });
+  };
+  const top = f => (f === girl ? S.head() : V(f.x, f.g.position.y + f.H * 0.9 + (f.hop || 0), f.z));
+  // A cutout's blank margins vary by species and animation frame. Cache its
+  // silhouette once, then match the rider's feet to the curve underneath.
+  const outlines = new WeakMap();
+  function outline(f) {
+    const cv = f.mat.map.image;
+    if (outlines.has(cv)) return outlines.get(cv);
+    const { width: w, height: h } = cv;
+    const { data } = cv.getContext('2d').getImageData(0, 0, w, h);
+    const upper = new Float32Array(w).fill(-1),
+      lower = new Float32Array(w).fill(-1);
+    for (let x = 0; x < w; x++) {
+      for (let y = 0; y < h; y++) {
+        if (data[4 * (y * w + x) + 3] < 128) continue;
+        if (upper[x] < 0) upper[x] = 1 - y / h;
+        lower[x] = 1 - (y + 1) / h;
+      }
+    }
+    const result = { upper, lower };
+    outlines.set(cv, result);
+    return result;
+  }
+  function contact(host, rider, p) {
+    const { upper } = outline(host),
+      { lower } = outline(rider);
+    const base = host.g.position.y + host.pose.position.y;
+    const offset = (p.x - host.x) * Math.cos(host.g.rotation.y) - (p.z - host.z) * Math.sin(host.g.rotation.y);
+    const tilt = host.pose.rotation.z + host.g.rotation.z;
+    let highest = -Infinity;
+    for (let i = 0; i < lower.length; i++) {
+      if (lower[i] < 0) continue;
+      const x = offset + ((i + 0.5) / lower.length - 0.5) * rider.W * rider.mesh.scale.x;
+      const j = Math.floor((0.5 + (x * host.mesh.scale.x) / host.W) * upper.length);
+      if (!(upper[j] >= 0)) continue;
+      const y = upper[j] * host.H * Math.cos(tilt) + x * Math.sin(tilt);
+      highest = Math.max(highest, y - lower[i] * rider.H);
+    }
+    // A small overlap keeps the paper edges joined even at low resolution.
+    if (Number.isFinite(highest)) p.y = base + highest - Math.min(0.095, rider.H * 0.105);
+    return p;
+  }
+  function point(a, rider) {
+    if (a.tree) return S.treeByKey(a.tree).sway.localToWorld(V(...a.offset));
+    const support = a.name === 'head' ? girl : a.host;
+    if (support && support !== basket && (seats.has(rider) || rider?.flower)) return contact(support, rider, top(support));
+    if (a.name === 'head') return top(girl);
+    if (a.name === 'back')
+      return V(uni.x - 0.14 * uni.face, uni.g.position.y + uni.H * 0.55 + (uni.hop || 0), uni.z + 0.08);
+    if (a.name === 'hand') {
+      const u = girl.g.rotation.y;
+      // Keep her hand clear of the unicorn when it stands beside her.
+      if (!a.side) {
+        const dx = uni.x - girl.x, dz = uni.z - girl.z;
+        a.side = uni.g.visible && !uni.away && Math.hypot(dx, dz) < 1.3
+          ? -Math.sign(dx * Math.cos(u) - dz * Math.sin(u)) || girl.face
+          : girl.face;
+      }
+      return V(
+        girl.x + 0.44 * a.side * Math.cos(u) + 0.14 * Math.sin(u),
+        girl.g.position.y + 0.22 + (girl.hop || 0),
+        girl.z - 0.44 * a.side * Math.sin(u) + 0.14 * Math.cos(u)
+      );
+    }
+    if (a.host === basket) {
+      const offset = [-0.19, 0.18, 0][a.slot],
+        u = basket.g.rotation.y;
+      return V(
+        basket.x + offset * Math.cos(u),
+        basket.y + (a.slot === 2 ? 0.37 : 0.25),
+        basket.z + 0.06 - offset * Math.sin(u)
+      );
+    }
+    if (a.host) return top(a.host);
+    return V(a.x, a.y, a.z);
+  }
+  function sit(f, a) {
+    const p = point(a, f);
+    position(f, p.x, p.y, p.z + 0.022);
+    f.g.scale.setScalar(a.host === basket ? Math.min(1, 0.39 / f.H) : 1);
+    f.pose.rotation.z = a.tilt || 0;
+    f.pose.position.y = 0;
+  }
+  function detach(f) {
+    if (anchors.get(f)?.name === 'hand') S.hands.free(f);
+    anchors.get(f)?.leave?.();
+    anchors.delete(f);
+    f.perched = false;
+    f.pose.rotation.z = 0;
+    f.g.scale.setScalar(1);
+    f.floatY = undefined;
+  }
+  function place(f, to) {
+    if (f.fall) {
+      S.food.release(f.fall);
+      f.fall.mode = to.name === 'ground' ? 'lie' : 'perch';
+    }
+    detach(f);
+    if (seats.has(f)) f.placed = true;
+    f.walking = false;
+    f.hop = f.hopV = 0;
+    if (to.name === 'ground') {
+      position(f, to.x, to.y, to.z);
+      f.hopV = 1.6;
+      if (f.fall) f.fall.ground = to.y;
+      f.relocate?.();
+    } else {
+      f.relocate?.();
+      to.t = 0;
+      to.start?.();
+      to.land?.(to, f, seats);
+      if (to.name === 'hand') to.drop = takeInHand(f);
+      anchors.set(f, to);
+      f.perched = true;
+      sit(f, to);
+    }
+    if (to.swim) {
+      sfx.splash();
+      S.confetti(to.x, to.y + 0.12, to.z, ['#8fc3cc', '#f6efe2', '#7fbcc0'], 12, undefined, 2);
+    } else if (!to.land) sfx.thud();
+  }
+  function takeInHand(f) {
+    const drop = () => {
+      // Another pickup or a tap on the girl puts the entire basket down.
+      const [x, z] = S.besideSpot(girl.x, girl.z, 0.74, 0.38);
+      const y = S.dropSpot(x, z);
+      place(f, y != null ? { name: 'ground', x, z, y }
+                         : { name: 'ground', x: girl.x, z: girl.z, y: girl.y });
+      save();
+    };
+    S.hands.take(f, drop);
+    return drop;
+  }
+  function carry(f) {
+    const a = anchors.get(f);
+    if (a?.name === 'hand') {
+      return a.drop();
+    } else if (!occupant('hand', f)) place(f, { name: 'hand' });
+    save();
+  }
+  function save() {
+    // Keep references by island and name. Runtime objects contain meshes and animation callbacks.
+    function record(f) {
+      const a = anchors.get(f);
+      if (!a) return null;
+      if (a.host === basket) return { slot: a.slot };
+      if (a.host) return { name: a.name, pet: petId(a.host) };
+      if (a.tree) return { name: a.name, tree: a.tree, offset: a.offset };
+      if (a.swim) return { swim: true, x: a.origin, z: a.z, y: a.surface };
+      if (a.exit) return a.exit;
+      if (a.advance) return { ride: a.name, island: a.island };
+      if (a.x != null) return { name: a.name, x: a.x, y: a.y, z: a.z, asleep: a.asleep };
+      return a.name;
+    }
+    const arranged = props.map(f =>
+      f.g.visible ? { x: f.x, z: f.z, y: f.y, flower: f.flower, seat: record(f) } : null
+    );
+    const petSeats = {};
+    for (const f of seats) {
+      if (anchors.has(f)) petSeats[petId(f)] = record(f);
+      else if (f.placed) petSeats[petId(f)] = { name: 'ground', x: f.x, z: f.z, y: f.y };
+    }
+    S.saveLayout({ arranged, petSeats });
+  }
+  function restore() {
+    const { arranged, petSeats } = S.loadLayout();
+    const pets = new Map([...seats].map(f => [petId(f), f]));
+    function attach(f, a) {
+      if (!a) return;
+      if (typeof a === 'string') a = { name: a };
+      if (a.pet) {
+        const host = pets.get(a.pet);
+        if (!host || follows(host, f)) return;
+        a = { name: a.name, host };
+      } else if (a.slot != null) a = { name: 'basket' + a.slot, slot: a.slot, host: basket };
+      else if (a.tree && !S.treeByKey(a.tree)) return;
+      else if (a.swim) a = swim(f, a.x, a.z, a.y);
+      else if (a.ride) {
+        const ride = Object.values(S.rides(a.island) || {})
+          .map(t => t.passenger?.())
+          .find(r => r?.name === a.ride);
+        if (!ride) return;
+        a = { ...ride, island: a.island };
+      } else if (a.name.startsWith('seat:')) {
+        const perch = S.perches().find(p => p.name === a.name);
+        if (!perch) return;
+        a = { ...perch, asleep: a.asleep };
+      }
+      if (a.name !== 'ground' && occupant(a.name, f)) return;
+      if (a.name === 'ground') {
+        position(f, a.x, a.y, a.z);
+        f.placed = true;
+        f.relocate?.();
+        return;
+      }
+      f.relocate?.();
+      f.walking = false;
+      f.perched = true;
+      if (a.name === 'hand') a.drop = takeInHand(f);
+      anchors.set(f, { ...a, t: 0 });
+    }
+    arranged?.forEach((p, i) => {
+      if (!p) return;
+      while (props.length <= i) newStem();
+      const f = props[i];
+      if (p.flower) {
+        f.flower = p.flower;
+        f.become(bloom(...p.flower));
+        f.g.visible = true;
+      }
+      position(f, p.x, p.y ?? S.heightAt(p.x, p.z) ?? 0, p.z);
+      attach(f, p.seat);
+    });
+    for (const [id, f] of pets) attach(f, petSeats?.[id]);
+  }
+  const shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(0.27, 24),
+    new THREE.MeshBasicMaterial({
+      color: 0x49332b,
+      transparent: true,
+      opacity: 0.26,
+      depthWrite: false
+    })
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.visible = false;
+  S.world(shadow);
+  function swim(f, x, z, surface) {
+    return {
+      name: 'swim:' + f.name,
+      x,
+      y: surface,
+      z,
+      swim: true,
+      origin: x,
+      surface,
+      advance(a) {
+        const dx = 0.38 * Math.sin(a.t * 1.6);
+        if (S.waterAt(x + dx, z) != null) a.x = x + dx;
+        a.y = surface - f.H * 0.22 + 0.045 * Math.sin(a.t * 5);
+        a.tilt = 0.09 * Math.sin(a.t * 5);
+        f.face = Math.cos(a.t * 1.6) > 0 ? 1 : -1;
+      }
+    };
+  }
+  function destination(f, cx, cy, flower) {
+    let best = null,
+      score = Infinity;
+    const animal = seats.has(f);
+    const ground = S.groundAt(cx, cy);
+    const wet = animal && ground && S.waterAt(...ground) != null;
+    // Dropping anywhere on a tower adds to its top. Ignore the piece being moved.
+    function stackSeat(host) {
+      let a = host === girl ? { name: 'head' } : { name: 'hat' + petId(host), host };
+      for (let i = 0; i < anchors.size; i++) {
+        const child = [...anchors].find(([pet, seat]) => pet !== f && seat.name === a.name)?.[0];
+        if (!seats.has(child)) break;
+        a = { name: 'hat' + petId(child), host: child };
+      }
+      return a;
+    }
+    function consider(a, r = 32, at = point(a)) {
+      if (occupant(a.name, f)) return;
+      const [x, y] = S.onScreen(at.x, at.y, at.z);
+      if (wet && !a.radius && !a.advance && a.name !== 'head') r = Math.min(r, 18);
+      const d = Math.hypot(x - cx, y - cy) / r;
+      if (d < 1 && d < score) {
+        score = d;
+        best = a;
+      }
+    }
+    if (animal) {
+      // A sheep behind her can score a perfect hit anywhere along its body.
+      // Give a deliberate drop down the middle of her cutout the same priority.
+      const [middle, bottom] = S.onScreen(girl.x, girl.g.position.y, girl.z);
+      const [, topY] = S.onScreen(girl.x, girl.g.position.y + girl.H, girl.z);
+      const height = bottom - topY;
+      if (Math.abs(cx - middle) < Math.max(6, height * 0.16) && cy >= topY && cy < bottom - height * 0.12) {
+        const seat = stackSeat(girl);
+        if (!occupant(seat.name, f)) return seat;
+      }
+      for (const toy of Object.values(S.rides() || {})) {
+        const ride = toy.passenger?.();
+        if (!ride || anchors.get(f)?.name === ride.name || Math.hypot(ride.x - girl.x, ride.z - girl.z) > 12) continue;
+        ride.island = S.where();
+        consider(ride, 45);
+        // Project the whole mat, including its rim, at the current camera angle.
+        if (ride.radius) {
+          const [sx, sy] = S.onScreen(ride.x, ride.y, ride.z);
+          const edge = S.onScreen(ride.x + ride.radius, ride.y, ride.z);
+          const reach = Math.max(45, Math.hypot(edge[0] - sx, edge[1] - sy) + 18);
+          consider(ride, reach);
+          for (let i = 0; i < 16; i++) {
+            const angle = (i * Math.PI) / 8;
+            consider(
+              ride,
+              24,
+              V(ride.x + ride.radius * Math.cos(angle), ride.y, ride.z + ride.radius * Math.sin(angle))
+            );
+          }
+        }
+        for (const p of ride.targets || []) consider(ride, 36, V(...p));
+      }
+    }
+    if (animal) {
+      for (const p of S.perches()) {
+        if (p.available && !p.available()) continue;
+        if (Math.hypot(p.x - girl.x, p.z - girl.z) >= 10) continue;
+        const seat = { ...p };
+        consider(seat, p.radius ?? 39);
+        if (p.target) consider(seat, p.radius, V(...p.target));
+      }
+      for (const host of seats) {
+        if (!host.g.visible || follows(host, f) || anchors.get(host)?.host === basket) continue;
+        if (Math.hypot(host.x - girl.x, host.z - girl.z) > 10) continue;
+        const a = stackSeat(host);
+        // The finger drives the ground shadow. Use the whole projected body
+        // down to its footprint, so sliding in sideways works at any zoom.
+        const foot = host.g.position.y;
+        const [sx, bottom] = S.onScreen(host.x, foot, host.z);
+        const [, upper] = S.onScreen(host.x, foot + host.H * 0.93, host.z);
+        const half = host.W * 0.44;
+        const [ex, ey] = S.onScreen(
+          host.x + half * Math.cos(host.g.rotation.y),
+          foot,
+          host.z - half * Math.sin(host.g.rotation.y)
+        );
+        const radius = Math.max(34, Math.hypot(ex - sx, ey - bottom) + 6);
+        const nearest = Math.max(upper, Math.min(bottom, cy));
+        const d = Math.hypot((cx - sx) / radius, (cy - nearest) / (wet ? 18 : 32));
+        if (d < 1 && d < score && !occupant(a.name, f)) {
+          best = a;
+          score = d;
+        }
+      }
+      const crown = top(girl);
+      const [, sy] = S.onScreen(crown.x, crown.y, crown.z);
+      const [, feet] = S.onScreen(girl.x, girl.g.position.y, girl.z);
+      const reach = wet ? 20 : Math.max(52, Math.abs(feet - sy) * 0.45);
+      consider(stackSeat(girl), reach, crown);
+      consider(stackSeat(girl), reach, V(crown.x, crown.y - girl.H * 0.32, crown.z));
+    } else if (f !== basket && f.H < 0.85) consider({ name: 'head' }, 40);
+    if (!animal) consider({ name: 'hand' }, 31);
+    if (uni.g.visible && !uni.away && f.H < 0.85) consider({ name: 'back' }, 38);
+    if (f !== basket && f.H < 0.85) {
+      const slot = [0, 1, 2].find(i => !occupant('basket' + i, f));
+      if (slot !== undefined)
+        consider({ name: 'basket' + slot, host: basket, slot }, 43, V(basket.x, basket.y + 0.34, basket.z));
+    }
+    if (!animal && f !== basket) {
+      for (const host of seats) {
+        if (!host.g.visible || anchors.get(host)?.host === basket) continue;
+        if (f.fall && ['appel', 'denappel'].includes(f.fall.kind))
+          consider({ name: 'feed', host }, 38, V(host.x, host.y + host.H * 0.42, host.z));
+        else consider({ name: 'hat' + petId(host), host }, 32);
+      }
+    }
+    if (flower) {
+      const front = S.treeAt(cx, cy);
+      for (const [i, t] of S.branches().entries()) {
+        if ((front && t !== front) || !t.g.visible || t.fold > 0.2) continue;
+        const p = t.g.getWorldPosition(V(0, 0, 0));
+        if (Math.hypot(p.x - girl.x, p.z - girl.z) > 10) continue;
+        const tree = [S.where(), i];
+        const spread = Math.min(0.65, t.top * (t.kind === 'pine' ? 0.18 : 0.31));
+        // Attach to the turning, swaying canopy, with the blossom above the stem.
+        for (const [slot, [dx, dy]] of [
+          [-1, 0],
+          [0, -0.13],
+          [1, 0],
+          [-0.5, 0.16],
+          [0.5, 0.16]
+        ].entries()) {
+          const offset = [dx * spread, t.top * (1 + dy) - f.H * 0.68, 0.19];
+          const a = { name: 'flower:' + tree.join(':') + ':' + slot, tree, offset };
+          consider(a, 32, t.sway.localToWorld(V(offset[0], offset[1] + f.H * 0.68, offset[2])));
+        }
+      }
+    } else if (f.H < 0.85 && (!animal || S.where() === 'bos'))
+      for (const t of S.branches()) {
+        if (!t.g.visible) continue;
+        const p = t.g.getWorldPosition(new THREE.Vector3());
+        if (Math.hypot(p.x - girl.x, p.z - girl.z) > 10) continue;
+        const side = cx < S.onScreen(p.x, p.y + t.top, p.z)[0] ? -1 : 1;
+        consider(
+          {
+            name: 'branch:' + p.x + ':' + p.z + ':' + side,
+            x: p.x + side * 0.31,
+            y: p.y + t.top * 0.82,
+            z: p.z + 0.18
+          },
+          31
+        );
+      }
+    if (best) return best;
+    if (!ground) return null;
+    const [x, z] = ground,
+      y = S.dropSpot(x, z);
+    if (Math.hypot(girl.x - x, girl.z - z) > 10) return null;
+    if (animal) {
+      const surface = S.waterAt(x, z);
+      if (surface != null) return swim(f, x, z, surface);
+      if (y != null && (home.get(f) !== S.where() || f.name.startsWith('eend')))
+        return { name: 'rest:' + f.name, x, y, z };
+    }
+    if (y == null) return null;
+    return { name: 'ground', x, y, z };
+  }
+
+  function grab(hit, x, y) {
+    let f = hit.object.userData.fig;
+    // A card behind the tower must not win a drag through the middle of a rider.
+    let nearest = Infinity;
+    for (const pet of seats) {
+      if (!pet.g.visible || !pet.pose.visible || !pet.perched) continue;
+      const p = pet.mesh.localToWorld(V(0, pet.H * .48, 0));
+      const [px, py] = S.onScreen(p.x,p.y,p.z);
+      const [bx, by] = S.onScreen(pet.x,pet.g.position.y,pet.z);
+      const r = Math.max(10, Math.hypot(px-bx,py-by));
+      const distance = Math.hypot((px-x)/Math.max(12,r*pet.W/pet.H), (py-y)/r);
+      if (distance < .95 && distance < nearest) {
+        nearest = distance;
+        f = pet;
+      }
+    }
+    const c = seats.has(f) ? null : hit.card;
+    const blossom = c && plants[c.kind] && c.pluck;
+    if (blossom) f = stems.find(o => !o.g.visible) || newStem();
+    // A tall foreground card can intercept a drag over a smaller animal.
+    // Keep the original hit for taps, even when the drag selects a pet.
+    if (!blossom && !seats.has(f) && !props.includes(f) && !f?.fall && S.where() === 'wei') {
+      let best = 20;
+      for (const pet of seats) {
+        if (!pet.g.visible || Math.hypot(pet.x - girl.x, pet.z - girl.z) > 10) continue;
+        const [px, py] = S.onScreen(pet.x, pet.g.position.y + pet.H * 0.45, pet.z);
+        const d = Math.hypot(px - x, py - y);
+        if (d < best) {
+          best = d;
+          f = pet;
+        }
+      }
+    }
+    if (!f) return null;
+    const fall = f.fall;
+    if (
+      !props.includes(f) &&
+      !seats.has(f) &&
+      !(
+        fall &&
+        ['lie', 'held', 'perch'].includes(fall.mode) &&
+        ['appel', 'denappel', 'sok', 'laars'].includes(fall.kind)
+      )
+    )
+      return null;
+    if (seats.has(f) && (f.lift || f.lean)) return null;
+    const tap = hit.object.userData.tap;
+    let before, dest, timer, moved = false;
+    const passengers = [];
+    function reset() {
+      clearTimeout(timer);
+      shadow.visible = false;
+      if (!before) return;
+      if (fall) fall.lifted = false;
+      if (blossom) c.lift(false);
+      for (const [child, pos, order, depth, cast] of passengers) {
+        child.g.position.copy(pos);
+        child.mesh.renderOrder = order;
+        child.mat.depthTest = depth;
+        child.mesh.castShadow = cast;
+      }
+      f.perched = before.perched;
+      f.g.position.copy(before.p);
+      f.g.scale.copy(before.scale);
+      f.g.rotation.z = before.roll;
+      f.mesh.renderOrder = before.order;
+      f.mesh.castShadow = before.cast;
+      f.mat.depthTest = before.depth;
+      f.g.visible = before.visible;
+    }
+    let pointerX = x, pointerY = y;
+    const drag = {
+      lifted: false,
+      refresh() {
+        drag.move(pointerX, pointerY);
+      },
+      move(cx, cy, held = false) {
+        pointerX = cx;
+        pointerY = cy;
+        if (Math.hypot(cx - x, cy - y) >= 5) moved = true;
+        if (!drag.lifted) {
+          if ((!held && !moved) || fall?.gone || c?.gone) return;
+          clearTimeout(timer);
+          drag.lifted = true;
+          if (fall) fall.lifted = true;
+          before = {
+            perched: f.perched,
+            p: f.g.position.clone(),
+            scale: f.g.scale.clone(),
+            roll: f.g.rotation.z,
+            order: f.mesh.renderOrder,
+            cast: f.mesh.castShadow,
+            depth: f.mat.depthTest,
+            visible: f.g.visible
+          };
+          if (blossom) {
+            c.lift(true);
+            f.become(bloom(c.kind, c.v));
+            f.g.visible = true;
+          }
+          if (seats.has(f)) f.perched = true;
+          for (const child of anchors.keys()) {
+            if (child === f || !follows(child, f)) continue;
+            passengers.push([
+              child,
+              child.g.position.clone(),
+              child.mesh.renderOrder,
+              child.mat.depthTest,
+              child.mesh.castShadow
+            ]);
+            child.mesh.renderOrder = 101;
+            child.mat.depthTest = false;
+            child.mesh.castShadow = false;
+          }
+          f.mesh.castShadow = false;
+          f.mat.depthTest = false;
+          f.mesh.renderOrder = 100;
+          f.g.scale.setScalar(seats.has(f) ? 1 : Math.max(1.13, 0.46 / f.H));
+          sfx.rustle();
+        }
+        const p = S.fingerAt(cx, cy - 26, girl.g.position);
+        if (p) f.g.position.copy(p);
+        f.g.rotation.z = 0.14 * Math.tanh((cx - x) / 80);
+        if (!moved) {
+          for (const [child, pos] of passengers) child.g.position.copy(pos).sub(before.p).add(f.g.position);
+          return;
+        }
+        dest = destination(f, cx, cy, blossom || f.flower);
+        shadow.visible = !!dest;
+        if (dest) {
+          const landing = point(dest, f);
+          shadow.position.copy(landing);
+          shadow.position.y += 0.035;
+          const snap = dest.name !== 'ground' && !dest.swim && !dest.name.startsWith('rest:');
+          if (seats.has(f) && (dest.name === 'head' || seats.has(dest.host))) shadow.visible = false;
+          shadow.material.opacity = snap ? 0.46 : 0.26;
+          shadow.material.depthTest = !snap;
+          shadow.renderOrder = 90;
+          if (snap) {
+            f.g.position.copy(landing);
+            if (!dest.tree && !(seats.has(f) && (dest.name === 'head' || seats.has(dest.host)))) f.g.position.y += 0.18;
+            f.g.rotation.z = 0;
+          }
+        }
+        for (const [child, pos] of passengers) child.g.position.copy(pos).sub(before.p).add(f.g.position);
+      },
+      cancel: reset,
+      end(cx, cy) {
+        clearTimeout(timer);
+        if (!drag.lifted) {
+          const seat = anchors.get(f);
+          if (seat?.tap) {
+            seat.tap(seat);
+            if (seat.asleep !== undefined) save();
+            return;
+          }
+          if (seat?.push) return seat.push();
+          if (seat?.swim) {
+            sfx.splash();
+            S.confetti(f.x, f.y + f.H * 0.3, f.z, ['#8fc3cc', '#f6efe2', '#7fbcc0'], 10, undefined, 2);
+            return;
+          }
+          if (!fall?.gone && !c?.gone) tap(hit);
+          return;
+        }
+        drag.move(cx, cy);
+        reset();
+        if (!dest) return;
+        if (dest.name === 'feed') {
+          if (S.food.offer(fall, dest.host)) detach(f);
+          return;
+        }
+        if (blossom) {
+          c.pluck();
+          f.flower = [c.kind, c.v];
+          f.g.visible = true;
+        }
+        place(f, dest);
+        save();
+      }
+    };
+    // A stationary hold lifts the cutout. Releasing without moving puts it back.
+    timer = setTimeout(() => drag.move(pointerX, pointerY, true), 120);
+    return drag;
+  }
+  let loaded = false;
+  function releaseGuest(f) {
+    if (S.where() !== 'bos' || !anchors.get(f)?.advance || anchors.get(f).swim) return;
+    const [x, z] = S.besideSpot(girl.x, girl.z, 1);
+    const y = S.dropSpot(x, z);
+    if (y != null) {
+      place(f, { name: 'ground', x, y, z });
+      save();
+    }
+  }
+  function shake(t) {
+    const p = t.g.getWorldPosition(new THREE.Vector3());
+    for (const [f, a] of anchors) {
+      if (a.tree ? S.treeByKey(a.tree) !== t : !a.name.startsWith('branch:' + p.x + ':' + p.z + ':')) continue;
+      for (const dx of [0, 0.5, -0.5]) {
+        const x = p.x + dx,
+          z = p.z + 0.78,
+          y = S.dropSpot(x, z);
+        if (y == null) continue;
+        place(f, { name: 'ground', x, y, z });
+        f.hopV = 2.7;
+        save();
+        return true;
+      }
+    }
+    return false;
+  }
+  return {
+    include(name, pets) {
+      for (const f of pets) {
+        seats.add(f);
+        home.set(f, name);
+      }
+    },
+    grab,
+    releaseGuest,
+    shake,
+    dispose() {
+      shadow.removeFromParent();
+      shadow.geometry.dispose();
+      shadow.material.dispose();
+    },
+    step(dt) {
+      if (!loaded) {
+        restore();
+        loaded = true;
+      }
+      for (const f of anchors.keys()) if (f.fall?.gone) detach(f);
+      let changed = false;
+      for (const [f, a] of anchors) {
+        if (a.update) {
+          a.t += dt;
+          if (a.update(a, f, seats) === false) {
+            anchors.set(f, { ...a.exit });
+            sit(f, a.exit);
+            sfx.thud();
+            changed = true;
+          }
+        } else if (a.available && !a.available()) {
+          const [x, z] = S.besideSpot(a.x, a.z, 1);
+          place(f, { name: 'ground', x, z, y: S.heightAt(x, z) ?? 0 });
+          changed = true;
+        } else if (a.advance) {
+          a.t += dt;
+          if (a.advance(a, dt) === false) {
+            const [x, z] = S.besideSpot(a.x, a.z, 0.85);
+            const landed = a.name === 'slide' && a.t >= 1.47;
+            changed = true;
+            a.name = 'rest:' + f.name;
+            if (!landed) {
+              a.x = x;
+              a.z = z;
+            }
+            a.y = S.heightAt(a.x, a.z) ?? 0;
+            a.advance = null;
+            a.push = null;
+            a.tilt = 0;
+            if (landed) sfx.thud();
+          }
+        }
+      }
+      // A tower may have been built from either end.
+      const done = new Set();
+      function settle(f) {
+        const a = anchors.get(f);
+        if (!a || done.has(f)) return;
+        done.add(f);
+        if (a.host) settle(a.host);
+        sit(f, a);
+      }
+      for (const f of anchors.keys()) settle(f);
+      if (changed) save();
+    },
+    state: () => ({
+      items: props.filter(f => f.g.visible).map(f => ({ name: f.name, x: f.x, z: f.z, y: f.y })),
+      attached: [...anchors].map(([f, a]) => [f.name, a.name])
+    })
+  };
+}

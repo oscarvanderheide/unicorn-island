@@ -807,6 +807,7 @@ export default {
       uni: [sx - 1.1, sz + 0.1],
       shadow: { follow: 20 },
       back: BACK,
+      pets: Object.values(live).map(c => c.f),
       sky: 2, // the shadow sheet follows the camera; the theatre's hills stand behind the forest
       step: e => {
         pondLook.step(e.time);
@@ -818,7 +819,7 @@ export default {
         theBall.step(e.dt);
         theDog.step(e);
         thePen.step(e);
-        for (const c of Object.values(live)) c.step(e);
+        for (const c of Object.values(live)) if (!c.f.perched) c.step(e);
         for (const m of mills) m.step(e);
         theFarm.step(e);
         crow.step(e);

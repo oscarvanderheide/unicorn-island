@@ -186,6 +186,26 @@ export function swing(S, x, y, z) {
   };
   S.tap(frame, board);
   return {
+    passenger() {
+      if (mode) return null;
+      const seat = () => ({ x: wx + L * Math.sin(th), y: seatY(), z: wz, tilt: th });
+      return {
+        name: 'swing',
+        ...seat(),
+        start() {
+          om = 2.15;
+        },
+        push() {
+          om = Math.sign(om || 1) * Math.min(2.4, Math.abs(om) + 0.65);
+          sfx.swish(2);
+        },
+        advance(a, dt) {
+          if (mode) return false;
+          om += 0.84 * om * dt;
+          Object.assign(a, seat());
+        }
+      };
+    },
     board,
     toy,
     /** every frame: the empty swing swings out by itself */
@@ -315,7 +335,29 @@ export function slide(S, x, y, z) {
     );
   };
   S.tap(g, start);
-  return { start, toy, state: () => ({ mode }) };
+  function passenger() {
+    if (mode) return null;
+    return {
+      name: 'slide',
+      x: wx + 0.64,
+      y: y + TOP + 0.04,
+      z: wz,
+      targets: [0.2, 1.5, 2.65].map(l => [wx + l, y + chuteY(l), wz]),
+      advance(a, dt) {
+        if (mode) return false;
+        if (a.t < 0.22) return;
+        if (a.t - dt < 0.22) sfx.whoosh();
+        const k = Math.min(1, (a.t - 0.22) / 0.8),
+          l = 0.64 + (X1 - 0.64) * k * k;
+        const u = Math.max(0, (a.t - 1.02) / 0.45);
+        a.x = wx + l + 0.86 * Math.min(1, u);
+        a.y = y + (chuteY(l) + 0.04) * (1 - u) + 1.2 * u * (1 - u);
+        a.tilt = 0.22 * (1 - u);
+        if (u >= 1) return false;
+      }
+    };
+  }
+  return { start, toy, passenger, state: () => ({ mode }) };
 }
 
 /* ---------------- the kite ---------------- */

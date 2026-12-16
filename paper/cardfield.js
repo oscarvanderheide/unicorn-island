@@ -190,12 +190,23 @@ export function cardField(S, kinds, bunch = null) {
           }
         }
       };
-      const pick = c => {
+      const pluck = c => {
         if (c.gone) return;
         me.show(c, false);
         c.back = 50 + Math.random() * 30;
         picked++;
         if (c.onPick) c.onPick(c);
+      };
+      for (const c of cards) if (c.pick && !c.onPick) {
+        c.pluck = () => pluck(c);
+        c.lift = on => {
+          me.show(c, !on);
+          lay();
+        };
+      }
+      const pick = c => {
+        if (c.gone) return;
+        pluck(c);
         B().add(c.x + origin[0], c.y, c.z + origin[1], {
           kind: c.kind,
           v: c.v,
@@ -207,7 +218,7 @@ export function cardField(S, kinds, bunch = null) {
           // (no hit: a finger that just missed, or the controller's ✕: the flower nearest her, if one is close)
           const c = hit ? hit.card : nearHer();
           if (!c || c.gone || S.playing()) return;
-          S.walkBeside(c.x + origin[0], c.z + origin[1], () => pick(c), 0.42, 1.0);
+          S.walkBeside(c.x + origin[0], c.z + origin[1], () => pick(c), 0.42, 0.45);
         });
         // (for tests: a flower in her hand at once, __p.holdFlower: the field nearest her, if it is in the world now)
         const dist = c => Math.hypot(c.x + origin[0] - S.girl.x, c.z + origin[1] - S.girl.z);

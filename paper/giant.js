@@ -554,7 +554,7 @@ const PUFF = {
   }
 };
 /** a Z floating up out of his snore */
-const ZED = {
+export const ZED = {
   w: 60,
   h: 60,
   frames: 1,
@@ -849,6 +849,54 @@ export function giant(S, x, y, z) {
     UP = 0.75,
     HOP = 0.72,
     HIGH = 0.6;
+  // The pets use his drawing's coordinates and the same sneeze clock as the petals.
+  const [nx, ny] = at(175, 158), [bx, by] = at(BX, 96);
+  const sleeping = () => !awake && !mode && puffT < 0 && f.g.visible;
+  function landing(x, pet, pets) {
+    // Leave earlier passengers on the grass where they landed.
+    const z = wz + 1.32;
+    for (const dx of [0, 1.1, -1.1, 2.2, -2.2, 3.3]) {
+      const h = S.dropSpot(x + dx, z);
+      if (h == null || [...pets].some(q => q !== pet && q.g.visible && Math.hypot(q.x - x - dx, q.z - z) < 0.95)) continue;
+      return { name: 'rest:' + pet.name, x: x + dx, y: h, z };
+    }
+    return { name: 'rest:' + pet.name, x, y, z };
+  }
+  S.perch('nose', nx, ny, wz + 0.22, {
+    available: sleeping,
+    radius: 36,
+    land(a, pet, pets) {
+      a.exit = landing(nx - 0.85, pet, pets);
+      nose();
+    },
+    tap() {},
+    update(a) {
+      if (mode !== 'sneeze') return false;
+      const k = Math.max(0, (t - 1) / 0.78);
+      if (k >= 1) return false;
+      a.x = nx + (a.exit.x - nx) * k;
+      a.z = wz + 0.22 + 1.1 * k;
+      a.y = ny + (a.exit.y - ny) * k + 4 * k * (1 - k) * 1.45 + (k === 0 ? f.pose.position.y : 0);
+      a.tilt = -0.22 * Math.sin(Math.PI * 2 * k);
+    }
+  });
+  S.perch('belly', bx, by, wz + 0.09, {
+    available: sleeping,
+    target: [bx, by - 0.65, wz],
+    radius: 48,
+    land(a) { a.t = 0; sfx.hop(); },
+    tap(a) { a.land(a); },
+    update(a, pet, pets) {
+      if (awake || !f.g.visible || mode === 'wake' || mode === 'jump') {
+        a.exit = landing(bx + 1.25, pet, pets);
+        return false;
+      }
+      const lift = f.frame === 0 ? 9 : f.frame === 2 || f.frame === 6 ? 14 : 0;
+      const bounce = Math.max(0, 1 - a.t / 1.1);
+      a.y = by + (lift - 6) * GIANT.size / GIANT.h + f.pose.position.y
+        + 0.68 * bounce * Math.abs(Math.sin(a.t * Math.PI / 0.55));
+    }
+  });
   const jump = {
     look: [wx, wz],
     shot: { ly: 1.3 },

@@ -488,6 +488,28 @@ export function trampoline(S, x, y, z) {
   };
   S.tap(g, climb, 'trampoline');
   return {
+    passenger() {
+      if (mode || sis.mode) return null;
+      return {
+        name: 'trampoline',
+        radius: R,
+        x: wx,
+        y: y + TOP,
+        z: wz,
+        advance(a, dt) {
+          if (mode || sis.mode) return false;
+          const k = a.t % 1.1,
+            u = Math.max(0, (k - 0.2) / 0.9);
+          const dip = k < 0.2 ? 0.18 * Math.sin((Math.PI * k) / 0.2) : 0;
+          bend(0, 0, dip);
+          rest = false;
+          if (k >= 0.2 && k - dt < 0.2 && S.where() === 'wei') S.sfx.boing();
+          const n = Math.floor(a.t / 1.1);
+          a.y = y + TOP - dip + 4 * u * (1 - u) * [0.8, 1.35, 1.85][n % 3];
+          a.tilt = n % 3 === 2 ? Math.PI * 2 * u * u * (3 - 2 * u) : 0.15 * Math.sin(2 * Math.PI * u);
+        }
+      };
+    },
     toy,
     state: () => ({
       mode,

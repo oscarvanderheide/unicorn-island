@@ -1,0 +1,446 @@
+// The bluebell garden, the orchard woodpecker and the hedgehog’s leaves.
+import { standCard } from './cardfield.js';
+import { E, S as curve, P, C, U, piece, ink, line, eye, TAU } from './cut.js';
+
+const red = '#d95851',
+  gold = '#efad43',
+  blue = '#549db8',
+  cream = '#fff0cc',
+  bark = '#663e42';
+const colours = [red, gold, blue];
+const drawing = draw => ({ w: 120, h: 140, draw });
+const door = col =>
+  drawing(g => {
+    piece(
+      g,
+      bark,
+      U(
+        E(60, 63, 48, 53),
+        P([
+          [12, 63],
+          [108, 63],
+          [108, 128],
+          [12, 128]
+        ])
+      )
+    );
+    piece(
+      g,
+      col,
+      U(
+        E(60, 65, 38, 42),
+        P([
+          [22, 65],
+          [98, 65],
+          [98, 126],
+          [22, 126]
+        ])
+      )
+    );
+    for (const x of [40, 60, 80])
+      line(g, '#854640', 2, [
+        [x, 46],
+        [x, 124]
+      ]);
+    piece(g, bark, E(60, 59, 25, 25));
+    piece(g, '#fff3a2', E(60, 59, 19, 19));
+    line(g, bark, 5, [
+      [39, 59],
+      [81, 59]
+    ]);
+    line(g, bark, 5, [
+      [60, 38],
+      [60, 80]
+    ]);
+    piece(g, gold, E(82, 103, 8, 8));
+    piece(g, '#b87b4e', C(16, 127, 104, 127, 5));
+  });
+const gnome = col =>
+  drawing(g => {
+    for (const x of [40, 80]) piece(g, bark, E(x, 122, 16, 10));
+    piece(g, col, E(60, 96, 34, 27));
+    piece(
+      g,
+      '#fff3d9',
+      curve([
+        [20, 51],
+        [100, 51],
+        [95, 96],
+        [60, 119],
+        [28, 95]
+      ])
+    );
+    piece(g, '#ffcb9c', E(60, 67, 35, 22));
+    for (const x of [44, 76]) eye(g, x, 67, 4);
+    piece(g, '#ec8e76', E(60, 79, 11, 8));
+    piece(
+      g,
+      col,
+      curve([
+        [15, 62],
+        [38, 27],
+        [84, 3],
+        [75, 30],
+        [111, 61]
+      ])
+    );
+    piece(g, col, C(22, 54, 98, 54, 8));
+    piece(g, cream, E(81, 14, 7, 7));
+    for (const s of [-1, 1]) piece(g, '#ffcb9c', E(60 + s * 37, 91, 9, 10));
+  });
+const flower = col =>
+  drawing(g => {
+    piece(g, '#548557', C(60, 128, 60, 54, 5));
+    for (const s of [-1, 1]) piece(g, '#87b958', E(60 + s * 18, 106, 22, 10, -s * 0.6));
+    for (let i = 0; i < 6; i++) {
+      const a = (TAU * i) / 6;
+      piece(g, col, E(60 + 26 * Math.cos(a), 53 + 26 * Math.sin(a), 20, 15, a));
+    }
+    piece(g, cream, E(60, 53, 18, 18));
+  });
+const cap = col =>
+  drawing(g => {
+    piece(g, cream, C(60, 110, 60, 65, 21, 15));
+    piece(
+      g,
+      col,
+      curve([
+        [4, 88],
+        [20, 33],
+        [60, 15],
+        [100, 33],
+        [116, 88],
+        [60, 83]
+      ])
+    );
+    for (const [x, y, r] of [
+      [35, 62, 8],
+      [60, 40, 9],
+      [87, 61, 6]
+    ])
+      ink(g, cream, E(x, y, r, r));
+    for (const x of [51, 69]) eye(g, x, 99, 3);
+    line(g, bark, 2, [
+      [56, 107],
+      [60, 110],
+      [64, 107]
+    ]);
+  });
+const bird = drawing(g => {
+  piece(
+    g,
+    '#394959',
+    P([
+      [48, 94],
+      [21, 130],
+      [56, 120],
+      [77, 78]
+    ])
+  );
+  piece(g, cream, E(60, 83, 27, 36, 0.28));
+  piece(g, '#394959', E(46, 83, 18, 33, 0.48));
+  piece(g, '#394959', E(67, 50, 27, 25));
+  piece(
+    g,
+    red,
+    P([
+      [39, 46],
+      [25, 14],
+      [69, 23],
+      [87, 35]
+    ])
+  );
+  piece(g, cream, E(75, 53, 15, 14));
+  eye(g, 78, 51, 5);
+  piece(
+    g,
+    gold,
+    P([
+      [90, 47],
+      [114, 56],
+      [88, 62]
+    ])
+  );
+  ink(g, cream, U(E(45, 76, 6, 3), E(38, 88, 5, 3)));
+});
+const clamp = t => Math.max(0, Math.min(1, t));
+const jump = t => Math.sin(Math.PI * clamp(t));
+
+// Leave a little silence, then answer in the same rhythm. A new tap interrupts the answer.
+function echo(answer) {
+  let beats = [],
+    time = 0,
+    next = -1;
+  return {
+    tap(key) {
+      if (next >= 0) beats = [];
+      if (beats.length === 0 || time - beats.at(-1).time >= 0.075) beats.push({ key, time });
+      if (beats.length > 10) beats.shift();
+      next = -1;
+    },
+    step(dt) {
+      if (!beats.length) return;
+      time += dt;
+      const elapsed = time - beats.at(-1).time - 0.85;
+      if (elapsed < 0) return;
+      if (next < 0) next = 0;
+      while (next < beats.length && elapsed >= beats[next].time - beats[0].time) answer(beats[next++].key);
+      if (next === beats.length) beats = [];
+    }
+  };
+}
+
+export function woodland(S, trees, [rx, rz], ground, { hedgehog, nook, butterfly, squirrel, orchard }) {
+  const { root, sfx, girl } = S,
+    [ox, oz] = S.at([0, 0]);
+  const cards = [],
+    steps = [];
+  function add(D, h, x, y, z) {
+    const m = standCard(D, h);
+    root.add(m);
+    m.position.set(x, y, z);
+    m.userData.tapWhenVisible = true;
+    cards.push(m);
+    return m;
+  }
+  function burst(m, col, shape = S.starGeo) {
+    const { x, y, z } = m.position;
+    S.confetti(ox + x, y + 0.35, oz + z, [col, cream, '#ffd77b'], 10, shape, 1.8);
+  }
+  const nearest = (x, z) =>
+    trees.reduce((a, b) => (Math.hypot(a.x - x, a.z - z) < Math.hypot(b.x - x, b.z - z) ? a : b));
+  const distance = (x, z) => Math.hypot(girl.x - ox - x, girl.z - oz - z);
+
+  // The door fits between the roots under the lowest branches. The whole
+  // tree answers, so a little finger needn't hit the tiny door.
+  const home = nearest(-9.6, 5.6);
+  const { x: gx, z: gz } = home,
+    gy = ground(gx, gz);
+  const front = add(door(red), 0.19, gx, gy + 0.01, gz + 0.04);
+  const elf = add(gnome(red), 0.31, gx, gy, gz + 0.13);
+  const blooms = colours.map((col, i) => {
+    const x = gx - 0.45 - i * 0.36,
+      z = gz + 0.33 + 0.12 * Math.sin(i * 3.9);
+    return add(flower(col), 0.28, x, ground(x, z), z);
+  });
+  // Keep the fullest garden from saves made when there were three doors.
+  const planted = () => Math.min(3, S.gear.woodFlowers ?? Math.max(0, ...(S.gear.gardens || [])));
+  let growing = false,
+    outing = -1,
+    plot = 0,
+    quiet = 0,
+    away = true,
+    visits = 0;
+  function tend() {
+    if (outing >= 0) return;
+    growing = planted() < 3;
+    plot = planted() < 3 ? planted() : visits % 3;
+    outing = 0;
+    visits++;
+    away = false;
+    sfx.hello();
+  }
+  home.onShake = tend;
+  S.tap(front, tend, 'tuin');
+  S.tap(elf, () => {
+    sfx.giggle();
+    burst(elf, red, S.heartGeo);
+  });
+  blooms.forEach((m, i) => S.tap(m, () => butterfly.visit(...S.at([m.position.x, m.position.z]), 0.25)));
+  steps.push(dt => {
+    const d = distance(gx, gz);
+    if (d > 6) away = true;
+    quiet = away && d < 4 && !girl.walking && !S.playing() ? quiet + dt : 0;
+    if (quiet > 1.8) tend();
+    elf.visible = outing >= 0;
+    if (elf.visible) {
+      const m = blooms[plot],
+        before = outing;
+      outing += dt;
+      const out = clamp(outing / 1.1) - clamp((outing - 3.1) / 1.1);
+      elf.position.x = gx + out * (m.position.x + 0.24 - gx);
+      elf.position.z = gz + 0.13 + out * 0.27;
+      elf.position.y = gy + 0.055 * Math.abs(Math.sin(out * 3 * Math.PI));
+      elf.scale.setScalar(0.5 + 0.5 * out);
+      elf.rotation.z = 0.48 * jump((outing - 1.1) / 0.8);
+      front.scale.x = 1 - 0.86 * clamp(1 - out * 3);
+      if (before < 1.6 && outing >= 1.6 && planted() < 3) {
+        S.gear.woodFlowers = plot + 1;
+        sfx.rustle();
+        S.save();
+      }
+      if (before < 2.1 && outing >= 2.1) butterfly.visit(...S.at([m.position.x, m.position.z]), 0.25);
+      if (outing >= 4.2) outing = -1;
+    } else front.scale.x = 1;
+    blooms.forEach((m, i) => {
+      m.visible = i < planted();
+      m.scale.setScalar(
+        growing && plot === i && outing >= 1.6 && outing < 2.3 && i === planted() - 1
+          ? 0.1 + 0.9 * clamp((outing - 1.6) / 0.7)
+          : 1
+      );
+    });
+  });
+
+  // Five singing mushrooms.
+  const pitches = [330, 392, 440, 494, 587],
+    caps = [];
+  let beat = 0;
+  const sing = (i, reply) => {
+    const c = caps[i];
+    c.age = 0;
+    sfx.note(pitches[i] * (reply ? 1.5 : 1));
+    if (reply) burst(c.m, c.col);
+    beat++;
+  };
+  const chorus = echo(i => sing(i, true));
+  for (const [i, col] of [red, gold, '#83b767', blue, '#a37ac5'].entries()) {
+    const a = (i - 2) * 1.12,
+      x = rx + 1.24 * Math.sin(a),
+      z = rz - 0.91 * Math.cos(a);
+    const y = ground(x, z) + 0.02,
+      m = add(cap(col), 0.69, x, y, z);
+    const c = { m, col, age: 10 };
+    caps.push(c);
+    const play = () => {
+      sing(i, false);
+      chorus.tap(i);
+    };
+    S.tap(m, play, 'zang' + i);
+    let inside = false;
+    steps.push(dt => {
+      const near = Math.hypot(girl.x - ox - x, girl.z - oz - z) < 0.42 && Math.abs(girl.y - y) < 0.45;
+      if (near && !inside && girl.walking && !S.playing()) play();
+      inside = near;
+      c.age += dt;
+      m.position.y = y + 0.29 * jump(c.age / 0.38);
+      m.scale.y = 1 + 0.23 * Math.sin(c.age * 20) * clamp(1 - c.age * 2);
+    });
+  }
+  steps.push(dt => chorus.step(dt));
+  // One woodpecker shares the orchard squirrel's tree. When the squirrel
+  // scrambles up, the bird crosses to a pine and waits for the coast to clear.
+  const [sx, sz] = orchard;
+  const refuge = nearest(sx - 1, sz - 2.5);
+  const perch = [sx + 0.19, 1.02, sz + 0.04];
+  const m = add(bird, 0.59, ...perch);
+  m.userData.mobileTarget = true;
+  let age = 10,
+    flight = 0,
+    rest = 0,
+    nearby = false,
+    knocks = 0,
+    response = 0;
+  const drum = echo(() => {
+    age = 0;
+    knocks++;
+    sfx.knock();
+    if (flight === 1) refuge.wob = 0.45;
+    else if (flight === 0) response = 0.38;
+  });
+  S.tap(
+    m,
+    () => {
+      drum.tap(0);
+      sfx.click();
+      age = 0;
+    },
+    'specht'
+  );
+  steps.push(dt => {
+    age += dt;
+    drum.step(dt);
+    const d = distance(sx, sz);
+    if (d > 8) nearby = false;
+    if (!nearby && d < 4.6 && !S.playing()) {
+      nearby = true;
+      response = 1.3;
+    }
+    if (response > 0 && (response -= dt) <= 0 && d < 7 && !S.playing()) squirrel.forage();
+    if (squirrel.state().climbing && rest <= 0) {
+      rest = 4.2;
+      if (d < 7) sfx.flutter();
+    }
+    rest -= dt;
+    flight = clamp(flight + (rest > 0 ? dt : -dt) / 0.86);
+    const lift = jump(flight);
+    m.position.set(
+      perch[0] + flight * (refuge.x - 0.32 - perch[0]),
+      perch[1] + flight * (refuge.top * 0.7 - perch[1]) + lift * 1.14 + 0.05 * Math.sin(age * 3),
+      perch[2] + flight * (refuge.z + 0.14 - perch[2])
+    );
+    m.rotation.z = -0.5 * jump(age / 0.17) + lift * 0.32 * Math.sin(flight * 32);
+    m.scale.x = lift > 0.1 && rest > 0 ? -1 : 1;
+  });
+
+  // The hedgehog dives under a pile. Walking through it or tapping it again
+  // scatters the leaves. The same guest can still go to the picnic or the harp.
+  const [nx, nz] = nook,
+    px = nx + 1.4,
+    pz = nz + 0.2,
+    py = ground(px, pz);
+  const pile = add(
+    drawing(g => {
+      for (let i = 0; i < 17; i++) {
+        const a = i * 2.4,
+          x = 60 + Math.sin(a) * (41 - i * 1.9),
+          y = 118 - 3.1 * i;
+        piece(g, ['#ad4e35', '#de713a', '#f7b939', '#be743a'][i % 4], E(x, y, 15, 7, a));
+      }
+    }),
+    1.16,
+    px,
+    py,
+    pz + 0.19
+  );
+  let scatter = 10,
+    hiding = false,
+    wasIn = false;
+  const scatterLeaves = () => {
+    scatter = 0;
+    hiding = false;
+    sfx.rustle();
+    S.confetti(ox + px, py + 0.3, oz + pz, ['#de713a', '#f7b939', '#be743a'], 26, S.bitGeo, 2.9);
+    hedgehog.uncover();
+  };
+  const hide = () =>
+    hedgehog.dive(ox + px, oz + pz, () => {
+      hiding = true;
+      sfx.rustle();
+    });
+  S.tap(
+    pile,
+    () => {
+      if (scatter < 2) return;
+      if (hiding) scatterLeaves();
+      else hide();
+    },
+    'bladhoop'
+  );
+  steps.push(dt => {
+    scatter += dt;
+    const d = Math.hypot(girl.x - hedgehog.f.x, girl.z - hedgehog.f.z);
+    if (!hiding && scatter > 5 && girl.walking && d < 1.6 && distance(px, pz) > 0.8 && !S.playing()) hide();
+    const inside = Math.hypot(girl.x - ox - px, girl.z - oz - pz) < 0.56 && Math.abs(girl.y - py) < 0.5;
+    if ((inside && !wasIn && scatter >= 2) || (hiding && !hedgehog.hidden())) scatterLeaves();
+    wasIn = inside;
+    pile.scale.setScalar(0.13 + 0.87 * clamp((scatter - 0.8) / 1.2));
+    pile.rotation.z = hiding ? 0.12 * Math.sin(scatter * 9) : 0;
+  });
+  return {
+    state: () => ({
+      door: S.at([gx, gz]),
+      bird: S.at([m.position.x, m.position.z]),
+      knocks,
+      flight,
+      visits,
+      notes: beat,
+      hiding,
+      flowers: planted()
+    }),
+    step({ dt }) {
+      for (const step of steps) step(dt);
+      if (root.visible) for (const m of cards) if (m.visible) m.userData.turn(S, m);
+    }
+  };
+}

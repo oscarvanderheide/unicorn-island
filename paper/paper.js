@@ -470,6 +470,7 @@ function lollipop(x, z, y, r, col, col2, seed, stickH = 1.25) {
   tapTarget(g, () => {
     t.wob = 1;
     sfx.rustle();
+    if (sets.some(q => q.table?.shake(t))) return;
     shake(t);
   });
   return t;
@@ -537,7 +538,9 @@ function paperTree(x, z, y, m, top, kind, r = 0.3, tap = null) {
   tapTarget(g, () => {
     t.wob = 1;
     sfx.rustle();
+    if (sets.some(q => q.table?.shake(t))) return;
     // (a tree with a tap of its own, the beach's palms: their coconut, not the apples and socks every other tree drops)
+    if (t.onShake) return t.onShake();
     if (tap) tap(t);
     else shake(t);
   });
@@ -866,6 +869,7 @@ function buildSet(def) {
     taps: [],
     tapSpots: [],
     trees: [],
+    perches: [],
     ground: [],
     figs: [],
     lamps: [],
@@ -967,7 +971,7 @@ function buildSet(def) {
       const f = makeFigure(name, spec);
       f.thing = !!spec.thing || LIFELESS.has(spec);
       s.figs.push(f);
-      tapTarget(f.g, () => tapFigure(f));
+      tapTarget(f.g, () => tapFigure(f), s.taps, s.tapSpots);
       return f;
     },
     // a door: walking into `zone` in the direction `dir` is a cut to the door of the same name on another set, where she then
@@ -1179,6 +1183,77 @@ function buildSet(def) {
       const [wx, wz] = W([x, z]);
       dropFrom(kind, new THREE.Vector3(wx, heightAt(wx, wz) ?? 0, wz), top, 'leaf');
     }, // something falls out of a tree here (the set's measure; top: how high)
+    // A set can share the same food with the girl and a foraging animal.
+    // Recheck ownership at arrival: either of them may have got there first.
+    branches: () => set.trees,
+    treeAt(cx, cy) {
+      // In a grove, the nearest projected slot can belong to a tree hidden behind another.
+      const r = canvas.getBoundingClientRect();
+      ray.setFromCamera(ndc.set(((cx - r.left) / r.width) * 2 - 1, 1 - ((cy - r.top) / r.height) * 2), camera);
+      const trees = set.trees.filter(t => t.g.visible && Math.hypot(t.x + set.ox - girl.x, t.z + set.oz - girl.z) < 10);
+      let obj = ray.intersectObjects(trees.map(t => t.g), true)[0]?.object;
+      while (obj && obj.parent !== set.root) obj = obj.parent;
+      return trees.find(t => t.g === obj);
+    },
+    treeByKey: key => sets.find(q => q.name === key[0])?.trees[key[1]],
+    perch: (id, x, y, z, options = {}) =>
+      s.perches.push({ name: 'seat:' + s.name + ':' + id, x, y, z, ...options }),
+    perches: () => sets.flatMap(q => q.perches),
+    // Direct island previews have no story slot. Keep them separate from the children's saves.
+    loadLayout() {
+      if (STORY) return gear;
+      try {
+        return JSON.parse(store.get('eh-paper-play') || '{}');
+      } catch {
+        return {};
+      }
+    },
+    saveLayout(layout) {
+      if (STORY) {
+        Object.assign(gear, layout);
+        writeSave();
+      } else store.set('eh-paper-play', JSON.stringify(layout));
+    },
+    rides: island => island ? sets.find(q => q.name === island)?.toys : set.toys,
+    waterAt(x, z) {
+      const fl = floorAt(x, z, girl);
+      return fl?.swim || fl?.sea ? fl.h : null;
+    },
+    dropSpot: (x,z) => {
+      const fl=floorAt(x,z,girl);
+      if(!fl || fl.set!==set || fl.sea || fl.swim || !free(x,z,fl.h)) return null;
+      return topAt(x,z,fl.h);
+    },
+    food: {
+      offer(o, who) {
+        if(o.gone || (heldFall && heldFall!==o) || (inHand && inHand.who!==o)) return false;
+        const old=heldFall;
+        heldFall=o;
+        const result=give(who);
+        if(heldFall===o) heldFall=old;
+        return !!result && result!=='nee';
+      },
+      release(o) {
+        if (heldFall===o) {
+          hands.free(o);
+          heldFall=null;
+          girl.poseName=null;
+        }
+      },
+      held: () => heldFall,
+      lying: () => fallen.filter(o => !o.lifted && o.mode === 'lie' && EATS.has(o.kind)),
+      take(o) {
+        if (!o || o.gone || o.lifted || !EATS.has(o.kind)) return false;
+        if (heldFall === o) {
+          hands.free(o);
+          heldFall = null;
+          girl.poseName = null;
+        } else if (o.mode !== 'lie') return false;
+        removeFallen(o);
+        return true;
+      }
+    },
+    rain: () => rains.rain,
     lying: kind => fallen.filter(o => o.kind === kind && !o.gone).length, // how many of these lie about (or are held) just now
     hatched,
     /** her unicorn's mama (the grown unicorn): a set that shows her says so every frame (mama.keep = true), or she is hidden */
@@ -1469,11 +1544,14 @@ function openGates() {
   for (const s of sets) for (const q of Object.values(s.toys || {})) if (q.openGate) q.openGate();
 }
 function loadWorld(name) {
+  cancelLift();
   const t0 = performance.now();
   for (const s of sets) dropSet(s);
   inHand = null;
   const group = WORLDS.find(w => w.includes(name)) || [name];
   sets = [name, ...group.filter(n => n !== name && SETS[n])].map(n => buildSet(SETS[n]));
+  const table = sets.find(q => q.table)?.table;
+  for (const q of sets) if (q.pets) table?.include(q.name, q.pets);
   standOn(sets[0]);
   buildSea();
   // the sun's shadow: a set says how wide a sheet covers it (a number: the sheet lies still over the set) or that the sheet follows the camera
@@ -1518,6 +1596,7 @@ function loadWorld(name) {
   world.ms = performance.now() - t0;
 }
 function dropSet(s) {
+  s.table?.dispose();
   scene.remove(s.root);
   s.root.traverse(o => {
     if (o.geometry) o.geometry.dispose();
@@ -3050,6 +3129,7 @@ function dropFrom(kind, p, top, tree = 'leaf') {
     f.tilt = o.tilt || 0;
     if (o.bob) f.bob = o.bob;
   }; // (the stage resets these every frame; act comes after)
+  f.fall = o;
   f.onTap = () => tapFallen(o);
   tapTarget(f.g, () => tapFigure(f), baseTaps, baseSpots);
   fallen.push(o);
@@ -3085,7 +3165,7 @@ function tapFallen(o) {
     o.x - girl.face * 0.35,
     o.z + 0.1,
     () => {
-      if (o.mode !== 'lie') return;
+      if (o.gone || o.lifted || o.mode !== 'lie') return;
       hands.take(o, () => {
         if (heldFall === o) {
           heldFall = null;
@@ -3140,6 +3220,7 @@ function removeFallen(o) {
 }
 function stepFallen(dt, tick) {
   for (const o of [...fallen]) {
+    if (o.lifted) continue;
     const f = o.f;
     o.t += dt;
     o.age += dt;
@@ -5080,6 +5161,7 @@ const pad = { on: false, prev: [], move: [0, 0], pick: 0, lastMove: 0 };
 const spotAt = s => {
   const f = s.obj.children[0]?.children[0]?.userData.fig;
   if (f) return f.g.visible && f.pose.visible ? new THREE.Vector3(f.x, f.y + (f.lift || 0) + f.H * 0.45, f.z) : null;
+  if (s.obj.userData.mobileTarget) return new THREE.Box3().setFromObject(s.obj).getCenter(new THREE.Vector3());
   return s.c || (s.c = new THREE.Box3().setFromObject(s.obj).getCenter(new THREE.Vector3()));
 };
 function nearestThing() {
@@ -5087,6 +5169,7 @@ function nearestThing() {
     bd = 2.4;
   const trees = new Set(sets.flatMap(q => q.trees.map(t => t.g)));
   for (const s of [...baseSpots, ...sets.flatMap(q => q.tapSpots)]) {
+    if (s.obj.userData.tapWhenVisible && !s.obj.visible) continue;
     const f = s.obj.children[0]?.children[0]?.userData.fig;
     if (f === girl || (f === uni && !inHand && !heldFall) || (f === zus && !zus.owner) || (f && f.thing && !f.onTap))
       continue; // (and not a picture that does nothing: the fruit on the stall's counter)   // (the unicorn only to give her something)
@@ -5205,10 +5288,11 @@ function nearTap(cx, cy, reach = 24) {
   let best = null,
     bd = reach;
   for (const s of [...baseSpots, ...sets.flatMap(q => q.tapSpots)]) {
+    if (s.obj.userData.tapWhenVisible && !s.obj.visible) continue;
     const f = s.obj.children[0]?.children[0]?.userData.fig;
     if (f && (!f.g.visible || (f === zus && !zus.out))) continue;
     if (f) v.set(f.x, f.y + f.H * 0.45, f.z);
-    else v.copy(s.c || (s.c = new THREE.Box3().setFromObject(s.obj).getCenter(new THREE.Vector3())));
+    else v.copy(spotAt(s));
     v.project(camera);
     if (v.z > 1) continue;
     const d = Math.hypot(r.left + ((v.x + 1) / 2) * r.width - cx, r.top + ((1 - v.y) / 2) * r.height - cy);
@@ -5245,6 +5329,7 @@ function groundPoint(cx, cy) {
   return ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -girl.y), new THREE.Vector3()); // nothing when the finger is on the sky
 }
 canvas.addEventListener('pointerdown', e => {
+  if (dragging) return;
   audio();
   canvas.setPointerCapture(e.pointerId);
   if (playing) {
@@ -5278,7 +5363,16 @@ canvas.addEventListener('pointerdown', e => {
     }
   } // something to drag with the finger comes first (the castle's keys, to their gate)
   const hit = pickAt(e.clientX, e.clientY); // something to drag with the finger (the castle's keys, to their gate)
+  function lift(piece) {
+    if (through || ride.on) return false;
+    const d = sets.find(q => q.table)?.table.grab(piece, e.clientX, e.clientY);
+    if (!d) return false;
+    dragging = { id: e.pointerId, d };
+    target = hold = null;
+    return true;
+  }
   if (hit && hit.object.userData.tap) {
+    if (lift(hit)) return;
     hit.object.userData.tap(hit);
     return;
   } // (the hit goes along: a field of flowers is one piece and has to know which flower)
@@ -5290,6 +5384,8 @@ canvas.addEventListener('pointerdown', e => {
   } // (a set may want a tap on the ground for itself, before what is only near the finger: the spade digs where she is told)
   const near = nearTap(e.clientX, e.clientY);
   if (near) {
+    const mesh = near.obj.children[0]?.children[0];
+    if (mesh?.userData.fig && lift({ object: mesh })) return;
     near.fn();
     return;
   }
@@ -5335,7 +5431,8 @@ const endHold = e => {
   if (dragging && dragging.id === e.pointerId) {
     const d = dragging.d;
     dragging = null;
-    d.end(e.clientX, e.clientY);
+    if(e.type==='pointercancel' && d.cancel) d.cancel();
+    else d.end(e.clientX, e.clientY);
     return;
   }
   if (hold && hold.id === e.pointerId) {
@@ -5349,6 +5446,11 @@ const endHold = e => {
 };
 canvas.addEventListener('pointerup', endHold);
 canvas.addEventListener('pointercancel', endHold);
+function cancelLift(){
+  if(dragging?.d.cancel){dragging.d.cancel();dragging=null;}
+}
+window.addEventListener('blur',cancelLift);
+canvas.addEventListener('lostpointercapture',e=>{if(e.pointerId===dragging?.id) cancelLift();});
 
 /* ---------------- day, evening and rain ---------------- */
 let eve = 0,
@@ -5768,6 +5870,8 @@ function restoreSave(sv) {
     zus.become(FIGS[a]);
   }
   quest.stage = sv.stage;
+  delete gear.arranged;
+  delete gear.petSeats;
   Object.assign(gear, sv.gear || {});
   delete gear.grown;
   delete gear.hook;
@@ -6347,7 +6451,7 @@ if (TESTING) {
    Night, the two sisters asleep in their beds at home, and the dream they share (quest.js). Then it is morning; there is
    no unicorn yet, and the egg is to be found. */
 const STORY = !ASK.has('set');
-const SAVED = STORY ? readSave() : null; // the save being played (saves, below); with ?set=... nothing is saved
+const SAVED = STORY ? readSave() : null; // the save being played (saves, below); direct previews keep only their play layout
 if (SAVED) for (const id of SAVED.taken || []) takenCoins.add(id);
 // with the title up (index.html), one frame for it to be painted before the world is built: building takes seconds on a
 // phone, and a page that is busy from the start may show nothing until it is done (no frame comes in a tab not shown: then
@@ -7323,6 +7427,17 @@ function frame(now) {
     if (tracking.last) tracking.slow = Math.max(tracking.slow, now - tracking.last);
     tracking.last = now;
   }
+  for (const q of sets) q.table?.step(dt);
+  // Reproject the held cutout after the camera and moving landing spots settle.
+  if (dragging?.d.lifted) dragging.d.refresh?.();
+  drawStage();
+  // a photo is taken from the picture just drawn (the canvas keeps it only until this frame is shown: camera.js)
+  if (photos.wants()) photos.grab(canvas, finder && finder.shutter);
+  if (watch.on) watchFrame(dt, wasCut);
+  measure(now);
+  requestAnimationFrame(frame);
+}
+function drawStage(){
   renderer.info.reset();
   // the island seen from straight above (__p.map, for designing an island's layout): drawn instead of the game's camera
   const eye = mapCam || camera;
@@ -7359,11 +7474,6 @@ function frame(now) {
     renderer.setRenderTarget(null);
     renderer.render(scene, eye);
   }
-  // a photo is taken from the picture just drawn (the canvas keeps it only until this frame is shown: camera.js)
-  if (photos.wants()) photos.grab(canvas, finder && finder.shutter);
-  if (watch.on) watchFrame(dt, wasCut);
-  measure(now);
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
@@ -7597,7 +7707,7 @@ window.__p = {
     let o = h.object,
       path = [];
     for (let q = o; q && path.length < 5; q = q.parent) path.push(q.name || q.type);
-    return { path, at: h.point.toArray().map(v => +v.toFixed(2)), tap: !!o.userData.tap };
+    return { path, figure: o.userData.fig?.name, at: h.point.toArray().map(v => +v.toFixed(2)), tap: !!o.userData.tap };
   },
   /** (for tests) the rainbow island rises now, as after the seven rings */
   /** (for tests) the end: the flight home and the new dream */

@@ -28,6 +28,9 @@ import { hedgehog, owl, squirrel, butterfly, deer, boars } from './critters.js';
 import { owlSeek } from './owlseek.js';
 import { befriend } from './companion.js';
 import { way, ground } from './paths.js';
+import { playTable } from './play-table.js';
+import { forestLife } from './forest-life.js';
+import { woodland } from './woodland.js';
 import { TRAIL, mockTrail, mockArea, mockRing } from './trailmock.js';
 import { crossing } from './crossing.js';
 import { picnic } from './picnic.js';
@@ -514,7 +517,8 @@ export default {
           h = 1.3 + back * 1.3 + R() * 0.7;
         // (none below the owl's ledge on the cave's right either. Left out here, after the dice are thrown, and not as a
         // clearing: one more clearing changed every throw after it and moved every pine on the island)
-        if (((x - rx - 2.3) / 1.65) ** 2 + ((z - rz - 2.6) / 2.65) ** 2 < 1 || owlClear(x, z)) {
+        if (((x - rx - 2.3) / 1.65) ** 2 + ((z - rz - 2.6) / 2.65) ** 2 < 1 || owlClear(x, z) ||
+            toCam(x, z, ...FAIRY, 3.8) || toCam(x, z, nx + 1.4, nz + 0.39, 3.6)) {
           n++;
           continue;
         }
@@ -585,13 +589,13 @@ export default {
         const at = spotAt(x, z);
         if (at) shrooms.add('fern', at[0], at[1], at[2], { scale: 0.8 + TR() * 0.45 });
       }
-    for (const [cx, cz, big] of [...rings, [FAIRY[0], FAIRY[1], 1.6]])
-      for (let i = 0, k = big ? 11 : 7; i < k; i++) {
+    for (const [cx, cz] of rings)
+      for (let i = 0, k = 7; i < k; i++) {
         const at = spotAt(
-          cx + Math.cos((i / k) * 6.283) * 0.55 * (big || 1),
-          cz + Math.sin((i / k) * 6.283) * 0.42 * (big || 1)
+          cx + Math.cos((i / k) * 6.283) * 0.55,
+          cz + Math.sin((i / k) * 6.283) * 0.42
         );
-        if (at) shrooms.add('toadstool', at[0], at[1], at[2], { scale: (0.75 + TR() * 0.4) * (big ? 1.2 : 1) });
+        if (at) shrooms.add('toadstool', at[0], at[1], at[2], { scale: 0.75 + TR() * 0.4 });
       }
     shrooms.build();
     plantAt(
@@ -624,7 +628,10 @@ export default {
         [ox - 2.4, oz + 1.0]
       ]),
       zwijn: boars(S, bx, bz),
-      eekhoorn2: squirrel(S, ax + 3.1, az - 0.2, 1.3, 'eekhoorn2', [ax + 2.6, az - 0.4, 0.1]),
+      eekhoorn2: forestLife(S, [
+        [7.6, 8], [6.0, 5.4], [4, 3.6], [2.4, 2.45], [2.1, 0.3], [5.4, 0], [8.8, 0.7], [14.8, 1.2],
+        [17.9, -1.2], [ax, az + 1.75], [ax + 3.1, az - 0.2]
+      ], (x,z) => (inPoly(GRASS, x,z) || inPoly(GRASS_E,x,z)) && !inPoly(ROCK,x,z) && !inClearing(x,z,0.12)) ,
       eekhoorn3: squirrel(S, SQ3[0], SQ3[1], 1.2, 'eekhoorn3', [SQ3[0] + 0.5, SQ3[1] - 0.2, 0.1])
     };
     // her feather at night: hide and seek through the wood to her nest in the old hollow tree (owlseek.js); the lantern
@@ -681,12 +688,22 @@ export default {
     // the red mushroom with white dots the witch's shrinking potion wants: once she has asked for it, the boar piglets root it
     // up (potion.js). (It used to stand in the clearing where the paths meet, found before the witch was ever met. Oscar)
     const theShroom = mushroom(S, live.zwijn);
+    // The owl's hiding tree keeps its own tap.
+    const wood = woodland(S, loosePines.filter(t => !OWL_HIDES.some(q => q[3] === t)), FAIRY, riseAt, {
+      hedgehog: live.egel, nook: [nx, nz], butterfly: flies.vlinder1, squirrel: live.eekhoorn3, orchard: SQ3
+    });
+    const table = playTable(S, [live.eekhoorn.f, live.eekhoorn2.f, live.eekhoorn3.f, live.egel.f, live.hert.f]);
     return {
+      table,
       step: e => {
+        wood.step(e);
         hoots.step(e);
         cross.step(e);
         theShroom.step(e);
-        for (const c of Object.values(live)) c.step(e);
+        for (const c of Object.values(live)) {
+          if (c.f.perched && S.playing()) table.releaseGuest(c.f);
+          if (!c.f.perched || c === live.eekhoorn2) c.step(e);
+        }
         for (const b of Object.values(flies)) b.step(e);
         bunch.step(e);
         grass.step(e);
@@ -699,6 +716,8 @@ export default {
         thePicnic.step(e);
       },
       toys: {
+        woodland: wood,
+        playTable: table,
         ...live,
         ...flies,
         uilroep: hoots,
@@ -751,6 +770,11 @@ export default {
           dof: 1.2,
           range: 1.4
         }, // at the oak's foot the camera is already low on the grass, looking up at the treehouse
+        {
+          name: 'elfenkring',
+          zone: [FAIRY[0] - 2, FAIRY[1] - 1.5, FAIRY[0] + 2, FAIRY[1] + 2],
+          ax: FAIRY[0], az: FAIRY[1], fx: 0.65, fz: 0.65, span: 8, tall: 6, rise: 0.48
+        },
         { name: 'bos', span: 13, rise: 0.3 } // (trees stay where they stand, also in front of her: Oscar, "i want to feel a bit lost in the forest")
       ],
       spots: { grot: [rx, 0.6, mouthZ] },
@@ -767,6 +791,7 @@ export default {
         // (on the grass right of the cave, below the owl's ledge: the story book's owl point; at the mouth the pine hides her)
         owl: [rx + 1.9, mouthZ + 1.6],
         atelier: [ax, az + 2.3],
+        fairy: [FAIRY[0], FAIRY[1] + 1.6],
         orchard: [ox, oz],
         nook: [nx, nz],
         oak: [tx, tz + 1.1]

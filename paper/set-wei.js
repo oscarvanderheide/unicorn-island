@@ -42,7 +42,7 @@ import { summit } from './mountain.js';
 import { climbWall } from './climbwall.js';
 import { befriend } from './companion.js';
 import { weiLand, BACK } from './lands.js';
-import { giant } from './giant.js';
+import { giant, ZED } from './giant.js';
 import { E as cE, C as cC, U as cU, P as cP, piece, line } from './cut.js';
 
 const H_SAND = -0.32,
@@ -767,6 +767,28 @@ export default {
       f.z = wz;
       f.floatY = f.y = H_GRASS;
       f.face = i % 2 ? -1 : 1;
+      const nap = S.figure('hay-z' + i, ZED);
+      nap.g.visible = false;
+      S.perch('hay' + i, wx, H_GRASS + f.H * 0.91, wz, {
+        land(a) { a.asleep = true; S.sfx.snore?.(); },
+        tap(a) {
+          a.asleep = a.asleep === false;
+          a.t = 0;
+          if (a.asleep) S.sfx.snore?.();
+          else S.sfx.peep();
+        },
+        leave() { nap.g.visible = false; },
+        update(a, pet) {
+          const snooze = a.asleep !== false;
+          const k = (a.t % 1.8) / 1.8;
+          a.tilt = snooze ? 0.08 + 0.045 * Math.sin(a.t * 3) : 0;
+          a.y = H_GRASS + f.H * 0.91 + (snooze ? 0 : 0.28 * Math.sin(Math.min(1, a.t / 0.36) * Math.PI));
+          nap.g.visible = snooze && k < 0.85;
+          nap.x = wx + pet.W * 0.32 + k * 0.22;
+          nap.z = wz + 0.06;
+          nap.floatY = nap.y = a.y + pet.H * 0.85 + k * 0.52;
+        }
+      });
       S.solid({ x, z, r: 0.38 });
     });
     let si = 0;
@@ -790,6 +812,23 @@ export default {
     const [px0, pz0] = S.at([18.9, -3.4]),
       [px1, pz1] = S.at([28.1, -2.7]),
       sx = stones.map(s => S.at([s.x, s.z])[0]);
+    function ring(s, i) {
+      s.dip = 1;
+      sung++;
+      sfx.note(NOTES[i]);
+      S.confetti(sx[i], 0.12, S.at([s.x, s.z])[1], ['#bfe3ea', '#f6efe2'], 5, undefined, 1.2);
+    }
+    stones.forEach((s, i) => {
+      const play = () => ring(s, i);
+      S.perch('note' + i, sx[i], H_GRASS + 0.09, S.at([s.x, s.z])[1], {
+        radius: 30,
+        land: play,
+        tap: play,
+        update(a) {
+          a.y = H_GRASS + 0.09 + s.g.position.y + 0.38 * Math.sin(s.dip * Math.PI);
+        }
+      });
+    });
     jetty(S, 'wei', [8.6, 8.6], [1, 1]); // a rustic jetty in the south-east, with a box of flowers: the boat comes in here too (boat.js, jetty.js)
     // the climb (climbwall.js): three walls of small stones on the rock faces, one up each tier, zigzagging up. The first
     // beside the waterfall from the pool's bank, the whole height of the fall; the second up the next tier's face; the last
@@ -889,11 +928,12 @@ export default {
       shadow: { follow: 20 },
       back: BACK,
       sky: 2,
+      pets: [...meadowFolk(), herd.schaap, herd.schaap2, herd.lam, herd.otter].map(c => c.f),
       step(e) {
         const { dt, tick, stepped } = e;
         bakery.step(e);
         tramp.step(e);
-        for (const q of Object.values(field)) q.step(e);
+        for (const q of Object.values(field)) if (!q.f.perched) q.step(e);
         theKite.step(e);
         lambFlower.step();
         theBalloon.step(e);
@@ -910,7 +950,7 @@ export default {
           ...Object.values(folk),
           ...Object.values(herd)
         ])
-          q.step(e);
+          if (!q.f?.perched) q.step(e);
         if (stepped) {
           const on = Math.floor(tick / 2) % 3;
           fall.forEach((g, i) => {
@@ -937,18 +977,7 @@ export default {
             !(girl.lift > 0.05) &&
             Math.abs(girl.x - S.at([s.x, s.z])[0]) < 0.5 &&
             Math.abs(girl.z - S.at([s.x, s.z])[1]) < 0.5;
-          if (on && !s.on) {
-            s.dip = 1;
-            sung++;
-            sfx.note(NOTES[i]);
-            S.confetti(
-              ...S.at([s.x, s.z]).flatMap((v, k) => (k ? [0.12, v] : [v])),
-              ['#bfe3ea', '#f6efe2'],
-              5,
-              undefined,
-              1.2
-            );
-          }
+          if (on && !s.on) ring(s, i);
           s.on = on;
           if (s.dip > 0) s.dip = Math.max(0, s.dip - dt * 3);
           s.g.position.y = -0.05 * Math.sin(s.dip * Math.PI);
