@@ -526,6 +526,7 @@ export default {
     return {
       start: [0, 8.6],
       uni: [-1.1, 9.0],
+      pets: flock.loose(),
       shadow: { follow: 20 },
       sky: 2.6,
       step(e) {

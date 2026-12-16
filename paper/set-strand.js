@@ -655,6 +655,8 @@ export default {
     return {
       start: [0, -7.4],
       uni: [-0.8, -7.0],
+      // the gull keeps its posts: its feather comes from there
+      pets: [live.krab, live.schildpad, live.zeehond].map(c => c.f),
       shadow: { follow: 20 },
       back: BACK,
       sky: 2.6,
@@ -678,7 +680,7 @@ export default {
         disc.step(e);
         guitar.step(e);
         pool.step(e);
-        for (const q of [...palms, ...benches, ...lamps, ...mills, ...Object.values(live)]) q.step(e);
+        for (const q of [...palms, ...benches, ...lamps, ...mills, ...Object.values(live)]) if (!q.f?.perched) q.step(e);
       },
       toys: {
         ...live,

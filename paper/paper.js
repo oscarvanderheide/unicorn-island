@@ -7506,7 +7506,7 @@ function drawStage(){
       // (a sunk island's figures are hidden by their inner group, so each keeps its own `visible`: risen, a thought
       // bubble that was not showing stays hidden, instead of standing at the world's middle, the village fountain)
       if (s.sunk || s.wasSunk) {
-        for (const f of s.figs) f.pose.visible = !s.sunk;
+        for (const f of s.figs) f.pose.visible = !s.sunk || !!f.perched; // (one carried off it stays: play-table.js)
         s.wasSunk = !!s.sunk;
       }
     }
@@ -7754,7 +7754,13 @@ window.__p = {
     let o = h.object,
       path = [];
     for (let q = o; q && path.length < 5; q = q.parent) path.push(q.name || q.type);
-    return { path, figure: o.userData.fig?.name, at: h.point.toArray().map(v => +v.toFixed(2)), tap: !!o.userData.tap };
+    return {
+      path,
+      figure: o.userData.fig?.name,
+      card: h.card?.kind,
+      at: h.point.toArray().map(v => +v.toFixed(2)),
+      tap: !!o.userData.tap
+    };
   },
   /** (for tests) the rainbow island rises now, as after the seven rings */
   /** (for tests) the end: the flight home and the new dream */

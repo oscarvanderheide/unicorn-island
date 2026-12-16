@@ -582,6 +582,8 @@ export default {
     return {
       start: [-21.2, 0.6],
       uni: [-22.0, 1.3],
+      // the dragon follows her and the swans keep their canal
+      pets: [live.pauw.f],
       shadow: { follow: 20 },
       back: BACK,
       sky: 3,
@@ -592,7 +594,7 @@ export default {
         bunch.step(e);
         flora.step(e);
         grass.step(e);
-        for (const q of [...beds, ...benches, ...lamps, ...mills, ...Object.values(live)]) q.step(e);
+        for (const q of [...beds, ...benches, ...lamps, ...mills, ...Object.values(live)]) if (!q.f?.perched) q.step(e);
       },
       toys: { ...live, kasteel: burg, draaimolen: turn, bal: well, bos: bunch, gras: grass, bloemen: flora },
       shots: [

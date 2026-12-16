@@ -851,7 +851,7 @@ export function musician(S, name, spec, note, x, z, o) {
   const gather = () => {
     // who comes, and where everybody sits
     guests = (o.guests ? o.guests() : [])
-      .filter(c => c && c.f && c.f !== f && !c.f.away && c.f.g.visible)
+      .filter(c => c && c.f && c.f !== f && !c.f.away && !c.f.perched && c.f.g.visible)
       .map(c => audience(S, c));
     // the small ones nearest her in the middle, the big ones (the deer, the sheep) at the ends; the ring as wide as they need
     const who = guests.flatMap(a => a.figs.map((q, j) => ({ a, j, w: q.W || 0.8 }))).sort((p, q) => p.w - q.w);

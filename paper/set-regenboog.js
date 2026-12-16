@@ -604,6 +604,8 @@ export default {
     return {
       start: [BR.x1 + 1.2, 0],
       uni: [BR.x1 + 1.0, 0.75],
+      // the parrot keeps its stone (it has the oar) and the monkey its lollipop
+      pets: [live.flamingo, live.flamingo2, live.konijn, folk.alpaca, folk.alpaca2].map(c => c.f),
       shadow: { follow: 20 },
       back: BACK,
       sky: 3,
@@ -655,7 +657,7 @@ export default {
         grass.step(e);
         fruitTree.step(e);
         for (const q of [...shrooms, ...benches, ...lamps, ...mills, ...Object.values(live), ...Object.values(folk)])
-          q.step(e);
+          if (!q.f?.perched) q.step(e);
       },
       toys: {
         macaronberg: hill,

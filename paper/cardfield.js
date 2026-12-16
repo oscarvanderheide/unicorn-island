@@ -38,6 +38,7 @@ export function cardField(S, kinds, bunch = null) {
       const K = kinds[kind];
       const c = {
         kind,
+        def: K,
         x,
         y,
         z,

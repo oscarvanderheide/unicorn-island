@@ -1897,8 +1897,10 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
             p.f.onTap();
           }
         })),
+    /** the three that are nobody's mother or chick: hers to pick up and put somewhere (play-table.js) */
+    loose: () => flock.filter(p => p !== mother && p !== chick).map(p => p.f),
     step({ dt }) {
-      for (const p of flock) if (p !== mother && p !== chick) stepOne(p, dt);
+      for (const p of flock) if (p !== mother && p !== chick && !p.f.perched) stepOne(p, dt);
       stepFamily(dt);
     }
   };

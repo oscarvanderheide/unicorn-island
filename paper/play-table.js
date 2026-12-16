@@ -2,9 +2,20 @@
 import { THREE } from './kit.js';
 import { E, S as curve, C, piece, line } from './cut.js';
 import { BLOOMS } from './bloomcards.js';
-import { LAVENDER, POPPY, WHEAT, DANDELION } from './flowercards.js';
+import { LAVENDER, POPPY, WHEAT, DANDELION, POMPOM, ROSE } from './flowercards.js';
 
-const plants = { ...BLOOMS, lavender: LAVENDER, poppy: POPPY, wheat: WHEAT, dandelion: DANDELION };
+// Every island's pickable flowers, under the name a save keeps. The castle's rose
+// shares its card name with the village bed's, so it is kept as 'tuinroos'.
+const plants = {
+  ...BLOOMS,
+  lavender: LAVENDER,
+  poppy: POPPY,
+  wheat: WHEAT,
+  dandelion: DANDELION,
+  pompom: POMPOM,
+  tuinroos: ROSE
+};
+const plantOf = c => c && c.pluck && Object.keys(plants).find(k => plants[k] === c.def);
 
 const art = (w, h, size, draw) => ({ w, h, size, draw, frames: 1, thing: true });
 const basketArt = art(160, 130, 0.72, g => {
@@ -117,6 +128,11 @@ export function playTable(S, animals) {
     f.g.position.set(x, y, z);
     if (f.fall) Object.assign(f.fall, { x, y, z, age: 0 });
   };
+  // Where it is drawn is where it stands (the frame puts its height back itself).
+  const follow = f => {
+    f.x = f.g.position.x;
+    f.z = f.g.position.z;
+  };
   const top = f => (f === girl ? S.head() : V(f.x, f.g.position.y + f.H * 0.9 + (f.hop || 0), f.z));
   // A cutout's blank margins vary by species and animation frame. Cache its
   // silhouette once, then match the rider's feet to the curve underneath.
@@ -194,6 +210,8 @@ export function playTable(S, animals) {
   }
   function sit(f, a) {
     const p = point(a, f);
+    // a rider belongs against what it sits on (watch.js does not count the two overlapping)
+    f.with = a.host && a.host !== basket ? a.host : a.name === 'head' ? girl : null;
     position(f, p.x, p.y, p.z + 0.022);
     f.g.scale.setScalar(a.host === basket ? Math.min(1, 0.39 / f.H) : 1);
     f.pose.rotation.z = a.tilt || 0;
@@ -204,6 +222,7 @@ export function playTable(S, animals) {
     anchors.get(f)?.leave?.();
     anchors.delete(f);
     f.perched = false;
+    f.with = null;
     f.pose.rotation.z = 0;
     f.g.scale.setScalar(1);
     f.floatY = undefined;
@@ -494,7 +513,7 @@ export function playTable(S, animals) {
           consider(a, 32, t.sway.localToWorld(V(offset[0], offset[1] + f.H * 0.68, offset[2])));
         }
       }
-    } else if (f.H < 0.85 && (!animal || S.where() === 'bos'))
+    } else if (f.H < 0.85)
       for (const t of S.branches()) {
         if (!t.g.visible) continue;
         const p = t.g.getWorldPosition(new THREE.Vector3());
@@ -542,11 +561,11 @@ export function playTable(S, animals) {
       }
     }
     const c = seats.has(f) ? null : hit.card;
-    const blossom = c && plants[c.kind] && c.pluck;
+    const blossom = plantOf(c);
     if (blossom) f = stems.find(o => !o.g.visible) || newStem();
     // A tall foreground card can intercept a drag over a smaller animal.
     // Keep the original hit for taps, even when the drag selects a pet.
-    if (!blossom && !seats.has(f) && !props.includes(f) && !f?.fall && S.where() === 'wei') {
+    if (!blossom && !seats.has(f) && !props.includes(f) && !f?.fall) {
       let best = 20;
       for (const pet of seats) {
         if (!pet.g.visible || Math.hypot(pet.x - girl.x, pet.z - girl.z) > 10) continue;
@@ -587,6 +606,8 @@ export function playTable(S, animals) {
         child.mesh.castShadow = cast;
       }
       f.perched = before.perched;
+      [f.x, f.y, f.z] = before.at;
+      f.with = before.with;
       f.g.position.copy(before.p);
       f.g.scale.copy(before.scale);
       f.g.rotation.z = before.roll;
@@ -612,6 +633,8 @@ export function playTable(S, animals) {
           if (fall) fall.lifted = true;
           before = {
             perched: f.perched,
+            at: [f.x, f.y, f.z],
+            with: f.with,
             p: f.g.position.clone(),
             scale: f.g.scale.clone(),
             roll: f.g.rotation.z,
@@ -622,7 +645,7 @@ export function playTable(S, animals) {
           };
           if (blossom) {
             c.lift(true);
-            f.become(bloom(c.kind, c.v));
+            f.become(bloom(blossom, c.v));
             f.g.visible = true;
           }
           if (seats.has(f)) f.perched = true;
@@ -664,12 +687,15 @@ export function playTable(S, animals) {
           shadow.material.depthTest = !snap;
           shadow.renderOrder = 90;
           if (snap) {
+            f.with = dest.host && dest.host !== basket ? dest.host : dest.name === 'head' ? girl : null;
             f.g.position.copy(landing);
             if (!dest.tree && !(seats.has(f) && (dest.name === 'head' || seats.has(dest.host)))) f.g.position.y += 0.18;
             f.g.rotation.z = 0;
           }
         }
         for (const [child, pos] of passengers) child.g.position.copy(pos).sub(before.p).add(f.g.position);
+        follow(f);
+        for (const [child] of passengers) follow(child);
       },
       cancel: reset,
       end(cx, cy) {
@@ -699,7 +725,7 @@ export function playTable(S, animals) {
         }
         if (blossom) {
           c.pluck();
-          f.flower = [c.kind, c.v];
+          f.flower = [blossom, c.v];
           f.g.visible = true;
         }
         place(f, dest);
