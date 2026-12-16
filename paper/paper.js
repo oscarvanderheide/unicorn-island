@@ -1715,6 +1715,9 @@ function makeFigure(name, spec0) {
     if (!views[view]) view = 'side';
     fig.frame = i;
     fig.view = view;
+    // (the pose this drawing shows: a pose set between two stop-motion ticks shows only at the next one, and what goes with
+    // her drawing, like her bed's blanket turned back in step with hers, follows this)
+    fig.drawnPose = fig.poseName;
     const m = tex(view, i);
     if (mat.map !== m) {
       mat.map = m;

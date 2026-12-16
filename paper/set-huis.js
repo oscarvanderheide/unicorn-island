@@ -3,7 +3,8 @@
 // Two beds, a lamp between them, a rug, a window. She leaves by walking down over the doormat at the front.
 import { THREE, paper, slab, card, blob, facet, edgeMat, whiteEdge } from './kit.js';
 import { dream } from './quest.js';
-import { cutout, drawKid, lookOf } from './figures.js';
+import { cutout, drawKid, lookOf, FIGS } from './figures.js';
+import { KID } from './kids.js';
 import { PAPER } from './kit.js';
 import { rocker } from './hobbel.js';
 import { run } from './sister.js';
@@ -83,8 +84,9 @@ let skyDay = null;
  *  lies flat. `headLeft`: the pillow is on the left */
 function blanketCard(col, light, headLeft, up, w, h) {
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = Math.round((512 * h) / w);
+  // (as wide as the blanket: turned back part way it is narrower, its checks and scallops the same size)
+  c.width = Math.max(64, Math.round((512 * w) / 1.08));
+  c.height = Math.round((c.width * h) / w);
   const g = c.getContext('2d'),
     CW = c.width,
     CH = c.height;
@@ -103,7 +105,7 @@ function blanketCard(col, light, headLeft, up, w, h) {
     g.moveTo(14, top(14));
     for (let x = 14; x <= CW - 14; x += 8) g.lineTo(x, top(x));
     const bot = CH - 16,
-      n = 9;
+      n = Math.max(2, Math.round((9 * CW) / 512));
     g.lineTo(CW - 14, bot - 10);
     for (let i = n; i > 0; i--) {
       const x0 = 14 + ((CW - 28) * i) / n,
@@ -174,8 +176,8 @@ function blanketCard(col, light, headLeft, up, w, h) {
  *  a white paper border; `d` deep */
 function blanketTop(col, light, headLeft, w, d) {
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = Math.round((512 * d) / w);
+  c.width = Math.max(64, Math.round((512 * w) / 1.08));
+  c.height = Math.round((c.width * d) / w);
   const g = c.getContext('2d'),
     CW = c.width,
     CH = c.height;
@@ -453,6 +455,22 @@ export default {
     // her feet to her neck along her (u), from the mattress up over her body (v), just in front of her card: it goes with her, her head stays free
     // (the blanket stands a little in front of her card, which turns towards the camera and would otherwise come through it)
     const LIE = { feet: 0.5, lift: 0.62 };
+    // her blanket and the bed's are one (Oscar: "the white stripe of the sheet on the girl should align with how it is on the bed",
+    // and the bed's goes back "in the same steps" as hers): the white hem of the blanket drawn over her (kids.js quilt, its
+    // edge at `quiltEdge` along her drawing) lies right where the bed's own blanket's hem is. HEM: how far that is from the
+    // bed's middle towards the pillow, FOOT: the blanket's end the other way. Each doll lies so her hem is there (`feetOf`,
+    // the bed's middle to her feet), and turned back part way the bed's blanket ends where hers does (`hemAt`)
+    const HEM = 0.27,
+      FOOT = 0.81,
+      PARTS = [0, 0.45, 0.75],
+      quiltEdge = (who, part) => {
+        const o = KID[who],
+          y1 = o.foot + 10;
+        return y1 - (y1 - (o.headY + o.head * 0.72)) * part;
+      },
+      along = who => FIGS[who].size / FIGS[who].h,
+      feetOf = who => (FIGS[who].h - quiltEdge(who, 1)) * along(who) - HEM,
+      hemAt = (who, part) => -feetOf(who) + (FIGS[who].h - quiltEdge(who, part)) * along(who);
     for (const [who, s, quilt] of [
       ['anna', -1, 'pink'],
       ['fenna', 1, 'yellow']
@@ -482,15 +500,30 @@ export default {
       g.add(flat);
       pil.userData.live = true;
       g.add(pil);
-      {
-        const m = blanketCard(bc, bl, s < 0, false, 1.08, 0.3);
-        m.position.set(-s * 0.27, 0.44, 0.46);
-        flat.add(m);
-        const top = blanketTop(bc, bl, s < 0, 1.08, 0.86);
-        top.position.set(-s * 0.27, 0.456, 0.02);
-        flat.add(top);
-      } // (the front drape's top edge meets the flat top at the mattress's front)
-      beds[who] = { g, flat, pil, x: s * BX, z: -D / 2 + 0.62, side: s, who };
+      // (the front drape's top edge meets the flat top at the mattress's front.) One shape for each place her head edge can
+      // be (`e`: from the bed's middle towards the pillow), made when first wanted and kept: the bed is made (HEM), or the
+      // blanket is turned back as far as the one drawn over whoever lies in it (the step function below)
+      const covers = new Map();
+      const cover = e => {
+        const key = Math.round(e * 100);
+        let c = covers.get(key);
+        if (!c) {
+          const w = FOOT + key / 100,
+            mid = (s * (key / 100 - FOOT)) / 2;
+          c = new THREE.Group();
+          const m = blanketCard(bc, bl, s < 0, false, w, 0.3);
+          m.position.set(mid, 0.44, 0.46);
+          c.add(m);
+          const top = blanketTop(bc, bl, s < 0, w, 0.86);
+          top.position.set(mid, 0.456, 0.02);
+          c.add(top);
+          covers.set(key, c);
+          flat.add(c);
+        }
+        for (const o of covers.values()) o.visible = o === c;
+      };
+      cover(HEM);
+      beds[who] = { g, flat, pil, cover, x: s * BX, z: -D / 2 + 0.62, side: s, who };
     }
     put(box(0.5, 0.46, 0.42, 'wood'), 0, 0.23, -D / 2 + 0.3);
     S.wall(0, -D / 2 + 0.3, 0.3, 0.26);
@@ -731,10 +764,10 @@ export default {
     /* lying down and getting up (Oscar: getting into bed was "a bit abrupt", sitting one moment and asleep under the
        blanket the next): one way between sitting on the bed (k = 0) and lying under her blanket (k = 1), for either
        sister, both ways, so getting up is the same film backwards and a push halfway turns her round where she is.
-         0 to TIP   she turns to face us, sitting up in bed, and lays herself back until her head is on the pillow
-         TIP to 1   she pulls her blanket up, from her toes to her chin, in three steps (kids.js 'bedL0' .. 'bedL')
+         0 to TIP   sitting on the bed, she leans back in two steps while her bed's blanket is turned back, then lies on her pillow
+         TIP to 1   she pulls her blanket up, from her toes to her chin, in three steps (kids.js 'bedL0' .. 'bedL'), the bed's with it
        At 1 she lies exactly as her sister lies asleep (paper.js stepSister: home.beds, home.lie), so a hand-over never shows */
-    const TIP = 0.45,
+    const TIP = 0.35,
       LAYT = 1.6; // seconds from sitting to lying under the blanket
     const ease = k => k * k * (3 - 2 * k);
     const lay = (f, b, k) => {
@@ -743,31 +776,26 @@ export default {
       // (how high her seat is on her sitting drawing: sitting up in bed, her legs and the hem of her dress are down in
       // the bed, under its bedspread, so she sits up in it and does not stand on it)
       if (f.poseName === 'sit' && f.sitY > 0) f.seat = f.sitY;
-      if (k <= 0) {
+      // 0 to TIP: still sitting, her legs out along the top of the bed, she leans back about her seat in two stop-motion
+      // steps (and her bed's blanket is turned back, the step function below); then she lies flat on her pillow. (Oscar:
+      // "the girls partly disappear in the bed which looks weird": drawn standing from the front and turned about her
+      // hips, her legs went down through the mattress. Sitting or lying, nothing of her is below the bed's top)
+      if (k < TIP) {
         f.x = bx - b.side * 0.25;
         f.lift = 0.5;
-        f.lean = 0;
+        f.lean = k <= 0 ? 0 : -b.side * (k < TIP / 2 ? 0.25 : 0.5);
         f.poseName = 'sit';
         f.view = 'side';
         f.face = -b.side;
         return;
       }
-      // (she turns about her hips, which stay up at the bedspread and rise to where they are lying down, so her body
-      // never goes down into the bed as she lays herself back or sits up: turned about her feet, down in the bed, it
-      // did, Oscar: "she disappears partly inside of the bed parts". Her legs, under the bedspread, swing up behind it.)
-      const e = ease(Math.min(1, k / TIP)),
-        up = 1 - (1 - e) * (1 - e),
-        h = f.seat || 0.3,
-        a = ((-b.side * Math.PI) / 2) * e,
-        hx = bx - b.side * (0.25 + (LIE.feet - h - 0.25) * e),
-        hy = 0.44 + (LIE.lift - 0.44) * up;
-      f.view = 'front';
-      f.lean = a;
-      f.x = hx + h * Math.sin(a);
-      f.lift = hy - h * Math.cos(a);
       const bed = b.side < 0 ? 'bedL' : 'bedR',
         q = k >= 1 ? 3 : Math.floor(((k - TIP) / (1 - TIP)) * 3);
-      f.poseName = k < TIP ? null : q >= 3 ? bed : bed + q;
+      f.view = 'front';
+      f.lean = (-b.side * Math.PI) / 2;
+      f.x = bx - b.side * feetOf(f.kid);
+      f.lift = LIE.lift;
+      f.poseName = q >= 3 ? bed : bed + q;
     };
     // out of bed (k from 0 to 1, half a second): sitting, she scoots to the bed's front edge, then drops down onto the floor
     // in front of it (before, she stood up on the bedspread and glided down off it)
@@ -1000,7 +1028,7 @@ export default {
                 zs = 'in';
                 z.out = false;
                 z.walking = false;
-                S.confetti(ox - other.side * LIE.feet, 0.95, oz + 0.2, ['#f6efe2', '#cfeaf0'], 4, undefined, 0.7, true);
+                S.confetti(ox - other.side * feetOf(z.kid), 0.95, oz + 0.2, ['#f6efe2', '#cfeaf0'], 4, undefined, 0.7, true);
               }
             }
             if (off >= 1 && zs === 'in') S.stopPlay();
@@ -1080,13 +1108,24 @@ export default {
               f => f.g.visible && /^bed[LR]/.test(f.poseName || '') && Math.abs(f.x - bx) < 1.2
             );
           b.pil.visible = !on.length;
+          // her blanket turned back as far as the one drawn over her (in step with her drawing, which changes on the
+          // stop-motion tick: `drawnPose`); while she lies back, all the way, and made again when she sits up
+          const bz = S.at([b.x, b.z])[1];
+          let e = HEM;
+          for (const f of [girl, S.zus()]) {
+            if (!f || !f.g.visible || Math.abs(f.x - bx) > 1.2 || Math.abs(f.z - bz) > 0.3) continue;
+            const m = /^bed[LR]([0-2])?$/.exec(f.drawnPose || '');
+            if (m) e = hemAt(f.kid, m[1] === undefined ? 1 : PARTS[+m[1]]);
+            else if (f.drawnPose === 'sit' && Math.abs(f.lean || 0) > 0.01) e = hemAt(f.kid, 0);
+          }
+          b.cover(e);
         }
       },
       // for the stage: where each sister lies ([x, z, which way she faces]), and the game's start: asleep, the dream, then morning
       beds: Object.fromEntries(
         Object.entries(beds).map(([who, b]) => [
           who,
-          [...S.at([b.x - b.side * LIE.feet, b.z]), (-b.side * Math.PI) / 2]
+          [...S.at([b.x - b.side * feetOf(who), b.z]), (-b.side * Math.PI) / 2]
         ])
       ),
       bedY: 0,
