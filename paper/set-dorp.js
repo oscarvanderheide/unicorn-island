@@ -640,8 +640,12 @@ export default {
     ])
       S.coinAt(cx, cz); // (the third lay in the pen's middle until the babies came to live there: now on the lawn in front of it)
     // the zipline's post: where the ride from the treehouse in the forest ends (the cable and the ride are the forest's, treehouse.js)
+    // The mat lies under the cable and the post stands past it, the way she rides (the cable comes in from the treehouse, to the
+    // north-east, going [-0.46, 0.89]): she lets go over the mat before the post (Oscar: "the thingy where we land on should come
+    // before the pole, not after, now we sort of glitch through". The mat lay past the post, and she swung back through it)
     {
-      const [zx, zz] = T(43.5, 35.5),
+      const [mx, mz] = [12.43, -6.39],
+        [zx, zz] = [mx - 0.46 * 1.2, mz + 0.89 * 1.2],
         zy = inPoly(HIGH, zx, zz) ? H_HIGH : H_GRASS;
       put(new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.0, 0.18), paper('#8d6a48')), zx, zy + 1.5, zz).castShadow = true;
       put(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.08), paper('#7a5a3e')), zx, zy + 2.85, zz).castShadow =
@@ -650,10 +654,10 @@ export default {
       {
         const mat = slab(circlePts(0.56, 518, 24), 0.025, 0.025, paper('#9fc4c9'), paper('#86adb3'));
         delete mat.userData.slab;
-        put(mat, zx - 0.5, zy, zz + 0.6);
+        put(mat, mx, zy, mz);
       }
       S.solid({ x: zx, z: zz, r: 0.16 });
-      S.shared.zipEnd = { at: S.at([zx - 0.5, zz + 0.6]), top: [...S.at([zx, zz]), zy + 2.85] };
+      S.shared.zipEnd = { at: S.at([mx, mz]), top: [...S.at([zx, zz]), zy + 2.85] };
     }
     // the people of the village (folk.js): grandma knitting on the square's bench, the accordion player on the square, the gardener asleep
     // in his wheelbarrow by the carrots, the fisherman at the pond
@@ -938,7 +942,7 @@ export default {
         bench: [SQ[0] + 2.3, SQ[1] - 2.2],
         pen: [3.4 * K + 0.4, 4.3 * K],
         arch: T(44.5, 46.6),
-        pole: T(43.5, 35.5),
+        pole: [12.43, -6.39], // the zipline's mat (its post stands just past it)
         mud: [F[0] + 5.4, F[1] - 0.9],
         well: [F[0] + 0.3, F[1] - 0.8],
         rows: [F[0] - 4.6, F[1] - 0.35],

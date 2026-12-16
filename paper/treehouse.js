@@ -223,7 +223,10 @@ export function treehouse(S, x, z) {
   let end = null,
     A = null,
     B = null,
-    at = null;
+    at = null,
+    pEnd = 0.987,
+    u0 = null,
+    g0 = null;
   add(m3(new THREE.CylinderGeometry(0.05, 0.06, 2.2, 6), '#7a5a3e'), DW / 2 - 0.15, DECK + 1.1, DD / 2 - 0.1); // the cable's post on the deck
   const bar = new THREE.Group();
   bar.visible = false;
@@ -263,6 +266,16 @@ export function treehouse(S, x, z) {
       v.y -= 0.9 * Math.sin(Math.PI * p);
       return v;
     };
+    // where she lets go: right over the mat, which lies before the village's post
+    let best = 9;
+    for (let i = 0; i <= 400; i++) {
+      const v = at(i / 400),
+        d = Math.hypot(v.x - end.at[0], v.z - end.at[1]);
+      if (d < best) {
+        best = d;
+        pEnd = Math.min(0.987, i / 400);
+      }
+    }
     const curve = new THREE.CatmullRomCurve3(Array.from({ length: 25 }, (_, i) => at(i / 24)));
     const cable = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.018, 5), paper('#5a4e66'));
     cable.castShadow = true;
@@ -304,9 +317,9 @@ export function treehouse(S, x, z) {
       if (mode === 'zip') {
         // down the cable: slow at first, then whizzing, a little slower again at the end
         const k = Math.min(1, t / ZT),
-          p = 0.012 + 0.975 * k * k * (3 - 2 * k),
-          v = at(Math.min(0.987, p));
-        barTo(Math.min(0.987, p));
+          p = 0.012 + (pEnd - 0.012) * k * k * (3 - 2 * k),
+          v = at(p);
+        barTo(p);
         girl.poseName = 'up';
         {
           const h = S.hand();
@@ -320,7 +333,7 @@ export function treehouse(S, x, z) {
         toy.look = [girl.x, girl.z];
         toy.shot.ly = Math.max(0, girl.lift * 0.75);
         if (uni && !uni.away) {
-          const u = at(Math.max(0.012, Math.min(0.987, p) - 0.05));
+          const u = at(Math.max(0.012, p - 0.05));
           uni.busy = true;
           uni.x = u.x;
           uni.z = u.z + 0.1;
@@ -331,22 +344,25 @@ export function treehouse(S, x, z) {
         if (k >= 1) {
           mode = 'drop';
           t = 0;
+          u0 = uni && !uni.away ? [uni.x, uni.z] : null;
+          g0 = [girl.x, girl.z, girl.lift || 0];
         }
         return;
       }
       if (mode === 'drop') {
         // she lets go, onto the mat
         const k = Math.min(1, t / 0.4),
-          [mx, mz] = end.at,
-          h0 = at(0.987);
-        girl.x = h0.x + (mx - h0.x) * k;
-        girl.z = h0.z + 0.05 + (mz - h0.z - 0.05) * k;
+          [mx, mz] = end.at;
+        // from where she hung (no jump), down onto the mat right under her
+        girl.x = g0[0] + (mx - g0[0]) * k;
+        girl.z = g0[1] + (mz - g0[1]) * k;
         girl.lean = 0;
-        girl.lift = Math.max(0, (h0.y - 0.62 - 1.2 - girl.y) * (1 - k) + Math.sin(k * Math.PI) * 0.3);
+        girl.lift = Math.max(0, g0[2] * (1 - k * k) + Math.sin(k * Math.PI) * 0.15);
         girl.poseName = k < 0.6 ? 'up' : null;
-        if (uni && !uni.away) {
-          uni.x = mx - 1.0;
-          uni.z = mz + 0.2;
+        if (uni && !uni.away && u0) {
+          // down beside her, a little before the mat (from where it hung behind her on the cable: no jump)
+          uni.x = u0[0] + (mx + 0.95 - u0[0]) * k;
+          uni.z = u0[1] + (mz - 0.1 - u0[1]) * k;
           uni.lift = Math.max(0, uni.lift * (1 - k));
         }
         if (k >= 1) {
@@ -530,7 +546,7 @@ export function treehouse(S, x, z) {
       if (back >= 0) {
         back += dt;
         const k = Math.min(1, back / 3.5);
-        barTo(0.987 - (0.987 - 0.012) * k * k * (3 - 2 * k));
+        barTo(pEnd - (pEnd - 0.012) * k * k * (3 - 2 * k));
         if (k >= 1) back = -1;
       } // the bar slides back up by itself
       // (the ladder only ever swings back, away from her: forward, its foot went through her)
