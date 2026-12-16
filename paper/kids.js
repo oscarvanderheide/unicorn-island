@@ -120,8 +120,8 @@ const RED = '#E8505B',
   GOLD2 = '#C9993A',
   PEARL = '#FFFDF6',
   LEAF = '#7CC48A',
-  WING = '#FFFDF8',
-  WING2 = '#CDBDF2';
+  WING_ = '#FFFDF8',
+  WING2_ = '#CDBDF2';
 const NONE = {};
 /* the pink unicorn onesie (Oscar: "there needs to be a pink unicorn onesie for sale"): pink all over, arms and legs too,
    a hood with two ears and a golden horn, a rainbow mane down the hood and a rainbow tail */
@@ -590,9 +590,11 @@ function beads(g, pts) {
     piece(g, mid ? GOLD : i % 2 ? '#F58DB9' : PEARL, E(x, y, mid ? 4.6 : 3.5, mid ? 4.6 : 3.5), 0.45);
   });
 }
-/** fairy wings: a big and a small lobe, pearl paper on lilac; `d` is 1 for the wing on the right, -1 for the left */
-function wing(g, x, y, d, k = 1) {
-  const m = pts => S(pts.map(([px, py]) => [x + px * d * k, y + py]));
+/** fairy wings: a big and a small lobe, pearl paper on lilac; `d` is 1 for the wing on the right, -1 for the left;
+ *  `far`: the wing on her far side seen from the side, in the shade */
+function wing(g, x, y, d, k = 1, far = false) {
+  const m = pts => S(pts.map(([px, py]) => [x + px * d * k, y + py])),
+    [WING, WING2] = far ? ['#E6DDF3', '#B6A3E2'] : [WING_, WING2_];
   piece(
     g,
     WING2,
@@ -1362,7 +1364,10 @@ function kidSide(g, o, R, wear, eyes) {
     hy = o.headY,
     r = o.head,
     legR = 8;
-  if (wear.back === 'vleugels') wing(g, cx - 8, sh + 2, -1, 0.92);
+  // her wings seen from the side (Oscar: "side views its like they are behind the girls"): one wing behind her body was
+  // mostly hidden by it and her ponytail. Now both stand out from her back: the far one in the shade, a little higher,
+  // and the near one over the back of her dress, from her shoulder blade
+  if (wear.back === 'vleugels') wing(g, cx - 2, sh - 14, -1, 1.05, true);
   // far leg and arm (in the shade); sitting, her legs lie on top of her dress and are drawn after it
   const on = ones(wear),
     sk = on ? PINK : o.skin,
@@ -1388,6 +1393,10 @@ function kidSide(g, o, R, wear, eyes) {
   if (!R.toe && !R.over) nearLeg();
   dress(g, o, cx, wear);
   if (!o.boy || on) collar(g, o, cx);
+  if (wear.back === 'vleugels') {
+    wing(g, cx - 14, sh + 6, -1, 0.85);
+    piece(g, WING_, E(cx - 13, sh + 8, 5, 6), 0.6);
+  }
   if (R.toe || R.over) {
     farLeg();
     nearLeg();
@@ -1518,7 +1527,7 @@ function kidFB(g, o, R, wear, eyes, back) {
     if (wear.back === 'vleugels') {
       wing(g, cx + 5, sh + 2, 1);
       wing(g, cx - 5, sh + 2, -1);
-      piece(g, WING, E(cx, sh + 4, 7, 9), 0.6);
+      piece(g, WING_, E(cx, sh + 4, 7, 9), 0.6);
     }
     // the back of her head is all hair (her ponytail hangs down the middle)
     piece(g, o.skin2, U(E(cx - r + 2, hy + 6, 7, 9), E(cx + r - 2, hy + 6, 7, 9))); // ears
