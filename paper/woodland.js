@@ -322,7 +322,9 @@ export function woodland(S, trees, [rx, rz], ground, { hedgehog, nook, butterfly
   // scrambles up, the bird crosses to a pine and waits for the coast to clear.
   const [sx, sz] = orchard;
   const refuge = nearest(sx - 1, sz - 2.5);
-  const perch = [sx + 0.19, 1.02, sz + 0.04];
+  // On the round tree's trunk (set-bos.js: at the orchard's [+0.5, -0.2]), its beak to the bark and just in front of it
+  // (Oscar: "the woodpecker in this tree is just .. floating": it sat 0.3 beside the trunk and 0.24 in front of it)
+  const perch = [sx + 0.29, 1.02, sz - 0.14];
   const m = add(bird, 0.59, ...perch);
   m.userData.mobileTarget = true;
   let age = 10,
@@ -365,8 +367,8 @@ export function woodland(S, trees, [rx, rz], ground, { hedgehog, nook, butterfly
     flight = clamp(flight + (rest > 0 ? dt : -dt) / 0.86);
     const lift = jump(flight);
     m.position.set(
-      perch[0] + flight * (refuge.x - 0.32 - perch[0]),
-      perch[1] + flight * (refuge.top * 0.7 - perch[1]) + lift * 1.14 + 0.05 * Math.sin(age * 3),
+      perch[0] + flight * (refuge.x - 0.12 - perch[0]),
+      perch[1] + flight * (refuge.top * 0.45 - perch[1]) + lift * 1.14 + 0.05 * Math.sin(age * 3),
       perch[2] + flight * (refuge.z + 0.14 - perch[2])
     );
     m.rotation.z = -0.5 * jump(age / 0.17) + lift * 0.32 * Math.sin(flight * 32);
