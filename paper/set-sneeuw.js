@@ -211,7 +211,7 @@ export default {
       )
     ];
     deer[1].f.face = -1;
-    const VILLAGE = [0.5, -6.2]; // at the foot of the girls' terrace
+    const VILLAGE = [1, 3.4]; // the square south of the fountain
     const sled = sleigh(S, -13.2, -4.4, santaMan, deer, () => {
       for (let r = 0; r < 6; r += 0.4)
         for (let a = 0; a < 12; a++) {
@@ -225,7 +225,7 @@ export default {
           )
             return [x, z];
         }
-      return [1, 3.4];
+      return VILLAGE;
     });
     const flock = penguins(
       S,
@@ -236,7 +236,8 @@ export default {
         [8.2, -1.6],
         [9.6, -1.8],
         [11.0, -1.4]
-      ]
+      ],
+      santaMan.penguin
     );
     const balls = snowballs(
       S,

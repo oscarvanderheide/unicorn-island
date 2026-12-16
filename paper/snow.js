@@ -1460,14 +1460,25 @@ export function santa(S, x, z) {
     w: 100, h: 100, frames: 1, size: .62, thing: true,
     draw(g) { red(g,50,50,42); }
   });
-  [nose.x,nose.z] = S.at([8.6,-4.8]);
+  const chickHint = bubbleOver(S, 'find-chick', CARDS5.pinguinkuiken, 3, 1.15);
   nose.g.visible = false;
-  let delay = 0, bob = 0;
+  let delay = 0, reveal = null;
+  function penguin(f, chick) {
+    if (S.gear.santaQuest !== 'search' || reveal) return;
+    if (!chick) {
+      chickHint.show(2.6, f);
+      return;
+    }
+    chickHint.hide();
+    reveal = { x: f.x, z: f.z, side: f.face, t: 0 };
+    jingle(S, 3);
+  }
   nose.onTap = () => {
-    if (!nose.g.visible || S.playing()) return;
+    if (!reveal || reveal.t < .6 || S.playing()) return;
     S.walkThen(nose.x, nose.z, () => {
       if (S.gear.santaQuest !== 'search') return;
       S.gear.santaQuest = 'ready';
+      reveal = null;
       nose.g.visible = false;
       S.confetti(nose.x,nose.y+.3,nose.z,['#ff3448','#fff5dc','#ffce46'],18,S.starGeo,2);
       jingle(S, 6);
@@ -1561,7 +1572,8 @@ export function santa(S, x, z) {
   f.act = () => f.setFrame(mode === 'laugh' ? 1 : mode === 'give' ? 2 : mode === 'wave' ? 3 : 0);
   return {
     f,
-    state: () => ({ mode, held, given, opened, laughs, frame: f.frame, away }),
+    penguin,
+    state: () => ({ revealed: !!reveal, mode, held, given, opened, laughs, frame: f.frame, away }),
     holding: () => held,
     /** a snowball hit him: he laughs */
     hit() {
@@ -1581,10 +1593,15 @@ export function santa(S, x, z) {
       hint.step(dt);
       ride.step(dt);
       if (delay > 0 && (delay -= dt) <= 0 && S.gear.santaQuest === 'search') hint.show(3, f);
-      nose.g.visible = S.gear.santaQuest === 'search';
-      if (nose.g.visible) {
-        bob += dt;
-        nose.floatY = nose.y = (S.heightAt(nose.x,nose.z) ?? 0) + .28 + .13*Math.sin(bob*4);
+      chickHint.step(dt);
+      nose.g.visible = !!reveal;
+      if (reveal) {
+        reveal.t += dt;
+        const u = Math.min(1, reveal.t / .6);
+        nose.x = reveal.x + reveal.side * .65 * u;
+        nose.z = reveal.z + .85 * u;
+        const floor = S.heightAt(nose.x, nose.z) ?? 0;
+        nose.floatY = nose.y = floor + .3 * (1-u) + 3.6 * u * (1-u);
       }
       if (mode) {
         t += dt;
@@ -1636,7 +1653,7 @@ export function santa(S, x, z) {
 /* ---------------- penguins ---------------- */
 // `area`: where they wander (the set's measure, [x0, z0, x1, z1]); `pond`: the ice (the world's measure); `door`: the big
 // igloo's doorway (the set's measure), where the mother and her chick go in and out
-export function penguins(S, area, pond, door, slideFrom) {
+export function penguins(S, area, pond, door, slideFrom, onSearch) {
   const { sfx } = S,
     at = p => S.at(p),
     R = rng(951);
@@ -1680,6 +1697,7 @@ export function penguins(S, area, pond, door, slideFrom) {
       p.mode = 'flap';
       p.t = 0;
       p.flaps++;
+      onSearch(f, kind === 'chick');
       f.hopV = 2.4;
       sfx.peep();
       setTimeout(() => sfx.peep(), 140);
@@ -1805,7 +1823,7 @@ export function penguins(S, area, pond, door, slideFrom) {
     fam.t += dt;
     if (fam.phase === 'out') {
       stepOne(mother, dt);
-      if (fam.t > 14 && mother.mode === 'wait') {
+      if (S.gear.santaQuest !== 'search' && fam.t > 14 && mother.mode === 'wait') {
         fam.phase = 'going';
         fam.t = 0;
       }
@@ -1906,7 +1924,7 @@ export function sleigh(S, x, z, theSanta, deer, home) {
   S.solid({ x, z, r: 0.55 });
   S.solid({ x: x + 0.9, z, r: 0.45 });
   S.solid({ x: x - 0.9, z, r: 0.45 });
-  // Light the painted bulbs and the lead deer's nose even in the night shade.
+  // Light the painted bulbs even in the night shade.
   function glow(fig, x, y, radius, color) {
     const dot = new THREE.Mesh(new THREE.CircleGeometry(radius, 12),
       new THREE.MeshStandardMaterial({ color, emissive: color }));
@@ -1916,8 +1934,6 @@ export function sleigh(S, x, z, theSanta, deer, home) {
     return dot;
   }
   const lights = bulbs.map(([x,y,color]) => glow(f, x, y+39, .05, color));
-  const rudolph = glow(deer[deer.length-1].f, 216, 121, .075, '#ff1029');
-  rudolph.visible = false;
   const reins = deer.map(() => {
     const l = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
@@ -1941,7 +1957,7 @@ export function sleigh(S, x, z, theSanta, deer, home) {
     ay = 0;
   const acts = deer.map(d => d.f.act);
   const ALT = 5.6,
-    DUR = 14;
+    DUR = 17, approach = 12, pause = 1.5;
   // the card's own left-right and away from the camera, in the world (every card turns to face the camera)
   const axes = () => {
     const ry = f.g.rotation.y;
@@ -2039,7 +2055,9 @@ export function sleigh(S, x, z, theSanta, deer, home) {
           sfx.whoosh();
           const [lx, lz] = home();
           land = [lx, lz];
-          path = [hx, hz, lx - 1.2, lz - 0.1];
+          const [doorX, doorZ] = S.shared.santaDelivery.target;
+          path = [hx, hz, doorX - .8, doorZ - .5];
+          last = 0;
           deer.forEach((d,i) => {
             d.f.act = () => d.f.setFrame(i === deer.length-1 ? 5 : 4);
           });
@@ -2062,18 +2080,25 @@ export function sleigh(S, x, z, theSanta, deer, home) {
       }
       if (mode === 'fly') {
         k = Math.min(1, t / DUR);
-        const u = ease(k),
-          [px, pz] = along(u);
-        alt =
-          k < 0.22
-            ? ALT * ease(k / 0.22)
-            : k > 0.8
-              ? ALT * (1 - ease((k - 0.8) / 0.2))
-              : ALT + Math.sin(t * 1.3) * 0.25;
-        const gy = k > 0.95 ? (S.heightAt(px, pz) ?? 0) : 0;
-        seat(px, pz, Math.max(gy, alt + gy * (alt < 0.3 ? 1 : 0)), true, t);
-        toy.look = [px + 1.4 * axes().rx, pz + 1.4 * axes().rz];
-        toy.shot.ly = alt * 0.82;
+        // Slow over the terrace, hold the house in view for the drop, then glide to the square.
+        const u = Math.min(1, t / approach);
+        const v = ease(Math.max(0, (t - approach - pause) / (DUR - approach - pause)));
+        const [ax, az] = along(ease(u));
+        const px = ax + (land[0] - 1.2 - ax) * v;
+        const pz = az + (land[1] - .1 - az) * v;
+        const near = ease(Math.max(0, (u - .75) * 4));
+        const ground = S.heightAt(land[0], land[1]) ?? 0;
+        alt = (ALT - near * 1.6) * ease(Math.min(1, t/3)) * (1-v*v) + ground*v*v;
+        seat(px, pz, alt, true, t);
+        // Look half a second ahead to compensate for the camera's smoothing at cruising speed.
+        const [aheadX, aheadZ] = along(ease(Math.min(1, (t + .48) / approach)));
+        toy.look = [px + (aheadX - ax) + 1.7 * axes().rx, pz + (aheadZ - az) + 1.7 * axes().rz];
+        toy.shot.ly = alt * (.82 - .42 * near);
+        toy.shot.yaw = -1.15 + .85 * near;
+        toy.shot.span = 19 - 6 * near;
+        if (t >= approach && t-dt < approach && S.gear.santaQuest === 'ready') {
+          S.shared.santaDelivery.drop(px, alt + .35, pz);
+        }
         if (t - last > 0.18 && alt > 0.5) {
           last = t;
           S.confetti(
@@ -2148,10 +2173,6 @@ export function sleigh(S, x, z, theSanta, deer, home) {
             S.starGeo,
             2.4
           );
-          if (S.gear.santaQuest === 'ready') {
-            S.gear.santaQuest = 'delivered';
-            S.save();
-          }
           S.coins.reward('slee', lx, 2, lz);
         }
       }
@@ -2199,7 +2220,6 @@ export function sleigh(S, x, z, theSanta, deer, home) {
     state: () => ({ mode, flights, k: +k.toFixed(2), alt: +alt.toFixed(2), at: [sx, sz], land }),
     busy: () => !!mode,
     step({ dt }) {
-      rudolph.visible = !!mode && mode !== 'board';
       lights.forEach((dot,i) => {
         dot.material.emissiveIntensity = mode ? 1.7 + .75*Math.sin(t*5+i*2) : .35;
       });
