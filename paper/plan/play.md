@@ -35,6 +35,16 @@ story but jsut in general". Of the proposals, the three picks were built (none t
   planks and steps no longer swallow their feet. Only cards made with `slab()` count: logs or boxes used as a floor do not.
 - Test: `tests/t-paper-characters.mjs` (`ONLY=giant|captain|gummy`). Not heard by ear: the snore, sneeze, foghorn, cannon.
 
+## A tap on a sister: the floss (Oscar, 2026-12-16)
+
+"the girls should not jump when clicked but do (part of) the floss dance (So when we keep on clicking they keep on
+flossing. make sure the movement is correct with arms in front and behind them etc)". A tap on her, or on her sister out
+with her, turns her to us and does one swing to each side and back (pose `floss`, eight drawings, `kids.js`): both arms
+straight and side by side out to one side, her hips and dress to the other; from the front the arm crossing her belly is
+over her dress and the other behind her back, changing over each swing. Taps pile up to three swings ahead, so tapping on
+keeps her going; she always stops at the end of a swing. Walking off ends it. Posed for something else (sitting, on a
+toy) a tap still gives the old hop. Test: `tests/t-paper-floss.mjs` (a sheet of every drawing).
+
 ## Every gift its own answer (Oscar, 2026-12-03)
 
 "yeah that sounds great. there's a lot of things to do here. make sure the objects dont glitch into the characters in a

@@ -30,6 +30,7 @@ import {
   FIGS,
   cutout,
   WALK,
+  FLOSS,
   drawKid,
   kidPoints,
   drawBalloon,
@@ -1831,10 +1832,7 @@ tapTarget(
   () => {
     if (!zus.out || give(zus)) return;
     if (zus.onTap) zus.onTap();
-    else {
-      zus.hopV = 2.6;
-      sfx.hello();
-    }
+    else floss(zus);
   },
   baseTaps,
   baseSpots
@@ -3049,10 +3047,51 @@ function tapFigure(f) {
       d();
       return;
     }
-    girl.hopV = 3.2;
-    sfx.hop();
+    floss(girl);
   } // (holding something: a tap on her puts it down)
   else if (f.onTap) f.onTap();
+}
+
+/* a tap on one of the sisters: a bit of the floss dance (Oscar, 2026-12-16: "the girls should not jump when clicked but do
+   (part of) the floss dance. So when we keep on clicking they keep on flossing"). Each tap is one swing to each side and
+   back (FLOSS drawings, kids.js); taps pile up a few swings ahead, so tapping on keeps her going. She turns to us for it.
+   The steps are in the figures' loop (flossing). Posed for something else (sitting, on a toy) she gives the old hop */
+const FLOSS_T = FLOSS * STEP;
+function floss(f) {
+  if (!f.kid || (f.poseName && f.poseName !== 'floss')) {
+    f.hopV = 2.6;
+    sfx.hop();
+    return;
+  }
+  // (at most three swings ahead, ending where a swing ends, so she never stops with her arms out)
+  const into = f.poseName === 'floss' ? (f.flossClock || 0) % FLOSS_T : 0;
+  f.flossT = Math.min((f.flossT || 0) + FLOSS_T, FLOSS_T * 3 - into);
+}
+/** one figure's floss, each frame: starts, goes on and ends it; walking off ends it at once */
+function flossing(f, dt) {
+  const on = f.flossT > 0 && !f.walking && (!f.poseName || f.poseName === 'floss');
+  if (on && f.poseName !== 'floss') {
+    f.poseName = 'floss';
+    f.flossView = f.view;
+    f.flossClock = 0;
+    f.flossF = -1;
+    if (f.views.front) f.view = 'front';
+  }
+  if (on) {
+    f.flossClock += dt;
+    f.flossT -= dt;
+    // a soft swish at each swing
+    const i = Math.floor(f.flossClock / STEP) % FLOSS;
+    if (i !== f.flossF && i % (FLOSS / 2) === 0 && f.g.visible) sfx.swish(1);
+    f.flossF = i;
+  }
+  if (!on || f.flossT <= 0) {
+    f.flossT = 0;
+    if (f.poseName === 'floss') {
+      f.poseName = null;
+      if (!f.walking && f.flossView) f.view = f.flossView;
+    }
+  }
 }
 
 /* ---------------- what falls out of a tree when it is shaken ----------------
@@ -7059,6 +7098,7 @@ function frame(now) {
       }
     }
     if (f.dive > 0) f.dive = Math.max(0, f.dive - dt);
+    if (f.flossT > 0 || f.poseName === 'floss') flossing(f, dt);
     const cyc = f.cyc;
     if (cyc && f.walking) f.phase = ((f.phase || 0) + wsteps) % WALK;
     if (stepped || (cyc && f.walking && wsteps)) {
@@ -7075,7 +7115,10 @@ function frame(now) {
           if (tick >= (f.blinkAt || 0) + 2) f.blinkAt = tick + 36 + Math.floor(Math.random() * 36);
           f.eyes = f.asleep || (!still && !f.walking && tick >= f.blinkAt) ? 'shut' : 'open';
         }
-        f.setFrame(f.walking ? 1 + ph : 0, f.view);
+        f.setFrame(
+          f.walking ? 1 + ph : f.poseName === 'floss' ? Math.floor(f.flossClock / STEP) % FLOSS : 0,
+          f.view
+        );
         f.sitY =
           f.kid && (f.poseName === 'sit' || f.poseName === 'ride')
             ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H

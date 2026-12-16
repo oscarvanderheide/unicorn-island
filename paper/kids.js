@@ -56,7 +56,13 @@ export const WEAR = {
 };
 /** stand and walk (twelve drawings), sitting, arms out in front to hold something, both arms up.
  *  'hold' and 'up' walk too when f is a walk drawing, so she can carry something along */
-export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride'];
+export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride', 'floss'];
+/** the floss (Oscar: a tap on her and she does the floss dance): FLOSS drawings make one swing to each side and back.
+ *  Both arms straight and side by side swing to one side, the hips to the other; the arm that crosses her belly is in
+ *  front of her, the one out on its own side behind her, and on the next swing they change over */
+export const FLOSS = 8;
+/** where her arms are in floss drawing f: -1 (all the way to the left, as we look at her) to 1 (to the right) */
+export const flossSwing = f => Math.sin((((f % FLOSS) + 0.5) / FLOSS) * TAU);
 
 /* ---------- how she looks (Oscar: a mirror at home "where we can change the hair style, hair color and also gender", so
    friends' children can play themselves; set-huis.js, mirrorui.js). Her skin, her hair's colour and how she wears it, a
@@ -254,6 +260,13 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 13 + A * 0.9, sh - A * 0.7];
       r.handF = [cx + 4 + A * 0.9, sh - A * 0.6];
     }
+    // the floss seen from the side: the swing goes towards us and away, so what shows is one arm in front of her belly
+    // and the other behind her back, changing over
+    if (pose === 'floss') {
+      const a = flossSwing(f);
+      r.handN = [cx + 13 + a * A * 0.6, sh + A * 0.9];
+      r.handF = [cx - 12 - a * A * 0.6, sh + A * 0.9];
+    }
     // thinking hard (bubble.js, a cloud with "..."): her near hand under her chin, the elbow out in front; she looks up
     if (pose === 'think') {
       r.think = true;
@@ -298,6 +311,17 @@ function rig(o, view, pose, f) {
   if (pose === 'up') {
     r.handL = [cx - w0 - 2 - A, sh - A * 0.75];
     r.handR = [cx + w0 + 2 + A, sh - A * 0.75];
+  }
+  // the floss from the front or the back: both arms straight and side by side, swung out to one side; her hips to the
+  // other (`hip`: her feet stay put). `front` is the arm drawn over her dress: from the front the one crossing her
+  // belly, from the back the one out on its own side (the other is behind her back)
+  if (pose === 'floss') {
+    const a = flossSwing(f),
+      t = a * 0.8;
+    r.hip = -a * 9;
+    r.handL = [r.shL[0] + Math.sin(t) * A, sh + Math.cos(t) * A];
+    r.handR = [r.shR[0] + Math.sin(t) * A, sh + Math.cos(t) * A];
+    r.front = (a > 0) === (view !== 'back') ? 'L' : 'R';
   }
   if (pose === 'think') {
     r.think = true;
@@ -1416,18 +1440,22 @@ function kidFB(g, o, R, wear, eyes, back) {
     on = ones(wear),
     ho = on ? tucked(o) : o;
   const boy = o.boy && !on;
-  const arms = col => {
+  // (`only` 'L' or 'R': that one arm, for the floss, where one is in front of her and the other behind)
+  const arms = (col, only) => {
     const near = col === o.skin;
     if (on) col = near ? PINK : PINK2;
-    piece(g, col, C(...R.shL, ...R.handL, 6.5, 8));
+    const sc = boy && (near && !back ? shirtCol(o, wear) : dress2(o, wear));
+    if (only !== 'R') {
+      piece(g, col, C(...R.shL, ...R.handL, 6.5, 8));
+      if (boy) sleeve(g, sc, R.shL, R.handL);
+    }
     // (thinking, her right hand is under her chin: drawn after her face)
-    if (!R.think || back) piece(g, col, C(...R.shR, ...R.handR, 6.5, 8));
-    if (boy) {
-      const sc = near && !back ? shirtCol(o, wear) : dress2(o, wear);
-      sleeve(g, sc, R.shL, R.handL);
-      if (!R.think || back) sleeve(g, sc, R.shR, R.handR);
+    if (only !== 'L' && (!R.think || back)) {
+      piece(g, col, C(...R.shR, ...R.handR, 6.5, 8));
+      if (boy) sleeve(g, sc, R.shR, R.handR);
     }
   };
+  const hip = R.hip || 0;
   if (!back && wear.back === 'vleugels') {
     wing(g, cx + 12, sh + 2, 1);
     wing(g, cx - 12, sh + 2, -1);
@@ -1436,7 +1464,7 @@ function kidFB(g, o, R, wear, eyes, back) {
   if (!back) hairFrontBehind(g, ho, R);
   // legs: the one that steps lifts its foot a little
   for (const [sx, l] of R.legs) {
-    piece(g, on ? (back ? PINK2 : PINK) : back ? o.skin2 : o.skin, C(cx + sx, thigh, cx + sx, o.foot - 2 - l, legR));
+    piece(g, on ? (back ? PINK2 : PINK) : back ? o.skin2 : o.skin, C(cx + sx + hip, thigh, cx + sx, o.foot - 2 - l, legR));
     piece(
       g,
       back ? o.shoe2 : o.shoe,
@@ -1446,11 +1474,19 @@ function kidFB(g, o, R, wear, eyes, back) {
           ? E(cx + sx, o.foot + 3 - l, 11.5, 10.5)
           : E(cx + sx, o.foot + 4 - l, 10.5, 8)
     );
-    if (boy) shortLeg(g, [cx + sx, thigh - 4], [cx + sx, o.foot - 2 - l], back);
+    if (boy) shortLeg(g, [cx + sx + hip, thigh - 4], [cx + sx, o.foot - 2 - l], back);
   }
   // arms at her sides, swinging forwards and back (seen as a little longer and shorter)
-  if (!R.armsFront) arms(o.skin2);
+  if (R.front) arms(o.skin2, R.front === 'L' ? 'R' : 'L');
+  else if (!R.armsFront) arms(o.skin2);
+  // (flossing, her dress leans with her hips: nothing at the neck, all of `hip` at the hem)
+  if (hip) {
+    g.save();
+    const k = hip / (thigh - o.neck);
+    g.transform(1, 0, k, 1, -k * o.neck, 0);
+  }
   dress(g, o, cx, wear);
+  if (hip) g.restore();
   if (!back) {
     if (!boy) collar(g, o, cx);
   } else if (!boy)
@@ -1465,6 +1501,7 @@ function kidFB(g, o, R, wear, eyes, back) {
     rabbit(g, h[0] + (back ? -1 : 1), h[1] + 3);
   }
   if (R.armsFront) arms(o.skin);
+  if (R.front) arms(back ? o.skin2 : o.skin, R.front);
   if (back) {
     if (wear.back === 'vleugels') {
       wing(g, cx + 5, sh + 2, 1);
