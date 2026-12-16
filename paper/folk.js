@@ -277,6 +277,8 @@ export function grandma(S, x, z, bench) {
     f = make(S, 'oma', PEOPLE.oma, x + 0.3, z + 0.22, 0);
   f.lift = 0.13;
   f.face = -1;
+  // her card stays square to the bench: turned after the camera, its far end (the knitting) went back into the seat (Oscar: "the wool scarf is partly inside the bench")
+  f.turns = 0;
   let wave = 0,
     sat = false,
     waves = 0; // (z + .22: in front of the seat's front slat, which reaches .19; on the edge of the bench, her feet and the scarf hanging in front)

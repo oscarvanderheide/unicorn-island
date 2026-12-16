@@ -7140,7 +7140,8 @@ function frame(now) {
     f.g.position.set(f.x, f.y + (f.lift || 0) + dustY(f, dt), f.z);
     f.drawnAt = [f.x, f.z];
     f.g.rotation.z = f.lean || 0; // a toy lifts her and leans her, smoothly, about the point she sits or stands on
-    f.g.rotation.y = f.flat ? 0 : Math.atan2(camera.position.x - f.x, camera.position.z - f.z) * 0.85; // (a figure lying flat on the ground, the giant, does not turn after the camera: it would swing round)
+    // (`f.turns`: how far a card turns after the camera, 0.85 unless set; grandma on her bench keeps 0, else her knitting swings back into the seat)
+    f.g.rotation.y = f.flat ? 0 : Math.atan2(camera.position.x - f.x, camera.position.z - f.z) * (f.turns ?? 0.85); // (a figure lying flat on the ground, the giant, does not turn after the camera: it would swing round)
   }
   stepBalloon(dt);
   // drawings made ahead, a few per frame: at least one, then more while the frame has time to spare
