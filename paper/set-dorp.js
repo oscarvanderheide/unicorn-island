@@ -5,6 +5,7 @@
 // every path, square and patch is cut by hand, never a row of tiles. The numbers are copied, never imported
 // (the site takes only paper/ from this branch). Trees, sea and shadows are the real thing, at the real count: they are
 // what the phone pays for.
+import { CARDS5 } from './cards5.js';
 import { THREE, rng, paper, slab, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge } from './kit.js';
 import { cobbledRound, ground, spline } from './paths.js';
 import { mockTrail } from './trailmock.js';
@@ -446,6 +447,37 @@ export default {
 
     /* ---------------- her house, on the terrace ---------------- */
     const HOUSE = cottage(S, 0.3 * K, H_HIGH, -5.5 * K, 'voordeur'); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
+    const parcel = S.figure('kerstpak-cadeau', { ...CARDS5.cadeau, size: .95 });
+    [parcel.x, parcel.z] = S.at([HOUSE.x + 1.15, HOUSE.z + HOUSE.d/2 + 1.9]);
+    parcel.g.visible = false;
+    let fall = 0;
+    parcel.onTap = () => {
+      if (!parcel.g.visible || fall || S.playing()) return;
+      S.walkThen(parcel.x, parcel.z, () => {
+        if (S.gear.santaQuest !== 'delivered') return;
+        S.gear.santaQuest = 'opened';
+        parcel.g.visible = false;
+        S.closet.buy('kerstpak');
+        S.sfx.chime();
+        S.save();
+      }, 1.4);
+    };
+    function delivery(dt) {
+      if (S.gear.santaQuest !== 'delivered') return;
+      if (!parcel.g.visible) {
+        parcel.g.visible = true;
+        fall = 1;
+      }
+      const floor = S.heightAt(parcel.x, parcel.z) ?? H_HIGH;
+      if (fall) {
+        fall = Math.max(0, fall-dt);
+        if (!fall) {
+          S.sfx.chime();
+          S.confetti(parcel.x, floor+.4, parcel.z, ['#ffcc42','#ff4058','#fff'], 14, S.starGeo, 2);
+        }
+      }
+      parcel.floatY = parcel.y = floor + 4*(1-(1-fall)**2);
+    }
     // a flower garden on both sides of the house (Oscar's idea, 2026-11-26): two beds of paper flowers
     const bunch = bouquet(S); // the flowers she has picked, from the beds or from the grass
     // both beds' paper flowers are one field of cards (one draw)
@@ -817,6 +849,7 @@ export default {
         pondLook.step(e.time);
         secret.step(e);
         HOUSE.step(e);
+        delivery(e.dt);
         theHut.step(e);
         theSwing.step(e);
         theSeesaw.step(e);

@@ -99,14 +99,14 @@ export function openShop(o) {
       me.className = 'hup';
     }
   };
-  const bandages = o.owns('verband');
-  if (bandages) {
+  const rewards = ['verband', 'kerstpak'].filter(id => o.owns(id));
+  if (rewards.length) {
     veil.dataset.cols = 7;
     grid.style.gridTemplateColumns = 'repeat(7,clamp(54px,9vw,86px))';
   }
   const cards = [...SHELF]
     .sort((a, b) => o.prices[a] - o.prices[b])
-    .concat(bandages ? ['verband'] : [])
+    .concat(rewards)
     .map(id => {
       // (the cheapest first)
       const b = document.createElement('button');

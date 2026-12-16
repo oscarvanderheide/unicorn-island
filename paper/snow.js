@@ -16,7 +16,9 @@
 //   the ice        on the frozen pond she keeps gliding a little after she stops, arms out
 //   snowflakes     a few slow paper flakes falling round her
 import { THREE, rng, paper, card, circlePts, slab, inPoly, whiteEdge } from './kit.js';
-import { CARDS5 } from './cards5.js';
+import { bubbleOver } from './bubble.js';
+import { E, piece, ink } from './cut.js';
+import { CARDS5, bulbs } from './cards5.js';
 import { standCard } from './cardfield.js';
 import {
   firTree,
@@ -1431,6 +1433,48 @@ export function santa(S, x, z) {
   f.z = wz;
   f.face = 1;
   S.solid({ x, z, r: 0.5 });
+  const red = (g, x, y, r) => {
+    piece(g, '#f52340', E(x,y,r,r));
+    ink(g, '#fffaf1', E(x-r*.32,y-r*.35,r*.28,r*.28));
+  };
+  const clue = bubbleOver(S, 'missing-nose', {
+    w: 340, h: 264, frames: 1,
+    draw(g) {
+      CARDS5.rendier.draw(g, 0);
+      for (let i=0; i<12; i++) {
+        const a = i*Math.PI/6;
+        ink(g, '#dc2946', E(222+21*Math.cos(a),132+21*Math.sin(a),3,3));
+      }
+      red(g, 294, 130, 32);
+    }
+  }, 0, 1.65);
+  const hint = bubbleOver(S, 'penguin-nose', {
+    ...CARDS5.pinguin,
+    draw(g) {
+      CARDS5.pinguin.draw(g, 0);
+      red(g, 150, 155, 25);
+    }
+  }, 0, 1.45);
+  const ride = bubbleOver(S, 'ride-home', CARDS5.slee, 1, 1.35);
+  const nose = S.figure('rode-neus', {
+    w: 100, h: 100, frames: 1, size: .62, thing: true,
+    draw(g) { red(g,50,50,42); }
+  });
+  [nose.x,nose.z] = S.at([8.6,-4.8]);
+  nose.g.visible = false;
+  let delay = 0, bob = 0;
+  nose.onTap = () => {
+    if (!nose.g.visible || S.playing()) return;
+    S.walkThen(nose.x, nose.z, () => {
+      if (S.gear.santaQuest !== 'search') return;
+      S.gear.santaQuest = 'ready';
+      nose.g.visible = false;
+      S.confetti(nose.x,nose.y+.3,nose.z,['#ff3448','#fff5dc','#ffce46'],18,S.starGeo,2);
+      jingle(S, 6);
+      ride.show(3, girl);
+      S.save();
+    }, 1.3);
+  };
   const box = S.figure('cadeau', CARDS5.cadeau),
     toy = S.figure('verrassing', CARDS5.verrassing);
   box.g.visible = toy.g.visible = false;
@@ -1504,6 +1548,12 @@ export function santa(S, x, z) {
         laughs++;
         hoho(S);
         jingle(S, 5);
+        if (!S.gear.santaQuest || S.gear.santaQuest === 'search') {
+          S.gear.santaQuest = 'search';
+          clue.show(2.6, f);
+          delay = 2.65;
+          S.save();
+        } else if (S.gear.santaQuest === 'ready') ride.show(3, f);
       },
       1.0
     );
@@ -1527,10 +1577,19 @@ export function santa(S, x, z) {
       f.g.visible = !on;
     },
     step({ dt }) {
+      clue.step(dt);
+      hint.step(dt);
+      ride.step(dt);
+      if (delay > 0 && (delay -= dt) <= 0 && S.gear.santaQuest === 'search') hint.show(3, f);
+      nose.g.visible = S.gear.santaQuest === 'search';
+      if (nose.g.visible) {
+        bob += dt;
+        nose.floatY = nose.y = (S.heightAt(nose.x,nose.z) ?? 0) + .28 + .13*Math.sin(bob*4);
+      }
       if (mode) {
         t += dt;
         if (mode === 'laugh' && t > 1.3) {
-          if (!held && Math.hypot(girl.x - wx, girl.z - wz) < 2.2 && !open) {
+          if (S.gear.santaQuest !== 'search' && S.gear.santaQuest !== 'ready' && !held && Math.hypot(girl.x - wx, girl.z - wz) < 2.2 && !open) {
             mode = 'give';
             t = 0;
             sfx.peep();
@@ -1847,6 +1906,18 @@ export function sleigh(S, x, z, theSanta, deer, home) {
   S.solid({ x, z, r: 0.55 });
   S.solid({ x: x + 0.9, z, r: 0.45 });
   S.solid({ x: x - 0.9, z, r: 0.45 });
+  // Light the painted bulbs and the lead deer's nose even in the night shade.
+  function glow(fig, x, y, radius, color) {
+    const dot = new THREE.Mesh(new THREE.CircleGeometry(radius, 12),
+      new THREE.MeshStandardMaterial({ color, emissive: color }));
+    dot.position.set((x - fig.w/2)*fig.H/fig.h, (fig.h-y)*fig.H/fig.h, .025);
+    dot.raycast = () => {};
+    fig.mesh.add(dot);
+    return dot;
+  }
+  const lights = bulbs.map(([x,y,color]) => glow(f, x, y+39, .05, color));
+  const rudolph = glow(deer[deer.length-1].f, 216, 121, .075, '#ff1029');
+  rudolph.visible = false;
   const reins = deer.map(() => {
     const l = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
@@ -1969,8 +2040,8 @@ export function sleigh(S, x, z, theSanta, deer, home) {
           const [lx, lz] = home();
           land = [lx, lz];
           path = [hx, hz, lx - 1.2, lz - 0.1];
-          deer.forEach(d => {
-            d.f.act = () => d.f.setFrame(4);
+          deer.forEach((d,i) => {
+            d.f.act = () => d.f.setFrame(i === deer.length-1 ? 5 : 4);
           });
           toy.shot = {
             span: 19,
@@ -2077,6 +2148,10 @@ export function sleigh(S, x, z, theSanta, deer, home) {
             S.starGeo,
             2.4
           );
+          if (S.gear.santaQuest === 'ready') {
+            S.gear.santaQuest = 'delivered';
+            S.save();
+          }
           S.coins.reward('slee', lx, 2, lz);
         }
       }
@@ -2089,6 +2164,7 @@ export function sleigh(S, x, z, theSanta, deer, home) {
       hz + 0.9,
       () => {
         if (S.playing() || mode) return;
+        S.night();
         mode = 'board';
         t = 0;
         toy.rate = 0.8;
@@ -2113,13 +2189,20 @@ export function sleigh(S, x, z, theSanta, deer, home) {
       1.4
     );
   };
-  f.onTap = go;
+  f.onTap = () => {
+    if (!S.gear.santaQuest || S.gear.santaQuest === 'search') return theSanta.f.onTap();
+    go();
+  };
   return {
     f,
     toy,
     state: () => ({ mode, flights, k: +k.toFixed(2), alt: +alt.toFixed(2), at: [sx, sz], land }),
     busy: () => !!mode,
     step({ dt }) {
+      rudolph.visible = !!mode && mode !== 'board';
+      lights.forEach((dot,i) => {
+        dot.material.emissiveIntensity = mode ? 1.7 + .75*Math.sin(t*5+i*2) : .35;
+      });
       if (mode !== 'away') return;
       t += dt;
       // back home: Santa waves, then up and away north; far off, home again as if it never left

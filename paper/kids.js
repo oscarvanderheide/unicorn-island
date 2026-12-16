@@ -51,7 +51,7 @@ export const WEAR = {
   head: ['strik', 'krans', 'hoed', 'kroon'],
   neck: ['ketting'],
   hand: ['knuffel', 'ballon'],
-  dress: ['jurkgeel', 'jurkblauw', 'jurkregenboog', 'onesie', 'verband'],
+  dress: ['jurkgeel', 'jurkblauw', 'jurkregenboog', 'onesie', 'verband', 'kerstpak'],
   back: ['vleugels']
 };
 /** stand and walk (twelve drawings), sitting, arms out in front to hold something, both arms up.
@@ -112,7 +112,7 @@ function dollOf(who, look = LOOKS[who] || {}) {
   return o;
 }
 
-const DRESS = { jurkgeel: ['#F7D04A', '#DDA92A'], jurkblauw: ['#7CC4EE', '#4E9CD4'] };
+const DRESS = { kerstpak: ['#D63343', '#FFF9ED'], jurkgeel: ['#F7D04A', '#DDA92A'], jurkblauw: ['#7CC4EE', '#4E9CD4'] };
 const RAINBOW = ['#F2879B', '#F7A968', '#F7D76A', '#9ED9A0', '#7CC4EE', '#BBA6EA'];
 const RED = '#E8505B',
   RED2 = '#C23A48',
@@ -389,6 +389,12 @@ function dress(g, o, cx, wear) {
     [cx - w0 - 3, o.neck + 10]
   ]);
   piece(g, rainbow ? RAINBOW[0] : d ? d[0] : o.dress, body);
+  if (wear.dress === 'kerstpak') {
+    const y = o.hem - 15;
+    piece(g, '#FFF9ED', C(cx,o.neck,cx,y,4));
+    piece(g, '#483039', C(cx-22,y,cx+22,y,5));
+    piece(g, '#FFC64A', C(cx-4,y,cx+4,y,6));
+  }
   if (rainbow) {
     if (g.colour) {
       g.save();
@@ -637,6 +643,12 @@ function wing(g, x, y, d, k = 1) {
 /** what she has on her head: a big red bow with dots, a wreath of flowers, a red sun hat, a crown.
  *  (hx, hy) is the middle of her head, r its size, `side` when seen from the side */
 function headwear(g, kind, hx, hy, r, side) {
+  if (kind === 'kerstmuts') {
+    const y = hy - r * .68;
+    piece(g, '#D63343', S([[hx-r,y],[hx-r*.75,y-22],[hx-6,y-35],[hx+20,y-29],[hx+r+5,y-3],[hx+r,y+3]]));
+    piece(g, '#FFF9ED', C(hx-r,y,hx+r,y,8));
+    piece(g, '#FFF9ED', E(hx+r+5,y+5,10,10));
+  }
   if (kind === 'strik') {
     const by = hy - r - 4;
     piece(g, RED, U(E(hx - 14, by - 2, 15, 10, 0.4), E(hx + 14, by - 2, 15, 10, -0.4)), 0.8);
@@ -719,7 +731,7 @@ function headwear(g, kind, hx, hy, r, side) {
 
 /** a thing to wear on its own, for the shop's rack: drawn in the middle of a 120 x 120 canvas */
 export function drawWearIcon(g, id) {
-  if (id === 'verband') {
+  if (id === 'verband' || id === 'kerstpak') {
     g.save();
     g.translate(5, -17);
     g.scale(0.55, 0.55);
@@ -1778,6 +1790,7 @@ function scanPatient(g, o, wear, eyes, fitted) {
 
 /** draw a sister: who 'anna' | 'fenna'; f is the walk drawing (1..WALK) when pose is 'walk' */
 export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = NONE, eyes = 'open', look } = {}) {
+  if (wear?.dress === 'kerstpak') wear = { ...wear, head: 'kerstmuts' };
   if (pose === 'mri' || pose === 'mriCoil')
     return scanPatient(g, dollOf(who, look), wear || NONE, eyes, pose === 'mriCoil');
   const bm = /^bed([LR])([0-2])?$/.exec(pose || ''),

@@ -249,6 +249,10 @@ function drawKerstman(g, f) {
 /* ---------------- the sleigh ---------------- */
 // a red sleigh with gold scrolls, its runners curling up at the front. 0 stands with presents peeking out; 1 Santa sits in
 // front with the reins; 2 Santa in it waves (they have landed)
+export const bulbs = Array.from({ length: 15 }, (_, i) => [
+  51 + 21*i, 94 + 21*Math.abs(Math.sin(i*Math.PI/7)),
+  ['#ff4875','#54ffbf','#ffdb44','#75caff','#ef89ff'][i%5]
+]);
 function drawSlee(g, f) {
   const red = '#D9534F',
     red2 = '#B9443F',
@@ -375,6 +379,12 @@ function drawSlee(g, f) {
     line(g, gold, 3.4, arc(x + r * 0.35, y + r * 0.2, r * 0.45, 1.7 * PI, 2.9 * PI, 6));
   }
   ink(g, gold, star(166, 130, 7));
+  line(g, '#225850', 3, bulbs);
+  bulbs.forEach(([x,y,color]) => {
+    ink(g, color + '55', E(x,y+5,13,13));
+    piece(g, color, E(x,y+5,7,8), 0.4);
+    ink(g, WHITE, E(x-2,y+3,3,3));
+  });
 }
 
 /* ---------------- the reindeer ---------------- */
@@ -393,7 +403,7 @@ function drawRendier(g, f) {
   const k = DEER,
     sw = f === 1 ? 1 : f === 2 ? -1 : 0,
     hop = f === 3,
-    fly = f === 4;
+    fly = f === 4 || f === 5;
   g.save();
   if (hop) {
     g.translate(70, 214);
@@ -489,7 +499,11 @@ function drawRendier(g, f) {
   ink(g, '#D9A68A', E(166, 80, 9, 3, -0.45));
   piece(g, k.c, U(E(186, 90, 23, 21), E(206, 102, 16, 13, 0.3)));
   ink(g, k.bel, E(208, 106, 10, 7, 0.3));
-  piece(g, k.nose, E(220, 100, 6.5, 5.5), 0.4);
+  if (f === 5) {
+    ink(g, '#ff445566', E(220,100,21,21));
+    piece(g, '#fa233d', E(220,100,12,12));
+    ink(g, WHITE, E(216,96,4,4));
+  } else piece(g, k.nose, E(220, 100, 6.5, 5.5), 0.4);
   ant([178, 72], -1, k.ant);
   if (hop || fly) line(g, DARK, 2.4, arc(192, 88, 5, 1.2 * PI, 1.8 * PI));
   else eye(g, 192, 86, 5.2);
@@ -978,9 +992,9 @@ export const CARDS5 = {
     w: 244,
     h: 264,
     draw: moved(drawRendier, 2, 32),
-    frames: 5,
+    frames: 6,
     size: 1.6,
-    does: ['stand', 'walk', 'walk', 'hop', 'fly']
+    does: ['stand', 'walk', 'walk', 'hop', 'fly', 'Rudolph']
   },
   pinguin: {
     w: 190,
