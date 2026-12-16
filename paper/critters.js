@@ -196,7 +196,8 @@ export function hedgehog(S, x, z) {
   const { girl, sfx } = S,
     f = make(S, 'egel', x, z),
     g = guest(S, f, 3.4);
-  let dive = null, hidden = false;
+  let dive = null,
+    hidden = false;
   f.relocate = () => {
     dive = null;
     hidden = false;
@@ -218,7 +219,14 @@ export function hedgehog(S, x, z) {
   f.act = tick => {
     const shy = near(f, girl, 1.5) && calm <= 0 && !busy;
     f.setFrame(dive || hidden || roll > 0 || shy ? 3 : f.walking ? 1 + (Math.floor(tick / 2) % 2) : 0);
-    f.tilt = dive || roll > 0 ? tick * 0.9 : 0;
+    const spin = !!(dive || roll > 0);
+    f.tilt = spin ? tick * 0.9 : 0;
+    // rolling, its card turns about the ball's middle (drawn at 62, 51 of 136 x 90), not about its foot: about its foot half of every turn went under the ground
+    const ox = spin ? (62 / f.w - 0.5) * f.W : 0,
+      oy = spin ? (1 - 51 / f.h) * f.H : 0;
+    f.mesh.position.set(-ox * f.face, -oy, 0);
+    f.pose.position.x = ox * f.face;
+    f.sink = -oy;
   };
   return {
     f,
@@ -249,7 +257,9 @@ export function hedgehog(S, x, z) {
         return;
       }
       if (dive) {
-        const dx = dive.x - f.x, dz = dive.z - f.z, d = Math.hypot(dx, dz);
+        const dx = dive.x - f.x,
+          dz = dive.z - f.z,
+          d = Math.hypot(dx, dz);
         dive.left -= dt;
         if (d < 0.08) {
           hidden = true;
@@ -257,7 +267,7 @@ export function hedgehog(S, x, z) {
           dive = null;
         } else if (dive.left <= 0) dive = null;
         else {
-          const k = Math.min(1, 3.6 * dt / d);
+          const k = Math.min(1, (3.6 * dt) / d);
           S.move(f, dx * k, dz * k);
         }
         return;
@@ -578,7 +588,8 @@ export function deer(S, spots) {
     return false;
   };
   // A dropped apple can interrupt grazing, even if the player walks away.
-  let apple = null, sniff = 0;
+  let apple = null,
+    sniff = 0;
   f.relocate = () => {
     apple = null;
     mode = 'graze';
@@ -602,7 +613,7 @@ export function deer(S, spots) {
       if (apple && (apple.gone || apple.mode !== 'lie' || !near(f, apple, 5))) apple = null;
       if (!apple && sniff <= 0 && !S.playing()) {
         sniff = 0.6;
-        apple = S.food.lying().find(o => o.kind === 'appel' && o.age > 1 && near(f, o, 4) && S.land(o.x,o.z));
+        apple = S.food.lying().find(o => o.kind === 'appel' && o.age > 1 && near(f, o, 4) && S.land(o.x, o.z));
       }
       if (apple && !S.playing()) {
         f.face = apple.x > f.x ? 1 : -1;
@@ -615,9 +626,12 @@ export function deer(S, spots) {
           f.walking = false;
           mode = 'graze';
         } else {
-          const k = dt * 1.9 / Math.hypot(apple.x - f.x, apple.z - f.z);
+          const k = (dt * 1.9) / Math.hypot(apple.x - f.x, apple.z - f.z);
           f.walking = S.move(f, (apple.x - f.x) * k, (apple.z - f.z) * k);
-          if (!f.walking) { apple = null; sniff = 2; }
+          if (!f.walking) {
+            apple = null;
+            sniff = 2;
+          }
         }
         return;
       }
