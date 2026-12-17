@@ -118,7 +118,7 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
   // and home again. So the children have seen her fly before the baby ever wants to
   const flyer = S.figure('pompoen-heks', STORY.heks);
   flyer.g.visible = false;
-  flyer.act = () => flyer.setFrame(3);
+  flyer.act = () => flyer.setFrame(14); // (astride her broom: story.js frame 14)
   const broom = broomFor(S, flyer, 'pompoen-bezem');
   let flyby = -1;
   const flyBy = () => {

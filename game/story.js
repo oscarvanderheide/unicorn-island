@@ -150,6 +150,32 @@ function arm(g, col, skin, s, e, h, r = 10, hr = 9.5) {
 // 2 asks: one hand held out open, palm up (STORY.heks.hand is the middle of the palm), head tilted, eyebrows raised, the spoon at rest by her side,
 // 3 delighted: both arms up, the spoon in the air, eyes shut in a laugh
 const HX = 106;
+/** where the broom's stick crosses her middle in her riding frame (14), down from the top of her card */
+export const BROOM_Y = 300;
+// her legs astride the broom: hip, knee, foot and where the shoe is
+const RIDE_FAR = [
+    [HX - 6, 270],
+    [HX + 32, 292],
+    [HX + 24, 320],
+    [HX + 32, 326]
+  ],
+  RIDE_NEAR = [
+    [HX + 16, 270],
+    [HX + 64, 290],
+    [HX + 58, 318],
+    [HX + 66, 324]
+  ];
+/** one leg astride: the thigh only (`thigh`), or the shin and the shoe only (no hip), or all of it */
+function rideLeg(g, col, band, [hip, knee, foot, shoeAt], shoeCol, thigh = false, shin = false) {
+  const l = thigh ? C(...hip, ...knee, 10, 9.5) : shin ? C(...knee, ...foot, 9.5, 9) : U(C(...hip, ...knee, 10, 9.5), C(...knee, ...foot, 9.5, 9));
+  piece(g, col, l);
+  stripes(g, l, band, 10, 5, false, 8);
+  if (shoeCol) piece(g, shoeCol, E(...shoeAt, 16, 8, 0.25));
+}
+/** her near shin and shoe while she rides, on a card of its own the size of hers, in front of her broom */
+function drawHeksShin(g) {
+  rideLeg(g, '#F4ECDC', '#E0625C', RIDE_NEAR, '#7A5A3E', false, true);
+}
 /** the spoon in each frame, from the top of its handle to the middle of its bowl */
 const SPOON = [
   [
@@ -172,10 +198,11 @@ const SPOON = [
 const PALM = [HX + 100, 212];
 function drawHeks(g, f) {
   const oops = f === 12,
-    chin = f === 13; // (12: a gasp, her hand over her mouth; 13: thinking hard, her hand under her chin, looking up, her mouth a small "hmm". Both with her hat on)
+    chin = f === 13, // (12: a gasp, her hand over her mouth; 13: thinking hard, her hand under her chin, looking up, her mouth a small "hmm". Both with her hat on)
+    ride = f === 14; // (14: astride her broom, arms up as when glad: her far leg behind the stick, the stick, her near leg in front of it. Oscar, 2026-12-17)
   const tiny = f >= 4 && f < 8,
     bare = f >= 8 && f < 12;
-  f = oops || chin ? 2 : f % 4; // (frames 4 to 7: the same four with her hat shrunk to a thimble by her own shrinking potion; 8 to 11: her hat off, on the ground)
+  f = ride ? 3 : oops || chin ? 2 : f % 4; // (frames 4 to 7: the same four with her hat shrunk to a thimble by her own shrinking potion; 8 to 11: her hat off, on the ground)
   const cx = HX,
     [sk, sk2] = SKIN.rose,
     moss = '#8BA862',
@@ -211,10 +238,20 @@ function drawHeks(g, f) {
     piece(g, col, sh);
     stripes(g, sh, band, 10, 5, false, 8);
   };
-  stocking(sock2, red2, cx - 14, 309);
-  piece(g, shoe2, E(cx - 8, 318, 17, 8.5));
-  stocking(sock, red, cx + 12, 310);
-  piece(g, shoe, E(cx + 18, 319, 17, 8.5));
+  if (ride) {
+    // astride, sitting: both thighs go forward from under her skirt, the knees bend and the shins hang down (Oscar,
+    // 2026-12-17: "the legs ... should be bended slightly otherwise it doesnt look like she sits on the broom"). Here only
+    // her far leg and her near thigh: the broom is one whole card in front of these (witchfly.js), and her near shin and
+    // shoe are a little card of their own in front of the broom (heksBeen), so the stick goes between her legs as one stick
+    // ("why does it look like two separate sticks": it was half in her drawing, half in the broom's)
+    rideLeg(g, sock2, red2, RIDE_FAR, shoe2);
+    rideLeg(g, sock, red, RIDE_NEAR, null, true);
+  } else {
+    stocking(sock2, red2, cx - 14, 309);
+    piece(g, shoe2, E(cx - 8, 318, 17, 8.5));
+    stocking(sock, red, cx + 12, 310);
+    piece(g, shoe, E(cx + 18, 319, 17, 8.5));
+  }
   // stirring, the spoon is out at her right and her far hand holds the top of it
   if (f < 2) spoon();
   const S2 = at([cx + 24, 198]);
@@ -405,7 +442,7 @@ function drawHeks(g, f) {
 
 /* ---------- her broom ---------- */
 // a long crooked stick with a fat bundle of straw tied on with a red band; she flies astride it, the straw behind her.
-// Drawn for flying to the right (the world flips it); the stick crosses her at the hips
+// Drawn for flying to the right (the world flips it); the stick crosses her at the hips.
 function drawBezem(g) {
   const wood = '#C79A66',
     wood2 = '#A9825A',
@@ -647,11 +684,12 @@ function drawHoed(g) {
 }
 export const STORY = {
   hoed: { w: 140, h: 112, draw: drawHoed, frames: 1, size: 0.5, thing: true, does: ['her hat'] },
+  heksBeen: { w: 260, h: 340, draw: drawHeksShin, frames: 1, size: 1.7, thing: true, does: ['her near shin, riding'] },
   heks: {
     w: 260,
     h: 340,
     draw: drawHeks,
-    frames: 14,
+    frames: 15,
     size: 1.7,
     does: [
       'stir',
@@ -667,7 +705,8 @@ export const STORY = {
       'ask, no hat',
       'glad, no hat',
       'oops',
-      'chin'
+      'chin',
+      'ride'
     ],
     feet: [HX + 5, 327],
     spoon: [SPOON[0][1], SPOON[1][1]],

@@ -5,7 +5,7 @@
 //     fly       she rides it along a smooth curve through `points` ([x, y, z] in the world, the first where she starts), in
 //               `secs` seconds, astride with her arms up, rocking a little; `done` when she is there
 //     lean      the broom stands leaning on its bristles at (x, z), as by a door, while she is on foot
-import { STORY } from './story.js';
+import { STORY, BROOM_Y } from './story.js';
 
 /** a point on a smooth curve through pts (Catmull-Rom), u from 0 to 1 */
 export function along(pts, u) {
@@ -40,11 +40,22 @@ export function broomFor(S, f, name = 'heks-bezem') {
   b.act = () => {
     b.setFrame(0);
     b.tilt = tilt;
-  }; // (the stage clears a card's tilt every step: set again here)
-  // where the stick crosses her, above her feet: at her hips, behind her dress, so it sticks out on both sides of her skirt
-  // and her legs hang down below it, one on each side (Oscar, 2026-12-17: "the broom is also not between her legs"; at 0.3 it
-  // ran across her stockings in front of her, as if she stood on it)
-  const HIP = 0.38;
+  };
+  // her near shin and shoe while she rides: a card of their own, the size of hers, in front of the broom (story.js)
+  const shin = f.spec === STORY.heks ? S.figure(name + '-been', STORY.heksBeen) : null;
+  if (shin) {
+    shin.thing = true;
+    shin.with = f;
+    shin.g.visible = false;
+    if (shin.mesh) shin.mesh.castShadow = false;
+  } // (the stage clears a card's tilt every step: set again here)
+  // where the broom's card sits: its stick on the stick drawn in her riding frame (story.js, frame 14: her far leg behind
+  // it, her near leg over it; Oscar, 2026-12-17: "it should be between her legs, so one leg in front of it, one leg
+  // behind"). Both cards are 0.005 a unit; the broom's stick is 32.5 down its 72 at the point over her middle, so its card's
+  // foot is that far below the line her card puts it on. The broom's card is just behind hers: outside her drawing it
+  // carries the straw and the tip on, the same line
+  const U = f.H / f.spec.h,
+    HIP = (f.spec.h - BROOM_Y) * U - (STORY.bezem.h - 32.5) * U;
   return {
     fig: b,
     flying: () => !!ride,
@@ -58,10 +69,12 @@ export function broomFor(S, f, name = 'heks-bezem') {
       settle = b.g.visible ? { x: b.x, y: b.y, z: b.z, tilt, t: 0 } : null;
       leanAt = [x, z];
       ride = null;
+      if (shin) shin.g.visible = false;
       b.g.visible = true;
     },
     hide() {
       ride = null;
+      if (shin) shin.g.visible = false;
       leanAt = null;
       settle = null;
       b.g.visible = false;
@@ -81,14 +94,27 @@ export function broomFor(S, f, name = 'heks-bezem') {
         f.floatY = f.y = y + rock;
         f.walking = false;
         b.face = f.face;
-        b.x = x - f.face * 0.12;
-        // (behind her: her skirt covers the stick between her legs)
-        b.z = z - 0.05;
-        b.floatY = b.y = y + rock + HIP - b.H * 0.5;
-        tilt = Math.sin(ride.t * 3.5) * 0.05;
+        // (0.12 towards the straw, a hair behind her, both measured in her card as it turns after the camera (paper.js turns
+        // every card about its own foot by 0.85 of the angle to the camera): put plainly 0.12 to the side, the broom's card
+        // swung out in front of her near leg whenever the camera looked from the side)
+        const [cx, cz] = S.camAt ? S.camAt() : [x, z + 10],
+          th = Math.atan2(cx - x, cz - z) * 0.85,
+          at = (lx, lz) => [x + lx * Math.cos(th) + lz * Math.sin(th), z - lx * Math.sin(th) + lz * Math.cos(th)];
+        // (the broom a hair in front of her: over her far leg; her near shin a hair in front of the broom)
+        [b.x, b.z] = at(-f.face * 0.12, 0.03);
+        if (shin) {
+          [shin.x, shin.z] = at(0, 0.06);
+          shin.face = f.face;
+          shin.floatY = shin.y = f.y;
+          shin.g.visible = true;
+        }
+        b.floatY = b.y = y + rock + HIP;
+        // (no rocking tilt of its own while she rides: the stick must stay on the one drawn in her)
+        tilt = 0;
         if (u >= 1) {
           const d = ride.done;
           ride = null;
+      if (shin) shin.g.visible = false;
           if (d) d();
         }
       } else if (leanAt) {

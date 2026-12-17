@@ -1586,7 +1586,7 @@ export function witch(S, x, z, house = null) {
     LAND = 3.0 + GLAD - 8.5;
   const meetFrame = tick =>
     t < LANDED
-      ? 3
+      ? 14
       : t < GLAD
         ? 2
         : t < 10.0 + GLAD - 8.5

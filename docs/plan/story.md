@@ -331,9 +331,12 @@ stars, and at the end the castle's tower).
   placed inside of the thinking bubble. not like centered")**: the camera first stays with the girl as she walks up and
   stops, then glides west over the clearing (rustle); both girls turn to look; a twinkle far off over the sea; she comes
   in from much further, at an even speed, slowing only to land (7.6 s, the camera going along with her); down, she
-  stands 1.3 s before she sees the egg. Every later beat hangs on `LANDED`/`GLAD` in `folk.js`. The broom's stick now
-  crosses her at the hips behind her skirt (`witchfly.js` HIP), sticking out on both sides with her legs hanging below,
-  for the pumpkin's fly-by too. Her wish clouds: the thing and who has it side by side in the cloud's middle
+  stands 1.3 s before she sees the egg. Every later beat hangs on `LANDED`/`GLAD` in `folk.js`. On the broom she
+  sits astride (Oscar: "it should be between her legs, so one leg in front of it, one leg behind", "the legs ... should
+  be bended slightly"): her riding frame (`story.js` heks frame 14) has her far leg and near thigh, knees bent forward;
+  the broom is one whole card just in front of that; her near shin and shoe are a card of their own (`heksBeen`) in front
+  of the broom. Each placed on her card's plane as it turns after the camera (`witchfly.js`), so the order holds from any
+  side. (Half the stick in her drawing and half in the broom's showed as two sticks.) The pumpkin's fly-by uses the same. Her wish clouds: the thing and who has it side by side in the cloud's middle
   (`potion.js` wishOf), and the camera steps back and up so each cloud is whole between the film bars.
 - **The pumpkin shrinks, and the witch comes to see**: on her broom, a happy loop over the bridge, and home again. So the
   kids know she can fly before they need flying.
