@@ -336,7 +336,13 @@ stars, and at the end the castle's tower).
   be bended slightly"): her riding frame (`story.js` heks frame 14) has her far leg and near thigh, knees bent forward;
   the broom is one whole card just in front of that; her near shin and shoe are a card of their own (`heksBeen`) in front
   of the broom. Each placed on her card's plane as it turns after the camera (`witchfly.js`), so the order holds from any
-  side. (Half the stick in her drawing and half in the broom's showed as two sticks.) The pumpkin's fly-by uses the same. Her wish clouds: the thing and who has it side by side in the cloud's middle
+  side. (Half the stick in her drawing and half in the broom's showed as two sticks.) The pumpkin's fly-by uses the same.
+  Then (Oscar: "the way she sits on the broom its weird. if anything she should be holding it with one hand. maybe it
+  should be slightly tilted", and "when she lands near the pot the broom kinda dissapears behind the pot"; drawn after how
+  witches on brooms are usually drawn: leaning into the flight, hands on the stick ahead, feet dangling, the broom never
+  quite flat): she leans forward, her far hand grips the stick ahead of her (the fist on the front card), the spoon up in
+  the other; she and her broom tilt with her path, nose a little down coming in, up climbing, level as she sets down. She
+  touches down a step west of her spot, so the broom's tip is clear of her pot, and hops the rest of the way. Her wish clouds: the thing and who has it side by side in the cloud's middle
   (`potion.js` wishOf), and the camera steps back and up so each cloud is whole between the film bars.
 - **The pumpkin shrinks, and the witch comes to see**: on her broom, a happy loop over the bridge, and home again. So the
   kids know she can fly before they need flying.

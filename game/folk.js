@@ -1582,7 +1582,11 @@ export function witch(S, x, z, house = null) {
   const FLY_AT = 3.8,
     FLY_FOR = 7.6,
     LANDED = FLY_AT + FLY_FOR,
-    GLAD = LANDED + 1.3,
+    GLAD = LANDED + 1.6,
+    // (she sets down a step west of her spot, so her broom's tip is not in her pot (Oscar, 2026-12-17: "when she lands near
+    // the pot the broom kinda dissapears behind the pot"), and hops the rest of the way over HOP seconds)
+    HOP = 1.0,
+    TOUCH = 0.9,
     LAND = 3.0 + GLAD - 8.5;
   const meetFrame = tick =>
     t < LANDED
@@ -1856,13 +1860,14 @@ export function witch(S, x, z, house = null) {
               [wpx - 1.4, y0 + 2.0, wpz + 2.8],
               [wpx + 0.3, y0 + 1.6, wpz + 2.6],
               [wpx + 0.2, y0 + 1.3, wpz + 1.6],
-              [wpx - 1.2, y0 + 1.1, wpz + 1.3],
-              [H0[0] - 0.6, y0 + 0.6, H0[2] + 0.3],
-              H0
+              [wpx - 1.4, y0 + 1.0, wpz + 1.45],
+              [H0[0] - TOUCH - 0.85, y0 + 0.5, H0[2] + 0.35],
+              [H0[0] - TOUCH - 0.3, y0 + 0.12, H0[2] + 0.1],
+              [H0[0] - TOUCH, y0, H0[2]]
             ],
             FLY_FOR,
             () => {
-              f.x = home[0];
+              f.x = home[0] - TOUCH;
               f.z = home[1];
               f.floatY = undefined;
               f.y = y0;
@@ -1877,6 +1882,14 @@ export function witch(S, x, z, house = null) {
           sfx.whoosh();
           meetToy.shot.span = 12.5;
           meetToy.shot.min = 3;
+        }
+        // down a step west of her spot: two little hops over to her pot, past her broom as she props it up
+        if (t >= LANDED + 0.2 && t < LANDED + 0.2 + HOP + 0.1) {
+          const k = Math.min(1, (t - LANDED - 0.2) / HOP);
+          f.x = home[0] - TOUCH * (1 - k);
+          f.z = home[1];
+          f.face = 1;
+          for (const at of [0.2, 0.2 + HOP / 2]) if (t >= LANDED + at && t - dt < LANDED + at) f.hopV = 1.3;
         }
         // the camera goes along with her, half way between her and her pot, and comes down with her
         if (broom.flying()) {

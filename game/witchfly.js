@@ -36,7 +36,9 @@ export function broomFor(S, f, name = 'heks-bezem') {
   let ride = null,
     leanAt = null,
     settle = null,
-    tilt = 0;
+    tilt = 0,
+    // (how far she and her broom are tilted, nose up positive: eased after the way her path climbs or dives)
+    nose = 0;
   b.act = () => {
     b.setFrame(0);
     b.tilt = tilt;
@@ -61,12 +63,15 @@ export function broomFor(S, f, name = 'heks-bezem') {
     flying: () => !!ride,
     fly(points, secs, done, ease = 'both') {
       ride = { points, secs, t: 0, done, ease };
+      nose = 0;
       leanAt = null;
       b.g.visible = true;
     },
     lean(x, z) {
       // (from where it was, as she gets off: she props it up there in half a second, it does not snap there)
-      settle = b.g.visible ? { x: b.x, y: b.y, z: b.z, tilt, t: 0 } : null;
+      settle = b.g.visible ? { x: b.x, y: b.y, z: b.z, tilt: tilt + (b.lean || 0) * (b.face || 1), t: 0 } : null;
+      b.lean = 0;
+      f.lean = 0;
       leanAt = [x, z];
       ride = null;
       if (shin) shin.g.visible = false;
@@ -74,6 +79,7 @@ export function broomFor(S, f, name = 'heks-bezem') {
     },
     hide() {
       ride = null;
+      f.lean = 0;
       if (shin) shin.g.visible = false;
       leanAt = null;
       settle = null;
@@ -86,7 +92,14 @@ export function broomFor(S, f, name = 'heks-bezem') {
         const u = Math.min(1, ride.t / ride.secs),
           e = ride.ease === 'out' ? u * (2 - u) : u * u * (3 - 2 * u);
         const [x, y, z] = along(ride.points, e),
-          [nx, , nz] = along(ride.points, Math.min(1, e + 0.02));
+          [nx, ny, nz] = along(ride.points, Math.min(1, e + 0.02));
+        // tilted with her path (Oscar, 2026-12-17: "maybe it should be slightly tilted"; and how witches on brooms are
+        // drawn: leaning into the flight, a flat broom looks as if she is about to fall off): nose a little down as she
+        // comes down, up as she climbs, rocking a hair; level again over the last bit, as she sets down
+        const run = Math.hypot(nx - x, nz - z),
+          want = run > 1e-4 ? Math.max(-0.2, Math.min(0.16, Math.atan2(ny - y, run) * 0.6)) : nose;
+        nose += (want - nose) * Math.min(1, dt * 3);
+        const L = (nose + Math.sin(ride.t * 3.5) * 0.025) * Math.min(1, (1 - u) / 0.12);
         if (Math.abs(nx - x) > 0.002) f.face = nx > x ? 1 : -1;
         const rock = Math.sin(ride.t * 7) * 0.06;
         f.x = x;
@@ -101,19 +114,30 @@ export function broomFor(S, f, name = 'heks-bezem') {
           th = Math.atan2(cx - x, cz - z) * 0.85,
           at = (lx, lz) => [x + lx * Math.cos(th) + lz * Math.sin(th), z - lx * Math.sin(th) + lz * Math.cos(th)];
         // (the broom a hair in front of her: over her far leg; her near shin a hair in front of the broom)
-        [b.x, b.z] = at(-f.face * 0.12, 0.03);
+        // (all three tilted about her feet as one: her card and her shin's turn about that very point; the broom's card turns
+        // about its own foot, so that foot is put where her tilt carries it)
+        const lean = L * f.face,
+          lx = -f.face * 0.12,
+          ox = lx * Math.cos(lean) - HIP * Math.sin(lean),
+          oy = lx * Math.sin(lean) + HIP * Math.cos(lean);
+        f.lean = lean;
+        b.lean = lean;
+        [b.x, b.z] = at(ox, 0.03);
         if (shin) {
           [shin.x, shin.z] = at(0, 0.06);
           shin.face = f.face;
           shin.floatY = shin.y = f.y;
+          shin.lean = lean;
           shin.g.visible = true;
         }
-        b.floatY = b.y = y + rock + HIP;
+        b.floatY = b.y = y + rock + oy;
         // (no rocking tilt of its own while she rides: the stick must stay on the one drawn in her)
         tilt = 0;
         if (u >= 1) {
           const d = ride.done;
           ride = null;
+          f.lean = 0;
+          b.lean = 0;
       if (shin) shin.g.visible = false;
           if (d) d();
         }

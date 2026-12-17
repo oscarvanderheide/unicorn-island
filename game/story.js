@@ -165,6 +165,12 @@ const RIDE_FAR = [
     [HX + 58, 318],
     [HX + 66, 324]
   ];
+// riding she leans forward into the flight, and her far hand grips the stick ahead of her (Oscar, 2026-12-17: "if anything
+// she should be holding it with one hand"): where her elbow, her wrist and the middle of her fist are
+const RIDE_LEAN = 0.15,
+  RIDE_HAND = [HX + 90, BROOM_Y - 0.0425 * 90],
+  RIDE_ELBOW = [HX + 70, 250],
+  RIDE_WRIST = [HX + 84, RIDE_HAND[1] - 8];
 /** one leg astride: the thigh only (`thigh`), or the shin and the shoe only (no hip), or all of it */
 function rideLeg(g, col, band, [hip, knee, foot, shoeAt], shoeCol, thigh = false, shin = false) {
   const l = thigh ? C(...hip, ...knee, 10, 9.5) : shin ? C(...knee, ...foot, 9.5, 9) : U(C(...hip, ...knee, 10, 9.5), C(...knee, ...foot, 9.5, 9));
@@ -175,6 +181,16 @@ function rideLeg(g, col, band, [hip, knee, foot, shoeAt], shoeCol, thigh = false
 /** her near shin and shoe while she rides, on a card of its own the size of hers, in front of her broom */
 function drawHeksShin(g) {
   rideLeg(g, '#F4ECDC', '#E0625C', RIDE_NEAR, '#7A5A3E', false, true);
+  // her fist round the stick: the knuckles over it, a thumb along its top
+  const [sk, sk2] = SKIN.rose,
+    [hx, hy] = RIDE_HAND;
+  piece(g, sk2, E(hx, hy + 1, 11, 10.5), 0.7);
+  piece(g, sk, E(hx - 1, hy, 9, 8.5), 0.5);
+  for (const d of [-4, 0, 4])
+    line(g, sk2, 1.5, [
+      [hx + d, hy + 2],
+      [hx + d, hy + 8]
+    ]);
 }
 /** the spoon in each frame, from the top of its handle to the middle of its bowl */
 const SPOON = [
@@ -222,7 +238,7 @@ function drawHeks(g, f) {
     gold = '#F2C83F';
   const ask = f === 2,
     glad = f === 3,
-    lean = f === 1 ? 0.07 : glad ? -0.04 : 0,
+    lean = f === 1 ? 0.07 : ride ? RIDE_LEAN : glad ? -0.04 : 0,
     O = [cx, 296],
     at = p => about(p, O, lean);
   const [T, B] = SPOON[f],
@@ -256,6 +272,10 @@ function drawHeks(g, f) {
   if (f < 2) spoon();
   const S2 = at([cx + 24, 198]);
   if (f < 2) arm(g, moss2, sk2, S2, f ? [cx + 74, 224] : [cx + 52, 236], on(0.14));
+  else if (ride)
+    // riding, her far hand holds the stick out ahead of her: the sleeve here, behind the broom; the hand that grips it is
+    // on the card in front of the broom (heksBeen), so its fingers lie over the stick
+    piece(g, moss2, U(C(...S2, ...RIDE_ELBOW, 10), C(...RIDE_ELBOW, ...RIDE_WRIST, 10, 8.5)));
   else if (glad) arm(g, moss2, sk2, S2, [cx + 62, 184], [cx + 78, 144]);
   else {
     // the open hand: a flat palm with the thumb standing up
