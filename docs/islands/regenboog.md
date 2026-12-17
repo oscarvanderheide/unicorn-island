@@ -148,7 +148,40 @@ paths are ugly. how about no paths in candy island."
   and `__p.reach` does not count climbing walls. If one is wanted, it should be a lookout of its own with nothing that has
   to be walked to on top.
 
-## Levels and open play: the plan (2026-12-17, not built yet)
+## A hill you walk round (2026-12-17, built as a rough first version to try)
+
+Oscar, after the plan below: "it really needs to feel like we are exploring the island, so we start at one point and must
+walk a bit and see/discover/explore things and then we go up the next level. we could leverage the thing that we do on the
+cake with the camera turning." Asked which shape would work best for that: stacked levels that all face the camera show
+everything at once from the shore (the first build's own picture showed it), so the session chose a hill you walk round
+(`regenboog-spiral-sketch.jpg`). Then, on the first shots: "it feels kinda cramped".
+
+What is built:
+
+- The island is a quarter bigger (`lands.js`: 27 × 19 instead of 21.6 × 15.2), its west shore and jetty where they were
+  (`ORIGIN.regenboog` moved east by 5.4). Everything on it moved out with it.
+- Three levels, a lap each: the shore all round at the sea's height, the lawn 1.6 up, the garden with the cake 3.2 up.
+- On the shore, from the jetty round the south: the parrot and its drums, the candy floss lady, the rainbow (where she
+  lands), the alpacas in the clouds, the flamingos' pond, the gummy bear. The way up is the gumdrop wall past the gummy
+  bear, on the far side from the jetty.
+- On the lawn: the stamp house, the gumball machine, the maypole, the rabbit's holes, the xylophone house, the memory house,
+  the mushrooms, the lollipops, the monkey, the rainbow tree and the palette. The way up to the garden is the gumdrop wall
+  beside the palette, on its south face.
+- On top: the cake, its stair and its slide.
+- The camera goes round with her (`step` in `set-regenboog.js`): it stands outside the hill and looks in at its middle, so
+  the hill hides what lies further round until she gets there. Down on the shore it stands low; the higher she is, the
+  higher it stands and the further back, so up on the lawn it looks over the shore's tall things (the rainbow, the gummy
+  bear) to her. The cake's own camera on its stair still comes after and wins.
+
+What was checked: the map (nothing runs into anything), a shot at every place at 750 × 313, all four climbs up and down,
+and the story films of the rings, the blast and the parrot under the watchdog. Not yet: the mama film on the cake's top
+by the watchdog, the sister's trampoline and hide-and-seek spots, the rain's puddles by eye.
+
+Still to do (the plan below, steps 2 to 4): the mushroom that bounces her up, the slide into the lemonade, open play for
+every thing on the way, and the maypole with both sisters. Whether the climbs need to be found rather than shown by their
+canes is for Oscar to say once he has walked it.
+
+## Levels and open play: the plan (2026-12-17, the first plan; the shape is now the hill above)
 
 Oscar: "the candy island feels ... very messy and random. not nice to explore ... what could we do to make it feel like a
 coherent island where we explore and then get our curiosity rewarded by finding things with cool interactions rather than

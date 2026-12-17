@@ -156,13 +156,14 @@ export function strandLand() {
  *  herself (boat.js), past the things of the voyage (voyage.js). Made at its real size, and bigger than it was.
  *  `bridge`: where its jetty runs out to the west (no bridge any more; the name is kept for the jetty and its shot) */
 export const VOYAGE = 50; // how far the island's shore lies from the beach's, over the water
-ORIGIN.regenboog = [ORIGIN.strand[0] + 15.0 + VOYAGE + 21.0, ORIGIN.strand[1] + 20];
+// (+26.4: the island a quarter bigger since 2026-12-17, its west shore where it was: Oscar found it cramped)
+ORIGIN.regenboog = [ORIGIN.strand[0] + 15.0 + VOYAGE + 26.4, ORIGIN.strand[1] + 20];
 export function regenboogLand() {
   return {
-    SAND: blob(0, 0, 21.6, 15.2, 601, 120, 0.04),
-    GRASS: blob(0, -0.1, 20.8, 14.4, 602, 120, 0.04),
+    SAND: blob(0, 0, 27.0, 19.0, 601, 120, 0.04),
+    GRASS: blob(0, -0.1, 26.2, 18.2, 602, 120, 0.04),
     POND: blob(9.24, 3.64, 2.5, 1.7, 603, 32, 0.06), // (bigger again, and everything on it further apart: Oscar, "candy island still feels cramped")
-    bridge: { x0: -23.8, x1: -20.4, z0: -0.6, z1: 0.6 }
+    bridge: { x0: -29.2, x1: -25.8, z0: -0.6, z1: 0.6 }
   };
 }
 

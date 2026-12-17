@@ -822,7 +822,7 @@ const WATCH = {
   bos: [3.8, -38.2],
   wei: [40.3, 3.5],
   strand: [33.0, 33.4],
-  regenboog: [135.4, 55.6],
+  regenboog: [147.05, 66.78], // (by the flamingos' pond on the shore, since the island is a hill: set-regenboog.js)
   kasteel: [98.6, 2.0],
   sneeuw: [17.6, -97.0]
 };
@@ -841,9 +841,11 @@ const HIDES = {
     [73.97, -4.01]
   ],
   regenboog: [
-    [120.05, 42.1],
-    [114.05, 59.6],
-    [123.05, 55.6]
+    // (since the island is a hill, 2026-12-17: on the quiet shore behind it, on the shore north of the jetty, on the shore
+    // by the gummy bear)
+    [123.05, 39.24],
+    [113.05, 47.28],
+    [152.05, 65.53]
   ],
   kasteel: [
     [98.41, 7.26],
@@ -962,6 +964,9 @@ function buildSet(def) {
     // [x, z], or null where it has nothing to say. keys: the push is her own (keys, stick); goal: where a walk is taking her
     guide: fn => {
       s.guide = fn;
+    },
+    levelWay: fn => {
+      s.levelWay = fn;
     },
     groundTap: fn => {
       s.groundTap = fn;
@@ -4733,6 +4738,8 @@ function walkThen(x, z, then, near = 0.3) {
     then();
     return;
   }
+  // (a set with levels, the candy island: to a spot on another level she goes by its climbs first, then on from there)
+  if (sets.some(q => q.levelWay && q.levelWay(x, z, () => walkThen(x, z, then, near)))) return;
   target = goTo(x, z, { then, near });
 }
 /** where she stands to do something with a thing at (x, z): beside it as seen on the screen, on the side she comes from and a
@@ -7736,8 +7743,6 @@ function toyName(toy) {
 // for tests and screenshots
 window.__p = {
   /** (for tests) start again at one of the story points, as Oscar's book does: `name` is its line in the book (needs ?test) */
-  /** where a point of the world is on the screen, in CSS pixels (for a test's real tap or held finger) */
-  screenOf: (x, y, z) => onScreen(x, y, z),
   storyPoint: name => {
     for (const [, pts] of STORY_POINTS)
       for (const [n, o] of pts)
@@ -8034,7 +8039,12 @@ window.__p = {
   wears: name => (f => f && wear.wears(f))(figures.find(q => q.name === name)),
   wearHead: (name, fr = 0) => (f => f && [wear.headAt(f, fr), f.w, f.h])(figures.find(q => q.name === name)),
   /** where figure `name`'s middle is on the screen, in CSS pixels */
-  screenOf: name => (f => f && onScreen(f.x, (f.y || 0) + f.H * 0.5, f.z))(figures.find(q => q.name === name)),
+  /** where a figure (by name) or a point x, y, z of the world is on the screen, in CSS pixels (for a test's real tap or
+   *  held finger). There were two of these, and the second hid the first */
+  screenOf: (a, y, z) =>
+    typeof a === 'number'
+      ? onScreen(a, y, z)
+      : (f => f && onScreen(f.x, (f.y || 0) + f.H * 0.5, f.z))(figures.find(q => q.name === a)),
   fallen: () => fallen.map(o => ({ kind: o.kind, mode: o.mode, at: [o.x, o.z], y: o.y })),
   drop(kind) {
     const t = set.trees

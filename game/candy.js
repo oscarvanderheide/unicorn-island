@@ -167,7 +167,7 @@ function poleTex(THREE) {
 /** two children dancing round a maypole at (`cx`, `cz`), each holding a ribbon from its top (Oscar, 2026-12-01: "the two kids
  *  with curly hair running in circles ... they arent running around anything"). When she comes near they cheer; a tap on
  *  them or on the pole and they jump. Two more ribbons hang loose from the top and sway */
-export function children(S, cx, cz, r = 1.35) {
+export function children(S, cx, cz, r = 1.35, y = 0) {
   const { girl, sfx, THREE, root } = S,
     [ox, oz] = S.at([cx, cz]),
     [bx, bz] = S.at([0, 0]),
@@ -180,7 +180,7 @@ export function children(S, cx, cz, r = 1.35) {
     });
   // the pole: a striped stick on a round cream foot, a pink pompom on top with a little lilac collar the ribbons hang from
   const pole = new THREE.Group();
-  pole.position.set(cx, 0, cz);
+  pole.position.set(cx, y, cz);
   root.add(pole);
   const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, ...o });
   // folded paper (Oscar, 2026-12-01: "make everything but the world itself paper style"): a six-sided striped stick on a
@@ -220,7 +220,7 @@ export function children(S, cx, cz, r = 1.35) {
     to = new THREE.Vector3(),
     dir = new THREE.Vector3();
   const stretch = (m, ang, x, y, z) => {
-    from.set(cx + Math.cos(ang) * 0.12, TOP - 0.04, cz + Math.sin(ang) * 0.12);
+    from.set(cx + Math.cos(ang) * 0.12, y + TOP - 0.04, cz + Math.sin(ang) * 0.12);
     to.set(x, y, z);
     dir.subVectors(to, from);
     const L = dir.length();
@@ -279,7 +279,7 @@ export function children(S, cx, cz, r = 1.35) {
       for (const j of [2, 3]) {
         const a = j * 1.9 + Math.sin(t * 1.3 + j) * 0.3,
           out = 0.2 + Math.sin(t * 1.7 + j * 2) * 0.05;
-        stretch(ribbons[j], a, cx + Math.cos(a) * out, 0.22 + j * 0.08, cz + Math.sin(a) * out);
+        stretch(ribbons[j], a, cx + Math.cos(a) * out, y + 0.22 + j * 0.08, cz + Math.sin(a) * out);
       }
     }
   };
