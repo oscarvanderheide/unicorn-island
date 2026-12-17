@@ -36,9 +36,9 @@ export default async function (t) {
     ok((await nest()).taps === 3, 'three taps on the sun'); await shot('h2-sunset');
     ok(await until(`__p.toy('nest').hatching`, 14), 'night: it hatches');
     for (const a of [3, 9, 12.3, 15.2, 16.8, 18]) { await until(`__p.toy('nest').t >= ${a}`, 30); await shot('h3-' + a); }
-    ok(await until(`__p.toy('summit').on`, 14), 'then the stars');
+    ok(await until(`__p.toy('summit').going`, 14), 'then the stars');
     for (const a of [4, 10, 13.5, 16.5, 17.6, 19.2, 20.2, 21.2, 22.4]) { await until(`__p.toy('summit').t >= ${a}`, 30); await shot('h4-' + a); }
-    ok(await until(`!__p.toy('summit').on`, 10), 'over'); await t.sleep(3500); await shot('h5-after');
+    ok(await until(`!__p.toy('summit').going`, 10), 'over'); await t.sleep(3500); await shot('h5-after');
     ok(await t.ev(`__p.quest().stage === 'baby'`), 'the baby is there');
   }
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));

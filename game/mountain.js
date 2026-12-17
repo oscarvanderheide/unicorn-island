@@ -15,7 +15,8 @@ import { UNICORN_STARS as DOTS, STAR_NOTES as NOTES } from './constellation.js';
 import { along } from './witchfly.js';
 
 /** the top of the mountain: `on(x, z)` says whether a spot (the world's measure) is on its top; at: its middle, [x, y, z] in the set's measure */
-export function summit(S, on, at) {
+/** avoid: where the nest stands ([x, z], the set's measure): nobody is put in it */
+export function summit(S, on, at, avoid) {
   const { girl, sfx } = S,
     [ax, ay, az] = at,
     [wx, wz] = S.at([ax, az]);
@@ -109,7 +110,14 @@ export function summit(S, on, at) {
     },
     step() {}
   };
+  // (the camera glides round from the hug to the look out at the sky while they walk to their places, and only then do the
+  // stars begin: Oscar, 2026-12-17, "the camera instantly moves to show the sky ... a smooth movement of the camera would be
+  // preferred". LEAD: how much longer than before that takes)
+  const LEAD = 2.2;
   let t = -1,
+    running = false,
+    goals = null,
+    lineAt = null,
     shown = 0,
     after = null,
     comet = null;
@@ -149,25 +157,77 @@ export function summit(S, on, at) {
       return [dx / L, dz / L];
     })();
   const sisOwner = {};
-  const place = d => {
-    // the three side by side across the way they look: the baby in the middle, a girl at each side
+  // (where the line may stand, as [forward, sideways] from just ahead of the top's middle: the nearest first)
+  const CANDS = [];
+  for (const f of [0.35, 0.05, 0.65, -0.25, 0.95, -0.55])
+    for (const s of [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2]) CANDS.push([f, s]);
+  CANDS.sort((a, b) => Math.hypot(a[0] - 0.35, a[1]) - Math.hypot(b[0] - 0.35, b[1]));
+  const place = (d, walk, swap) => {
+    // the three side by side across the way they look: the baby in the middle, a girl at each side (walk: they walk there;
+    // swap: her sister on her right, not her left)
+    const G = swap ? -0.75 : 0.75;
     const px = -d[1],
       pz = d[0],
       u = S.uni,
       z = S.zus(),
-      at = k => [wx + d[0] * 0.35 + px * k, wz + d[1] * 0.35 + pz * k];
-    [girl.x, girl.z] = at(0.75);
+      them = [girl, u && !u.away ? u : null, z && z.out ? z : null],
+      K = [G, 0, -G];
+    // where the line stands: near the top's middle, but on the top, clear of the nest, and (walking) not through it
+    // (a line through the middle ran through the nest, and one of them stood in it)
+    const [nx, nz] = avoid ? S.at(avoid) : [1e9, 1e9],
+      clear = (x, z, r) => Math.hypot(x - nx, z - nz) >= r,
+      segClear = (ax, az, bx, bz) => {
+        for (let i = 0; i <= 10; i++) if (!clear(ax + ((bx - ax) * i) / 10, az + ((bz - az) * i) / 10, 0.62)) return false;
+        return true;
+      };
+    let at = null;
+    // (first as wide apart as they like and walking round the nest; then a little closer together, and closer to it)
+    for (const [w, r, strict] of [
+      [1, 0.9, true],
+      [1, 0.9, false],
+      [0.8, 0.8, false],
+      [0.65, 0.72, false]
+    ])
+      for (const [f, s] of CANDS) {
+        if (at) break;
+        const fn = k => [wx + d[0] * f + px * (k * w + s), wz + d[1] * f + pz * (k * w + s)];
+        const ok = K.every((k, i) => {
+          const [x, zz] = fn(k);
+          if (!on(x, zz) || !on(x + d[0] * 0.2, zz + d[1] * 0.2) || !on(x - d[0] * 0.2, zz - d[1] * 0.2)) return false;
+          if (!clear(x, zz, r)) return false;
+          const f2 = them[i];
+          return !strict || !walk || !f2 || segClear(f2.x, f2.z, x, zz);
+        });
+        if (ok) {
+          at = fn;
+          lineAt = [f, s, w, r];
+        }
+      }
+    if (!at) lineAt = null;
+    at = at || (k => [wx + d[0] * 0.35 + px * k, wz + d[1] * 0.35 + pz * k]);
+    if (walk) {
+      goals = [
+        [girl, at(G)],
+        [u && !u.away ? u : null, at(0)],
+        [z && z.out ? z : null, at(-G)]
+      ].filter(g => g[0]);
+      return;
+    }
+    goals = null;
+    [girl.x, girl.z] = at(G);
     if (u && !u.away) {
       u.busy = true;
       [u.x, u.z] = at(0);
     }
     if (z && z.out) {
-      [z.x, z.z] = at(-0.75);
+      [z.x, z.z] = at(-G);
       z.walking = false;
     }
   };
   const done = () => {
     t = -1;
+    running = false;
+    goals = null;
     sky.visible = false;
     keepGlow.material.opacity = keepHalo.material.opacity = 0;
     for (const l of lines) {
@@ -196,12 +256,13 @@ export function summit(S, on, at) {
     if (a) a();
   };
   return {
-    state: () => ({ on: t >= 0, t: +t.toFixed(1), shown, stars: big.filter(b => b.on).length, comet: !!comet }),
+    state: () => ({ going: running, line: lineAt, t: +t.toFixed(1), shown, stars: big.filter(b => b.on).length, comet: !!comet }),
     /** the hatching is over (hatch.js): from right here, the stars; `then` when it is all done */
     start(then) {
-      if (t >= 0) return;
+      if (running) return;
       after = then;
-      t = 0;
+      running = true;
+      t = -LEAD;
       shown++;
       sfx.chime();
       // look out towards the castle: the camera behind them, the picture in the sky over the castle, a glow at its keep
@@ -225,12 +286,11 @@ export function summit(S, on, at) {
       sky.position.set(ax + dir[0] * 9.5, ay + 4.1, az + dir[1] * 9.5);
       sky.rotation.y = yaw;
       S.play(look);
-      S.cut('film: the look up at the castle from the top');
       sky.visible = true;
-      place(dir);
+      place(dir, true);
     },
     step({ dt, time }) {
-      if (t < 0) return;
+      if (!running) return;
       const was = t;
       t += dt;
       const u = S.uni,
@@ -241,8 +301,34 @@ export function summit(S, on, at) {
         f.poseName = null;
         f.walking = false;
       }
-      if (u && !u.away) u.strolling = false;
-      dustMat.opacity = Math.min(0.9, t / 2) * (0.7 + Math.sin(time * 2) * 0.2);
+      // (walking to their places side by side while the camera turns)
+      if (goals) {
+        let left = 0;
+        for (const [f, [gx, gz]] of goals) {
+          const dx = gx - f.x,
+            dz = gz - f.z,
+            d = Math.hypot(dx, dz);
+          if (d < 0.04) continue;
+          left++;
+          const st = Math.min(d, 1.6 * dt);
+          f.x += (dx / d) * st;
+          f.z += (dz / d) * st;
+          if (f === u) u.strolling = true;
+          else f.walking = true;
+          if (Math.abs(dx) > 0.02) {
+            f.face = Math.sign(dx);
+            f.view = 'side';
+          }
+        }
+        if (!left) {
+          goals = null;
+          // (in their places, apart: no longer against the baby's card as in the hug, hatch.js)
+          girl.with = null;
+          if (z) z.with = null;
+        }
+      }
+      if (u && !u.away && !goals) u.strolling = false;
+      dustMat.opacity = Math.max(0, Math.min(0.9, t / 2)) * (0.7 + Math.sin(time * 2) * 0.2);
       keepGlow.material.opacity = keepHalo.material.opacity = 0; // (no light on the castle: Oscar, 2026-11-30 "dont do that")
       // star by star, a note each, a line running from the last
       big.forEach((b, i) => {
@@ -323,7 +409,7 @@ export function summit(S, on, at) {
         look.shot.rise = 0.14;
         look.look = [wx + d[0] * 3.5, wz + d[1] * 3.5];
         S.cut('film: back to them on the top');
-        place(d);
+        place(d, false, true); // (her sister at the end towards the wall she climbs down after: she walked through them)
         const far = [bx, 0.6, bz];
         comet = {
           t: 0,

@@ -16,7 +16,7 @@
 //                star picture seen from the mountain by the waterfall, mountain.js, and the baby's wish for wings at the meadow's
 //                east end are the hints)
 import { THREE, paper, card, slab, circlePts, sunPts, whiteEdge } from './kit.js';
-import { come as sisterCome, run as sisterRun, home as sisterHome } from './sister.js';
+import { come as sisterCome, run as sisterRun, home as sisterHome, seen } from './sister.js';
 
 const ease = k => k * k * (3 - 2 * k),
   lerp = (a, b, k) => a + (b - a) * k;
@@ -229,6 +229,83 @@ export function nest(S, x, y, z, o = {}) {
   S.world(flash);
 
   const hugOwner = {}; // (her sister, out for the hug and the stars after it)
+  // her sister climbs up the last wall to the top, as the girl did, and down it again when it is all over (Oscar,
+  // 2026-12-17: "she just kinda randomly appears ... make her climb too ... only show us how shes climbing the final
+  // part"). She starts as high on the wall as she can while still out of the picture, so she is quickly up.
+  //   climb   { mode: 'up' | 'over' | 'go' | 'drop' | 'down', h (how far up the wall), t }
+  let climb = null;
+  const wallOf = () => (o.sisterWall ? o.sisterWall() : null);
+  const climbStep = dt => {
+    const z = S.zus(),
+      w = wallOf();
+    if (!z || !z.out || z.owner !== hugOwner || !w) {
+      if (z && climb) {
+        z.lift = 0;
+        z.poseName = null;
+      }
+      climb = null;
+      return;
+    }
+    const H = w.y1 - w.y0,
+      onWall = w.foot[1] - 0.33,
+      c = climb;
+    c.t += dt;
+    // (her height over the ground she is drawn on this frame: on the wall's side of the lip that is the tier below, on it
+    // the top. The stage has already set z.y for this frame before this step, so measuring from the ground at her new spot
+    // dropped her a whole tier for one frame at the lip)
+    const liftTo = y => Math.max(0, y - (z.y ?? y));
+    if (c.mode === 'up' || c.mode === 'down') {
+      const was = c.h;
+      c.h = Math.max(0, Math.min(H, c.h + (c.mode === 'up' ? 1.25 : -1.25) * dt));
+      z.x += (w.foot[0] - z.x) * Math.min(1, dt * 14);
+      z.z += (onWall - z.z) * Math.min(1, dt * 14);
+      z.view = 'back';
+      z.walking = false;
+      z.lift = c.h;
+      z.poseName = Math.floor(c.h / 0.34) % 2 ? 'up' : 'hold';
+      if (Math.floor(c.h / 0.34) !== Math.floor(was / 0.34)) sfx.click();
+      if (c.mode === 'up' && c.h >= H) {
+        c.mode = 'over';
+        c.t = 0;
+        sfx.hop();
+      }
+      if (c.mode === 'down' && c.h <= 0) {
+        z.lift = 0;
+        z.poseName = null;
+        climb = null;
+        sisterHome(S, hugOwner, -1); // (from the foot of the wall, on out of the picture, and home)
+      }
+      return;
+    }
+    if (c.mode === 'over' || c.mode === 'drop') {
+      // over the lip and onto the top, a little hop; or back over it onto the wall
+      const k = Math.min(1, c.t / (c.mode === 'over' ? 0.4 : 0.35)),
+        e = k * k * (3 - 2 * k),
+        [a, b] = c.mode === 'over' ? [onWall, w.top[1]] : [w.top[1], onWall];
+      z.x = w.foot[0];
+      z.z = a + (b - a) * e;
+      z.view = 'back';
+      z.walking = false;
+      z.poseName = c.mode === 'over' ? 'up' : 'hold';
+      z.lift = c.mode === 'over' ? liftTo(w.y1 + Math.sin(k * Math.PI) * 0.3) : liftTo(w.y1 + Math.sin(k * Math.PI) * 0.15 - 0.05 * e);
+      if (k >= 1 && c.mode === 'over') {
+        z.lift = 0;
+        z.poseName = null;
+        climb = null;
+      } // (up: she runs on to the nest, below)
+      else if (k >= 1) {
+        c.mode = 'down';
+        c.h = H - 0.05;
+        z.z = onWall;
+      }
+      return;
+    }
+    if (c.mode === 'go' && sisterRun(z, w.top[0], w.top[1], dt, 2.6)) {
+      c.mode = 'drop';
+      c.t = 0;
+      sfx.hop();
+    }
+  };
   let hugAt = -1;
   const HUG = 5.6; // (when the hug began in the film, and how long it lasts)
   let downAt = -1,
@@ -246,7 +323,9 @@ export function nest(S, x, y, z, o = {}) {
     nudgeT = 0,
     nod = 0;
   // where she stands by the nest (where she put the egg in), and where she is held while the sun goes down
-  const SPOT = [wx - 0.95, wz + 0.55],
+  // (north-west of the nest: the last wall comes over the lip south-west of it, and her sister climbs up there. Oscar,
+  // 2026-12-17)
+  const SPOT = [wx - 0.95, wz - 0.3],
     onTop = () => Math.abs((girl.y || 0) - y) < 0.45;
   const egg = () => S.quest.stage === 'ei';
   // the camera: close and low by the nest while it hatches
@@ -268,7 +347,39 @@ export function nest(S, x, y, z, o = {}) {
       range: 1.1,
       yaw: 0
     },
-    step() {}
+    // (in the film the finger may still tap the sun, and nothing else)
+    lets: o => {
+      for (let p = o; p; p = p.parent) if (p === sunG) return true;
+      return false;
+    },
+    step(dt) {
+      // she stays by the nest while the sun is put to bed: she cannot walk off (Oscar, 2026-12-17: "a cutscene style
+      // should start s.t. we are no longer able to move but the player should manually press the sun a few times")
+      if (hatching < 0) {
+        girl.walking = false;
+        girl.face = 1;
+      }
+    }
+  };
+  // the film from the egg in the nest until the sun is down: the nest below, the sun out over the sea above it
+  const SUNSHOT = {
+    span: 9.5,
+    tall: 7,
+    rise: 0.2,
+    riseTall: 0.3,
+    ly: 0.7,
+    fy: 1,
+    fx: 1,
+    fz: 1,
+    lag: 1,
+    yaw: 0,
+    dof: 0.6,
+    range: 3.6
+  };
+  const sunFilm = () => {
+    watch.look = [wx - 0.3, wz + 0.2];
+    watch.shot = SUNSHOT;
+    if (S.playing() !== watch) S.play(watch);
   };
   const CLOSE = watch.shot,
     WIDE = { span: 9.5, tall: 7, rise: 0.22, riseTall: 0.3, ly: 0.9, fy: 1, lag: 1, yaw: 0 }; // (fy 1: up on the mountain the camera keeps her own height)
@@ -280,8 +391,8 @@ export function nest(S, x, y, z, o = {}) {
       return;
     }
     S.walkThen(
-      wx - 0.95,
-      wz + 0.55,
+      SPOT[0],
+      SPOT[1],
       () => {
         if (!egg() || inNest) return;
         girl.face = 1;
@@ -290,6 +401,7 @@ export function nest(S, x, y, z, o = {}) {
         sfx.hop();
         S.confetti(wx, NEST_Y + 0.3, wz + 0.1, ['#e8cf86', '#fbf5ea', '#f2c65c'], 10, S.starGeo, 1.6);
         S.coins.reward('nest', wx, NEST_Y + 1, wz);
+        sunFilm();
       },
       1.1
     );
@@ -317,13 +429,13 @@ export function nest(S, x, y, z, o = {}) {
       downAt = 0;
       watch.look = [wx, wz + 0.3];
       watch.shot = WIDE;
-      S.play(watch);
+      if (S.playing() !== watch) S.play(watch);
     }
   };
   S.tap(
     sunG,
     () => {
-      if (!inNest || hatching >= 0 || sunTo >= 1 || sunIn < 0.9 || S.playing()) {
+      if (!inNest || hatching >= 0 || sunTo >= 1 || sunIn < 0.9 || (S.playing() && S.playing() !== watch)) {
         sunG.userData.wob = 1;
         sfx.peep();
         return;
@@ -347,9 +459,12 @@ export function nest(S, x, y, z, o = {}) {
       hatching: hatching >= 0,
       t: +hatching.toFixed(1),
       looked,
-      hatched
+      hatched,
+      climb: climb && climb.mode,
+      sisterOut: (z => !!(z && z.out && z.owner === hugOwner))(S.zus())
     }),
     step({ dt, time }) {
+      if (climb) climbStep(dt);
       const eve = S.eve(),
         waiting = egg() && !inNest,
         u = S.uni;
@@ -384,7 +499,7 @@ export function nest(S, x, y, z, o = {}) {
       if (downAt >= 0) {
         downAt += dt;
         if (downAt > 4 && eve < 0.3 && hatching < 0) {
-          if (S.playing() === watch) S.stopPlay();
+          if (S.playing() === watch) sunFilm();
           sunTo = 0;
           taps = 0;
           downAt = -1;
@@ -428,7 +543,8 @@ export function nest(S, x, y, z, o = {}) {
         const dip = Math.sin(Math.PI * nod);
         // (it droops while it nods; after a tap its eyes fall shut for the nod, and flutter open again at the end of it)
         body.position.y = -dip * 0.14;
-        if (taps === 1 || taps === 2) face(nod > 0.25 && nod < 0.9 ? 2 : taps === 2 && nod > 0 && nod <= 0.25 ? 0 : taps);
+        if (taps === 1 || taps === 2)
+          face(nod > 0.25 && nod < 0.9 ? 2 : taps === 2 && nod > 0 && nod <= 0.25 ? 0 : taps);
         sunGlow.material.opacity = ready ? 0.2 + Math.sin(time * 2.2) * 0.08 + dip * 0.35 : 0;
         body.scale.setScalar(1 + w * 0.08 + dip * 0.04);
         body.rotation.z = Math.sin(w * 14) * 0.12 * w + Math.sin(time * 1.1) * 0.04 + dip * 0.1;
@@ -458,7 +574,7 @@ export function nest(S, x, y, z, o = {}) {
         hugAt = -1;
         watch.look = [wx, wz + 0.3];
         watch.shot = CLOSE;
-        S.play(watch);
+        if (S.playing() !== watch) S.play(watch);
         girl.face = 1;
         song = sfx.song ? sfx.song('twinkle', 'musicbox') : null;
         for (const f of flies) {
@@ -555,15 +671,36 @@ export function nest(S, x, y, z, o = {}) {
         // her sister is there for it (Oscar, 2026-11-30: "it takes too longer for other girl to get there and the hugging feels
         // rushed"): she sets off up the last steps as soon as it starts to hatch and stands by the nest watching with her
         if (was < 1.0 && t >= 1.0) {
-          const z0 = sisterCome(S, hugOwner, [wx + 4, wz + 1.5]);
-          if (z0 && o.sisterFrom) {
+          const zw = S.zus(),
+            wasOut = !!(zw && zw.out && Math.abs((zw.y || 0) - y) < 0.45),
+            w = wallOf(),
+            z0 = sisterCome(S, hugOwner, w ? w.foot : [wx + 4, wz + 1.5]);
+          if (z0 && w && !wasOut) {
+            // on the wall, as high as she can be while still out of the picture
+            const H = w.y1 - w.y0,
+              onWall = w.foot[1] - 0.33;
+            let h0 = 0;
+            for (let h = H; h >= 0; h -= 0.05)
+              if (!seen(w.foot[0], w.y0 + h + (z0.H || 1), onWall)) {
+                h0 = h;
+                break;
+              }
+            z0.x = w.foot[0];
+            z0.z = onWall;
+            z0.y = w.y0;
+            z0.lift = h0;
+            z0.poseName = 'hold';
+            z0.view = 'back';
+            climb = { mode: 'up', h: h0, t: 0 };
+          }
+          if (z0 && o.sisterFrom && !w) {
             [z0.x, z0.z] = S.at(o.sisterFrom);
             z0.y = S.heightAt(z0.x, z0.z) ?? z0.y;
           }
         }
         {
           const zs = S.zus();
-          if (t < 14.6 && zs && zs.out && zs.owner === hugOwner && sisterRun(zs, wx + 1.05, wz + 0.75, dt, 3.2)) {
+          if (t < 14.6 && !climb && zs && zs.out && zs.owner === hugOwner && sisterRun(zs, wx + 1.05, wz + 0.75, dt, 3.2)) {
             zs.face = -1;
             zs.view = 'side';
           }
@@ -596,7 +733,7 @@ export function nest(S, x, y, z, o = {}) {
             girl.face = 1;
             girl.view = 'side';
           }
-          const sis = zs && zs.out && zs.owner === hugOwner;
+          const sis = zs && zs.out && zs.owner === hugOwner && !climb;
           let inR = !sis;
           if (sis && sisterRun(zs, R[0], R[1], dt, 3.2)) {
             zs.face = -1;
@@ -612,6 +749,9 @@ export function nest(S, x, y, z, o = {}) {
             hug = k >= 0.2 && k < HUG;
           girl.poseName = hug ? 'hold' : null;
           if (sis) zs.poseName = hug && !zs.walking ? 'hold' : null;
+          // (arms round the baby: their cards belong against its card)
+          girl.with = u;
+          if (sis) zs.with = u;
           [0.5, 1.6, 2.7, 3.8, 4.9].forEach((at, i) => {
             if (hugAt >= 0 && was - hugAt < at && k >= at) {
               S.confetti(
@@ -645,10 +785,19 @@ export function nest(S, x, y, z, o = {}) {
           blanket.visible = false;
           if (song && song.stop) song.stop();
           const morning = () => {
+            // (out of the hug: the stars film let them step apart from the baby first)
+            girl.with = null;
+            const zw = S.zus();
+            if (zw) zw.with = null;
             if (u) u.busy = false;
             setTimeout(() => {
               S.morning();
-              sisterHome(S, hugOwner, -1);
+              // (down the wall she came up by, and home)
+              const zs = S.zus();
+              if (wallOf() && zs && zs.out && zs.owner === hugOwner) {
+                zs.poseName = null;
+                climb = { mode: 'go', h: 0, t: 0 };
+              } else sisterHome(S, hugOwner, -1);
             }, 2500);
           };
           if (o.after) {

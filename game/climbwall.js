@@ -58,11 +58,15 @@ export function climbWall(S, o) {
     rung = 0,
     ups = 0,
     after = null;
+  // (fy 0: the camera looks at a height of its own, up the wall with her. With the shot's own fy, 1 on the mountain's upper
+  // tiers, the tier's height counted twice and the camera looked up into the empty sky as she climbed: Oscar, 2026-12-17,
+  // "when we reach the top the camera sort of shows sky above us")
   const shot = () => ({
     span: 8.5,
     tall: 6.5,
     rise: 0.12,
     riseTall: 0.16,
+    fy: 0,
     ly: y0 + h * 0.8 + 0.6,
     fx: 1,
     fz: 1,

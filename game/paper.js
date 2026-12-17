@@ -1079,8 +1079,8 @@ function buildSet(def) {
     /** the egg goes into a nest at [x, y, z] (the world's measure), or (null) hops after her again */
     eggInNest: p => {
       eggNest = p;
+      eggF.into = p ? { from: [eggF.x, eggF.y || 0, eggF.z], t: 0 } : null;
       if (!p) eggF.floatY = undefined;
-      else eggF.hopV = 2.4;
     },
     /** the egg glows (0 not at all, 1 brightly): warm in the dark before it hatches */
     eggGlow: k => {
@@ -1807,6 +1807,22 @@ function stepEgg(dt) {
   eggF.g.visible = on;
   eggF.follows = on && !eggNest;
   if (on && eggNest) {
+    // (it hops in, in one arc from where it stood: put there at once it jumped a few steps in one frame, the continuity
+    // watchdog found it, 2026-12-17)
+    const q = eggF.into;
+    if (q) {
+      q.t += dt;
+      const k = Math.min(1, q.t / 0.7),
+        e = k * k * (3 - 2 * k),
+        [ax, ay, az] = q.from,
+        [bx, by, bz] = eggNest;
+      eggF.x = ax + (bx - ax) * e;
+      eggF.z = az + (bz - az) * e;
+      eggF.y = eggF.floatY = ay + (by - ay) * e + Math.sin(k * Math.PI) * 0.9;
+      if (Math.abs(bx - ax) > 0.1) eggF.face = Math.sign(bx - ax);
+      if (k >= 1) eggF.into = null;
+      return;
+    }
     [eggF.x, eggF.floatY, eggF.z] = eggNest;
     eggF.y = eggNest[1];
     return;

@@ -185,6 +185,23 @@ clear at all what we are looking for/at"; "shes too far in front and her legs ne
 - **Riding** has its own pose (`kids.js` 'ride'): astride, the near leg hanging down the unicorn's side, sitting further
   back.
 
+**And on 2026-12-17** ("when we reach the top the camera sort of shows sky above us ... dont do it"; "when we put egg in
+the nest, a cutscene style should start s.t. we are no longer able to move but the player should manually press the sun a
+few times"; "after the girls have cuddled the baby unicorn, the camera instantly moves to show the sky ... a smooth movement
+of the camera would be preferred"; the sister "just kinda randomly appears ... make her climb too ... only show us how shes
+climbing the final part"):
+
+- The camera up a climbing wall looks at a height of its own (`climbwall.js`, `fy: 0`): on the upper tiers it used to count
+  the tier twice and look into the empty sky.
+- The egg in the nest starts a film (film bars, `hatch.js` `watch` with `lets`): she stays by the nest, only the sun
+  answers a tap, until the hatching and the hug are over. She stands north-west of the nest now.
+- Her sister climbs the last wall: she starts as high on it as she can while still out of the picture (about a second of
+  climbing), pulls herself over the lip and runs to the nest. When it is all over she walks to the wall, climbs down out of
+  the picture and goes home.
+- From the hug to the stars there is no cut: the camera glides round while the three walk to their places side by side
+  (clear of the nest), and the first star waits for it (`mountain.js` `LEAD`). The cut back to them facing south stays.
+- The egg hops into the nest in one arc instead of being put there.
+
 **And again on 2026-11-29** ("make it smoothly fall down from above ... no need to show the castle yet ... add like a mountain
 thing we can climb ... a constellation lighting up one star at a time ... the unicorn shown the thinking bubble with the
 wings ... the wings are not cute"):

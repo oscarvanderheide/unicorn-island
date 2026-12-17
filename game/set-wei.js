@@ -571,12 +571,13 @@ export default {
     // baby, and from up there her mama's stars light up in the sky, and a shooting star falls away south (mountain.js)
     {
       const [ox, oz] = S.at([0, 0]);
-      herd.summit = summit(S, (x, z) => inPoly(TOPM, x - ox, z - oz), [23.8, H_TOPM, -10.75]);
+      herd.summit = summit(S, (x, z) => inPoly(TOPM, x - ox, z - oz), [23.8, H_TOPM, -10.75], [23.5, -10.75]);
       herd.nest = nest(S, 23.5, H_TOPM, -10.75, {
         drop: 8,
         sun: [-0.4, 1.1, -8.6],
         sisterFrom: [25.6, -10.4], // (she comes running in over the top: no steps up there any more)
         toTop: then => (toTop ? toTop(then) : then()), // (a tap on the sun from lower down: up the walls first)
+        sisterWall: () => walls[2], // (her sister climbs up the last wall for the hatching, and down it after the stars)
         beacon: true,
         after: done => herd.summit.start(done)
       });
