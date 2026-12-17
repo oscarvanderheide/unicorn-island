@@ -94,6 +94,13 @@ export function nest(S, x, y, z, o = {}) {
   S.root.add(sunG); // (out over the water, past the land behind the hill, so it sets in the sea: a little bigger, as it is further off)
   const body = new THREE.Group();
   sunG.add(body);
+  // a soft glow behind it, breathing while it waits for the next tap (the hint: it is not asleep yet)
+  const sunGlow = new THREE.Mesh(
+    new THREE.CircleGeometry(1.45, 32),
+    new THREE.MeshBasicMaterial({ color: '#fff1c2', transparent: true, opacity: 0, depthWrite: false, fog: false })
+  );
+  sunGlow.position.z = -0.06;
+  sunG.add(sunGlow);
   const lit = (c, k = 0.5) => paper(c, { side: THREE.DoubleSide, extra: { emissive: c, emissiveIntensity: k } }),
     dark = paper('#7a4e33');
   body.add(card(sunPts(0.95, 14), 0.06, lit('#f2b94e', 0.55), whiteEdge));
@@ -234,7 +241,13 @@ export function nest(S, x, y, z, o = {}) {
     taps = 0,
     looked = 0,
     hatched = 0,
-    song = null;
+    song = null,
+    idle = 0,
+    nudgeT = 0,
+    nod = 0;
+  // where she stands by the nest (where she put the egg in), and where she is held while the sun goes down
+  const SPOT = [wx - 0.95, wz + 0.55],
+    onTop = () => Math.abs((girl.y || 0) - y) < 0.45;
   const egg = () => S.quest.stage === 'ei';
   // the camera: close and low by the nest while it hatches
   const watch = {
@@ -256,7 +269,9 @@ export function nest(S, x, y, z, o = {}) {
       yaw: 0
     },
     step() {}
-  }; // (fy 1: up on the mountain the camera keeps her own height)
+  };
+  const CLOSE = watch.shot,
+    WIDE = { span: 9.5, tall: 7, rise: 0.22, riseTall: 0.3, ly: 0.9, fy: 1, lag: 1, yaw: 0 }; // (fy 1: up on the mountain the camera keeps her own height)
 
   const put = () => {
     if (S.playing() || !egg() || inNest) {
@@ -281,25 +296,43 @@ export function nest(S, x, y, z, o = {}) {
   };
   S.tap(g, put, 'nest');
   S.tap(halo, put);
+  // a tap on the sun: one step further to bed. She is by the nest for it: from anywhere else (gone down a wall, or off
+  // across the top) she first comes back up to her spot by the nest (Oscar, 2026-12-17: his daughter put it to bed from a
+  // tier below and the film then played where she could not see the egg). The third tap keeps her there, the camera on
+  // the nest, until it hatches
+  const tuck = () => {
+    if (!inNest || hatching >= 0 || sunTo >= 1) return;
+    taps++;
+    idle = nudgeT = 0;
+    nod = 0;
+    sunTo = Math.min(1, sunTo + 1 / 3);
+    sunG.userData.wob = 1;
+    face(taps);
+    girl.face = 1;
+    if (taps === 1) sfx.yawn ? sfx.yawn() : sfx.peep();
+    else sfx.swish(1);
+    if (sunTo >= 1) {
+      sfx.chime();
+      setTimeout(() => S.night(), 2600);
+      downAt = 0;
+      watch.look = [wx, wz + 0.3];
+      watch.shot = WIDE;
+      S.play(watch);
+    }
+  };
   S.tap(
     sunG,
     () => {
-      if (!inNest || hatching >= 0 || sunTo >= 1 || sunIn < 0.9) {
+      if (!inNest || hatching >= 0 || sunTo >= 1 || sunIn < 0.9 || S.playing()) {
         sunG.userData.wob = 1;
         sfx.peep();
         return;
       }
-      taps++;
-      sunTo = Math.min(1, sunTo + 1 / 3);
-      sunG.userData.wob = 1;
-      face(taps);
-      if (taps === 1) sfx.yawn ? sfx.yawn() : sfx.peep();
-      else sfx.swish(1);
-      if (sunTo >= 1) {
-        sfx.chime();
-        setTimeout(() => S.night(), 2600);
-        downAt = 0;
-      }
+      if (onTop() && Math.hypot(girl.x - SPOT[0], girl.z - SPOT[1]) < 0.5) return tuck();
+      sunG.userData.wob = 0.6;
+      const go = () => S.walkThen(SPOT[0], SPOT[1], tuck, 0.5);
+      if (!onTop() && o.toTop) o.toTop(go);
+      else go();
     },
     'zon'
   );
@@ -351,6 +384,7 @@ export function nest(S, x, y, z, o = {}) {
       if (downAt >= 0) {
         downAt += dt;
         if (downAt > 4 && eve < 0.3 && hatching < 0) {
+          if (S.playing() === watch) S.stopPlay();
           sunTo = 0;
           taps = 0;
           downAt = -1;
@@ -378,8 +412,26 @@ export function nest(S, x, y, z, o = {}) {
           lerp(sy + 5, sy, ease(sunIn)) - DROP * ease(Math.min(1, sunK)) + Math.sin(time * 1.6) * 0.05,
           sz
         );
-        body.scale.setScalar(1 + w * 0.08);
-        body.rotation.z = Math.sin(w * 14) * 0.12 * w + Math.sin(time * 1.1) * 0.04;
+        // the hint (Oscar, 2026-12-17: "its not clear that the sun needs to be clicked multiple times"): while it waits for
+        // the next tap it glows softly, and every few seconds it nods off, a little sparkle rising, and blinks awake again:
+        // not asleep yet. Before the first tap it only wiggles and sparkles, like the nest did
+        const ready = sunIn >= 0.9 && sunTo < 1 && inNest && Math.hypot(girl.x - wx, girl.z - wz) < 9;
+        idle = ready ? idle + dt : 0;
+        if (ready && idle > 2.5 && (nudgeT += dt) > 3.4) {
+          nudgeT = 0;
+          nod = 1;
+          sunG.userData.wob = Math.max(sunG.userData.wob || 0, 0.45);
+          const v = sunG.getWorldPosition(new THREE.Vector3());
+          S.confetti(v.x, v.y + 0.6, v.z + 0.3, ['#fff3c4', '#f2c65c', '#fbf5ea'], 4, S.starGeo, 1.1);
+        }
+        nod = Math.max(0, nod - dt / 1.6);
+        const dip = Math.sin(Math.PI * nod);
+        // (it droops while it nods; after a tap its eyes fall shut for the nod, and flutter open again at the end of it)
+        body.position.y = -dip * 0.14;
+        if (taps === 1 || taps === 2) face(nod > 0.25 && nod < 0.9 ? 2 : taps === 2 && nod > 0 && nod <= 0.25 ? 0 : taps);
+        sunGlow.material.opacity = ready ? 0.2 + Math.sin(time * 2.2) * 0.08 + dip * 0.35 : 0;
+        body.scale.setScalar(1 + w * 0.08 + dip * 0.04);
+        body.rotation.z = Math.sin(w * 14) * 0.12 * w + Math.sin(time * 1.1) * 0.04 + dip * 0.1;
         if (blanket.visible) blanket.position.y = Math.min(-0.05, blanket.position.y + dt * 1.6);
         if (sunTo >= 1 && Math.floor(time * 1.5) !== Math.floor((time - dt) * 1.5))
           S.confetti(
@@ -393,10 +445,19 @@ export function nest(S, x, y, z, o = {}) {
           );
       }
       // night (the sun put to bed, or the sky button), and she is near: the egg in the nest hatches
-      if (inNest && egg() && hatching < 0 && eve > 0.8 && !S.playing() && Math.hypot(girl.x - wx, girl.z - wz) < 7) {
+      if (
+        inNest &&
+        egg() &&
+        hatching < 0 &&
+        eve > 0.8 &&
+        (!S.playing() || S.playing() === watch) &&
+        onTop() &&
+        Math.hypot(girl.x - wx, girl.z - wz) < 7
+      ) {
         hatching = 0;
         hugAt = -1;
         watch.look = [wx, wz + 0.3];
+        watch.shot = CLOSE;
         S.play(watch);
         girl.face = 1;
         song = sfx.song ? sfx.song('twinkle', 'musicbox') : null;

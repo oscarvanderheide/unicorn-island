@@ -533,6 +533,7 @@ export default {
         guests: () => [herd.schaap, herd.schaap2, herd.lam, ...meadowFolk()]
       })
     }; // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
+    let toTop = null; // (up the climbing walls to the top, wall by wall: set once the walls are built)
     const herd = {
       schaap: sheep(S, -7.6, 5.4),
       schaap2: sheep(S, -5.8, 6.2, 'schaap2'),
@@ -575,6 +576,7 @@ export default {
         drop: 8,
         sun: [-0.4, 1.1, -8.6],
         sisterFrom: [25.6, -10.4], // (she comes running in over the top: no steps up there any more)
+        toTop: then => (toTop ? toTop(then) : then()), // (a tap on the sun from lower down: up the walls first)
         beacon: true,
         after: done => herd.summit.start(done)
       });
@@ -889,6 +891,7 @@ export default {
         }
         walls[l - 1].down(() => downTo(k, then));
       };
+      toTop = then => upTo(3, then);
       walls.forEach((w, i) =>
         S.tap(
           w.hit,
