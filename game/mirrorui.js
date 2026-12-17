@@ -29,7 +29,7 @@ const CSS = `
 .mir-pair{display:flex;gap:12px;padding:5px;border-radius:999px;background:#ebe1cc;--c:clamp(38px,min(6.4vw,14vh),64px)}
 .mir-glass{flex:1 1 auto;align-self:stretch;min-height:0;border-radius:50% / 42%;border:9px solid #c79a66;box-shadow:inset 0 0 0 4px #e8d5b0,0 4px 0 #a97a4e;
   background:radial-gradient(ellipse at 40% 30%,#ffffff,#dcebf0 70%);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;cursor:pointer}
-.mir-glass img{width:84%;max-height:92%;object-fit:contain;object-position:50% 100%;margin-bottom:5%;transform-origin:50% 100%}
+.mir-glass img{width:auto;height:76%;max-width:70%;object-fit:contain;object-position:50% 100%;margin-bottom:11%;transform-origin:50% 100%}
 .mir-glass img.hup{animation:mirhup .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes mirhup{0%{transform:scale(1)}30%{transform:scale(.92,1.1) translateY(-12px)}60%{transform:scale(1.06,.94)}100%{transform:scale(1)}}
 .mir-grid{display:grid;grid-template-columns:repeat(7,var(--c));gap:12px;align-content:center;--c:clamp(40px,min(8.6vw,calc((100vh - 112px) / 3.4)),84px)}
