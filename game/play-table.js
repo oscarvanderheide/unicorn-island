@@ -214,7 +214,7 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
       x = along - ux;
     return V(
       girl.x + x * Math.cos(r),
-      girl.g.position.y + girl.pose.position.y + (girl.hop || 0) + y - uy - 0.03,
+      girl.g.position.y + girl.pose.position.y + y - uy - 0.03,
       girl.z - x * Math.sin(r)
     );
   }
@@ -279,7 +279,15 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
     for (let n = 0; n < 12 && root.host && root.host !== basket && anchors.get(root.host); n++)
       root = anchors.get(root.host);
     const onHead = root.name === 'head' && seats.has(f);
-    position(f, p.x, p.y, p.z + (!onHead ? 0.022 : a.name === 'head' ? -0.07 : 0.012));
+    if (!onHead) position(f, p.x, p.y, p.z + 0.022);
+    else {
+      // (back or forth along the camera's line of sight, not along z: where the camera looks down steeply, as at the
+      // meadow's pool, a step back along z showed as a step up, and the animal floated over her hair)
+      const [cx, cz, cy] = S.camAt(),
+        d = a.name === 'head' ? -0.07 : 0.012,
+        n = Math.hypot(cx - p.x, cy - p.y, cz - p.z) || 1;
+      position(f, p.x + ((cx - p.x) / n) * d, p.y + ((cy - p.y) / n) * d, p.z + ((cz - p.z) / n) * d);
+    }
     f.g.scale.setScalar(a.host === basket ? Math.min(1, 0.39 / f.H) : 1);
     f.pose.rotation.z = a.tilt || 0;
     f.pose.position.y = 0;
