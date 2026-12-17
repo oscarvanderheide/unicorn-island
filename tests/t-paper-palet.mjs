@@ -4,7 +4,7 @@ export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs');
   fs.mkdirSync('tmp-shots', { recursive: true });
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${port}/paper/?set=regenboog`);
+  await t.go(`http://127.0.0.1:${port}/game/?set=regenboog`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1500);
   for (let i = 0; i < 60 && (await t.ev('__p.info().playing')); i++) await t.sleep(500);

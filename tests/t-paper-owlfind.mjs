@@ -1,4 +1,4 @@
-// The owl's hide and seek by night (Oscar, 2026-12-03; paper/owlseek.js), played as a child plays it, on his phone's
+// The owl's hide and seek by night (Oscar, 2026-12-03; game/owlseek.js), played as a child plays it, on his phone's
 // screen: by day she thinks of the night; at night a tap on her on her ledge and she flies off; at each of her four hiding
 // places the test checks she landed out of the picture, walks the girl over, takes a shot, and taps the real screen where
 // her head shows; then her nest in the old hollow tree, and the feather.
@@ -24,7 +24,7 @@ export default async function (t) {
     fs.writeFileSync(`${dir}/${n}.png`, Buffer.from(r.result.data, 'base64'));
   };
   await t.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${port}/paper/?test`);
+  await t.go(`http://127.0.0.1:${port}/game/?test`);
   for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   ok(await t.ev(`__p.storyPoint("The owl: in the forest")`), 'story point');
   await t.sleep(2500);

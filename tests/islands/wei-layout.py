@@ -134,7 +134,7 @@ body{margin:0;background:#2c2226;font-family:ui-rounded,system-ui,sans-serif}
 .leg{position:absolute;left:0;top:%dpx;width:%dpx;box-sizing:border-box;columns:2;column-gap:28px;border-radius:0;background:#fffaf0ee;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.35;color:#2b2420;box-shadow:0 3px 0 #b9a888}
 .leg b{font-size:14px}.leg ol{margin:6px 0 6px 18px;padding:0}.leg li::marker{color:#1f5fa8;font-weight:700}
 .k{display:inline-flex;align-items:center;gap:5px;margin-right:12px;font-size:12px}.k i{display:inline-block;width:18px;height:12px}
-</style></head><body><div class="wrap"><img src="../paper/islands/wei-map.jpg">
+</style></head><body><div class="wrap"><img src="../docs/islands/wei-map.jpg">
 <svg viewBox="0 0 %d %d" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c0392b"/></marker></defs>%s%s</svg>%s</div></body></html>''' % (W, H + 120, W, H, H, W, W, H, WASH, '\n'.join(out), legend)
 open('tmp-my/layout.html', 'w').write(html)
 print('ok')

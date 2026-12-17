@@ -66,7 +66,7 @@ def why(seg):
         return '`git reset` moves the branch or the index for every session sharing this checkout. To unstage a file use `git restore --staged <file>`; to undo your own last commit, make a new commit that reverts it.'
     if sub == 'add':
         if any(a in ('-A', '--all', '.', '-u', '--update', ':/', '*', '--no-ignore-removal') for a in args) or 'A' in short or 'u' in short:
-            return '`git add` with -A, -u or `.` also takes files other sessions are changing. Add your own files by path: `git add paper/x.js tests/t-x.mjs`.'
+            return '`git add` with -A, -u or `.` also takes files other sessions are changing. Add your own files by path: `git add game/x.js tests/t-x.mjs`.'
     if sub == 'commit':
         if '--amend' in args:
             return '`git commit --amend` rewrites a commit that may not be yours (another session may have committed since). Make a new commit instead.'

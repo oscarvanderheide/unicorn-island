@@ -8,7 +8,7 @@ export default async function (t) {
     D = +process.env.DPR || 2,
     Q = process.env.Q || '';
   await t.send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: D, mobile: false });
-  await t.go(`http://127.0.0.1:${port}/paper/?set=${process.env.SET || 'dorp'}&fps${Q}`);
+  await t.go(`http://127.0.0.1:${port}/game/?set=${process.env.SET || 'dorp'}&fps${Q}`);
   for (let i = 0; i < 30 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   await t.sleep(1500);
   await t.ev(

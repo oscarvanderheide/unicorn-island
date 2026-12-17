@@ -1,10 +1,10 @@
-// The village and the forest stand in one world with one bridge between them (paper/lands.js, paper/paper.js loadWorld):
+// The village and the forest stand in one world with one bridge between them (game/lands.js, game/paper.js loadWorld):
 // she walks the whole bridge both ways and nothing is built, swapped or covered on the way. Also the forest blockout itself.
 //   SERVE=8766 node cdp.mjs tests/t-paper-cross.mjs      shots in tmp-shots/x-*.png
 export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs'); fs.mkdirSync('tmp-shots', { recursive: true });
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
-  const open = async (q, m) => { await t.send('Emulation.setDeviceMetricsOverride', m); await t.go(`http://127.0.0.1:${port}/paper/${q === '' ? '?new' : q}`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); };
+  const open = async (q, m) => { await t.send('Emulation.setDeviceMetricsOverride', m); await t.go(`http://127.0.0.1:${port}/game/${q === '' ? '?new' : q}`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); };
   const DESK = { width: 1200, height: 750, deviceScaleFactor: 1, mobile: false }, LAND = { width: 750, height: 313, deviceScaleFactor: 2, mobile: true };
   const until = async (expr, secs) => { for (let i = 0; i < secs * 10; i++) { if (await t.ev(expr)) return true; await t.sleep(100); } return false; };
 

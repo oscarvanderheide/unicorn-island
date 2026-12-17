@@ -14,7 +14,7 @@ export default async function (t) {
   const sets = (process.env.SETS || 'wei').split(',');
   for (const name of sets) {
     await t.send('Emulation.setDeviceMetricsOverride', { width: 1500, height: 1100, deviceScaleFactor: 1, mobile: false });
-    await t.go(`http://127.0.0.1:${port}/paper/?set=${name}&dof=0`);
+    await t.go(`http://127.0.0.1:${port}/game/?set=${name}&dof=0`);
     for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
     await t.sleep(1500);
     for (let i = 0; i < 60 && (await t.ev('__p.info().playing')); i++) await t.sleep(500);

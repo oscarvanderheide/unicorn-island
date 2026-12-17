@@ -6,7 +6,7 @@ export default async function (t) {
   const LAND = { width: 750, height: 313, deviceScaleFactor: 2, mobile: true };
   const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { const v = await t.ev(expr); if (typeof v === 'string' && v.startsWith('ERR')) { console.log('FAIL the page threw: ' + v); return false; } if (v) return true; await t.sleep(50); } return false; };
   const tapSpot = async name => { const [x, y, z] = await t.ev(`__p.dbg.set.spots.${name}`), [sx, sy] = await t.ev(`__p.point(${x}, ${y}, ${z})`); await t.click(sx, sy); };
-  await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/paper/?set=sneeuw`);
+  await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/game/?set=sneeuw`);
   for (let i = 0; i < 30 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   await t.sleep(1500);
   // a tap on the workshop: she walks to the door and goes in

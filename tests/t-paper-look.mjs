@@ -10,7 +10,7 @@ export default async function (t) {
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   for (const [name, m] of [['desk', { width: 1200, height: 750, deviceScaleFactor: 1, mobile: false }], ['land', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true }], ['phone', { width: 393, height: 852, deviceScaleFactor: 2, mobile: true }]]) {
     await t.send('Emulation.setDeviceMetricsOverride', m);
-    await t.go(`http://127.0.0.1:${port}/paper/${q}`);
+    await t.go(`http://127.0.0.1:${port}/game/${q}`);
     for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     await t.ev('__p.still(true); __p.placeAt(.2, 1.9)'); await t.sleep(3500); await t.shot(`tmp-shots/${pre}-${name}-day.png`);
     await t.ev('__p.evening(true)'); await t.sleep(2500); await t.shot(`tmp-shots/${pre}-${name}-eve.png`);

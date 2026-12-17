@@ -6,7 +6,7 @@ export default async function (t) {
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   const LAND = { width: 750, height: 313, deviceScaleFactor: 2, mobile: true };
   const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { const v = await t.ev(expr); if (typeof v === 'string' && v.startsWith('ERR')) { console.log('FAIL the page threw: ' + v); return false; } if (v) return true; await t.sleep(50); } return false; };
-  const open = async q => { await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/paper/${q}`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); };
+  const open = async q => { await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/game/${q}`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); };
   const card = (kind, val) => t.ev(`document.querySelector('.mir-card[data-kind=${kind}][data-val=${val}]').click()`);
   const look = () => t.ev('__p.look()');
 

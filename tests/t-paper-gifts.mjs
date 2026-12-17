@@ -15,7 +15,7 @@ export default async function (t) {
   };
   const load = async (q = '') => {
     await t.send('Emulation.setDeviceMetricsOverride', LAND);
-    await t.go(`http://127.0.0.1:${port}/paper/?test${q}`);
+    await t.go(`http://127.0.0.1:${port}/game/?test${q}`);
     for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     await t.sleep(2500);
   };

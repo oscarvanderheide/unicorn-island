@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
-  await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/paper/?set=wei&v=hold1');
+  await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/game/?set=wei&v=hold1');
   for (let i = 0; i < 60 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   const pet = "__p.dbg.figures.find(f=>f.name==='lam')";
   await t.ev(`{const f=${pet}; __p.placeAt(f.x-1,f.z+1.5)}`);

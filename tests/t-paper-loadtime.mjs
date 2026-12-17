@@ -6,7 +6,7 @@ export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 3, mobile: true });
   if (process.env.CPU) await t.send('Emulation.setCPUThrottlingRate', { rate: +process.env.CPU });
   if (process.env.PROFILE) { await t.send('Profiler.enable'); await t.send('Profiler.setSamplingInterval', { interval: 200 }); await t.send('Profiler.start'); }
-  await t.send('Page.navigate', { url: `http://127.0.0.1:${port}/paper/${process.env.Q || ''}` });
+  await t.send('Page.navigate', { url: `http://127.0.0.1:${port}/game/${process.env.Q || ''}` });
   let ready = null;
   for (let i = 0; i < 600 && !ready; i++) { await t.sleep(100); ready = await t.ev(`document.querySelector('#opening.ready') ? performance.now() : null`); }
   const r = await t.ev(`(() => { const e = performance.getEntriesByType('resource'), n = performance.getEntriesByType('navigation')[0];

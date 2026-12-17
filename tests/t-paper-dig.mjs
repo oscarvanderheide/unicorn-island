@@ -15,7 +15,7 @@ export default async function (t) {
   const st = () => t.ev(`__p.toy('schep')`);
   let worst = 0;
   const gap = async () => { const s = await st(); if (s.held && s.grip != null) { if (s.grip > worst && process.env.V) console.log('gap', s.grip, 'scoop', s.scoop, 'lean', s.lean, 'digging', s.digging, JSON.stringify(await t.ev('[__p.info().pose, __p.info().playing, __p.view()]'))); worst = Math.max(worst, s.grip); } return s; };
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true }); await t.go(`http://127.0.0.1:${port}/paper/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true }); await t.go(`http://127.0.0.1:${port}/game/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   ok(await t.ev(`__p.storyPoint("The beach: the red cross (the snorkel)")`), 'story point'); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(300); await t.sleep(1500);
   const Y = (await t.ev(`__p.ground(...__p.toy('schep').spade)`)).h;
   let s0 = await st(); await t.ev(`__p.placeAt(${s0.spade[0] + 1.6}, ${s0.spade[1] + .8})`); await t.sleep(2500); await shot('0-spade');

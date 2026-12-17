@@ -9,7 +9,7 @@ export default async function (t) {
   fs.mkdirSync('tmp-shots', { recursive: true });
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${port}/paper/?set=duikboot`);
+  await t.go(`http://127.0.0.1:${port}/game/?set=duikboot`);
   for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   await t.sleep(2500);
   const P = await t.ev(`__p.places('duikboot')`);

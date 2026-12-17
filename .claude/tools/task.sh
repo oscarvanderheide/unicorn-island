@@ -3,9 +3,9 @@
 #
 #   .claude/tools/task.sh start <name>   new worktree .claude/worktrees/<name> on branch task/<name>, cut from the
 #                                         latest main; prints its folder, its server port and its test port
-#   .claude/tools/task.sh ship [--wait]  (inside a task worktree, everything committed) rebase on the latest main,
-#                                         check every game file parses, push to main = publish; --wait follows the
-#                                         site build to its end
+#   .claude/tools/task.sh ship           (inside a task worktree, everything committed) rebase on the latest main,
+#                                         check every game file parses, push to main, and upload the game to
+#                                         https://unicorn-island.pages.dev (.claude/tools/deploy-site.sh)
 #   .claude/tools/task.sh done [<name>]  remove a task's worktree and branch once all of it is on main
 #   .claude/tools/task.sh tidy           remove every task worktree that is on main, clean and idle for 12 hours
 #   .claude/tools/task.sh list           every task worktree: commits not yet on main, uncommitted files, last use
@@ -43,12 +43,12 @@ ports() {   # a server port and a headless-Chrome port of its own per task name,
   c=$((9400 + n)); while lsof -nP -iTCP:$c -sTCP:LISTEN >/dev/null 2>&1; do c=$((c + 1)); done
   echo "$s $c"
 }
-watch_note() {   # what the continuity watchdog (paper/watch.js) said in the last test run here; a note, never a stop
+watch_note() {   # what the continuity watchdog (game/watch.js) said in the last test run here; a note, never a stop
   local f t last changed
   f="$(git rev-parse --absolute-git-dir)/watch-last.json"
-  changed=$(git diff --name-only origin/main...HEAD -- paper/ | grep -E '\.js$' | grep -v -E '^paper/(watch|devbar)\.js$')
+  changed=$(git diff --name-only origin/main...HEAD -- game/ | grep -E '\.js$' | grep -v -E '^game/(watch|devbar)\.js$')
   [ -n "$changed" ] || return 0
-  last=$(git log -1 --format=%ct origin/main..HEAD -- paper/)
+  last=$(git log -1 --format=%ct origin/main..HEAD -- game/)
   if [ ! -f "$f" ]; then say "note: no test with the continuity watchdog ran in this worktree. Run the test of what you changed (any cdp.mjs run on a ?test page prints CONTINUITY lines) before you tell Oscar it is done"; return 0; fi
   t=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['at'])" "$f")
   [ "${last:-0}" -gt "$t" ] && say "note: the game changed after the last test run with the continuity watchdog ($(python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(d['test'], d['env'])" "$f")). Run the test of what you changed again"
@@ -90,14 +90,14 @@ start)
   read -r s c < <(ports "$name"); echo "$s $c" > "$(git -C "$WTS/$name" rev-parse --absolute-git-dir)/task-ports"
   say "worktree: $WTS/$name   (branch task/$name, from $base $(git -C "$WTS/$name" log -1 --format=%h))"
   say "go there: EnterWorktree with path $WTS/$name (or cd into it)"
-  say "server:   python3 serve.py $s        (from the worktree root, in the background; it stops after 20 idle minutes)  ->  http://127.0.0.1:$s/paper/"
+  say "server:   python3 serve.py $s        (from the worktree root, in the background; it stops after 20 idle minutes)  ->  http://127.0.0.1:$s/game/"
   say "tests:    SERVE=$s PORT=$c node cdp.mjs tests/t-paper-smoke.mjs"
   say "publish:  .claude/tools/task.sh ship      finished: .claude/tools/task.sh done"
   ;;
 ship)
   name=$(cur_task) || die "ship from inside a task worktree (branch task/<name>); start one with: .claude/tools/task.sh start <name>"
   top=$(git rev-parse --show-toplevel); cd "$top" || exit 1
-  [ -n "$(untracked "$top" | grep -E '^(paper/|tests/t-)' )" ] && say "note: new files not committed (not shipped): $(untracked "$top" | grep -E '^(paper/|tests/t-)' | tr '\n' ' ')"
+  [ -n "$(untracked "$top" | grep -E '^(game/|tests/t-)' )" ] && say "note: new files not committed (not shipped): $(untracked "$top" | grep -E '^(game/|tests/t-)' | tr '\n' ' ')"
   for try in 1 2 3; do
     fetch
     git rebase -q --autostash origin/main || die "the rebase on the latest main stopped on a conflict: resolve it (git status), git rebase --continue, then ship again"
@@ -115,11 +115,9 @@ ship)
   shared=$(git -C "$MAIN" worktree list --porcelain | awk '/^worktree /{w=$2} /^branch refs\/heads\/main$/{print w}')
   if [ -n "$shared" ]; then git -C "$shared" merge -q --ff-only "$(git rev-parse HEAD)" 2>/dev/null && say "the shared checkout $shared is up to date" || say "note: the shared checkout $shared could not move forward (uncommitted edits there touch the same files, or it has commits of its own); left as it was"
   else git -C "$MAIN" branch -f main HEAD 2>/dev/null; fi
-  sleep 4; run=$(gh run list --branch main --limit 1 --json databaseId,headSha,status --jq ".[] | select(.headSha==\"$(git rev-parse HEAD)\") | .databaseId" 2>/dev/null)
-  if [ -n "$run" ]; then
-    if [ "${2:-}" = --wait ]; then gh run watch "$run" --exit-status >/dev/null 2>&1 && say "live: https://oscarvanderheide.github.io/unicorn-island/" || say "the site build $run FAILED: gh run view $run --log-failed"
-    else say "site build $run started (about a minute): gh run watch $run --exit-status"; fi
-  else say "site build not seen yet: gh run list --branch main --limit 1"; fi
+  # online: Cloudflare Pages builds nothing itself; this uploads a copy of game/ without notes or comments
+  "$top/.claude/tools/deploy-site.sh" 2>&1 | grep -E "Deployment complete|NOT built|ERROR|✘" | sed 's/^/  /'
+  say "live: https://unicorn-island.pages.dev/"
   ;;
 done)
   fetch; name=${2:-$(cur_task)} || die "which task? done <name>"; remove_task "$name"

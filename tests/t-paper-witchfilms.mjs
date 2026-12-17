@@ -23,7 +23,7 @@ export default async function (t) {
   };
   const point = async name => {
     await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-    await t.go(`http://127.0.0.1:${port}/paper/?test`);
+    await t.go(`http://127.0.0.1:${port}/game/?test`);
     for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     ok(await t.ev(`__p.storyPoint(${JSON.stringify(name)})`), `the story point "${name}"`);
     await t.sleep(2500);

@@ -37,7 +37,7 @@ const send = (method, params = {}) => new Promise(r => {
   pend.set(i, m => { clearTimeout(timer); r(m); }); ws.send(JSON.stringify({ id: i, method, params }));
 });
 await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable'); await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true });   // the profile is reused: never test yesterday's modules
-// The continuity watchdog (paper/watch.js) writes down, in a test page, what Oscar would otherwise point out: camera jumps,
+// The continuity watchdog (game/watch.js) writes down, in a test page, what Oscar would otherwise point out: camera jumps,
 // cuts in plain view, figures set down instead of walking, cards cutting into each other, someone in a solid, her hidden.
 // Its notes are taken before each page is left and at the end, and printed as CONTINUITY lines with a picture of the frame
 // before (left) and after (right, a red ring where it happens) each in tmp-shots/watch/. WATCHDIR=<dir> puts them elsewhere. WATCH=0: not printed, WATCH=all:
@@ -54,7 +54,7 @@ function printWatch() {
   if (process.env.WATCH === '0') return;
   const fs = require_fs();
   const counted = watched.filter(e => e.counted), seenOnly = watched.length - counted.length;
-  console.log(`--- continuity (paper/watch.js): ${counted.length} to look at${seenOnly ? `, ${seenOnly} pop-ins/outs noted` : ''} ---`);
+  console.log(`--- continuity (game/watch.js): ${counted.length} to look at${seenOnly ? `, ${seenOnly} pop-ins/outs noted` : ''} ---`);
   // (what the last watched run found, for task.sh ship to say before it publishes: in this worktree's own git folder)
   try {
     if (watched.length || watchPage) {

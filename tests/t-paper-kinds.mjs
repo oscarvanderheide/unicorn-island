@@ -33,7 +33,7 @@ export default async function (t) {
   };
   for (const [set, cases] of Object.entries(CASES)) {
     if (only && only !== set) continue;
-    await t.go(`http://127.0.0.1:${port}/paper/?test&set=${set}`);
+    await t.go(`http://127.0.0.1:${port}/game/?test&set=${set}`);
     for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     await t.sleep(2500);
     for (const [name, kind, act] of cases) {

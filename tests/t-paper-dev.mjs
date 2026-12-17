@@ -1,7 +1,7 @@
 // Dev mode (?dev): the story book is there, the readout says where she is, its report's link opens the same game at
 // the same spot, and the plain game shows neither.   SERVE=8766 PORT=9401 node cdp.mjs tests/t-paper-dev.mjs
 export default async function (t) {
-  const port = process.env.SERVE || 8765, base = `http://127.0.0.1:${port}/paper/`, fs = await import('node:fs'); fs.mkdirSync('tmp-shots', { recursive: true });
+  const port = process.env.SERVE || 8765, base = `http://127.0.0.1:${port}/game/`, fs = await import('node:fs'); fs.mkdirSync('tmp-shots', { recursive: true });
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   const up = async () => { for (let i = 0; i < 40 && !(await t.ev('!!(window.__p && __p.info)')); i++) await t.sleep(500); await t.sleep(2500); };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });

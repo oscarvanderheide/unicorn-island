@@ -4,7 +4,7 @@
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   const touch = (type, p) => t.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] });
-  const base = 'http://127.0.0.1:' + (process.env.SERVE || 8765) + '/paper/?set=bos&test';
+  const base = 'http://127.0.0.1:' + (process.env.SERVE || 8765) + '/game/?set=bos&test';
   await t.go(base);
   await t.ev('localStorage.clear()');
   await t.go(base + '&v=' + Date.now());

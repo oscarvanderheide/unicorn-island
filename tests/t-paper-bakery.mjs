@@ -5,7 +5,7 @@ export default async function (t) {
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   const LAND = { width: 750, height: 313, deviceScaleFactor: 2, mobile: true };
   const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { if (await t.ev(expr) === true) return true; await t.sleep(50); } return false; };
-  await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/paper/?set=wei`);
+  await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/game/?set=wei`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1500);
   await t.ev(`__p.placeAt(...(([x, z]) => [x - .6, z + 1.6])(__p.places('wei').bakery))`); await t.sleep(2500);

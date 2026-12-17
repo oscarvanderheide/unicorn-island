@@ -5,7 +5,7 @@ export default async function (t) {
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { if (await t.ev(expr) === true) return true; await t.sleep(50); } return false; };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${port}/paper/?set=dorp`);
+  await t.go(`http://127.0.0.1:${port}/game/?set=dorp`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1500);
   await t.ev(`__p.gear({ snorkel: false })`); // (no snorkel needed any more, 2026-12-04)

@@ -1,10 +1,10 @@
-// The forest trail mock-ups (paper/trailmock.js): one shot per ?trail=<kind> at a few places, 750 x 313.   SERVE=8866 KINDS=sticks,stones PLACES=start,witch node cdp.mjs tests/t-paper-trailmock.mjs
+// The forest trail mock-ups (game/trailmock.js): one shot per ?trail=<kind> at a few places, 750 x 313.   SERVE=8866 KINDS=sticks,stones PLACES=start,witch node cdp.mjs tests/t-paper-trailmock.mjs
 export default async function (t) {
   const port = process.env.SERVE, fs = await import('node:fs'); fs.mkdirSync('tmp-shots', { recursive: true });
   const kinds = (process.env.KINDS || 'now,none,flat,worn,sticks,edged,stones').split(','), places = (process.env.PLACES || 'start,clearing,witch,oak').split(',');
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   for (const k of kinds) {
-    await t.go(`http://127.0.0.1:${port}/paper/?set=bos&trail=${k}`);
+    await t.go(`http://127.0.0.1:${port}/game/?set=bos&trail=${k}`);
     for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
     await t.sleep(1500);
     for (let i = 0; i < 60 && (await t.ev('__p.info().playing')); i++) await t.sleep(500);

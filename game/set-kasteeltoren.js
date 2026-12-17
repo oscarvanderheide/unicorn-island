@@ -1,0 +1,713 @@
+// The top of the castle's tower: the magic (docs/plan/story.md "The castle: the end of the story"). Up the spiral stair
+// (set-kasteeltrap.js): a round stone top with battlements, at night, under a sky full of paper stars, the moon low.
+//   the stars    one shines brighter than the rest and pulses: a tap on it, and a line of light runs to it from the last
+//                one, with a note (each one higher); the next one lights up. Star by star she draws a big unicorn in the sky
+//   alive        the last line closes the picture: it fills with light and the unicorn is there in the sky, a shooting star
+//                goes over, stars rain down on the tower and the camera goes far back
+//   mama         (Oscar, 2026-11-28: "at the top of the castle tower in the end we make the mama grown unicorn appear. she lands
+//                next to us. then baby and moma take anna and fenna down for the feast and dancing") out of the picture steps
+//                the baby's mama, the grown unicorn, wings beating: she glides down and lands on the tower beside her baby, who
+//                runs to her; hearts. Her sister comes up the stair after them; the girls climb on, one on each unicorn, and they
+//                fly down off the tower to the hall below, which wakes up for the feast (set-kasteelzaal.js)
+//                (Oscar, 2026-11-30: "very quickly already we just weirdly instantly transition to feast room. feels buggy"): the
+//                reunion takes its time (the baby hopping at her side), and the picture dips slowly to dark as they fly off
+//   view         first time up: the island from the top, then a dip to dark (not a jump) and the camera rises from close by
+//                her to the whole sky. The tower's shot shows her and the baby on the floor under the stars (landscape too)
+//   out          walking down off the front: down the stairs to the hall
+import { THREE, paper, slab, card, circlePts, PAPER, edgeMat, whiteEdge } from './kit.js';
+import { cutout, FIGS } from './figures.js';
+import { UNICORN_STARS, STAR_NOTES } from './constellation.js';
+
+const R = 3.2;
+/** the whole unicorn in stars (Oscar: the head outline "does in no way resemble a unicorn"): taken from her own drawing
+ *  (figures.js drawGrown, 280 x 284; the horn a little longer, so it stands out as a spike), so the picture that comes alive fits the lines. Round her: the horn's tip, her nose,
+ *  her chest, a front hoof, her belly, a back hoof, her rump, the tip of her tail, her back, her ear, and back to the horn.
+ *  In the sky's measure: facing left, as the picture does; PX is one drawing unit, the height a little squeezed */
+const PX = 0.023,
+  SQ = 0.8,
+  CX0 = 0.1,
+  CY0 = 3.4;
+const sky = ([u, v]) => [CX0 - (u - 140) * PX, CY0 + (142 - v) * PX * SQ];
+const DOTS = UNICORN_STARS.map(sky),
+  NOTES = STAR_NOTES; // (her mama's outline, dot to dot, never crossing: constellation.js)
+
+export default {
+  name: 'kasteeltoren',
+  build(S) {
+    const { girl, uni, sfx } = S,
+      root = S.root,
+      P = c => paper(c);
+    // the tower's top: a round stone floor, the dark below, battlements round the back, the stair's hatch at the front
+    const table = new THREE.Mesh(new THREE.PlaneGeometry(40, 30), new THREE.MeshBasicMaterial({ color: '#232b48' }));
+    table.rotation.x = -Math.PI / 2;
+    table.position.y = -0.06;
+    root.add(table);
+    // (eight-sided, as the tower is outside: folded card, castle.js)
+    root.add(
+      slab(
+        [...Array(8)].map((_, i) => {
+          const a = Math.PI / 8 + (i * Math.PI) / 4,
+            r = R / Math.cos(Math.PI / 8);
+          return [Math.cos(a) * r, Math.sin(a) * r];
+        }),
+        0,
+        0.3,
+        P('#cfc8d6'),
+        P('#b3abc0')
+      )
+    );
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI * (1.05 + i * 0.1),
+        x = Math.cos(a) * (R - 0.15),
+        z = Math.sin(a) * (R - 0.15),
+        m = new THREE.Mesh(new THREE.BoxGeometry(0.5, i % 2 ? 0.55 : 0.8, 0.3), P(i % 2 ? '#c4bccf' : '#d6d0de'));
+      m.position.set(x, (i % 2 ? 0.55 : 0.8) / 2, z);
+      m.rotation.y = -a + Math.PI / 2;
+      m.castShadow = true;
+      root.add(m);
+    }
+    root.add(
+      slab(
+        [
+          [-0.55, R - 0.9],
+          [0.55, R - 0.9],
+          [0.55, R - 0.2],
+          [-0.55, R - 0.2]
+        ],
+        0.012,
+        0.01,
+        P('#4a3f5c'),
+        P('#4a3f5c')
+      )
+    ); // the hatch to the stairs
+    S.floor(0, circlePts(R - 0.25, 961, 40));
+    // (up here it is night, Oscar: "maybe at night"; the view over the island too)
+    let nightUp = false;
+    S.door('toren', [-R, R - 0.6, R, R + 0.3], [0, R - 1.3], [0, 1], false, () => {
+      S.night(true);
+      startView();
+    }); // (down the hatch: the top of the stair, set-kasteeltrap.js)
+    S.door('feest', [90, 90, 91, 91], [0, R - 1.3], [0, 1]); // (after the magic: straight to the hall, where the feast unfolds. Its zone is nowhere)
+    // the night sky: a big dark card, a moon, little stars everywhere
+    const SKY_Z = -R - 1.2;
+    const sky = new THREE.Mesh(new THREE.PlaneGeometry(26, 14), new THREE.MeshBasicMaterial({ color: '#26304f' }));
+    sky.position.set(0, 4.5, SKY_Z - 0.2);
+    root.add(sky);
+    const moon = card(circlePts(0.55, 962, 26), 0.02, new THREE.MeshBasicMaterial({ color: '#f6e7b8' }));
+    moon.position.set(-4.6, 4.6, SKY_Z);
+    root.add(moon);
+    const twinkle = [];
+    for (let i = 0; i < 70; i++) {
+      const x = (((i * 37) % 100) / 100) * 22 - 11,
+        y = 1.6 + (((i * 53) % 100) / 100) * 8.5;
+      const m = new THREE.Mesh(
+        new THREE.CircleGeometry(0.025 + (i % 3) * 0.015, 6),
+        new THREE.MeshBasicMaterial({ color: '#fbf5ea', transparent: true })
+      );
+      m.position.set(x, y, SKY_Z - 0.1);
+      root.add(m);
+      twinkle.push(m);
+    }
+    // the picture's stars: bigger, four points; the next one to tap shines and pulses
+    const star4 = r => {
+      const p = [];
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2 + Math.PI / 2,
+          q = i % 2 ? r * 0.38 : r;
+        p.push([Math.cos(a) * q, Math.sin(a) * q]);
+      }
+      return p;
+    };
+    const lit = c => new THREE.MeshBasicMaterial({ color: c, transparent: true });
+    const big = DOTS.map(([x, y], i) => {
+      const g = new THREE.Group();
+      g.position.set(x, y, SKY_Z + 0.05);
+      g.userData.live = true;
+      root.add(g);
+      const s = card(star4(0.22), 0.01, lit('#fff3c4'));
+      g.add(s);
+      const glow = new THREE.Mesh(new THREE.CircleGeometry(0.34, 20), lit('#ffe9a8'));
+      glow.material.opacity = 0;
+      glow.position.z = -0.01;
+      g.add(glow);
+      const hit = new THREE.Mesh(new THREE.CircleGeometry(0.6, 12), new THREE.MeshBasicMaterial({ visible: false }));
+      g.add(hit);
+      return { g, s, glow, x, y };
+    });
+    const lines = [];
+    let next = 0,
+      done = -1,
+      made = 0,
+      first = true;
+    const lineTo = (a, b) => {
+      const dx = b.x - a.x,
+        dy = b.y - a.y,
+        L = Math.hypot(dx, dy),
+        m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.07), lit('#ffe9a8'));
+      m.position.set(a.x, a.y, SKY_Z + 0.03);
+      m.rotation.z = Math.atan2(dy, dx);
+      root.add(m);
+      lines.push({ m, a, L, t: 0 });
+    };
+    big.forEach((b, i) =>
+      S.tap(
+        b.g,
+        () => {
+          // after the last star the first one shines again: she closes the picture herself (Oscar: "the final edge gets
+          // auto drawn before we click on the first star again")
+          const want = next % big.length;
+          if (i !== want || done >= 0) {
+            if (done < 0) {
+              b.g.userData.wob = 1;
+              sfx.peep();
+            }
+            return;
+          }
+          sfx.note(next === big.length ? NOTES[0] * 2 : NOTES[i]);
+          b.glow.material.opacity = 0.6;
+          S.confetti(
+            ...S.at([b.x, SKY_Z + 0.3]).flatMap((v, j) => (j ? [b.y, v] : [v])),
+            ['#fff3c4', '#ffe9a8'],
+            6,
+            S.starGeo,
+            1.2
+          );
+          if (next === big.length) {
+            lineTo(big[big.length - 1], big[0]);
+            done = 0;
+            made++;
+            return;
+          }
+          if (i > 0) lineTo(big[i - 1], b);
+          next++;
+        },
+        'ster' + i
+      )
+    );
+    // the picture that comes alive: her unicorn's own drawing, glowing, filling the outline
+    const tex = new THREE.CanvasTexture(cutout(FIGS.grown.w, FIGS.grown.h, c => FIGS.grown.draw(c, 0), PAPER, 1));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const alive = new THREE.Mesh(
+      new THREE.PlaneGeometry(FIGS.grown.w * PX, FIGS.grown.h * PX),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false })
+    );
+    alive.position.set(CX0, CY0 + (142 - FIGS.grown.h / 2) * PX * SQ, SKY_Z + 0.02);
+    alive.scale.y = SQ;
+    alive.scale.x = -1;
+    root.add(alive);
+    const shoot = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.06), lit('#fff8dc'));
+    shoot.visible = false;
+    root.add(shoot);
+    const light = S.lamp(0, '#c8d0ff', 9, 1.3);
+    light.position.set(0, 3, 0);
+    // the magic: the camera goes back, the stars rain, then down to the feast
+    const magic = {
+      look: S.at([0, SKY_Z + 1.5]),
+      rate: 0.5,
+      shot: { span: 14.5, tall: 11, rise: 0.1, riseTall: 0.16, ly: 3.2, dof: 0.2, range: 6, fx: 1, fz: 1, lag: 1 },
+      step() {}
+    };
+    // mama's coming: the camera follows her down, then holds the two of them close; it is the stage's, so mama shows while it plays
+    const meet = {
+      mama: true,
+      look: S.at([0, 0]),
+      rate: 0.9,
+      shot: { span: 9, tall: 6.6, rise: 0.14, riseTall: 0.22, ly: 1.6, dof: 0.5, range: 3, fx: 1, fz: 1, lag: 1 },
+      step() {}
+    };
+    const ease = k => k * k * (3 - 2 * k),
+      lerp = (a, b, k) => a + (b - a) * k;
+    const LAND = [1.25, -0.55],
+      BABY = [-0.15, -0.35],
+      HATCH = [0, R - 0.75];
+    let mt = -1,
+      cycle = S.gear.cycle || 0; // mama's moment: -1 not yet, then the time since she stepped out of the picture; the story round
+    const look = { span: 16.5, tall: 10.8, rise: 0.1, riseTall: 0.16, ly: 2.15, dof: 0.25, range: 5 }; // (wide and looking up: the whole picture in the sky shows)
+    /* the view (Oscar: "when at the top, we should have a nice view of the island"): the first time up here each story round,
+       before the stars, the camera looks out from the top of the castle over its garden, the mountains round it and the sea,
+       turning slowly; then back to her, and night falls */
+    const view = {
+      t: 0,
+      look: [0, 0],
+      rate: 0.6,
+      shot: {
+        span: 25,
+        tall: 16,
+        rise: 0.62,
+        riseTall: 0.78,
+        yaw: Math.PI - 0.45,
+        ly: 0,
+        dof: 0.08,
+        range: 12,
+        fx: 1,
+        fz: 1,
+        lag: 1
+      },
+      step(dt, inp) {
+        const t = (view.t += dt),
+          k = Math.min(1, t / 7);
+        // she and her baby stand up there, on the top of the castle's own tall tower, looking out (Oscar: "we see castle
+        // zoomed out but we dont see our characters on the tower top"); back to the top of the stair after the dip
+        const top = S.shared.towerTop;
+        if (top && !view.back) {
+          if (!view.home) view.home = { g: [girl.x, girl.z], u: uni ? [uni.x, uni.z] : null };
+          for (const [f, dx, dz] of [
+            [girl, -0.28, 0.12],
+            [uni, 0.3, -0.12]
+          ]) {
+            if (!f) continue;
+            f.x = top[0] + dx;
+            f.z = top[1] + dz;
+            f.floatY = f.y = top[2];
+            f.walking = f.strolling = false;
+            f.view = 'front';
+          }
+        }
+        view.shot.yaw = Math.PI - 0.45 + k * 0.9;
+        view.shot.span = 24 - k * 3;
+        if (!view.back && (t > 7.5 || (t > 1.5 && (inp.act || inp.x || inp.y)))) {
+          view.back = true;
+          S.dip(() => {
+            if (view.home) {
+              [girl.x, girl.z] = view.home.g;
+              girl.floatY = undefined;
+              girl.y = S.heightAt(girl.x, girl.z) ?? 0;
+              if (uni && view.home.u) {
+                [uni.x, uni.z] = view.home.u;
+                uni.floatY = undefined;
+                uni.y = girl.y;
+              }
+              view.home = null;
+            }
+            S.play(rise);
+            rise.t = 0;
+          }, 0.7);
+        }
+      }
+    }; // (Oscar: "all of a sudden we're out on top": a dip to dark between the two, not a jump)
+    /* back on top: the camera starts close by her and her baby and rises slowly back until the whole sky shows, the first star
+       shining in it. It ends where the tower's own shot is, so nothing jumps when it lets go */
+    const rise = {
+      t: 0,
+      look: [0, 0],
+      rate: 8,
+      shot: { ...look },
+      step(dt, inp) {
+        const t = (rise.t += dt),
+          k = ease(Math.min(1, t / 3.4));
+        rise.look = [girl.x, girl.z];
+        Object.assign(rise.shot, {
+          span: lerp(5.6, look.span, k),
+          tall: lerp(4.4, look.tall, k),
+          ly: lerp(0.35, look.ly, k),
+          rise: lerp(0.2, look.rise, k),
+          riseTall: lerp(0.28, look.riseTall, k),
+          dof: lerp(0.8, look.dof, k),
+          range: lerp(2, look.range, k)
+        });
+        if (uni && t < 0.1) {
+          uni.face = 1;
+          uni.hopV = 1.6;
+        }
+        if (t > 3.6 || (t > 1 && (inp.act || inp.x || inp.y))) S.stopPlay();
+      }
+    };
+    const startView = () => {
+      const m = S.middle('kasteel');
+      if (!m || S.coins.had('toren-uitzicht')) return;
+      S.coins.had('toren-uitzicht', true);
+      view.t = 0;
+      view.back = false;
+      view.look = [m[0], m[1] + 2.6];
+      S.play(view);
+      S.fadeIn(0.9);
+      sfx.swish(2);
+    };
+
+    const mama = S.mama(),
+      zus = S.zus();
+    const sky0 = () => {
+      const [x, z] = S.at([CX0 - 0.2, SKY_Z + 0.6]);
+      return [x, CY0 + 0.2, z];
+    };
+    /* the moment's beats (Oscar, 2026-12-02: "it feels rushed after meeting that the girls hop on"): after the hearts the sister
+       comes up and they stand together a while; the girls walk up beside the unicorns, and only then climb on and fly */
+    const ZUS_UP = 10.2,
+      HOP_ON = 15.6,
+      FLY = 17.6,
+      FLY_END = FLY + 3.8,
+      DIP = FLY + 2;
+    function stepMama(dt, time) {
+      const was = mt;
+      mt += dt;
+      const t = mt,
+        [lx, lz] = S.at(LAND),
+        [bx, bz] = S.at(BABY),
+        [hx, hz] = S.at(HATCH);
+      mama.keep = true;
+      mama.g.visible = true;
+      mama.busy = true;
+      if (uni) {
+        uni.busy = true;
+        uni.away = false;
+        uni.g.visible = true;
+      }
+      // she steps out of the picture and glides down in a wide curve, wings beating, to the tower beside her baby
+      if (t < 4.2) {
+        const [x0, y0, z0] = sky0(),
+          k = ease(Math.min(1, t / 4.2));
+        mama.flapping = true;
+        mama.view = 'side';
+        mama.face = k < 0.55 ? 1 : -1;
+        mama.x = lerp(x0, lx, k) + Math.sin(k * Math.PI) * 2.2;
+        mama.z = lerp(z0, lz, k);
+        mama.floatY = mama.y = 0;
+        mama.lift = lerp(y0, 0, k) + Math.sin(k * Math.PI) * 0.6;
+        meet.look = [lerp(x0, (lx + bx) / 2, k), lerp(z0 + 1.5, (lz + bz) / 2, k)];
+        meet.shot.ly = lerp(3.4, 1.0, k);
+        meet.shot.span = lerp(13, 6.8, k);
+        meet.shot.tall = lerp(10, 5, k);
+        if (Math.floor(t * 4) !== Math.floor((t - dt) * 4))
+          S.confetti(
+            mama.x - mama.face * 0.8,
+            mama.lift + 1.0,
+            mama.z,
+            ['#fff3c4', '#e2d8f4', '#f4a6c4'],
+            3,
+            S.starGeo,
+            0.9
+          );
+        if (uni) {
+          uni.view = 'side';
+          uni.face = Math.sign(mama.x - uni.x) || 1;
+          if (Math.floor(t * 1.4) !== Math.floor((t - dt) * 1.4)) {
+            uni.hopV = 2.4;
+            sfx.neigh();
+          }
+        }
+      } else if (t < FLY) {
+        mama.flapping = false;
+        mama.lift = 0;
+        mama.x = lx;
+        mama.z = lz;
+        mama.floatY = undefined;
+        mama.face = t < HOP_ON - 0.4 ? -1 : 1;
+        mama.view = 'side';
+      }
+      if (was < 4.2 && t >= 4.2) {
+        mama.hopV = 1.6;
+        sfx.thud();
+        sfx.neigh();
+        S.confetti(lx, 0.2, lz + 0.1, ['#fff3c4', '#e2d8f4', '#bba6ea'], 16, S.starGeo, 2.2);
+        girl.face = 1;
+      }
+      if (t >= 4.4 && t < HOP_ON) {
+        const [sx, sz] = S.at(t < 12.6 ? [-1.55, 0.35] : [BABY[0] - 0.75, BABY[1] + 0.45]),
+          d = Math.hypot(sx - girl.x, sz - girl.z);
+        if (d > 0.05) {
+          const st = Math.min(d, 1.6 * dt);
+          girl.dirX = (sx - girl.x) / d;
+          girl.dirZ = (sz - girl.z) / d;
+          girl.x += girl.dirX * st;
+          girl.z += girl.dirZ * st;
+          girl.walking = true;
+        } else {
+          girl.walking = false;
+          girl.face = 1;
+          girl.view = 'side';
+        }
+      }
+      // her baby runs to her; they nuzzle; hearts
+      if (uni && t >= 4.2 && t < FLY) {
+        const d = Math.hypot(bx - uni.x, bz - uni.z);
+        if (d > 0.05) {
+          const st = Math.min(d, 2.6 * dt);
+          uni.x += ((bx - uni.x) / d) * st;
+          uni.z += ((bz - uni.z) / d) * st;
+          uni.strolling = true;
+          uni.face = 1;
+        } else {
+          // at her mama's side she stands side on, nose to nose with her (Oscar: "only seen from the back when she meets her mum")
+          uni.strolling = false;
+          uni.face = 1;
+          uni.view = 'side';
+        }
+      }
+      if (t > 5.6 && t < 10.4) {
+        mama.lean = Math.min(0.16, (t - 5.6) * 0.3);
+        if (uni) uni.lean = -Math.min(0.1, (t - 5.6) * 0.2);
+      } else if (t >= 10.4 && t < FLY) {
+        mama.lean *= Math.exp(-dt * 3);
+        if (uni) uni.lean *= Math.exp(-dt * 3);
+      }
+      if (was < 5.8 && t >= 5.8) {
+        sfx.chime();
+        if (uni) uni.hopV = 2.8;
+      }
+      if (t > 5.8 && t < 10.2 && Math.floor(t * 3) !== Math.floor((t - dt) * 3))
+        S.confetti(
+          (lx + bx) / 2,
+          1.5,
+          (lz + bz) / 2 + 0.1,
+          ['#f4a6c4', '#e98f8f', '#f8dde4'],
+          3,
+          S.heartGeo || S.starGeo,
+          1.2
+        );
+      // and she is so happy: little hops at her mama's side, a neigh now and then, mama bending down to her
+      if (uni && t > 6.6 && t < 10 && Math.floor(t / 1.1) !== Math.floor((t - dt) / 1.1)) {
+        uni.hopV = 2 + (Math.floor(t) % 2) * 0.8;
+        if (Math.floor(t / 1.1) % 2) sfx.neigh();
+      }
+      if (t > 4.2 && t < FLY) {
+        meet.look = [(lx + bx) / 2 - 0.2, (lz + bz) / 2 + 0.2];
+        const k = Math.min(1, (t - 4.2) / 2);
+        meet.shot.span = lerp(6.8, 6.0, k);
+        meet.shot.ly = 0.9;
+      }
+      // her sister comes up the stair after them, and runs over
+      if (zus && t >= ZUS_UP && t < HOP_ON) {
+        zus.out = true;
+        zus.dozing = false;
+        zus.g.visible = true;
+        zus.poseName = null;
+        zus.lift = 0;
+        zus.lean = 0;
+        zus.asleep = false;
+        if (was < ZUS_UP) {
+          zus.x = hx;
+          zus.z = hz;
+          zus.y = 0;
+          zus.hopV = 2.6;
+          sfx.hop();
+        }
+        const [tx, tz] = S.at([LAND[0] + 0.95, LAND[1] + 0.75]),
+          d = Math.hypot(tx - zus.x, tz - zus.z);
+        if (d > 0.05) {
+          const st = Math.min(d, 1.8 * dt);
+          zus.dirX = (tx - zus.x) / d;
+          zus.dirZ = (tz - zus.z) / d;
+          zus.x += zus.dirX * st;
+          zus.z += zus.dirZ * st;
+          zus.walking = true;
+        } else {
+          zus.walking = false;
+          zus.view = 'front';
+        }
+      }
+      /* up they climb, one on each unicorn: a little crouch, then a hop in an arc from where she stands up onto its back
+         (Oscar: "when the two girls get on the unicorn, its kinda weird it happens like instantly"); her sister a moment
+         after her. `k` 0 on the floor, 1 in the seat */
+      const ride = (f, u, k = 1) => {
+        const st = S.seat(u),
+          sx = u.x - u.face * st[3],
+          sz = u.z + 0.06,
+          from = f.hopFrom || [sx, sz],
+          e = ease(k);
+        f.x = lerp(from[0], sx, e);
+        f.z = lerp(from[1], sz, e);
+        f.floatY = f.y = 0;
+        f.lift = ((u.lift || 0) + st[0]) * e + Math.sin(k * Math.PI) * 0.55;
+        f.poseName = k > 0.55 ? 'ride' : k > 0 ? 'up' : null;
+        f.view = 'side';
+        f.face = k < 1 ? Math.sign(sx - from[0]) || u.face : u.face;
+        f.walking = false;
+        f.hopV = 0;
+        f.hop = 0;
+      };
+      const HOP_T = 0.75,
+        ZUS_LAG = 0.45;
+      if (was < HOP_ON && t >= HOP_ON) {
+        girl.hopFrom = [girl.x, girl.z];
+        if (zus) zus.hopFrom = [zus.x, zus.z];
+      }
+      if (was < HOP_ON + 0.25 && t >= HOP_ON + 0.25) sfx.hop();
+      if (was < HOP_ON + 0.25 + ZUS_LAG && t >= HOP_ON + 0.25 + ZUS_LAG) sfx.hop();
+      if (was < HOP_ON + 0.25 + HOP_T && t >= HOP_ON + 0.25 + HOP_T) {
+        sfx.thud();
+        if (uni) uni.hopV = 1.2;
+      }
+      // and off they fly, over the battlements at the front, down to the hall
+      if (t >= FLY && t < FLY_END) {
+        const k = ease(Math.min(1, (t - FLY) / 3.4));
+        mama.flapping = true;
+        if (uni) uni.flapping = true;
+        for (const [u, x0, z0, up] of [[mama, lx, lz, 0], uni ? [uni, bx, bz, 0.3] : null].filter(Boolean)) {
+          u.x = x0 + k * 2.6;
+          u.z = z0 + k * 1.6;
+          u.floatY = u.y = 0;
+          u.lift = up + k * 2.2 + Math.sin(k * Math.PI) * 0.5;
+        } // (up and away off the front of the tower: the hall is below)
+        meet.shot.span = lerp(6.0, 8.5, k);
+        meet.shot.ly = 1.2 + mama.lift * 0.6;
+        meet.look = [(mama.x + (uni ? uni.x : mama.x)) / 2 - 0.2, (mama.z + (uni ? uni.z : mama.z)) / 2 - 0.9];
+        if (Math.floor(t * 5) !== Math.floor((t - dt) * 5))
+          S.confetti(mama.x - 1, mama.lift + 1, mama.z, ['#fff3c4', '#e2d8f4'], 2, S.starGeo, 0.8);
+      }
+      if (was < FLY && t >= FLY) {
+        sfx.whoosh();
+        sfx.neigh();
+      }
+      if (t >= HOP_ON && t < FLY_END) {
+        // (a crouch first: 0.25 s standing, knees bent, then the hop)
+        const kOf = lag => Math.min(1, Math.max(0, (t - HOP_ON - 0.25 - lag) / HOP_T));
+        if (uni) {
+          uni.face = 1;
+          uni.view = 'side';
+          ride(girl, uni, kOf(0));
+        }
+        mama.face = 1;
+        if (zus) ride(zus, mama, kOf(ZUS_LAG));
+      }
+      if (was < DIP && t >= DIP)
+        S.dip(() => {
+          // down to the hall, which wakes up for the feast: the picture dips to dark while they fly off, and in the hall they come flying in
+          mt = -2;
+          mama.flapping = false;
+          mama.lift = 0;
+          mama.lean = 0;
+          mama.busy = false;
+          if (uni) {
+            uni.flapping = false;
+            uni.lift = 0;
+            uni.lean = 0;
+            uni.busy = false;
+            uni.strolling = false;
+          }
+          for (const f of [girl, zus].filter(Boolean)) {
+            f.hopFrom = null;
+            f.lift = 0;
+            f.poseName = null;
+            f.floatY = undefined;
+            f.view = 'front';
+            f.walking = false;
+          }
+          S.coins.had('magie', true);
+          S.shared.unfoldNext = true;
+          S.stopPlay();
+          S.through('feest');
+        }, 1);
+    }
+
+    return {
+      start: [0, R - 1.3],
+      uni: [-1.0, R - 1.6],
+      shadow: { follow: 20 },
+      step({ dt, time }) {
+        // (up here it is night, however she came up: by the stair, a save, the story book)
+        const upHere = S.where() === 'kasteeltoren';
+        if (upHere && !nightUp) S.night(true);
+        nightUp = upHere;
+        // a new story round (after the flight home): the stars are dark again, the picture undrawn
+        if ((S.gear.cycle || 0) !== cycle) {
+          cycle = S.gear.cycle || 0;
+          for (const l of lines) {
+            root.remove(l.m);
+            l.m.geometry.dispose();
+          }
+          lines.length = 0;
+          next = 0;
+          done = -1;
+          mt = -1;
+          alive.material.opacity = 0;
+          first = true;
+        }
+        if (first) {
+          first = false;
+          if (S.coins.had('magie')) {
+            next = big.length;
+            for (let i = 1; i < big.length; i++) lineTo(big[i - 1], big[i]);
+            lineTo(big[big.length - 1], big[0]);
+            for (const l of lines) l.t = 1;
+            done = 99;
+          }
+        } // (drawn before, in this save: the picture is there)
+        light.intensity += (1.6 - light.intensity) * Math.min(1, dt * 3);
+        for (const [i, m] of twinkle.entries()) m.material.opacity = 0.55 + Math.sin(time * (1 + (i % 4)) + i) * 0.35;
+        big.forEach((b, i) => {
+          const on = i === next % big.length && done < 0,
+            want = on ? 0.4 + Math.sin(time * 5) * 0.25 : i < next || done >= 0 ? 0.3 : 0;
+          b.glow.material.opacity += (want - b.glow.material.opacity) * Math.min(1, dt * 6);
+          b.s.scale.setScalar(on ? 1.25 + Math.sin(time * 5) * 0.2 : 1);
+          b.g.userData.wob = Math.max(0, (b.g.userData.wob || 0) - dt * 2);
+          b.g.rotation.z = Math.sin((b.g.userData.wob || 0) * 16) * (b.g.userData.wob || 0) * 0.3;
+        });
+        for (const l of lines) {
+          l.t = Math.min(1, l.t + dt * 2.2);
+          l.m.scale.x = Math.max(0.001, l.L * l.t);
+          l.m.position.set(
+            l.a.x + (Math.cos(l.m.rotation.z) * l.L * l.t) / 2,
+            l.a.y + (Math.sin(l.m.rotation.z) * l.L * l.t) / 2,
+            SKY_Z + 0.03
+          );
+        }
+        // her unicorn's horn glows while she draws (up here only: this runs wherever she is, and on every island it rained stars)
+        if (
+          uni &&
+          !uni.away &&
+          done < 0 &&
+          S.where() === 'kasteeltoren' &&
+          Math.floor(time * 1.5) !== Math.floor((time - dt) * 1.5)
+        )
+          S.confetti(
+            uni.x + uni.face * 0.55,
+            (uni.y || 0) + 1.75,
+            uni.z + 0.05,
+            ['#fff3c4', '#e2d8f4'],
+            2,
+            S.starGeo,
+            0.8
+          );
+        if (done >= 90) alive.material.opacity = 0.9;
+        else if (done >= 0) {
+          const was = done;
+          done += dt;
+          if (was < 0.6 && done >= 0.6) {
+            S.play(magic);
+            sfx.chime();
+            sfx.song('twinkle', 'musicbox');
+            if (uni && !uni.away) {
+              uni.hopV = 3;
+              sfx.neigh();
+            }
+          }
+          alive.material.opacity = Math.min(0.9, Math.max(0, (done - 0.6) / 1.6));
+          if (done > 2.2 && done < 3.4) {
+            const k = (done - 2.2) / 1.2;
+            shoot.visible = true;
+            shoot.position.set(6 - k * 12, 7.5 - k * 3, SKY_Z + 0.1);
+            shoot.rotation.z = 0.24;
+          } else shoot.visible = false;
+          if (done > 2.8 && done < 6 && Math.floor(done * 5) !== Math.floor((done - dt) * 5)) {
+            const [x, z] = S.at([(Math.random() - 0.5) * 5, (Math.random() - 0.5) * 3]);
+            S.confetti(x, 4.5, z, ['#fff3c4', '#f4a6c4', '#9ed9cf', '#bba6ea', '#f2c65c'], 10, S.starGeo, 1.4);
+          }
+          if (was < 3.6 && done >= 3.6) {
+            mt = 0;
+            S.stopPlay();
+            S.play(meet);
+            S.coins.reward('magie-sterren', girl.x, girl.y + 1.4, girl.z);
+          }
+          if (mt >= 0) alive.material.opacity = Math.max(0, 0.9 - mt / 1.2);
+        } else alive.material.opacity = 0;
+        if (mt >= 0) stepMama(dt, time);
+      },
+      toys: {
+        toren: {
+          view: () => startView(),
+          state: () => ({
+            next,
+            of: big.length,
+            done: done >= 0,
+            made,
+            magic: S.coins.had('magie'),
+            mama: +mt.toFixed(1)
+          })
+        }
+      },
+      shots: [{ name: 'toren', ax: 0, az: 0, fx: 0.3, fy: 0.2, fz: 0.2, lag: 1, ...look }],
+      spots: Object.fromEntries(big.map((b, i) => ['ster' + i, [b.x, b.y, SKY_Z + 0.05]])),
+      places: { start: [0, R - 1.3], middle: [0, 0] }
+    };
+  }
+};

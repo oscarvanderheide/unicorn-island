@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 
 export default async function (t) {
-  await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/paper/?test&set=bos');
+  await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/game/?test&set=bos');
   for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1500);
   const modes = process.env.MODE && process.env.MODE !== 'both' ? [process.env.MODE] : ['kinds', 'pairs'];

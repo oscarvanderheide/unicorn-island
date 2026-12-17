@@ -7,7 +7,7 @@ description: A second pair of eyes on how an island of the game looks from the c
 
 Many of Oscar's corrections are things a screenshot already showed: a prop running into the bed, a tree in front of her, flowers scattered like litter, a ladder through her. Whoever placed them looks at the shot and sees what they meant to build. This skill has someone else look.
 
-Islands (set names): `dorp` `bos` `wei` `strand` `regenboog` `sneeuw` `kasteel`, and rooms such as `huis` `boomhut` `kasteelzaal`. No island given: the ones changed on this branch (`git diff --name-only origin/main -- paper/set-*.js`). Optional places: `PLACES=start,swing`.
+Islands (set names): `dorp` `bos` `wei` `strand` `regenboog` `sneeuw` `kasteel`, and rooms such as `huis` `boomhut` `kasteelzaal`. No island given: the ones changed on this branch (`git diff --name-only origin/main -- game/set-*.js`). Optional places: `PLACES=start,swing`.
 
 ## 1. Shoot
 

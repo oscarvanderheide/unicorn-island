@@ -11,11 +11,11 @@ export default async function (t) {
   const table = () => t.ev("__p.toy('playTable')");
   const only = process.env.ONLY;
   // a clean table to start from; after that each island's animal goes on top of what rides on her head already
-  await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/paper/?set=dorp&test');
+  await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/game/?set=dorp&test');
   await t.ev('localStorage.clear()');
   for (const set of Object.keys(PETS)) {
     if (only && only !== set) continue;
-    await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/paper/?set=' + set + '&test&v=' + Date.now());
+    await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/game/?set=' + set + '&test&v=' + Date.now());
     for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
     await t.sleep(1500);
     const name = PETS[set] || (await t.ev("__p.dbg.figures.find(f=>f.name.startsWith('pinguin') && f.name!=='pinguinkuiken' && f.g.visible)?.name"));

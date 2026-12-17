@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
-  await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/paper/?set=bos&test&v=' + Date.now());
+  await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/game/?set=bos&test&v=' + Date.now());
   for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1500);
   const st = () => t.ev("__p.toy('bladeren')");

@@ -43,9 +43,9 @@ export default async function (t) {
     await shot(name + '-2-asleep');
   };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${port}/paper/?test`);
+  await t.go(`http://127.0.0.1:${port}/game/?test`);
   await t.ev(`(() => { for (const n of [1, 2, 3]) localStorage.removeItem('eh-paper-save-' + n); localStorage.setItem('eh-paper-slot', '1'); return true; })()`);
-  await t.go(`http://127.0.0.1:${port}/paper/`);
+  await t.go(`http://127.0.0.1:${port}/game/`);
   ok(await until(`!!document.querySelector('.op-play')`, 20), 'no saves: the play button');
   await t.ev(`document.querySelector('.op-play').click()`);
   await mirrorFirst('play');
@@ -53,7 +53,7 @@ export default async function (t) {
   await shot('play-3-dream');
   // a game with a save in another slot: the title shows cards; the empty one (slot 1) starts a new game the same way
   await t.ev(`(() => { localStorage.setItem('eh-paper-save-2', JSON.stringify({ v: 1, who: 'anna', stage: 'egg' })); return true; })()`);
-  await t.go(`http://127.0.0.1:${port}/paper/`);
+  await t.go(`http://127.0.0.1:${port}/game/`);
   ok(await until(`document.querySelectorAll('.op-picks .savecard').length === 3`, 20), 'cards on the title');
   await t.sleep(600);
   await t.ev(`document.querySelectorAll('.op-picks .savecard')[0].click()`);

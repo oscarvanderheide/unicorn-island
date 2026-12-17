@@ -6,7 +6,7 @@ export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs');
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { const v = await t.ev(expr); if (v && !(typeof v === 'string' && v.startsWith('ERR'))) return true; await t.sleep(50); } return false; };
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true }); await t.go(`http://127.0.0.1:${port}/paper/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true }); await t.go(`http://127.0.0.1:${port}/game/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   ok(await t.ev(`__p.storyPoint("The witch, with the egg (meeting her)")`), 'the story point'); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
   ok(await until(`__p.toy('heks') && __p.toy('heks').mode === 'meet'`, 8), 'the meeting begins');
   const dir = 'tests/tmp/meet'; fs.mkdirSync(dir, { recursive: true });

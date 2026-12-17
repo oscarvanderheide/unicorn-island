@@ -13,7 +13,7 @@ export default async function (t) {
   await t.send('Profiler.enable');
   await t.send('Profiler.setSamplingInterval', { interval: 200 });
   for (const name of (process.env.SETS || 'dorp,wei,strand,bos,kasteel').split(',')) {
-    await t.go(`http://127.0.0.1:${port}/paper/?set=${name}&fps${Q}`);
+    await t.go(`http://127.0.0.1:${port}/game/?set=${name}&fps${Q}`);
     for (let i = 0; i < 30 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     await t.sleep(4000);
     // frame times straight from rAF, over the same window as the profile

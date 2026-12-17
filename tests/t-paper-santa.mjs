@@ -1,6 +1,6 @@
 export default async function (t) {
   (await import('node:fs')).mkdirSync('tmp-shots', { recursive: true });
-  await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/paper/?set=sneeuw');
+  await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/game/?set=sneeuw');
   async function until(expr, seconds = 10) {
     for (let i=0; i<seconds*5; i++) {
       if (await t.ev(expr) === true) return;

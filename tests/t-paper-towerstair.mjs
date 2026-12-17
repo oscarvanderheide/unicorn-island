@@ -10,7 +10,7 @@ export default async function (t) {
   for (const f of fs.readdirSync(dir)) fs.unlinkSync(dir + '/' + f);
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${port}/paper/?test&set=kasteeltrap`);
+  await t.go(`http://127.0.0.1:${port}/game/?test&set=kasteeltrap`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(2000);
   // the stair's middle in the world: the start place is 2.75 south of it

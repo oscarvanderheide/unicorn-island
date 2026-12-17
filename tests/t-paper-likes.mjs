@@ -13,7 +13,7 @@ export default async function (t) {
     return false;
   };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${port}/paper/?test&set=dorp`);
+  await t.go(`http://127.0.0.1:${port}/game/?test&set=dorp`);
   for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   await t.sleep(2500);
   await t.ev(`localStorage.removeItem('eh-paper-save-test')`);
@@ -84,7 +84,7 @@ export default async function (t) {
   }
   if (!only || only === 'bos') {
     // the harpist loves a flower: hearts, and she sits down to listen
-    await t.go(`http://127.0.0.1:${port}/paper/?test&set=bos`);
+    await t.go(`http://127.0.0.1:${port}/game/?test&set=bos`);
     for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     await t.sleep(2500);
     await near('harpist', 1.6, 1.2);
@@ -99,7 +99,7 @@ export default async function (t) {
   }
   if (!only || only === 'kasteel') {
     // the little dragon toasts a flower before he eats it
-    await t.go(`http://127.0.0.1:${port}/paper/?test&set=kasteel`);
+    await t.go(`http://127.0.0.1:${port}/game/?test&set=kasteel`);
     for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     await t.sleep(2500);
     await near('draakje', -1.6, 1.2);

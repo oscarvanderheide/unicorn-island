@@ -4,9 +4,9 @@
 #  2. no `// note` patched into the middle of a line has swallowed the code after it (tests/swallow.py)
 #  3. then prettier formats it the way every paper file is (only when the checkout has .prettierrc.json)
 # Exit 2 sends the message back to Claude, who must fix it before going on. Other files: nothing.
-# Test by hand:  echo '{"tool_input":{"file_path":"/abs/path/paper/kit.js"}}' | sh .claude/hooks/check-js.sh
+# Test by hand:  echo '{"tool_input":{"file_path":"/abs/path/game/kit.js"}}' | sh .claude/hooks/check-js.sh
 f=$(jq -r '.tool_input.file_path // .tool_response.filePath // empty')
-case "$f" in */paper/*.js) ;; *) exit 0 ;; esac
+case "$f" in */game/*.js) ;; *) exit 0 ;; esac
 [ -f "$f" ] || exit 0
 if ! err=$(node --input-type=module --check < "$f" 2>&1); then
   printf 'SYNTAX ERROR in %s (the page will not load):\n%s\n' "$f" "$(printf '%s' "$err" | head -6)" >&2

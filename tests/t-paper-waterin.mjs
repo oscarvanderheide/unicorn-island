@@ -12,7 +12,7 @@ export default async function (t) {
     return false;
   };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${port}/paper/?test&set=strand`);
+  await t.go(`http://127.0.0.1:${port}/game/?test&set=strand`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1500);
   await t.ev('__p.open(); __p.gear({ snorkel: false })');

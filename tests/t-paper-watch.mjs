@@ -1,4 +1,4 @@
-// The continuity sweep: every story point of the book, played with nobody touching it, while the watchdog (paper/watch.js)
+// The continuity sweep: every story point of the book, played with nobody touching it, while the watchdog (game/watch.js)
 // looks at every frame; then she walks (really walks, as a tap sends her) to a few of the island's named places, so the
 // unicorn, her sister and whoever stands about are watched on the way too. What it found comes out as CONTINUITY lines
 // at the end (cdp.mjs), each with a picture of the frame before and after in tmp-shots/watch/.
@@ -15,7 +15,7 @@ export default async function (t) {
     to = +(process.env.TO ?? 999);
   const open = async () => {
     await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-    await t.go(`http://127.0.0.1:${port}/paper/?test`);
+    await t.go(`http://127.0.0.1:${port}/game/?test`);
     for (let i = 0; i < 30 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   };
   await open();

@@ -1,7 +1,7 @@
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 900, height: 450, deviceScaleFactor: 3, mobile: true });
   for (const who of ['anna', 'fenna']) {
-    await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/paper/?test&set=mri&who=' + who);
+    await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/game/?test&set=mri&who=' + who);
     async function wait(expr) {
       for (let i = 0; i < 200; i++) {
         if ((await t.ev(expr)) === true) return;

@@ -23,7 +23,7 @@ export default async function (t) {
     fs.writeFileSync(`${dir}/${n}.png`, Buffer.from(r.result.data, 'base64'));
   };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${port}/paper/?test`);
+  await t.go(`http://127.0.0.1:${port}/game/?test`);
   for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   ok(await t.ev(`__p.storyPoint("Three feathers: to the witch")`), 'the story point');
   await t.sleep(2500);

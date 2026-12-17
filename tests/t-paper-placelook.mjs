@@ -7,7 +7,7 @@ export default async function (t) {
   const sets = (process.env.SETS || 'dorp,wei,bos,strand,regenboog,sneeuw,kasteel').split(','), only = process.env.PLACES ? process.env.PLACES.split(',') : null;
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   for (const set of sets) {
-    await t.go(`http://127.0.0.1:${port}/paper/?set=${set}`);
+    await t.go(`http://127.0.0.1:${port}/game/?set=${set}`);
     for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
     await t.sleep(1500);
     for (let i = 0; i < 60 && (await t.ev('__p.info().playing')); i++) await t.sleep(500);   // (a film on arriving, like mama flying on the candy island: let it end first)

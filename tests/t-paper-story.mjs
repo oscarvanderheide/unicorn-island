@@ -7,7 +7,7 @@ export default async function (t) {
   const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { const v = await t.ev(expr); if (typeof v === 'string' && v.startsWith('ERR')) { console.log('FAIL the page threw: ' + v); return false; } if (v) return true; await t.sleep(50); } return false; };
   const clickAt = async (x, y, z) => { const [sx, sy] = await t.ev(`__p.point(${x}, ${y}, ${z})`); await t.click(sx, sy); };
   const clickOn = async name => { const [sx, sy] = await t.ev(`__p.screen('${name}')`); await t.click(sx, sy); };
-  const point = async name => { await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/paper/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
+  const point = async name => { await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/game/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     ok(await t.ev(`__p.storyPoint(${JSON.stringify(name)})`), `the story point "${name}"`); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500); };
   if (!only || only === 'hatch') {
     await point('The meadow: the egg to the nest on the hill');
@@ -62,7 +62,7 @@ export default async function (t) {
   }
   if (!only || only === 'crossing') {
     // the forest's crossing: the paths start at the old beech; hide and seek with her sister (crossing.js)
-    await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/paper/?set=bos`); for (let i = 0; i < 30 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(2500);
+    await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/game/?set=bos`); for (let i = 0; i < 30 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(2500);
     const b = await t.ev(`__p.places('bos')`);
     for (const k of ['grot', 'witch', 'atelier', 'orchard', 'oak', 'picnic', 'harp', 'nook', 'zwijn']) ok(await t.ev(`__p.canReach(${b[k][0]}, ${b[k][1]})`), 'from the bridge she can walk to: ' + k);
     await t.ev(`__p.placeAt(${b.crossing[0] + .4}, ${b.crossing[1] + 1.2})`); await t.sleep(2500); await t.shot('tmp-shots/x-1-crossing-land.png');
@@ -93,7 +93,7 @@ export default async function (t) {
     ok(!(await t.ev('__p.fallen()')).some(o => o.kind === 'veer-papegaai'), 'but its feather comes only with the oar (t-paper-parrotoar.mjs)');
   }
   if (!only || only === 'mountain') {
-    await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/paper/?set=wei`); await t.sleep(3500); await t.ev(`__p.gear({ wings: false })`);
+    await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/game/?set=wei`); await t.sleep(3500); await t.ev(`__p.gear({ wings: false })`);
     const w = await t.ev(`__p.places('wei')`); const ox = w.far[0] - 28.4, oz = w.far[1] + 2.6;
     await t.ev(`__p.placeAt(${29.7 + ox}, ${-5 + oz})`); await t.sleep(2000);
     for (const [x, z] of [[29.7, -7.6], [28.7, -7.6], [28.0, -7.8], [27.6, -7.8], [27.1, -8.0], [26.2, -8.0], [24.0, -8.0]]) { await t.ev(`__p.walkTo(${x + ox}, ${z + oz})`); await t.sleep(2200); }

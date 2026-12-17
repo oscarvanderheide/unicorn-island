@@ -8,7 +8,7 @@ export default async function (t) {
   const shot = n => t.shot(`tmp-shots/sun-${n}.png`);
   const clickAt = async (x, y, z) => { const [sx, sy] = await t.ev(`__p.point(${x}, ${y}, ${z})`); await t.click(sx, sy); };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${port}/paper/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
+  await t.go(`http://127.0.0.1:${port}/game/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   ok(await t.ev(`__p.storyPoint('The mountain: the egg up to the nest on the top')`), 'story point'); await t.sleep(4000);
   const nest = () => t.ev(`__p.toy('nest')`);
   { const n = (await nest()).nestAt; await clickAt(n[0], n[1] + .1, n[2]); }

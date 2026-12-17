@@ -4,7 +4,7 @@
 import re, glob, sys
 pat = re.compile(r"(\); |; |\) )(S\.\w+\(|const |let |for \(|if \(|root\.add|step\w*\(|return |\w+\.step\(|else |\w+\.\w+(\.\w+)? = )")
 bad = 0
-for f in sys.argv[1:] or sorted(glob.glob('paper/*.js')):
+for f in sys.argv[1:] or sorted(glob.glob('game/*.js')):
     for n, line in enumerate(open(f).read().split('\n'), 1):
         st = line.strip()
         if st.startswith('//') or st.startswith('*') or st.startswith('/*'): continue

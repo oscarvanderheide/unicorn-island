@@ -1,9 +1,9 @@
-// What she can play with (paper/toys.js and the sets): the swing, the slide, and more as it is built.
+// What she can play with (game/toys.js and the sets): the swing, the slide, and more as it is built.
 //   SERVE=8766 node cdp.mjs tests/t-paper-play.mjs      shots in tmp-shots/y-*.png      ONLY=swing runs one part
 export default async function (t) {
   const port = process.env.SERVE || 8765, only = process.env.ONLY || '', fs = await import('node:fs'); fs.mkdirSync('tmp-shots', { recursive: true });
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
-  const open = async (q, m) => { await t.send('Emulation.setDeviceMetricsOverride', m); await t.go(`http://127.0.0.1:${port}/paper/${q === '' ? '?new' : q}`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); };
+  const open = async (q, m) => { await t.send('Emulation.setDeviceMetricsOverride', m); await t.go(`http://127.0.0.1:${port}/game/${q === '' ? '?new' : q}`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); };
   const DESK = { width: 1200, height: 750, deviceScaleFactor: 1, mobile: false }, LAND = { width: 750, height: 313, deviceScaleFactor: 2, mobile: true };
   const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { const v = await t.ev(expr); if (typeof v === 'string' && v.startsWith('ERR')) { console.log('FAIL the page threw: ' + v); return false; } if (v) return true; await t.sleep(50); } return false; };   // (an error is never a yes)
   const mouse = (type, x, y) => t.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1, pointerType: 'mouse' });
@@ -587,7 +587,7 @@ export default async function (t) {
 
   /* ---------------- saving: three saves, the one played last opens where she left it ---------------- */
   if (!only || only === 'save') {
-    const bare = async () => { await t.go(`http://127.0.0.1:${port}/paper/`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500); };
+    const bare = async () => { await t.go(`http://127.0.0.1:${port}/game/`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500); };
     const center = async sel => t.ev(`(r => [r.left + r.width / 2, r.top + r.height / 2])(document.querySelector('${sel}').getBoundingClientRect())`);
     await open('', LAND); await t.sleep(1500); ok((await t.ev('__p.quest()')).stage === 'dream', 'a fresh save begins with the dream');
     await t.ev(`__p.quest({ stage: 'zoek' })`); await t.ev(`__p.keys(['d'])`); await t.sleep(300); await t.ev(`__p.keys([])`); await t.sleep(900);
@@ -657,9 +657,9 @@ export default async function (t) {
   if (!only || only === 'savewings') {
     await open('', LAND); await t.sleep(1500); await t.ev(`__p.quest({ stage: 'zoek' })`); await t.ev(`__p.keys(['d'])`); await t.sleep(300); await t.ev(`__p.keys([])`); await t.sleep(900);
     await t.ev('__p.hatched()'); await t.ev(`__p.gear({ grown: true, wings: false, feathers: ['uil', 'papegaai'] })`); await t.sleep(5000);
-    await t.go(`http://127.0.0.1:${port}/paper/`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500);
+    await t.go(`http://127.0.0.1:${port}/game/`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500);
     const a = await t.ev('__p.ride()'); ok(!a.wings && a.feathers.join() === 'uil,papegaai' && (await t.ev(`__p.dbg.figures.find(f => f.name === 'unicorn').spec === undefined || __p.dbg.figures.find(f => f.name === 'unicorn').w === 220`)), 'opened again (a save from when she grew): the baby unicorn, and the two feathers she had');
-    await t.ev(`__p.gear({ wings: true, feathers: [] })`); await t.sleep(5000); await t.go(`http://127.0.0.1:${port}/paper/`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500);
+    await t.ev(`__p.gear({ wings: true, feathers: [] })`); await t.sleep(5000); await t.go(`http://127.0.0.1:${port}/game/`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500);
     ok((await t.ev('__p.ride()')).wings, 'and her wings'); await t.shot('tmp-shots/y-save-wings-land.png');
   }
 

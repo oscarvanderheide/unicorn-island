@@ -24,7 +24,7 @@ export default async function (t) {
   };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   // a save to copy: the test game, a little way into the story
-  await t.go(`http://127.0.0.1:${port}/paper/?test`);
+  await t.go(`http://127.0.0.1:${port}/game/?test`);
   for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   ok(await t.ev(`__p.storyPoint("The unicorn is out (she can ride her)")`), 'story point');
   await t.sleep(2500);
@@ -39,7 +39,7 @@ export default async function (t) {
     return true;
   })()`);
   // the title, as the girls see it
-  await t.go(`http://127.0.0.1:${port}/paper/`);
+  await t.go(`http://127.0.0.1:${port}/game/`);
   ok(await until(`document.querySelectorAll('.op-picks .savebin:not(.gone)').length === 2`, 20), 'two saves on the title');
   await t.sleep(800);
   await shot('0-cards');

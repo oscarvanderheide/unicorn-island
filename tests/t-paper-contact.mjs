@@ -1,6 +1,6 @@
 export default async function (t) {
   await t.go(
-    'http://127.0.0.1:' + (process.env.SERVE || 8765) + '/paper/?test&set=mri&who=' + (process.env.WHO || 'anna')
+    'http://127.0.0.1:' + (process.env.SERVE || 8765) + '/game/?test&set=mri&who=' + (process.env.WHO || 'anna')
   );
   async function wait(expr) {
     for (let i = 0; i < 180; i++) {

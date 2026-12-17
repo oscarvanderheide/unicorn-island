@@ -4,7 +4,7 @@ export default async function (t) {
   const port = process.env.SERVE || 8765;
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${port}/paper/?test&set=wei`);
+  await t.go(`http://127.0.0.1:${port}/game/?test&set=wei`);
   for (let i = 0; i < 30 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   const w = await t.ev(`__p.places('wei')`),
     [x, z] = w.start;

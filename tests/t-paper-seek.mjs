@@ -13,7 +13,7 @@ export default async function (t) {
   const small = f => execSync(`sips -Z 750 ${f} --out ${f.replace('.png', '-s.png')} >/dev/null 2>&1`);
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   for (const s of sets) {
-    await t.go(`http://127.0.0.1:${port}/paper/?test&set=${s}`);
+    await t.go(`http://127.0.0.1:${port}/game/?test&set=${s}`);
     for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     await t.sleep(2500);
     const st = await t.ev(`__p.seek('${s}')`);

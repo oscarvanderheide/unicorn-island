@@ -7,12 +7,12 @@ export default async function (t) {
   const LAND = { width: 750, height: 313, deviceScaleFactor: 2, mobile: true };
   const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { const v = await t.ev(expr); if (typeof v === 'string' && v.startsWith('ERR')) { console.log('FAIL the page threw: ' + v); return false; } if (v) return true; await t.sleep(50); } return false; };
   const btn = id => t.ev(`(b => !b || b.hidden ? null : (r => [r.left + r.width / 2, r.top + r.height / 2])(b.getBoundingClientRect()))(document.getElementById('${id}'))`);
-  const load = async () => { await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/paper/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(2500); };
+  const load = async () => { await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/game/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(2500); };
   const point = async name => { await load(); await t.ev(`__p.storyPoint(${JSON.stringify(name)})`); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(2000); };
   if (!only || only === 'old') {
     await load(); const d = await t.ev(`__p.places('dorp')`);
     await t.ev(`localStorage.setItem('eh-paper-save-test', JSON.stringify({ v: 1, who: 'anna', stage: 'baby', gear: { snorkel: true, hook: true, potion: true, grown: true, wings: true, feathers: [] }, coins: 5, seen: ['ei', 'uitgekomen', 'groot'], taken: [], own: [], on: {}, where: [${d.start[0]}, ${d.start[1]}], eve: 0, t: Date.now(), point: 'old' }))`);
-    await t.go(`http://127.0.0.1:${port}/paper/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(3000);
+    await t.go(`http://127.0.0.1:${port}/game/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(3000);
     const u = await t.ev(`(f => [f.w, f.h])(__p.dbg.figures.find(f => f.name === 'unicorn'))`); ok(u[0] === 220 && u[1] === 200, `an old save where she had grown: the baby comes back (${u})`);
     const r = await btn('ride'); ok(!!r, 'the ride button shows'); if (r) { await t.click(...r); await t.sleep(800); ok((await t.ev('__p.ride()')).on, 'she rides the baby'); const f = await btn('fly'); ok(!!f, 'and with the wings kept, she can fly'); if (f) { await t.click(...f); ok(await until(`__p.ride().fly`, 4), 'up they fly'); await t.sleep(1500); await t.shot('tmp-shots/r-old-fly-land.png'); } }
   }

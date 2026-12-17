@@ -8,14 +8,14 @@ export default async function (t) {
     dir = 'tests/tmp/mountain-hidden';
   fs.mkdirSync(dir, { recursive: true });
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${port}/paper/?test`);
+  await t.go(`http://127.0.0.1:${port}/game/?test`);
   for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
   await t.ev(`__p.storyPoint('The meadow: the egg to the nest on the hill')`);
   await t.sleep(2500);
   for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
   await t.sleep(1500);
   await t.ev(`(async () => {
-    const { THREE } = await import('/paper/kit.js');
+    const { THREE } = await import('/game/kit.js');
     const d = __p.dbg, ray = new THREE.Raycaster(), girl = d.figures.find(f => f.name === 'girl') || d.figures[0];
     const uni = d.figures.find(f => f.name === 'unicorn');
     window.__hid = (f = girl) => {

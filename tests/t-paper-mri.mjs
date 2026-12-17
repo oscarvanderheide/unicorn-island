@@ -22,7 +22,7 @@ export default async function (t) {
   };
   const open = async set => {
     await t.send('Emulation.setDeviceMetricsOverride', LAND);
-    await t.go(`http://127.0.0.1:${port}/paper/?test&set=${set}`);
+    await t.go(`http://127.0.0.1:${port}/game/?test&set=${set}`);
     for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     await t.sleep(2500);
   };
