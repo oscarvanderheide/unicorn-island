@@ -14,14 +14,24 @@ export default async function (t) {
   await t.ev(`__p.tap('spiegel')`);
   ok(await until(`!!document.getElementById('mirrorbook')`, 6), 'a tap on the mirror: she walks up to it and the sheet opens');
   ok(await t.ev(`__p.info().reflection === true`), 'her reflection shows in the glass');
-  ok(await t.ev(`document.querySelectorAll('#mirrorbook .mir-card').length === 21`), 'three rows of seven cards');
-  ok(await t.ev(`(() => { const r = document.querySelector('.mir-sheet').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })()`), 'the sheet fits a phone lying down');
+  ok(await t.ev(`document.querySelectorAll('#mirrorbook .mir-grid .mir-card').length === 20 && document.querySelectorAll('#mirrorbook .mir-pair .mir-card').length === 2 && document.querySelectorAll('#mirrorbook .mir-tab').length === 2`), 'three rows of cards, the glasses pair under the mirror, two tabs');
+  ok(await t.ev(`(() => { const r = [...document.querySelectorAll('#mirrorbook .mir-card')].map(b => b.getBoundingClientRect()); return r.every((a, i) => r.every((b, j) => i === j || a.right + 8 <= b.left || b.right + 8 <= a.left || a.bottom + 8 <= b.top || b.bottom + 8 <= a.top)); })()`), 'every card has room round it (no rings running into each other)');
+  ok(await t.ev(`(() => { const r = document.querySelector('.mir-wrap').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth; })()`), 'the sheet fits a phone lying down');
   await t.shot('tmp-shots/m-1-sheet-land.png');
   await card('body', 'jongen'); ok((await look()).body === 'jongen' && (await look()).style === 'kort', 'a boy (with short hair to start with)');
-  await card('style', 'krul'); await card('hair', 'zwart'); await card('skin', 'bruin'); await card('bril', 'bril');
+  await card('style', 'krul'); await card('hair', 'zwart'); await card('skin', 'bruin'); await card('bril', 'met');
   const l = await look(); ok(l.style === 'krul' && l.hair === 'zwart' && l.skin === 'bruin' && l.bril, 'curls, black hair, brown skin, glasses: ' + JSON.stringify(l));
-  ok(await t.ev(`['jongen', 'krul', 'zwart', 'bruin', 'bril'].every(v => document.querySelector('.mir-card[data-val=' + v + ']').classList.contains('on'))`), 'what she has is ringed');
+  ok(await t.ev(`['jongen', 'krul', 'zwart', 'bruin', 'met'].every(v => document.querySelector('.mir-card[data-val=' + v + ']').classList.contains('on'))`), 'what she has is ringed');
+  await card('bril', 'zonder'); ok(!(await look()).bril, 'glasses off again with the other one of the pair'); await card('bril', 'met');
   await t.ev(`document.querySelector('.mir-glass').click()`); await t.sleep(600); await t.shot('tmp-shots/m-2-sheet-changed-land.png');
+  // the other tab: her sister in the mirror; a card changes her sister, not her
+  const mine = JSON.stringify(await look());
+  await t.ev(`document.querySelectorAll('.mir-tab')[1].click()`); await t.sleep(300);
+  await card('hair', 'blauw'); await card('style', 'knot');
+  ok(JSON.stringify(await look()) === mine, 'on the second tab, her own look stays');
+  ok(await t.ev(`document.querySelector('.mir-card[data-val=blauw]').classList.contains('on') && document.querySelectorAll('.mir-tab')[1].classList.contains('on')`), 'her sister now has blue hair, and her tab is the one open');
+  await t.shot('tmp-shots/m-2b-sister-tab-land.png');
+  await t.ev(`document.querySelectorAll('.mir-tab')[0].click()`); await t.sleep(300);
   await t.ev(`document.querySelector('.mir-x').click()`); ok(await until(`!document.getElementById('mirrorbook')`, 2), 'the ✕ closes it');
   await t.sleep(1200); await t.shot('tmp-shots/m-3-room-after-land.png');
   { const b = (await t.ev(`__p.places('huis')`)).bed; await t.ev(`__p.walkTo(${b[0]}, ${b[1]})`); } ok(await until(`__p.info().reflection === false`, 6), 'walking away, the glass is empty again');

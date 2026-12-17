@@ -1110,13 +1110,16 @@ export default {
           b.pil.visible = !on.length;
           // her blanket turned back as far as the one drawn over her (in step with her drawing, which changes on the
           // stop-motion tick: `drawnPose`); while she lies back, all the way, and made again when she sits up
+          // Once somebody has slept in it the bed stays unmade: the blanket stays turned back as she left it (Oscar: it
+          // went back over the bed when she got out, "dont do that"), till somebody lies in it again
           const bz = S.at([b.x, b.z])[1];
-          let e = HEM;
+          let e = b.unmade ?? HEM;
           for (const f of [girl, S.zus()]) {
             if (!f || !f.g.visible || Math.abs(f.x - bx) > 1.2 || Math.abs(f.z - bz) > 0.3) continue;
             const m = /^bed[LR]([0-2])?$/.exec(f.drawnPose || '');
             if (m) e = hemAt(f.kid, m[1] === undefined ? 1 : PARTS[+m[1]]);
             else if (f.drawnPose === 'sit' && Math.abs(f.lean || 0) > 0.01) e = hemAt(f.kid, 0);
+            if (m) b.unmade = hemAt(f.kid, 0);
           }
           b.cover(e);
         }

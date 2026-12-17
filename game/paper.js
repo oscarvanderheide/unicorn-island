@@ -3649,21 +3649,26 @@ const closet = {
 /* how each sister looks (the mirror in her bedroom, mirrorui.js; kids.js setLook): skin, hair, a girl or a boy, glasses. Saved with the game */
 const looks = {
   of: who => lookOf(who || girl.kid),
-  set(look) {
-    setLook(girl.kid, look);
+  /** (who: she or her sister, the mirror's two tabs; the one changed hops) */
+  set(look, who = girl.kid) {
+    setLook(who, look);
     redressBoth();
     showWho();
-    girl.hopV = 2.6;
+    // (her sister hops only where she is in the picture and not asleep in bed)
+    const f = who === zus.kid ? zus : girl;
     sfx.hop();
-    confetti(girl.x, girl.y + 1, girl.z, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 12, starGeo, 2.2);
+    if (f !== girl && (!f.g.visible || /^bed/.test(f.poseName || ''))) return;
+    f.hopV = 2.6;
+    confetti(f.x, f.y + 1, f.z, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 12, starGeo, 2.2);
   },
   /** the mirror's sheet; `done` when it closes */
   open(done) {
     return openMirror({
       kid: () => girl.kid,
-      look: () => lookOf(girl.kid),
+      sib: () => zus.kid,
+      look: who => lookOf(who),
       set: looks.set,
-      worn: closet.worn,
+      worn: who => ({ ...wardrobe.on[who] }),
       sfx,
       done
     });
