@@ -1051,7 +1051,7 @@ function buildSet(def) {
     gear, // her tools (gear.js)
     quest, // where the story stands (quest.js)
     shared, // what one set lets another use (the farm's watering can, for the witch in the forest)
-    give: f => give(f),
+    give: offerGift,
     eggFrame: n => {
       eggShow = n;
     }, // the egg's card as it cracks (0 whole, 1 cracked, 2 open)
@@ -1834,7 +1834,7 @@ zus.g.visible = false;
 tapTarget(
   zus.g,
   () => {
-    if (!zus.out || give(zus)) return;
+    if (!zus.out || offerGift(zus)) return;
     if (zus.onTap) zus.onTap();
     else floss(zus);
   },
@@ -3035,8 +3035,33 @@ function give(f) {
   }
   return null;
 }
+// Taps use the normal walk target so steering away cancels the offer.
+// Snowballs have no peek: they are thrown from where she stands.
+function offerGift(f) {
+  if (!offers.some(o => o.peek?.(f))) return give(f);
+  target = null;
+  approachGift({ f, hand: inHand });
+  return true;
+}
+function approachGift(gift) {
+  const { f, hand } = gift;
+  if (hand !== inHand || !f.g.visible || (f === zus && !zus.out)) {
+    target = null;
+    return;
+  }
+  if (Math.hypot(f.x - girl.x, f.z - girl.z) <= 1.05) {
+    target = null;
+    faceTo(f.x, f.z);
+    give(f);
+    return;
+  }
+  // Aim for the recipient and stop at arm's length. Replan only when
+  // they have walked far enough to matter, not on every animation frame.
+  if (!target || Math.hypot(f.x - target.gx, f.z - target.gz) > 0.45)
+    target = goTo(f.x, f.z, { gift });
+}
 function tapFigure(f) {
-  if (f !== girl && !f.thing && give(f)) return; // (what she holds is given to the living only: not to the kite, the can or a basket)
+  if (f !== girl && !f.thing && offerGift(f)) return; // (what she holds is given to the living only: not to the kite, the can or a basket)
   if (f === uni) {
     // (a moment may want the tap on her for itself: on the candy island, fallen off the cake, she waits for her girl)
     if (uni.onTap && uni.onTap()) return;
@@ -6913,6 +6938,7 @@ function frame(now) {
     ix = iz = 0;
     target = null;
   }
+  if (target?.gift) approachGift(target.gift);
   if (target && !ix && !iz) {
     while (
       target.way &&
@@ -6927,7 +6953,7 @@ function frame(now) {
     if (d < 0.08) {
       // there. If that was only as near as the first look could find (a far tap), look again from here
       if (target.again && Math.hypot(target.gx - girl.x, target.gz - girl.z) > 0.3) {
-        const more = goTo(target.gx, target.gz, { then: target.then, near: target.near });
+        const more = goTo(target.gx, target.gz, { then: target.then, near: target.near, gift: target.gift });
         more.again = target.again - 1;
         target = Math.hypot(more.x - girl.x, more.z - girl.z) > 0.3 ? more : { ...target, again: 0 };
       } else {
@@ -6998,7 +7024,7 @@ function frame(now) {
         gz = q.gz ?? q.z;
       target = null;
       if (q.again && Math.hypot(gx - girl.x, gz - girl.z) > 0.3) {
-        const more = goTo(gx, gz, { then: q.then, near: q.near });
+        const more = goTo(gx, gz, { then: q.then, near: q.near, gift: q.gift });
         more.again = q.again - 1;
         if (more.way.length) target = more;
       }

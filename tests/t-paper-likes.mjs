@@ -38,7 +38,8 @@ export default async function (t) {
     ok(await fromTree('sok'), 'a sock from a tree in her hands');
     await near('oma', -1.3, 0.9);
     await t.ev(`__p.tap('oma')`);
-    await t.sleep(650);
+    await until(`__p.likes().busy.includes('oma')`, 5);
+    await t.sleep(200);
     await t.shot('tmp-shots/likes-oma-no.png');
     ok((await holds()) === 'sok', 'grandma says no: the sock is still in her hands');
     ok((await t.ev(`__p.likes().busy`)).includes('oma'), 'grandma shakes her head');
@@ -46,7 +47,8 @@ export default async function (t) {
     await t.sleep(1200);
     await near('hond', 1.5, 1.0);
     await t.ev(`__p.tap('hond')`);
-    await t.sleep(600);
+    await until(`!__p.likes().holds`, 5);
+    await t.sleep(200);
     ok((await holds()) === null, 'the dog takes the sock');
   }
   if (!only || only === 'apple') {
@@ -55,6 +57,8 @@ export default async function (t) {
     ok(await fromTree('appel'), 'an apple from a tree in her hands');
     await near('varken', -1.6, 1.2);
     await t.ev(`__p.tap('varken')`);
+    ok((await holds()) === 'appel', 'she keeps the apple while walking to the pig');
+    await until(`!__p.likes().holds`, 5);
     await t.sleep(200);
     ok((await holds()) === null, 'the pig takes the apple');
     ok((await t.ev(`__p.likes().busy`)).includes('varken'), 'and it is his favourite: his own answer');
@@ -68,13 +72,15 @@ export default async function (t) {
     await near('hond', 1.5, 1.0);
     await t.shot('tmp-shots/likes-flower-held.png');
     await t.ev(`__p.tap('hond')`);
-    await t.sleep(700);
+    await until(`__p.likes().busy.includes('hond')`, 5);
+    await t.sleep(200);
     await t.shot('tmp-shots/likes-dog-sneeze.png');
     ok((await holds()) === 'bloem', 'the dog sneezes: the flower is still in her hands');
     await t.sleep(900);
     await near('muzikant', 1.6, 1.0);
     await t.ev(`__p.tap('muzikant')`);
-    await t.sleep(600);
+    await until(`!__p.likes().holds`, 5);
+    await t.sleep(200);
     ok((await holds()) === null, 'the accordion player takes it');
     ok(!!(await t.ev(`__p.gear()`)).worn?.muzikant, 'and keeps it in his cap (saved)');
     await t.sleep(1500);
@@ -92,7 +98,8 @@ export default async function (t) {
     ok(!!k && (await holds()) === 'bloem', `a forest flower (${k}) in her hands`);
     await near('harpist', 1.6, 1.2);
     await t.ev(`__p.tap('harpist')`);
-    await t.sleep(400);
+    await until(`!__p.likes().holds`, 5);
+    await t.sleep(200);
     ok((await holds()) === null && (await t.ev(`__p.likes().busy`)).includes('harpist'), 'the harpist loves it');
     await t.sleep(2600);
     await t.shot('tmp-shots/likes-harpist.png');
@@ -107,7 +114,8 @@ export default async function (t) {
     ok(!!k && (await holds()) === 'bloem', `a castle flower (${k}) in her hands`);
     await near('draakje', -1.5, 1.1);
     await t.ev(`__p.tap('draakje')`);
-    await t.sleep(600);
+    await until(`!__p.likes().holds`, 5);
+    await t.sleep(200);
     await t.shot('tmp-shots/likes-dragon.png');
     ok((await holds()) === null && (await t.ev(`__p.likes().busy`)).includes('draakje'), 'the dragon loves it');
   }

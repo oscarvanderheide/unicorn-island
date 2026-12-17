@@ -519,7 +519,7 @@ export default {
         // (none below the owl's ledge on the cave's right either. Left out here, after the dice are thrown, and not as a
         // clearing: one more clearing changed every throw after it and moved every pine on the island)
         if (((x - rx - 2.3) / 1.65) ** 2 + ((z - rz - 2.6) / 2.65) ** 2 < 1 || owlClear(x, z) ||
-            toCam(x, z, ...FAIRY, 3.8) || toCam(x, z, nx + 1.4, nz + 0.39, 3.6)) {
+            toCam(x, z, ...BELLS, 3.4) || toCam(x, z, ...FAIRY, 3.8) || toCam(x, z, nx + 1.4, nz + 0.39, 3.6)) {
           n++;
           continue;
         }
@@ -630,7 +630,7 @@ export default {
       ]),
       zwijn: boars(S, bx, bz),
       eekhoorn2: forestLife(S, [
-        [7.6, 8], [6.0, 5.4], [4, 3.6], [2.4, 2.45], [2.1, 0.3], [5.4, 0], [8.8, 0.7], [14.8, 1.2],
+        [4, 3.6], [2.4, 2.45], [2.1, 0.3], [5.4, 0], [8.8, 0.7], [14.8, 1.2],
         [17.9, -1.2], [ax, az + 1.75], [ax + 3.1, az - 0.2]
       ], (x,z) => (inPoly(GRASS, x,z) || inPoly(GRASS_E,x,z)) && !inPoly(ROCK,x,z) && !inClearing(x,z,0.12)) ,
       eekhoorn3: squirrel(S, SQ3[0], SQ3[1], 1.2, 'eekhoorn3', [SQ3[0] + 0.5, SQ3[1] - 0.2, 0.1])
@@ -705,7 +705,7 @@ export default {
       riseAt,
       (x, z) => inPoly(GRASS, x, z) || inPoly(GRASS_E, x, z)
     );
-    const table = playTable(S, [live.eekhoorn.f, live.eekhoorn2.f, live.eekhoorn3.f, live.egel.f, live.hert.f]);
+    const table = playTable(S, [live.eekhoorn.f, live.eekhoorn2.f, live.eekhoorn3.f, live.egel.f, live.hert.f], BELLS);
     return {
       table,
       step: e => {
@@ -785,6 +785,11 @@ export default {
           dof: 1.2,
           range: 1.4
         }, // at the oak's foot the camera is already low on the grass, looking up at the treehouse
+        {
+          name: 'klokjes',
+          zone: [BELLS[0] - 2, BELLS[1] - 2, BELLS[0] + 2, BELLS[1] + 2],
+          ax: BELLS[0], az: BELLS[1], fx: 0.65, fz: 0.65, span: 7, tall: 6, rise: 0.85
+        },
         {
           name: 'elfenkring',
           zone: [FAIRY[0] - 2, FAIRY[1] - 1.5, FAIRY[0] + 2, FAIRY[1] + 2],

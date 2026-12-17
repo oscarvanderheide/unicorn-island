@@ -1537,7 +1537,7 @@ export function santa(S, x, z) {
     sfx.neigh();
     unwrap(uni.x + uni.face * 0.7, uni.z + 0.15, uni.y || 0);
     return 'cadeau';
-  });
+  }, to => held && to === uni ? 'cadeau' : null);
   f.onTap = () => {
     if (S.playing() || mode || away) return;
     if (held) {

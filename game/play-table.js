@@ -51,12 +51,6 @@ const basketArt = art(160, 130, 0.72, g => {
     ]);
   piece(g, '#db6852', C(14, 72, 146, 72, 5));
 });
-const stick = art(140, 64, 0.32, g => {
-  piece(g, '#945535', C(13, 49, 126, 22, 8, 6));
-  piece(g, '#945535', C(73, 35, 51, 13, 6, 4));
-  piece(g, '#9bba54', E(111, 19, 15, 7, -0.5));
-  piece(g, '#ffdc9a', E(13, 49, 4, 6));
-});
 const stone = art(100, 70, 0.3, g => {
   piece(
     g,
@@ -80,7 +74,7 @@ function bloom(kind, v) {
   return art(d.w, d.h, d.size, g => d.draw(g, v));
 }
 
-export function playTable(S, animals) {
+export function playTable(S, animals, [bellsX, bellsZ]) {
   const { girl, uni, sfx } = S;
   const props = [],
     anchors = new Map(),
@@ -99,16 +93,18 @@ export function playTable(S, animals) {
     props.push(f);
     return f;
   };
-  const basket = add('bosmand', basketArt, 6.85, 8.35);
+  // The gathering basket belongs among the bluebells, away from the bridge.
+  const basket = add('bosmand', basketArt, bellsX - 0.65, bellsZ + 0.55);
+  // Keep the old save slots for stones and flowers. Odd slots used to be sticks.
   for (const [i, [x, z]] of [
-    [7.65, 8.58],
-    [9.2, 7.23],
-    [4.2, 3.8],
+    [bellsX + 0.75, bellsZ + 0.55],
     [-7, 1.9],
-    [12.1, 6.55],
     [17.7, -1.7]
-  ].entries())
-    add('vondst' + i, i % 2 ? stone : stick, x, z);
+  ].entries()) {
+    props.length++;
+    add('vondst' + (2 * i + 1), stone, x, z);
+  }
+  const oldEntrance = [S.at([6.85, 8.35]), , S.at([9.2, 7.23])];
   const stems = [];
   function newStem() {
     const f = add('pluk' + stems.length, bloom('spike', 0), 0, 0);
@@ -408,6 +404,10 @@ export function playTable(S, animals) {
       if (!p) return;
       while (props.length <= i) newStem();
       const f = props[i];
+      if (!f) return; // retired stick
+      // Only relocate untouched defaults. Keep anything the children moved.
+      const old = oldEntrance[i];
+      if (old && !p.seat && p.x === old[0] && p.z === old[1]) return;
       if (p.flower) {
         f.flower = p.flower;
         f.become(bloom(...p.flower));

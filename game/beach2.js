@@ -895,7 +895,7 @@ export function vendor(S, who, item, x, z, fr) {
     sfx.neigh();
     S.confetti(uni.x, (uni.y || 0) + 1, uni.z, ['#f4a6c4', '#9ed9cf', '#f8dde4'], 12, undefined, 2.2);
     return item;
-  });
+  }, to => held && to === uni ? item : null);
   f.onTap = () => {
     if (S.playing() || mode || held) return;
     S.walkThen(

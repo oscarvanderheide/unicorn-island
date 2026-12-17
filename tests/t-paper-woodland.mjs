@@ -14,6 +14,13 @@ export default async function (t) {
   };
   const mouse = (type, [x, y], buttons) =>
     t.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons, clickCount: 1 });
+  const { items: finds } = await items();
+  const [gx, gz] = (await t.ev('__p.info()')).girl;
+  assert(finds.every(o => Math.hypot(o.x - gx, o.z - gz) > 5), 'the forest entrance is clear');
+  assert(!finds.some(o => /^vondst[024]$/.test(o.name)), 'no loose sticks');
+  const basket = finds.find(o => o.name === 'bosmand');
+  await t.ev(`__p.placeAt(${basket.x + 2.0}, ${basket.z + 1.2})`);
+  await t.sleep(2300);
   await mouse('mousePressed', await center('vondst1', 0.16), 1);
   const rim = await center('bosmand', 0.34);
   await mouse('mouseMoved', rim, 1);
