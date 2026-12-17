@@ -1,7 +1,6 @@
 // Pick up the cutout itself. Until release nothing changes hands.
 import { THREE } from './kit.js';
 import { bellyOf, rideOffset, weightOf } from './seats.js';
-import { E, S as curve, C, piece, line } from './cut.js';
 import { BLOOMS } from './bloomcards.js';
 import { LAVENDER, POPPY, WHEAT, DANDELION, POMPOM, ROSE } from './flowercards.js';
 
@@ -19,62 +18,13 @@ const plants = {
 const plantOf = c => c && c.pluck && Object.keys(plants).find(k => plants[k] === c.def);
 
 const art = (w, h, size, draw) => ({ w, h, size, draw, frames: 1, thing: true });
-const basketArt = art(160, 130, 0.72, g => {
-  for (let i = 0; i < 14; i++) {
-    const at = i => [80 + 52 * Math.cos((Math.PI * i) / 14), 69 - 53 * Math.sin((Math.PI * i) / 14)];
-    piece(g, '#ae703e', C(...at(i), ...at(i + 1), 5), 0);
-  }
-  piece(g, '#a85e3d', E(80, 68, 70, 19));
-  piece(g, '#603e37', E(80, 68, 61, 12));
-  piece(
-    g,
-    '#d79854',
-    curve([
-      [9, 69],
-      [80, 85],
-      [151, 69],
-      [136, 119],
-      [80, 125],
-      [24, 119]
-    ])
-  );
-  for (let i = 0; i < 7; i++)
-    line(g, '#ac663c', 4, [
-      [26 + i * 18, 81],
-      [37 + i * 14, 117]
-    ]);
-  for (let y = 87; y < 116; y += 12)
-    line(g, '#f1bc72', 5, [
-      [24, y],
-      [80, y + 6],
-      [136, y]
-    ]);
-  piece(g, '#db6852', C(14, 72, 146, 72, 5));
-});
-const stone = art(100, 70, 0.3, g => {
-  piece(
-    g,
-    '#878494',
-    curve([
-      [5, 48],
-      [29, 14],
-      [69, 6],
-      [92, 30],
-      [96, 57],
-      [56, 64],
-      [8, 60]
-    ])
-  );
-  piece(g, '#b7b2bc', E(48, 30, 27, 13, -0.25));
-  piece(g, '#ffdb98', E(51, 32, 8, 5, -0.4));
-});
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 function bloom(kind, v) {
   const d = plants[kind];
   return art(d.w, d.h, d.size, g => d.draw(g, v));
 }
 
-export function playTable(S, animals, [bellsX, bellsZ]) {
+export function playTable(S, animals) {
   const { girl, uni, sfx } = S;
   const props = [],
     anchors = new Map(),
@@ -93,17 +43,10 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
     props.push(f);
     return f;
   };
-  // The gathering basket belongs among the bluebells, away from the bridge.
-  const basket = add('bosmand', basketArt, bellsX - 0.65, bellsZ + 0.55);
-  // Keep the old save slots for stones and flowers. Odd slots used to be sticks.
-  for (const [i, [x, z]] of [
-    [bellsX + 0.75, bellsZ + 0.55],
-    [-7, 1.9],
-    [17.7, -1.7]
-  ].entries()) {
-    props.length++;
-    add('vondst' + (2 * i + 1), stone, x, z);
-  }
+  // Keep the old save slots for flowers: the first seven were the gathering basket, sticks and three stones, all gone
+  // (Oscar 2026-12-17: the basket was too big for the girls and its flowers sat oddly in it; the stones were "random and
+  // weird", floating beside her as she walked). A save that still has one of them finds an empty slot and ignores it.
+  props.length = 7;
   const oldEntrance = [S.at([6.85, 8.35]), , S.at([9.2, 7.23])];
   const stems = [];
   function newStem() {
@@ -229,7 +172,7 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
       const p = crowned(rider);
       if (p) return p;
     }
-    if (support && support !== basket && (seats.has(rider) || rider?.flower)) return contact(support, rider, top(support));
+    if (support && (seats.has(rider) || rider?.flower)) return contact(support, rider, top(support));
     if (a.name === 'head') return top(girl);
     if (a.name === 'back')
       return V(uni.x - 0.14 * uni.face, uni.g.position.y + uni.H * 0.55 + (uni.hop || 0), uni.z + 0.08);
@@ -248,15 +191,6 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
         girl.z - 0.44 * a.side * Math.sin(u) + 0.14 * Math.cos(u)
       );
     }
-    if (a.host === basket) {
-      const offset = [-0.19, 0.18, 0][a.slot],
-        u = basket.g.rotation.y;
-      return V(
-        basket.x + offset * Math.cos(u),
-        basket.y + (a.slot === 2 ? 0.37 : 0.25),
-        basket.z + 0.06 - offset * Math.sin(u)
-      );
-    }
     if (a.host) return top(a.host);
     return V(a.x, a.y, a.z);
   }
@@ -272,11 +206,11 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
       if (k >= 1) f.climb = null;
     }
     // a rider belongs against what it sits on (watch.js does not count the two overlapping)
-    f.with = a.host && a.host !== basket ? a.host : a.name === 'head' ? girl : null;
+    f.with = a.host ? a.host : a.name === 'head' ? girl : null;
     // (an animal on her head goes behind her: her head covers its legs, so it lies on top of it, not over her face; what
     // sits on it steps forward a little less than elsewhere, so a whole tower on her head stays behind her)
     let root = a;
-    for (let n = 0; n < 12 && root.host && root.host !== basket && anchors.get(root.host); n++)
+    for (let n = 0; n < 12 && root.host && anchors.get(root.host); n++)
       root = anchors.get(root.host);
     const onHead = root.name === 'head' && seats.has(f);
     if (!onHead) position(f, p.x, p.y, p.z + 0.022);
@@ -288,7 +222,7 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
         n = Math.hypot(cx - p.x, cy - p.y, cz - p.z) || 1;
       position(f, p.x + ((cx - p.x) / n) * d, p.y + ((cy - p.y) / n) * d, p.z + ((cz - p.z) / n) * d);
     }
-    f.g.scale.setScalar(a.host === basket ? Math.min(1, 0.39 / f.H) : 1);
+    f.g.scale.setScalar(1);
     f.pose.rotation.z = a.tilt || 0;
     f.pose.position.y = 0;
   }
@@ -369,7 +303,7 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
   }
   function takeInHand(f) {
     const drop = () => {
-      // Another pickup or a tap on the girl puts the entire basket down.
+      // Another pickup or a tap on the girl puts what she holds down.
       const [x, z] = S.besideSpot(girl.x, girl.z, 0.74, 0.38);
       const y = S.dropSpot(x, z);
       place(f, y != null ? { name: 'ground', x, z, y }
@@ -391,7 +325,6 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
     function record(f) {
       const a = anchors.get(f);
       if (!a) return null;
-      if (a.host === basket) return { slot: a.slot };
       if (a.host) return { name: a.name, pet: petId(a.host) };
       if (a.tree) return { name: a.name, tree: a.tree, offset: a.offset };
       if (a.swim) return { swim: true, x: a.origin, z: a.z, y: a.surface };
@@ -420,7 +353,7 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
         const host = pets.get(a.pet);
         if (!host || follows(host, f)) return;
         a = { name: a.name, host };
-      } else if (a.slot != null) a = { name: 'basket' + a.slot, slot: a.slot, host: basket };
+      } else if (a.slot != null) return; // (a seat in the old basket: gone, the animal stays where it was)
       else if (a.tree && !S.treeByKey(a.tree)) return;
       else if (a.swim) a = swim(f, a.x, a.z, a.y);
       else if (a.ride) {
@@ -453,6 +386,8 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
       const f = props[i];
       if (!f) return; // retired stick
       // Only relocate untouched defaults. Keep anything the children moved.
+      // (a flower that sat in the old basket lies down on the grass where it was)
+      if (p.seat?.slot != null) p = { ...p, y: undefined, seat: null };
       const old = oldEntrance[i];
       if (old && !p.seat && p.x === old[0] && p.z === old[1]) return;
       if (p.flower) {
@@ -563,7 +498,7 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
         if (p.target) consider(seat, p.radius, V(...p.target));
       }
       for (const host of seats) {
-        if (!host.g.visible || follows(host, f) || anchors.get(host)?.host === basket) continue;
+        if (!host.g.visible || follows(host, f)) continue;
         if (Math.hypot(host.x - girl.x, host.z - girl.z) > 10) continue;
         const a = stackSeat(host);
         // The finger drives the ground shadow. Use the whole projected body
@@ -591,17 +526,12 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
       const reach = wet ? 20 : Math.max(52, Math.abs(feet - sy) * 0.45);
       consider(stackSeat(girl), reach, crown);
       consider(stackSeat(girl), reach, V(crown.x, crown.y - girl.H * 0.32, crown.z));
-    } else if (f !== basket && f.H < 0.85) consider({ name: 'head' }, 40);
+    } else if (f.H < 0.85) consider({ name: 'head' }, 40);
     if (!animal) consider({ name: 'hand' }, 31);
     if (uni.g.visible && !uni.away && f.H < 0.85) consider({ name: 'back' }, 38);
-    if (f !== basket && f.H < 0.85) {
-      const slot = [0, 1, 2].find(i => !occupant('basket' + i, f));
-      if (slot !== undefined)
-        consider({ name: 'basket' + slot, host: basket, slot }, 43, V(basket.x, basket.y + 0.34, basket.z));
-    }
-    if (!animal && f !== basket) {
+    if (!animal) {
       for (const host of seats) {
-        if (!host.g.visible || anchors.get(host)?.host === basket) continue;
+        if (!host.g.visible) continue;
         if (f.fall && ['appel', 'denappel'].includes(f.fall.kind))
           consider({ name: 'feed', host }, 38, V(host.x, host.y + host.H * 0.42, host.z));
         else consider({ name: 'hat' + petId(host), host }, 32);
@@ -802,7 +732,7 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
           shadow.material.depthTest = !snap;
           shadow.renderOrder = 90;
           if (snap) {
-            f.with = dest.host && dest.host !== basket ? dest.host : dest.name === 'head' ? girl : null;
+            f.with = dest.host ? dest.host : dest.name === 'head' ? girl : null;
             f.g.position.copy(landing);
             if (!dest.tree && !(seats.has(f) && (dest.name === 'head' || seats.has(dest.host)))) f.g.position.y += 0.18;
             f.g.rotation.z = 0;

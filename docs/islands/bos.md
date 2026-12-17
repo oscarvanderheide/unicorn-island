@@ -105,6 +105,13 @@ places and camera, the cabin and its squirrel (now in the east wood), the picnic
 | The owl's hiding places                    | (12.6, -7.2) stone, (2.6, -3.2) pine, (-5.0, -2.0) log, (-13.5, 1.5) fern | `OWL_HIDES`; hide and seek by night (`owlseek.js`); `t-paper-owlfind` |
 | The owl's nest: an old hollow tree         | (-5.4, -9.7) in a nook of pines | `NEST`; owlets; the owl's feather                                                           |
 
+## 2026-12-17: taken out, fixed
+
+- **The gathering basket and the three stones are gone** (Oscar: the basket "way too large for the girls", its flowers placed oddly, "not at all clear what i can do with it"; the stones "random and weird", floating beside her as she walks). `play-table.js` keeps their old save slots (the first seven of `arranged`) empty, so saves still load; a flower that sat in the basket lies on the grass. Flowers, and animals on her head or on one another, stay.
+- **A tree grown from a pinecone or an apple is the forest's own pine** (`forest-life.js`, `pineTree` from flowercards.js, the same greens), not a separate drawing with baubles.
+- **The hedgehog's heap lies in the middle of its lawn** (`HEAP` in set-bos.js; before, at the rim) and the hedgehog under it sinks into it (critters.js had the sign the wrong way: hidden, it floated up).
+- **Jetty posts end inside their moss caps** (jetty.js): both tops at one height flickered.
+
 ## From the plan
 
 Moved here from `docs/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.

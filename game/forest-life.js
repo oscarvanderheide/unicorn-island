@@ -4,71 +4,16 @@
 import { THREE } from './kit.js';
 import { standCard } from './cardfield.js';
 import { ANIMALS } from './animals.js';
-import { E, C, P, piece, ink } from './cut.js';
+import { pineTree } from './flowercards.js';
 
 const seed = o => o && (o.kind === 'denappel' || o.kind === 'appel');
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const point = ([x, z]) => ({ x, z });
 const clamp = x => Math.min(1, Math.max(0, x));
 const limit = 18;
+// (how tall the card grows: the forest's pine is a tall drawing, 380 by 220)
+const TALL = 2.2;
 const soil = ['#ac724b', '#734935', '#e0ac68'];
-
-function tree(apple, variant) {
-  return {
-    w: 156,
-    h: 174,
-    draw(g) {
-      const lean = [0, -9, 10][variant];
-      piece(g, '#845438', C(78, 159, 78 + lean, 63, 8, 4));
-      if (apple) {
-        for (const s of [-1, 1]) piece(g, '#845438', C(78, 127, 78 + 42 * s, 82, 5, 3));
-        for (const [x, y, r, c] of [
-          [49, 83, 39, '#769549'],
-          [105, 80, 40, '#8dae50'],
-          [78 + lean, 53, 42, '#abca64']
-        ])
-          piece(g, c, E(x, y, r, r * 0.94));
-        for (const [x, y] of [
-          [43, 84],
-          [77 + lean, 46],
-          [110, 90]
-        ]) {
-          piece(g, '#cf5044', E(x, y, 11, 12));
-          ink(g, '#ffe9b9', E(x - 4, y - 4, 2, 3));
-          piece(g, '#527843', E(x + 4, y - 13, 7, 3, -0.6));
-        }
-      } else {
-        for (let j = 0; j < 3; j++) {
-          const w = 66 - j * 14,
-            x = 78 + (lean * j) / 2,
-            y = 133 - j * 30;
-          piece(
-            g,
-            ['#398774', '#5ca67c', '#89c987'][j],
-            P([
-              [x - w, y],
-              [x, y - 62],
-              [x + w, y],
-              [x + 17, y - 5],
-              [x, y + 4],
-              [x - 24, y - 6]
-            ])
-          );
-        }
-        for (const [x, y] of [
-          [47, 114],
-          [103, 91],
-          [76 + lean, 56]
-        ]) {
-          piece(g, '#995b38', E(x, y, 7, 10, 0.3));
-          ink(g, '#f3bf78', E(x - 1, y - 3, 4, 2));
-        }
-      }
-      for (const s of [-1, 1]) piece(g, '#91bb59', E(78 + s * 16, 152, 19, 7, s * 0.52));
-      piece(g, '#936244', E(78, 161, 29, 6));
-    }
-  };
-}
 
 export function forestLife(S, route, grass) {
   const { girl, food, sfx } = S,
@@ -106,13 +51,16 @@ export function forestLife(S, route, grass) {
   // One shared mesh per silhouette, cloned into slots. Only visible cards
   // receive taps. The feet stay fixed while the crown grows.
   const shapes = new Map();
-  function shape(apple, v) {
-    const key = Number(apple) * 3 + v;
-    if (!shapes.has(key)) shapes.set(key, standCard(tree(apple, v), 1));
+  // (a pinecone and an apple both grow into the forest's own pine, which has no other tree: the same cut, greens and zigzag tiers as set-bos.js, at its own height;
+  // Oscar: the tree that grew from a seed "does not fit at all with the rest of the forest")
+  const GREENS = ['#5f8665', '#6f9670', '#547a5c', '#7fa676'];
+  function shape(v, c) {
+    const key = v * 4 + c;
+    if (!shapes.has(key)) shapes.set(key, standCard(pineTree(GREENS[c], v), 1));
     return shapes.get(key);
   }
   const slots = Array.from({ length: limit }, (_, i) => {
-    const base = shape(false, 0);
+    const base = shape(0, 0);
     const m = new THREE.Mesh(base.geometry, base.material);
     m.raycast = () => {};
     m.visible = false;
@@ -128,8 +76,8 @@ export function forestLife(S, route, grass) {
         if (j < 0 || dist(girl, p) > 1.6) return;
         grove().splice(j, 1);
         const y = S.heightAt(p.x, p.z);
-        S.dropFrom(p.kind, p.x - ox, p.z - oz, y + 0.6 + p.growth * 0.65);
-        if (p.growth === 1 && !p.wild) S.dropFrom(p.kind, p.x - ox, p.z - oz, y + 1.55);
+        S.dropFrom(p.kind, p.x - ox, p.z - oz, y + (0.6 + p.growth * 0.65) * TALL);
+        if (p.growth === 1 && !p.wild) S.dropFrom(p.kind, p.x - ox, p.z - oz, y + 1.55 * TALL);
         S.save();
       });
     });
@@ -141,8 +89,9 @@ export function forestLife(S, route, grass) {
       }
       if (plantAt !== p) {
         plantAt = p;
-        const v = Math.floor(Math.abs(p.x * 17 + p.z * 31)) % 3;
-        const src = shape(p.kind === 'appel', v);
+        const v = Math.floor(Math.abs(p.x * 17 + p.z * 31)) % 3,
+          c = Math.floor(Math.abs(p.x * 5 + p.z * 11)) % 4;
+        const src = shape(v, c);
         m.geometry = src.geometry;
         m.material = src.material;
         m.customDepthMaterial = src.customDepthMaterial;
@@ -150,7 +99,7 @@ export function forestLife(S, route, grass) {
         m.userData.turn = src.userData.turn;
         m.position.set(p.x - ox, S.heightAt(p.x, p.z) + 0.025, p.z - oz);
       }
-      const h = 0.16 + p.growth * (0.66 + 0.18 * Math.sin(p.x * 3));
+      const h = (0.16 + p.growth * (0.66 + 0.18 * Math.sin(p.x * 3))) * TALL;
       m.scale.setScalar(h);
       m.userData.turn(S, m);
       m.rotation.z = 0.035 * Math.sin(time * 2.6 + p.x) + 0.22 * Math.sin(time * 13) * clamp(1.1 - dist(girl, p));
@@ -325,6 +274,10 @@ export function forestLife(S, route, grass) {
   return {
     f,
     state: () => ({ mode, carrying, at: [f.x, f.z], grove: grove().map(p => ({ ...p })) }),
+    // (for the tests: a tree stands there at once, grown to `growth`)
+    plantHere(x, z, kind = 'denappel', growth = 1) {
+      (S.gear.grove ||= []).push({ x, z, kind, growth, wild: true });
+    },
     step({ dt, time, eve }) {
       if (S.where() !== 'bos') return;
       if (first) {

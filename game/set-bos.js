@@ -247,7 +247,9 @@ export default {
       [bx, bz] = [-10.4, -6.6], // the boar piglets, rooting in the deep wood at the end of a trail of their own
       BELLS = [-12.2, 5.6], // a glade of bluebells, at the end of a little trail in the south-west
       FAIRY = [13.6, 6.3], // a fairy ring of toadstools, at the end of a little trail east of the bridge's
-      SQ3 = [ox + 4.1, oz - 0.45]; // the third squirrel's round tree
+      SQ3 = [ox + 4.1, oz - 0.45], // the third squirrel's round tree
+      // the hedgehog's heap of leaves, well inside its lawn (Oscar: "the leaves are in a weird spot, at the edge of the slightly heightened patch of grass": at nx + 1.4 the heap hung over the lawn's rim)
+      HEAP = [nx + 0.6, nz + 0.1];
     // the clearings: [x, z, half its width, half its depth, laid as lawn?]. No tree stands in one
     const CLEARINGS = [
       [CR[0], CR[1] + 0.2, 4.3, 3.5, false], // round the beech, its bushes and its signpost
@@ -519,7 +521,7 @@ export default {
         // (none below the owl's ledge on the cave's right either. Left out here, after the dice are thrown, and not as a
         // clearing: one more clearing changed every throw after it and moved every pine on the island)
         if (((x - rx - 2.3) / 1.65) ** 2 + ((z - rz - 2.6) / 2.65) ** 2 < 1 || owlClear(x, z) ||
-            toCam(x, z, ...BELLS, 3.4) || toCam(x, z, ...FAIRY, 3.8) || toCam(x, z, nx + 1.4, nz + 0.39, 3.6)) {
+            toCam(x, z, ...BELLS, 3.4) || toCam(x, z, ...FAIRY, 3.8) || toCam(x, z, ...HEAP, 3.6)) {
           n++;
           continue;
         }
@@ -617,7 +619,7 @@ export default {
 
     // who lives here (critters.js): the shy hedgehog in the nook, the owl asleep on the cave's ledge, the squirrel at the oak
     const live = {
-      egel: hedgehog(S, nx + 0.3, nz + 0.2),
+      egel: hedgehog(S, nx - 0.75, nz + 0.35),
       // (on the cave's right, Oscar 2026-12-02: "make it sit on the right side of the cave", so her thought bubble floats
       // out over the grass beside the rock and not into it)
       uil: owl(S, rx + 1.6, rz + 0.75, 1.1),
@@ -661,7 +663,7 @@ export default {
     const house = witchHouse(S, hwx, H_GRASS, hwz);
     for (const [cx, cz] of [
       [hx + 0.6, hz - 0.4],
-      [nx + 0.8, nz + 0.6],
+      [nx - 1.0, nz - 0.6],
       [ox + 1.4, oz - 1.2],
       [gx + 1.6, gz - 0.8]
     ])
@@ -700,16 +702,16 @@ export default {
         [BR[0] + 1.4, BR[1] - 2.6, 46],
         [BR[0] - 1.5, BR[1] - 3.0, 44],
         // (the hedgehog's heap in its nook, higher and wider: it dives under it, woodland.js)
-        [nx + 1.4, nz + 0.2, 40, 1.35]
+        [...HEAP, 40, 1.35]
       ],
       riseAt,
       (x, z) => inPoly(GRASS, x, z) || inPoly(GRASS_E, x, z)
     );
     // The owl's hiding tree keeps its own tap.
     const wood = woodland(S, loosePines.filter(t => !OWL_HIDES.some(q => q[3] === t)), FAIRY, riseAt, {
-      hedgehog: live.egel, nook: [nx, nz], butterfly: flies.vlinder1, squirrel: live.eekhoorn3, orchard: SQ3, leaves, heap: 2
+      hedgehog: live.egel, nook: [nx, nz], heapAt: HEAP, butterfly: flies.vlinder1, squirrel: live.eekhoorn3, orchard: SQ3, leaves, heap: 2
     });
-    const table = playTable(S, [live.eekhoorn.f, live.eekhoorn2.f, live.eekhoorn3.f, live.egel.f, live.hert.f], BELLS);
+    const table = playTable(S, [live.eekhoorn.f, live.eekhoorn2.f, live.eekhoorn3.f, live.egel.f, live.hert.f]);
     return {
       table,
       step: e => {

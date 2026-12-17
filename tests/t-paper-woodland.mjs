@@ -17,24 +17,8 @@ export default async function (t) {
   const { items: finds } = await items();
   const [gx, gz] = (await t.ev('__p.info()')).girl;
   assert(finds.every(o => Math.hypot(o.x - gx, o.z - gz) > 5), 'the forest entrance is clear');
-  assert(!finds.some(o => /^vondst[024]$/.test(o.name)), 'no loose sticks');
-  const basket = finds.find(o => o.name === 'bosmand');
-  await t.ev(`__p.placeAt(${basket.x + 2.0}, ${basket.z + 1.2})`);
-  await t.sleep(2300);
-  await mouse('mousePressed', await center('vondst1', 0.16), 1);
-  const rim = await center('bosmand', 0.34);
-  await mouse('mouseMoved', rim, 1);
-  await mouse('mouseReleased', rim, 0);
-  assert.deepEqual((await items()).attached, [['vondst1', 'basket0']]);
-  await t.click(...(await center('bosmand', 0.16)));
-  await t.sleep(200);
-  assert.deepEqual((await items()).attached, [
-    ['vondst1', 'basket0'],
-    ['bosmand', 'hand']
-  ]);
-  await t.click(...(await center('bosmand', 0.16)));
-  await t.sleep(250);
-  assert.deepEqual((await items()).attached, [['vondst1', 'basket0']], 'basket put down with stone inside');
+  assert(!finds.some(o => o.name === 'bosmand'), 'no basket any more (Oscar 2026-12-17)');
+  assert(!finds.some(o => /^vondst/.test(o.name)), 'no stones either');
   const { fairy, nook } = await t.ev("__p.places('bos')");
   const place = async (x, z) => {
     await t.ev(`__p.placeAt(${x},${z})`);
@@ -67,10 +51,10 @@ export default async function (t) {
   await t.sleep(1200);
   assert.equal((await state()).notes, before + 2, 'the middle mushroom answers');
   await place(nook[0], nook[1] + 1.6);
-  await touch(nook[0] + 1.4, 0.28, nook[1] + 0.39);
+  await touch(nook[0] + 0.6, 0.28, nook[1] + 0.29);
   for (let i = 0; i < 15 && !(await state()).hiding; i++) await t.sleep(100);
   assert((await state()).hiding, 'hedgehog underneath');
-  await touch(nook[0] + 1.4, 0.28, nook[1] + 0.39);
+  await touch(nook[0] + 0.6, 0.28, nook[1] + 0.29);
   assert(!(await state()).hiding, 'hedgehog jumps out');
   const clock = await t.ev('__p.clock()');
   await t.sleep(800);

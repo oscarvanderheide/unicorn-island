@@ -228,7 +228,7 @@ export function hedgehog(S, x, z) {
     f.mesh.position.set(-ox * f.face, -oy, 0);
     f.pose.position.x = ox * f.face;
     // under its heap of leaves it is down in them, only its back showing (woodland.js)
-    f.sink = -oy - under * f.H * 0.6;
+    f.sink = -oy + under * f.H * 0.6;
   };
   return {
     f,

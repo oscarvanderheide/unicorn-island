@@ -56,8 +56,10 @@ export function jetty(S, kind, at, dir, h = -0.12, len = 3.2) {
     for (const a of [0.9, len - 0.15])
       for (const s of [-W, W]) {
         const [px, pz] = p(a, s),
-          m = m3(new THREE.BoxGeometry(0.13, 1.8, 0.13), LOOK.post);
-        m.position.set(px, h - 0.55, pz);
+          // (the post ends inside the forest's moss cap, 0.25 to 0.35 above the deck: both tops at 0.35 flickered, Oscar)
+          tall = kind === 'bos' ? 1.75 : 1.8,
+          m = m3(new THREE.BoxGeometry(0.13, tall, 0.13), LOOK.post);
+        m.position.set(px, h + (kind === 'bos' ? 0.3 : 0.35) - tall / 2, pz);
         m.rotation.y = rot;
         root.add(m);
         if (kind === 'bos') {

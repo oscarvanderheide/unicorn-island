@@ -191,7 +191,7 @@ function echo(answer) {
   };
 }
 
-export function woodland(S, trees, [rx, rz], ground, { hedgehog, nook, butterfly, squirrel, orchard, leaves, heap }) {
+export function woodland(S, trees, [rx, rz], ground, { hedgehog, nook, heapAt, butterfly, squirrel, orchard, leaves, heap }) {
   const { root, sfx, girl } = S,
     [ox, oz] = S.at([0, 0]);
   const cards = [],
@@ -382,9 +382,7 @@ export function woodland(S, trees, [rx, rz], ground, { hedgehog, nook, butterfly
   // to hide again, its own leaves lying near skitter back over the ground into a heap first (Claude's: the heap must be
   // there to dive under, and a heap that grew back by itself was the old drawing's trick). The same guest can still go to
   // the picnic or the harp.
-  const [nx, nz] = nook,
-    px = nx + 1.4,
-    pz = nz + 0.2,
+  const [px, pz] = heapAt,
     py = ground(px, pz);
   // (what a finger finds: the heap's place, there whether or not its leaves are)
   const pile = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 6), new THREE.MeshBasicMaterial({ visible: false }));
