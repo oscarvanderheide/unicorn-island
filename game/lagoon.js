@@ -17,6 +17,7 @@
 // The swimmers wait while she is close by and look at her (the world waits for the child). They make a sound only when tapped.
 import { THREE, rng, paper, slab, inPoly, edgeDist, whiteEdge, circlePts } from './kit.js';
 import { CARDS4 } from './cards4.js';
+import { divingBoard } from './divingboard.js';
 
 const DEEP = '#8fcdcb',
   MID = '#a6dad5',
@@ -56,23 +57,24 @@ function dense(p, d = 0.3) {
  *  as border. dont use the wooden pier as border": it is bigger to the east and south, and the pier stands off to the west) */
 const EAST = 14.4;
 function bayOutline(sand, x0, out = 0) {
-  const C = [8.0, 10.6],
+  const C = [8.5, 12.8],
     R = rng(571),
     p = [];
   for (let x = x0; x <= EAST - 0.5; x += 0.3) p.push([x, southOf(sand, x) - 0.35]);
   const rim = [
     [EAST + 0.1, 5.6],
-    [EAST + 0.5, 7.8],
-    [EAST + 0.4, 10.0],
-    [EAST - 0.4, 12.2],
-    [EAST - 1.8, 13.9],
-    [EAST - 3.8, 14.9],
-    [EAST - 6.2, 15.3],
-    [EAST - 8.6, 15.2],
-    [x0 + 2.6, 14.8],
-    [x0 + 1.0, 13.9],
-    [x0 + 0.1, 12.6],
-    [x0 - 0.2, 11.0],
+    [15.7, 7.8],
+    [16.4, 10.4],
+    [16.2, 13.0],
+    [15.0, 15.6],
+    [13.0, 17.6],
+    [10.2, 19.0],
+    [7.2, 19.4],
+    [4.4, 18.9],
+    [2.4, 17.5],
+    [x0 + 0.1, 15.7],
+    [x0 - 0.3, 13.6],
+    [x0 - 0.3, 11.4],
     [x0 - 0.1, 9.6]
   ];
   for (const [x, z] of rim) {
@@ -157,6 +159,17 @@ export function lagoon(S, { y, sand, x0 }) {
       S.root.add(m);
     }); // (lying along the rope)
   }
+  // the diving board: a jetty out over the water on the east side, a springboard off its platform, pointing down to the left.
+  // (Its floors come before the water's: the first floor that holds a spot wins, floorAt in paper.js)
+  const plank = divingBoard(S, {
+    x: 11.4,
+    top: TOP,
+    deck: y + 0.5, // (the pier's deck, -0.12, with the water at -0.62)
+    shore: x => southOf(sand, x),
+    splash: (...a) => splash(...a),
+    ripple: (...a) => ripple(...a),
+    W
+  });
   let wetSand = null; // (the widest strip of wet sand: the shelf below is measured from it)
   // a way in (Oscar, 2026-12-01: "the lagoon is like a jump down from the beach. i want to be able to sort of smoothly walk
   // in"): three strips of wet sand along the shore, each a little lower and reaching a little further out, so she walks
@@ -194,7 +207,7 @@ export function lagoon(S, { y, sand, x0 }) {
   const inside = (x, z, m = 0.45) => inPoly(pts, x, z) && edgeDist(pts, x, z) > m; // (the set's measure)
   const near = (f, d) => Math.hypot(girl.x - f.x, girl.z - f.z) < d,
     local = (x, z) => [x - ox, z - oz];
-  const inWater = () => !girl.lift && inside(...local(girl.x, girl.z), 0);
+  const inWater = () => !girl.lift && girl.swimming && inside(...local(girl.x, girl.z), 0);
   /** a card floating in the water: its drawing's waterline `wl` (drawing units from the top) at the surface */
   const floater = (name, spec, wl) => {
     const f = S.figure(name, spec);
@@ -276,7 +289,7 @@ export function lagoon(S, { y, sand, x0 }) {
   // spread out over the bay, with water between them: the ring girl near the pier, the grandpa in the east, the pup in the
   // middle, the snorkel boy far out, the duck waiting out by the pier
   // the girl in the ring: round and round in the west end
-  const kid = swimmer('zwemkind', CARDS4.zwemkind, 150, loop(5.0, 10.7, 0.9, 0.35), 0.45); // (further out: her loop's north side ran up into the sand)
+  const kid = swimmer('zwemkind', CARDS4.zwemkind, 150, loop(3.6, 11.9, 0.8, 0.3), 0.4); // (further out: her loop's north side ran up into the sand)
   kid.f.onTap = () => {
     if (kid.mode) return;
     kid.mode = 'wave';
@@ -290,7 +303,7 @@ export function lagoon(S, { y, sand, x0 }) {
   kid.f.act = tick => kid.f.setFrame(kid.mode === 'wave' ? 3 : kid.wait ? 0 : 1 + (Math.floor(tick / 4) % 2));
 
   // the grandpa on his back: hardly moves, turning slowly in the east end
-  const pa = swimmer('drijver', CARDS4.drijver, 178, loop(10.9, 8.4, 0.2, 0.1), 0.1, { face: -1 });
+  const pa = swimmer('drijver', CARDS4.drijver, 178, loop(13.6, 13.4, 0.25, 0.12), 0.1, { face: -1 });
   pa.f.onTap = () => {
     if (pa.mode) return;
     pa.mode = 'spout';
@@ -302,8 +315,8 @@ export function lagoon(S, { y, sand, x0 }) {
 
   // the snorkel boy: to and fro across the middle; under water, only the tip of his snorkel goes along
   // (a little south-east, Oscar 2026-12-01: he swam right through the dive spot at (7.6, 12.0))
-  const A = [7.0, 13.2],
-    B = [11.4, 12.8];
+  const A = [7.0, 15.8],
+    B = [13.4, 15.0];
   const fro = u => {
     const k = (1 - Math.cos(u)) / 2;
     return [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k + Math.sin(u * 2) * 0.06];
@@ -321,7 +334,7 @@ export function lagoon(S, { y, sand, x0 }) {
   boy.f.act = () => boy.f.setFrame(boy.mode === 'in' ? 1 : boy.mode === 'under' ? 3 : boy.mode === 'up' ? 2 : 0);
 
   // the seal pup: round the near side
-  const pup = swimmer('zeehondje', CARDS4.zeehondje, 116, loop(8.0, 10.2, 1.4, 0.4), 0.5, { u: 1 });
+  const pup = swimmer('zeehondje', CARDS4.zeehondje, 116, loop(6.2, 10.9, 1.4, 0.45), 0.5, { u: 1 });
   pup.f.onTap = () => {
     if (pup.mode === 'clap' && pup.t > 0.3) {
       pup.mode = 'dive';
@@ -463,7 +476,7 @@ export function lagoon(S, { y, sand, x0 }) {
     squeak = 0,
     from = null,
     alone = 0;
-  const HOME = W([4.0, 11.8]);
+  const HOME = W([5.0, 14.6]);
   [duck.x, duck.z] = HOME;
   duck.face = 1; // (it waits out by the pier)
   const seatAt = () => [duck.x - duck.face * 0.08, duck.z + 0.07]; // she sits in its middle, in front of its card
@@ -628,15 +641,17 @@ export function lagoon(S, { y, sand, x0 }) {
           at: [pup.f.x, pup.f.z]
         })
       },
+      springplank: { toy: plank.toy, state: plank.state },
       badeend: { toy, state: () => ({ mode, rides, bumps, at: [duck.x, duck.z], face: duck.face, frame: duck.frame }) }
     },
     /** the bay's outline grown out to sea a little: the sea's rows are cut round it (set-strand.js, S.sea) */
     land: bayOutline(sand, x0, 0.5),
-    places: { lagoon: [7.0, southOf(sand, 7.0) - 0.9], swim: [7.2, 10.0], duck: [4.0, 11.8] },
+    places: { board: plank.platform, lagoon: [7.0, southOf(sand, 7.0) - 0.9], swim: [7.2, 10.0], duck: [5.0, 14.6] },
     /** the camera by the bay: a little lower and closer */
-    shot: { name: 'lagune', zone: [x0 - 0.2, 5.6, EAST + 0.4, 15.2], span: 12.5, tall: 7.5, rise: 0.27 },
+    shot: { name: 'lagune', zone: [x0 - 0.2, 5.6, 17.0, 20.0], span: 13.5, tall: 8.2, rise: 0.27 },
     step({ dt, time }) {
       stepSwimmers(dt, time);
+      plank.step(dt);
       // rings on the water round whoever swims in the bay, now and then
       stepRings(dt);
       for (const f of [girl, ...swimmers.map(q => q.f), duck]) {

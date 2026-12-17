@@ -26,7 +26,7 @@ Map: `SETS=strand node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy 
 | The guitarist under a parasol | (8.1, 1.6), parasol (7.4, 1.2) | the crab and the turtle come to listen |
 | The crab | wanders (3.9, 1.2) to (8.2, 5.0) | the beach's companion; place `crab` |
 | The frisbee | (0.5, 5.8), on the boardwalk | `t-paper-play` (`frisbee`) |
-| The bathing bay | south-east, `lagoon.js` | the lifeguard (9.75, 6.25), the sunbather (11.9, 3.3), the swimmers, the duck; the dive (7.6, 12.0, `t-paper-dive`); places `lagoon`, `swim`, `duck`, `lifeguard`, `sunbather`; camera `lagune` |
+| The bathing bay | south-east, `lagoon.js`; made bigger again 2026-12-17 (about x 1..16, z 5.6..19.4; Oscar: "feels a bit cramped"). The diving board (`divingboard.js`, test `t-paper-board.mjs`): a jetty from the sand at about (11.4, 6) running south-east to a platform, the springboard pointing south-west, all turned 0.62 rad together so the camera sees their tops; a tap on the board and she walks out, bounces twice, somersaults in, and the unicorn hops in after her; place `board`. The swimmers' loops, the duck's home (5.0, 14.6) and the snorkel boy's way were moved out into the new water | the lifeguard (9.75, 6.25), the sunbather (11.9, 3.3), the swimmers, the duck; the dive (7.6, 12.0, `t-paper-dive`); places `lagoon`, `swim`, `duck`, `lifeguard`, `sunbather`; camera `lagune` |
 | Seven palms | one by one round the north edge, one in the west | `palms[2]` (-4.2, -6.6) is the `palm` toy (`t-paper-play` stands her at `start` + (-2.5, 2.4)) |
 | Shells, starfish, beach grass | a line along the south shore, two heaps; starfish in threes; thirteen clumps on the dune | nothing |
 
