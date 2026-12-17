@@ -51,6 +51,7 @@ import wei from './set-wei.js';
 import { THINGS } from './things.js';
 import { ding } from './giant.js';
 import { piece, line, S as S2 } from './cut.js';
+import { seatSheet } from './seats.js';
 import { umbrellaTree, pineTree } from './flowercards.js';
 import { SNORKEL, TAILFIN } from './gear.js';
 import { PROPS, PEOPLE } from './people.js';
@@ -7578,11 +7579,18 @@ function watchLook(dt, cut) {
       (ride.on && ((a === girl && b === uni) || (a === uni && b === girl))) ||
       Math.hypot(a.x - b.x, a.z - b.z) < 0.05 ||
       riderOf(a, b) ||
-      riderOf(b, a),
+      riderOf(b, a) ||
+      oneTower(a, b) ||
+      oneTower(b, a),
     carried: f => (f === girl && ride.on) || (f === uni && !!uni.busy),
     // (a solid right under someone's feet is theirs: a set put it there for them)
     ownSolid: (f, o) => Math.hypot(f.x - o.x, f.z - o.z) < 0.06
   });
+}
+/** does `a` ride on `b`, or on something that rides on `b`? (animals stacked on each other: play-table.js sets `with`) */
+function oneTower(a, b) {
+  for (let f = a.with, n = 0; f && n < 12; f = f.with, n++) if (f === b) return true;
+  return false;
 }
 /** is `r` (one of the girls) on unicorn `u`, or getting on or off it (up in the air right beside it)? */
 function riderOf(r, u) {
@@ -7902,6 +7910,9 @@ window.__p = {
     return taste.love(f, kind) ? 'love' : taste.plain(f, kind) ? 'plain' : null;
   },
   likesSheet: kind => taste.sheet(figures, kind),
+  /** where animals sit on each other's backs: 'kinds' or 'pairs' (seats.js) */
+  seatSheet: (mode, only) => seatSheet(sets.find(q => q.table)?.table.pets() || [], mode, only),
+  seatKinds: () => [...new Set((sets.find(q => q.table)?.table.pets() || []).map(f => taste.base(f.name)))],
   wearSheet: kind => taste.sheet(figures, kind, true),
   wears: name => (f => f && wear.wears(f))(figures.find(q => q.name === name)),
   wearHead: (name, fr = 0) => (f => f && [wear.headAt(f, fr), f.w, f.h])(figures.find(q => q.name === name)),

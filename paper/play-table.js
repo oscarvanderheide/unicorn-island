@@ -1,5 +1,6 @@
 // Pick up the cutout itself. Until release nothing changes hands.
 import { THREE } from './kit.js';
+import { rideOffset } from './seats.js';
 import { E, S as curve, C, piece, line } from './cut.js';
 import { BLOOMS } from './bloomcards.js';
 import { LAVENDER, POPPY, WHEAT, DANDELION, POMPOM, ROSE } from './flowercards.js';
@@ -174,9 +175,31 @@ export function playTable(S, animals) {
     if (Number.isFinite(highest)) p.y = base + highest - Math.min(0.095, rider.H * 0.105);
     return p;
   }
+  // An animal on an animal: its belly on the host's back, both facing the same way (seats.js says where those are on
+  // each kind's drawings). Kinds without a seat there keep the fit by outline (contact).
+  function astride(host, rider) {
+    rider.face = host.face;
+    // (the watchdog: a rider's card stands against its host's on purpose, watch.js)
+    rider.with = host;
+    const o = rideOffset(host, rider);
+    if (!o) return null;
+    const t = host.pose.rotation.z + host.g.rotation.z,
+      u = host.g.rotation.y,
+      x = o[0] * Math.cos(t) - o[1] * Math.sin(t),
+      y = o[0] * Math.sin(t) + o[1] * Math.cos(t);
+    return V(
+      host.x + x * Math.cos(u),
+      host.g.position.y + host.pose.position.y + y,
+      host.z - x * Math.sin(u)
+    );
+  }
   function point(a, rider) {
     if (a.tree) return S.treeByKey(a.tree).sway.localToWorld(V(...a.offset));
     const support = a.name === 'head' ? girl : a.host;
+    if (support && seats.has(support) && seats.has(rider)) {
+      const p = astride(support, rider);
+      if (p) return p;
+    }
     if (support && support !== basket && (seats.has(rider) || rider?.flower)) return contact(support, rider, top(support));
     if (a.name === 'head') return top(girl);
     if (a.name === 'back')
@@ -221,6 +244,7 @@ export function playTable(S, animals) {
     if (anchors.get(f)?.name === 'hand') S.hands.free(f);
     anchors.get(f)?.leave?.();
     anchors.delete(f);
+    if (f.with && seats.has(f.with)) f.with = null;
     f.perched = false;
     f.with = null;
     f.pose.rotation.z = 0;
@@ -771,6 +795,8 @@ export function playTable(S, animals) {
       }
     },
     grab,
+    // (for the tests: every animal that can be carried and stacked)
+    pets: () => [...seats],
     releaseGuest,
     shake,
     dispose() {
