@@ -689,23 +689,26 @@ export default {
     // the red mushroom with white dots the witch's shrinking potion wants: once she has asked for it, the boar piglets root it
     // up (potion.js). (It used to stand in the clearing where the paths meet, found before the witch was ever met. Oscar)
     const theShroom = mushroom(S, live.zwijn);
-    // The owl's hiding tree keeps its own tap.
-    const wood = woodland(S, loosePines.filter(t => !OWL_HIDES.some(q => q[3] === t)), FAIRY, riseAt, {
-      hedgehog: live.egel, nook: [nx, nz], butterfly: flies.vlinder1, squirrel: live.eekhoorn3, orchard: SQ3
-    });
     // leaf piles at the forest's entrance, on the open lawn where the bridge from the village lands (Oscar 2026-12-17: "put
     // them at the forest entrance though thats a nicer place", now the basket and the sticks are gone from there). They
-    // were on the picnic's lawn and in the fawn's orchard first; pines in front hid them elsewhere. One each side of where
-    // she steps off the bridge. Walk into one and the leaves fly (leafpile.js)
+    // were on the picnic's lawn and in the fawn's orchard first; pines in front hid them elsewhere. One each side of the way
+    // up from the bridge, a few steps in from the shore. Walk into one and the leaves fly (leafpile.js)
     const leaves = leafPiles(
       S,
       [
-        [BR[0] + 1.9, BR[1] + 0.2, 46],
-        [BR[0] - 1.6, BR[1] - 1.2, 44]
+        // (well up from the shore: Oscar, "dont put the leaves so close to the water")
+        [BR[0] + 1.4, BR[1] - 2.6, 46],
+        [BR[0] - 1.5, BR[1] - 3.0, 44],
+        // (the hedgehog's heap in its nook, higher and wider: it dives under it, woodland.js)
+        [nx + 1.4, nz + 0.2, 40, 1.35]
       ],
       riseAt,
       (x, z) => inPoly(GRASS, x, z) || inPoly(GRASS_E, x, z)
     );
+    // The owl's hiding tree keeps its own tap.
+    const wood = woodland(S, loosePines.filter(t => !OWL_HIDES.some(q => q[3] === t)), FAIRY, riseAt, {
+      hedgehog: live.egel, nook: [nx, nz], butterfly: flies.vlinder1, squirrel: live.eekhoorn3, orchard: SQ3, leaves, heap: 2
+    });
     const table = playTable(S, [live.eekhoorn.f, live.eekhoorn2.f, live.eekhoorn3.f, live.egel.f, live.hert.f], BELLS);
     return {
       table,

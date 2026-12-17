@@ -207,7 +207,8 @@ export function hedgehog(S, x, z) {
   let roll = 0,
     dir = 1,
     calm = 0,
-    busy = false;
+    busy = false,
+    under = 0;
   f.onTap = () => {
     dive = null;
     hidden = false;
@@ -226,7 +227,8 @@ export function hedgehog(S, x, z) {
       oy = spin ? (1 - 51 / f.h) * f.H : 0;
     f.mesh.position.set(-ox * f.face, -oy, 0);
     f.pose.position.x = ox * f.face;
-    f.sink = -oy;
+    // under its heap of leaves it is down in them, only its back showing (woodland.js)
+    f.sink = -oy - under * f.H * 0.6;
   };
   return {
     f,
@@ -249,6 +251,7 @@ export function hedgehog(S, x, z) {
     },
     state: () => ({ frame: f.frame, at: [f.x, f.z], there: g.there(), hidden }),
     step({ dt }) {
+      under = Math.max(0, Math.min(1, under + (hidden ? dt / 0.35 : -dt / 0.15)));
       busy = g.mind(dt);
       if (busy) {
         hidden = false;

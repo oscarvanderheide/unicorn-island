@@ -1,4 +1,5 @@
-// Leaf piles on the forest's open lawns, the picnic's glade and the fawn's orchard. Oscar picked it from a list of open play on 2026-12-17 ("leaf piles sounds nice"): she walks into a pile and
+// Leaf piles in the forest: two at its entrance by the village's bridge (Oscar 2026-12-17), and the hedgehog's heap in its
+// nook, which it dives under (woodland.js). Oscar picked them from a list of open play on 2026-12-17 ("leaf piles sounds nice"): she walks into a pile and
 // its leaves burst up and flutter down wherever they will. Every leaf is a leaf of its own: it lies where it fell, and
 // walking through it again kicks it up again, so a pile can be spread over the glade, kicked along and found again. The
 // unicorn and her sister kick them too. Nothing to finish, nothing counted.
@@ -18,28 +19,32 @@ const LEAF = [
 const COLS = ['#d9a066', '#c98a5e', '#e2b56b', '#b9785a'];
 
 /**
- * piles: [[x, z, leaves], ...] where they lie; ground(x, z): the floor's height there; free(x, z): may a leaf land there
+ * piles: [[x, z, leaves, size = 1], ...] where they lie (size: how wide and high the heap); ground(x, z): the floor's height there; free(x, z): may a leaf land there
  * (on the island's grass, not in the sea)
  */
 export function leafPiles(S, piles, ground, free) {
   const R = rng(4711),
     geo = card(LEAF, 0.006, paper(COLS[0])).geometry,
     leaves = [];
-  for (const [px, pz, n] of piles)
+  piles.forEach(([px, pz, n, size = 1], pile) => {
     for (let i = 0; i < n; i++) {
       // a heap: most leaves near the middle, the top ones high on the mound
       const a = R() * 6.283,
         r = Math.sqrt(R()) * 0.95,
-        x = px + Math.cos(a) * r * 0.62,
-        z = pz + Math.sin(a) * r * 0.44,
-        top = 0.2 * (1 - r * r);
+        x = px + Math.cos(a) * r * 0.62 * size,
+        z = pz + Math.sin(a) * r * 0.44 * size,
+        top = 0.2 * size * (1 - r * r),
+        home = {
+          x,
+          z,
+          y: ground(x, z) + 0.012 + top * (0.4 + 0.6 * R()),
+          rx: -Math.PI / 2 + (R() - 0.5) * (0.5 + top * 4),
+          ry: (R() - 0.5) * 0.4,
+          rz: R() * 6.283
+        };
       leaves.push({
-        x,
-        z,
-        y: ground(x, z) + 0.012 + top * (0.4 + 0.6 * R()),
-        rx: -Math.PI / 2 + (R() - 0.5) * (0.5 + top * 4),
-        ry: (R() - 0.5) * 0.4,
-        rz: R() * 6.283,
+        ...home,
+        home,
         vx: 0,
         vy: 0,
         vz: 0,
@@ -48,9 +53,11 @@ export function leafPiles(S, piles, ground, free) {
         s: 1.9 + R() * 0.7,
         col: Math.floor(R() * COLS.length),
         flying: false,
-        pile: piles.findIndex(p => p[0] === px && p[1] === pz)
+        back: null, // (on its way back into its heap: the hedgehog's leaves, woodland.js)
+        pile
       });
     }
+  });
   const meshes = COLS.map((c, k) => {
     const m = paper(c),
       im = new THREE.InstancedMesh(geo, [m, m], leaves.filter(l => l.col === k).length);
@@ -63,29 +70,33 @@ export function leafPiles(S, piles, ground, free) {
   });
   const slot = leaves.map(l => leaves.filter(o => o.col === l.col).indexOf(l));
   // the mound under each pile: a low dome of brown paper that sinks as its leaves are kicked away
-  const mounds = piles.map(([px, pz, n]) => {
+  const mounds = piles.map(([px, pz, n, size = 1]) => {
     const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 6, 0, 6.283, 0, Math.PI / 2), paper('#b37a4f'));
     m.position.set(px, ground(px, pz) - 0.01, pz);
-    m.scale.set(0.5, 0.16, 0.36);
+    m.scale.set(0.5 * size, 0.16 * size, 0.36 * size);
     m.receiveShadow = true;
     m.userData.live = true;
     S.root.add(m);
-    return { m, n, px, pz };
+    return { m, n, px, pz, size, shiver: 0 };
   });
+  const inHeap = (l, p) => !l.flying && !l.back && Math.hypot((l.x - p.px) / (0.7 * p.size), (l.z - p.pz) / (0.5 * p.size)) < 1;
+  let clock = 0;
   const o = new THREE.Object3D();
   const draw = () => {
     leaves.forEach((l, i) => {
-      o.position.set(l.x, l.y, l.z);
-      o.rotation.set(l.rx, l.ry, l.rz);
+      // (a heap with something under it trembles)
+      const sh = mounds[l.pile].shiver && !l.flying && !l.back ? mounds[l.pile].shiver : 0;
+      o.position.set(l.x, l.y + (sh ? 0.012 * sh * Math.sin(clock * 23 + i) : 0), l.z);
+      o.rotation.set(l.rx, l.ry, l.rz + (sh ? 0.12 * sh * Math.sin(clock * 17 + i * 1.7) : 0));
       o.scale.setScalar(l.s);
       o.updateMatrix();
       meshes[l.col].setMatrixAt(slot[i], o.matrix);
     });
     for (const im of meshes) im.instanceMatrix.needsUpdate = true;
     for (const p of mounds) {
-      const left = leaves.filter(l => !l.flying && Math.hypot((l.x - p.px) / 0.7, (l.z - p.pz) / 0.5) < 1).length;
+      const left = leaves.filter(l => inHeap(l, p)).length;
       const k = Math.min(1, left / (p.n * 0.8));
-      p.m.scale.set(0.5 * k, 0.15 * k * k + 0.001, 0.36 * k);
+      p.m.scale.set(0.5 * k * p.size, (0.15 * k * k + 0.001) * p.size, 0.36 * k * p.size);
       p.m.visible = k > 0.05;
     }
   };
@@ -107,6 +118,37 @@ export function leafPiles(S, piles, ground, free) {
     kicks++;
   };
   return {
+    /** how full heap i is (0..1) */
+    heap: i => leaves.filter(l => l.pile === i && inHeap(l, mounds[i])).length / mounds[i].n,
+    /** everything in heap i flies up and out from its middle (the hedgehog jumping out) */
+    burst(i) {
+      const p = mounds[i];
+      for (const l of leaves) {
+        if (!inHeap(l, p)) continue;
+        const dx = l.x - p.px + (R() - 0.5) * 0.2,
+          dz = l.z - p.pz + (R() - 0.5) * 0.2,
+          d = Math.hypot(dx, dz) || 1;
+        kick(l, dx / d, dz / d, 1.2 + R() * 1.6);
+      }
+      p.shiver = 0;
+      draw();
+    },
+    /** heap i's own leaves lying within `reach` skitter back into it over the ground, as if pulled in from under it */
+    gather(i, reach = 5) {
+      const p = mounds[i];
+      let n = 0;
+      for (const l of leaves) {
+        if (l.pile !== i || l.flying || l.back || Math.hypot(l.x - p.px, l.z - p.pz) > reach) continue;
+        if (Math.hypot(l.x - l.home.x, l.z - l.home.z) < 0.05) continue;
+        l.back = { x: l.x, z: l.z, y: l.y, rz: l.rz, t: -R() * 0.5, d: 0.7 + R() * 0.7 };
+        n++;
+      }
+      return n;
+    },
+    /** heap i trembles (something is hiding in it) or lies still */
+    shiver(i, on) {
+      mounds[i].shiver = on ? 1 : 0;
+    },
     state: () => ({
       flying: leaves.filter(l => l.flying).length,
       kicks,
@@ -116,6 +158,7 @@ export function leafPiles(S, piles, ground, free) {
     }),
     step({ dt }) {
       dt = Math.min(dt, 0.05);
+      clock += dt;
       const [ox, oz] = S.at([0, 0]);
       const zus = S.zus?.();
       const movers = [S.girl, S.uni, zus && zus.out ? zus : null].filter(Boolean);
@@ -136,7 +179,7 @@ export function leafPiles(S, piles, ground, free) {
         if (speed < 0.35 || speed > 9 || Math.abs(f.y - ground(x, z)) > 0.35) continue;
         const reach = f === S.uni ? 0.42 : 0.3;
         for (const l of leaves) {
-          if (l.flying || Math.abs(l.x - x) > reach || Math.abs(l.z - z) > reach) continue;
+          if (l.flying || l.back || Math.abs(l.x - x) > reach || Math.abs(l.z - z) > reach) continue;
           if (Math.hypot(l.x - x, l.z - z) > reach) continue;
           kick(l, dx / d, dz / d, speed);
           kicked++;
@@ -180,7 +223,25 @@ export function leafPiles(S, piles, ground, free) {
           l.ry = (R() - 0.5) * 0.2;
         }
       }
-      if (moved || kicked) draw();
+      for (const l of leaves) {
+        const b = l.back;
+        if (!b) continue;
+        moved = true;
+        b.t += dt / b.d;
+        if (b.t <= 0) continue;
+        const k = Math.min(1, b.t),
+          e = k * k * (3 - 2 * k),
+          h = l.home;
+        // over the ground in little hops, turning as it goes, onto its place in the heap
+        l.x = b.x + (h.x - b.x) * e;
+        l.z = b.z + (h.z - b.z) * e;
+        l.y = b.y + (h.y - b.y) * e + Math.abs(Math.sin(k * Math.PI * 3)) * 0.06 * (1 - k);
+        l.rz = b.rz + (h.rz - b.rz) * e + Math.sin(k * Math.PI) * 1.2;
+        l.rx = h.rx;
+        l.ry = h.ry;
+        if (k >= 1) l.back = null;
+      }
+      if (moved || kicked || mounds.some(p => p.shiver)) draw();
     }
   };
 }

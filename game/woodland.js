@@ -1,4 +1,5 @@
 // The bluebell garden, the orchard woodpecker and the hedgehog’s leaves.
+import { THREE } from './kit.js';
 import { standCard } from './cardfield.js';
 import { E, S as curve, P, C, U, piece, ink, line, eye, TAU } from './cut.js';
 
@@ -190,7 +191,7 @@ function echo(answer) {
   };
 }
 
-export function woodland(S, trees, [rx, rz], ground, { hedgehog, nook, butterfly, squirrel, orchard }) {
+export function woodland(S, trees, [rx, rz], ground, { hedgehog, nook, butterfly, squirrel, orchard, leaves, heap }) {
   const { root, sfx, girl } = S,
     [ox, oz] = S.at([0, 0]);
   const cards = [],
@@ -375,41 +376,40 @@ export function woodland(S, trees, [rx, rz], ground, { hedgehog, nook, butterfly
     m.scale.x = lift > 0.1 && rest > 0 ? -1 : 1;
   });
 
-  // The hedgehog dives under a pile. Walking through it or tapping it again
-  // scatters the leaves. The same guest can still go to the picnic or the harp.
+  // The hedgehog dives under its heap of leaves, the same paper leaves as the piles at the forest's entrance (leafpile.js;
+  // Oscar 2026-12-17: the drawn heap and its confetti "feel like shit now. cant you make it the same style"). Walking
+  // through it or tapping it again and it jumps out: the whole heap flies up and comes down where it will. When it goes
+  // to hide again, its own leaves lying near skitter back over the ground into a heap first (Claude's: the heap must be
+  // there to dive under, and a heap that grew back by itself was the old drawing's trick). The same guest can still go to
+  // the picnic or the harp.
   const [nx, nz] = nook,
     px = nx + 1.4,
     pz = nz + 0.2,
     py = ground(px, pz);
-  const pile = add(
-    drawing(g => {
-      for (let i = 0; i < 17; i++) {
-        const a = i * 2.4,
-          x = 60 + Math.sin(a) * (41 - i * 1.9),
-          y = 118 - 3.1 * i;
-        piece(g, ['#ad4e35', '#de713a', '#f7b939', '#be743a'][i % 4], E(x, y, 15, 7, a));
-      }
-    }),
-    1.16,
-    px,
-    py,
-    pz + 0.19
-  );
+  // (what a finger finds: the heap's place, there whether or not its leaves are)
+  const pile = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 6), new THREE.MeshBasicMaterial({ visible: false }));
+  pile.scale.set(1.15, 0.6, 0.8);
+  pile.position.set(px, py + 0.1, pz);
+  root.add(pile);
   let scatter = 10,
     hiding = false,
     wasIn = false;
   const scatterLeaves = () => {
     scatter = 0;
     hiding = false;
+    leaves.shiver(heap, false);
     sfx.rustle();
-    S.confetti(ox + px, py + 0.3, oz + pz, ['#de713a', '#f7b939', '#be743a'], 26, S.bitGeo, 2.9);
+    leaves.burst(heap);
     hedgehog.uncover();
   };
-  const hide = () =>
+  const hide = () => {
+    if (leaves.heap(heap) < 0.85 && leaves.gather(heap)) sfx.rustle();
     hedgehog.dive(ox + px, oz + pz, () => {
       hiding = true;
+      leaves.shiver(heap, true);
       sfx.rustle();
     });
+  };
   S.tap(
     pile,
     () => {
@@ -426,8 +426,8 @@ export function woodland(S, trees, [rx, rz], ground, { hedgehog, nook, butterfly
     const inside = Math.hypot(girl.x - ox - px, girl.z - oz - pz) < 0.56 && Math.abs(girl.y - py) < 0.5;
     if ((inside && !wasIn && scatter >= 2) || (hiding && !hedgehog.hidden())) scatterLeaves();
     wasIn = inside;
-    pile.scale.setScalar(0.13 + 0.87 * clamp((scatter - 0.8) / 1.2));
-    pile.rotation.z = hiding ? 0.12 * Math.sin(scatter * 9) : 0;
+    // (it trembles now and then, not all the time)
+    if (hiding) leaves.shiver(heap, Math.sin(scatter * 1.3) > 0.2);
   });
   return {
     state: () => ({
