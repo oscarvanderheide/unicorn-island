@@ -5,6 +5,9 @@ rings are done; `?set=regenboog` (what the map and the place shots load) raises 
 next to this file (`regenboog-map.jpg`, `regenboog-map-labels.jpg`). The map is in the world's measure. `set-regenboog.js`
 uses its own: world = set + (129.65, 53.53). Coordinates below are the set's own, as in the code.
 
+**Taking this island on next? Start with `regenboog-handoff.md`** (2026-12-17): Oscar's goals, what was tried, what must
+not break.
+
 ## What is there now
 
 | What                                                    | Where (set)                                                                                                                  | Hangs on it                                                                                                                                           |
