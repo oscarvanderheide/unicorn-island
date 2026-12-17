@@ -10,10 +10,15 @@ export default async function (t) {
   await t.go(base + '&v=' + Date.now());
   for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1500);
-  const kind = n => n.replace(/^feest-/, '').replace(/-(huis|duik|staand)$/, '').replace(/[0-9]+$/, '');
+  const kind = n =>
+    n
+      .replace(/^feest-/, '')
+      .replace(/-(huis|duik|staand)$/, '')
+      .replace(/[0-9]+$/, '');
   const want = process.env.KINDS ? process.env.KINDS.split(',') : null,
     list = {};
-  for (const n of await t.ev('__p.petNames()')) if (!list[kind(n)] && (!want || want.includes(kind(n)))) list[kind(n)] = n;
+  for (const n of await t.ev('__p.petNames()'))
+    if (!list[kind(n)] && (!want || want.includes(kind(n)))) list[kind(n)] = n;
   fs.mkdirSync('tmp-shots', { recursive: true });
   const faces = (process.env.FACES || '1,-1').split(',').map(Number);
   for (const [kind, name] of Object.entries(list)) {
@@ -26,14 +31,21 @@ export default async function (t) {
         break;
       }
       await t.sleep(900);
-      const c = await t.ev(`(()=>{const g=__p.dbg.figures.find(q=>q.name==='girl');return __p.point(g.x,g.g.position.y+g.H*0.9,g.z)})()`);
+      const c = await t.ev(
+        `(()=>{const g=__p.dbg.figures.find(q=>q.name==='girl');return __p.point(g.x,g.g.position.y+g.H*0.9,g.z)})()`
+      );
       const r = await t.send('Page.captureScreenshot', {
         format: 'png',
         clip: { x: Math.max(0, c[0] - 110), y: Math.max(0, c[1] - 130), width: 220, height: 220, scale: 2 }
       });
       const file = `tmp-shots/head-${kind}${face < 0 ? '-l' : ''}.png`;
       fs.writeFileSync(file, Buffer.from(r.result.data, 'base64'));
-      console.log(kind, face, JSON.stringify((await t.ev("__p.toy('playTable')"))?.attached?.filter(([n, a]) => a === 'head') || null), file);
+      console.log(
+        kind,
+        face,
+        JSON.stringify((await t.ev("__p.toy('playTable')"))?.attached?.filter(([n, a]) => a === 'head') || null),
+        file
+      );
       // off again: onto the ground beside her
       await t.ev(`__p.offHead && __p.offHead(${JSON.stringify(name)})`);
     }

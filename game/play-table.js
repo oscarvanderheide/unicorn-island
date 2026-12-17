@@ -193,7 +193,7 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
   // drawing she shows now), its legs hanging down beside her head, facing her way. Before it stood on its feet up there
   // and looked any way (Oscar: the stacking on the girls' heads had been forgotten).
   function crowned(rider) {
-    const u = bellyOf(rider);
+    const u = bellyOf(rider, rider.frame, 'head');
     if (!u) return null;
     rider.with = girl;
     if (girl.view === 'side') rider.face = girl.face;
@@ -273,8 +273,13 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
     }
     // a rider belongs against what it sits on (watch.js does not count the two overlapping)
     f.with = a.host && a.host !== basket ? a.host : a.name === 'head' ? girl : null;
-    // (an animal on her head goes just behind her: her head covers its legs, so it lies on top of it, not over her face)
-    position(f, p.x, p.y, p.z + (a.name === 'head' && seats.has(f) ? -0.022 : 0.022));
+    // (an animal on her head goes behind her: her head covers its legs, so it lies on top of it, not over her face; what
+    // sits on it steps forward a little less than elsewhere, so a whole tower on her head stays behind her)
+    let root = a;
+    for (let n = 0; n < 12 && root.host && root.host !== basket && anchors.get(root.host); n++)
+      root = anchors.get(root.host);
+    const onHead = root.name === 'head' && seats.has(f);
+    position(f, p.x, p.y, p.z + (!onHead ? 0.022 : a.name === 'head' ? -0.07 : 0.012));
     f.g.scale.setScalar(a.host === basket ? Math.min(1, 0.39 / f.H) : 1);
     f.pose.rotation.z = a.tilt || 0;
     f.pose.position.y = 0;

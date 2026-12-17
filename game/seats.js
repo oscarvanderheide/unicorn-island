@@ -62,6 +62,13 @@ export const BACKS = {
 };
 BACKS.grijzeEekhoorn = BACKS.eekhoorn;
 
+/** on her head, by kind, where the belly band is when it is not the one above (play-table.js crowned): an animal there
+ *  lies on her crown with its legs behind her head, but the flamingo's legs are longer than her head, so a foot poked
+ *  out under her chin; it stands on her head on its feet instead ('feet': the lowest paper of the drawing) */
+export const HEADS = {
+  flamingo: { belly: 'feet' }
+};
+
 /** how heavy each kind is, for the order of a tower: lighter on heavier (Oscar: big ones on small ones looked silly).
  *  Equal may sit on each other: three squirrels make a tower, a hedgehog may sit on a squirrel's head. Chosen by hand
  *  by how big and solid each looks in the game, not by its card (the peacock's tail and the flamingo's legs are light) */
@@ -123,8 +130,8 @@ const median = v => {
   return v.length ? v[Math.floor(v.length / 2)] : null;
 };
 
-function hint(f, frame, what) {
-  const b = BACKS[base(f.name)];
+function hint(f, frame, what, on) {
+  const b = (on === 'head' && HEADS[base(f.name)]?.[what] && HEADS[base(f.name)]) || BACKS[base(f.name)];
   if (!b) return null;
   return (b.frames && b.frames[frame] && b.frames[frame][what]) || b[what] || null;
 }
@@ -149,10 +156,21 @@ export function backOf(f, frame = f.frame) {
   return y == null ? null : [h[0] * f.w, y];
 }
 
-/** the underside of f's body in drawing `frame` (where it rests on a back), in drawing units, or null */
-export function bellyOf(f, frame = f.frame) {
-  const h = hint(f, frame, 'belly');
+/** the underside of f's body in drawing `frame` (where it rests on a back, or `on` 'head': on her head), in drawing units,
+ *  or null */
+export function bellyOf(f, frame = f.frame, on = 'back') {
+  const h = hint(f, frame, 'belly', on);
   if (!h) return null;
+  if (h === 'feet') {
+    const p = pixels(f, frame);
+    if (!p) return null;
+    for (let y = p.h - 1; y >= 0; y--) {
+      const xs = [];
+      for (let x = 0; x < p.w; x++) if (p.a[(y * p.w + x) * 4 + 3] > 120) xs.push(x);
+      if (xs.length) return [((median(xs) + 0.5) / p.w) * f.w, ((y + 1) / p.h) * f.h];
+    }
+    return null;
+  }
   if (!Array.isArray(h)) return [h.at[0] * f.w, h.at[1] * f.h];
   const p = pixels(f, frame);
   if (!p) return null;
