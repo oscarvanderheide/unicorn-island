@@ -157,23 +157,33 @@ export const WISH = {
 /** what goes in a thought bubble when the witch asks for a thing: the thing, big, and beside it, smaller, who has it (the
  *  piglet rooting, the squirrel with its acorn, grandma knitting), so a child who cannot read knows where to look */
 function wishOf(thing, who, frame, k = 1) {
+  // (Oscar, 2026-12-17: "the animals/items in her thinking bubble are not nicely placed ... not like centered": the thing was
+  // pinned to the left edge and who has it to the right edge, so both sat in the cloud's corners. Now the two stand side by
+  // side on one ground line, the pair in the middle of the picture, and who has it about as big as the thing)
   const W = 236,
-    H = 172;
+    H = 172,
+    GAP = 14;
+  const s1 = Math.min(100 / thing.w, 124 / thing.h),
+    s2 = Math.min(118 / who.w, 116 / who.h) * k;
+  const w1 = thing.w * s1,
+    h1 = thing.h * s1,
+    w2 = who.w * s2,
+    h2 = who.h * s2,
+    x0 = (W - (w1 + GAP + w2)) / 2,
+    ground = (H + Math.max(h1, h2)) / 2;
   return {
     w: W,
     h: H,
     frames: 1,
     size: 1,
     draw(g) {
-      const s1 = Math.min(112 / thing.w, 140 / thing.h);
       g.save();
-      g.translate(4, H - 16 - thing.h * s1);
+      g.translate(x0, ground - h1);
       g.scale(s1, s1);
       thing.draw(g, 0);
       g.restore();
-      const s2 = Math.min(116 / who.w, (H - 8) / who.h) * k;
       g.save();
-      g.translate(W - who.w * s2, H - 4 - who.h * s2);
+      g.translate(x0 + w1 + GAP, ground - h2);
       g.scale(s2, s2);
       who.draw(g, frame);
       g.restore();

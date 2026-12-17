@@ -326,6 +326,15 @@ stars, and at the end the castle's tower).
   giant pumpkin on the bridge (a cloud each); she looks at their clouds, gasps, hand over her mouth (her pumpkin!),
   scratches her chin under a "..." cloud, humming (was a swirl till 2026-12-04); **aha**: a star pings over her hat and the hat springs up; only then her three
   clouds, one by one, each beside who has it.
+- **Her arrival, slower (2026-12-17, Oscar: "when we get near her house and the cutscene starts it feels a little bit
+  rushed. the broom is also not between her legs i think. and the animals/items in her thinking bubble are not nicely
+  placed inside of the thinking bubble. not like centered")**: the camera first stays with the girl as she walks up and
+  stops, then glides west over the clearing (rustle); both girls turn to look; a twinkle far off over the sea; she comes
+  in from much further, at an even speed, slowing only to land (7.6 s, the camera going along with her); down, she
+  stands 1.3 s before she sees the egg. Every later beat hangs on `LANDED`/`GLAD` in `folk.js`. The broom's stick now
+  crosses her at the hips behind her skirt (`witchfly.js` HIP), sticking out on both sides with her legs hanging below,
+  for the pumpkin's fly-by too. Her wish clouds: the thing and who has it side by side in the cloud's middle
+  (`potion.js` wishOf), and the camera steps back and up so each cloud is whole between the film bars.
 - **The pumpkin shrinks, and the witch comes to see**: on her broom, a happy loop over the bridge, and home again. So the
   kids know she can fly before they need flying.
 - **The meadow: the hatching on top of the mountain** (Oscar's idea). The mountain is much higher, and the climb is a

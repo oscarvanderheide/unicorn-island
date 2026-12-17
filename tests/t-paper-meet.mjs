@@ -10,7 +10,7 @@ export default async function (t) {
   ok(await t.ev(`__p.storyPoint("The witch, with the egg (meeting her)")`), 'the story point'); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
   ok(await until(`__p.toy('heks') && __p.toy('heks').mode === 'meet'`, 8), 'the meeting begins');
   const dir = 'tests/tmp/meet'; fs.mkdirSync(dir, { recursive: true });
-  const AT = (process.env.AT || '1.5,3.4,4.6,5.8,6.9,8.2,8.7,10.4,11.3,12.3,14.4,16.2,18.4,21.2,23.8,25.8,29,32.2,35').split(',').map(Number);
+  const AT = (process.env.AT || '0.5,1.5,2.5,3.2,4.2,5.4,6.6,7.8,9,10.2,11.2,12,13,14.5,16,18.5,20.5,22.5,25,28.2,30.2,33.4,36.6,39').split(',').map(Number);
   for (const a of AT) { await until(`__p.toy('heks').t >= ${a} || __p.toy('heks').mode !== 'meet'`, 40); const r = await t.send('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(`${dir}/t${String(a).padStart(4, '0')}.png`, Buffer.from(r.result.data, 'base64')); }
   ok(await until(`__p.toy('heks').mode === null`, 10), 'the film ends');
   ok((await t.ev(`__p.toy('heks')`)).here, 'she is by her pot');

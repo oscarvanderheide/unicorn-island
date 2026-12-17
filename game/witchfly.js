@@ -41,12 +41,15 @@ export function broomFor(S, f, name = 'heks-bezem') {
     b.setFrame(0);
     b.tilt = tilt;
   }; // (the stage clears a card's tilt every step: set again here)
-  const HIP = 0.3; // where the stick crosses her, above her feet (her card: hips at about 0.2 of her height)
+  // where the stick crosses her, above her feet: at her hips, behind her dress, so it sticks out on both sides of her skirt
+  // and her legs hang down below it, one on each side (Oscar, 2026-12-17: "the broom is also not between her legs"; at 0.3 it
+  // ran across her stockings in front of her, as if she stood on it)
+  const HIP = 0.38;
   return {
     fig: b,
     flying: () => !!ride,
-    fly(points, secs, done) {
-      ride = { points, secs, t: 0, done };
+    fly(points, secs, done, ease = 'both') {
+      ride = { points, secs, t: 0, done, ease };
       leanAt = null;
       b.g.visible = true;
     },
@@ -66,8 +69,9 @@ export function broomFor(S, f, name = 'heks-bezem') {
     step(dt) {
       if (ride) {
         ride.t += dt;
+        // (ease 'out': she is already flying when she comes into sight, and slows down only to land)
         const u = Math.min(1, ride.t / ride.secs),
-          e = u * u * (3 - 2 * u);
+          e = ride.ease === 'out' ? u * (2 - u) : u * u * (3 - 2 * u);
         const [x, y, z] = along(ride.points, e),
           [nx, , nz] = along(ride.points, Math.min(1, e + 0.02));
         if (Math.abs(nx - x) > 0.002) f.face = nx > x ? 1 : -1;
@@ -78,7 +82,8 @@ export function broomFor(S, f, name = 'heks-bezem') {
         f.walking = false;
         b.face = f.face;
         b.x = x - f.face * 0.12;
-        b.z = z + 0.05;
+        // (behind her: her skirt covers the stick between her legs)
+        b.z = z - 0.05;
         b.floatY = b.y = y + rock + HIP - b.H * 0.5;
         tilt = Math.sin(ride.t * 3.5) * 0.05;
         if (u >= 1) {

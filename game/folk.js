@@ -1457,11 +1457,12 @@ export function witch(S, x, z, house = null) {
     mode = 'meet';
     t = 0;
     show = 0;
-    meetToy.look = [wpx - 2.6, wpz + 1.2];
-    meetToy.shot.span = 10;
-    meetToy.shot.ly = 2.2;
+    // (first the camera stays with her as she walks up and stops; at 1.8 s it glides off to the west, over the clearing:
+    // something is coming from there)
+    meetToy.look = [STAND[0] - 0.4, STAND[1]];
+    meetToy.shot.span = 8.6;
+    meetToy.shot.ly = 1.1;
     S.play(meetToy);
-    sfx.rustle(); // (the camera looks off to the west, over the clearing: something is coming from there)
   };
   const settle = () => {
     here = true;
@@ -1574,13 +1575,21 @@ export function witch(S, x, z, house = null) {
   // (Oscar, 2026-12-05: "she lands ... almost immediately she starts stirring her pot. that feels weird and rushed": after
   // landing she stands a moment, is delighted to see the egg, turns to her cold pot, and only then lights it; every later
   // beat comes LAND later)
-  const LAND = 3.0;
+  // (Oscar, 2026-12-17: "when we get near her house and the cutscene starts it feels a little bit rushed": the girls now stop
+  // and look west first, a twinkle far off, and she comes in from much further away over a longer, even flight, the camera
+  // going along with her; down, she stands a little longer before she sees the egg. FLY_AT when she shows up, FLY_FOR how
+  // long she flies, LANDED and GLAD hang every later beat on that)
+  const FLY_AT = 3.8,
+    FLY_FOR = 7.6,
+    LANDED = FLY_AT + FLY_FOR,
+    GLAD = LANDED + 1.3,
+    LAND = 3.0 + GLAD - 8.5;
   const meetFrame = tick =>
-    t < 7.8
+    t < LANDED
       ? 3
-      : t < 8.5
+      : t < GLAD
         ? 2
-        : t < 10.0
+        : t < 10.0 + GLAD - 8.5
           ? 3
           : t < 7.9 + LAND
             ? 2
@@ -1806,6 +1815,22 @@ export function witch(S, x, z, house = null) {
           } else girl.face = -1;
         }
         if (t >= 0.2 && t - dt < 0.2) sisterCome(S, MEET_SIS, [SIS[0] + 3, SIS[1] + 0.6]);
+        // the wind in the trees, and the camera looks off west, high over the clearing; the girls turn to look too
+        if (t >= 1.8 && t - dt < 1.8) {
+          sfx.rustle();
+          meetToy.look = [wpx - 5.6, wpz + 1.2];
+          meetToy.shot.span = 12.5;
+          meetToy.shot.ly = 2.2;
+        }
+        if (t > 2.4) {
+          girl.face = -1;
+          if (sisterMine(S, MEET_SIS) && !S.zus().walking) S.zus().face = -1;
+        }
+        // a twinkle far off in the west, where she will come from
+        if (t >= 3.0 && t - dt < 3.0) {
+          S.confetti(wpx - 10.5, y0 + 3.1, wpz + 0.6, ['#f2c65c', '#fff3c4', '#c9b4ee'], 10, S.starGeo, 1.2);
+          sfx.chime();
+        }
         if (sisterMine(S, MEET_SIS)) {
           const z = S.zus();
           if (sisterRun(z, SIS[0], SIS[1], dt, 2.4)) {
@@ -1816,22 +1841,26 @@ export function witch(S, x, z, house = null) {
         // whoosh! in on her broom from far off in the west, high over the clearing, a swoop round in front of her pot (west
         // of her house, never by it), a turn, and down beside the pot (Oscar, 2026-11-30: "she seems to be flying from .. her own
         // house. make her fly in from like west")
-        if (t >= 2.8 && t - dt < 2.8) {
+        if (t >= FLY_AT && t - dt < FLY_AT) {
           here = true;
           f.g.visible = true;
           const H0 = [home[0], y0, home[1]];
+          // (points about as far apart all the way, so her speed is even: she slows only at the end)
           broom.fly(
             [
-              [wpx - 9, y0 + 3.4, wpz + 1.2],
-              [wpx - 5, y0 + 2.9, wpz + 1.8],
-              [wpx - 1.8, y0 + 2.2, wpz + 2.5],
+              [wpx - 10.5, y0 + 3.0, wpz + 0.6],
+              [wpx - 8.5, y0 + 2.95, wpz + 1.1],
+              [wpx - 6.6, y0 + 2.9, wpz + 1.7],
+              [wpx - 4.8, y0 + 2.6, wpz + 2.2],
+              [wpx - 3.0, y0 + 2.3, wpz + 2.6],
+              [wpx - 1.4, y0 + 2.0, wpz + 2.8],
               [wpx + 0.3, y0 + 1.6, wpz + 2.6],
               [wpx + 0.2, y0 + 1.3, wpz + 1.6],
               [wpx - 1.2, y0 + 1.1, wpz + 1.3],
               [H0[0] - 0.6, y0 + 0.6, H0[2] + 0.3],
               H0
             ],
-            5.0,
+            FLY_FOR,
             () => {
               f.x = home[0];
               f.z = home[1];
@@ -1842,13 +1871,17 @@ export function witch(S, x, z, house = null) {
               sfx.hop();
               S.confetti(f.x, y0 + 0.1, f.z, ['#a98f6f', '#c9b4ee'], 10, undefined, 1.3);
               f.face = 1;
-            }
+            },
+            'out'
           );
           sfx.whoosh();
-          meetToy.look = [wpx - 0.5, wpz + 0.7];
           meetToy.shot.span = 12.5;
-          meetToy.shot.ly = 1.75;
           meetToy.shot.min = 3;
+        }
+        // the camera goes along with her, half way between her and her pot, and comes down with her
+        if (broom.flying()) {
+          meetToy.look = [f.x * 0.6 + (wpx - 0.5) * 0.4, wpz + 0.9];
+          meetToy.shot.ly = Math.max(1.2, Math.min(2.4, (f.y - y0) * 0.6 + 0.8));
         }
         if (broom.flying() && Math.floor(t * 8) !== Math.floor((t - dt) * 8))
           S.confetti(f.x - f.face * 0.5, (f.y || 0) + 0.35, f.z, ['#c9b4ee', '#fbf7ee', '#f2c65c'], 2, S.starGeo, 0.8);
@@ -1867,7 +1900,7 @@ export function witch(S, x, z, house = null) {
           if (t >= at && t - dt < at) sfx.note(hz);
         });
         // down from her broom she stands a moment and looks at the girls; then she sees the egg and is delighted
-        if (t >= 8.5 && t - dt < 8.5) {
+        if (t >= GLAD && t - dt < GLAD) {
           meetToy.look = [(f.x + girl.x) / 2, wpz + 0.7];
           meetToy.shot.span = 8.6;
           meetToy.shot.ly = 1.0;
@@ -1920,7 +1953,13 @@ export function witch(S, x, z, house = null) {
           sfx.whoosh();
           S.confetti(f.x + 0.05, y0 + f.H + 0.25, f.z + 0.1, ['#f2c65c', '#fff3c4', '#f2c83f'], 22, S.starGeo, 2.4);
         }
-        // and now she knows: her shrinking potion, and what it wants, one thing at a time, each beside who has it
+        // and now she knows: her shrinking potion, and what it wants, one thing at a time, each beside who has it. The camera
+        // steps back and up so each cloud is whole between the film bars (2026-12-17: its top was cut off)
+        if (t >= 21.6 + LAND && t - dt < 21.6 + LAND) {
+          meetToy.look = [f.x - 0.5, f.z + 0.4];
+          meetToy.shot.span = 12.6;
+          meetToy.shot.ly = 1.8;
+        }
         ORDER.forEach((k, i) => {
           const at = 22.0 + LAND + i * 3.2;
           if (t >= at && t - dt < at) {
