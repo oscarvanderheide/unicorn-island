@@ -1,6 +1,6 @@
 // Pick up the cutout itself. Until release nothing changes hands.
 import { THREE } from './kit.js';
-import { rideOffset, weightOf } from './seats.js';
+import { bellyOf, rideOffset, weightOf } from './seats.js';
 import { E, S as curve, C, piece, line } from './cut.js';
 import { BLOOMS } from './bloomcards.js';
 import { LAVENDER, POPPY, WHEAT, DANDELION, POMPOM, ROSE } from './flowercards.js';
@@ -189,11 +189,44 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
       host.z - x * Math.sin(u)
     );
   }
+  // An animal on her head sits as on a back: its belly on her crown (the top of her hair, or of her hat, measured on the
+  // drawing she shows now), its legs hanging down beside her head, facing her way. Before it stood on its feet up there
+  // and looked any way (Oscar: the stacking on the girls' heads had been forgotten).
+  function crowned(rider) {
+    const u = bellyOf(rider);
+    if (!u) return null;
+    rider.with = girl;
+    if (girl.view === 'side') rider.face = girl.face;
+    const crown = top(girl),
+      { upper } = outline(girl),
+      r = girl.g.rotation.y,
+      s = girl.mesh.scale.x || 1,
+      along = (crown.x - girl.x) * Math.cos(r) - (crown.z - girl.z) * Math.sin(r),
+      c = (0.5 + (along * s) / girl.W) * upper.length,
+      half = Math.max(2, 0.06 * upper.length),
+      tops = [];
+    for (let i = Math.max(0, Math.floor(c - half)); i <= Math.min(upper.length - 1, Math.ceil(c + half)); i++)
+      if (upper[i] >= 0) tops.push(upper[i]);
+    tops.sort((p, q) => p - q);
+    const y = tops.length ? tops[Math.floor(tops.length / 2)] * girl.H : crown.y - girl.g.position.y,
+      ux = (u[0] / rider.w - 0.5) * rider.W * rider.face,
+      uy = (1 - u[1] / rider.h) * rider.H,
+      x = along - ux;
+    return V(
+      girl.x + x * Math.cos(r),
+      girl.g.position.y + girl.pose.position.y + (girl.hop || 0) + y - uy - 0.03,
+      girl.z - x * Math.sin(r)
+    );
+  }
   function point(a, rider) {
     if (a.tree) return S.treeByKey(a.tree).sway.localToWorld(V(...a.offset));
     const support = a.name === 'head' ? girl : a.host;
     if (support && seats.has(support) && seats.has(rider)) {
       const p = astride(support, rider);
+      if (p) return p;
+    }
+    if (support === girl && seats.has(rider)) {
+      const p = crowned(rider);
       if (p) return p;
     }
     if (support && support !== basket && (seats.has(rider) || rider?.flower)) return contact(support, rider, top(support));
@@ -240,7 +273,8 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
     }
     // a rider belongs against what it sits on (watch.js does not count the two overlapping)
     f.with = a.host && a.host !== basket ? a.host : a.name === 'head' ? girl : null;
-    position(f, p.x, p.y, p.z + 0.022);
+    // (an animal on her head goes just behind her: her head covers its legs, so it lies on top of it, not over her face)
+    position(f, p.x, p.y, p.z + (a.name === 'head' && seats.has(f) ? -0.022 : 0.022));
     f.g.scale.setScalar(a.host === basket ? Math.min(1, 0.39 / f.H) : 1);
     f.pose.rotation.z = a.tilt || 0;
     f.pose.position.y = 0;
@@ -842,6 +876,9 @@ export function playTable(S, animals, [bellsX, bellsZ]) {
     grab,
     // (for the tests: every animal that can be carried and stacked)
     pets: () => [...seats],
+    // (for the tests: put an animal on her head, as a drop there does)
+    onHead: f => restack(f, { name: 'head' }),
+    offHead: f => place(f, { name: 'ground', x: girl.x + 1.6, y: girl.y, z: girl.z + 1.2 }),
     releaseGuest,
     shake,
     dispose() {

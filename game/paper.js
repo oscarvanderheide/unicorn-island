@@ -7943,6 +7943,18 @@ window.__p = {
   likesSheet: kind => taste.sheet(figures, kind),
   /** where animals sit on each other's backs: 'kinds' or 'pairs' (seats.js) */
   seatSheet: (mode, only) => seatSheet(sets.find(q => q.table)?.table.pets() || [], mode, only),
+  onHead: name => {
+    const t = sets.find(q => q.table)?.table,
+      f = t?.pets().find(q => q.name === name);
+    if (f) t.onHead(f);
+    return !!f;
+  }, // (for the tests: put an animal on her head)
+  offHead: name => {
+    const t = sets.find(q => q.table)?.table,
+      f = t?.pets().find(q => q.name === name);
+    if (f) t.offHead(f);
+  },
+  petNames: () => (sets.find(q => q.table)?.table.pets() || []).map(f => f.name),
   seatKinds: () => [...new Set((sets.find(q => q.table)?.table.pets() || []).map(f => taste.base(f.name)))],
   wearSheet: kind => taste.sheet(figures, kind, true),
   wears: name => (f => f && wear.wears(f))(figures.find(q => q.name === name)),
