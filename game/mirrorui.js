@@ -28,8 +28,8 @@ const CSS = `
 .mir-side{flex:0 0 auto;align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:center;width:clamp(104px,16vw,190px)}
 .mir-pair{display:flex;gap:12px;padding:5px;border-radius:999px;background:#ebe1cc;--c:clamp(38px,min(6.4vw,14vh),64px)}
 .mir-glass{flex:1 1 auto;align-self:stretch;min-height:0;border-radius:50% / 42%;border:9px solid #c79a66;box-shadow:inset 0 0 0 4px #e8d5b0,0 4px 0 #a97a4e;
-  background:radial-gradient(ellipse at 40% 30%,#ffffff,#dcebf0 70%);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;cursor:pointer}
-.mir-glass img{width:auto;height:76%;max-width:70%;object-fit:contain;object-position:50% 100%;margin-bottom:11%;transform-origin:50% 100%}
+  background:radial-gradient(ellipse at 40% 30%,#ffffff,#dcebf0 70%);position:relative;overflow:hidden;cursor:pointer}
+.mir-glass img{position:absolute;inset:0;margin:auto;width:auto;height:76%;max-width:70%;object-fit:contain;transform-origin:50% 100%}
 .mir-glass img.hup{animation:mirhup .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes mirhup{0%{transform:scale(1)}30%{transform:scale(.92,1.1) translateY(-12px)}60%{transform:scale(1.06,.94)}100%{transform:scale(1)}}
 .mir-grid{display:grid;grid-template-columns:repeat(7,var(--c));gap:12px;align-content:center;--c:clamp(40px,min(8.6vw,calc((100vh - 112px) / 3.4)),84px)}
@@ -120,13 +120,33 @@ export function openMirror(o) {
     if (w.dress === 'onesie') delete w.dress;
     return w;
   }; // (in the onesie her hood hides her hair: the mirror shows her without it)
+  // (her drawing cut down to her outline, so the glass can centre her: the whole sheet has room under her feet and
+  // she sat high, her hair at the glass's top. Oscar: "needs to be vertically centered")
+  const trim = cv => {
+    const { width: w, height: h } = cv,
+      d = cv.getContext('2d').getImageData(0, 0, w, h).data;
+    let y0 = h,
+      y1 = -1,
+      x0 = w,
+      x1 = -1;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++)
+        if (d[(y * w + x) * 4 + 3] > 8) {
+          if (y < y0) y0 = y;
+          y1 = y;
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+        }
+    if (y1 < 0) return cv;
+    const out = document.createElement('canvas');
+    out.width = x1 - x0 + 1;
+    out.height = y1 - y0 + 1;
+    out.getContext('2d').drawImage(cv, -x0, -y0);
+    return out;
+  };
   const drawMe = hup => {
-    me.src = cutout(
-      200,
-      H(),
-      g => drawKid(g, who(), { view: VIEWS[view], wear: outfit(), look: now() }),
-      PAPER,
-      1.4
+    me.src = trim(
+      cutout(200, H(), g => drawKid(g, who(), { view: VIEWS[view], wear: outfit(), look: now() }), PAPER, 1.4)
     ).toDataURL();
     me.className = '';
     if (hup) {
