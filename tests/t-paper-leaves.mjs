@@ -10,12 +10,13 @@ export default async function (t) {
   const st = () => t.ev("__p.toy('bladeren')");
   const s0 = await st();
   for (const [i, [px, pz]] of s0.piles.entries()) {
-    await t.ev(`__p.placeAt(${px - 2.0}, ${pz + 0.1})`);
+    // (from the north: at the forest's entrance the bridge head lies west of one pile and the shore south of both)
+    await t.ev(`__p.placeAt(${px + 0.1}, ${pz - 2.2})`);
     await t.sleep(2500);
     await t.shot(`tmp-shots/leaves-${i}-before.png`);
     const before = await st();
-    // a tap on the ground past the pile: she walks straight through it
-    await t.ev(`__p.walkTo(${px + 2.0}, ${pz + 0.1})`);
+    // a tap on the ground just past the pile: she walks straight through it
+    await t.ev(`__p.walkTo(${px + 0.1}, ${pz + 0.6})`);
     let flying = 0;
     for (let k = 0; k < 30 && !flying; k++) {
       await t.sleep(100);

@@ -693,14 +693,15 @@ export default {
     const wood = woodland(S, loosePines.filter(t => !OWL_HIDES.some(q => q[3] === t)), FAIRY, riseAt, {
       hedgehog: live.egel, nook: [nx, nz], butterfly: flies.vlinder1, squirrel: live.eekhoorn3, orchard: SQ3
     });
-    // leaf piles in the open, where the camera sees the whole lawn (Oscar: not where pines stand in front of it; the beech's
-    // ring and the oak's low camera hid them): one on the picnic's sunny lawn, one in the fawn's orchard below its round
-    // fruit tree. Walk into one and the leaves fly (leafpile.js)
+    // leaf piles at the forest's entrance, on the open lawn where the bridge from the village lands (Oscar 2026-12-17: "put
+    // them at the forest entrance though thats a nicer place", now the basket and the sticks are gone from there). They
+    // were on the picnic's lawn and in the fawn's orchard first; pines in front hid them elsewhere. One each side of where
+    // she steps off the bridge. Walk into one and the leaves fly (leafpile.js)
     const leaves = leafPiles(
       S,
       [
-        [gx + 2.2, gz + 1.0, 46],
-        [ox + 0.9, oz - 1.5, 44]
+        [BR[0] + 1.9, BR[1] + 0.2, 46],
+        [BR[0] - 1.6, BR[1] - 1.2, 44]
       ],
       riseAt,
       (x, z) => inPoly(GRASS, x, z) || inPoly(GRASS_E, x, z)
