@@ -1,6 +1,6 @@
 // Pick up the cutout itself. Until release nothing changes hands.
 import { THREE } from './kit.js';
-import { rideOffset } from './seats.js';
+import { rideOffset, weightOf } from './seats.js';
 import { E, S as curve, C, piece, line } from './cut.js';
 import { BLOOMS } from './bloomcards.js';
 import { LAVENDER, POPPY, WHEAT, DANDELION, POMPOM, ROSE } from './flowercards.js';
@@ -233,6 +233,15 @@ export function playTable(S, animals) {
   }
   function sit(f, a) {
     const p = point(a, f);
+    // (climbing to a new place in a tower: a little hop there instead of being put down, restack)
+    if (f.climb) {
+      const k = Math.min(1, f.climb.t / CLIMB),
+        e = k * k * (3 - 2 * k);
+      p.x = f.climb.from.x + (p.x - f.climb.from.x) * e;
+      p.y = f.climb.from.y + (p.y - f.climb.from.y) * e + 0.28 * Math.sin(Math.PI * k);
+      p.z = f.climb.from.z - 0.022 + (p.z - f.climb.from.z + 0.022) * e;
+      if (k >= 1) f.climb = null;
+    }
     // a rider belongs against what it sits on (watch.js does not count the two overlapping)
     f.with = a.host && a.host !== basket ? a.host : a.name === 'head' ? girl : null;
     position(f, p.x, p.y, p.z + 0.022);
@@ -250,6 +259,41 @@ export function playTable(S, animals) {
     f.pose.rotation.z = 0;
     f.g.scale.setScalar(1);
     f.floatY = undefined;
+  }
+  const CLIMB = 0.45;
+  // Lighter on heavier (seats.js WEIGHT). An animal dropped on a tower goes in under every one lighter than itself, and
+  // those climb up onto it with a hop: a cow put on a chick finds the chick on its back. At the bottom it takes the
+  // place of the lowest (on the ground, or on her head).
+  function restack(f, dest) {
+    const w = weightOf(f);
+    const chain = [];
+    for (let h = dest.host; h && seats.has(h) && chain.length < 12; h = anchors.get(h)?.host) chain.push(h);
+    let i = 0;
+    while (w != null && i < chain.length && weightOf(chain[i]) != null && weightOf(chain[i]) < w) i++;
+    if (i === 0) return place(f, dest);
+    const climber = chain[i - 1],
+      bottom = chain[chain.length - 1],
+      under = anchors.get(bottom),
+      from = new Map(chain.slice(0, i).map(c => [c, c.g.position.clone()])),
+      was = f.g.position.clone();
+    if (i < chain.length) place(f, { name: 'hat' + petId(chain[i]), host: chain[i] });
+    else if (!under) {
+      const y = S.dropSpot(bottom.x, bottom.z) ?? bottom.y;
+      place(f, { name: 'ground', x: bottom.x, y, z: bottom.z });
+    } else if (under.name === 'head') place(f, { name: 'head' });
+    // (under something with a mind of its own, a ride or a perch: no new order, it goes on top as before)
+    else return place(f, dest);
+    if (anchors.has(f)) f.climb = { from: was, t: 0 };
+    // what f itself carries stays on it: the climbers go on top of that
+    let top = f;
+    for (let n = 0; n < 12; n++) {
+      const child = [...anchors].find(([c, a]) => a.host === top && c !== climber)?.[0];
+      if (!child) break;
+      top = child;
+    }
+    place(climber, { name: 'hat' + petId(top), host: top });
+    for (const [c, p] of from) c.climb = { from: p, t: 0 };
+    sfx.hop();
   }
   function place(f, to) {
     if (f.fall) {
@@ -752,7 +796,8 @@ export function playTable(S, animals) {
           f.flower = [blossom, c.v];
           f.g.visible = true;
         }
-        place(f, dest);
+        if (seats.has(f) && dest.host && seats.has(dest.host)) restack(f, dest);
+        else place(f, dest);
         save();
       }
     };
@@ -843,6 +888,7 @@ export function playTable(S, animals) {
           }
         }
       }
+      for (const f of anchors.keys()) if (f.climb) f.climb.t += dt;
       // A tower may have been built from either end.
       const done = new Set();
       function settle(f) {

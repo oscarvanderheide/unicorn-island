@@ -11,9 +11,10 @@ import { cutout } from './cut.js';
  *  paper (from the top down, before the first gap) is the belly. { at: [x, y] } a fixed point instead (parts of the
  *  drawing). `frames`: other bands or points for some drawings, by number. Kinds not here keep the old fit. */
 export const BACKS = {
-  // (the squirrel sits up: a rider goes where its back meets its tail, clear of its face; running, on its back)
+  // (the squirrel sits up: a rider goes on its head, behind the ears, as on a standing penguin (Oscar: "it should sit on
+  // its head instead of its back": on its back the rider hid it); running, on its back)
   eekhoorn: {
-    back: { at: [0.4, 0.48] },
+    back: [0.74, 0.03],
     belly: [0.52, 0.04],
     frames: { 1: { back: [0.58, 0.05] }, 2: { back: [0.58, 0.05] } }
   },
@@ -60,6 +61,36 @@ export const BACKS = {
   pinguin: { back: [0.5, 0.08], belly: [0.5, 0.1] }
 };
 BACKS.grijzeEekhoorn = BACKS.eekhoorn;
+
+/** how heavy each kind is, for the order of a tower: lighter on heavier (Oscar: big ones on small ones looked silly).
+ *  Equal may sit on each other: three squirrels make a tower, a hedgehog may sit on a squirrel's head. Chosen by hand
+ *  by how big and solid each looks in the game, not by its card (the peacock's tail and the flamingo's legs are light) */
+export const WEIGHT = {
+  kuiken: 1,
+  krab: 1.5,
+  egel: 2,
+  eekhoorn: 2,
+  grijzeEekhoorn: 2,
+  kip: 2.5,
+  eend: 2.5,
+  konijn: 3,
+  pinguin: 3.5,
+  schildpad: 3.5,
+  otter: 4,
+  pauw: 4,
+  flamingo: 4.5,
+  lam: 4.5,
+  zeehond: 5,
+  varken: 5.5,
+  geit: 6,
+  schaap: 6,
+  kalf: 6.5,
+  hert: 7,
+  alpaca: 8,
+  koe: 9
+};
+/** f's weight, or null for a kind not in the list (it may go anywhere, as before) */
+export const weightOf = f => WEIGHT[base(f.name)] ?? null;
 
 
 const base = name =>
