@@ -37,6 +37,7 @@ import { picnic } from './picnic.js';
 import { mushroom } from './potion.js';
 import { treehouse } from './treehouse.js';
 import { bosLand, BACK, SPREAD } from './lands.js';
+import { leafPiles } from './leafpile.js';
 
 /** a tile of the pixel game's map -> a place on this set (0.6 of a step per tile, the middle of the forest is 0, 0) */
 const K = SPREAD,
@@ -692,11 +693,24 @@ export default {
     const wood = woodland(S, loosePines.filter(t => !OWL_HIDES.some(q => q[3] === t)), FAIRY, riseAt, {
       hedgehog: live.egel, nook: [nx, nz], butterfly: flies.vlinder1, squirrel: live.eekhoorn3, orchard: SQ3
     });
+    // leaf piles in the open, where the camera sees the whole lawn (Oscar: not where pines stand in front of it; the beech's
+    // ring and the oak's low camera hid them): one on the picnic's sunny lawn, one in the fawn's orchard below its round
+    // fruit tree. Walk into one and the leaves fly (leafpile.js)
+    const leaves = leafPiles(
+      S,
+      [
+        [gx + 2.2, gz + 1.0, 46],
+        [ox + 0.9, oz - 1.5, 44]
+      ],
+      riseAt,
+      (x, z) => inPoly(GRASS, x, z) || inPoly(GRASS_E, x, z)
+    );
     const table = playTable(S, [live.eekhoorn.f, live.eekhoorn2.f, live.eekhoorn3.f, live.egel.f, live.hert.f]);
     return {
       table,
       step: e => {
         wood.step(e);
+        leaves.step(e);
         hoots.step(e);
         cross.step(e);
         theShroom.step(e);
@@ -717,6 +731,7 @@ export default {
       },
       toys: {
         woodland: wood,
+        bladeren: leaves,
         playTable: table,
         ...live,
         ...flies,
