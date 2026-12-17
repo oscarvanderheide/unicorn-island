@@ -95,6 +95,36 @@ export function climbWall(S, o) {
         [0.6, -0.3],
         [0, -0.6]
       ]);
+  // the egg, while it hops after her (Oscar, 2026-12-17: "make it hop"): it leaps after her too, a beat after the unicorn,
+  // to a spot of its own beside where the unicorn lands (it used to be left below and put beside her up top at once)
+  const eggLeap = (lo, from) => {
+    if (!S.eggLeap) return;
+    const u = lo ? LOW() : HIGH(),
+      y = lo ? y0 : y1,
+      [cx, cz] = lo ? foot : top,
+      tries = lo
+        ? [
+            [-0.75, 0.15],
+            [0.75, 0.15],
+            [0, 0.7],
+            [-0.5, 0.6]
+          ]
+        : [
+            [0.8, 0.15],
+            [-0.8, 0.15],
+            [0.6, -0.4],
+            [-0.6, -0.4],
+            [0, -0.7]
+          ];
+    for (const [dx, dz] of tries) {
+      const x = cx + dx,
+        z = cz + dz,
+        h = S.heightAt(x, z);
+      if (h === null || Math.abs(h - y) > 0.15 || Math.hypot(x - u[0], z - u[2]) < 0.6) continue;
+      S.eggLeap([x, h, z], 0.35, from);
+      return;
+    }
+  };
   let going = 1; // (1 she started up from the foot, -1 down from the ledge)
   // its leap is kept on the unicorn itself: the next wall begins while it is still in the air, and must leave it be
   const uniLeap = to => {
@@ -172,7 +202,10 @@ export function climbWall(S, o) {
         uniWait(dt);
         if (h <= 0 && v < 0 && t > 0.3) {
           girl.z = onWall;
-          if (going < 0) uniLeap(LOW());
+          if (going < 0) {
+            uniLeap(LOW());
+            eggLeap(true, top);
+          }
           done();
           return;
         } // at the foot, down again: off (she steps back from the wall as she walks on)
@@ -201,6 +234,7 @@ export function climbWall(S, o) {
           girl.y = y1;
           ups++;
           uniLeap(HIGH());
+          eggLeap(false, foot);
           done();
         }
         return;

@@ -1076,6 +1076,13 @@ function buildSet(def) {
     eggHop: v => {
       if (!(eggF.hop > 0)) eggF.hopV = v;
     },
+    /** the egg leaps after her up or down a climbing wall (climbwall.js): from where it stands to [x, y, z] (the world's
+     *  measure) in one arc, `wait` seconds from now. Only while it hops after her. `near`: [x, z] where it leaps from (the
+     *  wall's foot or lip): it first hops there along the ground if it lagged behind */
+    eggLeap: (to, wait = 0, near = null) => {
+      if (quest.stage !== 'ei' || eggNest || !eggF.g.visible) return;
+      eggF.leap = { to, t: -wait, from: null, near, run: 0 };
+    },
     /** the egg goes into a nest at [x, y, z] (the world's measure), or (null) hops after her again */
     eggInNest: p => {
       eggNest = p;
@@ -1827,6 +1834,54 @@ function stepEgg(dt) {
     eggF.y = eggNest[1];
     return;
   }
+  // (its leap up or down a climbing wall after her: it waits its turn, then one arc and a bounce where it lands)
+  const lp = eggF.leap;
+  if (lp && on) {
+    lp.t += dt;
+    if (lp.t < 0) return;
+    if (!lp.from && lp.near && lp.run >= 6) {
+      eggF.leap = null;
+      return;
+    } // (far behind: it catches up the old way)
+    if (!lp.from && lp.near) {
+      // (behind still: hop along the ground to where it leaps from)
+      const dx = lp.near[0] - eggF.x,
+        dz = lp.near[1] - eggF.z,
+        d = Math.hypot(dx, dz);
+      if (d > 0.9) {
+        lp.run += dt;
+        lp.t = 0;
+        const st = Math.min(d, 3.1 * dt);
+        if (move(eggF, (dx / d) * st, (dz / d) * st)) {
+          if (!(eggF.hop > 0)) eggF.hopV = 2.3;
+          if (Math.abs(dx) > 0.1) eggF.face = Math.sign(dx);
+          return;
+        }
+      }
+    }
+    if (!lp.from) {
+      lp.from = [eggF.x, eggF.floatY ?? eggF.y ?? 0, eggF.z];
+      lp.to = [lp.to[0], heightAt(lp.to[0], lp.to[2], eggF) ?? lp.to[1], lp.to[2]];
+      sfx.hop();
+    }
+    const k = Math.min(1, lp.t / 0.7),
+      e = k * k * (3 - 2 * k),
+      [ax, ay, az] = lp.from,
+      [bx, by, bz] = lp.to;
+    eggF.x = ax + (bx - ax) * e;
+    eggF.z = az + (bz - az) * e;
+    eggF.y = eggF.floatY = ay + (by - ay) * e + Math.sin(k * Math.PI) * (0.5 + Math.abs(by - ay) * 0.35);
+    if (Math.abs(bx - ax) > 0.05) eggF.face = Math.sign(bx - ax);
+    if (k >= 1) {
+      eggF.leap = null;
+      eggF.floatY = undefined;
+      eggF.y = by;
+      eggF.hopV = 1.4;
+      confetti(bx, by + 0.3, bz, ['#fbf5ea', '#f2c65c'], 5, undefined, 1.1);
+    }
+    return;
+  }
+  if (lp) eggF.leap = null;
   if (!on || playing) return;
   const dx = girl.x - eggF.x,
     dz = girl.z - eggF.z,
@@ -8148,6 +8203,8 @@ window.__p = {
       hop: girl.hop || 0,
       swimY: girl.swimY || 0,
       uni: [uni.x, uni.z],
+      egg: [eggF.x, eggF.y || 0, eggF.z],
+      eggLeap: eggF.leap ? { t: +eggF.leap.t.toFixed(2), run: +eggF.leap.run.toFixed(2), from: !!eggF.leap.from } : null,
       eve,
       h: heightAt(girl.x, girl.z, girl),
       ...Object.assign({}, ...sets.map(q => (q.info ? q.info() : {})))
