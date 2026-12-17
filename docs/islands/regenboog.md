@@ -148,6 +148,115 @@ paths are ugly. how about no paths in candy island."
   and `__p.reach` does not count climbing walls. If one is wanted, it should be a lookout of its own with nothing that has
   to be walked to on top.
 
+## Levels and open play: the plan (2026-12-17, not built yet)
+
+Oscar: "the candy island feels ... very messy and random. not nice to explore ... what could we do to make it feel like a
+coherent island where we explore and then get our curiosity rewarded by finding things with cool interactions rather than
+just randomly clicking shit on our screen filled with many different things, some of which can be interacted with, some
+not." Then, on a first idea of walled rooms: "i was thinking more of using height. like we start low in some area with some
+things to do. and then we have to go up. and maybe with the camera rotating we see the island from another angle." And:
+"we can make the levels bigger or add another level to make sure we can have place for all things we have on the island.
+but we must also carefully consider the interactions. i like open ended play things. just walking through the leaves to
+make them go up in the forest is something thats nice. my girls like that." He asked for a plan with sketches before the
+island is redone.
+
+### Why it feels messy (what the map and the shots at 750 × 313 showed)
+
+- **A floor, not a place.** One flat pink oval with about eighteen toys and forty pieces of scenery spread evenly over it.
+  Nothing hides anything, so every shot holds eight to eleven unrelated things (by the alpacas: drums, a rock, the perch,
+  two cupcakes, two alpacas, the candy floss lady, the palette, a house, lollipops, mushrooms). From the jetty there is
+  nothing left to wonder about.
+- **No telling what answers.** Lollipops (the row looks just like the monkey's), canes, gumdrops, the clouds on the ground,
+  the floss trees and the rises do nothing; the rainbow, the flower beds, the mushrooms, the drums, the paint and the floss
+  heap with the birdwatcher do something but look like scenery. A child learns that tapping is a gamble. No candy thing
+  has even the small wobble the trees on other islands have.
+- **All one weight.** Pastel on pastel pink, the sweets as big as the toys.
+- Five layouts since 2026-12-01 each moved things and kept them all, so moving alone does not fix it.
+
+### The idea
+
+**She climbs the island.** It goes up in three levels, low at the front (south, where the camera stands) and high at the
+back, each a big flat card with a clean cut edge and a real cliff between (the meadow's mountain steps about 1.4 a tier).
+From below she sees the cliff and a hint of what is up there (the top of the rainbow, the cake); up there she looks back
+over where she has been. Every way up is something to do, and the fast ways down are rides.
+
+Not the hills of 2026-12-02 ("messy as fuck ... all the paper layers"): those were many thin terraces and smooth slopes.
+This is three levels, few edges, each edge meant. The low rises under the game houses go.
+
+![the levels from above, a sketch over today's map](regenboog-levels-sketch.jpg)
+
+![the levels from the side](regenboog-levels-side.jpg)
+
+| Level                                   | What stands there                                                                                                                                                                                                | Camera                                                                    |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **Low: the shore**, the island's ground | the jetty, the parrot, its perch and drums, the candy floss lady, the memory house, the alpacas among the ground clouds, the flamingos' pond, the gummy bear in his lemonade, a cloud bank along the south shore | north, as now                                                             |
+| **Middle: the play lawn**, one cliff up | the palette, the maypole, the gumball machine, the rainbow tree, the rabbit's holes, a sprinkle heap, the monkey and the lollipops, the stamp house                                                               | turns a little (about 30°) while she climbs, and keeps that while up here |
+| **Top: the rainbow garden**, two up     | the rainbow, its beds, the floss trees, the xylophone house, the cake (its stair is the last climb, to the top of the cake)                                                                                      | turns a little the other way; on the cake's top it looks back over it all |
+
+Everything on the island now has a place; if it is cramped, a level grows or a fourth comes (Oscar: "we can make the
+levels bigger or add another level"). The camera's turns are Oscar's idea and go against the old rule "never turned far
+from north" (`docs/PLAN.md`); kept moderate, and turning only while she climbs, so a child sees it go round. The cake's
+stair already turns the camera round her (`S.lens`); a resting shot that faces another way is new work in `camera.js`.
+
+**Ways up and down** (the session's own ideas, each on a thing that is there):
+
+- **Up from the shore:** gumdrop stones stuck to the cliff (`climbwall.js`, as on the meadow's mountain), two of them: by
+  the palette and by the maypole. A pair of candy canes stands at the top of each, so from below she sees where to go.
+- **Up to the garden:** the big mushroom at the foot of the second cliff bounces her up onto it (it already bounces her
+  highest); a climbing wall at the east end, by the stamp house, for the way down too.
+- **Down, fast:** the rainbow stands on the garden's edge, one foot up and one on the play lawn, so the ride brings her a
+  level down. The cake's slide runs all the way down to the shore and ends with a splash in the gummy bear's lemonade.
+
+### Open play: every thing answers, and walking through things is play
+
+The rule: **what looks like it could do something does something.** Only the ground, the cliffs and the bed's grass do
+nothing. Things that do nothing and add nothing go.
+
+Oscar's:
+
+- **The maypole: both sisters join.** Two children hold two of its four ribbons; she takes a third and her sister comes
+  running for the fourth (as on the trampoline, `sister.js`), and all four dance round. The session's own addition: the
+  ribbons wind round the pole as they go and stay wound; dancing the other way unwinds them.
+- **The patch on the palette.** The lilac oval at its east end is the palette's thumb hole drawn as a patch (`THUMB` in
+  `set-regenboog.js`), and it looks like a fourth paint that does nothing. Cut it as a real hole with the candy ground
+  under it, or leave it out. Nothing on the board looks like paint unless it is paint.
+
+The session's own, each one walk or one tap, on things that are there, open ended like the leaf piles:
+
+- **A sprinkle heap** on the play lawn: walk into it and the sprinkles burst up and land where they will, and stay there
+  to be kicked again (`leafpile.js` with sprinkles for leaves). It replaces the rings of sprinkles round the trees and the
+  middle.
+- **Ground clouds** by the alpacas and along the shore: walk into one and it puffs apart into little clouds that drift and
+  slowly gather again. The alpacas wander through them.
+- **Gumdrops** are the stones on the cliffs; a loose one squishes and wobbles like jelly when she steps on it or taps it.
+- **Lollipops:** a tap spins the swirl like a pinwheel, slowing down; brushing past turns it a little.
+- **Candy canes** stand at the top of each climb (see above); a tap: a wobble and a ding.
+- **Floss trees** wobble like the trees on other islands, and a tuft of floss drifts off.
+- **The rabbit** has holes on two levels: tapped on the play lawn, it pops out of a hole on the shore below the cliff.
+- **The gumball machine** stands near an edge of the play lawn: a ball that rolls over the edge bounces down to the shore.
+
+Everything else keeps what it does now: the parrot and drums, the candy floss lady, the alpacas, the flamingos, the gummy
+bear, the rainbow tree, the game houses, the monkey, the birdwatcher, the cupcakes.
+
+### What moves with it
+
+- The jetty, the parrot, the perch and the drums stay where they are (the oar story and its tests).
+- The rainbow moves up a level: the voyage throws her onto its top (`S.shared.rainbow`), and the spot `regenboog` is
+  written out by hand in the set.
+- The cake moves to the top level, and `HILLBOX`, the slide and the mama film's camera with it.
+- `__p.reach` does not count climbing walls, so the reach check in the smoke test needs to learn them before the game
+  houses go up a level.
+- Every place, camera zone and test spot moves with its thing (`PLACES`, `shots`, `spots`).
+
+### Order of work, each step shipped and shown
+
+1. The three levels and their cliffs, every thing at its new spot, the low rises gone. The map is quiet and there are
+   place shots at 750 × 313.
+2. The ways up and down: the gumdrop walls, the mushroom, the rainbow a level down, the slide into the lemonade.
+3. The camera on each level.
+4. The play: the maypole with both sisters, the palette's hole, the sprinkle heap, the clouds, the lollipops, the canes,
+   the floss trees, the rabbit across levels, the gumballs over the edge.
+
 ## From the plan
 
 Moved here from `docs/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
