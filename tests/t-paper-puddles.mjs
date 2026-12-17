@@ -9,8 +9,8 @@ export default async function (t) {
   for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1500);
   const r = await t.ev('__p.rain(true, true)');
-  // (the puddle a few steps up from the bridge, by the entrance's leaf piles)
-  const p = r.pools.find(q => q.set === 'bos' && Math.abs(q.x - 9.28) < 0.1);
+  // (the puddle on the fawn's orchard lawn)
+  const p = r.pools.find(q => q.set === 'bos' && Math.abs(q.x - 15.2) < 0.1);
   const st = () => t.ev('__p.rainStats()');
   await t.ev(`__p.placeAt(${p.x - 1.6}, ${p.z + 0.1})`);
   await t.sleep(2000);

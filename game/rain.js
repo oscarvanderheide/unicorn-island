@@ -32,7 +32,8 @@ export const PUDDLES = {
   ],
   bos: [
     [23.18, -29.7],
-    [9.28, -27.3],
+    // (on the fawn's orchard lawn, in full view; it lay by the entrance's leaf piles, too close: Oscar 2026-12-17)
+    [15.2, -37.6],
     [-14.4, -26.7]
   ],
   wei: [
