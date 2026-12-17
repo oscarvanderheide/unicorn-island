@@ -156,6 +156,15 @@ village only, so on the other islands they were never seen), a few steps behind 
 picture: the rainbow arches across its top, behind the things round her. `__p.weather(what)`: `rain` (seconds), `cloud`,
 `tap`, `clear`, `auto` (off in a ?test page).
 
+Wading (Oscar, 2026-12-17: a tap on her is the floss dance now, not a hop, so "it feels as if there is no interaction with
+it. this thing with the leaves is so nice im sure you can come up with something equally awesome for the water puddles";
+all of it Claude's): stepping into a puddle throws up a crown of real paper drops (white-edged discs that arc up and fall
+back: a little ring where one lands on the water, a dark wet spot where it lands on the ground), every step in it a few
+more and a ring running out from her foot; out of it, her feet leave dark wet prints for about seven steps (the unicorn's
+round hooves ten), which dry by shrinking away. Flossing in a puddle splashes out to the side at every swing. A leaf
+from the forest's piles that lands in a puddle floats there and bobs, and is pushed along by whoever wades past; it lies
+down on the grass when the puddle dries. Her sister and the unicorn wade too. Test: `tests/t-paper-puddles.mjs`.
+
 ## Hide and seek all over an island (Oscar, 2026-12-03)
 
 "do rain. then hide and seek. make sure characters dont get into other objects. spent a lot of time fixing those kind of

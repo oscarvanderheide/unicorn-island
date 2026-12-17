@@ -1256,6 +1256,8 @@ function buildSet(def) {
       }
     },
     rain: () => rains.rain,
+    /** the puddle at x, z in the world's measure while it holds water: { x, z, y } (rain.js), or null */
+    puddle: (x, z) => rains.inPool(x, z),
     lying: kind => fallen.filter(o => o.kind === kind && !o.gone).length, // how many of these lie about (or are held) just now
     hatched,
     /** her unicorn's mama (the grown unicorn): a set that shows her says so every frame (mama.keep = true), or she is hidden */
@@ -2971,6 +2973,7 @@ const hands = {
 // rain, puddles and splashes (rain.js)
 const rains = rainWorld({
   scene,
+  camera,
   get girl() {
     return girl;
   },

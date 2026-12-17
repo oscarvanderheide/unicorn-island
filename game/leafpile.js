@@ -54,6 +54,7 @@ export function leafPiles(S, piles, ground, free) {
         col: Math.floor(R() * COLS.length),
         flying: false,
         back: null, // (on its way back into its heap: the hedgehog's leaves, woodland.js)
+        wet: null, // (afloat on a puddle in the rain: rain.js, through S.puddle)
         pile
       });
     }
@@ -80,7 +81,8 @@ export function leafPiles(S, piles, ground, free) {
     return { m, n, px, pz, size, shiver: 0 };
   });
   const inHeap = (l, p) => !l.flying && !l.back && Math.hypot((l.x - p.px) / (0.7 * p.size), (l.z - p.pz) / (0.5 * p.size)) < 1;
-  let clock = 0;
+  let clock = 0,
+    look = 0;
   const o = new THREE.Object3D();
   const draw = () => {
     leaves.forEach((l, i) => {
@@ -149,7 +151,17 @@ export function leafPiles(S, piles, ground, free) {
     shiver(i, on) {
       mounds[i].shiver = on ? 1 : 0;
     },
+    /** (for tests) n of heap i's leaves fall from a little above x, z (the world's measure) */
+    drop(i, x, z, n = 4) {
+      const [ox, oz] = S.at([0, 0]);
+      for (const l of leaves.filter(l => l.pile === i && !l.flying).slice(0, n)) {
+        Object.assign(l, { x: x - ox + (R() - 0.5) * 0.4, z: z - oz + (R() - 0.5) * 0.3, flying: true, vx: 0, vz: 0, vy: 0 });
+        l.y = ground(l.x, l.z) + 0.8;
+        l.spin = [2, 1, 3];
+      }
+    },
     state: () => ({
+      afloat: leaves.filter(l => l.wet).length,
       flying: leaves.filter(l => l.flying).length,
       kicks,
       piles: piles.map(([x, z]) => S.at([x, z])),
@@ -179,7 +191,7 @@ export function leafPiles(S, piles, ground, free) {
         if (speed < 0.35 || speed > 9 || Math.abs(f.y - ground(x, z)) > 0.35) continue;
         const reach = f === S.uni ? 0.42 : 0.3;
         for (const l of leaves) {
-          if (l.flying || l.back || Math.abs(l.x - x) > reach || Math.abs(l.z - z) > reach) continue;
+          if (l.flying || l.back || l.wet || Math.abs(l.x - x) > reach || Math.abs(l.z - z) > reach) continue;
           if (Math.hypot(l.x - x, l.z - z) > reach) continue;
           kick(l, dx / d, dz / d, speed);
           kicked++;
@@ -222,6 +234,46 @@ export function leafPiles(S, piles, ground, free) {
           l.rx = -Math.PI / 2 + (R() - 0.5) * 0.3;
           l.ry = (R() - 0.5) * 0.2;
         }
+      }
+      // a leaf in a puddle floats on it and bobs, and is pushed along by whoever wades past; it lies down on the ground
+      // again when the puddle dries. (Every so often each leaf lying still looks whether a puddle has come up under it)
+      const pud = S.puddle;
+      if (pud && (look -= dt) <= 0) {
+        look = 0.4;
+        for (const l of leaves) if (!l.flying && !l.back && !l.wet && pud(l.x + ox, l.z + oz)) l.wet = { vx: 0, vz: 0 };
+      }
+      for (const l of leaves) {
+        const w = l.wet;
+        if (!w) continue;
+        const p = pud && pud(l.x + ox, l.z + oz);
+        moved = true;
+        if (!p || l.flying || l.back) {
+          l.wet = null;
+          if (!l.flying && !l.back) l.y = ground(l.x, l.z) + 0.012;
+          continue;
+        }
+        for (const f of movers) {
+          const fx = f.x - ox - l.x,
+            fz = f.z - oz - l.z,
+            d = Math.hypot(fx, fz);
+          if (d < 0.75 && d > 0.01 && f.walking) {
+            w.vx -= (fx / d) * (0.75 - d) * 3 * dt;
+            w.vz -= (fz / d) * (0.75 - d) * 3 * dt;
+          }
+        }
+        w.vx *= Math.exp(-1.6 * dt);
+        w.vz *= Math.exp(-1.6 * dt);
+        const nx = l.x + w.vx * dt,
+          nz = l.z + w.vz * dt;
+        // (it stays on the water: at the edge it stops)
+        if (pud(nx + ox, nz + oz)) {
+          l.x = nx;
+          l.z = nz;
+        } else w.vx = w.vz = 0;
+        const sp = Math.hypot(w.vx, w.vz);
+        l.y = p.y + 0.07 + 0.008 * Math.sin(clock * 2.4 + l.ph) + Math.min(0.02, sp * 0.03) * Math.sin(clock * 9 + l.ph);
+        l.rz += (0.15 * Math.sin(clock * 0.7 + l.ph) + sp * 1.5) * dt;
+        l.rx = -Math.PI / 2 + 0.06 * Math.sin(clock * 2.1 + l.ph);
       }
       for (const l of leaves) {
         const b = l.back;

@@ -12,7 +12,16 @@
 //   the ducks love it: they hop and quack now and then;
 //   when it stops, a paper rainbow is let down behind the islands for a while (paper.js, with the clouds).
 // The puddles dry up slowly after the rain (half a minute or so), so there is time to jump in them in the sun.
+//
+// Walking through a puddle (Oscar 2026-12-17: the girls floss now when tapped, so "it feels as if there is no interaction
+// with it. this thing with the leaves is so nice im sure you can come up with something equally awesome for the water
+// puddles"; all of what follows is Claude's): stepping in throws up a crown of paper drops, every step after it a few
+// more, each one a real little drop that arcs up and falls back (a ring where it lands on the water, a dark wet spot on
+// the ground); a ring runs out over the water from every step; out of the puddle her feet leave wet prints for a few
+// steps, which dry and shrink away. Flossing in a puddle splashes at every swing. A leaf from the forest's piles that
+// lands in a puddle floats and bobs (leafpile.js, through S.puddle).
 import { THREE } from './kit.js';
+import { FLOSS } from './kids.js';
 
 /** where the puddles are, in the world's measure: [x, z] (each about 1.5 across) */
 export const PUDDLES = {
@@ -98,7 +107,7 @@ function blobShape(r, seed) {
   return s;
 }
 
-/** S: { scene, girl, uni, zus, figures, sets(), set(), heightAt, topAt, confetti, sfx, audio(), circleGeo } */
+/** S: { scene, camera, girl, uni, zus, figures, sets(), set(), heightAt, topAt, confetti, sfx, audio(), circleGeo } */
 export function rainWorld(S) {
   const drops = { rain: null, snow: null },
     N = 1600;
@@ -193,12 +202,12 @@ export function rainWorld(S) {
     return null;
   };
   /** a splash at x, z of a fall from `h` high (0: a step) */
-  const stats = { splashes: 0, last: 0, steps: 0 };
+  const stats = { splashes: 0, last: 0, steps: 0, drops: 0, prints: 0, swings: 0 };
   function splash(p, x, z, h) {
     const k = Math.min(1, h / 2.2),
       y = (p.y ?? 0) + 0.05;
-    const cols = WATER[p.set] ? ['#f6b3cc', '#fde4ee', '#e98fb0'] : ['#9cc3cf', '#e9f3f6', '#7aa6b6'];
-    S.confetti(x, y, z + 0.05, cols, Math.round(5 + 26 * k), S.circleGeo, 1.4 + 3.4 * k);
+    S.confetti(x, y, z + 0.05, colsOf(p), Math.round(5 + 26 * k), S.circleGeo, 1.4 + 3.4 * k);
+    throwDrops(p, x, p.y ?? 0, z, Math.round(10 + 24 * k), 2.6 + 3 * k);
     S.sfx.splash(0.35 + 0.9 * k);
     stats.splashes++;
     stats.last = k;
@@ -210,6 +219,152 @@ export function rainWorld(S) {
       for (const f of S.figures)
         if (f !== S.girl && f.g.visible && Math.hypot(f.x - x, f.z - z) < 1.6 * k + 0.6 && !f.thing) f.hopV = 2.4;
   }
+  const colsOf = p => (WATER[p.set] ? ['#f6b3cc', '#fde4ee', '#e98fb0'] : ['#9cc3cf', '#e9f3f6', '#7aa6b6']);
+
+  // ---- the paper drops thrown up by feet: little discs of paper, white edged, that turn to the camera as they fly
+  const ND = 120,
+    dropGeo = new THREE.CircleGeometry(0.05, 9),
+    rimGeo = new THREE.CircleGeometry(0.066, 9),
+    dropIn = new THREE.InstancedMesh(
+      dropGeo,
+      new THREE.MeshStandardMaterial({ roughness: 0.45, polygonOffset: true, polygonOffsetFactor: -2 }),
+      ND
+    ),
+    dropRim = new THREE.InstancedMesh(rimGeo, new THREE.MeshStandardMaterial({ color: '#f7fbfc', roughness: 0.8 }), ND);
+  for (const m of [dropIn, dropRim]) {
+    m.frustumCulled = false;
+    m.count = 0;
+    m.renderOrder = 3;
+    S.scene.add(m);
+  }
+  const flying = [],
+    DC = new THREE.Color(),
+    DO = new THREE.Object3D();
+  /** n drops from x, y, z, thrown up `up` hard, a little the way `dx, dz` (a step's way) */
+  function throwDrops(p, x, y, z, n, up, dx = 0, dz = 0) {
+    const cols = colsOf(p);
+    for (let i = 0; i < n && flying.length < ND; i++) {
+      const a = Math.random() * Math.PI * 2,
+        out = 0.5 + Math.random() * 1.3;
+      flying.push({
+        x: x + Math.cos(a) * 0.08,
+        y: y + 0.03,
+        z: z + Math.sin(a) * 0.06,
+        vx: Math.cos(a) * out + dx * 0.8,
+        vz: Math.sin(a) * out * 0.7 + dz * 0.8,
+        vy: up * (0.6 + Math.random() * 0.6),
+        floor: y,
+        s: 0.7 + Math.random() * 0.7,
+        col: cols[i % 3 === 1 ? 2 : 0]
+      });
+    }
+    stats.drops += n;
+  }
+  function stepDrops(dt) {
+    for (let i = flying.length - 1; i >= 0; i--) {
+      const d = flying[i];
+      d.vy -= 9 * dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      d.z += d.vz * dt;
+      if (d.vy < 0 && d.y <= d.floor) {
+        flying.splice(i, 1);
+        const p = inPool(d.x, d.z);
+        if (p) ripple(d.x, p.y, d.z, 0.12 + 0.06 * d.s, 0.6);
+        else spot(d.x, d.floor, d.z, 0.35 * d.s, Math.random() * 6.3, 2.5);
+      }
+    }
+    const q = S.camera.quaternion;
+    flying.forEach((d, i) => {
+      DO.position.set(d.x, d.y, d.z);
+      DO.quaternion.copy(q);
+      DO.scale.set(d.s * 0.85, d.s * (1 + Math.min(0.6, Math.abs(d.vy) * 0.12)), d.s);
+      DO.updateMatrix();
+      dropIn.setMatrixAt(i, DO.matrix);
+      dropRim.setMatrixAt(i, DO.matrix);
+      dropIn.setColorAt(i, DC.set(d.col));
+    });
+    dropIn.count = dropRim.count = flying.length;
+    dropIn.instanceMatrix.needsUpdate = dropRim.instanceMatrix.needsUpdate = true;
+    if (dropIn.instanceColor) dropIn.instanceColor.needsUpdate = true;
+  }
+
+  // ---- rings running out over the water (from a step, a landing drop): a few of them, used in turn
+  const ripples = Array.from({ length: 18 }, () => {
+    const m = new THREE.Mesh(
+      new THREE.RingGeometry(0.86, 1, 24),
+      new THREE.MeshBasicMaterial({ color: '#f4f8f8', transparent: true, opacity: 0, depthWrite: false })
+    );
+    m.rotation.x = -Math.PI / 2;
+    m.visible = false;
+    m.renderOrder = 2;
+    S.scene.add(m);
+    return { m, t: 1, size: 0, dur: 1 };
+  });
+  let nextRipple = 0;
+  function ripple(x, y, z, size, dur = 0.9) {
+    const r = ripples[nextRipple++ % ripples.length];
+    Object.assign(r, { t: 0, size, dur });
+    r.m.position.set(x, y + 0.014, z);
+    r.m.visible = true;
+  }
+  function stepRipples(dt) {
+    for (const r of ripples) {
+      if (!r.m.visible) continue;
+      r.t += dt / r.dur;
+      if (r.t >= 1) {
+        r.m.visible = false;
+        continue;
+      }
+      const k = 1 - (1 - r.t) * (1 - r.t),
+        s = r.size * (0.15 + 0.85 * k);
+      r.m.scale.set(s * 1.25, s, 1);
+      r.m.material.opacity = 0.85 * (1 - r.t);
+    }
+  }
+
+  // ---- wet prints and spots on the ground: dark, a little shiny; they dry by shrinking away
+  const NP = 64,
+    printGeo = new THREE.CircleGeometry(0.12, 10);
+  printGeo.rotateX(-Math.PI / 2);
+  const prints = new THREE.InstancedMesh(
+      printGeo,
+      new THREE.MeshStandardMaterial({
+        color: '#2b403c',
+        roughness: 0.3,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -3
+      }),
+      NP
+    ),
+    laid = [];
+  prints.frustumCulled = false;
+  prints.count = 0;
+  prints.receiveShadow = true;
+  S.scene.add(prints);
+  /** a wet mark: size (1: a foot), its turn, and how long it takes to dry; long: a foot's length to its width */
+  function spot(x, y, z, size, ang, life, long = 1) {
+    if (laid.length >= NP) laid.shift();
+    laid.push({ x, y: y + 0.01, z, size, ang, life, age: 0, long });
+    stats.prints++;
+  }
+  function stepPrints(dt) {
+    for (let i = laid.length - 1; i >= 0; i--) if ((laid[i].age += dt) >= laid[i].life) laid.splice(i, 1);
+    laid.forEach((w, i) => {
+      const k = Math.sqrt(1 - w.age / w.life);
+      DO.position.set(w.x, w.y, w.z);
+      DO.rotation.set(0, w.ang, 0);
+      DO.scale.set(w.size * k, 1, w.size * k * w.long);
+      DO.updateMatrix();
+      prints.setMatrixAt(i, DO.matrix);
+    });
+    prints.count = laid.length;
+    prints.instanceMatrix.needsUpdate = true;
+  }
+
   /** who can splash: she, her unicorn, her sister; each remembers how high it came down from */
   const air = new Map();
   function splashers(dt) {
@@ -218,7 +373,16 @@ export function rainWorld(S) {
       const ground = S.heightAt(f.x, f.z, f) ?? f.y,
         h = f.y + (f.lift || 0) + (f.hop || 0) - ground;
       let a = air.get(f);
-      if (!a) air.set(f, (a = { peak: 0, up: false, stepT: 0 }));
+      if (!a) air.set(f, (a = { peak: 0, up: false, stepT: 0, was: null, wet: 0, lx: f.x, lz: f.z, gone: 0, side: 1, swing: -1 }));
+      const pool = inPool(f.x, f.z),
+        uni = f === S.uni,
+        mx = f.x - a.lx,
+        mz = f.z - a.lz,
+        moved = Math.hypot(mx, mz);
+      a.lx = f.x;
+      a.lz = f.z;
+      // (a door, a ride, a cut: no prints across the gap)
+      const walked = moved > 0 && moved < 0.5;
       if (h > 0.08) {
         a.up = true;
         a.peak = Math.max(a.peak, h);
@@ -230,18 +394,60 @@ export function rainWorld(S) {
         if (p) splash(p, f.x, f.z, a.peak);
         a.peak = 0;
       }
-      // walking through: little splashes at her feet
-      a.stepT -= dt;
-      if (f.walking && a.stepT <= 0) {
-        const p = inPool(f.x, f.z);
-        if (p) {
-          a.stepT = 0.28;
-          stats.steps++;
-          S.confetti(f.x, (p.y ?? 0) + 0.04, f.z + 0.05, ['#9cc3cf', '#e9f3f6'], 3, S.circleGeo, 1.1);
-          if (Math.random() < 0.5) S.sfx.splash(0.18);
-        }
+      const ux = moved ? mx / moved : 0,
+        uz = moved ? mz / moved : 0,
+        speed = moved / Math.max(dt, 1e-3);
+      // stepping in: a crown of drops and a ring out over the water
+      if (pool && !a.was && walked) {
+        throwDrops(pool, f.x, pool.y ?? 0, f.z, uni ? 26 : 22, 3 + Math.min(1.5, speed * 0.4), ux, uz);
+        ripple(f.x, pool.y ?? 0, f.z, 0.55, 1.1);
+        S.sfx.splash(0.4);
+        stats.steps++;
       }
+      a.was = pool;
+      // walking through: every step a few drops and its own ring
+      a.stepT -= dt;
+      if (f.walking && pool && a.stepT <= 0) {
+        a.stepT = uni ? 0.22 : 0.28;
+        stats.steps++;
+        throwDrops(pool, f.x, pool.y ?? 0, f.z, 8, 2.4 + Math.min(1.2, speed * 0.35), ux, uz);
+        ripple(f.x + ux * 0.1, pool.y ?? 0, f.z + uz * 0.1, 0.38, 0.9);
+        if (Math.random() < 0.6) S.sfx.splash(0.2);
+      }
+      if (pool) a.wet = uni ? 10 : 7;
+      // out of it: wet prints for a few steps (hers left and right of her way, the unicorn's round hooves)
+      if (walked) a.gone += moved;
+      else if (moved) a.gone = 0;
+      if (!pool && a.wet > 0 && a.gone > (uni ? 0.24 : 0.3) && moved) {
+        a.gone = 0;
+        a.side = -a.side;
+        const off = (uni ? 0.09 : 0.06) * a.side;
+        spot(
+          f.x - uz * off,
+          f.y,
+          f.z + ux * off,
+          (uni ? 0.85 : 0.75) * (0.55 + 0.45 * (a.wet / (uni ? 10 : 7))),
+          Math.atan2(ux, uz),
+          5 + a.wet * 0.4,
+          uni ? 1 : 1.6
+        );
+        a.wet--;
+      }
+      // flossing in a puddle: a splash at every swing, out to both sides
+      if (pool && f.poseName === 'floss' && f.flossF !== a.swing) {
+        a.swing = f.flossF;
+        if (f.flossF % (FLOSS / 2) === 0) {
+          const side = f.flossF === 0 ? -1 : 1;
+          throwDrops(pool, f.x + side * 0.08, pool.y ?? 0, f.z, 14, 3, side * 0.9, 0);
+          ripple(f.x + side * 0.1, pool.y ?? 0, f.z, 0.5, 1);
+          S.sfx.splash(0.3);
+          stats.swings++;
+        }
+      } else if (f.poseName !== 'floss') a.swing = -1;
     }
+    stepDrops(dt);
+    stepRipples(dt);
+    stepPrints(dt);
   }
   function startHiss() {
     const a = S.audio();
