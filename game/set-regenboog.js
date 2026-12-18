@@ -32,6 +32,7 @@ import { paint, mushroom, rainbowTree } from './wonders.js';
 import { flamingo, parrot, rabbit } from './critters2.js';
 import { butterfly } from './critters.js';
 import { sugarBirds, lollySnail, marshLambs } from './candy-critters.js';
+import { wobbles } from './wobble.js';
 import { drums } from './feathers.js';
 import { oarThief } from './parrotoar.js';
 import { candyFloss, alpaca, monkey, children } from './candy.js';
@@ -400,8 +401,11 @@ export default {
        quarters and the garden. Tall cut-paper trees as at the doors (biscuit-cards.js), each solid at its foot */
     const TINTS = ['#ffaabd', '#93d1c2', '#ffb4b3', '#b799d0', '#efa77e', '#9ed8c8'];
     const R = rng(805);
+    // (each shakes when tapped, wobble.js)
+    const shaker = wobbles(S);
     const tall = (x, z, size, k) => {
-      put(tree(size, TINTS[k % TINTS.length]), x, levelAt(x, z), z);
+      const o = put(tree(size, TINTS[k % TINTS.length]), x, levelAt(x, z), z);
+      shaker.add(o, ...S.at([x, z]), { top: size * 0.8, cols: [TINTS[k % TINTS.length], '#fff0f6', '#f2c65c'] });
       S.solid({ x, z, r: 0.22 });
     };
     // the woods: two rows along the way north, a little staggered, so the garden only shows at their end
@@ -427,7 +431,6 @@ export default {
       [-14.0, -12.0],
       [8.6, -8.2],
       [9.6, -11.0],
-      [5.0, 6.8],
       // (deep in the woods' west side)
       [-11.8, 10.4]
     ].forEach(([x, z], i) => tall(x, z, 4.2 + R() * 1.8, i));
@@ -498,7 +501,8 @@ export default {
       [-21.6, FACE + 1.2, 1.3, false],
       [-16.6, FACE + 1.2, 1.3, true]
     ]) {
-      put(hedge(s, pink), x, 0, z);
+      const o = put(hedge(s, pink), x, 0, z);
+      shaker.add(o, ...S.at([x, z]), { top: s * 0.6, bush: true });
       S.solid({ x, z, r: 0.3 });
     }
 
@@ -716,8 +720,8 @@ export default {
     // cake's door and over the floss stall. Each lands on her head if she stands still near it
     // the town's own animals (candy-critters.js): sugar birds on the square's two gingerbread roofs (their ridges, slopes and
     // the west one's chimney: on the bunting's string they sat above the square's picture), the lollipop snail among the west
-    // bend's mushrooms, two marshmallow lambs grazing the garden's lawn either side of the cake (north of it the garden's
-    // camera cannot see them), clear of the bear and of the film's lawn by the door
+    // bend's mushrooms, two marshmallow lambs grazing the garden's lawn west of the cake, beyond the bear (north of it the
+    // garden's camera cannot see them; east of it the slide comes down), clear of the film's lawn by the door
     // (a little in front of the roof's card, which is printed in layers)
     const roof = (hx, hz, size, px, py) => [hx + ((px - 170) / 340) * size * (340 / 345), hz + 0.95, size * (1 - py / 345)];
     // (low on the slopes and the eaves, and on the west roof's chimney: the east roof's top is under the buttons up right)
@@ -731,9 +735,9 @@ export default {
     ];
     const lambs = marshLambs(S, [
       [
-        [1.8, -1.4],
-        [0.2, -0.9],
-        [2.2, -2.8]
+        [-9.4, -7.4],
+        [-10.0, -9.6],
+        [-8.4, -10.4]
       ],
       [
         [-9.2, -1.8],
@@ -856,7 +860,7 @@ export default {
     };
     const grass = meadow(S, 0, () => null, 662, 0, undefined, bunch);
     flora.build();
-    folk.aapje = monkey(S, MONKEY[0], MONKEY[1] + 0.1, H1 + 2.62);
+    folk.aapje = monkey(S, MONKEY[0], MONKEY[1] + 0.1, H1 + 2.62, H1);
     const mamaFilm = mamaFlies(S, () => true, hill);
 
     // three levels: the land, the terrace, the garden. A tap on another level than hers takes her there by the stairs, the
@@ -996,6 +1000,7 @@ export default {
         pots.step(e);
         bunch.step(e);
         flora.step(e);
+        shaker.step(e);
         grass.step(e);
         fruitTree.step(e);
         for (const q of [...shrooms, ...Object.values(live), ...Object.values(folk)]) if (!q.f?.perched) q.step(e);
@@ -1020,6 +1025,7 @@ export default {
         limonade: { state: () => ({ drinks }) },
         bos: bunch,
         bloemen: flora,
+        bomen: shaker,
         gras: grass,
         ...Object.fromEntries(Object.entries(games).map(([k, h]) => ['huisje-' + k, h]))
       },

@@ -95,8 +95,11 @@ export function wanderer(S, spec, spots, name, say) {
 }
 
 /** the monkey on top of something `y` high */
-export function monkey(S, x, z, y) {
-  const { sfx } = S,
+export function monkey(S, x, z, y, ground = 0) {
+  // (Oscar, 2026-12-18: "the monkey doesnt really seem to do anything"; it only struck a pose up on its lollipop. Now a tap
+  // and it slides down the stick, cartwheels over the terrace to her, claps, cartwheels back and climbs up again; and up
+  // there, when she is near, it waves at her by itself now and then)
+  const { sfx, girl } = S,
     f = S.figure('aapje', CARDS3.aapje),
     [wx, wz] = S.at([x, z]);
   f.x = wx;
@@ -105,40 +108,114 @@ export function monkey(S, x, z, y) {
   f.face = -1;
   let mode = null,
     t = 0,
-    n = 0,
-    tricks = 0;
+    tricks = 0,
+    idle = 4,
+    to = null;
+  const DOWN = 0.9,
+    CART = 1.6,
+    CLAP = 1.2,
+    UP = 1.3;
   f.onTap = () => {
-    if (mode && t < 0.4) return;
-    mode = ['clap', 'hang', 'wave'][n++ % 3];
-    t = 0;
+    if (mode) return;
     tricks++;
-    f.hopV = mode === 'hang' ? 0 : 1.6;
-    if (mode === 'clap') {
-      sfx.click();
-      setTimeout(() => sfx.click(), 180);
-    } else if (mode === 'hang') sfx.whoosh();
-    else sfx.squawk();
+    mode = 'down';
+    t = 0;
+    sfx.whoosh();
+    // (over to her, a step short of her, and no further than the terrace's middle)
+    const dx = girl.x - wx,
+      dz = girl.z - wz,
+      d = Math.hypot(dx, dz) || 1,
+      go = Math.max(0.6, Math.min(d - 0.9, 3.2));
+    to = [wx + (dx / d) * go, wz + (dz / d) * go];
   };
-  f.act = () =>
-    f.setFrame(mode === 'clap' ? (Math.floor(t / 0.18) % 2 ? 0 : 1) : mode === 'hang' ? 2 : mode === 'wave' ? 3 : 0);
+  f.act = tick =>
+    f.setFrame(
+      mode === 'clap'
+        ? Math.floor(t / 0.18) % 2
+        : mode === 'down' || mode === 'up' || mode === 'there' || mode === 'back'
+          ? 2
+          : mode === 'wave'
+            ? 3
+            : 0
+    );
+  const ease = k => k * k * (3 - 2 * k);
   return {
     f,
-    state: () => ({ mode, tricks, frame: f.frame }),
+    state: () => ({ mode, tricks, frame: f.frame, at: [f.x, f.z] }),
     step({ dt }) {
+      t += dt;
       if (!mode) {
         f.lean = 0;
         f.floatY = f.y = y;
+        // (up there, she near: a wave now and then)
+        idle -= dt;
+        if (idle < 0) {
+          idle = 6 + Math.random() * 5;
+          if (Math.hypot(girl.x - wx, girl.z - wz) < 7) {
+            mode = 'wave';
+            t = 0;
+            sfx.squawk();
+          }
+        }
         return;
       }
-      t += dt;
-      if (mode === 'hang') {
-        f.lean = Math.sin(t * 5) * 0.35;
-        f.floatY = f.y = y - 0.55;
-      } else {
-        f.lean = 0;
-        f.floatY = f.y = y;
+      if (mode === 'wave') {
+        if (t > 1.4) mode = null;
+        return;
       }
-      if (t > (mode === 'hang' ? 2.4 : 1.6)) mode = null;
+      if (mode === 'down' || mode === 'up') {
+        // down the stick, hand over hand, swaying; or up it again
+        const k = ease(Math.min(1, t / (mode === 'down' ? DOWN : UP)));
+        f.floatY = f.y = mode === 'down' ? y + (ground - y) * k : ground + (y - ground) * k;
+        f.lean = Math.sin(t * 9) * 0.12;
+        if (t >= (mode === 'down' ? DOWN : UP)) {
+          if (mode === 'down') {
+            mode = 'there';
+            sfx.hop();
+          } else {
+            mode = 'wave';
+            sfx.squawk();
+          }
+          t = 0;
+        }
+        return;
+      }
+      if (mode === 'there' || mode === 'back') {
+        // a cartwheel: along the ground, turning right over, two turns
+        const k = Math.min(1, t / CART),
+          e = ease(k),
+          [ax, az] = mode === 'there' ? [wx, wz] : to,
+          [bx, bz] = mode === 'there' ? to : [wx, wz];
+        f.x = ax + (bx - ax) * e;
+        f.z = az + (bz - az) * e;
+        if (Math.abs(bx - ax) > 0.05) f.face = Math.sign(bx - ax);
+        f.lean = -f.face * e * Math.PI * 4;
+        f.floatY = f.y = ground + Math.abs(Math.sin(e * Math.PI * 2)) * 0.25;
+        if (Math.floor(e * 4) !== Math.floor(ease(Math.max(0, k - dt / CART)) * 4)) sfx.hop();
+        if (k >= 1) {
+          f.lean = 0;
+          f.floatY = f.y = ground;
+          t = 0;
+          if (mode === 'there') {
+            mode = 'clap';
+            f.face = girl.x < f.x ? -1 : 1;
+            sfx.click();
+            setTimeout(() => sfx.click(), 180);
+            setTimeout(() => sfx.click(), 360);
+          } else {
+            mode = 'up';
+            f.face = -1;
+          }
+        }
+        return;
+      }
+      if (mode === 'clap') {
+        f.hopV = t < dt * 1.5 ? 1.6 : f.hopV;
+        if (t > CLAP) {
+          mode = 'back';
+          t = 0;
+        }
+      }
     }
   };
 }
@@ -245,10 +322,19 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
   let dancing = false,
     joined = false,
     rounds = 0,
-    sister;
+    sister,
+    danceT = 0,
+    lastBeat = -1,
+    kidsTurn = 0,
+    kidsWeave = 0,
+    kidsBob = 0;
+  // (a skipping tune in C, a note a beat; the dance lasts as long as the tune)
+  const TUNE = [523, 587, 659, 523, 523, 587, 659, 523, 659, 698, 784, 659, 698, 784, 784, 880, 784, 698, 659, 523, 587, 392, 523, 523],
+    BEAT = 0.36,
+    DANCE = TUNE.length * BEAT;
   const dance = {
     look: [ox, oz],
-    shot: { span: 8.6, tall: 6.4, fy: 1, ly: 0.36, rise: 0.53 },
+    shot: { span: 9.8, tall: 7, fy: 1, ly: 0.2, rise: 0.53 },
     rate: 2,
     step(dt) {
       if (S.uni && !S.uni.away) {
@@ -274,21 +360,44 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
           girl.walking = d > 0.04;
           joined = ready && d < 0.04;
         }
-        if (joined) cheer();
+        if (joined) {
+          danceT = 0;
+          lastBeat = -1;
+          kidsTurn = kidsWeave = 0;
+          cheer();
+        }
         return;
       }
-      const turn = Math.min(Math.PI * 2, kids[0].a);
+      // the dance (Oscar, 2026-12-18: "the girls and two boys dont really do a dance when interacting with the may pole"; it
+      // was one quick lap): two laps each to a tune, the sisters round one way and the boys the other, weaving in and out past
+      // each other as the ribbons go over and under, a hop on every beat, and on the last note all four jump
+      danceT += dt;
+      const beat = Math.floor(danceT / BEAT),
+        lap = Math.min(DANCE, danceT) / DANCE;
+      if (beat !== lastBeat && beat < TUNE.length) {
+        lastBeat = beat;
+        sfx.note(TUNE[beat]);
+      }
+      const turn = lap * Math.PI * 4,
+        weave = Math.sin(danceT * Math.PI * 1.6) * 0.34,
+        bob = Math.abs(Math.sin((danceT / BEAT) * Math.PI));
       for (const [i, f] of [girl, sister].entries()) {
-        const a = turn + Math.PI * (0.5 + i);
-        f.x = ox + r * Math.cos(a);
-        f.z = oz + r * Math.sin(a);
+        const a = turn + Math.PI * (0.5 + i),
+          rr = r + weave;
+        f.x = ox + rr * Math.cos(a);
+        f.z = oz + rr * Math.sin(a);
         f.walking = true;
         f.view = 'side';
         f.face = Math.sin(a) > 0 ? -1 : 1;
-        f.lift = 0.13 * Math.abs(Math.sin(turn * 5));
+        f.lift = 0.16 * bob;
       }
-      if (turn >= Math.PI * 2) {
+      kidsTurn = -turn;
+      kidsWeave = -weave;
+      kidsBob = bob;
+      if (danceT >= DANCE) {
         dancing = joined = false;
+        danceT = 0;
+        lastBeat = -1;
         rounds++;
         girl.lift = sister.lift = 0;
         girl.walking = sister.walking = false;
@@ -319,9 +428,9 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
     k.f.onTap = cheer;
     k.f.act = tick => k.f.setFrame(k.jump > 0 ? 3 : 1 + (Math.floor(tick / 3) % 2));
   }
-  const place = k => {
-    k.f.x = ox + Math.cos(k.a) * r;
-    k.f.z = oz + Math.sin(k.a) * r;
+  const place = (k, rr = r) => {
+    k.f.x = ox + Math.cos(k.a) * rr;
+    k.f.z = oz + Math.sin(k.a) * rr;
   };
   for (const k of kids) place(k);
   return {
@@ -336,16 +445,18 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
       near = close;
       kids.forEach((k, i) => {
         k.jump = Math.max(0, k.jump - dt);
-        if (k.jump <= 0 || (close && !joined)) {
+        if (joined || k.jump <= 0 || (close && !joined)) {
           if (!dancing && !close) k.a += dt * 0.9;
           else if (!joined) {
             const goal = i * Math.PI;
             const delta = Math.atan2(Math.sin(goal - k.a), Math.cos(goal - k.a));
             k.a = goal - delta + Math.sign(delta) * Math.min(Math.abs(delta), dt * 2.8);
-          } else k.a += dt * 1.35;
-          place(k);
+          } else k.a = i * Math.PI + kidsTurn;
+          place(k, joined ? r + kidsWeave : r);
+          if (joined) k.f.lift = 0.16 * kidsBob;
+          else k.f.lift = 0;
           // (going round the pole: west of it they run towards the camera, east of it away; she faces the way she runs)
-          k.f.face = -Math.sin(k.a) >= 0 ? 1 : -1;
+          k.f.face = (-Math.sin(k.a) >= 0) !== joined ? 1 : -1;
           k.f.walking = joined || !close || Math.abs(k.a - i * Math.PI) > 0.02;
         }
         // her ribbon ends in her hand, on the pole's side of her

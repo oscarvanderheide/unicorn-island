@@ -32,7 +32,7 @@ export default async function (t) {
   await t.sleep(5000);
   ok(!(await toy('lollyslak')).hidden, 'and comes out again');
   // the lambs
-  await t.ev(`__p.placeAt(${O[0] + 1.2}, ${O[1] - 2.2})`); await t.sleep(3500);
+  await t.ev(`__p.placeAt(${O[0] - 7.4}, ${O[1] - 7.6})`); await t.sleep(3500);
   await t.shot('tmp-shots/an-lambs.png');
   await t.ev(`__p.tap('spekschaap1')`); await t.sleep(400);
   await t.shot('tmp-shots/an-lamb-hop.png');

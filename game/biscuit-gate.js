@@ -5,6 +5,7 @@ import { missing, cub, biscuit, hedge, tree, love } from './biscuit-cards.js';
 import { standCard } from './cardfield.js';
 import { CLOUD } from './sweetcards.js';
 import { rainbow, BANDS } from './wonders.js';
+import { wobbles } from './wobble.js';
 
 const X = -6,
   Z = 30;
@@ -189,19 +190,20 @@ export function biscuitGate(S) {
   const right = prop(left.clone(), 2.33, 0, 0, leaves);
   right.scale.x = -1;
   const wings = group(0, 0, 0, stage);
+  // (the trees and hedges along the wall shake when tapped: wobble.js)
+  const shaker = wobbles(S),
+    shake = (o, x, z, top, bush = false) => shaker.add(o, ox + x, oz + z, { top, bush });
   for (const side of [-1, 1]) {
     for (let i = 0; i < 3; i++) {
-      prop(
-        tree(7.8 - i * 0.81, ['#e7959e', '#b799d0', '#efa77e'][i]),
-        side * (5 + i * 1.52),
-        -0.38 - i * 0.21,
-        0,
-        wings
-      );
-      prop(hedge(2.3, i === 1), side * (4.03 + i * 1.56), 0.24 + i * 0.75, 0, wings);
+      const tx = side * (5 + i * 1.52),
+        tz = -0.38 - i * 0.21,
+        hx = side * (4.03 + i * 1.56),
+        hz = 0.24 + i * 0.75;
+      shake(prop(tree(7.8 - i * 0.81, ['#e7959e', '#b799d0', '#efa77e'][i]), tx, tz, 0, wings), tx, tz, (7.8 - i * 0.81) * 0.8);
+      shake(prop(hedge(2.3, i === 1), hx, hz, 0, wings), hx, hz, 1.4, true);
     }
-    prop(tree(4.5, '#ffb3bd'), side * 4.68, 0.74, 0, wings);
-    prop(hedge(1.05, false), side * 4.31, 1.44, 0, wings);
+    shake(prop(tree(4.5, '#ffb3bd'), side * 4.68, 0.74, 0, wings), side * 4.68, 0.74, 3.6);
+    shake(prop(hedge(1.05, false), side * 4.31, 1.44, 0, wings), side * 4.31, 1.44, 0.6, true);
     ground(blob(side * 4.9, 2.2, 2.55, 3.86, 91, 36), 0.013, '#b1ce91');
   }
   for (let i = 0; i < 5; i++)
@@ -210,8 +212,8 @@ export function biscuitGate(S) {
   for (const s of [-1, 1]) {
     for (let j = 0; j < 5; j++) {
       const x = s * (9 + j * 2.35);
-      prop(tree(4.4 + 1.3 * Math.sin(j + 1), s < 0 ? '#ed92ac' : '#8cceb2'), x, 0.04 - j * 0.12);
-      prop(hedge(1.7, j % 2), x, 0.85 - j * 0.13);
+      shake(prop(tree(4.4 + 1.3 * Math.sin(j + 1), s < 0 ? '#ed92ac' : '#8cceb2'), x, 0.04 - j * 0.12), x, 0.04 - j * 0.12, 3.6);
+      shake(prop(hedge(1.7, j % 2), x, 0.85 - j * 0.13), x, 0.85 - j * 0.13, 1.0, true);
     }
     ground(blob(10 * s, 2.4, 7, 2.53, 43, 48), 0.011, s < 0 ? '#c3d891' : '#a6d9bb');
   }
@@ -362,6 +364,7 @@ export function biscuitGate(S) {
     }
     stage.visible = true;
     sprinkles.step(e);
+    shaker.step(e);
     // Anchor a story save here once her feet touch the ground.
     if (!landed && !S.playing() && S.where() === 'regenboog' && girl.z > oz && girl.z < oz + 17) {
       landed = true;

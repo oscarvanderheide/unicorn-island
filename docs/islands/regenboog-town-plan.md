@@ -101,6 +101,26 @@ What changed:
 Oscar picked all three of Claude's ideas ("All three"). Drawings in `game/animals2.js` (on the sheet `animals2.html`), what they do in `game/candy-critters.js`, checked by `tests/t-paper-candyanimals.mjs`:
 - **Sugar birds** (three, pink with a cream belly): on the two gingerbread roofs round the square, low on the slopes, the eaves and the west roof's chimney (the bunting's string was above the square's picture, the east roof's top is under the buttons). When she walks by under them, or a tap, one flutters up and lands on another free spot; now and then one peeps with its head up.
 - **The lollipop snail** (mint, a pink lollipop with a cream swirl for a shell): crawls slowly between three spots in front of the west bend's mushrooms. A tap, or her walking right up to it, and it hides in its lollipop; it peeks out after a few seconds and crawls on.
-- **Marshmallow lambs** (two): graze the garden's lawn either side of the cake (behind it the garden's camera cannot see them). A tap and one bounces with its eyes shut, bleats and trots after her for a while, to her nearer side (a follower used to cross her card to her far side; the alpacas follow the same rule).
+- **Marshmallow lambs** (two): graze the garden's lawn west of the cake, beyond the bear (behind it the garden's camera cannot see them; since the third round the slide comes down east of it). A tap and one bounces with its eyes shut, bleats and trots after her for a while, to her nearer side (a follower used to cross her card to her far side; the alpacas follow the same rule).
 
 Not yet approved by Oscar on the sheet, as STYLE.md asks.
+
+## Third round (2026-12-18)
+
+Oscar played it again and sent fourteen points. In his words, and what changed:
+- "the boat is sort of under the jetty. move it more left. also the oar is too close to the jetty": the boat moors out past the jetty's end (set-strand.js), its oar in it.
+- "no interactions when clicking trees or bushes": every cut-paper tree and hedge in the town and along the bay's wall shakes on its foot with a rustle and petals, and she walks over to it; every third shake of a tree a sweet pops out (game/wobble.js; the sweet is Claude's idea).
+- "there's some invisible walls between the areas. dont like that. we can place the colored sort of stones more carefully to sort of make a path to the plateau with the cake and large gummy bear": the four invisible walls round the floss woods are gone. Lines of gumdrops fence the way through the woods to the garden's stair and close off the woods on either side; the two gumdrop hedges were leaky (0.8 apart) and are now set close. The bend trees she could stand behind moved in among the woods.
+- "the stairs to the game houses ... feet go through the purple when walking onto the plateau": the top step's floor reached in under the terrace's edge and, being registered first, won there; the edge strip is the terrace's now, from a hand's width out (her card turns after the camera and half of it went behind the cliff). The garden stair the same.
+- "the girls and two boys dont really do a dance when interacting with the may pole": two laps each to a skipping tune, the sisters one way and the boys the other, weaving in and out, a hop on every beat (candy.js children).
+- "the monkey doesnt really seem to do anything": a tap and it slides down its lollipop, cartwheels over to her, claps, cartwheels back and climbs up; up there it waves at her now and then when she is near (candy.js monkey).
+- "on the starting area, i can walk all the way to the left to go around the sort of yellowish wall": the biscuit wall and what keeps her in now run from shore to shore.
+- "can no longer go up the small clouds of the rainbow and slide down": the bay's rainbow is climbable again.
+- "the slide from the cake should end on the raised platform of the cake itself": it runs round the cake's east side and ends on the garden's lawn south-east of it.
+- "the small bears in the starting area should only reveal themselves after having interacted with the crying bear. once the bear in the water is found, let me float around the water in his donut": the cubs are not there until she has met him (cubs found earlier in a saved game stay home); with the third home, a tap on the empty ring and she climbs in, steered as the boat is, a tap on her and she hops ashore (cub-hunt.js).
+- "the matt near the drums is partly off the island": the drums, the rock and the parrot's perch moved a step in from the shore.
+- "the green patch is extending too far, even above the water": the patch under the bay's three east trees is smaller.
+- "when a green ball comes from the gum machine, when i click it, girl just uses it to blow bubble, cant seem to give it to the bear": the machine dropped a small green gumball to chew that looked just like the bear's. It never drops green now, nor anything on the turn that sends his rolling; a tap on his while it rolls or peeks takes her into the sprinkle heap after it.
+- paper.js: the unicorn, stuck on a corner walking after her, goes round by her steps or finds a way round as she does before it is put beside her.
+
+Not done yet: "need some more open ended play ideas or interactions because starting area feels large, and also the east area feels large with lots of walking". The doughnut ride, the rainbow and the shaking trees add some to the bay; ideas for more are offered to Oscar to pick from.

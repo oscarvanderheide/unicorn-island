@@ -60,7 +60,7 @@ export default async function (t) {
   const P = await t.ev(`__p.places('regenboog')`);
   await t.ev(`__p.placeAt(${P.start[0]}, ${P.start[1]})`); await t.sleep(3000);
   await t.shot('tmp-shots/bay-jetty.png');
-  await t.ev(`__p.placeAt(${P.drums[0]}, ${P.drums[1]})`); await t.sleep(3000);
+  await t.ev(`__p.placeAt(${P.drums[0] + 0.4}, ${P.drums[1] + 1.8})`); await t.sleep(3000);
   await t.shot('tmp-shots/bay-drums.png');
   // the cubs once she has met him
   await t.ev(`__p.tap('honingbeer')`);
