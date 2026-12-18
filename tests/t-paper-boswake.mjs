@@ -53,6 +53,20 @@ export default async function (t) {
   let g = await her();
   ok(g[1] > gz - 0.3, `the gate holds her (she is at ${g[0].toFixed(2)}, ${g[1].toFixed(2)}; the gate at z ${gz.toFixed(2)})`);
   if (only === 'look') return;
+  if (only === 'edge' || only === 'all') {
+    // no way out of the glade but the gate while asleep: to the beech, a place west, a place east, the cave
+    const pl = await t.ev(`__p.places('bos')`);
+    const far = ['crossing', 'witch', 'grot', 'oak', 'picnic', 'hert', 'orchard'].filter(n => pl[n]);
+    for (const n of far) ok(!(await t.ev(`__p.canReach(${pl[n][0]}, ${pl[n][1]})`)), 'asleep, she cannot reach ' + n);
+  }
+  if (only === 'edge') {
+    await t.ev(`__p.gear({ forestAwake: true })`);
+    await t.sleep(800);
+    const pl = await t.ev(`__p.places('bos')`);
+    for (const n of ['crossing', 'witch', 'grot', 'oak'].filter(n => pl[n]))
+      ok(await t.ev(`__p.canReach(${pl[n][0]}, ${pl[n][1]})`), 'awake, she can reach ' + n);
+    return;
+  }
 
   // the harpist: she comes near him and his film plays
   const [sx, sz] = s.spot;
@@ -93,6 +107,8 @@ export default async function (t) {
     s = await st();
     ok(s.found.includes(1) && s.held === null, 'reloaded with a string in her hand: it lies where it was found ' + JSON.stringify(s.places));
     const q = s.places.find(q => q[0] === 1);
+    await t.ev(`__p.placeAt(${q[2] + 0.9}, ${q[3] + 0.6})`);
+    await t.sleep(1500);
     await tapAt(q[2], 0.1, q[3]);
     await wait(`__p.toy('boswakker').held !== null`, 10);
   }
@@ -124,6 +140,7 @@ export default async function (t) {
   await t.shot('tmp-shots/boswake-7-corner.png');
   let q = s.places.find(q => q[0] === 3);
   if (q) await tapAt(q[2], 0.1, q[3]);
+  console.log('string at', JSON.stringify(q));
   await wait(`__p.toy('boswakker').held !== null`, 10);
   console.log('tap harpist ->', JSON.stringify(await give()));
   await wait(`__p.toy('boswakker').tied > 1`, 20);

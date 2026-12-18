@@ -246,6 +246,16 @@ export function forestWake(S, o) {
       L = Math.hypot(bx - ax, bz - az),
       n = Math.max(1, Math.ceil(L / 0.42));
     for (let k = 0; k < n; k++) wall.push(S.solid({ x: ax + ((bx - ax) * k) / n, z: az + ((bz - az) * k) / n, r: 0.36 }));
+    // (the last point too, and past both ends a little way into the water: she must not slip round along the shore)
+    if (i === EDGE.length - 2) wall.push(S.solid({ x: bx, z: bz, r: 0.36 }));
+  }
+  for (const [a, b] of [
+    [EDGE[0], EDGE[1]],
+    [EDGE[EDGE.length - 1], EDGE[EDGE.length - 2]]
+  ]) {
+    const d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+    for (const s of [0.4, 0.8, 1.2])
+      wall.push(S.solid({ x: a[0] + ((a[0] - b[0]) / d) * s, z: a[1] + ((a[1] - b[1]) / d) * s, r: 0.36 }));
   }
 
   /* its cards: boughs between trunks that stand close, curled ferns along the rest; each kind a crowd of one draw */
@@ -316,6 +326,7 @@ export function forestWake(S, o) {
   const gate = proto(GATEBOUGHS, 1.75);
   gate.position.set(gx, o.ground(gx, gz), gz + 0.05);
   gate.scale.x = 1.0;
+  gate.userData.live = true;
   root.add(gate);
   const bells = [-0.32, 0, 0.32].map((dx, i) => {
     const b = S.figure('klokbloem' + i, BELL);
@@ -328,6 +339,12 @@ export function forestWake(S, o) {
     };
     return b;
   });
+  // (one generous target over the whole gate: a small finger anywhere on it rings the next bell)
+  const gateHit = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.3, 0.3), new THREE.MeshBasicMaterial({ visible: false }));
+  gateHit.position.set(gx, o.ground(gx, gz) + 0.85, gz + 0.15);
+  gateHit.userData.live = true;
+  root.add(gateHit);
+  S.tap(gateHit, () => bells[Math.min(2, waking ? waking.taps : 1)].onTap(), 'boshek');
   // the bluebells along the main trail (always there: shut while the forest sleeps)
   const blues = BLUES.map(([x, z], i) => {
     const b = S.figure('boshyacint' + i, BLUEBELL);
@@ -357,11 +374,26 @@ export function forestWake(S, o) {
     4: { kind: 'toad', at: [cap4[0] + 0.4, cap4[1] + 0.4] },
     5: { kind: 'fern', at: [9.1, 6.05] }
   };
+  // the first game ever on this phone hides them at 1, 3 and 4 (none in sight from where she lands); every later new game
+  // takes the next three of the five (how many times the forest has woken here, in the browser; the pick is kept in the
+  // save, so a game keeps its places)
   const COMBOS = [[1, 3, 4], [2, 4, 5], [1, 2, 5], [3, 4, 5], [1, 2, 3], [2, 3, 4], [1, 4, 5], [1, 3, 5]];
-  const chosen = () => COMBOS[(gear.cycle || 0) % COMBOS.length];
+  const ROUNDS = 'eh-paper-bos-wakker';
+  const rounds = () => {
+    try {
+      return +localStorage.getItem(ROUNDS) || 0;
+    } catch (e) {
+      return 0;
+    }
+  };
+  const chosen = () => {
+    if (gear.forestPick === undefined) gear.forestPick = rounds() % COMBOS.length;
+    return COMBOS[gear.forestPick % COMBOS.length];
+  };
   // the curled fern that holds one: a card of its own, so a finger finds it
   const fern5 = proto(FIDDLE, 0.55);
   fern5.position.set(9.1, o.ground(9.1, 5.5) + 0.01, 5.62);
+  fern5.userData.live = true;
   root.add(fern5);
   let fern5open = 0;
 
@@ -428,15 +460,17 @@ export function forestWake(S, o) {
     if (i === 4 && s) reveal(s);
   };
   S.tap(fern5, () => {
-    fern5open = 1;
     sfx.rustle();
     const s = stringAt(5);
-    if (s) reveal(s);
+    // (it unrolls, sleepily, only to let go of what it holds; else it shivers and stays curled)
+    if (s && reveal(s)) fern5open = 0.01;
+    else fern5.userData.wob = 1;
   });
   // (the west pile: a tap walks her through it, as walking into it kicks it)
   const pileHit = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
   pileHit.scale.set(1.1, 0.5, 0.8);
   pileHit.position.set(px0, o.ground(px0, pz0) + 0.1, pz0);
+  pileHit.userData.live = true;
   root.add(pileHit);
   S.tap(pileHit, () => S.walkThen(...W([px0 + 0.1, pz0 + 0.1]), () => {}, 0.3));
 
@@ -515,7 +549,7 @@ export function forestWake(S, o) {
   // where she stands by him: right of him, before his harp, clear of the toadstools (in front she hid him; left of him a
   // pine stood between her and the waking's wide shot). Her sister comes to the other side
   const SPOT = [14.75, 7.65],
-    ZUS = [11.9, 7.45];
+    ZUS = [12.7, 8.05]; // (clear of the pine at (11.48, 8.51), which hid her from the wide shot at (11.9, 7.45))
   let film = null;
   const still = (ax, az, span, rise, ly = 0.4, yaw = 0) => {
     const [x, z] = W([ax, az]);
@@ -560,7 +594,7 @@ export function forestWake(S, o) {
           end();
         });
         // (looking up a little: his thoughts go over his head)
-        film = filmToy(still(13.9, 7.0, 7.6, 0.3, 1.25), [13.9, 7.0], dt => {
+        film = filmToy(still(13.9, 7.1, 9, 0.3, 1.0), [13.9, 7.1], dt => {
           stand();
           t += dt;
           while (beats.length && t >= beats[0][0]) beats.shift()[1]();
@@ -690,7 +724,7 @@ export function forestWake(S, o) {
         if (zus && mine(S, me)) {
           if (run(zus, ...W(ZUS), dt)) {
             zus.walking = false;
-            zus.face = -1;
+            zus.face = Math.sign(hf.x - zus.x) || 1;
           }
         }
         if (w.phase === 3) {
@@ -736,7 +770,7 @@ export function forestWake(S, o) {
           if (w.glide > 13) finish();
         }
       },
-      ob => bells.some(b => isIn(ob, b.g))
+      ob => ob === gateHit || bells.some(b => isIn(ob, b.g))
     );
     S.play(film);
   }
@@ -795,6 +829,9 @@ export function forestWake(S, o) {
   };
   // (the gate folds away over a little over a second)
   function finish() {
+    try {
+      localStorage.setItem(ROUNDS, String(rounds() + 1));
+    } catch (e) {}
     gear.forestAwake = true;
     S.save();
     waking = null;
@@ -805,13 +842,18 @@ export function forestWake(S, o) {
   }
 
   /* ---------------- hints, now and then ---------------- */
+  // (a string still to bring him: hidden, or found and lying about; where it is, in the set's measure)
+  const lying = s => {
+    const [ox, oz] = W([0, 0]);
+    return s.state === 'hidden' ? HIDES[s.place].at : [s.f.x - ox, s.f.z - oz];
+  };
   const nearestHidden = () => {
     const [ox, oz] = W([0, 0]);
     let best = null,
       bd = 1e9;
     for (const s of strings) {
-      if (s.state !== 'hidden') continue;
-      const [x, z] = HIDES[s.place].at,
+      if (s.state !== 'hidden' && !(s.state === 'found' && !s.drop)) continue;
+      const [x, z] = lying(s),
         d = Math.hypot(girl.x - ox - x, girl.z - oz - z);
       if (d < bd) {
         bd = d;
@@ -823,7 +865,8 @@ export function forestWake(S, o) {
   const glint = (q, loud = false) => {
     const s = q.s || q,
       h = HIDES[s.place],
-      [x, y, z] = h.kind === 'pine' ? h.high : [h.at[0], o.ground(...h.at) + 0.15, h.at[1]],
+      at = lying(s),
+      [x, y, z] = h.kind === 'pine' && s.state === 'hidden' ? h.high : [at[0], o.ground(...at) + 0.15, at[1]],
       [wx, wz] = W([x, z]);
     S.confetti(wx, y + 0.1, wz, ['#fff6d8', '#f2c65c'], 3, S.starGeo, 0.5);
     sfx.tune(STRING_NOTE[s.i], 'harp', 0.38, loud ? 0.5 : 0.22);
@@ -831,6 +874,7 @@ export function forestWake(S, o) {
 
   /* ---------------- every frame ---------------- */
   let asleep = true,
+    outFor = 0,
     laid = false,
     askAt = -9,
     giveAt = -9,
@@ -859,9 +903,13 @@ export function forestWake(S, o) {
     if (asleep && !waking) {
       if (!asleepNow()) asleep = false;
       else if (S.where() === 'bos' && !herIn() && !S.playing()) {
-        wakeQuietly();
-        asleep = false;
-      }
+        // (outside the glade for a moment, not a frame: a step of the way-finding on the bridge's end is not her past it)
+        outFor += dt;
+        if (outFor > 0.6) {
+          wakeQuietly();
+          asleep = false;
+        }
+      } else outFor = 0;
     }
     if (was && !asleep) {
       show(false);
@@ -924,10 +972,15 @@ export function forestWake(S, o) {
       }
     });
     if (gateUp >= 1) gate.visible = false;
+    // (a hidden thing takes no tap: once the gate is gone her taps there are for the trail again)
+    gateHit.visible = asleep && gateUp < 1;
     for (const b of boughs.items) b.wob = Math.max(0, b.wob - dt * 0.6);
     blues.forEach(b => (b.ring = Math.max(0, b.ring - dt * 0.9)));
     fern5.visible = asleep && fern5open < 1;
-    if (fern5open > 0 && fern5open < 1) fern5open += dt;
+    if (fern5open > 0 && fern5open < 1) fern5open = Math.min(1, fern5open + dt);
+    fern5.scale.y = Math.max(0.01, 1 - fern5open);
+    const fw = (fern5.userData.wob = Math.max(0, (fern5.userData.wob || 0) - dt * 1.5));
+    fern5.rotation.z = Math.sin(fw * 18) * 0.08 * fw;
     // a wall that has lifted: she may pass
     if (!asleep && wall[0].r) show(false);
     if (waking && waking.phase === 4 && wall[0].r) for (const s of wall) s.move(s.x, s.z, 0);
@@ -1009,7 +1062,7 @@ export function forestWake(S, o) {
     }
     // the hints, never from afar: a glint when she is close; after a while he plucks and the nearest answers; after
     // longer, little stars drift from his harp towards it
-    if (heard() && !film && !S.playing() && strings.some(s => s.state === 'hidden')) {
+    if (heard() && !film && !S.playing() && !held && strings.some(s => s.state === 'hidden' || s.state === 'found')) {
       lastFind += dt;
       const q = nearestHidden();
       nextGlint -= dt;
@@ -1026,7 +1079,7 @@ export function forestWake(S, o) {
         trail -= dt;
         if (trail <= 0) {
           trail = 8;
-          const [x, z] = HIDES[q.s.place].at;
+          const [x, z] = lying(q.s);
           for (let k = 1; k <= 5; k++)
             setTimeout(() => {
               const [wx, wz] = W([13.6 + (x - 13.6) * (k / 5), 6.6 + (z - 6.6) * (k / 5)]);
