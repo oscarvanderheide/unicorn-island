@@ -620,7 +620,9 @@ export default {
       gumMachine,
       gum: GUM,
       sprinkleAt: [12.0, 4.0],
-      door: [CAKE[0], CAKE[1] + 2.5]
+      // (on its south-west side, facing the bear: the lawn south of it is the mama film's)
+      door: [CAKE[0] - 1.79, CAKE[1] + 1.79],
+      dir: [-Math.SQRT1_2, Math.SQRT1_2]
     });
     // pompom beds by each game house's door and round the cake's door (cardfield.js)
     {
@@ -682,7 +684,7 @@ export default {
       woods: [-4.8, 9.0],
       garden: [-3.4, -1.4],
       gummy: [GUMMY[0] + 1.2, GUMMY[1] + 2.4],
-      door: [CAKE[0], CAKE[1] + 3.3],
+      door: [CAKE[0] - 2.9, CAKE[1] + 2.9],
       tree: [4.0, -3.4],
       rabbit: [0.4, -13.6],
       hilltop: [CAKE[0] - 0.5, CAKE[1]],
@@ -851,13 +853,14 @@ export default {
           ax: SQ[0],
           az: SQ[1] - 1.0,
           fx: 0.25,
-          fz: 0.2,
+          fz: 0.45,
           lag: 0.6,
           span: 11.5,
           tall: 8,
           rise: 0.24,
           riseTall: 0.36,
-          ly: 1.0,
+          // (looking up a little: the cake's top over the woods at the end of the way north, Oscar's "glimpsed over roofs")
+          ly: 1.6,
           fy: 1,
           dof: 0.6,
           range: 3

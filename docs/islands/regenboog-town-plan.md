@@ -75,4 +75,13 @@ Saved in the game: `bearFound` and `bearSweets` (bits: 1 the sweet, 2 the gumbal
 
 Fixed on the way, because the town needs them: the baby unicorn follows her own steps when she is on another level (it slid along the terrace's edge and was put beside her); the gumball machine no longer turns again when she walks off from its front; the gummy bear's drawing kept its colour (with fifteen drawings it was taken for a walk cycle).
 
-Checked: `tests/t-paper-candytown.mjs` plays the bear's task across the areas, the lift and the mama film at 750 × 313, with no CONTINUITY lines; `tests/t-paper-biscuit.mjs` runs the doors' film and walks onto the square (its one CONTINUITY line, the girl and her baby overlapping at the gate, was there before). Not done yet: a full look at every place (`/paper-look regenboog`); open play in each quarter beyond what was there; a save made on the old hill puts her back on the new ground at her old spot, which may be somewhere else now.
+Checked at 750 × 313 (`tests/t-paper-candytown.mjs`, no CONTINUITY lines): the bear's task walked area by area (a game won, the sweet carried round by the square and the woods; the gumball rolled into the heap, kicked out and carried round); the bear's thought in each of its three drawings; the blow film at the door, the rise inside the cake, the pop on the top; the mama film's first half on the top with her sister rising out of the hatch; the ride down the slide to the square; the walk back to the fallen baby and the film's second half to the end (`sawMama` set). `tests/t-paper-biscuit.mjs` runs the doors' film and walks her onto the square (its one CONTINUITY line, the girl and her baby overlapping at the gate, was there before).
+
+Changed after the first pictures: the door in the cake's foot faces south-west, beside the bear, so the film's second half has the lawn south of the cake to itself; the square's camera looks up a little so the cake's top shows over the woods; the bear's thought shows beside his head, bigger; she and her baby glide into the slide's chute instead of jumping onto it.
+
+Not done yet:
+- a full look at every place (`/paper-look regenboog`);
+- open play in each quarter beyond what was there;
+- the room inside the cake is plain and a little dark;
+- `game/bubble-bay.js` is no longer used; `tests/t-paper-bay-touch.mjs` and the candy part of `tests/t-paper-play.mjs` still aim at the old island's spots;
+- a save made on the old hill puts her back at her old spot, which may now be somewhere else on the new ground (the game steps her out of anything solid).

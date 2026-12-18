@@ -86,11 +86,16 @@ export function cakeLift(S, o) {
     W = ([x, z]) => [x + ox, z + oz];
   const TOP = hill.TOP,
     [cx, , cz] = hill.top,
-    DOOR = W(o.door), // (the door's middle on the cake's front, the world's measure)
-    FRONT = [DOOR[0], DOOR[1] + 0.95], // (where she stands to be blown into a bubble)
+    DOOR = W(o.door), // (the door's middle on the cake's side, the world's measure)
+    // (which way the door faces, out from the cake: on its south-west side, beside the bear, so the mama film's second half
+    // on the lawn south of the cake has the ground in front of the cake to itself)
+    DV = o.dir || [0, 1],
+    PV = [DV[1], -DV[0]], // (the door's right, seen from in front of it)
+    FRONT = [DOOR[0] + DV[0] * 0.95, DOOR[1] + DV[1] * 0.95], // (where she stands to be blown into a bubble)
     HATCH = [cx, cz - 0.55];
   hill.hatch = [HATCH[0], TOP, HATCH[1]];
-  hill.doorIn = [DOOR[0], DOOR[1] - 0.45];
+  hill.doorIn = [DOOR[0] - DV[0] * 0.45, DOOR[1] - DV[1] * 0.45];
+  hill.doorOut = [DOOR[0] + DV[0] * 1.4, DOOR[1] + DV[1] * 1.4];
 
   /* ---------------- the door in the cake's foot ---------------- */
   const arch = (w, h) => {
@@ -106,16 +111,20 @@ export function cakeLift(S, o) {
     pts.push([-w / 2, h - w / 2]);
     return pts;
   };
+  const dg = new THREE.Group();
+  dg.position.set(o.door[0], 0, o.door[1]);
+  dg.rotation.y = Math.atan2(DV[0], DV[1]);
+  root.add(dg);
   const dark = card(arch(1.08, 1.2), 0.01, paper('#4a2a30'));
-  dark.position.set(o.door[0], 0, o.door[1] + 0.02);
-  root.add(dark);
+  dark.position.set(0, 0, 0.02);
+  dg.add(dark);
   const frame = card(arch(1.32, 1.34), 0.02, paper('#f6e3c0'), whiteEdge, [arch(1.08, 1.2)]);
-  frame.position.set(o.door[0], 0, o.door[1] + 0.03);
-  root.add(frame);
+  frame.position.set(0, 0, 0.03);
+  dg.add(frame);
   const hinge = new THREE.Group();
-  hinge.position.set(o.door[0] - 0.53, 0, o.door[1] + 0.06);
+  hinge.position.set(-0.53, 0, 0.06);
   hinge.userData.live = true;
-  root.add(hinge);
+  dg.add(hinge);
   const leaf = card(arch(1.04, 1.17), 0.04, paper('#e9a75a'), paper('#c98a42'));
   leaf.position.set(0.52, 0, 0);
   hinge.add(leaf);
@@ -157,9 +166,9 @@ export function cakeLift(S, o) {
   // by walking into it: the bubble does
   S.door(
     'taart',
-    [o.door[0] - 0.55, o.door[1] - 0.2, o.door[0] + 0.55, o.door[1] + 0.25],
-    [o.door[0], o.door[1] + 0.9],
-    [0, -1],
+    [o.door[0] - 0.55, o.door[1] - 0.55, o.door[0] + 0.55, o.door[1] + 0.55],
+    [o.door[0] + DV[0] * 0.9, o.door[1] + DV[1] * 0.9],
+    [-DV[0], -DV[1]],
     false,
     null,
     null,
@@ -246,7 +255,7 @@ export function cakeLift(S, o) {
   let synced = null;
 
   /* ---------------- the pale bear's popping bubbles, and his thought ---------------- */
-  const thinks = [0, 1, 2].map(f => bubbleOver(S, 'gedachte-gombeer' + f, WANT, f, 1.2));
+  const thinks = [0, 1, 2].map(f => bubbleOver(S, 'gedachte-gombeer' + f, WANT, f, 1.7));
   let thinkT = 3,
     popT = 1.5,
     popB = null,
@@ -256,7 +265,8 @@ export function cakeLift(S, o) {
   const showWant = () => {
     if (gear.bearRainbow || gummy.busy()) return;
     for (const q of thinks) q.hide();
-    thinks[wants()].show(3.2, gummy.f);
+    // (beside his head rather than over it: over it, the garden's camera had it out of the picture)
+    thinks[wants()].show(3.2, gummy.f, 2.2);
   };
 
   /* ---------------- the blow: a bubble round her and her baby, in at the door ---------------- */
@@ -269,8 +279,8 @@ export function cakeLift(S, o) {
   const uni = () => (S.uni && !S.uni.away ? S.uni : null);
   const blowShot = {
     // (a film's own shot is in the world's measure)
-    ax: DOOR[0] - 1.3,
-    az: DOOR[1] + 0.8,
+    ax: (FRONT[0] + gummy.f.x) / 2,
+    az: FRONT[1] + 0.9,
     fx: 0.1,
     fz: 0.1,
     span: 9.5,
@@ -285,7 +295,7 @@ export function cakeLift(S, o) {
   const blowToy = {
     cinema: true,
     rate: 1.8,
-    look: [DOOR[0] - 1.3, DOOR[1] + 0.8],
+    look: [(FRONT[0] + gummy.f.x) / 2, FRONT[1] + 0.9],
     shot: blowShot,
     step(dt) {
       const was = blowT;
@@ -302,8 +312,8 @@ export function cakeLift(S, o) {
       girl.view = t < 0.6 ? 'side' : 'front';
       if (u) {
         u.busy = true;
-        u.x = uFrom[0] + (FRONT[0] + 0.95 - uFrom[0]) * k0;
-        u.z = uFrom[1] + (FRONT[1] + 0.15 - uFrom[1]) * k0;
+        u.x = uFrom[0] + (FRONT[0] + PV[0] * 0.95 + DV[0] * 0.15 - uFrom[0]) * k0;
+        u.z = uFrom[1] + (FRONT[1] + PV[1] * 0.95 + DV[1] * 0.15 - uFrom[1]) * k0;
         u.strolling = t < 0.6;
         if (t >= 0.6) u.face = -1;
       }
@@ -338,8 +348,8 @@ export function cakeLift(S, o) {
         sfx.giggle ? sfx.giggle() : sfx.hello();
       }
       open = Math.max(open, ease((t - 2.6) / 0.8));
-      const gx = FRONT[0] + (DOOR[0] - FRONT[0]) * k,
-        gz = FRONT[1] + (DOOR[1] + 0.1 - FRONT[1]) * k;
+      const gx = FRONT[0] + (DOOR[0] + DV[0] * 0.1 - FRONT[0]) * k,
+        gz = FRONT[1] + (DOOR[1] + DV[1] * 0.1 - FRONT[1]) * k;
       if (t >= 0.6) {
         girl.x = gx;
         girl.z = gz;
@@ -349,8 +359,10 @@ export function cakeLift(S, o) {
       putB(big, girl.x, girl.floatY + 0.55, girl.z + 0.02, 0.72 * g);
       if (u) {
         if (t >= 0.6) {
-          u.x = gx + 0.95 * (1 - k * 0.8);
-          u.z = gz + 0.15 + 0.35 * k;
+          const a = 0.95 * (1 - k * 0.8),
+            b = 0.15 + 0.35 * k;
+          u.x = gx + PV[0] * a + DV[0] * b;
+          u.z = gz + PV[1] * a + DV[1] * b;
         }
         u.floatY = (S.heightAt(FRONT[0], FRONT[1]) ?? 0) + lift * 0.9;
         putB(small, u.x, u.floatY + 0.48, u.z + 0.02, 0.62 * g);
@@ -372,10 +384,11 @@ export function cakeLift(S, o) {
     }
   };
   const blow = () => {
-    if (S.playing() || blowT >= 0 || !gear.bearRainbow) return;
+    // (not while her baby lies waiting where it fell off the cake, mamafly.js: the bubble is for the two of them)
+    if (S.playing() || blowT >= 0 || !gear.bearRainbow || (S.uni && S.uni.waits)) return;
     S.walkThen(
-      FRONT[0] - 0.4,
-      FRONT[1] + 0.2,
+      FRONT[0] + DV[0] * 0.2 - PV[0] * 0.4,
+      FRONT[1] + DV[1] * 0.2 - PV[1] * 0.4,
       () => {
         if (S.playing()) return;
         blows++;
@@ -390,7 +403,8 @@ export function cakeLift(S, o) {
   };
   // a tap on the door: with him a rainbow bear, the bubble; before that, a knock, and he thinks of what he is missing
   const tapDoor = () => {
-    if (S.playing()) return;
+    // (up on the top a tap on the cake is nothing: the slide is the way down)
+    if (S.playing() || hill.onTop(girl.x, girl.z)) return;
     if (gear.bearRainbow) {
       blow();
       return;
@@ -535,9 +549,9 @@ export function cakeLift(S, o) {
           sfx.door(1);
           sfx.chime();
           S.confetti(
-            DOOR[0],
+            DOOR[0] + DV[0] * 0.3,
             1.2,
-            DOOR[1] + 0.3,
+            DOOR[1] + DV[1] * 0.3,
             ['#E8505B', '#F2C14E', '#5DBB63', '#4FA3D8', '#9B72E8'],
             20,
             S.starGeo,

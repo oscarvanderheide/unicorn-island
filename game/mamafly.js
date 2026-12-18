@@ -652,11 +652,20 @@ export function mamaFlies(S, onIsland, hill = null) {
       return;
     }
     if (zusDown.hatch === 'out') {
-      const tz = hill.doorIn[1] + 1.3;
-      z.z = Math.min(tz, z.z + 1.6 * dt);
+      // (out of the door and a few steps on from it)
+      const [tx, tz] = hill.doorOut,
+        dx = tx - z.x,
+        dz = tz - z.z,
+        d = Math.hypot(dx, dz);
+      const st = Math.min(d, 1.6 * dt);
+      if (d > 0.01) {
+        z.x += (dx / d) * st;
+        z.z += (dz / d) * st;
+        if (Math.abs(dx) > 0.05) z.face = Math.sign(dx);
+      }
       z.walking = true;
-      z.view = 'front';
-      if (z.z < tz) return;
+      z.view = 'side';
+      if (d > 0.05) return;
       z.floatY = undefined;
       zusDown.hatch = null;
     }

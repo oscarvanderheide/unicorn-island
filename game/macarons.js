@@ -617,10 +617,14 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     },
     step() {}
   };
+  let rideFrom = null,
+    uniFrom = null;
   const go = () => {
     if (ride >= 0 || S.playing()) return false;
     ride = 0;
     rides++;
+    // (from where she stands into the chute, in a moment: put there at once she jumped half a metre, the watchdog saw it)
+    rideFrom = [girl.x, girl.z];
     S.play(toy);
     sfx.whoosh();
     uniT = S.uni && !S.uni.away && !S.uni.waits ? -0.7 : -9; // (not when she waits somewhere: fallen off the cake, mamafly.js)
@@ -821,6 +825,11 @@ export function macaronHill(S, cx, cz, y, o = {}) {
       const k = Math.min(1, ride / T),
         e = k < 0.15 ? (k * k) / 0.3 : k - 0.075; // (slow to start, then quicker and quicker)
       let p = place(girl, Math.min(1, e / 0.925));
+      if (rideFrom && ride < 0.35) {
+        const w = ease(ride / 0.35);
+        girl.x = rideFrom[0] + (girl.x - rideFrom[0]) * w;
+        girl.z = rideFrom[1] + (girl.z - rideFrom[1]) * w;
+      }
       girl.poseName = k < 1 ? 'sit' : null;
       if (k >= 1) {
         const a = along(ridePath, 0.97),
@@ -841,10 +850,17 @@ export function macaronHill(S, cx, cz, y, o = {}) {
       if (u && !u.away && uniT > -5) {
         uniT += dt;
         if (uniT >= 0) {
+          if (!u.busy) uniFrom = [u.x, u.z];
           u.busy = true;
           const ku = Math.min(1, uniT / T),
             eu = ku < 0.15 ? (ku * ku) / 0.3 : ku - 0.075;
           place(u, Math.min(1, eu / 0.925));
+          // (and her baby into the chute after her, in a moment too)
+          if (uniFrom && uniT < 0.35) {
+            const w = ease(uniT / 0.35);
+            u.x = uniFrom[0] + (u.x - uniFrom[0]) * w;
+            u.z = uniFrom[1] + (u.z - uniFrom[1]) * w;
+          }
         }
       }
       // the camera: close behind her at the top; wide as she swings round the bend; low to the grass for the landing

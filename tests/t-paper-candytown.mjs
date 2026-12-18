@@ -78,7 +78,28 @@ export default async function (t) {
       if (i % 2 === 0) await t.shot(`tmp-shots/ct-4${String(i / 2).padStart(2, '0')}-mama.png`);
     }
     await log('mama after', await t.ev(`__p.toy('mamavlucht')`));
-    await t.sleep(4000); await log('sister', await t.ev(`__p.zus ? __p.zus() : null`));
+    await t.sleep(3000); await t.shot('tmp-shots/ct-50-sister.png');
+    // up there a tap on the cake does nothing; the slide is the way down, to the square
+    const g0 = (await t.ev('__p.info()')).girl;
+    await t.ev(`__p.tap('taart')`); await t.sleep(1500);
+    await log('tap cake on top', [g0, (await t.ev('__p.info()')).girl]);
+    await t.ev(`__p.tap('glijbaan')`);
+    await waitFor(`__p.toy('macaronberg').riding`, 8);
+    for (let i = 0; i < 6; i++) { await t.sleep(1300); await t.shot(`tmp-shots/ct-5${i + 1}-slide.png`); }
+    await waitFor(`!__p.toy('macaronberg').riding`, 10); await t.sleep(1500);
+    const g1 = (await t.ev('__p.info()')).girl; await log('down', { girl: g1.map(v => +v.toFixed(2)), uni: (await t.ev('__p.info()')).uni, set: g1 && [+(g1[0] - O[0]).toFixed(1), +(g1[1] - O[1]).toFixed(1)] });
+    await t.shot('tmp-shots/ct-57-landed.png');
+    // back to her baby on the lawn by the cake: the film's second half
+    await via([-4.8, 14], [-4.6, 8], [-4.2, 2], [-3, -1.4]);
+    const land = (await t.ev(`__p.toy('mamavlucht')`)).land;
+    await t.ev(`__p.walkTo(${land[0] - 1.2}, ${land[1] + 0.6})`);
+    await waitFor(`__p.toy('mamavlucht').film2`, 15); await log('film2', await t.ev(`__p.toy('mamavlucht')`));
+    for (let i = 0; i < 40 && (await t.ev('__p.toy("mamavlucht").film2')); i++) {
+      await t.sleep(1500);
+      if (i % 2 === 0) await t.shot(`tmp-shots/ct-6${String(i / 2).padStart(2, '0')}-film2.png`);
+    }
+    await t.sleep(2000); await log('mama done', await t.ev(`__p.toy('mamavlucht')`));
+    await t.shot('tmp-shots/ct-70-done.png');
     await t.shot('tmp-shots/ct-32-after.png'); await log('after', await t.ev('__p.info()'));
   }
 }
