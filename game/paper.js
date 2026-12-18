@@ -1814,6 +1814,8 @@ function makeFigure(name, spec0) {
 }
 const fig = (name, k) => makeFigure(name, FIGS[k]);
 const uniTrail = []; // (her last steps: the unicorn follows them when she is on another level, below)
+let uniWay = [],
+  uniWayT = 0; // (a way round to her, when straight at her and along her steps it is stuck: below)
 const girl = fig('girl', ASK.get('who') === 'fenna' ? 'fenna' : 'anna');
 const uni = fig('unicorn', 'baby');
 for (const f of [girl, uni]) tapTarget(f.g, () => tapFigure(f), baseTaps, baseSpots);
@@ -7266,6 +7268,59 @@ function frame(now) {
         if (move(uni, (ex / e) * Math.min(s, e), (ez / e) * Math.min(s, e))) uni.walking = true;
         if (Math.abs(ex) > 0.3) uni.face = Math.sign(ex);
       } else if (move(uni, (dx / d) * s, (dz / d) * s)) uni.walking = true;
+      else if (
+        // (straight at her it is stuck, on a corner of a fence or a house: it goes round by her own steps, as between
+        //  levels; only with none to follow is it put beside her, the watchdog's "moved in one frame" round the candy
+        //  town's gumdrops)
+        (() => {
+          let j = -1,
+            nb = 2.5;
+          uniTrail.forEach(([x, z], i) => {
+            const e = Math.hypot(x - uni.x, z - uni.z);
+            if (e < nb) {
+              nb = e;
+              j = i;
+            }
+          });
+          if (j < 0) return false;
+          // (the step she took next, or, if a corner is in the way of that one, the one she stood on, or one further on)
+          for (const q of [j + 1, j, j + 2, j + 3, j + 4]) {
+            if (q >= uniTrail.length) continue;
+            const [tx, tz] = uniTrail[q],
+              ex = tx - uni.x,
+              ez = tz - uni.z,
+              e = Math.hypot(ex, ez);
+            if (e < 0.05 || !move(uni, (ex / e) * Math.min(s, e), (ez / e) * Math.min(s, e))) continue;
+            if (Math.abs(ex) > 0.3) uni.face = Math.sign(ex);
+            return true;
+          }
+          return false;
+        })()
+      )
+        uni.walking = true;
+      else if (
+        // (or, too far from her steps, it looks for a way round to her as she does, now and then afresh)
+        (() => {
+          uniWayT -= dt;
+          if (!uniWay.length || uniWayT < 0) {
+            uniWay = wayTo(girl.x, girl.z, uni) || [];
+            uniWayT = 1;
+          }
+          while (uniWay.length && Math.hypot(uniWay[0][0] - uni.x, uniWay[0][1] - uni.z) < 0.08) uniWay.shift();
+          if (!uniWay.length) return false;
+          const [tx, tz] = uniWay[0],
+            ex = tx - uni.x,
+            ez = tz - uni.z,
+            e = Math.hypot(ex, ez) || 1;
+          if (!move(uni, (ex / e) * Math.min(s, e), (ez / e) * Math.min(s, e))) {
+            uniWay = [];
+            return false;
+          }
+          if (Math.abs(ex) > 0.3) uni.face = Math.sign(ex);
+          return true;
+        })()
+      )
+        uni.walking = true;
       else if (d > 4) {
         const cands = [
           [girl.x - girl.face * 0.9, girl.z + 0.3],

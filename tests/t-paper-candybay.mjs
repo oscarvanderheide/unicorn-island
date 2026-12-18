@@ -1,0 +1,100 @@
+// The candy island's walled bay, Oscar's third round (2026-12-18): no way round the wall's ends, the cubs only there once she
+// has met the crying bear, the rainbow to climb and slide down again, the boat clear of the jetty, the drum mat on the
+// island, and the doughnut ring to float about the pond in once its cub is home. At 750 x 313, with real clicks
+const O = [135.049, 53.53];
+export default async function (t) {
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  const port = process.env.SERVE || 8803;
+  let fails = 0;
+  const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++; };
+  const waitFor = async (js, secs) => { for (let i = 0; i < secs * 4; i++) { if (await t.ev(js)) return true; await t.sleep(250); } return false; };
+  const story = async name => {
+    await t.go(`http://127.0.0.1:${port}/game/?test`);
+    for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
+    await t.sleep(1200);
+    await t.ev(`__p.story(${JSON.stringify(name)})`); await t.sleep(3500);
+    for (let i = 0; i < 40 && (await t.ev('!!__p.info().playing')); i++) await t.sleep(500);
+  };
+  const go = async (x, z, secs = 14) => {
+    await t.ev(`__p.walkTo(${O[0] + x}, ${O[1] + z})`);
+    let last = null, still = 0;
+    for (let i = 0; i < secs * 4; i++) {
+      await t.sleep(250);
+      const g = (await t.ev('__p.info()')).girl;
+      if (Math.hypot(g[0] - O[0] - x, g[1] - O[1] - z) < 0.5) break;
+      if (last && Math.hypot(g[0] - last[0], g[1] - last[1]) < 0.01) { if (++still > 5) break; } else still = 0;
+      last = g;
+    }
+    const g = (await t.ev('__p.info()')).girl;
+    return [+(g[0] - O[0]).toFixed(1), +(g[1] - O[1]).toFixed(1)];
+  };
+  const koek = () => t.ev(`__p.toy('koek')`);
+  const B = [O[0] - 6, O[1] + 30]; // (the bay's own measure: biscuit-gate.js X, Z)
+
+  await story('Candy island, after the blast');
+  const k0 = await koek();
+  console.log('  bay', JSON.stringify(k0));
+  ok(!k0.peek[2] && !k0.peek[3], 'before she has met the bear, no cub peeks out');
+  // the wall's two ends, the doors shut
+  let at = await go(-24.4, 33.6); at = await go(-33.4, 31.0); at = await go(-35.4, 24.0);
+  console.log('  west end', JSON.stringify(at));
+  ok(at[1] > 28.9, 'round the wall\'s west end she cannot go');
+  await t.shot('tmp-shots/bay-westend.png');
+  await t.ev(`__p.placeAt(${O[0] + 12}, ${O[1] + 33})`); await t.sleep(2000);
+  at = await go(19.0, 31.0); at = await go(21.4, 24.0);
+  console.log('  east end', JSON.stringify(at));
+  ok(at[1] > 28.9, 'nor round its east end');
+  await t.shot('tmp-shots/bay-eastend.png');
+  // the rainbow: up its clouds and down
+  await t.ev(`__p.placeAt(${O[0] - 25}, ${O[1] + 36})`); await t.sleep(2500);
+  await t.shot('tmp-shots/bay-rainbow.png');
+  const rb = await t.ev(`__p.screenOf(${B[0] - 21.2}, 2.4, ${B[1] + 3.6})`);
+  console.log('  click rainbow', rb && rb.map(Math.round));
+  await t.click(rb[0], rb[1]);
+  const climbed = await waitFor(`__p.toy('regenboog').mode === 'climb'`, 15);
+  await t.shot('tmp-shots/bay-climb.png');
+  ok(climbed, 'a click on the rainbow: she hops up its clouds');
+  ok(await waitFor(`!__p.info().playing && __p.toy('regenboog').rides > 0`, 20), 'and slides down again');
+  await t.shot('tmp-shots/bay-slid.png');
+  // the boat and the drums' mat
+  const P = await t.ev(`__p.places('regenboog')`);
+  await t.ev(`__p.placeAt(${P.start[0]}, ${P.start[1]})`); await t.sleep(3000);
+  await t.shot('tmp-shots/bay-jetty.png');
+  await t.ev(`__p.placeAt(${P.drums[0]}, ${P.drums[1]})`); await t.sleep(3000);
+  await t.shot('tmp-shots/bay-drums.png');
+  // the cubs once she has met him
+  await t.ev(`__p.tap('honingbeer')`);
+  await waitFor(`__p.toy('koek').met`, 20); await t.sleep(9000);
+  const k1 = await koek();
+  console.log('  met', JSON.stringify(k1.peek), k1.ring);
+  ok(k1.peek[2] && k1.peek[3], 'once she has met the bear, the cubs are there to find');
+
+  // the doughnut ring, its cub home
+  await story('Candy island: the town, the doors open');
+  await t.ev(`__p.placeAt(${B[0] + 0.4}, ${B[1] + 11.4})`); await t.sleep(3000);
+  const ring = (await koek()).ring;
+  const rp = await t.ev(`__p.screenOf(${B[0] + ring[0]}, 0.15, ${B[1] + ring[1]})`);
+  console.log('  ring', ring, 'click', rp && rp.map(Math.round));
+  await t.click(rp[0], rp[1]);
+  ok(await waitFor(`__p.toy('koek').ride === 'float'`, 12), 'a click on the empty doughnut: she climbs in');
+  await t.shot('tmp-shots/bay-float.png');
+  const r0 = (await koek()).ring;
+  // a finger on the water to the east: she paddles there
+  const wp = await t.ev(`__p.screenOf(${B[0] + 3.4}, 0, ${B[1] + 14.6})`);
+  await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: wp[0], y: wp[1], button: 'left', clickCount: 1 });
+  await t.sleep(2500);
+  await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: wp[0], y: wp[1], button: 'left', clickCount: 1 });
+  await t.sleep(1500);
+  const r1 = (await koek()).ring;
+  console.log('  floated', r0, '->', r1);
+  ok(Math.hypot(r1[0] - r0[0], r1[1] - r0[1]) > 0.8, 'a finger on the water steers it');
+  await t.shot('tmp-shots/bay-float2.png');
+  const hp = await t.ev(`__p.screenOf('girl')`) || await t.ev(`(() => { const g = __p.info().girl; return __p.screenOf(g[0], 0.5, g[1]); })()`);
+  await t.click(hp[0], hp[1]);
+  ok(await waitFor(`!__p.toy('koek').ride && !__p.info().playing`, 8), 'a click on her: she hops ashore');
+  const g = (await t.ev('__p.info()')).girl;
+  console.log('  ashore at', +(g[0] - B[0]).toFixed(2), +(g[1] - B[1]).toFixed(2), 'height', await t.ev(`__p.dbg.heightAt(${g[0]}, ${g[1]})`));
+  await t.sleep(1500);
+  await t.shot('tmp-shots/bay-ashore.png');
+  console.log(fails ? `${fails} failed` : 'all good');
+}

@@ -8,6 +8,10 @@ import { hedge, tree, cub, ring } from './biscuit-cards.js';
 // the camera only shows once she walks down there. Tapping the wrong bush or tree still answers (a rustle, petals); a
 // child who is stuck long gets bigger peeks and louder giggles. They can be found in any order, even before she has met
 // the bear: a found cub runs home to him by itself.
+// (Oscar, 2026-12-18: "the small bears in the starting area should only reveal themselves after having interacted with the
+// crying bear": until she has met him they are not there; cubs found before that in an older game stay home. And "once the
+// bear in the water is found, let me float around the water in his donut": with the third cub home, a tap on the empty
+// ring and she climbs in and paddles about the pond, steered as the boat is; a tap on her and she hops ashore)
 export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
   const { girl, gear, sfx } = S;
   const mask = () => gear.cubMask ?? (1 << (gear.cubsHome || 0)) - 1;
@@ -39,7 +43,7 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
   const babies = coats.map(c => prop(cub(c, false, 0.84), 0, 0));
   babies.forEach(b => (b.visible = false));
   function found(i, from, land) {
-    if (home(i) || run) return;
+    if (home(i) || run || !gear.metCub) return;
     run = { i, from, land, t: 0 };
     idle = 0;
     sfx.giggle();
@@ -75,7 +79,9 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
     [19.1, 7.4]
   ];
   const trees = treeAt.map(([x, z], j) => prop(tree([3.9, 4.3, 3.6][j], ['#8cceb2', '#f3a5bf', '#a5cec7'][j]), x, z));
-  ground(blob(15.4, 6.4, 5.6, 2.6, 77, 40), 0.011, '#a6d9bb');
+  // (kept on the bay's lawn: it reached out over the shore, Oscar 2026-12-18 "the green patch is extending too far, even above
+  // the water")
+  ground(blob(15.0, 6.0, 4.6, 2.0, 77, 40), 0.011, '#a6d9bb');
   const perch = [treeAt[1][0], 1.95, treeAt[1][1] - 0.4];
   const peeker = prop(cub(coats[1], false, 0.84), perch[0], perch[2], perch[1]);
   const sway = trees.map(() => 0);
@@ -100,7 +106,13 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
   let drift = 0,
     pull = null,
     snore = 0;
+  // her ride in the ring, once its cub is home: where it is (the stage's measure) and how fast it goes
+  let ride = null,
+    rides = 0;
+  const RX = 3.9,
+    RZ = 1.1;
   const ringAt = () => {
+    if (ride) return [ride.x, ride.z];
     const a = drift * 0.22;
     let x = pond[0] + 3 * Math.sin(a),
       z = pond[1] + 0.55 * Math.cos(a * 1.3);
@@ -120,9 +132,103 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
     burst(x, 0.3, z - 0.6, 5);
     pull = { x, z, tx: girl.x - ox + 0.9, tz: 12.75, t: 0 };
   }
+  // the ride: she climbs in from the shore, paddles about steered as the boat is, and hops ashore on a tap on her
+  const inPond = (x, z) => ((x - pond[0]) / RX) ** 2 + ((z - pond[1]) / RZ) ** 2;
+  const floatToy = {
+    steer: true,
+    at: () => [ox + ride.x, oz + ride.z],
+    step(dt, inp) {
+      ride.t += dt;
+      if (ride.mode === 'in' || ride.mode === 'off') {
+        const k = Math.min(1, ride.t / 0.55),
+          [fx, fz] = ride.from,
+          [tx, tz] = ride.mode === 'in' ? [ride.x, ride.z] : ride.to;
+        girl.x = ox + fx + (tx - fx) * k;
+        girl.z = oz + fz + (tz - fz) * k;
+        girl.lift = Math.max(0.001, Math.sin(k * Math.PI) * 0.5 + (ride.mode === 'in' ? 0.12 * k : 0.12 * (1 - k)));
+        girl.poseName = (ride.mode === 'in') === k > 0.5 ? 'sit' : null;
+        if (k >= 1) {
+          if (ride.mode === 'in') {
+            ride.mode = 'float';
+            ride.t = 0;
+            sfx.splash();
+            burst(ride.x, 0.2, ride.z, 4);
+          } else {
+            drift = Math.asin(Math.max(-1, Math.min(1, (ride.x - pond[0]) / 3))) / 0.22;
+            ride = null;
+            girl.poseName = null;
+            girl.lift = 0;
+            if (S.uni) S.uni.busy = false;
+            S.stopPlay();
+          }
+        }
+        return;
+      }
+      // afloat: a push or a finger on the water steers it, slowly, and it drifts on a little when let go
+      const m = inp.move || (inp.x ? [inp.x, 0] : inp.y ? [0, inp.y] : null);
+      if (m) {
+        const k = Math.min(1, dt * 2);
+        ride.vx += (m[0] * 1.3 - ride.vx) * k;
+        ride.vz += (m[1] * 1.3 - ride.vz) * k;
+      } else {
+        const k = Math.exp(-dt * 1.2);
+        ride.vx *= k;
+        ride.vz *= k;
+      }
+      let nx = ride.x + ride.vx * dt,
+        nz = ride.z + ride.vz * dt;
+      // (the bank: it bumps softly back off it)
+      if (inPond(nx, nz) > 1) {
+        const q = Math.sqrt(inPond(nx, nz));
+        nx = pond[0] + (nx - pond[0]) / q;
+        nz = pond[1] + (nz - pond[1]) / q;
+        if (Math.hypot(ride.vx, ride.vz) > 0.6) sfx.thud();
+        ride.vx *= -0.3;
+        ride.vz *= -0.3;
+      }
+      ride.x = nx;
+      ride.z = nz;
+      if (Math.abs(ride.vx) > 0.15) girl.face = Math.sign(ride.vx);
+      if (Math.hypot(ride.vx, ride.vz) > 0.4 && Math.floor(ride.t * 1.4) !== Math.floor((ride.t - dt) * 1.4)) sfx.swish(1);
+      girl.x = ox + ride.x;
+      girl.z = oz + ride.z - 0.02;
+      girl.lift = 0.12 + 0.03 * Math.sin(time * 1.7);
+      girl.poseName = 'sit';
+      girl.view = 'front';
+      if (inp.act) {
+        // ashore on the side nearest her, out past the bank
+        const a = Math.atan2((ride.z - pond[1]) / RZ, (ride.x - pond[0]) / RX);
+        ride.mode = 'off';
+        ride.t = 0;
+        ride.from = [ride.x, ride.z];
+        ride.to = [pond[0] + Math.cos(a) * (4.9 + 0.7), pond[1] + Math.sin(a) * (1.75 + 0.7)];
+        sfx.hop();
+      }
+    }
+  };
+  function board() {
+    if (S.playing() || ride || run) return;
+    const [x, z] = shore();
+    S.walkThen(
+      ox + x,
+      oz + z,
+      () => {
+        if (S.playing() || ride || !near(x, z, 1.5)) return;
+        const [rx, rz] = ringAt();
+        ride = { mode: 'in', t: 0, x: rx, z: rz, vx: 0, vz: 0, from: [girl.x - ox, girl.z - oz] };
+        rides++;
+        pull = null;
+        if (S.uni) S.uni.busy = true;
+        sfx.boing();
+        S.play(floatToy);
+      },
+      1.15
+    );
+  }
   for (const o of [float, sleeper]) {
     o.userData.mobileTarget = o.userData.tapWhenVisible = true;
     S.tap(o, () => {
+      if (home(2) && !run) return board();
       if (S.playing() || home(2)) return;
       const [x, z] = shore();
       S.walkThen(ox + x, oz + z, () => near(x, z, 1.5) && splash(), 1.15);
@@ -144,7 +250,7 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
 
     // west
     const e = home(0) || run?.i === 0 ? 0 : peek(0, stuck ? 2 : 1.3);
-    ears.visible = !home(0) && run?.i !== 0;
+    ears.visible = !!gear.metCub && !home(0) && run?.i !== 0;
     ears.position.y = -0.3 + (stuck ? 1.4 : 1.1) * e;
     if (e > 0 && !wasE && near(-13, 3.5, stuck ? 16 : 10)) sfx.giggle();
     wasE = e > 0;
@@ -156,7 +262,7 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
 
     // east
     const p = home(1) || run?.i === 1 ? 0 : peek(1, stuck ? 2.4 : 1.6);
-    peeker.visible = !home(1) && run?.i !== 1;
+    peeker.visible = !!gear.metCub && !home(1) && run?.i !== 1;
     peeker.position.x = perch[0] - 1.5 * p;
     peeker.rotation.z = 0.25 * p;
     if (p > 0 && !wasP && near(perch[0], perch[2] + 1.5, stuck ? 16 : 10)) sfx.giggle();
@@ -172,7 +278,7 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
     const [rx, rz] = ringAt();
     float.position.set(rx, 0.03 + 0.03 * Math.sin(time * 1.7), rz);
     float.rotation.z = 0.04 * Math.sin(time * 1.3);
-    const sleeping = !home(2) && run?.i !== 2;
+    const sleeping = !!gear.metCub && !home(2) && run?.i !== 2;
     sleeper.visible = sleeping;
     sleeper.position.set(rx, 0.1 + 0.03 * Math.sin(time * 1.7), rz - 0.08);
     sleeper.rotation.z = float.rotation.z;
@@ -182,7 +288,7 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
       sfx.snore();
     }
     if (pull && pull.t > 1.9 && sleeping) found(2, [rx, 0.15, rz - 0.08], [rx - 0.3, 11.6]);
-    if (home(2) && pull && pull.t > 1.9) {
+    if ((home(2) || !sleeping) && pull && pull.t > 1.9) {
       // the empty ring drifts back out from where she pulled it
       drift = Math.asin(Math.max(-1, Math.min(1, (rx - pond[0]) / 3))) / 0.22;
       pull = null;
@@ -225,6 +331,7 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
   return {
     home,
     step,
-    state: () => ({ mask: gear.cubMask, returning: run?.i, ready, idle: Math.round(idle), ring: ringAt(), peek: [+ears.position.y.toFixed(2), +(perch[0] - peeker.position.x).toFixed(2), ears.visible, peeker.visible, +time.toFixed(1)] })
+    rides: () => rides,
+    state: () => ({ mask: gear.cubMask, returning: run?.i, ready, ride: ride && ride.mode, rides, idle: Math.round(idle), ring: ringAt(), peek: [+ears.position.y.toFixed(2), +(perch[0] - peeker.position.x).toFixed(2), ears.visible, peeker.visible, +time.toFixed(1)] })
   };
 }

@@ -110,7 +110,9 @@ export function biscuitGate(S) {
   );
   const burst = (x, y, z, n = 12) => S.confetti(ox + x, y, oz + z, BANDS, n, S.starGeo, 1.9);
   // (against the wall at the back of the bay's west end, so the way west runs in front of it, never behind it)
-  const entry = rainbow(S, X - 21.2, 0, Z + 3.6, 3.4, false);
+  // (climbable: up its little clouds and down it, Oscar 2026-12-18 "can no longer go up the small clouds of the rainbow and
+  // slide down")
+  const entry = rainbow(S, X - 21.2, 0, Z + 3.6, 3.4, true);
   // (the island's own candy pink, a hair under it where they overlap; the walled bay's sandy lawn lies on it)
   root.add(slab(cove, -0.004, 0.91, paper('#f4d2de', { map: grassMap, bump: grassBump }), paper('#91544b')));
   // The bay and the town behind the doors are one land: the walls and the doors keep her in the bay until they open.
@@ -143,9 +145,11 @@ export function biscuitGate(S) {
   // The biscuit wall itself, sea to sea, either side of the doors: from above a line across the island.
   const brick = paper('#f1a154'),
     crust = paper('#ffcf80');
+  // (from shore to shore, its ends at the water's edge: round its west end she could walk past the doors, Oscar 2026-12-18 "i can walk all the way to the
+  // left to go around the sort of yellowish wall and allows me to skip the gate")
   for (const [x0, x1] of [
-    [-26.1, -4.75],
-    [4.75, 22.4]
+    [-26.8, -4.75],
+    [4.75, 22.9]
   ])
     root.add(
       slab(
@@ -164,8 +168,8 @@ export function biscuitGate(S) {
   stage.visible = false;
   // The whole accessible shoreline fits inside the clearing. No route round a hinge.
   const wall = (x, z, w, d) => S.wall(X + x, Z + z, w, d);
-  wall(-14, -0.25, 12, 1.98);
-  wall(13, -0.25, 11, 1.98);
+  wall(-17.5, -0.25, 15.5, 1.98);
+  wall(14.5, -0.25, 12.5, 1.98);
   for (const side of [-1, 1]) wall(side * 4.3, 0, 2.43, 0.46);
   const latch = wall(0, 0, 2, 0.52);
   // A line of high cloud behind the rainbow catches the eye at the top of the arc.

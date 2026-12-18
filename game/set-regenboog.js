@@ -130,8 +130,10 @@ const SQ = [-6, 22.5],
   GAMES = [-19.5, 0.5],
   SWEETS = [16.5, 2.5],
   CAKE = [-2, -8.6];
-const PERCH = [-24.0, 41.06, 1.25],
-  DRUMS = [-26.5, 40.8]; // (the parrot's perch and its drums, in the bay by the jetty: parrotoar.js)
+// (a step in from the shore, so her mat in front of them lies on the island: Oscar 2026-12-18 "the matt near the drums is partly
+// off the island")
+const PERCH = [-22.6, 40.2, 1.25],
+  DRUMS = [-25.0, 39.9]; // (the parrot's perch and its drums, in the bay by the jetty: parrotoar.js)
 const COL = { plank: '#c9a878', post: '#8d6a48', pond: '#f08fba', hole: '#6f5a48' };
 
 /** a painter's palette lying on the ground, in the set's measure: an oval with a bite out of its east end */
@@ -247,6 +249,15 @@ export default {
       STAIR_W = 1.15,
       FACE = faceAt(TERR, STAIR_X),
       TREAD = 0.55;
+    // (on the terrace's edge over the top step she is up on the terrace: that slab reaches in under the edge, and as its floor
+    //  came first her feet were a step down inside the lilac, Oscar 2026-12-18 "feet go through the purple when walking onto
+    //  the plateau". And a hand's width out from the edge: her card turns after the camera, and half of it went in behind the
+    //  cliff. Before the stair's own floors, as a set's first floor at a spot is the one she stands on)
+    {
+      let far = FACE;
+      for (let x = STAIR_X - STAIR_W; x <= STAIR_X + STAIR_W; x += 0.1) far = Math.max(far, faceAt(TERR, x));
+      S.floor(H1, rect(STAIR_X - STAIR_W, FACE - 0.4, STAIR_X + STAIR_W, far + 0.3));
+    }
     const stairs = [];
     for (let i = 1; i <= 3; i++) {
       const z0 = FACE + (3 - i) * TREAD - (i === 3 ? 0.25 : 0),
@@ -258,23 +269,20 @@ export default {
       stairs.push(pts);
     }
     // (its floors and the palette's before the land's: a set's floors count in the order they are made)
-    // the cake (macarons.js) with no stair: the bubble takes her up inside it (cake-lift.js), the slide brings her down to
-    // the square, round its east side and south beside the way through the woods
+    // the cake (macarons.js) with no stair: the bubble takes her up inside it (cake-lift.js), and the slide brings her down
+    // round its east side onto the garden's lawn south-east of it (Oscar, 2026-12-18: "the slide from the cake should end on
+    // the raised platform of the cake itself"; it ran down over the cliff to the square), east of the rainbow tree
     const hill = macaronHill(S, CAKE[0], CAKE[1], GH, {
       stair: false,
       slide: [
-        // (out over the garden's cliff and down beside the woods)
-        [CAKE[0] + 3.3, GH + 3.7, CAKE[1] - 0.8],
-        [CAKE[0] + 4.3, GH + 2.8, CAKE[1] + 2.0],
-        [CAKE[0] + 3.9, GH + 1.9, CAKE[1] + 6.0],
-        [CAKE[0] + 3.8, 2.3, CAKE[1] + 12.0],
-        [CAKE[0] + 3.6, 1.3, CAKE[1] + 18.6],
-        [CAKE[0] + 2.6, 0.6, CAKE[1] + 22.8],
-        [CAKE[0] + 0.0, 0.2, CAKE[1] + 25.2],
-        [CAKE[0] - 2.2, 0.04, CAKE[1] + 26.2]
+        [CAKE[0] + 3.9, GH + 3.3, CAKE[1] - 1.8],
+        [CAKE[0] + 5.9, GH + 2.5, CAKE[1] - 0.6],
+        [CAKE[0] + 7.6, GH + 1.6, CAKE[1] + 1.6],
+        [CAKE[0] + 7.9, GH + 0.8, CAKE[1] + 4.4],
+        [CAKE[0] + 7.1, GH + 0.2, CAKE[1] + 6.2],
+        [CAKE[0] + 6.2, GH + 0.04, CAKE[1] + 6.9]
       ],
-      rideT: 7.5,
-      // (its legs stand on the ground under each one: the garden, or below its cliff)
+      rideT: 4.6,
       groundAt: (x, z) => (inPoly(GARDEN, x, z) ? GH : 0)
     });
     // the palette in the sweets quarter, a step up, where she paints with three colours (wonders.js paint)
@@ -285,6 +293,8 @@ export default {
     S.floor(H1, TERR, 0, 0, 0.32);
     S.floor(GH, GARDEN, 0, 0, 0.32);
     // the garden's stair (after the garden: its top slab reaches in under the cliff's edge)
+    // (as at the terrace's stair: up on the garden a hand's width out from its cliff)
+    S.floor(GH, rect(GSTAIR_X - 1.15, GFACE - 0.4, GSTAIR_X + 1.15, GFACE + 0.3));
     for (let i = 1; i <= GSTEPS; i++) {
       const z0 = GFACE + (GSTEPS - i) * GTREAD - (i === GSTEPS ? 0.3 : 0),
         z1 = GFACE + (GSTEPS + 1 - i) * GTREAD,
@@ -400,42 +410,87 @@ export default {
       [-10.6, 12.6],
       [-9.0, 10.0],
       [-10.2, 7.2],
-      [-0.2, 12.8],
+      [1.2, 9.0],
       [0.0, 10.2],
       [-0.4, 7.4],
-      // (at the bends, inside them: they hide each quarter from the square)
-      [-13.6, 17.2],
-      [-12.6, 15.0],
+      // (at the bends, inside them: they hide each quarter from the square; inside the gumdrops, where she cannot walk
+      //  behind them)
+      [-10.6, 15.4],
+      [-11.2, 13.6],
       [-22.4, 16.6],
       [2.6, 16.4],
-      [4.4, 14.6],
+      [3.8, 9.4],
       [6.6, 8.6],
-      [8.0, 11.2],
+      [8.4, 8.6],
       // (behind the cake and between the garden and the quarters)
       [-12.8, -9.2],
       [-14.0, -12.0],
       [8.6, -8.2],
       [9.6, -11.0],
-      [5.8, 4.4],
+      [5.0, 6.8],
       // (deep in the woods' west side)
       [-11.8, 10.4]
     ].forEach(([x, z], i) => tall(x, z, 4.2 + R() * 1.8, i));
-    // the woods are a way between two rows, not a wood to wander in: outside the rows the ground is closed (the woods'
-    // camera looks along the way and lost her behind the rows, the watchdog found it). West: thick woods up to the bend
-    // and the terrace; east: under the slide's run
-    S.wall(-11.0, 11.65, 1.45, 4.35);
-    S.wall(3.45, 6.7, 3.45, 3.7);
-    // (and where the woods begin, at the garden's south edge, a narrower way: the two cameras hand over there)
-    S.wall(-9.9, 3.9, 1.9, 3.4);
-    S.wall(2.7, 3.9, 3.9, 3.4);
     // gumdrop hedges: between the garden and the terrace, and between the garden and the sweets quarter
     const drop = (x, z, v) => {
       flora.add('gumdrop', x, levelAt(x, z), z, { v, scale: 0.85 + R() * 0.4 });
       S.solid({ x, z, r: 0.2 });
     };
     // (the west one runs on up to the woods, so the way from the terrace to the garden is round by the square and the woods)
-    for (let i = 0; i <= 16; i++) drop(-11.6 - 0.05 * i, -6.8 + i * 0.75, i);
-    for (let i = 0; i <= 12; i++) drop(7.2 + 0.1 * i, -6.0 + i * 0.8, i + 2);
+    // (close enough together that she cannot slip between two: 0.8 apart she could)
+    for (let i = 0; i <= 18; i++) drop(-11.6 - 0.8 / 18 * i, -6.8 + i * (12 / 18), i);
+    for (let i = 0; i <= 14; i++) drop(7.2 + 1.2 / 14 * i, -6.0 + i * (9.6 / 14), i + 2);
+    // the way through the woods to the garden's stair, fenced with gumdrops where it may be left no further (Oscar,
+    // 2026-12-18: "there's some invisible walls between the areas. dont like that. we can place the colored sort of stones
+    // more carefully to sort of make a path to the plateau with the cake and large gummy bear"). The woods' camera looks
+    // along the way, and outside the two rows she was lost behind them: the gumdrops close off the woods on either side.
+    // West: from the hedge below the terrace round the west wood and down inside its row to the garden's cliff; east: up
+    // inside the row and round the trees of the east bend to the hedge between the garden and the sweets quarter
+    const fence = (pts, k0) => {
+      let k = k0;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const [ax, az] = pts[i],
+          [bx, bz] = pts[i + 1],
+          n = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 0.68));
+        for (let j = i ? 1 : 0; j <= n; j++) drop(ax + ((bx - ax) * j) / n, az + ((bz - az) * j) / n, k++);
+      }
+    };
+    fence(
+      [
+        // (from behind the bears' house, so the way from the west bend to the square is in front of it, never behind it)
+        [-12.9, 18.6],
+        [-11.6, 16.3],
+        [-11.75, 15.85],
+        [-11.9, 15.4],
+        [-12.2, 13.0],
+        [-12.9, 9.2],
+        [-12.4, 5.6]
+      ],
+      3
+    );
+    fence(
+      [
+        [-11.6, 16.3],
+        [-8.6, 16.0],
+        [-8.4, 11.0],
+        [-8.0, 6.0],
+        [-8.0, 1.0]
+      ],
+      3
+    );
+    fence(
+      [
+        [-1.1, 1.0],
+        [-1.0, 5.0],
+        [-1.1, 10.6],
+        [2.6, 11.0],
+        [6.0, 11.0],
+        [9.4, 10.0],
+        [9.6, 7.6],
+        [8.4, 4.2]
+      ],
+      7
+    );
     // low hedges along the backs of the two houses, and either side of the stair
     for (const [x, z, s, pink] of [
       [-13.4, 18.8, 1.6, true],
@@ -676,9 +731,9 @@ export default {
     ];
     const lambs = marshLambs(S, [
       [
-        [5.6, -3.0],
-        [3.0, -2.0],
-        [6.2, -6.8]
+        [1.8, -1.4],
+        [0.2, -0.9],
+        [2.2, -2.8]
       ],
       [
         [-9.2, -1.8],
@@ -697,7 +752,7 @@ export default {
       spekschaap2: lambs[1],
       vlinder1: butterfly(S, -6.4, 12.2, 'snoepvlinder1', '#f7a8c8', '#fff0a6'),
       vlinder2: butterfly(S, -2.8, 6.4, 'snoepvlinder2', '#9ed9cf', '#f4a6c4'),
-      vlinder3: butterfly(S, 5.2, -2.6, 'snoepvlinder3', '#c9b6f0', '#ffd28a'),
+      vlinder3: butterfly(S, 2.4, -3.8, 'snoepvlinder3', '#c9b6f0', '#ffd28a'),
       vlinder4: butterfly(S, 14.2, 0.6, 'snoepvlinder4', '#ffb4b3', '#c6ead8')
     });
     const drumKit = drums(S, DRUMS[0], H_GRASS, DRUMS[1], live.papegaai);
@@ -797,7 +852,7 @@ export default {
       tree: [4.0, -3.4],
       rabbit: [0.4, -13.6],
       hilltop: [CAKE[0] - 0.5, CAKE[1]],
-      slide: [CAKE[0] - 3.4, CAKE[1] + 26.8]
+      slide: [CAKE[0] + 5.0, CAKE[1] + 7.6]
     };
     const grass = meadow(S, 0, () => null, 662, 0, undefined, bunch);
     flora.build();
