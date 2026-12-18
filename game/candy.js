@@ -385,7 +385,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
         return;
       }
       // the dance (Oscar, 2026-12-18: "the girls and two boys dont really do a dance when interacting with the may pole"; it
-      // was one quick lap): two laps each to a tune, the sisters round one way and the boys the other, weaving in and out past
+      // was one quick lap): three laps each to a tune (as quick as the two laps of the first, shorter tune), the sisters round one way and the boys the other, weaving in and out past
       // each other as the ribbons go over and under, a hop on every beat, and on the last note all four jump
       danceT += dt;
       const beat = Math.floor(danceT / BEAT),
@@ -394,7 +394,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
         lastBeat = beat;
         sfx.note(TUNE[beat]);
       }
-      const turn = lap * Math.PI * 4,
+      const turn = lap * Math.PI * 6,
         weave = Math.sin(danceT * Math.PI * 1.6) * 0.34,
         bob = Math.abs(Math.sin((danceT / BEAT) * Math.PI));
       for (const [i, f] of [girl, sister].entries()) {
