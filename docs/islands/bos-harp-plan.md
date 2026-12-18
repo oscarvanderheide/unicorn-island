@@ -72,7 +72,7 @@ board sends her walking that way (mine).
 | Area | Its board | What is there (today's things, by place) | Open play | The thread | Opens | Its camera (still) |
 |---|---|---|---|---|---|---|
 | **The landing glade** (south) | the village | the bridge, both leaf piles, the fairy ring with its five singing toadstools, the harpist (moved here) | kick the leaves, shake the pines, the sleepy things (below) | his three lost strings | it is where she lands | level, looking north, close (span 9) |
-| **The beech** (the middle) | (the signpost stands here) | the old beech, its ring and bushes, the signpost, her sister for hide and seek | hide and seek; the signpost's boards | which way? the boards | with the glade (the waking) | **high above, nearly a map**: the ring and the mouths of its five ways round it like a star |
+| **The beech** (the middle) | (the signpost stands here) | the old beech, its ring and bushes, the signpost, her sister for hide and seek | hide and seek; the signpost's boards | which way? the boards | with the glade (the waking) | **looking down on the ring** (higher than today's): the beech and the mouths of its ways round it like a star |
 | **The cave's hollow** (north) | the egg | the cave's rock and mouth, the owl asleep on her ledge, the birdwatcher | the owl's one eye at a tap; the birdwatcher | the egg's cave | with the glade | from the south-east, **tipped up the rock** to the owl's ledge |
 | **The picnic** (a secret, north-east, off every trail) | (none) | the sunny glade with the cloth, apples and nuts | the picnic with her sister | (none: a find) | with the glade | **high, looking down into a sunny bowl** |
 | **The fawn's glade** (on the way east) | (none) | the fawn, the woodpecker's orchard, the third squirrel's tree | befriend the fawn, the woodpecker | (none: a room on the way) | with the glade | from the south-west, the glade's south rim of trunks in front, **as if peeking** at the shy fawn |
@@ -99,12 +99,14 @@ a shot of its own, and none is seen whole from another.
   - **3:** the east has woken as well, so all of it is awake.
 
   It only ever goes up. A new round (`toBed`) does not lower it, so the forest sleeps **once per save** (decided).
-- **What the story already reached counts** (mine). A save opens what its story has reached, at once and with no film:
-  - she has the egg (`ei` or later): at least 2;
+- **A save made before this was built** (no `gear.forestOpen` in it at all) gets what its story has reached, once, at
+  load, with no film (mine):
+  - she has the egg (`ei` or later): 2;
   - she has met the witch (`gear.metWitch`, `gear.potion`) or the egg has hatched (`baby` or later): 3.
 
-  So the girls' games, all past the egg, find the forest awake. A second round starts back at `zoek`, but its level is
-  saved and stays.
+  So the girls' games, all past the egg, find the forest awake. **A save that has the level never gets it from the
+  story**: in a new game the level only goes up at a waking. That way getting the egg does not open the west by itself,
+  and the west's waking film plays. A second round starts back at `zoek`, but its level is saved and stays.
 - **Every other way in wakes all of it at once**, with no film:
   - a save that loads her anywhere in an area that is still closed;
   - an arrival by the west jetty;
@@ -126,7 +128,8 @@ She can walk between the forest's trunks anywhere: they stand about 1.6 to 3 ste
 - **curled ferns** between trunks that stand further apart, or where there is no trunk at all;
 - a solid all along it.
 
-It never crosses a clearing, and it crosses a trail only at a gate. Behind it, on the closed side, stand a few pale mist
+It crosses no clearing, except that the west gate stands on the west rim of the beech's clearing. It crosses a trail
+only at a gate. Behind it, on the closed side, stand a few pale mist
 cards (`fx = true`).
 
 | Border | Runs (set coordinates) | Length | Trunks it can hang boughs on | Fern-only stretches | Crosses a trail |
@@ -141,7 +144,8 @@ cards (`fx = true`).
   - the owl's nest (−5.4, −9.7) is 2.2 inside the middle, and the owl's log (−5.0, −2.0) 0.8 inside it;
   - the bluebells' fork (−5.4, −0.2) is just behind the west gate;
   - the third squirrel's tree (16.3, −2.5) is in the east, and the fawn's clearing in the middle;
-  - none of the three crosses a clearing.
+  - none of the three crosses a clearing; the west gate stands on the beech clearing's west rim, where the ring's lawn
+    ends.
 - **Where they meet the shore.** The ends were measured to about 1 to 1.5 steps from the shore (the west hedge's
   south end about 3). The builder carries each into the water's edge, the walkable shore strip included.
 
@@ -191,8 +195,9 @@ boughs cross over the trail, and three bellflowers hang shut from where they cro
 
 ### The first shot
 
-A still camera, about span 9, looking at (7.4, 8.0), level (rise 0.3). It shows the bridge, both leaf piles, the
-sleeping edge and the gate with its shut bells.
+A nearly still camera, about span 9, looking at (7.4, 8.0), level (rise 0.3). It leans half after her, mostly by turning,
+so she stays in the picture at the glade's sides (the cameras table). It shows the bridge, both leaf piles, the sleeping
+edge and the gate with its shut bells.
 
 - **Off screen:** the harpist, just out of the picture to the right. Of his ring, one toadstool peeks in at the right
   edge.
@@ -296,8 +301,8 @@ places, all inside the glade:
 
 ### The beech
 
-- **First sight** (the high shot): the beech in the middle of its round ring, the bushes, the signpost big in front, and
-  the mouths of its ways round the ring:
+- **First sight** (looking down on the ring): the beech in the middle of its round ring, the bushes, the signpost in
+  front, and the mouths of its ways round the ring:
   - the village's way behind her, with its bluebells;
   - the cave's way up and to the right (the birdwatcher at the top edge);
   - the west gate at the left with its shut bell and its mist;
@@ -376,7 +381,7 @@ This is the FF7 idea Oscar names:
 
 - **Each area is a room with a composed shot** that stands still while she walks round in it. Shots differ in height,
   turn, closeness and softness:
-  - **High:** the beech (a map of the ways) and the picnic (a sunny bowl).
+  - **High:** the beech (looking down on the ring and its ways) and the picnic (a sunny bowl).
   - **Level:** the glade and the nook.
   - **Low:** the oak (looking up at the treehouse), the old harp glade (from over the sea) and the nest (tight, soft
     edges).
@@ -395,23 +400,23 @@ against the game: the harpist and the beech's ring fell within 2 px of where `__
 
 These are **computed, not seen**. Every shot needs a picture at 750 × 313 once it exists.
 
-`fx`/`fz` 0 to 0.3 keeps the camera nearly still: it leans a little after her, so she never walks out of the picture.
+`fx`/`fz` 0.2 to 0.5 keeps the camera nearly still: it leans a little after her, so she never walks out of the picture. Checked: at every corner of each zone, pushed out by the 0.8 she may walk past it before the shot lets go (`pad`), she is inside the picture. `min` 3 lets a shot under span 8.2 come as close as it says: without it the camera stops at 8 steps (`SHOT_DEF.min`).
 `yaw` is the turn in radians; plus looks from the east.
 
 | Area | Zone (set, x0 z0 x1 z1) | Shot | She is behind trunks (computed, at the spots tried) | It shows | Notes |
 |---|---|---|---|---|---|
-| Glade | 3.0 5.6 12.0 12.5 | ax 7.4, az 8.0, fx 0, fz 0, span 9, rise 0.3 | free in the middle; about half hidden at the two side spots (4.2, 7.9) and (10.5, 8.6), by the shore's pines in front | the bridge, the gate | the harpist just out on the right |
+| Glade | 3.0 5.6 12.0 12.5 | ax 7.4, az 8.0, **fx 0.5, fz 0.3, lag 0.4**, span 9, rise 0.3 | free in the middle; mostly hidden at the two side spots (4.2, 7.9) and (10.5, 8.6), behind the shore's pines at (4.2, 9.7) and (10.5, 10.0) | the bridge, the gate | from where she lands the harpist is just out on the right (763 px); he comes in as she walks east. With `fx` 0 she walked about 80 px out of the picture at the zone's sides, so it leans after her by half, mostly by turning (`lag` 0.4). The two pines may be left out after the dice |
 | Glade's corner | 0.4 7.0 3.0 12.4 | low, looking north-north-west into the thicket | not computed | | |
 | Fairy ring | `elfenkring`, as today | | | | |
-| Beech | `kruispunt`'s zone, as today | ax −0.3, az 1.4, fx 0.2, fz 0.2, span 11, **rise 0.9** | free at all five spots | the beech, the signpost, the west gate, the birdwatcher at the top | the cave outside |
-| Cave's hollow | 0.6 −7.0 6.0 −3.2 | ax 3.2, az −5.4, fx 0.3, fz 0.3, span 9, rise 0.3, **yaw 0.4**, ly 0.9 | free, except at the hollow's west side (1.8, −5.0), behind the owl's pine | the mouth, the owl's ledge | lower than rise 0.3, the trunks below the hollow hide her everywhere |
+| Beech | `kruispunt`'s zone, as today | ax −0.3, az 1.4, fx 0.2, fz 0.2, span 8.5, **rise 0.7** | free, a little at the ring's west and east sides | the beech, the signpost, the west gate (at the left), the birdwatcher at the top | the cave outside. The signpost is 113 px tall (130 in today's `kruispunt`); at rise 0.9 it shrank to 70, since cards turn round upright only and shorten seen from above |
+| Cave's hollow | 0.6 −7.0 6.0 −3.2 | ax 3.2, az −5.4, fx 0.3, fz 0.45, span 9, rise 0.3, **yaw 0.4**, ly 0.9 | free, except at the hollow's west side (1.8, −5.0), behind the owl's pine | the mouth, the owl's ledge | lower than rise 0.3, the trunks below the hollow hide her everywhere |
 | Picnic | 6.2 −7.8 12.0 −3.6 | ax 8.8, az −5.0, fx 0.2, fz 0.2, span 10, **rise 0.8**, yaw −0.2 | free | the picnic, the fawn, the cave's mouth | all in the middle |
 | Fawn's glade | 9.8 −3.5 14.6 −0.3 | ax 11.8, az −2.2, fx 0.3, fz 0.2, span 8.5, rise 0.5, yaw −0.2, ly 0.3 | free in the glade; a little at its east end | the fawn, the picnic, the squirrel's tree; **the cabin's door at the right edge** | the east's mist must hide the cabin from here, or the shot narrows |
-| Owl's nest | −6.8 −10.6 −4.0 −7.6 | ax −5.4, az −9.0, fx 0.3, fz 0.3, **span 6.5, rise 0.15**, yaw 0.2, ly 0.6, dof 1.6 | free, a little at (−4.6, −7.8) | the nest | |
+| Owl's nest | −6.8 −10.6 −4.0 −7.6 | ax −5.4, az −9.0, fx 0.3, fz 0.3, **span 6.5, rise 0.15**, yaw 0.2, ly 0.6, dof 1.6, min 3 | free, a little at (−4.6, −7.8) | the nest | |
 | Witch's garden | −19.3 −5.1 −12.5 −0.1 | ax −15.6, az −2.0, fx 0.25, fz 0.25, span 10.5, rise 0.45, **yaw −0.4** | free at all four spots, also where the trail comes in | the house, the pot, the boars at the top | yaw 0 or more puts two pines in front of her where she comes in |
-| Hedgehog's nook | −18.7 0.9 −14.9 4.3 | ax −16.8, az 2.8, fx 0.3, fz 0.3, span 8, rise 0.3 | free | the nook; the witch's house behind | |
+| Hedgehog's nook | −18.7 0.9 −14.9 4.3 | ax −16.8, az 2.8, fx 0.3, fz 0.3, span 8, rise 0.3, min 3 | free | the nook; the witch's house behind | |
 | Bluebells | `klokjes`, as today (from high over the flowers) | | free | | |
-| Boar piglets | −12.8 −7.7 −8.0 −3.9 | ax −10.4, az −5.4, fx 0.3, fz 0.3, span 7.5, rise 0.5, yaw 0.2, ly 0.2 | free, except at its west end (−11.6, −5.2) | the piglets; the owl's nest at the top, a glimpse across the west hedge (once it is open) | a low shot was wanted; the pines south of it hide her at every spot below rise 0.5 |
+| Boar piglets | −12.8 −7.7 −8.0 −3.9 | ax −10.4, az −5.4, fx 0.3, fz 0.3, span 7.5, rise 0.5, yaw 0.2, ly 0.2, min 3 | free, except at its west end (−11.6, −5.2) | the piglets; the owl's nest at the top, a glimpse across the west hedge (once it is open) | a low shot was wanted; the pines south of it hide her at every spot below rise 0.5 |
 | Cabin | 15.6 −7.2 22.4 −2.4 | ax 18.8, az −4.0, fx 0.3, fz 0.3, span 9, rise 0.5, **yaw −0.4** | free | the door, the squirrel's tree | |
 | Oak | `eik`, as today (low, looking up, yaw −0.25) | | free | | |
 | Old harp glade | 23.7 3.8 28.7 7.4 | ax 26.2, az 5.4, fx 0.2, fz 0.2, span 9, rise 0.2 | free | the glade, the oak | the camera stands over the sea |
@@ -562,6 +567,12 @@ one note per thing carries over, through `sfx.note`.
    has met the witch)? Or only the glade, with the other areas separate by their trails and cameras alone? *Close them.*
    Each gets a small reveal of its own, and the signpost's witch and treehouse boards then point at a real closed door.
    The story asks nothing new of her: she goes to the witch with the egg and to the treehouse for the acorn anyway.
+   **Be warned: these two open with no search.** Once the story is there, she walks to the gate and taps four times (the
+   bell, then bim, bam, bom). That is close to what he called "literally just clicking like 3 times without having to
+   search at all". I think it is right here, because each is a reveal at the end of a search she has just done (the egg
+   in the cave; the witch's meeting), and the area behind it has its own search (the potion's things, the acorn). If
+   it should be a search too, the bell could be missing its clapper, hidden in the area before it, as the strings are
+   in the glade. That makes the forest three searches long before the witch's potion.
 2. **What wakes the west and east bells?** The harp heard from afar once the story is there (the egg peeps at the west
    bell; the witch's bubble shows the treehouse), or the harpist walking along to each gate to play? *The harp from
    afar.* He keeps his ring, and the girl does the ringing, as at the glade.
