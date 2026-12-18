@@ -854,6 +854,8 @@ export function macaronHill(S, cx, cz, y, o = {}) {
       const u = S.uni;
       if (u && !u.away && uniT > -5) {
         uniT += dt;
+        // (riding down together: as it trots up and climbs into the chute it is close behind her, as on a sledge, meant)
+        u.with = uniT < 0.8 ? girl : u.with === girl ? null : u.with;
         if (uniT >= 0) {
           if (!u.busy) uniFrom = [u.x, u.z];
           u.busy = true;
@@ -890,6 +892,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
         girl.lean = 0;
         const uu = S.uni;
         if (uu && !uu.away) {
+          if (uu.with === girl) uu.with = null;
           uu.lift = 0;
           uu.floatY = undefined;
           uu.lean = 0;
