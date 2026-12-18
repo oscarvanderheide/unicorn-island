@@ -420,10 +420,15 @@ function shotFor(x, z) {
   return set.shots[set.shots.length - 1]; // everywhere else: the last shot of the set she stands on
 }
 // the stick and her drawings think in the screen's left-right and near-far; the floor's east and south are turned by the camera's yaw
-const toFloor = (sx, sz) => [
-  sx * Math.cos(camYaw) + sz * Math.sin(camYaw),
-  -sx * Math.sin(camYaw) + sz * Math.cos(camYaw)
+const toFloor = (sx, sz, yw = camYaw) => [
+  sx * Math.cos(yw) + sz * Math.sin(yw),
+  -sx * Math.sin(yw) + sz * Math.cos(yw)
 ];
+// (a shot that turns far round, `hold: true` (the forest's cave, from the east): while the stick stays pushed, 'up' keeps
+// meaning what it meant when the push began, so her path does not swing round under her thumb as the camera turns. Let go
+// and push again, and it follows the camera. Only for such a shot: everywhere else the stick follows the camera at once)
+let stickYaw = null,
+  stickShot = null;
 const toScreen = (wx, wz) => [
   wx * Math.cos(camYaw) - wz * Math.sin(camYaw),
   wx * Math.sin(camYaw) + wz * Math.cos(camYaw)
@@ -2334,11 +2339,12 @@ const PLAY = {
   }
 };
 /** play a song on an instrument; gives back how long it lasts and a way to stop it (it fades out) */
-function playSong(name, inst) {
+function playSong(name, inst, vol = 1) {
   const a = audio(),
-    S = SONGS[name];
+    S = typeof name === 'string' ? SONGS[name] : name;
   if (!a || !S) return { dur: 6, stop() {} };
   const bus = a.createGain();
+  bus.gain.value = vol;
   bus.connect(a.destination);
   let at = 0;
   for (const tok of S.notes.split(' ')) {
@@ -2517,6 +2523,9 @@ const sfx = {
   },
   /** a whole song: { dur, stop() } (folk.js: the musicians) */
   song: (name, inst) => playSong(name, inst),
+  /** a few notes of our own ('C4 D4 E4:2', as the songs are written), `beat` seconds a beat, `vol` softer under 1: the
+   *  forest's harp with strings missing, its bells (boswake.js). { dur, stop() } */
+  tune: (notes, inst = 'harp', beat = 0.38, vol = 1) => playSong({ notes, beat }, inst, vol),
   whirr() {
     noise(0.7, 0.035, 2600);
     tone(1200, 0.5, 'triangle', 0.012, 0.7, 22);
@@ -6974,8 +6983,12 @@ function frame(now) {
   if (flight.landing || flight.intro) ix = iz = 0; // (coming down to land: she is set on where she lands; the first flight flies itself)
   if (ix || iz) {
     target = null;
-    [ix, iz] = toFloor(ix, iz);
-  } // the stick: left is left on the screen, up is away from the camera, whatever the shot
+    if (stickYaw === null) {
+      stickYaw = camYaw;
+      stickShot = shot;
+    }
+    [ix, iz] = toFloor(ix, iz, shot.hold || stickShot.hold ? stickYaw : camYaw);
+  } else stickYaw = null; // the stick: left is left on the screen, up is away from the camera, whatever the shot
   const ownPush = !!(ix || iz);
   if (hold && !flight.landing && performance.now() - hold.t > 220) {
     const p = groundPoint(hold.x, hold.y);

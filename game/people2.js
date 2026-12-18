@@ -341,7 +341,9 @@ function drawGitarist(g, f) {
 /* ---------- the harp player ---------- */
 // a small old man hidden in the forest, a bit of a gnome: a pointed moss-green cap, a long white beard, a blue coat, sitting on a red toadstool
 // (the toadstool is his: PEOPLE2.harpist.seat is its top) with a tall golden harp leaning against his shoulder.
-// 0 his hands apart on the strings, 1 together, 2 a flourish: both hands thrown up, eyes shut, head back, 3 a small bow, his cap in his hand
+// 0 his hands apart on the strings, 1 together, 2 a flourish: both hands thrown up, eyes shut, head back, 3 a small bow, his cap in his hand.
+// Frames 4 to 15 are the same four with strings lost (the forest asleep, boswake.js): 4-7 three gone, 8-11 two, 12-15 one.
+// The three that get lost and tied on again are the red, the blue and the golden one (HARP_LOST)
 const HARP = { cx: 110, sy: 238, px: 132 };
 const MOSS = '#7C9A4E',
   MOSS2 = '#66823C';
@@ -378,7 +380,14 @@ function gnomeCap(g) {
     0.6
   );
 }
-function drawHarpist(g, f) {
+export const HARP_LOST = [
+  [1, '#D8574F'],
+  [3, '#7FA8D2'],
+  [5, '#E6B748']
+];
+function drawHarpist(g, fr) {
+  const f = fr % 4,
+    tied = fr < 4 ? 3 : Math.floor(fr / 4) - 1;
   const cx = HARP.cx,
     SY = HARP.sy,
     G = SY + 84,
@@ -449,8 +458,10 @@ function drawHarpist(g, f) {
     ];
   piece(g, gold2, C(...T, ...B, 7.5, 12));
   for (let i = 0; i < 6; i++) {
-    const x = cx + 62 + i * 11.4;
-    piece(g, i === 1 || i === 4 ? '#D8574F' : '#A9825A', C(x, yAt(neck, x), x, yAt([T, B], x), 1), 0.3);
+    const x = cx + 62 + i * 11.4,
+      lost = HARP_LOST.findIndex(q => q[0] === i);
+    if (lost >= tied) continue;
+    piece(g, lost >= 0 ? HARP_LOST[lost][1] : '#A9825A', C(x, yAt(neck, x), x, yAt([T, B], x), 1), 0.3);
   }
   piece(g, gold, strip(neck, 7));
   piece(g, gold, C(PX, SY - 206, PX, G - 12, 6.5));
@@ -1065,7 +1076,7 @@ export const PEOPLE2 = {
     w: 270,
     h: 340,
     draw: drawHarpist,
-    frames: 4,
+    frames: 16,
     size: 1.7,
     does: ['pluck', 'pluck', 'flourish', 'bow'],
     seat: [HARP.cx - 6, HARP.sy],

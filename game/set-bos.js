@@ -669,7 +669,11 @@ export default {
     ])
       S.coinAt(cx, cz); // coins lying about: in the harp's glade, the nook, the orchard, the picnic's glade
     const heks = witch(S, hwx - 2.0, hwz + 1.5, house); // the witch and her pot, outside her door, left of it (folk.js)
-    const harp = musician(S, 'harpist', PEOPLE2.harpist, PROPS2.noot2, hx - 0.2, hz - 0.2, {
+    // the harpist sits in the fairy ring by the bridge, among its singing toadstools, where she comes into the forest
+    // (Oscar, 2026-12-18: the forest's harp plan, docs/islands/bos-harp-plan.md). His old glade by the shore stays as it
+    // was, a quiet sunny lawn with its coin: taking its clearing away would move every pine on the island
+    const HARPIST = [FAIRY[0], FAIRY[1] + 0.1];
+    const harp = musician(S, 'harpist', PEOPLE2.harpist, PROPS2.noot2, HARPIST[0], HARPIST[1], {
       sound: () => S.sfx.song('twinkle', 'harp'),
       play: [0, 1],
       rest: 0,
@@ -678,7 +682,7 @@ export default {
       sink: 0.09,
       solid: 0.5,
       loop: 4.6,
-      rim: [hx - 0.4, hz + 0.2, 2.5, 1.8], // (the harpist's own lawn, CLEARINGS above: they sit round its rim)
+      rim: [FAIRY[0], FAIRY[1], 2.5, 1.8], // (round the fairy ring: they sit round its rim, outside its toadstools)
       guests: () => [live.egel, live.eekhoorn, live.eekhoorn2, live.eekhoorn3, live.hert, live.zwijn]
     }); // she sits and listens, and all the forest's animals come and sit round the harp (not the owl on her ledge)   // (folk.js)
     const thePicnic = picnic(S, gx - 0.1, H_GRASS + 0.02, gz + 0.1, [live.egel, live.eekhoorn]);
@@ -757,22 +761,88 @@ export default {
       shadow: { follow: 20 },
       back: BACK,
       sky: 2,
+      // Each area of the forest is a room with a camera of its own, nearly still while she is in it, each its own height,
+      // turn and closeness (Oscar, 2026-12-18: "like the candy island, the forest should feel like it has separate areas
+      // ... we oculd use camera angles to make areas feel more distinct"; docs/islands/bos-harp-plan.md, its cameras
+      // table). Between the rooms the follow camera, `bos`, as before. Every shot was computed against the island's
+      // trunks and then seen in the game at 750 x 313 (docs/islands/bos-cameras-*.jpg). `fx`/`fz` well under 1: the
+      // camera leans after her a little, so she never walks out of the picture; `min` 3 lets a narrow one come close
       shots: [
+        {
+          name: 'elfenkring',
+          zone: [FAIRY[0] - 2, FAIRY[1] - 1.5, FAIRY[0] + 2, FAIRY[1] + 2],
+          ax: FAIRY[0], az: FAIRY[1], fx: 0.65, fz: 0.65, span: 8, tall: 6, rise: 0.48
+        },
+        // where she lands from the village: level, close, looking north over the leaf piles to the glade's edge
+        {
+          name: 'ingang',
+          zone: [3.0, 5.6, 12.0, 12.5],
+          ax: 7.4, az: 8.0, fx: 0.5, fz: 0.3, lag: 0.4, span: 9, tall: 6.5, rise: 0.3, riseTall: 0.45
+        },
+        // the beech: from higher up, looking down on the ring and its ways round it like a star
         {
           name: 'kruispunt',
           zone: [CR[0] - 3.6, CR[1] - 3.0, CR[0] + 3.6, CR[1] + 3.0],
-          span: 10,
-          tall: 7,
-          rise: 0.2,
-          ly: 0.3
-        }, // at the crossing the camera comes closer: the signpost's pictures, the bushes
+          ax: CR[0] + 0.2, az: CR[1] + 0.6, fx: 0.2, fz: 0.2, span: 8.5, tall: 6.5, rise: 0.7, riseTall: 0.8
+        },
+        // the cave's hollow, from the east, side on (Oscar, 2026-12-18, after the pictures: "Yes, cave from east"): the
+        // rock's flank, the owl in profile on her ledge, the mouth at its left end. The forest's one bold turn, so the
+        // stick keeps its old 'up' while it stays pushed (paper.js, `hold`)
         {
           name: 'grot',
-          zone: [rx - 1.9, mouthZ - 0.2, rx + 1.9, mouthZ + 1.9],
-          span: 8.5,
-          tall: 6,
-          rise: 0.22
-        }, // at the cave's mouth the camera comes close and low
+          zone: [0.6, -7.0, 6.0, -3.2],
+          ax: 4.0, az: -5.4, fx: 0.7, fz: 0.3, lag: 0.7, span: 10, tall: 7, rise: 0.35, riseTall: 0.5, yaw: 1.3, ly: 0.9,
+          hold: true
+        },
+        // the picnic: high, looking down into a sunny bowl
+        {
+          name: 'picknick',
+          zone: [6.2, -7.8, 12.0, -3.6],
+          ax: 8.8, az: -5.0, fx: 0.2, fz: 0.2, span: 10, tall: 7, rise: 0.8, riseTall: 0.9, yaw: -0.2
+        },
+        // the fawn's glade: through the glade's southern trunks, as if peeking at the shy fawn
+        {
+          name: 'hert',
+          zone: [9.8, -3.5, 14.6, -0.3],
+          ax: 11.8, az: -2.2, fx: 0.3, fz: 0.2, span: 8.5, tall: 6.5, rise: 0.5, riseTall: 0.65, yaw: -0.2, ly: 0.3
+        },
+        // the owl's nest: tight, low and soft at the edges
+        {
+          name: 'uilennest',
+          zone: [-6.8, -10.6, -4.0, -7.6],
+          ax: -5.4, az: -9.0, fx: 0.3, fz: 0.3, span: 6.5, tall: 5, rise: 0.15, riseTall: 0.3, yaw: 0.2, ly: 0.6,
+          dof: 1.6, min: 3
+        },
+        // the witch's garden, turned: her house at an angle, the pot in front
+        {
+          name: 'heks',
+          zone: [-19.3, -5.1, -12.5, -0.1],
+          ax: -15.6, az: -2.0, fx: 0.25, fz: 0.25, span: 10.5, tall: 7.5, rise: 0.45, riseTall: 0.6, yaw: -0.4
+        },
+        // the hedgehog's nook: level, the witch's house behind
+        {
+          name: 'egel',
+          zone: [-18.7, 0.9, -14.9, 4.3],
+          ax: -16.8, az: 2.8, fx: 0.3, fz: 0.3, span: 8, tall: 6, rise: 0.3, riseTall: 0.45, min: 3
+        },
+        {
+          name: 'klokjes',
+          zone: [BELLS[0] - 2, BELLS[1] - 2, BELLS[0] + 2, BELLS[1] + 2],
+          ax: BELLS[0], az: BELLS[1], fx: 0.65, fz: 0.65, span: 7, tall: 6, rise: 0.85
+        },
+        // the boar piglets (low was wanted, but the pines south of them hid her at every spot below rise 0.5)
+        {
+          name: 'zwijnen',
+          zone: [-12.8, -7.7, -8.0, -3.9],
+          ax: -10.4, az: -5.4, fx: 0.3, fz: 0.3, span: 7.5, tall: 5.5, rise: 0.5, riseTall: 0.65, yaw: 0.2, ly: 0.2,
+          min: 3
+        },
+        // the cabin's clearing, turned from the south-east
+        {
+          name: 'hut',
+          zone: [15.6, -7.2, 22.4, -2.4],
+          ax: 18.8, az: -4.0, fx: 0.3, fz: 0.3, span: 9, tall: 6.5, rise: 0.5, riseTall: 0.65, yaw: -0.4
+        },
         {
           name: 'eik',
           zone: [tx - 2.4, tz + 0.5, tx + 2.4, tz + 3.6],
@@ -791,15 +861,11 @@ export default {
           dof: 1.2,
           range: 1.4
         }, // at the oak's foot the camera is already low on the grass, looking up at the treehouse
+        // the old harp glade by the shore: low, from over the sea
         {
-          name: 'klokjes',
-          zone: [BELLS[0] - 2, BELLS[1] - 2, BELLS[0] + 2, BELLS[1] + 2],
-          ax: BELLS[0], az: BELLS[1], fx: 0.65, fz: 0.65, span: 7, tall: 6, rise: 0.85
-        },
-        {
-          name: 'elfenkring',
-          zone: [FAIRY[0] - 2, FAIRY[1] - 1.5, FAIRY[0] + 2, FAIRY[1] + 2],
-          ax: FAIRY[0], az: FAIRY[1], fx: 0.65, fz: 0.65, span: 8, tall: 6, rise: 0.48
+          name: 'oudeharp',
+          zone: [23.7, 3.8, 28.7, 7.4],
+          ax: 26.2, az: 5.4, fx: 0.2, fz: 0.2, span: 9, tall: 6.5, rise: 0.2, riseTall: 0.35
         },
         { name: 'bos', span: 13, rise: 0.3 } // (trees stay where they stand, also in front of her: Oscar, "i want to feel a bit lost in the forest")
       ],
@@ -810,7 +876,7 @@ export default {
         zwijn: [bx, bz + 1.8],
         picnic: [gx - 0.2, gz + 1.3],
         witch: [hwx - 2.3, hwz + 2.85],
-        harp: [hx - 0.9, hz + 1.2],
+        harp: [HARPIST[0], HARPIST[1] + 1.3],
         clearing: [CR[0] + 0.3, CR[1] + 1.4],
         crossing: [CR[0] + 0.3, CR[1] + 1.4],
         grot: [rx, mouthZ + 0.5],
