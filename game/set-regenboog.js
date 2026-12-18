@@ -530,7 +530,14 @@ export default {
       ['xylophone', -19.5, -4.3],
       ['stamps', -15.4, -3.0]
     ];
-    const games = Object.fromEntries(HOUSES.map(([kind, hx, hz]) => [kind, gameHouse(S, hx, hz, H1, kind)]));
+    // (gingerbread fronts like the square's two, each its own shade of biscuit)
+    const GINGER = { memory: ['#ed9d59', '#d98a52'], xylophone: ['#f6cf8f', '#e2b36e'], stamps: ['#e9b07a', '#d4955e'] };
+    const games = Object.fromEntries(
+      HOUSES.map(([kind, hx, hz]) => [
+        kind,
+        gameHouse(S, hx, hz, H1, kind, undefined, { ginger: true, wall: GINGER[kind][0], body: GINGER[kind][1] })
+      ])
+    );
     // the monkey on his giant lollipop at the terrace's west end
     const MONKEY = [-24.4, 3.4];
     const SWIRL_MONKEY = new THREE.MeshStandardMaterial({

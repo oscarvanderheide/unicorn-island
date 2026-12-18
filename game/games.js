@@ -14,6 +14,7 @@ import { THREE, paper, card, circlePts, PAPER } from './kit.js';
 import { cutout, FIGS } from './figures.js';
 import { ANIMALS } from './animals.js';
 import { ANIMALS2 } from './animals2.js';
+import { cottage } from './biscuit-cards.js';
 
 const CSS = `
 #gamebook{position:fixed;inset:0;z-index:10;background:rgba(40,52,60,.55);display:grid;place-items:center;touch-action:none}
@@ -551,8 +552,10 @@ const HOUSE = {
   stamps: { wall: '#fde3b8', roof: '#9ed9cf', trim: '#fbf5ea', open: openStamps },
   xylophone: { wall: '#e3d6f6', roof: '#f2c65c', trim: '#fbf5ea', open: openXylophone }
 };
-/** a sweet little house at (x, z) with its door to the south. o: { name, kind, sign: a canvas for over the door, sfx, won(kind) } */
-export function gameHouse(S, x, z, y, kind, sign = signFor(kind)) {
+/** a sweet little house at (x, z) with its door to the south. o: { name, kind, sign: a canvas for over the door, sfx, won(kind) }
+ *  look.ginger: a gingerbread front like the candy town square's two houses (Oscar, 2026-12-18: "the design of those houses
+ *  is nice, i'd like it for the three game houses too"), in look.wall with a roof of the house's own colour */
+export function gameHouse(S, x, z, y, kind, sign = signFor(kind), look = {}) {
   const { girl, sfx } = S,
     H = HOUSE[kind],
     g = new THREE.Group();
@@ -561,17 +564,26 @@ export function gameHouse(S, x, z, y, kind, sign = signFor(kind)) {
   const W = 2.3,
     D = 1.8,
     HT = 1.6;
-  const body = m3(new THREE.BoxGeometry(W, HT, D), H.wall);
+  const GINGER = !!look.ginger,
+    // (the gingerbread front's size: its body as wide as the house; its roundel, where the sign goes, this high up)
+    CS = 2.9,
+    SIGNY = GINGER ? CS * (1 - 110 / 345) : HT + 0.38;
+  const body = m3(new THREE.BoxGeometry(W, HT, D), GINGER ? look.body || '#d98a52' : H.wall);
   body.position.y = HT / 2;
   g.add(body);
+  if (GINGER) {
+    const front = cottage(CS, H.roof, look.wall || '#ed9d59');
+    front.position.set(0, 0, D / 2 + 0.03);
+    g.add(front);
+  }
   // the roof: two slopes with a thick white icing edge dripping over the front
-  for (const s of [-1, 1]) {
+  for (const s of GINGER ? [] : [-1, 1]) {
     const r = m3(new THREE.BoxGeometry(W + 0.3, 0.12, D * 0.62), H.roof);
     r.position.set(0, HT + 0.42, s * D * 0.27);
     r.rotation.x = s * 0.72;
     g.add(r);
   }
-  {
+  if (!GINGER) {
     const ice = card(
       [
         [-W / 2 - 0.15, 0],
@@ -587,7 +599,7 @@ export function gameHouse(S, x, z, y, kind, sign = signFor(kind)) {
     ice.position.set(0, HT + 0.05, D / 2 + 0.02);
     g.add(ice);
   }
-  {
+  if (!GINGER) {
     const gable = card(
       [
         [-W / 2, 0],
@@ -601,7 +613,7 @@ export function gameHouse(S, x, z, y, kind, sign = signFor(kind)) {
     g.add(gable);
   }
   // the door, a round window each side, and the picture over the door that says what is inside
-  {
+  if (!GINGER) {
     const door = card(
       [
         [-0.3, 0],
@@ -630,17 +642,17 @@ export function gameHouse(S, x, z, y, kind, sign = signFor(kind)) {
       g.add(gl);
     }
   }
-  const board = card(circlePts(0.36, 66, 32), 0.05, paper('#fbf5ea'));
-  board.position.set(0, HT + 0.38, D / 2 + 0.08);
+  const board = card(circlePts(GINGER ? 0.3 : 0.36, 66, 32), 0.05, paper('#fbf5ea'));
+  board.position.set(0, SIGNY, D / 2 + (GINGER ? 0.1 : 0.08));
   g.add(board);
   {
     const t = new THREE.CanvasTexture(sign);
     t.colorSpace = THREE.SRGBColorSpace;
     const m = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.56, 0.56),
+      new THREE.PlaneGeometry(GINGER ? 0.48 : 0.56, GINGER ? 0.48 : 0.56),
       new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.4, roughness: 0.9 })
     );
-    m.position.set(0, HT + 0.38, D / 2 + 0.115);
+    m.position.set(0, SIGNY, D / 2 + (GINGER ? 0.135 : 0.115));
     g.add(m);
   }
   // (the stamp house: her last picture hangs on its wall beside the door)
