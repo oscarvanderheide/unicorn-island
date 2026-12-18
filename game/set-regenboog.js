@@ -530,6 +530,108 @@ export default {
       ['xylophone', -19.5, -4.3],
       ['stamps', -15.4, -3.0]
     ];
+    // the games terrace dressed as a fair (Oscar, 2026-12-18, decorating: "how to group things"): bunting from roof to roof
+    // over the maypole's ring, and two wafer benches either side in front of it, turned to the dance. A tap on a bench and
+    // she sits on it, until she is sent off somewhere
+    for (const [mx, mz] of [
+      [-21.55, -3.2],
+      [-17.45, -3.2]
+    ])
+      put(garland(), mx, H1 + 1.95, mz).scale.set(0.52, 0.8, 1);
+    const benches = [
+      [GAMES[0] - 3.0, GAMES[1] + 3.0, 0.5],
+      [GAMES[0] + 3.0, GAMES[1] + 3.0, -0.5]
+    ].map(([bx, bz, a], i) => {
+      const g = new THREE.Group();
+      g.position.set(bx, H1, bz);
+      g.rotation.y = a;
+      g.userData.live = true;
+      root.add(g);
+      const wafer = (w, h, d, col, px, py, pz) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paper(col));
+        m.position.set(px, py, pz);
+        m.castShadow = true;
+        g.add(m);
+      };
+      // a seat and a back of wafer, its grid scored in, on four wafer legs
+      wafer(1.2, 0.1, 0.42, '#f0cc88', 0, 0.42, 0);
+      wafer(1.2, 0.36, 0.08, '#f0cc88', 0, 0.68, -0.2);
+      for (let k = 0; k < 7; k++) wafer(0.012, 0.34, 0.09, '#c9984f', -0.51 + k * 0.17, 0.68, -0.2);
+      for (let k = 0; k < 7; k++) wafer(0.012, 0.11, 0.43, '#c9984f', -0.51 + k * 0.17, 0.42, 0);
+      for (const lx of [-0.5, 0.5]) for (const lz of [-0.15, 0.15]) wafer(0.08, 0.4, 0.08, '#e6b86e', lx, 0.2, lz);
+      S.glue(g);
+      const [wx, wz] = S.at([bx, bz]);
+      S.solid({ x: bx, z: bz, r: 0.42 });
+      return { g, x: wx, z: wz, a, i };
+    });
+    const { girl, sfx } = S;
+    let sitting = null,
+      sits = 0,
+      sitT = 0,
+      sitFrom = null,
+      gettingUp = false;
+    const sitToy = {
+      // (any touch, on her or anywhere: up she gets)
+      touch: () => {
+        if (sitT >= 0.3 && !gettingUp) {
+          gettingUp = true;
+          sitT = 0;
+        }
+        return true;
+      },
+      step(dt, inp) {
+        const b = sitting,
+          seat = [b.x + Math.sin(b.a) * 0.05, b.z + Math.cos(b.a) * 0.05],
+          front = [b.x + Math.sin(b.a) * 0.6, b.z + Math.cos(b.a) * 0.6];
+        sitT += dt;
+        // (a little hop back onto the seat, and off it again forwards)
+        const k = Math.min(1, sitT / 0.3),
+          e = k * k * (3 - 2 * k),
+          [ax, az] = gettingUp ? seat : sitFrom,
+          [cx, cz] = gettingUp ? front : seat;
+        girl.x = ax + (cx - ax) * e;
+        girl.z = az + (cz - az) * e;
+        girl.lift = (gettingUp ? 1 - e : e) * 0.28 + Math.sin(k * Math.PI) * 0.12;
+        girl.poseName = gettingUp ? (k < 1 ? 'sit' : null) : 'sit';
+        girl.view = 'front';
+        girl.walking = false;
+        if (gettingUp && k >= 1) {
+          girl.lift = 0;
+          sitting = null;
+          gettingUp = false;
+          S.stopPlay();
+          return;
+        }
+        // (the stick or a key too)
+        if (!gettingUp && k >= 1 && (inp.act || inp.x || inp.y)) {
+          gettingUp = true;
+          sitT = 0;
+        }
+      }
+    };
+    for (const b of benches)
+      S.tap(
+        b.g,
+        () => {
+          if (S.playing()) return;
+          S.walkThen(
+            b.x + Math.sin(b.a) * 0.6,
+            b.z + Math.cos(b.a) * 0.6,
+            () => {
+              if (S.playing()) return;
+              sitting = b;
+              sitT = 0;
+              gettingUp = false;
+              sitFrom = [girl.x, girl.z];
+              sits++;
+              sfx.hop();
+              S.play(sitToy);
+            },
+            0.4
+          );
+        },
+        'bankje' + b.i
+      );
     // (gingerbread fronts like the square's two, each its own shade of biscuit)
     const GINGER = { memory: ['#ed9d59', '#d98a52'], xylophone: ['#f6cf8f', '#e2b36e'], stamps: ['#e9b07a', '#d4955e'] };
     const games = Object.fromEntries(
@@ -617,7 +719,8 @@ export default {
         ],
         'alpaca2'
       ),
-      kinderen: children(S, GAMES[0], GAMES[1] + 1.4, 1.35, H1)
+      kinderen: children(S, GAMES[0], GAMES[1] + 1.4, 1.35, H1),
+      bankjes: { state: () => ({ sitting: sitting ? sitting.i : null, sits }), step() {} }
     };
     // the gumball machine at the back of the quarter (gumball.js)
     const GUM = [18.8, -2.2];
