@@ -19,13 +19,16 @@ Everything listed below already exists in the game and gets a place with a reaso
    is seen from the square; a wider way runs north towards the cake. One still shot for the square.
 3. **The games quarter** (west, by the jetty): the memory, stamp and xylophone houses round a little fairground, the
    maypole children (both sisters can join their dance), the drums, and the parrot on its perch by the jetty (the oar
-   game and the boat, as now). Opened with a view from the lane's bend.
+   game and the boat, as now). Opened with a view from the lane's bend. Play: the dance, the drums, the games
+   themselves. Thread: one game house gives a prize sweet.
 4. **The sweets quarter** (east): the candy floss lady's stall, the gumball machine, the alpacas carrying sacks of sugar,
-   the painter's palette (icing a biscuit, *new* use), a lemonade stand. Open play: a sprinkle heap to kick through.
+   the painter's palette (icing a biscuit, *new* use), a lemonade stand. Play: a sprinkle heap to kick through, candy
+   floss to eat, the alpacas trotting after her. Thread: the gumball machine gives the second sweet.
 5. **The cake garden** (north): the giant gummy bear in his lemonade pond beside a door at the cake's foot (*new*: the
    door). He blows bubbles with a big wand, but they pop at once: he is pale and weak. He needs sweets: one won in the
    games quarter (a prize from a game house) and one from the sweets quarter (a gumball). Each one he eats colours him
-   (his existing trick); with both he is a rainbow bear and blows one giant bubble round her and the unicorn.
+   (his existing trick); with both he is a rainbow bear and blows one giant bubble round her and the unicorn. Play:
+   hugging him, sliding down his tummy into the lemonade, popping the little bubbles he blows.
 6. **Up inside the cake** (*new*): the bubble floats in at the door and rises through the hollow cake: layers of
    sponge, jam and cream going by, a cut to a tall cutaway room beside the world, as her front door is.
 7. **The top**: the bubble pops her out on top of the cake; the mama film plays the first time (as now).
@@ -35,3 +38,10 @@ Everything listed below already exists in the game and gets a place with a reaso
 
 - The gummy bear's task: two sweets fetched from the two quarters (above), or something else.
 - Whether to ship the opening (bay, bear, cubs, gate) before the town is built.
+- Height: he asked for going up a few times ("i was thinking more of using height"); this plan keeps only the cake as a
+  height and drops the hill's levels. Keep a low rise somewhere (the games quarter on a terrace?) or not.
+- Whether the cake should show over the roofs from the square (a goal glimpsed) or stay hidden until the cake garden
+  opens (a bigger reveal).
+
+Ideas here that are Claude's, not Oscar's: the quarters' contents and sides, the two sweets as the bear's task, the
+cutaway room inside the cake, the slide ending in the square.

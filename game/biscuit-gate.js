@@ -123,7 +123,32 @@ export function biscuitGate(S) {
   const entry = rainbow(S, X - 19, 0, Z + 10, 3.4, false);
   // (the island's own candy pink, a hair under it where they overlap; the walled bay's sandy lawn lies on it)
   root.add(slab(cove, -0.004, 0.91, paper('#f4d2de', { map: grassMap, bump: grassBump }), paper('#91544b')));
-  S.floor(0, cove, 0.3);
+  // Where she can walk, for now: the walled bay and the village behind the doors. The land either side of the village
+  // is there to be seen (from the bay, from the air) until the town is built on it (docs/islands/regenboog-town-plan.md).
+  S.floor(
+    0,
+    smooth([
+      [-26.5, -3],
+      [-6, -3],
+      [-6, -11],
+      [6, -11],
+      [6, -3],
+      [23.5, -3],
+      [22.5, 3],
+      [20.5, 10],
+      [16, 13.8],
+      [11, 15.2],
+      [7.5, 17.8],
+      [3.5, 19.8],
+      [-2, 20],
+      [-7.5, 18],
+      [-10, 16],
+      [-17, 15.5],
+      [-23.5, 13],
+      [-26, 8]
+    ]).map(([x, z]) => [x + X, z + Z]),
+    0.3
+  );
   // The biscuit wall itself, sea to sea, either side of the doors: from above a line across the island.
   const brick = paper('#f1a154'),
     crust = paper('#ffcf80');
@@ -463,7 +488,7 @@ export function biscuitGate(S) {
     windows.forEach((mat, i) => {
       mat.opacity = ease((door - 0.17 - i * 0.22) * 4) * (0.57 + 0.11 * Math.sin(time * 2 + i));
     });
-    wings.visible = leaves.visible = girl.z > oz - 1.3;
+    wings.visible = leaves.visible = girl.z > oz - 1.3 || S.camAt()[2] > 22;
     left.position.x = -2.33 - door * 5.9;
     right.position.x = -left.position.x;
     axle.rotation.z -= dt * 0.48;

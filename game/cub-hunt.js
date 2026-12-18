@@ -132,7 +132,8 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
   function step(dt, on) {
     time += dt;
     ready = on;
-    idle += dt;
+    // (the half minute counts only while the cubs are being looked for)
+    if (ready) idle += dt;
     // a child who has looked a long while without finding one gets louder, longer hints
     const stuck = idle > 30,
       period = stuck ? 3.6 : 6.5,
