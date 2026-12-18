@@ -6278,6 +6278,8 @@ const STORY_POINTS = [
     [
       ['The dream (a new game)', null],
       ['Morning: looking for the egg', { stage: 'zoek', at: ['dorp', 'start'] }],
+      ['The forest asleep: the harpist', { stage: 'zoek', at: ['bos', 'start'] }],
+      ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true }, at: ['bos', 'crossing'] }],
       ['The egg found, in its cave', { stage: 'ei', at: ['hol', 'start'], seen: ['ei'] }],
       ['The witch, with the egg (meeting her)', { stage: 'ei', at: ['bos', 'witch'], seen: ['ei'] }],
       [

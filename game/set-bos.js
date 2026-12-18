@@ -38,6 +38,7 @@ import { mushroom } from './potion.js';
 import { treehouse } from './treehouse.js';
 import { bosLand, BACK, SPREAD } from './lands.js';
 import { leafPiles } from './leafpile.js';
+import { forestWake } from './boswake.js';
 
 /** a tile of the pixel game's map -> a place on this set (0.6 of a step per tile, the middle of the forest is 0, 0) */
 const K = SPREAD,
@@ -716,6 +717,19 @@ export default {
       hedgehog: live.egel, nook: [nx, nz], heapAt: HEAP, butterfly: flies.vlinder1, squirrel: live.eekhoorn3, orchard: SQ3, leaves, heap: 2
     });
     const table = playTable(S, [live.eekhoorn.f, live.eekhoorn2.f, live.eekhoorn3.f, live.egel.f, live.hert.f]);
+    // the landing glade asleep until the harpist's strings are found and his music wakes it (boswake.js; the plan:
+    // docs/islands/bos-harp-plan.md). Made last, after every throw of the dice, so nothing else on the island moves
+    const wake = forestWake(S, {
+      harp,
+      wood,
+      leaves,
+      pileI: 1,
+      pileAt: [BR[0] - 1.5, BR[1] - 3.0],
+      trees: loosePines.filter(t => !OWL_HIDES.some(q => q[3] === t) && !t.onShake),
+      ground: riseAt,
+      land: (x, z) => S.land(...S.at([x, z])),
+      beech: CR
+    });
     return {
       table,
       step: e => {
@@ -738,6 +752,7 @@ export default {
         theTree.step(e);
         theCabin.step(e);
         thePicnic.step(e);
+        wake.step(e);
       },
       toys: {
         woodland: wood,
@@ -750,6 +765,7 @@ export default {
         verstoppertje: cross,
         rodepaddenstoel: theShroom,
         harpist: harp,
+        boswakker: wake,
         boomhut: theTree,
         picknick: thePicnic,
         hut: theCabin,

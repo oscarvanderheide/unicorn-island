@@ -1,7 +1,40 @@
 # The forest asleep, woken area by area (plan, 2026-12-18)
 
-A plan for Oscar to decide on. Nothing is built. The sketch is `bos-harp-layout.jpg`: the whole forest from above, with
-the island as it is today faded underneath, the areas in colour, the glade's sleeping edge and a camera for each area.
+A plan for Oscar to decide on, now built (below, "Built"). The sketch is `bos-harp-layout.jpg`: the whole forest from
+above, with the island as it was faded underneath, the areas in colour, the glade's sleeping edge and a camera for each
+area.
+
+## Built (2026-12-19, overnight, while Oscar slept: "continue. im gonna sleep. so you can do the entire forest ok?")
+
+- **The areas' cameras** (`set-bos.js` shots), as in the cameras table; the cave from the east holds the stick's 'up'
+  while it stays pushed (`hold`, paper.js). The harpist sits in the fairy ring. Shipped first, on its own.
+- **The glade asleep and its waking** (`game/boswake.js`, made last in `set-bos.js` so no pine moved: `TREES 194 100` as
+  before):
+  - asleep only while the story is at its start (`dream`, `zoek`), there is no `?set=`, and `gear.forestAwake` is not set.
+    She anywhere in the forest outside the glade (the jetty, a save, a landing) wakes it quietly;
+  - the edge: a solid all along it; folded boughs between trunks closer than 2.7 steps; curled ferns along the rest; the
+    gate's two crossed boughs with three shut bells. The edge's corners are snapped to the trunks standing nearest the
+    planned ones;
+  - his broken tune now and then from the east until she has come near him (within 3.2 steps) or tapped him; then his
+    film, about 14 s: nod, three notes and a dull pluck, the dream of his whole harp and the gate lifting, the gust,
+    holding the harp out;
+  - the strings: the first game 1, 3, 4; later games three of five by `gear.cycle`. Saved in `gear.forestFound`,
+    `gear.forestStrings`, `gear.forestHeard`. A string in her hand when the game is left lies where it was found; one
+    carried off the island goes back there too;
+  - giving: her tap on him with a string (the stage's offer, `S.offer`), or walking up to him with it. He ties it on (his
+    card has 16 drawings now: pose × strings tied, people2.js), plucks its note and plays a little more of the song; after
+    the first the ring's toadstools hop on the beat, after the second the gate stretches and its bells swing muffled;
+  - the waking (W0 to W5): her sister runs in; "Vader Jacob" twice with the toadstools hopping and then singing along;
+    "slaapt gij nog" with notes drifting to the gate; the bells open and wait for her (a sparkle after 6 s, the line again
+    after 12 s); bim: the boughs lift halfway; bam: up all the way and the ferns unroll; bom: the gate folds up into the
+    trees and the camera glides up the trail behind the bluebells opening one by one to the beech, and back. A coin
+    (`bos-wakker`). All three strings tied but the game left during the waking: it plays again when she comes to him.
+- **Two story points:** "The forest asleep: the harpist" and "The forest awake: to the cave".
+- **Not built from the plan:** the corner's own camera (the corner's string shows when she walks within 1.6 steps of it,
+  inside the glade's shot); the sleeping toadstool's snore and a bough that stirs at a tap (a shut bell does nod, with a
+  muffled *tok*); the toadstools opening an eye (they hop); the flock of birds and the sun falling through at the end;
+  the sister's hug.
+- **Test:** `tests/t-paper-boswake.mjs` (real taps at 750 × 313, `SAVE=1` with reloads).
 
 **What Oscar asked.**
 

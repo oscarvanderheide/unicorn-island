@@ -191,7 +191,14 @@ function echo(answer) {
   };
 }
 
-export function woodland(S, trees, [rx, rz], ground, { hedgehog, nook, heapAt, butterfly, squirrel, orchard, leaves, heap }) {
+export function woodland(
+  S,
+  trees,
+  [rx, rz],
+  ground,
+  { hedgehog, nook, heapAt, butterfly, squirrel, orchard, leaves, heap, onSing }
+) {
+  let singHook = onSing || null;
   const { root, sfx, girl } = S,
     [ox, oz] = S.at([0, 0]);
   const cards = [],
@@ -306,6 +313,8 @@ export function woodland(S, trees, [rx, rz], ground, { hedgehog, nook, heapAt, b
     const play = () => {
       sing(i, false);
       chorus.tap(i);
+      // (the forest asleep: a string the harpist lost may lie under one of them, boswake.js)
+      if (singHook) singHook(i);
     };
     S.tap(m, play, 'zang' + i);
     let inside = false;
@@ -428,6 +437,19 @@ export function woodland(S, trees, [rx, rz], ground, { hedgehog, nook, heapAt, b
     if (hiding) leaves.shiver(heap, Math.sin(scatter * 1.3) > 0.2);
   });
   return {
+    /** what a toadstool's song tells (boswake.js): fn(i) */
+    set onSing(fn) {
+      singHook = fn;
+    },
+    /** toadstool i hops, as when it sings, and sings its note too if `note` (the harpist's music in the forest's waking) */
+    hop(i, note = false) {
+      const c = caps[i];
+      if (!c) return;
+      c.age = 0;
+      if (note) sfx.note(pitches[i]);
+    },
+    /** where toadstool i stands, in the set's measure */
+    capAt: i => (caps[i] ? [caps[i].m.position.x, caps[i].m.position.z] : null),
     state: () => ({
       door: S.at([gx, gz]),
       bird: S.at([m.position.x, m.position.z]),
