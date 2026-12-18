@@ -177,7 +177,8 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
       }
       let nx = ride.x + ride.vx * dt,
         nz = ride.z + ride.vz * dt;
-      // (the bank: it bumps softly back off it)
+      // (the bank: it bumps softly back off it; pushed on against it a moment, a finger on the land beyond, and she climbs
+      //  out there)
       if (inPond(nx, nz) > 1) {
         const q = Math.sqrt(inPond(nx, nz));
         nx = pond[0] + (nx - pond[0]) / q;
@@ -186,6 +187,9 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
         ride.vx *= -0.3;
         ride.vz *= -0.3;
       }
+      // (at the bank and pushed on outwards: it bobs to and fro against it, so it counts while it is near the edge)
+      const outward = m && (m[0] * (nx - pond[0])) / (RX * RX) + (m[1] * (nz - pond[1])) / (RZ * RZ) > 0;
+      ride.bank = outward && inPond(nx, nz) > 0.8 ? (ride.bank || 0) + dt : 0;
       ride.x = nx;
       ride.z = nz;
       if (Math.abs(ride.vx) > 0.15) girl.face = Math.sign(ride.vx);
@@ -195,14 +199,28 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
       girl.lift = 0.12 + 0.03 * Math.sin(time * 1.7);
       girl.poseName = 'sit';
       girl.view = 'front';
-      if (inp.act) {
-        // ashore on the side nearest her, out past the bank
-        const a = Math.atan2((ride.z - pond[1]) / RZ, (ride.x - pond[0]) / RX);
-        ride.mode = 'off';
-        ride.t = 0;
-        ride.from = [ride.x, ride.z];
-        ride.to = [pond[0] + Math.cos(a) * (4.9 + 0.7), pond[1] + Math.sin(a) * (1.75 + 0.7)];
-        sfx.hop();
+      if (inp.act || ride.bank > 0.5) {
+        // ashore on the side nearest her, out past the pond's bank (its wall: 4.9 by 1.75 either way of its middle), on
+        // open ground
+        const dx = (ride.x - pond[0]) / 4.9,
+          dz = (ride.z - pond[1]) / 1.75,
+          cands = [
+            Math.abs(dz) >= Math.abs(dx)
+              ? [ride.x, pond[1] + Math.sign(dz || 1) * 2.35]
+              : [pond[0] + Math.sign(dx) * 5.5, ride.z],
+            [ride.x, pond[1] + Math.sign(dz || 1) * 2.35],
+            [ride.x, pond[1] - Math.sign(dz || 1) * 2.35],
+            [pond[0] + 5.5, pond[1]],
+            [pond[0] - 5.5, pond[1]]
+          ],
+          to = cands.find(([x, z]) => S.free(ox + x, oz + z, 0));
+        if (to) {
+          ride.mode = 'off';
+          ride.t = 0;
+          ride.from = [ride.x, ride.z];
+          ride.to = to;
+          sfx.hop();
+        }
       }
     }
   };

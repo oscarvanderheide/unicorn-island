@@ -11,7 +11,7 @@
 //                      a sprinkle heap, the alpacas. The flamingos' pond at the bend before it
 //   the cake garden    north, through the candy-floss woods: the cake, the gummy bear in his lemonade by the door at its
 //                      foot, the rainbow tree, the rabbit behind. The bear needs a sweet from each quarter before he can
-//                      blow the bubble that takes her up inside the cake (cake-lift.js); the slide brings her back to the square
+//                      blow the bubble that takes her up inside the cake (cake-lift.js); the slide brings her down onto the garden
 import { biscuitGate, cove } from './biscuit-gate.js';
 import {
   THREE,
@@ -860,7 +860,11 @@ export default {
     };
     const grass = meadow(S, 0, () => null, 662, 0, undefined, bunch);
     flora.build();
-    folk.aapje = monkey(S, MONKEY[0], MONKEY[1] + 0.1, H1 + 2.62, H1);
+    // (it comes down only to her up on the terrace, and cartwheels only over the terrace's open ground)
+    folk.aapje = monkey(S, MONKEY[0], MONKEY[1] + 0.1, H1 + 2.62, H1, (wx, wz) => {
+      const [ox, oz] = S.at([0, 0]);
+      return inPoly(TERR, wx - ox, wz - oz) && Math.abs((S.heightAt(wx, wz) ?? -9) - H1) < 0.05 && S.free(wx, wz, H1);
+    });
     const mamaFilm = mamaFlies(S, () => true, hill);
 
     // three levels: the land, the terrace, the garden. A tap on another level than hers takes her there by the stairs, the

@@ -89,12 +89,31 @@ export default async function (t) {
   console.log('  floated', r0, '->', r1);
   ok(Math.hypot(r1[0] - r0[0], r1[1] - r0[1]) > 0.8, 'a finger on the water steers it');
   await t.shot('tmp-shots/bay-float2.png');
-  const hp = await t.ev(`__p.screenOf('girl')`) || await t.ev(`(() => { const g = __p.info().girl; return __p.screenOf(g[0], 0.5, g[1]); })()`);
+  const hp = await t.ev(`(() => { const g = __p.info().girl; return __p.screenOf(g[0], 0.5, g[1]); })()`);
   await t.click(hp[0], hp[1]);
   ok(await waitFor(`!__p.toy('koek').ride && !__p.info().playing`, 8), 'a click on her: she hops ashore');
-  const g = (await t.ev('__p.info()')).girl;
-  console.log('  ashore at', +(g[0] - B[0]).toFixed(2), +(g[1] - B[1]).toFixed(2), 'height', await t.ev(`__p.dbg.heightAt(${g[0]}, ${g[1]})`));
-  await t.sleep(1500);
-  await t.shot('tmp-shots/bay-ashore.png');
+  const ashore = async what => {
+    const g = (await t.ev('__p.info()')).girl, x = g[0] - B[0], z = g[1] - B[1];
+    const out = Math.abs(x - 0.35) > 4.9 || Math.abs(z - 14.55) > 1.75;
+    console.log('  ashore at', +x.toFixed(2), +z.toFixed(2), 'outside the pond', out);
+    ok(out && (await t.ev(`__p.dbg.free(${g[0]}, ${g[1]}, 0)`)), what);
+  };
+  await ashore('she lands on open ground outside the pond');
+  // and out at each corner, by a finger on the land beyond it
+  for (const [cx, cz] of [[4.6, 12.2], [-4.0, 12.2], [4.6, 16.9], [-5.8, 15.4]]) {
+    await t.sleep(1200);
+    const ring2 = (await koek()).ring;
+    const rq = await t.ev(`__p.screenOf(${B[0] + ring2[0]}, 0.15, ${B[1] + ring2[1]})`);
+    await t.click(rq[0], rq[1]);
+    if (!(await waitFor(`__p.toy('koek').ride === 'float'`, 14))) { ok(false, 'in again for the corner ' + cx + ',' + cz); continue; }
+    const lp = await t.ev(`__p.screenOf(${B[0] + cx}, 0, ${B[1] + cz})`);
+    await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: lp[0], y: lp[1], button: 'left', clickCount: 1 });
+    await t.sleep(300);
+    await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: lp[0], y: lp[1], button: 'left', clickCount: 1 });
+    const off = await waitFor(`!__p.toy('koek').ride && !__p.info().playing`, 14);
+    ok(off, 'a tap on the land past the corner ' + cx + ',' + cz + ': she paddles there and climbs out');
+    if (off) await ashore('  and stands on open ground');
+    await t.shot(`tmp-shots/bay-out-${cx}-${cz}.png`);
+  }
   console.log(fails ? `${fails} failed` : 'all good');
 }

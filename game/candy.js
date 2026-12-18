@@ -95,7 +95,7 @@ export function wanderer(S, spec, spots, name, say) {
 }
 
 /** the monkey on top of something `y` high */
-export function monkey(S, x, z, y, ground = 0) {
+export function monkey(S, x, z, y, ground = 0, open = () => true) {
   // (Oscar, 2026-12-18: "the monkey doesnt really seem to do anything"; it only struck a pose up on its lollipop. Now a tap
   // and it slides down the stick, cartwheels over the terrace to her, claps, cartwheels back and climbs up again; and up
   // there, when she is near, it waves at her by itself now and then)
@@ -118,14 +118,25 @@ export function monkey(S, x, z, y, ground = 0) {
   f.onTap = () => {
     if (mode) return;
     tricks++;
-    mode = 'down';
     t = 0;
-    sfx.whoosh();
-    // (over to her, a step short of her, and no further than the terrace's middle)
+    // (over to her, a step short of her and at most some 3 m, only over open ground of its own level: she below or
+    //  away from it, it waves from up there instead)
     const dx = girl.x - wx,
       dz = girl.z - wz,
-      d = Math.hypot(dx, dz) || 1,
-      go = Math.max(0.6, Math.min(d - 0.9, 3.2));
+      d = Math.hypot(dx, dz) || 1;
+    let go = 0;
+    if (open(girl.x, girl.z))
+      for (let k = 0.3; k <= Math.min(d - 0.9, 3.2); k += 0.15) {
+        if (!open(wx + (dx / d) * k, wz + (dz / d) * k)) break;
+        go = k;
+      }
+    if (go < 0.6) {
+      mode = 'wave';
+      sfx.squawk();
+      return;
+    }
+    mode = 'down';
+    sfx.whoosh();
     to = [wx + (dx / d) * go, wz + (dz / d) * go];
   };
   f.act = tick =>
