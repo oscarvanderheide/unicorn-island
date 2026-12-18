@@ -1,0 +1,278 @@
+// Cut paper scenery for the two sides of the biscuit doors.
+import { standCard } from './cardfield.js';
+
+const milk = '#fff4d6',
+  chocolate = '#663949',
+  jam = '#da4967',
+  honey = '#ffba48',
+  mint = '#53b7a3';
+const candy = [jam, honey, mint, '#9672bc', '#ff976b'];
+function print(w, h, size, draw) {
+  return standCard(
+    {
+      w,
+      h,
+      draw(g) {
+        const fill = c => {
+          g.fillStyle = c;
+          g.fill();
+        };
+        const dot = (x, y, r, c, ry = r) => {
+          g.beginPath();
+          g.ellipse(x, y, r, ry, 0, 0, 7);
+          fill(c);
+        };
+        const box = (x, y, a, b, r, c) => {
+          g.beginPath();
+          g.roundRect(x, y, a, b, r);
+          fill(c);
+        };
+        const path = (d, c, width) => {
+          const p = new Path2D(d);
+          if (width) {
+            g.strokeStyle = c;
+            g.lineWidth = width;
+            g.lineCap = 'round';
+            g.lineJoin = 'round';
+            g.stroke(p);
+          } else {
+            g.fillStyle = c;
+            g.fill(p);
+          }
+        };
+        const gem = (x, y, r, c) => {
+          dot(x, y + 2, r, chocolate);
+          dot(x, y, r, c);
+          dot(x - r * 0.28, y - r * 0.35, r * 0.25, milk, r * 0.16);
+        };
+        const heart = (x, y, s, c) => {
+          g.save();
+          g.translate(x, y);
+          g.scale(s, s);
+          path('M0 17 Q-26 -1 -14 -11 Q-7 -16 0 -7 Q7 -16 14 -11 Q26 -1 0 17', c);
+          g.restore();
+        };
+        draw({ g, dot, box, path, heart, gem });
+      }
+    },
+    size,
+    1.3
+  );
+}
+
+export function cub(col, sad = false, size = 1.48) {
+  return print(160, 172, size, ({ dot, path, heart }) => {
+    const shade = '#b24d54';
+    for (const x of [36, 124]) {
+      dot(x, 35, 25, col);
+      dot(x, 35, 15, shade);
+      dot(x, 33, 12, '#ffb49a');
+    }
+    dot(80, 113, 46, col, 47);
+    dot(80, 122, 30, '#ffe0ae', 33);
+    for (const x of [44, 116]) {
+      dot(x, 146, 23, col, 19);
+      dot(x, 147, 14, shade, 12);
+      dot(x, 148, 12, '#ffbc99', 10);
+    }
+    dot(80, 70, 62, col, 51);
+    dot(80, 87, 28, '#fff0cc', 21);
+    for (const x of [48, 112]) {
+      dot(x - 4, 83, 11, '#ff938a', 6);
+      dot(x, 67, 6, chocolate, 8);
+      dot(x - 2, 64, 2, 'white');
+      if (sad) {
+        const d = x === 48 ? 1 : -1;
+        path('M' + (x - d * 7) + ' 54 l' + d * 14 + ' -6', chocolate, 4);
+        dot(x, 79, 4, '#a4efff', 8);
+      }
+      dot(x < 80 ? 30 : 130, 116, 17, col, 20);
+    }
+    dot(80, 80, 9, chocolate, 6);
+    dot(78, 78, 3, 'white', 1.5);
+    path(sad ? 'M71 97 Q80 87 89 97' : 'M66 90 Q80 106 94 90', chocolate, 3);
+    path('M40 43 Q48 34 62 32', '#ffffff99', 6);
+    path('M55 114 L80 122 105 114 105 136 80 128 55 136Z', mint);
+    heart(80, 124, 0.52, jam);
+  });
+}
+export function biscuit() {
+  // Printed once, then mirrored about the seam.
+  return print(300, 420, 6.6, ({ dot, box, path, gem, heart }) => {
+    box(0, 0, 300, 420, 3, '#78404a');
+    box(4, 4, 284, 428, 32, '#be6a42');
+    box(8, 10, 269, 418, 34, '#f1a154');
+    box(19, 19, 247, 406, 30, '#ffcf80');
+    for (let i = 0; i < 10; i++)
+      for (let j = 0; j < 15; j++) {
+        let x = 25 + i * 25 + (j % 2) * 12,
+          y = 29 + j * 27;
+        dot(x, y, 3, '#dc8948');
+        dot(x, y + 2, 2, '#ffedab');
+      }
+    path('M18 425 V326 Q18 218 144 218 H286 V425', '#ae543d');
+    path('M33 425 V326 Q33 234 144 234 H286 V425', '#d17a42');
+    path('M50 425 V326 Q50 251 144 251 H273 V425', '#e89549');
+    path('M20 420 V326 Q20 221 144 221 H277 V420', milk, 10);
+    path('M60 420 V326 Q60 262 144 262 H249 V420', '#ffcf81', 5);
+    for (let i = 0; i < 6; i++) gem(89 + i * 30, 238, 7, candy[i % 5]);
+    for (let i = 0; i < 4; i++) gem(35, 316 + i * 30, 7, candy[(i + 2) % 5]);
+    for (let i = 0; i < 5; i++) {
+      path('M' + (69 + i * 37) + ' 420 v-123', '#cb743c', 3);
+      dot(88 + i * 37, 311, 4, '#b56036');
+    }
+    gem(247, 352, 18, chocolate);
+    heart(247, 351, 0.84, '#ffdd72');
+  });
+}
+
+export function hedge(size, pink) {
+  const a = pink ? ['#a14b68', '#e87795', '#ffabc1', '#ffd2cd'] : ['#356565', '#47977b', '#81c291', '#bfdf95'];
+  return print(280, 160, size, ({ dot, path }) => {
+    for (let i = 0; i < 8; i++) {
+      const x = 35 + i * 30,
+        y = 108 + 18 * Math.sin(i * 1.8);
+      dot(x, y, 30, a[0], 60);
+      dot(x, y - 14, 28, a[1], 50);
+      dot(x, y - 43, 22, a[2], 24);
+      dot(x - 6, y - 54, 9, a[3], 6);
+    }
+    for (let i = 0; i < 18; i++) {
+      let x = 25 + i * 13,
+        y = 99 + 27 * Math.sin(i * 2.7);
+      path('M' + x + ' ' + y + ' l6 -6', a[2], 4);
+      if (i % 3 === 0) {
+        dot(x, y, 7, milk);
+        dot(x, y, 3, honey);
+      }
+    }
+  });
+}
+export function tree(size, tint) {
+  return print(240, 360, size, ({ dot, path, box }) => {
+    box(105, 96, 30, 270, 14, chocolate);
+    box(108, 96, 19, 270, 9, '#ffefd4');
+    for (let i = 0; i < 8; i++) path('M109 ' + (215 + i * 19) + ' l17 -11', jam, 9);
+    for (let i = 0; i < 9; i++) {
+      const x = 119 + 68 * Math.cos(i * 0.79),
+        y = 125 + 71 * Math.sin(i * 0.79);
+      dot(x, y, 45, '#9b526b', 50);
+      dot(x, y - 12, 44, tint, 47);
+    }
+    dot(119, 119, 79, tint);
+    path('M35 105 Q30 71 65 70 Q71 33 104 42 Q113 23 140 32', '#fff4dcaa', 12);
+    for (let i = 0; i < 23; i++) {
+      const x = 120 + Math.sin(7 * i) * Math.sqrt(i) * 18,
+        y = 118 + Math.cos(7 * i) * Math.sqrt(i) * 17;
+      path('M' + x + ' ' + y + ' l' + (i % 2 ? 7 : -7) + ' 7', i % 3 ? milk : candy[i % 5], 5);
+    }
+  });
+}
+
+export function cottage(size, roof, wall) {
+  return print(340, 345, size, ({ box, dot, path, gem, heart }) => {
+    box(236, 44, 41, 98, 6, chocolate);
+    box(229, 40, 55, 18, 8, milk);
+    box(32, 145, 276, 204, 14, '#984c42');
+    box(40, 146, 257, 192, 12, wall);
+    for (let i = 0; i < 7; i++) box(41, 174 + i * 24, 256, 3, 1, '#ae57464d');
+    path('M16 156 L169 18 324 156Z', wall);
+    path('M18 169 L169 30 322 169', chocolate, 31);
+    path('M18 154 L169 18 322 154', roof, 31);
+    path('M18 144 L169 14 322 144', milk, 17);
+    for (let i = 0; i < 9; i++) dot(25 + i * 36, 146 - Math.min(i, 8 - i) * 31, 10, milk, 15 + (i % 3) * 5);
+    for (let i = 0; i < 12; i++) gem(37 + i * 24, 171, 8, candy[i % 5]);
+    dot(169, 110, 35, chocolate);
+    dot(169, 110, 30, milk);
+    dot(169, 110, 23, roof);
+    heart(169, 109, 1, honey);
+    for (let x of [83, 256]) {
+      box(x - 32, 204, 64, 78, 27, milk);
+      box(x - 26, 209, 52, 68, 22, chocolate);
+      box(x - 21, 215, 42, 57, 18, '#ffdc72');
+      box(x - 18, 221, 36, 45, 17, '#fff5b0');
+      box(x - 3, 212, 6, 62, 3, chocolate);
+      box(x - 23, 239, 46, 6, 3, chocolate);
+      box(x - 39, 275, 78, 12, 6, milk);
+      for (let i = 0; i < 5; i++) dot(x - 26 + i * 13, 275 - (i % 2) * 4, 7, i % 2 ? jam : mint);
+    }
+    box(125, 212, 90, 160, 43, milk);
+    box(132, 219, 76, 151, 38, chocolate);
+    box(141, 228, 58, 140, 28, '#583445');
+    heart(170, 253, 0.76, roof);
+    for (let i = 0; i < 8; i++) box(39 + i * 33, 184, 33, 24, 12, i % 2 ? milk : roof);
+  });
+}
+
+export function mill() {
+  return print(300, 300, 2.38, ({ g, dot, box, gem }) => {
+    dot(150, 150, 143, chocolate);
+    dot(150, 150, 129, '#d7894e');
+    dot(150, 150, 116, '#7c3d3d');
+    g.translate(150, 150);
+    for (let i = 0; i < 12; i++) {
+      g.rotate(Math.PI / 6);
+      box(-8, 0, 16, 139, 6, '#f8bc6e');
+      box(-23, 119, 46, 21, 5, '#ffdb90');
+    }
+    gem(0, 0, 35, jam);
+    gem(0, 0, 16, honey);
+  });
+}
+export function garland() {
+  return print(660, 114, 1.38, ({ path, dot }) => {
+    path('M6 9 Q330 127 654 9', chocolate, 4);
+    for (let i = 0; i < 17; i++) {
+      const t = (i + 1) / 18,
+        x = 6 + 648 * t,
+        y = 9 + 236 * t * (1 - t);
+      path('M' + (x - 15) + ' ' + (y - 3) + ' l30 0 -15 39Z', candy[i % 5]);
+      dot(x, y + 8, 4, milk);
+    }
+  });
+}
+export function love() {
+  return print(80, 80, 0.53, ({ heart }) => heart(40, 36, 1.85, jam));
+}
+
+// A distant valley in three layers of lighter paper.
+export function valley() {
+  return print(1080, 450, 10.5, ({ g, box, dot, path }) => {
+    const sky = g.createLinearGradient(0, 130, 0, 440);
+    sky.addColorStop(0, '#88cedf');
+    sky.addColorStop(0.55, '#ffefd2');
+    sky.addColorStop(1, '#ffd3b0');
+    box(0, 0, 1080, 450, 0, sky);
+    for (const x of [210, 405, 684, 890]) {
+      const y = 243 + Math.sin(x) * 32;
+      for (let i = 0; i < 5; i++) dot(x + i * 18, y, 23, milk, 12 + 18 * Math.sin(i * 0.8));
+    }
+    for (let i = 0; i < 15; i++) {
+      const x = i * 79,
+        y = 344 + 45 * Math.sin(i * 1.35);
+      box(x - 48, y - 70, 106, 300, 53, i % 2 ? '#d6a8c9' : '#c6afdb');
+      path(
+        'M' + (x - 40) + ' ' + (y - 35) + ' q44 -62 89 0 l-6 15 q-9 13 -19 0 q-6 29 -21 5 q-11 20 -24 0 q-14 8 -19 -20',
+        milk
+      );
+    }
+    for (let i = 0; i < 12; i++) dot(i * 104, 444 + Math.sin(i * 2) * 16, 102, i % 2 ? '#8fcec1' : '#a7d6a6', 82);
+  });
+}
+
+export function missing(coats) {
+  return print(300, 170, 1.31, ({ dot }) => {
+    dot(149, 66, 139, '#fffaf3', 54);
+    for (let i = 0; i < 5; i++) dot(57 + i * 46, 64, 47, '#fffaf3', 55);
+    dot(140, 132, 11, '#fffaf3');
+    dot(126, 154, 6, '#fffaf3');
+    coats.forEach((c, i) => {
+      const x = 67 + 83 * i;
+      for (const s of [-1, 1]) dot(x + s * 24, 42, 12, c);
+      dot(x, 65, 33, c, 30);
+      dot(x, 77, 14, milk, 11);
+      for (const s of [-1, 1]) dot(x + s * 13, 61, 4, chocolate);
+      dot(x, 72, 5, chocolate, 4);
+    });
+  });
+}

@@ -1,4 +1,5 @@
 // Candy Island. The rainbow shore and lemonade grotto are linked by a wafer tunnel.
+import { biscuitGate, cove } from './biscuit-gate.js';
 import { bubbleBay } from './bubble-bay.js';
 import {
   THREE,
@@ -206,7 +207,7 @@ export default {
       treads.push([H_GRASS, [N.at(N.tIn - 0.4, -w), N.at(N.tIn, -w), N.at(N.tIn, w), N.at(N.tIn - 0.4, w)]]);
     }
 
-    S.sea({ land: [SAND], x0: -60, x1: 50, z0: -38, z1: 40, deep: [230, 180, 0, 0], fine: 1.8 });
+    S.sea({ land: [SAND, cove], x0: -60, x1: 50, z0: -38, z1: 40, deep: [230, 180, 0, 0], fine: 1.8 });
     // under the sea until she has rowed through all seven rings (voyage.js); then it rises (Oscar: "it would be awesome if we
     // could have candy island raise from out of the sea once we travelled with the boat through the seven rings")
     const SUNK = -5.2;
@@ -300,7 +301,8 @@ export default {
         { pompom: POMPOM, floss: FLOSS, lolly: LOLLY, cane: CANE, cloud: CLOUD, gumdrop: GUMDROP_CARD },
         bunch
       );
-    S.shared.rainbow = bow; // (the voyage throws her onto its top: voyage.js, boat.js)
+    const biscuits = biscuitGate(S);
+    S.shared.rainbow = biscuits.entry; // (the voyage throws her onto its top: voyage.js, boat.js)
     // the rainbow tree, by the round place in the island's open middle: a rainbow fruit to give away (wonders.js; she no longer
     // grows from it). East of the place, off the line from the camera to her at the rainbow
     const fruitTree = rainbowTree(S, -8.12, H1, 5.62);
@@ -688,6 +690,7 @@ export default {
       middle: [0.62, -1.25],
       drums: [DRUMS[0] - 1.6, DRUMS[1] + 1.4],
       tree: [-6.0, 7.0],
+      biscuit: [-6, 30],
       bow: [BOW[0] - 0.14, BOW[1] + 1.96],
       paint: [PAL[0] - 5.7, PAL[1] + 0.1],
       pond: [PONDC[0] - 1.96, PONDC[1] + 1.4],
@@ -791,6 +794,7 @@ export default {
         if (!risen && rising < 0) return;
         gummy.step(e);
         bay.step(e);
+        biscuits.step(e);
         // Only reveal the whole cake once she has pulled herself onto its lawn.
         if (
           !S.playing() &&
@@ -838,6 +842,7 @@ export default {
       },
       toys: {
         bellen: bay,
+        koek: biscuits,
         macaronberg: hill,
         mamavlucht: mamaFilm,
         gombeer: gummy,
@@ -848,7 +853,7 @@ export default {
         trommels: drumKit,
         papegaairiem: thief,
         boom: fruitTree,
-        regenboog: bow,
+        regenboog: biscuits.entry,
         verf: pots,
         paddenstoel: shrooms[2],
         bos: bunch,
@@ -857,6 +862,7 @@ export default {
         ...Object.fromEntries(Object.entries(games).map(([k, h]) => ['huisje-' + k, h]))
       },
       shots: [
+        ...biscuits.shots,
         // the cake: on its top a closer look out over the island. On the stair the camera goes round with her, close and from the
         // side (macarons.js; Oscar, 2026-12-01: "the zooming out with the camera feels wrong. we should instead zoom in")
         {

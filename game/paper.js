@@ -2834,7 +2834,7 @@ scene.add(gust.g);
 }
 function stepWind(dt, stepped) {
   stepFloaters(dt);
-  if (!set.seaAsk) {
+  if (!set.seaAsk || shot.mist) {
     gust.g.visible = false;
     gust.t = -1;
     return;
@@ -3911,6 +3911,9 @@ function goHome() {
     gear.metWitch = false;
     delete gear.parrotOar;
     delete gear.rainbowWake;
+    delete gear.cubsHome;
+    delete gear.metCub;
+    delete gear.biscuitOpen;
     delete gear.wingTry;
     delete gear.sawMama;
     delete gear.babyFell;
@@ -6652,7 +6655,14 @@ if (!STORY && ASK.has('bay')) {
       [girl.x, girl.lift, girl.z] = bow.top;
       [uni.x, uni.z] = bow.foot;
       bow.land();
+      camCut = true;
     }
+  } else if (set.name === 'strand' && part === 'eruption') {
+    gear.wings = false;
+    uni.become(uniSpec());
+    const [x, z] = sets.find(q => q.name === 'strand').toys.voyage.state().over;
+    shared.boat.previewBlast(x, z);
+    camCut = true;
   } else if (set.name === 'strand' && part === 'voyage') {
     gear.wings = false;
     uni.become(uniSpec());
@@ -7551,6 +7561,11 @@ function frame(now) {
       const far = Math.max(0, camDist - 45);
       scene.fog.near = 30 + far * 1.6;
       scene.fog.far = 95 + far * 3;
+      // The airborne view over the biscuit cove ends in sea mist.
+      if (want.mist) {
+        scene.fog.near = camDist + 5;
+        scene.fog.far = camDist + 14;
+      }
       // (a film that looks down on the whole world from high up asks for clear air: the rocket's climb, set-raket.js)
       if (playing && playing.clearAir) {
         scene.fog.near = 260;

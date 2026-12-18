@@ -448,7 +448,7 @@ export default {
     ]);
     S.shared.boat = theBoat; // (the candy island's parrot takes one of its oars: parrotoar.js)
     const homeOar = oarCarry(S, theBoat); // up from the dive with the oar: held up high, carried on her shoulder to the boat, laid in (oarcarry.js)
-    const theVoyage = voyage(S, theBoat, { x: ORIGIN.regenboog[0] - 13.5, z: ORIGIN.regenboog[1] + 0.6 }); // (over the sunk island, west of its rainbow: where it rises under the boat, at the end of the band after the last ring)   // what she meets on the way (voyage.js)
+    const theVoyage = voyage(S, theBoat, { x: ORIGIN.regenboog[0] - 16.8, z: ORIGIN.regenboog[1] + 33 }); // (over the sunk island, west of its rainbow: where it rises under the boat, at the end of the band after the last ring)   // what she meets on the way (voyage.js)
     const ko = captain(S, 4.4, H_SAND, -5.3); // Captain Ko on his ship, stuck in the sand north of the lighthouse path (captain.js)
     // the ring of bubbles out in the bathing bay: down there lie the boat's oars. With the snorkel she swims
     // onto it and dives (set-duik.js, seen from the side); without it she thinks of the snorkel

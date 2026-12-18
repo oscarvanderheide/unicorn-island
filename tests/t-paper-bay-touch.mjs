@@ -1,9 +1,11 @@
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
-  await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/game/?set=regenboog&bay=landing&watch');
+  await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/game/?set=regenboog&watch');
   for (let i = 0; i < 60 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
   await t.sleep(4300);
   const [x, z] = await t.ev("__p.places('regenboog').bow");
+  await t.ev("__p.placeAt(...__p.places('regenboog').bow)");
+  await t.sleep(2000);
   for (const [name, X, Y, Z, ms] of [
     ['rabbit', -5.8, 1.52, 13.08, 2060],
     ['door', -3.68, 1.04, 12.42, 3100],

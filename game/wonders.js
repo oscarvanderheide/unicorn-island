@@ -41,7 +41,7 @@ const mesh = (geo, col, o) => {
 };
 export const BANDS = ['#e98f8f', '#f2b56b', '#f2d86b', '#9ed9a0', '#8fc3e0', '#bba6ea'];
 
-export function rainbow(S, x, y, z, R = 4.4) {
+export function rainbow(S, x, y, z, R = 4.4, climbable = true) {
   const { girl, sfx } = S,
     g = new THREE.Group();
   g.position.set(x, y, z);
@@ -171,22 +171,23 @@ export function rainbow(S, x, y, z, R = 4.4) {
       }
     }
   };
-  S.tap(g, () => {
-    if (S.playing()) return;
-    S.walkThen(
-      wx - RR * Math.cos(S0) - 1.0,
-      wz + 0.66,
-      () => {
-        if (S.playing()) return;
-        mode = 'climb';
-        hop = 0;
-        t = 0;
-        S.play(toy);
-        sfx.hop();
-      },
-      1.2
-    );
-  });
+  if (climbable)
+    S.tap(g, () => {
+      if (S.playing()) return;
+      S.walkThen(
+        wx - RR * Math.cos(S0) - 1.0,
+        wz + 0.66,
+        () => {
+          if (S.playing()) return;
+          mode = 'climb';
+          hop = 0;
+          t = 0;
+          S.play(toy);
+          sfx.hop();
+        },
+        1.2
+      );
+    });
   /** she comes down out of the sky onto the top of the arch (the boat thrown up by the rising island, voyage.js): and slides down */
   const land = () => {
     mode = 'ride';

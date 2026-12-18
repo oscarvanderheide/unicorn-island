@@ -597,17 +597,18 @@ export function ferry(S, ends0) {
           // beyond the right edge until she explores the upper garden.
           span: 18,
           tall: 13,
-          yaw: 0.62,
+          yaw: 0.57 * (1 - k),
+          mist: true,
           rise: 0.17,
           riseTall: 0.3,
-          ly: gy + (k < 0.5 ? 1.2 : 0.2),
+          ly: gy + 3.25 * Math.cos(Math.PI * k) + 0.65,
           dof: 0.65,
           range: 4,
           fx: 1,
           fz: 1,
           lag: 1
         };
-        toy.rate = 4; // (a little ahead of her on the way up: she goes up fast)
+        toy.rate = 6; // (a little ahead of her on the way up: she goes up fast)
         if (Math.floor(T * 6) !== Math.floor((T - dt) * 6))
           S.confetti(girl.x, gy + 0.3, girl.z, ['#fbf7ee', '#e98f8f', '#f2d86b', '#8fc3e0'], 2, S.starGeo, 0.8);
         {
@@ -775,6 +776,23 @@ export function ferry(S, ends0) {
     },
     lane: o => {
       lane = o;
+    },
+    previewBlast(x, z) {
+      mode = 'sail';
+      boat.x = x;
+      boat.z = z;
+      place(x, z, boat.a, 0);
+      seat();
+      toy.look = [x, z];
+      S.play(toy);
+      this.blast({
+        wait: 1.75,
+        to: S.shared.rainbow.top,
+        uniTo: S.shared.rainbow.foot,
+        uniY: 0,
+        onUp: () => S.shared.island.rise(true),
+        onLand: () => S.shared.rainbow.land()
+      });
     },
     blast: o => {
       if (mode !== 'sail') return false;

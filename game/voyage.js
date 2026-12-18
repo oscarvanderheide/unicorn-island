@@ -86,7 +86,7 @@ export function voyage(S, ferry, over = null) {
     st = ferry.state(),
     [A, B] = st.moors.map(([x, z]) => ({ x, z }));
   const dx = B.x - A.x,
-    dz = B.z - A.z,
+    dz = (over?.z ?? B.z) - A.z,
     L = Math.hypot(dx, dz),
     ux = dx / L,
     uz = dz / L,
@@ -144,7 +144,7 @@ export function voyage(S, ferry, over = null) {
   // and the island still under the sea: the band (Oscar: "when we go through that last one we can only move east in a band
   // and the sea starts rumbling and at some point further east the island rises"). It rises under the boat, as before
   // (Oscar: "it doesnt rise next to us but underneath us. and we get sort of blasted upwards and then we land on the rainbow")
-  const last = rings[6];
+
   const canBlast = () =>
     !!over && !!S.shared.island && !S.shared.island.risen() && !!S.uni && !S.uni.away && !!S.shared.rainbow;
   const sunk = () => !!over && !!S.shared.island && !S.shared.island.risen();
@@ -333,7 +333,7 @@ export function voyage(S, ferry, over = null) {
           for (const m of r.parts) m.material = gold;
           sfx.note(523 * Math.pow(2, ((passed - 1) / 7) * 1.2));
           S.confetti(r.p.x, WATER_Y + 1.1, r.p.z, ['#f2c65c', '#fbf5ea', '#e8505b'], 14, S.starGeo, 2.4);
-          if (passed === rings.length && r === last && canBlast()) {
+          if (passed === rings.length && canBlast()) {
             // into the band: from a little before the ring, on to the place over the island
             const ex = over.x - r.p.x,
               ez = over.z - r.p.z,
@@ -355,7 +355,7 @@ export function voyage(S, ferry, over = null) {
             bands++;
             ferry.lane(band);
             sfx.rumble(0.5);
-          } else if (passed === rings.length) riseFar(bt); // (all seven, but not this way: it rises while the camera watches from far back)
+          } else if (passed === rings.length) riseFar(bt); // fallback without the unicorn
           if (passed === rings.length) {
             allRings++;
             sfx.chime();
