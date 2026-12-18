@@ -1016,7 +1016,7 @@ export default {
         sq: [-5.4, 19.6], // the square's north side
         eb: [2.6, 20.2], // the east bend
         em: [8.2, 15.2],
-        sw: [11.6, 8.8], // the sweets quarter's south side
+        sw: [11.4, 12.2], // the sweets quarter's south side, past the end of its fence along the woods
         wd: [-4.6, 10.2], // the middle of the woods
         gf: GFOOT, // the garden stair's foot
         gt: GTOP // its top

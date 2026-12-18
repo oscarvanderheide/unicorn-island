@@ -5580,10 +5580,12 @@ canvas.addEventListener('pointerdown', e => {
     near.fn();
     return;
   }
-  if (hit) target = goTo(hit.point.x, hit.point.z);
-  else {
-    const p = groundPoint(e.clientX, e.clientY);
-    if (p) target = goTo(p.x, p.z);
+  {
+    const p = hit ? hit.point : groundPoint(e.clientX, e.clientY);
+    // (a set with levels, the candy town: a tap on another level goes there by its stairs, as a tap on a thing there does;
+    // straight on she walked into the cliff below it)
+    if (p && !sets.some(q => q.levelWay && q.levelWay(p.x, p.z, () => (target = goTo(p.x, p.z)))))
+      target = goTo(p.x, p.z);
   }
   hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
 });
