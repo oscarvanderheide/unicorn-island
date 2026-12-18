@@ -18,9 +18,11 @@ area.
   - his broken tune now and then from the east until she has come near him (within 3.2 steps) or tapped him; then his
     film, about 14 s: nod, three notes and a dull pluck, the dream of his whole harp and the gate lifting, the gust,
     holding the harp out;
-  - the strings: the first game 1, 3, 4; later games three of five by `gear.cycle`. Saved in `gear.forestFound`,
-    `gear.forestStrings`, `gear.forestHeard`. A string in her hand when the game is left lies where it was found; one
-    carried off the island goes back there too;
+  - the strings: the first game on a phone 1, 3, 4; each later new game the next three of five (how often the forest
+    has woken in this browser, `localStorage` `eh-paper-bos-wakker`; the pick is kept in the save as `gear.forestPick`).
+    Saved in `gear.forestFound`, `gear.forestStrings`, `gear.forestHeard`. A string in her hand when the game is left
+    lies where it was found; one carried off the island goes back there too. A found string lying about glints like a
+    hidden one (the west pile may well be kicked before she has heard him);
   - giving: her tap on him with a string (the stage's offer, `S.offer`), or walking up to him with it. He ties it on (his
     card has 16 drawings now: pose × strings tied, people2.js), plucks its note and plays a little more of the song; after
     the first the ring's toadstools hop on the beat, after the second the gate stretches and its bells swing muffled;
@@ -34,7 +36,13 @@ area.
   inside the glade's shot); the sleeping toadstool's snore and a bough that stirs at a tap (a shut bell does nod, with a
   muffled *tok*); the toadstools opening an eye (they hop); the flock of birds and the sun falling through at the end;
   the sister's hug.
-- **Test:** `tests/t-paper-boswake.mjs` (real taps at 750 × 313, `SAVE=1` with reloads).
+- **The bells** take taps on themselves or anywhere on the gate (one big target, gone once the gate has folded).
+- **An old `zoek` save** (a game made before this, between the dream and the egg) meets the closed glade when she next
+  walks over the bridge. One that has her in the forest past the glade wakes it quietly.
+- **Test:** `tests/t-paper-boswake.mjs` (real taps at 750 × 313; `SAVE=1` with reloads; `STEP=edge`: from the glade
+  asleep she reaches none of crossing, witch, grot, oak, picnic, hert, orchard, awake all). Checked besides, by hand:
+  a walk from "Morning: looking for the egg" over the bridge finds it asleep, also after a reload; a later game's
+  pine and fern give their strings.
 
 **What Oscar asked.**
 
@@ -542,7 +550,10 @@ planned.
 
 ## Not checked
 
-- **No bough, fern clump, bell, bluebell or string exists yet.** Whether the edge reads as a closed way is untested. A first card at 750 × 313 is needed before the rest is drawn.
+- **Built since; still not checked (2026-12-19):** whether the girls read the boughs as a closed way (in the pictures
+  they look like a low hedge of hanging leaves); the sounds by ear; swimming round an end of the edge (it would wake
+  the forest quietly, not get her stuck); a swap of sisters while she carries a string (read in the code only: the
+  swap redraws the same figure, so what she holds stays in her hands); the draw cost on the phone.
 - **The shots were seen from one spot each, not walked through.** The computed numbers behind them:
   - The trunks were taken as cards about 2.6 to 3.8 tall and about 40% as wide, all of a trunk's card counted as
     covering. The real pines differ in size and are cut, so the "hidden" shares are rough.

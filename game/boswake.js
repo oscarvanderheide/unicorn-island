@@ -984,6 +984,9 @@ export function forestWake(S, o) {
     // a wall that has lifted: she may pass
     if (!asleep && wall[0].r) show(false);
     if (waking && waking.phase === 4 && wall[0].r) for (const s of wall) s.move(s.x, s.z, 0);
+    // (a crowd with nothing left standing is not drawn at all: the phone's draws, 2026-12-19)
+    for (const c of [boughs, curls]) c.m.visible = c.items.some(i => i.on);
+    ferns.m.visible = ferns.items.some(i => i.sy > 0.01);
     boughs.draw();
     curls.draw();
     ferns.draw();
