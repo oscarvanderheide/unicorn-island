@@ -28,7 +28,7 @@ Ideas marked **(mine)** are Claude's. Everything else follows from his words or 
 - She rings the bells herself.
 - The forest sleeps once per save.
 - The strings lie in fixed places in the first game, and in three of five places after that.
-- There is a mist behind the glade's edge.
+- (A mist behind the glade's edge: since taken out, below.)
 - The glade gets still cameras.
 - Her sister runs in for the waking.
 - The harpist plays his broken tune softly until she meets him.
@@ -42,9 +42,12 @@ He also asked for the rest of the forest to be in the plan, as separate areas.
   the wood and by their cameras.
 - **No walking on a signpost tap.** The signpost stays as it is: one card, it wobbles at a tap.
 - **The picnic and the fawn belong to the middle** ("sure").
-- **The mist** behind the glade's edge ("ok").
 - **Turning cameras further than about 23°**: "i dunno i find it difficult to picture in my head". Still open: pictures
   of the angles come next (open question).
+
+**Later the same day:** no mist ("dont do the mist btw i hate it in the candy island"). The glade's sleeping edge and
+the trunks hide what lies beyond on their own. The camera pictures below show they do: from the glade's planned shot the
+beech is not in sight.
 
 ## In one breath
 
@@ -62,7 +65,7 @@ the trails through the wood, where the camera follows her as it does today. So g
 from room to room, and from the beech no area beyond is in sight: only the mouths of the trails the boards point down.
 
 At the start only the landing glade is closed. Its edge is asleep: boughs folded down between the trunks, ferns curled,
-bells shut, a mist among the trunks behind. She finds the harpist's three lost strings, his song wakes the edge, and from
+bells shut. She finds the harpist's three lost strings, his song wakes the edge, and from
 then on the whole forest is open.
 
 ## The areas
@@ -124,18 +127,18 @@ the water's edge, the walkable shore strip included.
 **The gate** is where the main trail leaves the glade (6.2, 5.6), between the pines at (4.6, 6.7) and (8.4, 5.4). Two
 boughs cross over the trail, and three bellflowers hang shut from where they cross, low enough for her to reach.
 
-**The mist** stands behind the edge, from x 0 to 17 and z 1.5 to 4.5.
-
 ### The first shot
 
 A nearly still camera, about span 9, looking at (7.4, 8.0), level (rise 0.3). It leans half after her, mostly by turning,
-so she stays in the picture at the glade's sides (the cameras table). It shows the bridge, both leaf piles, the sleeping
-edge and the gate with its shut bells.
+so she stays in the picture at the glade's sides (the cameras table). It shows both leaf piles big in front of her, the
+sleeping edge and the gate with its shut bells. Seen in the game: from where she lands the bridge is below the picture,
+behind her (today's shot shows it).
 
 - **Off screen:** the harpist, just out of the picture to the right. Of his ring, one toadstool peeks in at the right
   edge.
 - **Hidden:** the beech and everything further north. Computed: they are in the picture's top third but wholly behind
-  trunks, and the mist does the rest.
+  trunks. Seen in the game (the camera pictures): from where she lands, no part of the beech shows; today's shot
+  shows the top of its crown.
 - **What pulls her east:** his broken tune comes from there: three notes, a dull pluck where a string is missing, a
   pause, again (decided). With it, the peeking toadstool.
 
@@ -210,15 +213,15 @@ places, all inside the glade:
 |---|---|---|---|---|
 | W0, 0 to 3 s | a glissando up all six strings | the strung harp sparkles; film bars; her sister runs in over the bridge to listen | glides out from close on the ring to a wide still shot, the ring on the right and the gate on the left (round (9.5, 7)) | she stands before him (13.6, 7.7); the sister (12.6, 7.9) |
 | W1, 3 to 11 s | "Vader Jacob, vader Jacob" | the five ring toadstools open their eyes, one per beat, and sway; the second time they sing along | still | the same |
-| W2, 11 to 17 s | "slaapt gij nog? slaapt gij nog?" | paper notes drift from the harp west over the glade to the gate; the boughs stir, the curls loosen, the mist breathes | still | the same |
+| W2, 11 to 17 s | "slaapt gij nog? slaapt gij nog?" | paper notes drift from the harp west over the glade to the gate; the boughs stir, the curls loosen | still | the same |
 | W3, 17 s on | "alle klokken luiden" ×2 | the gate's three bells open, swing in time and wait; the harp keeps the line going softly until she taps; after about 6 s, like the sun at the nest, the next bell sparkles | still | only the bells take taps |
-| W4, her three taps | bim, bam, bom (C4, G3, C4; each tap rings the next note, whichever bell she taps) | **bim:** the gate's boughs lift halfway, and along the glade's edge the boughs lift a notch in a wave out from the gate. **bam:** the ferns unroll in a wave and the boughs go all the way up. **bom:** the mist rises and thins away, sun falls on the beech's ring, and the bluebells beside the main trail open one after another from the gate to the beech, each ringing a soft note | still until bom, then a slow glide over the gate and up the trail behind the opening bluebells | the same |
+| W4, her three taps | bim, bam, bom (C4, G3, C4; each tap rings the next note, whichever bell she taps) | **bim:** the gate's boughs lift halfway, and along the glade's edge the boughs lift a notch in a wave out from the gate. **bam:** the ferns unroll in a wave and the boughs go all the way up. **bom:** sun falls through the opened edge onto the trail and the beech's ring, and the bluebells beside the main trail open one after another from the gate to the beech, each ringing a soft note | still until bom, then a slow glide over the gate and up the trail behind the opening bluebells | the same |
 | W5, about 8 s | the last "bim bam bom" with all the bells | a flock of birds lifts from the treetops and settles; the camera holds 2 s on the beech in the sun, then glides back to her | out and back, no cut | the sister hugs her and runs home (`sister.js`) |
 
 - **No cut anywhere.** Everything that moves walks, lifts or fades in plain view.
 - **A lifted bough** lies along its pine's crown, and is taken off the stage only where it already lies wholly inside the
   crown as the camera sees it.
-- **The mist** fades out and is gone. From then on the whole forest is open.
+- **From then on** the whole forest is open.
 
 ## The middle
 
@@ -301,7 +304,41 @@ against the game: the harpist and the beech's ring fell within 2 px of where `__
 - the result was checked for which of the island's 171 trunks (from the map) would stand in front of her;
 - heights and turns were tried in steps, and kept where she and the area's main thing are clear.
 
-These are **computed, not seen**. Every shot needs a picture at 750 × 313 once it exists.
+These were computed first and then **seen in the game** (below). The pictures need the real shots again once they are
+built, since the edge, bells and the harpist in his ring are not there yet.
+
+### The camera pictures (2026-12-18)
+
+![](bos-cameras-areas.jpg)
+
+Each area's shot as planned (right) against today's camera at the same spot (left), at 750 × 313, taken from the game
+with the planned shot put on the camera by hand (a copy of the game outside `game/`, with a hook to force a shot; nothing
+in `game/` changed). One spot per area, so one picture each, not her walk through it.
+
+- **Every planned shot is closer and calmer than today's,** and in all but the glade and the cave no trunk stands
+  between the camera and her. Today she is half behind trunks at the beech, the boars and the cabin.
+- **The glade:** the beech is out of sight without a mist; the ring's red toadstool peeks in at the right.
+- **The beech:** looking down, the beech, the bushes and the signpost are clear and big; no other area shows. (She was
+  put against the signpost; that is the spot, not the shot.)
+- **The cave:** the rock and the owl's ledge are clear, but a dark curl stands right in front of the lens at the lower
+  left (a card standing near the camera's spot, not yet identified). The builder moves the camera a little or leaves it
+  out after the dice.
+- **The picnic** reads as a sunny bowl; **the fawn's** shows the fawn, the picnic and the cabin's roof in the corner.
+- **The nest** is close and soft, the hollow tree over her; **the witch's garden**, turned, puts the house at an angle
+  with the witch and her pot in front; **the nook**, **the boars**, **the cabin**: clear.
+- **The old harp glade** still has the harpist in it: he has not moved yet.
+
+**Bolder turns** (open question 1):
+
+![](bos-cameras-turns.jpg)
+
+- **The cave from the east** (yaw 1.2, about 70°): the rock side on, the owl in profile on her ledge, the birdwatcher's
+  bush on the left, nothing in front of her. The one that works best: a different place from today's.
+- **The witch's garden from the west** (yaw −1.3): the house big in front, the witch against its wall, the trail she came
+  by at the top. It works, but the witch and the house run into each other.
+- **The witch's garden from the east** (yaw 1.3): it looks out over the sea, and a pine stands in front of her. No.
+- **The beech from the north** (yaw π, looking back towards the glade): the beech's trunk hides her wholly and the
+  signpost shows its back. No.
 
 `fx`/`fz` 0.2 to 0.5 keeps the camera nearly still: it leans a little after her, so she never walks out of the picture. Checked: at every corner of each zone, pushed out by the 0.8 she may walk past it before the shot lets go (`pad`), she is inside the picture. `min` 3 lets a shot under span 8.2 come as close as it says: without it the camera stops at 8 steps (`SHOT_DEF.min`).
 `yaw` is the turn in radians; plus looks from the east.
@@ -354,7 +391,7 @@ Distances are to the nearest trunk's edge. "In front" means a trunk between the 
 ## Checked against the island-design skill
 
 - **Is an area, or its goal, in its first shot?**
-  - The glade: no; the beech and the cave are behind trunks and mist.
+  - The glade: no; the beech and the cave are behind trunks.
   - The beech: the cave is outside its shot (computed), and the other areas behind trunks; only the trails' mouths show.
   - The cave's hollow: the mouth is the goal, and in the shot, but she walked a trail to get there.
 - **Could a three-year-old get through by tapping whatever is on screen, in order?** The strings: no. One is in a pile,
@@ -399,7 +436,6 @@ one note per thing carries over, through `sfx.note`.
   - the glade's sleeping edge: boughs, curled fern clumps (frames from curled to open, drawn like `FERNCARD`) and the
     solid along it;
   - the gate with its three bells;
-  - the mist cards;
   - the six bluebells along the main trail (shut, open, glowing);
   - the three strings, their glints and the hiding places;
   - the two films: his problem and the waking;
@@ -444,7 +480,7 @@ one note per thing carries over, through `sfx.note`.
 - **The draw budget.** This is the heaviest set for the phone.
   - **Asleep:** about 45 cards at the glade. The static ones go in a `cardField` per state; aim for no more than about
     15 draws more than today at `start`.
-  - **Awake:** the mist is gone; the lifted boughs, open ferns and six bluebells join the island's static cards.
+  - **Awake:** the lifted boughs, open ferns and six bluebells join the island's static cards.
 
   Compare `__p.stats()` at `start`, the beech and the witch, before and after.
 - **Tests that start in the forest at stage `zoek`** must set the flag, or they meet a closed glade: the egg's way,
@@ -455,17 +491,15 @@ one note per thing carries over, through `sfx.note`.
 ## Open question for Oscar
 
 1. **Turn some cameras further than about 23° (yaw 0.4)?** FF7 turns as far as it likes, for instance an area seen from
-   behind, with the way she came in facing the camera. He finds it hard to picture. *Next step: pictures.* Each area's
-   shot as planned, and one or two bolder turns (the witch's garden seen from beside her house, the cave from the side),
-   rendered from the game at 750 × 313, side by side, so he can choose by looking. Each bigger turn costs a look at
-   which pines then stand in front (replanting re-rolls the island), the stick (up is away from the camera), and the
-   owl's hops looked at again.
+   behind, with the way she came in facing the camera. He found it hard to picture; the pictures are above. *The cave
+   from the east, yes; the rest as planned.* It is the one bold turn that shows a new side of a place without a trunk or
+   a wall in front of her. A bigger turn still costs the stick (up is away from the camera, so her path bends while the
+   shot changes) and a look at the owl's hops.
 
 ## Not checked
 
-- **No bough, fern clump, bell, mist card, bluebell or string exists yet.** Whether the mist reads as mist and the
-  edge as a closed way is untested. A first card at 750 × 313 is needed before the rest is drawn.
-- **Every shot is computed, not seen.**
+- **No bough, fern clump, bell, bluebell or string exists yet.** Whether the edge reads as a closed way is untested. A first card at 750 × 313 is needed before the rest is drawn.
+- **The shots were seen from one spot each, not walked through.** The computed numbers behind them:
   - The trunks were taken as cards about 2.6 to 3.8 tall and about 40% as wide, all of a trunk's card counted as
     covering. The real pines differ in size and are cut, so the "hidden" shares are rough.
   - Figures were taken as 1.15 tall.
