@@ -874,6 +874,7 @@ export function forestWake(S, o) {
 
   /* ---------------- every frame ---------------- */
   let asleep = true,
+    passRings = 0,
     outFor = 0,
     laid = false,
     askAt = -9,
@@ -975,7 +976,18 @@ export function forestWake(S, o) {
     // (a hidden thing takes no tap: once the gate is gone her taps there are for the trail again)
     gateHit.visible = asleep && gateUp < 1;
     for (const b of boughs.items) b.wob = Math.max(0, b.wob - dt * 0.6);
-    blues.forEach(b => (b.ring = Math.max(0, b.ring - dt * 0.9)));
+    blues.forEach((b, i) => {
+      b.ring = Math.max(0, b.ring - dt * 0.9);
+      // (open, each rings softly as she walks by: once, until she has gone on a little way)
+      const d = Math.hypot(girl.x - b.x, girl.z - b.z);
+      if (b.frame === 1 && !waking && girl.walking && d < 0.7 && !b.rang) {
+        b.rang = true;
+        b.ring = 0.7;
+        passRings++;
+        sfx.tune(['C5', 'A4', 'G4', 'E4', 'D4', 'C4'][i], 'musicbox', 0.4, 0.3);
+      }
+      if (d > 1.6) b.rang = false;
+    });
     fern5.visible = asleep && fern5open < 1;
     if (fern5open > 0 && fern5open < 1) fern5open = Math.min(1, fern5open + dt);
     fern5.scale.y = Math.max(0.01, 1 - fern5open);
@@ -1109,7 +1121,8 @@ export function forestWake(S, o) {
     fern: W([9.1, 5.62]),
     pile: W([px0, pz0]),
     edge: EDGE.map(p => [+p[0].toFixed(2), +p[1].toFixed(2)]),
-    inGlade: herIn()
+    inGlade: herIn(),
+    passRings
   });
   me.wake = () => {
     // (for tests: the forest awake at once)

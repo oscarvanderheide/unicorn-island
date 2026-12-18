@@ -37,6 +37,8 @@ area.
   muffled *tok*); the toadstools opening an eye (they hop); the flock of birds and the sun falling through at the end;
   the sister's hug.
 - **The bells** take taps on themselves or anywhere on the gate (one big target, gone once the gate has folded).
+- **The gate folds away** at the third bell, bells and all, like a page of a pop-up book; the plan had its bells still
+  hanging there to ring as she walks under. The bluebells along the trail do ring softly as she walks by.
 - **An old `zoek` save** (a game made before this, between the dream and the egg) meets the closed glade when she next
   walks over the bridge. One that has her in the forest past the glade wakes it quietly.
 - **Test:** `tests/t-paper-boswake.mjs` (real taps at 750 × 313; `SAVE=1` with reloads; `STEP=edge`: from the glade
