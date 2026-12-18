@@ -212,13 +212,20 @@ export function gumballs(S, x, y, z) {
     }
   };
   const drop = () => {
+    // (the turn that sends the bear's big green gumball rolling drops nothing else: cake-lift.js sets `big`)
+    if (api.big) {
+      api.big = false;
+      return;
+    }
     let b = pool.find(q => !q.out);
     if (!b) {
       b = pool.reduce((a, q) => (q.at < a.at ? q : a));
       S.confetti(b.x, y + 0.2, b.z, [GUMS[b.col], LIGHT[b.col], '#fbf5ea'], 10, undefined, 1.6);
     } // (all six out: the oldest puffs away)
     b.col = next;
+    // (never green: green is the bear's big gumball, and a small green one to chew was taken for it, Oscar 2026-12-18)
     next = (next + 1) % GUMS.length;
+    if (next === 2) next = 3;
     b.f.setFrame(b.col);
     b.out = true;
     b.at = performance.now();
@@ -325,7 +332,8 @@ export function gumballs(S, x, y, z) {
     );
   };
   const spots = { kauwgomautomaat: [x, y + 1.0, z] };
-  return {
+  const api = {
+    big: false,
     m,
     spots,
     state: () => ({
@@ -359,4 +367,5 @@ export function gumballs(S, x, y, z) {
       lastZ = girl.z;
     }
   };
+  return api;
 }

@@ -234,7 +234,12 @@ export function cakeLift(S, o) {
   };
   let carrying = 0;
   prize.onTap = () => pick(prize, 0, 1);
-  ball.onTap = () => pick(ball, 4, 2);
+  // (rolling off or peeking from the heap, a tap takes her into the heap after it: that brings it out, to be picked up)
+  ball.onTap = () => {
+    if (ballPh === 'out') return pick(ball, 4, 2);
+    if (S.playing() || (ballPh !== 'roll' && ballPh !== 'hidden')) return;
+    S.walkThen(HEAP[0], HEAP[1] + 0.2, () => {}, 0.3);
+  };
   // which colour he turns: the first sweet his own colour (red for the gummy sweet, green for the gumball), both a rainbow
   bearO.colourFor = c => {
     const bit = c === 4 ? 2 : 1,
@@ -627,6 +632,7 @@ export function cakeLift(S, o) {
       const cranks = gumMachine.state().cranks;
       if (lastCranks === null) lastCranks = cranks;
       if (cranks > lastCranks && ballPh === 'in' && !found(2) && !given(2)) {
+        gumMachine.big = true;
         ballPh = 'roll';
         ballT = -1.0; // (as the crank's turn ends)
       }
