@@ -339,9 +339,14 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
     kidsTurn = 0,
     kidsWeave = 0,
     kidsBob = 0;
-  // (a skipping tune in C, a note a beat; the dance lasts as long as the tune)
-  const TUNE = [523, 587, 659, 523, 523, 587, 659, 523, 659, 698, 784, 659, 698, 784, 784, 880, 784, 698, 659, 523, 587, 392, 523, 523],
-    BEAT = 0.36,
+  // ("In and Out the Dusty Bluebells", the old ring game of weaving in and out under the arms, Oscar 2026-12-18: "use
+  //  another song"; its first lines and the "tippy tippy tappy" ending, a note a beat)
+  const TUNE = [
+    784, 784, 659, 784, 880, 784, 659, 523, 587, 659, 587, 523, 440, 392, 392, 392,
+    784, 784, 659, 784, 880, 784, 659, 523, 587, 659, 587, 392, 523, 523, 523, 523,
+    659, 659, 659, 659, 587, 587, 587, 587, 523, 587, 659, 587, 523, 523, 523, 523
+  ],
+    BEAT = 0.3,
     DANCE = TUNE.length * BEAT;
   const dance = {
     look: [ox, oz],
@@ -360,7 +365,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
       }
       if (!joined) {
         // Wait outside the circle for the loose ends to reach the sisters.
-        const ready = run(sister, ox, oz - r, dt, 3.8);
+        const ready = run(sister, ox, oz - r, dt, 5);
         if (Math.abs(kids[0].a) < 0.01 && Math.abs(kids[1].a - Math.PI) < 0.01) {
           const dx = ox - girl.x,
             dz = oz + r - girl.z,
@@ -425,7 +430,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
       oz + r + 0.8,
       () => {
         if (S.playing()) return;
-        sister = come(S, dance, [ox + 6, oz - 0.8]);
+        sister = come(S, dance, [ox + 6, oz - 0.8], { far: 8 });
         if (!sister) return;
         dancing = true;
         S.play(dance);

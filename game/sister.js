@@ -18,10 +18,16 @@ export function attach(o) {
 }
 /** is a place of the world in the picture now */
 export const seen = (x, y, z) => stage.seen(x, y, z);
-export function come(S, owner, from) {
+export function come(S, owner, from, { far = Infinity } = {}) {
   const z = S.zus();
   if (!z) return null;
-  if (!z.out || !z.owner) {
+  // (far: out of the picture and further than that from where she is wanted, she comes in from its edge instead of the
+  //  whole long way round, Oscar 2026-12-18 at the maypole: "it can take quite long for the sister to arrive")
+  const away =
+    z.out &&
+    Math.hypot(z.x - from[0], z.z - from[1]) > far &&
+    !stage.seen(z.x, (z.y || 0) + 0.5, z.z);
+  if (!z.out || !z.owner || away) {
     // (from outside the picture: further out the way she comes, while that spot is still in it)
     const g = S.girl,
       dx = from[0] - g.x,
