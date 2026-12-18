@@ -847,10 +847,10 @@ const HIDES = {
   ],
   regenboog: [
     // (since the island is a hill, 2026-12-17: on the quiet shore behind it, on the shore north of the jetty, on the shore
-    // by the gummy bear)
+    // east of the gumball machine)
     [123.05, 39.24],
     [113.05, 47.28],
-    [152.05, 65.53]
+    [155.05, 49.53]
   ],
   kasteel: [
     [98.41, 7.26],
@@ -1000,8 +1000,8 @@ function buildSet(def) {
         ok
       });
     }, // (`y`: only at that height: the top of the spiral stair)   // (`arrive`: what happens when she comes out of this door: the treehouse puts her on its ladder)   // (`any`: being in the zone is enough, whichever way she came: a way in through water)
-    through: name => {
-      const d = s.doors.find(q => q.name === name);
+    through: (name, end = 0) => {
+      const d = s.doors.filter(q => q.name === name)[end];
       if (d) goThrough(d);
     },
     hint: (fig, up, side, size) => houseHint(fig, up, side, size), // the fortune-teller's crystal ball (set-kat.js)
@@ -3910,6 +3910,7 @@ function goHome() {
     gear.potion = false;
     gear.metWitch = false;
     delete gear.parrotOar;
+    delete gear.rainbowWake;
     delete gear.wingTry;
     delete gear.sawMama;
     delete gear.babyFell;
@@ -4303,11 +4304,15 @@ function stepFloaters(dt) {
     q.z += (h.z + 0.08 - q.z) * Math.min(1, dt * 0.9);
     q.f.x = q.x + sw * 0.55;
     q.f.z = q.z;
+    // The parrot drops its feather straight into her hair. Catch it at
+    // the crown instead of letting it drift down behind her face.
+    const crown = q.bird === 'papegaai' && Math.abs(q.f.x - girl.x) < 0.48 &&
+      Math.abs(q.z - girl.z) < 0.6 && q.y <= girl.y + girl.H * 0.92;
     q.f.floatY = q.f.y = q.y + (1 - Math.abs(sw)) * 0.12;
     q.tilt = -Math.cos(q.t * 2.3) * 0.55;
     q.f.face = 1;
     q.f.g.visible = true;
-    if (q.y <= h.y + 0.05 || q.t > 9) {
+    if (crown || q.y <= h.y + 0.05 || q.t > 9) {
       floaters.splice(floaters.indexOf(q), 1);
       scene.remove(q.f.g);
       q.f.dispose();
@@ -6627,6 +6632,37 @@ if (document.querySelector('#opening .op-title'))
     setTimeout(r, 100);
   });
 loadWorld(STORY ? 'dorp' : SETS[ASK.get('set')] ? ASK.get('set') : 'eiland');
+// Direct links for playtesting the voyage in a fresh, unsaved island preview.
+if (!STORY && ASK.has('bay')) {
+  const part = ASK.get('bay');
+  if (set.name === 'regenboog' && (part === 'landing' || part === 'sail')) {
+    const leaving = part === 'sail';
+    Object.assign(gear, {
+      boat: 'regenboog',
+      island: true,
+      wings: false,
+      sawMama: leaving,
+      parrotOar: leaving ? 'back' : 'water',
+      feathers: leaving ? ['papegaai'] : []
+    });
+    shared.island.now();
+    uni.become(uniSpec());
+    if (!leaving) {
+      const bow = shared.rainbow;
+      [girl.x, girl.lift, girl.z] = bow.top;
+      [uni.x, uni.z] = bow.foot;
+      bow.land();
+    }
+  } else if (set.name === 'strand' && part === 'voyage') {
+    gear.wings = false;
+    uni.become(uniSpec());
+    const [x, z] = shared.boat.state().stands[0];
+    girl.x = x - 2.4;
+    girl.z = z;
+    uni.x = x - 3.4;
+    uni.z = z;
+  }
+}
 if (SAVED) {
   restoreSave(SAVED);
   testPoint = SAVED.point || null;
@@ -7020,7 +7056,7 @@ function frame(now) {
         steerTo = null;
       } else {
         if (hold) {
-          const p = groundPoint(hold.x, hold.y);
+          const p = playing.aim?.(hold.x, hold.y) || groundPoint(hold.x, hold.y);
           if (p) steerTo = [p.x, p.z];
         }
         if (steerTo) {
@@ -7035,7 +7071,7 @@ function frame(now) {
     }
     const act = playAct;
     playAct = false;
-    playing.step(dt, { x: px, y: py, act, move });
+    playing.step(dt, { x: px, y: py, act, move, destination: steerTo });
     ix = iz = 0;
     target = null;
   }

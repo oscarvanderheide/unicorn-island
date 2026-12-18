@@ -1,3 +1,4 @@
+import { islets } from './islets.js';
 // The boat to the rainbow island (Oscar: "in pixel art we had the boat to get to the island where we eat the fruit ...
 // bring that back"). A short jetty stands on the beach and one on the rainbow island far out at sea; a little blue rowing
 // boat lies at one of them. She sails it herself (Oscar: "we should also be able to control the boat we need to get to
@@ -275,6 +276,7 @@ export function ferry(S, ends0) {
     if (ends.length !== ends0.length + more.length) ends = [...ends0, ...more];
     return ends;
   };
+  const discoveries = islets(S, ends0[1].moor);
   const boat = { x: 0, z: 0, a: 0, v: 0 }; // where the boat is and which way it points (a: as atan2(-dz, dx), so rotation.y = a)
   const dock = i => {
     const [mx, mz] = ends[i].moor,
@@ -336,16 +338,16 @@ export function ferry(S, ends0) {
     // she sits in the middle, her unicorn behind her
     const fx = Math.cos(boat.a),
       fz = -Math.sin(boat.a);
-    girl.x = boat.x + fx * 0.05;
-    girl.z = boat.z + fz * 0.05 + 0.05;
+    girl.x = boat.x + fx * 0.19;
+    girl.z = boat.z + fz * 0.19 + 0.05;
     girl.lift = WATER_Y + 0.4 - girl.y;
     girl.poseName = 'sit';
     girl.view = 'side';
     if (Math.abs(fx) > 0.2) girl.face = Math.sign(fx);
     if (!uni.away) {
       uni.busy = true;
-      uni.x = boat.x - fx * 0.55;
-      uni.z = boat.z - fz * 0.55;
+      uni.x = boat.x - fx * 0.73;
+      uni.z = boat.z - fz * 0.73;
       uni.lift = WATER_Y + 0.36 - uni.y;
       uni.face = girl.face;
     }
@@ -369,7 +371,8 @@ export function ferry(S, ends0) {
   // the island rising under the boat (voyage.js): a rumble, then the boat is thrown up into the sky; she and her unicorn fly
   // in a high arc, she onto the top of the rainbow (set-regenboog.js), it down beside it, and the boat tumbles over and comes
   // down with a splash by the island's jetty, where it lies for her (Oscar: "its ok to just have the boat at the jetty")
-  let blastQ = null;
+  let blastQ = null,
+    boarding;
   const remember = () => {
     S.gear.boat = ends[at].name;
   }; // (where the boat lies is kept in the save: she is never left on an island without it)
@@ -378,6 +381,7 @@ export function ferry(S, ends0) {
     shot: SAIL,
     rate: 1.2,
     steer: true,
+    aim: discoveries.aim,
     at: () => [boat.x, boat.z],
     step(dt, inp) {
       t += dt;
@@ -392,8 +396,8 @@ export function ferry(S, ends0) {
         girl.view = 'side';
         if (!uni.away) {
           uni.busy = true;
-          uni.x = girl.x - 0.5;
-          uni.z = girl.z - 0.02;
+          uni.x = boarding[0] + (boat.x - 0.73 * Math.cos(boat.a) - boarding[0]) * k;
+          uni.z = boarding[1] + (boat.z + 0.73 * Math.sin(boat.a) - boarding[1]) * k;
           uni.lift = Math.sin(k * Math.PI) * 0.5 + (WATER_Y + 0.36 - uni.y) * k;
         }
         if (k >= 1) {
@@ -408,7 +412,7 @@ export function ferry(S, ends0) {
       } // (from here her hands are on the oar: rowing)
       if (mode === 'sail') {
         // steering: turn towards where she wants to go, row faster the straighter the boat points there; let go and it drifts to a stop
-        let m = inp.move,
+        let m = discoveries.steer(boat, inp.move, inp.destination),
           pull = 0;
         // in the band after the last ring (voyage.js): only onwards. Steering back is not heard, and with nothing to steer the sea carries her on, slowly
         if (lane) {
@@ -444,6 +448,11 @@ export function ferry(S, ends0) {
             co = Math.max(0, on);
           nx = lane.x0 + lane.ux * co + sx * cs;
           nz = lane.z0 + lane.uz * co + sz * cs;
+        }
+        if (discoveries.blocked(nx + fx * 1.15, nz + fz * 1.15)) {
+          boat.v = 0;
+          nx = boat.x;
+          nz = boat.z;
         }
         // land ahead (the bow and both sides of it): it bumps and stops
         let bumped = false;
@@ -559,7 +568,7 @@ export function ferry(S, ends0) {
           sfx.whoosh();
           S.confetti(boat.x, WATER_Y + 0.8, boat.z, ['#cfeaf0', '#ffffff', '#9fd3e0', '#8fc3e0'], 30, undefined, 4.2);
         }
-        const k = Math.min(1, (T - B.wait) / 2.8),
+        const k = Math.min(1, (T - B.wait) / 3.45),
           e = k,
           top = 8.5,
           [tx, ty, tz] = B.to; // (up high, then down onto the arch's top)
@@ -584,13 +593,16 @@ export function ferry(S, ends0) {
         }
         toy.look = [girl.x, girl.z];
         toy.shot = {
-          span: 26,
-          tall: 18,
-          rise: 0.2,
-          riseTall: 0.34,
+          // Look back out to sea as the island lifts her. The cake stays
+          // beyond the right edge until she explores the upper garden.
+          span: 18,
+          tall: 13,
+          yaw: 0.62,
+          rise: 0.17,
+          riseTall: 0.3,
           ly: gy + (k < 0.5 ? 1.2 : 0.2),
-          dof: 0.15,
-          range: 10,
+          dof: 0.65,
+          range: 4,
           fx: 1,
           fz: 1,
           lag: 1
@@ -711,6 +723,7 @@ export function ferry(S, ends0) {
       sz,
       () => {
         if (S.playing() || mode) return;
+        boarding = [uni.x, uni.z];
         mode = 'in';
         t = 0;
         toy.look = [boat.x, boat.z];
@@ -783,6 +796,7 @@ export function ferry(S, ends0) {
       return true;
     },
     state: () => ({
+      discoveries: discoveries.state(),
       oars: oarsOk(),
       wished,
       wishing: think.on(),
@@ -802,6 +816,7 @@ export function ferry(S, ends0) {
     }),
     boat,
     step({ dt, time }) {
+      discoveries.step(dt, time, boat, mode === 'sail');
       allEnds();
       think.step(dt);
       thinkParrot.step(dt);

@@ -207,7 +207,7 @@ export function voyage(S, ferry, over = null) {
   turtle.thing = true;
   let stroke = 0;
   turtle.act = () => turtle.setFrame(stroke);
-  const tc = along(0.88, 5);
+  const tc = along(0.88, 7.5);
   let ta = 0;
   turtle.onTap = () => {
     turtle.hopV = 2;
@@ -320,6 +320,9 @@ export function voyage(S, ferry, over = null) {
         }
       } // (she can never be left in the band with the island still down)
       for (const r of rings) {
+        // The return trip is free sailing. The hoops come back at the beach.
+        r.g.visible = !(fs.lies === 'regenboog' && S.gear.parrotOar === 'back');
+        if (!r.g.visible) continue;
         r.g.position.y = WATER_Y + 0.15 + Math.sin(time * 1.4 + r.p.x) * 0.06;
         r.wob = Math.max(0, r.wob - dt);
         r.g.rotation.z = Math.sin(r.wob * 14) * r.wob * 0.25;

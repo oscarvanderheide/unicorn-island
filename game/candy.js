@@ -4,6 +4,7 @@
 //   the alpacas            two fluffy alpacas strolling about their corner. A tap: a happy hop and a hum, and it trots after her a little way
 //   the monkey             sitting on top of a giant lollipop. A tap: it claps; again: it hangs by one arm and swings; again: it waves
 //   the children           two children of the island dancing round a maypole, a ribbon each. When she comes near they cheer; a tap and they jump
+import { come, run, home } from './sister.js';
 import { CARDS3 } from './cards3.js';
 import { vendor } from './beach2.js';
 import { paper } from './kit.js';
@@ -220,7 +221,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
     to = new THREE.Vector3(),
     dir = new THREE.Vector3();
   const stretch = (m, ang, x, y, z) => {
-    from.set(cx + Math.cos(ang) * 0.12, y + TOP - 0.04, cz + Math.sin(ang) * 0.12);
+    from.set(cx + Math.cos(ang) * 0.12, pole.position.y + TOP - 0.04, cz + Math.sin(ang) * 0.12);
     to.set(x, y, z);
     dir.subVectors(to, from);
     const L = dir.length();
@@ -240,7 +241,79 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
     }
     S.confetti(ox, 2.2, oz, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 14, S.starGeo, 2.2);
   };
-  S.tap(pole, cheer, 'meiboom');
+  let dancing = false,
+    joined = false,
+    rounds = 0,
+    sister;
+  const dance = {
+    look: [ox, oz],
+    shot: { span: 8.6, tall: 6.4, fy: 1, ly: 0.36, rise: 0.53 },
+    rate: 2,
+    step(dt) {
+      if (S.uni && !S.uni.away) {
+        S.uni.busy = true;
+        const u = S.uni;
+        const dx = ox + 1.07 - u.x,
+          dz = oz + 1.99 - u.z,
+          k = Math.min(1, (dt * 3) / Math.max(0.01, Math.hypot(dx, dz)));
+        u.x += dx * k;
+        u.z += dz * k;
+        u.face = -1;
+      }
+      if (!joined) {
+        // Wait outside the circle for the loose ends to reach the sisters.
+        const ready = run(sister, ox, oz - r, dt, 3.8);
+        if (Math.abs(kids[0].a) < 0.01 && Math.abs(kids[1].a - Math.PI) < 0.01) {
+          const dx = ox - girl.x,
+            dz = oz + r - girl.z,
+            d = Math.hypot(dx, dz),
+            step = Math.min(1, (dt * 2) / Math.max(0.01, d));
+          girl.x += dx * step;
+          girl.z += dz * step;
+          girl.walking = d > 0.04;
+          joined = ready && d < 0.04;
+        }
+        if (joined) cheer();
+        return;
+      }
+      const turn = Math.min(Math.PI * 2, kids[0].a);
+      for (const [i, f] of [girl, sister].entries()) {
+        const a = turn + Math.PI * (0.5 + i);
+        f.x = ox + r * Math.cos(a);
+        f.z = oz + r * Math.sin(a);
+        f.walking = true;
+        f.view = 'side';
+        f.face = Math.sin(a) > 0 ? -1 : 1;
+        f.lift = 0.13 * Math.abs(Math.sin(turn * 5));
+      }
+      if (turn >= Math.PI * 2) {
+        dancing = joined = false;
+        rounds++;
+        girl.lift = sister.lift = 0;
+        girl.walking = sister.walking = false;
+        home(S, dance, 1);
+        S.stopPlay();
+        cheer();
+      }
+    }
+  };
+  const join = () => {
+    if (S.playing()) return;
+    S.walkThen(
+      ox,
+      oz + r + 0.8,
+      () => {
+        if (S.playing()) return;
+        sister = come(S, dance, [ox + 6, oz - 0.8]);
+        if (!sister) return;
+        dancing = true;
+        S.play(dance);
+      },
+      0.3
+    );
+  };
+  S.tap(pole, join, 'meiboom');
+  S.tap(strips, join);
   for (const k of kids) {
     k.f.onTap = cheer;
     k.f.act = tick => k.f.setFrame(k.jump > 0 ? 3 : 1 + (Math.floor(tick / 3) % 2));
@@ -253,7 +326,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
   return {
     kids: kids.map(k => k.f),
     pole,
-    state: () => ({ cheers, at: kids.map(k => [k.f.x, k.f.z]) }),
+    state: () => ({ cheers, dancing, rounds, at: kids.map(k => [k.f.x, k.f.z]) }),
     step({ dt }) {
       t += dt;
       ball.userData.turn(S, { position: pole.position, rotation: ball.rotation });
@@ -262,12 +335,17 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
       near = close;
       kids.forEach((k, i) => {
         k.jump = Math.max(0, k.jump - dt);
-        if (k.jump <= 0) {
-          k.a += dt * 0.9;
+        if (k.jump <= 0 || (close && !joined)) {
+          if (!dancing && !close) k.a += dt * 0.9;
+          else if (!joined) {
+            const goal = i * Math.PI;
+            const delta = Math.atan2(Math.sin(goal - k.a), Math.cos(goal - k.a));
+            k.a = goal - delta + Math.sign(delta) * Math.min(Math.abs(delta), dt * 2.8);
+          } else k.a += dt * 1.35;
           place(k);
           // (going round the pole: west of it they run towards the camera, east of it away; she faces the way she runs)
           k.f.face = -Math.sin(k.a) >= 0 ? 1 : -1;
-          k.f.walking = true;
+          k.f.walking = joined || !close || Math.abs(k.a - i * Math.PI) > 0.02;
         }
         // her ribbon ends in her hand, on the pole's side of her
         const hx = k.f.x - Math.cos(k.a) * 0.14 - bx,
@@ -277,6 +355,12 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
       });
       // the two loose ones hang down the pole, swaying a little
       for (const j of [2, 3]) {
+        if (joined) {
+          const f = j === 2 ? girl : sister,
+            a = Math.atan2(f.z - oz, f.x - ox);
+          stretch(ribbons[j], a, f.x - bx, y + 0.56 + f.lift, f.z - bz);
+          continue;
+        }
         const a = j * 1.9 + Math.sin(t * 1.3 + j) * 0.3,
           out = 0.2 + Math.sin(t * 1.7 + j * 2) * 0.05;
         stretch(ribbons[j], a, cx + Math.cos(a) * out, y + 0.22 + j * 0.08, cz + Math.sin(a) * out);

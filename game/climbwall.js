@@ -32,7 +32,7 @@ export function climbWall(S, o) {
     const m = card(
       circlePts(r, (o.seed || 0) + i, 10).map(([px, pz]) => [px * 1.3, pz]),
       0.05,
-      i % 3 === 2 ? DARK : STONE,
+      o.colors ? paper(o.colors[(i + 4) % o.colors.length]) : i % 3 === 2 ? DARK : STONE,
       whiteEdge
     );
     const hx = x + side * 0.2 + (((i * 5) % 3) - 1) * 0.03;

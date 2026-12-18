@@ -1,9 +1,5 @@
-// The rainbow island: east of the beach over a long bridge. Everything here has a colour of its own. Made for paper.
-//   the rainbow     a real arch at the back of the island: a tap and she rides up one side, over the top and down the other
-//   paint puddles   three of them: walk through one and her feet leave prints of that colour, which stay
-//   mushrooms       four springy ones in a ring: walking onto one bounces her, the big one highest
-//   who lives here  two flamingos in a pink pond (one does as the other does), the parrot on its perch, the rabbit and its holes
-// The rainbow stands in the north, behind everything: nothing tall between her and the camera.
+// Candy Island. The rainbow shore and lemonade grotto are linked by a wafer tunnel.
+import { bubbleBay } from './bubble-bay.js';
 import {
   THREE,
   rng,
@@ -75,18 +71,10 @@ const facet = geo => {
 
 const H_GRASS = 0,
   DECK = -0.12;
-// The island is a hill she walks round, a level a lap (Oscar, 2026-12-17: "it really needs to feel like we are exploring
-// the island, so we start at one point and must walk a bit and see/discover/explore things and then we go up the next
-// level. we could leverage the thing that we do on the cake with the camera turning"; docs/islands/regenboog.md): the
-// shore all round at the sea's height, the lawn one cliff up, the garden with the cake on top. The way up from each lap is
-// on its far side, and the camera stands outside the hill and turns with her as she goes round, so the hill hides what is
-// further on until she gets there. Each level a single card with its cut edge and a cliff under it; she goes up by the
-// climbing walls (climbwall.js)
 const H1 = 1.6,
   H2 = 3.2,
   H_PAL = H1 + 0.12; // (the palette lies a step up from the lawn)
-// the middle of the hill, which the camera looks in at
-const HUB = [1.88, -3.25];
+
 // the lawn: a broad ring round the garden, its cliff all round
 const LAWN = blob(1.25, -1.5, 17.0, 13.0, 731, 96, 0.025);
 // the garden on top: the cake
@@ -186,7 +174,9 @@ export default {
     shore(S, [[SAND, H_GRASS, 0.87, CANDY]]);
     root.add(slab(POND, H_GRASS + 0.02, 0.02, P('pond'), whiteEdge));
     // (its bank)
-    root.add(slab(blob(PONDC[0], PONDC[1], 2.68, 1.66, 603, 32, 0.06), H_GRASS + 0.008, 0.008, P('#fbd3e3'), P('#fbd3e3')));
+    root.add(
+      slab(blob(PONDC[0], PONDC[1], 2.68, 1.66, 603, 32, 0.06), H_GRASS + 0.008, 0.008, P('#fbd3e3'), P('#fbd3e3'))
+    );
     // no bridge from the beach any more (Oscar: the boat, as in the pixel game): a short jetty where the boat comes in (boat.js,
     // set-strand.js). Its planks run into the notch, up to the treads
     const J0 = BR.x1 - 2.2,
@@ -267,7 +257,7 @@ export default {
       hill = macaronHill(S, HILL[0], HILL[1], H2);
     S.water(H_GRASS, POND);
     // the painting corner lies on a big wooden palette, a step up from the lawn, with its thumb hole (wonders.js paint, below)
-    const PAL = [5.0, 6.75],
+    const PAL = [-1.25, 7.2],
       PALETTE = palette(PAL[0], PAL[1], 5.0, 2.6);
 
     /* ---------------- no ways: the candy ground is open all over ---------------- */
@@ -403,7 +393,7 @@ export default {
       ),
       // (on the open lawn south of the painting corner, Oscar 2026-12-01: by the cake "the two children ... just walk through the
       // slide. move them elsewhere. its too busy there now"; and they ran round nothing: now round a maypole, a ribbon each)
-      kinderen: children(S, 11.88, -7.88, 1.35, H1)
+      kinderen: children(S, 8.1, 5.55, 1.35, H1)
     };
     const benches = [],
       lamps = [],
@@ -415,7 +405,9 @@ export default {
       ['xylophone', -3.25, -12.38]
     ];
     // (all three on the lawn, along the way round)
-    const games = Object.fromEntries(HOUSES.map(([kind, hx, hz]) => [kind, gameHouse(S, hx, hz, levelAt(hx, hz), kind)]));
+    const games = Object.fromEntries(
+      HOUSES.map(([kind, hx, hz]) => [kind, gameHouse(S, hx, hz, levelAt(hx, hz), kind)])
+    );
 
     /* ---------------- the climbs: gumdrop stones up the cliffs (climbwall.js), two up each level ---------------- */
     // where a level's cliff faces the camera at x: the southmost edge of its outline there
@@ -425,19 +417,48 @@ export default {
       return best;
     };
     const wall = (poly, x, y0, y1, seed) =>
-      Object.assign(climbWall(S, { x, face: faceAt(poly, x), faceOf: q => faceAt(poly, q), y0, y1, seed }), { from: y0 });
+      Object.assign(
+        climbWall(S, { x, face: faceAt(poly, x), faceOf: q => faceAt(poly, q), colors: BANDS, y0, y1, seed }),
+        { from: y0 }
+      );
     // up from the shore in the south-east, past the gummy bear: the far side of the shore from the jetty; up to the garden
     // on its south face beside the slide, where its edge runs nearly straight across (on a slanting bit the wall's foot lies inside the garden)
     const walls = [wall(LAWN, 13.12, H_GRASS, H1, 740), wall(GARDEN, 5.25, H1, H2, 760)];
+    // Short, playable trail leading round the bend. The same colours continue
+    // up the cliff, so a child looking for the next foothold can follow them.
+    const [ox, oz] = S.at([0, 0]);
+    const sweets = [
+      [7.05, 3.98],
+      [6.39, 3.69],
+      [5.85, 3.39],
+      [5.42, 3.02]
+    ].map(([x, z], i) => {
+      const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.27, 0.11, 18), paper(BANDS[i]));
+      disc.userData.live = true;
+      disc.position.set(x, H1 + 0.04, z);
+      root.add(disc);
+      const note = { disc, inside: false, t: 0 };
+      note.play = () => {
+        note.t = 0.38;
+        S.sfx.note([392, 440, 523, 659][i]);
+        S.confetti(ox + x, H1 + 0.2, oz + z, [BANDS[i]], 4, undefined, 1.3);
+      };
+      S.tap(disc, () => {
+        if (!S.playing())
+          S.walkThen(
+            ox + x,
+            oz + z,
+            () => {
+              if (!note.inside) note.play();
+            },
+            0.35
+          );
+      });
+      return note;
+    });
     const STEPS = [H_GRASS, H1, H2];
-    // (for the camera that goes round: the hill's middle in the world's measure, and whether a spot is on the island)
-    const hubW = S.at(HUB),
-      [isx, isz] = S.at([0, 0]),
-      onIsle = (wx, wz) => ((wx - isx) / 27.0) ** 2 + ((wz - isz) / 19.0) ** 2 < 1.05;
-    let yawNow = 0;
     {
       const { girl, sfx } = S;
-      const [ox, oz] = S.at([0, 0]);
       const levelOfY = y => {
         let k = 0;
         STEPS.forEach((h, i) => {
@@ -540,7 +561,13 @@ export default {
         [-8.25, -7.0, 0.75, 0.45, 0],
         [12.0, 1.25, 0.75, 0.45, 4],
         [-0.5, -12.0, 0.7, 0.4, 2],
-        ...BANDS.map((c, i) => [BOW[0] - 2.4 + i * 0.95, BOW[1] - 1.6 - 0.25 * Math.cos(((i - 2.5) / 2.5) * 1.2), 0.42, 0.3, i])
+        ...BANDS.map((c, i) => [
+          BOW[0] - 2.4 + i * 0.95,
+          BOW[1] - 1.6 - 0.25 * Math.cos(((i - 2.5) / 2.5) * 1.2),
+          0.42,
+          0.3,
+          i
+        ])
       ];
     BEDS.forEach(([cx, cz, rx, rz, v], k) => {
       const y = riseAt(cx, cz),
@@ -586,16 +613,6 @@ export default {
       S.solid({ x, z, r: 0.18 });
       return c;
     };
-    const cloud = (x, z, s) => {
-      flora.add('cloud', x, levelAt(x, z) - 0.04, z, { v: Math.round(s * 10) % 2, scale: s });
-      S.solid({ x, z, r: 0.55 * s });
-    };
-    for (const [x, z, s] of [
-      [-5.0, 16.0, 0.85],
-      [3.0, 16.25, 0.9],
-      [-5.0, 15.2, 0.7]
-    ])
-      cloud(x, z, s);
     // the lollipop row: three giant lollies, each its own colour, in a row from the jetty to the middle, with a gap where the
     // mushroom ring opens onto it, and the monkey's, the biggest, at its end by the round place (an idea of the session's own, 2026-12-02: a row of them like lamp posts says candy land
     // at once, from the jetty on)
@@ -680,7 +697,12 @@ export default {
       memory: [-10.75, -5.62],
       candyfloss: [-17.5, 10.0],
       alpacas: [-0.62, 12.75],
-      children: [12.75, -5.0],
+      children: [8.1, 7.6],
+      bubble: [-6.65, 13.8],
+      tunnel: [-3.68, 13.5],
+      lemonade: [17.4, 9.45],
+      lift: [19.99, 11.3],
+      ribbons: [10.3, 6.6],
       monkey: [-11.25, 6.25],
       stamps: [14.5, 3.0],
       xylophone: [-0.6, -11.8],
@@ -721,6 +743,7 @@ export default {
     // camera to her at the rainbow; the gumballs roll out south-west over the place (gumball.js)
     const gumMachine = gumballs(S, GUM[0], H1, GUM[1]);
     const gummy = gummyBear(S, GUMMY[0], H_GRASS, GUMMY[1]); // (between the pond's place and the children's: straight south of the pond it stood between the camera and her there)
+    const bay = bubbleBay(S, folk, H1);
     hill.screens(root.children, [[monkeyPole, folk.aapje.f]]); // (what may stand in the way of the camera that goes round the cake with her)
     const mamaFilm = mamaFlies(S, () => true, hill); // the first time on the risen island: mama flies over to the castle's tower, and the baby wants to fly too (mamafly.js)   // the giant gummy bear in his pond of lemonade, in the south-east (gummy.js); (not straight south of the painting corner: from the camera he stood in front of it)
     return {
@@ -767,17 +790,36 @@ export default {
         }
         if (!risen && rising < 0) return;
         gummy.step(e);
-        // the camera goes round with her: it stands outside the hill and looks in at its middle, so what lies further round
-        // stays hidden behind the hill until she gets there (as on the cake's stair, macarons.js). Only on the island and
-        // when nothing else has the camera; the cake's own camera on its stair and top comes after and wins
-        if (!S.playing() && onIsle(S.girl.x, S.girl.z)) {
-          const dx = (S.girl.x - hubW[0]) / 17.0,
-            dz = (S.girl.z - hubW[1]) / 13.0;
-          if (Math.hypot(dx, dz) > 0.12) yawNow = Math.atan2(dx, dz);
-          // (and the higher she is, the higher it stands: down on the shore it is low, so the hill hides what lies round it;
-          // up on the lawn and the garden it looks over the shore's tall things, the rainbow and the gummy bear, to her)
-          const up = Math.min(1, Math.max(0, (S.girl.y - H_GRASS) / (H2 - H_GRASS)));
-          S.lens({ yaw: yawNow, rise: 0.25 + up * 0.22, riseTall: 0.32 + up * 0.2, span: 14 + up * 2 });
+        bay.step(e);
+        // Only reveal the whole cake once she has pulled herself onto its lawn.
+        if (
+          !S.playing() &&
+          S.where() === 'regenboog' &&
+          Math.abs(S.girl.y - H2) < 0.16 &&
+          S.girl.z - oz > -3 &&
+          S.girl.z - oz < 2.85 &&
+          Math.abs(S.girl.x - ox - 3.75) < 5.5
+        ) {
+          S.lens({
+            span: 19.8,
+            tall: 12,
+            rise: 0.25,
+            fy: 1,
+            ly: 2.08,
+            ax: ox + 3.75,
+            az: oz - 3.4,
+            fx: 0.3,
+            fz: 0.28,
+            range: 4.6
+          });
+        }
+        for (const n of sweets) {
+          const p = n.disc.position;
+          const inside = Math.abs(S.girl.y - H1) < 0.27 && Math.hypot(S.girl.x - ox - p.x, S.girl.z - oz - p.z) < 0.34;
+          if (inside && !n.inside) n.play();
+          n.inside = inside;
+          n.t = Math.max(0, n.t - e.dt);
+          n.disc.scale.y = 1 + 0.8 * Math.sin((n.t / 0.38) * Math.PI);
         }
         hill.step(e);
         for (const w of walls) w.step(e);
@@ -795,6 +837,7 @@ export default {
           if (!q.f?.perched) q.step(e);
       },
       toys: {
+        bellen: bay,
         macaronberg: hill,
         mamavlucht: mamaFilm,
         gombeer: gummy,
@@ -859,6 +902,7 @@ export default {
         {
           name: 'palet',
           zone: [PAL[0] - 5.1, PAL[1] - 2.8, PAL[0] + 4.9, PAL[1] + 2.8],
+          fy: 1,
           ax: PAL[0] + 0.2,
           az: PAL[1],
           fx: 0.3,
@@ -871,9 +915,51 @@ export default {
           range: 4,
           min: 4
         },
-        { name: 'boog', zone: [BOW[0] - 5.5, BOW[1] - 2.5, BOW[0] + 3.6, BOW[1] + 3.6], span: 15, tall: 9, rise: 0.3 }, // by the rainbow: far enough back to see the whole arch
-        // (low and close, so the hill hides the far side: the yaw comes from where she is round it, in step)
-        { name: 'regenboog', span: 14, tall: 8.5, rise: 0.25, riseTall: 0.32 }
+        { name: 'boog', zone: [-17, 10, -8.4, 17], span: 12, tall: 8, rise: 0.32, ly: 0.6, pad: 0.2 },
+        {
+          name: 'wafel',
+          zone: [-8.4, 11, -2.5, 17],
+          ax: -6.05,
+          az: 13.3,
+          fx: 0.44,
+          fz: 0.6,
+          span: 9.6,
+          tall: 6.5,
+          rise: 0.26,
+          ly: 0.54,
+          pad: 0.18
+        },
+        {
+          name: 'limonade',
+          zone: [15.1, 5.3, 24, 12.3],
+          ax: 18.9,
+          az: 8.55,
+          fx: 0.38,
+          fz: 0.45,
+          span: 11.4,
+          tall: 7.6,
+          rise: 0.32,
+          ly: 0.68,
+          pad: 0.3
+        },
+        {
+          name: 'linten',
+          zone: [5.5, 3.55, 12.2, 8.5],
+          ax: 8.3,
+          az: 5.7,
+          fx: 0.45,
+          fz: 0.55,
+          span: 10.4,
+          tall: 7.1,
+          rise: 0.52,
+          fy: 1,
+          ly: 0.25,
+          pad: 0.28
+        },
+        { name: 'wolken', zone: [-2.5, 11, 4.6, 18], span: 10.2, tall: 7.3, rise: 0.35, ly: 0.45 },
+        // by the rainbow: far enough back to see the whole arch
+
+        { name: 'regenboog', span: 11.6, tall: 8, fy: 1, ly: 0.48, rise: 0.48, riseTall: 0.32 }
       ],
       spots: {
         snoeppot: gummy.spots.snoeppot,
