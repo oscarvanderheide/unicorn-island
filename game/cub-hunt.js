@@ -48,15 +48,15 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
 
   // ---- the west: three bushes in a row; the cub is in the one furthest from the bear, nearest the rainbow
   const bushAt = [
-    [-16, 3.3],
-    [-12.8, 3.65],
-    [-9.6, 3.2]
+    [-14.8, 3.3],
+    [-11.8, 3.65],
+    [-8.8, 3.2]
   ];
   const bushes = bushAt.map(([x, z], i) => prop(hedge(1.6, i === 1), x, z));
-  ground(blob(-12.8, 4.1, 5.2, 1.5, 71, 40), 0.011, '#c3d891');
+  ground(blob(-11.8, 4.1, 5.2, 1.5, 71, 40), 0.011, '#c3d891');
   const shake = [0, 0, 0];
   // the cub crouches behind the first bush; only its ears come up over it
-  const ears = prop(cub(coats[0], false, 0.84), -16.2, 3.05);
+  const ears = prop(cub(coats[0], false, 0.84), -15, 3.05);
   bushes.forEach((b, j) => {
     const [x, z] = bushAt[j];
     bind(b, x, z + 1.25, () => {
@@ -146,7 +146,7 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
     const e = home(0) || run?.i === 0 ? 0 : peek(0, stuck ? 2 : 1.3);
     ears.visible = !home(0) && run?.i !== 0;
     ears.position.y = -0.3 + (stuck ? 1.4 : 1.1) * e;
-    if (e > 0 && !wasE && near(-14, 3.5, stuck ? 16 : 10)) sfx.giggle();
+    if (e > 0 && !wasE && near(-13, 3.5, stuck ? 16 : 10)) sfx.giggle();
     wasE = e > 0;
     bushes.forEach((b, j) => {
       shake[j] = Math.max(0, shake[j] - dt);

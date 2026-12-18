@@ -36,7 +36,8 @@ export default async function (t) {
   await until(() => t.ev('__p.toy("regenboog").landed===1&&!__p.info().playing'), 150);
   await t.sleep(1800);
   await shot('landing');
-  await move(-9.6, 8.7);
+  await move(-12, 6.3);
+  await move(-8, 6.1);
   await shot('path');
   await move(-4.6, 6.6);
   await shot('bend');
@@ -53,7 +54,7 @@ export default async function (t) {
   await shot('bushes');
   await until(async () => (await read()).peek[0] > 0.5, 60);
   await t.shot('tmp-shots/peek-w.png');
-  await click(-16, 0.8, 3.3);
+  await click(-14.8, 0.8, 3.3);
   await want('cubs', 1);
   await shot('bush-found');
   // east: the trees by the wall

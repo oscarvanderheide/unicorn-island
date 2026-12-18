@@ -1,5 +1,6 @@
 import { cubHunt } from './cub-hunt.js';
-import { THREE, slab, blob, paper, whiteEdge, grassMap, grassBump } from './kit.js';
+import { THREE, slab, blob, paper, whiteEdge, grassMap, grassBump, inPoly } from './kit.js';
+import { leafPiles } from './leafpile.js';
 import { missing, valley, cub, biscuit, hedge, tree, cottage, mill, garland, love } from './biscuit-cards.js';
 import { standCard } from './cardfield.js';
 import { CLOUD } from './sweetcards.js';
@@ -57,7 +58,7 @@ const coats = ['#f5798a', '#62c6ab', '#ae8ae8'];
 const clearing = {
   name: 'biscuit',
   mist: true,
-  zone: [-32, 29.9, 13, 49],
+  zone: [-38, 29.9, 13, 49],
   ax: X,
   az: 35.1,
   span: 13.6,
@@ -120,14 +121,13 @@ export function biscuitGate(S) {
     '#f5d8b7'
   );
   const burst = (x, y, z, n = 12) => S.confetti(ox + x, y, oz + z, BANDS, n, S.starGeo, 1.9);
-  const entry = rainbow(S, X - 19, 0, Z + 10, 3.4, false);
+  // (against the wall at the back of the bay's west end, so the way west runs in front of it, never behind it)
+  const entry = rainbow(S, X - 21.2, 0, Z + 3.6, 3.4, false);
   // (the island's own candy pink, a hair under it where they overlap; the walled bay's sandy lawn lies on it)
   root.add(slab(cove, -0.004, 0.91, paper('#f4d2de', { map: grassMap, bump: grassBump }), paper('#91544b')));
   // Where she can walk, for now: the walled bay and the village behind the doors. The land either side of the village
   // is there to be seen (from the bay, from the air) until the town is built on it (docs/islands/regenboog-town-plan.md).
-  S.floor(
-    0,
-    smooth([
+  const walk = smooth([
       [-26.5, -3],
       [-6, -3],
       [-6, -11],
@@ -146,8 +146,31 @@ export function biscuitGate(S) {
       [-17, 15.5],
       [-23.5, 13],
       [-26, 8]
-    ]).map(([x, z]) => [x + X, z + Z]),
-    0.3
+    ]).map(([x, z]) => [x + X, z + Z]);
+  S.floor(0, walk, 0.3);
+  // Sprinkle heaps in the bay's west end, near the rainbow's foot (Oscar: "there should be sprinkles in this part
+  // already"): walk into one and the sprinkles burst up and patter down, and lie where they fall to be kicked again
+  // (leafpile.js, as the forest's leaf piles)
+  const sprinkles = leafPiles(
+    S,
+    [
+      [X - 20.2, Z + 7.2, 60, 1.1],
+      [X - 14.2, Z + 9.6, 50, 1]
+    ],
+    () => 0,
+    (x, z) => inPoly(walk, x, z),
+    {
+      shape: [
+        [-0.075, -0.016],
+        [0.075, -0.016],
+        [0.085, 0],
+        [0.075, 0.016],
+        [-0.075, 0.016],
+        [-0.085, 0]
+      ],
+      cols: ['#ff8fb4', '#ffd166', '#7fd1c7', '#b69cf0'],
+      mound: '#fbe3ea'
+    }
   );
   // The biscuit wall itself, sea to sea, either side of the doors: from above a line across the island.
   const brick = paper('#f1a154'),
@@ -173,7 +196,6 @@ export function biscuitGate(S) {
   stage.visible = false;
   // The whole accessible shoreline fits inside the clearing. No route round a hinge.
   const wall = (x, z, w, d) => S.wall(X + x, Z + z, w, d);
-  wall(-22, 7, 5, 10);
   wall(-14, -0.25, 12, 1.98);
   wall(13, -0.25, 11, 1.98);
   wall(0, -8, 10, 1.9);
@@ -227,8 +249,8 @@ export function biscuitGate(S) {
   // Biscuits laid like stepping stones from the rainbow's foot towards the doors; they are eaten up once she has met the bear.
   const biscuits = [];
   for (let i = 0; i < 13; i++) {
-    const x = -13.6 + i,
-      z = 9.9 - i * 0.34 + 0.53 * Math.sin(i * 0.47);
+    const x = -15.2 + i * 1.13,
+      z = 6.5 - i * 0.08 + 0.4 * Math.sin(i * 0.47);
     const disc = ground(blob(x, z, 0.44, 0.35, 130 + i, 14), 0.025, '#fff0c8');
     biscuits.push(disc);
     disc.userData.tapWhenVisible = true;
@@ -432,10 +454,11 @@ export function biscuitGate(S) {
     };
     S.play(film);
   }
-  function step({ dt }) {
+  function step(e) {
+    const { dt } = e;
     back.visible = !!gear.biscuitOpen;
     if (!gear.biscuitOpen && !gear.cubsHome && !gear.metCub) opening = 0;
-    if (girl.z < oz - 11 || Math.abs(girl.x - ox) > 29 || girl.z > oz + 19) {
+    if (girl.z < oz - 11 || Math.abs(girl.x - ox) > 33 || girl.z > oz + 19) {
       landed = false;
       // From high up (flying over on the unicorn, or the world seen whole) the bay, the wall and the village are there as
       // they are: the doors as she left them. Down on the island it is put away, so the shots on its south shore, which
@@ -449,6 +472,7 @@ export function biscuitGate(S) {
       return;
     }
     stage.visible = true;
+    sprinkles.step(e);
     // Anchor a story save here once her feet touch the ground.
     if (!landed && !S.playing() && S.where() === 'regenboog' && girl.z > oz && girl.z < oz + 17) {
       landed = true;

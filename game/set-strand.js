@@ -440,8 +440,8 @@ export default {
       { name: 'strand', stand: S.at([JE - 0.3, 0]), moor: S.at([JE + 1.2, 0]) },
       {
         name: 'regenboog',
-        stand: S.at([rb[0] + RBJ.x1 - 1.9, rb[1]]),
-        moor: S.at([rb[0] + RBJ.x1 - 3.4, rb[1]]),
+        stand: S.at([rb[0] + RBJ.x1 - 1.9, rb[1] + (RBJ.z0 + RBJ.z1) / 2]),
+        moor: S.at([rb[0] + RBJ.x1 - 3.4, rb[1] + (RBJ.z0 + RBJ.z1) / 2]),
         low: true,
         open: () => !S.shared.island || S.shared.island.risen()
       }

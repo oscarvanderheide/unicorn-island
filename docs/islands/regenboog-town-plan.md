@@ -13,14 +13,15 @@ Everything listed below already exists in the game and gets a place with a reaso
 ## Beats
 
 1. **The doors part** (built): the bear family runs in, the camera rises over the doors.
-2. **The town square** (just north of the gate, where the backdrop village is now, made real and walkable; no more cut
-   through the bakery). Small and round: the bakery, the bears' home, bunting. Over the roofs to the north the cake
+2. **The town square** (just north of the gate). Oscar on the village built there now: "i dont like the current village
+   that we enter when the gates open so when proceeding make sure it doesnt stay as is". So the cottages, mill and
+   backdrop behind the doors go, and the square is built new, real and walkable, with no cut through the bakery. Small and round: the bakery, the bears' home, bunting. Over the roofs to the north the cake
    stands tall (the goal, seen but out of reach). Two lanes bend away west and east between houses, so neither quarter
    is seen from the square; a wider way runs north towards the cake. One still shot for the square.
-3. **The games quarter** (west, by the jetty): the memory, stamp and xylophone houses round a little fairground, the
-   maypole children (both sisters can join their dance), the drums, and the parrot on its perch by the jetty (the oar
-   game and the boat, as now). Opened with a view from the lane's bend. Play: the dance, the drums, the games
-   themselves. Thread: one game house gives a prize sweet.
+3. **The games quarter** (west): the memory, stamp and xylophone houses round a little fairground and the maypole
+   children (both sisters can join their dance). Opened with a view from the lane's bend. Play: the dance, the games
+   themselves. Thread: one game house gives a prize sweet. (The jetty, the boat, the drums and the parrot are in the bay
+   since 2026-12-18; the way home is back through the doors.)
 4. **The sweets quarter** (east): the candy floss lady's stall, the gumball machine, the alpacas carrying sacks of sugar,
    the painter's palette (icing a biscuit, *new* use), a lemonade stand. Play: a sprinkle heap to kick through, candy
    floss to eat, the alpacas trotting after her. Thread: the gumball machine gives the second sweet.

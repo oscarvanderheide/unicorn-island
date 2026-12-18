@@ -82,8 +82,8 @@ const LAWN = blob(1.25, -1.5, 17.0, 13.0, 731, 96, 0.025);
 const GARDEN = blob(1.88, -4.0, 8.75, 6.75, 732, 64, 0.025);
 /** the height of the land at (x, z), the set's measure: which level it is on */
 const levelAt = (x, z) => (inPoly(GARDEN, x, z) ? H2 : inPoly(LAWN, x, z) ? H1 : H_GRASS);
-const PERCH = [-17.38, 2.88, 1.25],
-  DRUMS = [-19.88, 2.62]; // (the parrot's perch, and its stone with the drums round it, by the jetty south of the path: parrotoar.js; a step and a half further in from the jetty, Oscar 2026-12-01: "the drums are also kinda close to the jetty")
+const PERCH = [-24.0, 41.06, 1.25],
+  DRUMS = [-26.5, 40.8]; // (the parrot's perch, and its stone with the drums round it, by the jetty south of the path: parrotoar.js; a step and a half further in from the jetty, Oscar 2026-12-01: "the drums are also kinda close to the jetty")
 // (the monkey on his giant lollipop at the east end of the lollipop row, by the round place: west of the stamp house
 // his lollipop stood between the camera and her at the xylophone house's door)
 const MONKEY = [-12.0, 4.25];
@@ -164,8 +164,8 @@ export default {
       for (let k = 0; k < m; k++) out.push(Pl[(g.i + 1 + k) % L]);
       return out;
     };
-    const SAND = notch(SAND0),
-      GRASS = notch(GRASS0);
+    const SAND = SAND0,
+      GRASS = GRASS0; // (no jetty notch: the jetty is in the bay now)
 
     // the rainbow island's own look (Oscar: the islands felt alike): 'candy land', ground of candy-floss pink, a striped path, clouds resting on the ground, giant sweets
     const CANDY = paper('#f4d2de', { map: grassMap, bump: grassBump }),
@@ -178,34 +178,20 @@ export default {
     root.add(
       slab(blob(PONDC[0], PONDC[1], 2.68, 1.66, 603, 32, 0.06), H_GRASS + 0.008, 0.008, P('#fbd3e3'), P('#fbd3e3'))
     );
-    // no bridge from the beach any more (Oscar: the boat, as in the pixel game): a short jetty where the boat comes in (boat.js,
-    // set-strand.js). Its planks run into the notch, up to the treads
-    const J0 = BR.x1 - 2.2,
-      JE = N.at(N.deck)[0];
+    // the jetty where the boat comes in (boat.js, set-strand.js), on the walled bay's west shore past the rainbow: its
+    // planks lie level with the candy ground and run a step onto it
+    const BMZ = (BR.z0 + BR.z1) / 2,
+      J0 = BR.x0,
+      JE = BR.x1 + 0.9;
     for (let x = J0; x < JE - 0.02; x += 0.32)
-      root.add(slab(rect(x, BR.z0 - 0.05, Math.min(x + 0.28, JE), BR.z1 + 0.05), DECK, 0.06, P('plank'), edgeMat));
-    for (const x of [J0 + 0.15, N.at(N.shore + 0.15)[0]])
+      root.add(slab(rect(x, BR.z0 - 0.05, Math.min(x + 0.28, JE), BR.z1 + 0.05), 0.02, 0.06, P('plank'), edgeMat));
+    for (const x of [J0 + 0.15, BR.x1 - 0.4])
       for (const z of [BR.z0, BR.z1]) {
         const m = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 6)), P('post'));
         m.castShadow = true;
-        m.position.set(x, DECK - 0.6, z);
+        m.position.set(x, -0.5, z);
         root.add(m);
       }
-    // in the notch two treads of the planks' own wood, up from the deck to the candy ground
-    const treads = [];
-    {
-      const w = N.half - 0.03;
-      [
-        [N.tIn - 0.05, N.tIn + 0.3, H_GRASS],
-        [N.tIn + 0.3, N.deck, H_GRASS - 0.06]
-      ].forEach(([t0, t1, h]) => {
-        const pts = [N.at(t0, -w), N.at(t1, -w), N.at(t1, w), N.at(t0, w)];
-        root.add(slab(pts, h, h + 0.7, P('plank'), edgeMat));
-        treads.push([h, pts]);
-      });
-      // (the ground's floor keeps 0.22 in from its edge, so a floor of candy runs on up to the first tread: she walks on)
-      treads.push([H_GRASS, [N.at(N.tIn - 0.4, -w), N.at(N.tIn, -w), N.at(N.tIn, w), N.at(N.tIn - 0.4, w)]]);
-    }
 
     S.sea({ land: [SAND, cove], x0: -60, x1: 50, z0: -38, z1: 54, deep: [230, 180, 0, 0], fine: 1.8 });
     // under the sea until she has rowed through all seven rings (voyage.js); then it rises (Oscar: "it would be awesome if we
@@ -250,8 +236,7 @@ export default {
         return true;
       }
     }; // (fast: under her boat, which it throws up into the sky: voyage.js)
-    S.floorBox(DECK, J0, BR.z0, JE, BR.z1);
-    for (const [h, pts] of treads) S.floor(h, pts);
+    S.floorBox(0.02, J0, BR.z0, JE, BR.z1);
     // the macaron hill in the east, with its stair and its long slide (macarons.js): its floors before the grass's, so they count
     const HILL = [3.75, -5.25],
       HILLBOX = [HILL[0] - 4, HILL[1] - 2.4, HILL[0] + 4, HILL[1] + 5],
@@ -686,7 +671,7 @@ export default {
     const PLACES = {
       hill: [HILL[0] + 1.9, HILL[1] + 2.6],
       hilltop: [HILL[0] - 0.5, HILL[1]],
-      start: [BR.x1 + 1.2, 0],
+      start: [BR.x1 + 1.2, BMZ],
       middle: [0.62, -1.25],
       drums: [DRUMS[0] - 1.6, DRUMS[1] + 1.4],
       tree: [-6.0, 7.0],
@@ -696,7 +681,7 @@ export default {
       pond: [PONDC[0] - 1.96, PONDC[1] + 1.4],
       shrooms: [-8.25, 0.25],
       rabbit: [8.0, -11.0],
-      west: [BR.x0 + 2, 0],
+      west: [BR.x0 + 2, BMZ],
       memory: [-10.75, -5.62],
       candyfloss: [-17.5, 10.0],
       alpacas: [-0.62, 12.75],
@@ -750,8 +735,8 @@ export default {
     hill.screens(root.children, [[monkeyPole, folk.aapje.f]]); // (what may stand in the way of the camera that goes round the cake with her)
     const mamaFilm = mamaFlies(S, () => true, hill); // the first time on the risen island: mama flies over to the castle's tower, and the baby wants to fly too (mamafly.js)   // the giant gummy bear in his pond of lemonade, in the south-east (gummy.js); (not straight south of the painting corner: from the camera he stood in front of it)
     return {
-      start: [BR.x1 + 1.2, 0],
-      uni: [BR.x1 + 1.0, 0.75],
+      start: [BR.x1 + 1.2, BMZ],
+      uni: [BR.x1 + 1.0, BMZ + 0.75],
       // the parrot keeps its stone (it has the oar) and the monkey its lollipop
       pets: [live.flamingo, live.flamingo2, live.konijn, folk.alpaca, folk.alpaca2].map(c => c.f),
       shadow: { follow: 20 },
@@ -879,7 +864,7 @@ export default {
         },
         {
           name: 'brug-regenboog',
-          zone: [BR.x0 + 0.9, -1.5, BR.x1 - 0.2, 1.5],
+          zone: [BR.x0 + 0.9, BMZ - 1.5, BR.x1 - 0.2, BMZ + 1.5],
           span: 26,
           tall: 13,
           rise: 0.42,

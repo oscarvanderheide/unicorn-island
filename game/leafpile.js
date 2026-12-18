@@ -16,15 +16,18 @@ const LEAF = [
   [0.03, -0.03],
   [-0.03, -0.035]
 ];
-const COLS = ['#d9a066', '#c98a5e', '#e2b56b', '#b9785a'];
+const LEAVES = ['#d9a066', '#c98a5e', '#e2b56b', '#b9785a'];
 
 /**
  * piles: [[x, z, leaves, size = 1], ...] where they lie (size: how wide and high the heap); ground(x, z): the floor's height there; free(x, z): may a leaf land there
- * (on the island's grass, not in the sea)
+ * (on the island's grass, not in the sea). kind: { shape, cols, mound } for heaps of something else than leaves (the candy
+ * island's sprinkles: set-regenboog.js, biscuit-gate.js)
  */
-export function leafPiles(S, piles, ground, free) {
+export function leafPiles(S, piles, ground, free, kind = {}) {
+  const SHAPE = kind.shape || LEAF,
+    COLS = kind.cols || LEAVES;
   const R = rng(4711),
-    geo = card(LEAF, 0.006, paper(COLS[0])).geometry,
+    geo = card(SHAPE, 0.006, paper(COLS[0])).geometry,
     leaves = [];
   piles.forEach(([px, pz, n, size = 1], pile) => {
     for (let i = 0; i < n; i++) {
@@ -72,7 +75,7 @@ export function leafPiles(S, piles, ground, free) {
   const slot = leaves.map(l => leaves.filter(o => o.col === l.col).indexOf(l));
   // the mound under each pile: a low dome of brown paper that sinks as its leaves are kicked away
   const mounds = piles.map(([px, pz, n, size = 1]) => {
-    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 6, 0, 6.283, 0, Math.PI / 2), paper('#b37a4f'));
+    const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 6, 0, 6.283, 0, Math.PI / 2), paper(kind.mound || '#b37a4f'));
     m.position.set(px, ground(px, pz) - 0.01, pz);
     m.scale.set(0.5 * size, 0.16 * size, 0.36 * size);
     m.receiveShadow = true;

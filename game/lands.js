@@ -163,7 +163,9 @@ export function regenboogLand() {
     SAND: blob(0, 0, 27.0, 19.0, 601, 120, 0.04),
     GRASS: blob(0, -0.1, 26.2, 18.2, 602, 120, 0.04),
     POND: blob(9.24, 3.64, 2.5, 1.7, 603, 32, 0.06), // (bigger again, and everything on it further apart: Oscar, "candy island still feels cramped")
-    bridge: { x0: -29.2, x1: -25.8, z0: -0.6, z1: 0.6 }
+    // (since 2026-12-18 in the walled bay in the south, past the rainbow on its west shore: biscuit-gate.js. Oscar: "thats
+    // also where the jetty should be with the boat but we cant use it cuz of the missing oar")
+    bridge: { x0: -35.3, x1: -31.9, z0: 37.4, z1: 38.6 }
   };
 }
 
