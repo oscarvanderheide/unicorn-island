@@ -295,3 +295,25 @@ export function ring() {
     dot(120, 4, 70, '#6fc7d8', 9);
   });
 }
+
+// The lemonade stand in the sweets quarter: a little table under a striped awning, a big jug and glasses on it.
+export function lemonadeStand() {
+  return print(300, 300, 1.75, ({ dot, box, path }) => {
+    box(40, 150, 14, 140, 6, chocolate);
+    box(246, 150, 14, 140, 6, chocolate);
+    for (let i = 0; i < 6; i++) path('M' + (24 + i * 42) + ' 40 l42 0 0 62 -42 0Z', i % 2 ? milk : honey);
+    for (let i = 0; i < 6; i++) dot(45 + i * 42, 104, 21, i % 2 ? milk : honey, 14);
+    path('M20 40 L280 40', chocolate, 8);
+    box(26, 196, 248, 26, 10, '#c9864f');
+    box(30, 222, 240, 60, 8, '#f2c57c');
+    for (let i = 0; i < 4; i++) dot(70 + i * 54, 252, 11, i % 2 ? '#ffe36e' : '#ffd23f');
+    box(126, 120, 48, 74, 16, '#fff7c4');
+    box(132, 136, 36, 54, 12, '#ffe36e');
+    path('M172 132 Q194 146 172 168', '#fff7c4', 8);
+    for (const x of [74, 218]) {
+      box(x - 14, 158, 28, 38, 6, '#fffbe0');
+      box(x - 11, 168, 22, 26, 5, '#ffe36e');
+      dot(x + 6, 160, 8, '#ffd23f');
+    }
+  });
+}

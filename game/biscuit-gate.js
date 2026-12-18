@@ -1,7 +1,7 @@
 import { cubHunt } from './cub-hunt.js';
 import { THREE, slab, blob, paper, whiteEdge, grassMap, grassBump, inPoly } from './kit.js';
 import { leafPiles } from './leafpile.js';
-import { missing, valley, cub, biscuit, hedge, tree, cottage, mill, garland, love } from './biscuit-cards.js';
+import { missing, cub, biscuit, hedge, tree, love } from './biscuit-cards.js';
 import { standCard } from './cardfield.js';
 import { CLOUD } from './sweetcards.js';
 import { rainbow, BANDS } from './wonders.js';
@@ -71,18 +71,6 @@ const clearing = {
   pad: 0.08,
   range: 4
 };
-const square = {
-  ...clearing,
-  name: 'bakery',
-  zone: [-20, 18.95, 5, 29.91],
-  az: 25.5,
-  span: 12,
-  tall: 9,
-  ly: 1.25,
-  rise: 0.22,
-  fx: 0.52,
-  fz: 0.43
-};
 export function biscuitGate(S) {
   const { root, girl, uni, sfx, gear } = S;
   const [ox, oz] = S.at([X, Z]);
@@ -125,28 +113,8 @@ export function biscuitGate(S) {
   const entry = rainbow(S, X - 21.2, 0, Z + 3.6, 3.4, false);
   // (the island's own candy pink, a hair under it where they overlap; the walled bay's sandy lawn lies on it)
   root.add(slab(cove, -0.004, 0.91, paper('#f4d2de', { map: grassMap, bump: grassBump }), paper('#91544b')));
-  // Where she can walk, for now: the walled bay and the village behind the doors. The land either side of the village
-  // is there to be seen (from the bay, from the air) until the town is built on it (docs/islands/regenboog-town-plan.md).
-  const walk = smooth([
-      [-26.5, -3],
-      [-6, -3],
-      [-6, -11],
-      [6, -11],
-      [6, -3],
-      [23.5, -3],
-      [22.5, 3],
-      [20.5, 10],
-      [16, 13.8],
-      [11, 15.2],
-      [7.5, 17.8],
-      [3.5, 19.8],
-      [-2, 20],
-      [-7.5, 18],
-      [-10, 16],
-      [-17, 15.5],
-      [-23.5, 13],
-      [-26, 8]
-    ]).map(([x, z]) => [x + X, z + Z]);
+  // The bay and the town behind the doors are one land: the walls and the doors keep her in the bay until they open.
+  const walk = cove;
   S.floor(0, walk, 0.3);
   // Sprinkle heaps in the bay's west end, near the rainbow's foot (Oscar: "there should be sprinkles in this part
   // already"): walk into one and the sprinkles burst up and patter down, and lie where they fall to be kicked again
@@ -198,9 +166,6 @@ export function biscuitGate(S) {
   const wall = (x, z, w, d) => S.wall(X + x, Z + z, w, d);
   wall(-14, -0.25, 12, 1.98);
   wall(13, -0.25, 11, 1.98);
-  wall(0, -8, 10, 1.9);
-  wall(-7, -3, 1.8, 4);
-  wall(7, -3, 1.8, 4);
   for (const side of [-1, 1]) wall(side * 4.3, 0, 2.43, 0.46);
   const latch = wall(0, 0, 2, 0.52);
   // A line of high cloud behind the rainbow catches the eye at the top of the arc.
@@ -259,73 +224,8 @@ export function biscuitGate(S) {
     });
   }
   const hunt = cubHunt(S, { prop, ground, wall, ox, oz, burst, coats });
-  // Beyond the doors. The high skyline also keeps the old summit out of the picture.
-  const town = group(0, 0, 0, stage);
-
-  prop(valley(), 0, -10.65, -0.3, town);
-  for (const s of [-1, 1]) {
-    prop(tree(4.56, '#ffaabd'), s * 3, -9.41, 0, town);
-    prop(hedge(1.91, false), s * 2.35, -7.12, 0, town);
-    prop(tree(6.6, '#93d1c2'), s * 6.8, -8.17, 0, town);
-  }
-  const bakery = prop(cottage(3.7, '#e36277', '#ed9d59'), 0, -6.45, 0, town);
-  prop(cottage(3.35, '#58afac', '#eaa476'), -4.25, -5.56, 0, town);
-  prop(cottage(4.03, '#ae75b7', '#ffc879'), 4.6, -5.8, 0, town);
-  const axle = group(3.65, 1.22, -5.1, town);
-  prop(mill(), 0, 0, -1.19, axle);
-  for (const side of [-1, 1]) {
-    prop(garland(), side * 4.12, -4.88, 3.55, town).rotation.z = side * 0.09;
-    prop(hedge(1.48, false), side * 5.48, -3.96, 0, town);
-    prop(tree(5.2, side > 0 ? '#ffb4b3' : '#9ed8c8'), side * 6.28, -2.16, 0, town);
-    prop(hedge(1.35, true), side * 5.3, -1.75, 0, town);
-  }
-  ground(
-    [
-      [-0.7, 0],
-      [0.7, 0],
-      [1.81, -6.6],
-      [-1.81, -6.6]
-    ],
-    0.012,
-    '#fcedc2'
-  );
-  ground(blob(0, -3.35, 3.11, 1.66, 66, 50, 0.022), 0.023, '#f6be91');
-  ground(blob(0, -3.35, 2.89, 1.52, 66, 50, 0.022), 0.034, '#fff0c8');
-  ground(
-    [
-      [2, -6.9],
-      [5, -6.9],
-      [5, -4],
-      [8, -3],
-      [8, -1.6],
-      [3.6, -3]
-    ],
-    0.026,
-    '#94584a'
-  );
-  const neighbours = [-1, 1].map((s, i) => prop(cub(coats[i], false, 0.94), s * 2.73, -4.53, 0, town));
-  wall(3.91, -5.7, 1.46, 1.13);
-  wall(-4.18, -5.83, 1.33, 0.68);
-  // A passage through the bakery connects this opening to the rest of Candy Island.
-  S.door('bakker', [X - 0.65, Z - 6.19, X + 0.65, Z - 5.73], [X, Z - 4.73], [0, -1], true);
-  S.door('bakker', [-12.02, 14.31, -10.61, 14.69], [-11.3, 15.08], [0, -1], true, null, 0, () => !!gear.biscuitOpen);
-  S.tap(
-    bakery,
-    () => {
-      if (gear.biscuitOpen && !S.playing()) S.walkThen(ox, oz - 5.53, () => S.through('bakker', 0));
-    },
-    'bakker'
-  );
-  // The heart framed by the original arch marks the return passage.
-  const back = put(love(), -11.31, 1.05, 13.4);
-  back.userData.tapWhenVisible = true;
-  S.tap(
-    back,
-    () => {
-      if (gear.biscuitOpen && !S.playing()) S.walkThen(ox - 5.31, oz - 15.04, () => S.through('bakker', 1));
-    },
-    'terugbakker'
-  );
+  // (beyond the doors lies the town itself now, built on the island: set-regenboog.js. Oscar, 2026-12-18, of the backdrop
+  // village that stood here: "i dont like the current village that we enter when the gates open")
   const parent = group(0.85, 0, 2.54, stage);
   const sad = prop(cub(butter, true), 0, 0, 0, parent);
   const happy = prop(cub(butter), 0, 0, 0, parent);
@@ -355,21 +255,6 @@ export function biscuitGate(S) {
     blending: THREE.AdditiveBlending
   });
   const light = prop(new THREE.Mesh(paneGeo, gold), 0, 0.12, 1.92);
-  // Windows wake up in sequence as the light reaches each house.
-  const windows = [];
-  for (const [x, z, h] of [
-    [0, -6.45, 3.7],
-    [-4.25, -5.56, 3.35],
-    [4.6, -5.8, 4.03]
-  ]) {
-    const glow = gold.clone();
-    for (const side of [-1, 1]) {
-      const pane = prop(new THREE.Mesh(paneGeo, glow), x + side * h * 0.25, z + 0.04, h * 0.3, town);
-      pane.scale.set(1.48, 1.66, 1);
-    }
-    windows.push(glow);
-  }
-  const motes = Array.from({ length: 36 }, (_, i) => prop(new THREE.Mesh(S.starGeo, pearl), 0, 0, 0, town));
   let landed = false;
   let time = 0,
     age = 0,
@@ -456,16 +341,14 @@ export function biscuitGate(S) {
   }
   function step(e) {
     const { dt } = e;
-    back.visible = !!gear.biscuitOpen;
     if (!gear.biscuitOpen && !gear.cubsHome && !gear.metCub) opening = 0;
-    if (girl.z < oz - 11 || Math.abs(girl.x - ox) > 33 || girl.z > oz + 19) {
+    if (girl.z < oz - 17 || Math.abs(girl.x - ox) > 33 || girl.z > oz + 19) {
       landed = false;
       // From high up (flying over on the unicorn, or the world seen whole) the bay, the wall and the village are there as
       // they are: the doors as she left them. Down on the island it is put away, so the shots on its south shore, which
       // look north from over the wall, see past it.
       const high = S.camAt()[2] > 22;
       stage.visible = high;
-      town.visible = high && !!gear.biscuitOpen;
       leaves.visible = wings.visible = high;
       left.position.x = gear.biscuitOpen ? -8.23 : -2.33;
       right.position.x = -left.position.x;
@@ -508,21 +391,9 @@ export function biscuitGate(S) {
     gold.opacity = 0.55 + 0.18 * glow;
 
     latch[2] = door === 1 ? 0 : 2;
-    town.visible = door > 0;
-    windows.forEach((mat, i) => {
-      mat.opacity = ease((door - 0.17 - i * 0.22) * 4) * (0.57 + 0.11 * Math.sin(time * 2 + i));
-    });
     wings.visible = leaves.visible = girl.z > oz - 1.3 || S.camAt()[2] > 22;
     left.position.x = -2.33 - door * 5.9;
     right.position.x = -left.position.x;
-    axle.rotation.z -= dt * 0.48;
-    neighbours.forEach((v, i) => (v.position.y = Math.max(0, Math.sin(time * 4 + i * 3)) * 0.22));
-    motes.forEach((m, i) => {
-      const k = (time * 0.19 + i * 0.382) % 1;
-      m.position.set(Math.sin(i * 31.7) * 5 + 0.28 * Math.sin(time + i), k * 4, -1 - (i % 6));
-      m.rotation.z = time + i;
-      m.scale.setScalar(1.46 * Math.sin(k * Math.PI) ** 2 * (0.59 + 0.41 * Math.sin(time * 4 + i)));
-    });
     // The last little bear leads the family back to the lock. Wait for the child to follow.
     const wait = n === 3 ? ease((age - 1.5) / 1.4) : 0;
     const hug = n === 3 ? Math.sin(Math.PI * ease(age / 1.5)) : 0;
@@ -557,14 +428,14 @@ export function biscuitGate(S) {
   }
   return {
     entry,
-    shots: [clearing, square],
+    shots: [clearing],
     step,
     state: () => ({
       met: !!gear.metCub,
       cubs: count(),
       open: !!gear.biscuitOpen,
       door: opening,
-      town: town.visible,
+      town: !!gear.biscuitOpen,
       bear: parent.visible,
       ...hunt.state()
     })

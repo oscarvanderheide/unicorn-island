@@ -58,3 +58,21 @@ Everything listed below already exists in the game and gets a place with a reaso
 
 Ideas here that are Claude's, not Oscar's: the quarters' contents and sides, the two sweets as the bear's task, the
 cutaway room inside the cake, the slide ending in the square.
+
+## Built (2026-12-18, branch `task/candy-town`, not shipped)
+
+What stands now, by area (the set's measure; `docs/islands/regenboog-town-layout.jpg` is the sketch it follows):
+
+- **The doors and the square.** The backdrop village behind the biscuit doors is gone (`biscuit-gate.js`: no valley, cottages, mill, bakery door or walls behind the doors). The doors open onto the square (-6, 22.5): paving, two gingerbread houses with a garland between them, the slide's end on its north-east edge. Camera `plein`.
+- **West: the games quarter on its terrace** (-19.5, 0.5), one step of 1.0 up, by a stair of three slabs at x -19.1. The three game houses (memory, xylophone, stamps), the maypole with the children, the monkey on his lollipop. Cameras `westbocht` (the lane and the mushrooms at the bend) and `spellen`. The way between the terrace and the cake garden is round by the square and the woods (a gumdrop hedge closes the short cut).
+- **East: the sweets quarter** (16.5, 2.5) on mint ground: the candy floss lady, the gumball machine, the lemonade stand, the palette, the sprinkle heap, the alpacas. Cameras `oostbocht` (the flamingo pond at the bend) and `snoep`.
+- **North: the woods and the cake garden.** Two rows of candy-floss trees along the way north (camera `bospad`, going along with her); outside the rows the ground is closed, so the woods are a way rather than a wood to wander in. Then the garden: the cake with no stair, the gummy bear in his lemonade beside it, the rainbow tree, the rabbit's holes. Camera `taarttuin`, high, so it sees the garden's near corners.
+- **The bear's task** (`game/cake-lift.js`). He starts pale, his bubbles pop as soon as he blows them, and now and then a thought shows what he is missing. A game won in any game house sends a red gummy sweet hopping out of its door. The machine's first turn sends a big green gumball rolling across the sweets quarter into the sprinkle heap, and kicking through the heap brings it out. She carries each to him: red after one, a rainbow bear after both. Then the door in the cake's foot opens.
+- **The bubble lift.** A tap on the door: he blows a bubble round her and one round her baby, and they float in at the door. A cut to the inside of the cake (`game/set-taart.js`, a room beside the world): the bubbles rise past the layers to a round of light. A cut to the top: they come up out of a hatch in the icing and pop. The slide is the way down.
+- **The mama film** plays on the top the first time, as before. With no stair, her sister comes up out of the hatch and afterwards goes down it and out at the cake's door (`mamafly.js`).
+
+Saved in the game: `bearFound` and `bearSweets` (bits: 1 the sweet, 2 the gumball) and `bearRainbow`, cleared with the rest at a new round. Story points: "the town, the doors open" and "the gummy bear a rainbow (the cake opens)".
+
+Fixed on the way, because the town needs them: the baby unicorn follows her own steps when she is on another level (it slid along the terrace's edge and was put beside her); the gumball machine no longer turns again when she walks off from its front; the gummy bear's drawing kept its colour (with fifteen drawings it was taken for a walk cycle).
+
+Checked: `tests/t-paper-candytown.mjs` plays the bear's task across the areas, the lift and the mama film at 750 × 313, with no CONTINUITY lines; `tests/t-paper-biscuit.mjs` runs the doors' film and walks onto the square (its one CONTINUITY line, the girl and her baby overlapping at the gate, was there before). Not done yet: a full look at every place (`/paper-look regenboog`); open play in each quarter beyond what was there; a save made on the old hill puts her back on the new ground at her old spot, which may be somewhere else now.

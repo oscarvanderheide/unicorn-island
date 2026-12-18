@@ -66,7 +66,8 @@ export const WORLDS = [
     'diepzee',
     'verkeer',
     'ziekenhuis',
-    'mri'
+    'mri',
+    'taart'
   ]
 ];
 
@@ -231,4 +232,5 @@ ORIGIN.verkeer = [-34, 64];
  *  traffic island already ask for */
 ORIGIN.ziekenhuis = [-56, -44];
 /** inside the hospital: the scanner's room far beside the world (set-mri.js), in through the hospital's doors */
+ORIGIN.taart = [-380, 490]; // (inside the candy town's cake: set-taart.js)
 ORIGIN.mri = [-200, 300];

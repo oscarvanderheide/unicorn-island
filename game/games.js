@@ -707,6 +707,8 @@ export function gameHouse(S, x, z, y, kind, sign = signFor(kind)) {
       hung: !!frame
     }),
     sheet: () => sheet,
+    // (for tests: a game won, as the sheet's own win calls it)
+    win: () => o.won(kind),
     places: { door: [x, z + D / 2 + 0.7] }
   };
 }

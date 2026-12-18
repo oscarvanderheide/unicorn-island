@@ -65,6 +65,7 @@ import kasteel from './set-kasteel.js';
 import grot from './set-grot.js';
 import hol from './set-hol.js';
 import winkel from './set-winkel.js';
+import taart from './set-taart.js';
 import kat from './set-kat.js';
 import kasteelzaal from './set-kasteelzaal.js';
 import kasteeltoren from './set-kasteeltoren.js';
@@ -117,6 +118,7 @@ const SETS = {
   grot,
   hol,
   winkel,
+  taart,
   kat,
   boomhut,
   blokhut,
@@ -827,7 +829,7 @@ const WATCH = {
   bos: [3.8, -38.2],
   wei: [40.3, 3.5],
   strand: [33.0, 33.4],
-  regenboog: [147.05, 66.78], // (by the flamingos' pond on the shore, since the island is a hill: set-regenboog.js)
+  regenboog: [151.45, 74.73], // (by the flamingos' pond at the town's east bend: set-regenboog.js)
   kasteel: [98.6, 2.0],
   sneeuw: [17.6, -97.0]
 };
@@ -846,11 +848,11 @@ const HIDES = {
     [73.97, -4.01]
   ],
   regenboog: [
-    // (since the island is a hill, 2026-12-17: on the quiet shore behind it, on the shore north of the jetty, on the shore
-    // east of the gumball machine)
-    [123.05, 39.24],
-    [113.05, 47.28],
-    [155.05, 49.53]
+    // (the candy town, 2026-12-18: behind a tree of the woods on the way north, behind the lemonade stand, behind the
+    // bears' home on the square)
+    [126.05, 62.93],
+    [157.05, 55.23],
+    [124.45, 71.43]
   ],
   kasteel: [
     [98.41, 7.26],
@@ -1687,7 +1689,8 @@ function makeFigure(name, spec0) {
     h,
     W,
     H,
-    cyc: frames > WALK,
+    // (more drawings than a walk has are a walk, unless the figure says it is `still`: the gummy bear's colours)
+    cyc: frames > WALK && !spec0.still,
     view: 'side',
     x: 0,
     z: 0,
@@ -1803,6 +1806,7 @@ function makeFigure(name, spec0) {
   return fig;
 }
 const fig = (name, k) => makeFigure(name, FIGS[k]);
+const uniTrail = []; // (her last steps: the unicorn follows them when she is on another level, below)
 const girl = fig('girl', ASK.get('who') === 'fenna' ? 'fenna' : 'anna');
 const uni = fig('unicorn', 'baby');
 for (const f of [girl, uni]) tapTarget(f.g, () => tapFigure(f), baseTaps, baseSpots);
@@ -3915,6 +3919,9 @@ function goHome() {
     delete gear.cubMask;
     delete gear.metCub;
     delete gear.biscuitOpen;
+    delete gear.bearFound;
+    delete gear.bearSweets;
+    delete gear.bearRainbow;
     delete gear.wingTry;
     delete gear.sawMama;
     delete gear.babyFell;
@@ -4421,6 +4428,7 @@ const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 },
     'hol',
     'grot',
     'winkel',
+    'taart',
     'kat',
     'boomhut',
     'blokhut',
@@ -6346,7 +6354,37 @@ const STORY_POINTS = [
         {
           stage: 'baby',
           gear: { ...T2, sawMama: false, parrotOar: 'water' },
-          at: ['regenboog', 'tree'],
+          at: ['regenboog', 'start'],
+          seen: ['ei', 'uitgekomen', 'eiland']
+        }
+      ],
+      [
+        'Candy island: the town, the doors open',
+        {
+          stage: 'baby',
+          gear: { ...T2, sawMama: false, parrotOar: 'water', island: true, metCub: true, cubsHome: 3, cubMask: 7, biscuitOpen: true },
+          at: ['regenboog', 'square'],
+          seen: ['ei', 'uitgekomen', 'eiland']
+        }
+      ],
+      [
+        'Candy island: the gummy bear a rainbow (the cake opens)',
+        {
+          stage: 'baby',
+          gear: {
+            ...T2,
+            sawMama: false,
+            parrotOar: 'water',
+            island: true,
+            metCub: true,
+            cubsHome: 3,
+            cubMask: 7,
+            biscuitOpen: true,
+            bearFound: 3,
+            bearSweets: 3,
+            bearRainbow: true
+          },
+          at: ['regenboog', 'gummy'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
       ],
@@ -7201,7 +7239,26 @@ function frame(now) {
       /* a toy has the unicorn (the seesaw): it stays where the toy puts it; or it is not hatched yet */
     } else if (d > 1.35) {
       const s = Math.min(3.2, (d - 1.1) * 3) * dt;
-      if (move(uni, (dx / d) * s, (dz / d) * s)) uni.walking = true;
+      // (she on another level than it, the candy town's terrace: it goes the way she went, by the stair, step by step of
+      // hers; straight at her it slid along the terrace's edge and was put beside her in one frame, the watchdog found it)
+      let k = -1,
+        best = 2.5;
+      if (Math.abs((girl.y || 0) - (uni.y || 0)) > 0.3)
+        uniTrail.forEach(([x, z], i) => {
+          const e = Math.hypot(x - uni.x, z - uni.z);
+          if (e < best) {
+            best = e;
+            k = i;
+          }
+        });
+      if (k >= 0) {
+        const [tx, tz] = uniTrail[Math.min(uniTrail.length - 1, k + 1)],
+          ex = tx - uni.x,
+          ez = tz - uni.z,
+          e = Math.hypot(ex, ez) || 1;
+        if (move(uni, (ex / e) * Math.min(s, e), (ez / e) * Math.min(s, e))) uni.walking = true;
+        if (Math.abs(ex) > 0.3) uni.face = Math.sign(ex);
+      } else if (move(uni, (dx / d) * s, (dz / d) * s)) uni.walking = true;
       else if (d > 4) {
         const cands = [
           [girl.x - girl.face * 0.9, girl.z + 0.3],
@@ -7213,8 +7270,15 @@ function frame(now) {
         uni.x = cx;
         uni.z = cz;
       }
-      if (Math.abs(dx) > 0.3) uni.face = Math.sign(dx);
+      if (k < 0 && Math.abs(dx) > 0.3) uni.face = Math.sign(dx);
     }
+    // her steps, for the unicorn to follow between levels (above)
+    const lt = uniTrail[uniTrail.length - 1];
+    if (!lt || Math.hypot(girl.x - lt[0], girl.z - lt[1]) > 0.35) {
+      uniTrail.push([girl.x, girl.z]);
+      if (uniTrail.length > 60) uniTrail.shift();
+    }
+    if (d < 0.6 || (lt && Math.hypot(girl.x - lt[0], girl.z - lt[1]) > 3)) uniTrail.length = 0;
   }
 
   stepMask(dt);

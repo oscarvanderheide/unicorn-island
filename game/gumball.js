@@ -169,6 +169,8 @@ export function gumballs(S, x, y, z) {
     chews = 0,
     pops = 0,
     rest = 0,
+    wasIn = false,
+    lastZ = 0,
     next = 0,
     gum = null,
     from = null,
@@ -347,17 +349,14 @@ export function gumballs(S, x, y, z) {
       } // (the island rising shows every figure it has: what waits unseen is hidden again here)
       if (mode !== 'chew') bub.g.visible = false;
       // walking into the machine's front turns the crank, as a tap does (not again straight after, so she can walk on)
+      // (walking in, from outside: after a turn she walked off and turned it again, and again, 2026-12-18)
       rest = Math.max(0, rest - dt);
-      if (
-        !mode &&
-        !rest &&
-        girl.walking &&
-        !S.playing() &&
-        girl.z > mz + 0.2 &&
-        Math.abs(girl.x - mx) < 0.45 &&
-        girl.z - mz < 0.78
-      )
-        crank();
+      // (and towards it: off from beside its front she walked across it and turned it again)
+      const inFront = girl.z > mz + 0.2 && Math.abs(girl.x - mx) < 0.45 && girl.z - mz < 0.78,
+        toward = girl.z < lastZ - 1e-4;
+      if (!mode && !rest && girl.walking && !S.playing() && inFront && !wasIn && toward) crank();
+      wasIn = inFront;
+      lastZ = girl.z;
     }
   };
 }

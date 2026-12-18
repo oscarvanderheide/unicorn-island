@@ -14,10 +14,16 @@ const COLS = [
   ['#E8505B', '#F59AA0', '#B8323F'],
   ['#5DBB63', '#A6E3A0', '#3C8E46'],
   ['#F2C14E', '#FBE39A', '#C9962A'],
-  null
-]; // red, green, yellow, rainbow: body, shine, shade
+  null,
+  ['#EAD8DA', '#FAF2F3', '#C4AEB2']
+]; // red, green, yellow, rainbow, and pale (the candy town's bear before he has had his sweets): body, shine, shade
+const PALE = 4;
+// his frames (GOMBEER): calm, happy and the hug for each colour; pale has its own three at the end
+const calmF = c => (c === PALE ? 12 : c * 2),
+  happyF = c => (c === PALE ? 13 : c * 2 + 1),
+  hugF = c => (c === PALE ? 14 : 8 + c);
 const RAINBOW = ['#E8505B', '#F2994A', '#F2C14E', '#5DBB63', '#4FA3D8', '#9B72E8'];
-const NAMES = ['rood', 'groen', 'geel', 'regenboog'];
+const NAMES = ['rood', 'groen', 'geel', 'regenboog', 'bleek'];
 
 /** a little gummy bear, cut from paper: see-through colour with a bright streak */
 const gummyBit = (g, x, y, s, col, a = 0) => {
@@ -100,16 +106,18 @@ const BOWLCARD = {
   }
 };
 
-/** frames: colour * 2 + (0 calm, 1 happy: mouth open, arms up); 8 + colour: the hug, eyes shut and his arms round her */
+/** frames: colour * 2 + (0 calm, 1 happy: mouth open, arms up); 8 + colour: the hug, eyes shut and his arms round her;
+ *  12, 13, 14: pale, calm, happy and hugging */
 export const GOMBEER = {
   w: 300,
   h: 340,
-  frames: 12,
+  frames: 15,
+  still: true,
   size: 3.0,
   draw(g, f) {
-    const hug = f >= 8,
-      c = hug ? f - 8 : f >> 1,
-      happy = !hug && f & 1,
+    const hug = f >= 12 ? f === 14 : f >= 8,
+      c = f >= 12 ? PALE : hug ? f - 8 : f >> 1,
+      happy = f >= 12 ? f === 13 : !hug && f & 1,
       [body, shine, shade] = COLS[c] || ['#F2994A', '#FBD3A8', '#C9762A'];
     const fill = (build, base, lift = 1) => {
       if (c !== 3) {
@@ -222,7 +230,8 @@ function bearPiece(g, c, build, lift = 1) {
 const ARMS = {
   w: 300,
   h: 340,
-  frames: 12,
+  frames: 15,
+  still: true,
   size: 3.0,
   thing: true,
   draw(g, f) {
@@ -243,10 +252,16 @@ const ARMS = {
 const SWEET = {
   w: 70,
   h: 80,
-  frames: 4,
+  frames: 5,
   size: 0.3,
   thing: true,
   draw(g, f) {
+    if (f === 4) {
+      // (a gumball from the sweets quarter's machine: a round sky-blue ball with a shine)
+      piece(g, '#4FA3D8', E(35, 48, 26, 26));
+      ink(g, 'rgba(255,255,255,.7)', E(26, 38, 7, 9, -0.5));
+      return;
+    }
     const [body, shine] = COLS[f] || ['#F2994A', '#FBD3A8'];
     piece(
       g,
@@ -278,7 +293,7 @@ const SWEET = {
 };
 
 /** the bear in his pond at (x, z) in the set's measure (the pond's middle), the ground at height y */
-export function gummyBear(S, x, y, z) {
+export function gummyBear(S, x, y, z, o = {}) {
   const { sfx, girl } = S,
     [ox, oz] = S.at([0, 0]),
     RX = 2.5,
@@ -330,16 +345,19 @@ export function gummyBear(S, x, y, z) {
   paws.face = 1;
   // the bowl of sweets by the pond, on her side
   // (cut from paper like him, Oscar: it was a 3D bowl of balls)
-  const BOWL = [x + RX + 0.7, z + 0.7],
+  // (`o.bowl === false`: no bowl; his sweets are found about the town, cake-lift.js gives her them)
+  const hasBowl = o.bowl !== false,
+    BOWL = [x + RX + 0.7, z + 0.7],
     bowl = S.figure('snoeppot', BOWLCARD);
   [bowl.x, bowl.z] = S.at(BOWL);
   bowl.floatY = bowl.y = y;
   bowl.face = 1;
-  S.solid({ x: BOWL[0], z: BOWL[1], r: 0.45 });
+  if (hasBowl) S.solid({ x: BOWL[0], z: BOWL[1], r: 0.45 });
+  else bowl.g.visible = false;
   const sweet = S.figure('gombeersnoep', SWEET);
   sweet.g.visible = false;
   const me = {};
-  let colour = 0,
+  let colour = o.pale ? PALE : 0,
     holding = -1,
     nextSweet = 1,
     mode = null,
@@ -349,12 +367,13 @@ export function gummyBear(S, x, y, z) {
     slides = 0,
     slideFrom = null,
     eatC = 0;
+  f.setFrame(calmF(colour));
   const drop = () => {
     holding = -1;
     sweet.g.visible = false;
   };
   bowl.onTap = () => {
-    if (S.playing() || mode) return;
+    if (S.playing() || mode || !hasBowl) return;
     S.walkThen(
       S.at(BOWL)[0] + 0.2,
       S.at(BOWL)[1] + 0.6,
@@ -398,7 +417,7 @@ export function gummyBear(S, x, y, z) {
       girl.view = 'back';
       if (t < 2.1) {
         girl.poseName = 'up';
-        f.setFrame(8 + colour);
+        f.setFrame(hugF(colour));
         const sq = Math.sin((t - 0.3) * 9) * 0.045 * Math.max(0, 1 - (t - 0.3) / 1.8),
           up = Math.min(1, (t - 0.3) / 0.35) * (1 - Math.max(0, (t - 1.8) / 0.3));
         f.g.scale.set(1 + sq, 1 - sq, 1);
@@ -435,7 +454,7 @@ export function gummyBear(S, x, y, z) {
       }
       paws.g.visible = false;
       f.g.scale.set(1, 1, 1);
-      f.setFrame(colour * 2 + 1);
+      f.setFrame(happyF(colour));
       girl.poseName = null;
       girl.lift = 0;
       if (was < 2.1) {
@@ -448,7 +467,7 @@ export function gummyBear(S, x, y, z) {
       if (t > 2.6) {
         mode = null;
         rest = 0.8;
-        f.setFrame(colour * 2);
+        f.setFrame(calmF(colour));
         S.stopPlay();
       }
     }
@@ -504,7 +523,7 @@ export function gummyBear(S, x, y, z) {
         girl.z = bz + 0.12 + e * 1.5;
         girl.lift = (top[1] - girl.y) * (1 - e) - Math.sin(k2 * Math.PI) * 0.05;
         girl.poseName = 'sit';
-        f.setFrame(colour * 2 + 1);
+        f.setFrame(happyF(colour));
         if (k2 >= 1 && !slideToy.splashed) {
           slideToy.splashed = true;
           sfx.splash();
@@ -518,7 +537,7 @@ export function gummyBear(S, x, y, z) {
         girl.hopV = 3;
         sfx.hop();
         mode = null;
-        f.setFrame(colour * 2);
+        f.setFrame(calmF(colour));
         S.stopPlay();
       }
     }
@@ -564,6 +583,23 @@ export function gummyBear(S, x, y, z) {
   return {
     f,
     spots,
+    /** put a sweet in her hands (its SWEET frame: 0-3 his colours, 4 a gumball), to be given to him */
+    give(c) {
+      holding = c;
+      S.hands.take(me, drop);
+      sweet.setFrame(c);
+      sweet.g.visible = true;
+      sfx.peep();
+    },
+    holding: () => holding,
+    colour: () => colour,
+    /** his colour as it was saved (cake-lift.js) */
+    setColour(c) {
+      colour = c;
+      if (!mode) f.setFrame(calmF(colour));
+    },
+    busy: () => !!mode,
+    mouth: () => [f.x, f.y + GOMBEER.size * 0.62, f.z + 0.2],
     state: () => ({ colour: NAMES[colour], holding, jiggles, hugs, eaten, slides, mode, paws: paws.g.visible }),
     step({ dt, time }) {
       // walking into him is a hug too (with a sweet in her hand: he gets the sweet); not again straight after one, so she can walk away
@@ -604,8 +640,9 @@ export function gummyBear(S, x, y, z) {
         sweet.floatY = sweet.y = h.y + (mouth[1] - h.y) * k + Math.sin(k * Math.PI) * 0.5;
         if (t > 0.6 && sweet.g.visible) {
           sweet.g.visible = false;
-          colour = eatC;
-          f.setFrame(colour * 2 + 1);
+          colour = o.colourFor ? o.colourFor(eatC) : eatC;
+          if (o.ate) o.ate(eatC, colour);
+          f.setFrame(happyF(colour));
           sfx.chime();
           S.confetti(
             f.x,
@@ -624,10 +661,12 @@ export function gummyBear(S, x, y, z) {
         }
         if (t > 1.9) {
           mode = null;
-          f.setFrame(colour * 2);
+          f.setFrame(calmF(colour));
           f.g.scale.set(1, 1, 1);
         }
       }
     }
   };
 }
+/** the little gummy sweet she carries to him (frames 0-3 his colours, 4 a gumball): for sweets lying about the candy town */
+export const GUMSWEET = SWEET;

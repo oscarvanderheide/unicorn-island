@@ -347,10 +347,24 @@ export function mamaFlies(S, onIsland, hill = null) {
       if (isUni) f.strolling = on;
       else f.walking = on;
     };
+    // (no stair, the candy town's cake: her sister comes up out of the hatch in the top, cake-lift.js)
+    if (c.ph === 'hatch') {
+      c.t = (c.t || 0) + dt;
+      const k = Math.max(0, Math.min(1, c.t / 0.9));
+      f.x = hill.hatch[0];
+      f.z = hill.hatch[2];
+      f.floatY = topY() - 1.1 + 1.1 * k * k * (3 - 2 * k);
+      f.view = 'front';
+      walk(false);
+      if (k < 1) return false;
+      f.floatY = undefined;
+      f.y = topY();
+      c.ph = 'spot';
+    }
     if (c.ph === 'foot') {
-      const p = R.nearest(f);
+      const p = R ? R.nearest(f) : { d: 9, u: 0 };
       // (the baby has been on the stair behind her: on from where it is; her sister, coming from the lawn, from its foot)
-      if (hill.onTop(f.x, f.z)) c.ph = 'spot';
+      if (hill.onTop(f.x, f.z) || !R) c.ph = 'spot';
       else if (p.d < (isUni ? 0.75 : 0.15)) {
         c.ph = 'rail';
         c.u = p.u;
@@ -426,6 +440,10 @@ export function mamaFlies(S, onIsland, hill = null) {
       zusUp = null;
       return;
     }
+    if (!hill.rail) {
+      zusUp = null;
+      return;
+    }
     const p = hill.rail.nearest(girl),
       onStairG = p.d < 0.75 && p.u >= 0.6,
       onTopG = hill.onTop(girl.x, girl.z);
@@ -444,6 +462,17 @@ export function mamaFlies(S, onIsland, hill = null) {
       u = S.uni;
     // (her sister not on the way yet, as when a test puts the girl on the top: from the highest wafer out of the picture)
     let zc = zusUp;
+    if (!zc && !hill.rail && hill.hatch) {
+      // (no stair: up out of the hatch after her, unseen inside the cake until she rises out of it)
+      const z = sisterCome(S, me, [hill.hatch[0], hill.hatch[2]]);
+      if (z) {
+        z.x = hill.hatch[0];
+        z.z = hill.hatch[2];
+        z.floatY = topY() - 1.1;
+        z.way = null;
+        zc = { f: z, ph: 'hatch', u: 0, t: -1.2 };
+      }
+    }
     if (!zc) {
       const z0 = S.zus(),
         wasOut = !!(z0 && z0.out && z0.owner),
@@ -609,6 +638,28 @@ export function mamaFlies(S, onIsland, hill = null) {
       zusDown = null;
       return;
     }
+    if (zusDown.hatch === 'down') {
+      zusDown.t += dt;
+      z.view = 'front';
+      z.walking = false;
+      z.floatY = topY() - 1.2 * Math.min(1, zusDown.t / 0.9);
+      if (zusDown.t < 1.6) return;
+      // (inside, unseen: she comes out at the door in the cake's foot)
+      z.x = hill.doorIn[0];
+      z.z = hill.doorIn[1];
+      z.floatY = 0;
+      zusDown.hatch = 'out';
+      return;
+    }
+    if (zusDown.hatch === 'out') {
+      const tz = hill.doorIn[1] + 1.3;
+      z.z = Math.min(tz, z.z + 1.6 * dt);
+      z.walking = true;
+      z.view = 'front';
+      if (z.z < tz) return;
+      z.floatY = undefined;
+      zusDown.hatch = null;
+    }
     if (zusDown.pts.length) {
       const [tx, tz] = zusDown.pts[0],
         dx = tx - z.x,
@@ -616,6 +667,10 @@ export function mamaFlies(S, onIsland, hill = null) {
         d = Math.hypot(dx, dz);
       if (d < 0.05) {
         zusDown.pts.shift();
+        if (zusDown.hatch === 'to' && !zusDown.pts.length) {
+          zusDown.hatch = 'down';
+          zusDown.t = 0;
+        }
         return;
       }
       const st = Math.min(d, 1.7 * dt);
@@ -791,7 +846,7 @@ export function mamaFlies(S, onIsland, hill = null) {
     }
     if (S.playing()) return;
     // a few wafers up: her sister comes after her
-    if (!zusUp) {
+    if (!zusUp && hill.rail) {
       const p = hill.rail.nearest(girl);
       if (p.d < 0.75 && p.u > 2.5 && !sisterMine(S, me)) {
         const z = sisterCome(S, me, [hill.rail.at(0).x, hill.rail.at(0).z]);
@@ -896,7 +951,9 @@ export function mamaFlies(S, onIsland, hill = null) {
       gather: !!gather,
       zusUp: !!zusUp,
       land: landAt().map(v => +v.toFixed(2)),
-      girlSpot: lawnSpots().girl.map(v => +v.toFixed(2))
+      girlSpot: lawnSpots().girl.map(v => +v.toFixed(2)),
+      onTop: !!hill && hill.onTop(girl.x, girl.z),
+      stage: S.quest.stage
     }),
     start,
     step({ dt }) {
@@ -1199,7 +1256,10 @@ export function mamaFlies(S, onIsland, hill = null) {
         }
         // her sister: down the stair to the baby (or, with no cake, home)
         const z = sis();
-        if (z && hill && fell()) {
+        if (z && hill && fell() && !hill.rail && hill.hatch) {
+          // (no stair: down the hatch she came up by, and out at the door in the cake's foot, cake-lift.js)
+          zusDown = { pts: [[hill.hatch[0], hill.hatch[2]]], hatch: 'to' };
+        } else if (z && hill && fell()) {
           const st = hill.steps,
             l = st[st.length - 1];
           zusDown = {

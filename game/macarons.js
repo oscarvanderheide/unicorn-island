@@ -130,7 +130,8 @@ export function macaronHill(S, cx, cz, y, o = {}) {
   };
   const line = [],
     D2 = Math.abs(da) / 2;
-  for (let i = 0; i < n; i++) {
+  const stair = o.stair !== false; // (no stair: the gummy bear's bubble takes her up inside the cake, cake-lift.js)
+  for (let i = 0; i < (stair ? n : 0); i++) {
     const a = a0 + i * da,
       h = y + ((i + 1) * (TOP - y)) / (n + 1),
       t = tierAt(h),
@@ -147,7 +148,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     line.push({ x: cx + Math.cos(a) * rm, y: h, z: cz + Math.sin(a) * rm, a });
   }
   // the rail she is led along: from the lawn at its foot, the middle of every wafer, and onto the top
-  {
+  if (stair) {
     const f = line[0],
       rm0 = Math.hypot(f.x - cx, f.z - cz),
       l = line[n - 1],
@@ -334,22 +335,29 @@ export function macaronHill(S, cx, cz, y, o = {}) {
   // (out of the top's west side, down and round in front of the tower to the lawn south of it: clear of the stair)
   // (2026-12-01: the stair now starts on the right, so the slide keeps to the left: out of the top's west edge level enough
   // to pass well over the wafers below it, round the west side and down to the lawn at the front, left of the stair's foot)
-  const sa = Math.PI,
+  const sa = o.slide ? 0 : Math.PI,
     start = [cx + Math.cos(sa) * (R - 0.3), TOP + 0.08, cz + Math.sin(sa) * (R - 0.3)];
-  const PATH = [
+  // (`o.slide`: its own way down after the top, the set's measure: the candy town's runs all the way to its square)
+  const PATH = o.slide
+      ? [start, ...o.slide]
+      : [
       start,
       [cx - 3.2, TOP - 0.45, cz - 0.7],
       [cx - 4.0, y + 2.6, cz + 1.2],
       [cx - 3.2, y + 1.3, cz + 3.3],
       [cx - 1.8, y + 0.45, cz + 4.3],
       [cx - 0.9, y + 0.06, cz + 4.5]
-    ],
-    end = [cx - 0.9, cz + 4.5];
+        ],
+    last = PATH[PATH.length - 1],
+    end = [last[0], last[2]];
   const c1 = root.children.length;
   const stripeA = paper('#f4a6c4'),
     stripeB = paper('#fbf5ea'),
     rail = paper('#f2d86b');
-  const SEG = 90;
+  let LEN = 0;
+  for (let i = 1; i < PATH.length; i++)
+    LEN += Math.hypot(PATH[i][0] - PATH[i - 1][0], PATH[i][1] - PATH[i - 1][1], PATH[i][2] - PATH[i - 1][2]);
+  const SEG = Math.max(90, Math.round(LEN * 6));
   let prev = along(PATH, 0);
   for (let i = 1; i <= SEG; i++) {
     const p = along(PATH, i / SEG),
@@ -373,7 +381,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
       r.castShadow = true;
       seg.add(r);
     }
-    if (i % 9 === 0 && p[1] > y + 0.4 && Math.hypot(p[0] - cx, p[2] - cz) > 3.6) {
+    if (i % 9 === 0 && p[1] > y + 0.4 && Math.hypot(p[0] - cx, p[2] - cz) > (o.slide ? 2.9 : 3.6)) {
       const leg = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.06, 0.06, p[1] - y, 6)), paper('#e9636f'));
       leg.position.set(p[0], y + (p[1] - y) / 2, p[2]);
       leg.castShadow = true;
@@ -425,6 +433,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
   const nearest = (f = girl) => {
     const gy = f.y || 0;
     let best = { d: 9, u: 0 };
+    if (NL < 2) return best;
     for (let j = 0; j < NL - 1; j++) {
       const A = LW[j],
         B = LW[j + 1],
@@ -456,7 +465,8 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     const p = nearest();
     return p.d < 0.75 && p.u >= 0.6 ? p : null;
   };
-  S.guide((ix, iz, keys, goal) => {
+  if (stair)
+    S.guide((ix, iz, keys, goal) => {
     if (S.playing() || ride >= 0) return null;
     if (onTop(girl.x, girl.z)) {
       // up off the stair with a key held: she stops on the top until it is let go (on she would walk into the slide's mouth,
@@ -545,14 +555,23 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     auto = null;
     S.walkThen(LW[0].x, LW[0].z, () => (auto = 'up'), 0.35);
   };
-  S.tap(cakeG, climb, 'taarttrap');
-  S.groundTap((wx, wz) => {
-    if (S.playing() || ride >= 0 || !(onTop(girl.x, girl.z) || onStair())) return false;
-    sfx.hop();
-    auto = 'down';
-    after = [wx, wz];
-    return true;
-  });
+  if (stair) {
+    S.tap(cakeG, climb, 'taarttrap');
+    S.groundTap((wx, wz) => {
+      if (S.playing() || ride >= 0 || !(onTop(girl.x, girl.z) || onStair())) return false;
+      sfx.hop();
+      auto = 'down';
+      after = [wx, wz];
+      return true;
+    });
+  } else
+    // (no stair: up on the top, a tap on the ground below is the way down, the slide)
+    S.groundTap((wx, wz) => {
+      if (S.playing() || ride >= 0 || !onTop(girl.x, girl.z)) return false;
+      if ((S.heightAt(wx, wz) ?? 0) > TOP - 0.3) return false;
+      tapSlide();
+      return true;
+    });
   // the camera while she climbs: close, low and from the side, out beyond her, going round the cake with her (Oscar: "zoom
   // in and have almost like a side view where we spiral around the cake"), a little behind her so the wafers ahead show
   const climbShot = {
@@ -572,7 +591,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
   };
   // the ride: she sits and slides; her baby after her
   let ride = -1,
-    T = 4.2,
+    T = o.rideT || 4.2,
     bump = 0,
     rides = 0,
     uniT = -1;
@@ -611,10 +630,10 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     if (ride >= 0 || S.playing()) return;
     if (onTop(girl.x, girl.z))
       S.walkThen(mouth[0] + (top[0] - mouth[0]) * 0.25, mouth[2] + (top[2] - mouth[2]) * 0.25, go, 0.35);
-    else {
+    else if (stair) {
       const s0 = W(steps[0]);
       S.walkThen(s0[0], s0[2], () => {}, 0.3);
-    }
+    } else if (api.below) api.below();
   };
   const hit = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 2.2), new THREE.MeshBasicMaterial({ visible: false }));
   hit.position.set(...along(PATH, 0.08));
@@ -681,7 +700,10 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     steps: steps.map(W),
     /** the stair as a rail (mamafly.js walks her sister and her baby up it): `at(u)` a point on it, u from 0 (the lawn at
      *  its foot) to n - 1 (onto the top); `nearest(f)` the nearest u to a figure and how far off it is */
-    rail: { at: railAt, n: NL, nearest },
+    rail: stair ? { at: railAt, n: NL, nearest } : null,
+    /** the cake itself (for a tap of its own when it has no stair), and what a tap on the slide from below does then */
+    body: cakeG,
+    below: null,
     onTop,
     TOP,
     climbing: () => auto,

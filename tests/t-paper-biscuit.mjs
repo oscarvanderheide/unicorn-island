@@ -92,4 +92,12 @@ export default async function (t) {
   await want('open', true);
   await t.sleep(1500);
   await shot('town');
+  // (behind the doors the town itself now, set-regenboog.js 2026-12-18: the film ends, she walks in onto the square)
+  for (let i = 0; i < 30 && (await t.ev('!!__p.info().playing')); i++) await t.sleep(500);
+  await t.sleep(1200);
+  await shot('in');
+  const P = await t.ev(`__p.places('regenboog')`);
+  await t.ev(`__p.walkTo(${P.square[0]}, ${P.square[1]})`);
+  await t.sleep(6000);
+  await shot('square');
 }
