@@ -36,17 +36,26 @@ rises, and a line of bluebells opens up the trail to the old beech, ringing one 
 - **`?set=bos` links** find it awake, like everything else there.
 - **Story book.** Two new points: "The forest asleep: the harpist" (stage `zoek`, at `bos/start`) and "The forest awake:
   to the cave" (the same, with the flag set).
-- **Once per save** (open question 4). A second round in the same save keeps the forest awake. Then the boat at the west
-  jetty and flying in never meet a sleeping forest, because both come long after the forest is woken. A new game sleeps
-  again.
+- **Once per save** (open question 4). The flag is not among what a new round clears (`toBed` in paper.js clears the
+  potion, the feathers, `metWitch` and the like), so a second round in the same save finds the forest awake. A new game
+  sleeps again.
+- **Every other way in wakes it at once, with no film.** The forest sleeps only for an arrival over the village's
+  bridge. The flag is set at once when:
+  - a save loads with her anywhere in the forest outside the glade, or in the egg's cave;
+  - she comes in by the west jetty;
+  - she lands from the air.
+
+  This matters for old saves. A save that finished its first round before this was built has no flag, and its next round
+  is back at `zoek`. Its boat is back at the beach (`gear.boat = 'strand'` in `toBed`), though the beach lies beyond the
+  pumpkin, so that save will most likely come over the bridge and play the waking for the first time.
 
 ## The harpist, and why the forest is closed
 
 - **The harpist** is the forest's musician: the bearded gnome in the green hat on his red toadstool, with a tall golden
   harp (`PEOPLE2.harpist`, `drawHarpist` in people2.js). He also plays at the castle's feast, so the figure stays as he
   is. His harp has six strings drawn, two of them red, as on a real harp.
-- **He moves into the fairy ring by the bridge** (13.6, 6.3, set coordinates), into the middle of its five singing
-  toadstools, a few steps east of where she lands. Today he sits at the far east end of the island, past the oak (26.6,
+- **He moves into the fairy ring by the bridge** (its middle at (13.6, 6.3), set coordinates), in among its five
+  singing toadstools, a few steps east of where she lands. Today he sits at the far east end of the island, past the oak (26.6,
   5.4), about 20 steps from the bridge. A gnome harpist in a ring of singing toadstools belongs there, and the first
   area needs its character in it (open question 1).
 - **Why the wood is closed** (mine): it is asleep, and only music wakes it. Every morning he plays it awake. Last night's
@@ -76,17 +85,23 @@ solid.
 boughs cross over the trail. Three bellflowers hang shut from where they cross, low enough for her to reach.
 
 **Behind the wall** (mine): a band of morning mist stands among the trunks from x 0 to 17, z 1.5 to 4.5. It is a few
-pale, see-through cards (`fx = true`), tall enough to veil the old beech. Measured from where she lands today, the beech's
-ring is in the picture (top left), so without the mist the next area shows in the first shot.
+pale, see-through cards (`fx = true`), tall enough to veil the wood behind the gate. With today's follow camera, the
+beech's ring is in the picture from where she lands (top left). The tighter still shot below already leaves it out; the
+mist hides the deeper wood that still shows above the gate.
 
-**First shot** (a still camera, below):
+**First shot**: a still camera, tighter than the follow camera today, about span 9, looking at (7.4, 8.0). It shows:
 
 - the bridge, both leaf piles, the sleeping edge and the gate with its shut bells;
-- the fairy ring at the right edge, the harpist small in it;
-- a soft broken tune from him: three notes, then a dull pluck where a string is missing, then a pause, then again;
-- the beech hidden in the mist.
+- at the right edge, one toadstool of the fairy ring peeking in;
+- the mist behind the gate.
 
-Nothing in the picture says where the egg is. The sound and the glimpse of the gnome pull her east.
+The harpist himself is just out of the picture to the right. His broken tune comes from there: three notes, a dull pluck
+where a string is missing, a pause, again (open question 10). Nothing in the picture says where the egg is. The sound and
+the peeking toadstool pull her east.
+
+How this was measured: the follow camera (span 13) was centred where the still shot would look, the screen positions
+were read with `__p.screenOf`, and the horizontal spread was scaled by 13/9. That is an estimate. The real still shot
+must be shot and checked once it exists.
 
 **Playground** (needs no reason, leads nowhere):
 
@@ -107,10 +122,10 @@ short film of about 12 s:
    beard.
 3. He turns to look at the gate. A thought bubble rises from his head: his harp with all six strings, notes flying out,
    and the gate's boughs lifting.
-4. The bubble pops. He holds the harp out to her, gaps facing her, with a sad face.
-5. Out in the glade, one hiding place glints and gives a soft *ting*: the one in the west leaf pile, in the picture
-   (mine: the first find teaches what a hidden string looks like). The camera glides back to the glade's shot and the
-   bars go.
+4. The bubble changes: a gust blows three little curls of string off the harp, and they flutter away out of the cloud.
+   It shows what is missing and that it flew off somewhere, but not where.
+5. The bubble pops. He holds the harp out to her, gaps facing her, with a sad face. The camera glides back to the ring's
+   shot and the bars go. Nothing points at a hiding place.
 
 Before this film no string can be found: the hiding places are empty. This follows the witch's rule (Oscar: "the things
 to find for the witch should not be findable before we have encountered the witch").
@@ -120,18 +135,25 @@ string. They lie in three of five hiding places, all inside the glade:
 
 | | Where (set) | How it hides | How she gets it (one tap or one walk) |
 |---|---|---|---|
-| 1 | the west leaf pile (6.7, 8.7) | **inside**: a glint between the leaves now and then | walk through the pile or tap it: the leaves fly and the string twirls down onto the grass |
-| 2 | a pine on the glade's west side (3.7, 8.2), loose (it shakes today) | **up high**: caught on a bough, glinting | tap the pine: it shakes and the string flutters down |
-| 3 | the thicket by the shore, west of the bridge (1.5, 10.2) | **round a corner**: just outside the glade's shot (measured: at the screen's left edge from where she lands, and out of the picture from the middle of the glade) | walk in there: the camera glides to the corner's own shot, and the string is caught on a fallen twig by the water |
-| 4 | under a sleeping toadstool in the ring, the purple one (14.6, 6.9) | **under**: it sits on it | tap the toadstool: it hops in its sleep, and the string is underneath |
+| 1 | the west leaf pile (6.7, 8.7) | **inside**: a glint between the leaves now and then, when she is near | walk through the pile or tap it: the leaves fly and the string twirls down onto the grass |
+| 2 | a pine on the glade's west side (3.7, 8.2), loose (it shakes today) | **up high**: caught on a bough, glinting when she is near | tap the pine: it shakes and the string flutters down |
+| 3 | the thicket by the shore, west of the bridge (2.5, 10.6) | **round a corner**: outside the glade's still shot (estimated about 100 px past its left edge), inside the corner's own shot | walk in there: the camera glides to the corner's shot, and the string is caught on a fallen twig among the trunks |
+| 4 | under a sleeping toadstool in the ring, the purple one (14.6, 6.9) | **under**: it sits on it, out of the glade's shot | tap the toadstool: it hops in its sleep, and the string is underneath |
 | 5 | in the curled ferns of the wall between the pines at (8.4, 5.4) and (9.9, 5.3), at (9.1, 5.5) | **inside**: one fern is curled round it | tap the fern: it half unrolls, sleepily, and lets go |
 
-- **Which three.** The first game uses 1, 2 and 3: one inside, one up high, one round a corner. A new game picks three of
-  the five (mine; open question 5).
-- **Giving itself away.** Each hidden string gives itself away to a child who looks, the way the owl peeks:
-  - a small glint every 5 to 7 s, while its spot is in the picture, with a very soft high *ting*;
-  - after about 25 s without a find (mine), the harpist plucks one of his strings and the nearest hidden string answers
-    with the same note and a bigger glint;
+- **Which three.** The first game uses 1, 3 and 4:
+  - 1 is in the first shot, but inside a pile;
+  - 3 is round the corner, out of the shot;
+  - 4 is under a toadstool, out of the shot.
+
+  So nothing to find is in sight from where she lands. Place 2 is at the shot's left edge and 5 in plain view, though
+  inside a fern. Both are kept for later games, which pick three of the five (mine; open question 5).
+- **Giving itself away.** Nothing glints from afar, so no next thing pops up in view:
+  - a hidden string gives itself away only when she is within about 3 steps of it, the way the owl peeks more when she
+    is near: a small glint now and then, and its own note plucked very softly, low, a harp string and not a bell or a
+    chime;
+  - after about 25 s without a find (mine), the harpist plucks one of his strings, and the nearest hidden string answers
+    with the same note, wherever it is: a sound to follow, nothing to see;
   - after about 50 s, two or three notes drift from the harp towards it, like the owl's hint stars.
 - **Wrong guesses** still answer: every pile flies, every pine shakes, every toadstool hums.
 
@@ -192,22 +214,36 @@ string. They lie in three of five hiding places, all inside the glade:
 
 | What | Where | Clear of |
 |---|---|---|
-| The harpist on his toadstool | (13.6, 6.4), in the ring's middle | nearest trunk 1.9; the ring's back toadstools 0.8 behind him (a deeper layer, not the same depth) |
-| She, listening to him | (13.6, 7.7) | nearest trunk 1.95 |
-| Her sister (the waking) | (12.6, 7.9) | nearest trunk 0.95 |
-| The gate and its three bells | (6.2, 5.6), on the main trail, the bells hanging over it | trunks either side 1.5 and 2.0 from its middle; no trunk between it and the camera |
-| Hiding places 1 to 5 | in the table above | each at least 0.7 from a trunk edge except the pine itself (2); 3 and 5 checked for trunks in front of them as the camera looks |
-| Glade shot (new, still) | zone x 3.0 to 12.0, z 5.6 to 12.5; the camera south over the bridge, framed as the shot from where she lands today | |
+Distances are to the nearest trunk's edge. "In front" means a trunk between the spot and the camera, which looks north.
+
+| What | Where | Clear of |
+|---|---|---|
+| The harpist on his toadstool | (13.6, 6.4), in the ring (its middle is (13.6, 6.3)) | nearest trunk edge 2.0. The ring's green toadstool stands 1.0 straight behind him (13.6, 5.4) and will be mostly hidden by him and his harp. The builder shoots it and, if so, spreads the ring's toadstools a little (their angles in woodland.js) so it shows over his shoulder |
+| She, listening to him | (13.6, 7.7) | 1.95 |
+| Her sister (the waking) | (12.6, 7.9) | 0.95 |
+| The gate and its three bells | (6.2, 5.6), on the main trail, the bells hanging over it | 1.66 and 1.85 either side; no trunk in front |
+| 1, the west leaf pile | (6.7, 8.7) | 0.87; no trunk in front |
+| 2, the high pine | (3.7, 8.2), it is the trunk | two trunks in front, at (4.2, 9.7) and (3.6, 11.4): the string hangs high in the crown, above them |
+| 3, the corner | (2.5, 10.6) | 0.73; no trunk in front |
+| 4, under the purple toadstool | (14.6, 6.9) | 1.11; no trunk in front |
+| 5, the curled fern | (9.1, 5.5), in the wall between two trunks | 0.43 (it is part of the wall); no trunk in front |
+| Glade shot (new, still) | zone x 3.0 to 12.0, z 5.6 to 12.5; about span 9, looking at (7.4, 8.0) | |
 | The corner's shot (new, still) | zone x 0.4 to 3.0, z 7.0 to 12.4; low, looking north-north-west into the thicket | |
 | The ring's shot | `elfenkring` as it is: zone x 11.6 to 15.6, z 4.8 to 8.3 | |
-| The guests round the ring | the `musician` rim (13.6, 6.3), half sizes 2.5 × 1.8, outside the toadstools | nearest seat to a trunk about 0.65 |
+| The guests round the ring | the `musician` rim, middle (13.6, 6.3), half sizes 2.5 × 1.8, outside the toadstools | its seats come to 0.3 from a trunk on the east side (the pine at (16.0, 7.1)), where `rimArc` tries a smaller ring by itself |
 
-- **Measured from where she lands** (`__p.screenOf`, 750 × 313):
-  - in the picture: the harpist (x 630 of 750), the gate (286), both piles, the high pine, the ring's toadstools, and
-    the beech's ring (92, 78), which is why the mist is needed;
-  - at the edge: the corner (x 2).
-- **Measured from the middle of the glade**: the corner is out of the picture (x −120), as is everything east of the
-  ring.
+**Measured on the screen** (`__p.screenOf`, 750 × 313, x across):
+
+| | From where she lands today (follow camera, span 13) | The tighter still shot (estimate, span 9) |
+|---|---|---|
+| The harpist | in (630) | out (about 780 to 815) |
+| The ring's west toadstool | in | at the right edge (about 700 to 735) |
+| The gate | in | in |
+| Both piles and the bridge | in | in |
+| 5, the curled fern | in | in |
+| 2, the high pine | in | at the left edge (about 60 to 80) |
+| 3, the corner | at the left edge (measured for a spot a step further west, at x 2; this one is a step east of it) | out (about −100) |
+| The beech's ring | in (92, 78) | out |
 
 ## Cameras, in short
 
@@ -223,14 +259,15 @@ continously walk with camera changing position. its not a nice feel".
 
 ## Checked against the island-design skill
 
-- **Is the whole area, or its goal, in its first shot?** The glade, yes: it is small. The goal, no: the wood behind the
-  gate and the beech are hidden by the mist and the boughs.
-- **Could a three-year-old get through by tapping whatever is on screen, in order?**
-  - They will find string 1 by kicking leaves, which is play they already love.
-  - String 2 needs noticing a glint up in a pine.
-  - String 3 needs walking out of the picture to the corner.
-  - Five places hold three strings, so tapping everything in sight finds some but not all. The hints come only after a
-    while.
+- **Is the whole area, or its goal, in its first shot?** Most of the glade, yes, but not its two ends: the ring with the
+  harpist and the corner each have their own shot. The goal, no: the beech is outside the still shot, and the wood
+  behind the gate is in the mist.
+- **Could a three-year-old get through by tapping whatever is on screen, in order?** No:
+  - string 1 they will find by kicking the leaves, which is play they already love;
+  - string 3 needs walking out of the picture into the corner;
+  - string 4 needs going to the harpist and then trying the toadstools.
+
+  Nothing glints from afar, and the hints come only after a while.
 - **Open play and a thread in every area?**
   - Glade: piles, pines and the sleepy things; the thread is the strings.
   - Trail: the ringing bluebells; the thread is the beech's signpost to the cave.
@@ -256,6 +293,11 @@ continously walk with camera changing position. its not a nice feel".
 - **Holding:** `HOLDS` (cardfield.js), giving to someone (gifts.js `onGift`, likes.js).
 - **Her sister:** `come`, `home` (sister.js).
 - **The rest:** the shots and zones in set-bos.js, story points (`STORY_POINTS`), the continuity watchdog.
+
+**Not reused: the xylophone** in games.js (`openXylophone`). It is a sheet laid over the world, with eight bars and a
+bird to copy. Here everything happens on real things in the forest: a pile, a pine, a toadstool, the harp, the bells on
+the gate. That follows Oscar's "each should be a small real action, not a menu". From the xylophone only the idea of
+one note per thing carries over, and `sfx.note` does that.
 
 **New:**
 
@@ -323,7 +365,7 @@ continously walk with camera changing position. its not a nice feel".
    starting clean, like the pumpkin and the sun, is the alternative; then the strings should lie in new places each
    round.
 5. **Strings in the same three places every new game, or three of the five at random?** *The first game fixed (the leaf
-   pile, the high pine, the corner); later new games pick three of five.*
+   pile, the corner, under the toadstool: none in sight from where she lands); later new games pick three of five.*
 6. **The mist behind the wall?** *Yes.* Without it the old beech is in the first shot (measured), and its lifting is
    most of the "wow" of the reveal.
 7. **Still cameras in the glade instead of one that follows her?** *Yes, three still shots that glide into one another*,
@@ -333,3 +375,19 @@ continously walk with camera changing position. its not a nice feel".
    appears with the egg, and the owl only matters by night.
 9. **Her sister running in for the waking (mine)?** *Yes, a short one.* He asked for more moments with both girls, and
    she runs home afterwards as she does elsewhere.
+10. **May the harpist play his broken tune by himself until she has met him?** Every musician is silent until tapped,
+    and new things wait for her. *Yes, softly, and only until the first meeting*, because the sound is what pulls her to
+    him while he is out of the first shot. After that he is silent until tapped, like every musician. Without it, the
+    one toadstool peeking in at the edge would be the only pull, and a child could easily miss it.
+
+## Not checked
+
+- No mist, bough, fern clump, bell or string exists yet. Whether the mist reads as mist and the boughs as a closed way is
+  untested; it needs a first card at 750 × 313 before the rest is drawn.
+- The tighter still shot is an estimate (the follow camera measured, then scaled from span 13 to 9). Its real framing,
+  including whether the bridge still shows at the bottom, needs the shot itself.
+- Whether she could slip round either end of the wall along the shore: both ends run down to the water's edge (west at
+  about x 0.3, east at about x 16.9). The solid must reach the edge of the walkable floor, which includes the shore strip.
+- The green toadstool behind the harpist (layout table).
+- The sounds by ear: the broken tune, the strings' own notes, the bells, the bluebells.
+- The draw-call cost: the budget of about 15 more is a target, not a measurement.
