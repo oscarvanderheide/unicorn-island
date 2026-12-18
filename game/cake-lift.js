@@ -4,8 +4,8 @@
 //   the bear      pale and weak in his lemonade by the cake's door: the bubbles he blows pop at once, and now and then he
 //                 thinks of what he is missing, a gummy sweet and a gumball (a thought bubble with the two of them)
 //   the sweets    a gummy sweet hops out of a game house's door when she has won a game in it (the games quarter); the first
-//                 gumball the machine turns out is a big green one that rolls off across the sweets quarter and into the
-//                 sprinkle heap, and only kicking through the heap brings it out again. She carries each to him and he
+//                 gumball the machine turns out is a big green one, twice the others' size, that rolls out a few steps
+//                 and lies there (until 2026-12-18 it rolled off into the sprinkle heap and hid: Oscar never saw it). She carries each to him and he
 //                 gobbles it up (gummy.js): red, then with both a rainbow bear
 //   the door      a biscuit door in the cake's foot, shut until he is a rainbow bear; then it opens and a tap on it (or on
 //                 him, once more) and he blows a bubble round her and her baby that floats in at the door
@@ -201,6 +201,8 @@ export function cakeLift(S, o) {
     ball = S.figure('groenekauwgom', GUMSWEET);
   prize.setFrame(0);
   ball.setFrame(4);
+  // (the bear's gumball is twice the size of the machine's own, so it is plainly not one of them)
+  ball.g.scale.setScalar(2.5);
   prize.thing = ball.thing = true;
   prize.g.visible = ball.g.visible = false;
   // where each lies once it is out: the prize by the door of the house it was won in, the gumball beside the heap
@@ -214,7 +216,10 @@ export function cakeLift(S, o) {
     pending = null;
   const HEAP = W(sprinkleAt),
     CHUTE = W([o.gum[0] - 0.2, o.gum[1] + 0.5]),
-    BALLREST = [HEAP[0] + 0.9, HEAP[1] + 0.6];
+    // (Oscar, 2026-12-18: "big green ball not coming out of the machine for me? only small other colored ones?": it rolled
+    //  off 8 m into the sprinkle heap and hid there. Now it rolls out of the chute and comes to rest a few steps away, in the
+    //  open beside the machine)
+    BALLREST = W([o.gum[0] - 1.6, o.gum[1] + 1.9]);
   const found = b => !!((gear.bearFound || 0) & b),
     given = b => !!((gear.bearSweets || 0) & b);
   const holding = () => gummy.holding();
@@ -234,11 +239,11 @@ export function cakeLift(S, o) {
   };
   let carrying = 0;
   prize.onTap = () => pick(prize, 0, 1);
-  // (rolling off or peeking from the heap, a tap takes her into the heap after it: that brings it out, to be picked up)
+  // (a tap while it still rolls: she goes after it and picks it up where it stops)
   ball.onTap = () => {
     if (ballPh === 'out') return pick(ball, 4, 2);
-    if (S.playing() || (ballPh !== 'roll' && ballPh !== 'hidden')) return;
-    S.walkThen(HEAP[0], HEAP[1] + 0.2, () => {}, 0.3);
+    if (S.playing() || ballPh !== 'roll') return;
+    S.walkThen(BALLREST[0] + 0.35, BALLREST[1] + 0.3, () => ballPh === 'out' && pick(ball, 4, 2), 0.5);
   };
   // which colour he turns: the first sweet his own colour (red for the gummy sweet, green for the gumball), both a rainbow
   bearO.colourFor = c => {
@@ -641,21 +646,21 @@ export function cakeLift(S, o) {
       if (ballPh === 'roll') {
         ballT += dt;
         if (ballT >= 0) {
-          const k = Math.min(1, ballT / 2.6),
+          const k = Math.min(1, ballT / 1.6),
             e2 = 1 - (1 - k) * (1 - k);
           ball.g.visible = true;
-          ball.x = CHUTE[0] + (HEAP[0] - CHUTE[0]) * e2 + Math.sin(k * 5) * 0.3 * (1 - k);
-          ball.z = CHUTE[1] + (HEAP[1] - CHUTE[1]) * e2;
-          ball.floatY = ball.y = 0.05 + Math.abs(Math.sin(k * Math.PI * 3)) * 0.35 * (1 - k);
-          ball.g.rotation.z = -k * 12;
+          ball.x = CHUTE[0] + (BALLREST[0] - CHUTE[0]) * e2;
+          ball.z = CHUTE[1] + (BALLREST[1] - CHUTE[1]) * e2;
+          ball.floatY = ball.y = 0.05 + Math.abs(Math.sin(k * Math.PI * 3)) * 0.3 * (1 - k);
+          ball.g.rotation.z = -k * 6;
           if (Math.floor((ballT - dt) * 3) !== Math.floor(ballT * 3)) sfx.tick ? sfx.tick() : sfx.click();
           if (k >= 1) {
-            // into the heap: a puff of sprinkles and it is gone
-            ball.g.visible = false;
+            // it comes to rest in the open, with a twinkle
             ball.g.rotation.z = 0;
-            ballPh = 'hidden';
-            S.confetti(HEAP[0], 0.3, HEAP[1], ['#ff8fb4', '#ffd166', '#7fd1c7', '#b69cf0'], 14, undefined, 1.6);
-            sfx.rustle();
+            ballPh = 'out';
+            gear.bearFound = (gear.bearFound || 0) | 2;
+            S.save();
+            S.confetti(ball.x, 0.3, ball.z, ['#5DBB63', '#A6E3A0', '#fbf5ea'], 10, S.starGeo, 1.4);
           }
         }
       }

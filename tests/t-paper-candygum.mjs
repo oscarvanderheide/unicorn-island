@@ -31,20 +31,17 @@ export default async function (t) {
     if (!i) {
       console.log('  ball', (await lift()).ball);
       await t.shot('tmp-shots/gum-roll.png');
-      // a click on the big one as it rolls off
-      await clickOn('groenekauwgom');
-      await t.sleep(400);
+      // (no click on it yet: it rolls out of the chute)
     }
   }
   const g = await gum();
   console.log('  machine', JSON.stringify({ cranks: g.cranks, chews: g.chews, out: g.out }));
   ok(!(await t.ev(`__p.dbg.figures.filter(f => /^kauwgom\\d/.test(f.name) && f.g.visible).some(f => f.frame === 2)`)), 'no small green gumball lies about');
   await waitFor('!__p.info().playing', 10);
-  // a click on where it went: into the heap after it
-  await clickOn('groenekauwgom');
-  const out = await waitFor(`__p.toy('taartlift').ball === 'out'`, 25);
-  if (!out) { await t.ev(`__p.walkTo(${O[0] + 12}, ${O[1] + 4.2})`); await waitFor(`__p.toy('taartlift').ball === 'out'`, 15); }
-  ok(out, 'a click on the big gumball takes her into the heap after it, and out it pops');
+  // it lies out beside the machine, big and in plain sight
+  const out = await waitFor(`__p.toy('taartlift').ball === 'out'`, 10);
+  ok(out, 'the first turn rolls the big gumball out to lie beside the machine');
+  ok(!!(await t.ev(`__p.screenOf('groenekauwgom')`)), 'and it is on the screen');
   await t.sleep(800);
   await t.shot('tmp-shots/gum-out.png');
   await clickOn('groenekauwgom');

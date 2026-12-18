@@ -257,8 +257,9 @@ const SWEET = {
   thing: true,
   draw(g, f) {
     if (f === 4) {
-      // (a gumball from the sweets quarter's machine: a round sky-blue ball with a shine)
-      piece(g, '#4FA3D8', E(35, 48, 26, 26));
+      // (the bear's gumball from the sweets quarter's machine: a round green ball with a shine; green as he turns with it, and
+      //  as Oscar calls it, "big green ball". It was sky blue, and the machine's own blue ones looked just like it)
+      piece(g, '#4CAF50', E(35, 48, 26, 26));
       ink(g, 'rgba(255,255,255,.7)', E(26, 38, 7, 9, -0.5));
       return;
     }
