@@ -9,6 +9,7 @@ export default async function (t) {
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1200);
   await t.ev(`__p.story('Candy island: the town, the doors open')`);
+  await t.ev(`__p.speed(${process.env.SPEED || 3})`);
   await t.sleep(3500);
   let fails = 0;
   const ok = (c, what) => { console.log((c ? 'ok   ' : 'FAIL ') + what); if (!c) fails++; };
@@ -48,11 +49,13 @@ export default async function (t) {
   ok(await waitFor(`__p.toy('gombeer').holding === 4`, 10), 'a click on it lying out: she carries it');
   ok((await gum()).chews === 0, 'she never chewed a gumball');
   await t.shot('tmp-shots/gum-carry.png');
-  // to the bear, and a click on him
-  for (const [x, z] of [[9, 7], [6, 12.5], [0, 16.5], [-4.8, 14], [-4.6, 8], [-4.6, 4.2], [-4.6, -0.6], [-5, -2]]) {
-    await t.ev(`__p.walkTo(${O[0] + x}, ${O[1] + z})`);
-    await waitFor(`(() => { const g = __p.info().girl; return Math.hypot(g[0] - ${O[0] + x}, g[1] - ${O[1] + z}) < 0.6; })()`, 12);
+  // to the bear inside the cake: a click on its arch (the way up to the garden as a tap takes it), and a click on him
+  {
+    await t.ev(`__p.placeAt(${P.door[0]}, ${P.door[1] + 0.6})`); await t.sleep(1500);
+    const q = await t.ev(`__p.screenOf(${O[0] - 2 - 1.79}, 2.05, ${O[1] - 8.6 + 1.79})`);
+    await t.click(q[0], q[1]);
   }
+  await waitFor(`__p.stats().set === 'taart'`, 40);
   await t.sleep(1500);
   await clickOn('gombeer');
   ok(await waitFor(`__p.toy('gombeer').eaten > 0`, 20), 'a click on the bear: he gets the gumball');

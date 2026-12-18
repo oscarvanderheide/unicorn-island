@@ -131,6 +131,16 @@ const GSTAIR_X = -4.6,
 const SQ = [-6, 22.5],
   GAMES = [-19.5, 0.5],
   SWEETS = [16.5, 2.5],
+  // the sweets quarter's market (Oscar, 2026-12-18: "the east area feels large with lots of walking"; "think like ...
+  // professional decorators. how to group things"): the candy floss cart, the gumball machine and the lemonade stand in one
+  // row along the back of the mint lawn under bunting on candy-cane poles, the sprinkle heap to kick through in front of
+  // its middle. They stood spread over the quarter, 10 m apart
+  MARKET = [
+    [12.9, -0.7],
+    [16.3, -1.7],
+    [19.7, -0.6]
+  ],
+  HEAP = [16.3, 2.3],
   CAKE = [-2, -8.6];
 // (a step in from the shore, so her mat in front of them lies on the island: Oscar 2026-12-18 "the matt near the drums is partly
 // off the island")
@@ -702,7 +712,7 @@ export default {
 
     /* ---------------- the sweets quarter ---------------- */
     const folk = {
-      suikerspin: candyFloss(S, 12.6, -0.6),
+      suikerspin: candyFloss(S, MARKET[0][0], MARKET[0][1]),
       // (the alpacas carry sugar about the quarter's east side)
       alpaca: alpaca(S, [
         [19.8, 7.4],
@@ -722,11 +732,11 @@ export default {
       kinderen: children(S, GAMES[0], GAMES[1] + 1.4, 1.35, H1),
       bankjes: { state: () => ({ sitting: sitting ? sitting.i : null, sits }), step() {} }
     };
-    // the gumball machine at the back of the quarter (gumball.js)
-    const GUM = [18.8, -2.2];
+    // the gumball machine in the market row (gumball.js)
+    const GUM = MARKET[1];
     const gumMachine = gumballs(S, GUM[0], H_GRASS, GUM[1]);
     // the lemonade stand (a tap: she gets a glass and drinks it up)
-    const STAND = [22.0, 2.6];
+    const STAND = MARKET[2];
     const stand = put(lemonadeStand(), STAND[0], 0, STAND[1]);
     S.solid({ x: STAND[0], z: STAND[1], r: 0.5 });
     S.wall(STAND[0], STAND[1], 0.85, 0.25);
@@ -792,7 +802,7 @@ export default {
     const sprinkles = leafPiles(
       S,
       [
-        [12.0, 4.0, 70, 1.15],
+        [HEAP[0], HEAP[1], 70, 1.15],
         [1.4, 23.4, 36, 0.8]
       ],
       () => 0,
@@ -908,7 +918,7 @@ export default {
       games,
       gumMachine,
       gum: GUM,
-      sprinkleAt: [12.0, 4.0],
+      sprinkleAt: HEAP,
       // (on its south-west side, facing the bear: the lawn south of it is the mama film's)
       door: [CAKE[0] - 1.79, CAKE[1] + 1.79],
       dir: [-Math.SQRT1_2, Math.SQRT1_2],
@@ -965,12 +975,12 @@ export default {
       eastbend: [8.2, 16.6],
       pond: [PONDC[0] - 1.8, PONDC[1] + 1.0],
       sweets: [SWEETS[0] - 2, SWEETS[1] + 2],
-      candyfloss: [12.6, 0.8],
+      candyfloss: [MARKET[0][0], MARKET[0][1] + 1.4],
       gumball: [GUM[0] - 0.4, GUM[1] + 1.6],
       lemonade: [STAND[0], STAND[1] + 1.0],
       paint: [PAL[0] - 3.6, PAL[1] + 0.2],
       alpacas: [19.6, 9.2],
-      sprinkles: [10.6, 4.8],
+      sprinkles: [HEAP[0] - 1.4, HEAP[1] + 0.8],
       woods: [-4.8, 9.0],
       garden: [-3.4, -1.4],
       door: [CAKE[0] - 2.9, CAKE[1] + 2.9],
@@ -980,6 +990,12 @@ export default {
       slide: [CAKE[0] + 5.0, CAKE[1] + 7.6]
     };
     const grass = meadow(S, 0, () => null, 662, 0, undefined, bunch);
+    // the market's bunting, on candy-cane poles at either end and between the stalls
+    for (const px of [11.2, 14.6, 18.0, 21.4]) {
+      flora.add('cane', px, H_GRASS, -1.9, { v: 0, scale: 1.25, flip: px > 16 });
+      S.solid({ x: px, z: -1.9, r: 0.12 });
+    }
+    for (const mx of [12.9, 16.3, 19.7]) put(garland(), mx, 1.95, -1.95).scale.set(0.44, 0.7, 1);
     flora.build();
     // (it comes down only to her up on the terrace, and cartwheels only over the terrace's open ground)
     folk.aapje = monkey(S, MONKEY[0], MONKEY[1] + 0.1, H1 + 2.62, H1, (wx, wz) => {
