@@ -3912,6 +3912,7 @@ function goHome() {
     delete gear.parrotOar;
     delete gear.rainbowWake;
     delete gear.cubsHome;
+    delete gear.cubMask;
     delete gear.metCub;
     delete gear.biscuitOpen;
     delete gear.wingTry;

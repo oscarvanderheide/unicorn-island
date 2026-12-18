@@ -207,7 +207,7 @@ export default {
       treads.push([H_GRASS, [N.at(N.tIn - 0.4, -w), N.at(N.tIn, -w), N.at(N.tIn, w), N.at(N.tIn - 0.4, w)]]);
     }
 
-    S.sea({ land: [SAND, cove], x0: -60, x1: 50, z0: -38, z1: 40, deep: [230, 180, 0, 0], fine: 1.8 });
+    S.sea({ land: [SAND, cove], x0: -60, x1: 50, z0: -38, z1: 54, deep: [230, 180, 0, 0], fine: 1.8 });
     // under the sea until she has rowed through all seven rings (voyage.js); then it rises (Oscar: "it would be awesome if we
     // could have candy island raise from out of the sea once we travelled with the boat through the seven rings")
     const SUNK = -5.2;

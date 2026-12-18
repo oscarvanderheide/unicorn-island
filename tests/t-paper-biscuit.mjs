@@ -1,51 +1,94 @@
+// The candy island's opening, played as a child would at 750 x 313: the rainbow, the bear round the bend, the three
+// hidden cubs (bush, tree, pond), the doors and the first look at the village. Shots: tmp-shots/h-*.png
+//   SERVE=<port> PORT=<cdp port> node cdp.mjs tests/t-paper-biscuit.mjs
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
   await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/game/?set=strand&bay=eruption&watch');
-  const state = () => t.ev('__p.toy("koek")');
-  async function until(fn) {
-    for (let i = 0; i < 75; i++) {
+  const read = async () => await t.ev('({...__p.toy("koek"),pos:__p.info().girl})');
+  async function until(fn, n = 80) {
+    for (let i = 0; i < n; i++) {
       if (await fn()) return;
-      await t.sleep(150);
+      await t.sleep(200);
     }
-    throw Error('timeout ' + JSON.stringify(await state()));
+    throw Error('Timed out: ' + JSON.stringify(await read()));
   }
   await until(() => t.ev('!!window.__p'));
   const [x, z] = await t.ev("__p.places('regenboog').biscuit");
   const shot = async n => {
-    console.log(n, await state(), await t.ev('__p.info().girl'));
-    await t.shot('tmp-shots/bis-' + n + '.png');
+    const s = await read();
+    console.log(n, JSON.stringify([+(s.pos[0] - x).toFixed(1), +(s.pos[1] - z).toFixed(1), s.met, s.cubs, s.open]));
+    await t.shot('tmp-shots/h-' + n + '.png');
   };
-  async function click([a, b, c]) {
-    const p = await t.ev('__p.point(' + (x + a) + ',' + b + ',' + (z + c) + ')');
-    console.log('tap', p);
-    await t.click(...p);
-  }
-  await until(() => t.ev('__p.toy("regenboog").landed===1&&!__p.info().playing'));
-  await t.sleep(1400);
-  await shot('start');
-  await click([0.85, 0.85, 2.54]);
-  for (let i = 0; i < 3; i++) {
-    await until(async () => !!(await state()).focus);
-    await t.sleep(850);
-    if ((await state()).town) throw Error('Early village');
-    await shot(i);
-    await click((await state()).focus);
-    await until(async () => (await state()).cubs === i + 1);
-  }
-  await t.sleep(2800);
-  await shot('family');
-  await click([0, 1.3, 0]);
-  await until(async () => (await state()).door > 0);
-  await t.sleep(1100);
-  await shot('part');
-  await t.sleep(2950);
-  await shot('wide');
-  await until(async () => (await state()).open);
+  const click = async (a, b, c) => {
+    const [u, v] = await t.ev('__p.point(' + (x + a) + ',' + b + ',' + (z + c) + ')');
+    if (u < 0 || u > 750 || v < 0 || v > 313) throw Error('offscreen ' + [a, b, c, Math.round(u), Math.round(v)]);
+    await t.click(u, v);
+  };
+  const move = async (a, c) => {
+    await click(a, 0.03, c);
+    await until(async () => {
+      const { pos } = await read();
+      return Math.hypot(pos[0] - x - a, pos[1] - z - c) < 1.1;
+    });
+    await t.sleep(1200);
+  };
+  const want = async (k, v) => until(async () => (await read())[k] === v);
+  await until(() => t.ev('__p.toy("regenboog").landed===1&&!__p.info().playing'), 150);
   await t.sleep(1800);
-  if (!(await state()).town) throw Error('Missing village');
-  await shot('town');
-  await click([0, 0.6, -6.45]);
+  await shot('landing');
+  await move(-9.6, 8.7);
+  await shot('path');
+  await move(-4.6, 6.6);
+  await shot('bend');
+  await click(0.85, 0.82, 2.54);
+  await want('met', true);
+  await t.sleep(1500);
+  await shot('meet');
+  await t.sleep(2500);
+  // west: the bushes, wait for the ears
+  await move(-5, 4.4);
+  await move(-9, 5.6);
+  await move(-12.8, 6.2);
   await t.sleep(4000);
-  await shot('exit');
-  if ((await t.ev('__p.info().girl'))[1] > z - 11) throw Error('Bakery passage blocked');
+  await shot('bushes');
+  await until(async () => (await read()).peek[0] > 0.5, 60);
+  await t.shot('tmp-shots/peek-w.png');
+  await click(-16, 0.8, 3.3);
+  await want('cubs', 1);
+  await shot('bush-found');
+  // east: the trees by the wall
+  await move(-9, 5.6);
+  await move(-5, 4.4);
+  await move(1, 4.5);
+  await move(6, 4.5);
+  await t.sleep(3500);
+  await shot('trees');
+  await move(11, 6);
+  await until(async () => (await read()).peek[1] > 1.3, 60);
+  await t.shot('tmp-shots/peek-e.png');
+  await click(15.6, 2.2, 4.6);
+  await want('cubs', 2);
+  await shot('tree-found');
+  // south: down to the pond
+  await move(9, 4.6);
+  await move(4, 6.5);
+  await move(1, 9);
+  await shot('south');
+  await move(0.5, 11.3);
+  await t.sleep(1500);
+  await shot('pond');
+  const [rx, rz] = (await read()).ring;
+  await click(rx, 0.35, rz);
+  await want('cubs', 3);
+  await shot('pond-found');
+  await move(2, 5);
+  await t.sleep(2500);
+  await shot('family');
+  if ((await read()).town) throw Error('Early village');
+  await click(0, 1.2, 0);
+  await until(async () => (await read()).door > 0.25);
+  await shot('part');
+  await want('open', true);
+  await t.sleep(1500);
+  await shot('town');
 }

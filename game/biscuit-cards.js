@@ -60,7 +60,7 @@ function print(w, h, size, draw) {
   );
 }
 
-export function cub(col, sad = false, size = 1.48) {
+export function cub(col, sad = false, size = 1.48, asleep = false) {
   return print(160, 172, size, ({ dot, path, heart }) => {
     const shade = '#b24d54';
     for (const x of [36, 124]) {
@@ -79,8 +79,11 @@ export function cub(col, sad = false, size = 1.48) {
     dot(80, 87, 28, '#fff0cc', 21);
     for (const x of [48, 112]) {
       dot(x - 4, 83, 11, '#ff938a', 6);
-      dot(x, 67, 6, chocolate, 8);
-      dot(x - 2, 64, 2, 'white');
+      if (asleep) path('M' + (x - 8) + ' 67 Q' + x + ' 74 ' + (x + 8) + ' 67', chocolate, 3);
+      else {
+        dot(x, 67, 6, chocolate, 8);
+        dot(x - 2, 64, 2, 'white');
+      }
       if (sad) {
         const d = x === 48 ? 1 : -1;
         path('M' + (x - d * 7) + ' 54 l' + d * 14 + ' -6', chocolate, 4);
@@ -90,7 +93,7 @@ export function cub(col, sad = false, size = 1.48) {
     }
     dot(80, 80, 9, chocolate, 6);
     dot(78, 78, 3, 'white', 1.5);
-    path(sad ? 'M71 97 Q80 87 89 97' : 'M66 90 Q80 106 94 90', chocolate, 3);
+    path(sad ? 'M71 97 Q80 87 89 97' : asleep ? 'M74 95 Q80 99 86 95' : 'M66 90 Q80 106 94 90', chocolate, 3);
     path('M40 43 Q48 34 62 32', '#ffffff99', 6);
     path('M55 114 L80 122 105 114 105 136 80 128 55 136Z', mint);
     heart(80, 124, 0.52, jam);
@@ -274,5 +277,21 @@ export function missing(coats) {
       for (const s of [-1, 1]) dot(x + s * 13, 61, 4, chocolate);
       dot(x, 72, 5, chocolate, 4);
     });
+  });
+}
+
+// A swim ring for the pond: a frosted doughnut, the front half of it, so a cub can sit in it.
+export function ring() {
+  return print(240, 110, 0.55, ({ dot, path }) => {
+    dot(120, 52, 116, '#c98a52', 50);
+    dot(120, 46, 112, '#ffbf73', 44);
+    path('M10 44 Q20 8 120 6 Q220 8 230 44 Q232 64 214 60 Q196 74 176 58 Q154 76 132 60 Q110 78 90 60 Q66 76 48 58 Q26 72 10 44Z', '#ff8fb4');
+    path('M34 26 Q70 12 120 12', '#ffffffaa', 6);
+    for (let i = 0; i < 16; i++) {
+      const x = 28 + i * 12.5,
+        y = 32 + 10 * Math.sin(i * 2.3);
+      path('M' + x + ' ' + y + ' l' + (i % 2 ? 7 : -7) + ' 5', candy[i % 5], 5);
+    }
+    dot(120, 4, 70, '#6fc7d8', 9);
   });
 }

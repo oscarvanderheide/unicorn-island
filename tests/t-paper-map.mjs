@@ -31,7 +31,9 @@ export default async function (t) {
     await t.sleep(600);
     const M = await t.ev('__p.map(true)');
     // the girl and her unicorn out of the way, in a corner of the sea
-    await t.ev(`__p.placeAt(${M.places && Object.values(M.places)[0] ? Object.values(M.places)[0].join(',') : '0,0'})`);
+    // (AT=<place>: stand her there first, for what only shows while she is near, such as the candy island's clearing)
+    const at = (M.places && (M.places[process.env.AT] || Object.values(M.places)[0])) || [0, 0];
+    await t.ev(`__p.placeAt(${at.join(',')})`);
     await t.sleep(1500);
     await t.ev(`(${hideUi.toString()})()`);
     await t.ev(`(${overlay.toString()})(${JSON.stringify(M)}, false)`);

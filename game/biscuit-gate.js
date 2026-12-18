@@ -1,3 +1,4 @@
+import { cubHunt } from './cub-hunt.js';
 import { THREE, slab, blob, paper, whiteEdge, grassMap, grassBump } from './kit.js';
 import { missing, valley, cub, biscuit, hedge, tree, cottage, mill, garland, love } from './biscuit-cards.js';
 import { standCard } from './cardfield.js';
@@ -6,18 +7,47 @@ import { rainbow, BANDS } from './wonders.js';
 
 const X = -6,
   Z = 30;
-export const cove = [
-  [-19, 33],
-  [-16, 26],
-  [-15, 21],
-  [-11, 19],
-  [-2, 19],
-  [3, 21],
-  [4, 32],
-  [1, 38],
-  [-6, 39],
-  [-16, 38]
-];
+// The south of the candy island, one land with the rest (Oscar: "think about the positioning of the gate s.t. it also
+// makes sense when flying over the world later on in the game with the unicorn"). From above it is a pear: the round
+// island, and below it a wide lower part, its north end tucked into the round shore. A biscuit wall with the doors in it
+// runs right across from sea to sea; north of it the village, south of it the walled bay the rainbow comes down in, with
+// the pond in its little southern cove. (It used to be a separate plate on a narrow neck.)
+const smooth = pts => {
+  for (let k = 0; k < 2; k++)
+    pts = pts.flatMap((p, i) => {
+      const q = pts[(i + 1) % pts.length];
+      return [
+        [p[0] * 0.75 + q[0] * 0.25, p[1] * 0.75 + q[1] * 0.25],
+        [p[0] * 0.25 + q[0] * 0.75, p[1] * 0.25 + q[1] * 0.75]
+      ];
+    });
+  return pts;
+};
+export const cove = smooth([
+  [-16, -33],
+  [-21.5, -27],
+  [-25, -19],
+  [-26.3, -8],
+  [-26.5, 1],
+  [-26, 8],
+  [-23.5, 13],
+  [-17, 15.5],
+  [-10, 16],
+  [-7.5, 18],
+  [-2, 20],
+  [3.5, 19.8],
+  [7.5, 17.8],
+  [11, 15.2],
+  [16, 13.8],
+  [20.5, 10],
+  [22.5, 3],
+  [23.5, -5],
+  [25, -14],
+  [24.5, -21],
+  [21, -28],
+  [0, -20],
+  [-12, -28]
+]).map(([x, z]) => [x + X, z + Z]);
 const ease = t => {
   t = Math.max(0, Math.min(1, t));
   return t * t * (3 - 2 * t);
@@ -27,16 +57,16 @@ const coats = ['#f5798a', '#62c6ab', '#ae8ae8'];
 const clearing = {
   name: 'biscuit',
   mist: true,
-  zone: [-20, 29.9, 5, 40],
+  zone: [-32, 29.9, 13, 49],
   ax: X,
-  az: 33.4,
-  span: 10.1,
-  tall: 8.6,
-  fx: 0.36,
-  fz: 0.43,
-  rise: 0.32,
+  az: 35.1,
+  span: 13.6,
+  tall: 10.5,
+  fx: 1,
+  fz: 1,
+  rise: 0.49,
   riseTall: 0.4,
-  ly: 0.45,
+  ly: 0.38,
   pad: 0.08,
   range: 4
 };
@@ -49,7 +79,8 @@ const square = {
   tall: 9,
   ly: 1.25,
   rise: 0.22,
-  fx: 0.52
+  fx: 0.52,
+  fz: 0.43
 };
 export function biscuitGate(S) {
   const { root, girl, uni, sfx, gear } = S;
@@ -67,16 +98,59 @@ export function biscuitGate(S) {
   const stage = group(X, 0, Z);
   const prop = (o, x, z, y = 0, p = stage) => put(o, x, y, z, p);
   const ground = (pts, h, col) => prop(slab(pts, h, 0.012, paper(col), whiteEdge), 0, 0);
+  // the walled bay's sandy lawn, inside the pink rim
+  ground(
+    smooth([
+      [-24.2, -0.9],
+      [-24.6, 7],
+      [-22, 11.4],
+      [-16.6, 13.7],
+      [-9.6, 14.2],
+      [-6.6, 16.2],
+      [-1.8, 18.1],
+      [3.3, 17.9],
+      [6.8, 16.1],
+      [10.3, 13.6],
+      [15.5, 12.2],
+      [19.2, 8.7],
+      [21, 3],
+      [21, -0.9]
+    ]),
+    0.006,
+    '#f5d8b7'
+  );
   const burst = (x, y, z, n = 12) => S.confetti(ox + x, y, oz + z, BANDS, n, S.starGeo, 1.9);
-  const entry = rainbow(S, X - 6.55, 0, Z + 5, 3.4, false);
-  root.add(slab(cove, 0, 0.91, paper('#f5d8b7', { map: grassMap, bump: grassBump }), paper('#91544b')));
+  const entry = rainbow(S, X - 19, 0, Z + 10, 3.4, false);
+  // (the island's own candy pink, a hair under it where they overlap; the walled bay's sandy lawn lies on it)
+  root.add(slab(cove, -0.004, 0.91, paper('#f4d2de', { map: grassMap, bump: grassBump }), paper('#91544b')));
   S.floor(0, cove, 0.3);
+  // The biscuit wall itself, sea to sea, either side of the doors: from above a line across the island.
+  const brick = paper('#f1a154'),
+    crust = paper('#ffcf80');
+  for (const [x0, x1] of [
+    [-26.1, -4.75],
+    [4.75, 22.4]
+  ])
+    root.add(
+      slab(
+        [
+          [X + x0, Z - 1.75],
+          [X + x1, Z - 1.75],
+          [X + x1, Z - 0.95],
+          [X + x0, Z - 0.95]
+        ],
+        1.55,
+        1.55,
+        crust,
+        brick
+      )
+    );
   stage.visible = false;
   // The whole accessible shoreline fits inside the clearing. No route round a hinge.
   const wall = (x, z, w, d) => S.wall(X + x, Z + z, w, d);
-  wall(-7.65, 4, 2.4, 5);
-  wall(7.65, 4, 2.4, 5);
-  wall(0, 7.23, 8, 0.55);
+  wall(-22, 7, 5, 10);
+  wall(-14, -0.25, 12, 1.98);
+  wall(13, -0.25, 11, 1.98);
   wall(0, -8, 10, 1.9);
   wall(-7, -3, 1.8, 4);
   wall(7, -3, 1.8, 4);
@@ -91,7 +165,7 @@ export function biscuitGate(S) {
     [-1, 10.4],
     [5, 8.7]
   ].entries()) {
-    const puff = prop(i ? cloud.clone() : cloud, x, -3 - i * 0.24, y);
+    const puff = prop(i ? cloud.clone() : cloud, x - 10, 4 - i * 0.24, y);
     puff.castShadow = false;
   }
   const leaves = group(0, 0, 0, stage);
@@ -112,13 +186,32 @@ export function biscuitGate(S) {
     }
     prop(tree(4.5, '#ffb3bd'), side * 4.68, 0.74, 0, wings);
     prop(hedge(1.05, false), side * 4.31, 1.44, 0, wings);
-    prop(hedge(1.8, true), side * 5.96, 4.52, 0, wings);
-    prop(hedge(1.15, false), side * 5.18, 5.32, 0, wings);
     ground(blob(side * 4.9, 2.2, 2.55, 3.86, 91, 36), 0.013, '#b1ce91');
   }
   for (let i = 0; i < 5; i++)
     ground(blob(0.16 * Math.sin(i), 0.48 + i * 0.67, 0.81, 0.28, 52 + i, 18), 0.022, '#fff0cc');
-  const bush = prop(hedge(1.13, false), -3.18, 2.1, 0, wings);
+  // The wall either side of the doors, lined with trees.
+  for (const s of [-1, 1]) {
+    for (let j = 0; j < 5; j++) {
+      const x = s * (9 + j * 2.35);
+      prop(tree(4.4 + 1.3 * Math.sin(j + 1), s < 0 ? '#ed92ac' : '#8cceb2'), x, 0.04 - j * 0.12);
+      prop(hedge(1.7, j % 2), x, 0.85 - j * 0.13);
+    }
+    ground(blob(10 * s, 2.4, 7, 2.53, 43, 48), 0.011, s < 0 ? '#c3d891' : '#a6d9bb');
+  }
+  // Biscuits laid like stepping stones from the rainbow's foot towards the doors; they are eaten up once she has met the bear.
+  const biscuits = [];
+  for (let i = 0; i < 13; i++) {
+    const x = -13.6 + i,
+      z = 9.9 - i * 0.34 + 0.53 * Math.sin(i * 0.47);
+    const disc = ground(blob(x, z, 0.44, 0.35, 130 + i, 14), 0.025, '#fff0c8');
+    biscuits.push(disc);
+    disc.userData.tapWhenVisible = true;
+    S.tap(disc, () => {
+      if (disc.visible && !S.playing()) S.walkThen(ox + x, oz + z, () => {});
+    });
+  }
+  const hunt = cubHunt(S, { prop, ground, wall, ox, oz, burst, coats });
   // Beyond the doors. The high skyline also keeps the old summit out of the picture.
   const town = group(0, 0, 0, stage);
 
@@ -193,11 +286,6 @@ export function biscuitGate(S) {
   const heart = prop(love(), 0, 0, 0, stage);
   const pearl = new THREE.MeshBasicMaterial({ color: '#fff8eb', side: THREE.DoubleSide });
   const sphere = new THREE.SphereGeometry(1, 24, 16);
-  const film = new THREE.MeshBasicMaterial({ color: '#9deeff', transparent: true, opacity: 0.22, depthWrite: false });
-  const bubble = group(0, 0, 0, stage);
-  prop(new THREE.Mesh(sphere, film), 0, 0, 0, bubble).scale.setScalar(0.66);
-  prop(new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.025, 6, 42), pearl), 0, 0, 0, bubble);
-  prop(new THREE.Mesh(sphere, pearl), -0.33, 0.48, 0.41, bubble).scale.set(0.13, 0.04, 0.05);
   const babies = coats.map(c => prop(cub(c, false, 0.84), 0, 0, 0, stage));
   const drops = [-1, 1].map(s =>
     prop(new THREE.Mesh(sphere, new THREE.MeshBasicMaterial({ color: '#74d7fa' })), s * 0.26, 0.71, 0.04, parent)
@@ -239,26 +327,18 @@ export function biscuitGate(S) {
   let time = 0,
     age = 0,
     last = -1,
-    flight = null,
-    peek = 0,
     opening = 0,
     meeting = 0,
-    leap = 0;
+    sniff = 0;
   const count = () => gear.cubsHome || 0;
-  const point = () =>
-    [
-      [-3.14, 1.35, 1.83],
-      [1.87, 1.99, 4.12],
-      [-1.3, 1.24, 5.25]
-    ][count()];
   function guide() {
-    if (S.playing() || flight || gear.biscuitOpen) return;
+    if (S.playing() || gear.biscuitOpen || !parent.visible) return;
     if (count() === 3) {
       S.walkThen(ox, oz + 1.55, open, 1);
       return;
     }
     if (gear.metCub) {
-      peek = 1;
+      meeting = 2.65;
       sfx.peep();
       return;
     }
@@ -275,36 +355,9 @@ export function biscuitGate(S) {
       1
     );
   }
-  function rescue() {
-    if (S.playing() || flight || leap || !bubble.visible) return;
-    const [x, , z] = point();
-    S.walkThen(
-      ox + (count() === 1 ? 0.97 : x + 0.93),
-      oz + z + (count() === 1 ? 0.92 : 0.42),
-      () => {
-        if (flight || S.playing() || !bubble.visible) return;
-        // The middle cub is too high. Spring off a jelly and pop it at the top of the jump.
-        leap = count() === 1 ? 0.46 : 0.16;
-        girl.hopV = count() === 1 ? 4.7 : 2.4;
-        sfx.hop();
-      },
-      1.2
-    );
-  }
-  const jelly = prop(new THREE.Mesh(sphere, paper('#df5169')), 0.97, 5.04);
-  const cap = prop(new THREE.Mesh(sphere, paper('#ffb6c8')), 0, 0, 0.68, jelly);
-  cap.scale.set(0.74, 0.37, 0.74);
-  const help = () => {
-    if (bubble.visible) rescue();
-    else guide();
-  };
-  for (const o of [parent, bubble, leaves, bush, jelly, ...babies]) {
+  for (const o of [parent, leaves, ...babies]) {
     o.userData.mobileTarget = o.userData.tapWhenVisible = true;
-    S.tap(
-      o,
-      o === bubble || o === bush || o === jelly || babies.includes(o) ? help : guide,
-      o === parent ? 'honingbeer' : o === leaves ? 'koekpoort' : o === bubble ? 'welp' : undefined
-    );
+    S.tap(o, guide, o === parent ? 'honingbeer' : o === leaves ? 'koekpoort' : undefined);
   }
   function open() {
     if (S.playing() || gear.biscuitOpen || opening) return;
@@ -357,22 +410,38 @@ export function biscuitGate(S) {
   function step({ dt }) {
     back.visible = !!gear.biscuitOpen;
     if (!gear.biscuitOpen && !gear.cubsHome && !gear.metCub) opening = 0;
-    if (girl.z < oz - 11 || Math.abs(girl.x - ox) > 18) {
+    if (girl.z < oz - 11 || Math.abs(girl.x - ox) > 29 || girl.z > oz + 19) {
       landed = false;
-      stage.visible = town.visible = false;
-      leaves.visible = wings.visible = false;
+      // From high up (flying over on the unicorn, or the world seen whole) the bay, the wall and the village are there as
+      // they are: the doors as she left them. Down on the island it is put away, so the shots on its south shore, which
+      // look north from over the wall, see past it.
+      const high = S.camAt()[2] > 22;
+      stage.visible = high;
+      town.visible = high && !!gear.biscuitOpen;
+      leaves.visible = wings.visible = high;
+      left.position.x = gear.biscuitOpen ? -8.23 : -2.33;
+      right.position.x = -left.position.x;
       return;
     }
     stage.visible = true;
     // Anchor a story save here once her feet touch the ground.
-    if (!landed && !S.playing() && S.where() === 'regenboog' && girl.z > oz && girl.z < oz + 7) {
+    if (!landed && !S.playing() && S.where() === 'regenboog' && girl.z > oz && girl.z < oz + 17) {
       landed = true;
       S.save();
     }
     time += dt;
     age += dt;
-    peek = Math.max(0, peek - dt);
+
     meeting = Math.max(0, meeting - dt);
+    parent.visible = true;
+    for (const d of biscuits) d.visible = !gear.metCub;
+    // Before they have met, his sniffing carries a little way: something round the bend is sad.
+    sniff -= dt;
+    if (!gear.metCub && sniff < 0 && Math.hypot(girl.x - ox - 0.85, girl.z - oz - 2.54) < 15) {
+      sniff = 3.2;
+      sfx.sniff();
+    }
+    hunt.step(dt, !!gear.metCub && meeting < 0.45 && !gear.biscuitOpen);
     const n = count(),
       done = !!gear.biscuitOpen;
     if (n !== last) {
@@ -423,66 +492,19 @@ export function biscuitGate(S) {
       d.position.y = 0.79 - k * 0.62;
       d.scale.set(0.045, 0.078, 0.045).multiplyScalar(Math.sin(Math.PI * k));
     });
-    thought.visible = meeting > 0.45;
+    thought.visible = parent.visible && meeting > 0.45;
     thought.scale.setScalar(ease((3.2 - meeting) * 3) * ease((meeting - 0.45) * 3));
     heart.visible = n === 3 && age < 1.65;
     heart.position.set(0.85, 1.55 + age * 0.44, 2.54);
-    const active = !!gear.metCub && n < 3 && !flight && meeting < 0.55;
-    bubble.visible = !!active;
-    jelly.visible = active && n === 1;
-    jelly.scale.set(0.55, 0.22 + 0.04 * Math.sin(age * 5) + leap * 0.33, 0.52);
-    if (active) {
-      const [x, y, z] = point(),
-        bounce = Math.sin(age * 3);
-      bubble.position.set(x + (n === 2 ? 0.99 * Math.sin(age * 2) : 0), y + 0.21 * bounce + 0.23 * peek, z);
-      const appear = ease((n === 0 ? 0.55 - meeting : age) * 1.8);
-      bubble.position.y -= (1 - appear) * 0.66;
-      bubble.scale.setScalar(0.54 + 0.46 * appear + peek * 0.12);
-      if (n === 0) bush.rotation.z = 0.09 * Math.sin(time * 8);
-    }
-    if (leap) {
-      leap = Math.max(0, leap - dt);
-      if (!leap) {
-        flight = { p: bubble.position.clone(), t: 0 };
-        bubble.visible = jelly.visible = false;
-        const p = flight.p;
-        burst(p.x, p.y, p.z);
-        sfx.peep();
-      }
-    }
-    if (flight) flight.t += dt;
     babies.forEach((b, i) => {
-      b.visible = i < n || (i === n && !!(active || flight));
-      if (!b.visible) return;
-      const home = [parent.position.x + 0.86 + i * 0.73, 0.04, parent.position.z + 0.31 + i * 0.13];
-      if (n === 3) {
-        home[0] -= hug * (0.44 + i * 0.18);
-        home[0] -= wait * (2.5 + i * 1.28);
-        home[2] -= wait * 0.32;
-      }
-      if (i < n) {
-        b.position.set(...home);
-        b.position.y += Math.max(0, Math.sin(time * 5 + i * 1.4)) * 0.125;
-      } else {
-        b.position.copy(flight ? flight.p : bubble.position);
-        b.position.y -= 0.4;
-        if (flight) {
-          const k = ease(flight.t / 1.26);
-          b.position.lerp(new THREE.Vector3(...home), k);
-          b.position.y += Math.sin(Math.PI * k) * 1.24;
-          b.rotation.z = 0.35 * Math.sin(2 * Math.PI * k);
-        }
-      }
+      b.visible = hunt.home(i) && parent.visible;
+      const x = parent.position.x + 0.86 + i * 0.73 - hug * (0.44 + i * 0.18) - wait * (2.5 + i * 1.28);
+      b.position.set(
+        x,
+        0.04 + Math.max(0, Math.sin(time * 5 + i * 1.4)) * 0.125,
+        parent.position.z + 0.31 + i * 0.13 - wait * 0.32
+      );
     });
-    if (flight && flight.t >= 1.26) {
-      flight = null;
-      gear.cubsHome = n + 1;
-      age = 0;
-      sfx.note([523, 659, 784][n]);
-      sfx.giggle();
-      burst(1.4 + n * 0.73, 0.9, 2.8);
-      S.save();
-    }
   }
   return {
     entry,
@@ -494,7 +516,8 @@ export function biscuitGate(S) {
       open: !!gear.biscuitOpen,
       door: opening,
       town: town.visible,
-      focus: bubble.visible ? bubble.position.toArray() : null
+      bear: parent.visible,
+      ...hunt.state()
     })
   };
 }
