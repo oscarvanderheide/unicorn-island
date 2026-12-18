@@ -1848,6 +1848,85 @@ function drawSuikervogel(g, f) {
   cheek(g, 104, 66 + up, 6, 4);
 }
 
+// the gummy fish (Claude's idea, 2026-12-18, for the bay's pond: a liquorice fishing rod by the water, a tap and a gummy
+// fish comes up on the line, flips and plops back): a see-through red gummy fish, sugar-dusted, with a cheerful eye.
+// 0 swims, level; 1 flips, tail up; 2 leaps, curved, mouth open
+function drawGomvis(g, f) {
+  const red = '#E8505B',
+    hi = '#F59AA0',
+    lo = '#B8323F';
+  const a = f === 1 ? -0.35 : f === 2 ? 0.28 : 0;
+  rot(g, 90, 62, a, () => {
+    const bend = f === 2 ? 8 : 0;
+    // the tail: a forked fin behind
+    piece(
+      g,
+      lo,
+      P([
+        [-38, 0],
+        [-66, f === 1 ? -30 : -24 - bend],
+        [-58, 0],
+        [-66, f === 1 ? 18 : 24 - bend],
+        [-38, 4]
+      ])
+    );
+    piece(
+      g,
+      red,
+      P([
+        [-40, 0],
+        [-62, f === 1 ? -26 : -20 - bend],
+        [-55, 0],
+        [-62, f === 1 ? 14 : 20 - bend],
+        [-40, 3]
+      ])
+    );
+    // the body, round in front and slim to the tail, a fin on its back
+    piece(
+      g,
+      red,
+      P([
+        [-28, -12],
+        [-6, -18 - bend],
+        [14, -24 - bend],
+        [24, -16 - bend],
+        [40, -12],
+        [56, -2],
+        [56, 6],
+        [40, 18],
+        [10, 22],
+        [-24, 14],
+        [-42, 2]
+      ])
+    );
+    // (see-through: a paler middle, as light through gummy)
+    ink(g, 'rgba(255,214,220,.55)', E(14, 2, 24, 9));
+    ink(g, 'rgba(255,255,255,.75)', E(28, -8, 10, 4, -0.3));
+    // sugar crystals
+    for (const [x, y] of [
+      [-20, -4],
+      [-8, 8],
+      [4, -10],
+      [22, 12],
+      [36, 4],
+      [-30, 6],
+      [10, 14]
+    ])
+      ink(g, '#FFF7F0', E(x, y, 2.2, 2.2));
+    // the eye and the mouth
+    ink(g, '#FFFFFF', E(42, -4, 7, 7));
+    ink(g, DARK, E(43, -4, 4, 4.4));
+    ink(g, '#FFFFFF', E(44.5, -5.5, 1.4, 1.4));
+    if (f === 2) piece(g, lo, E(56, 6, 5, 4.5));
+    else line(g, '#8A3D4C', 2, [
+      [50, 8],
+      [54, 9],
+      [57, 7]
+    ]);
+    ink(g, hi, E(-4, -14 - bend, 8, 3));
+  });
+}
+
 // the lollipop snail: a mint snail carrying a pink lollipop with a cream swirl for a shell.
 // 0 out, eyes up; 1 crawls, stretched; 2 hidden in its shell; 3 peeks out again
 function drawLollyslak(g, f) {
@@ -2030,5 +2109,6 @@ export const ANIMALS2 = {
   vlieger: { w: 140, h: 240, draw: drawVlieger, frames: 3, size: 0.9, does: ['straight', 'left', 'right'] },
   suikervogel: { w: 156, h: 134, draw: drawSuikervogel, frames: 4, size: 0.5, does: ['sits', 'wings up', 'wings down', 'peeps'] },
   lollyslak: { w: 212, h: 144, draw: drawLollyslak, frames: 4, size: 0.5, does: ['out', 'crawls', 'hidden', 'peeks'] },
+  gomvis: { w: 180, h: 124, draw: drawGomvis, frames: 3, size: 0.4, does: ['swims', 'flips', 'leaps'] },
   spekschaap: { w: 196, h: 164, draw: drawSpekschaap, frames: 4, size: 0.7, does: ['stands', 'walk', 'walk', 'bounces'] }
 };
