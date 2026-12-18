@@ -3,14 +3,25 @@
 // top"). The gummy bear's bubble floats in at the door in the cake's foot (cake-lift.js) and rises with her and her baby
 // up the middle, past the layers of sponge, jam and cream, with berries and sprinkles baked in, towards a round of light at
 // the top; there it goes through the hatch and comes out on the cake's top (the cut back to the world). Walking down off
-// the room's front is the way out at the bottom, if ever she stands here without a bubble.
+// the room's front is the way out at the bottom.
+// Since 2026-12-18 (Oscar: "the cake should not have a door but always be open. inside, the gummy bear should be. when we
+// make him rainbow color he will put us in bubble and we go up ... we should be able to go up again by going inside and
+// interacting with the gummy bear. so maybe get rid of the hugging interaction"): she walks in at the cake's open arch, and
+// here on the left sits the gummy bear in a little pond of lemonade. Pale, he thinks of the sweets he misses and his
+// bubbles pop; she brings them in (cake-lift.js). A rainbow bear: a tap on him and he blows the bubble round her and her
+// baby, and up it goes on the right, as often as she likes. No hug.
 import { THREE, paper, slab, card, circlePts, edgeMat, whiteEdge } from './kit.js';
 import { roomShell } from './rooms.js';
-import { soapBubble } from './cake-lift.js';
+import { soapBubble, cakeLink, WANT } from './cake-lift.js';
+import { gummyBear } from './gummy.js';
+import { bubbleOver } from './bubble.js';
 
-const W = 4.4,
-  D = 2.6,
-  H = 10.5;
+const W = 7.2,
+  D = 3.4,
+  H = 10.5,
+  // the bubble's way up, on the right; the bear's pond on the left
+  UP = 1.45,
+  BEAR = [-1.7, -0.45];
 // the layers from the plate up: [height, sponge or filling colour] (the outside's tiers, macarons.js, in the same colours)
 const LAYERS = [
   [2.2, '#f6d2de'],
@@ -44,8 +55,7 @@ export default {
       wall: '#f6d2de',
       side: '#eebccc',
       dark: '#3a2630',
-      door: 'taart',
-      arrive: () => rise()
+      door: 'taart'
     });
     // the layers on the back wall and the two side walls, a band of card each
     let y = 0;
@@ -113,15 +123,13 @@ export default {
       new THREE.MeshBasicMaterial({ color: '#fff6cf', side: THREE.DoubleSide })
     );
     sky.rotation.x = Math.PI / 2;
-    sky.position.set(0, H - 0.02, -0.1);
+    sky.position.set(UP, H - 0.02, -0.1);
     root.add(sky);
-    root.add(slab(circlePts(0.75, 931, 24).map(([x, z]) => [x, z - 0.1]), H - 0.01, 0.06, paper('#fffaf2'), whiteEdge));
-    // the door at the bottom, seen from inside (its round top against the pink sponge)
-    put(card(circlePts(0.6, 932, 20), 0.02, paper('#4a2a30')), 0, 0.55, -D / 2 + 0.09).scale.set(1, 1.2, 1);
+    root.add(slab(circlePts(0.75, 931, 24).map(([x, z]) => [x + UP, z - 0.1]), H - 0.01, 0.06, paper('#fffaf2'), whiteEdge));
     const light = S.lamp(0, '#ffe7c4', 12, 1.2);
     light.position.set(0, 4, 1);
     // the way on, at the top: through the hatch onto the cake's top (cake-lift.js has its twin). Never by walking
-    S.door('taarttop', [-0.3, -0.3, 0.3, 0.3], [0, 0], [0, -1], false, null, null, () => false);
+    S.door('taarttop', [UP - 0.3, -0.3, UP + 0.3, 0.3], [UP, 0], [0, -1], false, null, null, () => false);
 
     /* the rise: she and her baby in their bubbles, from the floor up the middle to the light */
     const big = soapBubble(S),
@@ -140,7 +148,7 @@ export default {
       az: oz,
       fx: 0,
       fz: 0,
-      span: 7.2,
+      span: 9.2,
       tall: 6.5,
       rise: 0.08,
       riseTall: 0.12,
@@ -162,7 +170,7 @@ export default {
         const u = S.uni && !S.uni.away ? S.uni : null,
           k = ease(t / RISE),
           hy = 0.25 + k * (H - 1.4) + Math.sin(t * 2.2) * 0.08 * (1 - k);
-        girl.x = ox - 0.35 + Math.sin(t * 1.3) * 0.12;
+        girl.x = ox + UP - 0.35 + Math.sin(t * 1.3) * 0.12;
         girl.z = oz + 0.1;
         girl.floatY = hy;
         girl.poseName = 'up';
@@ -171,7 +179,7 @@ export default {
         putB(big, girl.x, hy + 0.55, girl.z + 0.02, 0.72);
         if (u) {
           u.busy = true;
-          u.x = ox + 0.6 + Math.sin(t * 1.1 + 1) * 0.12;
+          u.x = ox + UP + 0.6 + Math.sin(t * 1.1 + 1) * 0.12;
           u.z = oz + 0.2;
           u.floatY = hy - 0.35 + Math.sin(t * 1.7) * 0.06;
           u.face = -1;
@@ -195,19 +203,172 @@ export default {
       sfx.whoosh();
       S.play(toy);
     };
+
+    /* the bear in his lemonade (gummy.js), with what he thinks of and the bubble he blows */
+    const gummy = gummyBear(S, BEAR[0], 0, BEAR[1], cakeLink.bearO);
+    cakeLink.gummy = gummy;
+    const thinks = [0, 1, 2].map(f => bubbleOver(S, 'gedachte-gombeer' + f, WANT, f, 1.7));
+    const showWant = () => {
+      if (S.gear.bearRainbow || gummy.busy()) return;
+      for (const q of thinks) q.hide();
+      thinks[cakeLink.wants ? cakeLink.wants() : 0].show(3.2, gummy.f, 2.2);
+    };
+    const puffs = Array.from({ length: 6 }, () => soapBubble(S));
+    let synced = null,
+      thinkT = 1,
+      near = false,
+      popT = 1.5,
+      popB = null,
+      popK = -1,
+      blowT = -1,
+      blows = 0,
+      from = null,
+      uFrom = null;
+    const uni = () => (S.uni && !S.uni.away && !S.uni.waits ? S.uni : null);
+    // where she stands to be blown into her bubble: at the foot of the way up, his side of it
+    const STAND = [ox + UP - 0.35, oz + 0.1];
+    const blowToy = {
+      cinema: true,
+      rate: 1.8,
+      look: [ox, oz],
+      shot,
+      step(dt) {
+        const was = blowT;
+        blowT += dt;
+        const tt = blowT,
+          at = x => was < x && tt >= x,
+          u = uni(),
+          [mx, my, mz] = gummy.mouth();
+        // she walks over to the foot of the way up, her baby beside her
+        const k0 = ease(tt / 0.9);
+        girl.x = from[0] + (STAND[0] - from[0]) * k0;
+        girl.z = from[1] + (STAND[1] - from[1]) * k0;
+        girl.walking = tt < 0.9;
+        girl.view = tt < 0.9 ? 'side' : 'front';
+        if (u) {
+          u.busy = true;
+          u.x = uFrom[0] + (STAND[0] + 0.95 - uFrom[0]) * k0;
+          u.z = uFrom[1] + (STAND[1] + 0.1 - uFrom[1]) * k0;
+          u.strolling = tt < 0.9;
+          if (tt >= 0.9) u.face = -1;
+        }
+        // he breathes in, and blows: a stream of little bubbles over to her
+        if (at(1.0)) {
+          gummy.f.hopV = 1.2;
+          sfx.hum ? sfx.hum() : sfx.peep();
+        }
+        gummy.f.g.scale.setScalar(1 + 0.06 * Math.sin(Math.PI * ease((tt - 1.0) / 0.8)));
+        if (at(1.8)) sfx.whoosh();
+        puffs.forEach((b, i) => {
+          const k = (tt - 1.8 - i * 0.12) / 0.7;
+          if (k < 0 || k > 1) {
+            b.visible = false;
+            return;
+          }
+          putB(b, mx + (girl.x - mx) * k, my + (1.0 - my) * k + Math.sin(k * Math.PI) * 0.5, mz + (girl.z - mz) * k, 0.12 + 0.08 * Math.sin(i));
+        });
+        // the big bubble grows round her, and a smaller one round her baby, and they float up a little
+        const g = ease((tt - 2.3) / 0.9),
+          lift = ease((tt - 3.3) / 0.8) * 0.25;
+        if (at(2.3)) (sfx.boing || sfx.hop)();
+        if (at(3.3)) sfx.giggle ? sfx.giggle() : sfx.hello();
+        girl.floatY = lift;
+        girl.poseName = tt > 2.3 ? 'up' : null;
+        putB(big, girl.x, girl.floatY + 0.55, girl.z + 0.02, 0.72 * g);
+        if (u) {
+          u.floatY = lift * 0.9 - 0.35 * ease((tt - 3.3) / 0.8);
+          putB(small, u.x, u.floatY + 0.48, u.z + 0.02, 0.62 * g);
+        }
+        if (tt >= 4.2) {
+          // on up: the rise, from where they float now
+          blowT = -1;
+          gummy.f.g.scale.setScalar(1);
+          rise();
+        }
+      }
+    };
+    const blow = () => {
+      if (S.playing() || blowT >= 0 || t >= 0 || !S.gear.bearRainbow) return;
+      blows++;
+      blowT = 0;
+      from = [girl.x, girl.z];
+      const u = uni();
+      uFrom = u ? [u.x, u.z] : null;
+      S.play(blowToy);
+    };
+    cakeLink.blow = blow;
+    cakeLink.state = () => ({ blowing: blowT >= 0, blows, thinking: thinks.some(q => q.on()) });
+    // a tap on him with nothing in her hands: a rainbow bear blows the bubble; a pale one thinks of what he misses
+    cakeLink.bearO.onTap = () => {
+      if (S.playing()) return;
+      if (S.gear.bearRainbow) {
+        // (her baby still waiting where it fell, outside: he only waves, the bubble is for the two of them)
+        if (S.uni && S.uni.waits) {
+          gummy.f.hopV = 1.5;
+          sfx.giggle ? sfx.giggle() : sfx.hello();
+          return;
+        }
+        S.walkThen(STAND[0] - 0.6, STAND[1] + 0.3, blow, 0.5);
+      } else {
+        gummy.f.hopV = 0.8;
+        showWant();
+      }
+    };
     return {
       start: [0, D / 2 - 0.95],
       uni: [0.9, D / 2 - 0.8],
       shadow: { follow: 20 },
-      step({ dt }) {
+      step(e) {
+        const { dt } = e;
         light.intensity += (1.6 - light.intensity) * Math.min(1, dt * 4);
+        gummy.step(e);
+        for (const q of thinks) q.step(dt);
+        // his colour from the save (cake-lift.js keeps what he has had)
+        const want = cakeLink.colourNow ? cakeLink.colourNow() : 4;
+        if (synced !== want && !gummy.busy() && blowT < 0) {
+          synced = want;
+          if (gummy.colour() !== want) gummy.setColour(want);
+        }
+        if (S.where() !== 'taart') return;
+        const d = Math.hypot(girl.x - gummy.f.x, girl.z - gummy.f.z);
+        if (!S.gear.bearRainbow) {
+          // she comes in, and every while she stays: he thinks of what he is missing (not with it in her hands)
+          const was = near;
+          near = d < 4;
+          thinkT -= dt;
+          if (near && !S.playing() && (!was || thinkT < 0)) {
+            thinkT = 9;
+            if (gummy.holding() < 0) showWant();
+          }
+          // his bubbles pop as soon as they are blown
+          popT -= dt;
+          if (popT < 0 && popK < 0 && !gummy.busy()) {
+            popT = 3.2 + Math.random();
+            popB = popB || soapBubble(S);
+            popK = 0;
+          }
+        }
+        if (popB && popK >= 0) {
+          popK += dt;
+          const [mx, my, mz] = gummy.mouth();
+          putB(popB, mx + 0.15, my + popK * 0.35, mz + 0.1, 0.05 + 0.22 * ease(popK / 0.7));
+          if (popK > 0.75) {
+            popB.visible = false;
+            popK = -1;
+            (sfx.pop || sfx.click)();
+            S.confetti(mx + 0.15, my + 0.3, mz + 0.1, ['#fffdf1', '#baf7ff'], 4, undefined, 0.7);
+          }
+        }
       },
-      toys: { bel: { state: () => ({ rising: t >= 0, rises, k: t >= 0 ? +(t / RISE).toFixed(2) : null }), rise } },
+      toys: {
+        bel: { state: () => ({ rising: t >= 0, rises, k: t >= 0 ? +(t / RISE).toFixed(2) : null }), rise },
+        gombeer: gummy
+      },
       shots: [
-        { ...shot, ax: 0, az: 0, name: 'taart', fx: 0.2, fz: 0.2, fy: 0.5, span: 7.6, tall: 6, rise: 0.3, riseTall: 0.4, ly: 0 }
+        { ...shot, ax: 0, az: 0, name: 'taart', fx: 0.15, fz: 0.15, fy: 0.3, span: 9.6, tall: 7.5, rise: 0.22, riseTall: 0.32, ly: 0.9 }
       ],
-      spots: {},
-      places: { start: [0, D / 2 - 0.95] }
+      places: { start: [0, D / 2 - 0.95], bear: [BEAR[0] + 1.2, BEAR[1] + 1.4] },
+      spots: { gombeerhoofd: gummy.spots.gombeerhoofd }
     };
   }
 };

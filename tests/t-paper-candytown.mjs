@@ -8,6 +8,7 @@ export default async function (t) {
     for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
     await t.sleep(1200);
     await t.ev(`__p.story(${JSON.stringify(name)})`);
+    await t.ev(`__p.speed(${process.env.SPEED || 3})`);
     await t.sleep(3000);
     for (let i = 0; i < 40 && (await t.ev('!!__p.info().playing')); i++) await t.sleep(500);
   };
@@ -63,13 +64,15 @@ export default async function (t) {
   if (part === 'all' || part === 'lift') {
     if (part === 'lift') await story('Candy island: the gummy bear a rainbow (the cake opens)');
     await t.sleep(1500);
+    // (since 2026-12-18 the bear sits inside: in at the open arch, and a tap on him)
     await t.ev(`__p.tap('taartdeur')`);
+    await waitFor(`__p.stats().set === 'taart'`, 12); await t.sleep(1500);
+    await t.ev(`__p.tap('gombeer')`);
     await waitFor(`__p.toy('taartlift').blowing`, 10);
-    for (let i = 0; i < 5; i++) { await t.sleep(900); await t.shot(`tmp-shots/ct-1${i}-blow.png`); }
-    await waitFor(`__p.info().set === 'taart'`, 8);
+    for (let i = 0; i < 4; i++) { await t.sleep(500); await t.shot(`tmp-shots/ct-1${i}-blow.png`); }
     await log('room', await t.ev('__p.info()'));
-    for (let i = 0; i < 4; i++) { await t.sleep(1800); await t.shot(`tmp-shots/ct-2${i}-rise.png`); await log('rise', await t.ev(`__p.toy('bel')`)); }
-    await waitFor(`__p.info().set === 'regenboog'`, 10); await t.sleep(600);
+    for (let i = 0; i < 4; i++) { await t.sleep(700); await t.shot(`tmp-shots/ct-2${i}-rise.png`); await log('rise', await t.ev(`__p.toy('bel')`)); }
+    await waitFor(`__p.stats().set === 'regenboog'`, 10); await t.sleep(600);
     await t.shot('tmp-shots/ct-30-top.png'); await log('top', await t.ev('__p.info()'));
     await t.sleep(2500); await t.shot('tmp-shots/ct-31-top.png');
     await waitFor(`__p.toy('mamavlucht').film || __p.toy('mamavlucht').gather`, 8); await log('mama', await t.ev(`__p.toy('mamavlucht')`));
@@ -78,7 +81,9 @@ export default async function (t) {
       if (i % 2 === 0) await t.shot(`tmp-shots/ct-4${String(i / 2).padStart(2, '0')}-mama.png`);
     }
     await log('mama after', await t.ev(`__p.toy('mamavlucht')`));
-    await t.sleep(3000); await t.shot('tmp-shots/ct-50-sister.png');
+    await t.sleep(1000); await t.shot('tmp-shots/ct-50-sister.png');
+    // her sister down the slide (Oscar 2026-12-18: "sister should not walk down the cake but take the slide")
+    for (let i = 0; i < 6; i++) { await t.sleep(600); await t.shot(`tmp-shots/ct-50${i}-sisterslide.png`); await log('sister', await t.ev('(() => { const z = __p.dbg.figures.find(f => f.name === "zus"); return z && [+z.x.toFixed(1), +(z.floatY ?? z.y).toFixed(2), +z.z.toFixed(1), z.poseName]; })()')); }
     // up there a tap on the cake does nothing; the slide is the way down, to the square
     const g0 = (await t.ev('__p.info()')).girl;
     await t.ev(`__p.tap('taart')`); await t.sleep(1500);

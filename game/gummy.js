@@ -297,8 +297,10 @@ const SWEET = {
 export function gummyBear(S, x, y, z, o = {}) {
   const { sfx, girl } = S,
     [ox, oz] = S.at([0, 0]),
-    RX = 2.5,
-    RZ = 1.5,
+    // (o.rx, o.rz: a smaller pond, inside the candy town's cake)
+    RX = o.rx || 2.5,
+    RZ = o.rz || 1.5,
+    q = RX / 2.5,
     P3 = c => paper(c);
   // the pond of lemonade, with a white rim and lemon slices floating
   const pond = blob(x, z, RX, RZ, 771, 40, 0.05);
@@ -311,7 +313,7 @@ export function gummyBear(S, x, y, z, o = {}) {
     [-1.0, 0.9]
   ].map(([dx, dz], i) => {
     const g = new THREE.Group();
-    g.position.set(x + dx, y + 0.05, z + dz);
+    g.position.set(x + dx * q, y + 0.05, z + dz * (RZ / 1.5));
     g.userData.live = true;
     S.root.add(g);
     // (a slice cut from paper: two round cards lying flat, the segments on top)
@@ -332,7 +334,7 @@ export function gummyBear(S, x, y, z, o = {}) {
   // the pond is ground, not water (Oscar: "the yellow patch ... behaves like water. dont do that"). Solid are only the bear
   // himself and the strip of lemonade behind him, so she never disappears behind his card
   S.solid({ x, z: z - 0.35, r: 0.72 });
-  for (const dx of [-1.3, -0.65, 0, 0.65, 1.3]) S.solid({ x: x + dx, z: z - 1.05, r: 0.55 });
+  for (const dx of [-1.3, -0.65, 0, 0.65, 1.3]) S.solid({ x: x + dx * q, z: z - 1.05 * (RZ / 1.5), r: 0.55 });
   // the bear, sitting in the back half of the pond, his feet in the lemonade
   const f = S.figure('gombeer', GOMBEER),
     [bx, bz] = S.at([x, z - 0.35]);
@@ -356,6 +358,7 @@ export function gummyBear(S, x, y, z, o = {}) {
   if (hasBowl) S.solid({ x: BOWL[0], z: BOWL[1], r: 0.45 });
   else bowl.g.visible = false;
   const sweet = S.figure('gombeersnoep', SWEET);
+  sweet.with = girl; // (in her hands: it belongs against her)
   sweet.g.visible = false;
   const me = {};
   let colour = o.pale ? PALE : 0,
@@ -497,7 +500,13 @@ export function gummyBear(S, x, y, z, o = {}) {
   f.onTap = () => {
     if (mode || S.playing()) return;
     if (holding >= 0) {
-      S.walkThen(bx + 1.6, bz + 1.9, eat, 1.2);
+      S.walkThen(bx + 1.6 * q, bz + 1.9 * (RZ / 1.5), eat, 1.2);
+      return;
+    }
+    // (o.hug === false: the candy town's bear inside the cake gives no hug, Oscar 2026-12-18 "get rid of the hugging
+    //  interaction"; a tap on him is o.onTap's, the bubble up)
+    if (o.hug === false) {
+      if (o.onTap) o.onTap();
       return;
     }
     S.walkThen(HUG[0], OUT, hug, 0.5);
@@ -619,7 +628,7 @@ export function gummyBear(S, x, y, z, o = {}) {
         if (holding >= 0) {
           girl.walking = false;
           eat();
-        } else hug();
+        } else if (o.hug !== false) hug();
       }
       for (const l of lemons) {
         l.g.position.y = y + 0.05 + Math.sin(time * 1.4 + l.ph) * 0.012;

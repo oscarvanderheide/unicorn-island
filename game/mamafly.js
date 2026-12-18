@@ -323,10 +323,17 @@ export function mamaFlies(S, onIsland, hill = null) {
       sx = -ez / el,
       sz = ex / el,
       put = w => {
-        for (const s of [w, w * 0.8, w * 0.6]) {
+        // (never on the hatch they came up through, Oscar 2026-12-18: "she stands on the hole they came out of")
+        const clear = (x, z) => !hill.hatch || Math.hypot(x - hill.hatch[0], z - hill.hatch[2]) > 0.7;
+        for (const s of [w, w * 0.8, w * 0.6, w * 1.2]) {
           const x = cx + sx * s - (ex / el) * 0.55,
             z = cz + sz * s - (ez / el) * 0.55;
-          if (hill.onTop(x, z)) return [x, z];
+          if (hill.onTop(x, z) && clear(x, z)) return [x, z];
+        }
+        for (const s of [w, w * 0.8]) {
+          const x = cx + sx * s + (ex / el) * 0.35,
+            z = cz + sz * s + (ez / el) * 0.35;
+          if (hill.onTop(x, z) && clear(x, z)) return [x, z];
         }
         return [cx - (ex / el) * 0.55, cz - (ez / el) * 0.55];
       };
@@ -638,6 +645,26 @@ export function mamaFlies(S, onIsland, hill = null) {
       zusDown = null;
       return;
     }
+    if (zusDown.hatch === 'slide') {
+      // sitting, down the chute and round the bend, faster and faster, and a hop off at its end
+      zusDown.t += dt;
+      const k = Math.min(1, zusDown.t / 3.4),
+        p = along(hill.slidePath, k * k * (1.6 - 0.6 * k)),
+        q = along(hill.slidePath, Math.min(1, k + 0.02));
+      z.x = p[0];
+      z.z = p[2];
+      z.floatY = p[1];
+      z.poseName = 'sit';
+      z.walking = false;
+      z.view = 'side';
+      if (Math.abs(q[0] - p[0]) > 0.002) z.face = Math.sign(q[0] - p[0]);
+      if (k < 1) return;
+      z.floatY = undefined;
+      z.poseName = null;
+      z.hopV = 2.2;
+      zusDown.hatch = null;
+      return;
+    }
     if (zusDown.hatch === 'down') {
       zusDown.t += dt;
       z.view = 'front';
@@ -677,8 +704,9 @@ export function mamaFlies(S, onIsland, hill = null) {
       if (d < 0.05) {
         zusDown.pts.shift();
         if (zusDown.hatch === 'to' && !zusDown.pts.length) {
-          zusDown.hatch = 'down';
+          zusDown.hatch = zusDown.slide ? 'slide' : 'down';
           zusDown.t = 0;
+          if (zusDown.slide) sfx.whoosh();
         }
         return;
       }
@@ -1266,8 +1294,9 @@ export function mamaFlies(S, onIsland, hill = null) {
         // her sister: down the stair to the baby (or, with no cake, home)
         const z = sis();
         if (z && hill && fell() && !hill.rail && hill.hatch) {
-          // (no stair: down the hatch she came up by, and out at the door in the cake's foot, cake-lift.js)
-          zusDown = { pts: [[hill.hatch[0], hill.hatch[2]]], hatch: 'to' };
+          // (no stair: down the slide, as she does, Oscar 2026-12-18 "sister should not walk down the cake but take the
+          //  slide"; until then down the hatch and out at the cake's door)
+          zusDown = { pts: [[hill.mouth[0], hill.mouth[2]]], hatch: 'to', slide: !!hill.slidePath };
         } else if (z && hill && fell()) {
           const st = hill.steps,
             l = st[st.length - 1];

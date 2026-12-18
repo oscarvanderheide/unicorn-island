@@ -704,6 +704,8 @@ export function macaronHill(S, cx, cz, y, o = {}) {
     },
     top,
     mouth,
+    /** the slide from its mouth to its end, the world's measure (her sister rides it down too, mamafly.js) */
+    slidePath: ridePath,
     steps: steps.map(W),
     /** the stair as a rail (mamafly.js walks her sister and her baby up it): `at(u)` a point on it, u from 0 (the lawn at
      *  its foot) to n - 1 (onto the top); `nearest(f)` the nearest u to a figure and how far off it is */

@@ -9,9 +9,10 @@
 //                      monkey on his lollipop. Mushrooms to bounce on at the bend below it
 //   the sweets quarter east, on mint ground: the candy floss lady, the gumball machine, the lemonade stand, the palette,
 //                      a sprinkle heap, the alpacas. The flamingos' pond at the bend before it
-//   the cake garden    north, through the candy-floss woods: the cake, the gummy bear in his lemonade by the door at its
-//                      foot, the rainbow tree, the rabbit behind. The bear needs a sweet from each quarter before he can
-//                      blow the bubble that takes her up inside the cake (cake-lift.js); the slide brings her down onto the garden
+//   the cake garden    north, through the candy-floss woods: the cake with an open arch in its foot, the rainbow tree, the
+//                      rabbit behind. Inside the cake sits the gummy bear in his lemonade (set-taart.js): he needs a sweet
+//                      from each quarter before he can blow the bubble that takes her up inside it (cake-lift.js); the slide
+//                      brings her down onto the garden
 import { biscuitGate, cove } from './biscuit-gate.js';
 import {
   THREE,
@@ -38,7 +39,6 @@ import { oarThief } from './parrotoar.js';
 import { candyFloss, alpaca, monkey, children } from './candy.js';
 import { regenboogLand, BACK } from './lands.js';
 import { gameHouse } from './games.js';
-import { gummyBear } from './gummy.js';
 import { gumballs } from './gumball.js';
 import { mamaFlies } from './mamafly.js';
 import { macaronHill } from './macarons.js';
@@ -775,14 +775,9 @@ export default {
       root.add(bar);
       S.solid({ x: PERCH[0], z: PERCH[1], r: 0.1 });
     }
-    // the giant gummy bear in his lemonade, west of the door at the cake's foot (gummy.js), and what he needs (cake-lift.js)
-    const GUMMY = [-7.6, -5.2];
-    const bearO = { bowl: false, pale: true },
-      gummy = gummyBear(S, GUMMY[0], GH, GUMMY[1], bearO);
+    // the cake's way up and what the gummy bear inside it needs (cake-lift.js; he sits in the cake, set-taart.js)
     const lift = cakeLift(S, {
       hill,
-      gummy,
-      bearO,
       games,
       gumMachine,
       gum: GUM,
@@ -851,7 +846,6 @@ export default {
       sprinkles: [10.6, 4.8],
       woods: [-4.8, 9.0],
       garden: [-3.4, -1.4],
-      gummy: [GUMMY[0] + 1.2, GUMMY[1] + 2.4],
       door: [CAKE[0] - 2.9, CAKE[1] + 2.9],
       tree: [4.0, -3.4],
       rabbit: [0.4, -13.6],
@@ -992,7 +986,6 @@ export default {
           }
         }
         if (!risen && rising < 0) return;
-        gummy.step(e);
         lift.step(e);
         biscuits.step(e);
         sprinkles.step(e);
@@ -1013,7 +1006,6 @@ export default {
         koek: biscuits,
         macaronberg: hill,
         mamavlucht: mamaFilm,
-        gombeer: gummy,
         taartlift: lift,
         kauwgom: gumMachine,
         opkomst: { state: () => ({ risen, rising: rising >= 0, rises }), rise: () => S.shared.island.rise() },
@@ -1222,7 +1214,7 @@ export default {
       ],
       spots: {
         kauwgomautomaat: gumMachine.spots.kauwgomautomaat,
-        gombeerhoofd: gummy.spots.gombeerhoofd,
+        taartdeur: [CAKE[0] - 1.79, GH + 0.55, CAKE[1] + 1.79],
         regenboog: [-25.2, 1.97, 33.6],
         paddenstoel: [-20.6, 0.6, 21.2]
       },

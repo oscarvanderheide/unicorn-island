@@ -6395,7 +6395,7 @@ const STORY_POINTS = [
             bearSweets: 3,
             bearRainbow: true
           },
-          at: ['regenboog', 'gummy'],
+          at: ['regenboog', 'door'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
       ],
@@ -7043,7 +7043,8 @@ let last = performance.now(),
   still = false; // still: the clock of the stop motion stands (for comparing screenshots)
 const wakeBox = new THREE.Box3();
 // (the island seen from above, for __p.map; null in the game)
-let mapCam = null;
+let mapCam = null,
+  testSpeed = 1;
 function frame(now) {
   // (a new picture size from fitPixels is set here, before drawing: setting it after the frame was drawn wiped the canvas,
   // and Firefox showed the empty canvas for a frame, a dark flash every so often. Oscar 2026-12-05)
@@ -7051,7 +7052,8 @@ function frame(now) {
     fit.resize = false;
     resize();
   }
-  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000));
+  // (testSpeed: a test may run the game's clock faster, __p.speed(k); never above three, or walks step through walls)
+  const dt = Math.max(0, Math.min(0.05 * testSpeed, ((now - last) / 1000) * testSpeed));
   last = now;
   time += dt; // (never back: the first frame's stamp can be from before the world was built, and the clock started seconds below zero)
   acc += dt;
@@ -8248,6 +8250,8 @@ window.__p = {
   /** where figure `name`'s middle is on the screen, in CSS pixels */
   /** where a figure (by name) or a point x, y, z of the world is on the screen, in CSS pixels (for a test's real tap or
    *  held finger). There were two of these, and the second hid the first */
+  /** the game's clock k times as fast (1 to 3), so a test plays its walks and films in less time */
+  speed: k => (testSpeed = Math.max(1, Math.min(3, k || 1))),
   screenOf: (a, y, z) =>
     typeof a === 'number'
       ? onScreen(a, y, z)
