@@ -1749,6 +1749,246 @@ function drawMolenpaard(g, f) {
 }
 
 /** canvas sizes (drawing units), how tall each card stands in the world (Anna is 1.2) and what each frame is */
+// The candy town's own animals (Oscar, 2026-12-18: "im also missing some animals and things to make the world feel alive";
+// he picked these three of Claude's ideas). A sugar bird for the square's bunting, a snail with a lollipop for a shell for the
+// mushrooms in the west bend, a marshmallow lamb for the cake garden's lawn.
+
+// the sugar bird: a round pink bird with a cream belly and a mustard beak, small enough to sit on the bunting's string.
+// 0 sits, 1 wings up, 2 wings down (flying, legs tucked), 3 peeps with its head up
+function drawSuikervogel(g, f) {
+  const b = '#F4A6C4',
+    b2 = '#E888AE',
+    beak = '#E6B748',
+    fly = f === 1 || f === 2,
+    up = f === 3 ? -4 : 0;
+  if (!fly) {
+    piece(g, '#CF9C35', C(70, 102, 68, 114, 2.4));
+    piece(g, '#CF9C35', C(84, 102, 84, 114, 2.4));
+    piece(g, '#CF9C35', E(66, 116, 5.5, 2.2), 0.5);
+    piece(g, '#CF9C35', E(85, 116, 5.5, 2.2), 0.5);
+  }
+  piece(
+    g,
+    b2,
+    P([
+      [46, 80],
+      [14, 66],
+      [20, 92],
+      [48, 96]
+    ])
+  );
+  if (f === 1)
+    piece(
+      g,
+      b2,
+      S([
+        [52, 74],
+        [40, 32],
+        [66, 20],
+        [88, 66]
+      ])
+    );
+  piece(g, b, E(72, 82, 34, 27, -0.1));
+  piece(g, WHITE, E(82, 92, 21, 13, -0.1), 0.6);
+  piece(g, b2, E(97, 34 + up, 5, 8, -0.4));
+  piece(g, b, E(100, 58 + up, 24, 22));
+  if (f === 0 || f === 3)
+    piece(
+      g,
+      b2,
+      S([
+        [48, 74],
+        [84, 70],
+        [92, 84],
+        [62, 98],
+        [44, 90]
+      ])
+    );
+  if (f === 2)
+    piece(
+      g,
+      b2,
+      S([
+        [52, 80],
+        [88, 80],
+        [80, 116],
+        [58, 112]
+      ])
+    );
+  if (f === 3) {
+    piece(
+      g,
+      beak,
+      P([
+        [118, 48],
+        [134, 36],
+        [124, 56]
+      ])
+    );
+    piece(
+      g,
+      beak,
+      P([
+        [120, 56],
+        [136, 60],
+        [120, 63]
+      ])
+    );
+  } else
+    piece(
+      g,
+      beak,
+      P([
+        [120, 52],
+        [137, 59],
+        [120, 66]
+      ])
+    );
+  eye(g, 108, 53 + up, 4.8);
+  cheek(g, 104, 66 + up, 6, 4);
+}
+
+// the lollipop snail: a mint snail carrying a pink lollipop with a cream swirl for a shell.
+// 0 out, eyes up; 1 crawls, stretched; 2 hidden in its shell; 3 peeks out again
+function drawLollyslak(g, f) {
+  const m = '#9ED9CF',
+    m2 = '#7FC4B8',
+    G = 128,
+    k = f === 1 ? 10 : 0;
+  const shell = (x, y, a = 0) =>
+    rot(g, x, y, a, () => {
+      piece(g, '#E888AE', E(3, 3, 40, 40));
+      piece(g, '#F4A6C4', E(0, 0, 40, 40));
+      const sp = [];
+      for (let i = 0; i <= 40; i++) {
+        const t = i / 40,
+          a2 = t * 5 * PI,
+          r = 3 + t * 31;
+        sp.push([Math.cos(a2) * r, Math.sin(a2) * r]);
+      }
+      line(g, '#FCF8F1', 7, sp);
+    });
+  if (f === 2) {
+    piece(
+      g,
+      m2,
+      S([
+        [42, G],
+        [42, G],
+        [52, 116],
+        [114, 116],
+        [126, G],
+        [126, G]
+      ])
+    );
+    shell(84, 76, -0.08);
+    return;
+  }
+  if (f === 3) {
+    piece(
+      g,
+      m,
+      S([
+        [36, G],
+        [36, G],
+        [46, 116],
+        [122, 112],
+        [140, G],
+        [140, G]
+      ])
+    );
+    piece(g, m, C(128, 100, 124, 86, 2.6));
+    piece(g, m, C(136, 100, 140, 86, 2.6));
+    piece(g, m, E(124, 84, 5, 5));
+    piece(g, m, E(140, 84, 5, 5));
+    piece(g, m, E(132, 106, 13, 12));
+    eye(g, 124, 84, 3.2);
+    eye(g, 140, 84, 3.2);
+    cheek(g, 136, 110, 5, 3.5);
+    shell(82, 76);
+    return;
+  }
+  piece(
+    g,
+    m,
+    S([
+      [16, G],
+      [16, G],
+      [36, 116],
+      [124 + k, 114],
+      [154 + k, 100],
+      [168 + k, 96],
+      [176 + k, 112],
+      [174 + k, G],
+      [174 + k, G]
+    ])
+  );
+  piece(g, m, E(160 + k, 94, 16, 18));
+  piece(g, m, C(154 + k, 84, 146 + k * 1.3, 58, 3.2, 2.6));
+  piece(g, m, C(166 + k, 84, 172 + k * 1.3, 58, 3.2, 2.6));
+  piece(g, m, E(146 + k * 1.3, 56, 6, 6));
+  piece(g, m, E(172 + k * 1.3, 56, 6, 6));
+  eye(g, 146 + k * 1.3, 56, 3.4);
+  eye(g, 172 + k * 1.3, 56, 3.4);
+  cheek(g, 158 + k, 104, 6, 4);
+  smile(g, 168 + k, 102, 3.6);
+  shell(80 + k * 0.4, 76);
+}
+
+// the marshmallow lamb: a soft pink marshmallow for a body, a round cream face, a pink puff on its head.
+// 0 stands, 1 and 2 walk, 3 bounces (legs tucked, eyes shut with joy, mouth open)
+function drawSpekschaap(g, f) {
+  const b = '#F8DDE4',
+    b2 = '#EBC2CE',
+    hoof = '#D9A3B4',
+    G = 146,
+    joy = f === 3,
+    sw = step(f),
+    lift = joy ? -8 : 0,
+    foot = joy ? G - 14 : G - 4;
+  g.save();
+  g.translate(0, lift);
+  const leg = (x0, x1, col) => {
+    piece(g, col, C(x0, 116, x1, foot - lift, 6.5));
+    piece(g, hoof, E(x1 + 1, foot - lift + 1, 7.5, 4), 0.6);
+  };
+  leg(66 + sw * 4, 64 + sw * 6, b2);
+  leg(112 - sw * 4, 112 - sw * 6, b2);
+  piece(g, b, E(28, 80, 8, 8));
+  leg(54 - sw * 5, 52 - sw * 7, b);
+  leg(100 + sw * 5, 102 + sw * 7, b);
+  piece(
+    g,
+    b,
+    S([
+      [32, 90],
+      [38, 66],
+      [60, 58],
+      [108, 58],
+      [128, 68],
+      [132, 92],
+      [126, 116],
+      [104, 124],
+      [52, 124],
+      [36, 116]
+    ])
+  );
+  piece(g, '#FCECEF', E(80, 64, 32, 4.5), 0.4);
+  piece(g, '#F4A6C4', E(128, 58, 13, 6, -0.6));
+  piece(g, WHITE, E(146, 76, 28, 25));
+  piece(g, b, U(E(138, 52, 9, 8), E(150, 49, 9, 8), E(160, 54, 7, 7)));
+  if (joy) {
+    shut(g, 156, 72, 5);
+    piece(g, '#8A3D4C', E(166, 88, 4, 4.5), 0.4);
+  } else {
+    eye(g, 156, 70, 5);
+    smile(g, 166, 86, 4);
+  }
+  cheek(g, 152, 84, 7, 5);
+  ink(g, '#E888AE', E(171, 77, 3, 2.4));
+  g.restore();
+}
+
 export const ANIMALS2 = {
   schaap: {
     w: 210,
@@ -1787,5 +2027,8 @@ export const ANIMALS2 = {
     size: 0.72,
     does: ['cream', 'pink', 'mint', 'lilac', 'butter']
   },
-  vlieger: { w: 140, h: 240, draw: drawVlieger, frames: 3, size: 0.9, does: ['straight', 'left', 'right'] }
+  vlieger: { w: 140, h: 240, draw: drawVlieger, frames: 3, size: 0.9, does: ['straight', 'left', 'right'] },
+  suikervogel: { w: 156, h: 134, draw: drawSuikervogel, frames: 4, size: 0.5, does: ['sits', 'wings up', 'wings down', 'peeps'] },
+  lollyslak: { w: 212, h: 144, draw: drawLollyslak, frames: 4, size: 0.5, does: ['out', 'crawls', 'hidden', 'peeks'] },
+  spekschaap: { w: 196, h: 164, draw: drawSpekschaap, frames: 4, size: 0.7, does: ['stands', 'walk', 'walk', 'bounces'] }
 };

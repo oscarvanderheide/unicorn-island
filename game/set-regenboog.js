@@ -31,6 +31,7 @@ import { shore, meadow, bouquet } from './props.js';
 import { paint, mushroom, rainbowTree } from './wonders.js';
 import { flamingo, parrot, rabbit } from './critters2.js';
 import { butterfly } from './critters.js';
+import { sugarBirds, lollySnail, marshLambs } from './candy-critters.js';
 import { drums } from './feathers.js';
 import { oarThief } from './parrotoar.js';
 import { candyFloss, alpaca, monkey, children } from './candy.js';
@@ -658,7 +659,42 @@ export default {
     // butterflies in sweet-wrapper colours (Oscar, 2026-12-18: "im also missing some animals and things to make the world feel
     // alive"; the colours and the spots are Claude's): along the way through the floss woods, round the rainbow tree by the
     // cake's door and over the floss stall. Each lands on her head if she stands still near it
+    // the town's own animals (candy-critters.js): sugar birds on the square's two gingerbread roofs (their ridges, slopes and
+    // the west one's chimney: on the bunting's string they sat above the square's picture), the lollipop snail among the west
+    // bend's mushrooms, two marshmallow lambs grazing the garden's lawn either side of the cake (north of it the garden's
+    // camera cannot see them), clear of the bear and of the film's lawn by the door
+    // (a little in front of the roof's card, which is printed in layers)
+    const roof = (hx, hz, size, px, py) => [hx + ((px - 170) / 340) * size * (340 / 345), hz + 0.95, size * (1 - py / 345)];
+    // (low on the slopes and the eaves, and on the west roof's chimney: the east roof's top is under the buttons up right)
+    const PERCH_BIRDS = [
+      roof(-10.6, 19.0, 3.5, 48, 128),
+      roof(-10.6, 19.0, 3.5, 100, 84),
+      roof(-10.6, 19.0, 3.5, 256, 40),
+      roof(-10.6, 19.0, 3.5, 238, 92),
+      roof(-1.4, 19.0, 3.2, 48, 128),
+      roof(-1.4, 19.0, 3.2, 104, 80)
+    ];
+    const lambs = marshLambs(S, [
+      [
+        [5.6, -3.0],
+        [3.0, -2.0],
+        [6.2, -6.8]
+      ],
+      [
+        [-9.2, -1.8],
+        [-6.6, -1.2],
+        [-9.8, -3.0]
+      ]
+    ]);
     Object.assign(live, {
+      suikervogels: sugarBirds(S, PERCH_BIRDS, 3),
+      lollyslak: lollySnail(S, [
+        [-22.2, 21.9],
+        [-20.4, 22.3],
+        [-21.4, 22.9]
+      ]),
+      spekschaap1: lambs[0],
+      spekschaap2: lambs[1],
       vlinder1: butterfly(S, -6.4, 12.2, 'snoepvlinder1', '#f7a8c8', '#fff0a6'),
       vlinder2: butterfly(S, -2.8, 6.4, 'snoepvlinder2', '#9ed9cf', '#f4a6c4'),
       vlinder3: butterfly(S, 5.2, -2.6, 'snoepvlinder3', '#c9b6f0', '#ffd28a'),

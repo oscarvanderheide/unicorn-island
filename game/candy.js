@@ -59,7 +59,8 @@ export function wanderer(S, spec, spots, name, say) {
     step({ dt }) {
       happy = Math.max(0, happy - dt);
       follow = Math.max(0, follow - dt);
-      const [tx, tz] = follow > 0 ? [girl.x - girl.face * 1.3, girl.z + 0.3] : P[at],
+      // (following, it comes to her on the side it is on: to her far side it walked through her card)
+      const [tx, tz] = follow > 0 ? [girl.x + (f.x < girl.x ? -1.3 : 1.3), girl.z + 0.3] : P[at],
         dx = tx - f.x,
         dz = tz - f.z,
         d = Math.hypot(dx, dz);
