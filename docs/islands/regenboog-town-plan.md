@@ -35,7 +35,19 @@ Everything listed below already exists in the game and gets a place with a reaso
 7. **The top**: the bubble pops her out on top of the cake; the mama film plays the first time (as now).
 8. **Down**: the slide spirals off the cake and ends in the town square.
 
-## To decide with Oscar
+## Oscar's answers (2026-12-18)
+
+- The gummy bear's task: **a sweet from each quarter** (one won at a game house, one from the gumball machine).
+- Height: **the games quarter on a terrace**, a low one with stairs up, besides the cake.
+- The cake: **glimpsed over the roofs** from the square.
+- Shipping: **wait** until the town is built and he has seen it.
+- On the first layout map: "not sure im getting confidence from that mapping you showed. i want it to feel like different
+  areas on the island. camera could help there because its outside of course so not separate rooms". So each area is a
+  place of its own: its own ground colour and props, kept apart by candy-floss woods and gumdrop hedges, a still camera
+  shot per area and per bend that glides to the next as she walks, and no quarter seen from the square.
+  Layout proposed: `regenboog-town-layout.jpg` (cameras A to G).
+
+## Asked before (answered above)
 
 - The gummy bear's task: two sweets fetched from the two quarters (above), or something else.
 - Whether to ship the opening (bay, bear, cubs, gate) before the town is built.
