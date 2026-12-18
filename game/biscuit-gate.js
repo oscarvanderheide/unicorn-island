@@ -58,7 +58,6 @@ const butter = '#ffae44';
 const coats = ['#f5798a', '#62c6ab', '#ae8ae8'];
 const clearing = {
   name: 'biscuit',
-  mist: true,
   zone: [-38, 29.9, 13, 49],
   ax: X,
   az: 35.1,
@@ -355,7 +354,9 @@ export function biscuitGate(S) {
       // From high up (flying over on the unicorn, or the world seen whole) the bay, the wall and the village are there as
       // they are: the doors as she left them. Down on the island it is put away, so the shots on its south shore, which
       // look north from over the wall, see past it.
-      const high = S.camAt()[2] > 22;
+      // (flying, all of it stays: it used to come and go with the camera's height as she flew north over the wall, Oscar
+      //  2026-12-18 "instantly things appear like teh gates which then dissapear")
+      const high = S.flying() || S.camAt()[2] > 22;
       stage.visible = high;
       leaves.visible = wings.visible = high;
       left.position.x = gear.biscuitOpen ? -8.23 : -2.33;
@@ -400,7 +401,7 @@ export function biscuitGate(S) {
     gold.opacity = 0.55 + 0.18 * glow;
 
     latch[2] = door === 1 ? 0 : 2;
-    wings.visible = leaves.visible = girl.z > oz - 1.3 || S.camAt()[2] > 22;
+    wings.visible = leaves.visible = girl.z > oz - 1.3 || S.flying() || S.camAt()[2] > 22;
     left.position.x = -2.33 - door * 5.9;
     right.position.x = -left.position.x;
     // The last little bear leads the family back to the lock. Wait for the child to follow.

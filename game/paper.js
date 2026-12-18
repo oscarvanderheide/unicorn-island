@@ -1187,6 +1187,8 @@ function buildSet(def) {
     onScreen: (x, y, z) => onScreen(x, y, z),
     /** where the camera stands: [x, z] on the floor's plan, and its height */
     camAt: () => [camera.position.x, camera.position.z, camera.position.y],
+    /** she is up on her flying unicorn */
+    flying: () => flight.on,
     /** where the finger points, on the upright plane through `at` (a Vector3 in the world) that faces the camera */
     fingerAt: (cx, cy, at) => {
       const r = canvas.getBoundingClientRect();
