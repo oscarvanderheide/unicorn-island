@@ -49,6 +49,8 @@ He also asked for the rest of the forest to be in the plan, as separate areas.
 the trunks hide what lies beyond on their own. The camera pictures below show they do: from the glade's planned shot the
 beech is not in sight.
 
+**After the camera pictures:** the cave from the east ("Yes, cave from east"). The rest stay as planned.
+
 ## In one breath
 
 The forest becomes areas round the old beech, four of them the places its signpost points to:
@@ -76,7 +78,7 @@ then on the whole forest is open.
 |---|---|---|---|---|---|
 | **The landing glade** (south) | the village | the bridge, both leaf piles, the fairy ring with its five singing toadstools, the harpist (moved here) | kick the leaves, shake the pines, the sleepy things (below) | his three lost strings | level, looking north, close (span 9) |
 | **The beech** (the middle) | (the signpost stands here) | the old beech, its ring and bushes, the signpost, her sister for hide and seek | hide and seek; the signpost | which way? the boards | **looking down on the ring** (higher than today's): the beech and the mouths of its ways round it like a star |
-| **The cave's hollow** (north) | the egg | the cave's rock and mouth, the owl asleep on her ledge, the birdwatcher | the owl's one eye at a tap; the birdwatcher | the egg's cave | from the south-east, **tipped up the rock** to the owl's ledge |
+| **The cave's hollow** (north) | the egg | the cave's rock and mouth, the owl asleep on her ledge, the birdwatcher | the owl's one eye at a tap; the birdwatcher | the egg's cave | **from the east, side on** (about 75° round): the rock's flank, the owl in profile on her ledge, the mouth at the left |
 | **The picnic** (north-east, off every trail) | (none) | the sunny glade with the cloth, apples and nuts | the picnic with her sister | (none: a find) | **high, looking down into a sunny bowl** |
 | **The fawn's glade** (on the way east) | (none) | the fawn, the woodpecker's orchard, the third squirrel's tree | befriend the fawn, the woodpecker | (none: a room on the way) | from the south-west, the glade's south rim of trunks in front, **as if peeking** at the shy fawn |
 | **The owl's nest** (north-west, off every trail) | (none) | the hollow tree, the owlets | the owlets peep | the owl's feather (late, by night) | **tight, low and soft at the edges** |
@@ -249,8 +251,10 @@ places, all inside the glade:
 ### The cave's hollow
 
 - **What is there:** the egg's cave, the owl asleep on her ledge, the birdwatcher.
-- **Its shot** comes from the south-east and tips up the rock (`ly` 0.9), so the rock looms and the owl's ledge is in the
-  picture. It replaces today's `grot` shot, and its zone grows to cover the hollow from the birdwatcher to the mouth.
+- **Its shot** comes from the east, side on (decided), and tips up the rock (`ly` 0.9): the rock's flank fills the
+  right, the owl sits in profile on her ledge, the mouth is at its left end and the birdwatcher's bush across the
+  hollow. It is the forest's one bold turn, a side of the cave nobody has seen. It replaces today's `grot` shot, and
+  its zone grows to cover the hollow from the birdwatcher to the mouth.
 - **Thread:** the egg's cave (as today).
 
 ### The picnic, the fawn's glade and the owl's nest
@@ -291,7 +295,8 @@ This is the FF7 idea Oscar names:
   - **Level:** the glade and the nook.
   - **Low:** the oak (looking up at the treehouse), the old harp glade (from over the sea) and the nest (tight, soft
     edges).
-  - **Turned:** the witch's garden and the cabin. The cave's hollow is turned and tipped up the rock.
+  - **Turned:** the witch's garden and the cabin, a little. The cave's hollow, a lot: from the east, side on, tipped
+    up the rock.
   - **Peeking through trunks:** the fawn's glade.
 - **The ways between the areas** keep the island's follow camera (`bos`). It is the one shot that moves with her, and
   only while she walks from one room to the next.
@@ -320,20 +325,26 @@ in `game/` changed). One spot per area, so one picture each, not her walk throug
 - **The glade:** the beech is out of sight without a mist; the ring's red toadstool peeks in at the right.
 - **The beech:** looking down, the beech, the bushes and the signpost are clear and big; no other area shows. (She was
   put against the signpost; that is the spot, not the shot.)
-- **The cave:** the rock and the owl's ledge are clear, but a dark curl stands right in front of the lens at the lower
-  left (a card standing near the camera's spot, not yet identified). The builder moves the camera a little or leaves it
-  out after the dice.
+- **The cave:** the rock and the owl's ledge are clear, but a dark curl stands in front of the lens at the lower left.
+  It turned up again in a later picture, in another place on the rock, from another camera, so it moves: something
+  passing, not a prop. Not identified; the builder looks for it in the cave's shot.
 - **The picnic** reads as a sunny bowl; **the fawn's** shows the fawn, the picnic and the cabin's roof in the corner.
 - **The nest** is close and soft, the hollow tree over her; **the witch's garden**, turned, puts the house at an angle
   with the witch and her pot in front; **the nook**, **the boars**, **the cabin**: clear.
 - **The old harp glade** still has the harpist in it: he has not moved yet.
 
-**Bolder turns** (open question 1):
+**Bolder turns** (decided: the cave from the east):
 
 ![](bos-cameras-turns.jpg)
 
 - **The cave from the east** (yaw 1.2, about 70°): the rock side on, the owl in profile on her ledge, the birdwatcher's
-  bush on the left, nothing in front of her. The one that works best: a different place from today's.
+  bush on the left, nothing in front of her. The one that works best: a different place from today's. Chosen, then
+  tuned so she stays in the picture across the whole hollow (the cameras table), and seen again from four spots:
+
+  ![](bos-cameras-cave.jpg)
+
+  At the mouth, where the trail comes in, at the hollow's east side and by the birdwatcher: she is clear and in the
+  picture at each. (By the birdwatcher she was put against his bush; that is the spot.)
 - **The witch's garden from the west** (yaw −1.3): the house big in front, the witch against its wall, the trail she came
   by at the top. It works, but the witch and the house run into each other.
 - **The witch's garden from the east** (yaw 1.3): it looks out over the sea, and a pine stands in front of her. No.
@@ -349,7 +360,7 @@ in `game/` changed). One spot per area, so one picture each, not her walk throug
 | Glade's corner | 0.4 7.0 3.0 12.4 | low, looking north-north-west into the thicket | not computed | | |
 | Fairy ring | `elfenkring`, as today | | | | |
 | Beech | `kruispunt`'s zone, as today | ax −0.3, az 1.4, fx 0.2, fz 0.2, span 8.5, **rise 0.7** | free, a little at the ring's west and east sides | the beech, the signpost, the west trail's mouth (at the left), the birdwatcher at the top | the cave outside. The signpost is 113 px tall (130 in today's `kruispunt`); at rise 0.9 it shrank to 70, since cards turn round upright only and shorten seen from above |
-| Cave's hollow | 0.6 −7.0 6.0 −3.2 | ax 3.2, az −5.4, fx 0.3, fz 0.45, span 9, rise 0.3, **yaw 0.4**, ly 0.9 | free, except at the hollow's west side (1.8, −5.0), behind the owl's pine | the mouth, the owl's ledge | lower than rise 0.3, the trunks below the hollow hide her everywhere |
+| Cave's hollow | 0.6 −7.0 6.0 −3.2 | ax 4.0, az −5.4, fx 0.7, fz 0.3, lag 0.7, span 10, rise 0.35, **yaw 1.3**, ly 0.9 | free at the mouth, where the trail comes in (4.6, −2.6), and at the hollow's east and west sides (seen in the game) | the rock side on, the mouth, the owl's ledge, the birdwatcher | decided after the pictures. The first try at yaw 1.2 (`ax` 3.2, `fx` 0.3) lost her off the bottom of the picture at the zone's east side and behind a trunk where the trail comes in; this one leans more after her sideways (`fx` 0.7) and stands further east. The yaw 0.4 shot it replaces is in the first contact sheet |
 | Picnic | 6.2 −7.8 12.0 −3.6 | ax 8.8, az −5.0, fx 0.2, fz 0.2, span 10, **rise 0.8**, yaw −0.2 | free | the picnic, the fawn, the cave's mouth | all in the middle |
 | Fawn's glade | 9.8 −3.5 14.6 −0.3 | ax 11.8, az −2.2, fx 0.3, fz 0.2, span 8.5, rise 0.5, yaw −0.2, ly 0.3 | free in the glade; a little at its east end | the fawn, the picnic, the squirrel's tree; the cabin's door at the right edge | a glimpse of the next room, between the trunks |
 | Owl's nest | −6.8 −10.6 −4.0 −7.6 | ax −5.4, az −9.0, fx 0.3, fz 0.3, **span 6.5, rise 0.15**, yaw 0.2, ly 0.6, dof 1.6, min 3 | free, a little at (−4.6, −7.8) | the nest | |
@@ -362,9 +373,9 @@ in `game/` changed). One spot per area, so one picture each, not her walk throug
 | Old harp glade | 23.7 3.8 28.7 7.4 | ax 26.2, az 5.4, fx 0.2, fz 0.2, span 9, rise 0.2 | free | the glade, the oak | the camera stands over the sea |
 | Between areas | (the rest) | `bos`, as today | often half hidden for a step; Oscar: "i want to feel a bit lost in the forest" | | |
 
-- **Turns stay within ±0.4** (about 23 degrees). The game has shots this far round already (the village, 0.3; the oak,
-  −0.25). The note on the shots warns that a wide turn bends her path on the stick while the shot changes, and
-  `docs/PLAN.md` says "Never turned far from north". Bigger turns: the open question.
+- **Turns stay within ±0.4** (about 23 degrees), **except the cave** (1.3, about 75°, decided after the pictures). The
+  game has shots up to 0.4 round already (the village, 0.3; the oak, −0.25). `docs/PLAN.md` says "Never turned far
+  from north": the cave is the one place that goes against it, on purpose. Its cost is the stick (Traps).
 - **What made the low shots high.** The forest was planted for a camera that looks north. The loose pines are the ones
   just south of where she walks, and those stand between a low camera and her. So the boars' and the cave's shots, meant
   to be low, came out at rise 0.5 and 0.3. The oak's is low because its camera's spot was cleared for it
@@ -471,10 +482,13 @@ one note per thing carries over, through `sfx.note`.
   - the owl's hops were measured to land just off screen from where the girl stands, with that camera;
   - every building has nothing she walks to north of it.
 
-  The shots here turn at most 0.4 and were computed against all 171 trunks. But at a turned shot, a deep pine may now
+  The shots here turn at most 0.4, the cave's 1.3, and were computed against all 171 trunks. But at a turned shot, a deep pine may now
   stand in front of her and does not shake at a tap. Shoot each turned shot and look.
-- **The stick.** "Up" on the stick is away from the camera. Within ±0.4 the path bends a little while a shot changes. If
-  that ever feels wrong, keep the stick in the old shot's frame until it is let go.
+- **The stick, at the cave.** "Up" on the stick is away from the camera, read live from the camera's turn
+  (`toFloor`, `camYaw`). Within ±0.4 the path bends a little while a shot changes. Walking up the cave's trail into the
+  hollow, the camera turns about 75° while she holds the stick up: without help her path would swing round from north
+  to west under her thumb. So the cave's shot needs the stick held in the old shot's frame until it is let go (the
+  game does not do this yet). Check it by walking in with the stick held, at 750 × 313.
 - **The owl's hide and seek** by night runs over the middle and the west. Its places are not moved. Its hops should be
   looked at again from the new shots, since the camera she finds the owl from is now a still shot in some areas.
 - **The draw budget.** This is the heaviest set for the phone.
@@ -488,13 +502,10 @@ one note per thing carries over, through `sfx.note`.
 - **Sound.** The bells and bluebells play through the soft harp and music-box voices, low (C4, G3), never a bright chime
   (Oscar: "the chimes make my brain think I need to pay attention to something").
 
-## Open question for Oscar
+## Open questions for Oscar
 
-1. **Turn some cameras further than about 23° (yaw 0.4)?** FF7 turns as far as it likes, for instance an area seen from
-   behind, with the way she came in facing the camera. He found it hard to picture; the pictures are above. *The cave
-   from the east, yes; the rest as planned.* It is the one bold turn that shows a new side of a place without a trunk or
-   a wall in front of her. A bigger turn still costs the stick (up is away from the camera, so her path bends while the
-   shot changes) and a look at the owl's hops.
+None left. The last one (turning cameras further) was answered with the pictures: the cave from the east, the rest as
+planned.
 
 ## Not checked
 
