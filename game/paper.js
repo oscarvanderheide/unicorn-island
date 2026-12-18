@@ -367,7 +367,10 @@ const world = { ms: 0 };
                      from the camera, so a wide turn would bend her path while the shot changes
      dof, range      how strong the soft focus is, and how deep the sharp part (2 = twice as deep)
      play            false for a shot she only walks through (a bridge): she may be too small there to tap things
-     ly, min         how far above her the camera looks (a toy's shot: up the ladder), and how close it may come (8 steps, or less) */
+     ly, min         how far above her the camera looks (a toy's shot: up the ladder), and how close it may come (8 steps, or less)
+     near, side      a still camera's give: how far she may come towards it, or to either side, from where it looks before it
+                     moves along with her. So there is always ground beyond her to tap on the way back (Oscar, 2026-12-18:
+                     "its tricky to walk back because we need to get like almost outside of the visible part of the screen") */
 const SHOT_KEYS = [
   'ax',
   'az',
@@ -383,7 +386,9 @@ const SHOT_KEYS = [
   'dof',
   'range',
   'ly',
-  'min'
+  'min',
+  'near',
+  'side'
 ];
 const SHOT_DEF = {
   ax: 0,
@@ -396,6 +401,8 @@ const SHOT_DEF = {
   tall: 8,
   rise: 0.28,
   riseTall: 0.5,
+  near: 99,
+  side: 99,
   yaw: 0,
   dof: 1,
   range: 1,
@@ -7644,14 +7651,26 @@ function frame(now) {
       }
     } // from far back, the haze and the end of the picture move back too
     const [lx, lz] = playing && playing.look ? playing.look : [girl.x, girl.z]; // on a toy the camera looks at the toy, not at her going to and fro
-    camLook.lerp(
-      new THREE.Vector3(
-        cam.ax + (lx - cam.ax) * cam.fx,
-        girl.y * cam.fy + 0.5 + cam.ly,
-        cam.az + (lz - cam.az) * cam.fz
-      ),
-      camCut ? 1 : Math.min(1, dt * 2)
-    );
+    let lookX = cam.ax + (lx - cam.ax) * cam.fx,
+      lookZ = cam.az + (lz - cam.az) * cam.fz;
+    if (!(playing && (playing.shot || playing.look))) {
+      // (the give: towards the camera and to either side she may go only so far from where it looks; past that it follows.
+      //  Not in a toy's or a film's own way of looking)
+      const tx = Math.sin(cam.yaw),
+        tz = Math.cos(cam.yaw),
+        t = (lx - lookX) * tx + (lz - lookZ) * tz,
+        u = (lx - lookX) * tz - (lz - lookZ) * tx;
+      if (t > cam.near) {
+        lookX += (t - cam.near) * tx;
+        lookZ += (t - cam.near) * tz;
+      }
+      if (Math.abs(u) > cam.side) {
+        const d = u - Math.sign(u) * cam.side;
+        lookX += d * tz;
+        lookZ -= d * tx;
+      }
+    }
+    camLook.lerp(new THREE.Vector3(lookX, girl.y * cam.fy + 0.5 + cam.ly, lookZ), camCut ? 1 : Math.min(1, dt * 2));
     camCut = false;
     camPos.set(
       cam.ax + (camLook.x - cam.ax) * cam.lag + Math.sin(cam.yaw) * camDist,
@@ -8337,6 +8356,7 @@ window.__p = {
   info() {
     return {
       set: set.name,
+      shot: shot && shot.name,
       playing: !!playing,
       lift: girl.lift || 0,
       pose: girl.poseName,

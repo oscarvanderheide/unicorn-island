@@ -647,7 +647,7 @@ export function mamaFlies(S, onIsland, hill = null) {
       // (inside, unseen: she comes out at the door in the cake's foot)
       z.x = hill.doorIn[0];
       z.z = hill.doorIn[1];
-      z.floatY = 0;
+      z.floatY = S.heightAt(hill.doorOut[0], hill.doorOut[1]) ?? 0;
       zusDown.hatch = 'out';
       return;
     }

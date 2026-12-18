@@ -30,6 +30,7 @@ import {
 import { shore, meadow, bouquet } from './props.js';
 import { paint, mushroom, rainbowTree } from './wonders.js';
 import { flamingo, parrot, rabbit } from './critters2.js';
+import { butterfly } from './critters.js';
 import { drums } from './feathers.js';
 import { oarThief } from './parrotoar.js';
 import { candyFloss, alpaca, monkey, children } from './candy.js';
@@ -83,10 +84,46 @@ const facet = geo => {
 };
 
 const H_GRASS = 0;
+// (the areas' cameras' give: shots below)
+const NEAR = -0.5,
+  SIDE = 1.8;
 // the games quarter's terrace (Oscar, 2026-12-18: "games quarter on a terrace"), and the palette a step up in the sweets quarter
 const H1 = 1.0,
   H_PAL = 0.12;
 const TERR = blob(-19.5, 0.5, 6.6, 6.4, 741, 72, 0.03);
+// the cake garden: the island's whole north end raised higher than the terrace, a sheet of sponge cake with the lawn on top,
+// one stair of biscuits up from the end of the way through the woods (Oscar, 2026-12-18: "the area with the cake should be
+// somewhat elevated. that makes it more natural to not be able to walk there directly when in the game house zone")
+const GH = 1.5;
+const GARDEN = (() => {
+  const { SAND } = regenboogLand();
+  // (along the north shore a little inside it, east to west)
+  const arc = SAND.map(([x, z]) => [x * 0.975, z * 0.975])
+    .filter(([x, z]) => z < -4 && x > -11.0 && x < 7.0)
+    .sort((a, b) => b[0] - a[0]);
+  return [
+    ...arc,
+    [-11.2, -6.0],
+    [-11.1, -2.4],
+    [-10.7, -0.3],
+    [-9.9, 0.35],
+    [-7.4, 0.45],
+    [-5.8, 0.4],
+    [-3.4, 0.4],
+    [-1.0, 0.45],
+    [2.4, 0.4],
+    [5.6, 0.3],
+    [6.7, -0.5],
+    [7.1, -3.2]
+  ];
+})();
+// its stair: biscuit slabs down from the cliff's face to the woods' end
+const GSTAIR_X = -4.6,
+  GFACE = 0.4,
+  GTREAD = 0.5,
+  GSTEPS = 5,
+  GFOOT = [GSTAIR_X, GFACE + GSTEPS * GTREAD + 0.5],
+  GTOP = [GSTAIR_X, GFACE - 0.7];
 // the areas (the set's measure): the square's middle, the quarters', the cake's
 const SQ = [-6, 22.5],
   GAMES = [-19.5, 0.5],
@@ -192,7 +229,12 @@ export default {
     // the sweets quarter: mint
     ground(blob(SWEETS[0], SWEETS[1], 7.2, 6.6, 802, 64, 0.04), 0.012, '#c6ead8');
     // the cake garden: a lawn of pale green
-    ground(blob(CAKE[0], CAKE[1] + 0.8, 7.8, 6.4, 803, 64, 0.04), 0.012, '#d5ecb4');
+    root.add(
+      slab(GARDEN, GH, GH, paper('#f4d2de', { map: grassMap, bump: grassBump }), paper('#f0cf98'))
+    );
+    // (a band of cream along the sponge's top edge, as on a sheet cake: the cliff a little lower, the band over it)
+    root.add(slab(GARDEN, GH + 0.006, 0.14, paper('#fff6e6'), paper('#fff6e6')));
+    ground(blob(CAKE[0], CAKE[1] + 0.8, 7.8, 6.4, 803, 64, 0.04), GH + 0.012, '#d5ecb4');
     // the games quarter: a lilac terrace, one step up a stair of biscuits
     root.add(slab(TERR, H1, H1, paper('#e4d6f4', { map: grassMap, bump: grassBump }), paper('#c4ade6')));
     const faceAt = (poly, x) => {
@@ -217,19 +259,22 @@ export default {
     // (its floors and the palette's before the land's: a set's floors count in the order they are made)
     // the cake (macarons.js) with no stair: the bubble takes her up inside it (cake-lift.js), the slide brings her down to
     // the square, round its east side and south beside the way through the woods
-    const hill = macaronHill(S, CAKE[0], CAKE[1], H_GRASS, {
+    const hill = macaronHill(S, CAKE[0], CAKE[1], GH, {
       stair: false,
       slide: [
-        [CAKE[0] + 3.3, 3.7, CAKE[1] - 0.8],
-        [CAKE[0] + 4.3, 2.9, CAKE[1] + 2.0],
-        [CAKE[0] + 3.9, 2.2, CAKE[1] + 6.0],
-        [CAKE[0] + 3.8, 1.4, CAKE[1] + 12.0],
-        [CAKE[0] + 3.6, 0.9, CAKE[1] + 18.6],
-        [CAKE[0] + 2.6, 0.5, CAKE[1] + 22.8],
+        // (out over the garden's cliff and down beside the woods)
+        [CAKE[0] + 3.3, GH + 3.7, CAKE[1] - 0.8],
+        [CAKE[0] + 4.3, GH + 2.8, CAKE[1] + 2.0],
+        [CAKE[0] + 3.9, GH + 1.9, CAKE[1] + 6.0],
+        [CAKE[0] + 3.8, 2.3, CAKE[1] + 12.0],
+        [CAKE[0] + 3.6, 1.3, CAKE[1] + 18.6],
+        [CAKE[0] + 2.6, 0.6, CAKE[1] + 22.8],
         [CAKE[0] + 0.0, 0.2, CAKE[1] + 25.2],
         [CAKE[0] - 2.2, 0.04, CAKE[1] + 26.2]
       ],
-      rideT: 7.5
+      rideT: 7.5,
+      // (its legs stand on the ground under each one: the garden, or below its cliff)
+      groundAt: (x, z) => (inPoly(GARDEN, x, z) ? GH : 0)
     });
     // the palette in the sweets quarter, a step up, where she paints with three colours (wonders.js paint)
     const PAL = [16.6, 6.4],
@@ -237,9 +282,19 @@ export default {
     S.floor(H_PAL, PALETTE);
     // the floors: the terrace (from below it keeps her a step off its cliff), the land
     S.floor(H1, TERR, 0, 0, 0.32);
+    S.floor(GH, GARDEN, 0, 0, 0.32);
+    // the garden's stair (after the garden: its top slab reaches in under the cliff's edge)
+    for (let i = 1; i <= GSTEPS; i++) {
+      const z0 = GFACE + (GSTEPS - i) * GTREAD - (i === GSTEPS ? 0.3 : 0),
+        z1 = GFACE + (GSTEPS + 1 - i) * GTREAD,
+        h = (i * GH) / (GSTEPS + 1),
+        pts = rect(GSTAIR_X - 1.15, z0, GSTAIR_X + 1.15, z1);
+      root.add(slab(pts, h, h, paper(['#f6d79a', '#f0cc88', '#ecc27a', '#e6b86e', '#e2b066'][i - 1]), paper('#c38a52')));
+      S.floor(h, pts);
+    }
     S.floor(H_GRASS, GRASS);
     S.floor(H_GRASS, SAND, 0.22);
-    const levelAt = (x, z) => (inPoly(TERR, x, z) ? H1 : H_GRASS);
+    const levelAt = (x, z) => (inPoly(TERR, x, z) ? H1 : inPoly(GARDEN, x, z) ? GH : H_GRASS);
     // the foot of the stair and its top (the set's measure)
     const FOOT = [STAIR_X, FACE + 3 * TREAD + 0.5],
       TOPSTEP = [STAIR_X, FACE - 0.6];
@@ -314,12 +369,20 @@ export default {
         [-6, 18.6],
         [-5.6, 14],
         [-4.7, 8.5],
-        [-4.2, 4],
-        [-3, -1.4]
+        [GSTAIR_X, GFOOT[1] + 0.2]
       ];
     lane(WEST, 1.15, 0);
     lane(EAST, 1.15, 40);
     lane(NORTH, 1.2, 80);
+    // (and on up there, from the stair's top towards the cake)
+    lane(
+      [
+        [GSTAIR_X, GTOP[1] - 0.2],
+        [-3.6, -2.8]
+      ],
+      1.2,
+      120
+    );
     S.glue(steps);
 
     /* what keeps the areas apart: candy-floss woods along the way north, trees at each bend, gumdrop hedges between the
@@ -568,7 +631,7 @@ export default {
     S.water(H_GRASS, POND);
 
     /* ---------------- the cake garden ---------------- */
-    const fruitTree = rainbowTree(S, 4.0, H_GRASS, -5.0);
+    const fruitTree = rainbowTree(S, 4.0, GH, -5.0);
     // the rabbit's holes, on the garden's north side behind the cake
     const HOLES = [
       [-5.6, -14.6],
@@ -583,7 +646,7 @@ export default {
         P('hole'),
         paper('#c9a878')
       );
-      h.position.set(x, 0, z);
+      h.position.set(x, GH, z);
       root.add(h);
     }
     const live = {
@@ -592,6 +655,15 @@ export default {
       papegaai: parrot(S, PERCH[0], PERCH[1], PERCH[2]),
       konijn: rabbit(S, HOLES)
     };
+    // butterflies in sweet-wrapper colours (Oscar, 2026-12-18: "im also missing some animals and things to make the world feel
+    // alive"; the colours and the spots are Claude's): along the way through the floss woods, round the rainbow tree by the
+    // cake's door and over the floss stall. Each lands on her head if she stands still near it
+    Object.assign(live, {
+      vlinder1: butterfly(S, -6.4, 12.2, 'snoepvlinder1', '#f7a8c8', '#fff0a6'),
+      vlinder2: butterfly(S, -2.8, 6.4, 'snoepvlinder2', '#9ed9cf', '#f4a6c4'),
+      vlinder3: butterfly(S, 5.2, -2.6, 'snoepvlinder3', '#c9b6f0', '#ffd28a'),
+      vlinder4: butterfly(S, 14.2, 0.6, 'snoepvlinder4', '#ffb4b3', '#c6ead8')
+    });
     const drumKit = drums(S, DRUMS[0], H_GRASS, DRUMS[1], live.papegaai);
     const thief = oarThief(S, live.papegaai, drumKit, PERCH);
     live.flamingo.pair(live.flamingo2);
@@ -611,7 +683,7 @@ export default {
     // the giant gummy bear in his lemonade, west of the door at the cake's foot (gummy.js), and what he needs (cake-lift.js)
     const GUMMY = [-7.6, -5.2];
     const bearO = { bowl: false, pale: true },
-      gummy = gummyBear(S, GUMMY[0], H_GRASS, GUMMY[1], bearO);
+      gummy = gummyBear(S, GUMMY[0], GH, GUMMY[1], bearO);
     const lift = cakeLift(S, {
       hill,
       gummy,
@@ -622,7 +694,8 @@ export default {
       sprinkleAt: [12.0, 4.0],
       // (on its south-west side, facing the bear: the lawn south of it is the mama film's)
       door: [CAKE[0] - 1.79, CAKE[1] + 1.79],
-      dir: [-Math.SQRT1_2, Math.SQRT1_2]
+      dir: [-Math.SQRT1_2, Math.SQRT1_2],
+      y: GH
     });
     // pompom beds by each game house's door and round the cake's door (cardfield.js)
     {
@@ -631,8 +704,8 @@ export default {
       [
         [-21.6, -1.2, 0.6, 0.36, 0, H1],
         [-17.4, -1.2, 0.6, 0.36, 4, H1],
-        [-4.0, -5.4, 0.55, 0.34, 2, 0],
-        [0.0, -5.4, 0.55, 0.34, 1, 0]
+        [-4.0, -5.4, 0.55, 0.34, 2, GH],
+        [0.0, -5.4, 0.55, 0.34, 1, GH]
       ].forEach(([cx, cz, rx, rz, v, y], k) => {
         const pts = blob(cx, cz, rx, rz, 680 + k, 24, 0.09);
         root.add(slab(pts, y + 0.02, 0.02, MINT, MINT));
@@ -652,7 +725,7 @@ export default {
       [6.4, -16.0, 0.9],
       [12.0, -13.6, 1.1]
     ])
-      flora.add('cloud', x, 0, z, { scale: s });
+      flora.add('cloud', x, levelAt(x, z), z, { scale: s });
 
     // the named places (the tests and the place shots go by them)
     const PLACES = {
@@ -695,30 +768,85 @@ export default {
     folk.aapje = monkey(S, MONKEY[0], MONKEY[1] + 0.1, H1 + 2.62);
     const mamaFilm = mamaFlies(S, () => true, hill);
 
-    // the terrace: a tap up there from below (or down from up there) goes by the stair
+    // three levels: the land, the terrace, the garden. A tap on another level than hers takes her there by the stairs, the
+    // land's way between them in hops short enough for her way-finding (it looks some 8 m round): from a stair's foot along
+    // the bends and the square
     {
       let routing = false;
+      const NODES = {
+        tt: TOPSTEP, // the terrace's top step
+        tf: FOOT, // its foot
+        wb: [-14.6, 18.4], // the west bend
+        sq: [-5.4, 19.6], // the square's north side
+        eb: [2.6, 20.2], // the east bend
+        em: [8.2, 15.2],
+        sw: [11.6, 8.8], // the sweets quarter's south side
+        wd: [-4.6, 10.2], // the middle of the woods
+        gf: GFOOT, // the garden stair's foot
+        gt: GTOP // its top
+      };
+      const EDGES = [
+        ['tt', 'tf'],
+        ['tf', 'wb'],
+        ['wb', 'sq'],
+        ['sq', 'eb'],
+        ['eb', 'em'],
+        ['em', 'sw'],
+        ['sq', 'wd'],
+        ['wd', 'gf'],
+        ['gf', 'gt']
+      ];
+      const LAND = ['tf', 'wb', 'sq', 'eb', 'em', 'sw', 'wd', 'gf'];
+      // which level a spot is on (a figure's: by her height too, so the cliff's edge never counts her up there from below)
+      const levelOf = (x, z, y = null) =>
+        inPoly(TERR, x, z) && (y === null || y > H1 - 0.5)
+          ? 'terrace'
+          : inPoly(GARDEN, x, z) && (y === null || y > GH - 0.5)
+            ? 'garden'
+            : 'land';
+      const nearest = (x, z) =>
+        LAND.reduce((a, b) =>
+          Math.hypot(NODES[a][0] - x, NODES[a][1] - z) <= Math.hypot(NODES[b][0] - x, NODES[b][1] - z) ? a : b
+        );
+      const route = (from, to) => {
+        const prev = { [from]: null },
+          q = [from];
+        while (q.length) {
+          const n = q.shift();
+          if (n === to) break;
+          for (const [a, b] of EDGES)
+            for (const [u, v] of [
+              [a, b],
+              [b, a]
+            ])
+              if (u === n && !(v in prev)) {
+                prev[v] = n;
+                q.push(v);
+              }
+        }
+        const out = [];
+        for (let n = to; n; n = prev[n]) out.unshift(n);
+        return out;
+      };
       S.levelWay((wx, wz, again) => {
         if (routing || S.playing()) return false;
-        // (on the terrace or off it: the stair is the one way between)
         const [ox, oz] = S.at([0, 0]),
-          want = inPoly(TERR, wx - ox, wz - oz),
-          here = inPoly(TERR, S.girl.x - ox, S.girl.z - oz) && (S.girl.y || 0) > 0.5;
+          g = S.girl,
+          want = levelOf(wx - ox, wz - oz),
+          here = levelOf(g.x - ox, g.z - oz, g.y || 0);
         if (want === here || S.heightAt(wx, wz) === null) return false;
-        const [a, b] = here ? [TOPSTEP, FOOT] : [FOOT, TOPSTEP];
-        routing = true;
-        S.walkThen(ox + a[0], oz + a[1], () => {
-          S.walkThen(
-            ox + b[0],
-            oz + b[1],
-            () => {
-              routing = false;
-              again();
-            },
-            0.3
-          );
-        });
-        setTimeout(() => (routing = false), 9000);
+        const from = here === 'terrace' ? 'tt' : here === 'garden' ? 'gt' : nearest(g.x - ox, g.z - oz),
+          to = want === 'terrace' ? 'tt' : want === 'garden' ? 'gt' : nearest(wx - ox, wz - oz);
+        const hops = route(from, to).map(n => NODES[n]);
+        // (each hop is an ordinary walk, not routed again; a new tap on the way simply takes over)
+        const next = () => {
+          const h = hops.shift();
+          if (!h) return again();
+          routing = true;
+          S.walkThen(ox + h[0], oz + h[1], next, 0.45);
+          routing = false;
+        };
+        next();
         return true;
       });
     }
@@ -804,6 +932,8 @@ export default {
         gras: grass,
         ...Object.fromEntries(Object.entries(games).map(([k, h]) => ['huisje-' + k, h]))
       },
+      // (every area's camera stands still while she is well inside the picture, and follows her once she comes within reach of
+      //  its near edge or its sides: there is always ground beyond her to tap the way on, Oscar 2026-12-18)
       shots: [
         ...biscuits.shots,
         ...lift.shots,
@@ -857,11 +987,13 @@ export default {
           lag: 0.6,
           span: 11.5,
           tall: 8,
-          rise: 0.24,
+          rise: 0.28,
           riseTall: 0.36,
           // (looking up a little: the cake's top over the woods at the end of the way north, Oscar's "glimpsed over roofs")
-          ly: 1.6,
+          ly: 1.0,
           fy: 1,
+          near: NEAR,
+          side: SIDE,
           dof: 0.6,
           range: 3
         },
@@ -876,10 +1008,12 @@ export default {
           lag: 0.7,
           span: 10,
           tall: 7.5,
-          rise: 0.28,
+          rise: 0.32,
           riseTall: 0.4,
-          ly: 0.9,
+          ly: 0.3,
           fy: 1,
+          near: NEAR,
+          side: SIDE,
           dof: 0.6,
           range: 3
         },
@@ -894,10 +1028,12 @@ export default {
           lag: 0.7,
           span: 13.2,
           tall: 9,
-          rise: 0.38,
+          rise: 0.42,
           riseTall: 0.5,
-          ly: 1.4,
+          ly: 0.8,
           fy: 1,
+          near: NEAR,
+          side: SIDE,
           dof: 0.5,
           range: 3.5
         },
@@ -912,10 +1048,12 @@ export default {
           lag: 0.7,
           span: 10,
           tall: 7.5,
-          rise: 0.28,
+          rise: 0.32,
           riseTall: 0.4,
-          ly: 0.6,
+          ly: 0.0,
           fy: 1,
+          near: NEAR,
+          side: SIDE,
           dof: 0.6,
           range: 3
         },
@@ -930,10 +1068,12 @@ export default {
           lag: 0.7,
           span: 13.2,
           tall: 9,
-          rise: 0.34,
+          rise: 0.38,
           riseTall: 0.46,
-          ly: 0.9,
+          ly: 0.3,
           fy: 1,
+          near: NEAR,
+          side: SIDE,
           dof: 0.5,
           range: 3.5
         },
@@ -948,10 +1088,12 @@ export default {
           lag: 0.8,
           span: 9,
           tall: 7,
-          rise: 0.3,
+          rise: 0.34,
           riseTall: 0.42,
-          ly: 0.9,
+          ly: 0.3,
           fy: 1,
+          near: NEAR,
+          side: SIDE,
           dof: 0.6,
           range: 3
         },
@@ -966,10 +1108,12 @@ export default {
           lag: 0.6,
           span: 14,
           tall: 8.5,
-          rise: 0.5,
+          rise: 0.54,
           riseTall: 0.6,
-          ly: 1.2,
+          ly: 0.6,
           fy: 1,
+          near: NEAR,
+          side: SIDE,
           dof: 0.5,
           range: 4
         },

@@ -130,7 +130,9 @@ export function macaronHill(S, cx, cz, y, o = {}) {
   };
   const line = [],
     D2 = Math.abs(da) / 2;
-  const stair = o.stair !== false; // (no stair: the gummy bear's bubble takes her up inside the cake, cake-lift.js)
+  const stair = o.stair !== false;
+  // (the ground under a spot of the slide, the set's measure: the cake may stand on a raised garden, set-regenboog.js)
+  const gAt = o.groundAt || (() => y); // (no stair: the gummy bear's bubble takes her up inside the cake, cake-lift.js)
   for (let i = 0; i < (stair ? n : 0); i++) {
     const a = a0 + i * da,
       h = y + ((i + 1) * (TOP - y)) / (n + 1),
@@ -381,9 +383,10 @@ export function macaronHill(S, cx, cz, y, o = {}) {
       r.castShadow = true;
       seg.add(r);
     }
-    if (i % 9 === 0 && p[1] > y + 0.4 && Math.hypot(p[0] - cx, p[2] - cz) > (o.slide ? 2.9 : 3.6)) {
-      const leg = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.06, 0.06, p[1] - y, 6)), paper('#e9636f'));
-      leg.position.set(p[0], y + (p[1] - y) / 2, p[2]);
+    const gy = gAt(p[0], p[2]);
+    if (i % 9 === 0 && p[1] > gy + 0.4 && Math.hypot(p[0] - cx, p[2] - cz) > (o.slide ? 2.9 : 3.6)) {
+      const leg = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.06, 0.06, p[1] - gy, 6)), paper('#e9636f'));
+      leg.position.set(p[0], gy + (p[1] - gy) / 2, p[2]);
       leg.castShadow = true;
       root.add(leg);
     }
@@ -393,7 +396,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
   root.add(
     slab(
       circlePts(0.9, 950, 18).map(([x, z]) => [x * 1.3 + end[0], z + end[1]]),
-      y + 0.015,
+      gAt(end[0], end[1]) + 0.015,
       0.015,
       paper('#fbf5ea'),
       whiteEdge
@@ -877,7 +880,7 @@ export function macaronHill(S, cx, cz, y, o = {}) {
         girl.lean = 0;
         girl.hopV = 2.6;
         sfx.boing ? sfx.boing() : sfx.hop();
-        S.confetti(p[0], y + 0.2, p[2], ['#f4a6c4', '#9ed9cf', '#f2d86b', '#bba6ea', '#fbf5ea'], 26, S.starGeo, 2.6);
+        S.confetti(p[0], (S.heightAt(p[0], p[2]) ?? y) + 0.2, p[2], ['#f4a6c4', '#9ed9cf', '#f2d86b', '#bba6ea', '#fbf5ea'], 26, S.starGeo, 2.6);
       }
       if (ride > T + 1.1 + (uniT > -5 ? 0.7 : 0)) {
         ride = -1;

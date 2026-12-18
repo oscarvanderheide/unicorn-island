@@ -131,18 +131,22 @@ export function biscuit() {
 
 export function hedge(size, pink) {
   const a = pink ? ['#a14b68', '#e87795', '#ffabc1', '#ffd2cd'] : ['#356565', '#47977b', '#81c291', '#bfdf95'];
+  // (round clumps standing on the ground, all of each inside the card: they ran past its foot and were cut off flat there,
+  // as if sunk into the earth, Oscar 2026-12-18 "the bushes ... are like inside the earth at the bottom". Under them a row of
+  // small dark bumps, the shade where the bush meets the ground, its lowest points touching it)
   return print(280, 160, size, ({ dot, path }) => {
+    for (let i = 0; i < 10; i++) dot(24 + i * 26, 146, 15, a[0], 11);
     for (let i = 0; i < 8; i++) {
-      const x = 35 + i * 30,
-        y = 108 + 18 * Math.sin(i * 1.8);
-      dot(x, y, 30, a[0], 60);
-      dot(x, y - 14, 28, a[1], 50);
-      dot(x, y - 43, 22, a[2], 24);
-      dot(x - 6, y - 54, 9, a[3], 6);
+      const x = 40 + i * 29,
+        y = 94 + 12 * Math.sin(i * 1.8);
+      dot(x, y + 8, 36, a[0]);
+      dot(x, y, 33, a[1]);
+      dot(x - 5, y - 19, 21, a[2]);
+      dot(x - 11, y - 28, 8, a[3]);
     }
     for (let i = 0; i < 18; i++) {
-      let x = 25 + i * 13,
-        y = 99 + 27 * Math.sin(i * 2.7);
+      let x = 30 + i * 12.5,
+        y = 92 + 22 * Math.sin(i * 2.7);
       path('M' + x + ' ' + y + ' l6 -6', a[2], 4);
       if (i % 3 === 0) {
         dot(x, y, 7, milk);
@@ -155,6 +159,9 @@ export function tree(size, tint) {
   return print(240, 360, size, ({ dot, path, box }) => {
     box(105, 96, 30, 270, 14, chocolate);
     box(108, 96, 19, 270, 9, '#ffefd4');
+    // (its foot flares out into roots, so it stands in the ground rather than being cut off at it)
+    path('M88 360 C103 352 107 332 106 296 L134 296 C133 332 137 352 152 360 Z', chocolate);
+    path('M98 358 C108 350 111 332 109 300 L127 300 C126 332 129 350 140 358 Z', '#ffefd4');
     for (let i = 0; i < 8; i++) path('M109 ' + (215 + i * 19) + ' l17 -11', jam, 9);
     for (let i = 0; i < 9; i++) {
       const x = 119 + 68 * Math.cos(i * 0.79),

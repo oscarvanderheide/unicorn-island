@@ -40,7 +40,7 @@ export default async function (t) {
     await t.shot('tmp-shots/ct-02-prize.png'); await log('prize');
     await t.ev(`__p.tap('prijssnoep')`); await waitFor(`__p.toy('gombeer').holding >= 0`, 8);
     await log('holding', await t.ev(`__p.toy('gombeer')`));
-    await via([-19.1, 6.0], [-19.1, 9.6], [-16, 17], [-9, 21.5], [-5.2, 15], [-4.6, 8], [-4.2, 2], [-5, -2]);
+    await via([-19.1, 6.0], [-19.1, 9.6], [-16, 17], [-9, 21.5], [-5.2, 15], [-4.6, 8], [-4.6, 4.2], [-4.6, -0.6], [-5, -2]);
     await t.ev(`__p.tap('gombeer')`); await waitFor(`__p.toy('gombeer').eaten > 0`, 20); await t.sleep(3000);
     await t.shot('tmp-shots/ct-03-red.png'); await log('ate one'); await log('bear', await t.ev(`__p.toy('gombeer')`));
     // the gumball: a turn of the machine sends the green one rolling into the sprinkle heap
@@ -55,7 +55,7 @@ export default async function (t) {
     await log('girl', (await t.ev('__p.info()')).girl);
     await t.shot('tmp-shots/ct-05-found.png'); await log('found');
     await t.ev(`__p.tap('groenekauwgom')`); await waitFor(`__p.toy('gombeer').holding === 4`, 8);
-    await via([9, 7], [6, 12.5], [0, 16.5], [-4.8, 14], [-4.6, 8], [-4.2, 2], [-5, -2]);
+    await via([9, 7], [6, 12.5], [0, 16.5], [-4.8, 14], [-4.6, 8], [-4.6, 4.2], [-4.6, -0.6], [-5, -2]);
     await t.ev(`__p.tap('gombeer')`); await waitFor(`__p.toy('gombeer').eaten > 1`, 20); await t.sleep(1500);
     await t.shot('tmp-shots/ct-06-rainbow.png'); await log('rainbow');
     await t.sleep(4000); await t.shot('tmp-shots/ct-07-door.png'); await log('door');
@@ -90,7 +90,7 @@ export default async function (t) {
     const g1 = (await t.ev('__p.info()')).girl; await log('down', { girl: g1.map(v => +v.toFixed(2)), uni: (await t.ev('__p.info()')).uni, set: g1 && [+(g1[0] - O[0]).toFixed(1), +(g1[1] - O[1]).toFixed(1)] });
     await t.shot('tmp-shots/ct-57-landed.png');
     // back to her baby on the lawn by the cake: the film's second half
-    await via([-4.8, 14], [-4.6, 8], [-4.2, 2], [-3, -1.4]);
+    await via([-4.8, 14], [-4.6, 8], [-4.6, 4.2], [-4.6, -0.6], [-3, -1.4]);
     const land = (await t.ev(`__p.toy('mamavlucht')`)).land;
     await t.ev(`__p.walkTo(${land[0] - 1.2}, ${land[1] + 0.6})`);
     await waitFor(`__p.toy('mamavlucht').film2`, 15); await log('film2', await t.ev(`__p.toy('mamavlucht')`));

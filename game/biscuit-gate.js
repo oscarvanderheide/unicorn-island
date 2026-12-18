@@ -342,7 +342,9 @@ export function biscuitGate(S) {
   function step(e) {
     const { dt } = e;
     if (!gear.biscuitOpen && !gear.cubsHome && !gear.metCub) opening = 0;
-    if (girl.z < oz - 17 || Math.abs(girl.x - ox) > 33 || girl.z > oz + 19) {
+    // (in the town it is put away once she is past the square's south edge: the town's cameras, giving way as she walks
+    //  towards them, stand among the trees along the wall's town side, Oscar 2026-12-18 "tricky to walk back")
+    if (girl.z < oz - 3.2 || Math.abs(girl.x - ox) > 33 || girl.z > oz + 19) {
       landed = false;
       // From high up (flying over on the unicorn, or the world seen whole) the bay, the wall and the village are there as
       // they are: the doors as she left them. Down on the island it is put away, so the shots on its south shore, which

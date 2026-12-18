@@ -112,7 +112,7 @@ export function cakeLift(S, o) {
     return pts;
   };
   const dg = new THREE.Group();
-  dg.position.set(o.door[0], 0, o.door[1]);
+  dg.position.set(o.door[0], o.y || 0, o.door[1]);
   dg.rotation.y = Math.atan2(DV[0], DV[1]);
   root.add(dg);
   const dark = card(arch(1.08, 1.2), 0.01, paper('#4a2a30'));
