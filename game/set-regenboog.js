@@ -34,6 +34,7 @@ import { flamingo, parrot, rabbit } from './critters2.js';
 import { butterfly } from './critters.js';
 import { sugarBirds, lollySnail, marshLambs } from './candy-critters.js';
 import { wobbles } from './wobble.js';
+import { kickScooter } from './scooter.js';
 import { drums } from './feathers.js';
 import { oarThief } from './parrotoar.js';
 import { candyFloss, alpaca, monkey, children } from './candy.js';
@@ -336,6 +337,22 @@ export default {
     house(-1.4, 19.0, 3.2, '#58afac', '#f6cf8f', '#e2b36e');
     // bunting across the square, from house to house
     put(garland(), SQ[0], 3.0, 19.9).scale.set(1.25, 1, 1);
+    // the gingerbread lane (Oscar, 2026-12-18: "the island ... feel kinda ... boring ... we gotta think like i dunno
+    // professional decorators. how to group things"; and the scooter "in the area with the two gingerbread houses"): the
+    // two houses face each other across the square's paving as across a lane. Each front is framed by a short fence of
+    // candy canes along its outer side, two big lollipops stand like street lamps either side of the way north between
+    // them, and the kick scooter waits in its candy-cane rack on the bakery's lane side, to ride round the paving
+    const scooter = kickScooter(S, -8.55, 20.35, H_GRASS);
+    for (const [x0, z0, x1, z1] of [
+      [-12.35, 19.8, -12.35, 21.6],
+      [0.15, 19.8, 0.15, 21.6]
+    ])
+      for (let k = 0; k <= 5; k++) {
+        const x = x0 + ((x1 - x0) * k) / 5,
+          z = z0 + ((z1 - z0) * k) / 5;
+        flora.add('cane', x, H_GRASS, z, { v: k % 2, scale: 0.55, flip: x0 > 0 });
+      }
+    for (const x of [-7.75, -4.25]) flora.add('lolly', x, H_GRASS, 19.25, { v: x < -6 ? 0 : 2, scale: 1.05, flip: x > -6 });
     // the lanes: biscuits laid like stepping stones, as in the bay (a lane is ground she walks, never a drawn path)
     const steps = new THREE.Group();
     steps.userData.live = true;
@@ -1004,6 +1021,7 @@ export default {
       },
       toys: {
         koek: biscuits,
+        step: scooter,
         macaronberg: hill,
         mamavlucht: mamaFilm,
         taartlift: lift,
@@ -1214,6 +1232,7 @@ export default {
       ],
       spots: {
         kauwgomautomaat: gumMachine.spots.kauwgomautomaat,
+        scooter: [-8.65, H_GRASS + 0.4, 20.45],
         taartdeur: [CAKE[0] - 1.79, GH + 0.55, CAKE[1] + 1.79],
         regenboog: [-25.2, 1.97, 33.6],
         paddenstoel: [-20.6, 0.6, 21.2]
