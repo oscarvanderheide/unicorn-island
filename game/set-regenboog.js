@@ -131,8 +131,8 @@ const GSTAIR_X = -4.6,
 const SQ = [-6, 22.5],
   GAMES = [-19.5, 0.5],
   SWEETS = [16.5, 2.5],
-  // the sweets quarter's market (Oscar, 2026-12-18: "the east area feels large with lots of walking"; "think like ...
-  // professional decorators. how to group things"): the candy floss cart, the gumball machine and the lemonade stand in one
+  // the sweets quarter's market (Oscar, 2026-12-18: "we gotta think like i dunno professional decorators. how to group
+  // things"): the candy floss cart, the gumball machine and the lemonade stand in one
   // row along the back of the mint lawn under bunting on candy-cane poles, the sprinkle heap to kick through in front of
   // its middle. They stood spread over the quarter, 10 m apart
   MARKET = [

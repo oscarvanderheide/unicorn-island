@@ -24,7 +24,7 @@ export default async function (t) {
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8803}/game/?test`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1200);
-  await t.ev(`__p.story('Candy island: the town, the doors open')`);
+  await t.ev(`__p.story('Candy island: the town, the doors open')`); await t.ev(`__p.speed(${process.env.SPEED || 3})`);
   await t.sleep(3500);
   const W = 750,
     H = 313;
