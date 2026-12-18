@@ -2,7 +2,7 @@
 
 A game for Oscar's two young daughters, Anna and Fenna, who cannot read: a paper diorama world (in the spirit of Lumino City) where two sisters find an egg, hatch a baby unicorn, and gather feathers so it can fly. No words in the game. Everything the game loads lives in `game/`; `task.sh ship` uploads a copy of that folder without notes or comments to https://unicorn-island.pages.dev/ (`.claude/tools/deploy-site.sh`, Cloudflare Pages). Keep names out of the game: the build refuses a copy in which "Oscar" or "vanderheide" is left outside a comment. The notes live in `docs/` and never go online.
 
-Read `docs/PLAN.md` before you change anything: it holds what Oscar decided for the whole game and says which notes in `docs/plan/` and `docs/islands/` to read for what you are changing. Read `docs/STYLE.md` before drawing a figure. Oscar wants finished work committed and pushed without asking.
+Before designing or rearranging an island, an area or a story beat, load the `island-design` skill (`.claude/skills/island-design/SKILL.md`): how Oscar wants a place to unfold, in his words, so he does not have to say it again. Read `docs/PLAN.md` before you change anything: it holds what Oscar decided for the whole game and says which notes in `docs/plan/` and `docs/islands/` to read for what you are changing. Read `docs/STYLE.md` before drawing a figure. Oscar wants finished work committed and pushed without asking.
 
 Until 2026-12-01 this game was branch `paper` of the repository `eenhoornland`, whose `main` is the older pixel-art game ("Eenhoornland 1.x"). Its history came along; that repository now only holds the pixel game, and its old address /eenhoornland/paper/ forwards here.
 
