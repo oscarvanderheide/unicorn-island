@@ -4,8 +4,9 @@
 #   .claude/tools/task.sh start <name>   new worktree .claude/worktrees/<name> on branch task/<name>, cut from the
 #                                         latest main; prints its folder, its server port and its test port
 #   .claude/tools/task.sh ship           (inside a task worktree, everything committed) rebase on the latest main,
-#                                         check every game file parses, push to main, and upload the game to
-#                                         https://unicorn-island.pages.dev (.claude/tools/deploy-site.sh)
+#                                         check every game file parses, push to main, and upload the game to the
+#                                         test address https://new.unicorn-island.pages.dev (.claude/tools/deploy-site.sh;
+#                                         the girls play branch kids at https://unicorn-island.pages.dev)
 #   .claude/tools/task.sh done [<name>]  remove a task's worktree and branch once all of it is on main
 #   .claude/tools/task.sh tidy           remove every task worktree that is on main, clean and idle for 12 hours
 #   .claude/tools/task.sh list           every task worktree: commits not yet on main, uncommitted files, last use
@@ -117,7 +118,7 @@ ship)
   else git -C "$MAIN" branch -f main HEAD 2>/dev/null; fi
   # online: Cloudflare Pages builds nothing itself; this uploads a copy of game/ without notes or comments
   "$top/.claude/tools/deploy-site.sh" 2>&1 | grep -E "Deployment complete|NOT built|ERROR|✘" | sed 's/^/  /'
-  say "live: https://unicorn-island.pages.dev/"
+  say "live at the test address: https://new.unicorn-island.pages.dev/   (the girls' https://unicorn-island.pages.dev/ has branch kids, unchanged)"
   ;;
 done)
   fetch; name=${2:-$(cur_task)} || die "which task? done <name>"; remove_task "$name"

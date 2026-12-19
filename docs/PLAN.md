@@ -17,9 +17,9 @@ When notes disagree, the newer one holds: a dated section over an older dated on
 
 ## Where the work lives
 
-- **The repository `unicorn-island`** (since 2026-12-01; before that, branch `paper` of `eenhoornland`, whose `main` is the pixel game). One branch, `main`.
+- **The repository `unicorn-island`** (since 2026-12-01; before that, branch `paper` of `eenhoornland`, whose `main` is the pixel game). Two branches since 2026-12-19: `main`, where all work goes (with the new candy island and forest), and `kids`, the game from before that redesign, which the girls play (`.claude/CLAUDE.md`, "Two games").
 - **One worktree per task**: `.claude/tools/task.sh start <name>` makes one from the latest main and prints its server and test ports; `task.sh ship` publishes; `task.sh done` removes it. The how-to is `.claude/CLAUDE.md`.
-- **`task.sh ship` publishes** `game/` (without notes and comments) as the site's root at https://unicorn-island.pages.dev/ (start in the village: `?set=dorp`; readout: `&fps`; dev mode: `?dev`; figure sheets: `figures.html`, `animals.html`, `people.html`). The workflow retries the deploy step once by itself.
+- **`task.sh ship` publishes** `game/` (without notes and comments) as the site's root at the test address https://new.unicorn-island.pages.dev/; the girls' address https://unicorn-island.pages.dev/ has branch `kids` (`.claude/tools/deploy-site.sh kids`) (start in the village: `?set=dorp`; readout: `&fps`; dev mode: `?dev`; figure sheets: `figures.html`, `animals.html`, `people.html`). The workflow retries the deploy step once by itself.
 - **Everything the game loads lives under `game/`.** The site is only that folder.
 
 ## What Oscar wants (all said on 2026-11-26)

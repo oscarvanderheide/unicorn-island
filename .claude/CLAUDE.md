@@ -1,6 +1,6 @@
 # Unicorn Island
 
-A game for Oscar's two young daughters, Anna and Fenna, who cannot read: a paper diorama world (in the spirit of Lumino City) where two sisters find an egg, hatch a baby unicorn, and gather feathers so it can fly. No words in the game. Everything the game loads lives in `game/`; `task.sh ship` uploads a copy of that folder without notes or comments to https://unicorn-island.pages.dev/ (`.claude/tools/deploy-site.sh`, Cloudflare Pages). Keep names out of the game: the build refuses a copy in which "Oscar" or "vanderheide" is left outside a comment. The notes live in `docs/` and never go online.
+A game for Oscar's two young daughters, Anna and Fenna, who cannot read: a paper diorama world (in the spirit of Lumino City) where two sisters find an egg, hatch a baby unicorn, and gather feathers so it can fly. No words in the game. Everything the game loads lives in `game/`; `task.sh ship` uploads a copy of that folder without notes or comments to the test address https://new.unicorn-island.pages.dev/ (`.claude/tools/deploy-site.sh`, Cloudflare Pages); the girls play branch `kids` at https://unicorn-island.pages.dev/ (see "Two games" below). Keep names out of the game: the build refuses a copy in which "Oscar" or "vanderheide" is left outside a comment. The notes live in `docs/` and never go online.
 
 Before designing or rearranging an island, an area or a story beat, load the `island-design` skill (`.claude/skills/island-design/SKILL.md`): how Oscar wants a place to unfold, in his words, so he does not have to say it again. Read `docs/PLAN.md` before you change anything: it holds what Oscar decided for the whole game and says which notes in `docs/plan/` and `docs/islands/` to read for what you are changing. Read `docs/STYLE.md` before drawing a figure. Oscar wants finished work committed and pushed without asking.
 
@@ -17,10 +17,19 @@ Several sessions work at once. Each takes a worktree of its own, so nobody share
 Then EnterWorktree with the path it prints (or work there with absolute paths), and run the server it names in the background. `serve.py` stops by itself after 20 minutes without a request (Oscar: forgotten servers ate his battery), so start it again when a test cannot connect; never use `python3 -m http.server`, which runs forever. `cdp.mjs` closes its headless Chrome and deletes its profile when it ends. Commit your own files by path, as often as you like. To publish:
 
 ```sh
-.claude/tools/task.sh ship     # rebase on the latest main, check every game file parses, push to main, upload to unicorn-island.pages.dev
+.claude/tools/task.sh ship     # rebase on the latest main, check every game file parses, push to main, upload to new.unicorn-island.pages.dev
 ```
 
 Ship as often as there is something worth showing Oscar. When the task is finished, after the last ship: `.claude/tools/task.sh done` removes the worktree and its branch; it refuses while anything is not on main or not committed. `start` also sweeps away finished worktrees that someone forgot (on main, clean, idle 12 hours). `task.sh list` shows them all. Never delete another session's worktree by hand, and don't edit in the main folder itself: `ship` moves it forward.
+
+## Two games: main (new islands) and kids (what the girls play)
+
+Since 2026-12-19 (Oscar: "i want this new island style on a separate branch s.t. my kids can continue playing the old one"):
+
+- **`main`** carries the redesign of the candy island and the forest (from `bcfdb87`, the candy hill, on). Every task ships there as before, and `task.sh ship` uploads it to the **test address https://new.unicorn-island.pages.dev/**. That is where Oscar looks at new work.
+- **`kids`** is the game as it was on 2026-12-17 22:34 (`cd66830`, the meadow's egg hop), before the redesign. It is what the girls play at **https://unicorn-island.pages.dev/**. Nothing ships there by itself: a fix the girls need goes on `kids` by hand (a worktree on `kids`, `git cherry-pick` or an edit, `git push origin kids`), then `.claude/tools/deploy-site.sh kids` puts it online. Only do that when Oscar asks for it.
+- The two addresses are different sites to the browser, so each keeps its own saves: playing the test address never touches the girls' games.
+- When the new islands are ready, Oscar decides; then `deploy-site.sh` goes back to sending main to the girls' address and `kids` is retired.
 
 ## Checking a change
 
