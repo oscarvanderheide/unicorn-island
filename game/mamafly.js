@@ -639,27 +639,22 @@ export function mamaFlies(S, onIsland, hill = null) {
   };
   /* after the first film her sister goes down the wafer stair herself, to the lawn beside where the baby fell, and keeps her
      company there until her girl comes (the second film has her at that spot already) */
-  const stepZusDown = dt => {
+  me.stepSister = dt => {
+    if (!zusDown || !fell() || t >= 0 || t2 >= 0) return;
     const z = sis();
-    if (!zusDown || !z) {
+    if (!z) {
       zusDown = null;
       return;
     }
     if (zusDown.hatch === 'slide') {
       // sitting, down the chute and round the bend, faster and faster, and a hop off at its end
       zusDown.t += dt;
-      const k = Math.min(1, zusDown.t / 3.4),
-        p = along(hill.slidePath, k * k * (1.6 - 0.6 * k)),
-        q = along(hill.slidePath, Math.min(1, k + 0.02));
-      z.x = p[0];
-      z.z = p[2];
-      z.floatY = p[1];
+      const k = Math.min(1, zusDown.t / 3.4);
+      hill.placeOnSlide(z, k * k * (1.6 - 0.6 * k));
       z.poseName = 'sit';
-      z.walking = false;
-      z.view = 'side';
-      if (Math.abs(q[0] - p[0]) > 0.002) z.face = Math.sign(q[0] - p[0]);
       if (k < 1) return;
       z.floatY = undefined;
+      z.lean = 0;
       z.poseName = null;
       z.hopV = 2.2;
       zusDown.hatch = null;
@@ -1004,7 +999,6 @@ export function mamaFlies(S, onIsland, hill = null) {
         return;
       }
       if (t < 0) {
-        if (fell()) stepZusDown(dt);
         if (fell()) stepParked(dt);
         else {
           if (parked) unpark();

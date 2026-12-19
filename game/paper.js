@@ -2038,6 +2038,7 @@ function stepSister(dt) {
       zus.floatY = undefined;
       if (zus.lift > 0 && !zus.poseName) zus.lift = 0;
     }
+    zus.owner?.stepSister?.(dt); // Apply a moving seat before drawing her, even when the player is free.
     return;
   } // (out of bed: upright, not still lying as in bed)   // (out with her: awake, unless she has dozed off at the feast)   // out playing (the seesaw)
   const home = sets.find(q => q.name === 'huis' && q.beds);

@@ -1210,6 +1210,31 @@ export default {
         sprinkles.step(e);
         glitter.step(e);
         mallows.step(e);
+        // From the last biscuit steps, look up past her at the tiers. Keep the
+        // camera in the gap between the trees. The cake stairs take over below.
+        const gx = S.girl.x - mx,
+          gz = S.girl.z - mz;
+        if (!S.playing() && !S.flying() && gx > -6.7 && gx < 0.1 && gz < 2.6 && gz > -7.3 && S.girl.y < GH + 0.45) {
+          const aspect = innerWidth / innerHeight;
+          S.lens({
+            ax: mx - 3.1,
+            az: mz - 5,
+            fx: 0.42,
+            fz: 0.6,
+            lag: 1,
+            span: Math.max(9, 6.7 * aspect),
+            tall: Math.max(6.7, 6.7 * aspect),
+            rise: -0.045,
+            riseTall: -0.035,
+            ly: 2.05,
+            fy: 1,
+            yaw: -0.065,
+            near: -0.45,
+            side: 2,
+            dof: 0.35,
+            range: 5
+          });
+        }
         hill.step(e);
         mamaFilm.step(e);
         gumMachine.step(e);

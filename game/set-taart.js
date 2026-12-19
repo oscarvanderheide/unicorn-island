@@ -163,15 +163,23 @@ export default {
       cinema: true,
       rate: 1.6,
       look: [ox, oz],
-      shot,
+      shot: {
+        ...shot,
+        get span() {
+          return Math.max(9.2, (4.65 * innerWidth) / innerHeight);
+        }
+      },
       step(dt) {
         const was = t;
         t += dt;
         const u = S.uni && !S.uni.away ? S.uni : null,
           k = ease(t / RISE),
           hy = 0.25 + k * (H - 1.4) + Math.sin(t * 2.2) * 0.08 * (1 - k);
-        girl.x = ox + UP - 0.35 + Math.sin(t * 1.3) * 0.12;
-        girl.z = oz + 0.1;
+        // Lead the camera during the fast middle of the climb, then let it
+        // settle halfway between the two bubbles as they reach the ceiling.
+        toy.shot.ly = u ? -0.8 + 0.9 * Math.sin((Math.PI * t) / RISE) + 0.68 * (1 - ease(t / 2.5)) : 0.3;
+        girl.x = ox + UP - (0.35 - Math.sin(t * 1.3) * 0.12) * (1 - k);
+        girl.z = oz + 0.1 - 0.2 * k;
         girl.floatY = hy;
         girl.poseName = 'up';
         girl.view = 'front';
@@ -179,9 +187,12 @@ export default {
         putB(big, girl.x, hy + 0.55, girl.z + 0.02, 0.72);
         if (u) {
           u.busy = true;
-          u.x = ox + UP + 0.6 + Math.sin(t * 1.1 + 1) * 0.12;
-          u.z = oz + 0.2;
-          u.floatY = hy - 0.35 + Math.sin(t * 1.7) * 0.06;
+          // Wait for her bubble to clear, then drift into its wake under the hatch.
+          const follow = ease((t - 0.65) / RISE);
+          u.floatY = Math.max(hy - 1.52, 0.04 + follow * (H - 2.65));
+          const line = ease((hy - u.floatY - 0.72) / 0.72);
+          u.x = girl.x + 1.28 * (1 - line);
+          u.z = girl.z + 0.1 * (1 - line);
           u.face = -1;
           putB(small, u.x, u.floatY + 0.48, u.z + 0.02, 0.62);
         }
@@ -247,7 +258,7 @@ export default {
         girl.view = tt < 0.9 ? 'side' : 'front';
         if (u) {
           u.busy = true;
-          u.x = uFrom[0] + (STAND[0] + 0.95 - uFrom[0]) * k0;
+          u.x = uFrom[0] + (STAND[0] + 1.28 - uFrom[0]) * k0;
           u.z = uFrom[1] + (STAND[1] + 0.1 - uFrom[1]) * k0;
           u.strolling = tt < 0.9;
           if (tt >= 0.9) u.face = -1;
@@ -276,7 +287,7 @@ export default {
         girl.poseName = tt > 2.3 ? 'up' : null;
         putB(big, girl.x, girl.floatY + 0.55, girl.z + 0.02, 0.72 * g);
         if (u) {
-          u.floatY = lift * 0.9 - 0.35 * ease((tt - 3.3) / 0.8);
+          u.floatY = lift * 0.16;
           putB(small, u.x, u.floatY + 0.48, u.z + 0.02, 0.62 * g);
         }
         if (tt >= 4.2) {

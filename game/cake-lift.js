@@ -11,7 +11,7 @@
 //   the arch      an open arch in the cake's foot (it had a biscuit door, shut until he was a rainbow bear): she walks in
 //   inside        the cake's hollow inside (set-taart.js): a rainbow bear, a tap on him and he blows a bubble round her and
 //                 her baby, and it rises past the layers; every time she goes in and taps him, up again
-//   the top       a cut to the top: the bubble comes up out of a round hatch in the icing, and pops
+//   the top       a cut to the top: they emerge one at a time through the hatch in the icing
 // gear.bearFound (bits: 1 the prize won, 2 the gumball found), gear.bearSweets (bits: given to him), gear.bearRainbow
 import { THREE, paper, slab, card, circlePts, whiteEdge } from './kit.js';
 import { GUMSWEET } from './gummy.js';
@@ -165,8 +165,6 @@ export function cakeLift(S, o) {
   );
 
   /* ---------------- bubbles ---------------- */
-  const big = soapBubble(S),
-    small = soapBubble(S);
   // (in the world's measure: the set's root is at the set's origin)
   const putB = (b, x, y, z, r) => {
     b.position.set(x - ox, y, z - oz);
@@ -255,7 +253,7 @@ export function cakeLift(S, o) {
   S.tap(hill.body, tapDoor, 'taart');
   hill.below = tapDoor; // (a tap on the slide from below: the way up is the door)
 
-  /* ---------------- on the top: out of the hatch in the bubble, pop ---------------- */
+  /* ---------------- on the top: out of the hatch, one at a time ---------------- */
   const uni = () => (S.uni && !S.uni.away ? S.uni : null);
   let popT2 = -1;
   const popToy = {
@@ -267,28 +265,25 @@ export function cakeLift(S, o) {
       popT2 += dt;
       const t = popT2,
         u = uni(),
-        k = ease(t / 1.1);
-      // up out of the hatch until her feet are on the icing (the top's floor is 0.03 over TOP), then the bubble pops; once it
-      // has, she is let go (held on above the icing she floated there and never stood on the top, so the mama film never came)
-      if (t < 1.4) {
-        girl.x = HATCH[0];
-        girl.z = HATCH[1] + 0.05;
-        girl.floatY = TOP - 1.0 + 1.03 * k;
-        girl.poseName = 'up';
+        k = ease(t / 0.72);
+      // The bubbles stay indoors. She steps aside before the baby follows.
+      if (t < 1.6) {
+        const clear = ease((t - 0.58) / 0.6);
+        girl.x = HATCH[0] - 0.5 * clear;
+        girl.z = HATCH[1] + 0.05 + 0.46 * clear;
+        girl.floatY = TOP - 1.0 + 1.03 * k + 0.15 * Math.sin(Math.PI * clear);
+        girl.poseName = k < 1 ? 'up' : null;
         girl.view = 'front';
-        putB(big, girl.x, girl.floatY + 0.55, girl.z + 0.02, 0.72);
         if (u) {
+          const after = ease((t - 0.75) / 0.8);
           u.busy = true;
-          u.x = HATCH[0] + 1.15;
-          u.z = HATCH[1] + 0.35;
-          u.floatY = TOP - 1.0 + 1.03 * ease((t - 0.25) / 1.1);
-          putB(small, u.x, u.floatY + 0.48, u.z + 0.02, 0.62);
+          u.x = HATCH[0] + 0.48 * after;
+          u.z = HATCH[1] + 0.35 * after;
+          u.floatY = TOP - 1 + 1.03 * after;
         }
       }
-      if (was < 1.4 && t >= 1.4) {
-        (sfx.pop || sfx.boing)();
-        S.confetti(girl.x, TOP + 1.0, girl.z, ['#baf7ff', '#fffdf1', '#f4a6c4'], 18, S.starGeo, 2);
-        big.visible = small.visible = false;
+      if (was < 1.6 && t >= 1.6) {
+        sfx.hop();
         // (on the icing: her floor height was still the one inside the hatch, and she dropped into the cake for a frame)
         girl.floatY = undefined;
         girl.y = TOP + 0.03;
