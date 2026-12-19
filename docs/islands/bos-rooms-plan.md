@@ -30,7 +30,19 @@ other paths ... i dunno it feels weird that we cant cross it." What changed:
   seen from where the camera stands, tilted up for a way that runs away from it (`crossing.js` `aim`).
 - **The ferns** stand only along the rooms' rims and deep in the wood, never across a way or a lawn she might want to
   cross; the low ones in front of the glade are gone.
-- Checked: `t-paper-boswake.mjs` all ok (asleep she cannot pass the birches; the strings; the waking; awake she walks
+- **No invisible walls** (Oscar, on a thin stretch behind the glade where she stopped on open grass: "i dont like invisible
+  walls in my game. just put more trees"). The wood had three rules that thinned it: far from every floor only one tree
+  in four, at middle distance one in two, and none within 3.6 of any room's camera foot. On the grown island those camera
+  rings fell in the belts between rooms (the fawn's right on the glade's back edge) and made holes. Now every spot up to 5
+  from a floor has its tree, every other one further in, and round a camera's foot the trees only stay under its lens
+  (none within 1.2). 1123 trees, nearly all one draw.
+- **The birches stand a little up the way**, where the glade's lawn has ended on both sides of it: nearer, the lawn's
+  slanting edge let her walk round them. Taken away, the solids between them go right off the island (a solid nothing wide
+  still keeps her a hand's width off). Each way now runs on into the room at its ends towards the room's middle, and in
+  the walking code (`paper.js` `tryMove`) she sidesteps a little: a way that met the beech's room at a slant left a thin
+  wedge of no floor whose tip she stood stuck at. The ways' strips of lawn are cut with a green edge, not a white one,
+  which showed as a pale thread on the glade's lawn.
+- Checked: `t-paper-boswake.mjs` all ok, also `STEP=edge` (asleep she reaches nothing past the glade, awake every room) (asleep she cannot pass the birches; the strings; the waking; awake she walks
   out between them to the beech; the harpist by the ring plays and all six groups of animals come); the owl's game.
 
 **Built 2026-12-19** with option B (two bays) and one change Oscar asked for when he chose it: "With two bays. also dont

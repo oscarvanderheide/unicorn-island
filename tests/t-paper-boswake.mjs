@@ -82,6 +82,15 @@ export default async function (t) {
   await wait(`!document.body.classList.contains('cinema')`, 20);
   s = await st();
   ok(s.heard, 'after his film the strings can be found');
+  // free to walk now: she walks at the birches, towards the beech, and they hold her
+  {
+    await t.ev(`__p.walkTo(${beech[0]}, ${beech[1]})`);
+    await t.sleep(9000);
+    const g2 = await her(),
+      s2 = await st();
+    ok(s2.asleep && s2.inGlade, `asleep, the birches hold her when she walks at them (she is at ${g2[0].toFixed(2)}, ${g2[1].toFixed(2)})`);
+    await t.shot('tmp-shots/boswake-3b-held.png');
+  }
 
   // 1 the west leaf pile: she walks through it
   const [px, pz] = s.pile;

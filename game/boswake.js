@@ -287,6 +287,8 @@ export function forestWake(S, o) {
     };
     return t;
   });
+  // (their crowns meet over the way: one drawing against the other, meant)
+  trees[1].f.with = trees[0].f;
   // each bows towards the other: the one on the picture's left to the right (its drawing faces right), the other mirrored
   const sideways = () => {
     const [qx, qz] = S.camAt(),
@@ -298,8 +300,15 @@ export function forestWake(S, o) {
     a.f.face = aLeft ? 1 : -1;
     b.f.face = -a.f.face;
   };
-  // (asleep, solids across the way between them, so she cannot slip through: the way is 1.2 wide)
-  const wall = [-0.5, -0.17, 0.17, 0.5].map(k => S.solid({ x: gx + nx * k, z: gz + nz * k, r: 0.3 }));
+  // (asleep, solids across the way between them, so she cannot slip through: the way is 1.2 wide; and on past their
+  // trunks, where the glade's lawn reaches round the outside of one)
+  const wall = [-1.9, -1.55, -1.25, -0.5, -0.17, 0.17, 0.5, 1.25, 1.55, 1.9].map(k =>
+    S.solid({ x: gx + nx * k, z: gz + nz * k, r: 0.3, home: [gx + nx * k, gz + nz * k] })
+  );
+  // (a solid nothing wide still keeps her a hand's width off: taken away, they go right off the island)
+  const shut = on => {
+    for (const q of wall) on ? q.move(...q.home, 0.3) : q.move(q.home[0] + 500, q.home[1], 0);
+  };
   const tapTree = t => {
     t.wob = 1;
     if (t.state === 'asleep') {
@@ -701,7 +710,7 @@ export function forestWake(S, o) {
       });
     });
     at(16.4, () => {
-      for (const s of wall) s.move(s.x, s.z, 0);
+      shut(false);
       sfx.tune('C4:.6 G3:.6 C4:1.4', 'harp', 0.5, 1);
       sfx.tune('C4', 'musicbox', 0.5, 0.6);
     });
@@ -745,8 +754,9 @@ export function forestWake(S, o) {
             f = u - j,
             [lx, lz] = [path[j][0] + (path[j + 1][0] - path[j][0]) * f, path[j][1] + (path[j + 1][1] - path[j][1]) * f];
           if (w.glide < 9) {
-            film.shot = still(lx, lz + 1.5, 10, 0.5, 0.5);
-            film.look = W([lx, lz + 1.5]);
+            // (from high up, looking down onto the way: from lower the pines either side hid the bluebells)
+            film.shot = still(lx, lz + 0.5, 8, 1.05, 0.3);
+            film.look = W([lx, lz + 0.5]);
           } else {
             film.shot = wide;
             film.look = W([vx, vz + 0.6]);
@@ -851,7 +861,7 @@ export function forestWake(S, o) {
   // asleep: the birches bowed across the way and the solids between them, the harpist beside them; awake: the birches
   // standing either side of it, and the harpist on his toadstool by the fairy ring
   const show = on => {
-    for (const s of wall) s.move(s.x, s.z, on ? 0.3 : 0);
+    shut(on);
     trees.forEach(t => {
       t.state = on ? 'asleep' : 'awake';
       t.pose = on ? 0 : 4;

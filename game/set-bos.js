@@ -264,12 +264,12 @@ export default {
     const laid = [];
     // (each piece lies a hair higher than the one before: two flat cards at exactly the same height flicker where they overlap)
     let layer = 0;
-    const lay = (pts, c, y = H_GRASS) => {
+    const lay = (pts, c, y = H_GRASS, edge = null) => {
       const up = 0.015 + layer++ * 0.003;
       const m = typeof c === 'string' ? P(c) : c;
       // (a trail's rim of moss gets a mossy cut edge, a white one read as a grey seam; and the trails' earth an earthen one)
       const hex = m.color && m.color.getHexString();
-      root.add(slab(pts, y + up, up, m, hex === '86a266' || hex === 'cbb089' ? m : whiteEdge));
+      root.add(slab(pts, y + up, up, m, edge || (hex === '86a266' || hex === 'cbb089' ? m : whiteEdge)));
       laid.push(pts);
       return pts;
     };
@@ -375,23 +375,53 @@ export default {
       const l = Math.hypot(a[0] - b2[0], a[1] - b2[1]) || 1;
       return [a[0] + ((a[0] - b2[0]) / l) * 0.7, a[1] + ((a[1] - b2[1]) / l) * 0.7];
     };
+    // (and on from there a step towards the room's middle: a way that comes in at a slant only grazed the room's edge,
+    // and between the two lay a thin wedge of no floor whose tip she stood stuck at, by the beech)
+    const inward = p => {
+      const r = ROOMS.find(q => inPoly(q.floor, p[0], p[1]));
+      if (!r) return null;
+      const l = Math.hypot(r.x - p[0], r.z - p[1]);
+      return l > 0.9 ? [p[0] + ((r.x - p[0]) / l) * 0.9, p[1] + ((r.z - p[1]) / l) * 0.9] : null;
+    };
     for (const w of WAYS) {
       const L = w[0];
-      if (L !== WAYS[WAYS.length - 1][0]) L.unshift(reach(L[0], L[1]));
+      if (L !== WAYS[WAYS.length - 1][0]) {
+        L.unshift(reach(L[0], L[1]));
+        const i = inward(L[0]);
+        if (i) L.unshift(i);
+      }
       L.push(reach(L[L.length - 1], L[L.length - 2]));
+      const i = inward(L[L.length - 1]);
+      if (i) L.push(i);
     }
     for (const w of WAYS) w.pts = land(ribbon(w[0], w[1], 260 + WAYS.indexOf(w), 0.06));
     // where the glade's way out leaves its lawn: the sleeping birches stand either side of it there (boswake.js)
     const GL = room('glade'),
       OUT = WAYS[0][0];
     const gateAt = (() => {
-      const [a, b2] = OUT,
-        l = Math.hypot(b2[0] - a[0], b2[1] - a[1]),
-        d = [(b2[0] - a[0]) / l, (b2[1] - a[1]) / l];
+      // (along the way's line, past where the glade's lawn ends on both sides of it, not only in its middle: the lawn's
+      // edge runs slant here, and she walked round the birches on the lawn's far corner)
+      const at = t => {
+        for (let i = 0; i < OUT.length - 1; i++) {
+          const [a, b2] = [OUT[i], OUT[i + 1]],
+            l = Math.hypot(b2[0] - a[0], b2[1] - a[1]),
+            d = [(b2[0] - a[0]) / l, (b2[1] - a[1]) / l];
+          if (t > l && i < OUT.length - 2) {
+            t -= l;
+            continue;
+          }
+          return { p: [a[0] + d[0] * t, a[1] + d[1] * t], across: [-d[1], d[0]] };
+        }
+      };
+      const lawn = t => {
+        const { p, across: n } = at(t);
+        return [-2.2, -1.1, 0, 1.1, 2.2].some(k => inPoly(GL.floor, p[0] + n[0] * k, p[1] + n[1] * k));
+      };
       let t = 0;
-      while (t < l && inPoly(GL.floor, a[0] + d[0] * t, a[1] + d[1] * t)) t += 0.05;
-      t += 0.2;
-      return { at: [a[0] + d[0] * t, a[1] + d[1] * t], across: [-d[1], d[0]], t };
+      while (t < 6 && lawn(t)) t += 0.05;
+      t += 0.3;
+      const { p, across } = at(t);
+      return { at: p, across, t };
     })();
     // where she can stand: the rooms, the ways, the notches' flares (the treads have their own, above)
     for (const r of ROOMS) S.floor(H_GRASS, r.floor);
@@ -432,7 +462,8 @@ export default {
     // the lawns: a room's own green over the forest floor
     for (const r of ROOMS) if (r.name !== 'witch') lay(r.floor, GROUND.grass);
     // (the ways the same lawn: a soft green way through the trunks, no trodden earth)
-    for (const w of WAYS) lay(w.pts, GROUND.grass);
+    // (cut with a green edge: a white one ran on into the rooms they end in, a pale thread across the lawn)
+    for (const w of WAYS) lay(w.pts, GROUND.grass, H_GRASS, GROUND.grass);
     // the witch's garden, her own green (last, over the ends of the ways that come into it)
     lay(land(blob(hwx - 0.3, hwz + 1.4, 3.9, 2.4, 239, 40, 0.06)), paper('#7f9e6a'));
     for (const f of RIMS) lay(f, MOSSY);
@@ -579,17 +610,23 @@ export default {
           r2 = R();
         if (!onLand(x, z)) continue;
         const d = near(x, z);
-        // (a step off every floor, so a card never stands over where she walks; deep in the wood every other spot will do)
-        // (and far from every floor, where only a glimpse of it is ever seen, one in four: the grown island would have twice
-        // the trees, too many for the phone)
-        if (d < 0.55 || (d > 3.2 && r1 < 0.45) || (d > 4.6 && r1 < 0.8)) continue;
+        // (a step off every floor, so a card never stands over where she walks; far from every floor, where only a glimpse
+        // of it is ever seen, every other spot. Nearer, every spot: Oscar, 2026-12-19, on a thin stretch behind the glade
+        // where she stopped on open grass: "i dont like invisible walls in my game. just put more trees")
+        if (d < 0.55 || (d > 5 && r1 < 0.5)) continue;
         if (KEEP.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.0) || owlClear(x, z)) continue;
         if (S.solids.some(s => Math.hypot(s.x - x, s.z - z) < 1.0)) continue;
-        // (nor right before a room's camera, where a trunk is only a big blur across the picture)
-        if (ROOMS.some(r => Math.hypot(x - r.x - r.cam.u[0] * r.cam.D, z - r.z - r.cam.u[1] * r.cam.D) < 3.6)) continue;
+        // (nor right under a room's camera, where a trunk is only a big blur across the picture; round its foot, kept well
+        // below it. It used to clear a ring 3.6 wide, and on the grown island those rings made holes in the wood)
+        let underCam = 9;
+        for (const r of ROOMS) {
+          const e = Math.hypot(x - r.x - r.cam.u[0] * r.cam.D, z - r.z - r.cam.u[1] * r.cam.D);
+          if (e < 3.6) underCam = Math.min(underCam, e < 1.2 ? 0 : Math.max(0.9, r.cam.H * 0.55));
+        }
+        if (underCam === 0) continue;
         // tall at the back, where the island rises; never taller than a camera's line to her allows
         const back = Math.max(0, Math.min(1, (6 - z) / 16)),
-          cap = tallest(x, z),
+          cap = Math.min(tallest(x, z), underCam / 0.95),
           h = Math.min(2.2 + back * 0.9 + r2 * 0.6, cap * 0.95);
         if (h < 0.95) {
           LOW.push([x, z]);
@@ -659,7 +696,9 @@ export default {
     const PROPS = [
       [CR[0], CR[1], 2.6], [ax, az, 2.4], [tx, tz, 2.8], [hwx, hwz, 2.8], [HARPIST[0], HARPIST[1], 1.8], [gx, gz, 2.4],
       [HEAP[0], HEAP[1], 1.4], [NEST[0], NEST[1], 1.8], [FAIRY[0], FAIRY[1], 1.6], [BELLS[0], BELLS[1], 1.8], [ox, oz, 1.3],
-      [SQ3[0], SQ3[1], 1.1], [bx, bz, 1.8], [BR[0], BR[1] - 2.8, 2.8]
+      [SQ3[0], SQ3[1], 1.1], [bx, bz, 1.8], [BR[0], BR[1] - 2.8, 2.8], [CONCERT[0], CONCERT[1], 1.8],
+      // (the sleeping birches, their crowns over the way: nothing at their feet)
+      [gateAt.at[0], gateAt.at[1], 2.6]
     ];
     const rimOf = (x, z) => {
       for (const r of ROOMS) {

@@ -1226,13 +1226,15 @@ function buildSet(def) {
       const r = canvas.getBoundingClientRect();
       ray.setFromCamera(ndc.set(((cx - r.left) / r.width) * 2 - 1, 1 - ((cy - r.top) / r.height) * 2), camera);
       const trees = set.trees.filter(t => t.g.visible && Math.hypot(t.x + set.ox - girl.x, t.z + set.oz - girl.z) < 10);
-      let obj = ray.intersectObjects(trees.map(t => t.g), true)[0]?.object;
+      let obj = ray.intersectObjects(
+        trees.map(t => t.g),
+        true
+      )[0]?.object;
       while (obj && obj.parent !== set.root) obj = obj.parent;
       return trees.find(t => t.g === obj);
     },
     treeByKey: key => sets.find(q => q.name === key[0])?.trees[key[1]],
-    perch: (id, x, y, z, options = {}) =>
-      s.perches.push({ name: 'seat:' + s.name + ':' + id, x, y, z, ...options }),
+    perch: (id, x, y, z, options = {}) => s.perches.push({ name: 'seat:' + s.name + ':' + id, x, y, z, ...options }),
     perches: () => sets.flatMap(q => q.perches),
     // Direct island previews have no story slot. Keep them separate from the children's saves.
     loadLayout() {
@@ -1249,30 +1251,30 @@ function buildSet(def) {
         writeSave();
       } else store.set('eh-paper-play', JSON.stringify(layout));
     },
-    rides: island => island ? sets.find(q => q.name === island)?.toys : set.toys,
+    rides: island => (island ? sets.find(q => q.name === island)?.toys : set.toys),
     waterAt(x, z) {
       const fl = floorAt(x, z, girl);
       return fl?.swim || fl?.sea ? fl.h : null;
     },
-    dropSpot: (x,z) => {
-      const fl=floorAt(x,z,girl);
-      if(!fl || fl.set!==set || fl.sea || fl.swim || !free(x,z,fl.h)) return null;
-      return topAt(x,z,fl.h);
+    dropSpot: (x, z) => {
+      const fl = floorAt(x, z, girl);
+      if (!fl || fl.set !== set || fl.sea || fl.swim || !free(x, z, fl.h)) return null;
+      return topAt(x, z, fl.h);
     },
     food: {
       offer(o, who) {
-        if(o.gone || (heldFall && heldFall!==o) || (inHand && inHand.who!==o)) return false;
-        const old=heldFall;
-        heldFall=o;
-        const result=give(who);
-        if(heldFall===o) heldFall=old;
-        return !!result && result!=='nee';
+        if (o.gone || (heldFall && heldFall !== o) || (inHand && inHand.who !== o)) return false;
+        const old = heldFall;
+        heldFall = o;
+        const result = give(who);
+        if (heldFall === o) heldFall = old;
+        return !!result && result !== 'nee';
       },
       release(o) {
-        if (heldFall===o) {
+        if (heldFall === o) {
           hands.free(o);
-          heldFall=null;
-          girl.poseName=null;
+          heldFall = null;
+          girl.poseName = null;
         }
       },
       held: () => heldFall,
@@ -3165,8 +3167,7 @@ function approachGift(gift) {
   }
   // Aim for the recipient and stop at arm's length. Replan only when
   // they have walked far enough to matter, not on every animation frame.
-  if (!target || Math.hypot(f.x - target.gx, f.z - target.gz) > 0.45)
-    target = goTo(f.x, f.z, { gift });
+  if (!target || Math.hypot(f.x - target.gx, f.z - target.gz) > 0.45) target = goTo(f.x, f.z, { gift });
 }
 function tapFigure(f) {
   if (f !== girl && !f.thing && offerGift(f)) return; // (what she holds is given to the living only: not to the kite, the can or a basket)
@@ -4333,8 +4334,11 @@ function stepFloaters(dt) {
     q.f.z = q.z;
     // The parrot drops its feather straight into her hair. Catch it at
     // the crown instead of letting it drift down behind her face.
-    const crown = q.bird === 'papegaai' && Math.abs(q.f.x - girl.x) < 0.48 &&
-      Math.abs(q.z - girl.z) < 0.6 && q.y <= girl.y + girl.H * 0.92;
+    const crown =
+      q.bird === 'papegaai' &&
+      Math.abs(q.f.x - girl.x) < 0.48 &&
+      Math.abs(q.z - girl.z) < 0.6 &&
+      q.y <= girl.y + girl.H * 0.92;
     q.f.floatY = q.f.y = q.y + (1 - Math.abs(sw)) * 0.12;
     q.tilt = -Math.cos(q.t * 2.3) * 0.55;
     q.f.face = 1;
@@ -4858,7 +4862,9 @@ function wayTo(gx, gz, me = girl) {
 /** along the set's ways (`S.routes`) towards (gx, gz): the furthest point on that way she can still find her way to from
  *  here, or null */
 function routeVia(gx, gz, me) {
-  const s = sets.find(q => q.routes && q.box && me.x > q.box[0] && me.x < q.box[2] && me.z > q.box[1] && me.z < q.box[3]);
+  const s = sets.find(
+    q => q.routes && q.box && me.x > q.box[0] && me.x < q.box[2] && me.z > q.box[1] && me.z < q.box[3]
+  );
   if (!s) return null;
   const R = s.routes,
     N = R.nodes,
@@ -4900,7 +4906,8 @@ function routeVia(gx, gz, me) {
     best = 1e9;
   for (let i = 0; i < N.length; i++) {
     const d = far(i, me.x, me.z);
-    if (d < 8 && D[i] < 1e9 && d + D[i] < best && clearWay(me.x, me.z, N[i][0], N[i][1], me)) [at, best] = [i, d + D[i]];
+    if (d < 8 && D[i] < 1e9 && d + D[i] < best && clearWay(me.x, me.z, N[i][0], N[i][1], me))
+      [at, best] = [i, d + D[i]];
   }
   if (at < 0) return null;
   let via = N[at];
@@ -5352,6 +5359,20 @@ function tryMove(f, dx, dz) {
     f.z += dz;
     return true;
   }
+  // (a little to either side: where two floors meet at a slant, a thin wedge of no floor between them can end right on
+  // her way, thinner than the way-finding's step; head-on she stood stuck at its tip, in the forest where a way comes into
+  // the beech's room)
+  for (const a of [0.45, -0.45, 0.9, -0.9]) {
+    const c = Math.cos(a),
+      s = Math.sin(a),
+      ax = dx * c - dz * s,
+      az = dx * s + dz * c;
+    if (free(f.x + ax, f.z + az, fromH, f)) {
+      f.x += ax;
+      f.z += az;
+      return true;
+    }
+  }
   return false;
 }
 /** walking mostly towards the camera shows her front, mostly away her back, else her side (with a margin so it never flickers) */
@@ -5692,7 +5713,7 @@ const endHold = e => {
   if (dragging && dragging.id === e.pointerId) {
     const d = dragging.d;
     dragging = null;
-    if(e.type==='pointercancel' && d.cancel) d.cancel();
+    if (e.type === 'pointercancel' && d.cancel) d.cancel();
     else d.end(e.clientX, e.clientY);
     return;
   }
@@ -5707,11 +5728,16 @@ const endHold = e => {
 };
 canvas.addEventListener('pointerup', endHold);
 canvas.addEventListener('pointercancel', endHold);
-function cancelLift(){
-  if(dragging?.d.cancel){dragging.d.cancel();dragging=null;}
+function cancelLift() {
+  if (dragging?.d.cancel) {
+    dragging.d.cancel();
+    dragging = null;
+  }
 }
-window.addEventListener('blur',cancelLift);
-canvas.addEventListener('lostpointercapture',e=>{if(e.pointerId===dragging?.id) cancelLift();});
+window.addEventListener('blur', cancelLift);
+canvas.addEventListener('lostpointercapture', e => {
+  if (e.pointerId === dragging?.id) cancelLift();
+});
 
 /* ---------------- day, evening and rain ---------------- */
 let eve = 0,
@@ -6454,7 +6480,16 @@ const STORY_POINTS = [
         'Candy island: the town, the doors open',
         {
           stage: 'baby',
-          gear: { ...T2, sawMama: false, parrotOar: 'water', island: true, metCub: true, cubsHome: 3, cubMask: 7, biscuitOpen: true },
+          gear: {
+            ...T2,
+            sawMama: false,
+            parrotOar: 'water',
+            island: true,
+            metCub: true,
+            cubsHome: 3,
+            cubMask: 7,
+            biscuitOpen: true
+          },
           at: ['regenboog', 'square'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
@@ -7504,10 +7539,7 @@ function frame(now) {
           if (tick >= (f.blinkAt || 0) + 2) f.blinkAt = tick + 36 + Math.floor(Math.random() * 36);
           f.eyes = f.asleep || (!still && !f.walking && tick >= f.blinkAt) ? 'shut' : 'open';
         }
-        f.setFrame(
-          f.walking ? 1 + ph : f.poseName === 'floss' ? Math.floor(f.flossClock / STEP) % FLOSS : 0,
-          f.view
-        );
+        f.setFrame(f.walking ? 1 + ph : f.poseName === 'floss' ? Math.floor(f.flossClock / STEP) % FLOSS : 0, f.view);
         f.sitY =
           f.kid && (f.poseName === 'sit' || f.poseName === 'ride')
             ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
@@ -7882,7 +7914,7 @@ function frame(now) {
   measure(now);
   requestAnimationFrame(frame);
 }
-function drawStage(){
+function drawStage() {
   renderer.info.reset();
   // the island seen from straight above (__p.map, for designing an island's layout): drawn instead of the game's camera
   const eye = mapCam || camera;
@@ -8502,7 +8534,9 @@ window.__p = {
       swimY: girl.swimY || 0,
       uni: [uni.x, uni.z],
       egg: [eggF.x, eggF.y || 0, eggF.z],
-      eggLeap: eggF.leap ? { t: +eggF.leap.t.toFixed(2), run: +eggF.leap.run.toFixed(2), from: !!eggF.leap.from } : null,
+      eggLeap: eggF.leap
+        ? { t: +eggF.leap.t.toFixed(2), run: +eggF.leap.run.toFixed(2), from: !!eggF.leap.from }
+        : null,
       eve,
       h: heightAt(girl.x, girl.z, girl),
       ...Object.assign({}, ...sets.map(q => (q.info ? q.info() : {})))
