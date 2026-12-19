@@ -22,7 +22,12 @@ export const HOLDS = new Map();
 export const holdOf = kind => HOLDS.get(kind) || null;
 /** the card fields with flowers to pick, for the tests (__p.holdFlower) */
 export const FIELDS = [];
-export function cardField(S, kinds, bunch = null) {
+/** o.sway: the kinds whose cards bend aside as someone walks through them and spring back (the forest's ferns:
+ *  walkfx.js's walk-through things, Oscar 2026-12-19 "stuifzwammen in het bos en in varens, ja") */
+export function cardField(S, kinds, bunch = null, o = {}) {
+  const SWAY = new Set(o.sway || []);
+  let swaying = 0,
+    rustled = 0;
   for (const [k, K] of Object.entries(kinds))
     if (K.pick !== false && !HOLDS.has(k))
       HOLDS.set(k, K.hold || { w: K.w, h: K.h, size: K.size, draw: (g, v) => K.draw(g, v) });
@@ -45,6 +50,11 @@ export function cardField(S, kinds, bunch = null) {
         v: (o.v ?? Math.floor(Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) * 97)) % (K.n || 1),
         s: o.scale ?? 1,
         flip: o.flip ?? Math.sin(x * 3.1 + z * 7.7) > 0,
+        // (how far its top is pushed aside just now, and how fast it moves: the set's measure)
+        bx: 0,
+        bz: 0,
+        vx: 0,
+        vz: 0,
         pick: !!K.pick && o.pick !== false,
         onPick: o.onPick || null,
         gone: false,
@@ -198,13 +208,14 @@ export function cardField(S, kinds, bunch = null) {
         picked++;
         if (c.onPick) c.onPick(c);
       };
-      for (const c of cards) if (c.pick && !c.onPick) {
-        c.pluck = () => pluck(c);
-        c.lift = on => {
-          me.show(c, !on);
-          lay();
-        };
-      }
+      for (const c of cards)
+        if (c.pick && !c.onPick) {
+          c.pluck = () => pluck(c);
+          c.lift = on => {
+            me.show(c, !on);
+            lay();
+          };
+        }
       const pick = c => {
         if (c.gone) return;
         pluck(c);
@@ -261,6 +272,7 @@ export function cardField(S, kinds, bunch = null) {
       return {
         flowers: cards.filter(c => c.pick).length,
         picked,
+        swaying,
         blown,
         first: f ? [f.x + origin[0], f.z + origin[1]] : null
       };
@@ -272,6 +284,7 @@ export function cardField(S, kinds, bunch = null) {
           c.back -= dt;
           if (c.back <= 0) me.show(c, true);
         }
+      if (SWAY.size && S.root.visible) sway(Math.min(dt, 0.05));
       if (S.root.visible) lay();
     }
   };
@@ -287,6 +300,59 @@ export function cardField(S, kinds, bunch = null) {
     }
     return best;
   };
+  // whoever walks through a card that sways pushes its top aside, away from them; it springs back and wobbles still
+  const last = new Map();
+  function sway(dt) {
+    const zus = S.zus?.(),
+      who = [S.girl, S.riding?.() ? null : S.uni, zus && zus.out ? zus : null].filter(Boolean);
+    let pushed = 0;
+    for (const f of who) {
+      const x = f.x - origin[0],
+        z = f.z - origin[1],
+        was = last.get(f);
+      last.set(f, [x, z]);
+      if (!was || !f.walking) continue;
+      for (const c of cards) {
+        if (!SWAY.has(c.kind) || c.gone) continue;
+        const dx = c.x - x,
+          dz = c.z - z,
+          d = Math.hypot(dx, dz),
+          r = c.hw + (f === S.uni ? 0.32 : 0.22);
+        if (d > r || d < 1e-4) continue;
+        const k = (1 - d / r) * 9 * dt;
+        c.vx += (dx / d) * k * c.H * 6;
+        c.vz += (dz / d) * k * c.H * 6;
+        if (!c.swaying) pushed++;
+        c.swaying = true;
+      }
+    }
+    swaying = 0;
+    for (const c of cards) {
+      if (!c.swaying) continue;
+      // a spring back upright, a little loose, so it wobbles once or twice
+      c.vx += (-c.bx * 38 - c.vx * 3.2) * dt;
+      c.vz += (-c.bz * 38 - c.vz * 3.2) * dt;
+      c.bx += c.vx * dt;
+      c.bz += c.vz * dt;
+      const m = Math.hypot(c.bx, c.bz),
+        top = c.H * 0.7;
+      if (m > top) {
+        c.bx *= top / m;
+        c.bz *= top / m;
+      }
+      if (m < 0.002 && Math.hypot(c.vx, c.vz) < 0.01) {
+        c.bx = c.bz = c.vx = c.vz = 0;
+        c.swaying = false;
+      }
+      swaying++;
+    }
+    if (swaying) moved = true;
+    rustled -= dt;
+    if (pushed && rustled <= 0) {
+      S.sfx.rustle();
+      rustled = 0.4;
+    }
+  }
   let sheetCells = new Map(); // (the drawings' places on the sheet, for cell())
   // every card turned to the camera (as a figure turns: a little less than all the way); only when the camera has moved or
   // a card was picked or grew back
@@ -314,12 +380,14 @@ export function cardField(S, kinds, bunch = null) {
       P[k + 3] = c.x + rx;
       P[k + 4] = y;
       P[k + 5] = c.z + rz;
-      P[k + 6] = c.x + rx;
-      P[k + 7] = y + c.H;
-      P[k + 8] = c.z + rz;
-      P[k + 9] = c.x - rx;
-      P[k + 10] = y + c.H;
-      P[k + 11] = c.z - rz;
+      // (its top pushed aside by someone walking through, and a little lower for it, as a bent stem is)
+      const top = y + c.H - (c.bx * c.bx + c.bz * c.bz) / (2 * c.H);
+      P[k + 6] = c.x + rx + c.bx;
+      P[k + 7] = top;
+      P[k + 8] = c.z + rz + c.bz;
+      P[k + 9] = c.x - rx + c.bx;
+      P[k + 10] = top;
+      P[k + 11] = c.z - rz + c.bz;
       const nx = Math.sin(a),
         nz = Math.cos(a);
       for (let j = 0; j < 4; j++) {

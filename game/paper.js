@@ -5332,6 +5332,8 @@ function standing(me, gx, gz, people = true) {
     // (small things on the ground too, a chick or the paper aeroplane: she ran right through the aeroplane on the terrace)
     if (f === me || !f.g.visible || f.H < 0.2 || f.x < x0 || f.x > x1 || f.z < z0 || f.z > z1) continue;
     if (/^verstop-/.test(f.name)) continue; // (the things she hides behind are solids already)
+    // (what she may walk right into: a puffball to step on, birds that get out of her way: walkfx.js)
+    if (f.underfoot) continue;
     const gy = heightAt(f.x, f.z, f) ?? f.y ?? 0;
     if ((f.y || 0) + (f.lift || 0) - gy > 0.5) continue; // (up in the air: a bird, a kite)
     const r = f.W * 0.5 + (f.H < 0.35 ? 0.15 : 0.3);

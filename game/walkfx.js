@@ -5,11 +5,16 @@
 //                                     fly up and land a few steps on; sandpipers on the beach run off on their legs
 //   fluff(S, o)                      dandelion seeds: little paper parachutes that ride the wind a long way and come
 //                                     down slowly wherever it takes them (the meadow's clocks, set-wei.js)
+//   puffballs(S, spots)              little round puffballs in the forest's grass: step on one and *pof*, a cloud of
+//                                     spores, and it squashes flat and slowly fills up again
+//   fireflies(S, homes)              in the evening, soft lights drifting in the forest's rooms; stand still and they
+//                                     come and dance round her
 //   bubbles(S, x, y, z)              now and then the fountain lets go of a few soap bubbles that drift about at her
 //                                     height; walk into one and it pops
 // Whoever walks counts: her, her unicorn on its own feet, her sister when she is out playing.
 import { THREE, paper, card } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
+import { E, S as SH, piece, ink } from './cut.js';
 
 /** who is about on foot just now, in the world's measure */
 export function movers(S) {
@@ -35,6 +40,7 @@ export function flock(S, kind, spots, area, o = {}) {
     f.x = wx;
     f.z = wz;
     f.face = R() < 0.5 ? -1 : 1;
+    f.underfoot = true;
     const b = { f, mode: 'idle', t: R() * 3, peck: 0, from: null, to: null, dur: 1, wait: 0, arc: 1 };
     f.act = tick =>
       f.setFrame(
@@ -404,6 +410,281 @@ export function fluff(S, o = {}) {
         im.setMatrixAt(i, o3.matrix);
       });
       im.instanceMatrix.needsUpdate = true;
+    }
+  };
+}
+
+// a puffball: a round cream ball with a dimple at its top and brown freckles, on a little skirt of moss. 0 round, 1 squashed
+// flat after a puff
+const PUFFBALL = {
+  w: 120,
+  h: 100,
+  size: 0.36,
+  frames: 2,
+  thing: true,
+  draw(g, f) {
+    piece(
+      g,
+      '#86a466',
+      SH([
+        [10, 90],
+        [30, 76],
+        [60, 80],
+        [92, 74],
+        [110, 90]
+      ]),
+      0.3
+    );
+    if (f === 1) {
+      piece(
+        g,
+        '#E9DFC6',
+        SH([
+          [22, 88],
+          [30, 70],
+          [60, 64],
+          [92, 70],
+          [98, 88]
+        ])
+      );
+      ink(g, '#CDBD98', E(60, 72, 14, 4));
+      for (const [x, y] of [
+        [40, 80],
+        [78, 79],
+        [58, 84]
+      ])
+        ink(g, '#B79E74', E(x, y, 2.4, 1.6));
+      return;
+    }
+    piece(
+      g,
+      '#F1E8D2',
+      SH([
+        [22, 88],
+        [18, 50],
+        [40, 22],
+        [80, 22],
+        [102, 50],
+        [98, 88]
+      ])
+    );
+    ink(g, '#E2D6C1', E(76, 62, 18, 22));
+    ink(g, '#CDBD98', E(60, 26, 7, 3));
+    for (const [x, y] of [
+      [42, 44],
+      [70, 38],
+      [54, 62],
+      [84, 56],
+      [36, 70],
+      [66, 78]
+    ])
+      ink(g, '#A98C5E', E(x, y, 2.6, 2.2));
+  }
+};
+
+/** puffballs at `spots` (the set's measure): walk onto one, or tap it, and it puffs a cloud of spores */
+export function puffballs(S, spots) {
+  const [ox, oz] = S.at([0, 0]);
+  let seed = 3131;
+  const R = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  // the cloud: soft round bits of brownish paper that swell, rise and shrink away
+  const MAX = 90,
+    geo = new THREE.CircleGeometry(0.06, 10),
+    mat = paper('#b8a47a', { side: THREE.DoubleSide }),
+    im = new THREE.InstancedMesh(geo, mat, MAX);
+  im.userData.live = true;
+  im.castShadow = false;
+  im.frustumCulled = false;
+  im.count = 0;
+  S.world(im);
+  const motes = [],
+    o3 = new THREE.Object3D();
+  let puffs = 0,
+    calm = 0;
+  const balls = spots.map(([x, z], i) => {
+    const f = S.figure('stuifzwam' + (i + 1), PUFFBALL);
+    [f.x, f.z] = S.at([x, z]);
+    f.face = i % 2 ? -1 : 1;
+    f.underfoot = true;
+    const b = { f, flat: 0 };
+    f.act = () => f.setFrame(b.flat > 0 ? 1 : 0);
+    f.onTap = () => puff(b);
+    return b;
+  });
+  function puff(b) {
+    if (b.flat > 0) return;
+    b.flat = 2.2 + R();
+    puffs++;
+    if (calm <= 0) {
+      S.sfx.puff();
+      calm = 0.25;
+    }
+    const f = b.f,
+      y = (S.heightAt(f.x, f.z) ?? f.y ?? 0) + 0.1;
+    for (let k = 0; k < 16 && motes.length < MAX; k++) {
+      const a = R() * 6.283,
+        sp = 0.2 + R() * 0.5;
+      motes.push({
+        x: f.x,
+        y,
+        z: f.z,
+        vx: Math.cos(a) * sp,
+        vz: Math.sin(a) * sp * 0.6,
+        vy: 0.5 + R() * 0.7,
+        age: 0,
+        life: 1.6 + R() * 1.2,
+        s: 0.6 + R() * 0.8
+      });
+    }
+  }
+  return {
+    state: () => ({ puffs, flat: balls.filter(b => b.flat > 0).length, at: balls.map(b => [b.f.x, b.f.z]) }),
+    /** (tests) puffball i puffs now */
+    puff: i => puff(balls[i]),
+    step({ dt }) {
+      dt = Math.min(dt, 0.05);
+      calm -= dt;
+      if (Math.hypot(balls[0].f.x - S.girl.x, balls[0].f.z - S.girl.z) > 40 && !motes.length) return;
+      const who = movers(S);
+      for (const b of balls) {
+        if (b.flat > 0) {
+          b.flat -= dt;
+          continue;
+        }
+        if (who.some(q => q.walking && Math.hypot(q.x - b.f.x, q.z - b.f.z) < 0.3)) puff(b);
+      }
+      for (let i = motes.length - 1; i >= 0; i--) {
+        const m = motes[i];
+        m.age += dt;
+        m.vx *= Math.exp(-2.5 * dt);
+        m.vz *= Math.exp(-2.5 * dt);
+        m.vy = m.vy * Math.exp(-2.2 * dt) + 0.05 * dt;
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+        m.z += m.vz * dt;
+        if (m.age > m.life) motes.splice(i, 1);
+      }
+      im.count = motes.length;
+      const [cx, cz, cy] = S.camAt();
+      motes.forEach((m, i) => {
+        const k = m.age / m.life,
+          sc = m.s * (0.6 + 1.6 * Math.min(1, k * 3)) * (1 - k * k);
+        o3.position.set(m.x, m.y, m.z);
+        o3.lookAt(cx, cy, cz);
+        o3.scale.setScalar(Math.max(0.001, sc));
+        o3.updateMatrix();
+        im.setMatrixAt(i, o3.matrix);
+      });
+      im.instanceMatrix.needsUpdate = true;
+    }
+  };
+}
+
+/** a firefly's light: a warm yellow-green dot with a soft glow round it */
+let glowTex = null;
+function fireflyPicture() {
+  if (glowTex) return glowTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d'),
+    r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, 'rgba(255,255,230,1)');
+  r.addColorStop(0.15, 'rgba(240,250,160,.95)');
+  r.addColorStop(0.4, 'rgba(210,240,120,.3)');
+  r.addColorStop(1, 'rgba(200,240,120,0)');
+  g.fillStyle = r;
+  g.fillRect(0, 0, 64, 64);
+  glowTex = new THREE.CanvasTexture(c);
+  glowTex.colorSpace = THREE.SRGBColorSpace;
+  return glowTex;
+}
+
+/** fireflies in the evening, n about each of `homes` ([x, z, r], the set's measure): they drift over the grass there;
+ *  when she stands still near them a while, they come and circle round her, and go home when she walks on */
+export function fireflies(S, homes, n = 5) {
+  let seed = 5151;
+  const R = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  const mat = new THREE.SpriteMaterial({
+    map: fireflyPicture(),
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+  const flies = [];
+  for (const [hx, hz, hr] of homes) {
+    const [wx, wz] = S.at([hx, hz]);
+    for (let i = 0; i < n; i++) {
+      const s = new THREE.Sprite(mat);
+      s.userData.live = true;
+      s.visible = false;
+      S.world(s);
+      flies.push({
+        s,
+        hx: wx,
+        hz: wz,
+        hr,
+        x: wx + (R() - 0.5) * hr,
+        z: wz + (R() - 0.5) * hr,
+        y: 0.5 + R(),
+        ph: R() * 6.283,
+        sp: 0.5 + R() * 0.6,
+        k: 0,
+        near: 0
+      });
+    }
+  }
+  let still = 0,
+    lit = 0,
+    clock = 0;
+  return {
+    state: () => ({
+      lit: flies.filter(f => f.s.visible).length,
+      round: flies.filter(f => f.k > 0.5).length,
+      still: +still.toFixed(1)
+    }),
+    /** (tests) as if she had stood still a while */
+    wait(secs = 3) {
+      still = secs;
+    },
+    step({ dt, eve }) {
+      dt = Math.min(dt, 0.05);
+      clock += dt;
+      lit += ((eve > 0.5 ? 1 : 0) - lit) * Math.min(1, dt * 0.8);
+      const g = S.girl,
+        anyNear = flies.some(f => Math.abs(f.hx - g.x) < 20 && Math.abs(f.hz - g.z) < 20);
+      if (lit < 0.02 || !anyNear) {
+        if (flies[0].s.visible) for (const f of flies) f.s.visible = false;
+        return;
+      }
+      still = g.walking || S.playing() ? 0 : still + dt;
+      const gy = S.heightAt(g.x, g.z) ?? g.y ?? 0;
+      for (const f of flies) {
+        // (to her when she has stood still a moment and it is not far; home again as soon as she walks)
+        const d = Math.hypot(f.hx - g.x, f.hz - g.z);
+        f.k += ((still > 1.5 && d < f.hr + 4 ? 1 : 0) - f.k) * Math.min(1, dt * 0.7);
+        const t = clock * f.sp + f.ph,
+          // wandering about its home: slow loops that never repeat quite
+          wx = f.hx + Math.sin(t * 0.7) * f.hr * 0.5 + Math.sin(t * 1.9 + 1) * 0.3,
+          wz = f.hz + Math.cos(t * 0.5) * f.hr * 0.4 + Math.cos(t * 1.7) * 0.25,
+          wy = (S.heightAt(wx, wz) ?? 0) + 0.6 + 0.4 * Math.sin(t * 1.3),
+          // round her: a ring at about her shoulders, each its own speed
+          ra = t * 0.9,
+          rr = 0.55 + 0.25 * Math.sin(t * 1.1),
+          rx = g.x + Math.cos(ra) * rr,
+          rz = g.z + Math.sin(ra) * rr * 0.8,
+          ry = gy + 0.9 + 0.35 * Math.sin(t * 1.6);
+        const tx = wx + (rx - wx) * f.k,
+          tz = wz + (rz - wz) * f.k,
+          ty = wy + (ry - wy) * f.k;
+        f.x += (tx - f.x) * Math.min(1, dt * 1.6);
+        f.z += (tz - f.z) * Math.min(1, dt * 1.6);
+        f.y += (ty - f.y) * Math.min(1, dt * 1.6);
+        // each blinks in its own slow rhythm
+        const blink = 0.55 + 0.45 * Math.sin(clock * (1.3 + f.sp) + f.ph * 3);
+        f.s.visible = true;
+        f.s.position.set(f.x, f.y, f.z);
+        f.s.scale.setScalar(0.32 * blink * lit);
+      }
     }
   };
 }
