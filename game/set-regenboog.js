@@ -1166,7 +1166,14 @@ export default {
     return {
       start: [BR.x1 + 1.2, BMZ],
       uni: [BR.x1 + 1.0, BMZ + 0.75],
-      pets: [live.flamingo, live.flamingo2, live.konijn, folk.alpaca, folk.alpaca2].map(c => c.f),
+      // (and the town's own animals, carried and stacked as the others are, Oscar 2026-12-19: "cant stack new animals on each
+      // other or my head": the marshmallow lambs, both lollipop snails and the sugar birds, of the roofs and of the bay)
+      pets: [
+        ...[live.flamingo, live.flamingo2, live.konijn, folk.alpaca, folk.alpaca2].map(c => c.f),
+        ...[live.spekschaap1, live.spekschaap2, live.lollyslak, live.baaislak].map(c => c.f),
+        ...live.suikervogels.birds,
+        ...live.baaivogels.birds
+      ],
       shadow: { follow: 20 },
       back: BACK,
       sky: 3,

@@ -58,9 +58,17 @@ export const BACKS = {
   // (the peacock's fan rises behind the back: a fixed seat, in front of it)
   pauw: { back: { at: [0.6, 0.5] }, belly: [0.62, 0.05] },
   // (standing up, a penguin carries a rider on its head; sliding, on its back)
-  pinguin: { back: [0.5, 0.08], belly: [0.5, 0.1] }
+  pinguin: { back: [0.5, 0.08], belly: [0.5, 0.1] },
+  // the candy town's own (candy-critters.js, 2026-12-19): the marshmallow lamb on its flat top, between its legs below;
+  // the lollipop snail carries a rider on top of its lollipop, and sits on its foot; the sugar bird on its back behind
+  // the head (in front of the raised wing when it flaps), and on its tummy
+  spekschaap: { back: [0.38, 0.08], belly: [0.43, 0.04] },
+  lollyslak: { back: [0.4, 0.06], belly: [0.4, 0.08], frames: { 2: { back: [0.42, 0.06] } } },
+  suikervogel: { back: [0.5, 0.04], belly: [0.5, 0.05], frames: { 1: { back: { at: [0.5, 0.43] } } } }
 };
 BACKS.grijzeEekhoorn = BACKS.eekhoorn;
+BACKS.baaivogel = BACKS.suikervogel;
+BACKS.baaislak = BACKS.lollyslak;
 
 /** on her head, by kind, where the belly band is when it is not the one above (play-table.js crowned): an animal there
  *  lies on her crown with its legs behind her head, but the flamingo's legs are longer than her head, so a foot poked
@@ -74,7 +82,9 @@ export const HEADS = {
  *  by how big and solid each looks in the game, not by its card (the peacock's tail and the flamingo's legs are light) */
 export const WEIGHT = {
   kuiken: 1,
+  suikervogel: 1,
   krab: 1.5,
+  lollyslak: 1.5,
   egel: 2,
   eekhoorn: 2,
   grijzeEekhoorn: 2,
@@ -87,6 +97,7 @@ export const WEIGHT = {
   pauw: 4,
   flamingo: 4.5,
   lam: 4.5,
+  spekschaap: 4.5,
   zeehond: 5,
   varken: 5.5,
   geit: 6,
@@ -96,6 +107,9 @@ export const WEIGHT = {
   alpaca: 8,
   koe: 9
 };
+// (the bay's sugar birds and lollipop snail are the town's, under names of their own)
+WEIGHT.baaivogel = WEIGHT.suikervogel;
+WEIGHT.baaislak = WEIGHT.lollyslak;
 /** f's weight, or null for a kind not in the list (it may go anywhere, as before) */
 export const weightOf = f => WEIGHT[base(f.name)] ?? null;
 

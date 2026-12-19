@@ -27,13 +27,15 @@ export function sugarBirds(S, perches, n = 3, name = 'suikervogel') {
     birds.push(b);
   }
   // (to a free perch, not the one it left, and not one another bird sits on or is flying to)
+  // (not while she holds it, or it sits on her head or another animal: play-table.js sets `perched`; put down on the
+  // ground it flies up from there, back to a free perch on the roofs)
   const fly = b => {
-    if (b.t >= 0) return;
+    if (b.t >= 0 || b.f.perched) return;
     const taken = new Set(birds.map(q => q.at)),
       free = P.map((_, i) => i).filter(i => !taken.has(i));
     if (!free.length) return;
     const next = free.sort((a, c) => Math.abs(a - b.at) - Math.abs(c - b.at))[Math.floor(Math.random() * Math.min(2, free.length))];
-    b.from = [b.f.x, b.f.z, b.f.floatY];
+    b.from = [b.f.x, b.f.z, b.f.floatY ?? b.f.y ?? 0];
     b.at = next;
     b.to = P[next];
     b.t = 0;
@@ -46,6 +48,10 @@ export function sugarBirds(S, perches, n = 3, name = 'suikervogel') {
     step({ dt }) {
       for (const b of birds) {
         const f = b.f;
+        if (f.perched) {
+          b.t = -1;
+          continue;
+        }
         if (b.t >= 0) {
           b.t += dt;
           const k = Math.min(1, b.t / (0.9 + 0.12 * Math.hypot(b.to[0] - b.from[0], b.to[1] - b.from[1]))),
