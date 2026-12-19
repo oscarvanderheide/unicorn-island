@@ -29,13 +29,24 @@ export default async function (t) {
     seen.add(at);
     await t.sleep(1200);
     await t.shot(`tmp-shots/beech-hid-${round}.png`);
-    await t.ev(`__p.tap('struik${700}' .replace('700', 700 + ${at}))`);
+    await t.ev(`__p.tap('struik${700 + at}')`);
     for (let i = 0; i < 40; i++) {
       if (await t.ev("__p.toy('verstoppertje').mode === 'again'")) break;
       await t.sleep(300);
     }
     assert.equal(await t.ev("__p.toy('verstoppertje').mode"), 'again', 'she finds her sister');
     await t.sleep(2500);
+    if (round === 0) {
+      await t.ev("__p.tap('beuk')");
+      await t.sleep(2600);
+      await t.shot('tmp-shots/beech-again.png');
+      for (let i = 0; i < 60 && (await t.ev("__p.toy('verstoppertje').mode")) !== 'seek'; i++) await t.sleep(300);
+      const at2 = await t.ev("__p.toy('verstoppertje').at");
+      seen.add(at2);
+      await t.ev(`__p.tap('struik${700 + at2}')`);
+      for (let i = 0; i < 40 && (await t.ev("__p.toy('verstoppertje').mode")) !== 'again'; i++) await t.sleep(300);
+      await t.sleep(2500);
+    }
   }
   console.log('bushes hidden behind:', [...seen].join(','));
 }

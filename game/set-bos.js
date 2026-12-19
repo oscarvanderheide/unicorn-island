@@ -284,7 +284,9 @@ export default {
       [hwx, hwz] = M([-15.6, -3.2]), // the witch's house, at the back of her garden
       [bx, bz] = M([-9.4, -7.6]), // the boar piglets, rooting at the end of a way of their own
       BELLS = M([-12.2, 6.0]), // a glade of bluebells, on the way up from the jetty
-      FAIRY = M([10.3, 7.7]), // a fairy ring of singing toadstools, on the landing glade's east side
+      // a fairy ring of singing toadstools, on the landing glade's east side, a little back from the way up from the bridge:
+      // a step further forward, and the leaf piles by that way and the ring with its listeners ran into each other
+      FAIRY = M([10.3, 6.9]),
       SQ3 = [ox + 1.9, oz - 0.9], // the third squirrel's round tree, in the fawn's glade
       // the hedgehog's heap of leaves, well inside its lawn (Oscar: "the leaves are in a weird spot, at the edge of the slightly heightened patch of grass")
       HEAP = [nx + 0.6, nz + 0.1],
@@ -882,6 +884,12 @@ export default {
           edgeDist(r.floor, x, z) < 0.4 ||
           !okAt(x, z) ||
           PROPS.some(([px, pz, rr]) => Math.hypot(x - px, z - pz) < rr * 0.6) ||
+          // (none in the fairy ring or where its listeners sit, nor by the leaf piles up from the bridge)
+          Math.hypot((x - FAIRY[0]) / 3.6, (z - FAIRY[1]) / 3.0) < 1 ||
+          [
+            [BR[0] + 1.4, BR[1] - 2.6],
+            [BR[0] - 1.5, BR[1] - 3.0]
+          ].some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.4) ||
           PUFFS.some(q => Math.hypot(q[0] - x, q[1] - z) < 0.9) ||
           // (well clear of the berry bushes, logs and stones, so none stands in front of it)
           S.solids.some(q => Math.hypot(q.x - x, q.z - z) < (q.r || 0.3) + 0.9)
@@ -982,8 +990,9 @@ export default {
     ])
       S.coinAt(cx, cz); // coins lying about: in the harp's glade, the nook, the orchard, the picnic's glade
     const heks = witch(S, hwx - 2.0, hwz + 1.5, house); // the witch and her pot, outside her door, left of it (folk.js)
-    // The red mushroom is both his seat and the top of the ring.
-    const CONCERT_RIM = [HARPIST[0] + 0.3, HARPIST[1] + 2.7, 2.1, 0.9];
+    // The red mushroom is both his seat and the top of the ring. Whoever listens sits all round the ring, just outside its
+    // toadstools: she in front, the animals round the sides, a gap behind him ([x, z, half width, half depth], folk.js rimArc)
+    const CONCERT_RIM = [FAIRY[0], FAIRY[1], 3.0, 2.4];
     const harpO = {
       // (with the toadstools of the ring singing along, once the forest is awake)
       sound: () => {
@@ -1408,7 +1417,7 @@ export default {
         witch: [hwx - 2.3, hwz + 2.85],
         harp: [HARPIST[0] + 0.6, HARPIST[1] + 1.3],
         // (where he plays once the forest is awake, and she sits to listen)
-        concert: [HARPIST[0] + 0.3, HARPIST[1] + 2.4],
+        concert: [FAIRY[0], FAIRY[1] + 1.85],
         clearing: [CR[0] - 0.15, CR[1] + 1.12],
         crossing: [CR[0] - 0.15, CR[1] + 1.12],
         grot: [rx, mouthZ + 0.5],

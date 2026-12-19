@@ -1,5 +1,7 @@
 # The forest asleep, woken area by area (plan, 2026-12-18)
 
+**2026-12-19, later:** no fetch quest any more (Oscar: "cant we have something more joyful than a fucking fetch quest"; "i dont like how there is a cutscene every time we give one string"). The harp starts empty and the harpist sits on the red singing toadstool, the top of the fairy ring; the other four colours make up the ring. Three different toadstools she taps each fly a string onto his harp, no film per string; a tap on him only hints. The opening film (empty harp, sleeping pines) and the finale (he plays, the camera follows the music, the pines stand up, the bluebells open) stay. The sleeping trees are pines drawn like the wood's others, no birches and no hollow trunk. Listeners sit all round the ring, outside its toadstools. What follows below about strings hidden in places is history.
+
 **2026-12-19:** Oscar: the wood must be laid anew as separate areas, the bridge must not show an overview, and the strings sit oddly. `bos-rooms-plan.md` replaces what here hangs on the trunks as they stood (the edge, the string spots, the shots' numbers); the film, the song, the bells and the waking stay.
 
 A plan for Oscar to decide on, now built (below, "Built"). The sketch is `bos-harp-layout.jpg`: the whole forest from

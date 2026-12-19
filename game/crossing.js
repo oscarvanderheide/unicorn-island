@@ -592,21 +592,26 @@ export function crossing(S, c, spots, ways) {
         me.mode = null;
         return;
       } // (she was taken away: home, or another moment)
-      // her unicorn steps aside to wait beside the trunk, a step to her right, from the tap on the beech until the counting
-      // is over: following her there, it ran into her, and while she counts it stood in front of her
+      // her unicorn steps aside to wait beside the trunk, a step to her left, from the tap on the beech until the counting
+      // is over: following her there, it ran into her, and while she counts it stood in front of her (not to her right:
+      // there her sister waits between rounds)
       me.going = Math.max(0, (me.going || 0) - dt);
       const u = S.uni && !S.uni.away && !S.riding?.() ? S.uni : null;
       if (u && (me.going > 0 || me.mode === 'count')) {
         u.busy = true;
+        if (me.uni !== u) me.via = u.x > SPOT[0] - 0.4 && u.z < SPOT[1] + 1.3;
         me.uni = u;
-        const dx = SPOT[0] + 0.95 - u.x,
-          dz = SPOT[1] + 0.35 - u.z,
+        // (from the trunk's right it goes round in front, past her and her sister, not through them)
+        const [wx, wz] = me.via ? [SPOT[0] + 0.1, SPOT[1] + 1.5] : [SPOT[0] - 0.95, SPOT[1] + 0.35];
+        if (me.via && Math.hypot(wx - u.x, wz - u.z) < 0.15) me.via = false;
+        const dx = wx - u.x,
+          dz = wz - u.z,
           d = Math.hypot(dx, dz),
           k = Math.min(1, (dt * 2.6) / Math.max(0.01, d));
         u.x += dx * k;
         u.z += dz * k;
         u.walking = d > 0.05;
-        u.face = d > 0.05 ? (dx > 0 ? 1 : -1) : -1;
+        u.face = d > 0.05 ? (dx > 0 ? 1 : -1) : 1;
       } else if (me.uni) {
         me.uni.busy = false;
         me.uni.walking = false;

@@ -86,14 +86,17 @@ export default async function (t) {
   }
   assert.deepEqual((await st()).melody, [1,4,2]);
   assert(await wait("__p.toy('boswakker').film === 'finale'", 4));
-  await t.sleep(5200);
-  await t.shot('tmp-shots/boswake-waking.png');
+  // the finale, as it goes: he plays, the music flies to the pines, they stand up, the bluebells open
+  for (const [k, secs] of [[0, 2000], [1, 3200], [2, 3000], [3, 3000], [4, 3000]]) {
+    await t.sleep(secs);
+    await t.shot(`tmp-shots/boswake-waking-${k}.png`);
+  }
   await wait(`__p.toy('boswakker').asleep === false && !document.body.classList.contains('cinema')`, 25);
   s = await st();
   ok(!s.asleep && !s.waking, 'the forest is awake');
   ok(s.trees.every(q => q[2] === 'awake') && !s.wall, 'the pines stand, the way is open ' + JSON.stringify(s.trees));
   const pl2 = await t.ev(`__p.places('bos')`);
-  ok(Math.hypot(s.harpist[0] - pl2.concert[0], s.harpist[1] - pl2.concert[1] + 2.4) < 0.6, 'the harpist sits by the fairy ring ' + JSON.stringify(s.harpist));
+  ok(Math.abs(s.harpist[0] - pl2.concert[0]) < 0.6 && pl2.concert[1] - s.harpist[1] > 2.4 && pl2.concert[1] - s.harpist[1] < 3.6, 'the harpist sits by the fairy ring ' + JSON.stringify(s.harpist));
   await t.shot('tmp-shots/boswake-y-open.png');
   // out where they stood, to the beech
   await t.ev(`__p.walkTo(${beech[0]}, ${beech[1]})`);
