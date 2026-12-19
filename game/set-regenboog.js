@@ -476,7 +476,7 @@ export default {
       [-22.4, 16.6, true],
       [2.6, 16.4],
       [3.8, 9.4],
-      [6.6, 8.6],
+      [6.6, 8.35], // Keep the overlapping crowns on separate planes at the east bend.
       [8.4, 8.6],
       // (behind the cake and between the garden and the quarters)
       [-12.8, -9.2],
