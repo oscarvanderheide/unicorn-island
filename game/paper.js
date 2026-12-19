@@ -2460,6 +2460,16 @@ const sfx = {
   swish(v = 2) {
     noise(0.22, Math.min(0.07, 0.02 * v), 1800);
   },
+  // (walkfx.js: a soap bubble popping, a marshmallow tile pressed down, a puffball's cloud)
+  pop() {
+    tone(1100 + Math.random() * 300, 0.05, 'sine', 0.06, 1.9);
+  },
+  squeak() {
+    tone(620 + Math.random() * 120, 0.16, 'sine', 0.05, 1.5, 6);
+  },
+  puff() {
+    noise(0.3, 0.05, 500);
+  },
   whoosh() {
     noise(0.5, 0.08, 700);
     tone(300, 0.45, 'sine', 0.04, 2.2);

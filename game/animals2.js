@@ -1918,11 +1918,12 @@ function drawGomvis(g, f) {
     ink(g, DARK, E(43, -4, 4, 4.4));
     ink(g, '#FFFFFF', E(44.5, -5.5, 1.4, 1.4));
     if (f === 2) piece(g, lo, E(56, 6, 5, 4.5));
-    else line(g, '#8A3D4C', 2, [
-      [50, 8],
-      [54, 9],
-      [57, 7]
-    ]);
+    else
+      line(g, '#8A3D4C', 2, [
+        [50, 8],
+        [54, 9],
+        [57, 7]
+      ]);
     ink(g, hi, E(-4, -14 - bend, 8, 3));
   });
 }
@@ -2097,7 +2098,14 @@ export const ANIMALS2 = {
   flamingo: { w: 160, h: 250, draw: drawFlamingo, frames: 3, size: 1.15, does: ['one leg', 'head down', 'wings out'] },
   pauw: { w: 264, h: 220, draw: drawPauw, frames: 3, size: 1.2, does: ['closed', 'half open', 'fan'] },
   draakje: { w: 240, h: 180, draw: drawDraakje, frames: 4, size: 0.9, does: ['sit', 'smoke ring', 'flame', 'asleep'] },
-  zwaan: { w: 196, h: 172, draw: drawZwaan, frames: 3, size: 0.8, does: ['float', 'bow (two make a heart)', 'wings up'] },
+  zwaan: {
+    w: 196,
+    h: 172,
+    draw: drawZwaan,
+    frames: 3,
+    size: 0.8,
+    does: ['float', 'bow (two make a heart)', 'wings up']
+  },
   molenpaard: {
     w: 214,
     h: 182,
@@ -2107,8 +2115,218 @@ export const ANIMALS2 = {
     does: ['cream', 'pink', 'mint', 'lilac', 'butter']
   },
   vlieger: { w: 140, h: 240, draw: drawVlieger, frames: 3, size: 0.9, does: ['straight', 'left', 'right'] },
-  suikervogel: { w: 156, h: 134, draw: drawSuikervogel, frames: 4, size: 0.5, does: ['sits', 'wings up', 'wings down', 'peeps'] },
+  suikervogel: {
+    w: 156,
+    h: 134,
+    draw: drawSuikervogel,
+    frames: 4,
+    size: 0.5,
+    does: ['sits', 'wings up', 'wings down', 'peeps']
+  },
   lollyslak: { w: 212, h: 144, draw: drawLollyslak, frames: 4, size: 0.5, does: ['out', 'crawls', 'hidden', 'peeks'] },
   gomvis: { w: 180, h: 124, draw: drawGomvis, frames: 3, size: 0.4, does: ['swims', 'flips', 'leaps'] },
-  spekschaap: { w: 196, h: 164, draw: drawSpekschaap, frames: 4, size: 0.7, does: ['stands', 'walk', 'walk', 'bounces'] }
+  spekschaap: {
+    w: 196,
+    h: 164,
+    draw: drawSpekschaap,
+    frames: 4,
+    size: 0.7,
+    does: ['stands', 'walk', 'walk', 'bounces']
+  },
+  duif: { w: 164, h: 140, draw: drawDuif, frames: 4, size: 0.42, does: ['stand', 'pecks', 'wings up', 'wings down'] },
+  strandloper: { w: 150, h: 132, draw: drawStrandloper, frames: 4, size: 0.34, does: ['stand', 'run', 'run', 'pecks'] }
 };
+
+/* ---------------- walk-through flocks (walkfx.js) ---------------- */
+
+// the pigeon of the village square: a round grey-lilac body, a darker wing with two bars, a shiny mint-and-lilac neck,
+// pink feet. 0 stands, 1 pecks (head down to the cobbles), 2 and 3 fly (wings up, wings down, feet tucked)
+function drawDuif(g, f) {
+  const b = '#AEB2C8',
+    b2 = '#9095B0',
+    head = '#BCC0D4',
+    feet = '#EE98B0',
+    fly = f >= 2,
+    peck = f === 1;
+  if (!fly) {
+    piece(g, feet, C(70, 106, 68, 124, 2.6));
+    piece(g, feet, E(66, 126, 7, 2.6), 0.5);
+    piece(g, feet, C(86, 106, 88, 124, 2.6));
+    piece(g, feet, E(91, 126, 7, 2.6), 0.5);
+  }
+  // the far wing, up or down, behind the body
+  if (f === 2)
+    piece(
+      g,
+      b2,
+      S([
+        [56, 80],
+        [50, 24],
+        [78, 34],
+        [94, 78]
+      ])
+    );
+  if (f === 3)
+    piece(
+      g,
+      b2,
+      S([
+        [58, 86],
+        [60, 130],
+        [86, 116],
+        [94, 86]
+      ])
+    );
+  // the tail: a fan of dark feathers with a pale tip
+  piece(
+    g,
+    b2,
+    P([
+      [48, 82],
+      [12, 72],
+      [14, 96],
+      [50, 98]
+    ])
+  );
+  ink(
+    g,
+    '#E2D6C1',
+    P([
+      [16, 74],
+      [22, 75],
+      [23, 95],
+      [16, 94]
+    ])
+  );
+  piece(g, b, E(76, 88, 38, 25, -0.12));
+  piece(g, '#C6C9DA', E(88, 99, 22, 12, -0.1), 0.5);
+  // the head: up, or down at the ground pecking
+  const [hx, hy] = peck ? [124, 100] : [116, 50];
+  piece(g, b, peck ? C(98, 80, hx - 6, hy - 8, 16, 12) : C(100, 78, hx - 4, hy + 10, 17, 13));
+  ink(g, '#9ED9CF', peck ? E(108, 86, 9, 7, 0.6) : E(106, 70, 8, 10, -0.3));
+  ink(g, '#BBA6EA', peck ? E(114, 92, 6, 5, 0.6) : E(110, 62, 6, 7, -0.3));
+  piece(g, head, E(hx, hy, 17, 15));
+  piece(
+    g,
+    '#4B3D3D',
+    P([
+      [hx + 14, hy - 2],
+      [hx + 28, hy + 3],
+      [hx + 14, hy + 6]
+    ]),
+    0.5
+  );
+  ink(g, '#F4ECDC', E(hx + 14, hy - 1, 3.4, 2.4));
+  eye(g, hx + 4, hy - 3, 4.2);
+  ink(g, 'rgba(240,120,150,.35)', E(hx, hy + 7, 5.5, 3.8));
+  // the near wing: folded with two dark bars, or spread
+  if (fly)
+    piece(
+      g,
+      b,
+      f === 2
+        ? S([
+            [62, 82],
+            [64, 16],
+            [100, 36],
+            [100, 82]
+          ])
+        : S([
+            [62, 84],
+            [66, 132],
+            [102, 114],
+            [100, 84]
+          ]),
+      0.8
+    );
+  else {
+    piece(
+      g,
+      b2,
+      S([
+        [48, 80],
+        [84, 72],
+        [96, 86],
+        [64, 102],
+        [44, 94]
+      ]),
+      0.7
+    );
+    line(g, '#6E7390', 3, [
+      [60, 84],
+      [76, 80]
+    ]);
+    line(g, '#6E7390', 3, [
+      [58, 92],
+      [78, 88]
+    ]);
+  }
+}
+
+// the sandpiper: a little sandy bird on thin dark legs, white below, a long thin dark beak. It runs on the sand in a blur
+// of legs. 0 stands, 1-2 run (legs wide, legs crossed), 3 pecks (beak in the sand)
+function drawStrandloper(g, f) {
+  const b = '#C9A777',
+    b2 = '#A8875C',
+    leg = '#4B3D3D',
+    peck = f === 3;
+  if (f === 1) {
+    piece(g, leg, C(68, 92, 50, 118, 2));
+    piece(g, leg, C(80, 92, 98, 118, 2));
+  } else if (f === 2) {
+    piece(g, leg, C(70, 92, 82, 119, 2));
+    piece(g, leg, C(78, 92, 64, 119, 2));
+  } else {
+    piece(g, leg, C(68, 92, 66, 119, 2));
+    piece(g, leg, C(80, 92, 82, 119, 2));
+  }
+  piece(g, leg, E(f === 1 ? 48 : 64, 120, 6, 2), 0.4);
+  piece(g, leg, E(f === 1 ? 102 : 84, 120, 6, 2), 0.4);
+  piece(
+    g,
+    b2,
+    P([
+      [46, 70],
+      [16, 62],
+      [22, 80],
+      [48, 84]
+    ])
+  );
+  piece(g, '#F4ECDC', E(76, 80, 32, 17, -0.1));
+  piece(
+    g,
+    b,
+    S([
+      [40, 72],
+      [70, 58],
+      [104, 64],
+      [100, 76],
+      [70, 80],
+      [42, 82]
+    ])
+  );
+  const [hx, hy] = peck ? [112, 86] : [104, 52];
+  piece(g, '#F4ECDC', peck ? C(96, 72, hx - 4, hy - 6, 12, 10) : C(98, 70, hx - 2, hy + 8, 12, 10));
+  piece(g, b, E(hx, hy, 15, 13));
+  piece(g, '#F4ECDC', E(hx + 4, hy + 6, 10, 6), 0.3);
+  piece(
+    g,
+    leg,
+    peck ? C(hx + 10, hy + 4, hx + 24, hy + 30, 2.4, 1.4) : C(hx + 12, hy + 2, hx + 38, hy + 6, 2.4, 1.4),
+    0.5
+  );
+  eye(g, hx + 5, hy - 3, 3.8);
+  ink(g, 'rgba(240,120,150,.35)', E(hx + 1, hy + 6, 4.5, 3.2));
+  piece(
+    g,
+    b2,
+    S([
+      [44, 70],
+      [78, 62],
+      [94, 70],
+      [64, 84],
+      [42, 80]
+    ]),
+    0.6
+  );
+}

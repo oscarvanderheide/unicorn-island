@@ -39,6 +39,7 @@ import { STORY } from './story.js';
 import { hut } from './fortune.js';
 import { cardField } from './cardfield.js';
 import { pen } from './pen.js';
+import { flock, bubbles } from './walkfx.js';
 import { keeps } from './gifts.js';
 import { PROPS } from './people.js';
 import { BLOOMS, POT } from './bloomcards.js';
@@ -447,8 +448,8 @@ export default {
 
     /* ---------------- her house, on the terrace ---------------- */
     const HOUSE = cottage(S, 0.3 * K, H_HIGH, -5.5 * K, 'voordeur'); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
-    const parcel = S.figure('kerstpak-cadeau', { ...CARDS5.cadeau, size: .95 });
-    const target = S.at([HOUSE.x + 1.15, HOUSE.z + HOUSE.d/2 + 1.9]);
+    const parcel = S.figure('kerstpak-cadeau', { ...CARDS5.cadeau, size: 0.95 });
+    const target = S.at([HOUSE.x + 1.15, HOUSE.z + HOUSE.d / 2 + 1.9]);
     parcel.g.visible = false;
     let fall = null;
     S.shared.santaDelivery = {
@@ -461,19 +462,24 @@ export default {
     };
     parcel.onTap = () => {
       if (!parcel.g.visible || fall || S.playing()) return;
-      S.walkThen(parcel.x, parcel.z, () => {
-        if (S.gear.santaQuest !== 'delivered') return;
-        S.gear.santaQuest = 'opened';
-        parcel.g.visible = false;
-        S.closet.buy('kerstpak');
-        S.sfx.chime();
-        S.save();
-      }, 1.4);
+      S.walkThen(
+        parcel.x,
+        parcel.z,
+        () => {
+          if (S.gear.santaQuest !== 'delivered') return;
+          S.gear.santaQuest = 'opened';
+          parcel.g.visible = false;
+          S.closet.buy('kerstpak');
+          S.sfx.chime();
+          S.save();
+        },
+        1.4
+      );
     };
     function delivery(dt) {
       if (!fall && S.gear.santaQuest !== 'delivered') return;
-      const [x,z] = target;
-      const floor = S.heightAt(x,z) ?? H_HIGH;
+      const [x, z] = target;
+      const floor = S.heightAt(x, z) ?? H_HIGH;
       parcel.g.visible = true;
       if (!fall) {
         parcel.x = x;
@@ -483,14 +489,14 @@ export default {
       }
       fall.t += dt;
       const u = Math.min(1, fall.t / 1.05);
-      parcel.x = fall.x + (x - fall.x)*u;
-      parcel.z = fall.z + (z - fall.z)*u;
-      parcel.floatY = parcel.y = fall.y + (floor - fall.y)*u*u;
+      parcel.x = fall.x + (x - fall.x) * u;
+      parcel.z = fall.z + (z - fall.z) * u;
+      parcel.floatY = parcel.y = fall.y + (floor - fall.y) * u * u;
       if (u === 1) {
         fall = null;
         S.gear.santaQuest = 'delivered';
         S.sfx.chime();
-        S.confetti(x, floor+.4, z, ['#ffcc42','#ff4058','#fff'], 14, S.starGeo, 2);
+        S.confetti(x, floor + 0.4, z, ['#ffcc42', '#ff4058', '#fff'], 14, S.starGeo, 2);
         S.save();
       }
     }
@@ -551,6 +557,29 @@ export default {
       [SHOP[0] + 1.9, SHOP[1] + 1.75], // by the shop's way
       [pcx - 3.4, pcz - 3.2] // where the stones to the cat's door begin (behind the lane: in front, it stood before her)
     ].map(([x, z], n) => lantern(S, x, inPoly(HIGH, x, z) ? H_HIGH : H_GRASS, z, n));
+
+    // pigeons on the square, pecking between the cobbles on its open south and east side (Oscar, 2026-12-19: "de duif op het
+    // plein, ja, absoluut doen. In het echt vinden de kinderen dit ook leuk"): walk at them and they clatter up and come
+    // down a few steps on, so she can chase them round the fountain (walkfx.js)
+    const pigeons = flock(
+      S,
+      'duif',
+      [
+        [SQ[0] + 1.6, SQ[1] + 1.0],
+        [SQ[0] + 2.4, SQ[1] + 0.2],
+        [SQ[0] + 0.8, SQ[1] + 1.8],
+        [SQ[0] - 0.5, SQ[1] + 2.0],
+        [SQ[0] + 2.7, SQ[1] + 1.4]
+      ],
+      (x, z) =>
+        ((x - SQ[0]) / 4.6) ** 2 + ((z - SQ[1]) / 3.4) ** 2 < 1 &&
+        Math.hypot(x - SQ[0], z - SQ[1]) > 1.15 &&
+        z > SQ[1] - 2.2,
+      { fly: true, shy: 1.3 }
+    );
+    // and now and then the fountain lets go of a few soap bubbles, which drift over the square at her height and pop when
+    // she walks into them (Oscar: "de zeepbellen bij de fontein vind ik ook een leuk idee")
+    const fountainBubbles = bubbles(S, SQ[0], 1.15, SQ[1]);
 
     /* ---------------- the playground: the swing and the slide (toys.js), and a ball ---------------- */
     // side by side, west to east: the seesaw, the swing (a little further back), the slide. One behind another, each was
@@ -877,6 +906,8 @@ export default {
         theFarm.step(e);
         crow.step(e);
         theFountain.step(e);
+        pigeons.step(e);
+        fountainBubbles.step(e);
         for (const b of beds) b.step(e);
         bedFlowers.step(e);
         bunch.step(e);
@@ -894,6 +925,8 @@ export default {
         theShop.step(e);
       },
       toys: {
+        duiven: pigeons,
+        bellen: fountainBubbles,
         vijver: secret,
         winkel: theShop,
         kathuis: theHut,

@@ -19,6 +19,7 @@
 // The spots were picked from each island's map by a script (flat lawn a step round, away from trees, walls, doors,
 // figures, puddles, the birdwatcher and the places toys stand her, and nothing tall between it and the camera) and looked
 // at in shots.
+import { movers } from './walkfx.js';
 import { E, S as SM, U, P, piece, ink, line, eye } from './cut.js';
 import { come, run, home, mine, seen } from './sister.js';
 
@@ -196,7 +197,20 @@ const COVER = {
       h: 200,
       size: 1.06,
       top: 0.32,
-      draw(g) {
+      // (0 hangs still; 1 and 2 blow out on the line as she runs past: walkfx.js, Oscar 2026-12-19 "wasgoed aan de lijn ook")
+      frames: 3,
+      flutter: true,
+      draw(g, fr = 0) {
+        // each thing turns about where it is pegged, a little more the lighter it is
+        const blow = (cx, cy, k, fn) => {
+          const a = fr === 1 ? 0.2 * k : fr === 2 ? -0.09 * k : 0;
+          g.save();
+          g.translate(cx, cy);
+          g.rotate(a);
+          g.translate(-cx, -cy);
+          fn();
+          g.restore();
+        };
         for (const x of [22, 228]) {
           piece(
             g,
@@ -225,100 +239,108 @@ const COVER = {
           [125, 40],
           [228, 32]
         ]);
-        // a pink T-shirt with a mint stripe
-        piece(
-          g,
-          '#F4A6C4',
-          P([
-            [48, 36],
-            [58, 36],
-            [64, 42],
-            [70, 36],
-            [80, 36],
-            [96, 50],
-            [89, 60],
-            [82, 55],
-            [82, 90],
-            [56, 90],
-            [56, 55],
-            [49, 60],
-            [42, 50]
-          ])
-        );
-        ink(
-          g,
-          '#9ED9CF',
-          P([
-            [40, 66],
-            [98, 66],
-            [98, 73],
-            [40, 73]
-          ])
-        );
-        // blue trousers, hung by the waist
-        piece(
-          g,
-          '#7FB3CC',
-          P([
-            [104, 39],
-            [140, 39],
-            [143, 112],
-            [127, 112],
-            [122, 62],
-            [117, 112],
-            [101, 112]
-          ])
-        );
-        ink(
-          g,
-          '#6A9CB6',
-          P([
-            [100, 39],
-            [144, 39],
-            [144, 46],
-            [100, 46]
-          ])
-        );
-        // a lilac dress with white dots
-        piece(
-          g,
-          '#BBA6EA',
-          P([
-            [162, 38],
-            [168, 38],
-            [174, 44],
-            [180, 38],
-            [186, 38],
-            [190, 52],
-            [186, 56],
-            [202, 100],
-            [148, 100],
-            [164, 56],
-            [160, 52]
-          ])
-        );
-        for (const [x, y] of [
-          [166, 70],
-          [182, 66],
-          [174, 84],
-          [160, 90],
-          [190, 88]
-        ])
-          ink(g, '#FCF8F1', E(x, y, 3.5, 3.5));
-        // a pair of yellow socks
-        for (const x of [204, 215])
+        blow(69, 38, 1, () => {
+          // a pink T-shirt with a mint stripe
           piece(
             g,
-            '#E6B748',
+            '#F4A6C4',
             P([
-              [x, 35],
-              [x + 8, 35],
-              [x + 8, 56],
-              [x + 13, 62],
-              [x + 11, 68],
-              [x, 66]
+              [48, 36],
+              [58, 36],
+              [64, 42],
+              [70, 36],
+              [80, 36],
+              [96, 50],
+              [89, 60],
+              [82, 55],
+              [82, 90],
+              [56, 90],
+              [56, 55],
+              [49, 60],
+              [42, 50]
             ])
           );
+          ink(
+            g,
+            '#9ED9CF',
+            P([
+              [40, 66],
+              [98, 66],
+              [98, 73],
+              [40, 73]
+            ])
+          );
+        });
+        blow(122, 40, 0.7, () => {
+          // blue trousers, hung by the waist
+          piece(
+            g,
+            '#7FB3CC',
+            P([
+              [104, 39],
+              [140, 39],
+              [143, 112],
+              [127, 112],
+              [122, 62],
+              [117, 112],
+              [101, 112]
+            ])
+          );
+          ink(
+            g,
+            '#6A9CB6',
+            P([
+              [100, 39],
+              [144, 39],
+              [144, 46],
+              [100, 46]
+            ])
+          );
+        });
+        blow(175, 40, 1.1, () => {
+          // a lilac dress with white dots
+          piece(
+            g,
+            '#BBA6EA',
+            P([
+              [162, 38],
+              [168, 38],
+              [174, 44],
+              [180, 38],
+              [186, 38],
+              [190, 52],
+              [186, 56],
+              [202, 100],
+              [148, 100],
+              [164, 56],
+              [160, 52]
+            ])
+          );
+          for (const [x, y] of [
+            [166, 70],
+            [182, 66],
+            [174, 84],
+            [160, 90],
+            [190, 88]
+          ])
+            ink(g, '#FCF8F1', E(x, y, 3.5, 3.5));
+        });
+        blow(212, 36, 1.4, () => {
+          // a pair of yellow socks
+          for (const x of [204, 215])
+            piece(
+              g,
+              '#E6B748',
+              P([
+                [x, 35],
+                [x + 8, 35],
+                [x + 8, 56],
+                [x + 13, 62],
+                [x + 11, 68],
+                [x, 66]
+              ])
+            );
+        });
         // pegs
         for (const x of [52, 76, 108, 136, 165, 183, 208, 219])
           piece(
@@ -809,14 +831,25 @@ export function seeker(S, kind, spots) {
     [ox, oz] = S.at([0, 0]);
   const covers = spots.map(([x, z], i) => {
     const D = DS[i % DS.length],
-      f = S.figure('verstop-' + kind + i, { ...D, frames: 1, thing: true, draw: g => D.draw(g) });
+      f = S.figure('verstop-' + kind + i, { ...D, frames: D.frames || 1, thing: true, draw: (g, fr) => D.draw(g, fr) });
     f.hideTop = D.top;
     f.x = x;
     f.z = z;
     f.face = i % 2 ? -1 : 1;
     f.wob = 0;
+    // (the washing line's clothes blow out as someone runs past under them: a few flaps, then they hang still)
+    let flap = 0;
     f.act = () => {
       f.tilt = Math.sin(f.wob * 22) * 0.05 * f.wob;
+      if (!D.flutter) return;
+      if (
+        flap <= 0 &&
+        movers(S).some(q => q.walking && Math.abs(q.x - f.x) < f.W * 0.55 && Math.abs(q.z - f.z) < 0.9)
+      ) {
+        flap = 12;
+        sfx.swish(2);
+      }
+      f.setFrame(flap > 0 ? (Math.floor(flap-- / 2) % 2 ? 1 : 2) : 0);
     };
     f.onTap = () => tapCover(i);
     S.solid({ x: x - ox, z: z - oz, r: f.W * 0.36 });
