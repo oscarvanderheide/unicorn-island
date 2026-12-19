@@ -754,7 +754,6 @@ export default {
     };
     // the gumball machine in the market row (gumball.js)
     const GUM = MARKET[1];
-    const stepCandy = candySteps(S);
     const gumMachine = gumballs(S, GUM[0], H_GRASS, GUM[1]);
     // the lemonade stand (a tap: she gets a glass and drinks it up)
     const STAND = MARKET[2];
@@ -960,7 +959,7 @@ export default {
     live.flamingo.pair(live.flamingo2);
     live.flamingo2.pair(live.flamingo);
     live.flamingo2.f.face = -1;
-    for (const q of [live.flamingo, live.flamingo2]) q.f.floatY = q.f.y = H_GRASS + 0.09;
+    const stepCandy = candySteps(S, [live.flamingo.f, live.flamingo2.f]);
     {
       const p = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.035, 0.04, 1.25, 6)), P('post'));
       p.position.set(PERCH[0], 0.625, PERCH[1]);

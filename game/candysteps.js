@@ -7,7 +7,7 @@ const jellies = [
   [16.4, 11.3, 1.65, 1.3, '#a279ed', '#7750c3', '#ddbcff']
 ];
 
-export function candySteps(S) {
+export function candySteps(S, flamingos) {
   const [ox, oz] = S.at([0, 0]);
   function patch(name, x, y, z) {
     const group = new THREE.Group();
@@ -47,6 +47,34 @@ export function candySteps(S) {
     top.material = top.material.clone();
     top.material.vertexColors = true;
     top.material.roughness = 0.33;
+    // The birds stay in place. Find the triangle under each once, then follow its
+    // three moving corners. Their tap-triggered hops are added on top by the game.
+    const birds = [];
+    for (const f of flamingos) {
+      const x = f.x - ox - cx,
+        z = f.z - oz - cz;
+      if (Math.abs(x) > rx || Math.abs(z) > rz) continue;
+      const foot = new THREE.Vector3(x, 0, z),
+        triangle = new THREE.Triangle();
+      const indices = surface.index.array;
+      for (let i = 0; i < indices.length; i += 3) {
+        const a = indices[i],
+          b = indices[i + 1],
+          c = indices[i + 2];
+        triangle.a.fromBufferAttribute(pos, a);
+        triangle.b.fromBufferAttribute(pos, b);
+        triangle.c.fromBufferAttribute(pos, c);
+        triangle.a.y = triangle.b.y = triangle.c.y = 0;
+        if (!triangle.containsPoint(foot)) continue;
+        const w = triangle.getBarycoord(foot, new THREE.Vector3());
+        const follow = () => {
+          f.floatY = f.y = jelly.position.y + w.x * pos.getY(a) + w.y * pos.getY(b) + w.z * pos.getY(c);
+        };
+        follow();
+        birds.push(follow);
+        break;
+      }
+    }
     // The figures are upright paper cards. Keep a flat patch under each set of feet
     // so a wave never cuts across the unicorn's legs, even when she stops mid-stride.
     const footprints = new Map();
@@ -87,6 +115,7 @@ export function candySteps(S) {
         const light = 1 + 0.65 * Math.tanh(3 * dy);
         surface.attributes.color.setXYZ(i, colors[i * 3] * light, colors[i * 3 + 1] * light, colors[i * 3 + 2] * light);
       }
+      for (const follow of birds) follow();
       surface.attributes.color.needsUpdate = true;
       pos.needsUpdate = true;
       surface.computeVertexNormals();
