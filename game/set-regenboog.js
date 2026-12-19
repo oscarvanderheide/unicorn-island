@@ -145,8 +145,9 @@ const SQ = [-6, 22.5],
   HEAP = [16.3, 2.3],
   // and at its east end the chocolate fountain
   CHOCO = [23.3, -0.9],
-  // the liquorice seesaw's middle, in the floss woods
-  WIP = [-3.6, 5.2],
+  // the liquorice seesaw's middle, in the sweets quarter's open west side, between the market and the palette (Oscar,
+  // 2026-12-19: "put the seasaw in the east area"; it stood in the floss woods)
+  WIP = [12.6, 3.6],
   CAKE = [-2, -8.6];
 // (a step in from the shore, so her mat in front of them lies on the island: Oscar 2026-12-18 "the matt near the drums is partly
 // off the island")
@@ -414,8 +415,6 @@ export default {
         [-6, 18.6],
         [-5.6, 14],
         [-4.7, 8.5],
-        // (a little west round the seesaw)
-        [-5.9, 5.6],
         [GSTAIR_X, GFOOT[1] + 0.2]
       ];
     lane(WEST, 1.15, 0);
@@ -738,7 +737,7 @@ export default {
         'alpaca2'
       ),
       kinderen: children(S, GAMES[0], GAMES[1] + 1.4, 1.35, H1),
-      // the liquorice seesaw in the floss woods, east of the way near its end, the stair up to the garden ahead (Oscar, 2026-12-19, picked from
+      // the liquorice seesaw in the sweets quarter (Oscar, 2026-12-19, picked from
       // Claude's list instead of a second mushroom ring: "Liquorice seesaw"): she on the west end, her baby on the east one
       // the chocolate fountain at the market row's east end (chocfountain.js; Oscar, 2026-12-19, picked from Claude's list
       // instead of a candyfloss machine)
