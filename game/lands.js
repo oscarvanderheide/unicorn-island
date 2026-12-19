@@ -1,6 +1,7 @@
 // The world: where each set stands, and which sets exist together. A set file thinks in its own measure (its own middle at
 // 0, 0); the stage puts it at ORIGIN and moves everything it registers there (paper.js buildSet).
 import { blob, rng } from './kit.js';
+import { cutOut, inlet, soften } from './polyclip.js';
 
 /** how spread out a set is: every place on it is this much further from the set's middle than on the pixel game's map at 0.6
  *  of a step per tile, while the things themselves keep their size. Oscar, 2026-11-26: at 1 everything felt cramped */
@@ -111,7 +112,36 @@ export function dorpLand() {
     ].map(([cx, cz, rx, rz, seed]) => blob(cx, cz, rx, rz, seed, 56, 0.04))
   });
 }
+/** the forest's two bays, in its own measure (after the spread): coves [middle x, z, half width, half depth, seed] reaching
+ *  up into the land from the south shore, one each side of where the village's bridge lands, so the landing glade stands
+ *  on a point of land between them and the oak's lobe is a place of its own (Oscar, 2026-12-19, choosing the plan's
+ *  option B: "With two bays") */
+export const BOS_BAYS = [
+  // [the line from out at sea up into the land, its half width at each point, seed]
+  [[[-1.4, 19.0], [-2.5, 14.6], [-3.3, 11.0], [-3.5, 8.8]], [11.0, 6.0, 2.9, 1.7], 211],
+  [[[21.2, 15.6], [19.7, 11.0], [18.7, 7.8], [18.4, 6.0]], [8.0, 4.4, 2.3, 1.35], 212]
+];
 export function bosLand() {
+  const L = bosLand0();
+  for (const k of ['SAND', 'GRASS', 'SAND_E', 'GRASS_E']) {
+    // (the floor's inner outline keeps a little further from the water than the shore's edge)
+    const m = k.startsWith('GRASS') ? 0.7 : 0;
+    for (const [axis, widths, seed] of BOS_BAYS)
+      L[k] =
+        cutOut(
+          L[k],
+          inlet(
+            axis,
+            widths.map(w => w + m),
+            seed
+          )
+        ) || L[k];
+    // (the headlands either side of a cove rounded, as the sea wears them)
+    L[k] = soften(L[k]);
+  }
+  return L;
+}
+function bosLand0() {
   return wide({
     SAND: blob(0, 0, 15.2, 8.2, 201, 88, 0.04),
     GRASS: blob(0, -0.1, 14.4, 7.5, 202, 88, 0.04), // (bigger than the pixel game's forest: Oscar asked for more forest)

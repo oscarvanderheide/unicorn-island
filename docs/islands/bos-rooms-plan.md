@@ -1,7 +1,29 @@
 # The forest as rooms in a thick wood (plan, 2026-12-19)
 
-A plan for Oscar to decide on. Not built. It replaces the parts of `bos-harp-plan.md` that hung everything on the trunks
-as they stood; the harpist's film, the song, the bells, the waking and "only the glade is closed" stay as decided there.
+**Built 2026-12-19** with option B (two bays) and one change Oscar asked for when he chose it: "With two bays. also dont
+do like the "cross" of two sticks to block the area. instead we could have i dunno slightly different styled trees that
+evaporate when the harpist has done his thing." What was built, and where it went its own way from the plan below:
+
+- **The bays** are coves, not channels: each an inlet along a slightly bent line, wide where it meets the sea and narrow at
+  its rounded head, the coast softened round both so the headlands are rounded (`lands.js` `BOS_BAYS`, `polyclip.js`
+  `inlet`, `soften`). The first try, straight-sided Us, looked dug (Oscar: "the bays in that layout look very unnatural").
+- **The way out is shut by three sleepy trees** (`boswake.js` `SLEEPERS`): round, dusky blue where the pines are green and
+  sharp, their crowns drooping, their eyes shut, breathing slowly, a shut bellflower hanging from each. A tap while asleep:
+  a muffled tok and the tree shivers. At the waking the bells open; each tree she taps rings (bim, bam, bom), rises and
+  fades into sparkles of its own blue (my idea: she does the last step herself). The crossed boughs, the sleeping hedge
+  round the glade and its wall of solids are gone: the thick wood is the edge now.
+- **Floors only in rooms and on ways** (`set-bos.js` `ROOMS`, `WAYS`): she cannot walk into the wood, so the wood needs no
+  solid per tree (481 trees, 445 of them one draw). The wood is laid from each room's camera: no tree south of a room may
+  be taller than the line from its camera to her head allows (`tallest`); the low growth there is ferns.
+- **The harpist** sits at (6.0, 5.2), at the glade's back beside the sleepy trees; the fairy ring at (11.6, 6.8), well
+  away from him. The fifth hiding place is a **hollow log** at (12.2, 10.2) (a tap rolls it over); the first game hides
+  the strings in the west leaf pile, the glade's west corner and the log.
+- **Cameras**: one per room (`shots` in `set-bos.js`); `elfenkring` and `oudeharp` went into the glade's and the oak's.
+  The bridge (`brug-noord`): span 9.5, rise 0.22.
+- **Tests** moved with it: `t-paper-boswake.mjs` (the first game, the trees, the walk out to the beech) and
+  `t-paper-owlfind.mjs` (the longer walk to the nest) pass. `t-paper-cross.mjs` fails the same checks on main as here.
+
+The plan as it was written, before building:
 
 ![](bos-rooms-plan.jpg)
 

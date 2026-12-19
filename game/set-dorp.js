@@ -962,13 +962,13 @@ export default {
         {
           name: 'brug-noord',
           zone: [6 * K - 1.1, NORTH.z0 + 0.2, 6 * K + 1.1, -5.5 * K - 0.9],
-          span: 24,
-          tall: 13,
-          rise: 0.55,
+          span: 9.5,
+          tall: 7,
+          rise: 0.22,
           dof: 0.7,
           range: 2.2,
           play: false
-        }, // the bridge to the forest: far back and high
+        }, // the bridge to the forest: low and close behind her, the wood a wall ahead (Oscar, 2026-12-19: "when walking on the bridge to the forest, right now camera zooms out to show forest overview. but thats exactly what i dont want anymore")
         { name: 'boerderij', zone: [F[0] - 9.6, F[1] - 3.7, F[0] + 9.6, F[1] + 4.8], span: 12.5, rise: 0.34 }, // the farm in the south
         { name: 'dorp', span: 14 } // everywhere else
       ],

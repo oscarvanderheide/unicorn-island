@@ -91,8 +91,10 @@ export default async function (t) {
   // her nest: the girl walks to the old tree, and the feather comes
   s = await st();
   ok(s.mode === 'nest', 'she flew home to her nest');
-  await t.ev(`__p.walkTo(${s.nest[0] - 0.6}, ${s.nest[1] + 2.6})`);
-  await t.sleep(5000);
+  await t.ev(`__p.walkTo(${s.nest[0] - 0.6}, ${s.nest[1] + 1.5})`);
+  // (from her last hiding place by the witch it is a walk: past the boars and along their secret way)
+  await until(`(() => { const g = __p.info(); return Math.hypot(g.x - ${s.nest[0] - 0.6}, g.z - ${s.nest[1] + 1.5}) < 0.4 })()`, 20);
+  await t.sleep(1500);
   await shot('6-nest');
   ok(!(await st()).owlets && !(await st()).done, 'at the nest: no owlets yet, and no feather');
   const hp = await screen((await st()).head);

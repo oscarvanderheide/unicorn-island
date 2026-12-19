@@ -1,19 +1,21 @@
 // The forest asleep, and the harpist who plays it awake (Oscar, 2026-12-18: "some sort of way to make forest open up with
-// music harp player"; the plan with his answers: docs/islands/bos-harp-plan.md). Where she comes into the forest over the
-// village's bridge, the glade is closed: its edge is asleep, low boughs folded down between the trunks, ferns curled, three
-// bellflowers hanging shut over the trail at its gate. The harpist sits in the fairy ring with three strings missing from
-// his harp. Coming near him plays a little film of his problem (a gust blew them away); she finds the three strings round
-// the glade (in a leaf pile, up a pine, round the corner by the shore, under a toadstool, in a curled fern: three of those
-// five), brings each to him, and he ties it on and plays a little more of "Vader Jacob". With the third he plays it whole:
-// the toadstools sing along, the bells open and wait for her taps, bim bam bom, and the edge wakes: the boughs lift, the
-// ferns unroll, and the bluebells along the trail open one by one up to the old beech. From then on the whole forest is
-// open (S.gear.forestAwake, saved; once per save: a new round does not close it again).
+// music harp player"; the plan with his answers: docs/islands/bos-harp-plan.md, and since 2026-12-19
+// docs/islands/bos-rooms-plan.md). Where she comes into the forest over the village's bridge lies an open glade with the
+// thick wood standing round it. Its one way on is shut by three sleepy trees, not like the others: round, dusky blue,
+// their eyes closed, a bellflower hanging shut from each (Oscar: "dont do like the "cross" of two sticks to block the
+// area. instead we could have i dunno slightly different styled trees that evaporate when the harpist has done his
+// thing"). The harpist sits at the glade's back beside them with three strings missing from his harp. Coming near him
+// plays a little film of his problem (a gust blew them away); she finds the three strings round the glade (in a leaf
+// pile, up a pine, in the west corner, under a toadstool of the fairy ring, in a hollow log: three of those five), brings
+// each to him, and he ties it on and plays a little more of "Vader Jacob". With the third he plays it whole: the
+// toadstools sing along, the bells open and wait for her taps, and each tree she taps rings, bim bam bom, and goes up
+// into sparkles like breath on a cold morning; the bluebells along the way open one by one up to the old beech. From then
+// on the whole forest is open (S.gear.forestAwake, saved; once per save: a new round does not close it again).
 // Asleep only in a story at its very start (dream, zoek) and only while she is inside the glade: a save that puts her
 // anywhere else in the forest, the jetty, a landing from the air, a ?set= link, all find it awake (and wake it, quietly).
 // Set coordinates throughout, like set-bos.js; figures think in the world's measure (S.at).
 import { THREE, inPoly } from './kit.js';
 import { standCard } from './cardfield.js';
-import { FERNCARD } from './flora.js';
 import { piece, ink, line, E, S as shape, C, U } from './cut.js';
 import { bubbleOver } from './bubble.js';
 import { come, run, home, mine } from './sister.js';
@@ -39,7 +41,7 @@ const SNAAR = {
     for (let k = 0; k < pts.length - 1; k++) piece(g, col, C(...pts[k], ...pts[k + 1], 4.4), 0.4);
   }
 };
-/** a bellflower hanging from the gate's boughs: 0 shut (a bud), 1 open (a bell with a flared rim) */
+/** a bellflower hanging from a sleepy tree: 0 shut (a bud), 1 open (a bell with a flared rim) */
 const BELL = {
   w: 100,
   h: 150,
@@ -85,68 +87,72 @@ const BLUEBELL = {
     }
   }
 };
-/** a low bough asleep, folded down between two trunks: a branch with drooping fronds */
-const BOUGH = {
-  w: 320,
-  h: 120,
+const S_ = shape;
+/** a sleepy tree: round and soft where the wood's pines are sharp, dusky blue where they are green, its crown drooping
+ *  and its eyes shut. Three of them, each its own shape and blue: [crown colours, how wide, how tall, droop] */
+const SLEEPERS = [
+  [['#7f8fbf', '#93a1cf', '#6d7cad'], 1.0, 1.0, 1],
+  [['#8a86c2', '#a09cd4', '#7672ad'], 0.86, 1.12, -1],
+  [['#7896b8', '#8fabcb', '#6683a6'], 1.08, 0.9, 1]
+];
+const sleepyTree = ([cols, w, h, side]) => ({
+  w: 240,
+  h: 320,
   draw(g) {
-    piece(g, '#7A5A3E', C(10, 30, 310, 34, 6, 6), 0.5);
-    for (let i = 0; i < 9; i++) {
-      const x = 28 + i * 34,
-        y = 34 + Math.sin(i * 1.7) * 3,
-        L = 56 + ((i * 37) % 4) * 9;
-      piece(
-        g,
-        i % 2 ? '#4F7A58' : '#5f8665',
-        shape([[x - 16, y - 4], [x + 16, y - 4], [x + 14, y + L * 0.5], [x + 6, y + L * 0.8], [x, y + L], [x - 6, y + L * 0.8], [x - 14, y + L * 0.5]])
-      );
+    const cx = 120,
+      top = 320 - 300 * h,
+      R = 86 * w;
+    // (a soft grey-lilac trunk, a little bent, as if leaning in its sleep)
+    piece(g, '#857a8f', S_([[cx - 16, 318], [cx + 16, 318], [cx + 12 + side * 6, 210], [cx + side * 10, 150], [cx - 12 + side * 6, 210]]), 0.5);
+    // the crown: three soft lobes, the lowest hanging down on one side
+    piece(g, cols[2], E(cx - side * 30 * w, top + R * 1.15, R * 0.72, R * 0.62), 0.6);
+    piece(g, cols[0], E(cx, top + R * 0.8, R, R * 0.78), 0.8);
+    piece(g, cols[1], E(cx + side * 26 * w, top + R * 0.62, R * 0.58, R * 0.5), 0.5);
+    // drooping tips along its underside
+    for (let i = 0; i < 6; i++) {
+      const x = cx - R * 0.85 + (i * R * 1.7) / 5,
+        y = top + R * 1.35 + Math.sin(i * 1.9) * 6,
+        L = 18 + ((i * 13) % 3) * 7;
+      piece(g, i % 2 ? cols[0] : cols[2], S_([[x - 12, y - 10], [x + 12, y - 10], [x + 6, y + L * 0.7], [x, y + L], [x - 6, y + L * 0.7]]), 0.3);
     }
-  }
-};
-/** the gate: two boughs folded across the trail, crossing over it */
-const GATEBOUGHS = {
-  w: 300,
-  h: 240,
-  draw(g) {
-    for (const [a, b] of [
-      [[14, 222], [286, 36]],
-      [[286, 222], [14, 36]]
-    ]) {
-      piece(g, '#7A5A3E', C(...a, ...b, 8, 5), 0.6);
-      for (let k = 1; k < 7; k++) {
-        const t = k / 7,
-          x = a[0] + (b[0] - a[0]) * t,
-          y = a[1] + (b[1] - a[1]) * t;
-        piece(g, k % 2 ? '#4F7A58' : '#5f8665', shape([[x - 14, y], [x + 14, y], [x + 10, y + 36], [x, y + 48], [x - 10, y + 36]]));
+    // its eyes shut: two soft arcs, and a blush
+    const ey = top + R * 0.95;
+    for (const dx of [-24, 24]) {
+      const pts = [];
+      for (let k = 0; k <= 8; k++) {
+        const a = Math.PI * (k / 8);
+        pts.push([cx + dx * w + Math.cos(a) * 11, ey + Math.sin(a) * 6]);
       }
+      line(g, '#3f3a58', 4, pts);
+      ink(g, 'rgba(244,166,196,.45)', E(cx + dx * w * 1.35, ey + 15, 9, 5));
     }
   }
-};
-/** ferns asleep: tight green curls on short stems */
-const FIDDLE = {
-  w: 170,
+});
+/** a hollow log lying in the grass, its open end towards her; it rolls a little when tapped */
+const LOG = {
+  w: 240,
   h: 120,
   draw(g) {
-    for (const [x, h, s] of [[34, 70, 1], [66, 92, -1], [98, 80, 1], [130, 64, -1]]) {
-      piece(g, '#5d8649', C(x, 116, x + s * 4, 116 - h, 5, 4), 0.3);
-      const cx = x + s * 4 + s * 12,
-        cy = 116 - h;
-      piece(g, '#6f9a5a', E(cx, cy, 15, 14), 0.5);
-      ink(g, '#5d8649', E(cx + s * 2, cy + 1, 7, 6));
-      ink(g, '#87ad6c', E(cx + s * 3, cy + 1, 3, 3));
-    }
+    piece(g, '#8a6646', S_([[18, 40], [196, 34], [214, 62], [198, 100], [22, 104], [8, 72]]), 0.6);
+    for (const y of [54, 70, 86]) line(g, '#6e4f36', 3, [[34, y], [100, y - 2], [170, y + 2]]);
+    piece(g, '#b08a5e', E(196, 68, 30, 36), 0.4);
+    ink(g, '#4a3626', E(198, 68, 19, 24));
+    ink(g, '#a07b52', E(196, 68, 24, 30, 0.1));
+    ink(g, '#4a3626', E(198, 68, 19, 24));
+    piece(g, '#6f9670', S_([[60, 36], [74, 18], [86, 34]]), 0.3);
+    piece(g, '#5f8665', S_([[120, 34], [132, 12], [142, 32]]), 0.3);
   }
 };
-/** the harpist's dream in his thought bubble: his harp whole, notes flying, and the gate's boughs lifting */
+/** the harpist's dream in his thought bubble: his harp whole, notes flying, and a sleepy tree going up in sparkles */
 const DREAM = {
   w: 220,
   h: 170,
   draw(g) {
     harpIn(g, 54, 150, 6);
     for (const [x, y] of [[96, 50], [116, 28], [132, 58]]) noteIn(g, x, y);
-    piece(g, '#7A5A3E', C(140, 160, 168, 70, 5, 4), 0.4);
-    piece(g, '#7A5A3E', C(206, 160, 178, 70, 5, 4), 0.4);
-    piece(g, '#5f8665', shape([[150, 70], [174, 40], [200, 70], [176, 84]]));
+    piece(g, '#857a8f', C(176, 162, 178, 118, 5, 4), 0.4);
+    piece(g, 'rgba(127,143,191,.55)', E(178, 96, 30, 26), 0.2);
+    for (const [x, y, r] of [[158, 62, 4], [184, 48, 5], [204, 70, 3.5], [170, 34, 3], [196, 26, 3.5]]) piece(g, '#f2c65c', E(x, y, r, r), 0.2);
   }
 };
 /** and how they were lost: a gust blowing three little curls of string off his harp */
@@ -184,20 +190,13 @@ function noteIn(g, x, y) {
   piece(g, '#4B3D3D', C(x + 8, y - 16, x + 20, y - 8, 2.2), 0.2);
 }
 
-/* ---------------- the glade ---------------- */
-// the glade's edge, from the west shore round to the east (docs/islands/bos-harp-plan.md "The landing glade"): along trunks
-// that stand there today, the gate where the main trail leaves the glade. Its ends are carried on to the water
-const EDGE0 = [
-  [0.3, 12.2], [0.45, 11.4], [0.9, 9.4], [0.8, 8.2], [1.0, 6.7], [2.7, 6.5], [4.6, 6.7], [6.2, 5.6], [8.4, 5.4],
-  [9.9, 5.3], [11.5, 3.8], [13.3, 3.9], [14.7, 4.0], [16.0, 4.1], [16.4, 5.6], [16.0, 7.1], [16.9, 8.4]
-];
-const GATE_I = 7;
-// the bluebells along the main trail, from the gate up to the beech's ring, on alternate sides
-const BLUES = [[5.5, 4.7], [5.3, 3.7], [3.9, 3.0], [3.3, 3.7], [2.1, 2.5], [1.8, 3.3]];
-
 /**
  * o: { harp (the harpist's toy, folk.js musician), wood (woodland.js), leaves (leafpile.js), pileI (which pile hides a string),
- *      trees (the loose pines), ground(x, z), land(x, z), beech [x, z], solidsBefore (how many solids the set had) }
+ *      pileAt [x, z] (that pile), trees (the loose pines), ground(x, z), beech [x, z], all in the set's measure, and from
+ *      set-bos.js the glade's own places: inGlade(x, z) (her side of the sleepy trees), gate [x, z] and across [dx, dz]
+ *      (where the sleepy trees stand and the line they stand on), blues (the bluebells along the way out), hides (the five
+ *      hiding places: pile, pine near, corner, log), spot and zus (where she and her sister stand by him), view [x, z]
+ *      (the middle of the films' picture) }
  */
 export function forestWake(S, o) {
   const { girl, sfx, root } = S,
@@ -208,144 +207,42 @@ export function forestWake(S, o) {
   const gear = S.gear;
   const asleepNow = () =>
     !gear.forestAwake && STORY && (S.quest.stage === 'dream' || S.quest.stage === 'zoek');
-
-  /* the edge: snapped to the trunks that stand there, its ends carried on to the water */
-  const pines = S.solids.filter(q => Math.abs(q.r - 0.32) < 0.01);
-  const EDGE = EDGE0.map(([x, z], i) => {
-    if (i === 0 || i === EDGE0.length - 1 || i === GATE_I) return [x, z];
-    const t = pines.reduce((a, b) => (Math.hypot(b.x - x, b.z - z) < Math.hypot(a.x - x, a.z - z) ? b : a));
-    return Math.hypot(t.x - x, t.z - z) < 0.6 ? [t.x, t.z, true] : [x, z];
-  });
-  const carry = (a, b) => {
-    const dx = a[0] - b[0],
-      dz = a[1] - b[1],
-      d = Math.hypot(dx, dz);
-    let last = a;
-    for (let s = 0.3; s < 5; s += 0.3) {
-      const p = [a[0] + (dx / d) * s, a[1] + (dz / d) * s];
-      if (!o.land(...p)) break;
-      last = p;
-    }
-    return last;
-  };
-  EDGE.unshift(carry(EDGE[0], EDGE[1]));
-  EDGE.push(carry(EDGE[EDGE.length - 1], EDGE[EDGE.length - 2]));
-  const gateAt = EDGE.findIndex(p => p[0] === EDGE0[GATE_I][0] && p[1] === EDGE0[GATE_I][1]);
-  const GLADE = [...EDGE, [EDGE[EDGE.length - 1][0] + 1, 40], [EDGE[0][0] - 1, 40]];
-  const inGlade = (x, z) => inPoly(GLADE, x, z);
   const herIn = () => {
     const [ox, oz] = W([0, 0]);
-    return inGlade(girl.x - ox, girl.z - oz);
+    return o.inGlade(girl.x - ox, girl.z - oz);
   };
 
-  // a solid all along it, so she cannot slip between the trunks (and taken away again when it wakes)
-  const wall = [];
-  for (let i = 0; i < EDGE.length - 1; i++) {
-    const [ax, az] = EDGE[i],
-      [bx, bz] = EDGE[i + 1],
-      L = Math.hypot(bx - ax, bz - az),
-      n = Math.max(1, Math.ceil(L / 0.42));
-    for (let k = 0; k < n; k++) wall.push(S.solid({ x: ax + ((bx - ax) * k) / n, z: az + ((bz - az) * k) / n, r: 0.36 }));
-    // (the last point too, and past both ends a little way into the water: she must not slip round along the shore)
-    if (i === EDGE.length - 2) wall.push(S.solid({ x: bx, z: bz, r: 0.36 }));
-  }
-  for (const [a, b] of [
-    [EDGE[0], EDGE[1]],
-    [EDGE[EDGE.length - 1], EDGE[EDGE.length - 2]]
-  ]) {
-    const d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
-    for (const s of [0.4, 0.8, 1.2])
-      wall.push(S.solid({ x: a[0] + ((a[0] - b[0]) / d) * s, z: a[1] + ((a[1] - b[1]) / d) * s, r: 0.36 }));
-  }
-
-  /* its cards: boughs between trunks that stand close, curled ferns along the rest; each kind a crowd of one draw */
-  const crowd = (D, height, n) => {
-    const proto = standCard(D, height),
-      m = new THREE.InstancedMesh(proto.geometry, proto.material, n);
-    m.customDepthMaterial = proto.customDepthMaterial;
-    m.castShadow = true;
-    m.frustumCulled = false;
+  /* the sleepy trees across the way out, a bell hanging shut from each, and solids between them (taken away as they go) */
+  const [gx, gz] = o.gate,
+    [nx, nz] = o.across;
+  const trees = [-0.62, 0.02, 0.6].map((k, i) => {
+    const D = SLEEPERS[i],
+      x = gx + nx * k,
+      // (the middle one a little further back, so the three stand as a little group, not a fence)
+      z = gz + nz * k - (i === 1 ? 0.25 : 0),
+      m = standCard(sleepyTree(D), 1.95 * D[2]);
+    m.position.set(x, o.ground(x, z), z);
     m.userData.live = true;
+    m.material.transparent = true;
     root.add(m);
-    const items = [];
-    return {
-      m,
-      items,
-      add(x, y, z, sx = 1) {
-        const it = { x, y, z, sx, lift: 0, sy: 1, tilt: 0, on: true, wob: 0, at: 0 };
-        items.push(it);
-        return it;
-      },
-      draw() {
-        const [cx, cz] = S.camAt(),
-          ob = new THREE.Object3D();
-        ob.rotation.order = 'YXZ';
-        items.forEach((it, i) => {
-          const [wx, wz] = W([it.x, it.z]);
-          ob.position.set(it.x, it.y + it.lift, it.z);
-          ob.rotation.set(0, Math.atan2(cx - wx, cz - wz) * 0.85, it.tilt + Math.sin(it.wob * 14) * 0.06 * it.wob);
-          ob.scale.set(it.on ? it.sx * (1 - it.lift * 0.3) : 0, it.on ? Math.max(0.001, it.sy) : 0, 1);
-          ob.updateMatrix();
-          m.setMatrixAt(i, ob.matrix);
-        });
-        m.count = items.length;
-        m.instanceMatrix.needsUpdate = true;
-      }
-    };
-  };
-  const boughs = crowd(BOUGH, 0.72, 40),
-    curls = crowd(FIDDLE, 0.5, 80),
-    ferns = crowd({ w: FERNCARD.w, h: FERNCARD.h, draw: g => FERNCARD.draw(g, 1) }, 0.55, 80);
-  const proto = (D, h) => standCard(D, h);
-  for (let i = 0; i < EDGE.length - 1; i++) {
-    if (i === gateAt - 1 || i === gateAt) continue; // (the gate has boughs of its own)
-    const [ax, az, at] = EDGE[i],
-      [bx, bz, bt] = EDGE[i + 1],
-      L = Math.hypot(bx - ax, bz - az);
-    const d = Math.hypot(EDGE0[GATE_I][0] - (ax + bx) / 2, EDGE0[GATE_I][1] - (az + bz) / 2);
-    if (at && bt && L < 2.7) {
-      const b = boughs.add((ax + bx) / 2, o.ground((ax + bx) / 2, (az + bz) / 2) + 0.12, (az + bz) / 2 + 0.05, (L - 0.3) / ((0.72 * BOUGH.w) / BOUGH.h));
-      b.at = d;
-    }
-    const n = Math.max(1, Math.round(L / 0.7));
-    for (let k = 0; k < n; k++) {
-      const t = (k + 0.5) / n,
-        x = ax + (bx - ax) * t,
-        z = az + (bz - az) * t + 0.08;
-      if (pines.some(q => Math.hypot(q.x - x, q.z - z) < 0.42)) continue;
-      const y = o.ground(x, z) + 0.01;
-      const c = curls.add(x, y, z, 0.9 + ((k * 7) % 3) * 0.12);
-      const f = ferns.add(x, y, z, c.sx);
-      f.sy = 0;
-      c.at = f.at = d + t * 0.1;
-      c.fern = f;
-    }
-  }
-  // the gate: two boughs folded across the trail and three bells hanging shut where they cross
-  const [gx, gz] = EDGE0[GATE_I];
-  const gate = proto(GATEBOUGHS, 1.75);
-  gate.position.set(gx, o.ground(gx, gz), gz + 0.05);
-  gate.scale.x = 1.0;
-  gate.userData.live = true;
-  root.add(gate);
-  const bells = [-0.32, 0, 0.32].map((dx, i) => {
     const b = S.figure('klokbloem' + i, BELL);
-    [b.x, b.z] = W([gx + dx, gz + 0.12]);
-    b.floatY = b.y = 0.95 + (i === 1 ? 0.12 : 0);
-    b.face = 1;
+    [b.x, b.z] = W([x + 0.28 * D[3], z + 0.14]);
+    b.floatY = b.y = 0.78 + i * 0.07;
+    b.face = D[3];
     b.ring = 0;
     b.act = () => {
       b.tilt = Math.sin(b.ring * 9 + i) * 0.22 * b.ring;
     };
-    return b;
+    const t = { m, b, x, z, i, gone: 0, going: -1, wob: 0, solid: S.solid({ x, z, r: 0.4 }) };
+    S.tap(m, () => b.onTap(), 'boshek');
+    return t;
   });
-  // (one generous target over the whole gate: a small finger anywhere on it rings the next bell)
-  const gateHit = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.3, 0.3), new THREE.MeshBasicMaterial({ visible: false }));
-  gateHit.position.set(gx, o.ground(gx, gz) + 0.85, gz + 0.15);
-  gateHit.userData.live = true;
-  root.add(gateHit);
-  S.tap(gateHit, () => bells[Math.min(2, waking ? waking.taps : 1)].onTap(), 'boshek');
-  // the bluebells along the main trail (always there: shut while the forest sleeps)
+  // (and two more solids between them, so she cannot slip through: the way is 1.2 wide)
+  const wall = [...trees.map(t => t.solid)];
+  for (const k of [-0.3, 0.3]) wall.push(S.solid({ x: gx + nx * k, z: gz + nz * k, r: 0.36 }));
+  const bells = trees.map(t => t.b);
+  // the bluebells along the way out, from the sleepy trees up to the beech (always there: shut while the forest sleeps)
+  const BLUES = o.blues;
   const blues = BLUES.map(([x, z], i) => {
     const b = S.figure('boshyacint' + i, BLUEBELL);
     [b.x, b.z] = W([x, z]);
@@ -363,21 +260,24 @@ export function forestWake(S, o) {
   });
 
   /* ---------------- the three strings and where they hide ---------------- */
-  const [px0, pz0] = o.pileAt;
-  const pineT = o.trees.reduce((a, b) => (Math.hypot(b.x - 3.7, b.z - 8.2) < Math.hypot(a.x - 3.7, a.z - 8.2) ? b : a));
-  const cap4 = wood.capAt(4) || [14.57, 6.86];
+  const [px0, pz0] = o.pileAt,
+    H = o.hides;
+  // (the pine: the wood's own loose pine nearest its spot, on the glade's north-east rim)
+  const pineT = o.trees.reduce((a, b) => (Math.hypot(b.x - H.pine[0], b.z - H.pine[1]) < Math.hypot(a.x - H.pine[0], a.z - H.pine[1]) ? b : a));
+  const cap4 = wood.capAt(4) || H.toad;
   const spot = (x, z, alt) => (S.heightAt(...W([x, z])) === null ? alt : [x, z]);
   const HIDES = {
     1: { kind: 'pile', at: [px0 + 0.15, pz0 + 0.25] },
-    2: { kind: 'pine', at: [pineT.x + 0.45, pineT.z + 0.35], high: [pineT.x + 0.1, o.ground(pineT.x, pineT.z) + pineT.top * 0.72, pineT.z + 0.12] },
-    3: { kind: 'corner', at: spot(2.5, 10.6, [3.1, 10.3]) },
+    2: { kind: 'pine', at: spot(pineT.x + 0.35, pineT.z + 0.6, H.pine), high: [pineT.x + 0.1, o.ground(pineT.x, pineT.z) + pineT.top * 0.72, pineT.z + 0.12] },
+    3: { kind: 'corner', at: H.corner },
     4: { kind: 'toad', at: [cap4[0] + 0.4, cap4[1] + 0.4] },
-    5: { kind: 'fern', at: [9.1, 6.05] }
+    5: { kind: 'log', at: [H.log[0] + 0.55, H.log[1] + 0.3] }
   };
-  // the first game ever on this phone hides them at 1, 3 and 4 (none in sight from where she lands); every later new game
+  // the first game ever on this phone hides them at 1, 3 and 5 (the pile by where she lands, the corner, the log: none
+  // of them by the harpist); every later new game
   // takes the next three of the five (how many times the forest has woken here, in the browser; the pick is kept in the
   // save, so a game keeps its places)
-  const COMBOS = [[1, 3, 4], [2, 4, 5], [1, 2, 5], [3, 4, 5], [1, 2, 3], [2, 3, 4], [1, 4, 5], [1, 3, 5]];
+  const COMBOS = [[1, 3, 5], [2, 4, 5], [1, 2, 4], [3, 4, 5], [1, 2, 3], [2, 3, 4], [1, 4, 5], [1, 2, 5]];
   const ROUNDS = 'eh-paper-bos-wakker';
   const rounds = () => {
     try {
@@ -390,12 +290,13 @@ export function forestWake(S, o) {
     if (gear.forestPick === undefined) gear.forestPick = rounds() % COMBOS.length;
     return COMBOS[gear.forestPick % COMBOS.length];
   };
-  // the curled fern that holds one: a card of its own, so a finger finds it
-  const fern5 = proto(FIDDLE, 0.55);
-  fern5.position.set(9.1, o.ground(9.1, 5.5) + 0.01, 5.62);
-  fern5.userData.live = true;
-  root.add(fern5);
-  let fern5open = 0;
+  // the hollow log that holds one: a card of its own, so a finger finds it
+  const [lx0, lz0] = H.log;
+  const log5 = standCard(LOG, 0.46);
+  log5.position.set(lx0, o.ground(lx0, lz0) + 0.01, lz0);
+  log5.userData.live = true;
+  root.add(log5);
+  let logRoll = 0;
 
   // (what was found and given lives in the save, which is read after the island is built: so asked each time, and laid
   // out on the first frame, `arrange`)
@@ -459,12 +360,12 @@ export function forestWake(S, o) {
     const s = stringAt(4);
     if (i === 4 && s) reveal(s);
   };
-  S.tap(fern5, () => {
-    sfx.rustle();
+  S.tap(log5, () => {
+    sfx.hop();
+    log5.userData.wob = 1;
     const s = stringAt(5);
-    // (it unrolls, sleepily, only to let go of what it holds; else it shivers and stays curled)
-    if (s && reveal(s)) fern5open = 0.01;
-    else fern5.userData.wob = 1;
+    // (it rolls over a little, and what was inside slides out of its open end; else it only rocks)
+    if (s && reveal(s)) logRoll = 0.01;
   });
   // (the west pile: a tap walks her through it, as walking into it kicks it)
   const pileHit = new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 6), new THREE.MeshBasicMaterial({ visible: false }));
@@ -546,10 +447,10 @@ export function forestWake(S, o) {
   };
 
   /* ---------------- films ---------------- */
-  // where she stands by him: right of him, before his harp, clear of the toadstools (in front she hid him; left of him a
-  // pine stood between her and the waking's wide shot). Her sister comes to the other side
-  const SPOT = [14.75, 7.65],
-    ZUS = [12.7, 8.05]; // (clear of the pine at (11.48, 8.51), which hid her from the wide shot at (11.9, 7.45))
+  // where she stands by him: right of him, before his harp; her sister comes to her other side (set-bos.js)
+  const SPOT = o.spot,
+    ZUS = o.zus,
+    [vx, vz] = o.view;
   let film = null;
   const still = (ax, az, span, rise, ly = 0.4, yaw = 0) => {
     const [x, z] = W([ax, az]);
@@ -563,8 +464,8 @@ export function forestWake(S, o) {
   };
   const sad = bubbleOver(S, 'harpdroom', DREAM, 0, 1.05),
     blown = bubbleOver(S, 'harpwind', BLOWN, 0, 1.05);
-  // his problem, without words (about 13 s): he nods, plays three notes and plucks air at the gap, looks at the gate and
-  // dreams of it lifting to his song, then of the gust that blew his strings away, and holds his harp out to her
+  // his problem, without words (about 13 s): he nods, plays three notes and plucks air at the gap, looks at the sleepy trees
+  // and dreams of them going up in sparkles to his song, then of the gust that blew his strings away, and holds his harp out to her
   const startProblem = () => {
     S.walkThen(
       ...W(SPOT),
@@ -594,7 +495,7 @@ export function forestWake(S, o) {
           end();
         });
         // (looking up a little: his thoughts go over his head)
-        film = filmToy(still(13.9, 7.1, 9, 0.3, 1.0), [13.9, 7.1], dt => {
+        film = filmToy(still(vx, vz, 9, 0.3, 1.0), [vx, vz], dt => {
           stand();
           t += dt;
           while (beats.length && t >= beats[0][0]) beats.shift()[1]();
@@ -624,7 +525,7 @@ export function forestWake(S, o) {
       played = null;
     const n = tied() + 1;
     const song = ['C4 D4 E4 C4 C4 D4 E4 C4', 'C4 D4 E4 C4 C4 D4 E4 C4 E4 F4 G4:2 E4 F4 G4:2'][n - 1];
-    film = filmToy(still(13.9, 7.0, 6.8, 0.3, 0.6), [13.9, 7.0], dt => {
+    film = filmToy(still(vx, vz - 0.1, 6.8, 0.3, 0.6), [vx, vz - 0.1], dt => {
       stand();
       t += dt;
       const k = Math.min(1, t / 0.7);
@@ -653,11 +554,12 @@ export function forestWake(S, o) {
       }
       if (s.songAt !== undefined) {
         const st = t - s.songAt;
-        // after the first, the ring's toadstools hop one by one on the beat; after the second, the gate stretches and
-        // its bells swing, muffled, and sag back
+        // after the first, the ring's toadstools hop one by one on the beat; after the second, the sleepy trees stir and
+        // stretch, their bells swing, muffled, and they settle back to sleep
         if (n === 1) for (let i = 0; i < 5; i++) if (st > 0.38 * (i + 1) && st - dt <= 0.38 * (i + 1)) wood.hop(i);
         if (n === 2 && st > 3.4 && st - dt <= 3.4) {
           stretch = 1;
+          trees.forEach(t => (t.wob = 0.8));
           bells.forEach(b => (b.ring = 0.6));
           sfx.tune('C3:.5 G2:.5', 'guitar', 0.38, 0.45);
         }
@@ -674,22 +576,20 @@ export function forestWake(S, o) {
     });
     S.play(film);
   }
-  let stretch = 0;
-
   // the waking (about 35 s with her taps). W0 the strung harp sparkles, her sister runs in to listen; W1 "Vader Jacob"
-  // twice, the toadstools sing along; W2 "slaapt gij nog", paper notes drift to the gate and the boughs stir; W3 "alle
-  // klokken luiden": the bells open and wait for her; W4 her taps, bim bam bom: the edge lifts, the ferns unroll, the
-  // bluebells open from the gate up to the beech, the camera goes along; W5 the last bim bam bom, a look at the beech
-  // in the sun, and back to her. No cut anywhere
+  // twice, the toadstools sing along; W2 "slaapt gij nog", paper notes drift to the sleepy trees and they stir; W3 "alle
+  // klokken luiden": their bells open and wait for her; W4 her taps, bim bam bom: each tree she taps rings and goes up in
+  // sparkles; with the last the bluebells open from there up to the beech, the camera goes along; W5 the last bim bam
+  // bom, a look at the beech in the sun, and back to her. No cut anywhere
   let waking = null;
   function startWaking() {
     const w = { t: 0, phase: 0, taps: 0, wait: 0, glide: 0 };
     waking = w;
-    const zus = come(S, me, W([10.5, 12.0]));
+    const zus = come(S, me, W(o.from));
     if (zus) zus.onTap = () => {};
     sfx.tune('C4:.25 E4:.25 G4:.25 C5:.25 E5:.25 G5:.25 C6:1', 'harp', 0.3, 1);
     S.confetti(hf.x, 1.4, hf.z, ['#fff6d8', '#f2c65c', '#F4A6C4'], 16, S.starGeo, 2.2);
-    const wide = still(9.8, 7.2, 11, 0.34, 0.6),
+    const wide = still(vx, vz + 0.6, 11, 0.34, 0.6),
       at = (s, fn) => w.beats.push([s, fn]);
     w.beats = [];
     at(3, () => (tune = sfx.tune('C4 D4 E4 C4 C4 D4 E4 C4', 'harp', 0.42, 1)));
@@ -700,10 +600,11 @@ export function forestWake(S, o) {
     for (let i = 0; i < 6; i++)
       at(10.4 + i * 0.5, () => {
         const k = i / 5,
-          [ax, az] = [13.4 + (gx - 13.4) * k, 6.6 + (gz + 0.4 - 6.6) * k];
+          [hx0, hz0] = o.harpAt,
+          [ax, az] = [hx0 + (gx - hx0) * k, hz0 + (gz + 0.2 - hz0) * k];
         const [wx, wz] = W([ax, az]);
         S.confetti(wx, 1.4 + Math.sin(k * 3) * 0.3, wz, ['#4B3D3D', '#fff6d8'], 3, S.starGeo, 0.6);
-        boughs.items.forEach(b => (b.wob = Math.max(b.wob, 0.6)));
+        trees.forEach(t => (t.wob = Math.max(t.wob, 0.6)));
         stretch = 0.5;
       });
     at(13.6, () => {
@@ -716,7 +617,7 @@ export function forestWake(S, o) {
     });
     film = filmToy(
       wide,
-      [9.8, 7.2],
+      [vx, vz + 0.6],
       dt => {
         stand();
         w.t += dt;
@@ -737,7 +638,7 @@ export function forestWake(S, o) {
           }
         }
         if (w.phase === 4) {
-          // over the gate and up the trail behind the opening bluebells, to the beech in the sun, then back to her
+          // through where the trees stood and up the way behind the opening bluebells, to the beech in the sun, then back
           w.glide += dt;
           const k = Math.min(1, w.glide / 6);
           const bi = Math.floor(k * 6.99);
@@ -760,7 +661,7 @@ export function forestWake(S, o) {
             film.look = W([lx, lz + 1.5]);
           } else {
             film.shot = wide;
-            film.look = W([9.8, 7.2]);
+            film.look = W([vx, vz + 0.6]);
           }
           if (w.glide > 8.2 && w.glide - dt <= 8.2) {
             sfx.tune('C4 G3 C4:2', 'harp', 0.5, 1);
@@ -770,7 +671,7 @@ export function forestWake(S, o) {
           if (w.glide > 13) finish();
         }
       },
-      ob => ob === gateHit || bells.some(b => isIn(ob, b.g))
+      ob => trees.some(t => ob === t.m) || bells.some(b => isIn(ob, b.g))
     );
     S.play(film);
   }
@@ -788,46 +689,38 @@ export function forestWake(S, o) {
     b.onTap = () => {
       b.ring = 1;
       if (!waking || waking.phase !== 3) {
-        // (asleep: a bell nods with a muffled tok)
+        // (asleep: a bell nods with a muffled tok, and its tree shivers in its sleep)
         sfx.tune('A2:.3', 'guitar', 0.38, 0.5);
+        const t = trees.find(q => q.b === b);
+        if (t) t.wob = 0.7;
         return;
       }
+      if (trees.every(q => q.going >= 0)) return;
       const w = waking;
       sfx.tune(BIMBAM[w.taps] + ':2', 'harp', 0.5, 1);
       sfx.tune(BIMBAM[w.taps], 'musicbox', 0.5, 0.6);
       w.taps++;
       w.wait = 0;
       S.confetti(b.x, (b.y || 1) + 0.1, b.z, ['#BBA6EA', '#fff6d8', '#f2c65c'], 8, S.starGeo, 1.4);
-      if (w.taps === 1) lift(0.45);
-      if (w.taps === 2) {
-        lift(1);
-        unroll();
-      }
+      // (the tree whose bell it is goes up in sparkles; a tap on one already going rings the next still standing)
+      const t = trees[b === trees[0].b ? 0 : b === trees[1].b ? 1 : 2],
+        go = t.going < 0 ? t : trees.find(q => q.going < 0);
+      if (go) evaporate(go);
       if (w.taps === 3) {
         w.phase = 4;
         w.glide = 0;
-        openGate();
       }
     };
   });
-  // the edge's wave goes out from the gate: each card a little later the further it is
-  let liftTo = 0,
-    liftT = -1,
-    unrollT = -1,
-    gateUp = 0,
-    gateTo = 0;
-  const lift = to => {
-    liftTo = to;
-    liftT = 0;
-    // (the gate only stretches: it folds away at the third bell, openGate)
-    stretch = 1;
-  };
-  const unroll = () => (unrollT = 0);
-  const openGate = () => {
-    gateTo = 1;
+  // a sleepy tree going: it rises a little, swells, and fades into sparkles of its own blue (about 1.6 s)
+  const evaporate = t => {
+    t.going = 0;
+    t.solid.move(t.x, t.z, 0);
     sfx.rustle();
+    const [wx, wz] = W([t.x, t.z]);
+    S.confetti(wx, 1.2, wz, [...SLEEPERS[t.i][0], '#fff6d8'], 14, S.starGeo, 1.8);
   };
-  // (the gate folds away over a little over a second)
+  let stretch = 0;
   function finish() {
     try {
       localStorage.setItem(ROUNDS, String(rounds() + 1));
@@ -889,10 +782,13 @@ export function forestWake(S, o) {
     S.save();
   };
   const show = on => {
-    for (const s of wall) on ? s.move(s.x, s.z, 0.36) : s.move(s.x, s.z, 0);
-    gate.visible = on;
-    bells.forEach(b => (b.g.visible = on));
-    fern5.visible = on && !fern5open;
+    for (const s of wall) on ? s.move(s.x, s.z, s === wall[3] || s === wall[4] ? 0.36 : 0.4) : s.move(s.x, s.z, 0);
+    trees.forEach(t => {
+      t.m.visible = on;
+      t.b.g.visible = on;
+      if (!on) t.going = 9;
+    });
+    log5.visible = true;
     pileHit.visible = true;
   };
   me.step = ({ dt }) => {
@@ -914,9 +810,6 @@ export function forestWake(S, o) {
     }
     if (was && !asleep) {
       show(false);
-      boughs.items.forEach(b => (b.on = false));
-      curls.items.forEach(c => (c.on = false));
-      ferns.items.forEach(f => (f.sy = 1));
       blues.forEach(b => b.setFrame(1));
       strings.forEach(s => (s.f.g.visible = false));
       if (held) {
@@ -929,53 +822,41 @@ export function forestWake(S, o) {
       arrange();
       show(asleep);
       blues.forEach(b => b.setFrame(asleep ? 0 : 1));
-      if (!asleep) {
-        boughs.items.forEach(b => (b.on = false));
-        curls.items.forEach(c => (c.on = false));
-        ferns.items.forEach(f => (f.sy = 1));
-      }
     }
-    // the waking's waves
-    if (liftT >= 0) {
-      liftT += dt;
-      for (const b of boughs.items) {
-        const k = Math.max(0, Math.min(1, (liftT - b.at * 0.12) / 1.2));
-        const want = liftTo * k;
-        if (want > b.lift) b.lift = want;
-        b.tilt = -0.2 * b.lift;
-        // (they fold up out of the way, to nothing)
-        b.sy = Math.max(0.001, 1 - b.lift);
-        if (b.lift >= 1) b.on = false;
-      }
-    }
-    if (unrollT >= 0) {
-      unrollT += dt;
-      for (const c of curls.items) {
-        const k = Math.max(0, Math.min(1, (unrollT - c.at * 0.1) / 0.8));
-        c.sy = 1 - k;
-        if (k >= 1) c.on = false;
-        if (c.fern) c.fern.sy = Math.max(c.fern.sy, Math.max(0, k * 1.4 - 0.4));
-      }
-    }
-    if (gateUp < gateTo) gateUp = Math.min(gateTo, gateUp + dt * 0.7);
     if (stretch > 0) stretch = Math.max(0, stretch - dt * 0.7);
-    // (opening, the gate folds up into the trees like a page of a pop-up book, its bells with it, until nothing is left)
-    const fold = gateUp * gateUp;
-    gate.position.y = o.ground(gx, gz) + fold * 1.2 + Math.sin(stretch * Math.PI) * 0.18;
-    gate.scale.set(1 - fold * 0.3, Math.max(0.01, 1 - fold), 1);
-    bells.forEach((b, i) => {
-      b.floatY = b.y = 0.95 + (i === 1 ? 0.12 : 0) + fold * 1.7;
-      b.g.scale.setScalar(Math.max(0.01, 1 - fold));
-      b.ring = Math.max(0, b.ring - dt * 0.8);
-      if (gateUp >= 1) {
-        b.fx = true;
-        b.g.visible = false;
+    // the sleepy trees: breathing slowly in their sleep, stirring, stretching to his song, and going up in sparkles
+    for (const t of trees) {
+      if (!t.m.visible) continue;
+      t.wob = Math.max(0, t.wob - dt * 0.6);
+      const breathe = 1 + Math.sin(clock * 1.3 + t.i * 2.1) * 0.012,
+        up = Math.sin(stretch * Math.PI) * 0.06;
+      let k = 0;
+      if (t.going >= 0) {
+        t.going += dt;
+        k = Math.min(1, t.going / 1.6);
+        // (sparkles rise off it as it goes)
+        if (Math.floor(t.going * 6) !== Math.floor((t.going - dt) * 6) && k < 1) {
+          const [wx, wz] = W([t.x, t.z]);
+          S.confetti(wx, 0.8 + k * 1.6, wz, [SLEEPERS[t.i][0][1], '#fff6d8'], 3, S.starGeo, 0.7);
+        }
+        if (k >= 1) {
+          t.going = 9;
+          t.m.visible = false;
+          t.b.fx = true;
+          t.b.g.visible = false;
+          continue;
+        }
       }
-    });
-    if (gateUp >= 1) gate.visible = false;
-    // (a hidden thing takes no tap: once the gate is gone her taps there are for the trail again)
-    gateHit.visible = asleep && gateUp < 1;
-    for (const b of boughs.items) b.wob = Math.max(0, b.wob - dt * 0.6);
+      t.m.position.y = o.ground(t.x, t.z) + k * 0.6;
+      t.m.scale.set(breathe * (1 + k * 0.25), breathe * (1 + up + k * 0.1), 1);
+      t.m.material.opacity = 1 - k * k;
+      t.m.material.depthWrite = k < 0.3;
+      t.m.rotation.z = Math.sin(t.wob * 12) * 0.05 * t.wob;
+      t.m.userData.turn(S, t.m);
+      t.b.floatY = t.b.y = 0.78 + t.i * 0.07 + k * 0.6;
+      t.b.g.scale.setScalar(Math.max(0.01, 1 - k));
+      t.b.ring = Math.max(0, t.b.ring - dt * 0.8);
+    }
     blues.forEach((b, i) => {
       b.ring = Math.max(0, b.ring - dt * 0.9);
       // (open, each rings softly as she walks by: once, until she has gone on a little way)
@@ -988,21 +869,16 @@ export function forestWake(S, o) {
       }
       if (d > 1.6) b.rang = false;
     });
-    fern5.visible = asleep && fern5open < 1;
-    if (fern5open > 0 && fern5open < 1) fern5open = Math.min(1, fern5open + dt);
-    fern5.scale.y = Math.max(0.01, 1 - fern5open);
-    const fw = (fern5.userData.wob = Math.max(0, (fern5.userData.wob || 0) - dt * 1.5));
-    fern5.rotation.z = Math.sin(fw * 18) * 0.08 * fw;
-    // a wall that has lifted: she may pass
+    // the log: rolled over a little way once tapped (and it stays so), rocking when tapped again
+    if (logRoll > 0 && logRoll < 1) logRoll = Math.min(1, logRoll + dt * 1.4);
+    const lw = (log5.userData.wob = Math.max(0, (log5.userData.wob || 0) - dt * 1.5));
+    log5.position.x = lx0 + Math.sin(logRoll * Math.PI * 0.5) * 0.4;
+    log5.position.y = o.ground(lx0, lz0) + 0.01 + Math.sin(logRoll * Math.PI) * 0.06;
+    log5.rotation.z = Math.sin(lw * 16) * 0.06 * lw - Math.sin(logRoll * Math.PI) * 0.12;
+    log5.userData.turn(S, log5);
+    // a way that has opened: she may pass
     if (!asleep && wall[0].r) show(false);
-    if (waking && waking.phase === 4 && wall[0].r) for (const s of wall) s.move(s.x, s.z, 0);
-    // (a crowd with nothing left standing is not drawn at all: the phone's draws, 2026-12-19)
-    for (const c of [boughs, curls]) c.m.visible = c.items.some(i => i.on);
-    ferns.m.visible = ferns.items.some(i => i.sy > 0.01);
-    boughs.draw();
-    curls.draw();
-    ferns.draw();
-    for (const m of [gate, fern5]) if (m.visible) m.userData.turn(S, m);
+    if (waking && waking.phase === 4 && wall.some(s => s.r)) for (const s of wall) s.move(s.x, s.z, 0);
     // the strings: one dropping out of the pine, one in her hands, found ones she walks over
     const [ox, oz] = W([0, 0]);
     for (const s of strings) {
@@ -1097,7 +973,8 @@ export function forestWake(S, o) {
           const [x, z] = lying(q.s);
           for (let k = 1; k <= 5; k++)
             setTimeout(() => {
-              const [wx, wz] = W([13.6 + (x - 13.6) * (k / 5), 6.6 + (z - 6.6) * (k / 5)]);
+              const [h0, h1] = o.harpAt,
+                [wx, wz] = W([h0 + (x - h0) * (k / 5), h1 + (z - h1) * (k / 5)]);
               S.confetti(wx, 1.3 - k * 0.15, wz, ['#fff6d8', '#f2c65c'], 2, S.starGeo, 0.4);
             }, k * 260);
         }
@@ -1118,9 +995,9 @@ export function forestWake(S, o) {
     bells: bells.map(b => [+b.x.toFixed(2), +(b.y || 0).toFixed(2), +b.z.toFixed(2)]),
     spot: W(SPOT),
     pine: W([pineT.x, pineT.z]),
-    fern: W([9.1, 5.62]),
+    log: W([lx0, lz0]),
+    trees: trees.map(t => [...W([t.x, t.z]).map(v => +v.toFixed(2)), t.going >= 9 ? 'gone' : t.going >= 0 ? 'going' : 'asleep']),
     pile: W([px0, pz0]),
-    edge: EDGE.map(p => [+p[0].toFixed(2), +p[1].toFixed(2)]),
     inGlade: herIn(),
     passRings
   });
