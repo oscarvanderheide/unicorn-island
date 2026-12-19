@@ -8,7 +8,7 @@
 //   the games quarter  west, up a stair onto a lilac terrace (Oscar's pick): the three game houses round the maypole, the
 //                      monkey on his lollipop. Mushrooms to bounce on at the bend below it
 //   the sweets quarter east, on mint ground: the candy floss lady, the gumball machine, the lemonade stand, the palette,
-//                      a sprinkle heap, the alpacas. The flamingos' pond at the bend before it
+//                      a sprinkle heap, the alpacas. The flamingos' jelly at the bend before it
 //   the cake garden    north, through the candy-floss woods: the cake with an open arch in its foot, the rainbow tree, the
 //                      rabbit behind. Inside the cake sits the gummy bear in his lemonade (set-taart.js): he needs a sweet
 //                      from each quarter before he can blow the bubble that takes her up inside it (cake-lift.js); the slide
@@ -42,7 +42,7 @@ import { seesaw } from './toys.js';
 import { chocolateFountain } from './chocfountain.js';
 import { regenboogLand, BACK } from './lands.js';
 import { gameHouse } from './games.js';
-import { candySteps, onJelly } from './candysteps.js';
+import { candySteps, raspberry } from './candysteps.js';
 import { gumballs } from './gumball.js';
 import { mamaFlies } from './mamafly.js';
 import { macaronHill } from './macarons.js';
@@ -155,7 +155,7 @@ const SQ = [-6, 22.5],
 // off the island")
 const PERCH = [-22.6, 40.2, 1.25],
   DRUMS = [-25.0, 39.9]; // (the parrot's perch and its drums, in the bay by the jetty: parrotoar.js)
-const COL = { plank: '#c9a878', post: '#8d6a48', pond: '#f08fba', hole: '#6f5a48' };
+const COL = { plank: '#c9a878', post: '#8d6a48', hole: '#6f5a48' };
 
 /** a painter's palette lying on the ground, in the set's measure: an oval with a bite out of its east end */
 function palette(cx, cz, rx, rz) {
@@ -389,8 +389,6 @@ export default {
             x = ax + (bx - ax) * t,
             z = az + (bz - az) * t;
           out.push([x, z]);
-          // The jelly and marshmallows replace the biscuit stones on this stretch.
-          if (onJelly(x, z) || (pts === EAST && Math.abs(z - 11.5) < 0.94)) continue;
           const d = slab(
             blob(x, z, 0.44, 0.34, 130 + seed + out.length, 14),
             levelAt(x, z) + 0.026,
@@ -863,12 +861,6 @@ export default {
       }
     );
     const mallows = marshmallows(S, 5.95, 15.97, H_GRASS);
-    // the flamingos' raspberry pond at the bend before the quarter (water lies at the bottom)
-    const PONDC = [13.0, 19.6],
-      POND = blob(PONDC[0], PONDC[1], 1.9, 1.1, 603, 32, 0.06);
-    root.add(slab(POND, H_GRASS + 0.02, 0.02, P('pond'), whiteEdge));
-    root.add(slab(blob(PONDC[0], PONDC[1], 2.08, 1.26, 603, 32, 0.06), 0.008, 0.008, P('#fbd3e3'), P('#fbd3e3')));
-    S.water(H_GRASS, POND);
 
     /* ---------------- the cake garden ---------------- */
     const fruitTree = rainbowTree(S, 4.0, GH, -5.0);
@@ -890,8 +882,8 @@ export default {
       root.add(h);
     }
     const live = {
-      flamingo: flamingo(S, PONDC[0] - 0.56, PONDC[1] - 0.14),
-      flamingo2: flamingo(S, PONDC[0] + 0.98, PONDC[1] + 0.42, 'flamingo2'),
+      flamingo: flamingo(S, raspberry[0] - 0.56, raspberry[1] - 0.14),
+      flamingo2: flamingo(S, raspberry[0] + 0.98, raspberry[1] + 0.42, 'flamingo2'),
       papegaai: parrot(S, PERCH[0], PERCH[1], PERCH[2]),
       konijn: rabbit(S, HOLES)
     };
@@ -968,7 +960,7 @@ export default {
     live.flamingo.pair(live.flamingo2);
     live.flamingo2.pair(live.flamingo);
     live.flamingo2.f.face = -1;
-    for (const q of [live.flamingo, live.flamingo2]) q.f.floatY = q.f.y = H_GRASS + 0.02;
+    for (const q of [live.flamingo, live.flamingo2]) q.f.floatY = q.f.y = H_GRASS + 0.09;
     {
       const p = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.035, 0.04, 1.25, 6)), P('post'));
       p.position.set(PERCH[0], 0.625, PERCH[1]);
@@ -1040,7 +1032,7 @@ export default {
       children: [GAMES[0] + 2.6, GAMES[1] + 3.6],
       monkey: [MONKEY[0] + 1.2, MONKEY[1] + 1.2],
       eastbend: [8.2, 16.6],
-      pond: [PONDC[0] - 1.8, PONDC[1] + 1.0],
+      pond: [raspberry[0] - 1.8, raspberry[1] + 1.0],
       sweets: [SWEETS[0] - 2, SWEETS[1] + 2],
       candyfloss: [MARKET[0][0], MARKET[0][1] + 1.4],
       gumball: [GUM[0] - 0.4, GUM[1] + 1.6],
@@ -1348,7 +1340,7 @@ export default {
           dof: 0.5,
           range: 3.5
         },
-        // D, the east bend: past the flamingos' pond
+        // D, the east bend: past the flamingos' jelly
         {
           name: 'oostbocht',
           zone: [-0.4, 10.4, 15, 28.3],

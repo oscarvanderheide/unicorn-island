@@ -1,19 +1,14 @@
-import { THREE, paper, rng } from './kit.js';
+import { THREE, paper } from './kit.js';
 
-// One jelly along each path out of the square. Leave room for the scalloped edges.
+export const raspberry = [13, 19.6];
 const jellies = [
-  [10, 15.7, '#f55485', '#c33767', '#ff94ad'],
-  [-15.6, 20.6, '#ffab35', '#db6726', '#ffe588'],
-  [-5, 10.4, '#a279ed', '#7750c3', '#ddbcff']
+  [...raspberry, 2.1, 1.32, '#f55485', '#c33767', '#ff94ad'],
+  [-21, 12.4, 1.55, 1.25, '#ffab35', '#db6726', '#ffe588'],
+  [16.4, 11.3, 1.65, 1.3, '#a279ed', '#7750c3', '#ddbcff']
 ];
-export function onJelly(x, z) {
-  return jellies.some(([cx, cz]) => ((x - cx) / 2.15) ** 2 + ((z - cz) / 1.75) ** 2 < 1);
-}
 
-// All four play on contact. Keep the walking surface clear, even while the sweets swell back up.
 export function candySteps(S) {
-  const rand = rng(918),
-    [ox, oz] = S.at([0, 0]);
+  const [ox, oz] = S.at([0, 0]);
   function patch(name, x, y, z) {
     const group = new THREE.Group();
     group.name = name;
@@ -29,7 +24,7 @@ export function candySteps(S) {
     return mesh;
   }
 
-  const ripples = jellies.map(([cx, cz, fill, edge, lip]) => {
+  const ripples = jellies.map(([cx, cz, rx, rz, fill, edge, lip]) => {
     const jelly = patch('jelly', cx, 0.006, cz);
     const surface = new THREE.RingGeometry(0, 1, 48, 20).rotateX(-Math.PI / 2);
     const pos = surface.attributes.position,
@@ -42,7 +37,7 @@ export function candySteps(S) {
         r = Math.hypot(x, z);
       const scallop = 1 + 0.045 * Math.cos(9 * Math.atan2(z, x));
       const h = 0.089 * (1 - r ** 14);
-      pos.setXYZ(i, x * scallop * 1.65, h, z * scallop * 1.3);
+      pos.setXYZ(i, x * scallop * rx, h, z * scallop * rz);
       rest.push(h);
       const shine = (x + 0.42) ** 2 + 5 * (z + 0.54) ** 2 < 0.055;
       colors.push(...new THREE.Color(shine ? '#fff1ed' : r > 0.91 ? edge : r > 0.81 ? lip : fill).toArray());
@@ -62,13 +57,13 @@ export function candySteps(S) {
         if (!f || f.away) continue;
         const x = f.x - ox - jelly.position.x,
           z = f.z - oz - jelly.position.z;
-        if (Math.abs(f.y || 0) > 0.35 || Math.abs(x) > 2.7 || Math.abs(z) > 2.4) {
+        if (Math.abs(f.y || 0) > 0.35 || Math.abs(x) > rx + 1.05 || Math.abs(z) > rz + 1.05) {
           footprints.delete(f);
           continue;
         }
         near.push({ x, z });
         const prev = footprints.get(f);
-        if ((x / 1.65) ** 2 + (z / 1.3) ** 2 < 1 && (!prev || Math.hypot(x - prev.x, z - prev.z) > 0.52)) {
+        if ((x / rx) ** 2 + (z / rz) ** 2 < 1 && (!prev || Math.hypot(x - prev.x, z - prev.z) > 0.52)) {
           waves.push({ x, z, t: 0 });
           footprints.set(f, { x, z });
         }
@@ -97,87 +92,6 @@ export function candySteps(S) {
       surface.computeVertexNormals();
     };
   });
-  const steps = patch('marshmallows', 13.22, 0, 11.5);
-  const pillow = new THREE.LatheGeometry(
-    [
-      [0, 0],
-      [0.38, 0],
-      [0.46, 0.06],
-      [0.47, 0.21],
-      [0.44, 0.28],
-      [0.36, 0.32],
-      [0, 0.33]
-    ].map(([r, h]) => new THREE.Vector2(r, h)),
-    20
-  );
-  const pads = ['#fff8df', '#ffc0cf', '#fff8df', '#bde8ed', '#fff8df'].map((color, i) => {
-    const pad = piece(steps, pillow, color);
-    pad.position.set(i - 2, 0, i % 2 ? 0.18 : -0.18);
-    return { pad, v: 0 };
-  });
-  function squish(x, z, dt) {
-    for (const p of pads) {
-      const { position, scale } = p.pad;
-      const under = Math.hypot(position.x - x, position.z - z) < 0.57;
-      const target = under ? 0.12 : 1;
-      p.v += (target - scale.y) * (under ? 310 : 45) * dt;
-      p.v *= Math.exp(-(under ? 21 : 8) * dt);
-      scale.y = Math.max(0.09, scale.y + p.v * dt);
-      scale.x = scale.z = 1 + 0.17 * (1 - scale.y);
-    }
-  }
-
-  // One scrap of spun sugar by the cart. Only a fresh brush releases more fluff.
-  const floss = patch('cotton candy', 11.52, 0.014, 0.85);
-  const puff = new THREE.DodecahedronGeometry(1, 1);
-  const pinks = ['#ffb3cf', '#ffd1df', '#ffe7ee'];
-  const tuft = new THREE.Group();
-  floss.add(tuft);
-  for (const [x, y, z, r, c] of [
-    [-0.27, 0.13, 0.01, 0.23, 0],
-    [0.22, 0.15, -0.06, 0.26, 1],
-    [-0.04, 0.2, -0.08, 0.29, 1],
-    [0.05, 0.12, 0.17, 0.19, 2],
-    [-0.18, 0.13, 0.16, 0.15, 2]
-  ]) {
-    const m = piece(tuft, puff, pinks[c]);
-    m.position.set(x, y, z);
-    m.scale.set(r, r * 0.85, r);
-  }
-  S.glue(tuft);
-  const wisps = pinks.map(color => {
-    const mesh = piece(floss, puff, color);
-    mesh.visible = false;
-    mesh.castShadow = false;
-    return { mesh, t: 2 };
-  });
-  let brushing = false;
-  function float(x, z, travel, dt) {
-    const d = Math.hypot(x, z);
-    if (d > 0.92) brushing = false;
-    if (!brushing && d < 0.65 && travel > 0.001) {
-      brushing = true;
-      for (const [i, w] of wisps.entries()) {
-        w.mesh.position.set((i - 1) * 0.19, 0.28, rand() * 0.28 - 0.14);
-        w.t = -i * 0.12;
-        w.size = 0.055 + rand() * 0.04;
-        w.drift = rand() * 0.45 - 0.225;
-      }
-    }
-    tuft.scale.y += ((brushing ? 0.78 : 1) - tuft.scale.y) * (1 - Math.exp(-7 * dt));
-    for (const w of wisps) {
-      if (w.t >= 2) continue;
-      w.t += dt;
-      const m = w.mesh;
-      m.visible = w.t >= 0 && w.t < 2;
-      if (!m.visible) continue;
-      m.position.x += dt * (w.drift + 0.16 * Math.sin(4 * w.t + w.drift * 8));
-      m.position.y += dt * (0.52 + w.size * 2);
-      m.rotation.z += dt * w.drift * 4;
-      m.scale.setScalar(w.size * Math.min(1, w.t * 8, 2 - w.t));
-    }
-  }
-
   // A shallow saucer. A gentle inward slope gathers the balls into a new pile each time.
   const dip = patch('loose gumballs', 21.65, 0.014, 3.15);
   piece(dip, new THREE.CylinderGeometry(2.1, 2.14, 0.04, 40), '#98d7d2').position.y = 0.02;
@@ -241,19 +155,13 @@ export function candySteps(S) {
     balls.instanceMatrix.needsUpdate = true;
   }
 
-  let lastX, lastZ;
   return ({ dt }) => {
     const x = S.girl.x - ox,
       z = S.girl.z - oz;
-    const travel = Math.hypot(x - lastX, z - lastZ);
-    lastX = x;
-    lastZ = z;
     const grounded = Math.abs(S.girl.y || 0) < 0.35;
     for (const ripple of ripples) ripple(dt);
-    float(grounded ? x - floss.position.x : Infinity, z - floss.position.z, travel, dt);
     const n = Math.max(1, Math.ceil(dt * 90));
     for (let i = 0; i < n; i++) {
-      squish(grounded ? x - steps.position.x : Infinity, z - steps.position.z, dt / n);
       roll(x - dip.position.x, z - dip.position.z, dt / n, grounded);
     }
   };

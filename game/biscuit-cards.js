@@ -134,7 +134,7 @@ export function hedge(size, pink) {
   // (round clumps standing on the ground, all of each inside the card: they ran past its foot and were cut off flat there,
   // as if sunk into the earth, Oscar 2026-12-18 "the bushes ... are like inside the earth at the bottom". Under them a row of
   // small dark bumps, the shade where the bush meets the ground, its lowest points touching it)
-  return print(280, 160, size, ({ dot, path }) => {
+  const bush = print(280, 160, size, ({ dot, path }) => {
     for (let i = 0; i < 10; i++) dot(24 + i * 26, 146, 15, a[0], 11);
     for (let i = 0; i < 8; i++) {
       const x = 40 + i * 29,
@@ -154,6 +154,8 @@ export function hedge(size, pink) {
       }
     }
   });
+  bush.userData.flecks = a.slice(1, 3);
+  return bush;
 }
 export function tree(size, tint) {
   return print(240, 360, size, ({ dot, path, box }) => {
