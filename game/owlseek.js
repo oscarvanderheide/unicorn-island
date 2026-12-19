@@ -424,6 +424,8 @@ export function owlSeek(S, owlToy, o = {}) {
   // the lantern: a little paper lantern in her hand, and a warm light that goes with her
   const lantern = S.figure('uil-lantaarn', LANTERN);
   lantern.thing = true;
+  // (in her hand: it belongs against her)
+  lantern.with = girl;
   lantern.g.visible = false;
   const lamp = S.lamp(7, '#ffc98a', 7, 1.4),
     [lox, loz] = S.at([0, 0]);

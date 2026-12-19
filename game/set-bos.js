@@ -287,7 +287,9 @@ export default {
       SQ3 = [ox + 1.9, oz - 0.9], // the third squirrel's round tree, in the fawn's glade
       // the hedgehog's heap of leaves, well inside its lawn (Oscar: "the leaves are in a weird spot, at the edge of the slightly heightened patch of grass")
       HEAP = [nx + 0.6, nz + 0.1],
-      HARPIST = M([6.0, 5.2]), // the harpist, on a stump at the back of the landing glade, beside the way out
+      HARPIST = M([8.5, 5.6]), // the harpist, on his toadstool at the back of the landing glade, beside the sleeping birches
+      // and, the forest awake, his own place: on the far side of the fairy ring, the lawn in front of it for whoever listens
+      CONCERT = M([11.9, 5.8]),
       NEST = M([-5.4, -9.6]); // the owl's nest in an old hollow tree, a secret room past the boars
     // the rooms: [name, middle x, z, half width, half depth, its camera: from where (a unit step towards it), how far back,
     // how high]. The camera numbers follow the room's shot below: D = span / 1.02 (at least `min`), H = D * rise
@@ -317,7 +319,9 @@ export default {
     // the ways between them: [line, width]. Each bends once, so the room at its other end is not seen from the one it leaves
     const WAYCAM = camOf(11, 0.6);
     const WAYS = [
-      [[[4.8, 5.8], [3.6, 4.1], [1.8, 2.6], [0.2, 1.2]], 1.2], // the landing glade's way out, past the sleeping trees, to the beech
+      // the landing glade's way out, between the sleeping birches, to the beech: it leaves the glade's back straight away
+      // from the camera, so the birches stand either side of it in the picture, and bends west once it is in the wood
+      [[[6.4, 5.6], [6.3, 4.0], [5.4, 2.6], [3.4, 1.6], [0.9, 1.0]], 1.2],
       [[[-0.8, -3.3], [0.6, -4.8], [2.6, -6.2]], 1.2], // the beech, north-east up to the cave's hollow
       [[[0.9, -1.2], [4.0, -2.2], [7.2, -1.8], [10.2, -0.9]], 1.2], // east, from the beech to the fawn's glade
       [[[-6.0, -1.0], [-8.6, -2.2], [-11.6, -2.0]], 1.2], // west, from the beech to the witch's garden
@@ -377,6 +381,18 @@ export default {
       L.push(reach(L[L.length - 1], L[L.length - 2]));
     }
     for (const w of WAYS) w.pts = land(ribbon(w[0], w[1], 260 + WAYS.indexOf(w), 0.06));
+    // where the glade's way out leaves its lawn: the sleeping birches stand either side of it there (boswake.js)
+    const GL = room('glade'),
+      OUT = WAYS[0][0];
+    const gateAt = (() => {
+      const [a, b2] = OUT,
+        l = Math.hypot(b2[0] - a[0], b2[1] - a[1]),
+        d = [(b2[0] - a[0]) / l, (b2[1] - a[1]) / l];
+      let t = 0;
+      while (t < l && inPoly(GL.floor, a[0] + d[0] * t, a[1] + d[1] * t)) t += 0.05;
+      t += 0.2;
+      return { at: [a[0] + d[0] * t, a[1] + d[1] * t], across: [-d[1], d[0]], t };
+    })();
     // where she can stand: the rooms, the ways, the notches' flares (the treads have their own, above)
     for (const r of ROOMS) S.floor(H_GRASS, r.floor);
     for (const w of WAYS) S.floor(H_GRASS, w.pts);
@@ -470,7 +486,11 @@ export default {
       [ax + 1.5, az + 2.7],
       [hx - 2.1, hz + 1.2],
       [gx + 1.4, gz + 2.7],
-      [hwx - 3.2, hwz + 3.15]
+      [hwx - 3.2, hwz + 3.15],
+      // (the sleeping birches either side of the glade's way out, the harpist by them and on his toadstool by the ring)
+      ...[-0.95, 0.95].map(k => [gateAt.at[0] + gateAt.across[0] * k, gateAt.at[1] + gateAt.across[1] * k]),
+      HARPIST,
+      CONCERT
     ];
     // the owl's hide and seek by night (owlseek.js, Oscar 2026-12-03): four hiding places, each a hop out of the picture
     // from the last (measured in t-paper-owlfind.mjs), and her nest in the old hollow tree in its secret room. Since the
@@ -747,18 +767,26 @@ export default {
     // the harpist sits on a stump at the back of the landing glade, beside its way out, playing to the sleeping trees in it
     // (Oscar, 2026-12-19: "the initial area should be like an open place surrounded by trees, and we cant proceed and need
     // the interaction with the harp player"; he sat in the fairy ring, where a string hid under a toadstool right by him)
-    const harp = musician(S, 'harpist', PEOPLE2.harpist, PROPS2.noot2, HARPIST[0], HARPIST[1], {
-      sound: () => S.sfx.song('twinkle', 'harp'),
+    // (where she and the animals sit when he plays by the fairy ring: the lawn in front of it, [x, z, half width, half depth])
+    const CONCERT_RIM = [CONCERT[0] + 0.3, CONCERT[1] + 2.7, 2.1, 0.9];
+    const harpO = {
+      // (with the toadstools of the ring singing along, once the forest is awake)
+      sound: () => {
+        if (S.gear.forestAwake) for (let i = 0; i < 8; i++) setTimeout(() => wood.hop(i % 5, true), 700 + i * 420);
+        return S.sfx.song('twinkle', 'harp');
+      },
       play: [0, 1],
       rest: 0,
       end: 3,
       from: [0.33, 1.0],
       sink: 0.09,
-      solid: 0.5,
+      solid: 0,
       loop: 4.6,
-      rim: [HARPIST[0] + 0.4, HARPIST[1] + 1.5, 2.2, 1.1], // (in front of him, on the glade's lawn)
+      rim: CONCERT_RIM,
       guests: () => [live.egel, live.eekhoorn, live.eekhoorn2, live.eekhoorn3, live.hert, live.zwijn]
-    }); // she sits and listens, and all the forest's animals come and sit round the harp (not the owl on her ledge)   // (folk.js)
+    };
+    const harp = musician(S, 'harpist', PEOPLE2.harpist, PROPS2.noot2, HARPIST[0], HARPIST[1], harpO); // she sits and listens, and all the forest's animals come and sit round the harp (not the owl on her ledge)   // (folk.js)
+    const harpSolid = S.solid({ x: HARPIST[0], z: HARPIST[1], r: 0.5 });
     const thePicnic = picnic(S, gx - 0.1, H_GRASS + 0.02, gz + 0.1, [live.egel, live.eekhoorn]);
     const flies = {
       vlinder1: butterfly(S, BELLS[0] + 0.4, BELLS[1] - 0.3, 'v1'),
@@ -794,17 +822,6 @@ export default {
     // docs/islands/bos-harp-plan.md). Made last, after every throw of the dice, so nothing else on the island moves
     // The glade's own places, from its room and its way out: the sleepy trees stand across the way where it leaves the
     // glade's lawn, the bluebells line the way from there to the beech
-    const GL = room('glade'),
-      OUT = WAYS[0][0];
-    const gateAt = (() => {
-      const [a, b2] = OUT,
-        l = Math.hypot(b2[0] - a[0], b2[1] - a[1]),
-        d = [(b2[0] - a[0]) / l, (b2[1] - a[1]) / l];
-      let t = 0;
-      while (t < l && inPoly(GL.floor, a[0] + d[0] * t, a[1] + d[1] * t)) t += 0.05;
-      t += 0.45;
-      return { at: [a[0] + d[0] * t, a[1] + d[1] * t], across: [-d[1], d[0]], t };
-    })();
     const BLUES = (() => {
       // (six, alternately either side of the way, evenly from a step past the trees to its end)
       const pts = [];
@@ -846,6 +863,12 @@ export default {
       // glade's west corner, under the fairy ring's fifth toadstool, in a hollow log by the east shore
       hides: { pine: M([12.6, 4.4]), corner: M([2.8, 9.7]), toad: [FAIRY[0] + 0.9, FAIRY[1] + 0.1], log: M([12.2, 10.2]) },
       harpAt: HARPIST,
+      harpFace: -1,
+      concert: CONCERT,
+      concertFace: -1,
+      concertRim: CONCERT_RIM,
+      harpO,
+      harpSolid,
       spot: [HARPIST[0] + 1.1, HARPIST[1] + 0.45],
       zus: [HARPIST[0] + 2.1, HARPIST[1] + 0.95],
       view: [HARPIST[0] + 0.6, HARPIST[1] + 0.6],
@@ -1009,6 +1032,8 @@ export default {
         picnic: [gx - 0.2, gz + 1.3],
         witch: [hwx - 2.3, hwz + 2.85],
         harp: [HARPIST[0] + 0.6, HARPIST[1] + 1.3],
+        // (where he plays once the forest is awake, and she sits to listen)
+        concert: [CONCERT[0] + 0.3, CONCERT[1] + 2.4],
         clearing: [CR[0] + 0.3, CR[1] + 1.4],
         crossing: [CR[0] + 0.3, CR[1] + 1.4],
         grot: [rx, mouthZ + 0.5],

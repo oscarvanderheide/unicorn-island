@@ -4,7 +4,7 @@ Map: `SETS=bos node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). `bos-map-w
 The map is in the world's measure; `set-bos.js` uses its own: world = set + (2.04, -34.25). Coordinates below are the
 set's own.
 
-**2026-12-19: redone as rooms in a thick wood, with two coves and three sleepy trees at the glade's way out: `bos-rooms-plan.md` (built; it says what changed from the plan).**
+**2026-12-19: redone as rooms in a thick wood, with two coves: `bos-rooms-plan.md` (built; it says what changed from the plan). Later that day the island grew by a third, two sleeping birches bowed over the glade's way out took the place of the three sleepy trees (they stand up at the waking), and the harpist got his own place by the fairy ring where the animals come to listen (the plan's first section).**
 
 ## Why again
 

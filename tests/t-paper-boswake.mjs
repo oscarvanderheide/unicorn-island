@@ -1,8 +1,9 @@
 // The forest asleep and the harpist's strings (boswake.js; docs/islands/bos-harp-plan.md): from the story point at the
-// forest's landing, by real taps where they matter. She is closed in the glade by three sleepy trees; coming near the
-// harpist plays his film; the three strings of the first game (the west leaf pile, the glade's west corner, the hollow
-// log) are found and given; the waking plays and waits for three taps on the trees' bells, each tree going up in
-// sparkles; then the forest is awake, she walks out to the beech, and a reload keeps it so.
+// forest's landing, by real taps where they matter. She is closed in the glade by two birches asleep across its way out;
+// coming near the harpist plays his film; the three strings of the first game (the west leaf pile, the glade's west
+// corner, the hollow log) are found and given; the waking plays: the birches stand up and the harpist hops over to the
+// fairy ring; then the forest is awake, she walks out between the birches to the beech, a tap on the harpist where he
+// now sits and he plays and the animals come, and a reload keeps it so.
 //   SERVE=<port> PORT=<cdp> node cdp.mjs tests/t-paper-boswake.mjs
 //   STEP=look   only the first look (the closed glade, at 750 x 313)
 //   SAVE=1      also reload with a string in her hand and after one given (the saves)
@@ -42,8 +43,8 @@ export default async function (t) {
   ok(s.asleep, 'the forest is asleep at the story point');
   ok(s.inGlade, 'she is in the glade');
   await t.shot('tmp-shots/boswake-0-landing.png');
-  // the sleepy trees, from in front of them
-  const [gx, gz] = [s.trees[1][0], s.trees[1][1]];
+  // the sleeping birches, from in front of them
+  const [gx, gz] = [(s.trees[0][0] + s.trees[1][0]) / 2, (s.trees[0][1] + s.trees[1][1]) / 2];
   const beech = (await t.ev(`__p.places('bos')`)).crossing;
   await t.ev(`__p.placeAt(${gx + 1.2}, ${gz + 1.6})`);
   await t.sleep(2500);
@@ -171,30 +172,35 @@ export default async function (t) {
     await t.shot(`tmp-shots/boswake-w${k}.png`);
   }
   await wait(`(__p.toy('boswakker').waking || {}).phase === 3`, 20);
-  s = await st();
-  ok(s.waking && s.waking.phase === 3, 'the trees\' bells wait for her taps');
-  for (let i = 0; i < 3; i++) {
-    s = await st();
-    const b = s.bells[i];
-    const p = await tapAt(b[0], b[1] + 0.25, b[2]);
-    await t.sleep(1200);
-    console.log('bell', i, 'at', JSON.stringify(p), 'taps', JSON.stringify((await st()).waking));
-    await t.shot(`tmp-shots/boswake-bell${i}.png`);
-  }
-  for (let k = 0; k < 6; k++) {
-    await t.sleep(2200);
+  ok(true, 'the birches wake to his song');
+  for (let k = 0; k < 8; k++) {
+    await t.sleep(1500);
     await t.shot(`tmp-shots/boswake-x${k}.png`);
   }
   await wait(`__p.toy('boswakker').asleep === false && !document.body.classList.contains('cinema')`, 25);
   s = await st();
   ok(!s.asleep && !s.waking, 'the forest is awake');
-  ok(s.trees.every(q => q[2] === 'gone'), 'the sleepy trees are gone ' + JSON.stringify(s.trees));
+  ok(s.trees.every(q => q[2] === 'awake') && !s.wall, 'the birches stand, the way is open ' + JSON.stringify(s.trees));
+  const pl2 = await t.ev(`__p.places('bos')`);
+  ok(Math.hypot(s.harpist[0] - pl2.concert[0], s.harpist[1] - pl2.concert[1] + 2.4) < 0.6, 'the harpist sits by the fairy ring ' + JSON.stringify(s.harpist));
+  await t.shot('tmp-shots/boswake-y-open.png');
   // out where they stood, to the beech
   await t.ev(`__p.walkTo(${beech[0]}, ${beech[1]})`);
-  await t.sleep(7000);
+  await wait(`(() => { const g = __p.info().girl; return Math.hypot(g[0] - ${beech[0]}, g[1] - ${beech[1]}) < 1.5 })()`, 30);
   g = await her();
-  ok(Math.hypot(g[0] - beech[0], g[1] - beech[1]) < 1.5, `she walks out where they stood to the beech (${g[0].toFixed(2)}, ${g[1].toFixed(2)})`);
+  ok(Math.hypot(g[0] - beech[0], g[1] - beech[1]) < 1.5, `she walks out between the birches to the beech (${g[0].toFixed(2)}, ${g[1].toFixed(2)})`);
   await t.shot('tmp-shots/boswake-z-out.png');
+  // back to the harpist in his new place: a tap and he plays, she sits, the animals come and sit
+  await t.ev(`__p.walkTo(${pl2.concert[0]}, ${pl2.concert[1]})`);
+  await wait(`(() => { const g = __p.info(); return Math.hypot(g.girl[0] - ${pl2.concert[0]}, g.girl[1] - ${pl2.concert[1]}) < 0.6 })()`, 40);
+  await t.ev(`__p.tap('harpist')`);
+  await wait(`__p.toy('harpist').sitting`, 10);
+  ok((await t.ev(`__p.toy('harpist')`)).sitting, 'a tap on him: she sits and he plays');
+  // (guests counts the animals' groups, the boars one of them: six)
+  await wait(`__p.toy('harpist').guests >= 6`, 45);
+  const hs = await t.ev(`__p.toy('harpist')`);
+  ok(hs.guests >= 6, `the animals come and sit (${hs.guests} of 6 groups) ${JSON.stringify(hs.who)}`);
+  await t.shot('tmp-shots/boswake-z-concert.png');
   await t.ev('location.reload()');
   await t.sleep(1500);
   await wait('!!window.__p', 20);

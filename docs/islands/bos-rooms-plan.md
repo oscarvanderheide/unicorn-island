@@ -1,5 +1,38 @@
 # The forest as rooms in a thick wood (plan, 2026-12-19)
 
+**Second round, later on 2026-12-19.** Oscar: "i like how the forest feels now with paths between areas but i thikn the
+island can be made somewhat larger to make the areas be located a bit further apart. The starting quest is kinda
+confusing. the design of the sleeping trees is weird. if its sleeping trees. then the path should be blocked by the way
+they hang and then when the music plays they should get erect again not evaporate. but please reconsider their design
+carefully right now they look shit. after the quest the harp player should be seated in somewhere where we can
+intereact to make him play and animals will sit down. also make sure the signs on the signpost are oriented correctly
+when taking camera position into account. the varens ... that near the starting part that prevent girls from going to
+other paths ... i dunno it feels weird that we cant cross it." What changed:
+
+- **The island is 1.3 times as large** about the bridge's landing (`lands.js` `BOS_GROW`, `bosGrow`); the rooms keep their
+  size and move apart, the ways between them grow longer (`set-bos.js` `M`). The positions in this note below are from
+  before: in the set they pass through `M`. Walks of more than a few rooms go by the set's own route graph of its ways
+  (`S.routes` in `paper.js`), the local way-finding only reaching about 8 units.
+- **The sleeping trees are two young birches** (`boswake.js` `BIRCH`), one either side of the glade's way out, which now
+  leaves the glade's back straight away from the camera. Asleep, each is bowed over across the way, its crown low, its
+  hanging twigs reaching the grass, the two crowns meeting: a door of leaves, breathing (two poses in turn). A tap on one
+  asleep: it shivers and snores, a low soft note. Birches really do this: snow bows young ones over a path and they
+  straighten in spring. At "alle klokken luiden" each yawns (half up), stretches (its twigs shaken out, leaves flying)
+  and stands up straight, a beat after the other; from then on they are the way's two gateposts. The three blue trees
+  and their bells are gone, and with them her taps on the bells: the quest is find three strings, bring them, listen.
+- **Less confusing:** each place still holding a string twinkles in turn now and then, seen from anywhere in the glade,
+  heard only near it, so there is always something to go and look at.
+- **The harpist's own place:** asleep he sits beside the birches; at the waking he hops over on his toadstool, harp in
+  arms, to the far side of the fairy ring (`CONCERT` in `set-bos.js`). A tap on him there and he plays, the ring's
+  toadstools singing along, she sits on the lawn in front of the ring and the forest's animals come and sit round her
+  (`folk.js` musician, `harpO.rim`).
+- **The signpost** turns its boards to the camera: each board points left or right on the screen as its way runs as
+  seen from where the camera stands, tilted up for a way that runs away from it (`crossing.js` `aim`).
+- **The ferns** stand only along the rooms' rims and deep in the wood, never across a way or a lawn she might want to
+  cross; the low ones in front of the glade are gone.
+- Checked: `t-paper-boswake.mjs` all ok (asleep she cannot pass the birches; the strings; the waking; awake she walks
+  out between them to the beech; the harpist by the ring plays and all six groups of animals come); the owl's game.
+
 **Built 2026-12-19** with option B (two bays) and one change Oscar asked for when he chose it: "With two bays. also dont
 do like the "cross" of two sticks to block the area. instead we could have i dunno slightly different styled trees that
 evaporate when the harpist has done his thing." What was built, and where it went its own way from the plan below:
