@@ -463,7 +463,7 @@ export function biscuitGate(S) {
     const hug = n === 3 ? Math.sin(Math.PI * ease(age / 1.5)) : 0;
     const cross = ease((door - 0.28) / 0.72);
     parent.position.set(
-      0.85 + 0.42 * wait + 0.45 * hug + 2.65 * cross * cross,
+      0.85 + 0.42 * wait + 0.45 * hug + 2.3 * cross * cross,
       Math.abs(Math.sin(time * 7)) * 0.16 * (wait * (1 - wait) * 4 + cross * (1 - cross) * 4),
       2.54 - 1.67 * wait - 4.88 * cross
     );

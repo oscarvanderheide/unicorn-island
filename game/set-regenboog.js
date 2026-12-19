@@ -1273,7 +1273,7 @@ export default {
           // (looking up a little: the cake's top over the woods at the end of the way north, Oscar's "glimpsed over roofs")
           ly: 1.0,
           fy: 1,
-          near: NEAR,
+          near: -1.15,
           side: SIDE,
           dof: 0.6,
           range: 3
