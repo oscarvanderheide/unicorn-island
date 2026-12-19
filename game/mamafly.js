@@ -155,10 +155,14 @@ const C2 = {
   witch: 14.2, // one bubble over both: the witch on her broom
   end: 21.0
 };
-// where she lands: the lawn at the cake's front, a little to the right (clear of the wafers, the slide and the stair's foot;
-// the island's cameras look north, so from the lawn she is in front of the cake)
-const FALL_A = 1.2,
-  FALL_R = 3.3,
+// where she lands: the lawn on the cake's west side, a little towards its back. She leaps off after her mama, who has just
+// flown north-west to the castle (Oscar, 2026-12-19: "we can make the unicorn jump off from the other side, now it feels
+// as if she is jumping the wrong direction": she used to leap south-east, away from where mama went). Not straight at the
+// castle: then she would land behind the cake, out of sight of the garden's camera, which looks north
+const FALL_A = -2.75,
+  FALL_R = 3.8,
+  // (which way they all face on the top: to the left of the film's picture, where she leaps)
+  LEAP_FACE = -1,
   HANG_UP = 1.0,
   GRAV = 15;
 
@@ -251,7 +255,7 @@ export function mamaFlies(S, onIsland, hill = null) {
     coming = false,
     comingT = 0,
     callT = 0;
-  // the cake's top, the way she leaps (screen right in the film's shot), and where she lands
+  // the cake's top, the way she leaps (screen left in the film's shot), and where she lands
   const J = [Math.cos(FALL_A), Math.sin(FALL_A)];
   const topXZ = () => (hill ? [hill.top[0], hill.top[2]] : [girl.x, girl.z]);
   const topY = () => (hill ? hill.TOP : girl.y || 0);
@@ -286,18 +290,19 @@ export function mamaFlies(S, onIsland, hill = null) {
       z.z = spots.zus[1];
       z.walking = false;
       z.view = 'side';
-      z.face = 1;
+      z.face = LEAP_FACE;
     }
     const u = S.uni;
     if (u && !u.away) {
       u.x = spots.uni[0];
       u.z = spots.uni[1];
-      u.face = 1;
+      u.face = LEAP_FACE;
       u.lean = 0;
       u.lift = 0;
     }
-    // (the camera square to the way she leaps: she goes off to the right of the picture)
-    film.shot.yaw = -FALL_A;
+    // (the camera square to the way she leaps, from the cake's front: the ring of candles along its back stands behind
+    //  them, and she goes off to the left of the picture, towards the castle)
+    film.shot.yaw = Math.PI - FALL_A;
     film.look = [(spots.uni[0] + spots.zus[0]) / 2, (spots.uni[1] + spots.zus[1]) / 2];
     film.shot.span = 6.2;
     film.shot.ly = 0.05;
@@ -658,6 +663,8 @@ export function mamaFlies(S, onIsland, hill = null) {
       z.poseName = null;
       z.hopV = 2.2;
       zusDown.hatch = null;
+      // (then round the cake's front to the baby on its west side: straight across, she climbed onto its lowest tier)
+      zusDown.via = [hill.top[0] - 3.85, hill.top[2] + 2.9];
       return;
     }
     if (zusDown.hatch === 'down') {
@@ -716,6 +723,10 @@ export function mamaFlies(S, onIsland, hill = null) {
       return;
     }
     // on the lawn: over to her spot beside the baby, and there she stays, turned to her
+    if (zusDown.via) {
+      if (sisterRun(z, zusDown.via[0], zusDown.via[1], dt, 2.2)) zusDown.via = null;
+      return;
+    }
     const s = lawnSpots();
     if (sisterRun(z, s.zus[0], s.zus[1], dt, 2.2)) {
       z.view = 'side';
@@ -1084,7 +1095,7 @@ export function mamaFlies(S, onIsland, hill = null) {
           sfx.neigh();
         }
       }
-      // back on the cake, her girl and she across its top, side-on to the camera, she on the right, where she will leap
+      // back on the cake, her girl and she across its top, side-on to the camera, she on the left, where she will leap
       if (was < B.back && t >= B.back) {
         mama.g.visible = false;
         stage();
@@ -1098,12 +1109,12 @@ export function mamaFlies(S, onIsland, hill = null) {
         if (t < B.us || t >= B.shiver) u.view = 'side';
         if (t < B.drop) girl.walking = false;
         girl.view = 'side';
-        girl.face = 1;
+        girl.face = LEAP_FACE;
         const zs = sis();
         if (zs) {
           zs.walking = false;
           zs.view = 'side';
-          zs.face = 1;
+          zs.face = LEAP_FACE;
           if (at(B.glad + 1.2) || at(B.leap + 0.15) || at(B.drop + 0.1)) zs.hopV = 2;
         }
         // she is so excited: hop, hop, turning about, neighing, little stars and hearts
@@ -1122,7 +1133,7 @@ export function mamaFlies(S, onIsland, hill = null) {
         }
         // she stops, and looks up after her mama, up into the sky
         if (t >= B.look && t < B.ready) {
-          u.face = 1;
+          u.face = LEAP_FACE;
           u.lean = u.lean * Math.exp(-dt * 6) + 0.16 * Math.min(1, (t - B.look) / 0.4) * (1 - Math.exp(-dt * 6));
           if (at(B.look + 0.2)) sfx.peep();
           // (the camera a little wider and higher already, for the leap to come)
@@ -1136,7 +1147,7 @@ export function mamaFlies(S, onIsland, hill = null) {
         }
         // she wiggles her bottom, scraping a hoof, ready to go
         if (t >= B.ready && t < B.dash) {
-          u.face = 1;
+          u.face = LEAP_FACE;
           u.lean = -0.1 + Math.sin(t * 34) * 0.06;
           if (tick(5)) sfx.click();
           if (at(B.ready + 0.5)) sfx.neigh();
@@ -1225,7 +1236,8 @@ export function mamaFlies(S, onIsland, hill = null) {
           if (!cutDown && y < fallY - 2.2) {
             cutDown = true;
             film.look = [spots.hang[0], spots.hang[1]];
-            film.shot.ly = 0.9 - 0.5 - (girl.y || 0);
+            // (the lawn's own height: the garden stands raised on its sheet of sponge cake)
+            film.shot.ly = g0 + 0.9 - 0.5 - (girl.y || 0);
             film.shot.span = 6.6;
             film.shot.rise = 0.2;
             film.shot.dof = 0.2;

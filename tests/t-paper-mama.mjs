@@ -60,7 +60,8 @@ export default async function (t) {
   const u2 = (await t.ev('__p.info()')).uni;
   ok(Math.hypot(u2[0] - m.land[0], u2[1] - m.land[1]) < 0.2, 'her baby stayed where she fell (not down the slide)');
   // the parrot does not take the oar yet (she is put beside the boat at its jetty, and back)
-  const girlAt = (x, z) => t.ev(`(g => { g.x = ${x}; g.z = ${z}; })(__p.dbg.figures.find(f => f.name === 'girl'))`);
+  const girlAt = (x, z) =>
+    t.ev(`__p.watch('excuse', 2); (g => { g.x = ${x}; g.z = ${z}; })(__p.dbg.figures.find(f => f.name === 'girl'))`);
   const back = (await t.ev('__p.info()')).girl,
     stand = (await t.ev(`__p.toy('boot')`)).stands[1];
   await girlAt(stand[0], stand[1]);
