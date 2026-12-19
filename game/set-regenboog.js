@@ -42,6 +42,7 @@ import { seesaw } from './toys.js';
 import { chocolateFountain } from './chocfountain.js';
 import { regenboogLand, BACK } from './lands.js';
 import { gameHouse } from './games.js';
+import { jumpingGrove } from './jumping-grove.js';
 import { candySteps, raspberry } from './candysteps.js';
 import { gumballs } from './gumball.js';
 import { mamaFlies } from './mamafly.js';
@@ -360,8 +361,8 @@ export default {
     // professional decorators. how to group things"; and the scooter "in the area with the two gingerbread houses"): the
     // two houses face each other across the square's paving as across a lane. Each front is framed by a short fence of
     // candy canes along its outer side, two big lollipops stand like street lamps either side of the way north between
-    // them, and the kick scooter waits in its candy-cane rack on the bakery's lane side, to ride round the paving
-    const scooter = kickScooter(S, -8.55, 20.35, H_GRASS);
+    // them, and the kick scooter waits near the south wall, to ride round the paving
+    const scooter = kickScooter(S, -8.55, 25.1, H_GRASS);
     for (const [x0, z0, x1, z1] of [
       [-12.35, 19.8, -12.35, 21.6],
       [0.15, 19.8, 0.15, 21.6]
@@ -440,9 +441,23 @@ export default {
     const R = rng(805);
     // (each shakes when tapped, wobble.js)
     const shaker = wobbles(S);
-    const tall = (x, z, size, k) => {
+    let climbingTree;
+    const tall = (x, z, size, k, climb) => {
+      if (climb) size = 2.55;
       const o = put(tree(size, TINTS[k % TINTS.length]), x, levelAt(x, z), z);
-      shaker.add(o, ...S.at([x, z]), { top: size * 0.8, cols: [TINTS[k % TINTS.length], '#fff0f6', '#f2c65c'] });
+      if (climb) {
+        const [wx, wz] = S.at([x, z]);
+        climbingTree = {
+          obj: o,
+          x: wx,
+          z: wz + 0.14,
+          height: () => size * 0.98,
+          land() {
+            S.sfx.rustle();
+            S.confetti(wx, size * 0.83, wz, [TINTS[k % TINTS.length], '#fff0f6'], 8);
+          }
+        };
+      } else shaker.add(o, ...S.at([x, z]), { top: size * 0.8, cols: [TINTS[k % TINTS.length], '#fff0f6', '#f2c65c'] });
       S.solid({ x, z, r: 0.22 });
     };
     // the woods: two rows along the way north, a little staggered, so the garden only shows at their end
@@ -458,7 +473,7 @@ export default {
       //  behind them)
       [-10.6, 15.4],
       [-11.2, 13.6],
-      [-22.4, 16.6],
+      [-22.4, 16.6, true],
       [2.6, 16.4],
       [3.8, 9.4],
       [6.6, 8.6],
@@ -470,7 +485,7 @@ export default {
       [9.6, -11.0],
       // (deep in the woods' west side)
       [-11.8, 10.4]
-    ].forEach(([x, z], i) => tall(x, z, 4.2 + R() * 1.8, i));
+    ].forEach(([x, z, climb], i) => tall(x, z, 4.2 + R() * 1.8, i, climb));
     // gumdrop hedges: between the garden and the terrace, and between the garden and the sweets quarter
     const drop = (x, z, v) => {
       flora.add('gumdrop', x, levelAt(x, z), z, { v, scale: 0.85 + R() * 0.4 });
@@ -718,12 +733,13 @@ export default {
     }
     // the mushrooms to bounce on, in a ring at the bend under the terrace (wonders.js)
     const shrooms = [
-      mushroom(S, -21.0, H_GRASS, 18.6, 0.42, '#e98f8f', 0.6),
-      mushroom(S, -22.6, H_GRASS, 20.0, 0.5, '#f2b56b', 1),
+      mushroom(S, -20.45, H_GRASS, 18.05, 0.52, '#e98f8f', 0.6),
+      mushroom(S, -22.9, H_GRASS, 20.45, 0.55, '#f2b56b', 1),
       mushroom(S, -20.6, H_GRASS, 21.2, 0.62, '#bba6ea', 1.6),
-      mushroom(S, -23.4, H_GRASS, 18.2, 0.36, '#9ed9a0', 0.3)
+      mushroom(S, -24, H_GRASS, 18.15, 0.48, '#9ed9a0', 0.3)
     ];
 
+    const grove = jumpingGrove(S, shrooms, climbingTree);
     /* ---------------- the sweets quarter ---------------- */
     const folk = {
       suikerspin: candyFloss(S, MARKET[0][0], MARKET[0][1]),
@@ -881,8 +897,8 @@ export default {
       root.add(h);
     }
     const live = {
-      flamingo: flamingo(S, raspberry[0] - 0.56, raspberry[1] - 0.14),
-      flamingo2: flamingo(S, raspberry[0] + 0.98, raspberry[1] + 0.42, 'flamingo2'),
+      flamingo: flamingo(S, raspberry[0] - 0.56, raspberry[1] - 0.75),
+      flamingo2: flamingo(S, raspberry[0] + 0.98, raspberry[1] + 0.73, 'flamingo2'),
       papegaai: parrot(S, PERCH[0], PERCH[1], PERCH[2]),
       konijn: rabbit(S, HOLES)
     };
@@ -1224,6 +1240,7 @@ export default {
         regenboog: biscuits.entry,
         verf: pots,
         paddenstoel: shrooms[2],
+        springbos: grove,
         hagel: sprinkles,
         glitter,
         spekjes: mallows,
@@ -1423,7 +1440,7 @@ export default {
       ],
       spots: {
         kauwgomautomaat: gumMachine.spots.kauwgomautomaat,
-        scooter: [-8.65, H_GRASS + 0.4, 20.45],
+        scooter: [-8.55, H_GRASS + 0.4, 25.1],
         taartdeur: [CAKE[0] - 1.79, GH + 0.55, CAKE[1] + 1.79],
         regenboog: [-25.2, 1.97, 33.6],
         paddenstoel: [-20.6, 0.6, 21.2]

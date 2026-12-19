@@ -1,4 +1,4 @@
-// The candy town's kick scooter in its rack by the gingerbread bakery (Oscar 2026-12-18): a click on it, she hops on; a
+// The candy town's kick scooter by the south wall (Oscar 2026-12-18): a click on it, she hops on; a
 // finger held on the paving steers her round; a click on her, off
 const O = [135.049, 53.53];
 export default async function (t) {
@@ -14,7 +14,7 @@ export default async function (t) {
   const waitFor = async (js, secs) => { for (let i = 0; i < secs * 4; i++) { if (await t.ev(js)) return true; await t.sleep(250); } return false; };
   await t.ev(`__p.placeAt(${O[0] - 6}, ${O[1] + 23.5})`); await t.sleep(2500);
   await t.shot('tmp-shots/sc-0.png');
-  const p = await t.ev(`__p.screenOf(${O[0] - 8.6}, 0.45, ${O[1] + 20.4})`);
+  const p = await t.ev(`__p.screenOf(${O[0] - 8.55}, 0.45, ${O[1] + 25.1})`);
   await t.click(p[0], p[1]);
   ok(await waitFor(`__p.toy('step').riding === 'ride'`, 10), 'a click on the scooter: she hops on');
   // hold a finger on the paving to the east, then to the south

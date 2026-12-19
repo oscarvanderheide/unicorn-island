@@ -3,8 +3,8 @@ import { THREE, paper } from './kit.js';
 export const raspberry = [13, 19.6];
 const jellies = [
   [...raspberry, 2.1, 1.32, '#f55485', '#c33767', '#ff94ad'],
-  [-21, 12.4, 1.55, 1.25, '#ffab35', '#db6726', '#ffe588'],
-  [16.4, 11.3, 1.65, 1.3, '#a279ed', '#7750c3', '#ddbcff']
+  [-15.6, 13.1, 1.55, 1.25, '#ffab35', '#db6726', '#ffe588'],
+  [-17.5, 40.4, 1.65, 1.3, '#a279ed', '#7750c3', '#ddbcff']
 ];
 
 export function candySteps(S, flamingos) {
@@ -25,7 +25,7 @@ export function candySteps(S, flamingos) {
   }
 
   const ripples = jellies.map(([cx, cz, rx, rz, fill, edge, lip]) => {
-    const jelly = patch('jelly', cx, 0.006, cz);
+    const jelly = patch('jelly', cx, 0.012, cz);
     const surface = new THREE.RingGeometry(0, 1, 48, 20).rotateX(-Math.PI / 2);
     const pos = surface.attributes.position,
       rest = [],
@@ -89,7 +89,7 @@ export function candySteps(S, flamingos) {
           footprints.delete(f);
           continue;
         }
-        near.push({ x, z });
+        near.push({ x, z, f });
         const prev = footprints.get(f);
         if ((x / rx) ** 2 + (z / rz) ** 2 < 1 && (!prev || Math.hypot(x - prev.x, z - prev.z) > 0.52)) {
           waves.push({ x, z, t: 0 });
@@ -100,18 +100,34 @@ export function candySteps(S, flamingos) {
       top.userData.deformed = near.length > 0;
       for (const w of waves) w.t += dt;
       while (waves.length && waves[0].t >= 1.4) waves.shift();
-      for (let i = 0; i < pos.count; i++) {
+      function wave(x, z) {
         let dy = 0;
         for (const w of waves) {
-          const age = w.t - Math.hypot(pos.getX(i) - w.x, pos.getZ(i) - w.z) / 3.7;
+          const age = w.t - Math.hypot(x - w.x, z - w.z) / 3.7;
           if (age > 0) dy -= Math.sin(17 * age) * Math.exp(-4 * age) * (1 - w.t / 1.4);
         }
-        let clearance = 1;
+        return dy;
+      }
+      // A level patch rises with the wave beneath all four hooves. The stage
+      // resets the drawing each frame, keeping hops and walking height independent.
+      const pony = near.find(foot => foot.f === S.uni);
+      let rise = 0;
+      if (pony) {
+        const r = Math.hypot(pony.x / rx, pony.z / rz);
+        rise = Math.min(1, Math.max(0, (1 - r) * 3)) * 0.089 * (1 + Math.tanh(2.4 * wave(pony.x, pony.z)));
+        S.uni.g.position.y += rise;
+        if (S.riding()) S.girl.g.position.y += rise;
+      }
+      for (let i = 0; i < pos.count; i++) {
+        const dy = wave(pos.getX(i), pos.getZ(i));
+        let clearance = 1,
+          support = 0;
         for (const foot of near) {
           const d = Math.hypot(pos.getX(i) - foot.x, pos.getZ(i) - foot.z);
+          if (foot === pony) support = Math.min(1, Math.max(0, (0.85 - d) / 0.28));
           clearance = Math.min(clearance, Math.max(0, (d - 0.65) / 0.38));
         }
-        pos.setY(i, rest[i] * clearance * (1 + Math.tanh(2.4 * dy)));
+        pos.setY(i, Math.min(rest[i] * 2, rise * support + rest[i] * clearance * (1 + Math.tanh(2.4 * dy))));
         const light = 1 + 0.65 * Math.tanh(3 * dy);
         surface.attributes.color.setXYZ(i, colors[i * 3] * light, colors[i * 3 + 1] * light, colors[i * 3 + 2] * light);
       }
@@ -123,8 +139,6 @@ export function candySteps(S, flamingos) {
   });
   // A shallow saucer. A gentle inward slope gathers the balls into a new pile each time.
   const dip = patch('loose gumballs', 21.65, 0.014, 3.15);
-  piece(dip, new THREE.CylinderGeometry(2.1, 2.14, 0.04, 40), '#98d7d2').position.y = 0.02;
-  piece(dip, new THREE.TorusGeometry(2.06, 0.055, 6, 40), '#fff9e6').rotation.x = Math.PI / 2;
   const palette = ['#fa596e', '#ffbd32', '#6acbc0', '#9168cb', '#fc91bd', '#82b849'];
   const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(0.135, 12, 8), paper('#ffffff').clone(), 60);
   balls.material.roughness = 0.24;
@@ -179,7 +193,7 @@ export function candySteps(S, flamingos) {
         a.x *= 1.92 / r;
         a.z *= 1.92 / r;
       }
-      balls.setMatrixAt(i, matrix.makeTranslation(a.x, 0.175, a.z));
+      balls.setMatrixAt(i, matrix.makeTranslation(a.x, 0.135, a.z));
     }
     balls.instanceMatrix.needsUpdate = true;
   }

@@ -277,20 +277,23 @@ export function biscuitGate(S) {
     meeting = 0,
     sniff = 0;
   const count = () => gear.cubsHome || 0;
-  // the group hug (Oscar, 2026-12-18: "let them hug me. or like a group hug"): once the family is home inside the gate, a tap
-  // on any of them and she goes over; the three cubs run to her and squeeze round her, their parent leans in over them all,
-  // and hearts float up
+  // Outside the mint-roofed house. Tap one bear for a hug, then another to invite the whole family.
+  const home = [4.6, -9.35],
+    hugAt = [3.25, -6.75];
   let hugT = -1,
-    hugs = 0;
-  const HUGAT = [0.45, -2.85];
+    hugs = 0,
+    chosen = null,
+    join = -1;
+  const family = [parent, ...babies];
   const hugToy = {
+    lets: obj => family.some(b => b.userData.hug === obj.userData.tap),
     step(dt) {
       hugT += dt;
-      // (her baby trots aside to wait on her left, in the gate's opening: it stood in the wall's end)
+      // (her baby trots aside to wait on her left)
       const u = S.uni && !S.uni.away ? S.uni : null;
       if (u) {
-        const tx = ox + HUGAT[0] - 1.3,
-          tz = oz + HUGAT[1] + 0.35,
+        const tx = ox + hugAt[0] - 1.55,
+          tz = oz + hugAt[1] + 0.35,
           dx = tx - u.x,
           dz = tz - u.z,
           d = Math.hypot(dx, dz),
@@ -313,13 +316,20 @@ export function biscuitGate(S) {
       }
     }
   };
-  const groupHug = () => {
+  const hugBear = bear => {
+    if (S.playing() === hugToy && chosen !== bear && join < 0 && hugT < 2.6) {
+      join = hugT;
+      sfx.hello();
+      return;
+    }
     if (S.playing() || hugT >= 0) return;
     S.walkThen(
-      ox + HUGAT[0],
-      oz + HUGAT[1],
+      ox + hugAt[0],
+      oz + hugAt[1],
       () => {
         if (S.playing()) return;
+        chosen = bear;
+        join = -1;
         hugT = 0;
         hugs++;
         sfx.giggle ? sfx.giggle() : sfx.hello();
@@ -329,7 +339,6 @@ export function biscuitGate(S) {
     );
   };
   function guide() {
-    if (gear.biscuitOpen && parent.visible) return groupHug();
     if (S.playing() || gear.biscuitOpen || !parent.visible) return;
     if (count() === 3) {
       S.walkThen(ox, oz + 1.55, open, 1);
@@ -355,7 +364,9 @@ export function biscuitGate(S) {
   }
   for (const o of [parent, leaves, ...babies]) {
     o.userData.mobileTarget = o.userData.tapWhenVisible = true;
-    S.tap(o, guide, o === parent ? 'honingbeer' : o === leaves ? 'koekpoort' : undefined);
+    const tap = () => (gear.biscuitOpen && o !== leaves ? hugBear(o) : guide());
+    if (o !== leaves) o.userData.hug = tap;
+    S.tap(o, tap, o === parent ? 'honingbeer' : o === leaves ? 'koekpoort' : undefined);
   }
   function open() {
     if (S.playing() || gear.biscuitOpen || opening) return;
@@ -415,7 +426,7 @@ export function biscuitGate(S) {
     cutaway += (target - cutaway) * (1 - Math.exp(-7 * dt));
     wings.position.y = leaves.position.y = -8.5 * cutaway;
     // Keep the bay in the scene on both sides of the doorway, including on the way back.
-    if (girl.z < oz - 9 || Math.abs(girl.x - ox) > 33 || girl.z > oz + 19) {
+    if (girl.z < oz - 13 || Math.abs(girl.x - ox) > 33 || girl.z > oz + 19) {
       landed = false;
       if (gear.biscuitOpen && opening === 1 && hugT < 0) return;
     }
@@ -462,11 +473,17 @@ export function biscuitGate(S) {
     const wait = n === 3 ? ease((age - 1.5) / 1.4) : 0;
     const hug = n === 3 ? Math.sin(Math.PI * ease(age / 1.5)) : 0;
     const cross = ease((door - 0.28) / 0.72);
+    // Clear the doorway before turning toward the house.
+    const porch = ease((cross - 0.45) / 0.55);
     parent.position.set(
       0.85 + 0.42 * wait + 0.45 * hug + 2.3 * cross * cross,
       Math.abs(Math.sin(time * 7)) * 0.16 * (wait * (1 - wait) * 4 + cross * (1 - cross) * 4),
       2.54 - 1.67 * wait - 4.88 * cross
     );
+    parent.position.x += (home[0] - parent.position.x) * porch;
+    parent.position.z += (home[1] - parent.position.z) * porch;
+    const px = parent.position.x,
+      pz = parent.position.z;
     parent.rotation.z = (n === 3 ? 0.09 : 0.035) * Math.sin(time * (n === 3 ? 5 : 3));
     sad.visible = !gear.metCub || meeting > 0.55;
     happy.visible = !sad.visible;
@@ -484,10 +501,14 @@ export function biscuitGate(S) {
     const gk = hugT >= 0 ? ease(hugT / 0.5) * (1 - ease((hugT - 2.7) / 0.6)) : 0,
       gx = girl.x - ox,
       gz = girl.z - oz;
+    const squeeze = bear => gk * (bear === chosen ? 1 : join < 0 ? 0 : ease((hugT - join) / 0.55));
+    const mom = squeeze(parent);
+    if (mom > 0) {
+      parent.position.x += (gx + 0.05 - parent.position.x) * mom;
+      parent.position.z += (gz - 0.42 - parent.position.z) * mom;
+      parent.rotation.z = 0.08 * Math.sin(hugT * 6) * mom;
+    }
     if (gk > 0) {
-      parent.position.x += (gx + 0.05 - parent.position.x) * gk * 0.75;
-      parent.position.z += (gz - 0.42 - parent.position.z) * gk * 0.75;
-      parent.rotation.z = 0.08 * Math.sin(hugT * 6) * gk;
       if (Math.floor((hugT - e.dt) * 1.4) !== Math.floor(hugT * 1.4) && hugT < 2.6)
         S.confetti(ox + gx, 1.7, oz + gz + 0.3, ['#ff8fb4', '#f4a6c4', '#fff0f6', '#e8505b'], 7, undefined, 1.3);
     }
@@ -499,16 +520,18 @@ export function biscuitGate(S) {
     ];
     babies.forEach((b, i) => {
       b.visible = hunt.home(i) && parent.visible;
-      const x = parent.position.x + 0.86 + i * 0.73 - hug * (0.44 + i * 0.18) - wait * (2.5 + i * 1.28);
-      const bx = x,
+      const x = px + 0.86 + i * 0.73 - hug * (0.44 + i * 0.18) - wait * (2.5 + i * 1.28);
+      const bx = x + (px - 1.05 - i * 0.92 - x) * porch,
         by = 0.04 + Math.max(0, Math.sin(time * 5 + i * 1.4)) * 0.125,
-        bz = parent.position.z + 0.31 + i * 0.13 - wait * 0.32;
+        bz = pz + 0.31 + i * 0.13 - wait * 0.32 + porch * 0.5;
+      const k = squeeze(b),
+        offset = -0.48 + (HUG[i][0] + 0.48) * (join < 0 ? 0 : ease((hugT - join) / 0.55));
       b.position.set(
-        bx + (gx + HUG[i][0] - bx) * gk,
-        by + gk * 0.05 * Math.abs(Math.sin(hugT * 8 + i)),
-        bz + (gz + HUG[i][1] - bz) * gk
+        bx + (gx + offset - bx) * k,
+        by + k * 0.05 * Math.abs(Math.sin(hugT * 8 + i)),
+        bz + (gz + HUG[i][1] - bz) * k
       );
-      b.scale.set(1 + 0.05 * gk * Math.sin(hugT * 10 + i), 1 - 0.05 * gk * Math.sin(hugT * 10 + i), 1);
+      b.scale.set(1 + 0.05 * k * Math.sin(hugT * 10 + i), 1 - 0.05 * k * Math.sin(hugT * 10 + i), 1);
     });
   }
   return {
@@ -523,6 +546,8 @@ export function biscuitGate(S) {
       town: !!gear.biscuitOpen,
       bear: parent.visible,
       hugs,
+      huggingBear: hugT < 0 ? null : join >= 0 ? 'all' : family.indexOf(chosen),
+      family: family.map(b => S.onScreen(ox + b.position.x, b === parent ? 0.7 : 0.44, oz + b.position.z)),
       hugging: hugT >= 0,
       ...hunt.state()
     })

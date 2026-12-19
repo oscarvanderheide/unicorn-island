@@ -475,8 +475,16 @@ export function mushroom(S, x, y, z, r = 0.5, col = '#e98f8f', power = 1) {
     t = 0;
     sfx.boing();
   };
-  S.tap(g, boing);
   return {
+    obj: g,
+    x: wx,
+    z: wz,
+    height: () => h + r * 0.62 * cap.scale.y,
+    land() {
+      bounces++;
+      cool = 0.6;
+      boing();
+    },
     state: () => ({ bounces }),
     step({ dt }) {
       cool -= dt;

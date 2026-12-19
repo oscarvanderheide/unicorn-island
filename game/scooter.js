@@ -1,11 +1,11 @@
-// A kick scooter to ride, standing in a rack (Oscar, 2026-12-18, on the candy town: "something like the scooter thats on
+// A kick scooter to ride (Oscar, 2026-12-18, on the candy town: "something like the scooter thats on
 // the secret island couuld be nice to ride here. maybe let it be in the area with the two gingerbread houses"). It rides as
 // the traffic island's does (set-verkeer.js): a tap on it and she hops on; a finger on the ground steers her, a kick now and
 // then, gliding between; a tap on her and she hops off, and it stays where she left it. A tap on it again takes her to it.
 // Its colours are the candy town's: a pink wafer deck, a candy-cane stem, mint wheels.
 import { THREE, paper, card, edgeMat } from './kit.js';
 
-/** at (x, z), the set's measure, on ground of height y; the rack along the x axis behind it */
+/** at (x, z), the set's measure, on ground of height y */
 export function kickScooter(S, x, z, y = 0, o = {}) {
   const { girl, sfx, root } = S,
     [ox, oz] = S.at([0, 0]),
@@ -16,13 +16,6 @@ export function kickScooter(S, x, z, y = 0, o = {}) {
     p.add(m);
     return m;
   };
-  // the rack: two candy-cane posts and a bar
-  for (const dx of [-0.6, 0.6]) {
-    for (let k = 0; k < 4; k++)
-      add(box(0.08, 0.15, 0.08, k % 2 ? '#fbf5ea' : '#e8505b'), x + dx, y + 0.075 + k * 0.15, z - 0.3);
-  }
-  add(box(1.3, 0.07, 0.08, '#e8505b'), x, y + 0.58, z - 0.3);
-  S.solid({ x, z: z - 0.3, r: 0.2 });
   // the scooter
   const g = new THREE.Group();
   g.userData.live = true;
