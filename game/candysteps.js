@@ -1,5 +1,15 @@
 import { THREE, paper, rng } from './kit.js';
 
+// One jelly along each path out of the square. Leave room for the scalloped edges.
+const jellies = [
+  [10, 15.7, '#f55485', '#c33767', '#ff94ad'],
+  [-15.6, 20.6, '#ffab35', '#db6726', '#ffe588'],
+  [-5, 10.4, '#a279ed', '#7750c3', '#ddbcff']
+];
+export function onJelly(x, z) {
+  return jellies.some(([cx, cz]) => ((x - cx) / 2.15) ** 2 + ((z - cz) / 1.75) ** 2 < 1);
+}
+
 // All four play on contact. Keep the walking surface clear, even while the sweets swell back up.
 export function candySteps(S) {
   const rand = rng(918),
@@ -19,76 +29,74 @@ export function candySteps(S) {
     return mesh;
   }
 
-  // A scalloped raspberry jelly. Each footfall sends a crest across the whole surface.
-  const jelly = patch('jelly', 10, 0.006, 15.7);
-  const surface = new THREE.RingGeometry(0, 1, 48, 20).rotateX(-Math.PI / 2);
-  const pos = surface.attributes.position,
-    rest = [],
-    colors = [],
-    waves = [];
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i),
-      z = pos.getZ(i),
-      r = Math.hypot(x, z);
-    const scallop = 1 + 0.045 * Math.cos(9 * Math.atan2(z, x));
-    const h = 0.089 * (1 - r ** 14);
-    pos.setXYZ(i, x * scallop * 1.65, h, z * scallop * 1.3);
-    rest.push(h);
-    const shine = (x + 0.42) ** 2 + 5 * (z + 0.54) ** 2 < 0.055;
-    colors.push(
-      ...new THREE.Color(shine ? '#fff1ed' : r > 0.91 ? '#c33767' : r > 0.81 ? '#ff94ad' : '#f55485').toArray()
-    );
-  }
-  surface.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  const top = piece(jelly, surface, '#ffffff');
-  top.material = top.material.clone();
-  top.material.vertexColors = true;
-  top.material.roughness = 0.33;
-  // The figures are upright paper cards. Keep a flat patch under each set of feet
-  // so a wave never cuts across the unicorn's legs, even when she stops mid-stride.
-  const footprints = new Map();
-  function ripple(dt) {
-    const sister = S.zus?.();
-    const near = [];
-    for (const f of [S.girl, S.uni, sister?.out && sister]) {
-      if (!f || f.away) continue;
-      const x = f.x - ox - jelly.position.x,
-        z = f.z - oz - jelly.position.z;
-      if (Math.abs(f.y || 0) > 0.35 || Math.abs(x) > 2.7 || Math.abs(z) > 2.4) {
-        footprints.delete(f);
-        continue;
-      }
-      near.push({ x, z });
-      const prev = footprints.get(f);
-      if ((x / 1.65) ** 2 + (z / 1.3) ** 2 < 1 && (!prev || Math.hypot(x - prev.x, z - prev.z) > 0.52)) {
-        waves.push({ x, z, t: 0 });
-        footprints.set(f, { x, z });
-      }
-    }
-    if (!waves.length && !near.length && !top.userData.deformed) return;
-    top.userData.deformed = near.length > 0;
-    for (const w of waves) w.t += dt;
-    while (waves.length && waves[0].t >= 1.4) waves.shift();
+  const ripples = jellies.map(([cx, cz, fill, edge, lip]) => {
+    const jelly = patch('jelly', cx, 0.006, cz);
+    const surface = new THREE.RingGeometry(0, 1, 48, 20).rotateX(-Math.PI / 2);
+    const pos = surface.attributes.position,
+      rest = [],
+      colors = [],
+      waves = [];
     for (let i = 0; i < pos.count; i++) {
-      let dy = 0;
-      for (const w of waves) {
-        const age = w.t - Math.hypot(pos.getX(i) - w.x, pos.getZ(i) - w.z) / 3.7;
-        if (age > 0) dy -= Math.sin(17 * age) * Math.exp(-4 * age) * (1 - w.t / 1.4);
-      }
-      let clearance = 1;
-      for (const foot of near) {
-        const d = Math.hypot(pos.getX(i) - foot.x, pos.getZ(i) - foot.z);
-        clearance = Math.min(clearance, Math.max(0, (d - 0.65) / 0.38));
-      }
-      pos.setY(i, rest[i] * clearance * (1 + Math.tanh(2.4 * dy)));
-      const light = 1 + 0.65 * Math.tanh(3 * dy);
-      surface.attributes.color.setXYZ(i, colors[i * 3] * light, colors[i * 3 + 1] * light, colors[i * 3 + 2] * light);
+      const x = pos.getX(i),
+        z = pos.getZ(i),
+        r = Math.hypot(x, z);
+      const scallop = 1 + 0.045 * Math.cos(9 * Math.atan2(z, x));
+      const h = 0.089 * (1 - r ** 14);
+      pos.setXYZ(i, x * scallop * 1.65, h, z * scallop * 1.3);
+      rest.push(h);
+      const shine = (x + 0.42) ** 2 + 5 * (z + 0.54) ** 2 < 0.055;
+      colors.push(...new THREE.Color(shine ? '#fff1ed' : r > 0.91 ? edge : r > 0.81 ? lip : fill).toArray());
     }
-    surface.attributes.color.needsUpdate = true;
-    pos.needsUpdate = true;
-    surface.computeVertexNormals();
-  }
-
+    surface.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    const top = piece(jelly, surface, '#ffffff');
+    top.material = top.material.clone();
+    top.material.vertexColors = true;
+    top.material.roughness = 0.33;
+    // The figures are upright paper cards. Keep a flat patch under each set of feet
+    // so a wave never cuts across the unicorn's legs, even when she stops mid-stride.
+    const footprints = new Map();
+    return function ripple(dt) {
+      const sister = S.zus?.();
+      const near = [];
+      for (const f of [S.girl, S.uni, sister?.out && sister]) {
+        if (!f || f.away) continue;
+        const x = f.x - ox - jelly.position.x,
+          z = f.z - oz - jelly.position.z;
+        if (Math.abs(f.y || 0) > 0.35 || Math.abs(x) > 2.7 || Math.abs(z) > 2.4) {
+          footprints.delete(f);
+          continue;
+        }
+        near.push({ x, z });
+        const prev = footprints.get(f);
+        if ((x / 1.65) ** 2 + (z / 1.3) ** 2 < 1 && (!prev || Math.hypot(x - prev.x, z - prev.z) > 0.52)) {
+          waves.push({ x, z, t: 0 });
+          footprints.set(f, { x, z });
+        }
+      }
+      if (!waves.length && !near.length && !top.userData.deformed) return;
+      top.userData.deformed = near.length > 0;
+      for (const w of waves) w.t += dt;
+      while (waves.length && waves[0].t >= 1.4) waves.shift();
+      for (let i = 0; i < pos.count; i++) {
+        let dy = 0;
+        for (const w of waves) {
+          const age = w.t - Math.hypot(pos.getX(i) - w.x, pos.getZ(i) - w.z) / 3.7;
+          if (age > 0) dy -= Math.sin(17 * age) * Math.exp(-4 * age) * (1 - w.t / 1.4);
+        }
+        let clearance = 1;
+        for (const foot of near) {
+          const d = Math.hypot(pos.getX(i) - foot.x, pos.getZ(i) - foot.z);
+          clearance = Math.min(clearance, Math.max(0, (d - 0.65) / 0.38));
+        }
+        pos.setY(i, rest[i] * clearance * (1 + Math.tanh(2.4 * dy)));
+        const light = 1 + 0.65 * Math.tanh(3 * dy);
+        surface.attributes.color.setXYZ(i, colors[i * 3] * light, colors[i * 3 + 1] * light, colors[i * 3 + 2] * light);
+      }
+      surface.attributes.color.needsUpdate = true;
+      pos.needsUpdate = true;
+      surface.computeVertexNormals();
+    };
+  });
   const steps = patch('marshmallows', 13.22, 0, 11.5);
   const pillow = new THREE.LatheGeometry(
     [
@@ -119,54 +127,54 @@ export function candySteps(S) {
     }
   }
 
-  // Tufts break free from the same low, fluffy clumps that sway as she passes.
-  const floss = patch('floss bushes', 10.65, 0.014, 1.1);
-  floss.scale.y = 0.68;
+  // One scrap of spun sugar by the cart. Only a fresh brush releases more fluff.
+  const floss = patch('cotton candy', 11.52, 0.014, 0.85);
   const puff = new THREE.DodecahedronGeometry(1, 1);
-  const pinks = ['#ff96c6', '#ffc2dc', '#ffe2ed'];
-  const bushes = [-1, 0, 1].map((i, k) => {
-    const bush = new THREE.Group();
-    bush.position.set(i * 0.65, 0, i * 0.8);
-    floss.add(bush);
-    for (let j = 0; j < 7; j++) {
-      const tuft = piece(bush, puff, pinks[(j + k) % 3]);
-      tuft.position.set(0.32 * Math.cos(j), j === 6 ? 0.47 : 0.22 + rand() * 0.1, 0.32 * Math.sin(j));
-      tuft.scale.setScalar(0.3 + rand() * 0.11);
-    }
-    S.glue(bush);
-    return { bush, cool: 0 };
-  });
-  const wisps = Array.from({ length: 36 }, (_, i) => {
-    const mesh = piece(floss, puff, pinks[i % 3]);
+  const pinks = ['#ffb3cf', '#ffd1df', '#ffe7ee'];
+  const tuft = new THREE.Group();
+  floss.add(tuft);
+  for (const [x, y, z, r, c] of [
+    [-0.27, 0.13, 0.01, 0.23, 0],
+    [0.22, 0.15, -0.06, 0.26, 1],
+    [-0.04, 0.2, -0.08, 0.29, 1],
+    [0.05, 0.12, 0.17, 0.19, 2],
+    [-0.18, 0.13, 0.16, 0.15, 2]
+  ]) {
+    const m = piece(tuft, puff, pinks[c]);
+    m.position.set(x, y, z);
+    m.scale.set(r, r * 0.85, r);
+  }
+  S.glue(tuft);
+  const wisps = pinks.map(color => {
+    const mesh = piece(floss, puff, color);
     mesh.visible = false;
-    return { mesh };
+    mesh.castShadow = false;
+    return { mesh, t: 2 };
   });
-  let next = 0;
+  let brushing = false;
   function float(x, z, travel, dt) {
-    for (const b of bushes) {
-      const p = b.bush.position;
-      b.cool -= dt;
-      if (travel > 0.001 && Math.hypot(x - p.x, z - p.z) < 0.87 && b.cool <= 0) {
-        b.cool = 0.32;
-        for (let j = 0; j < 7; j++) {
-          const w = wisps[next++ % wisps.length];
-          w.mesh.visible = true;
-          w.mesh.position.set(p.x + rand() - 0.5, 0.45 + rand() * 0.3, p.z + rand() - 0.5);
-          Object.assign(w, { t: 0, dx: rand() - 0.5, dz: rand() - 0.5, size: 0.06 + rand() * 0.11 });
-        }
+    const d = Math.hypot(x, z);
+    if (d > 0.92) brushing = false;
+    if (!brushing && d < 0.65 && travel > 0.001) {
+      brushing = true;
+      for (const [i, w] of wisps.entries()) {
+        w.mesh.position.set((i - 1) * 0.19, 0.28, rand() * 0.28 - 0.14);
+        w.t = -i * 0.12;
+        w.size = 0.055 + rand() * 0.04;
+        w.drift = rand() * 0.45 - 0.225;
       }
-      b.bush.scale.y = 1 - 0.34 * Math.max(0, b.cool / 0.32);
     }
+    tuft.scale.y += ((brushing ? 0.78 : 1) - tuft.scale.y) * (1 - Math.exp(-7 * dt));
     for (const w of wisps) {
-      const m = w.mesh;
-      if (!m.visible) continue;
+      if (w.t >= 2) continue;
       w.t += dt;
-      m.position.x += dt * (w.dx + 0.38 * Math.sin(5 * w.t + w.dz * 6));
-      m.position.z += dt * w.dz;
-      m.position.y += dt * (0.65 + w.size * 3);
-      m.rotation.z += dt * w.dx * 5;
-      m.scale.setScalar(w.size * Math.max(0, 1 - (w.t / 2.2) ** 2));
-      m.visible = w.t < 2.2;
+      const m = w.mesh;
+      m.visible = w.t >= 0 && w.t < 2;
+      if (!m.visible) continue;
+      m.position.x += dt * (w.drift + 0.16 * Math.sin(4 * w.t + w.drift * 8));
+      m.position.y += dt * (0.52 + w.size * 2);
+      m.rotation.z += dt * w.drift * 4;
+      m.scale.setScalar(w.size * Math.min(1, w.t * 8, 2 - w.t));
     }
   }
 
@@ -241,7 +249,7 @@ export function candySteps(S) {
     lastX = x;
     lastZ = z;
     const grounded = Math.abs(S.girl.y || 0) < 0.35;
-    ripple(dt);
+    for (const ripple of ripples) ripple(dt);
     float(grounded ? x - floss.position.x : Infinity, z - floss.position.z, travel, dt);
     const n = Math.max(1, Math.ceil(dt * 90));
     for (let i = 0; i < n; i++) {

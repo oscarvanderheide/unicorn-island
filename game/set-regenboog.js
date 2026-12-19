@@ -42,7 +42,7 @@ import { seesaw } from './toys.js';
 import { chocolateFountain } from './chocfountain.js';
 import { regenboogLand, BACK } from './lands.js';
 import { gameHouse } from './games.js';
-import { candySteps } from './candysteps.js';
+import { candySteps, onJelly } from './candysteps.js';
 import { gumballs } from './gumball.js';
 import { mamaFlies } from './mamafly.js';
 import { macaronHill } from './macarons.js';
@@ -390,11 +390,7 @@ export default {
             z = az + (bz - az) * t;
           out.push([x, z]);
           // The jelly and marshmallows replace the biscuit stones on this stretch.
-          if (
-            pts === EAST &&
-            ((x - 10) ** 2 / 2.15 ** 2 + (z - 15.7) ** 2 / 1.75 ** 2 < 1 || Math.abs(z - 11.5) < 0.94)
-          )
-            continue;
+          if (onJelly(x, z) || (pts === EAST && Math.abs(z - 11.5) < 0.94)) continue;
           const d = slab(
             blob(x, z, 0.44, 0.34, 130 + seed + out.length, 14),
             levelAt(x, z) + 0.026,
