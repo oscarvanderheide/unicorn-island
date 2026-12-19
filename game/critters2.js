@@ -577,11 +577,14 @@ export function peacock(S, x, z) {
     f = make(S, 'pauw', x, z);
   let t = -1,
     fans = 0,
-    shimmers = 0;
+    shimmers = 0,
+    rest = 0,
+    away = false;
   f.onTap = () => {
     if (t < 0) {
       t = 0;
       fans++;
+      away = true;
       sfx.flutter();
     } else if (t > 0.7) {
       shimmers++;
@@ -598,6 +601,16 @@ export function peacock(S, x, z) {
     step({ dt }) {
       if (t < 0) {
         if (near(f, girl, 2.4)) look(f, girl);
+        // she comes up to it: it shows off its fan by itself (Oscar, 2026-12-19: "de pauw die zijn staart opzet ook"),
+        // and not again until she has gone away and come back
+        rest -= dt;
+        if (rest <= 0 && near(f, girl, 1.7) && !away) {
+          t = 0;
+          fans++;
+          sfx.flutter();
+          away = true;
+        }
+        if (!near(f, girl, 3.2)) away = false;
         return;
       }
       const was = t;
@@ -606,7 +619,10 @@ export function peacock(S, x, z) {
         f.hopV = 1.4;
         sfx.swish(3);
       }
-      if (t > 5.5) t = -1;
+      if (t > 5.5) {
+        t = -1;
+        rest = 2;
+      }
     }
   };
 }

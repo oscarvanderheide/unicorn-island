@@ -31,6 +31,7 @@ import { PEOPLE2, PROPS2 } from './people2.js';
 import { kasteelLand, BACK } from './lands.js';
 import { roseHedge, pennant, goldBall } from './flora.js';
 import { cardField } from './cardfield.js';
+import { leafPiles } from './leafpile.js';
 import { BUD } from './sweetcards.js';
 import { ROSE, CYPRESS, TOPIARY } from './flowercards.js';
 
@@ -578,6 +579,27 @@ export default {
       flora.add('rose', x, y, z, { v: o.col === '#d9706c' ? 1 : 0, scale: o.big * 0.95 });
     flora.build();
     const grass = meadow(S, spots.length, () => spots[si++] || null, 762, 0, undefined, bunch);
+    // fallen petals inside the two rose rings, the pink one round the landing and the red one on the terrace: run through
+    // them and they whirl up and flutter down, as the forest's leaves (leafpile.js; Oscar, 2026-12-19: "de rozenblaadjes
+    // vind ik zeker leuk")
+    const groundAt = (x, z) => S.heightAt(...S.at([x, z])) ?? H_GRASS,
+      onLawn = (x, z) => S.heightAt(...S.at([x, z])) !== null,
+      PETAL = [0, 1, 2, 3, 4, 5, 6, 7].map(k => {
+        const a = (k / 8) * Math.PI * 2;
+        return [Math.cos(a) * 0.05 * (1 + 0.25 * Math.cos(a)), Math.sin(a) * 0.038];
+      });
+    const petals = [
+      leafPiles(S, [[-21.0, CZ + 0.15, 40, 0.95]], groundAt, onLawn, {
+        shape: PETAL,
+        cols: ['#f4a6c4', '#f7c1d4', '#e98fb0', '#fbd9e4'],
+        mound: '#f2b3c9'
+      }),
+      leafPiles(S, [[XE, 4.5, 28, 0.6]], groundAt, onLawn, {
+        shape: PETAL,
+        cols: ['#d9706c', '#e58a84', '#c85f5b'],
+        mound: '#d47a74'
+      })
+    ];
 
     return {
       start: [-21.2, 0.6],
@@ -594,9 +616,20 @@ export default {
         bunch.step(e);
         flora.step(e);
         grass.step(e);
+        for (const p of petals) p.step(e);
         for (const q of [...beds, ...benches, ...lamps, ...mills, ...Object.values(live)]) if (!q.f?.perched) q.step(e);
       },
-      toys: { ...live, kasteel: burg, draaimolen: turn, bal: well, bos: bunch, gras: grass, bloemen: flora },
+      toys: {
+        ...live,
+        rozenblaadjes: petals[0],
+        rozenblaadjes2: petals[1],
+        kasteel: burg,
+        draaimolen: turn,
+        bal: well,
+        bos: bunch,
+        gras: grass,
+        bloemen: flora
+      },
       shots: [
         { name: 'poort', zone: [-4.6, -4.2, 4.6, -0.9], span: 17, tall: 11, rise: 0.26, ly: 2.6 }, // before the castle: low and far enough back to see its roofs, and looking up a little: the tower's top shows
         { name: 'kasteel', span: 15, tall: 8.5, rise: 0.32 }
