@@ -30,6 +30,7 @@ import { jetty } from './jetty.js';
 import { cottage, shore, meadow, bouquet, pinwheel, bench, lantern, GROUND } from './props.js';
 import { cardField } from './cardfield.js';
 import { LAVENDER, POPPY, WHEAT, DANDELION } from './flowercards.js';
+import { fluff, movers } from './walkfx.js';
 import { kite, balloon } from './toys.js';
 import { butterfly } from './critters.js';
 import { baker, painter, musician } from './folk.js';
@@ -601,7 +602,10 @@ export default {
       [28.3, 2.8],
       [26.9, 3.1]
     ];
-    // a tap: she picks one, like any flower; walking through one blows its seeds off, and it is a bare stalk for a while
+    // a tap: she picks one, like any flower; walking through one blows its seeds off, and it is a bare stalk for a while.
+    // The seeds are little paper parachutes that ride the meadow's wind a long way before they come down (walkfx.js;
+    // Oscar, 2026-12-19: "de paardenbloemen in de wei, ja, ook een goed idee"). Her unicorn and her sister blow them too
+    const seeds = fluff(S, { wind: [0.5, -0.15] });
     const clocks = CLOCKS.map(([x, z], i) => {
       const c = flora.add('dandelion', x, H_GRASS, z, { v: 0, scale: 0.9 + (i % 5) * 0.06 }),
         [wx, wz] = S.at([x, z]);
@@ -615,13 +619,16 @@ export default {
               flora.cell(c, 0);
               c.pick = true;
             }
-          } else if (!c.gone && S.girl.walking && Math.hypot(S.girl.x - wx, S.girl.z - wz) < 0.3) {
+          } else if (
+            !c.gone &&
+            movers(S).some(f => f.walking && Math.hypot(f.x - wx, f.z - wz) < (f === S.uni ? 0.4 : 0.3))
+          ) {
             bare = 28 + (i % 7) * 3;
             flora.cell(c, 1);
             c.pick = false; // (a bare stalk is not picked: she would hold a clock)
             flora.blow();
             S.sfx.flutter();
-            S.confetti(wx, H_GRASS + c.H * 0.8, wz, ['#fbf7ee', '#f6efe2', '#fffdf8'], 14, undefined, 1.1, true);
+            seeds.emit(wx, H_GRASS + c.H * 0.85, wz, 22);
           }
         }
       };
@@ -773,14 +780,19 @@ export default {
       const nap = S.figure('hay-z' + i, ZED);
       nap.g.visible = false;
       S.perch('hay' + i, wx, H_GRASS + f.H * 0.91, wz, {
-        land(a) { a.asleep = true; S.sfx.snore?.(); },
+        land(a) {
+          a.asleep = true;
+          S.sfx.snore?.();
+        },
         tap(a) {
           a.asleep = a.asleep === false;
           a.t = 0;
           if (a.asleep) S.sfx.snore?.();
           else S.sfx.peep();
         },
-        leave() { nap.g.visible = false; },
+        leave() {
+          nap.g.visible = false;
+        },
         update(a, pet) {
           const snooze = a.asleep !== false;
           const k = (a.t % 1.8) / 1.8;
@@ -944,6 +956,7 @@ export default {
         bunch.step(e);
         grass.step(e);
         flora.step(e);
+        seeds.step(e);
         for (const q of [
           ...walls,
           ...benches,
@@ -1001,6 +1014,7 @@ export default {
         bloemen: flora,
         bank: benches[0],
         paardenbloem: clocks[0],
+        pluis: seeds,
         stenen: { state: () => ({ sung }) },
         duiken: { state: () => ({ found, snorkel: S.gear.snorkel, swimming: !!girl.swimming }) }
       },

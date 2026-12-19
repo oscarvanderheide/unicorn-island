@@ -3,10 +3,12 @@
 // how each one moves is Claude's. Nothing to finish, nothing counted: walk into it and it answers, then it settles.
 //   flock(S, kind, spots, area, o)   little birds on the ground that keep out of her way: pigeons on the village square
 //                                     fly up and land a few steps on; sandpipers on the beach run off on their legs
+//   fluff(S, o)                      dandelion seeds: little paper parachutes that ride the wind a long way and come
+//                                     down slowly wherever it takes them (the meadow's clocks, set-wei.js)
 //   bubbles(S, x, y, z)              now and then the fountain lets go of a few soap bubbles that drift about at her
 //                                     height; walk into one and it pops
 // Whoever walks counts: her, her unicorn on its own feet, her sister when she is out playing.
-import { THREE } from './kit.js';
+import { THREE, paper, card } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 
 /** who is about on foot just now, in the world's measure */
@@ -319,6 +321,89 @@ export function bubbles(S, x, y, z, o = {}) {
         );
         if (hit || b.age > b.life || floor === null) pop(b);
       }
+    }
+  };
+}
+
+/** dandelion seeds on the wind: `emit(x, y, z, n)` (the world's measure) lets n go from a clock's head. o.wind: [x, z],
+ *  which way the wind blows and how hard */
+export function fluff(S, o = {}) {
+  const MAX = o.max || 160,
+    [wx, wz] = o.wind || [0.45, -0.12];
+  let seed = 777;
+  const R = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+  // a seed: a fan of white threads on a thin stalk, cut as one little card
+  const shape = [
+    [0.004, -0.05],
+    [0.004, -0.002],
+    ...Array.from({ length: 7 }, (_, k) => {
+      const a = 0.3 + (k / 6) * (Math.PI - 0.6);
+      return [Math.cos(a) * 0.036, Math.sin(a) * 0.026 + 0.002];
+    }),
+    [-0.004, -0.002],
+    [-0.004, -0.05]
+  ];
+  const geo = card(shape, 0.002, paper('#fbf7ee')).geometry,
+    m = paper('#fbf7ee', { side: THREE.DoubleSide }),
+    im = new THREE.InstancedMesh(geo, [m, m], MAX);
+  im.userData.live = true;
+  im.castShadow = false;
+  im.frustumCulled = false;
+  im.count = 0;
+  S.world(im);
+  const all = [],
+    o3 = new THREE.Object3D();
+  let out = 0;
+  return {
+    state: () => ({ afloat: all.length, out }),
+    emit(x, y, z, n = 14) {
+      for (let k = 0; k < n && all.length < MAX; k++) {
+        const a = R() * 6.283,
+          sp = 0.2 + R() * 0.5;
+        all.push({
+          x: x + Math.cos(a) * 0.08,
+          y: y + (R() - 0.5) * 0.08,
+          z: z + Math.sin(a) * 0.06,
+          vx: Math.cos(a) * sp,
+          vz: Math.sin(a) * sp * 0.7,
+          vy: 0.5 + R() * 0.6,
+          age: 0,
+          life: 7 + R() * 7,
+          ph: R() * 6.283,
+          gust: 0.6 + R() * 0.8,
+          ry: R() * 6.283
+        });
+        out++;
+      }
+    },
+    step({ dt }) {
+      if (!all.length) return;
+      dt = Math.min(dt, 0.05);
+      for (let i = all.length - 1; i >= 0; i--) {
+        const p = all[i];
+        p.age += dt;
+        // it rises on the puff, then the wind has it: drifting, lifting now and then, sinking slowly
+        p.vx += ((wx * p.gust - p.vx) * 0.6 + 0.08 * Math.sin(p.age * 0.8 + p.ph)) * dt;
+        p.vz += ((wz * p.gust - p.vz) * 0.6 + 0.06 * Math.cos(p.age * 0.7 + p.ph)) * dt;
+        p.vy += (-0.09 - p.vy) * 0.9 * dt + 0.05 * Math.sin(p.age * 1.1 + p.ph) * dt;
+        p.x += p.vx * dt;
+        p.z += p.vz * dt;
+        p.y += p.vy * dt;
+        p.ry += dt * 0.6;
+        const floor = S.heightAt(p.x, p.z);
+        if (p.age > p.life || (floor !== null && p.y < floor + 0.03) || (floor === null && p.y < -0.5))
+          all.splice(i, 1);
+      }
+      im.count = all.length;
+      all.forEach((p, i) => {
+        const fade = Math.min(1, (p.life - p.age) * 1.5);
+        o3.position.set(p.x, p.y, p.z);
+        o3.rotation.set(0.2 * Math.sin(p.age * 2 + p.ph), p.ry, 0.25 * Math.sin(p.age * 1.7 + p.ph));
+        o3.scale.setScalar(1.7 * fade);
+        o3.updateMatrix();
+        im.setMatrixAt(i, o3.matrix);
+      });
+      im.instanceMatrix.needsUpdate = true;
     }
   };
 }
