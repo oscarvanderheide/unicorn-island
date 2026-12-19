@@ -4,6 +4,8 @@ Map: `SETS=bos node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). `bos-map-w
 The map is in the world's measure; `set-bos.js` uses its own: world = set + (2.04, -34.25). Coordinates below are the
 set's own.
 
+**2026-12-19: to be redone as rooms in a thick wood: `bos-rooms-plan.md` (not built yet).**
+
 ## Why again
 
 The first layout (2026-12-01, "a dark pine wood with sunny rooms") kept the trees away from every camera, so the middle

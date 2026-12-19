@@ -1,5 +1,7 @@
 # The forest asleep, woken area by area (plan, 2026-12-18)
 
+**2026-12-19:** Oscar: the wood must be laid anew as separate areas, the bridge must not show an overview, and the strings sit oddly. `bos-rooms-plan.md` replaces what here hangs on the trunks as they stood (the edge, the string spots, the shots' numbers); the film, the song, the bells and the waking stay.
+
 A plan for Oscar to decide on, now built (below, "Built"). The sketch is `bos-harp-layout.jpg`: the whole forest from
 above, with the island as it was faded underneath, the areas in colour, the glade's sleeping edge and a camera for each
 area.
