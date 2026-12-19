@@ -183,7 +183,8 @@ const icons = {
     );
   }
 };
-function drawWegwijzer(g) {
+/** the signpost with its boards as `boards` says, top to bottom: [icon, 1 right or -1 left, tilt] */
+function drawWegwijzer(g, f, boards = SIGN0) {
   piece(
     g,
     WOOD2,
@@ -207,11 +208,15 @@ function drawWegwijzer(g) {
     ])
   );
   ink(g, '#7FA676', E(102, 298, 30, 7)); // moss at its foot
-  board(g, 128, 62, 132, 1, -0.22, icons.grot); // the cave: up the path to the right
-  board(g, 76, 120, 132, -1, 0.04, icons.heks); // the witch: to the left
-  board(g, 130, 172, 128, 1, 0.03, icons.hut); // the treehouse: to the right
-  board(g, 124, 226, 120, 1, 0.26, icons.dorp); // the village: down to the right, over the bridge
+  boards.forEach(([icon, dir, tilt], i) => board(g, dir > 0 ? 128 : 76, 62 + i * 55, 128, dir, tilt, icons[icon]));
 }
+// (as it was drawn for the old camera, before it knew where the camera is)
+const SIGN0 = [
+  ['grot', 1, -0.22],
+  ['heks', -1, 0.04],
+  ['hut', 1, 0.03],
+  ['dorp', 1, 0.26]
+];
 export const WEGWIJZER = { w: 220, h: 310, draw: drawWegwijzer, frames: 1, size: 1.75, thing: true };
 
 /* ---------------- the old beech ---------------- */
@@ -419,8 +424,9 @@ function bush(S, x, z, seed, onTap) {
   };
 }
 
-/** the crossing: `c` the beech's foot, `spots` the bushes, both in the set's measure */
-export function crossing(S, c, spots) {
+/** the crossing: `c` the beech's foot, `spots` the bushes, both in the set's measure; `ways`: which way each board's path
+ *  leaves the crossing, { grot, heks, hut, dorp: [dx, dz] } */
+export function crossing(S, c, spots, ways) {
   const { girl, sfx } = S,
     [cx, cz] = S.at(c);
   // the signpost stands on the edge of the ring where the path from the bridge comes in: the first thing she meets coming
@@ -436,8 +442,39 @@ export function crossing(S, c, spots) {
     signWob = 1;
     sfx.click();
   };
+  // every board points the way its path goes as the camera sees it (Oscar, 2026-12-19: "make sure the signs on the signpost
+  // are oriented correctly when taking camera position into account"): left or right on the picture, tipped up for a
+  // path that runs away from the camera and down for one that comes towards it, the one furthest away on top. Drawn
+  // again only when a board turns
+  let shown = '',
+    boards = SIGN0;
+  const aim = () => {
+    if (!ways) return;
+    const [qx, qz] = S.camAt(),
+      l = Math.hypot(sign.x - qx, sign.z - qz) || 1,
+      f = [(sign.x - qx) / l, (sign.z - qz) / l],
+      r = [-f[1], f[0]];
+    const next = Object.entries(ways).map(([icon, [dx, dz]]) => {
+      const sx = dx * r[0] + dz * r[1],
+        sy = dx * f[0] + dz * f[1],
+        was = boards.find(b => b[0] === icon),
+        // (a path nearly straight away or towards: the board keeps its side, so it does not flick about)
+        dir = Math.abs(sx) < 0.15 && was ? was[1] : sx >= 0 ? 1 : -1,
+        up = Math.round(Math.max(-0.5, Math.min(0.5, Math.atan2(sy, Math.abs(sx)) * 0.55)) / 0.25) * 0.25;
+      return [icon, dir, -dir * up, sy];
+    });
+    next.sort((a, b) => b[3] - a[3]);
+    const key = next.map(b => b.slice(0, 3).join()).join('|');
+    if (key === shown) return;
+    shown = key;
+    boards = next.map(b => b.slice(0, 3));
+    const now = boards;
+    sign.views.side = g => drawWegwijzer(g, 0, now);
+    sign.redress();
+  };
   sign.act = () => {
     sign.tilt = Math.sin(signWob * 18) * 0.05 * signWob;
+    aim();
   };
   const me = { mode: null, t: 0, at: -1, last: -1, peek: 0, peekT: 0, idle: 0, found: 0, rounds: 0, bird: 0 };
   const tree = beech(S, c[0], c[1], () => start());

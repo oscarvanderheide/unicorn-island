@@ -36,7 +36,7 @@ import { crossing } from './crossing.js';
 import { picnic } from './picnic.js';
 import { mushroom } from './potion.js';
 import { treehouse } from './treehouse.js';
-import { bosLand, BACK, SPREAD } from './lands.js';
+import { bosLand, BACK, SPREAD, bosGrow } from './lands.js';
 import { leafPiles } from './leafpile.js';
 import { forestWake } from './boswake.js';
 import { clipTo } from './polyclip.js';
@@ -56,6 +56,51 @@ const GREY = {
 };
 const H_SAND = -0.32,
   H_GRASS = 0;
+// The island grew (Oscar, 2026-12-19: "the island can be made somewhat larger to make the areas be located a bit further
+// apart"): the shore and the wood spread out from where the bridge lands (lands.js, bosGrow), while each room keeps its
+// size and everything in it keeps its place in it. `M` takes a place as it was laid out (the numbers below) to the grown
+// island: in and round a room it moves with the room, out in the wood it spreads with the land, softly in between, so the
+// ways between the rooms simply grow longer. The rooms as laid out: [middle x, z, half width, half depth]
+const ROOM0 = {
+  glade: [8.3, 8.8, 6.4, 4.4],
+  beech: [-2.5, -0.8, 3.6, 3.0],
+  cave: [5.2, -7.2, 3.4, 2.0],
+  picnic: [12.6, -7.6, 2.4, 1.9],
+  fawn: [12.4, -0.6, 2.6, 1.9],
+  cabin: [18.9, -4.3, 2.6, 1.9],
+  oak: [25.4, 2.2, 5.0, 4.6],
+  witch: [-15.6, -1.6, 4.2, 2.6],
+  nook: [-17.2, 3.8, 2.0, 1.6],
+  bluebells: [-12.2, 6.0, 2.0, 1.5],
+  boars: [-9.4, -7.6, 2.2, 1.7],
+  nest: [-5.4, -9.1, 1.8, 1.6]
+};
+const M = ([x, z]) => {
+  let sx = 0,
+    sz = 0,
+    sw = 0;
+  for (const [cx, cz, w, d] of Object.values(ROOM0)) {
+    const k = Math.max(0, Math.min(1, (1.35 - Math.hypot((x - cx) / (w + 2), (z - cz) / (d + 2))) / 0.35));
+    if (!k) continue;
+    const [gx, gz] = bosGrow([cx, cz]);
+    sx += k * (gx - cx);
+    sz += k * (gz - cz);
+    sw += k;
+  }
+  if (sw >= 1) return [x + sx / sw, z + sz / sw];
+  const [gx, gz] = bosGrow([x, z]);
+  return [x + sx + (1 - sw) * (gx - x), z + sz + (1 - sw) * (gz - z)];
+};
+/** a room's shot as laid out, moved with its room: its zone and where it looks */
+const moved = (room, sh) => {
+  const [cx, cz] = ROOM0[room],
+    [mx, mz] = M([cx, cz]),
+    dx = mx - cx,
+    dz = mz - cz;
+  if (sh.zone) sh.zone = [sh.zone[0] + dx, sh.zone[1] + dz, sh.zone[2] + dx, sh.zone[3] + dz];
+  if (sh.ax !== undefined) [sh.ax, sh.az] = [sh.ax + dx, sh.az + dz];
+  return sh;
+};
 
 export default {
   name: 'bos',
@@ -93,7 +138,7 @@ export default {
     // [a point on land on the planks' line, out along (ux, uz), half the planks' width, their wood, the way's own width]
     const NOTCHES = [
       { c: [BR[0], BR[1] - 1], u: [0, 1], half: 0.7, wood: '#b4afa4', path: 0.85 }, // the village's bridge (set-dorp.js, deck -0.12)
-      { c: [-17.1, 9.4], u: [-0.6, 0.8], half: 0.66, wood: '#a97a4e', path: 0.7 } // the jetty of round logs (jetty.js, below), out to the south-south-west so its trail leaves it heading north
+      { c: bosGrow([-17.1, 9.4]), u: [-0.6, 0.8], half: 0.66, wood: '#a97a4e', path: 0.7 } // the jetty of round logs (jetty.js, below), out to the south-south-west so its trail leaves it heading north
     ];
     // where the line c + n s + u t leaves the polygon outward: [t, edge, point], or null
     const leave = (P, c, u, n, sv) => {
@@ -164,7 +209,7 @@ export default {
     }
     // the forest floor rises in a low mossy bank behind the cave's rock, where the tallest pines stand (nobody walks on it:
     // it lies in the thick wood)
-    const [rx, rz] = [5.0, -10.4]; // the cave's rock, at the back of its own hollow (2026-12-19: 2.5 steps further north, so a belt of wood lies between the hollow and the beech)
+    const [rx, rz] = M([5.0, -10.4]); // the cave's rock, at the back of its own hollow (2026-12-19: 2.5 steps further north, so a belt of wood lies between the hollow and the beech)
     const RISES = [{ pts: blob(rx - 0.1, rz - 0.9, 4.3, 1.2, 261, 44, 0.05), h: 0.25 }];
     const riseAt = (x, z) => {
       for (const r of RISES) if (inPoly(r.pts, x, z)) return r.h;
@@ -178,7 +223,7 @@ export default {
     ]);
     // the bridge from the village is the village's (set-dorp.js): it lands in the notch at bosLand().bridge
 
-    S.sea({ land: [SAND, SAND_E], x0: -58, x1: 62, z0: -25, z1: 19, deep: [230, 180, 0, 0], fine: 1.8 });
+    S.sea({ land: [SAND, SAND_E], x0: -70, x1: 74, z0: -34, z1: 19, deep: [230, 180, 0, 0], fine: 1.8 });
 
     /* ---------------- the cave's rock: three slabs of pale stone and a dark mouth ---------------- */
     const ROCK = blob(rx, rz, 2.7, 1.15, 221, 40, 0.06);
@@ -228,48 +273,51 @@ export default {
       laid.push(pts);
       return pts;
     };
-    const [ox, oz] = [12.4, -0.6], // the fawn's glade, on the way east
-      [nx, nz] = [-17.2, 3.8], // the hedgehog's nook, south of the witch's garden
-      [ax, az] = [18.6, -5.4], // the log cabin, in a clearing of its own north-east of the fawn's
-      [tx, tz] = T(56.5, 13); // the big oak, on the east lobe
-    const CR = [-2.5, -0.8], // the old beech, where the ways meet (2026-12-19: 2 steps up and west, for a belt of wood between it and the landing glade)
-      [gx, gz] = [12.6, -7.6], // the picnic, in a sunny glade of its own north of the fawn's (Oscar: "within the forest in some area surrounded by trees not with paths")
-      [hx, hz] = [26.6, 5.4], // the old harp glade by the shore, now part of the oak's lawn
-      [hwx, hwz] = [-15.6, -3.2], // the witch's house, at the back of her garden
-      [bx, bz] = [-9.4, -7.6], // the boar piglets, rooting at the end of a way of their own
-      BELLS = [-12.2, 6.0], // a glade of bluebells, on the way up from the jetty
-      FAIRY = [11.6, 6.8], // a fairy ring of singing toadstools, on the landing glade's east side
+    const [ox, oz] = M([12.4, -0.6]), // the fawn's glade, on the way east
+      [nx, nz] = M([-17.2, 3.8]), // the hedgehog's nook, south of the witch's garden
+      [ax, az] = M([18.6, -5.4]), // the log cabin, in a clearing of its own north-east of the fawn's
+      [tx, tz] = M(T(56.5, 13)); // the big oak, on the east lobe
+    const CR = M([-2.5, -0.8]), // the old beech, where the ways meet (2026-12-19: 2 steps up and west, for a belt of wood between it and the landing glade)
+      [gx, gz] = M([12.6, -7.6]), // the picnic, in a sunny glade of its own north of the fawn's (Oscar: "within the forest in some area surrounded by trees not with paths")
+      [hx, hz] = M([26.6, 5.4]), // the old harp glade by the shore, now part of the oak's lawn
+      [hwx, hwz] = M([-15.6, -3.2]), // the witch's house, at the back of her garden
+      [bx, bz] = M([-9.4, -7.6]), // the boar piglets, rooting at the end of a way of their own
+      BELLS = M([-12.2, 6.0]), // a glade of bluebells, on the way up from the jetty
+      FAIRY = M([11.6, 6.8]), // a fairy ring of singing toadstools, on the landing glade's east side
       SQ3 = [ox + 1.9, oz - 0.9], // the third squirrel's round tree, in the fawn's glade
       // the hedgehog's heap of leaves, well inside its lawn (Oscar: "the leaves are in a weird spot, at the edge of the slightly heightened patch of grass")
       HEAP = [nx + 0.6, nz + 0.1],
-      HARPIST = [6.0, 5.2], // the harpist, on a stump at the back of the landing glade, beside the way out
-      NEST = [-5.4, -9.6]; // the owl's nest in an old hollow tree, a secret room past the boars
+      HARPIST = M([6.0, 5.2]), // the harpist, on a stump at the back of the landing glade, beside the way out
+      NEST = M([-5.4, -9.6]); // the owl's nest in an old hollow tree, a secret room past the boars
     // the rooms: [name, middle x, z, half width, half depth, its camera: from where (a unit step towards it), how far back,
     // how high]. The camera numbers follow the room's shot below: D = span / 1.02 (at least `min`), H = D * rise
     const camOf = (span, rise, yaw = 0, min = 8) => {
       const D = Math.max(min, span / 1.02);
       return { u: [Math.sin(yaw), Math.cos(yaw)], D, H: D * rise };
     };
-    const ROOMS = [
-      ['glade', 8.3, 8.8, 6.4, 4.4, camOf(11, 0.55)],
-      ['beech', CR[0], CR[1], 3.6, 3.0, camOf(8.5, 0.7)],
-      ['cave', 5.2, -7.2, 3.4, 2.0, camOf(10, 0.35, 1.3)],
-      ['picnic', gx, gz, 2.4, 1.9, camOf(10, 0.8, -0.2)],
-      ['fawn', ox, oz, 2.6, 1.9, camOf(8.5, 0.5, -0.2)],
-      ['cabin', 18.9, -4.3, 2.6, 1.9, camOf(9, 0.5, -0.4)],
-      ['oak', 25.4, 2.2, 5.0, 4.6, camOf(9.5, 0.1, -0.25, 3)],
-      ['witch', -15.6, -1.6, 4.2, 2.6, camOf(10.5, 0.45, -0.4)],
-      ['nook', nx, nz, 2.0, 1.6, camOf(8, 0.45, 0, 3)],
-      ['bluebells', BELLS[0], BELLS[1], 2.0, 1.5, camOf(7, 0.85)],
-      ['boars', bx, bz, 2.2, 1.7, camOf(7.5, 0.5, 0.2, 3)],
-      ['nest', NEST[0], NEST[1] + 0.5, 1.8, 1.6, camOf(7, 0.6, 0.2, 3)]
-    ].map(([name, x, z, w, d, cam], i) => ({ name, x, z, w, d, cam, pts: blob(x, z, w, d, 250 + i, 40, 0.06) }));
+    const CAMS = {
+      glade: camOf(11, 0.55),
+      beech: camOf(8.5, 0.7),
+      cave: camOf(10, 0.35, 1.3),
+      picnic: camOf(10, 0.8, -0.2),
+      fawn: camOf(8.5, 0.5, -0.2),
+      cabin: camOf(9, 0.5, -0.4),
+      oak: camOf(9.5, 0.1, -0.25, 3),
+      witch: camOf(10.5, 0.45, -0.4),
+      nook: camOf(8, 0.45, 0, 3),
+      bluebells: camOf(7, 0.85),
+      boars: camOf(7.5, 0.5, 0.2, 3),
+      nest: camOf(7, 0.6, 0.2, 3)
+    };
+    const ROOMS = Object.entries(ROOM0).map(([name, [x0, z0, w, d]], i) => {
+      const [x, z] = M([x0, z0]);
+      return { name, x, z, w, d, cam: CAMS[name], pts: blob(x, z, w, d, 250 + i, 40, 0.06) };
+    });
     const room = name => ROOMS.find(r => r.name === name);
     // the ways between them: [line, width]. Each bends once, so the room at its other end is not seen from the one it leaves
     const WAYCAM = camOf(11, 0.6);
     const WAYS = [
       [[[4.8, 5.8], [3.6, 4.1], [1.8, 2.6], [0.2, 1.2]], 1.2], // the landing glade's way out, past the sleeping trees, to the beech
-      [[[12.6, 5.6], [13.7, 4.6], [14.2, 3.4], [13.6, 2.6]], 1.1], // a little pocket off the glade's north-east corner: a dead end round a bend
       [[[-0.8, -3.3], [0.6, -4.8], [2.6, -6.2]], 1.2], // the beech, north-east up to the cave's hollow
       [[[0.9, -1.2], [4.0, -2.2], [7.2, -1.8], [10.2, -0.9]], 1.2], // east, from the beech to the fawn's glade
       [[[-6.0, -1.0], [-8.6, -2.2], [-11.6, -2.0]], 1.2], // west, from the beech to the witch's garden
@@ -280,7 +328,7 @@ export default {
       [[[14.9, 0.0], [17.6, 0.6], [20.8, 1.2]], 1.2], // east out of the fawn's glade to the oak's lawn
       [[[-16.4, 0.6], [-16.8, 1.6], [-17.0, 2.4]], 1.1], // south out of the witch's garden to the hedgehog's nook
       [[[-15.6, 4.4], [-14.6, 5.2], [-13.8, 5.6]], 1.1] // on to the bluebells
-    ];
+    ].map(([L, w]) => [L.map(M), w]);
     // the jetty's way up to the bluebells starts at the jetty (below, once its notch is cut)
     // (the room's lawn, a lighter green than the forest floor, clipped to the land; the old beech has a ring of earth of its own)
     const land = clipLand => clipTo(clipLand, SAND) || clipLand;
@@ -317,7 +365,7 @@ export default {
     }
     const [, fromJetty] = NOTCHES.map(N => N.way),
       [, onJetty] = NOTCHES.map(N => N.on);
-    WAYS.push([[fromJetty, onJetty, [-16.0, 8.2], [-14.2, 7.3], [-13.2, 6.6]], 1.2]); // from the jetty up to the bluebells
+    WAYS.push([[fromJetty, onJetty, ...[[-16.0, 8.2], [-14.2, 7.3], [-13.2, 6.6]].map(M)], 1.2]); // from the jetty up to the bluebells
     // (each way runs on a little into the room at either end, so no hair of wood is left between them)
     const reach = (a, b2) => {
       const l = Math.hypot(a[0] - b2[0], a[1] - b2[1]) || 1;
@@ -333,6 +381,32 @@ export default {
     for (const r of ROOMS) S.floor(H_GRASS, r.floor);
     for (const w of WAYS) S.floor(H_GRASS, w.pts);
     for (const f of FLARES) S.floor(H_GRASS, f);
+    // the ways as a map, for finding a far way (paper.js wayTo): each way's line, its ends joined to the other ends in the
+    // same room and to the way they branch off
+    {
+      const nodes = [],
+        edges = [],
+        ends = [];
+      for (const w of WAYS) {
+        const ids = w[0].map(p => nodes.push(p) - 1);
+        for (let i = 1; i < ids.length; i++) edges.push([ids[i - 1], ids[i]]);
+        w.ids = ids;
+        ends.push([ids[0], w], [ids[ids.length - 1], w]);
+      }
+      for (const r of ROOMS) {
+        const inn = ends.filter(([i]) => inPoly(r.floor, ...nodes[i]) || edgeDist(r.floor, ...nodes[i]) < 0.9);
+        for (let a = 0; a < inn.length; a++) for (let b = a + 1; b < inn.length; b++) edges.push([inn[a][0], inn[b][0]]);
+      }
+      for (const [i, w] of ends)
+        for (const w2 of WAYS)
+          if (w2 !== w && inPoly(w2.pts, ...nodes[i])) {
+            const j = w2.ids.reduce((a, b) =>
+              Math.hypot(nodes[b][0] - nodes[i][0], nodes[b][1] - nodes[i][1]) < Math.hypot(nodes[a][0] - nodes[i][0], nodes[a][1] - nodes[i][1]) ? b : a
+            );
+            edges.push([i, j]);
+          }
+      S.routes(nodes, edges);
+    }
     const inRoom = (x, z, pad = 0) =>
       ROOMS.some(r => ((x - r.x) / (r.w + pad)) ** 2 + ((z - r.z) / (r.d + pad)) ** 2 < 1);
     const onWay = (x, z, pad = 0) => WAYS.some(w => inPoly(w.pts, x, z) || (pad && edgeDist(w.pts, x, z) < pad));
@@ -369,7 +443,18 @@ export default {
       CR[0] + Math.cos((a / 180) * Math.PI) * rx2,
       CR[1] + Math.sin((a / 180) * Math.PI) * rz2
     ]);
-    const cross = crossing(S, CR, BUSHES);
+    // (each board of its signpost points the way its path leaves the beech's room: the cave's, the way west to the witch, the
+    // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)
+    const wayOut = (L, k) => {
+      const l = Math.hypot(L[k][0] - CR[0], L[k][1] - CR[1]);
+      return [(L[k][0] - CR[0]) / l, (L[k][1] - CR[1]) / l];
+    };
+    const cross = crossing(S, CR, BUSHES, {
+      grot: wayOut(WAYS[1][0], 2),
+      heks: wayOut(WAYS[3][0], 2),
+      hut: wayOut(WAYS[2][0], 2),
+      dorp: wayOut(WAYS[0][0], WAYS[0][0].length - 3)
+    });
     const theTree = treehouse(S, tx, tz); // the big oak and its treehouse (treehouse.js)
     // a tree each for the two squirrels that live away from the oak (planted first, so no pine grows into them)
     S.lollipop(ax + 2.6, az - 0.4, H_GRASS, 0.7, '#7fa676', '#a3c08c', 480, 1.5);
@@ -388,12 +473,27 @@ export default {
       [hwx - 3.2, hwz + 3.15]
     ];
     // the owl's hide and seek by night (owlseek.js, Oscar 2026-12-03): four hiding places, each a hop out of the picture
-    // from the last (measured in t-paper-owlfind.mjs), and her nest in the old hollow tree in its secret room
+    // from the last (measured in t-paper-owlfind.mjs), and her nest in the old hollow tree in its secret room. Since the
+    // island grew they lie along the ways she walks, a short hop apart, each beside its way on the side away from the
+    // camera: from the cave down its way to the beech, along the way west to the witch's garden
+    const along = (L, f, side) => {
+      const seg = L.slice(1).map((p, i) => Math.hypot(p[0] - L[i][0], p[1] - L[i][1])),
+        tot = seg.reduce((a, b) => a + b, 0);
+      let t = f * tot,
+        i = 0;
+      while (i < seg.length - 1 && t > seg[i]) t -= seg[i++];
+      const [a, b] = [L[i], L[i + 1]],
+        dx = (b[0] - a[0]) / seg[i],
+        dz = (b[1] - a[1]) / seg[i],
+        n = dx > 0 ? [dz, -dx] : [-dz, dx]; // (the side away from the camera: north)
+      return [a[0] + dx * t + n[0] * side, a[1] + dz * t + n[1] * side];
+    };
+    const WR = M(ROOM0.witch);
     const OWL_HIDES = [
-      [14.0, -8.6, 'stone'], // (behind the picnic)
-      [1.0, -4.6, 'pine'], // (up in a pine beside the way to the cave: the wood's own pine nearest this spot)
-      [-7.4, -2.6, 'log'], // (beside the way west)
-      [-15.0, 1.2, 'fern'] // (where the witch's garden opens onto the way to the nook)
+      [...along(WAYS[1][0], 0.1, -1.0), 'stone'], // (beside the way down from the cave, near its foot, on the beech's side)
+      [...along(WAYS[3][0], 0.3, 1.0), 'log'], // (beside the way west, a little way along)
+      [WR[0] + 4.4, WR[1] - 1.2, 'pine'], // (up in a pine at the witch's garden's east side: the wood's own pine nearest this spot)
+      [...along(WAYS[9][0], 0.75, -1.0), 'fern'] // (beside the way down from her garden to the nook)
     ];
     // every spot where she walks, and from where its camera looks: a tree may stand south of her (towards the camera) only
     // as tall as the line from the camera to her head lets it. At d steps from her towards a camera D back and H high, that
@@ -450,8 +550,9 @@ export default {
       const on = inPoly(GRASS, x, z) ? GRASS : inPoly(GRASS_E, x, z) ? GRASS_E : null;
       return on && edgeDist(on, x, z) > 0.45 && !inPoly(ROCK, x, z) && edgeDist(ROCK, x, z) > 0.5;
     };
-    for (let gz2 = -14; gz2 < 14; gz2 += GAP * 0.87)
-      for (let gx2 = -26 + ((Math.round(gz2 / GAP) % 2) * GAP) / 2; gx2 < 34; gx2 += GAP) {
+    const BOX = [SAND, SAND_E].flat().reduce((b, [x, z]) => [Math.min(b[0], x), Math.min(b[1], z), Math.max(b[2], x), Math.max(b[3], z)], [9e9, 9e9, -9e9, -9e9]);
+    for (let gz2 = BOX[1]; gz2 < BOX[3]; gz2 += GAP * 0.87)
+      for (let gx2 = BOX[0] + ((Math.round(gz2 / GAP) % 2) * GAP) / 2; gx2 < BOX[2]; gx2 += GAP) {
         const x = gx2 + (R() - 0.5) * 0.3,
           z = gz2 + (R() - 0.5) * 0.3,
           r1 = R(),
@@ -459,9 +560,13 @@ export default {
         if (!onLand(x, z)) continue;
         const d = near(x, z);
         // (a step off every floor, so a card never stands over where she walks; deep in the wood every other spot will do)
-        if (d < 0.55 || (d > 3.2 && r1 < 0.45)) continue;
+        // (and far from every floor, where only a glimpse of it is ever seen, one in four: the grown island would have twice
+        // the trees, too many for the phone)
+        if (d < 0.55 || (d > 3.2 && r1 < 0.45) || (d > 4.6 && r1 < 0.8)) continue;
         if (KEEP.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.0) || owlClear(x, z)) continue;
         if (S.solids.some(s => Math.hypot(s.x - x, s.z - z) < 1.0)) continue;
+        // (nor right before a room's camera, where a trunk is only a big blur across the picture)
+        if (ROOMS.some(r => Math.hypot(x - r.x - r.cam.u[0] * r.cam.D, z - r.z - r.cam.u[1] * r.cam.D) < 3.6)) continue;
         // tall at the back, where the island rises; never taller than a camera's line to her allows
         const back = Math.max(0, Math.min(1, (6 - z) / 16)),
           cap = tallest(x, z),
@@ -526,9 +631,29 @@ export default {
       okAt = (x, z) => !!spotAt(x, z),
       // (ground cover where it is seen: in the wood's edge round the rooms and ways, not deep in it)
       inWood = (x, z) => okAt(x, z) && !inClearing(x, z, 0.3) && near(x, z) < 2.4,
-      anywhere = R2 => [-25 + R2() * 58, -13 + R2() * 26],
+      anywhere = R2 => [BOX[0] + R2() * (BOX[2] - BOX[0]), BOX[1] + R2() * (BOX[3] - BOX[1])],
       FR = rng(403);
-    const fernBeds = findSpots(FR, 18, 3.0, anywhere, inWood),
+    // Ferns grow only where she can walk through them, in a room's back rim, or deep among the trunks where nobody comes:
+    // never at the wood's edge, where a bed of them looked like a way on that she could not take (Oscar, 2026-12-19: "the
+    // varens ... that prevent girls from going to other paths ... it feels weird that we cant cross it")
+    const PROPS = [
+      [CR[0], CR[1], 2.6], [ax, az, 2.4], [tx, tz, 2.8], [hwx, hwz, 2.8], [HARPIST[0], HARPIST[1], 1.8], [gx, gz, 2.4],
+      [HEAP[0], HEAP[1], 1.4], [NEST[0], NEST[1], 1.8], [FAIRY[0], FAIRY[1], 1.6], [BELLS[0], BELLS[1], 1.8], [ox, oz, 1.3],
+      [SQ3[0], SQ3[1], 1.1], [bx, bz, 1.8], [BR[0], BR[1] - 2.8, 2.8]
+    ];
+    const rimOf = (x, z) => {
+      for (const r of ROOMS) {
+        if (!inPoly(r.floor, x, z)) continue;
+        const e = edgeDist(r.floor, x, z);
+        if (e < 0.25 || e > 0.95) return false;
+        // (its back and sides, never the camera's side: they would stand in front of her)
+        return ((x - r.x) * r.cam.u[0] + (z - r.z) * r.cam.u[1]) / Math.hypot(r.w, r.d) < 0.15;
+      }
+      return false;
+    };
+    const fernOk = (x, z) =>
+      okAt(x, z) && !PROPS.some(([px, pz, rr]) => Math.hypot(x - px, z - pz) < rr) && (rimOf(x, z) || near(x, z) > 3.4);
+    const fernBeds = findSpots(FR, 24, 3.0, anywhere, fernOk),
       rings = findSpots(FR, 6, 5, anywhere, inWood, fernBeds),
       carpets = findSpots(FR, 12, 3.4, anywhere, inWood, rings),
       bells = [BELLS, [gx + 0.3, gz - 1.2], [FAIRY[0] - 1.8, FAIRY[1] - 0.7]]; // (none by the nook: there they stood between her and the witch)
@@ -536,17 +661,11 @@ export default {
     const shrooms = cardField(S, { toadstool: TOADSTOOL, fern: FERNCARD }),
       TR = rng(404);
     for (const [cx, cz] of fernBeds)
-      for (const [x, z] of inOval(FR, cx, cz, 1.0, 0.7, 8, 0.3, inWood)) {
+      for (const [x, z] of inOval(FR, cx, cz, 1.0, 0.7, 8, 0.3, fernOk)) {
         const at = spotAt(x, z);
         if (at) shrooms.add('fern', at[0], at[1], at[2], { scale: 0.8 + TR() * 0.45 });
       }
-    // the low growth on a room's camera side, where no tree may stand: ferns, thick (the plan's "front")
-    for (const [x, z] of LOW) {
-      const at = spotAt(x, z);
-      if (at) shrooms.add('fern', at[0], at[1], at[2], { scale: 0.9 + TR() * 0.35 });
-      const b = spotAt(x + 0.45, z + 0.3);
-      if (b) shrooms.add('fern', b[0], b[1], b[2], { scale: 0.75 + TR() * 0.3 });
-    }
+    // (the low side of a room, towards its camera, where no tree may stand, is left bare: ferns there looked walkable)
     for (const [cx, cz] of rings)
       for (let i = 0, k = 7; i < k; i++) {
         const at = spotAt(
@@ -588,8 +707,8 @@ export default {
       zwijn: boars(S, bx, bz),
       // (the second squirrel runs the way east, from the beech past the fawn to the cabin; a seed she plants grows in a room)
       eekhoorn2: forestLife(S, [
-        [0.9, -1.2], [4.0, -2.2], [7.2, -1.8], [10.2, -0.9], [12.4, -0.6], [14.7, -1.4],
-        [16.3, -2.6], [ax, az + 1.75], [ax + 2.2, az + 0.9]
+        ...[[0.9, -1.2], [4.0, -2.2], [7.2, -1.8], [10.2, -0.9], [12.4, -0.6], [14.7, -1.4], [16.3, -2.6]].map(M),
+        [ax, az + 1.75], [ax + 2.2, az + 0.9]
       ], (x, z) => inRoom(x, z, -0.4) && !inPoly(ROCK, x, z)),
       eekhoorn3: squirrel(S, SQ3[0], SQ3[1], 1.2, 'eekhoorn3', [SQ3[0] + 0.5, SQ3[1] - 0.2, 0.1])
     };
@@ -602,7 +721,7 @@ export default {
         [7.4, -2.6, 'vuurvliegjes'],
         [-6.4, -2.9, 'paddenstoelen'],
         [-8.6, -9.3, 'vos']
-      ]
+      ].map(([x, z, k]) => [...M([x, z]), k])
     });
     befriend(S, live.hert, {
       byTap: false,
@@ -646,7 +765,7 @@ export default {
       vlinder2: butterfly(S, ox, oz + 0.3, 'v2', '#bba6ea', '#f6efe2')
     };
 
-    jetty(S, 'bos', [-17.7, 10.2], [-0.6, 0.8]); // a jetty of round logs in the west: the boat comes in here too (boat.js, jetty.js)
+    jetty(S, 'bos', bosGrow([-17.7, 10.2]), [-0.6, 0.8]); // a jetty of round logs in the west: the boat comes in here too (boat.js, jetty.js)
     // the red mushroom with white dots the witch's shrinking potion wants: once she has asked for it, the boar piglets root it
     // up (potion.js). (It used to stand in the clearing where the paths meet, found before the witch was ever met. Oscar)
     const theShroom = mushroom(S, live.zwijn);
@@ -708,7 +827,6 @@ export default {
       }
       return pts;
     })();
-    const POCKET = WAYS[1];
     const wake = forestWake(S, {
       harp,
       wood,
@@ -720,13 +838,13 @@ export default {
       beech: CR,
       // (her side of the sleepy trees: the glade, its pocket, the landing and the bridge's end)
       inGlade: (x, z) =>
-        inPoly(GL.floor, x, z) || edgeDist(GL.floor, x, z) < 0.9 || inPoly(POCKET.pts, x, z) || FLARES.some(f => inPoly(f, x, z)) || z > 11,
+        inPoly(GL.floor, x, z) || edgeDist(GL.floor, x, z) < 0.9 || FLARES.some(f => inPoly(f, x, z)) || z > 11,
       gate: gateAt.at,
       across: gateAt.across,
       blues: BLUES,
       // the five hiding places (the plan's table): the west leaf pile, a pine on the north-east rim by the pocket, the
       // glade's west corner, under the fairy ring's fifth toadstool, in a hollow log by the east shore
-      hides: { pine: [12.6, 4.4], corner: [2.8, 9.7], toad: [FAIRY[0] + 0.9, FAIRY[1] + 0.1], log: [12.2, 10.2] },
+      hides: { pine: M([12.6, 4.4]), corner: M([2.8, 9.7]), toad: [FAIRY[0] + 0.9, FAIRY[1] + 0.1], log: M([12.2, 10.2]) },
       harpAt: HARPIST,
       spot: [HARPIST[0] + 1.1, HARPIST[1] + 0.45],
       zus: [HARPIST[0] + 2.1, HARPIST[1] + 0.95],
@@ -792,11 +910,11 @@ export default {
         // each camera stands on its room's low side (`ROOMS` above lays the wood by these numbers: keep them alike).
         // Between the rooms, on the ways, the follow camera `bos`
         // the landing glade: the whole open lawn, the harpist at its back by the sleeping trees, the sea behind the camera
-        {
+        moved('glade', {
           name: 'ingang',
           zone: [2.2, 4.2, 14.6, 13.4],
           ax: 8.4, az: 7.6, fx: 0.35, fz: 0.25, lag: 0.4, span: 11, tall: 7.5, rise: 0.55, riseTall: 0.6
-        },
+        }),
         // the beech: from higher up, looking down on the ring and its ways round it like a star
         {
           name: 'kruispunt',
@@ -806,12 +924,12 @@ export default {
         // the cave's hollow, from the east, side on (Oscar, 2026-12-18, after the pictures: "Yes, cave from east"): the
         // rock's flank, the owl in profile on her ledge, the mouth at its left end. The forest's one bold turn, so the
         // stick keeps its old 'up' while it stays pushed (paper.js, `hold`)
-        {
+        moved('cave', {
           name: 'grot',
           zone: [1.8, -9.3, 8.6, -5.2],
           ax: 5.2, az: -7.6, fx: 0.6, fz: 0.3, lag: 0.7, span: 10, tall: 7, rise: 0.35, riseTall: 0.5, yaw: 1.3, ly: 0.9,
           hold: true
-        },
+        }),
         // the picnic: high, looking down into a sunny bowl
         {
           name: 'picknick',
@@ -832,11 +950,11 @@ export default {
           dof: 1.6, min: 3
         },
         // the witch's garden, turned: her house at an angle, the pot in front
-        {
+        moved('witch', {
           name: 'heks',
           zone: [-19.8, -4.2, -11.4, 1.0],
           ax: -15.6, az: -1.4, fx: 0.25, fz: 0.25, span: 10.5, tall: 7.5, rise: 0.45, riseTall: 0.6, yaw: -0.4
-        },
+        }),
         // the hedgehog's nook: level, close
         {
           name: 'egel',
@@ -856,15 +974,15 @@ export default {
           min: 3
         },
         // the cabin's clearing, turned from the south-east
-        {
+        moved('cabin', {
           name: 'hut',
           zone: [16.3, -6.2, 21.5, -2.4],
           ax: 18.9, az: -4.0, fx: 0.3, fz: 0.3, span: 9, tall: 6.5, rise: 0.5, riseTall: 0.65, yaw: -0.4
-        },
+        }),
         // the oak's lawn, the whole east lobe: at the oak's foot the camera is low on the grass, looking up at the treehouse
         {
           name: 'eik',
-          zone: [20.4, -2.4, 30.4, 6.8],
+          zone: moved('oak', { zone: [20.4, -2.4, 30.4, 6.8] }).zone,
           ax: tx,
           az: tz + 1.4,
           fx: 0.55,

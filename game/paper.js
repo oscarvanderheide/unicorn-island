@@ -927,6 +927,10 @@ function buildSet(def) {
         o.tap
       ),
     at: W, // a place in the set's own measure -> where that is in the world (for whoever lives here: figures think in the world's measure)
+    // the set's ways as a map for finding a far way (wayTo, below): places in the set's measure and which of them join
+    routes: (nodes, edges) => {
+      s.routes = { nodes: nodes.map(W), edges };
+    },
     sea: o => {
       s.seaAsk = {
         fine: o.fine ?? 3,
@@ -4838,9 +4842,72 @@ function clearWay(ax, az, bx, bz, me = girl) {
   return true;
 }
 /** the corners to walk through to get from her (or `me`, another figure: an animal on its way to a musician) to (gx, gz),
- *  or as near to it as she can get */
+ *  or as near to it as she can get. A goal further than the flood reaches, on a set laid out as rooms joined by ways (the
+ *  forest, Oscar 2026-12-19: "make the areas be located a bit further apart"), goes along the set's ways a stretch at a
+ *  time: as the crow flies the nearest place to it was often a dead end in the wood */
 function wayTo(gx, gz, me = girl) {
   if (clearWay(me.x, me.z, gx, gz, me)) return [];
+  const pts = wayNear(gx, gz, me),
+    end = pts.length ? pts[pts.length - 1] : [me.x, me.z];
+  if (Math.hypot(end[0] - gx, end[1] - gz) < 0.75) return pts;
+  const via = routeVia(gx, gz, me);
+  if (!via) return pts;
+  const leg = clearWay(me.x, me.z, via[0], via[1], me) ? [via] : wayNear(via[0], via[1], me);
+  return leg.length ? leg : pts;
+}
+/** along the set's ways (`S.routes`) towards (gx, gz): the furthest point on that way she can still find her way to from
+ *  here, or null */
+function routeVia(gx, gz, me) {
+  const s = sets.find(q => q.routes && q.box && me.x > q.box[0] && me.x < q.box[2] && me.z > q.box[1] && me.z < q.box[3]);
+  if (!s) return null;
+  const R = s.routes,
+    N = R.nodes,
+    far = (i, x, z) => Math.hypot(N[i][0] - x, N[i][1] - z);
+  if (!R.adj) {
+    R.adj = N.map(() => []);
+    for (const [a, b] of R.edges) {
+      const d = far(a, ...N[b]);
+      R.adj[a].push([b, d]);
+      R.adj[b].push([a, d]);
+    }
+  }
+  // the goal is reached from the nearest point of the ways that sees it (else the nearest)
+  let goal = -1,
+    gd = 1e9;
+  for (let i = 0; i < N.length; i++) {
+    const d = far(i, gx, gz);
+    if (d < gd && d < 9 && clearWay(N[i][0], N[i][1], gx, gz, me)) [goal, gd] = [i, d];
+  }
+  if (goal < 0) for (let i = 0; i < N.length; i++) if (far(i, gx, gz) < gd) [goal, gd] = [i, far(i, gx, gz)];
+  // how far each point is from there along the ways
+  const D = N.map(() => 1e9),
+    next = N.map(() => -1),
+    done = N.map(() => false);
+  D[goal] = 0;
+  for (;;) {
+    let u = -1;
+    for (let i = 0; i < N.length; i++) if (!done[i] && D[i] < 1e9 && (u < 0 || D[i] < D[u])) u = i;
+    if (u < 0) break;
+    done[u] = true;
+    for (const [v, d] of R.adj[u])
+      if (D[u] + d < D[v]) {
+        D[v] = D[u] + d;
+        next[v] = u;
+      }
+  }
+  // onto the ways where it is shortest from her, by a point she sees; then on along them while she could still find it
+  let at = -1,
+    best = 1e9;
+  for (let i = 0; i < N.length; i++) {
+    const d = far(i, me.x, me.z);
+    if (d < 8 && D[i] < 1e9 && d + D[i] < best && clearWay(me.x, me.z, N[i][0], N[i][1], me)) [at, best] = [i, d + D[i]];
+  }
+  if (at < 0) return null;
+  let via = N[at];
+  for (let i = next[at]; i >= 0 && far(i, me.x, me.z) < 7; i = next[i]) via = N[i];
+  return Math.hypot(via[0] - me.x, via[1] - me.z) > 0.5 ? via : null;
+}
+function wayNear(gx, gz, me) {
   const t0 = performance.now(),
     step = 0.25,
     x0 = me.x,
@@ -4928,7 +4995,7 @@ function wayTo(gx, gz, me = girl) {
 function goTo(x, z, more = {}) {
   const way = wayTo(x, z),
     end = way.length ? way[way.length - 1] : [x, z];
-  return { x: end[0], z: end[1], gx: x, gz: z, way, again: 4, ...more };
+  return { x: end[0], z: end[1], gx: x, gz: z, way, again: 10, ...more };
 }
 const herOnScreen = () => {
   const v = new THREE.Vector3(girl.x, girl.y + (girl.lift || 0) + 0.5, girl.z).project(camera),
@@ -6103,9 +6170,20 @@ function restoreSave(sv) {
     )
       shared.island.now();
   }
-  const at = sv.where && floorAt(sv.where[0], sv.where[1], girl);
+  // (a save whose place is no floor any more, the forest grew round it on 2026-12-19: the nearest floor to it)
+  let where = sv.where;
+  if (where && !floorAt(where[0], where[1], girl))
+    search: for (let r = 0.5; r <= 8; r += 0.5)
+      for (let a = 0; a < 6.283; a += 0.5 / r) {
+        const p = [where[0] + Math.cos(a) * r, where[1] + Math.sin(a) * r];
+        if (floorAt(p[0], p[1], girl)) {
+          where = p;
+          break search;
+        }
+      }
+  const at = where && floorAt(where[0], where[1], girl);
   if (at) {
-    [girl.x, girl.z] = sv.where;
+    [girl.x, girl.z] = where;
     standOn(at.set);
     girl.y = at.h;
     const u = [

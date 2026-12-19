@@ -32,7 +32,17 @@ export const ORIGIN = {
   wei: [9.97 * K + EAST_GAP + 15.2, 2.4 * K - 2.55]
 }; // (the room inside her house stands far off to the side, beyond what any camera in the world can see)
 /** where the theatre's hills stand when the village and the forest exist: behind the forest's north shore (on the island they stand at -16 and further) */
-export const BACK = ORIGIN.bos[1] - 8.2 * K - 5 + 16;
+/** how much bigger the forest is than it was laid out (Oscar, 2026-12-19: "the island can be made somewhat larger to make
+ *  the areas be located a bit further apart"): its shore and every place in the wood lie this much further from where the
+ *  village's bridge lands, which stays where it was; its rooms keep their size (set-bos.js, `M`) */
+export const BOS_GROW = 1.3;
+const BOS_LANDING = [4.8 * K, 6.9 * K];
+/** a place in the forest's measure as laid out -> where it is on the grown island */
+export const bosGrow = ([x, z]) => [
+  BOS_LANDING[0] + (x - BOS_LANDING[0]) * BOS_GROW,
+  BOS_LANDING[1] + (z - BOS_LANDING[1]) * BOS_GROW
+];
+export const BACK = ORIGIN.bos[1] + bosGrow([0, -8.2 * K])[1] - 5 + 16;
 /** The worlds: every set of a world exists at once, built at the start (a far set costs nothing while it is out of view).
  *  The first test island is a world of its own; everything else is one world, joined by bridges and doors */
 export const WORLDS = [
@@ -123,6 +133,8 @@ export const BOS_BAYS = [
 ];
 export function bosLand() {
   const L = bosLand0();
+  for (const k of ['SAND', 'GRASS', 'SAND_E', 'GRASS_E']) L[k] = L[k].map(bosGrow);
+  L.under = L.under.map(P => P.map(bosGrow));
   for (const k of ['SAND', 'GRASS', 'SAND_E', 'GRASS_E']) {
     // (the floor's inner outline keeps a little further from the water than the shore's edge)
     const m = k.startsWith('GRASS') ? 0.7 : 0;
@@ -131,8 +143,8 @@ export function bosLand() {
         cutOut(
           L[k],
           inlet(
-            axis,
-            widths.map(w => w + m),
+            axis.map(bosGrow),
+            widths.map(w => w * BOS_GROW + m),
             seed
           )
         ) || L[k];
