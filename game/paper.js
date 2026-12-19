@@ -855,10 +855,11 @@ const HIDES = {
     [73.97, -4.01]
   ],
   regenboog: [
-    // (the candy town, 2026-12-18: behind a tree of the woods on the way north, behind the lemonade stand, behind the
-    // bears' home on the square)
+    // (the candy town, 2026-12-18: behind a tree of the woods on the way north, at the market's east end past the
+    // chocolate fountain (it was behind the lemonade stand, which moved into the market row), behind the bears' home on the
+    // square)
     [126.05, 62.93],
-    [157.05, 55.23],
+    [160.65, 54.13],
     [124.45, 71.43]
   ],
   kasteel: [

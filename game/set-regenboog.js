@@ -39,6 +39,7 @@ import { drums } from './feathers.js';
 import { oarThief } from './parrotoar.js';
 import { candyFloss, alpaca, monkey, children } from './candy.js';
 import { seesaw } from './toys.js';
+import { chocolateFountain } from './chocfountain.js';
 import { regenboogLand, BACK } from './lands.js';
 import { gameHouse } from './games.js';
 import { gumballs } from './gumball.js';
@@ -142,6 +143,8 @@ const SQ = [-6, 22.5],
     [19.7, -0.6]
   ],
   HEAP = [16.3, 2.3],
+  // and at its east end the chocolate fountain
+  CHOCO = [23.3, -0.9],
   // the liquorice seesaw's middle, in the floss woods
   WIP = [-3.6, 5.2],
   CAKE = [-2, -8.6];
@@ -737,6 +740,9 @@ export default {
       kinderen: children(S, GAMES[0], GAMES[1] + 1.4, 1.35, H1),
       // the liquorice seesaw in the floss woods, east of the way near its end, the stair up to the garden ahead (Oscar, 2026-12-19, picked from
       // Claude's list instead of a second mushroom ring: "Liquorice seesaw"): she on the west end, her baby on the east one
+      // the chocolate fountain at the market row's east end (chocfountain.js; Oscar, 2026-12-19, picked from Claude's list
+      // instead of a candyfloss machine)
+      chocola: chocolateFountain(S, CHOCO[0], CHOCO[1], H_GRASS),
       dropwip: seesaw(S, WIP[0], H_GRASS, WIP[1], { candy: true, partner: 'uni', name: 'dropwip' }),
       bankjes: { state: () => ({ sitting: sitting ? sitting.i : null, sits }), step() {} }
     };
@@ -990,6 +996,7 @@ export default {
       alpacas: [19.6, 9.2],
       sprinkles: [HEAP[0] - 1.4, HEAP[1] + 0.8],
       woods: [-4.8, 9.0],
+      fountain: [CHOCO[0] - 1.3, CHOCO[1] + 1.1],
       seesaw: [WIP[0] - 1.4, WIP[1] + 1.4],
       garden: [-3.4, -1.4],
       door: [CAKE[0] - 2.9, CAKE[1] + 2.9],
@@ -1000,11 +1007,11 @@ export default {
     };
     const grass = meadow(S, 0, () => null, 662, 0, undefined, bunch);
     // the market's bunting, on candy-cane poles at either end and between the stalls
-    for (const px of [11.2, 14.6, 18.0, 21.4]) {
+    for (const px of [11.2, 14.6, 18.0, 21.4, 24.8]) {
       flora.add('cane', px, H_GRASS, -1.9, { v: 0, scale: 1.25, flip: px > 16 });
       S.solid({ x: px, z: -1.9, r: 0.12 });
     }
-    for (const mx of [12.9, 16.3, 19.7]) put(garland(), mx, 1.95, -1.95).scale.set(0.44, 0.7, 1);
+    for (const mx of [12.9, 16.3, 19.7, 23.1]) put(garland(), mx, 1.95, -1.95).scale.set(0.44, 0.7, 1);
     flora.build();
     // (it comes down only to her up on the terrace, and cartwheels only over the terrace's open ground)
     folk.aapje = monkey(S, MONKEY[0], MONKEY[1] + 0.1, H1 + 2.62, H1, (wx, wz) => {
