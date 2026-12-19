@@ -819,9 +819,15 @@ export function playTable(S, animals) {
     grab,
     // (for the tests: every animal that can be carried and stacked)
     pets: () => [...seats],
-    // (for the tests: put an animal on her head, as a drop there does)
-    onHead: f => restack(f, { name: 'head' }),
-    offHead: f => place(f, { name: 'ground', x: girl.x + 1.6, y: girl.y, z: girl.z + 1.2 }),
+    // (for the tests: put an animal on her head, or down beside her, as a drop there does, kept in the save as a drop is)
+    onHead: f => {
+      restack(f, { name: 'head' });
+      save();
+    },
+    offHead: f => {
+      place(f, { name: 'ground', x: girl.x + 1.6, y: girl.y, z: girl.z + 1.2 });
+      save();
+    },
     releaseGuest,
     shake,
     dispose() {

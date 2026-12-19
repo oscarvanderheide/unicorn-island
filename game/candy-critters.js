@@ -24,6 +24,11 @@ export function sugarBirds(S, perches, n = 3, name = 'suikervogel') {
     f.face = i % 2 ? -1 : 1;
     f.onTap = () => fly(b);
     f.act = tick => f.setFrame(b.t >= 0 ? 1 + (Math.floor(tick / 2) % 2) : b.peep < 0.5 ? 3 : 0);
+    // (carried off by her, or put back where she left it in a saved game: no longer on its perch's height)
+    f.relocate = () => {
+      b.t = -1;
+      f.floatY = undefined;
+    };
     birds.push(b);
   }
   // (to a free perch, not the one it left, and not one another bird sits on or is flying to)
@@ -40,6 +45,8 @@ export function sugarBirds(S, perches, n = 3, name = 'suikervogel') {
     b.to = P[next];
     b.t = 0;
     b.flights++;
+    // (back on a roof it is no longer where she put it: a saved game starts it on its perch again)
+    b.f.placed = false;
     sfx.flutter();
   };
   return {
@@ -50,6 +57,7 @@ export function sugarBirds(S, perches, n = 3, name = 'suikervogel') {
         const f = b.f;
         if (f.perched) {
           b.t = -1;
+          b.peep = Math.max(b.peep, 1);
           continue;
         }
         if (b.t >= 0) {
