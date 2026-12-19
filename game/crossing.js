@@ -506,6 +506,7 @@ export function crossing(S, c, spots, ways) {
       sfx.rustle();
       return;
     }
+    me.going = 6;
     S.walkThen(
       SPOT[0],
       SPOT[1],
@@ -591,6 +592,26 @@ export function crossing(S, c, spots, ways) {
         me.mode = null;
         return;
       } // (she was taken away: home, or another moment)
+      // her unicorn steps aside to wait beside the trunk, a step to her right, from the tap on the beech until the counting
+      // is over: following her there, it ran into her, and while she counts it stood in front of her
+      me.going = Math.max(0, (me.going || 0) - dt);
+      const u = S.uni && !S.uni.away && !S.riding?.() ? S.uni : null;
+      if (u && (me.going > 0 || me.mode === 'count')) {
+        u.busy = true;
+        me.uni = u;
+        const dx = SPOT[0] + 0.95 - u.x,
+          dz = SPOT[1] + 0.35 - u.z,
+          d = Math.hypot(dx, dz),
+          k = Math.min(1, (dt * 2.6) / Math.max(0.01, d));
+        u.x += dx * k;
+        u.z += dz * k;
+        u.walking = d > 0.05;
+        u.face = d > 0.05 ? (dx > 0 ? 1 : -1) : -1;
+      } else if (me.uni) {
+        me.uni.busy = false;
+        me.uni.walking = false;
+        me.uni = null;
+      }
       if (!me.mode) return;
       me.t += dt;
       if (me.mode === 'count') {

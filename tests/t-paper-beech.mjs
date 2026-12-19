@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 export default async function (t) {
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 850, height: 390, deviceScaleFactor: 1, mobile: true });
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   await t.go('http://127.0.0.1:' + (process.env.SERVE || 8765) + '/game/?set=bos&test');
   for (let i=0;i<80 && !await t.ev('!!window.__p');i++) await t.sleep(250);
   const p = await t.ev("__p.places('bos')");
@@ -13,10 +13,29 @@ export default async function (t) {
   for (const name of ['witch','grot','oak','start']) {
     assert(await t.ev(`__p.canReach(${p[name]})`), name);
   }
-  await t.ev("__p.tap('beuk')");
-  for (let i=0;i<60;i++) {
-    if (await t.ev("__p.toy('verstoppertje').mode === 'seek'")) return;
-    await t.sleep(300);
+  // a few rounds of hide and seek: her sister runs to a bush and hides behind it, she finds her, a tap on the beech again
+  await t.ev(`__p.placeAt(${x},${z})`);
+  await t.sleep(1500);
+  const seen = new Set();
+  for (let round = 0; round < 4; round++) {
+    await t.ev("__p.tap('beuk')");
+    let ok = false;
+    for (let i = 0; i < 60 && !ok; i++) {
+      ok = await t.ev("__p.toy('verstoppertje').mode === 'seek'");
+      if (!ok) await t.sleep(300);
+    }
+    assert(ok, 'hide and seek did not start');
+    const at = await t.ev("__p.toy('verstoppertje').at");
+    seen.add(at);
+    await t.sleep(1200);
+    await t.shot(`tmp-shots/beech-hid-${round}.png`);
+    await t.ev(`__p.tap('struik${700}' .replace('700', 700 + ${at}))`);
+    for (let i = 0; i < 40; i++) {
+      if (await t.ev("__p.toy('verstoppertje').mode === 'again'")) break;
+      await t.sleep(300);
+    }
+    assert.equal(await t.ev("__p.toy('verstoppertje').mode"), 'again', 'she finds her sister');
+    await t.sleep(2500);
   }
-  assert.fail('hide and seek did not start');
+  console.log('bushes hidden behind:', [...seen].join(','));
 }
