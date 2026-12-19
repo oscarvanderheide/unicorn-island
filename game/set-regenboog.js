@@ -51,6 +51,7 @@ import { LOLLY, CANE, CLOUD } from './sweetcards.js';
 import { E, P as PP, piece, ink } from './cut.js';
 import { tree, hedge, cottage, garland, lemonadeStand } from './biscuit-cards.js';
 import { leafPiles } from './leafpile.js';
+import { marshmallows } from './walkfx.js';
 import { cakeLift } from './cake-lift.js';
 
 /** a gumdrop: a sugared dome of one colour with a little shine and sugar grains (cut paper, cardfield.js) */
@@ -838,6 +839,26 @@ export default {
         mound: '#fbe3ea'
       }
     );
+    // Walk-through things (walkfx.js; Oscar, 2026-12-19: "spekkies-tegels, klinkt leuk ... probeer maar", and instead of a
+    // heap of icing sugar, which would not read as such, "iets van glitters"): a heap of glitter stars by the way west to
+    // the games quarter, kicked up like the sprinkles; and a patch of big marshmallows on the lawn north of the way east,
+    // each one squashing under her with a squeak and puffing up again
+    const glitter = leafPiles(
+      S,
+      [[-15.45, 16.67, 48, 0.9]],
+      () => 0,
+      (x, z) => S.heightAt(...S.at([x, z])) !== null,
+      {
+        shape: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => {
+          const a = (k / 10) * Math.PI * 2 - Math.PI / 2,
+            r = k % 2 ? 0.026 : 0.062;
+          return [Math.cos(a) * r, Math.sin(a) * r];
+        }),
+        cols: ['#f2c65c', '#eef2f8', '#ff9ec4', '#c7b3ff', '#9fe3d6'],
+        mound: '#f6e3ee'
+      }
+    );
+    const mallows = marshmallows(S, 5.95, 15.97, H_GRASS);
     // the flamingos' raspberry pond at the bend before the quarter (water lies at the bottom)
     const PONDC = [13.0, 19.6],
       POND = blob(PONDC[0], PONDC[1], 1.9, 1.1, 603, 32, 0.06);
@@ -1176,6 +1197,8 @@ export default {
         lift.step(e);
         biscuits.step(e);
         sprinkles.step(e);
+        glitter.step(e);
+        mallows.step(e);
         hill.step(e);
         mamaFilm.step(e);
         gumMachine.step(e);
@@ -1206,6 +1229,8 @@ export default {
         verf: pots,
         paddenstoel: shrooms[2],
         hagel: sprinkles,
+        glitter,
+        spekjes: mallows,
         limonade: { state: () => ({ drinks }) },
         bos: bunch,
         bloemen: flora,
