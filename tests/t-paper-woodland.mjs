@@ -47,9 +47,9 @@ export default async function (t) {
   assert.equal((await state()).knocks, 1, 'the woodpecker answers');
   await place(...fairy);
   const before = (await state()).notes;
-  await touch(fairy[0], 0.38, fairy[1] - 2.51);
+  await touch(fairy[0] + 1.62 * Math.sin(2 * Math.PI / 5), 0.38, fairy[1] - 1.3 - 1.25 * Math.cos(2 * Math.PI / 5));
   await t.sleep(1200);
-  assert.equal((await state()).notes, before + 2, 'the middle mushroom answers');
+  assert.equal((await state()).notes, before + 2, 'the gold mushroom answers');
   await place(nook[0], nook[1] + 1.6);
   await touch(nook[0] + 0.6, 0.28, nook[1] + 0.29);
   for (let i = 0; i < 15 && !(await state()).hiding; i++) await t.sleep(100);

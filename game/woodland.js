@@ -292,7 +292,7 @@ export function woodland(
 
   // Five singing mushrooms.
   const pitches = [330, 392, 440, 494, 587],
-    caps = [];
+    caps = [null]; // red is drawn with the harpist
   let beat = 0;
   const sing = (i, reply) => {
     const c = caps[i];
@@ -303,18 +303,17 @@ export function woodland(
   };
   const chorus = echo(i => sing(i, true));
   for (const [i, col] of [red, gold, '#83b767', blue, '#a37ac5'].entries()) {
-    const a = (i - 2) * 1.12,
-      x = rx + 1.24 * Math.sin(a),
-      z = rz - 0.91 * Math.cos(a);
+    if (!i) continue;
+    const a = i * Math.PI * 2 / 5,
+      x = rx + 1.62 * Math.sin(a),
+      z = rz - 1.25 * Math.cos(a);
     const y = ground(x, z) + 0.02,
       m = add(cap(col), 0.69, x, y, z);
     const c = { m, col, age: 10 };
     caps.push(c);
     const play = () => {
       sing(i, false);
-      chorus.tap(i);
-      // (the forest asleep: a string the harpist lost may lie under one of them, boswake.js)
-      if (singHook) singHook(i);
+      if (!singHook?.(i)) chorus.tap(i);
     };
     S.tap(m, play, 'zang' + i);
     let inside = false;

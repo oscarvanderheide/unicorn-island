@@ -401,7 +401,7 @@ function bush(S, x, z, seed, onTap) {
   // a paper card turned to the camera (it was five green balls and six red ones)
   const turn = new THREE.Group();
   g.add(turn);
-  turn.add(standCard(bushDrawing(seed % 4), 1.12));
+  turn.add(standCard(bushDrawing(seed % 4), seed % 2 ? 0.94 : 1.03));
   S.solid({ x, z, r: 0.55 });
   S.tap(g, onTap, 'struik' + seed);
   let wob = 0;
@@ -429,10 +429,8 @@ function bush(S, x, z, seed, onTap) {
 export function crossing(S, c, spots, ways) {
   const { girl, sfx } = S,
     [cx, cz] = S.at(c);
-  // the signpost stands on the edge of the ring where the path from the bridge comes in: the first thing she meets coming
-  // from the village, in front of the beech and to its right so nothing stands before it and it hides her counting at the
-  // trunk from nobody, and from there every board points the way its path really goes (the bushes on the left stood in front)
-  const SP = [c[0] + 0.95, c[1] + 1.7];
+  // Just off the incoming path, clear of the trunk and the counting spot.
+  const SP = [c[0] + 2.25, c[1] + 1.15];
   const sign = S.figure('wegwijzer', WEGWIJZER);
   [sign.x, sign.z] = S.at(SP);
   sign.face = 1;
@@ -499,7 +497,7 @@ export function crossing(S, c, spots, ways) {
     },
     step() {}
   }; // (close on her at the trunk: where her sister runs is not seen)
-  const hideAt = i => [bushes[i].x, bushes[i].z - 0.42]; // behind it, away from the camera
+  const hideAt = i => [bushes[i].x, bushes[i].z - 0.6]; // behind it, away from the camera
   const zs = () => (mine(S, me) ? S.zus() : null);
 
   function start() {

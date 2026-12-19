@@ -418,6 +418,9 @@ function drawHarpist(g, fr) {
       9
     )
   );
+  // The red singer smiles beneath his feet, like the rest of the ring.
+  for (const x of [cx - 18, cx + 4]) ink(g, DARK, E(x, SY + 54, 3.5, 4));
+  line(g, MOUTH, 2.5, [[cx - 12, SY + 62], [cx - 7, SY + 66], [cx - 2, SY + 62]]);
   const hood = S([
     [cx - 76, SY + 30],
     [cx - 70, SY + 4],
@@ -460,8 +463,8 @@ function drawHarpist(g, fr) {
   for (let i = 0; i < 6; i++) {
     const x = cx + 62 + i * 11.4,
       lost = HARP_LOST.findIndex(q => q[0] === i);
-    if (lost >= tied) continue;
-    piece(g, lost >= 0 ? HARP_LOST[lost][1] : '#A9825A', C(x, yAt(neck, x), x, yAt([T, B], x), 1), 0.3);
+    if (lost < 0 || lost >= tied) continue;
+    piece(g, HARP_LOST[lost][1], C(x, yAt(neck, x), x, yAt([T, B], x), 2.2), 0.3);
   }
   piece(g, gold, strip(neck, 7));
   piece(g, gold, C(PX, SY - 206, PX, G - 12, 6.5));
