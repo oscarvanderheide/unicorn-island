@@ -9,6 +9,8 @@
 //                                     spores, and it squashes flat and slowly fills up again
 //   fireflies(S, homes)              in the evening, soft lights drifting in the forest's rooms; stand still and they
 //                                     come and dance round her
+//   prints(S, o)                     footprints where she walks on sand or snow: hers, her sister's, the unicorn's
+//                                     round hooves; on the beach they fade after a while, in the snow they stay long
 //   bubbles(S, x, y, z)              now and then the fountain lets go of a few soap bubbles that drift about at her
 //                                     height; walk into one and it pops
 // Whoever walks counts: her, her unicorn on its own feet, her sister when she is out playing.
@@ -32,10 +34,12 @@ export function flock(S, kind, spots, area, o = {}) {
     fly = !!o.fly,
     shy = o.shy || 1.2,
     [ox, oz] = S.at([0, 0]);
+  // which drawing for what: standing, pecking (a crab: a claw up), going (wings or legs, two by turns), dug in
+  const FR = o.frames || (fly ? { stand: 0, peck: 1, go: [2, 3] } : { stand: 0, peck: 3, go: [1, 2] });
   let seed = 9173 + spots.length * 31;
   const R = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   const birds = spots.map(([x, z], i) => {
-    const f = S.figure(`${kind}${i + 1}`, ANIMALS2[kind]),
+    const f = S.figure(`${o.name || kind}${i + 1}`, o.spec || ANIMALS2[kind]),
       [wx, wz] = S.at([x, z]);
     f.x = wx;
     f.z = wz;
@@ -44,15 +48,13 @@ export function flock(S, kind, spots, area, o = {}) {
     const b = { f, mode: 'idle', t: R() * 3, peck: 0, from: null, to: null, dur: 1, wait: 0, arc: 1 };
     f.act = tick =>
       f.setFrame(
-        b.mode === 'go'
-          ? fly
-            ? 2 + (Math.floor(tick / 2) % 2)
-            : 1 + (Math.floor(tick / 1) % 2)
-          : b.peck > 0
-            ? fly
-              ? 1
-              : 3
-            : 0
+        b.mode === 'dug'
+          ? FR.dug
+          : b.mode === 'go'
+            ? FR.go[Math.floor(tick / (fly ? 2 : 1)) % 2]
+            : b.peck > 0
+              ? FR.peck
+              : FR.stand
       );
     f.onTap = () => go(b, S.girl.x, S.girl.z, 1);
     return b;
@@ -86,7 +88,7 @@ export function flock(S, kind, spots, area, o = {}) {
       if (!okAt(x, z, b)) continue;
       b.from = { x: f.x, z: f.z };
       b.to = { x, z };
-      b.dur = fly ? 0.7 + d * 0.28 : d / 2.6;
+      b.dur = fly ? 0.7 + d * 0.28 : d / (o.speed || 2.6);
       b.arc = fly ? 0.7 + R() * 0.7 + d * 0.08 : 0;
       b.mode = 'lift';
       b.wait = delay;
@@ -143,6 +145,13 @@ export function flock(S, kind, spots, area, o = {}) {
               }
             }
           }
+        } else if (b.mode === 'dug') {
+          if ((b.t -= dt) <= 0 && !who.some(q => Math.hypot(q.x - f.x, q.z - f.z) < shy)) {
+            b.mode = 'idle';
+            b.t = 1 + R() * 2;
+            f.hopV = 1.4;
+            S.confetti(f.x, (f.y || 0) + 0.1, f.z + 0.05, o.dig, 5, undefined, 1.1);
+          }
         } else if (b.mode === 'shuffle') {
           b.t += dt;
           const k = Math.min(1, b.t / b.dur);
@@ -170,7 +179,14 @@ export function flock(S, kind, spots, area, o = {}) {
             const g = S.heightAt(f.x, f.z) ?? f.y ?? 0;
             f.floatY = f.y = g + b.arc * Math.sin(Math.min(1, k * 1.15) * Math.PI) ** 0.7;
           }
-          if (k >= 1) {
+          if (k >= 1 && o.dig) {
+            // (a crab: down into the sand where it stops, and up again a while later)
+            b.mode = 'dug';
+            b.to = null;
+            b.t = 2.5 + R() * 3.5;
+            S.confetti(f.x, (f.y || 0) + 0.1, f.z + 0.05, o.dig, 6, undefined, 1.2);
+            S.sfx.rustle();
+          } else if (k >= 1) {
             b.mode = 'idle';
             b.to = null;
             b.t = 0.5 + R() * 1.5;
@@ -685,6 +701,132 @@ export function fireflies(S, homes, n = 5) {
         f.s.position.set(f.x, f.y, f.z);
         f.s.scale.setScalar(0.32 * blink * lit);
       }
+    }
+  };
+}
+
+/** footprints. o: { on(x, z): may a print lie here (the set's measure), col: the print's colour, ground: the colour it
+ *  fades to, life: seconds before it is gone, deep: bigger, sunk prints (snow), max } */
+export function prints(S, o) {
+  const MAX = o.max || 220,
+    life = o.life || 30,
+    deep = !!o.deep,
+    [ox, oz] = S.at([0, 0]);
+  // a shoe print: a rounded sole and a heel; a hoof: a little horseshoe-round
+  const sole = [];
+  for (let k = 0; k < 14; k++) {
+    const a = (k / 14) * Math.PI * 2;
+    sole.push([Math.cos(a) * 0.045, Math.sin(a) * (Math.sin(a) > 0 ? 0.075 : 0.06) + 0.01]);
+  }
+  const hoof = [];
+  for (let k = 0; k < 16; k++) {
+    const a = 0.5 + (k / 15) * (Math.PI * 2 - 1.0);
+    hoof.push([Math.sin(a) * 0.055, -Math.cos(a) * 0.055]);
+  }
+  for (let k = 15; k >= 0; k--) {
+    const a = 0.5 + (k / 15) * (Math.PI * 2 - 1.0);
+    hoof.push([Math.sin(a) * 0.028, -Math.cos(a) * 0.028 + 0.012]);
+  }
+  const flat = pts => {
+    const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))));
+    g.rotateX(-Math.PI / 2);
+    return g;
+  };
+  // (a plain matte material: each print's own colour, fading into the ground's, is its instance colour)
+  const mat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.95 }),
+    make = geo => {
+      const im = new THREE.InstancedMesh(geo, mat, MAX);
+      im.userData.live = true;
+      im.receiveShadow = true;
+      im.castShadow = false;
+      im.frustumCulled = false;
+      im.count = 0;
+      im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
+      S.world(im);
+      return im;
+    };
+  const feet = make(flat(sole)),
+    hooves = make(flat(hoof));
+  const col = new THREE.Color(o.col),
+    ground = new THREE.Color(o.ground),
+    c = new THREE.Color(),
+    o3 = new THREE.Object3D();
+  const lists = [[], []],
+    last = new Map();
+  let made = 0;
+  const put = (list, x, y, z, a, side) => {
+    if (list.length >= MAX) list.shift();
+    list.push({ x, y, z, a, side, age: 0 });
+    made++;
+  };
+  let dirty = false;
+  return {
+    state: () => ({ feet: lists[0].length, hooves: lists[1].length, made }),
+    step({ dt }) {
+      dt = Math.min(dt, 0.05);
+      const zus = S.zus?.();
+      for (const f of [S.girl, S.riding?.() ? null : S.uni, zus && zus.out ? zus : null]) {
+        if (!f) continue;
+        const was = last.get(f);
+        if (!f.walking || (f.lift || 0) > 0.05 || f.hop > 0.05) {
+          if (!f.walking) last.delete(f);
+          continue;
+        }
+        const x = f.x,
+          z = f.z;
+        if (!was) {
+          last.set(f, { x, z, n: 0 });
+          continue;
+        }
+        const d = Math.hypot(x - was.x, z - was.z),
+          uni = f === S.uni,
+          stride = uni ? 0.22 : deep ? 0.3 : 0.27;
+        if (d > 1.5) {
+          last.set(f, { x, z, n: 0 });
+          continue;
+        }
+        if (d < stride) continue;
+        const a = Math.atan2(x - was.x, z - was.z),
+          side = was.n % 2 ? 1 : -1,
+          w = uni ? 0.09 : 0.065;
+        was.x = x;
+        was.z = z;
+        was.n++;
+        const px = x + Math.cos(a) * side * w,
+          pz = z - Math.sin(a) * side * w,
+          h = S.heightAt(px, pz);
+        if (h === null || !o.on(px - ox, pz - oz)) continue;
+        put(lists[uni ? 1 : 0], px, h + 0.004, pz, a, side);
+        dirty = true;
+      }
+      // they fade, slowly, into the ground's own colour
+      for (const list of lists)
+        for (let i = list.length - 1; i >= 0; i--) {
+          const p = list[i];
+          p.age += dt;
+          if (p.age > life) {
+            list.splice(i, 1);
+            dirty = true;
+          } else if (p.age > life * 0.6) dirty = true;
+        }
+      if (!dirty) return;
+      dirty = false;
+      [feet, hooves].forEach((im, k) => {
+        const list = lists[k];
+        im.count = list.length;
+        list.forEach((p, i) => {
+          const fade = Math.max(0, (p.age - life * 0.6) / (life * 0.4));
+          o3.position.set(p.x, p.y, p.z);
+          o3.rotation.set(0, p.a, 0);
+          o3.scale.setScalar(deep ? 1.7 : 1.35);
+          o3.updateMatrix();
+          im.setMatrixAt(i, o3.matrix);
+          c.copy(col).lerp(ground, fade);
+          im.setColorAt(i, c);
+        });
+        im.instanceMatrix.needsUpdate = true;
+        if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      });
     }
   };
 }

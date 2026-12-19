@@ -45,6 +45,8 @@ import { captain } from './captain.js';
 import { oarCarry } from './oarcarry.js';
 import { gullGame } from './gullgame.js';
 import { card } from './kit.js';
+import { flock, prints } from './walkfx.js';
+import { ANIMALS2 } from './animals2.js';
 
 const H_SAND = -0.32,
   H_DUNE = 0,
@@ -384,6 +386,50 @@ export default {
       ]),
       zeehond: seal(S, -4.2, 14.45, -0.3)
     };
+    // Walk-through things (walkfx.js; Oscar, 2026-12-19: "voor het strand de voetstappen ... zeker doen. De krabbetjes ook.
+    // Strandlopertjes ook", and: no fake waves washing anything away). Her footprints, her sister's and the unicorn's
+    // round hooves stay in the sand a while and fade; three little crabs on the east shore scuttle off sideways when she
+    // comes and dig themselves in, and come up again; four sandpipers on the west shore run off on their legs and peck
+    const SANDY = ['#ecd3a0', '#f7ecd0', '#e2c58a'];
+    const steps = prints(S, {
+      on: (x, z) =>
+        inPoly(SAND, x, z) && !inPoly(DUNE, x, z) && Math.abs((S.heightAt(...S.at([x, z])) ?? 99) - H_SAND) < 0.03,
+      col: '#c39f62',
+      ground: '#ecd3a0',
+      life: 40
+    });
+    const shoreAt = (x, z, d) => inPoly(SAND, x, z) && edgeDist(SAND, x, z) > 0.35 && edgeDist(SAND, x, z) < d;
+    const crabs = flock(
+      S,
+      'krab',
+      [
+        [13.2, 2.2],
+        [13.0, 3.4],
+        [14.1, 1.2]
+      ],
+      (x, z) => shoreAt(x, z, 2.2) && x > 12.2 && z > 0.6 && Math.hypot(x - 10.4, z - 4.5) > 2.6,
+      {
+        name: 'krabbetje',
+        spec: { ...ANIMALS2.krab, size: 0.3 },
+        frames: { stand: 0, peck: 1, go: [1, 2], dug: 3 },
+        dig: SANDY,
+        speed: 1.8,
+        shy: 1.1
+      }
+    );
+    const pipers = flock(
+      S,
+      'strandloper',
+      [
+        [-12.2, 2.6],
+        [-12.9, 1.8],
+        [-11.6, 3.4],
+        [-12.3, 4.1]
+      ],
+      (x, z) =>
+        shoreAt(x, z, 2.4) && x < -9.6 && Math.hypot(x + 13.2, z + 0.6) > 1.4 && Math.hypot(x + 14.0, z + 0.4) > 1.2,
+      { shy: 1.5, speed: 3.0 }
+    );
     pool.wade(live.krab.f); // (the gull's feather comes when it steals her ice cream: feathers.js, below)   // (the crab, following her into the lagoon, is in it up to its middle)
     // more to do, and more people (beach2.js): the spade and the treasure, the seal's ball, the fish kite, the ice cream man, the lifeguard, the sunbather
     const digOk = (x, z) =>
@@ -670,6 +716,9 @@ export default {
         theBoat.step(e);
         theVoyage.step(e);
         spade.step(e);
+        steps.step(e);
+        crabs.step(e);
+        pipers.step(e);
         sealToy.step(e);
         fishKite.step(e);
         for (const q of Object.values(people)) q.step(e);
@@ -681,9 +730,13 @@ export default {
         disc.step(e);
         guitar.step(e);
         pool.step(e);
-        for (const q of [...palms, ...benches, ...lamps, ...mills, ...Object.values(live)]) if (!q.f?.perched) q.step(e);
+        for (const q of [...palms, ...benches, ...lamps, ...mills, ...Object.values(live)])
+          if (!q.f?.perched) q.step(e);
       },
       toys: {
+        voetstappen: steps,
+        krabbetjes: crabs,
+        strandlopers: pipers,
         ...live,
         ...people,
         meeuwspel: bucketGame,
