@@ -442,27 +442,35 @@ export function crossing(S, c, spots, ways) {
   };
   // every board points the way its path goes as the camera sees it (Oscar, 2026-12-19: "make sure the signs on the signpost
   // are oriented correctly when taking camera position into account"): left or right on the picture, tipped up for a
-  // path that runs away from the camera and down for one that comes towards it, the one furthest away on top. Drawn
-  // again only when a board turns
+  // path that runs away from the camera and down for one that comes towards it. Drawn again only when a board turns.
+  // The boards keep their places on the post, the way going furthest north on top (Oscar, 2026-12-20: "when approaching
+  // the signpost sometimes the order of the signs changes which is weird": they were sorted by the camera, furthest
+  // away on top, and swapped as the camera came round). A board turns or tips only once the camera is clearly past the
+  // point where it would (so it does not flick to and fro on the way in)
   let shown = '',
     boards = SIGN0;
+  const ORDER = ways ? Object.keys(ways).sort((a, b) => ways[a][1] - ways[b][1]) : [];
   const aim = () => {
     if (!ways) return;
     const [qx, qz] = S.camAt(),
       l = Math.hypot(sign.x - qx, sign.z - qz) || 1,
       f = [(sign.x - qx) / l, (sign.z - qz) / l],
       r = [-f[1], f[0]];
-    const next = Object.entries(ways).map(([icon, [dx, dz]]) => {
-      const sx = dx * r[0] + dz * r[1],
-        sy = dx * f[0] + dz * f[1],
+    const next = ORDER.map(icon => {
+      const [dx, dz] = ways[icon],
+        l = Math.hypot(dx, dz) || 1,
+        sx = (dx * r[0] + dz * r[1]) / l,
+        sy = (dx * f[0] + dz * f[1]) / l,
         was = boards.find(b => b[0] === icon),
         // (a path nearly straight away or towards: the board keeps its side, so it does not flick about)
-        dir = Math.abs(sx) < 0.15 && was ? was[1] : sx >= 0 ? 1 : -1,
-        up = Math.round(Math.max(-0.5, Math.min(0.5, Math.atan2(sy, Math.abs(sx)) * 0.55)) / 0.25) * 0.25;
-      return [icon, dir, -dir * up, sy];
+        dir = Math.abs(sx) < 0.25 && was ? was[1] : sx >= 0 ? 1 : -1,
+        raw = Math.max(-0.5, Math.min(0.5, Math.atan2(sy, Math.abs(sx)) * 0.55)),
+        wasUp = was ? -was[2] * was[1] : null,
+        // (its tip changes a step only when the camera has gone well past the middle between two steps)
+        up = wasUp !== null && dir === was[1] && Math.abs(raw - wasUp) < 0.2 ? wasUp : Math.round(raw / 0.25) * 0.25;
+      return [icon, dir, -dir * up];
     });
-    next.sort((a, b) => b[3] - a[3]);
-    const key = next.map(b => b.slice(0, 3).join()).join('|');
+    const key = next.map(b => b.join()).join('|');
     if (key === shown) return;
     shown = key;
     boards = next.map(b => b.slice(0, 3));
@@ -581,7 +589,7 @@ export function crossing(S, c, spots, ways) {
     tree,
     sign,
     bushes,
-    state: () => ({ mode: me.mode, at: me.at, found: me.found, peeking: me.peek > 0, sister: !!zs() }),
+    state: () => ({ mode: me.mode, at: me.at, found: me.found, peeking: me.peek > 0, sister: !!zs(), sign: shown }),
     step({ dt }) {
       tree.step(dt);
       for (const b of bushes) b.step(dt);
