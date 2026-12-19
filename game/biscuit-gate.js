@@ -120,12 +120,14 @@ export function biscuitGate(S) {
   S.floor(0, walk, 0.3);
   // Sprinkle heaps in the bay's west end, near the rainbow's foot (Oscar: "there should be sprinkles in this part
   // already"): walk into one and the sprinkles burst up and patter down, and lie where they fall to be kicked again
-  // (leafpile.js, as the forest's leaf piles)
+  // (leafpile.js, as the forest's leaf piles). The second lies a little north-east of the grape jelly, between it and the
+  // stepping stones to the doors (Oscar, 2026-12-19: "starting area, put the sprinkles a bit north east of the pond
+  // thingy"; it lay against the jelly's west side, by the parrot's perch)
   const sprinkles = leafPiles(
     S,
     [
       [X - 20.2, Z + 7.2, 60, 1.1],
-      [X - 14.2, Z + 9.6, 50, 1]
+      [X - 9.0, Z + 8.4, 50, 1]
     ],
     () => 0,
     (x, z) => inPoly(walk, x, z),

@@ -179,6 +179,13 @@ export function cakeLift(S, o) {
   ball.setFrame(4);
   // (the bear's gumball is twice the size of the machine's own, so it is plainly not one of them)
   ball.g.scale.setScalar(2.5);
+  // It turns about the middle of its disc, which stands RISE above the ground (Oscar, 2026-12-19: "when i get green ball
+  // out of the gumball machine, it sort of enters into the ground which is weird": it turned about the card's foot as it
+  // rolled, so half of every turn went under the ground). The disc's middle is 0.4 of the card up (gummy.js SWEET frame 4,
+  // E(35, 48, 26, 26) on 70 x 80), its radius 0.325 of it; the card hangs from that middle
+  ball.mesh.position.y = -0.4 * ball.H;
+  const RISE = 0.325 * ball.H * 2.5,
+    lay = (x, z, up = 0) => (ball.floatY = ball.y = (S.heightAt(x, z) ?? 0) + RISE + up);
   prize.thing = ball.thing = true;
   prize.g.visible = ball.g.visible = false;
   // where each lies once it is out: the prize by the door of the house it was won in, the gumball beside the heap
@@ -436,12 +443,12 @@ export function cakeLift(S, o) {
           ball.g.visible = true;
           ball.x = CHUTE[0] + (BALLREST[0] - CHUTE[0]) * e2;
           ball.z = CHUTE[1] + (BALLREST[1] - CHUTE[1]) * e2;
-          ball.floatY = ball.y = 0.05 + Math.abs(Math.sin(k * Math.PI * 3)) * 0.3 * (1 - k);
-          ball.g.rotation.z = -k * 6;
+          lay(ball.x, ball.z, Math.abs(Math.sin(k * Math.PI * 3)) * 0.3 * (1 - k));
+          ball.lean = ball.g.rotation.z = -k * 6;
           if (Math.floor((ballT - dt) * 3) !== Math.floor(ballT * 3)) sfx.tick ? sfx.tick() : sfx.click();
           if (k >= 1) {
             // it comes to rest in the open, with a twinkle
-            ball.g.rotation.z = 0;
+            ball.lean = ball.g.rotation.z = 0;
             ballPh = 'out';
             gear.bearFound = (gear.bearFound || 0) | 2;
             S.save();
@@ -462,7 +469,7 @@ export function cakeLift(S, o) {
           ball.g.visible = true;
           ball.x = HEAP[0] + 0.15;
           ball.z = HEAP[1] + 0.05;
-          ball.floatY = ball.y = 0.02 + 0.1 * Math.sin(((ballT % 6) - 5.6) * 7.8);
+          lay(ball.x, ball.z, 0.1 * Math.sin(((ballT % 6) - 5.6) * 7.8) - RISE * 0.6);
         } else ball.g.visible = false;
       }
       if (ballPh === 'pop') {
@@ -471,7 +478,7 @@ export function cakeLift(S, o) {
         ball.g.visible = true;
         ball.x = HEAP[0] + (BALLREST[0] - HEAP[0]) * k;
         ball.z = HEAP[1] + (BALLREST[1] - HEAP[1]) * k;
-        ball.floatY = ball.y = 0.05 + Math.sin(k * Math.PI) * 0.9;
+        lay(ball.x, ball.z, Math.sin(k * Math.PI) * 0.9);
         if (k >= 1) {
           ballPh = 'out';
           S.confetti(ball.x, 0.3, ball.z, ['#5DBB63', '#A6E3A0', '#fbf5ea'], 10, S.starGeo, 1.4);
@@ -481,7 +488,7 @@ export function cakeLift(S, o) {
         [ball.x, ball.z] = BALLREST;
         ball.g.visible = true;
       }
-      if (ballPh === 'out' && ball.g.visible) ball.floatY = ball.y = 0.04 * (1 + Math.sin(time * 4 + 1));
+      if (ballPh === 'out' && ball.g.visible) lay(ball.x, ball.z, 0.04 * (1 + Math.sin(time * 4 + 1)));
       if (given(2)) {
         ballPh = 'given';
         if (carrying !== 2) ball.g.visible = false;
