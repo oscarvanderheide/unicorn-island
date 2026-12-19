@@ -38,6 +38,7 @@ import { kickScooter } from './scooter.js';
 import { drums } from './feathers.js';
 import { oarThief } from './parrotoar.js';
 import { candyFloss, alpaca, monkey, children } from './candy.js';
+import { seesaw } from './toys.js';
 import { regenboogLand, BACK } from './lands.js';
 import { gameHouse } from './games.js';
 import { gumballs } from './gumball.js';
@@ -141,6 +142,8 @@ const SQ = [-6, 22.5],
     [19.7, -0.6]
   ],
   HEAP = [16.3, 2.3],
+  // the liquorice seesaw's middle, in the floss woods
+  WIP = [-3.6, 5.2],
   CAKE = [-2, -8.6];
 // (a step in from the shore, so her mat in front of them lies on the island: Oscar 2026-12-18 "the matt near the drums is partly
 // off the island")
@@ -408,6 +411,8 @@ export default {
         [-6, 18.6],
         [-5.6, 14],
         [-4.7, 8.5],
+        // (a little west round the seesaw)
+        [-5.9, 5.6],
         [GSTAIR_X, GFOOT[1] + 0.2]
       ];
     lane(WEST, 1.15, 0);
@@ -730,6 +735,9 @@ export default {
         'alpaca2'
       ),
       kinderen: children(S, GAMES[0], GAMES[1] + 1.4, 1.35, H1),
+      // the liquorice seesaw in the floss woods, east of the way near its end, the stair up to the garden ahead (Oscar, 2026-12-19, picked from
+      // Claude's list instead of a second mushroom ring: "Liquorice seesaw"): she on the west end, her baby on the east one
+      dropwip: seesaw(S, WIP[0], H_GRASS, WIP[1], { candy: true, partner: 'uni', name: 'dropwip' }),
       bankjes: { state: () => ({ sitting: sitting ? sitting.i : null, sits }), step() {} }
     };
     // the gumball machine in the market row (gumball.js)
@@ -982,6 +990,7 @@ export default {
       alpacas: [19.6, 9.2],
       sprinkles: [HEAP[0] - 1.4, HEAP[1] + 0.8],
       woods: [-4.8, 9.0],
+      seesaw: [WIP[0] - 1.4, WIP[1] + 1.4],
       garden: [-3.4, -1.4],
       door: [CAKE[0] - 2.9, CAKE[1] + 2.9],
       tree: [4.0, -3.4],

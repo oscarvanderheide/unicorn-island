@@ -795,10 +795,15 @@ export function balloon(S, x, y, z) {
  *  kicks off in its turn and down she comes. Her end hitting the ground throws the unicorn up; kick off again just as she
  *  lands and it goes higher each time, until it turns a somersault in the air. By this file's one rule: a push to the side
  *  is the kick (a finger held there keeps it going gently), a touch on her gets off.
- *  The plank is a real little sum: where it is and how fast it turns, her side a little heavier (so it rests her end down). */
-export function seesaw(S, x, y, z) {
-  const { girl, sfx } = S,
-    uni = S.zus(),
+ *  The plank is a real little sum: where it is and how fast it turns, her side a little heavier (so it rests her end down).
+ *  `o.candy`: the candy town's (Oscar, 2026-12-19, picked from Claude's list: "Liquorice seesaw"), a liquorice plank on a big
+ *  gumdrop, pink wafer seats and red liquorice handles; `o.partner === 'uni'`: her baby unicorn hops on the other end (her
+ *  sister when it is not with her) */
+export function seesaw(S, x, y, z, o = {}) {
+  const { girl, sfx } = S;
+  let uni = S.zus(),
+    isU = false;
+  const
     A = 1.45,
     P = 0.5,
     TMAX = Math.asin(P / A) * 0.94,
@@ -810,17 +815,43 @@ export function seesaw(S, x, y, z) {
   const g = new THREE.Group();
   g.position.set(x, y, z);
   S.root.add(g);
-  for (const fz of [-0.24, 0.24]) for (const s of [-1, 1]) beam(g, s * 0.3, 0, 0, P, fz, 0.08, COL.post);
-  box(g, 0.1, 0.1, 0.6, 0, P, 0, COL.bar);
+  if (!o.candy) {
+    for (const fz of [-0.24, 0.24]) for (const s of [-1, 1]) beam(g, s * 0.3, 0, 0, P, fz, 0.08, COL.post);
+    box(g, 0.1, 0.1, 0.6, 0, P, 0, COL.bar);
+  } else {
+    // a big mint gumdrop for the stand, sugar on it
+    const dome = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), paper('#8fd6b4'));
+    dome.scale.set(1, 1.25, 0.9);
+    dome.castShadow = true;
+    g.add(dome);
+    for (let k = 0; k < 14; k++) {
+      const a = k * 2.4,
+        h = 0.1 + (k % 5) * 0.08,
+        r = 0.42 * Math.sqrt(1 - (h / 0.525) ** 2) * 1.01;
+      box(g, 0.035, 0.035, 0.035, Math.cos(a) * r, h, Math.sin(a) * r * 0.9, '#fbf5ea');
+    }
+  }
   const pivot = new THREE.Group();
   pivot.position.set(0, P, 0);
   pivot.userData.live = true;
   g.add(pivot);
-  box(pivot, A * 2 + 0.3, 0.06, 0.34, 0, 0.07, 0, COL.chute);
-  for (const s of [-1, 1]) {
-    box(pivot, 0.44, 0.04, 0.37, s * (A - 0.05), 0.12, 0, COL.seat);
-    box(pivot, 0.04, 0.26, 0.04, s * (A - 0.5), 0.23, 0, COL.post);
-    box(pivot, 0.04, 0.04, 0.3, s * (A - 0.5), 0.36, 0, COL.post);
+  if (!o.candy) {
+    box(pivot, A * 2 + 0.3, 0.06, 0.34, 0, 0.07, 0, COL.chute);
+    for (const s of [-1, 1]) {
+      box(pivot, 0.44, 0.04, 0.37, s * (A - 0.05), 0.12, 0, COL.seat);
+      box(pivot, 0.04, 0.26, 0.04, s * (A - 0.5), 0.23, 0, COL.post);
+      box(pivot, 0.04, 0.04, 0.3, s * (A - 0.5), 0.36, 0, COL.post);
+    }
+  } else {
+    // a black liquorice plank with its ridges, a pink wafer seat at each end, red liquorice handles
+    box(pivot, A * 2 + 0.3, 0.07, 0.34, 0, 0.07, 0, '#33252c');
+    for (let k = -7; k <= 7; k++) box(pivot, 0.03, 0.075, 0.345, k * 0.2, 0.072, 0, '#4a3640');
+    for (const s of [-1, 1]) {
+      box(pivot, 0.46, 0.04, 0.37, s * (A - 0.05), 0.125, 0, '#f4a6c4');
+      for (let k = 0; k < 3; k++) box(pivot, 0.012, 0.042, 0.372, s * (A - 0.05) - 0.15 + k * 0.15, 0.126, 0, '#e58fb1');
+      for (const fz of [-0.13, 0.13]) box(pivot, 0.05, 0.26, 0.05, s * (A - 0.5), 0.23, fz, '#d8404e');
+      box(pivot, 0.05, 0.05, 0.31, s * (A - 0.5), 0.36, 0, '#d8404e');
+    }
   }
   S.wall(x, z, A + 0.2, 0.26);
   S.solid({ x, z, r: 0.2 });
@@ -865,8 +896,11 @@ export function seesaw(S, x, y, z) {
     // k: how far through her hop from where she stood onto her seat
     const tx = wx + (A - 0.05) * Math.cos(psi * TMAX),
       ty = endY(1) - 0.12 + uair;
-    uni.out = true;
-    uni.asleep = false;
+    if (isU) uni.busy = true;
+    else {
+      uni.out = true;
+      uni.asleep = false;
+    }
     uni.floatY = undefined;
     uni.y = y;
     uni.walking = false;
@@ -890,9 +924,12 @@ export function seesaw(S, x, y, z) {
         girl.lift = endY(-1) * k + Math.sin(k * Math.PI) * 0.3;
         girl.poseName = k > 0.6 ? 'sit' : null;
         if (!uk) {
-          // her sister runs over (she sits and waits, her end down)
-          uni.out = true;
-          uni.asleep = false;
+          // her sister runs over (she sits and waits, her end down); or her baby trots over
+          if (isU) uni.busy = true;
+          else {
+            uni.out = true;
+            uni.asleep = false;
+          }
           uni.floatY = undefined;
           uni.poseName = null;
           uni.lift = 0;
@@ -936,7 +973,9 @@ export function seesaw(S, x, y, z) {
         } else {
           uni.lift = 0;
           uni.poseName = null;
-          home(S, toy, 1);
+          uni.lean = 0;
+          if (isU) uni.busy = false;
+          else home(S, toy, 1);
           mode = null;
         } // she runs off home to bed (sister.js: even if the girl is straight onto something else)
         return;
@@ -1041,17 +1080,19 @@ export function seesaw(S, x, y, z) {
         air = airV = uair = uairV = 0;
         was = true;
         leave = false;
-        come(S, toy, [wx + A + 3.2, wz + 0.4]);
+        isU = o.partner === 'uni' && !!S.uni && !S.uni.away && Math.hypot(S.uni.x - wx, S.uni.z - wz) < 9;
+        uni = isU ? S.uni : S.zus();
+        if (!isU) come(S, toy, [wx + A + 3.2, wz + 0.4]);
         uk = urun = 0;
         from = foot;
         S.play(toy);
       },
       1.1
     );
-  });
+  }, o.name);
   return {
     toy,
-    state: () => ({ mode, psi, streak, best, kicks, flips, air, uair, sister: !!uni.out }),
+    state: () => ({ mode, psi, streak, best, kicks, flips, air, uair, sister: !isU && !!uni.out, baby: isU }),
     step({ dt } = {}) {
       if (!mode) pivot.rotation.z = psi * TMAX;
       if (mode === 'off' && !S.playing() && dt) toy.step(dt, {});
