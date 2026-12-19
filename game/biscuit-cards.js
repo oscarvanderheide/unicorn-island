@@ -243,6 +243,13 @@ export function garland() {
     }
   });
 }
+// A separate foreground layer lets the child's card sit between the bear and her paws.
+export function bearPaw(col) {
+  return print(88, 56, 0.29, ({ dot }) => {
+    dot(43, 28, 40, col, 25);
+    dot(59, 28, 19, '#ffcb9c', 16);
+  });
+}
 export function love() {
   return print(80, 80, 0.53, ({ heart }) => heart(40, 36, 1.85, jam));
 }
@@ -294,7 +301,10 @@ export function ring() {
   return print(240, 110, 0.55, ({ dot, path }) => {
     dot(120, 52, 116, '#c98a52', 50);
     dot(120, 46, 112, '#ffbf73', 44);
-    path('M10 44 Q20 8 120 6 Q220 8 230 44 Q232 64 214 60 Q196 74 176 58 Q154 76 132 60 Q110 78 90 60 Q66 76 48 58 Q26 72 10 44Z', '#ff8fb4');
+    path(
+      'M10 44 Q20 8 120 6 Q220 8 230 44 Q232 64 214 60 Q196 74 176 58 Q154 76 132 60 Q110 78 90 60 Q66 76 48 58 Q26 72 10 44Z',
+      '#ff8fb4'
+    );
     path('M34 26 Q70 12 120 12', '#ffffffaa', 6);
     for (let i = 0; i < 16; i++) {
       const x = 28 + i * 12.5,

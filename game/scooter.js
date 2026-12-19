@@ -57,7 +57,7 @@ export function kickScooter(S, x, z, y = 0, o = {}) {
     g.add(grip);
   }
   root.add(g);
-  const b = { x: x - 0.1, z: z + 0.1, a: 0, speed: o.speed || 2.9 };
+  const b = { x: x - 0.1, z: z + 0.1, a: 0, speed: o.speed || 6.4 };
   const put = () => {
     g.position.set(b.x, S.heightAt(ox + b.x, oz + b.z) ?? y, b.z);
     g.rotation.y = b.a;
@@ -72,8 +72,8 @@ export function kickScooter(S, x, z, y = 0, o = {}) {
     from = null;
   const ride = {
     look: [0, 0],
-    shot: { span: 12, tall: 8.5, rise: 0.32, riseTall: 0.48, dof: 0.45, range: 4, fx: 1, fz: 1, lag: 1 },
-    rate: 1,
+    shot: { span: 14, tall: 9, rise: 0.32, riseTall: 0.48, dof: 0.45, range: 4, fx: 1, fz: 1, lag: 1 },
+    rate: 3,
     steer: true,
     at: () => [girl.x, girl.z],
     step(dt, inp) {
@@ -102,6 +102,7 @@ export function kickScooter(S, x, z, y = 0, o = {}) {
       if (inp.act) {
         // off: a little hop to the side, and the scooter stays there
         mode = 'off';
+        girl.lean = 0;
         t = 0;
         rv = 0;
         const side = [girl.x + Math.sin(ra) * 0.45, girl.z + Math.cos(ra) * 0.45];
@@ -116,14 +117,14 @@ export function kickScooter(S, x, z, y = 0, o = {}) {
         const want = Math.atan2(-inp.move[1], inp.move[0]);
         let d = want - ra;
         d = Math.atan2(Math.sin(d), Math.cos(d));
-        ra += Math.sign(d) * Math.min(Math.abs(d), dt * 4.5);
-        const target = b.speed * Math.max(0.3, Math.cos(d));
+        ra += Math.sign(d) * Math.min(Math.abs(d), dt * 9);
+        const target = b.speed * Math.max(0.12, Math.cos(d));
         if (rv < target - 0.3 && kick <= 0) {
           kick = 0.32;
           sfx.swish(0.6);
         }
-        rv += (target - rv) * Math.min(1, dt * 1.6);
-      } else rv *= Math.exp(-dt * 1.3);
+        rv += (target - rv) * Math.min(1, dt * (target > rv ? 5 : 10));
+      } else rv *= Math.exp(-dt * 5);
       kick -= dt;
       const fx = Math.cos(ra),
         fz = -Math.sin(ra);
@@ -139,13 +140,14 @@ export function kickScooter(S, x, z, y = 0, o = {}) {
       b.z = girl.z - oz;
       b.a = ra;
       put();
-      girl.lift = 0.13;
+      girl.lean = (-Math.sin(ra) * 0.045 * rv) / b.speed - (fx * 0.14 * rv) / b.speed;
+      girl.lift = 0.13 + 0.045 * Math.sin((Math.PI * Math.max(0, kick)) / 0.32);
       girl.poseName = null;
       // a kick is a step of her walk for a moment; gliding she stands still on it
       girl.walking = kick > 0;
       girl.view = 'side';
       if (Math.abs(fx) > 0.2) girl.face = Math.sign(fx);
-      ride.look = [girl.x + fx * 1.2, girl.z + fz * 0.8];
+      ride.look = [girl.x + fx * rv * 0.38, girl.z + fz * rv * 0.38];
     }
   };
   S.tap(

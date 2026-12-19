@@ -4,18 +4,22 @@ export function jumpingGrove(S, mushrooms, tree) {
   const { girl } = S;
   let perch = null,
     flight = null,
-    queued = null;
+    queued = null,
+    compression = 0;
   function launch(to) {
     const distance = Math.hypot(to.x - girl.x, to.z - girl.z);
-    const duration = 0.48 + 0.075 * distance + 0.07 * Math.abs(to.height() - girl.lift);
+    const spring = perch?.rebound && !to.ground;
+    const duration = spring
+      ? perch.rebound + 0.065 * Math.max(0, to.height() - girl.lift)
+      : 0.48 + 0.075 * distance + 0.07 * Math.abs(to.height() - girl.lift);
     flight = { to, x: girl.x, z: girl.z, h: girl.lift, t: 0, duration };
-    girl.face = to.x < girl.x ? -1 : 1;
+    if (distance > 0.01) girl.face = to.x < girl.x ? -1 : 1;
     girl.view = 'side';
-    S.sfx.hop();
+    if (!spring) S.sfx.hop();
   }
   function choose(to) {
     if (S.playing() === toy) {
-      if (flight) queued = to;
+      if (flight || compression > 0) queued = to;
       else launch(to);
       return;
     }
@@ -36,13 +40,13 @@ export function jumpingGrove(S, mushrooms, tree) {
     choose(floor);
   }
   const toy = {
-    shot: { ax: tree.x, az: tree.z + 2, fx: 0, fz: 0, ly: 1.35, span: 14.5, tall: 8.5, rise: 0.29 },
+    shot: { ax: tree.x, az: tree.z + 2, fx: 0, fz: 0, ly: 2.15, span: 17.4, tall: 9.5, rise: 0.26 },
     rate: 5,
     lets: obj => crowns.some(c => c.tap === obj.userData.tap),
     touch(distance, sx, sy) {
       // A fingertip can miss the edge of a little cap.
       for (const c of crowns) {
-        const [x, y] = S.onScreen(c.x, c.height() * 0.82, c.z);
+        const [x, y] = S.onScreen(c.x, c.height() * (c === tree ? 0.54 : 0.82), c.z);
         if (Math.hypot(x - sx, y - sy) < 24) {
           choose(c);
           return true;
@@ -55,6 +59,12 @@ export function jumpingGrove(S, mushrooms, tree) {
       if (inp.act || (!flight && (inp.x || inp.y))) down();
       if (!flight) {
         girl.lift = perch.height();
+        // Ride the cap down, then spring off as it unfolds. A tap during
+        // either half of the bounce chooses where the next arc lands.
+        if (compression > 0 && (compression -= dt) <= 0) {
+          launch(queued || perch);
+          queued = null;
+        }
         return;
       }
       const a = flight,
@@ -73,15 +83,17 @@ export function jumpingGrove(S, mushrooms, tree) {
       }
       perch = b;
       b.land();
-      if (queued) {
+      if (b.rebound) compression = 0.12;
+      else if (queued) {
         launch(queued);
         queued = null;
       }
     },
     state: () => ({
       perch: crowns.indexOf(perch),
-      jumping: !!flight,
-      targets: crowns.map(c => S.onScreen(c.x, c.height() * 0.82, c.z))
+      jumping: !!flight && flight.to !== perch,
+      bouncing: !!perch?.rebound && flight?.to === perch,
+      targets: crowns.map(c => S.onScreen(c.x, c.height() * (c === tree ? 0.54 : 0.82), c.z))
     })
   };
   for (const c of crowns) {

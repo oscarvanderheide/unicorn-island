@@ -27,6 +27,9 @@ export default async function (t) {
     await t.sleep(450);
     console.log('landed', i);
   }
+  await wait(state + '.bouncing');
+  await wait('!' + state + '.bouncing');
+  await wait(state + '.bouncing');
   await t.click(580, 232);
   await wait('!' + state + '.on');
   await t.ev(`__p.placeAt(${p.pond[0] - 0.35},${p.pond[1] - 0.65})`);

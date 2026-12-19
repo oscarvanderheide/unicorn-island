@@ -480,6 +480,7 @@ export function mushroom(S, x, y, z, r = 0.5, col = '#e98f8f', power = 1) {
     x: wx,
     z: wz,
     height: () => h + r * 0.62 * cap.scale.y,
+    rebound: 0.77 + power * 0.21,
     land() {
       bounces++;
       cool = 0.6;

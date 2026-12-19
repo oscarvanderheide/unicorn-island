@@ -443,7 +443,7 @@ export default {
     const shaker = wobbles(S);
     let climbingTree;
     const tall = (x, z, size, k, climb) => {
-      if (climb) size = 2.55;
+      if (climb) size = 4.25;
       const o = put(tree(size, TINTS[k % TINTS.length]), x, levelAt(x, z), z);
       if (climb) {
         const [wx, wz] = S.at([x, z]);
