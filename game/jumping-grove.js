@@ -40,7 +40,21 @@ export function jumpingGrove(S, mushrooms, tree) {
     choose(floor);
   }
   const toy = {
-    shot: { ax: tree.x, az: tree.z + 2, fx: 0, fz: 0, ly: 2.15, span: 17.4, tall: 9.5, rise: 0.26 },
+    shot: {
+      ax: tree.x,
+      az: tree.z + 2,
+      fx: 0,
+      fz: 0,
+      ly: 2.15, // Keep the same vertical room for the treetop and the bouncing child.
+      get span() {
+        return (7.45 * innerWidth) / innerHeight;
+      },
+      get tall() {
+        return Math.max(6.7, (7.45 * innerWidth) / innerHeight);
+      },
+      rise: 0.26,
+      riseTall: 0.26
+    },
     rate: 5,
     lets: obj => crowns.some(c => c.tap === obj.userData.tap),
     touch(distance, sx, sy) {

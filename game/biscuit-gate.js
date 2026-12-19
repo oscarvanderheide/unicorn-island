@@ -172,6 +172,7 @@ export function biscuitGate(S) {
   for (const side of [-1, 1]) wall(side * 4.3, 0, 2.43, 0.46);
   const latch = wall(0, 0, 2, 0.52);
   // A line of high cloud behind the rainbow catches the eye at the top of the arc.
+  const clouds = group(0, 0, 0, stage);
   const cloud = standCard(CLOUD, 2.38);
   for (const [i, [x, y]] of [
     [-18, 8],
@@ -180,7 +181,7 @@ export function biscuitGate(S) {
     [-1, 10.4],
     [5, 8.7]
   ].entries()) {
-    const puff = prop(i ? cloud.clone() : cloud, x - 10, 4 - i * 0.24, y);
+    const puff = prop(i ? cloud.clone() : cloud, x - 10, 4 - i * 0.24, y, clouds);
     puff.castShadow = false;
   }
   const leaves = group(0, 0, 0, stage);
@@ -452,6 +453,8 @@ export function biscuitGate(S) {
     // The family stays in the square. Reverse the same motion on the walk back.
     const target = S.flying() ? 0 : ease((oz - girl.z - 1.8) / 4.5);
     cutaway += (target - cutaway) * (1 - Math.exp(-7 * dt));
+    // These high cards sit between the grove and the lens in a tall window.
+    clouds.visible = cutaway < 0.5;
     wings.position.y = leaves.position.y = -8.5 * cutaway;
     // Keep the bay in the scene on both sides of the doorway, including on the way back.
     if (girl.z < oz - 13 || Math.abs(girl.x - ox) > 33 || girl.z > oz + 19) {
