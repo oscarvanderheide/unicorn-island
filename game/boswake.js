@@ -308,6 +308,8 @@ export function forestWake(S, o) {
   // (a solid nothing wide still keeps her a hand's width off: taken away, they go right off the island)
   const shut = on => {
     for (const q of wall) on ? q.move(...q.home, 0.3) : q.move(q.home[0] + 500, q.home[1], 0);
+    // (and the wood round the rooms and ways: shut while they sleep, open to walk into once they stand)
+    for (const f of o.woods || []) f.off = on;
   };
   const tapTree = t => {
     t.wob = 1;

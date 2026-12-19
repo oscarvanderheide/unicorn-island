@@ -596,6 +596,8 @@ export default {
       nDeep = 0;
     const loosePines = [],
       TREEPTS = [],
+      DEEP = [],
+      TALL = [],
       LOW = []; // (spots on a camera's side where only low growth may stand: ferns, below)
     const onLand = (x, z) => {
       const on = inPoly(GRASS, x, z) ? GRASS : inPoly(GRASS_E, x, z) ? GRASS_E : null;
@@ -634,6 +636,7 @@ export default {
         }
         n++;
         TREEPTS.push([x, z]);
+        TALL.push([x, z, h]);
         // a pine on a room's back or sides, a step from where she walks, is a tree of its own: a tap shakes it. All the
         // others are plain cards in one piece (one draw, for the phone)
         if (d < 1.25 && h > 1.6 && ROOMS.some(r => inPoly(r.floor, x, z + 1.1) || inPoly(r.floor, x - 1.1, z) || inPoly(r.floor, x + 1.1, z)))
@@ -644,6 +647,7 @@ export default {
             scale: h,
             flip: false
           });
+          DEEP.push([x, z]);
           nDeep++;
         }
       }
@@ -883,7 +887,61 @@ export default {
       }
       return pts;
     })();
+    // Once the birches stand up, the wood is open (Oscar, 2026-12-19: "do we really need the sort of invisible walls in the
+    // forest. initially, to prevent proceeding, yes, but afterwards ... do we?"; "if it doesnt hurt perfromance then yes
+    // open up"): all the forest floor can be walked on, and what stops her is a pine, as wide as its lowest branches (the
+    // loose pines are solids of their own already). Until the birches wake, only the rooms and the ways are floors. Made
+    // last, so every other floor comes first where they lie over each other
+    S.feet(DEEP, 0.36);
+    // She goes in among the trees only as far as the camera still sees her: a spot is open while no pine stands between it
+    // and the camera that looks there (the camera of the room it lies by, else the ways' camera), by the same line the
+    // wood was laid by (`tallest`, above). Behind the first trees she would be gone (and trees never vanish): there the
+    // tree she would go behind is what stops her. Worked out for a spot the first time anyone asks, then kept
+    const [wx0, wz0] = S.at([0, 0]),
+      seenMemo = new Map();
+    const seenAt = (x, z) => {
+      let c = WAYCAM,
+        best = 2.4;
+      for (const r of ROOMS) {
+        const e = inPoly(r.floor, x, z) ? 0 : edgeDist(r.floor, x, z);
+        if (e < best) [best, c] = [e, r.cam];
+      }
+      // (only a pine close in front of her counts: the one she would step behind, right there beside her, so what stops
+      // her is a tree. A pine is a cone about as wide at its foot as 0.58 of its height: where the line from the camera to her head
+      // passes it at height L, it is 0.29 (h - L) wide either side, and her head a hand's width)
+      for (const [px, pz, h] of TALL) {
+        const dx = px - x,
+          dz = pz - z,
+          d = dx * c.u[0] + dz * c.u[1];
+        if (d <= 0.1 || d > 1.6) continue;
+        const L = 1.0 + ((c.H - 1.0) * d) / c.D;
+        if (h > L && Math.abs(dx * c.u[1] - dz * c.u[0]) < 0.29 * (h - L) + 0.12) return false;
+      }
+      // (and the two big things she could go behind: the cabin, the owl's hollow tree. [x, z, height, half width])
+      for (const [px, pz, h, w] of [[ax, az, 2.6, 1.8], [...NEST, 3.2, 0.8]]) {
+        const dx = px - x,
+          dz = pz - z,
+          d = dx * c.u[0] + dz * c.u[1];
+        if (d > 0.1 && d < 4.5 && h > 1.0 + ((c.H - 1.0) * d) / c.D && Math.abs(dx * c.u[1] - dz * c.u[0]) < w + 0.12) return false;
+      }
+      return true;
+    };
+    const openAt = h => (x, z) => {
+      const i = Math.round((x - wx0) * 5),
+        k = Math.round((z - wz0) * 5),
+        key = i * 100003 + k;
+      if (!seenMemo.has(key)) seenMemo.set(key, seenAt(i / 5, k / 5));
+      return seenMemo.get(key) ? h : null;
+    };
+    const woods = [...RISES.map(r => S.floor(r.h, r.pts)), S.floor(H_GRASS, GRASS, 0.35), S.floor(H_GRASS, GRASS_E, 0.35)];
+    for (const f of woods) {
+      f.off = true;
+      f.fn = openAt(f.h);
+      // (the rooms' cameras hold her while she is in among the trees: paper.js shotFor)
+      f.wild = true;
+    }
     const wake = forestWake(S, {
+      woods,
       harp,
       wood,
       leaves,

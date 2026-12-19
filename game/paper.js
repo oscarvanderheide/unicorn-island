@@ -421,7 +421,10 @@ const cam = { ...SHOT0 }; // what the camera is doing right now: on its way to `
 const inZone = (s, x, z, pad = 0) =>
   !s.zone || (x > s.zone[0] - pad && x < s.zone[2] + pad && z > s.zone[1] - pad && z < s.zone[3] + pad);
 function shotFor(x, z) {
-  if (shot.zone && inZone(shot, x, z, shot.pad) && sets.some(s => s.shots.includes(shot))) return shot;
+  // (off the paths, in among the trees of a wood (a floor marked `wild`: the forest once it is awake), a room's camera
+  // keeps her a good way past its zone, so a step in among the trees does not swing the picture away and back)
+  const pad = floorAt(x, z)?.wild ? Math.max(shot.pad || 0, 2) : shot.pad;
+  if (shot.zone && inZone(shot, x, z, pad) && sets.some(s => s.shots.includes(shot))) return shot;
   for (const s of sets) {
     const hit = s.shots.find(q => q.zone && inZone(q, x, z));
     if (hit) return hit;
@@ -952,6 +955,29 @@ function buildSet(def) {
     // other. Gives the floor back: `off` takes it away, a shut gate. `skirt`: from below, too high to step onto, it keeps
     // whoever walks there this far off its outline. A rock face: she walked up to it with her middle on the edge, and half
     // her card stood inside the rock, Oscar, 2026-12-04)
+    // the feet of a whole wood, each a ring she cannot walk into (`r`: how wide its lowest branches reach): kept in a grid
+    // of cells a step wide, so a step asks only the few trees round it, not each of a thousand (the forest, 2026-12-19)
+    feet: (pts, r) => {
+      const cells = new Map(),
+        key = (i, k) => i * 100003 + k;
+      for (const p of pts) {
+        const [x, z] = W(p),
+          c = key(Math.floor(x), Math.floor(z));
+        if (!cells.has(c)) cells.set(c, []);
+        cells.get(c).push(x, z);
+      }
+      const R = r + 0.18;
+      s.feet = (x, z) => {
+        const i0 = Math.floor(x),
+          k0 = Math.floor(z);
+        for (let i = i0 - 1; i <= i0 + 1; i++)
+          for (let k = k0 - 1; k <= k0 + 1; k++) {
+            const c = cells.get(key(i, k));
+            if (c) for (let j = 0; j < c.length; j += 2) if (Math.hypot(x - c[j], z - c[j + 1]) < R) return true;
+          }
+        return false;
+      };
+    },
     floorBox: (h, x0, z0, x1, z1) => {
       s.floors.push({ h, box: [x0 + ox, z0 + oz, x1 + ox, z1 + oz] });
     },
@@ -5272,7 +5298,8 @@ function floorAt(x, z, who = null) {
                 swim: !!f.swim,
                 open: !!f.open,
                 wade: f.wade || 0,
-                shelf: f.shelf
+                shelf: f.shelf,
+                wild: !!f.wild
               };
             break;
           }
@@ -5321,6 +5348,7 @@ function free(x, z, fromH, me = girl) {
   for (const s of sets) {
     if (x < s.box[0] || x > s.box[2] || z < s.box[1] || z > s.box[3]) continue;
     for (const o of s.solids) if (o.fig !== me && Math.hypot(x - o.x, z - o.z) < o.r + 0.18) return false;
+    if (s.feet && s.feet(x, z)) return false;
     for (const f of s.floors)
       if (f.skirt && !f.off && f.h - fromH > 0.34 && edgeDist(f.pts, x, z) < f.skirt) return false;
     // (on a way round whoever stands about, the walls by a hand's width too: running round the end of the village's
