@@ -32,6 +32,7 @@ import {
   iceMap,
   PUFF
 } from './snow.js';
+import { prints } from './walkfx.js';
 
 const H = 0,
   SHORE = -0.32;
@@ -517,6 +518,18 @@ export default {
       root.add(g2);
     }
 
+    // Deep prints in fresh snow (Oscar, 2026-12-19: "Diepe sporen in verse sneeuw bij het sneeuweiland. Ja, doe dat."):
+    // her boots, her sister's and the unicorn's hooves press blue-grey hollows into the loose snow, bigger and longer
+    // lasting than on the beach; none on the ice pond or on the packed paths, where nothing sinks in
+    const steps = prints(S, {
+      on: (x, z) => inPoly(LAND, x, z) && !laid.some(o => inPoly(o, x, z)),
+      col: '#9fb2c9',
+      ground: '#eef3f8',
+      life: 120,
+      deep: true,
+      max: 300
+    });
+
     const live = {
       santa: santaMan,
       sleigh: sled,
@@ -539,6 +552,7 @@ export default {
         flock.step(e);
         sled.step(e);
         snowfall.step(e);
+        steps.step(e);
         for (const l of lost) l.step(e.dt);
         ice.step(e);
         if (!sled.busy()) for (const d of deer) d.step(e);
@@ -554,6 +568,7 @@ export default {
         slee: sled,
         pinguins: flock,
         ijs: ice,
+        voetstappen: steps,
         ...Object.fromEntries(deer.map(d => [d.f.name, d]))
       },
       shots: [
