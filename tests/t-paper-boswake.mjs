@@ -1,5 +1,7 @@
 //   SERVE=<port> PORT=<cdp> node cdp.mjs tests/t-paper-boswake.mjs
 //   STEP=look   only the first look (the closed glade, at 750 x 313)
+//   STEP=walk   walking up to him starts his film
+//   STEP=save   one string, a reload, still there;  STEP=old   a save from when three toadstools were enough
 import assert from 'node:assert/strict';
 
 export default async function (t) {
@@ -36,8 +38,27 @@ export default async function (t) {
   ok(s.asleep, 'the forest is asleep at the story point');
   ok(s.inGlade, 'she is in the glade');
   await t.shot('tmp-shots/boswake-0-landing.png');
-  assert(await wait("__p.toy('boswakker').film === 'intro'", 5));
+  // no film on arriving: she walks about the glade (Oscar: "it should only start when talking to harp player")
+  await t.sleep(4000);
+  s = await st();
+  ok(!s.film && !s.heard, 'no film before she goes to him ' + JSON.stringify([s.film, s.heard]));
+  {
+    const pl = await t.ev(`__p.places('bos')`);
+    await t.ev(`__p.walkTo(${pl.start[0] + 3}, ${pl.start[1] - 1})`);
+    await t.sleep(3000);
+    ok(!(await st()).film, 'walking about the glade, still no film');
+  }
+  // a tap on him (STEP=walk: walking up to him): she walks to him and the film begins
+  if (only === 'walk') await t.ev(`__p.walkTo(${s.harpist[0] - 0.4}, ${s.harpist[1] + 1.9})`);
+  else await tapAt(s.harpist[0], 0.9, s.harpist[1]);
+  assert(await wait("__p.toy('boswakker').film === 'intro'", 10), 'a tap on him starts his film');
+  // (the sleepy pines as the film looks at them: shots through the glide to them, for the flicker)
+  for (let k = 0; k < 8; k++) {
+    await t.sleep(k ? 450 : 3300);
+    await t.shot(`tmp-shots/boswake-intro-${k}.png`);
+  }
   assert(await wait("__p.toy('boswakker').heard", 20));
+  if (only === 'walk') return;
   await t.sleep(1500);
   // the sleeping pines, from in front of them
   const [gx, gz] = [(s.trees[0][0] + s.trees[1][0]) / 2, (s.trees[0][1] + s.trees[1][1]) / 2];
@@ -67,6 +88,19 @@ export default async function (t) {
     await t.sleep(350);
   }
   assert.deepEqual((await st()).melody, []);
+  if (only === 'old') {
+    // a game saved with three toadstools played and no fourth needed then: the fourth is still to play, then the waking
+    await t.ev(`__p.toyDo('boswakker', 'setMelody', [1, 2, 2, 3, 9])`);
+    await t.ev('location.reload()');
+    await t.sleep(1500);
+    assert(await wait("!!window.__p && __p.toy('boswakker')?.tied === 3", 35), 'the old save has three tied');
+    assert.deepEqual((await st()).melody, [1, 2, 3]);
+    await t.sleep(1500);
+    const c = (await st()).caps[3];
+    await tapAt(c[0], 0.42, c[1]);
+    assert(await wait("__p.toy('boswakker').film === 'finale'", 6), 'the fourth brings the waking');
+    return;
+  }
   if (only === 'save') {
     await tapAt(s.caps[0][0], 0.42, s.caps[0][1]);
     await t.sleep(950);
@@ -77,14 +111,14 @@ export default async function (t) {
     assert.deepEqual((await st()).melody, [1]);
     return;
   }
-  for (const i of [1, 1, 4, 2]) {
+  for (const i of [1, 1, 4, 2, 3]) {
     const [x,z] = s.caps[i-1];
     await tapAt(x, 0.42, z);
     await t.sleep(850);
     assert.equal((await st()).melody.at(-1), i);
-    if (i !== 2) assert.equal(await t.ev("document.body.classList.contains('cinema')"), false);
+    if (i !== 3) assert.equal(await t.ev("document.body.classList.contains('cinema')"), false, 'no film before the fourth');
   }
-  assert.deepEqual((await st()).melody, [1,4,2]);
+  assert.deepEqual((await st()).melody, [1,4,2,3]);
   assert(await wait("__p.toy('boswakker').film === 'finale'", 4));
   // the finale, as it goes: he plays, the music flies to the pines, they stand up, the bluebells open
   for (const [k, secs] of [[0, 2000], [1, 3200], [2, 3000], [3, 3000], [4, 3000]]) {

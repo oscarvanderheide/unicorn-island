@@ -1,14 +1,17 @@
-// Play three different mushrooms. The harp remembers them and sings them back to the pines.
-import { piece, ink, E, S as shape, C } from './cut.js';
+// Play all four toadstools of the ring. The harp remembers them and sings them back to the pines.
+import { piece, ink, E, P, S as shape, C } from './cut.js';
+import { rng } from './kit.js';
 import { bubbleOver } from './bubble.js';
 import { pineTree } from './flowercards.js';
 import { HARP_LOST } from './people2.js';
 
-/** a lost harp string: a little curl of paper string, frame = which of the three (its colour) */
+/** the strings he lost, one for each toadstool she plays */
+const N = HARP_LOST.length;
+/** a lost harp string: a little curl of paper string, frame = which of the four (its colour) */
 const SNAAR = {
   w: 130,
   h: 110,
-  frames: 3,
+  frames: N,
   size: 0.38,
   thing: true,
   draw(g, f) {
@@ -46,19 +49,96 @@ const BLUEBELL = {
 };
 
 const pine = pineTree('#6f9670', 1);
+/* The two sleepy pines at the glade's way out (Oscar, 2026-12-19: "i think their design can be made a little bit better.
+   cant they be curved a bit? its important to get this right as its like the first obstacle in the game"). The same pine as
+   the wood's (pineTree('#6f9670', 1), its own pieces in its own order), bent along its spine: the trunk leans and curves
+   over, each tier follows the curve a little more than the one below, and the top nods down like a sleepy head. They used
+   to be the straight pine card turned stiffly on its foot. */
+const PINE_BASE = [110, 372],
+  PINE_LEN = 358;
+/** the pine's own pieces, as pineTree(…, 1) cuts them: the trunk, then three tiers, each [points, its lit wedge] */
+const PINE_TIERS = (() => {
+  const R = rng(71 + 13),
+    cx = 110 + (R() - 0.5) * 6,
+    out = [];
+  for (let i = 0; i < 3; i++) {
+    const bot = 322 - i * 92,
+      top = i === 2 ? 14 : bot - 158,
+      hw = 98 - i * 22 + (R() - 0.5) * 6,
+      x = cx + (i - 1) * (R() - 0.5) * 4,
+      teeth = 6 - i,
+      pts = [[x, top]];
+    pts.push([x + hw, bot]);
+    for (let k = 1; k < teeth * 2; k++) {
+      const t = k / (teeth * 2);
+      pts.push([x + hw - t * hw * 2, bot + (k % 2 ? 14 + R() * 5 : 0)]);
+    }
+    pts.push([x - hw, bot]);
+    out.push({
+      pts,
+      lit: [[x, top + 6], [x - hw + 8, bot - 2], [x - hw * 0.25, bot - 2]],
+      lift: 1 - i * 0.1
+    });
+  }
+  return out;
+})();
+/** the bent spine for `bend` (1 asleep): it leans a little from the foot and turns more and more towards the top, so
+ *  the trunk curves and the crown droops over. Returns where a point on the upright pine's middle line lies, and its turn */
+function spineOf(bend) {
+  const STEP = 2,
+    spine = [[0, 0, 0]];
+  for (let s = STEP; s <= PINE_LEN + 40; s += STEP) {
+    const [x, y] = spine.at(-1),
+      k = Math.min(1, s / PINE_LEN),
+      a = bend * (0.42 * k + 1.1 * k * k - 0.42 * k * k * k);
+    spine.push([x + Math.sin(a) * STEP, y - Math.cos(a) * STEP, a]);
+  }
+  return s => spine[Math.min(spine.length - 1, Math.max(0, Math.round(s / STEP)))];
+}
+/** a straight cut edge in short pieces, so it can bend */
+const finer = pts =>
+  pts.flatMap((p, k) => {
+    const q = pts[(k + 1) % pts.length],
+      n = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / 12));
+    return Array.from({ length: n }, (_, j) => [p[0] + ((q[0] - p[0]) * j) / n, p[1] + ((q[1] - p[1]) * j) / n]);
+  });
+/** the pine bent as one sheet bends: every point goes along the spine as far as it was up the trunk, and out from it
+ *  square to the spine there. Returns that map (for the face) */
+function bentPine(g, bend) {
+  const spine = spineOf(bend),
+    [bx, by] = PINE_BASE,
+    at = ([px, py]) => {
+      const [x, y, a] = spine(by - py),
+        u = px - bx;
+      return [bx + x + u * Math.cos(a), by + y + u * Math.sin(a)];
+    },
+    trunk = [];
+  for (let s = 0; s <= 78; s += 6) trunk.push(at([bx + 11 - s * 0.028, by - s]));
+  for (let s = 78; s >= 0; s -= 6) trunk.push(at([bx - 11 + s * 0.028, by - s]));
+  piece(g, '#6b4e36', P(trunk), 0.6);
+  for (const t of PINE_TIERS) {
+    piece(g, '#6f9670', P(finer(t.pts).map(at)), t.lift);
+    ink(g, 'rgba(255,252,225,.16)', P(finer(t.lit).map(at)));
+  }
+  return at;
+}
+// 0 and 1 asleep (1 breathing in, its top a little lower, a small round mouth: a snore), 2 and 3 waking (3 eyes open),
+// 4 awake: the wood's own pine, upright, with open eyes
+const SLEEP_BEND = [1, 1.08, 0.58, 0.24, 0];
 const SLEEPING_PINE = {
   w: 760, h: 400, frames: 5, still: true, size: 2.85, thing: true,
   draw(g, frame) {
     g.save();
-    g.translate(380, 389);
-    g.rotate([0.61, 0.57, 0.31, -0.07, 0][frame]);
-    g.translate(-110, -372);
-    pine.draw(g);
+    g.translate(380 - PINE_BASE[0], 389 - PINE_BASE[1]);
+    let at = p => p;
+    if (frame === 4) pine.draw(g);
+    else at = bentPine(g, SLEEP_BEND[frame]);
     for (const x of [91, 129]) {
       if (frame < 3) {
-        for (const k of [-1, 1]) ink(g, '#433627', C(x, 299, x + k * 9, 295, 2.6));
-      } else ink(g, '#433627', E(x, 296, 4, 6));
+        for (const k of [-1, 1]) ink(g, '#433627', C(...at([x, 299]), ...at([x + k * 9, 295]), 2.6));
+      } else ink(g, '#433627', E(...at([x, 296]), 4, 6));
     }
+    if (frame === 1) ink(g, '#5a4434', E(...at([110, 312]), 3.5, 4));
     g.restore();
   }
 };
@@ -83,11 +163,14 @@ export function forestWake(S, o) {
   const trees = [-1, 1].map((k, i) => {
     // (one a little further back than the other, so their crowns lie one over the other and not side by side)
     const x = gx + nx * 0.95 * k,
-      z = gz + nz * 0.95 * k - (i ? 0.22 : 0),
+      z = gz + nz * 0.95 * k - (i ? 0.3 : 0),
       f = S.figure('slaapden' + i, SLEEPING_PINE);
     [f.x, f.z] = W([x, z]);
     f.y = o.ground(x, z);
-    f.turns = 0.85;
+    // (both cards face due south and do not turn after the camera: turning, each by its own bearing, two wide cards whose
+    // crowns overlap cut through each other wherever the camera glides, and the crowns flickered: Oscar, 2026-12-19,
+    // "the two sleeping trees sometimes flicker". Side by side and square to the same way, one stays behind the other)
+    f.turns = 0;
     const t = { f, x, z, i, state: 'asleep', wob: 0, pose: 0, solid: S.solid({ x, z, r: 0.28 }) };
     f.onTap = () => tapTree(t);
     f.act = () => {
@@ -168,8 +251,15 @@ export function forestWake(S, o) {
   }, 0, 1.3);
   const notes = ['E4', 'G4', 'A4', 'B4', 'D5'];
   // Old saves counted delivered strings by hiding place. Keep that progress.
-  const melody = () => gear.forestMelody ??= (gear.forestStrings || []).map((_, i) => i + 1);
-  const flights = [0, 1, 2].map(i => {
+  // (and a save from when three toadstools were enough keeps what it played: the fourth is still to be played. Only
+  // toadstools 1 to 4, each once, so it can always be finished)
+  const melody = () => {
+    const m = (gear.forestMelody ??= (gear.forestStrings || []).map((_, i) => i + 1));
+    if (m.some((i, k) => !(i >= 1 && i <= 4) || m.indexOf(i) !== k) || m.length > N)
+      gear.forestMelody = [...new Set(m.filter(i => i >= 1 && i <= 4))].slice(0, N);
+    return gear.forestMelody;
+  };
+  const flights = HARP_LOST.map((_, i) => {
     const f = S.figure('harpsnaar' + i, SNAAR);
     f.fx = true;
     f.g.visible = false;
@@ -186,7 +276,7 @@ export function forestWake(S, o) {
       t.pose = on ? 0 : 4;
     });
     blues.forEach(b => b.setFrame(on ? 0 : 1));
-    tied = on ? melody().length : 3;
+    tied = on ? melody().length : N;
     flights.forEach(f => f.g.visible = false);
     waking = null;
   };
@@ -217,7 +307,36 @@ export function forestWake(S, o) {
     camera();
     S.play(film);
   }
+  /* His film starts when she goes to him: a tap on him, or walking up to him (Oscar, 2026-12-19: "cutscene with the harp
+     player already starts when entering forest island. it should only start when talking to harp player"). Until then
+     she walks about the glade as she likes, and now and then he tries his tune: three notes, a dull pluck where a string is
+     missing, and he hangs his head, his cap in his hand. She walks to the middle of the ring, in front of him, and then
+     the film begins */
+  let going = 0,
+    lure = 2.5,
+    tuneT = -1;
+  function talk() {
+    if (going > 0 || film || S.playing()) return;
+    going = 6;
+    S.walkThen(hf.x + 0.55, hf.z + 1.2, () => {
+      if (going <= 0) return;
+      going = 0;
+      intro();
+    }, 0.45);
+  }
+  // (soft, from across the glade: the plan's broken tune; his hands on the strings, then his head hung)
+  function broken(dt) {
+    const t0 = tuneT;
+    tuneT += dt;
+    if (t0 <= 0) sfx.tune('E4 G4 A4', 'harp', 0.4, 0.32);
+    if (t0 < 1.25 && tuneT >= 1.25) sfx.tune('A2:.6', 'guitar', 0.4, 0.3);
+    pose = tuneT < 0.4 ? 1 : tuneT < 0.8 ? 0 : tuneT < 1.25 ? 1 : tuneT < 3.6 ? 3 : 0;
+    if (tuneT >= 3.6) tuneT = -1;
+  }
   function intro() {
+    going = 0;
+    tuneT = -1;
+    pose = 0;
     scene('intro', close, [
       [0.7, () => { pose = 1; hf.hopV = 1; }],
       [1.4, () => { pose = 0; dream.show(2.6, hf); }],
@@ -233,11 +352,11 @@ export function forestWake(S, o) {
   hf.face = -1;
   hf.act = tick => {
     if (!asleep) return act(tick);
-    hf.setFrame(tied < 3 ? 4 * (tied + 1) + pose : waking ? Math.floor(clock * 5) % 2 : 0);
+    hf.setFrame(tied < N ? 4 * (tied + 1) + pose : waking ? Math.floor(clock * 5) % 2 : 0);
   };
   const play = i => {
     if (!asleep) return false;
-    if (S.playing() || !gear.forestHeard || melody().includes(i) || melody().length >= 3) return true;
+    if (S.playing() || !gear.forestHeard || melody().includes(i) || melody().length >= N) return true;
     const f = flights[melody().length];
     melody().push(i);
     S.save();
@@ -251,6 +370,7 @@ export function forestWake(S, o) {
   hf.onTap = () => {
     if (!asleep) return listen();
     if (S.playing() || waking) return;
+    if (!gear.forestHeard) return talk();
     hf.hopV = 1.6;
     dream.show(2, hf);
     hint = 0;
@@ -336,9 +456,25 @@ export function forestWake(S, o) {
 
     if (!asleep || S.where() !== 'bos') return;
     if (film || S.playing()) return;
-    if (tied === 3) return answer();
-    if (!gear.forestHeard && herIn()) return intro();
-    if (melody().length < 3 && (hint -= dt) <= 0) {
+    if (tied === N) return answer();
+    if (!gear.forestHeard) {
+      const near = Math.hypot(girl.x - hf.x, girl.z - hf.z);
+      if (tuneT >= 0) broken(dt);
+      // (on her way to him: if she was sent somewhere else on the way, it is off)
+      if (going > 0 && (going -= dt) <= 0) {
+        going = 0;
+        if (near < 2.6) intro();
+      } else if (!going && herIn()) {
+        if (near < 2.1) talk();
+        else if (tuneT < 0 && (lure -= dt) <= 0) {
+          lure = 9;
+          tuneT = 0;
+          broken(0);
+        }
+      }
+      return;
+    }
+    if (melody().length < N && (hint -= dt) <= 0) {
       const remaining = [1, 2, 3, 4].filter(i => !melody().includes(i));
       const i = remaining[suggest++ % remaining.length];
       const [x, z] = W(wood.capAt(i));
@@ -364,6 +500,11 @@ export function forestWake(S, o) {
   };
   return {
     step,
+    // (a test's old save: the melody as an older game kept it, saved as it is)
+    setMelody(m) {
+      gear.forestMelody = m;
+      S.save();
+    },
     wake() {
       gear.forestAwake = true;
       show(false);
