@@ -251,9 +251,7 @@ export default {
     // the sweets quarter: mint
     ground(blob(SWEETS[0], SWEETS[1], 7.2, 6.6, 802, 64, 0.04), 0.012, '#c6ead8');
     // the cake garden: a lawn of pale green
-    root.add(
-      slab(GARDEN, GH, GH, paper('#f4d2de', { map: grassMap, bump: grassBump }), paper('#f0cf98'))
-    );
+    root.add(slab(GARDEN, GH, GH, paper('#f4d2de', { map: grassMap, bump: grassBump }), paper('#f0cf98')));
     // (a band of cream along the sponge's top edge, as on a sheet cake: the cliff a little lower, the band over it)
     root.add(slab(GARDEN, GH + 0.006, 0.14, paper('#fff6e6'), paper('#fff6e6')));
     ground(blob(CAKE[0], CAKE[1] + 0.8, 7.8, 6.4, 803, 64, 0.04), GH + 0.012, '#d5ecb4');
@@ -319,7 +317,9 @@ export default {
         z1 = GFACE + (GSTEPS + 1 - i) * GTREAD,
         h = (i * GH) / (GSTEPS + 1),
         pts = rect(GSTAIR_X - 1.15, z0, GSTAIR_X + 1.15, z1);
-      root.add(slab(pts, h, h, paper(['#f6d79a', '#f0cc88', '#ecc27a', '#e6b86e', '#e2b066'][i - 1]), paper('#c38a52')));
+      root.add(
+        slab(pts, h, h, paper(['#f6d79a', '#f0cc88', '#ecc27a', '#e6b86e', '#e2b066'][i - 1]), paper('#c38a52'))
+      );
       S.floor(h, pts);
     }
     S.floor(H_GRASS, GRASS);
@@ -369,7 +369,8 @@ export default {
           z = z0 + ((z1 - z0) * k) / 5;
         flora.add('cane', x, H_GRASS, z, { v: k % 2, scale: 0.55, flip: x0 > 0 });
       }
-    for (const x of [-7.75, -4.25]) flora.add('lolly', x, H_GRASS, 19.25, { v: x < -6 ? 0 : 2, scale: 1.05, flip: x > -6 });
+    for (const x of [-7.75, -4.25])
+      flora.add('lolly', x, H_GRASS, 19.25, { v: x < -6 ? 0 : 2, scale: 1.05, flip: x > -6 });
     // the lanes: biscuits laid like stepping stones, as in the bay (a lane is ground she walks, never a drawn path)
     const steps = new THREE.Group();
     steps.userData.live = true;
@@ -475,8 +476,8 @@ export default {
     };
     // (the west one runs on up to the woods, so the way from the terrace to the garden is round by the square and the woods)
     // (close enough together that she cannot slip between two: 0.8 apart she could)
-    for (let i = 0; i <= 18; i++) drop(-11.6 - 0.8 / 18 * i, -6.8 + i * (12 / 18), i);
-    for (let i = 0; i <= 14; i++) drop(7.2 + 1.2 / 14 * i, -6.0 + i * (9.6 / 14), i + 2);
+    for (let i = 0; i <= 18; i++) drop(-11.6 - (0.8 / 18) * i, -6.8 + i * (12 / 18), i);
+    for (let i = 0; i <= 14; i++) drop(7.2 + (1.2 / 14) * i, -6.0 + i * (9.6 / 14), i + 2);
     // the way through the woods to the garden's stair, fenced with gumdrops where it may be left no further (Oscar,
     // 2026-12-18: "there's some invisible walls between the areas. dont like that. we can place the colored sort of stones
     // more carefully to sort of make a path to the plateau with the cake and large gummy bear"). The woods' camera looks
@@ -650,7 +651,11 @@ export default {
         'bankje' + b.i
       );
     // (gingerbread fronts like the square's two, each its own shade of biscuit)
-    const GINGER = { memory: ['#ed9d59', '#d98a52'], xylophone: ['#f6cf8f', '#e2b36e'], stamps: ['#e9b07a', '#d4955e'] };
+    const GINGER = {
+      memory: ['#ed9d59', '#d98a52'],
+      xylophone: ['#f6cf8f', '#e2b36e'],
+      stamps: ['#e9b07a', '#d4955e']
+    };
     const games = Object.fromEntries(
       HOUSES.map(([kind, hx, hz]) => [
         kind,
@@ -873,7 +878,11 @@ export default {
     // bend's mushrooms, two marshmallow lambs grazing the garden's lawn west of the cake, beyond the bear (north of it the
     // garden's camera cannot see them; east of it the slide comes down), clear of the film's lawn by the door
     // (a little in front of the roof's card, which is printed in layers)
-    const roof = (hx, hz, size, px, py) => [hx + ((px - 170) / 340) * size * (340 / 345), hz + 0.95, size * (1 - py / 345)];
+    const roof = (hx, hz, size, px, py) => [
+      hx + ((px - 170) / 340) * size * (340 / 345),
+      hz + 0.95,
+      size * (1 - py / 345)
+    ];
     // (low on the slopes and the eaves, and on the west roof's chimney: the east roof's top is under the buttons up right)
     const PERCH_BIRDS = [
       roof(-10.6, 19.0, 3.5, 48, 128),
@@ -896,6 +905,26 @@ export default {
       ]
     ]);
     Object.assign(live, {
+      baaivogels: sugarBirds(
+        S,
+        [
+          [-30.3, 37.3, 0.04],
+          [-28.8, 38.8, 0.04],
+          [-26.9, 36.2, 0.04],
+          [-24.5, 36.6, 0.04]
+        ],
+        2,
+        'baaivogel'
+      ),
+      baaislak: lollySnail(
+        S,
+        [
+          [-20.2, 37.8],
+          [-18.4, 38.5],
+          [-16.3, 37.2]
+        ],
+        'baaislak'
+      ),
       suikervogels: sugarBirds(S, PERCH_BIRDS, 3),
       lollyslak: lollySnail(S, [
         [-22.2, 21.9],

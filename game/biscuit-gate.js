@@ -58,7 +58,7 @@ const butter = '#ffae44';
 const coats = ['#f5798a', '#62c6ab', '#ae8ae8'];
 const clearing = {
   name: 'biscuit',
-  zone: [-38, 29.9, 13, 49],
+  zone: [-38, 28.3, 13, 49],
   ax: X,
   az: 35.1,
   span: 13.6,
@@ -165,7 +165,6 @@ export function biscuitGate(S) {
         brick
       )
     );
-  stage.visible = false;
   // The whole accessible shoreline fits inside the clearing. No route round a hinge.
   const wall = (x, z, w, d) => S.wall(X + x, Z + z, w, d);
   wall(-17.5, -0.25, 15.5, 1.98);
@@ -198,7 +197,12 @@ export function biscuitGate(S) {
         tz = -0.38 - i * 0.21,
         hx = side * (4.03 + i * 1.56),
         hz = 0.24 + i * 0.75;
-      shake(prop(tree(7.8 - i * 0.81, ['#e7959e', '#b799d0', '#efa77e'][i]), tx, tz, 0, wings), tx, tz, (7.8 - i * 0.81) * 0.8);
+      shake(
+        prop(tree(7.8 - i * 0.81, ['#e7959e', '#b799d0', '#efa77e'][i]), tx, tz, 0, wings),
+        tx,
+        tz,
+        (7.8 - i * 0.81) * 0.8
+      );
       shake(prop(hedge(2.3, i === 1), hx, hz, 0, wings), hx, hz, 1.4, true);
     }
     shake(prop(tree(4.5, '#ffb3bd'), side * 4.68, 0.74, 0, wings), side * 4.68, 0.74, 3.6);
@@ -211,8 +215,13 @@ export function biscuitGate(S) {
   for (const s of [-1, 1]) {
     for (let j = 0; j < 5; j++) {
       const x = s * (9 + j * 2.35);
-      shake(prop(tree(4.4 + 1.3 * Math.sin(j + 1), s < 0 ? '#ed92ac' : '#8cceb2'), x, 0.04 - j * 0.12), x, 0.04 - j * 0.12, 3.6);
-      shake(prop(hedge(1.7, j % 2), x, 0.85 - j * 0.13), x, 0.85 - j * 0.13, 1.0, true);
+      shake(
+        prop(tree(4.4 + 1.3 * Math.sin(j + 1), s < 0 ? '#ed92ac' : '#8cceb2'), x, 0.04 - j * 0.12, 0, wings),
+        x,
+        0.04 - j * 0.12,
+        3.6
+      );
+      shake(prop(hedge(1.7, j % 2), x, 0.85 - j * 0.13, 0, wings), x, 0.85 - j * 0.13, 1.0, true);
     }
     ground(blob(10 * s, 2.4, 7, 2.53, 43, 48), 0.011, s < 0 ? '#c3d891' : '#a6d9bb');
   }
@@ -396,26 +405,20 @@ export function biscuitGate(S) {
     };
     S.play(film);
   }
+  let cutaway = 0;
   function step(e) {
     const { dt } = e;
     if (!gear.biscuitOpen && !gear.cubsHome && !gear.metCub) opening = 0;
-    // (in the town it is put away once she is past the square's south edge: the town's cameras, giving way as she walks
-    //  towards them, stand among the trees along the wall's town side, Oscar 2026-12-18 "tricky to walk back")
-    if (girl.z < oz - 3.2 || Math.abs(girl.x - ox) > 33 || girl.z > oz + 19) {
+    // After crossing, lower only the foreground scenery as the camera moves over it.
+    // The family stays in the square. Reverse the same motion on the walk back.
+    const target = S.flying() ? 0 : ease((oz - girl.z - 1.8) / 4.5);
+    cutaway += (target - cutaway) * (1 - Math.exp(-7 * dt));
+    wings.position.y = leaves.position.y = -8.5 * cutaway;
+    // Keep the bay in the scene on both sides of the doorway, including on the way back.
+    if (girl.z < oz - 9 || Math.abs(girl.x - ox) > 33 || girl.z > oz + 19) {
       landed = false;
-      // From high up (flying over on the unicorn, or the world seen whole) the bay, the wall and the village are there as
-      // they are: the doors as she left them. Down on the island it is put away, so the shots on its south shore, which
-      // look north from over the wall, see past it.
-      // (flying, all of it stays: it used to come and go with the camera's height as she flew north over the wall, Oscar
-      //  2026-12-18 "instantly things appear like teh gates which then dissapear")
-      const high = S.flying() || S.camAt()[2] > 22;
-      stage.visible = high;
-      leaves.visible = wings.visible = high;
-      left.position.x = gear.biscuitOpen ? -8.23 : -2.33;
-      right.position.x = -left.position.x;
-      return;
+      if (gear.biscuitOpen && opening === 1 && hugT < 0) return;
     }
-    stage.visible = true;
     sprinkles.step(e);
     shaker.step(e);
     // Anchor a story save here once her feet touch the ground.
@@ -453,7 +456,6 @@ export function biscuitGate(S) {
     gold.opacity = 0.55 + 0.18 * glow;
 
     latch[2] = door === 1 ? 0 : 2;
-    wings.visible = leaves.visible = girl.z > oz - 1.3 || S.flying() || S.camAt()[2] > 22;
     left.position.x = -2.33 - door * 5.9;
     right.position.x = -left.position.x;
     // The last little bear leads the family back to the lock. Wait for the child to follow.
@@ -461,7 +463,7 @@ export function biscuitGate(S) {
     const hug = n === 3 ? Math.sin(Math.PI * ease(age / 1.5)) : 0;
     const cross = ease((door - 0.28) / 0.72);
     parent.position.set(
-      0.85 + 0.42 * wait + 0.45 * hug,
+      0.85 + 0.42 * wait + 0.45 * hug + 2.65 * cross * cross,
       Math.abs(Math.sin(time * 7)) * 0.16 * (wait * (1 - wait) * 4 + cross * (1 - cross) * 4),
       2.54 - 1.67 * wait - 4.88 * cross
     );

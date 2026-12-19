@@ -598,7 +598,7 @@ export function ferry(S, ends0) {
           span: 18,
           tall: 13,
           yaw: 0.57 * (1 - k),
-          mist: true,
+          clearAir: true,
           rise: 0.17,
           riseTall: 0.3,
           ly: gy + 3.25 * Math.cos(Math.PI * k) + 0.65,

@@ -11,12 +11,12 @@ import { wanderer } from './candy.js';
 const ease = k => k * k * (3 - 2 * k);
 
 /** sugar birds: `perches` [x, z, y] in the set's measure, more perches than birds */
-export function sugarBirds(S, perches, n = 3) {
+export function sugarBirds(S, perches, n = 3, name = 'suikervogel') {
   const { girl, sfx } = S,
     P = perches.map(([x, z, y]) => [...S.at([x, z]), y]);
   const birds = [];
   for (let i = 0; i < n; i++) {
-    const f = S.figure('suikervogel' + (i + 1), ANIMALS2.suikervogel),
+    const f = S.figure(name + (i + 1), ANIMALS2.suikervogel),
       at = Math.round((i * (P.length - 1)) / Math.max(1, n - 1));
     const b = { f, at, from: null, to: null, t: -1, calm: 1 + i, peep: 2 + i * 1.7, flights: 0 };
     [f.x, f.z, f.floatY] = P[at];

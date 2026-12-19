@@ -441,8 +441,8 @@ export default {
       {
         name: 'regenboog',
         // (out past the jetty's end, not under it: Oscar 2026-12-18 "the boat is sort of under the jetty. move it more left")
-        stand: S.at([rb[0] + RBJ.x1 - 3.0, rb[1] + (RBJ.z0 + RBJ.z1) / 2]),
-        moor: S.at([rb[0] + RBJ.x1 - 5.3, rb[1] + (RBJ.z0 + RBJ.z1) / 2]),
+        stand: S.at([rb[0] + RBJ.x0 + 0.4, rb[1] + (RBJ.z0 + RBJ.z1) / 2]),
+        moor: S.at([rb[0] + RBJ.x0 - 1.24, rb[1] + (RBJ.z0 + RBJ.z1) / 2]),
         low: true,
         open: () => !S.shared.island || S.shared.island.risen()
       }
