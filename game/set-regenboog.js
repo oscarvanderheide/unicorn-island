@@ -42,6 +42,7 @@ import { seesaw } from './toys.js';
 import { chocolateFountain } from './chocfountain.js';
 import { regenboogLand, BACK } from './lands.js';
 import { gameHouse } from './games.js';
+import { candySteps } from './candysteps.js';
 import { gumballs } from './gumball.js';
 import { mamaFlies } from './mamafly.js';
 import { macaronHill } from './macarons.js';
@@ -388,6 +389,12 @@ export default {
             x = ax + (bx - ax) * t,
             z = az + (bz - az) * t;
           out.push([x, z]);
+          // The jelly and marshmallows replace the biscuit stones on this stretch.
+          if (
+            pts === EAST &&
+            ((x - 10) ** 2 / 2.15 ** 2 + (z - 15.7) ** 2 / 1.75 ** 2 < 1 || Math.abs(z - 11.5) < 0.94)
+          )
+            continue;
           const d = slab(
             blob(x, z, 0.44, 0.34, 130 + seed + out.length, 14),
             levelAt(x, z) + 0.026,
@@ -753,6 +760,7 @@ export default {
     };
     // the gumball machine in the market row (gumball.js)
     const GUM = MARKET[1];
+    const stepCandy = candySteps(S);
     const gumMachine = gumballs(S, GUM[0], H_GRASS, GUM[1]);
     // the lemonade stand (a tap: she gets a glass and drinks it up)
     const STAND = MARKET[2];
@@ -1202,6 +1210,7 @@ export default {
         hill.step(e);
         mamaFilm.step(e);
         gumMachine.step(e);
+        stepCandy(e);
         drumKit.step(e);
         thief.step(e);
         pots.step(e);
