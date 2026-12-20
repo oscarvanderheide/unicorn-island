@@ -2,16 +2,15 @@
 // Not scary (Oscar): warm sand-coloured stone, moss, glowing mushrooms, fireflies, a soft amber light that goes with her.
 // Four rooms in a row, left to right, each a room of its own behind tall rock walls (Oscar: "the rooms are too small. i
 // should not see the next room when in the previous room"): the camera shows only the room she is in, and the gate in
-// the wall is the only way on. Three things to work out; nothing can go wrong and nothing is timed:
-//   1. three big mushrooms: a tap lights one (it sings); all three alight, and the curtain of vines lifts
-//   2. a round stone: walk into it and it rolls the way she walks (Oscar: not in a straight line from the goal), and the
-//      golden plate lies across the room, off its line; rolled onto the plate, the stone door sinks away. It always stops
-//      a little short of the walls, so she can always get behind it
-//   3. water for the bud (Oscar picked it: the sunbeam on a crystal was too hard to understand). The way on is a big flower
-//      bud, pale and drooping. Water trickles out of the back wall and runs along a groove in the floor towards it, but
-//      three stones lie in the groove and it stops and pools at each. A tap on a stone: she lifts it out and puts it
-//      aside, and the water runs on to the next (any order). At the bud it drinks: it stands up, its colour comes back,
-//      and it opens
+// the wall is the only way on. Three things to work out; nothing can go wrong and nothing is timed (Oscar, 2026-12-20: the
+// old ones were "too stupid"):
+//   1. a picture on a stone stand: a tap opens it over the game (holpuzzle.js), four jigsaw pieces to drag into place; all
+//      in, and the curtain of vines lifts
+//   2. a round stone cut from paper: walk into it and it rolls on the way from her to it, slowing; rolled into the golden
+//      plate's hollow, the stone door sinks away. It always stops a little short of the walls, so she can get behind it
+//   3. water for the bud: it runs from the back wall along a groove cut in three, a round stone with a bit of groove in
+//      each gap. A tap turns one a quarter round; the water runs as far as the bits join up. All joined: the bud drinks
+//      and opens
 //   4. the nest, and in it the egg. A tap: she takes it, holds it up, and from then on it hops along behind her
 import { THREE, paper, slab, card, blob, circlePts, facet, edgeMat, whiteEdge, PAPER, paperBump } from './kit.js';
 import { cutout, E, piece, ink } from './cut.js';
@@ -64,8 +63,28 @@ function shroomCard(c, height, intensity) {
   m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5 });
   return m;
 }
+/** a flat drawing cut from paper (cut.js), standing up to the camera: `size` wide in the world, its middle at its middle */
+function paperCard(w, h, draw, size) {
+  const t = new THREE.CanvasTexture(cutout(w, h, draw, PAPER, 2, 4));
+  t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(size, (size * h) / w),
+    new THREE.MeshStandardMaterial({
+      map: t,
+      alphaTest: 0.5,
+      side: THREE.DoubleSide,
+      roughness: 0.85,
+      bumpMap: paperBump,
+      bumpScale: 0.6
+    })
+  );
+  m.castShadow = true;
+  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5 });
+  return m;
+}
 import { EGG } from './quest.js';
 import { gift } from './gear.js';
+import { openPuzzle, pictureCanvas, paintStone, PW, PH } from './holpuzzle.js';
 import { nestModel } from './hatch.js';
 
 const W = 33,
@@ -468,113 +487,211 @@ export default {
     S.glue(vines);
     S.glue(door);
 
-    /* ---------------- 1: the three mushrooms ---------------- */
-    const shrooms = [
-      [-13.0, -1.6, 0.36, '#f4a6c4'],
-      [-11.2, -2.2, 0.44, '#f6e3a0'],
-      [-9.6, -0.6, 0.32, '#bfe9c9']
-    ].map(([x, z, r, c], i) => {
-      const g = new THREE.Group();
-      g.position.set(x, 0, z);
-      g.userData.live = true;
-      root.add(g);
-      // a paper card, lit by its own material when tapped
-      const card1 = shroomCard(c, r * 2.6, 0.05),
-        mat = card1.material;
-      g.add(card1);
-      S.solid({ x, z, r: r * 0.5 });
-      const q = { g, mat, lit: false, squash: 0, t: 0 };
-      S.tap(g, () => {
-        q.squash = 1;
-        q.t = 0;
-        sfx.note(NOTES[i]);
-        if (!q.lit) {
-          q.lit = true;
-          S.confetti(...at(x, r * 2, z), [c, '#fbf7ee'], 8, S.starGeo, 1.8);
-          if (shrooms.every(o => o.lit)) unlock(0);
+    /* ---------------- 1: the picture on the stone ---------------- */
+    // A stone stand at the back of the room with a slab on top, an old picture worn faint on it (holpuzzle.js: the egg in
+    // its nest under the moon). A tap: she walks up beside it and the picture opens over the game, its four pieces to drag
+    // into place (Oscar: "maybe an actual puzzle they need to make on some pedestal (like a 2d screen appears then)"; the
+    // mushrooms to tap were too like the harpist's). A piece put in shows on the slab in the room too. All four in: the
+    // sheet closes, the slab glows, and the vines lift
+    const PDX = -11.6,
+      PDZ = -1.35,
+      pic = pictureCanvas(2),
+      picState = { placed: [false, false, false, false], pos: null },
+      slabCv = document.createElement('canvas');
+    slabCv.width = PW * 2;
+    slabCv.height = PH * 2;
+    const slabTex = new THREE.CanvasTexture(slabCv);
+    slabTex.colorSpace = THREE.SRGBColorSpace;
+    let picGlow = 0,
+      picOpen = false;
+    const paintSlab = () => {
+      const g = slabCv.getContext('2d');
+      g.setTransform(2, 0, 0, 2, 0, 0);
+      paintStone(g, pic, picState.placed, picGlow);
+      slabTex.needsUpdate = true;
+    };
+    paintSlab();
+    const stand = new THREE.Group();
+    stand.position.set(PDX, 0, PDZ);
+    root.add(stand);
+    {
+      // the stand: a folded card of stone, wide at its foot and its top
+      const m = card(
+        [
+          [-0.46, 0],
+          [0.46, 0],
+          [0.46, 0.1],
+          [0.3, 0.17],
+          [0.25, 0.66],
+          [0.42, 0.74],
+          [0.42, 0.82],
+          [-0.42, 0.82],
+          [-0.42, 0.74],
+          [-0.25, 0.66],
+          [-0.3, 0.17],
+          [-0.46, 0.1]
+        ],
+        0.5,
+        P('stone'),
+        P('stone2')
+      );
+      stand.add(m);
+      for (const [x, y, rx, ry] of [
+        [-0.18, 0.12, 0.16, 0.06],
+        [0.2, 0.7, 0.12, 0.05]
+      ]) {
+        const mo = new THREE.Mesh(new THREE.CircleGeometry(1, 14), P('moss'));
+        mo.scale.set(rx, ry, 1);
+        mo.position.set(x, y, 0.255);
+        stand.add(mo);
+      }
+      // the slab on top, leaning back a little towards the wall, its picture to the camera
+      const sl = new THREE.Mesh(
+        new THREE.BoxGeometry(1.02, 0.7, 0.06),
+        [P('stone2'), P('stone2'), P('stone2'), P('stone2'), new THREE.MeshStandardMaterial({ map: slabTex, roughness: 0.9 }), P('stone2')]
+      );
+      sl.position.set(0, 0.82 + 0.33, -0.05);
+      sl.rotation.x = -0.22;
+      sl.castShadow = true;
+      stand.add(sl);
+    }
+    S.wall(PDX, PDZ, 0.48, 0.3);
+    const solve1 = () => {
+      picState.placed = [true, true, true, true];
+      picGlow = 1;
+      paintSlab();
+    };
+    S.tap(
+      stand,
+      () => {
+        if (S.playing() || picOpen || opened[0]) {
+          if (!picOpen) {
+            sfx.hop();
+            S.confetti(...at(PDX, 1.3, PDZ), ['#f6e3a0', '#fbf5ea'], 6, S.starGeo, 1.4);
+          }
+          return;
         }
-      });
-      return q;
-    });
+        S.walkThen(
+          ...S.at([PDX + (girl.x - S.at([PDX, 0])[0] < 0 ? -0.95 : 0.95), PDZ + 0.45]),
+          () => {
+            if (picOpen) return;
+            S.faceTo(...S.at([PDX, PDZ]));
+            picOpen = true;
+            openPuzzle({
+              state: picState,
+              sfx,
+              onPlace: () => paintSlab(),
+              done: solved => {
+                picOpen = false;
+                paintSlab();
+                if (!solved || opened[0]) return;
+                picGlow = 0.01;
+                sfx.chime();
+                // (a beat after the sheet closes, so the vines are seen to lift)
+                setTimeout(() => unlock(0), 500);
+              }
+            });
+          },
+          0.5
+        );
+      },
+      'steen'
+    );
 
-    /* ---------------- 2: the stone in its groove, and the plate ---------------- */
-    const R = 0.4,
+    /* ---------------- 2: the ball and the plate ---------------- */
+    // A round stone cut from paper (Oscar: "dont make the ball 3d. but make it a paper style"): a flat disc standing up to
+    // the camera, turning as it rolls. It is not a wall: she walks into it and it is shoved the way from her middle to its
+    // middle, rolls on and slows, bounces softly off the room's sides a little short of the walls (so she can always get
+    // behind it), and the golden plate is a hollow that catches it as it rolls over. A tap on it: she walks into it, so a
+    // finger pushes it too (the old stone was a wall she slid round, and a tap could never push it)
+    const R = 0.42,
       PX = -2.4,
       PZ = -1.5,
       BX = [-7.0, -1.2],
-      BZ = [-D / 2 + 1.25, D / 2 - 1.25]; // the plate; how far the stone can roll (a little short of every wall)
+      BZ = [-D / 2 + 1.25, D / 2 - 1.25]; // the plate; how far the ball can roll (a little short of every wall)
     const plate = new THREE.Group();
     plate.position.set(PX, 0, PZ);
     plate.userData.live = true;
     root.add(plate);
     {
-      // (flat sheets of card: gold, a round of stone in it)
-      const p = slab(circlePts(0.5, 433, 28), 0.075, 0.06, P('gold'), P('gold'));
+      // (flat sheets of card: gold, a dark hollow in it)
+      const p = slab(circlePts(0.56, 433, 28), 0.075, 0.06, P('gold'), P('gold'));
       delete p.userData.slab;
       plate.add(p);
-      const q = slab(circlePts(0.36, 434, 24), 0.08, 0.07, P('stone'), P('stone2'));
+      const q = slab(circlePts(0.4, 434, 24), 0.08, 0.07, P('rock3'), P('stone2'));
       delete q.userData.slab;
       plate.add(q);
       S.glue(plate);
     }
+    const ball = paperCard(
+      120,
+      120,
+      g => {
+        piece(g, '#b8a68e', E(60, 60, 50, 50), 1);
+        piece(g, '#cdbda6', E(55, 54, 40, 40), 0.3);
+        for (const [x, y, rx, ry] of [
+          [36, 34, 14, 9],
+          [82, 80, 11, 7],
+          [76, 28, 7, 5],
+          [40, 86, 6, 5]
+        ])
+          piece(g, COL.moss2, E(x, y, rx, ry), 0.5);
+        for (const [x, y] of [
+          [62, 44],
+          [70, 64],
+          [50, 66],
+          [58, 90]
+        ])
+          ink(g, 'rgba(110,90,70,.35)', E(x, y, 2.6, 2.2));
+      },
+      2 * R + 0.06
+    );
     const stone = new THREE.Group();
     stone.userData.live = true;
+    stone.add(ball);
     root.add(stone);
-    {
-      const b = new THREE.Mesh(new THREE.SphereGeometry(R, 14, 10), P('stone'));
-      b.castShadow = true;
-      stone.add(b);
-      for (const [a, e] of [
-        [0.6, 1.0],
-        [2.6, 1.8],
-        [4.4, 0.8]
-      ]) {
-        const d = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 5), P('moss'));
-        d.scale.z = 0.3;
-        d.position.set(Math.cos(a) * Math.sin(e) * R, Math.cos(e) * R, Math.sin(a) * Math.sin(e) * R);
-        d.lookAt(0, 0, 0);
-        stone.add(d);
-      }
-      S.glue(stone);
-    }
+    const [wx0, wz0] = S.at([0, 0]);
     let sx = -5.6,
       sz = 1.5,
+      vx = 0,
+      vz = 0,
+      spin = 0,
       rolled = 0,
-      onPlate = false,
-      rx = 0,
-      rzz = 0;
-    const sWall = S.wall(sx, sz, R, R),
-      [wx0, wz0] = S.at([0, 0]);
+      touching = false,
+      onPlate = false;
+    S.tap(
+      ball,
+      () => {
+        if (onPlate || S.playing()) return;
+        // (into it, on a line from where she stands through its middle: it rolls on that line)
+        const gx = girl.x - wx0,
+          gz = girl.z - wz0,
+          d = Math.hypot(sx - gx, sz - gz) || 1;
+        S.walkThen(...S.at([sx + ((sx - gx) / d) * 0.4, sz + ((sz - gz) / d) * 0.4]), () => {}, 0.5);
+      },
+      'bal'
+    );
 
     /* ---------------- 3: water for the bud ---------------- */
-    // the groove: from the spring at the back wall, across the room,
-    // to a little basin at the flower's foot
-    const WAY = new THREE.CatmullRomCurve3(
-      [
-        [1.2, -2.5],
-        [1.45, -1.75],
-        [2.2, -1.05],
-        [3.2, -0.55],
-        [4.0, 0.25],
-        [4.8, 1.15],
-        [5.6, 1.8]
-      ].map(([x, z]) => new THREE.Vector3(x, 0, z))
-    );
-    const WL = WAY.getLength(),
-      WN = 120,
-      BASIN = [5.7, 1.85];
-    const ribbon = (w, y, mat) => {
+    // Water trickles out of the back wall and runs along a groove in the floor towards the bud, but the groove is cut in
+    // three: in each gap lies a round stone set in the floor with its own bit of groove on it, bent or straight. A tap on
+    // one: she walks up and turns it a quarter round (a grind, a thud). The water runs as far as the bits join up; where they
+    // do not, it stops at the edge and pools, and that stone jiggles. Turned right, it runs on; turned so its bit leads
+    // nowhere, the water fills it and spills out over its edge. All three right and it reaches the bud, which drinks and
+    // opens (Oscar: the puzzles were "too stupid", the three stones to lift aside were three taps in any order; this one is
+    // worked out by watching where the water goes)
+    const ribbonOn = (curve, w, y, mat, parent = root, N = 40) => {
       const pos = [],
         idx = [];
-      for (let i = 0; i <= WN; i++) {
-        const u = i / WN,
-          p = WAY.getPointAt(u),
-          t = WAY.getTangentAt(u),
+      for (let i = 0; i <= N; i++) {
+        const u = i / N,
+          p = curve.getPointAt(u),
+          t = curve.getTangentAt(u),
           l = Math.hypot(t.x, t.z) || 1,
           nx = ((-t.z / l) * w) / 2,
           nz = ((t.x / l) * w) / 2;
         pos.push(p.x + nx, y, p.z + nz, p.x - nx, y, p.z - nz);
-        if (i < WN) idx.push(2 * i, 2 * i + 2, 2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 3);
+        if (i < N) idx.push(2 * i, 2 * i + 2, 2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 3);
       }
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -582,29 +699,124 @@ export default {
       g.computeVertexNormals();
       const m = new THREE.Mesh(g, mat);
       m.receiveShadow = true;
-      root.add(m);
+      m.N = N;
+      parent.add(m);
       return m;
     };
-    ribbon(0.4, 0.012, P('floor2')); // the groove, dug a little darker
+    const curve = pts => new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)));
     const waterMat = new THREE.MeshStandardMaterial({
       color: '#8fc3e0',
       emissive: '#6fa8cc',
       emissiveIntensity: 0.35,
       roughness: 0.35
     });
-    const water = ribbon(0.24, 0.024, waterMat);
-    water.userData.live = true;
-    water.geometry.setDrawRange(0, 0);
+    const BASIN = [5.7, 1.85],
+      SPRING = [1.8, -2.5],
+      DR = 0.55,
+      SIDE = [
+        [0, -1],
+        [1, 0],
+        [0, 1],
+        [-1, 0]
+      ]; // (north, east, south, west: north is the back wall)
+    // the stones: where, the shape of the bit of groove on it (its two ends' sides when not turned), the side the water comes
+    // in by and the side it must leave by, and how it lies at first
+    const DISCS = [
+      { at: [1.8, -1.1], ends: [0, 1], inn: 0, out: 1, r: 2 },
+      { at: [4.0, -1.1], ends: [0, 1], inn: 3, out: 2, r: 3 },
+      { at: [4.0, 0.75], ends: [0, 2], inn: 0, out: 2, r: 1 }
+    ];
+    // the fixed bits of groove: spring to the first stone, between the stones, the last stone to the basin
+    const rim = (d, side) => [DISCS[d].at[0] + SIDE[side][0] * DR, DISCS[d].at[1] + SIDE[side][1] * DR];
+    const SEGS = [
+      [SPRING, [1.8, -2.0], rim(0, 0)],
+      [rim(0, 1), [2.9, -1.16], rim(1, 3)],
+      [rim(1, 2), [4.04, -0.2], rim(2, 0)],
+      [rim(2, 2), [4.2, 1.72], [4.8, 1.98], [5.3, 1.96], [BASIN[0] - 0.36, BASIN[1] - 0.02]]
+    ].map(pts => {
+      const c = curve(pts);
+      ribbonOn(c, 0.4, 0.012, P('floor2'));
+      const w = ribbonOn(c, 0.24, 0.024, waterMat);
+      w.userData.live = true;
+      w.geometry.setDrawRange(0, 0);
+      return { c, len: c.getLength(), water: [w], f: 0 };
+    });
+    const discs = DISCS.map((q, i) => {
+      const g = new THREE.Group();
+      g.position.set(q.at[0], 0, q.at[1]);
+      g.userData.live = true;
+      root.add(g);
+      const top = slab(circlePts(DR, 440 + i, 30), 0.045, 0.045, P('stone'), P('stone2'));
+      delete top.userData.slab;
+      g.add(top);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(DR - 0.07, DR, 30), P('stone2'));
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.y = 0.047;
+      g.add(ring);
+      // its bit of groove: a quarter round from one side to the next, or straight across
+      const [a, b] = q.ends.map(e => SIDE[e].map(v => v * DR)),
+        bent = q.ends[1] - q.ends[0] === 1,
+        pts = bent
+          ? [a, [a[0] * 0.3 + b[0] * 0.3 + (a[0] + b[0]) * 0.12, a[1] * 0.3 + b[1] * 0.3 + (a[1] + b[1]) * 0.12], b]
+          : [a, [0, 0], b],
+        c = bent
+          ? new THREE.QuadraticBezierCurve3(
+              new THREE.Vector3(a[0], 0, a[1]),
+              new THREE.Vector3(a[0] + b[0], 0, a[1] + b[1]),
+              new THREE.Vector3(b[0], 0, b[1])
+            )
+          : curve(pts),
+        rc = bent
+          ? new THREE.QuadraticBezierCurve3(
+              new THREE.Vector3(b[0], 0, b[1]),
+              new THREE.Vector3(a[0] + b[0], 0, a[1] + b[1]),
+              new THREE.Vector3(a[0], 0, a[1])
+            )
+          : curve([...pts].reverse());
+      ribbonOn(c, 0.4, 0.05, P('floor2'), g, 24);
+      // (two waters, one for each way it can come in)
+      const water = [c, rc].map(cc => {
+        const w = ribbonOn(cc, 0.24, 0.062, waterMat, g, 24);
+        w.geometry.setDrawRange(0, 0);
+        return w;
+      });
+      const d = { g, ...q, i, len: c.getLength(), water, f: 0, from: 0, rot: -q.r * (Math.PI / 2), turning: 0, wob: 0 };
+      S.tap(g, () => turn(d), 'schijf' + i);
+      return d;
+    });
+    /** which sides of stone d are open now */
+    const opens = d => d.ends.map(e => (e + d.r) % 4);
+    const solved3 = d => {
+      const o = opens(d);
+      return o.includes(d.inn) && o.includes(d.out);
+    };
+    let turningOne = null;
+    const turn = d => {
+      if (d.turning > 0 || S.playing()) return;
+      turningOne = d;
+      S.walkBeside(
+        ...S.at(d.at),
+        () => {
+          if (turningOne !== d || d.turning > 0) return;
+          girl.poseName = 'hold';
+          d.r++;
+          d.turning = 0.45;
+          sfx.whirr();
+        },
+        0.85,
+        0.5
+      );
+    };
     // the spring: a lip of stone in the back wall, a thin fall of water, a little pool at its foot
     {
       const lip = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.22), P('stone'));
-      lip.position.set(1.2, 1.05, -D / 2 + 0.1);
+      lip.position.set(SPRING[0], 1.05, -D / 2 + 0.1);
       lip.castShadow = true;
       root.add(lip);
       const fall = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 1.02), waterMat);
-      fall.position.set(1.2, 0.52, -D / 2 + 0.16);
+      fall.position.set(SPRING[0], 0.52, -D / 2 + 0.16);
       root.add(fall);
-      root.add(slab(blob(1.2, -2.5, 0.34, 0.2, 977, 18, 0.08), 0.015, 0.015, waterMat, whiteEdge));
+      root.add(slab(blob(SPRING[0], SPRING[1], 0.34, 0.2, 977, 18, 0.08), 0.015, 0.015, waterMat, whiteEdge));
     }
     // the basin at the bud's foot: fills when the water gets there
     const basin = new THREE.Group();
@@ -614,8 +826,14 @@ export default {
     root.add(slab(blob(BASIN[0], BASIN[1], 0.55, 0.42, 978, 20, 0.06), 0.012, 0.012, P('floor2'), P('floor2')));
     basin.add(slab(blob(0, 0, 0.48, 0.35, 979, 20, 0.06), 0.026, 0.01, waterMat, whiteEdge));
     basin.scale.setScalar(0.01);
-    // little white flecks that ride the water, so it is seen to run
-    const flecks = [...Array(7)].map(() => {
+    // where it stops, it pools
+    const pool = new THREE.Group();
+    pool.userData.live = true;
+    root.add(pool);
+    pool.add(slab(blob(0, 0, 0.3, 0.22, 980, 16, 0.08), 0.07, 0.01, waterMat, whiteEdge));
+    pool.scale.setScalar(0.01);
+    // little white flecks that ride the water where it runs, so it is seen to run
+    const flecks = SEGS.map(() => {
       const m = new THREE.Mesh(new THREE.CircleGeometry(0.035, 6), new THREE.MeshBasicMaterial({ color: '#f4fbff' }));
       m.rotation.x = -Math.PI / 2;
       m.scale.set(1.8, 1, 1);
@@ -624,69 +842,11 @@ export default {
       root.add(m);
       return m;
     });
-    // where it waits behind a stone, it pools
-    const pool = new THREE.Group();
-    pool.userData.live = true;
-    root.add(pool);
-    pool.add(slab(blob(0, 0, 0.3, 0.22, 980, 16, 0.08), 0.026, 0.01, waterMat, whiteEdge));
-    pool.scale.setScalar(0.01);
-    // the three stones in the groove
-    const SR = 0.27,
-      stones = [0.3, 0.55, 0.8].map((u, i) => {
-        const p = WAY.getPointAt(u),
-          t = WAY.getTangentAt(u),
-          l = Math.hypot(t.x, t.z),
-          nx = -t.z / l,
-          nz = t.x / l,
-          back = Math.abs(p.z - nz * 0.8) < Math.abs(p.z + nz * 0.8) ? -1 : 1; // put aside: off the groove, on the side away from the walls
-        const g = new THREE.Group();
-        g.position.set(p.x, SR * 0.62, p.z);
-        g.userData.live = true;
-        root.add(g);
-        // (a boulder of folded card: twenty flat faces)
-        const b = new THREE.Mesh(facet(new THREE.IcosahedronGeometry(SR, 0)), P(i % 2 ? 'stone2' : 'stone'));
-        b.scale.set(1.15, 0.7, 1);
-        b.rotation.y = i * 1.3;
-        b.castShadow = true;
-        g.add(b);
-        const d = new THREE.Mesh(new THREE.CircleGeometry(0.1, 6), P('moss'));
-        d.rotation.x = -Math.PI / 2;
-        d.position.set(0.04, SR * 0.6, 0.03);
-        g.add(d);
-        const q = {
-          g,
-          u,
-          at: [p.x, p.z],
-          to: [p.x + nx * 0.8 * back, p.z + nz * 0.8 * back],
-          t: -1,
-          out: false,
-          wob: 0,
-          wall: S.wall(p.x, p.z, SR * 0.8, SR * 0.8)
-        };
-        S.tap(g, () => lift(q), 'kei' + i);
-        return q;
-      });
-    let reach = 0,
+    // the water's way, in order: a bit of groove, a stone, a bit, a stone, a bit, a stone, the last bit
+    const CHAIN = [SEGS[0], discs[0], SEGS[1], discs[1], SEGS[2], discs[2], SEGS[3]];
+    let basinF = 0,
       drink = 0,
-      lifting = null,
       drank = false;
-    // (a tap on another stone while she is still on her way changes her mind; one she cannot get to is let go after a while)
-    const lift = q => {
-      if (q.out || (lifting && lifting.t >= 0) || S.playing()) return;
-      lifting = q;
-      q.wait = 6;
-      S.walkBeside(
-        ...S.at(q.at),
-        () => {
-          if (lifting !== q) return;
-          girl.poseName = 'hold';
-          q.t = 0;
-          sfx.hop();
-        },
-        0.55
-      );
-    };
-    const blocker = () => stones.find(q => !q.out);
 
     /* ---------------- 4: the nest and the egg ---------------- */
     const NX = 12.4,
@@ -730,24 +890,22 @@ export default {
     };
 
     const openAll = () => {
-      for (const q of shrooms) q.lit = true;
+      solve1();
       for (let i = 0; i < 3; i++) {
         opened[i] = true;
         walls[i][2] = 0;
       }
       sx = PX;
       sz = PZ;
+      vx = vz = 0;
       onPlate = true;
-      lifting = null;
-      for (const q of stones) {
-        q.out = true;
-        q.g.position.set(q.to[0], SR * 0.62, q.to[1]);
-        q.g.rotation.y = q.u * 9 + 2.4;
-        const [wx, wz] = S.at(q.to);
-        q.wall[0] = wx;
-        q.wall[1] = wz;
+      for (const d of discs) {
+        while (!solved3(d)) d.r++;
+        d.turning = 0;
+        d.rot = -d.r * (Math.PI / 2);
       }
-      reach = WL;
+      for (const q of CHAIN) q.f = 1;
+      basinF = 1;
       drink = 1;
       drank = true;
     };
@@ -770,110 +928,167 @@ export default {
             b.z + Math.cos(time * 0.4 + b.p) * 0.5
           );
         // 1
-        for (const q of shrooms) {
-          q.mat.emissiveIntensity += ((q.lit ? 0.95 : 0.05) - q.mat.emissiveIntensity) * Math.min(1, dt * 5);
-          if (q.squash > 0.01) {
-            q.t += dt;
-            q.squash *= Math.exp(-dt * 5);
-            const k = Math.sin(q.t * 20) * q.squash;
-            q.g.scale.set(1 + k * 0.12, 1 - k * 0.2, 1 + k * 0.12);
-          } else q.g.scale.set(1, 1, 1);
+        if (picGlow > 0 && picGlow < 1) {
+          picGlow = Math.min(1, picGlow + dt / 1.2);
+          paintSlab();
         }
-        // 2: she walks into the stone and it rolls the way she walks (along the bigger of her two directions); onto the plate
-        if (!onPlate && !S.playing()) {
-          const p = S.pushing(),
-            dx = sx - (girl.x - wx0),
-            dz = sz - (girl.z - wz0),
+        // 2: the ball: shoved by her, rolling on, slowing, caught by the plate's hollow
+        if (!onPlate) {
+          const gx = girl.x - wx0,
+            gz = girl.z - wz0,
+            p = S.pushing(),
+            CR = R + 0.3;
+          let dx = sx - gx,
+            dz = sz - gz,
             d = Math.hypot(dx, dz);
-          if (d < R + 0.55 && Math.hypot(p[0], p[1]) > 0.5 && (p[0] * dx + p[1] * dz) / d > 0.6) {
-            const ax = Math.abs(p[0]) >= Math.abs(p[1]),
-              step = 1.25 * dt,
-              nx = ax ? Math.max(BX[0], Math.min(BX[1], sx + Math.sign(p[0]) * step)) : sx,
-              nz = ax ? sz : Math.max(BZ[0], Math.min(BZ[1], sz + Math.sign(p[1]) * step));
-            const moved = Math.abs(nx - sx) + Math.abs(nz - sz);
-            rolled += moved;
-            if (Math.floor(rolled / 0.6) !== Math.floor((rolled - moved) / 0.6)) sfx.thud();
-            rx += (nz - sz) / R;
-            rzz -= (nx - sx) / R;
-            sx = nx;
-            sz = nz;
-            if (Math.hypot(sx - PX, sz - PZ) < 0.3) {
-              sx = PX;
-              sz = PZ;
-              onPlate = true;
-              sfx.click();
-              unlock(1);
+          const was = touching;
+          touching = d < CR && !S.playing();
+          if (touching) {
+            if (d < 1e-3) {
+              dx = 1;
+              dz = 0;
+              d = 1;
             }
+            const nx = dx / d,
+              nz = dz / d,
+              into = Math.max(0, p[0] * nx + p[1] * nz),
+              along = vx * nx + vz * nz,
+              kick = 2.7 * into;
+            // (out of her way, and at least as fast as she walks into it)
+            sx = gx + nx * CR;
+            sz = gz + nz * CR;
+            if (along < kick) {
+              vx += nx * (kick - along);
+              vz += nz * (kick - along);
+            } else if (along < 0) {
+              vx -= nx * along * 1.6;
+              vz -= nz * along * 1.6;
+            }
+            if (!was && kick > 0.5) sfx.thud();
           }
+          // (it rolls and slows; the hollow pulls it in a little when it passes near)
+          const k = Math.exp(-dt * 1.15),
+            hx = PX - sx,
+            hz = PZ - sz,
+            hd = Math.hypot(hx, hz);
+          if (hd < 0.9) {
+            vx += hx * 4 * dt;
+            vz += hz * 4 * dt;
+          }
+          vx *= k;
+          vz *= k;
+          const ox = sx,
+            oz = sz;
+          sx += vx * dt;
+          sz += vz * dt;
+          // (soft bounces off the room's sides; held back there, it holds her back too)
+          let hit = false;
+          if (sx < BX[0] || sx > BX[1]) {
+            sx = Math.max(BX[0], Math.min(BX[1], sx));
+            if (Math.abs(vx) > 0.4) hit = true;
+            vx *= -0.45;
+          }
+          if (sz < BZ[0] || sz > BZ[1]) {
+            sz = Math.max(BZ[0], Math.min(BZ[1], sz));
+            if (Math.abs(vz) > 0.4) hit = true;
+            vz *= -0.45;
+          }
+          if (hit) sfx.click();
+          if (Math.hypot(sx - gx, sz - gz) < CR - 0.02) {
+            const e = Math.hypot(sx - gx, sz - gz) || 1;
+            girl.x = wx0 + sx - ((sx - gx) / e) * CR;
+            girl.z = wz0 + sz - ((sz - gz) / e) * CR;
+          }
+          const moved = Math.hypot(sx - ox, sz - oz);
+          rolled += moved;
+          spin -= ((sx - ox) - 0.4 * (sz - oz) * Math.sign(vx || 1)) / R;
+          if (hd < 0.3) {
+            onPlate = true;
+            vx = vz = 0;
+            sfx.click();
+            sfx.note(NOTES[2]);
+            unlock(1);
+          }
+        } else {
+          // (in the hollow: it settles in its middle)
+          sx += (PX - sx) * Math.min(1, dt * 6);
+          sz += (PZ - sz) * Math.min(1, dt * 6);
         }
-        sWall[0] = wx0 + sx;
-        sWall[1] = wz0 + sz;
-        stone.position.set(sx, R + (onPlate ? -0.02 : 0), sz);
-        stone.rotation.set(rx, 0, rzz);
+        stone.position.set(sx, R + (onPlate ? -0.06 : 0), sz);
+        ball.rotation.z = spin;
         plate.position.y += ((onPlate ? -0.03 : 0) - plate.position.y) * Math.min(1, dt * 8);
-        // 3: the stone she lifts: up into her hands, then over to the side of the groove with a thud
-        if (lifting && lifting.t < 0 && (lifting.wait -= dt) < 0) lifting = null;
-        if (lifting && lifting.t >= 0) {
-          const q = lifting;
-          q.t += dt;
-          const [x0, z0] = q.at,
-            [x1, z1] = q.to;
-          if (q.t < 0.35) {
-            const e = q.t / 0.35;
-            q.g.position.set(x0, SR * 0.62 + e * 0.42, z0);
-          } else {
-            const e = Math.min(1, (q.t - 0.35) / 0.5),
-              k = e * e * (3 - 2 * e);
-            q.g.position.set(
-              x0 + (x1 - x0) * k,
-              SR * 0.62 + 0.42 * (1 - k) + Math.sin(e * Math.PI) * 0.35,
-              z0 + (z1 - z0) * k
-            );
-            q.g.rotation.y = q.u * 9 + k * 2.4;
-            if (e >= 1) {
-              q.out = true;
-              lifting = null;
-              girl.poseName = null;
-              const [wx, wz] = S.at(q.to);
-              q.wall[0] = wx;
-              q.wall[1] = wz;
+        // 3: the stones turn; the water runs along the way as far as it is joined up, and drains back where it is not
+        for (const d of discs) {
+          if (d.turning > 0) {
+            d.turning -= dt;
+            if (d.turning <= 0) {
+              d.turning = 0;
               sfx.thud();
-              S.confetti(...at(x1, 0.1, z1), ['#d8c9a8', '#efe6d4'], 6, undefined, 1.2);
-              if (!blocker() || blocker().u > q.u) sfx.splash();
+              girl.poseName = null;
+              if (turningOne === d) turningOne = null;
             }
           }
+          const goal = -d.r * (Math.PI / 2);
+          d.rot += (goal - d.rot) * Math.min(1, dt * (d.turning > 0 ? 9 : 14));
+          d.g.rotation.y = d.rot;
         }
-        // the water runs along the groove up to the first stone still in it, and pools there; past the last, into the basin
         {
-          const b = blocker(),
-            limit = b ? b.u * WL - SR - 0.08 : WL;
-          reach = Math.min(limit, reach + dt * 0.95);
-          water.geometry.setDrawRange(0, Math.floor((Math.max(0, reach) / WL) * WN) * 6);
-          const waiting = b && reach >= limit - 0.01,
-            pp = WAY.getPointAt(Math.max(0, reach) / WL);
-          pool.position.set(pp.x, 0, pp.z);
+          // how far the water may go (an index in CHAIN), and where it stops
+          let may = CHAIN.length - 1,
+            stop = null;
+          for (let k = 1; k < CHAIN.length; k += 2) {
+            const d = CHAIN[k];
+            if (d.turning > 0 || !opens(d).includes(d.inn)) {
+              may = k - 1;
+              stop = { at: rim(d.i, d.inn), d };
+              break;
+            }
+            d.from = d.ends.findIndex(e => (e + d.r) % 4 === d.inn);
+            if (!opens(d).includes(d.out)) {
+              may = k;
+              const o = opens(d).find(e => e !== d.inn);
+              stop = { at: rim(d.i, o), d, spill: true };
+              break;
+            }
+          }
+          const v = 1.1;
+          CHAIN.forEach((q, k) => {
+            const before = k === 0 ? 1 : CHAIN[k - 1].f;
+            if (k <= may && before >= 1) q.f = Math.min(1, q.f + (dt * v) / q.len);
+            else if (k > may || before < 1) q.f = Math.max(0, q.f - (dt * 3) / q.len);
+            if (q.g) {
+              // (a stone: the water on its bit, from the side it comes in by)
+              q.water.forEach((w, j) => w.geometry.setDrawRange(0, j === q.from ? Math.floor(q.f * w.N) * 6 : 0));
+            } else q.water[0].geometry.setDrawRange(0, Math.floor(q.f * q.water[0].N) * 6);
+          });
+          const front = CHAIN[may],
+            waiting = stop && front.f >= 1;
+          if (stop) pool.position.set(stop.at[0], 0, stop.at[1]);
           pool.scale.setScalar(
-            Math.max(0.01, pool.scale.x + ((waiting ? 1 : 0) - pool.scale.x) * Math.min(1, dt * (waiting ? 1.2 : 4)))
+            Math.max(0.01, pool.scale.x + ((waiting ? 1 : 0) - pool.scale.x) * Math.min(1, dt * (waiting ? 1.2 : 5)))
           );
-          for (const q of stones) {
-            q.wob = q === b && waiting && !q.out && q !== lifting ? q.wob + dt : 0;
-            if (!q.out && q.t < 0) q.g.rotation.z = Math.sin(q.wob * 7) * 0.06 * Math.min(1, q.wob);
-          } // the stone it waits at jiggles a little
-          flecks.forEach((m, k) => {
-            m.visible = reach > 0.4;
+          // (the stone it waits at jiggles a little, and goes on doing so now and then: this one)
+          for (const d of discs) {
+            d.wob = stop && stop.d === d && waiting && d.turning <= 0 ? d.wob + dt : 0;
+            const w = d.wob % 3.2;
+            d.g.position.y = w > 0.4 && w < 1.2 ? Math.abs(Math.sin(w * 12)) * 0.03 : 0;
+          }
+          const last = CHAIN[CHAIN.length - 1];
+          basinF = Math.max(0, Math.min(1, basinF + (last.f >= 1 ? dt * 1.5 : -dt * 2)));
+          basin.scale.setScalar(Math.max(0.01, basinF));
+          SEGS.forEach((q, k) => {
+            const m = flecks[k];
+            m.visible = q.f >= 1;
             if (!m.visible) return;
-            const s = (time * 0.8 + (k * WL) / flecks.length) % reach,
-              p = WAY.getPointAt(s / WL),
-              t = WAY.getTangentAt(s / WL);
+            const u = ((time * 0.8) / q.len + k * 0.37) % 1,
+              p = q.c.getPointAt(u),
+              t = q.c.getTangentAt(u);
             m.position.set(p.x, 0.03, p.z);
             m.rotation.z = Math.atan2(-t.z, t.x);
           });
-          basin.scale.setScalar(
-            Math.max(0.01, basin.scale.x + ((reach >= WL - 0.01 ? 1 : 0) - basin.scale.x) * Math.min(1, dt * 1.5))
-          );
         }
         // the bud drinks: it stands up, its colour comes back, three rising notes, and it opens
-        if (reach >= WL - 0.01 && !drank) {
+        if (basinF >= 1 && !drank) {
           const d0 = drink;
           drink = Math.min(1, drink + dt / 2.6);
           for (let k = 0; k < 3; k++) if (d0 < (k + 1) / 3.4 && drink >= (k + 1) / 3.4) sfx.note(NOTES[k]);
@@ -915,13 +1130,17 @@ export default {
       toys: {
         hol: {
           openGate: openAll,
+          unlock: i => unlock(i),
           state: () => ({
-            lit: shrooms.map(q => q.lit),
+            picture: [...picState.placed],
+            picOpen,
             stone: [sx, sz],
+            speed: Math.hypot(vx, vz),
             plate: [PX, PZ],
             onPlate,
-            water: reach / WL,
-            stones: stones.map(q => q.out),
+            water: CHAIN.map(q => +q.f.toFixed(2)),
+            turned: discs.map(d => d.r % 4),
+            right: discs.map(solved3),
             drink,
             opened: [...opened],
             egg: nestEgg.g.visible,
@@ -950,10 +1169,8 @@ export default {
       spots: {
         uit: [OUT[0], 0.3, OUT[1]],
         ...Object.fromEntries(GX.map((x, i) => ['poort' + i, [x, 0.8, 0]])),
-        zwam0: [-13.0, 0.5, -1.6],
-        zwam1: [-11.2, 0.62, -2.2],
-        zwam2: [-9.6, 0.45, -0.6],
-        ...Object.fromEntries(stones.map((q, i) => ['kei' + i, [q.at[0], 0.3, q.at[1]]])),
+        steen: [PDX, 0.6, PDZ + 0.26],
+        ...Object.fromEntries(DISCS.map((q, i) => ['schijf' + i, [q.at[0], 0.05, q.at[1]]])),
         nest: [NX, 0.4, NZ]
       },
       places: {

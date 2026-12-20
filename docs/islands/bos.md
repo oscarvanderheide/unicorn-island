@@ -123,6 +123,16 @@ Oscar, after playing: "with the east view near the cave ... i think the cave sho
 - **The nest** is the mountain's (`nestModel()` in `hatch.js`), a quarter bigger.
 - Not changed: the three puzzles. Another session redesigns them next.
 
+## 2026-12-20: the cave's three puzzles, new
+
+Oscar: "the puzzles in the cave are also ... well ... too stupid. we can be more creative. maybe an actual puzzle they need to make on some pedestal (like a 2d screen appears then). dont make the ball 3d. but make it a paper style. that part of pushing it on a button is fine. for the clicking of the three mushrooms in the first room we need something new cuz we already touched mushrooms with the harp player."
+
+- **Room 1, the picture on the stone** (`holpuzzle.js`): a stone stand at the room's back, a slab on top with an old picture worn faint on it. A tap: she walks up beside it and a paper sheet opens over the game (as the mirror's): the stone's face on the left with the picture faint and each piece's outline pressed in, the four jigsaw pieces of the picture lying about on the right (the egg in its nest on a hill under the moon: what lies at the cave's end). Drag a piece near its own place and it clicks in; anywhere else it stays where let go. A piece in shows on the slab in the room too. All four in: the picture glows, three notes, the sheet closes by itself, the vines lift. Closing: the green tick (what is in stays in), a tap beside the sheet, Escape. A loose piece wiggles now and then as a hint.
+- **Room 2, the ball**: a flat paper disc standing up to the camera, turning as it rolls. Not a wall any more (the stone was one, and she slid round it, so neither walking into it nor a tap ever pushed it; the egg test's known failure): walking into it shoves it the way from her middle to its middle, it rolls on and slows, bounces softly a little short of the walls, and the plate is a hollow that catches it when it rolls near. A tap on it: she walks into it on the line from where she stands, so a finger aims it by where she stands. Real physics (my choice): aiming is the skill.
+- **Room 3, turning stones** (my choice; the three stones to lift aside were three taps in any order, the mushrooms again): the groove from the spring to the bud is cut in three places, and in each gap lies a round stone set in the floor with its own bit of groove, bent or straight. A tap turns one a quarter round. The water runs as far as the bits join up: where they do not it stops at the edge and pools, and that stone jiggles; a stone that takes it in but leads nowhere fills and spills over its edge. All three right: the water reaches the bud, it drinks and opens. Solved by watching the water, in at most six taps from the start.
+- A save from after the egg finds all three solved, as before (`openAll`). The coins are still `hol0` to `hol2`.
+- Tests: `t-paper-play.mjs` `ONLY=egg` (real drags on the sheet, keys and taps on the ball, taps on the stones), `t-paper-holways.mjs`.
+
 ## From the plan
 
 Moved here from `docs/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.

@@ -442,7 +442,7 @@ export default async function (t) {
     const pl = await t.ev(`__p.places('huis')`); await t.ev(`__p.walkTo(${pl.start[0]}, ${pl.start[1] + 1.4})`); ok(await until(`__p.info().set === 'dorp'`, 8), 'out of the front door, into the village'); await t.sleep(1200); ok(!(await who()).uni, 'still without a unicorn'); await t.shot('tmp-shots/y-out-land.png');
   }
 
-  /* ---------------- the egg's cave: three things to work out, and the egg ---------------- */
+  /* ---------------- the egg's cave: three things to work out (a picture, a ball, turning stones), and the egg ---------------- */
   if (!only || only === 'egg') {
     // (from the story book's point before the cave, so nothing in the cave is open yet and there is no unicorn in the way. It
     // started from the real start and cut the dream short, but since the forest sleeps first she stayed in her room)
@@ -450,19 +450,41 @@ export default async function (t) {
     const hol = () => t.ev(`__p.toy('hol')`), bos = await t.ev(`__p.places('bos')`), pl = await t.ev(`__p.places('hol')`), tapSpot = async n => { const [x, y] = await t.ev(`__p.screen('${n}')`); await t.click(x, y); };
     await t.ev(`__p.placeAt(${bos.grot[0]}, ${bos.grot[1] + .9})`); await t.sleep(2400); await t.ev(`__p.walkTo(${bos.grot[0]}, ${bos.grot[1] - .7})`); ok(await until(`__p.info().set === 'hol'`, 6), 'walking into the dark mouth in the forest: she is in the egg\'s cave');   // (walked, not the stick's 'w': the cave's camera looks from the east, so up on the screen is west) await t.sleep(1500); await t.shot('tmp-shots/y-hol-1-land.png');
     ok(!(await t.ev(`__p.canReach(${pl.two[0]}, ${pl.two[1]})`)), 'the vines hang across the way');
-    for (const n of ['zwam0', 'zwam1', 'zwam2']) { await tapSpot(n); await t.sleep(450); }
-    const h1 = await hol(); ok(h1.lit.every(Boolean) && h1.opened[0], 'a tap lights each mushroom; all three alight, and the vines lift'); await t.sleep(900); await t.shot('tmp-shots/y-hol-1b-land.png');
-    ok(!(await t.ev(`__p.canReach(${pl.three[0]}, ${pl.three[1]})`)), 'the second room is shut by its stone door'); await t.sleep(400); await t.shot('tmp-shots/y-hol-1c-land.png');
-    // the stone is not in line with its plate: roll it across, then up
-    { const off = [pl.stone[0] + 5.6, pl.stone[1] - 1.5], st = async () => (await hol()).stone, plate = (await hol()).plate;
-      await t.ev(`__p.placeAt(${pl.stone[0] - 1.0}, ${pl.stone[1]})`); await t.sleep(2200); await t.shot('tmp-shots/y-hol-2-land.png');
-      await t.ev(`__p.keys(['d'])`); ok(await until(`__p.toy('hol').stone[0] > ${plate[0] - .06}`, 8), 'walking into the stone: it rolls the way she walks'); await t.ev(`__p.keys([])`); await t.sleep(300);
-      const s1 = await st(); ok(!(await hol()).onPlate, 'level with the plate, but not on it yet');
-      await t.ev(`__p.placeAt(${s1[0] + off[0]}, ${s1[1] + off[1] + 1.0})`); await t.sleep(1500); await t.ev(`__p.keys(['w'])`); ok(await until(`__p.toy('hol').onPlate`, 8), 'from below it, walking up: onto the plate it rolls'); await t.ev(`__p.keys([])`); }
-    ok((await hol()).opened[1], 'and the stone door sinks'); ok(await until(`__p.coins() >= 2`, 3), 'each puzzle worked out the first time: a coin'); await t.sleep(900);
-    await t.ev(`__p.placeAt(${pl.three[0] - 1.5}, ${pl.three[1]})`); await t.sleep(2400); await t.shot('tmp-shots/y-hol-3-land.png'); ok((await hol()).water < .35 && !(await hol()).opened[2], 'the water runs from the spring and waits at the first stone in its groove'); await tapSpot('kei1'); await t.sleep(2600); ok((await hol()).stones[1] && (await hol()).water < .35, 'a tap on a stone further on: she lifts it aside, but the water still waits at the first'); await t.shot('tmp-shots/y-hol-3b-land.png');
-    await tapSpot('kei0'); ok(await until(`__p.toy('hol').stones[0] && __p.toy('hol').water > .7`, 8), 'the first one aside: the water runs on, past where the second lay, to the third'); await t.sleep(400); await tapSpot('kei2');
-    ok(await until(`__p.toy('hol').drink > .3`, 9), 'the last one aside: the water reaches the bud and it drinks'); await t.shot('tmp-shots/y-hol-3c-land.png'); ok(await until(`__p.toy('hol').opened[2]`, 5), 'and the bud opens: the way to the nest'); await t.sleep(900); await t.shot('tmp-shots/y-hol-3d-land.png');
+    // 1: the picture on the stone: a tap opens it over the game; four pieces dragged into place, and the vines lift
+    { const drag = async (i, toX, toY) => { const r = await t.ev(`(() => { const e = document.querySelector('.hp-piece[data-i="${i}"] canvas').getBoundingClientRect(); return [e.left + e.width / 2, e.top + e.height / 2]; })()`);
+        await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: r[0], y: r[1], button: 'left', buttons: 1, clickCount: 1 });
+        for (let s = 1; s <= 8; s++) await t.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: r[0] + ((toX - r[0]) * s) / 8, y: r[1] + ((toY - r[1]) * s) / 8, button: 'left', buttons: 1 });
+        await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: toX, y: toY, button: 'left', buttons: 0, clickCount: 1 }); await t.sleep(350); };
+      const slot = i => t.ev(`(() => { const b = document.querySelector('.hp-board').getBoundingClientRect(), k = b.width / 300; return [b.left + ((${i} % 2) * 150 + 75) * k, b.top + (((${i} / 2) | 0) * 100 + 50) * k]; })()`);
+      await tapSpot('steen'); ok(await until(`!!document.getElementById('holpuzzle')`, 8), 'a tap on the stone: she walks up to it and its picture opens over the game'); await t.sleep(900); await t.shot('tmp-shots/y-hol-1-pic-land.png');
+      const s3 = await slot(3); await drag(0, s3[0], s3[1]); ok(!(await hol()).picture[0], 'a piece let go in the wrong place stays loose');
+      for (const i of [0, 1]) { const q = await slot(i); await drag(i, q[0] + 10, q[1] - 8); } ok((await hol()).picture.filter(Boolean).length === 2, 'dragged near its own place, a piece clicks in'); await t.shot('tmp-shots/y-hol-1-pic2-land.png');
+      await t.ev(`document.querySelector('.hp-x').click()`); await t.sleep(600); ok(!(await t.ev(`!!document.getElementById('holpuzzle')`)) && !(await hol()).opened[0], 'the green tick closes it, the vines still down');
+      await tapSpot('steen'); ok(await until(`!!document.getElementById('holpuzzle')`, 8), 'opened again'); await t.sleep(700); ok((await hol()).picture.filter(Boolean).length === 2, 'the two pieces are still in');
+      for (const i of [2, 3]) { const q = await slot(i); await drag(i, q[0], q[1]); }
+      ok(await until(`!document.getElementById('holpuzzle') && __p.toy('hol').opened[0]`, 6), 'the last piece in: the picture glows, the sheet closes, and the vines lift'); await t.sleep(900); await t.shot('tmp-shots/y-hol-1b-land.png'); }
+    ok(!(await t.ev(`__p.canReach(${pl.three[0]}, ${pl.three[1]})`)), 'the second room is shut by its stone door'); await t.sleep(400);
+    // 2: the paper ball is not in line with its plate: walking into it shoves it (keys), then taps on it from behind roll it in
+    { const off = [pl.stone[0] + 5.6, pl.stone[1] - 1.5];
+      await t.ev(`__p.placeAt(${pl.stone[0] - 1.2}, ${pl.stone[1]})`); await t.sleep(2200); await t.shot('tmp-shots/y-hol-2-land.png');
+      const s0 = (await hol()).stone; await t.ev(`__p.keys(['d'])`); await t.sleep(700); await t.ev(`__p.keys([])`); await until(`__p.toy('hol').speed < .05`, 6);
+      const s1 = (await hol()).stone; ok(s1[0] > s0[0] + 1 && !(await hol()).onPlate, 'walking into the ball: it rolls on the way she pushed it, past her');
+      for (let k = 0; k < 8 && !(await hol()).onPlate; k++) {
+        await until(`__p.toy('hol').speed < .05`, 6);
+        const h = await hol(), [bx, bz] = h.stone, [px, pz] = h.plate, dx = px - bx, dz = pz - bz, d = Math.hypot(dx, dz);
+        await t.ev(`__p.placeAt(${bx + off[0] - (dx / d) * 1.3}, ${bz + off[1] - (dz / d) * 1.3})`); await t.sleep(1200);
+        const [x, y] = await t.ev(`__p.point(${bx + off[0]}, .42, ${bz + off[1]})`); await t.click(x, y); await t.sleep(2200); }
+      ok((await hol()).onPlate, 'a tap on the ball from behind it: she walks into it and it rolls into the plate\'s hollow'); }
+    ok((await hol()).opened[1], 'and the stone door sinks'); ok(await until(`__p.coins() >= 2`, 3), 'each puzzle worked out the first time: a coin'); await t.sleep(900); await t.shot('tmp-shots/y-hol-2b-land.png');
+    // 3: the turning stones in the groove: the water runs as far as their bits join up
+    await t.ev(`__p.placeAt(${pl.three[0] - 1.5}, ${pl.three[1]})`); await t.sleep(3000); await t.shot('tmp-shots/y-hol-3-land.png');
+    { const h = await hol(); ok(h.water[0] === 1 && h.water[1] === 0 && !h.opened[2], 'the water runs from the spring and waits at the first stone, turned wrong'); }
+    await tapSpot('schijf0'); await t.sleep(2200); ok(!(await hol()).right[0], 'a tap: she turns it a quarter round'); await tapSpot('schijf0'); await t.sleep(2600);
+    { const h = await hol(); ok(h.right[0] && h.water[1] > 0, 'turned right: the water runs on over it'); }
+    await t.sleep(2500); await t.shot('tmp-shots/y-hol-3b-land.png'); ok((await hol()).water[3] > .5 && !(await hol()).right[1], 'the second stone takes it in, but sends it out the wrong side: it spills');
+    for (const i of [1, 2]) for (let k = 0; k < 4 && !(await hol()).right[i]; k++) { await tapSpot('schijf' + i); await t.sleep(2200); }
+    ok((await hol()).right.every(Boolean), 'all three turned right');
+    ok(await until(`__p.toy('hol').drink > .3`, 12), 'the water reaches the bud and it drinks'); await t.shot('tmp-shots/y-hol-3c-land.png'); ok(await until(`__p.toy('hol').opened[2]`, 5), 'and the bud opens: the way to the nest'); await t.sleep(900); await t.shot('tmp-shots/y-hol-3d-land.png');
     await t.ev(`__p.placeAt(${pl.nest[0] - .9}, ${pl.nest[1] + .5})`); await t.sleep(2400); await t.shot('tmp-shots/y-hol-4-land.png'); await t.ev(`__p.tap('nestei')`); ok(await until(`__p.quest().stage === 'ei'`, 9), 'a tap on the egg in its nest: she takes it, and it is hers'); await t.sleep(600); await t.shot('tmp-shots/y-hol-egg-land.png');
     await t.ev(`__p.walkTo(${pl.two[0]}, ${pl.two[1]})`); await t.sleep(3500); const w = await t.ev('__p.who()'), g = await t.ev('__p.info()'); ok(Math.hypot(w.egg[0] - g.girl[0], w.egg[1] - g.girl[1]) < 2.2, 'the egg hops along behind her'); await t.shot('tmp-shots/y-hol-follow-land.png');
     await t.ev(`__p.walkTo(${pl.one[0]}, ${pl.one[1]})`); await until(`Math.abs(__p.info().girl[0] - ${pl.one[0]}) < .6`, 12); await t.ev(`__p.walkTo(${pl.start[0] + .5}, ${pl.start[1] + .6})`);   /* (room by room: a walk is found only a few steps beyond where it goes) */ ok(await until(`__p.info().set === 'bos'`, 26), 'and out into the forest again'); await t.sleep(1200); const w2 = await t.ev('__p.who()'), g2 = await t.ev('__p.info()'); ok(Math.hypot(w2.egg[0] - g2.girl[0], w2.egg[1] - g2.girl[1]) < 2.6, 'the egg came out with her'); await t.shot('tmp-shots/y-egg-forest-land.png');
