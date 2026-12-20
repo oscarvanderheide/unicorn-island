@@ -706,12 +706,14 @@ export function giant(S, x, y, z) {
   bell.g.scale.setScalar(2.1);
   // the coins that hang in the air on her way down (Oscar: "i dont want to collect stars during the parachute flight but coins
   // ... with coins thats nice because then we have incentive to go multiple times"): paper coins, turning
-  const skyCoins = [...Array(8)].map((_, i) => {
+  // Two choices per row, with the same IDs on every flight for both sisters.
+  const offsets = [-1.6, 1.2, -0.8, 1.5, -0.3, 1.8, -1.3, 2.1, -2, 0.4, -1.7, 0.9, -1, 1.5, -0.5, 1.8];
+  const skyCoins = offsets.map((offset, i) => {
     const m = S.figure('reus-munt' + i, THINGS.munt);
     m.thing = true;
     m.flat = true;
     m.g.visible = false;
-    return { m, x: 0, y: 0, got: true };
+    return { m, offset, id: 'wei:reus:' + i, x: 0, y: 0 };
   });
 
   let mode = null,
@@ -1142,13 +1144,12 @@ export function giant(S, x, y, z) {
   };
   const dropCoins = (top, x0) => {
     skyCoins.forEach((q, i) => {
-      q.x = x0 + [-1.6, 1.5, -0.3, 2.1, -2.0, 0.9, -1.0, 1.8][i];
-      q.y = top - 3 - i * 2.9;
+      q.x = x0 + q.offset;
+      q.y = top - 3 - Math.floor(i / 2) * 2.9;
       q.m.x = q.x;
       q.m.z = fly.z0 - 0.05;
       q.m.floatY = q.m.y = q.y - 0.3;
-      q.m.g.visible = true;
-      q.got = false;
+      q.m.g.visible = !S.coins.taken(q.id);
     });
   };
   const SCALE = [523.3, 587.3, 659.3, 698.5, 784, 880, 987.8, 1046.5];
@@ -1310,11 +1311,11 @@ export function giant(S, x, y, z) {
         hanky.lean = sway;
         hanky.setFrame(Math.floor(t * 1.7) % 2);
         for (const c of skyCoins)
-          if (!c.got) {
+          if (c.m.g.visible) {
             c.m.g.scale.set(1.7 * Math.cos(t * 2.6 + c.y), 1.7, 1.7); // (turning, as a coin on the ground does)
             if (Math.abs(c.x - girl.x) < 0.75 && Math.abs(c.y - (girl.y + girl.lift + 0.8)) < 0.9) {
-              c.got = true;
               c.m.g.visible = false;
+              if (!S.coins.claim(c.id)) continue;
               caught++;
               sfx.note(SCALE[Math.min(SCALE.length - 1, q.notes++)]);
               S.coins.earn(c.x, c.y, fly.z0, 1);
@@ -1363,7 +1364,6 @@ export function giant(S, x, y, z) {
     hanky.lean = 0;
     hanky.g.scale.setScalar(1);
     for (const c of skyCoins) {
-      c.got = true;
       c.m.g.visible = false;
     }
     up.sink = 0;

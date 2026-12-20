@@ -3684,6 +3684,12 @@ function flyCoin(from, to, done) {
   }, 720);
 }
 const coins = {
+  taken: id => takenCoins.has(id),
+  claim(id) {
+    if (takenCoins.has(id)) return false;
+    takenCoins.add(id);
+    return true;
+  },
   have: () => purse.coins,
   earn(x, y, z, n = 1) {
     confetti(x, y + 0.2, z, ['#f2c65c', '#fbf5ea', '#e0a93a'], 10, starGeo, 2);
