@@ -1406,3 +1406,5 @@ export const PEOPLE2 = {
 export const PROPS2 = {
   noot2: { w: 78, h: 78, draw: moved(2, 5, drawNoot2), frames: 2, size: 0.22, does: ['crotchet', 'two semiquavers'] }
 };
+// (the village's new people, people3.js, are cut by the same doll)
+export { head, arm, leg, sleeve, hand, hairTop, round, strip, turn, put, arc, SKIN };

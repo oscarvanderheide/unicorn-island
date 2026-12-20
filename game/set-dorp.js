@@ -39,6 +39,8 @@ import { STORY } from './story.js';
 import { hut } from './fortune.js';
 import { cardField } from './cardfield.js';
 import { townhouse, hedge, arch, footbridge, wade, shed } from './village.js';
+import { windows, windowLady, sillCat, postman } from './villagers.js';
+import { PEOPLE3 } from './people3.js';
 import { pen } from './pen.js';
 import { flock, bubbles } from './walkfx.js';
 import { keeps } from './gifts.js';
@@ -507,7 +509,7 @@ export default {
     lay(blob(PLAY[0], PLAY[1], 4.9, 2.4, 68, 44, 0.06), sandP);
 
     /* ---------------- her house, on the terrace ---------------- */
-    const HOUSE = cottage(S, 0.3 * K, H_HIGH, -5.5 * K, 'voordeur'); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
+    const HOUSE = cottage(S, 0.3 * K, H_HIGH, -5.5 * K, 'voordeur', { onTap: () => (post && post.tapHouse('home')) || HOUSE.toggle() }); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
     const parcel = S.figure('kerstpak-cadeau', { ...CARDS5.cadeau, size: 0.95 });
     const target = S.at([HOUSE.x + 1.15, HOUSE.z + HOUSE.d / 2 + 1.9]);
     parcel.g.visible = false;
@@ -609,6 +611,7 @@ export default {
         wall: '#d8ecd0',
         roof: '#7a8f9a',
         door: '#c0504d',
+        shutter: '#e8d9a8',
         seed: 1
       }),
       raam: townhouse(S, -1.9, H_GRASS, -5.3, {
@@ -617,7 +620,8 @@ export default {
         gable: 'step',
         wall: '#f2d0d8',
         roof: '#b85c48',
-        door: '#4f8f8c',
+        door: '#9B7FD0',
+        shutter: '#8fb8b0',
         seed: 2
       }),
       oma: townhouse(S, 3.0, H_GRASS, -5.3, {
@@ -627,6 +631,7 @@ export default {
         wall: '#d9e3f0',
         roof: '#c27a5a',
         door: '#e2b04a',
+        shutter: '#7fa6c9',
         seed: 3
       }),
       post: townhouse(S, 6.7, H_GRASS, -5.25, {
@@ -636,6 +641,7 @@ export default {
         wall: '#f5e6b0',
         roof: '#9a4a3a',
         door: '#d9706c',
+        shutter: '#5f86b0',
         seed: 4
       })
     };
@@ -843,7 +849,8 @@ export default {
     // in his wheelbarrow by the carrots, the fisherman at the pond
     const folk = {
       oma: grandma(S, 5.1, -3.55, benches[2]),
-      muzikant: player(S, SQ[0] - 2.35, SQ[1] - 1.25),
+      // (in the gap between the clothes shop and the window lady's house: in front of a door he hid her at it)
+      muzikant: player(S, -3.75, -3.85),
       tuinman: gardener(S, F[0] - 4.4, F[1] - 2.9, theFarm),
       visser: fisher(S, pcx + 2.62, pcz - 0.4, -1)
     };
@@ -882,7 +889,60 @@ export default {
       23
     );
     arch(S, [-13.62, -1.5], [-13.62, 0.1], H_GRASS);
-    const omaKnoop = buttonFrom(S, folk.oma); // grandma gives her smallest button for the witch's potion (potion.js)
+    const omaKnoop = buttonFrom(S, folk.oma);
+
+    /* ---------------- the village's own life (villagers.js): windows that answer, the window lady, the cat, the postman ---------------- */
+    let post = null;
+    for (const [k, hh] of Object.entries(HOUSES))
+      S.tap(hh.g, () => {
+        if (post && post.tapHouse(k)) return;
+        hh.openDoor(1.5, 0.45);
+      });
+    S.tap(theShed, () => post && post.tapHouse('shed'));
+    const win = windows(S, HOUSES, {
+      peek: { raam: { win: 2, spec: PEOPLE3.raamvrouw } },
+      onHouse: k => !!(post && post.tapHouse(k)),
+      onWindow: k => {
+        if (k !== 'muzikant') return false;
+        // music from the accordion man's window: a few notes float out
+        const w = HOUSES.muzikant.wins[1] || HOUSES.muzikant.wins[0];
+        S.sfx.note ? S.sfx.note() : S.sfx.chime();
+        S.confetti(w.at[0], w.at[1], w.at[2] + 0.3, ['#4b3d3d', '#7a5a3e', '#bba6ea'], 7, S.starGeo, 1.6, true);
+        return true;
+      }
+    });
+    const lady = windowLady(S, win);
+    const omaWin = HOUSES.oma.wins[0],
+      cat = sillCat(S, omaWin.at[0], omaWin.at[1] - omaWin.h / 2 - 0.06, omaWin.at[2] + 0.26);
+    {
+      const D = k => HOUSES[k].doorAt,
+        st = D('post'),
+        R0 = -3.0,
+        round = [[st[0], st[1] + 0.4], [st[0], R0]];
+      for (const k of ['oma', 'raam', 'muzikant']) round.push([D(k)[0], R0], [D(k)[0], D(k)[1] + 0.4, k], [D(k)[0], R0]);
+      round.push([st[0], R0]);
+      const SHED_DOOR = [F[0] + 5.6 + 0.18, F[1] + 1.6 + 1.05];
+      post = postman(S, {
+        houses: HOUSES,
+        round,
+        // where each letter blows to: in the park's hedge by the arch, on the fruit stall's roof, in the brook against the
+        // footbridge, on the scarecrow's hat, in the grass by the old babies' pen (x, y, z, up high, the ground under it)
+        spots: [
+          [-13.12, H_GRASS + 0.02, -2.55],
+          [T(37, 40.5)[0], 2.05, T(37, 40.5)[1] + 0.1, true, H_GRASS],
+          [-0.95, H_GRASS + 0.03, 8.15],
+          [F[0] - 7.6, 1.6, F[1] - 0.05, true, H_GRASS],
+          [-6.0, H_HIGH + 0.02, -12.2]
+        ],
+        doors: { muzikant: 0, raam: 1, oma: 2, shed: 3, home: 4 },
+        doorAt: k =>
+          k === 'home' ? [HOUSE.x, HOUSE.z + HOUSE.d / 2 + 0.55] : k === 'shed' ? SHED_DOOR : HOUSES[k].doorAt,
+        deliver: k => {
+          if (HOUSES[k]) HOUSES[k].openDoor(2.2, 0.9);
+          if (k === 'raam') win.lookOut('raam', 1, 3);
+        }
+      });
+    } // grandma gives her smallest button for the witch's potion (potion.js)
     const thePlane = plane(S, 0.3 * K + 4.6, H_HIGH, -5.5 * K + 2.5); // a paper aeroplane on the terrace: thrown from up here it sails out over the village (toys.js)
     const flipper = dolphin(S, EAST); // leaps over her once on every crossing of the long bridge (critters2.js)
     theFountain.tapped = () => {
@@ -1044,6 +1104,10 @@ export default {
         theStall.step(e);
         theShop.step(e);
         for (const hh of Object.values(HOUSES)) hh.step(e);
+        win.step(e);
+        lady.step(e);
+        cat.step(e);
+        post.step(e);
         brookWade.step(e);
       },
       toys: {
@@ -1069,6 +1133,9 @@ export default {
         gras: grass,
         boerderij: theFarm,
         huizen: HOUSES,
+        ramen: win,
+        postbode: post,
+        dorpskat: cat,
         vogelverschrikker: crow,
         wip: theSeesaw,
         swing: theSwing,
@@ -1149,7 +1216,7 @@ export default {
         pen: [(PEN[0] + PEN[2]) / 2, PEN[3] + 0.9],
         arch: T(44.5, 46.6),
         pole: [12.43, -6.39], // the zipline's mat (its post stands just past it)
-        mud: [F[0] + 5.4, F[1] - 0.9],
+        shed: [F[0] + 5.6, F[1] + 2.9],
         well: [F[0] + 0.3, F[1] - 0.8],
         rows: [F[0] - 4.6, F[1] - 0.35],
         crow: [F[0] - 7.6, F[1] + 1.0],

@@ -106,7 +106,9 @@ export function townhouse(S, x, y, z, o = {}) {
   // where the door and the windows go: the door off the middle, a window beside it, and the floor above
   const doorX = w > 2.5 ? -w * 0.22 : w * 0.18,
     holes = [rect(doorX, 0.62, 0.52, 1.2)],
-    wins = [];
+    wins = [],
+    panes = [],
+    shutters = [];
   const downX = doorX < 0 ? w * 0.2 : -w * 0.22;
   wins.push([downX, 1.0, 0.5, 0.55]);
   if (w > 2.5) wins.push([w * 0.38 * Math.sign(downX) + 0.0001, 1.0, 0.36, 0.55]);
@@ -131,15 +133,43 @@ export function townhouse(S, x, y, z, o = {}) {
     }
     const p = new THREE.Mesh(new THREE.PlaneGeometry(ww, hh), pane);
     p.position.set(cx, cy, -T / 2 - 0.01);
+    p.userData.live = true; // (it is hidden while somebody looks out, so it stays itself)
     face.add(p);
+    panes.push(p);
   }
+  // shutters beside the windows below the attic, in the door's colour: folded back against the wall by day, shut at
+  // night, and a tap on a window swings them (each on its hinge, so they stay themselves: live)
+  const shutterM = paper(o.shutter || o.door || '#5f86b0', { side: THREE.DoubleSide });
+  wins.forEach(([cx, cy, ww, hh], i) => {
+    if (cy > h + 0.4) return;
+    const pair = [];
+    for (const sd of [-1, 1]) {
+      const hinge = new THREE.Group();
+      hinge.position.set(cx + (sd * (ww + 0.12)) / 2, cy, T / 2 + 0.03);
+      hinge.userData.live = true;
+      const leaf = card(rect((-sd * (ww / 2 + 0.06)) / 2, 0, ww / 2 + 0.06, hh + 0.1), 0.02, shutterM, edgeMat);
+      // two little cut-outs, as shutters have
+      for (const yy of [-hh * 0.22, hh * 0.22]) {
+        const slot = card(rect((-sd * (ww / 2 + 0.06)) / 2, yy, 0.12, 0.04), 0.01, paper('#4b3d3d'));
+        slot.position.z = 0.015;
+        leaf.add(slot);
+      }
+      hinge.add(leaf);
+      face.add(hinge);
+      pair.push({ hinge, sd });
+    }
+    shutters[i] = { pair, open: 1, want: 1, wait: 0 };
+  });
   // the door: a card in the doorway, a round top light over it, a knob, a step
-  const door = card(rect(doorX, 0.62, 0.5, 1.18), 0.04, doorM, edgeMat);
-  door.position.z = -0.005;
-  face.add(door);
+  // (on a hinge at its left edge, so it can open a little: live)
+  const door = new THREE.Group();
+  door.position.set(doorX - 0.25, 0, -0.005);
+  door.userData.live = true;
+  door.add(card(rect(0.25, 0.62, 0.5, 1.18), 0.04, doorM, edgeMat));
   const knob = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), paper('#e2b04a'));
-  knob.position.set(doorX + 0.16, 0.62, 0.04);
-  face.add(knob);
+  knob.position.set(0.41, 0.62, 0.04);
+  door.add(knob);
+  face.add(door);
   face.add(
     slab(
       [
@@ -183,6 +213,9 @@ export function townhouse(S, x, y, z, o = {}) {
   g.add(chim);
   S.wall(x, z, w / 2 + 0.1, d / 2 + 0.1);
   const [dx, dz] = S.at([x + doorX, z + d / 2 + 0.45]);
+  let doorOpen = 0,
+    doorWant = 0,
+    doorShut = 0;
   return {
     x,
     z,
@@ -194,9 +227,44 @@ export function townhouse(S, x, y, z, o = {}) {
     doorAt: [dx, dz],
     chimney: [x + chim.position.x, y + chim.position.y + 0.3, z + chim.position.z],
     lit: 0,
+    doorX,
+    /** the windows, in the world: [x, y, z (the glass), w, h], and which have shutters */
+    wins: wins.map(([cx, cy, ww, hh], i) => ({ at: [x + cx, y + cy, z + d / 2 - 0.12], w: ww, h: hh, i, shutters: !!shutters[i] })),
+    panes,
+    /** the door opens a crack for `secs` (a neighbour taking in a letter, the postman at the door) */
+    openDoor(secs = 1.6, wide = 0.9) {
+      if (doorWant === 0) S.sfx.door(1);
+      doorWant = wide;
+      doorShut = secs;
+    },
+    /** window i's shutters swing shut and open again (a tap), or stay as they are: shut(i, true/false) */
+    swing(i) {
+      const sh = shutters[i];
+      if (!sh) return false;
+      sh.want = 0;
+      sh.wait = 0.7;
+      S.sfx.click && S.sfx.click();
+      return true;
+    },
+    shut(i, v) {
+      if (shutters[i]) shutters[i].want = v ? 0 : 1;
+    },
     step({ dt, eve }) {
       const want = (eve > 0.45 ? 1 : 0) * 0.6 + this.lit;
       pane.emissiveIntensity = lerp(pane.emissiveIntensity, 0.06 + want, Math.min(1, dt * 2));
+      if (doorShut > 0 && (doorShut -= dt) <= 0) {
+        doorWant = 0;
+        setTimeout(() => S.sfx.door(0), 350);
+      }
+      doorOpen += (doorWant - doorOpen) * Math.min(1, dt * 5);
+      door.rotation.y = -doorOpen * 1.2;
+      for (const sh of shutters) {
+        if (!sh) continue;
+        if (sh.wait > 0 && (sh.wait -= dt) <= 0) sh.want = 1;
+        sh.open += (sh.want - sh.open) * Math.min(1, dt * 6);
+        // open: folded back flat against the wall beside the window; shut: over the glass
+        for (const { hinge, sd } of sh.pair) hinge.rotation.y = sd * sh.open * Math.PI * 0.94;
+      }
     }
   };
 }

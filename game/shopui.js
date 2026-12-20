@@ -99,7 +99,7 @@ export function openShop(o) {
       me.className = 'hup';
     }
   };
-  const rewards = ['verband', 'kerstpak'].filter(id => o.owns(id));
+  const rewards = ['verband', 'kerstpak', 'pet'].filter(id => o.owns(id));
   if (rewards.length) {
     veil.dataset.cols = 7;
     grid.style.gridTemplateColumns = 'repeat(7,clamp(54px,9vw,86px))';

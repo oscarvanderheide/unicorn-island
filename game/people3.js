@@ -1,0 +1,218 @@
+// The village's new people and things (2026-12-20, docs/islands/dorp-v2-plan.md; Oscar: "add the new people"), cut by the
+// same doll as the musicians (people2.js, STYLE.md): the postman on his round, the window lady at her window, the village
+// cat on a windowsill, and the letters the postman drops, each with a stamp the colour of the door it belongs to. All face
+// right (the world flips them). Drawn at 200 units a step. The sheet is people3.html.
+import { E, S, C, U, P, piece, ink, line } from './cut.js';
+import { head, arm, leg, sleeve, hand, hairTop, round, strip, turn, put, SKIN } from './people2.js';
+
+const DARK = '#33262E',
+  WHITE = '#FCF8F1',
+  CREAM = '#F4ECDC',
+  GOLD = '#E6B748';
+/** the colours of the doors the letters go to: the accordion man's, the window lady's, grandma's, the gardener's shed and
+ *  her own (set-dorp.js gives each door its colour from here) */
+export const LETTER_DOORS = ['#C0504D', '#9B7FD0', '#E2B04A', '#8FA86A', '#3F6F77'];
+
+/* ---------- the postman ---------- */
+// a round friendly man in a blue jacket and a blue cap with a yellow band, a big brown leather bag on a strap across him,
+// a letter peeping out of it. 0 stands, 1 and 2 walk, 3 the bag empty: he scratches his head, 4 laughs with his arm up
+const POST = { cx: 104 },
+  JACKET = '#4E7FB8',
+  JACKET2 = '#3F6A9E',
+  TROUSERS = '#3B4F73',
+  TROUSERS2 = '#2F4060',
+  BAG = '#B07A4A',
+  BAG2 = '#8F5F38',
+  CAP = '#3F6A9E';
+function postCap(g, r) {
+  // a flat round crown, a yellow band, a dark peak out to the front
+  piece(g, CAP, S([[-r + 4, -r + 22], [-r + 2, -r - 2], [-8, -r - 16], [26, -r - 14], [r + 4, -r + 2], [r + 2, -r + 22]]));
+  piece(g, GOLD, round([[-r + 4, -r + 14], [r + 2, -r + 14], [r + 2, -r + 24], [-r + 4, -r + 24]], 3), 0.5);
+  piece(g, '#2C4A73', S([[r - 14, -r + 18], [r + 26, -r + 22], [r + 22, -r + 30], [r - 14, -r + 27]]), 0.7);
+  // the badge: a little envelope
+  piece(g, WHITE, round([[2, -r + 1], [18, -r + 1], [18, -r + 11], [2, -r + 11]], 1.5), 0.4);
+  line(g, '#C0504D', 1.6, [[2, -r + 1], [10, -r + 7], [18, -r + 1]]);
+}
+function drawPostbode(g, f) {
+  const cx = POST.cx,
+    [sk, sk2] = SKIN.rose,
+    shoe = '#4B3D3D',
+    shoe2 = '#3A2E2E',
+    hair = '#B5653A',
+    HC = [cx + 6, 96],
+    sw = f === 1 ? 1 : f === 2 ? -1 : 0;
+  // the legs: apart in a step when he walks
+  leg(g, TROUSERS2, shoe2, [cx - 14, 262], [cx - 14 - sw * 10, 284], [cx - 14 - sw * 20, 302], 12);
+  leg(g, TROUSERS, shoe, [cx + 12, 262], [cx + 12 + sw * 10, 284], [cx + 12 + sw * 20, 303], 12);
+  // the far arm
+  if (f === 3) sleeve(g, JACKET2, [cx - 18, 168], [cx - 44, 204], [cx - 34, 236]);
+  else sleeve(g, JACKET2, [cx - 18, 168], [cx - 30 + sw * 12, 206], [cx - 26 + sw * 18, 240]);
+  hand(g, sk2, f === 3 ? [cx - 34, 238] : [cx - 26 + sw * 18, 242], 9);
+  // the jacket: round, buttoned down the middle, a collar
+  piece(g, JACKET, S([[cx - 30, 140], [cx + 30, 140], [cx + 44, 184], [cx + 46, 262], [cx, 270], [cx - 46, 262], [cx - 42, 184]]));
+  piece(g, JACKET2, P([[cx - 20, 140], [cx, 162], [cx + 20, 140]]), 0.5);
+  ink(g, GOLD, U(E(cx + 4, 184, 3.2, 3.2), E(cx + 4, 208, 3.2, 3.2), E(cx + 4, 232, 3.2, 3.2)));
+  // the strap across him, from the far shoulder to the bag on the near hip
+  piece(g, BAG2, strip([[cx - 24, 146], [cx + 10, 196], [cx + 44, 226]], 5), 0.4);
+  // the bag: letters peep out of it, or it hangs open and empty
+  const bx = cx + 50,
+    by = 238;
+  if (f !== 3) {
+    piece(g, WHITE, round([[bx - 18, by - 32], [bx + 4, by - 36], [bx + 6, by - 18], [bx - 16, by - 14]], 2), 0.5);
+    ink(g, '#C0504D', E(bx - 2, by - 28, 3.2, 3.2));
+    piece(g, CREAM, round([[bx - 4, by - 30], [bx + 18, by - 28], [bx + 16, by - 12], [bx - 6, by - 14]], 2), 0.5);
+    ink(g, '#9B7FD0', E(bx + 10, by - 24, 3.2, 3.2));
+  }
+  piece(g, BAG, round([[bx - 26, by - 18], [bx + 26, by - 18], [bx + 24, by + 24], [bx - 24, by + 24]], 8));
+  if (f === 3) piece(g, BAG2, round([[bx - 26, by - 18], [bx + 26, by - 18], [bx + 30, by - 30], [bx - 22, by - 34]], 6), 0.6);
+  else piece(g, BAG2, round([[bx - 26, by - 18], [bx + 26, by - 18], [bx + 24, by + 4], [bx - 24, by + 4]], 7), 0.6);
+  ink(g, GOLD, E(bx, by + 2, 4, 4));
+  // the near arm: on the strap, scratching his head, or up in a cheer
+  if (f === 4) {
+    sleeve(g, JACKET, [cx + 20, 166], [cx + 50, 146], [cx + 58, 112]);
+    hand(g, sk, [cx + 58, 110], 10);
+  } else if (f === 3) {
+    sleeve(g, JACKET, [cx + 20, 166], [cx + 56, 150], [cx + 46, 76]);
+    hand(g, sk, [cx + 44, 74], 10);
+  } else {
+    sleeve(g, JACKET, [cx + 18, 166], [cx + 30 - sw * 10, 200], [cx + 24 - sw * 14, 226]);
+    hand(g, sk, [cx + 24 - sw * 14, 228]);
+  }
+  head(g, HC[0], HC[1], f === 3 ? -0.12 : f === 4 ? 0.08 : 0, {
+    skin: [sk, sk2],
+    ear: true,
+    mouth: f === 3 ? 'oh' : f === 4 ? 'laugh' : 'smile',
+    eyes: f === 4 ? 'glad' : 'open',
+    back: (_, r) => hairTop(g, hair, r),
+    top: (_, r) => {
+      // ginger sideburns down to his cheeks, under the cap
+      piece(g, hair, U(E(-r + 10, 6, 9, 18), E(-r + 30, -14, 12, 8)), 0.5);
+      postCap(g, r);
+    }
+  });
+}
+
+/* ---------- the window lady ---------- */
+// head and shoulders, seen in her window over the sill: grey-blond hair in a bun, round glasses, a pink cardigan.
+// 0 looks out and smiles, 1 waves, 2 shakes out a little striped rug (dust flies), 3 waters her window box
+const RAAM = { cx: 84 },
+  CARDI = '#E98FAF',
+  CARDI2 = '#D3789A';
+function drawRaamvrouw(g, f) {
+  const cx = RAAM.cx,
+    [sk, sk2] = SKIN.sun,
+    hair = '#D9C9A3',
+    HC = [cx, 74];
+  // the shoulders: the bottom of the card is the sill
+  piece(g, CARDI, S([[cx - 54, 162], [cx - 52, 132], [cx - 30, 116], [cx + 30, 116], [cx + 52, 132], [cx + 54, 162]]));
+  piece(g, CREAM, P([[cx - 12, 116], [cx, 134], [cx + 12, 116]]), 0.5);
+  ink(g, CARDI2, U(E(cx + 2, 142, 3, 3), E(cx + 2, 155, 3, 3)));
+  if (f === 1) {
+    sleeve(g, CARDI, [cx + 34, 140], [cx + 62, 118], [cx + 64, 80], 11);
+    hand(g, sk, [cx + 64, 76], 10);
+  } else if (f === 2) {
+    // the rug held out of the window by both hands, flapping, with dust
+    sleeve(g, CARDI, [cx + 30, 140], [cx + 62, 128], [cx + 82, 120], 11);
+    piece(g, '#9ED9CF', S([[cx + 80, 110], [cx + 138, 96], [cx + 146, 116], [cx + 140, 140], [cx + 84, 136]]));
+    ink(g, '#F4A6C4', U(C(cx + 96, 106, cx + 100, 134, 3), C(cx + 116, 102, cx + 120, 136, 3)));
+    hand(g, sk, [cx + 82, 120], 10);
+    for (const [x, y, r] of [[cx + 152, 92, 4], [cx + 158, 112, 3.4], [cx + 150, 132, 3]]) piece(g, '#E2D6C1', E(x, y, r, r), 0.4);
+  } else if (f === 3) {
+    sleeve(g, CARDI, [cx + 34, 140], [cx + 60, 140], [cx + 80, 132], 11);
+    put(g, cx + 96, 128, 0.7, 0.5, () => {
+      piece(g, '#9ED9CF', round([[-22, -14], [18, -14], [20, 16], [-20, 16]], 5));
+      piece(g, '#9ED9CF', C(18, -4, 46, -22, 4.5), 0.5);
+    });
+    hand(g, sk, [cx + 80, 132], 10);
+    for (const [x, y] of [[cx + 132, 128], [cx + 136, 144], [cx + 128, 156]]) piece(g, '#8FC3E0', E(x, y, 2.6, 4), 0.4);
+  } else {
+    sleeve(g, CARDI, [cx + 34, 140], [cx + 46, 154], [cx + 30, 158], 11);
+  }
+  head(g, HC[0], HC[1], f === 2 ? 0.1 : 0, {
+    r: 40,
+    skin: [sk, sk2],
+    ear: true,
+    mouth: f === 1 || f === 2 ? 'laugh' : 'smile',
+    back: (_, r) => piece(g, hair, U(E(-6, -r + 2, 22, 18), E(-4, 2, r + 3, r - 2))),
+    top: (_, r) => {
+      piece(g, hair, S([[-r - 2, 4], [-r + 4, -24], [-6, -r - 2], [26, -r + 4], [r + 2, -10], [r - 6, -14], [14, -20], [-14, -12], [-r + 6, 12]]), 0.5);
+    },
+    front: () => {
+      // round glasses: two rings and a bridge, printed on
+      line(g, '#7A5A3E', 2, [[15, 2], [19, 1]]);
+      for (const [x, r] of [[25, 8.5], [6, 7.5]])
+        line(g, '#7A5A3E', 2, Array.from({ length: 13 }, (_, i) => [x + Math.cos((i / 12) * 6.283) * r, 3 + Math.sin((i / 12) * 6.283) * r]));
+    }
+  });
+}
+
+/* ---------- the village cat ---------- */
+// a ginger tabby sitting on a windowsill, tail curled round. 0 sits, 1 purrs (eyes shut glad, tail up and curled)
+function drawDorpskat(g, f) {
+  const O = '#E2944E',
+    O2 = '#C97A38',
+    cx = 74,
+    B = 140;
+  // the tail: curled round its feet, or up with a curl at the tip
+  if (f === 1) piece(g, O2, strip([[cx - 30, B - 14], [cx - 52, B - 40], [cx - 52, B - 74], [cx - 40, B - 86]], 7));
+  else piece(g, O2, strip([[cx - 26, B - 10], [cx - 46, B - 8], [cx - 50, B - 24]], 7));
+  // body: a pear sitting up
+  piece(g, O, S([[cx - 34, B - 2], [cx - 36, B - 40], [cx - 18, B - 70], [cx + 18, B - 70], [cx + 32, B - 40], [cx + 30, B - 2]]));
+  piece(g, CREAM, E(cx + 6, B - 30, 15, 22), 0.5);
+  piece(g, O, U(E(cx - 8, B - 4, 10, 6), E(cx + 16, B - 4, 10, 6)), 0.6);
+  ink(g, O2, U(C(cx - 30, B - 46, cx - 18, B - 44, 2.6), C(cx - 32, B - 30, cx - 20, B - 28, 2.6)));
+  // the head: round, two ears, stripes on the forehead
+  const hx = cx + 4,
+    hy = B - 92;
+  piece(g, O, U(P([[hx - 30, hy - 10], [hx - 26, hy - 42], [hx - 8, hy - 26]]), P([[hx + 30, hy - 10], [hx + 26, hy - 42], [hx + 8, hy - 26]])));
+  ink(g, '#F4A6C4', U(P([[hx - 25, hy - 18], [hx - 23, hy - 34], [hx - 14, hy - 24]]), P([[hx + 25, hy - 18], [hx + 23, hy - 34], [hx + 14, hy - 24]])));
+  piece(g, O, E(hx, hy, 32, 28));
+  ink(g, O2, U(C(hx - 6, hy - 26, hx - 4, hy - 14, 2.4), C(hx + 6, hy - 26, hx + 4, hy - 14, 2.4)));
+  piece(g, CREAM, E(hx + 2, hy + 12, 14, 9), 0.4);
+  if (f === 1) {
+    line(g, DARK, 2.4, [[hx - 18, hy + 2], [hx - 12, hy - 3], [hx - 6, hy + 2]]);
+    line(g, DARK, 2.4, [[hx + 6, hy + 2], [hx + 12, hy - 3], [hx + 18, hy + 2]]);
+  } else {
+    ink(g, DARK, U(E(hx - 12, hy, 4, 5), E(hx + 12, hy, 4, 5)));
+    ink(g, '#fff', U(E(hx - 10.6, hy - 2, 1.4, 1.4), E(hx + 13.4, hy - 2, 1.4, 1.4)));
+  }
+  ink(g, '#E37D96', P([[hx - 3, hy + 8], [hx + 5, hy + 8], [hx + 1, hy + 12]]));
+  ink(g, 'rgba(240,120,140,.4)', U(E(hx - 18, hy + 10, 5, 3.5), E(hx + 20, hy + 10, 5, 3.5)));
+}
+
+/* ---------- a letter ---------- */
+// an envelope with its flap, a stamp the colour of the door it goes to: frame n is door n of LETTER_DOORS
+function drawBrief(g, f) {
+  const c = LETTER_DOORS[f];
+  piece(g, WHITE, round([[10, 12], [80, 12], [80, 60], [10, 60]], 4));
+  line(g, '#D8CDB8', 2.4, [[12, 14], [45, 40], [78, 14]]);
+  piece(g, c, round([[58, 18], [74, 18], [74, 34], [58, 34]], 2), 0.5);
+  ink(g, WHITE, E(66, 26, 3.2, 3.2));
+  line(g, '#B8AC98', 2, [[18, 46], [44, 46]]);
+  line(g, '#B8AC98', 2, [[18, 52], [36, 52]]);
+}
+
+export const PEOPLE3 = {
+  postbode: {
+    w: 224,
+    h: 330,
+    draw: drawPostbode,
+    frames: 5,
+    size: 1.6,
+    does: ['stands', 'walks', 'walks', 'the bag empty', 'cheers'],
+    feet: POST.cx
+  },
+  raamvrouw: {
+    w: 272,
+    h: 178,
+    draw: drawRaamvrouw,
+    frames: 4,
+    size: 0.78,
+    does: ['looks out', 'waves', 'shakes out her rug', 'waters her flowers'],
+    feet: RAAM.cx
+  },
+  dorpskat: { w: 150, h: 150, draw: drawDorpskat, frames: 2, size: 0.5, does: ['sits', 'purrs'] }
+};
+export const PROPS3 = {
+  brief: { w: 90, h: 72, draw: drawBrief, frames: 5, size: 0.36, thing: true, does: ['red', 'lilac', 'yellow', 'green', 'blue'] }
+};

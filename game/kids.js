@@ -48,7 +48,7 @@ export const KID = {
 };
 /** what the stall sells, per slot (the ids of quest.js SHOP) */
 export const WEAR = {
-  head: ['strik', 'krans', 'hoed', 'kroon'],
+  head: ['strik', 'krans', 'hoed', 'kroon', 'pet'],
   neck: ['ketting'],
   hand: ['knuffel', 'ballon'],
   dress: ['jurkgeel', 'jurkblauw', 'jurkregenboog', 'onesie', 'verband', 'kerstpak'],
@@ -699,6 +699,17 @@ function headwear(g, kind, hx, hy, r, side) {
     piece(g, RED, E(hx + (side ? 3 : 0), hy - r * 0.42, r + 14, 8.5, side ? -0.05 : 0), 1);
     ink(g, RED2, E(hx + (side ? 3 : 0), hy - r * 0.5, r * 0.78, 3.2));
   }
+  if (kind === 'pet') {
+    // the postman's cap, hers for bringing all his letters home (the village, 2026-12-20; Oscar: "maybe get postman cap/hat
+    // as a reward for delivering all letters"): a blue crown, a yellow band, a dark peak, a little envelope on the front
+    const b = hy - r * 0.62,
+      fw = side ? 1 : 0;
+    piece(g, '#3F6A9E', S([[hx - r - 2, b + 4], [hx - r, b - 18], [hx - 10, b - 30], [hx + 18, b - 29], [hx + r + 2, b - 16], [hx + r + 2, b + 4]]), 0.9);
+    piece(g, '#E6B748', P([[hx - r - 1, b - 4], [hx + r + 1, b - 4], [hx + r + 1, b + 3], [hx - r - 1, b + 3]]), 0.6);
+    piece(g, '#2C4A73', side ? S([[hx + r - 16, b], [hx + r + 24, b + 4], [hx + r + 20, b + 11], [hx + r - 16, b + 9]]) : E(hx, b + 6, r + 6, 6), 0.8);
+    piece(g, '#FCF8F1', P([[hx - 7 + fw * 8, b - 22], [hx + 7 + fw * 8, b - 22], [hx + 7 + fw * 8, b - 12], [hx - 7 + fw * 8, b - 12]]), 0.4);
+    ink(g, '#C0504D', P([[hx - 7 + fw * 8, b - 22], [hx + fw * 8, b - 16], [hx + 7 + fw * 8, b - 22]]));
+  }
   if (kind === 'kroon') {
     const b = hy - r + 5,
       w = side ? 19 : 23;
@@ -742,7 +753,7 @@ export function drawWearIcon(g, id) {
     return;
   }
   if (WEAR.head.includes(id)) {
-    headwear(g, id, 60, id === 'kroon' ? 104 : id === 'hoed' ? 92 : id === 'krans' ? 96 : 100, 34, false);
+    headwear(g, id, 60, id === 'kroon' ? 104 : id === 'hoed' ? 92 : id === 'krans' ? 96 : id === 'pet' ? 92 : 100, 34, false);
     return;
   }
   if (id === 'ketting') {

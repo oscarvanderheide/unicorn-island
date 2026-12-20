@@ -15,7 +15,7 @@ export default async function (t) {
   ok(s.fps > 5 && s.calls < 260, `it draws: ${s.calls} draws, ${(s.tris / 1000).toFixed(0)}k triangles, built in ${s.load.toFixed(0)} ms, she is ${s.her.toFixed(0)} points tall`);
   await t.shot('tmp-shots/d-start-desk.png');
   const places = await t.ev('__p.places()');
-  for (const n of ['fountain', 'swing', 'pond', 'pen', 'east', 'north', 'mud']) { await t.ev(`__p.placeAt(${places[n][0]}, ${places[n][1]})`); await t.sleep(2200); await t.shot(`tmp-shots/d-${n}-desk.png`); }
+  for (const n of ['fountain', 'swing', 'pond', 'pen', 'east', 'north', 'shed']) { await t.ev(`__p.placeAt(${places[n][0]}, ${places[n][1]})`); await t.sleep(2200); await t.shot(`tmp-shots/d-${n}-desk.png`); }
 
   // she walks: down the stairs from her door to the square
   await t.ev(`__p.placeAt(${places.start[0]}, ${places.start[1]}); __p.walkTo(${places.start[0]}, -1.5)`); await t.sleep(3500);
