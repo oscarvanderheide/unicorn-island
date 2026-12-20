@@ -208,7 +208,9 @@ export function postman(S, o) {
         S.sfx.flutter ? S.sfx.flutter() : S.sfx.swish(2);
         return;
       }
-      if (l.mode === 'lie') S.walkThen(l.L.x, l.L.z, () => pickUp(l), 0.55);
+      // (one that lies where she cannot stand, on the brook's water: she takes it from the dry spot given with it)
+      const from = l.at[5] || [l.L.x, l.L.z];
+      if (l.mode === 'lie') S.walkThen(from[0], from[1], () => pickUp(l), l.at[5] ? 0.3 : 0.55);
     };
   });
   /** she taps house `key` (or its door, or a window): with the right letter she brings it; with another the door stays

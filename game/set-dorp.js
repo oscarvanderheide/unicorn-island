@@ -38,7 +38,7 @@ import { inOval } from './flora.js';
 import { STORY } from './story.js';
 import { hut } from './fortune.js';
 import { cardField } from './cardfield.js';
-import { townhouse, hedge, arch, footbridge, wade, shed } from './village.js';
+import { townhouse, hedge, arch, footbridge, shed } from './village.js';
 import { windows, windowLady, sillCat, postman } from './villagers.js';
 import { paperBoat, waterWheel, reeds, nest } from './brook.js';
 import { PEOPLE3 } from './people3.js';
@@ -47,6 +47,7 @@ import { flock, bubbles } from './walkfx.js';
 import { keeps } from './gifts.js';
 import { PROPS } from './people.js';
 import { BLOOMS, POT } from './bloomcards.js';
+import { cutOut } from './polyclip.js';
 import { dorpLand, bosLand, weiLand, shoreThrough, ORIGIN, BACK, SPREAD } from './lands.js';
 
 /** a tile of the pixel game's map -> a place on this set (the fountain square is the middle; 0.6 of a step per tile, spread out by SPREAD) */
@@ -99,7 +100,7 @@ export default {
     ];
 
     /* ---------------- the land: a beach, the green, and a terrace in the north where her house stands ---------------- */
-    const { SAND, GRASS: GRASS0, HIGH, KNOLL, POND } = dorpLand();
+    const { SAND: SAND0, GRASS: GRASS0, HIGH, KNOLL, POND } = dorpLand();
     // her house on its shelf (docs/islands/dorp-v3-plan.md: the door near (-10, -13), nothing built on the strip south of
     // it), and where the one lane goes down off the shelf, at the bend
     const HX = -10,
@@ -171,7 +172,56 @@ export default {
       N.end = [N.c[0] + N.u[0] * (N.tIn - 0.02), N.c[1] + N.u[1] * (N.tIn - 0.02)];
       N.at = (t, sv) => [N.c[0] + N.u[0] * t + N.n[0] * sv, N.c[1] + N.u[1] * t + N.n[1] * sv];
     }
-    const GRASS = NOTCHES.reduce(notch, GRASS0);
+    // the brook (docs/islands/dorp-v3-plan.md, "One continuous brook"): one course, from inside the duck pond's east rim,
+    // along the foot of the village between it and the vegetable gardens, off the grass west of the jetty and over the
+    // beach into the sea. Everything of it comes from this one line: the cut in the green and in the sand, the water in
+    // it, where nobody can stand, and the paper boat's way. It is crossed only by its two footbridges
+    const BROOK = [
+        [-17.75, 4.6],
+        [-17.3, 4.75],
+        [-14.8, 4.9],
+        [-12.6, 6.0],
+        [-10.3, 7.2],
+        [-6.5, 7.9],
+        [-2.2, 7.95],
+        [1.0, 7.9],
+        [3.5, 8.2],
+        [5.75, 9.35],
+        [6.9, 10.7],
+        [7.45, 11.7]
+      ],
+      BROOK_SAND = [
+        [7.45, 11.7],
+        [7.75, 12.6],
+        [8.1, 13.5],
+        [8.4, 14.4],
+        [8.7, 15.3],
+        [9.0, 16.2]
+      ],
+      BROOK_W = 0.9,
+      // (how far the water lies under the grass, and under the sand on the beach)
+      BROOK_Y = H_GRASS - 0.2,
+      BROOK_SAND_Y = H_SAND - 0.16;
+    const brookAll = [...BROOK, ...BROOK_SAND.slice(1)],
+      brookCut = ribbon(brookAll, BROOK_W, 476, 0.06),
+      // (where nobody stands: the cut and a hand's width of each bank, so no card hangs out over the water)
+      brookPts = ribbon(brookAll, BROOK_W + 0.3, 476, 0.06);
+    const GRASS = cutOut(NOTCHES.reduce(notch, GRASS0), brookCut),
+      SAND = cutOut(SAND0, brookCut);
+    // where the course leaves an outline it starts inside: [x, z, along x, along z]
+    const leaves = (line, poly) => {
+      const i = line.findIndex(q => !inPoly(poly, ...q)),
+        [ax, az] = line[i - 1],
+        [bx, bz] = line[i],
+        l = Math.hypot(bx - ax, bz - az);
+      let t = 0;
+      while (t < 1 && inPoly(poly, ax + (bx - ax) * t, az + (bz - az) * t)) t += 0.02;
+      return { i, at: [ax + (bx - ax) * t, az + (bz - az) * t], u: [(bx - ax) / l, (bz - az) / l] };
+    };
+    // the pond's lip, where the brook leaves it; and the surf, where it ends
+    const SILL = leaves(BROOK, POND),
+      SURF = leaves(BROOK_SAND, SAND0),
+      BROOK_RUN = [...BROOK_SAND.slice(0, SURF.i), [SURF.at[0] - SURF.u[0] * 0.25, SURF.at[1] - SURF.u[1] * 0.25]];
     // the planks reach in under the notch's treads
     NORTH.z1 = NOTCHES[0].at(NOTCHES[0].tIn + 0.6, 0)[1];
     EAST.x0 = NOTCHES[1].at(NOTCHES[1].tIn + 0.35, 0)[0];
@@ -262,49 +312,67 @@ export default {
     root.add(slab(POND, H_GRASS + 0.02, 0.02, P('water'), whiteEdge));
     const pondLook = pondDress(S, POND, pcx, pcz, H_GRASS, 86); // the deeper middle, the pebbles round it, lily pads, ripples (props.js)
 
-    // the brook (2026-12-20, Claude's idea, Oscar: "sure"): out of the duck pond's east side, past the hedge's end, along
-    // the foot of the village and between it and the vegetable gardens, and down onto the beach and into the sea west of
-    // the jetty. Shallow: she wades through it with a splash (village.js wade), or goes over one of its two footbridges
-    const BROOK = [
-        [-17.3, 4.75],
-        [-14.8, 4.9],
-        [-12.6, 6.0],
-        [-10.3, 7.2],
-        [-6.5, 7.9],
-        [-2.2, 7.95],
-        [1.0, 7.9],
-        [3.5, 8.2],
-        [5.75, 9.35],
-        [6.9, 10.7],
-        [7.45, 11.7]
-      ],
-      BROOK_SAND = [
-        [7.4, 11.6],
-        [7.75, 12.6],
-        [8.1, 13.5],
-        [8.4, 14.4]
-      ];
-    const brookPts = ribbon(BROOK, 0.78, 476, 0.06),
-      brookSand = ribbon(BROOK_SAND, 0.9, 477, 0.08);
-    root.add(slab(brookPts, H_GRASS + 0.014, 0.014, paper('#a6d3dc'), whiteEdge));
-    root.add(slab(brookSand, H_SAND + 0.012, 0.012, paper('#a6d3dc'), whiteEdge));
-    // where it drops off the grass onto the sand: a little fall of white card
+    // the brook's water, lying in its cut (the course and the cut: above, with the land). On the green it runs a hand
+    // under the grass between two cut banks; where the grass ends it falls down the bank's face onto the beach, and runs
+    // on between low banks of sand to the surf
+    const WATER = paper('#a6d3dc');
+    root.add(slab(ribbon(BROOK, BROOK_W + 0.14, 476, 0.06), BROOK_Y, 0.12, WATER, whiteEdge));
+    root.add(slab(ribbon(BROOK_RUN, BROOK_W + 0.14, 477, 0.06), BROOK_SAND_Y, 0.5, WATER, whiteEdge));
     {
+      // the fall: white card folded down the face of the green, as wide as the brook, leaning out a little at its foot
+      const [ex, ez] = BROOK[BROOK.length - 1],
+        [px, pz] = BROOK[BROOK.length - 2],
+        tall = BROOK_Y - BROOK_SAND_Y,
+        w = BROOK_W / 2;
       const fall = card(
         [
-          [-0.42, 0],
-          [0.42, 0],
-          [0.36, 0.34],
-          [-0.36, 0.34]
+          [-w, 0],
+          [w, 0],
+          [w - 0.04, tall],
+          [-w + 0.04, tall]
+        ],
+        0.02,
+        paper('#d3ecf2')
+      );
+      const l = Math.hypot(ex - px, ez - pz);
+      fall.position.set(ex + ((ex - px) / l) * 0.3, BROOK_SAND_Y, ez + ((ez - pz) / l) * 0.3);
+      fall.rotation.order = 'YXZ';
+      fall.rotation.y = Math.atan2(ex - px, ez - pz);
+      fall.rotation.x = -0.5;
+      root.add(fall);
+    }
+    {
+      // the pond's sill: flat stones either side of a gap a paper boat wide, a lip of white water spilling through it
+      const [sx, sz] = SILL.at,
+        [ux, uz] = SILL.u;
+      [
+        [-0.72, 0.34, 0.24, 0.09],
+        [-1.12, 0.26, 0.2, 0.06],
+        [0.74, 0.36, 0.25, 0.08],
+        [1.16, 0.24, 0.2, 0.05]
+      ].forEach(([o, rx, rz, hh], k) => {
+        const x = sx - uz * o + ux * 0.05,
+          z = sz + ux * o + uz * 0.05;
+        root.add(slab(blob(x, z, rx, rz, 300 + k, 9), H_GRASS + hh, hh + 0.25, paper('#cfc8ba'), edgeMat));
+        // (solid: nobody squeezes round the throat along the rim)
+        S.solid({ x, z, r: rx });
+      });
+      const spill = card(
+        [
+          [-0.36, 0],
+          [0.36, 0],
+          [0.33, 0.22],
+          [-0.33, 0.22]
         ],
         0.02,
         paper('#e6f6f9')
       );
-      fall.position.set(7.5, H_SAND, 11.85);
-      fall.rotation.y = -0.35;
-      root.add(fall);
+      spill.position.set(sx + ux * 0.16, BROOK_Y, sz + uz * 0.16);
+      spill.rotation.order = 'YXZ';
+      spill.rotation.y = Math.atan2(ux, uz);
+      spill.rotation.x = -0.35;
+      root.add(spill);
     }
-    const brookWade = wade(S, brookPts);
     // the footbridges: on the lane south to the gardens, and further east between the gardens and the jetty's lawn
     const FOOTBRIDGES = [
       [
@@ -318,7 +386,7 @@ export default {
     ]; // (both square to the map: she crosses them along a line a tap can find)
 
     S.sea({
-      land: [SAND],
+      land: [SAND0],
       x0: -60,
       x1: 60,
       z0: -22,
@@ -332,7 +400,10 @@ export default {
     S.water(H_GRASS, POND); // light water: she swims among the ducks, snorkel or not
     S.floor(H_HIGH, HIGH);
     for (const r of RISES) S.floor(r.h, r.pts);
-    const decks = FOOTBRIDGES.map(fb => footbridge(S, fb[0], fb[1], H_GRASS, 1.3)); // (planks over the brook: before the grass under them)
+    // (planks over the brook: before the brook under them)
+    const decks = FOOTBRIDGES.map(fb => footbridge(S, fb[0], fb[1], H_GRASS, 1.3));
+    // the brook is no ground at all, from the pond's sill to the surf: before the green and the sand it is cut out of
+    S.floor(null, brookPts);
     S.floor(H_GRASS, GRASS);
     S.floorBox(DECK, NORTH.x0, NORTH.z0, NORTH.x1, NORTH.z1);
     // A tap on the narrow planks carries on to the far landing. A new tap can redirect her.
@@ -1153,10 +1224,12 @@ export default {
         round,
         // where each letter blows to: in the park's hedge by the arch, on the fruit stall's roof, in the brook against the
         // footbridge, on the scarecrow's hat, in the grass by the old babies' pen (x, y, z, up high, the ground under it)
+        // (the one in the brook floats on the water against the bridge's upstream side; she takes it from the north bank,
+        // the sixth entry: where she stands for it)
         spots: [
           [-14.2, H_GRASS + 0.02, -4.1],
           [STALL[0], 2.05, STALL[1] + 0.1, true, H_GRASS],
-          [-1.25, H_GRASS + 0.03, 7.75],
+          [-2.8, BROOK_Y + 0.03, 7.85, false, H_GRASS, [-2.95, 7.2]],
           [F[0] - 7.9, 1.6, F[1] + 0.25, true, H_GRASS],
           [PEN[0] - 0.5, H_HIGH + 0.02, PEN[3] + 0.5]
         ],
@@ -1172,20 +1245,24 @@ export default {
     /* ---------------- the brook's toys and the hidden little lives (brook.js, Claude's ideas) ---------------- */
     // a paper boat folded on the bank where the brook leaves the pond: it sails the brook under both footbridges, down
     // the little fall and out to sea
-    const BOAT_OUT = [BROOK_SAND[3][0] + 0.45, BROOK_SAND[3][1] + 1.4];
+    // (its way is the brook's own course, rounded as the water is; the last of it lies out past the sand)
+    // It lies folded at the pond's lip, on the north bank; it floats on the pond through the opening, drops onto the
+    // brook at the sill, down the fall, along the run on the beach, and on the real sea it soaks and sinks
+    const BOAT_OUT = [SURF.at[0] + SURF.u[0] * 1.2, SURF.at[1] + SURF.u[1] * 1.2];
     const theBoat = paperBoat(S, {
-      bank: [-16.2, H_GRASS + 0.01, 5.6],
+      bank: [SILL.at[0] + 1.0, H_GRASS + 0.01, SILL.at[1] - 1.3],
       path: [
-        ...BROOK.map(([x, z]) => [x, H_GRASS + 0.02, z]),
-        ...BROOK_SAND.map(([x, z]) => [x, H_SAND + 0.02, z]),
-        [BOAT_OUT[0], H_SAND + 0.02, BOAT_OUT[1]],
-        [BOAT_OUT[0] + 0.3, -0.56, BOAT_OUT[1] + 1.0],
-        [BOAT_OUT[0] + 1.0, -0.56, BOAT_OUT[1] + 3.5]
+        ...spline(BROOK.slice(SILL.i - 1)).map(({ x, z }) => [x, inPoly(POND, x, z) ? H_GRASS + 0.03 : BROOK_Y + 0.02, z]),
+        ...spline(BROOK_RUN)
+          .slice(1)
+          .map(({ x, z }) => [x, BROOK_SAND_Y + 0.02, z]),
+        [BOAT_OUT[0], -0.56, BOAT_OUT[1]],
+        [BOAT_OUT[0] + 0.9, -0.56, BOAT_OUT[1] + 2.4]
       ],
       under: decks
     });
     // a water wheel in the brook below the square, turning by itself (its post on the gardens' bank)
-    const theWheel = waterWheel(S, -7.0, H_GRASS, 7.81, -0.18, 1);
+    const theWheel = waterWheel(S, -7.0, BROOK_Y + 0.06, 7.81, -0.18, 1);
     // reeds at the duck pond's far edge, and the ducklings behind them
     const theReeds = reeds(S, pcx - 0.9, H_GRASS, pcz - 1.95, [
       [pcx - 0.8, pcz - 1.3],
@@ -1249,8 +1326,8 @@ export default {
       ['pine', -25.5, 2.5, 1.7],
       ['pine', -26.5, 3.0, 1.4],
       // the gardens: apple trees at their east end, a pine at the hedge's far end
-      [APPLE, 5.5, 13.7, 0.5, 1.0],
-      [APPLE, 6.0, 15.2, 0.45, 1.2],
+      [APPLE, 5.6, 13.9, 0.5, 1.0],
+      [APPLE, 6.0, 15.3, 0.45, 1.2],
       ['pine', -11.6, 12.4, 1.5]
     ];
     GROVES.forEach(([kind, x, z, size, stick], n) => {
@@ -1394,7 +1471,6 @@ export default {
         lady.step(e);
         cat.step(e);
         post.step(e);
-        brookWade.step(e);
         theBoat.step(e);
         theWheel.step(e);
         theReeds.step(e);

@@ -113,9 +113,13 @@ export default async function (t) {
         way.push([b[0] + ((b[0] - a[0]) / l) * 2.2, b[1] + ((b[1] - a[1]) / l) * 2.2]);
       }
       let pick = null;
+      // (on the way itself; and when that all lies behind her own card or her unicorn's, as it does walking straight
+      // away from a low camera, a little to one side of it, where a finger goes then)
+      for (const off of [0, 0.7, -0.7]) {
+      if (pick) break;
       outer: for (let i = 0; i < way.length - 1; i++)
         for (let k = 0.05; k <= 1.001; k += 0.05) {
-          const x = way[i][0] + (way[i + 1][0] - way[i][0]) * k,
+          const x = way[i][0] + (way[i + 1][0] - way[i][0]) * k + off,
             z = way[i][1] + (way[i + 1][1] - way[i][1]) * k,
             y = await t.ev(`__p.dbg.heightAt(${x}, ${z}) ?? 0`),
             s = await t.ev(`__p.screenOf(${x}, ${y}, ${z})`);
@@ -129,6 +133,7 @@ export default async function (t) {
           if (Array.isArray(hit) && Math.hypot(hit[0] - x, hit[1] - z) < 0.7) pick = s;
           else if (process.env.DEBUG) console.log('   no', x.toFixed(1), z.toFixed(1), JSON.stringify(hit && hit.map ? hit.map(v => +v.toFixed(1)) : hit));
         }
+      }
       if (!pick) break;
       await t.click(pick[0], pick[1]);
       taps++;
@@ -158,5 +163,33 @@ export default async function (t) {
     console.log('--- ' + name + ', back');
     for (let i = stops.length - 1; i > 0; i--) await leg(stops[i], stops[i - 1], false);
   }
-  console.log(bad ? `${bad} legs are hard to tap` : 'every leg can be tapped');
+  // the brook is crossed by its two footbridges only: with their planks taken out of it, a flood over the ground from the
+  // north bank (by her own rule: a floor there, no step higher than 0.34) must not come out on the south bank anywhere
+  // between the pond's lip and the surf. The pond itself stays out of it (she may swim it).
+  if (!process.env.ONLY || process.env.ONLY === 'brook') {
+    const r = await t.ev(`(() => {
+      const H = __p.dbg.heightAt, st = 0.12, x0 = -16.1, x1 = 10.6, z0 = 3.6, z1 = 17.2;
+      const deck = (x, z) => (Math.abs(x + 1.9) < 0.8 && z > 6.8 && z < 9.1) || (Math.abs(x - 4.6) < 0.8 && z > 7.55 && z < 10.1);
+      const seen = new Map(), key = (i, j) => i * 4096 + j, at = (i, j) => [x0 + i * st, z0 + j * st];
+      const seed = [Math.round((-8 - x0) / st), Math.round((6.4 - z0) / st)], todo = [seed];
+      seen.set(key(...seed), H(...at(...seed)));
+      while (todo.length) {
+        const [i, j] = todo.pop(), h = seen.get(key(i, j));
+        for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const [x, z] = at(i + a, j + b);
+          if (x < x0 || x > x1 || z < z0 || z > z1 || seen.has(key(i + a, j + b)) || deck(x, z)) continue;
+          const g = H(x, z);
+          if (g === null || Math.abs(g - h) > 0.34) continue;
+          seen.set(key(i + a, j + b), g);
+          todo.push([i + a, j + b]);
+        }
+      }
+      const got = (x, z) => seen.has(key(Math.round((x - x0) / st), Math.round((z - z0) / st)));
+      return { cells: seen.size, north: [[-12, 5], [3, 6.6], [7.5, 9.5]].map(q => got(...q)), south: [[-12.4, 7.4], [-8, 9.5], [1.5, 9.4], [6.3, 11.3], [6.6, 13.6]].map(q => got(...q)) };
+    })()`);
+    const ok = r.north.every(Boolean) && !r.south.some(Boolean);
+    if (!ok) bad++;
+    console.log((ok ? 'ok   ' : 'FAIL ') + 'the brook is crossed only over its bridges', JSON.stringify(r));
+  }
+  console.log(bad ? `${bad} things are wrong` : 'every leg can be tapped');
 }

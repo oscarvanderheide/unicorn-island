@@ -32,12 +32,12 @@ export default async function (t) {
     await until(`!__p.toy('riet').out`, 120, 'ducklings home');
   }
   if (only.includes('boat')) {
-    await t.ev(`__p.placeAt(-17.6, 3.9)`); await t.sleep(wait);
+    await t.ev(`__p.placeAt(-14.4, 3.5)`); await t.sleep(wait);
     await t.shot('tmp-shots/brook-boat0.png');
     await t.ev(`__p.toyDo('bootje', 'tap')`);
     await until(`__p.toy('bootje').sailing`, 60, 'boat put in');
     console.log('boat', JSON.stringify(await t.ev(`__p.toy('bootje')`)));
-    for (const [d, px, pz, n] of [[9, -9.5, 9.6, 1], [17.5, -1.0, 10.6, 2], [27, 6.6, 12.6, 3], [33, 8.4, 15.0, 4]]) {
+    for (const [d, px, pz, n] of [[9, -9.5, 6.2, 1], [17.5, -0.4, 6.4, 2], [27, 6.4, 13.3, 3], [32, 9.9, 13.6, 4]]) {
       if (!(await until(`__p.toy('bootje').d > ${d - 4}`, 150, 'boat at ' + d))) break;
       await t.ev(`__p.placeAt(${px}, ${pz})`);
       await until(`__p.toy('bootje').d > ${d}`, 90, 'boat at ' + d);
