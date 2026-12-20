@@ -37,7 +37,7 @@ export function drawPicture(g) {
   piece(g, '#f6e3a0', q => {
     q.arc(242, 46, 22, 0, Math.PI * 2);
   });
-  piece(g, '#a89ed6', E(252, 40, 19, 19), 0.2);
+  piece(g, '#8f86c4', E(252, 40, 19, 19), 0);
   const star = (x, y, r) =>
     piece(
       g,
