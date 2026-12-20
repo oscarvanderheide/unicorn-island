@@ -161,6 +161,10 @@ const dprFor = (w, h) =>
   ASK.get('dpr')
     ? Math.max(0.5, Math.min(3, +ASK.get('dpr') || 1))
     : Math.min(devicePixelRatio || 1, 2, budget ? Math.sqrt(budget / (w * h)) : 9);
+const SLEEP = ASK.get('sleep') !== '0'; // ?sleep=0 for comparing with every set running
+// Santa delivers to the village, the boat travels between islands and the rainbow rises from afar.
+// Keep their game logic running even when their scenery is asleep.
+const backgroundSteps = new Set(['sneeuw', 'dorp', 'strand', 'regenboog']);
 const SHADOWS = ASK.get('shadows') !== '0',
   DOF = ASK.get('dof') !== '0',
   POST = ASK.get('post') !== '0',
@@ -1023,6 +1027,7 @@ function buildSet(def) {
     figure: (name, spec) => {
       const f = makeFigure(name, spec);
       f.thing = !!spec.thing || LIFELESS.has(spec);
+      f.homeSet = s;
       s.figs.push(f);
       tapTarget(f.g, () => tapFigure(f), s.taps, s.tapSpots);
       return f;
@@ -7521,8 +7526,26 @@ function frame(now) {
   taste.step(dt);
   wear.step();
   stepSeaLife(dt);
+  // Use the previous picture's padded view (drawStage). Start every set once so it can place its
+  // figures, keep it awake briefly on departure, and wake everything for abrupt camera cuts.
+  for (const q of sets) {
+    if (!SLEEP || q === set || q.root.matrixWorldAutoUpdate || camCut || mapCam || q.sleepAfter == null)
+      q.sleepAfter = time + 2;
+    q.sleeping = time > q.sleepAfter;
+  }
   // figures: smooth positions, poses that step like stop motion
   for (const f of figures) {
+    // Figures live outside the scenery group. A passenger or wandering animal may have
+    // left its home island, and temporary effects need to finish even after leaving.
+    const home = f.homeSet;
+    const asleep = home?.sleeping && !f.perched && !f.dustT && !f.hopV && !f.dive && !f.flossT &&
+      f.x >= home.box3.min.x && f.x <= home.box3.max.x && f.z >= home.box3.min.z && f.z <= home.box3.max.z &&
+      home.box3.containsPoint(f.g.position); // update once if it just returned from elsewhere
+    f.g.matrixWorldAutoUpdate = !asleep;
+    if (asleep) {
+      f.drawnAt = null;
+      continue;
+    }
     let ground = f.floatY ?? heightAt(f.x, f.z, f) ?? f.y;
     if (f.floatY === undefined && !f.swimming && f.g.visible) {
       const k = f.foot;
@@ -7625,6 +7648,7 @@ function frame(now) {
   // trees wobble when tapped, in steps
   // the paper trees turn to the camera, as the figures do
   for (const q of sets) {
+    if (q.sleeping) continue;
     if (q.farTrees && q.farTrees.visible && q.farCards && q.farCards.length) layFarCards(q);
     for (const t of q.trees)
       if (t.card && t.g.visible)
@@ -7641,7 +7665,8 @@ function frame(now) {
       ux = (girl.x - cx) / D,
       uz = (girl.z - cz) / D,
       reach = 2.6 / Math.max(0.15, camH / camDist);
-    for (const q of sets)
+    for (const q of sets) {
+      if (q.sleeping) continue;
       for (const t of q.trees) {
         const tx = t.x + q.ox - cx,
           tz = t.z + q.oz - cz,
@@ -7660,6 +7685,7 @@ function frame(now) {
           t.sway.rotation.z += t.fold * 1.5 * (t.lay || 1) * (uz < 0 ? 1 : -1);
         }
       }
+    }
   }
   // confetti (its paper is shared with everything else: never thrown away)
   for (let i = bits.length - 1; i >= 0; i--) {
@@ -7760,7 +7786,9 @@ function frame(now) {
     if (here && here.set !== set && !pinned) standOn(here.set);
   } // which set she stands on
   mama.keep = false;
-  for (const q of sets) if (q.step) q.step({ dt, tick, stepped, eve, time }); // each set's own doors, lamps and animals
+  // A ride or story sequence can control several sets at once.
+  for (const q of sets)
+    if (q.step && (!q.sleeping || playing || backgroundSteps.has(q.name))) q.step({ dt, tick, stepped, eve, time });
   // whoever a set's step moved after the figures were drawn (a driver in a car the set moves) is drawn where it is now,
   // with its car, not where it was a frame ago: that frame's lag jittered them as the frames came faster and slower.
   // (Not a jump, and not one whose drawing someone else has put somewhere since)
@@ -8512,6 +8540,7 @@ window.__p = {
     return {
       set: set.name,
       sets: sets.map(q => q.name),
+      sleeping: sets.filter(q => q.sleeping).map(q => q.name),
       awake: sets.filter(q => q.root.matrixWorldAutoUpdate).map(q => q.name),
       pieces: (n => (scene.traverse(() => n++), n))(0),
       load: world.ms,
