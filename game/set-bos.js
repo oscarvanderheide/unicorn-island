@@ -801,17 +801,15 @@ export default {
         }
       }
     deepWood.build();
-    // Only the tapped trees wear a face. Share the artwork and move it with the swaying card.
+    // Only the tapped trees open their eyes: two dark ovals, the same as the sleepy pines' when they wake, and no mouth
+    // (Oscar, 2026-12-20: smiling trees "looks creepy/cringe. maybe just the eyes like the trees that get woken up").
+    // Share the artwork and move it with the swaying card.
     const smile = standCard(
       {
         w: 120,
         h: 72,
         draw(g) {
-          for (const x of [30, 90]) {
-            piece(g, '#493528', E(x, 26, 6, 9), 0.2);
-            piece(g, '#efaa92', E(x, 44, 10, 5), 0.2);
-          }
-          for (const k of [-1, 1]) piece(g, '#493528', C(60, 48, 60 + 12 * k, 40, 3), 0.2);
+          for (const x of [38, 82]) piece(g, '#433627', E(x, 28, 6, 9), 0.2);
         }
       },
       0.32

@@ -126,7 +126,7 @@ function bentPine(g, bend) {
 // 4 awake: the wood's own pine, upright, with open eyes
 const SLEEP_BEND = [1, 1.08, 0.58, 0.24, 0];
 const SLEEPING_PINE = {
-  w: 760, h: 400, frames: 6, still: true, size: 2.85, thing: true,
+  w: 760, h: 400, frames: 5, still: true, size: 2.85, thing: true,
   draw(g, frame) {
     g.save();
     g.translate(380 - PINE_BASE[0], 389 - PINE_BASE[1]);
@@ -138,7 +138,6 @@ const SLEEPING_PINE = {
         for (const k of [-1, 1]) ink(g, '#433627', C(...at([x, 299]), ...at([x + k * 9, 295]), 2.6));
       } else ink(g, '#433627', E(...at([x, 296]), 4, 6));
     }
-    if (frame === 5) for (const k of [-1,1]) ink(g,'#433627',C(110,313,110+k*8,308,2.4));
     if (frame === 1) ink(g, '#5a4434', E(...at([110, 312]), 3.5, 4));
     g.restore();
   }
@@ -175,7 +174,7 @@ export function forestWake(S, o) {
     const t = { f, x, z, i, state: 'asleep', wob: 0, pose: 0, solid: S.solid({ x, z, r: 0.28 }) };
     f.onTap = () => tapTree(t);
     f.act = () => {
-      f.setFrame(t.pose === 4 && t.wob > 0 ? 5 : t.pose);
+      f.setFrame(t.pose);
       f.tilt = Math.sin(t.wob * 14) * 0.035 * t.wob;
     };
     return t;
