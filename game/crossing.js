@@ -126,30 +126,30 @@ const icons = {
     ink(g, '#F2C83F', E(x + 1, -2, 3, 3));
   },
   hut: (g, x) => {
-    piece(g, '#7A9A5C', E(x, -6, 18, 12));
-    line(g, '#8D6A48', 4, [
-      [x, 2],
-      [x, 18]
-    ]);
-    piece(
+    piece(g, '#608449', U(E(x - 10, -5, 9, 10), E(x + 10, -5, 9, 10), E(x, -10, 12, 8)));
+    ink(g, '#795035', C(x, 2, x, 16, 3));
+    ink(
       g,
-      '#C79A66',
+      '#f4cc87',
       P([
-        [x - 9, 4],
-        [x + 9, 4],
-        [x + 9, 12],
-        [x - 9, 12]
+        [x - 10, -4],
+        [x + 10, -4],
+        [x + 10, 7],
+        [x - 10, 7]
       ])
     );
     ink(
       g,
-      '#E98F8F',
+      '#ae4940',
       P([
-        [x - 11, 5],
-        [x, -3],
-        [x + 11, 5]
+        [x - 14, -3],
+        [x, -14],
+        [x + 14, -3]
       ])
     );
+    ink(g, '#634131', U(C(x - 13, 7, x + 13, 7, 1.8), E(x, -0.5, 2.7, 2.7)));
+    for (const dx of [-11, -5]) ink(g, WOOD2, C(x + dx, 8, x + dx, 17, 1));
+    for (const y of [11, 15]) ink(g, WOOD2, C(x - 11, y, x - 5, y, 1));
   },
   dorp: (g, x) => {
     piece(
@@ -404,15 +404,48 @@ function bush(S, x, z, seed, onTap) {
   turn.add(standCard(bushDrawing(seed % 4), seed % 2 ? 0.94 : 1.03));
   S.solid({ x, z, r: 0.55 });
   S.tap(g, onTap, 'struik' + seed);
+  const dropGeo = new THREE.CircleGeometry(0.04, 7);
+  const berry = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), paper('#df364c'));
+  berry.userData.live = true;
+  berry.visible = false;
+  S.root.add(berry);
+  let age = 0,
+    squash = 0;
+  const squish = () => {
+    if (!berry.visible || age < 0.46 || squash) return;
+    squash = 0.001;
+    S.sfx.pop();
+    S.confetti(wx, 0.14, wz + 0.87, ['#df364c', '#f78886'], 9, dropGeo, 0.72);
+  };
+  S.tap(berry, squish, 'bes' + seed);
   let wob = 0;
   return {
     g,
     x: wx,
     z: wz,
+    drop() {
+      if (berry.visible) return;
+      berry.visible = true;
+      berry.scale.setScalar(1);
+      age = squash = 0;
+    },
     shake(k = 1) {
       wob = Math.max(wob, k);
     },
     step(dt) {
+      if (berry.visible) {
+        age += dt;
+        const u = Math.min(1, age / 0.46);
+        berry.position.set(x, 0.16 + (1 - u) * 0.43 + Math.sin(u * Math.PI) * 0.29, z + 0.12 + u * 0.75);
+        if (S.girl.walking && Math.hypot(S.girl.x - wx, S.girl.z - wz - 0.87) < 0.36) squish();
+        if (squash) {
+          squash += dt;
+          const size = 1.65 * Math.min(1, Math.max(0, 2 - squash));
+          berry.scale.set(size, 0.12, size);
+          berry.position.y = 0.043;
+        }
+        if (age > 14 || squash >= 2) berry.visible = false;
+      }
       if (wob > 0) {
         wob = Math.max(0, wob - dt * 2.2);
         g.rotation.z = Math.sin(wob * 26) * 0.07 * wob;
@@ -440,48 +473,24 @@ export function crossing(S, c, spots, ways) {
     signWob = 1;
     sfx.click();
   };
-  // every board points the way its path goes as the camera sees it (Oscar, 2026-12-19: "make sure the signs on the signpost
-  // are oriented correctly when taking camera position into account"): left or right on the picture, tipped up for a
-  // path that runs away from the camera and down for one that comes towards it. Drawn again only when a board turns.
-  // The boards keep their places on the post, the way going furthest north on top (Oscar, 2026-12-20: "when approaching
-  // the signpost sometimes the order of the signs changes which is weird": they were sorted by the camera, furthest
-  // away on top, and swapped as the camera came round). A board turns or tips only once the camera is clearly past the
-  // point where it would (so it does not flick to and fro on the way in)
-  let shown = '',
-    boards = SIGN0;
-  const ORDER = ways ? Object.keys(ways).sort((a, b) => ways[a][1] - ways[b][1]) : [];
-  const aim = () => {
-    if (!ways) return;
-    const [qx, qz] = S.camAt(),
-      l = Math.hypot(sign.x - qx, sign.z - qz) || 1,
-      f = [(sign.x - qx) / l, (sign.z - qz) / l],
-      r = [-f[1], f[0]];
-    const next = ORDER.map(icon => {
-      const [dx, dz] = ways[icon],
-        l = Math.hypot(dx, dz) || 1,
-        sx = (dx * r[0] + dz * r[1]) / l,
-        sy = (dx * f[0] + dz * f[1]) / l,
-        was = boards.find(b => b[0] === icon),
-        // (a path nearly straight away or towards: the board keeps its side, so it does not flick about)
-        dir = Math.abs(sx) < 0.25 && was ? was[1] : sx >= 0 ? 1 : -1,
-        raw = Math.max(-0.5, Math.min(0.5, Math.atan2(sy, Math.abs(sx)) * 0.55)),
-        wasUp = was ? -was[2] * was[1] : null,
-        // (its tip changes a step only when the camera has gone well past the middle between two steps)
-        up = wasUp !== null && dir === was[1] && Math.abs(raw - wasUp) < 0.2 ? wasUp : Math.round(raw / 0.25) * 0.25;
-      return [icon, dir, -dir * up];
+  // The crossing has a fixed view. Project the exits once in that view.
+  const yaw = -0.08;
+  const boards = Object.keys(ways)
+    .sort((a, b) => ways[a][1] - ways[b][1])
+    .map(icon => {
+      const [x, z] = ways[icon],
+        side = x * Math.cos(yaw) - z * Math.sin(yaw),
+        forward = -x * Math.sin(yaw) - z * Math.cos(yaw),
+        dir = side >= 0 ? 1 : -1;
+      return [icon, dir, -dir * Math.max(-0.45, Math.min(0.45, Math.atan2(forward, Math.abs(side)) * 0.5))];
     });
-    const key = next.map(b => b.join()).join('|');
-    if (key === shown) return;
-    shown = key;
-    boards = next.map(b => b.slice(0, 3));
-    const now = boards;
-    sign.views.side = g => drawWegwijzer(g, 0, now);
-    sign.redress();
-  };
+  const shown = boards.map(b => b.join()).join('|');
+  sign.views.side = g => drawWegwijzer(g, 0, boards);
+  sign.redress();
   sign.act = () => {
     sign.tilt = Math.sin(signWob * 18) * 0.05 * signWob;
-    aim();
   };
+
   const me = { mode: null, t: 0, at: -1, last: -1, peek: 0, peekT: 0, idle: 0, found: 0, rounds: 0, bird: 0 };
   const tree = beech(S, c[0], c[1], () => start());
   const bushes = spots.map(([x, z], i) => bush(S, x, z, 700 + i, () => look(i)));
@@ -549,6 +558,7 @@ export function crossing(S, c, spots, ways) {
   function look(i) {
     const b = bushes[i];
     if (me.mode !== 'seek') {
+      b.drop();
       b.shake();
       sfx.rustle();
       return;

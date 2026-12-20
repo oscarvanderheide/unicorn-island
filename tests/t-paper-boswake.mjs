@@ -90,7 +90,7 @@ export default async function (t) {
   }
   assert.deepEqual((await st()).melody, []);
   if (only === 'old') {
-    // a game saved with three toadstools played and no fourth needed then: the fourth is still to play, then the waking
+    // An old save keeps its first three strings. Two more complete the harp.
     await t.ev(`__p.toyDo('boswakker', 'setMelody', [1, 2, 2, 3, 9])`);
     await t.ev('location.reload()');
     await t.sleep(1500);
@@ -99,7 +99,10 @@ export default async function (t) {
     await t.sleep(1500);
     const c = (await st()).caps[3];
     await tapAt(c[0], 0.42, c[1]);
-    assert(await wait("__p.toy('boswakker').film === 'finale'", 6), 'the fourth brings the waking');
+    await t.sleep(850);
+    const pink = (await st()).caps[4];
+    await tapAt(pink[0], 0.42, pink[1]);
+    assert(await wait("__p.toy('boswakker').film === 'finale'", 6), 'the fifth brings the waking');
     return;
   }
   if (only === 'save') {
@@ -112,14 +115,14 @@ export default async function (t) {
     assert.deepEqual((await st()).melody, [1]);
     return;
   }
-  for (const i of [1, 1, 4, 2, 3]) {
+  for (const i of [1, 1, 4, 2, 3, 5]) {
     const [x,z] = s.caps[i-1];
     await tapAt(x, 0.42, z);
     await t.sleep(850);
     assert.equal((await st()).melody.at(-1), i);
-    if (i !== 3) assert.equal(await t.ev("document.body.classList.contains('cinema')"), false, 'no film before the fourth');
+    if (i !== 5) assert.equal(await t.ev("document.body.classList.contains('cinema')"), false, 'no film before the fifth');
   }
-  assert.deepEqual((await st()).melody, [1,4,2,3]);
+  assert.deepEqual((await st()).melody, [1,4,2,3,5]);
   assert(await wait("__p.toy('boswakker').film === 'finale'", 4));
   // the finale, as it goes: he plays, the music flies to the pines, they stand up, the bluebells open
   for (const [k, secs] of [[0, 2000], [1, 3200], [2, 3000], [3, 3000], [4, 3000]]) {

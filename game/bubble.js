@@ -12,6 +12,8 @@ const CLOUD = '#FCF9F2',
   CLOUD2 = '#DCE6F2';
 /** a pumpkin, as on the bridge: fat lobes, a curly green stalk, a leaf */
 function drawPompoen(g) {
+  g.translate(21, 17.85);
+  g.scale(0.79, 0.79);
   const o = '#EF8F3A',
     o2 = '#D9732A',
     o3 = '#F6A552';

@@ -1,13 +1,13 @@
-// Play all four toadstools of the ring. The harp remembers them and sings them back to the pines.
+// Play all five toadstools of the ring. The harp remembers them and sings them back to the pines.
 import { piece, ink, E, P, S as shape, C } from './cut.js';
 import { rng } from './kit.js';
 import { bubbleOver } from './bubble.js';
 import { pineTree } from './flowercards.js';
-import { HARP_LOST } from './people2.js';
+import { HARP_LOST, drawGoldenHarp } from './people2.js';
 
 /** the strings he lost, one for each toadstool she plays */
-const N = HARP_LOST.length;
-/** a lost harp string: a little curl of paper string, frame = which of the four (its colour) */
+const N = HARP_LOST.length, capIds = HARP_LOST.map((_, i) => i + 1);
+/** a lost harp string: a little curl of paper string, frame = which string (its colour) */
 const SNAAR = {
   w: 130,
   h: 110,
@@ -232,32 +232,21 @@ export function forestWake(S, o) {
 
 
   const dream = bubbleOver(S, 'harpdroom', {
-    w: 220, h: 170,
+    w: 166, h: 330,
     draw(g) {
-      piece(g, '#CF9C35', C(16, 145, 36, 22, 7, 5));
-      piece(g, '#E6B748', C(36, 22, 104, 46, 6, 5));
-      piece(g, '#E6B748', C(104, 46, 98, 145, 5, 5));
-      HARP_LOST.forEach(([, col], i) => {
-        // (four strings between the posts: the fourth used to land on the right post)
-        const x = 43 + i * 16.5;
-        piece(g, col, C(x, 28 + i * 7, x, 144, 3));
-      });
-      piece(g, '#CF9C35', C(12, 145, 102, 145, 6));
       g.save();
-      g.translate(123, 6);
-      g.scale(0.41, 0.41);
-      pine.draw(g);
+      g.translate(284, 0);
+      g.scale(-1, 1);
+      drawGoldenHarp(g);
       g.restore();
     }
   }, 0, 1.3);
-  const notes = ['E4', 'G4', 'A4', 'B4', 'D5'];
+  const notes = ['E4', 'G4', 'A4', 'B4', 'D5', 'E5'];
   // Old saves counted delivered strings by hiding place. Keep that progress.
-  // (and a save from when three toadstools were enough keeps what it played: the fourth is still to be played. Only
-  // toadstools 1 to 4, each once, so it can always be finished)
   const melody = () => {
     const m = (gear.forestMelody ??= (gear.forestStrings || []).map((_, i) => i + 1));
-    if (m.some((i, k) => !(i >= 1 && i <= 4) || m.indexOf(i) !== k) || m.length > N)
-      gear.forestMelody = [...new Set(m.filter(i => i >= 1 && i <= 4))].slice(0, N);
+    if (m.some((i, k) => !capIds.includes(i) || m.indexOf(i) !== k) || m.length > N)
+      gear.forestMelody = [...new Set(m.filter(i => capIds.includes(i)))].slice(0, N);
     return gear.forestMelody;
   };
   const flights = HARP_LOST.map((_, i) => {
@@ -345,7 +334,7 @@ export function forestWake(S, o) {
       [4.9, () => tapTree(trees[0])],
       [5.6, () => tapTree(trees[1])],
       [6.4, ring],
-      ...[1, 2, 3, 4].map(i => [6.9 + i * 0.36, () => wood.hop(i, true)]),
+      ...capIds.map(i => [6.9 + i * 0.36, () => wood.hop(i, true)]),
       [9, () => { gear.forestHeard = true; S.save(); }]
     ]);
   }
@@ -382,7 +371,7 @@ export function forestWake(S, o) {
     const beats = [
       [0.55, () => sfx.tune(tune, 'harp', 0.48, 1)],
       ...melody().map((i, k) => [0.55 + k * 0.48, () => wood.hop(i)]),
-      [2.2, () => {
+      [2.96, () => {
         sfx.tune(tune + ' E5:.5 D5:.5 B4 A4 G4:2', 'harp', 0.42, 1);
         focus((hf.x + gateX) / 2, (hf.z + gateZ) / 2, 11, 0.48, 0.8);
       }]
@@ -403,17 +392,7 @@ export function forestWake(S, o) {
         }],
         [start + 1.55, () => { t.pose = 4; t.state = 'awake'; }]);
     });
-    blues.forEach((b, i) => beats.push([8 + i * 0.46, () => {
-      focus(b.x, b.z + 0.5, 8, 1.05, 0.3);
-      b.setFrame(1);
-      b.onTap();
-    }]));
-    beats.push([11, () => {
-      const [x, z] = W(o.beech);
-      focus(x, z, 9, 0.78, 0.8);
-      sfx.tune('C4 G4 C5:2', 'harp', 0.4, 1);
-      S.confetti(x, 3, z, ['#fff6d8', '#e6b748'], 16, S.starGeo, 2);
-    }], [13, () => {
+    beats.push([7.75, () => {
       gear.forestAwake = true;
       show(false);
       S.save();
@@ -476,7 +455,7 @@ export function forestWake(S, o) {
       return;
     }
     if (melody().length < N && (hint -= dt) <= 0) {
-      const remaining = [1, 2, 3, 4].filter(i => !melody().includes(i));
+      const remaining = capIds.filter(i => !melody().includes(i));
       const i = remaining[suggest++ % remaining.length];
       const [x, z] = W(wood.capAt(i));
       wood.hop(i);
@@ -512,7 +491,7 @@ export function forestWake(S, o) {
     },
     state: () => ({
       asleep, tied, passRings, waking, film: film?.name, heard: !!gear.forestHeard, melody: [...melody()], inGlade: herIn(),
-      caps: [1, 2, 3, 4].map(i => W(wood.capAt(i))),
+      caps: capIds.map(i => W(wood.capAt(i))),
       trees: trees.map(t => [t.f.x, t.f.z, t.state, t.pose]),
       wall: wall.some(q => q.r),
       harpist: [hf.x, hf.z]

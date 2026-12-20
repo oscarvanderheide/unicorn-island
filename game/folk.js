@@ -1111,7 +1111,7 @@ export function witch(S, x, z, house = null) {
   // pot not in the pot itself"). Her card stands through the pot's middle, a little in front of it
   const POT = 0.75,
     POT_TOP = 0.84 * POT, // (its size, and the height of its rim and brew)
-    POT_Z = 0.14; // (how far the pot's card stands in front of the pot's middle, towards the camera)
+    POT_Z = 0.26; // (how far the pot's card stands in front of the pot's middle, towards the camera)
   const { girl, sfx } = S,
     f = make(S, 'heks', STORY.heks, x, z, 0),
     [px, pz] = [x + 0.45, z - 0.04],
@@ -1170,13 +1170,13 @@ export function witch(S, x, z, house = null) {
   // her show of what the potion does: her hat on the ground, the bottle tipped over it, and her thought of the pumpkin
   const hatF = S.figure('heks-hoed', STORY.hoed),
     showBottle = S.figure('heks-fles', STORY.drankje),
-    think = bubbleOver(S, 'gedachte-pompoen', THOUGHTS.pompoen, 0, 1.5);
+    think = bubbleOver(S, 'gedachte-pompoen', THOUGHTS.pompoen, 0, 1.2);
   // the camera comes close while she shows it, so the hat, the drops and her thought are seen
   const showToy = {
     cinema: true,
     look: [0, 0],
     rate: 1.2,
-    shot: { span: 5.2, tall: 4, rise: 0.2, riseTall: 0.3, ly: 0.75, fx: 1, fz: 1, lag: 1, dof: 0.7, range: 2.2 },
+    shot: { yaw: 0.32, span: 5.2, tall: 4, rise: 0.2, riseTall: 0.3, ly: 0.75, fx: 1, fz: 1, lag: 1, dof: 0.7, range: 2.2 },
     step() {}
   };
   for (const q of [hatF, showBottle]) {
@@ -1217,6 +1217,7 @@ export function witch(S, x, z, house = null) {
     look: [0, 0],
     rate: 1,
     shot: {
+      yaw: 0.32,
       span: 6.6,
       tall: 4.6,
       rise: 0.2,
@@ -1422,7 +1423,7 @@ export function witch(S, x, z, house = null) {
     cinema: true,
     look: [0, 0],
     rate: 0.8,
-    shot: { span: 5.8, tall: 4.4, rise: 0.2, riseTall: 0.3, ly: 0.95, fx: 1, fz: 1, lag: 1, dof: 0.7, range: 2.6 },
+    shot: { yaw: 0.34, span: 5.8, tall: 4.4, rise: 0.2, riseTall: 0.3, ly: 0.95, fx: 1, fz: 1, lag: 1, dof: 0.7, range: 2.6 },
     step() {}
   };
   const flyers = Object.fromEntries(
@@ -1927,21 +1928,22 @@ export function witch(S, x, z, house = null) {
           f.hopV = 1.4;
           f.face = 1;
         }
-        // the camera steps back: the two girls each think of the giant pumpkin on the bridge
+        // If they went straight into the forest, the witch introduces the pumpkin herself.
         if (t >= 10.2 + LAND && t - dt < 10.2 + LAND) {
           meetToy.look = [(f.x + SIS[0]) / 2, wpz + 0.6];
-          meetToy.shot.span = 10;
-          meetToy.shot.ly = 0.9;
+          meetToy.shot.span = 10.8;
+          meetToy.shot.ly = 1.07;
           f.face = 1;
         }
         if (t >= 10.8 + LAND && t - dt < 10.8 + LAND) {
-          girlPumpkin.show(6.0, girl, null, -1);
+          if (S.gear.sawPumpkin) girlPumpkin.show(6.0, girl, null, -1);
+          else think.show(5.8, f, 1.64, -1);
           girl.hopV = 1.2;
         }
         if (t >= 12.0 + LAND && t - dt < 12.0 + LAND) {
           const z = S.zus();
           if (sisterMine(S, MEET_SIS)) {
-            sisPumpkin.show(4.8, z, null, 1);
+            if (S.gear.sawPumpkin) sisPumpkin.show(4.8, z, null, 1);
             z.hopV = 1.2;
           }
         }
@@ -2068,10 +2070,10 @@ export function witch(S, x, z, house = null) {
           tip = 0;
           mode = 'think';
           t = 0;
-          think.show(4.2, f, 2.1, -1);
+          think.show(4.2, f, 1.58, -1);
           showToy.look = [f.x - 0.3, f.z + 0.2];
-          showToy.shot.ly = 1.3;
-          showToy.shot.span = 6;
+          showToy.shot.ly = 1.18;
+          showToy.shot.span = 9.5;
           f.face = Math.sign(girl.x - f.x) || 1;
         }
       }

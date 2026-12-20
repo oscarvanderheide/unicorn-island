@@ -225,7 +225,7 @@ export function gift(S, name, spec) {
   const { girl, sfx } = S,
     f = S.figure(name, spec);
   f.g.visible = false;
-  return (from, done) => {
+  return (from, done, landing = null) => {
     let t = 0,
       rang = false;
     f.g.visible = true;
@@ -248,6 +248,12 @@ export function gift(S, name, spec) {
           rang = true;
           sfx.chime();
           S.confetti(top.x, top.y + 0.5, top.z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 22, S.starGeo, 2.8);
+        }
+        if (landing && t > 2.05) {
+          const u = Math.min(1, (t - 2.05) / 0.65);
+          f.x += (landing[0] - f.x) * u;
+          f.z += (landing[1] - f.z) * u;
+          f.floatY = f.y = f.y * (1 - u*u);
         }
         if (t > 2.7) {
           f.g.visible = false;

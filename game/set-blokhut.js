@@ -199,7 +199,7 @@ export default {
       ledge.position.set(0, 0.62, 0.05);
       easel.add(ledge);
     }
-    const sheetTex = new THREE.CanvasTexture(pagePicture(0, 300));
+    const sheetTex = new THREE.CanvasTexture(pagePicture(0, 960));
     sheetTex.colorSpace = THREE.SRGBColorSpace;
     const sheet = new THREE.Mesh(
       new THREE.PlaneGeometry(0.9, 0.6),

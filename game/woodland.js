@@ -291,7 +291,7 @@ export function woodland(
   });
 
   // Five singing mushrooms.
-  const pitches = [330, 392, 440, 494, 587],
+  const pitches = [330, 392, 440, 494, 587, 659],
     caps = [null]; // red is drawn with the harpist
   let beat = 0;
   const sing = (i, reply) => {
@@ -302,11 +302,11 @@ export function woodland(
     beat++;
   };
   const chorus = echo(i => sing(i, true));
-  for (const [i, col] of [red, gold, '#83b767', blue, '#a37ac5'].entries()) {
+  for (const [i, col] of [red, gold, '#83b767', blue, '#a37ac5', '#ed80ab'].entries()) {
     if (!i) continue;
-    const a = i * Math.PI * 2 / 5,
-      x = rx + 1.62 * Math.sin(a),
-      z = rz - 1.25 * Math.cos(a);
+    const a = (i * Math.PI) / 3,
+      x = rx + 1.52 * Math.sin(a),
+      z = rz - 1.35 * Math.cos(a);
     const y = ground(x, z) + 0.02,
       m = add(cap(col), 0.69, x, y, z);
     const c = { m, col, age: 10 };

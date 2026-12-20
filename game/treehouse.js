@@ -297,13 +297,19 @@ export function treehouse(S, x, z) {
       t += dt;
       if (mode === 'grab') {
         // to the corner, and up on her toes to the bar
-        const k = Math.min(1, t / 0.45),
+        const u = Math.min(1, t / 0.55),
+          k = u * u * (3 - 2 * u),
           h = at(0.012);
-        girl.x = top[0] + (h.x - top[0]) * k;
-        girl.z = top[1] + (h.z + 0.05 - top[1]) * k;
-        girl.lift = DECK + 0.04 + Math.sin(k * Math.PI) * 0.25;
         girl.poseName = 'up';
-        girl.view = 'front';
+        girl.view = 'side';
+        girl.face = Math.sign(B.x - A.x) || 1;
+        const hand = S.hand();
+        const dx = hand.x - girl.x,
+          dy = hand.y - girl.lift;
+        girl.x = top[0] + (h.x - dx - top[0]) * k;
+        girl.z = top[1] + (h.z + 0.05 - top[1]) * k;
+        girl.lift = (DECK + 0.04) * (1 - k) + (h.y - 0.64 - dy) * k + 0.15 * Math.sin(k * Math.PI);
+        toy.look = [girl.x, girl.z];
         if (k >= 1) {
           mode = 'zip';
           t = 0;

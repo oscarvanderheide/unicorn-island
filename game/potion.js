@@ -311,7 +311,7 @@ export function mushroom(S, pigs) {
   const { girl, sfx } = S,
     f = S.figure('paddenstoel', BITS.paddenstoel),
     lead = pigs.f,
-    film = giftFilm(S, 'paddenstoel');
+    film = giftFilm(S, 'paddenstoel', { shot: { yaw: -0.36, min: 5.4, rise: 0.25, ly: 0.8 } });
   f.g.visible = false;
   f.thing = true;
   f.g.scale.setScalar(1.7);

@@ -378,6 +378,7 @@ export default {
     const steps = new THREE.Group();
     steps.userData.live = true;
     root.add(steps);
+    const chimes = [];
     const lane = (pts, gap = 1.15, seed = 0) => {
       const out = [];
       for (let i = 0; i < pts.length - 1; i++) {
@@ -398,6 +399,18 @@ export default {
             whiteEdge
           );
           steps.add(d);
+          if (out.length % 2 === 0) {
+            const [wx, wz] = S.at([x, z]);
+            const note = (seed / 20 + out.length / 2) % 6;
+            const icing = new THREE.Mesh(
+              new THREE.CircleGeometry(0.105, 12),
+              paper(['#ee829e', '#f9b85b', '#a1ce79', '#83d2d7', '#aa96db', '#eb8fc1'][note])
+            );
+            icing.rotation.x = -Math.PI / 2;
+            icing.position.set(x, levelAt(x, z) + 0.034, z);
+            steps.add(icing);
+            chimes.push({ wx, wz, y: levelAt(x, z), note, near: false });
+          }
         }
       }
       return out;
@@ -1246,6 +1259,17 @@ export default {
         mamaFilm.step(e);
         gumMachine.step(e);
         stepCandy(e);
+        if (S.where() === 'regenboog' && !S.playing()) {
+          for (const c of chimes) {
+            const d = Math.hypot(girl.x - c.wx, girl.z - c.wz);
+            if (d > 0.96) c.near = false;
+            if (d < 0.64 && !c.near && girl.walking && Math.abs(girl.y - c.y) < 0.35) {
+              c.near = true;
+              sfx.tune(['C5', 'D5', 'E5', 'G5', 'A5', 'G5'][c.note], 'musicbox', 0.32, 0.25);
+              S.confetti(c.wx, c.y + 0.08, c.wz, ['#ffafbb', '#fff0ad'], 4, S.starGeo, 0.55);
+            }
+          }
+        }
         drumKit.step(e);
         thief.step(e);
         pots.step(e);

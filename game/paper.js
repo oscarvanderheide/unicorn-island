@@ -3968,6 +3968,7 @@ function goHome() {
     gear.bits = [];
     gear.potion = false;
     gear.metWitch = false;
+    delete gear.sawPumpkin;
     delete gear.parrotOar;
     delete gear.rainbowWake;
     delete gear.cubsHome;

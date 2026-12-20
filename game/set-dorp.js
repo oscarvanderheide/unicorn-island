@@ -265,6 +265,13 @@ export default {
     S.floor(H_GRASS, GRASS_W);
     S.floor(H_GRASS, GRASS_S);
     S.floorBox(DECK, NORTH.x0, NORTH.z0, NORTH.x1, NORTH.z1);
+    // A tap on the narrow planks carries on to the far landing. A new tap can redirect her.
+    S.groundTap((x, z) => {
+      if (x < NORTH.x0 - 0.18 || x > NORTH.x1 + 0.18 || z < NORTH.z0 - 0.4 || z > NORTH.z1) return false;
+      const south = z > S.girl.z;
+      S.walkThen(6 * K, south ? NORTH.z1 + 1.35 : NORTH.z0 - 1.6, () => {});
+      return true;
+    });
     S.floorBox(DECK, EAST.x0, EAST.z0, EAST.x1, EAST.z1);
     for (const s of [SAND, SAND_S, SAND_W, SAND_G]) S.floor(H_SAND, s, 0.22);
     const riseAt = (x, z) => {

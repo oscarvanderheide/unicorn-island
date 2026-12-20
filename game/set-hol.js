@@ -9,7 +9,7 @@
 //   2. a round stone cut from paper: walk into it and it rolls on the way from her to it, slowing; rolled into the golden
 //      plate's hollow, the stone door sinks away. It always stops a little short of the walls, so she can get behind it
 //   3. water for the bud: it runs from the back wall along a groove cut in three, a round stone with a bit of groove in
-//      each gap. A tap turns one a quarter round; the water runs as far as the bits join up. All joined: the bud drinks
+//      each gap. A wall wheel turns its matching tile; the water runs as far as the bits join up. All joined: the bud drinks
 //      and opens
 //   4. the nest, and in it the egg. A tap: she takes it, holds it up, and from then on it hops along behind her
 import { THREE, paper, slab, card, blob, circlePts, facet, edgeMat, whiteEdge, PAPER, paperBump } from './kit.js';
@@ -395,7 +395,7 @@ export default {
     });
     // the flower that drinks: a tall stem at the front right of the room, clear of the door (Oscar: in front of it was a bad place; here, where a patch of moss was), its big closed head hanging down to the
     // left. Watered, it stands up and opens to the camera (lilac, so it shows against the pink door), and the door opens with it
-    const FL = [5.7, 1.85],
+    const FL = [5.7, 1.42],
       flower = new THREE.Group();
     flower.position.set(FL[0], 0, FL[1]);
     flower.scale.setScalar(0.6);
@@ -546,10 +546,14 @@ export default {
         stand.add(mo);
       }
       // the slab on top, leaning back a little towards the wall, its picture to the camera
-      const sl = new THREE.Mesh(
-        new THREE.BoxGeometry(1.02, 0.7, 0.06),
-        [P('stone2'), P('stone2'), P('stone2'), P('stone2'), new THREE.MeshStandardMaterial({ map: slabTex, roughness: 0.9 }), P('stone2')]
-      );
+      const sl = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.7, 0.06), [
+        P('stone2'),
+        P('stone2'),
+        P('stone2'),
+        P('stone2'),
+        new THREE.MeshStandardMaterial({ map: slabTex, roughness: 0.9 }),
+        P('stone2')
+      ]);
       sl.position.set(0, 0.82 + 0.33, -0.05);
       sl.rotation.x = -0.22;
       sl.castShadow = true;
@@ -674,8 +678,8 @@ export default {
 
     /* ---------------- 3: water for the bud ---------------- */
     // Water trickles out of the back wall and runs along a groove in the floor towards the bud, but the groove is cut in
-    // three: in each gap lies a round stone set in the floor with its own bit of groove on it, bent or straight. A tap on
-    // one: she walks up and turns it a quarter round (a grind, a thud). The water runs as far as the bits join up; where they
+    // three: in each gap lies a round stone set in the floor with its own bit of groove on it, bent inwards. A tap on
+    // the wheel of the same colour: she walks up and turns it a quarter round (a grind, a thud). The water runs as far as the bits join up; where they
     // do not, it stops at the edge and pools, and that stone jiggles. Turned right, it runs on; turned so its bit leads
     // nowhere, the water fills it and spills out over its edge. All three right and it reaches the bud, which drinks and
     // opens (Oscar: the puzzles were "too stupid", the three stones to lift aside were three taps in any order; this one is
@@ -710,9 +714,9 @@ export default {
       emissiveIntensity: 0.35,
       roughness: 0.35
     });
-    const BASIN = [5.7, 1.85],
-      SPRING = [1.8, -2.5],
-      DR = 0.55,
+    const BASIN = FL,
+      SPRING = [1.8, -2.58],
+      DR = 0.62,
       SIDE = [
         [0, -1],
         [1, 0],
@@ -724,23 +728,24 @@ export default {
     const DISCS = [
       { at: [1.8, -1.1], ends: [0, 1], inn: 0, out: 1, r: 2 },
       { at: [4.0, -1.1], ends: [0, 1], inn: 3, out: 2, r: 3 },
-      { at: [4.0, 0.75], ends: [0, 2], inn: 0, out: 2, r: 1 }
+      { at: [4.0, 1.42], ends: [0, 1], inn: 0, out: 1, r: 3 }
     ];
     // the fixed bits of groove: spring to the first stone, between the stones, the last stone to the basin
     const rim = (d, side) => [DISCS[d].at[0] + SIDE[side][0] * DR, DISCS[d].at[1] + SIDE[side][1] * DR];
     const SEGS = [
       [SPRING, [1.8, -2.0], rim(0, 0)],
-      [rim(0, 1), [2.9, -1.16], rim(1, 3)],
-      [rim(1, 2), [4.04, -0.2], rim(2, 0)],
-      [rim(2, 2), [4.2, 1.72], [4.8, 1.98], [5.3, 1.96], [BASIN[0] - 0.36, BASIN[1] - 0.02]]
+      [rim(0, 1), [2.9, -1.1], rim(1, 3)],
+      [rim(1, 2), [4, -0.2], rim(2, 0)],
+      [rim(2, 1), [5.1, 1.42], BASIN]
     ].map(pts => {
       const c = curve(pts);
-      ribbonOn(c, 0.4, 0.012, P('floor2'));
-      const w = ribbonOn(c, 0.24, 0.024, waterMat);
+      ribbonOn(c, 0.43, 0.05, paper('#726459'));
+      const w = ribbonOn(c, 0.25, 0.062, waterMat);
       w.userData.live = true;
       w.geometry.setDrawRange(0, 0);
       return { c, len: c.getLength(), water: [w], f: 0 };
     });
+    const wheelColors = ['#ea9361', '#93cb87', '#be94db'];
     const discs = DISCS.map((q, i) => {
       const g = new THREE.Group();
       g.position.set(q.at[0], 0, q.at[1]);
@@ -749,39 +754,47 @@ export default {
       const top = slab(circlePts(DR, 440 + i, 30), 0.045, 0.045, P('stone'), P('stone2'));
       delete top.userData.slab;
       g.add(top);
-      const ring = new THREE.Mesh(new THREE.RingGeometry(DR - 0.07, DR, 30), P('stone2'));
+      const ring = new THREE.Mesh(new THREE.RingGeometry(DR - 0.07, DR, 30), paper(wheelColors[i]));
       ring.rotation.x = -Math.PI / 2;
       ring.position.y = 0.047;
       g.add(ring);
-      // its bit of groove: a quarter round from one side to the next, or straight across
+      // End tangents meet the fixed channels head-on. Bend through the tile centre.
       const [a, b] = q.ends.map(e => SIDE[e].map(v => v * DR)),
-        bent = q.ends[1] - q.ends[0] === 1,
-        pts = bent
-          ? [a, [a[0] * 0.3 + b[0] * 0.3 + (a[0] + b[0]) * 0.12, a[1] * 0.3 + b[1] * 0.3 + (a[1] + b[1]) * 0.12], b]
-          : [a, [0, 0], b],
-        c = bent
-          ? new THREE.QuadraticBezierCurve3(
-              new THREE.Vector3(a[0], 0, a[1]),
-              new THREE.Vector3(a[0] + b[0], 0, a[1] + b[1]),
-              new THREE.Vector3(b[0], 0, b[1])
-            )
-          : curve(pts),
-        rc = bent
-          ? new THREE.QuadraticBezierCurve3(
-              new THREE.Vector3(b[0], 0, b[1]),
-              new THREE.Vector3(a[0] + b[0], 0, a[1] + b[1]),
-              new THREE.Vector3(a[0], 0, a[1])
-            )
-          : curve([...pts].reverse());
-      ribbonOn(c, 0.4, 0.05, P('floor2'), g, 24);
+        channel = (u, v) =>
+          new THREE.CubicBezierCurve3(
+            new THREE.Vector3(u[0], 0, u[1]),
+            new THREE.Vector3(u[0] * 0.18, 0, u[1] * 0.18),
+            new THREE.Vector3(v[0] * 0.18, 0, v[1] * 0.18),
+            new THREE.Vector3(v[0], 0, v[1])
+          ),
+        c = channel(a, b),
+        rc = channel(b, a);
+      ribbonOn(c, 0.43, 0.05, paper('#726459'), g, 24);
       // (two waters, one for each way it can come in)
       const water = [c, rc].map(cc => {
-        const w = ribbonOn(cc, 0.24, 0.062, waterMat, g, 24);
+        const w = ribbonOn(cc, 0.25, 0.062, waterMat, g, 24);
         w.geometry.setDrawRange(0, 0);
         return w;
       });
       const d = { g, ...q, i, len: c.getLength(), water, f: 0, from: 0, rot: -q.r * (Math.PI / 2), turning: 0, wob: 0 };
-      S.tap(g, () => turn(d), 'schijf' + i);
+      const wheel = new THREE.Group();
+      wheel.position.set(2.96 + i * 1.33, 0.76, -D / 2 + 0.32);
+      wheel.userData.live = true;
+      root.add(wheel);
+      d.wheel = wheel;
+      const add = (geo, mat, depth) => {
+        const part = new THREE.Mesh(geo, mat);
+        part.position.z = depth;
+        wheel.add(part);
+        return part;
+      };
+      add(new THREE.CircleGeometry(0.58, 32), P('rock3'), 0);
+      add(new THREE.TorusGeometry(0.48, 0.085, 8, 32), paper(wheelColors[i]), 0.09);
+      for (let j = 0; j < 3; j++)
+        add(new THREE.BoxGeometry(0.95, 0.075, 0.07), P('gold'), 0.07).rotation.z = (j * Math.PI) / 3;
+      add(new THREE.SphereGeometry(0.14, 12, 8), P('gold'), 0.11);
+      add(new THREE.SphereGeometry(0.11, 12, 8), P('stone'), 0.19).position.y = 0.48;
+      S.tap(wheel, () => turn(d), 'schijf' + i);
       return d;
     });
     /** which sides of stone d are open now */
@@ -795,7 +808,7 @@ export default {
       if (d.turning > 0 || S.playing()) return;
       turningOne = d;
       S.walkBeside(
-        ...S.at(d.at),
+        ...S.at([d.wheel.position.x, -1.7]),
         () => {
           if (turningOne !== d || d.turning > 0) return;
           girl.poseName = 'hold';
@@ -809,14 +822,22 @@ export default {
     };
     // the spring: a lip of stone in the back wall, a thin fall of water, a little pool at its foot
     {
-      const lip = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.1, 0.22), P('stone'));
-      lip.position.set(SPRING[0], 1.05, -D / 2 + 0.1);
-      lip.castShadow = true;
-      root.add(lip);
-      const fall = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 1.02), waterMat);
-      fall.position.set(SPRING[0], 0.52, -D / 2 + 0.16);
-      root.add(fall);
-      root.add(slab(blob(SPRING[0], SPRING[1], 0.34, 0.2, 977, 18, 0.08), 0.015, 0.015, waterMat, whiteEdge));
+      const [x, z] = SPRING;
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.105, 8, 24), P('stone'));
+      arch.position.set(x, 1.12, -2.89);
+      root.add(arch);
+      const hole = new THREE.Mesh(new THREE.CircleGeometry(0.31, 28), P('rock3'));
+      hole.position.set(x, 1.12, -2.92);
+      root.add(hole);
+      const arc = new THREE.CubicBezierCurve3(
+        new THREE.Vector3(x, 1.08, -2.91),
+        new THREE.Vector3(x, 1.08, z),
+        new THREE.Vector3(x, 0.89, z),
+        new THREE.Vector3(x, 0.05, z)
+      );
+      root.add(new THREE.Mesh(new THREE.TubeGeometry(arc, 20, 0.12, 10), waterMat));
+      root.add(slab(blob(x, z, 0.55, 0.4, 977, 32, 0.03), 0.049, 0.049, P('stone'), P('stone2')));
+      root.add(slab(blob(x, z, 0.45, 0.32, 977, 32, 0.03), 0.065, 0.02, waterMat, whiteEdge));
     }
     // the basin at the bud's foot: fills when the water gets there
     const basin = new THREE.Group();
@@ -824,7 +845,7 @@ export default {
     basin.userData.live = true;
     root.add(basin);
     root.add(slab(blob(BASIN[0], BASIN[1], 0.55, 0.42, 978, 20, 0.06), 0.012, 0.012, P('floor2'), P('floor2')));
-    basin.add(slab(blob(0, 0, 0.48, 0.35, 979, 20, 0.06), 0.026, 0.01, waterMat, whiteEdge));
+    basin.add(slab(blob(0, 0, 0.48, 0.35, 979, 20, 0.06), 0.064, 0.06, waterMat, whiteEdge));
     basin.scale.setScalar(0.01);
     // where it stops, it pools
     const pool = new THREE.Group();
@@ -880,10 +901,15 @@ export default {
         nwz + 0.35,
         () => {
           nestEgg.g.visible = false;
-          present([nwx, 0.5, nwz], () => {
-            S.findEgg(nwx - 0.2, nwz + 0.5);
-            taking = false;
-          });
+          const landing = [nwx - 1.0, nwz + 1.16];
+          present(
+            [nwx, 0.5, nwz],
+            () => {
+              S.findEgg(...landing);
+              taking = false;
+            },
+            landing
+          );
         },
         1.3
       );
@@ -1001,7 +1027,7 @@ export default {
           }
           const moved = Math.hypot(sx - ox, sz - oz);
           rolled += moved;
-          spin -= ((sx - ox) - 0.4 * (sz - oz) * Math.sign(vx || 1)) / R;
+          spin -= (sx - ox - 0.4 * (sz - oz) * Math.sign(vx || 1)) / R;
           if (hd < 0.3) {
             onPlate = true;
             vx = vz = 0;
@@ -1014,10 +1040,14 @@ export default {
           sx += (PX - sx) * Math.min(1, dt * 6);
           sz += (PZ - sz) * Math.min(1, dt * 6);
         }
-        stone.position.set(sx, R + (onPlate ? -0.06 : 0), sz);
+        stone.position.set(
+          sx,
+          R + Math.max(0, Math.min(1, (0.72 - Math.hypot(sx - PX, sz - PZ)) / 0.32)) * (0.08 + plate.position.y),
+          sz
+        );
         ball.rotation.z = spin;
         plate.position.y += ((onPlate ? -0.03 : 0) - plate.position.y) * Math.min(1, dt * 8);
-        // 3: the stones turn; the water runs along the way as far as it is joined up, and drains back where it is not
+        // 3: the wheels turn their matching stones; the water runs along the way as far as it is joined up, and drains back where it is not
         for (const d of discs) {
           if (d.turning > 0) {
             d.turning -= dt;
@@ -1031,6 +1061,7 @@ export default {
           const goal = -d.r * (Math.PI / 2);
           d.rot += (goal - d.rot) * Math.min(1, dt * (d.turning > 0 ? 9 : 14));
           d.g.rotation.y = d.rot;
+          d.wheel.rotation.z = d.rot;
         }
         {
           // how far the water may go (an index in CHAIN), and where it stops
@@ -1067,11 +1098,11 @@ export default {
           pool.scale.setScalar(
             Math.max(0.01, pool.scale.x + ((waiting ? 1 : 0) - pool.scale.x) * Math.min(1, dt * (waiting ? 1.2 : 5)))
           );
-          // (the stone it waits at jiggles a little, and goes on doing so now and then: this one)
+          // (the wheel it waits at pulses a little, and goes on doing so now and then: this one)
           for (const d of discs) {
             d.wob = stop && stop.d === d && waiting && d.turning <= 0 ? d.wob + dt : 0;
             const w = d.wob % 3.2;
-            d.g.position.y = w > 0.4 && w < 1.2 ? Math.abs(Math.sin(w * 12)) * 0.03 : 0;
+            d.wheel.scale.setScalar(1 + (w > 0.4 && w < 1.2 ? Math.sin(((w - 0.4) * Math.PI) / 0.8) * 0.08 : 0));
           }
           const last = CHAIN[CHAIN.length - 1];
           basinF = Math.max(0, Math.min(1, basinF + (last.f >= 1 ? dt * 1.5 : -dt * 2)));
@@ -1083,7 +1114,7 @@ export default {
             const u = ((time * 0.8) / q.len + k * 0.37) % 1,
               p = q.c.getPointAt(u),
               t = q.c.getTangentAt(u);
-            m.position.set(p.x, 0.03, p.z);
+            m.position.set(p.x, 0.068, p.z);
             m.rotation.z = Math.atan2(-t.z, t.x);
           });
         }
@@ -1155,13 +1186,14 @@ export default {
           zone: [cx - 4.1, -D, cx + 4.1, D],
           pad: 0.5,
           ax: cx,
-          az: 0.2,
-          fx: 0.18,
-          fz: 0.5,
+          az: i === 2 ? 0 : 0.2,
+          ...(i === 2 ? { side: 1.8 } : {}),
+          fx: i === 2 ? 0 : 0.18,
+          fz: i === 2 ? 0 : 0.5,
           lag: 1,
-          span: 8.4,
+          span: i === 2 ? 8.5 : 8.4,
           tall: 6.2,
-          rise: 0.42,
+          rise: i === 2 ? 0.55 : 0.42,
           riseTall: 0.55
         })),
         { name: 'hol', span: 8.4, tall: 6.2, rise: 0.42, riseTall: 0.55 }
@@ -1170,7 +1202,7 @@ export default {
         uit: [OUT[0], 0.3, OUT[1]],
         ...Object.fromEntries(GX.map((x, i) => ['poort' + i, [x, 0.8, 0]])),
         steen: [PDX, 0.6, PDZ + 0.26],
-        ...Object.fromEntries(DISCS.map((q, i) => ['schijf' + i, [q.at[0], 0.05, q.at[1]]])),
+        ...Object.fromEntries(DISCS.map((q, i) => ['schijf' + i, discs[i].wheel.position.toArray()])),
         nest: [NX, 0.4, NZ]
       },
       places: {

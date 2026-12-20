@@ -342,9 +342,7 @@ function drawGitarist(g, f) {
 // a small old man hidden in the forest, a bit of a gnome: a pointed moss-green cap, a long white beard, a blue coat, sitting on a red toadstool
 // (the toadstool is his: PEOPLE2.harpist.seat is its top) with a tall golden harp leaning against his shoulder.
 // 0 his hands apart on the strings, 1 together, 2 a flourish: both hands thrown up, eyes shut, head back, 3 a small bow, his cap in his hand.
-// Frames 4 to 19 are the same four with strings lost (the forest asleep, boswake.js): 4-7 four gone, 8-11 three, 12-15 two,
-// 16-19 one. The four that get lost and tied on again are the red, the blue, the golden and the green one (HARP_LOST), one
-// for each toadstool of the ring she plays (Oscar, 2026-12-19: "we need to touch all four mushrooms instead of 3")
+// Each group of four extra frames adds one string to the initially empty harp.
 const HARP = { cx: 110, sy: 238, px: 132 };
 const MOSS = '#7C9A4E',
   MOSS2 = '#66823C';
@@ -385,15 +383,53 @@ export const HARP_LOST = [
   [1, '#D8574F'],
   [3, '#7FA8D2'],
   [5, '#E6B748'],
-  [4, '#83B767']
+  [4, '#83B767'],
+  [2, '#ED80AB']
 ];
+export function drawGoldenHarp(g, tied = HARP_LOST.length) {
+  const { cx, sy: SY } = HARP, PX = cx + HARP.px, G = SY + 84,
+    gold = '#E6B748', gold2 = '#CF9C35';
+  // the harp: the sound box leaning to his shoulder, the strings, the neck, the pillar and its foot
+  const T = [cx + 36, SY - 122],
+    B = [PX - 16, G - 20],
+    neck = [
+      [T[0] - 2, T[1] - 4],
+      [cx + 58, SY - 158],
+      [cx + 84, SY - 166],
+      [cx + 110, SY - 190],
+      [PX, SY - 208]
+    ];
+  piece(g, gold2, C(...T, ...B, 7.5, 12));
+  for (let i = 0; i < 6; i++) {
+    const x = cx + 62 + i * 11.4,
+      lost = HARP_LOST.findIndex(q => q[0] === i);
+    if (lost < 0 || lost >= tied) continue;
+    piece(g, HARP_LOST[lost][1], C(x, yAt(neck, x), x, yAt([T, B], x), 2.2), 0.3);
+  }
+  piece(g, gold, strip(neck, 7));
+  piece(g, gold, C(PX, SY - 206, PX, G - 12, 6.5));
+  piece(g, gold, E(PX + 3, SY - 212, 12.5, 12.5));
+  ink(g, gold2, E(PX + 4, SY - 212, 5.5, 5.5));
+  piece(
+    g,
+    gold2,
+    round(
+      [
+        [PX - 36, G - 15],
+        [PX + 12, G - 15],
+        [PX + 15, G],
+        [PX - 39, G]
+      ],
+      5
+    )
+  );
+}
 function drawHarpist(g, fr) {
   const f = fr % 4,
     tied = fr < 4 ? HARP_LOST.length : Math.floor(fr / 4) - 1;
   const cx = HARP.cx,
     SY = HARP.sy,
     G = SY + 84,
-    PX = cx + HARP.px,
     [sk, sk2] = SKIN.rose,
     coat = '#7FA8D2',
     coat2 = '#6A90BC',
@@ -401,9 +437,7 @@ function drawHarpist(g, fr) {
     tr2 = '#7A5A3E',
     boot = '#5E4630',
     boot2 = '#4B3D3D',
-    red = '#E0625C',
-    gold = '#E6B748',
-    gold2 = '#CF9C35';
+    red = '#E0625C';
   const fl = f === 2,
     bow = f === 3;
   // the toadstool
@@ -451,40 +485,7 @@ function drawHarpist(g, fr) {
   const H2 = fl ? [cx + 66, SY - 138] : bow ? [cx + 84, SY - 66] : f ? [cx + 90, SY - 88] : [cx + 92, SY - 112];
   const H1 = fl ? [cx - 56, SY - 112] : bow ? [cx - 50, SY - 64] : f ? [cx + 84, SY - 72] : [cx + 86, SY - 46];
   if (!fl) arm(g, coat2, sk2, [cx + 22, SY - 50], bow ? [cx + 56, SY - 44] : [cx + 54, SY - 58 - f * 6], H2, 9.5, 9);
-  // the harp: the sound box leaning to his shoulder, the strings, the neck, the pillar and its foot
-  const T = [cx + 36, SY - 122],
-    B = [PX - 16, G - 20],
-    neck = [
-      [T[0] - 2, T[1] - 4],
-      [cx + 58, SY - 158],
-      [cx + 84, SY - 166],
-      [cx + 110, SY - 190],
-      [PX, SY - 208]
-    ];
-  piece(g, gold2, C(...T, ...B, 7.5, 12));
-  for (let i = 0; i < 6; i++) {
-    const x = cx + 62 + i * 11.4,
-      lost = HARP_LOST.findIndex(q => q[0] === i);
-    if (lost < 0 || lost >= tied) continue;
-    piece(g, HARP_LOST[lost][1], C(x, yAt(neck, x), x, yAt([T, B], x), 2.2), 0.3);
-  }
-  piece(g, gold, strip(neck, 7));
-  piece(g, gold, C(PX, SY - 206, PX, G - 12, 6.5));
-  piece(g, gold, E(PX + 3, SY - 212, 12.5, 12.5));
-  ink(g, gold2, E(PX + 4, SY - 212, 5.5, 5.5));
-  piece(
-    g,
-    gold2,
-    round(
-      [
-        [PX - 36, G - 15],
-        [PX + 12, G - 15],
-        [PX + 15, G],
-        [PX - 39, G]
-      ],
-      5
-    )
-  );
+  drawGoldenHarp(g, tied);
   if (fl) arm(g, coat2, sk2, [cx + 22, SY - 50], [cx + 56, SY - 78], H2, 9.5, 9);
   // his coat, a belt, the near leg
   piece(
@@ -1348,7 +1349,7 @@ export const PEOPLE2 = {
     w: 270,
     h: 340,
     draw: drawHarpist,
-    frames: 20,
+    frames: 4 * (1 + HARP_LOST.length),
     size: 1.7,
     does: ['pluck', 'pluck', 'flourish', 'bow'],
     seat: [HARP.cx - 6, HARP.sy],

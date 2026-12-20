@@ -17,6 +17,7 @@ import {
   grassMap,
   grassBump
 } from './kit.js';
+import { ladybug } from './ladybug.js';
 import { jetty } from './jetty.js';
 import { shore, meadow, bouquet, pinwheel, cabin, witchHouse, GROUND } from './props.js';
 import { findSpots, inOval, plantAt, FERNCARD, TOADSTOOL, fallenLeaf } from './flora.js';
@@ -233,10 +234,10 @@ export default {
     // (only its north half is stretched, so the south half, the mouth and the owl's ledge are the stone they were)
     const north = (pts, z0, k) => pts.map(([x, z]) => [x, z < z0 ? z0 + (z - z0) * k : z]);
     const ROCK0 = blob(rx, rz, 2.7, 1.15, 221, 40, 0.06),
-      ROCK = north(ROCK0, rz, 1.9);
+      ROCK = north(ROCK0, rz, 2.65);
     root.add(slab(ROCK, 1.1, 1.1, P('rock'), P('rock2')));
-    root.add(slab(north(blob(rx - 0.15, rz - 0.1, 2.05, 0.85, 222, 36, 0.06), rz - 0.1, 1.55), 1.85, 0.75, P('rock2'), P('rock')));
-    root.add(slab(north(blob(rx + 0.2, rz - 0.2, 1.3, 0.58, 223, 30, 0.06), rz - 0.2, 1.65), 2.45, 0.6, P('rock'), P('rock2')));
+    root.add(slab(north(blob(rx - 0.15, rz - 0.1, 2.05, 0.85, 222, 36, 0.06), rz - 0.1, 2.45), 1.85, 0.75, P('rock2'), P('rock')));
+    root.add(slab(north(blob(rx + 0.2, rz - 0.2, 1.3, 0.58, 223, 30, 0.06), rz - 0.2, 2.55), 2.45, 0.6, P('rock'), P('rock2')));
     const mouthZ = (() => {
       let z = rz;
       for (let v = rz; v < rz + 2; v += 0.01) if (inPoly(ROCK, rx, v)) z = v;
@@ -305,10 +306,10 @@ export default {
       return { u: [Math.sin(yaw), Math.cos(yaw)], D, H: D * rise };
     };
     const CAMS = {
-      glade: camOf(11, 0.55),
+      glade: camOf(12, 0.68),
       beech: camOf(5.9, 0.37, -0.08, 4),
       cave: camOf(10, 0.35, 1.3),
-      picnic: camOf(10, 0.8, -0.2),
+      picnic: camOf(7.1, 0.36, -0.2, 4),
       fawn: camOf(8.5, 0.5, -0.2),
       cabin: camOf(9, 0.5, -0.4),
       oak: camOf(9.5, 0.1, -0.25, 3),
@@ -597,7 +598,7 @@ export default {
       [-2.76, -1.64],
       [2.72, -1.94],
       [-2.45, 1.94],
-      [2.94, 1.49]
+      [3.25, 0.65]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
     // (each board of its signpost points the way its path leaves the beech's room: the cave's, the way west to the witch, the
     // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)
@@ -610,6 +611,10 @@ export default {
       heks: wayOut(WAYS[3][0], 2),
       hut: wayOut(WAYS[2][0], 2),
       dorp: wayOut(WAYS[0][0], WAYS[0][0].length - 3)
+    });
+    const beetles = ['beech', 'oak', 'bluebells', 'fawn', 'glade'].map((name, i) => {
+      const r = room(name);
+      return ladybug(S, i, r.x, r.z, Math.min(1.7, r.d * 0.7));
     });
     const theTree = treehouse(S, tx, tz); // the big oak and its treehouse (treehouse.js)
     // a tree each for the two squirrels that live away from the oak (planted first, so no pine grows into them)
@@ -871,7 +876,7 @@ export default {
     const fernBeds = findSpots(FR, 24, 3.0, anywhere, fernOk),
       rings = findSpots(FR, 6, 5, anywhere, inWood, fernBeds),
       carpets = findSpots(FR, 12, 3.4, anywhere, inWood, rings),
-      bells = [BELLS, [gx + 0.3, gz - 1.2]]; // (none by the nook: there they stood between her and the witch)
+      bells = [BELLS, [gx - 1.8, gz - 2.1]]; // (none by the nook: there they stood between her and the witch)
     // the ferns and the fairy rings' toadstools cut from paper, all of them one piece (cardfield.js)
     // (the ferns bend aside as she walks through them and spring back: cardField's sway)
     const shrooms = cardField(S, { toadstool: TOADSTOOL, fern: FERNCARD }, null, { sway: ['fern'] }),
@@ -888,45 +893,8 @@ export default {
         if (at) shrooms.add('toadstool', at[0], at[1], at[2], { scale: 0.75 + TR() * 0.4 });
       }
     shrooms.build();
-    // Puffballs in the grass of a few rooms, on the camera's half where they are seen: step on one and it puffs a cloud of
-    // spores, and an evening's fireflies over the rooms' lawns that come and dance round her when she stands still (walkfx.js;
-    // Oscar, 2026-12-19: "stuifzwammen in het bos en in varens, ja, vind ik ook een leuk idee. De vuurvliegjes ook")
-    const PUFFS = [],
-      PR = rng(406);
-    for (const [name, n] of [
-      ['glade', 3],
-      ['beech', 2],
-      ['fawn', 2],
-      ['boars', 2],
-      ['witch', 2]
-    ]) {
-      const r = room(name),
-        [ux, uz] = r.cam.u;
-      for (let i = 0, tries = 0; i < n && tries < 60; tries++) {
-        const sv = (PR() - 0.5) * 1.3 * r.w,
-          fv = (0.1 + PR() * 0.4) * r.d,
-          x = r.x + uz * sv + ux * fv,
-          z = r.z - ux * sv + uz * fv;
-        if (
-          !inPoly(r.floor, x, z) ||
-          edgeDist(r.floor, x, z) < 0.4 ||
-          !okAt(x, z) ||
-          PROPS.some(([px, pz, rr]) => Math.hypot(x - px, z - pz) < rr * 0.6) ||
-          // (none in the fairy ring or where its listeners sit, nor by the leaf piles up from the bridge)
-          Math.hypot((x - FAIRY[0]) / 3.6, (z - FAIRY[1]) / 3.0) < 1 ||
-          [
-            [BR[0] + 1.4, BR[1] - 2.6],
-            [BR[0] - 1.5, BR[1] - 3.0]
-          ].some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.4) ||
-          PUFFS.some(q => Math.hypot(q[0] - x, q[1] - z) < 0.9) ||
-          // (well clear of the berry bushes, logs and stones, so none stands in front of it)
-          S.solids.some(q => Math.hypot(q.x - x, q.z - z) < (q.r || 0.3) + 0.9)
-        )
-          continue;
-        PUFFS.push([x, z]);
-        i++;
-      }
-    }
+    // A single puffball on the quiet rim of the fawn's lawn.
+    const PUFFS = [[ox - 1.62, oz + 0.68]];
     const puffs = puffballs(S, PUFFS),
       glow = fireflies(
         S,
@@ -1025,7 +993,7 @@ export default {
       // (with the toadstools of the ring singing along, once the forest is awake)
       sound: () => {
         if (S.gear.forestAwake)
-          for (let i = 0; i < 8; i++) setTimeout(() => wood.hop(1 + (i % 4), true), 700 + i * 420);
+          for (let i = 0; i < 8; i++) setTimeout(() => wood.hop(1 + (i % 5), true), 700 + i * 420);
         return S.sfx.song('twinkle', 'harp');
       },
       play: [0, 1],
@@ -1173,7 +1141,6 @@ export default {
       harp,
       wood,
       ground: riseAt,
-      beech: BEECH,
       // (her side of the sleepy trees: the glade, its pocket, the landing and the bridge's end)
       inGlade: (x, z) =>
         inPoly(GL.floor, x, z) || edgeDist(GL.floor, x, z) < 0.9 || FLARES.some(f => inPoly(f, x, z)) || z > 11,
@@ -1188,6 +1155,7 @@ export default {
         leaves.step(e);
         hoots.step(e);
         cross.step(e);
+        for (const move of beetles) move(e.dt);
         theShroom.step(e);
         for (const c of Object.values(live)) {
           if (c.f.perched && S.playing()) table.releaseGuest(c.f);
@@ -1255,14 +1223,15 @@ export default {
           name: 'ingang',
           zone: [2.2, 4.2, 14.6, 13.4],
           ax: 8.4,
-          az: 7.6,
+          az: 6.7,
+          ly: 0.29,
           fx: 0.35,
-          fz: 0.25,
+          fz: 1.28,
           lag: 0.4,
-          span: 11,
+          span: 12,
           tall: 7.5,
-          rise: 0.55,
-          riseTall: 0.6
+          rise: 0.68,
+          riseTall: 0.72
         }),
         // Stay near her shoulder as she picks a way past the sign.
         {
@@ -1300,7 +1269,7 @@ export default {
           ly: 0.9,
           hold: true
         }),
-        // the picnic: high, looking down into a sunny bowl
+        // the picnic: close to the blanket
         {
           name: 'picknick',
           zone: [gx - 2.4, gz - 1.9, gx + 2.4, gz + 1.9],
@@ -1308,10 +1277,11 @@ export default {
           az: gz + 0.3,
           fx: 0.2,
           fz: 0.2,
-          span: 10,
-          tall: 7,
-          rise: 0.8,
-          riseTall: 0.9,
+          span: 7.1,
+          min: 4,
+          tall: 5.4,
+          rise: 0.36,
+          riseTall: 0.46,
           yaw: -0.2
         },
         // the fawn's glade, where three ways meet

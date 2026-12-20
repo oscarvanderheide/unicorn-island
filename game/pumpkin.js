@@ -205,6 +205,8 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
           else {
             wob = 1;
             sfx.thud();
+            S.gear.sawPumpkin = true;
+            S.save();
             (S.gear.metWitch ? think : thinkWitch).show(3.2, girl);
           }
         },

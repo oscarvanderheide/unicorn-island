@@ -244,6 +244,11 @@ function drawHeks(g, f) {
   const [T, B] = SPOON[f],
     on = t => [T[0] + (B[0] - T[0]) * t, T[1] + (B[1] - T[1]) * t];
   const spoon = () => {
+    if (f < 2) {
+      // Only the handle above the brew is visible from the side.
+      piece(g, wood, C(...T, ...on(0.82), 3.4));
+      return;
+    }
     const a = Math.atan2(B[1] - T[1], B[0] - T[0]);
     piece(g, wood, U(C(...T, ...B, 3.4), E(...B, 12.5, 9.5, a)));
     ink(g, wood2, E(...B, 8.5, 5.8, a));
@@ -443,6 +448,8 @@ function drawHeks(g, f) {
     back: () => piece(g, hair2, U(E(-30, 6, 27, 27), E(-36, 30, 17, 15))),
     top: () => {
       piece(g, hair, U(E(-36, -3, 12, 13), E(-39, 17, 11, 12), E(-33, 33, 9, 9)), 0.6);
+      piece(g, hair, U(E(-5,-33,34,16), E(-20,-24,24,12,-0.54), E(17,-26,20,10,0.56)), 0.6);
+      ink(g, '#f5edfa', E(-12,-34,14,3,-0.32));
       hat();
     }
   });
