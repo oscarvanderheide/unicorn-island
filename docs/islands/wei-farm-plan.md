@@ -102,3 +102,21 @@ draw cost of 1100 more cards on the phone, the hatching film on the higher top (
 - The ridge's terraces read a little like a layered cake. Grassy sides instead of brown card edges, or fewer, higher steps?
 - From the ridge the mountain is at the picture's right edge; turning the camera further would leave north far behind.
 - The corn is 12 steps across: is that a lovely wander or too much walking?
+
+## Round 2 (2026-12-20): bigger
+
+Oscar on the first version: "you kept the original size of the island did you not? it looks crampe ... the farm area can
+be nicer, more space more animals and some cute interactions. the wheat/corn field is a nice way of separating the
+farmland from the rest. but the rest also feels crampe." His answers: maize is fine, the bale is fine for now, the lamb
+follows her after, the ridge looked cakey "mostly because its too small", the corn's width is fine.
+
+- The island is about twice as big (`lands.js` weiLand), the valley by the mountain too. The village's bridge, the beach's
+  jetty and the castle's bridge still land on its shore.
+- The farm (west of the corn fence, gate now at x -4): the farmhouse at the back facing south over everything (from the
+  yard the camera looks north, so anything at the front stood in front of the rest), the cows' paddock beside it,
+  the sheep's pen in the south by the jetty, the bales and (Claude's idea) a loose hay heap to run through, straw flying up
+  like the forest's leaves, with four rabbits round it that hop away when she comes (walkfx.js flock, as the pigeons).
+- The ridge: five tiers of 0.3 over a much bigger footprint, so the steps read as a slope, not a cake.
+- Checked (cloud, software drawing): `t-paper-farm.mjs` passes with no CONTINUITY lines; map shows only the old path-flare
+  overlaps; shots of the paddock, hay heap and rabbits at 750 × 313. Not re-run: the mountain climb (walls unchanged).
+- Ideas not built yet: bottle-feeding the calf (a bottle card exists, CARDS3.fles), hens, beehives by the lavender.

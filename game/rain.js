@@ -37,10 +37,10 @@ export const PUDDLES = {
     [-14.4, -26.7]
   ],
   wei: [
-    [59.87, -6.71],
-    [58.65, 2.53],
-    [32.15, 0.73]
-  ], // (the valley's corner, the valley below the ridge, the farmyard: 2026-12-19, the meadow as a farm)
+    [63.15, -11.27],
+    [61.15, 4.53],
+    [36.15, 0.53]
+  ], // (the valley's north-west corner, the valley below the ridge, the farmyard: 2026-12-20, the meadow as a farm)
   strand: [
     [49.71, 33.73],
     [45.51, 40.33],

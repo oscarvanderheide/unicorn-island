@@ -46,8 +46,8 @@ export default async function (t) {
   console.log('gate', JSON.stringify(gate));
   await t.shot('tmp-shots/farm-2-gate-open.png');
   // into the corn, through the gate
-  assert.ok(await walk(-7.2, 2.6, 30), 'through the gate');
-  assert.ok(await walk(-5.0, 1.0, 30), 'into the corn');
+  assert.ok(await walk(-3.2, 2.6, 30), 'through the gate');
+  assert.ok(await walk(-1.6, 1.0, 30), 'into the corn');
   await t.sleep(3000);
   console.log('in the corn: shot', (await t.ev('__p.info()')).shot);
   await t.shot('tmp-shots/farm-3-corn.png');
@@ -71,11 +71,11 @@ export default async function (t) {
   console.log('lamb found', found, p ? 'fig' : '');
   // out of the corn up onto the ridge
   await t.ev(`__p.watch('excuse', 2)`);
-  await t.ev(`__p.placeAt(${3.6 + O[0]}, ${-0.6 + O[1]})`);
+  await t.ev(`__p.placeAt(${4.4 + O[0]}, ${-1.0 + O[1]})`);
   await t.sleep(3000);
-  assert.ok(await walk(5.4, -1.3, 60), 'out of the corn onto the ridge');
+  assert.ok(await walk(6.0, -1.5, 60), 'out of the corn onto the ridge');
   await t.shot('tmp-shots/farm-5a-out.png');
-  assert.ok(await walk(7.6, -2.9, 90), 'up the ridge');
+  assert.ok(await walk(8.6, -3.4, 90), 'up the ridge');
   await t.sleep(6000);
   const i = await t.ev('__p.info()');
   console.log('on the ridge: shot', i.shot, 'height', i.h, 'at', i.girl.map((v, k) => +(v - (O[k] || 0)).toFixed(2)));
@@ -83,7 +83,7 @@ export default async function (t) {
   await t.shot('tmp-shots/farm-5-ridge.png');
   // and the reveal from the top
   await t.ev(`__p.watch('excuse', 2)`);
-  await t.ev(`__p.placeAt(${9.4 + O[0]}, ${-4.3 + O[1]})`);
+  await t.ev(`__p.placeAt(${11.4 + O[0]}, ${-6.9 + O[1]})`);
   await t.sleep(9000);
   await t.shot('tmp-shots/farm-6-top.png');
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 3)));

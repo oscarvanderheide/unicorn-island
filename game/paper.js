@@ -837,7 +837,7 @@ function stepSeaLife(dt) {
 const WATCH = {
   dorp: [-15.0, 3.2],
   bos: [3.8, -38.2],
-  wei: [61.15, -5.27], // (the meadow's valley, north-west corner: the corn and the ridge took his old spot)
+  wei: [62.65, -10.97], // (the meadow's valley, north-west of the mountain: the corn and the ridge took his old spot)
   strand: [33.0, 33.4],
   regenboog: [151.45, 74.73], // (by the flamingos' pond at the town's east bend: set-regenboog.js)
   kasteel: [98.6, 2.0],

@@ -170,10 +170,13 @@ function bosLand0() {
 /** the meadow, in its own measure (made at its real size: not spread again) */
 export function weiLand() {
   return {
-    SAND: blob(0, 0, 15.6, 11.6, 401, 96, 0.04),
-    GRASS: blob(0, -0.1, 14.8, 10.8, 402, 96, 0.04),
-    SAND_E: blob(21.5, -2, 10.3, 10, 403, 72, 0.05),
-    GRASS_E: blob(21.6, -2, 9.5, 9.2, 404, 72, 0.05), // the east: the waterfall
+    // (bigger since 2026-12-20, Oscar: "you kept the original size of the island did you not? it looks crampe": both halves
+    // reach about 8 steps further north and the east half 3 further south; the village's bridge, the beach's bridge, the
+    // jetty and the castle's bridge still meet the shore where they did)
+    SAND: blob(0, -4, 17.2, 15.6, 401, 120, 0.04),
+    GRASS: blob(0, -4.1, 16.4, 14.8, 402, 120, 0.04),
+    SAND_E: blob(22, -3, 10.3, 13, 403, 88, 0.05),
+    GRASS_E: blob(22.1, -3, 9.5, 12.2, 404, 88, 0.05), // the east: the waterfall
     HILL: blob(-5, -5.4, 5.2, 3.4, 405, 56, 0.05),
     TOP: blob(-6.4, -6.4, 2.6, 1.6, 406, 40, 0.05), // the windy hill and its top
     bridge: [-14.3, 2.55] // where the bridge from the village lands
