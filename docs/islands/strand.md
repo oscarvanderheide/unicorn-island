@@ -1,5 +1,10 @@
 # The beach (`strand`): inventory and brief
 
+**Since 2026-12-20 the way in is new**: the bridge runs into a fishing jetty along a big dune across the north, and a
+stair goes over the dune to a lookout where the beach and the sea appear. The plan, its beats and shots, what moved and
+the questions for Oscar are in `strand-dune-plan.md`. Where that note and this one disagree, that one is newer (the
+green dune, the kite, the palms, Ko's ship and the start moved for it).
+
 Map: `SETS=strand node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as of 2026-12-01 is next to this file
 (`strand-map.jpg`, `strand-map-labels.jpg`). The map is in the world's measure. `set-strand.js` uses its own: world = set +
 (43.65, 33.53). Coordinates below are the set's own, as in the code.
