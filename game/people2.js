@@ -1060,6 +1060,273 @@ const moved = (dx, dy, draw) => (g, f) => {
   draw(g, f);
   g.restore();
 };
+/* ---------- the beach's fishing jetty (2026-12-20, docs/islands/strand-dune-plan.md; not yet approved on the sheet) ---------- */
+// Both cards reach down to the water under the jetty: the bottom of the drawing (less 10 units) is the water, the deck is
+// 100 units higher (half a step, as in the world), so a line can end in the water while they sit on the planks.
+const JETTY = { water: 300, deck: 200 };
+/** a little shore crab, about (x, y), k times as big, turned by rot (claws up) */
+function crabAt(g, x, y, k = 1, rot = 0) {
+  put(g, x, y, k, rot, () => {
+    for (const s of [-1, 1]) {
+      line(g, '#C9503F', 2.6, [
+        [s * 8, 4],
+        [s * 17, 10],
+        [s * 19, 16]
+      ]);
+      line(g, '#C9503F', 2.6, [
+        [s * 4, 6],
+        [s * 11, 14],
+        [s * 11, 19]
+      ]);
+      piece(g, '#E2654E', C(s * 9, -4, s * 15, -14, 3.2), 0.6);
+      piece(g, '#E2654E', E(s * 16, -17, 5.5, 4.6), 0.6);
+    }
+    piece(g, '#E2654E', E(0, 0, 14, 9.5));
+    ink(g, '#F08A6C', E(-2, -3, 7, 3.5));
+    ink(g, DARK, U(E(-4.5, -7, 1.8, 1.8), E(4.5, -7, 1.8, 1.8)));
+  });
+}
+/** a red sand bucket standing with its bottom middle at (x, y), turned by rot; `full` crabs looking over its rim */
+function bucketAt(g, x, y, rot, full) {
+  put(g, x, y, 1, rot, () => {
+    if (full) {
+      crabAt(g, -6, -34, 0.62, -0.3);
+      crabAt(g, 9, -36, 0.56, 0.35);
+    }
+    piece(
+      g,
+      '#E0625C',
+      S([
+        [-17, -30],
+        [17, -30],
+        [13, 0],
+        [-13, 0]
+      ])
+    );
+    ink(g, '#C44E4A', U(E(0, -29, 17, 3.2), E(0, -12, 15, 1.6)));
+    line(g, '#8D6A48', 1.6, arc(0, -30, 17, PI, 2 * PI, 8));
+  });
+}
+// the crabbing boy: a small boy in a sailor's striped shirt and a yellow sun hat sits on the jetty's edge, his bare legs
+// dangling over the water, a line in his hands with a bit of bacon on the end, his red bucket on the planks beside him.
+// 0 waits, the line down in the water (legs one way), 1 the same (legs the other way: he swings them), 2 pulls up a crab on
+// his line, laughing, 3 tips his bucket out over the water (the crabs go back in), glad
+const KRAB = { cx: 104 };
+function drawKrabber(g, f) {
+  const cx = KRAB.cx,
+    D = JETTY.deck,
+    [sk, sk2] = SKIN.rose,
+    shirt = '#F4ECDC',
+    stripe = '#6F8FB5',
+    shorts = '#D8574F',
+    shorts2 = '#B8443E',
+    hat = '#E6B748',
+    hat2 = '#CF9C35',
+    hair = '#8B5A3C';
+  const up = f === 2,
+    tip = f === 3,
+    sw = f === 1 ? 1 : -1;
+  // the bucket on the deck at his left; tipped out over the edge, in his left hand
+  if (!tip) bucketAt(g, cx - 64, D, 0, f >= 2);
+  // the legs: from the seat over the edge, the knees towards us, the shins hanging down, swinging
+  for (const [s, col] of [
+    [-1, sk2],
+    [1, sk]
+  ]) {
+    const hip = [cx + s * 13, D - 4],
+      knee = [cx + s * 16 + sw * s * 3, D + 14],
+      foot = [cx + s * 15 + sw * 7 * (s > 0 ? 1 : -1), D + 60];
+    piece(g, col, U(C(...hip, ...knee, 11.5), C(...knee, ...foot, 10.5, 9)));
+    piece(g, col, E(foot[0] + s * 2, foot[1] + 6, 9, 7.5), 0.7);
+  }
+  // shorts over the edge, then the striped shirt
+  piece(g, shorts, U(E(cx, D - 6, 34, 12), C(cx - 16, D - 2, cx - 17, D + 12, 12), C(cx + 16, D - 2, cx + 17, D + 12, 12)));
+  ink(g, shorts2, C(cx, D - 12, cx, D + 2, 1.5));
+  const body = S([
+    [cx - 26, D - 70],
+    [cx + 26, D - 70],
+    [cx + 33, D - 36],
+    [cx + 32, D - 8],
+    [cx - 32, D - 8],
+    [cx - 33, D - 36]
+  ]);
+  piece(g, shirt, body);
+  within(g, body, () => {
+    for (let y = D - 62; y < D - 6; y += 11)
+      line(g, stripe, 4, [
+        [cx - 40, y],
+        [cx + 40, y]
+      ]);
+  });
+  piece(g, stripe, round([[cx - 16, D - 72], [cx + 16, D - 72], [cx + 6, D - 58], [cx - 6, D - 58]], 3), 0.5);
+  // the arms and the line
+  const L = up
+    ? [
+        [cx + 40, D - 128],
+        [cx + 60, D - 140]
+      ]
+    : tip
+      ? [
+          [cx - 34, D - 40],
+          [cx - 58, D - 26]
+        ]
+      : [
+          [cx - 8, D - 30],
+          [cx + 10, D - 32]
+        ];
+  if (up) {
+    arm(g, shirt, sk, [cx - 24, D - 62], [cx - 34, D - 36], [cx - 14, D - 26], 9, 8.5);
+    arm(g, shirt, sk, [cx + 24, D - 62], [cx + 40, D - 92], L[0], 9, 8.5);
+    // the line from his hand, short, with the crab hanging on its bacon
+    piece(g, '#4B3D3D', C(L[0][0], L[0][1], L[0][0] + 4, D - 72, 1.1), 0.3);
+    crabAt(g, L[0][0] + 4, D - 62, 0.95, 0.2);
+  } else if (tip) {
+    // the bucket held out over the edge, upside down, the crabs falling back into the water
+    arm(g, shirt, sk, [cx - 24, D - 62], [cx - 44, D - 46], L[0], 9, 8.5);
+    arm(g, shirt, sk, [cx + 24, D - 62], [cx + 30, D - 34], [cx + 16, D - 22], 9, 8.5);
+    bucketAt(g, cx - 66, D - 20, 2.3, false);
+    crabAt(g, cx - 70, D + 26, 0.62, 0.9);
+    crabAt(g, cx - 54, D + 64, 0.56, -0.6);
+    piece(g, '#9CCDE6', U(E(cx - 68, JETTY.water - 6, 4, 6), E(cx - 50, JETTY.water - 8, 3.4, 5.5)), 0.4);
+  } else {
+    arm(g, shirt, sk, [cx - 24, D - 62], [cx - 30, D - 40], L[0], 9, 8.5);
+    arm(g, shirt, sk, [cx + 24, D - 62], [cx + 30, D - 42], L[1], 9, 8.5);
+    // the line down past his knees into the water, a pink bit of bacon on its end
+    piece(g, '#4B3D3D', U(C(cx + 2, D - 32, cx + 40, D + 8, 1.1), C(cx + 40, D + 8, cx + 46, JETTY.water - 10, 1.1)), 0.3);
+    piece(g, '#F4A6C4', E(cx + 46, JETTY.water - 6, 4.5, 3.5), 0.4);
+    line(g, '#9CCDE6', 2, [
+      [cx + 36, JETTY.water],
+      [cx + 56, JETTY.water]
+    ]);
+  }
+  head(g, cx + 2, D - 104, up ? -0.12 : tip ? 0.12 : 0.18, {
+    skin: [sk, sk2],
+    r: 38,
+    eyes: up || tip ? 'glad' : 'open',
+    mouth: up ? 'laugh' : tip ? 'smile' : 'small',
+    top: (_, r) => {
+      hairTop(g, hair, r);
+      // a soft sun hat with a brim all round
+      piece(g, hat, U(E(0, -r + 6, r + 16, 9), E(0, -r - 6, r - 6, 18)));
+      ink(g, hat2, E(0, -r + 1, r - 6, 3));
+    }
+  });
+}
+// the fisherwoman: an old woman in a teal sun hat and a red cardigan on a folding stool at the far end of the jetty, her
+// long rod out over the water, its float bobbing far below.
+// 0 dozes (eyes shut, chin down), 1 a bite: the rod bends, the float under, she sits up wide-eyed, 2 holds up a silver fish,
+// proud, 3 the fish is gone (the gull took it): an empty line, her mouth round
+const VIS = { cx: 88, lx: 282 };
+function drawVisvrouw(g, f) {
+  const cx = VIS.cx,
+    D = JETTY.deck,
+    W = JETTY.water,
+    LX = VIS.lx,
+    [sk, sk2] = SKIN.sun,
+    coat = '#D8574F',
+    coat2 = '#B8443E',
+    skirt = '#6F8FB5',
+    skirt2 = '#5B7AA0',
+    hat = '#58B5A6',
+    hat2 = '#449C8E',
+    hair = '#E8E1D6',
+    wood = '#C79A66',
+    wood2 = '#A9825A',
+    rodc = '#8D6A48';
+  const doze = f === 0,
+    bite = f === 1,
+    got = f === 2,
+    gone = f === 3;
+  // the stool: two crossed legs and a canvas seat
+  line(g, wood2, 5, [
+    [cx - 26, D],
+    [cx + 20, D - 34]
+  ]);
+  line(g, wood, 5, [
+    [cx + 20, D],
+    [cx - 26, D - 34]
+  ]);
+  piece(g, '#9ED9CF', round([[cx - 34, D - 40], [cx + 28, D - 40], [cx + 26, D - 31], [cx - 32, D - 31]], 3));
+  // the far leg, the skirt over her lap, the near leg (knees forward, feet on the planks)
+  leg(g, skirt2, '#7A5A3E', [cx + 6, D - 42], [cx + 44, D - 40], [cx + 46, D - 6], 11);
+  // the rod: out and up to the right, bent down by a bite, or lifted with the catch close
+  const rod = bite
+    ? [
+        [cx + 30, D - 66],
+        [cx + 110, D - 112],
+        [cx + 160, D - 120],
+        [LX - 30, D - 100],
+        [LX - 6, D - 70]
+      ]
+    : got || gone
+      ? [
+          [cx + 30, D - 62],
+          [cx + 92, D - 140],
+          [cx + 130, D - 172]
+        ]
+      : [
+          [cx + 30, D - 62],
+          [LX, D - 156]
+        ];
+  const tip = rod[rod.length - 1];
+  piece(g, rodc, strip(rod, 2.4));
+  piece(g, '#4B3D3D', E(cx + 44, D - 72, 5.5, 5.5), 0.5);
+  if (doze || bite) {
+    // the line to the float on the water
+    piece(g, '#4B3D3D', C(tip[0], tip[1], tip[0], W - 6, 1), 0.3);
+    if (bite) piece(g, '#9CCDE6', U(E(tip[0] - 9, W - 8, 3, 5), E(tip[0] + 9, W - 10, 3, 5), E(tip[0] + 1, W - 16, 2.6, 4)), 0.4);
+    else {
+      piece(g, WHITE, E(tip[0], W - 4, 5.5, 7), 0.5);
+      piece(g, '#E0625C', E(tip[0], W - 8, 5.5, 4.2), 0.4);
+    }
+  } else {
+    piece(g, '#4B3D3D', C(tip[0], tip[1], tip[0], tip[1] + 44, 1), 0.3);
+    if (got)
+      put(g, tip[0], tip[1] + 64, 1, -PI / 2, () => {
+        piece(g, '#B9C7D6', U(E(0, 0, 20, 8.5), P([[-16, 0], [-30, -9], [-30, 9]])));
+        ink(g, '#DCE4EC', E(4, -2, 11, 3));
+        eyeAt(g, 12, -2, 2.4, 'open');
+      });
+    else piece(g, '#E8C26A', E(tip[0], tip[1] + 46, 3, 3), 0.4);
+  }
+  const lean = doze ? 0.16 : bite ? -0.18 : 0;
+  turn(g, cx - 4, D - 40, lean, () => {
+    // the near arm to the rod's butt (the far hand holds it further up, behind)
+    piece(
+      g,
+      coat,
+      S([
+        [cx - 26, D - 118],
+        [cx + 22, D - 118],
+        [cx + 34, D - 82],
+        [cx + 34, D - 42],
+        [cx - 34, D - 42],
+        [cx - 40, D - 84]
+      ])
+    );
+    ink(g, coat2, U(E(cx + 6, D - 98, 2.4, 2.4), E(cx + 6, D - 80, 2.4, 2.4), E(cx + 6, D - 62, 2.4, 2.4)));
+    if (got || gone) arm(g, coat, sk, [cx + 14, D - 106], [cx + 34, D - 86], [cx + 30, D - 66], 10, 9);
+    else arm(g, coat, sk, [cx + 14, D - 106], [cx + 28, D - 80], [cx + 32, D - 64], 10, 9);
+    head(g, cx + 4, D - 146, doze ? 0.32 : bite ? -0.22 : got ? -0.08 : 0.05, {
+      skin: [sk, sk2],
+      r: 40,
+      eyes: doze ? 'shut' : bite || gone ? 'wide' : 'glad',
+      mouth: doze ? 'small' : bite || gone ? 'oh' : 'laugh',
+      back: (_, r) => piece(g, hair, E(-r + 4, -4, 16, 15)),
+      top: (_, r) => {
+        piece(g, hair, S([[-r + 8, 20], [-r - 2, -10], [-20, -r + 2], [18, -r], [r - 2, -18], [r - 10, -8], [-6, -16], [-18, 4]]));
+        // a teal bucket hat
+        piece(g, hat, U(E(0, -r + 10, r + 14, 8), E(-2, -r - 2, r - 8, 17)));
+        ink(g, hat2, E(-2, -r + 6, r - 8, 3));
+      },
+      front: () => {
+        if (doze) for (const [x, y, k] of [[-30, -78, 1], [-46, -96, 0.8]]) ink(g, 'rgba(110,140,180,.7)', E(x, y, 5 * k, 5 * k));
+      }
+    });
+  });
+  // her near shoe on the deck, over the stool's leg
+  piece(g, '#7A5A3E', E(cx + 52, D - 3, 16, 7.5));
+}
 /** canvas sizes (drawing units), how tall each card stands in the world (Anna is 1.2) and what each frame is.
  *  All points are canvas points. seat: where somebody sits; note: where his notes start (the guitar's sound hole, the middle of the
  *  harp's strings, the end of the flute, the bell of the raised trumpet); mouth: his mouth; feet: the x of the middle of his feet;
@@ -1111,7 +1378,29 @@ export const PEOPLE2 = {
     mouth: [TROMP.cx + 29, 125 + TROMP.dy],
     feet: TROMP.cx + 5
   },
-  tuinier: { w: 240, h: 330, draw: drawTuinier, frames: 3, size: 1.6, does: ['stand', 'water', 'wave'], feet: TUIN.cx }
+  tuinier: { w: 240, h: 330, draw: drawTuinier, frames: 3, size: 1.6, does: ['stand', 'water', 'wave'], feet: TUIN.cx },
+  // (the beach's jetty, 2026-12-20: the card's bottom less 10 units is the water, `deck` the jetty's planks)
+  krabber: {
+    w: 208,
+    h: 310,
+    draw: drawKrabber,
+    frames: 4,
+    size: 1.55,
+    does: ['waits', 'swings his legs', 'a crab', 'tips the bucket'],
+    deck: JETTY.deck,
+    seat: [KRAB.cx, JETTY.deck]
+  },
+  visvrouw: {
+    w: 300,
+    h: 310,
+    draw: drawVisvrouw,
+    frames: 4,
+    size: 1.55,
+    does: ['dozes', 'a bite', 'a fish', 'the fish gone'],
+    deck: JETTY.deck,
+    seat: [VIS.cx, JETTY.deck],
+    line: VIS.lx
+  }
 };
 export const PROPS2 = {
   noot2: { w: 78, h: 78, draw: moved(2, 5, drawNoot2), frames: 2, size: 0.22, does: ['crotchet', 'two semiquavers'] }
