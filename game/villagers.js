@@ -24,8 +24,8 @@ export function windows(S, houses, o = {}) {
       w = h.wins[p.win],
       f = S.figure(key + '-raam', p.spec);
     // (she leans out over the sill: the card's bottom is the sill, just in front of the wall)
-    f.x = w.at[0];
-    f.z = w.at[2] + 0.2;
+    f.x = w.at[0] + h.out[0] * 0.2;
+    f.z = w.at[2] + h.out[1] * 0.2;
     f.floatY = f.y = w.at[1] - w.h / 2 - 0.05;
     f.g.visible = false;
     f.thing = false;

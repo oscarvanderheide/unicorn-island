@@ -92,8 +92,14 @@ export function townhouse(S, x, y, z, o = {}) {
     d = o.d || 1.7,
     T = 0.07,
     kind = o.gable || 'point',
-    g = new THREE.Group();
+    g = new THREE.Group(),
+    yaw = o.yaw || 0,
+    cs = Math.cos(yaw),
+    sn = Math.sin(yaw),
+    // a spot of the house's own (lx across its front, lz out of its front door) -> where that is on the set
+    loc = (lx, lz) => [x + lx * cs + lz * sn, z - lx * sn + lz * cs];
   g.position.set(x, y, z);
+  g.rotation.y = yaw;
   S.root.add(g);
   const wallM = paper(o.wall || '#e9c9a8', { side: THREE.DoubleSide }),
     roofM = paper(o.roof || '#b85c48'),
@@ -211,8 +217,17 @@ export function townhouse(S, x, y, z, o = {}) {
   const chim = box(0.26, 0.55, 0.26, paper('#b9675a'));
   chim.position.set(w * 0.25 * (o.seed % 2 ? 1 : -1), h + rise * 0.6 + 0.2, -d * 0.2);
   g.add(chim);
-  S.wall(x, z, w / 2 + 0.1, d / 2 + 0.1);
-  const [dx, dz] = S.at([x + doorX, z + d / 2 + 0.45]);
+  // (a house turned on its spot is a row of round solids along its width: a wall is square to the map)
+  if (!yaw) S.wall(x, z, w / 2 + 0.1, d / 2 + 0.1);
+  else {
+    const r = d / 2 + 0.06,
+      n = Math.max(2, Math.ceil(w / (r * 1.1)));
+    for (let i = 0; i < n; i++) {
+      const [qx, qz] = loc(-w / 2 + r - 0.06 + ((w - 2 * r + 0.12) * i) / (n - 1), 0);
+      S.solid({ x: qx, z: qz, r });
+    }
+  }
+  const [dx, dz] = S.at(loc(doorX, d / 2 + 0.45));
   let doorOpen = 0,
     doorWant = 0,
     doorShut = 0;
@@ -225,11 +240,18 @@ export function townhouse(S, x, y, z, o = {}) {
     face,
     door,
     doorAt: [dx, dz],
-    chimney: [x + chim.position.x, y + chim.position.y + 0.3, z + chim.position.z],
+    chimney: [loc(chim.position.x, chim.position.z)[0], y + chim.position.y + 0.3, loc(chim.position.x, chim.position.z)[1]],
+    yaw,
+    loc,
+    /** which way its front looks, on the map */
+    out: [sn, cs],
     lit: 0,
     doorX,
     /** the windows, in the world: [x, y, z (the glass), w, h], and which have shutters */
-    wins: wins.map(([cx, cy, ww, hh], i) => ({ at: [x + cx, y + cy, z + d / 2 - 0.12], w: ww, h: hh, i, shutters: !!shutters[i] })),
+    wins: wins.map(([cx, cy, ww, hh], i) => {
+      const [qx, qz] = loc(cx, d / 2 - 0.12);
+      return { at: [qx, y + cy, qz], w: ww, h: hh, i, shutters: !!shutters[i] };
+    }),
     panes,
     /** the door opens a crack for `secs` (a neighbour taking in a letter, the postman at the door) */
     openDoor(secs = 1.6, wide = 0.9) {
@@ -271,7 +293,7 @@ export function townhouse(S, x, y, z, o = {}) {
 
 /** a clipped hedge along a line of points [[x, z], ...] on ground y (a number or a function of x, z), with gaps
  *  [[x, z, half], ...] where nothing grows: flat-topped blocks of dark beech, each a little different. Solid */
-export function hedge(S, line, y, gaps = [], seed = 1) {
+export function hedge(S, line, y, gaps = [], seed = 1, high = 0.95) {
   const R = rng(seed),
     TOP = [paper('#5d7f44'), paper('#668a4a')],
     SIDE = paper('#4f6e3a'),
@@ -289,7 +311,7 @@ export function hedge(S, line, y, gaps = [], seed = 1) {
   pts.forEach(([x, z], i) => {
     if (open([x, z])) return;
     const g0 = at(x, z),
-      tall = 0.95 + R() * 0.08;
+      tall = high + R() * 0.08;
     S.root.add(
       slab(
         blob(x, z, 0.3 + R() * 0.04, 0.3 + R() * 0.04, seed * 100 + i, 10, 0.04),

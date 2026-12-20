@@ -1617,14 +1617,19 @@ export const PRICES = {
   onesiekonijn: 20,
   onesiedraak: 20
 };
-export function shop(S, x, z, y = 0) {
+export function shop(S, x, z, y = 0, yaw = 0) {
   // the clothes shop, from outside: a pink building with a striped awning, the onesie on a round sign on the roof, a shop
   // window with the onesie and the wings in it, and a door. The shop itself is a room you walk into (set-winkel.js): the
   // door opens when she comes near, walking into it (or a tap on the shop) takes her in (Oscar: "the store ... should also be
   // like a room we enter")
   const { girl, sfx } = S,
-    g = new THREE.Group();
+    g = new THREE.Group(),
+    cs = Math.cos(yaw),
+    sn = Math.sin(yaw),
+    // a spot of the shop's own (lx across its front, lz out of its door) -> where that is on the set
+    loc = (lx, lz) => [x + lx * cs + lz * sn, z - lx * sn + lz * cs];
   g.position.set(x, y, z);
+  g.rotation.y = yaw;
   S.root.add(g);
   const add = (w, h, d, col, px, py, pz) => {
     const m = m3(new THREE.BoxGeometry(w, h, d), col);
@@ -1757,23 +1762,23 @@ export function shop(S, x, z, y = 0) {
     g.add(sc);
   }
   // (no sign on the roof: the clothes in the window say what it is. Oscar)
-  S.wall(x, z, W / 2 + 0.12, D / 2 + 0.08);
+  // (turned on its spot it is a row of round solids: a wall is square to the map)
+  if (!yaw) S.wall(x, z, W / 2 + 0.12, D / 2 + 0.08);
+  else for (const lx of [-0.85, 0, 0.85]) S.solid({ x: loc(lx, 0)[0], z: loc(lx, 0)[1], r: D / 2 + 0.04 });
   // in: walking up into the doorstep, or a tap on the shop
-  S.door(
-    'winkel',
-    [x + DX - 0.34, z + D / 2 + 0.1, x + DX + 0.34, z + D / 2 + 0.45],
-    [x + DX, z + D / 2 + 0.95],
-    [0, -1]
-  );
-  const [sx, sz] = S.at([x + DX, z + D / 2 + 0.3]);
+  const [zx, zz] = loc(DX, D / 2 + 0.275),
+    [ex, ez] = loc(DX, D / 2 + 0.65);
+  S.door('winkel', [zx - 0.34, zz - 0.22, zx + 0.34, zz + 0.22], loc(DX, D / 2 + 0.95), [-sn, -cs]);
+  const [sx, sz] = S.at(loc(DX, D / 2 + 0.3)),
+    [wx, wz] = S.at([ex, ez]);
   let open = 0,
     want = 0,
     visits = 0;
   const enter = () => {
     if (S.playing()) return;
     S.walkThen(
-      sx,
-      sz + 0.35,
+      wx,
+      wz,
       () => {
         visits++;
         S.through('winkel');
@@ -1784,7 +1789,7 @@ export function shop(S, x, z, y = 0) {
   S.tap(g, enter, 'winkel');
   return {
     state: () => ({ coins: S.coins.have(), door: want, visits }),
-    places: { front: S.at([x + DX, z + D / 2 + 0.95]) },
+    places: { front: S.at(loc(DX, D / 2 + 0.95)) },
     step({ dt }) {
       const near = Math.hypot(girl.x - sx, girl.z - sz) < 1.3 ? 1 : 0;
       if (near !== want) {

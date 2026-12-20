@@ -321,8 +321,9 @@ const BASE = {
 };
 
 /** the village square: a round of the same cobbles, laid in rings round the fountain (`hole`: the bare middle it stands in) */
-export function cobbledRound(root, lay, cx, cz, rx, rz, seed, hole, y) {
-  const out = lay(blob(cx, cz, rx, rz, seed, 48, 0.05), BASE.cobble(), y),
+export function cobbledRound(root, lay, cx, cz, rx, rz, seed, hole, y, outline = null) {
+  // (`outline`: the square's own cut instead of a round, the rings still laid round (cx, cz) and out to rx, rz)
+  const out = lay(outline || blob(cx, cz, rx, rz, seed, 48, 0.05), BASE.cobble(), y),
     top = topOf(root),
     R = rng(seed * 7 + 5);
   const shades = ['#eee5d1', '#e4d9c2', '#f3ecdc', '#dacdb3', '#e9dfca'].map(c => P(c)),

@@ -47,7 +47,7 @@ import { flock, bubbles } from './walkfx.js';
 import { keeps } from './gifts.js';
 import { PROPS } from './people.js';
 import { BLOOMS, POT } from './bloomcards.js';
-import { dorpLand, bosLand, weiLand, ORIGIN, BACK, SPREAD } from './lands.js';
+import { dorpLand, bosLand, weiLand, shoreThrough, ORIGIN, BACK, SPREAD } from './lands.js';
 
 /** a tile of the pixel game's map -> a place on this set (the fountain square is the middle; 0.6 of a step per tile, spread out by SPREAD) */
 const K = SPREAD,
@@ -99,7 +99,12 @@ export default {
     ];
 
     /* ---------------- the land: a beach, the green, and a terrace in the north where her house stands ---------------- */
-    const { SAND, GRASS: GRASS0, SAND_N, GRASS_N, SAND_S, GRASS_S, SAND_W, GRASS_W, SAND_G, GRASS_G, HIGH } = dorpLand();
+    const { SAND, GRASS: GRASS0, HIGH, KNOLL, POND } = dorpLand();
+    // her house on its shelf (docs/islands/dorp-v3-plan.md: the door near (-10, -13), nothing built on the strip south of
+    // it), and where the one lane goes down off the shelf, at the bend
+    const HX = -10,
+      HZ = -13.9,
+      STAIR_X = -4.1;
     // the ground is the island's real printed paper (it costs what it will cost); what stands on it is still grey
     const sandP = GROUND.sand,
       grassP = GROUND.grass,
@@ -199,15 +204,15 @@ export default {
       }
       return pts;
     };
-    const H_G = 0.2,
+    const H_G = 0.3,
       RISES = [
         { pts: oblong(13.5, -1.3, 3.6, 3.0), h: 0.25 }, // the east knoll, wild flowers on it and no trees (from the zipline's mat they stood in front of her)
-        { pts: GRASS_G, h: H_G } // the purple hut's knoll
+        { pts: KNOLL, h: H_G } // the purple hut's shelf on the pond's far bank
       ];
     shore(S, [
-      ...[SAND, SAND_N, SAND_S, SAND_W, SAND_G].map(o => [o, H_SAND, 0.55, sandP]),
-      ...[GRASS, GRASS_N, GRASS_W, GRASS_S].map(o => [o, H_GRASS, 0.32, grassP]),
-      [GRASS_G, H_G, 0.32 + H_G, grassP],
+      [SAND, H_SAND, 0.55, sandP],
+      [GRASS, H_GRASS, 0.32, grassP],
+      [KNOLL, H_G, H_G, grassP],
       [RISES[0].pts, RISES[0].h, RISES[0].h, grassP],
       [HIGH, H_HIGH, H_HIGH, highP]
     ]); // (no darker card under the land here: out in the water it showed as brown ledges between the waves)
@@ -230,8 +235,17 @@ export default {
         stairs.push({ b, h });
       }
     };
-    steps('s', 0.3 * K, 0.55);
-    steps('e', -8.4, 0.55); // (east, down to the lane from the forest's bridge)
+    // one stair only, at the bend east of her garden (the straight stair through the houses is gone, and the east one)
+    steps('s', STAIR_X, 0.6);
+    const STAIR_TOP = edge(HIGH, STAIR_X, 'z'),
+      STAIR_FOOT = STAIR_TOP + 0.05 + (NSTEP - 1) * 0.42;
+    // a low stone cheek down the inside of the stair (the garden's side), stepping down with the treads
+    for (let i = 0; i < 4; i++) {
+      const z0 = STAIR_TOP - 0.1 + i * 0.6,
+        hh = 1.1 - i * 0.24;
+      root.add(slab(rect(STAIR_X - 0.9, z0, STAIR_X - 0.64, z0 + 0.6), hh, hh, paper('#cfc8ba'), edgeMat));
+      S.wall(STAIR_X - 0.77, z0 + 0.3, 0.13, 0.3);
+    }
 
     for (let z = NORTH.z0; z < NORTH.z1; z += 0.32)
       root.add(slab(rect(NORTH.x0 - 0.05, z, NORTH.x1 + 0.05, z + 0.28), DECK, 0.06, P('thing'), edgeMat));
@@ -244,8 +258,7 @@ export default {
 
     // the pond: a sheet of water lying in the green; nobody walks on it
     // the pond lies well west of the playground, in the middle of the west lobe (Oscar: they were too close)
-    const [pcx, pcz] = [-11.6 * K, 0.5 * K], // (where it always was: the park grew round it)
-      POND = blob(pcx, pcz, 2.2, 1.75, 86, 40, 0.05);
+    const [pcx, pcz] = [-19.1, 3.6]; // (downhill and a little east of where it was; its outline is the land's, lands.js)
     root.add(slab(POND, H_GRASS + 0.02, 0.02, P('water'), whiteEdge));
     const pondLook = pondDress(S, POND, pcx, pcz, H_GRASS, 86); // the deeper middle, the pebbles round it, lily pads, ripples (props.js)
 
@@ -253,21 +266,23 @@ export default {
     // the foot of the village and between it and the vegetable gardens, and down onto the beach and into the sea west of
     // the jetty. Shallow: she wades through it with a splash (village.js wade), or goes over one of its two footbridges
     const BROOK = [
-        [pcx + 1.6, pcz + 1.3],
-        [-16.2, 3.9],
-        [-13.2, 5.6],
-        [-9.0, 7.0],
-        [-4.5, 8.0],
-        [0.0, 8.5],
-        [4.0, 9.0],
-        [6.6, 9.9],
-        [7.8, 10.9]
+        [-17.3, 4.75],
+        [-14.8, 4.9],
+        [-12.6, 6.0],
+        [-10.3, 7.2],
+        [-6.5, 7.9],
+        [-2.2, 7.95],
+        [1.0, 7.9],
+        [3.5, 8.2],
+        [5.75, 9.35],
+        [6.9, 10.7],
+        [7.45, 11.7]
       ],
       BROOK_SAND = [
-        [7.6, 10.6],
-        [8.5, 12.0],
-        [9.2, 13.6],
-        [9.7, 15.2]
+        [7.4, 11.6],
+        [7.75, 12.6],
+        [8.1, 13.5],
+        [8.4, 14.4]
       ];
     const brookPts = ribbon(BROOK, 0.78, 476, 0.06),
       brookSand = ribbon(BROOK_SAND, 0.9, 477, 0.08);
@@ -285,25 +300,25 @@ export default {
         0.02,
         paper('#e6f6f9')
       );
-      fall.position.set(7.75, H_SAND, 10.82);
-      fall.rotation.y = -0.6;
+      fall.position.set(7.5, H_SAND, 11.85);
+      fall.rotation.y = -0.35;
       root.add(fall);
     }
     const brookWade = wade(S, brookPts);
     // the footbridges: on the lane south to the gardens, and further east between the gardens and the jetty's lawn
     const FOOTBRIDGES = [
       [
-        [-1.45, 7.45],
-        [-1.75, 9.25]
+        [-1.9, 6.95],
+        [-1.9, 8.95]
       ],
       [
-        [4.85, 8.15],
-        [4.55, 9.95]
+        [4.6, 7.7],
+        [4.6, 9.95]
       ]
-    ];
+    ]; // (both square to the map: she crosses them along a line a tap can find)
 
     S.sea({
-      land: [SAND, SAND_N, SAND_S, SAND_W, SAND_G],
+      land: [SAND],
       x0: -60,
       x1: 60,
       z0: -22,
@@ -317,11 +332,8 @@ export default {
     S.water(H_GRASS, POND); // light water: she swims among the ducks, snorkel or not
     S.floor(H_HIGH, HIGH);
     for (const r of RISES) S.floor(r.h, r.pts);
-    const decks = FOOTBRIDGES.map(fb => footbridge(S, fb[0], fb[1], H_GRASS, 1.1)); // (planks over the brook: before the grass under them)
+    const decks = FOOTBRIDGES.map(fb => footbridge(S, fb[0], fb[1], H_GRASS, 1.3)); // (planks over the brook: before the grass under them)
     S.floor(H_GRASS, GRASS);
-    S.floor(H_GRASS, GRASS_N);
-    S.floor(H_GRASS, GRASS_W);
-    S.floor(H_GRASS, GRASS_S);
     S.floorBox(DECK, NORTH.x0, NORTH.z0, NORTH.x1, NORTH.z1);
     // A tap on the narrow planks carries on to the far landing. A new tap can redirect her.
     S.groundTap((x, z) => {
@@ -331,7 +343,7 @@ export default {
       return true;
     });
     S.floorBox(DECK, EAST.x0, EAST.z0, EAST.x1, EAST.z1);
-    for (const s of [SAND, SAND_N, SAND_S, SAND_W, SAND_G]) S.floor(H_SAND, s, 0.22);
+    S.floor(H_SAND, SAND, 0.22);
     const riseAt = (x, z) => {
       for (const r of RISES) if (inPoly(r.pts, x, z)) return r.h;
       return null;
@@ -375,14 +387,15 @@ export default {
       });
     };
     // every path starts inside the square's outline, so it is joined to it; benches and lanterns stand beside paths, never on them
-    const SQ = [0.6 * K, -0.6 * K],
-      F = [-3.0, 15.6]; // the middle of the fountain square; the middle of the vegetable gardens in the south
+    const SQ = [1.0, 0.0],
+      F = [-2.4, 15.6]; // the middle of the fountain square; the middle of the vegetable gardens in the south
     // the clothes shop, on the lawn west of the terrace, a short way from its door down to the west lane (Oscar: by the
     // paddock it felt cramped; then it stood on the north bridge's path; then it stood against the terrace's corner)
     // (2026-12-20: on the square now, in the row of houses against the hill)
-    const SHOP = [-5.9, -5.2];
+    const SHOP = [-7.15, -1.9],
+      SHOP_YAW = 0.4; // (forward on the square's west cheek, its awning angled in towards the fountain)
     // the cat's door, past the park on its pine knoll: stepping stones lead there from the pond lane's end
-    const HUT = [-30.6, -2.6];
+    const HUT = [-28.9, 3.1];
     // The ways are written down first and laid after, in an order (below): a side way goes under the way it joins
     const WAYS = {},
       W = (k, line, ...rest) => (WAYS[k] = [line, ...rest]);
@@ -401,78 +414,126 @@ export default {
     }
     const [fromNorth, fromEast, fromJetty] = NOTCHES;
     W(
+      'home',
+      [
+        [HX, HZ + 1.5],
+        [HX - 0.3, HZ + 2.7],
+        [-8.6, -10.3],
+        [-6.25, -10.2],
+        [-4.7, -9.8],
+        [STAIR_X - 0.05, -8.7],
+        [STAIR_X, STAIR_TOP - 0.2]
+      ],
+      0.75,
+      62
+    ); // from her door along the garden, round the bend, to the top of the stair
+    W(
+      'lane',
+      [
+        [STAIR_X, STAIR_FOOT + 0.1],
+        [-3.8, -3.0],
+        [-3.1, -1.9],
+        [-2.0, -0.9]
+      ],
+      0.8,
+      63
+    ); // from the stair's foot, curling left of the window lady's house, into the square
+    W(
       'south',
       [
-        [SQ[0] + 0.1, SQ[1] + 2.0],
-        [0.4, 3.4],
-        [-0.6, 5.6],
-        [-1.4, 7.3],
-        [-1.75, 9.4],
-        [F[0] + 0.3, F[1] - 2.9]
+        [0.2, 2.6],
+        [-0.6, 4.2],
+        [-1.5, 5.8],
+        [-1.9, 6.95],
+        [-1.9, 8.95],
+        [-1.9, 11.0],
+        [-1.9, 13.2]
       ],
       0.85,
       64
-    ); // south, over the brook's footbridge, to the gardens' well
+    ); // south, over the brook's first footbridge and through the gardens' hedge, to the well
+    W(
+      'round',
+      [
+        [-1.9, 14.6],
+        [-0.6, 16.6],
+        [1.6, 17.95],
+        [3.4, 17.7],
+        [4.3, 15.8],
+        [4.5, 12.6],
+        [4.6, 10.0]
+      ],
+      0.75,
+      68
+    ); // on from the well, past the shed's door, and back north to the second footbridge
+    W(
+      'back',
+      [
+        [4.6, 7.65],
+        [5.0, 5.9],
+        [4.6, 3.6]
+      ],
+      0.75,
+      69
+    ); // from the second footbridge up to the square
+    W('quay', [[5.0, 5.2], [7.4, 6.0], [9.3, 7.2], fromJetty.on, fromJetty.into], 0.7, 70); // and off it, the lane to the jetty
     W(
       'east',
-      [
-        [SQ[0] + 2.8, SQ[1] + 0.3],
-        ...kk([
-          [3.9, 0.5],
-          [6.0, 1.85],
-          [7.6, 2.45]
-        ]),
-        fromEast.on,
-        fromEast.into,
-        fromEast.end
-      ],
+      [[4.2, 1.2], [6.4, 2.4], [8.8, 3.5], [11.0, 3.95], fromEast.on, fromEast.into, fromEast.end],
       0.9,
       65
-    ); // east to the bridge
+    ); // east, below grandma's house, to the meadow's bridge
     W(
       'west',
       [
-        [SQ[0] - 5.0, SQ[1] + 0.4],
-        [-8.0, -0.9],
-        [-11.2, -0.75],
-        [-13.6, -0.7],
-        [-15.6, -1.3],
-        [pcx + 2.4, pcz - 2.6],
-        [pcx, pcz - 2.75],
-        [pcx - 2.4, pcz - 2.55],
-        [pcx - 3.5, pcz - 2.2]
+        [-4.4, 1.2],
+        [-7.6, 1.75],
+        [-10.6, 0.9],
+        [-12.1, -0.2],
+        [-13.9, -1.75],
+        [-16.0, -1.6],
+        [-18.2, 0.2]
       ],
       0.8,
       66
-    ); // west, through the arch in the park's hedge, and along the pond's north bank in front of its benches
+    ); // west, in front of the shop, through the rose arch in the park's hedge, to where the park's two ways part
+    W(
+      'play',
+      [
+        [-18.2, 0.2],
+        [-19.8, -0.6],
+        [-21.0, -2.1]
+      ],
+      0.8,
+      71
+    ); // up to the right: the playground's sand
+    W(
+      'pond',
+      [
+        [-18.2, 0.2],
+        [-20.6, 0.5],
+        [-22.5, 1.8],
+        [-23.5, 3.2],
+        [-25.0, 4.2],
+        [-26.4, 4.6]
+      ],
+      0.75,
+      72
+    ); // down to the left: along the pond's north and west bank, round the pine spur, to the purple hut's shelf
     stones(
       [
-        [-24.0, -1.2],
-        [-24.8, -0.95],
-        [-25.6, -0.85],
-        [-26.4, -0.95],
-        [-27.2, -1.25],
-        [-28.0, -1.6]
+        [-27.0, 4.75],
+        [-27.6, 4.8],
+        [-28.2, 4.7]
       ],
       166
-    ); // on to the purple hut's knoll
+    ); // up onto the shelf, to the hut's door
     W(
       'north',
-      [
-        fromNorth.end,
-        fromNorth.into,
-        fromNorth.on,
-        ...kk([
-          [5.9, -4.4],
-          [5.35, -3.3],
-          [5.5, -1.6],
-          [6.05, 0.2],
-          [6.5, 1.75]
-        ])
-      ],
+      [fromNorth.end, fromNorth.into, fromNorth.on, [10.3, -6.6], [10.6, -4.4], [10.5, -1.8], [10.6, 0.6], [10.9, 3.0]],
       0.85,
       67
-    ); // from the north bridge past the terrace's east stairs, down to the east lane
+    ); // from the forest's bridge, behind grandma's house, down to the east lane
     // How the ways join (Oscar, of the forest: "the connections for other paths also feel weird. like just things added on
     // top of each other instead of truly being connected"): a side way's end runs on to the middle of the way it joins and is
     // laid first, so that way's cobbles go on over it and no blunt end lies across them; the landings' wide starts are laid
@@ -496,21 +557,74 @@ export default {
     // island. but overall i think we can also use less paths there". Her terrace, the stairs, the shop, the zipline's mat,
     // the pen and the jetty are found across the grass. (Each way's outline still goes into `laid`: no tree or flower
     // stands on it.) The square round the fountain stays cobbled: a village square, not a way.
-    const stoneY = (x, z) => riseAt(x, z) ?? H_GRASS;
+    const stoneY = (x, z) => (inPoly(HIGH, x, z) ? H_HIGH : (riseAt(x, z) ?? H_GRASS));
     // (the north and east ways run on up to their planks themselves, so their landings need no stones of their own)
-    laid.push(fromNorth.flare, fromEast.flare);
-    for (const k of ['north', 'south', 'east', 'west']) {
+    laid.push(fromNorth.flare, fromEast.flare, fromJetty.flare);
+    for (const k of Object.keys(WAYS)) {
       const [line, w, seed] = WAYS[k];
       laid.push(ribbon(line, w, seed));
       mockTrail('stones', root, line, w, seed, stoneY);
     }
-    cobbledRound(root, lay, SQ[0], SQ[1], 6.0, 3.1, 61, 1.25); // the square round the fountain, up to the houses' doors
-    // the playground's sand, in the park north of the pond
-    const PLAY = [-19.2, -6.0];
-    lay(blob(PLAY[0], PLAY[1], 4.9, 2.4, 68, 44, 0.06), sandP);
+    // the square: not a round in front of a row, but cut to the doors that stand round it (it narrows at each lane)
+    const SQUARE = shoreThrough(
+      [
+        [-6.4, 1.5],
+        [-5.2, -0.2],
+        [-3.7, -1.5],
+        [-2.3, -3.0],
+        [-0.3, -3.6],
+        [1.6, -4.0],
+        [3.6, -3.9],
+        [5.2, -2.9],
+        [6.3, -1.4],
+        [7.2, 0.6],
+        [7.0, 2.6],
+        [5.2, 3.9],
+        [2.6, 4.5],
+        [-0.4, 4.6],
+        [-3.2, 3.6],
+        [-5.4, 2.6]
+      ],
+      61,
+      6,
+      0.06
+    );
+    cobbledRound(root, lay, SQ[0], SQ[1], 8.4, 8.4, 61, 1.25, undefined, SQUARE);
+    // the lanes as a map, for finding a far way (paper.js wayTo; a tap from the park on the square goes through the arch,
+    // one across the brook goes over a footbridge): each lane's line, its ends joined to the nearest point of another
+    // lane, and a ring round the fountain that the square's lanes all join
+    {
+      const nodes = [],
+        edges = [],
+        ids = {};
+      for (const [k, [line]] of Object.entries(WAYS)) {
+        ids[k] = line.map(p => nodes.push(p) - 1);
+        for (let i = 1; i < ids[k].length; i++) edges.push([ids[k][i - 1], ids[k][i]]);
+      }
+      const ring = [
+        [SQ[0] - 3.0, SQ[1] + 0.4],
+        [SQ[0] - 0.4, SQ[1] + 2.6],
+        [SQ[0] + 3.0, SQ[1] + 1.2],
+        [SQ[0] + 1.2, SQ[1] - 2.4],
+        [SQ[0] - 2.2, SQ[1] - 1.6]
+      ].map(p => nodes.push(p) - 1);
+      ring.forEach((i, n) => edges.push([i, ring[(n + 1) % ring.length]]));
+      const far = (a, b) => Math.hypot(nodes[a][0] - nodes[b][0], nodes[a][1] - nodes[b][1]);
+      for (const k of Object.keys(ids))
+        for (const end of [ids[k][0], ids[k][ids[k].length - 1]]) {
+          let best = -1;
+          for (let j = 0; j < nodes.length; j++)
+            if (!ids[k].includes(j) && (best < 0 || far(end, j) < far(end, best))) best = j;
+          if (best >= 0 && far(end, best) < 3.2) edges.push([end, best]);
+        }
+      S.routes(nodes, edges);
+    }
+    // the playground's sand, on the park's grown west shoulder: about 14 by 8 steps of it
+    const PLAY = [-23.7, -5.4];
+    lay(blob(PLAY[0], PLAY[1], 6.9, 3.9, 68, 48, 0.05), sandP);
 
     /* ---------------- her house, on the terrace ---------------- */
-    const HOUSE = cottage(S, 0.3 * K, H_HIGH, -5.5 * K, 'voordeur', { onTap: () => (post && post.tapHouse('home')) || HOUSE.toggle() }); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
+    const HOUSE = cottage(S, HX, H_HIGH, HZ, 'voordeur', { onTap: () => (post && post.tapHouse('home')) || HOUSE.toggle() }); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
     const parcel = S.figure('kerstpak-cadeau', { ...CARDS5.cadeau, size: 0.95 });
     const target = S.at([HOUSE.x + 1.15, HOUSE.z + HOUSE.d / 2 + 1.9]);
     parcel.g.visible = false;
@@ -570,52 +684,45 @@ export default {
     const beds = [-1, 1].map(s =>
       flowerBed(
         S,
-        0.3 * K + s * 3.7,
+        HX + (s < 0 ? -3.5 : 2.9),
         H_HIGH,
-        -5.5 * K + 0.15,
+        HZ + 0.15,
         320 + s,
         bunch,
-        3.6,
-        2.0,
+        s < 0 ? 3.4 : 2.4,
+        s < 0 ? 2.0 : 1.7,
         s < 0 ? ['#e98f8f', '#f2c65c'] : ['#bba6ea', '#f4a6c4'],
         bedFlowers
       )
     );
     // toy windmills (his idea too): one at the outer corner of each flower bed, one by the unicorns' gate, the playground, the pond. A tap, or running past, spins them
     const mills = [
-      pinwheel(S, 0.3 * K - 5.75, H_HIGH, -5.5 * K + 1.15),
-      pinwheel(S, 0.3 * K + 5.75, H_HIGH, -5.5 * K + 1.15, '#9ed9cf', '#f6efe2'),
-      pinwheel(S, -5.6, H_HIGH, -10.6, '#bba6ea', '#f2c65c', 0.65), // (by the old babies' pen)
-      pinwheel(S, PLAY[0] + 5.6, H_GRASS, PLAY[1] + 2.0, '#e98f8f', '#f6efe2'), // (at the playground sand's south-east corner)
-      pinwheel(S, pcx - 3.0, H_GRASS, pcz + 2.6, '#9ed9cf', '#f4a6c4')
+      pinwheel(S, -7.7, H_HIGH, -11.3), // (the one she runs past on the garden path)
+      pinwheel(S, PLAY[0] + 6.4, H_GRASS, PLAY[1] + 3.6, '#e98f8f', '#f6efe2'), // (where the way comes up to the playground's sand)
+      pinwheel(S, pcx - 3.4, H_GRASS, pcz + 3.4, '#9ed9cf', '#f4a6c4')
     ];
     // the flower pots by the front door: paper cards in the beds' field (the grey stand-in for a watering can is gone: the
     // real can is the farm's)
-    [-1.3, -0.75, 0.75, 1.3].forEach((dx, i) => {
-      const [x, z] = [0.3 * K + dx, -5.5 * K + 1.6];
-      bedFlowers.add('pot', x, H_HIGH, z, { v: i, flip: false });
+    // (two by the step are enough, not a row: Oscar's plan, "break up the line of identical flowerpots")
+    [
+      [-0.72, 1.45],
+      [0.8, 1.62]
+    ].forEach(([dx, dz], i) => {
+      const [x, z] = [HX + dx, HZ + dz];
+      bedFlowers.add('pot', x, H_HIGH, z, { v: i * 2, flip: i === 1 });
       S.solid({ x, z, r: 0.1 });
     });
     bedFlowers.build();
 
     /* ---------------- the square: fountain, stall, benches, lanterns ---------------- */
     const theFountain = fountain(S, SQ[0], H_GRASS + 0.015, SQ[1]);
-    const theStall = stall(S, ...T(37, 40.5), H_GRASS); // the fruit stall: a real one now (props.js). A tap, and an apple to give away
+    const STALL = [-3.6, 5.0]; // (at the mouth of the lane to the gardens, on its west side: clear of grandma, and not between the camera and the fountain)
+    const theStall = stall(S, ...STALL, H_GRASS); // the fruit stall: a real one now (props.js). A tap, and an apple to give away
     // the neighbours' houses: a row against the foot of the hill, the stairs up to her house between them, their gables to
     // the square (village.js). West of the stairs the accordion man's, the clothes shop, the window lady's; east of them
     // grandma's and the post office (Oscar, 2026-12-20: "add the new people")
     const HOUSES = {
-      muzikant: townhouse(S, -10.0, H_GRASS, -5.25, {
-        w: 2.3,
-        h: 2.0,
-        gable: 'bell',
-        wall: '#d8ecd0',
-        roof: '#7a8f9a',
-        door: '#c0504d',
-        shutter: '#e8d9a8',
-        seed: 1
-      }),
-      raam: townhouse(S, -1.9, H_GRASS, -5.3, {
+      raam: townhouse(S, -0.95, H_GRASS, -4.35, {
         w: 2.2,
         h: 2.3,
         gable: 'step',
@@ -623,9 +730,34 @@ export default {
         roof: '#b85c48',
         door: '#9B7FD0',
         shutter: '#8fb8b0',
-        seed: 2
+        seed: 2,
+        yaw: 0.14
       }),
-      oma: townhouse(S, 3.0, H_GRASS, -5.3, {
+      // (the high gable, furthest back; the post office's roof a step lower beside it)
+      muzikant: townhouse(S, 2.55, H_GRASS, -5.55, {
+        w: 2.3,
+        h: 2.45,
+        gable: 'bell',
+        wall: '#d8ecd0',
+        roof: '#7a8f9a',
+        door: '#c0504d',
+        shutter: '#e8d9a8',
+        seed: 1,
+        yaw: -0.105
+      }),
+      post: townhouse(S, 5.95, H_GRASS, -4.2, {
+        w: 2.6,
+        h: 2.05,
+        gable: 'step',
+        wall: '#f5e6b0',
+        roof: '#9a4a3a',
+        door: '#d9706c',
+        shutter: '#5f86b0',
+        seed: 4,
+        yaw: -0.33
+      }),
+      // (the short east wing, turned in towards the fountain; the east lane leaves below it)
+      oma: townhouse(S, 8.15, H_GRASS, -0.95, {
         w: 2.4,
         h: 2.0,
         gable: 'point',
@@ -633,35 +765,32 @@ export default {
         roof: '#c27a5a',
         door: '#e2b04a',
         shutter: '#7fa6c9',
-        seed: 3
-      }),
-      post: townhouse(S, 6.7, H_GRASS, -5.25, {
-        w: 2.6,
-        h: 2.3,
-        gable: 'step',
-        wall: '#f5e6b0',
-        roof: '#9a4a3a',
-        door: '#d9706c',
-        shutter: '#5f86b0',
-        seed: 4
+        seed: 3,
+        yaw: -0.56
       })
     };
+    // (cobbles fan out to each doorstep)
+    for (const [k, hh] of Object.entries(HOUSES)) {
+      const [ax, az] = hh.loc(hh.doorX, hh.d / 2 + 0.5);
+      lay(blob(ax, az, 0.95, 0.75, 610 + k.length, 18, 0.06), ground('cobble'));
+    }
+    const OMA_BENCH = HOUSES.oma.loc(-0.6, HOUSES.oma.d / 2 + 0.55);
     // two benches looking at the pond, one at the square
     const benches = [
-      [pcx - 1.5, pcz - 3.55],
-      [pcx + 1.6, pcz - 3.55], // (back a little: the lane runs along the bank in front of them)
-      [5.1, -3.55] // grandma's, beside her front door
+      [PLAY[0] - 5.6, PLAY[1] - 2.9],
+      [PLAY[0] + 5.2, PLAY[1] - 3.1], // (at the sand's back margins: the middle and the front stay free for running)
+      OMA_BENCH // grandma's, against her plain wall beside her front door
     ].map(([x, z], i) => bench(S, x, H_GRASS, z, 0));
     // lanterns, each beside a path: a tap lights one, a tap puts it out (Oscar: "let me turn them on")
     const lamps = [
-      [-4.9, 0.6], // the square's west rim
-      [6.9, 2.3], // and its east
-      [2.1, 5.7], // by the lane south, near the brook
-      [8.6, -2.0], // by the lane from the forest's bridge
-      [-12.7, 1.0], // beside the arch in the hedge
-      [10.9, 2.3], // by the lane to the meadow's bridge
-      [-2.7, 6.9], // at the village end of the footbridge
-      [pcx - 3.4, pcz - 3.2] // where the stones to the cat's door begin (behind the lane: in front, it stood before her)
+      [-6.3, 0.9], // the square's west rim, by the shop's front
+      [6.75, -2.2], // and between the post office and grandma's
+      [-2.9, 5.2], // by the lane south, towards the brook
+      [11.5, -3.6], // by the lane from the forest's bridge
+      [-11.9, 0.9], // beside the rose arch
+      [11.9, 2.6], // by the lane to the meadow's bridge
+      [3.5, 6.5], // on the brook's bank, between the two footbridges
+      [-19.3, 1.1] // where the park's two ways part, behind the pond
     ].map(([x, z], n) => lantern(S, x, inPoly(HIGH, x, z) ? H_HIGH : H_GRASS, z, n));
 
     // pigeons on the square, pecking between the cobbles on its open south and east side (Oscar, 2026-12-19: "de duif op het
@@ -690,15 +819,17 @@ export default {
     /* ---------------- the playground: the swing and the slide (toys.js), and a ball ---------------- */
     // side by side, west to east: the seesaw, the swing (a little further back), the slide. One behind another, each was
     // half hidden from the front (the seesaw ran across her feet on the swing, its end across the swing's legs: 2026-12-01)
-    const SS = [PLAY[0] - 3.4, PLAY[1] + 0.9],
-      SW = [PLAY[0] - 0.0, PLAY[1] - 0.6],
-      SL = [PLAY[0] + 1.9, PLAY[1] + 0.9];
+    // the swing back left with its whole flight clear, the slide back right running out onto empty sand, the seesaw on the
+    // left flank; the middle and the front are free (docs/islands/dorp-v3-plan.md)
+    const SS = [PLAY[0] - 4.6, PLAY[1] + 1.2],
+      SW = [PLAY[0] - 2.2, PLAY[1] - 1.9],
+      SL = [PLAY[0] + 1.0, PLAY[1] - 1.7];
     const theSwing = swing(S, SW[0], H_GRASS + 0.015, SW[1]),
       theSlide = slide(S, SL[0], H_GRASS + 0.015, SL[1]),
       theSeesaw = seesaw(S, SS[0], H_GRASS + 0.015, SS[1]); // (at the front of the sand, left of the slide's ladder: both ends on the sand)
     // the ball, and the dog who lives on the fountain square and fetches it (dog.js). It waits at the front of the sand,
     // between the swing and the slide's ladder, in the open (Oscar, 2026-12-07: behind the slide it was too hard to see)
-    const theBall = ball(S, SL[0] - 1.0, H_GRASS + 0.015, SL[1] + 1.2),
+    const theBall = ball(S, PLAY[0] + 0.6, H_GRASS + 0.015, PLAY[1] + 1.6),
       theDog = dog(S, SQ[0] - 1.5, SQ[1] + 1.2, theBall); // on the square, in the open
     // who else lives here (critters.js): the hen and her chicks by the carrot patch, the pig in its mud, two ducks on the pond
     const pondSpots = [
@@ -709,9 +840,11 @@ export default {
     ];
     /* ---------------- the vegetable gardens, in the south (farm.js): the well, the can, three rows to sow, the scarecrow, a shed ----------------
        (the farm's animals live on the meadow's farm now: Oscar, 2026-12-20, "yes, makes sense") */
-    const theWell = well(S, F[0] + 0.3, H_GRASS, F[1] - 1.8),
-      crow = scarecrow(S, F[0] - 7.6, H_GRASS, F[1] - 0.1);
-    const theShed = shed(S, F[0] + 5.6, H_GRASS, F[1] + 1.6);
+    const WELL = [-0.5, 14.1]; // (a step east of the lane's line: straight ahead of it, its roof hid the lane from the finger)
+    const theWell = well(S, WELL[0], H_GRASS, WELL[1]),
+      crow = scarecrow(S, F[0] - 7.9, H_GRASS, F[1] + 0.2);
+    const SHED = [2.5, 16.5];
+    const theShed = shed(S, SHED[0], H_GRASS, SHED[1]);
     const live = {
       eend1: duck(S, ...pondSpots[0], 'eend1', pondSpots),
       eend2: duck(S, ...pondSpots[1], 'eend2', [pondSpots[1], pondSpots[2], pondSpots[3], pondSpots[0]])
@@ -719,28 +852,29 @@ export default {
     const secret = pondSecret(S, [pcx + 0.1, pcz + 0.05], H_GRASS + 0.02, [live.eend1.f, live.eend2.f]); // the pond's secret: with the snorkel, a dive in the middle, and up she comes with something funny (pondsecret.js)
 
     const flies = {
-      vlinder1: butterfly(S, 0.3 * K - 3.6, -5.5 * K + 0.3, 'v1'),
-      vlinder2: butterfly(S, 0.3 * K + 3.7, -5.5 * K + 0.2, 'v2', '#9ed9cf', '#f6efe2'),
+      vlinder1: butterfly(S, HX - 3.5, HZ + 0.3, 'v1'),
+      vlinder2: butterfly(S, HX + 2.9, HZ + 0.2, 'v2', '#9ed9cf', '#f6efe2'),
       vlinder3: butterfly(S, F[0] - 2.4, F[1] + 1.6, 'v3', '#f2c65c', '#e98f8f')
     };
     const theFarm = farm(S, {
-      can: [F[0] + 1.7, F[1] - 1.3],
+      can: [WELL[0] + 1.5, WELL[1] + 0.5],
       well: theWell,
-      rows: [0, 1, 2].map(i => [F[0] - 4.6, F[1] - 0.6 + i * 0.95]),
+      rows: [0, 1, 2].map(i => [F[0] - 4.6, F[1] - 0.9 + i * 0.95]),
       y: H_GRASS,
     }); // (three rows of four holes; what comes up from each is a surprise)
     // the neighbours' own plots beside it: dug beds with their rows coming up green, each a little different
+    // (along the one hedge the gardens share)
     const GARDEN_BEDS = [
-      [F[0] + 2.6, F[1] + 2.4, 1.5, 0.7],
-      [F[0] - 1.6, F[1] + 3.6, 1.6, 0.65],
-      [F[0] + 6.2, F[1] - 1.2, 1.2, 0.6]
+      [-8.9, 12.7, 1.4, 0.6],
+      [-5.6, 13.3, 1.3, 0.55],
+      [1.9, 13.4, 1.0, 0.5]
     ];
     for (const [i, [bx, bz, rx, rz]] of GARDEN_BEDS.entries()) lay(blob(bx, bz, rx, rz, 880 + i, 28, 0.05), paper('#a07c55'));
-    mills.push(pinwheel(S, F[0] - 2.6, H_GRASS, F[1] + 2.4, '#f2c65c', '#e98f8f'));
+    mills.push(pinwheel(S, F[0] - 1.6, H_GRASS, F[1] + 2.9, '#f2c65c', '#e98f8f'));
 
     /* ---------------- the unicorns' meadow: a fence with an open gate, and the race arch beside it ---------------- */
     // on the hill beside her house, west of her garden (Oscar, 2026-12-20: "pen besides house sounds nice, makes it feel more personal")
-    const PEN = [-11.8, -15.5, -6.6, -12.5]; // (at the hill's back: in front, the houses of the square stood between it and the camera)
+    const PEN = [-5.6, -15.4, -2.0, -12.8]; // (at the hill's back: in front, the houses of the square stood between it and the camera)
     {
       const [x0, z0, x1, z1] = PEN,
         g0 = (x0 + x1) / 2 - 0.7,
@@ -759,9 +893,10 @@ export default {
           );
         S.wall((ax + bx) / 2, (az + bz) / 2, Math.abs(bx - ax) / 2 + 0.12, Math.abs(bz - az) / 2 + 0.12);
       };
-      rail(x0, z0, g0, z0);
-      rail(g1, z0, x1, z0);
-      rail(x0, z1, x1, z1);
+      // (the gate is in its south side, towards the lawn)
+      rail(x0, z0, x1, z0);
+      rail(x0, z1, g0, z1);
+      rail(g1, z1, x1, z1);
       rail(x0, z0, x0, z1);
       rail(x1, z0, x1, z1);
     }
@@ -796,19 +931,18 @@ export default {
     // bridge, and her shrinking potion makes it small again: pumpkin.js, potion.js)
     const thorns = pumpkin(S, 8.3 * K + 3.6, DECK, 2.4 * K, 1.2, potion, STORY.drankje, 0);
     // the clothes shop with its shopkeeper, on the green between the square and the unicorns' meadow (props.js shop); and coins lying about, here and there
-    const theShop = shop(S, SHOP[0], SHOP[1], H_GRASS);
+    const theShop = shop(S, SHOP[0], SHOP[1], H_GRASS, SHOP_YAW);
     // the fortune-teller cat's hut: go in for a hint (fortune.js, set-kat.js). Tucked away past the duck pond in a ring of pines
     // on a grove of its own (Oscar: on the lawn it stood too much in the open, "it should be a bit more ... hidden"); from the
     // village only its star shows over the trees. Stepping stones lead there from the pond
     const theHut = hut(S, HUT[0], H_G, HUT[1]);
+    // pines behind it and at its sides; its south side stays clear, so the purple roof, the little door and she share the picture
     for (const [x, z, h] of [
-      [-32.7, -4.0, 1.9],
-      [-30.8, -4.6, 2.1],
-      [-28.7, -4.0, 1.8],
-      [-33.3, -1.7, 1.7],
-      [-32.2, 0.4, 1.6],
-      [-28.9, 0.6, 1.5],
-      [-33.2, 0.0, 1.3]
+      [-30.9, 1.5, 1.9],
+      [-29.4, 0.9, 2.1],
+      [-27.6, 1.6, 1.6],
+      [-32.2, 3.2, 1.8],
+      [-31.7, 5.5, 1.6]
     ])
       S.pine(
         x,
@@ -818,10 +952,9 @@ export default {
         ['#6f9670', '#7fa676', '#5f8665'][Math.round(x * z) % 3 < 0 ? 0 : Math.round(x * z) % 3]
       );
     for (const [cx, cz] of [
-      [-15.6, -2.9], // (in the park, inside the hedge by the arch)
-      // (on the lawn just in front of the garden's bed, off its corner)
-      [-8.4, 18.75],
-      [3.4, 11.4],
+      [-16.2, -3.4], // (in the park, inside the hedge by the arch)
+      [-8.6, 18.2], // (at the gardens' far end, past the rows)
+      [2.6, 10.6], // (on the brook's south bank, between the two footbridges)
       [13.8, -5.2],
       [15.0, 3.7]
     ])
@@ -848,12 +981,15 @@ export default {
     }
     // the people of the village (folk.js): grandma knitting on the square's bench, the accordion player on the square, the gardener asleep
     // in his wheelbarrow by the carrots, the fisherman at the pond
+    const [mzx, mzz] = HOUSES.muzikant.loc(-0.8, HOUSES.muzikant.d / 2 + 0.5);
     const folk = {
-      oma: grandma(S, 5.1, -3.55, benches[2]),
-      // (in the gap between the clothes shop and the window lady's house: in front of a door he hid her at it)
-      muzikant: player(S, -3.75, -3.85),
-      tuinman: gardener(S, F[0] - 4.4, F[1] - 2.9, theFarm),
-      visser: fisher(S, pcx + 2.62, pcz - 0.4, -1)
+      oma: grandma(S, OMA_BENCH[0], OMA_BENCH[1], benches[2]),
+      // (on a narrow stoop beside his own door, off the postman's way along the doorsteps)
+      muzikant: player(S, mzx, mzz),
+      // (asleep in the shed's shade, by the path back)
+      tuinman: gardener(S, SHED[0] - 1.7, SHED[1] + 0.2, theFarm),
+      // (on the pond's far shoulder, seen across the water from its near bank, out of the paper boat's way)
+      visser: fisher(S, pcx + 2.05, pcz - 1.75, -1)
     };
     // gifts kept and worn (gifts.js): grandma tucks a flower into her hair, the pig wears a boot upside down as a hat
     const wearers = [
@@ -875,21 +1011,102 @@ export default {
     ];
     // the park's hedge: clipped beech from the hill's corner down to the brook, the lane through a white arch with roses
     // (village.js). It parts the park from the square, it does not shut it: the arch is always open
+    // (the hedge jogs where the lane goes through, and the arch stands across the jog, turned towards the square: seen
+    // square on from the south it was a thin white line)
     hedge(
       S,
       [
-        [-12.9, -7.0],
-        [-13.6, -4.0],
-        [-13.6, -0.7],
-        [-13.8, 0.6],
-        [-14.3, 2.6],
-        [-15.2, 4.1]
+        [-15.65, -5.7],
+        [-14.6, -3.9],
+        [-13.4, -2.5],
+        [-12.5, -1.7]
       ],
       H_GRASS,
-      [[-13.6, -0.7, 0.85]],
+      [],
       23
     );
-    arch(S, [-13.62, -1.5], [-13.62, 0.1], H_GRASS);
+    hedge(
+      S,
+      [
+        [-13.65, -0.15],
+        [-13.2, 0.9],
+        [-12.7, 2.3],
+        [-12.4, 3.7]
+      ],
+      H_GRASS,
+      [],
+      24
+    );
+    arch(S, [-13.6, -0.25], [-12.45, -1.65], H_GRASS);
+    // the low lip along the front of her shelf, west of the stair: it keeps the square out of her garden's picture and
+    // stays under it itself; east of the stair, on the outside of the bend, a taller leafy bank
+    hedge(
+      S,
+      [
+        [-17.3, -7.0],
+        [-14.5, -6.4],
+        [-11.9, -6.2],
+        [-9.0, -6.5],
+        [-6.4, -7.15],
+        [-5.55, -7.3]
+      ],
+      H_HIGH,
+      [],
+      25,
+      0.2
+    );
+    hedge(
+      S,
+      [
+        [-3.2, -8.0],
+        [-2.2, -8.6],
+        [-0.6, -9.75]
+      ],
+      H_HIGH,
+      [],
+      26,
+      0.9
+    );
+    // the curving bank between the playground's sand and the pond: the fisherman does not see the swing
+    hedge(
+      S,
+      [
+        [-29.9, -0.5],
+        [-27.9, -1.0],
+        [-25.9, -1.0],
+        [-23.9, -0.6],
+        [-22.2, 0.0]
+      ],
+      H_GRASS,
+      [],
+      27,
+      0.5
+    );
+    // and the one hedge the kitchen gardens share, the first footbridge's way through its opening to the well
+    hedge(
+      S,
+      [
+        [-10.5, 11.0],
+        [-7.2, 11.5],
+        [-3.9, 11.95]
+      ],
+      H_GRASS,
+      [],
+      28,
+      0.6
+    );
+    hedge(
+      S,
+      [
+        [-0.2, 12.4],
+        [1.1, 12.4],
+        [2.4, 12.4]
+      ],
+      H_GRASS,
+      [],
+      29,
+      0.6
+    );
     const omaKnoop = buttonFrom(S, folk.oma);
 
     /* ---------------- the village's own life (villagers.js): windows that answer, the window lady, the cat, the postman ---------------- */
@@ -913,27 +1130,35 @@ export default {
       }
     });
     const lady = windowLady(S, win);
-    const omaWin = HOUSES.oma.wins[0],
-      cat = sillCat(S, omaWin.at[0], omaWin.at[1] - omaWin.h / 2 - 0.06, omaWin.at[2] + 0.26);
+    const omaWin = HOUSES.oma.wins[1], // (upstairs, above her bench)
+      cat = sillCat(
+        S,
+        omaWin.at[0] + HOUSES.oma.out[0] * 0.26,
+        omaWin.at[1] - omaWin.h / 2 - 0.06,
+        omaWin.at[2] + HOUSES.oma.out[1] * 0.26
+      );
     {
+      // his round follows the bent line of doorsteps: out from each door a step, along to the next
       const D = k => HOUSES[k].doorAt,
-        st = D('post'),
-        R0 = -3.0,
-        round = [[st[0], st[1] + 0.4], [st[0], R0]];
-      for (const k of ['oma', 'raam', 'muzikant']) round.push([D(k)[0], R0], [D(k)[0], D(k)[1] + 0.4, k], [D(k)[0], R0]);
-      round.push([st[0], R0]);
-      const SHED_DOOR = [F[0] + 5.6 + 0.18, F[1] + 1.6 + 1.05];
+        O = k => {
+          const hh = HOUSES[k];
+          return hh.loc(hh.doorX, hh.d / 2 + 1.45);
+        },
+        round = [[D('post')[0], D('post')[1]], O('post')];
+      for (const k of ['oma', 'post', 'muzikant', 'raam']) if (k !== 'post') round.push(O(k), [...D(k), k], O(k));
+      round.push(O('post'));
+      const SHED_DOOR = [SHED[0] + 0.18, SHED[1] + 1.05];
       post = postman(S, {
         houses: HOUSES,
         round,
         // where each letter blows to: in the park's hedge by the arch, on the fruit stall's roof, in the brook against the
         // footbridge, on the scarecrow's hat, in the grass by the old babies' pen (x, y, z, up high, the ground under it)
         spots: [
-          [-13.12, H_GRASS + 0.02, -2.55],
-          [T(37, 40.5)[0], 2.05, T(37, 40.5)[1] + 0.1, true, H_GRASS],
-          [-0.95, H_GRASS + 0.03, 8.15],
-          [F[0] - 7.6, 1.6, F[1] - 0.05, true, H_GRASS],
-          [-6.0, H_HIGH + 0.02, -12.2]
+          [-14.2, H_GRASS + 0.02, -4.1],
+          [STALL[0], 2.05, STALL[1] + 0.1, true, H_GRASS],
+          [-1.25, H_GRASS + 0.03, 7.75],
+          [F[0] - 7.9, 1.6, F[1] + 0.25, true, H_GRASS],
+          [PEN[0] - 0.5, H_HIGH + 0.02, PEN[3] + 0.5]
         ],
         doors: { muzikant: 0, raam: 1, oma: 2, shed: 3, home: 4 },
         doorAt: k =>
@@ -949,7 +1174,7 @@ export default {
     // the little fall and out to sea
     const BOAT_OUT = [BROOK_SAND[3][0] + 0.45, BROOK_SAND[3][1] + 1.4];
     const theBoat = paperBoat(S, {
-      bank: [-18.4, H_GRASS + 0.01, 2.9],
+      bank: [-16.2, H_GRASS + 0.01, 5.6],
       path: [
         ...BROOK.map(([x, z]) => [x, H_GRASS + 0.02, z]),
         ...BROOK_SAND.map(([x, z]) => [x, H_SAND + 0.02, z]),
@@ -960,21 +1185,22 @@ export default {
       under: decks
     });
     // a water wheel in the brook below the square, turning by itself (its post on the gardens' bank)
-    const theWheel = waterWheel(S, -6.8, H_GRASS, 7.71, -0.219, 1);
+    const theWheel = waterWheel(S, -7.0, H_GRASS, 7.81, -0.18, 1);
     // reeds at the duck pond's far edge, and the ducklings behind them
-    const theReeds = reeds(S, pcx - 1.0, H_GRASS, pcz - 1.35, [
-      [pcx - 1.0, pcz - 0.9],
-      [pcx - 1.6, pcz],
-      [pcx - 0.8, pcz + 0.9],
-      [pcx + 0.4, pcz + 1.0],
-      [pcx + 1.4, pcz + 0.2],
-      [pcx + 0.9, pcz - 0.8],
-      [pcx - 0.4, pcz - 1.0]
+    const theReeds = reeds(S, pcx - 0.9, H_GRASS, pcz - 1.95, [
+      [pcx - 0.8, pcz - 1.3],
+      [pcx - 1.5, pcz - 0.3],
+      [pcx - 0.9, pcz + 1.0],
+      [pcx + 0.5, pcz + 1.3],
+      [pcx + 1.6, pcz + 0.6],
+      [pcx + 1.2, pcz - 0.7],
+      [pcx - 0.1, pcz - 1.3]
     ]);
     // a nest on the window lady's gutter, at the front corner by the stairs: seen from her own front garden on the
     // hill, heard from the square (the house is 2.3 to its eaves)
-    const theNest = nest(S, HOUSES.raam.x + HOUSES.raam.w / 2 + 0.06, H_GRASS + 2.3, HOUSES.raam.z + HOUSES.raam.d / 2 - 0.3); // grandma gives her smallest button for the witch's potion (potion.js)
-    const thePlane = plane(S, 0.3 * K + 4.6, H_HIGH, -5.5 * K + 2.5); // a paper aeroplane on the terrace: thrown from up here it sails out over the village (toys.js)
+    // (at her front corner towards the lane from home: seen from the bend)
+    const theNest = nest(S, ...(([nx, nz]) => [nx, H_GRASS + 2.3, nz])(HOUSES.raam.loc(-HOUSES.raam.w / 2 - 0.06, HOUSES.raam.d / 2 - 0.3)));
+    const thePlane = plane(S, -6.3, H_HIGH, -9.0); // a paper aeroplane on the terrace: thrown from up here it sails out over the village (toys.js)
     const flipper = dolphin(S, EAST); // leaps over her once on every crossing of the long bridge (critters2.js)
     theFountain.tapped = () => {
       if (theFarm.holding() && !theFarm.full()) S.walkBeside(SQ[0], SQ[1], () => theFarm.fill(), 1.45, 1.6);
@@ -989,28 +1215,48 @@ export default {
     const groundAt = (x, z) =>
         inPoly(HIGH, x, z)
           ? HIGH
-          : [GRASS, GRASS_N, GRASS_W, GRASS_S, GRASS_G].find(g => inPoly(g, x, z) && edgeDist(g, x, z) > 0.3) ||
-            [GRASS, GRASS_N, GRASS_W, GRASS_S, GRASS_G].find(g => inPoly(g, x, z)) ||
-            null,
+          : inPoly(GRASS, x, z)
+            ? GRASS
+            : null,
       yAt = (x, z) => (inPoly(HIGH, x, z) ? H_HIGH : (riseAt(x, z) ?? H_GRASS));
     const R = rng(91),
       feet = [];
+    const LEAF = ['#93b071', '#b3c98d'],
+      LEAF2 = ['#86a868', '#a9c283'],
+      APPLE = ['#d9806c', '#e9a48f'];
     const GROVES = [
-      ['pine', -12.4, -10.4, 1.6],
-      ['pine', -12.1, -8.6, 1.9], // the hill's west corner
-      ['pine', 4.4, -15.6, 1.8],
-      ['pine', 5.7, -14.7, 1.5], // the hill's back, east
-      [['#93b071', '#b3c98d'], -25.2, -3.6, 0.6],
-      [['#93b071', '#b3c98d'], -24.4, -7.6, 0.5], // the park's west side
-      [['#93b071', '#b3c98d'], -25.0, 2.6, 0.55], // the park's south-west, past the pond
-      [['#d9806c', '#e9a48f'], 5.4, 15.6, 0.6],
-      [['#d9806c', '#e9a48f'], 6.0, 17.6, 0.5], // apple trees at the gardens' east end
-      ['pine', -12.6, 15.2, 1.5] // and one pine behind the scarecrow
+      // a soft canopy behind her roof and at the garden's sides: round trees of different heights
+      [LEAF, -13.0, -15.7, 0.75, 1.5],
+      [LEAF2, -11.3, -16.2, 0.6, 1.9],
+      [LEAF, -9.1, -16.0, 0.8, 1.45],
+      [LEAF2, -15.6, -13.6, 0.65, 1.2],
+      [LEAF, -16.9, -10.9, 0.55, 1.0],
+      // the orchard shoulder on the right: the old babies' pen is behind it
+      [APPLE, -6.6, -14.9, 0.6, 1.3],
+      [APPLE, -6.3, -12.3, 0.55, 1.05],
+      // the leafy bank on the outside of the bend
+      [LEAF2, -2.4, -9.9, 0.7, 1.3],
+      [LEAF, -1.2, -11.0, 0.6, 1.1],
+      // behind the high gable and the post office
+      ['pine', 1.2, -8.9, 1.8],
+      ['pine', 4.0, -8.3, 1.6],
+      // the park: at the sand's back corners and on the curving bank
+      [LEAF, -30.1, -6.3, 0.55, 1.0],
+      [LEAF2, -20.4, -9.4, 0.55, 1.1],
+      [LEAF, -31.3, -2.7, 0.5, 1.0],
+      // the pine spur the hut's way goes round, in two staggered groups: the door shows only at the last turn
+      ['pine', -24.5, 1.7, 1.5],
+      ['pine', -25.5, 2.5, 1.7],
+      ['pine', -26.5, 3.0, 1.4],
+      // the gardens: apple trees at their east end, a pine at the hedge's far end
+      [APPLE, 5.5, 13.7, 0.5, 1.0],
+      [APPLE, 6.0, 15.2, 0.45, 1.2],
+      ['pine', -11.6, 12.4, 1.5]
     ];
-    GROVES.forEach(([kind, x, z, size], n) => {
+    GROVES.forEach(([kind, x, z, size, stick], n) => {
       const y = yAt(x, z);
       if (kind === 'pine') S.pine(x, z, y, size, ['#6f9670', '#7fa676', '#5f8665'][n % 3]);
-      else S.lollipop(x, z, y, size, kind[0], kind[1], 100 + n, 1.0 + (n % 3) * 0.2);
+      else S.lollipop(x, z, y, size, kind[0], kind[1], 100 + n, stick || 1.0 + (n % 3) * 0.2);
       feet.push([x, y, z]);
     });
     const grassOk = (x, z) => {
@@ -1027,17 +1273,26 @@ export default {
         !(x > PEN[0] - 0.2 && x < PEN[2] + 0.2 && z > PEN[1] - 0.2 && z < PEN[3] + 0.2) &&
         edgeDist(POND, x, z) > 0.25 &&
         !laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.22) &&
-        !(Math.abs(x - 0.3 * K) < 1.5 && z > -5.5 * K - 1.1 && z < -5.5 * K + 2.2) &&
-        !(Math.abs(Math.abs(x - 0.3 * K) - 3.7) < 2.3 && Math.abs(z - (-5.5 * K + 0.15)) < 1.5) &&
+        !(Math.abs(x - HX) < 1.5 && z > HZ - 1.1 && z < HZ + 2.2) &&
+        !(x > HX - 5.6 && x < HX + 4.5 && Math.abs(z - (HZ + 0.15)) < 1.5) &&
         !S.solids.some(q => Math.hypot(q.x - x, q.z - z) < 0.45)
       );
     };
     // the plots: [middle, half sizes, kind, colours]; each on a paler cut of grass
+    const PINK = ['#f4a6c4', '#e98f8f'];
     const PLOTS = [
-        [-3.4, -13.9, 1.6, 0.4, 'tulip', ['#e98f8f', '#d9706c']], // her garden's back, behind the house
-        [-21.6, 4.7, 1.1, 0.45, 'daisy', ['#f2efe6', '#f4a6c4']], // the park, south of the pond
-        [-8.6, 3.2, 1.6, 0.6, 'tulip', ['#f4a6c4', '#e98f8f']], // the green between the square and the park's hedge
-        [-8.2, 9.3, 1.3, 0.4, 'daisy', ['#f2c65c', '#f2efe6']], // wild flowers on the brook's far bank
+        // a sweep of pink flowers curling from the left of her door round the lawn's west side into the foreground
+        [-13.2, -12.0, 0.9, 0.35, 'tulip', PINK],
+        [-14.9, -11.2, 0.7, 0.5, 'tulip', PINK],
+        [-15.4, -9.6, 0.5, 0.7, 'tulip', PINK],
+        [-14.6, -8.1, 0.8, 0.45, 'tulip', PINK],
+        [-12.7, -7.5, 0.9, 0.35, 'tulip', PINK],
+        [-10.7, -7.5, 0.8, 0.3, 'tulip', PINK],
+        // and a few on the inside of the bend, by the stone cheek
+        [-6.9, -8.0, 0.5, 0.3, 'daisy', ['#f2efe6', '#f4a6c4']],
+        [-21.9, 7.3, 1.1, 0.45, 'daisy', ['#f2efe6', '#f4a6c4']], // the pond's near bank
+        [-8.4, 3.6, 1.5, 0.55, 'tulip', ['#f2c65c', '#e98f8f']], // the green between the square and the park's hedge
+        [-8.2, 9.6, 1.3, 0.4, 'daisy', ['#f2c65c', '#f2efe6']], // wild flowers on the brook's far bank
         [13.5, -1.3, 1.2, 0.5, 'daisy', ['#f2c65c', '#f2efe6']] // on the east knoll's slope
       ],
       planted = [];
@@ -1060,8 +1315,8 @@ export default {
     const clumps = [
       [PEN[0] - 0.3, PEN[3] + 0.3],
       [PEN[2] + 0.3, PEN[3] + 0.3],
-      [-14.2, -5.6],
-      [-15.0, 1.6],
+      [-16.2, -5.0],
+      [-13.4, 2.6],
       ...NOTCHES.flatMap(N => [N.at(N.tIn - 0.5, N.half + 0.9), N.at(N.tIn - 0.5, -N.half - 0.9)])
     ];
     for (const [cx, cz] of clumps)
@@ -1072,11 +1327,11 @@ export default {
       for (const dx of [-0.32, 0.3]) if (grassOk(x + dx, z + 0.18)) planted.push([x + dx, y, z + 0.18, { tuft: true }]); // and at the foot of every tree
     for (let i = planted.length - 1; i >= 0; i--) {
       const [x, , z] = planted[i];
-      if (Math.abs(x - SHOP[0]) < 2.4 && z > SHOP[1] - 1.4 && z < SHOP[1] + 2.4) planted.splice(i, 1);
+      if (Math.hypot(x - SHOP[0], z - SHOP[1]) < 3.0) planted.splice(i, 1);
     } // nothing grows in the shop or on its doorstep
     for (let i = planted.length - 1; i >= 0; i--) {
       const [x, , z, o] = planted[i];
-      if (x > F[0] - 6.6 && x < F[0] - (o && o.tuft ? 1.9 : 2.6) && z > F[1] - 2.2 && z < F[1] + 2.8)
+      if (x > F[0] - 6.6 && x < F[0] - (o && o.tuft ? 1.9 : 2.6) && z > F[1] - 2.5 && z < F[1] + 2.5)
         planted.splice(i, 1);
     } // nothing grows on the farm's dug bed (farm.js)
     // the neighbours' beds: rows of green coming up
@@ -1086,7 +1341,7 @@ export default {
     let pi = 0;
     const grass = meadow(S, planted.length, () => planted[pi++] || null, 401, 0, undefined, bunch);
 
-    const [sx, sz] = [0.3 * K, -7.3]; // on the hill, in front of her door
+    const [sx, sz] = [HX + 0.1, HZ + 2.35]; // a step onto the lawn, in front of her door
     // a jetty in the south-east, white with blue posts: the boat comes in here too (boat.js, jetty.js). Its planks begin in
     // its notch; its end stays where it always was
     {
@@ -1197,21 +1452,51 @@ export default {
       shots: [
         {
           name: 'thuis',
-          zone: [0.3 * K - 2.8, -5.5 * K + 0.9, 0.3 * K + 2.8, -6.4],
-          span: 9.5,
-          tall: 6.5,
-          rise: 0.3
-        }, // at her front door: close and low, the morning
+          zone: [-17.4, HZ - 1.2, -5.5, -6.6],
+          ax: -9.8,
+          az: -12.0,
+          fx: 0.55,
+          fz: 0.3,
+          span: 11.5,
+          tall: 7,
+          rise: 0.21,
+          ly: 0.5,
+          yaw: -0.3
+        }, // her garden: one settled view, nearly north, of the door, both beds and the first stretch of path; it barely moves while she plays on the lawn
+        { name: 'wei', zone: [PEN[0] - 0.4, PEN[1] - 0.8, PEN[2] + 1.0, PEN[3] + 1.5], span: 9, rise: 0.5 }, // the old babies' pen behind the orchard shoulder: its own close view
+        { name: 'bocht', zone: [-5.5, -11.6, -1.0, -3.4], span: 9, tall: 7, rise: 0.5 }, // the bend and the stair down: gliding with her, the treads and her feet in view
         {
           name: 'speeltuin',
-          zone: [PLAY[0] - 5.6, PLAY[1] - 3.0, PLAY[0] + 5.2, PLAY[1] + 2.6],
-          span: 12,
-          rise: 0.3,
-          yaw: 0.2
-        }, // the playground, seen a little from the east
-        { name: 'vijver', zone: [pcx - 5, PLAY[1] + 2.6, pcx + 5.6, pcz + 4.4], span: 10.5, rise: 0.38, yaw: 0.22 }, // the pond: closer, looking down on the water
-        { name: 'wei', zone: [PEN[0] - 0.8, PEN[1] - 0.8, PEN[2] + 0.8, PEN[3] + 1.6], span: 10, rise: 0.55 }, // the old babies' pen on the hill
-        { name: 'plein', zone: [-5.2, -4.4, 7.4, 2.4], span: 12, rise: 0.26 }, // the square, the houses' fronts behind it
+          zone: [PLAY[0] - 7.4, PLAY[1] - 4.4, PLAY[0] + 6.6, PLAY[1] + 4.2],
+          ax: PLAY[0],
+          az: PLAY[1] + 0.4,
+          fx: 0.45,
+          fz: 0.4,
+          span: 13.5,
+          rise: 0.37,
+          yaw: 0.12
+        }, // the playground, from its entrance at a child's height
+        {
+          name: 'hut',
+          zone: [-33.6, 1.0, -25.9, 8.4],
+          ax: HUT[0] + 0.6,
+          az: HUT[1] + 1.4,
+          fx: 0.4,
+          fz: 0.4,
+          span: 9.5,
+          rise: 0.3
+        }, // the purple hut on its shelf: the roof, the little door and her in one picture
+        {
+          name: 'vijver',
+          zone: [pcx - 4.6, pcz - 3.3, pcx + 5.2, pcz + 5.4],
+          ax: pcx + 0.2,
+          az: pcz + 0.6,
+          fx: 0.5,
+          fz: 0.45,
+          span: 11.5,
+          rise: 0.4
+        }, // the pond: from its near bank, the reeds, the ducks and the fisherman across the water
+        { name: 'plein', zone: [-6.2, -3.2, 8.2, 4.7], ax: 1.0, az: -1.1, fx: 0.75, fz: 0.7, span: 13, rise: 0.27 }, // the square: it settles as she clears the corner, the fountain just below the middle
         {
           name: 'brug-oost',
           zone: [8.3 * K + 5.2, 2.4 * K - 1.5, EAST.x1 - 0.2, 2.4 * K + 1.5],
@@ -1232,45 +1517,53 @@ export default {
           range: 2.2,
           play: false
         }, // the bridge to the forest: low and close behind her, the wood a wall ahead (Oscar, 2026-12-19: "when walking on the bridge to the forest, right now camera zooms out to show forest overview. but thats exactly what i dont want anymore")
-        { name: 'boerderij', zone: [F[0] - 9.6, F[1] - 3.7, F[0] + 9.6, F[1] + 4.8], span: 12.5, rise: 0.34 }, // the farm in the south
+        { name: 'boerderij', zone: [-12.4, 11.3, 6.6, 19.6], ax: -3.0, az: 15.0, fx: 0.55, fz: 0.4, span: 12.5, rise: 0.44 }, // the kitchen gardens: rows, can and well together, a strip of the brook behind, no town above the crops
         { name: 'dorp', span: 14 } // everywhere else
       ],
       spots: {
         wip: [SS[0], 0.6, SS[1]],
-        bank: [5.1 - 0.4, 0.42, -3.55 + 0.13],
+        bank: [OMA_BENCH[0] - 0.4, 0.42, OMA_BENCH[1] + 0.13],
         swing: [SW[0], 0.55, SW[1]],
         slide: [SL[0] + 1.4, 0.85, SL[1]],
         door: [HOUSE.x, H_HIGH + 0.6, HOUSE.z + HOUSE.d / 2],
-        fountain: [T(32, 41)[0], 0.5, T(32, 41)[1]]
+        fountain: [SQ[0], 0.5, SQ[1]]
       },
       /** named places of the old map, for tests and for the plan: where they are on this set */
       places: {
         start: [sx, sz],
         fountain: [SQ[0], SQ[1] + 2.0],
-        stall: T(37, 41.8),
+        stall: [STALL[0] - 0.2, STALL[1] + 1.3],
         swing: [SW[0], SW[1] + 0.95],
         slide: [SL[0] - 0.4, SL[1] + 0.15],
-        pond: [pcx, pcz + 2.6],
-        bench: [5.1, -2.75],
+        pond: [pcx - 0.2, pcz + 3.3],
+        bench: [OMA_BENCH[0], OMA_BENCH[1] + 0.8],
         pen: [(PEN[0] + PEN[2]) / 2, PEN[3] + 0.9],
         arch: T(44.5, 46.6),
         pole: [12.43, -6.39], // the zipline's mat (its post stands just past it)
-        shed: [F[0] + 5.6, F[1] + 2.9],
-        well: [F[0] + 0.3, F[1] - 0.8],
-        rows: [F[0] - 4.6, F[1] - 0.35],
-        crow: [F[0] - 7.6, F[1] + 1.0],
+        shed: [SHED[0] + 0.2, SHED[1] + 1.4],
+        well: [WELL[0], WELL[1] + 1.0],
+        rows: [F[0] - 4.6, F[1] - 0.65],
+        crow: [F[0] - 7.9, F[1] + 1.3],
         north: [6 * K, -5.5 * K - 3.5],
         east: [8.3 * K + 1.9, 2.4 * K],
         thorns: [8.3 * K + 2.5, 2.4 * K],
         jetty: fromJetty.into,
         bank: [-8.2, 10.2],
         knoll: [11.2, -1.3],
-        stones: [-23.6, -2.0],
+        stones: [-24.4, 3.9],
         square: [SQ[0] - 2.0, SQ[1] + 1.6],
-        brook: [-6.0, 7.6],
-        hedgearch: [-12.6, -0.7],
-        hut: [HUT[0] + 2.4, HUT[1] + 1.6],
-        houses: [1.0, -3.2]
+        brook: [-6.0, 6.7],
+        hedgearch: [-11.4, 0.4],
+        hut: [HUT[0] + 0.9, HUT[1] + 2.0],
+        houses: [2.2, -2.2],
+        // the walk from home, in order (docs/islands/dorp-v3-plan.md)
+        garden: [-13.6, -10.2],
+        lawnedge: [-9.0, -7.6],
+        bend: [-4.5, -9.7],
+        stairfoot: [STAIR_X, STAIR_FOOT + 0.5],
+        corner: [-2.0, -1.0],
+        play: [PLAY[0] + 0.4, PLAY[1] + 2.6],
+        gardens: [-1.9, 12.9]
       }
     };
   }

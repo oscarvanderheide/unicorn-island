@@ -835,7 +835,7 @@ function stepSeaLife(dt) {
 /** build one set at its place in the world */
 /** where the birdwatcher hides on each island (the world's measure), a few steps from the birds he watches (watcher.js) */
 const WATCH = {
-  dorp: [-22.6, 4.6], // (the park, south-west of the duck pond: 2026-12-20, the village redone)
+  dorp: [-22.9, 7.9], // (the park, on the duck pond's near bank at its south-west: 2026-12-20, the walk from home)
   bos: [3.8, -38.2],
   wei: [47.55, -5.07], // (on the corn's ragged margin in the north-east, by the poppies: 2026-12-20, the meadow walked west to east)
   strand: [53, 33.4],
@@ -849,9 +849,9 @@ const HIDES = {
   dorp: [
     // (the kennel just off the lane to the gardens before the brook, the apple crates east of the fruit stall by the knoll,
     // the washing line behind her house on the hill: 2026-12-20, the village redone)
-    [-2.9, 6.0],
-    [11.1, -2.2],
-    [-3.6, -12.4]
+    [0.5, 6.2],
+    [11.9, -3.3],
+    [-13.4, -15.3]
   ],
   wei: [
     // (the farm's open south slope, the valley's west mouth under the tall rocks, the giant's lawn: 2026-12-20)
@@ -8410,6 +8410,23 @@ window.__p = {
    *  held finger). There were two of these, and the second hid the first */
   /** the game's clock k times as fast (1 to 3), so a test plays its walks and films in less time */
   speed: k => (testSpeed = Math.max(1, Math.min(3, k || 1))),
+  /** (for tests) what a tap at that pixel would do: 'thing' when it lands on something that answers taps, else the place
+   *  she would walk to ([x, z]: on a hedge or a house that is its near face, not the ground behind it), or null on the sky */
+  tapPoint(cx, cy) {
+    const hit = pickAt(cx, cy);
+    if (hit && hit.object.userData.tap) {
+      const f = hit.object.userData.fig;
+      const bb = new THREE.Box3().setFromObject(hit.object);
+      return 'thing ' + ((f && f.name) || hit.object.name || hit.object.parent?.name || hit.object.type) + ' ' + [bb.min.x, bb.min.y, bb.min.z, bb.max.x, bb.max.y, bb.max.z].map(v => v.toFixed(1)).join(',');
+    }
+    {
+      const n = nearTap(cx, cy),
+        f = n && n.obj.children[0]?.children[0]?.userData.fig;
+      if (n) return 'near ' + ((f && f.name) || n.obj.name || '?');
+    }
+    const p = hit ? hit.point : groundPoint(cx, cy);
+    return p ? [p.x, p.z] : null;
+  },
   screenOf: (a, y, z) =>
     typeof a === 'number'
       ? onScreen(a, y, z)

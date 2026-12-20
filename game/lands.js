@@ -1,6 +1,6 @@
 // The world: where each set stands, and which sets exist together. A set file thinks in its own measure (its own middle at
 // 0, 0); the stage puts it at ORIGIN and moves everything it registers there (paper.js buildSet).
-import { blob, rng } from './kit.js';
+import { blob, rng, edgeDist } from './kit.js';
 import { cutOut, inlet, soften } from './polyclip.js';
 
 /** how spread out a set is: every place on it is this much further from the set's middle than on the pixel game's map at 0.6
@@ -82,46 +82,77 @@ export const WORLDS = [
   ]
 ];
 
-/** the village (2026-12-20, docs/islands/dorp-v2-plan.md), in the world's measure: the main island round the square; the
- *  home hill's lobe in the north (her house, her garden, the old babies' pen) with the hill on it; the park's lobe in the
- *  west (the duck pond and the playground); the vegetable gardens' lobe in the south; and the purple hut's pine knoll past
- *  the park. Oscar: "its alright to change the island size shape and layout", "i like the feel of separate areas" */
+/** the village (2026-12-20, docs/islands/dorp-v3-plan.md, "The walk from home"), in the world's measure: one shore round
+ *  all of it, traced from the plan's map (docs/islands/dorp-v3.svg: a step is 20 of its points, the fountain at (1, 0)).
+ *  Her home's shelf in the north-west above a winding lane; the square below it; the park (playground, pond, the purple
+ *  hut's pine shelf) in the west; the kitchen gardens in the south past the brook. The east coast, where the forest's and
+ *  the meadow's bridges and the jetty land, is where it always was. */
 export function dorpLand() {
-  // the hill: a card with round corners, about a storey high, the houses of the square standing against its south face
-  const HIGH = (() => {
-    const R = rng(76),
-      cx = -2.9,
-      cz = -11.25,
-      hx = 10.1,
-      hz = 5.05,
-      r = 2.2,
-      out = [];
-    for (const [qx, qz, a0] of [
-      [1, 1, 0],
-      [-1, 1, 1],
-      [-1, -1, 2],
-      [1, -1, 3]
-    ])
-      for (let i = 0; i <= 10; i++) {
-        const a = ((a0 + i / 10) * Math.PI) / 2,
-          j = (R() - 0.5) * 0.03;
-        out.push([cx + qx * (hx - r) + Math.cos(a) * (r + j), cz + qz * (hz - r) + Math.sin(a) * (r + j)]);
-      }
-    return out;
-  })();
-  return {
-    SAND: blob(0, 0, 17.7, 14.45, 71, 80, 0.04),
-    GRASS: blob(0, -0.17, 16.15, 13.1, 72, 80, 0.04),
-    SAND_N: blob(-3.2, -11.7, 13.4, 7.8, 78, 64, 0.04),
-    GRASS_N: blob(-3.2, -11.6, 12.5, 6.95, 80, 64, 0.04), // the north: the home hill
-    SAND_S: blob(-3.0, 16.9, 11.7, 6.1, 73, 56, 0.05),
-    GRASS_S: blob(-3.0, 16.8, 10.6, 5.2, 79, 56, 0.05), // the south: the vegetable gardens
-    SAND_W: blob(-18.8, -1.7, 9.5, 9.4, 74, 56, 0.05),
-    GRASS_W: blob(-18.8, -1.6, 8.5, 8.4, 75, 56, 0.05), // the west: the park
-    SAND_G: blob(-30.6, -1.8, 4.4, 4.2, 76, 48, 0.05),
-    GRASS_G: blob(-30.5, -1.8, 3.7, 3.5, 77, 48, 0.05), // past the park: the pine knoll where the fortune-teller cat's hut hides
-    HIGH
-  };
+  // a curve from a to b pulled towards c (as the map's own curves are drawn), n points, without its end
+  const q = (a, c, b, n = 8) =>
+      Array.from({ length: n }, (_, i) => {
+        const t = i / n,
+          u = 1 - t;
+        return [u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]];
+      }),
+    line = (a, b, n = 4) => q(a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], b, n),
+    cut = (pts, seed, wob = 0.04) => {
+      const R = rng(seed);
+      return pts.map(([x, z]) => [x + (R() - 0.5) * wob, z + (R() - 0.5) * wob]);
+    };
+  const GRASS = cut(
+    [
+      ...q([-32.75, -3.2], [-31.75, -12.1], [-19.2, -10.65], 12), // the playground's shoulder
+      ...q([-19.2, -10.65], [-17.5, -18.55], [-8.25, -17.7], 10), // behind her house
+      ...q([-8.25, -17.7], [2.4, -17.65], [3.8, -9.8], 10),
+      ...q([3.8, -9.8], [9.5, -12.2], [12.6, -8.6], 8), // the forest's bridge lands at x 10.2
+      ...q([12.6, -8.6], [16.3, -4.8], [16.1, 0.6], 8),
+      ...q([16.1, 0.6], [15.9, 6.2], [12.4, 9.5], 8), // the meadow's bridge at z 4.1, the jetty
+      ...q([12.4, 9.5], [10.4, 11.3], [8.1, 11.4], 5),
+      ...q([8.1, 11.4], [4.75, 22.1], [-4.4, 20.55], 12), // the kitchen gardens
+      ...q([-4.4, 20.55], [-14.35, 20.8], [-13.4, 9.5], 12),
+      ...q([-13.4, 9.5], [-17.0, 10.4], [-20.35, 10.15], 6), // the pond's south bank
+      ...q([-20.35, 10.15], [-25.2, 14.9], [-31.25, 8.9], 10),
+      ...q([-31.25, 8.9], [-37.75, 8.25], [-34.7, 1.25], 9), // the purple hut's end
+      ...line([-34.7, 1.25], [-32.75, -3.2], 4)
+    ],
+    72
+  );
+  // the beach: the same shore a good step further out (where the coast turns in sharply, what would fold over itself goes)
+  const SAND = inset(GRASS, -1.35).filter(([x, z]) => edgeDist(GRASS, x, z) > 1.2);
+  // her home's shelf, a storey above the square: its front edge curls back at the right, where the lane goes down
+  const HIGH = cut(
+    [
+      ...q([-18.5, -8.7], [-17.75, -17.4], [-8.85, -16.95], 12),
+      ...q([-8.85, -16.95], [1.2, -17.2], [0.2, -9.55], 12),
+      ...line([0.2, -9.55], [-3.1, -7.1], 4),
+      ...q([-3.1, -7.1], [-9.5, -4.45], [-18.05, -6.35], 14),
+      ...line([-18.05, -6.35], [-18.5, -8.7], 3)
+    ],
+    76,
+    0.03
+  );
+  // the purple hut's shelf, among its pines on the pond's far bank
+  const KNOLL = cut(
+    [
+      ...q([-32.6, 2.35], [-31.05, -0.2], [-26.85, 1.35], 8),
+      ...line([-26.85, 1.35], [-25.4, 5.55], 5),
+      ...q([-25.4, 5.55], [-28.8, 8.55], [-33.35, 6.1], 8),
+      ...line([-33.35, 6.1], [-32.6, 2.35], 4)
+    ],
+    77
+  );
+  // the duck pond: a lopsided bowl, deep to the north-west, with a narrow lip in the south-east where the brook leaves
+  const POND = cut(
+    [
+      ...q([-21.15, 1.95], [-19.4, -0.3], [-16.8, 2.25], 12),
+      ...q([-16.8, 2.25], [-14.5, 6.25], [-19.85, 5.9], 14),
+      ...q([-19.85, 5.9], [-22.8, 5.15], [-21.15, 1.95], 10)
+    ],
+    86,
+    0.03
+  );
+  return { SAND, GRASS, HIGH, KNOLL, POND };
 }
 /** the forest's two bays, in its own measure (after the spread): coves [middle x, z, half width, half depth, seed] reaching
  *  up into the land from the south shore, one each side of where the village's bridge lands, so the landing glade stands
