@@ -600,7 +600,7 @@ export default {
         after: done => herd.summit.start(done)
       });
     }
-    const benches = [bench(S, 10.7, H_RIDGE, -7.0)];
+    const benches = [bench(S, 11.9, H_RIDGE, -8.7)];
     const lamps = [
       [-6.0, 0.9],
       [18.7, 1.1]
@@ -690,7 +690,7 @@ export default {
     // the corn (corn.js CORN): rows running away from the camera, a stalk every 0.4 along them, with a mouth inside the
     // gate, a round clearing in the middle (a coin in it) and a little trodden one by the beach's bridge. Each stalk bends
     // away from whoever walks through and springs back; the ones between her and the camera bow down out of its way
-    const corn = cardField(S, { mais: CORN }, null, { sway: ['mais'], part: { kinds: ['mais'], r: 2.0 } });
+    const corn = cardField(S, { mais: CORN }, null, { sway: ['mais'], part: { kinds: ['mais'], r: 10 } });
     {
       const RC = rng(483),
         open = (x, z) =>
@@ -1205,7 +1205,21 @@ export default {
         // in the corn close and high over her, looking down into the stalks round her; on the ridge far back and turned a
         // little towards the mountain, so climbing out of the corn opens up the valley and the nest's glow on the top
         { name: 'erf', zone: [-17, -20, GATE[0] + 0.1, 12], span: 9, tall: 6.5, rise: 0.26, riseTall: 0.4 },
-        { name: 'mais', zone: [GATE[0] + 0.1, -20, CORN_X1 - 0.2, 12], span: 6.5, tall: 5.5, rise: 0.78, riseTall: 0.9, dof: 0.6 },
+        // in the corn: low and from the west-south-west, so the stalks close in round her and the ridge and the mountain stand
+        // up past the field, where she is going (Oscar, 2026-12-20: "the camera like (somewhat) west when in the corn field to
+        // make us feel more lost and show the mountain already"). The stalks between her and the camera bow away (part)
+        {
+          name: 'mais',
+          zone: [GATE[0] + 0.1, -20, CORN_X1 - 0.2, 12],
+          span: 11,
+          tall: 7,
+          rise: 0.3,
+          riseTall: 0.38,
+          yaw: -1.1,
+          ly: 2.4,
+          min: 6,
+          dof: 0.6
+        },
         {
           name: 'rug',
           zone: [CORN_X1 - 0.2, -14, 16.2, 4.6],

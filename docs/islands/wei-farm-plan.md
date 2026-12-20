@@ -120,3 +120,7 @@ follows her after, the ridge looked cakey "mostly because its too small", the co
 - Checked (cloud, software drawing): `t-paper-farm.mjs` passes with no CONTINUITY lines; map shows only the old path-flare
   overlaps; shots of the paddock, hay heap and rabbits at 750 × 313. Not re-run: the mountain climb (walls unchanged).
 - Ideas not built yet: bottle-feeding the calf (a bottle card exists, CARDS3.fles), hens, beehives by the lavender.
+- Corn camera (Oscar 2026-12-20: "camera like (somewhat) west when in the corn field to make us feel more lost and show the
+  mountain already"): yaw -1.1, low (rise 0.3), looking up past her (ly 2.4), stalks part along a 10-step wedge toward the
+  camera. Six angles tried: lower hides her in the stalks; higher loses the ridge. The mountain shows as its foot only,
+  its top above the picture. The ridge's bench moved in from the edge (Oscar: "scary close to the edge").
