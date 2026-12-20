@@ -48,11 +48,24 @@ export const KID = {
 };
 /** what the stall sells, per slot (the ids of quest.js SHOP) */
 export const WEAR = {
-  head: ['strik', 'krans', 'hoed', 'kroon', 'pet'],
-  neck: ['ketting'],
-  hand: ['knuffel', 'ballon'],
-  dress: ['jurkgeel', 'jurkblauw', 'jurkregenboog', 'onesie', 'verband', 'kerstpak'],
-  back: ['vleugels']
+  head: ['strik', 'krans', 'hoed', 'kroon', 'pet', 'feesthoed', 'muts', 'kattenoren', 'heksenhoed'],
+  neck: ['ketting', 'sjaal'],
+  hand: ['knuffel', 'ballon', 'beer', 'toverstaf'],
+  dress: [
+    'jurkgeel',
+    'jurkblauw',
+    'jurkregenboog',
+    'onesie',
+    'verband',
+    'kerstpak',
+    'jurkstip',
+    'jurkbloem',
+    'jurkster',
+    'onesiepoes',
+    'onesiekonijn',
+    'onesiedraak'
+  ],
+  back: ['vleugels', 'vlinder', 'cape']
 };
 /** stand and walk (twelve drawings), sitting, arms out in front to hold something, both arms up.
  *  'hold' and 'up' walk too when f is a walk drawing, so she can carry something along */
@@ -112,7 +125,46 @@ function dollOf(who, look = LOOKS[who] || {}) {
   return o;
 }
 
-const DRESS = { kerstpak: ['#D63343', '#FFF9ED'], jurkgeel: ['#F7D04A', '#DDA92A'], jurkblauw: ['#7CC4EE', '#4E9CD4'] };
+const DRESS = {
+  kerstpak: ['#D63343', '#FFF9ED'],
+  jurkgeel: ['#F7D04A', '#DDA92A'],
+  jurkblauw: ['#7CC4EE', '#4E9CD4'],
+  jurkstip: ['#E8505B', '#C23A48'],
+  jurkbloem: ['#8FD3A6', '#62B581'],
+  jurkster: ['#4A5BA8', '#34427F']
+};
+/* a dress with a print (Oscar 2026-12-20: "more outfits for in the store. the kids like the outfits"): white dots on red,
+   daisies on green, gold stars on night blue. The print is drawn inside the dress's own outline */
+const PRINT = { jurkstip: 'dot', jurkbloem: 'daisy', jurkster: 'star' };
+const star5 = (x, y, r, turn = 0) =>
+  P(
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => {
+      const a = -Math.PI / 2 + turn + (i * Math.PI) / 5,
+        q = i % 2 ? r * 0.45 : r;
+      return [x + Math.cos(a) * q, y + Math.sin(a) * q];
+    })
+  );
+function print(g, body, id, cx, y0, y1) {
+  const kind = PRINT[id];
+  if (!kind || !g.colour) return;
+  g.save();
+  g.beginPath();
+  body(g);
+  g.clip();
+  const step = kind === 'dot' ? 12 : 16;
+  let row = 0;
+  for (let y = y0 + step * 0.7; y < y1; y += step, row++)
+    for (let x = cx - 48 + (row % 2) * (step / 2); x < cx + 50; x += step) {
+      if (kind === 'dot') ink(g, '#FFFDF6', E(x, y, 2.7, 2.7));
+      else if (kind === 'star') ink(g, '#F7D76A', star5(x, y, 4.6, row * 0.4));
+      else {
+        for (let k = 0; k < 5; k++)
+          ink(g, '#FFFDF6', E(x + Math.cos((k / 5) * TAU) * 3.1, y + Math.sin((k / 5) * TAU) * 3.1, 2.2, 2.2));
+        ink(g, '#F7D04A', E(x, y, 1.9, 1.9));
+      }
+    }
+  g.restore();
+}
 const RAINBOW = ['#F2879B', '#F7A968', '#F7D76A', '#9ED9A0', '#7CC4EE', '#BBA6EA'];
 const RED = '#E8505B',
   RED2 = '#C23A48',
@@ -122,13 +174,29 @@ const RED = '#E8505B',
   LEAF = '#7CC48A',
   WING_ = '#FFFDF8',
   WING2_ = '#CDBDF2';
+/** wings on her back, each: the inner paper and its rim, then the same two for the wing on her far side (in the shade).
+ *  The fairy wings, and a butterfly's in orange and yellow with white dots */
+const WINGS = {
+  vleugels: [WING_, WING2_, '#E6DDF3', '#B6A3E2'],
+  vlinder: ['#F7D76A', '#F2879B', '#E3BC52', '#D46C86']
+};
 const NONE = {};
 /* the pink unicorn onesie (Oscar: "there needs to be a pink unicorn onesie for sale"): pink all over, arms and legs too,
    a hood with two ears and a golden horn, a rainbow mane down the hood and a rainbow tail */
 const PINK = '#F7B6CF',
   PINK2 = '#E690B4',
   MANE = ['#F2879B', '#F7D76A', '#9ED9A0', '#7CC4EE', '#BBA6EA'];
-const ones = wear => wear.dress === 'onesie';
+/* more animal suits beside the unicorn (2026-12-20): a ginger cat, a pale bunny and a green dragon. c and c2: the suit and
+   its shade, belly: the pale patch and the inside of the ears, btn: the three buttons */
+const ONESIE = {
+  onesie: { kind: 'unicorn', c: PINK, c2: PINK2, belly: '#FBD9E6', btn: '#F58DB9' },
+  onesiepoes: { kind: 'cat', c: '#F2A65A', c2: '#D6883C', belly: '#FCE6C8', btn: '#C9722E' },
+  onesiekonijn: { kind: 'rabbit', c: '#EFE9F7', c2: '#CFC3E2', belly: '#FBD9E6', btn: '#F58DB9' },
+  onesiedraak: { kind: 'dragon', c: '#7CC48A', c2: '#5BA66C', belly: '#F7E29A', btn: '#F2994B' }
+};
+/** the suit she has on (its colours and kind), or undefined */
+const ones = wear => ONESIE[wear.dress];
+export const isOnesie = id => !!ONESIE[id];
 /** in the onesie her hair is tucked into the hood (Oscar: the ponytail showing through the back of the head "doesnt feel like
  *  a onesie"): no ponytail, bunches, long hair, bun or cloud of curls outside it, only her fringe under its rim (curly, if
  *  her hair is curly) */
@@ -143,30 +211,50 @@ const arc = (x, y, r0, r1, a0, a1, n = 14) => {
   }
   return P([...out, ...inn]);
 };
-function hornEars(g, x, y, r, tilt = 0) {
+/** what stands on the hood: the unicorn's ears and gold horn, the cat's ears, the bunny's long ears, the dragon's horns */
+function hoodTop(g, on, x, y, r, tilt = 0) {
+  const kind = on.kind;
   for (const s of [-1, 1]) {
     const ex = x + s * r * 0.62 + tilt * 4,
       ey = y - r * 0.78;
-    piece(
-      g,
-      PINK,
-      S([
-        [ex - 9, ey + 6],
-        [ex - 4 + s * 3, ey - 18],
-        [ex + 9, ey + 4]
-      ]),
-      0.7
-    );
-    ink(
-      g,
-      '#FBD9E6',
-      S([
-        [ex - 4, ey + 3],
-        [ex - 1 + s * 2, ey - 10],
-        [ex + 4, ey + 2]
-      ])
-    );
+    if (kind === 'rabbit') {
+      piece(g, on.c, E(ex + s * 2, ey - 14, 7.5, 21, s * 0.22), 0.7);
+      ink(g, on.belly, E(ex + s * 2, ey - 14, 3.4, 15, s * 0.22));
+    } else if (kind === 'dragon')
+      piece(
+        g,
+        '#F7E29A',
+        S([
+          [ex - 6, ey + 5],
+          [ex + s * 4, ey - 15],
+          [ex + 6, ey + 4]
+        ]),
+        0.7
+      );
+    else {
+      const big = kind === 'cat' ? 1.25 : 1;
+      piece(
+        g,
+        on.c,
+        S([
+          [ex - 9 * big, ey + 6],
+          [ex - 4 + s * 3, ey - 18 * big],
+          [ex + 9 * big, ey + 4]
+        ]),
+        0.7
+      );
+      ink(
+        g,
+        on.belly,
+        S([
+          [ex - 4 * big, ey + 3],
+          [ex - 1 + s * 2, ey - 10 * big],
+          [ex + 4 * big, ey + 2]
+        ])
+      );
+    }
   }
+  if (kind !== 'unicorn') return;
   const hx = x + tilt * 6,
     hy = y - r - 6;
   piece(
@@ -188,10 +276,47 @@ function hornEars(g, x, y, r, tilt = 0) {
     [hx + 3, hy - 11]
   ]);
 }
-function maneTuft(g, pts) {
-  pts.forEach(([x, y], i) => piece(g, MANE[i % MANE.length], E(x, y, 6.5, 6.5), 0.5));
+const CREST = ['#F2994B', '#F7D04A'];
+/** down the hood: the unicorn's rainbow mane, the dragon's crest of bumps; the cat and the bunny have none */
+function maneTuft(g, pts, on) {
+  const cols = on.kind === 'unicorn' ? MANE : on.kind === 'dragon' ? CREST : null;
+  if (cols) pts.forEach(([x, y], i) => piece(g, cols[i % cols.length], E(x, y, 6.5, 6.5), 0.5));
 }
-function tail(g, x, y, d) {
+function tail(g, x, y, d, on) {
+  if (on.kind === 'cat') {
+    piece(g, on.c2, U(C(x, y + 6, x - d * 20, y + 8, 5), C(x - d * 20, y + 8, x - d * 27, y - 14, 5)), 0.5);
+    ink(g, on.belly, E(x - d * 27, y - 14, 4.2, 5));
+    return;
+  }
+  if (on.kind === 'rabbit') {
+    piece(g, '#FFFDF8', E(x - d * 9, y + 6, 9, 9), 0.6);
+    return;
+  }
+  if (on.kind === 'dragon') {
+    piece(
+      g,
+      on.c2,
+      S([
+        [x, y - 2],
+        [x - d * 20, y + 4],
+        [x - d * 34, y + 18],
+        [x - d * 16, y + 15],
+        [x, y + 12]
+      ]),
+      0.5
+    );
+    piece(
+      g,
+      CREST[0],
+      P([
+        [x - d * 27, y + 10],
+        [x - d * 40, y + 12],
+        [x - d * 33, y + 22]
+      ]),
+      0.4
+    );
+    return;
+  }
   MANE.forEach((c, i) =>
     piece(
       g,
@@ -351,12 +476,13 @@ function dress(g, o, cx, wear) {
     shirt(g, o, cx, wear);
     return;
   }
-  if (ones(wear)) {
+  const on = ones(wear);
+  if (on) {
     // the onesie: a rounded suit with a pale belly and three heart buttons
     const w1 = 24 + (o.hem - o.neck) * 0.04;
     piece(
       g,
-      PINK,
+      on.c,
       S([
         [cx - 16, o.neck - 4],
         [cx + 16, o.neck - 4],
@@ -369,8 +495,8 @@ function dress(g, o, cx, wear) {
         [cx - 19, o.neck + 10]
       ])
     );
-    ink(g, '#FBD9E6', E(cx, (o.neck + o.hem) / 2 + 6, 11, (o.hem - o.neck) * 0.3));
-    for (let k = 0; k < 3; k++) ink(g, '#F58DB9', E(cx, o.neck + 10 + k * 13, 2.6, 2.6));
+    ink(g, on.belly, E(cx, (o.neck + o.hem) / 2 + 6, 11, (o.hem - o.neck) * 0.3));
+    for (let k = 0; k < 3; k++) ink(g, on.btn, E(cx, o.neck + 10 + k * 13, 2.6, 2.6));
     return;
   }
   const w0 = 16,
@@ -389,6 +515,7 @@ function dress(g, o, cx, wear) {
     [cx - w0 - 3, o.neck + 10]
   ]);
   piece(g, rainbow ? RAINBOW[0] : d ? d[0] : o.dress, body);
+  print(g, body, wear.dress, cx, o.neck, o.hem - 9);
   if (wear.dress === 'kerstpak') {
     const y = o.hem - 15;
     piece(g, '#FFF9ED', C(cx,o.neck,cx,y,4));
@@ -463,6 +590,7 @@ function shirt(g, o, cx, wear) {
     [cx - w0 - 3, o.neck + 10]
   ]);
   piece(g, shirtCol(o, wear), body);
+  print(g, body, wear.dress, cx, o.neck, wy - 4);
   if (rainbow) {
     if (g.colour) {
       g.save();
@@ -501,7 +629,7 @@ const shortLeg = (g, hip, foot, shade) =>
 const sleeve = (g, col, sh, hand) => piece(g, col, C(...sh, ...along(sh, hand, 13), 8.6, 8), 0.5);
 const dress2 = (o, wear) =>
   ones(wear)
-    ? PINK2
+    ? ones(wear).c2
     : wear.dress === 'jurkregenboog'
       ? RAINBOW[5]
       : DRESS[wear.dress]
@@ -592,9 +720,9 @@ function beads(g, pts) {
 }
 /** fairy wings: a big and a small lobe, pearl paper on lilac; `d` is 1 for the wing on the right, -1 for the left;
  *  `far`: the wing on her far side seen from the side, in the shade */
-function wing(g, x, y, d, k = 1, far = false) {
+function wing(g, x, y, d, k = 1, far = false, cols = WINGS.vleugels) {
   const m = pts => S(pts.map(([px, py]) => [x + px * d * k, y + py])),
-    [WING, WING2] = far ? ['#E6DDF3', '#B6A3E2'] : [WING_, WING2_];
+    [WING, WING2] = far ? cols.slice(2) : cols;
   piece(
     g,
     WING2,
@@ -641,8 +769,60 @@ function wing(g, x, y, d, k = 1, far = false) {
     ]),
     0.5
   );
+  if (cols === WINGS.vlinder) {
+    const at = (px, py, r) => E(x + px * d * k, y + py, r, r);
+    ink(g, '#F2994B', U(at(36, -24, 7.5), at(28, 22, 5.5)));
+    ink(g, '#FFFDF6', U(at(36, -24, 3.2), at(28, 22, 2.4), at(48, -14, 2), at(20, -12, 2)));
+  }
 }
-/** what she has on her head: a big red bow with dots, a wreath of flowers, a red sun hat, a crown.
+/** her cape from her shoulders to just past her hem (from the front its inside shows behind her, from behind it covers her dress) */
+const capeShape = (o, cx, y, w = 41) =>
+  S([
+    [cx - 17, y],
+    [cx + 17, y],
+    [cx + w - 11, (y + o.hem) / 2],
+    [cx + w, o.hem + 3],
+    [cx, o.hem + 10],
+    [cx - w, o.hem + 3],
+    [cx - w + 11, (y + o.hem) / 2]
+  ]);
+/** a striped scarf round her neck at (x, y): w is half the band, `end` how far in front of the middle its loose end hangs (0: none, seen from behind) */
+const SCARF = ['#5B8FD0', '#FFFDF6'];
+function scarf(g, x, y, w, end) {
+  const [A, B] = SCARF;
+  if (end) {
+    piece(g, A, C(x + end, y + 3, x + end + 2, y + 25, 5.2, 5.6), 0.6);
+    ink(g, B, U(C(x + end - 3.5, y + 13, x + end + 5, y + 13, 1.5), C(x + end - 3.5, y + 21, x + end + 5.5, y + 21, 1.5)));
+  }
+  piece(g, A, C(x - w, y, x + w, y, 6), 0.6);
+  for (let k = -1; k <= 1; k++) ink(g, B, C(x + k * w * 0.62 - 1, y - 4.5, x + k * w * 0.62 + 1, y + 4.5, 1.5));
+}
+/** a teddy bear held by one paw */
+function teddy(g, x, y) {
+  const A = '#C08A5A',
+    B = '#F1D9B8';
+  piece(g, A, C(x - 1, y + 1, x - 4, y + 24, 3.8), 0.5);
+  piece(g, A, U(E(x, y + 33, 9.5, 11), E(x - 6, y + 43, 4.6, 3.4), E(x + 6, y + 43, 4.6, 3.4), E(x + 9, y + 29, 3.6, 5, -0.5)), 0.6);
+  ink(g, B, E(x, y + 35, 5, 6));
+  piece(g, A, U(E(x - 8, y + 9, 4.2, 4.2), E(x + 8, y + 9, 4.2, 4.2), E(x, y + 17, 10.5, 9.5)), 0.7);
+  ink(g, B, E(x, y + 20.5, 4.6, 3.6));
+  ink(g, '#33262e', U(E(x - 4, y + 15, 1.5, 1.8), E(x + 4, y + 15, 1.5, 1.8), E(x, y + 19.3, 1.7, 1.2)));
+}
+/** a magic wand in her fist: a gold star on a lilac stick, two sparks beside it */
+function wand(g, x, y) {
+  piece(g, '#BBA6EA', C(x - 2, y + 7, x + 3, y - 27, 2.2), 0.5);
+  piece(g, '#F7D04A', star5(x + 4, y - 34, 11.5, 0.15), 0.8);
+  ink(g, '#FFF6C9', star5(x + 4, y - 34, 5, 0.15));
+  ink(g, '#F58DB9', U(E(x - 9, y - 26, 2, 2), E(x + 17, y - 22, 1.7, 1.7)));
+}
+/** what hangs from or stands in her hand (the balloon is its own card on a thread) */
+function held(g, id, x, y) {
+  if (id === 'knuffel') rabbit(g, x, y);
+  else if (id === 'beer') teddy(g, x, y);
+  else if (id === 'toverstaf') wand(g, x, y - 3);
+}
+/** what she has on her head: a big red bow with dots, a wreath of flowers, a red sun hat, a crown, the postman's cap, a
+ *  party hat, a woolly hat with a bobble, cat ears on a band, a witch's hat.
  *  (hx, hy) is the middle of her head, r its size, `side` when seen from the side */
 function headwear(g, kind, hx, hy, r, side) {
   if (kind === 'kerstmuts') {
@@ -710,6 +890,95 @@ function headwear(g, kind, hx, hy, r, side) {
     piece(g, '#FCF8F1', P([[hx - 7 + fw * 8, b - 22], [hx + 7 + fw * 8, b - 22], [hx + 7 + fw * 8, b - 12], [hx - 7 + fw * 8, b - 12]]), 0.4);
     ink(g, '#C0504D', P([[hx - 7 + fw * 8, b - 22], [hx + fw * 8, b - 16], [hx + 7 + fw * 8, b - 22]]));
   }
+  if (kind === 'feesthoed') {
+    // a party hat: a blue cone with pink bands and a gold bobble
+    const b = hy - r * 0.7,
+      t = side ? 4 : 0,
+      w = r * 0.42,
+      cone = P([
+        [hx - w + t, b + 3],
+        [hx + t * 2, b - 36],
+        [hx + w + t, b + 3]
+      ]);
+    piece(g, '#7CC4EE', cone, 0.9);
+    if (g.colour) {
+      g.save();
+      g.beginPath();
+      cone(g);
+      g.clip();
+      ink(g, '#F58DB9', U(C(hx - 30, b - 6, hx + 30, b - 10, 2.6), C(hx - 30, b - 19, hx + 30, b - 23, 2.6)));
+      g.restore();
+    }
+    piece(g, '#F7D04A', E(hx + t * 2, b - 37, 6, 6), 0.7);
+  }
+  if (kind === 'muts') {
+    // a woolly hat: teal with a zigzag of dots, a cream rim and a bobble
+    const b = hy - r * 0.42,
+      t = side ? 3 : 0;
+    piece(g, '#F6EFE2', E(hx + t, b - 39, 9, 9), 0.7);
+    piece(
+      g,
+      '#4FB3A6',
+      S([
+        [hx - r - 1 + t, b],
+        [hx - r * 0.86 + t, b - 22],
+        [hx + t, b - 36],
+        [hx + r * 0.86 + t, b - 22],
+        [hx + r + 1 + t, b]
+      ]),
+      0.9
+    );
+    for (let k = -3; k <= 3; k++) ink(g, k % 2 ? '#F7D76A' : '#F58DB9', E(hx + t + k * r * 0.24, b - 15 - (k % 2 ? 4 : 0), 2.6, 2.6));
+    piece(g, '#F6EFE2', C(hx - r + t, b - 2, hx + r + t, b - 2, 6.5), 0.7);
+  }
+  if (kind === 'kattenoren') {
+    // cat ears on a pink band
+    piece(g, '#F58DB9', arc(hx, hy, r - 1, r + 4.5, Math.PI * 1.14, Math.PI * 1.86), 0.6);
+    for (const s of side ? [-0.35, 0.75] : [-1, 1]) {
+      const ex = hx + s * r * 0.56,
+        ey = hy - r * 0.86;
+      piece(
+        g,
+        '#5A4652',
+        S([
+          [ex - 12, ey + 9],
+          [ex + s * 3, ey - 19],
+          [ex + 12, ey + 9]
+        ]),
+        0.8
+      );
+      ink(
+        g,
+        '#F9B9D2',
+        S([
+          [ex - 6, ey + 6],
+          [ex + s * 2, ey - 10],
+          [ex + 6, ey + 6]
+        ])
+      );
+    }
+  }
+  if (kind === 'heksenhoed') {
+    // a witch's hat: a bent purple point, a gold band with a star, a wide brim
+    const b = hy - r * 0.6,
+      t = side ? 4 : 0,
+      w = r * 0.66;
+    piece(
+      g,
+      '#7B5FC4',
+      P([
+        [hx - w + t, b + 2],
+        [hx - 6 + t, b - 26],
+        [hx + 12 + t, b - 40],
+        [hx + 9 + t, b - 22],
+        [hx + w + t, b + 2]
+      ]),
+      0.9
+    );
+    ink(g, '#EBC35E', P([[hx - w + 3 + t, b - 5], [hx + w - 3 + t, b - 5], [hx + w + t, b + 2], [hx - w + t, b + 2]]));
+    piece(g, '#5F469F', E(hx + t, b + 5, r + 13, 7.5), 0.9);
+    ink(g, '#F7D76A', star5(hx + t + 2, b - 16, 5.5));
+  }
   if (kind === 'kroon') {
     const b = hy - r + 5,
       w = side ? 19 : 23;
@@ -753,7 +1022,64 @@ export function drawWearIcon(g, id) {
     return;
   }
   if (WEAR.head.includes(id)) {
-    headwear(g, id, 60, id === 'kroon' ? 104 : id === 'hoed' ? 92 : id === 'krans' ? 96 : id === 'pet' ? 92 : 100, 34, false);
+    const hy = { kroon: 104, hoed: 92, krans: 96, pet: 92, feesthoed: 104, muts: 94, kattenoren: 100, heksenhoed: 96 };
+    // (the small ones drawn larger, so the card is not mostly empty)
+    const k = { feesthoed: 1.8, kattenoren: 1.5 }[id] || 1;
+    g.save();
+    g.translate(60, 60);
+    g.scale(k, k);
+    g.translate(-60, -60);
+    headwear(g, id, 60, hy[id] || 100, 34, false);
+    g.restore();
+    return;
+  }
+  if (id === 'sjaal') {
+    // a loop with its two ends hanging down
+    const [A, B] = SCARF;
+    for (const [x1, x2, y2] of [
+      [50, 40, 104],
+      [70, 78, 96]
+    ]) {
+      piece(g, A, C(x1, 62, x2, y2, 9), 0.6);
+      for (const q of [0.5, 0.78]) {
+        const mx = x1 + (x2 - x1) * q,
+          my = 62 + (y2 - 62) * q;
+        ink(g, B, C(mx - 7, my, mx + 7, my, 2.4));
+      }
+    }
+    piece(g, A, arc(60, 42, 11, 27, 0, TAU, 28), 0.8);
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * TAU + 0.2;
+      ink(g, B, C(60 + Math.cos(a) * 13, 42 + Math.sin(a) * 13, 60 + Math.cos(a) * 25, 42 + Math.sin(a) * 25, 2.2));
+    }
+    return;
+  }
+  if (id === 'beer') {
+    g.save();
+    g.translate(60, 0);
+    g.scale(1.7, 1.7);
+    teddy(g, 0, 8);
+    g.restore();
+    return;
+  }
+  if (id === 'toverstaf') {
+    g.save();
+    g.translate(52, 88);
+    g.scale(1.7, 1.7);
+    wand(g, 0, 0);
+    g.restore();
+    return;
+  }
+  if (id === 'cape') {
+    g.save();
+    g.translate(60, 4);
+    g.scale(0.92, 0.92);
+    const o = { hem: 108 };
+    piece(g, RED, capeShape(o, 0, 22), 0.8);
+    ink(g, '#F7D76A', star5(0, 70, 13));
+    piece(g, RED2, C(-15, 20, 15, 20, 4.5), 0.5);
+    piece(g, GOLD, E(0, 21, 5, 5), 0.4);
+    g.restore();
     return;
   }
   if (id === 'ketting') {
@@ -774,28 +1100,29 @@ export function drawWearIcon(g, id) {
     g.restore();
     return;
   }
-  if (id === 'vleugels') {
+  if (WINGS[id]) {
     g.save();
     g.translate(60, 62);
     g.scale(0.78, 0.78);
     g.translate(-60, -62);
-    wing(g, 54, 64, -1, 0.9);
-    wing(g, 66, 64, 1, 0.9);
+    wing(g, 54, 64, -1, 0.9, false, WINGS[id]);
+    wing(g, 66, 64, 1, 0.9, false, WINGS[id]);
     g.restore();
     return;
   } // (at full size the tips reached past the card's edges and were cut off: in the shop window, on the rail, in the shop sheet)
-  if (id === 'onesie') {
+  const on = ONESIE[id];
+  if (on) {
     g.save();
     g.translate(60, 64);
     g.scale(0.92, 0.92);
     g.translate(-60, -58);
     for (const s of [-1, 1]) {
-      piece(g, PINK2, C(60 + s * 12, 78, 60 + s * 14, 106, 9));
-      piece(g, PINK, C(60 + s * 18, 50, 60 + s * 34, 74, 7, 8));
+      piece(g, on.c2, C(60 + s * 12, 78, 60 + s * 14, 106, 9));
+      piece(g, on.c, C(60 + s * 18, 50, 60 + s * 34, 74, 7, 8));
     }
     piece(
       g,
-      PINK,
+      on.c,
       S([
         [44, 42],
         [76, 42],
@@ -806,15 +1133,19 @@ export function drawWearIcon(g, id) {
         [38, 70]
       ])
     );
-    ink(g, '#FBD9E6', E(60, 72, 10, 15));
-    piece(g, PINK, E(60, 30, 20, 17));
-    ink(g, '#FBD9E6', E(60, 33, 12, 10));
-    hornEars(g, 60, 34, 20);
-    maneTuft(g, [
-      [44, 20],
-      [40, 30],
-      [41, 40]
-    ]);
+    ink(g, on.belly, E(60, 72, 10, 15));
+    piece(g, on.c, E(60, 30, 20, 17));
+    ink(g, on.belly, E(60, 33, 12, 10));
+    hoodTop(g, on, 60, 34, 20);
+    maneTuft(
+      g,
+      [
+        [44, 20],
+        [40, 30],
+        [41, 40]
+      ],
+      on
+    );
     g.restore();
     return;
   }
@@ -829,6 +1160,7 @@ export function drawWearIcon(g, id) {
       [40, 44]
     ]);
   piece(g, rb ? RAINBOW[0] : d[0], body);
+  print(g, body, id, 60, 20, 96);
   if (rb)
     RAINBOW.forEach((c, i) => {
       if (i)
@@ -1310,9 +1642,10 @@ function bandages(g, o, R, wear, eyes, side, back) {
     }
     g.restore();
   };
-  if (wear.back && !back) {
-    wing(g, cx - 10, sh, -1);
-    if (!side) wing(g, cx + 10, sh, 1);
+  const wg = WINGS[wear.back];
+  if (wg && !back) {
+    wing(g, cx - 10, sh, -1, 1, false, wg);
+    if (!side) wing(g, cx + 10, sh, 1, 1, false, wg);
   }
   const legs = () => {
     if (side) {
@@ -1331,14 +1664,15 @@ function bandages(g, o, R, wear, eyes, side, back) {
   arm(side ? 'F' : 'L', side);
   wrap(C(cx, sh, cx, o.hem - 16, 20, 23), 12);
   if (R.toe || R.over) legs();
-  if (wear.neck && !back)
+  if (wear.neck === 'sjaal') scarf(g, cx, sh + 2, 13, back ? 0 : 8);
+  else if (wear.neck && !back)
     beads(
       g,
       [-12, -6, 0, 6, 12].map(d => [cx + d, sh + 4 - Math.abs(d) * 0.4])
     );
-  if (wear.hand === 'knuffel') rabbit(g, ...(side ? R.handN : back ? R.handL : R.handR));
+  held(g, wear.hand, ...(side ? R.handN : back ? R.handL : R.handR));
   arm(side ? 'N' : 'R', false);
-  if (back && wear.back) for (const s of [-1, 1]) wing(g, cx + s * 6, sh, s);
+  if (back && wg) for (const s of [-1, 1]) wing(g, cx + s * 6, sh, s, 1, false, wg);
   wrap(E(x, y, o.head + 6, o.head + 4), 13);
   if (!back) {
     const mid = x + (side ? 13 : 0),
@@ -1378,11 +1712,27 @@ function kidSide(g, o, R, wear, eyes) {
   // her wings seen from the side (Oscar: "side views its like they are behind the girls"): one wing behind her body was
   // mostly hidden by it and her ponytail. Now both stand out from her back: the far one in the shade, a little higher,
   // and the near one over the back of her dress, from her shoulder blade
-  if (wear.back === 'vleugels') wing(g, cx - 2, sh - 14, -1, 1.05, true);
+  const wg = WINGS[wear.back];
+  if (wg) wing(g, cx - 2, sh - 14, -1, 1.05, true, wg);
+  if (wear.back === 'cape')
+    piece(
+      g,
+      RED,
+      S([
+        [cx - 2, o.neck - 5],
+        [cx + 8, o.neck - 3],
+        [cx - 10, o.hem - 30],
+        [cx - 30, o.hem + 6],
+        [cx - 50, o.hem + 2],
+        [cx - 34, o.hem - 44],
+        [cx - 16, o.neck + 8]
+      ]),
+      0.8
+    );
   // far leg and arm (in the shade); sitting, her legs lie on top of her dress and are drawn after it
   const on = ones(wear),
-    sk = on ? PINK : o.skin,
-    sk2 = on ? PINK2 : o.skin2;
+    sk = on ? on.c : o.skin,
+    sk2 = on ? on.c2 : o.skin2;
   const boy = o.boy && !on,
     sc = shirtCol(o, wear),
     ho = on ? tucked(o) : o;
@@ -1396,7 +1746,7 @@ function kidSide(g, o, R, wear, eyes) {
     shoe(g, o.shoe, R.footN, 13, R.toe);
     if (boy) shortLeg(g, R.hipN, R.footN, false);
   };
-  if (on) tail(g, cx - 18, o.hem - 14, 1);
+  if (on) tail(g, cx - 18, o.hem - 14, 1, on);
   if (!R.toe && !R.over) farLeg();
   piece(g, sk2, C(...R.shF, ...R.handF, 6.5, 8));
   if (boy) sleeve(g, dress2(o, wear), R.shF, R.handF);
@@ -1404,9 +1754,13 @@ function kidSide(g, o, R, wear, eyes) {
   if (!R.toe && !R.over) nearLeg();
   dress(g, o, cx, wear);
   if (!o.boy || on) collar(g, o, cx);
-  if (wear.back === 'vleugels') {
-    wing(g, cx - 14, sh + 6, -1, 0.85);
-    piece(g, WING_, E(cx - 13, sh + 8, 5, 6), 0.6);
+  if (wg) {
+    wing(g, cx - 14, sh + 6, -1, 0.85, false, wg);
+    piece(g, wg[0], E(cx - 13, sh + 8, 5, 6), 0.6);
+  }
+  if (wear.back === 'cape') {
+    piece(g, RED, C(cx - 8, o.neck - 3, cx + 14, o.neck - 2, 3.2), 0.4);
+    piece(g, GOLD, E(cx + 15, o.neck - 1, 3.6, 3.6), 0.4);
   }
   if (R.toe || R.over) {
     farLeg();
@@ -1417,7 +1771,8 @@ function kidSide(g, o, R, wear, eyes) {
       g,
       [0, 1, 2, 3, 4].map(i => [cx + 16 - i * 5.5, o.neck + 3 + Math.sin((i / 4) * Math.PI * 0.85) * 13])
     );
-  if (wear.hand === 'knuffel') rabbit(g, R.handN[0] + 2, R.handN[1] + 3);
+  if (wear.neck === 'sjaal') scarf(g, cx + 3, o.neck, 11, 9);
+  held(g, wear.hand, R.handN[0] + 2, R.handN[1] + 3);
   // near arm with a round hand (thinking, it is bent up to her chin: drawn after her face)
   if (!R.think) {
     piece(g, sk, C(...R.shN, ...R.handN, 6.5, 8));
@@ -1429,14 +1784,18 @@ function kidSide(g, o, R, wear, eyes) {
   piece(g, o.skin, E(cx + 4, hy, r, r - 1));
   hairSideTop(g, ho, R);
   if (on) {
-    piece(g, PINK, arc(cx + 4, hy, r - 8, r + 9, Math.PI * 0.62, Math.PI * 1.86));
-    maneTuft(g, [
-      [cx - r - 4, hy - 10],
-      [cx - r - 2, hy + 4],
-      [cx - r + 4, hy + 16],
-      [cx - r + 2, hy - 24]
-    ]);
-    hornEars(g, cx + 6, hy, r, 0.6);
+    piece(g, on.c, arc(cx + 4, hy, r - 8, r + 9, Math.PI * 0.62, Math.PI * 1.86));
+    maneTuft(
+      g,
+      [
+        [cx - r - 4, hy - 10],
+        [cx - r - 2, hy + 4],
+        [cx - r + 4, hy + 16],
+        [cx - r + 2, hy - 24]
+      ],
+      on
+    );
+    hoodTop(g, on, cx + 6, hy, r, 0.6);
   }
   if (wear.head) headwear(g, wear.head, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
   // face: two dot eyes (the far one a little smaller), rosy cheeks, a small smile
@@ -1475,7 +1834,7 @@ function kidFB(g, o, R, wear, eyes, back) {
   // (`only` 'L' or 'R': that one arm, for the floss, where one is in front of her and the other behind)
   const arms = (col, only) => {
     const near = col === o.skin;
-    if (on) col = near ? PINK : PINK2;
+    if (on) col = near ? on.c : on.c2;
     const sc = boy && (near && !back ? shirtCol(o, wear) : dress2(o, wear));
     if (only !== 'R') {
       piece(g, col, C(...R.shL, ...R.handL, 6.5, 8));
@@ -1488,15 +1847,18 @@ function kidFB(g, o, R, wear, eyes, back) {
     }
   };
   const hip = R.hip || 0;
-  if (!back && wear.back === 'vleugels') {
-    wing(g, cx + 12, sh + 2, 1);
-    wing(g, cx - 12, sh + 2, -1);
+  const wg = WINGS[wear.back];
+  if (!back && wg) {
+    wing(g, cx + 12, sh + 2, 1, 1, false, wg);
+    wing(g, cx - 12, sh + 2, -1, 1, false, wg);
   }
+  // her cape seen from the front: its inside, hanging behind her from her shoulders
+  if (!back && wear.back === 'cape') piece(g, RED2, capeShape(o, cx, sh - 2, 50), 0.8);
   // seen from the front her ponytail or her long hair peeks out beside her head; it swings as she walks
   if (!back) hairFrontBehind(g, ho, R);
   // legs: the one that steps lifts its foot a little
   for (const [sx, l] of R.legs) {
-    piece(g, on ? (back ? PINK2 : PINK) : back ? o.skin2 : o.skin, C(cx + sx + hip, thigh, cx + sx, o.foot - 2 - l, legR));
+    piece(g, on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin, C(cx + sx + hip, thigh, cx + sx, o.foot - 2 - l, legR));
     piece(
       g,
       back ? o.shoe2 : o.shoe,
@@ -1521,6 +1883,10 @@ function kidFB(g, o, R, wear, eyes, back) {
   if (hip) g.restore();
   if (!back) {
     if (!boy) collar(g, o, cx);
+    if (wear.back === 'cape') {
+      piece(g, RED, C(cx - 13, o.neck - 3, cx + 13, o.neck - 3, 3.2), 0.4);
+      piece(g, GOLD, E(cx, o.neck - 1, 4, 4), 0.4);
+    }
   } else if (!boy)
     piece(g, dress2(o, wear), U(E(cx - 6, o.neck + 16, 7, 4.5, 0.5), E(cx + 6, o.neck + 16, 7, 4.5, -0.5)), 0.5); // a little bow at the back of the dress
   if (!back && wear.neck === 'ketting')
@@ -1528,50 +1894,63 @@ function kidFB(g, o, R, wear, eyes, back) {
       g,
       [0, 1, 2, 3, 4, 5, 6].map(i => [cx + (i / 3 - 1) * 13, o.neck + 3 + Math.sin((i / 6) * Math.PI) * 15])
     );
-  if (wear.hand === 'knuffel') {
+  if (wear.neck === 'sjaal') scarf(g, cx, o.neck, 13, back ? 0 : 8);
+  {
     const h = back ? R.handL : R.handR;
-    rabbit(g, h[0] + (back ? -1 : 1), h[1] + 3);
+    held(g, wear.hand, h[0] + (back ? -1 : 1), h[1] + 3);
   }
   if (R.armsFront) arms(o.skin);
   if (R.front) arms(back ? o.skin2 : o.skin, R.front);
   if (back) {
-    if (wear.back === 'vleugels') {
-      wing(g, cx + 5, sh + 2, 1);
-      wing(g, cx - 5, sh + 2, -1);
-      piece(g, WING_, E(cx, sh + 4, 7, 9), 0.6);
+    if (wg) {
+      wing(g, cx + 5, sh + 2, 1, 1, false, wg);
+      wing(g, cx - 5, sh + 2, -1, 1, false, wg);
+      piece(g, wg[0], E(cx, sh + 4, 7, 9), 0.6);
+    }
+    if (wear.back === 'cape') {
+      piece(g, RED, capeShape(o, cx, o.neck - 5), 0.8);
+      ink(g, '#F7D76A', star5(cx, (o.neck + o.hem) / 2 + 4, 11));
     }
     // the back of her head is all hair (her ponytail hangs down the middle)
     piece(g, o.skin2, U(E(cx - r + 2, hy + 6, 7, 9), E(cx + r - 2, hy + 6, 7, 9))); // ears
     hairBack(g, ho, R);
     if (on) {
-      piece(g, PINK, E(cx, hy - 3, r + 8, r + 5));
-      maneTuft(g, [
-        [cx, hy - r + 2],
-        [cx, hy - r + 14],
-        [cx, hy - 8],
-        [cx, hy + 4],
-        [cx, hy + 16],
-        [cx, hy + 28]
-      ]);
-      hornEars(g, cx, hy, r);
-      tail(g, cx + 4, o.hem - 12, -1);
+      piece(g, on.c, E(cx, hy - 3, r + 8, r + 5));
+      maneTuft(
+        g,
+        [
+          [cx, hy - r + 2],
+          [cx, hy - r + 14],
+          [cx, hy - 8],
+          [cx, hy + 4],
+          [cx, hy + 16],
+          [cx, hy + 28]
+        ],
+        on
+      );
+      hoodTop(g, on, cx, hy, r);
+      tail(g, cx + 4, o.hem - 12, -1, on);
     }
     if (wear.head) headwear(g, wear.head, cx, hy, o.style === 'krul' ? r + 8 : r, false);
     return;
   }
   // the face, straight on: hair behind at the sides, a fringe on top
-  if (on) piece(g, PINK2, E(cx, hy - 1, r + 10, r + 7));
+  if (on) piece(g, on.c2, E(cx, hy - 1, r + 10, r + 7));
   hairFrontBack(g, ho, R);
   piece(g, o.skin, E(cx, hy, r, r - 1));
   hairFrontTop(g, ho, R);
   if (on) {
-    piece(g, PINK, arc(cx, hy, r - 9, r + 9, Math.PI * 0.92, Math.PI * 2.08));
-    maneTuft(g, [
-      [cx - r - 6, hy - 14],
-      [cx - r - 9, hy - 1],
-      [cx - r - 8, hy + 12]
-    ]);
-    hornEars(g, cx, hy, r);
+    piece(g, on.c, arc(cx, hy, r - 9, r + 9, Math.PI * 0.92, Math.PI * 2.08));
+    maneTuft(
+      g,
+      [
+        [cx - r - 6, hy - 14],
+        [cx - r - 9, hy - 1],
+        [cx - r - 8, hy + 12]
+      ],
+      on
+    );
+    hoodTop(g, on, cx, hy, r);
   }
   if (wear.head) headwear(g, wear.head, cx, hy, o.style === 'krul' ? r + 8 : r, false);
   const look = R.think && eyes === 'open' ? 'up' : eyes;
@@ -1581,7 +1960,7 @@ function kidFB(g, o, R, wear, eyes, back) {
   ink(g, o.cheek || 'rgba(240,120,140,.45)', E(cx + 25, hy + 20, 7.5, 5));
   if (R.think) {
     hmm(g, cx + 2, hy + 20, o.mouth);
-    chinArm(g, on ? PINK : o.skin, on ? PINK2 : o.skin2, R.shR, R.elbowR, R.handR);
+    chinArm(g, on ? on.c : o.skin, on ? on.c2 : o.skin2, R.shR, R.elbowR, R.handR);
   } else smile(g, cx, hy + 17, 0.4, Math.PI - 0.4, o.mouth);
   if (o.bril)
     glasses(

@@ -1598,7 +1598,24 @@ export const PRICES = {
   kroon: 12,
   jurkregenboog: 16,
   vleugels: 35,
-  onesie: 45
+  onesie: 45,
+  // the second batch (2026-12-20, 165 together): small things as cheap as the first ones, a cape and butterfly wings
+  // between a dress and the fairy wings, the three animal suits well under the unicorn's so each is in reach in a round
+  feesthoed: 4,
+  sjaal: 4,
+  muts: 5,
+  kattenoren: 6,
+  beer: 6,
+  heksenhoed: 8,
+  toverstaf: 8,
+  jurkstip: 10,
+  jurkbloem: 10,
+  jurkster: 12,
+  cape: 14,
+  vlinder: 18,
+  onesiepoes: 20,
+  onesiekonijn: 20,
+  onesiedraak: 20
 };
 export function shop(S, x, z, y = 0) {
   // the clothes shop, from outside: a pink building with a striped awning, the onesie on a round sign on the roof, a shop

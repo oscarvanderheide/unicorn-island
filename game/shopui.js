@@ -5,36 +5,54 @@
 //   a tap on a card   not hers yet and enough coins: the coins fly from her row to the card, and she has it on at once
 //                     not enough: the card wobbles and the missing coins blink
 //                     hers already: on, or off again (a little heart on the card says it is hers)
+//   the three tabs    (Oscar 2026-12-20: "some more outfits ... maybe we need like a second screen with outfits") beside
+//                     the mirror, pictures only: clothes (dresses and animal suits), things for her head, and things to
+//                     hold or to wear round her neck or on her back. A tap turns the page of cards
 //   closing           the round ✕, a tap beside the sheet, Escape, or ○ on the controller (paper.js readPad: .padbook)
 import { cutout, drawKid } from './figures.js';
 import { drawWearIcon } from './kids.js';
 import { PAPER } from './kit.js';
 
-/** the order on the shelf: the onesie first (Oscar asked for it), the dresses, then the small things */
-export const SHELF = [
-  'onesie',
-  'jurkregenboog',
-  'jurkgeel',
-  'jurkblauw',
-  'kroon',
-  'strik',
-  'krans',
-  'hoed',
-  'ketting',
-  'knuffel',
-  'ballon',
-  'vleugels'
+/** the sheet's pages: clothes, things for her head, things to hold and to wear round her neck or on her back. `tab` is
+ *  the picture on the page's tab; `rewards` are hers from the story and only shown once she has them */
+export const PAGES = [
+  {
+    tab: 'jurkregenboog',
+    ids: [
+      'onesie',
+      'jurkregenboog',
+      'jurkgeel',
+      'jurkblauw',
+      'jurkstip',
+      'jurkbloem',
+      'jurkster',
+      'onesiepoes',
+      'onesiekonijn',
+      'onesiedraak'
+    ],
+    rewards: ['verband', 'kerstpak']
+  },
+  { tab: 'feesthoed', ids: ['kroon', 'strik', 'krans', 'hoed', 'feesthoed', 'muts', 'kattenoren', 'heksenhoed'], rewards: ['pet'] },
+  { tab: 'toverstaf', ids: ['ketting', 'sjaal', 'knuffel', 'ballon', 'beer', 'toverstaf', 'vleugels', 'vlinder', 'cape'], rewards: [] }
 ];
+/** everything for sale */
+export const SHELF = PAGES.flatMap(p => p.ids);
 const CSS = `
 #shopbook{position:fixed;inset:0;z-index:10;background:rgba(40,52,60,.55);display:grid;place-items:center;touch-action:none}
 .shop-sheet{position:relative;display:flex;gap:14px;align-items:stretch;padding:14px;border-radius:22px;background:#f7f1e5;box-shadow:0 6px 0 #d8ccb4,0 14px 30px rgba(0,0,0,.35);
   max-width:calc(100vw - 24px);max-height:calc(100vh - 20px);box-sizing:border-box}
-.shop-mirror{flex:0 0 auto;width:clamp(110px,20vw,190px);border-radius:50% / 42%;border:9px solid #c79a66;box-shadow:inset 0 0 0 4px #e8d5b0,0 4px 0 #a97a4e;
+.shop-mirror{order:-2;flex:0 0 auto;width:clamp(100px,17vw,180px);border-radius:50% / 42%;border:9px solid #c79a66;box-shadow:inset 0 0 0 4px #e8d5b0,0 4px 0 #a97a4e;
   background:radial-gradient(ellipse at 40% 30%,#ffffff,#dcebf0 70%);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
 .shop-mirror img{width:86%;margin-bottom:6%;transform-origin:50% 100%}
 .shop-mirror img.hup{animation:shophup .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes shophup{0%{transform:scale(1)}30%{transform:scale(.92,1.1) translateY(-12px)}60%{transform:scale(1.06,.94)}100%{transform:scale(1)}}
-.shop-grid{display:grid;grid-template-columns:repeat(6,clamp(62px,10.5vw,96px));grid-auto-rows:1fr;gap:8px;align-content:center}
+.shop-grid{display:grid;grid-template-columns:repeat(6,clamp(58px,9.7vw,92px));grid-template-rows:repeat(2,1fr);gap:8px;align-content:center}
+.shop-tabs{order:-1;flex:0 0 auto;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.shop-tab{flex:1 1 0;max-height:92px;width:clamp(42px,6.4vw,60px);border:0;border-radius:14px;background:#eadfca;box-shadow:0 3px 0 #d8ccb4;padding:2px;display:grid;place-items:center;cursor:pointer;opacity:.8}
+.shop-tab img{width:100%;aspect-ratio:1}
+.shop-tab.on{background:#fffdf7;opacity:1;box-shadow:0 0 0 4px #f4a6c4,0 3px 0 #d8ccb4}
+.shop-tab.padsel{box-shadow:0 0 0 4px #f2c65c,0 3px 0 #d8ccb4}
+.shop-tab:active{transform:translateY(2px)}
 .shop-card{position:relative;border:0;border-radius:14px;background:#fffdf7;box-shadow:0 3px 0 #d8ccb4;padding:4px 2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;min-height:clamp(84px,15vw,128px)}
 .shop-card:active{transform:translateY(2px);box-shadow:0 1px 0 #d8ccb4}
 .shop-card img.icon{width:82%;aspect-ratio:1}
@@ -99,16 +117,12 @@ export function openShop(o) {
       me.className = 'hup';
     }
   };
-  const rewards = ['verband', 'kerstpak', 'pet'].filter(id => o.owns(id));
-  if (rewards.length) {
-    veil.dataset.cols = 7;
-    grid.style.gridTemplateColumns = 'repeat(7,clamp(54px,9vw,86px))';
-  }
-  const cards = [...SHELF]
-    .sort((a, b) => o.prices[a] - o.prices[b])
-    .concat(rewards)
-    .map(id => {
-      // (the cheapest first)
+  const tabs = document.createElement('div');
+  tabs.className = 'shop-tabs';
+  sheet.appendChild(tabs);
+  let page = 0;
+  const make = id => {
+    {
       const b = document.createElement('button');
       b.className = 'shop-card padcard';
       b.setAttribute('aria-label', id);
@@ -150,9 +164,38 @@ export function openShop(o) {
         void b.offsetWidth;
         b.classList.add('no');
       };
-      grid.appendChild(b);
       return { id, b, cost };
-    });
+    }
+  };
+  // each page's cards, the cheapest first, then what the story gave her
+  const pages = PAGES.map(p =>
+    [...p.ids]
+      .sort((a, b) => o.prices[a] - o.prices[b])
+      .concat(p.rewards.filter(id => o.owns(id)))
+      .map(make)
+  );
+  const cards = pages.flat();
+  const tabBtns = PAGES.map((p, i) => {
+    const b = document.createElement('button');
+    b.className = 'shop-tab padcard';
+    b.dataset.page = i;
+    const ic = new Image();
+    ic.src = iconOf(p.tab);
+    b.appendChild(ic);
+    b.onclick = () => {
+      if (busy || page === i) return;
+      o.sfx.click();
+      turn(i);
+    };
+    tabs.appendChild(b);
+    return b;
+  });
+  function turn(i) {
+    page = i;
+    veil.dataset.page = i;
+    grid.replaceChildren(...pages[i].map(c => c.b));
+    tabBtns.forEach((b, k) => b.classList.toggle('on', k === i));
+  }
   function show() {
     const have = o.have();
     for (const { id, b, cost } of cards) {
@@ -188,12 +231,16 @@ export function openShop(o) {
   });
   x.onclick = close;
   drawMe(false);
+  turn(0);
   show();
   document.body.appendChild(veil);
   o.sfx.chime();
   o.keeper('wave');
   return {
     close,
+    turn,
+    /** bring the page with this thing on it to the front (tests) */
+    find: id => turn(Math.max(0, pages.findIndex(p => p.some(c => c.id === id)))),
     refresh: () => {
       drawMe(false);
       show();
