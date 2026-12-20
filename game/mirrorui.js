@@ -12,7 +12,7 @@
 //   closing   the round green tick (Oscar: the ✕ should be "like a green checkmark or something to indicate we continue
 //             with that button": what she chose is kept, nothing is thrown away), a tap beside the sheet, Escape, or ○ on
 //             the controller (paper.js readPad: .padbook, .shop-x)
-import { cutout, drawKid, KID, SKINS, HAIRS, STYLES } from './figures.js';
+import { cutout, drawKid, KID, SKINS, HAIRS, STYLES, isOnesie } from './figures.js';
 import { PAPER } from './kit.js';
 
 const CSS = `
@@ -117,7 +117,7 @@ export function openMirror(o) {
   let view = 0;
   const outfit = () => {
     const w = { ...o.worn(cur) };
-    if (w.dress === 'onesie') delete w.dress;
+    if (isOnesie(w.dress)) delete w.dress;
     return w;
   }; // (in the onesie her hood hides her hair: the mirror shows her without it)
   // (her drawing cut down to her outline, so the glass can centre her: the whole sheet has room under her feet and

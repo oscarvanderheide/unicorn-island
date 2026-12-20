@@ -84,6 +84,6 @@ Still breaking the rule: the picnic basket and apples in the forest.
 
 Each girl and unicorn needs a side, front and back view.
 
-- **Anna and Fenna:** stand, walk, sit, arms up (a tool is hers), carrying overhead, riding, swimming, asleep, climbing. Eleven outfit pieces in five slots.
+- **Anna and Fenna:** stand, walk, sit, arms up (a tool is hers), carrying overhead, riding, swimming, asleep, climbing. Twenty-seven outfit pieces in five slots for sale (2026-12-20, Oscar: "some more outfits for in the store. the kids like the outfits lol. maybe we need like a second screen": fifteen new ones, all Claude's picks: dresses with dots, daisies and stars; cat, bunny and dragon suits on the unicorn onesie's cut (`ONESIE` in kids.js); a party hat, a woolly hat, cat ears, a witch's hat; a scarf; a teddy and a magic wand; butterfly wings and a cape. The shop's sheet (`shopui.js` `PAGES`) has three picture tabs beside the mirror: clothes, head, and things to hold or wear on neck and back. Prices in props.js `PRICES`, 165 coins for the new batch, not yet confirmed by Oscar).
 - **Unicorns:** the egg (per kind), the baby, the friend she rides (with wings), the mama, the old unicorns.
 - **Animals, by island:** dog, chicken and chick, ducks, pig; hedgehog, owl, squirrel; sheep, deer, cricket, otter; crab, gull, turtle and babies; rabbit, parrot, flamingo; peacock, dragon; whale, dolphins, jellyfish.

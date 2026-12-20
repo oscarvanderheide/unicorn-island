@@ -61,7 +61,7 @@ for (const who of ['anna', 'fenna']) {
 }
 
 /* everything the stall sells, each tried on by one of the sisters in three views */
-const wearName = { strik: 'strik', krans: 'bloemenkrans', hoed: 'hoed', kroon: 'kroon', ketting: 'ketting', knuffel: 'knuffel', ballon: 'ballon', jurkgeel: 'gele jurk', jurkblauw: 'blauwe jurk', jurkregenboog: 'regenboogjurk', vleugels: 'vleugels' };
+const wearName = { strik: 'strik', krans: 'bloemenkrans', hoed: 'hoed', kroon: 'kroon', ketting: 'ketting', knuffel: 'knuffel', ballon: 'ballon', jurkgeel: 'gele jurk', jurkblauw: 'blauwe jurk', jurkregenboog: 'regenboogjurk', vleugels: 'vleugels', feesthoed: 'feesthoed', muts: 'muts', kattenoren: 'kattenoren', heksenhoed: 'heksenhoed', sjaal: 'sjaal', beer: 'beer', toverstaf: 'toverstaf', jurkstip: 'stippenjurk', jurkbloem: 'bloemenjurk', jurkster: 'sterrenjurk', onesiepoes: 'poezenpak', onesiekonijn: 'konijnenpak', onesiedraak: 'drakenpak', vlinder: 'vlindervleugels', cape: 'cape', onesie: 'eenhoornpak', pet: 'postbodepet', verband: 'verband', kerstpak: 'kerstpak' };
 let n = 0;
 for (const [slot, ids] of Object.entries(WEAR)) for (const id of ids) { const who = n++ % 2 ? 'fenna' : 'anna'; box($('stall'), wearName[id], ...['front', 'side', 'back'].map(view => kid(who, { view, wear: { [slot]: id } }))); }
 const OUTFITS = [{ head: 'kroon', neck: 'ketting', dress: 'jurkregenboog', back: 'vleugels', hand: 'ballon' }, { head: 'krans', neck: 'ketting', dress: 'jurkgeel', hand: 'knuffel' }, { head: 'hoed', dress: 'jurkblauw', back: 'vleugels', hand: 'knuffel' }, { head: 'strik', neck: 'ketting', dress: 'jurkregenboog', hand: 'ballon' }];
@@ -86,7 +86,7 @@ for (const who of ['anna', 'fenna']) for (const view of ['side', 'front', 'back'
 }
 /* nothing she wears may be cut off by the edge of her card: the outermost rows and columns stay empty */
 for (const who of ['anna', 'fenna']) for (const view of ['side', 'front', 'back']) for (const pose of POSES) {
-  const f = FIGS[who], wear = { head: 'kroon', neck: 'ketting', dress: 'jurkregenboog', back: 'vleugels', hand: 'knuffel' };
+  const f = FIGS[who], wear = { head: 'kroon', neck: 'ketting', dress: 'jurkregenboog', back: 'vleugels', hand: 'toverstaf' };
   for (const head of WEAR.head) { const d = data(who, { view, pose, f: 4, wear: { ...wear, head } }); let edge = 0; for (let x = 0; x < f.w; x++) edge += d[x * 4 + 3] + d[((f.h - 1) * f.w + x) * 4 + 3]; for (let y = 0; y < f.h; y++) edge += d[y * f.w * 4 + 3] + d[(y * f.w + f.w - 1) * 4 + 3]; if (edge) bad.push(`${who} ${view} ${pose} ${head}: touches the edge of the card`); }
 }
 window.__bad = bad; window.__ready = true;
