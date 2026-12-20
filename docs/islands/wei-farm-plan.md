@@ -63,3 +63,42 @@ the bridge, where a little trodden clearing in the corn meets it.
 2. Is pushing the bale enough of a first thing, or should the farmer ask for something?
 3. Does the lamb stay with her after it is found (as now), or run home to its mother?
 4. The mountain: how high? First try: the top at about 9 instead of 5.5, with a fourth wall.
+
+## Built (first version, the night of 2026-12-19)
+
+What is in the game now (`set-wei.js`, `corn.js`; test `tests/t-paper-farm.mjs`):
+
+- **The farmyard**: the farmhouse with the cake game and the baker at its door, two round bales by it, the sheep's pen
+  with a ewe and the lamb's home, a lantern. A fence of posts and rails runs from the north shore to the south shore
+  along the corn's edge (solid, no way round its ends), with a two-leaved field gate in line with the bridge.
+- **The gate**, the first time with the egg (story stage `ei`; saved as `gear.farmGate`): a round bale lies against it.
+  Walking into the bale or tapping it gives it a shove; pushed against the fence it rolls along it. Once it is off the
+  gate, the gate swings open. Any other time it stands open and the bale lies in the yard, still a toy.
+- **The ewe** stands by the gate and calls with a hop each time her lamb bleats in the corn.
+- **The corn**: about 1100 stalks of maize (1.75 tall, she is about 1.2), in rows running away from the camera, from the
+  fence to the ridge's foot and from shore to shore; a round clearing in the middle with a coin; a little trodden
+  clearing at the beach's bridge. Every stalk bends away from whoever walks through and springs back with a rustle; the
+  ones between her and the camera bow down out of its way (`cardField` option `part`), so she walks in a hollow of bent
+  stalks and is never hidden.
+- **The lamb**, the first time (`gear.lambFound`): at one of three spots in the corn, another each game
+  (`gear.lambSpot`). Every 7 to 10 seconds she bleats and the corn round her shivers; after a minute more often. A tap on
+  her and she is the girl's friend and follows her, as before.
+- **The ridge**: five terraces of 0.3 (top at 1.5) across the island's waist, walked up anywhere. On top the kite, a bench
+  and the goat; patches of lavender and poppies on the slopes (to pick).
+- **Cameras** (`shots`): `erf` the yard (span 9, rise 0.26), `mais` the corn (span 6.5, rise 0.78), `rug` the ridge (span
+  18, turned 0.4 towards the east, leaning towards the mountain), `reus` in front of the sleeping giant (span 7.5, rise
+  0.15). The village's bridge onto the meadow (`brug-oost` in `set-dorp.js`) is low and close now (it was span 26).
+- **The mountain**: its tiers at 3.1, 5.6 and 8.2 (were 3.1, 4.1, 5.5); the climbing walls follow; the sun sinks 10.7.
+- Moved: the old windy hill and the quilts of fields are gone; the trampoline and the balloon are in the valley; the
+  birdwatcher hides in the valley's north-west corner; one rain puddle is in the yard, one below the ridge.
+
+**Checked** in a cloud container's software renderer (slow, so long walks were shortened with `placeAt`), at 750 × 313:
+the farm test (gate shut, bale pushed, gate open, into the corn, lamb found, up the ridge: no continuity lines), the
+mountain's climb (up all three walls and down again), the map, and stills of every new place.
+**Not checked:** how the corn feels walked through by tapping on a phone (taps into the corn, many steps across), the
+draw cost of 1100 more cards on the phone, the hatching film on the higher top (see below), sounds by ear.
+
+**Open, for Oscar** (besides the four questions above):
+- The ridge's terraces read a little like a layered cake. Grassy sides instead of brown card edges, or fewer, higher steps?
+- From the ridge the mountain is at the picture's right edge; turning the camera further would leave north far behind.
+- The corn is 12 steps across: is that a lovely wander or too much walking?

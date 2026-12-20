@@ -1,5 +1,8 @@
 # The meadow (`wei`): inventory and brief
 
+**Redone on 2026-12-19 as a farm under a high mountain: read `wei-farm-plan.md` first.** What follows is the island
+before that (the windy hill and the quilts of fields are gone; the valley's part still holds).
+
 Map: `SETS=wei node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as of 2026-12-01 is next to this file
 (`wei-map.jpg`, `wei-map-labels.jpg`). The map is in the world's measure. `set-wei.js` uses its own: world = set + (44.15, 1.53).
 Coordinates below are the set's own, as in the code.

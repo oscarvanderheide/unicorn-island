@@ -1119,10 +1119,10 @@ export default {
         {
           name: 'top',
           zone: [21.0, -12.3, 26.6, -9.62],
-          span: 12.5,
-          tall: 9,
-          rise: 0.3,
-          riseTall: 0.36,
+          span: 9.5,
+          tall: 7,
+          rise: 0.22,
+          riseTall: 0.3,
           ly: 0.2,
           fy: 1
         }, // (fy 1: the camera keeps her own height, high up here)

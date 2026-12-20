@@ -49,6 +49,31 @@ own note in `docs/islands/`; this is the guide for any of them. Check your plan 
 - And always (see `.claude/CLAUDE.md`, "What Oscar wants from the game"): calm, answers touch, no words, no counters, no
   losing, the camera settles, films take their time.
 
+## Learned redoing the forest and the candy island (2026-12-18/19)
+
+What Oscar had to correct there, so the next island gets it right the first time:
+
+- **Separate areas by the land itself:** thick wood, a fence, water, height. Moving props round an open lawn and adding
+  cameras is not separating ("you kept the island as is, and just closed off initially and added some camera points").
+  Height is the strongest: a ridge, a terrace, a climb.
+- **No invisible walls**, and no edge that looks walkable but is not ("i dont like invisible walls in my game. just put
+  more trees"). What stops her is a thing you see, and it runs from shore to shore so she cannot walk round its end.
+- **Only the start area is closed.** Once its thread is done the rest opens up and stays open.
+- **Obstacles change physically** when they open (trees that stand up straight, doors that part, a bale rolled away),
+  never fade into sparkles.
+- **Real little puzzles, not "tap three things".** Push something, find something hidden, put something where it belongs.
+- **Searches cover all of a place:** hiding spots in different parts and of different kinds (inside, up high, round a
+  corner, under), none a step from the character who asks, nothing to find before the search has begun.
+- **Each kind of tap once per island:** one hide and seek, one mushroom ring, one candyfloss cart. Reuse the best version
+  of a repeated thing (the forest's signpost, leaf piles) instead of a weaker copy.
+- **The camera:** one still shot per area that glides into the next; no camera swinging along behind her. Save turns and
+  close-ups for earned moments (the reveal, a character's close-up). The bridge onto an island is low and close: no
+  overview of the whole island from it. Name every beat's shot in the plan, and sketch what each shot shows.
+- **Films start when she chooses** (a tap on someone), not the moment she arrives somewhere.
+- **Walking on a phone with taps:** in every area there is ground to tap at every edge, between the buttons, towards
+  each way out, and going back takes as few taps as coming (`tests/t-paper-candyexits.mjs` counts them; more than four
+  is too many). An area that is large with nothing in it is "lots of walking": fill it or shrink it.
+
 ## Before building
 
 Write the island as beats. For each area: the first shot, what is hidden, the playground, the thread, and what changes
