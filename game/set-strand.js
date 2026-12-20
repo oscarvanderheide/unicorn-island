@@ -960,20 +960,20 @@ export default {
           riseTall: 0.18,
           ly: 0.5,
           fy: 1,
-          yaw: Math.PI - 0.25,
+          yaw: Math.PI + 0.25,
           hold: true
         }, // climbing: close behind her and low, the stair and the sky, the top just above her
         {
           name: 'uitzicht',
           zone: [XC - 1.2, LOOK.z0 + 0.25, XC + 1.2, LOOK.z1 + 0.3],
           ax: 0.5,
-          az: 4,
-          fx: 0.5,
-          fz: 0.35,
+          az: 5.5,
+          fx: 0.45,
+          fz: 0.25,
           span: 30,
           tall: 17,
-          rise: 0.3,
-          riseTall: 0.42,
+          rise: 0.36,
+          riseTall: 0.48,
           ly: 1.2,
           fy: 1,
           yaw: Math.PI,
@@ -991,9 +991,9 @@ export default {
           riseTall: 0.42,
           ly: 0.3,
           fy: 1,
-          yaw: Math.PI / 2,
+          yaw: -Math.PI / 2,
           hold: true
-        }, // going down: from the side, the dune behind her and the beach ahead
+        }, // going down: from the side (the east, where the sand is open), the dune behind her and the beach ahead
         { name: 'pier', zone: [-2.8, 9.4, 0.8, 16.2], span: 13, tall: 8, rise: 0.5 }, // out on the pier: looking down on the water, the gull and the seal
         { name: 'vuurtoren', zone: [8.2, -5.8, 14.2, -1.5], span: 16, tall: 10, rise: 0.34 }, // by the lighthouse: back far enough to see its lamp
         pool.shot, // by the bathing bay: a little lower and closer (lagoon.js)

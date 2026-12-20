@@ -33,9 +33,9 @@ camera comes round to the beach's own look.
 | 1 | The bridge from the meadow | `brug-zuid` (yaw π) | From behind her, close and low (span 11), looking south: the bridge, the gap ahead, the jetty and the dune beyond | everything past the dune |
 | 2 | The leap over the gap | (the gap's own) | as now | |
 | 3 | The fishing jetty | `steiger` (yaw π) | A still shot low over the water from the north (span 10.5, rise 0.1): the planks, the two fishers facing the camera, the dune's wall behind | the beach; only the tip of Ko's mast and the top of a palm show at the side (a glimpse) |
-| 4 | Up the stair | `duintrap` (yaw π − 0.25) | Close behind her and low (span 7.5), a little to one side: the steps, the rails, the sky | the top until she is on it |
+| 4 | Up the stair | `duintrap` (yaw π + 0.25) | Close behind her and low (span 7.5), a little to one side: the steps, the rails, the sky | the top until she is on it |
 | 5 | The lookout: **the reveal** | `uitzicht` (yaw π) | Rises up and back over her shoulder (span 30, rise 0.3, deep focus): the beach, the castle, the gull's buckets, the pier, the bay with its floats, the lighthouse, the open sea to the horizon | nothing |
-| 6 | Down onto the sand | `afdaling` (yaw π/2) | From the side: the dune behind her, the beach ahead. The camera is half way round to the beach's look | |
+| 6 | Down onto the sand | `afdaling` (yaw −π/2) | From the side (the east, where the sand is open): the dune behind her, the beach ahead. The camera is half way round to the beach's look | |
 | 7 | The beach | `strand` (yaw 0) | as before, looking north: the big dune is the beach's backdrop | |
 
 All turning shots have `hold: true`, so on the arrow keys "up" keeps meaning what it meant while the key stays pressed
