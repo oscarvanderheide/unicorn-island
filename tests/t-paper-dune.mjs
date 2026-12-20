@@ -1,7 +1,8 @@
 // The beach's way in (docs/islands/strand-dune-plan.md): from the bridge's gap she walks the fishing jetty, climbs the
 // stair over the big dune, sees the beach and the sea from the lookout, and goes down onto the sand. Shoots each beat at
 // 750 x 313 (Oscar's phone lying down), and walks back over the dune to the jetty.
-//   SERVE=<port> PORT=<cdp> node cdp.mjs tests/t-paper-dune.mjs        (BACK=0: only the way in)
+//   SERVE=<port> PORT=<cdp> LIMIT=1500 node cdp.mjs tests/t-paper-dune.mjs   (BACK=0: only the way in; STEP=back: only
+//   the way back, from the beach to the bridge)
 import assert from 'node:assert/strict';
 
 export default async function (t) {
@@ -45,6 +46,22 @@ export default async function (t) {
     await t.shot(`tmp-shots/dune-${String(n).padStart(2, '0')}-${name}.png`);
   };
   console.log('places', JSON.stringify({ lip: P.lip, start: P.start, stair: P.stair, lookout: P.lookout, foot: P.foot }));
+  if (process.env.STEP === 'back') {
+    // only the way back: from the beach over the dune to the jetty and onto the bridge
+    await t.ev(`__p.placeAt(${P.square[0]}, ${P.square[1]})`);
+    await t.sleep(3000);
+    await go('foot', 2);
+    await go('lookout', 4);
+    await shot('back-top');
+    await go('stair', 2.5);
+    await shot('back-stair');
+    await go('steiger', 3);
+    await shot('back-jetty');
+    await go('lip', 2);
+    await shot('back-bridge');
+    console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 5)));
+    return;
+  }
   await shot('bridge');
   // over the gap: walking into the lip, the baby leaps it with her on its back
   await go('lip', 1);

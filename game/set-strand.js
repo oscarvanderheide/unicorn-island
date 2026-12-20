@@ -221,7 +221,7 @@ export default {
     // (the bridge has a gap in the middle: the planks are gone. Her baby unicorn leaps it with her on its back, gear.js)
     const GAP = [-15.8, -14.2],
       // the fishing jetty along the big dune's foot: the bridge runs into its middle, the stair over the dune leaves it at XC
-      JT = { x0: XC - 1.4, x1: 1.9, z0: -12.5, z1: -11.0 },
+      JT = { x0: XC - 2.5, x1: 1.9, z0: -12.5, z1: -11.0 },
       BZ1 = JT.z0 + 0.02, // (the bridge's planks end where the jetty's begin)
       spare = new THREE.Group();
     spare.visible = false;
@@ -282,7 +282,7 @@ export default {
     }
     post(JT.x1 - 0.06, JT.z0);
     post(JT.x1 - 0.06, JT.z1);
-    rowboat(S, JT.x0 + 0.9, WATER_Y - 0.02, JT.z0 - 0.75, 0.12); // (tied up at the jetty's west end)
+    rowboat(S, JT.x0 - 1.0, WATER_Y - 0.02, (JT.z0 + JT.z1) / 2, 0.25); // (tied up off the jetty's west end)
     // the stair: a row of wooden steps following the dune's face, each step a slab down into the sand, with a rope rail on
     // posts both sides. Its floor steps with the treads (each well under the 0.34 she steps up by herself)
     const OZ = S.at([0, 0])[1],
@@ -336,10 +336,10 @@ export default {
         }
       }
     };
-    // who sits on the jetty (steiger.js): the crabbing boy on its edge between two posts, facing the camera, and the
+    // who sits on the jetty (steiger.js): the crabbing boy on its edge past the stair, facing the camera, and the
     // fisherwoman at its far end, looking out east over it, with the gull on the corner post beside her
     const jettyFolk = {
-      krabber: crabber(S, -3.68, JT.z0 - 0.04, DECK),
+      krabber: crabber(S, JT.x0 + 0.95, JT.z0 - 0.04, DECK), // (at the ends, both: on her way along the jetty she never passes in front of, or behind, either of them)
       visvrouw: fisherwoman(S, JT.x1 - 0.5, (JT.z0 + JT.z1) / 2 - 0.1, 1, [JT.x1 - 0.06, JT.z0, DECK + 0.2])
     };
     const LOOK = { z0: -9.08, z1: -7.42 };
@@ -939,15 +939,15 @@ export default {
         {
           name: 'steiger',
           zone: [JT.x0 - 0.4, GAP[1] + 0.6, JT.x1 + 0.6, JT.z1 + 0.05],
-          ax: -2.75,
+          ax: -3.7,
           az: -11.6,
-          fx: 0.25,
+          fx: 0.2,
           fz: 0.5,
-          span: 11.5,
+          span: 12.5,
           tall: 7,
           rise: 0.1,
           riseTall: 0.16,
-          ly: 0.55,
+          ly: 0.2,
           yaw: Math.PI,
           hold: true
         }, // the jetty, low over the water from the north: the fishers face the camera, the dune is a wall behind them
@@ -1013,7 +1013,7 @@ export default {
       places: {
         dive: [7.6, 12.0],
         start: [-0.4, -11.75],
-        steiger: [-2.6, -11.7],
+        steiger: [-3.6, -11.7],
         stair: [XC, -9.6],
         lookout: [XC, -7.2],
         foot: [XC, -2.4],
