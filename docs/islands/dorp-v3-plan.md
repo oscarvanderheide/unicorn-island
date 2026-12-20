@@ -173,8 +173,10 @@ All three passes are on main and on the test address. What stands, and where it 
   lanes and over the bridges.
 - **The brook** is one course (`BROOK`, `BROOK_SAND` in `set-dorp.js`). From it come the cut in the green and the sand
   (`polyclip.js` `cutOut`), the water, the strip where nobody stands (a floor of no height, registered after the two
-  decks and before the green and the sand), and the paper boat's way. The pond itself stays swimmable, so she can still
-  get from its north bank to its south bank through the pond; the sill's stones are solid.
+  decks and before the green and the sand), and the paper boat's way. The sill's stones are solid, and rushes (solid
+  too) stand along the rim and in the water on both sides of the opening, a boat's width between them. The pond's open
+  water further in stays hers to swim. The two banks are on the route map (`BANKS`), never joined across the water, so
+  a tap across goes round by a footbridge.
 - **Wet letter**: floats against the garden bridge's upstream side and is taken from the north bank (a sixth entry in
   its spot: where she stands).
 - **Fountain**: a tap on the lip puffs bubbles over the side the finger touched (`walkfx.js` `bubbles().puff`); one
