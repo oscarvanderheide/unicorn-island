@@ -1,5 +1,7 @@
 # The meadow as a farm under a high mountain (plan, 2026-12-19)
 
+**Replaced on 2026-12-20 by `wei-v2-plan.md`** (the whole island reshaped as a route). Kept for what Oscar said in its rounds.
+
 Oscar, the evening of 2026-12-19, going to sleep: "for meadow. .... im thinking some sort of farm like area with a large
 field of i dunno corn or hay or whatever like high stuff that we can walk through. camera angle/position important here.
 we might go for up close first and zoomed out later. also somehow i have a feeling a hill could be nice but i dunno. the

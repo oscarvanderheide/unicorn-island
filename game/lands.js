@@ -167,25 +167,116 @@ function bosLand0() {
   });
 }
 
-/** the meadow, in its own measure (made at its real size: not spread again) */
+/** a closed shore through hand-placed points (the set's measure): a smooth curve through each of them in turn, with a
+ *  little scissor jitter, `per` points between two of them */
+export function shoreThrough(pts, seed, per = 8, wob = 0.05) {
+  const R = rng(seed),
+    n = pts.length,
+    out = [];
+  for (let i = 0; i < n; i++) {
+    const [p0, p1, p2, p3] = [pts[(i - 1 + n) % n], pts[i], pts[(i + 1) % n], pts[(i + 2) % n]];
+    for (let k = 0; k < per; k++) {
+      const t = k / per,
+        t2 = t * t,
+        t3 = t2 * t,
+        cr = j =>
+          0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3);
+      out.push([cr(0) + (R() - 0.5) * wob, cr(1) + (R() - 0.5) * wob]);
+    }
+  }
+  return out;
+}
+/** `pts` moved `d` inwards, each along the shore's normal there */
+export function inset(pts, d) {
+  const n = pts.length;
+  let area = 0;
+  for (let i = 0; i < n; i++) {
+    const [ax, az] = pts[i],
+      [bx, bz] = pts[(i + 1) % n];
+    area += ax * bz - bx * az;
+  }
+  const s = area > 0 ? 1 : -1;
+  return pts.map((p, i) => {
+    const [ax, az] = pts[(i - 1 + n) % n],
+      [bx, bz] = pts[(i + 1) % n],
+      tx = bx - ax,
+      tz = bz - az,
+      l = Math.hypot(tx, tz) || 1;
+    return [p[0] - (s * tz * d) / l, p[1] + (s * tx * d) / l];
+  });
+}
+/** how far east the meadow's mountain end lies from where it was before 2026-12-20 (the valley and the farm came in
+ *  between): everything at the waterfall and on the mountain, and the castle's island beyond, moved this much east */
+export const WEI_EAST = 30;
+/** the meadow, in its own measure (made at its real size: not spread again). Since 2026-12-20 (Oscar: "wouldnt it make
+ *  for a nicer experience when the meadow starts of with the corn field and then we get to a small open patch with a
+ *  fence and the mama [ewe] ... then we get to the farmland ... further east the island narrows and we have to go through
+ *  some valley and then we can climb"; docs/islands/wei-v2-plan.md) one long island from west to east: the corn's lobe
+ *  where the village's bridge lands, a waist (the ewe's patch), the farm's lobe (the beach's bridge on its south shore), a
+ *  second waist (the valley between rocks) and the mountain's lobe (the waterfall, the pool, the giant) */
 export function weiLand() {
+  const SAND = shoreThrough(
+    [
+      [-15.0, 2.55], // (where the village's bridge lands)
+      [-15.9, -1.5],
+      [-14.6, -6.8],
+      [-10.4, -10.8],
+      [-5.0, -12.1],
+      [0.2, -10.8],
+      [3.8, -7.8],
+      [6.6, -5.7],
+      [9.8, -6.9],
+      [12.2, -11.2],
+      [16.8, -14.2],
+      [23.0, -14.8],
+      [28.4, -12.6],
+      [31.4, -8.4],
+      [33.6, -5.6],
+      [37.0, -5.0],
+      [40.4, -5.8],
+      [42.4, -10.2],
+      [46.2, -14.6],
+      [52.0, -16.2],
+      [58.0, -14.2],
+      [61.6, -9.0],
+      [62.6, -3.0],
+      [61.2, 3.0],
+      [57.4, 8.6],
+      [51.0, 10.0],
+      [45.5, 9.4],
+      [41.4, 6.2],
+      [38.0, 4.5],
+      [34.0, 4.7],
+      [31.8, 6.4],
+      [30.6, 9.6],
+      [26.4, 11.6],
+      [22.0, 11.6],
+      [19.5, 11.45], // (where the beach's bridge leaves)
+      [17.0, 11.6],
+      [14.4, 11.6],
+      [11.4, 9.6],
+      [9.2, 6.2],
+      [6.4, 5.5],
+      [3.6, 7.4],
+      [0.0, 9.8],
+      [-5.0, 10.1],
+      [-10.0, 8.8],
+      [-13.6, 5.8]
+    ],
+    401,
+    8
+  );
   return {
-    // (bigger since 2026-12-20, Oscar: "you kept the original size of the island did you not? it looks crampe": both halves
-    // reach about 8 steps further north and the east half 3 further south; the village's bridge, the beach's bridge, the
-    // jetty and the castle's bridge still meet the shore where they did)
-    SAND: blob(0, -4, 17.2, 15.6, 401, 120, 0.04),
-    GRASS: blob(0, -4.1, 16.4, 14.8, 402, 120, 0.04),
-    SAND_E: blob(22, -3, 10.3, 13, 403, 88, 0.05),
-    GRASS_E: blob(22.1, -3, 9.5, 12.2, 404, 88, 0.05), // the east: the waterfall
-    HILL: blob(-5, -5.4, 5.2, 3.4, 405, 56, 0.05),
-    TOP: blob(-6.4, -6.4, 2.6, 1.6, 406, 40, 0.05), // the windy hill and its top
+    SAND,
+    GRASS: inset(SAND, 0.8),
     bridge: [-14.3, 2.55] // where the bridge from the village lands
   };
 }
 
 /** how far the beach's shore lies from the meadow's, over the south bridge */
 export const SOUTH_GAP = 12;
-ORIGIN.strand = [ORIGIN.wei[0] - 0.5, ORIGIN.wei[1] + 11.0 + SOUTH_GAP + 9.0];
+// (its bridge leaves from the south shore of the meadow's farm since 2026-12-20: the beach lies under the farm)
+ORIGIN.strand = [ORIGIN.wei[0] + 19.5, ORIGIN.wei[1] + 11.0 + SOUTH_GAP + 9.0];
 /** the beach, in its own measure (made at its real size). `bridge`: the bridge from the meadow, this set's own, running north */
 export function strandLand() {
   // (since 2026-12-20 the north shore bulges out under the big dune, so the dune's foot comes down to the water and the
@@ -225,7 +316,7 @@ export function regenboogLand() {
 }
 
 /** the castle's island, east of the meadow's waterfall over a long bridge (its own, running west). Made at its real size */
-ORIGIN.kasteel = [ORIGIN.wei[0] + 30.7 + 12 + 10.9 + 10, ORIGIN.wei[1] - 2.1]; // (+10: the castle further off, with more garden in front of it towards the meadow, Oscar 2026-11-29; the island's west edge stays as near)
+ORIGIN.kasteel = [ORIGIN.wei[0] + 30.7 + 12 + 10.9 + 10 + WEI_EAST, ORIGIN.wei[1] - 2.1]; // (+10: the castle further off, with more garden in front of it towards the meadow, Oscar 2026-11-29; the island's west edge stays as near)
 export function kasteelLand() {
   return {
     SAND: blob(-5, 0, 20.2, 11.6, 701, 110, 0.04),

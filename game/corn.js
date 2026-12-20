@@ -4,18 +4,16 @@
 // gate, the lamb lost in the corn), for Oscar to change:
 //   CORN                          a stalk of corn taller than she is, for cardfield.js: it bends aside as anyone walks
 //                                 through and bows down out of the camera's way in front of her (cardField's sway, part)
-//   farmGate(S, o)                the field gate in the farmyard's fence, a round bale of hay against it. She pushes the
-//                                 bale (walks into it) and it rolls off across the yard; the gate swings open into the
-//                                 corn. The bale stays a toy: push it and it rolls
+//   fieldGate(S, at, half, y)     the field gate in the hedge between the ewe's patch and the farm: two leaves of card
+//                                 that swing open into the farm
 //   lostLamb(S, lamb, o)          the lamb is lost somewhere in the corn (one of a few spots, another each game). It bleats
 //                                 now and then; near it the stalks shiver. A tap on it, and it is her friend and follows
-//   ewePath(S, o)                 (Oscar 2026-12-20, from Claude's list: "should the lamb finding have some story purpose?")
-//                                 the lamb's mother stands in the one gap of the fence across the island's waist, on the
-//                                 sheep path down to the valley, calling. She will not budge. Bring her the lamb: it leaps
-//                                 to her, hearts, and the two trot off down the path into the valley, which is open now
+//   ewePath(S, o)                 (Oscar 2026-12-20: "we have to find the baby [lamb] in the field and bring her to mama to
+//                                 make the fence go open") the lamb's mother stands at the shut gate in the hedge, calling.
+//                                 Bring her the lamb: it leaps to her, hearts; she butts the gate open and the two trot up
+//                                 into their pasture on the farm
 import { piece, line, E, C, S as shape } from './cut.js';
 import { THREE, card, paper, whiteEdge } from './kit.js';
-import { movers } from './walkfx.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -87,23 +85,34 @@ export const CORN = {
 };
 
 /**
- * The gate in the farmyard's fence and the round bale lying against it.
- *   o.gate  [x, z] the gate's middle (set); o.along: 'z' (the fence runs north-south here); o.half: half the gap
- *   o.bale  the bale's drawing (set-wei.js BALE); o.open(): already open (saved, or not the first visit)
- *   o.free(x, z): may the bale roll there (the set's measure)
- *   o.wall: the solid across the gap while it is shut (S.wall's array: made nothing wide when it opens)
- *   o.done(): when it swings open
+ * The field gate in the hedge between the ewe's patch and the farm (set-wei.js): two leaves of card, each hinged on a post,
+ * meeting in the middle of the gap [gx, gz] (the set's measure; the hedge runs north-south there), `half` the gap's half
+ * width, on the ground at `y`. They swing east, into the farm. Gives back set(k): 0 shut, 1 open
  */
-export function farmGate(S, o) {
-  const { girl, sfx } = S,
-    [gx, gz] = o.gate,
-    half = o.half || 0.7,
-    WOOD = paper('#b98d5e'),
+export function fieldGate(S, [gx, gz], half, y) {
+  const WOOD = paper('#b98d5e'),
     root = S.root;
-  // the two leaves of the gate, each a frame of card hinged on its post; they swing in, towards the corn
+  // the gateposts, taller than the leaves, a little into the hedge
+  for (const s of [-1, 1]) {
+    const m = card(
+      [
+        [-0.06, -0.1],
+        [0.06, -0.1],
+        [0.06, 0.82],
+        [0, 0.9],
+        [-0.06, 0.82]
+      ],
+      0.06,
+      WOOD,
+      whiteEdge
+    );
+    m.position.set(gx, y, gz + s * (half + 0.03));
+    m.rotation.y = Math.PI / 2;
+    root.add(m);
+  }
   const leaves = [-1, 1].map(s => {
     const pivot = new THREE.Group();
-    pivot.position.set(gx, 0, gz + s * half);
+    pivot.position.set(gx, y, gz + s * half);
     root.add(pivot);
     const L = half - 0.04,
       pts = [];
@@ -139,122 +148,13 @@ export function farmGate(S, o) {
     pivot.userData.live = true;
     return { pivot, s };
   });
-  let openK = o.open() ? 1 : 0,
-    opening = false;
-  const setLeaves = () =>
-    leaves.forEach(({ pivot, s }) => {
-      pivot.rotation.y = s * openK * 1.75;
-    });
-  setLeaves();
-  if (openK) o.wall[2] = o.wall[3] = 0;
-
-  // the bale: a figure that rolls (turns as it goes); pushed by whoever walks into it
-  const f = S.figure('rolbaal', o.bale),
-    [ox, oz] = S.at([0, 0]);
-  let bx = openK ? o.rest[0] : gx - 0.55,
-    bz = openK ? o.rest[1] : gz,
-    vx = 0,
-    vz = 0;
-  const place = () => {
-    f.x = bx + ox;
-    f.z = bz + oz;
-    f.floatY = f.y = 0;
+  let k = 0;
+  const set = v => {
+    k = v;
+    for (const { pivot, s } of leaves) pivot.rotation.y = -s * k * 1.75;
   };
-  place();
-  const solid = { x: bx, z: bz, r: 0.42 };
-  S.solid(solid);
-  f.onTap = () => {
-    // a tap: she gives it a shove from where she stands
-    const dx = f.x - girl.x,
-      dz = f.z - girl.z,
-      l = Math.hypot(dx, dz) || 1;
-    if (l > 2.4) return S.walkThen(f.x - (dx / l) * 0.9, f.z - (dz / l) * 0.9, () => f.onTap());
-    push(dx / l, dz / l, 2.6);
-  };
-  function push(ux, uz, sp) {
-    // (pushed against the fence it rolls along it instead)
-    if (!o.free(bx + ux * 0.3, bz + uz * 0.3)) {
-      if (o.free(bx, bz + (uz >= 0 ? 0.3 : -0.3))) ux = 0;
-      else if (o.free(bx + (ux >= 0 ? 0.3 : -0.3), bz)) uz = 0;
-      const l = Math.hypot(ux, uz) || 1;
-      ux /= l;
-      uz /= l;
-      if (!ux && !uz) uz = 1;
-    }
-    vx = ux * sp;
-    vz = uz * sp;
-    sfx.thud();
-    f.hopV = 1.2;
-  }
-  // (whether it is shut is settled when she arrives on the island: the world is built before the story says where she is)
-  let settled = false;
-  const settle = () => {
-    const was = openK;
-    openK = o.open() ? 1 : 0;
-    if (openK === was) return;
-    setLeaves();
-    o.wall[2] = openK ? 0 : 0.1;
-    o.wall[3] = openK ? 0 : 0.7;
-    [bx, bz] = openK ? o.rest : [gx - 0.55, gz];
-    solid.move(bx, bz);
-    place();
-  };
-  return {
-    f,
-    state: () => ({ open: openK >= 1, bale: [bx, bz], rolling: Math.hypot(vx, vz) > 0.05 }),
-    step({ dt }) {
-      if (!settled) {
-        settle();
-        if (S.where() === o.set) settled = true;
-      }
-      // pushed by whoever walks into it
-      for (const m of movers(S)) {
-        const dx = f.x - m.x,
-          dz = f.z - m.z,
-          d = Math.hypot(dx, dz);
-        if (m.walking && d < 0.82 && d > 0.01 && Math.hypot(vx, vz) < 0.6) push(dx / d, dz / d, m === S.uni ? 2.8 : 2.2);
-      }
-      const sp = Math.hypot(vx, vz);
-      if (sp > 0.02) {
-        const nx = bx + vx * dt,
-          nz = bz + vz * dt;
-        if (o.free(nx, nz)) {
-          bx = nx;
-          bz = nz;
-        } else if (o.free(bx, nz)) {
-          bz = nz;
-          vx = 0;
-        } else if (o.free(nx, bz)) {
-          bx = nx;
-          vz = 0;
-        } else {
-          // (it bumps against the fence or a house and stops)
-          vx *= -0.25;
-          vz *= -0.25;
-        }
-        const k = Math.max(0, 1 - dt * 1.1);
-        vx *= k;
-        vz *= k;
-        solid.move(bx, bz);
-        place();
-        f.face = vx >= 0 ? 1 : -1;
-        // off the gate: it swings open (once)
-        if (!openK && !opening && Math.hypot(bx - gx, bz - gz) > 1.3) {
-          opening = true;
-          sfx.door(true);
-        }
-      } else if (vx || vz) vx = vz = 0;
-      if (opening && openK < 1) {
-        openK = Math.min(1, openK + dt * 0.9);
-        setLeaves();
-        if (openK >= 1) {
-          opening = false;
-          o.wall[2] = o.wall[3] = 0;
-          o.done?.();
-        }
-      }
-    }
-  };
+  set(0);
+  return { set, open: () => k, step() {}, state: () => ({ open: k >= 1 }) };
 }
 
 /**
@@ -336,7 +236,7 @@ export function ewePath(S, o) {
   const GAP = w(o.gap),
     HOME = w(o.home),
     // (down the path: out of the gap eastwards first, then over the grass to where they graze)
-    ROUTE = [w([o.gap[0] + 1.3, o.gap[1] - 0.1]), HOME];
+    ROUTE = o.route ? o.route.map(w) : [w([o.gap[0] + 1.3, o.gap[1] - 0.1]), HOME];
   const steps = { ewe: ewe.step, lamb: lamb.step },
     act = ewe.f.act;
   let phase = 'none',
@@ -387,12 +287,14 @@ export function ewePath(S, o) {
       [ewe.f.x, ewe.f.z] = GAP;
       ewe.f.face = -1;
       shut(true);
+      o.gate?.set(0);
       lamb.step = steps.lamb;
     } else {
       phase = 'home';
       [ewe.f.x, ewe.f.z] = HOME;
       [lamb.f.x, lamb.f.z] = [HOME[0] - 0.65, HOME[1] + 0.2];
       shut(false);
+      o.gate?.set(1);
       lamb.step = atHome;
     }
   };
@@ -446,11 +348,41 @@ export function ewePath(S, o) {
         sfx.peep();
       }
       if (t > 3.2) {
-        phase = 'go';
-        leg = 0;
-        shut(false);
         ewe.f.act = tick => ewe.f.setFrame(ewe.f.walking ? 1 + (Math.floor(tick / 3) % 2) : 0);
+        t = 0;
+        if (o.gate) phase = 'butt';
+        else {
+          phase = 'go';
+          leg = 0;
+          shut(false);
+        }
       }
+      return;
+    }
+    if (phase === 'butt') {
+      // she turns to the gate, trots up to it and butts it with her head: it swings open into the farm
+      t += dt;
+      const [gx, gz] = w(o.gateAt || [o.gap[0] + 1.05, o.gap[1]]);
+      if (t < 2.2 && !toward(ewe.f, gx - 0.62, gz + 0.05, 1.3, dt)) return;
+      if (t < 2.2) t = 2.2;
+      ewe.f.face = 1;
+      if (t > 2.5 && t - dt <= 2.5) {
+        ewe.f.hopV = 2.0;
+        ewe.f.x += 0.12;
+        sfx.thud();
+      }
+      if (t > 2.6) {
+        const k = Math.min(1, (t - 2.6) / 1.1);
+        if (o.gate.open() < 0.01 && k > 0) sfx.door(true);
+        o.gate.set(k);
+        if (k >= 1) {
+          phase = 'go';
+          leg = 0;
+          shut(false);
+        }
+      }
+      const f = lamb.f;
+      toward(f, ewe.f.x - 0.7, ewe.f.z + 0.25, 1.6, dt, 2.0);
       return;
     }
     if (phase === 'go') {

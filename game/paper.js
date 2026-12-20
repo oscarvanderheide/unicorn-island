@@ -837,10 +837,10 @@ function stepSeaLife(dt) {
 const WATCH = {
   dorp: [-15.0, 3.2],
   bos: [3.8, -38.2],
-  wei: [62.65, -10.97], // (the meadow's valley, north-west of the mountain: the corn and the ridge took his old spot)
-  strand: [33.0, 33.4],
-  regenboog: [151.45, 74.73], // (by the flamingos' pond at the town's east bend: set-regenboog.js)
-  kasteel: [98.6, 2.0],
+  wei: [47.55, -5.07], // (on the corn's ragged margin in the north-east, by the poppies: 2026-12-20, the meadow walked west to east)
+  strand: [53, 33.4],
+  regenboog: [171.45, 74.73], // (by the flamingos' pond at the town's east bend: set-regenboog.js)
+  kasteel: [128.6, 2.0],
   sneeuw: [17.6, -97.0]
 };
 /** where her sister hides on each island, in hide and seek (seek.js; the forest has its own round at the beech): three
@@ -853,22 +853,23 @@ const HIDES = {
     [-3.9, -6.55]
   ],
   wei: [
-    [46.47, 1.49],
-    [68.47, 5.99],
-    [73.97, -4.01]
+    // (the farm's open south slope, the valley's west mouth under the tall rocks, the giant's lawn: 2026-12-20)
+    [58.75, 5.73],
+    [77.35, -0.77],
+    [98.47, 5.99]
   ],
   regenboog: [
     // (the candy town, 2026-12-18: behind a tree of the woods on the way north, at the market's east end past the
     // chocolate fountain (it was behind the lemonade stand, which moved into the market row), behind the bears' home on the
     // square)
-    [126.05, 62.93],
-    [160.65, 54.13],
-    [124.45, 71.43]
+    [146.05, 62.93],
+    [180.65, 54.13],
+    [144.45, 71.43]
   ],
   kasteel: [
-    [98.41, 7.26],
-    [119.91, -2.24],
-    [88.41, 3.76]
+    [128.41, 7.26],
+    [149.91, -2.24],
+    [118.41, 3.76]
   ]
 };
 function buildSet(def) {

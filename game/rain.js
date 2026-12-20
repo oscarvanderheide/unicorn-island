@@ -37,24 +37,24 @@ export const PUDDLES = {
     [-14.4, -26.7]
   ],
   wei: [
-    [63.15, -11.27],
-    [61.15, 4.53],
-    [36.15, 0.53]
-  ], // (the valley's north-west corner, the valley below the ridge, the farmyard: 2026-12-20, the meadow as a farm)
+    [93.15, -11.27],
+    [66.55, 3.13],
+    [82.55, 1.23]
+  ], // (north-west of the mountain, the farm's south slope, the valley's track: 2026-12-20, the meadow walked west to east)
   strand: [
-    [49.71, 33.73],
-    [45.51, 40.33],
-    [41.31, 34.33]
+    [69.71, 33.73],
+    [65.51, 40.33],
+    [61.31, 34.33]
   ],
   regenboog: [
-    [129.05, 77.03],
-    [150.65, 55.13],
-    [140.05, 53.03]
+    [149.05, 77.03],
+    [170.65, 55.13],
+    [160.05, 53.03]
   ],
   kasteel: [
-    [97.31, -6.94],
-    [95.51, 5.66],
-    [88.31, -4.54]
+    [127.31, -6.94],
+    [125.51, 5.66],
+    [118.31, -4.54]
   ]
 };
 const R = 0.72; // (a puddle's radius, about: its blob is drawn round this)
