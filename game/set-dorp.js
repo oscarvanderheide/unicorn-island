@@ -985,13 +985,13 @@ export default {
         {
           name: 'brug-oost',
           zone: [8.3 * K + 5.2, 2.4 * K - 1.5, EAST.x1 - 0.2, 2.4 * K + 1.5],
-          span: 26,
-          tall: 13,
-          rise: 0.42,
+          span: 9.5,
+          tall: 7,
+          rise: 0.24,
           dof: 0.7,
           range: 2.2,
           play: false
-        }, // the bridge to the meadow: far back, she is small
+        }, // the bridge to the meadow: low and close behind her, so ahead only the farmyard and its fence show, not the island (it was far back, span 26: docs/islands/wei-farm-plan.md)
         {
           name: 'brug-noord',
           zone: [6 * K - 1.1, NORTH.z0 + 0.2, 6 * K + 1.1, -5.5 * K - 0.9],

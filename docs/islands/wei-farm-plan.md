@@ -1,0 +1,65 @@
+# The meadow as a farm under a high mountain (plan, 2026-12-19)
+
+Oscar, the evening of 2026-12-19, going to sleep: "for meadow. .... im thinking some sort of farm like area with a large
+field of i dunno corn or hay or whatever like high stuff that we can walk through. camera angle/position important here.
+we might go for up close first and zoomed out later. also somehow i have a feeling a hill could be nice but i dunno. the
+mountain could be much higher and with nice camera movement it could feel like a real climb. i think we can also do
+somethign interesting with close up camera when near the giant (sleeping or awake with bell)."
+
+Written and built as a first version the same night, while he slept, following `.claude/skills/island-design` and the way
+the forest (`bos-rooms-plan.md`) and the candy town (`regenboog-town-plan.md`) were redone. **Everything here that is not
+in his message above is Claude's guess, marked (mine), for him to change.**
+
+![the plan on today's map](wei-farm-sketch.jpg)
+
+## The idea
+
+**You come in at a small farmyard, cross a field of corn taller than you, and climb out of it onto a ridge from which the
+whole valley and a very high mountain open up.** Close first, wide later: the camera is low in the yard, right over her in
+the corn, and pulls far back only when she climbs out onto the ridge. The meadow's old pieces (waterfall, mountain, nest,
+balloon, painter, cows, giant, flute) are the valley beyond the ridge, where they were.
+
+## The beats (the first time, with the egg)
+
+| | Area | First shot (camera) | Hidden | Playground | Thread | What changes |
+|---|---|---|---|---|---|---|
+| 1 | **The farmyard** (west, where the village's bridge lands) | **A**: low and close (span 9, rise 0.26), the bridge's own camera low too, so nothing past the fence shows | everything past the fence: a wall of corn stands behind it | the farmhouse's cake game, the ewes in their pen (puff, wool flies), the round bale | a ewe bleats at the field gate, a tuft of wool on it; a round bale lies against the gate | she pushes the bale (walks into it): it rolls off across the yard and the gate swings open (mine). The bale is a toy from then on |
+| 2 | **The corn** | **B**: close and high, looking down into the stalks round her (span 6.5, rise 0.75) | the lamb, at one of three spots, different each game; a round clearing with a coin | the corn itself: every stalk bends away from whoever walks through and springs back, rustling (Oscar's tall grain, planned 2026-12-19) | the lamb bleats; near it the stalks shiver now and then (a hint that grows after a while) | found, the lamb hops out and from then on follows her (she was the meadow's companion already) |
+| 3 | **The ridge** | **C**: stepping up out of the corn the camera rises and goes far back (span 17, rise 0.48): the valley, the waterfall, and the mountain with the nest's glow on top, the goal seen for the first time | | the kite on the top (as on the old windy hill), a bench, the goat | the glow on the mountain | |
+| 4 | **The valley** | **D**: as the meadow's camera is now | the waterfall cave and its bell (as now) | balloon, trampoline, painter, cows, otter, singing stones, dandelions, flute player | the mountain | |
+| 5 | **The mountain**, much higher | low under the rock looking up; side-on on the ledges; wide over the valley near the top (as `klim1`-`top` now, re-measured) | | | the nest on top: the hatching as now | |
+| 6 | **The giant** (south shore of the valley) | **E**: asleep, low and close by his face, so he fills the picture like a hill; standing, the camera looks up at him | | sneeze, belly bounce, the bell, the toss | | |
+
+The way to the beach (after the hatching) runs back west below the ridge's south end and through the corn's south edge to
+the bridge, where a little trodden clearing in the corn meets it.
+
+## Why this shape
+
+- **Closed start, one thing to wonder about:** the yard shows only a ewe calling at a gate and a wall of corn. Behind
+  the corn there is nothing to see yet. The gate is a real little thing to do (push the bale), not a tap.
+- **Finding is searching:** the lamb is in the corn, out of sight, somewhere different each game. She hears it; the stalks
+  near it shiver. The corn hides it for real; no trail leads to it.
+- **Height separates the areas:** the ridge (five terraces of 0.3, walked up anywhere, no stairs) stands between the farm
+  and the valley, so from the corn the valley is not seen. Coming up out of the corn is the reveal, the way coming over a
+  dune shows the sea.
+- **Close first, wide later** is the camera's whole job here: A low, B over her shoulder in the corn, C far back.
+- **One world:** from above it reads as a farm on the west lobe, a hill across the waist, and a valley under the mountain
+  on the east lobe; the bridges and the jetty stay where they are.
+
+## What moves
+
+- **The old windy hill** (north-west, two tiers) goes; the kite, the bench, the goat and the hill's coin move to the ridge.
+- **The quilts of fields** go; the corn is the meadow's field now. Wheat stays as golden grass on the mountain's ledges.
+- **The farmhouse** (cake game) and the **sheep's pen** move into the yard. The baker stands at his door.
+- **The trampoline** moves into the valley; the balloon a little east, off the ridge.
+- The ways: a trodden track from the bridge across the yard to the gate; none in the corn; the valley's lane from the
+  ridge's foot to the pool as now.
+- Places: `start`, `cross` (now the yard's middle), `hill` (the ridge's top), `sheep`, `bakery`, `trampoline`, `balloon`
+  move with their things; new `corn`, `ridge`, `giant`.
+
+## Not decided (questions for Oscar)
+
+1. Corn (maize) or wheat? I drew corn: kids know it, and it stands taller than her. (mine)
+2. Is pushing the bale enough of a first thing, or should the farmer ask for something?
+3. Does the lamb stay with her after it is found (as now), or run home to its mother?
+4. The mountain: how high? First try: the top at about 9 instead of 5.5, with a fourth wall.

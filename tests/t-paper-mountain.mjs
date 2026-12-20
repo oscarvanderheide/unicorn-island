@@ -16,7 +16,7 @@ export default async function (t) {
     const w = await t.ev(`__p.places('wei')`);
     await t.ev(`__p.placeAt(${w.climb[0]}, ${w.climb[1]})`); await t.sleep(2500); await shot('c0-foot');
     const y = () => t.ev('__p.info().girl[2]');
-    for (const [i, h] of [[1, 3.1], [2, 4.1], [3, 5.5]]) {
+    for (const [i, h] of [[1, 3.1], [2, 5.6], [3, 8.2]]) {
       await t.ev(`__p.tap('klimwand${i}')`);
       await t.sleep(1800); await shot(`c${i}-climbing`);
       ok(await until(`__p.info().girl[2] > ${h - 0.15} && !__p.info().playing`, 20), `up the ${['first', 'second', 'last'][i - 1]} wall (${(await y()).toFixed(2)} high)`);

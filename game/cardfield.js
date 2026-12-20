@@ -24,8 +24,13 @@ export const holdOf = kind => HOLDS.get(kind) || null;
 export const FIELDS = [];
 /** o.sway: the kinds whose cards bend aside as someone walks through them and spring back (the forest's ferns:
  *  walkfx.js's walk-through things, Oscar 2026-12-19 "stuifzwammen in het bos en in varens, ja") */
+/** o.part: the kinds taller than she is (the meadow's corn), whose cards between her and the camera bow down out of the
+ *  way, leaning off from the camera, and stand up again behind her: she walks in a little hollow of bent stalks and is
+ *  never hidden ({ kinds, r: how far round her }) */
 export function cardField(S, kinds, bunch = null, o = {}) {
-  const SWAY = new Set(o.sway || []);
+  const SWAY = new Set(o.sway || []),
+    PART = new Set(o.part?.kinds || []),
+    partR = o.part?.r || 1.8;
   let swaying = 0,
     rustled = 0;
   for (const [k, K] of Object.entries(kinds))
@@ -53,6 +58,7 @@ export function cardField(S, kinds, bunch = null, o = {}) {
         // (how far its top is pushed aside just now, and how fast it moves: the set's measure)
         bx: 0,
         bz: 0,
+        low: 0,
         vx: 0,
         vz: 0,
         pick: !!K.pick && o.pick !== false,
@@ -277,6 +283,20 @@ export function cardField(S, kinds, bunch = null, o = {}) {
         first: f ? [f.x + origin[0], f.z + origin[1]] : null
       };
     },
+    /** the cards of a swaying kind round (x, z) of the set shiver, as if something moved among them */
+    shake(x, z, r = 1) {
+      for (const c of cards) {
+        if (!SWAY.has(c.kind) || c.gone) continue;
+        const dx = c.x - x,
+          dz = c.z - z,
+          d = Math.hypot(dx, dz);
+        if (d > r) continue;
+        const k = (1 - d / r) * c.H * 1.6;
+        c.vx += (dx / (d || 1)) * k * (0.6 + Math.random() * 0.8);
+        c.vz += (dz / (d || 1)) * k * (0.6 + Math.random() * 0.8);
+        c.swaying = true;
+      }
+    },
     step({ dt }) {
       if (!mesh) return;
       for (const c of cards)
@@ -285,6 +305,7 @@ export function cardField(S, kinds, bunch = null, o = {}) {
           if (c.back <= 0) me.show(c, true);
         }
       if (SWAY.size && S.root.visible) sway(Math.min(dt, 0.05));
+      if (PART.size && S.root.visible) part(Math.min(dt, 0.05));
       if (S.root.visible) lay();
     }
   };
@@ -353,6 +374,40 @@ export function cardField(S, kinds, bunch = null, o = {}) {
       rustled = 0.4;
     }
   }
+  // the tall ones between her (or her unicorn) and the camera bow down out of the way and stand up again behind her
+  function part(dt) {
+    const [cx, cz] = S.camAt(),
+      zus = S.zus?.(),
+      who = [S.girl, S.riding?.() ? null : S.uni, zus && zus.out ? zus : null].filter(Boolean);
+    for (const c of cards) {
+      if (!PART.has(c.kind) || c.gone) continue;
+      let want = 0;
+      for (const f of who) {
+        const fx = f.x - origin[0],
+          fz = f.z - origin[1],
+          dx = c.x - fx,
+          dz = c.z - fz;
+        if (Math.abs(dx) > partR + 1 || Math.abs(dz) > partR + 1) continue;
+        let ux = cx - f.x,
+          uz = cz - f.z;
+        const ul = Math.hypot(ux, uz) || 1;
+        ux /= ul;
+        uz /= ul;
+        const along = dx * ux + dz * uz,
+          across = Math.abs(dx * uz - dz * ux),
+          d = Math.hypot(dx, dz);
+        // (in a wedge from her towards the camera, and right round her feet)
+        let w = 0;
+        if (along > -0.35 && along < partR && across < 0.55 + along * 0.35) w = 1 - Math.max(0, along - partR * 0.6) / (partR * 0.4);
+        if (d < 0.45) w = Math.max(w, 0.6);
+        want = Math.max(want, Math.min(1, w));
+      }
+      if (Math.abs(want - c.low) > 0.002) {
+        c.low += (want - c.low) * Math.min(1, dt * (want > c.low ? 7 : 2.2));
+        moved = true;
+      }
+    }
+  }
   let sheetCells = new Map(); // (the drawings' places on the sheet, for cell())
   // every card turned to the camera (as a figure turns: a little less than all the way); only when the camera has moved or
   // a card was picked or grew back
@@ -381,13 +436,23 @@ export function cardField(S, kinds, bunch = null, o = {}) {
       P[k + 4] = y;
       P[k + 5] = c.z + rz;
       // (its top pushed aside by someone walking through, and a little lower for it, as a bent stem is)
-      const top = y + c.H - (c.bx * c.bx + c.bz * c.bz) / (2 * c.H);
-      P[k + 6] = c.x + rx + c.bx;
+      // (and bowed down off from the camera, when it is a tall one in front of her: part())
+      let lx = 0,
+        lz = 0;
+      if (c.low > 0.002) {
+        const ax = c.x + origin[0] - cx,
+          az = c.z + origin[1] - cz,
+          al = Math.hypot(ax, az) || 1;
+        lx = (ax / al) * c.low * c.H * 0.75;
+        lz = (az / al) * c.low * c.H * 0.75;
+      }
+      const top = y + c.H - (c.bx * c.bx + c.bz * c.bz) / (2 * c.H) - c.low * c.H * 0.72;
+      P[k + 6] = c.x + rx + c.bx + lx;
       P[k + 7] = top;
-      P[k + 8] = c.z + rz + c.bz;
-      P[k + 9] = c.x - rx + c.bx;
+      P[k + 8] = c.z + rz + c.bz + lz;
+      P[k + 9] = c.x - rx + c.bx + lx;
       P[k + 10] = top;
-      P[k + 11] = c.z - rz + c.bz;
+      P[k + 11] = c.z - rz + c.bz + lz;
       const nx = Math.sin(a),
         nz = Math.cos(a);
       for (let j = 0; j < 4; j++) {
