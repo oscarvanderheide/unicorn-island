@@ -82,15 +82,19 @@ export const WORLDS = [
   ]
 ];
 
+/** the village (2026-12-20, docs/islands/dorp-v2-plan.md), in the world's measure: the main island round the square; the
+ *  home hill's lobe in the north (her house, her garden, the old babies' pen) with the hill on it; the park's lobe in the
+ *  west (the duck pond and the playground); the vegetable gardens' lobe in the south; and the purple hut's pine knoll past
+ *  the park. Oscar: "its alright to change the island size shape and layout", "i like the feel of separate areas" */
 export function dorpLand() {
-  // the terrace: a card with round corners (a blob would leave the street no room along its front)
+  // the hill: a card with round corners, about a storey high, the houses of the square standing against its south face
   const HIGH = (() => {
     const R = rng(76),
-      cx = -0.1,
-      cz = -5.05,
-      hx = 4.5,
-      hz = 2.15,
-      r = 1.6,
+      cx = -2.9,
+      cz = -11.25,
+      hx = 10.1,
+      hz = 5.05,
+      r = 2.2,
       out = [];
     for (const [qx, qz, a0] of [
       [1, 1, 0],
@@ -105,22 +109,19 @@ export function dorpLand() {
       }
     return out;
   })();
-  return wide({
-    SAND: blob(0, 0, 10.4, 8.5, 71, 80, 0.04),
-    GRASS: blob(0, -0.1, 9.5, 7.7, 72, 80, 0.04),
-    SAND_S: blob(-1.2, 9.7, 6.3, 3.0, 73, 56, 0.05),
-    GRASS_S: blob(-1.2, 9.6, 5.6, 2.5, 79, 56, 0.05), // the south: the farm
-    SAND_W: blob(-10.4, 0.3, 5.0, 4.0, 74, 56, 0.05),
-    GRASS_W: blob(-10.3, 0.3, 4.3, 3.4, 75, 56, 0.05), // the west: the duck pond
-    SAND_G: blob(-16.1, -1.0, 2.5, 2.4, 76, 48, 0.05),
-    GRASS_G: blob(-16.0, -1.0, 2.0, 1.9, 77, 48, 0.05), // past the pond: the pine grove where the fortune-teller cat's hut hides (Oscar: "it should be a bit more ... hidden")
-    HIGH,
-    under: [
-      [0, 0.1, 10.8, 8.8, 81],
-      [-1.2, 9.8, 6.6, 3.3, 82],
-      [-10.4, 0.4, 5.3, 4.3, 83]
-    ].map(([cx, cz, rx, rz, seed]) => blob(cx, cz, rx, rz, seed, 56, 0.04))
-  });
+  return {
+    SAND: blob(0, 0, 17.7, 14.45, 71, 80, 0.04),
+    GRASS: blob(0, -0.17, 16.15, 13.1, 72, 80, 0.04),
+    SAND_N: blob(-3.2, -11.7, 13.4, 7.8, 78, 64, 0.04),
+    GRASS_N: blob(-3.2, -11.6, 12.5, 6.95, 80, 64, 0.04), // the north: the home hill
+    SAND_S: blob(-3.0, 16.9, 11.7, 6.1, 73, 56, 0.05),
+    GRASS_S: blob(-3.0, 16.8, 10.6, 5.2, 79, 56, 0.05), // the south: the vegetable gardens
+    SAND_W: blob(-18.8, -1.7, 9.5, 9.4, 74, 56, 0.05),
+    GRASS_W: blob(-18.8, -1.6, 8.5, 8.4, 75, 56, 0.05), // the west: the park
+    SAND_G: blob(-30.6, -1.8, 4.4, 4.2, 76, 48, 0.05),
+    GRASS_G: blob(-30.5, -1.8, 3.7, 3.5, 77, 48, 0.05), // past the park: the pine knoll where the fortune-teller cat's hut hides
+    HIGH
+  };
 }
 /** the forest's two bays, in its own measure (after the spread): coves [middle x, z, half width, half depth, seed] reaching
  *  up into the land from the south shore, one each side of where the village's bridge lands, so the landing glade stands

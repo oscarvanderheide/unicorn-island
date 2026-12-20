@@ -1,0 +1,411 @@
+// The village's own pieces (2026-12-20, docs/islands/dorp-v2-plan.md): the neighbours' houses round the square, the clipped
+// hedge with its arch round the park, the brook from the duck pond to the sea with its little footbridges, and the
+// garden shed. Everything is cut from card like the rest of the game, and none of it stands on another island.
+//
+//   townhouse   a narrow house with its gable to the square, as in a Dutch village street: a stepped, a bell-shaped or a
+//               plain pointed gable, a door, windows on two floors whose panes glow in the evening, a chimney. Solid.
+//   hedge       a clipped hedge of beech, flat on top, along a line, with gaps where a way goes through. Solid.
+//   arch        a white wooden arch over a gap in the hedge, roses on it.
+//   footbridge  a few planks over the brook with a low rail each side; she walks over it (a floor of its own).
+//   wade        the brook answers her feet: walking through it she splashes, softly, now and then.
+//   shed        a little plank shed for a garden plot, a sloping roof, a door with a heart cut in it.
+import { THREE, paper, card, slab, edgeMat, whiteEdge, rng, lerp, inPoly, blob } from './kit.js';
+
+const box = (w, h, d, m) => {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  b.castShadow = b.receiveShadow = true;
+  return b;
+};
+const rect = (cx, cy, w, h) => [
+  [cx - w / 2, cy - h / 2],
+  [cx + w / 2, cy - h / 2],
+  [cx + w / 2, cy + h / 2],
+  [cx - w / 2, cy + h / 2]
+];
+
+/** the outline of a house's front, from the ground up, for its gable's kind */
+function frontOutline(w, h, kind) {
+  const hw = w / 2;
+  if (kind === 'step') {
+    // three steps up each side, a little square top
+    const s = hw / 3.4,
+      r = 0.28;
+    return [
+      [-hw, 0],
+      [hw, 0],
+      [hw, h],
+      [hw - s, h],
+      [hw - s, h + r],
+      [hw - 2 * s, h + r],
+      [hw - 2 * s, h + 2 * r],
+      [hw - 3 * s, h + 2 * r],
+      [hw - 3 * s, h + 3 * r],
+      [-hw + 3 * s, h + 3 * r],
+      [-hw + 3 * s, h + 2 * r],
+      [-hw + 2 * s, h + 2 * r],
+      [-hw + 2 * s, h + r],
+      [-hw + s, h + r],
+      [-hw + s, h],
+      [-hw, h]
+    ];
+  }
+  if (kind === 'bell') {
+    // a bell gable: curls in from each side up to a round top
+    const pts = [
+      [-hw, 0],
+      [hw, 0],
+      [hw, h]
+    ];
+    for (let i = 1; i <= 8; i++) {
+      const t = i / 8,
+        x = hw - t * (hw * 0.55),
+        y = h + Math.sin(t * Math.PI * 0.5) * 0.45;
+      pts.push([x, y]);
+    }
+    for (let i = 0; i <= 10; i++) {
+      const a = (i / 10) * Math.PI;
+      pts.push([Math.cos(a) * hw * 0.45, h + 0.45 + Math.sin(a) * 0.38]);
+    }
+    for (let i = 8; i >= 1; i--) {
+      const t = i / 8,
+        x = -hw + t * (hw * 0.55),
+        y = h + Math.sin(t * Math.PI * 0.5) * 0.45;
+      pts.push([x, y]);
+    }
+    pts.push([-hw, h]);
+    return pts;
+  }
+  return [
+    [-hw, 0],
+    [hw, 0],
+    [hw, h],
+    [0, h + hw * 0.75],
+    [-hw, h]
+  ];
+}
+
+/** a neighbour's house, its front to the south (the camera), at (x, z) on ground y. o: { w, h, d, gable: 'step' | 'bell' |
+ *  'point', wall, roof, door, trim, up: windows upstairs (0, 1 or 2), seed }. Gives back { x, z, w, d, g, doorAt, step } */
+export function townhouse(S, x, y, z, o = {}) {
+  const w = o.w || 2.3,
+    h = o.h || 2.2,
+    d = o.d || 1.7,
+    T = 0.07,
+    kind = o.gable || 'point',
+    g = new THREE.Group();
+  g.position.set(x, y, z);
+  S.root.add(g);
+  const wallM = paper(o.wall || '#e9c9a8', { side: THREE.DoubleSide }),
+    roofM = paper(o.roof || '#b85c48'),
+    trimM = paper(o.trim || '#f6efe2'),
+    doorM = paper(o.door || '#5f86b0');
+  // each house's panes glow by themselves in the evening (one material per house, so each can be lit on its own later)
+  const pane = new THREE.MeshStandardMaterial({ color: '#3b3a45', emissive: '#ffbf6e', emissiveIntensity: 0, roughness: 0.6 });
+  const front = frontOutline(w, h, kind);
+  const top = Math.max(...front.map(p => p[1]));
+  // where the door and the windows go: the door off the middle, a window beside it, and the floor above
+  const doorX = w > 2.5 ? -w * 0.22 : w * 0.18,
+    holes = [rect(doorX, 0.62, 0.52, 1.2)],
+    wins = [];
+  const downX = doorX < 0 ? w * 0.2 : -w * 0.22;
+  wins.push([downX, 1.0, 0.5, 0.55]);
+  if (w > 2.5) wins.push([w * 0.38 * Math.sign(downX) + 0.0001, 1.0, 0.36, 0.55]);
+  const ups = o.up ?? (h > 1.9 ? 2 : 1),
+    upY = Math.min(h + 0.25, 1.95);
+  if (ups === 1) wins.push([0, upY, 0.46, 0.5]);
+  if (ups === 2) for (const s of [-1, 1]) wins.push([s * w * 0.22, upY, 0.42, 0.5]);
+  if (kind !== 'point' || w > 2.0) wins.push([0, top - 0.42, 0.26, 0.3]); // a little attic window up in the gable
+  for (const [cx, cy, ww, hh] of wins) holes.push(rect(cx, cy, ww, hh));
+  const face = new THREE.Group();
+  face.position.z = d / 2;
+  g.add(face);
+  face.add(card(front, T, wallM, edgeMat, holes.map(hl => hl.slice().reverse())));
+  for (const [cx, cy, ww, hh] of wins) {
+    const f = card(rect(cx, cy, ww + 0.12, hh + 0.12), 0.02, trimM, trimM, [rect(cx, cy, ww, hh).reverse()]);
+    f.position.z = T / 2 + 0.005;
+    face.add(f);
+    for (const bar of [rect(cx, cy, ww, 0.04), rect(cx, cy, 0.04, hh)]) {
+      const b = card(bar, 0.015, trimM);
+      b.position.z = T / 2 + 0.005;
+      face.add(b);
+    }
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(ww, hh), pane);
+    p.position.set(cx, cy, -T / 2 - 0.01);
+    face.add(p);
+  }
+  // the door: a card in the doorway, a round top light over it, a knob, a step
+  const door = card(rect(doorX, 0.62, 0.5, 1.18), 0.04, doorM, edgeMat);
+  door.position.z = -0.005;
+  face.add(door);
+  const knob = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), paper('#e2b04a'));
+  knob.position.set(doorX + 0.16, 0.62, 0.04);
+  face.add(knob);
+  face.add(
+    slab(
+      [
+        [doorX - 0.38, 0],
+        [doorX + 0.38, 0],
+        [doorX + 0.38, 0.26],
+        [doorX - 0.38, 0.26]
+      ],
+      0.07,
+      0.07,
+      paper('#d9c6a2'),
+      edgeMat
+    )
+  );
+  // a band of trim along the eaves line, as the old houses have
+  {
+    const band = card(rect(0, h - 0.03, w + 0.06, 0.07), 0.03, trimM);
+    band.position.z = T / 2;
+    face.add(band);
+  }
+  // the back and the sides, and the roof: two sheets over a ridge from front to back
+  const back = card(front, T, wallM, edgeMat);
+  back.position.z = -d / 2;
+  g.add(back);
+  for (const s of [-1, 1]) {
+    const side = card(rect(0, h / 2, d, h), T, wallM, edgeMat);
+    side.position.x = (s * w) / 2;
+    side.rotation.y = (s * Math.PI) / 2;
+    g.add(side);
+  }
+  const rise = kind === 'point' ? (w / 2) * 0.75 : top - h - 0.12,
+    slope = Math.hypot(w / 2 + 0.12, rise + 0.08);
+  for (const s of [-1, 1]) {
+    const r = box(slope, 0.07, d - 0.02, [edgeMat, edgeMat, roofM, roofM, edgeMat, edgeMat]);
+    r.position.set(s * (w / 4 + 0.02), h + rise / 2 + 0.02, -0.02);
+    r.rotation.z = -s * Math.atan2(rise + 0.08, w / 2 + 0.12);
+    g.add(r);
+  }
+  const chim = box(0.26, 0.55, 0.26, paper('#b9675a'));
+  chim.position.set(w * 0.25 * (o.seed % 2 ? 1 : -1), h + rise * 0.6 + 0.2, -d * 0.2);
+  g.add(chim);
+  S.wall(x, z, w / 2 + 0.1, d / 2 + 0.1);
+  const [dx, dz] = S.at([x + doorX, z + d / 2 + 0.45]);
+  return {
+    x,
+    z,
+    w,
+    d,
+    g,
+    face,
+    door,
+    doorAt: [dx, dz],
+    chimney: [x + chim.position.x, y + chim.position.y + 0.3, z + chim.position.z],
+    lit: 0,
+    step({ dt, eve }) {
+      const want = (eve > 0.45 ? 1 : 0) * 0.6 + this.lit;
+      pane.emissiveIntensity = lerp(pane.emissiveIntensity, 0.06 + want, Math.min(1, dt * 2));
+    }
+  };
+}
+
+/** a clipped hedge along a line of points [[x, z], ...] on ground y (a number or a function of x, z), with gaps
+ *  [[x, z, half], ...] where nothing grows: flat-topped blocks of dark beech, each a little different. Solid */
+export function hedge(S, line, y, gaps = [], seed = 1) {
+  const R = rng(seed),
+    TOP = [paper('#5d7f44'), paper('#668a4a')],
+    SIDE = paper('#4f6e3a'),
+    at = typeof y === 'function' ? y : () => y,
+    pts = [];
+  for (let i = 0; i < line.length - 1; i++) {
+    const [ax, az] = line[i],
+      [bx, bz] = line[i + 1],
+      L = Math.hypot(bx - ax, bz - az),
+      n = Math.max(1, Math.round(L / 0.42));
+    for (let k = 0; k < n; k++) pts.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]);
+  }
+  pts.push(line[line.length - 1]);
+  const open = ([x, z]) => gaps.some(([gx, gz, half]) => Math.hypot(x - gx, z - gz) < half);
+  pts.forEach(([x, z], i) => {
+    if (open([x, z])) return;
+    const g0 = at(x, z),
+      tall = 0.95 + R() * 0.08;
+    S.root.add(
+      slab(
+        blob(x, z, 0.3 + R() * 0.04, 0.3 + R() * 0.04, seed * 100 + i, 10, 0.04),
+        g0 + tall,
+        tall,
+        TOP[i % 2],
+        SIDE
+      )
+    );
+  });
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, az] = pts[i],
+      [bx, bz] = pts[i + 1];
+    if (open(pts[i]) || open(pts[i + 1])) continue;
+    S.wall((ax + bx) / 2, (az + bz) / 2, Math.abs(bx - ax) / 2 + 0.28, Math.abs(bz - az) / 2 + 0.28);
+  }
+}
+
+/** a white wooden arch over a way, its posts at a and b ([x, z]), on ground y, roses climbing it */
+export function arch(S, a, b, y) {
+  const g = new THREE.Group(),
+    [ax, az] = a,
+    [bx, bz] = b,
+    span = Math.hypot(bx - ax, bz - az),
+    wood = paper('#f6efe2'),
+    H = 1.45;
+  g.position.set((ax + bx) / 2, y, (az + bz) / 2);
+  g.rotation.y = -Math.atan2(bz - az, bx - ax);
+  S.root.add(g);
+  for (const s of [-1, 1]) {
+    for (const t of [-0.07, 0.07]) {
+      const p = box(0.07, H, 0.07, wood);
+      p.position.set((s * span) / 2, H / 2, t);
+      g.add(p);
+    }
+    S.solid({ x: ax + (bx - ax) * (s < 0 ? 0 : 1), z: az + (bz - az) * (s < 0 ? 0 : 1), r: 0.12 });
+  }
+  // the round top: a half ring of card, upright across the way
+  const ring = [],
+    r0 = span / 2,
+    r1 = span / 2 + 0.12;
+  for (let i = 0; i <= 16; i++) ring.push([Math.cos((i / 16) * Math.PI) * r1, Math.sin((i / 16) * Math.PI) * r1]);
+  for (let i = 16; i >= 0; i--) ring.push([Math.cos((i / 16) * Math.PI) * r0, Math.sin((i / 16) * Math.PI) * r0]);
+  for (const t of [-0.07, 0.07]) {
+    const c = card(ring, 0.04, wood, whiteEdge);
+    c.position.set(0, H, t);
+    g.add(c);
+  }
+  // roses: little rounds of pink and red card, and leaves, along the posts and over the top
+  const R = rng(931),
+    leaf = paper('#5d8a4a');
+  for (let i = 0; i < 22; i++) {
+    const u = i / 21,
+      a = u * Math.PI,
+      onTop = u > 0.18 && u < 0.82;
+    const px = onTop ? Math.cos(a) * (r0 + 0.06) : (u < 0.5 ? 1 : -1) * (r0 + 0.04),
+      py = onTop ? H + Math.sin(a) * (r0 + 0.06) : 0.35 + R() * (H - 0.2);
+    const f = new THREE.Mesh(
+      new THREE.CircleGeometry(0.06 + R() * 0.03, 9),
+      i % 3 ? paper(['#e98f8f', '#f4a6c4', '#d9706c'][i % 3]) : leaf
+    );
+    f.position.set(px + (R() - 0.5) * 0.06, py, 0.1 + R() * 0.02);
+    g.add(f);
+  }
+  return g;
+}
+
+/** a footbridge over the brook: planks from a to b ([x, z]) `wide` across, on ground y, a low rail each side. She walks
+ *  over it (S.floor, so register it before the ground it lies on) */
+export function footbridge(S, a, b, y, wide = 1.1) {
+  const [ax, az] = a,
+    [bx, bz] = b,
+    L = Math.hypot(bx - ax, bz - az),
+    ux = (bx - ax) / L,
+    uz = (bz - az) / L,
+    nx = -uz,
+    nz = ux,
+    top = y + 0.07,
+    planks = [paper('#b88a5a'), paper('#a97c4f')],
+    rail = paper('#8d6a48'),
+    n = Math.round(L / 0.24);
+  for (let i = 0; i < n; i++) {
+    const t0 = (i / n) * L + 0.01,
+      t1 = ((i + 1) / n) * L - 0.01,
+      w = wide / 2;
+    const pts = [
+      [ax + ux * t0 - nx * w, az + uz * t0 - nz * w],
+      [ax + ux * t1 - nx * w, az + uz * t1 - nz * w],
+      [ax + ux * t1 + nx * w, az + uz * t1 + nz * w],
+      [ax + ux * t0 + nx * w, az + uz * t0 + nz * w]
+    ];
+    S.root.add(slab(pts, top, 0.07, planks[i % 2], edgeMat));
+  }
+  for (const s of [-1, 1]) {
+    const ox = nx * s * (wide / 2 - 0.04),
+      oz = nz * s * (wide / 2 - 0.04);
+    for (const t of [0.1, L / 2, L - 0.1]) {
+      const p = box(0.06, 0.42, 0.06, rail);
+      p.position.set(ax + ux * t + ox, top + 0.21, az + uz * t + oz);
+      S.root.add(p);
+    }
+    const r = box(L, 0.05, 0.05, rail);
+    r.position.set((ax + bx) / 2 + ox, top + 0.4, (az + bz) / 2 + oz);
+    r.rotation.y = -Math.atan2(uz, ux);
+    S.root.add(r);
+    // the rails are solid: she crosses along the planks
+    for (let t = 0.2; t < L; t += 0.35) S.solid({ x: ax + ux * t + ox * 1.02, z: az + uz * t + oz * 1.02, r: 0.05 });
+  }
+  const deck = [
+    [ax - nx * (wide / 2), az - nz * (wide / 2)],
+    [bx - nx * (wide / 2), bz - nz * (wide / 2)],
+    [bx + nx * (wide / 2), bz + nz * (wide / 2)],
+    [ax + nx * (wide / 2), az + nz * (wide / 2)]
+  ];
+  S.floor(top, deck);
+  return deck;
+}
+
+/** the brook answers her feet: in it (pts, the water's outline) and walking, a soft splash and a few drops now and then */
+export function wade(S, pts) {
+  let last = null,
+    wait = 0;
+  return {
+    step({ dt }) {
+      const g = S.girl,
+        [lx, lz] = S.at([0, 0]),
+        x = g.x - lx,
+        z = g.z - lz;
+      wait -= dt;
+      const inIt = inPoly(pts, x, z) && Math.abs(g.y - (S.heightAt(g.x, g.z) ?? g.y)) < 0.05,
+        moved = last ? Math.hypot(g.x - last[0], g.z - last[1]) : 0;
+      last = [g.x, g.z];
+      if (inIt && moved > dt * 0.6 && wait <= 0) {
+        wait = 0.32 + Math.random() * 0.15;
+        S.confetti(g.x, g.y + 0.08, g.z, ['#bfe3ec', '#e6f6f9', '#9fd0dc'], 6, S.circleGeo, 1.2);
+        if (Math.random() < 0.6) S.sfx.splash && S.sfx.splash(0.35);
+      }
+    }
+  };
+}
+
+/** a little plank shed at (x, z) on ground y, its door to the south */
+export function shed(S, x, y, z, col = '#c8a070') {
+  const g = new THREE.Group(),
+    w = 1.5,
+    d = 1.2,
+    h = 1.3,
+    wallM = paper(col, { side: THREE.DoubleSide }),
+    roofM = paper('#7a5a3e');
+  g.position.set(x, y, z);
+  S.root.add(g);
+  const front = [
+    [-w / 2, 0],
+    [w / 2, 0],
+    [w / 2, h],
+    [-w / 2, h + 0.3]
+  ];
+  const doorHole = rect(0.18, 0.5, 0.5, 0.96);
+  const f = card(front, 0.05, wallM, edgeMat, [doorHole.slice().reverse()]);
+  f.position.z = d / 2;
+  g.add(f);
+  // the planks: thin darker lines down the front
+  for (let i = -3; i <= 3; i++) {
+    const l = card(rect(i * 0.2, h / 2, 0.015, h - 0.05), 0.01, paper('#9d7a52'));
+    l.position.z = d / 2 + 0.03;
+    g.add(l);
+  }
+  const door = card(rect(0.18, 0.5, 0.48, 0.94), 0.03, paper('#8fa86a'), edgeMat);
+  door.position.z = d / 2 - 0.01;
+  g.add(door);
+  const back = card(front, 0.05, wallM, edgeMat);
+  back.position.z = -d / 2;
+  g.add(back);
+  for (const s of [-1, 1]) {
+    const hh = s < 0 ? h + 0.3 : h,
+      side = card(rect(0, hh / 2, d, hh), 0.05, wallM, edgeMat);
+    side.position.x = (s * w) / 2;
+    side.rotation.y = (s * Math.PI) / 2;
+    g.add(side);
+  }
+  const roof = box(w + 0.3, 0.06, d + 0.3, [edgeMat, edgeMat, roofM, roofM, edgeMat, edgeMat]);
+  roof.position.set(0, h + 0.17, 0);
+  roof.rotation.z = Math.atan2(0.3, w);
+  g.add(roof);
+  S.wall(x, z, w / 2 + 0.08, d / 2 + 0.08);
+  return g;
+}

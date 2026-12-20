@@ -45,7 +45,7 @@ import { leafPiles } from './leafpile.js';
 import { CORN, fieldGate, lostLamb, ewePath } from './corn.js';
 import { cobs, bottle, bale, cornHens, cornBunny } from './farmbits.js';
 import { kite, balloon } from './toys.js';
-import { butterfly } from './critters.js';
+import { butterfly, pig } from './critters.js';
 import { baker, painter, musician } from './folk.js';
 import { bakeryGame } from './bakeui.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
@@ -787,6 +787,14 @@ export default {
       done: f => f.onTap()
     });
     herd.schaap2.f.face = -1;
+    // the pig, come over from the village's old farm (Oscar, 2026-12-20: the village's farm became vegetable gardens, "yes,
+    // makes sense"): in its mud on the farm's lower lawn, between the track south and the jetty
+    {
+      const [mx, mz] = [24.35, 3.47];
+      root.add(slab(blob(mx, mz, 1.3, 0.9, 87, 32, 0.06), G(mx, mz) + 0.02, 0.1, paper('#9c8f80'), paper('#8a7d6f')));
+      laid.push(blob(mx, mz, 1.5, 1.1, 87, 32, 0.06));
+      herd.varken = pig(S, mx, mz);
+    }
     herd.reus = giant(S, 21.2 + MX, H_GRASS, 6.4); // the old giant asleep in the grass on the south shore (giant.js); (east and in a little: his hat lay over the edge, Oscar)
     const CLEAR = [-8.4, -1.4]; // the corn's round clearing
     // who hides in the corn (farmbits.js): the hen's nest in the south of the field, the rabbit's three hiding places in

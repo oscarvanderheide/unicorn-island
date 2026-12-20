@@ -19,3 +19,22 @@ separate areas in the other island". Full proposal with beats: https://claude.ai
 - Open for Oscar: farm to gardens + pig to meadow; new postman and window lady; the letters thread; the brook; pen on
   the hill.
 - Build steps: land and moves; houses; villagers' rounds and letters; boat, wheel, hidden bits.
+
+## Built, step 1 (2026-12-20): the land
+
+Oscar said yes to all five questions (2026-12-20 19:00 UTC) and asked for a postman's cap as the reward for all letters
+(the letters stay optional). Built in `lands.js` (`dorpLand`), `set-dorp.js` and the new `village.js`:
+
+- The hill is 0.96 high (six steps of 0.16 south and east); her house, her garden, the old babies' pen at its back
+  (in front of the houses' row the houses stood between the pen and the camera). A lobe of land in the north carries it.
+- Four townhouses (`village.js townhouse`: stepped, bell and pointed gables, panes that glow at evening) and the clothes
+  shop in a row against the hill's foot, the stairs between grandma's and the window lady's. The square's cobbles reach
+  their doorsteps. Grandma's bench beside her door.
+- The park in the enlarged west lobe: a clipped hedge from the hill's corner to the brook with a white arch, the
+  playground north of the pond (`PLAY`), the purple hut's knoll moved 3 further west.
+- The brook (`BROOK`, `BROOK_SAND`): a ribbon of water from the pond to the beach west of the jetty, a little fall where
+  it drops onto the sand, two footbridges (`FOOTBRIDGES`); walking through it splashes (`wade`).
+- The vegetable gardens in the south lobe: the farm's well, can, rows, scarecrow and gardener, a shed, three
+  neighbours' beds. Hen, chicks and the pig left the village; the pig and its mud are on the meadow's farm.
+- New places: `square`, `brook`, `hedgearch`, `hut`, `houses`; new shot `plein`. Hide spots and the birdwatcher moved
+  (paper.js `HIDES`, `WATCH`).

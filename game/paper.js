@@ -835,7 +835,7 @@ function stepSeaLife(dt) {
 /** build one set at its place in the world */
 /** where the birdwatcher hides on each island (the world's measure), a few steps from the birds he watches (watcher.js) */
 const WATCH = {
-  dorp: [-15.0, 3.2],
+  dorp: [-22.6, 4.6], // (the park, south-west of the duck pond: 2026-12-20, the village redone)
   bos: [3.8, -38.2],
   wei: [47.55, -5.07], // (on the corn's ragged margin in the north-east, by the poppies: 2026-12-20, the meadow walked west to east)
   strand: [53, 33.4],
@@ -847,10 +847,11 @@ const WATCH = {
  *  spots each, the world's measure, picked from the island's map */
 const HIDES = {
   dorp: [
-    // (the kennel just off the lane to the farm, the apple crates east of the fruit stall by the knoll, the washing line by her house)
-    [-1.3, 7.0],
+    // (the kennel just off the lane to the gardens before the brook, the apple crates east of the fruit stall by the knoll,
+    // the washing line behind her house on the hill: 2026-12-20, the village redone)
+    [-2.9, 6.0],
     [11.1, -2.2],
-    [-3.9, -6.55]
+    [-3.6, -12.4]
   ],
   wei: [
     // (the farm's open south slope, the valley's west mouth under the tall rocks, the giant's lawn: 2026-12-20)

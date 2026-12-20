@@ -6,7 +6,7 @@
 // (the site takes only game/ from this branch). Trees, sea and shadows are the real thing, at the real count: they are
 // what the phone pays for.
 import { CARDS5 } from './cards5.js';
-import { THREE, rng, paper, slab, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge } from './kit.js';
+import { THREE, rng, paper, slab, card, blob, ribbon, circlePts, inPoly, edgeDist, edgeMat, whiteEdge } from './kit.js';
 import { cobbledRound, ground, spline } from './paths.js';
 import { mockTrail } from './trailmock.js';
 import { jetty } from './jetty.js';
@@ -29,7 +29,7 @@ import { pumpkin } from './pumpkin.js';
 import { buttonFrom } from './potion.js';
 import { swing, slide, seesaw, plane } from './toys.js';
 import { dog, ball } from './dog.js';
-import { hen, chick, pig, duck, butterfly } from './critters.js';
+import { duck, butterfly } from './critters.js';
 import { pondSecret } from './pondsecret.js';
 import { farm, well, scarecrow } from './farm.js';
 import { grandma, gardener, fisher, player } from './folk.js';
@@ -38,6 +38,7 @@ import { inOval } from './flora.js';
 import { STORY } from './story.js';
 import { hut } from './fortune.js';
 import { cardField } from './cardfield.js';
+import { townhouse, hedge, arch, footbridge, wade, shed } from './village.js';
 import { pen } from './pen.js';
 import { flock, bubbles } from './walkfx.js';
 import { keeps } from './gifts.js';
@@ -65,7 +66,7 @@ const GREY = {
 };
 const H_SAND = -0.32,
   H_GRASS = 0,
-  H_HIGH = 0.48;
+  H_HIGH = 0.96; // the home hill, about a storey above the square (it was a low terrace of 0.48)
 
 export default {
   name: 'dorp',
@@ -95,7 +96,7 @@ export default {
     ];
 
     /* ---------------- the land: a beach, the green, and a terrace in the north where her house stands ---------------- */
-    const { SAND, GRASS: GRASS0, SAND_S, GRASS_S, SAND_W, GRASS_W, SAND_G, GRASS_G, HIGH } = dorpLand();
+    const { SAND, GRASS: GRASS0, SAND_N, GRASS_N, SAND_S, GRASS_S, SAND_W, GRASS_W, SAND_G, GRASS_G, HIGH } = dorpLand();
     // the ground is the island's real printed paper (it costs what it will cost); what stands on it is still grey
     const sandP = GROUND.sand,
       grassP = GROUND.grass,
@@ -179,9 +180,8 @@ export default {
       });
     }
 
-    // low rises, walked onto anywhere (she steps up 0.34 by herself): the flower bank on the south-west lawn, the east
-    // knoll on the east lawn, and the cat's grove in the far west, a knoll in its pines (Oscar, 2026-12-01: "some areas
-    // could benefit from like little hills to make it feel less flat")
+    // low rises, walked onto anywhere (she steps up 0.34 by herself): the east knoll on the waterfront's lawn, and the
+    // purple hut's knoll in its pines past the park
     const oblong = (cx, cz, w, d) => {
       const pts = [],
         hw = w / 2,
@@ -198,16 +198,15 @@ export default {
     };
     const H_G = 0.2,
       RISES = [
-        { pts: oblong(-8.5, 6.6, 6.8, 2.6), h: 0.2 }, // the flower bank
         { pts: oblong(13.5, -1.3, 3.6, 3.0), h: 0.25 }, // the east knoll, wild flowers on it and no trees (from the zipline's mat they stood in front of her)
-        { pts: GRASS_G, h: H_G } // the cat's grove
+        { pts: GRASS_G, h: H_G } // the purple hut's knoll
       ];
     shore(S, [
-      ...[SAND, SAND_S, SAND_W, SAND_G].map(o => [o, H_SAND, 0.55, sandP]),
-      ...[GRASS, GRASS_W, GRASS_S].map(o => [o, H_GRASS, 0.32, grassP]),
+      ...[SAND, SAND_N, SAND_S, SAND_W, SAND_G].map(o => [o, H_SAND, 0.55, sandP]),
+      ...[GRASS, GRASS_N, GRASS_W, GRASS_S].map(o => [o, H_GRASS, 0.32, grassP]),
       [GRASS_G, H_G, 0.32 + H_G, grassP],
-      ...RISES.slice(0, 2).map(r => [r.pts, r.h, r.h, grassP]),
-      [HIGH, H_HIGH, 0.48, highP]
+      [RISES[0].pts, RISES[0].h, RISES[0].h, grassP],
+      [HIGH, H_HIGH, H_HIGH, highP]
     ]); // (no darker card under the land here: out in the water it showed as brown ledges between the waves)
 
     // stairs down from the terrace: in front of her door (south), and at its east end where the street goes on to the bridge
@@ -217,10 +216,11 @@ export default {
       return best;
     };
     const stairs = [];
+    const NSTEP = 6; // (0.16 each, up to the hill's 0.96)
     const steps = (dir, at, half) => {
       const lip = edge(HIGH, at, dir === 's' ? 'z' : 'x');
-      for (let i = 0; i < 3; i++) {
-        const far = lip + 0.05 + (2 - i) * 0.42,
+      for (let i = 0; i < NSTEP; i++) {
+        const far = lip + 0.05 + (NSTEP - 1 - i) * 0.42,
           h = (i + 1) * 0.16 - 0.02;
         const b = dir === 's' ? [at - half, far - 0.5, at + half, far] : [far - 0.5, at - half, far, at + half];
         root.add(slab(rect(...b), h, h + 0.02, P('path'), edgeMat));
@@ -228,7 +228,7 @@ export default {
       }
     };
     steps('s', 0.3 * K, 0.55);
-    steps('e', -3.4 * K, 0.55);
+    steps('e', -8.4, 0.55); // (east, down to the lane from the forest's bridge)
 
     for (let z = NORTH.z0; z < NORTH.z1; z += 0.32)
       root.add(slab(rect(NORTH.x0 - 0.05, z, NORTH.x1 + 0.05, z + 0.28), DECK, 0.06, P('thing'), edgeMat));
@@ -241,13 +241,66 @@ export default {
 
     // the pond: a sheet of water lying in the green; nobody walks on it
     // the pond lies well west of the playground, in the middle of the west lobe (Oscar: they were too close)
-    const [pcx, pcz] = [-11.6 * K, 0.5 * K],
+    const [pcx, pcz] = [-11.6 * K, 0.5 * K], // (where it always was: the park grew round it)
       POND = blob(pcx, pcz, 2.2, 1.75, 86, 40, 0.05);
     root.add(slab(POND, H_GRASS + 0.02, 0.02, P('water'), whiteEdge));
     const pondLook = pondDress(S, POND, pcx, pcz, H_GRASS, 86); // the deeper middle, the pebbles round it, lily pads, ripples (props.js)
 
+    // the brook (2026-12-20, Claude's idea, Oscar: "sure"): out of the duck pond's east side, past the hedge's end, along
+    // the foot of the village and between it and the vegetable gardens, and down onto the beach and into the sea west of
+    // the jetty. Shallow: she wades through it with a splash (village.js wade), or goes over one of its two footbridges
+    const BROOK = [
+        [pcx + 1.6, pcz + 1.3],
+        [-16.2, 3.9],
+        [-13.2, 5.6],
+        [-9.0, 7.0],
+        [-4.5, 8.0],
+        [0.0, 8.5],
+        [4.0, 9.0],
+        [6.6, 9.9],
+        [7.8, 10.9]
+      ],
+      BROOK_SAND = [
+        [7.6, 10.6],
+        [8.5, 12.0],
+        [9.2, 13.6],
+        [9.7, 15.2]
+      ];
+    const brookPts = ribbon(BROOK, 0.78, 476, 0.06),
+      brookSand = ribbon(BROOK_SAND, 0.9, 477, 0.08);
+    root.add(slab(brookPts, H_GRASS + 0.014, 0.014, paper('#a6d3dc'), whiteEdge));
+    root.add(slab(brookSand, H_SAND + 0.012, 0.012, paper('#a6d3dc'), whiteEdge));
+    // where it drops off the grass onto the sand: a little fall of white card
+    {
+      const fall = card(
+        [
+          [-0.42, 0],
+          [0.42, 0],
+          [0.36, 0.34],
+          [-0.36, 0.34]
+        ],
+        0.02,
+        paper('#e6f6f9')
+      );
+      fall.position.set(7.75, H_SAND, 10.82);
+      fall.rotation.y = -0.6;
+      root.add(fall);
+    }
+    const brookWade = wade(S, brookPts);
+    // the footbridges: on the lane south to the gardens, and further east between the gardens and the jetty's lawn
+    const FOOTBRIDGES = [
+      [
+        [-1.45, 7.45],
+        [-1.75, 9.25]
+      ],
+      [
+        [4.85, 8.15],
+        [4.55, 9.95]
+      ]
+    ];
+
     S.sea({
-      land: [SAND, SAND_S, SAND_W, SAND_G],
+      land: [SAND, SAND_N, SAND_S, SAND_W, SAND_G],
       x0: -60,
       x1: 60,
       z0: -22,
@@ -261,7 +314,9 @@ export default {
     S.water(H_GRASS, POND); // light water: she swims among the ducks, snorkel or not
     S.floor(H_HIGH, HIGH);
     for (const r of RISES) S.floor(r.h, r.pts);
+    for (const fb of FOOTBRIDGES) footbridge(S, fb[0], fb[1], H_GRASS, 1.1); // (planks over the brook: before the grass under them)
     S.floor(H_GRASS, GRASS);
+    S.floor(H_GRASS, GRASS_N);
     S.floor(H_GRASS, GRASS_W);
     S.floor(H_GRASS, GRASS_S);
     S.floorBox(DECK, NORTH.x0, NORTH.z0, NORTH.x1, NORTH.z1);
@@ -273,7 +328,7 @@ export default {
       return true;
     });
     S.floorBox(DECK, EAST.x0, EAST.z0, EAST.x1, EAST.z1);
-    for (const s of [SAND, SAND_S, SAND_W, SAND_G]) S.floor(H_SAND, s, 0.22);
+    for (const s of [SAND, SAND_N, SAND_S, SAND_W, SAND_G]) S.floor(H_SAND, s, 0.22);
     const riseAt = (x, z) => {
       for (const r of RISES) if (inPoly(r.pts, x, z)) return r.h;
       return null;
@@ -318,12 +373,13 @@ export default {
     };
     // every path starts inside the square's outline, so it is joined to it; benches and lanterns stand beside paths, never on them
     const SQ = [0.6 * K, -0.6 * K],
-      F = [-1.2 * K, 9.6 * K]; // the middle of the fountain square; the middle of the farm in the south
+      F = [-3.0, 15.6]; // the middle of the fountain square; the middle of the vegetable gardens in the south
     // the clothes shop, on the lawn west of the terrace, a short way from its door down to the west lane (Oscar: by the
     // paddock it felt cramped; then it stood on the north bridge's path; then it stood against the terrace's corner)
-    const SHOP = [-11.0, -6.2];
-    // the cat's door, past the pond: stepping stones lead there from the pond lane's end
-    const HUT = [-27.4, -2.5];
+    // (2026-12-20: on the square now, in the row of houses against the hill)
+    const SHOP = [-5.9, -5.2];
+    // the cat's door, past the park on its pine knoll: stepping stones lead there from the pond lane's end
+    const HUT = [-30.6, -2.6];
     // The ways are written down first and laid after, in an order (below): a side way goes under the way it joins
     const WAYS = {},
       W = (k, line, ...rest) => (WAYS[k] = [line, ...rest]);
@@ -345,19 +401,15 @@ export default {
       'south',
       [
         [SQ[0] + 0.1, SQ[1] + 2.0],
-        ...kk([
-          [0.4, 2.0],
-          [0.75, 3.4],
-          [0.15, 4.8],
-          [-0.7, 5.9],
-          [-1.15, 6.9],
-          [-1.2, 7.7]
-        ]),
+        [0.4, 3.4],
+        [-0.6, 5.6],
+        [-1.4, 7.3],
+        [-1.75, 9.4],
         [F[0] + 0.3, F[1] - 2.9]
       ],
       0.85,
       64
-    ); // south, winding down to the farm's well
+    ); // south, over the brook's footbridge, to the gardens' well
     W(
       'east',
       [
@@ -377,13 +429,11 @@ export default {
     W(
       'west',
       [
-        [SQ[0] - 2.8, SQ[1] - 0.2],
-        ...kk([
-          [-2.6, -1.3],
-          [-4.6, -2.15],
-          [-7.0, -2.3],
-          [-9.0, -1.5]
-        ]),
+        [SQ[0] - 5.0, SQ[1] + 0.4],
+        [-8.0, -0.9],
+        [-11.2, -0.75],
+        [-13.6, -0.7],
+        [-15.6, -1.3],
         [pcx + 2.4, pcz - 2.6],
         [pcx, pcz - 2.75],
         [pcx - 2.4, pcz - 2.55],
@@ -391,17 +441,18 @@ export default {
       ],
       0.8,
       66
-    ); // west, round the north of the playground, and along the pond's north bank in front of its benches
+    ); // west, through the arch in the park's hedge, and along the pond's north bank in front of its benches
     stones(
       [
         [-24.0, -1.2],
         [-24.8, -0.95],
         [-25.6, -0.85],
         [-26.4, -0.95],
-        [-27.15, -1.2]
+        [-27.2, -1.25],
+        [-28.0, -1.6]
       ],
       166
-    ); // on through the pines to the cat's door
+    ); // on to the purple hut's knoll
     W(
       'north',
       [
@@ -450,8 +501,10 @@ export default {
       laid.push(ribbon(line, w, seed));
       mockTrail('stones', root, line, w, seed, stoneY);
     }
-    cobbledRound(root, lay, SQ[0], SQ[1], 3.3, 2.5, 61, 1.25); // the square round the fountain
-    lay(blob(-5.3 * K + 1.0, 0.3 * K, 6.2, 2.8, 68, 44, 0.06), sandP); // the playground's sand (a metre further east: the slide used to end right at its edge. Oscar. Its rim just touches the square)
+    cobbledRound(root, lay, SQ[0], SQ[1], 6.0, 3.1, 61, 1.25); // the square round the fountain, up to the houses' doors
+    // the playground's sand, in the park north of the pond
+    const PLAY = [-19.2, -6.0];
+    lay(blob(PLAY[0], PLAY[1], 4.9, 2.4, 68, 44, 0.06), sandP);
 
     /* ---------------- her house, on the terrace ---------------- */
     const HOUSE = cottage(S, 0.3 * K, H_HIGH, -5.5 * K, 'voordeur'); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
@@ -529,9 +582,9 @@ export default {
     const mills = [
       pinwheel(S, 0.3 * K - 5.75, H_HIGH, -5.5 * K + 1.15),
       pinwheel(S, 0.3 * K + 5.75, H_HIGH, -5.5 * K + 1.15, '#9ed9cf', '#f6efe2'),
-      pinwheel(S, 3.4 * K - 3.7, H_GRASS, 4.3 * K - 2.3, '#bba6ea', '#f2c65c', 0.65),
-      pinwheel(S, -2.7, H_GRASS, 2.9, '#e98f8f', '#f6efe2'), // (at the sand's south-east corner: it stood on the square's cobbles)
-      pinwheel(S, pcx + 3.3, H_GRASS, pcz + 2.6, '#9ed9cf', '#f4a6c4')
+      pinwheel(S, -5.6, H_HIGH, -10.6, '#bba6ea', '#f2c65c', 0.65), // (by the old babies' pen)
+      pinwheel(S, PLAY[0] + 5.6, H_GRASS, PLAY[1] + 2.0, '#e98f8f', '#f6efe2'), // (at the playground sand's south-east corner)
+      pinwheel(S, pcx - 3.0, H_GRASS, pcz + 2.6, '#9ed9cf', '#f4a6c4')
     ];
     // the flower pots by the front door: paper cards in the beds' field (the grey stand-in for a watering can is gone: the
     // real can is the farm's)
@@ -545,23 +598,62 @@ export default {
     /* ---------------- the square: fountain, stall, benches, lanterns ---------------- */
     const theFountain = fountain(S, SQ[0], H_GRASS + 0.015, SQ[1]);
     const theStall = stall(S, ...T(37, 40.5), H_GRASS); // the fruit stall: a real one now (props.js). A tap, and an apple to give away
+    // the neighbours' houses: a row against the foot of the hill, the stairs up to her house between them, their gables to
+    // the square (village.js). West of the stairs the accordion man's, the clothes shop, the window lady's; east of them
+    // grandma's and the post office (Oscar, 2026-12-20: "add the new people")
+    const HOUSES = {
+      muzikant: townhouse(S, -10.0, H_GRASS, -5.25, {
+        w: 2.3,
+        h: 2.0,
+        gable: 'bell',
+        wall: '#d8ecd0',
+        roof: '#7a8f9a',
+        door: '#c0504d',
+        seed: 1
+      }),
+      raam: townhouse(S, -1.9, H_GRASS, -5.3, {
+        w: 2.2,
+        h: 2.3,
+        gable: 'step',
+        wall: '#f2d0d8',
+        roof: '#b85c48',
+        door: '#4f8f8c',
+        seed: 2
+      }),
+      oma: townhouse(S, 3.0, H_GRASS, -5.3, {
+        w: 2.4,
+        h: 2.0,
+        gable: 'point',
+        wall: '#d9e3f0',
+        roof: '#c27a5a',
+        door: '#e2b04a',
+        seed: 3
+      }),
+      post: townhouse(S, 6.7, H_GRASS, -5.25, {
+        w: 2.6,
+        h: 2.3,
+        gable: 'step',
+        wall: '#f5e6b0',
+        roof: '#9a4a3a',
+        door: '#d9706c',
+        seed: 4
+      })
+    };
     // two benches looking at the pond, one at the square
     const benches = [
       [pcx - 1.5, pcz - 3.55],
       [pcx + 1.6, pcz - 3.55], // (back a little: the lane runs along the bank in front of them)
-      [SQ[0] + 2.3, SQ[1] - 3.0]
-    ].map(([x, z], i) => bench(S, x, H_GRASS, z, i === 2 ? -0.3 : 0));
+      [5.1, -3.55] // grandma's, beside her front door
+    ].map(([x, z], i) => bench(S, x, H_GRASS, z, 0));
     // lanterns, each beside a path: a tap lights one, a tap puts it out (Oscar: "let me turn them on")
     const lamps = [
-      [SQ[0] - 1.9, SQ[1] - 3.1],
-      ...kk([
-        [2.7, -2.1],
-        [4.9, -0.1],
-        [7.2, 1.5],
-        [-0.6, 3.3],
-        [6.6, -3.0]
-      ]),
-      [SHOP[0] + 1.9, SHOP[1] + 1.75], // by the shop's way
+      [-4.9, 0.6], // the square's west rim
+      [6.9, 2.3], // and its east
+      [2.1, 5.7], // by the lane south, near the brook
+      [8.6, -2.0], // by the lane from the forest's bridge
+      [-12.7, 1.0], // beside the arch in the hedge
+      [10.9, 2.3], // by the lane to the meadow's bridge
+      [-2.7, 6.9], // at the village end of the footbridge
       [pcx - 3.4, pcz - 3.2] // where the stones to the cat's door begin (behind the lane: in front, it stood before her)
     ].map(([x, z], n) => lantern(S, x, inPoly(HIGH, x, z) ? H_HIGH : H_GRASS, z, n));
 
@@ -591,9 +683,9 @@ export default {
     /* ---------------- the playground: the swing and the slide (toys.js), and a ball ---------------- */
     // side by side, west to east: the seesaw, the swing (a little further back), the slide. One behind another, each was
     // half hidden from the front (the seesaw ran across her feet on the swing, its end across the swing's legs: 2026-12-01)
-    const SS = [-6.82 * K, 0.53 * K],
-      SW = [-4.82 * K, -0.35 * K],
-      SL = [-3.7 * K, 0.53 * K];
+    const SS = [PLAY[0] - 3.4, PLAY[1] + 0.9],
+      SW = [PLAY[0] - 0.0, PLAY[1] - 0.6],
+      SL = [PLAY[0] + 1.9, PLAY[1] + 0.9];
     const theSwing = swing(S, SW[0], H_GRASS + 0.015, SW[1]),
       theSlide = slide(S, SL[0], H_GRASS + 0.015, SL[1]),
       theSeesaw = seesaw(S, SS[0], H_GRASS + 0.015, SS[1]); // (at the front of the sand, left of the slide's ladder: both ends on the sand)
@@ -608,15 +700,12 @@ export default {
       [pcx + 0.05, pcz - 0.85],
       [pcx - 0.55, pcz + 0.75]
     ];
-    /* ---------------- the farm, in the south (farm.js): the well, the can, three rows of carrots, the scarecrow, the pig's mud, the hen ---------------- */
-    lay(blob(F[0] + 5.4, F[1] + 0.7, 1.35, 0.95, 87, 32, 0.06), 'mud');
+    /* ---------------- the vegetable gardens, in the south (farm.js): the well, the can, three rows to sow, the scarecrow, a shed ----------------
+       (the farm's animals live on the meadow's farm now: Oscar, 2026-12-20, "yes, makes sense") */
     const theWell = well(S, F[0] + 0.3, H_GRASS, F[1] - 1.8),
       crow = scarecrow(S, F[0] - 7.6, H_GRASS, F[1] - 0.1);
+    const theShed = shed(S, F[0] + 5.6, H_GRASS, F[1] + 1.6);
     const live = {
-      kip: hen(S, F[0] + 1.3, H_GRASS, F[1] + 2.0),
-      kuiken1: chick(S, F[0] + 0.6, F[1] + 2.6, 'kuiken1'),
-      kuiken2: chick(S, F[0] + 2.0, F[1] + 2.7, 'kuiken2'),
-      varken: pig(S, F[0] + 5.4, F[1] + 0.7),
       eend1: duck(S, ...pondSpots[0], 'eend1', pondSpots),
       eend2: duck(S, ...pondSpots[1], 'eend2', [pondSpots[1], pondSpots[2], pondSpots[3], pondSpots[0]])
     };
@@ -632,26 +721,33 @@ export default {
       well: theWell,
       rows: [0, 1, 2].map(i => [F[0] - 4.6, F[1] - 0.6 + i * 0.95]),
       y: H_GRASS,
-      pig: live.varken
     }); // (three rows of four holes; what comes up from each is a surprise)
+    // the neighbours' own plots beside it: dug beds with their rows coming up green, each a little different
+    const GARDEN_BEDS = [
+      [F[0] + 2.6, F[1] + 2.4, 1.5, 0.7],
+      [F[0] - 1.6, F[1] + 3.6, 1.6, 0.65],
+      [F[0] + 6.2, F[1] - 1.2, 1.2, 0.6]
+    ];
+    for (const [i, [bx, bz, rx, rz]] of GARDEN_BEDS.entries()) lay(blob(bx, bz, rx, rz, 880 + i, 28, 0.05), paper('#a07c55'));
     mills.push(pinwheel(S, F[0] - 2.6, H_GRASS, F[1] + 2.4, '#f2c65c', '#e98f8f'));
 
     /* ---------------- the unicorns' meadow: a fence with an open gate, and the race arch beside it ---------------- */
-    const PEN = [3.4 * K - 2.6, 4.3 * K - 1.6, 3.4 * K + 3.4, 4.3 * K + 1.6]; // wholly on the green: its far corner once hung out over the sand
+    // on the hill beside her house, west of her garden (Oscar, 2026-12-20: "pen besides house sounds nice, makes it feel more personal")
+    const PEN = [-11.8, -15.5, -6.6, -12.5]; // (at the hill's back: in front, the houses of the square stood between it and the camera)
     {
       const [x0, z0, x1, z1] = PEN,
         g0 = (x0 + x1) / 2 - 0.7,
         g1 = (x0 + x1) / 2 + 0.7;
       const rail = (ax, az, bx, bz) => {
         const l = Math.hypot(bx - ax, bz - az),
-          r = put(box(l, 0.05, 0.04), (ax + bx) / 2, 0.42, (az + bz) / 2),
-          r2 = put(box(l, 0.05, 0.04), (ax + bx) / 2, 0.22, (az + bz) / 2);
+          r = put(box(l, 0.05, 0.04), (ax + bx) / 2, H_HIGH + 0.42, (az + bz) / 2),
+          r2 = put(box(l, 0.05, 0.04), (ax + bx) / 2, H_HIGH + 0.22, (az + bz) / 2);
         r.rotation.y = r2.rotation.y = -Math.atan2(bz - az, bx - ax);
         for (let i = 0; i <= Math.round(l / 0.9); i++)
           put(
             box(0.07, 0.56, 0.07, 'dark'),
             ax + ((bx - ax) * i) / Math.round(l / 0.9),
-            0.28,
+            H_HIGH + 0.28,
             az + ((bz - az) * i) / Math.round(l / 0.9)
           );
         S.wall((ax + bx) / 2, (az + bz) / 2, Math.abs(bx - ax) / 2 + 0.12, Math.abs(bz - az) / 2 + 0.12);
@@ -699,13 +795,13 @@ export default {
     // village only its star shows over the trees. Stepping stones lead there from the pond
     const theHut = hut(S, HUT[0], H_G, HUT[1]);
     for (const [x, z, h] of [
-      [-29.5, -3.9, 1.9],
-      [-27.6, -4.4, 2.1],
-      [-25.5, -3.9, 1.8],
-      [-30.1, -1.6, 1.7],
-      [-29.0, 0.5, 1.6],
-      [-26.0, 0.7, 1.5],
-      [-30.0, 0.1, 1.3]
+      [-32.7, -4.0, 1.9],
+      [-30.8, -4.6, 2.1],
+      [-28.7, -4.0, 1.8],
+      [-33.3, -1.7, 1.7],
+      [-32.2, 0.4, 1.6],
+      [-28.9, 0.6, 1.5],
+      [-33.2, 0.0, 1.3]
     ])
       S.pine(
         x,
@@ -715,10 +811,10 @@ export default {
         ['#6f9670', '#7fa676', '#5f8665'][Math.round(x * z) % 3 < 0 ? 0 : Math.round(x * z) % 3]
       );
     for (const [cx, cz] of [
-      [-17.5, 2.0],
-      // (on the lawn just in front of the farm's bed, off its corner: the squared-off bed reached the old spot)
+      [-15.6, -2.9], // (in the park, inside the hedge by the arch)
+      // (on the lawn just in front of the garden's bed, off its corner)
       [-8.4, 18.75],
-      [6.2, 9.8],
+      [3.4, 11.4],
       [13.8, -5.2],
       [15.0, 3.7]
     ])
@@ -746,7 +842,7 @@ export default {
     // the people of the village (folk.js): grandma knitting on the square's bench, the accordion player on the square, the gardener asleep
     // in his wheelbarrow by the carrots, the fisherman at the pond
     const folk = {
-      oma: grandma(S, SQ[0] + 2.3, SQ[1] - 3.0, benches[2]),
+      oma: grandma(S, 5.1, -3.55, benches[2]),
       muzikant: player(S, SQ[0] - 2.35, SQ[1] - 1.25),
       tuinman: gardener(S, F[0] - 4.4, F[1] - 2.9, theFarm),
       visser: fisher(S, pcx + 2.62, pcz - 0.4, -1)
@@ -768,18 +864,24 @@ export default {
         rot: 0.55,
         done: f => f.onTap()
       }),
-      keeps(S, live.varken.f, 'varken', 'laars', {
-        at: fr => (fr === 3 ? [130, 55] : [130, 41]),
-        size: 0.36,
-        anchor: [0.36, 0.14],
-        rot: Math.PI - 0.15,
-        D: PROPS.laars,
-        done: f => {
-          f.hopV = 2.6;
-          S.sfx.oink();
-        }
-      })
     ];
+    // the park's hedge: clipped beech from the hill's corner down to the brook, the lane through a white arch with roses
+    // (village.js). It parts the park from the square, it does not shut it: the arch is always open
+    hedge(
+      S,
+      [
+        [-12.9, -7.0],
+        [-13.6, -4.0],
+        [-13.6, -0.7],
+        [-13.8, 0.6],
+        [-14.3, 2.6],
+        [-15.2, 4.1]
+      ],
+      H_GRASS,
+      [[-13.6, -0.7, 0.85]],
+      23
+    );
+    arch(S, [-13.62, -1.5], [-13.62, 0.1], H_GRASS);
     const omaKnoop = buttonFrom(S, folk.oma); // grandma gives her smallest button for the witch's potion (potion.js)
     const thePlane = plane(S, 0.3 * K + 4.6, H_HIGH, -5.5 * K + 2.5); // a paper aeroplane on the terrace: thrown from up here it sails out over the village (toys.js)
     const flipper = dolphin(S, EAST); // leaps over her once on every crossing of the long bridge (critters2.js)
@@ -796,22 +898,23 @@ export default {
     const groundAt = (x, z) =>
         inPoly(HIGH, x, z)
           ? HIGH
-          : [GRASS, GRASS_W, GRASS_S, GRASS_G].find(g => inPoly(g, x, z) && edgeDist(g, x, z) > 0.3) ||
-            [GRASS, GRASS_W, GRASS_S, GRASS_G].find(g => inPoly(g, x, z)) ||
+          : [GRASS, GRASS_N, GRASS_W, GRASS_S, GRASS_G].find(g => inPoly(g, x, z) && edgeDist(g, x, z) > 0.3) ||
+            [GRASS, GRASS_N, GRASS_W, GRASS_S, GRASS_G].find(g => inPoly(g, x, z)) ||
             null,
       yAt = (x, z) => (inPoly(HIGH, x, z) ? H_HIGH : (riseAt(x, z) ?? H_GRASS));
     const R = rng(91),
       feet = [];
     const GROVES = [
-      ['pine', -6.3, -10.4, 1.6],
-      ['pine', -5.3, -11.35, 1.9], // the terrace's back, west
-      ['pine', 5.9, -11.3, 1.8],
-      ['pine', 6.8, -10.3, 1.5], // the terrace's back, east
-      [['#93b071', '#b3c98d'], -14.2, -4.9, 0.6],
-      [['#93b071', '#b3c98d'], -15.3, -4.3, 0.5], // west of the shop
-      [['#d9806c', '#e9a48f'], 5.8, 15.2, 0.6],
-      [['#d9806c', '#e9a48f'], 6.6, 16.3, 0.5], // the farm's apple trees, past the pig
-      ['pine', -10.3, 15.6, 1.5] // and one pine behind the scarecrow
+      ['pine', -12.4, -10.4, 1.6],
+      ['pine', -12.1, -8.6, 1.9], // the hill's west corner
+      ['pine', 4.4, -15.6, 1.8],
+      ['pine', 5.7, -14.7, 1.5], // the hill's back, east
+      [['#93b071', '#b3c98d'], -25.2, -3.6, 0.6],
+      [['#93b071', '#b3c98d'], -24.4, -7.6, 0.5], // the park's west side
+      [['#93b071', '#b3c98d'], -25.0, 2.6, 0.55], // the park's south-west, past the pond
+      [['#d9806c', '#e9a48f'], 5.4, 15.6, 0.6],
+      [['#d9806c', '#e9a48f'], 6.0, 17.6, 0.5], // apple trees at the gardens' east end
+      ['pine', -12.6, 15.2, 1.5] // and one pine behind the scarecrow
     ];
     GROVES.forEach(([kind, x, z, size], n) => {
       const y = yAt(x, z);
@@ -827,6 +930,10 @@ export default {
         (on === HIGH || edgeDist(HIGH, x, z) > 0.3) &&
         RISES.every(r => edgeDist(r.pts, x, z) > 0.2) &&
         !inPoly(POND, x, z) &&
+        !inPoly(brookPts, x, z) &&
+        edgeDist(brookPts, x, z) > 0.2 &&
+        !Object.values(HOUSES).some(hh => Math.abs(x - hh.x) < hh.w / 2 + 0.35 && Math.abs(z - hh.z) < hh.d / 2 + 0.6) &&
+        !(x > PEN[0] - 0.2 && x < PEN[2] + 0.2 && z > PEN[1] - 0.2 && z < PEN[3] + 0.2) &&
         edgeDist(POND, x, z) > 0.25 &&
         !laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.22) &&
         !(Math.abs(x - 0.3 * K) < 1.5 && z > -5.5 * K - 1.1 && z < -5.5 * K + 2.2) &&
@@ -836,9 +943,10 @@ export default {
     };
     // the plots: [middle, half sizes, kind, colours]; each on a paler cut of grass
     const PLOTS = [
-        [-10.0, 6.6, 1.0, 0.55, 'daisy', ['#f2efe6']],
-        [-7.0, 6.6, 1.0, 0.55, 'daisy', ['#f4a6c4']], // on the flower bank, lawn between them
-        [-3.4, -4.2, 1.5, 0.28, 'tulip', ['#e98f8f', '#d9706c']], // along the foot of her terrace, beside the stairs
+        [-3.4, -13.9, 1.6, 0.4, 'tulip', ['#e98f8f', '#d9706c']], // her garden's back, behind the house
+        [-21.6, 4.7, 1.1, 0.45, 'daisy', ['#f2efe6', '#f4a6c4']], // the park, south of the pond
+        [-8.6, 3.2, 1.6, 0.6, 'tulip', ['#f4a6c4', '#e98f8f']], // the green between the square and the park's hedge
+        [-8.2, 9.3, 1.3, 0.4, 'daisy', ['#f2c65c', '#f2efe6']], // wild flowers on the brook's far bank
         [13.5, -1.3, 1.2, 0.5, 'daisy', ['#f2c65c', '#f2efe6']] // on the east knoll's slope
       ],
       planted = [];
@@ -859,9 +967,10 @@ export default {
     });
     // tufts in tight clumps: at the pen's corner posts, and on either side of each landing
     const clumps = [
-      [2.7, 9.35],
-      [9.65, 9.3],
-      [9.65, 5.3],
+      [PEN[0] - 0.3, PEN[3] + 0.3],
+      [PEN[2] + 0.3, PEN[3] + 0.3],
+      [-14.2, -5.6],
+      [-15.0, 1.6],
       ...NOTCHES.flatMap(N => [N.at(N.tIn - 0.5, N.half + 0.9), N.at(N.tIn - 0.5, -N.half - 0.9)])
     ];
     for (const [cx, cz] of clumps)
@@ -879,10 +988,14 @@ export default {
       if (x > F[0] - 6.6 && x < F[0] - (o && o.tuft ? 1.9 : 2.6) && z > F[1] - 2.2 && z < F[1] + 2.8)
         planted.splice(i, 1);
     } // nothing grows on the farm's dug bed (farm.js)
+    // the neighbours' beds: rows of green coming up
+    for (const [bx, bz, rx, rz] of GARDEN_BEDS)
+      for (let r = -1; r <= 1; r++)
+        for (let k = -2; k <= 2; k++) planted.push([bx + k * rx * 0.34, H_GRASS + 0.02, bz + r * rz * 0.55, { tuft: true }]);
     let pi = 0;
     const grass = meadow(S, planted.length, () => planted[pi++] || null, 401, 0, undefined, bunch);
 
-    const [sx, sz] = T(31.5, 36.6);
+    const [sx, sz] = [0.3 * K, -7.3]; // on the hill, in front of her door
     // a jetty in the south-east, white with blue posts: the boat comes in here too (boat.js, jetty.js). Its planks begin in
     // its notch; its end stays where it always was
     {
@@ -930,6 +1043,8 @@ export default {
         thePlane.step(e);
         theStall.step(e);
         theShop.step(e);
+        for (const hh of Object.values(HOUSES)) hh.step(e);
+        brookWade.step(e);
       },
       toys: {
         duiven: pigeons,
@@ -953,6 +1068,7 @@ export default {
         bos: bunch,
         gras: grass,
         boerderij: theFarm,
+        huizen: HOUSES,
         vogelverschrikker: crow,
         wip: theSeesaw,
         swing: theSwing,
@@ -975,20 +1091,21 @@ export default {
       shots: [
         {
           name: 'thuis',
-          zone: [0.3 * K - 2.8, -5.5 * K + 0.9, 0.3 * K + 2.8, -2.9 * K - 0.1],
+          zone: [0.3 * K - 2.8, -5.5 * K + 0.9, 0.3 * K + 2.8, -6.4],
           span: 9.5,
           tall: 6.5,
-          rise: 0.2
+          rise: 0.3
         }, // at her front door: close and low, the morning
         {
           name: 'speeltuin',
-          zone: [-5.3 * K - 4.5, 0.3 * K - 2.9, -5.3 * K + 4.5, 0.3 * K + 2.9],
+          zone: [PLAY[0] - 5.6, PLAY[1] - 3.0, PLAY[0] + 5.2, PLAY[1] + 2.6],
           span: 12,
           rise: 0.3,
-          yaw: 0.3
+          yaw: 0.2
         }, // the playground, seen a little from the east
-        { name: 'vijver', zone: [pcx - 5, pcz - 4.6, pcx + 4.2, pcz + 4.4], span: 10.5, rise: 0.38, yaw: 0.22 }, // the pond: closer, looking down on the water
-        { name: 'wei', zone: [3.4 * K - 2.5, 4.3 * K - 1.5, 3.4 * K + 3.3, 4.3 * K + 1.5], span: 12, rise: 0.36 }, // in the unicorns' meadow
+        { name: 'vijver', zone: [pcx - 5, PLAY[1] + 2.6, pcx + 5.6, pcz + 4.4], span: 10.5, rise: 0.38, yaw: 0.22 }, // the pond: closer, looking down on the water
+        { name: 'wei', zone: [PEN[0] - 0.8, PEN[1] - 0.8, PEN[2] + 0.8, PEN[3] + 1.6], span: 10, rise: 0.55 }, // the old babies' pen on the hill
+        { name: 'plein', zone: [-5.2, -4.4, 7.4, 2.4], span: 12, rise: 0.26 }, // the square, the houses' fronts behind it
         {
           name: 'brug-oost',
           zone: [8.3 * K + 5.2, 2.4 * K - 1.5, EAST.x1 - 0.2, 2.4 * K + 1.5],
@@ -1014,7 +1131,7 @@ export default {
       ],
       spots: {
         wip: [SS[0], 0.6, SS[1]],
-        bank: [SQ[0] + 1.9, 0.42, SQ[1] - 2.87],
+        bank: [5.1 - 0.4, 0.42, -3.55 + 0.13],
         swing: [SW[0], 0.55, SW[1]],
         slide: [SL[0] + 1.4, 0.85, SL[1]],
         door: [HOUSE.x, H_HIGH + 0.6, HOUSE.z + HOUSE.d / 2],
@@ -1028,8 +1145,8 @@ export default {
         swing: [SW[0], SW[1] + 0.95],
         slide: [SL[0] - 0.4, SL[1] + 0.15],
         pond: [pcx, pcz + 2.6],
-        bench: [SQ[0] + 2.3, SQ[1] - 2.2],
-        pen: [3.4 * K + 0.4, 4.3 * K],
+        bench: [5.1, -2.75],
+        pen: [(PEN[0] + PEN[2]) / 2, PEN[3] + 0.9],
         arch: T(44.5, 46.6),
         pole: [12.43, -6.39], // the zipline's mat (its post stands just past it)
         mud: [F[0] + 5.4, F[1] - 0.9],
@@ -1040,9 +1157,14 @@ export default {
         east: [8.3 * K + 1.9, 2.4 * K],
         thorns: [8.3 * K + 2.5, 2.4 * K],
         jetty: fromJetty.into,
-        bank: [-8.5, 5.0],
+        bank: [-8.2, 10.2],
         knoll: [11.2, -1.3],
-        stones: [-23.6, -2.0]
+        stones: [-23.6, -2.0],
+        square: [SQ[0] - 2.0, SQ[1] + 1.6],
+        brook: [-6.0, 7.6],
+        hedgearch: [-12.6, -0.7],
+        hut: [HUT[0] + 2.4, HUT[1] + 1.6],
+        houses: [1.0, -3.2]
       }
     };
   }
