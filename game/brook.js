@@ -225,6 +225,39 @@ export function waterWheel(S, x, y, z, dir, side = 1) {
   };
 }
 
+/** a clump of rushes standing still on a bank at (x, y, z): a handful of blades, a cattail or two. Solid: nobody walks
+ *  through a bed of them (the banks of the duck pond's outlet) */
+export function rushes(S, x, y, z, seed = 1) {
+  const g = new THREE.Group(),
+    green = [paper('#6f9a4e', { side: THREE.DoubleSide }), paper('#5d8742', { side: THREE.DoubleSide }), paper('#86ab5c', { side: THREE.DoubleSide })],
+    brown = paper('#7a5236');
+  g.position.set(x, y, z);
+  S.root.add(g);
+  for (let i = 0; i < 7; i++) {
+    const k = i + Math.abs(Math.round(seed)) * 3,
+      h = 0.42 + ((k * 37) % 7) * 0.05,
+      blade = card(
+        [
+          [-0.025, 0],
+          [0.025, 0],
+          [0.004, h]
+        ],
+        0.01,
+        green[k % 3]
+      );
+    blade.position.set(-0.24 + (i / 6) * 0.48 + Math.sin(k * 7.3) * 0.04, 0, Math.cos(k * 4.1) * 0.1);
+    blade.rotation.z = Math.sin(k * 2.7) * 0.14;
+    g.add(blade);
+    if (k % 3 === 1) {
+      const head = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.14, 6), brown);
+      head.position.set(blade.position.x - Math.sin(blade.rotation.z) * h * 0.82, h * 0.82, blade.position.z);
+      g.add(head);
+    }
+  }
+  S.solid({ x, z, r: 0.3 });
+  return g;
+}
+
 /** a clump of reeds at (x, y, z) at the water's edge, and four ducklings hiding behind it (just north, out of the
  *  camera's sight). lap: [[x, z], ...] the way round the pond they paddle, from the reeds and back to them */
 export function reeds(S, x, y, z, lap) {

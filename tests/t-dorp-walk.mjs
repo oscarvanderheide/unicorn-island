@@ -164,11 +164,11 @@ export default async function (t) {
     for (let i = stops.length - 1; i > 0; i--) await leg(stops[i], stops[i - 1], false);
   }
   // the brook is crossed by its two footbridges only: with their planks taken out of it, a flood over the ground from the
-  // north bank (by her own rule: a floor there, no step higher than 0.34) must not come out on the south bank anywhere
-  // between the pond's lip and the surf. The pond itself stays out of it (she may swim it).
+  // north bank (by her own rule: dry ground free of solids, no step higher than 0.34) must not come out on the south bank
+  // anywhere from the pond's rim to the surf. Water is left out: the pond's open middle and the sea are hers to swim.
   if (!process.env.ONLY || process.env.ONLY === 'brook') {
     const r = await t.ev(`(() => {
-      const H = __p.dbg.heightAt, st = 0.12, x0 = -16.1, x1 = 10.6, z0 = 3.6, z1 = 17.2;
+      const H = __p.dbg.heightAt, F = __p.dbg.dryFree, st = 0.12, x0 = -17.9, x1 = 11.5, z0 = 2.4, z1 = 17.6;
       const deck = (x, z) => (Math.abs(x + 1.9) < 0.8 && z > 6.8 && z < 9.1) || (Math.abs(x - 4.6) < 0.8 && z > 7.55 && z < 10.1);
       const seen = new Map(), key = (i, j) => i * 4096 + j, at = (i, j) => [x0 + i * st, z0 + j * st];
       const seed = [Math.round((-8 - x0) / st), Math.round((6.4 - z0) / st)], todo = [seed];
@@ -179,7 +179,7 @@ export default async function (t) {
           const [x, z] = at(i + a, j + b);
           if (x < x0 || x > x1 || z < z0 || z > z1 || seen.has(key(i + a, j + b)) || deck(x, z)) continue;
           const g = H(x, z);
-          if (g === null || Math.abs(g - h) > 0.34) continue;
+          if (g === null || !F(x, z, h)) continue;
           seen.set(key(i + a, j + b), g);
           todo.push([i + a, j + b]);
         }

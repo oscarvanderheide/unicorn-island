@@ -37,6 +37,8 @@ export function sandKids(S, o) {
       [o.stand[0] + ox, o.stand[1] + oz]
     ],
     sitDown = f => (1 - (kidPoints('anna', 'side', 'sit').seat[1] + 4) / 240) * f.H;
+  // (nobody walks into a child where it sits or stands: its two spots are solid, and theirs to be in)
+  [[o.mound[0] - 0.62, o.mound[1] + 0.04], o.stand].forEach(([x, z]) => S.solid({ x, z, r: 0.3, of: ['zandkind1', 'zandkind2'] }));
   const kids = CARDS.map((c, i) => {
     const f = S.figure('zandkind' + (i + 1), c);
     f.x = SPOTS[i][0];

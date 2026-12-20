@@ -41,7 +41,7 @@ import { hut } from './fortune.js';
 import { cardField } from './cardfield.js';
 import { townhouse, hedge, arch, footbridge, shed } from './village.js';
 import { windows, windowLady, sillCat, postman } from './villagers.js';
-import { paperBoat, waterWheel, reeds, nest } from './brook.js';
+import { paperBoat, waterWheel, reeds, rushes, nest } from './brook.js';
 import { PEOPLE3 } from './people3.js';
 import { pen } from './pen.js';
 import { flock, bubbles } from './walkfx.js';
@@ -358,6 +358,50 @@ export default {
         // (solid: nobody squeezes round the throat along the rim)
         S.solid({ x, z, r: rx });
       });
+      // rushes along the pond's rim on both sides of the sill, as far as where the pond widens: the throat is shut to
+      // who would wade round the stones (the pond's open water further in is hers to swim, as before)
+      {
+        let n = 0,
+          bd = 1e9;
+        POND.forEach(([x, z], i) => {
+          const d = Math.hypot(x - sx, z - sz);
+          if (d < bd) {
+            bd = d;
+            n = i;
+          }
+        });
+        for (const dir of [1, -1]) {
+          let along = 0,
+            next = 1.55,
+            [px, pz] = POND[n];
+          for (let k = 1; k < POND.length && along < (dir > 0 ? 2.1 : 2.6); k++) {
+            const [x, z] = POND[(n + dir * k + POND.length * 2) % POND.length];
+            along += Math.hypot(x - px, z - pz);
+            [px, pz] = [x, z];
+            if (along < next) continue;
+            next = along + 0.5;
+            // (a hand's width out on the bank, off the pond's middle)
+            const l = Math.hypot(x - pcx, z - pcz) || 1;
+            // (not where the fisherman sits, on the far shoulder)
+            if (Math.hypot(x - (pcx + 2.05), z - (pcz - 1.75)) < 1.0) continue;
+            rushes(S, x + ((x - pcx) / l) * 0.12, H_GRASS, z + ((z - pcz) / l) * 0.12, k + (dir > 0 ? 0 : 40));
+          }
+        }
+        // and a bed of them standing in the pond's water on either side of the opening, a boat's width between them:
+        // inside the rim too nobody wades round the stones
+        for (const side of [-1, 1])
+          for (const [back, off] of [
+            [0.45, 0.62],
+            [0.45, 1.12],
+            [0.95, 0.74],
+            [0.95, 1.24],
+            [0.95, 1.74]
+          ]) {
+            const x = sx - ux * back - uz * side * off,
+              z = sz - uz * back + ux * side * off;
+            if (inPoly(POND, x, z)) rushes(S, x, H_GRASS + 0.02, z, 80 + side * 7 + back * 10 + off * 4);
+          }
+      }
       const spill = card(
         [
           [-0.36, 0],
@@ -669,7 +713,32 @@ export default {
       const nodes = [],
         edges = [],
         ids = {};
-      for (const [k, [line]] of Object.entries(WAYS)) {
+      // (and the brook's two banks, which no lane follows: a tap across the water finds a point on its own side from
+      // which the way to a footbridge is known, and does not walk up and down before the water)
+      const BANKS = {
+        bankN: [
+          [-15.0, 3.6],
+          [-12.4, 4.6],
+          [-9.4, 6.1],
+          [-5.6, 6.7],
+          [-1.9, 6.6],
+          [1.6, 6.6],
+          [4.6, 7.3]
+        ],
+        bankS: [
+          [-15.6, 7.2],
+          [-11.8, 8.3],
+          [-8.2, 9.1],
+          [-4.6, 9.4],
+          [-2.7, 9.55]
+        ],
+        bankSE: [
+          [1.4, 9.5],
+          [4.6, 10.3]
+        ]
+      };
+      const lines = [...Object.entries(WAYS).map(([k, [line]]) => [k, line]), ...Object.entries(BANKS)];
+      for (const [k, line] of lines) {
         ids[k] = line.map(p => nodes.push(p) - 1);
         for (let i = 1; i < ids[k].length; i++) edges.push([ids[k][i - 1], ids[k][i]]);
       }
@@ -682,12 +751,21 @@ export default {
       ].map(p => nodes.push(p) - 1);
       ring.forEach((i, n) => edges.push([i, ring[(n + 1) % ring.length]]));
       const far = (a, b) => Math.hypot(nodes[a][0] - nodes[b][0], nodes[a][1] - nodes[b][1]);
+      // (never joined across the brook: that is no way)
+      const dryLine = (a, b) => {
+        for (let t = 0; t <= 1.001; t += 0.05)
+          if (inPoly(brookPts, nodes[a][0] + (nodes[b][0] - nodes[a][0]) * t, nodes[a][1] + (nodes[b][1] - nodes[a][1]) * t)) return false;
+        return true;
+      };
       for (const k of Object.keys(ids))
-        for (const end of [ids[k][0], ids[k][ids[k].length - 1]]) {
+        // (a lane joins at its two ends; a bank at every point of it, to whatever lane passes near)
+        // (the south bank west of the garden bridge only at its bridge end: joined to the pond's lane as well, the way
+        // round the pond pulled her west and the bridge pulled her east, and she walked up and down between them)
+        for (const end of k === 'bankS' ? [ids[k][ids[k].length - 1]] : BANKS[k] ? ids[k] : [ids[k][0], ids[k][ids[k].length - 1]]) {
           let best = -1;
           for (let j = 0; j < nodes.length; j++)
-            if (!ids[k].includes(j) && (best < 0 || far(end, j) < far(end, best))) best = j;
-          if (best >= 0 && far(end, best) < 3.2) edges.push([end, best]);
+            if (!ids[k].includes(j) && dryLine(end, j) && (best < 0 || far(end, j) < far(end, best))) best = j;
+          if (best >= 0 && far(end, best) < (BANKS[k] ? 4.6 : 3.2)) edges.push([end, best]);
         }
       S.routes(nodes, edges);
     }

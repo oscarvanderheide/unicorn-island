@@ -4957,7 +4957,10 @@ function routeVia(gx, gz, me) {
   }
   if (at < 0) return null;
   let via = N[at];
-  for (let i = next[at]; i >= 0 && far(i, me.x, me.z) < 7; i = next[i]) via = N[i];
+  // (only a point she can walk straight to: where the way doubles back along the far bank of a brook, its points over
+  // there are near too, and she stood at the water looking at them)
+  for (let i = next[at]; i >= 0 && far(i, me.x, me.z) < 7; i = next[i])
+    if (clearWay(me.x, me.z, N[i][0], N[i][1], me)) via = N[i];
   return Math.hypot(via[0] - me.x, via[1] - me.z) > 0.5 ? via : null;
 }
 function wayNear(gx, gz, me) {
@@ -8636,6 +8639,10 @@ window.__p = {
     heightAt: (x, z) => heightAt(x, z),
     /** (for tests) is (x, z) clear of solids and walls, and ground no more than a step from height h */
     free: (x, z, h) => free(x, z, h),
+    /** (for tests) the way she would take to (x, z) from where she stands, and the point of the set's ways it goes by */
+    way: (x, z) => ({ way: wayTo(x, z), via: routeVia(x, z, girl), clear: clearWay(girl.x, girl.z, x, z, girl) }),
+    /** (for tests) the same, on dry ground only: not the pond's water, not the sea (hers to swim) */
+    dryFree: (x, z, h) => free(x, z, h, girl) && !floorAt(x, z, girl)?.swim,
     /** (for tests) every spot she can walk or swim to from (x, z), in steps of `step`: how many on each set's dry
      *  floors, and how many in the open sea */
     reachFrom(x, z, step = 0.4, max = 400000) {
