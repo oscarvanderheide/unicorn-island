@@ -8416,8 +8416,7 @@ window.__p = {
     const hit = pickAt(cx, cy);
     if (hit && hit.object.userData.tap) {
       const f = hit.object.userData.fig;
-      const bb = new THREE.Box3().setFromObject(hit.object);
-      return 'thing ' + ((f && f.name) || hit.object.name || hit.object.parent?.name || hit.object.type) + ' ' + [bb.min.x, bb.min.y, bb.min.z, bb.max.x, bb.max.y, bb.max.z].map(v => v.toFixed(1)).join(',');
+      return 'thing ' + ((f && f.name) || hit.object.name || hit.object.parent?.name || hit.object.type);
     }
     {
       const n = nearTap(cx, cy),

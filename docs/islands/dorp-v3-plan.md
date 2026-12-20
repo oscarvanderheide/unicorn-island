@@ -161,3 +161,30 @@ something back across to the stall. No new trading requirement.
    `t-paper-play` as those features move. Inspect overlaps, phone shots and watchdog frames.
    No unresolved CONTINUITY lines. Share the map and the short walk in order, including the
    reverse trip. Judge the sequence before adding more things.
+
+
+## Built (2026-12-20/21, Claude)
+
+All three passes are on main and on the test address. What stands, and where it differs from the plan above:
+
+- **Land and lanes** (`lands.js` `dorpLand`, `set-dorp.js`): traced from `dorp-v3.svg` (20 px a step, fountain at
+  (1, 0)). One stair off her shelf at the bend (x −4.1); the east stair is gone. The four houses stand round the square on
+  their own turns (`townhouse` takes `yaw`), the shop is turned towards the lane. `S.routes` carries far taps along the
+  lanes and over the bridges.
+- **The brook** is one course (`BROOK`, `BROOK_SAND` in `set-dorp.js`). From it come the cut in the green and the sand
+  (`polyclip.js` `cutOut`), the water, the strip where nobody stands (a floor of no height, registered after the two
+  decks and before the green and the sand), and the paper boat's way. The pond itself stays swimmable, so she can still
+  get from its north bank to its south bank through the pond; the sill's stones are solid.
+- **Wet letter**: floats against the garden bridge's upstream side and is taken from the north bank (a sixth entry in
+  its spot: where she stands).
+- **Fountain**: a tap on the lip puffs bubbles over the side the finger touched (`walkfx.js` `bubbles().puff`); one
+  bubble is let go towards the lane each time she comes down the stair.
+- **Playground children** (`sandkids.js`): the sisters' own doll in another look, not a new drawing. One pats the
+  mound, the other rolls a kicked ball back; they trade places. She flattens the mound by running over it, and a tap
+  on the flat mound has her help.
+- **Tests**: `tests/t-dorp-walk.mjs` walks every lane with real taps at 750 × 313, there and back (more than four taps
+  a leg is too many), and checks that the brook cannot be crossed off its bridges. `t-dorp-brook`, `t-dorp-post`,
+  `t-dorp-letters`, `t-paper-pond` and `t-dorp-houses` run on the new ground. `t-paper-dorp.mjs` still describes the
+  first village (its shot names and spots) and was not rewritten.
+- **Not done or not checked**: the hut is not more hidden than before; a slice of the shop's roof shows on the way down
+  the bend; the final flight home and old saves standing on moved ground were not played.
