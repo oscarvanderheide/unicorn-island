@@ -21,6 +21,7 @@
 // owlToy: the owl (critters.js owl); o.hides: [[x, z, kind], ...] in the set's measure (kind: stone, pine, log, fern);
 // o.nest: [x, z]; o.sights: [[x, z, kind], ...] what the lantern finds on the way (fireflies, glowing toadstools, a fox's eyes)
 import { THREE, paper, card, facet } from './kit.js';
+import { seatOn } from './props.js';
 import { standCard } from './cardfield.js';
 import { E, S as SM, U, piece, ink, line } from './cut.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
@@ -226,37 +227,85 @@ function cover(S, kind, x, z, name, onTap, tree) {
   }
   if (kind === 'stone') {
     S.solid({ x, z, r: 0.45 });
-    return { ...standing(S, STONE, x, z, 0.62, name, onTap), back: 0.3, hs: 0, hl: -0.36, side: 0, lift: 0.02, pop: 0.16 };
+    return {
+      ...standing(S, STONE, x, z, 0.62, name, onTap),
+      back: 0.3,
+      hs: 0,
+      hl: -0.36,
+      side: 0,
+      lift: 0.02,
+      pop: 0.16
+    };
   }
   if (kind === 'fern')
-    return { ...standing(S, FERN, x, z, 0.7, name, onTap), back: 0.2, hs: 0, hl: -0.42, side: 0, lift: -0.03, pop: 0.18 };
-  // a fallen log lying across the camera's view, its sawn ends pale, a little moss on its back
-  const [wx, wz] = S.at([x, z]),
-    gy = S.heightAt(wx, wz) ?? 0,
-    g = new THREE.Group(),
-    bark = paper('#7a5a3e'),
-    wood = paper('#c79a66');
-  g.position.set(x, gy, z);
-  g.userData.live = true;
-  S.root.add(g);
-  const m = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.23, 0.25, 1.7, 7)), [bark, wood, wood]);
-  m.rotation.z = Math.PI / 2;
-  m.position.y = 0.22;
-  m.castShadow = m.receiveShadow = true;
-  g.add(m);
-  for (const [dx, r] of [
-    [-0.3, 0.16],
-    [0.25, 0.12]
-  ]) {
-    const moss = new THREE.Mesh(facet(new THREE.SphereGeometry(r, 6, 3)), paper('#7f9e5a'));
-    moss.scale.set(1.6, 0.45, 1);
-    moss.position.set(dx, 0.44, 0.02);
-    g.add(moss);
-  }
-  S.solid({ x: x - 0.5, z, r: 0.3 });
-  S.solid({ x: x + 0.5, z, r: 0.3 });
-  S.tap(g, onTap, name);
-  return { wx, wz, gy, back: 0.34, hs: 0, hl: -0.4, side: 0, lift: 0.0, pop: 0.14, shake() {}, step() {} };
+    return {
+      ...standing(S, FERN, x, z, 0.7, name, onTap),
+      back: 0.2,
+      hs: 0,
+      hl: -0.42,
+      side: 0,
+      lift: -0.03,
+      pop: 0.18
+    };
+  // The same log is a seat by day and a hiding place during the owl's game.
+  const log = {
+    w: 240,
+    h: 76,
+    draw(g) {
+      piece(
+        g,
+        '#865335',
+        SM([
+          [21, 16],
+          [91, 14],
+          [211, 16],
+          [226, 37],
+          [213, 65],
+          [95, 63],
+          [19, 65],
+          [10, 40]
+        ])
+      );
+      for (const [a, b, y] of [
+        [32, 119, 30],
+        [88, 171, 45],
+        [31, 74, 53],
+        [144, 194, 26]
+      ])
+        line(g, '#b67b50', 4, [
+          [a, y],
+          [a + 18, y - 3],
+          [b, y]
+        ]);
+      piece(g, '#efc68b', E(211, 40, 16, 25));
+      ink(g, '#ba814e', E(211, 40, 11, 18));
+      ink(g, '#efc68b', E(211, 40, 8, 13));
+      ink(g, '#ba814e', E(211, 40, 4, 7));
+      lumps(g, '#89a653', [
+        [32, 17, 12],
+        [48, 13, 10],
+        [62, 17, 9],
+        [175, 16, 10]
+      ]);
+    }
+  };
+  const cover = standing(S, log, x, z, 0.54, name, () => {
+    if (!onTap()) bench.sitDown();
+  });
+  const bench = seatOn(S, null, x, cover.gy, z);
+  return {
+    ...cover,
+    back: 0.34,
+    hs: 0,
+    hl: -0.4,
+    side: 0,
+    lift: 0,
+    pop: 0.14,
+    step(dt) {
+      cover.step(dt);
+      bench.step({ dt });
+    }
+  };
 }
 
 /** the old hollow tree her nest is in: a thick old trunk, its roots like a foot, a round hole facing the camera's side
@@ -404,8 +453,13 @@ export function owlSeek(S, owlToy, o = {}) {
     frame = null;
   f.act = tick => (frame === null ? act0(tick) : f.setFrame(frame));
   const tapCover = i => () => {
-    if (mode === 'wait' && at === i + 1) found();
-    else covers[i].shake(0.6);
+    if (mode === 'wait' && at === i + 1) {
+      found();
+      return true;
+    }
+    if (!playing()) return false;
+    covers[i].shake(0.6);
+    return true;
   };
   const covers = (o.hides || []).map(([x, z, kind, tree], i) =>
     cover(S, kind, x, z, 'uil-schuil' + i, tapCover(i), tree)

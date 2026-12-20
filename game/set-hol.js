@@ -241,21 +241,35 @@ export default {
       0,
       FLOOR.map(([x, z]) => [x * 0.975, z * 0.93])
     );
-    root.add(slab(rect(-14.9, D / 2 - 0.95, -13.5, D / 2 - 0.45), 0.02, 0.02, P('moss2'), whiteEdge)); // the mat of moss at the way out
-    // The way out (Oscar, 2026-12-20: "changing rooms and walking out of the cave is kinda tricky for my kids on phone"):
-    // daylight falls in on the moss mat from the mouth behind the camera, a pool of it that breathes, and a tap anywhere on
-    // it or near it takes her out. Its door is as big as the pool: the old one was a strip at the floor's very edge that a
-    // walk often stopped short of
+    // A widening trail out into the daylight. Keep the whole mouth tappable.
     S.door('eihol', [-15.6, D / 2 - 1.4, -12.3, D / 2 + 0.3], [-14.2, D / 2 - 2.05], [0, 1], true);
-    // (its middle a little to the right of the mat, clear of the camera's button in the picture's corner)
-    const OUT = [-13.7, D / 2 - 1.0];
-    const daylight = new THREE.Mesh(
-      new THREE.CircleGeometry(1, 32),
-      new THREE.MeshBasicMaterial({ color: '#fff1c4', transparent: true, opacity: 0.5, depthWrite: false })
+    const OUT = [-13.9, D / 2 - 1.0];
+    const trail = [
+      [-0.44, -0.98],
+      [0.35, -0.94],
+      [0.74, -0.6],
+      [1.16, 0.59],
+      [-0.96, 0.31],
+      [-0.8, -0.48]
+    ];
+    const path = slab(trail, 0.026, 0.021, paper('#dcc388'), whiteEdge);
+    path.position.set(OUT[0], 0, OUT[1]);
+    root.add(path);
+    const daylight = slab(
+      [
+        [-0.48, -0.24],
+        [0, 0.03],
+        [0.48, -0.24],
+        [0.48, 0.06],
+        [0, 0.4],
+        [-0.48, 0.06]
+      ],
+      0.042,
+      0.01,
+      new THREE.MeshBasicMaterial({ color: '#fff6cc', transparent: true }),
+      whiteEdge
     );
-    daylight.rotation.x = -Math.PI / 2;
-    daylight.scale.set(1.35, 0.7, 1);
-    daylight.position.set(OUT[0], 0.03, OUT[1]);
+    daylight.position.set(OUT[0], 0, OUT[1] + 0.04);
     daylight.userData.live = true;
     root.add(daylight);
     // (flat on the floor: a finger on the light; standing up, it caught taps meant for the mushrooms behind it)
@@ -1209,7 +1223,7 @@ export default {
           gateGlow[i].material.opacity = open[i] * (0.24 + 0.07 * Math.sin(time * 1.6 + i));
           gateGlow[i].hit.position.y = opened[i] ? 1.2 : -50;
         }
-        daylight.material.opacity = 0.4 + 0.1 * Math.sin(time * 1.2);
+        daylight.material[0].opacity = 0.82 + 0.1 * Math.sin(time * 1.2);
         vines.position.y = open[0] * 2.3;
         door.position.y = -open[1] * 2.6;
         for (const { hold, s } of petals) hold.rotation.y = s * open[2] * 1.45;

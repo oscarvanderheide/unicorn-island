@@ -80,7 +80,7 @@ export default async function (t) {
     for (const n of far) ok(!(await t.ev(`__p.canReach(${pl[n][0]}, ${pl[n][1]})`)), 'asleep, she cannot reach ' + n);
   }
   const [hx, hz] = s.harpist;
-  await t.ev(`__p.placeAt(${hx}, ${hz + 2.8})`);
+  await t.ev(`__p.placeAt(${hx}, ${hz + 3.45})`);
   await t.sleep(2000);
   await t.shot('tmp-shots/boswake-ring.png');
   assert.equal((await st()).tied, 0);

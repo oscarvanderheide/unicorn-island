@@ -405,8 +405,8 @@ export function acornStore(S, x, z, squirrelSpec, y = 0) {
     }
     const [wx, wz] = S.at([x, z]);
     S.walkThen(
-      wx - 0.55,
-      wz + 0.9,
+      wx - 0.76,
+      wz - 0.1,
       () => {
         girl.face = 1;
         girl.view = 'back';

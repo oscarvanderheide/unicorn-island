@@ -397,17 +397,17 @@ const branches = [
   [0.29, 0.25]
 ];
 const dropGeo = new THREE.CircleGeometry(0.018, 7);
-const ripe = {
+const ripe = color => ({
   w: 80,
   h: 80,
   draw(g) {
-    piece(g, '#bb4045', E(40, 42, 29, 28));
-    ink(g, '#de514b', E(37, 39, 26, 24));
-    ink(g, '#ffb8a0', E(26, 33, 6, 4, -0.65));
+    piece(g, color, E(40, 42, 29, 28));
+    ink(g, 'rgba(255,255,255,.13)', E(37, 39, 26, 24));
+    ink(g, '#fff1ce', E(26, 33, 6, 4, -0.65));
     piece(g, '#739441', E(46, 15, 12, 5, -0.4), 0.4);
   }
-};
-function bush(S, x, z, seed, onTap, onSquish, template) {
+});
+function bush(S, x, z, seed, onTap, onSquish, templates) {
   // (x, z: the set's measure; what it gives back, the world's)
   const [wx, wz] = S.at([x, z]),
     g = new THREE.Group();
@@ -447,6 +447,7 @@ function bush(S, x, z, seed, onTap, onSquish, template) {
     next = 0,
     lastSpot = -1;
   const berries = branches.map(([bx, by], i) => {
+    const { template, color } = templates[i];
     const card = template.clone();
     card.customDepthMaterial = template.customDepthMaterial;
     card.raycast = template.raycast;
@@ -509,8 +510,8 @@ function bush(S, x, z, seed, onTap, onSquish, template) {
           squashed = true;
           age = 0;
           S.sfx.pop();
-          S.confetti(fx, 0.08, fz, ['#d9574f', '#fb9687'], 7, dropGeo, 0.55);
-          onSquish();
+          S.confetti(fx, 0.08, fz, [color, '#fff1ce'], 7, dropGeo, 0.55);
+          onSquish(color);
         }
       }
     };
@@ -554,7 +555,7 @@ export function crossing(S, c, spots, ways) {
   const { girl, sfx } = S,
     [cx, cz] = S.at(c);
   // Just off the incoming path, clear of the trunk and the counting spot.
-  const SP = [c[0] + 2.25, c[1] + 1.15];
+  const SP = [c[0] + 1.65, c[1] + 0.78];
   const sign = S.figure('wegwijzer', WEGWIJZER);
   [sign.x, sign.z] = S.at(SP);
   sign.face = 1;
@@ -585,10 +586,12 @@ export function crossing(S, c, spots, ways) {
   const me = { mode: null, t: 0, at: -1, last: -1, peek: 0, peekT: 0, idle: 0, found: 0, rounds: 0, bird: 0 };
   const tree = beech(S, c[0], c[1], () => start());
   let stepsLeft = 0,
-    juice = 0;
+    juice = 0,
+    juiceColor;
   const trail = prints(S, {
     walker: girl,
     col: '#c53356',
+    tint: () => juiceColor,
     ground: '#b4c376',
     life: 3.6,
     max: 18,
@@ -599,9 +602,11 @@ export function crossing(S, c, spots, ways) {
       return true;
     }
   });
-  const template = standCard(ripe, 0.116);
-  // standCard puts the pivot at the feet. A berry rolls around its centre.
-  template.geometry.translate(0, -0.058, 0);
+  const fruit = ['#b83046', '#dc712e', '#e7b525', '#75a339', '#329c9c', '#4968bd', '#974daf'].map(color => {
+    const card = standCard(ripe(color), 0.116);
+    card.geometry.translate(0, -0.058, 0);
+    return { template: card, color };
+  });
   const bushes = spots.map(([x, z], i) =>
     bush(
       S,
@@ -609,11 +614,12 @@ export function crossing(S, c, spots, ways) {
       z,
       700 + i,
       index => look(i, index),
-      () => {
+      color => {
+        juiceColor = new THREE.Color(color);
         stepsLeft = 6;
         juice = 8;
       },
-      template
+      i === 3 ? fruit : branches.map(() => fruit[[0, 5, 1][i]])
     )
   );
   const COUNT = [523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319]; // ten notes up: one, two, three ... ten
@@ -651,7 +657,10 @@ export function crossing(S, c, spots, ways) {
       SPOT[1],
       () => {
         if (S.playing()) return;
-        const free = bushes.map((b, i) => i).filter(i => i !== me.last),
+        const free = bushes
+            .slice(0, 2)
+            .map((b, i) => i)
+            .filter(i => i !== me.last),
           i = free[Math.floor(Math.random() * free.length)];
         const z = come(S, me, [bushes[i].x, bushes[i].z - 4]);
         if (!z) {
@@ -679,7 +688,7 @@ export function crossing(S, c, spots, ways) {
   }
   function look(i, index) {
     const b = bushes[i];
-    if (me.mode !== 'seek') {
+    if (me.mode !== 'seek' || i >= 2) {
       b.drop(index);
       b.shake();
       sfx.rustle();

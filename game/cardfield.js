@@ -340,7 +340,7 @@ export function cardField(S, kinds, bunch = null, o = {}) {
           d = Math.hypot(dx, dz),
           r = c.hw + (f === S.uni ? 0.32 : 0.22);
         if (d > r || d < 1e-4) continue;
-        const k = (1 - d / r) * 9 * dt;
+        const k = (1 - d / r) * (c.kind === 'fern' ? 1.25 : 9) * dt;
         c.vx += (dx / d) * k * c.H * 6;
         c.vz += (dz / d) * k * c.H * 6;
         if (!c.swaying) pushed++;
@@ -351,8 +351,9 @@ export function cardField(S, kinds, bunch = null, o = {}) {
     for (const c of cards) {
       if (!c.swaying) continue;
       // a spring back upright, a little loose, so it wobbles once or twice
-      c.vx += (-c.bx * 38 - c.vx * 3.2) * dt;
-      c.vz += (-c.bz * 38 - c.vz * 3.2) * dt;
+      const damping = c.kind === 'fern' ? 11 : 3.2;
+      c.vx += (-c.bx * 38 - c.vx * damping) * dt;
+      c.vz += (-c.bz * 38 - c.vz * damping) * dt;
       c.bx += c.vx * dt;
       c.bz += c.vz * dt;
       const m = Math.hypot(c.bx, c.bz),

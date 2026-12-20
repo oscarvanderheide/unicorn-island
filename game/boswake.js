@@ -126,18 +126,19 @@ function bentPine(g, bend) {
 // 4 awake: the wood's own pine, upright, with open eyes
 const SLEEP_BEND = [1, 1.08, 0.58, 0.24, 0];
 const SLEEPING_PINE = {
-  w: 760, h: 400, frames: 5, still: true, size: 2.85, thing: true,
+  w: 760, h: 400, frames: 6, still: true, size: 2.85, thing: true,
   draw(g, frame) {
     g.save();
     g.translate(380 - PINE_BASE[0], 389 - PINE_BASE[1]);
     let at = p => p;
-    if (frame === 4) pine.draw(g);
+    if (frame >= 4) pine.draw(g);
     else at = bentPine(g, SLEEP_BEND[frame]);
     for (const x of [91, 129]) {
       if (frame < 3) {
         for (const k of [-1, 1]) ink(g, '#433627', C(...at([x, 299]), ...at([x + k * 9, 295]), 2.6));
       } else ink(g, '#433627', E(...at([x, 296]), 4, 6));
     }
+    if (frame === 5) for (const k of [-1,1]) ink(g,'#433627',C(110,313,110+k*8,308,2.4));
     if (frame === 1) ink(g, '#5a4434', E(...at([110, 312]), 3.5, 4));
     g.restore();
   }
@@ -174,7 +175,7 @@ export function forestWake(S, o) {
     const t = { f, x, z, i, state: 'asleep', wob: 0, pose: 0, solid: S.solid({ x, z, r: 0.28 }) };
     f.onTap = () => tapTree(t);
     f.act = () => {
-      f.setFrame(t.pose);
+      f.setFrame(t.pose === 4 && t.wob > 0 ? 5 : t.pose);
       f.tilt = Math.sin(t.wob * 14) * 0.035 * t.wob;
     };
     return t;
@@ -225,7 +226,7 @@ export function forestWake(S, o) {
     b.onTap = () => {
       if (b.frame !== 1) return;
       b.ring = 1;
-      sfx.tune(['C5', 'A4', 'G4', 'E4', 'D4', 'C4'][i], 'musicbox', 0.4, 0.5);
+      sfx.tune(['C5', 'A4', 'G4', 'E4', 'D4', 'C4'][i % 6], 'musicbox', 0.4, 0.5);
     };
     return b;
   });
@@ -429,7 +430,7 @@ export function forestWake(S, o) {
         b.rang = true;
         b.ring = 0.7;
         passRings++;
-        sfx.tune(['C5', 'A4', 'G4', 'E4', 'D4', 'C4'][i], 'musicbox', 0.4, 0.3);
+        sfx.tune(['C5', 'A4', 'G4', 'E4', 'D4', 'C4'][i % 6], 'musicbox', 0.4, 0.3);
       }
       if (d > 1.6) b.rang = false;
     });
@@ -458,7 +459,6 @@ export function forestWake(S, o) {
       const remaining = capIds.filter(i => !melody().includes(i));
       const i = remaining[suggest++ % remaining.length];
       const [x, z] = W(wood.capAt(i));
-      wood.hop(i);
       S.confetti(x, 0.9, z, ['#fff6d8', HARP_LOST[tied][1]], 5, S.starGeo, 0.7);
       hint = 1.6;
     }

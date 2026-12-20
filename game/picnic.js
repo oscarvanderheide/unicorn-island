@@ -168,7 +168,9 @@ export function picnic(S, x, y, z, guests) {
     nuts = 0;
   const seats = [
     [wx - 1.25, wz - 0.15],
-    [wx + 1.3, wz + 0.1]
+    [wx + 1.3, wz + 0.1],
+    [wx - 0.85, wz - 1.14],
+    [wx + 0.75, wz - 1.05]
   ];
   const appleF = S.figure('picknickappel', THINGS.appel),
     nutF = S.figure('picknicknoot', THINGS.noot),

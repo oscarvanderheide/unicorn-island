@@ -442,6 +442,9 @@ export function bench(S, x, y, z, seat = 0) {
     add(0.06, 0.86, 0.06, '#5f9fae', s * 0.46, 0.43, -0.22);
     add(0.06, 0.05, 0.46, '#5f9fae', s * 0.46, 0.52, -0.03);
   }
+  return seatOn(S, g, x, y, z, seat);
+}
+export function seatOn(S, g, x, y, z, seat = 0) {
   S.wall(x, z - 0.06, 0.62, 0.3);
   const { girl, sfx } = S,
     [wx, wz] = S.at([x, z]);
@@ -495,13 +498,15 @@ export function bench(S, x, y, z, seat = 0) {
     t = 0;
     S.play(toy);
   };
-  S.tap(g, () => {
+  const sitDown = () => {
     if (S.playing()) return;
-    S.walkThen(wx + seat, wz + 0.8, sit, 1.1);
-  });
+    S.walkThen(wx + seat, wz + 0.8, sit, g ? 1.1 : 0.24);
+  };
+  if (g) S.tap(g, sitDown);
   let bump = 0;
   return {
     toy,
+    sitDown,
     state: () => ({ mode, sits }),
     /** walking into the bench from the front sits her down as well: one rule for the finger and the stick */
     step({ dt }) {

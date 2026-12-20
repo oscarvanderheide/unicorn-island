@@ -311,6 +311,8 @@ export function treehouse(S, x, z) {
         girl.lift = (DECK + 0.04) * (1 - k) + (h.y - 0.64 - dy) * k + 0.15 * Math.sin(k * Math.PI);
         toy.look = [girl.x, girl.z];
         if (k >= 1) {
+          // Keep the grip independent of the shore and steps passing underneath.
+          girl.floatY = girl.y;
           mode = 'zip';
           t = 0;
           rides++;
@@ -373,6 +375,7 @@ export function treehouse(S, x, z) {
         }
         if (k >= 1) {
           mode = null;
+          girl.floatY = undefined;
           girl.lift = 0;
           girl.poseName = null;
           girl.view = 'front';

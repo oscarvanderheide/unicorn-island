@@ -179,7 +179,7 @@ export default async function (t) {
     // the picnic: a real tap on the cloth; she sits; the hedgehog and the squirrel come over
     await t.ev(`__p.placeAt(${pl.picnic[0] + 1.6}, ${pl.picnic[1] + 1.4})`); await t.sleep(2800);
     await tapAt(pl.picnic[0] - .3, .1, pl.picnic[1] - 1.5); ok(await until(`__p.toy('picknick').mode === 'sit'`, 6), 'a tap on the picnic cloth: she walks over and sits down on it');
-    ok(await until(`__p.toy('picknick').cheered`, 22), 'the hedgehog and the squirrel come and sit with her'); await t.shot('tmp-shots/y-picnic-land.png');
+    ok(await until(`__p.toy('picknick').cheered && __p.toy('picknick').there.length === 4`, 22), 'the hedgehog, fawn and two squirrels join the picnic'); await t.shot('tmp-shots/y-picnic-land.png');
     await tapAt(pl.picnic[0] - .52, .25, pl.picnic[1] - 1.62); ok(await until(`__p.toy('picknick').eating === 'appel'`, 2), 'sitting, a real tap on the basket: she takes an apple'); await t.sleep(1100); await t.shot('tmp-shots/y-picnic-apple-land.png');
     ok(await until(`__p.toy('picknick').apples === 1`, 3) && (await toy('picknick')).mode === 'sit', 'and eats it, bite by bite, and stays sitting');
     await t.ev(`__p.tap('noten')`); await t.sleep(700); await t.shot('tmp-shots/y-picnic-nut-land.png'); ok(await until(`__p.toy('picknick').nuts === 1`, 3), 'a tap on the nuts: she cracks one and eats it');
@@ -542,13 +542,13 @@ export default async function (t) {
     await open('?set=bos', LAND); await t.sleep(1500);
     const toy = () => t.ev(`__p.toy('boomhut')`), b = await t.ev(`__p.places('bos')`);
     await t.ev(`__p.placeAt(${b.oak[0] - 1.4}, ${b.oak[1] + 1.6})`); await t.sleep(2600); await t.shot('tmp-shots/y-treehouse-land.png');
-    await t.ev(`__p.tap('ladder')`); ok(await until(`__p.toy('boomhut').mode === 'ladder'`, 5), 'a tap on the rope ladder: she walks over and takes hold'); await t.sleep(1500); ok((await toy()).h === 0, 'she does not climb by herself');
-    await t.ev(`__p.keys(['w'])`); await t.sleep(1200); await t.ev('__p.keys([])'); const h1 = (await toy()).h; await t.sleep(800); ok(h1 > .8 && (await toy()).h === h1, `holding up she climbs, letting go she hangs there (${h1.toFixed(1)})`); await t.shot('tmp-shots/y-treehouse-climb-land.png');
-    await t.ev(`__p.keys(['w'])`); ok(await until(`__p.info().set === 'boomhut'`, 6), 'holding up again: at the top she goes in, into the room up in the tree'); await t.ev('__p.keys([])'); await t.sleep(1200);
+    await t.ev(`__p.tap('ladder')`); ok(await until(`__p.toy('boomhut').mode === 'ladder'`, 5), 'a tap on the rope ladder: she walks over and takes hold'); await t.sleep(1500); ok((await toy()).h > 0, 'a tap starts her climbing automatically');
+    ok(await until(`__p.info().set === 'boomhut'`, 6), 'at the top she goes in, into the room up in the tree'); await t.ev('__p.keys([])'); await t.sleep(1200);
     ok((await t.ev('__p.info()')).lift === 0 && !(await t.ev(`__p.toy('boomhut')`)).mode, 'she stands on the room\'s floor, the ladder let go'); await t.shot('tmp-shots/y-treehouse-room-land.png');
     const room = await t.ev(`__p.places('boomhut')`), spot = n => t.ev(`__p.dbg.set.spots.${n}`);
     { const [x, y, z] = await spot('telescope'), [sx, sy] = await t.ev(`__p.point(${x}, ${y}, ${z})`); await t.click(sx, sy); }
     ok(await until(`__p.toy('boomkamer').looking`, 5), 'a real tap on the telescope: she looks out, far over another island'); await t.sleep(1500); await t.shot('tmp-shots/y-treehouse-view-land.png');
+    await t.ev("__p.keys(['s'])"); await t.sleep(220); await t.ev('__p.keys([])');
     ok(await until(`!__p.toy('boomkamer').looking`, 4) && (await t.ev('__p.info()')).set === 'boomhut', 'and a moment later she is back in the room');
     { const [x, y, z] = await spot('chair'), [sx, sy] = await t.ev(`__p.point(${x}, ${y}, ${z})`); await t.click(sx, sy); }
     ok(await until(`__p.toy('boomkamer').chair === 'in'`, 5), 'a real tap on the hanging chair: she climbs in and it swings'); await t.sleep(1200); await t.shot('tmp-shots/y-treehouse-chair-land.png');

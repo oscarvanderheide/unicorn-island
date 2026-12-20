@@ -195,7 +195,7 @@ export function duck(S, x, z, name, spots) {
 export function hedgehog(S, x, z) {
   const { girl, sfx } = S,
     f = make(S, 'egel', x, z),
-    g = guest(S, f, 3.4);
+    g = guest(S, f, 5.2);
   let dive = null,
     hidden = false;
   f.relocate = () => {
@@ -427,35 +427,37 @@ export function squirrel(S, x, z, high, name = 'eekhoorn', trunk = [x + 0.8, z -
 function guest(S, f, speed) {
   const home = [f.x, f.z];
   let to = null,
-    stuck = 0;
-  const go = (p, dt) => {
-    const dx = p[0] - f.x,
-      dz = p[1] - f.z,
-      d = Math.hypot(dx, dz);
-    if (d < 0.2) {
+    route = [],
+    retry = 0;
+  function travel(p) {
+    to = p;
+    route = [];
+    retry = 0;
+  }
+  function go(p, dt) {
+    const distance = ([x, z]) => Math.hypot(x - f.x, z - f.z);
+    if (distance(p) < 0.16) {
       f.walking = false;
       return true;
     }
-    const s = Math.min(d, speed * dt),
-      x0 = f.x,
-      z0 = f.z;
-    f.walking = S.move(f, (dx / d) * s, (dz / d) * s) && Math.hypot(f.x - x0, f.z - z0) > s * 0.3;
+    retry -= dt;
+    if (retry <= 0) {
+      route = S.wayFor(f, ...p);
+      retry = 0.75;
+    }
+    while (route.length && distance(route[0]) < 0.08) route.shift();
+    const next = route[0] || p;
+    const dx = next[0] - f.x,
+      dz = next[1] - f.z;
+    const k = Math.min(1, (speed * dt) / distance(next));
+    f.walking = S.move(f, dx * k, dz * k);
+    if (!f.walking) retry = 0;
     if (Math.abs(dx) > 0.1) f.face = Math.sign(dx);
-    stuck = f.walking ? 0 : stuck + dt;
-    if (stuck > 0.6) {
-      f.x += (dx / d) * s;
-      f.z += (dz / d) * s;
-      f.walking = true;
-    } // a tree in the way: it squeezes through
     return false;
-  };
+  }
   return {
-    invite(p) {
-      to = p;
-    },
-    leave() {
-      to = home;
-    },
+    invite: travel,
+    leave: () => travel(home),
     there: () => to && to !== home && Math.hypot(to[0] - f.x, to[1] - f.z) < 0.25,
     mind(dt) {
       if (!to) return false;
@@ -567,6 +569,7 @@ export function butterfly(S, x, z, name, col = '#f4a6c4', col2 = '#f2c65c') {
 export function deer(S, spots) {
   const { girl, sfx } = S,
     f = make(S, 'hert', ...spots[0]),
+    visitor = guest(S, f, 3.8),
     at = spots.map(p => S.at(p));
   let spot = 0,
     mode = 'graze',
@@ -607,9 +610,15 @@ export function deer(S, spots) {
     f.setFrame(f.walking ? 1 + (Math.floor(tick / 2) % 2) : mode === 'graze' ? 3 : mode === 'alert' ? 4 : 0);
   return {
     f,
+    guest: visitor,
     state: () => ({ mode, spot, nuzzles, at: [f.x, f.z] }),
     step({ dt }) {
       const d = Math.hypot(girl.x - f.x, girl.z - f.z);
+      if (visitor.mind(dt)) {
+        mode = 'alert';
+        if (visitor.there()) look(f, girl);
+        return;
+      }
       t += dt;
       calm = !girl.walking && d < 5 ? calm + dt : 0;
       sniff -= dt;

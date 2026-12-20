@@ -162,6 +162,7 @@ const bird = drawing(g => {
       [88, 62]
     ])
   );
+  for (const y of [83, 95]) piece(g, gold, C(75, y, 94, y - 4, 2.4), 0.4);
   ink(g, cream, U(E(45, 76, 6, 3), E(38, 88, 5, 3)));
 });
 const clamp = t => Math.max(0, Math.min(1, t));
@@ -196,7 +197,7 @@ export function woodland(
   trees,
   [rx, rz],
   ground,
-  { hedgehog, nook, heapAt, butterfly, squirrel, orchard, leaves, heap, onSing }
+  { hedgehog, nook, heapAt, butterfly, perchTree, leaves, heap, onSing }
 ) {
   let singHook = onSing || null;
   const { root, sfx, girl } = S,
@@ -316,38 +317,26 @@ export function woodland(
       if (!singHook?.(i)) chorus.tap(i);
     };
     S.tap(m, play, 'zang' + i);
-    let inside = false;
+    S.solid({ x, z, r: 0.25 });
     steps.push(dt => {
-      const near = Math.hypot(girl.x - ox - x, girl.z - oz - z) < 0.42 && Math.abs(girl.y - y) < 0.45;
-      if (near && !inside && girl.walking && !S.playing()) play();
-      inside = near;
       c.age += dt;
       m.position.y = y + 0.29 * jump(c.age / 0.38);
       m.scale.y = 1 + 0.23 * Math.sin(c.age * 20) * clamp(1 - c.age * 2);
     });
   }
   steps.push(dt => chorus.step(dt));
-  // One woodpecker shares the orchard squirrel's tree. When the squirrel
-  // scrambles up, the bird crosses to a pine and waits for the coast to clear.
-  const [sx, sz] = orchard;
-  const refuge = nearest(sx - 1, sz - 2.5);
-  // On the round tree's trunk (set-bos.js: at the orchard's [+0.5, -0.2]), its beak to the bark and just in front of it
-  // (Oscar: "the woodpecker in this tree is just .. floating": it sat 0.3 beside the trunk and 0.24 in front of it)
-  const perch = [sx + 0.29, 1.02, sz - 0.14];
-  const m = add(bird, 0.59, ...perch);
+  // Grip the cabin tree. Pivot around the claws so only the beak rocks into the bark.
+  const m = standCard(bird, 0.59);
+  m.geometry.translate(-0.08, -0.2, 0);
+  m.position.set(-0.09, 0.87, 0.075);
+  perchTree.sway.add(m);
   m.userData.mobileTarget = true;
   let age = 10,
-    flight = 0,
-    rest = 0,
-    nearby = false,
-    knocks = 0,
-    response = 0;
+    knocks = 0;
   const drum = echo(() => {
     age = 0;
     knocks++;
     sfx.knock();
-    if (flight === 1) refuge.wob = 0.45;
-    else if (flight === 0) response = 0.38;
   });
   S.tap(
     m,
@@ -361,27 +350,7 @@ export function woodland(
   steps.push(dt => {
     age += dt;
     drum.step(dt);
-    const d = distance(sx, sz);
-    if (d > 8) nearby = false;
-    if (!nearby && d < 4.6 && !S.playing()) {
-      nearby = true;
-      response = 1.3;
-    }
-    if (response > 0 && (response -= dt) <= 0 && d < 7 && !S.playing()) squirrel.forage();
-    if (squirrel.state().climbing && rest <= 0) {
-      rest = 4.2;
-      if (d < 7) sfx.flutter();
-    }
-    rest -= dt;
-    flight = clamp(flight + (rest > 0 ? dt : -dt) / 0.86);
-    const lift = jump(flight);
-    m.position.set(
-      perch[0] + flight * (refuge.x - 0.12 - perch[0]),
-      perch[1] + flight * (refuge.top * 0.45 - perch[1]) + lift * 1.14 + 0.05 * Math.sin(age * 3),
-      perch[2] + flight * (refuge.z + 0.14 - perch[2])
-    );
-    m.rotation.z = -0.5 * jump(age / 0.17) + lift * 0.32 * Math.sin(flight * 32);
-    m.scale.x = lift > 0.1 && rest > 0 ? -1 : 1;
+    m.rotation.z = 0.24 - 0.49 * jump(age / 0.17);
   });
 
   // The hedgehog dives under its heap of leaves, the same paper leaves as the piles at the forest's entrance (leafpile.js;
@@ -451,9 +420,9 @@ export function woodland(
     capAt: i => (caps[i] ? [caps[i].m.position.x, caps[i].m.position.z] : null),
     state: () => ({
       door: S.at([gx, gz]),
-      bird: S.at([m.position.x, m.position.z]),
+      bird: S.at([perchTree.x - 0.17, perchTree.z + 0.075]),
       knocks,
-      flight,
+      flight: 0,
       visits,
       notes: beat,
       hiding,

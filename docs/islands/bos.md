@@ -55,7 +55,7 @@ somewhere to somewhere:
   wide as the planks (as on the meadow).
 
 **Clearings** (`CLEARINGS`: no tree stands in one; the small ones are laid in a lighter green): the beech's ring and its
-four bushes, the cave's mouth, the cabin, the witch's garden, the hedgehog's nook, the boar piglets, the picnic (off
+two bushes, the cave's mouth, the cabin, the witch's garden, the hedgehog's nook, the boar piglets, the picnic (off
 every trail between the rock and the fawn, in a wide sunny glade with trees round its edge: Oscar wanted it "within the
 forest in some area surrounded by trees not with paths", and then "in some sort of open spot"), the fawn's, the squirrel's round tree, the oak's glade, the harpist's, the bluebells, the fairy ring.
 
@@ -87,13 +87,20 @@ fairy ring and on the picnic's back rim. None stand in front of the witch.
 **What stayed:** every toy, place name, camera, coin and test spot. They moved only with what they belong to: the beech's
 places and camera, the cabin and its squirrel (now in the east wood), the picnic, the boars' place.
 
+## Forest walk, 2026-12-20
+
+The crossing has two hiding bushes. The other berry bushes grow by the bluebells and the oak (rainbow).
+The five coloured toadstools are solid and play by tap. The little bluebells still ring as she passes.
+The fallen log doubles as a seat outside the owl game. The woodpecker drums on the cabin tree.
+The fawn, hedgehog and two squirrels follow the paths to the picnic.
+
 ## What is where (set coordinates)
 
 | What                                       | Where                           | Hangs on it                                                                                 |
 | ------------------------------------------ | ------------------------------- | ------------------------------------------------------------------------------------------- |
 | The village's bridge                       | lands at (8.2, 11.7) in a notch | place `start`; `t-paper-cross`                                                              |
 | Jetty of round logs                        | (-17.7, 10.2) in a notch        | the boat; play `boat`                                                                       |
-| The old beech, ring, signpost, four bushes | (-0.5, 0.8)                     | hide and seek; places `crossing`, `clearing`; camera `kruispunt`; story `crossing`          |
+| The old beech, ring, signpost, two bushes | (-0.5, 0.8)                     | hide and seek; places `crossing`, `clearing`; camera `kruispunt`; story `crossing`          |
 | The cave's rock and its mouth              | (3.1, -7.9)                     | door to the egg's cave; the owl; camera `grot`; place `grot`; play `egg`; `t-paper-owlfind` |
 | The log cabin                              | (18.6, -5.4)                    | the workshop; place `atelier`; play `cabin`                                                 |
 | The witch's house and pot                  | (-15.6, -3.2)                   | potion, wings; place `witch`                                                                |
@@ -119,7 +126,7 @@ places and camera, the cabin and its squirrel (now in the east wood), the picnic
 Oscar, after playing: "with the east view near the cave ... i think the cave should be a bit larger to (what is then the right but actually north because of the east view)"; "changing rooms and walking out of the cave is kinda tricky for my kids on phone"; "the nest design in the cave is kinda shitty. the one on the mountain is better. use the same design there".
 
 - **The rock** reaches about a step further north (`ROCK` in `set-bos.js`; its south face and mouth stay where they were). The wood was laid round the old rock (`ROCK0`), so no pine changed its place or looks; the few that stood where the rock grew are gone, and those between the cave's camera and the rock's north half are kept below the camera's line to it, so the grown part is seen. The cave's shot aims half a step further north.
-- **Inside** (`set-hol.js`): a pool of daylight lies on the moss at the way out and a tap on it walks her out; the way out's door is as big as the pool (it was a strip at the floor's edge that a walk often stopped short of). Each open gate has a pool of light in its gap, and a tap there walks her through into the next room, either way, the camera going with her. Test: `tests/t-paper-holways.mjs`.
+- **Inside** (`set-hol.js`): a pale chevron on the sandy trail points out, and tapping the trail walks her out. The door covers the full trail (it was a strip at the floor's edge that a walk often stopped short of). Each open gate has a pool of light in its gap, and a tap there walks her through into the next room, either way, the camera going with her. Test: `tests/t-paper-holways.mjs`.
 - **The nest** is the mountain's (`nestModel()` in `hatch.js`), a quarter bigger.
 - Not changed: the three puzzles. Another session redesigns them next.
 

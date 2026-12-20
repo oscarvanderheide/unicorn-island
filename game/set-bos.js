@@ -21,7 +21,8 @@ import { ladybug } from './ladybug.js';
 import { jetty } from './jetty.js';
 import { shore, meadow, bouquet, pinwheel, cabin, witchHouse, GROUND } from './props.js';
 import { findSpots, inOval, plantAt, FERNCARD, TOADSTOOL, fallenLeaf } from './flora.js';
-import { cardField } from './cardfield.js';
+import { E, C, piece } from './cut.js';
+import { cardField, standCard } from './cardfield.js';
 import { pineTree } from './flowercards.js';
 import { musician, witch } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
@@ -65,7 +66,7 @@ const H_SAND = -0.32,
 // ways between the rooms simply grow longer. The rooms as laid out: [middle x, z, half width, half depth]
 const ROOM0 = {
   glade: [8.3, 8.8, 6.4, 4.4],
-  beech: [-2.5, -0.8, 3.6, 3.0],
+  beech: [-2.5, -0.8, 4.15, 3.45],
   cave: [5.2, -7.2, 3.4, 2.0],
   picnic: [12.6, -7.6, 2.4, 1.9],
   fawn: [12.4, -0.6, 2.6, 1.9],
@@ -201,7 +202,8 @@ export default {
         w = N.half - 0.03,
         at = (t, sv) => [N.c[0] + u[0] * t + n[0] * sv, N.c[1] + u[1] * t + n[1] * sv];
       [
-        [N.tIn - 0.05, N.tIn + 0.3, H_GRASS],
+        // The upper tread overlaps the bank by 0.05. Its top must clear the grass.
+        [N.tIn - 0.05, N.tIn + 0.3, H_GRASS + 0.018],
         [N.tIn + 0.3, N.tIn + 0.6, H_GRASS - 0.06]
       ].forEach(([t0, t1, h]) => {
         const pts = [at(t0, -w), at(t1, -w), at(t1, w), at(t0, w)];
@@ -307,7 +309,7 @@ export default {
     };
     const CAMS = {
       glade: camOf(12, 0.68),
-      beech: camOf(5.9, 0.37, -0.08, 4),
+      beech: camOf(6.7, 0.37, -0.08, 4),
       cave: camOf(10, 0.35, 1.3),
       picnic: camOf(7.1, 0.36, -0.2, 4),
       fawn: camOf(8.5, 0.5, -0.2),
@@ -595,10 +597,8 @@ export default {
     // the old beech, its signpost and the bushes round the clearing, for hide and seek (crossing.js; they were grey balls)
     const BEECH = [CR[0] - 1.15, CR[1] - 0.75];
     const BUSHES = [
-      [-2.76, -1.64],
-      [2.72, -1.94],
-      [-2.45, 1.94],
-      [3.25, 0.65]
+      [-3.15, -1.95],
+      [3.0, -2.05]
     ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
     // (each board of its signpost points the way its path leaves the beech's room: the cave's, the way west to the witch, the
     // way east to the oak's treehouse, and the way down to the landing glade and the village's bridge)
@@ -606,7 +606,7 @@ export default {
       const l = Math.hypot(L[k][0] - CR[0], L[k][1] - CR[1]);
       return [(L[k][0] - CR[0]) / l, (L[k][1] - CR[1]) / l];
     };
-    const cross = crossing(S, BEECH, BUSHES, {
+    const cross = crossing(S, BEECH, [...BUSHES, [BELLS[0] + 1.6, BELLS[1] - 1], [tx + 3.1, tz + 1.6]], {
       grot: wayOut(WAYS[1][0], 2),
       heks: wayOut(WAYS[3][0], 2),
       hut: wayOut(WAYS[2][0], 2),
@@ -614,12 +614,13 @@ export default {
     });
     const beetles = ['beech', 'oak', 'bluebells', 'fawn', 'glade'].map((name, i) => {
       const r = room(name);
+      if (name === 'glade') return ladybug(S, i, BR[0] - 3.2, BR[1] - 4.4, 0.72);
       return ladybug(S, i, r.x, r.z, Math.min(1.7, r.d * 0.7));
     });
     const theTree = treehouse(S, tx, tz); // the big oak and its treehouse (treehouse.js)
-    // a tree each for the two squirrels that live away from the oak (planted first, so no pine grows into them)
-    S.lollipop(ax + 2.6, az - 0.4, H_GRASS, 0.7, '#7fa676', '#a3c08c', 480, 1.5);
-    S.lollipop(SQ3[0] + 0.5, SQ3[1] - 0.2, H_GRASS, 0.65, '#93b071', '#b3c98d', 481, 1.4);
+    // a tree each for the squirrel and the woodpecker away from the oak (planted first, so no pine grows into them)
+    const cabinTree = S.lollipop(ax + 2.12, az + 1.56, H_GRASS, 0.7, '#7fa676', '#a3c08c', 480, 1.5);
+    const orchardTree = S.lollipop(SQ3[0] + 0.5, SQ3[1] - 0.2, H_GRASS, 0.65, '#93b071', '#b3c98d', 481, 1.4);
 
     /* ---------------- the wood: thick between the rooms, low on each room's camera side ---------------- */
     // where the tests and the toys stand her: kept clear of trunks
@@ -654,7 +655,7 @@ export default {
     };
     const WR = M(ROOM0.witch);
     const OWL_HIDES = [
-      [...along(WAYS[1][0], 0.39, -1.0), 'stone'], // (beside the way down from the cave, near its foot, on the beech's side)
+      [...along(WAYS[1][0], 0.39, 1.65), 'stone'], // (beside the way down from the cave, near its foot, on the beech's side)
       [...along(WAYS[3][0], 0.3, 1.0), 'log'], // (beside the way west, a little way along)
       [WR[0] + 4.4, WR[1] - 1.2, 'pine'], // (up in a pine at the witch's garden's east side: the wood's own pine nearest this spot)
       [...along(WAYS[9][0], 0.75, -1.0), 'fern'] // (beside the way down from her garden to the nook)
@@ -751,6 +752,10 @@ export default {
         // of it is ever seen, every other spot. Nearer, every spot: Oscar, 2026-12-19, on a thin stretch behind the glade
         // where she stopped on open grass: "i dont like invisible walls in my game. just put more trees")
         if (d < 0.55 || (d > 5 && r1 < 0.5)) continue;
+        // The meeting looks back at the cauldron from the south-east (meetToy, yaw 0.34).
+        const ahead = z - (hwz + 1.46);
+        if (ahead > 1.8 && ahead < 5.6 && Math.abs(x - (hwx - 1.55 + Math.tan(0.34) * ahead)) < 0.75) continue;
+        if (z > az + 2.4 && z < az + 5.2 && Math.abs(x - ax + 0.42 * (z - az - 1.6)) < 1.2) continue;
         if (KEEP.some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.0) || owlClear(x, z)) continue;
         if (S.solids.some(s => Math.hypot(s.x - x, s.z - z) < 1.0)) continue;
         // (nor right under a room's camera, where a trunk is only a big blur across the picture; round its foot, kept well
@@ -796,6 +801,36 @@ export default {
         }
       }
     deepWood.build();
+    // Only the tapped trees wear a face. Share the artwork and move it with the swaying card.
+    const smile = standCard(
+      {
+        w: 120,
+        h: 72,
+        draw(g) {
+          for (const x of [30, 90]) {
+            piece(g, '#493528', E(x, 26, 6, 9), 0.2);
+            piece(g, '#efaa92', E(x, 44, 10, 5), 0.2);
+          }
+          for (const k of [-1, 1]) piece(g, '#493528', C(60, 48, 60 + 12 * k, 40, 3), 0.2);
+        }
+      },
+      0.32
+    );
+    const smilingTrees = [...loosePines, cabinTree, orchardTree];
+    function smiles(dt) {
+      for (const t of smilingTrees) {
+        if (t.wob > 0.8) {
+          if (!t.smile) {
+            t.smile = new THREE.Mesh(smile.geometry, smile.material);
+            t.smile.userData.live = true;
+            t.smile.position.set(0, t.card ? t.top * 0.43 : t.top - 0.18, t.card ? 0.025 : 0.13);
+            t.sway.add(t.smile);
+          }
+          t.happy = 1.45;
+        }
+        if (t.smile) t.smile.visible = (t.happy -= dt) > 0;
+      }
+    }
     // (the owl's pine: the wood's own pine nearest the spot, given to her hide and seek)
     for (const q of OWL_HIDES)
       if (q[2] === 'pine') {
@@ -934,17 +969,12 @@ export default {
         [ox - 1.8, oz + 0.6]
       ]),
       zwijn: boars(S, bx, bz),
-      // (the second squirrel runs the way east, from the beech past the fawn to the cabin; a seed she plants grows in a room)
+      // (the second squirrel keeps to the cabin end of the east way; a seed she plants grows in a room)
       eekhoorn2: forestLife(
         S,
         [
           ...[
-            [0.9, -1.2],
-            [4.0, -2.2],
-            [7.2, -1.8],
-            [10.2, -0.9],
-            [12.4, -0.6],
-            [14.7, -1.4],
+            [14.9, -1.6],
             [16.3, -2.6]
           ].map(M),
           [ax, az + 1.75],
@@ -975,7 +1005,7 @@ export default {
       speed: 2.4,
       gap: 1.4
     }); // the forest's companion: the fawn, once it has come to her (she waits quietly), comes along (companion.js)
-    // the picnic in the clearing: she sits down and the hedgehog and the squirrel come and sit with her (picnic.js); butterflies about
+    // the picnic in the clearing: the hedgehog, fawn and two squirrels join her (picnic.js); butterflies about
     // the witch's house in her own corner (laid above, before the trees: Oscar, "she needs her own little house")
     const house = witchHouse(S, hwx, H_GRASS, hwz);
     for (const [cx, cz] of [
@@ -1008,7 +1038,12 @@ export default {
     };
     const harp = musician(S, 'harpist', PEOPLE2.harpist, PROPS2.noot2, HARPIST[0], HARPIST[1], harpO); // she sits and listens, and all the forest's animals come and sit round the harp (not the owl on her ledge)   // (folk.js)
     S.solid({ x: HARPIST[0], z: HARPIST[1], r: 0.5 });
-    const thePicnic = picnic(S, gx - 0.1, H_GRASS + 0.02, gz + 0.1, [live.egel, live.eekhoorn]);
+    const thePicnic = picnic(S, gx - 0.1, H_GRASS + 0.02, gz + 0.1, [
+      live.egel,
+      live.eekhoorn,
+      live.hert,
+      live.eekhoorn3
+    ]);
     const flies = {
       vlinder1: butterfly(S, BELLS[0] + 0.4, BELLS[1] - 0.3, 'v1'),
       vlinder2: butterfly(S, ox, oz + 0.3, 'v2', '#bba6ea', '#f6efe2')
@@ -1045,8 +1080,8 @@ export default {
         nook: [nx, nz],
         heapAt: HEAP,
         butterfly: flies.vlinder1,
-        squirrel: live.eekhoorn3,
-        orchard: SQ3,
+
+        perchTree: cabinTree,
         leaves,
         heap: 2
       }
@@ -1072,6 +1107,14 @@ export default {
           pts.push([a[0] + d[0] * s - d[1] * side, a[1] + d[1] * s + d[0] * side]);
           break;
         }
+      }
+      for (const index of [1, 2, 6, 9]) {
+        for (const [f, side] of [
+          [0.24, 0.56],
+          [0.5, -0.56],
+          [0.76, 0.56]
+        ])
+          pts.push(along(WAYS[index][0], f, side));
       }
       return pts;
     })();
@@ -1151,6 +1194,7 @@ export default {
     return {
       table,
       step: e => {
+        smiles(e.dt);
         wood.step(e);
         leaves.step(e);
         hoots.step(e);
@@ -1236,12 +1280,12 @@ export default {
         // Stay near her shoulder as she picks a way past the sign.
         {
           name: 'kruispunt',
-          zone: [CR[0] - 3.6, CR[1] - 3.0, CR[0] + 3.6, CR[1] + 3.0],
+          zone: [CR[0] - 4.15, CR[1] - 3.45, CR[0] + 4.15, CR[1] + 3.45],
           ax: CR[0] + 0.1,
           az: CR[1] + 0.48,
           fx: 0.58,
           fz: 0.65,
-          span: 5.9,
+          span: 6.7,
           tall: 4.2,
           rise: 0.37,
           riseTall: 0.44,
@@ -1423,7 +1467,7 @@ export default {
         // (on the grass right of the cave, below the owl's ledge: the story book's owl point; at the mouth the pine hides her)
         owl: [rx + 1.9, mouthZ + 1.6],
         atelier: [ax, az + 2.3],
-        fairy: [FAIRY[0], FAIRY[1] + 1.3],
+        fairy: [FAIRY[0], FAIRY[1] + 2.2],
         orchard: [ox, oz],
         nook: [nx, nz],
         oak: [tx, tz + 1.1]

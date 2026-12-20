@@ -137,7 +137,7 @@ export default {
     scope.thing = true;
     [scope.x, scope.z] = S.at([-0.3, -D / 2 + 0.45]);
     scope.face = 1; // (a paper card, as everything is)
-    S.solid({ x: -0.3, z: -D / 2 + 0.45, r: 0.25 });
+    S.wall(-0.3, -D / 2 + 0.32, 0.25, 0.38);
     const views = () =>
       ['dorp', 'wei', 'strand', 'kasteel', ...(S.shared.island && S.shared.island.risen() ? ['regenboog'] : [])]
         .map(n => S.middle(n))
@@ -474,8 +474,8 @@ export default {
         slab(blob(RUG[0], RUG[1], 0.85 * k, 0.62 * k, 951 + i, 40, 0.015), 0.012 + i * 0.003, 0.012, P(c), P(c))
       );
     });
-    // the grey squirrel up on the lookout's rail, at its right end: the witch's potion wants its tiniest acorn (potion.js)
-    const store = acornStore(S, LX + LW / 2 - 0.38, -D / 2 + 0.1, ANIMALS.grijzeEekhoorn, 0.9);
+    // the grey squirrel in the near right corner: the witch's potion wants its tiniest acorn (potion.js)
+    const store = acornStore(S, W / 2 - 0.63, D / 2 - 0.67, ANIMALS.grijzeEekhoorn);
 
     return {
       start: [0, D / 2 - 0.95],

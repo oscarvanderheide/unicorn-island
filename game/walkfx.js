@@ -758,7 +758,7 @@ export function prints(S, o) {
   let made = 0;
   const put = (list, x, y, z, a, side) => {
     if (list.length >= MAX) list.shift();
-    list.push({ x, y, z, a, side, age: 0 });
+    list.push({ x, y, z, a, side, age: 0, color: o.tint?.() ?? col });
     made++;
   };
   let dirty = false;
@@ -823,7 +823,7 @@ export function prints(S, o) {
           o3.scale.setScalar(deep ? 1.7 : 1.35);
           o3.updateMatrix();
           im.setMatrixAt(i, o3.matrix);
-          c.copy(col).lerp(ground, fade);
+          c.copy(p.color).lerp(ground, fade);
           im.setColorAt(i, c);
         });
         im.instanceMatrix.needsUpdate = true;
