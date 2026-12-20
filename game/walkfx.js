@@ -708,7 +708,7 @@ export function fireflies(S, homes, n = 5) {
 }
 
 /** footprints. o: { on(x, z): may a print lie here (the set's measure), col: the print's colour, ground: the colour it
- *  fades to, life: seconds before it is gone, deep: bigger, sunk prints (snow), max } */
+ *  fades to, life: seconds before it is gone, deep: bigger, sunk prints (snow), max, walker: only this figure, lift: above grass } */
 export function prints(S, o) {
   const MAX = o.max || 220,
     life = o.life || 30,
@@ -767,7 +767,7 @@ export function prints(S, o) {
     step({ dt }) {
       dt = Math.min(dt, 0.05);
       const zus = S.zus?.();
-      for (const f of [S.girl, S.riding?.() ? null : S.uni, zus && zus.out ? zus : null]) {
+      for (const f of o.walker ? [o.walker] : [S.girl, S.riding?.() ? null : S.uni, zus && zus.out ? zus : null]) {
         if (!f) continue;
         const was = last.get(f);
         if (!f.walking || (f.lift || 0) > 0.05 || f.hop > 0.05) {
@@ -798,7 +798,7 @@ export function prints(S, o) {
           pz = z - Math.sin(a) * side * w,
           h = S.heightAt(px, pz);
         if (h === null || !o.on(px - ox, pz - oz)) continue;
-        put(lists[uni ? 1 : 0], px, h + 0.004, pz, a, side);
+        put(lists[uni ? 1 : 0], px, h + (o.lift ?? 0.004), pz, a, side);
         dirty = true;
       }
       // they fade, slowly, into the ground's own colour

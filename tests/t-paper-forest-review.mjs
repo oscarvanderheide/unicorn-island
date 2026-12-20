@@ -20,7 +20,7 @@ export default async function (t) {
   await t.sleep(2500);
   await t.shot('tmp-shots/cross.png');
   await t.ev("__p.tap('struik701')");
-  const berry = "__p.toy('verstoppertje').berries[1]";
+  const berry = "__p.toy('verstoppertje').berries[1][0]";
   await t.sleep(370);
   const falling = await t.ev(berry);
   await t.sleep(1100);
@@ -29,6 +29,22 @@ export default async function (t) {
   await t.shot('tmp-shots/berry.png');
   await t.ev(`__p.walkTo(...${JSON.stringify(rolled.at)})`);
   assert(await until(berry + '?.squash', 6), 'stepping on the berry squashes it');
+  await t.ev("__p.walkTo(...__p.places('bos').crossing)");
+  assert(await until("__p.toy('verstoppertje').prints.made===6", 5), 'six berry steps');
+  await t.shot('tmp-shots/berry-prints.png');
+  await t.sleep(4300);
+  assert.equal(await t.ev("__p.toy('verstoppertje').prints.feet"), 0);
+  const [bx, bz] = await t.ev("__p.toy('verstoppertje').bushes[1]");
+  for (let i = 0; i < 7; i++) {
+    await t.click(...(await t.ev(`__p.point(${bx},0.38,${bz})`)));
+    await t.sleep(270);
+    assert.equal(await t.ev("__p.toy('verstoppertje').berries[1].filter(Boolean).length"), i + 1);
+  }
+  await t.sleep(1400);
+  const batch = await t.ev("__p.toy('verstoppertje').berries[1]");
+  assert.equal(batch.filter(Boolean).length, 7);
+  assert.equal(new Set(batch.map(b => b.at.join(','))).size, 7);
+  await t.shot('tmp-shots/berries.png');
   await t.ev("__p.tap('lieveheersbeestje0')");
   await t.sleep(500);
   await t.shot('tmp-shots/bug.png');
