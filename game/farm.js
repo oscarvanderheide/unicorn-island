@@ -753,6 +753,8 @@ export function scarecrow(S, x, y, z) {
     birds = [-0.55, 0.2, 0.6].map((bx, i) => {
       const b = S.figure('vogel' + (i + 1), THINGS.vogel);
       b.act = tick => b.setFrame(up > 0.15 ? 1 + (tick % 2) : 0);
+      // (they perch on its arms: meant to sit against it, the watchdog's `with`)
+      b.with = f;
       return { b, bx, a: i * 2.1, r: 1.3 + i * 0.35, h: 2.4 + i * 0.25 };
     });
   return {

@@ -38,3 +38,33 @@ Oscar said yes to all five questions (2026-12-20 19:00 UTC) and asked for a post
   neighbours' beds. Hen, chicks and the pig left the village; the pig and its mud are on the meadow's farm.
 - New places: `square`, `brook`, `hedgearch`, `hut`, `houses`; new shot `plein`. Hide spots and the birdwatcher moved
   (paper.js `HIDES`, `WATCH`).
+
+## Built, steps 2 and 3 (2026-12-20): the houses answer, the villagers, the letters
+
+- `village.js townhouse`: hinged doors (a tap on a house opens its door a moment), shutters that swing on a tap and
+  shut one by one in the evening, open in the morning. `villagers.js windows`: a tap on a pane; the accordion man's
+  window gives a few notes.
+- The window lady (`raamvrouw`, `PEOPLE3`) leans out of her upper window: waves when she is near, shakes out a rug or
+  waters her flowers now and then. A ginger cat (`dorpskat`) on grandma's sill purrs at a tap.
+- The postman (`postbode`) walks his round along the doors (z -3.0), opening each, and rests by the post office. The
+  accordion man moved into the gap between the clothes shop and the window lady's house: in front of her door he hid her.
+- Letters (optional, nothing waits on them): the first tap on the postman blows his five letters all over: in the
+  park's hedge by the arch, on the fruit stall's awning, in the brook against the west footbridge, on the scarecrow's
+  hat, by the old babies' pen. Up-high ones flutter down at a tap. Each has a stamp the colour of its door (muzikant,
+  raam, oma, the gardens' shed, her own house). She carries one at a time; a wrong door knocks and keeps it; the right
+  one opens, hearts and a coin. All five: he walks over and his cap is hers (`pet`, kids.js; in the wardrobe after).
+  Letters flutter every few seconds, more after 50 s without a find. `S.gear.post = { drop, got, cap }`.
+- Tests: `tests/t-dorp-post.mjs` (the whole thread), `t-dorp-letters.mjs` (each letter from where she looks),
+  `t-dorp-houses.mjs` (day and evening).
+
+## Built, step 4 (2026-12-20): the brook's toys and hidden bits (`brook.js`)
+
+- A paper boat folded on the bank where the brook leaves the pond. A tap: she puts it on the water; it sails the whole
+  brook, squashes under both footbridges, splashes down the little fall, out to sea, soaks and sinks. A new one lies
+  on the bank once she is 7 away from it.
+- A water wheel in the brook below the square (post on the gardens' bank), turning; a tap spins it fast, splashing.
+- Reeds at the pond's north edge rustle and peep now and then; a tap and four ducklings paddle a lap of the pond.
+- A nest on the window lady's gutter by the stairs: cheeps when she is near; a tap and three beaks open.
+- Not built from the proposal: the cat on the hut's roof, a crab under the jetty, a giant pumpkin under leaves (the
+  waterfront already has its pumpkin: one of each kind per island).
+- Test: `tests/t-dorp-brook.mjs`.

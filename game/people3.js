@@ -192,6 +192,43 @@ function drawBrief(g, f) {
   line(g, '#B8AC98', 2, [[18, 52], [36, 52]]);
 }
 
+/* ---------- the duck's little ones ---------- */
+// a round yellow duckling on the water, a little orange beak, a stub of a wing; 0 paddles, 1 peeps (beak open, head up)
+function drawEendje(g, f) {
+  const Y = '#F6D65A',
+    Y2 = '#E2B93C',
+    cx = 60,
+    B = 88;
+  piece(g, Y, S([[cx - 40, B - 6], [cx - 44, B - 24], [cx - 30, B - 40], [cx + 4, B - 40], [cx + 26, B - 28], [cx + 24, B - 6]]));
+  piece(g, Y2, S([[cx - 22, B - 26], [cx - 4, B - 30], [cx + 6, B - 18], [cx - 14, B - 14]]), 0.5);
+  const hx = cx + 14,
+    hy = B - 52 - (f ? 4 : 0);
+  piece(g, Y, E(hx, hy, 19, 17));
+  ink(g, Y2, U(C(hx - 6, hy - 18, hx - 2, hy - 12, 2.4), C(hx + 1, hy - 19, hx + 2, hy - 12, 2.4)));
+  if (f)
+    piece(g, '#EE8A3C', U(P([[hx + 14, hy - 2], [hx + 32, hy - 9], [hx + 30, hy - 2]]), P([[hx + 14, hy + 2], [hx + 30, hy + 4], [hx + 26, hy + 9]])), 0.5);
+  else piece(g, '#EE8A3C', S([[hx + 14, hy - 1], [hx + 30, hy + 1], [hx + 30, hy + 5], [hx + 14, hy + 6]]), 0.5);
+  ink(g, DARK, E(hx + 6, hy - 3, 3.4, 4));
+  ink(g, '#fff', E(hx + 7, hy - 4.5, 1.1, 1.1));
+  ink(g, 'rgba(240,120,140,.35)', E(hx + 2, hy + 7, 4, 2.6));
+}
+/* ---------- a nestling ---------- */
+// a grey-brown ball of fluff with a tuft on top and a big yellow beak; 0 sits low with its beak shut, 1 cheeps it wide open
+function drawNestje(g, f) {
+  const B = '#9C8A78',
+    B2 = '#7E6C5C',
+    cx = 46,
+    y = f ? 42 : 52;
+  piece(g, B, E(cx, y + 10, 26, 22));
+  ink(g, B2, U(C(cx - 4, y - 12, cx - 8, y - 22, 2.4), C(cx + 2, y - 12, cx + 4, y - 24, 2.4), C(cx + 7, y - 11, cx + 13, y - 19, 2.4)));
+  piece(g, '#CDBBA4', E(cx - 2, y + 20, 14, 10), 0.4);
+  if (f) {
+    piece(g, '#F2C14A', U(P([[cx + 8, y - 2], [cx + 38, y - 16], [cx + 30, y + 2]]), P([[cx + 8, y + 4], [cx + 32, y + 6], [cx + 24, y + 16]])), 0.6);
+    ink(g, '#E37D5A', P([[cx + 12, y + 1], [cx + 28, y - 4], [cx + 26, y + 6]]));
+  } else piece(g, '#F2C14A', P([[cx + 10, y - 2], [cx + 30, y + 3], [cx + 10, y + 8]]), 0.6);
+  ink(g, DARK, E(cx + 4, y - 4, 3, 3.6));
+}
+
 export const PEOPLE3 = {
   postbode: {
     w: 224,
@@ -214,5 +251,7 @@ export const PEOPLE3 = {
   dorpskat: { w: 150, h: 150, draw: drawDorpskat, frames: 2, size: 0.5, does: ['sits', 'purrs'] }
 };
 export const PROPS3 = {
-  brief: { w: 90, h: 72, draw: drawBrief, frames: 5, size: 0.36, thing: true, does: ['red', 'lilac', 'yellow', 'green', 'blue'] }
+  brief: { w: 90, h: 72, draw: drawBrief, frames: 5, size: 0.36, thing: true, does: ['red', 'lilac', 'yellow', 'green', 'blue'] },
+  eendje: { w: 126, h: 100, draw: drawEendje, frames: 2, size: 0.3, does: ['paddles', 'peeps'] },
+  nestje: { w: 102, h: 92, draw: drawNestje, frames: 2, size: 0.22, does: ['sits low', 'cheeps'] }
 };

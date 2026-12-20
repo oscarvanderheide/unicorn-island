@@ -40,6 +40,7 @@ import { hut } from './fortune.js';
 import { cardField } from './cardfield.js';
 import { townhouse, hedge, arch, footbridge, wade, shed } from './village.js';
 import { windows, windowLady, sillCat, postman } from './villagers.js';
+import { paperBoat, waterWheel, reeds, nest } from './brook.js';
 import { PEOPLE3 } from './people3.js';
 import { pen } from './pen.js';
 import { flock, bubbles } from './walkfx.js';
@@ -316,7 +317,7 @@ export default {
     S.water(H_GRASS, POND); // light water: she swims among the ducks, snorkel or not
     S.floor(H_HIGH, HIGH);
     for (const r of RISES) S.floor(r.h, r.pts);
-    for (const fb of FOOTBRIDGES) footbridge(S, fb[0], fb[1], H_GRASS, 1.1); // (planks over the brook: before the grass under them)
+    const decks = FOOTBRIDGES.map(fb => footbridge(S, fb[0], fb[1], H_GRASS, 1.1)); // (planks over the brook: before the grass under them)
     S.floor(H_GRASS, GRASS);
     S.floor(H_GRASS, GRASS_N);
     S.floor(H_GRASS, GRASS_W);
@@ -942,7 +943,37 @@ export default {
           if (k === 'raam') win.lookOut('raam', 1, 3);
         }
       });
-    } // grandma gives her smallest button for the witch's potion (potion.js)
+    }
+    /* ---------------- the brook's toys and the hidden little lives (brook.js, Claude's ideas) ---------------- */
+    // a paper boat folded on the bank where the brook leaves the pond: it sails the brook under both footbridges, down
+    // the little fall and out to sea
+    const BOAT_OUT = [BROOK_SAND[3][0] + 0.45, BROOK_SAND[3][1] + 1.4];
+    const theBoat = paperBoat(S, {
+      bank: [-18.4, H_GRASS + 0.01, 2.9],
+      path: [
+        ...BROOK.map(([x, z]) => [x, H_GRASS + 0.02, z]),
+        ...BROOK_SAND.map(([x, z]) => [x, H_SAND + 0.02, z]),
+        [BOAT_OUT[0], H_SAND + 0.02, BOAT_OUT[1]],
+        [BOAT_OUT[0] + 0.3, -0.56, BOAT_OUT[1] + 1.0],
+        [BOAT_OUT[0] + 1.0, -0.56, BOAT_OUT[1] + 3.5]
+      ],
+      under: decks
+    });
+    // a water wheel in the brook below the square, turning by itself (its post on the gardens' bank)
+    const theWheel = waterWheel(S, -6.8, H_GRASS, 7.71, -0.219, 1);
+    // reeds at the duck pond's far edge, and the ducklings behind them
+    const theReeds = reeds(S, pcx - 1.0, H_GRASS, pcz - 1.35, [
+      [pcx - 1.0, pcz - 0.9],
+      [pcx - 1.6, pcz],
+      [pcx - 0.8, pcz + 0.9],
+      [pcx + 0.4, pcz + 1.0],
+      [pcx + 1.4, pcz + 0.2],
+      [pcx + 0.9, pcz - 0.8],
+      [pcx - 0.4, pcz - 1.0]
+    ]);
+    // a nest on the window lady's gutter, at the front corner by the stairs: seen from her own front garden on the
+    // hill, heard from the square (the house is 2.3 to its eaves)
+    const theNest = nest(S, HOUSES.raam.x + HOUSES.raam.w / 2 + 0.06, H_GRASS + 2.3, HOUSES.raam.z + HOUSES.raam.d / 2 - 0.3); // grandma gives her smallest button for the witch's potion (potion.js)
     const thePlane = plane(S, 0.3 * K + 4.6, H_HIGH, -5.5 * K + 2.5); // a paper aeroplane on the terrace: thrown from up here it sails out over the village (toys.js)
     const flipper = dolphin(S, EAST); // leaps over her once on every crossing of the long bridge (critters2.js)
     theFountain.tapped = () => {
@@ -1109,6 +1140,10 @@ export default {
         cat.step(e);
         post.step(e);
         brookWade.step(e);
+        theBoat.step(e);
+        theWheel.step(e);
+        theReeds.step(e);
+        theNest.step(e);
       },
       toys: {
         duiven: pigeons,
@@ -1136,6 +1171,10 @@ export default {
         ramen: win,
         postbode: post,
         dorpskat: cat,
+        bootje: theBoat,
+        waterrad: theWheel,
+        riet: theReeds,
+        nestje: theNest,
         vogelverschrikker: crow,
         wip: theSeesaw,
         swing: theSwing,
