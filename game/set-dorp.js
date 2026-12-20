@@ -29,6 +29,7 @@ import { pumpkin } from './pumpkin.js';
 import { buttonFrom } from './potion.js';
 import { swing, slide, seesaw, plane } from './toys.js';
 import { dog, ball } from './dog.js';
+import { sandKids } from './sandkids.js';
 import { duck, butterfly } from './critters.js';
 import { pondSecret } from './pondsecret.js';
 import { farm, well, scarecrow } from './farm.js';
@@ -903,6 +904,15 @@ export default {
     // between the swing and the slide's ladder, in the open (Oscar, 2026-12-07: behind the slide it was too hard to see)
     const theBall = ball(S, PLAY[0] + 0.6, H_GRASS + 0.015, PLAY[1] + 1.6),
       theDog = dog(S, SQ[0] - 1.5, SQ[1] + 1.2, theBall); // on the square, in the open
+    // two village children in the open front of the sand: one pats a mound, the other rolls the ball back (sandkids.js)
+    const theKids = sandKids(S, {
+      mound: [PLAY[0] - 0.9, PLAY[1] + 1.9],
+      stand: [PLAY[0] + 2.1, PLAY[1] + 0.0],
+      y: H_GRASS + 0.02,
+      ball: theBall,
+      dog: theDog,
+      sand: sandP
+    });
     // who else lives here (critters.js): the hen and her chicks by the carrot patch, the pig in its mud, two ducks on the pond
     const pondSpots = [
       [pcx - 0.8, pcz - 0.35],
@@ -1485,6 +1495,7 @@ export default {
         theSeesaw.step(e);
         theBall.step(e.dt);
         theDog.step(e);
+        theKids.step(e);
         thePen.step(e);
         for (const c of Object.values(live)) if (!c.f.perched) c.step(e);
         for (const m of mills) m.step(e);
@@ -1554,6 +1565,7 @@ export default {
         swing: theSwing,
         slide: theSlide,
         dog: theDog,
+        zandkinderen: theKids,
         ball: {
           state: () => ({
             at: [theBall.x, theBall.z],
