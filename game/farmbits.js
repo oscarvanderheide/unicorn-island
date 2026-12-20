@@ -1,0 +1,625 @@
+// The meadow farm's small things to do (docs/islands/wei-v2-plan.md, step 4). Oscar, 2026-12-20: "in the corn field there
+// could be some hidden animals / characters that we discover by walking close to them. there could be some nice farming
+// activities". What they are is Claude's (he left the pick to us: cobs to feed the animals, the calf's bottle and a bale
+// rolling downhill, no tractor). Every maker takes the set's toolbox and places in the set's own measure, and gives back
+// { step, state } for the set to step and the tests to ask.
+//   cobs      ripe cobs on stalks at the corn's edges: a tap and she picks one, and whoever she taps next gets it (the
+//             hens, the cow and her calf, the sheep and the rabbits love them: likes.js). On its stalk a cob grows again
+//   bottle    the calf's milk bottle hangs on the paddock's gate post: she takes it, taps the calf, and it drinks it empty,
+//             then gives a jump. A tap on her puts the bottle back on its post
+//   bale      a round bale on the windy knoll: a push and it rolls down the slope, faster and faster, and stops where the
+//             farm levels out (through the hay heap: a puff of hay). Pushed again on the level it rolls on a little; next
+//             time she comes to the meadow it is back up on the knoll
+//   hens      a hen on her nest in a hollow in the corn, her chicks about her. Walk close and the chicks scatter peeping and
+//             the hen stands up clucking; then they gather back. Before she is close, a cluck and a shiver of the stalks
+//   bunny     a rabbit hides in the corn with only its ears up. Walk close and it hops off to its next hiding place, and
+//             the next; the third time it stays, and lets her pat it
+import { ANIMALS } from './animals.js';
+import { ANIMALS2 } from './animals2.js';
+import { THINGS } from './things.js';
+import { E, C, piece, ink, line } from './cut.js';
+
+const near = (f, girl, r) => Math.hypot(f.x - girl.x, f.z - girl.z) < r;
+
+/* ---------------- the cobs ---------------- */
+/** spots: [x, z, y] where a cob hangs on its stalk (y: how high) */
+export function cobs(S, spots) {
+  const { girl, sfx } = S,
+    me = {};
+  let held = false,
+    lying = false,
+    flying = null,
+    picked = 0,
+    fed = 0;
+  const hold = S.figure('kolf-hand', THINGS.mais);
+  hold.thing = true;
+  hold.g.visible = false;
+  const on = spots.map(([x, z, y], i) => {
+    const f = S.figure('kolf' + i, THINGS.mais);
+    f.thing = true;
+    [f.x, f.z] = S.at([x, z]);
+    f.floatY = f.y = y;
+    f.face = i % 2 ? -1 : 1;
+    const c = { f, back: 0, nudge: 0 };
+    f.onTap = () => pick(c);
+    f.act = () => {
+      f.lean = 0.35 * f.face + Math.sin(c.nudge * 14) * c.nudge * 0.5;
+    };
+    return c;
+  });
+  const putDown = () => {
+    held = false;
+    girl.poseName = null;
+    const x = girl.x + girl.face * 0.45,
+      z = girl.z + 0.2;
+    hold.x = x;
+    hold.z = z;
+    hold.floatY = hold.y = (S.heightAt(x, z) ?? girl.y) + 0.02;
+    hold.lean = girl.face * 1.3;
+    hold.with = null;
+    lying = true;
+    sfx.thud();
+  };
+  const take = () => {
+    S.hands.take(me, putDown);
+    held = true;
+    lying = false;
+    hold.lean = 0;
+    hold.with = girl;
+    hold.g.visible = true;
+  };
+  hold.onTap = () => {
+    if (!lying || held || S.playing()) return;
+    S.walkThen(
+      hold.x - girl.face * 0.3,
+      hold.z + 0.05,
+      () => {
+        if (!lying) return;
+        take();
+        sfx.hop();
+      },
+      0.9
+    );
+  };
+  function pick(c) {
+    if (c.back > 0 || S.playing() || flying) return;
+    // (her hands full of a cob already: this one only nods on its stalk)
+    if (held) {
+      c.nudge = 0.5;
+      sfx.rustle();
+      return;
+    }
+    S.walkBeside(
+      c.f.x,
+      c.f.z,
+      () => {
+        if (c.back > 0 || held || flying) return;
+        c.back = 25;
+        c.f.g.visible = false;
+        picked++;
+        sfx.pop();
+        S.hands.take(me, putDown);
+        flying = { x: c.f.x, y: c.f.y, z: c.f.z, t: 0 };
+        hold.g.visible = true;
+        hold.lean = 0;
+        // (in her hands it belongs on her card: watch.js)
+        hold.with = girl;
+        lying = false;
+      },
+      0.55,
+      0.3
+    );
+  }
+  S.offer(
+    () => {
+      if (!held && !flying) return false;
+      held = false;
+      flying = null;
+      hold.g.visible = false;
+      girl.poseName = null;
+      S.hands.free(me);
+      fed++;
+      return 'mais';
+    },
+    () => (held || flying ? 'mais' : null)
+  );
+  return {
+    state: () => ({ held, lying, picked, fed, on: on.map(c => c.back <= 0) }),
+    step({ dt }) {
+      for (const c of on) {
+        c.nudge = Math.max(0, c.nudge - dt);
+        if (c.back > 0) {
+          c.back -= dt;
+          if (c.back <= 0) {
+            c.f.g.visible = true;
+            c.nudge = 0.4;
+          }
+        }
+      }
+      if (flying) {
+        // off its stalk in a little arc, into her hands
+        flying.t += dt;
+        const k = Math.min(1, flying.t / 0.45),
+          h = S.hand();
+        girl.poseName = 'hold';
+        hold.x = flying.x + (h.x - flying.x) * k;
+        hold.z = flying.z + (h.z + 0.05 - flying.z) * k;
+        hold.floatY = hold.y = flying.y + (h.y - 0.12 - flying.y) * k + Math.sin(k * Math.PI) * 0.5;
+        hold.lean = (1 - k) * 5;
+        if (k >= 1) {
+          flying = null;
+          held = true;
+          hold.lean = 0;
+        }
+      } else if (held) {
+        hold.g.visible = !S.playing();
+        if (hold.g.visible) {
+          girl.poseName = 'hold';
+          const h = S.hand();
+          hold.x = h.x + girl.face * 0.06;
+          hold.z = h.z + 0.05;
+          hold.floatY = hold.y = h.y - 0.12;
+          hold.face = girl.face;
+        }
+      }
+    }
+  };
+}
+
+/* ---------------- the calf's bottle ---------------- */
+/** post: [x, z, y] where it hangs; calf: the calf's wanderer (candy.js); gate: [x, z] in the pen's gap, where the calf
+ *  comes to drink once she has the bottle (so she stays outside the pen, clear of the cow) */
+export function bottle(S, [px, pz, py], calf, gate) {
+  const { girl, sfx } = S,
+    me = {},
+    f = S.figure('melkfles', THINGS.melkfles),
+    [hx, hz] = S.at([px, pz]);
+  f.thing = true;
+  const [gx, gz] = S.at(gate);
+  let held = false,
+    drink = null,
+    back = null,
+    drunk = 0;
+  const hang = () => {
+    f.x = hx;
+    f.z = hz;
+    f.floatY = f.y = py;
+    f.lean = 0;
+    f.face = 1;
+    f.with = null;
+  };
+  hang();
+  // put down (a tap on her, or something else taken up): it goes back on its post
+  const putBack = () => {
+    held = false;
+    f.with = null;
+    girl.poseName = null;
+    back = { x: f.x, y: f.y, z: f.z, t: 0 };
+  };
+  f.onTap = () => {
+    if (held || drink || back || S.playing()) return;
+    S.walkBeside(
+      hx,
+      hz,
+      () => {
+        if (held || drink) return;
+        S.hands.take(me, putBack);
+        held = true;
+        f.with = girl;
+        sfx.hop();
+        // it has seen the milk: a moo, and it trots to the gate
+        c.hopV = 2.2;
+        sfx.moo();
+      },
+      0.6,
+      0.3
+    );
+  };
+  const c = calf.f,
+    had = c.onGift;
+  c.onGift = kind => kind === 'melkfles' || (had ? had(kind) : false);
+  S.offer(
+    who => {
+      if (!held || who !== c) return false;
+      held = false;
+      S.hands.free(me);
+      drink = { t: 0, gulps: 0, from: [f.x, f.y, f.z] };
+      c.walking = false;
+      c.face = girl.x < c.x ? -1 : 1;
+      return 'melkfles';
+    },
+    who => (held && (!who || who === c) ? 'melkfles' : null)
+  );
+  const mouth = () => [
+    c.x + c.face * 0.42 * c.W,
+    (c.y || 0) + 0.58 * c.H,
+    c.z + 0.04
+  ];
+  return {
+    busy: () => !!drink || held,
+    state: () => ({ held, drinking: !!drink, drunk, home: !held && !drink && !back }),
+    step({ dt }) {
+      if (held) {
+        // the calf waits in the gate, looking out at her
+        const dx = gx - c.x,
+          dz = gz - c.z,
+          l = Math.hypot(dx, dz);
+        if (l > 0.06) {
+          const v = Math.min(l, 1.6 * dt);
+          c.walking = S.move(c, (dx / l) * v, (dz / l) * v);
+          c.face = dx < 0 ? -1 : 1;
+        } else {
+          c.walking = false;
+          c.face = girl.x < c.x ? -1 : 1;
+        }
+        f.g.visible = !S.playing();
+        girl.poseName = 'hold';
+        const h = S.hand();
+        f.x = h.x + girl.face * 0.06;
+        f.z = h.z + 0.05;
+        f.floatY = f.y = h.y - 0.2;
+        f.lean = 0;
+        f.face = girl.face;
+      } else if (drink) {
+        // at the calf's mouth, tipped up: three big gulps, and it is empty
+        drink.t += dt;
+        const [mx, my, mz] = mouth(),
+          k = Math.min(1, drink.t / 0.4),
+          [fx, fy, fz] = drink.from;
+        f.x = fx + (mx + c.face * 0.12 - fx) * k;
+        f.z = fz + (mz - fz) * k;
+        f.floatY = f.y = fy + (my - 0.2 - fy) * k;
+        f.face = -c.face;
+        f.lean = -c.face * (1.0 + 0.12 * Math.sin(drink.t * 7));
+        f.with = c;
+        c.walking = false;
+        girl.poseName = 'hold';
+        if (drink.t > 0.6 + drink.gulps * 0.8 && drink.gulps < 3) {
+          drink.gulps++;
+          sfx.gulp();
+        }
+        if (drink.t > 3.2) {
+          drink = null;
+          drunk++;
+          girl.poseName = null;
+          c.hopV = 3.2;
+          sfx.moo();
+          S.confetti(c.x, (c.y || 0) + c.H, c.z, ['#f4a6c4', '#f8dde4', '#fcf8f1'], 10, S.heartGeo, 2);
+          back = { x: f.x, y: f.y, z: f.z, t: 0 };
+          f.with = null;
+        }
+      } else if (back) {
+        // back onto its post in a little arc
+        back.t += dt;
+        const k = Math.min(1, back.t / 0.7);
+        f.x = back.x + (hx - back.x) * k;
+        f.z = back.z + (hz - back.z) * k;
+        f.floatY = f.y = back.y + (py - back.y) * k + Math.sin(k * Math.PI) * 0.6;
+        f.lean *= 1 - k;
+        if (k >= 1) {
+          back = null;
+          hang();
+          sfx.click();
+        }
+      }
+    }
+  };
+}
+
+/* ---------------- the bale that rolls ---------------- */
+// its round end, seen face on, so that it can turn as it rolls (the bales by the farmhouse are drawn from the side)
+const BALE_END = {
+  w: 150,
+  h: 150,
+  frames: 1,
+  size: 0.78,
+  thing: true,
+  draw(g) {
+    piece(g, '#E3C461', E(75, 75, 64, 64));
+    piece(g, '#D6B24F', E(75, 75, 54, 54), 0.6);
+    piece(g, '#E8CC6E', E(75, 75, 44, 44), 0.3);
+    const sp = [];
+    for (let i = 0; i <= 48; i++) {
+      const a = (i / 48) * Math.PI * 2 * 3,
+        r = 4 + (i / 48) * 46;
+      sp.push([75 + Math.cos(a) * r, 75 + Math.sin(a) * r]);
+    }
+    line(g, '#B8923E', 2.6, sp);
+    for (const [x, y, a] of [
+      [75, 14, 0],
+      [134, 70, 1.6],
+      [80, 136, 3.1],
+      [16, 80, 4.7]
+    ])
+      line(g, '#C9A94A', 2, [
+        [x, y],
+        [x + Math.cos(a) * 9, y + Math.sin(a) * 9]
+      ]);
+    piece(g, '#B9675A', C(75, 13, 75, 22, 4), 0.2);
+    piece(g, '#B9675A', C(75, 128, 75, 137, 4), 0.2);
+  }
+};
+/** home: [x, z] on the knoll; ground(x, z): the farm's height there (set measure); hay: [x, z, r] the heap it may roll
+ *  through, onHay() when it does; set: this set's name */
+export function bale(S, home, ground, { hay = null, onHay = null, set = 'wei' } = {}) {
+  const { girl, sfx } = S,
+    f = S.figure('rolbaal', BALE_END),
+    R = 0.38,
+    [ox, oz] = S.at([0, 0]),
+    solid = { x: home[0], z: home[1], r: R };
+  S.solid(solid);
+  let x = home[0],
+    z = home[1],
+    vx = 0,
+    vz = 0,
+    turn = 0,
+    rolls = 0,
+    puffed = 0,
+    away = false,
+    inHay = false,
+    why = '',
+    rumble = 0;
+  f.act = () => {
+    // it turns about its middle, not about its foot
+    const oy = 0.5 * f.H;
+    f.mesh.position.set(0, -oy, 0);
+    f.sink = -oy;
+    f.tilt = turn;
+  };
+  const put = () => {
+    [f.x, f.z] = [x + ox, z + oz];
+    f.floatY = f.y = ground(x, z);
+    solid.move(x, z, R);
+  };
+  put();
+  const slope = (px, pz) => {
+    const e = 0.15;
+    return [
+      (ground(px + e, pz) - ground(px - e, pz)) / (2 * e),
+      (ground(px, pz + e) - ground(px, pz - e)) / (2 * e)
+    ];
+  };
+  const fits = (nx, nz) => {
+    const h = ground(nx, nz);
+    if (!Number.isFinite(h)) return false;
+    // (its own solid out of the way while it looks: free() keeps a hand's width round every solid, even one of no size)
+    solid.move(x + 1e4, z, 0);
+    const ok = S.free(nx + ox, nz + oz, h) && Math.hypot(nx + ox - girl.x, nz + oz - girl.z) > R + 0.2;
+    why = ok ? '' : `${nx.toFixed(2)},${nz.toFixed(2)} h ${h.toFixed(2)} at ${S.heightAt(nx + ox, nz + oz)}`;
+    solid.move(x, z, R);
+    return ok;
+  };
+  f.onTap = () => {
+    if (S.playing() || Math.hypot(vx, vz) > 0.3) return;
+    // she goes round to the side away from where it will roll (downhill, or away from her on the level), and pushes
+    const [gx, gz] = slope(x, z),
+      g = Math.hypot(gx, gz);
+    let [dx, dz] = g > 0.05 ? [-gx / g, -gz / g] : [x + ox - girl.x, z + oz - girl.z];
+    const l = Math.hypot(dx, dz) || 1;
+    dx /= l;
+    dz /= l;
+    S.walkThen(
+      x + ox - dx * 0.8,
+      z + oz - dz * 0.8,
+      () => {
+        if (Math.hypot(vx, vz) > 0.3) return;
+        vx = dx * 1.5;
+        vz = dz * 1.5;
+        rolls++;
+        rumble = 0;
+        girl.face = dx < 0 ? -1 : 1;
+        sfx.squeeze?.();
+      },
+      0.4
+    );
+  };
+  return {
+    state: () => ({ at: [x, z], v: Math.hypot(vx, vz), rolls, puffed, why, home: Math.hypot(x - home[0], z - home[1]) < 0.1 }),
+    step({ dt }) {
+      // away from the meadow: when she comes back it is up on its knoll again
+      if (S.where() !== set) {
+        away = true;
+        return;
+      }
+      if (away) {
+        away = false;
+        x = home[0];
+        z = home[1];
+        vx = vz = 0;
+        put();
+      }
+      const v = Math.hypot(vx, vz);
+      if (v < 0.001) return;
+      dt = Math.min(dt, 0.05);
+      const [gx, gz] = slope(x, z);
+      // downhill it gathers speed; the grass holds it back
+      vx += (-gx * 6.0 - vx * 0.5 - (vx / v) * 0.45) * dt;
+      vz += (-gz * 6.0 - vz * 0.5 - (vz / v) * 0.45) * dt;
+      const nv = Math.hypot(vx, vz);
+      if (nv < 0.12 && Math.hypot(gx, gz) < 0.08) {
+        vx = vz = 0;
+        sfx.thud();
+        return;
+      }
+      const nx = x + vx * dt,
+        nz = z + vz * dt;
+      if (!fits(nx, nz)) {
+        // into a fence, a wall, the house, or her: a bump, and it stops
+        vx = vz = 0;
+        sfx.thud();
+        S.confetti(f.x, f.y + 0.3, f.z, ['#e3c461', '#d6b24f'], 6, undefined, 1.2);
+        return;
+      }
+      turn -= ((nv * dt) / R) * (vx < 0 ? -1 : 1);
+      x = nx;
+      z = nz;
+      put();
+      rumble -= dt;
+      if (nv > 1.2 && rumble <= 0) {
+        rumble = 0.9;
+        sfx.rustle();
+      }
+      if (hay && Math.hypot(x - hay[0], z - hay[1]) < hay[2] && nv > 0.6) {
+        // through the hay heap: a puff of hay, and it slows right down
+        if (!inHay) {
+          puffed++;
+          S.confetti(f.x, f.y + 0.4, f.z, ['#f0d77a', '#e3c461', '#cfae4c'], 18, undefined, 2.2);
+          onHay?.();
+          sfx.swish?.(2);
+        }
+        inHay = true;
+        vx *= 0.9;
+        vz *= 0.9;
+      } else inHay = false;
+    }
+  };
+}
+
+/* ---------------- the hen on her nest in the corn ---------------- */
+/** at: [x, z] her nest, in a hollow among the stalks; field: the corn (cardfield.js), to shiver it */
+export function cornHens(S, at, field) {
+  const { girl, sfx } = S,
+    [wx, wz] = S.at(at),
+    hen = S.figure('mais-kip', ANIMALS.kip),
+    AROUND = [
+      [0.5, 0.18],
+      [-0.48, 0.26],
+      [0.12, 0.42]
+    ],
+    chicks = AROUND.map(([dx, dz], i) => {
+      const f = S.figure('mais-kuiken' + (i + 1), ANIMALS.kuiken);
+      const c = { f, home: [wx + dx, wz + dz], to: null };
+      [f.x, f.z] = c.home;
+      f.face = dx < 0 ? -1 : 1;
+      f.onTap = () => {
+        f.hopV = 2.8;
+        sfx.peep();
+      };
+      f.act = tick => f.setFrame(f.walking ? 1 + (Math.floor(tick / 2) % 2) : 0);
+      return c;
+    });
+  hen.x = wx;
+  hen.z = wz;
+  let up = 0,
+    calm = 0,
+    call = 6,
+    found = false;
+  hen.onTap = () => {
+    hen.hopV = 2.4;
+    sfx.cluck();
+    up = Math.max(up, 1.5);
+  };
+  hen.act = () => hen.setFrame(up > 0 ? (hen.walking ? 1 : 0) : 3);
+  return {
+    state: () => ({ found, up: up > 0, chicks: chicks.map(c => [c.f.x, c.f.z]) }),
+    step({ dt }) {
+      up = Math.max(0, up - dt);
+      calm = Math.max(0, calm - dt);
+      const d = Math.hypot(girl.x - wx, girl.z - wz);
+      // not yet found: now and then a cluck from the corn, and the stalks over the nest shiver
+      if (!found && !S.playing() && (call -= dt) <= 0) {
+        call = 7 + Math.random() * 4;
+        if (d < 9) {
+          sfx.cluck();
+          field.shake?.(at[0], at[1], 0.8);
+        }
+      }
+      // she comes close: the chicks scatter peeping, the hen gets up and clucks at her
+      if (d < 1.7 && calm <= 0 && !S.playing()) {
+        found = true;
+        calm = 7;
+        up = 4;
+        hen.hopV = 2.2;
+        hen.face = girl.x < hen.x ? -1 : 1;
+        sfx.cluck();
+        chicks.forEach((c, i) => {
+          const ax = c.home[0] - girl.x,
+            az = c.home[1] - girl.z,
+            l = Math.hypot(ax, az) || 1;
+          c.to = [c.home[0] + (ax / l) * 1.0 + (i - 1) * 0.3, c.home[1] + (az / l) * 0.6];
+          c.back = 2.4 + i * 0.3;
+          setTimeout(() => sfx.peep(), 120 * i);
+        });
+      }
+      for (const c of chicks) {
+        if (c.back > 0) c.back -= dt;
+        const [tx, tz] = c.to && c.back > 0 ? c.to : c.home,
+          dx = tx - c.f.x,
+          dz = tz - c.f.z,
+          l = Math.hypot(dx, dz);
+        if (l < 0.05) {
+          c.f.walking = false;
+          if (near(c.f, girl, 2)) c.f.face = girl.x < c.f.x ? -1 : 1;
+          continue;
+        }
+        const v = Math.min(l, (c.back > 0 ? 2.4 : 0.8) * dt);
+        c.f.walking = S.move(c.f, (dx / l) * v, (dz / l) * v);
+      }
+    }
+  };
+}
+
+/* ---------------- the rabbit in the corn ---------------- */
+/** spots: its hiding places in the corn, [x, z] each; field: the corn, to shiver it */
+export function cornBunny(S, spots, field) {
+  const { girl, sfx } = S,
+    P = spots.map(p => S.at(p)),
+    f = S.figure('mais-konijn', ANIMALS2.konijn);
+  let at = 0,
+    hop = null,
+    fled = 0,
+    call = 5,
+    happy = 0;
+  [f.x, f.z] = P[0];
+  f.onTap = () => {
+    if (hop) return;
+    f.hopV = 2.6;
+    happy = 1.2;
+    sfx.peep();
+    S.confetti(f.x, f.y + 0.5, f.z, ['#f4a6c4', '#f8dde4'], 6, S.heartGeo, 1.4);
+  };
+  f.act = tick => f.setFrame(hop ? 1 + (Math.floor(tick / 3) % 2) : happy > 0 || fled >= 2 ? 0 : 3);
+  return {
+    state: () => ({ at: at, fled, hopping: !!hop, xz: [f.x, f.z] }),
+    step({ dt }) {
+      happy = Math.max(0, happy - dt);
+      const d = Math.hypot(girl.x - f.x, girl.z - f.z);
+      if (hop) {
+        const [tx, tz] = P[hop.to],
+          dx = tx - f.x,
+          dz = tz - f.z,
+          l = Math.hypot(dx, dz);
+        if (l < 0.08) {
+          at = hop.to;
+          hop = null;
+          f.face = girl.x < f.x ? -1 : 1;
+          return;
+        }
+        const v = Math.min(l, 3.0 * dt);
+        f.x += (dx / l) * v;
+        f.z += (dz / l) * v;
+        f.face = dx < 0 ? -1 : 1;
+        if (!(f.hop > 0)) f.hopV = 1.6;
+        return;
+      }
+      // twice it runs off to its next hiding place; the third time it stays and lets her pat it
+      if (d < 1.9 && fled < 2 && !S.playing()) {
+        fled++;
+        // (to whichever other hiding place lies furthest from her, so it never runs past her)
+        let to = (at + 1) % P.length;
+        for (let i = 0; i < P.length; i++)
+          if (i !== at && Math.hypot(P[i][0] - girl.x, P[i][1] - girl.z) > Math.hypot(P[to][0] - girl.x, P[to][1] - girl.z))
+            to = i;
+        hop = { to };
+        sfx.rustle();
+        return;
+      }
+      if (fled < 2 && !S.playing() && (call -= dt) <= 0) {
+        // its ears twitch over the stalks: the corn round it shivers
+        call = 6 + Math.random() * 4;
+        if (d < 8) field.shake?.(spots[at][0], spots[at][1], 0.6);
+      }
+      if (d < 2.4) f.face = girl.x < f.x ? -1 : 1;
+    }
+  };
+}

@@ -1401,7 +1401,7 @@ export function giant(S, x, y, z) {
   /* something to eat, given to him (Oscar, 2026-12-03, every gift its own answer): asleep, his mouth finds it by itself,
      he chews and chews, and lets out an enormous burp that blows bubbles out over the grass, makes everybody near him
      hop and sends the little blue bird out of his beard. Awake, he gobbles it and stomps for joy */
-  const EATS = new Set(['broodje', 'appel', 'denappel', 'wortel', 'regenboog', 'tomaat', 'kool', 'pompoen']);
+  const EATS = new Set(['broodje', 'appel', 'denappel', 'wortel', 'regenboog', 'tomaat', 'kool', 'pompoen', 'mais']);
   let burps = 0;
   f.onGift = kind => {
     if (!EATS.has(kind) || mode || awake) return false;

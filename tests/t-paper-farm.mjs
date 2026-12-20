@@ -56,7 +56,7 @@ export default async function (t) {
   if (pt) await t.click(pt[0], pt[1]);
   let found = await wait("!__p.toy('lamzoek').lost", 4);
   if (!found) {
-    await t.ev(`__p.tapFigure ? __p.tapFigure('lam') : null`);
+    await t.ev(`__p.tap('lam')`);
     found = await wait("!__p.toy('lamzoek').lost", 4);
   }
   assert.ok(found, 'the lamb is found');

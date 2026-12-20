@@ -1252,11 +1252,37 @@ function drawAppel(g) {
 }
 
 /** canvas sizes (drawing units), how tall each card stands in the world (Anna is 1.2) and what each frame is */
+/* a corn cob from the meadow's field (set-wei.js, farmbits.js): yellow kernels in rows, two green husk leaves folded back */
+function drawMais(g) {
+  const gr = '#8DB35E',
+    gr2 = '#6F9A4A';
+  g.save();
+  g.translate(60, 64);
+  g.rotate(-0.55);
+  piece(g, gr2, S([[-6, 30], [-26, 10], [-22, -18], [-12, 4], [-2, 26]]));
+  piece(g, '#E6B748', C(0, 26, 0, -38, 15, 11));
+  for (let y = -34; y <= 22; y += 8)
+    for (const x of [-8, 0, 8]) ink(g, '#F2CB5E', E(x, y + (x ? 3 : 0), 3.4, 3.2));
+  piece(g, gr, S([[6, 30], [26, 12], [24, -14], [12, 6], [2, 26]]));
+  piece(g, '#A7C46E', C(0, 30, 0, 44, 5, 3));
+  g.restore();
+}
+/* a calf's milk bottle (set-wei.js, farmbits.js): white milk in a round glass, a pink teat on top */
+function drawMelkfles(g) {
+  piece(g, '#F4ECDC', U(C(50, 118, 50, 64, 28, 26), C(50, 60, 50, 46, 16, 14)));
+  ink(g, '#FCF8F1', C(40, 110, 40, 70, 5));
+  for (const y of [74, 90, 106]) line(g, '#C8D6DE', 2, [[60, y], [70, y]]);
+  piece(g, '#9ED9CF', C(50, 46, 50, 38, 19, 19), 0.6);
+  piece(g, '#F4A6C4', C(50, 34, 50, 14, 10, 6), 0.6);
+}
+
 export const THINGS = {
   gieter: { w: 190, h: 154, draw: drawGieter, frames: 3, size: 0.56, does: ['empty', 'full', 'pour'] },
   vogelverschrikker: { w: 200, h: 260, draw: drawSchrik, frames: 3, size: 2, does: ['still', 'left', 'right'] },
   vogel: { w: 106, h: 88, draw: drawVogel, frames: 3, size: 0.34, does: ['sit', 'up', 'down'] },
   wortel: { w: 120, h: 120, draw: drawWortel, frames: 1, size: 0.4, does: ['carrot'] },
+  mais: { w: 120, h: 128, draw: drawMais, frames: 1, size: 0.42, does: ['a corn cob'] },
+  melkfles: { w: 100, h: 160, draw: drawMelkfles, frames: 1, size: 0.5, does: ["the calf's milk bottle"] },
   ei: { w: 60, h: 70, draw: drawEi, frames: 1, size: 0.2, does: ['egg'] },
   mand: { w: 150, h: 126, draw: drawMand, frames: 1, size: 0.45, does: ['basket'] },
   appel: {

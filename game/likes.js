@@ -34,10 +34,10 @@ export const TASTE = {
   bakker: { no: ['sok'] },
   varken: { loves: [...GREENS, 'appel'], act: 'twirl' },
   tuinman: { loves: GREENS },
-  kip: { loves: ['broodje'], act: 'peck' },
-  kuiken: { loves: ['broodje'], act: 'peck' },
+  kip: { loves: ['broodje', 'mais'], act: 'peck' },
+  kuiken: { loves: ['broodje', 'mais'], act: 'peck' },
   eend: { loves: ['broodje'], act: 'peck' },
-  koe: { loves: ['bloem'], act: 'gobble' },
+  koe: { loves: ['bloem', 'mais'], act: 'gobble' },
   // the forest
   egel: { loves: ['appel'] },
   eekhoorn: { loves: ['denappel'], act: 'twirl' },
@@ -45,9 +45,9 @@ export const TASTE = {
   zwijn: { loves: ['denappel', 'appel', 'pompoen'], act: 'gobble' },
   harpist: { loves: ['bloem'], act: 'play', no: ['sok'] },
   // the meadow
-  kalf: { loves: ['wortel', 'appel'] },
+  kalf: { loves: ['wortel', 'appel', 'mais'] },
   geit: { loves: ['sok', 'laars'], act: 'gobble' },
-  schaap: { loves: ['wortel', 'kool'], act: 'gobble' },
+  schaap: { loves: ['wortel', 'kool', 'mais'], act: 'gobble' },
   schilder: { loves: ['bloem'], no: ['sok'] },
   fluitist: { loves: ['bloem'], act: 'play', no: ['sok'] },
   // the beach
@@ -59,7 +59,7 @@ export const TASTE = {
   badmeester: { no: ['sok'] },
   kapitein: { loves: ['laars'] },
   // the rainbow island
-  konijn: { loves: ['wortel', 'bloem'], act: 'twirl' },
+  konijn: { loves: ['wortel', 'bloem', 'mais'], act: 'twirl' },
   alpaca: { loves: ['bloem', 'wortel', 'appel'], act: 'gobble', no: ['sok', 'laars'] },
   papegaai: { loves: ['regenboog', 'appel', 'denappel'] },
   aapje: { loves: ['regenboog', 'appel'], act: 'twirl' },
@@ -79,7 +79,8 @@ export const TASTE = {
 };
 // (what she can find where: apples, socks and boots from the leafy trees of the village, forest, meadow and beach;
 // pinecones from the pines of the village, forest and snow island; vegetables from the village garden; bread from the
-// meadow's baker; flowers on most islands; a rainbow lolly on the rainbow island, which has no trees, nor has the castle.
+// meadow's baker; corn cobs from the meadow's corn (farmbits.js); flowers on most islands; a rainbow lolly on the
+// rainbow island, which has no trees, nor has the castle.
 // So most favourites are found on the same island; a few are only for a thing carried from elsewhere)
 /** what each one is, which says how they take a thing that is not a favourite (PLAIN below). Who is not here (the giant,
  *  the unicorns, the sea under the water) answers as before: a hop and the thing is gone */
@@ -135,7 +136,7 @@ const KIND = {
 };
 export const TYPE = Object.fromEntries(Object.entries(KIND).flatMap(([k, names]) => names.map(n => [n, k])));
 /** what kind of thing a gift is */
-const FOOD = new Set(['appel', 'denappel', 'broodje', 'wortel', 'tomaat', 'kool', 'pompoen']);
+const FOOD = new Set(['appel', 'denappel', 'broodje', 'wortel', 'tomaat', 'kool', 'pompoen', 'mais']);
 export const groupOf = kind =>
   kind === 'bloem'
     ? 'flower'

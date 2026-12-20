@@ -1473,7 +1473,8 @@ function bovine(g, f, calf) {
   // the head, on the right; up when she moos
   const hx = calf ? 198 : 204,
     hy = moo ? 70 : calf ? 92 : 84;
-  piece(g, k.c, C(168, 112, hx - 8, hy + 10, 26, 21));
+  // (the neck slim and high, into the body's shoulder: a thick one hung under the head like a white bib)
+  piece(g, k.c, C(162, 106, hx - 10, hy + 6, 22, 18));
   if (!calf)
     for (const [x0, y0, x1, y1] of [
       [hx - 16, hy - 24, hx - 26, hy - 42],
@@ -1497,21 +1498,21 @@ function bovine(g, f, calf) {
   else line(g, MOUTH, 2, arc(hx + 18, hy + 22, 5, 0.2 * PI, 0.8 * PI));
   if (!calf) {
     line(g, '#C9433F', 4, [
-      [hx - 22, hy + 22],
-      [hx - 10, hy + 32],
-      [hx + 4, hy + 30]
+      [hx - 22, hy + 16],
+      [hx - 10, hy + 24],
+      [hx + 4, hy + 22]
     ]);
     piece(
       g,
       '#F2C65C',
       U(
         P([
-          [hx - 18, hy + 30],
-          [hx - 4, hy + 30],
-          [hx - 1, hy + 48],
-          [hx - 21, hy + 48]
+          [hx - 17, hy + 22],
+          [hx - 5, hy + 22],
+          [hx - 2, hy + 37],
+          [hx - 20, hy + 37]
         ]),
-        E(hx - 11, hy + 50, 4, 3)
+        E(hx - 11, hy + 39, 3.5, 2.5)
       ),
       0.5
     );

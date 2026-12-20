@@ -58,3 +58,24 @@ Afterwards back west through the valley and the farm to the beach's bridge (its 
 - The beach 20 steps east (its bridge from the farm's south shore); the candy island moves with it. The castle 30 east
   (`WEI_EAST`), with the meadow's east end. The world-measure tables that name spots on those islands moved with them
   (paper.js WATCH and HIDES, rain.js PUDDLES).
+
+## Built (2026-12-20)
+
+Steps 1 to 3 (the shape, the corn and the ewe's patch, the farm, the valley, the mountain moved east) went to main as one
+layout in e95bbe9. Step 4, the farm's small things, is `game/farmbits.js` (all Claude's ideas within Oscar's ask):
+
+- **Cobs** on stalks at the corn's edges (by the arrival track, at the clearing, two facing the ewe's patch): picked
+  into her hands and given to anyone (likes.js: the hens, the cow and calf, the sheep, the rabbits love them). The cob
+  card is THINGS.mais. A picked cob grows again after a while.
+- **The calf's bottle** (THINGS.melkfles) on the paddock's west gatepost. Once she holds it the calf comes to the gap
+  in the paddock's fence, so she gives it from outside the pen (inside, the cow walked through her card). It drinks it
+  empty in three gulps, jumps, and the bottle goes back on its post.
+- **The rolling bale** (its round end, face on, so that it can turn) on the knoll's south-east shoulder: a tap and she
+  pushes it downhill; it rolls through the hay heap (which bursts) and on down the farm's slope towards the south. Back
+  on the knoll the next time she comes to the meadow.
+- **In the corn**: a hen on her nest with three chicks in a hollow in the south of the field (a cluck and a shiver of
+  the stalks gives them away; close by the chicks scatter and come back), and a rabbit with three hiding places in the
+  north that runs off twice to the place furthest from her and stays the third time.
+
+Not built: hens in the yard, beehives, a tractor (Oscar: no). The south of the farm is still open lawn; the bale ends up
+rolling into it.

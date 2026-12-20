@@ -43,6 +43,7 @@ import { LAVENDER, POPPY, WHEAT, DANDELION } from './flowercards.js';
 import { fluff, movers, flock } from './walkfx.js';
 import { leafPiles } from './leafpile.js';
 import { CORN, fieldGate, lostLamb, ewePath } from './corn.js';
+import { cobs, bottle, bale, cornHens, cornBunny } from './farmbits.js';
 import { kite, balloon } from './toys.js';
 import { butterfly } from './critters.js';
 import { baker, painter, musician } from './folk.js';
@@ -788,8 +789,17 @@ export default {
     herd.schaap2.f.face = -1;
     herd.reus = giant(S, 21.2 + MX, H_GRASS, 6.4); // the old giant asleep in the grass on the south shore (giant.js); (east and in a little: his hat lay over the edge, Oscar)
     const CLEAR = [-8.4, -1.4]; // the corn's round clearing
+    // who hides in the corn (farmbits.js): the hen's nest in the south of the field, the rabbit's three hiding places in
+    // the north, each between two of the lamb's spots; a little hollow among the stalks for each
+    const NEST = [-4.6, 5.6],
+      BUNNY = [
+        [-5.4, -6.4],
+        [-3.2, -4.4],
+        [-6.0, -3.4]
+      ],
+      HOLLOWS = [[...NEST, 0.8], ...BUNNY.map(([x, z]) => [x, z, 0.42])];
     for (const [cx, cz] of [
-      [15.4, -8.0],
+      [13.4, -7.6],
       [12.6, -4.2],
       [28.0 + MX, -2.0],
       CLEAR
@@ -892,7 +902,10 @@ export default {
     {
       const RC = rng(483),
         track = ribbon(CORN_TRACK, 1.5, 432),
-        open = (x, z) => Math.hypot((x - CLEAR[0]) / 1.3, (z - CLEAR[1]) / 1.05) < 1 || inPoly(track, x, z);
+        open = (x, z) =>
+          Math.hypot((x - CLEAR[0]) / 1.3, (z - CLEAR[1]) / 1.05) < 1 ||
+          inPoly(track, x, z) ||
+          HOLLOWS.some(([hx, hz, r]) => Math.hypot(x - hx, z - hz) < r);
       for (let x = -15.0; x < 5.0; x += 0.55)
         for (let z = -12.5; z < 10.5; z += 0.4) {
           const px = x + (RC() - 0.5) * 0.14,
@@ -1032,6 +1045,19 @@ export default {
       yard,
       { shy: 1.5, speed: 3.2 }
     );
+    // the farm's small things to do (farmbits.js): ripe cobs at the corn's edges (by the arrival track, at the clearing and
+    // facing the ewe's patch), the calf's bottle on the paddock's gatepost, a round bale up on the knoll that rolls down
+    // through the hay, and in the corn the hen on her nest and the shy rabbit
+    const corncobs = cobs(S, [
+      [-10.2, 1.35, 0.86],
+      [-7.0, -1.6, 0.8],
+      [3.35, -2.3, 0.84],
+      [3.2, 2.0, 0.9]
+    ]);
+    const calfBottle = bottle(S, [27.3, -3.28, G(27.3, -3.35) + 0.42], field.kalf, [28.0, -3.7]);
+    const rollBale = bale(S, [15.8, -7.6], G, { hay: [HAY[0], HAY[1], 0.8], onHay: () => hay.burst(0) });
+    const hens = cornHens(S, NEST, corn);
+    const bunny = cornBunny(S, BUNNY, corn);
     // the first time, with the egg: the lamb is lost in the corn, and its mother calls at the gate in the hedge. Bring her
     // the lamb and she butts the gate open; the two go up into their pasture (corn.js). Any other time the gate stands open
     const STORY = !new URLSearchParams(location.search).has('set'),
@@ -1261,7 +1287,12 @@ export default {
         const { dt, tick, stepped } = e;
         bakery.step(e);
         tramp.step(e);
-        for (const q of Object.values(field)) if (!q.f.perched) q.step(e);
+        for (const q of Object.values(field)) if (!q.f.perched && !(q === field.kalf && calfBottle.busy())) q.step(e);
+        corncobs.step(e);
+        calfBottle.step(e);
+        rollBale.step(e);
+        hens.step(e);
+        bunny.step(e);
         theKite.step(e);
         lambFlower.step();
         theBalloon.step(e);
@@ -1335,6 +1366,11 @@ export default {
         mais: corn,
         hek: gate,
         hooi: hay,
+        kolven: corncobs,
+        fles: calfBottle,
+        rolbaal: rollBale,
+        kippen: hens,
+        maiskonijn: bunny,
         konijnen: rabbits,
         lamzoek: { state: () => ({ lost: lambLost.lost(), at: lambLost.at() }) },
         ooi: eweGap,
@@ -1390,7 +1426,7 @@ export default {
           rise: 0.24,
           riseTall: 0.32,
           yaw: -0.25,
-          ly: 1.8,
+          ly: 1.1,
           min: 6,
           dof: 0.6
         },
