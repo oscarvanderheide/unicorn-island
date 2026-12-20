@@ -230,11 +230,13 @@ export default {
     // (2026-12-20, Oscar, seeing it from the east: "i think the cave should be a bit larger to (what is then the right but
     // actually north because of the east view)": the rock reaches a step further north, its south face and mouth where
     // they were. ROCK0 is the rock as it was, which the wood was laid round, so no pine of the wood changes)
+    // (only its north half is stretched, so the south half, the mouth and the owl's ledge are the stone they were)
+    const north = (pts, z0, k) => pts.map(([x, z]) => [x, z < z0 ? z0 + (z - z0) * k : z]);
     const ROCK0 = blob(rx, rz, 2.7, 1.15, 221, 40, 0.06),
-      ROCK = blob(rx, rz - 0.5, 2.7, 1.65, 221, 40, 0.06);
+      ROCK = north(ROCK0, rz, 1.9);
     root.add(slab(ROCK, 1.1, 1.1, P('rock'), P('rock2')));
-    root.add(slab(blob(rx - 0.15, rz - 0.55, 2.05, 1.3, 222, 36, 0.06), 1.85, 0.75, P('rock2'), P('rock')));
-    root.add(slab(blob(rx + 0.2, rz - 0.6, 1.3, 0.95, 223, 30, 0.06), 2.45, 0.6, P('rock'), P('rock2')));
+    root.add(slab(north(blob(rx - 0.15, rz - 0.1, 2.05, 0.85, 222, 36, 0.06), rz - 0.1, 1.55), 1.85, 0.75, P('rock2'), P('rock')));
+    root.add(slab(north(blob(rx + 0.2, rz - 0.2, 1.3, 0.58, 223, 30, 0.06), rz - 0.2, 1.65), 2.45, 0.6, P('rock'), P('rock2')));
     const mouthZ = (() => {
       let z = rz;
       for (let v = rz; v < rz + 2; v += 0.01) if (inPoly(ROCK, rx, v)) z = v;

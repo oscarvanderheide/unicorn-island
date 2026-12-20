@@ -40,6 +40,7 @@ export default async function (t) {
   await t.shot('tmp-shots/boswake-0-landing.png');
   // no film on arriving: she walks about the glade (Oscar: "it should only start when talking to harp player")
   await t.sleep(4000);
+  await t.shot('tmp-shots/boswake-0-lure.png');
   s = await st();
   ok(!s.film && !s.heard, 'no film before she goes to him ' + JSON.stringify([s.film, s.heard]));
   {

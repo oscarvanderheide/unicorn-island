@@ -238,7 +238,8 @@ export function forestWake(S, o) {
       piece(g, '#E6B748', C(36, 22, 104, 46, 6, 5));
       piece(g, '#E6B748', C(104, 46, 98, 145, 5, 5));
       HARP_LOST.forEach(([, col], i) => {
-        const x = 47 + i * 19;
+        // (four strings between the posts: the fourth used to land on the right post)
+        const x = 43 + i * 16.5;
         piece(g, col, C(x, 28 + i * 7, x, 144, 3));
       });
       piece(g, '#CF9C35', C(12, 145, 102, 145, 6));
@@ -310,15 +311,15 @@ export function forestWake(S, o) {
   /* His film starts when she goes to him: a tap on him, or walking up to him (Oscar, 2026-12-19: "cutscene with the harp
      player already starts when entering forest island. it should only start when talking to harp player"). Until then
      she walks about the glade as she likes, and now and then he tries his tune: three notes, a dull pluck where a string is
-     missing, and he hangs his head, his cap in his hand. She walks to the middle of the ring, in front of him, and then
-     the film begins */
+     missing, and he hangs his head, his cap in his hand. She walks up beside him, left of his harp at his own depth (in
+     front of him the film's lower bar cut her off at the neck), and then the film begins */
   let going = 0,
     lure = 2.5,
     tuneT = -1;
   function talk() {
     if (going > 0 || film || S.playing()) return;
     going = 6;
-    S.walkThen(hf.x + 0.55, hf.z + 1.2, () => {
+    S.walkThen(hf.x - 1.02, hf.z + 0.05, () => {
       if (going <= 0) return;
       going = 0;
       intro();
