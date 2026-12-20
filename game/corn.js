@@ -9,6 +9,10 @@
 //                                 corn. The bale stays a toy: push it and it rolls
 //   lostLamb(S, lamb, o)          the lamb is lost somewhere in the corn (one of a few spots, another each game). It bleats
 //                                 now and then; near it the stalks shiver. A tap on it, and it is her friend and follows
+//   ewePath(S, o)                 (Oscar 2026-12-20, from Claude's list: "should the lamb finding have some story purpose?")
+//                                 the lamb's mother stands in the one gap of the fence across the island's waist, on the
+//                                 sheep path down to the valley, calling. She will not budge. Bring her the lamb: it leaps
+//                                 to her, hearts, and the two trot off down the path into the valley, which is open now
 import { piece, line, E, C, S as shape } from './cut.js';
 import { THREE, card, paper, whiteEdge } from './kit.js';
 import { movers } from './walkfx.js';
@@ -315,5 +319,172 @@ export function lostLamb(S, c, field, o) {
       // close by: she peeps out, a little hop
       if (d < 1.6 && !(f.hop > 0) && Math.random() < dt * 0.8) f.hopV = 2.4;
     }
+  };
+}
+
+/**
+ * The ewe in the gap. o: { set, ewe, lamb (sheep() and the befriended lamb()), gap: [x, z], home: [x, z] (the set's
+ * measure), wall (the gap's S.wall), waiting() (she stands in the gap: the first time, until they are home), found() (the
+ * lamb is no longer lost), onHome() }. Once home the lamb stays by its mother: it no longer follows her.
+ */
+export function ewePath(S, o) {
+  const { girl, sfx } = S,
+    ewe = o.ewe,
+    lamb = o.lamb,
+    [ox, oz] = S.at([0, 0]);
+  const w = ([x, z]) => [x + ox, z + oz];
+  const GAP = w(o.gap),
+    HOME = w(o.home),
+    // (down the path: out of the gap eastwards first, then over the grass to where they graze)
+    ROUTE = [w([o.gap[0] + 1.3, o.gap[1] - 0.1]), HOME];
+  const steps = { ewe: ewe.step, lamb: lamb.step },
+    act = ewe.f.act;
+  let phase = 'none',
+    settled = false,
+    t = 0,
+    call = 2,
+    leg = 0;
+  const shut = on => {
+    if (!o.wall) return;
+    if (!o.wall.size) o.wall.size = [o.wall[2], o.wall[3]];
+    [o.wall[2], o.wall[3]] = on ? o.wall.size : [0, 0];
+  };
+  /** one step of `f` towards (x, z) at `speed`: true once there */
+  const toward = (f, x, z, speed, dt, hop) => {
+    const dx = x - f.x,
+      dz = z - f.z,
+      d = Math.hypot(dx, dz);
+    if (d < 0.08) {
+      f.walking = false;
+      return true;
+    }
+    const s = Math.min(d, speed * dt);
+    if (!S.move(f, (dx / d) * s, (dz / d) * s)) {
+      f.x += (dx / d) * s;
+      f.z += (dz / d) * s;
+    }
+    f.walking = true;
+    if (Math.abs(dx) > 0.05) f.face = Math.sign(dx);
+    if (hop && !(f.hop > 0)) f.hopV = hop;
+    return false;
+  };
+  // the lamb at home: it keeps by its mother, now and then a little leap
+  const atHome = e => {
+    const f = lamb.f,
+      m = ewe.f,
+      tx = m.x - m.face * 0.65,
+      tz = m.z + 0.2;
+    if (Math.hypot(tx - f.x, tz - f.z) > 0.5) toward(f, tx, tz, 2.2, Math.min(e.dt, 0.05), 1.6);
+    else {
+      f.walking = false;
+      f.face = m.x < f.x ? -1 : 1;
+      if (!(f.hop > 0) && Math.random() < e.dt * 0.12) f.hopV = 2.4;
+    }
+  };
+  const settle = () => {
+    if (o.waiting()) {
+      phase = 'wait';
+      [ewe.f.x, ewe.f.z] = GAP;
+      ewe.f.face = -1;
+      shut(true);
+      lamb.step = steps.lamb;
+    } else {
+      phase = 'home';
+      [ewe.f.x, ewe.f.z] = HOME;
+      [lamb.f.x, lamb.f.z] = [HOME[0] - 0.65, HOME[1] + 0.2];
+      shut(false);
+      lamb.step = atHome;
+    }
+  };
+  const meet = () => {
+    phase = 'meet';
+    t = 0;
+    lamb.step = () => {};
+    lamb.f.hopV = 3.4;
+    sfx.peep();
+  };
+  ewe.step = e => {
+    const dt = Math.min(e.dt, 0.05);
+    if (!settled) {
+      settle();
+      if (S.where() === o.set) settled = true;
+    }
+    if (phase === 'wait') {
+      // calling for her lamb over the ridge, looking west; heard from the corn too
+      ewe.f.face = -1;
+      call -= dt;
+      if (call <= 0 && !S.playing()) {
+        call = 6 + Math.random() * 3;
+        ewe.f.hopV = 1.6;
+        if (Math.hypot(girl.x - ewe.f.x, girl.z - ewe.f.z) < 30) sfx.bleat();
+      }
+      // (the lamb trails a step behind her: near enough once she comes up to the ewe with it)
+      const dl = Math.hypot(lamb.f.x - ewe.f.x, lamb.f.z - ewe.f.z),
+        dg = Math.hypot(girl.x - ewe.f.x, girl.z - ewe.f.z);
+      if (o.found() && (dl < 3.4 || (dg < 2.4 && dl < 5.5))) meet();
+      return;
+    }
+    if (phase === 'meet') {
+      t += dt;
+      // the lamb bounds to her side; she turns to it, they nuzzle, hearts
+      const f = lamb.f,
+        tx = ewe.f.x - 0.6,
+        tz = ewe.f.z + 0.15;
+      if (t < 1.2) toward(f, tx, tz, 2.6, dt, 3.0);
+      else {
+        f.walking = false;
+        f.face = 1;
+      }
+      ewe.f.face = f.x < ewe.f.x ? -1 : 1;
+      if (t > 1.2 && t - dt <= 1.2) {
+        ewe.f.hopV = 2.4;
+        sfx.bleat();
+        S.confetti(ewe.f.x - 0.3, (ewe.f.y || 0) + 0.8, ewe.f.z, ['#f4a6c4', '#f8dde4', '#e98f8f'], 16, undefined, 2.3);
+      }
+      if (t > 2.0 && t - dt <= 2.0) {
+        f.hopV = 2.8;
+        sfx.peep();
+      }
+      if (t > 3.2) {
+        phase = 'go';
+        leg = 0;
+        shut(false);
+        ewe.f.act = tick => ewe.f.setFrame(ewe.f.walking ? 1 + (Math.floor(tick / 3) % 2) : 0);
+      }
+      return;
+    }
+    if (phase === 'go') {
+      // off down the path together, the lamb skipping behind her
+      const [x, z] = ROUTE[leg];
+      if (toward(ewe.f, x, z, 1.4, dt)) {
+        leg++;
+        if (leg >= ROUTE.length) {
+          phase = 'home';
+          ewe.f.walking = false;
+          ewe.f.act = act;
+          lamb.step = atHome;
+          sfx.bleat();
+          o.onHome?.();
+          return;
+        }
+      }
+      const f = lamb.f;
+      toward(f, ewe.f.x - ewe.f.face * 0.7, ewe.f.z + 0.2, 1.7, dt, 2.2);
+      return;
+    }
+    steps.ewe(e);
+  };
+  return {
+    /** (tests: the clock crawls in a cloud container) the lamb comes up beside her at once */
+    bring() {
+      S.watch?.('excuse', 1);
+      [lamb.f.x, lamb.f.z] = [girl.x - 0.9, girl.z + 0.3];
+    },
+    state: () => ({
+      phase,
+      ewe: [+(ewe.f.x - ox).toFixed(2), +(ewe.f.z - oz).toFixed(2)],
+      lamb: [+(lamb.f.x - ox).toFixed(2), +(lamb.f.z - oz).toFixed(2)],
+      shut: !!(o.wall && o.wall[2])
+    })
   };
 }

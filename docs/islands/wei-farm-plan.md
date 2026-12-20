@@ -120,7 +120,20 @@ follows her after, the ridge looked cakey "mostly because its too small", the co
 - Checked (cloud, software drawing): `t-paper-farm.mjs` passes with no CONTINUITY lines; map shows only the old path-flare
   overlaps; shots of the paddock, hay heap and rabbits at 750 × 313. Not re-run: the mountain climb (walls unchanged).
 - Ideas not built yet: bottle-feeding the calf (a bottle card exists, CARDS3.fles), hens, beehives by the lavender.
-- Corn camera (Oscar 2026-12-20: "camera like (somewhat) west when in the corn field to make us feel more lost and show the
-  mountain already"): yaw -1.1, low (rise 0.3), looking up past her (ly 2.4), stalks part along a 10-step wedge toward the
-  camera. Six angles tried: lower hides her in the stalks; higher loses the ridge. The mountain shows as its foot only,
-  its top above the picture. The ridge's bench moved in from the edge (Oscar: "scary close to the edge").
+
+## Round 3 (2026-12-20 late morning): the lamb opens the valley
+
+- Oscar: "should the lamb finding have some story purpose? like we bring baby lamb to mother lamb on the layered hill and
+  then she does something that allows use to progress further?" He took Claude's version: a fence runs across the island's
+  waist east of the ridge (x 16.5, shore to shore, the same posts and rails as the farm's), one gap where the way down to
+  the valley goes through (16.5, 1.8). The first time (with the egg) the lamb's mother stands in the gap, looking west,
+  calling every 6-9 s (heard from the corn). The lamb (found in the corn, following her) comes within 2.6 of her: it bounds
+  to her side, hearts, and after about 3 s the gap opens and the two walk down to (19.8, 3.6) and graze there; the lamb no
+  longer follows her. Saved as gear.lambHome. Any other time the gap is open and the two graze in the valley (corn.js
+  ewePath). Shot 'pad' at the gap looks east over the valley.
+- The view from the ridge's top still shows the valley over the fence: a glimpse of where she is going, not a way there.
+- The corn ends at z 5.4: a strip of open meadow along the south shore where the beach's bridge lands; the trampoline
+  moved onto it (3.6, 7.9), between the bridge and the jetty (Oscar: "the trampoline and jetty placement are weird now").
+- Corn camera (Oscar: first "somewhat west ... show the mountain", then "more south instead of west. its ok not to show the
+  mountain", "a bit lower"): from the south, yaw -0.25, rise 0.24, ly 1.8; the stalks part along a 10-step wedge toward
+  the camera. The ridge's bench moved in from the edge (Oscar: "scary close to the edge").

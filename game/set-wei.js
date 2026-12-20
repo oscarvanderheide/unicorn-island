@@ -36,7 +36,7 @@ import { cardField } from './cardfield.js';
 import { LAVENDER, POPPY, WHEAT, DANDELION } from './flowercards.js';
 import { fluff, movers, flock } from './walkfx.js';
 import { leafPiles } from './leafpile.js';
-import { CORN, farmGate, lostLamb } from './corn.js';
+import { CORN, farmGate, lostLamb, ewePath } from './corn.js';
 import { kite, balloon } from './toys.js';
 import { butterfly } from './critters.js';
 import { baker, painter, musician } from './folk.js';
@@ -182,10 +182,14 @@ export default {
       return H_GRASS;
     };
     // the corn: the whole middle of the west half, from the farmyard's fence to the ridge's foot, shore to shore
+    // (it ends short of the south shore, Oscar 2026-12-20: the trampoline and the jetty were squeezed in between the corn,
+    // the ridge and the sea. A strip of open meadow runs along the shore there, where the beach's bridge comes in)
     const CORN_X0 = -4.0,
       CORN_X1 = 4.9,
+      CORN_Z1 = 5.4,
       inCorn = (x, z) =>
         x > CORN_X0 + 0.35 &&
+        z < CORN_Z1 + 0.25 * Math.sin(x * 1.3) &&
         x < CORN_X1 &&
         inPoly(GRASS0, x, z) &&
         edgeDist(GRASS0, x, z) > 0.45 &&
@@ -353,7 +357,7 @@ export default {
       0.85,
       434
     ); // from the ridge's foot over the valley to the pool's singing stones
-    WAY('south', [[-0.6, 8.3], onBeach, toBeach], 0.8, 435); // from the corn's little clearing by the shore to the beach's bridge
+    WAY('south', [[-0.4, 5.6], [-0.6, 8.3], onBeach, toBeach], 0.8, 435); // from the corn's south edge over the shore strip to the beach's bridge
     // The ways are the grass itself trodden paler, flush with it (trailmock.js worn), and only these three: over the yard,
     // over the valley to the pool, and from the corn to the beach's bridge (none in the corn: she walks through it). Oscar, 2026-12-02, choosing from the forest's mock-ups:
     // "i do like the lightgreen path ... maybe we can use the light green for meadow ... overall i think we can also use
@@ -438,12 +442,12 @@ export default {
     }
     // the farmyard's fence: the same posts and rails, along the corn's edge from the north shore to the south shore, with
     // the field gate in it (corn.js farmGate). Solid, so the corn is reached only through the gate
-    let gateWall = null;
-    {
+    // (and the same fence across the island's waist east of the ridge, its one gap on the way down to the valley, where the
+    // lamb's mother stands the first time: corn.js ewePath)
+    const fenceAcross = (x, gz, polys, half = 0.7) => {
       const WOOD = paper('#b98d5e'),
-        x = GATE[0],
-        top = edge(GRASS0, x, -1),
-        bot = edge(GRASS0, x, 1),
+        top = Math.min(...polys.map(P => edge(P, x, -1))),
+        bot = Math.max(...polys.map(P => edge(P, x, 1))),
         post = (z, tall) => {
           const h = tall ? 0.72 : 0.56,
             m = card(
@@ -463,8 +467,8 @@ export default {
           root.add(m);
         };
       for (const [z0, z1] of [
-        [top - 0.3, GATE[1] - 0.7],
-        [GATE[1] + 0.7, bot + 0.3]
+        [top - 0.3, gz - half],
+        [gz + half, bot + 0.3]
       ]) {
         for (const [y0, y1] of [
           [0.2, 0.28],
@@ -478,10 +482,13 @@ export default {
         for (let z = z0 + 0.4; z < z1 - 0.2; z += 0.9) post(z, false);
         S.wall(x, (z0 + z1) / 2, 0.08, (z1 - z0) / 2);
       }
-      post(GATE[1] - 0.72, true);
-      post(GATE[1] + 0.72, true);
-      gateWall = S.wall(x, GATE[1], 0.1, 0.7);
-    }
+      post(gz - half - 0.02, true);
+      post(gz + half + 0.02, true);
+      return S.wall(x, gz, 0.1, half);
+    };
+    const gateWall = fenceAcross(GATE[0], GATE[1], [SAND0]);
+    const PATH_GAP = [16.5, 1.8],
+      gapWall = fenceAcross(PATH_GAP[0], PATH_GAP[1], [SAND0, SAND_E], 1.0);
     stepping([[28.45, -2.85]], 455); // from the last singing stone onto the bank
     /* ---------------- things ---------------- */
     let bake = null; // the bakery's cake game (bakeui.js): a tap on the house, she goes to its door and makes a cake; it stands on a little table left of the door
@@ -531,7 +538,7 @@ export default {
       )
     };
     const meadowFolk = () => Object.values(field);
-    const tramp = trampoline(S, 8.4, H_GRASS, 6.3); // a trampoline below the ridge's south end, by the jetty (trampoline.js)
+    const tramp = trampoline(S, 3.6, H_GRASS, 7.9); // a trampoline on the meadow strip along the south shore, between the beach's bridge and the jetty (trampoline.js)
     const theKite = kite(S, 11.7, H_RIDGE, -7.4),
       theBalloon = balloon(S, 28.4, H_GRASS + 0.03, 2.2),
       bunch = bouquet(S);
@@ -553,7 +560,7 @@ export default {
     }; // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
     let toTop = null; // (up the climbing walls to the top, wall by wall: set once the walls are built)
     const herd = {
-      schaap: sheep(S, -4.9, 1.3), // (the ewe calling at the field gate for her lamb)
+      schaap: sheep(S, 19.8, 3.6), // (the lamb's mother: the first time she stands in the gap on the way down to the valley, corn.js ewePath; then she grazes here with it)
       schaap2: sheep(S, -10.0, 6.6, 'schaap2'),
       lam: befriend(S, lamb(S, -8.9, 6.4), { hop: 2.2, speed: 2.6, hello: () => S.sfx.peep() }),
       /* the meadow's companion: it bounds along after her (companion.js) */ otter: otter(
@@ -608,11 +615,11 @@ export default {
     const mills = []; // (the toy windmills are the village's)
     // dandelion clocks stand together, in two wild corners of their own (by the jetty's track; past the giant)
     const CLOCKS = [
-      [16.4, -10.8],
-      [17.2, -11.1],
-      [16.9, -10.2],
-      [17.7, -10.5],
-      [16.3, -10.1],
+      [17.8, -10.8],
+      [18.6, -11.1],
+      [18.3, -10.2],
+      [19.1, -10.5],
+      [17.7, -10.1],
       [26.1, 6.4],
       [26.9, 6.1],
       [26.5, 7.0],
@@ -695,7 +702,6 @@ export default {
       const RC = rng(483),
         open = (x, z) =>
           Math.hypot((x - 0.6) / 1.3, (z + 4.0) / 1.05) < 1 ||
-          Math.hypot((x + 0.6) / 1.7, (z - 8.7) / 1.1) < 1 ||
           Math.hypot(x - GATE[0] - 0.4, z - GATE[1]) < 0.95;
       for (let x = CORN_X0 + 0.45; x < CORN_X1; x += 0.55)
         for (let z = -21; z < 12; z += 0.4) {
@@ -708,7 +714,7 @@ export default {
     // the field's own ground: a darker, furrowed green under the corn, so from the ridge it reads as a field
     {
       const pts = [];
-      for (let z = -21; z <= 12; z += 0.25) {
+      for (let z = -21; z <= CORN_Z1 + 0.2; z += 0.25) {
         let lo = null;
         for (let x = CORN_X0 + 0.25; x < CORN_X1 + 0.2; x += 0.1)
           if (inPoly(GRASS0, x, z) && edgeDist(GRASS0, x, z) > 0.3 && ridgeAt(x, z) === H_GRASS && edgeDist(RIDGE[0].pts, x, z) > 0.15) {
@@ -718,7 +724,7 @@ export default {
         if (lo !== null) pts.push([lo, z]);
       }
       const right = [];
-      for (let z = 12; z >= -21; z -= 0.25) {
+      for (let z = CORN_Z1 + 0.2; z >= -21; z -= 0.25) {
         let hi = null;
         for (let x = CORN_X1 + 0.2; x > CORN_X0; x -= 0.1)
           if (inPoly(GRASS0, x, z) && edgeDist(GRASS0, x, z) > 0.3 && ridgeAt(x, z) === H_GRASS && edgeDist(RIDGE[0].pts, x, z) > 0.15) {
@@ -737,7 +743,7 @@ export default {
     ];
     const HAY = [-11.4, -5.8];
     // the dandelions' two corners: wild, at the edges (by the track to the jetty, and in the east past the giant)
-    cut(17.0, -10.6, 1.4, 1.0, 495, GROUND.high);
+    cut(18.4, -10.6, 1.4, 1.0, 495, GROUND.high);
     cut(26.6, 6.6, 1.3, 1.0, 496, GROUND.high);
     // groves of umbrella trees (paper.js umbrella), two or three together, at the back and the sides, never in a row and
     // never at the rock; a few tufts at their feet
@@ -909,12 +915,26 @@ export default {
       spots: [
         [-1.6, -12.4],
         [3.0, -6.2],
-        [-1.2, 5.0]
+        [-1.4, 3.2]
       ],
       lost: firstTime,
       found: () => !!S.gear.lambFound,
       onFound: () => {
         S.gear.lambFound = true;
+        S.save();
+      }
+    });
+    const eweGap = ewePath(S, {
+      set: 'wei',
+      ewe: herd.schaap,
+      lamb: herd.lam,
+      gap: PATH_GAP,
+      home: [19.8, 3.6],
+      wall: gapWall,
+      waiting: () => firstTime() && !S.gear.lambHome,
+      found: () => !!S.gear.lambFound,
+      onHome: () => {
+        S.gear.lambHome = true;
         S.save();
       }
     });
@@ -1159,6 +1179,7 @@ export default {
         hooi: hay,
         konijnen: rabbits,
         lamzoek: { state: () => ({ lost: lambLost.lost(), at: lambLost.at() }) },
+        ooi: eweGap,
         stenen: { state: () => ({ sung }) },
         duiken: { state: () => ({ found, snorkel: S.gear.snorkel, swimming: !!girl.swimming }) }
       },
@@ -1205,20 +1226,36 @@ export default {
         // in the corn close and high over her, looking down into the stalks round her; on the ridge far back and turned a
         // little towards the mountain, so climbing out of the corn opens up the valley and the nest's glow on the top
         { name: 'erf', zone: [-17, -20, GATE[0] + 0.1, 12], span: 9, tall: 6.5, rise: 0.26, riseTall: 0.4 },
-        // in the corn: low and from the west-south-west, so the stalks close in round her and the ridge and the mountain stand
-        // up past the field, where she is going (Oscar, 2026-12-20: "the camera like (somewhat) west when in the corn field to
-        // make us feel more lost and show the mountain already"). The stalks between her and the camera bow away (part)
+        // in the corn: low and from the south, looking up the field's long side, so the stalks close in round her and the
+        // rows run off ahead (Oscar, 2026-12-20: first "somewhat west ... show the mountain already", then "the field is
+        // larger in north south direction ... maybe we need the camera more south instead of west. its ok not to show the
+        // mountain"; and "the camera angle could be a bit lower"). The stalks between her and the camera bow away (part)
         {
           name: 'mais',
-          zone: [GATE[0] + 0.1, -20, CORN_X1 - 0.2, 12],
-          span: 11,
+          zone: [GATE[0] + 0.1, -20, CORN_X1 - 0.2, CORN_Z1 + 0.4],
+          span: 10,
           tall: 7,
-          rise: 0.3,
-          riseTall: 0.38,
-          yaw: -1.1,
-          ly: 2.4,
+          rise: 0.24,
+          riseTall: 0.32,
+          yaw: -0.25,
+          ly: 1.8,
           min: 6,
           dof: 0.6
+        },
+        // the way down to the valley through the fence's gap: looking east past her over the valley, which opens up as she
+        // and the sheep come round the ridge's foot
+        {
+          name: 'pad',
+          zone: [14.8, -0.6, 18.6, 6.4],
+          span: 12,
+          tall: 7.5,
+          rise: 0.3,
+          riseTall: 0.4,
+          yaw: -0.6,
+          ax: 22,
+          az: -3,
+          fx: 0.75,
+          fz: 0.85
         },
         {
           name: 'rug',
@@ -1240,7 +1277,7 @@ export default {
       ],
       spots: { ...herd.reus.spots, ballon: [28.4, 3.3, 2.2], vlieger: [11.7, H_RIDGE + 0.3, -7.4] },
       places: {
-        trampoline: [7.0, 6.3],
+        trampoline: [1.8, 7.9],
         cows: [-7.6, -7.6],
         hay: [-11.4, -4.2],
         goat: [10.0, -4.0],
@@ -1248,6 +1285,7 @@ export default {
         cross: [X[0], X[1]],
         hill: [11.4, -6.9],
         corn: [0.6, -4.0],
+        gap: [15.2, 2.8],
         ridge: [6.6, -1.0],
         giant: [19.4, 7.6],
         top: [22.4, -10.4],

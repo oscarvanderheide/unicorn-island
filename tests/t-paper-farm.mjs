@@ -86,5 +86,31 @@ export default async function (t) {
   await t.ev(`__p.placeAt(${11.4 + O[0]}, ${-6.9 + O[1]})`);
   await t.sleep(9000);
   await t.shot('tmp-shots/farm-6-top.png');
+  // the lamb's mother in the fence's gap: bring her the lamb, and the two go down into the valley, which is open then
+  let ewe = await t.ev("__p.toy('ooi')");
+  console.log('ewe', JSON.stringify(ewe));
+  assert.equal(ewe.phase, 'wait', 'the ewe waits in the gap');
+  assert.ok(ewe.shut, 'the gap is shut while she stands in it');
+  await t.ev(`__p.watch('excuse', 2)`);
+  await t.ev(`__p.placeAt(${14.4 + O[0]}, ${3.0 + O[1]})`);
+  await t.sleep(2000);
+  assert.ok(!(await t.ev(`__p.canReach(${19.0 + O[0]}, ${2.0 + O[1]})`)), 'the valley is shut while she waits in the gap');
+  // (the lamb follows her; in a slow cloud container it would take minutes to catch up)
+  await t.ev(`__p.watch('excuse', 2)`);
+  await t.ev("__p.toyDo('ooi', 'bring')");
+  await t.sleep(1500);
+  await t.shot('tmp-shots/farm-7-ewe.png');
+  assert.ok(await wait("__p.toy('ooi').phase !== 'wait'", 30), 'the lamb comes to its mother');
+  await t.sleep(1500);
+  await t.shot('tmp-shots/farm-8-meet.png');
+  assert.ok(await wait("__p.toy('ooi').phase === 'home'", 60), 'the two go down into the valley');
+  ewe = await t.ev("__p.toy('ooi')");
+  console.log('ewe home', JSON.stringify(ewe), 'shot', (await t.ev('__p.info()')).shot);
+  assert.ok(!ewe.shut, 'the gap is open');
+  assert.ok(await t.ev(`__p.canReach(${19.0 + O[0]}, ${2.0 + O[1]})`), 'the valley can be reached now');
+  assert.ok(await walk(18.0, 2.6, 120), 'through the gap into the valley');
+  await t.sleep(3000);
+  console.log('in the gap: shot', (await t.ev('__p.info()')).shot);
+  await t.shot('tmp-shots/farm-9-valley.png');
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 3)));
 }
