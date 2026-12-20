@@ -771,7 +771,7 @@ export default {
     }
     // the playground's sand, on the park's grown west shoulder: about 14 by 8 steps of it
     const PLAY = [-23.7, -5.4];
-    lay(blob(PLAY[0], PLAY[1], 6.9, 3.9, 68, 48, 0.05), sandP);
+    lay(blob(PLAY[0], PLAY[1], 5.9, 3.5, 68, 48, 0.05), sandP);
 
     /* ---------------- her house, on the terrace ---------------- */
     const HOUSE = cottage(S, HX, H_HIGH, HZ, 'voordeur', { onTap: () => (post && post.tapHouse('home')) || HOUSE.toggle() }); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
@@ -928,8 +928,8 @@ export default {
     const OMA_BENCH = HOUSES.oma.loc(-1.15, HOUSES.oma.d / 2 + 0.55);
     // two benches looking at the pond, one at the square
     const benches = [
-      [PLAY[0] - 5.6, PLAY[1] - 2.9],
-      [PLAY[0] + 5.2, PLAY[1] - 3.1], // (at the sand's back margins: the middle and the front stay free for running)
+      [PLAY[0] - 3.6, PLAY[1] - 3.9],
+      [PLAY[0] + 3.4, PLAY[1] - 3.9], // (at the sand's back margins: the middle and the front stay free for running)
       OMA_BENCH // grandma's, against her plain wall beside her front door
     ].map(([x, z], i) => bench(S, x, H_GRASS, z, 0));
     // lanterns, each beside a path: a tap lights one, a tap puts it out (Oscar: "let me turn them on")
@@ -972,20 +972,22 @@ export default {
     // half hidden from the front (the seesaw ran across her feet on the swing, its end across the swing's legs: 2026-12-01)
     // the swing back left with its whole flight clear, the slide back right running out onto empty sand, the seesaw on the
     // left flank; the middle and the front are free (docs/islands/dorp-v3-plan.md)
-    const SS = [PLAY[0] - 4.6, PLAY[1] + 1.2],
-      SW = [PLAY[0] - 2.2, PLAY[1] - 1.9],
-      SL = [PLAY[0] + 1.0, PLAY[1] - 1.7];
+    // (2026-12-21, Oscar: "the placement of the things in the playground looks weird": they stood far apart round a big
+    // empty sand. Now close together in one row across a smaller sand, the children playing in front of them)
+    const SS = [PLAY[0] - 3.9, PLAY[1] - 0.2],
+      SW = [PLAY[0] - 1.0, PLAY[1] - 1.5],
+      SL = [PLAY[0] + 1.7, PLAY[1] - 1.4];
     const theSwing = swing(S, SW[0], H_GRASS + 0.015, SW[1]),
       theSlide = slide(S, SL[0], H_GRASS + 0.015, SL[1]),
       theSeesaw = seesaw(S, SS[0], H_GRASS + 0.015, SS[1]); // (at the front of the sand, left of the slide's ladder: both ends on the sand)
     // the ball, and the dog who lives on the fountain square and fetches it (dog.js). It waits at the front of the sand,
     // between the swing and the slide's ladder, in the open (Oscar, 2026-12-07: behind the slide it was too hard to see)
-    const theBall = ball(S, PLAY[0] + 0.6, H_GRASS + 0.015, PLAY[1] + 1.6),
+    const theBall = ball(S, PLAY[0] + 2.4, H_GRASS + 0.015, PLAY[1] + 1.9),
       theDog = dog(S, SQ[0] - 1.5, SQ[1] + 1.2, theBall); // on the square, in the open
     // two village children in the open front of the sand: one pats a mound, the other rolls the ball back (sandkids.js)
     const theKids = sandKids(S, {
-      mound: [PLAY[0] - 0.9, PLAY[1] + 1.9],
-      stand: [PLAY[0] + 2.1, PLAY[1] + 0.0],
+      mound: [PLAY[0] - 0.9, PLAY[1] + 1.6],
+      stand: [PLAY[0] + 1.6, PLAY[1] + 0.7],
       y: H_GRASS + 0.02,
       ball: theBall,
       dog: theDog,
@@ -1294,7 +1296,11 @@ export default {
         if (post && post.tapHouse(k)) return;
         hh.openDoor(1.5, 0.45);
       });
-    S.tap(theShed, () => post && post.tapHouse('shed'));
+    // a tap on the shed: with the gardener's letter in her hand she brings it; else its door swings open on his tools
+    S.tap(theShed, () => {
+      if (post && post.state().held !== null) post.tapHouse('shed');
+      else theShed.peek();
+    });
     const win = windows(S, HOUSES, {
       peek: { raam: { win: 2, spec: PEOPLE3.raamvrouw } },
       onHouse: k => !!(post && post.tapHouse(k)),
@@ -1346,6 +1352,7 @@ export default {
           k === 'home' ? [HOUSE.x, HOUSE.z + HOUSE.d / 2 + 0.55] : k === 'shed' ? SHED_DOOR : HOUSES[k].doorAt,
         deliver: k => {
           if (HOUSES[k]) HOUSES[k].openDoor(2.2, 0.9);
+          if (k === 'shed') theShed.peek(2.6);
           if (k === 'raam') win.lookOut('raam', 1, 3);
         }
       });
@@ -1574,6 +1581,7 @@ export default {
         theBall.step(e.dt);
         theDog.step(e);
         theKids.step(e);
+        theShed.step(e.dt);
         thePen.step(e);
         for (const c of Object.values(live)) if (!c.f.perched) c.step(e);
         for (const m of mills) m.step(e);
@@ -1676,12 +1684,12 @@ export default {
         { name: 'bocht', zone: [-5.5, -11.6, -1.0, -3.4], span: 9, tall: 7, rise: 0.5 }, // the bend and the stair down: gliding with her, the treads and her feet in view
         {
           name: 'speeltuin',
-          zone: [PLAY[0] - 7.4, PLAY[1] - 4.4, PLAY[0] + 6.6, PLAY[1] + 4.2],
+          zone: [PLAY[0] - 6.6, PLAY[1] - 4.4, PLAY[0] + 6.2, PLAY[1] + 3.9],
           ax: PLAY[0],
           az: PLAY[1] + 0.4,
           fx: 0.45,
           fz: 0.4,
-          span: 13.5,
+          span: 11.5,
           rise: 0.37,
           yaw: 0.12
         }, // the playground, from its entrance at a child's height
