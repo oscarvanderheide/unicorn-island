@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="920" viewBox="0 0 1160 920">
+<title>Village proposal, north up. The scale bar is five steps.</title>
+<defs>
+ <g id="house" stroke="#794832" stroke-width="2">
+  <rect x="-24" y="-19" width="48" height="38" rx="3" fill="#fff1cd"/>
+  <path d="M-29 5 L-23 -22 H23 L29 5Z" fill="#c4684c"/>
+  <path d="M-6 19V9H6V19" fill="#516b72"/>
+ </g>
+</defs>
+<rect width="1160" height="920" fill="#b9dfe1"/>
+<g font-family="Helvetica, sans-serif" fill="#203e3d" font-size="18" text-anchor="middle">
+<text x="38" y="46" text-anchor="start" font-size="26" font-weight="bold">The walk from home</text>
+<text x="38" y="74" text-anchor="start">Village study   /   north up</text>
+<path d="M40 95v10h100V95" fill="none" stroke="#203e3d" stroke-width="3"/><text x="90" y="130">5 steps</text>
+<path d="M105 366 Q125 188 376 217 Q410 59 595 76 Q808 77 836 234 Q1047 212 1057 411 Q1140 612 922 648 Q855 872 672 841 Q473 846 492 620 Q420 638 353 633 Q256 728 135 608 Q5 595 66 455Z" fill="#ccda94" stroke="#f8dfa7" stroke-width="22"/>
+<path d="M390 256 Q405 82 583 91 Q756 98 764 239 L698 288 Q570 341 399 303Z" fill="#abc475" stroke="#9caa60" stroke-width="7"/>
+<path d="M108 477 Q139 426 223 457 L252 541 Q184 601 93 552Z" fill="#a9bf75"/>
+<ellipse cx="288" cy="324" rx="144" ry="81" fill="#f3d9a2"/>
+<path d="M618 445 Q662 337 825 350 Q958 380 907 493 Q818 579 686 516Z" fill="#f5e1b4"/>
+<g fill="none" stroke="#fdf2d1" stroke-width="16" stroke-linecap="round">
+ <path d="M560 170 Q535 237 635 225 Q710 217 681 290 Q646 358 724 415"/>
+ <path d="M657 443 Q477 373 390 435 Q364 453 337 384 M397 434 Q331 431 299 479 Q275 510 196 505"/>
+ <path d="M925 454 Q1003 385 964 235 M903 463 Q952 514 1047 512"/>
+ <path d="M742 510 Q718 568 722 707 Q767 766 836 679 Q855 608 860 511 L964 588"/>
+</g>
+<path d="M544 180 Q453 154 459 219 T565 263" fill="none" stroke="#e9a1a1" stroke-width="21" stroke-dasharray="4 4"/>
+<g fill="none" stroke="#527c51" stroke-width="22" stroke-linecap="round">
+ <path d="M413 287 Q520 324 632 277 M715 269 L743 249"/>
+ <path d="M447 316 L491 388 M506 441 L512 504 M157 424 Q238 398 327 433"/>
+ <path d="M550 650 L682 669 M756 678 L808 678"/>
+</g>
+<path d="M337 469 Q372 424 424 475 Q470 555 363 548 Q304 533 337 469Z" fill="#65b7c9"/>
+<path d="M397 515 C515 519 496 582 630 588 S815 571 875 617 Q901 640 914 681" fill="none" stroke="#65b7c9" stroke-width="31"/>
+<g stroke="#975d37" stroke-width="29" fill="none">
+ <path d="M723 559 L722 619 M858 579 L846 637 M964 249 V99 M1043 512H1158 M962 581 L993 675"/>
+</g>
+<g stroke="#ddb278" stroke-width="23" stroke-dasharray="5 2" fill="none">
+ <path d="M723 559 L722 619 M858 579 L846 637 M964 249 V99 M1043 512H1158 M962 581 L993 675"/>
+</g>
+<use href="#house" transform="translate(560 171) scale(1.35)"/>
+<use href="#house" transform="translate(617 378) rotate(-23)"/>
+<use href="#house" transform="translate(741 343) rotate(-8)"/>
+<use href="#house" transform="translate(811 319) rotate(6)"/>
+<use href="#house" transform="translate(881 349) rotate(19)"/>
+<use href="#house" transform="translate(914 409) rotate(32)"/>
+<use href="#house" x="810" y="769"/>
+<path d="M157 494 L190 445 L223 494Z" fill="#885ba0"/><rect x="167" y="494" width="46" height="31" fill="#be9dc8"/>
+<circle cx="780" cy="430" r="27" fill="#65b7c9" stroke="#fff9dc" stroke-width="8"/>
+<g stroke="#a56f48" stroke-width="12">
+ <path d="M560 704L671 716 M555 730L666 742 M552 756L663 768"/>
+</g>
+<g font-weight="bold">
+<text x="568" y="128">Home</text><text x="677" y="175">Pen</text>
+<text x="286" y="303">Playground</text>
+<text x="191" y="553">Fortune teller</text><text x="381" y="512">Pond</text>
+<text x="780" y="491">Square</text><text x="690" y="805">Kitchen gardens</text>
+<text x="960" y="81">Forest</text><text x="1092" y="481">Meadow</text><text x="1001" y="702">Jetty</text>
+</g>
+<text x="283" y="334">free sand</text><text x="530" y="395">arch</text>
+<text x="619" y="548">wheel</text><text x="923" y="707">fall</text>
+<text x="250" y="824">Cream paths · timber crossings</text>
+<text x="250" y="852">Dark green banks screen the next view</text>
+</g>
+</svg>

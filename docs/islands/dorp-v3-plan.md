@@ -1,0 +1,163 @@
+# The walk from home · village layout proposal · 20 December 2026
+
+**Claude, make the first thirty seconds work first.** A child coming out of the front door should want
+to stay in the garden. If she follows the one path out, she should be surprised to discover how many
+people live around the corner. On the way home, the noise and bustle should fall away before she sees
+her own flowers again. That's the quality Oscar is after in the reference to Aerith's house.
+
+Oscar asked for privacy, a playful lived-in square, meaningful bridges, a continuous boat ride, more room
+and playmates, and a reason for the pond, gardens and fortune teller to be where they are. The particular
+map, choreography and new play ideas below are proposals. Keep the approved [v2 activities](dorp-v2-plan.md).
+Everything is open from the first morning. No new errands, gates, dialogue or compulsory introductions.
+
+![Proposed village with home above a winding lane and two bridges into the gardens](dorp-v3.svg)
+
+North up. The diagram gives composition and paths. Fit the actual outline to the existing world sockets.
+Use local (x, z) **after** scaling. Start from the v2 map at 4fbe1ad. Keep forest x ≈ 10.2, meadow
+z ≈ 4.1, the pumpkin, zipline landing, jetty and mooring fixed. Spend the new land in the west and
+southwest. Check the neighbouring islands from above before extending any coast north.
+
+## The first walk, frame by frame
+
+1. **The doorstep** · door near (−10, −13), girl a step onto the lawn. In the current 750 × 313
+   start shot two enormous townhouses frame a slice of her house. Move the whole garden sideways
+   off that axis. Reserve the strip directly south of the door for low ground. No building there.
+   Keep the raised shelf, curl its front edge back at the right and remove the straight stair through
+   the houses. Frame the roof and chimney against a soft canopy, the door just left of centre, girl
+   clear against grass, a sweep of pink flowers curling from the left jamb into the foreground. Leave
+   enough empty lawn for two sisters to run a circle. A little gap on the right shows where the path
+   bends. Break up the line of identical flowerpots. Two pots by the step, one a little crooked, are enough.
+2. **The garden** · one settled, nearly north-facing view for the door, both beds and the first stretch
+   of path. The current narrow `thuis` zone loses the garden when she steps aside. Size the zone to the
+   space she plays in. Frame from inside the shelf and test the near edge as well as the centre.
+   Back and sides get round trees of different heights. Keep the near lip low. A picked flower,
+   one windmill she can run past and the paper plane at the turn give her reasons to linger.
+   Tuck the old unicorn pen behind an orchard shoulder on the right, reached off the lawn. It has
+   its own close view. Keep the pen letter accessible. No town roof, street lamp, bridge, playground,
+   passing postman or distant island in the home frame. No accordion or fountain audible here.
+3. **The bend** · walk right towards (−4, −10), turn south through the bank, descend the short
+   stair near (−4.5, −7), then curl left of the window lady's house into the square. A low stone
+   cheek and flowers on the inside, a taller leafy bank on the outside. Keep both treads and feet
+   readable. The garden slips out of frame before the town arrives. First a single bubble drifting
+   past the corner, then a striped awning and the sound of water. Release a bubble from the real
+   fountain towards this lane when she approaches if the ordinary cadence misses the moment.
+   No wait, cut or forced camera turn. Reverse the glide on the way up. Her flowers come into
+   view before the front door. No second stairs dropping her straight onto the forest highway.
+4. **The square** · settle as she clears the corner near (−2, −1). Fountain near (1, 0), just
+   below centre, clear sky or plaster behind its bubbles. Leave a full running circuit and an open
+   foreground of warm irregular cobbles. The stone fans out to each doorstep and narrows again
+   at the lanes. In v2 the paving is an oval in front of a straight row. Here the doors define its edge.
+
+   | Left to right in the shot | Staging |
+   | --- | --- |
+   | Clothes shop | Bring it forward on the west cheek, awning angled in. Leave the park arch visible past its side. |
+   | Gap for home, then window lady | Set her back. Keep the nest visible from the bend and a clear patch below her window. |
+   | Musician and post office | The high gable furthest back, then step the next roof down. A narrow stoop for the accordion man, off the postman's route. |
+   | Grandma | Turn the short east wing in towards the water. Her bench faces the pigeons, knitting silhouetted against plain wall, cat above. Leave the east exit below her. |
+
+   Keep the five existing fronts. Turn the end houses enough to see their side walls. Vary setbacks
+   by a doorway's depth, give one neighbour a tiny fenced garden and let another step straight onto
+   cobbles. Fit the fruit stall into the lane towards the gardens, clear of Grandma. From the fountain
+   she can see where to go west, south and east without seeing what fills those places.
+
+   **Play idea** · tap the fountain lip to send a small puff of soap bubbles over that side of the
+   rim. Try the other side, chase them, pop them by running through, scatter the pigeons and watch
+   them settle into the space she left. Keep the occasional unprompted bubbles. A held empty can
+   still fills first. Reuse `walkfx.js`. No new kiosk, button or reward. Let the postman be the one
+   adult crossing the square. He follows the bent line of doorsteps. Grandma knits, the window lady
+   occasionally leans out, the accordion waits for a tap. Keep the dog and the five optional letters
+   with the cap reward. Don't fire every neighbour's animation together on arrival.
+
+## A westward walk with two speeds
+
+**Through the rose arch** · the path narrows through a planted bank around (−13, −1). From the
+square see the arch and a glimpse of a moving swing when occupied. Beyond, split around the rising
+ground. Sand sweeps up to the right of a child facing west, reeds down to the left. Keep both paths
+tappable. A curving bank between sand and water hides the play equipment from the fisherman.
+
+**Playground** · centre around (−23.5, −5.5). Grow the west shoulder to fit about 14 × 8 steps
+of usable sand, up from 9.8 × 4.8. In the current shot the slide lands against the hedge and benches
+sit across the foreground. Put the swing back left with its full flight clear, slide back right aimed
+into a vacant landing, seesaw on the left flank. Move benches to the margins. Keep the middle and
+front free for running and the ball. Frame from the entrance at child scale, gliding closer only
+for a ride. If everything looks tiny, bring the toys in around the free sand.
+
+Two local children share the sand. One pats a mound while the other rolls the existing ball back if
+it comes near. Between turns they can trade places on foot. Give them pauses and an occasional glance
+at each other. Let her flatten the mound by running over it and help pat it back up. Keep them out
+of the swing arc, slide runout and sister's seesaw seat. A child gives way to the dog fetching the ball.
+Never duplicate the ball or make the player wait. Read STYLE before drawing. Test with both sisters,
+the unicorn and the two children present.
+
+**Pond** · move it downhill and a little east to (−19, 3.5). Give it an asymmetric deep bowl
+and a narrow southeastern lip. Approach along the north bank, then wrap to a clear near-bank
+view of reeds, ducks and fisherman across the water. Put his seat on the far shoulder out of the
+boat's path. Keep swimming, the pond secret and the duckling lap. At the lip a folded paper boat
+invites her downstream. Looking west, only the gold star peeks through pines.
+
+**Fortune teller** · follow the pond's west bank, round a pine-covered spur and up onto a raised
+shelf at (−28.5, 3.5). Fill the current thin join with real land. The hut belongs to the same bank.
+Two staggered groups of pines hide the door until the last turn. Leave the south side clear so the
+purple roof, tiny door and girl share the frame. Let her shake the pines on the climb, then choose
+to enter for a hint. Coming out, a sliver of pond shows the way back. No view of the slide or benches.
+
+## Follow one piece of water
+
+**Boat launch → wheel → garden bridge → shed bridge → sea.** Walk the north bank to follow it.
+The other route starts at the fruit stall and crosses the first bridge to the well. Return by the shed
+bridge to the jetty lane. Each crossing saves a real walk. No bridge to a patch of empty grass.
+
+- In `set-dorp.js` the brook is laid over walkable grass with `wade`. Two independent ribbons and
+  a separately placed fall continue past the actual shore. Replace these with one surveyed course.
+  Open the pond rim at the outlet, removing the stones across the flow. Narrow it between two
+  visible banks, recess the blue paper below the grass and show the cut edges. Carry both banks
+  all the way to a notch in the beach west of the jetty. Put the wheel on a bank with paddles dipping in.
+- Shape the coast in `lands.js` together with the channel. Both edges of the water need land under
+  them until the lip. At the grass edge fold the full wet width down the actual face to sand, carry
+  the shallow run between sand banks to sea level and end it **at** the surf. Derive intersections
+  from the final outlines. Check from shore height and overhead. No blue tongue over open sea,
+  grass seam, dry gap, uphill segment or white strip hanging in air.
+- Register deck floors before the channel and the channel before every overlapping grass or sand
+  floor. Give the open channel real steep banks with collision matching their visible faces.
+  Guard the pond throat with a low stone sill and rushes flanking a boat-width spillway. Keep the
+  pond swimmable. No walking, wading, swimming through the throat or skirting a bridge abutment
+  to cross the brook. A tap across routes over a deck. Test both directions, including diagonal
+  pushes and followers. The wheel, paper boat and wet letter respond from dry standing spots.
+- Derive the `brook.js` boat route and height from the same course. It must float through the
+  opening, disappear briefly under each deck, reappear on the current, tip down the fall and
+  bob on actual sea before soaking and sinking. Preserve relaunch. Check the whole trip moving
+  on foot as well as sampling positions. Keep the north bank walkable past the wheel and both bridges.
+
+**Kitchen gardens** · pull the beds together on the inside of the bend, west of the well near
+(−2, 14). The first bridge frames the well through a low hedge opening. Fan the working rows
+toward it, with the can within reach and the scarecrow at their far end. One shared hedge line
+joins the neighbours' beds. The sleeping gardener rests in the shed's shade by the return path.
+The shed door faces the path and accepts its letter. Frame rows, can and well together with a
+strip of water behind. No distant town facades above the crops. Grow, water, harvest, carry
+something back across to the stall. No new trading requirement.
+
+## Build and judge in this order
+
+1. **Land, silhouettes, camera.** Trace the new outline over a fresh `SETS=dorp` map. Draw the
+   door and toy clearances and camera footprints. Block in real house heights, banks and paths.
+   Show Oscar the doorstep, sideways at the flower bed, bend, first full square and returning
+   home at 750 × 313 before detailing. If any town roof intrudes, move the mass or change the
+   terrain. Blur, fading buildings and a tighter crop that removes the lawn all fail this check.
+2. **Crossings and walks.** Prove the water section above before planting. Walk each adjacent
+   pair of shots both ways with real phone taps, at most four taps per transition. Include square
+   to forest, meadow, jetty and the zipline return. Leave a patch of ground between UI buttons
+   for every exit. Check the same coast from flight. Photograph the playground, pond, hut and
+   gardens from their approaches as well as their centres. Each should be recognisable with its
+   main toy removed. If two places read as the same lawn, reshape the ground between them.
+3. **Life and continuity.** Re-anchor house solids, hinges, shutters, nest, letter drops and hand-ins,
+   post route, dog, gifts, coins, plane, hide spots and birdwatcher (`HIDES`, `WATCH`), story start,
+   bedroom return and final flight home. Check old saves on moved ground. Keep place and toy names.
+   Replace stale literal coordinates in tests with named places where possible. Test a new morning,
+   after hatching and at dusk. Verify that returning through the door still feels private.
+4. **Evidence with each pass.** Use the worktree ports and `cdp.mjs`. Run `t-paper-map` and
+   `t-dorp-look` for composition. Add a `?test` walk for the transitions and blocked crossings.
+   The existing look script teleports and cannot prove either. Run relevant parts of `t-paper-dorp`,
+   `t-dorp-houses`, `t-dorp-post`, `t-dorp-letters`, `t-dorp-brook`, `t-paper-pond` and
+   `t-paper-play` as those features move. Inspect overlaps, phone shots and watchdog frames.
+   No unresolved CONTINUITY lines. Share the map and the short walk in order, including the
+   reverse trip. Judge the sequence before adding more things.

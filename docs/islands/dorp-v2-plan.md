@@ -1,5 +1,8 @@
 # The village, version 2: proposal (2026-12-20, awaiting Oscar)
 
+**Next layout** — [The walk from home](dorp-v3-plan.md) proposes changes to the built version below.
+
+
 Oscar (2026-12-20): "no need for blocking areas; would be nice to have a real cozy but alive feel with other characters
 feeling like they are living there too; its alright to change the island size shape and layout; i like the feel of
 separate areas in the other island". Full proposal with beats: https://claude.ai/artifact/UPJjLZa6Xx9AzpwHP2EdUh

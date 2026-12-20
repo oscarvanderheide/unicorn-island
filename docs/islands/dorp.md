@@ -1,5 +1,8 @@
 # The village (`dorp`): inventory and brief
 
+**Next layout** — Read [The walk from home](dorp-v3-plan.md) first for the proposed redesign. The inventory below predates v2.
+
+
 Map: `SETS=dorp node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as of 2026-12-01 is next to this file
 (`dorp-map.jpg`, `dorp-map-labels.jpg`). The village stands at the world's origin, so the map's numbers are the set's own.
 `set-dorp.js` still writes many places at the old cramped measure times `K` (1.7); the table gives them worked out.
