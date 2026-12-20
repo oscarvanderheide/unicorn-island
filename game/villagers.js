@@ -161,6 +161,8 @@ export function postman(S, o) {
     const L = S.figure('brief' + i, PROPS3.brief);
     L.thing = true;
     L.g.visible = false;
+    // (one that lands on someone, the scarecrow's hat: it belongs against him)
+    if (o.on && o.on[i]) L.with = o.on[i];
     return { L, i, mode: 'away', fly: null, at: o.spots[i], t: Math.random() * 6 };
   });
   let held = null,
@@ -196,6 +198,8 @@ export function postman(S, o) {
     if (held) place(held); // (one at a time: the other goes back where it lay)
     held = l;
     l.mode = 'held';
+    // (it comes up into her hand, not there at once)
+    l.take = { from: [l.L.x, l.L.y, l.L.z], t: 0 };
     lastFound = 0;
     S.sfx.flutter ? S.sfx.flutter() : S.sfx.pop();
   };
@@ -311,7 +315,8 @@ export function postman(S, o) {
       const bagless = g.drop && !g.cap;
       if (capWalk) {
         // to her, then the cap
-        if (walkTo(S.girl.x + 0.9 * (f.x > S.girl.x ? 1 : -1), S.girl.z + 0.05, dt)) giveCap();
+        // (a step nearer the camera than she is: her unicorn stands beside her, at her own depth)
+        if (walkTo(S.girl.x + 0.9 * (f.x > S.girl.x ? 1 : -1), S.girl.z + 0.4, dt)) giveCap();
       } else if (bagless) {
         // his bag empty: he waits by his own door, scratching his head
         walkTo(home[0], home[1] + 0.3, dt);
@@ -377,10 +382,18 @@ export function postman(S, o) {
           L.tilt = l.wig > 0 ? Math.sin(l.wig * 30) * (long ? 0.35 : 0.18) : 0;
           L.floatY = L.y = l.at[1] + (l.wig > 0 ? Math.abs(Math.sin(l.wig * 15)) * 0.06 : 0);
         } else if (l.mode === 'held') {
-          const h = S.hand();
-          L.x = h.x;
-          L.z = h.z + 0.02;
-          L.floatY = L.y = h.y - 0.1;
+          const h = S.hand(),
+            k = l.take;
+          let u = 1;
+          if (k) {
+            k.t += dt;
+            u = Math.min(1, k.t / 0.3);
+            if (u >= 1) l.take = null;
+          }
+          const [ax, ay, az] = k ? k.from : [0, 0, 0];
+          L.x = ax + (h.x - ax) * u;
+          L.z = az + (h.z + 0.02 - az) * u;
+          L.floatY = L.y = ay + (h.y - 0.1 - ay) * u;
           L.tilt = 0;
         }
       }

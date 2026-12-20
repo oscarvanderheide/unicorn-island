@@ -414,11 +414,12 @@ export function fountain(S, x, y, z) {
       }
     }
   };
-  S.tap(g, () => {
+  S.tap(g, hit => {
     splashes++;
     S.sfx.splash();
     S.confetti(wx, y + 1.2, wz, ['#8fd0e0', '#f6efe2', '#7fbcc0'], 18, undefined, 3);
-    if (api.tapped) api.tapped();
+    // (with where the finger touched it, when a finger did: the side of the rim)
+    if (api.tapped) api.tapped(hit && hit.point ? [hit.point.x - wx, hit.point.z - wz] : null);
   });
   return api;
 }

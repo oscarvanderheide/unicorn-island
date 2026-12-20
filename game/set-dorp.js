@@ -845,7 +845,8 @@ export default {
       const [ax, az] = hh.loc(hh.doorX, hh.d / 2 + 0.5);
       lay(blob(ax, az, 0.95, 0.75, 610 + k.length, 18, 0.06), ground('cobble'));
     }
-    const OMA_BENCH = HOUSES.oma.loc(-0.6, HOUSES.oma.d / 2 + 0.55);
+    // (well clear of her door: who brings her a letter stands at the door, not in front of her)
+    const OMA_BENCH = HOUSES.oma.loc(-1.15, HOUSES.oma.d / 2 + 0.55);
     // two benches looking at the pond, one at the square
     const benches = [
       [PLAY[0] - 5.6, PLAY[1] - 2.9],
@@ -1082,6 +1083,24 @@ export default {
     ];
     // the park's hedge: clipped beech from the hill's corner down to the brook, the lane through a white arch with roses
     // (village.js). It parts the park from the square, it does not shut it: the arch is always open
+    // behind the shop, from each back corner to the foot of her shelf: nobody walks round the back of it, out of sight
+    for (const sx of [-1.65, 1.65]) {
+      const c = Math.cos(SHOP_YAW),
+        n = Math.sin(SHOP_YAW),
+        bx = SHOP[0] + sx * c - 1.0 * n,
+        bz = SHOP[1] - sx * n - 1.0 * c;
+      hedge(
+        S,
+        [
+          [bx, edge(HIGH, bx, 'z') + 0.3],
+          [bx, bz - 0.15]
+        ],
+        H_GRASS,
+        [],
+        40 + sx,
+        0.7
+      );
+    }
     // (the hedge jogs where the lane goes through, and the arch stands across the jog, turned towards the square: seen
     // square on from the south it was a thin white line)
     hedge(
@@ -1233,6 +1252,7 @@ export default {
           [F[0] - 7.9, 1.6, F[1] + 0.25, true, H_GRASS],
           [PEN[0] - 0.5, H_HIGH + 0.02, PEN[3] + 0.5]
         ],
+        on: { 3: crow.f },
         doors: { muzikant: 0, raam: 1, oma: 2, shed: 3, home: 4 },
         doorAt: k =>
           k === 'home' ? [HOUSE.x, HOUSE.z + HOUSE.d / 2 + 0.55] : k === 'shed' ? SHED_DOOR : HOUSES[k].doorAt,
@@ -1279,8 +1299,30 @@ export default {
     const theNest = nest(S, ...(([nx, nz]) => [nx, H_GRASS + 2.3, nz])(HOUSES.raam.loc(-HOUSES.raam.w / 2 - 0.06, HOUSES.raam.d / 2 - 0.3)));
     const thePlane = plane(S, -6.3, H_HIGH, -9.0); // a paper aeroplane on the terrace: thrown from up here it sails out over the village (toys.js)
     const flipper = dolphin(S, EAST); // leaps over her once on every crossing of the long bridge (critters2.js)
-    theFountain.tapped = () => {
-      if (theFarm.holding() && !theFarm.full()) S.walkBeside(SQ[0], SQ[1], () => theFarm.fill(), 1.45, 1.6);
+    // a tap on the fountain: an empty can in her hand fills first; otherwise a small puff of soap bubbles goes out over the
+    // side of the rim the finger touched, to chase and pop (docs/islands/dorp-v3-plan.md, "Play idea")
+    theFountain.tapped = side => {
+      if (theFarm.holding() && !theFarm.full()) {
+        S.walkBeside(SQ[0], SQ[1], () => theFarm.fill(), 1.45, 1.6);
+        return;
+      }
+      const [wx, wz] = S.at(SQ),
+        d = side && Math.hypot(side[0], side[1]) > 0.15 ? side : [S.girl.x - wx, S.girl.z - wz];
+      fountainBubbles.puff(d[0], d[1]);
+    };
+    // and one bubble let go towards the lane from home each time she comes down the stair (the ordinary ones never drift
+    // that far): the first sign of the square, coming past the shop's corner
+    let laneBubble = false;
+    const laneStep = () => {
+      const g = S.girl,
+        [wx, wz] = S.at(SQ),
+        x = g.x - wx + SQ[0],
+        z = g.z - wz + SQ[1];
+      if (z < -9) laneBubble = false;
+      else if (!laneBubble && Math.abs(x - STAIR_X) < 1.2 && z > STAIR_TOP + 0.6 && z < STAIR_FOOT + 1.5) {
+        laneBubble = true;
+        fountainBubbles.puff(STAIR_X + 1.2 - SQ[0], STAIR_FOOT + 2.4 - SQ[1], 1, 1.25);
+      }
     };
 
     /* ---------------- trees and grass, planted (docs/plan/look.md, "How things are planted"; docs/islands/dorp.md) ----------------
@@ -1451,6 +1493,7 @@ export default {
         theFountain.step(e);
         pigeons.step(e);
         fountainBubbles.step(e);
+        laneStep();
         for (const b of beds) b.step(e);
         bedFlowers.step(e);
         bunch.step(e);

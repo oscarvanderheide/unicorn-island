@@ -268,7 +268,42 @@ export function bubbles(S, x, y, z, o = {}) {
     S.sfx.pop();
     S.confetti(b.x, b.y, b.z, ['#fffdf8', '#dff1f6', '#f6dbe8'], 5, undefined, 0.6);
   };
+  // one more bubble, off towards `a` (radians round the fountain) at speed `sp`, after `delay`, from `out` off its middle
+  const make = (a, sp, delay, out) => {
+    let b = all.find(b => !b.on);
+    if (!b) {
+      const s = new THREE.Sprite(mat);
+      s.userData.live = true;
+      s.renderOrder = 3;
+      S.world(s);
+      all.push((b = { s }));
+    }
+    Object.assign(b, {
+      on: true,
+      x: wx + Math.cos(a) * out,
+      z: wz + Math.sin(a) * out,
+      y: (S.heightAt(wx, wz) ?? 0) + y,
+      vx: Math.cos(a) * sp,
+      vz: Math.sin(a) * sp * 0.8,
+      vy: 0.35 + R() * 0.25,
+      r: 0.13 + R() * 0.11,
+      age: 0,
+      life: 9 + R() * 6,
+      ph: R() * 6.283,
+      delay,
+      hover: 0.55 + R() * 0.6
+    });
+    b.s.visible = false;
+    blown++;
+  };
   return {
+    /** a small puff of `n` bubbles over the side of the rim towards (dx, dz), the world's measure: a tap on the lip.
+     *  `sp`: how fast they set off (a fast one drifts a few steps before it hovers) */
+    puff(dx, dz, n = 4, sp = 0.5) {
+      const a0 = Math.atan2(dz, dx);
+      for (let k = 0; k < n && all.filter(b => b.on).length < MAX + 4; k++)
+        make(a0 + (R() - 0.5) * (n > 1 ? 1.1 : 0.15), sp * (0.75 + R() * 0.5), k * 0.12, 0.55);
+    },
     state: () => ({
       out: all.filter(b => b.on).length,
       pops,
@@ -288,35 +323,7 @@ export function bubbles(S, x, y, z, o = {}) {
       if (near && (next -= dt) <= 0) {
         next = 2.5 + R() * 3.5;
         const n = 1 + Math.floor(R() * 3);
-        for (let k = 0; k < n && all.filter(b => b.on).length < MAX; k++) {
-          let b = all.find(b => !b.on);
-          if (!b) {
-            const s = new THREE.Sprite(mat);
-            s.userData.live = true;
-            s.renderOrder = 3;
-            S.world(s);
-            all.push((b = { s }));
-          }
-          const a = R() * Math.PI * 2,
-            sp = 0.25 + R() * 0.35;
-          Object.assign(b, {
-            on: true,
-            x: wx + Math.cos(a) * 0.3,
-            z: wz + Math.sin(a) * 0.3,
-            y: (S.heightAt(wx, wz) ?? 0) + y,
-            vx: Math.cos(a) * sp,
-            vz: Math.sin(a) * sp * 0.8,
-            vy: 0.35 + R() * 0.25,
-            r: 0.13 + R() * 0.11,
-            age: 0,
-            life: 9 + R() * 6,
-            ph: R() * 6.283,
-            delay: k * 0.25,
-            hover: 0.55 + R() * 0.6
-          });
-          b.s.visible = false;
-          blown++;
-        }
+        for (let k = 0; k < n && all.filter(b => b.on).length < MAX; k++) make(R() * Math.PI * 2, 0.25 + R() * 0.35, k * 0.25, 0.3);
       }
       const who = movers(S);
       for (const b of all) {
