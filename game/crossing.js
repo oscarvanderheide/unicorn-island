@@ -424,7 +424,7 @@ function bush(S, x, z, seed, onTap, onSquish, templates) {
     random = rng(seed * 57);
   // A fan of landing spots facing the open lawn. Leave room between neighbouring fruit.
   const landings =
-    seed < 702
+    seed !== 703
       ? [
           [0.7, 0.96],
           [0.08, 1.35],
@@ -489,7 +489,7 @@ function bush(S, x, z, seed, onTap, onSquish, templates) {
         S.root.attach(berry);
         start.copy(berry.position);
         const [dx, dz] = landings[k];
-        end.set(x + inward * dx, 0.074, z + dz);
+        end.set(x + (seed === 700 ? dx : -dx), 0.074, z + dz);
       },
       step(dt) {
         if (spot === -1) return;

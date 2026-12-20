@@ -606,7 +606,7 @@ export default {
       const l = Math.hypot(L[k][0] - CR[0], L[k][1] - CR[1]);
       return [(L[k][0] - CR[0]) / l, (L[k][1] - CR[1]) / l];
     };
-    const cross = crossing(S, BEECH, [...BUSHES, [BELLS[0] + 1.6, BELLS[1] - 1], [tx + 3.1, tz + 1.6]], {
+    const cross = crossing(S, BEECH, [...BUSHES, [BELLS[0] + 0.79, BELLS[1] - 0.76], [tx + 3.1, tz + 1.6]], {
       grot: wayOut(WAYS[1][0], 2),
       heks: wayOut(WAYS[3][0], 2),
       hut: wayOut(WAYS[2][0], 2),
@@ -890,7 +890,10 @@ export default {
     const fernBeds = findSpots(FR, 7, 5, anywhere, fernOk),
       rings = findSpots(FR, 6, 5, anywhere, inWood, fernBeds),
       carpets = findSpots(FR, 12, 3.4, anywhere, inWood, rings),
-      bells = [BELLS, [gx - 1.8, gz - 2.1]]; // (none by the nook: there they stood between her and the witch)
+      bells = [
+        [BELLS[0] - 0.95, BELLS[1] - 0.79, 0.53, 0.32, 6],
+        [gx - 1.8, gz - 2.1, 1.2, 0.7, 12]
+      ]; // (none by the nook: there they stood between her and the witch)
     // the ferns and the fairy rings' toadstools cut from paper, all of them one piece (cardfield.js)
     // (the ferns bend aside as she walks through them and spring back: cardField's sway)
     const shrooms = cardField(S, { toadstool: TOADSTOOL, fern: FERNCARD }, null, { sway: ['fern'] }),
@@ -924,8 +927,8 @@ export default {
       405,
       fallenLeaf
     );
-    const flowers = bells.flatMap(([cx, cz]) =>
-      inOval(FR, cx, cz, 1.2, 0.7, 12, 0.26, okAt).map(([x, z, rr]) => [
+    const flowers = bells.flatMap(([cx, cz, width, depth, count]) =>
+      inOval(FR, cx, cz, width, depth, count, 0.26, okAt).map(([x, z, rr]) => [
         ...spotAt(x, z),
         { kind: 'spike', col: '#bba6ea', big: 1.25 - rr * 0.35 }
       ])
@@ -1024,7 +1027,7 @@ export default {
       live.eekhoorn3
     ]);
     const flies = {
-      vlinder1: butterfly(S, BELLS[0] + 0.4, BELLS[1] - 0.3, 'v1'),
+      vlinder1: butterfly(S, BELLS[0] - 1, BELLS[1] - 0.68, 'v1'),
       vlinder2: butterfly(S, ox, oz + 0.3, 'v2', '#bba6ea', '#f6efe2')
     };
 
