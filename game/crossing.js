@@ -383,7 +383,7 @@ const bushDrawing = v => ({
       0.8
     );
     ink(g, 'rgba(255,255,235,.14)', E(80, 36, 14, 4, -0.2));
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 6; i++) {
       const x = 30 + R() * 110,
         y = 50 + R() * 40;
       piece(g, '#d9574f', E(x, y, 4.2, 4.2), 0.4);
@@ -391,6 +391,17 @@ const bushDrawing = v => ({
     }
   }
 });
+// A seventh berry sits on the bush as its own small paper cutout.
+const ripe = {
+  w: 80,
+  h: 80,
+  draw(g) {
+    piece(g, '#bb4045', E(40, 42, 29, 28));
+    ink(g, '#de514b', E(37, 39, 26, 24));
+    ink(g, '#ffb8a0', E(26, 33, 6, 4, -0.65));
+    piece(g, '#739441', E(46, 15, 12, 5, -0.4), 0.4);
+  }
+};
 function bush(S, x, z, seed, onTap) {
   // (x, z: the set's measure; what it gives back, the world's)
   const [wx, wz] = S.at([x, z]),
@@ -404,47 +415,83 @@ function bush(S, x, z, seed, onTap) {
   turn.add(standCard(bushDrawing(seed % 4), seed % 2 ? 0.94 : 1.03));
   S.solid({ x, z, r: 0.55 });
   S.tap(g, onTap, 'struik' + seed);
-  const dropGeo = new THREE.CircleGeometry(0.04, 7);
-  const berry = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), paper('#df364c'));
+  const berry = new THREE.Group(),
+    fruit = standCard(ripe, 0.116);
+  fruit.position.y = -0.058;
   berry.userData.live = true;
-  berry.visible = false;
-  S.root.add(berry);
+  berry.add(fruit);
+  const inward = seed % 2 ? -1 : 1;
+  const stain = new THREE.Mesh(new THREE.CircleGeometry(0.103, 11), paper('#c54a51'));
+  stain.rotation.x = -Math.PI / 2;
+  stain.userData.live = true;
+  S.root.add(stain);
   let age = 0,
-    squash = 0;
-  const squish = () => {
-    if (!berry.visible || age < 0.46 || squash) return;
-    squash = 0.001;
-    S.sfx.pop();
-    S.confetti(wx, 0.14, wz + 0.87, ['#df364c', '#f78886'], 9, dropGeo, 0.72);
+    squash = 0,
+    wob = 0;
+  const reset = () => {
+    turn.add(berry);
+    berry.position.set(inward * 0.22, 0.51, 0.015);
+    berry.rotation.set(0, 0, 0);
+    berry.visible = true;
+    stain.visible = false;
+    age = squash = 0;
   };
-  S.tap(berry, squish, 'bes' + seed);
-  let wob = 0;
+  reset();
+  const start = new THREE.Vector3(),
+    end = new THREE.Vector3();
+  const dropGeo = new THREE.CircleGeometry(0.018, 7);
+  const point = () => S.at([berry.position.x, berry.position.z]);
+  S.tap(
+    berry,
+    () => {
+      if (berry.parent === turn) return onTap();
+      if (!squash) S.walkThen(...S.at([end.x, end.z]), () => {});
+    },
+    'bes' + seed
+  );
   return {
     g,
     x: wx,
     z: wz,
+    fruit: () => (berry.parent === turn ? null : { at: point(), squash: !!squash }),
     drop() {
-      if (berry.visible) return;
-      berry.visible = true;
-      berry.scale.setScalar(1);
-      age = squash = 0;
+      if (berry.parent !== turn) return;
+      S.root.attach(berry);
+      start.copy(berry.position);
+      // Roll out of the bush's solid footprint, towards the clearing.
+      end.set(x + inward * (seed < 702 ? 0.7 : 1.14), 0.074, z + (seed < 702 ? 0.96 : 0.35));
     },
     shake(k = 1) {
       wob = Math.max(wob, k);
     },
     step(dt) {
-      if (berry.visible) {
+      if (berry.parent !== turn) {
         age += dt;
-        const u = Math.min(1, age / 0.46);
-        berry.position.set(x, 0.16 + (1 - u) * 0.43 + Math.sin(u * Math.PI) * 0.29, z + 0.12 + u * 0.75);
-        if (S.girl.walking && Math.hypot(S.girl.x - wx, S.girl.z - wz - 0.87) < 0.36) squish();
+        const fall = Math.min(1, age / 0.32),
+          roll = Math.min(1, Math.max(0, (age - 0.32) / 0.82)),
+          bounce = Math.min(1, roll * 3.6),
+          progress = 0.26 * fall + 0.74 * roll * (2 - roll);
+        berry.position.lerpVectors(start, end, progress);
+        berry.position.y = start.y + (end.y - start.y) * fall * fall + 0.072 * Math.sin(Math.PI * bounce);
+        fruit.rotation.z = -inward * roll * (2 - roll) * 13;
+        const [fx, fz] = point();
+        if (!squash && fall === 1 && S.girl.walking && Math.hypot(S.girl.x - fx, S.girl.z - fz) < 0.29) {
+          berry.visible = false;
+          stain.visible = true;
+          stain.position.set(berry.position.x, 0.038, berry.position.z);
+          squash = 0.001;
+          S.sfx.pop();
+          S.confetti(fx, 0.08, fz, ['#d9574f', '#fb9687'], 7, dropGeo, 0.55);
+        }
         if (squash) {
           squash += dt;
-          const size = 1.65 * Math.min(1, Math.max(0, 2 - squash));
-          berry.scale.set(size, 0.12, size);
-          berry.position.y = 0.043;
+          const size = Math.min(1, squash * 12, Math.max(0, 2 - squash));
+          stain.scale.set(size, size * 0.78, 1);
         }
-        if (age > 14 || squash >= 2) berry.visible = false;
+        if (age > 16 || squash >= 2) {
+          fruit.rotation.z = 0;
+          reset();
+        }
       }
       if (wob > 0) {
         wob = Math.max(0, wob - dt * 2.2);
@@ -599,7 +646,15 @@ export function crossing(S, c, spots, ways) {
     tree,
     sign,
     bushes,
-    state: () => ({ mode: me.mode, at: me.at, found: me.found, peeking: me.peek > 0, sister: !!zs(), sign: shown }),
+    state: () => ({
+      mode: me.mode,
+      at: me.at,
+      found: me.found,
+      peeking: me.peek > 0,
+      sister: !!zs(),
+      sign: shown,
+      berries: bushes.map(b => b.fruit())
+    }),
     step({ dt }) {
       tree.step(dt);
       for (const b of bushes) b.step(dt);

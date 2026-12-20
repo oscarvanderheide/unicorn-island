@@ -20,9 +20,15 @@ export default async function (t) {
   await t.sleep(2500);
   await t.shot('tmp-shots/cross.png');
   await t.ev("__p.tap('struik701')");
-  await t.sleep(800);
+  const berry = "__p.toy('verstoppertje').berries[1]";
+  await t.sleep(370);
+  const falling = await t.ev(berry);
+  await t.sleep(1100);
+  const rolled = await t.ev(berry);
+  assert(Math.hypot(rolled.at[0] - falling.at[0], rolled.at[1] - falling.at[1]) > 0.15);
   await t.shot('tmp-shots/berry.png');
-  await t.ev("__p.tap('bes701')");
+  await t.ev(`__p.walkTo(...${JSON.stringify(rolled.at)})`);
+  assert(await until(berry + '?.squash', 6), 'stepping on the berry squashes it');
   await t.ev("__p.tap('lieveheersbeestje0')");
   await t.sleep(500);
   await t.shot('tmp-shots/bug.png');
@@ -57,6 +63,15 @@ export default async function (t) {
   await until("__p.toy('hol').opened[2]", 12);
   await t.shot('tmp-shots/stream.png');
   assert(await t.ev("__p.toy('hol').opened[2]"));
+  // Cross the running water between the last two wheels.
+  const [x, z] = await t.ev("__p.places('hol').three");
+  await t.ev(`__p.placeAt(${x - 1.6},${z - 1})`);
+  await t.sleep(1000);
+  await t.ev(`__p.walkTo(${x - 0.4},${z - 1})`);
+  assert(await until(`Math.abs(__p.info().girl[0]-(${x - 0.4}))<0.15`, 4));
+  await t.sleep(500);
+  assert(await t.ev('__p.info().girl[2] >= 0.07'), 'feet on top of the water');
+  await t.shot('tmp-shots/shoes.png');
   await t.ev("__p.placeAt(...__p.places('hol').nest)");
   await t.sleep(2600);
   await t.click(...(await t.ev("__p.screen('nest')")));

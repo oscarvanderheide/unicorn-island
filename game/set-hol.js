@@ -13,7 +13,7 @@
 //      and opens
 //   4. the nest, and in it the egg. A tap: she takes it, holds it up, and from then on it hops along behind her
 import { THREE, paper, slab, card, blob, circlePts, facet, edgeMat, whiteEdge, PAPER, paperBump } from './kit.js';
-import { cutout, E, piece, ink } from './cut.js';
+import { cutout, E, C, U, S as shape, piece, ink } from './cut.js';
 
 /** a mushroom cut from paper: a domed cap of colour `c` with pale spots on a white stem. A card, its foot at its bottom;
  *  it glows in its own colour (emissiveMap), as much as its material's emissiveIntensity says */
@@ -86,6 +86,62 @@ import { EGG } from './quest.js';
 import { gift } from './gear.js';
 import { openPuzzle, pictureCanvas, paintStone, PW, PH } from './holpuzzle.js';
 import { nestModel } from './hatch.js';
+
+// A ring of cut paper with open spaces between the spokes. The pale handle
+// travels with the wheel so even a quarter turn is easy to follow.
+function wheelDrawing(col) {
+  return g => {
+    const point = (a, r) => [100 + r * Math.sin(a), 100 - r * Math.cos(a)];
+    const rim = Array.from({ length: 24 }, (_, j) =>
+      C(...point((j * Math.PI) / 12, 72), ...point(((j + 1) * Math.PI) / 12, 72), 10)
+    );
+    for (let j = 0; j < 6; j++) {
+      const a = (j * Math.PI) / 3;
+      piece(g, '#ad7449', C(100, 100, ...point(a, 73), 6, 9));
+    }
+    piece(g, col, U(...rim));
+    for (let j = 0; j < 6; j++) {
+      const a = (j * Math.PI) / 3;
+      piece(g, col, E(...point(a, 78), 10, 14, a), 0.5);
+      ink(g, '#fff1c8', E(...point(a, 74), 3.7, 3.7));
+      piece(g, '#86a658', E(...point(a + 0.29, 30), 7, 14, a + 0.65), 0.5);
+    }
+    piece(g, '#fff0bd', E(100, 100, 21, 21));
+    piece(g, '#e8b34e', E(100, 100, 14, 14));
+    ink(g, '#fff0bd', E(96, 96, 4, 4));
+    piece(g, '#fbefca', E(100, 27, 11, 13));
+    ink(g, '#70bbbe', E(100, 29, 6, 7));
+  };
+}
+function springDrawing(g) {
+  piece(g, '#877564', E(80, 60, 54, 45));
+  piece(g, '#574948', E(80, 62, 32, 28));
+  for (const [x, y, a] of [
+    [34, 59, -0.35],
+    [49, 30, 0.65],
+    [86, 21, -0.1],
+    [124, 41, 0.95],
+    [132, 74, 1.8]
+  ])
+    piece(g, '#c8af94', E(x, y, 21, 14, a));
+  piece(g, '#89a65e', U(E(47, 20, 20, 8, -0.3), E(66, 16, 12, 8), E(119, 28, 16, 8, 0.3)));
+  piece(
+    g,
+    '#8bd3d2',
+    shape([
+      [52, 64],
+      [77, 48],
+      [99, 59],
+      [94, 109],
+      [109, 164],
+      [53, 164],
+      [68, 110]
+    ])
+  );
+  ink(g, '#e1f7ed', C(76, 67, 80, 138, 4, 2));
+  ink(g, '#62b6bf', C(88, 80, 88, 119, 2, 3));
+  piece(g, '#d7f0e6', U(E(61, 155, 17, 8), E(91, 151, 16, 12), E(104, 158, 17, 6)));
+}
 
 const W = 33,
   D = 6,
@@ -179,6 +235,8 @@ export default {
       m.position.set(s * (W / 2 + 0.5), 0, -0.1);
       root.add(m);
     }
+    // The first floor under a foot wins, so register the stream before the cave.
+    const streamFloor = S.floor(0.074, rect(0.82, -2.75, 6.65, 2.52));
     S.floor(
       0,
       FLOOR.map(([x, z]) => [x * 0.975, z * 0.93])
@@ -692,8 +750,10 @@ export default {
           p = curve.getPointAt(u),
           t = curve.getTangentAt(u),
           l = Math.hypot(t.x, t.z) || 1,
-          nx = ((-t.z / l) * w) / 2,
-          nz = ((t.x / l) * w) / 2;
+          // Slightly uneven scissor cuts, tapering to the same width at each join.
+          half = w / 2 + 0.013 * Math.sin(u * 5 * Math.PI) * Math.sin(u * Math.PI),
+          nx = (-t.z / l) * half,
+          nz = (t.x / l) * half;
         pos.push(p.x + nx, y, p.z + nz, p.x - nx, y, p.z - nz);
         if (i < N) idx.push(2 * i, 2 * i + 2, 2 * i + 1, 2 * i + 1, 2 * i + 2, 2 * i + 3);
       }
@@ -708,12 +768,11 @@ export default {
       return m;
     };
     const curve = pts => new THREE.CatmullRomCurve3(pts.map(([x, z]) => new THREE.Vector3(x, 0, z)));
-    const waterMat = new THREE.MeshStandardMaterial({
-      color: '#8fc3e0',
-      emissive: '#6fa8cc',
-      emissiveIntensity: 0.35,
-      roughness: 0.35
-    });
+    const waterMat = paper('#83cdce');
+    const bed = (c, parent = root) => {
+      ribbonOn(c, 0.44, 0.051, paper('#f6e8cd'), parent);
+      ribbonOn(c, 0.365, 0.056, paper('#698c90'), parent);
+    };
     const BASIN = FL,
       SPRING = [1.8, -2.58],
       DR = 0.62,
@@ -739,22 +798,43 @@ export default {
       [rim(2, 1), [5.1, 1.42], BASIN]
     ].map(pts => {
       const c = curve(pts);
-      ribbonOn(c, 0.43, 0.05, paper('#726459'));
-      const w = ribbonOn(c, 0.25, 0.062, waterMat);
+      bed(c);
+      const w = ribbonOn(c, 0.295, 0.062, waterMat);
       w.userData.live = true;
       w.geometry.setDrawRange(0, 0);
       return { c, len: c.getLength(), water: [w], f: 0 };
     });
-    const wheelColors = ['#ea9361', '#93cb87', '#be94db'];
+    const wheelColors = ['#e78a56', '#89b762', '#b08ad4'];
+    // Support both feet on the paper stream, even while the channel fills or
+    // a tile turns. The fixed links run along the two axes of the floor.
+    streamFloor.fn = (wx, wz) => {
+      const x = wx - wx0,
+        z = wz - wz0;
+      let gap = Infinity;
+      for (const q of DISCS) gap = Math.min(gap, Math.hypot(x - q.at[0], z - q.at[1]) - DR);
+      for (const q of SEGS) {
+        const a = q.c.points[0],
+          b = q.c.points.at(-1);
+        gap = Math.min(
+          gap,
+          Math.hypot(
+            Math.max(0, Math.min(a.x, b.x) - x, x - Math.max(a.x, b.x)),
+            Math.max(0, Math.min(a.z, b.z) - z, z - Math.max(a.z, b.z))
+          ) - 0.25
+        );
+      }
+      for (const [px, pz] of [SPRING, BASIN]) gap = Math.min(gap, Math.hypot(x - px, z - pz) - 0.5);
+      return 0.074 * Math.max(0, Math.min(1, (0.32 - gap) / 0.2));
+    };
     const discs = DISCS.map((q, i) => {
       const g = new THREE.Group();
       g.position.set(q.at[0], 0, q.at[1]);
       g.userData.live = true;
       root.add(g);
-      const top = slab(circlePts(DR, 440 + i, 30), 0.045, 0.045, P('stone'), P('stone2'));
+      const top = slab(circlePts(DR, 440 + i, 30), 0.045, 0.045, paper('#f2dfbc'), whiteEdge);
       delete top.userData.slab;
       g.add(top);
-      const ring = new THREE.Mesh(new THREE.RingGeometry(DR - 0.07, DR, 30), paper(wheelColors[i]));
+      const ring = new THREE.Mesh(new THREE.RingGeometry(DR - 0.115, DR - 0.025, 30), paper(wheelColors[i]));
       ring.rotation.x = -Math.PI / 2;
       ring.position.y = 0.047;
       g.add(ring);
@@ -769,31 +849,19 @@ export default {
           ),
         c = channel(a, b),
         rc = channel(b, a);
-      ribbonOn(c, 0.43, 0.05, paper('#726459'), g, 24);
+      bed(c, g);
       // (two waters, one for each way it can come in)
       const water = [c, rc].map(cc => {
-        const w = ribbonOn(cc, 0.25, 0.062, waterMat, g, 24);
+        const w = ribbonOn(cc, 0.295, 0.062, waterMat, g, 24);
         w.geometry.setDrawRange(0, 0);
         return w;
       });
       const d = { g, ...q, i, len: c.getLength(), water, f: 0, from: 0, rot: -q.r * (Math.PI / 2), turning: 0, wob: 0 };
-      const wheel = new THREE.Group();
+      const wheel = paperCard(200, 200, wheelDrawing(wheelColors[i]), 1.32);
       wheel.position.set(2.96 + i * 1.33, 0.76, -D / 2 + 0.32);
       wheel.userData.live = true;
       root.add(wheel);
       d.wheel = wheel;
-      const add = (geo, mat, depth) => {
-        const part = new THREE.Mesh(geo, mat);
-        part.position.z = depth;
-        wheel.add(part);
-        return part;
-      };
-      add(new THREE.CircleGeometry(0.58, 32), P('rock3'), 0);
-      add(new THREE.TorusGeometry(0.48, 0.085, 8, 32), paper(wheelColors[i]), 0.09);
-      for (let j = 0; j < 3; j++)
-        add(new THREE.BoxGeometry(0.95, 0.075, 0.07), P('gold'), 0.07).rotation.z = (j * Math.PI) / 3;
-      add(new THREE.SphereGeometry(0.14, 12, 8), P('gold'), 0.11);
-      add(new THREE.SphereGeometry(0.11, 12, 8), P('stone'), 0.19).position.y = 0.48;
       S.tap(wheel, () => turn(d), 'schijf' + i);
       return d;
     });
@@ -823,19 +891,9 @@ export default {
     // the spring: a lip of stone in the back wall, a thin fall of water, a little pool at its foot
     {
       const [x, z] = SPRING;
-      const arch = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.105, 8, 24), P('stone'));
-      arch.position.set(x, 1.12, -2.89);
-      root.add(arch);
-      const hole = new THREE.Mesh(new THREE.CircleGeometry(0.31, 28), P('rock3'));
-      hole.position.set(x, 1.12, -2.92);
-      root.add(hole);
-      const arc = new THREE.CubicBezierCurve3(
-        new THREE.Vector3(x, 1.08, -2.91),
-        new THREE.Vector3(x, 1.08, z),
-        new THREE.Vector3(x, 0.89, z),
-        new THREE.Vector3(x, 0.05, z)
-      );
-      root.add(new THREE.Mesh(new THREE.TubeGeometry(arc, 20, 0.12, 10), waterMat));
+      const spring = paperCard(160, 180, springDrawing, 1.22);
+      spring.position.set(x, 0.56, z);
+      root.add(spring);
       root.add(slab(blob(x, z, 0.55, 0.4, 977, 32, 0.03), 0.049, 0.049, P('stone'), P('stone2')));
       root.add(slab(blob(x, z, 0.45, 0.32, 977, 32, 0.03), 0.065, 0.02, waterMat, whiteEdge));
     }
