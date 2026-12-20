@@ -350,7 +350,7 @@ function beech(S, x, z, onTap) {
 }
 
 /* ---------------- the bushes she hides behind ---------------- */
-/** a bush cut from paper: three greens in lumps, red berries on the front. `v` (0..3) its own cut and berries. 170 x 112: as
+/** a bush cut from paper: three greens in lumps, rainbow berries on the front. `v` (0..3) its own cut and berries. 170 x 112: as
  *  wide and as tall as the round bushes were, so her sister crouched behind it is hidden and her head shows when she peeks */
 const bushDrawing = v => ({
   w: 170,
@@ -619,7 +619,7 @@ export function crossing(S, c, spots, ways) {
         stepsLeft = 6;
         juice = 8;
       },
-      i === 3 ? fruit : branches.map(() => fruit[[0, 5, 1][i]])
+      fruit
     )
   );
   const COUNT = [523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319]; // ten notes up: one, two, three ... ten
