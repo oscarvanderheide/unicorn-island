@@ -658,7 +658,7 @@ export default {
       [...along(WAYS[1][0], 0.39, 1.65), 'stone'], // (beside the way down from the cave, near its foot, on the beech's side)
       [...along(WAYS[3][0], 0.3, 1.0), 'log'], // (beside the way west, a little way along)
       [WR[0] + 4.4, WR[1] - 1.2, 'pine'], // (up in a pine at the witch's garden's east side: the wood's own pine nearest this spot)
-      [...along(WAYS[9][0], 0.75, -1.0), 'fern'] // (beside the way down from her garden to the nook)
+      [...along(WAYS[9][0], 0.56, -1.65), 'fern'] // (beside the way down from her garden to the nook)
     ];
     // every spot where she walks, and from where its camera looks: a tree may stand south of her (towards the camera) only
     // as tall as the line from the camera to her head lets it. At d steps from her towards a camera D back and H high, that
@@ -875,40 +875,19 @@ export default {
       inWood = (x, z) => okAt(x, z) && !inClearing(x, z, 0.3) && near(x, z) < 2.4,
       anywhere = R2 => [BOX[0] + R2() * (BOX[2] - BOX[0]), BOX[1] + R2() * (BOX[3] - BOX[1])],
       FR = rng(403);
-    // Ferns grow only where she can walk through them, in a room's back rim, or deep among the trunks where nobody comes:
-    // never at the wood's edge, where a bed of them looked like a way on that she could not take (Oscar, 2026-12-19: "the
-    // varens ... that prevent girls from going to other paths ... it feels weird that we cant cross it")
-    const PROPS = [
-      [CR[0], CR[1], 2.6],
-      [ax, az, 2.4],
-      [tx, tz, 2.8],
-      [hwx, hwz, 2.8],
-      [HARPIST[0], HARPIST[1], 1.8],
-      [gx, gz, 2.4],
-      [HEAP[0], HEAP[1], 1.4],
-      [NEST[0], NEST[1], 1.8],
-      [FAIRY[0], FAIRY[1], 1.6],
-      [BELLS[0], BELLS[1], 1.8],
-      [ox, oz, 1.3],
-      [SQ3[0], SQ3[1], 1.1],
-      [bx, bz, 1.8],
-      [BR[0], BR[1] - 2.8, 2.8],
-      // (the sleeping pines, their crowns over the way: nothing at their feet)
-      [gateAt.at[0], gateAt.at[1], 2.6]
-    ];
-    const rimOf = (x, z) => {
-      for (const r of ROOMS) {
-        if (!inPoly(r.floor, x, z)) continue;
-        const e = edgeDist(r.floor, x, z);
-        if (e < 0.25 || e > 0.95) return false;
-        // (its back and sides, never the camera's side: they would stand in front of her)
-        return ((x - r.x) * r.cam.u[0] + (z - r.z) * r.cam.u[1]) / Math.hypot(r.w, r.d) < 0.15;
+    // Small groups against the pines. Check each frond's position as well as the centre of its bed.
+    const fernOk = (x, z) => {
+      if (!okAt(x, z) || FLARES.some(f => inPoly(f, x, z) || edgeDist(f, x, z) < 0.8)) return false;
+      const gap = near(x, z);
+      if (gap < 0.8 || gap > 1.65) return false;
+      let trunks = 0;
+      for (const [px, pz] of TREEPTS) {
+        if ((px - x) ** 2 + (pz - z) ** 2 < 2.2 ** 2) trunks++;
+        if (trunks === 3) return true;
       }
       return false;
     };
-    const fernOk = (x, z) =>
-      okAt(x, z) && !PROPS.some(([px, pz, rr]) => Math.hypot(x - px, z - pz) < rr) && (rimOf(x, z) || near(x, z) > 3.4);
-    const fernBeds = findSpots(FR, 24, 3.0, anywhere, fernOk),
+    const fernBeds = findSpots(FR, 7, 5, anywhere, fernOk),
       rings = findSpots(FR, 6, 5, anywhere, inWood, fernBeds),
       carpets = findSpots(FR, 12, 3.4, anywhere, inWood, rings),
       bells = [BELLS, [gx - 1.8, gz - 2.1]]; // (none by the nook: there they stood between her and the witch)
@@ -917,9 +896,9 @@ export default {
     const shrooms = cardField(S, { toadstool: TOADSTOOL, fern: FERNCARD }, null, { sway: ['fern'] }),
       TR = rng(404);
     for (const [cx, cz] of fernBeds)
-      for (const [x, z] of inOval(FR, cx, cz, 1.0, 0.7, 8, 0.3, fernOk)) {
+      for (const [x, z] of inOval(FR, cx, cz, 0.62, 0.46, 3, 0.32, fernOk)) {
         const at = spotAt(x, z);
-        if (at) shrooms.add('fern', at[0], at[1], at[2], { scale: 0.8 + TR() * 0.45 });
+        if (at) shrooms.add('fern', at[0], at[1], at[2], { scale: 0.7 + TR() * 0.25 });
       }
     // (the low side of a room, towards its camera, where no tree may stand, is left bare: ferns there looked walkable)
     for (const [cx, cz] of rings)

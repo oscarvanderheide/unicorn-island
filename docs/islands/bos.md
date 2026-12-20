@@ -90,6 +90,7 @@ places and camera, the cabin and its squirrel (now in the east wood), the picnic
 ## Forest walk, 2026-12-20
 
 The crossing has two hiding bushes. The other berry bushes grow by the bluebells and the oak. Each bush has seven berries in rainbow colours.
+Ferns grow in small groups among dense pines, clear of the paths and lawns.
 The five coloured toadstools are solid and play by tap. The little bluebells still ring as she passes.
 The fallen log doubles as a seat outside the owl game. The woodpecker drums on the cabin tree.
 The fawn, hedgehog and two squirrels follow the paths to the picnic.
