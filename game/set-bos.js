@@ -227,10 +227,14 @@ export default {
     S.sea({ land: [SAND, SAND_E], x0: -70, x1: 74, z0: -34, z1: 19, deep: [230, 180, 0, 0], fine: 1.8 });
 
     /* ---------------- the cave's rock: three slabs of pale stone and a dark mouth ---------------- */
-    const ROCK = blob(rx, rz, 2.7, 1.15, 221, 40, 0.06);
+    // (2026-12-20, Oscar, seeing it from the east: "i think the cave should be a bit larger to (what is then the right but
+    // actually north because of the east view)": the rock reaches a step further north, its south face and mouth where
+    // they were. ROCK0 is the rock as it was, which the wood was laid round, so no pine of the wood changes)
+    const ROCK0 = blob(rx, rz, 2.7, 1.15, 221, 40, 0.06),
+      ROCK = blob(rx, rz - 0.5, 2.7, 1.65, 221, 40, 0.06);
     root.add(slab(ROCK, 1.1, 1.1, P('rock'), P('rock2')));
-    root.add(slab(blob(rx - 0.15, rz - 0.1, 2.05, 0.85, 222, 36, 0.06), 1.85, 0.75, P('rock2'), P('rock')));
-    root.add(slab(blob(rx + 0.2, rz - 0.2, 1.3, 0.58, 223, 30, 0.06), 2.45, 0.6, P('rock'), P('rock2')));
+    root.add(slab(blob(rx - 0.15, rz - 0.55, 2.05, 1.3, 222, 36, 0.06), 1.85, 0.75, P('rock2'), P('rock')));
+    root.add(slab(blob(rx + 0.2, rz - 0.6, 1.3, 0.95, 223, 30, 0.06), 2.45, 0.6, P('rock'), P('rock2')));
     const mouthZ = (() => {
       let z = rz;
       for (let v = rz; v < rz + 2; v += 0.01) if (inPoly(ROCK, rx, v)) z = v;
@@ -671,6 +675,23 @@ export default {
       }
       return m;
     };
+    // (the cave's rock, grown north on 2026-12-20, is seen from the east: what stands between its north half and the cave's
+    // camera stays below the camera's line to the rock at half its height)
+    const ROCK_SEEN = ROCK.filter(([, z]) => z < rz - 0.2).filter((_, i) => i % 2 === 0),
+      rockCap = (x, z) => {
+        const c = CAMS.cave,
+          D = c.D * 1.15;
+        let m = 9;
+        for (const [px, pz] of ROCK_SEEN) {
+          const dx = x - px,
+            dz = z - pz,
+            d = dx * c.u[0] + dz * c.u[1];
+          if (d <= 0.3 || d > D) continue;
+          if (Math.abs(dx * c.u[1] - dz * c.u[0]) > 1.1) continue;
+          m = Math.min(m, 1.2 + ((c.H - 1.2) * d) / D);
+        }
+        return m;
+      };
     const near = (x, z) => {
       let m = 9;
       for (const r of ROOMS) m = Math.min(m, inPoly(r.floor, x, z) ? 0 : edgeDist(r.floor, x, z));
@@ -703,7 +724,7 @@ export default {
       LOW = []; // (spots on a camera's side where only low growth may stand: ferns, below)
     const onLand = (x, z) => {
       const on = inPoly(GRASS, x, z) ? GRASS : inPoly(GRASS_E, x, z) ? GRASS_E : null;
-      return on && edgeDist(on, x, z) > 0.45 && !inPoly(ROCK, x, z) && edgeDist(ROCK, x, z) > 0.5;
+      return on && edgeDist(on, x, z) > 0.45 && !inPoly(ROCK0, x, z) && edgeDist(ROCK0, x, z) > 0.5;
     };
     const BOX = [SAND, SAND_E]
       .flat()
@@ -742,20 +763,25 @@ export default {
           continue;
         }
         n++;
+        // (where the rock has grown since the wood was laid: no pine, and the ones after it keep their looks; and between
+        // the cave's camera and the rock's north end, no higher than the camera's line to the rock's middle)
+        if (inPoly(ROCK, x, z) || edgeDist(ROCK, x, z) < 0.5) continue;
+        const hh = Math.min(h, rockCap(x, z));
+        if (hh < 0.95) continue;
         TREEPTS.push([x, z]);
-        TALL.push([x, z, h]);
+        TALL.push([x, z, hh]);
         // a pine on a room's back or sides, a step from where she walks, is a tree of its own: a tap shakes it. All the
         // others are plain cards in one piece (one draw, for the phone)
         if (
           d < 1.25 &&
-          h > 1.6 &&
+          hh > 1.6 &&
           ROOMS.some(r => inPoly(r.floor, x, z + 1.1) || inPoly(r.floor, x - 1.1, z) || inPoly(r.floor, x + 1.1, z))
         )
-          loosePines.push(S.pine(x, z, riseAt(x, z), h, PINES[n % 4]));
+          loosePines.push(S.pine(x, z, riseAt(x, z), hh, PINES[n % 4]));
         else {
           deepWood.add('pine', x, riseAt(x, z), z, {
             v: (n % 4) * 3 + (Math.floor(Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453)) % 3),
-            scale: h,
+            scale: hh,
             flip: false
           });
           DEEP.push([x, z]);
@@ -1259,7 +1285,8 @@ export default {
           name: 'grot',
           zone: [1.8, -9.3, 8.6, -5.2],
           ax: 5.2,
-          az: -7.6,
+          // (a little further north than it was, so the rock's grown north end is in the picture: 2026-12-20)
+          az: -8.0,
           fx: 0.6,
           fz: 0.3,
           lag: 0.7,

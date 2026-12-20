@@ -66,6 +66,7 @@ function shroomCard(c, height, intensity) {
 }
 import { EGG } from './quest.js';
 import { gift } from './gear.js';
+import { nestModel } from './hatch.js';
 
 const W = 33,
   D = 6,
@@ -164,7 +165,27 @@ export default {
       FLOOR.map(([x, z]) => [x * 0.975, z * 0.93])
     );
     root.add(slab(rect(-14.9, D / 2 - 0.95, -13.5, D / 2 - 0.45), 0.02, 0.02, P('moss2'), whiteEdge)); // the mat of moss at the way out
-    S.door('eihol', [-15.1, D / 2 - 0.75, -13.3, D / 2 + 0.3], [-14.2, D / 2 - 1.5], [0, 1], true);
+    // The way out (Oscar, 2026-12-20: "changing rooms and walking out of the cave is kinda tricky for my kids on phone"):
+    // daylight falls in on the moss mat from the mouth behind the camera, a pool of it that breathes, and a tap anywhere on
+    // it or near it takes her out. Its door is as big as the pool: the old one was a strip at the floor's very edge that a
+    // walk often stopped short of
+    S.door('eihol', [-15.6, D / 2 - 1.4, -12.3, D / 2 + 0.3], [-14.2, D / 2 - 2.05], [0, 1], true);
+    // (its middle a little to the right of the mat, clear of the camera's button in the picture's corner)
+    const OUT = [-13.7, D / 2 - 1.0];
+    const daylight = new THREE.Mesh(
+      new THREE.CircleGeometry(1, 32),
+      new THREE.MeshBasicMaterial({ color: '#fff1c4', transparent: true, opacity: 0.5, depthWrite: false })
+    );
+    daylight.rotation.x = -Math.PI / 2;
+    daylight.scale.set(1.35, 0.7, 1);
+    daylight.position.set(OUT[0], 0.03, OUT[1]);
+    daylight.userData.live = true;
+    root.add(daylight);
+    // (flat on the floor: a finger on the light; standing up, it caught taps meant for the mushrooms behind it)
+    const outTap = new THREE.Mesh(new THREE.BoxGeometry(3, 0.12, 1.8), new THREE.MeshBasicMaterial({ visible: false }));
+    outTap.position.set(OUT[0], 0.06, OUT[1] + 0.1);
+    root.add(outTap);
+    S.tap(outTap, () => S.walkThen(...S.at([OUT[0], OUT[1] + 0.35]), () => {}, 0.5), 'holuit');
 
     /* ---------------- little glowing mushrooms and fireflies: the cave's own light ---------------- */
     // (paper cards that glow; each colour's drawing is cut once)
@@ -211,6 +232,40 @@ export default {
     const walls = GX.map(x => S.wall(x, 0, 0.26, G + 0.05)),
       open = [0, 0, 0],
       opened = [false, false, false];
+    // An open gate takes a tap: she walks through it, on into the next room (or back), and the camera goes with her (Oscar,
+    // 2026-12-20: "changing rooms ... is kinda tricky for my kids on phone": the next room is not in the picture, so a tap
+    // could only reach the gap itself). A pool of light lies in each gap once it is open, where the finger goes
+    const gateGlow = GX.map((x, i) => {
+      const m = new THREE.Mesh(
+        new THREE.CircleGeometry(1, 28),
+        new THREE.MeshBasicMaterial({ color: '#ffe9b0', transparent: true, opacity: 0, depthWrite: false })
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.scale.set(1.25, G * 0.9, 1);
+      m.position.set(x, 0.03, 0);
+      m.userData.live = true;
+      root.add(m);
+      // (what a finger finds: only while the gate is open, else it lies out of reach under the floor, so a tap near a
+      // shut gate still walks her there)
+      const hit = new THREE.Mesh(
+        new THREE.BoxGeometry(2.6, 2.4, 2 * G + 0.3),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      hit.position.set(x, -50, 0);
+      root.add(hit);
+      m.hit = hit;
+      S.tap(
+        hit,
+        () => {
+          if (!opened[i] || S.playing()) return;
+          const [wx] = S.at([x, 0]),
+            side = girl.x < wx ? 1 : -1;
+          S.walkThen(...S.at([x + side * 1.7, 0.3]), () => {}, 0.5);
+        },
+        'holpoort' + i
+      );
+      return m;
+    });
     const unlock = i => {
       if (opened[i]) return;
       opened[i] = true;
@@ -636,27 +691,21 @@ export default {
     /* ---------------- 4: the nest and the egg ---------------- */
     const NX = 12.4,
       NZ = -0.5;
+    // the mountain's nest, the same twigs and hay (hatch.js; Oscar, 2026-12-20: "the nest design in the cave is kinda
+    // shitty. the one on the mountain is better. use the same design there"), a little bigger: it sits alone in its room
     {
-      const nest = new THREE.Group();
+      const nest = nestModel();
       nest.position.set(NX, 0, NZ);
+      nest.scale.setScalar(1.25);
       root.add(nest);
-      const base = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.62, 0.7, 0.16, 6)), P('moss2'));
-      base.position.y = 0.08;
-      nest.add(base);
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * 6.283,
-          t = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 5), P(i % 2 ? 'twig' : '#8d6a48'));
-        t.position.set(Math.cos(a) * 0.6, 0.2, Math.sin(a) * 0.6);
-        t.rotation.set(Math.PI / 2, 0, a + 0.5);
-        nest.add(t);
-      }
+      S.solid({ x: NX, z: NZ, r: 0.4 });
     }
     const nestEgg = S.figure('nestei', EGG),
       [nwx, nwz] = S.at([NX, NZ]),
       present = gift(S, 'eicadeau', EGG);
     nestEgg.x = nwx;
     nestEgg.z = nwz + 0.05;
-    nestEgg.floatY = nestEgg.y = 0.17;
+    nestEgg.floatY = nestEgg.y = 0.12;
     let taking = false,
       glowT = 0;
     nestEgg.act = tick => {
@@ -850,8 +899,13 @@ export default {
           for (const fp of fpetals) fp.h.rotation.z = fp.closed + (fp.open - fp.closed) * oe;
           heart.scale.setScalar(Math.max(0.01, oe));
         }
-        // the gates
-        for (let i = 0; i < 3; i++) open[i] += ((opened[i] ? 1 : 0) - open[i]) * Math.min(1, dt * 3.5);
+        // the gates, and the light in each open gap; the daylight at the way out breathes
+        for (let i = 0; i < 3; i++) {
+          open[i] += ((opened[i] ? 1 : 0) - open[i]) * Math.min(1, dt * 3.5);
+          gateGlow[i].material.opacity = open[i] * (0.24 + 0.07 * Math.sin(time * 1.6 + i));
+          gateGlow[i].hit.position.y = opened[i] ? 1.2 : -50;
+        }
+        daylight.material.opacity = 0.4 + 0.1 * Math.sin(time * 1.2);
         vines.position.y = open[0] * 2.3;
         door.position.y = -open[1] * 2.6;
         for (const { hold, s } of petals) hold.rotation.y = s * open[2] * 1.45;
@@ -894,7 +948,8 @@ export default {
         { name: 'hol', span: 8.4, tall: 6.2, rise: 0.42, riseTall: 0.55 }
       ],
       spots: {
-        uit: [-14.2, 0.03, D / 2 - 0.7],
+        uit: [OUT[0], 0.3, OUT[1]],
+        ...Object.fromEntries(GX.map((x, i) => ['poort' + i, [x, 0.8, 0]])),
         zwam0: [-13.0, 0.5, -1.6],
         zwam1: [-11.2, 0.62, -2.2],
         zwam2: [-9.6, 0.45, -0.6],

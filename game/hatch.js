@@ -21,14 +21,11 @@ import { come as sisterCome, run as sisterRun, home as sisterHome, seen } from '
 const ease = k => k * k * (3 - 2 * k),
   lerp = (a, b, k) => a + (b - a) * k;
 
-/** x, y, z: where the nest stands (the set's measure). o.drop: how far the sun sinks (to the sea); o.after(done): what comes
- *  after the hatching and the hug (the stars on the mountain), calling done() when it is over */
-export function nest(S, x, y, z, o = {}) {
-  const { girl, sfx } = S,
-    g = new THREE.Group();
-  g.position.set(x, y, z);
-  S.root.add(g);
-  const [wx, wz] = S.at([x, z]);
+/** the nest itself, its foot at 0: a ring of twigs round a bed of hay. The egg lies on it at 0.1. Also the egg's own nest
+ *  in its cave (set-hol.js: Oscar, 2026-12-20, "the nest design in the cave is kinda shitty. the one on the mountain is
+ *  better. use the same design there") */
+export function nestModel() {
+  const g = new THREE.Group();
   // the nest: a ring of twigs round a bed of hay
   const twig = paper('#9a7350'),
     twig2 = paper('#b88d5f');
@@ -49,6 +46,17 @@ export function nest(S, x, y, z, o = {}) {
   });
   const hay = slab(hayPts, 0.095, 0.09, paper('#e8cf86'), paper('#d4b76c'));
   g.add(hay);
+  return g;
+}
+
+/** x, y, z: where the nest stands (the set's measure). o.drop: how far the sun sinks (to the sea); o.after(done): what comes
+ *  after the hatching and the hug (the stars on the mountain), calling done() when it is over */
+export function nest(S, x, y, z, o = {}) {
+  const { girl, sfx } = S,
+    g = nestModel();
+  g.position.set(x, y, z);
+  S.root.add(g);
+  const [wx, wz] = S.at([x, z]);
   S.glue(g);
   S.solid({ x, z, r: 0.5 });
   // its glow while it waits for the egg

@@ -114,6 +114,15 @@ places and camera, the cabin and its squirrel (now in the east wood), the picnic
 - **The hedgehog's heap lies in the middle of its lawn** (`HEAP` in set-bos.js; before, at the rim) and the hedgehog under it sinks into it (critters.js had the sign the wrong way: hidden, it floated up).
 - **Jetty posts end inside their moss caps** (jetty.js): both tops at one height flickered.
 
+## 2026-12-20: the cave, bigger and easier on a phone
+
+Oscar, after playing: "with the east view near the cave ... i think the cave should be a bit larger to (what is then the right but actually north because of the east view)"; "changing rooms and walking out of the cave is kinda tricky for my kids on phone"; "the nest design in the cave is kinda shitty. the one on the mountain is better. use the same design there".
+
+- **The rock** reaches about a step further north (`ROCK` in `set-bos.js`; its south face and mouth stay where they were). The wood was laid round the old rock (`ROCK0`), so no pine changed its place or looks; the few that stood where the rock grew are gone, and those between the cave's camera and the rock's north half are kept below the camera's line to it, so the grown part is seen. The cave's shot aims half a step further north.
+- **Inside** (`set-hol.js`): a pool of daylight lies on the moss at the way out and a tap on it walks her out; the way out's door is as big as the pool (it was a strip at the floor's edge that a walk often stopped short of). Each open gate has a pool of light in its gap, and a tap there walks her through into the next room, either way, the camera going with her. Test: `tests/t-paper-holways.mjs`.
+- **The nest** is the mountain's (`nestModel()` in `hatch.js`), a quarter bigger.
+- Not changed: the three puzzles. Another session redesigns them next.
+
 ## From the plan
 
 Moved here from `docs/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.

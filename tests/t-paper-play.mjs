@@ -443,10 +443,11 @@ export default async function (t) {
 
   /* ---------------- the egg's cave: three things to work out, and the egg ---------------- */
   if (!only || only === 'egg') {
-    // (from the real start, so nothing in the cave is open yet and there is no unicorn in the way; the dream is cut short)
-    await open('', LAND); await t.sleep(1500); await t.ev(`__p.quest({ stage: 'zoek' })`); await t.ev(`__p.keys(['d'])`); await t.sleep(300); await t.ev(`__p.keys([])`); await t.sleep(900);
+    // (from the story book's point before the cave, so nothing in the cave is open yet and there is no unicorn in the way. It
+    // started from the real start and cut the dream short, but since the forest sleeps first she stayed in her room)
+    await open('?test', LAND); await t.sleep(1500); await t.ev(`__p.storyPoint('The forest awake: to the cave')`); await t.sleep(1500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(2500);
     const hol = () => t.ev(`__p.toy('hol')`), bos = await t.ev(`__p.places('bos')`), pl = await t.ev(`__p.places('hol')`), tapSpot = async n => { const [x, y] = await t.ev(`__p.screen('${n}')`); await t.click(x, y); };
-    await t.ev(`__p.placeAt(${bos.grot[0]}, ${bos.grot[1] + .9})`); await t.sleep(2400); await t.ev(`__p.keys(['w'])`); ok(await until(`__p.info().set === 'hol'`, 6), 'walking into the dark mouth in the forest: she is in the egg\'s cave'); await t.ev(`__p.keys([])`); await t.sleep(1500); await t.shot('tmp-shots/y-hol-1-land.png');
+    await t.ev(`__p.placeAt(${bos.grot[0]}, ${bos.grot[1] + .9})`); await t.sleep(2400); await t.ev(`__p.walkTo(${bos.grot[0]}, ${bos.grot[1] - .7})`); ok(await until(`__p.info().set === 'hol'`, 6), 'walking into the dark mouth in the forest: she is in the egg\'s cave');   // (walked, not the stick's 'w': the cave's camera looks from the east, so up on the screen is west) await t.sleep(1500); await t.shot('tmp-shots/y-hol-1-land.png');
     ok(!(await t.ev(`__p.canReach(${pl.two[0]}, ${pl.two[1]})`)), 'the vines hang across the way');
     for (const n of ['zwam0', 'zwam1', 'zwam2']) { await tapSpot(n); await t.sleep(450); }
     const h1 = await hol(); ok(h1.lit.every(Boolean) && h1.opened[0], 'a tap lights each mushroom; all three alight, and the vines lift'); await t.sleep(900); await t.shot('tmp-shots/y-hol-1b-land.png');
@@ -463,7 +464,7 @@ export default async function (t) {
     ok(await until(`__p.toy('hol').drink > .3`, 9), 'the last one aside: the water reaches the bud and it drinks'); await t.shot('tmp-shots/y-hol-3c-land.png'); ok(await until(`__p.toy('hol').opened[2]`, 5), 'and the bud opens: the way to the nest'); await t.sleep(900); await t.shot('tmp-shots/y-hol-3d-land.png');
     await t.ev(`__p.placeAt(${pl.nest[0] - .9}, ${pl.nest[1] + .5})`); await t.sleep(2400); await t.shot('tmp-shots/y-hol-4-land.png'); await t.ev(`__p.tap('nestei')`); ok(await until(`__p.quest().stage === 'ei'`, 9), 'a tap on the egg in its nest: she takes it, and it is hers'); await t.sleep(600); await t.shot('tmp-shots/y-hol-egg-land.png');
     await t.ev(`__p.walkTo(${pl.two[0]}, ${pl.two[1]})`); await t.sleep(3500); const w = await t.ev('__p.who()'), g = await t.ev('__p.info()'); ok(Math.hypot(w.egg[0] - g.girl[0], w.egg[1] - g.girl[1]) < 2.2, 'the egg hops along behind her'); await t.shot('tmp-shots/y-hol-follow-land.png');
-    await t.ev(`__p.walkTo(${pl.start[0] + .4}, ${pl.start[1] + .95})`); ok(await until(`__p.info().set === 'bos'`, 26), 'and out into the forest again'); await t.sleep(1200); const w2 = await t.ev('__p.who()'), g2 = await t.ev('__p.info()'); ok(Math.hypot(w2.egg[0] - g2.girl[0], w2.egg[1] - g2.girl[1]) < 2.6, 'the egg came out with her'); await t.shot('tmp-shots/y-egg-forest-land.png');
+    await t.ev(`__p.walkTo(${pl.one[0]}, ${pl.one[1]})`); await until(`Math.abs(__p.info().girl[0] - ${pl.one[0]}) < .6`, 12); await t.ev(`__p.walkTo(${pl.start[0] + .5}, ${pl.start[1] + .6})`);   /* (room by room: a walk is found only a few steps beyond where it goes) */ ok(await until(`__p.info().set === 'bos'`, 26), 'and out into the forest again'); await t.sleep(1200); const w2 = await t.ev('__p.who()'), g2 = await t.ev('__p.info()'); ok(Math.hypot(w2.egg[0] - g2.girl[0], w2.egg[1] - g2.girl[1]) < 2.6, 'the egg came out with her'); await t.shot('tmp-shots/y-egg-forest-land.png');
   }
 
   /* ---------------- the other musicians: guitar on the beach, harp hidden in the forest, flute on the hill, the herald at the castle ---------------- */
