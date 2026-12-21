@@ -1628,7 +1628,8 @@ export default {
       else S.lollipop(x, z, y, size, kind[0], kind[1], 100 + n, stick || 1.0 + (n % 3) * 0.2);
       feet.push([x, y, z]);
     });
-    const grassOk = (x, z) => {
+    // (byHouse: a bed of a house's own, against its wall: the rough box kept round every house is not kept)
+    const grassOk = (x, z, byHouse) => {
       const on = groundAt(x, z);
       return (
         !!on &&
@@ -1638,7 +1639,7 @@ export default {
         !inPoly(POND, x, z) &&
         !inPoly(brookPts, x, z) &&
         edgeDist(brookPts, x, z) > 0.2 &&
-        !Object.values(HOUSES).some(hh => Math.abs(x - hh.x) < hh.w / 2 + 0.35 && Math.abs(z - hh.z) < hh.d / 2 + 0.6) &&
+        (byHouse || !Object.values(HOUSES).some(hh => Math.abs(x - hh.x) < hh.w / 2 + 0.35 && Math.abs(z - hh.z) < hh.d / 2 + 0.6)) &&
         !(x > PEN[0] - 0.2 && x < PEN[2] + 0.2 && z > PEN[1] - 0.2 && z < PEN[3] + 0.2) &&
         edgeDist(POND, x, z) > 0.25 &&
         !laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.22) &&
@@ -1666,16 +1667,17 @@ export default {
         // middle of the lawn; the two patches on the brook's far bank and the raised knoll on the waterfront went too:
         // Oscar, 2026-12-21, "i dont like randomly placed stuff just to fill up the space")
         [-12.75, 3.0, 0.35, 1.45, 'tulip', ['#f2c65c', '#e98f8f']],
-        // grandma's flowers, along the gable of her house that faces the water
-        [...HOUSES.oma.loc(HOUSES.oma.w / 2 + 0.75, 0.1), 0.4, 0.85, 'daisy', ['#f2c65c', '#f2efe6']]
+        // grandma's flowers, a small round bed against the gable of her house that faces the water, clear of the
+        // forest's way just past it (further out it lay on the stones: Oscar, 2026-12-21, "partly on the path")
+        [...HOUSES.oma.loc(HOUSES.oma.w / 2 + 0.35, 0.2), 0.3, 0.38, 'daisy', ['#f2c65c', '#f2efe6'], true]
       ],
       planted = [];
-    PLOTS.forEach(([cx, cz, rx, rz, kind, cs], k) => {
+    PLOTS.forEach(([cx, cz, rx, rz, kind, cs, byHouse], k) => {
       const base = yAt(cx, cz),
         up = 0.012 + layer++ * 0.003,
         mat = base === H_HIGH ? grassP : highP;
       root.add(slab(blob(cx, cz, rx + 0.4, rz + 0.35, 700 + k, 26, 0.09), base + up, up, mat, mat));
-      inOval(R, cx, cz, rx, rz, Math.round(rx * rz * 18) + 4, 0.27, grassOk).forEach(([x, z, rr], i) =>
+      inOval(R, cx, cz, rx, rz, Math.round(rx * rz * 18) + 4, 0.27, byHouse ? (x, z) => grassOk(x, z, true) : grassOk).forEach(([x, z, rr], i) =>
         planted.push([x, base + up, z, { kind, col: cs[i % cs.length], big: 1.25 - rr * 0.35 }])
       );
       for (let i = 0; i < 4; i++) {
