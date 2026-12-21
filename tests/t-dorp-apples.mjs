@@ -51,8 +51,10 @@ export default async function (t) {
   ok(await until(async () => (await st()).held, 25), 'a tap on a loose apple: she picks it up');
   await t.sleep(800);
   await t.shot('tmp-shots/apples-4-held.png');
-  await t.ev(`__p.tap('mand')`);
-  ok(await until(async () => (await st()).restacked === 1, 25), 'a tap on the stall: it goes back on the counter');
+  // (a tap on the cart's counter puts it back; a tap on the basket would give it to the picker)
+  const [cx, cy] = await t.ev(`__p.point(2.3, 0.62, 12.8)`);
+  await t.click(cx, cy);
+  ok(await until(async () => (await st()).restacked === 1, 25), 'a tap on the cart: it goes back on the counter');
   await t.sleep(1500);
   await t.shot('tmp-shots/apples-5-one-back.png');
   console.log('stack', JSON.stringify(await st()).slice(0, 200));

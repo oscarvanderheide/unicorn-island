@@ -251,7 +251,8 @@ export default async function (t) {
     await t.ev(`__p.keys(['a'])`); await t.sleep(200); await t.ev(`__p.keys([])`); await t.sleep(700);
     // the fruit stall
     await by('mand', -.4, 1.9); await t.ev(`__p.tap('mand')`); ok(await until(`__p.toy('kraam').held`, 6), 'a tap on the stall\'s basket: she takes an apple'); await t.sleep(300); await t.shot('tmp-shots/y-stall-land.png');
-    await t.ev(`__p.tap('mand')`); await t.sleep(300); ok((await toy('kraam')).held && (await toy('kraam')).given === 0, 'a tap on the basket with an apple in her hands: the basket is not given the apple');
+    await t.ev(`__p.tap('mand')`); ok(await until(`__p.toy('kraam').basket === 1`, 8), 'a tap on the basket with an apple in her hands: the picker has it back');
+    await t.ev(`__p.tap('mand')`); ok(await until(`__p.toy('kraam').held`, 8), 'and hands her another');
     const gap = async () => {
       const [x, z] = await at('oma'), [gx, gz] = await t.ev('__p.info().girl');
       return Math.hypot(x - gx, z - gz);
@@ -266,7 +267,7 @@ export default async function (t) {
     await t.sleep(500);
     ok((await toy('kraam')).held, 'steering away keeps the apple');
     await t.ev(`__p.tap('oma')`);
-    ok(await until(`__p.toy('kraam').given === 1`, 10) && (await gap()) <= 1.06, 'she hands it over beside grandma');
+    ok(await until(`__p.toy('kraam').given === 2`, 10) && (await gap()) <= 1.06, 'she hands it over beside grandma');
     // the accordion player
     await by('muzikant', 1.7, 1.0); ok(!(await toy('muzikant')).playing, 'the accordion player is silent by himself'); await t.ev(`__p.tap('muzikant')`); await t.sleep(1700); const m = await toy('muzikant'); ok(m.playing && m.notes > 0, 'a tap: he plays, and notes float up'); await t.shot('tmp-shots/y-muzikant-land.png');
     ok(await until(`!__p.toy('muzikant').playing`, 14), 'and stops again, after the whole song');

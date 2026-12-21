@@ -26,12 +26,63 @@ const POST = { cx: 104 },
   CAP = '#3F6A9E';
 function postCap(g, r) {
   // a flat round crown, a yellow band, a dark peak out to the front
-  piece(g, CAP, S([[-r + 4, -r + 22], [-r + 2, -r - 2], [-8, -r - 16], [26, -r - 14], [r + 4, -r + 2], [r + 2, -r + 22]]));
-  piece(g, GOLD, round([[-r + 4, -r + 14], [r + 2, -r + 14], [r + 2, -r + 24], [-r + 4, -r + 24]], 3), 0.5);
-  piece(g, '#2C4A73', S([[r - 14, -r + 18], [r + 26, -r + 22], [r + 22, -r + 30], [r - 14, -r + 27]]), 0.7);
+  piece(
+    g,
+    CAP,
+    S([
+      [-r + 4, -r + 22],
+      [-r + 2, -r - 2],
+      [-8, -r - 16],
+      [26, -r - 14],
+      [r + 4, -r + 2],
+      [r + 2, -r + 22]
+    ])
+  );
+  piece(
+    g,
+    GOLD,
+    round(
+      [
+        [-r + 4, -r + 14],
+        [r + 2, -r + 14],
+        [r + 2, -r + 24],
+        [-r + 4, -r + 24]
+      ],
+      3
+    ),
+    0.5
+  );
+  piece(
+    g,
+    '#2C4A73',
+    S([
+      [r - 14, -r + 18],
+      [r + 26, -r + 22],
+      [r + 22, -r + 30],
+      [r - 14, -r + 27]
+    ]),
+    0.7
+  );
   // the badge: a little envelope
-  piece(g, WHITE, round([[2, -r + 1], [18, -r + 1], [18, -r + 11], [2, -r + 11]], 1.5), 0.4);
-  line(g, '#C0504D', 1.6, [[2, -r + 1], [10, -r + 7], [18, -r + 1]]);
+  piece(
+    g,
+    WHITE,
+    round(
+      [
+        [2, -r + 1],
+        [18, -r + 1],
+        [18, -r + 11],
+        [2, -r + 11]
+      ],
+      1.5
+    ),
+    0.4
+  );
+  line(g, '#C0504D', 1.6, [
+    [2, -r + 1],
+    [10, -r + 7],
+    [18, -r + 1]
+  ]);
 }
 function drawPostbode(g, f) {
   const cx = POST.cx,
@@ -49,23 +100,122 @@ function drawPostbode(g, f) {
   else sleeve(g, JACKET2, [cx - 18, 168], [cx - 30 + sw * 12, 206], [cx - 26 + sw * 18, 240]);
   hand(g, sk2, f === 3 ? [cx - 34, 238] : [cx - 26 + sw * 18, 242], 9);
   // the jacket: round, buttoned down the middle, a collar
-  piece(g, JACKET, S([[cx - 30, 140], [cx + 30, 140], [cx + 44, 184], [cx + 46, 262], [cx, 270], [cx - 46, 262], [cx - 42, 184]]));
-  piece(g, JACKET2, P([[cx - 20, 140], [cx, 162], [cx + 20, 140]]), 0.5);
+  piece(
+    g,
+    JACKET,
+    S([
+      [cx - 30, 140],
+      [cx + 30, 140],
+      [cx + 44, 184],
+      [cx + 46, 262],
+      [cx, 270],
+      [cx - 46, 262],
+      [cx - 42, 184]
+    ])
+  );
+  piece(
+    g,
+    JACKET2,
+    P([
+      [cx - 20, 140],
+      [cx, 162],
+      [cx + 20, 140]
+    ]),
+    0.5
+  );
   ink(g, GOLD, U(E(cx + 4, 184, 3.2, 3.2), E(cx + 4, 208, 3.2, 3.2), E(cx + 4, 232, 3.2, 3.2)));
   // the strap across him, from the far shoulder to the bag on the near hip
-  piece(g, BAG2, strip([[cx - 24, 146], [cx + 10, 196], [cx + 44, 226]], 5), 0.4);
+  piece(
+    g,
+    BAG2,
+    strip(
+      [
+        [cx - 24, 146],
+        [cx + 10, 196],
+        [cx + 44, 226]
+      ],
+      5
+    ),
+    0.4
+  );
   // the bag: letters peep out of it, or it hangs open and empty
   const bx = cx + 50,
     by = 238;
   if (f !== 3) {
-    piece(g, WHITE, round([[bx - 18, by - 32], [bx + 4, by - 36], [bx + 6, by - 18], [bx - 16, by - 14]], 2), 0.5);
+    piece(
+      g,
+      WHITE,
+      round(
+        [
+          [bx - 18, by - 32],
+          [bx + 4, by - 36],
+          [bx + 6, by - 18],
+          [bx - 16, by - 14]
+        ],
+        2
+      ),
+      0.5
+    );
     ink(g, '#C0504D', E(bx - 2, by - 28, 3.2, 3.2));
-    piece(g, CREAM, round([[bx - 4, by - 30], [bx + 18, by - 28], [bx + 16, by - 12], [bx - 6, by - 14]], 2), 0.5);
+    piece(
+      g,
+      CREAM,
+      round(
+        [
+          [bx - 4, by - 30],
+          [bx + 18, by - 28],
+          [bx + 16, by - 12],
+          [bx - 6, by - 14]
+        ],
+        2
+      ),
+      0.5
+    );
     ink(g, '#9B7FD0', E(bx + 10, by - 24, 3.2, 3.2));
   }
-  piece(g, BAG, round([[bx - 26, by - 18], [bx + 26, by - 18], [bx + 24, by + 24], [bx - 24, by + 24]], 8));
-  if (f === 3) piece(g, BAG2, round([[bx - 26, by - 18], [bx + 26, by - 18], [bx + 30, by - 30], [bx - 22, by - 34]], 6), 0.6);
-  else piece(g, BAG2, round([[bx - 26, by - 18], [bx + 26, by - 18], [bx + 24, by + 4], [bx - 24, by + 4]], 7), 0.6);
+  piece(
+    g,
+    BAG,
+    round(
+      [
+        [bx - 26, by - 18],
+        [bx + 26, by - 18],
+        [bx + 24, by + 24],
+        [bx - 24, by + 24]
+      ],
+      8
+    )
+  );
+  if (f === 3)
+    piece(
+      g,
+      BAG2,
+      round(
+        [
+          [bx - 26, by - 18],
+          [bx + 26, by - 18],
+          [bx + 30, by - 30],
+          [bx - 22, by - 34]
+        ],
+        6
+      ),
+      0.6
+    );
+  else
+    piece(
+      g,
+      BAG2,
+      round(
+        [
+          [bx - 26, by - 18],
+          [bx + 26, by - 18],
+          [bx + 24, by + 4],
+          [bx - 24, by + 4]
+        ],
+        7
+      ),
+      0.6
+    );
   ink(g, GOLD, E(bx, by + 2, 4, 4));
   // the near arm: on the strap, scratching his head, or up in a cheer
   if (f === 4) {
@@ -98,14 +248,126 @@ function drawPostbode(g, f) {
 const RAAM = { cx: 84 },
   CARDI = '#E98FAF',
   CARDI2 = '#D3789A';
+/* ---------- the fruit picker ---------- */
+// a young woman of the orchard: a red spotted headscarf, a plum dress, a cream apron with a pocket, both arms out before
+// her for the basket. 0 stands, 1 glad: eyes shut, laughing
+function drawPlukster(g, f) {
+  const cx = 90,
+    [sk, sk2] = SKIN.brown,
+    hair = '#4B3D3D',
+    SCARF = '#D8574F',
+    DRESS = '#8E6BA8',
+    DRESS2 = '#765590',
+    shoe = '#7A5A3E',
+    shoe2 = '#63482F',
+    HC = [cx + 6, 96];
+  leg(g, sk2, shoe2, [cx - 12, 262], [cx - 12, 284], [cx - 12, 302], 8);
+  leg(g, sk, shoe, [cx + 14, 262], [cx + 14, 284], [cx + 14, 303], 8);
+  // the far arm, out to the basket
+  sleeve(g, DRESS2, [cx - 6, 170], [cx + 30, 214], [cx + 70, 214]);
+  hand(g, sk2, [cx + 72, 214], 9);
+  piece(
+    g,
+    DRESS,
+    S([
+      [cx - 26, 140],
+      [cx + 28, 140],
+      [cx + 38, 186],
+      [cx + 52, 274],
+      [cx, 282],
+      [cx - 52, 274],
+      [cx - 38, 186]
+    ])
+  );
+  piece(
+    g,
+    CREAM,
+    round(
+      [
+        [cx - 18, 194],
+        [cx + 24, 194],
+        [cx + 34, 260],
+        [cx - 26, 260]
+      ],
+      10
+    ),
+    0.5
+  );
+  piece(
+    g,
+    '#E2D6C1',
+    round(
+      [
+        [cx - 8, 222],
+        [cx + 18, 222],
+        [cx + 18, 244],
+        [cx - 8, 244]
+      ],
+      5
+    ),
+    0.4
+  );
+  // the near arm, under the basket
+  sleeve(g, DRESS, [cx + 14, 170], [cx + 26, 222], [cx + 48, 226]);
+  hand(g, sk, [cx + 50, 226], 10);
+  head(g, HC[0], HC[1], f === 1 ? -0.08 : 0, {
+    skin: [sk, sk2],
+    ear: true,
+    eyes: f === 1 ? 'glad' : 'open',
+    mouth: f === 1 ? 'laugh' : 'smile',
+    back: (_, r) => piece(g, hair, U(E(-6, 6, r + 2, r), E(-32, 30, 16, 20))),
+    top: (_, r) => {
+      piece(g, hair, E(10, -r + 16, 28, 11, -0.1), 0.5);
+      piece(
+        g,
+        SCARF,
+        S([
+          [-r - 3, 0],
+          [-r + 2, -26],
+          [-10, -r - 6],
+          [20, -r - 4],
+          [r, -r + 14],
+          [r - 10, -r + 18],
+          [0, -r + 12],
+          [-26, -r + 22]
+        ]),
+        0.8
+      );
+      // the knot and its two ends at the back
+      piece(g, SCARF, U(C(-r, -2, -r - 18, 12, 6), C(-r, -2, -r - 14, -14, 5)), 0.6);
+      ink(g, WHITE, U(E(-18, -r + 6, 3, 3), E(2, -r + 2, 3, 3), E(22, -r + 6, 3, 3), E(-30, -r + 16, 2.6, 2.6)));
+    }
+  });
+}
+
 function drawRaamvrouw(g, f) {
   const cx = RAAM.cx,
     [sk, sk2] = SKIN.sun,
     hair = '#D9C9A3',
     HC = [cx, 74];
   // the shoulders: the bottom of the card is the sill
-  piece(g, CARDI, S([[cx - 54, 162], [cx - 52, 132], [cx - 30, 116], [cx + 30, 116], [cx + 52, 132], [cx + 54, 162]]));
-  piece(g, CREAM, P([[cx - 12, 116], [cx, 134], [cx + 12, 116]]), 0.5);
+  piece(
+    g,
+    CARDI,
+    S([
+      [cx - 54, 162],
+      [cx - 52, 132],
+      [cx - 30, 116],
+      [cx + 30, 116],
+      [cx + 52, 132],
+      [cx + 54, 162]
+    ])
+  );
+  piece(
+    g,
+    CREAM,
+    P([
+      [cx - 12, 116],
+      [cx, 134],
+      [cx + 12, 116]
+    ]),
+    0.5
+  );
   ink(g, CARDI2, U(E(cx + 2, 142, 3, 3), E(cx + 2, 155, 3, 3)));
   if (f === 1) {
     sleeve(g, CARDI, [cx + 34, 140], [cx + 62, 118], [cx + 64, 80], 11);
@@ -113,18 +375,50 @@ function drawRaamvrouw(g, f) {
   } else if (f === 2) {
     // the rug held out of the window by both hands, flapping, with dust
     sleeve(g, CARDI, [cx + 30, 140], [cx + 62, 128], [cx + 82, 120], 11);
-    piece(g, '#9ED9CF', S([[cx + 80, 110], [cx + 138, 96], [cx + 146, 116], [cx + 140, 140], [cx + 84, 136]]));
+    piece(
+      g,
+      '#9ED9CF',
+      S([
+        [cx + 80, 110],
+        [cx + 138, 96],
+        [cx + 146, 116],
+        [cx + 140, 140],
+        [cx + 84, 136]
+      ])
+    );
     ink(g, '#F4A6C4', U(C(cx + 96, 106, cx + 100, 134, 3), C(cx + 116, 102, cx + 120, 136, 3)));
     hand(g, sk, [cx + 82, 120], 10);
-    for (const [x, y, r] of [[cx + 152, 92, 4], [cx + 158, 112, 3.4], [cx + 150, 132, 3]]) piece(g, '#E2D6C1', E(x, y, r, r), 0.4);
+    for (const [x, y, r] of [
+      [cx + 152, 92, 4],
+      [cx + 158, 112, 3.4],
+      [cx + 150, 132, 3]
+    ])
+      piece(g, '#E2D6C1', E(x, y, r, r), 0.4);
   } else if (f === 3) {
     sleeve(g, CARDI, [cx + 34, 140], [cx + 60, 140], [cx + 80, 132], 11);
     put(g, cx + 96, 128, 0.7, 0.5, () => {
-      piece(g, '#9ED9CF', round([[-22, -14], [18, -14], [20, 16], [-20, 16]], 5));
+      piece(
+        g,
+        '#9ED9CF',
+        round(
+          [
+            [-22, -14],
+            [18, -14],
+            [20, 16],
+            [-20, 16]
+          ],
+          5
+        )
+      );
       piece(g, '#9ED9CF', C(18, -4, 46, -22, 4.5), 0.5);
     });
     hand(g, sk, [cx + 80, 132], 10);
-    for (const [x, y] of [[cx + 132, 128], [cx + 136, 144], [cx + 128, 156]]) piece(g, '#8FC3E0', E(x, y, 2.6, 4), 0.4);
+    for (const [x, y] of [
+      [cx + 132, 128],
+      [cx + 136, 144],
+      [cx + 128, 156]
+    ])
+      piece(g, '#8FC3E0', E(x, y, 2.6, 4), 0.4);
   } else {
     sleeve(g, CARDI, [cx + 34, 140], [cx + 46, 154], [cx + 30, 158], 11);
   }
@@ -135,13 +429,39 @@ function drawRaamvrouw(g, f) {
     mouth: f === 1 || f === 2 ? 'laugh' : 'smile',
     back: (_, r) => piece(g, hair, U(E(-6, -r + 2, 22, 18), E(-4, 2, r + 3, r - 2))),
     top: (_, r) => {
-      piece(g, hair, S([[-r - 2, 4], [-r + 4, -24], [-6, -r - 2], [26, -r + 4], [r + 2, -10], [r - 6, -14], [14, -20], [-14, -12], [-r + 6, 12]]), 0.5);
+      piece(
+        g,
+        hair,
+        S([
+          [-r - 2, 4],
+          [-r + 4, -24],
+          [-6, -r - 2],
+          [26, -r + 4],
+          [r + 2, -10],
+          [r - 6, -14],
+          [14, -20],
+          [-14, -12],
+          [-r + 6, 12]
+        ]),
+        0.5
+      );
     },
     front: () => {
       // round glasses: two rings and a bridge, printed on
-      line(g, '#7A5A3E', 2, [[15, 2], [19, 1]]);
-      for (const [x, r] of [[25, 8.5], [6, 7.5]])
-        line(g, '#7A5A3E', 2, Array.from({ length: 13 }, (_, i) => [x + Math.cos((i / 12) * 6.283) * r, 3 + Math.sin((i / 12) * 6.283) * r]));
+      line(g, '#7A5A3E', 2, [
+        [15, 2],
+        [19, 1]
+      ]);
+      for (const [x, r] of [
+        [25, 8.5],
+        [6, 7.5]
+      ])
+        line(
+          g,
+          '#7A5A3E',
+          2,
+          Array.from({ length: 13 }, (_, i) => [x + Math.cos((i / 12) * 6.283) * r, 3 + Math.sin((i / 12) * 6.283) * r])
+        );
     }
   });
 }
@@ -154,29 +474,111 @@ function drawDorpskat(g, f) {
     cx = 74,
     B = 140;
   // the tail: curled round its feet, or up with a curl at the tip
-  if (f === 1) piece(g, O2, strip([[cx - 30, B - 14], [cx - 52, B - 40], [cx - 52, B - 74], [cx - 40, B - 86]], 7));
-  else piece(g, O2, strip([[cx - 26, B - 10], [cx - 46, B - 8], [cx - 50, B - 24]], 7));
+  if (f === 1)
+    piece(
+      g,
+      O2,
+      strip(
+        [
+          [cx - 30, B - 14],
+          [cx - 52, B - 40],
+          [cx - 52, B - 74],
+          [cx - 40, B - 86]
+        ],
+        7
+      )
+    );
+  else
+    piece(
+      g,
+      O2,
+      strip(
+        [
+          [cx - 26, B - 10],
+          [cx - 46, B - 8],
+          [cx - 50, B - 24]
+        ],
+        7
+      )
+    );
   // body: a pear sitting up
-  piece(g, O, S([[cx - 34, B - 2], [cx - 36, B - 40], [cx - 18, B - 70], [cx + 18, B - 70], [cx + 32, B - 40], [cx + 30, B - 2]]));
+  piece(
+    g,
+    O,
+    S([
+      [cx - 34, B - 2],
+      [cx - 36, B - 40],
+      [cx - 18, B - 70],
+      [cx + 18, B - 70],
+      [cx + 32, B - 40],
+      [cx + 30, B - 2]
+    ])
+  );
   piece(g, CREAM, E(cx + 6, B - 30, 15, 22), 0.5);
   piece(g, O, U(E(cx - 8, B - 4, 10, 6), E(cx + 16, B - 4, 10, 6)), 0.6);
   ink(g, O2, U(C(cx - 30, B - 46, cx - 18, B - 44, 2.6), C(cx - 32, B - 30, cx - 20, B - 28, 2.6)));
   // the head: round, two ears, stripes on the forehead
   const hx = cx + 4,
     hy = B - 92;
-  piece(g, O, U(P([[hx - 30, hy - 10], [hx - 26, hy - 42], [hx - 8, hy - 26]]), P([[hx + 30, hy - 10], [hx + 26, hy - 42], [hx + 8, hy - 26]])));
-  ink(g, '#F4A6C4', U(P([[hx - 25, hy - 18], [hx - 23, hy - 34], [hx - 14, hy - 24]]), P([[hx + 25, hy - 18], [hx + 23, hy - 34], [hx + 14, hy - 24]])));
+  piece(
+    g,
+    O,
+    U(
+      P([
+        [hx - 30, hy - 10],
+        [hx - 26, hy - 42],
+        [hx - 8, hy - 26]
+      ]),
+      P([
+        [hx + 30, hy - 10],
+        [hx + 26, hy - 42],
+        [hx + 8, hy - 26]
+      ])
+    )
+  );
+  ink(
+    g,
+    '#F4A6C4',
+    U(
+      P([
+        [hx - 25, hy - 18],
+        [hx - 23, hy - 34],
+        [hx - 14, hy - 24]
+      ]),
+      P([
+        [hx + 25, hy - 18],
+        [hx + 23, hy - 34],
+        [hx + 14, hy - 24]
+      ])
+    )
+  );
   piece(g, O, E(hx, hy, 32, 28));
   ink(g, O2, U(C(hx - 6, hy - 26, hx - 4, hy - 14, 2.4), C(hx + 6, hy - 26, hx + 4, hy - 14, 2.4)));
   piece(g, CREAM, E(hx + 2, hy + 12, 14, 9), 0.4);
   if (f === 1) {
-    line(g, DARK, 2.4, [[hx - 18, hy + 2], [hx - 12, hy - 3], [hx - 6, hy + 2]]);
-    line(g, DARK, 2.4, [[hx + 6, hy + 2], [hx + 12, hy - 3], [hx + 18, hy + 2]]);
+    line(g, DARK, 2.4, [
+      [hx - 18, hy + 2],
+      [hx - 12, hy - 3],
+      [hx - 6, hy + 2]
+    ]);
+    line(g, DARK, 2.4, [
+      [hx + 6, hy + 2],
+      [hx + 12, hy - 3],
+      [hx + 18, hy + 2]
+    ]);
   } else {
     ink(g, DARK, U(E(hx - 12, hy, 4, 5), E(hx + 12, hy, 4, 5)));
     ink(g, '#fff', U(E(hx - 10.6, hy - 2, 1.4, 1.4), E(hx + 13.4, hy - 2, 1.4, 1.4)));
   }
-  ink(g, '#E37D96', P([[hx - 3, hy + 8], [hx + 5, hy + 8], [hx + 1, hy + 12]]));
+  ink(
+    g,
+    '#E37D96',
+    P([
+      [hx - 3, hy + 8],
+      [hx + 5, hy + 8],
+      [hx + 1, hy + 12]
+    ])
+  );
   ink(g, 'rgba(240,120,140,.4)', U(E(hx - 18, hy + 10, 5, 3.5), E(hx + 20, hy + 10, 5, 3.5)));
 }
 
@@ -184,12 +586,47 @@ function drawDorpskat(g, f) {
 // an envelope with its flap, a stamp the colour of the door it goes to: frame n is door n of LETTER_DOORS
 function drawBrief(g, f) {
   const c = LETTER_DOORS[f];
-  piece(g, WHITE, round([[10, 12], [80, 12], [80, 60], [10, 60]], 4));
-  line(g, '#D8CDB8', 2.4, [[12, 14], [45, 40], [78, 14]]);
-  piece(g, c, round([[58, 18], [74, 18], [74, 34], [58, 34]], 2), 0.5);
+  piece(
+    g,
+    WHITE,
+    round(
+      [
+        [10, 12],
+        [80, 12],
+        [80, 60],
+        [10, 60]
+      ],
+      4
+    )
+  );
+  line(g, '#D8CDB8', 2.4, [
+    [12, 14],
+    [45, 40],
+    [78, 14]
+  ]);
+  piece(
+    g,
+    c,
+    round(
+      [
+        [58, 18],
+        [74, 18],
+        [74, 34],
+        [58, 34]
+      ],
+      2
+    ),
+    0.5
+  );
   ink(g, WHITE, E(66, 26, 3.2, 3.2));
-  line(g, '#B8AC98', 2, [[18, 46], [44, 46]]);
-  line(g, '#B8AC98', 2, [[18, 52], [36, 52]]);
+  line(g, '#B8AC98', 2, [
+    [18, 46],
+    [44, 46]
+  ]);
+  line(g, '#B8AC98', 2, [
+    [18, 52],
+    [36, 52]
+  ]);
 }
 
 /* ---------- the duck's little ones ---------- */
@@ -199,15 +636,63 @@ function drawEendje(g, f) {
     Y2 = '#E2B93C',
     cx = 60,
     B = 88;
-  piece(g, Y, S([[cx - 40, B - 6], [cx - 44, B - 24], [cx - 30, B - 40], [cx + 4, B - 40], [cx + 26, B - 28], [cx + 24, B - 6]]));
-  piece(g, Y2, S([[cx - 22, B - 26], [cx - 4, B - 30], [cx + 6, B - 18], [cx - 14, B - 14]]), 0.5);
+  piece(
+    g,
+    Y,
+    S([
+      [cx - 40, B - 6],
+      [cx - 44, B - 24],
+      [cx - 30, B - 40],
+      [cx + 4, B - 40],
+      [cx + 26, B - 28],
+      [cx + 24, B - 6]
+    ])
+  );
+  piece(
+    g,
+    Y2,
+    S([
+      [cx - 22, B - 26],
+      [cx - 4, B - 30],
+      [cx + 6, B - 18],
+      [cx - 14, B - 14]
+    ]),
+    0.5
+  );
   const hx = cx + 14,
     hy = B - 52 - (f ? 4 : 0);
   piece(g, Y, E(hx, hy, 19, 17));
   ink(g, Y2, U(C(hx - 6, hy - 18, hx - 2, hy - 12, 2.4), C(hx + 1, hy - 19, hx + 2, hy - 12, 2.4)));
   if (f)
-    piece(g, '#EE8A3C', U(P([[hx + 14, hy - 2], [hx + 32, hy - 9], [hx + 30, hy - 2]]), P([[hx + 14, hy + 2], [hx + 30, hy + 4], [hx + 26, hy + 9]])), 0.5);
-  else piece(g, '#EE8A3C', S([[hx + 14, hy - 1], [hx + 30, hy + 1], [hx + 30, hy + 5], [hx + 14, hy + 6]]), 0.5);
+    piece(
+      g,
+      '#EE8A3C',
+      U(
+        P([
+          [hx + 14, hy - 2],
+          [hx + 32, hy - 9],
+          [hx + 30, hy - 2]
+        ]),
+        P([
+          [hx + 14, hy + 2],
+          [hx + 30, hy + 4],
+          [hx + 26, hy + 9]
+        ])
+      ),
+      0.5
+    );
+  else
+    piece(
+      g,
+      '#EE8A3C',
+      S([
+        [hx + 14, hy - 1],
+        [hx + 30, hy + 1],
+        [hx + 30, hy + 5],
+        [hx + 14, hy + 6]
+      ]),
+      0.5
+    );
   ink(g, DARK, E(hx + 6, hy - 3, 3.4, 4));
   ink(g, '#fff', E(hx + 7, hy - 4.5, 1.1, 1.1));
   ink(g, 'rgba(240,120,140,.35)', E(hx + 2, hy + 7, 4, 2.6));
@@ -220,16 +705,61 @@ function drawNestje(g, f) {
     cx = 46,
     y = f ? 42 : 52;
   piece(g, B, E(cx, y + 10, 26, 22));
-  ink(g, B2, U(C(cx - 4, y - 12, cx - 8, y - 22, 2.4), C(cx + 2, y - 12, cx + 4, y - 24, 2.4), C(cx + 7, y - 11, cx + 13, y - 19, 2.4)));
+  ink(
+    g,
+    B2,
+    U(
+      C(cx - 4, y - 12, cx - 8, y - 22, 2.4),
+      C(cx + 2, y - 12, cx + 4, y - 24, 2.4),
+      C(cx + 7, y - 11, cx + 13, y - 19, 2.4)
+    )
+  );
   piece(g, '#CDBBA4', E(cx - 2, y + 20, 14, 10), 0.4);
   if (f) {
-    piece(g, '#F2C14A', U(P([[cx + 8, y - 2], [cx + 38, y - 16], [cx + 30, y + 2]]), P([[cx + 8, y + 4], [cx + 32, y + 6], [cx + 24, y + 16]])), 0.6);
-    ink(g, '#E37D5A', P([[cx + 12, y + 1], [cx + 28, y - 4], [cx + 26, y + 6]]));
-  } else piece(g, '#F2C14A', P([[cx + 10, y - 2], [cx + 30, y + 3], [cx + 10, y + 8]]), 0.6);
+    piece(
+      g,
+      '#F2C14A',
+      U(
+        P([
+          [cx + 8, y - 2],
+          [cx + 38, y - 16],
+          [cx + 30, y + 2]
+        ]),
+        P([
+          [cx + 8, y + 4],
+          [cx + 32, y + 6],
+          [cx + 24, y + 16]
+        ])
+      ),
+      0.6
+    );
+    ink(
+      g,
+      '#E37D5A',
+      P([
+        [cx + 12, y + 1],
+        [cx + 28, y - 4],
+        [cx + 26, y + 6]
+      ])
+    );
+  } else
+    piece(
+      g,
+      '#F2C14A',
+      P([
+        [cx + 10, y - 2],
+        [cx + 30, y + 3],
+        [cx + 10, y + 8]
+      ]),
+      0.6
+    );
   ink(g, DARK, E(cx + 4, y - 4, 3, 3.6));
 }
 
 export const PEOPLE3 = {
+  // the fruit picker by the cart in the orchard (applestack.js, props.js stall): her basket is a card of its own in her
+  // arms, so that what she is given can lie in it
+  plukster: { w: 220, h: 320, draw: drawPlukster, frames: 2, size: 1.55, does: ['holds her basket', 'glad'], feet: 90 },
   postbode: {
     w: 224,
     h: 330,
@@ -251,7 +781,15 @@ export const PEOPLE3 = {
   dorpskat: { w: 150, h: 150, draw: drawDorpskat, frames: 2, size: 0.5, does: ['sits', 'purrs'] }
 };
 export const PROPS3 = {
-  brief: { w: 90, h: 72, draw: drawBrief, frames: 5, size: 0.36, thing: true, does: ['red', 'lilac', 'yellow', 'green', 'blue'] },
+  brief: {
+    w: 90,
+    h: 72,
+    draw: drawBrief,
+    frames: 5,
+    size: 0.36,
+    thing: true,
+    does: ['red', 'lilac', 'yellow', 'green', 'blue']
+  },
   eendje: { w: 126, h: 100, draw: drawEendje, frames: 2, size: 0.3, does: ['paddles', 'peeps'] },
   nestje: { w: 102, h: 92, draw: drawNestje, frames: 2, size: 0.22, does: ['sits low', 'cheeps'] }
 };

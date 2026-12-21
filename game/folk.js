@@ -419,7 +419,7 @@ export function gardener(S, x, z, can) {
       );
       return;
     }
-    if (can && can.holding()) return void can.thinkWell();
+    if (can && can.holding()) can.thinkWell(); // (an empty can: he wakes dry, and she thinks of the well)
     wake(false);
   };
   f.act = tick =>

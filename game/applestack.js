@@ -123,6 +123,10 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
       girl.poseName = null;
       gone(b);
       eaten++;
+      if (who.keepsFood) {
+        who.fruit = b.kind;
+        return 'appel';
+      }
       who.hopV = 2.6;
       sfx.munch();
       const cs = b.kind === 'peer' ? ['#c9d67a', '#f6efe2'] : ['#e98f8f', '#f6efe2', '#d9706c'];

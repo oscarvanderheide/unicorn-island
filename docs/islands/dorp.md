@@ -154,13 +154,19 @@ Built as the brief says, with these changes:
 - Playground: the girl builds her sand castle with a spade, cheers, pats it, jumps it flat; the two children no longer
   trade places. Jumping into the pond stays ("its kind of fun").
 
-- **The kitchen gardens** ("nice components but it feels like everything is randomly spread over the area. i'd like a
-  more careful design where things are placed in a way that makes it click like a designer put things there"). Claude's
-  layout: the lane is the spine. West of it what grows, one block (her seed bed, the neighbours' two beds as wide as it,
-  scarecrow and windmill on its outer edge). East of it what you work with (well, can, shed) and at the back the fruit
-  cart, moved from the square at his wish, across the lane from the orchard.
-- The hammock's trees are half as big again as the rest of the orchard (the trees were too tiny for it), and stand a step
-  south of its rows: further north they hid her on the brook's far bank.
+- **The kitchen gardens are a farm** (first: "it feels like everything is randomly spread"; of a first try that lined
+  the same props up: "like think of an actual farm. where would we place things relative to one another"). The plan is
+  Claude's:
+  - North-east, the **fruit cart** among its own fruit trees ("too close to the farmland" by the beds; "the northeast part
+    isnt really useed"), moved from the square; a **fruit picker** beside it with the basket in her arms ("when we give it food it goes in there": apples,
+    pears and vegetables lie in it, five and she puts them away). North-west, the **orchard** with the hammock between two
+    old trees at its far end.
+  - South-west, the **field**: her seed bed, a bed of cabbages and one of carrots behind it, the scarecrow between them,
+    a picket fence down the outer side.
+  - South-east, the **yard** (roomy: the well and shed stood at its very edge): trodden earth, the shed at its back, the well on the field's side, the soup pot with two log
+    stools, the woodpile. The gardener dozes in his barrow at the field's corner by the lane.
+  - The island's south shore went further out to make room.
+- The hammock's trees are half as big again as the rest of the orchard (they were too tiny for it).
 - The shed: a tap opens it (the door folds flat against the front, nothing to walk through), a second tap on the
   sprinkler takes it.
 - An empty can and a seed or the gardener: a thought bubble with the well.

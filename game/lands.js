@@ -112,8 +112,8 @@ export function dorpLand() {
       ...q([12.6, -8.6], [16.3, -4.8], [16.1, 0.6], 8),
       ...q([16.1, 0.6], [15.9, 6.2], [12.4, 9.5], 8), // the meadow's bridge at z 4.1, the jetty
       ...q([12.4, 9.5], [10.4, 11.3], [8.1, 11.4], 5),
-      ...q([8.1, 11.4], [5.2, 25.4], [-4.4, 23.6], 14), // the kitchen gardens
-      ...q([-4.4, 23.6], [-15.2, 24.0], [-13.4, 9.5], 14),
+      ...q([8.1, 11.4], [6.2, 27.4], [-4.4, 25.0], 14), // the farm (2026-12-21, further south: room for a yard and a field)
+      ...q([-4.4, 25.0], [-16.4, 25.6], [-13.4, 9.5], 14),
       ...q([-13.4, 9.5], [-17.0, 10.4], [-20.35, 10.15], 6), // the pond's south bank
       // (2026-12-21: the purple hut's end went: the hut stands on an islet of its own now, ISLE below, and the shore
       // comes in to just past the pond's pines)
@@ -172,8 +172,26 @@ export function dorpLand() {
  *  option B: "With two bays") */
 export const BOS_BAYS = [
   // [the line from out at sea up into the land, its half width at each point, seed]
-  [[[-1.4, 19.0], [-2.5, 14.6], [-3.3, 11.0], [-3.5, 8.8]], [11.0, 6.0, 2.9, 1.7], 211],
-  [[[21.2, 15.6], [19.7, 11.0], [18.7, 7.8], [18.4, 6.0]], [8.0, 4.4, 2.3, 1.35], 212]
+  [
+    [
+      [-1.4, 19.0],
+      [-2.5, 14.6],
+      [-3.3, 11.0],
+      [-3.5, 8.8]
+    ],
+    [11.0, 6.0, 2.9, 1.7],
+    211
+  ],
+  [
+    [
+      [21.2, 15.6],
+      [19.7, 11.0],
+      [18.7, 7.8],
+      [18.4, 6.0]
+    ],
+    [8.0, 4.4, 2.3, 1.35],
+    212
+  ]
 ];
 export function bosLand() {
   const L = bosLand0();
@@ -224,7 +242,11 @@ export function shoreThrough(pts, seed, per = 8, wob = 0.05) {
         t2 = t * t,
         t3 = t2 * t,
         cr = j =>
-          0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3);
+          0.5 *
+          (2 * p1[j] +
+            (-p0[j] + p2[j]) * t +
+            (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 +
+            (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3);
       out.push([cr(0) + (R() - 0.5) * wob, cr(1) + (R() - 0.5) * wob]);
     }
   }

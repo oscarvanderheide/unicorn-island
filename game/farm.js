@@ -262,6 +262,29 @@ export function well(S, x, y, z) {
   };
 }
 
+const cardMats = {};
+/** a paper drawing standing in the soil: the sprout, or a grown plant (its `soil` row of pixels on the bed's top) */
+export function cardOf(kind) {
+  const sp = kind === 'kiem' ? SPROUT : VEG[kind].ground;
+  if (!cardMats[kind]) {
+    const t = new THREE.CanvasTexture(cutout(sp.w, sp.h, sp.draw, PAPER, 1.5));
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    cardMats[kind] = [
+      new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 }),
+      new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5 })
+    ];
+  }
+  const [mat, depth] = cardMats[kind],
+    h = sp.size,
+    geo = new THREE.PlaneGeometry((h * sp.w) / sp.h, h);
+  geo.translate(0, sp.soil ? h * (sp.soil / sp.h - 0.5) + 0.018 : h / 2 - 0.03, 0);
+  const m = new THREE.Mesh(geo, mat);
+  m.customDepthMaterial = depth;
+  m.castShadow = true;
+  return m;
+}
+
 export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = null }) {
   const { girl, sfx } = S;
   /* ---------------- the watering can: a paper card like everything she holds (things.js: empty, full, pouring) ---------------- */
@@ -301,28 +324,6 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
 
   /* ---------------- the vegetables: every plant on its own (Oscar: "growing the vegetables should be one at a time not entire
      row. and if we grow one, we can pick it") ---------------- */
-  const cardMats = {},
-    cardOf = kind => {
-      // a paper drawing standing in the soil: the sprout, or the grown plant (its `soil` row of pixels on the bed's top)
-      const sp = kind === 'kiem' ? SPROUT : VEG[kind].ground;
-      if (!cardMats[kind]) {
-        const t = new THREE.CanvasTexture(cutout(sp.w, sp.h, sp.draw, PAPER, 1.5));
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.anisotropy = 4;
-        cardMats[kind] = [
-          new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 }),
-          new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5 })
-        ];
-      }
-      const [mat, depth] = cardMats[kind],
-        h = sp.size,
-        geo = new THREE.PlaneGeometry((h * sp.w) / sp.h, h);
-      geo.translate(0, sp.soil ? h * (sp.soil / sp.h - 0.5) + 0.018 : h / 2 - 0.03, 0);
-      const m = new THREE.Mesh(geo, mat);
-      m.customDepthMaterial = depth;
-      m.castShadow = true;
-      return m;
-    };
   // (0.7 apart: the widest grown drawing, the cabbage, is about 0.6 across with its paper edge. The middle row is set off
   // by half of that, so from the game's low camera a plant in front stands between two behind it, not over one)
   const XS = [-1.05, -0.35, 0.35, 1.05],
@@ -516,9 +517,11 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       S.hands.free(me);
       fed++;
       S.coins.reward('wortel', who.x, (who.y || 0) + 1, who.z);
-      who.hopV = 2.6;
-      sfx.munch();
-      S.confetti(who.x, (who.y || 0) + 0.6, who.z, ['#f4a6c4', '#f8dde4', '#e8893a'], 8, undefined, 2);
+      if (!who.keepsFood) {
+        who.hopV = 2.6;
+        sfx.munch();
+        S.confetti(who.x, (who.y || 0) + 0.6, who.z, ['#f4a6c4', '#f8dde4', '#e8893a'], 8, undefined, 2);
+      }
       return kind;
     },
     () => held || null
