@@ -100,3 +100,10 @@ it feels a bit ... disconnected. I can't put my finger on it."
 - The flute player is on the farm's open lawn between the pen and the mud; the pigs come to listen. Not inside the pen
   (tried; he did not want that, and the sheep cannot get over the fence).
 - The farm feeling disconnected: not built. Talk first.
+
+## 2026-12-22: grass before the corn
+
+Oscar: "when i get to the meadow, it's immediately cornfield. that's a bit too much. There should be a little bit of an open
+area where there's just grass, and then I can enter the cornfield." The bridge now lands on an open, uneven patch of lawn
+and the field curves round it (`CORNP` in `set-wei.js`). The round clearing, two cobs and one of the lamb's spots moved
+with it. This replaces "arrive straight into the corn" above.

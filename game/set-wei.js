@@ -268,9 +268,11 @@ export default {
     // the corn's field: the whole west lobe but for a ragged margin of grass along the shore (wild flowers on it), the
     // little landing by the village's bridge, and its east edge where it opens onto the ewe's patch. No straight edge
     // anywhere (Oscar, 2026-12-20: "the way the field is cut of in a straight west-east line ... feels very unnatural")
+    // (2026-12-22, Oscar: "when i get to the meadow, it's immediately cornfield. that's a bit too much": the field starts a
+    // few steps on, round an open patch of grass where the bridge lands)
     const CORNP = shoreThrough(
       [
-        [-14.45, 0.4],
+        [-11.2, -1.2],
         [-15.05, -2.7],
         [-13.7, -6.6],
         [-10.1, -9.95],
@@ -284,9 +286,11 @@ export default {
         [-0.3, 9.0],
         [-5.4, 9.25],
         [-9.7, 8.0],
-        [-13.0, 5.45],
-        [-14.25, 3.65],
-        [-13.8, 2.55]
+        [-12.6, 5.6],
+        [-9.8, 4.8],
+        [-8.2, 3.2],
+        [-8.0, 1.4],
+        [-9.0, -0.2]
       ],
       471,
       6,
@@ -846,7 +850,7 @@ export default {
       herd.varken = pig(S, mx, mz);
     }
     herd.reus = giant(S, 21.2 + MX, H_GRASS, 6.4); // the old giant asleep in the grass on the south shore (giant.js); (east and in a little: his hat lay over the edge, Oscar)
-    const CLEAR = [-8.4, -1.4]; // the corn's round clearing
+    const CLEAR = [-5.8, -1.6]; // the corn's round clearing
     // who hides in the corn (farmbits.js): the hen's nest in the south of the field, the rabbit's three hiding places in
     // the north, each between two of the lamb's spots; a little hollow among the stalks for each
     const NEST = [-4.6, 5.6],
@@ -1067,8 +1071,8 @@ export default {
     // facing the ewe's patch), the calf's bottle by the road, a round bale up on the knoll that rolls down
     // through the hay, and in the corn the hen on her nest and the shy rabbit
     const corncobs = cobs(S, [
-      [-10.2, 1.35, 0.86],
-      [-7.0, -1.6, 0.8],
+      [-7.5, 1.3, 0.86],
+      [-4.4, -1.8, 0.8],
       [3.35, -2.3, 0.84],
       [3.2, 2.0, 0.9]
     ]);
@@ -1087,7 +1091,7 @@ export default {
       spots: [
         [-9.6, -6.6],
         [-1.4, -6.8],
-        [-9.8, 5.2],
+        [-8.2, 5.9],
         [0.8, 5.0]
       ],
       lost: firstTime,

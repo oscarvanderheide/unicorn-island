@@ -148,6 +148,10 @@ Oscar: "the puzzles in the cave are also ... well ... too stupid. we can be more
 - **The witch's wishes:** who has it, a red arrow, the thing ("we don't need to find the grandma, but we need to get something from her").
 - **Cave:** the rock reaches further north (to the right in the east view); the mouth is higher than the big sister.
 - **Water puzzle:** the wheels half the size; no leaks or puddles; the water runs back off a stone before it turns; at the bud the earth darkens and rings run out (mine) instead of a swelling blob.
+- **Picnic:** the animals come one at a time once both girls sit; on leaving the girls get up and go first, then the animals one by one. A guest out of the picture hurries (mine).
+- **Woodpecker:** a tap: a drum roll, its beak sticks, it pops loose in a loop and hangs dizzy with stars (the gag is mine). It replaces the knock-back rhythm.
+- **Planting:** nothing grows before a door or where something is done (a squirrel's tree stood before the cabin's door).
+- **Films and potion:** the gift film no longer lurches the camera on its first frame; the potion pours from the open bottle's mouth at the hat and the pumpkin; a potion shows beside the coins until the pumpkin has shrunk.
 
 ## From the plan
 
