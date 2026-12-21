@@ -856,7 +856,7 @@ const HIDES = {
     [12.9, 0.4],
     [11.9, -3.3],
     // (2026-12-21: south onto the open lawn and half again as wide; behind the flowers it was "sort of hidden")
-    [-13.1, -9.9]
+    [-13.1, -11.2]
   ],
   wei: [
     // (the sheep pen, the hay beside it, the giant's lawn: 2026-12-20)
@@ -6014,6 +6014,17 @@ resize();
    else has to know. A thing that moves as a whole (a tree's crown, a cloud on its thread) is glued the same way inside its
    own group: bake(group) on a live group glues what is in it. */
 const baked = { ms: 0, pieces: 0, meshes: 0 };
+const SA = new THREE.Vector3(),
+  SB = new THREE.Vector3(),
+  SC = new THREE.Vector3();
+/** is the triangle that starts at corner `i` of positions `P` one with no area */
+function sliver(P, i) {
+  SA.fromBufferAttribute(P, i);
+  SB.fromBufferAttribute(P, i + 1).sub(SA);
+  SC.fromBufferAttribute(P, i + 2).sub(SA);
+  const long = Math.max(SB.lengthSq(), SC.lengthSq());
+  return SB.cross(SC).lengthSq() <= long * long * 1e-10;
+}
 function bake(root) {
   if (!BAKE) return null;
   const t0 = performance.now(),
@@ -6050,6 +6061,13 @@ function bake(root) {
               (lot = { m, cast: o.castShadow, recv: o.receiveShadow, p: [], n: [], u: [], c: sheet ? [] : null })
             );
           for (let i = gr.start, e = Math.min(P.count, gr.start + gr.count); i < e; i++) {
+            // (a sliver with no area, three corners in a line, is left out: it has no facing, and the paper's grain divides
+            // by nought on it. That one pixel, smeared by the lens pass, was a burst of dark squares over the screen:
+            // Oscar, 2026-12-21)
+            if ((i - gr.start) % 3 === 0 && sliver(P, i)) {
+              i += 2;
+              continue;
+            }
             v.fromBufferAttribute(P, i).applyMatrix4(rel);
             lot.p.push(v.x, v.y, v.z);
             v.fromBufferAttribute(N, i).applyMatrix3(nm).normalize();

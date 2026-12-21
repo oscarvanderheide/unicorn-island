@@ -964,25 +964,13 @@ export default {
         S.save();
       }
     }
-    // a flower garden on both sides of the house (Oscar's idea, 2026-11-26): two beds of paper flowers
+    // a flower garden beside the house (Oscar's idea, 2026-11-26): one bed of paper flowers, east of her door. (The one
+    // west of it went: it stood behind the washing line and at the land's edge, and "maybe we dont need that patch of
+    // flowers at all", Oscar, 2026-12-21)
     const bunch = bouquet(S); // the flowers she has picked, from the beds or from the grass
-    // both beds' paper flowers are one field of cards (one draw)
+    // the beds' paper flowers are one field of cards (one draw)
     const bedFlowers = cardField(S, { ...BLOOMS, pot: POT }, bunch);
-    const beds = [-1, 1].map(s =>
-      flowerBed(
-        S,
-        // (the west one far back and further west, so that it is beside the washing line and not behind it)
-        HX + (s < 0 ? -5.0 : 2.9),
-        H_HIGH,
-        HZ + (s < 0 ? -0.9 : 0.15),
-        320 + s,
-        bunch,
-        s < 0 ? 2.6 : 2.4,
-        s < 0 ? 1.6 : 1.7,
-        s < 0 ? ['#e98f8f', '#f2c65c'] : ['#bba6ea', '#f4a6c4'],
-        bedFlowers
-      )
-    );
+    const beds = [flowerBed(S, HX + 2.9, H_HIGH, HZ + 0.15, 321, bunch, 2.4, 1.7, ['#bba6ea', '#f4a6c4'], bedFlowers)];
     // toy windmills (his idea too): one at the outer corner of each flower bed, one by the unicorns' gate, the playground, the pond. A tap, or running past, spins them
     const mills = [
       pinwheel(S, -7.7, H_HIGH, -11.3), // (the one she runs past on the garden path)
@@ -1701,6 +1689,10 @@ export default {
     const clumps = [
       [PEN[0] - 0.3, PEN[3] + 0.3],
       [PEN[2] + 0.3, PEN[3] + 0.3],
+      // (grass by the trees west of her house: Oscar, 2026-12-21, "have some grass thingies near the trees")
+      [-15.3, -13.2],
+      [-16.4, -10.6],
+      [-13.4, -15.3],
       ...NOTCHES.flatMap(N => [N.at(N.tIn - 0.5, N.half + 0.9), N.at(N.tIn - 0.5, -N.half - 0.9)])
     ];
     for (const [cx, cz] of clumps)
@@ -1817,7 +1809,7 @@ export default {
         fontein: theFountain,
         bank: benches[2],
         lantaarn: lamps[0],
-        tuin: beds[1],
+        tuin: beds[0],
         bos: bunch,
         gras: grass,
         boerderij: theFarm,
