@@ -105,7 +105,7 @@ export function dorpLand() {
       // (2026-12-21, grown to the north-west and the south: the playground and the gardens each moved three steps away
       // from the pond and the square, a wooded bank in the room between. Oscar: "the areas need to feel a bit more
       // separated. so maybe island needs to be enlarged to accomodate")
-      ...q([-33.3, -2.0], [-39.5, -16.5], [-21.5, -14.2], 16), // the playground's shoulder (grown again the same day: "you can make it bigger")
+      ...q([-33.8, -1.2], [-39.5, -16.5], [-21.5, -14.2], 16), // the playground's shoulder (grown again the same day: "you can make it bigger")
       ...q([-21.5, -14.2], [-18.0, -18.9], [-8.25, -17.7], 10), // behind her house
       ...q([-8.25, -17.7], [2.4, -17.65], [3.8, -9.8], 10),
       ...q([3.8, -9.8], [9.5, -12.2], [12.6, -8.6], 8), // the forest's bridge lands at x 10.2
@@ -115,9 +115,12 @@ export function dorpLand() {
       ...q([8.1, 11.4], [5.2, 25.4], [-4.4, 23.6], 14), // the kitchen gardens
       ...q([-4.4, 23.6], [-15.2, 24.0], [-13.4, 9.5], 14),
       ...q([-13.4, 9.5], [-17.0, 10.4], [-20.35, 10.15], 6), // the pond's south bank
-      ...q([-20.35, 10.15], [-25.2, 14.9], [-31.25, 8.9], 10),
-      ...q([-31.25, 8.9], [-37.75, 8.25], [-34.7, 1.25], 9), // the purple hut's end
-      ...line([-34.7, 1.25], [-33.3, -2.0], 4)
+      // (2026-12-21: the purple hut's end went: the hut stands on an islet of its own now, ISLE below, and the shore
+      // comes in to just past the pond's pines)
+      ...q([-20.35, 10.15], [-24.6, 11.3], [-26.4, 8.2], 8),
+      ...q([-26.4, 8.2], [-27.7, 4.6], [-26.9, 1.4], 8),
+      ...q([-26.9, 1.4], [-28.2, 0.35], [-30.5, 0.35], 6),
+      ...line([-30.5, 0.35], [-33.8, -1.2], 4)
     ],
     72
   );
@@ -135,16 +138,12 @@ export function dorpLand() {
     76,
     0.03
   );
-  // the purple hut's shelf, among its pines on the pond's far bank
-  const KNOLL = cut(
-    [
-      ...q([-32.6, 2.35], [-31.05, -0.2], [-26.85, 1.35], 8),
-      ...line([-26.85, 1.35], [-25.4, 5.55], 5),
-      ...q([-25.4, 5.55], [-28.8, 8.55], [-33.35, 6.1], 8),
-      ...line([-33.35, 6.1], [-32.6, 2.35], 4)
-    ],
-    77
-  );
+  // the fortune teller's islet, off the west shore past the pond, a bridge's length of water between (Oscar, 2026-12-21:
+  // "wouldnt be a bad idea maybe to have it really be a separate tiny island with a slightly longer bridge to get
+  // there"); and the low rise on it that the purple hut stands on
+  const ISLE_GRASS = blob(-38.5, 4.4, 3.9, 3.3, 78, 44, 0.05),
+    ISLE = { GRASS: ISLE_GRASS, SAND: inset(ISLE_GRASS, -1.15) },
+    KNOLL = blob(-38.6, 4.3, 2.7, 2.2, 77, 30, 0.04);
   // the duck pond: a lopsided bowl, deep to the north-west, with a narrow lip in the south-east where the brook leaves
   const POND = cut(
     [
@@ -155,7 +154,7 @@ export function dorpLand() {
     86,
     0.03
   );
-  return { SAND, GRASS, HIGH, KNOLL, POND };
+  return { SAND, GRASS, HIGH, KNOLL, POND, ISLE };
 }
 /** the forest's two bays, in its own measure (after the spread): coves [middle x, z, half width, half depth, seed] reaching
  *  up into the land from the south shore, one each side of where the village's bridge lands, so the landing glade stands

@@ -102,7 +102,7 @@ export default {
     ];
 
     /* ---------------- the land: a beach, the green, and a terrace in the north where her house stands ---------------- */
-    const { SAND: SAND0, GRASS: GRASS0, HIGH, KNOLL, POND } = dorpLand();
+    const { SAND: SAND0, GRASS: GRASS0, HIGH, KNOLL, POND, ISLE } = dorpLand();
     // her house on its shelf (docs/islands/dorp-v3-plan.md: the door near (-10, -13), nothing built on the strip south of
     // it), and where the one lane goes down off the shelf, at the bend
     const HX = -10,
@@ -289,8 +289,8 @@ export default {
       WOODS = [
         ribbon(
           [
-            [-32.7, -1.9],
-            [-30.6, -2.7],
+            [-32.5, -2.4],
+            [-30.6, -2.9],
             [-28.2, -3.0],
             [-25.8, -2.9],
             [-23.6, -2.4],
@@ -301,14 +301,7 @@ export default {
           0.08
         ),
         woodPiece(-13.1, -3.05, 13.5, 482),
-        woodPiece(-0.75, 3.45, 13.5, 483),
-        [
-          [5.75, 10.55],
-          [6.4, 11.4],
-          [6.85, 12.4],
-          [6.9, 13.5],
-          [5.75, 13.5]
-        ]
+        woodPiece(-0.75, 6.7, 13.5, 483)
       ];
     const H_G = 0.3,
       RISES = [
@@ -319,6 +312,8 @@ export default {
     shore(S, [
       [SAND, H_SAND, 0.55, sandP],
       [GRASS, H_GRASS, 0.32, grassP],
+      [ISLE.SAND, H_SAND, 0.55, sandP],
+      [ISLE.GRASS, H_GRASS, 0.32, grassP],
       [KNOLL, H_G, H_G, grassP],
       [RISES[0].pts, RISES[0].h, RISES[0].h, grassP],
       ...WOODS.map(pts => [pts, WOOD_H, WOOD_H, grassP]),
@@ -483,14 +478,16 @@ export default {
         [-1.9, 6.95],
         [-1.9, 8.95]
       ],
-      [
-        [4.6, 7.7],
-        [4.6, 9.95]
-      ]
-    ]; // (both square to the map: she crosses them along a line a tap can find)
+    ]; // (square to the map: she crosses it along a line a tap can find)
+    // (2026-12-21, Oscar: "having the two bridges here feels a bit silly": the second one, further east, went; its planks
+    // and a few more carry her over the sea to the fortune teller's islet instead)
+    const ISLE_BRIDGE = [
+      [-26.8, 4.6],
+      [-35.2, 4.6]
+    ];
 
     S.sea({
-      land: [SAND0],
+      land: [SAND0, ISLE.SAND],
       x0: -60,
       x1: 60,
       z0: -22,
@@ -510,7 +507,13 @@ export default {
     const decks = FOOTBRIDGES.map(fb => footbridge(S, fb[0], fb[1], H_GRASS, 1.3));
     // the brook is no ground at all, from the pond's sill to the surf: before the green and the sand it is cut out of
     S.floor(null, brookPts);
+    // the long footbridge to the islet, on posts in the water; then the islet's own ground
+    footbridge(S, ISLE_BRIDGE[0], ISLE_BRIDGE[1], H_GRASS, 1.3);
+    for (const px of [-28.4, -30.0, -31.6, -33.2])
+      for (const pz of [-0.55, 0.55]) put(box(0.12, 1.0, 0.12), px, H_GRASS - 0.45, ISLE_BRIDGE[0][1] + pz);
     S.floor(H_GRASS, GRASS);
+    S.floor(H_GRASS, ISLE.GRASS);
+    S.floor(H_SAND, ISLE.SAND, 0.22);
     S.floorBox(DECK, NORTH.x0, NORTH.z0, NORTH.x1, NORTH.z1);
     // A tap on the narrow planks carries on to the far landing. A new tap can redirect her.
     S.groundTap((x, z) => {
@@ -574,7 +577,7 @@ export default {
     const SHOP = [-7.15, -1.9],
       SHOP_YAW = 0.4; // (forward on the square's west cheek, its awning angled in towards the fountain)
     // the cat's door, past the park on its pine knoll: stepping stones lead there from the pond lane's end
-    const HUT = [-28.9, 3.1];
+    const HUT = [-38.5, 3.9];
     // The ways are written down first and laid after, in an order (below): a side way goes under the way it joins
     const WAYS = {},
       W = (k, line, ...rest) => (WAYS[k] = [line, ...rest]);
@@ -638,26 +641,12 @@ export default {
         [-1.9, 14.6 + GS],
         [-0.6, 16.6 + GS],
         [1.6, 17.95 + GS],
-        [3.4, 17.7 + GS],
-        [4.3, 15.8 + GS],
-        [4.5, 12.6 + GS],
-        [4.5, 12.6],
-        [4.6, 10.0]
+        [3.4, 17.7 + GS]
       ],
       0.75,
       68
-    ); // on from the well, past the shed's door, and back north to the second footbridge
-    W(
-      'back',
-      [
-        [4.6, 7.65],
-        [5.0, 5.9],
-        [4.6, 3.6]
-      ],
-      0.75,
-      69
-    ); // from the second footbridge up to the square
-    W('quay', [[5.0, 5.2], [7.4, 6.0], [9.3, 7.2], fromJetty.on, fromJetty.into], 0.7, 70); // and off it, the lane to the jetty
+    ); // on from the well, round to the shed's door
+    W('quay', [[4.6, 3.6], [5.3, 5.0], [7.4, 6.0], [9.3, 7.2], fromJetty.on, fromJetty.into], 0.7, 70); // from the square, the lane to the jetty
     W(
       'east',
       [[4.2, 1.2], [6.4, 2.4], [8.8, 3.5], [11.0, 3.95], fromEast.on, fromEast.into, fromEast.end],
@@ -698,17 +687,17 @@ export default {
         [-22.2, 0.3],
         [-23.4, 1.6],
         [-23.8, 3.2],
-        [-25.0, 4.2],
-        [-26.4, 4.6]
+        [-25.0, 4.3],
+        [-26.2, 4.6]
       ],
       0.75,
       72
     ); // down to the left: along the pond's north and west bank, round the pine spur, to the purple hut's shelf
     stones(
       [
-        [-27.0, 4.75],
-        [-27.6, 4.8],
-        [-28.2, 4.7]
+        [-35.8, 4.8],
+        [-36.4, 5.2],
+        [-37.0, 5.6]
       ],
       166
     ); // up onto the shelf, to the hut's door
@@ -797,6 +786,14 @@ export default {
           [4.6, 7.3]
         ],
         // (the pond's south lawn, which no lane crosses: joined at its west end to the lane round the pond)
+        // (the long footbridge to the fortune teller's islet, and on to her door)
+        isle: [
+          [-26.6, 4.6],
+          [-29.4, 4.6],
+          [-32.2, 4.6],
+          [-35.2, 4.6],
+          [-37.0, 5.6]
+        ],
         bankS: [
           [-14.2, 7.0],
           [-16.6, 7.7],
@@ -1176,11 +1173,11 @@ export default {
     const theHut = hut(S, HUT[0], H_G, HUT[1]);
     // pines behind it and at its sides; its south side stays clear, so the purple roof, the little door and she share the picture
     for (const [x, z, h] of [
-      [-30.9, 1.5, 1.9],
-      [-29.4, 0.9, 2.1],
-      [-27.6, 1.6, 1.6],
-      [-32.2, 3.2, 1.8],
-      [-31.7, 5.5, 1.6]
+      [HUT[0] - 2.0, HUT[1] - 1.5, 1.9],
+      [HUT[0] - 0.5, HUT[1] - 2.0, 2.1],
+      [HUT[0] + 1.4, HUT[1] - 1.5, 1.6],
+      [HUT[0] - 3.1, HUT[1] + 0.2, 1.8],
+      [HUT[0] - 2.6, HUT[1] + 2.3, 1.6]
     ])
       S.pine(
         x,
@@ -1192,7 +1189,7 @@ export default {
     for (const [cx, cz] of [
       [-16.2, -3.4], // (in the park, inside the hedge by the arch)
       [-8.6, 18.2 + GS], // (at the gardens' far end, past the rows)
-      [2.9, 11.6 + GS], // (where the second footbridge's way comes out of the wood into the gardens)
+      [5.2, 12.2 + GS], // (at the gardens' east end, under the apple tree)
       [13.8, -5.2],
       [15.0, 3.7]
     ])
@@ -1501,7 +1498,7 @@ export default {
       [LEAF2, -20.3, -12.6, 0.55, 1.1],
       // the park's ridge: small pines and low round trees along its south edge (low, and as far from the sand as the
       // ridge is deep: from the playground's camera they stand below the children's feet, not in front of them)
-      ['pine', -31.9, -1.7, 1.15],
+      ['pine', -31.9, -2.05, 1.15],
       [LEAF, -30.7, -1.99, 0.42, 0.55],
       ['pine', -29.5, -2.34, 1.15],
       ['pine', -28.3, -2.32, 1.0],
@@ -1528,7 +1525,9 @@ export default {
       ['pine', -25.5, 2.5, 1.7],
       ['pine', -26.5, 3.0, 1.4],
       // the gardens: apple trees at their east end, a pine at the hedge's far end
-      [APPLE, 6.3, 12.7, 0.45, 0.55],
+      ['pine', 4.2, 12.85, 1.0],
+      [LEAF2, 5.3, 12.6, 0.5, 0.6],
+      [APPLE, 6.2, 12.9, 0.45, 0.55],
       [APPLE, 6.2, 15.6 + GS, 0.45, 1.2],
       [APPLE, -11.4, 14.2 + GS, 0.5, 1.0]
     ];
@@ -1771,7 +1770,7 @@ export default {
         }, // the playground, from its entrance at a child's height
         {
           name: 'hut',
-          zone: [-33.6, 1.0, -25.9, 8.4],
+          zone: [-43.8, 0.4, -32.4, 8.8],
           ax: HUT[0] + 0.6,
           az: HUT[1] + 1.4,
           fx: 0.4,

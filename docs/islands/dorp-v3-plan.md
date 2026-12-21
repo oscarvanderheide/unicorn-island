@@ -206,3 +206,15 @@ pictures two pairs ran together: playground and pond shared a frame, and the gar
   it. Its trees are therefore low (about 2 high with the bank) and stand on its south edge: taller ones stood in front
   of her on the brook's north bank and in front of the children on the sand.
 - Not separated further: square and park (the arch's hedge), square and waterfront.
+
+## The fortune teller's islet, one garden bridge (2026-12-21, Claude)
+
+Oscar: "having the two bridges here feels a bit silly ... wouldnt be a bad idea maybe to have it really be a separate
+tiny island with a slightly longer bridge to get there. then part of the west part of the island serves no purpose so
+either give it purpose or remove it".
+
+- The purple hut stands on an islet of its own (`ISLE` in `lands.js`, its rise `KNOLL`), west of the pond. A footbridge
+  on posts (`ISLE_BRIDGE`, the brook bridges' planks) leads there from the end of the pond's lane.
+- The west shore came in to just past the pond's pines: the land the hut stood on is gone.
+- The brook has one footbridge, on the lane from the square to the well. The second, east one went, with its lane; the
+  brook's wood runs unbroken from there to the beach, and the jetty's lane starts at the square.

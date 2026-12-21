@@ -37,7 +37,7 @@ export default async function (t) {
     await t.ev(`__p.toyDo('bootje', 'tap')`);
     await until(`__p.toy('bootje').sailing`, 60, 'boat put in');
     console.log('boat', JSON.stringify(await t.ev(`__p.toy('bootje')`)));
-    for (const [d, px, pz, n] of [[9, -9.5, 6.2, 1], [17.5, -0.4, 6.4, 2], [27, 4.6, 11.6, 3], [32, 9.9, 13.6, 4]]) {
+    for (const [d, px, pz, n] of [[9, -9.5, 6.2, 1], [17.5, -0.4, 6.4, 2], [27, 5.8, 7.4, 3], [32, 9.9, 13.6, 4]]) {
       if (!(await until(`__p.toy('bootje').d > ${d - 4}`, 150, 'boat at ' + d))) break;
       await t.ev(`__p.placeAt(${px}, ${pz})`);
       await until(`__p.toy('bootje').d > ${d}`, 90, 'boat at ' + d);
