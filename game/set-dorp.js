@@ -1232,6 +1232,14 @@ export default {
       const [u, v] = POND[(i + 1) % POND.length];
       if (x > ringX !== u > ringX) bankZ = Math.max(bankZ, z + ((v - z) * (ringX - x)) / (u - x));
     });
+    // (a tortoise on the islet's lawn: a tap and it tucks in, then plods to its next spot; Oscar, 2026-12-22: another
+    // animal here. The spots stay south of the door's front)
+    const SPOTS = [
+      [HUT[0] - 1.5, HUT[1] + 2.3],
+      [HUT[0] + 0.3, HUT[1] + 3.3],
+      [HUT[0] + 2.0, HUT[1] + 2.8]
+    ];
+    live.schildpad = turtle(S, ...SPOTS[0], SPOTS);
     const secret = pondSecret(S, [ringX, pcz + 0.05], H_GRASS, [ringX, bankZ + 0.4], [live.eend1.f, live.eend2.f]);
 
     const flies = {
@@ -1956,13 +1964,6 @@ export default {
         duiven: pigeons,
         bellen: fountainBubbles,
         vijver: secret,
-        // (a tortoise on the islet's lawn: a tap and it tucks in, then plods to its next spot; Oscar, 2026-12-22: another
-        // animal here)
-        schildpad: turtle(S, HUT[0] - 1.5, HUT[1] + 2.1, [
-          [HUT[0] - 1.5, HUT[1] + 2.1],
-          [HUT[0] + 0.3, HUT[1] + 3.2],
-          [HUT[0] + 2.0, HUT[1] + 2.5]
-        ]),
         winkel: theShop,
         kathuis: theHut,
         ...live,
