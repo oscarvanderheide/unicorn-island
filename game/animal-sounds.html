@@ -12,7 +12,8 @@ h1{margin:0;font-size:19px}
 p{margin:2px 0 10px;font-weight:500;color:#7a6250}
 section{background:#fbf5ea;border-radius:14px;padding:8px 10px 10px;margin-bottom:10px;box-shadow:1px 3px 6px rgba(60,40,30,.18)}
 h2{margin:0 0 6px;font-size:16px}
-.row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+h3{margin:8px 0 4px;font-size:13px;font-weight:500;color:#7a6250}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @media (max-width:560px){.row{grid-template-columns:repeat(2,1fr)}}
 .opt{display:flex;background:#f1e6d3;border-radius:10px;overflow:hidden}
 .opt.on{background:#f6c9d6}
@@ -27,21 +28,20 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 </style>
 <main>
 <h1>Animal sounds</h1>
-<p>Tap to hear, ♥ the one you like for each animal. No sound? Check the phone's mute switch.</p>
+<p>The real recordings, softened in three steps. Tap to hear, ♥ the one you like for each animal. No sound? Check the phone's mute switch.</p>
 <div id="board"></div>
 <section><h2>Your picks</h2><div id="list"></div><button id="copy">Copy picks</button></section>
 </main>
 <script>
 const KINDS = [
-  ['now', 'Now', 'in the game'],
-  ['made1', 'Made 1', 'realistic'],
-  ['made2', 'Made 2', 'small, soft'],
-  ['real1', 'Real 1', 'recording'],
-  ['real2', 'Real 2', 'recording']
+  ['real', 'Real', 'as recorded'],
+  ['warm', 'Warm', 'a bit softer'],
+  ['smooth', 'Smooth', 'rasp ironed out'],
+  ['story', 'Storybook', 'softest, rounder']
 ];
 const ANIMALS = [['cow', '🐄 Cow'], ['sheep', '🐑 Sheep'], ['pig', '🐖 Pig'], ['duck', '🦆 Duck'], ['cat', '🐈 Cat'], ['dog', '🐕 Dog']];
-const NOTE = { 'sheep-real2': 'lamb', 'cat-real1': 'kitten', 'pig-real2': 'one deep grunt', 'duck-real2': 'several ducks' };
-const KEY = 'unicorn-animal-sound-picks';
+const WHO = { cow: ['one cow', 'another cow'], sheep: ['a sheep', 'a lamb'], pig: ['oink oink', 'one deep grunt'], duck: ['one duck', 'a few ducks'], cat: ['a kitten', 'a cat'], dog: ['one bark', 'two barks'] };
+const KEY = 'unicorn-animal-sound-picks-2';
 let picks = {};
 try { picks = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
 let ac = null, src = null;
@@ -65,24 +65,30 @@ async function play(id, box) {
 const boxes = [];
 for (const [a, name] of ANIMALS) {
   const sec = document.createElement('section');
-  sec.innerHTML = `<h2>${name}</h2><div class="row"></div>`;
-  for (const [k, label, what] of KINDS) {
-    const id = `${a}-${k}`, box = document.createElement('div');
-    box.className = 'opt';
-    box.innerHTML = `<button class="play">${label}<small>${NOTE[id] || what}</small></button><button class="heart" aria-label="Pick ${a} ${label}">♥</button>`;
-    box.querySelector('.play').onclick = () => play(id, box);
-    box.querySelector('.heart').onclick = () => {
-      if (picks[a] === label) delete picks[a]; else picks[a] = label;
-      try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch {}
-      show();
-    };
-    boxes.push([box, a, label]);
-    sec.lastChild.append(box);
-    load(id).catch(() => delete files[id]);
-  }
+  sec.innerHTML = `<h2>${name}</h2>`;
+  WHO[a].forEach((who, i) => {
+    const row = document.createElement('div');
+    row.className = 'row';
+    sec.insertAdjacentHTML('beforeend', `<h3>${who}</h3>`);
+    for (const [k, label, what] of KINDS) {
+      const id = `${a}-${i + 1}-${k}`, pick = `${who}, ${label}`, box = document.createElement('div');
+      box.className = 'opt';
+      box.innerHTML = `<button class="play">${label}<small>${what}</small></button><button class="heart" aria-label="Pick ${pick}">♥</button>`;
+      box.querySelector('.play').onclick = () => play(id, box);
+      box.querySelector('.heart').onclick = () => {
+        if (picks[a] === pick) delete picks[a]; else picks[a] = pick;
+        try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch {}
+        show();
+      };
+      boxes.push([box, a, pick]);
+      row.append(box);
+      load(id).catch(() => delete files[id]);
+    }
+    sec.append(row);
+  });
   document.getElementById('board').append(sec);
 }
-const text = () => ANIMALS.map(([a]) => `${a}: ${picks[a] || 'none yet'}`).join(', ');
+const text = () => ANIMALS.map(([a]) => `${a}: ${picks[a] || 'none yet'}`).join(' · ');
 function show() {
   for (const [b, a, l] of boxes) {
     b.classList.toggle('on', picks[a] === l);
