@@ -1860,7 +1860,7 @@ export default {
     theSprinkler = sprinkler(S, {
       door: [SHED[0] - 0.6, SHED[1] + 1.25],
       shed: theShed,
-      inside: [SHED[0] + 0.18, H_GRASS + 0.04, SHED[1] + 0.42],
+      inside: [SHED[0], H_GRASS + 0.04, SHED[1] + 0.42],
       y: H_GRASS + 0.01,
       ok: (x, z) =>
         grassOk(x, z) && yAt(x, z) === H_GRASS && !WAY_PTS.some(([px, pz]) => Math.hypot(px - x, pz - z) < 0.6),

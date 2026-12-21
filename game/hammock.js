@@ -1,7 +1,7 @@
 // A hammock strung between two of the village orchard's trees (Oscar, 2026-12-21, with shaking the fruit trees: the
 // orchard "needs some sort of open ended thing"; the hammock is from Claude's list).
-//   a tap        she walks up and climbs in: sitting in the sagging cloth, it rocks a little by itself
-//   a push       sideways, in time with the rocking, swings it higher (as the playground's swing: with her when it goes
+//   a tap        she walks up and climbs in: sitting across the sagging cloth facing us, it rocks a little by itself
+//   a push       towards us or away, in time with the rocking, swings it higher (as the playground's swing: with her when it goes
 //                her way, against her when it does not)
 //   too high     over she goes: tipped out onto the grass on that side, with a thud and a hop (the fun of it)
 //   a tap        on her, or the jump key: she climbs out in front
@@ -88,7 +88,7 @@ export function hammock(S, a, b, y) {
         girl.z = sz + pz * 0.7 * (1 - k);
         girl.lift = sy * k + Math.sin(k * Math.PI) * 0.3;
         girl.poseName = k > 0.5 ? 'sit' : null;
-        girl.view = 'side';
+        girl.view = 'front';
         if (k >= 1) {
           mode = 'rock';
           om = 0.8;
@@ -107,9 +107,11 @@ export function hammock(S, a, b, y) {
         girl.x = sx;
         girl.z = sz;
         girl.lift = sy;
-        girl.lean = th * 0.6 * Math.sign(px || 1);
+        // (sitting across it, facing us, and swinging towards us and away with the cloth. She also leant left and right:
+        // Oscar, 2026-12-21, "the girl is actually rotating sort of east-west. It looks very strange")
+        girl.lean = 0;
         girl.poseName = 'sit';
-        girl.view = 'side';
+        girl.view = 'front';
         if (Math.abs(th) > TIP) return tipOut();
         if (inp.act) climbOut();
         return;
@@ -154,7 +156,7 @@ export function hammock(S, a, b, y) {
       y0: girl.lift,
       up: 0.35,
       T: 0.55,
-      spin: -s * 0.6 * Math.sign(px || 1),
+      spin: 0,
       big: true
     };
     mode = 'out';

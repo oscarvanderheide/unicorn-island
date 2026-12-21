@@ -632,8 +632,9 @@ export function shed(S, x, y, z, col = '#c8a070') {
     [0, h + rise],
     [-w / 2, h]
   ];
-  const DX = 0.18,
-    DW = 0.5,
+  // (wide double doors: through one narrow door the sprinkler was half hidden, Oscar, 2026-12-21)
+  const DX = 0,
+    DW = 0.94,
     DH = 0.96;
   const doorHole = rect(DX, DH / 2 + 0.02, DW, DH);
   const f = card(gable, 0.05, wallM, edgeMat, [doorHole.slice().reverse()]);
@@ -659,21 +660,23 @@ export function shed(S, x, y, z, col = '#c8a070') {
     hd.position.set(px - Math.sin(st.rotation.z) * hh * 0.5, hh + 0.04, d / 2 - 0.15);
     g.add(hd);
   };
-  tool(DX - 0.13, 0.72, '#8d8f96', 0.17);
-  tool(DX + 0.06, 0.62, '#a8aab0', 0.1);
+  tool(DX - 0.38, 0.72, '#8d8f96', 0.17);
+  tool(DX - 0.27, 0.62, '#a8aab0', 0.1);
   const pot = box(0.12, 0.11, 0.1, paper('#d9825a'));
-  pot.position.set(DX + 0.16, 0.08, d / 2 - 0.12);
+  pot.position.set(DX + 0.37, 0.08, d / 2 - 0.12);
   g.add(pot);
-  // the door, hung on its left side
-  const hinge = new THREE.Group();
-  hinge.position.set(DX - DW / 2, 0, d / 2 + 0.03);
-  hinge.userData.live = true;
-  g.add(hinge);
-  const door = card(rect(DW / 2, DH / 2 + 0.02, DW - 0.02, DH - 0.02), 0.03, paper('#8fa86a'), edgeMat);
-  hinge.add(door);
-  const knob = box(0.04, 0.04, 0.03, paper('#f2c65c'));
-  knob.position.set(DW - 0.09, DH * 0.5, 0.03);
-  hinge.add(knob);
+  // the two doors, each hung on its own side
+  const hinges = [-1, 1].map(s => {
+    const hinge = new THREE.Group();
+    hinge.position.set(DX + (s * DW) / 2, 0, d / 2 + 0.03);
+    hinge.userData.live = true;
+    g.add(hinge);
+    hinge.add(card(rect((-s * DW) / 4, DH / 2 + 0.02, DW / 2 - 0.012, DH - 0.02), 0.03, paper('#8fa86a'), edgeMat));
+    const knob = box(0.04, 0.04, 0.03, paper('#f2c65c'));
+    knob.position.set(-s * (DW / 2 - 0.07), DH * 0.5, 0.03);
+    hinge.add(knob);
+    return hinge;
+  });
   const back = card(gable, 0.05, wallM, edgeMat);
   back.position.z = -d / 2;
   g.add(back);
@@ -705,7 +708,7 @@ export function shed(S, x, y, z, col = '#c8a070') {
     hold = Math.max(0, hold - dt);
     open += ((hold > 0 ? 1 : 0) - open) * Math.min(1, dt * 5);
     // (right round, flat against the planks: half open it stuck out where she stands, and she walked through it)
-    hinge.rotation.y = -open * 3.05;
+    hinges.forEach((hinge, i) => (hinge.rotation.y = (i ? 1 : -1) * open * 3.05));
   };
   return g;
 }
