@@ -1,4 +1,5 @@
 // Things that stand on more than one set, built from the kit. Each takes the set's toolbox S and where to stand.
+import { bubbleOver, THOUGHTS } from './bubble.js';
 import {
   THREE,
   lerp,
@@ -1329,14 +1330,15 @@ export function stall(S, x, z, y, at) {
   keeper.floatY = keeper.y = y;
   keeper.keepsFood = true;
   S.solid({ x: at[0], z: at[1], r: 0.3 });
-  const basket = S.figure('mand', { ...THINGS.mand, size: 0.56 }),
-    apple = S.figure('appel', THINGS.appel),
-    me = {};
+  const basket = S.figure('mand', { ...THINGS.mand, size: 0.56 });
   basket.x = kx + 0.3;
   basket.z = kz + 0.05;
   basket.floatY = basket.y = y + 0.2;
   basket.with = keeper;
   basket.thing = true; // (not somebody to give to: a tap on it is a gift for her)
+  // what she is after, shown when her basket is tapped with nothing to give (Oscar, 2026-12-21: she gave an apple and took
+  // it back again, "I don't know what the purpose is")
+  const wants = bubbleOver(S, 'denkt-oogst', THOUGHTS.oogst, 0, 1.2);
   // what she has been given lies in the basket, its top over the rim: the front of the basket hides the rest
   const FOODS = {
       appel: THINGS.appel,
@@ -1399,73 +1401,42 @@ export function stall(S, x, z, y, at) {
     if (inside >= IN.length) tip = 2;
     return true;
   };
-  apple.g.visible = false;
-  // the pyramid of apples on the counter's left half, to tip over and stack again (applestack.js)
+  // the crate of apples on the counter's left half, to tip over and fill again (applestack.js)
+  add(1.02, 0.11, 0.03, '#b98a5a', -0.33, 0.715, 0.29); // the crate's front board
+  add(0.03, 0.11, 0.34, '#a97a4e', -0.84, 0.715, 0.13);
+  add(0.03, 0.11, 0.34, '#a97a4e', 0.18, 0.715, 0.13);
   const stack = appleStack(S, x, z, y, 0.66, [wx - 0.33, wz + 1.05], () => {
     basket.hopV = 2;
     sfx.yip && sfx.yip();
   });
-  let held = false,
-    taken = 0,
-    given = 0;
-  const down = () => {
-    held = false;
-    apple.g.visible = false;
-    girl.poseName = null;
+  let asked = 0;
+  // her harvest is hers to receive: apples, pears and vegetables go in, five and she puts them away (and the first time
+  // there is a coin for it). With nothing in her hands to give, she shows what she is after
+  const ask = () => {
+    asked++;
+    keeper.hopV = basket.hopV = 1.6;
+    sfx.hello ? sfx.hello() : sfx.hop();
+    wants.show(2.8, keeper);
   };
-  S.offer(
-    who => {
-      if (!held) return false;
-      down();
-      S.hands.free(me);
-      given++;
-      if (!who.keepsFood) {
-        who.hopV = 2.6;
-        sfx.munch();
-        S.confetti(who.x, (who.y || 0) + 0.6, who.z, ['#e98f8f', '#f6efe2', '#d9706c'], 8, undefined, 1.6);
-      }
-      return 'appel';
-    },
-    () => (held ? 'appel' : null)
-  );
   const take = () => {
-    // (with one of the pyramid's apples in her hands, a tap on the stall puts it back)
+    // (with one of the apples in her hands, a tap on the cart puts it back)
     if (!S.playing() && stack.holding() && stack.put()) return;
-    if (S.playing() || held || S.munching()) {
-      basket.hopV = 1.4;
-      return;
-    }
-    S.walkThen(
-      kx + 0.55,
-      kz + 0.55,
-      () => {
-        if (held) return;
-        girl.view = 'back';
-        S.hands.take(me, down, () => {
-          held = false;
-          S.munch(apple);
-        });
-        held = true;
-        taken++;
-        basket.hopV = 1.6;
-        sfx.hop();
-      },
-      1.2
-    );
+    basket.hopV = 1.4;
   };
   S.tap(g, take);
-  keeper.onTap = take;
+  keeper.onTap = ask;
   // (a tap on the basket with something in her hands is a gift to the one who holds it)
   basket.onTap = () => {
-    if (!S.give(keeper)) take();
+    if (!S.give(keeper)) ask();
   };
   return {
-    state: () => ({ held, taken, given, basket: inside, stack: stack.state() }),
+    state: () => ({ asked, basket: inside, stack: stack.state() }),
     stack,
     step(e) {
       stack.step(e ? e.dt : 1 / 60);
       const dt = e ? e.dt : 1 / 60;
       glad = Math.max(0, glad - dt);
+      wants.step(dt);
       if (tip > 0) {
         tip -= dt;
         if (tip <= 0) {
@@ -1473,18 +1444,9 @@ export function stall(S, x, z, y, at) {
           glad = 1.5;
           keeper.hopV = 3;
           sfx.chime();
+          S.coins.reward('oogstmand', basket.x, y + 0.8, kz);
           for (const q of IN) q.g.visible = false;
           S.confetti(basket.x, y + 0.7, kz + 0.1, ['#e98f8f', '#f2c65c', '#9ed9a0'], 14, S.starGeo, 2);
-        }
-      }
-      if (held) {
-        apple.g.visible = !S.playing();
-        if (apple.g.visible) {
-          girl.poseName = 'hold';
-          const h = S.hand();
-          apple.x = h.x + girl.face * 0.05;
-          apple.z = h.z + 0.05;
-          apple.floatY = apple.y = h.y - 0.07;
         }
       }
     }

@@ -15,17 +15,23 @@ import { ball } from './dog.js';
 import { THINGS } from './things.js';
 import { movers } from './walkfx.js';
 
-/** the places on the counter (the stall's own measure, its middle at 0, 0; up from the counter's top), bottom row first.
- *  (Low and at the counter's front: the top one stood behind the awning's hanging edge) */
+/** the places in the crate on the counter (the stall's own measure, its middle at 0, 0; up from the counter's top), bottom
+ *  row first: a loose heap, not rows laid out by a ruler (Oscar, 2026-12-21: "the way the apples are stacked looks very
+ *  unnatural"). Two deep at the bottom, the next ones lying in the hollows, one on top */
 const SLOTS = [
-  [-0.64, 0, 0.14],
-  [-0.34, 0, 0.14],
-  [-0.04, 0, 0.14],
-  [-0.49, 0.19, 0.12],
-  [-0.19, 0.19, 0.12]
+  [-0.68, 0.0, 0.18],
+  [-0.44, 0.015, 0.19],
+  [-0.21, 0.0, 0.17],
+  [0.02, 0.01, 0.18],
+  [-0.57, 0.1, 0.1],
+  [-0.31, 0.085, 0.09],
+  [-0.07, 0.105, 0.11],
+  [-0.49, 0.2, 0.135],
+  [-0.17, 0.185, 0.14],
+  [-0.34, 0.285, 0.12]
 ];
 /** at most this many pieces of fruit about at once: past it a shaken tree only rustles */
-const MOST = 16;
+const MOST = 22;
 
 /** (x, z): the stall's middle in the set's measure, y its ground, top: the counter's height over it. `front`: where she
  *  stands at the counter, the world's measure. Gives back step(dt), state(), holding(), put() for the stall's own tap and
@@ -70,10 +76,8 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
     b.vx = b.vz = b.vy = 0;
     b.roll = 0;
     b.held = null;
-    // (each card stands on the one below it, or beside its neighbour in the row: meant, not cutting into each other)
-    const below = [null, 0, 1, 0, 1][b.slot],
-      under = below === null ? null : all.find(q => q.state === 'stack' && q.slot === below);
-    b.f.with = under ? under.f : null;
+    // (they lie against one another in their heap: meant, not cutting into each other)
+    b.f.fx = true;
   };
   for (let i = 0; i < SLOTS.length; i++) {
     const b = make('appel');
@@ -143,7 +147,6 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
     sfx.rustle && sfx.rustle();
     for (const b of on) {
       b.state = 'tip';
-      b.f.with = null;
       b.t = -0.06 * SLOTS[b.slot][1] * 5; // (the bottom row first, the top one a moment after)
     }
   };
@@ -192,7 +195,7 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
         a = (i / k) * 6.283 + Math.random();
       b.state = 'loose';
       b.slot = -1;
-      b.f.with = null;
+      b.f.fx = false;
       b.x = px + Math.cos(a) * 0.25;
       b.z = pz + 0.3 + Math.abs(Math.sin(a)) * 0.15; // (in front of the crown as the camera sees it, not inside the card)
       b.lift = crown - 0.2 - i * 0.12;
@@ -201,6 +204,32 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
       b.vy = 0.3;
       b.f.g.visible = true;
     }
+    return true;
+  };
+  /** an apple taken from somewhere else (the crates by the east lane, seek.js): she walks to `stand` and it comes out of
+   *  (fx, fz, up) into her hands */
+  const pick = (from, stand) => {
+    if (S.playing() || S.munching()) return false;
+    if (held) return false;
+    S.walkThen(
+      stand[0],
+      stand[1],
+      () => {
+        if (held) return;
+        const b = all.find(q => q.state === 'gone' && q.kind === 'appel') || make('appel');
+        S.hands.take(me, down, eat);
+        held = b;
+        b.state = 'held';
+        b.slot = -1;
+        b.t = 0;
+        b.from = from;
+        [b.x, b.z, b.f.lift] = from;
+        b.f.fx = false;
+        b.f.g.visible = true;
+        sfx.hop();
+      },
+      0.6
+    );
     return true;
   };
   function tapFruit(b) {
@@ -234,6 +263,7 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
     put,
     tumble,
     drop,
+    pick,
     state: () => ({
       stacked: all.filter(b => b.state === 'stack' || b.state === 'place').length,
       loose: all.filter(b => b.state === 'loose').length,
@@ -263,7 +293,7 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
           const k = Math.min(1, b.t / 0.22),
             s = SLOTS[b.slot];
           b.z = wz + s[2] + (0.52 - s[2]) * k;
-          b.lift = top + s[1] + Math.sin(k * Math.PI) * 0.05;
+          b.lift = top + s[1] + Math.sin(k * Math.PI) * 0.16; // (up over the crate's lip)
           b.f.x = b.x;
           b.f.z = b.z;
           b.f.lift = b.lift;
@@ -294,6 +324,8 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
           }
           continue;
         }
+        // (in her hands it lies against her: meant)
+        b.f.fx = b.state === 'held' || b.state === 'stack';
         if (b.state === 'held') {
           b.f.g.visible = !S.playing();
           const h = S.hand();

@@ -131,6 +131,7 @@ const COVER = {
     },
     // by the lane to the east bridge: apple crates, two on the grass and one on top, heaped with apples
     {
+      apples: true,
       w: 220,
       h: 200,
       size: 0.96,
@@ -701,6 +702,9 @@ export function seeker(S, kind, spots) {
     // Her sister hiding behind it is found first)
     if (D.kennel) S.kennel = f;
     f.onTap = () => {
+      // (the apple crates give her an apple to hold, whether or not somebody hides behind them: Oscar, 2026-12-21)
+      if (D.apples && !(me.mode === 'hide' && me.at === i))
+        S.shared.pickApple?.([f.x, f.z + 0.12, f.H * 0.8], [f.x - 0.35, f.z + 0.7]);
       if (!(me.mode === 'hide' && me.at === i) && f.tapFirst && f.tapFirst()) return;
       tapCover(i);
     };

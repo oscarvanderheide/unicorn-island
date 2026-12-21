@@ -376,27 +376,59 @@ export default {
     root.add(slab(ribbon(BROOK, BROOK_W + 0.14, 476, 0.06), BROOK_Y, 0.12, WATER, whiteEdge));
     root.add(slab(ribbon(BROOK_RUN, BROOK_W + 0.14, 477, 0.06), BROOK_SAND_Y, 0.5, WATER, whiteEdge));
     {
-      // the fall: white card folded down the face of the green, as wide as the brook, leaning out a little at its foot
+      // where the green ends the brook drops onto the beach: a little waterfall like the pond's, an upright curtain of
+      // white water across the stream, with streaks, foam along its foot and a stone at each end (it was a sheet leaning
+      // out, which read as a triangular block: Oscar, 2026-12-21)
       const [ex, ez] = BROOK[BROOK.length - 1],
         [px, pz] = BROOK[BROOK.length - 2],
-        tall = BROOK_Y - BROOK_SAND_Y,
-        w = BROOK_W / 2;
-      const fall = card(
-        [
-          [-w, 0],
-          [w, 0],
-          [w - 0.04, tall],
-          [-w + 0.04, tall]
-        ],
-        0.02,
-        paper('#d3ecf2')
-      );
-      const l = Math.hypot(ex - px, ez - pz);
-      fall.position.set(ex + ((ex - px) / l) * 0.3, BROOK_SAND_Y, ez + ((ez - pz) / l) * 0.3);
-      fall.rotation.order = 'YXZ';
-      fall.rotation.y = Math.atan2(ex - px, ez - pz);
-      fall.rotation.x = -0.5;
-      root.add(fall);
+        l = Math.hypot(ex - px, ez - pz),
+        ux = (ex - px) / l,
+        uz = (ez - pz) / l,
+        hw = BROOK_W / 2 - 0.01,
+        top = BROOK_Y + 0.004,
+        foot = BROOK_SAND_Y,
+        at = (k, out = 0) => [ex - uz * hw * (1 - 2 * k) + ux * out, ez + ux * hw * (1 - 2 * k) + uz * out],
+        curtain = new THREE.MeshBasicMaterial({ color: '#dcf1f5', side: THREE.DoubleSide }),
+        streak = new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide });
+      const sheet = (k0, k1, y1, mat, out) => {
+        const a = at(k0, out),
+          b = at(k1, out),
+          g = new THREE.BufferGeometry(),
+          v = [
+            [a[0], foot, a[1]],
+            [b[0], foot, b[1]],
+            [b[0], y1, b[1]],
+            [a[0], y1, a[1]]
+          ];
+        g.setAttribute('position', new THREE.Float32BufferAttribute([v[0], v[1], v[2], v[0], v[2], v[3]].flat(), 3));
+        g.computeVertexNormals();
+        root.add(new THREE.Mesh(g, mat));
+      };
+      sheet(0, 1, top, curtain, 0.04);
+      for (const [k0, k1, y1] of [
+        [0.08, 0.18, top],
+        [0.3, 0.37, top - 0.04],
+        [0.45, 0.58, top],
+        [0.68, 0.75, top - 0.05],
+        [0.82, 0.93, top]
+      ])
+        sheet(k0, k1, y1, streak, 0.047);
+      for (const [k, out, r] of [
+        [0.12, 0.14, 0.12],
+        [0.35, 0.18, 0.15],
+        [0.58, 0.14, 0.12],
+        [0.82, 0.17, 0.14]
+      ]) {
+        const [fx, fz] = at(k, out),
+          f = new THREE.Mesh(new THREE.CircleGeometry(r, 9), paper('#f6fbfb'));
+        f.rotation.x = -Math.PI / 2;
+        f.position.set(fx, foot + 0.012, fz);
+        root.add(f);
+      }
+      for (const k of [-0.12, 1.12]) {
+        const [sx, sz] = at(k, 0.02);
+        pebble(root, sx, H_SAND - 0.01, sz, 0.14, 0.08, k * 3, k < 0 ? 0 : 2, ['#cfc8ba', '#bdb5a6', '#ddd6c8']);
+      }
     }
     {
       // the pond's outlet: only the pond's own rim of small stones and the rushes. (The four big flat stones that lay
@@ -643,8 +675,8 @@ export default {
     // (the farm: her seed bed's middle, the scarecrow, the fruit cart and who keeps it)
     const BED = [-6.2, 19.0],
       SCARECROW = [-6.2, 16.3],
-      STALL = [1.9, 12.5],
-      KEEPER = [3.35, 13.0];
+      STALL = [1.8, 10.55],
+      KEEPER = [3.25, 11.05];
     // the clothes shop, on the lawn west of the terrace, a short way from its door down to the west lane (Oscar: by the
     // paddock it felt cramped; then it stood on the north bridge's path; then it stood against the terrace's corner)
     // (2026-12-20: on the square now, in the row of houses against the hill)
@@ -1155,6 +1187,8 @@ export default {
     const SHED = [3.5, 17.6];
     const theShed = shed(S, SHED[0], H_GRASS, SHED[1]);
     const theStall = stall(S, ...STALL, H_GRASS, KEEPER); // the fruit cart and its picker (props.js)
+    // the crates of apples by the east lane give her one to hold (seek.js)
+    S.shared.pickApple = (from, stand) => theStall.stack.pick(from, stand);
     // by the pot two log stools, by the shed the wood for its fire
     {
       const round = (x, y, z, r, h, col, lie) => {
@@ -1222,16 +1256,34 @@ export default {
       g.userData.live = true;
       g.position.set(bx, H_GRASS + 0.02, bz);
       S.root.add(g);
-      for (const dx of [-0.56, 0, 0.56]) {
-        const m = cardOf(kind);
-        m.position.set(dx, 0, 0);
-        g.add(m);
-      }
-      const bed = { g, t: 0 };
-      S.tap(g, () => {
-        bed.t = 0.6;
-        S.sfx.rustle();
-      });
+      // each plant by itself: a tap and she pulls it (Oscar, 2026-12-21: "it's weird that you cannot pick the carrots and
+      // the lettuce that's already there"); another comes up after a while
+      const bed = {
+        g,
+        plants: [-0.56, 0, 0.56].map(dx => {
+          const sg = new THREE.Group();
+          sg.userData.live = true;
+          sg.position.set(dx, 0, 0);
+          sg.add(cardOf(kind));
+          g.add(sg);
+          const p = { sg, back: 0, at: S.at([bx + dx, bz]) };
+          S.tap(sg, () => {
+            if (p.back > 0 || S.playing()) return;
+            S.walkBeside(
+              p.at[0],
+              p.at[1],
+              () => {
+                if (p.back > 0 || !theFarm.pick(kind, p.at[0], p.at[1])) return;
+                p.back = 30;
+                sg.visible = false;
+              },
+              0.5,
+              1.1
+            );
+          });
+          return p;
+        })
+      };
       return bed;
     });
     // the field's fence, down its outer side
@@ -1676,7 +1728,6 @@ export default {
       [LEAF2, -8.6, 14.2, 0.48, 0.55, 'hang'],
       // the north-east of the farm: fruit trees behind and beside the cart
       [APPLE, -0.3, 11.1, 0.48, 0.55, 'fruit'],
-      [LEAF2, 1.8, 10.5, 0.48, 0.55, 'fruit'],
       [APPLE, 4.4, 11.3, 0.48, 0.55, 'fruit'],
       [LEAF2, 5.3, 13.8, 0.48, 0.55, 'fruit'],
       // the pine spur the hut's way goes round, in two staggered groups: the door shows only at the last turn
@@ -1861,10 +1912,11 @@ export default {
         laneStep();
         for (const b of beds) b.step(e);
         for (const c of crops)
-          if (c.t > 0) {
-            c.t = Math.max(0, c.t - e.dt);
-            c.g.scale.y = 1 + Math.sin(c.t * 25) * c.t * 0.3;
-          }
+          for (const p of c.plants)
+            if (p.back > 0) {
+              p.back -= e.dt;
+              if (p.back <= 0) p.sg.visible = true;
+            }
         bedFlowers.step(e);
         bunch.step(e);
         grass.step(e);

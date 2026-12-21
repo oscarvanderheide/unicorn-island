@@ -381,7 +381,49 @@ function drawPut(g) {
 function drawDots(g, n) {
   for (let i = 0; i < n; i++) piece(g, '#8D7F8C', E(36 + i * 64, 38, 20, 20), 0.5);
 }
+/** what the fruit picker is after: an apple and a carrot */
+function drawOogst(g) {
+  piece(g, '#D9534F', U(E(66, 112, 34, 40), E(96, 112, 34, 40)));
+  line(g, '#7A5A3E', 7, [
+    [81, 78],
+    [86, 56]
+  ]);
+  piece(
+    g,
+    '#6F8F4E',
+    SM([
+      [86, 64],
+      [106, 52],
+      [118, 60],
+      [100, 72]
+    ]),
+    0.4
+  );
+  piece(
+    g,
+    '#E8893A',
+    P([
+      [132, 80],
+      [172, 80],
+      [152, 164]
+    ])
+  );
+  for (const dx of [-14, 0, 14])
+    piece(
+      g,
+      '#7BA05B',
+      SM([
+        [152, 82],
+        [146 + dx, 58],
+        [152 + dx * 1.6, 44],
+        [158 + dx, 60]
+      ]),
+      0.4
+    );
+}
+
 export const THOUGHTS = {
+  oogst: { w: 220, h: 190, draw: drawOogst, frames: 1, size: 0.55 },
   // the well in the gardens: what an empty watering can wants (farm.js)
   put: { w: 200, h: 200, draw: drawPut },
   boot: { w: 200, h: 170, draw: drawBoot, frames: 1, size: 0.5 },

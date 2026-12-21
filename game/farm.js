@@ -563,6 +563,20 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       1.1
     );
   }
+  /** a vegetable pulled somewhere else (the neighbours' rows, set-dorp.js): up out of (wx, wz) into her hands */
+  const pick = (kind, wx, wz) => {
+    if (flying) return false;
+    sfx.boing();
+    if (held) {
+      S.hands.free(me);
+      putDown();
+    }
+    S.hands.take(me, putDown);
+    flying = { from: new THREE.Vector3(wx, y + 0.15, wz), kind, t: 0 };
+    inHand[kind].g.visible = true;
+    pulled++;
+    return true;
+  };
   function pull(sp) {
     if (sp.stage !== 2 || flying) return;
     sp.stage = -1;
@@ -635,6 +649,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
     holding: () => C.held,
     full: () => C.full,
     thinkWell,
+    pick,
     hint() {
       can.hopV = 2.6;
       sfx.peep();
