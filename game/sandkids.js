@@ -234,7 +234,7 @@ export function sandKids(S, o) {
           aloft(f, lx <= SL.X0 ? SL.TOP : lx >= SL.X1 ? SL.Y1 : SL.TOP - ((SL.TOP - SL.Y1) * (lx - SL.X0)) / (SL.X1 - SL.X0));
           if (k >= 1) {
             ground(f);
-            f.x = SL.x + SL.X1 + 0.45;
+            f.x = SL.x + SL.X1 + 0.55;
             f.hopV = 2.4;
             rides++;
             S.sfx.hello && S.sfx.hello();
@@ -245,7 +245,9 @@ export function sandKids(S, o) {
           // doing nothing"); unless the ball has been kicked his way, or she is at the ladder
           const busy = (b && b.kicks > seen) || Math.hypot(g.x - SL.x, g.z - SL.z) < 1.6 || S.playing();
           if (ride.t > 0.6) {
-            if (busy) ride = { ph: 'home', t: 0 };
+            // (first out past the chute's end and to the front: a straight line back ran through it)
+            if (!ride.out) ride.out = walkTo(R, SL.x + SL.X1 + 0.75, SL.z + 0.7, dt, 1.5);
+            else if (busy) ride = { ph: 'home', t: 0 };
             else if (walkTo(R, SL.x + 1.3, SL.z + 0.85, dt, 1.5)) ride = { ph: 'to', t: 0 };
           }
         } else if (walkTo(R, SPOTS[1][0], SPOTS[1][1], dt)) {
