@@ -23,7 +23,7 @@ export default async function (t) {
     console.log('errors', JSON.stringify(errs()));
   }
   if (!only || only === 'snorkel') {
-    await point('The beach: the red cross (the snorkel)');
+    await point('The beach: Captain Ko and the snorkel');
     const b = await t.ev(`__p.places('strand')`);
     await t.ev(`__p.placeAt(${b.boat ? b.boat[0] : 14}, ${b.start[1] + 7})`);
     // the boat without oars
@@ -32,9 +32,9 @@ export default async function (t) {
     // the dive spot without a snorkel
     await t.ev(`__p.placeAt(${b.dive[0] - .8}, ${b.dive[1] - 1.6})`); await t.sleep(2400); await clickOn('duikplek'); ok(await until(`__p.toy('duikplek').wishing`, 8), 'a tap on the bubbles without a snorkel: she thinks of it'); await t.sleep(300); await t.shot('tmp-shots/dv-4-bubbles-land.png');
     ok((await t.ev('__p.info()')).set === 'strand', 'and does not dive');
-    // dig at the cross
+    // dig at the shells
     await t.ev(`__p.placeAt(${b.spade[0] + .6}, ${b.spade[1] + .6})`); await t.sleep(2400); await clickOn('schep'); await t.sleep(1800);
-    { const c = (await toy('schep')).cross, h = (await t.ev(`__p.ground(${c[0]}, ${c[1]})`)).h, [sx, sy] = await t.ev(`__p.point(${c[0]}, ${h}, ${c[1]})`); await t.click(sx, sy); } ok(await until(`__p.gear().snorkel`, 14), 'she digs at the red cross: the flippers and the snorkel are hers'); await t.sleep(400); await t.shot('tmp-shots/dv-5-snorkel-land.png');
+    { const c = (await toy('schep')).cross, h = (await t.ev(`__p.ground(${c[0]}, ${c[1]})`)).h, [sx, sy] = await t.ev(`__p.point(${c[0]}, ${h}, ${c[1]})`); await t.click(sx, sy); } ok(await until(`__p.gear().snorkel`, 14), 'she digs at the shells on the chart: the flippers and the snorkel are hers'); await t.sleep(400); await t.shot('tmp-shots/dv-5-snorkel-land.png');
     console.log('errors', JSON.stringify(errs()));
   }
   if (!only || only === 'dive') {
@@ -70,7 +70,7 @@ export default async function (t) {
     console.log('errors', JSON.stringify(errs()));
   }
   if (!only || only === 'hint') {
-    await point('The beach: the red cross (the snorkel)');
+    await point('The beach: Captain Ko and the snorkel');
     const want = async (gear, k, name) => { await t.ev(`__p.gear(${JSON.stringify(gear)})`); await t.sleep(300); await t.ev('__p.hint(true)'); await t.sleep(700); const h = await t.ev('__p.hint()'); ok(h.last === k && h.on, 'the crystal ball shows ' + name + ' (' + h.last + ')'); await t.shot(`tmp-shots/dv-h-${k}-land.png`); await t.sleep(2800); };
     await want({ snorkel: false }, 'schat', 'the treasure');
     await want({ snorkel: true, oars: false }, 'roeispanen', 'the oars under the waves');

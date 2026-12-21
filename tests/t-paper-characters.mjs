@@ -22,6 +22,11 @@ export default async function (t) {
   }
   if (!only || only === 'captain') {
     await open('strand');
+    await t.ev("__p.gear({snorkel:true})"); // after the hunt Ko plays his old ship games
+    await t.ev("__p.placeAt(...__p.places('strand').club)"); await t.sleep(2000);
+    await t.shot('tmp-shots/strand-club.png');
+    await t.click(...await t.ev("__p.screenOf('salsa')"));
+    ok(await until("__p.toy('club').music > 0",2),'the dancers start their song');
     const k = await t.ev(`(() => { const f = __p.dbg.figures.find(f => f.name === 'kapitein'); return [f.x, f.z]; })()`);
     await t.ev(`__p.placeAt(${k[0] + .8}, ${k[1] + 3.2})`); await t.sleep(3000); await t.shot('tmp-shots/ch-captain-0-land.png');
     await clickOn('kapitein'); ok(await until(`__p.toy('kapitein').horns === 1`, 3), 'a tap on Captain Ko: he blows his horn'); await t.sleep(600); await t.shot('tmp-shots/ch-captain-1-horn-land.png');

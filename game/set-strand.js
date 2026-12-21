@@ -41,6 +41,7 @@ import { lagoon } from './lagoon.js';
 import { musician } from './folk.js';
 import { gullSteals } from './feathers.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
+import { beachClub } from './beachclub.js';
 import { captain } from './captain.js';
 import { oarCarry } from './oarcarry.js';
 import { gullGame } from './gullgame.js';
@@ -518,7 +519,7 @@ export default {
     /* ---------------- things ---------------- */
     // the gull's bucket game, on the open sand west of the sandcastle: three upturned buckets, its fish under one (gullgame.js)
     const bucketGame = gullGame(S, -6.05, 1.8);
-    S.solid({ x: -6.05, z: 1.8, r: 0.95 });
+
     const light = lighthouse(S, 11.5, H_ROCK, -3.6),
       castle = sandcastle(S, -3.4, H_SAND, 3.2),
       bunch = bouquet(S);
@@ -628,11 +629,12 @@ export default {
       !laid.some(o => inPoly(o, x, z)) &&
       !(x > PIER.x0 - 0.4 && x < PIER.x1 + 0.4 && z > PIER.z0 - 0.4) &&
       !pool.has(x, z);
-    const spade = digging(S, -2.0, 3.75, H_SAND, [-8.8, 5.6], digOk),
+    const treasureSpot = [-8.8, 5.6];
+    const spade = digging(S, -2.0, 3.75, H_SAND, treasureSpot, digOk),
       sealToy = sealBall(S, live.zeehond, [-1.8, 14.7], DECK);
     const fishKite = kite(S, -10.75, H_TOP, -5.95, () => true, CARDS3.viskite, 'viskite'); // (the whole beach is windy)
     const people = {
-      ijsverkoper: iceCream(S, 1.6, 0.5), // (beside the boardwalk just south of the square, where everybody passes; the sandcastle across the way)
+      ijsverkoper: iceCream(S, 2.45, 0.5), // (beside the boardwalk just south of the square, where everybody passes; the sandcastle across the way)
       badmeester: lifeguard(S, 9.75, 6.25),
       zonnebader: sunbather(S, 11.9, 3.3)
     };
@@ -681,6 +683,7 @@ export default {
     S.shared.boat = theBoat; // (the candy island's parrot takes one of its oars: parrotoar.js)
     const homeOar = oarCarry(S, theBoat); // up from the dive with the oar: held up high, carried on her shoulder to the boat, laid in (oarcarry.js)
     const theVoyage = voyage(S, theBoat, { x: ORIGIN.regenboog[0] - 27, z: ORIGIN.regenboog[1] + 39 }); // (over the sunk island, west of its rainbow: where it rises under the boat, at the end of the band after the last ring)   // what she meets on the way (voyage.js)
+    const club = beachClub(S);
     const ko = captain(S, 6.9, H_SAND, -4.5); // Captain Ko on his ship, stuck in the sand north of the lighthouse path (captain.js)
     // the ring of bubbles out in the bathing bay: down there lie the boat's oars. With the snorkel she swims
     // onto it and dives (set-duik.js, seen from the side); without it she thinks of the snorkel
@@ -912,6 +915,7 @@ export default {
           S.lens({ rise: 0.31 + 0.26 * t, span: 11 + 5 * t, ly: -0.12 + 0.22 * t });
         }
         ko.step(e);
+        club.step(e);
         jettyFolk.krabber.step(e);
         jettyFolk.visvrouw.step(e);
         diveSpot.step(e);
@@ -947,6 +951,7 @@ export default {
         meeuwspel: bucketGame,
         roeithuis: homeOar,
         kapitein: ko,
+        club,
         ...jettyFolk,
         duikplek: diveSpot,
         dief: theft,
@@ -1064,9 +1069,11 @@ export default {
         dune: [-9, -4.6],
         crab: [5.2, 4.6],
         turtle: [-6.2, 7.0],
+        club: [0, -3.85],
+        captain: [5.1, -2.05],
         spade: [-1.2, 4.4],
-        cross: [-8.8, 6.3],
-        icecream: [2.0, 1.8],
+        cross: [treasureSpot[0], treasureSpot[1] + 0.7],
+        icecream: [2.85, 1.8],
         lifeguard: [9.0, 7.0],
         sunbather: [11.6, 4.4],
         ...pool.places,

@@ -57,21 +57,21 @@ function dense(p, d = 0.3) {
  *  as border. dont use the wooden pier as border": it is bigger to the east and south, and the pier stands off to the west) */
 const EAST = 14.4;
 function bayOutline(sand, x0, out = 0) {
-  const C = [8.5, 12.8],
+  const C = [10, 14.5],
     R = rng(571),
     p = [];
   for (let x = x0; x <= EAST - 0.5; x += 0.3) p.push([x, southOf(sand, x) - 0.35]);
   const rim = [
     [EAST + 0.1, 5.6],
-    [15.7, 7.8],
-    [16.4, 10.4],
-    [16.2, 13.0],
-    [15.0, 15.6],
-    [13.0, 17.6],
-    [10.2, 19.0],
-    [7.2, 19.4],
-    [4.4, 18.9],
-    [2.4, 17.5],
+    [17.6, 7.7],
+    [19.9, 10.6],
+    [20.4, 14.4],
+    [19.2, 18.7],
+    [16.4, 21.8],
+    [12.4, 23.5],
+    [8.6, 23.8],
+    [5, 22.4],
+    [2.4, 19.5],
     [x0 + 0.1, 15.7],
     [x0 - 0.3, 13.6],
     [x0 - 0.3, 11.4],
@@ -303,7 +303,7 @@ export function lagoon(S, { y, sand, x0 }) {
   kid.f.act = tick => kid.f.setFrame(kid.mode === 'wave' ? 3 : kid.wait ? 0 : 1 + (Math.floor(tick / 4) % 2));
 
   // the grandpa on his back: hardly moves, turning slowly in the east end
-  const pa = swimmer('drijver', CARDS4.drijver, 178, loop(13.6, 13.4, 0.25, 0.12), 0.1, { face: -1 });
+  const pa = swimmer('drijver', CARDS4.drijver, 178, loop(16.7, 14.4, 0.95, 0.45), 0.1, { face: -1 });
   pa.f.onTap = () => {
     if (pa.mode) return;
     pa.mode = 'spout';
@@ -315,8 +315,8 @@ export function lagoon(S, { y, sand, x0 }) {
 
   // the snorkel boy: to and fro across the middle; under water, only the tip of his snorkel goes along
   // (a little south-east, Oscar 2026-12-01: he swam right through the dive spot at (7.6, 12.0))
-  const A = [7.0, 15.8],
-    B = [13.4, 15.0];
+  const A = [6.1, 19.8],
+    B = [15.6, 18.3];
   const fro = u => {
     const k = (1 - Math.cos(u)) / 2;
     return [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k + Math.sin(u * 2) * 0.06];
@@ -648,7 +648,7 @@ export function lagoon(S, { y, sand, x0 }) {
     land: bayOutline(sand, x0, 0.5),
     places: { board: plank.platform, lagoon: [7.0, southOf(sand, 7.0) - 0.9], swim: [7.2, 10.0], duck: [5.0, 14.6] },
     /** the camera by the bay: a little lower and closer */
-    shot: { name: 'lagune', zone: [x0 - 0.2, 5.6, 17.0, 20.0], span: 13.5, tall: 8.2, rise: 0.27 },
+    shot: { name: 'lagune', zone: [x0 - 0.2, 5.6, 21, 24.5], span: 13.5, tall: 8.2, rise: 0.27 },
     step({ dt, time }) {
       stepSwimmers(dt, time);
       plank.step(dt);

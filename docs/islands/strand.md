@@ -1,5 +1,11 @@
 # The beach (`strand`): inventory and brief
 
+**2026-12-21** Captain Ko thinks of the chest and shows a chart. Tap him again to see it until the snorkel is found.
+The five shells at (-8.8, 5.6) match the ones on the chart. Digging there works independently, and once she knows
+the map she can tap the spot empty-handed to fetch the spade. Other holes still give ordinary finds.
+The bucket gull arrives when the witch asks for the other feathers after Candy Island. The lagoon reaches farther
+east and south. At the striped bar north of the square, tap either dancer for music.
+
 **2026-12-20** The fishing pier runs west, south and back east to a crossing over the full western dune.
 See [the current layout](strand-dune-plan.md) for the entrance, kite, birdwatcher, palms and board.
 The inventory below describes the earlier beach.

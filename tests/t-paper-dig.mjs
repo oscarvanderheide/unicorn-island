@@ -1,7 +1,7 @@
 // The beach's spade (Oscar, 2026-11-30 and 2026-12-01: "holding the shovel is weird as fuck ... its just randomly floating
 // next to her ... when i had to dig three times for the treasure chest i was getting quite frustrated"): a tap takes it, and
 // she holds it low by the shaft; one tap on the sand digs a whole hole (three scoops in one go);
-// a tap on the red cross without the spade: she fetches it, digs there in a little film, the paper chest comes up, opens,
+// a tap on the shells on the chart without the spade: she fetches it, digs there in a little film, the paper chest comes up, opens,
 // and the snorkel is hers. All the while the grip on the card is where her hands are (`grip`: the gap in the world).
 //   SERVE=8766 node cdp.mjs tests/t-paper-dig.mjs     (stills: tests/tmp/dig)
 export default async function (t) {
@@ -16,7 +16,14 @@ export default async function (t) {
   let worst = 0;
   const gap = async () => { const s = await st(); if (s.held && s.grip != null) { if (s.grip > worst && process.env.V) console.log('gap', s.grip, 'scoop', s.scoop, 'lean', s.lean, 'digging', s.digging, JSON.stringify(await t.ev('[__p.info().pose, __p.info().playing, __p.view()]'))); worst = Math.max(worst, s.grip); } return s; };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true }); await t.go(`http://127.0.0.1:${port}/game/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
-  ok(await t.ev(`__p.storyPoint("The beach: the red cross (the snorkel)")`), 'story point'); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(300); await t.sleep(1500);
+  ok(await t.ev(`__p.storyPoint("The beach: Captain Ko and the snorkel")`), 'story point'); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(300); await t.sleep(1500);
+  ok(await t.ev("!__p.toy('meeuwspel').visible"),'no buckets before the witch sends her');
+  for(const visit of [1,2]){
+    await t.click(...await t.ev("__p.screenOf('kapitein')"));
+    if(visit===1){await t.sleep(1850);await shot('ko-thought')}
+    ok(await until("__p.toy('kapitein').map",visit===1?6:1),'chart visit '+visit);
+    await shot('ko-map'+visit);await t.click(375,150);await t.sleep(1700);
+  }
   const Y = (await t.ev(`__p.ground(...__p.toy('schep').spade)`)).h;
   let s0 = await st(); await t.ev(`__p.placeAt(${s0.spade[0] + 1.6}, ${s0.spade[1] + .8})`); await t.sleep(2500); await shot('0-spade');
   await clickAt(s0.spade[0], Y + .6, s0.spade[1]); ok(await until(`__p.toy('schep').held`, 6), 'a tap on the spade: she takes it'); await t.sleep(900); await shot('1-held'); await zoom('1-held'); await gap();
@@ -32,12 +39,12 @@ export default async function (t) {
   let shots = 0;
   for (let i = 0; i < 90 && (await st()).digging; i++) { const s = await gap(); if (s.scoop === 1 && shots < 8 && i % 2 === 0) await zoom(`3-dig-${shots++}`); await t.sleep(60); }
   s0 = await st(); ok(s0.deep.includes(3), 'one tap: a hole as deep as it goes ' + JSON.stringify(s0.deep) + ' in ' + s0.digs + ' scoops'); await t.sleep(600); await shot('4-hole');
-  // put it down, then a tap on the cross without it: she fetches it and digs there
+  // put it down, then a tap on the shells without it: she fetches it and digs there
   await t.ev(`__p.toy('schep')`); const [px, py] = await t.ev(`__p.screen('girl') || [0,0]`);
   await t.ev(`__p.dbg.figures.find(f => f.name === 'schep').onTap()`); ok(await until(`!__p.toy('schep').held`, 3), 'a tap on the spade in her hands: she puts it down');
   const c = s0.cross; await t.ev(`__p.placeAt(${c[0] + 2.2}, ${c[1] + .3})`); await t.sleep(1800); await shot('5-cross');
-  await clickAt(c[0], Y, c[1]); ok(await until(`__p.toy('schep').held`, 10), 'a tap on the cross: she fetches the spade');
-  ok(await until(`__p.toy('schep').digging`, 10), '... and digs at the cross');
+  await clickAt(c[0], Y, c[1]); ok(await until(`__p.toy('schep').held`, 10), 'a tap on the shells: she fetches the spade');
+  ok(await until(`__p.toy('schep').digging`, 10), '... and digs at the shells');
   let sawPeek = false; shots = 0;
   for (let i = 0; i < 120 && (await st()).digging; i++) { const s = await gap(); if (s.chest && s.chest.frame === 0) sawPeek = true; if (i % 12 === 6 && shots < 6) { await shot(`6-cross-${shots}`); await zoom(`6-cross-${shots++}`); } await t.sleep(60); }
   ok(sawPeek, 'the chest\'s lid shows while she digs');

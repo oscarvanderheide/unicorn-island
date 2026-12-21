@@ -255,41 +255,6 @@ function drawMaan(g) {
       0.4
     );
 }
-/** a heap of sand with a red cross on it and the spade stuck in beside it: the treasure on the beach */
-function drawSchat(g) {
-  piece(g, '#ecd3a0', E(96, 132, 82, 30));
-  ink(g, '#e2c58a', E(96, 140, 70, 18));
-  for (const a of [0.5, -0.5]) {
-    g.save();
-    g.translate(96, 128);
-    g.rotate(a);
-    piece(
-      g,
-      '#d9534f',
-      P([
-        [-40, -7],
-        [40, -7],
-        [40, 7],
-        [-40, 7]
-      ]),
-      0.4
-    );
-    g.restore();
-  }
-  piece(g, '#f2d86b', C(160, 40, 150, 108, 5));
-  piece(g, '#f2d86b', C(146, 40, 174, 40, 5));
-  piece(
-    g,
-    '#f4a6c4',
-    P([
-      [138, 104],
-      [162, 104],
-      [158, 136],
-      [142, 136]
-    ]),
-    0.5
-  );
-}
 /** the little blue rowing boat, with its oars in */
 function drawBoot(g) {
   piece(
@@ -341,7 +306,6 @@ function drawDots(g, n) {
   for (let i = 0; i < n; i++) piece(g, '#8D7F8C', E(36 + i * 64, 38, 20, 20), 0.5);
 }
 export const THOUGHTS = {
-  schat: { w: 200, h: 170, draw: drawSchat, frames: 1, size: 0.5 },
   boot: { w: 200, h: 170, draw: drawBoot, frames: 1, size: 0.5 },
   maan: { w: 200, h: 180, draw: drawMaan, frames: 1, size: 0.5 },
   roeispanen: { w: 200, h: 170, draw: drawRoeispanen, frames: 1, size: 0.5 },

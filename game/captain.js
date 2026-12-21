@@ -6,6 +6,7 @@
 //                 and laughs, or looks out to sea through his telescope (and then at her)
 //   the wheel     a tap and he spins it: the ship rocks as if it sailed, though it goes nowhere
 //   the cannon    a tap: BOOM, and a burst of confetti and paper streamers flies out over the sand
+import { treasureMap } from './treasuremap.js';
 import { THREE, paper, slab, blob, whiteEdge, PAPER } from './kit.js';
 import { E, S as SM, C, U, P, piece, ink, line, eye, cutout } from './cut.js';
 
@@ -566,7 +567,7 @@ export function captain(S, x, y, z) {
   sail.position.set(0.3 - 0.3, 0, -0.36);
   rock.add(sail);
   const flag = flatCard(80, 50, drawFlag, 4, 8);
-  flag.position.set(0.34, 4.18, -0.36);
+  flag.position.set(0.29, 4.18, -0.36);
   rock.add(flag);
   const post = flatCard(32, 76, drawPost, 16, 72);
   post.position.set(-1.9, 1.62, -0.16);
@@ -609,8 +610,10 @@ export function captain(S, x, y, z) {
     horns = 0,
     rockT = 0,
     bursts = [];
+  const map = treasureMap(S, f);
   const ACTS = ['horn', 'wave', 'look'];
   f.onTap = () => {
+    if (!S.gear.snorkel) map.start();
     if (act) return;
     act = ACTS[next++ % ACTS.length];
     t = 0;
@@ -677,8 +680,9 @@ export function captain(S, x, y, z) {
   return {
     f,
     spots,
-    state: () => ({ act, horns, spins, booms }),
+    state: () => ({ act, horns, spins, booms, map: map.open() }),
     step({ dt, time }) {
+      map.step();
       const d = deckAt();
       f.x = d.x;
       f.z = d.z + 0.05;

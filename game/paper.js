@@ -58,6 +58,7 @@ import { PROPS, PEOPLE } from './people.js';
 import { ANIMALS2 } from './animals2.js';
 import { ANIMALS } from './animals.js';
 import { STORY as STORYCARDS } from './story.js';
+import { KAPITEIN } from './captain.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
 import strand from './set-strand.js';
 import regenboog from './set-regenboog.js';
@@ -4004,6 +4005,7 @@ function goHome() {
     delete gear.bearSweets;
     delete gear.bearRainbow;
     delete gear.wingTry;
+    delete gear.treasureMap;
     delete gear.sawMama;
     delete gear.babyFell;
     gear.cycle = (gear.cycle || 0) + 1;
@@ -4258,7 +4260,7 @@ const hintS = { figure: (name, spec) => makeFigure(name, spec), sfx };
 const HINTS = {
   ei: EGG,
   nacht: THOUGHTS.nacht,
-  schat: THOUGHTS.schat,
+  schat: KAPITEIN,
   roeispanen: THOUGHTS.roeispanen,
   boot: THOUGHTS.boot,
   uil: ANIMALS.uil,
@@ -4396,10 +4398,10 @@ function stepFloaters(dt) {
     q.z += (h.z + 0.08 - q.z) * Math.min(1, dt * 0.9);
     q.f.x = q.x + sw * 0.55;
     q.f.z = q.z;
-    // The parrot drops its feather straight into her hair. Catch it at
+    // The parrot and gull drop their feathers straight into her hair. Catch it at
     // the crown instead of letting it drift down behind her face.
     const crown =
-      q.bird === 'papegaai' &&
+      (q.bird === 'papegaai' || q.bird === 'meeuw') &&
       Math.abs(q.f.x - girl.x) < 0.48 &&
       Math.abs(q.z - girl.z) < 0.6 &&
       q.y <= girl.y + girl.H * 0.92;
@@ -6516,8 +6518,8 @@ const STORY_POINTS = [
         { stage: 'baby', gear: T0, at: ['strand', 'north'], seen: ['ei', 'uitgekomen'] }
       ],
       [
-        'The beach: the red cross (the snorkel)',
-        { stage: 'baby', gear: T0, at: ['strand', 'spade'], seen: ['ei', 'uitgekomen'] }
+        'The beach: Captain Ko and the snorkel',
+        { stage: 'baby', gear: T0, at: ['strand', 'captain'], seen: ['ei', 'uitgekomen'] }
       ],
       [
         'The dive under the pier: the oars',

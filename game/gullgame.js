@@ -97,6 +97,22 @@ export function gullGame(S, x, z) {
     feather = false,
     armed = true,
     call = 2;
+  // The witch sends her back for this feather only after seeing the parrot's.
+  const available = () => !!(S.gear.wingTry || S.gear.wings || S.gear.feathers.includes('meeuw'));
+  const space = S.solid({ x, z, r: -1 });
+  let visible;
+  function show(on) {
+    if (visible === on) return;
+    visible = on;
+    for (const b of buckets) {
+      b.g.userData.tapWhenVisible = true;
+      b.g.visible = on;
+    }
+    gull.g.visible = on;
+    space.move(x, z, on ? 0.95 : -1);
+    if (!on) fish.visible = crab.g.visible = false;
+  }
+  show(available());
   const wanted = () => S.feathers.wants('meeuw');
   const spot = [slotX(0) - 0.85, wz + 0.3]; // where she stands: left of the row and a little towards us, so she hides nothing
   const mid = [wx - 0.3, wz - 0.1];
@@ -143,7 +159,7 @@ export function gullGame(S, x, z) {
     }
   };
   const start = () => {
-    if (mode || S.playing()) return false;
+    if (!available() || mode || S.playing()) return false;
     mode = 'walk';
     t = 0;
     S.walkThen(
@@ -243,6 +259,7 @@ export function gullGame(S, x, z) {
       wins,
       picks,
       games,
+      visible,
       wanted: wanted(),
       gy,
       gull: [+gull.x.toFixed(3), +gull.y.toFixed(3), +gull.z.toFixed(3)],
@@ -255,6 +272,8 @@ export function gullGame(S, x, z) {
     }),
     start,
     step({ dt, time }) {
+      show(available());
+      if (!visible) return;
       if (!mode) gy = S.heightAt(wx, wz) ?? gy;
       // the buckets ease to where they should be, and up when lifted
       for (const b of buckets) {
