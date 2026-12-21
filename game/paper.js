@@ -162,6 +162,7 @@ const dprFor = (w, h) =>
   ASK.get('dpr')
     ? Math.max(0.5, Math.min(3, +ASK.get('dpr') || 1))
     : Math.min(devicePixelRatio || 1, 2, budget ? Math.sqrt(budget / (w * h)) : 9);
+const SLEEP = ASK.get('sleep') !== '0';
 const SHADOWS = ASK.get('shadows') !== '0',
   DOF = ASK.get('dof') !== '0',
   POST = ASK.get('post') !== '0',
@@ -1031,6 +1032,7 @@ function buildSet(def) {
     figure: (name, spec) => {
       const f = makeFigure(name, spec);
       f.thing = !!spec.thing || LIFELESS.has(spec);
+      f.homeSet = s;
       s.figs.push(f);
       tapTarget(f.g, () => tapFigure(f), s.taps, s.tapSpots);
       return f;
@@ -1630,7 +1632,13 @@ function loadWorld(name) {
   for (const s of sets) dropSet(s);
   inHand = null;
   const group = WORLDS.find(w => w.includes(name)) || [name];
-  sets = [name, ...group.filter(n => n !== name && SETS[n])].map(n => buildSet(SETS[n]));
+  sets = [name, ...group.filter(n => n !== name && SETS[n])].map(n => {
+    const n0 = LATER.length,
+      q = buildSet(SETS[n]);
+    // (which island each waiting picture belongs to: hers are drawn first, `drawAhead`)
+    for (let i = n0; i < LATER.length; i++) LATER[i].home = q;
+    return q;
+  });
   const table = sets.find(q => q.table)?.table;
   for (const q of sets) if (q.pets) table?.include(q.name, q.pets);
   standOn(sets[0]);
@@ -1689,6 +1697,7 @@ function dropSet(s) {
     f.dispose();
   }
   for (const o of s.offers) offers.splice(offers.indexOf(o), 1);
+  pile.delete(s);
 }
 const sun3 = new THREE.Vector3(-7, 11, 8);
 let shadowFollow = 0;
@@ -1699,6 +1708,59 @@ const figures = [];
 /** a figure has a side view (facing right, the world flips it) and, if drawn, a front and a back view; each is a standing frame plus a walk.
  *  A sister (spec.kid) is a paper doll: she also has poses (fig.poseName), eyes that shut and things to wear (fig.redress).
  *  Drawings are made when first shown and kept; the usual ones are made ahead, a few per frame (warm), so a walk never stutters. */
+/* The drawings made ahead, in order of need. Oscar's Firefox takes 5 ms over one (Chrome 0.3), and all the islands' three
+   thousand kept it stuttering for the first minute and a half (2026-12-21). So first the ones of the island she is on and of
+   whoever goes along with her: while a frame has time to spare, and else one walk every fourth frame. The other islands' wait
+   until she comes there, and are made before that only in frames that are nearly empty. One that is needed sooner is drawn
+   when it is first shown, as ever. */
+const pile = new Map(); // the waiting drawings of each island (null: hers, the unicorn's, the stage's own)
+let drawCost = 1,
+  drawWait = 0;
+const homeOf = job => (job.fig ? job.fig.homeSet : job.home) || null;
+function sortAhead() {
+  for (const from of [warm, LATER]) {
+    if (!from.length) continue;
+    for (const job of from) {
+      const h = homeOf(job);
+      if (!pile.has(h)) pile.set(h, { walks: [], rest: [] });
+      pile.get(h)[from === warm ? 'walks' : 'rest'].push(job);
+    }
+    from.length = 0;
+  }
+}
+const waiting = near => {
+  sortAhead();
+  let n = 0;
+  for (const [h, q] of pile) if ((h === null || h === set) === near) n += q.walks.length + q.rest.length;
+  return n;
+};
+/** `now`: when this frame began. Called when all else in the frame is done, so what is left of it is known */
+function drawAhead(now) {
+  sortAhead();
+  const next = (near, kinds = ['walks', 'rest']) => {
+    for (const kind of kinds)
+      for (const h of near ? [null, set] : pile.keys()) {
+        const q = pile.get(h);
+        if (q && q[kind].length && (near || sets.includes(h))) return q[kind].shift();
+      }
+    return null;
+  };
+  drawWait++;
+  for (let n = 0; n < 4; n++) {
+    const t0 = performance.now(),
+      spent = t0 - now,
+      room = spent + drawCost < 12,
+      job = room
+        ? next(true) || (spent + drawCost < 8 ? next(false) : null)
+        : !n && drawWait >= 4
+          ? next(true, ['walks'])
+          : null;
+    if (!job) return;
+    job();
+    drawWait = 0;
+    drawCost += (Math.min(20, performance.now() - t0) - drawCost) * 0.1;
+  }
+}
 const warm = [],
   figMats = []; // figMats: the materials of figures that left with their set, kept for the next one (a material thrown away takes its program along, and making that again is a hitch)
 function makeFigure(name, spec0) {
@@ -1711,6 +1773,10 @@ function makeFigure(name, spec0) {
     cache = new Map();
   // (left: the figure went with its set; its drawings still waiting in `warm` are not made)
   let left = false;
+  const ahead = job => {
+    job.fig = fig;
+    warm.push(job);
+  };
   let H = size,
     W = (size * w) / h;
   const geo = new THREE.PlaneGeometry(W, H);
@@ -1811,9 +1877,9 @@ function makeFigure(name, spec0) {
       if (views[v])
         for (let i = 0; i < frames; i++) {
           if (now) tex(v, i, i ? 'walk' : 'stand', 'open');
-          else warm.push(() => left || tex(v, i).image);
+          else ahead(() => left || tex(v, i).image);
           // (and without her folded wing, for when her paper wings beat: ready before the first flight)
-          if (!kid && fig.spec && fig.spec.bare) warm.push(() => left || tex(v, i, undefined, undefined, true).image);
+          if (!kid && fig.spec && fig.spec.bare) ahead(() => left || tex(v, i, undefined, undefined, true).image);
         }
   };
   /** put other things on her: every drawing of her is thrown away and made again */
@@ -5400,6 +5466,7 @@ function floorAt(x, z, who = null) {
             const fh = f.fn && f.h !== null ? f.fn(x, z) : f.h;
             if (fh !== null && (!best || fh > best.h))
               best = {
+                f,
                 h: fh,
                 set: s,
                 swim: !!f.swim,
@@ -5417,6 +5484,21 @@ const heightAt = (x, z, who = null) => {
   const f = floorAt(x, z, who);
   return f ? f.h : null;
 };
+/** the ground under a figure, for the frame loop: one that stands still keeps the floor it stands on (whose height is still
+ *  read each frame, so a rising one carries it), and looks again a few times a second, for a floor that came or went.
+ *  Hers and the unicorn's are looked up every time: the sea and the floors by her height go by where she is */
+function groundUnder(f) {
+  if (seaGoer(f)) return heightAt(f.x, f.z, f);
+  const k = f.stood;
+  if (k && k.x === f.x && k.z === f.z && tick < k.until && (!k.f || (!k.f.off && !k.set.sunk))) {
+    if (!k.f) return null;
+    return k.f.fn && k.f.h !== null ? k.f.fn(f.x, f.z) : k.f.h;
+  }
+  const fl = floorAt(f.x, f.z, f);
+  // (not all in the same frame: two to four ticks of the stop motion, a third of a second at most)
+  f.stood = { x: f.x, z: f.z, f: fl && fl.f, set: fl && fl.set, until: tick + 2 + Math.floor(Math.random() * 3) };
+  return fl ? fl.h : null;
+}
 /** while her sister's way is worked out: who stands about on the ground near it, [x, z, how far to keep off] (sister.js) */
 let around = null;
 function standing(me, gx, gz, people = true) {
@@ -7525,8 +7607,8 @@ function frame(now) {
       /* a toy has the unicorn (the seesaw): it stays where the toy puts it; or it is not hatched yet */
     } else if (set.name === 'strand' && girl.walking && d < 1.08 && Math.abs(dz) < 0.5 && Math.abs(dx) < 1.05) {
       // Give her room to double back along the planks or past the spade.
-      const aside = Math.sign(-dz || -1) * Math.min(dt*2.6,0.5-Math.abs(dz));
-      uni.walking = move(uni,0,aside);
+      const aside = Math.sign(-dz || -1) * Math.min(dt * 2.6, 0.5 - Math.abs(dz));
+      uni.walking = move(uni, 0, aside);
     } else if (d > 1.35) {
       const s = Math.min(3.2, (d - 1.1) * 3) * dt;
       // (she on another level than it, the candy town's terrace: it goes the way she went, by the stair, step by step of
@@ -7635,8 +7717,24 @@ function frame(now) {
   wear.step();
   stepSeaLife(dt);
   // figures: smooth positions, poses that step like stop motion
+  // (an island she is not on, and that the camera has not been near for two seconds, sleeps: its figures and its trees are
+  // left as they are. Its own step goes on, so whatever happens there while she is away still happens. ?sleep=0 to compare)
+  for (const q of sets) {
+    if (!SLEEP || q === set || q.root.matrixWorldAutoUpdate || camCut || mapCam || q.sleepAfter == null)
+      q.sleepAfter = time + 2;
+    q.dozing = time > q.sleepAfter;
+  }
   for (const f of figures) {
-    let ground = f.floatY ?? heightAt(f.x, f.z, f) ?? f.y;
+    // (not one that is out visiting, carried along or in the middle of a jump; and one that just came home is placed first)
+    const b = f.homeSet?.dozing && !f.perched && !f.dustT && !f.hopV && !f.dive && !f.flossT ? f.homeSet.box3 : null,
+      asleep =
+        !!b && b.containsPoint(f.g.position) && f.x >= b.min.x && f.x <= b.max.x && f.z >= b.min.z && f.z <= b.max.z;
+    f.g.matrixWorldAutoUpdate = !asleep;
+    if (asleep) {
+      f.drawnAt = null;
+      continue;
+    }
+    let ground = f.floatY ?? groundUnder(f) ?? f.y;
     if (f.floatY === undefined && !f.swimming && f.g.visible) {
       const k = f.foot;
       if (k && Math.abs(k[0] - f.x) < 0.03 && Math.abs(k[1] - f.z) < 0.03 && k[2] === ground) ground = k[3];
@@ -7725,20 +7823,17 @@ function frame(now) {
     f.g.rotation.z = f.lean || 0; // a toy lifts her and leans her, smoothly, about the point she sits or stands on
     // (`f.turns`: how far a card turns after the camera, 0.85 unless set; grandma on her bench keeps 0, else her knitting swings back into the seat)
     // (`f.yaw`: a card set square to something turned, grandma on her turned bench)
-    f.g.rotation.y = f.flat ? 0 : f.yaw != null ? f.yaw : Math.atan2(camera.position.x - f.x, camera.position.z - f.z) * (f.turns ?? 0.85); // (a figure lying flat on the ground, the giant, does not turn after the camera: it would swing round)
+    f.g.rotation.y = f.flat
+      ? 0
+      : f.yaw != null
+        ? f.yaw
+        : Math.atan2(camera.position.x - f.x, camera.position.z - f.z) * (f.turns ?? 0.85); // (a figure lying flat on the ground, the giant, does not turn after the camera: it would swing round)
   }
   stepBalloon(dt);
-  // drawings made ahead, a few per frame: at least one, then more while the frame has time to spare
-  // (first the walks, then every other picture not shown yet: kit.js lazyTex)
-  for (
-    let n = 0, t0 = performance.now();
-    (warm.length || LATER.length) && (n < 1 || (n < 4 && performance.now() - t0 < 4));
-    n++
-  )
-    (warm.length ? warm : LATER).shift()();
   // trees wobble when tapped, in steps
   // the paper trees turn to the camera, as the figures do
   for (const q of sets) {
+    if (q.dozing) continue;
     if (q.farTrees && q.farTrees.visible && q.farCards && q.farCards.length) layFarCards(q);
     for (const t of q.trees)
       if (t.card && t.g.visible)
@@ -7756,7 +7851,7 @@ function frame(now) {
       uz = (girl.z - cz) / D,
       reach = 2.6 / Math.max(0.15, camH / camDist);
     for (const q of sets)
-      for (const t of q.trees) {
+      for (const t of q.dozing ? [] : q.trees) {
         const tx = t.x + q.ox - cx,
           tz = t.z + q.oz - cz,
           along = tx * ux + tz * uz,
@@ -8074,6 +8169,7 @@ function frame(now) {
   // a photo is taken from the picture just drawn (the canvas keeps it only until this frame is shown: camera.js)
   if (photos.wants()) photos.grab(canvas, finder && finder.shutter);
   if (watch.on) watchFrame(dt, wasCut);
+  drawAhead(now);
   measure(now);
   requestAnimationFrame(frame);
 }
@@ -8644,6 +8740,7 @@ window.__p = {
     return {
       set: set.name,
       sets: sets.map(q => q.name),
+      dozing: sets.filter(q => q.dozing).map(q => q.name),
       awake: sets.filter(q => q.root.matrixWorldAutoUpdate).map(q => q.name),
       pieces: (n => (scene.traverse(() => n++), n))(0),
       load: world.ms,
@@ -8687,8 +8784,8 @@ window.__p = {
       wear: girl.wear,
       pose: girl.poseOf(girl.frame),
       eyes: girl.eyes,
-      warm: warm.length,
-      later: LATER.length,
+      warm: waiting(true),
+      later: waiting(false),
       balloon: balloon.g.visible ? balloon.pos.toArray() : null,
       hand: girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).hand).toArray(),
       y: girl.y
