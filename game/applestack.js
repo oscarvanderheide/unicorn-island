@@ -85,6 +85,17 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
     b.held = null;
     b.vx = b.vz = b.vy = 0;
     b.f.g.visible = false;
+    delete b.f.floatY; // (eaten, the meal held it up at her hand)
+  };
+  // a tap on her with it in her hands: she eats it (paper.js munch)
+  const eat = () => {
+    const b = held;
+    if (!b) return;
+    held = null;
+    b.state = 'eaten';
+    b.f.lift = 0;
+    eaten++;
+    S.munch(b.f, () => gone(b));
   };
   const down = () => {
     // (her hands were wanted for something else: it rolls off at her feet)
@@ -200,7 +211,7 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
       () => {
         if (b.state !== 'loose' || b.held) return;
         if (held) down();
-        S.hands.take(me, down);
+        S.hands.take(me, down, eat);
         held = b;
         b.state = 'held';
         b.t = 0;
@@ -229,7 +240,7 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
     }),
     step(dt) {
       for (const b of all) {
-        if (b.state === 'gone') continue;
+        if (b.state === 'gone' || b.state === 'eaten') continue;
         if (b.state === 'stack') {
           seat(b);
           b.f.x = b.x;

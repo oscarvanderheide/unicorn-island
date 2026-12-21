@@ -22,8 +22,9 @@ export default async function (t) {
   await t.sleep(2500);
   await t.ev(`__p.tap('hond')`);
   console.log('friend', await until(async () => (await dog()).mode === 'follow'));
-  // her a few steps east of the kennel, on the lawn south of the brook's north bank
-  await t.ev(`__p.placeAt(2.2, 6.6)`);
+  // her a couple of steps beside the kennel, in front of it
+  const [kx, kz] = await t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === 'verstop-dorp0'))`);
+  await t.ev(`__p.placeAt(${kx + 1.8}, ${kz + 0.6})`);
   await t.sleep(4000);
   console.log('dog', JSON.stringify(await dog()));
   await t.shot('tmp-shots/kennel-0-before.png');
@@ -34,7 +35,7 @@ export default async function (t) {
   await t.sleep(800);
   await t.shot('tmp-shots/kennel-2-in.png');
   // she walks off: it stays
-  await t.ev(`__p.placeAt(-1.0, 3.0)`);
+  await t.ev(`__p.placeAt(${kx - 3.0}, ${kz + 1.5})`);
   await t.sleep(4000);
   console.log('stays', JSON.stringify(await dog()));
   await t.ev(`__p.tap('verstop-dorp0')`);
