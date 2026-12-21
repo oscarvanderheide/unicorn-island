@@ -404,14 +404,16 @@ export default {
       const [sx, sz] = SILL.at,
         [ux, uz] = SILL.u;
       [
-        [-0.72, 0.34, 0.24, 0.09],
-        [-1.12, 0.26, 0.2, 0.06],
-        [0.74, 0.36, 0.25, 0.08],
-        [1.16, 0.24, 0.2, 0.05]
+        [-0.86, 0.34, 0.24, 0.09],
+        [-1.3, 0.26, 0.2, 0.06],
+        [0.88, 0.36, 0.25, 0.08],
+        [1.33, 0.24, 0.2, 0.05]
       ].forEach(([o, rx, rz, hh], k) => {
         const x = sx - uz * o + ux * 0.05,
           z = sz + ux * o + uz * 0.05;
-        root.add(slab(blob(x, z, rx, rz, 300 + k, 9), H_GRASS + hh, hh + 0.25, paper('#cfc8ba'), edgeMat));
+        // (on the bank, clear of the cut, and standing down into the ground: over the cut's edge they hung in the air.
+        // Oscar, 2026-12-21: "some stones appear to be floating here")
+        root.add(slab(blob(x, z, rx, rz, 300 + k, 9), H_GRASS + hh, hh + 0.7, paper('#cfc8ba'), edgeMat));
         // (solid: nobody squeezes round the throat along the rim)
         S.solid({ x, z, r: rx });
       });
