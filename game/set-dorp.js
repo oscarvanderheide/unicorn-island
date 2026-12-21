@@ -973,7 +973,8 @@ export default {
     const beds = [flowerBed(S, HX + 2.9, H_HIGH, HZ + 0.15, 321, bunch, 2.4, 1.7, ['#bba6ea', '#f4a6c4'], bedFlowers)];
     // toy windmills (his idea too): one at the outer corner of each flower bed, one by the unicorns' gate, the playground, the pond. A tap, or running past, spins them
     const mills = [
-      pinwheel(S, -7.7, H_HIGH, -11.3), // (the one she runs past on the garden path)
+      // (on the open lawn between the tulips and the daisies, where it shows: in front of the house it was "hard to see", Oscar, 2026-12-21)
+      pinwheel(S, -8.8, H_HIGH, -8.0),
       pinwheel(S, PLAY[0] + 6.4, H_GRASS, PLAY[1] + 3.6, '#e98f8f', '#f6efe2'), // (where the way comes up to the playground's sand)
       pinwheel(S, pcx - 3.4, H_GRASS, pcz + 3.4, '#9ed9cf', '#f4a6c4')
     ];
