@@ -829,7 +829,126 @@ function drawNestCard(g, f) {
     ]);
 }
 
+/* ---------- the father on the playground's bench ---------- */
+// he reads his newspaper (0), nods off behind it (1); a tap and he shoots up, the paper in the air (2), and pretends he was
+// reading all along, holding it upside down (3): the house in its picture stands on its roof
+function drawVader(g, f) {
+  const cx = 100,
+    [sk, sk2] = SKIN.sun,
+    shirt = '#7FA676',
+    shirt2 = '#6A9163',
+    hair = '#5A3E2B',
+    doze = f === 1,
+    up = f === 2,
+    flip = f === 3;
+  const paperAt = (px, py, rot, upside) =>
+    turn(g, px, py, rot, () => {
+      piece(
+        g,
+        CREAM,
+        P([
+          [px - 46, py - 32],
+          [px + 46, py - 32],
+          [px + 46, py + 32],
+          [px - 46, py + 32]
+        ])
+      );
+      line(g, '#B7AD9C', 1.6, [
+        [px, py - 30],
+        [px, py + 30]
+      ]);
+      turn(g, px, py, upside ? Math.PI : 0, () => {
+        // on the left page a picture of a house, on the right page lines of print
+        piece(
+          g,
+          '#A9D3E0',
+          P([
+            [px - 40, py - 24],
+            [px - 6, py - 24],
+            [px - 6, py + 20],
+            [px - 40, py + 20]
+          ]),
+          0.3
+        );
+        ink(
+          g,
+          '#C0504D',
+          P([
+            [px - 37, py - 4],
+            [px - 23, py - 18],
+            [px - 9, py - 4]
+          ])
+        );
+        ink(
+          g,
+          '#F2C65C',
+          P([
+            [px - 33, py - 4],
+            [px - 13, py - 4],
+            [px - 13, py + 14],
+            [px - 33, py + 14]
+          ])
+        );
+        for (let i = 0; i < 6; i++)
+          line(g, '#8F877C', 2.4, [
+            [px + 8, py - 22 + i * 9],
+            [px + 38 - (i % 3) * 7, py - 22 + i * 9]
+          ]);
+      });
+    });
+  // legs over the seat's edge
+  leg(g, '#46597A', '#3A2E2E', [cx + 6, 196], [cx + 36, 210], [cx + 34, 246], 12);
+  leg(g, '#53698E', '#4B3D3D', [cx + 20, 200], [cx + 56, 214], [cx + 56, 250], 12);
+  // the body
+  piece(
+    g,
+    shirt,
+    S([
+      [cx - 26, 128],
+      [cx + 26, 128],
+      [cx + 36, 164],
+      [cx + 36, 208],
+      [cx - 34, 208],
+      [cx - 34, 164]
+    ])
+  );
+  if (up) {
+    arm(g, shirt2, sk2, [cx - 20, 140], [cx - 46, 112], [cx - 52, 82], 9, 9);
+    head(g, cx + 4, 86, -0.08, {
+      skin: [sk, sk2],
+      eyes: 'wide',
+      mouth: 'oh',
+      ear: true,
+      top: (g, r) => hairTop(g, hair, r)
+    });
+    arm(g, shirt, sk, [cx + 20, 140], [cx + 48, 116], [cx + 56, 84], 9, 9);
+    paperAt(cx + 40, 36, 0.5, false);
+    return;
+  }
+  head(g, cx + 4, doze ? 100 : 86, doze ? 0.3 : 0, {
+    skin: [sk, sk2],
+    eyes: doze ? 'shut' : flip ? 'glad' : 'open',
+    mouth: flip ? 'oh' : doze ? 'small' : 'smile',
+    ear: true,
+    top: (g, r) => hairTop(g, hair, r)
+  });
+  if (doze) paperAt(cx + 34, 190, -0.12, false);
+  else paperAt(cx + 30, 146, flip ? 0.06 : 0, flip);
+  arm(
+    g,
+    shirt,
+    sk,
+    [cx - 16, 142],
+    doze ? [cx - 22, 176] : [cx - 20, 178],
+    doze ? [cx - 6, 196] : [cx - 14, 170],
+    9,
+    9
+  );
+  arm(g, shirt, sk, [cx + 22, 142], doze ? [cx + 58, 172] : [cx + 76, 178], doze ? [cx + 74, 196] : [cx + 78, 160], 9, 9);
+}
+
 export const PEOPLE3 = {
+  vader: { w: 200, h: 264, draw: drawVader, frames: 4, size: 1.32, does: ['reads', 'dozes', 'starts', 'pretends'] },
   // the fruit picker by the cart in the orchard (applestack.js, props.js stall): her basket is a card of its own in her
   // arms, so that what she is given can lie in it
   plukster: { w: 220, h: 320, draw: drawPlukster, frames: 2, size: 1.55, does: ['holds her basket', 'glad'], feet: 90 },

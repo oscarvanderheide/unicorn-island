@@ -36,7 +36,7 @@ import { sandKids } from './sandkids.js';
 import { duck, butterfly } from './critters.js';
 import { pondSecret } from './pondsecret.js';
 import { farm, cardOf, well, scarecrow } from './farm.js';
-import { grandma, gardener, fisher, player } from './folk.js';
+import { grandma, gardener, fisher, player, father } from './folk.js';
 import { dolphin } from './critters2.js';
 import { inOval } from './flora.js';
 import { hammock } from './hammock.js';
@@ -1096,7 +1096,7 @@ export default {
       OMA_BENCH = [8.95, 1.2];
     // two benches looking at the pond, one at the square
     const benches = [
-      [PLAY[0] - 4.2, PLAY[1] - 4.2],
+      [PLAY[0] - 3.9, PLAY[1] - 2.7], // (a father sits on this one, folk.js)
       [PLAY[0] + 4.4, PLAY[1] - 4.1], // (at the sand's back margins: the middle and the front stay free for running)
       OMA_BENCH // grandma's, east of her house with her flowers behind it
     ].map(([x, z], i) => bench(S, x, H_GRASS, z, i === 2 ? -0.33 : 0, i === 2 ? OMA_YAW : 0)); // (on grandma's she sits on the free left half: in the middle, grandma's card stood in front of hers)
@@ -1415,6 +1415,7 @@ export default {
     const [mzx, mzz] = HOUSES.muzikant.loc(-0.8, HOUSES.muzikant.d / 2 + 0.5);
     const folk = {
       oma: grandma(S, OMA_BENCH[0], OMA_BENCH[1], benches[2], OMA_YAW),
+      vader: father(S, PLAY[0] - 3.9, PLAY[1] - 2.7),
       // (on a narrow stoop beside his own door, off the postman's way along the doorsteps)
       muzikant: player(S, mzx, mzz),
       // (at the field's corner, by the lane: he stopped there on the way in with the harvest)

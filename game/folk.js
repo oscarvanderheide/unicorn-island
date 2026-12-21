@@ -8,6 +8,7 @@
 //   the accordion player  silent until tapped; then a few long soft notes out of the island's own chord, and he tips his cap
 // Nobody makes a sound by themselves. Every maker takes the set's toolbox and a place in the set's own measure, and gives
 // back { f, step, state } for the set to step and the tests to ask.
+import { PEOPLE3 } from './people3.js';
 import { THREE, paper, card, slab, facet } from './kit.js';
 import { PEOPLE, PROPS } from './people.js';
 import { PEOPLE2 } from './people2.js';
@@ -302,6 +303,47 @@ export function grandma(S, x, z, bench, yaw = 0) {
       const now = !!bench && bench.state().mode === 'sit';
       if (now && !sat) hello();
       sat = now;
+    }
+  };
+}
+
+/** a father on the playground's bench, at (x, z) the bench's own spot (the set's measure): reading, and nodding off. A tap
+ *  and he starts awake, then holds his paper upside down as if he had been reading all along (Oscar, 2026-12-21: "at least
+ *  one of them should have like a parent sitting there, and we can have some sort of funny interaction") */
+export function father(S, x, z) {
+  const f = make(S, 'vader', PEOPLE3.vader, x + 0.22, z + 0.22, 0);
+  f.lift = 0.12;
+  f.face = -1;
+  f.turns = 0;
+  let t = 0,
+    wake = 0,
+    wakes = 0,
+    zz = 0;
+  f.onTap = () => {
+    if (wake > 0) return;
+    wake = 4.4;
+    wakes++;
+    f.hopV = 2.4;
+    S.sfx.boing();
+    S.confetti(f.x, f.y + 1.5, f.z, ['#f4ecdc', '#fbf7ee'], 8, undefined, 2);
+  };
+  f.act = () => f.setFrame(wake > 3.2 ? 2 : wake > 0 ? 3 : t % 16 > 9 ? 1 : 0);
+  return {
+    f,
+    state: () => ({ frame: f.frame, wakes }),
+    step({ dt }) {
+      t += dt;
+      if (wake > 0) {
+        wake -= dt;
+        if (wake <= 0) t = 0;
+        else if (wake < 3.2 && wake + dt >= 3.2) S.sfx.hum ? S.sfx.hum() : S.sfx.hello();
+      } else if (t % 16 > 9) {
+        zz -= dt;
+        if (zz <= 0) {
+          zz = 1.1;
+          S.confetti(f.x - 0.2, (f.y || 0) + 1.45, f.z + 0.05, ['#fbf7ee'], 1, undefined, 0.5, true);
+        }
+      }
     }
   };
 }

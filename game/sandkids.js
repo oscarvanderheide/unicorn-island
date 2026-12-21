@@ -99,10 +99,10 @@ export function sandKids(S, o) {
     // (the ball as it lay when they came: only one that somebody has kicked since is rolled back)
     seen = o.ball ? o.ball.kicks : 0,
     clock = 0,
-    // the slide (Oscar, 2026-12-21: "would be nice to have kids going on the slide every now and then"): who stands by
-    // goes up its ladder and down its chute between other things. null, or { ph: 'to' | 'climb' | 'sit' | 'whoosh' | 'back', t }
+    // the slide: who stands by goes up its ladder and down its chute, round and round. null, or
+    // { ph: 'to' | 'climb' | 'sit' | 'whoosh' | 'back' | 'home', t }
     ride = null,
-    rideIn = 14,
+    rideIn = 3,
     rides = 0;
   const SL = o.slide ? { x: o.slide[0] + ox, z: o.slide[1] + oz, TOP: 1.25, X0: 0.9, X1: 2.95, Y1: 0.2 } : null,
     ground = f => {
@@ -240,9 +240,17 @@ export function sandKids(S, o) {
             S.sfx.hello && S.sfx.hello();
             ride = { ph: 'back', t: 0 };
           }
-        } else if (ride.t > 0.7 && walkTo(R, SPOTS[1][0], SPOTS[1][1], dt)) {
+        } else if (ride.ph === 'back') {
+          // round the front of the slide and up again, again and again (Oscar, 2026-12-21: "he's just standing there
+          // doing nothing"); unless the ball has been kicked his way, or she is at the ladder
+          const busy = (b && b.kicks > seen) || Math.hypot(g.x - SL.x, g.z - SL.z) < 1.6 || S.playing();
+          if (ride.t > 0.6) {
+            if (busy) ride = { ph: 'home', t: 0 };
+            else if (walkTo(R, SL.x + 1.3, SL.z + 0.85, dt, 1.5)) ride = { ph: 'to', t: 0 };
+          }
+        } else if (walkTo(R, SPOTS[1][0], SPOTS[1][1], dt)) {
           ride = null;
-          rideIn = 26 + ((pats + rides) % 4) * 6;
+          rideIn = 4;
           glance = 1.5;
         }
         R.riding = ride && (ride.ph === 'sit' || ride.ph === 'whoosh');
@@ -298,7 +306,7 @@ export function sandKids(S, o) {
           ballWait <= 0 &&
           !S.playing() &&
           Math.hypot(R.f.x - SPOTS[1][0], R.f.z - SPOTS[1][1]) < 0.1 &&
-          Math.hypot(g.x - SL.x - 1.2, g.z - SL.z) > 2.6
+          Math.hypot(g.x - SL.x, g.z - SL.z) > 1.6
         ) {
           ride = { ph: 'to', t: 0 };
         }
