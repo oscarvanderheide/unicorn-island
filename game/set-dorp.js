@@ -1399,10 +1399,17 @@ export default {
     // It lies folded at the pond's lip, on the north bank; it floats on the pond through the opening, drops onto the
     // brook at the sill, down the fall, along the run on the beach, and on the real sea it soaks and sinks
     const BOAT_OUT = [SURF.at[0] + SURF.u[0] * 1.2, SURF.at[1] + SURF.u[1] * 1.2];
+    const WHEEL_X = -7.0;
     const theBoat = paperBoat(S, {
       bank: [SILL.at[0] + 1.0, H_GRASS + 0.01, SILL.at[1] - 1.3],
       path: [
-        ...spline(BROOK.slice(SILL.i - 1)).map(({ x, z }) => [x, inPoly(POND, x, z) ? H_GRASS + 0.03 : BROOK_Y + 0.02, z]),
+        // (past the water wheel it keeps to the north side of the water: the wheel dips in along the south bank.
+        // Oscar, 2026-12-21: the boat sailed straight through the wheel, which stood in the middle of the brook)
+        ...spline(BROOK.slice(SILL.i - 1)).map(({ x, z }) => [
+          x,
+          inPoly(POND, x, z) ? H_GRASS + 0.03 : BROOK_Y + 0.02,
+          z - 0.13 * Math.exp(-(((x - WHEEL_X) / 1.1) ** 2))
+        ]),
         ...spline(BROOK_RUN)
           .slice(1)
           .map(({ x, z }) => [x, BROOK_SAND_Y + 0.02, z]),
@@ -1412,7 +1419,8 @@ export default {
       under: decks
     });
     // a water wheel in the brook below the square, turning by itself (its post on the gardens' bank)
-    const theWheel = waterWheel(S, -7.0, BROOK_Y + 0.06, 7.81, -0.18, 1);
+    // (in the water's south third, a hand off the boat's lane)
+    const theWheel = waterWheel(S, WHEEL_X, BROOK_Y + 0.06, 7.81 + 0.33, -0.18, 1);
     // reeds at the duck pond's far edge, and the ducklings behind them
     const theReeds = reeds(S, pcx - 0.9, H_GRASS, pcz - 1.95, [
       [pcx - 0.8, pcz - 1.3],
