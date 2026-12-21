@@ -3771,6 +3771,9 @@ function showCoins(pop) {
       f.className = 'veer' + (pop && i === gear.feathers.length - 1 ? ' pop' : '');
       return f;
     }),
+    // (the potion itself, while she has it and the pumpkin is still big: Oscar, 2026-12-22, "show a potion icon in the top
+    // left next to the coin counter")
+    ...(gear.potion && !purse.seen.has('pompoen') ? [potionImg()] : []),
     ...(gear.potion ? [] : gear.bits || []).map((b, i) => {
       const f = new Image();
       f.src = bitImg(b);
@@ -3779,6 +3782,21 @@ function showCoins(pop) {
     })
   );
 } // (and what she has found for the witch's potion, until it is brewed)
+let potionSrc = null;
+function potionImg() {
+  const i = new Image();
+  i.src =
+    potionSrc ||
+    (potionSrc = cutout(
+      STORYCARDS.drankje.w,
+      STORYCARDS.drankje.h,
+      c => STORYCARDS.drankje.draw(c, 0),
+      PAPER,
+      1
+    ).toDataURL());
+  i.className = 'veer drank';
+  return i;
+}
 const bitImgs = {};
 const bitImg = b =>
   bitImgs[b] || (bitImgs[b] = cutout(BITS[b].w, BITS[b].h, c => BITS[b].draw(c, 0), PAPER, 1).toDataURL());

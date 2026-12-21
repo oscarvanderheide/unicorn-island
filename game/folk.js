@@ -13,7 +13,7 @@ import { THREE, paper, card, slab, facet } from './kit.js';
 import { PEOPLE, PROPS } from './people.js';
 import { PEOPLE2 } from './people2.js';
 import { STORY } from './story.js';
-import { BITS, WISH } from './potion.js';
+import { BITS, WISH, pourer } from './potion.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
 import { THINGS } from './things.js';
 import { ANIMALS } from './animals.js';
@@ -1248,9 +1248,10 @@ export function witch(S, x, z, house = null) {
   showBottle.g.scale.setScalar(2);
   let tip = 0;
   showBottle.act = () => {
-    showBottle.setFrame(1);
+    showBottle.setFrame(tip ? 2 : 1);
     showBottle.tilt = tip;
   };
+  const stream = pourer(S, showBottle);
   const HAT_AT = S.at([x - 0.55, z + 0.55]);
   const present = gift(S, 'drankje', STORY.drankje);
   // her second brew, once the unicorn has hatched: wings, from three feathers (the owl's, the gull's, the peacock's)
@@ -2113,20 +2114,20 @@ export function witch(S, x, z, house = null) {
       }
       // the bottle over it, tipped: pink drops, and the hat shrinks to a thimble
       else if (mode === 'pourhat') {
+        const mouth = [HAT_AT[0] + 0.06, y0 + 1.1, HAT_AT[1] + 0.22],
+          lean = Math.min(1, t / 1.1) * 2.05,
+          foot = stream.foot(mouth, lean, 1);
         showBottle.g.visible = true;
-        showBottle.x = HAT_AT[0] + 0.28;
-        showBottle.z = HAT_AT[1] + 0.25;
-        showBottle.floatY = showBottle.y = y0 + 0.95;
+        showBottle.x = foot[0];
+        showBottle.z = foot[2];
+        showBottle.floatY = showBottle.y = foot[1];
         showBottle.face = -1;
-        tip = Math.min(1, t * 2) * 1.6;
-        if (t > 0.5 && t < 1.8 && Math.floor(t * 8) !== Math.floor((t - dt) * 8)) {
-          S.confetti(HAT_AT[0] + 0.1, y0 + 0.85, HAT_AT[1] + 0.2, ['#f2709f', '#fbc3d6', '#fff6c9'], 4, S.starGeo, 0.8);
-          if (Math.floor(t * 3) !== Math.floor((t - dt) * 3)) sfx.splash();
-        }
-        const s = 1.6 * (t < 1.8 ? 1 : Math.max(0.25, 1 - ((t - 1.8) / 1.0) * 0.75));
-        hatF.g.scale.setScalar(s * (1 + (t > 1.8 && t < 2.8 ? Math.sin(t * 24) * 0.04 : 0)));
-        if (t > 1.8 && t < 2.8 && Math.floor(t * 7) !== Math.floor((t - dt) * 7)) sfx.peep();
-        if (t > 2.9 && t - dt <= 2.9) {
+        tip = -lean;
+        stream.step(dt, t > 1.1 && t < 3.6, mouth, 1, y0 + 0.4);
+        const s = 1.6 * (t < 3 ? 1 : Math.max(0.25, 1 - ((t - 3) / 1.3) * 0.75));
+        hatF.g.scale.setScalar(s * (1 + (t > 3 && t < 4.3 ? Math.sin(t * 24) * 0.04 : 0)));
+        if (t > 3 && t < 4.3 && Math.floor(t * 7) !== Math.floor((t - dt) * 7)) sfx.peep();
+        if (t > 4.4 && t - dt <= 4.4) {
           S.confetti(
             HAT_AT[0],
             y0 + 0.3,
@@ -2138,7 +2139,7 @@ export function witch(S, x, z, house = null) {
           );
           sfx.chime();
         }
-        if (t > 3.4) {
+        if (t > 5) {
           showBottle.g.visible = false;
           tip = 0;
           mode = 'think';

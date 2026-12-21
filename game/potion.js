@@ -211,6 +211,66 @@ function wishOf(thing, who, frame, k = 1) {
   };
 }
 
+/** pouring the potion, the same at the witch's hat and at the giant pumpkin (Oscar, 2026-12-22: "the potion is tilted,
+ *  but there's no droplets coming out, and it's also in a weird position"; "very fast, and also at the wrong sort of
+ *  position"): the open bottle is hung so that its mouth is at `mouth`, leaning over from side `from` (-1 left, 1 right),
+ *  and big drops fall slowly out of the mouth, down to the height `floor` */
+export function pourer(S, bottle) {
+  const mat = paper('#f2709f', { extra: { emissive: '#f2709f', emissiveIntensity: 0.4 } }),
+    geo = new THREE.SphereGeometry(0.065, 10, 8),
+    drops = Array.from({ length: 14 }, () => {
+      const d = new THREE.Mesh(geo, mat);
+      d.visible = false;
+      d.userData.live = true;
+      S.world(d);
+      return { d, on: false, v: 0, vx: 0 };
+    });
+  let wait = 0,
+    since = 9;
+  return {
+    /** where the bottle's foot must be, tipped `angle` from upright, for its mouth to be at `mouth` */
+    foot(mouth, angle, from) {
+      const [cx, cz] = S.camAt(),
+        turn = Math.atan2(cx - mouth[0], cz - mouth[2]) * 0.85,
+        // (the mouth is at 13 of the drawing's 122, its foot at the bottom)
+        L = bottle.H * bottle.g.scale.y * 0.87,
+        out = from * L * Math.sin(angle);
+      return [mouth[0] + Math.cos(turn) * out, mouth[1] - L * Math.cos(angle), mouth[2] - Math.sin(turn) * out];
+    },
+    step(dt, pouring, mouth, from, floor) {
+      since += dt;
+      wait -= dt;
+      if (pouring && wait <= 0) {
+        wait = 0.2;
+        const q = drops.find(q => !q.on);
+        if (q) {
+          q.on = true;
+          q.v = 0.15;
+          q.vx = -from * 0.14;
+          q.d.position.set(mouth[0], mouth[1] - 0.04, mouth[2] + 0.02);
+          q.d.visible = true;
+          if (since > 0.55) {
+            since = 0;
+            S.sfx.splash();
+          }
+        }
+      }
+      for (const q of drops)
+        if (q.on) {
+          q.v += dt * 1.9;
+          q.d.position.y -= q.v * dt;
+          q.d.position.x += q.vx * dt;
+          q.d.scale.set(1, 1 + Math.min(0.8, q.v * 0.4), 1);
+          if (q.d.position.y <= floor) {
+            q.on = false;
+            q.d.visible = false;
+            S.confetti(q.d.position.x, floor + 0.05, q.d.position.z, ['#f2709f', '#fbc3d6', '#fff6c9'], 3, S.starGeo, 0.9);
+          }
+        }
+    }
+  };
+}
+
 /** the moment a thing for the witch is given (Oscar, 2026-11-30: "it should hand us the special acorn in like a short movie
  *  setting with fanfare ... same for the button and the mushroom"): the film bars slide in, the camera comes close, the thing
  *  rises from who gives it and floats in an arc over to her, turning and sparkling; she holds it up high over her head, a

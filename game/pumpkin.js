@@ -11,6 +11,7 @@
 import { THREE, paper, card, whiteEdge } from './kit.js';
 import { bubbleOver } from './bubble.js';
 import { STORY } from './story.js';
+import { pourer } from './potion.js';
 import { broomFor } from './witchfly.js';
 
 /** the pumpkin's outline from the side, standing on y = 0: wide, a little flat, a dip at the stalk */
@@ -101,19 +102,10 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
   bottle.g.scale.setScalar(2.2);
   let tip = 0;
   bottle.act = () => {
-    bottle.setFrame(1);
+    bottle.setFrame(tip ? 2 : 1);
     bottle.tilt = tip;
   }; // (the stage clears a card's tilt every step: it is set again here)
-  const dropMat = paper('#f2709f', { extra: { emissive: '#f2709f', emissiveIntensity: 0.4 } }),
-    drops = [];
-  for (let i = 0; i < 10; i++) {
-    const d = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), dropMat);
-    d.scale.y = 1.4;
-    d.visible = false;
-    d.userData.live = true;
-    S.world(d);
-    drops.push({ d, t: -1, x: 0, y: 0, z: 0 });
-  }
+  const stream = pourer(S, bottle);
   // once it is small, the witch comes flying on her broom to see (Oscar, 2026-11-30): a happy loop over the bridge, a wave,
   // and home again. So the children have seen her fly before the baby ever wants to
   const flyer = S.figure('pompoen-heks', STORY.heks);
@@ -253,51 +245,34 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
         }
       }
       // pouring: the bottle up over the pumpkin, tipped; pink drops fall on it; it sparkles pink; then it shrinks
-      if (pour >= 0) {
-        const was = pour;
-        pour += dt;
-        const h = S.hand();
-        const up = Math.min(1, pour / 0.7),
-          e = up * up * (3 - 2 * up); // (out of her hands it floats up over the pumpkin's top, in front, and tips)
-        bottle.g.visible = pour < 2.6;
-        bottle.x = h.x + (wx + side * 0.35 - h.x) * e;
-        bottle.z = h.z + (wz + 0.75 - h.z) * e;
-        bottle.floatY = bottle.y = h.y + (y + 2.35 - h.y) * e;
-        bottle.face = -side;
-        tip = -Math.max(0, Math.min(1, (pour - 0.6) * 2.5)) * 1.9;
-        girl.poseName = pour < 2.6 ? 'up' : null;
-        if (pour > 0.5 && pour < 2.2 && Math.floor(pour * 9) !== Math.floor(was * 9)) {
-          const q = drops.find(q => q.t < 0);
-          if (q) {
-            q.t = 0;
-            q.x = bottle.x - side * 0.15;
-            q.y = bottle.y + 0.15;
-            q.z = bottle.z;
-            q.d.visible = true;
+      {
+        const yW = S.heightAt(wx, wz) ?? y,
+          mouth = [wx + side * 0.12, yW + 2.55, wz + 0.75];
+        if (pour >= 0) {
+          pour += dt;
+          const h = S.hand(),
+            up = Math.min(1, pour / 1.1),
+            e = up * up * (3 - 2 * up), // (out of her hands it floats up over the pumpkin's top, then tips)
+            lean = Math.max(0, Math.min(1, (pour - 1.1) / 0.8)) * 2.05,
+            foot = stream.foot(mouth, lean, side);
+          bottle.g.visible = pour < 4.9;
+          bottle.x = h.x + (foot[0] - h.x) * e;
+          bottle.z = h.z + (foot[2] - h.z) * e;
+          bottle.floatY = bottle.y = h.y + (foot[1] - h.y) * e;
+          bottle.face = -side;
+          tip = -lean;
+          girl.poseName = pour < 4.9 ? 'up' : null;
+          if (pour > 2.4) glow = 1;
+          if (pour >= 5.1) {
+            pour = -1;
+            girl.poseName = null;
+            bottle.g.visible = false;
+            at = 1;
+            t = 0;
           }
-          if (Math.floor(pour * 3) !== Math.floor(was * 3)) sfx.splash();
         }
-        if (pour > 1.1) glow = 1;
-        if (was < 2.7 && pour >= 2.7) {
-          pour = -1;
-          girl.poseName = null;
-          bottle.g.visible = false;
-          at = 1;
-          t = 0;
-        }
+        stream.step(dt, pour > 1.8 && pour < 4.3, mouth, side, yW + 1.75);
       }
-      for (const q of drops)
-        if (q.t >= 0) {
-          q.t += dt;
-          q.y -= dt * (1.2 + q.t * 6);
-          q.x += (wx - q.x) * Math.min(1, dt * 1.2);
-          q.d.position.set(q.x, q.y, q.z);
-          if (q.y < y + 1.75 || q.t > 1.2) {
-            q.t = -1;
-            q.d.visible = false;
-            S.confetti(q.x, y + 1.8, q.z, ['#f2709f', '#fbc3d6', '#fff6c9'], 3, S.starGeo, 1.2);
-          }
-        }
       if (glow > 0 && at < 2 && Math.floor(time * 6) !== Math.floor((time - dt) * 6))
         S.confetti(
           wx + (Math.random() - 0.5) * 2.4,

@@ -530,21 +530,24 @@ function drawDrankje(g, f) {
     glass2 = f ? '#EFC6D5' : '#C3DEE4',
     spark = '#FFF6C9';
   const inner = E(cx, 76, 27.5, 25.5);
-  if (f) piece(g, '#FAC3D7', E(cx, 75, 38, 36), 0.4);
-  piece(
-    g,
-    cork,
-    round(
-      [
-        [cx - 8, 13],
-        [cx + 8, 13],
-        [cx + 7, 30],
-        [cx - 7, 30]
-      ],
-      3
-    )
-  );
-  ink(g, cork2, U(E(cx - 3, 18, 1.5, 1.5), E(cx + 3, 21, 1.5, 1.5)));
+  if (f === 1) piece(g, '#FAC3D7', E(cx, 75, 38, 36), 0.4);
+  // (2: open, to pour: its cork is out)
+  if (f !== 2) {
+    piece(
+      g,
+      cork,
+      round(
+        [
+          [cx - 8, 13],
+          [cx + 8, 13],
+          [cx + 7, 30],
+          [cx - 7, 30]
+        ],
+        3
+      )
+    );
+    ink(g, cork2, U(E(cx - 3, 18, 1.5, 1.5), E(cx + 3, 21, 1.5, 1.5)));
+  }
   piece(
     g,
     glass,
@@ -740,6 +743,6 @@ export const STORY = {
     hand: PALM
   },
   bezem: { w: 316, h: 72, draw: drawBezem, frames: 1, size: 0.36, thing: true, does: ['her broom'] },
-  drankje: { w: 104, h: 122, draw: drawDrankje, frames: 2, size: 0.36, does: ['potion', 'twinkle'] },
+  drankje: { w: 104, h: 122, draw: drawDrankje, frames: 3, size: 0.36, does: ['potion', 'twinkle', 'open'] },
   ster: { w: 142, h: 140, draw: drawSter, frames: 4, size: 0.5, does: ['shy', 'hop', 'beam', 'asleep'] }
 };
