@@ -448,6 +448,76 @@ export function footbridge(S, a, b, y, wide = 1.1) {
   return deck;
 }
 
+/** a long footbridge in a low arch, on posts: the same planks and rails as footbridge(), bent up `rise` in the middle;
+ *  she walks up and over it (the floor is a slope). Oscar, 2026-12-21: "the bridge is flat. curved would be nicer." */
+export function archbridge(S, a, b, y, wide = 1.3, rise = 0.55) {
+  const [ax, az] = a,
+    [bx, bz] = b,
+    L = Math.hypot(bx - ax, bz - az),
+    ux = (bx - ax) / L,
+    uz = (bz - az) / L,
+    nx = -uz,
+    nz = ux,
+    top = y + 0.07,
+    up = t => top + rise * Math.sin((Math.PI * Math.max(0, Math.min(L, t))) / L),
+    planks = [paper('#b88a5a'), paper('#a97c4f')],
+    rail = paper('#8d6a48'),
+    n = Math.round(L / 0.24),
+    w = wide / 2;
+  for (let i = 0; i < n; i++) {
+    const t0 = (i / n) * L + 0.01,
+      t1 = ((i + 1) / n) * L - 0.01;
+    const pts = [
+      [ax + ux * t0 - nx * w, az + uz * t0 - nz * w],
+      [ax + ux * t1 - nx * w, az + uz * t1 - nz * w],
+      [ax + ux * t1 + nx * w, az + uz * t1 + nz * w],
+      [ax + ux * t0 + nx * w, az + uz * t0 + nz * w]
+    ];
+    S.root.add(slab(pts, up((t0 + t1) / 2), 0.09, planks[i % 2], edgeMat));
+  }
+  const K = 6;
+  for (const s of [-1, 1]) {
+    const ox = nx * s * (w - 0.04),
+      oz = nz * s * (w - 0.04);
+    for (let k = 0; k <= K; k++) {
+      const t = 0.1 + ((L - 0.2) * k) / K,
+        h = up(t);
+      // the rail's post; and between the ends a leg down into the water under it
+      const post = box(0.06, 0.42, 0.06, rail);
+      post.position.set(ax + ux * t + ox, h + 0.21, az + uz * t + oz);
+      S.root.add(post);
+      if (k > 0 && k < K) {
+        const leg = box(0.11, h - y + 1.0, 0.11, rail);
+        leg.position.set(ax + ux * t + ox, (h + y - 1.0) / 2, az + uz * t + oz);
+        S.root.add(leg);
+      }
+      if (k < K) {
+        const t2 = 0.1 + ((L - 0.2) * (k + 1)) / K,
+          h2 = up(t2),
+          len = Math.hypot(t2 - t, h2 - h);
+        const r = box(len + 0.04, 0.05, 0.05, rail);
+        r.position.set(ax + ux * ((t + t2) / 2) + ox, (h + h2) / 2 + 0.4, az + uz * ((t + t2) / 2) + oz);
+        r.rotation.order = 'YZX';
+        r.rotation.y = -Math.atan2(uz, ux);
+        r.rotation.z = Math.atan2(h2 - h, t2 - t);
+        S.root.add(r);
+      }
+    }
+    for (let t = 0.2; t < L; t += 0.35) S.solid({ x: ax + ux * t + ox * 1.02, z: az + uz * t + oz * 1.02, r: 0.05 });
+  }
+  const deck = [
+    [ax - nx * w, az - nz * w],
+    [bx - nx * w, bz - nz * w],
+    [bx + nx * w, bz + nz * w],
+    [ax + nx * w, az + nz * w]
+  ];
+  const f = S.floor(top, deck),
+    wx0 = f.pts[0][0] - deck[0][0],
+    wz0 = f.pts[0][1] - deck[0][1];
+  f.fn = (wx, wz) => up((wx - wx0 - ax) * ux + (wz - wz0 - az) * uz);
+  return deck;
+}
+
 /** the brook answers her feet: in it (pts, the water's outline) and walking, a soft splash and a few drops now and then */
 export function wade(S, pts) {
   let last = null,

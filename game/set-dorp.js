@@ -40,7 +40,7 @@ import { inOval } from './flora.js';
 import { STORY } from './story.js';
 import { hut } from './fortune.js';
 import { cardField } from './cardfield.js';
-import { townhouse, hedge, arch, footbridge, shed } from './village.js';
+import { townhouse, hedge, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, windowLady, sillCat, postman } from './villagers.js';
 import { paperBoat, waterWheel, reeds, rushes, nest } from './brook.js';
 import { PEOPLE3 } from './people3.js';
@@ -513,9 +513,7 @@ export default {
     // the brook is no ground at all, from the pond's sill to the surf: before the green and the sand it is cut out of
     S.floor(null, brookPts);
     // the long footbridge to the islet, on posts in the water; then the islet's own ground
-    footbridge(S, ISLE_BRIDGE[0], ISLE_BRIDGE[1], H_GRASS, 1.3);
-    for (const px of [-28.4, -30.0, -31.6, -33.2])
-      for (const pz of [-0.55, 0.55]) put(box(0.12, 1.0, 0.12), px, H_GRASS - 0.45, ISLE_BRIDGE[0][1] + pz);
+    archbridge(S, ISLE_BRIDGE[0], ISLE_BRIDGE[1], H_GRASS, 1.3, 0.55);
     S.floor(H_GRASS, GRASS);
     S.floor(H_GRASS, ISLE.GRASS);
     S.floor(H_SAND, ISLE.SAND, 0.22);
