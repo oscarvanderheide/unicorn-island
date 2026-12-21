@@ -160,11 +160,13 @@ function wishOf(thing, who, frame, k = 1) {
   // (Oscar, 2026-12-17: "the animals/items in her thinking bubble are not nicely placed ... not like centered": the thing was
   // pinned to the left edge and who has it to the right edge, so both sat in the cloud's corners. Now the two stand side by
   // side on one ground line, the pair in the middle of the picture, and who has it about as big as the thing)
+  // (Oscar, 2026-12-22: "it should be made clear that one is giving something ... maybe a little arrow ... we don't need
+  // to find the grandma, but we need to get something from her": who has it stands first, then an arrow, then the thing)
   const W = 236,
     H = 172,
-    GAP = 14;
-  const s1 = Math.min(100 / thing.w, 124 / thing.h),
-    s2 = Math.min(118 / who.w, 116 / who.h) * k;
+    GAP = 56;
+  const s1 = Math.min(80 / thing.w, 104 / thing.h),
+    s2 = Math.min(100 / who.w, 116 / who.h) * k;
   const w1 = thing.w * s1,
     h1 = thing.h * s1,
     w2 = who.w * s2,
@@ -178,14 +180,32 @@ function wishOf(thing, who, frame, k = 1) {
     size: 1,
     draw(g) {
       g.save();
-      g.translate(x0, ground - h1);
-      g.scale(s1, s1);
-      thing.draw(g, 0);
-      g.restore();
-      g.save();
-      g.translate(x0 + w1 + GAP, ground - h2);
+      g.translate(x0, ground - h2);
       g.scale(s2, s2);
       who.draw(g, frame);
+      g.restore();
+      // the arrow, hopping from the one over to the thing
+      const a = x0 + w2 + 8,
+        b = x0 + w2 + GAP - 8,
+        y = ground - Math.max(h1, h2) * 0.42;
+      piece(
+        g,
+        '#E0625C',
+        P([
+          [a, y - 7],
+          [b - 17, y - 7],
+          [b - 17, y - 18],
+          [b, y],
+          [b - 17, y + 18],
+          [b - 17, y + 7],
+          [a, y + 7]
+        ]),
+        0.6
+      );
+      g.save();
+      g.translate(x0 + w2 + GAP, ground - h1);
+      g.scale(s1, s1);
+      thing.draw(g, 0);
       g.restore();
     }
   };
