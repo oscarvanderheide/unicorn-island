@@ -1,7 +1,8 @@
 # The beach (`strand`): inventory and brief
 
 **2026-12-21** Captain Ko thinks of the chest and shows a chart. Tap him again to see it until the snorkel is found.
-The five shells at (-8.8, 5.6) match the ones on the chart. Digging there works independently, and once she knows
+The chart has only a red cross, between the parasol and the castle: no trail and no shells (Oscar). On the sand five
+shells at (-8.8, 5.6) mark the spot. Digging there works independently, and once she knows
 the map she can tap the spot empty-handed to fetch the spade. Other holes still give ordinary finds.
 The chart (`beachchart.js`) is framed on the island, to scale: only the last planks of the way in, no cloud, landmarks in
 their own order of size (Oscar: "too much focus on the bridge to get to the island. proportions feel off").

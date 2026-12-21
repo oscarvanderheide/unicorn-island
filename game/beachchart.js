@@ -420,44 +420,9 @@ export function beachChart({ sand, lagoon, rock, seal, dune, green, zc, pier, bo
     },
     0.62
   );
-  // Golden trail and dashed stitching, ending just above the shells.
+  // The red cross stands alone: where it lies between the parasol and the castle is the clue (Oscar, 2026-12-21).
   const [sx, sy] = spot;
-  g.beginPath();
-  g.moveTo(ship[0] - 1.5, ship[1] + 0.6);
-  g.bezierCurveTo(3, -3, -0.4, -3.2, -2, -1.14);
-  g.bezierCurveTo(-3.48, 0.35, -8, -1.55, sx, sy - 2.72);
-  for (const [col, w] of [
-    ['#fff4cf', 1.23],
-    ['#ffbf05', 0.9],
-    [cream, 0.14]
-  ]) {
-    if (w < 0.2) g.setLineDash([0.28, 0.57]);
-    g.strokeStyle = col;
-    g.lineWidth = w;
-    g.stroke();
-  }
-  g.setLineDash([]);
   at(sx, sy, () => {
-    for (let i = -2; i <= 2; i++)
-      at(
-        i * 0.83,
-        -1.94 + i * i * 0.135,
-        () => {
-          const col = i % 2 ? cream : '#f89282';
-          oval(0, 0, 0.4, 0.46, col, wood, 0.1);
-          for (const a of [-0.18, 0.18])
-            line(
-              [
-                [0, 0.32],
-                [a, -0.22]
-              ],
-              wood,
-              0.07
-            );
-        },
-        1,
-        i * 0.33
-      );
     for (const d of [-1, 1])
       line(
         [

@@ -2,7 +2,7 @@ import { bubbleOver } from './bubble.js';
 import { beachChart } from './beachchart.js';
 import { CHEST } from './beach2.js';
 
-// The five shells between the parasol and castle match the crescent in beach2.
+// The chart shows a red cross only; on the beach a crescent of shells (beach2.js) lies at that spot.
 export function treasureMap(S, f, chart) {
   let parchment;
   function draw() {
