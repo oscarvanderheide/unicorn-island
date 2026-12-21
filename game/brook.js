@@ -97,16 +97,78 @@ export function paperBoat(S, o) {
     g.visible = true;
   };
   lie();
+  /* she puts it in herself (Oscar, 2026-12-21: at a tap it "sort of instantly goes into the pond ... it should be an
+     animation where the girl actually just puts it in the brook"): she walks to the water's edge by it, takes it in both
+     hands, bends down, sets it on the water and gives it a little push */
+  // the water nearest where it lies, and where she stands to reach it: a step back towards its bank
+  let d0 = 0;
+  for (let k = 0.05; k < Math.min(path.L, 6); k += 0.05) {
+    const [x, , z] = path.at(k),
+      [bx, , bz] = path.at(d0);
+    if (Math.hypot(x - o.bank[0], z - o.bank[2]) < Math.hypot(bx - o.bank[0], bz - o.bank[2])) d0 = k;
+  }
+  const WATER = path.at(d0).slice(0, 3),
+    out = Math.hypot(o.bank[0] - WATER[0], o.bank[2] - WATER[2]) || 1,
+    STAND = [WATER[0] + ((o.bank[0] - WATER[0]) / out) * 0.85 + 0.2, WATER[2] + ((o.bank[2] - WATER[2]) / out) * 0.85];
+  let launching = null; // (seconds since she took hold of it)
+  const PICK = 0.6,
+    HOLD = 1,
+    LOWER = 2.1,
+    DONE = 2.6;
+  const ease = k => k * k * (3 - 2 * k);
+  const launch = () => {
+    const [ox, oz] = S.at([0, 0]), // (the boat is in the set's measure, her hands in the world's)
+      girl = S.girl,
+      face = WATER[0] + ox > girl.x ? 1 : -1,
+      from = g.position.clone(),
+      held = new THREE.Vector3(),
+      water = new THREE.Vector3(...WATER);
+    launching = 0;
+    S.sfx.hop();
+    S.play({
+      step(dt) {
+        const t = (launching += dt);
+        girl.face = face;
+        if (girl.views.side) girl.view = 'side';
+        girl.poseName = 'hold';
+        // (bending to the water as she lowers it, and up again)
+        const bend = t < HOLD ? 0 : t < LOWER ? ease((t - HOLD) / (LOWER - HOLD)) : 1 - ease(Math.min(1, (t - LOWER) / (DONE - LOWER)));
+        girl.lean = -face * bend * 0.45;
+        girl.lift = -bend * 0.12;
+        const h = S.hand();
+        held.set(h.x - ox + face * 0.14, h.y - 0.1, h.z - oz + 0.08);
+        if (t < PICK) {
+          g.position.lerpVectors(from, held, ease(t / PICK));
+          g.position.y += Math.sin((t / PICK) * Math.PI) * 0.25;
+          g.rotation.set(0, 0.5 * (1 - t / PICK), 0.25 * (1 - t / PICK));
+        } else if (t < HOLD) g.position.copy(held);
+        else if (t < LOWER) {
+          const u = ease((t - HOLD) / (LOWER - HOLD));
+          g.position.lerpVectors(held, water, u);
+          g.rotation.set(0, 0, 0);
+        } else g.position.copy(water);
+        if (t >= DONE) {
+          launching = null;
+          d = d0;
+          lastY = WATER[1];
+          S.sfx.splash(0.4);
+          S.confetti(WATER[0] + ox, WATER[1] + 0.05, WATER[2] + oz, ['#bfe3ec', '#e6f6f9'], 6, S.circleGeo, 1);
+          S.stopPlay();
+        }
+      }
+    });
+  };
   S.tap(g, () => {
+    if (launching !== null) return;
     if (d < 0) {
-      // on the bank: she walks up, puts it on the water and gives it a little push
-      // (from beside it, at its depth from the camera: her unicorn stands behind her, not in her way)
-      S.walkThen(o.bank[0] + 0.55, o.bank[2] + 0.1, () => {
-        if (d >= 0) return;
-        d = 0;
-        S.sfx.splash(0.4);
-        S.confetti(o.path[0][0], o.path[0][1] + 0.05, o.path[0][2], ['#bfe3ec', '#e6f6f9'], 6, S.circleGeo, 1);
-      }, 0.5);
+      S.walkThen(
+        STAND[0] + S.at([0, 0])[0],
+        STAND[1] + S.at([0, 0])[1],
+        () => {
+          if (d < 0 && launching === null && !S.playing()) launch();
+        },
+        0.6
+      );
       return;
     }
     if (sink === 0) {

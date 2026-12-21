@@ -850,11 +850,11 @@ const WATCH = {
 const HIDES = {
   dorp: [
     // (the kennel on the grass east of grandma's house, past the forest's way; the apple crates further up that way; the
-    // washing line on the open lawn in front of her house, where no flowers stand behind it: Oscar, 2026-12-21)
+    // washing line on the lawn west of her door, with only grass behind it: Oscar, 2026-12-21)
     [12.9, 0.4],
     [11.9, -3.3],
     // (2026-12-21: south onto the open lawn and half again as wide; behind the flowers it was "sort of hidden")
-    [-8.3, -9.5]
+    [-13.1, -9.9]
   ],
   wei: [
     // (the sheep pen, the hay beside it, the giant's lawn: 2026-12-20)

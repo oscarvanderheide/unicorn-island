@@ -970,13 +970,14 @@ export default {
     const beds = [-1, 1].map(s =>
       flowerBed(
         S,
-        HX + (s < 0 ? -3.5 : 2.9),
+        // (the west one far back and further west, so that it is beside the washing line and not behind it)
+        HX + (s < 0 ? -5.0 : 2.9),
         H_HIGH,
-        HZ + 0.15,
+        HZ + (s < 0 ? -0.9 : 0.15),
         320 + s,
         bunch,
-        s < 0 ? 3.4 : 2.4,
-        s < 0 ? 2.0 : 1.7,
+        s < 0 ? 2.6 : 2.4,
+        s < 0 ? 1.6 : 1.7,
         s < 0 ? ['#e98f8f', '#f2c65c'] : ['#bba6ea', '#f4a6c4'],
         bedFlowers
       )
@@ -1648,8 +1649,9 @@ export default {
     const PINK = ['#f4a6c4', '#e98f8f'];
     const PLOTS = [
         // a sweep of pink flowers curling from the left of her door round the lawn's west side into the foreground
-        [-13.2, -12.0, 0.9, 0.35, 'tulip', PINK],
-        [-14.9, -11.2, 0.7, 0.5, 'tulip', PINK],
+        // (none right behind the washing line: from where the camera stands as she comes out of the house, the flowers
+        // there swallowed the clothes. Oscar, 2026-12-21)
+        [-15.6, -11.0, 0.55, 0.5, 'tulip', PINK],
         [-15.4, -9.6, 0.5, 0.7, 'tulip', PINK],
         [-14.6, -8.1, 0.8, 0.45, 'tulip', PINK],
         [-12.7, -7.5, 0.9, 0.35, 'tulip', PINK],
