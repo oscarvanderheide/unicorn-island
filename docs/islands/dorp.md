@@ -165,3 +165,7 @@ Her house on a terrace with a flower garden and two windmills; the room inside (
 People live here now (`folk.js`): grandma knitting on the square's bench (sit on the free half and she waves), the accordion player on the square (silent until tapped), the gardener asleep in his wheelbarrow by the carrots (a tap, or a full watering can), the fisherman at the pond (a fish, a fish, a boot). The brambles on the east bridge bloom open when watered; the fountain fills the can as well as the well.
 
 Also new: a seesaw on the playground for her and the unicorn (kick off just as she lands and the unicorn is thrown higher each time, until it turns a somersault); a paper aeroplane on the terrace that really glides; a dolphin that leaps over the long east bridge once on every crossing; the stall is a real fruit stall (an apple to give away). No grey stand-ins are left: the race arch, the zipline's pole and the bike were taken away until there is a race, a zipline and a step.
+
+The washing line (game/laundry.js, 2026-12-21): "let me shake each item individually", the poles are solid, things go
+"from basket on the line or the other way around", and the basket stands "a little bit southwest of the line instead of
+underneath it". A tap swings one garment; a drag hangs it up or drops it in the basket.

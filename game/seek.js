@@ -23,6 +23,7 @@ import { movers } from './walkfx.js';
 import { dogHead, DOG } from './animals.js';
 import { E, S as SM, U, P, piece, ink, line, eye } from './cut.js';
 import { come, run, home, mine, seen } from './sister.js';
+import { laundry, POLES } from './laundry.js';
 
 /* the things she hides behind: drawn like everything else, one kind per island or one per spot. `top`: the height (a share of the card's)
    up to which it is wider than she is: her head stays under it while she hides */
@@ -204,7 +205,7 @@ const COVER = {
       }
     },
     // at home, beside her house: a washing line with small clothes (a T-shirt, trousers, a dress, socks) and a laundry basket
-    // under it, which she crouches behind (Oscar: "the things on it should be smaller and more recognizable")
+    // (its basket stands apart, laundry.js), which she crouches behind (Oscar: "the things on it should be smaller and more recognizable")
     {
       // (2026-12-21, Oscar: "you can even make it wider, like 50% wider": the far post moved out, a towel and a small
       // red shirt more on the line)
@@ -212,20 +213,9 @@ const COVER = {
       h: 200,
       size: 1.06,
       top: 0.32,
-      // (0 hangs still; 1 and 2 blow out on the line as she runs past: walkfx.js, Oscar 2026-12-19 "wasgoed aan de lijn ook")
-      frames: 3,
-      flutter: true,
-      draw(g, fr = 0) {
-        // each thing turns about where it is pegged, a little more the lighter it is
-        const blow = (cx, cy, k, fn) => {
-          const a = fr === 1 ? 0.2 * k : fr === 2 ? -0.09 * k : 0;
-          g.save();
-          g.translate(cx, cy);
-          g.rotate(a);
-          g.translate(-cx, -cy);
-          fn();
-          g.restore();
-        };
+      // (its clothes are cards of their own, to shake and to hang up: laundry.js)
+      laundry: true,
+      draw(g) {
         for (const x of [22, 353]) {
           piece(
             g,
@@ -249,232 +239,20 @@ const COVER = {
             0.6
           );
         }
-        line(g, '#E2D6C1', 2.4, [
+        // (the rope is a strip of card, so that it is there with nothing hanging on it)
+        const rope = [
           [22, 32],
           [125, 41],
           [187, 43],
           [250, 41],
           [353, 32]
-        ]);
-        blow(69, 38, 1, () => {
-          // a pink T-shirt with a mint stripe
-          piece(
-            g,
-            '#F4A6C4',
-            P([
-              [48, 36],
-              [58, 36],
-              [64, 42],
-              [70, 36],
-              [80, 36],
-              [96, 50],
-              [89, 60],
-              [82, 55],
-              [82, 90],
-              [56, 90],
-              [56, 55],
-              [49, 60],
-              [42, 50]
-            ])
-          );
-          ink(
-            g,
-            '#9ED9CF',
-            P([
-              [40, 66],
-              [98, 66],
-              [98, 73],
-              [40, 73]
-            ])
-          );
-        });
-        blow(122, 40, 0.7, () => {
-          // blue trousers, hung by the waist
-          piece(
-            g,
-            '#7FB3CC',
-            P([
-              [104, 39],
-              [140, 39],
-              [143, 112],
-              [127, 112],
-              [122, 62],
-              [117, 112],
-              [101, 112]
-            ])
-          );
-          ink(
-            g,
-            '#6A9CB6',
-            P([
-              [100, 39],
-              [144, 39],
-              [144, 46],
-              [100, 46]
-            ])
-          );
-        });
-        blow(175, 40, 1.1, () => {
-          // a lilac dress with white dots
-          piece(
-            g,
-            '#BBA6EA',
-            P([
-              [162, 38],
-              [168, 38],
-              [174, 44],
-              [180, 38],
-              [186, 38],
-              [190, 52],
-              [186, 56],
-              [202, 100],
-              [148, 100],
-              [164, 56],
-              [160, 52]
-            ])
-          );
-          for (const [x, y] of [
-            [166, 70],
-            [182, 66],
-            [174, 84],
-            [160, 90],
-            [190, 88]
-          ])
-            ink(g, '#FCF8F1', E(x, y, 3.5, 3.5));
-        });
-        blow(212, 36, 1.4, () => {
-          // a pair of yellow socks
-          for (const x of [204, 215])
-            piece(
-              g,
-              '#E6B748',
-              P([
-                [x, 35],
-                [x + 8, 35],
-                [x + 8, 56],
-                [x + 13, 62],
-                [x + 11, 68],
-                [x, 66]
-              ])
-            );
-        });
-        blow(262, 41, 0.6, () => {
-          // a cream towel with a pink stripe
-          piece(
-            g,
-            '#F4ECDC',
-            P([
-              [243, 40],
-              [281, 40],
-              [281, 104],
-              [243, 104]
-            ])
-          );
-          ink(
-            g,
-            '#F4A6C4',
-            P([
-              [243, 88],
-              [281, 88],
-              [281, 95],
-              [243, 95]
-            ])
-          );
-        });
-        blow(314, 37, 1.2, () => {
-          // a small red shirt
-          piece(
-            g,
-            '#E98F8F',
-            P([
-              [298, 36],
-              [306, 36],
-              [311, 41],
-              [316, 36],
-              [324, 36],
-              [337, 48],
-              [331, 56],
-              [326, 52],
-              [326, 80],
-              [304, 80],
-              [304, 52],
-              [299, 56],
-              [293, 48]
-            ])
-          );
-        });
-        // pegs
-        for (const x of [52, 76, 108, 136, 165, 183, 208, 219, 247, 277, 302, 320])
-          piece(
-            g,
-            '#E2803E',
-            P([
-              [x - 2.5, 28],
-              [x + 2.5, 28],
-              [x + 2.5, 44],
-              [x - 2.5, 44]
-            ]),
-            0.5
-          );
-        // the laundry basket on the grass, a mint towel folded on top
+        ];
         piece(
           g,
-          '#9ED9CF',
-          SM([
-            [70, 140],
-            [76, 124],
-            [118, 120],
-            [134, 128],
-            [132, 140]
-          ])
+          '#CDBB9B',
+          P([...rope.map(([x, y]) => [x, y - 2]), ...[...rope].reverse().map(([x, y]) => [x, y + 2])]),
+          0.3
         );
-        piece(
-          g,
-          '#F4ECDC',
-          SM([
-            [124, 140],
-            [134, 126],
-            [168, 124],
-            [180, 140]
-          ])
-        );
-        piece(
-          g,
-          '#C79A66',
-          P([
-            [50, 140],
-            [200, 140],
-            [192, 192],
-            [58, 192]
-          ])
-        );
-        for (const y of [156, 170, 184])
-          ink(
-            g,
-            '#A97E4E',
-            P([
-              [40, y],
-              [210, y],
-              [210, y + 2.5],
-              [40, y + 2.5]
-            ])
-          );
-        for (let x = 66; x < 190; x += 14)
-          line(g, '#A97E4E', 1.6, [
-            [x, 146],
-            [x + 2, 190]
-          ]);
-        piece(
-          g,
-          '#A97E4E',
-          P([
-            [44, 134],
-            [206, 134],
-            [206, 146],
-            [44, 146]
-          ])
-        );
-        for (const x of [62, 188]) ink(g, '#7A5A3E', E(x, 140, 7, 3));
       }
     }
   ],
@@ -899,19 +677,23 @@ export function seeker(S, kind, spots) {
     f.z = z;
     f.face = i % 2 ? -1 : 1;
     f.wob = 0;
-    // (the washing line's clothes blow out as someone runs past under them: a few flaps, then they hang still)
-    let flap = 0;
+    // the washing line: its clothes (laundry.js) flap as someone runs past under them
+    let wash = null,
+      quiet = 0;
     f.act = () => {
-      f.tilt = Math.sin(f.wob * 22) * 0.05 * f.wob;
-      if (!D.flutter) return;
+      if (!D.laundry) {
+        f.tilt = Math.sin(f.wob * 22) * 0.05 * f.wob;
+        return;
+      }
+      quiet--;
       if (
-        flap <= 0 &&
+        quiet <= 0 &&
         movers(S).some(q => q.walking && Math.abs(q.x - f.x) < f.W * 0.55 && Math.abs(q.z - f.z) < 0.9)
       ) {
-        flap = 12;
-        sfx.swish(2);
+        quiet = 90;
+        S.sfx.swish(2);
+        wash.flutter();
       }
-      f.setFrame(flap > 0 ? (Math.floor(flap-- / 2) % 2 ? 1 : 2) : 0);
     };
     // (the village's kennel: while the dog follows her, a tap sends it in, and a tap while it lies there brings it out, dog.js.
     // Her sister hiding behind it is found first)
@@ -921,6 +703,12 @@ export function seeker(S, kind, spots) {
       tapCover(i);
     };
     S.solid({ x: x - ox, z: z - oz, r: f.W * 0.36 });
+    if (D.laundry) {
+      wash = laundry(S, f, () => me.mode === 'hide' && me.at === i && tapCover(i));
+      f.wash = wash;
+      // (and its poles: she walked through them, Oscar, 2026-12-21)
+      for (const px of POLES) S.solid({ x: x - ox + ((px - D.w / 2) / D.h) * f.H, z: z - oz, r: 0.16 });
+    }
     return f;
   });
   const me = { mode: null, at: -1, t: 0, round: 0, visit: 0, clue: 4, peek: 0, lost: 0, hints: 0 };
@@ -1037,6 +825,8 @@ export function seeker(S, kind, spots) {
   }
   return {
     covers,
+    /** (for tests) the washing line's clothes (laundry.js) */
+    wash: () => covers.find(c => c.wash)?.wash,
     state: () => ({ mode: me.mode, at: me.at, to: me.to, round: me.round, peeking: me.peek > 0, sister: !!zs() }),
     /** tests: hide her now behind cover i */
     hideNow(i = 0) {
@@ -1069,7 +859,10 @@ export function seeker(S, kind, spots) {
     },
     behind,
     step({ dt }) {
-      for (const c of covers) if (c.wob > 0) c.wob = Math.max(0, c.wob - dt * 2);
+      for (const c of covers) {
+        if (c.wob > 0) c.wob = Math.max(0, c.wob - dt * 2);
+        c.wash?.step(dt);
+      }
       const here = S.where() === kind;
       if (!me.mode) {
         if (!here) {

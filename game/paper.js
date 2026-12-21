@@ -8374,6 +8374,8 @@ window.__p = {
   /** (for tests) hide and seek on island `name` (seek.js): its state; `hide` i hides her sister behind cover i now, with
    *  `runTo` j she is found there and runs to cover j. seekAuto(true): she hides by herself in a test page too */
   seekAuto: on => seekAuto(on),
+  /** (for tests) the washing line's garments on island `name` (laundry.js) */
+  wash: name => sets.find(s => s.name === name)?.seek?.wash(),
   seek: (name, hide, peek, runTo) => {
     const q = sets.find(s => s.name === name);
     if (!q || !q.seek) return null;
