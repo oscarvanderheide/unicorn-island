@@ -70,7 +70,6 @@ export default async function (t) {
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8818}/game/?set=dorp`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1500);
-  await t.ev(`__p.speed && __p.speed(${process.env.SPEED || 3})`);
   // where a finger may tap: not the buttons in the corners, not the edge
   const tappable = (x, y) =>
     x > 0.05 * W &&

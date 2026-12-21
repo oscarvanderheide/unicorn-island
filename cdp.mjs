@@ -1,7 +1,7 @@
 // Tiny Chrome DevTools driver for interaction tests: node cdp.mjs <script.mjs> (or use t.mjs). Renders on the GPU (Metal):
 // ten times faster than the software renderer; GL=soft falls back to SwiftShader.
 import { spawn, execFileSync } from 'node:child_process';
-import { rmSync } from 'node:fs';
+import { rmSync, readFileSync } from 'node:fs';
 const port = +process.env.PORT || 9333;   // t.mjs gives every test its own port and profile so they can run side by side
 // A run never outlives its welcome (2026-12-02: two hung runs had drawn the game for 50 minutes and 2½ hours, load 90 on
 // Oscar's Mac). A whole run ends after LIMIT seconds (default 15 minutes), and a page that leaves one call unanswered for
@@ -30,6 +30,14 @@ const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}
 process.on('exit', () => { try { chrome.kill('SIGKILL'); } catch {} try { rmSync(`/tmp/eh-cdp-profile-${port}`, { recursive: true, force: true, maxRetries: 3 }); } catch {} });   // (and its profile: they had grown to 16 GB in /tmp by 2026-12-01)
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => process.exit(1));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// The game's clock runs three times as fast in a test, and the test's pauses (t.sleep) are a third as long, so a walk or a
+// film takes a third of the wait (2026-12-21: the village's home walk went from 79 to 45 s). A test that depends on real
+// time stays at normal speed: one that holds a finger or a key down, sets the speed itself, reads the clock, or measures
+// speed. SPEED=1 (or 2, 3) decides it by hand.
+const source = (() => { try { return readFileSync(process.argv[2], 'utf8'); } catch { return ''; } })();
+const TIMED = /speed\(|Input\.|\.key\(|performance\.now|Date\.now|setTimeout|\.fps\b/.test(source) || /perf|loadtime|cost/.test(process.argv[2]);
+const SPEED = Math.max(1, Math.min(3, +process.env.SPEED || (TIMED ? 1 : 3)));
+console.log(`game speed ${SPEED}x` + (TIMED && !process.env.SPEED ? ' (this test depends on real time)' : ''));
 let targets; for (let i = 0; i < 50; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (targets.find(t => t.type === 'page')) break; } catch { } await sleep(200); }
 const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
 await new Promise(r => ws.onopen = r);
@@ -42,6 +50,14 @@ const send = (method, params = {}) => new Promise(r => {
   pend.set(i, m => { clearTimeout(timer); r(m); }); ws.send(JSON.stringify({ id: i, method, params }));
 });
 await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable'); await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true });   // the profile is reused: never test yesterday's modules
+// (each page sets its own speed as soon as the game is there, and says so in __spd)
+if (SPEED > 1) await send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const i = setInterval(() => { if (window.__p && __p.speed) { window.__spd = __p.speed(${SPEED}); clearInterval(i); } }, 20); }` });
+// a pause in game time: shortened only when the page really runs faster (while it loads, a pause stays as it was)
+const pause = async ms => {
+  if (SPEED === 1) return sleep(ms);
+  const r = await send('Runtime.evaluate', { expression: 'window.__spd || 1', returnByValue: true });
+  return sleep(ms / (r.result?.result?.value || 1));
+};
 // The continuity watchdog (game/watch.js) writes down, in a test page, what Oscar would otherwise point out: camera jumps,
 // cuts in plain view, figures set down instead of walking, cards cutting into each other, someone in a solid, her hidden.
 // Its notes are taken before each page is left and at the end, and printed as CONTINUITY lines with a picture of the frame
@@ -83,7 +99,7 @@ globalThis.__printWatch = printWatch;   // (a run that gets stuck still says wha
 let fsMod; const require_fs = () => fsMod;
 fsMod = await import('node:fs');
 const api = {
-  sleep, logs, send,
+  sleep: pause, logs, send,
   // nothing is cached, so wait for the world itself; the little python server sometimes resets a connection on a first load, so try again if it never comes
   async go(url) {
     await takeWatch(); watchPage = url;
