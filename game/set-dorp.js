@@ -102,7 +102,7 @@ export default {
     ];
 
     /* ---------------- the land: a beach, the green, and a terrace in the north where her house stands ---------------- */
-    const { SAND: SAND0, GRASS: GRASS0, HIGH, KNOLL, POND, ISLE } = dorpLand();
+    const { SAND: SAND0, GRASS: GRASS0, HIGH, POND, ISLE } = dorpLand();
     // her house on its shelf (docs/islands/dorp-v3-plan.md: the door near (-10, -13), nothing built on the strip south of
     // it), and where the one lane goes down off the shelf, at the bend
     const HX = -10,
@@ -306,7 +306,6 @@ export default {
     const H_G = 0.3,
       RISES = [
         { pts: oblong(13.5, -1.3, 3.6, 3.0), h: 0.25 }, // the east knoll, wild flowers on it and no trees (from the zipline's mat they stood in front of her)
-        { pts: KNOLL, h: H_G }, // the purple hut's shelf on the pond's far bank
         ...WOODS.map(pts => ({ pts, h: WOOD_H }))
       ];
     shore(S, [
@@ -314,7 +313,6 @@ export default {
       [GRASS, H_GRASS, 0.32, grassP],
       [ISLE.SAND, H_SAND, 0.55, sandP],
       [ISLE.GRASS, H_GRASS, 0.32, grassP],
-      [KNOLL, H_G, H_G, grassP],
       [RISES[0].pts, RISES[0].h, RISES[0].h, grassP],
       ...WOODS.map(pts => [pts, WOOD_H, WOOD_H, grassP]),
       [HIGH, H_HIGH, H_HIGH, highP]
@@ -698,12 +696,14 @@ export default {
     ); // down to the left: along the pond's north and west bank, round the pine spur, to the purple hut's shelf
     stones(
       [
-        [-35.8, 4.8],
-        [-36.4, 5.2],
-        [-37.0, 5.6]
+        [-35.8, 4.75],
+        [-36.5, 5.15],
+        [-37.3, 5.45],
+        [-38.0, 5.4],
+        [-38.5, 5.05]
       ],
       166
-    ); // up onto the shelf, to the hut's door
+    ); // off the bridge in one bow over the islet's lawn, to the hut's door
     W(
       'north',
       [fromNorth.end, fromNorth.into, fromNorth.on, [10.3, -6.6], [10.6, -4.4], [10.5, -1.8], [10.6, 0.6], [10.9, 3.0]],
@@ -1173,7 +1173,8 @@ export default {
     // the fortune-teller cat's hut: go in for a hint (fortune.js, set-kat.js). Tucked away past the duck pond in a ring of pines
     // on a grove of its own (Oscar: on the lawn it stood too much in the open, "it should be a bit more ... hidden"); from the
     // village only its star shows over the trees. Stepping stones lead there from the pond
-    const theHut = hut(S, HUT[0], H_G, HUT[1]);
+    // (on the islet's lawn itself: its raised shelf went, Oscar, 2026-12-21: "only need one green layer")
+    const theHut = hut(S, HUT[0], H_GRASS, HUT[1]);
     // pines behind it and at its sides; its south side stays clear, so the purple roof, the little door and she share the picture
     for (const [x, z, h] of [
       [HUT[0] - 2.0, HUT[1] - 1.5, 1.9],
