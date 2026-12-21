@@ -837,6 +837,8 @@ export default {
     // the playground's sand, on the park's grown west shoulder: about 14 by 8 steps of it
     const PLAY = [-25.6, -8.6];
     lay(blob(PLAY[0], PLAY[1], 6.7, 3.8, 68, 48, 0.05), sandP);
+    // (and a lobe of it out to the west, under the whole seesaw: Oscar, 2026-12-21, "seesaw not fully in the sand")
+    lay(blob(PLAY[0] - 5.4, PLAY[1] + 0.5, 2.9, 2.3, 69, 36, 0.05), sandP);
 
     /* ---------------- her house, on the terrace ---------------- */
     const HOUSE = cottage(S, HX, H_HIGH, HZ, 'voordeur', { onTap: () => (post && post.tapHouse('home')) || HOUSE.toggle() }); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
