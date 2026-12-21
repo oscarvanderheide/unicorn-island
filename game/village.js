@@ -348,6 +348,54 @@ export function hedge(S, line, y, gaps = [], seed = 1, high = 0.95) {
   }
 }
 
+/** a low picket fence along a line of points [[x, z], ...] on ground y: cream pickets cut from card, each with a round
+ *  top and its own small lean, two rails behind them and a stouter post every so often. Solid. (Oscar, 2026-12-21, of the
+ *  hedge along her shelf: "i also really dont like the design of the sort of bushes, or the plant thingy that serves as a
+ *  sort of fence") */
+export function picket(S, line, y, high = 0.42, seed = 1) {
+  const R = rng(seed),
+    WOOD = [paper('#f6efe2'), paper('#efe6d4')],
+    RAIL = paper('#d9ccb2'),
+    w = 0.085,
+    pale = (h, wd) => {
+      const pts = [
+        [-wd / 2, 0],
+        [wd / 2, 0]
+      ];
+      for (let i = 0; i <= 8; i++) {
+        const a = (i / 8) * Math.PI;
+        pts.push([(Math.cos(a) * wd) / 2, h - wd / 2 + (Math.sin(a) * wd) / 2]);
+      }
+      return pts;
+    };
+  for (let i = 0; i < line.length - 1; i++) {
+    const [ax, az] = line[i],
+      [bx, bz] = line[i + 1],
+      L = Math.hypot(bx - ax, bz - az),
+      yaw = -Math.atan2(bz - az, bx - ax),
+      n = Math.max(1, Math.round(L / 0.17));
+    for (const h of [0.3, 0.7]) {
+      const r = box(L + 0.04, 0.035, 0.025, RAIL);
+      r.position.set((ax + bx) / 2, y + high * h, (az + bz) / 2 - 0.03);
+      r.rotation.y = yaw;
+      S.root.add(r);
+    }
+    for (let k = i ? 1 : 0; k <= n; k++) {
+      const t = k / n,
+        post = k === n || (!i && !k),
+        p = card(pale(high * (post ? 1.2 : 0.94 + R() * 0.1), post ? w * 1.4 : w), post ? 0.07 : 0.025, WOOD[k % 2], whiteEdge);
+      p.position.set(ax + (bx - ax) * t, y, az + (bz - az) * t);
+      p.rotation.y = yaw;
+      p.rotation.z = post ? 0 : (R() - 0.5) * 0.08;
+      S.root.add(p);
+    }
+    for (let k = 0; k < Math.ceil(L / 0.3); k++) {
+      const t = (k + 0.5) / Math.ceil(L / 0.3);
+      S.wall(ax + (bx - ax) * t, az + (bz - az) * t, 0.18, 0.18);
+    }
+  }
+}
+
 /** a white wooden arch over a way, its posts at a and b ([x, z]), on ground y, roses climbing it */
 export function arch(S, a, b, y) {
   const g = new THREE.Group(),

@@ -30,11 +30,12 @@ const COVER = {
   // the village: three things of its own, one per spot (Oscar, 2026-12-04: "only one [washing line] near starting house
   // is fine, use other things to hide behind"; the kennel and the crates are Claude's)
   dorp: [
-    // by the lane to the farm: a dog's kennel, red roof, a bone on its plate and a bowl beside it
+    // east of grandma's house, past the forest's way: a dog's kennel, red roof, a bone on its plate and a bowl beside it
+    // (large: the dog inside is drawn as big as the dog outside; at 0.92 high it shrank going in, Oscar, 2026-12-21)
     {
       w: 220,
       h: 200,
-      size: 0.92,
+      size: 1.46,
       top: 0.55,
       // (1: the village dog lies inside, her head and front paws out of the door: dog.js, Oscar 2026-12-21)
       frames: 2,
@@ -71,7 +72,7 @@ const COVER = {
         if (fr === 1) {
           g.save();
           g.translate(108, 162);
-          g.scale(0.62, 0.62);
+          g.scale(0.72, 0.72);
           dogHead(g, 0, 0, 0, true, false);
           g.restore();
           piece(g, DOG.c, U(E(97, 188, 10, 5.5), E(121, 188, 10, 5.5)));

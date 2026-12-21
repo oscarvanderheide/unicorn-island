@@ -138,6 +138,16 @@ export function dorpLand() {
     76,
     0.03
   );
+  // (level across the head of the stair: the slanting front edge covered the top tread, all but a small triangle of it)
+  {
+    const near = ([x, z]) => x > -4.85 && x < -3.35 && z > -9,
+      i = HIGH.findIndex(near),
+      run = HIGH.filter(near);
+    if (i >= 0) {
+      const z = Math.max(...run.map(p => p[1]));
+      HIGH.splice(i, run.length, [-3.3, z], [-4.9, z]);
+    }
+  }
   // the fortune teller's islet, off the west shore past the pond, a bridge's length of water between (Oscar, 2026-12-21:
   // "wouldnt be a bad idea maybe to have it really be a separate tiny island with a slightly longer bridge to get
   // there"); and the low rise on it that the purple hut stands on

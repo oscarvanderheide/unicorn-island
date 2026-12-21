@@ -41,7 +41,7 @@ import { inOval } from './flora.js';
 import { STORY } from './story.js';
 import { hut } from './fortune.js';
 import { cardField } from './cardfield.js';
-import { townhouse, hedge, arch, footbridge, archbridge, shed } from './village.js';
+import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, windowLady, sillCat, postman } from './villagers.js';
 import { paperBoat, waterWheel, reeds, rushes, nest } from './brook.js';
 import { PEOPLE3 } from './people3.js';
@@ -1075,7 +1075,7 @@ export default {
     const lamps = [
       [-6.3, 0.9], // the square's west rim, by the shop's front
       [6.75, -2.2], // and between the post office and grandma's
-      [-2.9, 5.2], // by the lane south, towards the brook
+      [-0.7, 5.6], // by the lane south, towards the brook, across it from the fruit stall (it stood inside the stall)
       [11.5, -3.6], // by the lane from the forest's bridge
       [-11.9, 0.9], // beside the rose arch
       [11.9, 2.6], // by the lane to the meadow's bridge
@@ -1374,9 +1374,9 @@ export default {
       24
     );
     arch(S, [-13.28, -0.1], [-12.72, -1.5], H_GRASS);
-    // the low lip along the front of her shelf, west of the stair: it keeps the square out of her garden's picture and
-    // stays under it itself; east of the stair, on the outside of the bend, a taller leafy bank
-    hedge(
+    // a picket fence along the front of her shelf, low west of the stair so it stays under her garden's picture, a little
+    // taller east of it on the outside of the bend (it was a hedge: Oscar, 2026-12-21)
+    picket(
       S,
       [
         [-17.3, -7.0],
@@ -1387,11 +1387,10 @@ export default {
         [-5.55, -7.3]
       ],
       H_HIGH,
-      [],
-      25,
-      0.2
+      0.3,
+      25
     );
-    hedge(
+    picket(
       S,
       [
         [-3.2, -8.0],
@@ -1399,9 +1398,8 @@ export default {
         [-0.6, -9.75]
       ],
       H_HIGH,
-      [],
-      26,
-      0.9
+      0.46,
+      26
     );
     // (the hedge between the playground's sand and the pond went too: the park's ridge, with its pines, is there)
     // (the kitchen gardens' hedge went on 2026-12-21: the brook's wooded bank stands between them and the square now)
@@ -1665,6 +1663,8 @@ export default {
         // middle of the lawn; the two patches on the brook's far bank and the raised knoll on the waterfront went too:
         // Oscar, 2026-12-21, "i dont like randomly placed stuff just to fill up the space")
         [-12.75, 3.0, 0.35, 1.45, 'tulip', ['#f2c65c', '#e98f8f']],
+        // (and its pair north of the arch: Oscar, 2026-12-21, "flowers on one side of it but not on the other")
+        [-11.45, -3.7, 0.35, 1.3, 'tulip', ['#f2c65c', '#e98f8f']],
         // grandma's flowers, a small round bed against the gable of her house that faces the water, clear of the
         // forest's way just past it (further out it lay on the stones: Oscar, 2026-12-21, "partly on the path")
         [...HOUSES.oma.loc(HOUSES.oma.w / 2 + 0.35, 0.2), 0.3, 0.38, 'daisy', ['#f2c65c', '#f2efe6'], true]

@@ -38,7 +38,7 @@ export const weatherAuto = on => (auto = on);
 
 /**
  * W: { scene, girl(), camera, set() the set she stands on, eve() the evening's target (0 or 1), busy() a film or the
- *      air, raining() 0..1, start() rain on, stop(bow) rain off (with a rainbow), tapTarget(obj, fn), sfx, heightAt }
+ *      air, raining() 0..1, flies() her unicorn has its wings, start() rain on, stop(bow) rain off (with a rainbow), tapTarget(obj, fn), sfx, heightAt }
  */
 export function weather(W) {
   let here = null,
@@ -88,7 +88,9 @@ export function weather(W) {
   /** she came onto island `s` (by day or not): throw the dice for this visit */
   function arrive(s) {
     waitRain = waitCloud = -1;
-    if (!auto || !out(s)) return;
+    // (none until her unicorn flies: Oscar, 2026-12-21, rain on her first step out of the house was not nice; with flying
+    // the world opens for exploring and finding secrets, and rain belongs to that)
+    if (!auto || !out(s) || !W.flies()) return;
     const wet = lastWet;
     lastWet = false;
     if (showerT > 0) return;

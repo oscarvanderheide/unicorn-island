@@ -747,7 +747,8 @@ export default {
       );
     };
 
-    S.floor(0, rect(-W / 2 + 0.05, -D / 2 + 0.1, W / 2 - 0.05, D / 2 - 0.02));
+    // (her card is about 0.7 wide: a margin of half that, or she walked into the side walls)
+    S.floor(0, rect(-W / 2 + 0.38, -D / 2 + 0.1, W / 2 - 0.38, D / 2 - 0.02));
     S.door('voordeur', [-W / 2, D / 2 - 0.3, W / 2, D / 2 + 0.1], [0, D / 2 - 0.95], [0, 1]); // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it)
 
     /* ---------------- a bed is a toy: she hops on and lies down under her blanket; any push or a touch and she is up again ---------------- */

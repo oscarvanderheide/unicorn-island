@@ -1254,7 +1254,7 @@ export function stall(S, x, z, y) {
     () => (held ? 'appel' : null)
   );
   const take = () => {
-    if (S.playing() || held) {
+    if (S.playing() || held || S.munching()) {
       basket.hopV = 1.4;
       return;
     }
@@ -1264,7 +1264,10 @@ export function stall(S, x, z, y) {
       () => {
         if (held) return;
         girl.view = 'back';
-        S.hands.take(me, down);
+        S.hands.take(me, down, () => {
+          held = false;
+          S.munch(apple);
+        });
         held = true;
         taken++;
         basket.hopV = 1.6;

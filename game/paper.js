@@ -849,12 +849,12 @@ const WATCH = {
  *  spots each, the world's measure, picked from the island's map */
 const HIDES = {
   dorp: [
-    // (the kennel just off the lane to the gardens before the brook, the apple crates east of the fruit stall by the knoll,
-    // the washing line behind her house on the hill: 2026-12-20, the village redone)
-    [0.5, 6.2],
+    // (the kennel on the grass east of grandma's house, past the forest's way; the apple crates further up that way; the
+    // washing line on the open lawn in front of her house, where no flowers stand behind it: Oscar, 2026-12-21)
+    [12.9, 0.4],
     [11.9, -3.3],
     // (2026-12-21: south onto the open lawn and half again as wide; behind the flowers it was "sort of hidden")
-    [-13.1, -9.9]
+    [-8.3, -9.5]
   ],
   wei: [
     // (the sheep pen, the hay beside it, the giant's lawn: 2026-12-20)
@@ -1202,6 +1202,8 @@ function buildSet(def) {
       s.offers.push(fn);
     }, // something she holds that whoever she taps next may be given
     hand: (f = girl) => holdPoint(f), // where her two hands are, in the world: for what she carries (or her sister's: S.hand(S.zus()))
+    munch: (f, done) => munch(f, done), // she eats the card `f` from her hands
+    munching: () => !!meal,
     head: (f = girl) => {
       f.g.updateMatrixWorld(true);
       return f.point(kidPoints(f.kid, f.view, f.poseOf(f.frame), f.frame).top);
@@ -3109,13 +3111,14 @@ const LIFELESS = new Set([
    thing puts the first one down. A flower is the gentle one: with her hands full it goes straight into her hair. */
 let inHand = null;
 const hands = {
-  take(who, drop) {
+  // (`eat`: what she holds is food, and a tap on her is a bite of it instead of putting it down)
+  take(who, drop, eat) {
     if (inHand && inHand.who !== who) {
       const d = inHand.drop;
       inHand = null;
       d();
     }
-    inHand = { who, drop };
+    inHand = { who, drop, eat };
   },
   free(who) {
     if (inHand && inHand.who === who) inHand = null;
@@ -3124,6 +3127,55 @@ const hands = {
     return !!inHand && inHand.who !== who;
   }
 };
+// eating what she holds (Oscar, 2026-12-21: a tap on her with an apple in her hands "just disappears. She doesn't eat it"):
+// the food goes up to her mouth and gets smaller in three bites, crumbs at each, and she gives a little hop at the end
+const BITE = 0.55;
+let meal = null; // { f: the food's card, t, bites, done }
+function munch(f, done) {
+  if (meal) meal.end();
+  // (she turns to us: from behind her back hid the bite, as at the fruit stall where she stands facing it)
+  if (girl.views.front) girl.view = 'front';
+  meal = {
+    f,
+    t: 0,
+    bites: 0,
+    end() {
+      f.g.visible = false;
+      f.g.scale.setScalar(1);
+      girl.poseName = null;
+      meal = null;
+      done && done();
+    }
+  };
+}
+function stepMeal(dt) {
+  if (!meal) return;
+  const m = meal,
+    f = m.f;
+  // (walking off takes it along; a film or a toy ends the meal at once)
+  if (playing) return m.end();
+  m.t += dt;
+  const h = handPoint(),
+    top = girl.H || 1,
+    n = Math.floor(m.t / BITE),
+    u = (m.t % BITE) / BITE,
+    up = Math.sin(Math.min(1, u * 1.6) * Math.PI) ** 0.5 || 0; // (up to her mouth, a moment there, down again)
+  girl.poseName = 'hold';
+  f.g.visible = true;
+  f.x = h.x + girl.face * 0.05 * (1 - up);
+  f.z = h.z + 0.07;
+  f.floatY = f.y = h.y - 0.07 + up * top * 0.2;
+  if (u > 0.3 && m.bites === n) {
+    m.bites++;
+    sfx.munch();
+    confetti(f.x, f.y + 0.08, f.z, ['#f6efe2', '#f2d6a0', '#e98f8f'], 4, undefined, 0.8);
+  }
+  f.g.scale.setScalar(Math.max(0.15, 1 - m.bites * 0.27));
+  if (n >= 3) {
+    girl.hopV = 2.4;
+    m.end();
+  }
+}
 // rain, puddles and splashes (rain.js)
 const rains = rainWorld({
   scene,
@@ -3154,6 +3206,7 @@ const skies = weather({
   eve: () => eveTarget,
   busy: () => !!(playing && playing.cinema) || flight.on,
   raining: () => rains.rain,
+  flies: () => gear.wings,
   start: () => (rainTarget = 1),
   stop: bow => {
     rainTarget = 0;
@@ -3238,7 +3291,7 @@ function tapFigure(f) {
   } // (no hint any more: the cat in the village has those, set-kat.js)
   else if (f === girl) {
     if (inHand && !playing) {
-      const d = inHand.drop;
+      const d = inHand.eat || inHand.drop;
       inHand = null;
       d();
       return;
@@ -3401,7 +3454,7 @@ function tapFallen(o) {
     o.z + 0.1,
     () => {
       if (o.gone || o.lifted || o.mode !== 'lie') return;
-      hands.take(o, () => {
+      const putDown = () => {
         if (heldFall === o) {
           heldFall = null;
           o.mode = 'lie';
@@ -3411,7 +3464,14 @@ function tapFallen(o) {
           o.age = 0;
           girl.poseName = null;
         }
-      });
+      };
+      // (an apple or a rainbow sweet she eats herself at a tap on her; a pinecone she only puts down)
+      const eatIt = () => {
+        heldFall = null;
+        o.lifted = true;
+        munch(o.f, () => removeFallen(o));
+      };
+      hands.take(o, putDown, EATS.has(o.kind) && o.kind !== 'denappel' ? eatIt : null);
       heldFall = o;
       o.mode = 'held';
       sfx.hop();
@@ -7548,6 +7608,7 @@ function frame(now) {
   stepSister(dt);
   stepEgg(dt);
   stepFallen(dt, tick);
+  stepMeal(dt);
   taste.step(dt);
   wear.step();
   stepSeaLife(dt);
