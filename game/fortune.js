@@ -227,6 +227,18 @@ export function hut(S, x, y, z) {
       g.add(glow);
     }
   }
+  // inside, seen through the open door: the room's floor and its far walls (without them the island's grass showed)
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(R - 0.02, 6), paper('#6a5a8c'));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = 0.018;
+  g.add(floor);
+  for (const i of [2, 3, 4]) {
+    const th = (i * Math.PI) / 3,
+      inner = new THREE.Mesh(new THREE.PlaneGeometry(R - 0.05, HW), paper('#4d3f78'));
+    inner.position.set(Math.sin(th) * (A - 0.04), HW / 2, Math.cos(th) * (A - 0.04));
+    inner.rotation.y = th + Math.PI;
+    g.add(inner);
+  }
   // the roof: a six-sided point, a golden star at its tip
   const roof = new THREE.Mesh(new THREE.ConeGeometry(R + 0.22, 1.15, 6), paper('#A893D4'));
   roof.rotation.y = Math.PI / 6 + Math.PI / 6;

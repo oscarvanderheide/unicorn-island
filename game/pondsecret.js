@@ -1,8 +1,8 @@
 // The duck pond's secret (Oscar, 2026-11-30: "i think we should be able to dive in the pond with the ducks in the starting
-// island for some funny secret"). In the middle of the village's pond little paper bubbles rise out of a ring of foam. With
-// or without the snorkel (anybody may swim in the pond now, Oscar 2026-12-04) a tap on the ring: she swims onto it and dives, in a little
-// film. Splash, she is gone, bubbles come up, the ducks paddle over and peer down... and up she pops with what she found,
-// held high, a different thing each time:
+// island for some funny secret"). In the middle of the village's pond little paper bubbles rise out of a ring of foam. The
+// pond is not for swimming in (Oscar, 2026-12-22): a tap on the ring without the snorkel and she thinks of one; with it
+// she walks to the bank, leaps in, and dives, in a little film. Splash, she is gone, bubbles come up, the ducks paddle
+// over and peer down... and up she pops with what she found, held high, a different thing each time:
 //   1  an old boot. Water pours out of it, and a little fish jumps out of it back into the pond
 //   2  a frog, sitting on her head. It croaks, looks round, and hops off back into the water
 //   3  a rubber duckling. She sets it on the water and it stays: it bobs about after the real ducks, and squeaks to a tap
@@ -10,6 +10,8 @@
 import { piece, ink, line, eye, E, S as Sh, C, U } from './cut.js';
 import { THREE, slab, card, circlePts, paper, whiteEdge } from './kit.js';
 import { PROPS } from './people.js';
+import { SNORKEL } from './gear.js';
+import { bubbleOver } from './bubble.js';
 
 /** a little frog, sitting, facing right: round and green, two dot eyes on top, a wide smile */
 function drawKikker(g) {
@@ -77,10 +79,16 @@ const KIKKER = { w: 112, h: 84, draw: drawKikker, frames: 1, size: 0.32, thing: 
 const BADEENDJE = { w: 104, h: 78, draw: drawBadeendje, frames: 1, size: 0.3, thing: true };
 const FINDS = ['laars', 'kikker', 'badeendje'];
 
-/** the pond's secret: `at` the ring's spot (the set's measure), `y` the water, `ducks` the pond's two duck figures */
-export function pondSecret(S, at, y, ducks = []) {
+/** the pond's secret: `at` the ring's spot (the set's measure), `ground` the grass, `shore` the spot on the bank she jumps
+ *  from, `ducks` the pond's two duck figures */
+export function pondSecret(S, at, ground, shore, ducks = []) {
   const { girl, sfx } = S,
     [wx, wz] = S.at(at),
+    [bx, bz] = S.at(shore),
+    y = ground + 0.02,
+    think = bubbleOver(S, 'gedachte-vijver', SNORKEL, 0, 1.0),
+    LEAP = 0.7,
+    DEEP = -0.45,
     SPLASH = ['#8fc3cc', '#f6efe2', '#bfe6e2'];
   /* the ring: a few dots of white foam going round, and paper bubbles rising out of the middle */
   const g = new THREE.Group();
@@ -134,27 +142,50 @@ export function pondSecret(S, at, y, ducks = []) {
     shot: { span: 6.2, tall: 4.4, rise: 0.2, riseTall: 0.3, ly: 0.2, fx: 1, fz: 1, lag: 1, dof: 0.9, range: 2.2 },
     step() {}
   };
+  // a leap from the bank into the water or back: k 0 to 1, from one spot and depth to another
+  const leap = (k, x0, z0, h0, x1, z1, h1) => {
+    girl.x = x0 + (x1 - x0) * k;
+    girl.z = z0 + (z1 - z0) * k;
+    girl.lift = h0 + (h1 - h0) * k + Math.sin(k * Math.PI) * 1.1;
+    girl.floatY = girl.y = ground;
+    girl.view = 'front';
+    girl.poseName = 'up';
+    film.mask = true;
+  };
   let t = -1,
+    back = false,
     n = 0,
     kind = null;
   const finds = { laars: 0, kikker: 0, badeendje: 0 };
   const splash = (x, z, k = 12, v = 2.4) => S.confetti(x, y + 0.2, z + 0.05, SPLASH, k, undefined, v);
   const dive = () => {
-    if (S.playing() || t >= 0) return;
+    if (S.playing() || t >= -LEAP) return;
+    if (!S.gear.snorkel) {
+      S.walkThen(
+        bx,
+        bz,
+        () => {
+          girl.face = 1;
+          think.show(3, girl);
+          sfx.rustle();
+        },
+        0.5
+      );
+      return;
+    }
     S.walkThen(
-      wx,
-      wz,
+      bx,
+      bz,
       () => {
-        if (t >= 0 || !girl.swimming) return;
+        if (S.playing() || t >= -LEAP) return;
         kind = FINDS[n % FINDS.length];
         n++;
-        t = 0;
+        t = -LEAP;
+        back = false;
         S.play(film);
-        sfx.splash();
-        splash(wx, wz, 16, 2.8);
-        girl.g.visible = false;
+        sfx.boing();
       },
-      0.35
+      0.3
     );
   };
   S.tap(g, dive, 'vijverduik');
@@ -166,7 +197,7 @@ export function pondSecret(S, at, y, ducks = []) {
     f.face = 1;
   }; // (on top of her head: in the water her arms are under it)
   return {
-    state: () => ({ dives: n, diving: t >= 0, kind: t >= 0 ? kind : null, finds: { ...finds }, floating }),
+    state: () => ({ dives: n, diving: t > -1, wishing: think.on(), kind: t > -1 ? kind : null, finds: { ...finds }, floating }),
     step({ dt, time }) {
       for (const f of foam) {
         const a = f.a + time * 0.3;
@@ -178,7 +209,7 @@ export function pondSecret(S, at, y, ducks = []) {
         b.m.scale.setScalar(k < 0.85 ? 0.5 + k * 0.7 : 0);
       }
       // the rubber duckling bobs about behind the ducks, round the pond
-      if (floating && t < 0) {
+      if (floating && t <= -1) {
         fu += dt * 0.35;
         const lead = ducks[0];
         const [tx, tz] = lead
@@ -190,10 +221,34 @@ export function pondSecret(S, at, y, ducks = []) {
         rubber.tilt = Math.sin(time * 1.7) * 0.08;
         rubber.face = lead ? lead.face : 1;
       }
-      if (t < 0) return;
+      think.step(dt);
+      if (t <= -1) return;
       const was = t;
       t += dt;
       film.look = [wx, wz];
+      // the leap in
+      if (t < 0) {
+        leap(1 + t / LEAP, bx, bz, 0, wx, wz, DEEP);
+        return;
+      }
+      if (was < 0) {
+        sfx.splash();
+        splash(wx, wz, 16, 2.8);
+        girl.g.visible = false;
+      }
+      // the leap back out, at the end
+      if (back) {
+        const k = Math.min(1, (t - 5.6) / LEAP);
+        leap(k, wx, wz, DEEP, bx, bz, 0);
+        if (k >= 1) {
+          t = -1;
+          girl.lift = 0;
+          girl.floatY = undefined;
+          girl.poseName = null;
+          if (S.playing() === film) S.stopPlay();
+        }
+        return;
+      }
       // under: bubbles come up where she went down, and the ducks paddle over to peer
       if (t < 2.4) {
         if (Math.floor(t * 5) !== Math.floor(was * 5))
@@ -235,6 +290,8 @@ export function pondSecret(S, at, y, ducks = []) {
       }
       girl.poseName = 'up';
       girl.view = 'front';
+      girl.lift = DEEP;
+      girl.floatY = girl.y = ground;
       if (kind === 'laars') {
         if (t < 4.6) {
           held(boot);
@@ -303,18 +360,18 @@ export function pondSecret(S, at, y, ducks = []) {
         } // the ducks: a new little one?
         else if (!floating) {
           floating = true;
-          rubber.x = girl.x + 0.45;
-          rubber.z = girl.z + 0.1;
+          rubber.x = wx + 0.45;
+          rubber.z = wz + 0.1;
           rubber.floatY = rubber.y = y + 0.01;
           sfx.splash();
           splash(rubber.x, rubber.z, 6, 1.4);
         }
       }
       if (t > 5.6) {
-        t = -1;
-        girl.poseName = null;
+        back = true;
         for (const q of [boot, fish, frog]) q.g.visible = false;
-        if (S.playing() === film) S.stopPlay();
+        sfx.boing();
+        splash(wx, wz, 10, 1.6);
       }
     }
   };

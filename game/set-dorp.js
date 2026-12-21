@@ -602,7 +602,8 @@ export default {
 
     // where she can stand: the first floor that holds the spot counts
     for (const s of stairs) S.floorBox(s.h, ...s.b);
-    S.water(H_GRASS, POND); // light water: she swims among the ducks, snorkel or not
+    // the pond is not for swimming in (Oscar, 2026-12-22): only the dive from the bank, with the snorkel (pondsecret.js)
+    S.floor(null, POND);
     S.floor(H_HIGH, HIGH);
     // (a wooded bank is no ground at all: nobody stands on it, and an old save from where one stands now finds the
     // nearest grass instead, paper.js)
@@ -1223,7 +1224,15 @@ export default {
       eend1: duck(S, ...pondSpots[0], 'eend1', pondSpots),
       eend2: duck(S, ...pondSpots[1], 'eend2', [pondSpots[1], pondSpots[2], pondSpots[3], pondSpots[0]])
     };
-    const secret = pondSecret(S, [pcx + 0.1, pcz + 0.05], H_GRASS + 0.02, [live.eend1.f, live.eend2.f]); // the pond's secret: with the snorkel, a dive in the middle, and up she comes with something funny (pondsecret.js)
+    // the pond's secret: with the snorkel, a jump from the south bank into the ring, and up she comes with something
+    // funny (pondsecret.js)
+    const ringX = pcx + 0.1;
+    let bankZ = pcz;
+    POND.forEach(([x, z], i) => {
+      const [u, v] = POND[(i + 1) % POND.length];
+      if (x > ringX !== u > ringX) bankZ = Math.max(bankZ, z + ((v - z) * (ringX - x)) / (u - x));
+    });
+    const secret = pondSecret(S, [ringX, pcz + 0.05], H_GRASS, [ringX, bankZ + 0.4], [live.eend1.f, live.eend2.f]);
 
     const flies = {
       vlinder1: butterfly(S, HX - 3.5, HZ + 0.3, 'v1'),
@@ -2023,12 +2032,15 @@ export default {
           rise: 0.37,
           yaw: 0.12
         }, // the playground, from its entrance at a child's height
+        // the long bridge to the islet: the camera stays with her the whole way over; the hut's own view begins at the
+        // landing (it began halfway over, and swung ahead of her: Oscar, 2026-12-22)
+        { name: 'brug-eiland', zone: [-35.4, 3.4, -28.0, 5.8], span: 11.5, rise: 0.27 },
         {
           name: 'hut',
           zone: [-43.8, 0.4, -32.4, 8.8],
           ax: HUT[0] + 0.6,
           az: HUT[1] + 1.4,
-          fx: 0.4,
+          fx: 0.65,
           fz: 0.4,
           span: 9.5,
           rise: 0.3
