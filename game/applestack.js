@@ -1,14 +1,14 @@
 // The village's loose fruit: the fruit stall's pyramid of apples, and what falls from the orchard's trees (Oscar,
 // 2026-12-21: the stall "doesnt really serve a purpose ... some sort of fun interaction", and the orchard "needs some sort
 // of open ended thing"; he picked the tumbling pyramid and shaking the fruit trees from Claude's ideas).
-//   the pyramid  six paper apples on the counter, three, two and one
+//   the pyramid  five paper apples on the counter, three and two (with a third row it looked unnatural: Oscar, 2026-12-21)
 //   a tap on it  she walks up and pulls one from the bottom: the whole pyramid tips off the front of the counter and the
 //                apples really fall, bounce and roll over the lawn (each is a ball of dog.js), off walls and the brook's edge
 //   the orchard  a tap on one of its trees shakes down two or three of its own fruit, apples or pears, that bounce and roll
 //   the dog      when it is following her, it runs after rolling fruit and brings it to her feet, as with the ball
 //   loose fruit  walking into one nudges it along; a tap on one and she picks it up. Held, it can be given to whoever she
 //                taps next (a munch), or a tap on the stall puts it back on the counter in the next free place, bottom row
-//                first; with the pyramid whole it goes into the basket. All six back, the basket gives a little hop
+//                first; with the pyramid whole it goes into the basket. All five back, the basket gives a little hop
 // Nothing is kept between visits: a new page has the pyramid whole and the fruit on the trees. Fruit that ends where
 // nobody can stand goes quietly back onto the counter, or into the basket.
 import { ball } from './dog.js';
@@ -22,8 +22,7 @@ const SLOTS = [
   [-0.34, 0, 0.14],
   [-0.04, 0, 0.14],
   [-0.49, 0.19, 0.12],
-  [-0.19, 0.19, 0.12],
-  [-0.34, 0.37, 0.12]
+  [-0.19, 0.19, 0.12]
 ];
 /** at most this many pieces of fruit about at once: past it a shaken tree only rustles */
 const MOST = 16;
@@ -41,7 +40,10 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
   const make = kind => {
     n++;
     // (a little bigger than an apple in a hand: rolling in the grass, the paper size was a red dot)
-    const b = ball(S, x, y, z, null, (kind === 'peer' ? 'boompeer' : 'kraamappel') + n, { ...THINGS[kind], size: 0.36 });
+    const b = ball(S, x, y, z, null, (kind === 'peer' ? 'boompeer' : 'kraamappel') + n, {
+      ...THINGS[kind],
+      size: 0.36
+    });
     b.kind = kind;
     b.slot = -1;
     b.state = 'gone';
@@ -58,7 +60,8 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
     shaken = 0,
     eaten = 0,
     basketed = 0;
-  const free = () => SLOTS.findIndex((_, i) => !all.some(b => (b.state === 'stack' || b.state === 'place') && b.slot === i));
+  const free = () =>
+    SLOTS.findIndex((_, i) => !all.some(b => (b.state === 'stack' || b.state === 'place') && b.slot === i));
   const seat = b => {
     const s = SLOTS[b.slot];
     b.x = wx + s[0];
@@ -68,7 +71,7 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
     b.roll = 0;
     b.held = null;
     // (each card stands on the one below it, or beside its neighbour in the row: meant, not cutting into each other)
-    const below = [null, 0, 1, 0, 1, 3][b.slot],
+    const below = [null, 0, 1, 0, 1][b.slot],
       under = below === null ? null : all.find(q => q.state === 'stack' && q.slot === below);
     b.f.with = under ? under.f : null;
   };

@@ -419,6 +419,7 @@ export function gardener(S, x, z, can) {
       );
       return;
     }
+    if (can && can.holding()) return void can.thinkWell();
     wake(false);
   };
   f.act = tick =>
@@ -1182,7 +1183,19 @@ export function witch(S, x, z, house = null) {
     cinema: true,
     look: [0, 0],
     rate: 1.2,
-    shot: { yaw: 0.32, span: 5.2, tall: 4, rise: 0.2, riseTall: 0.3, ly: 0.75, fx: 1, fz: 1, lag: 1, dof: 0.7, range: 2.2 },
+    shot: {
+      yaw: 0.32,
+      span: 5.2,
+      tall: 4,
+      rise: 0.2,
+      riseTall: 0.3,
+      ly: 0.75,
+      fx: 1,
+      fz: 1,
+      lag: 1,
+      dof: 0.7,
+      range: 2.2
+    },
     step() {}
   };
   for (const q of [hatF, showBottle]) {
@@ -1429,7 +1442,19 @@ export function witch(S, x, z, house = null) {
     cinema: true,
     look: [0, 0],
     rate: 0.8,
-    shot: { yaw: 0.34, span: 5.8, tall: 4.4, rise: 0.2, riseTall: 0.3, ly: 0.95, fx: 1, fz: 1, lag: 1, dof: 0.7, range: 2.6 },
+    shot: {
+      yaw: 0.34,
+      span: 5.8,
+      tall: 4.4,
+      rise: 0.2,
+      riseTall: 0.3,
+      ly: 0.95,
+      fx: 1,
+      fz: 1,
+      lag: 1,
+      dof: 0.7,
+      range: 2.6
+    },
     step() {}
   };
   const flyers = Object.fromEntries(

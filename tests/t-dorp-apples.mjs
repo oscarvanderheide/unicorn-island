@@ -20,7 +20,7 @@ export default async function (t) {
     }
     return false;
   };
-  ok((await st()).stacked === 6, 'six apples on the counter');
+  ok((await st()).stacked === 5, 'five apples on the counter');
   // the dog as her friend first
   const d0 = await dog();
   await t.ev(`__p.placeAt(${d0.at[0] + 1.2}, ${d0.at[1] + 0.6})`);
@@ -35,7 +35,7 @@ export default async function (t) {
   ok(await until(async () => (await st()).tumbles === 1, 20), 'a tap on the pyramid: it tumbles');
   await t.sleep(600);
   await t.shot('tmp-shots/apples-1-falling.png');
-  ok(await until(async () => (await st()).loose >= 5, 10), 'the apples lie loose');
+  ok(await until(async () => (await st()).loose >= 4, 10), 'the apples lie loose');
   const fetched = await until(async () => ['fetch', 'bring'].includes((await dog()).mode), 10);
   ok(fetched, 'the dog runs after one');
   await t.sleep(2500);

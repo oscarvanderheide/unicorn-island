@@ -301,11 +301,89 @@ function drawBoot(g) {
       [170, y - 6]
     ]);
 }
+/** the gardens' well, as it stands there: two posts, the red roof, the bucket on its rope, the ring of pale stones with
+ *  the water in it. Drawn about the middle of its 200 by 200 */
+function drawPut(g) {
+  for (const x of [46, 144])
+    piece(
+      g,
+      '#9A6E47',
+      P([
+        [x, 60],
+        [x + 10, 60],
+        [x + 10, 140],
+        [x, 140]
+      ]),
+      0.4
+    );
+  piece(
+    g,
+    '#D9706C',
+    P([
+      [22, 72],
+      [100, 14],
+      [178, 72],
+      [166, 86],
+      [100, 36],
+      [34, 86]
+    ]),
+    0.8
+  );
+  line(g, '#EFE8DC', 3, [
+    [100, 36],
+    [100, 80]
+  ]);
+  piece(
+    g,
+    '#A07850',
+    P([
+      [86, 78],
+      [114, 78],
+      [110, 104],
+      [90, 104]
+    ]),
+    0.6
+  );
+  piece(
+    g,
+    '#CFC9DA',
+    P([
+      [34, 122],
+      [166, 122],
+      [158, 184],
+      [42, 184]
+    ]),
+    0.8
+  );
+  piece(g, '#DDD7E6', E(100, 122, 68, 18), 0.6);
+  piece(g, '#9FD3DC', E(100, 123, 52, 11), 0.3);
+  for (const [x, y] of [
+    [50, 144],
+    [94, 144],
+    [128, 144],
+    [66, 164],
+    [112, 164]
+  ])
+    piece(
+      g,
+      '#BDB6C9',
+      P([
+        [x, y],
+        [x + 30, y],
+        [x + 30, y + 13],
+        [x, y + 13]
+      ]),
+      0.3
+    );
+}
+
 /** "...": the first `n` of three round dots, cut from plum-grey paper (frame n) */
 function drawDots(g, n) {
   for (let i = 0; i < n; i++) piece(g, '#8D7F8C', E(36 + i * 64, 38, 20, 20), 0.5);
 }
 export const THOUGHTS = {
+  // the well in the gardens: what an empty watering can wants (farm.js)
+  put: { w: 200, h: 200, draw: drawPut },
   boot: { w: 200, h: 170, draw: drawBoot, frames: 1, size: 0.5 },
   maan: { w: 200, h: 180, draw: drawMaan, frames: 1, size: 0.5 },
   roeispanen: { w: 200, h: 170, draw: drawRoeispanen, frames: 1, size: 0.5 },

@@ -102,29 +102,34 @@ export function sprinkler(S, o) {
       S.hands.free(C);
       setDown();
     } else if (mode === 'down') S.walkThen(at[0] + ox - 0.4, at[1] + oz + 0.1, () => mode === 'down' && take(), 0.9);
+    else if (o.shed.isOpen()) fetch();
     else shedTap();
   };
-  /** a tap on the shed: out it comes, or back in it goes */
+  /** a tap on the shed: the door opens and she sees what is in there; with the sprinkler in her hands, back it goes.
+   *  It is not taken by this tap (Oscar, 2026-12-21: "dont pick up the sprinkler immediatly when clicking the door") */
   const shedTap = () => {
     if (S.playing()) return;
-    o.open(4);
-    if (mode === 'down') return;
+    const putting = mode === 'held';
+    o.shed.peek(putting ? 4 : 12);
     S.walkThen(
       o.door[0] + ox,
       o.door[1] + oz,
       () => {
-        o.open(2.2);
-        if (mode === 'shed') take();
-        else if (mode === 'held') {
-          S.hands.free(C);
-          girl.poseName = null;
-          mode = 'shed';
-          at = [o.inside[0], o.inside[2]];
-          sfx.thud();
-        }
+        if (!putting || mode !== 'held') return;
+        S.hands.free(C);
+        girl.poseName = null;
+        mode = 'shed';
+        at = [o.inside[0], o.inside[2]];
+        sfx.thud();
+        o.shed.peek(1.2);
       },
       0.9
     );
+  };
+  /** out of the open shed into her hands */
+  const fetch = () => {
+    o.shed.peek(3);
+    S.walkThen(o.door[0] + ox, o.door[1] + oz, () => mode === 'shed' && take(), 0.9);
   };
   S.tap(g, tapped);
   card.onTap = tapped;
@@ -163,7 +168,7 @@ export function sprinkler(S, o) {
       drops: drops.filter(d => d.on).length,
       flowers: flowers.length,
       grown,
-      hits,
+      hits
     }),
     step({ dt }) {
       tick += dt;

@@ -154,6 +154,18 @@ Built as the brief says, with these changes:
 - Playground: the girl builds her sand castle with a spade, cheers, pats it, jumps it flat; the two children no longer
   trade places. Jumping into the pond stays ("its kind of fun").
 
+- **The kitchen gardens** ("nice components but it feels like everything is randomly spread over the area. i'd like a
+  more careful design where things are placed in a way that makes it click like a designer put things there"). Claude's
+  layout: the lane is the spine. West of it what grows, one block (her seed bed, the neighbours' two beds as wide as it,
+  scarecrow and windmill on its outer edge). East of it what you work with (well, can, shed) and at the back the fruit
+  cart, moved from the square at his wish, across the lane from the orchard.
+- The hammock's trees are half as big again as the rest of the orchard (the trees were too tiny for it), and stand a step
+  south of its rows: further north they hid her on the brook's far bank.
+- The shed: a tap opens it (the door folds flat against the front, nothing to walk through), a second tap on the
+  sprinkler takes it.
+- An empty can and a seed or the gardener: a thought bubble with the well.
+- The cart's pyramid is five apples, three and two (three rows looked unnatural).
+
 ## From the plan
 
 Moved here from `docs/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.

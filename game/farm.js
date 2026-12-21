@@ -16,6 +16,7 @@ import { THREE, paper, slab, blob, facet, PAPER } from './kit.js';
 import { THINGS } from './things.js';
 import { VEG, KINDS, SPROUT } from './veg.js';
 import { cutout, piece, rng } from './cut.js';
+import { bubbleOver, THOUGHTS } from './bubble.js';
 
 const SOIL = '#9c7553',
   SOIL_EDGE = '#7a5639';
@@ -266,6 +267,13 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
   /* ---------------- the watering can: a paper card like everything she holds (things.js: empty, full, pouring) ---------------- */
   const can = S.figure('gieter', THINGS.gieter);
   const C = { at: S.at(canAt), held: false, full: 0, hop: 0 };
+  // an empty can and something to water: she thinks of the well (Oscar, 2026-12-21: the little blue that is missing from
+  // the can was hard to see)
+  const wellThought = bubbleOver(S, 'denkt-put', THOUGHTS.put, 0, 1.35);
+  const thinkWell = () => {
+    wellThought.show(2.8, girl);
+    sfx.peep();
+  };
   can.onTap = () => {
     if (S.playing()) return;
     const down = () => {
@@ -526,11 +534,12 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       return;
     }
     if (sp.stage !== 0) return;
-    if (!C.held || !C.full) {
+    if (C.held && !C.full) return void thinkWell(); // an empty can: the well
+    if (!C.held) {
       can.hopV = 2.6;
       sfx.peep();
       return;
-    } // no can, or an empty one: the can gives a hop (she needs the well)
+    } // no can: the can gives a hop
     S.walkBeside(
       sp.x,
       sp.z,
@@ -574,6 +583,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       () => {
         if (theWell.draw() && C.held)
           setTimeout(() => {
+            wellThought.hide();
             C.full = 3;
             sfx.chime();
           }, 600);
@@ -621,6 +631,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
     // for other things that want water (the fountain fills the can too; the brambles on the bridge are watered open)
     holding: () => C.held,
     full: () => C.full,
+    thinkWell,
     hint() {
       can.hopV = 2.6;
       sfx.peep();
@@ -640,6 +651,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
     },
     step({ dt, stepped }) {
       theWell.step(dt);
+      wellThought.step(dt);
       // the can: in her hands, or where she left it
       if (C.held && !S.playing()) {
         girl.poseName = 'hold';

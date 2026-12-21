@@ -106,7 +106,12 @@ export function townhouse(S, x, y, z, o = {}) {
     trimM = paper(o.trim || '#f6efe2'),
     doorM = paper(o.door || '#5f86b0');
   // each house's panes glow by themselves in the evening (one material per house, so each can be lit on its own later)
-  const pane = new THREE.MeshStandardMaterial({ color: '#3b3a45', emissive: '#ffbf6e', emissiveIntensity: 0, roughness: 0.6 });
+  const pane = new THREE.MeshStandardMaterial({
+    color: '#3b3a45',
+    emissive: '#ffbf6e',
+    emissiveIntensity: 0,
+    roughness: 0.6
+  });
   const front = frontOutline(w, h, kind);
   const top = Math.max(...front.map(p => p[1]));
   // where the door and the windows go: the door off the middle, a window beside it, and the floor above
@@ -127,7 +132,15 @@ export function townhouse(S, x, y, z, o = {}) {
   const face = new THREE.Group();
   face.position.z = d / 2;
   g.add(face);
-  face.add(card(front, T, wallM, edgeMat, holes.map(hl => hl.slice().reverse())));
+  face.add(
+    card(
+      front,
+      T,
+      wallM,
+      edgeMat,
+      holes.map(hl => hl.slice().reverse())
+    )
+  );
   for (const [cx, cy, ww, hh] of wins) {
     const f = card(rect(cx, cy, ww + 0.12, hh + 0.12), 0.02, trimM, trimM, [rect(cx, cy, ww, hh).reverse()]);
     f.position.z = T / 2 + 0.005;
@@ -240,7 +253,11 @@ export function townhouse(S, x, y, z, o = {}) {
     face,
     door,
     doorAt: [dx, dz],
-    chimney: [loc(chim.position.x, chim.position.z)[0], y + chim.position.y + 0.3, loc(chim.position.x, chim.position.z)[1]],
+    chimney: [
+      loc(chim.position.x, chim.position.z)[0],
+      y + chim.position.y + 0.3,
+      loc(chim.position.x, chim.position.z)[1]
+    ],
     yaw,
     loc,
     /** which way its front looks, on the map */
@@ -383,7 +400,12 @@ export function picket(S, line, y, high = 0.42, seed = 1) {
     for (let k = i ? 1 : 0; k <= n; k++) {
       const t = k / n,
         post = k === n || (!i && !k),
-        p = card(pale(high * (post ? 1.2 : 0.94 + R() * 0.1), post ? w * 1.4 : w), post ? 0.07 : 0.025, WOOD[k % 2], whiteEdge);
+        p = card(
+          pale(high * (post ? 1.2 : 0.94 + R() * 0.1), post ? w * 1.4 : w),
+          post ? 0.07 : 0.025,
+          WOOD[k % 2],
+          whiteEdge
+        );
       p.position.set(ax + (bx - ax) * t, y, az + (bz - az) * t);
       p.rotation.y = yaw;
       p.rotation.z = post ? 0 : (R() - 0.5) * 0.08;
@@ -674,6 +696,7 @@ export function shed(S, x, y, z, col = '#c8a070') {
   let open = 0,
     hold = 0;
   /** the door swings open for a moment */
+  g.isOpen = () => hold > 0;
   g.peek = (secs = 3.2) => {
     if (hold <= 0) S.sfx.creak ? S.sfx.creak() : S.sfx.click && S.sfx.click();
     hold = secs;
@@ -681,7 +704,8 @@ export function shed(S, x, y, z, col = '#c8a070') {
   g.step = dt => {
     hold = Math.max(0, hold - dt);
     open += ((hold > 0 ? 1 : 0) - open) * Math.min(1, dt * 5);
-    hinge.rotation.y = -open * 1.9;
+    // (right round, flat against the planks: half open it stuck out where she stands, and she walked through it)
+    hinge.rotation.y = -open * 3.05;
   };
   return g;
 }
