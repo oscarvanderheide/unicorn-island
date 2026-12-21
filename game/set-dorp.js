@@ -1572,7 +1572,9 @@ export default {
         [-10.7, -7.5, 0.8, 0.3, 'tulip', PINK],
         // and a few on the inside of the bend, by the stone cheek
         [-6.9, -8.0, 0.5, 0.3, 'daisy', ['#f2efe6', '#f4a6c4']],
-        [-21.9, 7.3, 1.1, 0.45, 'daisy', ['#f2efe6', '#f4a6c4']], // the pond's near bank
+        // (clear of the birdwatcher's bush, which stood in this bed: Oscar, 2026-12-21, "this bush is weirdly positioned in
+        // a flower bed")
+        [-19.2, 7.9, 1.1, 0.45, 'daisy', ['#f2efe6', '#f4a6c4']], // the pond's near bank
         [-8.4, 3.6, 1.5, 0.55, 'tulip', ['#f2c65c', '#e98f8f']], // the green between the square and the park's hedge
         [-8.2, 9.6, 1.3, 0.4, 'daisy', ['#f2c65c', '#f2efe6']], // wild flowers on the brook's far bank
         [13.5, -1.3, 1.2, 0.5, 'daisy', ['#f2c65c', '#f2efe6']] // on the east knoll's slope
