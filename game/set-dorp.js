@@ -317,8 +317,8 @@ export default {
     shore(S, [
       [SAND, H_SAND, 0.55, sandP],
       [GRASS, H_GRASS, 0.32, grassP],
-      [ISLE.SAND, H_SAND, 0.55, sandP],
-      [ISLE.GRASS, H_GRASS, 0.32, grassP],
+      // (the islet is green alone, its cut edge straight down into the sea: no sand rim. Oscar, 2026-12-21)
+      [ISLE.GRASS, H_GRASS, 0.95, grassP],
       [RISES[0].pts, RISES[0].h, RISES[0].h, grassP],
       ...WOODS.map((pts, i) => [pts, woodH(i), woodH(i), grassP]),
       [HIGH, H_HIGH, H_HIGH, highP]
@@ -496,7 +496,7 @@ export default {
     ];
 
     S.sea({
-      land: [SAND0, ISLE.SAND],
+      land: [SAND0, ISLE.GRASS],
       x0: -60,
       x1: 60,
       z0: -22,
@@ -520,7 +520,6 @@ export default {
     archbridge(S, ISLE_BRIDGE[0], ISLE_BRIDGE[1], H_GRASS, 1.3, 0.55);
     S.floor(H_GRASS, GRASS);
     S.floor(H_GRASS, ISLE.GRASS);
-    S.floor(H_SAND, ISLE.SAND, 0.22);
     S.floorBox(DECK, NORTH.x0, NORTH.z0, NORTH.x1, NORTH.z1);
     // A tap on the narrow planks carries on to the far landing. A new tap can redirect her.
     S.groundTap((x, z) => {
@@ -1017,8 +1016,8 @@ export default {
       [-11.9, 0.9], // beside the rose arch
       [11.9, 2.6], // by the lane to the meadow's bridge
       [3.5, 6.5], // on the brook's bank, between the two footbridges
-      // (on the lawn between the fork and the pond: at -19.3, 1.1 it stood in the pond's rim. Oscar, 2026-12-21)
-      [-17.5, 0.35] // where the park's two ways part, by the pond
+      // (on the lawn beside the lane, east of the fisherman: at -19.3, 1.1 it stood in the pond's rim, Oscar, 2026-12-21; and by the fork it took the taps of who walks to the pond)
+      [-15.3, -0.35] // where the park's two ways part, by the pond
     ].map(([x, z], n) => lantern(S, x, inPoly(HIGH, x, z) ? H_HIGH : H_GRASS, z, n));
 
     // pigeons on the square, pecking between the cobbles on its open south and east side (Oscar, 2026-12-19: "de duif op het
