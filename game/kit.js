@@ -28,7 +28,9 @@ export function lazyTex(make) {
     gone = true;
   });
   // (one thrown away is not drawn ahead; drawn when it is asked for all the same)
-  LATER.push(() => gone || cv || t.image);
+  const job = () => gone || cv || t.image;
+  job.made = () => gone || !!cv;
+  LATER.push(job);
   return t;
 }
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));

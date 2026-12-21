@@ -1721,6 +1721,8 @@ function sortAhead() {
   for (const from of [warm, LATER]) {
     if (!from.length) continue;
     for (const job of from) {
+      // (a walk's drawing just made puts its own picture on the list too: nothing left to do)
+      if (job.made?.()) continue;
       const h = homeOf(job);
       if (!pile.has(h)) pile.set(h, { walks: [], rest: [] });
       pile.get(h)[from === warm ? 'walks' : 'rest'].push(job);
@@ -1741,7 +1743,9 @@ function drawAhead(now) {
     for (const kind of kinds)
       for (const h of near ? [null, set] : pile.keys()) {
         const q = pile.get(h);
-        if (q && q[kind].length && (near || sets.includes(h))) return q[kind].shift();
+        if (!q || !(near || sets.includes(h))) continue;
+        while (q[kind].length && q[kind][0].made?.()) q[kind].shift();
+        if (q[kind].length) return q[kind].shift();
       }
     return null;
   };
