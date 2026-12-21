@@ -5,8 +5,8 @@
 // { step, state } for the set to step and the tests to ask.
 //   cobs      ripe cobs on stalks at the corn's edges: a tap and she picks one, and whoever she taps next gets it (the
 //             hens, the cow and her calf, the sheep and the rabbits love them: likes.js). On its stalk a cob grows again
-//   bottle    the calf's milk bottle hangs on the paddock's gate post: she takes it, taps the calf, and it drinks it empty,
-//             then gives a jump. A tap on her puts the bottle back on its post
+//   bottle    the calf's milk bottle stands beside the path: she takes it, taps the calf, and it drinks it empty,
+//             then gives a jump. A tap on her puts the bottle back by the path
 //   bale      a round bale on the windy knoll: a push and it rolls down the slope, faster and faster, and stops where the
 //             farm levels out (through the hay heap: a puff of hay). Pushed again on the level it rolls on a little; next
 //             time she comes to the meadow it is back up on the knoll
@@ -167,7 +167,7 @@ export function cobs(S, spots) {
 }
 
 /* ---------------- the calf's bottle ---------------- */
-/** post: [x, z, y] where it hangs; calf: the calf's wanderer (candy.js); gate: [x, z] in the pen's gap, where the calf
+/** post: [x, z, y] where it stands; calf: the calf's wanderer (candy.js); gate: [x, z] in the pen's gap, where the calf
  *  comes to drink once she has the bottle (so she stays outside the pen, clear of the cow) */
 export function bottle(S, [px, pz, py], calf, gate) {
   const { girl, sfx } = S,
@@ -180,7 +180,7 @@ export function bottle(S, [px, pz, py], calf, gate) {
     drink = null,
     back = null,
     drunk = 0;
-  const hang = () => {
+  const rest = () => {
     f.x = hx;
     f.z = hz;
     f.floatY = f.y = py;
@@ -188,8 +188,8 @@ export function bottle(S, [px, pz, py], calf, gate) {
     f.face = 1;
     f.with = null;
   };
-  hang();
-  // put down (a tap on her, or something else taken up): it goes back on its post
+  rest();
+  // put down (a tap on her, or something else taken up): it goes back by the path
   const putBack = () => {
     held = false;
     f.with = null;
@@ -217,6 +217,7 @@ export function bottle(S, [px, pz, py], calf, gate) {
   };
   const c = calf.f,
     had = c.onGift;
+  c.feedAt = () => held && [gx, gz];
   c.onGift = kind => kind === 'melkfles' || (had ? had(kind) : false);
   S.offer(
     who => {
@@ -231,9 +232,9 @@ export function bottle(S, [px, pz, py], calf, gate) {
     who => (held && (!who || who === c) ? 'melkfles' : null)
   );
   const mouth = () => [
-    c.x + c.face * 0.42 * c.W,
-    (c.y || 0) + 0.58 * c.H,
-    c.z + 0.04
+    c.x + c.face * 0.326 * c.W * Math.cos(c.g.rotation.y),
+    c.y + c.pose.position.y + 0.424 * c.H,
+    c.z - c.face * 0.326 * c.W * Math.sin(c.g.rotation.y) + 0.025
   ];
   return {
     busy: () => !!drink || held,
@@ -255,9 +256,14 @@ export function bottle(S, [px, pz, py], calf, gate) {
         f.g.visible = !S.playing();
         girl.poseName = 'hold';
         const h = S.hand();
-        f.x = h.x + girl.face * 0.06;
-        f.z = h.z + 0.05;
-        f.floatY = f.y = h.y - 0.2;
+        // Lift it off the road and follow the hand through changes of facing.
+        const dxHand = h.x + girl.face * 0.06 - f.x,
+          dzHand = h.z + 0.05 - f.z,
+          dyHand = h.y - 0.2 - f.y,
+          step = Math.min(1, (4 * dt) / (Math.hypot(dxHand, dyHand, dzHand) || 1));
+        f.x += step * dxHand;
+        f.z += step * dzHand;
+        f.floatY = f.y += step * dyHand;
         f.lean = 0;
         f.face = girl.face;
       } else if (drink) {
@@ -266,11 +272,15 @@ export function bottle(S, [px, pz, py], calf, gate) {
         const [mx, my, mz] = mouth(),
           k = Math.min(1, drink.t / 0.4),
           [fx, fy, fz] = drink.from;
-        f.x = fx + (mx + c.face * 0.12 - fx) * k;
-        f.z = fz + (mz - fz) * k;
-        f.floatY = f.y = fy + (my - 0.2 - fy) * k;
+        // Both cards pivot at their feet. Keep the teat (y=14 of 160) on the
+        // calf's lower lip while the base lifts with each swallow.
         f.face = -c.face;
-        f.lean = -c.face * (1.0 + 0.12 * Math.sin(drink.t * 7));
+        f.lean = k * c.face * (1.64 + 0.055 * Math.sin(drink.t * 7));
+        const length = (f.H * 146) / 160,
+          reach = length * Math.sin(f.lean);
+        f.x = fx + (mx + reach * Math.cos(f.g.rotation.y) - fx) * k;
+        f.z = fz + (mz - reach * Math.sin(f.g.rotation.y) - fz) * k;
+        f.floatY = f.y = fy + (my - length * Math.cos(f.lean) - fy) * k;
         f.with = c;
         c.walking = false;
         girl.poseName = 'hold';
@@ -289,16 +299,16 @@ export function bottle(S, [px, pz, py], calf, gate) {
           f.with = null;
         }
       } else if (back) {
-        // back onto its post in a little arc
+        // back to the path in a little arc
         back.t += dt;
         const k = Math.min(1, back.t / 0.7);
         f.x = back.x + (hx - back.x) * k;
         f.z = back.z + (hz - back.z) * k;
-        f.floatY = f.y = back.y + (py - back.y) * k + Math.sin(k * Math.PI) * 0.6;
+        f.floatY = f.y = back.y + (py - back.y) * k + Math.sin(k * Math.PI) * 0.15;
         f.lean *= 1 - k;
         if (k >= 1) {
           back = null;
-          hang();
+          rest();
           sfx.click();
         }
       }

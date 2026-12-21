@@ -151,7 +151,7 @@ export function fieldGate(S, [gx, gz], half, y) {
   let k = 0;
   const set = v => {
     k = v;
-    for (const { pivot, s } of leaves) pivot.rotation.y = -s * k * 1.75;
+    for (const { pivot, s } of leaves) pivot.rotation.y = -s * k * 1.48;
   };
   set(0);
   return { set, open: () => k, step() {}, state: () => ({ open: k >= 1 }) };

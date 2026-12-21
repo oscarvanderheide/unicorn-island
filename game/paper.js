@@ -604,6 +604,7 @@ function buildSea() {
   const asks = sets.map(s => s.seaAsk).filter(Boolean);
   if (!asks.length) return;
   const land = asks.flatMap(a => a.land),
+    waveMasks = asks.flatMap(a => (a.wavesUnderLand ? [] : a.land)),
     x0 = Math.min(...asks.map(a => a.x0)),
     x1 = Math.max(...asks.map(a => a.x1)),
     z0 = Math.min(...asks.map(a => a.z0)),
@@ -620,7 +621,7 @@ function buildSea() {
   for (let z = z0; z <= z1; z += 0.75, k++) {
     // where land is, the row is cut around it: one stretch of water between every two stretches of land
     const dry = [];
-    for (const p of land) {
+    for (const p of waveMasks) {
       let a = 1e9,
         b = -1e9;
       for (const [x, zz] of p)
@@ -855,9 +856,9 @@ const HIDES = {
     [-13.1, -9.9]
   ],
   wei: [
-    // (the farm's open south slope, the valley's west mouth under the tall rocks, the giant's lawn: 2026-12-20)
+    // (the sheep pen, the hay beside it, the giant's lawn: 2026-12-20)
     [58.75, 5.73],
-    [77.35, -0.77],
+    [61.15, 2.1],
     [98.47, 5.99]
   ],
   regenboog: [
@@ -939,6 +940,7 @@ function buildSet(def) {
     },
     sea: o => {
       s.seaAsk = {
+        wavesUnderLand: o.wavesUnderLand,
         fine: o.fine ?? 3,
         land: o.land.map(p => p.map(W)),
         all: o.land.map(p => p.map(W)),
@@ -1139,7 +1141,11 @@ function buildSet(def) {
     /** the egg goes into a nest at [x, y, z] (the world's measure), or (null) hops after her again */
     eggInNest: p => {
       eggNest = p;
-      eggF.into = p ? { from: [eggF.x, eggF.y || 0, eggF.z], t: 0 } : null;
+      eggF.into = p ? { from: [eggF.x, (eggF.y || 0) + eggF.pose.position.y, eggF.z], t: 0 } : null;
+      if (p) {
+        eggF.leap = null;
+        eggF.hop = eggF.hopV = 0;
+      }
       if (!p) eggF.floatY = undefined;
     },
     /** the egg glows (0 not at all, 1 brightly): warm in the dark before it hatches */
@@ -1880,13 +1886,13 @@ function stepEgg(dt) {
     const q = eggF.into;
     if (q) {
       q.t += dt;
-      const k = Math.min(1, q.t / 0.7),
-        e = k * k * (3 - 2 * k),
+      const k = Math.min(1, q.t / 0.56),
+        e = k,
         [ax, ay, az] = q.from,
         [bx, by, bz] = eggNest;
       eggF.x = ax + (bx - ax) * e;
       eggF.z = az + (bz - az) * e;
-      eggF.y = eggF.floatY = ay + (by - ay) * e + Math.sin(k * Math.PI) * 0.9;
+      eggF.y = eggF.floatY = ay + (by - ay) * e + 2.4 * k * (1 - k);
       if (Math.abs(bx - ax) > 0.1) eggF.face = Math.sign(bx - ax);
       if (k >= 1) eggF.into = null;
       return;
@@ -3199,15 +3205,26 @@ function approachGift(gift) {
     target = null;
     return;
   }
-  if (Math.hypot(f.x - girl.x, f.z - girl.z) <= 1.05) {
-    target = null;
-    faceTo(f.x, f.z);
-    give(f);
+  // A bottle needs space between the two profiles, even on a head-on approach.
+  const feed = f.feedAt?.();
+  if (feed) {
+    const [x, z] = feed;
+    const [px, pz] = besideSpot(x, z, 0.89, 0.08);
+    if (Math.hypot(px - girl.x, pz - girl.z) > 0.13) {
+      if (!target) target = goTo(px, pz, { gift });
+      return;
+    }
+    if (Math.hypot(f.x - x, f.z - z) > 0.12) {
+      target = goTo(girl.x, girl.z, { gift, then: () => approachGift(gift) });
+      return;
+    }
+  } else if (Math.hypot(f.x - girl.x, f.z - girl.z) > 1.05) {
+    if (!target || Math.hypot(f.x - target.gx, f.z - target.gz) > 0.45) target = goTo(f.x, f.z, { gift });
     return;
   }
-  // Aim for the recipient and stop at arm's length. Replan only when
-  // they have walked far enough to matter, not on every animation frame.
-  if (!target || Math.hypot(f.x - target.gx, f.z - target.gz) > 0.45) target = goTo(f.x, f.z, { gift });
+  target = null;
+  faceTo(f.x, f.z);
+  give(f);
 }
 function tapFigure(f) {
   if (f !== girl && !f.thing && offerGift(f)) return; // (what she holds is given to the living only: not to the kite, the can or a basket)

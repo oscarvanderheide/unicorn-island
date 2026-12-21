@@ -682,7 +682,7 @@ export function balloon(S, x, y, z) {
   const place = () => {
     car.x = front.x = wx;
     car.z = wz;
-    front.z = wz + 0.16;
+    front.z = wz + 0.22;
     car.floatY = car.y = front.floatY = front.y = y + h;
   };
   const rope = new THREE.Line(
@@ -698,9 +698,15 @@ export function balloon(S, x, y, z) {
   let mode = null,
     t = 0,
     h = 0,
+    entry,
     rides = 0;
   place();
   const ease = k => k * k * (3 - 2 * k);
+  const flightShot = k => ({
+    span: 15 + 63 * k, tall: 8.5 + 37.5 * k,
+    rise: 0.3 + 0.65 * k, riseTall: 0.3 + 0.8 * k,
+    dof: 0.15, range: 7
+  });
   const toy = {
     rest: true,
     look: [wx, wz],
@@ -708,10 +714,13 @@ export function balloon(S, x, y, z) {
     step(dt, inp) {
       t += dt;
       if (mode === 'in') {
-        const k = Math.min(1, t / 0.4);
-        girl.x = wx + (1 - k) * 0.9;
-        girl.z = wz + 0.05 + (1 - k) * 0.5;
-        girl.lift = 0.3 * k + Math.sin(k * Math.PI) * 0.45;
+        // Clear the rim before crossing behind it, then settle into the basket.
+        const k = Math.min(1, t / 0.65),
+          across = ease(Math.min(1, k / 0.68)),
+          depth = ease(Math.min(1, Math.max(0, (k - 0.32) / 0.35)));
+        girl.x = entry.x + (wx - entry.x) * across;
+        girl.z = entry.z + (wz + 0.05 - entry.z) * depth;
+        girl.lift = 0.53 * k + 3.8 * k * (1 - k);
         girl.view = 'front';
         girl.poseName = null;
         if (k >= 1) {
@@ -724,7 +733,7 @@ export function balloon(S, x, y, z) {
       }
       if (mode === 'up') {
         h = TOP * ease(Math.min(1, t / 7));
-        if (t > 1) toy.shot = { span: 78, tall: 46, rise: 0.95, riseTall: 1.1, dof: 0.15, range: 7 };
+        if (t > 1) toy.shot = flightShot(ease(Math.min(1, (t - 1) / 3)));
         if (t >= 7) {
           mode = 'top';
           t = 0;
@@ -734,9 +743,9 @@ export function balloon(S, x, y, z) {
         if (inp.act || inp.x || t > 14) {
           mode = 'down';
           t = 0;
-          toy.shot = null;
         }
       } else if (mode === 'down') {
+        toy.shot = t < 3 ? flightShot(1 - ease(t / 3)) : null;
         h = TOP * (1 - ease(Math.min(1, t / 5.5)));
         if (t >= 5.5) {
           h = 0;
@@ -748,7 +757,7 @@ export function balloon(S, x, y, z) {
         const k = Math.min(1, t / 0.4);
         girl.x = wx + k * 0.95;
         girl.z = wz + 0.05 + k * 0.55;
-        girl.lift = 0.3 * (1 - k) + Math.sin(k * Math.PI) * 0.4;
+        girl.lift = 0.53 * (1 - k) + Math.sin(k * Math.PI) * 0.4;
         if (k >= 1) {
           girl.lift = 0;
           mode = null;
@@ -758,7 +767,7 @@ export function balloon(S, x, y, z) {
       }
       girl.x = wx;
       girl.z = wz + 0.05;
-      girl.lift = h + 0.3;
+      girl.lift = h + 0.53;
       girl.poseName = mode === 'top' ? 'up' : null;
       girl.view = 'front';
     }
@@ -770,6 +779,7 @@ export function balloon(S, x, y, z) {
       wz + 0.6,
       () => {
         if (S.playing()) return;
+        entry = { x: girl.x, z: girl.z };
         mode = 'in';
         t = 0;
         S.play(toy);
