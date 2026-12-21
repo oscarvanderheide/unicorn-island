@@ -142,7 +142,7 @@ export const groupOf = kind =>
     ? 'flower'
     : kind === 'sok' || kind === 'laars'
       ? 'clothes'
-      : kind === 'regenboog'
+      : kind === 'regenboog' || kind === 'soep'
         ? 'sweet'
         : FOOD.has(kind)
           ? 'food'

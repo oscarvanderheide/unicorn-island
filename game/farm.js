@@ -608,6 +608,16 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
         sp.show();
       }
     },
+    /** something else takes the vegetable out of her hands (the village's soup pot, soup.js): its kind, or null */
+    takeHeld() {
+      if (!held) return null;
+      const kind = held;
+      held = null;
+      hideHeld();
+      girl.poseName = null;
+      S.hands.free(me);
+      return kind;
+    },
     // for other things that want water (the fountain fills the can too; the brambles on the bridge are watered open)
     holding: () => C.held,
     full: () => C.full,

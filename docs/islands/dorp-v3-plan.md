@@ -217,4 +217,16 @@ either give it purpose or remove it".
   on posts (`ISLE_BRIDGE`, the brook bridges' planks) leads there from the end of the pond's lane.
 - The west shore came in to just past the pond's pines: the land the hut stood on is gone.
 - The brook has one footbridge, on the lane from the square to the well. The second, east one went, with its lane; the
-  brook's wood runs unbroken from there to the beach, and the jetty's lane starts at the square.
+  jetty's lane starts at the square.
+
+## Later the same day (2026-12-21, Claude, each on Oscar's remark)
+
+- The islet is sand and one green layer, the hut on the lawn itself; its footbridge is a low arch on legs
+  (`archbridge` in `village.js`, a sloped floor).
+- The brook's south bank has no bed, raised or flat: the orchard trees stand on the plain lawn in loose clumps and she
+  walks there. Only the park's ridge is still a raised, wooded bank.
+- The paper boat is folded from flat sheets. The pond's outlet stones lie flat. The pond's lamp stands on the lawn.
+- **The soup pot** (`soup.js`), on the lawn in front of the rows: Oscar asked for something to do with the food ("feed
+  some animals. or to put it in some pot to make soup"). A vegetable in her hands and a tap: it goes in. Empty hands: she
+  stirs and the broth takes the colour of what is in it. Stirred: a bowl in her hands for whoever she taps next (they
+  slurp it, `likes.js` kind `soep`). One bowl per vegetable; a bowl goes back in with a tap on the pot.

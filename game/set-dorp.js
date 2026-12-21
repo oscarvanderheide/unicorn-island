@@ -30,6 +30,7 @@ import { buttonFrom } from './potion.js';
 import { swing, slide, seesaw, plane } from './toys.js';
 import { dog, ball } from './dog.js';
 import { sprinkler } from './sprinkler.js';
+import { soupPot } from './soup.js';
 import { sandKids } from './sandkids.js';
 import { duck, butterfly } from './critters.js';
 import { pondSecret } from './pondsecret.js';
@@ -1106,6 +1107,8 @@ export default {
       rows: [0, 1, 2].map(i => [F[0] - 4.6, F[1] - 0.9 + i * 0.95]),
       y: H_GRASS,
     }); // (three rows of four holes; what comes up from each is a surprise)
+    // the soup pot over its fire, on the open lawn in front of the rows, a few steps from the gardener's barrow: what she grows goes in, and comes out by the bowl
+    const thePot = soupPot(S, { at: [-4.0, 18.3 + GS], y: H_GRASS, farm: theFarm });
     // the neighbours' own plots beside it: dug beds with their rows coming up green, each a little different
     // (along the one hedge the gardens share)
     const GARDEN_BEDS = [
@@ -1114,7 +1117,8 @@ export default {
       [1.9, 13.4 + GS, 1.0, 0.5]
     ];
     for (const [i, [bx, bz, rx, rz]] of GARDEN_BEDS.entries()) lay(blob(bx, bz, rx, rz, 880 + i, 28, 0.05), paper('#a07c55'));
-    mills.push(pinwheel(S, F[0] - 1.6, H_GRASS, F[1] + 2.9, '#f2c65c', '#e98f8f'));
+    // (at the rows' west corner: the soup pot stands where it stood)
+    mills.push(pinwheel(S, F[0] - 5.6, H_GRASS, F[1] + 2.3, '#f2c65c', '#e98f8f'));
 
     /* ---------------- the unicorns' meadow: a fence with an open gate, and the race arch beside it ---------------- */
     // on the hill beside her house, west of her garden (Oscar, 2026-12-20: "pen besides house sounds nice, makes it feel more personal")
@@ -1674,6 +1678,7 @@ export default {
         for (const c of Object.values(live)) if (!c.f.perched) c.step(e);
         for (const m of mills) m.step(e);
         theFarm.step(e);
+        thePot.step(e);
         crow.step(e);
         theFountain.step(e);
         pigeons.step(e);
@@ -1726,6 +1731,7 @@ export default {
         bos: bunch,
         gras: grass,
         boerderij: theFarm,
+        soeppan: thePot,
         huizen: HOUSES,
         ramen: win,
         postbode: post,

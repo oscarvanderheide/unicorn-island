@@ -1329,5 +1329,50 @@ export const THINGS = {
   rups: { w: 60, h: 122, draw: drawRups, frames: 2, size: 0.4, does: ['wriggle', 'wriggle'] },
   sok: { w: 90, h: 110, draw: drawSok, frames: 1, size: 0.22, does: ['sock'] },
   denappel: { w: 60, h: 78, draw: drawDenappel, frames: 1, size: 0.2, does: ['pinecone'] },
+  // a bowl of soup from the village's pot (soup.js), seen from the side: two wisps of steam over it
+  soep: {
+    w: 110,
+    h: 96,
+    draw: g => {
+      line(g, '#F3EEE4', 5, [
+        [42, 34],
+        [36, 24],
+        [44, 14],
+        [40, 6]
+      ]);
+      line(g, '#F3EEE4', 5, [
+        [66, 36],
+        [72, 26],
+        [64, 16],
+        [68, 8]
+      ]);
+      piece(g, '#E59A4C', E(55, 48, 40, 9));
+      piece(
+        g,
+        '#F6EFE0',
+        S([
+          [13, 48],
+          [97, 48],
+          [90, 70],
+          [72, 86],
+          [38, 86],
+          [20, 70]
+        ])
+      );
+      ink(
+        g,
+        '#8FB7CF',
+        S([
+          [17, 58],
+          [93, 58],
+          [91, 65],
+          [19, 65]
+        ])
+      );
+    },
+    frames: 1,
+    size: 0.38,
+    does: ['a bowl of soup']
+  },
   vogelaar: { w: 140, h: 196, draw: drawVogelaar, frames: 4, size: 1.15, does: ['tumble', 'dazed', 'wave', 'peek'] }
 };
