@@ -6,6 +6,19 @@ Before designing or rearranging an island, an area or a story beat, load the `is
 
 Until 2026-12-01 this game was branch `paper` of the repository `eenhoornland`, whose `main` is the older pixel-art game ("Eenhoornland 1.x"). Its history came along; that repository now only holds the pixel game, and its old address /eenhoornland/paper/ forwards here.
 
+## Designing and checking play
+
+For Castle Island read `docs/islands/kasteel-plan.md` before proposing or changing anything there. It includes the mist and landing rules and takes precedence over older castle layouts and the general single-gate default. It is a plan for future assignments. Work only on the part Oscar requests.
+
+Load the matching skills in `.claude/skills/<name>/SKILL.md` alongside island-design and paper-look.
+
+- **puzzle-design** for challenges, difficulty and hints. Give time, then a subtle environmental clue. Never demonstrate even part of the solution.
+- **physical-toy-design** for hands-on mechanisms. Prototype complex play before decorating it.
+- **adventure-progression** for gates, flight, routes, quest objects and returning to a saved game.
+- **independent-playtesting** for a fresh player to try a substantial new game or route without the answer before calling it ready. Keep the plan and solution away from the player.
+
+Do not silently simplify an agreed interaction. Discuss limitations with Oscar before substituting a simpler design.
+
 ## One worktree per task
 
 Several sessions work at once. Each takes a worktree of its own, so nobody shares an index, a HEAD or a server:

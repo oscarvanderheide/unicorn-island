@@ -15,6 +15,8 @@ This file holds what Oscar decided for the whole game. The rest of his decisions
 
 When notes disagree, the newer one holds: a dated section over an older dated one, an island brief over its "From the plan" part.
 
+For the planned [Castle Island redesign](islands/kasteel-plan.md), start with that brief. It covers the mist, landing, gated gardens, tower games and future play checks. The existing castle notes describe the starting point.
+
 ## Where the work lives
 
 - **The repository `unicorn-island`** (since 2026-12-01; before that, branch `paper` of `eenhoornland`, whose `main` is the pixel game). Two branches since 2026-12-19: `main`, where all work goes (with the new candy island and forest), and `kids`, the game from before that redesign, which the girls play (`.claude/CLAUDE.md`, "Two games").
