@@ -172,6 +172,23 @@ Built as the brief says, with these changes:
 - An empty can and a seed or the gardener: a thought bubble with the well.
 - The cart's pyramid is five apples, three and two (three rows looked unnatural).
 
+## Oscar, playing (2026-12-22)
+
+Built from their walk round the village:
+
+- The pond is not for swimming in (this replaces "jumping into the pond stays", 2026-12-21). A tap on the bubbling ring:
+  without the snorkel she thinks of it; with it she leaps from the south bank and dives. A 2D dive like the beach's, with
+  a secret reward, is wished for: the reward is to be agreed with Oscar first.
+- The washing line pays a coin, and nobody hides behind it. The paper airplane lies north of the pond; the paper boat is
+  flat paper.
+- Grandma knits to the right of her house before a patch of sunflowers; no lamp post squeezed against the houses; the
+  bird's nest is a flat paper card on a window sill.
+- The apples are a loose heap on the fruit cart (moved north, where a tree stood); an apple comes off the heap or the
+  crate by the hiding place. The picker only receives, and a thought bubble shows what they would like.
+- Every carrot and cabbage in the gardens can be pulled; the shed has wide double doors.
+- A parent reads on the playground's bench (a tap wakes them, newspaper upside down); the boy keeps going down the slide.
+- A tortoise lives on the fortune teller's islet; the camera stays with her over the bridge there.
+
 ## From the plan
 
 Moved here from `docs/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
