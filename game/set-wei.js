@@ -2,8 +2,8 @@
 // 2026-12-20, docs/islands/wei-v2-plan.md; Oscar: "the meadow starts of with the corn field and then we get to a small open
 // patch with a fence and the mama [ewe] ... then we get to the farmland ... further east the island narrows and we have to
 // go through some valley and then we can climb and get up the mountain"):
-//   the corn         where the village's bridge lands: tall maize to walk through, bending as she goes, a farm track
-//                    winding through it. The first time the lamb is lost in it (corn.js)
+//   the corn         where the village's bridge lands: tall maize to walk through, bending as she goes.
+//                    The first time the lamb is lost in it (corn.js)
 //   the ewe's patch  where the island narrows: a little hollow of wild grass and dandelion clocks. Along its east side the
 //                    land rises in a bank with a hedge on top, shore to shore, and a field gate in it. The first time the
 //                    lamb's mother calls at the gate; bring her the lamb and she butts it open (corn.js ewePath)
@@ -37,7 +37,6 @@ import {
   grassMap,
   grassBump
 } from './kit.js';
-import { mockTrail, mockArea } from './trailmock.js';
 import { jetty } from './jetty.js';
 import { cottage, meadow, bouquet, bench, lantern, GROUND } from './props.js';
 import { cardField } from './cardfield.js';
@@ -453,26 +452,10 @@ export default {
       N.flare = [...side.map(([t, h]) => at(t, h)), ...side.reverse().map(([t, h]) => at(t, -h))];
       N.on = at(N.tIn - 2.2, 0); // (the way runs on straight along the planks' line before it bends)
     }
-    const [fromVillage, toBeach, toJetty] = NOTCHES.map(N => N.end),
-      [onVillage, onBeach, onJetty] = NOTCHES.map(N => N.on);
-    // The ways are the grass itself trodden paler, flush with it (Oscar, 2026-12-02: "i do like the lightgreen path ...
-    // overall i think we can also use less paths there"). One farm track runs the whole island: from the village's bridge
-    // winding through the corn to the gate, up over the farm past the farmhouse, through the valley to the pool. From the
-    // farmyard a branch runs down to the beach's bridge, and from that one to the jetty. On the flat (the corn, the valley)
-    // they are laid as trodden grass (trailmock.js worn); on the farm's swells they are painted into its ground
-    const TINT = ['#c3c58c', '#d1cb9c'];
-    const CORN_TRACK = [
-        fromVillage,
-        onVillage,
-        [-10.5, 2.2],
-        [-7.5, 3.3],
-        [-4.2, 2.6],
-        [-1.0, 0.9],
-        [2.2, 0.6],
-        [5.0, 0.35],
-        [7.3, 0.33]
-      ],
-      FARM_TRACKS = [
+    const [, toBeach, toJetty] = NOTCHES.map(N => N.end),
+      [, onBeach, onJetty] = NOTCHES.map(N => N.on);
+    // The track starts at the hedge. In the corn only the stalks part as she walks.
+    const FARM_TRACKS = [
         [
           [
             [6.4, 0.35],
@@ -510,21 +493,9 @@ export default {
       ],
       // the farmyard, trodden all over before the farmhouse
       YARD = blob(21.0, -7.4, 2.7, 1.5, 431, 36, 0.06);
-    laid.push(NOTCHES[0].flare);
-    mockArea('worn', root, NOTCHES[0].flare, null, 0, H_GRASS, TINT);
-    for (const [line, w, seed] of [[CORN_TRACK, 0.9, 432]]) {
-      laid.push(ribbon(line, w, seed));
-      mockTrail('worn', root, line, w, seed, H_GRASS, TINT);
-    }
     FARM_TRACKS.push([VALLEY_TRACK, 0.85]);
     for (const [line, w] of FARM_TRACKS) laid.push(ribbon(line, w, 433));
     laid.push(YARD, NOTCHES[1].flare, NOTCHES[2].flare);
-    // the landing by the village's bridge: a little trodden clearing before the corn
-    {
-      const pts = blob(W[0] + 1.8, W[1], 1.3, 1.1, 441, 36, 0.06);
-      laid.push(pts);
-      mockArea('worn', root, pts, null, 0, H_GRASS, TINT);
-    }
     // the brook: out of the pool's south-west, along the valley's floor under the low rock, and out to the sea at the
     // valley's west mouth (it never crosses the track)
     const BROOK = [
@@ -981,16 +952,14 @@ export default {
     const spots = [],
       golden = [],
       R = rng(461);
-    // the corn (corn.js CORN): rows running away from the camera, a stalk every 0.4 along them, the farm track winding through
+    // the corn (corn.js CORN): rows running away from the camera, a stalk every 0.4 along them
     // and a round clearing (a coin in it). Each stalk bends away from whoever walks through and springs back; the ones
     // between her and the camera bow down out of its way
     const corn = cardField(S, { mais: CORN }, null, { sway: ['mais'], part: { kinds: ['mais'], r: 10 } });
     {
       const RC = rng(483),
-        track = ribbon(CORN_TRACK, 1.5, 432),
         open = (x, z) =>
           Math.hypot((x - CLEAR[0]) / 1.3, (z - CLEAR[1]) / 1.05) < 1 ||
-          inPoly(track, x, z) ||
           HOLLOWS.some(([hx, hz, r]) => Math.hypot(x - hx, z - hz) < r);
       for (let x = -15.0; x < 5.0; x += 0.55)
         for (let z = -12.5; z < 10.5; z += 0.4) {
@@ -1135,7 +1104,7 @@ export default {
       yard,
       { shy: 1.5, speed: 3.2 }
     );
-    // the farm's small things to do (farmbits.js): ripe cobs at the corn's edges (by the arrival track, at the clearing and
+    // the farm's small things to do (farmbits.js): ripe cobs at the corn's edges (near the bridge, at the clearing and
     // facing the ewe's patch), the calf's bottle by the road, a round bale up on the knoll that rolls down
     // through the hay, and in the corn the hen on her nest and the shy rabbit
     const corncobs = cobs(S, [
@@ -1155,7 +1124,7 @@ export default {
     const lambLost = lostLamb(S, herd.lam, corn, {
       set: 'wei',
       mother: herd.schaap,
-      // (in four parts of the field, none on the track: two deep in the north, two near the south shore)
+      // (in four parts of the field: two deep in the north, two near the south shore)
       spots: [
         [-9.6, -6.6],
         [-1.4, -6.8],

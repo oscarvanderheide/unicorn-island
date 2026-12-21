@@ -27,9 +27,9 @@ hedge on top, the valley's rocks.
 
 ## The beats (the first time, with the egg)
 
-1. **The corn** (arrive here). From the village's bridge, low and close: the field's edge, a farm track going in. Somewhere
-   a lamb bleats, far off a sheep answers. Camera low from the south. Hidden, each showing itself only when she walks close
-   (none on the track): the lamb at one of four spots (another each game; bleats, stalks shiver, more after a minute); a
+1. **The corn** (arrive here). From the village's bridge, low and close: corn all around. No path or open lane through the stalks. Somewhere
+   a lamb bleats, far off a sheep answers. She discovers the animals as she gets close.
+   The lamb hides in one of four spots. Its bleats and the rustling stalks grow louder after a minute. A
    hen and her chicks that scatter and line up behind her (mine); a hedgehog that rolls into a ball, then trundles off
    (mine); the birdwatcher on the corn's margin; the coin clearing. Play: the corn itself, and corn cobs to pick and give
    to animals on the farm (mine).
@@ -64,7 +64,7 @@ Afterwards back west through the valley and the farm to the beach's bridge (its 
 Steps 1 to 3 (the shape, the corn and the ewe's patch, the farm, the valley, the mountain moved east) went to main as one
 layout in e95bbe9. Step 4, the farm's small things, is `game/farmbits.js` (all Claude's ideas within Oscar's ask):
 
-- **Cobs** on stalks at the corn's edges (by the arrival track, at the clearing, two facing the ewe's patch): picked
+- **Cobs** on stalks at the corn's edges (near the bridge, at the clearing, two facing the ewe's patch): picked
   into her hands and given to anyone (likes.js: the hens, the cow and calf, the sheep, the rabbits love them). The cob
   card is THINGS.mais. A picked cob grows again after a while.
 - **The calf's bottle** (THINGS.melkfles) on the paddock's west gatepost. Once she holds it the calf comes to the gap

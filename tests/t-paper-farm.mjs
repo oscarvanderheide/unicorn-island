@@ -4,8 +4,10 @@
 // gate the farm opens up, and on past it the valley.
 //   SERVE=<port> PORT=<cdp> node cdp.mjs tests/t-paper-farm.mjs        (SOFT=1 in a cloud container)
 import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
 
 export default async function (t) {
+  mkdirSync('tmp-shots', { recursive: true });
   const port = process.env.SERVE || 8765,
     O = [44.15, 1.53]; // (the meadow's set measure + O = the world's)
   const wait = async (expr, secs = 20) => {
@@ -39,8 +41,8 @@ export default async function (t) {
   assert.ok(ewe.shut, 'the gate is shut the first time');
   assert.ok(lamb.lost, 'the lamb is lost in the corn');
   await t.shot('tmp-shots/farm-1-arrive.png');
-  // into the corn along the track
-  assert.ok(await walk(-10.5, 2.2, 40), 'onto the track into the corn');
+  // walk through the unbroken rows
+  assert.ok(await walk(-8.1, 2.2, 40), 'through the corn');
   await t.sleep(2500);
   console.log('in the corn: shot', (await t.ev('__p.info()')).shot);
   await t.shot('tmp-shots/farm-2-corn.png');
