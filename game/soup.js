@@ -8,7 +8,7 @@
 //                                                up (likes.js). One bowl for every vegetable that went in
 //   a bowl in her hands, a tap on the pot        back in the pot it goes
 // Nothing is counted and no mix is wrong; an empty pot gives a little hop when tapped with empty hands.
-import { THREE, paper, rng } from './kit.js';
+import { THREE, paper } from './kit.js';
 import { THINGS } from './things.js';
 
 const COL = { wortel: '#E2803E', tomaat: '#D9534A', kool: '#8DBF6A', pompoen: '#E8A23A' },
@@ -19,91 +19,54 @@ const COL = { wortel: '#E2803E', tomaat: '#D9534A', kool: '#8DBF6A', pompoen: '#
 export function soupPot(S, o) {
   const { girl, sfx } = S,
     [px, pz] = o.at,
-    y = o.y,
-    R = rng(912),
-    g = new THREE.Group();
-  g.userData.live = true;
-  g.position.set(px, y, pz);
-  S.root.add(g);
-  const part = (geo, col, opt) => {
-    const m = new THREE.Mesh(geo, paper(col, opt));
-    m.castShadow = true;
-    g.add(m);
+    y = o.y;
+  // The pot is a card cut from paper like everything that lives here (things.js `soeppan`: the black pot, its fire in
+  // two drawings that take turns, the steam). Oscar, 2026-12-21, of the first one, a smooth round pot with cones for
+  // flames: "use a paper style pot instead". What changes lies on that card as flat sheets of its own: the soup in the
+  // pot's mouth, the pieces floating on it, the ladle.
+  const D = THINGS.soeppan,
+    pot = S.figure('soeppan', D);
+  pot.thing = true;
+  pot.x = px;
+  pot.z = pz;
+  const H = D.size,
+    W = (D.size * D.w) / D.h,
+    at = (cx, cy) => [(cx / D.w - 0.5) * W, (1 - cy / D.h) * H],
+    k = H / D.h,
+    [mx, my] = at(110, 100),
+    RX = 58 * k,
+    RY = 13 * k,
+    RIM_Y = my;
+  const flat = (geo, col, z) => {
+    // (materials of its own for what changes colour: paper()'s are shared by the whole world)
+    const m = new THREE.Mesh(geo, paper(col, { side: THREE.DoubleSide }).clone());
+    m.position.z = z;
+    pot.pose.add(m);
     return m;
   };
-  // three stones, two logs and the flames between them
-  for (const a of [0.4, 2.5, 4.6]) {
-    const s = part(new THREE.DodecahedronGeometry(0.15, 0), '#b9b2a6');
-    s.position.set(Math.cos(a) * 0.46, 0.09, Math.sin(a) * 0.46);
-    s.scale.y = 0.75;
-  }
-  for (const a of [0.5, -0.6]) {
-    const l = part(new THREE.CylinderGeometry(0.045, 0.045, 1.15, 7), '#8d6a48');
-    l.rotation.z = Math.PI / 2;
-    l.rotation.y = a;
-    l.position.y = 0.05;
-  }
-  const flames = [0, 1, 2].map(i => {
-    const f = part(new THREE.ConeGeometry(0.09 - i * 0.02, 0.26 - i * 0.04, 5), ['#f2a33c', '#f6c95a', '#e8733a'][i]);
-    f.castShadow = false;
-    // (licking up round the belly's front, outside it: under the middle they stood up inside the open pot)
-    f.position.set((i - 1) * 0.34, 0.12, i === 1 ? 0.54 : 0.38);
-    return f;
-  });
-  // the pot: a round black belly open at the top, a rim, two ears; the soup in it, and the ladle leaning on the rim
-  // (wide and open, the soup always near the rim: the camera looks from low down and must see into it)
-  const POT_Y = 0.56,
-    BR = 0.55,
-    OPEN = Math.PI * 0.36,
-    belly = part(new THREE.SphereGeometry(BR, 18, 10, 0, Math.PI * 2, OPEN, Math.PI - OPEN), '#4a4650', {
-      side: THREE.DoubleSide
-    });
-  belly.position.y = POT_Y;
-  const RIM_R = BR * Math.sin(OPEN),
-    RIM_Y = POT_Y + BR * Math.cos(OPEN),
-    rim = part(new THREE.TorusGeometry(RIM_R, 0.03, 6, 20), '#3d3a44');
-  rim.rotation.x = Math.PI / 2;
-  rim.position.y = RIM_Y;
-  for (const s of [-1, 1]) {
-    const ear = part(new THREE.TorusGeometry(0.07, 0.02, 5, 10, Math.PI), '#3d3a44');
-    ear.position.set(s * (RIM_R + 0.06), RIM_Y - 0.06, 0);
-    ear.rotation.z = (-s * Math.PI) / 2;
-  }
-  // (materials of its own for what changes colour: paper()'s are shared by the whole world)
-  const soupMat = paper(BROTH).clone(),
-    soup = new THREE.Mesh(new THREE.CircleGeometry(RIM_R - 0.015, 20), soupMat);
-  soup.rotation.x = -Math.PI / 2;
-  g.add(soup);
-  const ladle = new THREE.Group();
-  {
-    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.7, 6), paper('#b88a5a'));
-    stick.position.y = 0.35;
-    const cup = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 6, 0, Math.PI * 2, Math.PI / 2), paper('#b88a5a'));
-    ladle.add(stick, cup);
-    g.add(ladle);
-  }
-  // what floats in it: one piece for each vegetable, of its colour
-  const bits = [...Array(MAX)].map(() => {
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.1, 0), paper('#ffffff').clone());
+  const soup = flat(new THREE.CircleGeometry(1, 28), BROTH, 0.012),
+    soupMat = soup.material;
+  soup.position.set(mx, my, 0.012);
+  soup.scale.set(RX, RY, 1);
+  const bits = [...Array(MAX)].map((_, i) => {
+    const m = flat(new THREE.CircleGeometry(0.075, 5 + (i % 3)), '#ffffff', 0.016 + i * 0.001);
     m.scale.y = 0.55;
     m.visible = false;
-    g.add(m);
     return m;
   });
-  // the piece that flies from her hands, and three wisps of steam
-  const fly = new THREE.Mesh(new THREE.IcosahedronGeometry(0.09, 0), paper('#ffffff').clone());
+  const ladle = new THREE.Group();
+  {
+    const stick = new THREE.Mesh(new THREE.PlaneGeometry(0.045, 0.62), paper('#C79A66', { side: THREE.DoubleSide }));
+    stick.position.y = 0.31;
+    ladle.add(stick);
+    ladle.position.set(mx + RX * 0.45, my - 0.02, 0.024);
+    pot.pose.add(ladle);
+  }
+  // the piece that flies from her hands
+  const fly = new THREE.Mesh(new THREE.CircleGeometry(0.1, 6), paper('#ffffff', { side: THREE.DoubleSide }).clone());
   fly.visible = false;
   S.root.add(fly);
-  const steam = [0, 1, 2].map(i => {
-    const m = new THREE.Mesh(
-      new THREE.CircleGeometry(0.09, 10),
-      new THREE.MeshBasicMaterial({ color: '#fbf7ee', transparent: true, opacity: 0, depthWrite: false })
-    );
-    m.userData.t = i / 3;
-    g.add(m);
-    return m;
-  });
-  S.solid({ x: px, z: pz, r: 0.62 });
+  S.solid({ x: px, z: pz, r: 0.5 });
 
   // the bowl she carries (a card, like the vegetables)
   const bowl = S.figure('soepkom', THINGS.soep);
@@ -117,7 +80,6 @@ export function soupPot(S, o) {
     stir = 0,
     hasBowl = false,
     toss = null,
-    hop = 0,
     spin = 0,
     t = 0;
   const me = {},
@@ -138,7 +100,6 @@ export function soupPot(S, o) {
       }
       return c.lerp(new THREE.Color(r / items.length, gg / items.length, b / items.length), 0.82);
     },
-    level = () => RIM_Y - 0.075 + Math.min(MAX, items.length) * 0.01,
     place = () => {
       bits.forEach((m, i) => {
         m.visible = i < items.length && !stirred;
@@ -180,7 +141,7 @@ export function soupPot(S, o) {
     if (holds) {
       if (items.length >= MAX) {
         // full to the rim: the pot says so with a hop, and she keeps what she holds
-        hop = 1;
+        pot.hopV = 2.2;
         sfx.peep();
         return;
       }
@@ -204,7 +165,7 @@ export function soupPot(S, o) {
       return;
     }
     if (!items.length) {
-      hop = 1;
+      pot.hopV = 2.2;
       sfx.peep();
       return;
     }
@@ -226,7 +187,7 @@ export function soupPot(S, o) {
       sfx.pop();
     });
   };
-  S.tap(g, onTap);
+  pot.onTap = onTap;
 
   return {
     at: [px, pz],
@@ -236,33 +197,29 @@ export function soupPot(S, o) {
     step({ dt }) {
       t += dt;
       const [ox, oz] = S.at([0, 0]);
-      flames.forEach((f, i) => {
-        f.scale.y = 1 + Math.sin(t * (7 + i * 2.3) + i) * 0.22;
-        f.rotation.y += dt * 2;
-      });
-      hop = Math.max(0, hop - dt * 2.5);
-      g.position.y = y + Math.sin(hop * Math.PI) * 0.12;
+      // the fire and the steam: two drawings that take turns, held like stop motion
+      pot.setFrame(Math.floor(t * 3.2) % 2);
       if (toss) {
         // from her hands in an arc over the rim, and plop
         toss.t += dt;
-        const k = Math.min(1, toss.t / 0.5),
+        const q = Math.min(1, toss.t / 0.5),
           tx = px + ox,
-          tz = pz + oz,
-          ty = y + level();
+          tz = pz + oz + 0.03,
+          ty = y + RIM_Y;
         fly.position.set(
-          toss.from[0] + (tx - toss.from[0]) * k,
-          toss.from[1] + (ty - toss.from[1]) * k + Math.sin(k * Math.PI) * 0.55,
-          toss.from[2] + (tz - toss.from[2]) * k
+          toss.from[0] + (tx - toss.from[0]) * q,
+          toss.from[1] + (ty - toss.from[1]) * q + Math.sin(q * Math.PI) * 0.55,
+          toss.from[2] + (tz - toss.from[2]) * q
         );
-        fly.rotation.x += dt * 9;
-        if (k >= 1) {
+        fly.rotation.z += dt * 9;
+        if (q >= 1) {
           items.push(toss.kind);
           toss = null;
           fly.visible = false;
           stirred = false;
           place();
           sfx.splash();
-          hop = 0.5;
+          pot.hopV = 1.4;
           S.confetti(px, y + RIM_Y + 0.1, pz, ['#fbf7ee', '#' + shown.getHexString()], 7, undefined, 1.3);
         }
       }
@@ -280,26 +237,15 @@ export function soupPot(S, o) {
       } else spin += dt * 0.25;
       shown.lerp(want, Math.min(1, dt * 2.2));
       soupMat.color.copy(shown);
-      const ly = level();
-      soup.position.y += (ly - soup.position.y) * Math.min(1, dt * 5);
-      soup.visible = true;
-      const rr = RIM_R * 0.62;
       bits.forEach((m, i) => {
-        const a = spin + (i * Math.PI * 2) / MAX + (i % 2) * 0.5;
-        m.position.set(Math.cos(a) * rr * (0.55 + (i % 3) * 0.22), soup.position.y + 0.01 + Math.sin(t * 2 + i) * 0.008, Math.sin(a) * rr * (0.55 + (i % 3) * 0.22));
+        const a = spin + (i * Math.PI * 2) / MAX + (i % 2) * 0.5,
+          r = 0.45 + (i % 3) * 0.17;
+        m.position.x = mx + Math.cos(a) * RX * r;
+        m.position.y = my + Math.sin(a) * RY * r;
       });
-      // the ladle: leaning on the rim, or going round while she stirs
-      const la = stir > 0 ? spin * 1.3 : 0.6;
-      ladle.position.set(Math.cos(la) * rr * 0.9, soup.position.y - 0.05, Math.sin(la) * rr * 0.9);
-      ladle.rotation.z = -Math.cos(la) * 0.35;
-      ladle.rotation.x = Math.sin(la) * 0.35;
-      for (const m of steam) {
-        m.userData.t = (m.userData.t + dt * (items.length ? 0.45 : 0.2)) % 1;
-        const k = m.userData.t;
-        m.position.set(Math.sin(k * 5 + m.id) * 0.1, RIM_Y + 0.15 + k * 0.8, 0.02);
-        m.scale.setScalar(0.7 + k * 1.2);
-        m.material.opacity = Math.sin(k * Math.PI) * (items.length ? 0.6 : 0.25);
-      }
+      // the ladle: leaning in the pot, or going round while she stirs
+      ladle.position.x = mx + (stir > 0 ? Math.cos(spin * 1.3) * RX * 0.5 : RX * 0.45);
+      ladle.rotation.z = stir > 0 ? -Math.cos(spin * 1.3) * 0.45 : -0.4;
       if (hasBowl) {
         bowl.g.visible = !S.playing();
         if (bowl.g.visible) {
@@ -310,7 +256,6 @@ export function soupPot(S, o) {
           bowl.floatY = bowl.y = h.y - 0.08;
         }
       }
-      void R;
     }
   };
 }

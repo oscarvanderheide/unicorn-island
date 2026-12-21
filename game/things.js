@@ -1329,6 +1329,101 @@ export const THINGS = {
   rups: { w: 60, h: 122, draw: drawRups, frames: 2, size: 0.4, does: ['wriggle', 'wriggle'] },
   sok: { w: 90, h: 110, draw: drawSok, frames: 1, size: 0.22, does: ['sock'] },
   denappel: { w: 60, h: 78, draw: drawDenappel, frames: 1, size: 0.2, does: ['pinecone'] },
+  // the village's soup pot (soup.js): a black pot on two logs over a fire. Two drawings, the flames and the steam a
+  // little different in each; the soup itself and what floats in it are laid on the card by soup.js
+  soeppan: {
+    w: 220,
+    h: 250,
+    draw: (g, f) => {
+      const d = f === 1 ? 1 : -1;
+      // steam: two wisps over the pot's mouth
+      piece(
+        g,
+        '#FCF8F1',
+        S([
+          [84 + d * 3, 70],
+          [72 + d * 4, 52],
+          [88 - d * 3, 34],
+          [80 + d * 2, 14],
+          [94 + d * 2, 30],
+          [84 - d * 3, 50],
+          [96 + d * 3, 68]
+        ]),
+        0.6
+      );
+      piece(
+        g,
+        '#FCF8F1',
+        S([
+          [120 - d * 3, 66],
+          [128 - d * 4, 50],
+          [116 + d * 3, 38],
+          [124 - d * 2, 24],
+          [134 - d * 2, 40],
+          [126 + d * 3, 52],
+          [134 - d * 3, 66]
+        ]),
+        0.6
+      );
+      // two logs crossed under it
+      piece(g, '#7A5A3E', C(40, 226, 176, 238, 9));
+      piece(g, '#8D6A48', C(44, 238, 180, 224, 9));
+      // the pot: two ears, the round belly, the rim, and its mouth full of broth
+      piece(g, '#33262E', U(E(38, 116, 13, 15), E(182, 116, 13, 15)));
+      piece(
+        g,
+        '#4B3D3D',
+        S([
+          [44, 96],
+          [30, 150],
+          [56, 204],
+          [110, 216],
+          [164, 204],
+          [190, 150],
+          [176, 96]
+        ])
+      );
+      ink(g, 'rgba(255,255,255,.10)', E(66, 150, 9, 34, 0.2));
+      piece(g, '#33262E', E(110, 100, 70, 20), 0.6);
+      piece(g, '#EFE3B8', E(110, 100, 59, 13.5), 0.4);
+      // the fire: three tongues cut with straight edges, a yellow heart in each, licking up the belly
+      for (const [x, h, lean] of [
+        [66, 46 + d * 7, -6],
+        [110, 60 - d * 8, 3],
+        [154, 44 + d * 6, 7]
+      ]) {
+        piece(
+          g,
+          '#E2803E',
+          P([
+            [x - 19, 240],
+            [x - 15, 240 - h * 0.45],
+            [x - 8, 240 - h * 0.3],
+            [x + lean * d * 0.6, 240 - h],
+            [x + 9, 240 - h * 0.4],
+            [x + 16, 240 - h * 0.55],
+            [x + 19, 240]
+          ])
+        );
+        piece(
+          g,
+          '#E6B748',
+          P([
+            [x - 9, 240],
+            [x - 5, 240 - h * 0.3],
+            [x + lean * d * 0.3, 240 - h * 0.6],
+            [x + 6, 240 - h * 0.28],
+            [x + 9, 240]
+          ]),
+          0.5
+        );
+      }
+    },
+    frames: 2,
+    still: true,
+    size: 1.15,
+    does: ['fire a', 'fire b']
+  },
   // a bowl of soup from the village's pot (soup.js), seen from the side: two wisps of steam over it
   soep: {
     w: 110,
