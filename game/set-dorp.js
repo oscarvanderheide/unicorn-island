@@ -1016,7 +1016,8 @@ export default {
       [-11.9, 0.9], // beside the rose arch
       [11.9, 2.6], // by the lane to the meadow's bridge
       [3.5, 6.5], // on the brook's bank, between the two footbridges
-      [-19.3, 1.1] // where the park's two ways part, behind the pond
+      // (on the lawn between the fork and the pond: at -19.3, 1.1 it stood in the pond's rim. Oscar, 2026-12-21)
+      [-17.5, 0.35] // where the park's two ways part, by the pond
     ].map(([x, z], n) => lantern(S, x, inPoly(HIGH, x, z) ? H_HIGH : H_GRASS, z, n));
 
     // pigeons on the square, pecking between the cobbles on its open south and east side (Oscar, 2026-12-19: "de duif op het
