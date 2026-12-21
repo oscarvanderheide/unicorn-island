@@ -19,6 +19,7 @@
 import { wanderer } from './candy.js';
 import { CARDS3 } from './cards3.js';
 import { ANIMALS } from './animals.js';
+import { fieldFolk } from './fieldfolk.js';
 import { trampoline } from './trampoline.js';
 import {
   THREE,
@@ -269,22 +270,23 @@ export default {
     // anywhere (Oscar, 2026-12-20: "the way the field is cut of in a straight west-east line ... feels very unnatural")
     const CORNP = shoreThrough(
       [
-        [-13.7, 0.4],
-        [-14.3, -3.0],
-        [-12.5, -7.0],
-        [-9.4, -9.6],
-        [-5.0, -10.4],
-        [-0.6, -9.3],
-        [2.5, -6.6],
-        [3.9, -3.2],
-        [3.4, -0.4],
-        [4.1, 2.6],
-        [2.4, 6.2],
-        [-1.0, 8.0],
-        [-5.4, 8.3],
-        [-9.6, 7.0],
-        [-13.4, 4.6],
-        [-12.9, 2.7]
+        [-14.45, 0.4],
+        [-15.05, -2.7],
+        [-13.7, -6.6],
+        [-10.1, -9.95],
+        [-5.0, -11.2],
+        [-0.3, -10.0],
+        [2.8, -7.3],
+        [4.1, -4.4],
+        [3.55, -1.5],
+        [4.2, 2.6],
+        [2.8, 6.7],
+        [-0.3, 9.0],
+        [-5.4, 9.25],
+        [-9.7, 8.0],
+        [-13.0, 5.45],
+        [-14.25, 3.65],
+        [-13.8, 2.55]
       ],
       471,
       6,
@@ -805,6 +807,7 @@ export default {
       )
     };
     const meadowFolk = () => Object.values(field);
+    const stepFieldFolk = fieldFolk(S, G);
     const TRAMP = [16.7, 7.65];
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
     // the kite on the windy knoll's top: run up there and it climbs, the wind holds it (on the farm's lower ground it is too still)
@@ -910,11 +913,11 @@ export default {
     const mills = []; // (the toy windmills are the village's)
     // dandelion clocks stand together, in two wild corners of their own: in the ewe's patch, and in the east past the giant
     const CLOCKS = [
-      [5.2, -2.8],
-      [5.9, -3.2],
-      [5.5, -2.1],
-      [6.3, -2.7],
-      [5.0, -3.6],
+      [5.6, -4.25],
+      [6.1, -4.5],
+      [5.85, -3.8],
+      [6.55, -4.15],
+      [5.15, -4.6],
       [26.1 + MX, 6.4],
       [26.9 + MX, 6.1],
       [26.5 + MX, 7.0],
@@ -995,6 +998,10 @@ export default {
             pz = z + (RC() - 0.5) * 0.12;
           if (inPoly(CORNP, px, pz) && !open(px, pz)) corn.add('mais', px, H_GRASS, pz, { scale: 0.88 + RC() * 0.22 });
         }
+      // A short row of seedlings in the turned earth under the farmer's hoe.
+      const soil = paper('#b08b5e');
+      root.add(slab(blob(4.22, -3.25, 0.35, 1.18, 482, 24, 0.08), 0.018, 0.025, soil, soil));
+      for (const z of [-4.02, -3.62, -2.8, -2.45]) corn.add('mais', 4.23, 0.02, z, { scale: 0.29 });
       corn.build();
     }
     // the field's own ground: a darker, furrowed green under the corn
@@ -1358,14 +1365,15 @@ export default {
       });
     }
     return {
-      start: [W[0] + 1.4, W[1]],
-      uni: [W[0] + 0.4, W[1] + 0.5],
+      start: [W[0] + 3.6, W[1] - 0.3],
+      uni: [W[0] + 2.65, W[1] + 0.2],
       shadow: { follow: 20 },
       back: BACK,
       sky: 2,
       pets: [...meadowFolk(), herd.schaap, herd.schaap2, herd.lam, herd.otter].map(c => c.f),
       step(e) {
         const { dt, tick, stepped } = e;
+        stepFieldFolk(dt);
         bakery.step(e);
         tramp.step(e);
         for (const q of Object.values(field)) if (!q.f.perched && !(q === field.kalf && calfBottle.busy())) q.step(e);
@@ -1502,8 +1510,19 @@ export default {
         // round her and the rows run off ahead (Oscar, 2026-12-20: "more south instead of west. its ok not to show the
         // mountain", "a bit lower"). The stalks between her and the camera bow away (part)
         {
+          name: 'maisbrug',
+          zone: [-17, -14, -8.8, 12],
+          span: 7.6,
+          tall: 6,
+          rise: 0.37,
+          riseTall: 0.43,
+          yaw: -0.98,
+          ly: 0.63,
+          pad: 0.35
+        },
+        {
           name: 'mais',
-          zone: [-17, -14, 4.3, 12],
+          zone: [-8.8, -14, 4.3, 12],
           span: 10,
           tall: 7,
           rise: 0.24,
@@ -1525,8 +1544,11 @@ export default {
       ],
       spots: { ...herd.reus.spots, ballon: [28.4 + MX, 3.3, 2.2], vlieger: [KNOLL[0], G(...KNOLL) + 0.3, KNOLL[1]] },
       places: {
-        start: [W[0] + 1.4, W[1]],
+        start: [W[0] + 3.6, W[1] - 0.3],
+        landing: [-13.7, 2.55],
         corn: CLEAR,
+        farmer: [5.65, -2.35],
+        football: [24.9, 1.85],
         cross: [6.0, 0.4], // (the ewe's patch)
         gap: [GATE[0] - 1.5, GATE[1] + 0.2], // (before the gate, on the patch's side)
         ridge: [GATE[0] + 2.0, GATE[1] - 0.1], // (inside the gate: the farm's first view)
