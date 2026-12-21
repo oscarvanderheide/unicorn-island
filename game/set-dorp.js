@@ -348,13 +348,8 @@ export default {
     steps('s', STAIR_X, 0.6);
     const STAIR_TOP = edge(HIGH, STAIR_X, 'z'),
       STAIR_FOOT = STAIR_TOP + 0.05 + (NSTEP - 1) * 0.42;
-    // a low stone cheek down the inside of the stair (the garden's side), stepping down with the treads
-    for (let i = 0; i < 4; i++) {
-      const z0 = STAIR_TOP - 0.1 + i * 0.6,
-        hh = 1.1 - i * 0.24;
-      root.add(slab(rect(STAIR_X - 0.9, z0, STAIR_X - 0.64, z0 + 0.6), hh, hh, paper('#cfc8ba'), edgeMat));
-      S.wall(STAIR_X - 0.77, z0 + 0.3, 0.13, 0.3);
-    }
+    // (no stone cheek down the stair's west side: Oscar, 2026-12-21, "this part of the stairs is not necessary". Off the
+    // upper treads the drop keeps her on them by itself)
 
     for (let z = NORTH.z0; z < NORTH.z1; z += 0.32)
       root.add(slab(rect(NORTH.x0 - 0.05, z, NORTH.x1 + 0.05, z + 0.28), DECK, 0.06, P('thing'), edgeMat));
@@ -1066,13 +1061,16 @@ export default {
       lay(blob(ax, az, 0.95, 0.75, 610 + k.length, 18, 0.06), ground('cobble'));
     }
     // (well clear of her door: who brings her a letter stands at the door, not in front of her)
-    const OMA_BENCH = HOUSES.oma.loc(-1.15, HOUSES.oma.d / 2 + 0.55);
+    // (under her window, left of the door, turned with her house: Oscar, 2026-12-21, "put the bench at an angle too s.t.
+    // it can be positioned in front of the window of the house more nicely")
+    const OMA_YAW = -0.56,
+      OMA_BENCH = HOUSES.oma.loc(-0.6, HOUSES.oma.d / 2 + 0.45);
     // two benches looking at the pond, one at the square
     const benches = [
       [PLAY[0] - 4.2, PLAY[1] - 4.2],
       [PLAY[0] + 4.4, PLAY[1] - 4.1], // (at the sand's back margins: the middle and the front stay free for running)
       OMA_BENCH // grandma's, against her plain wall beside her front door
-    ].map(([x, z], i) => bench(S, x, H_GRASS, z, 0));
+    ].map(([x, z], i) => bench(S, x, H_GRASS, z, i === 2 ? -0.33 : 0, i === 2 ? OMA_YAW : 0)); // (on grandma's she sits on the free left half: in the middle, grandma's card stood in front of hers)
     // lanterns, each beside a path: a tap lights one, a tap puts it out (Oscar: "let me turn them on")
     const lamps = [
       [-6.3, 0.9], // the square's west rim, by the shop's front
@@ -1299,7 +1297,7 @@ export default {
     // in his wheelbarrow by the carrots, the fisherman at the pond
     const [mzx, mzz] = HOUSES.muzikant.loc(-0.8, HOUSES.muzikant.d / 2 + 0.5);
     const folk = {
-      oma: grandma(S, OMA_BENCH[0], OMA_BENCH[1], benches[2]),
+      oma: grandma(S, OMA_BENCH[0], OMA_BENCH[1], benches[2], OMA_YAW),
       // (on a narrow stoop beside his own door, off the postman's way along the doorsteps)
       muzikant: player(S, mzx, mzz),
       // (asleep in the shed's shade, by the path back)

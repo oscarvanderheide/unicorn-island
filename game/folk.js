@@ -272,9 +272,13 @@ const make = (S, name, spec, x, z, r = 0.34) => {
 const WATER = ['#8fd0e0', '#f6efe2', '#7fbcc0'];
 
 /** grandma, on the right half of a bench (x, z: the bench's middle; `bench`: what props.js bench gave, so she knows when she has company) */
-export function grandma(S, x, z, bench) {
-  const { girl, sfx } = S,
-    f = make(S, 'oma', PEOPLE.oma, x + 0.3, z + 0.22, 0);
+export function grandma(S, x, z, bench, yaw = 0) {
+  // (on the right half of the seat, in front of its front slat; turned with the bench, her card square to it)
+  const c = Math.cos(yaw),
+    s = Math.sin(yaw),
+    { girl, sfx } = S,
+    f = make(S, 'oma', PEOPLE.oma, x + 0.3 * c + 0.22 * s, z - 0.3 * s + 0.22 * c, 0);
+  if (yaw) f.yaw = yaw;
   f.lift = 0.13;
   f.face = -1;
   // her card stays square to the bench: turned after the camera, its far end (the knitting) went back into the seat (Oscar: "the wool scarf is partly inside the bench")

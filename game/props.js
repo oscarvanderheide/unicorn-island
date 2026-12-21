@@ -424,10 +424,12 @@ export function fountain(S, x, y, z) {
   return api;
 }
 /** a bench of painted wood. A tap: she walks round to the front, hops on and sits; any push on the stick, or a touch, and she is up */
-export function bench(S, x, y, z, seat = 0) {
-  // (`seat`: where on it she sits, off the middle: somebody may have the other half)
+export function bench(S, x, y, z, seat = 0, yaw = 0) {
+  // (`seat`: where on it she sits, off the middle: somebody may have the other half; `yaw`: turned, its front towards
+  // (sin yaw, cos yaw), as a house's front: grandma's, along her wall)
   const g = new THREE.Group();
   g.position.set(x, y, z);
+  g.rotation.y = yaw;
   S.root.add(g);
   const add = (w, h, d, col, px, py, pz, rx = 0) => {
     const m = m3(new THREE.BoxGeometry(w, h, d), col);
@@ -443,12 +445,16 @@ export function bench(S, x, y, z, seat = 0) {
     add(0.06, 0.86, 0.06, '#5f9fae', s * 0.46, 0.43, -0.22);
     add(0.06, 0.05, 0.46, '#5f9fae', s * 0.46, 0.52, -0.03);
   }
-  return seatOn(S, g, x, y, z, seat);
+  return seatOn(S, g, x, y, z, seat, yaw);
 }
-export function seatOn(S, g, x, y, z, seat = 0) {
+export function seatOn(S, g, x, y, z, seat = 0, yaw = 0) {
   S.wall(x, z - 0.06, 0.62, 0.3);
   const { girl, sfx } = S,
-    [wx, wz] = S.at([x, z]);
+    [wx0, wz0] = S.at([x, z]),
+    // (the middle, moved so that where she sits below, wx + seat, wz + 0.1, turns with the bench: `seat` along it, a
+    // hand's width forward)
+    wx = wx0 + seat * Math.cos(yaw) + 0.1 * Math.sin(yaw) - seat,
+    wz = wz0 - seat * Math.sin(yaw) + 0.1 * Math.cos(yaw) - 0.1;
   let mode = null,
     t = 0,
     sits = 0;
