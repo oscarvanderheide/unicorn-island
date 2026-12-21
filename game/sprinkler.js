@@ -2,7 +2,7 @@
 // nice to get an actual piece of equipment we could use"). She takes it out of the shed and carries it; a tap on it puts it
 // down where she stands and it starts to turn, throwing two arcs of drops round itself. Every drop really flies and
 // falls. Where drops land on bare grass a daisy comes up now and then; who stands in the spray gets wet: she hops, the
-// sleeping gardener jumps awake. After a little while a small paper rainbow stands in the spray. A tap on it picks it up
+// sleeping gardener jumps awake. (No rainbow any more: Oscar, 2026-12-21, "its too buggy to get it right. just the water droplets is fine".) A tap on it picks it up
 // again, a tap on the shed with it in her hands puts it back.
 import { THREE, paper, rng } from './kit.js';
 
@@ -50,11 +50,18 @@ export function sprinkler(S, o) {
   touch.position.y = 0.2;
   g.add(touch);
 
-  // the drops: a pool of small balls, each one thrown and falling
-  const dropGeo = new THREE.SphereGeometry(0.035, 6, 5),
+  // the drops: a pool of paper teardrops, flat cut-outs that face the camera and point the way they fly, each one
+  // thrown and falling (Oscar, 2026-12-21: "can we make the water droplets paper style": they were small balls)
+  const tear = new THREE.Shape();
+  tear.moveTo(0.075, 0);
+  tear.quadraticCurveTo(0.0, 0.05, -0.045, 0.03);
+  tear.quadraticCurveTo(-0.075, 0, -0.045, -0.03);
+  tear.quadraticCurveTo(0.0, -0.05, 0.075, 0);
+  const dropGeo = new THREE.ShapeGeometry(tear, 5),
     drops = [];
   for (let i = 0; i < 56; i++) {
-    const m = new THREE.Mesh(dropGeo, paper(WATER[i % 3]));
+    const m = new THREE.Mesh(dropGeo, paper(WATER[i % 3], { side: THREE.DoubleSide }));
+    m.scale.setScalar(1.35);
     m.visible = false;
     S.root.add(m);
     drops.push({ m, on: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0 });
@@ -82,23 +89,6 @@ export function sprinkler(S, o) {
     if (flowers.filter(q => !q.out).length > 18) flowers.find(q => !q.out).out = true;
     sfx.pop && sfx.pop(0.5);
   };
-  // the rainbow: four bows of card standing in the spray, coming when it has turned a while
-  const bow = new THREE.Group();
-  ['#e98f8f', '#f2c65c', '#9ed9cf', '#9fc0e8'].forEach((c, i) => {
-    const m = new THREE.Mesh(
-      new THREE.RingGeometry(1.0 - i * 0.09, 1.08 - i * 0.09, 28, 1, 0, Math.PI),
-      new THREE.MeshBasicMaterial({
-        color: c,
-        transparent: true,
-        opacity: 0,
-        side: THREE.DoubleSide,
-        depthWrite: false
-      })
-    );
-    bow.add(m);
-  });
-  bow.userData.live = true;
-  S.root.add(bow);
 
   // where it is: 'shed' (inside), 'held', 'down' (on the grass, turning)
   let mode = 'shed',
@@ -190,7 +180,6 @@ export function sprinkler(S, o) {
       flowers: flowers.length,
       grown,
       hits,
-      bow: +bow.children[0].material.opacity.toFixed(2)
     }),
     step({ dt }) {
       tick += dt;
@@ -227,6 +216,8 @@ export function sprinkler(S, o) {
         d.y += d.vy * dt;
         d.z += d.vz * dt;
         d.m.position.set(d.x, d.y, d.z);
+        // (its tail behind it: the point leads, down the way it falls)
+        d.m.rotation.z = Math.atan2(d.vy, d.vx) + Math.PI;
         if (d.y < o.y + 0.9 && d.vy < 0) {
           // on her: she hops, and the water flies off her
           if (wetT <= 0 && !S.playing() && Math.hypot(d.x + ox - girl.x, d.z + oz - girl.z) < 0.4 && mode === 'down') {
@@ -257,14 +248,6 @@ export function sprinkler(S, o) {
           flowers.splice(i, 1);
         }
       }
-      // the rainbow stands behind the spray once it has turned for a few seconds
-      const want = on && since > 3.5 ? 0.55 : 0;
-      bow.position.set(at[0], o.y + 0.05, at[1] - 0.9);
-      bow.children.forEach((m, i) => {
-        m.material.opacity += (want - m.material.opacity) * Math.min(1, dt * (want ? 0.8 : 3));
-        m.visible = m.material.opacity > 0.01;
-        m.scale.setScalar(1.7 + i * 0.0);
-      });
     }
   };
 }
