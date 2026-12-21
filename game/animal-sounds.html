@@ -1,0 +1,97 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Animal sounds</title>
+<!-- A listening board (like sounds.html for the music): a few options per animal, tap to hear, heart to pick. Not part of
+     the game. The sounds and their sources: animal-sounds/ and its CREDITS.md. -->
+<style>
+html,body{margin:0;min-height:100%;background:#e6d7bb}
+body{font:600 14px/1.25 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;color:#5a4636;padding:10px max(12px,env(safe-area-inset-right)) 40px max(12px,env(safe-area-inset-left));box-sizing:border-box}
+main{max-width:900px;margin:0 auto}
+h1{margin:0;font-size:19px}
+p{margin:2px 0 10px;font-weight:500;color:#7a6250}
+section{background:#fbf5ea;border-radius:14px;padding:8px 10px 10px;margin-bottom:10px;box-shadow:1px 3px 6px rgba(60,40,30,.18)}
+h2{margin:0 0 6px;font-size:16px}
+.row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media (max-width:560px){.row{grid-template-columns:repeat(2,1fr)}}
+.opt{display:flex;background:#f1e6d3;border-radius:10px;overflow:hidden}
+.opt.on{background:#f6c9d6}
+.opt.playing{outline:3px solid #7fa676}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.play{flex:1;min-width:0;min-height:52px;text-align:left;padding:6px 0 6px 10px}
+.play small{display:block;font-weight:500;color:#7a6250}
+.heart{width:42px;font-size:20px;color:#b5a288}
+.on .heart{color:#b83562}
+#copy{border-radius:10px;padding:12px 16px;background:#4f7547;color:#fff}
+#list{font-weight:500;margin:0 0 8px}
+</style>
+<main>
+<h1>Animal sounds</h1>
+<p>Tap to hear, ♥ the one you like for each animal. No sound? Check the phone's mute switch.</p>
+<div id="board"></div>
+<section><h2>Your picks</h2><div id="list"></div><button id="copy">Copy picks</button></section>
+</main>
+<script>
+const KINDS = [
+  ['now', 'Now', 'in the game'],
+  ['made1', 'Made 1', 'realistic'],
+  ['made2', 'Made 2', 'small, soft'],
+  ['real1', 'Real 1', 'recording'],
+  ['real2', 'Real 2', 'recording']
+];
+const ANIMALS = [['cow', '🐄 Cow'], ['sheep', '🐑 Sheep'], ['pig', '🐖 Pig'], ['duck', '🦆 Duck'], ['cat', '🐈 Cat'], ['dog', '🐕 Dog']];
+const NOTE = { 'sheep-real2': 'lamb', 'cat-real1': 'kitten', 'pig-real2': 'one deep grunt', 'duck-real2': 'several ducks' };
+const KEY = 'unicorn-animal-sound-picks';
+let picks = {};
+try { picks = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+let ac = null, src = null;
+const files = {}, bufs = {};
+const load = id => (files[id] ||= fetch(`animal-sounds/${id}.m4a`).then(r => { if (!r.ok) throw Error(id); return r.arrayBuffer(); }));
+async function play(id, box) {
+  ac ||= new (window.AudioContext || window.webkitAudioContext)();
+  ac.resume();
+  try {
+    bufs[id] ||= await ac.decodeAudioData((await load(id)).slice(0));
+  } catch { delete files[id]; box.querySelector('small').textContent = 'did not load, tap again'; return; }
+  if (src) src.stop();
+  document.querySelectorAll('.playing').forEach(b => b.classList.remove('playing'));
+  const s = (src = ac.createBufferSource());
+  s.buffer = bufs[id];
+  s.connect(ac.destination);
+  s.onended = () => src === s && box.classList.remove('playing');
+  box.classList.add('playing');
+  s.start();
+}
+const boxes = [];
+for (const [a, name] of ANIMALS) {
+  const sec = document.createElement('section');
+  sec.innerHTML = `<h2>${name}</h2><div class="row"></div>`;
+  for (const [k, label, what] of KINDS) {
+    const id = `${a}-${k}`, box = document.createElement('div');
+    box.className = 'opt';
+    box.innerHTML = `<button class="play">${label}<small>${NOTE[id] || what}</small></button><button class="heart" aria-label="Pick ${a} ${label}">♥</button>`;
+    box.querySelector('.play').onclick = () => play(id, box);
+    box.querySelector('.heart').onclick = () => {
+      if (picks[a] === label) delete picks[a]; else picks[a] = label;
+      try { localStorage.setItem(KEY, JSON.stringify(picks)); } catch {}
+      show();
+    };
+    boxes.push([box, a, label]);
+    sec.lastChild.append(box);
+    load(id).catch(() => delete files[id]);
+  }
+  document.getElementById('board').append(sec);
+}
+const text = () => ANIMALS.map(([a]) => `${a}: ${picks[a] || 'none yet'}`).join(', ');
+function show() {
+  for (const [b, a, l] of boxes) {
+    b.classList.toggle('on', picks[a] === l);
+    b.lastChild.setAttribute('aria-pressed', picks[a] === l);
+  }
+  document.getElementById('list').textContent = text();
+  document.getElementById('copy').textContent = 'Copy picks';
+}
+document.getElementById('copy').onclick = e =>
+  navigator.clipboard.writeText('Animal sounds: ' + text()).then(() => (e.target.textContent = 'Copied'), () => (e.target.textContent = 'Could not copy, select the text above'));
+show();
+</script>
