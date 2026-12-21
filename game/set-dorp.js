@@ -399,28 +399,11 @@ export default {
       root.add(fall);
     }
     {
-      // the pond's sill: flat stones either side of a gap a paper boat wide, a lip of white water spilling through it
+      // the pond's outlet: only the pond's own rim of small stones and the rushes. (The four big flat stones that lay
+      // here as a sill went: raised they looked as if they floated, flat they meant nothing. Oscar, 2026-12-21: "is that
+      // supposed to represent something?")
       const [sx, sz] = SILL.at,
         [ux, uz] = SILL.u;
-      [
-        [-0.86, 0.34, 0.24, 0.09],
-        [-1.3, 0.26, 0.2, 0.06],
-        [0.88, 0.36, 0.25, 0.08],
-        [1.33, 0.24, 0.2, 0.05]
-      ].forEach(([o, rx, rz, hh], k) => {
-        const x = sx - uz * o + ux * 0.05,
-          z = sz + ux * o + uz * 0.05;
-        // (on the bank, clear of the cut, and standing down into the ground: over the cut's edge they hung in the air.
-        // Oscar, 2026-12-21: "some stones appear to be floating here")
-        // (and flat in the grass, as the lanes' stepping stones lie, throwing no shadow: standing a hand high with a dark
-        // edge they still read as slabs in the air. Oscar again, the same day: "as if there are stones floating")
-        const st = slab(blob(x, z, rx, rz, 300 + k, 9), H_GRASS + 0.022 + k * 0.002, 0.6, paper('#cfc8ba'), paper('#cfc8ba'));
-        st.castShadow = false;
-        st.traverse(m => (m.castShadow = false));
-        root.add(st);
-        // (solid: nobody squeezes round the throat along the rim)
-        S.solid({ x, z, r: rx });
-      });
       // rushes along the pond's rim on both sides of the sill, as far as where the pond widens: the throat is shut to
       // who would wade round the stones (the pond's open water further in is hers to swim, as before)
       {
