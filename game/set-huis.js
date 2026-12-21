@@ -248,7 +248,7 @@ const SNORE = ['#bba6ea', '#8fbfe0'].map(colour => ({
   w: 100,
   h: 100,
   frames: 1,
-  size: 0.3,
+  size: 0.18,
   thing: true,
   draw(g) {
     const cut = (...pts) => P(pts);
