@@ -74,7 +74,20 @@ export function sandKids(S, o) {
     fetch = false,
     // (the ball as it lay when they came: only one that somebody has kicked since is rolled back)
     seen = o.ball ? o.ball.kicks : 0,
-    clock = 0;
+    clock = 0,
+    // the slide (Oscar, 2026-12-21: "would be nice to have kids going on the slide every now and then"): who stands by
+    // goes up its ladder and down its chute between other things. null, or { ph: 'to' | 'climb' | 'sit' | 'whoosh' | 'back', t }
+    ride = null,
+    rideIn = 14,
+    rides = 0;
+  const SL = o.slide ? { x: o.slide[0] + ox, z: o.slide[1] + oz, TOP: 1.25, X0: 0.9, X1: 2.95, Y1: 0.2 } : null,
+    ground = f => {
+      f.y = o.y;
+      f.floatY = undefined;
+    },
+    aloft = (f, h) => {
+      f.floatY = f.y = o.y + h;
+    };
   const digger = () => kids.find(k => k.at === 0),
     roller = () => kids.find(k => k.at === 1);
   const flatten = () => {
@@ -139,10 +152,16 @@ export function sandKids(S, o) {
       flats,
       helped,
       trading: trading > 0,
+      ride: ride ? ride.ph : null,
+      rides,
       fetch,
       digger: digger().i,
       at: kids.map(k => [+(k.f.x - ox).toFixed(2), +(k.f.z - oz).toFixed(2)])
     }),
+    /** (tests) the one who stands by goes on the slide now */
+    slide() {
+      rideIn = 0;
+    },
     /** (tests) trade places now */
     trade() {
       turn = 0;
@@ -157,12 +176,53 @@ export function sandKids(S, o) {
         k.moved = false;
         k.hello = Math.max(0, k.hello - dt);
       }
-      if (!near && !trading) return;
+      if (!near && !trading && !ride) return;
       const D = digger(),
         R = roller();
       // she (or her sister, or the unicorn) runs over the mound: flat it goes
       if (up > 0.5 && !trading && Math.hypot(g.x - M[0], g.z - M[1]) < 0.36 && g.walking) flatten();
-      if (trading) {
+      if (ride) {
+        // up the ladder rung by rung, a moment on the platform, down the chute, a hop off its end, and back to the spot
+        const f = R.f;
+        ride.t += dt;
+        if (ride.ph === 'to') {
+          if (walkTo(R, SL.x - 0.38, SL.z + 0.02, dt, 1.4)) ride = { ph: 'climb', t: 0 };
+        } else if (ride.ph === 'climb') {
+          const k = Math.min(1, ride.t / 1.3),
+            rung = Math.floor(k * 5) / 5;
+          f.x = SL.x - 0.14 + 0.5 * rung;
+          f.z = SL.z + 0.02;
+          f.face = 1;
+          aloft(f, SL.TOP * rung);
+          if (k >= 1) ride = { ph: 'sit', t: 0 };
+        } else if (ride.ph === 'sit') {
+          f.x = SL.x + SL.X0 - 0.15;
+          aloft(f, SL.TOP + 0.04);
+          if (ride.t > 0.9) {
+            ride = { ph: 'whoosh', t: 0 };
+            S.sfx.swish ? S.sfx.swish(1) : S.sfx.pop();
+          }
+        } else if (ride.ph === 'whoosh') {
+          const k = Math.min(1, ride.t / 0.8),
+            lx = SL.X0 - 0.15 + (SL.X1 + 0.3 - SL.X0) * k * k;
+          f.x = SL.x + lx;
+          aloft(f, lx <= SL.X0 ? SL.TOP : lx >= SL.X1 ? SL.Y1 : SL.TOP - ((SL.TOP - SL.Y1) * (lx - SL.X0)) / (SL.X1 - SL.X0));
+          if (k >= 1) {
+            ground(f);
+            f.x = SL.x + SL.X1 + 0.45;
+            f.hopV = 2.4;
+            rides++;
+            S.sfx.hello && S.sfx.hello();
+            ride = { ph: 'back', t: 0 };
+          }
+        } else if (ride.t > 0.7 && walkTo(R, SPOTS[1][0], SPOTS[1][1], dt)) {
+          ride = null;
+          rideIn = 26 + ((pats + rides) % 4) * 6;
+          glance = 1.5;
+        }
+        R.riding = ride && (ride.ph === 'sit' || ride.ph === 'whoosh');
+        R.f.with = null;
+      } else if (trading) {
         // they change places on foot, each keeping to his own side of the line between the two spots, so they pass
         // beside each other and not through each other
         const a = walkTo(D, SPOTS[1][0], SPOTS[1][1], dt),
@@ -227,8 +287,23 @@ export function sandKids(S, o) {
           if (Math.abs(at.x - R.f.x) > 0.15) R.f.face = Math.sign(at.x - R.f.x);
         }
         // their turn is over: when the mound stands, nobody is after the ball and she is not right on top of them
+        // a go on the slide, when nothing else is on and she is not on it or at its ladder herself
+        rideIn -= dt;
+        if (
+          SL &&
+          rideIn <= 0 &&
+          !fetch &&
+          ballWait <= 0 &&
+          !S.playing() &&
+          Math.hypot(R.f.x - SPOTS[1][0], R.f.z - SPOTS[1][1]) < 0.1 &&
+          Math.hypot(g.x - SL.x - 1.2, g.z - SL.z) > 2.6
+        ) {
+          ride = { ph: 'to', t: 0 };
+          turn = Math.max(turn, 10);
+        }
         turn -= dt;
         if (
+          !ride &&
           turn <= 0 &&
           up >= 0.95 &&
           !fetch &&
@@ -246,8 +321,8 @@ export function sandKids(S, o) {
         const f = k.f,
           sits = !trading && k.at === 0 && !k.moved && Math.hypot(f.x - SPOTS[0][0], f.z - SPOTS[0][1]) < 0.1;
         k.bob = Math.max(0, (k.bob || 0) - dt);
-        const fr = k.moved ? 1 + (Math.floor(k.walk / 0.11) % WALK) : sits ? SIT : 0;
-        f.sink = sits ? sitDown(f) + (k.bob > 0.1 ? 0.03 : 0) : 0;
+        const fr = k.moved ? 1 + (Math.floor(k.walk / 0.11) % WALK) : sits || k.riding ? SIT : 0;
+        f.sink = sits ? sitDown(f) + (k.bob > 0.1 ? 0.03 : 0) : k.riding ? sitDown(f) : 0;
         if (fr !== k.shown) {
           k.shown = fr;
           f.setFrame(fr);

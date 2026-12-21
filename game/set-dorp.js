@@ -683,7 +683,7 @@ export default {
         [-18.2, 0.2],
         [-19.3, -1.7],
         [-20.4, -3.6],
-        [-21.4, -5.4]
+        [-21.2, -5.6]
       ],
       0.8,
       71
@@ -835,8 +835,8 @@ export default {
       S.routes(nodes, edges);
     }
     // the playground's sand, on the park's grown west shoulder: about 14 by 8 steps of it
-    const PLAY = [-25.0, -8.4];
-    lay(blob(PLAY[0], PLAY[1], 5.9, 3.5, 68, 48, 0.05), sandP);
+    const PLAY = [-25.6, -8.6];
+    lay(blob(PLAY[0], PLAY[1], 6.7, 3.8, 68, 48, 0.05), sandP);
 
     /* ---------------- her house, on the terrace ---------------- */
     const HOUSE = cottage(S, HX, H_HIGH, HZ, 'voordeur', { onTap: () => (post && post.tapHouse('home')) || HOUSE.toggle() }); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
@@ -993,8 +993,8 @@ export default {
     const OMA_BENCH = HOUSES.oma.loc(-1.15, HOUSES.oma.d / 2 + 0.55);
     // two benches looking at the pond, one at the square
     const benches = [
-      [PLAY[0] - 3.6, PLAY[1] - 3.9],
-      [PLAY[0] + 3.4, PLAY[1] - 3.9], // (at the sand's back margins: the middle and the front stay free for running)
+      [PLAY[0] - 4.2, PLAY[1] - 4.2],
+      [PLAY[0] + 4.4, PLAY[1] - 4.1], // (at the sand's back margins: the middle and the front stay free for running)
       OMA_BENCH // grandma's, against her plain wall beside her front door
     ].map(([x, z], i) => bench(S, x, H_GRASS, z, 0));
     // lanterns, each beside a path: a tap lights one, a tap puts it out (Oscar: "let me turn them on")
@@ -1039,20 +1039,24 @@ export default {
     // left flank; the middle and the front are free (docs/islands/dorp-v3-plan.md)
     // (2026-12-21, Oscar: "the placement of the things in the playground looks weird": they stood far apart round a big
     // empty sand. Now close together in one row across a smaller sand, the children playing in front of them)
-    const SS = [PLAY[0] - 3.9, PLAY[1] - 0.2],
-      SW = [PLAY[0] - 1.0, PLAY[1] - 1.5],
-      SL = [PLAY[0] + 1.7, PLAY[1] - 1.4];
+    // (and later that day: "the slide ends right at a point where the ground is heightened. the seesaw and swing are also
+    // stupid close together. you can make it bigger": a wider sand, four steps between the toys, and the slide's end a
+    // good three steps of open sand short of the hill)
+    const SS = [PLAY[0] - 5.3, PLAY[1] + 0.4],
+      SW = [PLAY[0] - 1.9, PLAY[1] - 1.8],
+      SL = [PLAY[0] + 0.7, PLAY[1] - 1.5];
     const theSwing = swing(S, SW[0], H_GRASS + 0.015, SW[1]),
       theSlide = slide(S, SL[0], H_GRASS + 0.015, SL[1]),
       theSeesaw = seesaw(S, SS[0], H_GRASS + 0.015, SS[1]); // (at the front of the sand, left of the slide's ladder: both ends on the sand)
     // the ball, and the dog who lives on the fountain square and fetches it (dog.js). It waits at the front of the sand,
     // between the swing and the slide's ladder, in the open (Oscar, 2026-12-07: behind the slide it was too hard to see)
-    const theBall = ball(S, PLAY[0] + 2.4, H_GRASS + 0.015, PLAY[1] + 1.9),
+    const theBall = ball(S, PLAY[0] + 3.6, H_GRASS + 0.015, PLAY[1] + 2.2),
       theDog = dog(S, SQ[0] - 1.5, SQ[1] + 1.2, theBall); // on the square, in the open
     // two village children in the open front of the sand: one pats a mound, the other rolls the ball back (sandkids.js)
     const theKids = sandKids(S, {
-      mound: [PLAY[0] - 0.9, PLAY[1] + 1.6],
-      stand: [PLAY[0] + 1.6, PLAY[1] + 0.7],
+      mound: [PLAY[0] - 1.6, PLAY[1] + 1.7],
+      stand: [PLAY[0] + 2.2, PLAY[1] + 0.9],
+      slide: SL,
       y: H_GRASS + 0.02,
       ball: theBall,
       dog: theDog,
@@ -1488,8 +1492,8 @@ export default {
       ['pine', 1.2, -8.9, 1.8],
       ['pine', 4.0, -8.3, 1.6],
       // the park: at the sand's back corners and on the curving bank
-      [LEAF, -30.0, -11.7, 0.55, 1.0],
-      [LEAF2, -20.3, -12.3, 0.55, 1.1],
+      [LEAF, -31.6, -12.3, 0.55, 1.0],
+      [LEAF2, -20.3, -12.6, 0.55, 1.1],
       // the park's ridge: small pines and low round trees along its south edge (low, and as far from the sand as the
       // ridge is deep: from the playground's camera they stand below the children's feet, not in front of them)
       ['pine', -31.9, -1.7, 1.15],
@@ -1751,12 +1755,12 @@ export default {
         { name: 'bocht', zone: [-5.5, -11.6, -1.0, -3.4], span: 9, tall: 7, rise: 0.5 }, // the bend and the stair down: gliding with her, the treads and her feet in view
         {
           name: 'speeltuin',
-          zone: [PLAY[0] - 6.6, PLAY[1] - 4.4, PLAY[0] + 6.2, PLAY[1] + 3.9],
+          zone: [PLAY[0] - 7.4, PLAY[1] - 4.6, PLAY[0] + 6.6, PLAY[1] + 4.1],
           ax: PLAY[0],
           az: PLAY[1] + 0.4,
           fx: 0.45,
           fz: 0.4,
-          span: 11.5,
+          span: 13,
           rise: 0.37,
           yaw: 0.12
         }, // the playground, from its entrance at a child's height

@@ -105,7 +105,7 @@ export function dorpLand() {
       // (2026-12-21, grown to the north-west and the south: the playground and the gardens each moved three steps away
       // from the pond and the square, a wooded bank in the room between. Oscar: "the areas need to feel a bit more
       // separated. so maybe island needs to be enlarged to accomodate")
-      ...q([-33.3, -2.0], [-35.5, -16.0], [-21.5, -14.2], 14), // the playground's shoulder
+      ...q([-33.3, -2.0], [-39.5, -16.5], [-21.5, -14.2], 16), // the playground's shoulder (grown again the same day: "you can make it bigger")
       ...q([-21.5, -14.2], [-18.0, -18.9], [-8.25, -17.7], 10), // behind her house
       ...q([-8.25, -17.7], [2.4, -17.65], [3.8, -9.8], 10),
       ...q([3.8, -9.8], [9.5, -12.2], [12.6, -8.6], 8), // the forest's bridge lands at x 10.2
