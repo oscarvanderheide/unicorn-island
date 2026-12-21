@@ -752,8 +752,7 @@ export default {
     // Water trickles out of the back wall and runs along a groove in the floor towards the bud, but the groove is cut in
     // three: in each gap lies a round stone set in the floor with its own bit of groove on it, bent inwards. A tap on
     // the wheel of the same colour: she walks up and turns it a quarter round (a grind, a thud). The water runs as far as the bits join up; where they
-    // do not, it stops at the edge and pools, and that stone jiggles. Turned right, it runs on; turned so its bit leads
-    // nowhere, the water fills it and spills out over its edge. All three right and it reaches the bud, which drinks and
+    // do not, it just ends at the edge, and that stone's wheel pulses. Before a stone turns the water runs back off it. All three right and it reaches the bud, which drinks and
     // opens (Oscar: the puzzles were "too stupid", the three stones to lift aside were three taps in any order; this one is
     // worked out by watching where the water goes)
     const ribbonOn = (curve, w, y, mat, parent = root, N = 40) => {
@@ -870,9 +869,15 @@ export default {
         w.geometry.setDrawRange(0, 0);
         return w;
       });
-      const d = { g, ...q, i, len: c.getLength(), water, f: 0, from: 0, rot: -q.r * (Math.PI / 2), turning: 0, wob: 0 };
-      const wheel = paperCard(200, 200, wheelDrawing(wheelColors[i]), 1.32);
-      wheel.position.set(2.96 + i * 1.33, 0.76, -D / 2 + 0.32);
+      const d = { g, ...q, i, len: c.getLength(), water, f: 0, from: 0, rot: -q.r * (Math.PI / 2), turning: 0, due: false, wob: 0 };
+      const wheel = paperCard(200, 200, wheelDrawing(wheelColors[i]), 0.66); // (half the size: Oscar, 2026-12-22)
+      wheel.position.set(2.96 + i * 1.33, 0.66, -D / 2 + 0.32);
+      // (a finger's target about as big as the wheel was before)
+      const hit = new THREE.Mesh(
+        new THREE.CircleGeometry(0.56, 16),
+        new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+      );
+      wheel.add(hit);
       wheel.userData.live = true;
       root.add(wheel);
       d.wheel = wheel;
@@ -887,15 +892,15 @@ export default {
     };
     let turningOne = null;
     const turn = d => {
-      if (d.turning > 0 || S.playing()) return;
+      if (d.turning > 0 || d.due || S.playing()) return;
       turningOne = d;
       S.walkBeside(
         ...S.at([d.wheel.position.x, -1.7]),
         () => {
-          if (turningOne !== d || d.turning > 0) return;
+          if (turningOne !== d || d.turning > 0 || d.due) return;
           girl.poseName = 'hold';
-          d.r++;
-          d.turning = 0.45;
+          // (the stone moves once the water has run back off it: it never turns with water on it)
+          d.due = true;
           sfx.whirr();
         },
         0.85,
@@ -911,20 +916,28 @@ export default {
       root.add(slab(blob(x, z, 0.55, 0.4, 977, 32, 0.03), 0.049, 0.049, P('stone'), P('stone2')));
       root.add(slab(blob(x, z, 0.45, 0.32, 977, 32, 0.03), 0.065, 0.02, waterMat, whiteEdge));
     }
-    // the basin at the bud's foot: fills when the water gets there
-    const basin = new THREE.Group();
-    basin.position.set(BASIN[0], 0, BASIN[1]);
-    basin.userData.live = true;
-    root.add(basin);
-    root.add(slab(blob(BASIN[0], BASIN[1], 0.55, 0.42, 978, 20, 0.06), 0.012, 0.012, P('floor2'), P('floor2')));
-    basin.add(slab(blob(0, 0, 0.48, 0.35, 979, 20, 0.06), 0.064, 0.06, waterMat, whiteEdge));
-    basin.scale.setScalar(0.01);
-    // where it stops, it pools
-    const pool = new THREE.Group();
-    pool.userData.live = true;
-    root.add(pool);
-    pool.add(slab(blob(0, 0, 0.3, 0.22, 980, 16, 0.08), 0.07, 0.01, waterMat, whiteEdge));
-    pool.scale.setScalar(0.01);
+    // at the bud's foot the earth drinks: it turns dark and wet, and rings run out over it (Claude's, for Oscar 2026-12-22,
+    // "the way that when the water gets to the plant and it sort of fills up the area ... doesn't look so nice": it was a
+    // blob of water swelling up)
+    const soil = slab(blob(BASIN[0], BASIN[1], 0.55, 0.42, 978, 20, 0.06), 0.012, 0.012, P('floor2'), P('floor2'));
+    const soilMat = paper('#e3c58f').clone(),
+      SOIL = [new THREE.Color('#e3c58f'), new THREE.Color('#a5835c')];
+    soil.material = soilMat;
+    delete soil.userData.slab;
+    soil.userData.live = true;
+    root.add(soil);
+    const ripples = [0, 1].map(() => {
+      const m = new THREE.Mesh(
+        new THREE.RingGeometry(0.86, 1, 28),
+        new THREE.MeshBasicMaterial({ color: '#f4fbff', transparent: true, depthWrite: false })
+      );
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(BASIN[0], 0.07, BASIN[1]);
+      m.userData.live = true;
+      m.visible = false;
+      root.add(m);
+      return m;
+    });
     // little white flecks that ride the water where it runs, so it is seen to run
     const flecks = SEGS.map(() => {
       const m = new THREE.Mesh(new THREE.CircleGeometry(0.035, 6), new THREE.MeshBasicMaterial({ color: '#f4fbff' }));
@@ -1000,6 +1013,8 @@ export default {
       for (const d of discs) {
         while (!solved3(d)) d.r++;
         d.turning = 0;
+        d.due = false;
+        d.from = d.ends.findIndex(e => (e + d.r) % 4 === d.inn);
         d.rot = -d.r * (Math.PI / 2);
       }
       for (const q of CHAIN) q.f = 1;
@@ -1121,6 +1136,11 @@ export default {
         plate.position.y += ((onPlate ? -0.03 : 0) - plate.position.y) * Math.min(1, dt * 8);
         // 3: the wheels turn their matching stones; the water runs along the way as far as it is joined up, and drains back where it is not
         for (const d of discs) {
+          if (d.due && CHAIN.slice(2 * d.i + 1).every(q => q.f === 0)) {
+            d.due = false;
+            d.r++;
+            d.turning = 0.45;
+          }
           if (d.turning > 0) {
             d.turning -= dt;
             if (d.turning <= 0) {
@@ -1136,21 +1156,21 @@ export default {
           d.wheel.rotation.z = d.rot;
         }
         {
-          // how far the water may go (an index in CHAIN), and where it stops
+          // how far the water may go (an index in CHAIN), and the stone it stops at. Nothing leaks: where the bits do not
+          // join up it simply ends at the edge (Oscar, 2026-12-22: "maybe have no water leaks at all")
           let may = CHAIN.length - 1,
             stop = null;
           for (let k = 1; k < CHAIN.length; k += 2) {
             const d = CHAIN[k];
-            if (d.turning > 0 || !opens(d).includes(d.inn)) {
+            if (d.due || d.turning > 0 || !opens(d).includes(d.inn)) {
               may = k - 1;
-              stop = { at: rim(d.i, d.inn), d };
+              stop = d;
               break;
             }
-            d.from = d.ends.findIndex(e => (e + d.r) % 4 === d.inn);
+            if (d.f === 0) d.from = d.ends.findIndex(e => (e + d.r) % 4 === d.inn);
             if (!opens(d).includes(d.out)) {
               may = k;
-              const o = opens(d).find(e => e !== d.inn);
-              stop = { at: rim(d.i, o), d, spill: true };
+              stop = d;
               break;
             }
           }
@@ -1158,7 +1178,8 @@ export default {
           CHAIN.forEach((q, k) => {
             const before = k === 0 ? 1 : CHAIN[k - 1].f;
             if (k <= may && before >= 1) q.f = Math.min(1, q.f + (dt * v) / q.len);
-            else if (k > may || before < 1) q.f = Math.max(0, q.f - (dt * 3) / q.len);
+            // (it runs back from its far end, one bit after the other)
+            else if (k === CHAIN.length - 1 || CHAIN[k + 1].f === 0) q.f = Math.max(0, q.f - (dt * 12) / q.len);
             if (q.g) {
               // (a stone: the water on its bit, from the side it comes in by)
               q.water.forEach((w, j) => w.geometry.setDrawRange(0, j === q.from ? Math.floor(q.f * w.N) * 6 : 0));
@@ -1166,19 +1187,21 @@ export default {
           });
           const front = CHAIN[may],
             waiting = stop && front.f >= 1;
-          if (stop) pool.position.set(stop.at[0], 0, stop.at[1]);
-          pool.scale.setScalar(
-            Math.max(0.01, pool.scale.x + ((waiting ? 1 : 0) - pool.scale.x) * Math.min(1, dt * (waiting ? 1.2 : 5)))
-          );
           // (the wheel it waits at pulses a little, and goes on doing so now and then: this one)
           for (const d of discs) {
-            d.wob = stop && stop.d === d && waiting && d.turning <= 0 ? d.wob + dt : 0;
+            d.wob = stop === d && waiting && !d.due && d.turning <= 0 ? d.wob + dt : 0;
             const w = d.wob % 3.2;
             d.wheel.scale.setScalar(1 + (w > 0.4 && w < 1.2 ? Math.sin(((w - 0.4) * Math.PI) / 0.8) * 0.08 : 0));
           }
           const last = CHAIN[CHAIN.length - 1];
           basinF = Math.max(0, Math.min(1, basinF + (last.f >= 1 ? dt * 1.5 : -dt * 2)));
-          basin.scale.setScalar(Math.max(0.01, basinF));
+          soilMat.color.lerpColors(SOIL[0], SOIL[1], basinF);
+          ripples.forEach((m, i) => {
+            const k = (time * 0.8 + i * 0.5) % 1;
+            m.visible = basinF > 0 && !drank;
+            m.scale.setScalar(0.12 + k * 0.4);
+            m.material.opacity = (1 - k) * 0.85 * basinF;
+          });
           SEGS.forEach((q, k) => {
             const m = flecks[k];
             m.visible = q.f >= 1;

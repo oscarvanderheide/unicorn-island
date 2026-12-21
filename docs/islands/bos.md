@@ -141,6 +141,14 @@ Oscar: "the puzzles in the cave are also ... well ... too stupid. we can be more
 - A save from after the egg finds all three solved, as before (`openAll`). The coins are still `hol0` to `hol2`.
 - Tests: `t-paper-play.mjs` `ONLY=egg` (real drags on the sheet, keys and taps on the ball, taps on the stones), `t-paper-holways.mjs`.
 
+## 2026-12-22: Oscar's notes from a playthrough
+
+- **Harp:** with no string on it the harpist keeps his hands off it (in his lap, or a shrug) and sounds no harp notes.
+- **Hide and seek:** she stands clear of the beech's roots facing us, hands over her eyes, and paper numbers 1 to 10 float up, cut like the sleepers' Z's ("counting in letters from 1 to 10").
+- **The witch's wishes:** who has it, a red arrow, the thing ("we don't need to find the grandma, but we need to get something from her").
+- **Cave:** the rock reaches further north (to the right in the east view); the mouth is higher than the big sister.
+- **Water puzzle:** the wheels half the size; no leaks or puddles; the water runs back off a stone before it turns; at the bud the earth darkens and rings run out (mine) instead of a swelling blob.
+
 ## From the plan
 
 Moved here from `docs/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
