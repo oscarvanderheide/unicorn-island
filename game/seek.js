@@ -193,7 +193,9 @@ const COVER = {
     // at home, beside her house: a washing line with small clothes (a T-shirt, trousers, a dress, socks) and a laundry basket
     // under it, which she crouches behind (Oscar: "the things on it should be smaller and more recognizable")
     {
-      w: 250,
+      // (2026-12-21, Oscar: "you can even make it wider, like 50% wider": the far post moved out, a towel and a small
+      // red shirt more on the line)
+      w: 375,
       h: 200,
       size: 1.06,
       top: 0.32,
@@ -211,7 +213,7 @@ const COVER = {
           fn();
           g.restore();
         };
-        for (const x of [22, 228]) {
+        for (const x of [22, 353]) {
           piece(
             g,
             '#8D6A48',
@@ -236,8 +238,10 @@ const COVER = {
         }
         line(g, '#E2D6C1', 2.4, [
           [22, 32],
-          [125, 40],
-          [228, 32]
+          [125, 41],
+          [187, 43],
+          [250, 41],
+          [353, 32]
         ]);
         blow(69, 38, 1, () => {
           // a pink T-shirt with a mint stripe
@@ -341,8 +345,53 @@ const COVER = {
               ])
             );
         });
+        blow(262, 41, 0.6, () => {
+          // a cream towel with a pink stripe
+          piece(
+            g,
+            '#F4ECDC',
+            P([
+              [243, 40],
+              [281, 40],
+              [281, 104],
+              [243, 104]
+            ])
+          );
+          ink(
+            g,
+            '#F4A6C4',
+            P([
+              [243, 88],
+              [281, 88],
+              [281, 95],
+              [243, 95]
+            ])
+          );
+        });
+        blow(314, 37, 1.2, () => {
+          // a small red shirt
+          piece(
+            g,
+            '#E98F8F',
+            P([
+              [298, 36],
+              [306, 36],
+              [311, 41],
+              [316, 36],
+              [324, 36],
+              [337, 48],
+              [331, 56],
+              [326, 52],
+              [326, 80],
+              [304, 80],
+              [304, 52],
+              [299, 56],
+              [293, 48]
+            ])
+          );
+        });
         // pegs
-        for (const x of [52, 76, 108, 136, 165, 183, 208, 219])
+        for (const x of [52, 76, 108, 136, 165, 183, 208, 219, 247, 277, 302, 320])
           piece(
             g,
             '#E2803E',

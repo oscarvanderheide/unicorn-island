@@ -851,7 +851,8 @@ const HIDES = {
     // the washing line behind her house on the hill: 2026-12-20, the village redone)
     [0.5, 6.2],
     [11.9, -3.3],
-    [-13.4, -15.3]
+    // (2026-12-21: south onto the open lawn and half again as wide; behind the flowers it was "sort of hidden")
+    [-13.1, -9.9]
   ],
   wei: [
     // (the farm's open south slope, the valley's west mouth under the tall rocks, the giant's lawn: 2026-12-20)
