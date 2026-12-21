@@ -263,6 +263,11 @@ export default {
     // The park's ridge, from the west shore to the lane up to the playground: the pond and the hut south of it, the sand
     // north. The brook's wood, all along its south bank from the pond's lawn to the beach, with an opening at each
     // footbridge: the square north of it, the kitchen gardens south
+    // (the park's ridge stands up; the brook's wood is a bed a finger high: raised, it hid the brook from the south, where
+    // the camera is. Oscar, 2026-12-21: "wtf is this heighted part it looks horrible i cant see the water. behind it")
+    // (and flat, it is ground like any other: she walks among its trees to the water's edge. No lawn that will not be
+    // walked on.)
+    const woodH = i => (i === 0 ? WOOD_H : 0.06);
     const WOOD_H = 0.55,
       brookZ = x => {
         let i = 1;
@@ -306,7 +311,7 @@ export default {
     const H_G = 0.3,
       RISES = [
         { pts: oblong(13.5, -1.3, 3.6, 3.0), h: 0.25 }, // the east knoll, wild flowers on it and no trees (from the zipline's mat they stood in front of her)
-        ...WOODS.map(pts => ({ pts, h: WOOD_H }))
+        ...WOODS.map((pts, i) => ({ pts, h: woodH(i), wood: i === 0 }))
       ];
     shore(S, [
       [SAND, H_SAND, 0.55, sandP],
@@ -314,7 +319,7 @@ export default {
       [ISLE.SAND, H_SAND, 0.55, sandP],
       [ISLE.GRASS, H_GRASS, 0.32, grassP],
       [RISES[0].pts, RISES[0].h, RISES[0].h, grassP],
-      ...WOODS.map(pts => [pts, WOOD_H, WOOD_H, grassP]),
+      ...WOODS.map((pts, i) => [pts, woodH(i), woodH(i), grassP]),
       [HIGH, H_HIGH, H_HIGH, highP]
     ]); // (no darker card under the land here: out in the water it showed as brown ledges between the waves)
 
@@ -505,7 +510,7 @@ export default {
     S.floor(H_HIGH, HIGH);
     // (a wooded bank is no ground at all: nobody stands on it, and an old save from where one stands now finds the
     // nearest grass instead, paper.js)
-    for (const r of RISES) S.floor(r.h === WOOD_H ? null : r.h, r.pts);
+    for (const r of RISES) S.floor(r.wood ? null : r.h, r.pts);
     // (planks over the brook: before the brook under them)
     const decks = FOOTBRIDGES.map(fb => footbridge(S, fb[0], fb[1], H_GRASS, 1.3));
     // the brook is no ground at all, from the pond's sill to the surf: before the green and the sand it is cut out of
