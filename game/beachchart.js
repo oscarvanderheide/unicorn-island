@@ -1,15 +1,17 @@
 import { paperCanvas, rng } from './cut.js';
 
 // One coordinate unit on the chart is one world unit on the beach, on both axes.
-// The water continues past the paper edge south of the pier.
-export function beachChart({ sand, lagoon, rock, seal, turn, jetty, zc, pier, boat, ship, spot, palms }) {
+// The paper is framed on the island: of the long way over from the meadow only the last planks show, in the west
+// (Oscar, 2026-12-21: "too much focus on the bridge to get to the island. proportions feel off"), and things keep their
+// order of size from the beach: the lighthouse and the ship big, the castle and the ice-cream cart small.
+export function beachChart({ sand, lagoon, rock, seal, dune, green, zc, pier, boat, ship, spot, palms }) {
   const c = document.createElement('canvas'),
     g = c.getContext('2d'),
     rand = rng(784);
   c.width = 1620;
   c.height = 1020;
-  g.scale(30, 30);
-  g.translate(31.5, 15.5);
+  g.scale(34, 34);
+  g.translate(25.7, 12.2);
   const ink = '#393332',
     cream = '#fff9e9',
     sea = '#96cbe1',
@@ -59,14 +61,14 @@ export function beachChart({ sand, lagoon, rock, seal, turn, jetty, zc, pier, bo
   }
   g.lineCap = 'round';
   g.lineJoin = 'round';
-  rect(-32, -16, 56, 36, '#f8ebcd');
+  rect(-26, -13, 49, 32, '#f8ebcd');
   // A cut-paper sea, leaving a torn cream margin.
   const rim = [];
   for (const [a, b, u, v] of [
-    [-30.7, -14.7, 21.7, -14.7],
-    [21.7, -14.7, 21.7, 17.7],
-    [21.7, 17.7, -30.7, 17.7],
-    [-30.7, 17.7, -30.7, -14.7]
+    [-25, -11.5, 21.2, -11.5],
+    [21.2, -11.5, 21.2, 17.1],
+    [21.2, 17.1, -25, 17.1],
+    [-25, 17.1, -25, -11.5]
   ]) {
     for (let j = 0; j < 180; j++)
       rim.push([a + ((u - a) * j) / 180 + rand() * 0.16, b + ((v - b) * j) / 180 + rand() * 0.16]);
@@ -76,8 +78,8 @@ export function beachChart({ sand, lagoon, rock, seal, turn, jetty, zc, pier, bo
   g.clip();
   shape(lagoon, '#67c7c1', cream, 0.16);
   for (let i = 0; i < 100; i++) {
-    const x = rand() * 52 - 30,
-      y = rand() * 32 - 14;
+    const x = rand() * 46 - 25,
+      y = rand() * 28 - 11;
     if (i % 3 === 0)
       line(
         [
@@ -109,52 +111,43 @@ export function beachChart({ sand, lagoon, rock, seal, turn, jetty, zc, pier, bo
   g.save();
   g.clip();
   for (let i = 0; i < 490; i++) oval(-23 + rand() * 39, -11 + rand() * 21, 0.06, 0.045, '#b9854544');
-  for (const [x, y, r] of [
-    [-19, -4, 4.7],
-    [-17, -3, 3.8],
-    [-19, 6, 5],
-    [-16.7, 5.6, 3.9]
-  ]) {
-    shape(
-      [
-        [x - r, y],
-        [x, y - r * 1.35],
-        [x + r, y]
-      ],
-      lime
-    );
-    shape(
-      [
-        [x - r, y],
-        [x, y - r * 1.35],
-        [x + 0.3, y]
-      ],
-      '#7fad6c'
-    );
-    shape(
-      [
-        [x - r * 0.36, y - r * 0.86],
-        [x, y - r * 1.35],
-        [x + r * 0.36, y - r * 0.86],
-        [x + r * 0.15, y - r * 0.96],
-        [x, y - r * 0.81],
-        [x - r * 0.18, y - r * 0.98]
-      ],
-      '#ef9872'
-    );
-    for (let i = 0; i < 8; i++) {
-      const a = x + (rand() - 0.5) * r,
-        b = y - r * 0.65 * rand();
-      line(
-        [
-          [a, b],
-          [a - 0.12, b - 0.24]
-        ],
-        jade,
-        0.11
-      );
+  // The green dune under the kite, and the long smooth one that fills the west: rounded rises one before the other from
+  // the north shore to the south, lower where the planks cross.
+  shape(green, lime);
+  shape(dune, '#edc983');
+  const rise = (x, y, w, h) => {
+    const top = u => y - h * Math.pow(Math.cos((u * Math.PI) / 2), 0.75),
+      hill = (from, base) => {
+        const pts = [];
+        for (let i = from; i <= 24; i++) pts.push([x + (i / 24) * w, top(i / 24)]);
+        // (the foot is round as well, so no rise stands on a straight line)
+        for (let i = 24; i >= from; i--) pts.push([x + (i / 24) * w, y + base * Math.cos(((i / 24) * Math.PI) / 2)]);
+        return pts;
+      };
+    shape(hill(-24, 0.55), '#f8dc98');
+    shape(hill(7, 0.55), '#ecc47c');
+    line(hill(-24, 0.55).slice(0, 49), '#c9974f', 0.1);
+    for (const u of [-0.62, -0.3, 0.04, 0.36, 0.66]) {
+      const a = x + u * w,
+        b = top(u) + h * (0.3 + rand() * 0.4);
+      for (const d of [-0.34, 0, 0.34])
+        line(
+          [
+            [a, b],
+            [a + d, b - 0.72 + Math.abs(d) * 0.6]
+          ],
+          '#6d9a50',
+          0.14
+        );
     }
-  }
+  };
+  for (const [x, y, w, h] of [
+    [-18.1, -6.2, 3.5, 3.4],
+    [-18.4, -3.1, 4.2, 3.2],
+    [-18.6, 3.2, 4.2, 3.4],
+    [-18.1, 6.9, 3.7, 3.4]
+  ])
+    rise(x, y, w, h);
   g.restore();
   shape(rock, '#a59d91');
   shape(seal, '#858893');
@@ -169,19 +162,10 @@ export function beachChart({ sand, lagoon, rock, seal, turn, jetty, zc, pier, bo
   }
   boards(
     [
-      [0, -16],
-      [0, jetty],
-      [turn - 2.6, jetty]
-    ],
-    1.2
-  );
-  boards(
-    [
-      [turn, jetty],
-      [turn, zc],
+      [-26, zc],
       [-12.55, zc]
     ],
-    1.2
+    1.1
   );
   boards(
     [
@@ -238,7 +222,7 @@ export function beachChart({ sand, lagoon, rock, seal, turn, jetty, zc, pier, bo
         i * 1.257
       );
   }
-  for (const [x, y] of palms) at(x, y, palm, 0.86);
+  for (const [x, y] of palms) at(x, y, palm, 0.95);
   function shade(color) {
     line(
       [
@@ -262,8 +246,8 @@ export function beachChart({ sand, lagoon, rock, seal, turn, jetty, zc, pier, bo
     }
     oval(0, -2.2, 0.15, 0.15, ink);
   }
-  at(-12.15, 1.9, () => shade(coral), 1.16, 0.13);
-  at(7.4, 1.2, () => shade(jade), 0.94, -0.16);
+  at(-12.15, 1.9, () => shade(coral), 0.98, 0.13);
+  at(7.4, 1.2, () => shade(jade), 0.98, -0.16);
   // Striped beach bar, ice-cream cart and kite.
   at(0, -6.8, () => {
     rect(-2, -0.18, 4, 1.36, wood);
@@ -276,19 +260,24 @@ export function beachChart({ sand, lagoon, rock, seal, turn, jetty, zc, pier, bo
       oval(x + 0.27, -1.36, 0.27, 0.25, col);
     }
   });
-  at(2.45, 0.5, () => {
-    for (const a of [-0.65, 0.65]) oval(a, 0.48, 0.32, 0.32, ink);
-    rect(-1, -0.55, 2, 1, '#e68c90');
-    shape(
-      [
-        [-0.55, -1.49],
-        [0.55, -1.49],
-        [0, -0.55]
-      ],
-      wood
-    );
-    oval(0, -1.56, 0.56, 0.52, '#f49b9b', cream, 0.18);
-  });
+  at(
+    2.45,
+    0.5,
+    () => {
+      for (const a of [-0.65, 0.65]) oval(a, 0.48, 0.32, 0.32, ink);
+      rect(-1, -0.55, 2, 1, '#e68c90');
+      shape(
+        [
+          [-0.55, -1.49],
+          [0.55, -1.49],
+          [0, -0.55]
+        ],
+        wood
+      );
+      oval(0, -1.56, 0.56, 0.52, '#f49b9b', cream, 0.18);
+    },
+    0.8
+  );
   at(
     -9.45,
     -6.5,
@@ -371,56 +360,66 @@ export function beachChart({ sand, lagoon, rock, seal, turn, jetty, zc, pier, bo
     );
     for (const a of [-1.3, 0, 1.3]) oval(a, -0.32, 0.22, 0.22, cream);
   });
-  at(11.5, -3.6, () => {
-    for (let i = 0; i < 5; i++) {
-      const a = 0.97 - i * 0.09;
-      rect(-a, -0.7 * (i + 1), 2 * a, 0.73, i % 2 ? cream : coral);
-    }
-    rect(-0.77, -4.48, 1.54, 1.05, ink);
-    rect(-0.47, -4.28, 0.94, 0.68, gold);
-    shape(
-      [
-        [-1.15, -4.47],
-        [0, -5.56],
-        [1.15, -4.47]
-      ],
-      coral
-    );
-    rect(-0.27, -0.88, 0.54, 0.88, ink);
-  });
   at(
-    boat + 1.2,
+    11.5,
+    -3.6,
+    () => {
+      for (let i = 0; i < 5; i++) {
+        const a = 0.97 - i * 0.09;
+        rect(-a, -0.7 * (i + 1), 2 * a, 0.73, i % 2 ? cream : coral);
+      }
+      rect(-0.77, -4.48, 1.54, 1.05, ink);
+      rect(-0.47, -4.28, 0.94, 0.68, gold);
+      shape(
+        [
+          [-1.15, -4.47],
+          [0, -5.56],
+          [1.15, -4.47]
+        ],
+        coral
+      );
+      rect(-0.27, -0.88, 0.54, 0.88, ink);
+    },
+    1.12
+  );
+  at(
+    boat + 1.7,
     0,
     () => {
       oval(0, 0, 1.2, 2.25, cream, navy, 0.19);
       oval(0, 0, 0.8, 1.85, '#82b5d7');
       rect(-0.85, -0.22, 1.7, 0.45, wood);
     },
-    0.87,
-    -0.34
+    0.6,
+    Math.PI / 2
   );
-  at(-3.4, 3.2, () => {
-    line([
-      [0, -1],
-      [0, -2.84]
-    ]);
-    shape(
-      [
-        [0, -2.84],
-        [1.34, -2.47],
-        [0, -2.12]
-      ],
-      coral
-    );
-    for (const a of [-1.2, 1.2, 0]) {
-      const y = a ? -0.91 : -1.55;
-      rect(a - 0.64, y, 1.28, 1 - y, '#cf8744');
-      for (const b of [-0.45, 0, 0.45]) rect(a + b - 0.18, y - 0.38, 0.36, 0.4, '#cf8744');
-      rect(a - 0.56, y + 0.06, 1.12, 0.24, '#edb363');
-    }
-    oval(0, 0.41, 0.42, 0.49, ink);
-    rect(-0.42, 0.45, 0.84, 0.56, ink);
-  });
+  at(
+    -3.4,
+    3.2,
+    () => {
+      line([
+        [0, -1],
+        [0, -2.84]
+      ]);
+      shape(
+        [
+          [0, -2.84],
+          [1.34, -2.47],
+          [0, -2.12]
+        ],
+        coral
+      );
+      for (const a of [-1.2, 1.2, 0]) {
+        const y = a ? -0.91 : -1.55;
+        rect(a - 0.64, y, 1.28, 1 - y, '#cf8744');
+        for (const b of [-0.45, 0, 0.45]) rect(a + b - 0.18, y - 0.38, 0.36, 0.4, '#cf8744');
+        rect(a - 0.56, y + 0.06, 1.12, 0.24, '#edb363');
+      }
+      oval(0, 0.41, 0.42, 0.49, ink);
+      rect(-0.42, 0.45, 0.84, 0.56, ink);
+    },
+    0.62
+  );
   // Golden trail and dashed stitching, ending just above the shells.
   const [sx, sy] = spot;
   g.beginPath();
@@ -469,6 +468,13 @@ export function beachChart({ sand, lagoon, rock, seal, turn, jetty, zc, pier, bo
         0.61
       );
   });
+  boards(
+    [
+      [11.6, 5.9],
+      [14.2, 9.8]
+    ],
+    0.75
+  );
   // Duck in the lagoon and striped ball on the pier.
   at(5, 14.6, () => {
     oval(0, 0, 1.18, 0.68, gold);
@@ -488,57 +494,39 @@ export function beachChart({ sand, lagoon, rock, seal, turn, jetty, zc, pier, bo
     ],
     coral
   );
-  // Ink compass and smiling cloud, tucked into the open sea.
-  at(-23.7, 12.7, () => {
-    oval(0, 0, 3.18, 3.18, '#f7eaca', ink, 0.14);
-    oval(0, 0, 2.74, 2.74, cream, ink, 0.09);
-    for (let i = 0; i < 8; i++) {
-      g.rotate(Math.PI / 4);
-      const r = i % 2 ? 3.92 : 3.06;
-      shape(
-        [
-          [-0.65, 0],
-          [0, -r],
-          [0.65, 0]
-        ],
-        cream,
-        ink,
-        0.12
-      );
-      shape(
-        [
-          [0, 0],
-          [0, -r],
-          [0.65, 0]
-        ],
-        ink
-      );
-    }
-    oval(0, 0, 1.04, 1.04, '#f59358', ink, 0.16);
-  });
-  at(13, -11.5, () => {
-    for (const pass of [ink, cream])
-      for (const [x, y, r] of [
-        [-2, 0, 1.08],
-        [-1, -0.74, 1.06],
-        [0.42, -0.65, 1.37],
-        [1.83, -0.2, 1.06],
-        [2.72, 0.13, 0.69],
-        [0.72, 0.3, 1.12],
-        [-0.85, 0.26, 1.12]
-      ])
-        oval(x, y, r, r, pass, pass, pass === ink ? 0.46 : 0.08);
-    for (const x of [-0.55, 0.55]) oval(x, -0.34, 0.12, 0.18, ink);
-    line(
-      [
-        [-0.32, 0.06],
-        [0, 0.29],
-        [0.32, 0.06]
-      ],
-      ink,
-      0.14
-    );
-  });
+  // Ink compass in the open sea, south-west of the pier.
+  at(
+    -15.5,
+    13.2,
+    () => {
+      oval(0, 0, 3.18, 3.18, '#f7eaca', ink, 0.14);
+      oval(0, 0, 2.74, 2.74, cream, ink, 0.09);
+      for (let i = 0; i < 8; i++) {
+        g.rotate(Math.PI / 4);
+        const r = i % 2 ? 3.92 : 3.06;
+        shape(
+          [
+            [-0.65, 0],
+            [0, -r],
+            [0.65, 0]
+          ],
+          cream,
+          ink,
+          0.12
+        );
+        shape(
+          [
+            [0, 0],
+            [0, -r],
+            [0.65, 0]
+          ],
+          ink
+        );
+      }
+      oval(0, 0, 1.04, 1.04, '#f59358', ink, 0.16);
+    },
+    0.68
+  );
   g.restore();
   g.globalCompositeOperation = 'multiply';
   g.globalAlpha = 0.72;
