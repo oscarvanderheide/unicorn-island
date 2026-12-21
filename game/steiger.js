@@ -22,7 +22,7 @@ export function crabber(S, x, z, deckY) {
   // (the card's bottom 10 units under the water's top; the planks are `deck` units up it)
   f.floatY = f.y = WATER_Y - 10 * k;
   f.turns = 0;
-  S.solid({ x, z: z + 0.32, r: 0.38 });
+  S.solid({ x, z: z - 0.32, r: 0.38 });
   let mode = null,
     t = 0,
     crabs = 0,

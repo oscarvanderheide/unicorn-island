@@ -1,4 +1,33 @@
-# The beach's way in: the fishing jetty and the walk over the dune (plan and first build, 2026-12-20)
+# The west dune and the fishing pier
+
+Oscar's revision on 2026-12-20 replaces the first layout below. The sand now reaches west under a continuous ridge.
+The six contours run from the north shore to the south shore, with marram on both sides of the crossing.
+
+```
+                                                meadow
+                                                  |
+                                                 gap
+fisherwoman and gull ─┬──────── crabbing boy ──────┘
+                      |       ╭───╮
+                      |       │   │  kite and palms
+             rowboat  └───────┤ • ├───────────── square ─── boat
+                              │   │  bench        |     bay
+                              │   │  sandpipers   |     steps and board
+                              ╰───╯              pier
+```
+
+- Keep north up from the farm to the eastern turn, with the bridge framed around the gap. A child can tap
+  the far lip from the start of the bridge. The fishers are optional stops along the westward walk.
+- After the rowboat the view comes behind her. One bearing looks across the climb, lookout and descent.
+  Open the view at the top. Ease back to the beach view once her feet reach the sand.
+- The dune outside the rails has no walking floor. The raised walkway, lookout and treads carry her across it.
+  The kite path branches north. The birdwatcher is on the south sand with the sandpipers.
+- In the bay, three short steps with rails lead up to the board. The spade rests low in one hand for walking.
+  She grips the T and shaft separately to dig.
+
+Check with `tests/t-paper-dune.mjs` (screen taps both ways), `tests/t-paper-board.mjs` and `tests/t-paper-dig.mjs`.
+
+## First layout, superseded
 
 Oscar, 2026-12-19, going to bed: "for the beach area ... some more walking on jetty like wooden structed after the jump
 would be ok. we could see characters fishing and things like that. then the feeling of walking over a dune and finally

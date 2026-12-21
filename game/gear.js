@@ -385,6 +385,13 @@ export function leapGap(S, x, z0, z1, deck, planks) {
       if (mode === 'land') {
         const k = Math.min(1, t / 0.3);
         put(to, -0.07 * Math.sin(k * Math.PI), 1);
+        // As the baby settles, slide off the saddle onto the planks beside her.
+        if (!rode) {
+          girl.x += (wx - dir * 0.55 - girl.x) * k;
+          girl.z += (to + dir * 0.15 - girl.z) * k;
+          girl.lift = girl.lift * (1 - k) + 0.18 * Math.sin(k * Math.PI);
+          if (k > 0.5) girl.poseName = 'up';
+        }
         if (k >= 1) {
           crossings++;
           mode = null;
@@ -397,11 +404,8 @@ export function leapGap(S, x, z0, z1, deck, planks) {
             S.remount();
             return;
           } // (she came riding: she rides on)
-          girl.x = wx - dir * 0.55;
-          girl.z = to + dir * 0.15;
           girl.lift = 0;
           girl.poseName = null;
-          girl.hopV = 2.2;
           sfx.hop();
           S.stopPlay();
         }

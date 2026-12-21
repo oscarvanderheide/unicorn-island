@@ -1,6 +1,6 @@
 // More to do on the beach (Oscar: "theres nothing to do on the beach. let us dig holes. use a vlieger. there should be more
 // people"; "with the sea lion ... let us kick a ball towards him and he kicks it back to us"):
-//   the spade        a tap: she picks it up, and holds it by its grip, the blade over her shoulder. A tap on the sand and
+//   the spade        a tap: she picks it up, and holds it low by the shaft. A tap on the sand and
 //                    she digs a whole hole there in one go (three scoops, the sand flung onto a heap), now and then with
 //                    something in it. Under the red cross (a tap on it, with the spade or without) a paper treasure chest
 //                    comes up, once: in it the snorkel (the story: with it she dives for the boat's oars under the pier),
@@ -13,6 +13,7 @@
 //   the sunbather    on her towel with a book: a tap and she peeks over it; another while she peeks and she sits up and waves
 import { THREE, paper, slab, circlePts, whiteEdge } from './kit.js';
 import { C, S, P, E, piece, ink } from './cut.js';
+import { KID } from './kids.js';
 import { ANIMALS2 } from './animals2.js';
 import { THINGS } from './things.js';
 import { CARDS3 } from './cards3.js';
@@ -44,10 +45,10 @@ const SAND_D = '#c9a46a',
 const SPADE = {
   w: 120,
   h: 300,
-  frames: 1,
+  frames: 3,
   size: 0.95,
   thing: true,
-  draw(g) {
+  draw(g, f) {
     piece(g, '#D9534F', C(26, 26, 94, 26, 13), 0.6);
     piece(g, '#D9534F', C(60, 26, 60, 64, 11), 0.6); // the red T-grip
     piece(g, '#F2C65C', C(60, 56, 60, 200, 9), 0.6);
@@ -84,6 +85,12 @@ const SPADE = {
       ),
       0.5
     ); // the collar
+    // Her fingers curl over the shaft on the near side of her dress.
+    if (f) {
+      const skin = KID[f === 1 ? 'anna' : 'fenna'];
+      piece(g, skin.skin2, E(60, CARRY + 2, 15, 13), 0.4);
+      piece(g, skin.skin, E(60, CARRY, 14, 12), 0.4);
+    }
   }
 };
 const round = (pts, r) =>
@@ -102,7 +109,8 @@ const round = (pts, r) =>
   );
 
 /** where her hands hold the spade: on the red grip just under the T (drawing units, on the card's middle line) */
-const GRIP = 44;
+const GRIP = 44,
+  CARRY = 164;
 
 /** a little sparkle cut from paper: a four-pointed star */
 const sparkle = (x, y, r) =>
@@ -263,8 +271,7 @@ const CHEST = {
  *  times for the treasure chest i was getting quite frustrated"):
  *    the spade     stands upright in the sand by the sandcastle, a sparkle now and then until she has had it. A tap: she
  *                  picks it up
- *    holding it    she holds it by its red grip in both hands, the blade out ahead of her above the sand, standing
- *                  and walking
+ *    holding it    one hand low on the shaft while walking, two hands apart to lift the sand
  *    a tap on sand she walks there and digs a whole hole in one go: three scoops, each one the blade pushed into the sand
  *                  (a little stamp), levered up with a clump of sand on it, the clump flung onto the heap across the hole.
  *                  The stick and the arrows walk without digging. A finished hole now and then has something in it: a
@@ -293,6 +300,8 @@ export function digging(S, x, z, y, cross, sandOk) {
     used = false,
     glint = 0,
     lean = 0,
+    grip = CARRY,
+    putting = null,
     clump = null,
     box = null;
   const holes = [],
@@ -314,6 +323,7 @@ export function digging(S, x, z, y, cross, sandOk) {
     X.userData.at = [cx, cz];
   }
   const down = spot => {
+    putting = { x: spade.x, y: spade.y, z: spade.z, a: lean, t: 0 };
     held = false;
     dig = null;
     clump = null;
@@ -326,6 +336,7 @@ export function digging(S, x, z, y, cross, sandOk) {
   const take = () => {
     S.hands.take(me, down);
     held = true;
+    putting = null;
     used = true;
     girl.face = 1;
     sfx.hop();
@@ -342,14 +353,18 @@ export function digging(S, x, z, y, cross, sandOk) {
   };
   /** the spade in her hands: its grip where her hands are, leaning `a` about its blade's tip (the card's foot), a little
    *  behind her card (`back`, towards the camera when less than 0) so her hands are seen round the grip */
-  const inHands = (a, back) => {
+  const inHands = (a, back, atGrip = GRIP) => {
+    grip = atGrip;
+    spade.with = girl;
+    spade.setFrame(grip === CARRY && girl.view !== 'back' ? (girl.kid === 'anna' ? 1 : 2) : 0);
+    const length = (1 - grip / SPADE.h) * spade.H;
     const h = S.hand(),
       phi = spade.g.rotation.y,
       cam = phi / 0.85,
-      dx = -gH * Math.sin(a);
+      dx = -length * Math.sin(a);
     spade.x = h.x - dx * Math.cos(phi) - back * Math.sin(cam);
     spade.z = h.z + dx * Math.sin(phi) - back * Math.cos(cam);
-    spade.floatY = spade.y = h.y - gH * Math.cos(a);
+    spade.floatY = spade.y = h.y - length * Math.cos(a);
     spade.lean = lean = a;
     spade.face = girl.face;
     // (at once, not on the next frame: she has already moved this frame, and the spade would trail her hands)
@@ -360,7 +375,7 @@ export function digging(S, x, z, y, cross, sandOk) {
   const gripGap = () => {
     if (!held) return null;
     spade.g.updateMatrixWorld(true);
-    const p = spade.point([SPADE.w / 2, GRIP]),
+    const p = spade.point([SPADE.w / 2, grip]),
       h = S.hand();
     return +Math.hypot(p.x - h.x, p.y - h.y).toFixed(3);
   };
@@ -593,9 +608,13 @@ export function digging(S, x, z, y, cross, sandOk) {
     k = Math.max(0, Math.min(1, k));
     return k * k * (3 - 2 * k);
   };
-  /** carrying it: ready to dig, its grip in her hands, the blade out ahead of her a little above the sand. (Over her
-   *  shoulder it was hidden behind her: only a blob of blade by her hair showed.) Seen from the front, out to the side */
-  const carry = () => reach(y + 0.18);
+  // The blade hangs just clear of her toes. Turn it through vertical as she changes direction.
+  const carry = dt => {
+    const side = girl.view === 'side' ? girl.face : girl.view === 'front' ? 1 : -1;
+    const angle = side * (girl.view === 'side' ? 0.84 : 0.54);
+    const step = Math.min(0.42, dt * 9);
+    inHands(lean + Math.max(-step, Math.min(step, angle - lean)), -0.045, CARRY);
+  };
   // a dig: a swing down to the hole, then SCOOPS scoops, each T long
   const digStep = dt => {
     const d = dig,
@@ -603,13 +622,14 @@ export function digging(S, x, z, y, cross, sandOk) {
       t0 = d.t;
     d.t += dt;
     girl.view = 'side';
+    girl.poseName = 'scoop';
     const aim = reach(y + 0.1),
       push = reach(y - 0.16),
       lift = girl.face * 1.3,
       fling = girl.face * 1.95;
     if (d.t < 0) {
-      girl.poseName = 'hold';
-      inHands(d.from + (aim - d.from) * ease((d.t + 0.5) / 0.4), 0.06);
+      const k = ease((d.t + 0.5) / 0.4);
+      inHands(d.from + (aim - d.from) * k, 0.025, CARRY + (GRIP - CARRY) * k);
       return;
     }
     const i = Math.floor(d.t / T),
@@ -618,8 +638,7 @@ export function digging(S, x, z, y, cross, sandOk) {
       hit = m => u >= m && u0 < m;
     if (i >= SCOOPS) {
       dig = null;
-      girl.poseName = 'hold';
-      inHands(aim, 0.06);
+      inHands(aim, 0.025);
       if (d.cross) {
         treasure = true;
         found.push('schat');
@@ -635,8 +654,9 @@ export function digging(S, x, z, y, cross, sandOk) {
     else if (u < 0.65) a = push + (lift - push) * ease((u - 0.4) / 0.25);
     else if (u < 0.8) a = lift + (fling - lift) * ease((u - 0.65) / 0.15);
     else a = fling + (aim - fling) * ease((u - 0.8) / 0.4);
-    girl.poseName = u >= 0.45 && u < 0.85 ? 'up' : 'hold';
-    inHands(a, 0.06);
+    const tilt = Math.abs(a);
+    girl.poseName = tilt < 0.8 ? 'pressSpade' : tilt < 1.2 ? 'scoop' : tilt < 1.6 ? 'liftSpade' : 'toss';
+    inHands(a, 0.025);
     if (hit(0.33)) {
       // the blade into the sand: she stamps on it
       sfx.thud();
@@ -690,14 +710,25 @@ export function digging(S, x, z, y, cross, sandOk) {
       if (held) {
         if (dig) digStep(dt);
         else {
-          if (!S.playing() || S.playing() === film) girl.poseName = 'hold';
-          inHands(carry(), girl.view === 'front' ? -0.06 : 0.06);
+          if (!S.playing() || S.playing() === film) girl.poseName = 'spade';
+          carry(dt);
         }
       } else {
-        spade.x = at[0];
-        spade.z = at[1];
-        spade.floatY = spade.y = y - 0.16;
-        spade.lean = lean = 0.08;
+        if (spade.frame) spade.setFrame(0);
+        if (putting) {
+          const k = ease((putting.t += dt) / 0.36);
+          spade.x = putting.x + (at[0] - putting.x) * k;
+          spade.z = putting.z + (at[1] - putting.z) * k;
+          spade.floatY = spade.y = putting.y + (y - 0.16 - putting.y) * k + Math.sin(k * Math.PI) * 0.14;
+          spade.lean = lean = putting.a + (0.08 - putting.a) * k;
+          if (k === 1) putting = null;
+        } else {
+          spade.with = null;
+          spade.x = at[0];
+          spade.z = at[1];
+          spade.floatY = spade.y = y - 0.16;
+          spade.lean = lean = 0.08;
+        }
         spade.face = 1; // (upright, its blade pushed into the sand)
         if (!used) {
           glint -= dt;

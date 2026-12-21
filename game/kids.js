@@ -334,8 +334,10 @@ function tail(g, x, y, d, on) {
 }
 
 /* ---------- the rig: where her joints are in a pose ---------- */
+// Stop-motion poses for the lower hand, following the shaft through the scoop.
+const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
 function rig(o, view, pose, f) {
-  const s = f && (pose === 'walk' || pose === 'hold' || pose === 'up') ? swing(f) : 0,
+  const s = f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'up') ? swing(f) : 0,
     sh = o.neck + 12,
     thigh = o.hem - 10,
     L = o.foot - 2 - thigh,
@@ -376,6 +378,14 @@ function rig(o, view, pose, f) {
       r.footF = [cx + 1, o.hem - 2];
       r.handN = [cx + 24, sh + A * 0.78];
       r.handF = [cx + 12, sh + A * 0.86];
+    }
+    // Carry the short spade low in one hand. For a scoop the far hand takes the T
+    // and the near one slides down the shaft, lifting the load from underneath.
+    if (pose === 'spade') r.handN = [cx + 25 + s * 3, sh + A * 0.88];
+    if (spadeAngle[pose]) {
+      const a = spadeAngle[pose];
+      r.handF = [cx + A * 0.63, sh + A * 0.28];
+      r.handN = [r.handF[0] + A * 0.68 * Math.sin(a), r.handF[1] + A * 0.68 * Math.cos(a)];
     }
     if (pose === 'hold') {
       r.handN = [cx + 13 + A * 0.95, sh + A * 0.3];
@@ -428,6 +438,10 @@ function rig(o, view, pose, f) {
     r.handL = [cx - w0 - 5, sh + A * 0.9];
     r.handR = [cx + w0 + 5, sh + A * 0.9];
   }
+  if (pose === 'spade') {
+    const sign = view === 'front' ? 1 : -1;
+    r[sign > 0 ? 'handR' : 'handL'] = [cx + sign * (w0 + 19), sh + A * 0.86];
+  }
   if (pose === 'hold') {
     r.handL = [cx - 9, sh + A * 0.62];
     r.handR = [cx + 9, sh + A * 0.62];
@@ -462,6 +476,11 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
     r = rig(o, view, pose, f),
     top = [r.cx + (view === 'side' ? 4 : 0), o.headY - o.head - 8],
     seat = [r.cx, o.hem + 6];
+  if (pose === 'spade') {
+    const hand = view === 'side' ? r.handN : view === 'front' ? r.handR : r.handL;
+    return { hand, hold: hand, top, seat };
+  }
+  if (view === 'side' && spadeAngle[pose]) return { hand: r.handN, hold: r.handF, top, seat };
   if (view === 'side')
     return { hand: r.handN, hold: [(r.handN[0] + r.handF[0]) / 2 + 6, (r.handN[1] + r.handF[1]) / 2], top, seat };
   const hand = view === 'front' ? r.handR : r.handL;

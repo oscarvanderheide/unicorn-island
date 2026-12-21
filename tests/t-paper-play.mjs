@@ -337,7 +337,7 @@ export default async function (t) {
     await by('schildpad'); await t.ev(`__p.tap('schildpad')`); await t.sleep(300); ok((await toy('schildpad')).frame === 3, 'a tap on the turtle: it tucks in'); await t.shot('tmp-shots/y-turtle-land.png'); ok(await until(`__p.toy('schildpad').mode === 'walk'`, 4), 'then it walks on');
     await t.ev(`__p.placeAt(${pl.pier[0]}, ${pl.pier[1]})`); await t.sleep(2600); await t.ev(`__p.tap('meeuw')`); await t.sleep(700); ok((await toy('meeuw')).flying, 'a tap on the gull: it flies up'); await t.shot('tmp-shots/y-gull-land.png'); ok(await until(`!__p.toy('meeuw').flying && __p.toy('meeuw').at === 1`, 4), 'and lands on the next post');
     await t.ev(`__p.tap('zeehond')`); await t.sleep(500); ok((await toy('zeehond')).mode === 'clap', 'a tap on the seal: it claps'); await t.ev(`__p.tap('zeehond')`); await t.sleep(400); ok((await toy('zeehond')).frame === 2, 'a tap on the clapping seal: a ball on its nose'); await t.shot('tmp-shots/y-seal-land.png');
-    await t.ev(`__p.placeAt(${pl.foot[0] - 1.6}, ${pl.foot[1] + 0.6})`); await t.sleep(2400); await tapOn('palm');   // (the palm to shake stands by the foot of the stair over the dune since 2026-12-20)
+    await t.ev(`__p.placeAt(${pl.dune[0] + 0.6}, ${pl.dune[1] + 1.1})`); await t.sleep(2400); await tapOn('palm');   // (the palm to shake stands by the path to the kite)
     await t.sleep(1200); ok((await toy('palm')).nuts === 1, 'a tap on a palm: it shakes and a coconut drops'); await t.shot('tmp-shots/y-palm-land.png');
   }
 

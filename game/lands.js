@@ -313,18 +313,34 @@ export const SOUTH_GAP = 12;
 ORIGIN.strand = [ORIGIN.wei[0] + 19.5, ORIGIN.wei[1] + 11.0 + SOUTH_GAP + 9.0];
 /** the beach, in its own measure (made at its real size). `bridge`: the bridge from the meadow, this set's own, running north */
 export function strandLand() {
-  // (since 2026-12-20 the north shore bulges out under the big dune, so the dune's foot comes down to the water and the
-  // fishing jetty runs along it: docs/islands/strand-dune-plan.md)
-  const north = (x, z) => {
-    if (z >= 0) return z;
-    const e = x < -9 ? (x + 12.5) / 3.5 : x > 2.0 ? (5.6 - x) / 3.6 : 1,
-      w = Math.max(0, Math.min(1, e)),
-      k = w * w * (3 - 2 * w);
-    return Math.min(z, z + (-10.72 + 0.1 * Math.sin(x * 0.9) - z) * k);
-  };
+  // The western shore wraps the whole dune, leaving the bay and the pier untouched.
+  const coast = blob(0, 0, 15.5, 9.2, 501, 96, 0.04);
+  const SAND = [
+    ...coast.filter(([x, z]) => x >= -7 && z >= 0),
+    [-8, 7.55],
+    [-10, 7.48],
+    [-12.6, 7.95],
+    [-15, 8.35],
+    [-17.9, 8.55],
+    [-19.8, 8.1],
+    [-21.4, 6.65],
+    [-22.35, 4.2],
+    [-22.8, 1.3],
+    [-22.95, -2.5],
+    [-22.5, -5.6],
+    [-21.45, -8.2],
+    [-20.2, -9.8],
+    [-18.5, -10.65],
+    [-16.4, -10.4],
+    [-14, -9.3],
+    [-11.6, -8.55],
+    [-9.3, -8.3],
+    [-7.4, -8.35],
+    ...coast.filter(([x, z]) => x >= -7 && z < 0)
+  ];
   return {
-    SAND: blob(0, 0, 15.5, 9.2, 501, 96, 0.04).map(([x, z]) => [x, north(x, z)]),
-    DUNE: blob(-11.6, -2.9, 2.5, 2.2, 502, 56, 0.05), // the beach; a low green dune in the west, beside the big one
+    SAND,
+    DUNE: blob(-10.6, -5.7, 2.5, 2.1, 502, 56, 0.05),
     ROCK: blob(11.4, -3.4, 2.5, 1.9, 503, 36, 0.06),
     SEALROCK: blob(-4.2, 14.4, 1.05, 0.75, 504, 24, 0.07), // the lighthouse's rock; the seal's rock, out by the pier's end (west of it, clear of the bathing bay)
     bridge: { x0: -0.6, x1: 0.6, z0: -9.0 - SOUTH_GAP - 0.6, z1: -8.3 }

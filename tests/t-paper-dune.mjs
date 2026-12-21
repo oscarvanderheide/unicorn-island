@@ -14,7 +14,7 @@ export default async function (t) {
     }
     return false;
   };
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
+  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
   await t.go(`http://127.0.0.1:${port}/game/?test`);
   await wait('!!window.__p', 30);
   await t.ev(`__p.storyPoint('The gap in the beach bridge: the baby leaps it')`);
@@ -23,60 +23,73 @@ export default async function (t) {
   await t.sleep(2500);
   const P = await t.ev(`__p.places('strand')`);
   const info = () => t.ev('__p.info()');
-  const near = async ([x, z], d = 0.6) => {
-    const g = (await info()).girl;
-    return Math.hypot(g[0] - x, g[1] - z) < d;
-  };
-  // walk to a named place (the game's own way-finding, as a tap would), then let the camera settle
-  const go = async (name, settle = 3.5) => {
-    const [x, z] = P[name];
-    await t.ev(`__p.walkTo(${x}, ${z})`);
-    for (let k = 0; k < 150 && !(await near([x, z])); k++) {
-      await t.sleep(200);
-      if (k % 25 === 24 && !(await t.ev('__p.info().playing'))) await t.ev(`__p.walkTo(${x}, ${z})`);
-    }
-    await t.sleep(settle * 1000);
+  // Tap the actual boards on screen. Walking directly to world coordinates misses blocked taps.
+  const [ox, oz] = [P.north[0], P.square[1] + 1.3];
+  const go = async name => {
+    const [x, z] = P[name] || [ox + name[0], oz + name[1]];
+    const [u, v] = await t.ev(`__p.screenOf(${x},__p.dbg.heightAt(${x},${z}) ?? 0,${z})`);
+    assert.ok(u > 0 && u < 750 && v > 0 && v < 310, name + ' is off screen at ' + [u, v]);
+    await t.click(u, v);
+    assert.ok(
+      await wait(`((a)=>Math.hypot(a[0]-${x},a[1]-${z})<0.7)(__p.info().girl)`, 12),
+      'could not tap to ' + name
+    );
+    await t.sleep(1800);
     const i = await info();
-    console.log(name, 'shot', i.shot, 'her', i.girl.map(v => +v.toFixed(2)).join(', '), 'h', i.h && +i.h.toFixed(2));
+    console.log(
+      name,
+      i.shot,
+      i.girl.map(v => +v.toFixed(2))
+    );
     return i;
+  };
+  const walk = async (...places) => {
+    for (const p of places) await go(p);
   };
   let n = 0;
   const shot = async name => {
     n++;
     await t.shot(`tmp-shots/dune-${String(n).padStart(2, '0')}-${name}.png`);
   };
-  console.log('places', JSON.stringify({ lip: P.lip, start: P.start, stair: P.stair, lookout: P.lookout, foot: P.foot }));
-  if (process.env.STEP === 'back') {
-    // only the way back: from the beach over the dune to the jetty and onto the bridge
-    await t.ev(`__p.placeAt(${P.square[0]}, ${P.square[1]})`);
-    await t.sleep(3000);
-    await go('foot', 2);
-    await go('lookout', 4);
+  const back = async () => {
+    await walk([-5, -1.9], [-11, -1.7], [-15, -1.7], 'lookout');
     await shot('back-top');
-    await go('stair', 2.5);
-    await shot('back-stair');
-    await go('steiger', 3);
+    await walk('stair', 'approach', 'bend');
     await shot('back-jetty');
-    await go('lip', 2);
+    await walk([-27, -6], [-27, -9.6], 'fishing', [-21, -12.25], [-15, -12.25], 'steiger', [-3, -12.25], 'start');
     await shot('back-bridge');
-    console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 5)));
-    return;
+  };
+  if (process.env.STEP === 'back') {
+    await t.ev(`__p.placeAt(${P.square[0]},${P.square[1]})`);
+    await t.sleep(2500);
+    return back();
   }
   await shot('bridge');
-  // over the gap: walking into the lip, the baby leaps it with her on its back
-  await go('lip', 1);
-  await wait('!__p.info().playing', 15);
+  assert.equal((await info()).shot, 'brug-zuid');
+  const [u, v] = await t.ev(`__p.screenOf(${ox},-0.12,${oz - 14.2})`);
+  await t.click(u, v);
+  assert.ok(await wait("__p.toy('kloof').crossings===1"));
   await t.sleep(1500);
   await shot('landed');
   await go('start');
   await shot('jetty');
-  await go('steiger');
+  await walk([-5, -12.25], 'steiger');
   await shot('fishers');
   // the jetty's folk: the boy pulls up a crab; the fisherwoman's fish is taken by the gull (waiting on what they do: the
   // game's clock runs slow in a software-drawn headless Chrome)
   await t.ev(`__p.tap('krabber')`);
   await wait(`__p.toy('krabber').frame === 2`, 20);
   await shot('a-crab');
+  for (let k = 0; k < 2; k++) {
+    await wait(`!__p.toy('krabber').mode`, 30);
+    await t.ev(`__p.tap('krabber')`);
+  }
+  await wait(`!__p.toy('krabber').mode`, 30);
+  await t.ev(`__p.tap('krabber')`);
+  await wait(`__p.toy('krabber').frame === 3`, 20);
+  await shot('tips-bucket');
+  console.log('crabber', JSON.stringify(await t.ev(`__p.toy('krabber')`)));
+  await walk([-14, -12.25], [-20, -12.25], [-25, -12.25], 'fishing');
   await t.ev(`__p.tap('visvrouw')`);
   await wait(`__p.toy('visvrouw').mode === 'fish'`, 30);
   await t.sleep(300);
@@ -87,31 +100,19 @@ export default async function (t) {
   const vs = await t.ev(`__p.toy('visvrouw')`);
   console.log('fisherwoman', JSON.stringify(vs));
   assert.ok(vs.stolen >= 1, 'the gull took her fish');
-  for (let k = 0; k < 2; k++) {
-    await wait(`!__p.toy('krabber').mode`, 30);
-    await t.ev(`__p.tap('krabber')`);
-  }
-  await wait(`!__p.toy('krabber').mode`, 30);
-  await t.ev(`__p.tap('krabber')`);
-  await wait(`__p.toy('krabber').frame === 3`, 20);
-  await shot('tips-bucket');
-  console.log('crabber', JSON.stringify(await t.ev(`__p.toy('krabber')`)));
-  await go('stair', 2.5);
+  await walk([-27, -9.6], [-27, -6], [-27, -3.6], 'bend');
+  await shot('bend');
+  await walk('approach', 'stair');
   await shot('climbing');
-  const top = await go('lookout', 6);
+  const top = await go('lookout');
   assert.equal(top.shot, 'uitzicht', 'the lookout has its own shot');
   await shot('the-view');
-  await go('foot', 4);
+  await walk([-15, -1.7], 'foot');
   await shot('down');
-  const beach = await go('square', 3);
+  await walk([-7, -1.9], [-3, -1.9]);
+  const beach = await go('square');
   assert.equal(beach.set, 'strand');
   await shot('the-beach');
-  if (process.env.BACK !== '0') {
-    await go('foot', 3);
-    await go('lookout', 4);
-    await shot('back-top');
-    await go('steiger', 3);
-    await shot('back-jetty');
-  }
+  if (process.env.BACK !== '0') await back();
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 5)));
 }

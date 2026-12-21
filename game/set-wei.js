@@ -1505,7 +1505,7 @@ export default {
         // only the farm's treetops and the farmhouse's roof
         { name: 'ooi', zone: [4.3, -8, 8.05, 8], span: 8.5, tall: 6.5, rise: 0.28, riseTall: 0.36, ly: 0.6 },
         // the farm: through the gate the camera rises and pulls back wide over its swells
-        { name: 'erf', zone: [8.05, -16, 31.0, 13], span: 14, tall: 9, rise: 0.34, riseTall: 0.42, ly: 0.8 },
+        { name: 'erf', zone: [8.05, -16, 31.0, 11.4], span: 14, tall: 9, rise: 0.34, riseTall: 0.42, ly: 0.8 },
         // the valley: low, turned a little east up it between its rocks, the far end bright
         { name: 'dal', zone: [31.0, -7, 44.5, 7], span: 9.5, tall: 7, rise: 0.22, riseTall: 0.3, yaw: -0.45, ly: 1.0 },
         { name: 'waterval', zone: [18.4 + MX, -6.2, 29.2 + MX, -0.5], span: 12.5, rise: 0.4 }, // at the pool: looking down on the stones

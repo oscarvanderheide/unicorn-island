@@ -839,7 +839,7 @@ const WATCH = {
   dorp: [-22.9, 7.9], // (the park, on the duck pond's near bank at its south-west: 2026-12-20, the walk from home)
   bos: [3.8, -38.2],
   wei: [47.55, -5.07], // (on the corn's ragged margin in the north-east, by the poppies: 2026-12-20, the meadow walked west to east)
-  strand: [53, 33.4],
+  strand: [51.8, 37.45],
   regenboog: [171.45, 74.73], // (by the flamingos' pond at the town's east bend: set-regenboog.js)
   kasteel: [128.6, 2.0],
   sneeuw: [17.6, -97.0]
@@ -7437,6 +7437,10 @@ function frame(now) {
       uni.walking = ride.moving;
     } else if (uni.busy || uni.away) {
       /* a toy has the unicorn (the seesaw): it stays where the toy puts it; or it is not hatched yet */
+    } else if (set.name === 'strand' && girl.walking && d < 1.08 && Math.abs(dz) < 0.5 && Math.abs(dx) < 1.05) {
+      // Give her room to double back along the planks or past the spade.
+      const aside = Math.sign(-dz || -1) * Math.min(dt*2.6,0.5-Math.abs(dz));
+      uni.walking = move(uni,0,aside);
     } else if (d > 1.35) {
       const s = Math.min(3.2, (d - 1.1) * 3) * dt;
       // (she on another level than it, the candy town's terrace: it goes the way she went, by the stair, step by step of

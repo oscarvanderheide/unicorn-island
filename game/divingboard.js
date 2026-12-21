@@ -42,7 +42,12 @@ export function divingBoard(S, o) {
     bz = (PL0 + PL1) / 2, // (the board's line)
     BASE = -PW + 0.4, // (where it rests on its stand)
     LEN = 2.15,
-    BOARD_Y = deck + 0.15, // (the board's top, at rest)
+    steps = 3,
+    run = 0.34,
+    rise = 0.16,
+    landing = deck + steps * rise,
+    foot = PL0 - steps * run,
+    BOARD_Y = landing + 0.15, // (the board's top, at rest)
     TREAD = deck - 0.1;
   const along = s => P(BASE - s, bz), // (a place s along the board from its base)
     TIP = along(LEN);
@@ -56,24 +61,31 @@ export function divingBoard(S, o) {
   const rectFloor = (h, x0, z0, x1, z1) => S.floor(h, [P(x0, z0), P(x1, z0), P(x1, z1), P(x0, z1)]);
   const plat = new THREE.Group(); // (the platform's planks: a tap on them is a tap on the board)
   g.add(plat);
-  const planks = (x0, z0, x1, z1, into = g) => {
+  const planks = (x0, z0, x1, z1, into = g, height = deck) => {
     // (laid across the way, as the pier's are)
     for (let z = z0; z < z1 - 0.01; z += 0.32) {
       const d = Math.min(0.28, z1 - z);
-      into.add(box(x1 - x0 + 0.08, 0.06, d, (x0 + x1) / 2, deck - 0.03, z + d / 2, WOOD));
+      into.add(box(x1 - x0 + 0.08, 0.06, d, (x0 + x1) / 2, height - 0.03, z + d / 2, WOOD));
     }
   };
   // the step up from the sand, the walk, the platform
   g.add(box(2 * JW + 0.1, 0.1, 0.42, 0, TREAD - 0.05, -0.3, WOOD));
-  planks(-JW, 0, JW, PL0);
-  planks(-PW, PL0, PW, PL1, plat);
+  planks(-JW, 0, JW, foot);
+  planks(-PW, PL0, PW, PL1, plat, landing);
   rectFloor(TREAD, -JW, -0.5, JW, -0.08);
-  rectFloor(deck, -JW, -0.08, JW, PL0);
-  rectFloor(deck, -PW, PL0, PW, PL1);
+  rectFloor(deck, -JW, -0.08, JW, foot);
+  // Three low steps. The treads are part of the tap target and the ordinary walking floor.
+  for (let i = 0; i < steps; i++) {
+    const z = foot + i * run,
+      h = deck + (i + 1) * rise;
+    plat.add(box(2 * JW + 0.08, rise, run - 0.01, 0, h - rise / 2, z + run / 2, WOOD));
+    rectFloor(h, -JW, z, JW, z + run);
+  }
+  rectFloor(landing, -PW, PL0, PW, PL1);
   // posts down into the water: along the jetty every other plank pair, at the platform's four corners (taller there, so
   // the rail posts show)
   const post = (x, z, h, topY) => g.add(box(0.11, h, 0.11, x, topY - h / 2, z, POST));
-  for (let z = 0.7; z < PL0 - 0.3; z += 1.0)
+  for (let z = 0.7; z < foot - 0.3; z += 1.0)
     for (const x of [-JW, JW]) post(x, z, deck + 0.2 - (top - 0.3), deck + 0.2);
   for (const [x, z] of [
     [-PW + 0.04, PL0 + 0.04],
@@ -81,12 +93,27 @@ export function divingBoard(S, o) {
     [-PW + 0.04, PL1 - 0.04],
     [PW - 0.04, PL1 - 0.04]
   ])
-    post(x, z, deck + 0.5 - (top - 0.3), deck + 0.5);
+    post(x, z, landing + 0.5 - (top - 0.3), landing + 0.5);
+  for (const x of [-JW, JW]) {
+    post(x, foot, deck + 0.5 - (top - 0.3), deck + 0.5);
+    post(x, PL0, landing + 0.5 - (top - 0.3), landing + 0.5);
+    const rail = box(
+      0.06,
+      0.06,
+      steps * Math.hypot(run, rise),
+      x,
+      deck + 0.43 + (steps * rise) / 2,
+      (foot + PL0) / 2,
+      POST
+    );
+    rail.rotation.x = -Math.atan2(rise, run);
+    g.add(rail);
+  }
   // a low rail round the platform's east side and far end (the board side and the jetty side stay open)
-  g.add(box(0.04, 0.04, PL1 - PL0, PW - 0.04, deck + 0.34, bz, POST, false));
-  g.add(box(2 * PW, 0.04, 0.04, 0, deck + 0.34, PL1 - 0.04, POST, false));
+  g.add(box(0.04, 0.04, PL1 - PL0, PW - 0.04, landing + 0.34, bz, POST, false));
+  g.add(box(2 * PW, 0.04, 0.04, 0, landing + 0.34, PL1 - 0.04, POST, false));
   // the stand the board rests on, and the board: a pivot at its base, so it can bend
-  g.add(box(0.7, 0.14, 0.4, BASE - 0.05, deck + 0.07, bz, POST));
+  g.add(box(0.7, 0.14, 0.4, BASE - 0.05, landing + 0.07, bz, POST));
   const pivot = new THREE.Group();
   pivot.position.set(BASE, BOARD_Y - 0.035, bz);
   g.add(pivot);
@@ -164,10 +191,13 @@ export function divingBoard(S, o) {
         girl.x = from[0] + (LAND[0] + ox - from[0]) * k;
         girl.z = from[1] + (LAND[1] + oz - from[1]) * k;
         // up in a high arc and down into the water, turning once over
-        girl.lift = BOARD_Y + (top + 0.1 - BOARD_Y) * k + Math.sin(k * Math.PI) * 1.25 - (girl.y ?? deck);
+        // Carry the baseline with her across the drop from the raised tip to the water.
+        girl.floatY = girl.y = BOARD_Y + (top - BOARD_Y) * k;
+        girl.lift = Math.sin(k * Math.PI) * 1.25;
         girl.lean = k < 0.85 ? (-k / 0.85) * Math.PI * 2 * girl.face : 0;
         dip = Math.max(0, 0.14 * (1 - t / 0.25) * Math.cos(t * 30)); // (the board springs back and shivers)
         if (k >= 1) {
+          girl.floatY = undefined;
           jumps++;
           sfx.splash();
           o.splash(girl.x, girl.z, 22, 3.2, 0.3);
@@ -187,7 +217,7 @@ export function divingBoard(S, o) {
           k = Math.min(1, t / 0.9);
         u.x = ufrom[0] + (girl.x + 0.8 - ufrom[0]) * k;
         u.z = ufrom[1] + (girl.z + 0.15 - ufrom[1]) * k;
-        u.lift = Math.max(0.001, deck + 0.25 + (top - deck) * k + Math.sin(k * Math.PI) * 0.8 - (u.y ?? deck));
+        u.lift = Math.max(0.001, ufrom[2] + 0.1 + (top - ufrom[2]) * k + Math.sin(k * Math.PI) * 0.8 - (u.y ?? deck));
         if (k >= 1) {
           sfx.splash();
           o.splash(u.x, u.z, 10, 2.2, 0.2);
@@ -233,6 +263,7 @@ export function divingBoard(S, o) {
     step(dt) {
       // (stopped from outside, she is no longer on the board)
       if (mode && S.playing() !== toy) {
+        if (mode === 'fly') girl.floatY = undefined;
         mode = null;
         girl.lean = 0;
       }

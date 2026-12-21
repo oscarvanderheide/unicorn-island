@@ -1,6 +1,6 @@
 // The beach's spade (Oscar, 2026-11-30 and 2026-12-01: "holding the shovel is weird as fuck ... its just randomly floating
 // next to her ... when i had to dig three times for the treasure chest i was getting quite frustrated"): a tap takes it, and
-// she holds it by its grip, the blade over her shoulder; one tap on the sand digs a whole hole (three scoops in one go);
+// she holds it low by the shaft; one tap on the sand digs a whole hole (three scoops in one go);
 // a tap on the red cross without the spade: she fetches it, digs there in a little film, the paper chest comes up, opens,
 // and the snorkel is hers. All the while the grip on the card is where her hands are (`grip`: the gap in the world).
 //   SERVE=8766 node cdp.mjs tests/t-paper-dig.mjs     (stills: tests/tmp/dig)
