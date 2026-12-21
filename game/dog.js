@@ -55,9 +55,11 @@ export function ball(S, x, y, z, color = '#e98f8f', name = 'bal', spec = null) {
   b.kick = kick;
   b.step = dt => {
     if (b.held) {
-      const h = b.held;
-      b.x = h.x + h.face * 0.34;
-      b.z = h.z + 0.02;
+      // (in the dog's mouth; when it turns round the ball goes round to the other side, not in one frame)
+      const h = b.held,
+        k = Math.min(1, dt * 10);
+      b.x += (h.x + h.face * 0.34 - b.x) * k;
+      b.z += (h.z + 0.02 - b.z) * k;
       b.lift = 0.16;
       b.vx = b.vz = b.vy = 0;
     } else {
@@ -106,7 +108,9 @@ export function dog(S, x, z, theBall = null) {
   f.x = hx;
   f.z = hz;
   f.face = 1;
-  let mode = 'wait',
+  (S.nudgers = S.nudgers || []).push(f); // (lying fruit is nudged aside as it runs: applestack.js)
+  let chase = theBall,
+    mode = 'wait',
     t = 0,
     still = 0,
     hellos = 0,
@@ -273,15 +277,24 @@ export function dog(S, x, z, theBall = null) {
       }
       return;
     }
-    if (theBall && mode === 'follow' && theBall.moving() && dist(theBall.x, theBall.z) < 14) {
-      mode = 'fetch';
-      t = 0;
-      sfx.yip();
+    // (the ball, or anything else rolling that is hers to fetch: the stall's apples, applestack.js)
+    if (mode === 'follow') {
+      const r = [theBall, ...(S.rollers || [])].find(b => b && !b.held && b.moving() && dist(b.x, b.z) < 14);
+      if (r) {
+        chase = r;
+        mode = 'fetch';
+        t = 0;
+        sfx.yip();
+      }
     }
     if (mode === 'fetch') {
       // after the ball; picks it up once it has nearly stopped rolling
-      if (runTo(theBall.x - f.face * 0.3, theBall.z, dt, 4.4, 0.45) && !theBall.moving()) {
-        theBall.held = f;
+      if (chase.held && chase.held !== f) {
+        mode = 'follow';
+        return;
+      } // (she picked it up first)
+      if (runTo(chase.x - f.face * 0.3, chase.z, dt, 4.4, 0.45) && !chase.moving()) {
+        chase.held = f;
         mode = 'bring';
         t = 0;
       }
@@ -291,10 +304,10 @@ export function dog(S, x, z, theBall = null) {
     if (mode === 'bring') {
       // back to her, and down at her feet
       if (runTo(girl.x + girl.face * 0.75, girl.z + 0.15, dt, 3.8, 0.3) || t > 9) {
-        theBall.held = null;
-        theBall.x = f.x + f.face * 0.4;
-        theBall.z = f.z + 0.05;
-        theBall.vy = 1.6;
+        chase.held = null;
+        chase.x = f.x + f.face * 0.4;
+        chase.z = f.z + 0.05;
+        chase.vy = 1.6;
         f.hopV = 2.6;
         bark();
         mode = 'follow';

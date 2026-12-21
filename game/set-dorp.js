@@ -38,6 +38,7 @@ import { farm, well, scarecrow } from './farm.js';
 import { grandma, gardener, fisher, player } from './folk.js';
 import { dolphin } from './critters2.js';
 import { inOval } from './flora.js';
+import { hammock } from './hammock.js';
 import { STORY } from './story.js';
 import { hut } from './fortune.js';
 import { cardField } from './cardfield.js';
@@ -1622,9 +1623,18 @@ export default {
     GROVES.forEach(([kind, x, z, size, stick], n) => {
       const y = yAt(x, z);
       if (kind === 'pine') S.pine(x, z, y, size, ['#6f9670', '#7fa676', '#5f8665'][n % 3]);
-      else S.lollipop(x, z, y, size, kind[0], kind[1], 100 + n, stick || 1.0 + (n % 3) * 0.2);
+      else {
+        const t = S.lollipop(x, z, y, size, kind[0], kind[1], 100 + n, stick || 1.0 + (n % 3) * 0.2);
+        // the orchard's trees shake down their own fruit, apples or pears, to roll, carry, give or stack (applestack.js)
+        if (x < -4 && z > 11 && z < 14) {
+          const [px, pz] = S.at([x, z]);
+          t.onShake = () => theStall.stack.drop(kind === APPLE ? 'appel' : 'peer', px, pz, t.top);
+        }
+      }
       feet.push([x, y, z]);
     });
+    // a hammock between two trees of the orchard's row nearest the gardens, its whole length to the gardens' camera (hammock.js)
+    const theHammock = hammock(S, [-8.65, 13.3], [-6.15, 13.3], H_GRASS);
     // (byHouse: a bed of a house's own, against its wall: the rough box kept round every house is not kept)
     const grassOk = (x, z, byHouse) => {
       const on = groundAt(x, z);
@@ -1776,6 +1786,7 @@ export default {
         flipper.step(e);
         thePlane.step(e);
         theStall.step(e);
+        theHammock.step(e);
         theShop.step(e);
         for (const hh of Object.values(HOUSES)) hh.step(e);
         win.step(e);
@@ -1799,6 +1810,7 @@ export default {
         dolfijn: flipper,
         vliegtuig: thePlane,
         kraam: theStall,
+        hangmat: theHammock,
         braam: thorns,
         pompoen: thorns,
         molen: mills[0],
@@ -1913,6 +1925,8 @@ export default {
       spots: {
         wip: [SS[0], 0.6, SS[1]],
         bank: [OMA_BENCH[0] - 0.4, 0.42, OMA_BENCH[1] + 0.13],
+        hangmat: [-7.4, 0.32, 13.3],
+        boomgaard: [-7.4, 0.95, 11.5],
         swing: [SW[0], 0.55, SW[1]],
         slide: [SL[0] + 1.4, 0.85, SL[1]],
         door: [HOUSE.x, H_HIGH + 0.6, HOUSE.z + HOUSE.d / 2],

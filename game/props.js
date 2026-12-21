@@ -18,6 +18,7 @@ import {
 import { cardField, standCard } from './cardfield.js';
 import { BLOOMS, bloomVariant } from './bloomcards.js';
 import { THINGS } from './things.js';
+import { appleStack } from './applestack.js';
 import { drawWearIcon } from './kids.js';
 import { E, U, C as CL, S as S2, piece, ink, cutout } from './cut.js';
 
@@ -1295,16 +1296,6 @@ export function stall(S, x, z, y) {
   } // four posts
   for (let i = 0; i < 6; i++) add(0.26, 0.04, 0.98, i % 2 ? '#fbf5ea' : '#e98f8f', -0.65 + i * 0.26, 1.62, 0.02, 0.3); // the awning, in stripes
   for (let i = 0; i < 6; i++) add(0.26, 0.16, 0.03, i % 2 ? '#fbf5ea' : '#e98f8f', -0.65 + i * 0.26, 1.42, 0.5); // and its hanging edge
-  for (const [n, spec, px, pz] of [
-    ['kraamappel1', THINGS.appel, -0.5, 0.05],
-    ['kraamappel2', THINGS.appel, -0.32, 0.1],
-    ['kraampeer', THINGS.peer, -0.14, 0.04]
-  ]) {
-    const f = S.figure(n, spec);
-    [f.x, f.z] = S.at([x + px, z + pz]);
-    f.floatY = f.y = y + 0.66;
-    f.thing = true;
-  } // fruit on the counter, cut from paper
   S.wall(x, z, 0.8, 0.42);
   const basket = S.figure('mand', THINGS.mand),
     apple = S.figure('appel', THINGS.appel),
@@ -1313,6 +1304,11 @@ export function stall(S, x, z, y) {
   basket.z = wz + 0.1;
   basket.floatY = basket.y = y + 0.66;
   apple.g.visible = false;
+  // the pyramid of apples on the counter's left half, to tip over and stack again (applestack.js)
+  const stack = appleStack(S, x, z, y, 0.66, [wx - 0.33, wz + 1.05], () => {
+    basket.hopV = 2;
+    sfx.yip && sfx.yip();
+  });
   let held = false,
     taken = 0,
     given = 0;
@@ -1335,6 +1331,8 @@ export function stall(S, x, z, y) {
     () => (held ? 'appel' : null)
   );
   const take = () => {
+    // (with one of the pyramid's apples in her hands, a tap on the stall puts it back)
+    if (!S.playing() && stack.holding() && stack.put()) return;
     if (S.playing() || held || S.munching()) {
       basket.hopV = 1.4;
       return;
@@ -1360,8 +1358,10 @@ export function stall(S, x, z, y) {
   S.tap(g, take);
   basket.onTap = take;
   return {
-    state: () => ({ held, taken, given }),
-    step() {
+    state: () => ({ held, taken, given, stack: stack.state() }),
+    stack,
+    step(e) {
+      stack.step(e ? e.dt : 1 / 60);
       if (held) {
         apple.g.visible = !S.playing();
         if (apple.g.visible) {

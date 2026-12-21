@@ -491,6 +491,8 @@ function lollipop(x, z, y, r, col, col2, seed, stickH = 1.25) {
     t.wob = 1;
     sfx.rustle();
     if (sets.some(q => q.table?.shake(t))) return;
+    // (a tree with fruit of its own, the village's orchard: its apples or pears, applestack.js)
+    if (t.onShake) return t.onShake();
     shake(t);
   });
   return t;

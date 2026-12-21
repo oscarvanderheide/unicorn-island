@@ -244,3 +244,18 @@ bushes, animals, whatnot."
   did the raised daisy knoll on the waterfront lawn (the place name `knoll` still stands there).
 - The neighbours' three garden beds in one row, the same size, on either side of the gardens' lane, like allotments.
 - Two loose clumps of tufts on the open lawn went.
+
+## Things to do by the stall and in the orchard (2026-12-21, Claude, on Oscar's picks)
+
+- **The dog's kennel** (`dog.js`, `seek.js`): while the dog follows her, a tap on the kennel sends it in (round to the
+  door by the way-finder, its head and paws in the doorway: a second drawing of the kennel); a tap on the kennel brings it
+  out. Her sister hiding behind the kennel is found first. `tests/t-dorp-kennel.mjs`.
+- **Grandma's bench** turns with her house (`bench(..., seat, yaw)`, props.js), under her window; her card is set square
+  to it (`f.yaw`, paper.js) and the girl sits on its free left half.
+- **The fruit** (`applestack.js`): the stall's pyramid of six apples tumbles off the counter at a tap and the apples roll
+  (balls of dog.js); the orchard's trees (`t.onShake` on lollipops) shake down two or three apples or pears. Loose fruit
+  is nudged, picked up, given (it counts as an apple, likes.js), put back on the counter (or into the basket once the
+  pyramid is whole), and fetched by the dog (`S.rollers`). At most 16 pieces about. `tests/t-dorp-apples.mjs`.
+- **The hammock** (`hammock.js`) between the orchard's two trees nearest the gardens: climb in, push in time with it
+  (up and down on the screen) and it swings higher until she tips out. `tests/t-dorp-orchard.mjs`.
+- Not done: the soup pot does not take fruit; the dog does not jump into the hammock.
