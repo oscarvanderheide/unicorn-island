@@ -304,10 +304,10 @@ export default {
           2.3,
           481,
           0.08
-        ),
-        woodPiece(-13.1, -3.05, 13.5, 482),
-        woodPiece(-0.75, 6.7, 13.5, 483)
+        )
       ];
+    // (the brook's south bank has no bed of its own any more, raised or flat: its straight cut edges looked "so unnatural",
+    // Oscar, 2026-12-21; the trees stand on the lawn itself, in loose clumps: GROVES)
     const H_G = 0.3,
       RISES = [
         { pts: oblong(13.5, -1.3, 3.6, 3.0), h: 0.25 }, // the east knoll, wild flowers on it and no trees (from the zipline's mat they stood in front of her)
@@ -1517,19 +1517,20 @@ export default {
       ['pine', -24.7, -2.15, 1.15],
       [LEAF, -23.6, -1.73, 0.42, 0.55],
       ['pine', -22.5, -1.51, 1.15],
-      // the brook's wood: an old orchard gone wild, low apple and round trees and small pines along its south edge
-      // (low for the same reason: from the square's side they stay under her feet on the brook's north bank)
-      [LEAF2, -12.5, 12.63, 0.5, 0.62],
-      [APPLE, -11.35, 12.89, 0.45, 0.5],
-      [LEAF, -10.2, 12.63, 0.5, 0.5],
-      ['pine', -9.05, 12.89, 1.0],
-      [APPLE, -7.9, 12.63, 0.5, 0.5],
-      [LEAF2, -6.75, 12.89, 0.45, 0.5],
-      [LEAF, -5.6, 12.63, 0.5, 0.62],
-      [APPLE, -4.45, 12.89, 0.45, 0.5],
-      [LEAF, -0.2, 12.63, 0.5, 0.62],
-      [APPLE, 0.95, 12.89, 0.45, 0.5],
-      ['pine', 2.1, 12.63, 1.1],
+      // the brook's south bank: an old orchard gone wild, in three loose clumps on the plain lawn with gaps of grass
+      // between, no two trees in a line (low: from the square's side they stay under her feet on the brook's north bank)
+      [LEAF2, -12.5, 12.9, 0.5, 0.62],
+      [APPLE, -11.3, 11.5, 0.45, 0.5],
+      ['pine', -10.2, 12.7, 1.0],
+      [LEAF, -12.1, 10.4, 0.4, 0.45],
+      [APPLE, -7.7, 12.5, 0.5, 0.5],
+      [LEAF2, -6.4, 11.2, 0.42, 0.45],
+      ['pine', -5.5, 12.9, 1.0],
+      [LEAF, -4.7, 11.8, 0.45, 0.55],
+      [LEAF, 0.0, 12.3, 0.5, 0.62],
+      [APPLE, 1.2, 11.0, 0.42, 0.45],
+      ['pine', 2.2, 12.8, 1.1],
+      [LEAF2, 3.3, 11.5, 0.42, 0.5],
       // the pine spur the hut's way goes round, in two staggered groups: the door shows only at the last turn
       ['pine', -24.5, 1.7, 1.5],
       ['pine', -25.5, 2.5, 1.7],
@@ -1583,6 +1584,7 @@ export default {
         [-19.2, 7.9, 1.1, 0.45, 'daisy', ['#f2efe6', '#f4a6c4']], // the pond's near bank
         [-8.4, 3.6, 1.5, 0.55, 'tulip', ['#f2c65c', '#e98f8f']], // the green between the square and the park's hedge
         [-8.2, 9.6, 1.3, 0.4, 'daisy', ['#f2c65c', '#f2efe6']], // wild flowers on the brook's far bank
+        [2.0, 9.6, 1.0, 0.35, 'daisy', ['#f2efe6', '#f4a6c4']], // and a smaller patch east of the lane, between brook and trees
         [13.5, -1.3, 1.2, 0.5, 'daisy', ['#f2c65c', '#f2efe6']] // on the east knoll's slope
       ],
       planted = [];
