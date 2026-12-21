@@ -1,6 +1,7 @@
 // The smaller animals and their own behaviour between visits, gifts and games.
 // (The dog has a bigger part and a file of its own, dog.js.) Drawings in animals.js; every maker takes the set's toolbox
 // and a place in the set's own measure, and gives back { f, step, state } for the set to step and the tests to ask.
+import { seen } from './sister.js';
 import { THREE, paper } from './kit.js';
 import { ANIMALS } from './animals.js';
 import { THINGS } from './things.js';
@@ -449,7 +450,9 @@ function guest(S, f, speed) {
     const next = route[0] || p;
     const dx = next[0] - f.x,
       dz = next[1] - f.z;
-    const k = Math.min(1, (speed * dt) / distance(next));
+    // (out of the picture it hurries: the hedgehog lives half the island away from the picnic, and nobody waits for that)
+    const hurry = seen(f.x, (f.y || 0) + 0.3, f.z) ? 1 : 4;
+    const k = Math.min(1, (speed * hurry * dt) / distance(next));
     f.walking = S.move(f, dx * k, dz * k);
     if (!f.walking) retry = 0;
     if (Math.abs(dx) > 0.1) f.face = Math.sign(dx);

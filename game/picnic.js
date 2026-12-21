@@ -387,6 +387,41 @@ export function picnic(S, x, y, z, guests) {
     girl.hopV = 1.2;
     S.confetti(girl.x, girl.y + 1.1, girl.z, ['#f4a6c4', '#f8dde4'], 5, undefined, 1.6);
   };
+  /* her guests (Oscar, 2026-12-22: "they should only join one by one after the girls sat down"; "when I leave, let the
+     girls first get up and leave the picnic, and then the animals also leave") */
+  let coming = null,
+    going = null;
+  const invite = () => {
+    // (the nearest first, so they come in in the order they set off)
+    const order = guests.map((q, i) => [Math.hypot(q.f.x - seats[i][0], q.f.z - seats[i][1]), i]).sort((a, b) => a[0] - b[0]);
+    coming = { order: order.map(o => o[1]), next: 0, since: 0 };
+    going = null;
+  };
+  const stepGuests = dt => {
+    if (coming && mode === 'sit' && (!sis.mode || sis.mode === 'sit')) {
+      const c = coming;
+      c.since += dt;
+      const last = c.next && guests[c.order[c.next - 1]];
+      // (the first a moment after both sit; each next one once the one before has sat down, or has been long on the way)
+      if (!last ? c.since > 0.8 : (last.guest.there() && c.since > 1) || c.since > 3.5) {
+        const i = c.order[c.next++];
+        guests[i].guest.invite(seats[i % seats.length]);
+        c.since = 0;
+        if (c.next >= c.order.length) coming = null;
+      }
+    }
+    if (going) {
+      going.t += dt;
+      // (only once the girls are up and away: she has walked off, or has stood a while)
+      const away = Math.hypot(girl.x - wx, girl.z - wz) > 2.4 && sis.mode !== 'up';
+      if (!going.n && !away && going.t < 3) return;
+      going.since += dt;
+      if (going.n && going.since < 0.7) return;
+      guests[going.n++].guest.leave();
+      going.since = 0;
+      if (going.n >= guests.length) going = null;
+    }
+  };
   const toy = {
     rest: true,
     look: [wx, wz + 0.4],
@@ -408,11 +443,12 @@ export function picnic(S, x, y, z, guests) {
           sits++;
           cheered = false;
           sfx.hop();
-          guests.forEach((q, i) => q.guest.invite(seats[i % seats.length]));
+          invite();
         }
         return;
       }
       stepSis(dt);
+      stepGuests(dt);
       if (mode === 'sit') {
         girl.lift = 0.03;
         girl.poseName = 'sit';
@@ -431,7 +467,8 @@ export function picnic(S, x, y, z, guests) {
         if (inp.act || inp.x) {
           mode = 'off';
           t = 0;
-          guests.forEach(q => q.guest.leave());
+          coming = null;
+          going = { t: 0, since: 0, n: 0 };
           sisDone();
           if (eat) {
             held[eat.kind].g.visible = false;
@@ -507,7 +544,10 @@ export function picnic(S, x, y, z, guests) {
       }
     }),
     step({ dt }) {
-      if (S.playing() !== toy) stepSis(dt);
+      if (S.playing() !== toy) {
+        stepSis(dt);
+        stepGuests(dt);
+      }
     }
   }; // (while she sits, the picnic's own step moves her sister)
 }
