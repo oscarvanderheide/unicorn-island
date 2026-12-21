@@ -18,11 +18,20 @@ import { PAPER } from './kit.js';
 const CSS = `
 #mirrorbook{position:fixed;inset:0;z-index:10;background:rgba(40,52,60,.55);display:grid;place-items:center;touch-action:none}
 .mir-wrap{display:flex;flex-direction:column-reverse;align-items:flex-start;max-width:calc(100vw - 24px);max-height:calc(100vh - 12px)}
-.mir-tabs{display:flex;gap:6px;margin-left:22px}
-.mir-tab{--th:clamp(40px,14vh,60px);width:calc(var(--th) * 1.5);height:var(--th);border:0;border-radius:16px 16px 0 0;background:#ddd2bd;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;opacity:.85}
-.mir-tab img{height:calc(var(--th) - 6px);width:calc(var(--th) - 6px);margin-top:4px;object-fit:contain}
-.mir-tab.on{background:#f7f1e5;opacity:1}
-.mir-tab.padsel{box-shadow:inset 0 0 0 4px #f4a6c4}
+/* Real folder tabs (Oscar, 2026-12-21: "it could use some work to maybe make it look like actual tabs"): the one that is
+   open is the sheet's own paper, rising out of it with its feet curving into the sheet's edge; the other is darker, lower
+   and tucked behind the sheet. Each carries a whole face in a round window, like the cards */
+.mir-tabs{display:flex;gap:4px;margin-left:36px;align-items:flex-end;--th:clamp(46px,15vh,68px)}
+.mir-tab{position:relative;width:calc(var(--th) * 1.7);height:calc(var(--th) - 7px);border:0;border-radius:20px 20px 0 0;background:#cbbd9f;box-shadow:inset 0 -9px 8px -6px rgba(60,40,20,.35);padding:0;display:flex;align-items:flex-start;justify-content:center;cursor:pointer;transition:height .18s,background .18s}
+.mir-tab i{display:block;margin-top:5px;width:calc(var(--th) - 15px);height:calc(var(--th) - 15px);border-radius:50%;overflow:hidden;background:#eee5d0}
+.mir-tab img{display:block;width:100%;height:100%;object-fit:contain;filter:saturate(.6)}
+.mir-tab.on{height:var(--th);background:#f7f1e5;box-shadow:0 -3px 8px rgba(0,0,0,.18);z-index:2}
+.mir-tab.on i{width:calc(var(--th) - 8px);height:calc(var(--th) - 8px);margin-top:5px;background:#fffdf7;box-shadow:0 0 0 3px #f4a6c4}
+.mir-tab.on img{filter:none}
+.mir-tab.on::before,.mir-tab.on::after{content:'';position:absolute;bottom:0;width:18px;height:18px}
+.mir-tab.on::before{left:-18px;background:radial-gradient(circle at 0 0,transparent 17.5px,#f7f1e5 18px)}
+.mir-tab.on::after{right:-18px;background:radial-gradient(circle at 100% 0,transparent 17.5px,#f7f1e5 18px)}
+.mir-tab.padsel i{box-shadow:0 0 0 4px #f2c65c}
 .mir-sheet{position:relative;display:flex;flex-direction:row-reverse;gap:16px;align-items:center;padding:14px;border-radius:22px;background:#f7f1e5;box-shadow:0 6px 0 #d8ccb4,0 14px 30px rgba(0,0,0,.35);
   max-width:calc(100vw - 24px);box-sizing:border-box}
 .mir-side{flex:0 0 auto;align-self:stretch;display:flex;flex-direction:column;gap:8px;align-items:center;width:clamp(104px,16vw,190px)}
@@ -217,7 +226,7 @@ export function openMirror(o) {
     const b = document.createElement('button');
     b.className = 'mir-tab padcard';
     b.setAttribute('aria-label', k);
-    b.appendChild(new Image());
+    b.appendChild(document.createElement('i')).appendChild(new Image());
     b.onclick = () => {
       if (cur === k) return o.sfx.click();
       cur = k;
@@ -237,7 +246,7 @@ export function openMirror(o) {
     }
     for (const t of tabBtns) {
       t.b.classList.toggle('on', t.k === cur);
-      t.b.firstChild.src = face(now(t.k), t.k);
+      t.b.firstChild.firstChild.src = face(now(t.k), t.k);
     }
   }
   function pick(kind, val, b) {

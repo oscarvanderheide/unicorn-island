@@ -48,7 +48,7 @@ For the planned [Castle Island redesign](islands/kasteel-plan.md), start with th
 | The pixel game's rules that still hold | No text (the girls cannot read), no fail states, no timers, no counters or collection books (coins only), the world waits for the child, a missing thing hints instead of saying no |
 | How to work | Fast: no full test round before a publish, publish small and often, say plainly what was not checked. He reacts to what he sees, so show real things early and label stand-ins |
 
-Claude's picks that he has seen working and not objected to, but never said yes to one by one: every island exists at once with the far ones asleep (see "How it is built" in `docs/plan/build.md`); a second flower picked puts the first in her hair; a toy takes her over and the finger then belongs to the toy; her front door is a cut to a room that stands beside the world.
+Claude's picks that he has seen working and not objected to, but never said yes to one by one: every island exists at once with the far ones asleep (see "How it is built" in `docs/plan/build.md`); a second flower picked sends the first off to plant itself (2026-12-21, Oscar: nothing goes into her hair, she has enough to wear); a toy takes her over and the finger then belongs to the toy; her front door is a cut to a room that stands beside the world.
 
 **The three questions, answered by Oscar on 2026-11-27:**
 

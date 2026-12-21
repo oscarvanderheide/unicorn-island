@@ -3,6 +3,7 @@
 // Two beds, a lamp between them, a rug, a window. She leaves by walking down over the doormat at the front.
 import { THREE, paper, slab, card, blob, facet, edgeMat, whiteEdge } from './kit.js';
 import { dream } from './quest.js';
+import { ZED } from './giant.js';
 import { cutout, drawKid, lookOf, FIGS } from './figures.js';
 import { KID } from './kids.js';
 import { PAPER } from './kit.js';
@@ -762,6 +763,45 @@ export default {
           return h;
         })
     );
+    // little Z's rising from a sleeper's head, three each, one after the other, until the dream's cloud is there
+    // (Oscar, 2026-12-21: "maybe before the dream cycle starts, show like little Z's at both sisters' heads to indicate
+    // that they're sleeping. They can go whenever the dream bubbles appear")
+    const zeds = [0, 1].map(n =>
+      [0, 1, 2].map(i => {
+        const z = S.figure('snurk' + n + i, ZED);
+        z.thing = z.fx = true;
+        z.g.visible = false;
+        return z;
+      })
+    );
+    let zedT = 0,
+      dreamt = false; // (no Z's between the dream and her getting up: they came back for the last moments, at daylight)
+    const snooze = dt => {
+      zedT += dt;
+      const sleepers = [girl, S.zus()].filter(f => f && f.g.visible && /^bed[LR]$/.test(f.poseName || ''));
+      if (theDream.on()) dreamt = true;
+      else if (!sleepers.includes(girl)) dreamt = false;
+      zeds.forEach((set, n) => {
+        const f = !dreamt && sleepers[n];
+        let head = null;
+        if (f) {
+          head = S.head(f);
+          head.y = dreamBox.setFromObject(f.g).max.y;
+        }
+        const out = head && head.x < S.at([0, 0])[0] ? -1 : 1; // (they drift out towards the wall, away from each other)
+        set.forEach((z, i) => {
+          const k = (zedT * 0.4 + i / 3 + n * 0.17) % 1;
+          // (out of sight as it goes back down to start again)
+          z.g.visible = !!head && k > 0.03 && k < 0.97;
+          if (!head) return;
+          z.x = head.x + out * (0.02 + k * 0.3) + Math.sin(k * 7) * 0.04;
+          z.z = head.z + 0.12;
+          z.floatY = z.y = head.y - 0.32 + k * 0.55;
+          z.g.scale.setScalar(Math.max(0.01, (0.55 + k * 0.65) * Math.min(1, (1 - k) * 4)));
+        });
+      });
+    };
+
     /* lying down and getting up (Oscar: getting into bed was "a bit abrupt", sitting one moment and asleep under the
        blanket the next): one way between sitting on the bed (k = 0) and lying under her blanket (k = 1), for either
        sister, both ways, so getting up is the same film backwards and a push halfway turns her round where she is.
@@ -1087,6 +1127,7 @@ export default {
         light.intensity += ((lit ? 1.9 : 0) - light.intensity) * Math.min(1, dt * 6);
         bulbMat.emissiveIntensity = lit ? 1.6 : 0.15;
         theDream.step(dt);
+        snooze(dt);
         if (dreamAt < Infinity && (dreamAt -= dt) <= 0) {
           dreamAt = Infinity;
           theDream.start(() => {

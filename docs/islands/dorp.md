@@ -142,6 +142,18 @@ Built as the brief says, with these changes:
   and the landings. There are no random clumps.
 - **New places** for the place shots: `jetty`, `bank`, `knoll`, `stones`.
 
+## Oscar, playing (2026-12-21)
+
+- No rain until her unicorn flies; after that it belongs to exploring and secrets.
+- The washing line is in a good place where it is: what mattered was that no flowers stand behind it in the view she
+  gets coming out of the house. The west flower bed went ("maybe we dont need that patch of flowers at all"), grass by the trees.
+  When he says a thing is hard to see, clear what is behind it before moving it.
+- Along her shelf a low picket fence, not a hedge. The doghouse is east of grandma's house, big enough that the dog keeps its size.
+- Flowers on both sides of the rose arch. No lamp post inside the fruit stall.
+- She eats what she holds that is food (a tap on her), and puts the paper boat in the brook herself.
+- Playground: the girl builds her sand castle with a spade, cheers, pats it, jumps it flat; the two children no longer
+  trade places. Jumping into the pond stays ("its kind of fun").
+
 ## From the plan
 
 Moved here from `docs/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
