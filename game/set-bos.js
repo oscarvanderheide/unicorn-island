@@ -968,7 +968,18 @@ export default {
           [ax, az + 1.75],
           [ax + 2.2, az + 0.9]
         ],
-        (x, z) => inRoom(x, z, -0.4) && !inPoly(ROCK, x, z)
+        // (and never before a door or where something is done: Oscar, 2026-12-22, a tree she had planted stood in front of
+        // the cabin's door)
+        (x, z) =>
+          inRoom(x, z, -0.4) &&
+          !inPoly(ROCK, x, z) &&
+          ![
+            [ax, az + 1.6, 2.6],
+            [rx, mouthZ + 1.2, 2.2],
+            [hwx - 1, hwz + 1.5, 3.2],
+            [gx, gz, 2.4],
+            [HARPIST[0], HARPIST[1] + 1.2, 3.4]
+          ].some(([qx, qz, r]) => Math.hypot(x - qx, z - qz) < r)
       ),
       eekhoorn3: squirrel(S, SQ3[0], SQ3[1], 1.2, 'eekhoorn3', [SQ3[0] + 0.5, SQ3[1] - 0.2, 0.1])
     };

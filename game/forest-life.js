@@ -281,6 +281,9 @@ export function forestLife(S, route, grass) {
     step({ dt, time, eve }) {
       if (S.where() !== 'bos') return;
       if (first) {
+        // (one planted before a door, in a save from before that was forbidden, goes)
+        const list = S.gear.grove;
+        if (list) for (let i = list.length; i--; ) if (!grass(list[i].x - ox, list[i].z - oz)) list.splice(i, 1);
         if (!grove().length && !carrying) carrying = 'denappel';
         first = false;
       }

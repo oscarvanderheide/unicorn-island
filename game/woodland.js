@@ -326,31 +326,99 @@ export function woodland(
   }
   steps.push(dt => chorus.step(dt));
   // Grip the cabin tree. Pivot around the claws so only the beak rocks into the bark.
-  const m = standCard(bird, 0.59);
-  m.geometry.translate(-0.08, -0.2, 0);
+  const m = standCard(bird, 0.74);
+  m.geometry.translate(-0.1, -0.25, 0);
   m.position.set(-0.09, 0.87, 0.075);
   perchTree.sway.add(m);
   m.userData.mobileTarget = true;
-  let age = 10,
-    knocks = 0;
-  const drum = echo(() => {
-    age = 0;
-    knocks++;
-    sfx.knock();
+  // A tap and it shows off (Oscar, 2026-12-22: "the woodpecker should have a nice, funny interaction"; the gag is
+  // Claude's): a drum roll, faster and faster, until its beak sticks in the bark; it tugs and tugs, pops loose, loops
+  // away over backwards, hangs there dizzy with stars round its head, and flaps back to its perch
+  const KNOCKS = [0, 0.3, 0.55, 0.76, 0.94, 1.1, 1.23],
+    STUCK = 1.4,
+    POP = 2.9,
+    DIZZY = 3.55,
+    BACK = 4.9,
+    END = 5.5,
+    HOME = [-0.09, 0.87],
+    OUT = [-0.72, 1.02],
+    IN = -0.3;
+  const stars = [0, 1, 2].map(() => {
+    const st = new THREE.Mesh(S.starGeo, new THREE.MeshBasicMaterial({ color: '#ffd75e', side: THREE.DoubleSide }));
+    st.visible = false;
+    st.userData.live = true;
+    st.raycast = () => {};
+    perchTree.sway.add(st);
+    return st;
   });
+  let age = END,
+    knocks = 0;
+  const past = (a, b, at) => a < at && b >= at;
   S.tap(
     m,
     () => {
-      drum.tap(0);
-      sfx.click();
-      age = 0;
+      // (stuck, a tap helps it loose)
+      if (age > STUCK && age < POP) age = POP - 0.02;
+      else if (age >= END) {
+        age = 0;
+        knocks++;
+      }
     },
     'specht'
   );
+  const chips = () => S.confetti(ox + perchTree.x - 0.1, ground(perchTree.x, perchTree.z) + 1.05, oz + perchTree.z + 0.1, ['#c99a68', '#8d6a48'], 4, undefined, 1.2);
   steps.push(dt => {
-    age += dt;
-    drum.step(dt);
-    m.rotation.z = 0.24 - 0.49 * jump(age / 0.17);
+    const was = age < END ? age : END;
+    age = Math.min(END, was + dt);
+    let [x, y] = HOME,
+      turn = 0.24,
+      squash = 1;
+    KNOCKS.forEach((k, i) => {
+      if (was <= k && age > k) {
+        sfx.knock();
+        if (i % 2 === 0) chips();
+      }
+    });
+    if (age < STUCK) {
+      const last = KNOCKS.filter(k => k <= age).pop() || 0;
+      turn = 0.24 - 0.54 * (age > KNOCKS.at(-1) + 0.08 ? 1 : jump((age - last) / 0.14));
+    } else if (age < POP) {
+      // tugging: its body pulls back and stretches, the beak stays where it is
+      const tug = Math.abs(Math.sin((age - STUCK) * 7));
+      turn = IN + tug * 0.16;
+      x -= tug * 0.06;
+      squash = 1 + tug * 0.16;
+      if (past(was, age, STUCK + 0.15)) sfx.peep();
+      if (past(was, age, STUCK + 0.7)) sfx.peep();
+    } else if (age < DIZZY) {
+      const k = (age - POP) / (DIZZY - POP);
+      x = HOME[0] + (OUT[0] - HOME[0]) * k;
+      y = HOME[1] + (OUT[1] - HOME[1]) * k + 0.3 * Math.sin(Math.PI * k);
+      turn = IN + k * Math.PI * 2;
+      if (past(was, age, POP + 0.001)) {
+        sfx.pop();
+        chips();
+      }
+    } else if (age < BACK) {
+      [x, y] = OUT;
+      y += 0.04 * Math.sin(age * 9);
+      turn = 0.45 * Math.sin((age - DIZZY) * 8);
+      if (past(was, age, DIZZY + 0.3)) sfx.giggle();
+    } else if (age < END) {
+      const k = (age - BACK) / (END - BACK);
+      x = OUT[0] + (HOME[0] - OUT[0]) * k;
+      y = OUT[1] + (HOME[1] - OUT[1]) * k + 0.1 * Math.abs(Math.sin(k * 16));
+      turn = 0.24 * k;
+    }
+    m.position.set(x, y, 0.075);
+    m.rotation.z = turn;
+    m.scale.set(squash, 1 / Math.sqrt(squash), 1);
+    stars.forEach((st, i) => {
+      st.visible = age > DIZZY && age < BACK;
+      const a = age * 6 + i * 2.09;
+      st.position.set(x - 0.05 + 0.19 * Math.cos(a), y + 0.27 + 0.05 * Math.sin(a), 0.1 + 0.1 * Math.sin(a));
+      st.rotation.z = a;
+    });
   });
 
   // The hedgehog dives under its heap of leaves, the same paper leaves as the piles at the forest's entrance (leafpile.js;
