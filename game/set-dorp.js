@@ -1046,7 +1046,7 @@ export default {
     // good three steps of open sand short of the hill)
     const SS = [PLAY[0] - 5.3, PLAY[1] + 0.4],
       SW = [PLAY[0] - 1.9, PLAY[1] - 1.8],
-      SL = [PLAY[0] + 0.7, PLAY[1] - 1.5];
+      SL = [PLAY[0] + 1.5, PLAY[1] - 0.9];
     const theSwing = swing(S, SW[0], H_GRASS + 0.015, SW[1]),
       theSlide = slide(S, SL[0], H_GRASS + 0.015, SL[1]),
       theSeesaw = seesaw(S, SS[0], H_GRASS + 0.015, SS[1]); // (at the front of the sand, left of the slide's ladder: both ends on the sand)
@@ -1057,7 +1057,7 @@ export default {
     // two village children in the open front of the sand: one pats a mound, the other rolls the ball back (sandkids.js)
     const theKids = sandKids(S, {
       mound: [PLAY[0] - 1.6, PLAY[1] + 1.7],
-      stand: [PLAY[0] + 2.2, PLAY[1] + 0.9],
+      stand: [PLAY[0] + 2.4, PLAY[1] + 1.5],
       slide: SL,
       y: H_GRASS + 0.02,
       ball: theBall,
