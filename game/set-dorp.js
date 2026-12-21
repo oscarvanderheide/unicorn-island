@@ -2042,7 +2042,16 @@ export default {
         }, // the playground, from its entrance at a child's height
         // the long bridge to the islet: the camera stays with her the whole way over; the hut's own view begins at the
         // landing (it began halfway over, and swung ahead of her: Oscar, 2026-12-22)
-        { name: 'brug-eiland', zone: [-35.4, 3.4, -28.0, 5.8], span: 11.5, rise: 0.27 },
+        // (ax, az: the hut's anchor, which does nothing while fx and fz are 1. With the anchor already there, only fx eases
+        // at the landing; easing both at once swung the camera east and back)
+        {
+          name: 'brug-eiland',
+          zone: [-35.4, 3.4, -28.0, 5.8],
+          ax: HUT[0] + 0.6,
+          az: HUT[1] + 1.4,
+          span: 11.5,
+          rise: 0.27
+        },
         {
           name: 'hut',
           zone: [-43.8, 0.4, -32.4, 8.8],
