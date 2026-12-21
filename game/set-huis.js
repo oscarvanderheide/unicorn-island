@@ -3,7 +3,7 @@
 // Two beds, a lamp between them, a rug, a window. She leaves by walking down over the doormat at the front.
 import { THREE, paper, slab, card, blob, facet, edgeMat, whiteEdge } from './kit.js';
 import { dream } from './quest.js';
-import { ZED } from './giant.js';
+import { P, piece } from './cut.js';
 import { cutout, drawKid, lookOf, FIGS } from './figures.js';
 import { KID } from './kids.js';
 import { PAPER } from './kit.js';
@@ -242,6 +242,56 @@ function blanketTop(col, light, headLeft, w, d) {
 }
 const bulbMat = new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffcf86', emissiveIntensity: 1.6 });
 
+/** the sleepers' Z's: letters cut from coloured paper and stuck on a cream one a little bigger, not quite straight, as by
+ *  hand (Oscar, 2026-12-21: "dont really think their style matches the game either. paper style z's maybe?") */
+const SNORE = ['#bba6ea', '#8fbfe0'].map(colour => ({
+  w: 100,
+  h: 100,
+  frames: 1,
+  size: 0.3,
+  thing: true,
+  draw(g) {
+    const cut = (...pts) => P(pts);
+    piece(
+      g,
+      '#FBF5EA',
+      cut(
+        [11, 12],
+        [50, 8],
+        [89, 10],
+        [91, 37],
+        [63, 59],
+        [89, 58],
+        [90, 89],
+        [48, 92],
+        [10, 90],
+        [9, 63],
+        [38, 42],
+        [11, 41]
+      ),
+      1
+    );
+    piece(
+      g,
+      colour,
+      cut(
+        [18, 19],
+        [51, 16],
+        [82, 17],
+        [83, 35],
+        [49, 66],
+        [82, 65],
+        [83, 82],
+        [46, 84],
+        [17, 83],
+        [16, 66],
+        [51, 34],
+        [18, 34]
+      ),
+      0.5
+    );
+  }
+}));
 export default {
   name: 'huis',
   build(S) {
@@ -768,7 +818,7 @@ export default {
     // that they're sleeping. They can go whenever the dream bubbles appear")
     const zeds = [0, 1].map(n =>
       [0, 1, 2].map(i => {
-        const z = S.figure('snurk' + n + i, ZED);
+        const z = S.figure('snurk' + n + i, SNORE[(i + n) % SNORE.length]);
         z.thing = z.fx = true;
         z.g.visible = false;
         return z;
@@ -790,14 +840,19 @@ export default {
         }
         const out = head && head.x < S.at([0, 0])[0] ? -1 : 1; // (they drift out towards the wall, away from each other)
         set.forEach((z, i) => {
-          const k = (zedT * 0.4 + i / 3 + n * 0.17) % 1;
+          // (as slow as a sleeper's breathing: six seconds from her head to gone, a new one every two)
+          const k = (zedT / 6 + i / 3 + n * 0.17) % 1;
           // (out of sight as it goes back down to start again)
-          z.g.visible = !!head && k > 0.03 && k < 0.97;
+          z.g.visible = !!head && k > 0.02 && k < 0.98;
           if (!head) return;
-          z.x = head.x + out * (0.02 + k * 0.3) + Math.sin(k * 7) * 0.04;
+          const sway = Math.sin(k * Math.PI * 2);
+          z.x = head.x + out * (0.04 + k * 0.28) + sway * 0.035;
           z.z = head.z + 0.12;
-          z.floatY = z.y = head.y - 0.32 + k * 0.55;
-          z.g.scale.setScalar(Math.max(0.01, (0.55 + k * 0.65) * Math.min(1, (1 - k) * 4)));
+          z.floatY = z.y = head.y - 0.3 + k * 0.52;
+          z.lean = sway * 0.16;
+          // (it grows out of nothing and shrinks away again, softly at both ends)
+          const soft = ease(Math.min(1, k / 0.25)) * ease(Math.min(1, (1 - k) / 0.25));
+          z.g.scale.setScalar(Math.max(0.01, (0.6 + k * 0.4) * soft));
         });
       });
     };
@@ -1069,7 +1124,16 @@ export default {
                 zs = 'in';
                 z.out = false;
                 z.walking = false;
-                S.confetti(ox - other.side * feetOf(z.kid), 0.95, oz + 0.2, ['#f6efe2', '#cfeaf0'], 4, undefined, 0.7, true);
+                S.confetti(
+                  ox - other.side * feetOf(z.kid),
+                  0.95,
+                  oz + 0.2,
+                  ['#f6efe2', '#cfeaf0'],
+                  4,
+                  undefined,
+                  0.7,
+                  true
+                );
               }
             }
             if (off >= 1 && zs === 'in') S.stopPlay();
