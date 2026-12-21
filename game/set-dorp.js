@@ -37,7 +37,7 @@ import { duck, butterfly } from './critters.js';
 import { pondSecret } from './pondsecret.js';
 import { farm, cardOf, well, scarecrow } from './farm.js';
 import { grandma, gardener, fisher, player, father } from './folk.js';
-import { dolphin } from './critters2.js';
+import { dolphin, turtle } from './critters2.js';
 import { inOval } from './flora.js';
 import { hammock } from './hammock.js';
 import { STORY } from './story.js';
@@ -1956,6 +1956,13 @@ export default {
         duiven: pigeons,
         bellen: fountainBubbles,
         vijver: secret,
+        // (a tortoise on the islet's lawn: a tap and it tucks in, then plods to its next spot; Oscar, 2026-12-22: another
+        // animal here)
+        schildpad: turtle(S, HUT[0] - 1.5, HUT[1] + 2.1, [
+          [HUT[0] - 1.5, HUT[1] + 2.1],
+          [HUT[0] + 0.3, HUT[1] + 3.2],
+          [HUT[0] + 2.0, HUT[1] + 2.5]
+        ]),
         winkel: theShop,
         kathuis: theHut,
         ...live,
