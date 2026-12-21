@@ -932,19 +932,13 @@ function drawVader(g, f) {
     ear: true,
     top: (g, r) => hairTop(g, hair, r)
   });
-  if (doze) paperAt(cx + 34, 190, -0.12, false);
-  else paperAt(cx + 30, 146, flip ? 0.06 : 0, flip);
-  arm(
-    g,
-    shirt,
-    sk,
-    [cx - 16, 142],
-    doze ? [cx - 22, 176] : [cx - 20, 178],
-    doze ? [cx - 6, 196] : [cx - 14, 170],
-    9,
-    9
-  );
-  arm(g, shirt, sk, [cx + 22, 142], doze ? [cx + 58, 172] : [cx + 76, 178], doze ? [cx + 74, 196] : [cx + 78, 160], 9, 9);
+  // his arms go behind the newspaper; only his fingers come round its edges
+  const [px, py, rot] = doze ? [cx + 34, 190, -0.12] : [cx + 30, 160, flip ? 0.06 : 0];
+  const hold = [-44, 44].map(dx => [px + dx * Math.cos(rot), py + 14 + dx * Math.sin(rot)]);
+  arm(g, shirt2, sk2, [cx - 18, 142], [cx - 30, 188], hold[0], 9, 9);
+  arm(g, shirt, sk, [cx + 22, 142], [cx + 62, 194], hold[1], 9, 9);
+  paperAt(px, py, rot, flip);
+  for (const [hx, hy] of hold) piece(g, sk, E(hx, hy, 6, 9), 0.5);
 }
 
 export const PEOPLE3 = {
