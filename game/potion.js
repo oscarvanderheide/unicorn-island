@@ -312,6 +312,8 @@ export function giftFilm(S, kind, o = {}) {
       if (S.playing()) S.stopPlay();
       from = [x, y, z];
       t = 0;
+      // (the camera looks here from the very first frame: it lurched towards the world's middle before the film's first step)
+      toy.look = [girl.x, girl.z];
       f.x = x;
       f.z = z;
       f.floatY = f.y = y;
