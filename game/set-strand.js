@@ -527,7 +527,7 @@ export default {
     // (palms[2] is the one to shake, `palm` below), three on the sand dune behind the ship
     // (since 2026-12-20: on the green dune in the west, by the stair's foot, and on the sand dune behind the ship; none on
     // the big dune, whose bare top is the skyline from the jetty)
-    const palms = [
+    const palmSites = [
       [-11.65, -5.28, 1],
       [-12.65, -5.05, 2],
       [-7.05, -4.8, 3],
@@ -535,7 +535,8 @@ export default {
       [8.9, -6.85, 5],
       [7.6, -7.25, 6],
       [-4.1, -5.7, 7]
-    ].map(([x, z, n]) => palm(S, x, groundAt(x, z), z, 560 + n, 2.3 + (n % 3) * 0.3));
+    ];
+    const palms = palmSites.map(([x, z, n]) => palm(S, x, groundAt(x, z), z, 560 + n, 2.3 + (n % 3) * 0.3));
     parasol(S, -12.15, H_SAND, 1.9); // (the family's corner at the green dune's west tip, beside it, not in front of anybody looking north. Oscar's rule: nothing between the camera and her)
     parasol(S, 7.4, H_SAND, 1.2, '#9ed9cf', '#fbf5ea');
     const benches = [bench(S, -12.95, H_SAND, 2.1)];
@@ -684,7 +685,21 @@ export default {
     const homeOar = oarCarry(S, theBoat); // up from the dive with the oar: held up high, carried on her shoulder to the boat, laid in (oarcarry.js)
     const theVoyage = voyage(S, theBoat, { x: ORIGIN.regenboog[0] - 27, z: ORIGIN.regenboog[1] + 39 }); // (over the sunk island, west of its rainbow: where it rises under the boat, at the end of the band after the last ring)   // what she meets on the way (voyage.js)
     const club = beachClub(S);
-    const ko = captain(S, 6.9, H_SAND, -4.5); // Captain Ko on his ship, stuck in the sand north of the lighthouse path (captain.js)
+    const ship = [6.9, -4.5];
+    const ko = captain(S, ship[0], H_SAND, ship[1], {
+      sand: SAND,
+      lagoon: pool.land,
+      rock: ROCK,
+      seal: SEALROCK,
+      turn,
+      jetty: (JT.z0 + JT.z1) / 2,
+      zc: ZC,
+      pier: (HEAD.z0 + HEAD.z1) / 2,
+      boat: JE,
+      ship,
+      spot: treasureSpot,
+      palms: palmSites
+    }); // Captain Ko on his ship, stuck in the sand north of the lighthouse path (captain.js)
     // the ring of bubbles out in the bathing bay: down there lie the boat's oars. With the snorkel she swims
     // onto it and dives (set-duik.js, seen from the side); without it she thinks of the snorkel
     const DIVE = [7.6, 12.0]; // (clear of the rubber duck and east of the seal's rock, so nothing stands in front of her)

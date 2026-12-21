@@ -1,14 +1,17 @@
 import { bubbleOver } from './bubble.js';
+import { beachChart } from './beachchart.js';
 import { CHEST } from './beach2.js';
 
 // The five shells between the parasol and castle match the crescent in beach2.
-export function treasureMap(S, f) {
-  const parchment = new Image();
-  parchment.src = new URL('./ko.webp', import.meta.url).href;
-  parchment.alt = '';
-  parchment.style.cssText = `position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-1deg);
- width:min(94vw,138vh);pointer-events:none;z-index:99;
+export function treasureMap(S, f, chart) {
+  let parchment;
+  function draw() {
+    const parchment = beachChart(chart);
+    parchment.style.cssText = `position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-1deg);
+ width:min(96vw,145vh);pointer-events:none;z-index:99;
  clip-path:polygon(1% 3%,3% 1%,15% 2%,23% .4%,36% 1.6%,44% .9%,62% 2%,74% .5%,91% 1.6%,97% .6%,99% 3%,100% 11%,98.6% 20%,99.8% 29%,99% 40%,100% 54%,98.5% 63%,99.5% 82%,98.4% 91%,99% 97%,96% 99.5%,85% 98%,78% 99.5%,63% 98%,48% 99.8%,34% 98.6%,22% 99.4%,14% 98%,2% 99%,.4% 95%,1% 86%,.2% 73%,1.4% 58%,.2% 49%,1% 38%,0% 26%,1.4% 14%)`;
+    return parchment;
+  }
   const thought = bubbleOver(S, 'ko-schat', CHEST, 0, 1.3);
   let page, elapsed;
   function clear() {
@@ -18,7 +21,7 @@ export function treasureMap(S, f) {
   }
   function reveal() {
     thought.hide();
-    page = parchment;
+    page = parchment ??= draw();
     document.body.append(page);
     S.gear.treasureMap = true;
     S.sfx.click();

@@ -546,7 +546,7 @@ function drawBank(g) {
 }
 
 /** the ship lying in the sand at (x, z) in the set's measure, the sand at height y; its bow to the east */
-export function captain(S, x, y, z) {
+export function captain(S, x, y, z, chart) {
   const { sfx, girl } = S;
   const ship = new THREE.Group();
   ship.position.set(x, y - 0.35, z);
@@ -610,7 +610,7 @@ export function captain(S, x, y, z) {
     horns = 0,
     rockT = 0,
     bursts = [];
-  const map = treasureMap(S, f);
+  const map = treasureMap(S, f, chart);
   const ACTS = ['horn', 'wave', 'look'];
   f.onTap = () => {
     if (!S.gear.snorkel) map.start();
