@@ -79,3 +79,24 @@ layout in e95bbe9. Step 4, the farm's small things, is `game/farmbits.js` (all C
 
 Not built: hens in the yard, beehives, a tractor (Oscar: no). The south of the farm is still open lawn; the bale ends up
 rolling into it.
+
+## His play-through (2026-12-22)
+
+Oscar: the mother sheep grew her wool and was shorn when touched; "instead she should show a thinking bubble with her
+little [lamb] that she's missing ... Maybe also a little hint that we should search inside of the cornfield. When I bring
+the [lamb] to its mother, there should be a cutscene where they bump open the gate." The kite "should be" centred on the
+hill's top; "get rid of this bench"; the rolled bale's design "is much better ... use that rolled up haystack ... also for
+the other ones, and let me also roll it", hiding spots included. "The painter should be moved a little bit more north,
+closer to the mountain. I think the flute player should go to the farm area." And about the farm: "everything is nice, but
+it feels a bit ... disconnected. I can't put my finger on it."
+
+- The waiting ewe thinks of her lamb among corn stalks, on a tap and once each time the girl comes near (the second is
+  Claude's). Once home, a tap puffs and shears her as before.
+- The reunion is a film (corn.js ewePath): nuzzle, both at the gate, a bump that only shakes it, back, a second bump
+  opens it, the camera looks through at the farm (the two bumps are Claude's).
+- The knoll is rounder and stands clear of the shore, the kite on its crown. No bench.
+- Every bale is the rolled one and can be pushed (farmbits.js rollable): the two by the farmhouse and the two hiding spots,
+  which moved out of the sheep's pen (one just inside the gate, one by the road to the cows).
+- The flute player is on the farm's open lawn between the pen and the mud; the pigs come to listen. Not inside the pen
+  (tried; he did not want that, and the sheep cannot get over the fence).
+- The farm feeling disconnected: not built. Talk first.

@@ -318,7 +318,7 @@ export function bottle(S, [px, pz, py], calf, gate) {
 
 /* ---------------- the bale that rolls ---------------- */
 // its round end, seen face on, so that it can turn as it rolls (the bales by the farmhouse are drawn from the side)
-const BALE_END = {
+export const BALE_END = {
   w: 150,
   h: 150,
   frames: 1,
@@ -349,15 +349,17 @@ const BALE_END = {
     piece(g, '#B9675A', C(75, 128, 75, 137, 4), 0.2);
   }
 };
-/** home: [x, z] on the knoll; ground(x, z): the farm's height there (set measure); hay: [x, z, r] the heap it may roll
- *  through, onHay() when it does; set: this set's name */
-export function bale(S, home, ground, { hay = null, onHay = null, set = 'wei' } = {}) {
+/** a rolled bale (any figure drawn as BALE_END) that can be pushed: a tap and she walks round and shoves it; downhill it
+ *  gathers speed, on the level it rolls a little way. home: [x, z] (the set's measure); hay: [x, z, r] a heap it may roll
+ *  through, onHay() when it does; set: this set's name; wobble(): a shiver on top of the roll (hide and seek). Back home
+ *  the next time she comes to the island. Gives back { push(), atHome(), moving(), state(), step({ dt }) } */
+export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wobble = null } = {}) {
   const { girl, sfx } = S,
-    f = S.figure('rolbaal', BALE_END),
-    R = 0.38,
+    R = f.H * 0.49,
     [ox, oz] = S.at([0, 0]),
     solid = { x: home[0], z: home[1], r: R };
   S.solid(solid);
+  const ground = (px, pz) => S.heightAt(px + ox, pz + oz) ?? NaN;
   let x = home[0],
     z = home[1],
     vx = 0,
@@ -369,24 +371,26 @@ export function bale(S, home, ground, { hay = null, onHay = null, set = 'wei' } 
     inHay = false,
     why = '',
     rumble = 0;
+  const atHome = () => Math.hypot(x - home[0], z - home[1]) < 0.1;
   f.act = () => {
     // it turns about its middle, not about its foot
     const oy = 0.5 * f.H;
     f.mesh.position.set(0, -oy, 0);
     f.sink = -oy;
-    f.tilt = turn;
+    f.tilt = turn + (wobble?.() || 0);
   };
   const put = () => {
     [f.x, f.z] = [x + ox, z + oz];
-    f.floatY = f.y = ground(x, z);
+    const h = ground(x, z);
+    if (Number.isFinite(h)) f.floatY = f.y = h;
     solid.move(x, z, R);
   };
-  put();
+  [f.x, f.z] = [x + ox, z + oz];
   const slope = (px, pz) => {
     const e = 0.15;
     return [
-      (ground(px + e, pz) - ground(px - e, pz)) / (2 * e),
-      (ground(px, pz + e) - ground(px, pz - e)) / (2 * e)
+      (ground(px + e, pz) - ground(px - e, pz)) / (2 * e) || 0,
+      (ground(px, pz + e) - ground(px, pz - e)) / (2 * e) || 0
     ];
   };
   const fits = (nx, nz) => {
@@ -399,7 +403,7 @@ export function bale(S, home, ground, { hay = null, onHay = null, set = 'wei' } 
     solid.move(x, z, R);
     return ok;
   };
-  f.onTap = () => {
+  const push = () => {
     if (S.playing() || Math.hypot(vx, vz) > 0.3) return;
     // she goes round to the side away from where it will roll (downhill, or away from her on the level), and pushes
     const [gx, gz] = slope(x, z),
@@ -424,8 +428,13 @@ export function bale(S, home, ground, { hay = null, onHay = null, set = 'wei' } 
     );
   };
   return {
-    state: () => ({ at: [x, z], v: Math.hypot(vx, vz), rolls, puffed, why, home: Math.hypot(x - home[0], z - home[1]) < 0.1 }),
+    push,
+    atHome,
+    moving: () => Math.hypot(vx, vz) > 0.001,
+    state: () => ({ at: [x, z], v: Math.hypot(vx, vz), rolls, puffed, why, home: atHome() }),
     step({ dt }) {
+      // (its height, once the island's floor is there to ask)
+      if (f.floatY === undefined || atHome()) put();
       // away from the meadow: when she comes back it is up on its knoll again
       if (S.where() !== set) {
         away = true;
@@ -483,6 +492,14 @@ export function bale(S, home, ground, { hay = null, onHay = null, set = 'wei' } 
       } else inHay = false;
     }
   };
+}
+
+/** the bale on the knoll */
+export function bale(S, home, opts) {
+  const f = S.figure('rolbaal', BALE_END),
+    roll = rollable(S, f, home, opts);
+  f.onTap = roll.push;
+  return roll;
 }
 
 /* ---------------- the hen on her nest in the corn ---------------- */

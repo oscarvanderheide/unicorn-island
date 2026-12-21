@@ -860,9 +860,9 @@ const HIDES = {
     [-13.1, -11.2]
   ],
   wei: [
-    // (the sheep pen, the hay beside it, the giant's lawn: 2026-12-20)
-    [58.75, 5.73],
-    [61.15, 2.1],
+    // (two bales on the farm's lawn, the boat by the giant's lawn)
+    [54.95, -2.07],
+    [68.55, -1.87],
     [98.47, 5.99]
   ],
   regenboog: [

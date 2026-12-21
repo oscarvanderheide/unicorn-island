@@ -38,13 +38,13 @@ import {
   grassBump
 } from './kit.js';
 import { jetty } from './jetty.js';
-import { cottage, meadow, bouquet, bench, lantern, GROUND } from './props.js';
+import { cottage, meadow, bouquet, lantern, GROUND } from './props.js';
 import { cardField } from './cardfield.js';
 import { LAVENDER, POPPY, WHEAT, DANDELION } from './flowercards.js';
 import { fluff, movers, flock } from './walkfx.js';
 import { leafPiles } from './leafpile.js';
 import { CORN, fieldGate, lostLamb, ewePath } from './corn.js';
-import { cobs, bottle, bale, cornHens, cornBunny } from './farmbits.js';
+import { cobs, bottle, bale, rollable, BALE_END, cornHens, cornBunny } from './farmbits.js';
 import { kite, balloon } from './toys.js';
 import { butterfly, pig } from './critters.js';
 import { baker, painter, musician } from './folk.js';
@@ -58,7 +58,6 @@ import { climbWall } from './climbwall.js';
 import { befriend } from './companion.js';
 import { weiLand, shoreThrough, inset, BACK, WEI_EAST } from './lands.js';
 import { giant, ZED } from './giant.js';
-import { E as cE, C as cC, U as cU, P as cP, piece, line } from './cut.js';
 
 const H_SAND = -0.32,
   H_GRASS = 0,
@@ -212,11 +211,13 @@ export default {
       [16.7, 7.65, 1.3, 2.3], // the trampoline
       [24.35, 3.47, 1.65, 2.35] // level mud wallow
     ];
+    // the windy knoll's top, clear of the shore on every side so it stands as a round hill: the kite on its crown
+    const KNOLL = [15.9, -8.5];
     const swell = (x, z) =>
       0.72 +
       0.14 * Math.sin(0.55 * x + 0.3) * Math.cos(0.5 * z) -
       0.42 * ss((z - 1) / 9) +
-      1.25 * bump(x, z, 14.4, -8.6, 5.2, 4.2) +
+      1.3 * bump(x, z, KNOLL[0], KNOLL[1], 4.4, 4.2) +
       0.3 * bump(x, z, 21.0, -8.0, 6.5, 5.0) -
       0.32 * ss((x - 24) / 7);
     const rawFarm = (x, z) => {
@@ -782,7 +783,6 @@ export default {
     const TRAMP = [16.7, 7.65];
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
     // the kite on the windy knoll's top: run up there and it climbs, the wind holds it (on the farm's lower ground it is too still)
-    const KNOLL = [14.4, -8.6];
     const theKite = kite(S, KNOLL[0], G(...KNOLL), KNOLL[1], (wx, wz) => (S.heightAt(wx, wz) ?? 0) > 1.3),
       theBalloon = balloon(S, 28.4 + MX, H_GRASS + 0.03, 2.2),
       bunch = bouquet(S);
@@ -791,15 +791,17 @@ export default {
     const found = 0; // (the otter brought up the snorkel once; now it is in the beach's treasure, beach2.js)
     const folk = {
       bakker: baker(S, HOUSE[0] + 1.55, HOUSE[1] + 1.35),
-      schilder: painter(S, 17.4 + MX, -3.55), // on the pool's west bank, facing the fall, her easel between her and the water
-      fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, 20.3 + MX, 0.0, {
+      schilder: painter(S, 17.4 + MX, -5.2), // on the pool's west bank, facing the fall, her easel between her and the water
+      fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, 21.0, 4.4, {
+        // (on the farm's open lawn between the sheep's pen and the pigs' mud: no fence between him and who comes to listen)
+        rim: [21.0, 4.4, 2.0, 1.7],
         sound: () => S.sfx.song('jacques', 'flute'),
         play: [0, 1],
         rest: 2,
         end: 3,
         from: [0.45, 0.98],
         loop: 5.0,
-        guests: () => [herd.schaap, herd.schaap2, herd.lam, ...meadowFolk()]
+        guests: () => [herd.varken, field.piglet, field.piglet2]
       })
     }; // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
     let toTop = null; // (up the climbing walls to the top, wall by wall: set once the walls are built)
@@ -824,6 +826,8 @@ export default {
         null
       ) /* (it no longer brings up the snorkel: that lies in the beach's treasure now) */
     };
+    // (the lamb snuggles against its mother: that is meant, watch.js)
+    herd.lam.f.with = herd.schaap.f;
     // a flower she gives the lamb, the lamb wears on her head between her ears from then on (gifts.js)
     const lambFlower = keeps(S, herd.lam.f, 'lam', 'bloem', {
       at: fr => (fr === 3 ? [95, 30] : [102, 60]),
@@ -852,7 +856,7 @@ export default {
         [-6.0, -3.4]
       ],
       HOLLOWS = [[...NEST, 0.8], ...BUNNY.map(([x, z]) => [x, z, 0.42])];
-    for (const [cx, cz] of [[13.4, -7.6], [12.3, 5.0], [28.0 + MX, -2.0], CLEAR]) S.coinAt(cx, cz); // coins lying about: on the knoll's top, in the sheep's pasture, at the far end, in the corn's round clearing
+    for (const [cx, cz] of [[14.6, -7.9], [12.3, 5.0], [28.0 + MX, -2.0], CLEAR]) S.coinAt(cx, cz); // coins lying about: on the knoll's top, in the sheep's pasture, at the far end, in the corn's round clearing
     // A little hoard in the grassy passage behind the western shoulder.
     for (const [x, z] of [
       [48.4, -9.6],
@@ -876,7 +880,6 @@ export default {
         after: done => herd.summit.start(done)
       });
     }
-    const benches = [bench(S, 13.0, G(13.0, -9.7), -9.7)];
     const lamps = [
       [6.6, -1.4],
       [19.4, -5.4]
@@ -975,72 +978,23 @@ export default {
     }
     // the field's own ground: a darker, furrowed green under the corn
     root.add(slab(CORNP, H_GRASS + 0.006, 0.004, paper('#9fae5c'), paper('#9fae5c')));
-    // the hay: two round bales by the farmhouse, and a loose heap of it in the yard where the rabbits are
-    const bales = [
-      [23.9, -9.2],
-      [24.6, -8.5]
-    ];
+    // the hay: two rolled bales by the farmhouse, which she can push (farmbits.js), and a loose heap of it in the yard
+    // where the rabbits are
     const HAY = [17.2, -6.2];
-    const BALE = {
-      w: 220,
-      h: 150,
-      frames: 1,
-      size: 0.72,
-      thing: true,
-      draw(g) {
-        piece(g, '#E3C461', cU(cC(78, 78, 178, 78, 64, 64)));
-        for (const y of [34, 58, 82, 106, 126])
-          line(g, '#C9A94A', 2.4, [
-            [96, y],
-            [132, y + 3],
-            [176, y - 1],
-            [206, y + 2]
-          ]);
-        for (const [x, y, a] of [
-          [118, 16, -0.5],
-          [160, 18, 0.3],
-          [204, 60, 0.9],
-          [196, 118, 1.4],
-          [140, 140, 1.8],
-          [104, 142, 2.2]
-        ])
-          line(g, '#D9B957', 2, [
-            [x, y],
-            [x + Math.cos(a - 1.57) * 9, y + Math.sin(a - 1.57) * 9]
-          ]);
-        piece(g, '#D6B24F', cE(74, 78, 60, 64), 0.8);
-        piece(g, '#E8CC6E', cE(74, 78, 50, 54), 0.3);
-        const sp = [];
-        for (let i = 0; i <= 40; i++) {
-          const a = (i / 40) * Math.PI * 2 * 2.6,
-            r = 4 + (i / 40) * 42;
-          sp.push([74 + Math.cos(a) * r * 0.94, 78 + Math.sin(a) * r]);
-        }
-        line(g, '#B8923E', 2.6, sp);
-        piece(
-          g,
-          '#B9675A',
-          cP([
-            [120, 12],
-            [130, 12],
-            [130, 144],
-            [120, 144]
-          ]),
-          0.2
-        ); // a red band round it
-      }
-    };
-    bales.forEach(([x, z], i) => {
-      if (!bare(x, z)) return;
-      const f = S.figure('baal' + i, BALE),
-        [wx, wz] = S.at([x, z]);
-      f.x = wx;
-      f.z = wz;
-      f.floatY = f.y = G(x, z);
-      f.face = i % 2 ? -1 : 1;
-      const nap = S.figure('hay-z' + i, ZED);
+    const yardBales = [
+      [23.9, -9.2],
+      [24.9, -8.3]
+    ].map((home, i) => {
+      const f = S.figure('baal' + i, BALE_END),
+        roll = rollable(S, f, home, {}),
+        [wx, wz] = S.at(home),
+        nap = S.figure('hay-z' + i, ZED);
+      f.onTap = roll.push;
       nap.g.visible = false;
-      S.perch('hay' + i, wx, G(x, z) + f.H * 0.91, wz, {
+      // (an animal may sleep on it, until somebody pushes it)
+      const top = () => f.floatY + f.H * 0.93;
+      S.perch('hay' + i, wx, G(...home) + BALE_END.size * 0.93, wz, {
+        available: roll.atHome,
         land(a) {
           a.asleep = true;
           S.sfx.snore?.();
@@ -1055,17 +1009,22 @@ export default {
           nap.g.visible = false;
         },
         update(a, pet) {
+          if (!roll.atHome()) {
+            nap.g.visible = false;
+            a.exit = { name: 'ground', x: wx - 0.9, z: wz + 0.5, y: G(home[0] - 0.9, home[1] + 0.5) };
+            return false;
+          }
           const snooze = a.asleep !== false;
           const k = (a.t % 1.8) / 1.8;
           a.tilt = snooze ? 0.08 + 0.045 * Math.sin(a.t * 3) : 0;
-          a.y = G(x, z) + f.H * 0.91 + (snooze ? 0 : 0.28 * Math.sin(Math.min(1, a.t / 0.36) * Math.PI));
+          a.y = top() + (snooze ? 0 : 0.28 * Math.sin(Math.min(1, a.t / 0.36) * Math.PI));
           nap.g.visible = snooze && k < 0.85;
           nap.x = wx + pet.W * 0.32 + k * 0.22;
           nap.z = wz + 0.06;
           nap.floatY = nap.y = a.y + pet.H * 0.85 + k * 0.52;
         }
       });
-      S.solid({ x, z, r: 0.38 });
+      return roll;
     });
     // the yard, a loose heap of hay to run through: the straw flies up and comes down wherever it will, like the forest's
     // leaves (leafpile.js). And rabbits in the grass round it that hop off when she comes, to chase round the heap and the
@@ -1114,7 +1073,7 @@ export default {
       [3.2, 2.0, 0.9]
     ]);
     const calfBottle = bottle(S, [27.65, -1.5, G(27.65, -1.5) - 0.035], field.kalf, [28.0, -2.35]);
-    const rollBale = bale(S, [15.8, -7.6], G, { hay: [HAY[0], HAY[1], 0.8], onHay: () => hay.burst(0) });
+    const rollBale = bale(S, [17.3, -7.8], { hay: [HAY[0], HAY[1], 0.8], onHay: () => hay.burst(0) });
     const hens = cornHens(S, NEST, corn);
     const bunny = cornBunny(S, BUNNY, corn);
     // the first time, with the egg: the lamb is lost in the corn, and its mother calls at the gate in the hedge. Bring her
@@ -1146,6 +1105,7 @@ export default {
       home: EWE_HOME,
       route: [[GATE[0] + 1.4, GATE[1] - 0.1], [12.9, 0.45], [13.1, 2.3], EWE_HOME],
       gate,
+      gateAt: GATE,
       wall: gateWall,
       waiting: () => firstTime() && !S.gear.lambHome,
       found: () => !!S.gear.lambFound,
@@ -1349,6 +1309,7 @@ export default {
         corncobs.step(e);
         calfBottle.step(e);
         rollBale.step(e);
+        for (const b of yardBales) b.step(e);
         hens.step(e);
         bunny.step(e);
         theKite.step(e);
@@ -1365,7 +1326,6 @@ export default {
         seeds.step(e);
         for (const q of [
           ...walls,
-          ...benches,
           ...lamps,
           ...mills,
           ...clocks,
@@ -1418,7 +1378,6 @@ export default {
         bos: bunch,
         gras: grass,
         bloemen: flora,
-        bank: benches[0],
         paardenbloem: clocks[0],
         pluis: seeds,
         mais: corn,

@@ -24,6 +24,7 @@ import { dogHead, DOG } from './animals.js';
 import { E, S as SM, U, P, piece, ink, line, eye } from './cut.js';
 import { come, run, home, mine, seen } from './sister.js';
 import { laundry, POLES } from './laundry.js';
+import { BALE_END, rollable } from './farmbits.js';
 
 /* the things she hides behind: drawn like everything else, one kind per island or one per spot. `top`: the height (a share of the card's)
    up to which it is wider than she is: her head stays under it while she hides */
@@ -259,83 +260,8 @@ const COVER = {
       }
     }
   ],
-  // three sheaves of corn leant together, tied with a band
-  wei: {
-    w: 220,
-    h: 210,
-    size: 1.16,
-    top: 0.7,
-    draw(g) {
-      piece(g, '#C79A66', E(110, 196, 98, 9));
-      const sheaf = (pts, col, band) => {
-        piece(g, col, SM(pts));
-        ink(g, '#8D6A48', P(band));
-      };
-      sheaf(
-        [
-          [20, 198],
-          [34, 110],
-          [52, 52],
-          [80, 36],
-          [96, 84],
-          [98, 198]
-        ],
-        '#CF9C35',
-        [
-          [30, 124],
-          [96, 120],
-          [96, 130],
-          [28, 134]
-        ]
-      );
-      sheaf(
-        [
-          [122, 198],
-          [124, 84],
-          [140, 36],
-          [168, 52],
-          [186, 110],
-          [200, 198]
-        ],
-        '#CF9C35',
-        [
-          [124, 120],
-          [190, 124],
-          [192, 134],
-          [124, 130]
-        ]
-      );
-      sheaf(
-        [
-          [64, 200],
-          [72, 78],
-          [92, 22],
-          [128, 22],
-          [148, 78],
-          [156, 200]
-        ],
-        '#E6B748',
-        [
-          [70, 116],
-          [150, 116],
-          [151, 127],
-          [69, 127]
-        ]
-      );
-      for (let i = 0; i < 9; i++) {
-        const x = 88 + i * 5.5;
-        line(g, '#F2D987', 2, [
-          [x, 40],
-          [x + (i - 4) * 2.4, 14 + (i % 3) * 4]
-        ]);
-      }
-      for (let i = 0; i < 6; i++)
-        line(g, '#B98C3A', 1.6, [
-          [80 + i * 12, 150],
-          [82 + i * 12, 192]
-        ]);
-    }
-  },
+  // a rolled bale of straw, as the one on the meadow's knoll, and it rolls like that one (farmbits.js)
+  wei: { ...BALE_END, size: 1.1, top: 0.8, roll: true },
   // a giant cupcake: a pleated pink case, cream swirls, sprinkles and a cherry
   regenboog: {
     w: 220,
@@ -683,7 +609,7 @@ export function seeker(S, kind, spots) {
     // the washing line: its clothes (laundry.js) flap as someone runs past under them
     let wash = null,
       quiet = 0;
-    f.act = () => {
+    if (!D.roll) f.act = () => {
       if (!D.laundry) {
         f.tilt = Math.sin(f.wob * 22) * 0.05 * f.wob;
         return;
@@ -701,14 +627,21 @@ export function seeker(S, kind, spots) {
     // (the village's kennel: while the dog follows her, a tap sends it in, and a tap while it lies there brings it out, dog.js.
     // Her sister hiding behind it is found first)
     if (D.kennel) S.kennel = f;
+    if (D.roll) f.roll = rollable(S, f, [x - ox, z - oz], { set: kind, wobble: () => Math.sin(f.wob * 22) * 0.05 * f.wob });
     f.onTap = () => {
       // (the apple crates give her an apple to hold, whether or not somebody hides behind them: Oscar, 2026-12-21)
       if (D.apples && !(me.mode === 'hide' && me.at === i))
         S.shared.pickApple?.([f.x, f.z + 0.12, f.H * 0.8], [f.x - 0.35, f.z + 0.7]);
       if (!(me.mode === 'hide' && me.at === i) && f.tapFirst && f.tapFirst()) return;
+      // (her sister behind it: found; nobody: it is a bale, and she pushes it)
+      if (f.roll && !(me.mode === 'hide' && me.at === i)) {
+        tapCover(i);
+        f.roll.push();
+        return;
+      }
       tapCover(i);
     };
-    S.solid({ x: x - ox, z: z - oz, r: f.W * 0.36 });
+    if (!D.roll) S.solid({ x: x - ox, z: z - oz, r: f.W * 0.36 });
     if (D.laundry) {
       wash = laundry(S, f, () => me.mode === 'hide' && me.at === i && tapCover(i));
       f.wash = wash;
@@ -868,6 +801,7 @@ export function seeker(S, kind, spots) {
     behind,
     step({ dt }) {
       for (const c of covers) {
+        c.roll?.step({ dt });
         if (c.wob > 0) c.wob = Math.max(0, c.wob - dt * 2);
         c.wash?.step(dt);
       }

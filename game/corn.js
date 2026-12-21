@@ -14,6 +14,8 @@
 //                                 into their pasture on the farm
 import { piece, line, E, C, S as shape } from './cut.js';
 import { THREE, card, paper, whiteEdge } from './kit.js';
+import { bubbleOver } from './bubble.js';
+import { ANIMALS2 } from './animals2.js';
 
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -81,6 +83,31 @@ export const CORN = {
     // the tassel
     for (let k = -2; k <= 2; k++)
       piece(g, k % 2 ? '#c9a24e' : '#b38f45', C(x1, y1 + 12, x1 + k * 8 + lean * 0.3, y1 - 26 + Math.abs(k) * 7, 1.8, 1.2), 0.3);
+  }
+};
+
+/** what the ewe thinks of: her lamb, peeping out between stalks of corn (so that the corn is where to look) */
+const LAMB_IN_CORN = {
+  w: 300,
+  h: 250,
+  draw(g) {
+    const stalk = (x, v, k) => {
+      g.save();
+      g.translate(x - 70 * k, 250 - 330 * k);
+      g.scale(k, k);
+      CORN.draw(g, v);
+      g.restore();
+    };
+    stalk(75, 0, 0.72);
+    stalk(150, 1, 0.76);
+    stalk(228, 2, 0.72);
+    g.save();
+    g.translate(42, 42);
+    g.scale(1.38, 1.38);
+    ANIMALS2.lam.draw(g, 0);
+    g.restore();
+    stalk(42, 2, 0.6);
+    stalk(264, 0, 0.6);
   }
 };
 
@@ -224,8 +251,11 @@ export function lostLamb(S, c, field, o) {
 
 /**
  * The ewe in the gap. o: { set, ewe, lamb (sheep() and the befriended lamb()), gap: [x, z], home: [x, z] (the set's
- * measure), wall (the gap's S.wall), waiting() (she stands in the gap: the first time, until they are home), found() (the
- * lamb is no longer lost), onHome() }. Once home the lamb stays by its mother: it no longer follows her.
+ * measure), gate (fieldGate()), gateAt: its middle, wall (the gap's S.wall), waiting() (she stands in the gap: the first
+ * time, until they are home), found() (the lamb is no longer lost), onHome() }. While she waits she thinks of her lamb
+ * among the corn (when the girl comes up to her, or on a tap). Bring the lamb, and a film plays (Oscar, 2026-12-22: "there
+ * should be a cutscene where they bump open the gate"): they nuzzle, run at the gate together, bump it, back up, bump it
+ * open, and trot through onto the farm. Once home the lamb stays by its mother: it no longer follows her.
  */
 export function ewePath(S, o) {
   const { girl, sfx } = S,
@@ -235,15 +265,22 @@ export function ewePath(S, o) {
   const w = ([x, z]) => [x + ox, z + oz];
   const GAP = w(o.gap),
     HOME = w(o.home),
+    [GX, GZ] = w(o.gateAt),
     // (down the path: out of the gap eastwards first, then over the grass to where they graze)
-    ROUTE = o.route ? o.route.map(w) : [w([o.gap[0] + 1.3, o.gap[1] - 0.1]), HOME];
+    ROUTE = o.route.map(w),
+    // where she stands to watch, clear of the two sheep and the camera's way to the gate
+    WATCH = [GAP[0] - 1.6, GAP[1] - 1.1];
   const steps = { ewe: ewe.step, lamb: lamb.step },
-    act = ewe.f.act;
+    act = ewe.f.act,
+    wool = ewe.f.onTap,
+    think = bubbleOver(S, 'ooi-denkt', LAMB_IN_CORN, 0, 1.25);
   let phase = 'none',
     settled = false,
     t = 0,
     call = 2,
-    leg = 0;
+    leg = 0,
+    near = false,
+    film = null;
   const shut = on => {
     if (!o.wall) return;
     if (!o.wall.size) o.wall.size = [o.wall[2], o.wall[3]];
@@ -268,12 +305,33 @@ export function ewePath(S, o) {
     if (hop && !(f.hop > 0)) f.hopV = hop;
     return false;
   };
+  /** the film's camera: looking at (x, z), turned so that the gate is seen from the side of the corn */
+  const frame = (x, z, span, rise, yaw, ly = 0.6) => {
+    film.shot = {
+      ax: x,
+      az: z,
+      fx: 0,
+      fz: 0,
+      fy: 1,
+      lag: 1,
+      span,
+      tall: span * 0.75,
+      rise,
+      riseTall: rise + 0.1,
+      ly,
+      yaw,
+      dof: 0.8,
+      range: 2.4,
+      min: 3
+    };
+    film.look = [x, z];
+  };
   // the lamb at home: it keeps by its mother, now and then a little leap
   const atHome = e => {
     const f = lamb.f,
       m = ewe.f,
-      tx = m.x - m.face * 0.65,
-      tz = m.z + 0.2;
+      tx = m.x - m.face * 0.75,
+      tz = m.z + 0.3;
     if (Math.hypot(tx - f.x, tz - f.z) > 0.5) toward(f, tx, tz, 2.2, Math.min(e.dt, 0.05), 1.6);
     else {
       f.walking = false;
@@ -287,23 +345,40 @@ export function ewePath(S, o) {
       [ewe.f.x, ewe.f.z] = GAP;
       ewe.f.face = -1;
       shut(true);
-      o.gate?.set(0);
+      o.gate.set(0);
       lamb.step = steps.lamb;
     } else {
       phase = 'home';
       [ewe.f.x, ewe.f.z] = HOME;
-      [lamb.f.x, lamb.f.z] = [HOME[0] - 0.65, HOME[1] + 0.2];
+      [lamb.f.x, lamb.f.z] = [HOME[0] - 0.75, HOME[1] + 0.3];
       shut(false);
-      o.gate?.set(1);
+      o.gate.set(1);
       lamb.step = atHome;
     }
   };
   const meet = () => {
     phase = 'meet';
     t = 0;
+    think.hide();
     lamb.step = () => {};
     lamb.f.hopV = 3.4;
     sfx.peep();
+    film = { cinema: true, name: 'ooi', rate: 1.0, step() {} };
+    frame((ewe.f.x + GX) / 2 - 0.4, GZ + 0.3, 6.4, 0.3, -0.55);
+    S.play(film);
+  };
+  const end = () => {
+    if (!film) return;
+    film = null;
+    girl.walking = false;
+    S.stopPlay();
+  };
+  ewe.f.onTap = () => {
+    if (phase === 'home') return wool();
+    if (phase !== 'wait' || S.playing()) return;
+    ewe.f.hopV = 2.2;
+    sfx.bleat();
+    think.show(6, ewe.f, ewe.f.H * 0.8, -1);
   };
   ewe.step = e => {
     const dt = Math.min(e.dt, 0.05);
@@ -311,8 +386,23 @@ export function ewePath(S, o) {
       settle();
       if (S.where() === o.set) settled = true;
     }
+    think.step(dt);
+    // she watches: walking to her place beside the gate, then looking on
+    if (film) {
+      const dx = WATCH[0] - girl.x,
+        dz = WATCH[1] - girl.z,
+        d = Math.hypot(dx, dz);
+      girl.walking = d > 0.12;
+      if (girl.walking) {
+        const s = Math.min(d, 2.4 * dt);
+        girl.x += (dx / d) * s;
+        girl.z += (dz / d) * s;
+      }
+      girl.view = 'side';
+      girl.face = girl.walking ? Math.sign(dx) || 1 : 1;
+    }
     if (phase === 'wait') {
-      // calling for her lamb over the ridge, looking west; heard from the corn too
+      // calling for her lamb over the corn, looking west
       ewe.f.face = -1;
       call -= dt;
       if (call <= 0 && !S.playing()) {
@@ -320,77 +410,105 @@ export function ewePath(S, o) {
         ewe.f.hopV = 1.6;
         if (Math.hypot(girl.x - ewe.f.x, girl.z - ewe.f.z) < 30) sfx.bleat();
       }
-      // (the lamb trails a step behind her: near enough once she comes up to the ewe with it)
       const dl = Math.hypot(lamb.f.x - ewe.f.x, lamb.f.z - ewe.f.z),
         dg = Math.hypot(girl.x - ewe.f.x, girl.z - ewe.f.z);
-      if (o.found() && (dl < 3.4 || (dg < 2.4 && dl < 5.5))) meet();
+      // she comes up to the ewe without the lamb: the ewe thinks of it, once each time she comes near
+      if (!o.found() && dg < 3.2 && !near && !S.playing()) {
+        near = true;
+        think.show(6, ewe.f, ewe.f.H * 0.8, -1);
+      }
+      if (dg > 5) near = false;
+      // (the lamb trails a step behind her: near enough once she comes up to the ewe with it)
+      if (o.found() && !S.playing() && (dl < 3.8 || (dg < 3 && dl < 5.5))) meet();
       return;
     }
     if (phase === 'meet') {
       t += dt;
       // the lamb bounds to her side; she turns to it, they nuzzle, hearts
       const f = lamb.f,
-        tx = ewe.f.x - 0.6,
-        tz = ewe.f.z + 0.15;
-      if (t < 1.2) toward(f, tx, tz, 2.6, dt, 3.0);
+        tx = ewe.f.x - 0.7,
+        tz = ewe.f.z + 0.3;
+      if (t < 1.4) toward(f, tx, tz, 2.6, dt, 3.0);
       else {
         f.walking = false;
         f.face = 1;
       }
       ewe.f.face = f.x < ewe.f.x ? -1 : 1;
-      if (t > 1.2 && t - dt <= 1.2) {
+      if (t > 1.5 && t - dt <= 1.5) {
         ewe.f.hopV = 2.4;
         sfx.bleat();
-        S.confetti(ewe.f.x - 0.3, (ewe.f.y || 0) + 0.8, ewe.f.z, ['#f4a6c4', '#f8dde4', '#e98f8f'], 16, undefined, 2.3);
+        S.confetti(ewe.f.x - 0.35, (ewe.f.y || 0) + 0.8, ewe.f.z, ['#f4a6c4', '#f8dde4', '#e98f8f'], 16, undefined, 2.3);
       }
-      if (t > 2.0 && t - dt <= 2.0) {
+      if (t > 2.6 && t - dt <= 2.6) {
         f.hopV = 2.8;
         sfx.peep();
       }
-      if (t > 3.2) {
+      if (t > 3.6) {
         ewe.f.act = tick => ewe.f.setFrame(ewe.f.walking ? 1 + (Math.floor(tick / 3) % 2) : 0);
         t = 0;
-        if (o.gate) phase = 'butt';
-        else {
-          phase = 'go';
-          leg = 0;
-          shut(false);
-        }
+        phase = 'butt';
+        frame(GX - 0.85, GZ + 0.45, 6.6, 0.32, -0.7);
       }
       return;
     }
     if (phase === 'butt') {
-      // she turns to the gate, trots up to it and butts it with her head: it swings open into the farm
+      // the two of them side by side at the gate: a first bump that only shakes it, back a few steps, and at it again
       t += dt;
-      const [gx, gz] = w(o.gateAt || [o.gap[0] + 1.05, o.gap[1]]);
-      if (t < 2.2 && !toward(ewe.f, gx - 0.62, gz + 0.05, 1.3, dt)) return;
-      if (t < 2.2) t = 2.2;
-      ewe.f.face = 1;
-      if (t > 2.5 && t - dt <= 2.5) {
-        ewe.f.hopV = 2.0;
-        ewe.f.x += 0.12;
-        sfx.thud();
+      const m = ewe.f,
+        f = lamb.f,
+        UP = GX - 0.55,
+        BACK = GX - 1.7,
+        both = (x, speed, hop) => {
+          toward(m, x, GZ - 0.2, speed, dt, hop);
+          toward(f, x - 0.1, GZ + 0.45, speed * 1.05, dt, hop);
+          m.face = f.face = 1;
+        },
+        bump = hard => {
+          m.hopV = f.hopV = hard ? 3 : 2;
+          sfx.thud();
+          sfx.bleat();
+          S.confetti(GX - 0.1, (m.y || 0) + 0.55, GZ + 0.1, ['#e9d3ad', '#d8b98a', '#f6efe2'], hard ? 24 : 10, undefined, hard ? 2.2 : 1.4);
+        },
+        at = s => t >= s && t - dt < s;
+      if (t < 1.5) both(UP, 1.3);
+      else if (t < 2.4) both(UP, 0.6);
+      else if (t < 3.5) both(BACK, 1.2);
+      else if (t < 4.0) m.walking = f.walking = false;
+      else both(UP + 0.15, 3.2, 1.6);
+      if (at(1.6)) bump(false);
+      // (shaken: it gives a little and falls back)
+      if (t >= 1.6 && t < 2.4) o.gate.set(0.13 * Math.abs(Math.sin((t - 1.6) * 11)) * (2.4 - t));
+      else if (t >= 2.4 && t < 4.5) o.gate.set(0);
+      if (at(3.7)) {
+        m.hopV = 1.8;
+        f.hopV = 2.4;
+        sfx.peep();
       }
-      if (t > 2.6) {
-        const k = Math.min(1, (t - 2.6) / 1.1);
-        if (o.gate.open() < 0.01 && k > 0) sfx.door(true);
-        o.gate.set(k);
-        if (k >= 1) {
-          phase = 'go';
-          leg = 0;
-          shut(false);
-        }
+      if (at(4.5)) {
+        bump(true);
+        sfx.door(true);
       }
-      const f = lamb.f;
-      toward(f, ewe.f.x - 0.7, ewe.f.z + 0.25, 1.6, dt, 2.0);
+      if (t >= 4.5) o.gate.set(Math.min(1, (t - 4.5) / 0.6));
+      // the camera rises and looks through: the farm, for the first time
+      if (at(5.4)) frame(GX + 3.2, GZ - 0.6, 11, 0.4, -0.5, 0.8);
+      if (t > 6.6) {
+        o.gate.set(1);
+        phase = 'go';
+        leg = 0;
+        t = 0;
+        shut(false);
+      }
       return;
     }
     if (phase === 'go') {
-      // off down the path together, the lamb skipping behind her
+      // off down the path together, the lamb skipping behind her; the film ends once they are well through the gate
+      t += dt;
+      if (t > 2.8) end();
       const [x, z] = ROUTE[leg];
-      if (toward(ewe.f, x, z, 1.4, dt)) {
+      if (toward(ewe.f, x, z, 1.5, dt)) {
         leg++;
         if (leg >= ROUTE.length) {
+          end();
           phase = 'home';
           ewe.f.walking = false;
           ewe.f.act = act;
@@ -401,7 +519,7 @@ export function ewePath(S, o) {
         }
       }
       const f = lamb.f;
-      toward(f, ewe.f.x - ewe.f.face * 0.7, ewe.f.z + 0.2, 1.7, dt, 2.2);
+      toward(f, ewe.f.x - ewe.f.face * 0.8, ewe.f.z + 0.3, 1.9, dt, 2.2);
       return;
     }
     steps.ewe(e);
@@ -414,6 +532,9 @@ export function ewePath(S, o) {
     },
     state: () => ({
       phase,
+      think: think.on(),
+      film: !!film,
+      gate: +o.gate.open().toFixed(2),
       ewe: [+(ewe.f.x - ox).toFixed(2), +(ewe.f.z - oz).toFixed(2)],
       lamb: [+(lamb.f.x - ox).toFixed(2), +(lamb.f.z - oz).toFixed(2)],
       shut: !!(o.wall && o.wall[2])
