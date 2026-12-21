@@ -190,3 +190,19 @@ All three passes are on main and on the test address. What stands, and where it 
   first village (its shot names and spots) and was not rewritten.
 - **Not done or not checked**: the hut is not more hidden than before; a slice of the shop's roof shows on the way down
   the bend; the final flight home and old saves standing on moved ground were not played.
+
+## Further apart (2026-12-21, Claude)
+
+Oscar: "the areas need to feel a bit more separated. so maybe island needs to be enlarged to accomodate". In the
+pictures two pairs ran together: playground and pond shared a frame, and the gardens looked straight onto the square.
+
+- The land grew to the north-west and the south (`lands.js`). The playground moved to `PLAY = [-25, -8.4]`, the kitchen
+  gardens three steps south (`GS` in `set-dorp.js`: everything of the gardens hangs off it).
+- In each gap a wooded bank (`WOODS`): raised ground, no floor at all (nobody stands on it; an old save from there finds
+  the nearest grass). The park's ridge runs from the west shore to the lane up to the playground. The brook's wood
+  runs along the whole south bank of the brook, with an opening at each footbridge; the south bank is no longer walked.
+  The gardens' hedges and the hedge between sand and pond went.
+- Both cameras look north, so a bank is the backdrop of the place south of it and the foreground of the place north of
+  it. Its trees are therefore low (about 2 high with the bank) and stand on its south edge: taller ones stood in front
+  of her on the brook's north bank and in front of the children on the sand.
+- Not separated further: square and park (the arch's hedge), square and waterfront.

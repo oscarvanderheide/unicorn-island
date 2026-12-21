@@ -12,14 +12,14 @@ const P = {
   westrim: [-5.0, 1.1],
   arch: [-13.0, -0.95],
   fork: [-18.2, 0.2],
-  play: [-22.4, -3.4],
+  play: [-22.6, -6.4],
   pondbank: [-23.5, 3.2],
   hut: [-27.9, 5.0],
   southrim: [-0.4, 3.8],
   bridge1n: [-1.9, 6.5],
   bridge1s: [-1.9, 9.4],
-  well: [-1.9, 13.2],
-  shed: [2.7, 18.0],
+  well: [-1.9, 16.2],
+  shed: [2.7, 21.0],
   bridge2s: [4.6, 10.4],
   bridge2n: [4.6, 7.3],
   eastrim: [4.6, 3.4],
@@ -46,13 +46,13 @@ const VIA = {
   'stairfoot-corner': [[-3.8, -3.0], [-3.1, -1.9]],
   'westrim-arch': [[-7.6, 1.75], [-10.6, 0.9], [-12.1, -0.2]],
   'arch-fork': [[-13.9, -1.75], [-16.0, -1.6]],
-  'fork-play': [[-19.8, -0.6], [-21.0, -2.1]],
+  'fork-play': [[-19.3, -1.7], [-20.4, -3.6], [-21.4, -5.4]],
   'fork-pondbank': [[-20.6, 0.5], [-22.5, 1.8]],
   'pondbank-hut': [[-25.0, 4.2], [-26.4, 4.6]],
   'southrim-bridge1n': [[-1.5, 5.8]],
-  'bridge1s-well': [[-1.9, 11.0]],
-  'well-shed': [[-1.9, 14.6], [-0.6, 16.6], [1.6, 17.95]],
-  'shed-bridge2s': [[3.4, 17.7], [4.3, 15.8], [4.5, 12.6]],
+  'bridge1s-well': [[-1.9, 11.0], [-1.9, 13.2]],
+  'well-shed': [[-1.9, 17.6], [-0.6, 19.6], [1.6, 20.95]],
+  'shed-bridge2s': [[3.4, 20.7], [4.3, 18.8], [4.5, 15.6], [4.5, 12.6]],
   'bridge2n-eastrim': [[5.0, 5.9]],
   'eastrim-jetty': [[5.0, 5.2], [7.4, 6.0]],
   'eastlane-meadow': [[11.0, 3.95]],
@@ -168,7 +168,7 @@ export default async function (t) {
   // anywhere from the pond's rim to the surf. Water is left out: the pond's open middle and the sea are hers to swim.
   if (!process.env.ONLY || process.env.ONLY === 'brook') {
     const r = await t.ev(`(() => {
-      const H = __p.dbg.heightAt, F = __p.dbg.dryFree, st = 0.12, x0 = -17.9, x1 = 11.5, z0 = 2.4, z1 = 17.6;
+      const H = __p.dbg.heightAt, F = __p.dbg.dryFree, st = 0.12, x0 = -17.9, x1 = 11.5, z0 = 2.4, z1 = 20.6;
       const deck = (x, z) => (Math.abs(x + 1.9) < 0.8 && z > 6.8 && z < 9.1) || (Math.abs(x - 4.6) < 0.8 && z > 7.55 && z < 10.1);
       const seen = new Map(), key = (i, j) => i * 4096 + j, at = (i, j) => [x0 + i * st, z0 + j * st];
       const seed = [Math.round((-8 - x0) / st), Math.round((6.4 - z0) / st)], todo = [seed];

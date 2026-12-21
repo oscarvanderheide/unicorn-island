@@ -255,16 +255,72 @@ export default {
       }
       return pts;
     };
+    // The wooded banks (2026-12-21, Oscar: "the areas need to feel a bit more separated"): raised ground too high to
+    // step onto, trees on it, between two neighbouring places, the lanes going through its openings. Both cameras look
+    // north, so each bank is the backdrop of the place south of it; its trees stand on its south half, far enough from
+    // where she walks north of it not to stand in front of her.
+    // The park's ridge, from the west shore to the lane up to the playground: the pond and the hut south of it, the sand
+    // north. The brook's wood, all along its south bank from the pond's lawn to the beach, with an opening at each
+    // footbridge: the square north of it, the kitchen gardens south
+    const WOOD_H = 0.55,
+      brookZ = x => {
+        let i = 1;
+        while (i < BROOK.length - 1 && BROOK[i][0] < x) i++;
+        const [ax, az] = BROOK[i - 1],
+          [bx, bz] = BROOK[i];
+        return az + ((bz - az) * (x - ax)) / (bx - ax);
+      },
+      woodPiece = (x0, x1, south, seed) => {
+        const Rw = rng(seed),
+          top = [],
+          n = Math.max(2, Math.round((x1 - x0) / 0.7));
+        for (let i = 0; i <= n; i++) {
+          const x = x0 + ((x1 - x0) * i) / n;
+          top.push([x, brookZ(x) + 0.56]);
+        }
+        const low = [];
+        for (let i = n; i >= 0; i--) {
+          const x = x0 + ((x1 - x0) * i) / n;
+          low.push([x, south + Math.sin(i * 1.3 + seed) * 0.16]);
+        }
+        return [...top, ...low];
+      },
+      WOODS = [
+        ribbon(
+          [
+            [-32.7, -1.9],
+            [-30.6, -2.7],
+            [-28.2, -3.0],
+            [-25.8, -2.9],
+            [-23.6, -2.4],
+            [-21.9, -1.8]
+          ],
+          2.3,
+          481,
+          0.08
+        ),
+        woodPiece(-13.1, -3.05, 13.5, 482),
+        woodPiece(-0.75, 3.45, 13.5, 483),
+        [
+          [5.75, 10.55],
+          [6.4, 11.4],
+          [6.85, 12.4],
+          [6.9, 13.5],
+          [5.75, 13.5]
+        ]
+      ];
     const H_G = 0.3,
       RISES = [
         { pts: oblong(13.5, -1.3, 3.6, 3.0), h: 0.25 }, // the east knoll, wild flowers on it and no trees (from the zipline's mat they stood in front of her)
-        { pts: KNOLL, h: H_G } // the purple hut's shelf on the pond's far bank
+        { pts: KNOLL, h: H_G }, // the purple hut's shelf on the pond's far bank
+        ...WOODS.map(pts => ({ pts, h: WOOD_H }))
       ];
     shore(S, [
       [SAND, H_SAND, 0.55, sandP],
       [GRASS, H_GRASS, 0.32, grassP],
       [KNOLL, H_G, H_G, grassP],
       [RISES[0].pts, RISES[0].h, RISES[0].h, grassP],
+      ...WOODS.map(pts => [pts, WOOD_H, WOOD_H, grassP]),
       [HIGH, H_HIGH, H_HIGH, highP]
     ]); // (no darker card under the land here: out in the water it showed as brown ledges between the waves)
 
@@ -444,7 +500,9 @@ export default {
     for (const s of stairs) S.floorBox(s.h, ...s.b);
     S.water(H_GRASS, POND); // light water: she swims among the ducks, snorkel or not
     S.floor(H_HIGH, HIGH);
-    for (const r of RISES) S.floor(r.h, r.pts);
+    // (a wooded bank is no ground at all: nobody stands on it, and an old save from where one stands now finds the
+    // nearest grass instead, paper.js)
+    for (const r of RISES) S.floor(r.h === WOOD_H ? null : r.h, r.pts);
     // (planks over the brook: before the brook under them)
     const decks = FOOTBRIDGES.map(fb => footbridge(S, fb[0], fb[1], H_GRASS, 1.3));
     // the brook is no ground at all, from the pond's sill to the surf: before the green and the sand it is cut out of
@@ -504,7 +562,9 @@ export default {
     };
     // every path starts inside the square's outline, so it is joined to it; benches and lanterns stand beside paths, never on them
     const SQ = [1.0, 0.0],
-      F = [-2.4, 15.6]; // the middle of the fountain square; the middle of the vegetable gardens in the south
+      // (how far south the gardens moved on 2026-12-21, behind the brook's wooded bank)
+      GS = 3.0,
+      F = [-2.4, 15.6 + GS]; // the middle of the fountain square; the middle of the vegetable gardens in the south
     // the clothes shop, on the lawn west of the terrace, a short way from its door down to the west lane (Oscar: by the
     // paddock it felt cramped; then it stood on the north bridge's path; then it stood against the terrace's corner)
     // (2026-12-20: on the square now, in the row of houses against the hill)
@@ -563,7 +623,8 @@ export default {
         [-1.9, 6.95],
         [-1.9, 8.95],
         [-1.9, 11.0],
-        [-1.9, 13.2]
+        [-1.9, 13.2],
+        [-1.9, 13.2 + GS]
       ],
       0.85,
       64
@@ -571,11 +632,12 @@ export default {
     W(
       'round',
       [
-        [-1.9, 14.6],
-        [-0.6, 16.6],
-        [1.6, 17.95],
-        [3.4, 17.7],
-        [4.3, 15.8],
+        [-1.9, 14.6 + GS],
+        [-0.6, 16.6 + GS],
+        [1.6, 17.95 + GS],
+        [3.4, 17.7 + GS],
+        [4.3, 15.8 + GS],
+        [4.5, 12.6 + GS],
         [4.5, 12.6],
         [4.6, 10.0]
       ],
@@ -617,8 +679,9 @@ export default {
       'play',
       [
         [-18.2, 0.2],
-        [-19.8, -0.6],
-        [-21.0, -2.1]
+        [-19.3, -1.7],
+        [-20.4, -3.6],
+        [-21.4, -5.4]
       ],
       0.8,
       71
@@ -725,16 +788,13 @@ export default {
           [1.6, 6.6],
           [4.6, 7.3]
         ],
+        // (the pond's south lawn, which no lane crosses: joined at its west end to the lane round the pond)
         bankS: [
-          [-15.6, 7.2],
-          [-11.8, 8.3],
-          [-8.2, 9.1],
-          [-4.6, 9.4],
-          [-2.7, 9.55]
-        ],
-        bankSE: [
-          [1.4, 9.5],
-          [4.6, 10.3]
+          [-14.2, 7.0],
+          [-16.6, 7.7],
+          [-19.4, 7.7],
+          [-21.9, 6.5],
+          [-23.4, 4.4]
         ]
       };
       const lines = [...Object.entries(WAYS).map(([k, [line]]) => [k, line]), ...Object.entries(BANKS)];
@@ -770,7 +830,7 @@ export default {
       S.routes(nodes, edges);
     }
     // the playground's sand, on the park's grown west shoulder: about 14 by 8 steps of it
-    const PLAY = [-23.7, -5.4];
+    const PLAY = [-25.0, -8.4];
     lay(blob(PLAY[0], PLAY[1], 5.9, 3.5, 68, 48, 0.05), sandP);
 
     /* ---------------- her house, on the terrace ---------------- */
@@ -1002,10 +1062,10 @@ export default {
     ];
     /* ---------------- the vegetable gardens, in the south (farm.js): the well, the can, three rows to sow, the scarecrow, a shed ----------------
        (the farm's animals live on the meadow's farm now: Oscar, 2026-12-20, "yes, makes sense") */
-    const WELL = [-0.5, 14.1]; // (a step east of the lane's line: straight ahead of it, its roof hid the lane from the finger)
+    const WELL = [-0.5, 14.1 + GS]; // (a step east of the lane's line: straight ahead of it, its roof hid the lane from the finger)
     const theWell = well(S, WELL[0], H_GRASS, WELL[1]),
       crow = scarecrow(S, F[0] - 7.9, H_GRASS, F[1] + 0.2);
-    const SHED = [2.5, 16.5];
+    const SHED = [2.5, 16.5 + GS];
     const theShed = shed(S, SHED[0], H_GRASS, SHED[1]);
     const live = {
       eend1: duck(S, ...pondSpots[0], 'eend1', pondSpots),
@@ -1027,9 +1087,9 @@ export default {
     // the neighbours' own plots beside it: dug beds with their rows coming up green, each a little different
     // (along the one hedge the gardens share)
     const GARDEN_BEDS = [
-      [-8.9, 12.7, 1.4, 0.6],
-      [-5.6, 13.3, 1.3, 0.55],
-      [1.9, 13.4, 1.0, 0.5]
+      [-8.9, 12.7 + GS, 1.4, 0.6],
+      [-5.6, 13.3 + GS, 1.3, 0.55],
+      [1.9, 13.4 + GS, 1.0, 0.5]
     ];
     for (const [i, [bx, bz, rx, rz]] of GARDEN_BEDS.entries()) lay(blob(bx, bz, rx, rz, 880 + i, 28, 0.05), paper('#a07c55'));
     mills.push(pinwheel(S, F[0] - 1.6, H_GRASS, F[1] + 2.9, '#f2c65c', '#e98f8f'));
@@ -1115,8 +1175,8 @@ export default {
       );
     for (const [cx, cz] of [
       [-16.2, -3.4], // (in the park, inside the hedge by the arch)
-      [-8.6, 18.2], // (at the gardens' far end, past the rows)
-      [2.6, 10.6], // (on the brook's south bank, between the two footbridges)
+      [-8.6, 18.2 + GS], // (at the gardens' far end, past the rows)
+      [2.9, 11.6 + GS], // (where the second footbridge's way comes out of the wood into the gardens)
       [13.8, -5.2],
       [15.0, 3.7]
     ])
@@ -1247,46 +1307,8 @@ export default {
       26,
       0.9
     );
-    // the curving bank between the playground's sand and the pond: the fisherman does not see the swing
-    hedge(
-      S,
-      [
-        [-29.9, -0.5],
-        [-27.9, -1.0],
-        [-25.9, -1.0],
-        [-23.9, -0.6],
-        [-22.2, 0.0]
-      ],
-      H_GRASS,
-      [],
-      27,
-      0.5
-    );
-    // and the one hedge the kitchen gardens share, the first footbridge's way through its opening to the well
-    hedge(
-      S,
-      [
-        [-10.5, 11.0],
-        [-7.2, 11.5],
-        [-3.9, 11.95]
-      ],
-      H_GRASS,
-      [],
-      28,
-      0.6
-    );
-    hedge(
-      S,
-      [
-        [-0.2, 12.4],
-        [1.1, 12.4],
-        [2.4, 12.4]
-      ],
-      H_GRASS,
-      [],
-      29,
-      0.6
-    );
+    // (the hedge between the playground's sand and the pond went too: the park's ridge, with its pines, is there)
+    // (the kitchen gardens' hedge went on 2026-12-21: the brook's wooded bank stands between them and the square now)
     const omaKnoop = buttonFrom(S, folk.oma);
 
     /* ---------------- the village's own life (villagers.js): windows that answer, the window lady, the cat, the postman ---------------- */
@@ -1455,17 +1477,40 @@ export default {
       ['pine', 1.2, -8.9, 1.8],
       ['pine', 4.0, -8.3, 1.6],
       // the park: at the sand's back corners and on the curving bank
-      [LEAF, -30.1, -6.3, 0.55, 1.0],
-      [LEAF2, -20.4, -9.4, 0.55, 1.1],
-      [LEAF, -31.3, -2.7, 0.5, 1.0],
+      [LEAF, -30.0, -11.7, 0.55, 1.0],
+      [LEAF2, -20.3, -12.3, 0.55, 1.1],
+      // the park's ridge: small pines and low round trees along its south edge (low, and as far from the sand as the
+      // ridge is deep: from the playground's camera they stand below the children's feet, not in front of them)
+      ['pine', -31.9, -1.7, 1.15],
+      [LEAF, -30.7, -1.99, 0.42, 0.55],
+      ['pine', -29.5, -2.34, 1.15],
+      ['pine', -28.3, -2.32, 1.0],
+      [LEAF2, -27.1, -2.45, 0.42, 0.55],
+      ['pine', -25.9, -2.23, 1.0],
+      ['pine', -24.7, -2.15, 1.15],
+      [LEAF, -23.6, -1.73, 0.42, 0.55],
+      ['pine', -22.5, -1.51, 1.15],
+      // the brook's wood: an old orchard gone wild, low apple and round trees and small pines along its south edge
+      // (low for the same reason: from the square's side they stay under her feet on the brook's north bank)
+      [LEAF2, -12.5, 12.63, 0.5, 0.62],
+      [APPLE, -11.35, 12.89, 0.45, 0.5],
+      [LEAF, -10.2, 12.63, 0.5, 0.5],
+      ['pine', -9.05, 12.89, 1.0],
+      [APPLE, -7.9, 12.63, 0.5, 0.5],
+      [LEAF2, -6.75, 12.89, 0.45, 0.5],
+      [LEAF, -5.6, 12.63, 0.5, 0.62],
+      [APPLE, -4.45, 12.89, 0.45, 0.5],
+      [LEAF, -0.2, 12.63, 0.5, 0.62],
+      [APPLE, 0.95, 12.89, 0.45, 0.5],
+      ['pine', 2.1, 12.63, 1.1],
       // the pine spur the hut's way goes round, in two staggered groups: the door shows only at the last turn
       ['pine', -24.5, 1.7, 1.5],
       ['pine', -25.5, 2.5, 1.7],
       ['pine', -26.5, 3.0, 1.4],
       // the gardens: apple trees at their east end, a pine at the hedge's far end
-      [APPLE, 5.6, 13.9, 0.5, 1.0],
-      [APPLE, 6.0, 15.3, 0.45, 1.2],
-      ['pine', -11.6, 12.4, 1.5]
+      [APPLE, 6.3, 12.7, 0.45, 0.55],
+      [APPLE, 6.2, 15.6 + GS, 0.45, 1.2],
+      [APPLE, -11.4, 14.2 + GS, 0.5, 1.0]
     ];
     GROVES.forEach(([kind, x, z, size, stick], n) => {
       const y = yAt(x, z);
@@ -1734,7 +1779,7 @@ export default {
           range: 2.2,
           play: false
         }, // the bridge to the forest: low and close behind her, the wood a wall ahead (Oscar, 2026-12-19: "when walking on the bridge to the forest, right now camera zooms out to show forest overview. but thats exactly what i dont want anymore")
-        { name: 'boerderij', zone: [-12.4, 11.3, 6.6, 19.6], ax: -3.0, az: 15.0, fx: 0.55, fz: 0.4, span: 12.5, rise: 0.44 }, // the kitchen gardens: rows, can and well together, a strip of the brook behind, no town above the crops
+        { name: 'boerderij', zone: [-12.4, 10.6 + GS, 7.2, 19.8 + GS], ax: -3.0, az: 15.0 + GS, fx: 0.55, fz: 0.4, span: 12.5, rise: 0.44 }, // the kitchen gardens: rows, can and well together, a strip of the brook behind, no town above the crops
         { name: 'dorp', span: 14 } // everywhere else
       ],
       spots: {
@@ -1765,7 +1810,7 @@ export default {
         east: [8.3 * K + 1.9, 2.4 * K],
         thorns: [8.3 * K + 2.5, 2.4 * K],
         jetty: fromJetty.into,
-        bank: [-8.2, 10.2],
+        bank: [-8.6, 6.0],
         knoll: [11.2, -1.3],
         stones: [-24.4, 3.9],
         square: [SQ[0] - 2.0, SQ[1] + 1.6],
@@ -1780,7 +1825,7 @@ export default {
         stairfoot: [STAIR_X, STAIR_FOOT + 0.5],
         corner: [-2.0, -1.0],
         play: [PLAY[0] + 0.4, PLAY[1] + 2.6],
-        gardens: [-1.9, 12.9]
+        gardens: [-1.9, 12.9 + GS]
       }
     };
   }

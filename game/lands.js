@@ -102,19 +102,22 @@ export function dorpLand() {
     };
   const GRASS = cut(
     [
-      ...q([-32.75, -3.2], [-31.75, -12.1], [-19.2, -10.65], 12), // the playground's shoulder
-      ...q([-19.2, -10.65], [-17.5, -18.55], [-8.25, -17.7], 10), // behind her house
+      // (2026-12-21, grown to the north-west and the south: the playground and the gardens each moved three steps away
+      // from the pond and the square, a wooded bank in the room between. Oscar: "the areas need to feel a bit more
+      // separated. so maybe island needs to be enlarged to accomodate")
+      ...q([-33.3, -2.0], [-35.5, -16.0], [-21.5, -14.2], 14), // the playground's shoulder
+      ...q([-21.5, -14.2], [-18.0, -18.9], [-8.25, -17.7], 10), // behind her house
       ...q([-8.25, -17.7], [2.4, -17.65], [3.8, -9.8], 10),
       ...q([3.8, -9.8], [9.5, -12.2], [12.6, -8.6], 8), // the forest's bridge lands at x 10.2
       ...q([12.6, -8.6], [16.3, -4.8], [16.1, 0.6], 8),
       ...q([16.1, 0.6], [15.9, 6.2], [12.4, 9.5], 8), // the meadow's bridge at z 4.1, the jetty
       ...q([12.4, 9.5], [10.4, 11.3], [8.1, 11.4], 5),
-      ...q([8.1, 11.4], [4.75, 22.1], [-4.4, 20.55], 12), // the kitchen gardens
-      ...q([-4.4, 20.55], [-14.35, 20.8], [-13.4, 9.5], 12),
+      ...q([8.1, 11.4], [5.2, 25.4], [-4.4, 23.6], 14), // the kitchen gardens
+      ...q([-4.4, 23.6], [-15.2, 24.0], [-13.4, 9.5], 14),
       ...q([-13.4, 9.5], [-17.0, 10.4], [-20.35, 10.15], 6), // the pond's south bank
       ...q([-20.35, 10.15], [-25.2, 14.9], [-31.25, 8.9], 10),
       ...q([-31.25, 8.9], [-37.75, 8.25], [-34.7, 1.25], 9), // the purple hut's end
-      ...line([-34.7, 1.25], [-32.75, -3.2], 4)
+      ...line([-34.7, 1.25], [-33.3, -2.0], 4)
     ],
     72
   );
