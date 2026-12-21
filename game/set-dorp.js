@@ -449,21 +449,54 @@ export default {
             if (inPoly(POND, x, z)) rushes(S, x, H_GRASS + 0.02, z, 80 + side * 7 + back * 10 + off * 4);
           }
       }
-      const spill = card(
-        [
-          [-0.36, 0],
-          [0.36, 0],
-          [0.33, 0.22],
-          [-0.33, 0.22]
-        ],
-        0.02,
-        paper('#e6f6f9')
-      );
-      spill.position.set(sx + ux * 0.16, BROOK_Y, sz + uz * 0.16);
-      spill.rotation.order = 'YXZ';
-      spill.rotation.y = Math.atan2(ux, uz);
-      spill.rotation.x = -0.35;
-      root.add(spill);
+      // the little fall where the pond spills into the brook: the pond lies a hand higher than the brook. A sheet of
+      // paler water slopes down from the pond's edge over half a step, as wide as the brook, white streaks across
+      // it and a ruff of foam where it lands. (Oscar, 2026-12-21: "should be like a tiny waterfall style thing to
+      // cover the distance. right now it looks wrong": there was only a thin white card across the flow, seen edge on)
+      {
+        const top = H_GRASS + 0.025,
+          foot = BROOK_Y + 0.012,
+          LEN = 0.62,
+          drop = top - foot,
+          fallG = new THREE.Group();
+        fallG.position.set(sx - ux * 0.06, top, sz - uz * 0.06);
+        fallG.rotation.y = -Math.atan2(uz, ux);
+        const slope = new THREE.Group();
+        slope.rotation.z = -Math.atan2(drop, LEN);
+        fallG.add(slope);
+        const SL = Math.hypot(LEN, drop),
+          sheet = (len, wide, col, at, lift) => {
+            const m = new THREE.Mesh(new THREE.PlaneGeometry(len, wide), paper(col, { side: THREE.DoubleSide }));
+            m.rotation.x = -Math.PI / 2;
+            m.position.set(at, lift, 0);
+            m.receiveShadow = true;
+            return m;
+          };
+        slope.add(sheet(SL, BROOK_W + 0.1, '#cfeaf0', SL / 2, 0));
+        for (const [at, wide, off] of [
+          [0.1, 0.5, 0.08],
+          [0.3, 0.62, -0.06],
+          [0.5, 0.46, 0.1]
+        ]) {
+          const st = sheet(0.07, wide, '#f6fbfb', at, 0.006);
+          st.position.z = off;
+          slope.add(st);
+        }
+        // the foam at its foot, on the brook's water
+        for (const [fx, fz, r] of [
+          [LEN + 0.05, -0.2, 0.16],
+          [LEN + 0.12, 0.02, 0.2],
+          [LEN + 0.04, 0.24, 0.15],
+          [LEN + 0.3, -0.1, 0.11],
+          [LEN + 0.34, 0.16, 0.09]
+        ]) {
+          const f = new THREE.Mesh(new THREE.CircleGeometry(r, 9), paper('#f6fbfb'));
+          f.rotation.x = -Math.PI / 2;
+          f.position.set(fx, -drop + 0.012, fz);
+          fallG.add(f);
+        }
+        root.add(fallG);
+      }
     }
     // the footbridges: on the lane south to the gardens, and further east between the gardens and the jetty's lawn
     const FOOTBRIDGES = [
