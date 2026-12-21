@@ -408,7 +408,12 @@ export default {
           z = sz + ux * o + uz * 0.05;
         // (on the bank, clear of the cut, and standing down into the ground: over the cut's edge they hung in the air.
         // Oscar, 2026-12-21: "some stones appear to be floating here")
-        root.add(slab(blob(x, z, rx, rz, 300 + k, 9), H_GRASS + hh, hh + 0.7, paper('#cfc8ba'), edgeMat));
+        // (and flat in the grass, as the lanes' stepping stones lie, throwing no shadow: standing a hand high with a dark
+        // edge they still read as slabs in the air. Oscar again, the same day: "as if there are stones floating")
+        const st = slab(blob(x, z, rx, rz, 300 + k, 9), H_GRASS + 0.022 + k * 0.002, 0.6, paper('#cfc8ba'), paper('#cfc8ba'));
+        st.castShadow = false;
+        st.traverse(m => (m.castShadow = false));
+        root.add(st);
         // (solid: nobody squeezes round the throat along the rim)
         S.solid({ x, z, r: rx });
       });
