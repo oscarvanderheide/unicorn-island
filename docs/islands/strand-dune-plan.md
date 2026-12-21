@@ -1,7 +1,7 @@
 # The west dune and the fishing pier
 
 Oscar's revision on 2026-12-20 replaces the first layout below. The sand now reaches west under a continuous ridge.
-The six contours run from the north shore to the south shore, with marram on both sides of the crossing.
+One smooth sand hill runs from the north shore to the south shore, with marram on both sides of the crossing.
 
 ```
                                                 meadow
@@ -18,7 +18,7 @@ fisherwoman and gull ─┬──────── crabbing boy ─────
 
 - Keep north up from the farm to the eastern turn, with the bridge framed around the gap. A child can tap
   the far lip from the start of the bridge. The fishers are optional stops along the westward walk.
-- After the rowboat the view comes behind her. One bearing looks across the climb, lookout and descent.
+- After the rowboat the view comes close behind her. The grassy shoulders hide the beach until the lookout. A tap on either slope from the top takes her down that flight. One bearing looks across the climb, lookout and descent.
   Open the view at the top. Ease back to the beach view once her feet reach the sand.
 - The dune outside the rails has no walking floor. The raised walkway, lookout and treads carry her across it.
   The kite path branches north. The birdwatcher is on the south sand with the sandpipers.

@@ -148,27 +148,33 @@ export default {
       H_RIDGE = H_SAND + 0.2;
     const DUNETOP = blob(-10.75, -5.85, 1.3, 0.9, 506, 36, 0.05),
       RIDGE = blob(7.6, -6.9, 2.0, 0.75, 505, 40, 0.05);
-    // Six contours on the headland, steep to the west. The eastbound stair crosses at ZC.
     const ZC = -1.7,
       approach = -23.6,
       landing = -12.55,
       crest = -18.9;
-    // The ridge bends gently along the shore. Use the same contour for the collision margin.
-    const contour = (x, rx, rz, seed) =>
-      blob(x, -1, rx, rz, seed, 96, 0.036).map(([a, b]) => [a + 0.52 * Math.sin((b + 1.7) * 0.46), b]);
-    const TIERS = [
-      [-18.1, 4.15, 9.12, 0.42],
-      [-18.35, 3.55, 8.45, 0.83],
-      [-18.55, 2.85, 7.58, 1.24],
-      [-18.75, 2.15, 6.55, 1.65],
-      [crest, 1.45, 5.25, 2.04],
-      [crest, 0.9, 3.8, 2.38]
-    ].map(([x, rx, rz, up], i) => ({ pts: contour(x, rx, rz, 507 + i), h: H_SAND + up }));
-    const D1 = TIERS[0].pts,
-      H_TOPD = TIERS[TIERS.length - 1].h,
-      H_LOOK = H_TOPD + 0.05;
+    // Round off the ridge at the two shores. The crossing is a shallow saddle between higher shoulders.
+    const smooth = t => {
+      t = Math.min(1, Math.max(0, t));
+      return t * t * (3 - 2 * t);
+    };
+    const ridgeX = z => crest + 0.54 * Math.sin((z - ZC) * 0.46) * smooth((Math.abs(z - ZC) - 0.6) / 3);
+    const radius = (x, z) => {
+      const dx = x - ridgeX(z);
+      return Math.hypot(dx / (dx < 0 ? 3.42 : 4.97), (z + 1) / 9.08);
+    };
+    const duneHeight = (x, z) => {
+      const shoulders = smooth((Math.abs(z - ZC) - 0.65) / 2.5);
+      return H_SAND + (2.38 + shoulders * (0.66 + 0.2 * Math.sin(z * 1.6))) * smooth((1 - radius(x, z)) / 0.84);
+    };
+    const D1 = Array.from({ length: 96 }, (_, i) => {
+      const a = (i * Math.PI) / 48,
+        z = -1 + 9.08 * Math.sin(a),
+        c = Math.cos(a);
+      return [ridgeX(z) + c * (c < 0 ? 3.42 : 4.97), z];
+    });
+    const H_LOOK = duneHeight(crest, ZC) + 0.06;
     const groundAt = (x, z) => {
-      for (let i = TIERS.length - 1; i >= 0; i--) if (inPoly(TIERS[i].pts, x, z)) return TIERS[i].h;
+      if (radius(x, z) < 1) return duneHeight(x, z);
       return inPoly(DUNETOP, x, z)
         ? H_TOP
         : inPoly(DUNE, x, z)
@@ -186,20 +192,32 @@ export default {
       [DUNETOP, H_TOP, H_TOP - H_DUNE, GROUND.high],
       [RIDGE, H_RIDGE, H_RIDGE - H_SAND, paper('#f1dcac', { map: sandMap, bump: sandBump })]
     ]);
-    // (the tiers' cut sides are sand too, a shade darker: with the cardboard edge of the other heights they read as a
-    // layered cake, not a dune)
-    const duneSide = paper('#dcbc86', { map: sandMap, bump: sandBump });
-    TIERS.forEach((T, i) =>
-      root.add(
-        slab(
-          T.pts,
-          T.h,
-          T.h - (i ? TIERS[i - 1].h : H_SAND) + 0.02,
-          duneSand(['#efd7a2', '#f1dba8', '#f3dfaf', '#f5e3b6', '#f7e8c0', '#f9ebc8'][i], i),
-          duneSide
-        )
-      )
-    );
+    // Like the farm, light one continuous sheet by the normals of its slopes.
+    {
+      const pos = [],
+        uv = [],
+        tri = [];
+      for (let i = 0; i <= 64; i++)
+        for (let j = 0; j <= 128; j++) {
+          const x = -23 + i * 0.16,
+            z = -11 + j * 0.16,
+            h = duneHeight(x, z);
+          pos.push(x, h - 0.006, z);
+          uv.push(x, -z);
+          const a = i * 129 + j;
+          if (i && j && Math.min(radius(x, z), radius(x - 0.16, z - 0.16)) < 1)
+            tri.push(a - 130, a - 129, a - 1, a - 1, a - 129, a);
+        }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geo.setIndex(tri);
+      geo.computeVertexNormals();
+      const dune = new THREE.Mesh(geo, duneSand('#f3dfaf', 507));
+      dune.userData.live = true;
+      dune.castShadow = dune.receiveShadow = true;
+      root.add(dune);
+    }
     root.add(slab(ROCK, H_ROCK, 0.32, P('rock2'), P('rock')));
     root.add(slab(SEALROCK, -0.3, 0.5, P('rock2'), P('rock')));
     // in each notch two treads of the planks' own wood, down from the deck to the sand
@@ -306,7 +324,7 @@ export default {
     rowboat(S, turn - 2.25, WATER_Y - 0.02, ZC - 0.35, 0.28);
     // the stair: a row of wooden steps following the dune's face, each step a slab down into the sand, with a rope rail on
     // posts both sides. Its floor steps with the treads (each well under the 0.34 she steps up by herself)
-    const OX = S.at([0, 0])[0],
+    const [OX, pathZ] = S.at([0, ZC]),
       treadMat = P('plank');
     const stair = (x0, x1, h0, h1) => {
       const n = Math.round((x1 - x0) / 0.28),
@@ -363,6 +381,27 @@ export default {
       for (const x of [crest - 0.75, crest, crest + 0.75]) post(x, z, 0.9, H_LOOK + 0.5);
     }
 
+    // From the lookout the dune hides part of each flight. A tap on that slope
+    // takes the whole flight, even if the ray grazes the sand beside a rail.
+    S.levelWay((wx, wz) => {
+      const x = S.girl.x - OX,
+        target = wx - OX;
+      if (
+        x < approach ||
+        x > landing ||
+        S.playing() ||
+        Math.abs(S.girl.z - pathZ) > 0.84 ||
+        Math.abs(wz - pathZ) > 3 ||
+        !inPoly(D1, target, wz - pathZ + ZC)
+      )
+        return false;
+      const back = target < crest - 0.65 && target < x - 0.25 && x <= crest + 0.8;
+      const forward = target > crest + 0.45 && target > x + 0.25 && x >= crest - 0.8;
+      if (!back && !forward) return false;
+      S.walkThen(OX + (back ? approach - 0.45 : landing + 0.6), pathZ, () => {});
+      return true;
+    });
+
     const pool = lagoon(S, { y: WATER_Y, sand: SAND0, x0: 1.2 }); // the bathing bay: the sea south of the sand, east of the pier, calm and light; anybody swims there (lagoon.js; its water before the sand's floor)
     S.sea({ land: [SAND, SEALROCK, pool.land], x0: -46, x1: 46, z0: -26, z1: 58, deep: [230, 180, 0, 0], fine: 1.8 }); // (the open sea's waves are cut round the bay)
 
@@ -376,7 +415,7 @@ export default {
     // The ridge has no walking floor except on the boards, even beside the high lookout.
     // (a floor a little wider than the dune: she stops a hand off its foot, not with half of her in the sand; the stair's
     // floors, registered first, win where they cross it)
-    S.floor(null, contour(-18.1, 4.43, 9.4, 507));
+    S.floor(null, D1);
     S.floor(H_TOP, DUNETOP);
     S.floor(H_DUNE, DUNE);
     S.floor(H_RIDGE, RIDGE);
@@ -804,14 +843,10 @@ export default {
         565,
         beachGrass
       );
-      // marram on the big dune: thick on every tier, kept off the stair and the lookout (the bare boards and the rails show
+      // marram on the big dune: thick on both shoulders, kept off the stair and the lookout (the bare boards and the rails show
       // where the way over is)
       const stairBox = (x, z) => Math.abs(z - ZC) < 1.07,
-        bigOk = (x, z) =>
-          inPoly(D1, x, z) &&
-          !stairBox(x, z) &&
-          TIERS.every(T => !inPoly(T.pts, x, z) || edgeDist(T.pts, x, z) > 0.14) &&
-          TIERS.every(T => inPoly(T.pts, x, z) || edgeDist(T.pts, x, z) > 0.1);
+        bigOk = (x, z) => inPoly(D1, x, z) && !stairBox(x, z) && edgeDist(D1, x, z) > 0.25;
       plantAt(
         S,
         findSpots(BR2, 86, 0.89, R2 => [-22.8 + R2() * 9.6, -10.5 + R2() * 19], bigOk).flatMap(([cx, cz]) =>
@@ -870,6 +905,12 @@ export default {
       back: BACK,
       sky: 2.6,
       step(e) {
+        // The sea first comes into view at eye level. Gain height gradually over the downhill boards.
+        const x = S.girl.x - OX;
+        if (x > crest - 0.5 && x < landing && Math.abs(S.girl.z - pathZ) < 1 && !S.playing()) {
+          const t = smooth((x - crest) / 3.6);
+          S.lens({ rise: 0.31 + 0.26 * t, span: 11 + 5 * t, ly: -0.12 + 0.22 * t });
+        }
         ko.step(e);
         jettyFolk.krabber.step(e);
         jettyFolk.visvrouw.step(e);
@@ -951,28 +992,31 @@ export default {
         },
         {
           name: 'duintrap',
-          zone: [turn + 1, ZC - 1, crest - 1.25, ZC + 1],
-          span: 14.8,
-          tall: 8,
-          rise: 0.24,
-          fy: 0.8,
-          ly: 0.3,
-          yaw: -2.03,
+          zone: [turn + 1, ZC - 1, crest - 1.02, ZC + 1],
+          span: 6.8,
+          min: 5.5,
+          tall: 5,
+          rise: 0.105,
+          fy: 1,
+          ly: 0.59,
+          yaw: -2.12,
+          tapRange: 6,
           hold: true,
           pad: 0.15
         },
         {
           name: 'uitzicht',
-          zone: [crest - 1.35, ZC - 1, landing, ZC + 1],
-          span: 23,
-          tall: 10,
-          rise: 0.56,
-          fy: 0.8,
-          ly: 0.3,
-          yaw: -2.03,
+          zone: [crest - 1.1, ZC - 1, landing, ZC + 1],
+          span: 11,
+          tall: 7,
+          rise: 0.31,
+          fy: 1,
+          ly: -0.12,
+          yaw: -2.12,
+          tapRange: 6,
           hold: true,
-          ax: -10,
-          fx: 0.73,
+          az: ZC + 1.6,
+          fz: 0.5,
           dof: 0.24,
           range: 6,
           pad: 0.15

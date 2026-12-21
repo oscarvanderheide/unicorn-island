@@ -25,13 +25,14 @@ export default async function (t) {
   const info = () => t.ev('__p.info()');
   // Tap the actual boards on screen. Walking directly to world coordinates misses blocked taps.
   const [ox, oz] = [P.north[0], P.square[1] + 1.3];
-  const go = async name => {
+  const go = async (name, destination = name) => {
     const [x, z] = P[name] || [ox + name[0], oz + name[1]];
+    const [tx, tz] = P[destination] || [x, z];
     const [u, v] = await t.ev(`__p.screenOf(${x},__p.dbg.heightAt(${x},${z}) ?? 0,${z})`);
     assert.ok(u > 0 && u < 750 && v > 0 && v < 310, name + ' is off screen at ' + [u, v]);
     await t.click(u, v);
     assert.ok(
-      await wait(`((a)=>Math.hypot(a[0]-${x},a[1]-${z})<0.7)(__p.info().girl)`, 12),
+      await wait(`((a)=>Math.hypot(a[0]-${tx},a[1]-${tz})<0.7)(__p.info().girl)`, 12),
       'could not tap to ' + name
     );
     await t.sleep(1800);
@@ -54,7 +55,8 @@ export default async function (t) {
   const back = async () => {
     await walk([-5, -1.9], [-11, -1.7], [-15, -1.7], 'lookout');
     await shot('back-top');
-    await walk('stair', 'approach', 'bend');
+    await go([-20.3, -1.7], 'approach');
+    await go('bend');
     await shot('back-jetty');
     await walk([-27, -6], [-27, -9.6], 'fishing', [-21, -12.25], [-15, -12.25], 'steiger', [-3, -12.25], 'start');
     await shot('back-bridge');
@@ -107,7 +109,7 @@ export default async function (t) {
   const top = await go('lookout');
   assert.equal(top.shot, 'uitzicht', 'the lookout has its own shot');
   await shot('the-view');
-  await walk([-15, -1.7], 'foot');
+  await go('foot');
   await shot('down');
   await walk([-7, -1.9], [-3, -1.9]);
   const beach = await go('square');

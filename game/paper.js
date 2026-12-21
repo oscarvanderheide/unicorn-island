@@ -5644,6 +5644,8 @@ function nearTap(cx, cy, reach = 24) {
     if (f && (!f.g.visible || (f === zus && !zus.out))) continue;
     if (f) v.set(f.x, f.y + f.H * 0.45, f.z);
     else v.copy(spotAt(s));
+    // On a close climb, distant toys can project onto the steps through the hill.
+    if (shot.tapRange && Math.hypot(v.x - girl.x, v.z - girl.z) > shot.tapRange) continue;
     v.project(camera);
     if (v.z > 1) continue;
     const d = Math.hypot(r.left + ((v.x + 1) / 2) * r.width - cx, r.top + ((1 - v.y) / 2) * r.height - cy);
