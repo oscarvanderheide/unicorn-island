@@ -627,7 +627,7 @@ export function seeker(S, kind, spots) {
     // (the village's kennel: while the dog follows her, a tap sends it in, and a tap while it lies there brings it out, dog.js.
     // Her sister hiding behind it is found first)
     if (D.kennel) S.kennel = f;
-    if (D.roll) f.roll = rollable(S, f, [x - ox, z - oz], { set: kind, wobble: () => Math.sin(f.wob * 22) * 0.05 * f.wob });
+    if (D.roll) f.roll = rollable(S, f, [x - ox, z - oz], { set: kind, radius: f.W * 0.36, wobble: () => Math.sin(f.wob * 22) * 0.05 * f.wob });
     f.onTap = () => {
       // (the apple crates give her an apple to hold, whether or not somebody hides behind them: Oscar, 2026-12-21)
       if (D.apples && !(me.mode === 'hide' && me.at === i))
@@ -636,7 +636,8 @@ export function seeker(S, kind, spots) {
       // (her sister behind it: found; nobody: it is a bale, and she pushes it)
       if (f.roll && !(me.mode === 'hide' && me.at === i)) {
         tapCover(i);
-        f.roll.push();
+        // (not the one her sister is running to: it stays put, or she would duck down beside it)
+        if (!(me.mode === 'run' && me.to === i)) f.roll.push();
         return;
       }
       tapCover(i);

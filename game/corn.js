@@ -280,7 +280,11 @@ export function ewePath(S, o) {
     call = 2,
     leg = 0,
     near = false,
-    film = null;
+    film = null,
+    way = [];
+  // (her thought floats to the left; to the right when the girl stands behind that spot, so as not to hang over her)
+  const ponder = () =>
+    think.show(6, ewe.f, ewe.f.H * 0.66, girl.x < ewe.f.x && girl.z < ewe.f.z - 0.6 ? 1 : -1);
   const shut = on => {
     if (!o.wall) return;
     if (!o.wall.size) o.wall.size = [o.wall[2], o.wall[3]];
@@ -364,6 +368,8 @@ export function ewePath(S, o) {
     lamb.f.hopV = 3.4;
     sfx.peep();
     film = { cinema: true, name: 'ooi', rate: 1.0, step() {} };
+    way = S.wayFor(girl, ...WATCH);
+    if (!way.length) way = [WATCH];
     frame((ewe.f.x + GX) / 2 - 0.4, GZ + 0.3, 6.4, 0.3, -0.55);
     S.play(film);
   };
@@ -378,7 +384,9 @@ export function ewePath(S, o) {
     if (phase !== 'wait' || S.playing()) return;
     ewe.f.hopV = 2.2;
     sfx.bleat();
-    think.show(6, ewe.f, ewe.f.H * 0.8, -1);
+    // with the lamb at her heels: up to its mother she goes, and the film begins
+    if (o.found()) return S.walkThen(GAP[0] - 1.4, GAP[1] + 0.3, () => {}, 0.8);
+    ponder();
   };
   ewe.step = e => {
     const dt = Math.min(e.dt, 0.05);
@@ -389,8 +397,10 @@ export function ewePath(S, o) {
     think.step(dt);
     // she watches: walking to her place beside the gate, then looking on
     if (film) {
-      const dx = WATCH[0] - girl.x,
-        dz = WATCH[1] - girl.z,
+      if (way.length > 1 && Math.hypot(way[0][0] - girl.x, way[0][1] - girl.z) < 0.15) way.shift();
+      const [tx, tz] = way[0],
+        dx = tx - girl.x,
+        dz = tz - girl.z,
         d = Math.hypot(dx, dz);
       girl.walking = d > 0.12;
       if (girl.walking) {
@@ -415,7 +425,7 @@ export function ewePath(S, o) {
       // she comes up to the ewe without the lamb: the ewe thinks of it, once each time she comes near
       if (!o.found() && dg < 3.2 && !near && !S.playing()) {
         near = true;
-        think.show(6, ewe.f, ewe.f.H * 0.8, -1);
+        ponder();
       }
       if (dg > 5) near = false;
       // (the lamb trails a step behind her: near enough once she comes up to the ewe with it)

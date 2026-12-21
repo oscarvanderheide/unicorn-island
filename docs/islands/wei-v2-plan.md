@@ -97,8 +97,8 @@ it feels a bit ... disconnected. I can't put my finger on it."
 - The knoll is rounder and stands clear of the shore, the kite on its crown. No bench.
 - Every bale is the rolled one and can be pushed (farmbits.js rollable): the two by the farmhouse and the two hiding spots,
   which moved out of the sheep's pen (one just inside the gate, one by the road to the cows).
-- The flute player is on the farm's open lawn between the pen and the mud; the pigs come to listen. Not inside the pen
-  (tried; he did not want that, and the sheep cannot get over the fence).
+- The flute player is on the farm's open lawn between the pen and the mud; the sheep (out through the pen's
+  gate), the cows and the pigs come to listen. Not inside the pen (tried; he did not want that).
 - The farm feeling disconnected: not built. Talk first.
 
 ## 2026-12-22: grass before the corn

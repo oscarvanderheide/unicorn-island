@@ -787,7 +787,7 @@ export default {
     const TRAMP = [16.7, 7.65];
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
     // the kite on the windy knoll's top: run up there and it climbs, the wind holds it (on the farm's lower ground it is too still)
-    const theKite = kite(S, KNOLL[0], G(...KNOLL), KNOLL[1], (wx, wz) => (S.heightAt(wx, wz) ?? 0) > 1.3),
+    const theKite = kite(S, KNOLL[0] + 0.3, G(KNOLL[0] + 0.3, KNOLL[1] - 0.1), KNOLL[1] - 0.1, (wx, wz) => (S.heightAt(wx, wz) ?? 0) > 1.3),
       theBalloon = balloon(S, 28.4 + MX, H_GRASS + 0.03, 2.2),
       bunch = bouquet(S);
     // the meadow's flowers, wheat and dandelion clocks: cut-paper cards that turn to the camera, every one can be picked (cardfield.js)
@@ -805,7 +805,7 @@ export default {
         end: 3,
         from: [0.45, 0.98],
         loop: 5.0,
-        guests: () => [herd.varken, field.piglet, field.piglet2]
+        guests: () => [herd.schaap, herd.schaap2, herd.lam, ...meadowFolk().filter(c => c !== field.geit)]
       })
     }; // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
     let toTop = null; // (up the climbing walls to the top, wall by wall: set once the walls are built)
@@ -885,7 +885,7 @@ export default {
       });
     }
     const lamps = [
-      [6.6, -1.4],
+      [6.2, -5.3],
       [19.4, -5.4]
     ].map(([x, z], n) => lantern(S, x, G(x, z), z, n));
     const mills = []; // (the toy windmills are the village's)
@@ -1474,7 +1474,7 @@ export default {
         { name: 'waterval', zone: [18.4 + MX, -6.2, 29.2 + MX, -0.5], span: 12.5, rise: 0.4 }, // at the pool: looking down on the stones
         { name: 'wei', span: 15, tall: 8.5, rise: 0.3 }
       ],
-      spots: { ...herd.reus.spots, ballon: [28.4 + MX, 3.3, 2.2], vlieger: [KNOLL[0], G(...KNOLL) + 0.3, KNOLL[1]] },
+      spots: { ...herd.reus.spots, ballon: [28.4 + MX, 3.3, 2.2], vlieger: [KNOLL[0] + 0.3, G(...KNOLL) + 0.3, KNOLL[1] - 0.1] },
       places: {
         start: [W[0] + 3.6, W[1] - 0.3],
         landing: [-13.7, 2.55],

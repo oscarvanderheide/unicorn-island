@@ -353,11 +353,13 @@ export const BALE_END = {
  *  gathers speed, on the level it rolls a little way. home: [x, z] (the set's measure); hay: [x, z, r] a heap it may roll
  *  through, onHay() when it does; set: this set's name; wobble(): a shiver on top of the roll (hide and seek). Back home
  *  the next time she comes to the island. Gives back { push(), atHome(), moving(), state(), step({ dt }) } */
-export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wobble = null } = {}) {
+export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wobble = null, radius = null } = {}) {
   const { girl, sfx } = S,
     R = f.H * 0.49,
+    // (how near she may stand: hide and seek gives its own, so her sister's crouching spot stays outside it)
+    SOLID = radius ?? R,
     [ox, oz] = S.at([0, 0]),
-    solid = { x: home[0], z: home[1], r: R };
+    solid = { x: home[0], z: home[1], r: SOLID };
   S.solid(solid);
   const ground = (px, pz) => S.heightAt(px + ox, pz + oz) ?? NaN;
   let x = home[0],
@@ -383,7 +385,7 @@ export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wo
     [f.x, f.z] = [x + ox, z + oz];
     const h = ground(x, z);
     if (Number.isFinite(h)) f.floatY = f.y = h;
-    solid.move(x, z, R);
+    solid.move(x, z, SOLID);
   };
   [f.x, f.z] = [x + ox, z + oz];
   const slope = (px, pz) => {
@@ -400,7 +402,7 @@ export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wo
     solid.move(x + 1e4, z, 0);
     const ok = S.free(nx + ox, nz + oz, h) && Math.hypot(nx + ox - girl.x, nz + oz - girl.z) > R + 0.2;
     why = ok ? '' : `${nx.toFixed(2)},${nz.toFixed(2)} h ${h.toFixed(2)} at ${S.heightAt(nx + ox, nz + oz)}`;
-    solid.move(x, z, R);
+    solid.move(x, z, SOLID);
     return ok;
   };
   const push = () => {
@@ -417,8 +419,15 @@ export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wo
       z + oz - dz * 0.8,
       () => {
         if (Math.hypot(vx, vz) > 0.3) return;
-        vx = dx * 1.5;
-        vz = dz * 1.5;
+        // (up against something: it goes off sideways, or back past her side, rather than only bumping)
+        const [px, pz] =
+          [
+            [dx, dz],
+            [-dz, dx],
+            [dz, -dx]
+          ].find(([a, b]) => fits(x + a * 0.5, z + b * 0.5)) || [dx, dz];
+        vx = px * 1.5;
+        vz = pz * 1.5;
         rolls++;
         rumble = 0;
         girl.face = dx < 0 ? -1 : 1;
