@@ -367,7 +367,8 @@ export default {
     // the pond lies well west of the playground, in the middle of the west lobe (Oscar: they were too close)
     const [pcx, pcz] = [-19.1, 3.6]; // (downhill and a little east of where it was; its outline is the land's, lands.js)
     root.add(slab(POND, H_GRASS + 0.02, 0.02, P('water'), whiteEdge));
-    const pondLook = pondDress(S, POND, pcx, pcz, H_GRASS, 86); // the deeper middle, the pebbles round it, lily pads, ripples (props.js)
+    // (no pebbles across the brook's mouth: Oscar, 2026-12-21, "i still see the ... stones where the pond becomes the brook")
+    const pondLook = pondDress(S, POND, pcx, pcz, H_GRASS, 86, [SILL.at[0], SILL.at[1], 0.85]); // the deeper middle, the pebbles round it, lily pads, ripples (props.js)
 
     // the brook's water, lying in its cut (the course and the cut: above, with the land). On the green it runs a hand
     // under the grass between two cut banks; where the grass ends it falls down the bank's face onto the beach, and runs

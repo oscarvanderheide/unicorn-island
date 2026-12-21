@@ -1291,7 +1291,8 @@ export function stall(S, x, z, y) {
  *  middle, a ring of round pebbles at the edge, a little group of lily pads with one pink flower, and white paper ripples
  *  that slowly spread and fade. `pts`: the pond's outline in the set's measure; (cx, cz) its middle; y its water. Gives
  *  back step(time) for the ripples */
-export function pondDress(S, pts, cx, cz, y, seed = 7) {
+/** (`gap`: [x, z, r], no pebbles within r of that spot: where a brook leaves the pond its rim is open) */
+export function pondDress(S, pts, cx, cz, y, seed = 7, gap = null) {
   let s = seed;
   const R = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
   const g = new THREE.Group();
@@ -1328,17 +1329,10 @@ export function pondDress(S, pts, cx, cz, y, seed = 7) {
     const c = Math.floor(R() * COLS.length),
       sx = 0.85 + R() * 0.55,
       sy = 0.45 + R() * 0.3;
-    pebble(
-      g,
-      x + (ox / ol) * out,
-      y - 0.01,
-      z + (oz / ol) * out,
-      0.13 * sx,
-      0.05 + 0.04 * sy,
-      R() * 6.3 + R(),
-      c,
-      COLS
-    );
+    // (the spin is drawn either way, so the other pebbles lie as they did)
+    const spin = R() * 6.3 + R();
+    if (gap && Math.hypot(x - gap[0], z - gap[1]) < gap[2]) continue;
+    pebble(g, x + (ox / ol) * out, y - 0.01, z + (oz / ol) * out, 0.13 * sx, 0.05 + 0.04 * sy, spin, c, COLS);
   }
   // lily pads by the west edge: round, with a notch; one pink flower
   const pad = (r, notch) => {
