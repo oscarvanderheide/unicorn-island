@@ -756,6 +756,79 @@ function drawNestje(g, f) {
   ink(g, DARK, E(cx + 4, y - 4, 3, 3.6));
 }
 
+/* ---------- the nest on the window lady's sill ---------- */
+// one card: a straw nest with three nestlings in it. 0: their heads just over the rim; 1: stretched up, beaks wide
+function drawNestCard(g, f) {
+  [
+    [44, 0],
+    [80, -6],
+    [116, 1]
+  ].forEach(([cx, dy], i) => {
+    const y = (f ? 34 : 52) + dy;
+    piece(g, '#9C8A78', E(cx, y + 16, 17, 22));
+    ink(g, '#7E6C5C', C(cx - 3, y - 4, cx - 6, y - 13, 2.2));
+    ink(g, '#7E6C5C', C(cx + 2, y - 4, cx + 5, y - 14, 2.2));
+    ink(g, DARK, E(cx - 7, y + 8, 2.6, 3.2));
+    ink(g, DARK, E(cx + 7, y + 8, 2.6, 3.2));
+    if (f) {
+      piece(
+        g,
+        '#F2C14A',
+        P([
+          [cx - 11, y + 13],
+          [cx + 11, y + 13],
+          [cx, y + 33]
+        ]),
+        0.6
+      );
+      ink(
+        g,
+        '#E37D5A',
+        P([
+          [cx - 6, y + 16],
+          [cx + 6, y + 16],
+          [cx, y + 27]
+        ])
+      );
+    } else
+      piece(
+        g,
+        '#F2C14A',
+        P([
+          [cx - 6, y + 13],
+          [cx + 6, y + 13],
+          [cx, y + 22]
+        ]),
+        0.6
+      );
+  });
+  piece(
+    g,
+    '#B8955E',
+    S([
+      [14, 70],
+      [50, 78],
+      [80, 74],
+      [112, 79],
+      [146, 70],
+      [128, 104],
+      [80, 112],
+      [32, 104]
+    ])
+  );
+  for (const [x0, y0, x1, y1] of [
+    [18, 76, 92, 94],
+    [62, 80, 142, 74],
+    [30, 96, 110, 82],
+    [70, 106, 136, 86],
+    [24, 84, 66, 108]
+  ])
+    line(g, '#9C7A48', 3.5, [
+      [x0, y0],
+      [x1, y1]
+    ]);
+}
+
 export const PEOPLE3 = {
   // the fruit picker by the cart in the orchard (applestack.js, props.js stall): her basket is a card of its own in her
   // arms, so that what she is given can lie in it
@@ -791,5 +864,6 @@ export const PROPS3 = {
     does: ['red', 'lilac', 'yellow', 'green', 'blue']
   },
   eendje: { w: 126, h: 100, draw: drawEendje, frames: 2, size: 0.3, does: ['paddles', 'peeps'] },
-  nestje: { w: 102, h: 92, draw: drawNestje, frames: 2, size: 0.22, does: ['sits low', 'cheeps'] }
+  nestje: { w: 102, h: 92, draw: drawNestje, frames: 2, size: 0.22, does: ['sits low', 'cheeps'] },
+  nestkaart: { w: 160, h: 116, draw: drawNestCard, frames: 2, size: 0.42, does: ['peeps over the rim', 'cheeps'] }
 };

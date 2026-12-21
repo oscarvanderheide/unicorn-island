@@ -215,6 +215,8 @@ const COVER = {
       top: 0.32,
       // (its clothes are cards of their own, to shake and to hang up: laundry.js)
       laundry: true,
+      // (her sister does not hide behind it: Oscar, 2026-12-21, "thats not a good place to hide")
+      hides: false,
       draw(g) {
         for (const x of [22, 353]) {
           piece(
@@ -711,6 +713,8 @@ export function seeker(S, kind, spots) {
     }
     return f;
   });
+  /** which of them she hides behind */
+  const hides = i => DS[i % DS.length].hides !== false;
   const me = { mode: null, at: -1, t: 0, round: 0, visit: 0, clue: 4, peek: 0, lost: 0, hints: 0 };
   const zs = () => (mine(S, me) ? S.zus() : null);
   // (behind it: just past its solid and the way-finder's margin round it, so her way can end right there, round things)
@@ -810,7 +814,7 @@ export function seeker(S, kind, spots) {
   }
   /** the next one to run to: not this one, out of the picture if one is, else the furthest from the girl */
   function next() {
-    const others = covers.map((c, i) => i).filter(i => i !== me.at),
+    const others = covers.map((c, i) => i).filter(i => i !== me.at && hides(i)),
       out = others.filter(far),
       pool = out.length ? out : others;
     return pool.sort(
@@ -876,7 +880,7 @@ export function seeker(S, kind, spots) {
         me.visit += dt;
         if (!auto || rest > 0 || me.visit < 12 || !z || z.out || S.playing() || S.eve() > 0.3 || S.riding()) return;
         // she is there before the girl: behind one of them that is out of the picture
-        const free = covers.map((c, i) => i).filter(far);
+        const free = covers.map((c, i) => i).filter(i => hides(i) && far(i));
         if (!free.length) return;
         const i = free[Math.floor(Math.random() * free.length)];
         if (!come(S, me, behind(i, 0))) return;

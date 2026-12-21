@@ -1843,7 +1843,7 @@ export function shop(S, x, z, y = 0, yaw = 0) {
     DX = 1.0; // (DX: where the door is, right of the middle)
   add(W + 0.2, 0.1, D + 0.2, '#e8d5b0', 0, 0.05, 0); // the floor
   add(W, H, 0.1, '#f8dde4', 0, H / 2, -D / 2); // the back wall
-  for (const s of [-1, 1]) add(0.12, H, D, '#f4c6d4', (s * W) / 2, H / 2, 0); // the side walls
+  for (const s of [-1, 1]) add(0.12, H, D - 0.04, '#f4c6d4', (s * W) / 2, H / 2, 0); // the side walls (a hair short of the front's face: flush with it, the corners flickered)
   add(W + 0.4, 0.12, D + 0.3, '#c79a66', 0, H + 0.06, -0.05); // the roof
   // the front: a pink wall with the shop window (left) and the door (right) cut out of it
   const winHole = [
@@ -1907,9 +1907,11 @@ export function shop(S, x, z, y = 0, yaw = 0) {
     g.add(m);
     return m;
   };
-  pic('onesie', 0.78).position.set(-1.15, 1.08, D / 2 - 0.3);
-  pic('vleugels', 0.6).position.set(-0.5, 1.12, D / 2 - 0.34);
-  for (const px of [-1.15, -0.5]) add(0.04, 0.5, 0.04, '#a97a4e', px, 0.55, D / 2 - 0.32);
+  // (each held up by its stand: the stick reaches up behind the drawing's middle, and well behind it, so nothing floats
+  // and nothing fights it for the same depth. Oscar, 2026-12-21)
+  pic('onesie', 0.78).position.set(-1.15, 1.08, D / 2 - 0.24);
+  pic('vleugels', 0.6).position.set(-0.5, 1.12, D / 2 - 0.28);
+  for (const px of [-1.15, -0.5]) add(0.04, 0.8, 0.04, '#a97a4e', px, 0.7, D / 2 - 0.38);
   // the door: mint, with a round window and a golden knob; it swings in
   const dGroup = new THREE.Group();
   dGroup.position.set(DX - 0.32, 0, D / 2 - 0.02);
@@ -1944,21 +1946,23 @@ export function shop(S, x, z, y = 0, yaw = 0) {
   add(0.8, 0.08, 0.32, '#d9c6a2', DX, 0.04, D / 2 + 0.16); // the doorstep
   // the striped awning sloping out over the front, with a scalloped edge
   for (let i = 0; i < 9; i++) {
+    // (the strips lie edge to edge and end under the roof: overlapping one another, and poking up through the roof's
+    // front, they flickered as the camera moved. Oscar, 2026-12-21)
     const st = add(
-      W / 9 + 0.02,
+      W / 9,
       0.04,
       1.0,
       i % 2 ? '#fbf5ea' : '#f4a6c4',
       -W / 2 + W / 18 + (i * W) / 9,
-      H - 0.14,
+      H - 0.22,
       D / 2 + 0.42
     );
     st.rotation.x = 0.42;
     const sc = new THREE.Mesh(
-      new THREE.CircleGeometry(W / 18 + 0.01, 14, Math.PI, Math.PI),
+      new THREE.CircleGeometry(W / 18, 14, Math.PI, Math.PI),
       paper(i % 2 ? '#fbf5ea' : '#f4a6c4', { side: THREE.DoubleSide })
     );
-    sc.position.set(-W / 2 + W / 18 + (i * W) / 9, H - 0.35, D / 2 + 0.88);
+    sc.position.set(-W / 2 + W / 18 + (i * W) / 9, H - 0.43, D / 2 + 0.88);
     g.add(sc);
   }
   // (no sign on the roof: the clothes in the window say what it is. Oscar)

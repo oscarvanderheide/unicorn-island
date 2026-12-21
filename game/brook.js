@@ -7,7 +7,7 @@
 //   waterWheel  a little wooden wheel in the brook at the gardens, turning by itself; a tap and it spins fast, splashing
 //   reeds       a clump of reeds at the duck pond's far edge that rustles now and then and peeps; a tap and the reeds part,
 //               four ducklings paddle out in a row, round the pond, and back in
-//   nest        a nest on a gutter: a cheep now and then gives it away; a tap and three beaks open wide
+//   nest        a nest on a window sill: a cheep now and then gives it away; a tap and three beaks open wide
 // All are things to find and play with, none waits on another (Oscar: "no need for blocking areas").
 import { THREE, paper, card, inPoly } from './kit.js';
 import { PROPS3 } from './people3.js';
@@ -45,39 +45,51 @@ function track(pts) {
 export function paperBoat(S, o) {
   const g = new THREE.Group(),
     m = paper('#fbf7ee', { side: THREE.DoubleSide }),
-    fold = paper('#e9e1d0', { side: THREE.DoubleSide });
+    fold = paper('#dfd5c1', { side: THREE.DoubleSide });
   g.userData.live = true;
   S.root.add(g);
-  // Folded as a child folds one from a sheet: two sloping sides that meet in a point at bow and stern and stand open
-  // in the middle, and the pointed peak standing up between them. Every face is its own flat sheet, lit by itself,
-  // and the faces turned away take the darker paper, so the folds show. (Oscar, 2026-12-21: "a paper style boat would
-  // perhaps be nicer": it was a thick block with a triangle on it.)
-  const sheet = (tris, mat) => {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(tris.flat(2), 3));
-    geo.computeVertexNormals();
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.castShadow = true;
-    g.add(mesh);
+  // one flat card cut to the outline of a folded boat, its folds in the darker paper (it was a three-dimensional boat:
+  // Oscar, 2026-12-21, "it needs to be really flat paper style")
+  const flat = (pts, mat, z) => {
+    const c = card(pts, 0.012, mat, mat);
+    c.position.z = z;
+    c.castShadow = true;
+    g.add(c);
   };
-  const BOW = [-0.31, 0.15, 0],
-    STERN = [0.31, 0.15, 0],
-    K1 = [-0.13, 0, 0],
-    K2 = [0.13, 0, 0],
-    TOP = [0, 0.3, 0];
-  for (const s of [1, -1]) {
-    const MID = [0, 0.085, 0.115 * s],
-      P = [0, 0.07, 0.05 * s];
-    sheet(
+  flat(
+    [
+      [-0.33, 0.16],
+      [-0.16, 0],
+      [0.16, 0],
+      [0.33, 0.16],
+      [0.13, 0.14],
+      [0, 0.36],
+      [-0.13, 0.14]
+    ],
+    m,
+    0
+  );
+  for (const z of [0.012, -0.012]) {
+    flat(
       [
-        [BOW, K1, MID],
-        [K1, K2, MID],
-        [K2, STERN, MID]
+        [0, 0.36],
+        [0.13, 0.14],
+        [0, 0.14]
       ],
-      s > 0 ? m : fold
+      fold,
+      z
     );
-    sheet([[[-0.13, 0.05, 0], P, TOP]], s > 0 ? fold : m);
-    sheet([[P, [0.13, 0.05, 0], TOP]], s > 0 ? m : fold);
+    flat(
+      [
+        [-0.33, 0.16],
+        [0, 0.08],
+        [0.33, 0.16],
+        [0.16, 0],
+        [-0.16, 0]
+      ],
+      fold,
+      z
+    );
   }
   // (a size up from the drawing above, so it reads at a phone's size)
   const path = track(o.path),
@@ -92,7 +104,7 @@ export function paperBoat(S, o) {
     d = -1;
     sink = 0;
     g.position.set(...o.bank);
-    g.rotation.set(0, 0.5, 0.25);
+    g.rotation.set(-0.1, 0, 0.22);
     g.scale.setScalar(B);
     g.visible = true;
   };
@@ -140,7 +152,7 @@ export function paperBoat(S, o) {
         if (t < PICK) {
           g.position.lerpVectors(from, held, ease(t / PICK));
           g.position.y += Math.sin((t / PICK) * Math.PI) * 0.25;
-          g.rotation.set(0, 0.5 * (1 - t / PICK), 0.25 * (1 - t / PICK));
+          g.rotation.set(0, 0, 0.22 * (1 - t / PICK));
         } else if (t < HOLD) g.position.copy(held);
         else if (t < LOWER) {
           const u = ease((t - HOLD) / (LOWER - HOLD));
@@ -209,7 +221,7 @@ export function paperBoat(S, o) {
       spin = Math.max(0, spin - dt * 0.8);
       const bob = Math.sin(tick * 0.08 + d) * 0.012;
       g.position.set(x, y + bob - sink * 0.2, z);
-      g.rotation.set(Math.sin(tick * 0.06) * 0.06 + sink * 0.6, -Math.atan2(uz, ux) + spin * spin * 9, Math.sin(tick * 0.05 + 1) * 0.05);
+      g.rotation.set(Math.sin(tick * 0.06) * 0.06 + sink * 0.6, spin * spin * 9, Math.sin(tick * 0.05 + 1) * 0.05);
       if (d >= path.L) {
         // out at sea: it drifts on a moment, soaks through, tips and sinks
         sink = Math.min(1, sink + dt * 0.25);
@@ -442,56 +454,41 @@ export function reeds(S, x, y, z, lap) {
   };
 }
 
-/** a nest at (x, y, z), on a gutter or a ledge: three nestlings in it */
+/** a nest at (x, y, z), on a window sill: one card, three nestlings in it. A tap: they stretch up with their beaks wide
+ *  and the nest rocks a little (nothing jumps: Oscar, 2026-12-21, "this looks buggy as hell") */
 export function nest(S, x, y, z) {
-  const g = new THREE.Group(),
-    straw = paper('#b8955e'),
-    straw2 = paper('#9c7a48');
-  g.position.set(x, y, z);
-  S.root.add(g);
-  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.13, 0.1, 10, 1, true), straw);
-  bowl.material.side = THREE.DoubleSide;
-  bowl.position.y = 0.05;
-  g.add(bowl);
-  for (let i = 0; i < 5; i++) {
-    const tw = box(0.34, 0.015, 0.015, straw2);
-    tw.position.set(0, 0.08 + (i % 2) * 0.02, -0.08 + i * 0.04);
-    tw.rotation.y = i * 0.7;
-    g.add(tw);
-  }
-  const birds = [-1, 0, 1].map(i => {
-    const f = S.figure('nestje' + (i + 1), PROPS3.nestje);
-    f.x = x + i * 0.09;
-    f.z = z + 0.02 - Math.abs(i) * 0.03;
-    f.face = i < 0 ? -1 : 1;
-    f.floatY = f.y = y - 0.12;
-    return { f, up: 0, i };
-  });
-  let call = 5;
+  const f = S.figure('nestkaart', PROPS3.nestkaart);
+  f.x = x;
+  f.z = z;
+  f.floatY = f.y = y;
+  let call = 5,
+    open = 0,
+    wob = 0;
   const cheep = (all = true) => {
-    for (const b of birds) if (all || b.i === 0) b.up = all ? 2.4 + Math.random() * 0.6 : 1.2;
+    open = all ? 2.2 : 0.8;
+    if (all) wob = 1;
     S.sfx.peep && S.sfx.peep();
     if (all) setTimeout(() => S.sfx.peep && S.sfx.peep(), 300);
   };
-  S.tap(g, () => cheep(true));
-  for (const b of birds) b.f.onTap = () => cheep(true);
+  f.onTap = () => cheep(true);
+  f.act = tick => {
+    f.floatY = f.y = y;
+    f.setFrame(open > 0 && Math.floor(tick / 9) % 2 === 0 ? 1 : 0);
+    f.tilt = Math.sin(wob * 18) * 0.05 * wob;
+  };
   return {
-    g,
-    state: () => ({ up: birds.map(b => b.up > 0) }),
+    g: f.g,
+    state: () => ({ open: open > 0 }),
     tap: () => cheep(true),
-    step({ dt, tick }) {
+    step({ dt }) {
       // a cheep now and then gives it away, when she is close enough to hear
       call -= dt;
       if (call <= 0) {
         call = 6 + Math.random() * 6;
         if (near(S, x, z, 7)) cheep(false);
       }
-      for (const b of birds) {
-        b.up = Math.max(0, b.up - dt);
-        const want = b.up > 0 ? 0.06 + Math.abs(Math.sin(tick * 0.3 + b.i)) * 0.03 : -0.12;
-        b.f.floatY = b.f.y += (y + want - b.f.y) * Math.min(1, dt * 10);
-        b.f.setFrame(b.up > 0 && Math.floor(tick / 6 + b.i) % 2 === 0 ? 1 : 0);
-      }
+      open = Math.max(0, open - dt);
+      wob = Math.max(0, wob - dt);
     }
   };
 }

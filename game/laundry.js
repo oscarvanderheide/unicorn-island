@@ -5,6 +5,7 @@
 //   the basket         stands on the grass a little southwest of the line (Oscar, 2026-12-21: "instead of underneath it")
 //   dragged            it comes along with the finger: let go over the line and it is pegged up where there is room,
 //                      let go over the basket and it goes in, its top peeping out; anywhere else it goes back
+//   all on the line    a coin
 import { THREE } from './kit.js';
 import { P, E, piece, ink, line as stroke, S as SM } from './cut.js';
 
@@ -36,18 +37,6 @@ const BASKET = {
   thing: true,
   draw(g) {
     g.translate(-35, -105);
-    // a mint towel folded on top
-    piece(
-      g,
-      '#9ED9CF',
-      SM([
-        [70, 140],
-        [76, 124],
-        [118, 120],
-        [134, 128],
-        [132, 140]
-      ])
-    );
     piece(
       g,
       '#C79A66',
@@ -357,6 +346,11 @@ export function laundry(S, line, tapped) {
             q.f.with = line;
             shake(q, 0.3);
             S.sfx.click();
+            // all of the washing hung up: a coin, the first time (Oscar, 2026-12-21)
+            if (all.every(o => o.at.slot != null)) {
+              S.sfx.chime();
+              S.coins.reward('was', line.x, line.y + line.H, line.z);
+            }
           }
         }
       },

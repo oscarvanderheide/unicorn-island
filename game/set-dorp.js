@@ -1059,18 +1059,18 @@ export default {
     // (well clear of her door: who brings her a letter stands at the door, not in front of her)
     // (under her window, left of the door, turned with her house: Oscar, 2026-12-21, "put the bench at an angle too s.t.
     // it can be positioned in front of the window of the house more nicely")
-    const OMA_YAW = -0.56,
-      OMA_BENCH = HOUSES.oma.loc(-0.6, HOUSES.oma.d / 2 + 0.45);
+    // (2026-12-21, Oscar: not in front of her window but right of her house, on a bench in front of her flower patch)
+    const OMA_YAW = -0.4,
+      OMA_BENCH = [8.95, 1.2];
     // two benches looking at the pond, one at the square
     const benches = [
       [PLAY[0] - 4.2, PLAY[1] - 4.2],
       [PLAY[0] + 4.4, PLAY[1] - 4.1], // (at the sand's back margins: the middle and the front stay free for running)
-      OMA_BENCH // grandma's, against her plain wall beside her front door
+      OMA_BENCH // grandma's, east of her house with her flowers behind it
     ].map(([x, z], i) => bench(S, x, H_GRASS, z, i === 2 ? -0.33 : 0, i === 2 ? OMA_YAW : 0)); // (on grandma's she sits on the free left half: in the middle, grandma's card stood in front of hers)
     // lanterns, each beside a path: a tap lights one, a tap puts it out (Oscar: "let me turn them on")
     const lamps = [
       [-6.3, 0.9], // the square's west rim, by the shop's front
-      [6.75, -2.2], // and between the post office and grandma's
       [-0.7, 5.6], // by the lane south, towards the brook, on its bank
       [11.5, -3.6], // by the lane from the forest's bridge
       [-11.9, 0.9], // beside the rose arch
@@ -1580,14 +1580,18 @@ export default {
       [pcx + 1.2, pcz - 0.7],
       [pcx - 0.1, pcz - 1.3]
     ]);
-    // a nest on the window lady's gutter, at the front corner by the stairs: seen from her own front garden on the
-    // hill, heard from the square (the house is 2.3 to its eaves)
-    // (at her front corner towards the lane from home: seen from the bend)
-    const theNest = nest(
-      S,
-      ...(([nx, nz]) => [nx, H_GRASS + 2.3, nz])(HOUSES.raam.loc(-HOUSES.raam.w / 2 - 0.06, HOUSES.raam.d / 2 - 0.3))
-    );
-    const thePlane = plane(S, -6.3, H_HIGH, -9.0); // a paper aeroplane on the terrace: thrown from up here it sails out over the village (toys.js)
+    // a nest of card on the sill of the window lady's other window, clear of her roof (on the gutter it was half inside
+    // the roof: Oscar, 2026-12-21)
+    const nw = HOUSES.raam.wins[1],
+      theNest = nest(
+        S,
+        nw.at[0] + HOUSES.raam.out[0] * 0.24,
+        nw.at[1] - nw.h / 2 - 0.14,
+        nw.at[2] + HOUSES.raam.out[1] * 0.24
+      );
+    // a paper aeroplane on the lawn just north of the pond (it lay on the terrace by her house: Oscar, 2026-12-21, "move this
+    // elsewhere ... the area with the pond"; toys.js)
+    const thePlane = plane(S, -21.0, H_GRASS, 0.55);
     const flipper = dolphin(S, EAST); // leaps over her once on every crossing of the long bridge (critters2.js)
     // a tap on the fountain: an empty can in her hand fills first; otherwise a small puff of soap bubbles goes out over the
     // side of the rim the finger touched, to chase and pop (docs/islands/dorp-v3-plan.md, "Play idea")
@@ -1746,7 +1750,7 @@ export default {
         [-11.45, -3.7, 0.35, 1.3, 'tulip', ['#f2c65c', '#e98f8f']],
         // grandma's flowers, a small round bed against the gable of her house that faces the water, clear of the
         // forest's way just past it (further out it lay on the stones: Oscar, 2026-12-21, "partly on the path")
-        [...HOUSES.oma.loc(HOUSES.oma.w / 2 + 0.35, 0.2), 0.3, 0.38, 'daisy', ['#f2c65c', '#f2efe6'], true]
+        [9.85, 0.45, 0.4, 0.6, 'sun', ['#f2c65c', '#e6b748'], true]
       ],
       planted = [];
     PLOTS.forEach(([cx, cz, rx, rz, kind, cs, byHouse], k) => {
