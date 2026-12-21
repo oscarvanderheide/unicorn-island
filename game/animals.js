@@ -17,8 +17,8 @@ const smile = (g, x, y, r = 5, col = '#8A3D4C') => line(g, col, 2, arc(x, y, r, 
 const cheek = (g, x, y, rx = 7, ry = 5) => ink(g, 'rgba(240,120,150,.4)', E(x, y, rx, ry));
 
 // the puppy: cream with brown patches, a floppy ear, a stump of a tail. 0 stands, 1-2 walk (the tail wags), 3 sits with her tongue out, 4 lies on her back, paws up
-const DOG = { c: '#F4ECDC', c2: '#DDCFB6', patch: '#C79A66', ear: '#8D6A48', tongue: '#EE8FA6', pad: '#E9A0AE' };
-function dogHead(g, x, y, rot, tongue, happy) {
+export const DOG = { c: '#F4ECDC', c2: '#DDCFB6', patch: '#C79A66', ear: '#8D6A48', tongue: '#EE8FA6', pad: '#E9A0AE' };
+export function dogHead(g, x, y, rot, tongue, happy) {
   const d = DOG;
   g.save();
   g.translate(x, y);

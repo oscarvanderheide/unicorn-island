@@ -20,6 +20,7 @@
 // figures, puddles, the birdwatcher and the places toys stand her, and nothing tall between it and the camera) and looked
 // at in shots.
 import { movers } from './walkfx.js';
+import { dogHead, DOG } from './animals.js';
 import { E, S as SM, U, P, piece, ink, line, eye } from './cut.js';
 import { come, run, home, mine, seen } from './sister.js';
 
@@ -35,7 +36,10 @@ const COVER = {
       h: 200,
       size: 0.92,
       top: 0.55,
-      draw(g) {
+      // (1: the village dog lies inside, her head and front paws out of the door: dog.js, Oscar 2026-12-21)
+      frames: 2,
+      kennel: true,
+      draw(g, fr = 0) {
         piece(
           g,
           '#C79A66',
@@ -64,6 +68,14 @@ const COVER = {
             ])
           )
         );
+        if (fr === 1) {
+          g.save();
+          g.translate(108, 162);
+          g.scale(0.62, 0.62);
+          dogHead(g, 0, 0, 0, true, false);
+          g.restore();
+          piece(g, DOG.c, U(E(97, 188, 10, 5.5), E(121, 188, 10, 5.5)));
+        }
         piece(
           g,
           '#C79A66',
@@ -900,7 +912,13 @@ export function seeker(S, kind, spots) {
       }
       f.setFrame(flap > 0 ? (Math.floor(flap-- / 2) % 2 ? 1 : 2) : 0);
     };
-    f.onTap = () => tapCover(i);
+    // (the village's kennel: while the dog follows her, a tap sends it in, and a tap while it lies there brings it out, dog.js.
+    // Her sister hiding behind it is found first)
+    if (D.kennel) S.kennel = f;
+    f.onTap = () => {
+      if (!(me.mode === 'hide' && me.at === i) && f.tapFirst && f.tapFirst()) return;
+      tapCover(i);
+    };
     S.solid({ x: x - ox, z: z - oz, r: f.W * 0.36 });
     return f;
   });

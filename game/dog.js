@@ -6,6 +6,9 @@
 //   a tap again  it rolls over on its back
 //   the ball     a tap on the ball and she kicks it; it really rolls and bounces off things. The dog runs after it,
 //                brings it back and drops it at her feet. Walking into the ball nudges it along
+//   the kennel   while it comes along, a tap on its kennel (seek.js, S.kennel) and it trots to the door and goes in: its head
+//                and front paws in the doorway, a drawing of the kennel's own. It stays until a tap on the kennel, then out it
+//                comes with a hop and comes along again (Oscar, 2026-12-21)
 import { ANIMALS } from './animals.js';
 import { E, piece } from './cut.js';
 import { THINGS } from './things.js';
@@ -149,7 +152,35 @@ export function dog(S, x, z, theBall = null) {
     sfx.yip();
     return true;
   };
+  // (the kennel: the spot just in front of its door, as the camera sees it, so the dog never passes behind the card)
+  let kWay = [],
+    kWait = 0;
+  const door = k => [k.x, k.z + Math.max(0.45, k.W * 0.36 + 0.2)];
+  const kennelTap = () => {
+    const k = S.kennel;
+    if (mode === 'in') {
+      k.setFrame(0);
+      f.g.visible = true;
+      [f.x, f.z] = door(k);
+      f.face = girl.x < f.x ? -1 : 1;
+      f.hopV = 3;
+      k.wob = 1;
+      bark();
+      mode = 'follow';
+      still = 0;
+      t = 0;
+      return true;
+    }
+    if (mode !== 'follow' && mode !== 'roll') return false;
+    mode = 'toKennel';
+    t = 0;
+    kWay = [];
+    kWait = 0;
+    sfx.yip();
+    return true;
+  };
   f.onTap = () => {
+    if (mode === 'in' || mode === 'toKennel') return;
     if (mode === 'fetch' || mode === 'bring' || mode === 'sock') return;
     f.hopV = 3.2;
     hellos++;
@@ -172,6 +203,40 @@ export function dog(S, x, z, theBall = null) {
   const step = ({ dt }) => {
     t += dt;
     sock.step();
+    if (S.kennel && !S.kennel.tapFirst) S.kennel.tapFirst = kennelTap;
+    if (mode === 'in') {
+      f.walking = false;
+      f.follows = false;
+      return;
+    }
+    if (mode === 'toKennel') {
+      // to the door (round things), then in: the dog's card goes, the kennel shows it lying in the doorway
+      const k = S.kennel,
+        [dx, dz] = door(k);
+      f.follows = false;
+      // (round the kennel by the way-finder, when it starts from behind it: straight on, it stood stuck at its back)
+      kWait -= dt;
+      if (kWait <= 0) {
+        kWay = S.wayFor(f, dx, dz) || [];
+        kWait = 0.75;
+      }
+      while (kWay.length && Math.hypot(kWay[0][0] - f.x, kWay[0][1] - f.z) < 0.15) kWay.shift();
+      const [nx, nz] = kWay[0] || [dx, dz];
+      runTo(nx, nz, dt, 3.3, kWay.length ? 0.1 : 0.3);
+      if (t > 12) {
+        mode = 'follow';
+        return;
+      } // (could not get there: back to her)
+      if (!kWay.length && Math.hypot(f.x - dx, f.z - dz) < 0.32) {
+        f.walking = false;
+        f.g.visible = false;
+        k.setFrame(1);
+        k.wob = 0.7;
+        sfx.rustle && sfx.rustle();
+        mode = 'in';
+      }
+      return;
+    }
     if (mode === 'sock') {
       // a shake on the spot, then round and round her, the sock flapping
       if (t < 0.7) {
@@ -262,5 +327,5 @@ export function dog(S, x, z, theBall = null) {
       if (d < 2.5) f.face = girl.x < f.x ? -1 : 1;
     }
   };
-  return { f, step, state: () => ({ mode, socks, hellos, still, frame: f.frame, at: [f.x, f.z], home: f.follows }) };
+  return { f, step, kennel: kennelTap, state: () => ({ mode, socks, hellos, still, frame: f.frame, at: [f.x, f.z], home: f.follows }) };
 }
