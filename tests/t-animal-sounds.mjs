@@ -4,10 +4,11 @@ export default async function (t) {
   await new Promise(r => setTimeout(r, 1500));
   console.log(await t.ev(`(async () => {
     const c = new OfflineAudioContext(1, 44100, 44100), out = [];
-    for (const [a] of ANIMALS) for (const i of [1, 2]) for (const [k] of KINDS) {
-      const b = await c.decodeAudioData((await load(a + '-' + i + '-' + k)).slice(0)), d = b.getChannelData(0);
+    const { ANIMALS, load } = window.__board;
+    for (const [, opts] of ANIMALS) for (const [id] of opts) {
+      const b = await c.decodeAudioData((await load(id)).slice(0)), d = b.getChannelData(0);
       let p = 0; for (const x of d) p = Math.max(p, Math.abs(x));
-      out.push(a + '-' + i + '-' + k + ' ' + b.duration.toFixed(2) + 's ' + p.toFixed(2) + (p < 0.1 || p > 1 ? ' BAD' : ''));
+      out.push(id + ' ' + b.duration.toFixed(2) + 's ' + p.toFixed(2) + (p < 0.1 || p > 1 ? ' BAD' : ''));
     }
     document.querySelectorAll('.play')[3].click();
     document.querySelectorAll('.heart')[3].click();
