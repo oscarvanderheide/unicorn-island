@@ -666,9 +666,10 @@ export default {
       [
         [-4.4, 1.2],
         [-7.6, 1.75],
-        [-10.6, 0.9],
-        [-12.1, -0.2],
-        [-13.9, -1.75],
+        [-10.6, 0.6],
+        [-12.0, -0.3],
+        [-13.0, -0.8],
+        [-14.2, -1.25],
         [-16.0, -1.6],
         [-18.2, 0.2]
       ],
@@ -779,8 +780,11 @@ export default {
       // (and the brook's two banks, which no lane follows: a tap across the water finds a point on its own side from
       // which the way to a footbridge is known, and does not walk up and down before the water)
       const BANKS = {
-        bankN: [
+        lip: [
           [-15.0, 3.6],
+          [-16.4, 1.6]
+        ],
+        bankN: [
           [-12.4, 4.6],
           [-9.4, 6.1],
           [-5.6, 6.7],
@@ -1251,15 +1255,16 @@ export default {
         0.7
       );
     }
-    // (the hedge jogs where the lane goes through, and the arch stands across the jog, turned towards the square: seen
-    // square on from the south it was a thin white line)
+    // The park's hedge: one line from the foot of her hill down to the brook's bank, the rose arch square in it where
+    // the lane goes through (Oscar, 2026-12-21: the hedges were "weirdly oriented with respect to it. and they dont
+    // close of the area": two short pieces stood at an angle to the arch and ended on the open lawn)
     hedge(
       S,
       [
-        [-15.65, -5.7],
-        [-14.6, -3.9],
-        [-13.4, -2.5],
-        [-12.5, -1.7]
+        [-12.62, -1.75],
+        [-12.35, -3.0],
+        [-12.15, -4.3],
+        [-12.05, -5.45]
       ],
       H_GRASS,
       [],
@@ -1268,16 +1273,17 @@ export default {
     hedge(
       S,
       [
-        [-13.65, -0.15],
-        [-13.2, 0.9],
-        [-12.7, 2.3],
-        [-12.4, 3.7]
+        [-13.38, 0.15],
+        [-13.6, 1.5],
+        [-13.7, 3.0],
+        [-13.62, 4.3],
+        [-13.5, 4.85]
       ],
       H_GRASS,
       [],
       24
     );
-    arch(S, [-13.6, -0.25], [-12.45, -1.65], H_GRASS);
+    arch(S, [-13.28, -0.1], [-12.72, -1.5], H_GRASS);
     // the low lip along the front of her shelf, west of the stair: it keeps the square out of her garden's picture and
     // stays under it itself; east of the stair, on the outside of the bend, a taller leafy bank
     hedge(
@@ -1575,7 +1581,7 @@ export default {
       [PEN[0] - 0.3, PEN[3] + 0.3],
       [PEN[2] + 0.3, PEN[3] + 0.3],
       [-16.2, -5.0],
-      [-13.4, 2.6],
+      [-12.7, 2.6],
       ...NOTCHES.flatMap(N => [N.at(N.tIn - 0.5, N.half + 0.9), N.at(N.tIn - 0.5, -N.half - 0.9)])
     ];
     for (const [cx, cz] of clumps)
