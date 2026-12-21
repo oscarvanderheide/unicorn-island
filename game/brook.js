@@ -48,32 +48,37 @@ export function paperBoat(S, o) {
     fold = paper('#e9e1d0', { side: THREE.DoubleSide });
   g.userData.live = true;
   S.root.add(g);
-  // the hull: a boat shape seen side on, pointed ends up; the middle sail a triangle across it; a crease down its middle
-  const hull = card(
-    [
-      [-0.27, 0.1],
-      [-0.15, 0],
-      [0.15, 0],
-      [0.27, 0.1],
-      [0.12, 0.07],
-      [-0.12, 0.07]
-    ],
-    0.15,
-    m,
-    fold
-  );
-  g.add(hull);
-  const sail = card(
-    [
-      [-0.12, 0.06],
-      [0.12, 0.06],
-      [0, 0.25]
-    ],
-    0.025,
-    fold,
-    m
-  );
-  g.add(sail);
+  // Folded as a child folds one from a sheet: two sloping sides that meet in a point at bow and stern and stand open
+  // in the middle, and the pointed peak standing up between them. Every face is its own flat sheet, lit by itself,
+  // and the faces turned away take the darker paper, so the folds show. (Oscar, 2026-12-21: "a paper style boat would
+  // perhaps be nicer": it was a thick block with a triangle on it.)
+  const sheet = (tris, mat) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(tris.flat(2), 3));
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    g.add(mesh);
+  };
+  const BOW = [-0.31, 0.15, 0],
+    STERN = [0.31, 0.15, 0],
+    K1 = [-0.13, 0, 0],
+    K2 = [0.13, 0, 0],
+    TOP = [0, 0.3, 0];
+  for (const s of [1, -1]) {
+    const MID = [0, 0.085, 0.115 * s],
+      P = [0, 0.07, 0.05 * s];
+    sheet(
+      [
+        [BOW, K1, MID],
+        [K1, K2, MID],
+        [K2, STERN, MID]
+      ],
+      s > 0 ? m : fold
+    );
+    sheet([[[-0.13, 0.05, 0], P, TOP]], s > 0 ? fold : m);
+    sheet([[P, [0.13, 0.05, 0], TOP]], s > 0 ? m : fold);
+  }
   // (a size up from the drawing above, so it reads at a phone's size)
   const path = track(o.path),
     B = 1.3;
