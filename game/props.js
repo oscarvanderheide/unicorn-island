@@ -264,7 +264,7 @@ const disc = (r, col, n = 14) => {
 // a pebble cut from card: a flat chip with a cut edge (three outlines, cut once and used again everywhere), `r` across and
 // `h` thick, lying on y. Pebbles round a pond, round a flower bed
 const CHIPS = [0, 1, 2].map(i => slab(blob(0, 0, 1, 0.78, 911 + i, 9, 0.16), 1, 1, null, null).geometry);
-function pebble(parent, x, y, z, r, h, rot, i, cols) {
+export function pebble(parent, x, y, z, r, h, rot, i, cols) {
   const m = new THREE.Mesh(CHIPS[i % 3], [paper(cols[i % cols.length]), paper(cols[(i + 1) % cols.length])]);
   m.scale.set(r, h, r);
   m.position.set(x, y, z);

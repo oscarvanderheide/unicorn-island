@@ -21,7 +21,7 @@ import {
   bench,
   lantern,
   stall,
-  pondDress,
+  pondDress, pebble,
   shop,
   GROUND
 } from './props.js';
@@ -459,7 +459,9 @@ export default {
       {
         const top = H_GRASS + 0.022,
           foot = BROOK_Y,
-          hw = BROOK_W / 2 + 0.07,
+          // (no wider than the brook's own cut: wider, the raised water lay over the grass of both banks. Oscar,
+          // 2026-12-21: "the water is too wide it covers part of the grass")
+          hw = BROOK_W / 2 - 0.01,
           // (p: across the stream, towards the south bank)
           px = -uz,
           pz = ux,
@@ -502,6 +504,32 @@ export default {
           [0.8, 0.92, top]
         ])
           for (const o of [-0.006, 0.006]) quad(at(k0), at(k1), foot, y1, streak, o);
+        // pebbles frame it (Oscar: "could use some more stones now"): flat chips like the pond's rim, along both
+        // banks beside the raised water, a bigger one at each end of the curtain
+        {
+          const COLS = ['#cfc8ba', '#bdb5a6', '#ddd6c8', '#aaa395', '#c6bfb0'],
+            R = rng(613),
+            stone = (along, side, out, r) =>
+              pebble(
+                root,
+                sx + ux * along + px * side * (hw + out),
+                H_GRASS - 0.01,
+                sz + uz * along + pz * side * (hw + out),
+                r,
+                0.06 + R() * 0.03,
+                R() * 6.3,
+                Math.floor(R() * 5),
+                COLS
+              );
+          // (the north bank, as far as the curtain's end there)
+          for (let a = -0.2; a < FALL_OUT - 0.12; a += 0.21) stone(a, -1, 0.11 + R() * 0.05, 0.12 + R() * 0.05);
+          stone(FALL_OUT + 0.06, -1, 0.14, 0.2);
+          // (the south bank: the curtain ends at the pond's edge there)
+          stone(-0.28, 1, 0.12, 0.13);
+          stone(-0.04, 1, 0.15, 0.2);
+          stone(0.2, 1, 0.13, 0.13);
+          stone(0.4, 1, 0.12, 0.1);
+        }
         // foam where it lands, along the curtain's foot on the brook's water
         for (const [k, off, r] of [
           [0.1, 0.1, 0.13],
