@@ -1008,7 +1008,8 @@ function buildSet(def) {
     },
     solids: s.local, // S.solids: what stands here so far, in the set's own measure
     tap: (obj, fn, name) => {
-      tapTarget(obj, fn);
+      // (to this set's own lists, so a thing can start answering a tap long after the set is built: a planted flower)
+      tapTarget(obj, fn, s.taps, s.tapSpots);
       if (name) s.names[name] = fn;
     },
     // a rail she is led along (the candy island's cake stair): fn(ix, iz, keys, goal) turns her push into a way along it,
@@ -1202,6 +1203,7 @@ function buildSet(def) {
       s.offers.push(fn);
     }, // something she holds that whoever she taps next may be given
     hand: (f = girl) => holdPoint(f), // where her two hands are, in the world: for what she carries (or her sister's: S.hand(S.zus()))
+    room: (x, z) => free(x, z, girl.y || 0, girl), // could she stand at (x, z) from the height she is at (the world's measure)
     munch: (f, done) => munch(f, done), // she eats the card `f` from her hands
     munching: () => !!meal,
     head: (f = girl) => {

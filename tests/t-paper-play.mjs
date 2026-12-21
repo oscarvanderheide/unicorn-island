@@ -204,7 +204,7 @@ export default async function (t) {
     ok((await toy('gras')).picked === 1 && (await t.ev('__p.info()')).pose === 'hold', `it is gone from the grass and in her hand (a ${(await toy('bos')).kind})`); await t.sleep(400); await t.shot('tmp-shots/y-flower-land.png');
     // a tulip from the garden goes into the same bunch
     const tu = (await toy('tuin')).tulips[2]; await t.ev(`__p.placeAt(${tu.at[0] + 1.2}, ${tu.at[1] + 1.8})`); await t.sleep(2600);
-    await tapAt(tu.at[0], .48 + .45, tu.at[1]); ok(await until(`__p.toy('bos').kind === 'tulip'`, 6), 'a tulip from the bed: now that is the one in her hand'); const two = await toy('bos'); ok(two.held === 1 && two.hair && !(await toy('tuin')).tulips[2].there, `one flower in her hand at a time: the first went into her hair (a ${two.hair}), and the tulip's place in the row is empty`);
+    await tapAt(tu.at[0], .48 + .45, tu.at[1]); ok(await until(`__p.toy('bos').kind === 'tulip'`, 6), 'a tulip from the bed: now that is the one in her hand'); const two = await toy('bos'); ok(two.held === 1 && two.loose.length === 1 && !(await toy('tuin')).tulips[2].there, `one flower in her hand at a time: the first flew off (${two.loose[0]}), and the tulip's place in the row is empty`);
     // whoever she taps next is given the bunch
     await t.ev(`__p.tap('unicorn')`); await t.sleep(300); const b = await toy('bos'); ok(b.held === 0 && b.gifts === 1 && (await t.ev('__p.info()')).pose === null, 'a tap on the unicorn: she gives it the flower');
   }

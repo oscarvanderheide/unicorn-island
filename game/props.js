@@ -43,15 +43,17 @@ const rnd = seed => {
   return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
 };
 /** The flower she has picked. One at a time (Oscar: not a bunch), and it is the very flower she picked: the same kind, the
- *  same colour. She holds it by its stem in front of her. Whoever she taps next is given it. If she picks another while she
- *  holds one, the first goes into her hair, and stays there until a third takes its place. One of these per set */
+ *  same colour. She holds it by its stem in front of her. Whoever she taps next is given it. A tap on herself, a second
+ *  flower or something else to carry sends it off: up into the air, rocking slowly down, and into the ground where it
+ *  lands, to be picked again (Oscar, 2026-12-21: not into her hair, she has enough to wear already). One of these per set */
 export function bouquet(S) {
   const { girl, sfx } = S,
     origin = S.at([0, 0]);
   let hand = null,
-    hair = null,
     picks = 0,
     gifts = 0;
+  const loose = [], // flowers in the air or planted: { o, g, mode, t, from, to }
+    MOST = 24;
   const make = (o, big) => {
     // (a paper card from a card field, cardfield.js: not glued, its cut-out has its own shadow)
     const b = o.card(big);
@@ -68,22 +70,112 @@ export function bouquet(S) {
   };
   const drop = b => {
     if (!b) return;
-    S.root.remove(b.g);
-    b.g.traverse(q => {
+    // (out of sight as well: a tap may still be listening for it, and what is hidden takes none)
+    b.visible = false;
+    S.root.remove(b);
+    b.traverse(q => {
       if (q.geometry) q.geometry.dispose();
     });
   };
-  const me = {},
-    toHair = o => {
-      drop(hair);
-      hair = { o, g: make(o, 0.62) };
-    };
+  /** where it will come down: a step or so beside her, on open ground (the world's measure) */
+  const landing = () => {
+    for (const [dx, dz] of [
+      [0.9, 0.35],
+      [-0.9, 0.35],
+      [0.7, -0.5],
+      [-0.7, -0.5],
+      [0, 0.9],
+      [1.3, 0],
+      [-1.3, 0]
+    ]) {
+      const x = girl.x + dx * (girl.face || 1) + (Math.random() - 0.5) * 0.25,
+        z = girl.z + dz + (Math.random() - 0.5) * 0.2;
+      if (S.room(x, z)) return [x, S.heightAt(x, z), z];
+    }
+    return [girl.x, girl.y || 0, girl.z + 0.25];
+  };
+  const toss = o => {
+    const g = make(o, 1.15),
+      h = S.hand(),
+      [x, y, z] = landing();
+    const it = { o, g, mode: 'up', t: 0, from: [h.x, h.y - 0.2, h.z], to: [x, y, z], spin: Math.random() < 0.5 ? -1 : 1 };
+    loose.push(it);
+    g.userData.tapWhenVisible = true;
+    g.position.set(h.x - origin[0], h.y - 0.2, h.z - origin[1]);
+    sfx.swish(2);
+    while (loose.length > MOST) drop(loose.shift().g);
+  };
+  const UP = 0.55, // seconds to the top,
+    DOWN = 2.6, // rocking down,
+    IN = 0.45, // and into the ground
+    HIGH = 1.5,
+    SUNK = 0.1;
+  const fly = (it, dt) => {
+    if (it.mode === 'planted') return;
+    it.t += dt;
+    const [ax, ay, az] = it.from,
+      [bx, by, bz] = it.to,
+      top = Math.max(ay, by) + HIGH,
+      g = it.g;
+    let x = bx,
+      y = by,
+      z = bz,
+      tilt = 0;
+    if (it.mode === 'up') {
+      const u = Math.min(1, it.t / UP),
+        e = 1 - (1 - u) * (1 - u);
+      x = ax + (bx - ax) * 0.3 * u;
+      z = az + (bz - az) * 0.3 * u;
+      y = ay + (top - ay) * e;
+      tilt = it.spin * u * Math.PI * 2;
+      if (u === 1) [it.mode, it.t] = ['down', 0];
+    } else if (it.mode === 'down') {
+      // (slow as a leaf: swaying from side to side, leaning into each swing)
+      const u = Math.min(1, it.t / DOWN),
+        sway = Math.sin(u * Math.PI * 4) * (1 - u);
+      x = ax + (bx - ax) * (0.3 + 0.7 * u) + sway * 0.35;
+      z = az + (bz - az) * (0.3 + 0.7 * u);
+      y = by + (top - by) * (1 - u);
+      tilt = -sway * 0.7;
+      if (u === 1) {
+        [it.mode, it.t] = ['in', 0];
+        sfx.rustle();
+        S.confetti(bx, by + 0.1, bz, ['#9fc27a', '#c7b08a', '#f6efe2'], 6, undefined, 1);
+      }
+    } else {
+      const u = Math.min(1, it.t / IN);
+      y = by - SUNK * u;
+      tilt = Math.sin(u * Math.PI * 3) * 0.2 * (1 - u);
+      if (u === 1) {
+        it.mode = 'planted';
+        S.tap(g, () => {
+          if (!g.visible || S.playing()) return;
+          S.walkBeside(
+            bx,
+            bz,
+            () => {
+              const i = loose.indexOf(it);
+              if (i < 0) return;
+              loose.splice(i, 1);
+              drop(g);
+              me_.add(bx, by, bz, it.o);
+            },
+            0.42,
+            0.45
+          );
+        });
+      }
+    }
+    g.position.set(x - origin[0], y, z - origin[1]);
+    g.rotation.z = tilt;
+  };
+  const me = {};
   S.offer(
     who => {
       if (!hand) return false;
       // (which flower it was, for whoever keeps it: grandma puts it in her hair, gifts.js)
       S.shared.gave = { kind: hand.o.kind, v: hand.o.v || 0 };
-      drop(hand);
+      drop(hand.g);
       hand = null;
       S.hands.free(me);
       gifts++;
@@ -95,25 +187,22 @@ export function bouquet(S) {
     },
     () => (hand ? 'bloem' : null)
   );
-  return {
+  const letGo = () => {
+    if (!hand) return;
+    toss(hand.o);
+    drop(hand.g);
+    hand = null;
+    girl.poseName = null;
+  };
+  const me_ = {
     /** she picks the flower `o` ({ kind, seed, big, col }) that stood at x, y, z */
     add(x, y, z, o) {
       if (S.hands.busy(me))
-        toHair(o); // her hands are full (the can, the kite): the flower goes straight into her hair
+        toss(o); // her hands are full (the can, the kite): the flower flies off and plants itself
       else {
-        if (hand) {
-          toHair(hand.o);
-          drop(hand);
-        }
+        letGo();
         hand = { o, g: make(o, 1.15) };
-        S.hands.take(me, () => {
-          if (hand) {
-            toHair(hand.o);
-            drop(hand);
-            hand = null;
-            girl.poseName = null;
-          }
-        });
+        S.hands.take(me, letGo);
       }
       picks++;
       sfx.hop();
@@ -122,11 +211,12 @@ export function bouquet(S) {
     state: () => ({
       held: hand ? 1 : 0,
       kind: hand ? hand.o.kind : null,
-      hair: hair ? hair.o.kind : null,
+      loose: loose.map(it => it.mode),
       picks,
       gifts
     }),
-    step() {
+    step({ dt }) {
+      for (const it of loose) fly(it, dt);
       if (hand) {
         hand.g.visible = !S.playing();
         if (hand.g.visible) {
@@ -141,18 +231,9 @@ export function bouquet(S) {
           hand.g.rotation.z = -girl.face * 0.22;
         }
       } // her hands round the middle of the stem, the flower leaning forward a little
-      if (hair) {
-        const t = S.head(),
-          [ox, oz] = turn(hair.g, 0.03);
-        hair.g.position.set(
-          t.x - origin[0] + girl.face * 0.13 + ox,
-          t.y - 0.1 - hair.g.userData.h,
-          t.z - origin[1] + oz
-        );
-        hair.g.rotation.z = -girl.face * 0.3;
-      }
     }
   };
+  return me_;
 }
 /** the top of the flat card (a slab) lying at a spot of the set as built so far, in the set's measure, or null: so a tuft
  *  stands on a patch and not half over its edge, hanging in the air (Oscar) */
