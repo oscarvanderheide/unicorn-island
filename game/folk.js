@@ -422,6 +422,8 @@ export function gardener(S, x, z, can) {
   return {
     f,
     state: () => ({ frame: f.frame, woke, wet }),
+    /** water lands on him (the sprinkler): he jumps awake, wet */
+    splash: () => !mode && wake(true),
     step({ dt }) {
       if (!mode) return;
       t += dt;

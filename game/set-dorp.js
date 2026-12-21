@@ -29,6 +29,7 @@ import { pumpkin } from './pumpkin.js';
 import { buttonFrom } from './potion.js';
 import { swing, slide, seesaw, plane } from './toys.js';
 import { dog, ball } from './dog.js';
+import { sprinkler } from './sprinkler.js';
 import { sandKids } from './sandkids.js';
 import { duck, butterfly } from './critters.js';
 import { pondSecret } from './pondsecret.js';
@@ -1071,6 +1072,8 @@ export default {
       crow = scarecrow(S, F[0] - 7.9, H_GRASS, F[1] + 0.2);
     const SHED = [2.5, 16.5 + GS];
     const theShed = shed(S, SHED[0], H_GRASS, SHED[1]);
+    let theSprinkler = null;
+    const WAY_PTS = Object.values(WAYS).flatMap(([line]) => line);
     const live = {
       eend1: duck(S, ...pondSpots[0], 'eend1', pondSpots),
       eend2: duck(S, ...pondSpots[1], 'eend2', [pondSpots[1], pondSpots[2], pondSpots[3], pondSpots[0]])
@@ -1213,7 +1216,9 @@ export default {
       // (on a narrow stoop beside his own door, off the postman's way along the doorsteps)
       muzikant: player(S, mzx, mzz),
       // (asleep in the shed's shade, by the path back)
-      tuinman: gardener(S, SHED[0] - 1.7, SHED[1] + 0.2, theFarm),
+      // (2026-12-21, Oscar: "shed and this guy in the cartwheel are too close. put the sleeping guy ... more southwest on
+      // the other side of the path")
+      tuinman: gardener(S, SHED[0] - 3.2, SHED[1] + 2.3, theFarm),
       // (on the pond's far shoulder, seen across the water from its near bank, out of the paper boat's way)
       visser: fisher(S, pcx + 2.05, pcz - 1.75, -1)
     };
@@ -1327,7 +1332,7 @@ export default {
     // a tap on the shed: with the gardener's letter in her hand she brings it; else its door swings open on his tools
     S.tap(theShed, () => {
       if (post && post.state().held !== null) post.tapHouse('shed');
-      else theShed.peek();
+      else theSprinkler.shedTap();
     });
     const win = windows(S, HOUSES, {
       peek: { raam: { win: 2, spec: PEOPLE3.raamvrouw } },
@@ -1605,6 +1610,15 @@ export default {
         for (let k = -2; k <= 2; k++) planted.push([bx + k * rx * 0.34, H_GRASS + 0.02, bz + r * rz * 0.55, { tuft: true }]);
     let pi = 0;
     const grass = meadow(S, planted.length, () => planted[pi++] || null, 401, 0, undefined, bunch);
+    // the lawn sprinkler in the shed (sprinkler.js): taken out, put down anywhere, it waters daisies up out of the grass
+    theSprinkler = sprinkler(S, {
+      door: [SHED[0] + 0.18, SHED[1] + 1.05],
+      inside: [SHED[0] + 0.02, H_GRASS + 0.04, SHED[1] + 0.42],
+      y: H_GRASS + 0.01,
+      open: secs => theShed.peek(secs),
+      ok: (x, z) => grassOk(x, z) && yAt(x, z) === H_GRASS && !WAY_PTS.some(([px, pz]) => Math.hypot(px - x, pz - z) < 0.6),
+      wet: [{ at: () => [folk.tuinman.f.x - S.at([0, 0])[0], folk.tuinman.f.z - S.at([0, 0])[1]], hit: () => folk.tuinman.splash() }]
+    });
 
     const [sx, sz] = [HX + 0.1, HZ + 2.35]; // a step onto the lawn, in front of her door
     // a jetty in the south-east, white with blue posts: the boat comes in here too (boat.js, jetty.js). Its planks begin in
@@ -1633,6 +1647,7 @@ export default {
         theDog.step(e);
         theKids.step(e);
         theShed.step(e.dt);
+        theSprinkler.step(e);
         thePen.step(e);
         for (const c of Object.values(live)) if (!c.f.perched) c.step(e);
         for (const m of mills) m.step(e);
@@ -1703,6 +1718,7 @@ export default {
         slide: theSlide,
         dog: theDog,
         zandkinderen: theKids,
+        sproeier: theSprinkler,
         ball: {
           state: () => ({
             at: [theBall.x, theBall.z],
