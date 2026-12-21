@@ -236,29 +236,37 @@ export default {
     // (only its north half is stretched, so the south half, the mouth and the owl's ledge are the stone they were)
     const north = (pts, z0, k) => pts.map(([x, z]) => [x, z < z0 ? z0 + (z - z0) * k : z]);
     const ROCK0 = blob(rx, rz, 2.7, 1.15, 221, 40, 0.06),
-      ROCK = north(ROCK0, rz, 2.65);
-    root.add(slab(ROCK, 1.1, 1.1, P('rock'), P('rock2')));
-    root.add(slab(north(blob(rx - 0.15, rz - 0.1, 2.05, 0.85, 222, 36, 0.06), rz - 0.1, 2.45), 1.85, 0.75, P('rock2'), P('rock')));
-    root.add(slab(north(blob(rx + 0.2, rz - 0.2, 1.3, 0.58, 223, 30, 0.06), rz - 0.2, 2.55), 2.45, 0.6, P('rock'), P('rock2')));
+      ROCK = north(ROCK0, rz, 3.35);
+    // (2026-12-22, Oscar: "the cave could extend a bit further north" and "the cave entrance is just a little bit too small
+    // for the big sister to walk in": longer to the north again, and the lowest ledge higher than she is)
+    const LEDGE = 1.7;
+    root.add(slab(ROCK, LEDGE, LEDGE, P('rock'), P('rock2')));
+    root.add(
+      slab(north(blob(rx - 0.15, rz - 0.1, 2.05, 0.85, 222, 36, 0.06), rz - 0.1, 3.1), LEDGE + 0.75, 0.75, P('rock2'), P('rock'))
+    );
+    root.add(
+      slab(north(blob(rx + 0.2, rz - 0.2, 1.3, 0.58, 223, 30, 0.06), rz - 0.2, 3.2), LEDGE + 1.35, 0.6, P('rock'), P('rock2'))
+    );
     const mouthZ = (() => {
       let z = rz;
       for (let v = rz; v < rz + 2; v += 0.01) if (inPoly(ROCK, rx, v)) z = v;
       return z;
     })();
     {
+      const R = 0.66,
+        SIDE = 0.95; // (the taller sister stands about 1.3 high)
       const arch = [
-        [-0.5, 0],
-        [0.5, 0],
-        [0.5, 0.55]
+        [-R, 0],
+        [R, 0],
+        [R, SIDE]
       ];
-      for (let i = 1; i < 12; i++)
-        arch.push([Math.cos((i / 12) * Math.PI) * 0.5, 0.55 + Math.sin((i / 12) * Math.PI) * 0.42]);
-      arch.push([-0.5, 0.55]);
+      for (let i = 1; i < 12; i++) arch.push([Math.cos((i / 12) * Math.PI) * R, SIDE + Math.sin((i / 12) * Math.PI) * R]);
+      arch.push([-R, SIDE]);
       const m = put(card(arch, 0.04, P('mouth')), rx, 0, mouthZ + 0.03);
       m.castShadow = false;
     }
 
-    S.door('eihol', [rx - 0.6, mouthZ - 0.15, rx + 0.6, mouthZ + 0.45], [rx, mouthZ + 1.0], [0, -1]); // the dark mouth: the way into the egg's cave (set-hol.js)
+    S.door('eihol', [rx - 0.72, mouthZ - 0.15, rx + 0.72, mouthZ + 0.45], [rx, mouthZ + 1.0], [0, -1]); // the dark mouth: the way into the egg's cave (set-hol.js)
     // (the rock is no floor; and a set's first floor that holds a spot is the one she stands on, so it comes first)
     S.floor(null, ROCK);
 
@@ -940,7 +948,7 @@ export default {
       egel: hedgehog(S, nx - 0.75, nz + 0.35),
       // (on the cave's right, Oscar 2026-12-02: "make it sit on the right side of the cave", so her thought bubble floats
       // out over the grass beside the rock and not into it)
-      uil: owl(S, rx + 1.6, rz + 0.75, 1.1),
+      uil: owl(S, rx + 1.6, rz + 0.75, 1.7), // (on the lowest ledge of the rock)
       eekhoorn: squirrel(S, tx - 0.8, tz + 0.6, 1.4, 'eekhoorn', [tx, tz - 0.15, 0.5]),
       // more of the forest's own (Oscar: deer, boar, squirrels): a shy fawn that grazes in the orchard, a row of boar piglets rooting in the west, two more squirrels
       hert: deer(S, [
