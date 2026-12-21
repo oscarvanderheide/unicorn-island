@@ -18,7 +18,7 @@ import { PAPER } from './kit.js';
 const CSS = `
 #mirrorbook{position:fixed;inset:0;z-index:10;background:rgba(40,52,60,.55);display:grid;place-items:center;touch-action:none}
 .mir-wrap{display:flex;flex-direction:column-reverse;align-items:flex-start;max-width:calc(100vw - 24px);max-height:calc(100vh - 12px)}
-/* Real folder tabs (Oscar, 2026-12-21: "it could use some work to maybe make it look like actual tabs"): the one that is
+/* Real folder tabs: the one that is
    open is the sheet's own paper, rising out of it with its feet curving into the sheet's edge; the other is darker, lower
    and tucked behind the sheet. Each carries a whole face in a round window, like the cards */
 .mir-tabs{display:flex;gap:4px;margin-left:36px;align-items:flex-end;--th:clamp(46px,15vh,68px)}

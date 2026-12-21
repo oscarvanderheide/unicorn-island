@@ -117,7 +117,10 @@ ship)
   if [ -n "$shared" ]; then git -C "$shared" merge -q --ff-only "$(git rev-parse HEAD)" 2>/dev/null && say "the shared checkout $shared is up to date" || say "note: the shared checkout $shared could not move forward (uncommitted edits there touch the same files, or it has commits of its own); left as it was"
   else git -C "$MAIN" branch -f main HEAD 2>/dev/null; fi
   # online: Cloudflare Pages builds nothing itself; this uploads a copy of game/ without notes or comments
-  "$top/.claude/tools/deploy-site.sh" 2>&1 | grep -E "Deployment complete|NOT built|ERROR|✘" | sed 's/^/  /'
+  # (say "live" only when the upload says it finished: a refused build once went by unnoticed, 2026-12-21)
+  out=$("$top/.claude/tools/deploy-site.sh" 2>&1) || true
+  printf '%s\n' "$out" | grep -E "Deployment complete|NOT built|ERROR|✘" | sed 's/^/  /' || true
+  grep -q "Deployment complete" <<<"$out" || die "pushed to main, but NOT published: the test address still has the old game"
   say "live at the test address: https://new.unicorn-island.pages.dev/   (the girls' https://unicorn-island.pages.dev/ has branch kids, unchanged)"
   ;;
 done)
