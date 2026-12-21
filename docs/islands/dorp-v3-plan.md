@@ -230,3 +230,17 @@ either give it purpose or remove it".
   some animals. or to put it in some pot to make soup"). A vegetable in her hands and a tap: it goes in. Empty hands: she
   stirs and the broth takes the colour of what is in it. Stirred: a bowl in her hands for whoever she taps next (they
   slurp it, `likes.js` kind `soep`). One bowl per vegetable; a bowl goes back in with a tap on the pot.
+
+## Planting in groups, not scattered (2026-12-21, Claude)
+
+Oscar: "i dont like randomly placed stuff just to fill up the space. make coherent arrangements of trees, patches,
+bushes, animals, whatnot."
+
+- The brook's south bank is a little orchard: seven fruit trees (apple and pear by turns) in two staggered rows west of
+  the gardens' lane; east of the lane the lawn is open down to three pines where the brook meets the beach.
+- The park's ridge: three tight knots of small pines with a low round tree each, not an even row of alternating trees.
+- Flower patches only where they belong to something: a border at the foot of the park's hedge (the lone tulip patch in
+  the middle of the lawn went), grandma's daisies along her gable. The two patches on the brook's far bank went, and so
+  did the raised daisy knoll on the waterfront lawn (the place name `knoll` still stands there).
+- The neighbours' three garden beds in one row, the same size, on either side of the gardens' lane, like allotments.
+- Two loose clumps of tufts on the open lawn went.

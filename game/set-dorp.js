@@ -313,7 +313,8 @@ export default {
     // Oscar, 2026-12-21; the trees stand on the lawn itself, in loose clumps: GROVES)
     const H_G = 0.3,
       RISES = [
-        { pts: oblong(13.5, -1.3, 3.6, 3.0), h: 0.25 }, // the east knoll, wild flowers on it and no trees (from the zipline's mat they stood in front of her)
+        // (the east knoll went: a raised disc of daisies alone on the waterfront's lawn, Oscar, 2026-12-21: "i dont like
+        // randomly placed stuff just to fill up the space". Its daisies grow along grandma's gable now)
         ...WOODS.map((pts, i) => ({ pts, h: woodH(i), wood: i === 0 }))
       ];
     shore(S, [
@@ -321,7 +322,6 @@ export default {
       [GRASS, H_GRASS, 0.32, grassP],
       // (the islet is green alone, its cut edge straight down into the sea: no sand rim. Oscar, 2026-12-21)
       [ISLE.GRASS, H_GRASS, 0.95, grassP],
-      [RISES[0].pts, RISES[0].h, RISES[0].h, grassP],
       ...WOODS.map((pts, i) => [pts, woodH(i), woodH(i), grassP]),
       [HIGH, H_HIGH, H_HIGH, highP]
     ]); // (no darker card under the land here: out in the water it showed as brown ledges between the waves)
@@ -1177,9 +1177,11 @@ export default {
     // the neighbours' own plots beside it: dug beds with their rows coming up green, each a little different
     // (along the one hedge the gardens share)
     const GARDEN_BEDS = [
-      [-8.9, 12.7 + GS, 1.4, 0.6],
-      [-5.6, 13.3 + GS, 1.3, 0.55],
-      [1.9, 13.4 + GS, 1.0, 0.5]
+      // (in one row on either side of the lane, the same size and lying the same way, like allotments: they lay
+      // scattered at different sizes. Oscar, 2026-12-21)
+      [-9.0, 12.9 + GS, 1.3, 0.55],
+      [-5.8, 12.9 + GS, 1.3, 0.55],
+      [1.9, 12.9 + GS, 1.3, 0.55]
     ];
     for (const [i, [bx, bz, rx, rz]] of GARDEN_BEDS.entries()) lay(blob(bx, bz, rx, rz, 880 + i, 28, 0.05), paper('#a07c55'));
     // (at the rows' west corner: the soup pot stands where it stood)
@@ -1586,39 +1588,37 @@ export default {
       // the park: at the sand's back corners and on the curving bank
       [LEAF, -31.6, -12.3, 0.55, 1.0],
       [LEAF2, -20.3, -12.6, 0.55, 1.1],
-      // the park's ridge: small pines and low round trees along its south edge (low, and as far from the sand as the
-      // ridge is deep: from the playground's camera they stand below the children's feet, not in front of them)
+      // the park's ridge: three tight knots of small pines, each with one low round tree at its foot, and grass between
+      // them (Oscar, 2026-12-21: "i dont like randomly placed stuff just to fill up the space": they stood in one even
+      // row, pine and round tree by turns). Low, and on the ridge's south edge: from the playground's camera they stand
+      // below the children's feet, not in front of them
       ['pine', -31.9, -2.05, 1.15],
-      [LEAF, -30.7, -1.99, 0.42, 0.55],
-      ['pine', -29.5, -2.34, 1.15],
-      ['pine', -28.3, -2.32, 1.0],
-      [LEAF2, -27.1, -2.45, 0.42, 0.55],
-      ['pine', -25.9, -2.23, 1.0],
-      ['pine', -24.7, -2.15, 1.15],
-      [LEAF, -23.6, -1.73, 0.42, 0.55],
-      ['pine', -22.5, -1.51, 1.15],
-      // the brook's south bank: an old orchard gone wild, in three loose clumps on the plain lawn with gaps of grass
-      // between, no two trees in a line (low: from the square's side they stay under her feet on the brook's north bank)
-      [LEAF2, -12.5, 12.9, 0.5, 0.62],
-      [APPLE, -11.3, 11.5, 0.45, 0.5],
-      ['pine', -10.2, 12.7, 1.0],
-      [LEAF, -12.1, 10.4, 0.4, 0.45],
-      [APPLE, -7.7, 12.5, 0.5, 0.5],
-      [LEAF2, -6.4, 11.2, 0.42, 0.45],
-      ['pine', -5.5, 12.9, 1.0],
-      [LEAF, -4.7, 11.8, 0.45, 0.55],
-      [LEAF, 0.0, 12.3, 0.5, 0.62],
-      [APPLE, 1.2, 11.0, 0.42, 0.45],
-      ['pine', 2.2, 12.8, 1.1],
-      [LEAF2, 3.3, 11.5, 0.42, 0.5],
+      ['pine', -31.1, -2.4, 1.0],
+      [LEAF, -30.6, -1.95, 0.42, 0.55],
+      ['pine', -27.7, -2.3, 1.15],
+      ['pine', -26.9, -2.5, 1.0],
+      [LEAF2, -26.4, -2.15, 0.42, 0.55],
+      ['pine', -23.4, -1.8, 1.0],
+      ['pine', -22.6, -1.55, 1.15],
+      // the brook's south bank: a little orchard, fruit trees in two staggered rows west of the lane, apple and pear by
+      // turns (it was a scatter of apples, pines and round trees, "randomly placed stuff just to fill up the space":
+      // Oscar, 2026-12-21). East of the lane the lawn stays open down to three pines where the brook meets the beach.
+      // (Low: from the square's side they stay under her feet on the brook's north bank)
+      [APPLE, -12.4, 11.5, 0.48, 0.55],
+      [LEAF2, -9.9, 11.5, 0.48, 0.55],
+      [APPLE, -7.4, 11.5, 0.48, 0.55],
+      [LEAF2, -4.9, 11.5, 0.48, 0.55],
+      [LEAF2, -11.15, 13.3, 0.48, 0.55],
+      [APPLE, -8.65, 13.3, 0.48, 0.55],
+      [LEAF2, -6.15, 13.3, 0.48, 0.55],
+      ['pine', 4.5, 12.3, 1.1],
+      ['pine', 5.4, 12.9, 1.0],
+      ['pine', 4.9, 13.5, 0.9],
       // the pine spur the hut's way goes round, in two staggered groups: the door shows only at the last turn
       ['pine', -24.5, 1.7, 1.5],
       ['pine', -25.5, 2.5, 1.7],
       ['pine', -26.5, 3.0, 1.4],
-      // the gardens: apple trees at their east end, a pine at the hedge's far end
-      ['pine', 4.2, 12.85, 1.0],
-      [LEAF2, 5.3, 12.6, 0.5, 0.6],
-      [APPLE, 6.2, 12.9, 0.45, 0.55],
+      // the gardens: an apple tree at each far corner
       [APPLE, 6.2, 15.6 + GS, 0.45, 1.2],
       [APPLE, -11.4, 14.2 + GS, 0.5, 1.0]
     ];
@@ -1662,10 +1662,12 @@ export default {
         // (clear of the birdwatcher's bush, which stood in this bed: Oscar, 2026-12-21, "this bush is weirdly positioned in
         // a flower bed")
         [-19.2, 7.9, 1.1, 0.45, 'daisy', ['#f2efe6', '#f4a6c4']], // the pond's near bank
-        [-8.4, 3.6, 1.5, 0.55, 'tulip', ['#f2c65c', '#e98f8f']], // the green between the square and the park's hedge
-        [-8.2, 9.6, 1.3, 0.4, 'daisy', ['#f2c65c', '#f2efe6']], // wild flowers on the brook's far bank
-        [2.0, 9.6, 1.0, 0.35, 'daisy', ['#f2efe6', '#f4a6c4']], // and a smaller patch east of the lane, between brook and trees
-        [13.5, -1.3, 1.2, 0.5, 'daisy', ['#f2c65c', '#f2efe6']] // on the east knoll's slope
+        // a long border at the foot of the park's hedge, on the square's side, south of the arch (it lay alone in the
+        // middle of the lawn; the two patches on the brook's far bank and the raised knoll on the waterfront went too:
+        // Oscar, 2026-12-21, "i dont like randomly placed stuff just to fill up the space")
+        [-12.75, 3.0, 0.35, 1.45, 'tulip', ['#f2c65c', '#e98f8f']],
+        // grandma's flowers, along the gable of her house that faces the water
+        [...HOUSES.oma.loc(HOUSES.oma.w / 2 + 0.75, 0.1), 0.4, 0.85, 'daisy', ['#f2c65c', '#f2efe6']]
       ],
       planted = [];
     PLOTS.forEach(([cx, cz, rx, rz, kind, cs], k) => {
@@ -1687,8 +1689,6 @@ export default {
     const clumps = [
       [PEN[0] - 0.3, PEN[3] + 0.3],
       [PEN[2] + 0.3, PEN[3] + 0.3],
-      [-16.2, -5.0],
-      [-12.7, 2.6],
       ...NOTCHES.flatMap(N => [N.at(N.tIn - 0.5, N.half + 0.9), N.at(N.tIn - 0.5, -N.half - 0.9)])
     ];
     for (const [cx, cz] of clumps)
