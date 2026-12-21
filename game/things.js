@@ -1329,6 +1329,31 @@ export const THINGS = {
   rups: { w: 60, h: 122, draw: drawRups, frames: 2, size: 0.4, does: ['wriggle', 'wriggle'] },
   sok: { w: 90, h: 110, draw: drawSok, frames: 1, size: 0.22, does: ['sock'] },
   denappel: { w: 60, h: 78, draw: drawDenappel, frames: 1, size: 0.2, does: ['pinecone'] },
+  // the lawn sprinkler from the garden shed (sprinkler.js): a coral foot with a coil of green hose on it, a yellow
+  // stem, and the arm with a blue nozzle at each end, drawn at four points of its turn
+  sproeier: {
+    w: 200,
+    h: 200,
+    frames: 4,
+    still: true,
+    size: 0.5,
+    does: ['arm across', 'a quarter on', 'arm end on', 'three quarters'],
+    draw: (g, f) => {
+      const a = (f * Math.PI) / 4,
+        dx = Math.cos(a) * 78,
+        dy = Math.sin(a) * 20,
+        nozzle = s => piece(g, '#7FB8D8', E(100 + s * dx, 62 - s * dy, 13, 13));
+      piece(g, '#E98F6C', E(100, 174, 70, 19));
+      piece(g, '#7FA676', E(100, 164, 52, 13));
+      piece(g, '#E98F6C', E(100, 163, 30, 6), 0);
+      // (the nozzle at the back goes on before the stem, the one in front after it)
+      nozzle(dy > 0 ? 1 : -1);
+      piece(g, '#F2C65C', C(100, 162, 100, 66, 9));
+      piece(g, '#F2C65C', C(100 - dx, 62 + dy, 100 + dx, 62 - dy, 8));
+      piece(g, '#E0A93A', E(100, 62, 12, 12));
+      nozzle(dy > 0 ? -1 : 1);
+    }
+  },
   // the village's soup pot (soup.js): a black pot on two logs over a fire. Two drawings, the flames and the steam a
   // little different in each; the soup itself and what floats in it are laid on the card by soup.js
   soeppan: {

@@ -5,6 +5,7 @@
 // sleeping gardener jumps awake. (No rainbow any more: Oscar, 2026-12-21, "its too buggy to get it right. just the water droplets is fine".) A tap on it picks it up
 // again, a tap on the shed with it in her hands puts it back.
 import { THREE, paper, rng } from './kit.js';
+import { THINGS } from './things.js';
 
 const WATER = ['#cfeaf0', '#e8f4f6', '#bfe3ec'],
   PETALS = ['#fcf8f1', '#f4a6c4', '#f2c65c', '#f8dde4'];
@@ -19,29 +20,10 @@ export function sprinkler(S, o) {
     g = new THREE.Group();
   g.userData.live = true;
   S.root.add(g);
-  const part = (geo, col) => {
-    const m = new THREE.Mesh(geo, paper(col));
-    m.castShadow = true;
-    g.add(m);
-    return m;
-  };
-  // a round foot, a coil of green hose on it, a short stem, and the arm that turns with a nozzle at each end
-  part(new THREE.CylinderGeometry(0.17, 0.2, 0.05, 14), '#e98f6c').position.y = 0.025;
-  const coil = part(new THREE.TorusGeometry(0.13, 0.03, 6, 14), '#7fa676');
-  coil.rotation.x = Math.PI / 2;
-  coil.position.y = 0.075;
-  part(new THREE.CylinderGeometry(0.035, 0.035, 0.26, 8), '#f2c65c').position.y = 0.18;
-  const arm = new THREE.Group();
-  arm.position.y = 0.33;
-  g.add(arm);
-  const bar = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.05), paper('#f2c65c'));
-  bar.castShadow = true;
-  arm.add(bar);
-  for (const s of [-1, 1]) {
-    const n = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.07), paper('#7fb8d8'));
-    n.position.set(s * 0.23, 0.02, 0);
-    arm.add(n);
-  }
+  // The sprinkler is a card cut from paper (things.js `sproeier`), its arm drawn at four points of its turn. (Oscar,
+  // 2026-12-21: "the sprinkler should be paper style too": it was a foot, a stem and an arm of solid blocks.)
+  const card = S.figure('sproeier', THINGS.sproeier);
+  card.thing = true;
   // (a finger is wider than this: an unseen ball round it takes the tap)
   const touch = new THREE.Mesh(
     new THREE.SphereGeometry(0.34, 8, 6),
@@ -101,6 +83,7 @@ export function sprinkler(S, o) {
     hits = 0,
     grown = 0;
   const C = {};
+  let first = true;
   const setDown = () => {
     mode = 'down';
     since = 0;
@@ -144,6 +127,7 @@ export function sprinkler(S, o) {
     );
   };
   S.tap(g, tapped);
+  card.onTap = tapped;
 
   const throwDrop = a => {
     const d = drops.find(q => !q.on);
@@ -191,13 +175,24 @@ export function sprinkler(S, o) {
       } else if (mode === 'held') g.position.set(girl.x - ox + 0.5, o.y, girl.z - oz + 0.3);
       else if (mode === 'shed') g.position.set(o.inside[0], o.inside[1], o.inside[2]);
       else g.position.set(at[0], o.y, at[1]);
+      // (the card stands where the unseen ball is; in her hands it belongs against her own card)
+      // (and when she bends over it to pick it up)
+      card.with = mode === 'held' || Math.hypot(card.x - girl.x, card.z - girl.z) < 0.7 ? girl : null;
+      // (it travels to her hands, to the grass and back into the shed in a quick arc instead of being there at once)
+      {
+        const k = first ? 1 : Math.min(1, dt * 9);
+        first = false;
+        card.x += (g.position.x + ox - card.x) * k;
+        card.z += (g.position.z + oz - card.z) * k;
+        card.floatY = card.y = card.y + (g.position.y - card.y) * k;
+      }
       const far = Math.hypot(girl.x - ox - at[0], girl.z - oz - at[1]);
       // on the grass it turns and throws, while she is anywhere near (far off it rests)
       const on = mode === 'down' && far < 16;
       if (on) {
         since += dt;
         spin += dt * 2.3;
-        arm.rotation.y = -spin;
+        card.setFrame(Math.floor(spin / (Math.PI / 4)) % 4);
         emit -= dt;
         if (emit <= 0) {
           emit = 0.045;
