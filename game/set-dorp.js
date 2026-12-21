@@ -222,6 +222,8 @@ export default {
       return { i, at: [ax + (bx - ax) * t, az + (bz - az) * t], u: [(bx - ax) / l, (bz - az) / l] };
     };
     // the pond's lip, where the brook leaves it; and the surf, where it ends
+    // (how far down the stream the fall's south end stands from the pond's edge: it is slanted, see below)
+    const FALL_OUT = 0.75;
     const SILL = leaves(BROOK, POND),
       SURF = leaves(BROOK_SAND, SAND0),
       BROOK_RUN = [...BROOK_SAND.slice(0, SURF.i), [SURF.at[0] - SURF.u[0] * 0.25, SURF.at[1] - SURF.u[1] * 0.25]];
@@ -449,53 +451,72 @@ export default {
             if (inPoly(POND, x, z)) rushes(S, x, H_GRASS + 0.02, z, 80 + side * 7 + back * 10 + off * 4);
           }
       }
-      // the little fall where the pond spills into the brook: the pond lies a hand higher than the brook. A sheet of
-      // paler water slopes down from the pond's edge over half a step, as wide as the brook, white streaks across
-      // it and a ruff of foam where it lands. (Oscar, 2026-12-21: "should be like a tiny waterfall style thing to
-      // cover the distance. right now it looks wrong": there was only a thin white card across the flow, seen edge on)
+      // the little fall where the pond spills into the brook: the pond lies a hand higher than the brook. An upright
+      // curtain of white water stands across the brook, slanted so its face looks at the camera in the south and not
+      // down the stream (square across, it was seen edge on); the pond's water runs on up to its top, so the two
+      // meet; foam along its foot. (Oscar, 2026-12-21: "should be like a tiny waterfall style thing", and of the
+      // sloping sheet that was here first: "its should be like vertical waterfall".)
       {
-        const top = H_GRASS + 0.025,
-          foot = BROOK_Y + 0.012,
-          LEN = 0.62,
-          drop = top - foot,
-          fallG = new THREE.Group();
-        fallG.position.set(sx - ux * 0.06, top, sz - uz * 0.06);
-        fallG.rotation.y = -Math.atan2(uz, ux);
-        const slope = new THREE.Group();
-        slope.rotation.z = -Math.atan2(drop, LEN);
-        fallG.add(slope);
-        const SL = Math.hypot(LEN, drop),
-          sheet = (len, wide, col, at, lift) => {
-            const m = new THREE.Mesh(new THREE.PlaneGeometry(len, wide), paper(col, { side: THREE.DoubleSide }));
-            m.rotation.x = -Math.PI / 2;
-            m.position.set(at, lift, 0);
-            m.receiveShadow = true;
-            return m;
-          };
-        slope.add(sheet(SL, BROOK_W + 0.1, '#cfeaf0', SL / 2, 0));
-        for (const [at, wide, off] of [
-          [0.1, 0.5, 0.08],
-          [0.3, 0.62, -0.06],
-          [0.5, 0.46, 0.1]
+        const top = H_GRASS + 0.022,
+          foot = BROOK_Y,
+          hw = BROOK_W / 2 + 0.07,
+          // (p: across the stream, towards the south bank)
+          px = -uz,
+          pz = ux,
+          // (from the north bank, down the stream, back to the south bank at the pond's edge: so the side the water
+          // falls down looks south-east, at the camera)
+          A = [sx - px * hw + ux * FALL_OUT, sz - pz * hw + uz * FALL_OUT],
+          B = [sx + px * hw - ux * 0.05, sz + pz * hw - uz * 0.05],
+          C = [sx + px * hw - ux * 0.3, sz + pz * hw - uz * 0.3],
+          A0 = [sx - px * hw - ux * 0.3, sz - pz * hw - uz * 0.3];
+        // the pond's water, on to the fall's top
+        root.add(slab([A0, A, B, C], top, 0.012, P('water'), P('water')));
+        const quad = (a, b, y0, y1, mat, out = 0) => {
+          // an upright sheet from a to b, `out` in front of the curtain's face
+          const dx = b[0] - a[0],
+            dz = b[1] - a[1],
+            l = Math.hypot(dx, dz),
+            nx = dz / l,
+            nz = -dx / l,
+            g = new THREE.BufferGeometry();
+          const v = [
+            [a[0] - nx * out, y0, a[1] - nz * out],
+            [b[0] - nx * out, y0, b[1] - nz * out],
+            [b[0] - nx * out, y1, b[1] - nz * out],
+            [a[0] - nx * out, y1, a[1] - nz * out]
+          ];
+          g.setAttribute('position', new THREE.Float32BufferAttribute([v[0], v[1], v[2], v[0], v[2], v[3]].flat(), 3));
+          g.computeVertexNormals();
+          root.add(new THREE.Mesh(g, mat));
+        };
+        const at = k => [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k],
+          // (unlit: the face looks away from the sun and came out dark slate, like a wall)
+          curtain = new THREE.MeshBasicMaterial({ color: '#dcf1f5', side: THREE.DoubleSide }),
+          streak = new THREE.MeshBasicMaterial({ color: '#ffffff', side: THREE.DoubleSide });
+        quad(A, B, foot, top, curtain);
+        for (const [k0, k1, y1] of [
+          [0.06, 0.16, top],
+          [0.27, 0.33, top - 0.04],
+          [0.42, 0.56, top],
+          [0.66, 0.72, top - 0.05],
+          [0.8, 0.92, top]
+        ])
+          for (const o of [-0.006, 0.006]) quad(at(k0), at(k1), foot, y1, streak, o);
+        // foam where it lands, along the curtain's foot on the brook's water
+        for (const [k, off, r] of [
+          [0.1, 0.1, 0.13],
+          [0.3, 0.14, 0.16],
+          [0.5, 0.1, 0.12],
+          [0.7, 0.15, 0.15],
+          [0.9, 0.1, 0.11],
+          [0.4, 0.32, 0.09]
         ]) {
-          const st = sheet(0.07, wide, '#f6fbfb', at, 0.006);
-          st.position.z = off;
-          slope.add(st);
-        }
-        // the foam at its foot, on the brook's water
-        for (const [fx, fz, r] of [
-          [LEN + 0.05, -0.2, 0.16],
-          [LEN + 0.12, 0.02, 0.2],
-          [LEN + 0.04, 0.24, 0.15],
-          [LEN + 0.3, -0.1, 0.11],
-          [LEN + 0.34, 0.16, 0.09]
-        ]) {
-          const f = new THREE.Mesh(new THREE.CircleGeometry(r, 9), paper('#f6fbfb'));
+          const [fx, fz] = at(k),
+            f = new THREE.Mesh(new THREE.CircleGeometry(r, 9), paper('#f6fbfb'));
           f.rotation.x = -Math.PI / 2;
-          f.position.set(fx, -drop + 0.012, fz);
-          fallG.add(f);
+          f.position.set(fx + ux * off, foot + 0.012, fz + uz * off);
+          root.add(f);
         }
-        root.add(fallG);
       }
     }
     // the footbridges: on the lane south to the gardens, and further east between the gardens and the jetty's lawn
@@ -1441,7 +1462,10 @@ export default {
         // Oscar, 2026-12-21: the boat sailed straight through the wheel, which stood in the middle of the brook)
         ...spline(BROOK.slice(SILL.i - 1)).map(({ x, z }) => [
           x,
-          inPoly(POND, x, z) ? H_GRASS + 0.03 : BROOK_Y + 0.02,
+          // (on the pond's level up to the fall's curtain in mid-stream, then down onto the brook)
+          inPoly(POND, x, z) || (Math.hypot(x - SILL.at[0], z - SILL.at[1]) < 1.2 && (x - SILL.at[0]) * SILL.u[0] + (z - SILL.at[1]) * SILL.u[1] < FALL_OUT / 2 + 0.05)
+            ? H_GRASS + 0.03
+            : BROOK_Y + 0.02,
           z - 0.13 * Math.exp(-(((x - WHEEL_X) / 1.1) ** 2))
         ]),
         ...spline(BROOK_RUN)
