@@ -72,11 +72,9 @@ import kasteelzaal from './set-kasteelzaal.js';
 import kasteeltoren from './set-kasteeltoren.js';
 import schatkamer from './set-schatkamer.js';
 import kasteeltrap from './set-kasteeltrap.js';
-import {
-  puzzel1 as kasteelpuzzel1,
-  puzzel2 as kasteelpuzzel2,
-  puzzel3 as kasteelpuzzel3
-} from './set-kasteelpuzzel.js';
+import kasteelpuzzel1 from './set-kasteelpuzzel1.js';
+import kasteelpuzzel2 from './set-kasteelpuzzel2.js';
+import kasteelpuzzel3 from './set-kasteelpuzzel3.js';
 import sneeuw from './set-sneeuw.js';
 import duik from './set-duik.js';
 import boomhut from './set-boomhut.js';
