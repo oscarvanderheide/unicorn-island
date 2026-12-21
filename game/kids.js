@@ -69,7 +69,7 @@ export const WEAR = {
 };
 /** stand and walk (twelve drawings), sitting, arms out in front to hold something, both arms up.
  *  'hold' and 'up' walk too when f is a walk drawing, so she can carry something along */
-export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride', 'floss'];
+export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride', 'floss', 'hide'];
 /** the floss (Oscar: a tap on her and she does the floss dance): FLOSS drawings make one swing to each side and back.
  *  Both arms straight and side by side swing to one side, the hips to the other; the arm that crosses her belly is in
  *  front of her, the one out on its own side behind her, and on the next swing they change over */
@@ -462,6 +462,8 @@ function rig(o, view, pose, f) {
     r.handR = [r.shR[0] + Math.sin(t) * A, sh + Math.cos(t) * A];
     r.front = (a > 0) === (view !== 'back') ? 'L' : 'R';
   }
+  // counting at hide and seek, seen from the front: her elbows out, a hand over each eye
+  if (pose === 'hide' && view === 'front') r.hide = true;
   if (pose === 'think') {
     r.think = true;
     r.elbowR = [cx + w0 + 12, sh + A * 0.6];
@@ -1855,6 +1857,7 @@ function kidFB(g, o, R, wear, eyes, back) {
     const near = col === o.skin;
     if (on) col = near ? on.c : on.c2;
     const sc = boy && (near && !back ? shirtCol(o, wear) : dress2(o, wear));
+    if (R.hide) return; // (drawn after her face: handsOverEyes)
     if (only !== 'R') {
       piece(g, col, C(...R.shL, ...R.handL, 6.5, 8));
       if (boy) sleeve(g, sc, R.shL, R.handL);
@@ -2005,6 +2008,16 @@ function kidFB(g, o, R, wear, eyes, back) {
         ]
       ]
     );
+  if (R.hide) for (const s of [-1, 1]) coverEye(g, on ? on.c : o.skin, on ? on.c2 : o.skin2, o.skin, s < 0 ? R.shL : R.shR, cx, hy, s);
+}
+/** one arm up, its elbow out, the hand flat over her eye (side s: -1 left, 1 right); the fingers meet over her nose */
+function coverEye(g, col, col2, skin, sh, cx, hy, s) {
+  const elbow = [cx + s * 46, hy + 42],
+    hand = [cx + s * 22, hy + 16];
+  piece(g, col2, C(...sh, ...elbow, 6.5, 7.5), 0.5);
+  piece(g, col, C(...elbow, ...hand, 7, 8), 0.5);
+  piece(g, skin, U(E(cx + s * 15, hy + 9, 13, 11, s * 0.35), C(cx + s * 15, hy + 4, cx + s * 3, hy + 1, 4.5, 4)), 0.8);
+  for (const d of [4, 10]) ink(g, 'rgba(150,90,70,.3)', C(cx + s * 3, hy + d, cx + s * 14, hy + d + 2, 0.9));
 }
 
 /* ---------- asleep in bed: her pillow and her blanket are part of her drawing ----------

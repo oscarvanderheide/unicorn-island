@@ -3,9 +3,10 @@
 // orchard and the oak all start at one round place now: a ring of trodden earth round an old silver beech, a signpost at
 // its foot, and a ring of thick bushes round the clearing. It is where hide and seek is played (PLAN.md had "hide and seek
 // in the bushes" for the forest, and the bushes stood there in grey):
-//   a tap on the beech   she walks up to it, turns her back to us, leans on the trunk with her eyes hidden and counts (ten
-//                        notes, the camera close on her), while her sister runs in and crouches behind one of the bushes
-//   then                 she turns round: find her. Coming near the right bush, it rustles and the top of her sister's head
+//   a tap on the beech   she walks up to it, stands against the trunk facing us with her hands over her eyes and counts
+//                        (ten notes, a paper number floating up with each, the camera close on her), while her sister
+//                        runs in and crouches behind one of the bushes
+//   then                 she takes her hands away: find her. Coming near the right bush, it rustles and the top of her sister's head
 //                        peeks over it, now and then. A tap on a bush: she walks over and looks behind it; the wrong one,
 //                        a little bird flutters out of it and somewhere her sister giggles (and peeks); the right one, her
 //                        sister jumps up laughing, and they hop together (a coin, the first time)
@@ -219,6 +220,46 @@ const SIGN0 = [
   ['dorp', 1, 0.26]
 ];
 export const WEGWIJZER = { w: 220, h: 310, draw: drawWegwijzer, frames: 1, size: 1.75, thing: true };
+
+/* ---------------- the numbers she counts ---------------- */
+// (Oscar, 2026-12-22: "there's counting in letters from 1 to 10. use the same style that is used for the z's when they are
+// sleeping": paper letters on a cream one a little bigger, as set-huis.js's Z's, not quite straight)
+const GLYPHS = {
+  0: [[[50, 14], [72, 28], [74, 62], [50, 86], [28, 70], [26, 36], [50, 14]]],
+  1: [[[32, 32], [54, 13], [52, 87]]],
+  2: [[[27, 31], [48, 13], [72, 25], [70, 45], [26, 85], [76, 84]]],
+  3: [[[27, 17], [70, 15], [46, 45], [73, 60], [65, 83], [27, 84]]],
+  4: [[[62, 87], [64, 13], [23, 63], [80, 61]]],
+  5: [[[71, 14], [33, 16], [30, 47], [61, 43], [74, 65], [57, 85], [27, 82]]],
+  6: [[[66, 14], [37, 40], [28, 66], [46, 86], [69, 78], [70, 57], [48, 49], [31, 62]]],
+  7: [[[25, 17], [75, 14], [43, 87]]],
+  8: [[[50, 49], [30, 33], [50, 13], [70, 31], [50, 49], [27, 68], [50, 87], [73, 66], [50, 49]]],
+  9: [[[69, 37], [50, 51], [30, 40], [35, 20], [57, 13], [71, 28], [69, 55], [58, 87]]]
+};
+const NUMBER_COLOURS = ['#e8707f', '#e79a4b', '#d9ad2f', '#82ab52', '#4aa6a0', '#6b93d0', '#9a7fd0'];
+const NUMBERS = Array.from({ length: 10 }, (_, k) => {
+  const text = String(k + 1),
+    w = text.length === 1 ? 100 : 160;
+  return {
+    w,
+    h: 100,
+    frames: 1,
+    size: 0.34,
+    thing: true,
+    draw(g) {
+      const strokes = r =>
+        U(
+          ...[...text].flatMap((d, j) =>
+            GLYPHS[d].flatMap(pts =>
+              pts.slice(1).map((q, i) => C(pts[i][0] + j * 62, pts[i][1], q[0] + j * 62, q[1], r))
+            )
+          )
+        );
+      piece(g, '#FBF5EA', strokes(12));
+      piece(g, NUMBER_COLOURS[k % NUMBER_COLOURS.length], strokes(6.5), 0.5);
+    }
+  };
+});
 
 /* ---------------- the old beech ---------------- */
 /** a leafy lump of paper: one piece cut round a few overlapping ovals ([x, y, r], a little flatter than round) */
@@ -623,9 +664,31 @@ export function crossing(S, c, spots, ways) {
     )
   );
   const COUNT = [523, 587, 659, 698, 784, 880, 988, 1047, 1175, 1319]; // ten notes up: one, two, three ... ten
-  const SPOT = [cx, cz + 0.62]; // where she counts: against the trunk, her back to us
+  // where she counts: just in front of the trunk's roots, which reach about 0.8 out (at 0.62 her feet stood in them)
+  const SPOT = [cx, cz + 1.02];
+  const numbers = NUMBERS.map((spec, k) => {
+    const f = S.figure('tel' + k, spec);
+    f.thing = f.fx = true;
+    f.g.visible = false;
+    return f;
+  });
+  /** each number comes up over her head with its note and floats away, to one side and the other in turn */
+  const count = t => {
+    const head = t !== null && S.head(girl);
+    numbers.forEach((f, k) => {
+      const age = head ? (t - 0.5 - k * 0.45) / 1.1 : -1;
+      f.g.visible = age > 0 && age < 1;
+      if (!f.g.visible) return;
+      const side = k % 2 ? 1 : -1;
+      f.x = head.x + side * (0.16 + age * 0.34);
+      f.z = head.z + 0.14;
+      f.floatY = f.y = head.y + 0.02 + age * 0.55;
+      f.tilt = side * (0.12 - age * 0.3);
+      f.g.scale.setScalar(Math.min(1, age * 9, (1 - age) * 5));
+    });
+  };
   const countToy = {
-    look: [cx, cz + 0.5],
+    look: [cx, cz + 0.9],
     rate: 1,
     shot: {
       span: 4.2,
@@ -750,6 +813,13 @@ export function crossing(S, c, spots, ways) {
       trail.step({ dt });
       if (signWob > 0) signWob = Math.max(0, signWob - dt * 2);
       const z = zs();
+      if (me.mode !== 'count') {
+        count(null);
+        if (girl.poseName === 'hide') {
+          girl.poseName = null;
+          girl.setFrame(0, 'front');
+        }
+      }
       if (me.mode && !z) {
         if (S.playing() === countToy) S.stopPlay();
         me.mode = null;
@@ -783,7 +853,9 @@ export function crossing(S, c, spots, ways) {
       if (!me.mode) return;
       me.t += dt;
       if (me.mode === 'count') {
-        girl.view = 'back';
+        girl.view = 'front';
+        girl.poseName = 'hide';
+        count(me.t);
         girl.x += (SPOT[0] - girl.x) * Math.min(1, dt * 6);
         girl.z += (SPOT[1] - girl.z) * Math.min(1, dt * 6);
         COUNT.forEach((hz, k) => {
@@ -804,6 +876,8 @@ export function crossing(S, c, spots, ways) {
         if (me.t >= 5.2 && (there || me.t > 8)) {
           if (S.playing() === countToy) S.stopPlay();
           girl.view = 'front';
+          girl.poseName = null;
+          count(null);
           girl.hopV = 2;
           sfx.chime();
           me.mode = 'seek';

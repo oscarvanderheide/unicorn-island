@@ -481,10 +481,35 @@ function drawHarpist(g, fr) {
     )
   );
   leg(g, tr2, boot2, [cx + 4, SY - 10], [cx + 38, SY - 12], [cx + 38, SY + 22], 11);
-  // where his hands are: the far one behind the strings, the near one in front of them
-  const H2 = fl ? [cx + 66, SY - 138] : bow ? [cx + 84, SY - 66] : f ? [cx + 90, SY - 88] : [cx + 92, SY - 112];
-  const H1 = fl ? [cx - 56, SY - 112] : bow ? [cx - 50, SY - 64] : f ? [cx + 84, SY - 72] : [cx + 86, SY - 46];
-  if (!fl) arm(g, coat2, sk2, [cx + 22, SY - 50], bow ? [cx + 56, SY - 44] : [cx + 54, SY - 58 - f * 6], H2, 9.5, 9);
+  // where his hands are: the far one behind the strings, the near one in front of them. With no string on the harp yet he
+  // does not play at it (Oscar, 2026-12-22: "it looks as if the harp player is playing the harp even though there are no
+  // strings"): 0 his hands rest in his lap, 1 a helpless shrug
+  const idle = !tied && !fl && !bow,
+    shrug = idle && f === 1;
+  const H2 = shrug
+    ? [cx + 66, SY - 66]
+    : idle
+      ? [cx + 36, SY - 16]
+      : fl
+        ? [cx + 66, SY - 138]
+        : bow
+          ? [cx + 84, SY - 66]
+          : f
+            ? [cx + 90, SY - 88]
+            : [cx + 92, SY - 112];
+  const H1 = shrug
+    ? [cx - 60, SY - 72]
+    : idle
+      ? [cx + 16, SY - 18]
+      : fl
+        ? [cx - 56, SY - 112]
+        : bow
+          ? [cx - 50, SY - 64]
+          : f
+            ? [cx + 84, SY - 72]
+            : [cx + 86, SY - 46];
+  const elbow2 = idle ? [cx + 46, SY - 36] : bow ? [cx + 56, SY - 44] : [cx + 54, SY - 58 - f * 6];
+  if (!fl) arm(g, coat2, sk2, [cx + 22, SY - 50], elbow2, H2, 9.5, 9);
   drawGoldenHarp(g, tied);
   if (fl) arm(g, coat2, sk2, [cx + 22, SY - 50], [cx + 56, SY - 78], H2, 9.5, 9);
   // his coat, a belt, the near leg
@@ -510,7 +535,7 @@ function drawHarpist(g, fr) {
     coat,
     sk,
     [cx - 8, SY - 48],
-    fl ? [cx - 40, SY - 62] : bow ? [cx - 38, SY - 36] : [cx + 34, SY - 30 - f * 8],
+    shrug ? [cx - 42, SY - 36] : idle ? [cx - 18, SY - 24] : fl ? [cx - 40, SY - 62] : bow ? [cx - 38, SY - 36] : [cx + 34, SY - 30 - f * 8],
     H1,
     9.5,
     9
