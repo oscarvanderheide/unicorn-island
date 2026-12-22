@@ -882,9 +882,9 @@ const HIDES = {
     [-13.1, -11.2]
   ],
   wei: [
-    // (two bales on the farm's lawn, the boat by the giant's lawn)
+    // (two bales on the farm's lawn, one by the lane and one by the hay heap, the boat by the giant's lawn)
     [56.15, -1.27],
-    [65.65, -2.67],
+    [60.95, 4.13],
     [102.25, 4.73]
   ],
   regenboog: [
@@ -8981,6 +8981,8 @@ window.__p = {
   },
   /** (for tests) the viewfinder in or out, as the button does */
   eye: on => (on ? openEye() : closeEye()),
+  /** (for tests) where figure `name` stands */
+  posOf: name => (f => f && [f.x, f.z])(figures.find(q => q.name === name)),
   /** (for tests) figure `name` is given `kind` as if from her hands (gifts.js): `gave`, the flower's { kind, v } */
   gift(name, kind, gave) {
     const f = figures.find(q => q.name === name);

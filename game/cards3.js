@@ -1446,6 +1446,11 @@ function bovine(g, f, calf) {
     0.4
   );
   piece(g, k.spot, E(38, 160, 6, 9), 0.3); // the tail and its tuft
+  if (!calf) {
+    // the udder, between her legs, with two teats (milked in picnicfood.js: TEATS there)
+    for (const x of [114, 130]) piece(g, '#EE9FB2', C(x, 166, x, 178, 4.5, 4), 0.3);
+    piece(g, '#F6BCC8', E(122, 156, 20, 16), 0.4);
+  }
   const body = calf ? E(116, 122, 64, 44) : U(E(115, 118, 74, 44), E(80, 112, 30, 28));
   piece(g, k.c, body);
   within(g, body, () => {

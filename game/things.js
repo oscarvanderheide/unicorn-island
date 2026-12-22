@@ -1268,9 +1268,20 @@ function drawMais(g) {
   g.restore();
 }
 /* a calf's milk bottle (set-wei.js, farmbits.js): white milk in a round glass, a pink teat on top */
-function drawMelkfles(g) {
-  piece(g, '#F4ECDC', U(C(50, 118, 50, 64, 28, 26), C(50, 60, 50, 46, 16, 14)));
-  ink(g, '#FCF8F1', C(40, 110, 40, 70, 5));
+/** 0 full, then a quarter less each, 4 empty: pale glass with the milk's white in it */
+function drawMelkfles(g, f = 0) {
+  piece(g, '#B9D9E2', U(C(50, 118, 50, 64, 28, 26), C(50, 60, 50, 46, 16, 14)));
+  if (f < 4) {
+    const top = [56, 76, 94, 112][f];
+    ink(g, '#FFFDF6', q => {
+      q.moveTo(27, top);
+      q.lineTo(73, top);
+      q.lineTo(73, 122);
+      q.arc(50, 120, 23, 0, Math.PI);
+      q.closePath();
+    });
+  }
+  ink(g, 'rgba(255,255,255,.55)', C(36, 110, 36, 70, 3.5));
   for (const y of [74, 90, 106]) line(g, '#C8D6DE', 2, [[60, y], [70, y]]);
   piece(g, '#9ED9CF', C(50, 46, 50, 38, 19, 19), 0.6);
   piece(g, '#F4A6C4', C(50, 34, 50, 14, 10, 6), 0.6);
@@ -1282,7 +1293,7 @@ export const THINGS = {
   vogel: { w: 106, h: 88, draw: drawVogel, frames: 3, size: 0.34, does: ['sit', 'up', 'down'] },
   wortel: { w: 120, h: 120, draw: drawWortel, frames: 1, size: 0.4, does: ['carrot'] },
   mais: { w: 120, h: 128, draw: drawMais, frames: 1, size: 0.42, does: ['a corn cob'] },
-  melkfles: { w: 100, h: 160, draw: drawMelkfles, frames: 1, size: 0.5, does: ["the calf's milk bottle"] },
+  melkfles: { w: 100, h: 160, draw: drawMelkfles, frames: 5, size: 0.5, does: ["the calf's milk bottle"] },
   ei: { w: 60, h: 70, draw: drawEi, frames: 1, size: 0.2, does: ['egg'] },
   mand: { w: 150, h: 126, draw: drawMand, frames: 1, size: 0.45, does: ['basket'] },
   appel: {

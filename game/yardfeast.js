@@ -39,8 +39,8 @@ const NEED = [
     const one = list.length === 1;
     for (const [i, what] of list.entries()) {
       const x = one ? 110 : 62 + i * 96;
-      if (what === 'melk') drawPail(g, 3, x, 62, 1.15);
-      else drawBasket(g, 3, x, 62, 1.0);
+      if (what === 'melk') drawPail(g, 6, x, 62, 1.15);
+      else drawBasket(g, 6, x, 66, 1.0);
     }
   }
 }));
@@ -125,7 +125,7 @@ export function yardFeast(S, o) {
     if (S.playing()) return;
     // (with the cake in her hands, a tap on him is a tap on his table)
     if (o.bake.held()) return o.bake.setDown();
-    if (bringing()) return;
+    if (bringing()?.full()) return;
     if (S.gear.picnic) return bun();
     bk.hopV = 2;
     sfx.hop();
@@ -141,7 +141,7 @@ export function yardFeast(S, o) {
       if (S.playing()) return;
       if (o.bake.held()) return o.bake.setDown();
       const q = bringing();
-      if (q) S.walkThen(wx - 0.6, wz + 0.8, () => q.hand(), 0.4);
+      if (q) S.walkThen(wx - 0.6, wz + 0.8, () => q.hand() || ponder(), 0.4);
     },
     'tafel'
   );
@@ -183,7 +183,7 @@ export function yardFeast(S, o) {
   };
   const gather = () => {
     cast = [];
-    o.boys.forEach((f, i) => join(f, SEATS.boys[i], 1.5));
+    o.boys.forEach((q, i) => join(q.f, SEATS.boys[i], 1.5, q));
     o.sheep.forEach((q, i) => join(q.f, SEATS.sheep[i], 1.2, q));
     o.others.forEach((q, i) => join(q.f, SEATS.others[i], 1.2, q));
     put(girl, wx + SEATS.girl[0], wz + SEATS.girl[1]);

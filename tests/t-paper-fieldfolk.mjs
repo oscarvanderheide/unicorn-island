@@ -1,4 +1,4 @@
-// Look back from the corn, then walk in from the bridge and try the field and the football.
+// Look back from the corn, then walk in from the bridge and look at the field and the football.
 import assert from 'node:assert/strict';
 export default async function (t) {
   const wait = async (expr, seconds = 15) => {
@@ -35,13 +35,5 @@ export default async function (t) {
   assert.ok(await wait("__p.hop('boer')>0", 3));
   await put(places.football);
   await shot('players');
-  await t.ev("__p.tap('voetbal')");
-  const samples = [];
-  for (let i = 0; i < 32; i++) {
-    samples.push(await t.ev("__p.screen('voetbal')"));
-    await t.sleep(150);
-  }
-  const span = i => Math.max(...samples.map(s => s[i])) - Math.min(...samples.map(s => s[i]));
-  console.log('ball travel', span(0), span(1));
-  assert.ok(span(0) > 125 && span(1) > 47, 'a high pass across the lawn');
+  // (the football itself: t-paper-farm.mjs, ONLY=ball)
 }

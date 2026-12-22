@@ -115,7 +115,10 @@ const KIND = {
     'trompetter',
     'tuinier',
     'kerstman',
-    'waarzegster'
+    'waarzegster',
+    'boer',
+    'spits',
+    'keeper'
   ],
   peck: [
     'kip',
@@ -171,6 +174,9 @@ const MOUTH = {
 export const MOUTHS = {
   hond: [0.9, 0.42],
   kip: [0.95, 0.82],
+  boer: [0.68, 0.42],
+  spits: [0.68, 0.4],
+  keeper: [0.68, 0.4],
   tuinman: [0.3, 0.5],
   visser: [0.38, 0.3],
   uil: [0.5, 0.58],
@@ -191,11 +197,19 @@ export const MOUTHS = {
   waarzegster: [0.55, 0.42],
   walrus: [0.72, 0.3]
 };
-const base = name =>
-  (name || '')
+// (the meadow's farm has names of its own for the same kinds)
+const SAME = { erfkip: 'kip', 'mais-kip': 'kip', big: 'varken', erfpauw: 'pauw' };
+const base = name => {
+  const b = (name || '')
     .replace(/^feest-/, '')
     .replace(/-(huis|duik|staand)$/, '')
     .replace(/[0-9]+$/, '');
+  return SAME[b] || b;
+};
+/** where f's mouth is (parts of its drawing), and what kind of one it is: the bottle (farmbits.js) */
+export const mouthAt = f => MOUTHS[base(f.name)] || MOUTH[TYPE[base(f.name)]] || MOUTH.person;
+export const kindAt = f => TYPE[base(f.name)] || null;
+export const nameAt = f => base(f.name);
 const tasteOf = f => TASTE[base(f.name)] || null;
 
 const PUFF = new THREE.CircleGeometry(0.075, 12);

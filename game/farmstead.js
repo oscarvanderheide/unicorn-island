@@ -168,7 +168,7 @@ export function yardFence(S, G, line, seed = 9) {
         r.castShadow = true;
         S.root.add(r);
       }
-      S.wall((x + x2) / 2, (z + z2) / 2, Math.abs(x2 - x) / 2 + 0.05, Math.abs(z2 - z) / 2 + 0.07);
+      S.wall((x + x2) / 2, (z + z2) / 2, Math.abs(x2 - x) / 2 + 0.14, Math.abs(z2 - z) / 2 + 0.14);
     }
   }
 }

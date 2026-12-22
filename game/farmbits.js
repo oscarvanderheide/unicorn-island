@@ -14,9 +14,11 @@
 //             the hen stands up clucking; then they gather back. Before she is close, a cluck and a shiver of the stalks
 //   bunny     a rabbit hides in the corn with only its ears up. Walk close and it hops off to its next hiding place, and
 //             the next; the third time it stays, and lets her pat it
+import { THREE, paper } from './kit.js';
 import { ANIMALS } from './animals.js';
 import { ANIMALS2 } from './animals2.js';
 import { THINGS } from './things.js';
+import { mouthAt, kindAt, nameAt } from './likes.js';
 import { E, C, piece, ink, line } from './cut.js';
 
 const near = (f, girl, r) => Math.hypot(f.x - girl.x, f.z - girl.z) < r;
@@ -166,48 +168,113 @@ export function cobs(S, spots) {
   };
 }
 
-/* ---------------- the calf's bottle ---------------- */
-/** post: [x, z, y] where it stands; calf: the calf's wanderer (candy.js); gate: [x, z] in the pen's gap, where the calf
- *  comes to drink once she has the bottle (so she stays outside the pen, clear of the cow) */
-export function bottle(S, [px, pz, py], calf, gate) {
+/* ---------------- the milk bottle ---------------- */
+// the churn it is filled from: a grey milk can with a lid, two handles and a tap over the bottle's place
+const CHURN = {
+  w: 150,
+  h: 200,
+  frames: 1,
+  size: 0.92,
+  thing: true,
+  draw(g) {
+    piece(g, '#8d95a3', C(100, 82, 126, 82, 5), 0.5);
+    piece(g, '#6f7785', C(124, 78, 124, 92, 5), 0.4);
+    piece(g, '#a9b1bd', C(64, 158, 64, 92, 38, 36));
+    piece(g, '#bcc3cd', C(64, 74, 64, 48, 27, 21));
+    piece(g, '#8d95a3', E(64, 30, 27, 9), 0.6);
+    piece(g, '#8d95a3', E(64, 20, 8, 6), 0.4);
+    for (const y of [104, 160]) ink(g, '#8d95a3', C(26, y, 102, y, 3));
+    ink(g, '#dfe4ea', C(42, 150, 42, 100, 4));
+    ink(g, '#fffdf6', E(68, 132, 15, 19));
+    ink(g, '#fffdf6', E(68, 116, 6, 12));
+  }
+};
+const VOICE = {
+  koe: 'moo',
+  kalf: 'moo',
+  schaap: 'bleat',
+  lam: 'bleat',
+  geit: 'bleat',
+  varken: 'oink',
+  kip: 'cluck',
+  pauw: 'peep',
+  konijn: 'squeak'
+};
+const DRINKS = 4;
+/** The bottle by the paddock, first the calf's; Oscar, 2026-12-22: "it would be funny if we could actually feed not only the
+ *  baby cow, but all the animals and also all the people". Whoever she taps with it in her hands drinks from it in three
+ *  gulps, the milk in the bottle goes down a quarter, and they are left with a milk moustache (and most with a burp). Empty,
+ *  it goes back under the churn's tap, where it fills up again.
+ *  post: [x, z, y] where it stands; calf: the calf's wanderer (candy.js); gate: [x, z] in the pen's gap, where the calf
+ *  comes to drink while she is outside with the bottle; churnAt: [x, z] */
+export function bottle(S, [px, pz, py], calf, gate, churnAt) {
   const { girl, sfx } = S,
     me = {},
     f = S.figure('melkfles', THINGS.melkfles),
+    churn = S.figure('melkbus', CHURN),
     [hx, hz] = S.at([px, pz]);
-  f.thing = true;
-  const [gx, gz] = S.at(gate);
+  f.thing = churn.thing = true;
+  [churn.x, churn.z] = S.at(churnAt);
+  S.solid({ x: churnAt[0], z: churnAt[1], r: 0.16 });
+  const [gx, gz] = S.at(gate),
+    c = calf.f;
   let held = false,
+    left = DRINKS,
     drink = null,
     back = null,
-    drunk = 0;
+    fill = 0,
+    drunk = 0,
+    wanted = null,
+    wait = 0;
+  const wet = []; // milk moustaches: { m, f, t }
+  // the milk out of the tap
+  const jet = new THREE.Mesh(new THREE.BoxGeometry(0.035, 1, 0.02), paper('#fffdf6'));
+  jet.userData.live = true;
+  jet.visible = false;
+  S.root.add(jet);
+  f.act = () => f.setFrame(DRINKS - left);
   const rest = () => {
     f.x = hx;
     f.z = hz;
     f.floatY = f.y = py;
     f.lean = 0;
     f.face = 1;
-    f.with = null;
+    f.with = churn;
+    if (left < DRINKS) fill = 0.01;
   };
   rest();
-  // put down (a tap on her, or something else taken up): it goes back by the path
+  // put down (a tap on her, or something else taken up): it goes back under the tap
   const putBack = () => {
+    // (something else taken up while somebody drinks: it goes home when they are done)
+    if (drink) return;
     held = false;
+    wanted = null;
     f.with = null;
     girl.poseName = null;
     back = { x: f.x, y: f.y, z: f.z, t: 0 };
   };
-  f.onTap = () => {
-    if (held || drink || back || S.playing()) return;
+  const giveBack = () => {
+    if (!held) return;
+    S.hands.free(me);
+    putBack();
+  };
+  const take = () => {
+    if (S.playing()) return;
+    if (held) return void S.walkBeside(hx, hz, giveBack, 0.6, 0.4);
+    if (drink || back) return;
     S.walkBeside(
       hx,
       hz,
       () => {
-        if (held || drink) return;
+        if (held || drink || back) return;
+        fill = 0;
+        jet.visible = false;
+        if (left < 1) left = DRINKS;
         S.hands.take(me, putBack);
         held = true;
         f.with = girl;
         sfx.hop();
-        // it has seen the milk: a moo, and it trots to the gate
+        // the calf has seen the milk: a moo, and it trots to the gate
         c.hopV = 2.2;
         sfx.moo();
       },
@@ -215,44 +282,139 @@ export function bottle(S, [px, pz, py], calf, gate) {
       0.3
     );
   };
-  const c = calf.f,
-    had = c.onGift;
-  c.feedAt = () => held && [gx, gz];
+  f.onTap = churn.onTap = take;
+  const had = c.onGift;
+  // (she stands a step from the calf's place in the gate; from everybody else beside them, room for the bottle between)
+  const outside = () => girl.z > gz + 0.35;
+  c.feedAt = () => held && left > 0 && (outside() ? [gx, gz] : [c.x, c.z]);
   c.onGift = kind => kind === 'melkfles' || (had ? had(kind) : false);
   S.offer(
     who => {
-      if (!held || who !== c) return false;
+      if (!held || left < 1 || !who.mesh) return false;
+      drink = { f: who, t: 0, gulps: 0, from: [f.x, f.y, f.z] };
       held = false;
-      S.hands.free(me);
-      drink = { t: 0, gulps: 0, from: [f.x, f.y, f.z] };
-      c.walking = false;
-      c.face = girl.x < c.x ? -1 : 1;
+      wanted = null;
+      // (the bottle belongs against her and against them: the watchdog's `with`)
+      drink.with = who.with;
+      who.with = f;
+      who.walking = false;
+      who.face = girl.x < who.x ? -1 : 1;
       return 'melkfles';
     },
-    who => (held && (!who || who === c) ? 'melkfles' : null)
+    who => {
+      if (!held || S.playing()) return null;
+      if (left < 1) {
+        // (empty: the churn gives a hop)
+        if (who) {
+          churn.hopV = 2.4;
+          sfx.peep();
+        }
+        return null;
+      }
+      if (who) {
+        wanted = who;
+        wait = 8;
+        if (!who.feedAt) who.feedAt = () => held && left > 0 && [who.x, who.z];
+      }
+      return 'melkfles';
+    }
   );
-  const mouth = () => [
-    c.x + c.face * 0.326 * c.W * Math.cos(c.g.rotation.y),
-    c.y + c.pose.position.y + 0.424 * c.H,
-    c.z - c.face * 0.326 * c.W * Math.sin(c.g.rotation.y) + 0.025
-  ];
+  const mouth = w => {
+    const [fx, fy] = w.kid ? [0.62, 0.36] : w === S.uni ? [0.9, 0.4] : mouthAt(w),
+      dx = (fx - 0.5) * w.W * (w.view === 'side' ? w.face : 1);
+    return [
+      w.x + dx * Math.cos(w.g.rotation.y),
+      w.y + (w.lift || 0) + w.pose.position.y + (1 - fy) * w.H,
+      w.z - dx * Math.sin(w.g.rotation.y) + 0.025
+    ];
+  };
+  const moustache = w => {
+    for (const q of wet) if (q.f === w) q.t = 0;
+    const [fx, fy] = w.kid ? [0.6, 0.35] : w === S.uni ? [0.88, 0.41] : mouthAt(w),
+      m = new THREE.Group(),
+      r = 0.05 * Math.sqrt(w.H);
+    for (const s of [-1, 1]) {
+      const d = new THREE.Mesh(new THREE.CircleGeometry(r, 12), paper('#fffdf6', { side: THREE.DoubleSide }));
+      d.scale.set(1.15, 0.6, 1);
+      d.rotation.z = s * -0.35;
+      d.position.set(s * r * 0.85, 0, 0);
+      m.add(d);
+    }
+    m.position.set((fx - 0.5) * w.W - r, (1 - fy) * w.H + r * 0.4, 0.013);
+    w.mesh.add(m);
+    wet.push({ m, f: w, t: 14 });
+  };
+  const thanks = w => {
+    const kind = kindAt(w),
+      v = VOICE[nameAt(w)];
+    w.hopV = 3;
+    moustache(w);
+    S.confetti(w.x, (w.y || 0) + w.H, w.z, ['#f4a6c4', '#f8dde4', '#fcf8f1'], 10, S.heartGeo, 2);
+    if (w === S.uni) sfx.neigh();
+    else if (v) sfx[v]?.();
+    else sfx.yum();
+    // and then, a moment later, the burp
+    if (kind === 'person' || w.kid || nameAt(w) === 'varken')
+      setTimeout(() => {
+        sfx.burp();
+        w.hopV = 1.2;
+        const [mx, my, mz] = mouth(w);
+        S.confetti(mx, my, mz + 0.05, ['#fffdf6', '#eef1f6'], 6, undefined, 0.8);
+      }, 900);
+  };
   return {
     busy: () => !!drink || held,
-    state: () => ({ held, drinking: !!drink, drunk, home: !held && !drink && !back }),
+    /** who drinks, or waits for her to come with it, stands still */
+    still: w => (!!drink && drink.f === w) || (held && wanted === w) || (held && w === c && outside()),
+    state: () => ({
+      held,
+      drinking: drink ? drink.f.name : null,
+      drunk,
+      left,
+      home: !held && !drink && !back,
+      wet: wet.map(q => q.f.name)
+    }),
     step({ dt }) {
-      if (held) {
-        // the calf waits in the gate, looking out at her
-        const dx = gx - c.x,
-          dz = gz - c.z,
-          l = Math.hypot(dx, dz);
-        if (l > 0.06) {
-          const v = Math.min(l, 1.6 * dt);
-          c.walking = S.move(c, (dx / l) * v, (dz / l) * v);
-          c.face = dx < 0 ? -1 : 1;
-        } else {
-          c.walking = false;
-          c.face = girl.x < c.x ? -1 : 1;
+      for (let i = wet.length - 1; i >= 0; i--) {
+        const q = wet[i];
+        if ((q.t -= dt) > 0) continue;
+        q.f.mesh.remove(q.m);
+        q.m.children.forEach(d => d.geometry.dispose());
+        wet.splice(i, 1);
+      }
+      if (fill > 0) {
+        // under the tap: a white stream, and the milk rises
+        const k = Math.floor((fill += dt) / 0.45);
+        if (left < Math.min(DRINKS, k)) {
+          left++;
+          sfx.gulp();
         }
+        jet.visible = left < DRINKS;
+        jet.position.set(px, py + 0.5, pz + 0.03);
+        jet.scale.y = 0.14;
+        if (left >= DRINKS) {
+          fill = 0;
+          f.hopV = 1.6;
+          sfx.chime();
+        }
+      }
+      if (held) {
+        if (wanted && (wait -= dt) < 0) wanted = null;
+        if (wanted) wanted.walking = false;
+        if (outside() && left > 0) {
+          // the calf waits in the gate, looking out at her
+          const dx = gx - c.x,
+            dz = gz - c.z,
+            l = Math.hypot(dx, dz);
+          if (l > 0.06) {
+            const v = Math.min(l, 1.6 * dt);
+            c.walking = S.move(c, (dx / l) * v, (dz / l) * v);
+            c.face = dx < 0 ? -1 : 1;
+          } else {
+            c.walking = false;
+            c.face = girl.x < c.x ? -1 : 1;
+          }
+        } else if (outside()) c.walking = false;
         f.g.visible = !S.playing();
         girl.poseName = 'hold';
         const h = S.hand();
@@ -264,42 +426,50 @@ export function bottle(S, [px, pz, py], calf, gate) {
         f.x += step * dxHand;
         f.z += step * dzHand;
         f.floatY = f.y += step * dyHand;
-        f.lean = 0;
+        f.lean += (0 - f.lean) * Math.min(1, dt * 8);
         f.face = girl.face;
       } else if (drink) {
-        // at the calf's mouth, tipped up: three big gulps, and it is empty
+        // at their mouth, tipped up: three big gulps
+        const w = drink.f;
         drink.t += dt;
-        const [mx, my, mz] = mouth(),
+        const [mx, my, mz] = mouth(w),
           k = Math.min(1, drink.t / 0.4),
           [fx, fy, fz] = drink.from;
         // Both cards pivot at their feet. Keep the teat (y=14 of 160) on the
-        // calf's lower lip while the base lifts with each swallow.
-        f.face = -c.face;
-        f.lean = k * c.face * (1.64 + 0.055 * Math.sin(drink.t * 7));
+        // lower lip while the base lifts with each swallow.
+        f.face = -w.face;
+        f.lean = k * w.face * (1.64 + 0.055 * Math.sin(drink.t * 7));
         const length = (f.H * 146) / 160,
           reach = length * Math.sin(f.lean);
         f.x = fx + (mx + reach * Math.cos(f.g.rotation.y) - fx) * k;
         f.z = fz + (mz - reach * Math.sin(f.g.rotation.y) - fz) * k;
         f.floatY = f.y = fy + (my - length * Math.cos(f.lean) - fy) * k;
-        f.with = c;
-        c.walking = false;
+        f.with = girl;
+        w.walking = false;
         girl.poseName = 'hold';
         if (drink.t > 0.6 + drink.gulps * 0.8 && drink.gulps < 3) {
           drink.gulps++;
           sfx.gulp();
+          if (drink.gulps === 2) left--;
         }
-        if (drink.t > 3.2) {
+        if (drink.t > 3) {
+          const was = drink.with;
+          setTimeout(() => (w.with = was), 2500);
           drink = null;
           drunk++;
-          girl.poseName = null;
-          c.hopV = 3.2;
-          sfx.moo();
-          S.confetti(c.x, (c.y || 0) + c.H, c.z, ['#f4a6c4', '#f8dde4', '#fcf8f1'], 10, S.heartGeo, 2);
-          back = { x: f.x, y: f.y, z: f.z, t: 0 };
-          f.with = null;
+          thanks(w);
+          // she has it in her hands again, for the next one (or it goes back by itself when she walked off)
+          if (!S.hands.busy(me) && Math.hypot(girl.x - w.x, girl.z - w.z) < 2) {
+            held = true;
+            f.with = girl;
+            S.hands.take(me, putBack);
+          } else {
+            S.hands.free(me);
+            putBack();
+          }
         }
       } else if (back) {
-        // back to the path in a little arc
+        // back under the tap in a little arc
         back.t += dt;
         const k = Math.min(1, back.t / 0.7);
         f.x = back.x + (hx - back.x) * k;
@@ -439,6 +609,11 @@ export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wo
   return {
     push,
     atHome,
+    /** something swings against it (the strawberry bed's gate): off it rolls, (vx, vz) */
+    shove(ax, az) {
+      vx = ax;
+      vz = az;
+    },
     moving: () => Math.hypot(vx, vz) > 0.001,
     state: () => ({ at: [x, z], v: Math.hypot(vx, vz), rolls, puffed, why, home: atHome() }),
     step({ dt }) {

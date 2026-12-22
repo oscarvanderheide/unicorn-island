@@ -126,3 +126,22 @@ Milk and strawberries, as planned above, with these differences: the cow comes t
 west of the yard on flat ground (the knoll is gone) and its gate opens once the bale is pushed off; the picnic film waits
 for both ingredients; the baker's thought shows what is still missing. The pens stand in one row below the yard. The
 island reaches further west and north.
+
+## Made again: milk, strawberries, pens, bottle, football (2026-12-22, tests: `tests/t-paper-farm.mjs`, `ONLY=pens|bottle|ball|milk|berries`)
+
+Oscar: the milking and the picking were "weird and confusing" ("all of a sudden there's milk in the bucket"); he left the
+answer open. What was built is Claude's. The rule: every bit of milk and every berry is seen going from where it grows, by
+her hands, into what she carries.
+
+- **Milking:** no flower any more (a flower is still a treat for the cow). Near the stool the cow comes and stands over the
+  pail; a tap and she sits down; six pulls, each a white stream from the udder and a higher level; a tap on the full pail
+  and she carries it. Leaving half way keeps the level.
+- **Strawberries:** two red berries on every plant, a sign with a strawberry. A tap fetches the basket first, then each tap
+  picks one, held up and dropped in. Six fill it; after that she eats what she picks. Plants grow back after 45 seconds.
+  Under one plant sits a snail. The gate opens outwards and is solid; fences are as wide as a body needs.
+- **Pens:** rectangles, twice the room.
+- **Bottle for everybody** (`farmbits.js`): four drinks, the level goes down a quarter each, a milk moustache, a burp from
+  people and pigs. Empty, a tap on it or the churn brings it back under the tap, where it fills.
+- **Football** (`fieldfolk.js`): a real ball; passes go a little wrong, the boys run for them. She stops it by standing in
+  its way or tapping it, dribbles by walking, passes with a tap on a boy or the ball. A tap on a boy: a cartwheel, then he
+  keeps the ball up at his next turn.
