@@ -1824,8 +1824,9 @@ export default {
     // the lawn sprinkler in the shed (sprinkler.js): taken out, put down anywhere, it waters daisies up out of the grass
     theSprinkler = sprinkler(S, {
       door: [SHED[0] - 0.6, SHED[1] + 1.25],
+      look: [SHED[0] - 1.1, SHED[1] + 1.25],
       shed: theShed,
-      inside: [SHED[0], H_GRASS + 0.04, SHED[1] + 0.42],
+      inside: [SHED[0], H_GRASS + 0.055, SHED[1] + 0.42],
       y: H_GRASS + 0.01,
       ok: (x, z) =>
         grassOk(x, z) && yAt(x, z) === H_GRASS && !WAY_PTS.some(([px, pz]) => Math.hypot(px - x, pz - z) < 0.6),
