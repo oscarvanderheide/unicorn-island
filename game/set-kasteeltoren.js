@@ -109,6 +109,152 @@ export default {
       root.add(m);
       twinkle.push(m);
     }
+    /* far below on the horizon, dark against the sky, the places she knows (kasteel-plan.md, 11: "lights come on in places they
+       know, the whole world is watching"). As the stars are joined, one after another somebody lights a lamp there */
+    const far = (pts, x, y = 0, c = '#1b2240', z = SKY_Z + 0.02) => {
+      const m = card(pts, 0.01, new THREE.MeshBasicMaterial({ color: c }));
+      m.position.set(x, y, z);
+      m.castShadow = false;
+      root.add(m);
+      return m;
+    };
+    {
+      const hills = [[-13, -0.4]];
+      for (let x = -13; x <= 13; x += 0.4)
+        hills.push([x, 0.1 + 0.13 * Math.sin(x * 0.9) + 0.09 * Math.sin(x * 2.3 + 1)]);
+      hills.push([13, -0.4]);
+      far(hills, 0, 0, '#202848', SKY_Z);
+    }
+    const box4 = (w, h, x = 0, y = 0) => [
+        [x - w / 2, y],
+        [x + w / 2, y],
+        [x + w / 2, y + h],
+        [x - w / 2, y + h]
+      ],
+      HOUSE = [
+        [-0.3, 0],
+        [0.3, 0],
+        [0.3, 0.34],
+        [0.4, 0.34],
+        [0, 0.72],
+        [-0.4, 0.34],
+        [-0.3, 0.34]
+      ],
+      // (what stands there, where, and its windows: x, y, half width)
+      PLACES = [
+        // the mill in the valley, the carousel, the witch's crooked house, the lighthouse, the cake, the mountain with the nest,
+        // the village, and last of all home
+        [-3.95, [HOUSE, circlePts(0.27, 981, 12).map(([x, y]) => [x + 0.42, y + 0.26])], [[-0.06, 0.2, 0.06]]],
+        [
+          4.0,
+          [
+            box4(0.07, 0.5),
+            [
+              [-0.46, 0.46],
+              [0.46, 0.46],
+              [0, 0.78]
+            ],
+            box4(0.8, 0.08)
+          ],
+          [
+            [-0.3, 0.42, 0.035],
+            [-0.1, 0.42, 0.035],
+            [0.1, 0.42, 0.035],
+            [0.3, 0.42, 0.035]
+          ]
+        ],
+        [
+          -7.35,
+          [
+            [
+              [-0.24, 0],
+              [0.26, 0],
+              [0.34, 0.42],
+              [0.44, 0.42],
+              [0.16, 0.74],
+              [0.3, 1.02],
+              [-0.08, 0.8],
+              [-0.36, 0.4],
+              [-0.22, 0.42]
+            ]
+          ],
+          [[0.03, 0.24, 0.075]]
+        ],
+        [
+          6.25,
+          [
+            [
+              [-0.16, 0],
+              [0.16, 0],
+              [0.1, 0.86],
+              [-0.1, 0.86]
+            ],
+            box4(0.3, 0.05, 0, 0.84),
+            box4(0.17, 0.2, 0, 0.88),
+            [
+              [-0.15, 1.07],
+              [0.15, 1.07],
+              [0, 1.22]
+            ]
+          ],
+          [[0, 0.98, 0.065]]
+        ],
+        [
+          5.15,
+          [box4(0.8, 0.26), box4(0.56, 0.24, 0, 0.24), box4(0.34, 0.22, 0, 0.46)],
+          [
+            [-0.1, 0.72, 0.03],
+            [0, 0.75, 0.03],
+            [0.1, 0.72, 0.03]
+          ]
+        ],
+        [
+          -6.1,
+          [
+            [
+              [-0.62, 0],
+              [-0.3, 0.44],
+              [-0.12, 0.7],
+              [0.1, 0.72],
+              [0.34, 0.4],
+              [0.66, 0]
+            ]
+          ],
+          [[0, 0.74, 0.05]]
+        ],
+        [
+          -5.0,
+          [HOUSE.map(([x, y]) => [x * 0.8 - 0.26, y * 0.8]), HOUSE.map(([x, y]) => [x * 0.75 + 0.3, y])],
+          [
+            [-0.26, 0.17, 0.05],
+            [0.3, 0.2, 0.05]
+          ]
+        ],
+        [
+          7.35,
+          [HOUSE.map(([x, y]) => [x * 1.15, y * 1.15]), box4(0.1, 0.3, 0.24, 0.5)],
+          [
+            [-0.13, 0.22, 0.06],
+            [0.13, 0.22, 0.06]
+          ]
+        ]
+      ].map(([x, shapes, wins], n) => {
+        for (const q of shapes) far(q, x, 0.12);
+        const lamps = wins.map(([wx, wy, r]) => {
+          const pane = new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0 }),
+            m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2.3), pane),
+            halo = new THREE.Mesh(
+              new THREE.CircleGeometry(r * 4.2, 18),
+              new THREE.MeshBasicMaterial({ color: '#ffcf73', transparent: true, opacity: 0, depthWrite: false })
+            );
+          m.position.set(x + wx, 0.12 + wy, SKY_Z + 0.045);
+          root.add(m);
+          halo.position.set(x + wx, 0.12 + wy, SKY_Z + 0.05);
+          root.add(halo);
+          return { m, halo };
+        });
+        return { lamps, k: 0, n };
+      });
     // the picture's stars: bigger, four points; the next one to tap shines and pulses
     const star4 = r => {
       const p = [];
@@ -688,6 +834,15 @@ export default {
           b.g.userData.wob = Math.max(0, (b.g.userData.wob || 0) - dt * 2);
           b.g.rotation.z = Math.sin((b.g.userData.wob || 0) * 16) * (b.g.userData.wob || 0) * 0.3;
         });
+        for (const q of PLACES) {
+          // (the first after three stars; home when the picture is whole)
+          const on = done >= 0 || (next >= 3 + q.n * 2.8 && q.n < 7);
+          q.k += ((on ? 1 : 0) - q.k) * Math.min(1, dt * 1.6);
+          for (const l of q.lamps) {
+            l.m.material.opacity = q.k;
+            l.halo.material.opacity = q.k * (0.2 + Math.sin(time * 1.3 + q.n * 2) * 0.03);
+          }
+        }
         for (const l of lines) {
           l.t = Math.min(1, l.t + dt * 2.2);
           l.m.scale.x = Math.max(0.001, l.L * l.t);
@@ -752,6 +907,7 @@ export default {
         toren: {
           view: () => startView(),
           state: () => ({
+            lamps: PLACES.filter(q => q.k > 0.5).length,
             next,
             of: big.length,
             done: done >= 0,

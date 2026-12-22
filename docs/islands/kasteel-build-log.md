@@ -89,6 +89,7 @@ Checked (`t-paper-kasteel-hof.mjs`, parts look, gag, early, open, again; gears; 
 The first time up, she steps out with only sky over the battlements; then the picture draws back slowly, wisps of mist part, and the
 bridge, carousel, maze, lake and mill lie below with the other islands beyond, while the sun goes down (`view` in
 `game/set-kasteeltoren.js`, `S.sunset` in `paper.js`). The star game, mama, the feast and the flight home are as they were.
-Not built: lights coming on in known places (the witch's house, the carousel) one by one while the stars are joined; at dusk only the
-arch's lantern, the lake's lantern and the white garden light up. Checked: `t-paper-ending.mjs` view, tower and sleep, at normal
+While she joins the stars, lamps go on one after another in
+places on the horizon she knows: the mill, the carousel, the witch's house, the lighthouse, the cake, the mountain with the nest, the
+village, and with the last star home. Checked: `t-paper-ending.mjs` view, tower and sleep, at normal
 speed 0 CONTINUITY lines; eight old saves; landing at all four stages.

@@ -1,6 +1,6 @@
 # The castle's island (`kasteel`): inventory and brief
 
-> For future work read [The Sleeping Castle](kasteel-plan.md) first. It supersedes the older layout and puzzle proposals below for the redesign. This inventory describes the earlier game.
+> The island was rebuilt in the night of 2026-12-21 to 22. Read [The Sleeping Castle](kasteel-plan.md) for the design and [the build log](kasteel-build-log.md) for what stands there now. This inventory describes the island before that.
 
 Map: `SETS=kasteel node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as of 2026-12-01 is next to this file
 (`kasteel-map.jpg`, `kasteel-map-labels.jpg`). The map is in the world's measure; the set's own is world = set + (107.75,
