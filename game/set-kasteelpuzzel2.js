@@ -2088,6 +2088,8 @@ export default {
         g.visible = Math.abs(o) < PANEL * 0.98;
         g.position.set(x + o, BOARDS - (g === clouds ? 0.14 : 0), z);
         if (g === clouds) g.visible = g.visible && Math.abs(o) < 0.7 * PANEL;
+        // (slid out past the stage's posts it is gone: it hung on the wall beside the theatre)
+        else g.visible = g.visible && Math.abs(x + o) < OPEN + 0.62;
       }
       // the curtain: gathered at the posts, or drawn across
       for (const { m, s } of halves) m.scale.x = -s * mix(0.4, OPEN + 0.14, ease(shut));

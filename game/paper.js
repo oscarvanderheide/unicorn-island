@@ -228,6 +228,7 @@ const skyMat = new THREE.ShaderMaterial({
   depthWrite: false,
   fog: false
 });
+let skyOff = false;
 const sky = new THREE.Mesh(new THREE.CylinderGeometry(46, 46, 40, 48, 1, true, Math.PI * 0.35, Math.PI * 1.3), skyMat);
 sky.position.set(0, 16, 4);
 scene.add(sky);
@@ -881,9 +882,10 @@ const HIDES = {
   ],
   kasteel: [
     // (the valley, the lake's north path, the court: seek.js asks only those she can get to)
-    [114.6, 7.6],
+    [114.6, 7.6, [1]],
     [133.0, 1.9],
-    [150.4, -17.6]
+    // (between the valley and the court she always stops at the tent: the whole way is more than she can find in one run)
+    [150.4, -17.6, [1]]
   ]
 };
 function buildSet(def) {
@@ -5942,8 +5944,20 @@ canvas.addEventListener('pointerdown', e => {
       if (playing.touch && playing.touch(Math.hypot(e.clientX - hx, e.clientY - hy), e.clientX, e.clientY)) return;
     } // (a toy that takes the taps itself, given how far from her they are: the rocking unicorn)
     const [hx, hy] = herOnScreen();
-    if (Math.hypot(e.clientX - hx, e.clientY - hy) < (playing.herself ?? 34)) playAct = true;
-    else hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), since: time };
+    if (Math.hypot(e.clientX - hx, e.clientY - hy) < (playing.herself ?? 34)) {
+      // (`grab`: a finger may take hold of her and swing: the conductor's baton. Only a finger that comes up again where it
+      //  went down is the tap that lets go)
+      if (playing.grab)
+        hold = {
+          id: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          t: performance.now(),
+          since: time,
+          on: [e.clientX, e.clientY]
+        };
+      else playAct = true;
+    } else hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), since: time };
     return;
   }
   if (flight.on) {
@@ -6023,6 +6037,7 @@ canvas.addEventListener('pointermove', e => {
   if (hold && hold.id === e.pointerId) {
     hold.x = e.clientX;
     hold.y = e.clientY;
+    if (hold.on && Math.hypot(hold.x - hold.on[0], hold.y - hold.on[1]) > 12) hold.on = null;
   }
 });
 const endHold = e => {
@@ -6035,6 +6050,11 @@ const endHold = e => {
   }
   if (hold && hold.id === e.pointerId) {
     if (playing) {
+      if (hold.on) {
+        hold = null;
+        playAct = true;
+        return;
+      }
       hold.up = time;
       return;
     }
@@ -7612,7 +7632,7 @@ function frame(now) {
     let py = Math.abs(pad.move[1]) > 0.5 ? Math.sign(pad.move[1]) : 0;
     if (keys.has('arrowup') || keys.has('w')) py -= 1;
     if (keys.has('arrowdown') || keys.has('s')) py += 1; // (up and down: a ladder; y is down on the screen)
-    if (hold) {
+    if (hold && !hold.on) {
       const [hx, hy] = herOnScreen();
       if (Math.abs(hold.x - hx) > 14) px = Math.sign(hold.x - hx);
       if (Math.abs(hold.y - hy) > 30) py = Math.sign(hold.y - hy);
@@ -8265,11 +8285,23 @@ function frame(now) {
       scene.fog.near = 30 + far * 1.6;
       scene.fog.far = 95 + far * 3;
       // Clear air across the whole candy island, including the airborne arrival.
-      if (want.clearAir || set.name === 'regenboog' || playing?.clearAir) {
+      if (want.clearAir || set.name === 'regenboog' || playing?.clearAir === true) {
         scene.fog.near = 260;
         scene.fog.far = 700;
       }
-      const cf = playing && playing.clearAir ? 700 : 140 + far * 3;
+      // (a number, 0 to 1: the haze draws back little by little, and at the end it still lies over the far sea: the view from
+      //  the castle's tower)
+      const air = playing?.clearAir;
+      // (looking back over the island the painted sky is seen from behind, with its open side in the middle: plain sky then)
+      if ((typeof air === 'number') !== !!skyOff) {
+        skyOff = !skyOff;
+        sky.visible = !skyOff;
+      }
+      if (typeof air === 'number') {
+        scene.fog.near = lerp(30 + far * 1.6, 75, air);
+        scene.fog.far = lerp(95 + far * 3, 250, air);
+      }
+      const cf = air || typeof air === 'number' ? 700 : 140 + far * 3;
       if (Math.abs(camera.far - cf) > 1) {
         camera.far = cf;
         camera.updateProjectionMatrix();

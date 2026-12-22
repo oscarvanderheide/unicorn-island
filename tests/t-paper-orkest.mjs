@@ -5,6 +5,7 @@
 //   ONLY=wrong   everybody up on the stage by finger; wrong notes, a right one too high; nothing lost
 //   ONLY=solve   the whole thing by finger, slowly, with a long rest in the middle; the doors open; the orchestra still plays; reload
 //   ONLY=conduct the baton: slow, fast, not counted as the fanfare
+//   ONLY=wakker  the king awake: the orchestra and the baton still play
 //   ONLY=old     a save from further on: open and awake, no puzzle
 //   ONLY=extras  the chandelier, the kiss, the juggling, the way behind the hanging
 export default async function (t) {
@@ -77,11 +78,11 @@ export default async function (t) {
     for (const q of F) { await note(...q); await t.sleep(700); } ok(await until(`__p.toy('zaal').win >= 0`, 8), 'then with the heights: he wakes');
   }
   if (on('solve')) {
-    await point('The great hall'); await toStage(); await bandUp(); await t.sleep(5500);
+    await point('The great hall'); await t.ev(`__p.tap('lier')`); await t.sleep(400); ok((await zaal()).low, 'the chandelier let down before the doors'); await toStage(); await bandUp(); await t.sleep(5500);
     const F = (await st()).phrase;
     for (let i = 0; i < F.length; i++) { await note(...F[i]); if (i < F.length - 1) { ok(await until(`__p.toy('orkest').level === ${i + 1} && __p.toy('orkest').row === ${i + 1}`, 6), `note ${i + 1} settles`); } if (i === 1) { await tap(await at('blad')); await t.sleep(14000); ok((await st()).level === 2, 'a long rest, and the fanfare once more from the trumpeter: what she had stays'); } if (i === 3) await shot('four'); }
     ok(await until(`__p.toy('zaal').win >= 0`, 6), 'the whole fanfare: he wakes'); await t.sleep(1700); await shot('wake'); await t.sleep(1900); await shot('doors-1'); await t.sleep(1900); await shot('doors-2');
-    ok(await until(`__p.toy('zaal').win < 0`, 10) && (await zaal()).open, 'and the treasury is open'); await t.sleep(2600); await shot('after');
+    ok(await until(`__p.toy('zaal').win < 0`, 10) && (await zaal()).open, 'and the treasury is open'); ok(!(await zaal()).low, 'and the chandelier has gone up, out of the doorway'); await t.sleep(2600); await shot('after');
     const n = (await st()).played; await tap(await at(await whoPlays('harp'))); await t.sleep(900); ok((await st()).played === n + 1, 'the orchestra still plays'); ok(!(await zaal()).asleep, 'the king stays awake');
     const p = await pl(); await t.ev(`__p.placeAt(${p.door[0]}, ${p.door[1]})`); await t.sleep(2500); await shot('open'); await tap(await t.ev(`__p.screen('schatdeur')`)); ok(await until(`__p.info().set === 'schatkamer'`, 10), 'through the golden doors');
     await t.sleep(2500); await again(); ok((await zaal()).open && (await zaal()).door, 'after a reload the doors stand open'); await toStage(); const s = await st(); console.log(JSON.stringify(s.band)); ok(Object.values(s.band).filter(m => m.st === 'op').length === 4, 'and the orchestra is where she left it'); await shot('reload');
@@ -92,6 +93,20 @@ export default async function (t) {
     const [gx, gy] = await at('opstap'), swings = async (n, gap) => { await touch('touchStart', [[gx - 90, gy - 40]]); for (let i = 0; i < n; i++) { await t.sleep(gap); await touch('touchMove', [[gx + (i % 2 ? -90 : 90), gy - 40]]); } await t.sleep(gap); await touch('touchEnd', []); };
     await swings(6, 800); const slow = await st(); await shot('conduct'); await swings(12, 220); const fast = await st(); ok(slow.beats >= 6 && fast.beats >= slow.beats + 10 && fast.gap < slow.gap * .6, `slow swings slow music, fast swings fast (${slow.beats}/${slow.gap} then ${fast.beats}/${fast.gap})`);
     ok(fast.played === 0 && fast.level === 0 && (await zaal()).asleep, 'the king is not woken by it'); await tap([gx, gy - 45]); ok(await until(`!__p.toy('orkest').conducting`, 6), 'a tap on her: down again'); await t.sleep(800); await shot('conduct-off');
+  }
+  if (on('wakker')) {
+    // the king awake: the orchestra stays a toy, the baton too
+    await point('The great hall'); await t.ev(`__p.call('zaal', 'mark', 'kk-koning')`); await t.sleep(400); await again(); await t.sleep(2500);
+    ok(!(await zaal()).asleep, 'the king is awake'); await toStage(); await bandUp(); await t.sleep(1500);
+    // (the test page's own readout lies over the little step)
+    await t.ev(`(() => { for (const e of document.querySelectorAll('body *')) if (/· x /.test(e.textContent) && e.children.length < 6 && !e.querySelector('canvas')) e.style.display = 'none'; return 1; })()`);
+    await tap(await at('opstap')); ok(await until(`__p.toy('orkest').conducting`, 10), 'awake: up on the little step, the baton in her hand'); await t.sleep(900);
+    const [gx, gy] = await at('opstap'), b0 = (await st()).beats; await touch('touchStart', [[gx - 90, gy - 40]]); for (let i = 0; i < 6; i++) { await t.sleep(500); await touch('touchMove', [[gx + (i % 2 ? -90 : 90), gy - 40]]); if (i === 3) await shot('wakker'); } await touch('touchEnd', []);
+    ok((await st()).beats >= b0 + 5, 'and they play as she swings (' + (await st()).beats + ')');
+    // the finger begins on the girl herself, as a child does: she stays up and swings along
+    const b1 = (await st()).beats; await touch('touchStart', [[gx, gy - 40]]); await t.sleep(500); for (let i = 0; i < 6; i++) { await touch('touchMove', [[gx + (i % 2 ? -70 : 70), gy - 40]]); await t.sleep(400); } await touch('touchEnd', []); await t.sleep(300);
+    ok((await st()).conducting && (await st()).beats >= b1 + 5, 'taken hold of herself she swings too (' + (await st()).beats + ')');
+    await tap([gx, gy - 45]); ok(await until(`!__p.toy('orkest').conducting`, 6), 'a tap on her: down again');
   }
   if (on('old')) {
     await point('The great hall'); await t.ev(`__p.call('zaal', 'mark', 'sleutel-1')`); await t.sleep(400); await again();

@@ -1048,8 +1048,8 @@ function herald(S, m, stage, bridge, burg) {
     },
     step({ dt }) {
       if (y0 === null) y0 = f.y || KK.C;
-      // (he is one man: while he stands on the stage in the hall he is not here)
-      f.g.visible = !(S.gear.orkest && S.gear.orkest.blazer);
+      // (he is one man: while he stands on the stage in the hall, and the king has yet to wake, he is not here)
+      f.g.visible = !(S.gear.orkest && S.gear.orkest.blazer) || S.coins.had('kk-koning');
       if (party >= 0) {
         const p0 = party;
         party += dt;

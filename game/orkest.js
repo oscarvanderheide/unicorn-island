@@ -798,6 +798,8 @@ export function orkest(S, o) {
   let song = -1;
   const later = [];
   const conduct = {
+    // (a child takes hold of her, or of the baton, and swings)
+    grab: true,
     t: 0,
     idle: 0,
     side: 0,
@@ -812,6 +814,19 @@ export function orkest(S, o) {
       q.t += dt;
       q.since += dt;
       q.idle += dt;
+      if (q.off) {
+        // down again, in the same little arc
+        const f = q.off,
+          k = ease(Math.min(1, (f.t += dt) / 0.35));
+        girl.x = f.from[0] + (f.to[0] - f.from[0]) * k;
+        girl.z = f.from[1] + (f.to[1] - f.from[1]) * k;
+        girl.lift = POD_H * (1 - k) + Math.sin(k * Math.PI) * 0.25;
+        if (f.t >= 0.35) {
+          q.off = null;
+          S.stopPlay();
+        }
+        return;
+      }
       if (q.t < 0.35) {
         // up onto the step, in a little arc
         const k = ease(q.t / 0.35);
@@ -838,14 +853,11 @@ export function orkest(S, o) {
     }
   };
   const stepDown = () => {
-    S.stopPlay();
     const [wx, wz] = S.at([o.podium[0] + 0.72, o.podium[1] + 0.12]);
-    if (S.free(wx, wz, 0)) {
-      girl.x = wx;
-      girl.z = wz;
-    }
-    girl.hopV = 1.4;
+    conduct.off = { t: 0, from: [girl.x, girl.z], to: S.free(wx, wz, 0) ? [wx, wz] : [girl.x, girl.z] };
     girl.view = 'front';
+    girl.poseName = null;
+    girl.lean = 0;
     sfx.hop();
   };
   const small = (m, vol) => {
@@ -909,7 +921,18 @@ export function orkest(S, o) {
         // (the fanfare's row off the curtain: this is another song)
         for (const s of air) if (s.mode === 'rij') s.gone = true;
         demo = null;
-        Object.assign(conduct, { t: 0, idle: 0, side: 0, side0: 0, beats: 0, gap: 0.5, since: 9, at: 0, tilt: 0 });
+        Object.assign(conduct, {
+          off: null,
+          t: 0,
+          idle: 0,
+          side: 0,
+          side0: 0,
+          beats: 0,
+          gap: 0.5,
+          since: 9,
+          at: 0,
+          tilt: 0
+        });
         conduct.from = [girl.x, girl.z];
         sfx.hop();
         S.play(conduct);

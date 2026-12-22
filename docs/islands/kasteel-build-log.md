@@ -2,6 +2,14 @@
 
 Built in the night of 2026-12-21 to 22 from [kasteel-plan.md](kasteel-plan.md). What is real, what still stands open as a stand-in, what was not checked, and the choices made while Oscar slept.
 
+## What the plan asks and is not there
+
+- Dressing up in the knight's armour (hall); pouring coins between containers, drawers, digging under the gold (treasury).
+- What she builds in the impossible staircase is gone after a reload (the key she earned is not).
+- A controller cannot play the puzzles in the hall and the tower.
+- No canopy of rose arches over the whole maze: one arch over each planter (it hid her).
+- The lantern for the scared cygnet is towed, not pushed; the boat stops at the tunnel's mouth.
+
 ## Land (game/castleland.js, game/lands.js `KK`, `kasteelLand`)
 
 - Terraces: valley 0, gardens 0.5, maze 1.1, court and wings and inner court 3.1. World = set + (137.75, -0.57).
@@ -192,5 +200,17 @@ not find the way out of the gallery. Changed:
 - In the gallery, the puppet theatre and the stair hall the front edge and its mat were just outside the picture. Now they are in it.
 - A tap on the mat leads out, in every room that has one (`rooms.js`), and in the stair hall.
 - The apple tree in the painting shakes visibly at a tap (it did, for half a second and hardly).
+
+- They went on to the theatre (144 moves, a lot of them watching), the impossible staircase (34) and the roof. There the last haze
+  went away in one frame, and the wisps lay over the gardens like flat snow. Now the air clears slowly, the wisps are soft, and a warm
+  haze stays over the far sea.
+- The stars can be drawn in one stroke, a thread of light running along with the finger; a tap on each still works.
+- The conductor: a finger may take hold of the girl herself and swing. Only a tap on her steps down, in a little arc.
+- The witch's pot slid out of the theatre and hung on the wall beside it: gone past the posts.
+- Hide and seek: between the valley and the court her sister always stops at the tent (the whole way was more than she can find in
+  one run, and she ran straight through the air). The trumpeter is back on the lawn once the king is awake.
+
+Left as they said it: near the scales the picture moves and she can vanish behind the statue; the raised gates' spikes hang close over
+her head; a tap on a lock from far below lands on the steps; the unicorn stays below and is on the roof before her.
 
 `t-paper-schilderij.mjs`, part `odd`, only passes at normal speed (`SPEED=1`): three of its checks fail at 3x, before this change too.

@@ -296,41 +296,96 @@ export default {
       root.add(m);
       lines.push({ m, a, L, t: 0 });
     };
-    big.forEach((b, i) =>
-      S.tap(
-        b.g,
-        () => {
-          // after the last star the first one shines again: she closes the picture herself (Oscar: "the final edge gets
-          // auto drawn before we click on the first star again")
-          const want = next % big.length;
-          if (i !== want || done >= 0) {
-            if (done < 0) {
-              b.g.userData.wob = 1;
-              sfx.peep();
-            }
-            return;
-          }
-          sfx.note(next === big.length ? NOTES[0] * 2 : NOTES[i]);
-          b.glow.material.opacity = 0.6;
-          S.confetti(
-            ...S.at([b.x, SKY_Z + 0.3]).flatMap((v, j) => (j ? [b.y, v] : [v])),
-            ['#fff3c4', '#ffe9a8'],
-            6,
-            S.starGeo,
-            1.2
-          );
-          if (next === big.length) {
-            lineTo(big[big.length - 1], big[0]);
-            done = 0;
-            made++;
-            return;
-          }
-          if (i > 0) lineTo(big[i - 1], b);
-          next++;
+    const join = i => {
+      const b = big[i];
+      // after the last star the first one shines again: she closes the picture herself (Oscar: "the final edge gets
+      // auto drawn before we click on the first star again")
+      const want = next % big.length;
+      if (i !== want || done >= 0) {
+        if (done < 0) {
+          b.g.userData.wob = 1;
+          sfx.peep();
+        }
+        return;
+      }
+      sfx.note(next === big.length ? NOTES[0] * 2 : NOTES[i]);
+      b.glow.material.opacity = 0.6;
+      S.confetti(
+        ...S.at([b.x, SKY_Z + 0.3]).flatMap((v, j) => (j ? [b.y, v] : [v])),
+        ['#fff3c4', '#ffe9a8'],
+        6,
+        S.starGeo,
+        1.2
+      );
+      if (next === big.length) {
+        lineTo(big[big.length - 1], big[0]);
+        done = 0;
+        made++;
+        return;
+      }
+      if (i > 0) lineTo(big[i - 1], b);
+      next++;
+    };
+    /* a finger may also draw on from star to star in one stroke (a fresh player tried that first, and only one star lit up):
+       a thread of light runs from the last star to the finger, and every next star it comes over is joined */
+    const thread = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.05), lit('#ffe9a8'));
+    thread.visible = false;
+    thread.userData.live = true;
+    root.add(thread);
+    const onGlass = b => {
+        const [x, z] = S.at([b.x, SKY_Z + 0.05]);
+        return S.onScreen(x, b.y, z);
+      },
+      stroke = {
+        at: [0, 0],
+        start(cx, cy) {
+          stroke.at = [cx, cy];
+          return true;
         },
-        'ster' + i
-      )
-    );
+        move(cx, cy) {
+          const [px, py] = stroke.at,
+            dx = cx - px,
+            dy = cy - py,
+            l2 = dx * dx + dy * dy || 1;
+          stroke.at = [cx, cy];
+          // (a quick finger jumps: every star near the line it went along counts, in their order)
+          for (let n = 0, from = 0; n < big.length && done < 0; n++) {
+            const [sx, sy] = onGlass(big[next % big.length]),
+              u = Math.min(1, Math.max(0, ((sx - px) * dx + (sy - py) * dy) / l2));
+            if (u < from - 0.02 || Math.hypot(px + dx * u - sx, py + dy * u - sy) > 24) break;
+            from = u;
+            join(next % big.length);
+          }
+          const last = next > 0 && done < 0 ? big[next - 1] : null;
+          thread.visible = !!last;
+          if (last) {
+            const [lx, ly] = onGlass(last),
+              // (how big the sky is on the glass here: the picture's stars all hang in one plane that faces the camera)
+              far = onGlass({ x: last.x + 1, y: last.y })[0] - lx,
+              ax = (cx - lx) / far,
+              ay = (ly - cy) / far;
+            thread.scale.x = Math.max(0.001, Math.hypot(ax, ay));
+            thread.rotation.z = Math.atan2(ay, ax);
+            thread.position.set(last.x + ax / 2, last.y + ay / 2, SKY_Z + 0.04);
+          }
+        },
+        end() {
+          thread.visible = false;
+        },
+        cancel() {
+          thread.visible = false;
+        }
+      };
+    big.forEach((b, i) => {
+      S.tap(b.g, () => join(i), 'ster' + i);
+      S.drag(b.g, {
+        ...stroke,
+        start(cx, cy) {
+          join(i);
+          return stroke.start(cx, cy);
+        }
+      });
+    });
     // the picture that comes alive: her unicorn's own drawing, glowing, filling the outline
     const tex = new THREE.CanvasTexture(cutout(FIGS.grown.w, FIGS.grown.h, c => FIGS.grown.draw(c, 0), PAPER, 1));
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -378,34 +433,39 @@ export default {
     const VIEW = 15,
       FROM = { span: 6, tall: 4.6, rise: 0.12, riseTall: 0.2, ly: 0.5, dof: 0.5, range: 6 },
       TO = { span: 35, tall: 25, rise: 0.36, riseTall: 0.5, ly: -7.6, dof: 0.02, range: 40 },
-      wisps = [0, 1, 2, 3, 4, 5].map(i => {
-        const r = rng2(970 + i),
-          pts = [];
-        for (let k = 0; k <= 26; k++) {
-          const u = k / 26;
-          pts.push([
-            (u - 0.5) * 9,
-            0.5 + Math.sin(u * Math.PI) * (0.9 + 0.5 * Math.abs(Math.sin(u * Math.PI * 3 + r)))
-          ]);
+      // (soft, not cut from paper: seen from above and close by, flat white cards lay over the gardens like snow)
+      haze = (() => {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 96;
+        const g = c.getContext('2d'),
+          r = rng2(970);
+        for (let k = 0; k < 26; k++) {
+          const u = (k + 0.5) / 26,
+            q = 16 + Math.sin(u * Math.PI) * 26,
+            x = 30 + u * 196,
+            y = 52 + ((k * 37) % 11) - 5 + Math.sin(k * 1.9 + r) * 6,
+            m = g.createRadialGradient(x, y, 0, x, y, Math.min(q, 42));
+          m.addColorStop(0, 'rgba(255,255,255,.22)');
+          m.addColorStop(1, 'rgba(255,255,255,0)');
+          g.fillStyle = m;
+          g.fillRect(0, 0, 256, 96);
         }
-        pts.push([4.5, 0], [-4.5, 0]);
-        const m = card(
-          pts,
-          0.02,
-          paper(i % 2 ? '#efe9f2' : '#f7f1ec', {
-            // (they are seen from behind the sun: a little light of their own)
-            extra: {
-              transparent: true,
-              opacity: 0.92,
-              side: THREE.DoubleSide,
-              emissive: '#e9dfe6',
-              emissiveIntensity: 0.62
-            }
-          }),
-          edgeMat
+        return new THREE.CanvasTexture(c);
+      })(),
+      wisps = [0, 1, 2, 3, 4, 5].map(i => {
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(13, 4.2),
+          new THREE.MeshBasicMaterial({
+            map: haze,
+            color: i % 2 ? '#f3e2d6' : '#f7ecdf',
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+            fog: false
+          })
         );
         m.visible = false;
-        m.castShadow = false;
         m.userData.live = true;
         return { m, s: i % 2 ? 1 : -1, i };
       });
@@ -413,7 +473,7 @@ export default {
       t: 0,
       look: [0, 0],
       rate: 9,
-      clearAir: false,
+      clearAir: 0,
       shot: { ...FROM, yaw: Math.PI, fx: 1, fy: 1, fz: 1, lag: 1 },
       step(dt, inp) {
         const t = (view.t += dt),
@@ -448,13 +508,13 @@ export default {
               top[1] - oz + 5 + w.i * 2.4
             );
             w.m.rotation.y = Math.PI;
-            w.m.material.opacity = 0.92 * (1 - away * 0.75);
+            w.m.material.opacity = 0.85 * (1 - away);
           }
         }
         for (const n in FROM) view.shot[n] = lerp(FROM[n], TO[n], k);
         // (from straight behind her to a little from the east: the way she came, and home beyond it)
         view.shot.yaw = Math.PI - k * 0.3;
-        view.clearAir = k > 0.3;
+        view.clearAir = ease(Math.min(1, Math.max(0, (t - 3) / 6)));
         if (!view.back) S.sunset(0.86 * ease(Math.min(1, Math.max(0, (t - 5) / (VIEW - 5)))));
         if (!view.back && (t > VIEW || (t > 2.5 && (inp.act || inp.x || inp.y)))) {
           view.back = true;

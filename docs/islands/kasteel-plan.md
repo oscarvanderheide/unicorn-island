@@ -1,6 +1,6 @@
 # Castle Island · The Sleeping Castle
 
-Design brief, 21 December 2026. **Plan only. No part of this redesign has been built or playtested.** Wait for Oscar to commission a specific part. This is the target for the redesign. [The existing castle](kasteel.md) records the starting point. Keep the current ending and the girls' game intact.
+Design brief, 21 December 2026. **Built in the night of 21 to 22 December 2026, on Oscar's word.** What is real, what is missing and what was chosen differently is in the [build log](kasteel-build-log.md). This stays the target. [The existing castle](kasteel.md) records the starting point. Keep the current ending and the girls' game intact.
 
 The last island should feel like a whole adventure before the girls even touch the front door. Aim for 45–75 minutes of first-time exploration including the tower, spread over as many visits as they like. This is an estimate, never a timer. The thing they do first for a small unhappy dragon should be the reason they finally get into a magnificent castle.
 

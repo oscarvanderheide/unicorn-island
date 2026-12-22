@@ -628,7 +628,12 @@ export function seeker(S, kind, spots) {
     // (the village's kennel: while the dog follows her, a tap sends it in, and a tap while it lies there brings it out, dog.js.
     // Her sister hiding behind it is found first)
     if (D.kennel) S.kennel = f;
-    if (D.roll) f.roll = rollable(S, f, [x - ox, z - oz], { set: kind, radius: f.W * 0.36, wobble: () => Math.sin(f.wob * 22) * 0.05 * f.wob });
+    if (D.roll)
+      f.roll = rollable(S, f, [x - ox, z - oz], {
+        set: kind,
+        radius: f.W * 0.36,
+        wobble: () => Math.sin(f.wob * 22) * 0.05 * f.wob
+      });
     f.onTap = () => {
       // (the apple crates give her an apple to hold, whether or not somebody hides behind them: Oscar, 2026-12-21)
       if (D.apples && !(me.mode === 'hide' && me.at === i))
@@ -758,7 +763,9 @@ export function seeker(S, kind, spots) {
   }
   /** the next one to run to: not this one, out of the picture if one is, else the furthest from the girl */
   function next() {
-    const others = covers.map((c, i) => i).filter(i => i !== me.at && hides(i)),
+    // (`only`: from some spots she cannot find her way to all the others: the castle's court and the first valley)
+    const only = spots[me.at][2],
+      others = covers.map((c, i) => i).filter(i => i !== me.at && hides(i) && (!only || only.includes(i))),
       out = others.filter(far),
       pool = out.length ? out : others;
     return pool.sort(
