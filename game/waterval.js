@@ -871,7 +871,6 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
       }
     ],
     places: { waterfall: [X + SPOT[0], Z + SPOT[1]] },
-    bird: { f: bird, step() {}, state: () => ({ mode: b.mode }) },
     state: () => {
       const w3 = p =>
           V3(...p)

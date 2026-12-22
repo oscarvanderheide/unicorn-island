@@ -666,8 +666,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     return { m, l, j, out: false };
   });
   const tidy = () => 1 - locks.reduce((a, q) => a + q.knot.reduce((b, k) => b + k, 0) / SEG, 0) / locks.length;
-  const manePlate = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.6), new THREE.MeshBasicMaterial({ visible: false }));
-  manePlate.position.set(-0.28, 0.72, 0.12);
+  const manePlate = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.6), new THREE.MeshBasicMaterial({ visible: false }));
+  manePlate.position.set(0.12, 0.72, 0.12);
   manePlate.userData.live = true;
   ijNeck.add(manePlate);
   // his comb on its nail, his mirror on its arm, his nightcap
@@ -959,7 +959,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       () => V3(IX, 1.8, 0.25),
       (p, d, dd, first) => {
         if (first) {
-          onNose = asNeck(...p)[0] > 0.6;
+          const [nx, ny] = asNeck(...p);
+          onNose = nx > 0.78 && ny > 0.3;
           if (onNose) return;
           cm.hand = true;
           cm.x = comb.position.x - X;
@@ -1333,8 +1334,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
         case 'bij':
           // it stays with her; a hand on its neck and its eyes fall shut
           if (there && moving && d < fo.near && d < 1.3 && Math.abs(hz - fo.z) < 0.6) {
-            // (she comes right at it: a step out of her way)
-            go([[fo.x + Math.sign(fo.x - hx) * 0.15, Math.min(hz + 0.8, 2.5)]], 2.4, 'bij');
+            // (she comes right at it: a step back, towards the old one)
+            go([[fo.x + Math.sign(fo.x - hx) * 0.15, Math.max(hz - 0.8, -0.15)]], 2.4, 'bij');
           } else if (inArm && there && d < 1.2) {
             // (hay in her arms: it has some of that)
             look();
@@ -1608,6 +1609,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   }
   /** a mouthful out of an armful */
   function bite(w, who) {
+    // (out of her arms once she has stopped)
+    if (w === inArm && girl.walking) return;
     const h = who === 'oud' ? o : v;
     h.chew = who === 'oud' ? 1.5 : 1.2;
     w.size -= who === 'oud' ? 0.36 : 0.26;
@@ -1824,7 +1827,6 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       vainhorse: [X + SPOT.ijdel[0], Z + SPOT.ijdel[1]],
       hayrack: [X + SPOT.hooi[0], Z + SPOT.hooi[1]]
     },
-    foal: { f: foal, step() {}, state: () => ({ mode: fo.mode }) },
     state: () => {
       const w3 = p =>
         V3(...p)
