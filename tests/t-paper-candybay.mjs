@@ -1,6 +1,7 @@
 // The candy island's walled bay, Oscar's third round (2026-12-18): no way round the wall's ends, the cubs only there once she
 // has met the crying bear, the rainbow to climb and slide down again, the boat clear of the jetty, the drum mat on the
-// island, and the doughnut ring to float about the pond in once its cub is home. At 750 x 313, with real clicks
+// island, and the bears' cart of candy floss: a tap wakes the cub asleep in it, and with it home the floss still answers.
+// At 750 x 313, with real clicks
 // (the island's middle in the world: read from the page, it has moved before)
 let O = [155.049, 53.53];
 export default async function (t) {
@@ -32,11 +33,11 @@ export default async function (t) {
   const koek = () => t.ev(`__p.toy('koek')`);
   let B = [O[0] - 6, O[1] + 30]; // (the bay's own measure: biscuit-gate.js X, Z)
 
-  // (PART=ring: only the doughnut ring; CORNER=3: only that corner of the pond. The whole run takes over two minutes)
+  // (PART=bay | cart: only the first part, or only the cart)
   const part = process.env.PART;
-  await story(part === 'ring' ? 'Candy island: the town, the doors open' : 'Candy island, after the blast');
+  await story('Candy island, after the blast');
   { const b = (await t.ev(`__p.places('regenboog')`)).biscuit; O = [b[0] + 6, b[1] - 30]; B = [b[0], b[1]]; }
-  if (part !== 'ring') {
+  if (part !== 'cart') {
   const k0 = await koek();
   console.log('  bay', JSON.stringify(k0));
   ok(!k0.peek[2] && !k0.peek[3], 'before she has met the bear, no cub peeks out');
@@ -71,56 +72,39 @@ export default async function (t) {
   await t.ev(`__p.tap('honingbeer')`);
   await waitFor(`__p.toy('koek').met`, 20); await t.sleep(9000);
   const k1 = await koek();
-  console.log('  met', JSON.stringify(k1.peek), k1.ring);
+  console.log('  met', JSON.stringify(k1.peek));
   ok(k1.peek[2] && k1.peek[3], 'once she has met the bear, the cubs are there to find');
   }
   if (part === 'bay') return console.log(fails ? `${fails} failed` : 'all good');
 
-  // the doughnut ring, its cub home
-  if (part !== 'ring') await story('Candy island: the town, the doors open');
-  await t.ev(`__p.placeAt(${B[0] - 6.8}, ${B[1] + 7.6})`); await t.sleep(3000);
-  const ring = (await koek()).ring;
-  const rp = await t.ev(`__p.screenOf(${B[0] + ring[0]}, 0.15, ${B[1] + ring[1]})`);
-  console.log('  ring', ring, 'click', rp && rp.map(Math.round));
-  await t.click(rp[0], rp[1]);
-  ok(await waitFor(`__p.toy('koek').ride === 'float'`, 12), 'a click on the empty doughnut: she climbs in');
-  await t.shot('tmp-shots/bay-float.png');
-  const r0 = (await koek()).ring;
-  // a finger on the water at the pond's other end: she paddles there
-  const wp = await t.ev(`__p.screenOf(${B[0] + (r0[0] > -6.8 ? -9.6 : -4)}, 0, ${B[1] + 10.8})`);
-  await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: wp[0], y: wp[1], button: 'left', clickCount: 1 });
-  await t.sleep(2500);
-  await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: wp[0], y: wp[1], button: 'left', clickCount: 1 });
-  await t.sleep(1500);
-  const r1 = (await koek()).ring;
-  console.log('  floated', r0, '->', r1);
-  ok(Math.hypot(r1[0] - r0[0], r1[1] - r0[1]) > 0.8, 'a finger on the water steers it');
-  await t.shot('tmp-shots/bay-float2.png');
-  const hp = await t.ev(`(() => { const g = __p.info().girl; return __p.screenOf(g[0], 0.5, g[1]); })()`);
-  await t.click(hp[0], hp[1]);
-  ok(await waitFor(`!__p.toy('koek').ride && !__p.info().playing`, 8), 'a click on her: she hops ashore');
-  const ashore = async what => {
-    const g = (await t.ev('__p.info()')).girl, x = g[0] - B[0], z = g[1] - B[1];
-    const out = Math.abs(x + 6.8) > 4.9 || Math.abs(z - 10.8) > 1.75;
-    console.log('  ashore at', +x.toFixed(2), +z.toFixed(2), 'outside the pond', out);
-    ok(out && (await t.ev(`__p.dbg.free(${g[0]}, ${g[1]}, 0)`)), what);
+  // the cart, before she has met him (nobody in it), with the cub in it, and with the cub home
+  const cartTap = async () => {
+    const [x, z] = (await koek()).cart, p = await t.ev(`__p.screenOf(${B[0] + x}, 0.8, ${B[1] + z})`);
+    await t.click(p[0], p[1]);
   };
-  await ashore('she lands on open ground outside the pond');
-  // and out at each corner, by a finger on the land beyond it
-  for (const [cx, cz] of [[-2.5, 8.4], [-11.1, 8.4], [-2.5, 13.1], [-12.9, 11.6]].filter((_, i) => !process.env.CORNER || +process.env.CORNER === i)) {
-    await t.sleep(1200);
-    const ring2 = (await koek()).ring;
-    const rq = await t.ev(`__p.screenOf(${B[0] + ring2[0]}, 0.15, ${B[1] + ring2[1]})`);
-    await t.click(rq[0], rq[1]);
-    if (!(await waitFor(`__p.toy('koek').ride === 'float'`, 14))) { ok(false, 'in again for the corner ' + cx + ',' + cz); continue; }
-    const lp = await t.ev(`__p.screenOf(${B[0] + cx}, 0, ${B[1] + cz})`);
-    await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: lp[0], y: lp[1], button: 'left', clickCount: 1 });
-    await t.sleep(300);
-    await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: lp[0], y: lp[1], button: 'left', clickCount: 1 });
-    const off = await waitFor(`!__p.toy('koek').ride && !__p.info().playing`, 14);
-    ok(off, 'a tap on the land past the corner ' + cx + ',' + cz + ': she paddles there and climbs out');
-    if (off) await ashore('  and stands on open ground');
-    await t.shot(`tmp-shots/bay-out-${cx}-${cz}.png`);
+  const beside = async (secs = 2.5) => { await t.ev(`__p.placeAt(${B[0] - 6}, ${B[1] + 7})`); await t.sleep(secs * 1000); };
+  if (part === 'cart') {
+    await beside();
+    await cartTap();
+    ok(await waitFor(`__p.toy('koek').puffs === 1`, 12), 'before she has met the bear: a tap on the cart and the floss puffs');
+    ok(!(await koek()).waking, 'and nobody is in it');
+    await t.ev(`__p.placeAt(${B[0] + 0.2}, ${B[1] + 5})`); await t.sleep(1500);
+    await t.ev(`__p.tap('honingbeer')`);
+    await waitFor(`__p.toy('koek').met`, 20); await t.sleep(5000);
   }
+  await beside();
+  await t.shot('tmp-shots/bay-cart-0.png');
+  ok(await waitFor(`__p.toy('koek').ears > 0.44`, 12), 'the sleeper breathes: its ears come up out of the floss');
+  await t.shot('tmp-shots/bay-cart-1.png');
+  await cartTap();
+  ok(await waitFor(`__p.toy('koek').waking`, 12), 'a tap on the cart: it wakes');
+  await t.sleep(1100); await t.shot('tmp-shots/bay-cart-2.png');
+  ok(await waitFor(`__p.toy('koek').returning === 2`, 8), 'and hops out');
+  await t.sleep(900); await t.shot('tmp-shots/bay-cart-3.png');
+  ok(await waitFor(`__p.toy('koek').cubs >= 1 && __p.toy('koek').returning === undefined`, 14), 'and is home with its father');
+  const n = (await koek()).puffs;
+  await cartTap();
+  ok(await waitFor(`__p.toy('koek').puffs === ${n + 1}`, 12), 'with it home the floss still answers');
+  ok(!(await koek()).waking, 'and nobody comes out twice');
   console.log(fails ? `${fails} failed` : 'all good');
 }

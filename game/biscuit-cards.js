@@ -296,8 +296,7 @@ export function missing(coats) {
   });
 }
 
-// A swim ring for the pond: a frosted doughnut, the front half of it, so a cub can sit in it.
-/** a cub's little pail for the pond, in its own colour, a heart on it */
+/** a cub's little pail for picking, in its own colour, a heart on it */
 export function pail(col) {
   return print(120, 130, 0.5, ({ dot, path, heart }) => {
     path('M22 50 Q60 -22 98 50', chocolate, 6);
@@ -398,42 +397,90 @@ export function flossBasket() {
     path('M20 84 L170 84', chocolate, 9);
   });
 }
-export function ring() {
-  return print(240, 110, 0.55, ({ dot, path }) => {
-    dot(120, 52, 116, '#c98a52', 50);
-    dot(120, 46, 112, '#ffbf73', 44);
-    path(
-      'M10 44 Q20 8 120 6 Q220 8 230 44 Q232 64 214 60 Q196 74 176 58 Q154 76 132 60 Q110 78 90 60 Q66 76 48 58 Q26 72 10 44Z',
-      '#ff8fb4'
-    );
-    path('M34 26 Q70 12 120 12', '#ffffffaa', 6);
-    for (let i = 0; i < 16; i++) {
-      const x = 28 + i * 12.5,
-        y = 32 + 10 * Math.sin(i * 2.3);
-      path('M' + x + ' ' + y + ' l' + (i % 2 ? 7 : -7) + ' 5', candy[i % 5], 5);
+/** the bears' handcart, heaped with picked candy floss: a biscuit box on two peppermint wheels, its handle to the right */
+export function flossCart() {
+  return print(300, 210, 1.42, ({ dot, box, path }) => {
+    path('M206 128 Q250 122 286 92', chocolate, 13);
+    path('M206 128 Q250 122 286 92', '#f2c57c', 7);
+    for (const [x, y, r, c] of [
+      [54, 88, 34, '#ffb3bd'],
+      [182, 88, 34, '#8cceb2'],
+      [84, 58, 38, '#f3a5bf'],
+      [154, 58, 38, '#ffd2cd'],
+      [118, 42, 37, '#ffb3bd'],
+      [120, 86, 40, '#f3a5bf'],
+      [86, 98, 28, '#b6e3cf'],
+      [156, 98, 28, '#ffb3bd']
+    ])
+      dot(x, y, r, c);
+    for (const [x, y] of [
+      [74, 50],
+      [112, 32],
+      [150, 50],
+      [44, 80],
+      [116, 78],
+      [180, 78]
+    ])
+      path('M' + x + ' ' + y + ' q12 -10 24 0', '#ffffff99', 5);
+    path('M18 112 L218 112 L204 170 L32 170 Z', '#c9864f');
+    box(12, 104, 212, 16, 7, '#f2c57c');
+    for (let i = 0; i < 4; i++) dot(52 + i * 45, 144, 9, candy[i % candy.length]);
+    for (const x of [68, 170]) {
+      dot(x, 176, 30, '#fff7ec');
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3,
+          b = a + 0.5;
+        path(
+          'M' +
+            x +
+            ' 176 L' +
+            (x + 27 * Math.cos(a)) +
+            ' ' +
+            (176 + 27 * Math.sin(a)) +
+            ' L' +
+            (x + 27 * Math.cos(b)) +
+            ' ' +
+            (176 + 27 * Math.sin(b)) +
+            ' Z',
+          '#ef5f72'
+        );
+      }
+      dot(x, 176, 7, chocolate);
     }
-    dot(120, 4, 70, '#6fc7d8', 9);
   });
 }
 
-// The lemonade stand in the sweets quarter: a little table under a striped awning, a big jug and glasses on it.
+// The lemonade stand in the sweets quarter: a little table under a striped awning, a big jug and glasses on it. High and wide
+// enough for the honey bear behind it (lemonade.js): the jug and the glasses stand to the sides of its face.
 export function lemonadeStand() {
-  return print(300, 300, 1.75, ({ dot, box, path }) => {
-    box(40, 150, 14, 140, 6, chocolate);
-    box(246, 150, 14, 140, 6, chocolate);
-    for (let i = 0; i < 6; i++) path('M' + (24 + i * 42) + ' 40 l42 0 0 62 -42 0Z', i % 2 ? milk : honey);
-    for (let i = 0; i < 6; i++) dot(45 + i * 42, 104, 21, i % 2 ? milk : honey, 14);
-    path('M20 40 L280 40', chocolate, 8);
-    box(26, 196, 248, 26, 10, '#c9864f');
-    box(30, 222, 240, 60, 8, '#f2c57c');
-    for (let i = 0; i < 4; i++) dot(70 + i * 54, 252, 11, i % 2 ? '#ffe36e' : '#ffd23f');
-    box(126, 120, 48, 74, 16, '#fff7c4');
-    box(132, 136, 36, 54, 12, '#ffe36e');
-    path('M172 132 Q194 146 172 168', '#fff7c4', 8);
-    for (const x of [74, 218]) {
-      box(x - 14, 158, 28, 38, 6, '#fffbe0');
-      box(x - 11, 168, 22, 26, 5, '#ffe36e');
-      dot(x + 6, 160, 8, '#ffd23f');
+  return print(360, 344, 2.0, ({ dot, box, path }) => {
+    box(38, 110, 14, 224, 6, chocolate);
+    box(308, 110, 14, 224, 6, chocolate);
+    for (let i = 0; i < 8; i++) path('M' + (12 + i * 42) + ' 20 l42 0 0 54 -42 0Z', i % 2 ? milk : honey);
+    for (let i = 0; i < 8; i++) dot(33 + i * 42, 76, 21, i % 2 ? milk : honey, 14);
+    path('M10 20 L350 20', chocolate, 8);
+    box(22, 240, 316, 26, 10, '#c9864f');
+    box(26, 266, 308, 60, 8, '#f2c57c');
+    for (let i = 0; i < 5; i++) dot(72 + i * 54, 296, 11, i % 2 ? '#ffe36e' : '#ffd23f');
+    // the jug, left
+    box(56, 172, 42, 68, 14, '#fff7c4');
+    box(61, 186, 32, 50, 10, '#ffe36e');
+    path('M56 184 Q38 198 56 216', '#fff7c4', 7);
+    // the glasses, right
+    for (const x of [270, 296]) {
+      box(x - 11, 208, 22, 32, 5, '#fffbe0');
+      box(x - 8, 216, 16, 22, 4, '#ffe36e');
+      dot(x + 5, 210, 6, '#ffd23f');
     }
+  });
+}
+/** a glass of lemonade with a slice on its rim, to drink from */
+export function lemonadeGlass() {
+  return print(70, 90, 0.3, ({ dot, box, path }) => {
+    path('M12 18 L58 18 L52 84 L18 84 Z', '#fffbe0');
+    path('M16 34 L54 34 L49 79 L21 79 Z', '#ffe36e');
+    dot(54, 18, 13, '#ffd23f');
+    dot(54, 18, 8, '#fff3a8');
+    path('M30 44 L28 12', jam, 5);
   });
 }

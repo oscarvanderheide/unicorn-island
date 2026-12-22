@@ -15,11 +15,13 @@ const X = -6,
 // makes sense when flying over the world later on in the game with the unicorn"). From above it is a pear: the round
 // island, and below it a wide lower part, its north end tucked into the round shore. A biscuit wall with the doors in it
 // runs right across from sea to sea; north of it the village, south of it the walled bay the rainbow comes down in, with
-// the pond in its little southern cove. (It used to be a separate plate on a narrow neck.)
+// the bears' cart on its lawn beside the lane. (It used to be a separate plate on a narrow neck.)
 // (Oscar, 2026-12-22: "the starting area feels either too large or too empty ... dont overcrowd either". It was both: one
 // sheet of sand three and a half phone screens wide with the pond far down in the south. The empty south lobe and a strip
 // of the east shore are sea now, and every group has ground of its own, about one to a screen: the beach with the rainbow and the band,
-// the bears' bathing pond beside the lane, the doors, the floss grove. The west shore stays: the jetty hangs on it)
+// the bears' picnic beside the lane, the doors, the floss grove. The west shore stays: the jetty hangs on it)
+// (Oscar, 2026-12-22, of the bathing pond that lay beside the lane: no water here, "we just got from the beach with a large
+// lagoon, and we rode with a boat over the ocean". A lawn lies there now, and the south shore came in a little)
 const smooth = pts => {
   for (let k = 0; k < 2; k++)
     pts = pts.flatMap((p, i) => {
@@ -40,9 +42,9 @@ export const cove = smooth([
   [-26, 8],
   [-23.8, 12.8],
   [-18.5, 14.8],
-  [-12, 14.6],
-  [-6, 15],
-  [-1, 14.1],
+  [-12, 14],
+  [-6, 13.4],
+  [-1, 12.9],
   [2.2, 11.6],
   [6.2, 10.6],
   [11.6, 11.2],
@@ -94,7 +96,7 @@ export function biscuitGate(S) {
   const stage = group(X, 0, Z);
   const prop = (o, x, z, y = 0, p = stage) => put(o, x, y, z, p);
   const ground = (pts, h, col) => prop(slab(pts, h, 0.012, paper(col), whiteEdge), 0, 0);
-  // the sand, inside the pink rim: a beach in the west, narrowing into the lane along the hedge, round the pond as its bank
+  // the sand, inside the pink rim: a beach in the west, narrowing into the lane along the hedge
   // and out as a fan before the doors. The sand is where feet go; what is not walked is lawn
   ground(
     smooth([
@@ -102,10 +104,10 @@ export function biscuitGate(S) {
       [-24.6, 7],
       [-22.7, 12.4],
       [-18, 14.1],
-      [-12, 13.4],
-      [-6, 13.8],
-      [-1, 13],
-      [2.2, 11],
+      [-12, 13],
+      [-6, 12.6],
+      [-1, 12.1],
+      [2.2, 10.8],
       [4.4, 8.4],
       [4.4, 5],
       [3.4, 2],
@@ -125,6 +127,22 @@ export function biscuitGate(S) {
       [-14.6, 5.5],
       [-16.6, 4],
       [-16.8, -0.9]
+    ]),
+    0.011,
+    '#bdd68f'
+  );
+  // the bears' picnic lawn south of the lane: their handcart (cub-hunt.js) and their blanket
+  ground(
+    smooth([
+      [-11.8, 9.9],
+      [-10.6, 8.5],
+      [-6.6, 8],
+      [-2.2, 8.2],
+      [0.6, 8.9],
+      [0.9, 10.5],
+      [-1.6, 11.5],
+      [-6, 11.9],
+      [-10.4, 11.7]
     ]),
     0.011,
     '#bdd68f'
@@ -265,7 +283,7 @@ export function biscuitGate(S) {
       shake(prop(hedge(1.7, j % 2), x, 0.85 - j * 0.13, 0, wings), x, 0.85 - j * 0.13, 1.0, true);
     }
   }
-  // Biscuits laid like stepping stones, one way from the jetty past the band and the pond to the doors' own step (a tap on one
+  // Biscuits laid like stepping stones, one way from the jetty past the band and the bears' cart to the doors' own step (a tap on one
   // and she walks there). Golden, to show on the sand. (They began by the sprinkles, stopped short of the doors, and were
   // gone once she had met the bear)
   const way = new THREE.CatmullRomCurve3(
@@ -287,10 +305,11 @@ export function biscuitGate(S) {
       if (!S.playing()) S.walkThen(ox + x, oz + z, () => {});
     });
   });
-  const hunt = cubHunt(S, { prop, ground, wall, ox, oz, burst, coats });
-  // The bears' day out: their blanket on the pond's bank, a honey pot and three little pails in the cubs' own colours, so it
-  // shows whose bathing place this is and who is missing. A pail hops and sings the note its cub comes home on.
-  const spread = [0.9, 9.5];
+  const hunt = cubHunt(S, { prop, wall, ox, oz, burst, coats });
+  // The bears' day out: they came to pick candy floss, and their blanket lies by the cart, a honey pot and three little pails in
+  // the cubs' own colours on it, so it shows whose things these are and who is missing. A pail hops and sings the note its cub
+  // comes home on.
+  const spread = [-3.3, 10];
   ground(blob(spread[0], spread[1], 1.55, 0.98, 97, 40), 0.016, '#fff6e6');
   ground(blob(spread[0], spread[1], 1.4, 0.85, 97, 40), 0.024, '#f7a6b4');
   ground(blob(spread[0], spread[1], 1.02, 0.58, 97, 40), 0.03, '#fff0cc');
@@ -300,7 +319,7 @@ export function biscuitGate(S) {
     [pail(coats[1]), 0.72, -0.16, 659],
     [pail(coats[2]), 0.32, 0.4, 784],
     // and in the grove, where the town's candy floss is picked: a basket full of it at the foot of the picker's ladder
-    [flossBasket(), 7.3, -3.1, 587]
+    [flossBasket(), 8.2 - spread[0], 6.4 - spread[1], 587]
   ].map(([card, x, z, note], i) => {
     const it = { card: prop(card, spread[0] + x, spread[1] + z, 0.03), note, hop: 0 };
     if (i === 4) it.puff = [spread[0] + x, 0.8, spread[1] + z];
@@ -617,7 +636,8 @@ export function biscuitGate(S) {
     };
     S.play(film);
   }
-  let cutaway = 0;
+  let cutaway = 0,
+    bearAway = false;
   function step(e) {
     const { dt } = e;
     if (!gear.biscuitOpen && !gear.cubsHome && !gear.metCub) opening = 0;
@@ -645,7 +665,7 @@ export function biscuitGate(S) {
     age += dt;
 
     meeting = Math.max(0, meeting - dt);
-    parent.visible = true;
+    parent.visible = !bearAway;
     // Before they have met, his sniffing carries a little way: something round the bend is sad.
     sniff -= dt;
     if (!gear.metCub && sniff < 0 && Math.hypot(girl.x - ox - 0.85, girl.z - oz - 2.54) < 15) {
@@ -740,7 +760,7 @@ export function biscuitGate(S) {
       [0.92, -0.06]
     ];
     babies.forEach((b, i) => {
-      b.visible = hunt.home(i) && parent.visible;
+      b.visible = hunt.home(i);
       const x = px + 0.86 + i * 0.73 - hug * (0.44 + i * 0.18) - wait * (2.5 + i * 1.28);
       const bx = x + (porches[i][0] - x) * porch,
         by = 0.035 + 0.035 * Math.sin(time * 3 + i * 1.4),
@@ -765,6 +785,11 @@ export function biscuitGate(S) {
   }
   return {
     entry,
+    /** the big bear is out: at its lemonade stand on the market (lemonade.js), the little ones at home */
+    bearOut(out) {
+      bearAway = out;
+      parent.visible = !out;
+    },
     // (for a test: the star's fall behind the doors)
     fall: starFalls,
     shots: [clearing],

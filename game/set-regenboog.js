@@ -52,8 +52,9 @@ import { cardField } from './cardfield.js';
 import { POMPOM, FLOSS } from './flowercards.js';
 import { LOLLY, CANE, CLOUD } from './sweetcards.js';
 import { E, P as PP, piece, ink } from './cut.js';
-import { tree, hedge, cottage, garland, lemonadeStand, painting } from './biscuit-cards.js';
+import { tree, hedge, cottage, garland, painting } from './biscuit-cards.js';
 import { sugarRun } from './sugar.js';
+import { lemonadeBear } from './lemonade.js';
 import { leafPiles } from './leafpile.js';
 import { marshmallows } from './walkfx.js';
 import { cakeLift } from './cake-lift.js';
@@ -842,56 +843,9 @@ export default {
     // the gumball machine in the market row (gumball.js)
     const GUM = MARKET[1];
     const gumMachine = gumballs(S, GUM[0], H_GRASS, GUM[1]);
-    // the lemonade stand (a tap: she gets a glass and drinks it up)
-    const STAND = MARKET[2];
-    const stand = put(lemonadeStand(), STAND[0], 0, STAND[1]);
-    S.solid({ x: STAND[0], z: STAND[1], r: 0.5 });
-    S.wall(STAND[0], STAND[1], 0.85, 0.25);
-    let drinks = 0,
-      sip = -1;
-    const lemonade = {
-      cinema: false,
-      look: S.at([STAND[0], STAND[1] + 1]),
-      step(dt) {
-        sip += dt;
-        S.girl.poseName = sip < 1.4 ? 'hold' : null;
-        if (sip > 0.5 && sip - dt <= 0.5) S.sfx.munch();
-        if (sip > 1.4 && sip - dt <= 1.4) {
-          S.sfx.chime();
-          const [wx, wz] = S.at([STAND[0], STAND[1] + 0.9]);
-          S.confetti(wx, 1.1, wz, ['#ffe36e', '#fff7c4', '#ffd23f'], 14, undefined, 1.8);
-          S.girl.hopV = 2.2;
-        }
-        if (sip > 2) {
-          sip = -1;
-          S.girl.poseName = null;
-          S.stopPlay();
-        }
-      }
-    };
-    stand.userData.mobileTarget = true;
-    S.tap(
-      stand,
-      () => {
-        if (S.playing()) return;
-        const [wx, wz] = S.at([STAND[0], STAND[1] + 0.95]);
-        S.walkThen(
-          wx,
-          wz,
-          () => {
-            if (S.playing()) return;
-            drinks++;
-            sip = 0;
-            S.girl.view = 'back';
-            stand.scale.y = 1.06;
-            setTimeout(() => (stand.scale.y = 1), 160);
-            S.play(lemonade);
-          },
-          0.4
-        );
-      },
-      'limonade'
-    );
+    // the lemonade stand, the honey bear behind it (lemonade.js)
+    const STAND = MARKET[2],
+      lemonade = lemonadeBear(S, STAND[0], STAND[1], biscuits);
     // the sugar for the candy floss, which the alpacas carry (sugar.js)
     const sugar = sugarRun(S, {
       sacks: SACKS,
@@ -1160,7 +1114,7 @@ export default {
       sweets: [SWEETS[0] - 2.9, SWEETS[1] + 4.6],
       candyfloss: [MARKET[0][0], MARKET[0][1] + 1.4],
       gumball: [GUM[0] - 0.4, GUM[1] + 1.6],
-      lemonade: [STAND[0], STAND[1] + 1.0],
+      lemonade: [STAND[0] - 1.0, STAND[1] + 1.1],
       paint: [PAL[0] - 4.0, PAL[1] + 0.2],
       alpacas: [12.4, 3.8],
       sprinkles: [0.2, 24.0],
@@ -1371,6 +1325,7 @@ export default {
         thief.step(e);
         pots.step(e);
         sugar.step(e);
+        lemonade.step(e);
         for (const q of hung)
           if (q.t > 0) {
             q.t = Math.max(0, q.t - e.dt * 0.6);
@@ -1404,7 +1359,7 @@ export default {
         hagel: sprinkles,
         glitter,
         spekjes: mallows,
-        limonade: { state: () => ({ drinks }) },
+        limonade: lemonade,
         bos: bunch,
         bloemen: flora,
         bomen: shaker,

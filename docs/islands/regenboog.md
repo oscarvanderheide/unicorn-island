@@ -16,16 +16,16 @@ been written down yet.
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
 | The landing beach, west | A small sandy beach where the boat comes in. The parrot's, with the band | **Rainbow**, sand, north: its feet on clouds, a sprinkle heap where its slide sets her down. **Band**, a round biscuit floor of its own, south of the way: four drums round the parrot's stone, her mat before them, the perch behind | running in off the boat |
-| The bathing pond, beside the way | The bears' bathing place; they came for the day, before the cubs hid | **Pond**, its bank of sand: the doughnut ring with the third cub asleep in it, and on the east bank the bears' blanket with a honey pot and three little pails in the cubs' colours. **Hedge lawn**, north of the way: three bushes, a cub in one; the snail at its east end | paddling round in the ring |
+| The bears' picnic, beside the way | A lawn outside the town's doors. The honey bears came for the day to pick candy floss, before the cubs hid | **Handcart**, on its own lawn south of the way: heaped with floss, the third cub asleep in the heap; the bears' blanket beside it with a honey pot and three little pails in the cubs' colours. **Hedge lawn**, north of the way: three bushes, a cub in one; the snail at its east end | the way itself, where found cubs hop home |
 | The biscuit doors | The gate in the wall round the town. The honey bear sits before it | **Doors**: a fan of sand, the way ending at their step, hedges and floss trees mirrored either side | the bear family hopping home; the doors' film |
 | The floss grove, east | Where the town's candy floss is picked. The picker is not there, only their ladder and basket | **Three trees**, mint lawn: a cub up in the middle one, the ladder and basket at the first. **Jelly** in front of them, with sprinkles fallen from the crowns north-east of it | bouncing on the jelly |
-| The square | The town's little square, just inside the doors. The honey bears, whose home and bakery is its west side | **Two houses**, facing in: the bears' home and bakery west, the sweet shop east, bunting between them, a lollipop lamp each, cane fences at the sides. **Floor**, round biscuit: the kick scooter at its south-west edge | riding the scooter |
+| The square | The town's little square, just inside the doors. The honey bears, whose home and bakery is its west side (the big one is at its lemonade stand while she is at the market) | **Two houses**, facing in: the bears' home and bakery west, the sweet shop east, bunting between them, a lollipop lamp each, cane fences at the sides. **Floor**, round biscuit: the kick scooter at its south-west edge | riding the scooter |
 | The west bend | **No clear shape and no keeper**, a stretch between the square and the terrace | **Mushrooms**, pink ground: four to bounce on, round the climbing tree. By the way: the orange jelly, a glitter heap, a snail | bouncing |
 | The games terrace | A village green with games. The children keep the maypole going, the monkey the lollipop | **Maypole**, lilac terrace: two children, two benches looking at it. **Three houses** along the back under bunting, a sign on each: memory, xylophone, stamps | dancing round the maypole |
 | The woods way | An avenue from the square up to the cake | **Way**, biscuits: gumdrop edges, floss trees behind, butterflies | the walk up, with the cake ahead |
 | The cake's garden | A cake as big as a tower, on its own lawn. Nobody seen; two lambs and the rabbit live there | **Cake**, green lawn: the door, the slide down its east side, the rainbow tree at the slide's foot. **Behind**: rabbit holes, clouds. Pompom beds before the door | the climb and the slide |
 | The east bend | **No shape and no keeper**, a wide bare bend between the square and the sweets quarter | **Raspberry pond**, pink ground: two flamingos, the birdwatcher. By itself: the square of marshmallow tiles | hopping on the marshmallows |
-| The market street | The town's fair. The candyfloss lady keeps the first stall; **nobody at the others** | **Row**, on a biscuit pavement like the square's, between candy canes under one bunting: floss cart with two sugar sacks beside it, gumball machine, lemonade stand, chocolate fountain. The way runs into the pavement. Past its east end the big cupcake, a hiding place | strolling along the stalls |
+| The market street | The town's fair. The candyfloss lady keeps the first stall, the honey bear the lemonade stand (`lemonade.js`); the gumball machine and the fountain need nobody | **Row**, on a biscuit pavement like the square's, between candy canes under one bunting: floss cart with two sugar sacks beside it, gumball machine, lemonade stand, chocolate fountain. The way runs into the pavement. Past its east end the big cupcake, a hiding place | strolling along the stalls |
 | The alpacas' stop, west of the way | Where the sugar is brought. Two alpacas, who carry it to the floss cart one sack at a time (`sugar.js`; a tap on the sacks sends one) | **Sacks**, ground white with sugar, half in the trees' shade: the trough behind them | the loaded one's lane, along the ground's east edge |
 | The rides | The fair's rides, before the stalls | **Gumball bath**, mint lawn: red-rimmed floor before its machine. **Seesaw**, a lilac-rimmed floor of its own, east | walking round both; the bear's green gumball comes to rest north-west of the bath |
 | The painting corner | Where the town's children paint, by the sea. Nobody seen, only their paintings | **Palette**, yellow ground: the sheet, three paints, water; behind it three paintings on a low line between two canes. A camera of its own from higher up (`palet`) | walking paint over the sheet |
@@ -35,7 +35,7 @@ been written down yet.
 - **East bend**: marshmallow tiles and flamingos share only the pink ground. Swap test: the flamingos' pond and the west bend's mushrooms could trade places.
 - **West bend**: jelly and glitter heap lie by the way for no reason.
 - **Three jellies** (purple, orange, raspberry) and **four heaps** to run through (sprinkles twice in the bay and on the square's rim, glitter at the west bend): the same thing all over the island.
-- **The market** has one worker and no customers; the strip behind the stalls is bare.
+- **The market** has two workers and no customers; the strip behind the stalls is bare.
 - On the wrong side of a fence: nothing.
 
 **The bay, 2026-12-22** (Oscar: "the starting area feels either too large or too empty ... dont overcrowd either"; the layout is
@@ -43,6 +43,15 @@ Claude's). One way of golden biscuits runs from the jetty to the doors' step and
 Each group has ground of its own, about one to a phone screen. The west shore cannot move: the jetty, the boat, the
 voyage and the parrot's film hang on it. From the bear, none of the cubs' hiding places may be in the picture.
 From above, before and after: `regenboog-bay-before-after.jpg`.
+
+**No water in the bay, 2026-12-22** (Oscar: "I don't think there should be water in the starting area of the candy island. We
+just got from the beach with a large lagoon, and we rode with a boat over the ocean"; the cub "could hide somewhere else").
+The bathing pond, the doughnut ring and the paddling in it are gone. A lawn with the bears' handcart lies there (Claude's
+choice): the third cub sleeps in the floss, two ears come up as it breathes, a tap wakes it. The blanket moved next to the
+cart, and the south shore came in about a step and a half. Do not put water back in the bay.
+
+**The honey bear's stand, 2026-12-22** (Oscar's pick). There is one honey bear: at home on the square, or at the stand. It
+leaves home only out of the picture; at the stand it comes up from behind the counter (`lemonade.js`).
 
 **The market, 2026-12-22** (Oscar picked it from the list of random areas; the layout is Claude's). It had a perfect row of
 stalls with "a toy box emptied in front": seesaw, sprinkles, gumballs, palette and alpacas on one floor. Now each has ground of

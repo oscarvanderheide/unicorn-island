@@ -1,5 +1,5 @@
 // The candy island's opening, played as a child would at 750 x 313: the rainbow, the bear round the bend, the three
-// hidden cubs (bush, tree, pond), the doors and the first look at the village. Shots: tmp-shots/h-*.png
+// hidden cubs (bush, tree, the cart of candy floss), the doors and the first look at the village. Shots: tmp-shots/h-*.png
 //   SERVE=<port> PORT=<cdp port> node cdp.mjs tests/t-paper-biscuit.mjs
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
@@ -70,19 +70,20 @@ export default async function (t) {
   await click(13.1, 2.2, 3.9);
   await want('cubs', 2);
   await shot('tree-found');
-  // the pond: back past the bear, west along the lane
+  // the bears' handcart: back past the bear, west along the lane
   await move(8.8, 7.4);
   await move(4, 6.4);
   await move(-0.6, 6.2);
   await move(-3, 6.4);
   await shot('south');
-  await move(-6.2, 7.6);
+  await move(-6.2, 7);
   await t.sleep(1500);
-  await shot('pond');
-  const [rx, rz] = (await read()).ring;
-  await click(rx, 0.35, rz);
+  await shot('cart');
+  const [cx, cz] = (await read()).cart;
+  await click(cx, 0.8, cz);
+  await until(async () => (await read()).waking);
   await want('cubs', 3);
-  await shot('pond-found');
+  await shot('cart-found');
   await move(-2, 6);
   await move(2, 5);
   await t.sleep(2500);
