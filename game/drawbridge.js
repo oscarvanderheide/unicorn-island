@@ -181,7 +181,7 @@ export function drawbridge(S, o) {
       tall: 6.4,
       rise: 0.24,
       riseTall: 0.34,
-      ly: 1.0,
+      ly: 0.86,
       fx: 1,
       fz: 1,
       lag: 1,
