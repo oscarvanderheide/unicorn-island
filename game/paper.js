@@ -1195,6 +1195,7 @@ function buildSet(def) {
     wearCrown: () => {
       gear.crown = true;
       wearCoat();
+      writeSave();
     },
     hatch: (x, z) => {
       wearCoat();
@@ -6527,6 +6528,7 @@ function restoreSave(sv) {
   delete gear.petSeats;
   delete gear.schilderij;
   delete gear.orkest;
+  gear.crown = false; // (a save from before the crown has none)
   Object.assign(gear, sv.gear || {});
   delete gear.grown;
   delete gear.hook;

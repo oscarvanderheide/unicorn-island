@@ -279,7 +279,7 @@ export default {
     const ducks = [-1.8, 2.6].map((dx, i) => {
       const f = S.figure('eendbuik' + i, EENDBUIK);
       f.x = ox + dx;
-      f.z = oz - 0.5;
+      f.z = oz - 1.0;
       f.floatY = f.y = SURF - 0.6;
       const d = { f, x0: dx, kick: 0, ph: i * 2.4 };
       f.onTap = () => {
@@ -309,8 +309,9 @@ export default {
     carp.face = -1;
     const crown = S.figure('kroon-duik', KROON);
     crown.x = ox + HOME;
-    crown.z = oz + 0.45;
-    crown.floatY = crown.y = 0.24;
+    // (it lies on the crown: only a glint of it shows under its belly until it has swum off)
+    crown.z = oz + 0.1;
+    crown.floatY = crown.y = 0.22;
     crown.thing = true;
     crown.fx = true;
     const weeds = [];
@@ -325,7 +326,8 @@ export default {
       g.userData.live = true;
       root.add(g);
       g.add(card(pts, 0.03, paper(i % 2 ? '#7fa86a' : '#618a4e'), edgeMat));
-      const w = { g, x, ph: i * 1.1, aside: 0, open: false, to: i < 3 ? 1 : -1 };
+      // (all of them bend left, away from the carp and what it lies on)
+      const w = { g, x, ph: i * 1.1, aside: 0, open: false };
       weeds.push(w);
       S.tap(g, () => part(), 'wier' + i);
     }
@@ -549,8 +551,8 @@ export default {
       carp.floatY = carp.y = 0.3;
       crown.g.visible = !S.gear.crown;
       crown.x = ox + HOME;
-      crown.z = oz + 0.45;
-      crown.floatY = crown.y = 0.24;
+      crown.z = oz + 0.1;
+      crown.floatY = crown.y = 0.22;
       girl.g.visible = true;
       girl.lean = 0;
       if (!uni.away) {
@@ -573,9 +575,9 @@ export default {
         else if (S.where() === 'vijverduik' && !S.playing()) begin(); // (here by a test's jump: dive at once)
         surf.position.x = Math.sin(time * 0.6) * 0.12;
         lamp.intensity += (1.4 - lamp.intensity) * Math.min(1, dt * 4);
-        for (const w of weeds) {
+        for (const [i, w] of weeds.entries()) {
           w.aside += ((w.open ? 1 : 0) - w.aside) * Math.min(1, dt * 4);
-          w.g.rotation.z = Math.sin(time * 1.1 + w.ph) * 0.06 + w.aside * w.to * 1.15;
+          w.g.rotation.z = Math.sin(time * 1.1 + w.ph) * 0.06 + w.aside * (1.05 + (i % 3) * 0.12);
         }
         for (const d of ducks) {
           d.kick = Math.max(0, d.kick - dt);
@@ -600,6 +602,7 @@ export default {
           carp.floatY = carp.y = 0.3 + Math.sin((Math.min(1, k * 2) * Math.PI) / 2) * 1.5;
           carp.setFrame(1 + (Math.floor(swim * 7) % 2));
           if (k >= 1) carp.g.visible = false;
+          if (got < 0) crown.z = oz + 0.45;
         } else {
           carp.setFrame(wake > 0 ? 1 + (Math.floor(wake * 8) % 2) : 0);
           zzz -= dt;
