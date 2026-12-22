@@ -4,7 +4,6 @@
 //               sails the whole brook by itself, ducks under the two footbridges, tips down the little fall onto the sand
 //               and out to sea, where it goes soggy and sinks. By the time she is back at the pond another lies folded
 //               on the bank. A tap on it as it sails gives it a spin.
-//   waterWheel  a little wooden wheel in the brook at the gardens, turning by itself; a tap and it spins fast, splashing
 //   reeds       a clump of reeds at the duck pond's far edge that rustles now and then and peeps; a tap and the reeds part,
 //               four ducklings paddle out in a row, round the pond, and back in
 //   nest        a nest on a window sill: a cheep now and then gives it away; a tap and three beaks open wide
@@ -227,78 +226,6 @@ export function paperBoat(S, o) {
         sink = Math.min(1, sink + dt * 0.25);
         d = path.L;
         if (sink >= 1) wait = 6;
-      }
-    }
-  };
-}
-
-/** a little water wheel standing in the brook at (x, y, z), the water running along `dir` (radians, as rotation.y), its
- *  axle on a post on the bank to its south (`side` 1) or north (-1) */
-export function waterWheel(S, x, y, z, dir, side = 1) {
-  const g = new THREE.Group(),
-    wheel = new THREE.Group(),
-    wood = paper('#a97c4f'),
-    wood2 = paper('#8d6a48'),
-    R = 0.5;
-  g.position.set(x, y, z);
-  g.rotation.y = dir;
-  S.root.add(g);
-  wheel.position.set(0, 0.4, 0);
-  wheel.userData.live = true;
-  g.add(wheel);
-  // two rims of card with spokes, paddles between them
-  for (const s of [-1, 1]) {
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(R - 0.03, 0.025, 6, 20), wood2);
-    ring.position.z = s * 0.07;
-    ring.castShadow = true;
-    wheel.add(ring);
-    for (let i = 0; i < 4; i++) {
-      const sp = box(R * 2 - 0.08, 0.035, 0.02, wood2);
-      sp.position.z = s * 0.07;
-      sp.rotation.z = (i / 4) * Math.PI;
-      wheel.add(sp);
-    }
-  }
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2,
-      p = box(0.04, 0.16, 0.18, wood);
-    p.position.set(Math.cos(a) * (R - 0.04), Math.sin(a) * (R - 0.04), 0);
-    p.rotation.z = a;
-    wheel.add(p);
-  }
-  const hub = box(0.1, 0.1, 0.22, wood2);
-  wheel.add(hub);
-  // the axle out to a post on the bank
-  const ax = box(0.05, 0.05, 0.62, wood2);
-  ax.position.set(0, 0.4, side * 0.33);
-  g.add(ax);
-  const post = box(0.1, 0.56, 0.1, wood);
-  post.position.set(0, 0.28, side * 0.62);
-  g.add(post);
-  const c = Math.cos(dir),
-    s = Math.sin(dir);
-  // (local z is across the water: in the world that is (sin, cos) of the turn)
-  S.solid({ x, z, r: 0.3 });
-  S.solid({ x: x + s * side * 0.62, z: z + c * side * 0.62, r: 0.1 });
-  let v = 1,
-    drip = 0;
-  S.tap(g, () => {
-    v = 7;
-    S.sfx.splash(0.8);
-    S.confetti(x, y + 0.5, z, ['#bfe3ec', '#e6f6f9', '#9fd0dc'], 14, S.circleGeo, 2.2);
-  });
-  return {
-    g,
-    state: () => ({ speed: +v.toFixed(2) }),
-    tap: () => g.traverse(q => q.userData.tap && q.userData.tap()),
-    step({ dt }) {
-      v += (1 - v) * Math.min(1, dt * 0.5);
-      wheel.rotation.z -= dt * v * 0.9;
-      // drops off the paddles as they come up out of the water
-      drip -= dt * v;
-      if (drip <= 0) {
-        drip = 1.4;
-        if (near(S, x, z, 9)) S.confetti(x + c * 0.4, y + 0.45, z - s * 0.4, ['#cfeaf0', '#e6f6f9'], v > 2 ? 5 : 2, S.circleGeo, 0.7);
       }
     }
   };

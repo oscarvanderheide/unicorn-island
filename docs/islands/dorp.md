@@ -10,7 +10,7 @@ been written down yet.
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| The gardens, south of the brook (2026-12-22) | A small flower garden with an orchard. Nobody keeps the beds now (the gardener went to the meadow's farm), the fruit picker the cart. **To be rebuilt: [market garden plan](dorp-market-garden-plan.md)** | **Field**, west: the rows she sows and picks (dug soil), roses, sunflowers and spikes in clumps at its back, two butterflies, a picket fence on the west side. **Yard**, sandy ground, east: the well with the can, the shed with its sprinkler. **Orchard**, grass, north: fruit trees in a row, the hammock between two big trees, the fruit cart and its picker | the strip between field and yard: the way in and the walk with the can |
+| The market garden, south of the brook (2026-12-22, [plan and what was built](dorp-market-garden-plan.md)) | A market garden. The woman of the cart keeps it | **Apple run**, grass, along the brook west of the lane: two fruit trees over a trough, the big water wheel, three tilting gutters on a post, the woman with her basket at their end, her cart at the lane. Three more fruit trees down the west side; the lawn before it stays open. **Nap corner**, lawn, east of the lane: the hammock between two old trees. **Flower garden**, south of the low clipped hedge, west: her cutting border at the hedge's foot (roses, sunflowers, spikes), a stone path round nine heaps of earth, her own odd flowers in four of them, two butterflies. **Greenhouse and shed**, south-east, at the lane's end: the flower table in the open door, the shed with its sprinkler beside it | the lane with its one opening in the hedge; the lawn south of the apple run |
 | Her garden, on the shelf | The front garden of her own house. She keeps it | **Door**, lawn: two flower pots, the edged flower bed at the east wall, the stones to the stair. **Washing**, lawn, west: the line and its basket. **Front edge**: tulips curling round the west corner, daisies at the bend, the low picket fence, the pinwheel; round trees behind the house | the lawn between door and tulips: the start of the game, and the view down on the village |
 | The babies' pen, on the shelf's east side | A small paddock beside her house, for the baby unicorns of earlier rounds. Empty in a first game | **Pen**, the same lawn: rails, a gate in the south, two round trees in front. No trough, shelter or trodden earth, and no way to the gate | the babies |
 | The square | A village square, kept by the people who live on it | **Fountain**, cobbles, middle: pigeons, bubbles, the dog. **Houses** round the north side, doorsteps on the cobbles: clothes shop, the lady at her window, the accordion player on his step, the post office with the postman's round, grandma's. Lanterns on the south edge | the cobbles south of the fountain: running, the pigeons |
@@ -25,8 +25,8 @@ been written down yet.
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 
 - **Shore lawn**: the apple crates stand by the zipline's post, while the fruit cart and picker are across the brook; the kennel is a lawn and a lane away from the square where the dog is. Both have a use (the crates give her an apple, the dog goes into the kennel), but nothing around them says why they stand here. Swap test: they could trade places on this lawn and nobody would mind.
-- **North bank**: the water wheel turns and drives nothing; the lantern at (3.5, 6.5) stood between two footbridges, and one is gone.
-- **Pinwheels**: four on the island (her garden, the playground's way, the pond, the gardens' south-west corner outside the fence). Only the first has a reason; the one by the pond spins beside the birdwatcher.
+- **North bank**: the lantern at (3.5, 6.5) stood between two footbridges, and one is gone. (The water wheel that drove nothing is gone too: a big one drives the apple run.)
+- **Pinwheels**: three on the island (her garden, the playground's way, the pond). Only the first has a reason; the one by the pond spins beside the birdwatcher.
 - **The park's arch** leads from one lawn to another: the ground is the same on both sides.
 - Behind or before a fence wrongly: nothing. The field's picket fence closes one side only, and the pen's trees hide its gate from the bend.
 
@@ -181,7 +181,7 @@ Built as the brief says, with these changes:
 - Playground: the girl builds her sand castle with a spade, cheers, pats it, jumps it flat; the two children no longer
   trade places. Jumping into the pond stays ("its kind of fun").
 
-- **The kitchen gardens are a farm** (first: "it feels like everything is randomly spread"; of a first try that lined
+- (Until 2026-12-22, when the market garden took its place:) **The kitchen gardens are a farm** (first: "it feels like everything is randomly spread"; of a first try that lined
   the same props up: "like think of an actual farm. where would we place things relative to one another"). The plan is
   Claude's:
   - North-east, the **fruit cart** among its own fruit trees ("too close to the farmland" by the beds; "the northeast part

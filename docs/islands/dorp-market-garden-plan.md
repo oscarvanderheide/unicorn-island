@@ -1,4 +1,4 @@
-# The village's market garden: plan (2026-12-22, proposed by Claude, awaiting Oscar's go)
+# The village's market garden: plan (2026-12-22, proposed by Claude; Oscar: "yeah build") and what was built
 
 Oscar, 2026-12-22, about the flower garden south of the brook: "feels stupid now that its no longer about vegetable
 growing. not nice that we have the same well as in the farm area on meadow ... low effort filler shit which is not nice
@@ -33,3 +33,23 @@ big trees with it), fruit trees (moved to the wheel), the loose apples and the d
 
 **Build order:** the flower table alone in a small test page first (`physical-toy-design`); then land, hedge, greenhouse
 and planting; then the apple run and the woman; then bouquets and window boxes. Oscar looks after each.
+
+## Built (2026-12-22, the same evening; awaiting Oscar's look)
+
+- **Files:** `ownflower.js` (a flower as one word, its petals and drawing), `flowertable.js` (the sheet), `flowertable.html`
+  (the sheet alone, to try), `greenhouse.js`, `flowerplot.js` (heaps, growing, what each petal does), `applerun.js`,
+  `market.js` (cart, woman, bouquet, window boxes). Tests: `t-dorp-garden.mjs` (`ONLY=flowers|run|fetch|full|bouquet`),
+  `t-dorp-gardenwalk.mjs`. Toys: `kas`, `bloementuin`, `waterrad` (the run), `kraam`.
+- **Saved** in `gear.tuin`: `spots` (what stands in each heap), `shapes` (petals she has cut beyond the first four),
+  `known`, `boxes` (each house's flowers).
+- **Petals:** nine. Round, pointed, heart and tulip from the start; zigzag, sail, ray, butterfly wing and cloud are cut
+  by the woman, one for each full basket (five fruits).
+- **Own ideas while building:** a planted flower pulled up with a finger is in her hand again; flowers change places when
+  she plants over one; tulip flowers ring a note for their paper, so a row is a tune; butterfly ones fly off their stem
+  and come back; any picked flower can be planted; a fruit drops into the trough by itself now and then, so the run is
+  seen at work.
+- **The hedge's border** keeps three kinds of ordinary flowers, so a bouquet does not need the flower table.
+- **Hammock** east of the lane as on the map. The scarecrow on the meadow was left alone (Oscar: "the scarecrow position
+  isnt nice though. but keep it for now i will go over meadow later").
+- **The run's fruit** is `applestack.js` fruit in the state `run`: moved by `applerun.js`, a ball again once it falls off.
+  A tree in front of the run hides her from the low camera: keep that lawn open.

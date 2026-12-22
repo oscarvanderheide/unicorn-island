@@ -20,7 +20,7 @@ export default async function (t) {
   if (only.includes('wheel')) {
     await t.ev(`__p.placeAt(-5.6, 9.6)`); await t.sleep(wait);
     await t.shot('tmp-shots/brook-wheel.png');
-    await t.ev(`__p.toyDo('waterrad', 'tap')`); await t.sleep(800);
+    await t.ev(`__p.toyDo('waterrad', 'spin')`); await t.sleep(800);
     await t.shot('tmp-shots/brook-wheel-tap.png');
   }
   if (only.includes('ducks')) {
