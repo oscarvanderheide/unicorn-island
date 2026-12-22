@@ -118,7 +118,13 @@ const FERN = {
           x = 95 + Math.sin(b) * l * t,
           y = 118 - Math.cos(b) * l * t,
           q = (1 - t) * 14 + 4;
-        for (const s of [-1, 1]) piece(g, col, E(x + Math.cos(b) * s * q * 0.55, y + Math.sin(b) * s * q * 0.55, q * 0.75, 3.8, b + s * 0.35), 0.4);
+        for (const s of [-1, 1])
+          piece(
+            g,
+            col,
+            E(x + Math.cos(b) * s * q * 0.55, y + Math.sin(b) * s * q * 0.55, q * 0.75, 3.8, b + s * 0.35),
+            0.4
+          );
       }
     }
   }
@@ -147,7 +153,12 @@ export const ALPENROSE = {
     ])
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * 6.283 + R();
-        piece(g, i % 2 ? '#d9708f' : '#e78fa6', E(cx + Math.cos(a) * 9 * r, cy + Math.sin(a) * 7 * r, 7.6 * r, 7 * r), 0.5);
+        piece(
+          g,
+          i % 2 ? '#d9708f' : '#e78fa6',
+          E(cx + Math.cos(a) * 9 * r, cy + Math.sin(a) * 7 * r, 7.6 * r, 7 * r),
+          0.5
+        );
         if (i === 4) {
           piece(g, '#f0a9bb', E(cx, cy - 1, 6.5 * r, 6 * r), 0.5);
           ink(g, '#fbe3e4', E(cx, cy, 2.4, 2.2));
@@ -176,7 +187,12 @@ export const GENTIAN = {
       piece(g, '#4d66ad', C(60 + (x - 60) * 0.4, 80, x, y, 4, 8 * k), 0.4);
       for (let i = 0; i < 5; i++) {
         const a = (i / 5) * 6.283 - 1.57;
-        piece(g, i % 2 ? '#5673c4' : '#6a8bd8', E(x + Math.cos(a) * 9.5 * k, y + Math.sin(a) * 7.5 * k, 8 * k, 5.4 * k, a), 0.5);
+        piece(
+          g,
+          i % 2 ? '#5673c4' : '#6a8bd8',
+          E(x + Math.cos(a) * 9.5 * k, y + Math.sin(a) * 7.5 * k, 8 * k, 5.4 * k, a),
+          0.5
+        );
       }
       ink(g, '#eef1fb', E(x, y, 4 * k, 3.4 * k));
     }
@@ -308,7 +324,10 @@ export function turf(S, rocks, short = () => false) {
       }
     }
   });
-  S.root.add(back.mesh(paper('#93a558', { side: THREE.DoubleSide })), front.mesh(paper('#b3bd68', { side: THREE.DoubleSide })));
+  S.root.add(
+    back.mesh(paper('#93a558', { side: THREE.DoubleSide })),
+    front.mesh(paper('#b3bd68', { side: THREE.DoubleSide }))
+  );
 }
 /** layers of other rock round the faces. rocks: [{ pts, h }]; each gets bands at uneven heights, wavering a little */
 export function strata(S, rocks, base, cols = ['#a89d97', '#bfb5ac', '#a0979a']) {
@@ -330,7 +349,12 @@ export function strata(S, rocks, base, cols = ['#a89d97', '#bfb5ac', '#a0979a'])
             const q = at(s) + (up ? wide(s) : 0);
             return [x + nx * off, q, z + nz * off, s * 0.4, q * 0.4];
           };
-        sheets[k % cols.length].quad(c(ax, az, anx, anz, as, 1), c(bx, bz, bnx, bnz, bs, 1), c(bx, bz, bnx, bnz, bs, 0), c(ax, az, anx, anz, as, 0));
+        sheets[k % cols.length].quad(
+          c(ax, az, anx, anz, as, 1),
+          c(bx, bz, bnx, bnz, bs, 1),
+          c(bx, bz, bnx, bnz, bs, 0),
+          c(ax, az, anx, anz, as, 0)
+        );
       }
     }
   });
@@ -361,7 +385,13 @@ export function rockGarden(S, list) {
       cv.width = CW * COLS;
       cv.height = CH * ROWS;
       const g = cv.getContext('2d');
-      cells.forEach(({ D, v }, i) => g.drawImage(cutout(D.w, D.h, q => D.draw(q, v), PAPER, 2, 3), (i % COLS) * CW, Math.floor(i / COLS) * CH));
+      cells.forEach(({ D, v }, i) =>
+        g.drawImage(
+          cutout(D.w, D.h, q => D.draw(q, v), PAPER, 2, 3),
+          (i % COLS) * CW,
+          Math.floor(i / COLS) * CH
+        )
+      );
       return cv;
     });
   map.colorSpace = THREE.SRGBColorSpace;
@@ -391,8 +421,17 @@ export function rockGarden(S, list) {
       // a trail lies over the rim and hangs a little off the face, further off at its loose end; the others lean out from their foot
       const rows =
         k === 'trail'
-          ? [row(y + 0.05, off - 0.1, 0), row(y + 0.01, off + 0.05, 0.09), row(y - H * 0.5, off + 0.06, 0.55), row(y - H * 0.93, off + 0.13, 1)]
-          : [row(y + H, off + (k === 'fern' ? 0.16 : 0.02), 0), row(y + H * 0.45, off + 0.03, 0.55), row(y - H * 0.03, off, 1)];
+          ? [
+              row(y + 0.05, off - 0.1, 0),
+              row(y + 0.01, off + 0.05, 0.09),
+              row(y - H * 0.5, off + 0.06, 0.55),
+              row(y - H * 0.93, off + 0.13, 1)
+            ]
+          : [
+              row(y + H, off + (k === 'fern' ? 0.16 : 0.02), 0),
+              row(y + H * 0.45, off + 0.03, 0.55),
+              row(y - H * 0.03, off, 1)
+            ];
       for (let r = 0; r < rows.length - 1; r++) sheet.quad(rows[r][0], rows[r][1], rows[r + 1][1], rows[r + 1][0]);
     };
   list.forEach((q, i) => {
@@ -407,7 +446,15 @@ export function rockGarden(S, list) {
         const d = (j - (n - 1) / 2) * 0.62 * k,
           f = onFace(q.pts, f0.x + f0.nz * d, f0.z - f0.nx * d);
         // (the middle ones the longest)
-        put('trail', pick(j), f, q.y, k * (1.05 - Math.abs(j - (n - 1) / 2) * 0.2 + (R() - 0.5) * 0.2), 0.08 + (j % 2) * 0.02, { flip: j % 2, turn: q.turn });
+        put(
+          'trail',
+          pick(j),
+          f,
+          q.y,
+          k * (1.05 - Math.abs(j - (n - 1) / 2) * 0.2 + (R() - 0.5) * 0.2),
+          0.08 + (j % 2) * 0.02,
+          { flip: j % 2, turn: q.turn }
+        );
       }
     } else if (q.kind === 'cushion') {
       shelf.push([f0, q.y, k]);
