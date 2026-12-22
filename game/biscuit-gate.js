@@ -448,10 +448,12 @@ export function biscuitGate(S) {
   let wished = false,
     bearIn = 0,
     glitter = 0,
-    falls = 0;
+    falls = 0,
+    fallT = 0;
   const starFalls = () => {
     let t = 0;
     falls++;
+    fallT = 0;
     const x0 = girl.x,
       film = {
         name: 'starfalls',
@@ -462,6 +464,7 @@ export function biscuitGate(S) {
         step(dt) {
           const was = t;
           t += dt;
+          fallT = t;
           const hit = m => was < m && t >= m;
           girl.walking = false;
           girl.view = 'side';
@@ -472,21 +475,21 @@ export function biscuitGate(S) {
           }
           if (hit(0.3)) {
             film.look = [ox - 5, oz + 0.5];
-            film.shot = { ...film.shot, span: 23, ly: 4.6, rise: 0.05, riseTall: 0.08 };
+            film.shot = { ...film.shot, span: 23, ly: 5.9, rise: 0.05, riseTall: 0.08 };
           }
           // down out of the sky, over the wall, and gone behind the doors
-          const k = (t - 1.4) / 2.1;
+          const k = (t - 1.2) / 3;
           if (k >= 0 && k < 1) {
             const x = ox - 17 + 17 * k,
-              y = 12.5 - 11.5 * k * k,
-              z = oz - 1.6 - 1.6 * k;
-            lost.put({ x, y, z, spin: -t * 5, glow: 1 });
+              y = 9.1 - 4.6 * k * k * k,
+              z = oz + 1.2 - 4.4 * k;
+            lost.put({ x, y, z, spin: -t * 5, size: 1.7, glow: 1 });
             if (Math.floor(t * 16) !== Math.floor(was * 16)) S.confetti(x, y + 0.4, z, GOLD, 3, S.starGeo, 0.7);
           } else lost.put(null);
-          if (hit(1.4)) (sfx.whistle || sfx.whoosh)();
-          if (hit(3.5)) {
+          if (hit(1.2)) (sfx.whistle || sfx.whoosh)();
+          if (hit(4.1)) {
             sfx.chime();
-            S.confetti(ox, 3.6, oz - 2.6, GOLD, 26, S.starGeo, 3);
+            S.confetti(ox, 7.1, oz - 2.6, GOLD, 26, S.starGeo, 3);
           }
           // back to the two of them: she hops, there it went!
           if (hit(5.4)) {
@@ -517,7 +520,7 @@ export function biscuitGate(S) {
     glitter -= dt;
     if (glitter < 0) {
       glitter = 0.5;
-      S.confetti(ox + (Math.random() - 0.5) * 2.4, 3.3, oz - 2.4, GOLD, 3, S.starGeo, 1.7);
+      S.confetti(ox + (Math.random() - 0.5) * 2.4, 6.9, oz - 2.4, GOLD, 3, S.starGeo, 1.7);
     }
   };
   function guide(doors) {
@@ -762,6 +765,8 @@ export function biscuitGate(S) {
   }
   return {
     entry,
+    // (for a test: the star's fall behind the doors)
+    fall: starFalls,
     shots: [clearing],
     step,
     state: () => ({
@@ -772,6 +777,7 @@ export function biscuitGate(S) {
       town: !!gear.biscuitOpen,
       bear: parent.visible,
       starFalls: falls,
+      fallT,
       hugs,
       huggingBear: hugT < 0 ? null : join >= 0 ? 'all' : family.indexOf(chosen),
       family: family.map(b => S.onScreen(ox + b.position.x, b === parent ? 0.7 : 0.44, oz + b.position.z)),

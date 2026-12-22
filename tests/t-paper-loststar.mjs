@@ -72,8 +72,10 @@ export default async function (t) {
     }
     ok(await until(async () => (await toy('voyage')).blasts && (await star()) === 'cake'), 'the star is thrown to the island');
     ok(await until(async () => (await toy('koek')).starFalls), 'off the rainbow: it comes down behind the doors');
-    await t.sleep(2500);
-    await shot('falls');
+    for (const a of [2, 2.8, 4, 7.5]) {
+      await until(async () => (await toy('koek')).fallT >= a);
+      await shot('falls-' + a);
+    }
     ok(await until(async () => !(await t.ev('__p.info().playing'))), 'and she can walk');
   }
 
