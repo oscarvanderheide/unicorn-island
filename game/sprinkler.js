@@ -10,7 +10,8 @@ import { THINGS } from './things.js';
 const WATER = ['#cfeaf0', '#e8f4f6', '#bfe3ec'],
   PETALS = ['#fcf8f1', '#f4a6c4', '#f2c65c', '#f8dde4'];
 
-/** o: { door: [x, z] where she stands at the shed's door, inside: [x, y, z] where it stands in the shed, y: the ground,
+/** o: { door: [x, z] where she stands at the shed's door to take it, look: [x, z] beside the doorway, where she hides
+ *  nothing of what is in there, inside: [x, y, z] where it stands in the shed, y: the ground,
  *  open(secs): the shed's door swings open, ok(x, z): a flower may grow here, wet: [{ at: () => [x, z], hit() }] who the
  *  spray can wake } (all in the set's own measure) */
 export function sprinkler(S, o) {
@@ -112,8 +113,8 @@ export function sprinkler(S, o) {
     const putting = mode === 'held';
     o.shed.peek(putting ? 4 : 12);
     S.walkThen(
-      o.door[0] + ox,
-      o.door[1] + oz,
+      (putting ? o.door : o.look)[0] + ox,
+      (putting ? o.door : o.look)[1] + oz,
       () => {
         if (!putting || mode !== 'held') return;
         S.hands.free(C);
@@ -187,6 +188,10 @@ export function sprinkler(S, o) {
       {
         const k = first ? 1 : Math.min(1, dt * 9);
         first = false;
+        // (in the shed it stands square to the doorway: turned after the camera, half of it went into the shed's back. Oscar,
+        // 2026-12-22: "the sprinkler in the shed is partly hidden")
+        const turns = mode === 'shed' ? 0 : 0.85;
+        card.turns = (card.turns ?? turns) + (turns - (card.turns ?? turns)) * k;
         card.x += (g.position.x + ox - card.x) * k;
         card.z += (g.position.z + oz - card.z) * k;
         card.floatY = card.y = card.y + (g.position.y - card.y) * k;

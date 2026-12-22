@@ -184,6 +184,9 @@ All three passes are on main and on the test address. What stands, and where it 
 - **Playground children** (`sandkids.js`): the sisters' own doll in another look, not a new drawing. One pats the
   mound, the other rolls a kicked ball back; they trade places. She flattens the mound by running over it, and a tap
   on the flat mound has her help.
+  What they do by themselves is heard only from close by, softly, fading out by five and a half steps (Oscar,
+  2026-12-22: her digging was heard "throughout the entire island its driving me insane").
+  `tests/t-dorp-sandsound.mjs`.
 - **Tests**: `tests/t-dorp-walk.mjs` walks every lane with real taps at 750 × 313, there and back (more than four taps
   a leg is too many), and checks that the brook cannot be crossed off its bridges. `t-dorp-brook`, `t-dorp-post`,
   `t-dorp-letters`, `t-paper-pond` and `t-dorp-houses` run on the new ground. `t-paper-dorp.mjs` still describes the
