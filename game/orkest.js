@@ -1087,6 +1087,20 @@ export function orkest(S, o) {
         g.position.set(p[0], p[1] + Math.sin(k * Math.PI) * 0.18, p[2]);
         g.rotation.z = Math.sin(k * Math.PI * 2) * 0.2;
         if (k >= 1) arrive(s);
+      } else if (s.mode === 'los' && !s.hers && !o.open()) {
+        // (from an instrument that only lies there: off towards the king it goes, but it is so faint a note that halfway it
+        //  sinks to the floor)
+        const k = clamp01(s.t / 1.5),
+          to = o.king.nose(),
+          u = 0.62 * (1 - (1 - k) * (1 - k));
+        g.position.set(
+          s.p0[0] + (to[0] - s.p0[0]) * u,
+          s.p0[1] + 0.3 * Math.sin(Math.min(1, k * 1.6) * Math.PI) - Math.max(0, s.p0[1] - 0.15) * k * k * k,
+          s.p0[2] + (to[2] - s.p0[2]) * u + 0.1
+        );
+        g.rotation.z = k * k * 1.5;
+        size *= 1 - 0.45 * k;
+        if (k >= 1) drop(s);
       } else if (s.mode === 'los') {
         // (nobody to float to: it rises a little, and is gone)
         const k = clamp01(s.t / 0.9);

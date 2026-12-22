@@ -31,6 +31,7 @@ export default async function (t) {
     await t.sleep(2500); await tapOn('brake'); await t.sleep(1500);
     for (let i = 0; i < 8 && !(m = await M()).shown; i++) { await tapOn('brake'); await t.sleep(900); await tapOn('wheel'); await t.sleep(1200); await tapOn('brake'); await t.sleep(1200); }
     await shot('tap-droog'); await tapOn('ball'); await t.sleep(1500); m = await M(); ok(m.place !== 'wheel', `held and dry, one tap: it is out (${m.place})`); await shot('tap-uit');
+    await t.ev(`__p.tap('draakje')`); ok(await until(`__p.toy('drakenmolen').film !== null`, 14), 'the ball in her arms, a tap on the dragon: she gives it to him');
   }
   if (!only || only === 'rules') {
     await put('mill');

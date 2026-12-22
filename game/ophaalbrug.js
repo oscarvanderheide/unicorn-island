@@ -34,6 +34,12 @@ export function ophaalbrug(S, { box, stage, floor, west, east }) {
   for (const s of [-1, 1]) box(0.14, 0.18, LEN, '#8d6a48', s * 0.98, -0.12, LEN / 2, 0, g);
   // two iron bands under it (what shows while it stands up)
   for (const z of [0.7, 1.7, 2.7]) box(2.0, 0.03, 0.16, '#8a8390', 0, -0.16, z, 0, g);
+  // (a boss of iron on either end of the middle band; the right one has come loose, see below)
+  {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.07, 6), paper('#a59db0'));
+    m.position.set(-0.62, -0.2, 1.7);
+    g.add(m);
+  }
   S.glue(g);
   // the two posts it hangs from (low and wide apart: the castle's door shows between them)
   for (const s of [-1, 1]) {
@@ -177,13 +183,12 @@ export function ophaalbrug(S, { box, stage, floor, west, east }) {
   }
 
   /* ---------------- the loose fitting, which has waited years to fall ---------------- */
-  const fit = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.05, 6), paper('#9c93a6'));
+  const fit = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.07, 6), paper('#a59db0'));
   fit.userData.live = true;
   fit.castShadow = true;
   root.add(fit);
   const FIT = [BX + 0.55, C + 2.1, HINGE + 0.62];
-  fit.rotation.x = Math.PI / 2;
-  fit.position.set(...FIT);
+  const seat = new THREE.Vector3();
   let fall = -1;
 
   /* ---------------- what the moat does when the bridge comes down ---------------- */
@@ -358,6 +363,10 @@ export function ophaalbrug(S, { box, stage, floor, west, east }) {
       } else if (fall < 0) {
         // (it rides on the bridge's underside)
         fit.visible = down < 0.02;
+        seat.set(0.62, -0.2, 1.7).applyEuler(g.rotation).add(g.position);
+        fit.position.copy(seat);
+        fit.rotation.x = g.rotation.x;
+        [FIT[0], FIT[1], FIT[2]] = [seat.x, seat.y, seat.z];
       }
       for (const q of swans) q.step(dt);
     }

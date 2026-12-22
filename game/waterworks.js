@@ -1648,6 +1648,8 @@ export function waterworks(S, o) {
     idle = 0;
     creak = 0;
     grab = { k, id: pointer, x0: cx, y0: cy, moved: false, click: 0 };
+    if (pipes[k]) pipes[k].to = undefined;
+    if (dams[k]) dams[k].to = undefined;
     if (k === 'a' || k === 'b') {
       grab.side = p[0] < pipes[k].at[0] ? -1 : 1;
       grab.off = pipes[k].ang - lean(k, p);
@@ -1708,8 +1710,9 @@ export function waterworks(S, o) {
     }
     if (!tapped) return;
     // only touched: it moves a little under her finger, so she feels that it is loose
-    if (k === 'a' || k === 'b') pipes[k].shake = 1;
-    else if (k === 'd1' || k === 'd2') dams[k].shake = 1;
+    // (and what can only go to and fro goes over at a tap, as every handle in the game does: `to`, in the step)
+    if (k === 'a' || k === 'b') pipes[k].to = pipes[k].ang > 0 ? -LEAN : LEAN;
+    else if (k === 'd1' || k === 'd2') dams[k].to = net[k] > 0.5 ? 0 : 1;
     else if (k === 'stone') stone.shake = 1;
     else if (k === 'duck') {
       duck.shake = 1;
@@ -1771,6 +1774,25 @@ export function waterworks(S, o) {
           ? [...SLOT, 0]
           : [clamp(stone.x, POOL[p].x0 + 0.22, POOL[p].x1 - 0.2), POOL[p].y0 + 0.17, -0.1];
   function stepStone(dt) {
+    for (const k of ['a', 'b']) {
+      const q = pipes[k];
+      if (q.to === undefined) continue;
+      q.ang += clamp(q.to - q.ang, -dt * 2.2, dt * 2.2);
+      net[k] = q.ang / (2 * SPLIT);
+      if (q.ang === q.to) {
+        q.to = undefined;
+        sfx.knock();
+      }
+    }
+    for (const k of ['d1', 'd2']) {
+      const q = dams[k];
+      if (q.to === undefined) continue;
+      net[k] += clamp(q.to - net[k], -dt * 2, dt * 2);
+      if (net[k] === q.to) {
+        q.to = undefined;
+        sfx.knock();
+      }
+    }
     stone.shake = Math.max(0, stone.shake - dt * 2.5);
     if (net.stone === 'held') return;
     if (net.stone === 'air') {

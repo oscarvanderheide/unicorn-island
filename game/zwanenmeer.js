@@ -658,8 +658,20 @@ export function zwanenmeer(S, { box, root, land }) {
         lz = p[1] - OZ,
         far = q => Math.hypot(q.out[0] - lx, q.out[1] - lz),
         under = lx > 6.0 && lx < 7.8 && lz > 4.6 && lz < 7.9,
-        dock = !under && room(lx, lz) < 0.05 ? DOCKS.reduce((a, b) => (far(a) < far(b) ? a : b)) : null;
-      goal = { x: dock ? dock.x : lx, z: dock ? dock.z : lz, dock, t: 0 };
+        // (the dark under the stone arch, its stones and the chick in it: as close before it as the boat can lie)
+        dark = lx > 11.1 && lx < 14.1 && lz > 0.6 && lz < 4.7,
+        dock = !under && !dark && room(lx, lz) < -0.35 ? DOCKS.reduce((a, b) => (far(a) < far(b) ? a : b)) : null;
+      let gx = lx,
+        gz = lz;
+      if (dark) [gx, gz] = [12.6, 5.0];
+      else if (!under && !dock)
+        // (a finger on the very edge: along the bank, not out of the boat)
+        for (let i = 0; i < 12 && room(gx, gz) < 0.4; i++) {
+          const [ax, az] = away(gx, gz);
+          gx += ax * 0.08;
+          gz += az * 0.08;
+        }
+      goal = { x: dock ? dock.x : gx, z: dock ? dock.z : gz, dock, t: 0 };
       return { x: p[0], z: p[1] };
     },
     lets: o => kids.some(k => k.f.mesh === o) || parents.some(p => p.mesh === o),

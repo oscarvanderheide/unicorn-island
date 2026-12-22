@@ -1960,13 +1960,13 @@ export function draaimolen(S, o) {
             ly: 0.78
           });
         // (behind it: the tent would stand between her and the camera, so the camera walks round it to the west;
-        //  at its east side she is in plain view from the front)
+        //  at its east side she is in plain view from the front, and further back the workshop has a picture of its own)
         const back = wz - girl.z,
           ease = (v, a, b) => smooth(clamp((v - a) / (b - a), 0, 1));
-        if (S.where() === 'kasteel' && back > 0.6 && back < 9 && !S.playing() && !S.flying()) {
+        if (S.where() === 'kasteel' && back > 0.6 && back < 5.8 && !S.playing() && !S.flying()) {
           const k =
             ease(back, 0.6, 2.6) *
-            ease(9 - back, 0, 1.6) *
+            ease(5.8 - back, 0, 1.3) *
             ease(girl.x > wx ? 3.4 - girl.x + wx : 5 + girl.x - wx, 0, 1.8);
           if (k > 0) S.lens({ yaw: -0.95 * k, rise: 0.28 + 0.14 * k });
         }

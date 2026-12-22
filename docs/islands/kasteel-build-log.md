@@ -114,3 +114,27 @@ A fresh player at 750 × 313, told nothing, spent 240 moves in the valley and ne
 - A tap on the gate or the lantern shakes them: the bars are heavy, the cold lantern sags on the same rope.
 - Nobody walks behind the wheel or the house any more (small mountains stand there), nor into the lake's hedge.
 - The water on a held wheel falls over its face, and the mist has a soft underside from the air.
+
+## The new carousel in the east wing: built
+
+`game/draaimolen.js`: she picks any of eight mounts and may change over while it turns, winds it with the big key (the other way round it
+goes backwards), pushes and brakes it by hand, catches rings, and the baby dragon goes green on his first round and loves it from the
+second. It stands at (19.6, -7.6): the place its front needs. The camera swings round it when she walks behind, and looks over its roof
+at the workshop. All seven parts of `t-paper-draaimolen.mjs` played, 0 CONTINUITY lines.
+
+## The second blind playtest and what it changed
+
+Another fresh player went from the landing through the mill (43 moves), pond, maze (40), both workshops, the lion and the bridge into
+the throne hall, and ran out of moves before the king woke. Changed:
+
+- Ball in her arms: a tap on the dragon, or on the ball, gives it to him (before, only walking up to him did).
+- In the swan boat a tap on the dark stone arch goes there; a finger on the water's very edge no longer puts her ashore.
+- The water wall: a tap tips a pipe or slides a dam over, as a drag does.
+- The pictures before both workshops go along when she walks away.
+- In the hall a note from an instrument that only lies there now sinks halfway to the king: too faint. He never counted those, but it
+  looked as if he did.
+- The loose fitting on the drawbridge sits on its iron band, one of a pair (it looked like a floating grey hexagon).
+- The dragon does not walk into water; when something stands between them he flies over it (he used to turn up at her side).
+
+Left as it is: she can stand out of sight behind the arch and the willow; the riding button covers a spot at the lower right of any
+picture; flying out of the maze and back in keeps its turned hedges.

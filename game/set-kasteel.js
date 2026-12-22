@@ -11,7 +11,8 @@
 import { THREE, rng, paper, slab, card, blob, circlePts, whiteEdge, grassMap, grassBump } from './kit.js';
 import { way, ground } from './paths.js';
 import { meadow, bouquet, fountain } from './props.js';
-import { castle, carousel } from './castle.js';
+import { castle } from './castle.js';
+import { draaimolen } from './draaimolen.js';
 import { rozendoolhof, mazePlants, WITROOS } from './rozendoolhof.js';
 import { zwanenmeer, lakePlants, RIET, WILG } from './zwanenmeer.js';
 import { drakenmolen } from './drakenmolen.js';
@@ -23,7 +24,7 @@ import { leeuw } from './leeuw.js';
 import { musician, roseKeeper } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { KK, BACK } from './lands.js';
-import { roseHedge, pennant, goldBall } from './flora.js';
+import { roseHedge, goldBall } from './flora.js';
 import { cardField } from './cardfield.js';
 import { leafPiles } from './leafpile.js';
 import { BUD } from './sweetcards.js';
@@ -362,7 +363,12 @@ export default {
       box(x1 - x0, 0.07, 0.24, STONE.cope, (x0 + x1) / 2, C, -19.2);
 
     /* ---------------- the wings ---------------- */
-    const turn = carousel(S, 18.3, C, -6.7);
+    const turn = draaimolen(S, {
+      x: 19.6,
+      y: C,
+      z: -7.6,
+      dragon: () => (valley.draak.state().friend ? valley.draak : null)
+    });
     for (const [x, z, h] of [
       [25.9, -15.2, 2.7],
       [26.2, -13.8, 3.1],
@@ -654,7 +660,7 @@ export default {
           pad: 0.5
         }),
         // the east wing: the carousel first, the workshop's lit front behind it; then close before the workshop. (The way
-        // between the two goes past the carousel's side, never through its roof)
+        // between the two goes past the carousel's side, and from before the workshop she is seen over its roof)
         V('oost', [15.9, -12.2, 27, -4.2], {
           ax: 19.6,
           fx: 0.35,
@@ -669,20 +675,20 @@ export default {
           pad: 0.4
         }),
         V('werkplaats', [15.9, -19.3, 27, -12.2], {
-          ax: 21.8,
-          fx: 0.1,
+          ax: 22.1,
+          fx: 0.4,
           az: -17,
           fz: 0.3,
           span: 9.6,
           tall: 7.5,
-          rise: 0.16,
+          rise: 0.43,
           ly: 1.75,
           pad: 0.4
         }),
         // the west wing: before the waterworks' rock, and the warm terrace south of it
         V('waterwerk', [-25, -19.3, -10.2, -13], {
           ax: -16.8,
-          fx: 0.25,
+          fx: 0.42,
           az: -16.4,
           fz: 0.3,
           span: 11.6,
@@ -743,7 +749,7 @@ export default {
         { name: 'kasteel', span: 15, tall: 8.5, rise: 0.32 }
       ],
       spots: {
-        draaimolen: [18.3, C + 1.4, -6.7],
+        draaimolen: [19.6, C + 1.4, -7.6],
         raam0: [CX - 1.95 * CK, C + 1.56 * CK, CZ + 0.57 * CK],
         raam1: [CX + 1.95 * CK, C + 1.56 * CK, CZ + 0.57 * CK],
         raam2: [CX, C + 2.86 * CK, CZ + 0.52 * CK]
@@ -768,7 +774,7 @@ export default {
         werk: [WATER[0] - 0.8, WATER[1] + 2.8],
         werkplaats: [WERK[0], WERK[1] + 2],
         dragon: [-18.2, 7.6],
-        carousel: [21.4, -8.4],
+        carousel: [17.4, -4.7],
         fair: [20.6, -11.6],
         inner: [2, -23.4],
         gate: [2, CZ + 2.1 * CK]

@@ -21,7 +21,28 @@ export function befriend(S, c, o = {}) {
     left = null,
     follows = 0,
     air = null,
+    over = null,
+    stuck = 0,
     lost = 0;
+  /** a free spot at her side, on her ground */
+  const beside = () => {
+    const y = S.heightAt(girl.x, girl.z);
+    for (const [dx, dz] of [
+      [-1.7, 0.4],
+      [1.7, 0.4],
+      [-1.4, -0.8],
+      [1.4, -0.8],
+      [-2.4, 0.8],
+      [2.4, 0.8]
+    ]) {
+      const x = girl.x + dx,
+        z = girl.z + dz,
+        h = S.heightAt(x, z);
+      if (h === null || Math.abs(h - y) > 0.25 || !S.land(x, z) || !S.free(x, z, h)) continue;
+      return { x, z, y: h, s: Math.sign(dx) };
+    }
+    return null;
+  };
   const hearts = () => S.confetti(f.x, (f.y || 0) + 0.7, f.z, ['#f4a6c4', '#f8dde4', '#e98f8f'], 10, undefined, 2.3);
   const make = () => {
     friend = true;
@@ -49,6 +70,25 @@ export function befriend(S, c, o = {}) {
     }
     const here = S.land(girl.x, girl.z);
     if (here) left = [girl.x, girl.z];
+    // (one with wings, and something in the way between them: up, and over it)
+    if (over) {
+      over.t += e.dt;
+      const u = Math.min(1, over.t / over.secs),
+        k = u * u * (3 - 2 * u),
+        x0 = f.x;
+      f.x = over.from[0] + (over.x - over.from[0]) * k;
+      f.z = over.from[2] + (over.z - over.from[2]) * k;
+      f.floatY = f.y = over.from[1] + (over.y - over.from[1]) * k + Math.sin(u * Math.PI) * over.high;
+      if (Math.abs(f.x - x0) > 0.002) f.face = Math.sign(f.x - x0);
+      f.walking = false;
+      if (Math.floor(over.t * 5) !== Math.floor((over.t - e.dt) * 5)) sfx.flutter();
+      if (u >= 1) {
+        over = null;
+        f.floatY = undefined;
+        f.hopV = 1.2;
+      }
+      return;
+    }
     // (one with wings, left far behind on a big island: out of sight it takes off, and comes down out of the sky beside her)
     if (air) {
       air.t += e.dt;
@@ -70,20 +110,9 @@ export function befriend(S, c, o = {}) {
     if (o.flies && here && !S.playing() && !S.flying() && Math.hypot(girl.x - f.x, girl.z - f.z) > 9.5) {
       lost += e.dt;
       if (lost > 1.4) {
-        const y = S.heightAt(girl.x, girl.z);
-        for (const [dx, dz] of [
-          [-1.7, 0.4],
-          [1.7, 0.4],
-          [-1.4, -0.8],
-          [1.4, -0.8],
-          [-2.4, 0.8],
-          [2.4, 0.8]
-        ]) {
-          const x = girl.x + dx,
-            z = girl.z + dz,
-            h = S.heightAt(x, z);
-          if (h === null || Math.abs(h - y) > 0.25 || !S.land(x, z) || !S.free(x, z, h)) continue;
-          air = { t: 0, x, z, y: h, s: Math.sign(dx) };
+        const p = beside();
+        if (p) {
+          air = { t: 0, ...p };
           lost = 0;
           return;
         }
@@ -96,8 +125,17 @@ export function befriend(S, c, o = {}) {
         dz = tz - f.z,
         d = Math.hypot(dx, dz) || 1,
         s = Math.min(d, speed * e.dt);
-      if (!S.move(f, (dx / d) * s, (dz / d) * s)) {
-        if (d > 6 && here) {
+      // (one with wings does not wade: at the water's edge it stops, or flies over)
+      const wet = o.flies && S.land(f.x, f.z) && !S.land(f.x + (dx / d) * 0.3, f.z + (dz / d) * 0.3);
+      if (!wet && S.move(f, (dx / d) * s, (dz / d) * s)) stuck = 0;
+      else {
+        if (o.flies && here && (stuck += e.dt) > 0.5) {
+          stuck = 0;
+          const p = beside();
+          if (p) over = { t: 0, ...p, from: [f.x, f.y, f.z], secs: 0.9 + d * 0.16, high: 1.3 + d * 0.32 };
+          return;
+        }
+        if (d > 6 && here && !o.flies) {
           f.x = girl.x - girl.face * gap;
           f.z = girl.z + 0.3;
         }

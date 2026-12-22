@@ -757,6 +757,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
       }
     });
     S.tap(ballHit, () => {
+      if (place === 'arms') return offer();
       if (place === 'rest') {
         if (!S.playing()) S.walkThen(REST[0] + OX, REST[2] + OZ + 0.5, take, 0.5);
       } else if (place === 'dragon') (claim && claim()) || toss();
@@ -867,10 +868,17 @@ export function drakenmolen(S, { box, stage, archGate }) {
     f.hopV = 1.8;
   };
   let taps = 0;
+  const offer = () => {
+    if (film || S.playing()) return;
+    if (Math.hypot(f.x - girl.x, f.z - girl.z) < 2.3) return home();
+    S.walkThen(f.x + (girl.x < f.x ? -1.1 : 1.1), f.z + 0.35, () => place === 'arms' && !film && home(), 0.8);
+  };
   // (`claim`: the court's lion may have a use for his ball, leeuw.js; it says whether it took the tap)
   let claim = null;
   f.onTap = () => {
     if (place === 'lent') return void (f.hopV = 2);
+    // (she has it in her arms: a tap on him gives it to him)
+    if (place === 'arms') return offer();
     if (place !== 'dragon') return sneeze();
     if (claim && claim()) return;
     // his ball, and his fire, turn and turn about
