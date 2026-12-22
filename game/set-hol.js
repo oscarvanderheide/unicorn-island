@@ -256,33 +256,14 @@ export default {
       m.position.set(EXIT.x, 0, EXIT.z);
       root.add(m);
     }
-    // outside, seen through it: sky, a green bank and a pine, a little behind the wall
+    // behind it only dark (Oscar, 2026-12-22: the sky, bank and pine seen through it looked childish)
     {
-      const out = new THREE.Group();
-      out.rotation.y = Math.PI / 2 - EXIT.a;
-      out.position.set(EXIT.x, 0, EXIT.z);
-      root.add(out);
-      const layer = (pts, col, back) => {
-        const m = card(pts, 0.02, new THREE.MeshBasicMaterial({ color: col }), whiteEdge);
-        m.position.z = -back;
-        m.castShadow = false;
-        out.add(m);
-      };
-      layer(arch(AR + 0.35, 2.15), '#dff1f3', 0.32);
-      layer(arch(AR + 0.3, 0.75), '#a9c878', 0.28);
-      layer(
-        [
-          [U0 - 0.75, 0.3],
-          [U0 - 0.45, 0.8],
-          [U0 - 0.57, 0.8],
-          [U0 - 0.3, 1.3],
-          [U0 - 0.03, 0.8],
-          [U0 - 0.15, 0.8],
-          [U0 + 0.15, 0.3]
-        ],
-        '#6f9a62',
-        0.24
-      );
+      const dark = new THREE.MeshBasicMaterial({ color: '#3a343c' }),
+        m = card(arch(AR + 0.35, 2.15), 0.02, dark, dark);
+      m.rotation.y = Math.PI / 2 - EXIT.a;
+      m.position.set(EXIT.x - 0.32 * Math.cos(EXIT.a), 0, EXIT.z - 0.32 * Math.sin(EXIT.a));
+      m.castShadow = false;
+      root.add(m);
     }
     // The first floor under a foot wins, so register the stream before the cave.
     const streamFloor = S.floor(0.074, rect(0.82, -2.75, 6.65, 2.52));
@@ -314,6 +295,8 @@ export default {
 
     /* ---------------- little glowing mushrooms and fireflies: the cave's own light ---------------- */
     // (paper cards that glow; each colour's drawing is cut once)
+    // (a tap: it blinks and bobs, with a little note of its own. Oscar, 2026-12-22)
+    const shrooms = [];
     for (const [x, z, r, c] of [
       [-12.4, -2.5, 0.1, '#bfe9c9'],
       [-8.9, -2.5, 0.12, '#f6e3a0'],
@@ -327,7 +310,24 @@ export default {
     ]) {
       const m = shroomCard(c, r * 2.3, 0.7);
       m.position.set(x, 0, z);
+      m.userData.live = true;
       root.add(m);
+      const q = { m, t: 9 },
+        note = 660 + shrooms.length * 55,
+        hit = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.55, 0.5), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.position.set(x, 0.25, z);
+      root.add(hit);
+      S.tap(
+        hit,
+        () => {
+          q.t = 0;
+          sfx.note(note);
+          setTimeout(() => sfx.note(note * 1.5), 140);
+          S.confetti(...at(x, r * 2.3, z), [c, '#fbf7ee'], 6, S.starGeo, 1);
+        },
+        'zwam' + shrooms.length
+      );
+      shrooms.push(q);
     }
     const flies = new THREE.Group();
     flies.userData.live = true;
@@ -399,6 +399,11 @@ export default {
       S.coins.reward('hol' + i, ...at(GX[i] - 1, 1.4, 0));
       S.confetti(...at(GX[i], 1.2, 0), ['#f6e3a0', '#bfe9c9', '#fbf5ea'], 16, S.starGeo, 2.2);
     };
+    const petalWalls = [-1, 1].map(k => {
+      const w = S.wall(7.53, k * 1.2, 0.67, 0.1);
+      w[0] = 999; // (away until they stand open)
+      return w;
+    });
     // 1: a curtain of vines hanging from a root
     const vines = new THREE.Group();
     vines.position.set(GX[0], 0, 0);
@@ -1281,6 +1286,18 @@ export default {
           gateGlow[i].material.opacity = open[i] * (0.24 + 0.07 * Math.sin(time * 1.6 + i));
           gateGlow[i].hit.position.y = opened[i] ? 1.2 : -50;
         }
+        for (const q of shrooms) {
+          if (q.t > 1.6) continue;
+          q.t += dt;
+          const u = Math.max(0, 1 - q.t / 1.6);
+          q.m.material.emissiveIntensity = 0.7 + u * (1.4 + 1.4 * Math.cos(q.t * 16));
+          const k = 1 + u * 0.3 * Math.sin(q.t * 18);
+          q.m.scale.set(2 - k, k, 1);
+        }
+        // (the two petals, open, are walls: she could walk through them up and down the screen. Oscar, 2026-12-22)
+        if (opened[2] && petalWalls[0][0] > 100 && !(Math.abs(girl.x - at(7.5, 0, 0)[0]) < 1.1 && Math.abs(Math.abs(girl.z - at(0, 0, 0)[2]) - 1.2) < 0.45))
+          for (const w of petalWalls) w[0] = at(7.53, 0, 0)[0];
+        if (!opened[2]) for (const w of petalWalls) w[0] = 999;
         daylight.material[0].opacity = 0.62 + 0.12 * Math.sin(time * 1.2);
         vines.position.y = open[0] * 2.3;
         door.position.y = -open[1] * 2.6;

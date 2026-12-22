@@ -214,7 +214,7 @@ function wishOf(thing, who, frame, k = 1) {
 /** pouring the potion, the same at the witch's hat and at the giant pumpkin (Oscar, 2026-12-22: "the potion is tilted,
  *  but there's no droplets coming out, and it's also in a weird position"; "very fast, and also at the wrong sort of
  *  position"): the open bottle is hung so that its mouth is at `mouth`, leaning over from side `from` (-1 left, 1 right),
- *  and big drops fall slowly out of the mouth, down to the height `floor`. The drops are flat cut paper, a pink tear on
+ *  and drops fall slowly out of the mouth, down to the height `floor`. The drops are flat cut paper, a pink tear on
  *  its white rim (Oscar, 2026-12-22: round ones looked 3D) */
 export function pourer(S, bottle) {
   const tear = k => {
@@ -227,8 +227,8 @@ export function pourer(S, bottle) {
     },
     mat = new THREE.MeshBasicMaterial({ color: '#f2709f' }),
     rim = new THREE.MeshBasicMaterial({ color: '#fbf5ea' }),
-    geo = tear(1),
-    edge = tear(1.3),
+    geo = tear(0.55),
+    edge = tear(0.74),
     drops = Array.from({ length: 14 }, () => {
       const d = new THREE.Group(),
         back = new THREE.Mesh(edge, rim);

@@ -1,7 +1,15 @@
 import { piece, ink, C, E } from './cut.js';
 
 // Each beetle stays on its own lawn. A tap opens the wing cases for a longer hop.
-const beetle = {
+/** [wing cases, spots, their shine]: real ones come in more than red (Oscar, 2026-12-22) */
+const COLOURS = [
+  ['#e44538', '#382632', '#ffb39b'],
+  ['#f2c53d', '#382632', '#fff0b0'],
+  ['#ee8a2e', '#382632', '#ffd09a'],
+  ['#4a3542', '#e8524a', '#a98b9d'],
+  ['#f07fae', '#5a2f4a', '#ffd0e2']
+];
+const beetle = c => ({
   w: 120,
   h: 90,
   size: 0.31,
@@ -17,15 +25,15 @@ const beetle = {
     g.save();
     g.translate(79, 54);
     if (fly) g.rotate(0.61);
-    piece(g, '#e44538', E(-28, -5, 32, 22));
-    for (const x of [-43, -19]) ink(g, '#382632', E(x, -6, 6, 6));
-    ink(g, '#ffb39b', E(-32, -19, 8, 3, -0.2));
+    piece(g, COLOURS[c][0], E(-28, -5, 32, 22));
+    for (const x of [-43, -19]) ink(g, COLOURS[c][1], E(x, -6, 6, 6));
+    ink(g, COLOURS[c][2], E(-32, -19, 8, 3, -0.2));
     g.restore();
   }
-};
+});
 
 export function ladybug(S, i, cx, cz, radius) {
-  const f = S.figure('lieveheersbeestje' + i, beetle),
+  const f = S.figure('lieveheersbeestje' + i, beetle(i % COLOURS.length)),
     [x, z] = S.at([cx, cz]);
   let angle = i * 1.7,
     age = 0,

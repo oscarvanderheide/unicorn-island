@@ -1868,11 +1868,8 @@ export function witch(S, x, z, house = null) {
           girl.face = -1;
           if (sisterMine(S, MEET_SIS) && !S.zus().walking) S.zus().face = -1;
         }
-        // a twinkle far off in the west, where she will come from
-        if (t >= 3.0 && t - dt < 3.0) {
-          S.confetti(wpx - 10.5, y0 + 3.1, wpz + 0.6, ['#f2c65c', '#fff3c4', '#c9b4ee'], 10, S.starGeo, 1.2);
-          sfx.chime();
-        }
+        // a chime before she comes (no sparkles here: Oscar, 2026-12-22, they hung in the air where she once appeared)
+        if (t >= 3.0 && t - dt < 3.0) sfx.chime();
         if (sisterMine(S, MEET_SIS)) {
           const z = S.zus();
           if (sisterRun(z, SIS[0], SIS[1], dt, 2.4)) {

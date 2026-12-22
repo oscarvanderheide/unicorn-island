@@ -333,15 +333,16 @@ export function woodland(
   m.userData.mobileTarget = true;
   // A tap and it shows off (Oscar, 2026-12-22: "the woodpecker should have a nice, funny interaction"; the gag is
   // Claude's): a drum roll, faster and faster, until its beak sticks in the bark; it tugs and tugs, pops loose, loops
-  // away over backwards, hangs there dizzy with stars round its head, and flaps back to its perch
+  // away over backwards, falls to the ground, sits there dizzy with stars round its head (Oscar, 2026-12-22: it hung in
+  // the air), and flaps back up to its perch
   const KNOCKS = [0, 0.3, 0.55, 0.76, 0.94, 1.1, 1.23],
     STUCK = 1.4,
     POP = 2.9,
     DIZZY = 3.55,
-    BACK = 4.9,
-    END = 5.5,
+    BACK = 5.2,
+    END = 6.1,
     HOME = [-0.09, 0.87],
-    OUT = [-0.72, 1.02],
+    OUT = [-0.62, 0.23],
     IN = -0.3;
   const stars = [0, 1, 2].map(() => {
     const st = new THREE.Mesh(S.starGeo, new THREE.MeshBasicMaterial({ color: '#ffd75e', side: THREE.DoubleSide }));
@@ -393,30 +394,31 @@ export function woodland(
     } else if (age < DIZZY) {
       const k = (age - POP) / (DIZZY - POP);
       x = HOME[0] + (OUT[0] - HOME[0]) * k;
-      y = HOME[1] + (OUT[1] - HOME[1]) * k + 0.3 * Math.sin(Math.PI * k);
-      turn = IN + k * Math.PI * 2;
+      y = HOME[1] + (OUT[1] - HOME[1]) * k * k + 0.3 * Math.sin(Math.PI * k);
+      turn = IN + k * (Math.PI * 2 + 0.9 - IN);
       if (past(was, age, POP + 0.001)) {
         sfx.pop();
         chips();
       }
     } else if (age < BACK) {
       [x, y] = OUT;
-      y += 0.04 * Math.sin(age * 9);
-      turn = 0.45 * Math.sin((age - DIZZY) * 8);
-      if (past(was, age, DIZZY + 0.3)) sfx.giggle();
+      y += 0.12 * Math.abs(Math.sin((age - DIZZY) * 14)) * clamp(1 - (age - DIZZY) * 3);
+      turn = 0.9 + 0.2 * Math.sin((age - DIZZY) * 6);
+      if (past(was, age, DIZZY + 0.001)) sfx.knock();
+      if (past(was, age, DIZZY + 0.5)) sfx.giggle();
     } else if (age < END) {
       const k = (age - BACK) / (END - BACK);
       x = OUT[0] + (HOME[0] - OUT[0]) * k;
       y = OUT[1] + (HOME[1] - OUT[1]) * k + 0.1 * Math.abs(Math.sin(k * 16));
-      turn = 0.24 * k;
+      turn = 0.9 + (0.24 - 0.9) * k;
     }
-    m.position.set(x, y, 0.075);
+    m.position.set(x, y, 0.075 + 0.3 * clamp((HOME[1] - y) / 0.5));
     m.rotation.z = turn;
     m.scale.set(squash, 1 / Math.sqrt(squash), 1);
     stars.forEach((st, i) => {
       st.visible = age > DIZZY && age < BACK;
       const a = age * 6 + i * 2.09;
-      st.position.set(x - 0.05 + 0.19 * Math.cos(a), y + 0.27 + 0.05 * Math.sin(a), 0.1 + 0.1 * Math.sin(a));
+      st.position.set(x - 0.2 + 0.19 * Math.cos(a), y + 0.27 + 0.05 * Math.sin(a), 0.42 + 0.1 * Math.sin(a));
       st.rotation.z = a;
     });
   });
