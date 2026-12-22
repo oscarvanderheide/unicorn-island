@@ -4889,7 +4889,7 @@ function takeOff(first = false) {
       kx = keep ? keep[0] - girl.x : 0,
       kz = keep ? keep[1] - girl.z : -1,
       kl = Math.hypot(kx, kz) || 1;
-    FIRST_CAM[6][4] = FIRST_CAM[7][4] = Math.PI * 2 + Math.atan2(-kx, -kz) * 0.92;
+    FIRST_CAM[6][4] = FIRST_CAM[7][4] = Math.PI * 2 + Math.atan2(-kx, -kz) - 0.26;
     flight.castle = [kx / kl, kz / kl];
     flight.intro = { t: 0, x: girl.x, z: girl.z, dx: dx / l, dz: dz / l, rang: {} };
     sfx.neigh();
