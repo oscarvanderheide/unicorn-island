@@ -22,8 +22,8 @@ export default async function (t) {
   await t.sleep(1500);
   await t.shot('tmp-shots/sugar-1-go.png');
   ok(await until(async () => (await st()).runs === 1, 25), 'it brings it to the cart');
-  await t.shot('tmp-shots/sugar-2-there.png');
   ok((await t.ev(`__p.toy('suikerspin')`)).mode === 'wave', 'the lady waves');
+  await t.shot('tmp-shots/sugar-2-there.png');
   await t.sleep(2000);
   // she gets her floss as before
   await t.ev(`__p.tap('suikerspin')`);

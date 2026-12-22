@@ -37,12 +37,13 @@ export function sugarRun(S, { sacks, bin, cart, alpacas, lady }) {
     rest = 7,
     next = 0,
     runs = 0;
-  const LOADAT = W([sacks[0] + 1.0, sacks[1] - 0.35]),
-    CARTAT = W([cart[0], cart[1] + 0.35]),
-    // (its way goes along the east edge of their ground, clear of the one that stays)
+  const LOADAT = W([sacks[0] + 1.05, sacks[1] - 0.4]),
+    // (before the lawn's corner, not against the first candy cane)
+    CARTAT = W([cart[0] - 0.7, cart[1] + 0.55]),
+    // (its way goes along the east edge of their ground, clear of the other one: the first from behind it)
     LANE = [
-      [sacks[0] + 1.65, sacks[1] - 1.3],
-      [sacks[0] + 1.6, cart[1] + 1.9]
+      [sacks[0] + 1.3, sacks[1] - 1.4],
+      [sacks[0] + 1.3, sacks[1] - 3.2]
     ].map(W);
   const along = (one, spots, there) => {
     const [at, ...more] = spots;
@@ -56,7 +57,7 @@ export function sugarRun(S, { sacks, bin, cart, alpacas, lady }) {
     who = alpacas[free];
     next = 1 - free;
     phase = 'come';
-    along(who, [LANE[0], LOADAT], () => {
+    along(who, free ? [LANE[0], LOADAT] : [LANE[1], LANE[0], LOADAT], () => {
       phase = 'up';
       t = 0;
       load.visible = true;
@@ -151,7 +152,7 @@ export function sugarRun(S, { sacks, bin, cart, alpacas, lady }) {
           lady.wave();
           S.confetti(...at3([x1, z1 + 0.1], 0.4), ['#ffffff', '#fbeef2'], 8, undefined, 1.2);
           S.confetti(...at3([cart[0] + 1.3, cart[1] + 0.1], 1.5), ['#ffb3bd', '#f8c3da', '#fff0f6'], 9, undefined, 1.2);
-          along(who, [LANE[1], LANE[0]], () => {});
+          along(who, alpacas.indexOf(who) ? [LANE[1], LANE[0]] : [LANE[1]], () => {});
           who = phase = null;
           rest = 14 + Math.random() * 10;
         }

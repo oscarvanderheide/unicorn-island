@@ -145,7 +145,15 @@ export function candySteps(S, flamingos) {
     [BATH[2] + 0.32, 0.05, '#e2525c'],
     [BATH[2] + 0.12, 0.056, '#fff0cc']
   ])
-    S.root.add(slab(circlePts(r, 41, 48).map(([a, b]) => [BATH[0] + a, BATH[1] + b]), h, h, paper(col), whiteEdge));
+    S.root.add(
+      slab(
+        circlePts(r, 41, 48).map(([a, b]) => [BATH[0] + a, BATH[1] + b]),
+        h,
+        h,
+        paper(col),
+        whiteEdge
+      )
+    );
   const dip = patch('loose gumballs', BATH[0], 0.056, BATH[1]);
   const palette = ['#fa596e', '#ffbd32', '#6acbc0', '#9168cb', '#fc91bd', '#82b849'];
   const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(0.135, 12, 8), paper('#ffffff').clone(), 60);
@@ -157,7 +165,8 @@ export function candySteps(S, flamingos) {
   const pile = Array.from({ length: balls.count }, (_, i) => {
     balls.setColorAt(i, new THREE.Color(palette[i % palette.length]));
     const r = 0.16 * Math.sqrt(i);
-    return { x: r * Math.cos(i * 2.4), z: r * Math.sin(i * 2.4), u: 0, v: 0 };
+    // (big and small, so they lie in a heap and never in rows)
+    return { x: r * Math.cos(i * 2.4), z: r * Math.sin(i * 2.4), u: 0, v: 0, r: 0.1 + ((i * 7) % 11) * 0.0065 };
   });
   let settle = 3;
   function roll(x, z, dt, onLawn) {
@@ -181,8 +190,9 @@ export function candySteps(S, flamingos) {
           dx = b.x - a.x,
           dz = b.z - a.z,
           d = Math.hypot(dx, dz);
-        if (d >= 0.27 || !d) continue;
-        const sep = (0.27 - d) / 2 / d;
+        const near = a.r + b.r;
+        if (d >= near || !d) continue;
+        const sep = (near - d) / 2 / d;
         const impulse = (0.8 * Math.max(0, (a.u - b.u) * dx + (a.v - b.v) * dz)) / (d * d);
         a.x -= dx * sep;
         a.z -= dz * sep;
@@ -201,7 +211,7 @@ export function candySteps(S, flamingos) {
         a.x *= BATH[2] / r;
         a.z *= BATH[2] / r;
       }
-      balls.setMatrixAt(i, matrix.makeTranslation(a.x, 0.135, a.z));
+      balls.setMatrixAt(i, matrix.makeScale(a.r / 0.135, a.r / 0.135, a.r / 0.135).setPosition(a.x, a.r, a.z));
     }
     balls.instanceMatrix.needsUpdate = true;
   }

@@ -7,8 +7,9 @@
 //   the square         just inside the doors: the bears' home and bakery, the sweet shop, bunting; the cake over the roofs
 //   the games quarter  west, up a stair onto a lilac terrace (Oscar's pick): the three game houses round the maypole, the
 //                      monkey on his lollipop. Mushrooms to bounce on at the bend below it
-//   the sweets quarter east, on mint ground: the candy floss lady, the gumball machine, the lemonade stand, the palette,
-//                      a sprinkle heap, the alpacas. The flamingos' jelly at the bend before it
+//   the sweets quarter east, a fair: the stalls on their pavement (the candy floss lady, the gumball machine, the lemonade
+//                      stand, the chocolate fountain), the gumball bath and the seesaw before them, the alpacas with their
+//                      sugar, the painting corner by the sea. The flamingos' jelly at the bend before it
 //   the cake garden    north, through the candy-floss woods: the cake with an open arch in its foot, the rainbow tree, the
 //                      rabbit behind. Inside the cake sits the gummy bear in his lemonade (set-taart.js): he needs a sweet
 //                      from each quarter before he can blow the bubble that takes her up inside it (cake-lift.js); the slide
@@ -152,10 +153,10 @@ const SQ = [-6, 22.5],
   CHOCO = [23.3, -0.9],
   // the rides: the gumball bath before its machine (candysteps.js), and the liquorice seesaw east of it (Oscar,
   // 2026-12-19: "put the seasaw in the east area"; it stood in the floss woods)
-  WIP = [21.9, 4.0],
+  WIP = [21.9, 4.4],
   // where the alpacas are loaded with sugar, by the way in: the sacks, and their trough
-  SACKS = [10.4, 5.8],
-  TROUGH = [9.9, 2.5],
+  SACKS = [11.0, 6.0],
+  TROUGH = [9.95, 4.6],
   // the painting corner
   PAL = [17.4, 9.8],
   CAKE = [-2, -8.6];
@@ -816,16 +817,16 @@ export default {
     /* ---------------- the sweets quarter ---------------- */
     const folk = {
       suikerspin: candyFloss(S, MARKET[0][0], MARKET[0][1]),
-      // (the alpacas carry sugar about the quarter's east side)
+      // (the alpacas carry the sugar, sugar.js; between two errands one stands at the trough, the other beside it)
       alpaca: alpaca(S, [
-        [10.9, 3.3],
-        [10.4, 3.6]
+        [10.0, 3.5],
+        [10.15, 3.2]
       ]),
       alpaca2: alpaca(
         S,
         [
-          [10.5, 4.5],
-          [10.9, 4.7]
+          [11.25, 4.0],
+          [11.15, 4.3]
         ],
         'alpaca2'
       ),
@@ -1515,10 +1516,14 @@ export default {
           dof: 0.5,
           range: 3.5
         },
-        // D, the east bend: past the flamingos' jelly
-        {
+        // D, the east bend: past the flamingos' jelly (two zones, one picture: by the way to the market it ends sooner, or the
+        // way on lay under the buttons, out of a finger's reach)
+        ...[
+          [-0.4, 10.4, 9.5, 28.3],
+          [9.5, 14.0, 15, 28.3]
+        ].map(zone => ({
           name: 'oostbocht',
-          zone: [-0.4, 10.4, 15, 28.3],
+          zone,
           ax: 7.8,
           az: 16.2,
           fx: 0.3,
@@ -1534,12 +1539,12 @@ export default {
           side: SIDE,
           dof: 0.6,
           range: 3
-        },
+        })),
         // the painting corner: from higher up while she is on the palette, so the whole sheet lies in the picture (Oscar,
         // 2026-12-01: "the normal camera angle is kinda shitty for this")
         {
           name: 'palet',
-          zone: [13.6, 7.7, 22.4, 12.6],
+          zone: [13.6, 7.7, 22.4, 14.0],
           ax: PAL[0],
           az: PAL[1] - 0.3,
           fx: 0.15,
@@ -1556,7 +1561,7 @@ export default {
         // painting corner beside the way has a camera of its own, and a shot holds as long as she is in its zone)
         ...[
           [8.0, -6, 26, 7.7],
-          [8.0, 7.7, 13.6, 10.4]
+          [8.0, 7.7, 13.6, 14.0]
         ].map((zone, i) => ({
           name: i ? 'snoepweg' : 'snoep',
           zone,

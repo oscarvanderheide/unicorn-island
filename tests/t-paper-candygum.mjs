@@ -51,7 +51,7 @@ export default async function (t) {
   await t.shot('tmp-shots/gum-carry.png');
   // to the bear inside the cake: a click on its arch (the way up to the garden as a tap takes it), and a click on him
   {
-    await t.ev(`__p.placeAt(${P.door[0]}, ${P.door[1] + 0.6})`); await t.sleep(1500);
+    await t.ev(`__p.placeAt(${P.door[0]}, ${P.door[1] + 0.6})`); await t.sleep(4500); // (the camera's glide there done: a tap before it missed the door)
     const q = await t.ev(`__p.screenOf(${O[0] - 2 - 1.79}, 2.05, ${O[1] - 8.6 + 1.79})`);
     await t.click(q[0], q[1]);
   }

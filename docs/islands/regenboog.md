@@ -25,15 +25,17 @@ been written down yet.
 | The woods way | An avenue from the square up to the cake | **Way**, biscuits: gumdrop edges, floss trees behind, butterflies | the walk up, with the cake ahead |
 | The cake's garden | A cake as big as a tower, on its own lawn. Nobody seen; two lambs and the rabbit live there | **Cake**, green lawn: the door, the slide down its east side, the rainbow tree at the slide's foot. **Behind**: rabbit holes, clouds. Pompom beds before the door | the climb and the slide |
 | The east bend | **No shape and no keeper**, a wide bare bend between the square and the sweets quarter | **Raspberry pond**, pink ground: two flamingos, the birdwatcher. By itself: the square of marshmallow tiles | hopping on the marshmallows |
-| The sweets quarter: the market row | A row of fair stalls. The candyfloss lady keeps the first; the others look after themselves | **Row**, along the mint ground's north edge, between candy canes under one bunting: floss cart, gumball machine, lemonade stand, chocolate fountain | tasting |
-| The sweets quarter: before the row | **No shape and no keeper** | None, all on the row's mint ground: the liquorice seesaw west, a sprinkle heap, the spilled gumballs before the machine's east side, the palette with its paper and paints south, two alpacas that walk about the palette. Past the fountain a big cupcake, a hiding place | painting; the seesaw |
+| The market street | The town's fair. The candyfloss lady keeps the first stall; **nobody at the others** | **Row**, on a biscuit pavement like the square's, between candy canes under one bunting: floss cart with two sugar sacks beside it, gumball machine, lemonade stand, chocolate fountain. The way runs into the pavement. Past its east end the big cupcake, a hiding place | strolling along the stalls |
+| The alpacas' stop, west of the way | Where the sugar is brought. Two alpacas, who carry it to the floss cart one sack at a time (`sugar.js`; a tap on the sacks sends one) | **Sacks**, ground white with sugar, half in the trees' shade: the trough behind them | the loaded one's lane, along the ground's east edge |
+| The rides | The fair's rides, before the stalls | **Gumball bath**, mint lawn: red-rimmed floor before its machine. **Seesaw**, a lilac-rimmed floor of its own, east | walking round both; the bear's green gumball comes to rest north-west of the bath |
+| The painting corner | Where the town's children paint, by the sea. Nobody seen, only their paintings | **Palette**, yellow ground: the sheet, three paints, water; behind it three paintings on a low line between two canes. A camera of its own from higher up (`palet`) | walking paint over the sheet |
 
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 
 - **East bend**: marshmallow tiles and flamingos share only the pink ground. Swap test: the flamingos' pond and the west bend's mushrooms could trade places.
 - **West bend**: jelly and glitter heap lie by the way for no reason.
-- **Three jellies** (purple, orange, raspberry) and **five heaps** to run through (sprinkles twice in the bay, on the square's rim and before the market, glitter at the west bend): the same thing all over the island.
-- **Before the market row**: seesaw, palette and alpacas are a playground, a studio and a farm on one floor. The alpacas carry sugar, says the code, but nobody loads or waits for it, and they stand on the palette's edge.
+- **Three jellies** (purple, orange, raspberry) and **four heaps** to run through (sprinkles twice in the bay and on the square's rim, glitter at the west bend): the same thing all over the island.
+- **The market** has one worker and no customers; the strip behind the stalls is bare.
 - On the wrong side of a fence: nothing.
 
 **The bay, 2026-12-22** (Oscar: "the starting area feels either too large or too empty ... dont overcrowd either"; the layout is
@@ -41,6 +43,13 @@ Claude's). One way of golden biscuits runs from the jetty to the doors' step and
 Each group has ground of its own, about one to a phone screen. The west shore cannot move: the jetty, the boat, the
 voyage and the parrot's film hang on it. From the bear, none of the cubs' hiding places may be in the picture.
 From above, before and after: `regenboog-bay-before-after.jpg`.
+
+**The market, 2026-12-22** (Oscar picked it from the list of random areas; the layout is Claude's). It had a perfect row of
+stalls with "a toy box emptied in front": seesaw, sprinkles, gumballs, palette and alpacas on one floor. Now each has ground of
+its own along one way: the alpacas' stop, the pavement, the rides, the painting corner on the bare ground by the sea. The
+sprinkle heap went (the bear's gumball has not used it since 2026-12-18). What stands between the camera and the rides stays
+low (the drying line is 0.8 high). The zones of the cameras `oostbocht`, `snoep`/`snoepweg` and `palet` meet at z 14 and
+z 7.7: nearer to the market, the way on lies under the buttons. From above, before and after: `regenboog-market-before-after.jpg`.
 
 ## What is there now
 
