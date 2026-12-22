@@ -6,7 +6,14 @@
 //     jester     juggles three balls; then a cartwheel and he walks about on his hands; then a bow, tongue out
 //     lady       curtsies (and she curtsies back); then she blows her a kiss, a heart floats over; then she giggles behind her fan
 //     paintings  a tap and a portrait swings crooked, and back
-//   the door     the golden door at the back opens when she comes near: the treasure room (set-schatkamer.js), and from
+//   the orchestra (2026-12-22, docs/islands/kasteel-plan.md beat 8) the king sleeps, in the hall's west wing beside a stage of
+//                three steps, and the golden doors are bolted. The castle's people and the trumpeter play the royal fanfare on
+//                her notes and he wakes, applauds, and has the doors opened (the mark kk-koning): orkest.js. In a save that has
+//                been further than this hall he is awake and they are open. At the feast the throne and the people stand where
+//                they always stood; the wing is empty then
+//   and besides  a wheel on the wall lets the chandelier down to be lit; the lady's kiss flutters about to be caught; the
+//                jester juggles boots and pears too; behind the hanging by the doors a passage to the one beside the stage
+//   the door     the golden door at the back, once the king has woken: the treasure room (set-schatkamer.js), and from
 //                there the tower's stair (set-kasteeltrap.js) up to the magic at the top (set-kasteeltoren.js)
 //   the film     (Oscar: "the feast and the party and the brining home can just be one single movie") back from the tower it all
 //                plays by itself: they come flying in, land, sit a moment and hop down; the hall unfolds; the party; sleep and
@@ -53,10 +60,13 @@ import { STORY } from './story.js';
 import { THINGS } from './things.js';
 import { CARDS3 } from './cards3.js';
 import { CARDS6 } from './cards6.js';
+import { orkest } from './orkest.js';
 
 const W = 9.6,
   D = 4.8,
-  H = 4.0;
+  H = 7.2,
+  // (the west wing, 2026-12-22: the stage and the king's dais by day. The hall itself, where the party is, stays as it was)
+  WEST = -13.1;
 const GOLD = '#e3b04b',
   GOLD2 = '#c9a46a';
 /** a picture of a card drawing as a flat texture (the portraits) */
@@ -66,6 +76,63 @@ const tex = spec => {
   return t;
 };
 const MID = [0, 0.45]; // the middle of the dance
+// the stage in the west wing: its four places across, its three broad steps [height, where one stands], the edge in front
+// where the instruments lie, and how high over it a note floats, by step
+const STAGE_X = [WEST, -7.4],
+  COLS = [-11.75, -10.5, -9.25, -8.0],
+  TIERS = [
+    [0.2, -0.55],
+    [0.75, -1.25],
+    [1.3, -1.92]
+  ],
+  EDGE = [0.2, 0.12],
+  ROWS = [2.95, 3.32, 3.69];
+const HALL_SHOT = { ...roomShot('kasteelzaal', 9.4, 7.2), rise: 0.55, riseTall: 0.7, fx: 0.55 }, // (from higher up: the hall's floor shows, Oscar: "maybe lift the camera a bit higher")
+  // the wing: stage and sleeping king in one still picture
+  STAGE_SHOT = {
+    name: 'podium',
+    zone: [WEST - 0.1, -D / 2, -3.3, D / 2 + 0.1],
+    ax: -8.45,
+    az: 0.1,
+    fx: 0.08,
+    fy: 0.2,
+    fz: 0.08,
+    lag: 1,
+    span: 11.6,
+    tall: 9.6,
+    rise: 0.22,
+    riseTall: 0.42,
+    ly: 1.1,
+    range: 1.6,
+    pad: 0.4
+  },
+  // coming in: from low down, looking up the walls
+  LOW_SHOT = {
+    ax: -2.6,
+    az: 0,
+    fx: 0.1,
+    fz: 0.1,
+    span: 13.6,
+    tall: 9,
+    rise: -0.02,
+    riseTall: 0.02,
+    ly: 1.75,
+    range: 4
+  },
+  DOORS_AT = 3.4;
+/** the king has woken, by the orchestra (kk-koning) or because she has been further than this hall: the treasury is open */
+const OPEN = [
+  'kk-koning',
+  'trap-gezien',
+  'poort-1',
+  'poort-2',
+  'poort-3',
+  'sleutel-1',
+  'sleutel-2',
+  'sleutel-3',
+  'magie',
+  'feest'
+];
 
 export default {
   name: 'kasteelzaal',
@@ -74,7 +141,9 @@ export default {
       root = S.root,
       had = k => S.coins.had(k),
       mark = k => S.coins.had(k, true);
-    let awakeK = 0,
+    let entry = -1,
+      winT = -1,
+      awakeK = 0,
       unfolding = -1,
       movie = false,
       feastT = -1; // 0 the hall as it is, 1 the feast's colours; `movie`: back from the tower the feast, the dance, sleep and the flight home play as one film (Oscar: "the feast and the party and the bringing home can just be one single movie")
@@ -82,6 +151,7 @@ export default {
       W,
       D,
       H,
+      westWing: -W / 2 - WEST,
       floor: '#ece4dc',
       wall: '#f0e6da',
       side: '#e4d6c6',
@@ -89,18 +159,42 @@ export default {
       skirt: '#d9c3a8',
       windows: [
         [-3.6, 2.9, 0.7, 1.0],
-        [3.6, 2.9, 0.7, 1.0]
+        [3.6, 2.9, 0.7, 1.0],
+        // (the upper storey: tall ones, a hall for giants)
+        [-6.62, 5.35, 0.95, 2.1],
+        [-3.6, 5.35, 0.95, 2.1],
+        [0, 5.35, 0.95, 2.1],
+        [3.6, 5.35, 0.95, 2.1]
       ],
       openings: [[0, 1.4, 2.5]],
       sky: '#bfe3ea',
-      frame: GOLD2,
-      door: 'kasteelzaal',
-      mat: '#d9534f',
-      arrive: () => {
-        girl.lift = 0;
-        girl.poseName = null;
-      }
+      frame: GOLD2
     });
+    // (the mat of the way out: a hair above the carpet, or the two shimmer through each other)
+    root.add(slab(rect(-0.5, D / 2 - 0.42, 0.5, D / 2 - 0.08), 0.028, 0.01, P('#d9534f'), P('#d9534f')));
+    // the way out: off the front of the hall itself, not of the wing (a low stone rail runs along that)
+    S.door('kasteelzaal', [-W / 2, D / 2 - 0.3, W / 2, D / 2 + 0.1], [0, D / 2 - 0.95], [0, 1], false, () => {
+      girl.lift = 0;
+      girl.poseName = null;
+      entry = 0;
+    });
+    // (the tall west wall would lay the whole stage in its shadow)
+    for (const m of root.children)
+      if (m.isMesh && Math.abs(Math.abs(m.rotation.y) - Math.PI / 2) < 0.01 && m.position.x < 0) {
+        m.castShadow = false;
+        // (and it has no sun of its own: a little light in the paper)
+        const lit1 = q => {
+          const c = q.clone();
+          c.emissive = new THREE.Color('#8a7a66');
+          c.emissiveIntensity = 0.85;
+          return c;
+        };
+        m.material = Array.isArray(m.material) ? m.material.map(lit1) : lit1(m.material);
+      }
+    const opened = () => OPEN.some(had),
+      asleep = () => !opened();
+    let cloth;
+    upperHall();
     const local = () => {
       const [ox, oz] = S.at([0, 0]);
       return [girl.x - ox, girl.z - oz];
@@ -157,7 +251,167 @@ export default {
       put(new THREE.Mesh(new THREE.CircleGeometry(0.15, 16), P('#f2c65c')), x, 3.15, -D / 2 + 0.11);
     }
 
-    /* ---------------- the golden door to the treasure room: it opens when she comes near ---------------- */
+    /* ---------------- the hall is tall, and has a wing (2026-12-22, docs/islands/kasteel-plan.md beat 8) ----------------
+       The floor of the party (x from -4.8) is as it was. West of it the stage and the king's dais by day */
+    function upperHall() {
+      const stone = '#e6dccf',
+        stone2 = '#d6c8b6',
+        back = -D / 2;
+      // a stone course along the wall, where the lower storey ends; the banners hang from it
+      const L = W / 2 - WEST,
+        mid = (W / 2 + WEST) / 2;
+      put(box(L, 0.14, 0.2, stone), mid, 4.02, back + 0.12);
+      put(box(L, 0.07, 0.12, stone2), mid, 3.91, back + 0.1);
+      // flat pillars up to the roof between the tall windows, each with a foot and a head
+      for (const x of [-7.13, -5.05, -1.8, 1.8, 4.62]) {
+        put(box(0.34, H - 4.1, 0.1, stone), x, (H + 4.1) / 2, back + 0.08);
+        put(box(0.5, 0.16, 0.16, stone2), x, 4.18, back + 0.1);
+        put(box(0.5, 0.2, 0.16, stone2), x, H - 0.3, back + 0.1);
+      }
+      // a round top over each tall window
+      for (const x of [-6.62 + 0.53, -3.6, 0, 3.6].slice(1))
+        put(
+          card(
+            [
+              [-0.62, 0],
+              ...Array.from({ length: 13 }, (_, i) => {
+                const a = Math.PI - (i / 12) * Math.PI;
+                return [Math.cos(a) * 0.62, Math.sin(a) * 0.42];
+              }),
+              [0.62, 0]
+            ],
+            0.06,
+            P(stone2)
+          ),
+          x,
+          6.47,
+          back + 0.08
+        );
+      // the stage: three broad steps, pale wood with a gold edge
+      const [x0, x1] = STAGE_X,
+        w = x1 - x0,
+        sx = (x0 + x1) / 2;
+      const fronts = [0.35, -0.9, -1.58];
+      TIERS.forEach(([y], i) => {
+        const z1 = fronts[i],
+          low = i ? TIERS[i - 1][0] : 0;
+        put(box(w, y - low, z1 - back, i % 2 ? '#d8b98f' : '#cfae84'), sx, (y + low) / 2, (z1 + back) / 2);
+        put(box(w + 0.03, 0.05, 0.05, GOLD), sx, y - 0.02, z1 + 0.012);
+      });
+      // rosettes along the two high risers
+      for (const i of [1, 2])
+        for (let k = 0; k < 9; k++) {
+          const m = oneCard(card(circlePts(0.085, 1300 + k + i * 20, 10), 0.012, P(i === 1 ? '#c98a93' : '#a99ac6')));
+          put(m, x0 + 0.62 + k * 0.56, (TIERS[i][0] + TIERS[i - 1][0]) / 2 - 0.02, fronts[i] + 0.01);
+        }
+      // the curtain at its back, in folds, a scalloped top; three gold braids across it
+      const top = 4.55,
+        n = 26;
+      for (let i = 0; i < n; i++) {
+        const cw = w / n;
+        const m = card(
+          [
+            [-cw * 0.56, 0],
+            [cw * 0.56, 0],
+            [cw * 0.56, top - 1.3],
+            [-cw * 0.56, top - 1.3]
+          ],
+          0.02,
+          P(i % 2 ? '#c08088' : '#cd929a')
+        );
+        put(m, x0 + (i + 0.5) * cw, 1.3, back + 0.14 + (i % 2) * 0.05);
+      }
+      for (const y of ROWS) {
+        const m = box(w, 0.028, 0.02, '#dcb978');
+        m.castShadow = false;
+        put(m, sx, y + 0.05, back + 0.215);
+      }
+      for (let i = 0; i < 9; i++) {
+        const cw = w / 9;
+        put(
+          card(
+            [
+              [-cw / 2, 0],
+              ...Array.from({ length: 9 }, (_, j) => {
+                const a = Math.PI + (j / 8) * Math.PI;
+                return [(Math.cos(a) * cw) / 2, Math.sin(a) * 0.24];
+              }),
+              [cw / 2, 0],
+              [cw / 2, 0.2],
+              [-cw / 2, 0.2]
+            ],
+            0.03,
+            P('#b8727c'),
+            P(GOLD2)
+          ),
+          x0 + (i + 0.5) * cw,
+          top,
+          back + 0.28
+        );
+      }
+      S.wall(sx, (back + 0.35) / 2, w / 2, (0.35 - back) / 2);
+      // a hanging behind the king, by day: pale cloth with a gold hem
+      cloth = new THREE.Group();
+      cloth.userData.live = true;
+      cloth.position.set(-4.9, 0.88, back + 0.17);
+      root.add(cloth);
+      cloth.add(
+        card(
+          [
+            [-0.94, 0],
+            [0.94, 0],
+            [0.94, 3.0],
+            [-0.94, 3.0]
+          ],
+          0.02,
+          P('#ead5d2'),
+          P(GOLD2)
+        )
+      );
+      for (const [y, w2] of [
+        [0.03, 1.94],
+        [2.98, 2.0]
+      ]) {
+        const b = box(w2, 0.08, 0.05, GOLD);
+        b.position.set(0, y, 0.03);
+        cloth.add(b);
+      }
+      // the front of the wing: a low stone rail with round openings, so its edge is a thing to see
+      const rl = -W / 2 - WEST - 0.1,
+        rx = WEST + rl / 2,
+        holes = [];
+      for (let k = 0; k < Math.floor(rl / 0.42); k++) {
+        const hx = -rl / 2 + 0.28 + k * 0.42;
+        holes.push(
+          Array.from({ length: 10 }, (_, j) => {
+            const a = -(j / 10) * Math.PI * 2;
+            return [hx + Math.cos(a) * 0.12, 0.105 + Math.sin(a) * 0.06];
+          })
+        );
+      }
+      put(
+        card(
+          [
+            [-rl / 2, 0],
+            [rl / 2, 0],
+            [rl / 2, 0.2],
+            [-rl / 2, 0.2]
+          ],
+          0.08,
+          P(stone),
+          P(stone2),
+          holes
+        ),
+        rx,
+        0,
+        D / 2 - 0.08
+      );
+      put(box(rl + 0.06, 0.05, 0.15, stone2), rx, 0.215, D / 2 - 0.08);
+      put(box(0.2, 0.36, 0.2, stone), -W / 2 - 0.05, 0.18, D / 2 - 0.1);
+      S.wall(rx, D / 2 - 0.05, rl / 2, 0.14);
+    }
+
+    /* ---------------- the golden door to the treasure room: shut and bolted while the king sleeps ---------------- */
     put(
       card(
         [
@@ -229,11 +483,65 @@ export default {
       g.add(knob);
       return { g, s };
     });
-    let doorOpen = 0;
-    S.door('schatkamer', [-0.6, -D / 2 + 0.02, 0.6, -D / 2 + 0.4], [0, -D / 2 + 1.1], [0, -1], false, () => {
-      girl.lift = 0;
-      girl.poseName = null;
-    });
+    // half the king's crown on each leaf, and a bolt across both: they stay shut while he sleeps
+    for (const { g, s } of leaves) {
+      const half = card(
+        [
+          [0, 0],
+          [-0.42, 0],
+          [-0.5, 0.52],
+          [-0.27, 0.28],
+          [0, 0.66]
+        ].map(([x, y]) => [s * x, y]),
+        0.03,
+        P('#fbf0d2'),
+        P(GOLD2)
+      );
+      // (its straight side on the crack between the leaves)
+      half.scale.x = -1;
+      half.position.set(-s * 0.69, 1.62, 0.09);
+      g.add(half);
+    }
+    const bolt = new THREE.Group();
+    bolt.userData.live = true;
+    bolt.position.set(0, 1.3, -D / 2 + 0.27);
+    root.add(bolt);
+    bolt.add(box(1.7, 0.15, 0.07, '#b98434'));
+    for (const x of [-0.92, 0.92]) {
+      const b = box(0.16, 0.26, 0.1, '#e3b04b');
+      b.position.x = x;
+      bolt.add(b);
+    }
+    let doorOpen = 0,
+      rattle = 0,
+      tried = false;
+    S.door(
+      'schatkamer',
+      [-0.6, -D / 2 + 0.02, 0.6, -D / 2 + 0.4],
+      [0, -D / 2 + 1.1],
+      [0, -1],
+      false,
+      () => {
+        girl.lift = 0;
+        girl.poseName = null;
+      },
+      null,
+      () => opened() && winT < 0
+    );
+    const doorWall = S.wall(0, -D / 2 + 0.15, 0.75, 0.22);
+    const atDoor = () => {
+      if (S.playing()) return;
+      if (opened()) {
+        const [dx, dz] = S.at([0, -D / 2 + 0.75]);
+        S.walkThen(dx, dz, () => S.through('schatkamer'), 0.6);
+        return;
+      }
+      rattle = 1;
+      sfx.knock();
+      napDo('mompel');
+    };
+    for (const l of leaves) S.tap(l.g, atDoor);
+    S.tap(bolt, atDoor, 'schatdeur');
     // back from the tower's top, after the magic: a cut straight to here, and the hall unfolds (the door's zone is nowhere: only S.through gets here)
     S.door('feest', [-90, -90, -89, -89], [-0.3, 1.35], [0, -1], false, () => {
       girl.lift = 0;
@@ -249,7 +557,10 @@ export default {
        her own little chair: a tap, she climbs up and sits; a fanfare, the king waves to her, and the castle's people turn to
        her and bow. At the feast the throne stands at the head of the hall between the two tables, and he watches the dance
        (clapping, laughing) and dozes off with everybody at the end ---------------- */
-    const TX = 2.75,
+    // (by day he sits in the west wing, beside the stage, since 2026-12-22; NIGHT_X is where the throne stood before that,
+    // and stands when they come back from the tower: the film of the feast is as it was)
+    const TX = -4.9,
+      NIGHT_X = 2.75,
       TZ0 = -D / 2 + 0.7,
       throne = new THREE.Group();
     throne.position.set(TX, 0, TZ0);
@@ -333,6 +644,9 @@ export default {
       kingTaps = 0,
       kingFrame = 0;
     king.act = () => king.setFrame(kingFrame);
+    let nap = null,
+      napT = 0,
+      breath = 0;
     const kingDo = how => {
       kingHow = how;
       kingT = 0;
@@ -347,7 +661,12 @@ export default {
       if (how === 'doze') sfx.yawn ? sfx.yawn() : sfx.peep();
     };
     king.onTap = () => {
-      if (movie || dancing || sleepy >= 0) return;
+      if (movie || dancing || sleepy >= 0 || winT >= 0) return;
+      if (asleep()) {
+        // (nothing but his own fanfare wakes him: a tap and he smacks his lips and snores on)
+        napDo('mompel');
+        return;
+      }
       if (kingHow === 'doze') {
         kingHow = null;
         king.hopV = 2.4;
@@ -356,8 +675,39 @@ export default {
       }
       kingDo(['wave', 'laugh', 'doze'][kingTaps++ % 3]);
     };
+    /* asleep, he does something for every note he hears: `past` it fits (he sleeps lighter, and the nearer the end of the
+       fanfare the more: an eye opens for a moment), `hoogte` the right shape at the wrong height (it bumps off his crown),
+       `om` he turns over with a great snore, `fluit` a whistling one, `hap` he eats the note and burps, `mompel` a tap */
+    const napDo = (how, n = 0) => {
+      nap = how;
+      napT = 0;
+      breath = 0.8;
+      nap2 = n;
+      if (how === 'past') {
+        king.hopV = 0.5 + n * 0.2;
+        sfx.hum(0.9 + n * 0.12);
+      } else if (how === 'hoogte') {
+        king.hopV = 0.8;
+        sfx.sniff();
+      } else if (how === 'om') {
+        king.hopV = 2;
+        king.face = -king.face;
+        sfx.snore();
+        sfx.thud();
+      } else if (how === 'fluit') {
+        sfx.snore();
+        sfx.whistle(0.9);
+      } else if (how === 'hap') {
+        king.hopV = 0.9;
+        sfx.munch();
+      } else {
+        king.hopV = 0.9;
+        sfx.snore();
+      }
+    };
+    let nap2 = 0;
     // her own little chair beside the dais: red velvet, a golden back
-    const CX = TX - 1.4,
+    const CX = TX + 1.85,
       CZ = TZ0 + 0.2,
       SEAT = 0.55,
       chair = new THREE.Group();
@@ -407,7 +757,7 @@ export default {
         -0.2
       );
     }
-    S.solid({ x: CX, z: CZ, r: 0.32 });
+    const chairSolid = S.solid({ x: CX, z: CZ, r: 0.32 });
     const [tx, tz] = S.at([CX, CZ]);
     let sits = 0;
     const sitToy = {
@@ -419,10 +769,10 @@ export default {
         q.t += dt;
         if (uni && !uni.away) {
           uni.busy = true;
-          const [ux, uz] = S.at([CX - 1.1, CZ + 0.9]);
+          const [ux, uz] = S.at([CX + 1.15, CZ + 1.1]);
           uni.x += (ux - uni.x) * Math.min(1, dt * 3);
           uni.z += (uz - uni.z) * Math.min(1, dt * 3);
-          uni.face = 1;
+          uni.face = -1;
         } // (her unicorn stands by the dais, not in front of it)
         if (q.mode === 'on') {
           const k = Math.min(1, q.t / 0.45);
@@ -435,12 +785,16 @@ export default {
             q.mode = 'sit';
             q.t = 0;
             sits++;
-            sfx.song('fanfare', 'trumpet');
+            // (the royal fanfare only once the king is awake: before that it is what she is looking for)
+            if (asleep()) sfx.chime();
+            else sfx.song('fanfare', 'trumpet');
             S.coins.reward('troon', tx, 2.4, tz);
             S.confetti(tx, 1.8, tz, ['#f2c65c', '#fbf5ea', '#f4a6c4'], 18, S.starGeo, 2);
-            kingDo('wave');
+            if (asleep()) napDo('mompel');
+            else kingDo('wave');
             for (const p of folk)
-              if (!p.how) {
+              if (p.band) p.f.hopV = 1.6;
+              else if (!p.how) {
                 p.how = 'homage';
                 p.t = 0;
               }
@@ -540,18 +894,116 @@ export default {
       return q;
     });
 
+    /* ---------------- two hangings, and a way behind the wall from the one to the other ---------------- */
+    const hangings = [
+      [2.05, '#8f9fc4'],
+      [-6.6, '#8f9fc4']
+    ].map(([x, c], i) => {
+      const g = new THREE.Group();
+      g.position.set(x, 2.12, -D / 2 + 0.16);
+      g.userData.live = true;
+      root.add(g);
+      g.add(
+        standCard(
+          {
+            w: 108,
+            h: 240,
+            draw(q) {
+              piece(
+                q,
+                '#c9a46a',
+                P2([
+                  [8, 8],
+                  [100, 8],
+                  [100, 216],
+                  [8, 216]
+                ]),
+                0.6
+              );
+              piece(
+                q,
+                c,
+                P2([
+                  [14, 14],
+                  [94, 14],
+                  [94, 210],
+                  [14, 210]
+                ]),
+                0.4
+              );
+              for (let k = 0; k < 9; k++) piece(q, '#c9a46a', E(14 + k * 10, 222, 3.2, 9), 0.3);
+              // a tree, a moon, a fox that looks round its trunk
+              piece(q, '#f1dfae', E(70, 44, 15, 15), 0.4);
+              ink(q, c, E(77, 39, 13, 13));
+              piece(
+                q,
+                '#6d5a4c',
+                P2([
+                  [48, 104],
+                  [58, 104],
+                  [62, 188],
+                  [44, 188]
+                ]),
+                0.4
+              );
+              piece(q, '#7fa88c', E(53, 92, 30, 32), 0.5);
+              ink(q, '#95bb9d', E(46, 84, 18, 17));
+              ink(q, '#f4ecdc', E(54, 196, 38, 8));
+              piece(q, '#d98a52', E(74, 180, 13, 9), 0.4);
+              piece(
+                q,
+                '#d98a52',
+                P2([
+                  [78, 166],
+                  [82, 152],
+                  [88, 162],
+                  [94, 154],
+                  [92, 172],
+                  [82, 176]
+                ]),
+                0.4
+              );
+              ink(q, '#33262e', E(86, 166, 1.8, 2.2));
+            }
+          },
+          2.16
+        )
+      );
+      g.children[0].position.y = -2.12;
+      const go = () => {
+        if (S.playing() || awake()) return;
+        const [wx, wz] = S.at([x, -D / 2 + 0.95]);
+        S.walkThen(wx, wz, () => S.through('tapijt', i), 0.6);
+      };
+      S.tap(g, go, 'tapijt' + i);
+      S.door(
+        'tapijt',
+        [x - 0.42, -D / 2 + 0.02, x + 0.42, -D / 2 + 0.36],
+        [x, -D / 2 + 0.95],
+        [0, -1],
+        false,
+        () => {
+          hangings[i].flap = 1;
+          sfx.rustle();
+        },
+        null,
+        () => !awake() && unfolding < 0
+      );
+      return { g, flap: 0 };
+    });
+
     /* ---------------- the castle's people ---------------- */
     const FOLK = [
-      ['ridder', -1.35, -1.55, 1],
-      ['nar', 1.55, 0.75, -1],
-      ['jonkvrouw', -3.1, 0.05, 1]
-    ];
-    const folk = FOLK.map(([n, x, z, face]) => {
+      ['ridder', -6.75, -0.15, 1, [-1.35, -1.55]],
+      ['nar', -3.95, -0.3, -1, [1.55, 0.75]],
+      ['jonkvrouw', -5.95, 1.0, 1, [-3.1, 0.05]]
+    ]; // (the last: where each stands when they come back from the tower, before the hall unfolds)
+    const folk = FOLK.map(([n, x, z, face, night]) => {
       const f = S.figure(n, CARDS6[n]);
       [f.x, f.z] = S.at([x, z]);
       f.face = face;
       f.floatY = f.y = 0;
-      const q = { n, f, home: [x, z], face, taps: 0, how: null, t: 0, frame: 0, dx: 0 };
+      const q = { n, f, home: [x, z], night, band: false, face, taps: 0, how: null, t: 0, frame: 0, dx: 0 };
       f.act = () => f.setFrame(q.frame);
       return q;
     });
@@ -569,6 +1021,15 @@ export default {
       root.add(m);
       return m;
     });
+    // (the third time he is handed something else: a boot, a pear, a sock. He juggles whatever there is)
+    const ODD = [PROPS.laars, THINGS.peer, THINGS.sok, PROPS.broodje, THINGS.appel, CARDS3.ijsje].map((D, i) => {
+      const m = standCard(D, [0.36, 0.3, 0.36, 0.26, 0.28, 0.4][i]);
+      m.visible = false;
+      root.add(m);
+      return m;
+    });
+    let juggled = 0,
+      flying = balls;
     const heartM = card(
       Array.from({ length: 28 }, (_, i) => {
         const a = (i / 28) * Math.PI * 2;
@@ -582,7 +1043,27 @@ export default {
     );
     heartM.visible = false;
     heartM.userData.live = true;
+    heartM.userData.tapWhenVisible = true;
     root.add(heartM);
+    let kiss = null;
+    {
+      // (an unseen card round it, for a finger)
+      const hit = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.position.z = 0.02;
+      heartM.add(hit);
+    }
+    S.tap(
+      heartM,
+      () => {
+        if (!heartM.visible || !kiss || kiss.by || S.playing()) return;
+        kiss.by = girl;
+        kiss.p = heartM.position.toArray();
+        kiss.u = 0;
+        girl.hopV = 3.2;
+        sfx.hop();
+      },
+      'kushand'
+    );
     const near = q => {
       const [hx, hz] = q.base || q.home,
         s = hx > 0 ? -1 : 1;
@@ -610,6 +1091,8 @@ export default {
       }
       if (how === 'juggle') {
         sfx.jingle();
+        const k = juggled++ % 3;
+        flying = k ? ODD.slice(k * 3 - 3, k * 3) : balls;
       }
       if (how === 'flip') {
         q.f.hopV = 4.2;
@@ -628,7 +1111,9 @@ export default {
     };
     for (const q of folk)
       q.f.onTap = () => {
-        if (q.how || S.playing() || dancing || sleepy >= 0) return;
+        if (S.playing() || dancing || sleepy >= 0 || unfolding >= 0) return;
+        // (for the orchestra: he is up there, or an instrument has just been sounded for somebody to take)
+        if (ork.tapped(q) || q.how) return;
         begin(q);
         if (Math.hypot(girl.x - q.f.x, girl.z - q.f.z) > 2.6)
           S.walkThen(
@@ -649,10 +1134,16 @@ export default {
           q.base = [f.x - ox0, f.z - oz0];
           continue;
         }
+        if (q.band) {
+          // (on the stage, or on the way there or back: orkest.js)
+          q.how = null;
+          q.dx = 0;
+          continue;
+        }
         // where they stand: their own spot by day, their spot of the party at the feast; they walk there, hopping a little
         // (the continuity watchdog: no jumping across the hall in plain view)
         {
-          const to = feast.visible ? FOLK_PARTY[q.n] || q.home : q.home;
+          const to = feast.visible ? FOLK_PARTY[q.n] || q.home : unfolding >= 0 || awake() ? q.night : q.home;
           if (!q.base) q.base = [...to];
           const d = Math.hypot(to[0] - q.base[0], to[1] - q.base[1]);
           if (d > 0.01) {
@@ -707,7 +1198,7 @@ export default {
           if (t > 1.6) q.how = null;
         } else if (q.how === 'juggle') {
           q.frame = 1;
-          balls.forEach((b, i) => {
+          flying.forEach((b, i) => {
             const ph = (t * 1.6 + i / 3) % 1,
               side = Math.floor(t * 1.6 + i / 3) % 2 ? 1 : -1;
             b.visible = true;
@@ -717,10 +1208,11 @@ export default {
               1.25 + Math.sin(ph * Math.PI) * 0.75,
               f.z - oz + 0.1
             );
+            if (flying !== balls) b.rotation.z = Math.sin(t * 6 + i * 2) * 0.9;
           });
           if (t > 3.2) {
             q.how = null;
-            for (const b of balls) b.visible = false;
+            for (const b of flying) b.visible = false;
           }
         } else if (q.how === 'flip') {
           // a cartwheel up, then he walks on his hands, then over again onto his feet
@@ -752,25 +1244,48 @@ export default {
           }
           if (t > 1.8) q.how = null;
         } else if (q.how === 'kiss') {
-          q.frame = 2;
-          const k = Math.min(1, Math.max(0, (t - 0.3) / 1.4)),
-            [ox, oz] = S.at([0, 0]);
-          heartM.visible = t > 0.3 && k < 1;
-          heartM.position.set(
-            f.x - ox + (girl.x - f.x) * k,
-            1.4 + Math.sin(k * Math.PI) * 0.5 + (girl.y + 0.9 - 1.4) * k,
-            f.z - oz + (girl.z - f.z) * k + 0.1
-          );
-          heartM.scale.setScalar(1 + Math.sin(t * 9) * 0.15);
-          if (k >= 1 && t - dt < 1.7) {
-            girl.hopV = 2.8;
-            sfx.chime();
-            S.confetti(girl.x, girl.y + 1.1, girl.z, ['#f4a6c4', '#f8dde4', '#e8505b'], 12, S.starGeo, 1.6);
+          // the kiss: a heart that flutters about over her head for a while, to be caught (a tap: she hops for it). Nobody
+          // catches it: it lands on the sleeping king's cheek, or on hers if she is far from him
+          q.frame = t < 2 ? 2 : 0;
+          const [ox, oz] = S.at([0, 0]);
+          if (t > 0.3 && t - dt <= 0.3) {
+            heartM.visible = true;
+            kiss = { t: 0, by: null, from: [f.x - ox + 0.3, 1.4, f.z - oz + 0.15] };
           }
-          if (t > 2.4) {
-            q.how = null;
-            heartM.visible = false;
+          if (kiss) {
+            kiss.t += dt;
+            const u = kiss.t,
+              gx = Math.min(f.x - ox + 2.4, Math.max(f.x - ox - 0.4, girl.x - ox)),
+              fly = [
+                gx + Math.sin(u * 1.5) * 0.75,
+                girl.y + 1.65 + Math.sin(u * 2.3) * 0.28,
+                Math.max(f.z - oz + 0.3, girl.z - oz) + 0.1
+              ],
+              k = Math.min(1, u / 1.1);
+            if (!kiss.by && u > 6.5) {
+              const toKing = !feast.visible;
+              kiss.by = toKing ? king : girl;
+              kiss.p = heartM.position.toArray();
+              kiss.u = 0;
+            }
+            if (kiss.by) {
+              kiss.u += dt;
+              const c = Math.min(1, kiss.u / 0.45),
+                to = [kiss.by.x - ox, (kiss.by.y || 0) + 1.15, kiss.by.z - oz + 0.12];
+              heartM.position.set(...kiss.p.map((v, i) => v + (to[i] - v) * c));
+              if (c >= 1) {
+                const who = kiss.by;
+                kiss = null;
+                heartM.visible = false;
+                who.hopV = 2.4;
+                sfx.chime();
+                S.confetti(who.x, (who.y || 0) + 1.2, who.z, ['#f4a6c4', '#f8dde4', '#e8505b'], 12, S.starGeo, 1.6);
+                if (who === king && asleep()) napDo('mompel');
+              }
+            } else heartM.position.set(...kiss.from.map((v, i) => v + (fly[i] - v) * k));
+            heartM.scale.setScalar(1 + Math.sin(t * 9) * 0.12);
           }
+          if (t > 0.5 && !kiss) q.how = null;
         } else if (q.how === 'homage') {
           f.face = Math.sign(girl.x - f.x) || 1;
           q.frame = t > 0.5 && t < 2.2 ? (q.n === 'jonkvrouw' ? 1 : 3) : 0;
@@ -786,6 +1301,17 @@ export default {
             q.how = null;
             f.lean = 0;
           }
+        } else if (q.how === 'wek') {
+          // the jester tries to wake the king: he jumps up and down at his side with all his bells
+          f.face = -1;
+          q.frame = t > 0.35 && t < 1.7 ? 1 : 0;
+          for (const at of [0.35, 0.8, 1.25])
+            if (t > at && t - dt <= at) {
+              f.hopV = 2.6;
+              if (at < 0.4) sfx.jingle();
+            }
+          if (t > 1.5 && t - dt <= 1.5 && asleep()) napDo('mompel');
+          if (t > 2.6) q.how = null;
         }
         if (!q.how) q.frame = 0;
         const [x, z] = S.at([q.base[0] + q.dx, q.base[1]]);
@@ -793,9 +1319,194 @@ export default {
         f.z = z;
       }
     };
-    S.solid({ x: knight.home[0], z: knight.home[1], r: 0.35 });
-    S.solid({ x: lady.home[0], z: lady.home[1], r: 0.35 });
-    S.solid({ x: jester.home[0], z: jester.home[1], r: 0.35 });
+    for (const q of folk) q.solid = S.solid({ x: q.home[0], z: q.home[1], r: 0.35 });
+
+    /* ---------------- the royal orchestra (orkest.js), and waking the king ---------------- */
+    const ork = orkest(S, {
+      cols: COLS,
+      tiers: TIERS,
+      edge: EDGE,
+      rows: ROWS,
+      rowX: -11.45,
+      lane: 0.55,
+      wait: [-11.95, 0.9],
+      rests: [-10.95, -9.95, -8.98],
+      sheet: [-7.98, 0.8],
+      podium: [-9.9, 1.5],
+      folk,
+      live: () => !awake() && unfolding < 0 && winT < 0 && S.where() === 'kasteelzaal' && !S.flying(),
+      day: () => !awake() && unfolding < 0,
+      near: () => local()[0] < -3.3,
+      open: opened,
+      king: {
+        nose: () => [TX - 0.2, 1.75, TZ0 + 0.6],
+        row: (i, step) => [TX - 0.88 + i * 0.44, 2.95 + step * 0.22, TZ0 + 0.4],
+        fit: n => napDo('past', n),
+        near: () => napDo('hoogte'),
+        snore: i => {
+          const how = ['om', 'hap', 'fluit'][i % 3];
+          napDo(how);
+          return how;
+        },
+        beat: i => {
+          if (asleep()) {
+            // (he snores along, on the beat)
+            if (i % 4 === 3) napDo('mompel');
+            else king.hopV = 0.4;
+          } else {
+            kingHow = 'klap';
+            kingT = 0;
+          }
+        }
+      },
+      win: () => {
+        winT = 0;
+        ork.cheer();
+        S.play(winToy);
+      },
+      again: () => {
+        kingDo('laugh');
+        sfx.clap();
+      }
+    });
+    // the king wakes: he snorts, laughs, claps; then the picture glides along the wall to the golden doors and they open
+    const winToy = {
+      rate: 1.1,
+      look: S.at([TX, TZ0]),
+      shot: { fx: 1, fz: 1, lag: 1, span: 8.4, tall: 6.6, rise: 0.2, riseTall: 0.3, ly: 1.1, range: 3 },
+      step() {}
+    };
+    const stepWin = (dt, time) => {
+      const was = winT,
+        at = t => was < t && winT >= t;
+      winT += dt;
+      nap = null;
+      king.lean *= Math.exp(-dt * 6);
+      if (was === 0) {
+        mark('kk-koning');
+        S.save();
+        king.face = -1;
+        king.hopV = 3;
+        sfx.sneeze();
+        S.confetti(king.x, 2.4, king.z, ['#bfd6ee', '#fbf5ea'], 10, S.starGeo, 2);
+      }
+      kingFrame = winT < 0.9 ? 0 : winT < 5.6 ? (Math.floor(winT * 3) % 2 ? 1 : 2) : 0;
+      if (at(0.9)) {
+        king.hopV = 2.4;
+        sfx.giggle();
+      }
+      if (at(1.5) || at(4.6)) sfx.clap();
+      if (at(1.7)) {
+        sfx.cheer();
+        for (const q of folk) q.f.hopV = 2.4;
+        S.confetti(king.x, 2.9, king.z, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 24, S.starGeo, 2.6);
+      }
+      if (at(2.4)) {
+        // (he points the way: his arm up, turned to the doors)
+        king.face = 1;
+        king.hopV = 1.2;
+      }
+      if (winT > 2.4 && winT < 5.6) kingFrame = 1;
+      const to = winT < 2.6 ? [TX, TZ0] : [-0.4, -D / 2],
+        [lx, lz] = S.at(to),
+        k = Math.min(1, dt * 1.6);
+      winToy.look = [winToy.look[0] + (lx - winToy.look[0]) * k, winToy.look[1] + (lz - winToy.look[1]) * k];
+      if (at(DOORS_AT)) {
+        sfx.rattle();
+        sfx.door(1);
+      }
+      if (at(DOORS_AT + 0.9)) {
+        sfx.chime();
+        const [dx, dz] = S.at([0, -D / 2 + 0.5]);
+        S.confetti(dx, 1.4, dz, ['#f2c65c', '#fbf0d2', '#e3b04b'], 22, S.starGeo, 2.2);
+      }
+      if (winT > 7.4) {
+        winT = -1;
+        king.face = -1;
+        kingHow = null;
+        winToy.look = S.at([TX, TZ0]);
+        if (S.playing() === winToy) S.stopPlay();
+      }
+    };
+    // asleep: he breathes, and every so often he snores
+    const stepNap = (dt, time) => {
+      napT += dt;
+      kingFrame = 3;
+      king.lean = Math.sin(time * 1.4) * 0.022;
+      if (!nap) {
+        breath += dt;
+        if (breath > 4.6 && S.where() === 'kasteelzaal') {
+          breath = 0;
+          king.hopV = 0.6;
+          sfx.snore();
+          S.confetti(king.x - 0.1 * king.face, 2.1, king.z, ['#bfd6ee'], 1, S.starGeo, 0.4);
+        }
+        return;
+      }
+      const fade = Math.max(0, 1 - napT);
+      if (nap === 'past') {
+        // (nearly there: he peeps out of one dream into the next)
+        if (nap2 >= 3 && napT > 0.12 && napT < 0.5) kingFrame = 0;
+        king.lean -= Math.sin(Math.min(1, napT / 0.8) * Math.PI) * 0.03 * nap2 * king.face;
+      } else if (nap === 'hoogte') king.lean += Math.sin(napT * 16) * 0.06 * fade;
+      else if (nap === 'hap' && napT > 0.7 && napT - dt <= 0.7) {
+        sfx.burp();
+        king.hopV = 1.8;
+      } else if (nap === 'fluit') king.lean += Math.sin(napT * 26) * 0.05 * fade;
+      else king.lean += Math.sin(napT * 12) * 0.05 * fade;
+      if (napT > 1.1) nap = null;
+    };
+    let wakes = 5,
+      parked = false;
+    const stepDay = (dt, time, day, lx) => {
+      const [ox, oz] = S.at([0, 0]),
+        inWorld = q => ({ ...q, ax: q.ax + ox, az: q.az + oz, zone: null });
+      // coming in: the picture starts low, looking up the tall walls, and rises to its place (she is free all the while)
+      if (entry >= 0) {
+        entry += dt;
+        const e = ease(Math.max(0, Math.min(1, (entry - 1.5) / 2.6))),
+          a = LOW_SHOT,
+          b = HALL_SHOT;
+        if (!day || entry > 4.2 || S.playing() || lx < -3.2) entry = -1;
+        else {
+          const q = {};
+          for (const n of Object.keys(a)) q[n] = a[n] + ((b[n] ?? (n === 'ly' ? 0 : 1)) - a[n]) * e;
+          S.lens(inWorld(q));
+        }
+      }
+      // (at the feast the wing is no place of its own: the picture stays with the hall)
+      if (!day && lx < -3) S.lens(inWorld(HALL_SHOT));
+      // her unicorn waits in front of the dais while she is in the wing, out of everybody's way
+      const wing = day && lx < -3.4 && !S.riding() && uni && !uni.away && S.quest.stage !== 'ei';
+      if (wing && S.playing() !== sitToy) {
+        const [ux, uz] = S.at([-4.3, 1.75]),
+          d = Math.hypot(ux - uni.x, uz - uni.z);
+        uni.busy = true;
+        uni.strolling = d > 0.12;
+        if (d > 0.12) {
+          const st = Math.min(d, 1.9 * dt),
+            dx = (ux - uni.x) / d,
+            dz = (uz - uni.z) / d;
+          uni.x += dx * st;
+          uni.z += dz * st;
+          if (Math.abs(dx) > 0.2) uni.face = Math.sign(dx);
+        } else uni.face = -1;
+        parked = true;
+      } else if (parked && !S.playing()) {
+        parked = false;
+        uni.busy = false;
+        uni.strolling = false;
+      }
+      // the jester has a go at the king now and then
+      if (day && asleep() && !jester.band && !jester.how && !S.playing()) {
+        wakes -= dt;
+        if (wakes < 0) {
+          wakes = 11;
+          jester.how = 'wek';
+          jester.t = 0;
+        }
+      }
+    };
 
     /* ---------------- the feast: the table, the food, everybody ---------------- */
     const feast = new THREE.Group();
@@ -1059,8 +1770,9 @@ export default {
         q.how = null;
         q.dx = 0;
         q.f.lean = 0;
-        for (const b of balls) b.visible = false;
+        for (const b of [...balls, ...ODD]) b.visible = false;
         heartM.visible = false;
+        kiss = null;
       }
       const z = S.zus();
       girls = [[girl, [MID[0] - 0.7, MID[1] + 0.35]], z && z.out ? [z, [MID[0] + 0.7, MID[1] + 0.35]] : null]
@@ -1272,7 +1984,7 @@ export default {
             setTimeout(() => {
               plain = null;
             }, 9000);
-            jester.f.hopV = 2;
+            if (!jester.band) jester.f.hopV = 2;
           }
           return;
         }
@@ -1285,7 +1997,12 @@ export default {
     /* ---------------- the chandelier ---------------- */
     const ch = new THREE.Group();
     ch.position.set(0, 3.4, 0.2);
+    ch.userData.live = true;
     root.add(ch);
+    const ring = new THREE.Group(),
+      flames = new THREE.Group();
+    ring.userData.live = flames.userData.live = true;
+    ch.add(ring, flames);
     const flame = new THREE.MeshStandardMaterial({
       color: '#ffd98a',
       emissive: '#ffb84d',
@@ -1296,15 +2013,15 @@ export default {
       // (a flat ring of gold card with twelve sides, flames cut from card that glow)
       const gon = (r, n = 12) =>
         [...Array(n)].map((_, i) => [Math.cos((i / n) * Math.PI * 2) * r, Math.sin((i / n) * Math.PI * 2) * r]);
-      ch.add(slab(gon(0.76), 0.03, 0.06, P(GOLD), P(GOLD2), [gon(0.64).reverse()]));
-      const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1, 4), P(GOLD2));
-      chain.position.y = 0.5;
-      ch.add(chain);
+      ring.add(slab(gon(0.76), 0.03, 0.06, P(GOLD), P(GOLD2), [gon(0.64).reverse()]));
+      const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 6, 4), P(GOLD2));
+      chain.position.y = 3;
+      ring.add(chain);
       for (let i = 0; i < 10; i++) {
         const a = (i / 10) * Math.PI * 2,
           c = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 6)), P('#fbf5ea'));
         c.position.set(Math.cos(a) * 0.7, 0.1, Math.sin(a) * 0.7);
-        ch.add(c);
+        ring.add(c);
         const f = oneCard(
           card(
             [
@@ -1321,20 +2038,69 @@ export default {
           )
         );
         f.position.set(Math.cos(a) * 0.7, 0.18, Math.sin(a) * 0.7);
-        ch.add(f);
+        flames.add(f);
       }
+      // (an unseen card over the ring, for a finger)
+      const hit = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.7), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.position.set(0, 0.12, 0.78);
+      ch.add(hit);
+      S.glue(ring);
     }
     const light = S.lamp(0, '#ffcf8a', 10, 1.3);
     light.position.set(0, 3.2, 0.2);
     let candles = 1,
-      swing = 0;
+      swing = 0,
+      chLow = false,
+      lit = false,
+      glow = 0,
+      chY = 4.7;
+    const chHere = () => ch.position.y;
+    /* by day its candles are out and it hangs high under the roof. The wheel on the east wall lets it down on its chain, a
+       tap lights it (or blows it out), and up it goes again, burning: the hall a little warmer. At the feast it burns */
+    const wheel = new THREE.Group();
+    wheel.position.set(3.05, 1.25, -D / 2 + 0.2);
+    wheel.userData.live = true;
+    root.add(wheel);
+    {
+      const r1 = circlePts(0.3, 1220, 14),
+        r2 = circlePts(0.2, 1221, 14);
+      wheel.add(card(r1, 0.06, P(GOLD), P(GOLD2), [r2.reverse()]));
+      for (let i = 0; i < 3; i++) {
+        const b = box(0.56, 0.05, 0.04, '#9a6e47');
+        b.rotation.z = (i * Math.PI) / 3;
+        wheel.add(b);
+      }
+      const hub = oneCard(card(circlePts(0.08, 1222, 10), 0.05, P('#fbf0d2')));
+      hub.position.z = 0.05;
+      wheel.add(hub);
+      const rope = box(0.03, 5.8, 0.03, '#c9a46a');
+      rope.castShadow = false;
+      put(rope, 3.05 + 0.27, 4.2, -D / 2 + 0.24);
+      S.tap(
+        wheel,
+        () => {
+          if (awake() || unfolding >= 0) {
+            sfx.click();
+            return;
+          }
+          chLow = !chLow;
+          sfx.rattle();
+        },
+        'lier'
+      );
+    }
     S.tap(
       ch,
       () => {
         swing = 1;
         sfx.jingle();
+        if (!awake() && unfolding < 0 && chLow) {
+          lit = !lit;
+          if (lit) sfx.chime();
+          else sfx.puff();
+        }
         S.confetti(
-          ...S.at([0, 0.2]).flatMap((v, j) => (j ? [3.3, v] : [v])),
+          ...S.at([0, 0.2]).flatMap((v, j) => (j ? [chHere(), v] : [v])),
           ['#ffd98a', '#fbf5ea'],
           10,
           S.starGeo,
@@ -1388,6 +2154,13 @@ export default {
       unfolding = 0;
       movie = true;
       feastT = -1;
+      throneAt = [NIGHT_X, TZ0, 1];
+      for (const q of folk) {
+        q.how = null;
+        q.dx = 0;
+        q.base = [...q.night];
+        [q.f.x, q.f.z] = S.at(q.night);
+      }
       [girl.x, girl.z] = S.at([-0.3, 1.35]);
       girl.face = 1;
       if (uni && !uni.away) [uni.x, uni.z] = S.at([-1.05, 2.1]);
@@ -1520,18 +2293,43 @@ export default {
         }
         // the golden door opens when she comes near it
         const [lx, lz] = local(),
-          open = Math.hypot(lx, lz + D / 2) < 2.4 && !dancing ? 1 : 0;
-        doorOpen += (open - doorOpen) * Math.min(1, dt * 3);
-        for (const l of leaves) l.g.rotation.y = l.s * doorOpen * 1.5;
+          near = Math.hypot(lx, lz + D / 2) < 2.4,
+          // (by day: shut and bolted until the king wakes, and open for good after. At the feast as ever: when she comes near)
+          open = awake() ? near && !dancing : opened() && !(winT >= 0 && winT < DOORS_AT);
+        doorOpen += ((open ? 1 : 0) - doorOpen) * Math.min(1, dt * (winT >= 0 ? 1.4 : 3));
+        if (awakeK === 0 && opened() && winT < 0 && !wasHere) doorOpen = 1;
+        // (shut is shut, for her too: and when she walks at it, it rattles)
+        doorWall[2] = open || awake() ? 0 : 0.75;
+        {
+          const d = Math.hypot(lx, lz + D / 2);
+          if (d > 1.2) tried = false;
+          else if (d < 0.9 && !tried && S.where() === 'kasteelzaal') {
+            tried = true;
+            if (!open && !awake()) atDoor();
+          }
+        }
+        rattle = Math.max(0, rattle - dt * 1.8);
+        {
+          const k = awake() ? doorOpen : Math.max(0, (doorOpen - 0.3) / 0.7);
+          for (const l of leaves) l.g.rotation.y = l.s * (k * 1.5 + Math.sin(rattle * 30) * rattle * 0.035);
+          bolt.visible = !awake();
+          bolt.position.x = Math.min(1, doorOpen / 0.3) * 1.62;
+          bolt.position.y = 1.3 + Math.sin(rattle * 34) * rattle * 0.03;
+        }
         for (const q of paints) {
           q.sw = Math.max(0, q.sw - dt * 0.7);
           q.g.rotation.z = Math.sin(q.sw * 14) * q.sw * 0.35;
+        }
+        for (const [i, h] of hangings.entries()) {
+          // (a draught behind them)
+          h.flap = Math.max(0, h.flap - dt * 0.9);
+          h.g.rotation.z = Math.sin(time * 1.1 + i * 2) * 0.012 + Math.sin(h.flap * 11) * h.flap * 0.1;
         }
         stepFolk(dt, time);
         for (const w of tableWalls) w[2] = feast.visible && table.scale.y > 0.5 ? 1.35 : 0;
         // the throne: in the back right by day, at the head of the hall at the feast; the king on its seat; her chair only by day
         {
-          const [tx, tz] = feast.visible ? FEAST_AT : [TX, TZ0],
+          const [tx, tz] = feast.visible ? FEAST_AT : [unfolding >= 0 ? NIGHT_X : TX, TZ0],
             ts = feast.visible ? 0.9 : 1;
           // (it slides there, the king on it, as the feast unfolds: no jump in plain view; it is simply there when she comes in)
           if (!throneAt || S.where() !== 'kasteelzaal') throneAt = [tx, tz, ts];
@@ -1554,11 +2352,17 @@ export default {
           // king ... is like inside of the chair")
           king.z = wz + 0.42 * bs;
           king.floatY = king.y = bs * 0.78 - 0.45;
-          chair.visible = !feast.visible;
+          chair.visible = !feast.visible && unfolding < 0;
+          cloth.visible = chair.visible && !awake();
+          chairSolid.move(CX, CZ, chair.visible ? 0.32 : 0);
+          for (const q of folk) q.solid.move(...q.home, q.band || feast.visible || unfolding >= 0 ? 0 : 0.35);
         } // (the king's seat: where his card's hips are, a quarter up from its foot)
         // what the king does: waves, laughs, dozes; at the feast he claps along to the dance and dozes off at the end
         kingT += dt;
-        if (sleepy > 3) kingFrame = 3;
+        const day = !awake() && unfolding < 0;
+        if (day && winT < 0 && asleep()) stepNap(dt, time);
+        else if (winT >= 0) stepWin(dt, time);
+        else if (sleepy > 3) kingFrame = 3;
         else if (dancing) kingFrame = frozen ? 0 : Math.floor(time * 2.2) % 2 ? 1 : 2;
         else if (bravo >= 0) kingFrame = Math.floor(time * 2.6) % 2 ? 1 : 2;
         else if (kingHow === 'wave') {
@@ -1568,6 +2372,9 @@ export default {
           kingFrame = 2;
           if (Math.floor(kingT * 5) !== Math.floor((kingT - dt) * 5)) king.hopV = 0.9;
           if (kingT > 2.2) kingHow = null;
+        } else if (kingHow === 'klap') {
+          kingFrame = Math.floor(kingT * 5) % 2 ? 1 : 2;
+          if (kingT > 0.7) kingHow = null;
         } else if (kingHow === 'doze') kingFrame = 3;
         else kingFrame = 0;
         if (kingHow === 'doze' && Math.floor(kingT / 1.6) !== Math.floor((kingT - dt) / 1.6))
@@ -1853,6 +2660,8 @@ export default {
         }
         // her sister comes along to the feast, and goes home to bed when she leaves the castle (not when the unicorn flies them both)
         const here = S.where() === 'kasteelzaal';
+        if (here && !wasHere && entry < 0 && day && lz > 0.9 && Math.abs(lx) < 1) entry = 0;
+        if (here) stepDay(dt, time, day, lx);
         if (z && wasHere && !here && !ended) {
           z.out = false;
           z.poseName = null;
@@ -2051,11 +2860,32 @@ export default {
         swing = Math.max(0, swing - dt * 0.35);
         ch.rotation.z = Math.sin(time * 3.2) * swing * 0.22;
         ch.rotation.x = Math.cos(time * 2.6) * swing * 0.1;
-        light.intensity += (candles * (2.1 + swing * 1.2) - light.intensity) * Math.min(1, dt * 3);
+        {
+          const party = awake() || unfolding >= 0,
+            to = party ? 3.4 : chLow ? 1.85 : 4.7,
+            burn = party || lit ? 1 : 0;
+          if (party || S.where() !== 'kasteelzaal') chY = to;
+          else if (Math.abs(to - chY) > 0.005) {
+            const st = Math.sign(to - chY) * Math.min(Math.abs(to - chY), dt * 1.5);
+            chY += st;
+            wheel.rotation.z += st * 3;
+          }
+          ch.position.y = chY;
+          light.position.y = chY - 0.2;
+          glow = party ? 1 : glow + (burn - glow) * Math.min(1, dt * 4);
+          flames.visible = glow > 0.05;
+          flames.scale.set(1, Math.max(0.01, glow), 1);
+          // (its candles out, the hall has the daylight: a pale lamp stands in for it)
+          light.intensity +=
+            (candles * (1.1 + glow * 1.0 + swing * glow * 1.2) - light.intensity) * Math.min(1, dt * 3);
+        }
         flame.emissiveIntensity = (1.2 + Math.sin(time * 11) * 0.15) * candles;
+        ork.step(dt, time);
       },
       toys: {
+        orkest: ork,
         zaal: {
+          mark: n => (mark(n), S.save(), true),
           sleep: () => {
             if (sleepy < 0 && awake()) {
               dancing = false;
@@ -2065,6 +2895,14 @@ export default {
           },
           state: () => ({
             door: doorOpen > 0.5,
+            open: opened(),
+            asleep: asleep(),
+            nap,
+            win: winT,
+            entry,
+            low: chLow,
+            lit,
+            kiss: heartM.visible,
             awake: awake(),
             unfolding: unfolding >= 0,
             movie,
@@ -2096,21 +2934,25 @@ export default {
           })
         }
       },
-      shots: [{ ...roomShot('kasteelzaal', 9.4, 7.2), rise: 0.55, riseTall: 0.7, fx: 0.55 }], // (from higher up: the hall's floor shows, Oscar: "maybe lift the camera a bit higher")
+      shots: [STAGE_SHOT, HALL_SHOT], // (from higher up: the hall's floor shows, Oscar: "maybe lift the camera a bit higher")
       spots: {
         door: [0, 1.2, -D / 2 + 0.1],
         paint0: [-3.5, 2.0, -D / 2 + 0.1],
         paint1: [-2.35, 2.0, -D / 2 + 0.1],
         paint2: [-1.2, 2.0, -D / 2 + 0.1],
-        muziekdoos: [4.25, 0.7, 1.6]
+        muziekdoos: [4.25, 0.7, 1.6],
+        lier: [3.05, 1.25, -D / 2 + 0.2],
+        tapijt: [2.05, 1.1, -D / 2 + 0.2],
+        schatdeur: [0, 1.3, -D / 2 + 0.27]
       },
       places: {
         throne: [CX, CZ + 1.0],
         start: [0, D / 2 - 0.95],
         door: [0, -D / 2 + 1.1],
-        knight: [-0.4, -1.1],
-        jester: [0.75, 1.1],
-        lady: [-2.15, 0.5],
+        stage: [-8.75, 1.7],
+        knight: [-5.75, -0.05],
+        jester: [-3.0, 0.2],
+        lady: [-5.0, 1.45],
         musicbox: [3.6, 2.0]
       }
     };
