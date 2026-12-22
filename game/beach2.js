@@ -11,6 +11,7 @@
 //                    her unicorn and it gets it
 //   the lifeguard    on her tall chair: a tap and she looks out through her binoculars, then waves and blows her whistle
 //   the sunbather    on her towel with a book: a tap and she peeks over it; another while she peeks and she sits up and waves
+import { starPast } from './loststar.js';
 import { THREE, paper, slab, blob, circlePts, whiteEdge } from './kit.js';
 import { C, S, P, E, piece, ink } from './cut.js';
 import { KID } from './kids.js';
@@ -445,9 +446,12 @@ export function digging(S, x, z, y, cross, sandOk) {
   lump.castShadow = true;
   lump.userData.live = true;
   S.world(lump);
+  // (the treasure is there only once they have seen the lost star from the lighthouse: before that they need no snorkel, and
+  // the spade digs up crabs and socks. Oscar, 2026-12-22)
+  const there = () => S.quest.stage !== 'baby' || starPast(S.gear, 'seen');
   const under = o => {
     const [cx, cz] = site;
-    return !treasure && Math.hypot(o.x - cx, o.z - cz) < 1.0;
+    return !treasure && there() && Math.hypot(o.x - cx, o.z - cz) < 1.0;
   };
   // the film at the shells: the camera comes in on the hole while she digs and the chest comes up
   const film = {
@@ -461,7 +465,7 @@ export function digging(S, x, z, y, cross, sandOk) {
   const startDig = (wx, wz) => {
     let o = holes.find(q => Math.hypot(q.x - wx, q.z - wz) < 0.45);
     const [cx, cz] = site;
-    if (!o && !treasure && Math.hypot(wx - cx, wz - cz) < 1.0) [wx, wz] = [cx, cz];
+    if (!o && !treasure && there() && Math.hypot(wx - cx, wz - cz) < 1.0) [wx, wz] = [cx, cz];
     // she stands beside the hole on the side she comes from, or on the other side when that is not sand (the sea, the dune)
     let side = girl.x < (o ? o.x : wx) ? -1 : 1;
     const hx = o ? o.x : wx;
@@ -702,6 +706,7 @@ export function digging(S, x, z, y, cross, sandOk) {
       chest: chest.g.visible ? { frame: chest.frame, y: +(chest.y - y).toFixed(2), at: [chest.x, chest.z] } : null
     }),
     step({ dt, time }) {
+      if (!treasure && !box && !dig) shells.visible = there();
       if (!treasure && S.gear.snorkel) {
         treasure = true;
         shells.visible = false;
@@ -920,17 +925,20 @@ export function vendor(S, who, item, x, z, fr) {
     sfx.chime();
     S.confetti(girl.x, girl.y + 1.1, girl.z, ['#f4a6c4', '#9ed9cf', '#fbf5ea'], 12, S.starGeo, 2);
   };
-  S.offer(to => {
-    if (!held || to !== uni) return null;
-    held = false;
-    it.g.visible = false;
-    S.hands.free(me);
-    girl.poseName = null;
-    uni.hopV = 3;
-    sfx.neigh();
-    S.confetti(uni.x, (uni.y || 0) + 1, uni.z, ['#f4a6c4', '#9ed9cf', '#f8dde4'], 12, undefined, 2.2);
-    return item;
-  }, to => held && to === uni ? item : null);
+  S.offer(
+    to => {
+      if (!held || to !== uni) return null;
+      held = false;
+      it.g.visible = false;
+      S.hands.free(me);
+      girl.poseName = null;
+      uni.hopV = 3;
+      sfx.neigh();
+      S.confetti(uni.x, (uni.y || 0) + 1, uni.z, ['#f4a6c4', '#9ed9cf', '#f8dde4'], 12, undefined, 2.2);
+      return item;
+    },
+    to => (held && to === uni ? item : null)
+  );
   f.onTap = () => {
     if (S.playing() || mode || held) return;
     S.walkThen(

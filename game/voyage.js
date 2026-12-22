@@ -2,8 +2,9 @@
 // to row through, other kind of sea things"). Out on the open water between the beach's jetty and the island's:
 //   the rings      seven floating rings, red and white, in a winding row along the way. Rowing through one: it turns
 //                  gold with a little tune, one note higher for each; all seven on one trip and a coin. Through the last
-//                  (while the island still lies under the sea): only onwards, east, in a band; the sea rumbles, more and
-//                  more, and further east the island rises right under the boat and throws her up onto the rainbow
+//                  (while the island still lies under the sea): the film of the lost star (starchase.js), which floats ahead
+//                  of the boat all along the rings; at its end the island rises right under the boat and throws her up
+//                  onto the rainbow
 //   the whale      a big blue paper whale about halfway, a little off the way. When the boat comes near it rises, blows a
 //                  fountain from its back, and slaps its tail as it goes down again. A tap on it, and it blows for her too
 //   the dolphins   two dolphins that leap beside the boat now and then, for a stretch of the way
@@ -13,6 +14,8 @@
 import { THREE, paper, card, WATER_Y } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 import { CARDS3 } from './cards3.js';
+import { starChase } from './starchase.js';
+import { starPast } from './loststar.js';
 import { E, S as SH, C, piece, ink, line, eye } from './cut.js';
 
 const m3 = (geo, col, o) => {
@@ -80,7 +83,8 @@ const SEA_TURTLE = {
   }
 };
 
-/** `over`: a place over the sunk island (the world's measure): at the end of the band after the last ring, the island rises there under the boat */
+/** `over`: a place over the sunk island (the world's measure): at the end of the film after the last ring, the island rises there
+ *  under the boat */
 export function voyage(S, ferry, over = null) {
   const { girl, sfx } = S,
     st = ferry.state(),
@@ -139,16 +143,16 @@ export function voyage(S, ferry, over = null) {
     allRings = 0,
     cineT = 0,
     blasts = 0,
-    bands = 0;
+    ahead = false;
   // the last ring is one more on the way, as far from the one before as the others (Oscar). Through it, with all seven gold
-  // and the island still under the sea: the band (Oscar: "when we go through that last one we can only move east in a band
-  // and the sea starts rumbling and at some point further east the island rises"). It rises under the boat, as before
+  // and the island still under the sea: the film (starchase.js; until 2026-12-22 a band she could only row onwards in: "the sea
+  // starts rumbling and at some point further east the island rises"). It rises under the boat, as before
   // (Oscar: "it doesnt rise next to us but underneath us. and we get sort of blasted upwards and then we land on the rainbow")
 
   const canBlast = () =>
     !!over && !!S.shared.island && !S.shared.island.risen() && !!S.uni && !S.uni.away && !!S.shared.rainbow;
   const sunk = () => !!over && !!S.shared.island && !S.shared.island.risen();
-  let band = null; // { x0, z0, ux, uz, len, half, shake, t }: from just before the last ring to `over`
+  const chase = over ? starChase(S, ferry, over) : null;
   const riseFar = bt => {
     if (!S.shared.island || !S.shared.island.rise()) return;
     const [ix, iz] = S.shared.island.middle; // the island rises out of the sea, and the camera goes far back to watch
@@ -215,13 +219,14 @@ export function voyage(S, ferry, over = null) {
   };
 
   return {
+    seek: to => chase.seek(to),
+    startFilm: () => chase.start(),
     state: () => ({
       rings: rings.map(r => r.done),
       passed,
       allRings,
       blasts,
-      bands,
-      band: band ? +(band.got || 0).toFixed(2) : null,
+      chase: chase ? chase.state() : null,
       over: over ? [over.x, over.z] : null,
       blastable: canBlast(),
       whale: { up: W.up > 0.5, blows: W.blows, at: [wp.x, wp.z], frame: whale.frame },
@@ -245,80 +250,19 @@ export function voyage(S, ferry, over = null) {
           r.parts.forEach((m, s) => (m.material = s % 2 ? white : red));
         }
       }
-      // the band: onwards only, the sea rumbling more the further she goes; at its end the island rises under her
-      if (band) {
-        band.t += dt;
-        if (!sailing() || !sunk()) {
-          band = null;
-          ferry.lane(null);
-          ferry.cine(null);
-        } else {
-          const got = Math.max(0, Math.min(1, ((bt.x - band.x0) * band.ux + (bt.z - band.z0) * band.uz) / band.len)),
-            r = 0.3 + 0.7 * got;
-          band.got = got;
-          band.shake = r;
-          // the water boils round the boat, and ahead where the island is coming; a low rumble, closer together as she goes
-          if (Math.floor(band.t * (3 + 7 * r)) !== Math.floor((band.t - dt) * (3 + 7 * r))) {
-            const a = Math.random() * 6.283,
-              d = 1.2 + Math.random() * 2.2;
-            S.confetti(
-              bt.x + Math.cos(a) * d,
-              WATER_Y + 0.1,
-              bt.z + Math.sin(a) * d,
-              ['#cfeaf0', '#ffffff', '#9fd3e0'],
-              6 + Math.round(8 * r),
-              undefined,
-              1.8 + 1.8 * r
-            );
+      // the lost star floats ahead of her, from ring to ring; after the seventh the film has it
+      if (chase) {
+        chase.step(dt);
+        const star = S.shared.seaStar;
+        if (star && !chase.on()) {
+          const after = sailing() && S.gear.star === 'seen' && sunk();
+          if (after !== ahead) {
+            ahead = after;
+            star.ahead(after ? [A, ...rings.map(r => r.p), over].map(p => [p.x, p.z]) : null);
           }
-          if (Math.floor(band.t * 4) !== Math.floor((band.t - dt) * 4)) {
-            const a = Math.random() * 6.283,
-              d = Math.random() * 3;
-            S.confetti(
-              over.x + Math.cos(a) * d,
-              WATER_Y + 0.1,
-              over.z + Math.sin(a) * d,
-              ['#cfeaf0', '#ffffff', '#f4a6c4'],
-              3 + Math.round(5 * got),
-              undefined,
-              1.2 + 2 * got
-            );
-          }
-          const beat = 1.3 - 0.8 * got;
-          if (band.t - band.lastRumble > beat) {
-            band.lastRumble = band.t;
-            sfx.rumble(r);
-          }
-          // the camera: behind her and a little wider, looking on along the band, shaking with the sea
-          const sh = 0.22 * r;
-          ferry.cine({
-            look: [
-              bt.x + band.ux * 4 + Math.sin(band.t * 23) * sh,
-              bt.z + band.uz * 4 + Math.sin(band.t * 19 + 1) * sh
-            ],
-            shot: { span: 21, tall: 13, rise: 0.4, riseTall: 0.56, dof: 0.3, range: 5, fx: 1, fz: 1, lag: 1 },
-            rate: 6
-          });
-          if (got >= 1 || Math.hypot(bt.x - over.x, bt.z - over.z) < 1.5) {
-            band = null;
-            ferry.lane(null);
-            ferry.cine(null);
-            if (
-              canBlast() &&
-              ferry.blast({
-                wait: 0.6,
-                to: S.shared.rainbow.top,
-                uniTo: S.shared.rainbow.foot,
-                uniY: 0,
-                onUp: () => S.shared.island.rise(true),
-                onLand: () => S.shared.rainbow.land()
-              })
-            )
-              blasts++; // (up into the sky: boat.js)
-            else riseFar(bt);
-          }
+          if (after) star.follow(dt, bt.x, bt.z, 0);
         }
-      } // (she can never be left in the band with the island still down)
+      }
       for (const r of rings) {
         // The return trip is free sailing. The hoops come back at the beach.
         r.g.visible = !(fs.lies === 'regenboog' && S.gear.parrotOar === 'back');
@@ -334,27 +278,12 @@ export function voyage(S, ferry, over = null) {
           sfx.note(523 * Math.pow(2, ((passed - 1) / 7) * 1.2));
           S.confetti(r.p.x, WATER_Y + 1.1, r.p.z, ['#f2c65c', '#fbf5ea', '#e8505b'], 14, S.starGeo, 2.4);
           if (passed === rings.length && canBlast()) {
-            // into the band: from a little before the ring, on to the place over the island
-            const ex = over.x - r.p.x,
-              ez = over.z - r.p.z,
-              l = Math.hypot(ex, ez),
-              ux = ex / l,
-              uz = ez / l;
-            band = {
-              x0: r.p.x - ux * 2.2,
-              z0: r.p.z - uz * 2.2,
-              ux,
-              uz,
-              len: l + 2.2,
-              half: 2.4,
-              shake: 0.3,
-              t: 0,
-              lastRumble: -9,
-              got: 0
-            };
-            bands++;
-            ferry.lane(band);
-            sfx.rumble(0.5);
+            // (never without a star: a save from before it had one)
+            if (!starPast(S.gear, 'seen')) S.starTo('seen');
+            if (chase.start()) {
+              ahead = false;
+              blasts++;
+            } else riseFar(bt);
           } else if (passed === rings.length) riseFar(bt); // fallback without the unicorn
           if (passed === rings.length) {
             allRings++;

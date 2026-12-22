@@ -650,7 +650,7 @@ export function lighthouse(S, x, y, z) {
         uni.hopV = 2.2;
         sfx.neigh();
       }
-      if (withUni() && hit(8.2)) cloud.show(4.6, uni, null, -1);
+      if (withUni() && hit(8.2)) cloud.show(4.6, uni);
       if (hit(13)) {
         // from the star back over the water to the jetty, where the boat lies
         frame(low, 0.9, [s.x, s.z]);
@@ -698,7 +698,8 @@ export function lighthouse(S, x, y, z) {
   };
   const railLook = () => {
     const [rx, rz] = rail();
-    return [rx + out[0] * 0.8, rz + out[1] * 0.8];
+    // (she in the left of the picture, her cloud over the open sea beside her)
+    return [rx + out[0] * 0.8 - out[1] * 1.6, rz + out[1] * 0.8 + out[0] * 1.6];
   };
   S.tap(
     g,

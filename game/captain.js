@@ -29,11 +29,12 @@ const arcPts = (cx, cy, r, a0, a1, n = 10) =>
     return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
   });
 
-/** frames: 0 standing, 1 blowing his horn, 2 waving his hat, laughing, 3 looking through his telescope */
+/** frames: 0 standing, 1 blowing his horn, 2 waving his hat, laughing, 3 looking through his telescope, 4 his arms up in
+ *  fright, his hat gone, 5 and 6 waving both arms over his head: come here! */
 export const KAPITEIN = {
   w: 260,
   h: 330,
-  frames: 4,
+  frames: 7,
   size: 1.45,
   draw(g, f) {
     const GY = 322;
@@ -58,6 +59,10 @@ export const KAPITEIN = {
         ]),
         0.7
       );
+    } else if (f > 3) {
+      const [x, y] = f === 6 ? [58, 58] : [28, 78];
+      piece(g, NAVY2, C(82, 158, x, y + 10, 15, 13));
+      piece(g, SK, E(x, y, 13, 13), 0.6);
     } else {
       piece(g, NAVY2, C(80, 160, 54, 214, 15, 13));
       piece(g, SK, E(56, 220, 12, 12), 0.6);
@@ -141,7 +146,8 @@ export const KAPITEIN = {
       ]);
     piece(g, BEARD, U(E(108, 116, 20, 9), E(140, 116, 20, 9)), 0.5); // his moustache
     piece(g, SK2, E(128, 104, 11, 9), 0.5); // the nose
-    if (f === 2) {
+    if (f === 4) ink(g, MOUTH, E(126, 132, 8, 10));
+    else if (f === 2 || f > 4) {
       ink(g, MOUTH, gg => {
         gg.moveTo(140, 126);
         gg.arc(126, 126, 14, 0, Math.PI);
@@ -151,7 +157,7 @@ export const KAPITEIN = {
     } else if (f !== 1) line(g, MOUTH, 2.6, arcPts(126, 124, 8, 0.2 * Math.PI, 0.8 * Math.PI, 6));
     ink(g, 'rgba(240,120,140,.4)', E(96, 106, 9, 6));
     ink(g, 'rgba(240,120,140,.4)', E(156, 106, 9, 6));
-    if (f !== 2) {
+    if (f !== 2 && f !== 4) {
       // the hat, with a hole where his parrot sat, and a gold anchor
       piece(
         g,
@@ -211,6 +217,10 @@ export const KAPITEIN = {
       piece(g, '#8D6A48', C(150, 90, 236, 64, 9, 11));
       piece(g, GOLD, C(222, 68, 240, 62, 12));
       piece(g, SK, E(188, 98, 13, 13), 0.6);
+    } else if (f > 3) {
+      const [x, y] = f === 6 ? [232, 78] : [198, 56];
+      piece(g, NAVY, C(168, 160, x, y + 10, 16, 14));
+      piece(g, SK, E(x, y, 13, 13), 0.6);
     } else if (f === 2) {
       piece(g, NAVY, C(170, 160, 214, 200, 16, 14));
       piece(g, SK, E(216, 206, 13, 13), 0.6);
@@ -220,6 +230,36 @@ export const KAPITEIN = {
       piece(g, '#8D6A48', C(176, 230, 200, 290, 7, 8));
       piece(g, GOLD, C(196, 282, 202, 296, 9));
     }
+  }
+};
+
+/** his hat by itself, when it flies off his head */
+const KOHOED = {
+  w: 130,
+  h: 60,
+  frames: 1,
+  size: (1.45 * 60) / 330,
+  thing: true,
+  draw(g) {
+    piece(
+      g,
+      HAT,
+      P([
+        [4, 42],
+        [38, 12],
+        [64, 6],
+        [92, 12],
+        [126, 42],
+        [106, 54],
+        [64, 44],
+        [24, 54]
+      ])
+    );
+    line(g, GOLD, 2.6, [
+      [60, 18],
+      [60, 38]
+    ]);
+    line(g, GOLD, 2.6, arcPts(60, 30, 8, 0.15 * Math.PI, 0.85 * Math.PI, 6));
   }
 };
 
@@ -612,7 +652,29 @@ export function captain(S, x, y, z, chart) {
     bursts = [];
   const map = treasureMap(S, f, chart);
   const ACTS = ['horn', 'wave', 'look'];
+  // the lost star (Oscar, 2026-12-22): "Before the lighthouse scene he does something funny but not show the treasure map",
+  // and "have the pirate waving at them after the lighthouse scene". While the lighthouse still blinks he looks at it
+  // through his telescope, gets the light in his eye and loses his hat. Once they have seen the star from up there he
+  // waves both arms and blows his horn, now and then, until she comes for his map
+  const hat = S.figure('kapitein-hoed', KOHOED);
+  hat.thing = true;
+  hat.with = f;
+  hat.g.visible = false;
+  let hatT = -1,
+    back = 0,
+    calls = 0,
+    callT = 4.5,
+    rest = 5;
+  const puzzled = () => S.gear.star === 'sent' && S.quest.stage === 'baby',
+    calling = () => S.gear.star === 'seen' && !S.gear.snorkel && !S.gear.treasureMap && S.where() === 'strand';
   f.onTap = () => {
+    if (puzzled()) {
+      if (act) return;
+      act = 'peek';
+      t = 0;
+      sfx.click();
+      return;
+    }
     if (!S.gear.snorkel) map.start();
     if (act) return;
     act = ACTS[next++ % ACTS.length];
@@ -680,7 +742,7 @@ export function captain(S, x, y, z, chart) {
   return {
     f,
     spots,
-    state: () => ({ act, horns, spins, booms, map: map.open() }),
+    state: () => ({ act, horns, spins, booms, calls, map: map.open() }),
     step({ dt, time }) {
       map.step();
       const d = deckAt();
@@ -688,7 +750,47 @@ export function captain(S, x, y, z, chart) {
       f.z = d.z + 0.05;
       f.floatY = f.y = d.y;
       f.face = 1;
-      if (act) {
+      const head = f.y + f.H * 0.8;
+      if (act === 'peek') {
+        const was = t,
+          hit = m => was < m && t >= m;
+        t += dt;
+        f.setFrame(t < 1.5 ? 3 : t < 4.3 ? 4 : t < 5.4 ? 0 : 2);
+        if (hit(1.5)) {
+          // blink, right in his eye
+          sfx.boing ? sfx.boing() : sfx.thud();
+          S.confetti(f.x + 0.45, head + 0.1, f.z + 0.1, ['#fff6d0', '#ffe9a8', '#fbf5ea'], 16, S.starGeo, 2.4);
+          hatT = 0;
+          f.hopV = 2.2;
+        }
+        // staggering back on his wooden leg, this way and that
+        back = t < 1.5 ? 0 : t < 3.6 ? Math.min(1, (t - 1.5) * 2.2) : Math.max(0, back - dt * 1.6);
+        f.x -= back * 0.42 + (t > 1.5 && t < 3.6 ? Math.sin((t - 1.5) * 7) * 0.07 : 0);
+        f.lean = t > 1.5 && t < 3.6 ? 0.2 + Math.sin((t - 1.5) * 7) * 0.14 : f.lean * 0.85;
+        if (hit(2.1) || hit(2.7)) sfx.thud();
+        if (hatT >= 0) {
+          // up it goes, round and round, and down on his head again a little askew
+          hatT += dt;
+          const k = Math.min(1, hatT / 2.7);
+          hat.g.visible = k < 1;
+          hat.face = 1;
+          hat.x = f.x + Math.sin(k * Math.PI) * 0.5;
+          hat.z = f.z + 0.03;
+          hat.floatY = hat.y = head + Math.sin(k * Math.PI) * 1.5;
+          hat.lean = -k * Math.PI * 6;
+          if (k >= 1) {
+            hatT = -1;
+            sfx.hop();
+          }
+        }
+        if (hit(5.4)) sfx.hoho ? sfx.hoho() : sfx.hello();
+        if (t > 7) {
+          act = null;
+          back = 0;
+          f.lean = 0;
+          f.setFrame(0);
+        }
+      } else if (act) {
         t += dt;
         f.setFrame(act === 'horn' ? 1 : act === 'wave' ? 2 : 3);
         if (act === 'look' && t > 1.6) f.face = Math.sign(girl.x - f.x) || 1;
@@ -697,7 +799,24 @@ export function captain(S, x, y, z, chart) {
           act = null;
           f.setFrame(0);
         }
+      } else if (calling() && !(S.playing() && S.playing().cinema)) {
+        // both arms, then the horn; then a while nothing, a little longer each time
+        const was = callT;
+        callT += dt;
+        if (callT > rest + 4) {
+          callT = 0;
+          rest = Math.min(12, rest + 1.5);
+          calls++;
+        }
+        if (callT < 2.4) {
+          f.setFrame(5 + (Math.floor(callT * 4.5) % 2));
+          if (Math.floor(callT * 2.2) !== Math.floor(was * 2.2)) f.hopV = 1.3;
+        } else if (callT < 4) {
+          f.setFrame(1);
+          if (was < 2.4) sfx.foghorn ? sfx.foghorn() : sfx.horn();
+        } else f.setFrame(0);
       } else f.setFrame(0);
+      if (!calling()) callT = rest = 5;
       if (spin > 0) {
         spin -= dt;
         wheel.rotation.z += dt * 9 * Math.min(1, spin);

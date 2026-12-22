@@ -4,7 +4,10 @@
 // a ribbon round her neck, and on the tower it goes home.
 //   starStage(gear)   how far it is: null (not hatched) | 'sent' | 'seen' | 'cake' | 'worn' | 'home'
 //   LOSTSTAR          the star itself, a paper card
+//   skyStar(S, name)  the star out of the sea: in the air, on the cake, in her hands (put it where it is every frame)
 //   MAMA_GAP, MAMA_KEY, STAR_SEA, ...   the pictures that go in the thought bubbles and the crystal ball
+import { THREE } from './kit.js';
+import { glowTex } from './beach.js';
 import { E, P, C, U, S as SM, piece, ink, line } from './cut.js';
 import { FIGS } from './figures.js';
 import { UNICORN_STARS } from './constellation.js';
@@ -42,6 +45,51 @@ export function drawLostStar(g, x, y, r, lift = 0.6, a0) {
   ink(g, PALE, P(starPts(x, y, r * 0.4, 0.54, a0)));
 }
 export const LOSTSTAR = { w: 120, h: 120, frames: 1, size: 0.5, draw: g => drawLostStar(g, 60, 63, 56) };
+
+/** put({ x, y, z, spin, size, glow }): there it is, this frame; put(null): it is not */
+export function skyStar(S, name, size = 0.62) {
+  const f = S.figure(name, { ...LOSTSTAR, size });
+  f.thing = f.fx = true;
+  f.g.visible = false;
+  const halo = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: glowTex(),
+      color: '#ffe6a0',
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    })
+  );
+  halo.userData.live = true;
+  halo.visible = false;
+  S.world(halo);
+  return {
+    f,
+    put(q) {
+      f.g.visible = halo.visible = !!q;
+      if (!q) return;
+      const k = q.size || 1,
+        glow = q.glow ?? 0.6;
+      f.x = q.x;
+      f.z = q.z;
+      f.floatY = f.y = q.y;
+      f.lift = 0;
+      f.lean = q.spin || 0;
+      f.face = 1;
+      f.g.scale.setScalar(k);
+      if (f.mat.emissiveMap !== f.mat.map) {
+        f.mat.emissiveMap = f.mat.map;
+        f.mat.emissive.set('#fff2c4');
+        f.mat.needsUpdate = true;
+      }
+      f.mat.emissiveIntensity = Math.min(1, glow) * (0.15 + 0.85 * S.eve());
+      halo.position.set(q.x, q.y + f.H * k * 0.5, q.z - 0.03);
+      halo.scale.setScalar(f.H * k * (2 + glow * 1.6));
+      halo.material.opacity = Math.min(1, glow) * (0.4 + 0.6 * S.eve());
+    }
+  };
+}
 
 const sky = (g, x, y, rx, ry) => {
   piece(g, SKY, E(x, y, rx, ry), 0.5);
