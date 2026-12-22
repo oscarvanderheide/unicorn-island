@@ -63,7 +63,8 @@ export default {
       wall: '#a583a0',
       side: '#94738f',
       dark: '#2e2635',
-      skirt: GOLD2,
+      // (its own, below: the shell's would run across the door)
+      skirt: null,
       windows: [],
       openings: [[0, 1.3, 2.1]],
       frame: GOLD2,
@@ -78,6 +79,12 @@ export default {
       const [ox, oz] = S.at([0, 0]);
       return [girl.x - ox, girl.z - oz];
     };
+    const starOf = r =>
+      [...Array(10)].map((_, i) => {
+        const a = Math.PI / 2 + (i * Math.PI) / 5,
+          k = i % 2 ? r * 0.45 : r;
+        return [Math.cos(a) * k, Math.sin(a) * k];
+      });
     // the walls: a pattern of little gold diamonds between four pale pillars
     const PILLARS = [-4.0, -2.45, 2.45, 4.0];
     for (let r = 0; r < 7; r++)
@@ -109,8 +116,39 @@ export default {
       -D / 2 + 0.06
     );
     put(card(arch(0.8, 2.1, 0.46), 0.07, P(GOLD), P(GOLD2), [arch(0.66, 2.05, 0.3).reverse()]), 0, 0, -D / 2 + 0.09);
-    for (let i = 0; i < 7; i++)
-      put(box(1.5, 0.12, 0.36, i % 2 ? '#b3a3bd' : '#a898b3'), 0, 0.08 + i * 0.28, -D / 2 - 0.22 - i * 0.16);
+    // (over the opening the arch is filled in, with a little gold star)
+    put(
+      card(
+        [
+          [-0.7, 2.04],
+          [0.7, 2.04],
+          [0.7, 2.14],
+          [0.44, 2.42],
+          [0, 2.54],
+          [-0.44, 2.42],
+          [-0.7, 2.14]
+        ],
+        0.03,
+        P('#c9b8aa')
+      ),
+      0,
+      0,
+      -D / 2 + 0.06
+    );
+    put(card(starOf(0.12), 0.02, P(GOLD)), 0, 2.24, -D / 2 + 0.09);
+    // (whole blocks, turning off to the right as they rise: the foot of a winding stair)
+    for (let i = 0; i < 8; i++) {
+      const y = 0.25 * (i + 1),
+        x = 0.02 * i * i,
+        z = -D / 2 - 0.2 - i * 0.14;
+      put(box(1.34, y, 0.14, ['#c3b3cb', '#b8a8c2'][i % 2]), x, y / 2, z);
+      put(box(1.38, 0.05, 0.19, '#e6dac9'), x, y, z + 0.02);
+    }
+    // the skirting: along the back on both sides of the door, and along the side walls
+    for (const s of [-1, 1]) {
+      put(box(W / 2 - 0.98, 0.16, 0.04, GOLD2), s * (W / 4 + 0.49), 0.08, -D / 2 + 0.06);
+      put(box(0.04, 0.16, D - 0.08, GOLD2), s * (W / 2 - 0.02), 0.08, 0.04);
+    }
     // (a gold paper lantern hangs in the stairwell: it is lit when the way is free)
     const stairLamp = S.lamp(1, '#ffd59a', 5, 1.2);
     stairLamp.position.set(0, 1.7, -D / 2 + 0.25);
@@ -242,9 +280,9 @@ export default {
 
     /* ---------------- the chests: cut card, three along the walls ---------------- */
     const CHESTS = [
-      [-3.6, -0.15, 0.85],
-      [-3.55, 1.5, 1.0],
-      [3.6, -0.15, -0.85]
+      [-3.65, 0.2, 0.9],
+      [-3.55, 1.75, 1.0],
+      [3.65, 0.2, -0.9]
     ]; // [x, z, turned]
     // what lies at the bottom of each, when the gold is out
     const ODD = [
@@ -408,10 +446,11 @@ export default {
       return q;
     });
 
-    /* ---------------- the crown on its cushion, on a little pillar at the front ---------------- */
-    const CX = 3.35,
-      CZ = 1.5,
-      LOW = 0.4;
+    /* ---------------- the crown on its cushion, on a low foot at the front ---------------- */
+    const CX = -1.75,
+      CZ = 1.85,
+      // (low, on the floor: from before the scales it stays out of the picture)
+      LOW = 0.55;
     {
       // (folded card: a six-sided pillar, a cushion with bevelled edges)
       const pilGeo = new THREE.CylinderGeometry(0.23, 0.27, 0.7 - LOW, 6).toNonIndexed();
@@ -494,7 +533,7 @@ export default {
     let crownT = -1,
       crowns = 0,
       worn = null;
-    const [cpx, cpz] = [CX - 0.85, CZ + 0.15];
+    const [cpx, cpz] = [CX + 0.85, CZ + 0.1];
     S.tap(
       crown,
       () => {
@@ -546,10 +585,10 @@ export default {
 
     /* ---------------- coins lying about, and the light ---------------- */
     for (const [cx, cz] of [
-      [-2.35, 0.2],
-      [1.95, 0.95],
-      [2.6, -0.15],
-      [1.0, 0.15]
+      [-2.4, 0.85],
+      [2.3, 1.0],
+      [1.2, 1.25],
+      [1.9, 1.95]
     ])
       S.coinAt(cx, cz);
     // a long runner from the door to the stair: the scales stand across it
@@ -561,16 +600,16 @@ export default {
     ];
     root.add(slab(strip(0.68, -D / 2 + 0.1, D / 2 - 0.5), 0.008, 0.008, P(GOLD), P(GOLD2)));
     root.add(slab(strip(0.58, -D / 2 + 0.1, D / 2 - 0.5), 0.013, 0.006, P('#bf6673'), P('#a9525f')));
-    const PARK = [-1.75, 1.5];
+    const PARK = [3.4, 1.65];
     // the scales, and where their treasures lie: [heap, across, how many steps up, forward]
     const LIE = {
       kroon: [0, 0.02, 3, 0.02],
-      buidel: [0, -0.4, 1, 0.52],
-      hoefijzer: [0, 0.38, 1, 0.56],
+      buidel: [0, -0.3, 1, 0.56],
+      hoefijzer: [0, 0.36, 1, 0.56],
       theepot: [1, 0, 3, 0.02],
-      staaf: [1, -0.55, 1, 0.46],
-      robijn: [1, -0.02, 1, 0.6],
-      beker: [1, 0.5, 1, 0.48]
+      staaf: [1, -0.6, 1, 0.44],
+      robijn: [1, -0.12, 1, 0.6],
+      beker: [1, 0.36, 1, 0.56]
     };
     const lie = name => {
       const [hi, dx, k, dz] = LIE[name],
@@ -622,7 +661,8 @@ export default {
           uni.waits = true;
           uni.busy = true;
           [uni.x, uni.z] = S.at(PARK);
-          uni.face = 1;
+          uni.face = -1;
+          uni.view = 'side';
         } else if (parked && uni) {
           parked = false;
           uni.waits = false;
@@ -787,12 +827,12 @@ export default {
           dof: 0.35,
           range: 2.5
         },
-        { ...roomShot('schatkamer', 10.9, 8.4), az: -0.35, ly: 0.35, rise: 0.33 }
+        { ...roomShot('schatkamer', 10.9, 8.4), az: -0.35, fx: 0.12, ly: 0.35, rise: 0.33 }
       ],
       spots: {
-        kist0: [-3.6, 0.4, -0.15],
-        kist1: [-3.55, 0.4, 1.5],
-        kist2: [3.6, 0.4, -0.15],
+        kist0: [-3.65, 0.4, 0.2],
+        kist1: [-3.55, 0.4, 1.75],
+        kist2: [3.65, 0.4, 0.2],
         kroon: [CX, 0.95 - LOW, CZ],
         goudberg: [-3.3, 0.4, -1.62],
         stair: [0, 1.0, -D / 2 + 0.1]

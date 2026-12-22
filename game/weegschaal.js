@@ -640,9 +640,9 @@ export function weegschaal(S, o) {
     const small = p.items.filter(q => q.h < 0.45),
       tall = p.items.filter(q => q.h >= 0.45);
     if (p === LEFT) {
-      // (round the stone unicorn's block; the crown on her head)
+      // (round the stone unicorn's block; the crown behind her, its feathers fanned out like a peacock's)
       const crown = p.items.filter(q => q.name === 'kroon');
-      for (const q of crown) q.slot = [0.24, 0.7, 0.0];
+      for (const q of crown) q.slot = [-0.14, 0.2, -0.24];
       spread([...tall.filter(q => q.name !== 'kroon'), ...small], 0.34, 0, 0.62);
       return;
     }
@@ -971,6 +971,16 @@ export function weegschaal(S, o) {
       }
     }
   };
+  const again = () => {
+    for (const q of items) {
+      q.at = 'home';
+      q.pan = q.hop = null;
+      q.laid = false;
+    }
+    for (const p of pans) p.items = [];
+    theta = lean(diff());
+    omega = level = 0;
+  };
   let was = false;
   const me = {
     items,
@@ -992,7 +1002,11 @@ export function weegschaal(S, o) {
       }
       time += dt;
       // (a new dream stands it up again, an older game or a story point finds it sunk)
-      if (!film && sunk !== (open() ? 1 : 0)) sunk = open() ? 1 : 0;
+      if (!film && sunk !== (open() ? 1 : 0)) {
+        sunk = open() ? 1 : 0;
+        // (in the new dream every treasure lies in its own place again, or the old answer would still be on the pan)
+        if (!sunk) again();
+      }
       for (const p of pans) p.wasDown = p.down;
       beamStep(dt);
       place();

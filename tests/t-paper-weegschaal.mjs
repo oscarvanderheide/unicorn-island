@@ -5,6 +5,8 @@
 //   ONLY=other   three other treasures level; afterwards the pans on the floor go on weighing
 //   ONLY=both    a treasure on the unicorn's side too: level counts whatever way it was made
 //   ONLY=marks   an older save that has been on the stair finds it open; the chests, gems, crown and heaps still work
+//   ONLY=dream   a new dream: the balance stands up again, every treasure back in its place
+//   ONLY=doors   from the hall and back; the scales stand in the way of the stair
 //   ONLY=stuck   a minute of nothing: a creak and some dust, nothing solved
 //   SERVE=8824 PORT=9424 ONLY=win node cdp.mjs tests/t-paper-weegschaal.mjs
 export default async function (t) {
@@ -63,16 +65,29 @@ export default async function (t) {
   if (part('both')) {
     await open(); await come(); await onto('kroon', 0); await onto('theepot', 0); await rest(); await shot('c-left'); await onto('staaf'); await onto('hoefijzer'); await rest(); let w = await W(); ok(w.diff === -2 && !w.open, 'thirteen against fifteen: not yet'); await off('theepot'); ok(await until(`__p.toy('weegschaal').film !== null`, 12), 'bar and horseshoe against unicorn and crown: level too'); await shot('c-level'); await until(`__p.toy('weegschaal').film === null`, 16);
   }
+  // the story point's save with other marks in it, as if it were an older game
+  const older = async more => {
+    await t.go(`http://127.0.0.1:${port}/game/?test`); await until('!!window.__p', 20); await t.ev(`__p.storyPoint('The treasure room')`); await up();
+    const key = await t.ev(`Object.keys(localStorage).find(k => (localStorage[k] || '').includes('"point":"The treasure room"'))`), base = JSON.parse(await t.ev(`localStorage[${JSON.stringify(key)}]`)); base.seen.push(...more);
+    const { identifier } = await t.send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage[${JSON.stringify(key)}] = ${JSON.stringify(JSON.stringify(base))}` }); await t.ev('(location.reload(), 1)'); await up(); await t.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  };
   if (part('marks')) {
     for (const m of ['trap-gezien', 'poort-2', 'sleutel-1']) {
-      await t.go(`http://127.0.0.1:${port}/game/?test`); await until('!!window.__p', 20); await t.ev(`__p.storyPoint('The treasure room')`); await up();
-      const key = await t.ev(`Object.keys(localStorage).find(k => (localStorage[k] || '').includes('"point":"The treasure room"'))`), base = JSON.parse(await t.ev(`localStorage[${JSON.stringify(key)}]`)); base.seen.push(m, 'kist-1');
-      const { identifier } = await t.send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage[${JSON.stringify(key)}] = ${JSON.stringify(JSON.stringify(base))}` }); await t.ev('(location.reload(), 1)'); await up(); await t.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
-      const w = await W(), s = await t.ev(`__p.toy('schat')`); ok(w.open && w.sunk === 1 && s.chests.join() === 'false,true,false', `an older save with ${m}: the scales are in the floor already, chest 1 is open`); if (process.env.ONE) break;
+      await older([m, 'kist-1']); const w = await W(), s = await t.ev(`__p.toy('schat')`); ok(w.open && w.sunk === 1 && s.chests.join() === 'false,true,false', `an older save with ${m}: the scales are in the floor already, chest 1 is open`); if (process.env.ONE) break;
     }
     await t.ev(`__p.tap('kist0')`); ok(await until(`__p.toy('schat').chests[0]`, 6), 'a chest opens'); await t.sleep(1800); await t.ev(`__p.tap('kist0')`); await t.sleep(900); await shot('odd'); await t.sleep(2500);
     const c0 = (await t.ev(`__p.toy('schat')`)).heap.join(); await t.ev(`__p.tap('goudberg')`); await t.sleep(300); ok((await t.ev(`__p.toy('schat')`)).heap.join() !== c0, 'the heap gives a coin'); await shot('heap');
     await t.ev(`__p.tap('kroon')`); ok(await until(`__p.toy('schat').crown`, 6), 'she takes the crown'); await t.sleep(1700); await shot('crown'); await t.sleep(3200); await t.ev(`__p.tap('edelstenen')`); await t.sleep(200);
+  }
+  if (part('dream')) {
+    await older(['trap-gezien']); await come(); await onto('staaf'); await onto('buidel'); await rest(); ok((await W()).wins === 0, 'level on the floor: nothing sinks again');
+    await t.ev('__p.ending()'); ok(await until(`__p.info().set === 'huis'`, 90), 'the flight home, a new dream'); await t.sleep(3000); await until('!__p.info().playing && !__p.info().dreaming', 60); await t.sleep(500);
+    await t.ev(`__p.watch('excuse', 3); __p.placeAt(-260, 491.4)`); await until(`__p.info().set === 'schatkamer'`, 5); await t.sleep(2500); const w = await W(); ok(!w.open && w.sunk === 0 && !w.right.length && w.theta < -0.25, `the balance stands again, its pan empty (${w.right}, ${w.theta})`); await shot('dream');
+  }
+  if (part('doors')) {
+    await open(); await t.ev(`__p.keys(['s'])`); ok(await until(`__p.info().set === 'kasteelzaal'`, 8), 'down off the front of the room: the hall'); await t.ev('__p.keys([])'); await t.sleep(1500); await t.ev(`__p.keys(['w'])`); ok(await until(`__p.info().set === 'schatkamer'`, 8), 'and through the golden door back in'); await t.ev('__p.keys([])'); await t.sleep(1500); await shot('back');
+    await t.ev(`__p.keys(['w'])`); await t.sleep(5000); await t.ev('__p.keys([])'); const i = await t.ev('__p.info()'); ok(i.set === 'schatkamer' && i.girl[1] > 489.15, `the scales are in the way of the stair (${i.girl})`);
+    for (const k of ['a', 'd']) { await t.ev(`__p.keys(['${k}', 'w'])`); await t.sleep(4000); } await t.ev('__p.keys([])'); ok((await t.ev('__p.info()')).set === 'schatkamer', 'and no way round behind them: ' + (await t.ev('__p.info()')).girl);
   }
   if (part('stuck')) {
     await open(); await come(); const c = `__p.toy('weegschaal')`; await onto('staaf'); await rest(); let moved = false; const right = (await W()).right.join();
