@@ -2,7 +2,7 @@
 
 A game for Oscar's two young daughters, Anna and Fenna, who cannot read: a paper diorama world (in the spirit of Lumino City) where two sisters find an egg, hatch a baby unicorn, and gather feathers so it can fly. No words in the game. Everything the game loads lives in `game/`; `task.sh ship` uploads a copy of that folder without notes or comments to the test address https://new.unicorn-island.pages.dev/ (`.claude/tools/deploy-site.sh`, Cloudflare Pages); the girls play branch `kids` at https://unicorn-island.pages.dev/ (see "Two games" below). Keep names out of the game: the build refuses a copy in which "Oscar" or "vanderheide" is left outside a comment. The notes live in `docs/` and never go online.
 
-Before designing or rearranging an island, an area or a story beat, load the `island-design` skill (`.claude/skills/island-design/SKILL.md`): how Oscar wants a place to unfold, in his words, so he does not have to say it again. **Before adding or moving anything on an island, even one animal, tree, person, prop or toy, load the `real-places` skill** (`.claude/skills/real-places/SKILL.md`): what stands next to what, and why; islands turned into a bunch of random things one small addition at a time. Read `docs/PLAN.md` before you change anything: it holds what Oscar decided for the whole game and says which notes in `docs/plan/` and `docs/islands/` to read for what you are changing. Read `docs/STYLE.md` before drawing a figure. Oscar wants finished work committed and pushed without asking.
+Before designing or rearranging an island, an area or a story beat, load the `island-design` skill (`.claude/skills/island-design/SKILL.md`): how Oscar wants a place to unfold, in his words, so he does not have to say it again. **Before adding or moving anything on an island, even one animal, tree, person, prop or toy, load the `placing-things` skill** (`.claude/skills/placing-things/SKILL.md`): what stands next to what, and why; islands turned into a bunch of random things one small addition at a time. Read `docs/PLAN.md` before you change anything: it holds what Oscar decided for the whole game and says which notes in `docs/plan/` and `docs/islands/` to read for what you are changing. Read `docs/STYLE.md` before drawing a figure. Oscar wants finished work committed and pushed without asking.
 
 Until 2026-12-01 this game was branch `paper` of the repository `eenhoornland`, whose `main` is the older pixel-art game ("Eenhoornland 1.x"). Its history came along; that repository now only holds the pixel game, and its old address /eenhoornland/paper/ forwards here.
 
@@ -12,7 +12,7 @@ For Castle Island read `docs/islands/kasteel-plan.md` before proposing or changi
 
 Load the matching skills in `.claude/skills/<name>/SKILL.md` alongside island-design and paper-look.
 
-- **real-places** for where anything goes: which real place an area is, who keeps it, which group a thing belongs to.
+- **placing-things** for where anything goes: which real place an area is, who keeps it, which group a thing belongs to.
 - **puzzle-design** for challenges, difficulty and hints. Give time, then a subtle environmental clue. Never demonstrate even part of the solution.
 - **physical-toy-design** for hands-on mechanisms. Prototype complex play before decorating it.
 - **adventure-progression** for gates, flight, routes, quest objects and returning to a saved game.

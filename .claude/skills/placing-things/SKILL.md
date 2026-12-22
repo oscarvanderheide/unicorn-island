@@ -1,6 +1,6 @@
 ---
-name: real-places
-description: Where things go, so an area reads as a real farm, playground, harbour or garden instead of a bunch of things on a lawn. Load it EVERY time anything is added to or moved on an island, even one animal, person, tree, prop, toy or flower patch, and when Oscar says a place feels random, messy, disconnected or crowded, or asks to reposition or redesign things. island-design covers how an island unfolds; this covers what stands next to what, and why.
+name: placing-things
+description: Where anything on an island goes, and what it stands next to. Load it EVERY time something is added to, moved on or taken off an island, even one animal, person, building, tree, prop, toy or flower patch, also when the request is only "add a goat", "put a swing somewhere" or "make this corner nicer", and when a place feels random, messy, empty, disconnected or crowded. It makes an area read as a farm, playground, harbour or garden that someone keeps, instead of a bunch of things on a lawn. island-design covers how an island unfolds; this covers what stands where, and why.
 ---
 
 # Real places: every thing stands where someone put it

@@ -1,6 +1,6 @@
 ---
 name: island-design
-description: How Oscar wants any island or area of the game to unfold. Every area is a playground (open-ended things to do) with one thread through it (someone to help, something hidden to find, a way that opens onto the next area). Load it before designing, rebuilding or rearranging an island, an area, a way between areas, or a story beat on one, and before proposing what a place should be like. Not for fixing a bug. For adding or moving things within an area, load real-places (and load it together with this one for a redesign).
+description: How Oscar wants any island or area of the game to unfold. Every area is a playground (open-ended things to do) with one thread through it (someone to help, something hidden to find, a way that opens onto the next area). Load it before designing, rebuilding or rearranging an island, an area, a way between areas, or a story beat on one, and before proposing what a place should be like. Not for fixing a bug. For adding or moving things within an area, load placing-things (and load it together with this one for a redesign).
 ---
 
 # Designing an island: a playground with a thread through it
@@ -76,8 +76,8 @@ What Oscar had to correct there, so the next island gets it right the first time
 
 ## Before building
 
-Load `real-places` as well: it says how each area is laid out as a real place, with groups that belong together. The beats
-decide what an area is for; `real-places` decides what stands where.
+Load `placing-things` as well: it says how each area is laid out as a real place, with groups that belong together. The beats
+decide what an area is for; `placing-things` decides what stands where.
 
 Write the island as beats. For each area: the first shot, what is hidden, the playground, the thread, and what changes
 when the thread is done. Then ask:

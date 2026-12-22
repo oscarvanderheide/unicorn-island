@@ -35,4 +35,4 @@ Checklist (each line is something Oscar has caught himself):
 
 ## 3. Check, fix, shoot again
 
-The reviewer can be wrong: look at each shot it names yourself before you act. A thing that belongs nowhere is fixed with the `real-places` skill, not by nudging it. Fix what is real, shoot those places again (`PLACES=`), and look. Then tell Oscar in a line or two what the look found, what you fixed, and what you left and why.
+The reviewer can be wrong: look at each shot it names yourself before you act. A thing that belongs nowhere is fixed with the `placing-things` skill, not by nudging it. Fix what is real, shoot those places again (`PLACES=`), and look. Then tell Oscar in a line or two what the look found, what you fixed, and what you left and why.

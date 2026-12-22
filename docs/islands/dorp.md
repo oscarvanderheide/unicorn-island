@@ -5,7 +5,7 @@
 
 ## Areas now
 
-How each area stands today, kept by whoever adds or moves something there (`real-places` skill). An area not listed has not
+How each area stands today, kept by whoever adds or moves something there (`placing-things` skill). An area not listed has not
 been written down yet.
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
