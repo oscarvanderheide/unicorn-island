@@ -1,0 +1,193 @@
+# Who lives here, and what each one does
+
+Oscar, 2026-12-22: "what I want is a unique interaction for each and every character and animal in the game. And I want the
+interactions to be either funny, cute, meaningful, or a combination. Right now, a lot of the characters and animals, they
+just sort of jump up a little bit in the air just to indicate that we clicked them, but it doesn't feel like a proper
+interaction. It feels like a low effort job just to fill up the world with some faces." Also: "even a copy of the same
+animal, a unique interaction", two each where that makes sense, and "no interaction is better than a stupid interaction".
+
+**Read this before you give anyone something to do, and change their row when you have.** Ideas go to Oscar first, one
+island at a time; he picks, then it is built.
+
+## The bar
+
+- It comes from who this one is and what is within its reach. If it could be given to any other animal, it is not good enough.
+- She does something, something visible follows, and a four-year-old sees why. A second tap gets the next beat of the same
+  joke, or something next to the character gives the second interaction.
+- A hop, a sound and a puff of hearts is a greeting, not an interaction. It never counts.
+- No joke twice in the world. Look down the "Now" columns first.
+- Gifts (`likes.js`) and worn flowers and socks (`wear.js`) work on nearly everybody in the same way, so they do not count.
+- Small creatures in a flock may stay a flock. Better nothing of their own than something thin.
+
+## How to read it
+
+Taken from the code on 2026-12-22 (main `1419446`): every set was loaded and its figures listed, then each one's tap was read
+in the source. It was not played through, so a row can be wrong in the detail.
+
+- **own**: a real interaction of its own. Leave it, or add a second.
+- **thin**: something happens, but it is one small thing or a trick it shares.
+- **hop**: only hops, makes a sound or throws confetti.
+- **flock**: small ones that move together.
+- **job**: hands her something or runs a machine; that is its part.
+- ⧉ does exactly what another one does.
+
+## Her own unicorn (everywhere)
+
+| Who | Now | Is |
+| --- | --- | --- |
+| her baby unicorn | a tap: hops, neighs, stars. The figure tapped most in the whole game | hop |
+| the sisters | floss together | own |
+| the birdwatcher (every island) | pops up startled, waves, ducks away | own |
+
+## Village (dorp)
+
+| Who | Where | Now | Is |
+| --- | --- | --- | --- |
+| dog (hond) | square | follows, fetches, rolls over, goes into its kennel, sock dance | own |
+| pigeons duif1–5 | square | fly up when she walks in or taps | flock |
+| girl zandkind1, boy zandkind2 | sand heap, slide | play by themselves, and she can help or flatten the heap; a tap on the child only greets | hop |
+| cart woman (plukster) | market garden | apples, petals, bouquets (being changed 2026-12-22) | own |
+| ducks eend1, eend2 | pond | tail up, splash, quack, swim to the next spot | thin ⧉ |
+| ducklings eendje0–3 | reeds | a tap on the reeds and they swim out in a row | flock |
+| tortoise (schildpad) | cat's islet | tucks in, then plods to its next spot | thin ⧉ beach turtle |
+| foals veulen0–4 | pen, after finished rounds | hop, neigh, hearts; the others answer | hop ⧉ |
+| grandma (oma) | bench by her side door | knits; dozes when alone; a tap: waves | thin |
+| father (vader) | playground bench | starts awake, pretends to read his paper upside down | own |
+| accordion man (muzikant) | doorstep | plays Happy Birthday, tips his cap | own |
+| fisher (visser) | pond | a fish, a fish, a boot; a lucky fish for the boot | own |
+| window lady (raamvrouw) | upstairs window | shakes her rug and waters her box by herself; a tap: waves | thin |
+| sill cat (dorpskat) | windowsill above grandma's bench | hops, purrs, hearts | hop |
+| postman (postbode) | round of the houses | the lost letters and his cap; afterwards a tap: waves | thin |
+| nestlings (nestkaart) | windowsill | stretch, beaks wide | flock |
+| butterflies | flowers | land on her head when she stands still | own |
+| dolphin (dolfijn) | bridge | leaps over it; tapped in the air it flips | own |
+| fortune teller (waarzegster) | hut | tells what comes next from her ball (being changed 2026-12-22) | own |
+
+## Forest (bos)
+
+| Who | Now | Is |
+| --- | --- | --- |
+| hedgehog (egel) | shy ball that rolls, picnic, leaf pile | own |
+| owl (uil), owlets | hoots, hide and seek at night | own |
+| deer (hert) | comes when she stands still, nuzzles, goes along; a tap: hop and hearts | own, tap hop |
+| squirrels eekhoorn, eekhoorn3 | up the tree, rummage, an acorn falls | thin ⧉ |
+| travelling squirrel eekhoorn2 | buries seeds that grow into trees; a tap: hops and follows | own, tap hop |
+| treehouse squirrel | picks an acorn | thin |
+| boar (zwijn) and two piglets | squeal and run a circle; dig up a mushroom | thin |
+| witch, harpist, woodpecker | their stories, the concert, the stuck beak | own |
+| ladybirds ×5, caterpillars ×5 | open their wings; curl up and wiggle | flock |
+
+Being changed 2026-12-22 (forest notes, forest bridge).
+
+## Meadow (wei)
+
+| Who | Now | Is |
+| --- | --- | --- |
+| cow (koe) | gives milk; a tap: hop, moo, confetti, trots after her | own, tap hop |
+| calf (kalf) | drinks from the bottle; a tap: as the cow | own, tap hop |
+| piglets big, big2, hens erfkip, erfkip2, goat (geit) | hop, sound, confetti, trot after her | hop ⧉ |
+| peacock (erfpauw) | opens its fan | thin ⧉ castle peacock |
+| sheep schaap, schaap2 | wool flies off, shorn | own ⧉ |
+| lamb (lam) | leaps, goes along | own |
+| pig (varken) | oinks, shakes off mud | thin |
+| otter | knocks with its pebble, dives | own |
+| farmer (boer) | stops hoeing and hops | hop |
+| striker and keeper (spits, keeper) | hop; the next ball flies higher. She cannot join in | hop |
+| baker, painter, flute player, gardener | a bun; a painting in steps; a concert; wakes up | own |
+| scarecrow and its three birds | their own game | own |
+| corn hen (mais-kip) | clucks, chicks follow | thin |
+| corn chicks ×3 | hop, peep | hop |
+| corn rabbit (mais-konijn) | flees twice, the third time she may pat it: hop and hearts | thin |
+| rabbits konijn1–4 | run for their holes | flock |
+| **giant (reus)** | nose, belly, toes, the bell film, a toss, a stomp. The best in the game: measure the others by it | own |
+
+Being changed 2026-12-22 (the farm).
+
+## Beach (strand)
+
+| Who | Now | Is |
+| --- | --- | --- |
+| crab fisher (krabber), fish woman (visvrouw) | crabs come up and the bucket tips; the gull steals her fish | own |
+| that gull (meeuw-steiger) | tapped by itself: hops | hop |
+| swimming child (zwemkind) | waves, splashes | hop |
+| floating grandpa (drijver) | a fountain from his mouth, wiggles his toes | own |
+| snorkeller | goes under, only the snorkel shows | own |
+| seal pup (zeehondje), seal (zeehond) | claps, comes up beside her; kicks the ball back | own |
+| crab (krab) | dances, digs in, goes along | own |
+| turtle (schildpad) | tucks in, plods | thin ⧉ village tortoise |
+| gull (meeuw) | flies from perch to perch | thin |
+| crabs ×3, sandpipers ×4 | run | flock |
+| ice cream man | sells | job |
+| lifeguard (badmeester) | looks through his glasses, whistles, waves | thin |
+| sunbather (zonnebader) | peeks, waves | thin |
+| guitarist, dancers | concert, salsa and rumba | own |
+| captain Ko | horn, hat, telescope, wheel, cannon | own |
+
+A father and his toddler are drawn (`cards4.js`) but not in the game: they wait for Oscar's OK.
+
+## Candy island (regenboog)
+
+| Who | Now | Is |
+| --- | --- | --- |
+| candyfloss man | sells | job |
+| alpacas alpaca, alpaca2 | carry sugar sacks; a tap: hop and follow | hop ⧉ |
+| marshmallow sheep spekschaap1, 2 | hop and follow | hop ⧉ |
+| monkey (aapje) | slides down, cartwheels, claps | own |
+| maypole children kind, kind2 | she can join in; a tap: jump and cheer | thin ⧉ |
+| flamingos flamingo, flamingo2 | dip, spread wings, mirror each other | thin ⧉ |
+| parrot (papegaai) | squawks; the oar and drum story | own |
+| rabbit | hides in holes and peeks | own |
+| birds baaivogel1–2, suikervogel1–3 | fly to another perch | flock |
+| snails baaislak, lollyslak | hide in the lollipop, peek out | thin ⧉ |
+| honey bear and cubs, gummy bear | their story; hug, colours, slide | own |
+
+## Castle (kasteel, kasteelzaal)
+
+| Who | Now | Is |
+| --- | --- | --- |
+| little dragon | smoke rings, ball, dream, goes along | own |
+| mill mouse (molenmuis) | hops, squeaks | hop |
+| moat swans grachtzwaan0–1 | flap | thin ⧉ |
+| swans zwaan0–1 | bow into a heart, look for their chicks | own |
+| cygnets zwaankuiken0–2 | each has its own rescue; a tap afterwards: hop, peep | own, tap hop |
+| peacock | fan that shimmers | own |
+| rabbit | tiny doors | thin |
+| wheelbarrow gardener | snorts, wakes the second time | own |
+| rose keeper (tuinier) | waters, waves | thin |
+| trumpeter, toymaker, the stable's horses, dipper | their own things | own |
+| window animals raam0–2 | hop, hoot or peep | hop |
+| king, knight, jester, lady | three acts each, and the orchestra | own |
+| 18 feast guests (feest-*) | dance; a tap: hop, hello | hop ⧉ |
+
+## Snow (sneeuw)
+
+| Who | Now | Is |
+| --- | --- | --- |
+| Santa | quest, present, laughs | own |
+| reindeer 1–3 | hop, jingle, follow | hop ⧉ |
+| penguins 1–4 and chick | flap, slide, duck for snowballs | thin ⧉ |
+
+## Under water (duik, vijverduik, diepzee)
+
+| Who | Now | Is |
+| --- | --- | --- |
+| oar crab, ray, shell | shuffles off the oar; bursts from the sand; opens on its pearl | own |
+| octopus, whale, anglerfish | changes colour and inks; sings back; lights up | own |
+| jellyfish ×3, fish | pulse; scatter | flock |
+| walrus | laughs, tips his cap | thin |
+| ducks from below, fat fish, carp | kick their feet; school; sits on the crown | own |
+
+## Hospital, shop, traffic
+
+| Who | Now | Is |
+| --- | --- | --- |
+| patient, doctor | waves a crutch and wiggles toes; listens to her and the unicorn | own |
+| scan nurse (zuster), shopkeeper | run the scan; the shop | job |
+| scan operator (laborant) | hops, waves through the glass | hop |
+| drivers (fox, pig, mouse, bear), cyclists (rabbit, hedgehog) | horn or bell, each its own pitch | thin |
+| frog, goose and goslings | nothing. Oscar: no effects on the traffic islands | leave |
+
+## Order
+
+Village, beach, candy island, snow, castle; meadow and forest once the work of 2026-12-22 there has landed and its new
+behaviour is in the tables. Village ideas are with Oscar; none built yet.
