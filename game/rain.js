@@ -52,9 +52,9 @@ export const PUDDLES = {
     [160.05, 53.03]
   ],
   kasteel: [
-    [127.31, -6.94],
-    [125.51, 5.66],
-    [118.31, -4.54]
+    [124.6, 11.3],
+    [132.2, -17.6],
+    [145.3, -12.9]
   ]
 };
 const R = 0.72; // (a puddle's radius, about: its blob is drawn round this)
@@ -374,7 +374,11 @@ export function rainWorld(S) {
       const ground = S.heightAt(f.x, f.z, f) ?? f.y,
         h = f.y + (f.lift || 0) + (f.hop || 0) - ground;
       let a = air.get(f);
-      if (!a) air.set(f, (a = { peak: 0, up: false, stepT: 0, was: null, wet: 0, lx: f.x, lz: f.z, gone: 0, side: 1, swing: -1 }));
+      if (!a)
+        air.set(
+          f,
+          (a = { peak: 0, up: false, stepT: 0, was: null, wet: 0, lx: f.x, lz: f.z, gone: 0, side: 1, swing: -1 })
+        );
       const pool = inPool(f.x, f.z),
         uni = f === S.uni,
         mx = f.x - a.lx,

@@ -30,11 +30,13 @@ const WALL = '#f6e7d8',
   WALL2 = '#ecd9c6',
   STONE = '#d9cfc2';
 
-export function castle(S, x, y, z, door = null) {
+export function castle(S, x, y, z, door = null, K = 1) {
   // (`door`: the name of the door through the gate into the hall, set-kasteelzaal.js)
   const { sfx } = S,
     g = new THREE.Group();
+  // (`K`: how large it stands: on the Sleeping Castle's island half as big again)
   g.position.set(x, y, z);
+  g.scale.setScalar(K);
   S.root.add(g);
   const [wx, wz] = S.at([x, z]);
   const add = (geo, col, px, py, pz, o) => {
@@ -105,7 +107,7 @@ export function castle(S, x, y, z, door = null) {
       w.rotation.y = -a + Math.PI / 2;
       g.add(w);
     }
-    S.solid({ x: x + TX, z: z + TZ, r: TR + 0.1 });
+    S.solid({ x: x + TX * K, z: z + TZ * K, r: (TR + 0.1) * K });
   }
   // flags
   for (const [fx, fy, fz, c] of [
@@ -176,9 +178,9 @@ export function castle(S, x, y, z, door = null) {
     dark.position.set(0, 0, 0.5);
     g.add(dark);
   } // (behind the doors, the dark of the hall)
-  S.wall(x, z - 0.05, 3.8, 0.75);
-  S.solid({ x: x - 3.9, z: z + 0.1, r: 0.95 });
-  S.solid({ x: x + 3.9, z: z + 0.1, r: 0.95 });
+  S.wall(x, z - 0.05 * K, 3.8 * K, 0.75 * K);
+  S.solid({ x: x - 3.9 * K, z: z + 0.1 * K, r: 0.95 * K });
+  S.solid({ x: x + 3.9 * K, z: z + 0.1 * K, r: 0.95 * K });
   // the windows: who lives behind each, where it is, how big its card stands there
   const wins = [
     ['uil', -1.95, 1.2, 0.57, () => sfx.hoot()],
@@ -225,12 +227,12 @@ export function castle(S, x, y, z, door = null) {
       return { hinge, s };
     });
     const f = S.figure('raam' + i, ANIMALS[kind]);
-    f.x = wx + px;
-    f.z = wz + pz + 0.02;
-    f.floatY = f.y = y + py + 0.02;
+    f.x = wx + px * K;
+    f.z = wz + pz * K + 0.02;
+    f.floatY = f.y = y + py * K + 0.02;
     f.g.visible = false;
-    const k = 0.5 / f.H;
-    f.g.scale.setScalar(Math.min(1, k * 1.15));
+    const k = (0.5 * K) / f.H;
+    f.g.scale.setScalar(Math.min(K, k * 1.15));
     const hit = mesh(new THREE.BoxGeometry(0.8, 0.8, 0.1), WALL);
     hit.position.set(px, py + 0.36, pz - 0.04);
     hit.visible = false;
@@ -245,11 +247,11 @@ export function castle(S, x, y, z, door = null) {
     sfx.click();
   };
   // a tap anywhere on the castle opens the window nearest to where the finger was (a tap on the wall low down: the gate knocks)
-  const [gx, gz] = [wx, wz + 1.0];
+  const [gx, gz] = [wx, wz + 1.0 * K];
   let gateOpen = 0,
     gateWant = 0,
     visits = 0;
-  if (door) S.door(door, [x - 0.5, z + 0.72, x + 0.5, z + 1.05], [x, z + 1.6], [0, -1]);
+  if (door) S.door(door, [x - 0.5 * K, z + 0.72 * K, x + 0.5 * K, z + 1.05 * K], [x, z + 1.6 * K], [0, -1]);
   const goIn = () => {
     if (!door || S.playing()) return;
     S.walkThen(
@@ -264,9 +266,9 @@ export function castle(S, x, y, z, door = null) {
   };
   S.tap(g, hit => {
     const p = hit && hit.point,
-      w = p ? at(p.x - wx, p.y - y) : null;
+      w = p ? at((p.x - wx) / K, (p.y - y) / K) : null;
     if (w) openIt(w);
-    else if (door && p && Math.abs(p.x - wx) < 1.4 && p.y - y < 1.8) goIn();
+    else if (door && p && Math.abs(p.x - wx) < 1.4 * K && p.y - y < 1.8 * K) goIn();
     else sfx.thud();
   }); // (low on the wall by the gate: in she goes)
   wins.forEach(w => {

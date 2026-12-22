@@ -609,21 +609,22 @@ export function seeker(S, kind, spots) {
     // the washing line: its clothes (laundry.js) flap as someone runs past under them
     let wash = null,
       quiet = 0;
-    if (!D.roll) f.act = () => {
-      if (!D.laundry) {
-        f.tilt = Math.sin(f.wob * 22) * 0.05 * f.wob;
-        return;
-      }
-      quiet--;
-      if (
-        quiet <= 0 &&
-        movers(S).some(q => q.walking && Math.abs(q.x - f.x) < f.W * 0.55 && Math.abs(q.z - f.z) < 0.9)
-      ) {
-        quiet = 90;
-        S.sfx.swish(2);
-        wash.flutter();
-      }
-    };
+    if (!D.roll)
+      f.act = () => {
+        if (!D.laundry) {
+          f.tilt = Math.sin(f.wob * 22) * 0.05 * f.wob;
+          return;
+        }
+        quiet--;
+        if (
+          quiet <= 0 &&
+          movers(S).some(q => q.walking && Math.abs(q.x - f.x) < f.W * 0.55 && Math.abs(q.z - f.z) < 0.9)
+        ) {
+          quiet = 90;
+          S.sfx.swish(2);
+          wash.flutter();
+        }
+      };
     // (the village's kennel: while the dog follows her, a tap sends it in, and a tap while it lies there brings it out, dog.js.
     // Her sister hiding behind it is found first)
     if (D.kennel) S.kennel = f;
@@ -652,7 +653,12 @@ export function seeker(S, kind, spots) {
     return f;
   });
   /** which of them she hides behind */
-  const hides = i => DS[i % DS.length].hides !== false;
+  // (an island that is still partly closed: only behind what the girl can get to, and only if there are two of them)
+  const openAt = i => {
+      const ok = S.shared.openGround?.[kind];
+      return !ok || ok(covers[i].x, covers[i].z);
+    },
+    hides = i => DS[i % DS.length].hides !== false && openAt(i) && covers.filter((c, j) => openAt(j)).length > 1;
   const me = { mode: null, at: -1, t: 0, round: 0, visit: 0, clue: 4, peek: 0, lost: 0, hints: 0 };
   const zs = () => (mine(S, me) ? S.zus() : null);
   // (behind it: just past its solid and the way-finder's margin round it, so her way can end right there, round things)

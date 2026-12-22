@@ -830,7 +830,7 @@ export function star(S, spots) {
  *  castle courtyard"): each drifts up and down its own half of the water. A tap on either and both glide to the middle,
  *  face each other and bow, and their two necks make a heart; little hearts go up, and they lift their wings. Then off
  *  they drift again. The first time, a coin. x0, x1: the water's ends; z: its middle (the set's measure) */
-export function swans(S, x0, x1, z) {
+export function swans(S, x0, x1, z, y = null) {
   const { sfx } = S,
     mid = (x0 + x1) / 2,
     half = (mid - x0 - 0.9) / 2,
@@ -844,6 +844,8 @@ export function swans(S, x0, x1, z) {
   const idle = i => homes[i] + Math.sin(time * 0.22 + i * 2.4) * half,
     ws = [0, 1].map(i => {
       const f = make(S, 'zwaan', idle(i), z + (i ? 0.12 : -0.12), 'zwaan' + i);
+      // (on a lake with no floor of its own: how high its water lies)
+      if (y !== null) f.floatY = f.y = y;
       return { f, x: idle(i), from: 0, face: i ? -1 : 1 };
     });
   const place = w => {

@@ -63,6 +63,7 @@ import { bubbleOver, THOUGHTS } from './bubble.js';
 import strand from './set-strand.js';
 import regenboog from './set-regenboog.js';
 import kasteel from './set-kasteel.js';
+import { CASTLE_MARKS } from './castleland.js';
 import grot from './set-grot.js';
 import hol from './set-hol.js';
 import winkel from './set-winkel.js';
@@ -843,7 +844,8 @@ const WATCH = {
   wei: [47.55, -5.07], // (on the corn's ragged margin in the north-east, by the poppies: 2026-12-20, the meadow walked west to east)
   strand: [51.8, 37.45],
   regenboog: [171.45, 74.73], // (by the flamingos' pond at the town's east bend: set-regenboog.js)
-  kasteel: [128.6, 2.0],
+  // (on the north path by the lake, watching the swans)
+  kasteel: [139.6, 1.75],
   sneeuw: [17.6, -97.0]
 };
 /** where her sister hides on each island, in hide and seek (seek.js; the forest has its own round at the beech): three
@@ -872,9 +874,10 @@ const HIDES = {
     [144.45, 71.43]
   ],
   kasteel: [
-    [128.41, 7.26],
-    [149.91, -2.24],
-    [118.41, 3.76]
+    // (the valley, the lake's north path, the court: seek.js asks only those she can get to)
+    [116.0, 11.6],
+    [136.2, 1.9],
+    [146.6, -14.4]
   ]
 };
 function buildSet(def) {
@@ -4017,6 +4020,7 @@ const looks = {
 let homeTrip = null;
 /** what a new story round forgets: the castle's puzzles, gates and keys, its chests and gold, the magic and the feast */
 const RESET_KEYS = [
+  ...CASTLE_MARKS,
   'pompoen',
   'nest',
   'magie',
@@ -4710,10 +4714,35 @@ function bounds() {
 }
 const landable = (x, z) => {
   const fl = floorAt(x, z);
-  return !!fl && !fl.swim && !OUTSIDE.has(fl.set.name) && free(x, z, fl.h);
+  return (
+    !!fl &&
+    !fl.swim &&
+    !OUTSIDE.has(fl.set.name) &&
+    // (an island may keep some of its ground closed to a landing: the castle's, under the mist: castleland.js)
+    (!fl.set.mayLand || fl.set.mayLand(x - fl.set.ox, z - fl.set.oz)) &&
+    free(x, z, fl.h)
+  );
 };
 function nearestLand() {
   if (landable(girl.x, girl.z)) return [girl.x, girl.z];
+  // over an island that keeps some ground closed she comes down on that same island, at the nearest open place, however far
+  // it is from there: never over on the neighbour's (docs/islands/kasteel-plan.md, "Enchanted mist and flight")
+  const over = sets.find(
+    s => s.mayLand && !s.sunk && girl.x > s.box[0] && girl.x < s.box[2] && girl.z > s.box[1] && girl.z < s.box[3]
+  );
+  if (over) {
+    let best = null,
+      bd = 1e9;
+    for (let x = over.box[0]; x < over.box[2]; x += 0.5)
+      for (let z = over.box[1]; z < over.box[3]; z += 0.5) {
+        const d = Math.hypot(x - girl.x, z - girl.z);
+        if (d < bd && landable(x, z)) {
+          bd = d;
+          best = [x, z];
+        }
+      }
+    if (best) return best;
+  }
   for (let r = 0.5; r < 40; r += 0.5)
     for (let a = 0; a < 24; a++) {
       const x = girl.x + Math.cos((a / 24) * 6.283) * r,
@@ -6478,6 +6507,11 @@ function restoreSave(sv) {
           break search;
         }
       }
+  // (a place on an island's ground that is still closed, a save from before it was rebuilt: its landing instead)
+  {
+    const f = where && floorAt(where[0], where[1], girl);
+    if (f && f.set.mayStand && !f.set.mayStand(where[0] - f.set.ox, where[1] - f.set.oz)) where = [...f.set.start];
+  }
   const at = where && floorAt(where[0], where[1], girl);
   if (at) {
     [girl.x, girl.z] = where;
@@ -6852,7 +6886,53 @@ const STORY_POINTS = [
     [
       [
         'The castle island',
-        { stage: 'baby', gear: T4, at: ['kasteel', 'gate'], seen: ['ei', 'uitgekomen', 'eiland'], coins: 40 }
+        {
+          stage: 'baby',
+          gear: T4,
+          at: ['kasteel', 'start'],
+          seen: ['ei', 'uitgekomen', 'eiland'],
+          coins: 40
+        }
+      ],
+      [
+        'The castle island: the arch is open',
+        {
+          stage: 'baby',
+          gear: T4,
+          at: ['kasteel', 'arch'],
+          seen: ['ei', 'uitgekomen', 'eiland', 'kk-boog'],
+          coins: 40
+        }
+      ],
+      [
+        'The castle island: up in the court',
+        {
+          stage: 'baby',
+          gear: T4,
+          at: ['kasteel', 'stairs'],
+          seen: ['ei', 'uitgekomen', 'eiland', 'kk-boog', 'kk-hof'],
+          coins: 40
+        }
+      ],
+      [
+        'The castle island: both chains tight',
+        {
+          stage: 'baby',
+          gear: T4,
+          at: ['kasteel', 'court'],
+          seen: ['ei', 'uitgekomen', 'eiland', 'kk-boog', 'kk-hof', 'kk-oost', 'kk-west'],
+          coins: 40
+        }
+      ],
+      [
+        'The castle island: over the bridge',
+        {
+          stage: 'baby',
+          gear: T4,
+          at: ['kasteel', 'gate'],
+          seen: ['ei', 'uitgekomen', 'eiland', 'kk-boog', 'kk-hof', 'kk-oost', 'kk-west', 'kk-brug'],
+          coins: 40
+        }
       ],
       [
         'The great hall',
@@ -7803,8 +7883,11 @@ function frame(now) {
       } // in she jumps with a big splash; out again with a little hop
       f.swimming = wet;
     }
-    f.y += (ground - f.y) * Math.min(1, dt * (ground > f.y ? 40 : 14));
-    if (ground > f.y + 0.05 && !f.floatY) f.y = ground - 0.05; // (up a step at once, or her feet are in it while she climbs; down softly)
+    // (in the air the ground below only leads her gently up and down: over the castle island's terraces she jumped three
+    // steps in one frame)
+    const airborne = flight.alt > 0.6 && (f === girl || f === uni);
+    f.y += (ground - f.y) * Math.min(1, dt * (airborne ? 1.7 : ground > f.y ? 40 : 14));
+    if (ground > f.y + 0.05 && !f.floatY && !airborne) f.y = ground - 0.05; // (up a step at once, or her feet are in it while she climbs; down softly)
     if (f.hopV || f.hop > 0) {
       f.hop += f.hopV * dt;
       f.hopV -= 14 * dt;
@@ -8579,6 +8662,14 @@ window.__p = {
   fly: () => (flight.on ? land() : takeOff(), flight.on),
   flyTo(x, z) {
     if (flight.on && !flight.landing) target = { x, z };
+  },
+  /** (for tests) where she would come down if she asked to land above (x, z): [x, z] or null */
+  landFrom(x, z) {
+    const was = [girl.x, girl.z];
+    [girl.x, girl.z] = [x, z];
+    const p = nearestLand();
+    [girl.x, girl.z] = was;
+    return p;
   },
   ground: (x, z) => {
     const fl = floorAt(x, z);

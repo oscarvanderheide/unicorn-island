@@ -1,660 +1,754 @@
-// The castle's island: east of the meadow's waterfall, ringed by mountains, reached only on the winged unicorn.
-//   the castle      at the back: three windows with shutters, and somebody behind each (a tap opens one)
-//   the carousel    she and the unicorn ride it; pushing turns it, and it keeps turning
-//   who lives here  the peacock on the lawn (its tail opens into a fan), the baby dragon asleep by its rock (smoke rings, then fireworks)
-//   the garden    the king's garden on two axes (docs/islands/kasteel.md): the landing mount, the canal, the court, four low rises
-// The castle stands in the north, behind everything.
-import {
-  THREE,
-  rng,
-  paper,
-  slab,
-  blob,
-  ribbon,
-  circlePts,
-  inPoly,
-  edgeDist,
-  edgeMat,
-  whiteEdge,
-  sandMap,
-  sandBump,
-  grassMap,
-  grassBump
-} from './kit.js';
+// The Sleeping Castle: the castle's island, east of the meadow, reached only on the winged unicorn (docs/islands/kasteel.md
+// and kasteel-plan.md; the land itself is castleland.js). It is one adventure from the shore up to the keep, and each part
+// hides the next:
+//   the valley     where she comes down: the baby dragon, the mill on its stream, the old arch
+//   the gardens    the swans' lake with its picnic island
+//   the maze       up between hedges to the stairs
+//   the court      the first sight of the whole castle: fountain, lion, moat; the fair in the east wing, the dragon's
+//                  waterworks in the west one; two ramps back down
+//   the castle     over the drawbridge: waterfall, stables, the great door
+// The camera looks north all over the island; everything high stands north of where she walks.
+import { THREE, rng, paper, slab, blob, circlePts, whiteEdge, grassMap, grassBump } from './kit.js';
 import { way, ground } from './paths.js';
-import { shore, meadow, bouquet, flowerBed, pinwheel, fountain, bench, lantern, GROUND } from './props.js';
+import { meadow, bouquet, fountain } from './props.js';
 import { castle, carousel } from './castle.js';
 import { peacock, dragon, swans } from './critters2.js';
 import { befriend } from './companion.js';
 import { musician, roseKeeper } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
-import { kasteelLand, BACK } from './lands.js';
+import { KK, BACK } from './lands.js';
 import { roseHedge, pennant, goldBall } from './flora.js';
 import { cardField } from './cardfield.js';
 import { leafPiles } from './leafpile.js';
 import { BUD } from './sweetcards.js';
 import { ROSE, CYPRESS, TOPIARY } from './flowercards.js';
+import { castleLand, castleStage, castleMist, mayLand, mayStand, rect, STONE } from './castleland.js';
 
-const H_SAND = -0.32,
-  H_GRASS = 0,
-  DECK = -0.12;
-const COL = { plank: '#c9a878', post: '#8d6a48', path: '#f7f2e9', court: '#efe8dc', rock: '#bdb6c9', rock2: '#cbc5d6' };
+const { L, M, C } = KK,
+  // the castle's own size, and where it stands
+  CK = 1.45,
+  CX = 2,
+  CZ = -30;
 
 export default {
   name: 'kasteel',
   build(S) {
     const root = S.root,
-      P = c => paper(COL[c] || c);
-    const rect = (x0, z0, x1, z1) => [
-      [x0, z0],
-      [x1, z0],
-      [x1, z1],
-      [x0, z1]
-    ];
-    const roundRectPts = (cx, cz, w, d, r) => {
-      const p = [];
-      for (let i = 0; i < 40; i++) {
-        const a = (i / 40) * 6.283,
-          sx = Math.sign(Math.cos(a)) * (w / 2 - r) + Math.cos(a) * r,
-          sz = Math.sign(Math.sin(a)) * (d / 2 - r) + Math.sin(a) * r;
-        p.push([cx + sx, cz + sz]);
-      }
-      return p;
-    };
-    // (no beach round it any more, Oscar 2026-12-02: "the castle doesnt need a coastline": the gravel runs out to the
-    // island's rim, the sand's outline, and the mountains stand on that rim, half on the gravel and half in the sea)
-    const { SAND: RIM, bridge: BR } = kasteelLand();
+      stage = castleStage(S),
+      [OX, OZ] = S.at([0, 0]);
+    /* the floors over water: planks over the mill's stream, the little stone bridge behind the arch, the moon bridge to the
+       picnic island (the boat goes under it) and the island itself, the hump of the north path over the grotto, the
+       drawbridge (there only when it is down) */
+    const moon = (x, z) => {
+        const u = Math.max(0, Math.min(1, (z - 4) / 4.4));
+        return L + 1.3 * (1 - (2 * u - 1) ** 2);
+      },
+      hump = x => {
+        const u = Math.max(0, Math.min(1, (x - 10.3) / 4.6));
+        return L + 0.85 * Math.sin(u * Math.PI) ** 1.4;
+      };
+    const land = castleLand(S, {
+      bridges: [
+        { h: 0.09, pts: rect(-18.9, 9.4, -15.9, 10.6) },
+        { h: L + 0.05, pts: rect(-10.6, 3.7, -9.2, 5.45) },
+        { h: L, pts: rect(6.2, 4, 7.6, 8.4), fn: moon },
+        { h: L, pts: blob(6.9, 9.4, 2.2, 1.25, 811, 30, 0.04) },
+        { h: L, pts: rect(10.3, 1.5, 14.9, 4), fn: hump },
+        { h: C, pts: rect(0.95, -22.4, 3.05, -19.1), off: true }
+      ]
+    });
+    const { box, P } = land,
+      [, , , , , bridgeFloor] = land.bridges;
 
-    // the castle's own look (Oscar: the islands felt alike): 'the royal garden'. Grass all over now, gravel only for the
-    // ways and the rounds (Oscar, 2026-12-02: "the entire castle area should be grass with paths and pool and the bushes
-    // of course. now its white area")
-    const GRAVEL = paper('#e4dac6', { map: sandMap, bump: sandBump }),
-      TURF = paper('#a2c87c', { map: grassMap, bump: grassBump });
-    shore(S, [[RIM, H_GRASS, 0.87, TURF]]);
-    /* mountains all round the castle's island (Oscar: "add mountains around it. then players really need the flying unicorn to get there"):
-       no bridge any more, and a ring of paper peaks on the rim, their feet overlapping, tall and snow-capped at the back
-       and the sides, low rocky hills at the front so the garden shows over them. They are not ground to stand on: she can
-       only come down inside, in the garden, on her winged unicorn */
-    const peaks = [],
-      MR = rng(781);
-    // (Oscar, 2026-11-29: "the mountains are pointy and in the way": towards the meadow, the west, and at the front they are
-    // low, so the castle shows over them from the meadow's mountain; tall ones only behind it)
-    // (Oscar, 2026-12-02: "part of the castle surroundings spiky mountains and part of it flat things. those flat things are
-    // ugly. the mountains are too spiky. make it cuter mountains everywhere": one family all the way round now, soft paper
-    // mountains shaped like a bell, a round top with a snow cap that drips, and a baby mountain tucked in between. The
-    // heights still follow the cameras: tall only at the back (behind the castle, below its tower's top, where mama lands),
-    // middling at the sides, low towards the meadow, and little at the front. The front row stood half a metre high because
-    // at .8 to 1.25 it hid her legs when she walked right up to it (2026-12-01); now she is kept a step further off it
-    // there (a wider footprint inwards), and the little mountains stand a little out over the rim, so they can be cute ones again.)
-    const SNOW = paper('#fbf7ee', { extra: { flatShading: true } });
-    // the bell: wide at the foot, round at the top; s from the foot (0) to the top (1)
-    const bellR = s => Math.pow(Math.log(0.1 + s * 0.9) / Math.log(0.1), 0.5);
-    const mountain = (x, z, h, r, col, seed) => {
-      const R = rng(seed),
-        g = new THREE.Group(),
-        prof = [new THREE.Vector2(r * 1.03, -0.06)];
-      for (let i = 0; i <= 8; i++) prof.push(new THREE.Vector2(r * bellR(i / 8) + 0.001, (i / 8) * h));
-      const m = new THREE.Mesh(new THREE.LatheGeometry(prof, 10), paper(col, { extra: { flatShading: true } }));
-      m.castShadow = m.receiveShadow = true;
-      g.add(m);
-      // the snow cap, its edge dripping down in rounded tongues (only the top: the mountain's own colour shows)
-      const sc = h > 2.5 ? 0.72 : h > 1.4 ? 0.7 : 0.66,
-        drips = 5 + Math.floor(R() * 3),
-        ph = R() * 6.28,
-        J = 30,
-        M = 3,
-        pos = [],
-        uv = [],
-        idx = [];
-      for (let j = 0; j <= J; j++) {
-        const th = (j / J) * 6.283,
-          s0 = sc - 0.1 * Math.pow(0.5 + 0.5 * Math.cos(th * drips + ph), 2);
-        for (let i = 0; i <= M; i++) {
-          const s = s0 + (1 - s0) * (i / M),
-            rr = r * bellR(s) * 1.05 + 0.012;
-          pos.push(Math.cos(th) * rr, s * h + 0.012, -Math.sin(th) * rr);
-          uv.push(j / J, i / M);
-        }
-      }
-      for (let j = 0; j < J; j++)
-        for (let i = 0; i < M; i++) {
-          const p = j * (M + 1) + i,
-            q = p + M + 1;
-          idx.push(p, q, p + 1, q, q + 1, p + 1);
-        }
-      const cg = new THREE.BufferGeometry();
-      cg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      // (with a uv, so the stage glues it with the rest: one draw for all the caps)
-      cg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-      cg.setIndex(idx);
-      cg.computeVertexNormals();
-      const cap = new THREE.Mesh(cg, SNOW);
-      cap.castShadow = true;
-      g.add(cap);
-      g.position.set(x, -0.3, z);
-      g.rotation.y = R() * 6.28;
-      const sq = 0.88 + R() * 0.2;
-      g.scale.set(sq, 1, 2 - sq);
-      root.add(g);
-    };
-    const LILAC = ['#b7aed0', '#a99fc6', '#c3bbd8', '#b9b4d9'],
-      SOFT = ['#b9acd8', '#aaa7d6', '#c5afd6', '#aeb5dd'];
-    for (let a = 0; a < 6.283; a += 0.12) {
-      // (the island is longer now, to the west: the ring with it)
-      const c = Math.cos(a),
-        s = Math.sin(a),
-        x = -5 + c * 20.5,
-        z = -0.1 + s * 11.6,
-        south = s > 0.45,
-        back = s < -0.3 && c > -0.5,
-        west = c < -0.5 && !back,
-        n = peaks.length,
-        // outwards, across the rim
-        nl = Math.hypot(c / 20.5, s / 11.6),
-        ox = c / 20.5 / nl,
-        oz = s / 11.6 / nl;
-      // the height and width for each stretch of the ring (the ceilings: see above)
-      const [h, r, out, foot] = back
-        ? [2.7 + MR() * 1.0, 2.0 + MR() * 0.3, 0.1, 1.5]
-        : south
-          ? [0.9 + MR() * 0.18, 1.05 + MR() * 0.15, 0.45, 1.6]
-          : west
-            ? [1.0 + MR() * 0.25, 1.3 + MR() * 0.2, 0, 1.35]
-            : [1.7 + MR() * 0.55, 1.55 + MR() * 0.25, 0, 1.4];
-      mountain(x + ox * out, z + oz * out, h, r, (back ? LILAC : SOFT)[n % 4], 790 + n);
-      // a baby mountain tucked in behind, between this one and the next
-      const a2 = a + 0.06,
-        bx = -5 + Math.cos(a2) * 20.5 + ox * (out + 0.7),
-        bz = -0.1 + Math.sin(a2) * 11.6 + oz * (out + 0.7);
-      if (n % 2 || back) mountain(bx, bz, h * (0.5 + MR() * 0.15), r * 0.7, SOFT[(n + 2) % 4], 990 + n);
-      // where nobody walks: the foot, kept wider inwards at the front, so she cannot come right up to the little ones there
-      peaks.push(circlePts(foot, 790 + n, 14).map(([px, pz]) => [x + px, z + pz]));
-    }
-
-    S.sea({ land: [RIM], x0: -50, x1: 32, z0: -24, z1: 26, deep: [230, 180, 0, 0], fine: 1.8 });
-
-    /* ---------------- the garden, laid out on its map (docs/islands/kasteel.md; Oscar, 2026-12-01: "the paths sometimes
-       feel random ... some areas perhaps could benefit from like little hills"). The king's garden on two axes: she lands
-       on a round mount of lawn in the west, one walk takes her east past the canal to the court with the golden ball, and
-       from there the castle's own axis runs north to the gate and south to a little lookout mount. On the cross walk two
-       crossings, mirrored: from each a way north and one south. West: up onto the dragon's knoll, and to the peacock's lawn.
-       East: to the carousel (tall, so at the back beside the castle), and up onto the low rose terrace. Every way ends at
-       the rim of what it goes to. */
-    const AX = 0,
-      CZ = 0.6,
-      XW = -8.2,
-      XE = 8.0,
-      CAR_Z = -2.6,
-      CANAL = -14.9;
-    const LAWN = paper('#9fcf73', { map: grassMap, bump: grassBump }),
-      LAWN2 = paper('#78ad52', { map: grassMap, bump: grassBump }),
-      KNOLL = paper('#a9c97e', { map: grassMap, bump: grassBump }),
-      BOX = paper('#4f7a4f'),
-      BOX2 = paper('#5f8a58');
-    const roundRect = roundRectPts,
-      ell = (cx, cz, rx, rz, n = 44) =>
-        Array.from({ length: n }, (_, i) => [cx + Math.cos((i / n) * 6.283) * rx, cz + Math.sin((i / n) * 6.283) * rz]);
-    // (no raised patches any more, Oscar 2026-12-02: "i also dont like the heightened circular patch with the two plant
-    // pots on top. at the west side there is also a heightened part with flowers dont do that": the landing, the dragon's
-    // knoll, the rose terrace and the lookout mount are all on the lawn now)
-    for (const p of peaks) S.floor(null, p); // (first: where a mountain stands there is no ground)
-    S.floor(H_GRASS, RIM);
-    const H_LAND = H_GRASS,
-      H_KNOLL = H_GRASS,
-      H_TERR = H_GRASS;
-
-    // the mountains' foot all the way round the rim (Oscar, 2026-12-02: "not nice how the mountains at the bottom of the
-    // island are not covering the side of the island itself"): a low lilac slope from just inside the rim down into the
-    // sea, its top in little waves, so between two mountains there is more mountain, never the island's cut side
-    {
-      const n = RIM.length,
-        pos = [],
-        uv = [],
-        idx = [],
-        prof = [
-          [-0.3, 0.012],
-          [0.2, 0.16],
-          [0.65, -0.06],
-          [1.2, -0.62]
-        ];
-      let mx = 0,
-        mz = 0;
-      for (const [x, z] of RIM) {
-        mx += x / n;
-        mz += z / n;
-      }
-      for (let i = 0; i <= n; i++) {
-        const [x, z] = RIM[i % n],
-          [xa, za] = RIM[(i + n - 1) % n],
-          [xb, zb] = RIM[(i + 1) % n];
-        let nx = zb - za,
-          nz = xa - xb;
-        const l = Math.hypot(nx, nz) || 1;
-        nx /= l;
-        nz /= l;
-        if (nx * (x - mx) + nz * (z - mz) < 0) {
-          nx = -nx;
-          nz = -nz;
-        }
-        const bump = 0.05 + 0.12 * Math.pow(0.5 + 0.5 * Math.sin(i * 1.3) * Math.cos(i * 0.47), 2);
-        prof.forEach(([d, y], j) => {
-          pos.push(x + nx * d, y + (j === 1 ? bump : 0), z + nz * d);
-          uv.push(i / n, j / 3);
-        });
-      }
-      for (let i = 0; i < n; i++)
-        for (let j = 0; j < 3; j++) {
-          const p = i * 4 + j,
-            q = p + 4;
-          idx.push(p, q, p + 1, q, q + 1, p + 1);
-        }
-      const fg = new THREE.BufferGeometry();
-      fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      fg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-      fg.setIndex(idx);
-      fg.computeVertexNormals();
-      const foot = new THREE.Mesh(fg, paper(SOFT[1], { side: THREE.DoubleSide, extra: { flatShading: true } }));
-      foot.receiveShadow = true;
-      root.add(foot);
-    }
-
-    const laid = [];
+    /* ---------------- ways: raked gravel between kerbs ---------------- */
     let layer = 0;
-    // (the gravel gets a cut edge of its own colour: where a walk runs into a round or the canal's apron, a pale one drew a
-    // seam across the gravel, one piece laid on top of another instead of one raked floor)
-    const GRAVEL_HEX = ground('gravel').color.getHexString();
-    const lay = (pts, c, y = H_GRASS) => {
-      const up = 0.015 + layer++ * 0.003;
-      const m = typeof c === 'string' ? P(c) : c;
-      root.add(slab(pts, y + up, up, m, m.color && m.color.getHexString() === GRAVEL_HEX ? m : whiteEdge));
-      laid.push(pts);
-      return pts;
-    };
-    // the rounds where ways meet are of the ways' own raked gravel
-    const round = (cx, cz, rx, rz, seed) => lay(blob(cx, cz, rx, rz, seed, 44, 0.015), ground('gravel'));
-    const walk = (line, w, seed) => way(root, lay, line, w, seed, 'gravel', undefined, 0);
-    // the canal in a gravel apron she walks round on both sides (laid first: its stone rim, below, stands just above it)
-    lay(roundRect(CANAL, CZ, 7.4, 3.5, 1.3), ground('gravel'));
-    // the cross walk: the landing, the canal's apron, the west crossing, the court, the east crossing
+    const GRAVEL_HEX = ground('gravel').color.getHexString(),
+      layOn =
+        h =>
+        (pts, c, y = h) => {
+          const up = 0.015 + (layer++ % 60) * 0.0015,
+            m = typeof c === 'string' ? P(c) : c;
+          root.add(slab(pts, y + up, up, m, m.color && m.color.getHexString() === GRAVEL_HEX ? m : whiteEdge));
+          return pts;
+        },
+      walk = (h, line, w, seed) => way(root, layOn(h), line, w, seed, 'gravel', h, 0),
+      round = (h, cx, cz, rx, rz, seed) => layOn(h)(blob(cx, cz, rx, rz, seed, 44, 0.015), ground('gravel'));
+    // the valley: from the landing over the planks, and up to the arch; a trodden branch to the mill
     walk(
+      0,
       [
-        [-19.55, CZ],
-        [-18.5, CZ]
+        [-20.4, 9.2],
+        [-19.6, 9.9],
+        [-18.9, 10]
       ],
-      1.0,
+      0.9,
+      731
+    );
+    walk(
+      0,
+      [
+        [-15.9, 10],
+        [-13.6, 10],
+        [-11.2, 9.2],
+        [-9.9, 8],
+        [-9.9, 7.1]
+      ],
+      0.9,
       732
     );
     walk(
+      0,
       [
-        [-11.3, CZ],
-        [XW - 0.9, CZ]
+        [-14.3, 9.7],
+        [-14.3, 8.7]
       ],
-      1.0,
-      738
+      0.7,
+      733
+    );
+    // the gardens: from the arch over the little bridge, along the lake's north side to the foot of the eastern ramp
+    walk(
+      L,
+      [
+        [-9.9, 3.7],
+        [-9.2, 2.9],
+        [-7, 2.8],
+        [-2, 2.9],
+        [3, 2.8],
+        [8, 3.1],
+        [10.3, 2.8]
+      ],
+      1,
+      734
     );
     walk(
+      L,
       [
-        [XW + 0.9, CZ],
-        [-2.3, CZ]
+        [14.9, 2.8],
+        [15, 2.4],
+        [15, 1.9]
       ],
-      1.0,
-      739
-    );
-    walk(
-      [
-        [2.3, CZ],
-        [XE - 0.9, CZ]
-      ],
-      1.0,
-      740
-    );
-    // up to the gate, and the long walk south to a little round at its end
-    walk(
-      [
-        [AX, CZ - 1.85],
-        [AX, -2.6],
-        [AX, -3.75]
-      ],
-      1.1,
+      1,
       735
     );
     walk(
+      L,
       [
-        [AX, CZ + 1.85],
-        [AX, 5],
-        [AX, 6.6]
+        [-9, 2.9],
+        [-9, 1.9]
       ],
-      1.1,
-      733
+      1,
+      736
     );
-    // from each crossing north up to its rise and south to its room
+    // the court: the stairs' head, the round with the fountain, on to the bridge; out to both wings and the ramps
+    const FZ = -15;
     walk(
+      C,
       [
-        [XW, CZ - 0.75],
-        [XW, -1.6]
+        [2, -12],
+        [2, -13]
       ],
-      0.8,
+      1.7,
+      740
+    );
+    walk(
+      C,
+      [
+        [2, -17],
+        [2, -19.2]
+      ],
+      1.7,
       741
     );
     walk(
+      C,
       [
-        [XW, CZ + 0.75],
-        [XW, 3.0]
+        [-0.6, FZ],
+        [-9.4, FZ],
+        [-14.6, -14.2]
       ],
-      0.8,
+      1.2,
       742
     );
     walk(
+      C,
       [
-        [XE, CZ - 0.75],
-        [XE, CAR_Z + 1.75]
+        [4.6, FZ],
+        [13.4, FZ],
+        [18.4, -14]
       ],
-      0.8,
+      1.2,
       743
     );
     walk(
+      C,
       [
-        [XE, CZ + 0.75],
-        [XE, 3.05]
+        [-9, FZ + 0.6],
+        [-9, -10.6]
       ],
-      0.8,
+      1,
       744
     );
-    // the rounds are laid after the walks, over their ends: each walk's kerbs run up to the round and
-    // stop there, and the gravel goes on as one floor (Oscar, of the forest: "the connections for other paths also feel
-    // weird. like just things added on top of each other instead of truly being connected")
-    round(AX, CZ, 2.4, 1.97, 731); // the round court before the gate
-    round(XW, CZ, 1.0, 0.85, 736); // the west crossing
-    round(XE, CZ, 1.0, 0.85, 737); // the east crossing
-    round(AX, 7.35, 1.0, 0.8, 745); // the end of the long walk south
-
-    // the canal: a stone rim, still water with lily pads
-    const POND = roundRect(CANAL, CZ, 5.4, 1.5, 0.7);
-    root.add(slab(roundRect(CANAL, CZ, 5.9, 2.0, 0.9), H_GRASS + 0.05, 0.05, P('rock2'), P('rock'))); // its stone rim
-    root.add(
-      slab(
-        POND,
-        H_GRASS + 0.065,
-        0.04,
-        paper('#7fbcc0', { extra: { emissive: '#7fbcc0', emissiveIntensity: 0.08 } }),
-        whiteEdge
-      )
+    walk(
+      C,
+      [
+        [15, FZ + 0.4],
+        [15, -10.6]
+      ],
+      1,
+      745
     );
-    for (const [px, pz, r] of [
-      [-16.8, CZ + 0.25, 0.22],
-      [-15.5, CZ - 0.3, 0.18],
-      [-13.8, CZ + 0.35, 0.2],
-      [-12.8, CZ - 0.2, 0.16]
-    ]) {
-      const pad = slab(circlePts(r, 740 + px * 10, 12), H_GRASS + 0.08, 0.01, paper('#7fae6a'), whiteEdge);
-      pad.position.set(px, 0, pz);
-      root.add(pad);
-    }
-    S.solid({ x: CANAL, z: CZ, r: 0.01 });
-    S.wall(CANAL, CZ, 2.95, 1.0); // (round it, not through it)
+    round(C, 2, FZ, 2.8, 2.2, 746);
+    // the inner court, from the bridge to the door
+    walk(
+      C,
+      [
+        [2, -22.3],
+        [2, -24.6],
+        [2, CZ + 1.5 * CK]
+      ],
+      1.8,
+      747
+    );
+    round(C, 2, -25.2, 3, 1.5, 748);
 
-    // the roses, the cypresses and the clipped bushes in pots: cut-paper cards that turn to the camera (cardfield.js; Oscar,
-    // 2026-12-01: paper, not 3D); a rose can be picked. (`bunch` is made further down: it is asked for once all is planted)
+    /* ---------------- plants: cut-paper cards that turn to the camera ---------------- */
     const flora = cardField(S, { rose: ROSE, cypress: CYPRESS, topiary: TOPIARY, bud: BUD }, () => bunch),
-      topiary = (S_, x, y, z, kind) => {
+      topiary = (x, z, y, kind) => {
         flora.add('topiary', x, y, z, { v: { ball: 0, two: 1, cone: 2 }[kind], flip: false });
         S.solid({ x, z, r: 0.2 });
       },
-      cypress = (S_, x, y, z, h) => {
+      cypress = (x, z, y, h) => {
         flora.add('cypress', x, y, z, { v: Math.round(h * 10) % 2, scale: (h + 0.35) / 2.7 });
         S.solid({ x, z, r: 0.2 });
-      };
-    // clipped cones along the canal's apron, a gap in the front row opposite its middle (a cone stood in front of her there)
-    for (const s of [-1, 1])
-      for (const x of s > 0 ? [-18.0, -16.5, -13.3, -11.8] : [-18.0, -16.5, -14.9, -13.3, -11.8])
-        topiary(S, x, H_GRASS, CZ + s * 2.15, 'cone');
-
-    /* ---------------- things ---------------- */
-    S.shared.keepAt = [...S.at([0, -5.15]), H_GRASS + 4.1];
-    S.shared.towerTop = [...S.at([1.55, -6.25]), H_GRASS + 5.66]; // (the floor at the top of the tall round tower, castle.js: where mama lands, mamafly.js)   // (where the top of the keep is, in the world: the meadow's mountain looks out at it, mountain.js)
-    const burg = castle(S, 0, H_GRASS, -4.9, 'kasteelzaal'),
-      turn = carousel(S, XE, H_GRASS, CAR_Z),
-      well = goldBall(S, AX, H_GRASS + 0.015, CZ),
-      bunch = bouquet(S);
-    const beds = [];
-    for (const s of [-1, 1]) {
-      roseHedge(S, s * 1.3, -2.9, s * 3.9, -2.9, H_GRASS, 760 + s, flora);
-      roseHedge(S, s * 3.9, -2.9, s * 3.9, -1.5, H_GRASS, 764 + s, flora);
-    } // (the rose hedges round the castle's front, as they were: already mirrored)
-    const pair = (x, z, k, y = H_GRASS) => {
-      topiary(S, -x, y, z, k);
-      topiary(S, x, y, z, k);
+      },
+      roses = (list, y, red) => {
+        for (const [x, z] of list) flora.add('rose', x, y + 0.02, z, { v: red ? 1 : 0, scale: 0.95 });
+      },
+      HEDGE = P('#5f8665'),
+      HEDGE2 = P('#6f9670');
+    /** a tall clipped hedge along x or z, `h` high: nobody sees or walks through it */
+    const hedge = (x0, z0, x1, z1, y, h = 1.35, w = 0.7) => {
+      const W = Math.abs(x1 - x0) + w,
+        D = Math.abs(z1 - z0) + w,
+        cx = (x0 + x1) / 2,
+        cz = (z0 + z1) / 2;
+      box(W, h, D, HEDGE, cx, y, cz);
+      box(W - 0.12, 0.08, D - 0.12, HEDGE2, cx, y + h, cz);
+      return S.wall(cx, cz, W / 2, D / 2);
     };
-    pair(1.25, -1.9, 'two'); // either side of the way to the gate
-    for (const x of [4.4, 6.0]) for (const z of [CZ - 0.95, CZ + 0.95]) pair(x, z, 'cone'); // cones lining the cross walk (out from the court: the herald's audience sits on its west rim)
-    // the dragon's rock on its knoll in the north-west; the dragon asleep at its foot
-    root.add(slab(blob(XW - 0.1, -3.1, 1.2, 0.8, 735, 20, 0.08), H_KNOLL + 0.34, 0.34, P('rock2'), P('rock')));
-    S.solid({ x: XW - 0.1, z: -3.1, r: 0.95 });
-    for (const [cx, cz] of [
-      [-4.4, 8.0],
-      [4.4, 8.0],
-      [AX, 7.85],
-      [XE + 1.3, CZ]
+
+    /* ---------------- the valley ---------------- */
+    // planks over the stream
+    for (let i = 0; i < 9; i++) box(0.3, 0.07, 1.2, i % 2 ? '#c9a878' : '#bd9a6a', -18.72 + i * 0.33, 0.02, 10);
+    // cypresses against the rock at the back, a pair by the arch: tall at the back, nothing in front
+    for (const [x, z, h] of [
+      [-22.3, 5.2, 2.6],
+      [-21.2, 4.7, 3.1],
+      [-20.1, 4.9, 2.7],
+      [-7.6, 7.5, 2.5],
+      [-7.5, 9.4, 2.2],
+      [-7.7, 11.2, 2.4]
     ])
-      S.coinAt(cx, cz); // coins: by the two beds, on the round at the end of the long walk, where the cross walk ends in the east
-    const live = {
-      pauw: peacock(S, XW, 3.9),
-      draakje: befriend(S, dragon(S, -6.7, -2.2), { speed: 2.2, hop: 1.3 }),
-      /* the castle's companion (companion.js) */
-      // the herald: on the court's north-west rim by the end of the rose hedge, facing the court, where his audience
-      // sits round him on the open gravel (he stood squeezed between the hedge and the tower)
-      trompetter: musician(S, 'trompetter', PEOPLE2.trompetter, PROPS2.noot2, -2.55, -2.15, {
-        sound: () => S.sfx.song('ode', 'trumpet'),
-        play: [0, 1],
-        rest: 2,
-        end: 3,
-        from: [0.68, 1.2],
-        loop: 3.8,
-        guests: () => [live.pauw, live.draakje]
-      }),
-      // the rose keeper with her watering can on the court's north-east rim, the herald's partner across the gate's way
-      // (2026-12-02, Oscar: "another animal and person to interact with in the castle courtyard"); and two swans on the canal
-      rozen: roseKeeper(S, 2.6, -2.1),
-      zwanen: swans(S, CANAL - 2.5, CANAL + 2.5, CZ)
-    };
-    const benches = [],
-      lamps = [],
-      mills = [];
-    for (const s of [-1, 1]) pennant(S, s * 1.25, H_GRASS, -3.7, '#f2c65c'); // by the gate
-    // the pink and the purple pennants: where the walk leaves the landing, like flags put out for her, and either side of
-    // the carousel's front
-    pennant(S, -19.05, H_GRASS, CZ - 0.85, '#e98f8f');
-    pennant(S, -19.05, H_GRASS, CZ + 0.85, '#bba6ea');
-    pennant(S, XE - 2.1, H_GRASS, CAR_Z + 1.2, '#e98f8f');
-    pennant(S, XE + 2.1, H_GRASS, CAR_Z + 1.2, '#bba6ea');
+      cypress(x, z, 0, h);
+    // the landing: wild roses round it, open to the way
+    const LAND = [-21.2, 9];
+    roses(
+      Array.from({ length: 13 }, (_, k) => (k / 13) * 6.283)
+        .filter(a => !(Math.cos(a) > 0.5 && Math.sin(a) > -0.2 && Math.sin(a) < 0.8))
+        .map(a => [LAND[0] + 0.1 + Math.cos(a) * 1.6, LAND[1] + Math.sin(a) * 1.25]),
+      0
+    );
+    // the garden wall with the old arch in it: from the falls' ledge to the corner, the way through at x = -9.9
+    const WZ = 6.15;
+    box(0.55, 1.5, 0.5, STONE.side, -11.05, L, WZ);
+    box(2.3, 1.05, 0.42, STONE.side, -7.75, L, WZ);
+    box(2.4, 0.14, 0.56, STONE.cope, -7.75, L + 1.05, WZ);
+    S.wall(-11.05, WZ, 0.3, 0.3);
+    S.wall(-7.75, WZ, 1.2, 0.26);
+    const archGate = arch(S, box, -9.9, L, WZ);
+    hedge(-6.5, 5.5, -6.5, 13.4, L, 1.2);
 
-    /* ---------------- cypresses; the parterres ---------------- */
-    [
-      [-5.7, -5.7, 3.0, H_GRASS],
-      [-6.9, -5.1, 2.6, H_GRASS],
-      [-8.1, -4.3, 2.2, H_KNOLL], // (the last of each row on its rise)
-      [5.7, -5.7, 3.0, H_GRASS],
-      [6.9, -5.1, 2.6, H_GRASS],
-      [9.0, -5.0, 2.2, H_GRASS], // (behind the carousel)
-      [-10.6, CZ - 1.55, 2.3, H_GRASS], // the pair closing the canal garden
-      [-10.6, CZ + 1.55, 2.3, H_GRASS],
-      [XE + 2.2, CZ - 1.0, 2.3, H_GRASS], // the pair closing the cross walk in the east
-      [XE + 2.2, CZ + 1.0, 2.3, H_GRASS]
-    ].forEach(([x, z, h, y]) => cypress(S, x, y, z, h));
-    const hedgeRing = (outer, inner, y) => {
-      const m = slab(outer, y + 0.14, 0.14, BOX, BOX2, [inner.slice().reverse()]);
-      m.castShadow = true;
-      root.add(m);
-    };
-    const spots = [];
-    const parterre = (cx, cz, w, d, kind, rose, y = H_GRASS) => {
-      const rr = kind === 'ring' ? Math.min(w, d) / 2 - 0.01 : 0.2;
-      hedgeRing(roundRect(cx, cz, w + 0.32, d + 0.32, rr + 0.15), roundRect(cx, cz, w, d, rr), y);
-      root.add(slab(roundRect(cx, cz, w, d, rr), y + 0.02, 0.02, LAWN, LAWN));
-      if (kind === 'checker') {
-        const n = Math.round(w / 0.7),
-          m = Math.round(d / 0.7),
-          tw = w / n,
-          td = d / m;
-        for (let a = 0; a < n; a++)
-          for (let b = 0; b < m; b++)
-            if ((a + b) % 2)
-              root.add(
-                slab(
-                  [
-                    [cx - w / 2 + a * tw, cz - d / 2 + b * td],
-                    [cx - w / 2 + (a + 1) * tw, cz - d / 2 + b * td],
-                    [cx - w / 2 + (a + 1) * tw, cz - d / 2 + (b + 1) * td],
-                    [cx - w / 2 + a * tw, cz - d / 2 + (b + 1) * td]
-                  ],
-                  y + 0.024,
-                  0.004,
-                  LAWN2,
-                  LAWN2
-                )
-              );
-      }
-      if (kind === 'cross') {
-        // a cross of low hedge through the middle; in each quarter roses in two straight rows of three
-        root.add(slab(roundRect(cx, cz, w, 0.18, 0.06), y + 0.12, 0.1, BOX, BOX2));
-        root.add(slab(roundRect(cx, cz, 0.18, d, 0.06), y + 0.12, 0.1, BOX, BOX2));
-        for (const [qx, qz] of [
-          [-1, -1],
-          [1, -1],
-          [-1, 1],
-          [1, 1]
-        ])
-          for (let a = 0; a < 3; a++)
-            for (let b = 0; b < 2; b++)
-              spots.push([
-                cx + (qx * w) / 4 + ((a - 1) * w) / 8.5,
-                y + 0.02,
-                cz + (qz * d) / 4 + ((b - 0.5) * d) / 5,
-                { kind: 'rose', col: rose, big: 1.1 }
-              ]);
-      }
-      if (kind === 'rows')
-        // a long bed of roses in two straight rows (on the lawn the plain lawns in box were only an empty frame)
-        for (let a = 0; a < Math.round(w / 0.55); a++)
-          for (const b of [-1, 1])
-            spots.push([
-              cx - w / 2 + 0.3 + a * ((w - 0.6) / (Math.round(w / 0.55) - 1)),
-              y + 0.02,
-              cz + b * d * 0.22,
-              { kind: 'rose', col: rose, big: 1.0 }
-            ]);
-      if (kind === 'ring')
-        for (let k = 0; k < 10; k++) {
-          const a = (k / 10) * 6.283;
-          spots.push([
-            cx + Math.cos(a) * (w / 2 - 0.3),
-            y + 0.02,
-            cz + Math.sin(a) * (d / 2 - 0.3),
-            { kind: 'rose', col: rose, big: 1.05 }
-          ]);
-        }
-    };
-    for (const s of [-1, 1]) parterre(s * 3.4, 5.4, 3.6, 2.8, 'cross', '#f4a6c4');
-    pair(5.5, 3.75, 'ball');
-    pair(5.5, 7.05, 'ball'); // the two rose beds on the long walk south, mirrored
-    parterre(XW, 4.4, 3.0, 2.4, 'checker'); // the peacock's checkerboard lawn in the west (the carousel stands as far out in the east)
-    parterre(XE, 4.5, 2.0, 1.6, 'ring', '#d9706c', H_TERR);
-    // (the red rose ring on its terrace in the south-east, low in front: the peacock's lawn is its partner. Nothing in its
-    // middle: there she stands among the roses, and a clipped bush there hid her from the camera)
-    // the two long rose beds in box either side of the canal garden, outside its cones: pink behind, red in front
-    for (const s of [-1, 1]) parterre(CANAL, CZ + s * 3.45, 5.8, 1.4, 'rows', s < 0 ? '#f4a6c4' : '#d9706c');
-    // the landing: a ring of pink roses round the mount's rim, open to the east where the walk leaves it
-    for (let k = 0; k < 14; k++) {
-      const a = (k / 14) * 6.283;
-      if (Math.cos(a) > 0.75) continue;
-      spots.push([
-        -21.1 + Math.cos(a) * 1.42,
-        H_LAND + 0.02,
-        CZ + Math.sin(a) * 1.22,
-        { kind: 'rose', col: '#f4a6c4', big: 1.0 }
-      ]);
+    /* ---------------- the gardens ---------------- */
+    // the little stone bridge behind the arch, the moon bridge, the hump over the grotto
+    for (const s of [-1, 1]) box(0.14, 0.3, 1.7, STONE.cope, -9.9 + s * 0.68, L, 4.58);
+    box(1.3, 0.1, 1.7, '#e6dccd', -9.9, L - 0.06, 4.58);
+    planks(root, moon, 6.9, 4, 8.4);
+    root.add(slab(blob(6.9, 9.4, 2.35, 1.4, 811, 30, 0.04), L, 0.45, land.TURF, P(STONE.rock)));
+    for (let i = 0; i < 12; i++) {
+      const x = 10.3 + (i + 0.5) * (4.6 / 12),
+        h = hump(x);
+      box(4.6 / 12 + 0.02, h - L + 0.12, 2.5, i % 2 ? '#e2d7c8' : '#dacdbd', x, L - 0.06, 2.75);
+      box(4.6 / 12 + 0.02, 0.26, 0.16, STONE.cope, x, h + 0.02, 3.98);
     }
-    let si = 0;
-    for (const [x, y, z, o] of spots.splice(0))
-      flora.add('rose', x, y, z, { v: o.col === '#d9706c' ? 1 : 0, scale: o.big * 0.95 });
+    // (its two parapets, and the maze's hedge behind it)
+    S.wall(12.6, 3.98, 2.3, 0.1);
+    for (const [x, y, z, r] of [
+      [-2.6, KK.LAKE, 9.9, 0.3],
+      [-1.8, KK.LAKE, 10.7, 0.22],
+      [12.6, KK.LAKE, 9.4, 0.3],
+      [13.4, KK.LAKE, 8.4, 0.24]
+    ])
+      root
+        .add(slab(circlePts(r, 740 + x * 10, 12), y + 0.02, 0.02, P('#7fae6a'), whiteEdge))
+        .children.at(-1)
+        .position.set(x, 0, z);
+    for (const [x, z, h] of [
+      [-5.6, 12.4, 2.6],
+      [-4.2, 13.2, 2.2],
+      [16.8, 11.2, 2.4],
+      [17.6, 9.6, 2.7]
+    ])
+      cypress(x, z, L, h);
+
+    /* ---------------- the maze's outer hedges ---------------- */
+    hedge(-7.65, 0.9, 7.2, 0.9, M);
+    hedge(10.4, 0.9, 13.65, 0.9, M);
+    hedge(-7.65, 0.9, -7.65, -7.0, M);
+    hedge(13.65, 0.9, 13.65, -7.0, M);
+    hedge(-7.65, -7.05, 0.2, -7.05, M);
+    hedge(3.8, -7.05, 13.65, -7.05, M);
+    // the peacock's checkerboard lawn
+    const LAWN2 = paper('#78ad52', { map: grassMap, bump: grassBump });
+    for (let a = 0; a < 4; a++)
+      for (let b = 0; b < 3; b++)
+        if ((a + b) % 2)
+          root.add(
+            slab(rect(-5.6 + a * 0.75, -4 + b * 0.75, -4.85 + a * 0.75, -3.25 + b * 0.75), M + 0.03, 0.02, LAWN2, LAWN2)
+          );
+
+    /* ---------------- the court ---------------- */
+    // (beside the middle, not in it: on the way to the bridge nothing may stand between her and the camera)
+    const FOUNT = fountain(S, -2.6, C, -16.2),
+      ball = goldBall(S, -6.2, C, -17.4);
+    S.solid({ x: -2.6, z: -16.2, r: 0.9 });
+    // a low rose hedge along the drop to the maze, open at the stairs' head and the ramps
+    roseHedge(S, -7.6, -11, 0.3, -11, C, 760, flora);
+    roseHedge(S, 3.7, -11, 13.6, -11, C, 761, flora);
+    for (const s of [-1, 1]) {
+      topiary(2 + s * 1.7, -12.4, C, 'two');
+      topiary(2 + s * 3.4, -13.2, C, 'cone');
+      topiary(2 + s * 3.4, -16.8, C, 'cone');
+      pennant(S, 2 + s * 1.7, C, -18.9, '#f2c65c');
+    }
+    // the bank of the moat: a kerb she cannot step over (the drop does that), roses in box against it
+    for (const [x0, x1] of [
+      [-9.4, 0.4],
+      [3.6, 13.4]
+    ])
+      box(x1 - x0, 0.16, 0.24, STONE.cope, (x0 + x1) / 2, C, -19.1);
+
+    /* ---------------- the wings ---------------- */
+    const turn = carousel(S, 20.4, C, -10.2);
+    pennant(S, 18, C, -8.6, '#e98f8f');
+    pennant(S, 22.8, C, -8.6, '#bba6ea');
+    for (const [x, z, h] of [
+      [16.6, -17.6, 2.7],
+      [17.5, -18.2, 3.1],
+      [-10.8, -17.8, 3.0],
+      [-11.8, -18.3, 2.6]
+    ])
+      cypress(x, z, C, h);
+
+    /* ---------------- the drawbridge and the castle ---------------- */
+    const burg = castle(S, CX, C, CZ, 'kasteelzaal', CK);
+    S.shared.keepAt = [...S.at([CX, CZ - 0.25 * CK]), C + 4.1 * CK];
+    // (the floor at the top of the tall round tower: where mama lands, mamafly.js)
+    S.shared.towerTop = [...S.at([CX + 1.55 * CK, CZ - 1.35 * CK]), C + 5.66 * CK];
+    const bridge = drawbridge(S, box, stage, bridgeFloor);
+    for (const s of [-1, 1]) {
+      roseHedge(S, CX + s * 2.4, -27, CX + s * 5.6, -27, C, 764 + s, flora);
+      topiary(CX + s * 1.9, -24.2, C, 'two');
+      for (const [dx, z, h] of [
+        [8.4, -29.6, 3.4],
+        [9.6, -28.8, 2.9]
+      ])
+        cypress(CX + s * dx, z, C, h);
+    }
+
+    /* ---------------- who lives here ---------------- */
+    const bunch = bouquet(S),
+      live = {
+        pauw: peacock(S, -4.2, -2.4),
+        draakje: befriend(S, dragon(S, -19.4, 6.4), { speed: 2.2, hop: 1.3 }),
+        trompetter: musician(S, 'trompetter', PEOPLE2.trompetter, PROPS2.noot2, -2.2, -23.6, {
+          sound: () => S.sfx.song('ode', 'trumpet'),
+          play: [0, 1],
+          rest: 2,
+          end: 3,
+          from: [0.68, 1.2],
+          loop: 3.8,
+          guests: () => [live.pauw, live.draakje]
+        }),
+        rozen: roseKeeper(S, 6.8, -12.2),
+        zwanen: swans(S, -2.6, 3.4, 8, KK.LAKE)
+      };
     flora.build();
-    const grass = meadow(S, spots.length, () => spots[si++] || null, 762, 0, undefined, bunch);
-    // fallen petals inside the two rose rings, the pink one round the landing and the red one on the terrace: run through
-    // them and they whirl up and flutter down, as the forest's leaves (leafpile.js; Oscar, 2026-12-19: "de rozenblaadjes
-    // vind ik zeker leuk")
-    const groundAt = (x, z) => S.heightAt(...S.at([x, z])) ?? H_GRASS,
+    const grass = meadow(S, 0, () => null, 762, 0, undefined, bunch),
+      groundAt = (x, z) => S.heightAt(...S.at([x, z])) ?? 0,
       onLawn = (x, z) => S.heightAt(...S.at([x, z])) !== null,
       PETAL = [0, 1, 2, 3, 4, 5, 6, 7].map(k => {
         const a = (k / 8) * Math.PI * 2;
         return [Math.cos(a) * 0.05 * (1 + 0.25 * Math.cos(a)), Math.sin(a) * 0.038];
-      });
-    const petals = [
-      leafPiles(S, [[-21.0, CZ + 0.15, 40, 0.95]], groundAt, onLawn, {
+      }),
+      petals = leafPiles(S, [[LAND[0] + 0.1, LAND[1] + 0.1, 40, 0.95]], groundAt, onLawn, {
         shape: PETAL,
         cols: ['#f4a6c4', '#f7c1d4', '#e98fb0', '#fbd9e4'],
         mound: '#f2b3c9'
-      }),
-      leafPiles(S, [[XE, 4.5, 28, 0.6]], groundAt, onLawn, {
-        shape: PETAL,
-        cols: ['#d9706c', '#e58a84', '#c85f5b'],
-        mound: '#d47a74'
-      })
-    ];
+      });
+    for (const [x, z] of [
+      [-12.4, 12],
+      [7.6, 9.9],
+      [-6.6, -5.9],
+      [12.6, -12.4]
+    ])
+      S.coinAt(x, z);
 
+    /* ---------------- the order of things: gates, mist, landing ---------------- */
+    const mist = castleMist(S, stage),
+      rampW = S.wall(-9, 1.7, 0.9, 0.16),
+      rampE = S.wall(15, 1.7, 0.9, 0.16),
+      wickets = [wicket(S, box, -9, L, 1.95), wicket(S, box, 15, L, 1.95)],
+      open = w => (w[2] = w[3] = -1);
+    S.shared.openGround = { ...(S.shared.openGround || {}), kasteel: (wx, wz) => mayStand(stage)(wx - OX, wz - OZ) };
+    const order = {
+      state: () => ({ level: stage.level(), mist: mist.state(), ...bridge.state(), gate: archGate.state() }),
+      /** (a look at this island by itself, and the tests: every gate open) */
+      openGate: () => stage.earn('brug'),
+      earn: n => stage.earn(n),
+      step(e) {
+        const { girl } = S,
+          x = girl.x - OX,
+          z = girl.z - OZ,
+          here = S.where() === 'kasteel' && !S.flying();
+        // STAND-IN: the arch opens as she comes near, until the dragon and the mill are built
+        if (here && !stage.is.boog() && Math.hypot(x + 9.9, z - 7.2) < 2.6) stage.earn('boog');
+        // up out of the maze by the stairs: the court is reached
+        if (here && !stage.is.hof() && z < -11.4 && z > -19 && x > -1 && x < 5) stage.earn('hof');
+        // STAND-IN: the bridge comes down as she comes to it, until the lion and the two chains are built
+        if (here && !stage.is.brug() && Math.hypot(x - 2, z + 18.4) < 2.4) stage.earn('brug');
+        archGate.want(stage.is.boog());
+        if (stage.is.hof()) {
+          open(rampW);
+          open(rampE);
+        }
+        for (const w of wickets) w.want(stage.is.hof());
+        for (const q of [archGate, ...wickets, bridge]) q.step(e);
+        // the stairs out of the maze: from close above her, looking down between the hedges, to low and wide as her head
+        // comes up over the terrace, so the keep rises into the picture with her own last steps
+        if (here && x > 0.7 && x < 3.3 && z < -7.0 && z > -13.4) {
+          const k = Math.max(0, Math.min(1, (-7.6 - z) / 5)),
+            q = k * k * (3 - 2 * k),
+            mix = (a, b) => a + (b - a) * q;
+          S.lens({
+            ax: OX + 2,
+            fx: 0.4,
+            az: OZ - 12.4,
+            fz: mix(1, 0.75),
+            span: mix(10.5, 21),
+            tall: mix(7, 13),
+            rise: mix(0.52, 0.13),
+            riseTall: mix(0.65, 0.3),
+            ly: mix(0, 3),
+            dof: mix(0.9, 0.12),
+            range: mix(2, 12)
+          });
+        }
+        mist.step(e);
+      }
+    };
+
+    const V = (name, zone, o) => ({ name, zone, ...o });
     return {
-      start: [-21.2, 0.6],
-      uni: [-22.0, 1.3],
-      // the dragon follows her and the swans keep their canal
+      start: LAND,
+      uni: [-22.2, 9.5],
       pets: [live.pauw.f],
       shadow: { follow: 20 },
       back: BACK,
       sky: 3,
+      mayLand: mayLand(stage),
+      mayStand: mayStand(stage),
       step(e) {
-        burg.step(e);
-        turn.step(e);
-        well.step(e);
-        bunch.step(e);
-        flora.step(e);
-        grass.step(e);
-        for (const p of petals) p.step(e);
-        for (const q of [...beds, ...benches, ...lamps, ...mills, ...Object.values(live)]) if (!q.f?.perched) q.step(e);
+        order.step(e);
+        for (const q of [burg, turn, FOUNT, ball, bunch, flora, grass, petals]) q.step(e);
+        for (const q of Object.values(live)) if (!q.f?.perched) q.step(e);
       },
       toys: {
+        orde: order,
         ...live,
-        rozenblaadjes: petals[0],
-        rozenblaadjes2: petals[1],
+        rozenblaadjes: petals,
         kasteel: burg,
         draaimolen: turn,
-        bal: well,
+        bal: ball,
         bos: bunch,
         gras: grass,
         bloemen: flora
       },
       shots: [
-        { name: 'poort', zone: [-4.6, -4.2, 4.6, -0.9], span: 17, tall: 11, rise: 0.26, ly: 2.6 }, // before the castle: low and far enough back to see its roofs, and looking up a little: the tower's top shows
+        // the valley: low behind the landing's roses, the stream in front, the arch to one side
+        V('landing', [-26, 3, -16.4, 15], {
+          ax: -17.6,
+          fx: 0.25,
+          az: 8.4,
+          fz: 0.4,
+          span: 16,
+          tall: 9,
+          rise: 0.24,
+          ly: 0.35,
+          pad: 0.6
+        }),
+        V('molen', [-16.4, 7.6, -12.3, 9.6], {
+          ax: -14.3,
+          fx: 0.3,
+          az: 7.2,
+          fz: 0.3,
+          span: 10.5,
+          tall: 7,
+          rise: 0.26,
+          ly: 0.3,
+          pad: 0.5
+        }),
+        V('boog', [-12.3, 6.3, -6.6, 11], {
+          ax: -9.9,
+          fx: 0.4,
+          az: 7.6,
+          fz: 0.5,
+          span: 12,
+          tall: 7.5,
+          rise: 0.2,
+          ly: 0.7,
+          pad: 0.5
+        }),
+        V('weide', [-16.4, 9.6, -6.6, 15], { ax: -12, fx: 0.4, fz: 0.6, span: 15, tall: 8.5, rise: 0.27, pad: 0.5 }),
+        // behind the arch, looked down into over the wall
+        V('hoek', [-11.4, 1.3, -6.2, 6.4], { ax: -8.6, fx: 0.4, fz: 0.5, span: 12.5, tall: 7.5, rise: 0.46, pad: 0.4 }),
+        // the lake, wide, its water in front of her
+        V('meer', [-6.2, 1.3, 4.6, 5], {
+          ax: 0,
+          fx: 0.4,
+          az: 6.4,
+          fz: 0.25,
+          span: 17,
+          tall: 9.5,
+          rise: 0.34,
+          ly: 0.2,
+          pad: 0.6
+        }),
+        V('picknick', [4.6, 4, 9.6, 11.4], { ax: 6.9, fx: 0.4, fz: 0.5, span: 14, tall: 8.5, rise: 0.36, pad: 0.4 }),
+        V('grot', [4.6, 1.3, 16, 5], {
+          ax: 11.2,
+          fx: 0.35,
+          az: 5.2,
+          fz: 0.25,
+          span: 15.5,
+          tall: 9,
+          rise: 0.34,
+          pad: 0.4
+        }),
+        // the stairs: from close behind her to the whole castle over the last steps (order: `lens`, castle's reveal)
+        V('trap', [0.7, -12.4, 3.3, -7.0], { ax: 2, fx: 0.4, fz: 1, span: 11, tall: 7, rise: 0.5, pad: 0.2 }),
+        V('doolhof', [-8, -7.4, 14, 1.4], { fx: 1, fz: 0.9, span: 11.5, tall: 7, rise: 0.56, pad: 0.2 }),
+        // the two ramps down
+        V('hellingwest', [-10, -10.6, -8, 1.3], { fx: 0.8, ax: -9, fz: 1, span: 12, tall: 7.5, rise: 0.44 }),
+        V('hellingoost', [14, -10.6, 16, 1.3], { fx: 0.8, ax: 15, fz: 1, span: 12, tall: 7.5, rise: 0.44 }),
+        // before the castle's door: low, looking up
+        V('poort', [-22, -36, 24, -22.6], {
+          ax: 2,
+          fx: 0.35,
+          fz: 0.6,
+          span: 20,
+          tall: 12,
+          rise: 0.18,
+          ly: 3.3,
+          dof: 0.12,
+          range: 12,
+          pad: 0.5
+        }),
+        // the wings
+        V('oost', [15.9, -19.3, 27, -4.2], {
+          ax: 20.4,
+          fx: 0.4,
+          fz: 0.6,
+          az: -13,
+          span: 14,
+          tall: 9,
+          rise: 0.28,
+          ly: 0.7,
+          pad: 0.6
+        }),
+        V('west', [-25, -19.3, -10.2, -4.2], {
+          ax: -16.4,
+          fx: 0.4,
+          fz: 0.6,
+          az: -13,
+          span: 15,
+          tall: 9,
+          rise: 0.28,
+          ly: 0.6,
+          pad: 0.6
+        }),
+        // the court: the whole castle over the moat
+        V('hof', [-10.2, -22.6, 15.9, -10.6], {
+          ax: 2,
+          fx: 0.4,
+          az: -16,
+          fz: 0.4,
+          span: 21,
+          tall: 13,
+          rise: 0.21,
+          ly: 2.7,
+          dof: 0.12,
+          range: 12,
+          pad: 0.6
+        }),
         { name: 'kasteel', span: 15, tall: 8.5, rise: 0.32 }
       ],
       spots: {
-        draaimolen: [XE, 1.4, CAR_Z],
-        raam0: [-1.95, 1.56, -4.33],
-        raam1: [1.95, 1.56, -4.33],
-        raam2: [0, 2.86, -4.38]
+        draaimolen: [20.4, C + 1.4, -10.2],
+        raam0: [CX - 1.95 * CK, C + 1.56 * CK, CZ + 0.57 * CK],
+        raam1: [CX + 1.95 * CK, C + 1.56 * CK, CZ + 0.57 * CK],
+        raam2: [CX, C + 2.86 * CK, CZ + 0.52 * CK]
       },
       places: {
-        start: [-21.2, 0.6],
-        court: [0, 2.2],
-        gate: [0, -3.4],
-        carousel: [XE, -0.3],
-        peacock: [-6.4, 4.4],
-        dragon: [-5.4, -0.9],
-        west: [-9.6, 0.6],
-        pond: [CANAL, 2.0],
-        far: [-21.6, 0.6],
-        south: [0, 7.3],
-        herald: [-1.4, 0.4],
-        knoll: [XW, -1.9],
-        terrace: [XE, 4.5]
+        start: LAND,
+        far: [-22, 9.2],
+        mill: [-14.3, 9],
+        arch: [-9.9, 7.8],
+        lobby: [-8.6, 3],
+        lake: [-1, 3],
+        picnic: [6.9, 9.6],
+        grotto: [12.6, 2.8],
+        peacock: [-3, -1.8],
+        maze: [8.8, 0.2],
+        foot: [2, -6.2],
+        stairs: [2, -12.6],
+        court: [2, -17.6],
+        herald: [-1.4, -15],
+        west: [-16, -11],
+        dragon: [-18.2, 7.6],
+        carousel: [20.4, -7.4],
+        fair: [20.4, -14.6],
+        inner: [2, -23.4],
+        gate: [2, CZ + 2.1 * CK]
       }
     };
   }
 };
+
+/** the old arch: two piers and a round of stones, a grating of wood in it that rises. A lantern hangs over its middle */
+function arch(S, box, x, y, z) {
+  for (const s of [-1, 1]) {
+    box(0.5, 1.9, 0.6, STONE.side, x + s * 1.05, y, z);
+    box(0.6, 0.12, 0.7, STONE.cope, x + s * 1.05, y + 1.9, z);
+    S.wall(x + s * 1.05, z, 0.26, 0.3);
+  }
+  // the round: seven stones
+  for (let i = 0; i < 7; i++) {
+    const a = Math.PI * (0.06 + (i / 6) * 0.88),
+      m = box(0.44, 0.4, 0.5, i % 2 ? '#e2d7c8' : '#cfc2b2', x + Math.cos(a) * 1.02, 0, z);
+    m.position.y = y + 2.0 + Math.sin(a) * 0.82;
+    m.rotation.z = a - Math.PI / 2;
+  }
+  const g = new THREE.Group();
+  g.userData.live = true;
+  g.position.set(x, y, z);
+  S.root.add(g);
+  for (let i = 0; i < 6; i++) box(0.1, 2.2, 0.07, '#8d6a48', -0.68 + i * 0.272, 0.02, 0, 0, g);
+  for (const h of [0.45, 1.1, 1.75]) box(1.6, 0.1, 0.09, '#a07c55', 0, h, 0, 0, g);
+  S.glue(g);
+  const w = S.wall(x, z, 0.85, 0.22);
+  let up = -1,
+    goal = 0;
+  return {
+    g,
+    state: () => +up.toFixed(2),
+    want: v => (goal = v ? 1 : 0),
+    step({ dt }) {
+      if (up < 0) up = goal;
+      up += Math.sign(goal - up) * Math.min(Math.abs(goal - up), dt / 2.4);
+      const e = up * up * (3 - 2 * up);
+      g.position.y = y + e * 2.15;
+      g.scale.y = 1 - e * 0.78;
+      w[2] = up > 0.8 ? -1 : 0.85;
+    }
+  };
+}
+/** a low garden gate of two leaves: shut from below until she has come round from above */
+function wicket(S, box, x, y, z) {
+  const leaves = [-1, 1].map(s => {
+    const g = new THREE.Group();
+    g.userData.live = true;
+    g.position.set(x + s * 0.8, y, z);
+    S.root.add(g);
+    for (let i = 0; i < 4; i++) box(0.09, 0.8 + (i % 2) * 0.1, 0.05, '#f0e6d6', -s * (0.1 + i * 0.2), 0, 0, 0, g);
+    for (const h of [0.2, 0.62]) box(0.78, 0.07, 0.06, '#e2d5c1', -s * 0.4, h, 0.01, 0, g);
+    S.glue(g);
+    return { g, s };
+  });
+  let k = -1,
+    goal = 0;
+  return {
+    want: v => (goal = v ? 1 : 0),
+    step({ dt }) {
+      if (k < 0) k = goal;
+      k += (goal - k) * Math.min(1, dt * 2.5);
+      for (const q of leaves) q.g.rotation.y = -q.s * k * 1.7;
+    }
+  };
+}
+/** the moon bridge's planks and rails, along z from z0 to z1 at x */
+function planks(root, h, x, z0, z1) {
+  const n = 18,
+    d = (z1 - z0) / n,
+    mk = (w, hh, dd, c, px, py, pz, rx = 0) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, dd), paper(c));
+      m.position.set(px, py, pz);
+      m.rotation.x = rx;
+      m.castShadow = m.receiveShadow = true;
+      root.add(m);
+    };
+  for (let i = 0; i < n; i++) {
+    const z = z0 + (i + 0.5) * d,
+      a = h(x, z - d / 2),
+      b = h(x, z + d / 2),
+      tilt = -Math.atan2(b - a, d),
+      len = Math.hypot(d, b - a) + 0.02;
+    mk(1.4, 0.07, len, i % 2 ? '#d98f86' : '#cf837b', x, (a + b) / 2 - 0.03, z, tilt);
+    for (const s of [-1, 1]) {
+      mk(0.07, 0.07, len, '#fbf5ea', x + s * 0.68, (a + b) / 2 + 0.5, z, tilt);
+      if (i % 3 === 1) mk(0.07, 0.55, 0.07, '#f0e6d6', x + s * 0.68, (a + b) / 2 + 0.24, z);
+    }
+  }
+}
+/** the drawbridge: up against the far bank's gatehouse, or down over the moat. It turns on its hinge at the far bank */
+function drawbridge(S, box, stage, floor) {
+  const LEN = 3.3,
+    g = new THREE.Group();
+  g.userData.live = true;
+  g.position.set(2, C + 0.02, -22.35);
+  S.root.add(g);
+  for (let i = 0; i < 10; i++)
+    box(2.1, 0.12, LEN / 10 - 0.02, i % 2 ? '#b98a5a' : '#c49767', 0, -0.12, (i + 0.5) * (LEN / 10), 0, g);
+  for (const s of [-1, 1]) box(0.14, 0.18, LEN, '#8d6a48', s * 0.98, -0.12, LEN / 2, 0, g);
+  S.glue(g);
+  // the two posts it hangs from (low and wide apart: the castle's door shows between them)
+  for (const s of [-1, 1]) {
+    box(0.6, 2.5, 0.6, STONE.side, 2 + s * 1.75, C, -22.7);
+    box(0.76, 0.16, 0.76, STONE.cope, 2 + s * 1.75, C + 2.5, -22.7);
+    S.wall(2 + s * 1.75, -22.7, 0.32, 0.32);
+  }
+  const shut = S.wall(2, -22.6, 1.4, 0.2);
+  let down = -1;
+  return {
+    state: () => ({ bridge: +down.toFixed(2) }),
+    step({ dt }) {
+      const goal = stage.is.brug() ? 1 : 0;
+      if (down < 0) down = goal;
+      down += Math.sign(goal - down) * Math.min(Math.abs(goal - down), dt / 5);
+      const e = down * down * (3 - 2 * down);
+      g.rotation.x = -(1 - e) * 1.42;
+      floor.off = down < 0.98;
+      shut[2] = shut[3] = down < 0.98 ? 1.4 : -1;
+      if (down < 0.98) shut[3] = 0.2;
+    }
+  };
+}

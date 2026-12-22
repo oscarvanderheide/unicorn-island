@@ -399,12 +399,131 @@ export function regenboogLand() {
 
 /** the castle's island, east of the meadow's waterfall over a long bridge (its own, running west). Made at its real size */
 ORIGIN.kasteel = [ORIGIN.wei[0] + 30.7 + 12 + 10.9 + 10 + WEI_EAST, ORIGIN.wei[1] - 2.1]; // (+10: the castle further off, with more garden in front of it towards the meadow, Oscar 2026-11-29; the island's west edge stays as near)
+/** The Sleeping Castle (docs/islands/kasteel-plan.md, 2026-12-22): the island rises northwards in terraces, so that each one
+ *  hides the next. Heights: the valley 0, the swan gardens L, the rose maze M, the court with its two wings and the inner
+ *  court C. RIM: the shore, clockwise from the west; the terraces' outlines and the water below, in the set's measure */
+export const KK = { V: 0, L: 0.5, M: 1.1, C: 3.1, LAKE: 0.2, STREAM: -0.3, MOAT: 2.55 };
 export function kasteelLand() {
-  return {
-    SAND: blob(-5, 0, 20.2, 11.6, 701, 110, 0.04),
-    GRASS: blob(-5, -0.1, 19.4, 10.8, 702, 110, 0.04), // (bigger: Oscar found it cramped; and longer to the west, the meadow's side, for the garden in front)
-    bridge: { x0: -(10.9 + 12 + 0.2 + 10), x1: -20.3, z0: -0.6, z1: 0.6 }
-  };
+  const RIM = shoreThrough(
+    [
+      [-25.2, 8.5],
+      [-24.6, 2],
+      [-25.4, -5],
+      [-25.6, -14],
+      [-22.5, -24.5],
+      [-13, -32.5],
+      [0, -36.2],
+      [12.5, -34.8],
+      [22.5, -28],
+      [27.2, -17],
+      [26.6, -5],
+      [22.6, 4],
+      [18.6, 11],
+      [9, 15.1],
+      [-2, 15.4],
+      [-13, 14.9],
+      [-21.5, 13.4]
+    ],
+    701,
+    8,
+    0.05
+  );
+  const IN = inset(RIM, 0.25),
+    west = IN.findIndex(([x, z]) => x < 0 && z < -4.2),
+    east = IN.findIndex(([x, z]) => x > 0 && z > -4.2),
+    south = IN.findIndex(([x, z], i) => i > east && x < -6.6);
+  // the high terrace: the west wing, the court, the east wing and the inner court; a notch where the maze's stairs come up
+  const COURT = [
+    ...IN.slice(west, east),
+    [IN[east][0], -4.2],
+    [15.9, -4.2],
+    [15.9, -10.6],
+    [3.2, -10.6],
+    [3.2, -12],
+    [0.8, -12],
+    [0.8, -10.6],
+    [-9.9, -10.6],
+    [-9.9, -4.2],
+    [IN[west][0], -4.2]
+  ];
+  // the swan gardens: from the ledge over the mill's falls round the lake to the gully in the east
+  const GARDEN = [
+    [IN[east][0], -4.2],
+    ...IN.slice(east, south),
+    [-6.6, IN[south][1]],
+    [-6.6, 6.4],
+    [-11.3, 6.4],
+    [-11.3, 5.4],
+    [-13.4, 5.4],
+    [-13.4, 1.4],
+    [15.9, 1.4],
+    [15.9, -4.2]
+  ];
+  const MAZE = [
+    [-8, -12.4],
+    [14, -12.4],
+    [14, 1.4],
+    [-8, 1.4]
+  ];
+  // the lake, its outflow in the north-west (behind the arch, to the falls) and the grotto under the north path in the east
+  const LAKE = [
+    [-4.4, 8.2],
+    [-4.7, 6.2],
+    [-5.7, 5.15],
+    [-8, 5.1],
+    [-11.7, 5.1],
+    [-11.7, 5.3],
+    [-12.9, 5.3],
+    [-12.9, 4.0],
+    [-8, 4.0],
+    [-4, 4.05],
+    [0, 4.3],
+    [4.5, 4.15],
+    [9, 4.3],
+    [11.6, 4.35],
+    [11.7, 1.9],
+    [13.5, 1.9],
+    [13.6, 4.4],
+    [15.2, 5.6],
+    [15.9, 7.6],
+    [15.0, 9.8],
+    [12.2, 11.6],
+    [7, 12.5],
+    [1, 12.4],
+    [-2.8, 11.2]
+  ];
+  // the mill's stream, down from the falls, past the wheel, round the landing's meadow to the sea
+  const STREAM = [
+    [-11.5, 5.75],
+    [-12.9, 5.75],
+    [-14.6, 5.8],
+    [-16.4, 6.1],
+    [-17.5, 7.0],
+    [-18.1, 8.6],
+    [-18.2, 11],
+    [-17.9, 13.6],
+    [-16.4, 13.8],
+    [-16.6, 11.2],
+    [-16.6, 9.2],
+    [-15.8, 8.2],
+    [-13.6, 8.1],
+    [-12.0, 7.5],
+    [-11.4, 6.7]
+  ];
+  // the moat: from rock to rock, under the drawbridge
+  const MOAT = [
+    [-22.8, -22.2],
+    [-10, -22.1],
+    [2, -22.2],
+    [14, -22.1],
+    [23.6, -22.3],
+    [24.2, -19.4],
+    [14, -19.3],
+    [2, -19.4],
+    [-10, -19.3],
+    [-23.4, -19.4]
+  ];
+  return { SAND: RIM, RIM, COURT, GARDEN, MAZE, LAKE, STREAM, MOAT };
 }
 
 /** the cave behind the waterfall: a room far beside the world, like her bedroom */
