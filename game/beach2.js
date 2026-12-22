@@ -967,6 +967,12 @@ export function vendor(S, who, item, x, z, fr) {
   return {
     f,
     steal,
+    /** she waves at whoever comes by (the alpaca with her sugar: sugar.js) */
+    wave() {
+      if (mode) return;
+      mode = 'wave';
+      t = 0;
+    },
     state: () => ({ mode, held, given, eaten, frame: f.frame }),
     step({ dt }) {
       if (mode) {

@@ -1,6 +1,8 @@
-import { THREE, paper } from './kit.js';
+import { THREE, paper, slab, circlePts, whiteEdge } from './kit.js';
 
 export const raspberry = [13, 19.6];
+/** the gumball bath: its middle, and how far a ball rolls out from it */
+export const BATH = [16.4, 4.3, 1.6];
 const jellies = [
   [...raspberry, 2.1, 1.32, '#f55485', '#c33767', '#ff94ad'],
   [-15.6, 13.1, 1.55, 1.25, '#ffab35', '#db6726', '#ffe588'],
@@ -137,8 +139,14 @@ export function candySteps(S, flamingos) {
       surface.computeVertexNormals();
     };
   });
-  // A shallow saucer. A gentle inward slope gathers the balls into a new pile each time.
-  const dip = patch('loose gumballs', 21.65, 0.014, 3.15);
+  // The gumball bath, one of the market's rides, before the machine: a round floor with a red rim like the machine's own
+  // (set-regenboog.js). A gentle inward slope gathers the balls into a new pile each time.
+  for (const [r, h, col] of [
+    [BATH[2] + 0.32, 0.05, '#e2525c'],
+    [BATH[2] + 0.12, 0.056, '#fff0cc']
+  ])
+    S.root.add(slab(circlePts(r, 41, 48).map(([a, b]) => [BATH[0] + a, BATH[1] + b]), h, h, paper(col), whiteEdge));
+  const dip = patch('loose gumballs', BATH[0], 0.056, BATH[1]);
   const palette = ['#fa596e', '#ffbd32', '#6acbc0', '#9168cb', '#fc91bd', '#82b849'];
   const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(0.135, 12, 8), paper('#ffffff').clone(), 60);
   balls.material.roughness = 0.24;
@@ -186,12 +194,12 @@ export function candySteps(S, flamingos) {
         b.v += dz * impulse;
       }
       const r = Math.hypot(a.x, a.z);
-      if (r > 1.92) {
+      if (r > BATH[2]) {
         const bounce = (1.6 * Math.max(0, a.x * a.u + a.z * a.v)) / (r * r);
         a.u -= bounce * a.x;
         a.v -= bounce * a.z;
-        a.x *= 1.92 / r;
-        a.z *= 1.92 / r;
+        a.x *= BATH[2] / r;
+        a.z *= BATH[2] / r;
       }
       balls.setMatrixAt(i, matrix.makeTranslation(a.x, 0.135, a.z));
     }

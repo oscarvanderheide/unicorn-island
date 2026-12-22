@@ -327,6 +327,59 @@ export function ladder() {
     }
   });
 }
+/** a sack of sugar for the candy floss, a pink heart on it, its neck tied up */
+export function sugarSack(size = 0.55) {
+  return print(130, 150, size, ({ dot, path, heart }) => {
+    path('M44 40 Q34 14 50 8 Q65 18 80 8 Q96 14 86 40 Z', '#fffaf0');
+    path('M42 40 Q8 62 12 112 Q14 144 65 145 Q116 144 118 112 Q122 62 88 40 Z', '#fffaf0');
+    path('M88 44 Q112 66 108 112 Q106 134 92 142 Q116 140 118 112 Q122 62 88 40 Z', '#ead9c4');
+    path('M42 41 L88 41', '#e2525c', 8);
+    dot(65, 42, 6, '#e2525c');
+    heart(65, 94, 1.05, '#f08fa8');
+  });
+}
+/** the alpacas' trough, a long wafer full of mint leaves */
+export function trough() {
+  return print(240, 120, 0.5, ({ dot, path }) => {
+    for (let i = 0; i < 11; i++) dot(36 + i * 17, 46 - (i % 3) * 7, 17, i % 2 ? '#7fcfa6' : '#a5e0bd', 13);
+    path('M12 50 L228 50 L208 104 L32 104 Z', '#f0cc88');
+    for (let i = 0; i < 9; i++) path('M' + (36 + i * 21) + ' 58 L' + (42 + i * 19.5) + ' 98', '#d9a75c', 3);
+    path('M22 78 L218 78', '#d9a75c', 3);
+    path('M10 50 L230 50', '#c98a52', 9);
+    path('M46 104 L42 116 M194 104 L198 116', '#c98a52', 9);
+  });
+}
+/** a child's painting in the three colours of the palette, on a sheet with a white edge: 0 the rainbow, 1 the cake, 2 a flower */
+export function painting(k) {
+  return print(120, 140, 0.5, ({ g, dot, box, path }) => {
+    const red = '#e98f8f',
+      sun = '#f2d86b',
+      blue = '#8fc3e0';
+    box(4, 4, 112, 132, 4, '#fbf8f0');
+    if (k === 0) {
+      [red, sun, blue].forEach((c, i) =>
+        path(
+          'M' + (22 + i * 11) + ' 98 A' + (38 - i * 11) + ' ' + (44 - i * 11) + ' 0 0 1 ' + (98 - i * 11) + ' 98',
+          c,
+          9
+        )
+      );
+      path('M16 114 Q60 106 104 115', blue, 5);
+    } else if (k === 1) {
+      box(24, 78, 72, 34, 4, red);
+      box(36, 50, 48, 28, 4, sun);
+      path('M60 48 L60 30', blue, 6);
+      dot(60, 24, 6, red);
+      path('M26 90 Q38 98 48 90 Q60 98 72 90 Q84 98 94 90', '#fbf8f0', 5);
+    } else {
+      path('M60 118 Q56 92 60 68', blue, 7);
+      for (let i = 0; i < 5; i++)
+        dot(60 + Math.cos(i * 1.257 - 1.57) * 20, 52 + Math.sin(i * 1.257 - 1.57) * 20, 12, red);
+      dot(60, 52, 11, sun);
+      path('M60 100 Q78 94 84 82', blue, 6);
+    }
+  });
+}
 /** a basket heaped with picked candy floss */
 export function flossBasket() {
   return print(190, 170, 0.78, ({ dot, path }) => {

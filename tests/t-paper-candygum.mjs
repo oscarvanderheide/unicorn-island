@@ -2,7 +2,7 @@
 // comes from the gum machine, when i click it, girl just uses it to blow bubble, cant seem to give it to the bear").
 // The machine's turns never drop a small green one to chew; a click on the big one while it rolls or peeks takes her into the
 // sprinkle heap after it; a click once it lies out has her carry it; she gives it to the bear. She never chews it
-const O = [135.049, 53.53];
+const O = [155.049, 53.53];
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8803}/game/?test`);

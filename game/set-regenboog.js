@@ -51,7 +51,8 @@ import { cardField } from './cardfield.js';
 import { POMPOM, FLOSS } from './flowercards.js';
 import { LOLLY, CANE, CLOUD } from './sweetcards.js';
 import { E, P as PP, piece, ink } from './cut.js';
-import { tree, hedge, cottage, garland, lemonadeStand } from './biscuit-cards.js';
+import { tree, hedge, cottage, garland, lemonadeStand, painting } from './biscuit-cards.js';
+import { sugarRun } from './sugar.js';
 import { leafPiles } from './leafpile.js';
 import { marshmallows } from './walkfx.js';
 import { cakeLift } from './cake-lift.js';
@@ -138,19 +139,25 @@ const SQ = [-6, 22.5],
   SWEETS = [16.5, 2.5],
   // the sweets quarter's market (Oscar, 2026-12-18: "we gotta think like i dunno professional decorators. how to group
   // things"): the candy floss cart, the gumball machine and the lemonade stand in one
-  // row along the back of the mint lawn under bunting on candy-cane poles, the sprinkle heap to kick through in front of
-  // its middle. They stood spread over the quarter, 10 m apart
+  // row along the back of the mint lawn under bunting on candy-cane poles. They stood spread over the quarter, 10 m apart.
+  // Since 2026-12-22 a fair (Oscar: "The candy market"; docs/islands/regenboog.md, "The market"): the row stands on a
+  // pavement the way runs into, the rides lie on the lawn before it, the alpacas bring the sugar in the west, and the
+  // painting corner has the ground by the sea in the south
   MARKET = [
     [12.9, -0.7],
     [16.3, -1.7],
     [19.7, -0.6]
   ],
-  HEAP = [16.3, 2.3],
   // and at its east end the chocolate fountain
   CHOCO = [23.3, -0.9],
-  // the liquorice seesaw's middle, in the sweets quarter's open west side, between the market and the palette (Oscar,
+  // the rides: the gumball bath before its machine (candysteps.js), and the liquorice seesaw east of it (Oscar,
   // 2026-12-19: "put the seasaw in the east area"; it stood in the floss woods)
-  WIP = [12.6, 3.6],
+  WIP = [21.9, 4.0],
+  // where the alpacas are loaded with sugar, by the way in: the sacks, and their trough
+  SACKS = [10.4, 5.8],
+  TROUGH = [9.9, 2.5],
+  // the painting corner
+  PAL = [17.4, 9.8],
   CAKE = [-2, -8.6];
 // (a step in from the shore, so her mat in front of them lies on the island: Oscar 2026-12-18 "the matt near the drums is partly
 // off the island")
@@ -254,8 +261,57 @@ export default {
     // the band's floor in the bay, a biscuit iced round its rim as the square's: the drums, their mat and the parrot
     ground(blob(DRUMS[0] - 0.35, DRUMS[1] + 1.1, 3.3, 2.65, 804, 56, 0.02), 0.012, '#d9b8ec');
     ground(blob(DRUMS[0] - 0.35, DRUMS[1] + 1.1, 3.05, 2.42, 804, 56, 0.02), 0.018, '#fff0cc');
-    // the sweets quarter: mint
-    ground(blob(SWEETS[0], SWEETS[1], 7.2, 6.6, 802, 64, 0.04), 0.012, '#c6ead8');
+    // the sweets quarter: a mint lawn for the rides, the market's pavement on it of the square's biscuit; and beside it the
+    // alpacas' stop, white with spilled sugar, and the painting corner's yellow ground
+    const bend = pts => {
+      const c = new THREE.CatmullRomCurve3(
+        pts.map(([x, z]) => new THREE.Vector3(x, 0, z)),
+        true
+      );
+      return c
+        .getPoints(pts.length * 7)
+        .slice(0, -1)
+        .map(v => [v.x, v.z]);
+    };
+    ground(
+      bend([
+        [10.3, -3.0],
+        [14.0, -3.9],
+        [19.0, -4.1],
+        [24.0, -3.6],
+        [26.0, -1.5],
+        [25.8, 1.5],
+        [25.0, 4.6],
+        [22.0, 6.7],
+        [17.5, 6.9],
+        [14.4, 6.2],
+        [12.9, 4.4],
+        [12.6, 2.4],
+        [10.4, 1.6],
+        [9.7, -0.8]
+      ]),
+      0.012,
+      '#c6ead8'
+    );
+    const street = k =>
+      bend([
+        [10.9 + k, -2.0 + k],
+        [13.0, -2.5 + k],
+        [18.0, -2.55 + k],
+        [23.0, -2.5 + k],
+        [25.1 - k, -1.9 + k],
+        [25.2 - k, 0.3],
+        [23.4, 1.1 - k],
+        [18.0, 1.2 - k],
+        [13.0, 1.25 - k],
+        [11.0 + k, 0.9 - k]
+      ]);
+    ground(street(0), 0.016, '#f3c99a');
+    ground(street(0.22), 0.024, '#fff0cc');
+    ground(blob(10.95, 4.2, 1.55, 2.35, 806, 48, 0.04), 0.012, '#fbf4ee');
+    ground(blob(PAL[0] + 0.1, PAL[1] - 0.2, 4.15, 2.4, 807, 56, 0.03), 0.012, '#fbe3ae');
+    ground(blob(WIP[0], WIP[1] + 0.2, 2.25, 1.25, 808, 48, 0.02), 0.016, '#d9b8ec');
+    ground(blob(WIP[0], WIP[1] + 0.2, 2.05, 1.07, 808, 48, 0.02), 0.024, '#fff0cc');
     // the cake garden: a lawn of pale green
     root.add(slab(GARDEN, GH, GH, paper('#f4d2de', { map: grassMap, bump: grassBump }), paper('#f0cf98')));
     // (a band of cream along the sponge's top edge, as on a sheet cake: the cliff a little lower, the band over it)
@@ -309,8 +365,7 @@ export default {
       groundAt: (x, z) => (inPoly(GARDEN, x, z) ? GH : 0)
     });
     // the palette in the sweets quarter, a step up, where she paints with three colours (wonders.js paint)
-    const PAL = [16.6, 6.4],
-      PALETTE = palette(PAL[0], PAL[1], 3.6, 1.9);
+    const PALETTE = palette(PAL[0], PAL[1], 3.6, 1.9);
     S.floor(H_PAL, PALETTE);
     // the floors: the terrace (from below it keeps her a step off its cliff), the land
     S.floor(H1, TERR, 0, 0, 0.32);
@@ -429,7 +484,9 @@ export default {
         [3, 21.8],
         [7.6, 19.2],
         [11.6, 13.6],
-        [12.8, 9.4]
+        [12.6, 9.4],
+        [13.1, 5.4],
+        [13.7, 1.6]
       ],
       NORTH = [
         [-6, 18.6],
@@ -761,17 +818,14 @@ export default {
       suikerspin: candyFloss(S, MARKET[0][0], MARKET[0][1]),
       // (the alpacas carry sugar about the quarter's east side)
       alpaca: alpaca(S, [
-        [19.8, 7.4],
-        [21.4, 5.8],
-        [18.0, 8.4],
-        [20.6, 8.6]
+        [10.9, 3.3],
+        [10.4, 3.6]
       ]),
       alpaca2: alpaca(
         S,
         [
-          [21.0, 7.0],
-          [18.8, 7.6],
-          [22.2, 5.2]
+          [10.5, 4.5],
+          [10.9, 4.7]
         ],
         'alpaca2'
       ),
@@ -837,6 +891,48 @@ export default {
       },
       'limonade'
     );
+    // the sugar for the candy floss, which the alpacas carry (sugar.js)
+    const sugar = sugarRun(S, {
+      sacks: SACKS,
+      bin: TROUGH,
+      cart: [MARKET[0][0] - 1.55, MARKET[0][1] + 0.35],
+      alpacas: [folk.alpaca, folk.alpaca2],
+      lady: folk.suikerspin
+    });
+    // the painting corner: three paintings hung up to dry between two short candy canes behind the palette, low, so the rides
+    // behind show over them (a tap: they swing)
+    const LINE = [PAL[0] + 1.75, PAL[1] - 2.0],
+      hung = [];
+    for (const s of [-1, 1]) {
+      flora.add('cane', LINE[0] + s * 1.05, H_GRASS, LINE[1], { v: 0, scale: 0.5, flip: s > 0 });
+      S.solid({ x: LINE[0] + s * 1.05, z: LINE[1], r: 0.12 });
+    }
+    S.wall(LINE[0], LINE[1], 0.95, 0.08);
+    {
+      const rope = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.02, 0.02), P('post'));
+      rope.position.set(LINE[0], 0.64, LINE[1]);
+      root.add(rope);
+      [-0.56, 0, 0.56].forEach((dx, k) => {
+        const g = new THREE.Group(),
+          sheet = painting(k);
+        g.position.set(LINE[0] + dx, 0.66, LINE[1] + 0.03);
+        g.userData.live = true;
+        sheet.position.y = -0.5;
+        g.add(sheet);
+        root.add(g);
+        const q = { g, t: 0 };
+        hung.push(q);
+        S.tap(
+          sheet,
+          () => {
+            hung.forEach((o, i) => (o.t = Math.max(o.t, 1 - Math.abs(i - k) * 0.35)));
+            S.sfx.rustle();
+            S.sfx.note([523, 659, 784][k]);
+          },
+          'schilderij' + k
+        );
+      });
+    }
     // the palette, a step up, where she paints with three colours (wonders.js paint)
     root.add(slab(PALETTE, H_PAL, 0.12, paper('#e8c99a'), paper('#c9a274')));
     const pots = paint(
@@ -850,13 +946,10 @@ export default {
       [PAL[0] - 1.6, PAL[1] - 1.1, PAL[0] + 1.7, PAL[1] + 1.1],
       { x: PAL[0] + 2.3, z: PAL[1] - 0.9, r: 0.34 }
     );
-    // a heap of sprinkles to kick through, as the forest's leaves (leafpile.js); and a second by the square's sweet shop
+    // a heap of sprinkles to kick through, as the forest's leaves (leafpile.js), by the square's sweet shop
     const sprinkles = leafPiles(
       S,
-      [
-        [HEAP[0], HEAP[1], 70, 1.15],
-        [1.4, 23.4, 36, 0.8]
-      ],
+      [[1.4, 23.4, 36, 0.8]],
       () => 0,
       (x, z) => S.heightAt(x, z) !== null,
       {
@@ -1008,7 +1101,6 @@ export default {
       games,
       gumMachine,
       gum: GUM,
-      sprinkleAt: HEAP,
       // (on its south-west side, facing the bear: the lawn south of it is the mama film's)
       door: [CAKE[0] - 1.79, CAKE[1] + 1.79],
       dir: [-Math.SQRT1_2, Math.SQRT1_2],
@@ -1064,13 +1156,14 @@ export default {
       monkey: [MONKEY[0] + 1.2, MONKEY[1] + 1.2],
       eastbend: [8.2, 16.6],
       pond: [raspberry[0] - 1.8, raspberry[1] + 1.0],
-      sweets: [SWEETS[0] - 2, SWEETS[1] + 2],
+      sweets: [SWEETS[0] - 2.9, SWEETS[1] + 4.6],
       candyfloss: [MARKET[0][0], MARKET[0][1] + 1.4],
       gumball: [GUM[0] - 0.4, GUM[1] + 1.6],
       lemonade: [STAND[0], STAND[1] + 1.0],
-      paint: [PAL[0] - 3.6, PAL[1] + 0.2],
-      alpacas: [19.6, 9.2],
-      sprinkles: [HEAP[0] - 1.4, HEAP[1] + 0.8],
+      paint: [PAL[0] - 4.0, PAL[1] + 0.2],
+      alpacas: [12.4, 3.8],
+      sprinkles: [0.2, 24.0],
+      bath: [16.4, 6.6],
       woods: [-4.8, 9.0],
       fountain: [CHOCO[0] - 1.3, CHOCO[1] + 1.1],
       seesaw: [WIP[0] - 1.4, WIP[1] + 1.4],
@@ -1276,6 +1369,12 @@ export default {
         drumKit.step(e);
         thief.step(e);
         pots.step(e);
+        sugar.step(e);
+        for (const q of hung)
+          if (q.t > 0) {
+            q.t = Math.max(0, q.t - e.dt * 0.6);
+            q.g.rotation.z = Math.sin(q.t * 22) * 0.16 * q.t;
+          }
         bunch.step(e);
         flora.step(e);
         shaker.step(e);
@@ -1298,6 +1397,7 @@ export default {
         boom: fruitTree,
         regenboog: biscuits.entry,
         verf: pots,
+        suiker: sugar,
         paddenstoel: shrooms[2],
         springbos: grove,
         hagel: sprinkles,
@@ -1435,10 +1535,31 @@ export default {
           dof: 0.6,
           range: 3
         },
-        // E, the sweets quarter
+        // the painting corner: from higher up while she is on the palette, so the whole sheet lies in the picture (Oscar,
+        // 2026-12-01: "the normal camera angle is kinda shitty for this")
         {
-          name: 'snoep',
-          zone: [8.0, -6, 26, 10.4],
+          name: 'palet',
+          zone: [13.6, 7.7, 22.4, 12.6],
+          ax: PAL[0],
+          az: PAL[1] - 0.3,
+          fx: 0.15,
+          fz: 0.2,
+          lag: 0.8,
+          span: 9.4,
+          tall: 7.5,
+          rise: 0.62,
+          riseTall: 0.7,
+          dof: 0.3,
+          range: 4
+        },
+        // E, the sweets quarter: the market and its rides, and the way up to them past the palette (two zones, one picture: the
+        // painting corner beside the way has a camera of its own, and a shot holds as long as she is in its zone)
+        ...[
+          [8.0, -6, 26, 7.7],
+          [8.0, 7.7, 13.6, 10.4]
+        ].map((zone, i) => ({
+          name: i ? 'snoepweg' : 'snoep',
+          zone,
           ax: SWEETS[0],
           az: SWEETS[1] + 0.4,
           fx: 0.3,
@@ -1454,7 +1575,7 @@ export default {
           side: SIDE,
           dof: 0.5,
           range: 3.5
-        },
+        })),
         // F, the way north through the woods: it goes along with her, the garden ahead only at the woods' end
         {
           name: 'bospad',
