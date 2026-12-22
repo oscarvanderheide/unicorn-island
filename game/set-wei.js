@@ -1680,7 +1680,8 @@ export default {
         const h = S.heightAt(wx, wz),
           l = here();
         if (h === null) {
-          if (l === 0) return false;
+          // (only from the mountain itself: high on the beach's dune or in the castle's court a tap beside the way sent her here)
+          if (l === 0 || !onMountain(girl.x, girl.z)) return false;
           sfx.hop();
           downTo(0); // (a tap on the sea from up there: all the way down)
           return true;

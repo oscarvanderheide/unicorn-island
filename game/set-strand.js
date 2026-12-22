@@ -1148,6 +1148,7 @@ export default {
         },
         {
           name: 'duinvoet',
+          tapRange: 9,
           zone: [landing - 0.1, ZC - 1, -9, ZC + 1],
           span: 16,
           tall: 9,
