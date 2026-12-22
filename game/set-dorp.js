@@ -34,7 +34,8 @@ import { sprinkler } from './sprinkler.js';
 import { sandKids } from './sandkids.js';
 import { duck, butterfly } from './critters.js';
 import { pondSecret } from './pondsecret.js';
-import { farm, well } from './farm.js';
+import { flowerGarden } from './flowerplot.js';
+import { greenhouse } from './greenhouse.js';
 import { grandma, fisher, player, father } from './folk.js';
 import { dolphin, turtle } from './critters2.js';
 import { inOval } from './flora.js';
@@ -672,9 +673,10 @@ export default {
       // (how far south the gardens moved on 2026-12-21, behind the brook's wooded bank)
       GS = 3.0,
       F = [-2.4, 15.6 + GS]; // the middle of the fountain square; the middle of the vegetable gardens in the south
-    // (the farm: her seed bed's middle, the scarecrow, the fruit cart and who keeps it)
-    const BED = [-6.2, 19.0],
-      SCARECROW = [-6.2, 16.3],
+    // (the market garden, docs/islands/dorp-market-garden-plan.md: the middle of the flowers, the greenhouse's door, the
+    // cart and who keeps it)
+    const BED = [-5.6, 19.4],
+      GLASS = [1.25, 19.5],
       STALL = [1.8, 10.55],
       KEEPER = [3.25, 11.05];
     // the clothes shop, on the lawn west of the terrace, a short way from its door down to the west lane (Oscar: by the
@@ -737,14 +739,32 @@ export default {
         [-1.9, 11.0],
         [-1.9, 13.2],
         [-1.9, 13.2 + GS],
-        // (and one step round into the yard's edge, where the stones stop: on into the yard they lay half on its earth.
-        // Oscar, 2026-12-21)
-        [-1.75, 16.9],
-        [-1.5, 17.25]
+        [-1.85, 18.2],
+        [-1.5, 19.8],
+        [-0.6, 20.45],
+        [1.2, 20.55],
+        [3.9, 20.3]
       ],
       0.85,
       64
-    ); // south, over the brook's first footbridge and through the gardens' hedge, to the well
+    ); // south, over the brook's first footbridge and through the gardens' hedge, to the greenhouse and the shed
+    W(
+      'flowers',
+      [
+        [-1.9, 17.1],
+        [-3.6, 16.75],
+        [-6.4, 16.8],
+        [-8.6, 17.4],
+        [-9.35, 18.9],
+        [-9.1, 20.6],
+        [-7.6, 21.8],
+        [-5.0, 22.15],
+        [-2.8, 21.7],
+        [-1.2, 20.3]
+      ],
+      0.7,
+      71
+    ); // round the flowers, back to the greenhouse
     W('quay', [[4.6, 3.6], [5.3, 5.0], [7.4, 6.0], [9.3, 7.2], fromJetty.on, fromJetty.into], 0.7, 70); // from the square, the lane to the jetty
     W('east', [[4.2, 1.2], [6.4, 2.4], [8.8, 3.5], [11.0, 3.95], fromEast.on, fromEast.into, fromEast.end], 0.9, 65); // east, below grandma's house, to the meadow's bridge
     W(
@@ -1173,16 +1193,12 @@ export default {
       [pcx + 0.05, pcz - 0.85],
       [pcx - 0.55, pcz + 0.75]
     ];
-    /* ---------------- the flower garden, in the south (farm.js): the well, the can, three rows to sow, a shed ----------------
-       (the farm's animals live on the meadow's farm now: Oscar, 2026-12-20, "yes, makes sense") */
-    // A flower garden (Oscar, 2026-12-22: the vegetables went to the meadow's farm; "yes, swap them"), kept by the
-    // gardener. North, the orchard: the fruit cart among the trees, the hammock at its quiet far end. South-west, the
-    // field: the rows she sows, a clump of tall flowers at its back, butterflies over it. South-east, the yard: trodden
-    // earth, the shed at its back, the well on the side of the field it waters.
-    const WELL = [0.3, 18.1];
-    lay(blob(2.2, 18.9, 3.75, 3.5, 871, 48, 0.05), paper('#d8c294'));
-    const theWell = well(S, WELL[0], H_GRASS, WELL[1]);
-    const SHED = [3.5, 17.6];
+    /* ---------------- the market garden, in the south (docs/islands/dorp-market-garden-plan.md) ----------------
+       Oscar, 2026-12-22, of the flower garden with the well and the rows: "it feels like some low effort filler shit which
+       is not nice for something so close to the start of the game". Now a place the woman of the fruit cart keeps. North
+       of the hedge the orchard and its apples. South of it, through the one opening on the lane: the greenhouse, where
+       flowers are made, her shed beside it, and the path round the heaps of earth where they are planted. */
+    const SHED = [4.15, 18.75];
     const theShed = shed(S, SHED[0], H_GRASS, SHED[1], HOUSE_WALLS[3]);
     const theStall = stall(S, ...STALL, H_GRASS, KEEPER); // the fruit cart and its picker (props.js)
     // the crates of apples by the east lane give her one to hold (seek.js)
@@ -1218,49 +1234,78 @@ export default {
       vlinder4: butterfly(S, BED[0] - 1.6, BED[1] - 1.2, 'v4', '#bba6ea', '#f6efe2'),
       vlinder5: butterfly(S, BED[0] + 1.5, BED[1] + 0.8, 'v5', '#f2c65c', '#f4a6c4')
     };
+    hedge(
+      S,
+      [
+        [-10.4, 15.2],
+        [-6.5, 15.05],
+        [-2.95, 15.1]
+      ],
+      H_GRASS,
+      [],
+      41,
+      0.5
+    );
+    hedge(
+      S,
+      [
+        [-0.85, 15.1],
+        [2.4, 15.05],
+        [5.6, 15.4]
+      ],
+      H_GRASS,
+      [],
+      43,
+      0.5
+    );
+    // her cutting border along the hedge's foot, on the sunny side: three kinds, each in its own stretch
     const garden = cardField(S, BLOOMS, bunch);
     {
       const R = rng(913);
-      for (const [cx, kind, n, spread] of [
-        [BED[0] - 1.45, 'rose', 7, 0.75],
-        [SCARECROW[0], 'sun', 5, 0.6],
-        [BED[0] + 1.45, 'spike', 7, 0.75]
-      ]) {
-        lay(blob(cx, SCARECROW[1], spread + 0.2, 0.5, 880 + n + Math.round(cx), 32, 0.05), paper('#9c7553'));
-        for (let i = 0; i < n; i++)
+      lay(blob(-6.55, 15.75, 3.2, 0.36, 880, 44, 0.03), paper('#9c7553'));
+      for (const [cx, kind] of [
+        [-8.6, 'rose'],
+        [-6.55, 'sun'],
+        [-4.5, 'spike']
+      ])
+        for (let i = 0; i < 7; i++)
           garden.add(
             kind,
-            cx + (i / (n - 1) - 0.5) * 2 * spread + (R() - 0.5) * 0.12,
+            cx + (i / 6 - 0.5) * 1.6 + (R() - 0.5) * 0.12,
             H_GRASS + 0.02,
-            SCARECROW[1] + (i % 2 ? -0.18 : 0.12) + (R() - 0.5) * 0.1,
-            { scale: 0.95 + R() * 0.2 }
+            15.75 + (i % 2 ? -0.1 : 0.12) + (R() - 0.5) * 0.06,
+            { scale: 0.9 + R() * 0.15 }
           );
-      }
     }
-    const theFarm = farm(S, {
-      bloom: garden,
-      can: [WELL[0] + 1.1, WELL[1] + 0.85],
-      well: theWell,
-      rows: [0, 1, 2].map(i => [BED[0], BED[1] - 0.9 + i * 0.95]),
-      y: H_GRASS
-    }); // (three rows of four holes; what comes up from each is a surprise)
-    // the field's fence, down its outer side
-    picket(
+    garden.build();
+    // the heaps of earth to plant in: two loose rows inside the path, two outside its bend. A few odd flowers of hers
+    // stand there from the start
+    const thePlots = flowerGarden(
       S,
       [
-        [-9.15, 15.6],
-        [-9.25, 18.4],
-        [-9.15, 21.2],
-        [-8.0, 21.55]
+        [-7.7, 18.5],
+        [-6.1, 18.2],
+        [-4.5, 18.25],
+        [-3.0, 18.6],
+        [-7.0, 20.3],
+        [-5.3, 20.55],
+        [-3.6, 20.2],
+        [-10.6, 18.3],
+        [-10.5, 20.4]
       ],
-      H_GRASS,
-      0.36,
-      27
+      {
+        y: H_GRASS,
+        bunch,
+        first: {
+          0: 'eigen|7.6.0.100|1.3.0.100|3',
+          2: 'eigen|0.1.0.110|5.7.10.110|1.3.0.90|0',
+          5: 'eigen|3.4.0.110|0',
+          7: 'eigen|1.2.0.115|2.0.15.100|1'
+        }
+      }
     );
-    // (at the bed's front west corner, in line with the scarecrow at its back)
-    mills.push(pinwheel(S, -9.55, H_GRASS, 21.7, '#f2c65c', '#e98f8f'));
+    const theGlass = greenhouse(S, GLASS[0], GLASS[1], H_GRASS, { bunch });
 
-    /* ---------------- the unicorns' meadow: a fence with an open gate, and the race arch beside it ---------------- */
     // on the hill beside her house, west of her garden (Oscar, 2026-12-20: "pen besides house sounds nice, makes it feel more personal")
     const PEN = [-5.6, -15.4, -2.0, -12.8]; // (at the hill's back: in front, the houses of the square stood between it and the camera)
     {
@@ -1314,7 +1359,6 @@ export default {
         return true;
       }
     };
-    S.shared.can = theFarm;
     // (Oscar, 2026-11-28: not brambles any more. The witch's growing potion went wrong: a pumpkin as big as a house sits on the
     // bridge, and her shrinking potion makes it small again: pumpkin.js, potion.js)
     const thorns = pumpkin(S, 8.3 * K + 3.6, DECK, 2.4 * K, 1.2, potion, STORY.drankje, 0);
@@ -1608,13 +1652,9 @@ export default {
     // elsewhere ... the area with the pond"; toys.js)
     const thePlane = plane(S, -21.0, H_GRASS, 0.55);
     const flipper = dolphin(S, EAST); // leaps over her once on every crossing of the long bridge (critters2.js)
-    // a tap on the fountain: an empty can in her hand fills first; otherwise a small puff of soap bubbles goes out over the
+    // a tap on the fountain: a small puff of soap bubbles goes out over the
     // side of the rim the finger touched, to chase and pop (docs/islands/dorp-v3-plan.md, "Play idea")
     theFountain.tapped = side => {
-      if (theFarm.holding() && !theFarm.full()) {
-        S.walkBeside(SQ[0], SQ[1], () => theFarm.fill(), 1.45, 1.6);
-        return;
-      }
       const [wx, wz] = S.at(SQ),
         d = side && Math.hypot(side[0], side[1]) > 0.15 ? side : [S.girl.x - wx, S.girl.z - wz];
       fountainBubbles.puff(d[0], d[1]);
@@ -1814,9 +1854,9 @@ export default {
     for (let i = planted.length - 1; i >= 0; i--) {
       const [x, , z, o] = planted[i];
       const m = o && o.tuft ? 0.3 : 0;
-      if (Math.abs(x - BED[0]) < 2.3 - m && Math.abs(z - BED[1]) < 2.3 - m) planted.splice(i, 1);
+      if (Math.abs(x - BED[0]) < 5.6 - m && Math.abs(z - BED[1]) < 3.4 - m) planted.splice(i, 1);
       else if (Math.abs(x - STALL[0]) < 1.1 && Math.abs(z - STALL[1]) < 1.2) planted.splice(i, 1);
-    } // nothing grows on the farm's dug bed (farm.js)
+    } // nothing wild grows among the planted flowers (flowerplot.js)
     let pi = 0;
     const grass = meadow(S, planted.length, () => planted[pi++] || null, 401, 0, undefined, bunch);
     // the lawn sprinkler in the shed (sprinkler.js): taken out, put down anywhere, it waters daisies up out of the grass
@@ -1861,7 +1901,8 @@ export default {
         thePen.step(e);
         for (const c of Object.values(live)) if (!c.f.perched) c.step(e);
         for (const m of mills) m.step(e);
-        theFarm.step(e);
+        thePlots.step(e);
+        theGlass.step(e);
         garden.step(e);
         theFountain.step(e);
         pigeons.step(e);
@@ -1915,7 +1956,8 @@ export default {
         tuin: beds[0],
         bos: bunch,
         gras: grass,
-        boerderij: theFarm,
+        bloementuin: thePlots,
+        kas: theGlass,
         huizen: HOUSES,
         ramen: win,
         postbode: post,
@@ -2059,9 +2101,9 @@ export default {
         arch: T(44.5, 46.6),
         pole: [12.43, -6.39], // the zipline's mat (its post stands just past it)
         shed: [SHED[0] + 0.2, SHED[1] + 1.4],
-        well: [WELL[0], WELL[1] + 1.0],
-        rows: [BED[0], BED[1] - 0.65],
-        bloemen: [SCARECROW[0], SCARECROW[1] + 1.1],
+        kas: [GLASS[0], GLASS[1] + 0.8],
+        bloemen: [-5.4, 19.4],
+        border: [-6.4, 16.6],
         north: [6 * K, -5.5 * K - 3.5],
         east: [8.3 * K + 1.9, 2.4 * K],
         thorns: [8.3 * K + 2.5, 2.4 * K],

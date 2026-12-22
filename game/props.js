@@ -244,6 +244,21 @@ export function bouquet(S) {
     girl.poseName = null;
   };
   const me_ = {
+    /** (who holds it, for S.hands) */
+    me,
+    /** the flower in her hand, or null */
+    holds: () => hand && hand.o,
+    /** the flower out of her hand and into something else's keeping (planted, on the counter): { kind, v, card } or null */
+    takeOut() {
+      if (!hand) return null;
+      const o = hand.o;
+      drop(hand.g);
+      fist.visible = false;
+      hand = null;
+      S.hands.free(me);
+      girl.poseName = null;
+      return o;
+    },
     /** she picks the flower `o` ({ kind, seed, big, col }) that stood at x, y, z */
     add(x, y, z, o) {
       if (S.hands.busy(me))

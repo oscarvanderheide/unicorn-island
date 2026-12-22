@@ -13,13 +13,15 @@
 //   res    drawing pixels per unit (default 1)
 import { THREE, paperBump, PAPER, lazyTex, LATER } from './kit.js';
 import { cutout } from './cut.js';
+import { wholeOf } from './ownflower.js';
 
 /** the island's plants as one piece. `kinds`: name -> kind; `bunch`: the island's bouquet (props.js), for picking (or a
  *  function that gives it, when the set makes it later) */
 /** what a picked plant looks like in a hand, by its kind's name: a flower given away and worn (gifts.js) is drawn again
  *  from here after a reload. Filled as the islands are built */
 export const HOLDS = new Map();
-export const holdOf = kind => HOLDS.get(kind) || null;
+// (one she made herself carries its own drawing in its name: ownflower.js)
+export const holdOf = kind => HOLDS.get(kind) || wholeOf(kind);
 /** the card fields with flowers to pick, for the tests (__p.holdFlower) */
 export const FIELDS = [];
 /** o.sway: the kinds whose cards bend aside as someone walks through them and spring back (the forest's ferns:
@@ -245,7 +247,9 @@ export function cardField(S, kinds, bunch = null, o = {}) {
         me.nearest = () =>
           mesh.parent ? Math.min(Infinity, ...cards.filter(c => c.pick && !c.gone).map(dist)) : Infinity;
         me.pickOne = kind => {
-          const c = cards.filter(c => c.pick && !c.gone && (!kind || c.kind === kind)).sort((a, b) => dist(a) - dist(b))[0];
+          const c = cards
+            .filter(c => c.pick && !c.gone && (!kind || c.kind === kind))
+            .sort((a, b) => dist(a) - dist(b))[0];
           if (c) pick(c);
           return c ? c.kind : null;
         };
@@ -402,7 +406,8 @@ export function cardField(S, kinds, bunch = null, o = {}) {
           d = Math.hypot(dx, dz);
         // (in a wedge from her towards the camera, and right round her feet)
         let w = 0;
-        if (along > -0.35 && along < partR && across < 0.55 + along * 0.35) w = 1 - Math.max(0, along - partR * 0.6) / (partR * 0.4);
+        if (along > -0.35 && along < partR && across < 0.55 + along * 0.35)
+          w = 1 - Math.max(0, along - partR * 0.6) / (partR * 0.4);
         if (d < 0.45) w = Math.max(w, 0.6);
         want = Math.max(want, Math.min(1, w));
       }
