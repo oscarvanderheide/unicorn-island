@@ -441,11 +441,40 @@ export default {
       -D / 2 + 0.07
     );
     put(
-      new THREE.Mesh(new THREE.PlaneGeometry(1.6, 3), new THREE.MeshBasicMaterial({ color: '#7a5a2e' })),
+      new THREE.Mesh(new THREE.PlaneGeometry(1.8, 3), new THREE.MeshBasicMaterial({ color: '#c79a4c' })),
       0,
       1.4,
-      -D / 2 - 0.6
-    ); // (behind the door: the warm gold of the treasure room)
+      -D / 2 - 0.9
+    ); // (behind the door: the warm gold of the treasure room, its floor and the first heaps of coins)
+    {
+      const at = -D / 2,
+        glow = c => {
+          // (a room full of gold makes its own light)
+          const m = P(c).clone();
+          m.emissive = new THREE.Color(c);
+          m.emissiveIntensity = 0.55;
+          return m;
+        };
+      root.add(slab(rect(-0.85, at - 0.92, 0.85, at + 0.02), 0.015, 0.02, glow('#c99a4a'), P('#c99a4a')));
+      const heap = (x, w, h, z, c, seed) => {
+        const top = Array.from({ length: 11 }, (_, i) => {
+          const a = Math.PI - (i / 10) * Math.PI;
+          return [Math.cos(a) * w * (1 + 0.05 * Math.sin(i * 5 + seed)), Math.sin(a) ** 1.3 * h];
+        });
+        const m = card(top, 0.03, glow(c), P(GOLD2));
+        m.castShadow = false;
+        put(m, x, 0.01, at - z);
+        for (let i = 0; i < 6; i++) {
+          const a = 0.5 + ((i * 1.9 + seed) % 2.2),
+            q = 0.25 + ((i * 0.37 + seed * 0.2) % 0.5),
+            d = oneCard(card(circlePts(0.055, 1400 + i + seed * 9, 10), 0.015, glow(i % 2 ? '#fbe3a0' : '#f2c65c')));
+          put(d, x + Math.cos(a) * w * q, Math.sin(a) * h * q + 0.05, at - z + 0.035);
+        }
+      };
+      heap(-0.3, 0.55, 0.95, 0.78, '#d9a43e', 1);
+      heap(0.42, 0.42, 0.62, 0.62, '#e3b04b', 2);
+      heap(-0.48, 0.3, 0.3, 0.45, '#ecbf5c', 3);
+    }
     const leaves = [-1, 1].map(s => {
       const g = new THREE.Group();
       g.position.set(s * 0.7, 0, -D / 2 + 0.1);
@@ -504,13 +533,19 @@ export default {
     }
     const bolt = new THREE.Group();
     bolt.userData.live = true;
-    bolt.position.set(0, 1.3, -D / 2 + 0.27);
+    // (it turns on its right end: out of the way it stands upright beside the frame)
+    bolt.position.set(0.95, 1.3, -D / 2 + 0.27);
     root.add(bolt);
-    bolt.add(box(1.7, 0.15, 0.07, '#b98434'));
-    for (const x of [-0.92, 0.92]) {
-      const b = box(0.16, 0.26, 0.1, '#e3b04b');
-      b.position.x = x;
-      bolt.add(b);
+    {
+      const bar = box(1.72, 0.15, 0.07, '#b98434');
+      bar.position.x = -0.9;
+      bolt.add(bar);
+      const pin = oneCard(card(circlePts(0.13, 1240, 12), 0.05, P('#e3b04b')));
+      pin.position.z = 0.03;
+      bolt.add(pin);
+      const end = box(0.14, 0.24, 0.1, '#e3b04b');
+      end.position.x = -1.8;
+      bolt.add(end);
     }
     let doorOpen = 0,
       rattle = 0,
@@ -1340,7 +1375,7 @@ export default {
       open: opened,
       king: {
         nose: () => [TX - 0.2, 1.75, TZ0 + 0.6],
-        row: (i, step) => [TX - 0.88 + i * 0.44, 2.95 + step * 0.22, TZ0 + 0.4],
+        row: (i, step) => [TX - 1.5 + i * 0.38, 2.95 + step * 0.22, TZ0 + 0.4],
         fit: n => napDo('past', n),
         near: () => napDo('hoogte'),
         snore: i => {
@@ -1479,7 +1514,7 @@ export default {
       // her unicorn waits in front of the dais while she is in the wing, out of everybody's way
       const wing = day && lx < -3.4 && !S.riding() && uni && !uni.away && S.quest.stage !== 'ei';
       if (wing && S.playing() !== sitToy) {
-        const [ux, uz] = S.at([-4.3, 1.75]),
+        const [ux, uz] = S.at([-4.75, 1.6]),
           d = Math.hypot(ux - uni.x, uz - uni.z);
         uni.busy = true;
         uni.strolling = d > 0.12;
@@ -2313,7 +2348,7 @@ export default {
           const k = awake() ? doorOpen : Math.max(0, (doorOpen - 0.3) / 0.7);
           for (const l of leaves) l.g.rotation.y = l.s * (k * 1.5 + Math.sin(rattle * 30) * rattle * 0.035);
           bolt.visible = !awake();
-          bolt.position.x = Math.min(1, doorOpen / 0.3) * 1.62;
+          bolt.rotation.z = -ease(Math.min(1, doorOpen / 0.3)) * (Math.PI / 2);
           bolt.position.y = 1.3 + Math.sin(rattle * 34) * rattle * 0.03;
         }
         for (const q of paints) {
@@ -2885,6 +2920,10 @@ export default {
       toys: {
         orkest: ork,
         zaal: {
+          kissAt: () => {
+            const p = heartM.getWorldPosition(new THREE.Vector3());
+            return heartM.visible && S.onScreen(p.x, p.y, p.z);
+          },
           mark: n => (mark(n), S.save(), true),
           sleep: () => {
             if (sleepy < 0 && awake()) {
@@ -2942,6 +2981,7 @@ export default {
         paint2: [-1.2, 2.0, -D / 2 + 0.1],
         muziekdoos: [4.25, 0.7, 1.6],
         lier: [3.05, 1.25, -D / 2 + 0.2],
+        lamp: [0, 1.95, 0.95],
         tapijt: [2.05, 1.1, -D / 2 + 0.2],
         schatdeur: [0, 1.3, -D / 2 + 0.27]
       },

@@ -176,9 +176,9 @@ function drawBells(g) {
 }
 /** what each plays: its shape, its voice and octave, its drawing, how big it is, where in somebody's arms */
 const INST = {
-  trom: { kind: 'rond', voice: 'guitar', oct: 3, size: 0.62, hold: 0.36, D: { w: 130, h: 122, draw: drawDrum } },
-  harp: { kind: 'drop', voice: 'harp', oct: 4, size: 0.84, hold: 0.34, D: { w: 112, h: 136, draw: drawHarp } },
-  bel: { kind: 'ruit', voice: 'musicbox', oct: 4, size: 0.58, hold: 0.44, D: { w: 140, h: 106, draw: drawBells } },
+  trom: { kind: 'rond', voice: 'guitar', oct: 3, size: 0.6, hold: 0.32, D: { w: 130, h: 122, draw: drawDrum } },
+  harp: { kind: 'drop', voice: 'harp', oct: 4, size: 0.8, hold: 0.24, x: 0.25, D: { w: 112, h: 136, draw: drawHarp } },
+  bel: { kind: 'ruit', voice: 'musicbox', oct: 4, size: 0.56, hold: 0.3, D: { w: 140, h: 106, draw: drawBells } },
   trompet: { kind: 'ster', voice: 'trumpet', oct: 5 }
 };
 const RESTS = ['trom', 'harp', 'bel'];
@@ -894,6 +894,9 @@ export function orkest(S, o) {
       () => {
         if (S.playing() || !o.live()) return;
         song = (song + 1) % SONGS.length;
+        // (the fanfare's row off the curtain: this is another song)
+        for (const s of air) if (s.mode === 'rij') s.gone = true;
+        demo = null;
         Object.assign(conduct, { t: 0, idle: 0, side: 0, side0: 0, beats: 0, gap: 0.5, since: 9, at: 0, tilt: 0 });
         conduct.from = [girl.x, girl.z];
         sfx.hop();
@@ -988,7 +991,8 @@ export function orkest(S, o) {
       if (m.inst && m.inst !== 'trompet') {
         const h = holderOf[m.inst],
           s = 1 + Math.sin(m.kick * 6) * m.kick * 0.1;
-        h.position.set(0.16 * m.f.face, INST[m.inst].hold - 0.02, 0.05);
+        // (low enough that the face looks out over it; the jester is a head shorter)
+        h.position.set((INST[m.inst].x || 0.16) * m.f.face, INST[m.inst].hold - (m.n === 'nar' ? 0.08 : 0), 0.05);
         h.scale.set(s, s, 1);
         h.rotation.z = Math.sin(m.kick * 12) * m.kick * 0.14;
       }

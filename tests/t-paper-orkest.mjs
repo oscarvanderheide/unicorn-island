@@ -19,6 +19,9 @@ export default async function (t) {
   const at = n => t.ev(`__p.call('orkest', 'screenOf', '${n}')`), cell = (c, s) => t.ev(`__p.call('orkest', 'cellScreen', ${c}, ${s})`);
   const shot = n => t.shot(`tmp-shots/k-${n}.png`);
   const only = process.env.ONLY || '', on = p => !only || only === p;
+  // (a ?set= link saves nothing: what must be kept is tried in the test save, from the story book)
+  const point = async name => { await load('test'); await t.ev(`__p.storyPoint(${JSON.stringify(name)})`); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(4500); };
+  const again = async () => { await load('test'); await t.sleep(4000); console.log('after the reload:', await t.ev('__p.info().set')); if ((await t.ev('__p.info().set')) !== 'kasteelzaal') { const p = await pl(); await t.ev(`__p.placeAt(${p.start[0]}, ${p.start[1]})`); await t.sleep(5000); } };
   const pl = async () => t.ev(`__p.places('kasteelzaal')`);
   const toStage = async () => { const p = await pl(); await t.ev(`__p.placeAt(${p.stage[0]}, ${p.stage[1]})`); await t.sleep(3500); };
   const allUp = () => until(`Object.values(__p.toy('orkest').band).every(m => m.st === 'op')`, 25);
@@ -58,14 +61,14 @@ export default async function (t) {
     await tap(await at('harp')); await t.sleep(300); await tap(await at('nar')); await t.sleep(500);
   }
   if (on('solve')) {
-    await load('new&set=kasteelzaal'); await t.sleep(4500); await toStage(); await bandUp(); await t.sleep(5500);
+    await point('The great hall'); await toStage(); await bandUp(); await t.sleep(5500);
     const F = (await st()).phrase;
     for (let i = 0; i < F.length; i++) { await note(...F[i]); if (i < F.length - 1) { ok(await until(`__p.toy('orkest').level === ${i + 1} && __p.toy('orkest').row === ${i + 1}`, 6), `note ${i + 1} settles`); } if (i === 1) { await tap(await at('blad')); await t.sleep(14000); ok((await st()).level === 2, 'a long rest, and the fanfare once more from the trumpeter: what she had stays'); } if (i === 3) await shot('four'); }
     ok(await until(`__p.toy('zaal').win >= 0`, 6), 'the whole fanfare: he wakes'); await t.sleep(1700); await shot('wake'); await t.sleep(1900); await shot('doors-1'); await t.sleep(1900); await shot('doors-2');
     ok(await until(`__p.toy('zaal').win < 0`, 10) && (await zaal()).open, 'and the treasury is open'); await t.sleep(2600); await shot('after');
     const n = (await st()).played; await tap(await at(await whoPlays('harp'))); await t.sleep(900); ok((await st()).played === n + 1, 'the orchestra still plays'); ok(!(await zaal()).asleep, 'the king stays awake');
     const p = await pl(); await t.ev(`__p.placeAt(${p.door[0]}, ${p.door[1]})`); await t.sleep(2500); await shot('open'); await tap(await t.ev(`__p.screen('schatdeur')`)); ok(await until(`__p.info().set === 'schatkamer'`, 10), 'through the golden doors');
-    await t.sleep(1500); await load('set=kasteelzaal'); await t.sleep(3000); ok((await zaal()).open && (await zaal()).door, 'after a reload the doors stand open'); await toStage(); const s = await st(); ok(Object.values(s.band).filter(m => m.st === 'op').length === 4, 'and the orchestra is where she left it'); await shot('reload');
+    await t.sleep(2500); await again(); ok((await zaal()).open && (await zaal()).door, 'after a reload the doors stand open'); await toStage(); const s = await st(); console.log(JSON.stringify(s.band)); ok(Object.values(s.band).filter(m => m.st === 'op').length === 4, 'and the orchestra is where she left it'); await shot('reload');
   }
   if (on('conduct')) {
     await load('new&set=kasteelzaal'); await t.sleep(4500); await toStage(); await bandUp(); await t.sleep(1500);
@@ -75,15 +78,15 @@ export default async function (t) {
     ok(fast.played === 0 && fast.level === 0 && (await zaal()).asleep, 'the king is not woken by it'); await tap([gx, gy - 45]); ok(await until(`!__p.toy('orkest').conducting`, 6), 'a tap on her: down again'); await t.sleep(800); await shot('conduct-off');
   }
   if (on('old')) {
-    await load('new&set=kasteelzaal'); await t.sleep(1500); await t.ev(`__p.call('zaal', 'mark', 'sleutel-1')`); await t.sleep(400); await load('set=kasteelzaal'); await t.sleep(5000);
+    await point('The great hall'); await t.ev(`__p.call('zaal', 'mark', 'sleutel-1')`); await t.sleep(400); await again();
     const z = await zaal(); ok(z.open && !z.asleep && z.door, 'a save from further on: the doors open, the king awake'); await shot('old'); await toStage(); await shot('old-stage');
   }
   if (on('extras')) {
     await load('new&set=kasteelzaal'); await t.sleep(5500); const p = await pl();
     await t.ev(`__p.placeAt(${p.door[0] + 2.6}, ${p.door[1] + 1})`); await t.sleep(2500); await tap(await t.ev(`__p.screen('lier')`)); await t.sleep(3000); await shot('lamp-low'); ok((await zaal()).low, 'the wheel lets the chandelier down');
     await tap(await t.ev(`__p.screen('lamp')`)); await t.sleep(700); ok((await zaal()).lit, 'a tap lights it'); await tap(await t.ev(`__p.screen('lier')`)); await t.sleep(3500); await shot('lamp-lit');
-    await tap(await t.ev(`__p.screen('tapijt0')`)); await t.sleep(5000); const g = (await t.ev('__p.info()')).girl; ok(g[0] - p.door[0] < -5, 'behind the hanging: out beside the stage'); await shot('hanging');
-    await t.ev(`__p.placeAt(${p.lady[0] + .5}, ${p.lady[1] + .3})`); await t.sleep(2500); await tap(await t.ev(`__p.screen('jonkvrouw')`)); await t.sleep(3200); await tap(await t.ev(`__p.screen('jonkvrouw')`)); await t.sleep(2200); await shot('kiss'); ok((await zaal()).kiss, 'a kiss flutters about'); await tap(await t.ev(`__p.screen('kushand')`)); ok(await until(`!__p.toy('zaal').kiss`, 2.5), 'and is caught');
+    await tap(await t.ev(`__p.screen('tapijt')`)); await t.sleep(5000); const g = (await t.ev('__p.info()')).girl; ok(g[0] - p.door[0] < -5, 'behind the hanging: out beside the stage'); await shot('hanging');
+    await t.ev(`__p.placeAt(${p.lady[0] + .5}, ${p.lady[1] + .3})`); await t.sleep(2500); await tap(await t.ev(`__p.screen('jonkvrouw')`)); await t.sleep(3200); await tap(await t.ev(`__p.screen('jonkvrouw')`)); await t.sleep(2200); await shot('kiss'); ok((await zaal()).kiss, 'a kiss flutters about'); { const a = await t.ev(`__p.call('zaal', 'kissAt')`), side = await t.ev(`__p.screen('jonkvrouw')`); console.log('the kiss at', JSON.stringify(a), 'the lady at', JSON.stringify(side)); await tap(a); } ok(await until(`!__p.toy('zaal').kiss`, 2.5), 'and is caught');
     for (let i = 0; i < 4; i++) { await tap(await t.ev(`__p.screen('nar')`)); await t.sleep(i === 3 ? 1300 : 4200); } await shot('juggle');
   }
 }
