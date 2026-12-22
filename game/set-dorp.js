@@ -35,7 +35,7 @@ import { sandKids } from './sandkids.js';
 import { duck, butterfly } from './critters.js';
 import { pondSecret } from './pondsecret.js';
 import { farm, well } from './farm.js';
-import { grandma, gardener, fisher, player, father } from './folk.js';
+import { grandma, fisher, player, father } from './folk.js';
 import { dolphin, turtle } from './critters2.js';
 import { inOval } from './flora.js';
 import { hammock } from './hammock.js';
@@ -1178,7 +1178,7 @@ export default {
     // A flower garden (Oscar, 2026-12-22: the vegetables went to the meadow's farm; "yes, swap them"), kept by the
     // gardener. North, the orchard: the fruit cart among the trees, the hammock at its quiet far end. South-west, the
     // field: the rows she sows, a clump of tall flowers at its back, butterflies over it. South-east, the yard: trodden
-    // earth, the shed at its back, the well on the side of the field it waters. The gardener dozes in his barrow.
+    // earth, the shed at its back, the well on the side of the field it waters.
     const WELL = [0.3, 18.1];
     lay(blob(2.2, 18.9, 3.75, 3.5, 871, 48, 0.05), paper('#d8c294'));
     const theWell = well(S, WELL[0], H_GRASS, WELL[1]);
@@ -1368,16 +1368,14 @@ export default {
       S.solid({ x: zx, z: zz, r: 0.16 });
       S.shared.zipEnd = { at: S.at([mx, mz]), top: [...S.at([zx, zz]), zy + 2.85] };
     }
-    // the people of the village (folk.js): grandma knitting on the square's bench, the accordion player on the square, the gardener asleep
-    // in his wheelbarrow by the carrots, the fisherman at the pond
+    // the people of the village (folk.js): grandma knitting on the square's bench, the accordion player on the square, the
+    // fisherman at the pond (the gardener asleep in his wheelbarrow moved to the meadow's farm: Oscar, 2026-12-22)
     const [mzx, mzz] = HOUSES.muzikant.loc(-0.8, HOUSES.muzikant.d / 2 + 0.5);
     const folk = {
       oma: grandma(S, OMA_BENCH[0], OMA_BENCH[1], benches[2], OMA_YAW),
       vader: father(S, PLAY[0] - 3.9, PLAY[1] - 2.7),
       // (on a narrow stoop beside his own door, off the postman's way along the doorsteps)
       muzikant: player(S, mzx, mzz),
-      // (at the field's corner, by the lane: he stopped there on the way in with the harvest)
-      tuinman: gardener(S, -2.55, 21.6, theFarm),
       // (on the pond's far shoulder, seen across the water from its near bank, out of the paper boat's way)
       visser: fisher(S, pcx + 2.05, pcz - 1.75, -1)
     };
@@ -1829,13 +1827,7 @@ export default {
       inside: [SHED[0], H_GRASS + 0.055, SHED[1] + 0.42],
       y: H_GRASS + 0.01,
       ok: (x, z) =>
-        grassOk(x, z) && yAt(x, z) === H_GRASS && !WAY_PTS.some(([px, pz]) => Math.hypot(px - x, pz - z) < 0.6),
-      wet: [
-        {
-          at: () => [folk.tuinman.f.x - S.at([0, 0])[0], folk.tuinman.f.z - S.at([0, 0])[1]],
-          hit: () => folk.tuinman.splash()
-        }
-      ]
+        grassOk(x, z) && yAt(x, z) === H_GRASS && !WAY_PTS.some(([px, pz]) => Math.hypot(px - x, pz - z) < 0.6)
     });
 
     const [sx, sz] = [HX + 0.1, HZ + 2.35]; // a step onto the lawn, in front of her door
