@@ -1268,7 +1268,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       uni.walking &&
       !S.riding() &&
       fo.z > 0.2 &&
-      ['bij', 'naarhuis', 'eet', 'dolt'].includes(fo.mode) &&
+      ['bij', 'naarhuis', 'eet'].includes(fo.mode) &&
       Math.abs(uni.x - OX - X - fo.x) < 1.9 &&
       Math.abs(uni.z - OZ - Z - fo.z) < 0.5;
     if (passes && !fo.dodge) {
