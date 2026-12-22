@@ -932,7 +932,7 @@ export default {
     /* ---------------- two hangings, and a way behind the wall from the one to the other ---------------- */
     const hangings = [
       [2.05, '#8f9fc4'],
-      [-6.6, '#8f9fc4']
+      [-6.45, '#8f9fc4']
     ].map(([x, c], i) => {
       const g = new THREE.Group();
       g.position.set(x, 2.12, -D / 2 + 0.16);
@@ -1029,9 +1029,9 @@ export default {
 
     /* ---------------- the castle's people ---------------- */
     const FOLK = [
-      ['ridder', -6.75, -0.15, 1, [-1.35, -1.55]],
+      ['ridder', -7.15, 0.5, 1, [-1.35, -1.55]],
       ['nar', -3.95, -0.3, -1, [1.55, 0.75]],
-      ['jonkvrouw', -5.95, 1.0, 1, [-3.1, 0.05]]
+      ['jonkvrouw', -5.65, 1.0, 1, [-3.1, 0.05]]
     ]; // (the last: where each stands when they come back from the tower, before the hall unfolds)
     const folk = FOLK.map(([n, x, z, face, night]) => {
       const f = S.figure(n, CARDS6[n]);
@@ -1365,8 +1365,8 @@ export default {
       rowX: -11.45,
       lane: 0.55,
       wait: [-11.95, 0.9],
-      rests: [-10.95, -9.95, -8.98],
-      sheet: [-7.98, 0.8],
+      rests: [-11.0, -10.1, -9.2],
+      sheet: [-8.3, 0.8],
       podium: [-9.9, 1.5],
       folk,
       live: () => !awake() && unfolding < 0 && winT < 0 && S.where() === 'kasteelzaal' && !S.flying(),
@@ -2357,6 +2357,7 @@ export default {
         }
         for (const [i, h] of hangings.entries()) {
           // (a draught behind them)
+          h.g.visible = !awake() && unfolding < 0;
           h.flap = Math.max(0, h.flap - dt * 0.9);
           h.g.rotation.z = Math.sin(time * 1.1 + i * 2) * 0.012 + Math.sin(h.flap * 11) * h.flap * 0.1;
         }
@@ -2941,6 +2942,7 @@ export default {
             entry,
             low: chLow,
             lit,
+            odd: jester.how === 'juggle' && flying !== balls,
             kiss: heartM.visible,
             awake: awake(),
             unfolding: unfolding >= 0,
@@ -2990,9 +2992,9 @@ export default {
         start: [0, D / 2 - 0.95],
         door: [0, -D / 2 + 1.1],
         stage: [-8.75, 1.7],
-        knight: [-5.75, -0.05],
+        knight: [-6.45, 1.5],
         jester: [-3.0, 0.2],
-        lady: [-5.0, 1.45],
+        lady: [-6.35, 1.75],
         musicbox: [3.6, 2.0]
       }
     };

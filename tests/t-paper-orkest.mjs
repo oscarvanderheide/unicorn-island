@@ -84,9 +84,9 @@ export default async function (t) {
   if (on('extras')) {
     await load('new&set=kasteelzaal'); await t.sleep(5500); const p = await pl();
     await t.ev(`__p.placeAt(${p.door[0] + 2.6}, ${p.door[1] + 1})`); await t.sleep(2500); await tap(await t.ev(`__p.screen('lier')`)); await t.sleep(3000); await shot('lamp-low'); ok((await zaal()).low, 'the wheel lets the chandelier down');
-    await tap(await t.ev(`__p.screen('lamp')`)); await t.sleep(700); ok((await zaal()).lit, 'a tap lights it'); await tap(await t.ev(`__p.screen('lier')`)); await t.sleep(3500); await shot('lamp-lit');
+    await tap(await t.ev(`__p.screen('lamp')`)); await t.sleep(700); ok((await zaal()).lit, 'a tap lights it'); await shot('lamp-burns'); await tap(await t.ev(`__p.screen('lier')`)); await t.sleep(3500); await shot('lamp-lit');
     await tap(await t.ev(`__p.screen('tapijt')`)); await t.sleep(5000); const g = (await t.ev('__p.info()')).girl; ok(g[0] - p.door[0] < -5, 'behind the hanging: out beside the stage'); await shot('hanging');
     await t.ev(`__p.placeAt(${p.lady[0] + .5}, ${p.lady[1] + .3})`); await t.sleep(2500); await tap(await t.ev(`__p.screen('jonkvrouw')`)); await t.sleep(3200); await tap(await t.ev(`__p.screen('jonkvrouw')`)); await t.sleep(2200); await shot('kiss'); ok((await zaal()).kiss, 'a kiss flutters about'); { const a = await t.ev(`__p.call('zaal', 'kissAt')`), side = await t.ev(`__p.screen('jonkvrouw')`); console.log('the kiss at', JSON.stringify(a), 'the lady at', JSON.stringify(side)); await tap(a); } ok(await until(`!__p.toy('zaal').kiss`, 2.5), 'and is caught');
-    for (let i = 0; i < 4; i++) { await tap(await t.ev(`__p.screen('nar')`)); await t.sleep(i === 3 ? 1300 : 4200); } await shot('juggle');
+for (let i = 0; i < 14 && !(await zaal()).odd; i++) { await tap(await t.ev(`__p.screen('nar')`)); await t.sleep(1400); } ok((await zaal()).odd, 'the jester juggles other things too'); await shot('juggle');
   }
 }
