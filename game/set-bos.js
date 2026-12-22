@@ -1318,7 +1318,9 @@ export default {
           riseTall: 0.5,
           yaw: 1.3,
           ly: 0.9,
-          hold: true
+          hold: true,
+          // (Oscar, 2026-12-22: it turned too fast)
+          soft: true
         }),
         // the picnic: close to the blanket
         {

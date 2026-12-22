@@ -595,6 +595,8 @@ export function owlSeek(S, owlToy, o = {}) {
         if (q.kind === 'paddenstoelen') q.g.rotation.y = Math.atan2(ccx - q.wx, ccz - q.wz) * 0.85;
         const d = Math.hypot(girl.x - q.wx, girl.z - q.wz),
           k = on ? Math.max(0, 1 - (d - 1.5) / 3) : 0;
+        // (there only while lit: unlit, the toadstools' stems stood there as little white sticks. Oscar, 2026-12-22)
+        q.g.visible = k > 0;
         for (const m of q.mats)
           m.opacity =
             k *

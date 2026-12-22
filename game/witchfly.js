@@ -27,6 +27,9 @@ export function along(pts, u) {
   );
 }
 
+/** how far above her path she rides, so her shoes never go into the ground as she lands */
+const RIDE_CLEAR = 0.09;
+
 export function broomFor(S, f, name = 'heks-bezem') {
   const b = S.figure(name, STORY.bezem);
   b.thing = true;
@@ -101,10 +104,12 @@ export function broomFor(S, f, name = 'heks-bezem') {
         nose += (want - nose) * Math.min(1, dt * 3);
         const L = (nose + Math.sin(ride.t * 3.5) * 0.025) * Math.min(1, (1 - u) / 0.12);
         if (Math.abs(nx - x) > 0.002) f.face = nx > x ? 1 : -1;
-        const rock = Math.sin(ride.t * 7) * 0.06;
+        // (still as she sets down: her shoes hang as low as her standing feet, so a dip put them in the ground)
+        const rock = Math.sin(ride.t * 7) * 0.06 * Math.min(1, (1 - u) / 0.2);
         f.x = x;
         f.z = z;
-        f.floatY = f.y = y + rock;
+        // (and a touch higher over the last bit, where her riding shoes reach a little under where she stands)
+        f.floatY = f.y = y + rock + RIDE_CLEAR;
         f.walking = false;
         b.face = f.face;
         // (0.12 towards the straw, a hair behind her, both measured in her card as it turns after the camera (paper.js turns
@@ -130,7 +135,7 @@ export function broomFor(S, f, name = 'heks-bezem') {
           shin.lean = lean;
           shin.g.visible = true;
         }
-        b.floatY = b.y = y + rock + oy;
+        b.floatY = b.y = y + rock + RIDE_CLEAR + oy;
         // (no rocking tilt of its own while she rides: the stick must stay on the one drawn in her)
         tilt = 0;
         if (u >= 1) {

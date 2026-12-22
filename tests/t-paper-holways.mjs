@@ -30,7 +30,7 @@ export default async function (t) {
   await t.shot('tmp-shots/holways-0-in.png');
   await t.ev(`__p.toyDo('hol', 'openGate')`);
   const pl = await t.ev(`__p.places('hol')`),
-    ox = pl.start[0] + 14.2,
+    ox = pl.start[0] + 13.6,
     GX = [-8.2, 0, 8.2].map(x => x + ox);
   const room = async () => {
     const x = (await t.ev('__p.info()')).girl[0];
@@ -44,7 +44,7 @@ export default async function (t) {
   const tapGate = async i => {
     const g = (await t.ev('__p.info()')).girl,
       side = g[0] < GX[i] ? -1 : 1,
-      [x, y] = await t.ev(`__p.point(${GX[i] + side * 0.7}, 0.1, ${pl.start[1] - 1.5 + 0.3})`);
+      [x, y] = await t.ev(`__p.point(${GX[i] + side * 0.7}, 0.1, ${pl.start[1] - 0.4})`);
     await t.click(x, y);
   };
   await t.sleep(1200);

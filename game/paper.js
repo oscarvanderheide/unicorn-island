@@ -455,6 +455,12 @@ const toFloor = (sx, sz, yw = camYaw) => [
 // and push again, and it follows the camera. Only for such a shot: everywhere else the stick follows the camera at once)
 let stickYaw = null,
   stickShot = null;
+// (seconds since the camera set off on a soft glide, and the ramp that glide starts with)
+let softT = Infinity;
+const ease01 = u => {
+  const k = Math.max(0, Math.min(1, u));
+  return k * k * (3 - 2 * k);
+};
 const toScreen = (wx, wz) => [
   wx * Math.cos(camYaw) - wz * Math.sin(camYaw),
   wx * Math.sin(camYaw) + wz * Math.cos(camYaw)
@@ -8431,9 +8437,12 @@ function frame(now) {
   {
     const next = shotFor(girl.x, girl.z);
     if (next !== shot) {
+      // (into or out of a shot that turns far round, `soft`: the glide starts gently and takes its time)
+      softT = next.soft || shot.soft ? 0 : Infinity;
       shot = next;
       shotChanges++;
     }
+    softT += dt;
     const FLY = flight.intro
       ? firstShot(flight.intro.t, flight.alt)
       : flight.alt > 0.2
@@ -8467,7 +8476,18 @@ function frame(now) {
         ? 1
         : 1 -
           Math.exp(
-            -dt * (playing && playing.shot ? playing.rate || 0.9 : flight.intro ? 3 : FLY ? 1.2 : reveal ? 3 : 1.7)
+            -dt *
+              (playing && playing.shot
+                ? playing.rate || 0.9
+                : flight.intro
+                  ? 3
+                  : FLY
+                    ? 1.2
+                    : reveal
+                      ? 3
+                      : softT < 8
+                        ? 0.85 * ease01(softT / 2)
+                        : 1.7)
           );
     for (const n of SHOT_KEYS) {
       // (the turn round her goes the short way: a shot that circles her, the cake's stair, may leave it a whole turn on)

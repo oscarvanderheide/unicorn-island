@@ -634,8 +634,9 @@ export function crossing(S, c, spots, ways) {
     col: '#c53356',
     tint: () => juiceColor,
     ground: '#b4c376',
-    life: 3.6,
-    max: 18,
+    // (three times as long as at first: Oscar, 2026-12-22)
+    life: 10.8,
+    max: 40,
     lift: 0.042,
     on: () => {
       if (!stepsLeft || S.where() !== 'bos' || S.riding?.()) return false;
@@ -657,8 +658,8 @@ export function crossing(S, c, spots, ways) {
       index => look(i, index),
       color => {
         juiceColor = new THREE.Color(color);
-        stepsLeft = 6;
-        juice = 8;
+        stepsLeft = 18;
+        juice = 24;
       },
       fruit
     )
