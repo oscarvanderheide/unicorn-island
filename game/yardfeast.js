@@ -41,11 +41,13 @@ const SEATS = {
     [-2.4, 1.2, -2.4, 0.8]
   ],
   // (the cows behind the flute player: the paddock's fence is close on that side)
+  // (the cows' places are clear of the tree at the table's east end)
+  // (the cows' places are clear of the tree, the cart and the cowshed)
   others: [
-    [2.0, -1.8, 1.4, -1.6],
-    [3.0, -1.4, 1.0, -1.8],
-    [2.6, 1.2, 1.4, 1.4],
-    [1.9, 1.8, 1.4, 1.2]
+    [2.4, -0.9, 1.2, -1.0],
+    [2.8, 0.2, 1.0, -0.5],
+    [2.1, 1.2, 1.0, 0.8],
+    [1.4, 1.9, 0.8, 1.0]
   ]
 };
 
@@ -163,7 +165,7 @@ export function yardFeast(S, o) {
       if (c.step) c.toy.step = c.step;
     }
     // (her sister stays by the table and runs home from there)
-    if (S.zus()?.out) home(S, 'picknick', 1);
+    if (S.zus()?.out) home(S, 'picknick', -1);
     o.flute.gig(false);
     cast = [];
   };

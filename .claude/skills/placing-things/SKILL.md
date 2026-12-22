@@ -88,6 +88,13 @@ him that sketch first unless he has said to go ahead.
 - **Things that work together face each other**; people face what they do and, as far as that allows, the camera. The
   camera mostly looks north, and most props show one front, to the south. So put what serves a spot north of it or beside
   it (the shed behind the yard, its door onto it), and check in the code whether a prop can be turned.
+- **Air.** A yard is mostly open ground. Big things (a house, a barn, a shed, a well, a long table) stand several steps
+  apart, with lawn or bare earth between their cards as the camera sees them, not merely between their footprints on the
+  map. If an area gets a new building or anything wide, grow the land with it: an island can always be pushed out. Judge it
+  in the phone shots, not on the map. Oscar had to say "very very crowded" and then "its too crowded" about the same farm.
+- **The land must earn its place too.** When an area gets a new purpose, ask of every hill, bank and rise whether that
+  place would still have it. A farmyard is flat: the knoll that suited a kite on an empty meadow only squeezed the farm,
+  and was taken out.
 - **Uneven, not scattered.** Distances inside a group are small and unequal, distances between groups clearly larger. Rows
   only where someone would plant or build in rows.
 - **Open ground has a use you can name** (running, the ball, sitting round the music, landing). If you cannot name it, it

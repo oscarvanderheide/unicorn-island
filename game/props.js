@@ -898,8 +898,11 @@ const paneMat = new THREE.MeshStandardMaterial({
  *  into it is a cut to the door of that name on another set, and a tap on the house sends her in. The lamp is then on in
  *  the evening and while the door stands open. */
 export function cottage(S, x, y, z, doorName = null, tint = {}) {
-  const HOUSE = { x, z, w: 2.4, d: 1.8, h: 1.8 };
+  // (tint.scale: a bigger house, the meadow's farmhouse)
+  const k = tint.scale || 1,
+    HOUSE = { x, z, w: 2.4 * k, d: 1.8 * k, h: 1.8 * k };
   const house = new THREE.Group();
+  house.scale.setScalar(k);
   house.position.set(x, y, z);
   S.root.add(house);
   const inLight = S.lamp(1, '#ffb866', 4, 1.4);
@@ -909,7 +912,9 @@ export function cottage(S, x, y, z, doorName = null, tint = {}) {
     doorTarget = 0,
     lightOn = false;
   {
-    const { w, d, h } = HOUSE,
+    const w = 2.4,
+      d = 1.8,
+      h = 1.8,
       T = 0.07;
     const wallMat = paper(tint.wall || '#e4a596', { side: THREE.DoubleSide }),
       roofMat = paper(tint.roof || '#4f8f8c'),

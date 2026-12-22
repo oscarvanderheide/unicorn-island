@@ -12,7 +12,7 @@ Coordinates below are the set's own, as in the code.
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| Farm, inside the lamb's gate | a small farm, the yard kept by the baker | **yard** (farmhouse: long table, baker, flute player, little cake table, lantern by the door, on level trodden earth); **sheep** (their pen, south-west); **cows** (paddock, calf's bottle, east); **knoll** (kite, hay heap, rabbits, rolling bale); **play and pigs** (trampoline, two boys with a ball, mud, south) | the picnic (guests behind the table and at its ends), running up the knoll, the ball, the track along the yard's front |
+| Farm (north) | A family farm, kept by the farmer who hoes by the corn; the baker is its cook | Farmhouse and barn at the back, cowshed on the east (cows' paddock by it); yard of trodden ground with the long table, baker, flute player, peacock; west: hen house, well, kitchen garden; fence with a gate along the front, hedges to the shore at the back. Flat: the knoll is gone, the kite flies on the open west | The yard itself, for the picnic guests and running; space between the buildings on purpose |
 
 ## What is there now
 

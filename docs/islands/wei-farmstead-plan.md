@@ -23,3 +23,9 @@ the yard's buildings and fence make the room. The picnic stays as built, in this
 
 To check while building: nothing on other islands lies where the new land goes; flying and boats round the new shore;
 hide-and-seek spots; the rolled bales move into the barn's end of the yard.
+
+## Built, 2026-12-22
+
+As drawn, then spread further after the first pictures were still too crowded: the island reaches further north and
+east, the knoll was taken out, and a peacock walks by the house and barn. game/farmstead.js holds the buildings.
+The village still has its own well, vegetable rows and scarecrow: what takes their place there is not decided.
