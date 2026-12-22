@@ -77,7 +77,7 @@ export default async function (t) {
     await t.ev(`__p.tap('beuk')`); ok(await until(`__p.toy('verstoppertje').mode === 'count'`, 6), 'a tap on the beech: again');
   }
   if (!only || only === 'feathers') {
-    await point('The beach: the boat and the seven rings');
+    await point('The beach: the boat, the seven rings and the star');
     await t.ev(`__p.gear({ wingTry: true, feathers: ['papegaai'] })`);   // (the gull's feather is wanted once the witch asked for it)
     const at = n => t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === '${n}'))`);
     const v = await at('ijsverkoper'); await t.ev(`__p.placeAt(${v[0] + 1.6}, ${v[1] + 1.2})`); await t.sleep(2600); await t.ev(`__p.tap('ijsverkoper')`); ok(await until(`__p.toy('ijsverkoper').held`, 6), 'the ice cream man gives her an ice cream');

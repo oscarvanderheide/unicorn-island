@@ -446,7 +446,7 @@ export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true
     cx = !puffs ? 150 : flip ? 140 : 160,
     cy = 108,
     R = 96,
-    k = Math.min(175 / spec.w, 150 / spec.h);
+    k = Math.min(175 / spec.w, 150 / spec.h) * (spec.fill || 1); // (fill: a picture that is its own ground may fill the cloud)
   return {
     w: W,
     h: H,
@@ -464,9 +464,10 @@ export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true
         E(cx, cy + 52, 64, 40)
       );
       piece(g, CLOUD2, cloud, 0.6);
+      // (night: the cloud itself is a piece of the night sky, for her mama in the stars: loststar.js)
       ink(
         g,
-        CLOUD,
+        spec.night ? '#46538A' : CLOUD,
         U(
           E(cx, cy - 2, R * 1.06, R * 0.76),
           E(cx - 68, cy + 8, 46, 41),
@@ -500,6 +501,17 @@ export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true
 // the middle: across as a share of its width (towards the side it floats on), up as a share of its height
 const TIP_X = 0.5 - 20 / 300,
   TIP_Y = 1 - 252 / 260;
+/** by night a thought gives a little light of its own: in the dark the picture in it could not be seen */
+const nightlight = (f, eve) => {
+  const m = f.mat;
+  if (!m || !m.emissive) return;
+  if (m.emissiveMap !== m.map) {
+    m.emissiveMap = m.map;
+    m.emissive.set('#ffffff');
+    m.needsUpdate = true;
+  }
+  m.emissiveIntensity = 0.62 * eve;
+};
 /** a bubble that shows over somebody for a while. show(secs, fig, up): over `fig`'s head, `up` above its feet (default: its
  *  height); it pops up and floats a little, and pops away when the time is over.
  *  `ponder` (spec THOUGHTS.dots): she does not know yet, she is thinking hard (Oscar, 2026-12-04, of the purple swirl that
@@ -512,10 +524,13 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false
   const pick = ponder === 'pick';
   // (`ponder` a number: a little story in pictures instead of the dots, that many seconds each)
   const beat = typeof ponder === 'number' ? ponder : 0.4;
+  // (spec.film: a picture that moves by itself, its frames in that order, spec.beat seconds each: she knows what she
+  // thinks of, so she stands still under it. The mama cloud, loststar.js)
+  const film = !ponder && spec.film;
   // one card per side, so the puffs always point back at the head (both cut now: a figure is only made while its island is built)
   const cards = {
-      1: S.figure(name, thought(spec, frame, size, false, true, ponder)),
-      '-1': S.figure(name + '-links', thought(spec, frame, size, true, true, ponder))
+      1: S.figure(name, thought(spec, frame, size, false, true, ponder || !!film)),
+      '-1': S.figure(name + '-links', thought(spec, frame, size, true, true, ponder || !!film))
     },
     card = s => cards[s];
   for (const c of Object.values(cards)) {
@@ -582,6 +597,12 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false
       t -= dt;
       b.g.visible = t > 0;
       if (!over) return;
+      if (S.eve) nightlight(b, S.eve());
+      if (film) {
+        pt += dt;
+        const fr = film[Math.floor(pt / spec.beat) % film.length];
+        if (b.frame !== fr) b.setFrame(fr);
+      }
       if (ponder && !pick) {
         // the dots: none, one, two, three (held a little), and gone again, a step every 0.4 s
         const was = pt;
@@ -612,8 +633,19 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false
       const k = b.g.scale.x || 1,
         W = b.W * k;
       // (beside the top of a head; right on a point, as the crystal ball's)
-      b.x = hx + side * (W * TIP_X + (over.H ? 0.1 : 0));
-      b.z = over.z + 0.12;
+      const off = side * (W * TIP_X + (over.H ? 0.1 : 0));
+      if (film && S.camAt) {
+        // (to her side as the camera sees it, wherever it stands: the films look at her from all round)
+        const [ex, ez] = S.camAt(),
+          dx = ex - hx,
+          dz = ez - over.z,
+          l = Math.hypot(dx, dz) || 1;
+        b.x = hx + (dz / l) * off + (dx / l) * 0.12;
+        b.z = over.z - (dx / l) * off + (dz / l) * 0.12;
+      } else {
+        b.x = hx + off;
+        b.z = over.z + 0.12;
+      }
       b.floatY = b.y = hy - b.H * k * TIP_Y;
       b.face = 1;
     }

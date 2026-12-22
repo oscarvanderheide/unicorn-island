@@ -16,7 +16,7 @@ export default async function (t) {
   let worst = 0;
   const gap = async () => { const s = await st(); if (s.held && s.grip != null) { if (s.grip > worst && process.env.V) console.log('gap', s.grip, 'scoop', s.scoop, 'lean', s.lean, 'digging', s.digging, JSON.stringify(await t.ev('[__p.info().pose, __p.info().playing, __p.view()]'))); worst = Math.max(worst, s.grip); } return s; };
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true }); await t.go(`http://127.0.0.1:${port}/game/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
-  ok(await t.ev(`__p.storyPoint("The beach: Captain Ko and the snorkel")`), 'story point'); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(300); await t.sleep(1500);
+  ok(await t.ev(`__p.storyPoint("The beach: the star seen, Captain Ko waves")`), 'story point'); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(300); await t.sleep(1500);
   ok(await t.ev("!__p.toy('meeuwspel').visible"),'no buckets before the witch sends her');
   for(const visit of [1,2]){
     await t.click(...await t.ev("__p.screenOf('kapitein')"));

@@ -71,7 +71,7 @@ What stands now, by area (the set's measure; `docs/islands/regenboog-town-layout
 - **The bubble lift.** A tap on the door: he blows a bubble round her and one round her baby, and they float in at the door. A cut to the inside of the cake (`game/set-taart.js`, a room beside the world): the bubbles rise past the layers to a round of light. A cut to the top: they come up out of a hatch in the icing and pop. The slide is the way down.
 - **The mama film** plays on the top the first time, as before. With no stair, her sister comes up out of the hatch and afterwards goes down it and out at the cake's door (`mamafly.js`).
 
-Saved in the game: `bearFound` and `bearSweets` (bits: 1 the sweet, 2 the gumball) and `bearRainbow`, cleared with the rest at a new round. Story points: "the town, the doors open" and "the gummy bear a rainbow (the cake opens)".
+Saved in the game: `bearFound` and `bearSweets` (bits: 1 the sweet, 2 the gumball) and `bearRainbow`, cleared with the rest at a new round. Story points: "the town, the doors open" and "the cake is open, the star on its top".
 
 Fixed on the way, because the town needs them: the baby unicorn follows her own steps when she is on another level (it slid along the terrace's edge and was put beside her); the gumball machine no longer turns again when she walks off from its front; the gummy bear's drawing kept its colour (with fifteen drawings it was taken for a walk cycle).
 

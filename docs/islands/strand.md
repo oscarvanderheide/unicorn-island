@@ -58,7 +58,7 @@ Map: `SETS=strand node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy 
 | The boardwalk | bridge (0, -8.3) to pier (-1, 7.9), wiggling five times | `t-paper-dig` digs just west of it at about (-1.6, 6.4) |
 | Stepping stones | four rows: east towards the lighthouse (stops short of it), east to the jetty (eight stones past the guitarist's stool), west onto the dune, west towards the sandcastle (stops short of it) | nothing |
 | The green dune | north-west, 0.32 above the sand | the fish kite (-9.6, -3.2); places `kite`, `dune`; coin (-7.6, -2.0); beach grass and flowers |
-| The lighthouse on its rock | (11.5, -3.6) on a rock 0.3 high | place `light`; camera `vuurtoren`; coin (9.4, -0.8) |
+| The lighthouse on its rock | (12.1, -4.3), about twice as big since 2026-12-22, on a wider rock 0.3 high; she climbs it (`lighthouse.js`, `docs/plan/story.md` "The lost star") | place `light`; camera `vuurtoren`; coin (10.1, -3.4) |
 | Captain Ko's ship | (4.4, -5.3), stuck in the sand | `captain.js`; spots `stuurwiel`, `kanon` |
 | The gull's bucket game | three buckets at (-6.65..-5.45, 1.8), the gull right of them; a solid of r 0.95 | `gullgame.js`, `t-paper-gullgame`; place `gull` (where she stands to play) |
 | The sandcastle and the spade | (-3.4, 3.2) and (-2.0, 3.75) | `t-paper-dig`, `t-paper-play` (`beach`); places `castle`, `spade` |

@@ -41,9 +41,12 @@ import {
   lookOf,
   setCoat,
   setCrown,
+  setStarOn,
   coatIndex,
   babySpec
 } from './figures.js';
+import * as LOST from './loststar.js';
+import { CHEST } from './beach2.js';
 import eiland from './set-eiland.js';
 import dorp from './set-dorp.js';
 import bos from './set-bos.js';
@@ -94,7 +97,7 @@ import { POUCH, sprinkle, dustY } from './dust.js';
 import { EGG } from './quest.js';
 import { watcher } from './watcher.js';
 import { seeker, seekAuto } from './seek.js';
-import { BITS } from './potion.js';
+import { BITS, WISH } from './potion.js';
 import { wingOutline, drawWing } from './wing.js';
 import { CARDS3 } from './cards3.js';
 import { openShop } from './shopui.js';
@@ -1069,7 +1072,7 @@ function buildSet(def) {
       const d = s.doors.filter(q => q.name === name)[end];
       if (d) goThrough(d);
     },
-    hint: (fig, up, side, size) => houseHint(fig, up, side, size), // the fortune-teller's crystal ball (set-kat.js)
+    hint: (fig, up, side, size, again) => houseHint(fig, up, side, size, again), // the fortune-teller's crystal ball (set-kat.js)
     // (a cut the camera makes in plain view: `why` says it is meant, and the watchdog notes it without counting it, watch.js)
     cut: why => {
       camCut = true;
@@ -1197,6 +1200,12 @@ function buildSet(def) {
     eve: () => eve,
     wearCrown: () => {
       gear.crown = true;
+      wearCoat();
+      writeSave();
+    },
+    /** how far the lost star is (loststar.js): 'sent', 'seen', 'cake', 'worn', 'home'. Kept at once */
+    starTo: stage => {
+      gear.star = stage;
       wearCoat();
       writeSave();
     },
@@ -1696,6 +1705,7 @@ function loadWorld(name) {
   // (a ?set= link has every tool, the camera too; a story start gets it from the save)
   if (ASK.has('set')) gear.camera = true;
   quest.stage = 'baby';
+  gear.star = LOST.starFor({ ...gear, star: null });
   uni.away = false;
   eggShow = 0;
   uni.become(uniSpec());
@@ -3219,15 +3229,19 @@ const uniSpec = () => FIGS[gear.wings ? 'babyWings' : 'baby'];
    gear.herd the coats of the babies of rounds gone by, who live in the village's pen (pen.js). wearCoat() makes every
    drawing of the baby and the egg again in this round's coat: hers, the dream's, the thought bubbles' (spec.coat) */
 let coatShown = 0,
-  crownShown = false;
+  crownShown = false,
+  starShown = false;
 function wearCoat() {
   const n = gear.coat || 0,
-    c = !!gear.crown; // (the crown is part of the drawing too)
-  if (coatIndex(n) === coatIndex(coatShown) && c === crownShown) return;
+    c = !!gear.crown, // (the crown is part of the drawing too)
+    w = gear.star === 'worn'; // (and the lost star on its ribbon: loststar.js)
+  if (coatIndex(n) === coatIndex(coatShown) && c === crownShown && w === starShown) return;
   coatShown = n;
   crownShown = c;
+  starShown = w;
   setCoat(n);
   setCrown(c);
+  setStarOn(w);
   for (const f of figures)
     if (f.spec && (f.spec === FIGS.baby || f.spec === FIGS.babyWings || f.spec === EGG || f.spec.coat))
       f.become(f.spec);
@@ -4233,6 +4247,7 @@ function goHome() {
     delete gear.treasureMap;
     delete gear.sawMama;
     delete gear.babyFell;
+    delete gear.star;
     delete gear.picnic;
     delete gear.melk;
     delete gear.aardbei;
@@ -4485,43 +4500,79 @@ const BIRDS = ['uil', 'meeuw', 'papegaai']; // (the parrot's, not the peacock's:
 /* the baby knows what is next (Oscar, 2026-11-29: "no hint at all for the kids"): a tap on her and, while the story has a
    next step, she thinks of it in a bubble: the treasure on the beach (the snorkel), the oars under the waves, the boat,
    the bird whose feather is still missing, the witch (to brew the wings), the castle. Made once here: she goes everywhere */
-const hintS = { figure: (name, spec) => makeFigure(name, spec), sfx };
+const hintS = { figure: (name, spec) => makeFigure(name, spec), sfx, eve: () => eve };
 const HINTS = {
   ei: EGG,
   nacht: THOUGHTS.nacht,
-  schat: KAPITEIN,
+  pompoen: THOUGHTS.pompoen,
+  paddenstoel: WISH.paddenstoel,
+  eikel: WISH.eikel,
+  knoop: WISH.knoop,
+  nest: LOST.NEST,
+  vuurtoren: LOST.LIGHTHOUSE,
+  lamp: LOST.LAMPHAND,
+  golfster: LOST.STAR_SEA,
+  ster: LOST.STAR,
+  ko: KAPITEIN,
+  schat: CHEST,
+  bellen: LOST.BUBBLES,
   roeispanen: THOUGHTS.roeispanen,
   boot: THOUGHTS.boot,
   uil: ANIMALS.uil,
   meeuw: ANIMALS2.meeuw,
+  emmers: LOST.BUCKETS,
   papegaai: ANIMALS2.papegaai,
   heks: STORYCARDS.heks,
-  kasteel: THOUGHTS.kasteel
+  vleugeltjes: LOST.BABY_WINGS,
+  vleugels: THOUGHTS.vleugels,
+  kasteel: THOUGHTS.kasteel,
+  mamaster: LOST.MAMA_KEY
 };
 const hintBubbles = Object.fromEntries(
   Object.entries(HINTS).map(([k, spec]) => [k, bubbleOver(hintS, 'babydenkt-' + k, spec, k === 'heks' ? 2 : 0, 1.35)])
 );
 let hintsShown = 0,
   hintLast = null;
-function nextHint() {
-  if (quest.stage === 'dream' || quest.stage === 'zoek') return 'ei'; // (before the egg hatches: find it; then the night, when it hatches)
-  if (quest.stage === 'ei') return 'nacht';
+/** what is next: [where to go, what is there]. The fortune-teller shows the first, and the second when she is asked again in
+ *  the same visit (Oscar, 2026-12-22: "think carefully about ... what hints the fortune teller gives"). Never how a puzzle
+ *  is solved. docs/plan/story.md, "The lost star" */
+function nextHints() {
+  if (quest.stage === 'dream' || quest.stage === 'zoek') return ['ei'];
+  if (quest.stage === 'ei') {
+    if (eggNest) return ['nacht'];
+    const opened = purse.seen.has('pompoen');
+    if (!opened && !gear.metWitch) return ['heks'];
+    if (!opened && !gear.potion) {
+      const miss = BITS3.filter(b => !(gear.bits || []).includes(b));
+      return miss.length ? miss : ['heks'];
+    }
+    return opened ? ['nest', 'nacht'] : ['pompoen', 'nest'];
+  }
   if (!hatched()) return null;
-  if (!gear.snorkel) return 'schat';
-  if (!gear.oars) return 'roeispanen';
-  if (!gear.island) return 'boot';
+  if (!LOST.starPast(gear, 'seen')) return ['vuurtoren', 'lamp'];
+  if (!gear.oars) return gear.snorkel ? ['bellen', 'roeispanen'] : ['ko', 'schat'];
+  if (!gear.island) return ['boot', 'golfster'];
+  if (!LOST.starPast(gear, 'worn')) return ['ster'];
   if (!gear.wings) {
-    if (!gear.feathers.includes('papegaai')) return 'papegaai';
-    if (!gear.wingTry && !feathers.all()) return 'heks';
-    return ['meeuw', 'uil'].find(b => !gear.feathers.includes(b)) || 'heks';
+    if (!gear.feathers.includes('papegaai')) return ['papegaai'];
+    if (!gear.wingTry && !feathers.all()) return ['heks', 'vleugeltjes'];
+    if (!gear.feathers.includes('meeuw')) return ['meeuw', 'emmers'];
+    if (!gear.feathers.includes('uil')) return ['uil', 'nacht'];
+    return ['heks', 'vleugels'];
   } // (the parrot's first, then the witch, who asks for the gull's and the owl's, then the witch again)
-  return 'kasteel';
+  return ['kasteel', 'mamaster'];
 }
+const nextHint = () => {
+  const h = nextHints();
+  return h ? h[0] : null;
+};
 /** the fortune-teller cat's crystal ball (set-kat.js): what is next comes up in a bubble over `fig` (Oscar: the baby's hint at
- *  every tap was too easy; now she has to go back to the village for it). Gives the hint's name */
-function houseHint(fig, up, side = 1, size = 1) {
-  const k = nextHint();
-  if (!k) return null;
+ *  every tap was too easy; now she has to go back to the village for it). `again`: how many times she has asked before in this
+ *  visit. Gives the hint's name */
+function houseHint(fig, up, side = 1, size = 1, again = 0) {
+  const all = nextHints();
+  if (!all) return null;
+  const k = all[again % all.length];
   for (const b of Object.values(hintBubbles)) {
     b.hide();
     b.fig.g.scale.setScalar(1);
@@ -4533,6 +4584,7 @@ function houseHint(fig, up, side = 1, size = 1) {
   return k;
 }
 function stepHints(dt) {
+  towerThought.step(dt);
   for (const b of Object.values(hintBubbles)) b.step(dt);
 }
 const feathers = {
@@ -4815,6 +4867,7 @@ function nearestLand() {
     }
   return null;
 }
+const towerThought = bubbleOver(hintS, 'gedachte-toren-sterren', LOST.TOWER_STARS, 0, 1.9);
 function takeOff(first = false) {
   if (!ride.on || !gear.wings || flight.on || playing) return;
   flight.on = true;
@@ -4832,6 +4885,12 @@ function takeOff(first = false) {
       dx = mid ? mx : girl.dirX || girl.face || 1,
       dz = mid ? mz : girl.dirZ || 0,
       l = Math.hypot(dx, dz) || 1;
+    const keep = shared.towerTop || shared.keepAt,
+      kx = keep ? keep[0] - girl.x : 0,
+      kz = keep ? keep[1] - girl.z : -1,
+      kl = Math.hypot(kx, kz) || 1;
+    FIRST_CAM[6][4] = FIRST_CAM[7][4] = Math.PI * 2 + Math.atan2(-kx, -kz) - 0.26;
+    flight.castle = [kx / kl, kz / kl];
     flight.intro = { t: 0, x: girl.x, z: girl.z, dx: dx / l, dz: dz / l, rang: {} };
     sfx.neigh();
     return;
@@ -4847,7 +4906,9 @@ function takeOff(first = false) {
    the beats quicken, they climb high with a trail of sparkles, and the camera swings once all the way round them while it
    pulls back, until the whole world lies below; then they glide down to flying height and the girls fly on their own.
    No tap or stick does anything meanwhile, the wing button hides. */
-const FIRST = { open: 1.6, lift: 4.4, climb: 6.4, swing: 9.8, end: 11.6, far: 7 };
+// (then, since 2026-12-22: high up, the star on her baby's ribbon twinkles and pulls towards the castle: we turn to look that
+// way, and she thinks of the tower with the stars over it. FIRST.star to FIRST.end)
+const FIRST = { open: 1.6, lift: 4.4, climb: 6.4, swing: 9.8, star: 11.6, end: 18.2, far: 7 };
 // the camera through it: [time, span, rise, how much of the height it looks up to, turn round them, sharp part]
 const FIRST_CAM = [
   [0, 6.6, 0.12, 1, 0, 1],
@@ -4856,6 +4917,10 @@ const FIRST_CAM = [
   // (up behind them and over the pines first: the turn round them only once the camera is well above the trees)
   [FIRST.climb, 15, 0.5, 0.85, 0.2, 2.4],
   [FIRST.swing, 26, 0.55, 0.85, Math.PI * 2, 3.4],
+  [FIRST.star, 20, 0.36, 0.9, Math.PI * 2, 4],
+  // (row 6 and 7: turned to look at the castle from behind them; how far is found when the flight begins, takeOff)
+  [FIRST.star + 1.9, 11.5, 0.1, 1.02, Math.PI * 2, 5],
+  [FIRST.end - 1.2, 11.5, 0.1, 1.02, Math.PI * 2, 5],
   [FIRST.end, 22, 0.42, 0.85, Math.PI * 2, 4]
 ];
 const ease = k => k * k * (3 - 2 * k);
@@ -4865,7 +4930,9 @@ function firstShot(t, alt) {
   const a = FIRST_CAM[i],
     b = FIRST_CAM[i + 1],
     k = ease(clamp((t - a[0]) / (b[0] - a[0]), 0, 1)),
-    at = j => a[j] + (b[j] - a[j]) * k;
+    at = j => a[j] + (b[j] - a[j]) * k,
+    // (looking towards the castle: clear air, and sharp all the way there)
+    far = ease(clamp((t - FIRST.star) / 1.9, 0, 1)) * (1 - ease(clamp((t - FIRST.end + 1.2) / 1.2, 0, 1)));
   return {
     span: at(1),
     tall: at(1) * 0.62,
@@ -4874,7 +4941,8 @@ function firstShot(t, alt) {
     ly: alt * at(3),
     yaw: at(4),
     range: at(5),
-    dof: 0.6,
+    dof: 0.6 - 0.55 * far,
+    haze: far,
     min: 2,
     fx: 1,
     fz: 1,
@@ -4892,7 +4960,7 @@ function firstPath(t) {
     const k = ease((t - FIRST.lift) / (FIRST.swing - FIRST.lift));
     return [2.2 + 3 * k, 0.3 + FIRST.far * k];
   }
-  const k = ease(clamp((t - FIRST.swing) / (FIRST.end - FIRST.swing), 0, 1));
+  const k = ease(clamp((t - FIRST.swing) / (FIRST.star - FIRST.swing), 0, 1));
   return [5.2 + (ALT - 5.2) * k, 0.3 + FIRST.far + 1.2 * k];
 }
 function stepFirst(dt) {
@@ -4931,7 +4999,7 @@ function stepFirst(dt) {
   });
   // a rising run of notes as the world opens up, and sparkles behind them
   [0, 1, 2, 3, 4, 5].forEach(i => once(FIRST.lift + 0.6 + i * 0.7, () => sfx.note([523, 587, 659, 784, 880, 1047][i])));
-  if (t > FIRST.lift && t < FIRST.end && Math.floor(t * 9) !== Math.floor(t0 * 9))
+  if (t > FIRST.lift && t < FIRST.star && Math.floor(t * 9) !== Math.floor(t0 * 9))
     confetti(
       uni.x - I.dx * 0.5,
       uni.y + alt + 0.4,
@@ -4942,6 +5010,26 @@ function stepFirst(dt) {
       0.6
     );
   once(FIRST.swing, () => sfx.neigh());
+  // the star on the ribbon twinkles, and its sparkles fly off to the castle, one after the other
+  if (gear.star === 'worn') {
+    const [kx, kz] = flight.castle;
+    for (let i = 0; i < 9; i++)
+      once(FIRST.star + 1.3 + (i % 3) * 0.32 + Math.floor(i / 3) * 1.5, () => {
+        const q = 0.5 + (i % 3) * 1.6;
+        confetti(
+          uni.x + kx * q,
+          uni.y + alt + uni.H * 0.5 + (i % 3) * 0.25,
+          uni.z + kz * q,
+          ['#fff6d0', '#ffe9a8', '#f2c65c'],
+          i % 3 ? 5 : 9,
+          starGeo,
+          1.1
+        );
+        sfx.note([1047, 1319, 1568][i % 3]);
+      });
+    once(FIRST.star + 1.6, () => sfx.neigh());
+    once(FIRST.star + 2.0, () => towerThought.show(3.8, uni, null, 1));
+  }
   if (t >= FIRST.end) {
     flight.intro = null;
     uni.beatRate = 0;
@@ -6585,6 +6673,9 @@ function restoreSave(sv) {
   Object.assign(gear, sv.gear || {});
   delete gear.grown;
   delete gear.hook;
+  // (the lost star: a save from before it gets the star where the story has come to. In the egg's days there is none yet)
+  if (quest.stage === 'baby') gear.star = LOST.starFor(sv.gear || {});
+  else delete gear.star;
   if (gear.island || (gear.boat && gear.boat !== 'strand')) gear.oars = true;
   gear.feathers = [...(gear.feathers || [])];
   gear.bits = [...(gear.bits || [])];
@@ -6880,8 +6971,12 @@ const STORY_POINTS = [
         { stage: 'baby', gear: T0, at: ['strand', 'north'], seen: ['ei', 'uitgekomen'] }
       ],
       [
-        'The beach: Captain Ko and the snorkel',
-        { stage: 'baby', gear: T0, at: ['strand', 'captain'], seen: ['ei', 'uitgekomen'] }
+        'The beach: the lighthouse blinks',
+        { stage: 'baby', gear: { ...T0, star: 'sent' }, at: ['strand', 'light'], seen: ['ei', 'uitgekomen'] }
+      ],
+      [
+        'The beach: the star seen, Captain Ko waves',
+        { stage: 'baby', gear: { ...T0, star: 'seen' }, at: ['strand', 'captain'], seen: ['ei', 'uitgekomen'] }
       ],
       [
         'The dive under the pier: the oars',
@@ -6901,7 +6996,7 @@ const STORY_POINTS = [
         }
       ], // (the witch has asked for it: wingTry)
       [
-        'The beach: the boat and the seven rings',
+        'The beach: the boat, the seven rings and the star',
         { stage: 'baby', gear: T1b, at: ['boat'], seen: ['ei', 'uitgekomen'] }
       ],
       [
@@ -6932,7 +7027,7 @@ const STORY_POINTS = [
         }
       ],
       [
-        'Candy island: the gummy bear a rainbow (the cake opens)',
+        'Candy island: the cake is open, the star on its top',
         {
           stage: 'baby',
           gear: {
@@ -6949,6 +7044,28 @@ const STORY_POINTS = [
             bearRainbow: true
           },
           at: ['regenboog', 'door'],
+          seen: ['ei', 'uitgekomen', 'eiland']
+        }
+      ],
+      [
+        'Candy island: the baby fell off the cake',
+        {
+          stage: 'baby',
+          gear: {
+            ...T2,
+            sawMama: false,
+            babyFell: true,
+            biscuitOpen: true,
+            metCub: true,
+            cubsHome: 3,
+            cubMask: 7,
+            bearFound: 3,
+            bearSweets: 3,
+            bearRainbow: true,
+            parrotOar: 'water',
+            star: 'worn'
+          },
+          at: ['regenboog', 'slide'],
           seen: ['ei', 'uitgekomen', 'eiland']
         }
       ],
@@ -7301,8 +7418,10 @@ if (!STORY && ASK.has('bay')) {
       wings: false,
       sawMama: leaving,
       parrotOar: leaving ? 'back' : 'water',
-      feathers: leaving ? ['papegaai'] : []
+      feathers: leaving ? ['papegaai'] : [],
+      star: leaving ? 'worn' : 'cake'
     });
+    wearCoat();
     shared.island.now();
     uni.become(uniSpec());
     if (!leaving) {
@@ -8378,7 +8497,12 @@ function frame(now) {
         scene.fog.near = lerp(30 + far * 1.6, 75, air);
         scene.fog.far = lerp(95 + far * 3, 250, air);
       }
-      const cf = air || typeof air === 'number' ? 700 : 140 + far * 3;
+      // (the first flight's look towards the castle: the haze draws back for it, and comes again)
+      if (want.haze) {
+        scene.fog.near = lerp(scene.fog.near, 170, want.haze);
+        scene.fog.far = lerp(scene.fog.far, 480, want.haze);
+      }
+      const cf = air || want.haze || typeof air === 'number' ? 700 : 140 + far * 3;
       if (Math.abs(camera.far - cf) > 1) {
         camera.far = cf;
         camera.updateProjectionMatrix();
@@ -8849,12 +8973,14 @@ window.__p = {
     on: ride.on,
     fly: flight.on,
     alt: flight.alt,
+    film: flight.intro ? +flight.intro.t.toFixed(1) : null,
     wings: gear.wings,
     feathers: [...gear.feathers],
     button: rideBtn ? !rideBtn.hidden : false
   }),
   mount: () => (ride.on ? dismount() : mount(), ride.on),
-  fly: () => (flight.on ? land() : takeOff(), flight.on),
+  /** (first: the first flight's film) */
+  fly: first => (flight.on ? land() : takeOff(!!first), flight.on),
   flyTo(x, z) {
     if (flight.on && !flight.landing) target = { x, z };
   },
@@ -8893,7 +9019,7 @@ window.__p = {
   ), // (`show`: as if the cat were asked, the bubble over the baby)
   gear: o => {
     Object.assign(gear, o || {});
-    if (o && 'crown' in o) wearCoat();
+    if (o && ('crown' in o || 'star' in o)) wearCoat();
     delete gear.grown;
     uni.become(uniSpec());
     showCoins();

@@ -6,6 +6,8 @@ import { standCard } from './cardfield.js';
 import { CLOUD } from './sweetcards.js';
 import { rainbow, BANDS } from './wonders.js';
 import { wobbles } from './wobble.js';
+import { bubbleOver } from './bubble.js';
+import { skyStar, STAR } from './loststar.js';
 
 const X = -6,
   Z = 30;
@@ -438,8 +440,107 @@ export function biscuitGate(S) {
       0.4
     );
   };
-  function guide() {
+  /* the lost star (Oscar, 2026-12-22): the eruption threw it over the doors. Once she has slid off the rainbow we see it come
+     down behind them; from then on its sparkles rise there till the doors are open */
+  const lost = skyStar(S, 'verloren-ster-poort', 0.9),
+    wantStar = bubbleOver(S, 'gedachte-ster-poort', STAR, 0, 1),
+    GOLD = ['#fff6d0', '#ffe9a8', '#f2c65c'];
+  let wished = false,
+    bearIn = 0,
+    glitter = 0,
+    falls = 0,
+    fallT = 0;
+  const starFalls = () => {
+    let t = 0;
+    falls++;
+    fallT = 0;
+    const x0 = girl.x,
+      film = {
+        name: 'starfalls',
+        cinema: true,
+        look: [x0, oz + 1.5],
+        rate: 1.4,
+        shot: { ...clearing, fx: 1, fz: 1, span: 13.6, ly: 1.2, rise: 0.2 },
+        step(dt) {
+          const was = t;
+          t += dt;
+          fallT = t;
+          const hit = m => was < m && t >= m;
+          girl.walking = false;
+          girl.view = 'side';
+          girl.face = 1;
+          if (!uni.away) {
+            uni.busy = true;
+            uni.face = 1;
+          }
+          if (hit(0.3)) {
+            film.look = [ox - 5, oz + 0.5];
+            film.shot = { ...film.shot, span: 23, ly: 5.9, rise: 0.05, riseTall: 0.08 };
+          }
+          // down out of the sky, over the wall, and gone behind the doors
+          const k = (t - 1.2) / 3;
+          if (k >= 0 && k < 1) {
+            const x = ox - 17 + 17 * k,
+              y = 9.1 - 4.6 * k * k * k,
+              z = oz + 1.2 - 4.4 * k;
+            lost.put({ x, y, z, spin: -t * 5, size: 1.7, glow: 1 });
+            if (Math.floor(t * 16) !== Math.floor(was * 16)) S.confetti(x, y + 0.4, z, GOLD, 3, S.starGeo, 0.7);
+          } else lost.put(null);
+          if (hit(1.2)) (sfx.whistle || sfx.whoosh)();
+          if (hit(4.1)) {
+            sfx.chime();
+            S.confetti(ox, 7.1, oz - 2.6, GOLD, 26, S.starGeo, 3);
+          }
+          // back to the two of them: she hops, there it went!
+          if (hit(5.4)) {
+            film.look = [x0, girl.z];
+            film.shot = { ...film.shot, span: 10, ly: 0.6, rise: 0.25 };
+          }
+          if (hit(7.3) && !uni.away) {
+            uni.hopV = 2.4;
+            sfx.neigh();
+          }
+          if (t > 8.6) {
+            if (!uni.away) uni.busy = false;
+            S.stopPlay();
+          }
+        }
+      };
+    S.play(film);
+  };
+  const starStep = dt => {
+    wantStar.step(dt);
+    // (and then the bear's sniffing: they go to him)
+    if (bearIn > 0 && (bearIn -= dt) <= 0) guide();
+    if (S.shared.starFell && !S.playing() && S.where() === 'regenboog' && girl.z > oz) {
+      S.shared.starFell = false;
+      if (gear.star === 'cake' && !gear.biscuitOpen) starFalls();
+    }
+    if (gear.star !== 'cake' || gear.biscuitOpen || S.shared.starFell || S.where() !== 'regenboog') return;
+    glitter -= dt;
+    if (glitter < 0) {
+      glitter = 0.5;
+      S.confetti(ox + (Math.random() - 0.5) * 2.4, 6.9, oz - 2.4, GOLD, 3, S.starGeo, 1.7);
+    }
+  };
+  function guide(doors) {
     if (S.playing() || gear.biscuitOpen || !parent.visible) return;
+    // (why she wants in there: the star. Once, before the bear has told her his own trouble)
+    if (gear.star === 'cake' && !gear.metCub && !wished && doors) {
+      wished = true;
+      S.walkThen(
+        ox - 0.27,
+        oz + 2.86,
+        () => {
+          girl.view = 'back';
+          wantStar.show(2.8, girl);
+          sfx.chime();
+          bearIn = 3;
+        },
+        1
+      );
+      return;
+    }
     if (count() === 3) {
       S.walkThen(ox, oz + 1.55, open, 1);
       return;
@@ -464,7 +565,7 @@ export function biscuitGate(S) {
   }
   for (const o of [parent, leaves, ...babies]) {
     o.userData.mobileTarget = o.userData.tapWhenVisible = true;
-    const tap = () => (gear.biscuitOpen && o !== leaves ? hugBear(o) : guide());
+    const tap = () => (gear.biscuitOpen && o !== leaves ? hugBear(o) : guide(o === leaves));
     if (o !== leaves) o.userData.hug = tap;
     S.tap(o, tap, o === parent ? 'honingbeer' : o === leaves ? 'koekpoort' : undefined);
   }
@@ -533,6 +634,7 @@ export function biscuitGate(S) {
       if (gear.biscuitOpen && opening === 1 && hugT < 0) return;
     }
     sprinkles.step(e);
+    starStep(dt);
     shaker.step(e);
     // Anchor a story save here once her feet touch the ground.
     if (!landed && !S.playing() && S.where() === 'regenboog' && girl.z > oz && girl.z < oz + 17) {
@@ -663,6 +765,8 @@ export function biscuitGate(S) {
   }
   return {
     entry,
+    // (for a test: the star's fall behind the doors)
+    fall: starFalls,
     shots: [clearing],
     step,
     state: () => ({
@@ -672,6 +776,8 @@ export function biscuitGate(S) {
       door: opening,
       town: !!gear.biscuitOpen,
       bear: parent.visible,
+      starFalls: falls,
+      fallT,
       hugs,
       huggingBear: hugT < 0 ? null : join >= 0 ? 'all' : family.indexOf(chosen),
       family: family.map(b => S.onScreen(ox + b.position.x, b === parent ? 0.7 : 0.44, oz + b.position.z)),

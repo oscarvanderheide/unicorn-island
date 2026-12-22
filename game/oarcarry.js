@@ -27,7 +27,7 @@ export function oarCarry(S, theBoat) {
     shot: { span: 6.2, tall: 4.6, rise: 0.2, riseTall: 0.3, ly: 0.35, fx: 1, fz: 1, lag: 1, dof: 0.8, range: 2.4 },
     step() {}
   };
-    return {
+  return {
     state: () => ({ mode, t: +t.toFixed(1) }),
     step({ dt, time }) {
       // just up out of the water with it
@@ -102,10 +102,27 @@ export function oarCarry(S, theBoat) {
         return;
       }
       if (mode === 'in') {
-        lift.look = [to[0], to[2]];
-        lift.shot.span = 6.4;
-        if (t >= 0.4 && t - dt < 0.4) sfx.chime();
-        if (t > 1.8) {
+        const star = S.shared.seaStar,
+          calls = star && star.here(),
+          hit = m => t >= m && t - dt < m;
+        if (hit(0.4)) sfx.chime();
+        // the oar is in. Far out over the water the star twinkles: that is what the boat is for (Oscar, 2026-12-22, the lost
+        // star). The camera goes to look, comes back to her, and she thinks of it on the waves
+        if (calls && t > 1.4 && t < 5) {
+          lift.look = [star.x, star.z];
+          lift.shot.span = 11;
+          star.shine(1);
+        } else if (calls && t >= 5) {
+          lift.look = [girl.x, girl.z];
+          lift.shot.span = 7;
+          if (hit(5)) girl.face = Math.sign(star.x - girl.x) || 1;
+        } else {
+          lift.look = [to[0], to[2]];
+          lift.shot.span = 6.4;
+        }
+        if (calls && (hit(2.6) || hit(3.5) || hit(4.3))) star.twinkle();
+        if (calls && hit(6)) star.think(girl, 3.2);
+        if (t > (calls ? 9.4 : 1.8)) {
           if (S.playing() === lift) S.stopPlay();
           lift.shot.span = 6.2;
           mode = null;

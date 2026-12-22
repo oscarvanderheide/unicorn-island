@@ -246,6 +246,8 @@ export default {
     let mode = null,
       t = 0,
       asked = 0,
+      visit = 0,
+      // (asked again in the same visit, she shows more: first where to go, then what is there)
       last = null,
       purrs = 0;
     const [fx, fz] = S.at([1.0, TZ + 0.9]); // (she stands beside the table, not in front of the ball)
@@ -275,6 +277,7 @@ export default {
       uni: [-0.9, D / 2 - 0.8],
       shadow: { follow: 20 },
       step({ dt, time }) {
+        if (S.where() !== 'kat') visit = 0;
         light.intensity += (1.5 + Math.sin(time * 7) * 0.08 - light.intensity) * Math.min(1, dt * 4);
         const [wx, wz] = S.at([0, TZ]);
         if (mode === 'magic') {
@@ -286,7 +289,7 @@ export default {
           // (the bubble floats up left of the cat, its little puffs ending on top of the ball: it comes out of the ball. Oscar: they led to the table)
           if (t - dt < 1.4 && t >= 1.4) {
             const [ax, az] = S.at([-0.46, TZ + 0.05]);
-            last = S.hint({ x: ax, z: az, y: 1.02 }, 0, -1, 0.8);
+            last = S.hint({ x: ax, z: az, y: 1.02 }, 0, -1, 0.8, visit++);
             sfx.peep();
           }
           if (t > 1.9) {

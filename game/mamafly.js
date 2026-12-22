@@ -2,11 +2,15 @@
 // then going back to the baby unicorn who then wants to fly is nice"). On the risen candy island, the first time she stands
 // on the cake's top (2026-12-01, Oscar: "when we go up the first time there should be the movie with mama unicorn"; her
 // sister has come up the stair after her, and since 2026-12-05 the baby no longer leads her there):
-//   the sky     a chime; the camera behind them, looking out towards the castle far off
-//   mama        the big unicorn comes gliding in from behind, high over their heads, wings beating, and on out over the sea;
-//               the camera goes with her all the way, and she lands on top of the castle's tower, looks back, and whinnies
-//   the baby    back on the cake, her girl and she across its top side-on. She is so excited: hops, turns about, neighs,
-//               little stars. She looks up after her mama. Then (Oscar, 2026-12-02: "the baby unicorn just jumps and in air
+//   (2026-12-22, the lost star, Oscar: "when we get it, we want to bring it to mother so thats why we wanna go to the tower
+//   top", and "yes, but we still want to make the unicorn want to fly to castle island": her mama does not fly past any more)
+//   the star    it lies among the candles; she goes to it, takes it and lifts it over her head
+//   the sky     evening; far off over the castle her mama's picture shines, the empty spot at her horn's tip blinking in time
+//               with the star. She sees her baby, and slowly opens her two big wings of starlight (mamasky.js). Her baby
+//               thinks of it: the star in its place
+//   the ribbon  it dawns, the picture fades; the girl hangs the star round her baby's neck, and there it stays till the tower.
+//               Her baby stretches as her mama did, looks round at her own back: no wings! And wants to fly there anyway:
+//   the baby    back on the cake, her girl and she across its top side-on. Then (Oscar, 2026-12-02: "the baby unicorn just jumps and in air
 //               tries to flap and then she's still midair and like how they did it in old cartoons (tom jerry, road runner)
 //               she then falls down"): she wiggles her bottom, dashes to the edge and leaps off, paddling her legs in the air;
 //               for a moment it works. Her legs stop. She looks down; she looks at us; a shiver; and down she drops out of
@@ -20,7 +24,6 @@
 // S.gear.sawMama: both films seen (saved). Only then does the parrot take the oar (parrotoar.js).
 import { bubbleOver, bubbleOverTwo, THOUGHTS } from './bubble.js';
 import { STORY } from './story.js';
-import { along } from './witchfly.js';
 import {
   come as sisterCome,
   run as sisterRun,
@@ -28,6 +31,8 @@ import {
   mine as sisterMine,
   seen as seenAt
 } from './sister.js';
+import { mamaSky } from './mamasky.js';
+import { skyStar, MAMA_KEY } from './loststar.js';
 import { E, U, P, C, piece, ink, line } from './cut.js';
 
 /** the witch on her broom, for a thought bubble */
@@ -127,22 +132,38 @@ const HELI = {
 };
 
 const ease = k => k * k * (3 - 2 * k);
-// the first film's beats after mama has landed on the tower (Oscar, 2026-12-02: "the baby unicorn just jumps and in air tries
+// the first film's beats: L, the star and her mama in the sky; B, back on the cake (Oscar, 2026-12-02: "the baby unicorn just jumps and in air tries
 // to flap and then she's still midair and like how they did it in old cartoons ... she then falls down")
+const L = {
+  go: 0.4, // she walks to the star among the candles
+  take: 1.7, // takes it ...
+  high: 2.5, // ... and holds it over her head
+  dusk: 3.2,
+  look: 4.0, // the camera turns: out over the sea, to the castle
+  mama: 5.6, // her mama's picture shines
+  call: 7.8, // she sees her baby, and calls
+  open: 8.6, // her wings open
+  wide: 11.2,
+  cloud: 13.2, // her baby thinks of it: the star in its place
+  dawn: 18.2
+};
 const B = {
-  back: 13.4, // back on the cake
-  glad: 14.0, // she is so excited
-  look: 17.0, // she looks up after her mama
-  ready: 18.4, // she wiggles her bottom, ready to go (mine: the cartoon wind-up)
-  dash: 19.2, // to the edge
-  leap: 19.55, // and off she leaps
-  flap: 20.3, // paddling her legs in the air: it works!
-  stop: 22.3, // her legs stop. She hangs there
-  down: 22.8, // she looks down
-  us: 23.5, // she looks at us
-  shiver: 24.3, // a little shiver
-  drop: 24.6, // and down she drops, with a whistle
-  end: 28.4
+  back: 20.0, // side-on, across the top
+  hang: 20.5, // she hangs the star round her baby's neck
+  worn: 21.3,
+  spread: 22.2, // her baby stretches as her mama did
+  round: 23.6, // and looks round at her own back: no wings?
+  look: 25.4, // she looks up to where her mama was
+  ready: 26.6, // she wiggles her bottom, ready to go (mine: the cartoon wind-up)
+  dash: 27.4, // to the edge
+  leap: 27.75, // and off she leaps
+  flap: 28.5, // paddling her legs in the air: it works!
+  stop: 30.5, // her legs stop. She hangs there
+  down: 31.0, // she looks down
+  us: 31.7, // she looks at us
+  shiver: 32.5, // a little shiver
+  drop: 32.8, // and down she drops, with a whistle
+  end: 36.6
 };
 // the second film's beats, on the lawn (her girl has come down to her)
 const C2 = {
@@ -177,6 +198,19 @@ export function mamaFlies(S, onIsland, hill = null) {
     swirlA = bubbleOver(S, 'gedachte-puntjes', THOUGHTS.dots, 0, 0.9, true),
     swirlB = bubbleOver(S, 'gedachte-puntjes-zus', THOUGHTS.dots, 0, 0.9, true),
     heliB = bubbleOver(S, 'gedachte-helikopter', HELI, 0, 1.15);
+  const sky = mamaSky(S),
+    star = skyStar(S, 'verloren-ster-taart', 0.72),
+    keyB = bubbleOver(S, 'gedachte-mama-taart', MAMA_KEY, 0, 1.35),
+    GOLD = ['#fff6d0', '#ffe9a8', '#f2c65c'];
+  let starT = 0,
+    glint = 0;
+  /** where it lies on the top, among the candles */
+  const starAt = () => [hill.top[0] + 0.78, hill.TOP + 0.02, hill.top[2] - 0.62];
+  /** over her head, in her two hands */
+  const overHead = () => {
+    const h = S.hand();
+    return [h.x, h.y + 0.24, h.z + 0.02];
+  };
   // the bubble's puffs end at her head, which is at the front of her drawing (side-on), not over her middle
   const headOf = {
     get x() {
@@ -198,7 +232,6 @@ export function mamaFlies(S, onIsland, hill = null) {
   };
   const film = {
     cinema: true,
-    mama: true,
     look: [0, 0],
     rate: 0.8,
     shot: {
@@ -243,7 +276,6 @@ export function mamaFlies(S, onIsland, hill = null) {
   let onTopT = 0;
   let t = -1,
     t2 = -1,
-    path = null,
     dir = [0, -1],
     keep = null,
     base = [0, 0],
@@ -470,6 +502,8 @@ export function mamaFlies(S, onIsland, hill = null) {
   };
   const arrive = () => {
     aim();
+    // (a game put away between the ribbon and the leap: the star is up here again, and the film from its start)
+    if (S.gear.star !== 'cake') S.starTo('cake');
     const sp = topSpots(),
       u = S.uni;
     // (her sister not on the way yet, as when a test puts the girl on the top: from the highest wafer out of the picture)
@@ -614,15 +648,6 @@ export function mamaFlies(S, onIsland, hill = null) {
       L = Math.hypot(dx, dz) || 1;
     dir = [dx / L, dz / L];
     base = [girl.x, girl.z];
-    // her way: from high behind them, over their heads, out over the sea, and down onto the top of the tower
-    const gy = girl.y || 0;
-    path = [
-      [girl.x - dir[0] * 9, gy + 4, girl.z - dir[1] * 9],
-      [girl.x + dir[0] * 1, gy + 2.5, girl.z + dir[1] * 1],
-      [girl.x + dir[0] * L * 0.35, Math.max(6.5, gy + 3), girl.z + dir[1] * L * 0.35],
-      [keep[0] - dir[0] * 6, keep[1] + 3.2, keep[2] - dir[1] * 6],
-      [keep[0], keep[1] + 0.05, keep[2]]
-    ];
     film.shot.yaw = Math.atan2(-dir[0], -dir[1]) + 0.7;
     film.look = [girl.x + dir[0] * 1.2, girl.z + dir[1] * 1.2];
     film.shot.span = 7.5;
@@ -982,6 +1007,118 @@ export function mamaFlies(S, onIsland, hill = null) {
       sisterHome(S, me, -1);
     }
   };
+  /* the first film's first half: the star among the candles, and her mama in the sky */
+  const lookUp = (dt, was) => {
+    if (t >= B.back) return;
+    const at = x => was < x && t >= x,
+      u = S.uni,
+      z = sis(),
+      away = Math.atan2(-dir[0], -dir[1]);
+    girl.walking = false;
+    // she goes to it (it lies a step or two from where they stand), and back to her place with it over her head
+    const [sx, sy, sz] = starAt(),
+      walk = (tx, tz, v) => {
+        const dx = tx - girl.x,
+          dz = tz - girl.z,
+          d = Math.hypot(dx, dz);
+        if (d < 0.04) return;
+        const st = Math.min(d, v * dt);
+        girl.x += (dx / d) * st;
+        girl.z += (dz / d) * st;
+        girl.walking = true;
+        girl.view = 'side';
+        if (Math.abs(dx) > 0.02) girl.face = Math.sign(dx);
+      };
+    if (t > L.go && t < L.take) walk(sx - 0.38, sz + 0.24, 1.5);
+    if (at(L.take)) {
+      girl.view = 'side';
+      girl.face = 1;
+      sfx.chime();
+    }
+    if (t >= L.take + 0.35) girl.poseName = 'up';
+    if (t > L.high + 0.5) walk(base[0], base[1], 1.1);
+    if (t > L.look + 1.6) for (const f of [girl, z, u && !u.away ? u : null]) if (f) f.view = 'back';
+    const k = ease(Math.max(0, Math.min(1, (t - L.take) / (L.high - L.take)))),
+      beat = 0.5 + 0.5 * Math.sin((t - L.mama) * 3.6);
+    {
+      const [hx, hy, hz] = overHead();
+      star.put({
+        x: sx + (hx - sx) * k,
+        y: sy + (hy - sy) * k + Math.sin(k * Math.PI) * 0.2 + (k ? 0 : Math.abs(Math.sin(t * 5)) * 0.06),
+        z: sz + (hz - sz) * k,
+        spin: Math.sin(t * 2) * 0.1,
+        // (a little bigger lying there, so that it is seen from the garden)
+        size: 1.5 - 0.5 * k,
+        // (once her mama shines, they blink together)
+        glow: t < L.mama ? 0.7 : 0.3 + 0.7 * beat
+      });
+    }
+    if (at(L.high)) {
+      sfx.note(784);
+      S.confetti(girl.x, (girl.y || 0) + 1.6, girl.z, GOLD, 18, S.starGeo, 2);
+      if (u && !u.away) u.hopV = 2.4;
+      if (z) z.hopV = 2;
+    }
+    if (at(L.high + 0.25)) sfx.note(1046);
+    if (at(L.high + 0.6)) sfx.neigh();
+    if (at(L.dusk)) S.night();
+    // the camera: first close by them, then low behind them, looking out over the sea to the castle
+    if (at(L.go)) {
+      film.look = [(sx + base[0]) / 2, (sz + base[1]) / 2];
+      film.shot = { ...film.shot, span: 6, ly: 0.35 };
+    }
+    if (at(L.look)) {
+      const d = 23;
+      film.look = [base[0] + dir[0] * 2.4, base[1] + dir[1] * 2.4];
+      film.shot = { ...film.shot, yaw: away, span: 17.5, ly: 2.0, rise: 0.04, riseTall: 0.07, dof: 0 };
+      film.rate = 0.8;
+      sky.place([base[0] + dir[0] * d + 1.5 * dir[1], topY() + 4.3, base[1] + dir[1] * d - 1.5 * dir[0]], 1.3, [
+        base[0] - dir[0] * 8,
+        base[1] - dir[1] * 8
+      ]);
+    }
+    if (t >= L.look) {
+      const show = Math.max(0, Math.min(1, (t - L.mama) / 2)) * (1 - Math.max(0, Math.min(1, (t - L.dawn) / 1.6)));
+      sky.set(show, Math.max(0, Math.min(1, (t - L.open) / (L.wide - L.open))), beat);
+    }
+    if (at(L.mama)) [0, 4, 7].forEach((n, i) => setTimeout(() => sfx.note(523 * 2 ** (n / 12)), i * 220));
+    if (at(L.call)) sfx.neigh();
+    if (at(L.open)) sfx.whoosh();
+    if (at(L.wide)) sfx.chime();
+    if (u && !u.away) {
+      u.busy = true;
+      if (at(L.call + 0.7) || at(L.wide - 0.4) || at(L.wide + 0.5)) u.hopV = 2.6;
+      if (at(L.wide - 0.4)) sfx.peep();
+    }
+    // her baby thinks of it (we come closer, her mama over the top edge of the picture)
+    if (at(L.cloud - 1)) {
+      film.look = u && !u.away ? [u.x + dir[0] * 0.4, u.z + dir[1] * 0.4] : film.look;
+      film.shot = { ...film.shot, span: 6.4, ly: 0.6, rise: 0.12, riseTall: 0.16 };
+      film.rate = 1.2;
+    }
+    if (at(L.cloud) && u && !u.away) keyB.show(L.dawn - L.cloud, u);
+    if (at(L.dawn)) {
+      keyB.hide();
+      S.morning();
+    }
+  };
+  // the star on the cake's top, from the day the eruption threw it there: from down in the square something glitters above
+  // the trees
+  const starLies = dt => {
+    const on = hill && S.gear.star === 'cake' && !!S.gear.island && !S.shared.starFell && t < 0;
+    if (!on) {
+      if (t < 0) star.put(null);
+      return;
+    }
+    starT += dt;
+    const [x, y, z] = starAt();
+    star.put({ x, y, z, size: 1.5, spin: Math.sin(starT * 1.6) * 0.1, glow: 0.55 + 0.35 * Math.sin(starT * 2.6) });
+    glint -= dt;
+    if (glint < 0) {
+      glint = 0.55;
+      S.confetti(x, y + 0.9, z, GOLD, 4, S.starGeo, 2.2);
+    }
+  };
   return {
     state: () => ({
       film: t >= 0,
@@ -999,12 +1136,18 @@ export function mamaFlies(S, onIsland, hill = null) {
       stage: S.quest.stage
     }),
     start,
+    /** (for a test: on to this second of the first film) */
+    seek(to) {
+      if (t >= 0) t = to;
+    },
     step({ dt }) {
       thinkA.step(dt);
       both.step(dt);
       swirlA.step(dt);
       swirlB.step(dt);
       heliB.step(dt);
+      keyB.step(dt);
+      starLies(dt);
       if (t2 >= 0) {
         step2(dt);
         return;
@@ -1019,85 +1162,11 @@ export function mamaFlies(S, onIsland, hill = null) {
       }
       const was = t;
       t += dt;
-      const mama = S.mama(),
-        u = S.uni;
-      mama.keep = true;
-      // mama: gliding in over them and away to the castle
-      if (t < 10.5) {
-        const k = Math.min(1, Math.max(0, (t - 1) / 9.5)),
-          q = along(path, ease(k)),
-          q2 = along(path, Math.min(1, ease(k) + 0.01));
-        mama.g.visible = t > 1;
-        mama.busy = true;
-        mama.flapping = k < 0.97;
-        mama.view = 'side';
-        mama.face = Math.sign(q2[0] - q[0]) || mama.face || 1;
-        mama.x = q[0];
-        mama.z = q[2];
-        mama.floatY = mama.y = 0;
-        mama.lift = q[1];
-        if (t > 1 && Math.floor(t * 4) !== Math.floor(was * 4))
-          S.confetti(
-            mama.x - mama.face * 0.8,
-            mama.lift + 1,
-            mama.z,
-            ['#fff3c4', '#e2d8f4', '#f4a6c4'],
-            3,
-            S.starGeo,
-            0.9
-          );
-        if (was < 2.2 && t >= 2.2) {
-          sfx.whoosh();
-          sfx.neigh();
-        }
-        // the camera goes with her: first looking up as she passes over them, then out after her, wider and wider
-        if (t < 3.6) {
-          film.look = [base[0] + dir[0] * 2, base[1] + dir[1] * 2];
-          const m = Math.max(0, Math.min(1, (t - 1.2) / 2.4));
-          film.shot.ly = 0.3 + m * 3;
-          film.shot.span = 7.5 + m * 6;
-          film.shot.yaw = Math.atan2(-dir[0], -dir[1]) + 0.7 * (1 - m);
-        } else {
-          const m = Math.min(1, (t - 3.6) / 5.4);
-          film.look = [mama.x - dir[0] * 4, mama.z - dir[1] * 4];
-          film.shot.span = 14 + m * 6;
-          film.shot.ly = Math.max(1.2, mama.lift - girl.y - 1);
-        }
-        if (u && !u.away && t < 5) {
-          u.view = 'side';
-          u.face = Math.sign(mama.x - u.x) || u.face;
-          if (Math.floor(t * 1.3) !== Math.floor(was * 1.3)) {
-            u.hopV = 2.4;
-            if (Math.floor(t * 1.3) % 2) sfx.neigh();
-          }
-          const zs = sis();
-          if (zs && was < 2.6 && t >= 2.6) zs.hopV = 2.4;
-        }
-      }
-      // she is on the tower's top: she looks back and whinnies (the camera close by the tower)
-      if (t >= 10.5 && t < 13.4) {
-        mama.g.visible = true;
-        mama.flapping = false;
-        mama.x = keep[0];
-        mama.z = keep[2];
-        mama.floatY = mama.y = 0;
-        mama.lift = keep[1];
-        mama.face = -(Math.sign(dir[0]) || 1);
-        if (was < 10.5) {
-          sfx.thud();
-          S.confetti(keep[0], keep[1] + 0.3, keep[2], ['#fff3c4', '#e2d8f4', '#bba6ea'], 14, S.starGeo, 2);
-          film.look = [keep[0] - dir[0] * 1.5, keep[2] - dir[1] * 1.5];
-          film.shot.span = 9;
-          film.shot.ly = keep[1] - girl.y - 0.2;
-        }
-        if (was < 11.4 && t >= 11.4) {
-          mama.hopV = 1.4;
-          sfx.neigh();
-        }
-      }
+      const u = S.uni;
+      lookUp(dt, was);
       // back on the cake, her girl and she across its top, side-on to the camera, she on the left, where she will leap
       if (was < B.back && t >= B.back) {
-        mama.g.visible = false;
+        sky.set(0, 0, 0);
         stage();
         S.cut('film: back on the cake');
       }
@@ -1115,23 +1184,50 @@ export function mamaFlies(S, onIsland, hill = null) {
           zs.walking = false;
           zs.view = 'side';
           zs.face = LEAP_FACE;
-          if (at(B.glad + 1.2) || at(B.leap + 0.15) || at(B.drop + 0.1)) zs.hopV = 2;
+          if (at(B.worn + 0.1) || at(B.leap + 0.15) || at(B.drop + 0.1)) zs.hopV = 2;
         }
-        // she is so excited: hop, hop, turning about, neighing, little stars and hearts
-        if (t >= B.glad && t < B.look) {
-          u.lean = Math.sin(t * 14) * 0.12;
-          if (tick(2.2)) {
-            u.hopV = 2.2 + Math.random() * 0.5;
-            S.confetti(u.x, (u.y || 0) + 0.8, u.z, ['#f4a6c4', '#f2c65c', '#fff3c4', '#bba6ea'], 5, S.starGeo, 1.4);
-          }
-          if (tick(1.6)) u.face = -u.face;
-          if (at(B.glad + 0.2) || at(B.glad + 1.8)) sfx.neigh();
-          if (at(B.glad + 0.9)) {
-            (sfx.giggle || sfx.hello)();
-            girl.hopV = 1.6;
-          }
+        // the star, from over her head to round her baby's neck
+        if (t < B.worn) {
+          girl.poseName = t < B.hang + 0.5 ? 'up' : null;
+          const k = ease(Math.max(0, Math.min(1, (t - B.hang) / (B.worn - B.hang)))),
+            [hx, hy, hz] = overHead(),
+            nx = u.x - LEAP_FACE * u.W * -0.12,
+            ny = (u.y || 0) + u.H * 0.42;
+          star.put({
+            x: hx + (nx - hx) * k,
+            y: hy + (ny - hy) * k + Math.sin(k * Math.PI) * 0.25,
+            z: hz + (u.z - hz) * k + 0.06 * k,
+            spin: k * Math.PI * 2,
+            size: 1 - 0.62 * k,
+            glow: 0.8
+          });
         }
-        // she stops, and looks up after her mama, up into the sky
+        if (at(B.worn)) {
+          star.put(null);
+          S.starTo('worn');
+          sfx.chime();
+          u.hopV = 1.8;
+          S.confetti(u.x, (u.y || 0) + u.H * 0.5, u.z + 0.1, GOLD, 14, S.starGeo, 1.6);
+        }
+        // she stretches herself as her mama did: up on her toes, chest out, wide ... and again, bigger
+        if (t >= B.spread && t < B.round) {
+          const q = (t - B.spread) / (B.round - B.spread),
+            w = Math.abs(Math.sin(q * Math.PI * 2)) * (0.6 + 0.4 * q);
+          u.face = LEAP_FACE;
+          u.lean = -0.24 * w;
+          u.lift = 0.16 * w;
+          if (at(B.spread + 0.1) || at(B.spread + 0.8)) sfx.whoosh();
+          if (at(B.spread + 0.35)) sfx.neigh();
+        }
+        // and looks round at her own back, the one side and the other: nothing there
+        if (t >= B.round && t < B.look) {
+          u.lift = 0;
+          u.face = Math.floor((t - B.round) / 0.6) % 2 ? LEAP_FACE : -LEAP_FACE;
+          u.lean += (0.1 * u.face - u.lean) * Math.min(1, dt * 8);
+          if (at(B.round + 0.05) || at(B.round + 0.65) || at(B.round + 1.25)) sfx.click();
+          if (at(B.round + 1.3)) sfx.note(330);
+        }
+        // she stops, and looks up to where her mama shone
         if (t >= B.look && t < B.ready) {
           u.face = LEAP_FACE;
           u.lean = u.lean * Math.exp(-dt * 6) + 0.16 * Math.min(1, (t - B.look) / 0.4) * (1 - Math.exp(-dt * 6));
@@ -1284,8 +1380,6 @@ export function mamaFlies(S, onIsland, hill = null) {
       }
       if (t > B.end) {
         t = -1;
-        mama.busy = false;
-        mama.flapping = false;
         if (u) {
           u.lean = 0;
           u.lift = 0;

@@ -1,3 +1,4 @@
+import { LIGHTHOUSE, starPast } from './loststar.js';
 import { islets } from './islets.js';
 // The boat to the rainbow island (Oscar: "in pixel art we had the boat to get to the island where we eat the fruit ...
 // bring that back"). A short jetty stands on the beach and one on the rainbow island far out at sea; a little blue rowing
@@ -13,7 +14,7 @@ import { islets } from './islets.js';
 //   no oars      at first the boat has none (Oscar, 2026-11-29: the story without the hookshot): they lie on the sea's
 //                bottom under the pier (set-duik.js). A tap on the boat then: she walks out, looks in, and thinks of the
 //                oars under the waves. With them found, they lie in the boat and it goes
-//   the band     after the last ring, on the way to the sunk island: only onwards, east, in a band, while the sea rumbles (voyage.js)
+//   the film     after the last ring the lost star's film has the boat (starchase.js), till the sunk island throws it up
 // The boat belongs to no island (S.world): it is on the water between them, and never put away with one.
 import { THREE, paper, slab, card, whiteEdge, edgeMat, uvGen, paperBump, WATER_Y } from './kit.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
@@ -252,6 +253,11 @@ export function ferry(S, ends0) {
   }
   const think = bubbleOver(S, 'gedachte-roeispanen', THOUGHTS.roeispanen, 0, 1.1),
     thinkParrot = bubbleOver(S, 'gedachte-papegaai', ANIMALS2.papegaai, 0, 1.1),
+    // (before they have been up the lighthouse she does not know where to go yet: it blinks, so she thinks of that first.
+    // Oscar, 2026-12-22. Also in a later round, when the boat has its oar already)
+    thinkLight = bubbleOver(S, 'gedachte-vuurtoren', LIGHTHOUSE, 0, 1.2),
+    knows = () => S.quest.stage !== 'baby' || starPast(S.gear, 'seen'),
+    wish = secs => (!knows() ? thinkLight : S.gear.parrotOar === 'taken' ? thinkParrot : think).show(secs, girl),
     oarsOk = () => !!S.gear.oars && S.gear.parrotOar !== 'taken' && S.gear.parrotOar !== 'water';
   /* ('water': thrown out of the boat when the candy island rose, it floats by the jetty: parrotoar.js) */ let wished = 0,
     oarGone = false,
@@ -366,8 +372,10 @@ export function ferry(S, ends0) {
       fz: 1,
       lag: 1
     }; // (yaw: from the south-west, so the island stands before her)
+  // (the voyage may take the camera for a while: { look, shot, rate }, or the boat itself: { step(dt) => { x, z, a, pull,
+  //  shake, free, after() } }, the film of the lost star, starchase.js)
   let cine = null,
-    lane = null; // (lane: the band after the last ring, { x0, z0, ux, uz, half, shake }: voyage.js)   // (the voyage may take the camera for a while: { look, shot, rate })
+    auto = null;
   // the island rising under the boat (voyage.js): a rumble, then the boat is thrown up into the sky; she and her unicorn fly
   // in a high arc, she onto the top of the rainbow (set-regenboog.js), it down beside it, and the boat tumbles over and comes
   // down with a splash by the island's jetty, where it lies for her (Oscar: "its ok to just have the boat at the jetty")
@@ -410,45 +418,37 @@ export function ferry(S, ends0) {
         }
         return;
       } // (from here her hands are on the oar: rowing)
+      if (mode === 'sail' && auto) {
+        const q = auto.step(dt);
+        // (the film is over: the island has thrown them up)
+        if (!q) return;
+        boat.v = q.pull * SPEED;
+        place(q.x, q.z, q.a, Math.sin(t * 3) * 0.03 + (Math.sin(t * 29) * 0.05 + Math.sin(t * 17) * 0.03) * q.shake);
+        seat();
+        if (q.free) oarsGo(0, 0);
+        else rowing(q.pull, dt);
+        q.after();
+        if (cine) {
+          toy.look = cine.look;
+          toy.shot = cine.shot;
+          toy.rate = cine.rate || 0.5;
+        }
+        return;
+      }
       if (mode === 'sail') {
         // steering: turn towards where she wants to go, row faster the straighter the boat points there; let go and it drifts to a stop
-        let m = discoveries.steer(boat, inp.move, inp.destination),
-          pull = 0;
-        // in the band after the last ring (voyage.js): only onwards. Steering back is not heard, and with nothing to steer the sea carries her on, slowly
-        if (lane) {
-          const la = Math.atan2(-lane.uz, lane.ux);
-          let d0 = m ? Math.atan2(-m[1], m[0]) - la : 0;
-          d0 = Math.atan2(Math.sin(d0), Math.cos(d0));
-          if (!m || Math.cos(d0) < -0.2) {
-            m = [lane.ux, lane.uz];
-            pull = 1;
-          } else {
-            const w = la + Math.max(-0.6, Math.min(0.6, d0));
-            m = [Math.cos(w), -Math.sin(w)];
-          }
-        }
+        const m = discoveries.steer(boat, inp.move, inp.destination);
         if (m) {
           const want = Math.atan2(-m[1], m[0]);
           let d = want - boat.a;
           d = Math.atan2(Math.sin(d), Math.cos(d));
           boat.a += Math.sign(d) * Math.min(Math.abs(d), TURN * dt);
-          boat.v += ((pull ? 1.1 : SPEED) * Math.max(0.25, Math.cos(d)) - boat.v) * Math.min(1, dt * 1.6);
+          boat.v += (SPEED * Math.max(0.25, Math.cos(d)) - boat.v) * Math.min(1, dt * 1.6);
         } else boat.v *= Math.exp(-dt * 1.1);
         const fx = Math.cos(boat.a),
           fz = -Math.sin(boat.a);
         let nx = boat.x + fx * boat.v * dt,
           nz = boat.z + fz * boat.v * dt;
-        // (and it keeps to the band: never further to the side than `half`, never back behind where it began)
-        if (lane) {
-          const sx = -lane.uz,
-            sz = lane.ux,
-            side = (nx - lane.x0) * sx + (nz - lane.z0) * sz,
-            on = (nx - lane.x0) * lane.ux + (nz - lane.z0) * lane.uz,
-            cs = Math.max(-lane.half, Math.min(lane.half, side)),
-            co = Math.max(0, on);
-          nx = lane.x0 + lane.ux * co + sx * cs;
-          nz = lane.z0 + lane.uz * co + sz * cs;
-        }
         if (discoveries.blocked(nx + fx * 1.15, nz + fz * 1.15)) {
           boat.v = 0;
           nx = boat.x;
@@ -464,13 +464,7 @@ export function ferry(S, ends0) {
             S.confetti(nx + fx * 1.1, WATER_Y + 0.2, nz + fz * 1.1, ['#cfeaf0', '#f6efe2'], 8, undefined, 1.6);
           }
           boat.v = 0;
-        } else
-          place(
-            nx,
-            nz,
-            boat.a,
-            Math.sin(t * 3) * 0.03 + (lane ? (Math.sin(t * 29) * 0.05 + Math.sin(t * 17) * 0.03) * lane.shake : 0)
-          );
+        } else place(nx, nz, boat.a, Math.sin(t * 3) * 0.03);
         if (Math.hypot(boat.x - ends[at].moor[0], boat.z - ends[at].moor[1]) > DOCK + 2) left = true;
         if (Math.hypot(boat.x - ends[at].moor[0], boat.z - ends[at].moor[1]) > 14) wide = true;
         if (boat.v > 0.8 && Math.floor(t * 1.6) !== Math.floor((t - dt) * 1.6)) {
@@ -563,18 +557,19 @@ export function ferry(S, ends0) {
         }
         if (!B.up) {
           B.up = true;
-          B.from = { x: boat.x, z: boat.z, a: boat.a, ux: uni.x, uz: uni.z };
+          B.from = { x: boat.x, z: boat.z, a: boat.a, ux: uni.x, uz: uni.z, gx: girl.x, gz: girl.z };
           B.onUp();
           sfx.whoosh();
           S.confetti(boat.x, WATER_Y + 0.8, boat.z, ['#cfeaf0', '#ffffff', '#9fd3e0', '#8fc3e0'], 30, undefined, 4.2);
         }
-        const k = Math.min(1, (T - B.wait) / 3.45),
+        const e3 = q => (q >= 1 ? 1 : q * q * (3 - 2 * q)),
+          k = Math.min(1, (T - B.wait) / 3.45),
           e = k,
           top = 8.5,
           [tx, ty, tz] = B.to; // (up high, then down onto the arch's top)
         const gy = WATER_Y + 0.4 + (ty - WATER_Y - 0.4) * e + Math.sin(k * Math.PI) * top;
-        girl.x = B.from.x + (tx - B.from.x) * e;
-        girl.z = B.from.z + (tz - B.from.z) * e;
+        girl.x = B.from.gx + (tx - B.from.gx) * e;
+        girl.z = B.from.gz + (tz - B.from.gz) * e;
         girl.lift = gy - girl.y;
         girl.view = 'side';
         girl.face = tx >= B.from.x ? 1 : -1;
@@ -597,7 +592,7 @@ export function ferry(S, ends0) {
           // beyond the right edge until she explores the upper garden.
           span: 18,
           tall: 13,
-          yaw: 0.57 * (1 - k),
+          yaw: 0.57 * (1 - k) + (B.yaw0 === undefined ? 0 : (B.yaw0 - 0.57) * (1 - e3(k / 0.4))),
           clearAir: true,
           rise: 0.17,
           riseTall: 0.3,
@@ -705,14 +700,14 @@ export function ferry(S, ends0) {
   const board = () => {
     if (S.playing() || mode || empty) return;
     const [sx, sz] = ends[at].stand;
-    if (!oarsOk()) {
+    if (!oarsOk() || !knows()) {
       S.walkThen(
         sx,
         sz,
         () => {
           wished++;
           girl.face = Math.sign(boat.x - girl.x) || 1;
-          (S.gear.parrotOar === 'taken' ? thinkParrot : think).show(3, girl);
+          wish(3);
           sfx.rustle();
         },
         0.9
@@ -774,8 +769,8 @@ export function ferry(S, ends0) {
     cine: o => {
       cine = o;
     },
-    lane: o => {
-      lane = o;
+    auto: o => {
+      auto = o;
     },
     previewBlast(x, z) {
       mode = 'sail';
@@ -798,7 +793,7 @@ export function ferry(S, ends0) {
       if (mode !== 'sail') return false;
       allEnds();
       cine = null;
-      lane = null;
+      auto = null;
       mode = 'blast';
       blastQ = {
         t: 0,
@@ -818,10 +813,11 @@ export function ferry(S, ends0) {
       oars: oarsOk(),
       wished,
       wishing: think.on(),
+      thinks: thinkLight.on() ? 'vuurtoren' : thinkParrot.on() ? 'papegaai' : think.on() ? 'roeispanen' : null,
       at,
       lies: ends[at].name,
       mode,
-      lane: !!lane,
+      film: !!auto,
       crossings,
       empty,
       bumps,
@@ -838,17 +834,18 @@ export function ferry(S, ends0) {
       allEnds();
       think.step(dt);
       thinkParrot.step(dt);
+      thinkLight.step(dt);
       // coming near the boat without its oar, she sees it is missing by herself (Oscar, 2026-11-30: "when getting near the boat,
       // we should see a thinking cloud with the missing oar"): once each time she comes up to it
       {
         const d = Math.hypot(girl.x - boat.x, girl.z - boat.z),
           quiet = !S.playing() && !mode && !empty;
         if (d > 4.5) nearBy = false;
-        else if (d < 2.6 && !nearBy && quiet && !oarsOk()) {
+        else if (d < 2.6 && !nearBy && quiet && !(oarsOk() && knows())) {
           nearBy = true;
           wished++;
           girl.face = Math.sign(boat.x - girl.x) || 1;
-          (S.gear.parrotOar === 'taken' ? thinkParrot : think).show(3.4, girl);
+          wish(3.4);
           sfx.rustle();
         }
       }
@@ -867,7 +864,7 @@ export function ferry(S, ends0) {
         const d = dock(at);
         place(d.x, d.z, d.a, Math.sin(time * 1.6) * 0.025 - Math.sin(bob * 14) * 0.07 * bob);
         // she waits at the end of another jetty: the boat rows off out to sea, and comes in to fetch her there
-        const j = !oarsOk()
+        const j = !(oarsOk() && knows())
           ? -1
           : ends.findIndex(
               (e, i) => i !== at && (!e.open || e.open()) && Math.hypot(girl.x - e.stand[0], girl.z - e.stand[1]) < 1.2

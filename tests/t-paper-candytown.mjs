@@ -62,7 +62,7 @@ export default async function (t) {
     await t.sleep(4000); await t.shot('tmp-shots/ct-07-door.png'); await log('door');
   }
   if (part === 'all' || part === 'lift') {
-    if (part === 'lift') await story('Candy island: the gummy bear a rainbow (the cake opens)');
+    if (part === 'lift') await story('Candy island: the cake is open, the star on its top');
     await t.sleep(1500);
     // (since 2026-12-18 the bear sits inside: in at the open arch, and a tap on him)
     await t.ev(`__p.tap('taartdeur')`);
