@@ -69,6 +69,7 @@ export const WORLDS = [
     'kasteeltoren',
     'sneeuw',
     'duik',
+    'vijverduik',
     'kersthuis',
     'kat',
     'raket',
@@ -531,6 +532,8 @@ ORIGIN.grot = [-260, 70];
 
 /** under the beach's pier, seen from the side: where she dives for the boat's oars (set-duik.js) */
 ORIGIN.duik = [-380, 370];
+/** under the village's duck pond, seen from the side (set-vijverduik.js) */
+ORIGIN.vijverduik = [-380, 430];
 
 /** the egg's cave in the forest: a room far beside the world */
 ORIGIN.hol = [-260, 140];

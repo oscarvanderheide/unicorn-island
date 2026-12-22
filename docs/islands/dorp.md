@@ -177,8 +177,9 @@ Built as the brief says, with these changes:
 Built from their walk round the village:
 
 - The pond is not for swimming in (this replaces "jumping into the pond stays", 2026-12-21). A tap on the bubbling ring:
-  without the snorkel she thinks of it; with it she leaps from the south bank and dives. A 2D dive like the beach's, with
-  a secret reward, is wished for: the reward is to be agreed with Oscar first.
+  without the snorkel she thinks of it; with it she leaps from the south bank and dives. First a dive seen from the side
+  (`set-vijverduik.js`, `t-paper-pondcrown`): push the weeds aside, tickle the sleeping carp twice, and under it lies a
+  golden crown, which the baby unicorn wears from then on (agreed with Oscar). Later leaps bring up the small finds.
 - The washing line pays a coin, and nobody hides behind it. The paper airplane lies north of the pond; the paper boat is
   flat paper.
 - Grandma knits to the right of her house before a patch of sunflowers; no lamp post squeezed against the houses; the

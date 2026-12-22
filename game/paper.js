@@ -39,7 +39,7 @@ import {
   KID,
   setLook,
   lookOf,
-  setCoat,
+  setCoat, setCrown,
   coatIndex,
   babySpec
 } from './figures.js';
@@ -78,6 +78,7 @@ import kasteelpuzzel2 from './set-kasteelpuzzel2.js';
 import kasteelpuzzel3 from './set-kasteelpuzzel3.js';
 import sneeuw from './set-sneeuw.js';
 import duik from './set-duik.js';
+import vijverduik from './set-vijverduik.js';
 import boomhut from './set-boomhut.js';
 import blokhut from './set-blokhut.js';
 import kersthuis from './set-kersthuis.js';
@@ -131,6 +132,7 @@ const SETS = {
   kasteelpuzzel3,
   sneeuw,
   duik,
+  vijverduik,
   kersthuis,
   raket,
   maan,
@@ -1190,6 +1192,10 @@ function buildSet(def) {
     },
     /** how dark it is (0 day, 1 night) */
     eve: () => eve,
+    wearCrown: () => {
+      gear.crown = true;
+      wearCoat();
+    },
     hatch: (x, z) => {
       wearCoat();
       coins.reward('uitgekomen', x, 1, z);
@@ -3208,12 +3214,16 @@ const uniSpec = () => FIGS[gear.wings ? 'babyWings' : 'baby'];
 /* Every round of the story has a baby of her own (Oscar, 2026-12-03): gear.coat is this round's coat (figures.js COATS),
    gear.herd the coats of the babies of rounds gone by, who live in the village's pen (pen.js). wearCoat() makes every
    drawing of the baby and the egg again in this round's coat: hers, the dream's, the thought bubbles' (spec.coat) */
-let coatShown = 0;
+let coatShown = 0,
+  crownShown = false;
 function wearCoat() {
-  const n = gear.coat || 0;
-  if (coatIndex(n) === coatIndex(coatShown)) return;
+  const n = gear.coat || 0,
+    c = !!gear.crown; // (the crown is part of the drawing too)
+  if (coatIndex(n) === coatIndex(coatShown) && c === crownShown) return;
   coatShown = n;
+  crownShown = c;
   setCoat(n);
+  setCrown(c);
   for (const f of figures)
     if (f.spec && (f.spec === FIGS.baby || f.spec === FIGS.babyWings || f.spec === EGG || f.spec.coat))
       f.become(f.spec);
@@ -3222,7 +3232,7 @@ function wearCoat() {
 /** she can carry one girl from the moment she has hatched */
 const hatched = () => quest.stage === 'baby';
 /** Her tools (gear.js): what she has for good. A start somewhere beyond the village has them all, like the open gates */
-const gear = { snorkel: false, oars: false, potion: false, wings: false, feathers: [], bits: [], metWitch: false }; // (metWitch: she has met the witch, so the things for her potion can be found: folk.js witch)   // (bits: what she has found for the witch's shrinking potion: potion.js)   // (wings: the witch brewed them from three feathers. There is no growing any more: an old save's `grown` is dropped)
+const gear = { snorkel: false, crown: false, oars: false, potion: false, wings: false, feathers: [], bits: [], metWitch: false }; // (metWitch: she has met the witch, so the things for her potion can be found: folk.js witch)   // (bits: what she has found for the witch's shrinking potion: potion.js)   // (wings: the witch brewed them from three feathers. There is no growing any more: an old save's `grown` is dropped)
 /** the cards that are things, not somebody: nobody gives them a flower (the scarecrow and its birds do count as somebody) */
 const LIFELESS = new Set([
   ...Object.entries(THINGS)
@@ -4728,6 +4738,7 @@ const flight = { on: false, alt: 0, landing: false, landAt: null, flights: 0 },
     'kasteelpuzzel2',
     'kasteelpuzzel3',
     'duik',
+    'vijverduik',
     'kersthuis',
     'maan',
     'diepzee'
@@ -8816,6 +8827,7 @@ window.__p = {
   ), // (`show`: as if the cat were asked, the bubble over the baby)
   gear: o => {
     Object.assign(gear, o || {});
+    if (o && 'crown' in o) wearCoat();
     delete gear.grown;
     uni.become(uniSpec());
     showCoins();

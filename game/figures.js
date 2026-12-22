@@ -1,7 +1,7 @@
 // The figures of the paper world in a simple cut-paper style: few, clean shapes glued onto a white backing card,
 // each piece casting a small shadow on the one below. All face right (the world flips them).
 // The sisters live in kids.js (poses and things to wear), the shapes and the backing card in cut.js.
-import { E, S, C, U, piece, ink, line, eye, swing, WALK } from './cut.js';
+import { E, S, C, U, piece, ink, line, eye, P, swing, WALK } from './cut.js';
 import { kidDraw } from './kids.js';
 import { drawWing } from './wing.js';
 export { rng, paperCanvas, cutout, WALK } from './cut.js';
@@ -102,6 +102,26 @@ let coatNow = 0;
 export const setCoat = n => (coatNow = n);
 export const coatIndex = (n = coatNow) => ((n % COATS.length) + COATS.length) % COATS.length;
 export const coat = (n = coatNow) => COATS[coatIndex(n)];
+let crownNow = false;
+/** her baby wears the crown from the bottom of the duck pond (set-vijverduik.js); the pen's babies never do */
+export const setCrown = v => (crownNow = !!v);
+function crown(g, x, y) {
+  piece(
+    g,
+    '#F2C65C',
+    P([
+      [x - 16, y + 3],
+      [x - 19, y - 18],
+      [x - 8, y - 9],
+      [x, y - 23],
+      [x + 8, y - 9],
+      [x + 19, y - 18],
+      [x + 16, y + 3]
+    ]),
+    0.8
+  );
+  piece(g, '#E98FB0', E(x, y - 6, 4, 4.5), 0.3);
+}
 const starPts = (x, y, R, r = R * 0.45, rot = 0) => {
   const p = [];
   for (let i = 0; i < 10; i++) {
@@ -154,7 +174,7 @@ function babyMark(g, u, x, y, k = 1) {
   }
 }
 /** the baby: round and chubby, no neck, a little horn */
-export function drawBaby(g, f, wing = false, u = coat()) {
+export function drawBaby(g, f, wing = false, u = coat(), crowned = crownNow) {
   const s = swing(f);
   piece(g, u.shade, C(82, 150, 84 - s * 6, 176, 10.5));
   piece(g, u.hoof2, E(86 - s * 6, 182, 12, 7));
@@ -218,11 +238,12 @@ export function drawBaby(g, f, wing = false, u = coat()) {
     [168, 36],
     [177, 34]
   ]);
+  if (crowned) crown(g, 162, 58);
   eye(g, 174, 90, 5.6);
   ink(g, 'rgba(240,120,150,.4)', E(172, 108, 8, 5.5));
 }
 /** the baby walking towards us: round chest, big face, two front legs stepping */
-export function drawBabyFront(g, f, wing = false, u = coat()) {
+export function drawBabyFront(g, f, wing = false, u = coat(), crowned = crownNow) {
   const s = swing(f),
     cx = 110,
     l1 = Math.max(0, s) * 8,
@@ -320,9 +341,10 @@ export function drawBabyFront(g, f, wing = false, u = coat()) {
     g.stroke();
     g.restore();
   }
+  if (crowned) crown(g, cx, 57);
 }
 /** the baby walking away: her round bottom with the curly tail, the back of her head and mane, the horn tip */
-export function drawBabyBack(g, f, wing = false, u = coat()) {
+export function drawBabyBack(g, f, wing = false, u = coat(), crowned = crownNow) {
   const s = swing(f),
     cx = 110,
     l1 = Math.max(0, s) * 8,
@@ -381,6 +403,7 @@ export function drawBabyBack(g, f, wing = false, u = coat()) {
   piece(g, u.mint, E(cx + 7 + k, 142, 9, 12, -0.3), 0.7);
   piece(g, u.lilac, E(cx - 7 + k, 134, 10, 12, 0.3), 0.7);
   piece(g, u.pink, E(cx + k, 120, 13, 15), 0.7);
+  if (crowned) crown(g, cx, 58);
 }
 /** the grown unicorn: tall and slender, a long horn, a flowing mane and tail, wings folded on her side */
 export function drawGrown(g, f, wing = true) {
@@ -887,15 +910,15 @@ export function babySpec(n, wings = false) {
       base = FIGS[wings ? 'babyWings' : 'baby'];
     babySpecs.set(key, {
       ...base,
-      draw: (g, f) => drawBaby(g, f, wings, u),
-      front: (g, f) => drawBabyFront(g, f, wings, u),
-      back: (g, f) => drawBabyBack(g, f, wings, u),
+      draw: (g, f) => drawBaby(g, f, wings, u, false),
+      front: (g, f) => drawBabyFront(g, f, wings, u, false),
+      back: (g, f) => drawBabyBack(g, f, wings, u, false),
       ...(wings
         ? {
             bare: {
-              draw: (g, f) => drawBaby(g, f, false, u),
-              front: (g, f) => drawBabyFront(g, f, false, u),
-              back: (g, f) => drawBabyBack(g, f, false, u)
+              draw: (g, f) => drawBaby(g, f, false, u, false),
+              front: (g, f) => drawBabyFront(g, f, false, u, false),
+              back: (g, f) => drawBabyBack(g, f, false, u, false)
             }
           }
         : {}),

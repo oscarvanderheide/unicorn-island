@@ -15,7 +15,7 @@ export default async function (t) {
   await t.ev(`__p.tap('vijverduik')`);
   ok(await until(`__p.toy('vijver').wishing`, 8), 'without the snorkel she thinks of it');
   ok(await t.ev(`__p.toy('vijver').dives === 0`), 'and does not dive');
-  await t.ev(`__p.gear({ snorkel: true })`); await t.sleep(3200);
+  await t.ev(`__p.gear({ snorkel: true, crown: true })`); await t.sleep(3200); // (the crown had: the pond's small finds)
   await t.shot('tmp-shots/pond-0.png');
   for (const [i, kind] of [[1, 'laars'], [2, 'kikker'], [3, 'badeendje']]) {
     await t.ev(`__p.tap('vijverduik')`);

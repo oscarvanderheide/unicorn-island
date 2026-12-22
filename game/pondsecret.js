@@ -189,6 +189,23 @@ export function pondSecret(S, at, ground, shore, ducks = []) {
     );
   };
   S.tap(g, dive, 'vijverduik');
+  // back up out of the depths: from the ring, a leap onto the bank (the way down is only S.through, never walked into)
+  let up = -1;
+  const emerge = () => {
+    up = 0;
+    girl.g.visible = true;
+    // (her baby waits on the bank beside where she will land, not on top of it)
+    if (!S.uni.away) {
+      S.uni.x = bx + 1.2;
+      S.uni.z = bz + 0.1;
+    }
+    S.play(film);
+    leap(0, wx, wz, DEEP, bx, bz, 0);
+    sfx.splash();
+    sfx.boing();
+    splash(wx, wz, 18, 3);
+  };
+  S.door('vijverduik', [at[0], at[1], at[0] + 0.01, at[1] + 0.01], shore, [0, -1], false, emerge, null, () => false);
   const held = f => {
     const h = S.head();
     f.x = h.x;
@@ -222,6 +239,20 @@ export function pondSecret(S, at, ground, shore, ducks = []) {
         rubber.face = lead ? lead.face : 1;
       }
       think.step(dt);
+      if (up >= 0) {
+        up += dt;
+        const k = Math.min(1, up / LEAP);
+        film.look = [wx, wz];
+        leap(k, wx, wz, DEEP, bx, bz, 0);
+        if (k >= 1) {
+          up = -1;
+          girl.lift = 0;
+          girl.floatY = undefined;
+          girl.poseName = null;
+          if (S.playing() === film) S.stopPlay();
+        }
+        return;
+      }
       if (t <= -1) return;
       const was = t;
       t += dt;
@@ -235,6 +266,17 @@ export function pondSecret(S, at, ground, shore, ducks = []) {
         sfx.splash();
         splash(wx, wz, 16, 2.8);
         girl.g.visible = false;
+        // (as long as the crown lies down there, the leap goes on into the depths, seen from the side)
+        if (!S.gear.crown) {
+          t = -1;
+          n--;
+          girl.lift = 0;
+          girl.floatY = undefined;
+          girl.poseName = null;
+          if (S.playing() === film) S.stopPlay();
+          S.through('vijverduik');
+          return;
+        }
       }
       // the leap back out, at the end
       if (back) {
