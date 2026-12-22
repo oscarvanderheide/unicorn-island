@@ -108,7 +108,7 @@ export function dog(S, x, z, theBall = null) {
   f.x = hx;
   f.z = hz;
   f.face = 1;
-  (S.nudgers = S.nudgers || []).push(f); // (lying fruit is nudged aside as it runs: applestack.js)
+  (S.nudgers = S.nudgers || []).push(f); // (lying fruit is nudged aside as it runs: loosefruit.js)
   let chase = theBall,
     mode = 'wait',
     t = 0,
@@ -277,7 +277,7 @@ export function dog(S, x, z, theBall = null) {
       }
       return;
     }
-    // (the ball, or anything else rolling that is hers to fetch: the stall's apples, applestack.js)
+    // (the ball, or anything else rolling that is hers to fetch: the stall's apples, loosefruit.js)
     if (mode === 'follow') {
       const r = [theBall, ...(S.rollers || [])].find(b => b && !b.held && b.moving() && dist(b.x, b.z) < 14);
       if (r) {

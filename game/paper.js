@@ -511,7 +511,7 @@ function lollipop(x, z, y, r, col, col2, seed, stickH = 1.25) {
     t.wob = 1;
     sfx.rustle();
     if (sets.some(q => q.table?.shake(t))) return;
-    // (a tree with fruit of its own, the village's orchard: its apples or pears, applestack.js)
+    // (a tree with fruit of its own, the village's orchard: its apples or pears, loosefruit.js)
     if (t.onShake) return t.onShake();
     shake(t);
   });
@@ -874,7 +874,7 @@ const WATCH = {
  *  spots each, the world's measure, picked from the island's map */
 const HIDES = {
   dorp: [
-    // (the kennel on the grass east of grandma's house, past the forest's way; the apple crates further up that way; the
+    // (the kennel on the grass east of grandma's house, past the forest's way; the rose bush further up that way; the
     // washing line on the lawn west of her door, with only grass behind it: Oscar, 2026-12-21)
     [12.9, 0.4],
     [11.9, -3.3],

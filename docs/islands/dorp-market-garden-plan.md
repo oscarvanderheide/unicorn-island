@@ -34,11 +34,40 @@ big trees with it), fruit trees (moved to the wheel), the loose apples and the d
 **Build order:** the flower table alone in a small test page first (`physical-toy-design`); then land, hedge, greenhouse
 and planting; then the apple run and the woman; then bouquets and window boxes. Oscar looks after each.
 
-## Built (2026-12-22, the same evening; awaiting Oscar's look)
+## Reworked (2026-12-22, late): the flower lady and the apple wheel
+
+Oscar, after playing it: "I think there should be a flower lady. So who will sort of hint at you giving her flowers, and
+then she will make a bouquet. And then, a sort of hint that we can decorate a house with it would be nice ... near the
+flower or the flower area maybe. The cart, you know what? Get rid of the cart. We also have the crates with apples. And
+right now it's near the doghouse, but it serves no purpose there ... the water wheel could be used to fill the crates. Once
+they're full, ... when you click on it, that by accident they open up or something and the apples are all everywhere. And
+then we should be able to put the apples back into the crates, not directly, but by using the water wheel. So it should not
+fill automatically from the apples in the trees, but by us manually putting apples in there ... it's buggy sometimes when
+the apples ... slide down on the wooden structure. Make sure it looks tight ... the water could be made a bit wider, at
+least where the water wheel is".
+
+- **Gone:** the cart, its heap, the woman catching and fetching apples, trees over the trough, fruit dropping by itself.
+- **Apple run** (`applerun.js`, places in `rolling.js` `RUN`), from the lane westward: a low trough, the wheel (it turns with
+  the stream, so it takes fruit up on its east side), two gutters, two crates. All of it stands in one upright plane and the
+  fruit is real balls in that plane (`rolling.js`, tried without the game by `t-rolling.mjs`). The old fruit hung a hand
+  above the wood (the card's middle was taken for the ball's) and was led from plank to plank.
+- **Crates:** five fill one; full, a tap bursts it. Holding fruit, a tap on a crate only makes the trough wave.
+- **Under a finger** (Claude's idea): loose fruit can be dragged to the trough, besides carried there one by one.
+- **Upper gutter tilted back** holds a row; the lower one chooses the crate.
+- **The pool** at the wheel is twice the brook's width (`brookWide` in `set-dorp.js`; `ribbon` takes a width that varies).
+- **Flower lady** (`flowerlady.js`), west of the lane just inside the hedge, two pails beside her. Her thought: a bouquet of
+  three, those she has in colour, the others white. Two are there from the start, so the first flower makes a bouquet. Then
+  she thinks of a house with flowers under its windows, and near a house the bouquet's flowers peep up out of its boxes
+  (Claude's idea). A new petal shape comes with each bouquet now, not with a basket of apples.
+- **Hiding place:** the crates by the kennel became grandma's rose bush (`seek.js`), so two hiding places are left there.
+- **Tests:** `t-dorp-garden.mjs` (`ONLY=flowers|crates|tilt|bouquet`, `LOOK=1` for real pictures). Toys: `waterrad`,
+  `bloemenvrouw`, `fruit`.
+
+## Built first (2026-12-22, the same evening; what stands above has replaced its cart and its run)
 
 - **Files:** `ownflower.js` (a flower as one word, its petals and drawing), `flowertable.js` (the sheet), `flowertable.html`
   (the sheet alone, to try), `greenhouse.js`, `flowerplot.js` (heaps, growing, what each petal does), `applerun.js`,
-  `market.js` (cart, woman, bouquet, window boxes). Tests: `t-dorp-garden.mjs` (`ONLY=flowers|run|fetch|full|bouquet`),
+  `market.js` (cart, woman, bouquet, window boxes; now `flowerlady.js`). Tests: `t-dorp-garden.mjs` (`ONLY=flowers|run|fetch|full|bouquet`),
   `t-dorp-gardenwalk.mjs`. Toys: `kas`, `bloementuin`, `waterrad` (the run), `kraam`.
 - **Saved** in `gear.tuin`: `spots` (what stands in each heap), `shapes` (petals she has cut beyond the first four),
   `known`, `boxes` (each house's flowers).

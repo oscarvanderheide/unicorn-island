@@ -1,4 +1,4 @@
-// The orchard's fruit trees and hammock (applestack.js, hammock.js): a real tap on an orchard tree and its fruit drops and
+// The orchard's fruit trees and hammock (loosefruit.js, hammock.js): a real tap on an orchard tree and its fruit drops and
 // rolls; she picks up a pear and gives it to the dog... or puts it in the stall's basket; a real tap on the hammock and she
 // climbs in; pushes in time swing it till she tips out.
 //   SERVE=8840 PORT=9441 node cdp.mjs tests/t-dorp-orchard.mjs
@@ -12,7 +12,7 @@ export default async function (t) {
   await t.go(`http://127.0.0.1:${port}/game/?set=dorp&test`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1500);
-  const st = () => t.ev(`__p.toy('kraam').stack`),
+  const st = () => t.ev(`__p.toy('fruit')`),
     ham = () => t.ev(`__p.toy('hangmat')`);
   const until = async (fn, secs = 30) => {
     for (let i = 0; i < secs * 4; i++) {

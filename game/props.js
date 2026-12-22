@@ -218,7 +218,7 @@ export function bouquet(S) {
       if (!hand) return false;
       // (which flower it was, for whoever keeps it: grandma puts it in her hair, gifts.js)
       S.shared.gave = { kind: hand.o.kind, v: hand.o.v || 0 };
-      // (a whole bunch in paper: one of its flowers is worn, the rest goes into their window boxes, market.js)
+      // (a whole bunch in paper: one of its flowers is worn, the rest goes into their window boxes, flowerlady.js)
       const all = flowersIn(hand.o.kind);
       if (all) {
         S.shared.gave = { kind: all[0][0], v: all[0][1] };

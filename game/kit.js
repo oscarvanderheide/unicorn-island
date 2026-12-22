@@ -419,6 +419,8 @@ export function ribbon(line, w, seed, wob = 0.09) {
   mid.push(line[n - 1]);
   const left = [],
     right = [];
+  // (w: how wide it is, or how wide at each point: a function of x, z)
+  const wide = typeof w === 'function' ? w : () => w;
   mid.forEach(([x, z], i) => {
     const [px, pz] = mid[Math.max(0, i - 1)],
       [qx, qz] = mid[Math.min(mid.length - 1, i + 1)],
@@ -426,8 +428,8 @@ export function ribbon(line, w, seed, wob = 0.09) {
       nx = -(qz - pz) / l,
       nz = (qx - px) / l;
     const end = Math.min(1, 0.55 + Math.min(i, mid.length - 1 - i) * 0.15); // the ends are cut round
-    const hl = (w / 2) * end * (1 + wob * Math.sin(i * 0.7 + ph) + (R() - 0.5) * 0.05),
-      hr = (w / 2) * end * (1 + wob * Math.sin(i * 0.5 + ph * 2) + (R() - 0.5) * 0.05);
+    const hl = (wide(x, z) / 2) * end * (1 + wob * Math.sin(i * 0.7 + ph) + (R() - 0.5) * 0.05),
+      hr = (wide(x, z) / 2) * end * (1 + wob * Math.sin(i * 0.5 + ph * 2) + (R() - 0.5) * 0.05);
     left.push([x + nx * hl, z + nz * hl]);
     right.push([x - nx * hr, z - nz * hr]);
   });
