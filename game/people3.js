@@ -962,7 +962,115 @@ function drawVader(g, f) {
   for (const [hx, hy] of hold) piece(g, sk, E(hx, hy, 6, 9), 0.5);
 }
 
+/* ---------- the bridge keeper ---------- */
+// stout and jolly, in a long yellow oilskin coat, a yellow rain hat with a wide brim and red rubber boots, grey curls under
+// the hat. 0 stands with both hands on the tummy, 1 scratches the head, 2 laughs with an arm up, 3 an idea: a finger up
+function drawBrugwachter(g, f) {
+  const cx = 104,
+    [sk, sk2] = SKIN.rose,
+    COAT = '#EDBE4A',
+    COAT2 = '#D3A136',
+    BOOT = '#C95A52',
+    BOOT2 = '#A94741',
+    CURL = '#B9B3BF';
+  leg(g, COAT2, BOOT2, [cx - 15, 262], [cx - 16, 284], [cx - 16, 302], 13);
+  leg(g, COAT2, BOOT, [cx + 14, 262], [cx + 15, 284], [cx + 16, 303], 13);
+  // the far arm
+  sleeve(g, COAT2, [cx - 20, 170], [cx - 48, 208], [cx - 22, 232]);
+  hand(g, sk2, [cx - 18, 233], 9);
+  piece(
+    g,
+    COAT,
+    S([
+      [cx - 30, 140],
+      [cx + 30, 140],
+      [cx + 46, 186],
+      [cx + 54, 270],
+      [cx, 278],
+      [cx - 54, 270],
+      [cx - 46, 186]
+    ])
+  );
+  piece(
+    g,
+    COAT2,
+    P([
+      [cx - 22, 140],
+      [cx + 4, 160],
+      [cx + 24, 140]
+    ]),
+    0.5
+  );
+  line(g, COAT2, 3, [
+    [cx + 8, 162],
+    [cx + 11, 272]
+  ]);
+  ink(g, '#7A5A3E', U(E(cx + 1, 184, 3.6, 4.6), E(cx + 2, 210, 3.6, 4.6), E(cx + 3, 236, 3.6, 4.6)));
+  // the near arm
+  if (f === 2) {
+    sleeve(g, COAT, [cx + 22, 168], [cx + 54, 148], [cx + 62, 112]);
+    hand(g, sk, [cx + 63, 108], 11);
+  } else if (f === 1) {
+    sleeve(g, COAT, [cx + 22, 168], [cx + 60, 152], [cx + 48, 92]);
+    hand(g, sk, [cx + 45, 88], 10);
+  } else if (f === 3) {
+    sleeve(g, COAT, [cx + 22, 168], [cx + 58, 172], [cx + 66, 136]);
+    piece(g, sk, C(cx + 68, 130, cx + 71, 108, 5, 4.5));
+    hand(g, sk, [cx + 67, 131], 10);
+  } else {
+    sleeve(g, COAT, [cx + 22, 168], [cx + 48, 206], [cx + 22, 226]);
+    hand(g, sk, [cx + 17, 228], 10);
+  }
+  head(g, cx + 5, 96, f === 1 ? -0.1 : f === 2 ? 0.07 : 0, {
+    skin: [sk, sk2],
+    ear: true,
+    mouth: f === 1 ? 'oh' : f === 2 ? 'laugh' : 'smile',
+    eyes: f === 2 ? 'glad' : 'open',
+    back: (_, r) => piece(g, CURL, U(E(-r + 4, 8, 15, 15), E(-r + 12, 24, 13, 12), E(-r + 2, -8, 13, 14))),
+    top: (_, r) => {
+      piece(g, CURL, U(E(-r + 12, -4, 10, 12), E(r - 12, -r + 22, 10, 7), E(4, -r + 19, 12, 7)), 0.5);
+      // the rain hat: a round crown and a brim that dips down behind
+      piece(
+        g,
+        COAT,
+        S([
+          [-r + 3, -r + 18],
+          [-r + 8, -r - 10],
+          [2, -r - 22],
+          [r - 8, -r - 8],
+          [r - 2, -r + 18]
+        ])
+      );
+      piece(
+        g,
+        COAT2,
+        S([
+          [-r - 22, -r + 34],
+          [-r - 4, -r + 15],
+          [0, -r + 9],
+          [r + 4, -r + 11],
+          [r + 24, -r + 20],
+          [r + 6, -r + 23],
+          [0, -r + 21],
+          [-r + 2, -r + 28]
+        ]),
+        0.7
+      );
+    }
+  });
+}
+
 export const PEOPLE3 = {
+  // the keeper of the drawbridge to the forest (drawbridge.js)
+  brugwachter: {
+    w: 210,
+    h: 330,
+    draw: drawBrugwachter,
+    frames: 4,
+    size: 1.6,
+    does: ['stands', 'scratches the head', 'cheers', 'has an idea'],
+    feet: 104
+  },
   vader: { w: 200, h: 264, draw: drawVader, frames: 4, size: 1.32, does: ['reads', 'dozes', 'starts', 'pretends'] },
   // the fruit picker by the cart in the orchard (applestack.js, props.js stall): her basket is a card of its own in her
   // arms, so that what she is given can lie in it

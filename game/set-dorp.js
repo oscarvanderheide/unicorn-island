@@ -43,6 +43,7 @@ import { inOval } from './flora.js';
 import { hammock } from './hammock.js';
 import { STORY } from './story.js';
 import { hut } from './fortune.js';
+import { drawbridge } from './drawbridge.js';
 import { cardField } from './cardfield.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, windowLady, sillCat, postman } from './villagers.js';
@@ -354,14 +355,41 @@ export default {
     // (no stone cheek down the stair's west side: Oscar, 2026-12-21, "this part of the stairs is not necessary". Off the
     // upper treads the drop keeps her on them by itself)
 
+    // (its middle is a drawbridge, drawbridge.js: a leaf two poles' spaces long, from the second pair of poles northward)
+    const HINGE = NORTH.z1 - 3.4,
+      LEAF_LEN = 3.4;
     for (let z = NORTH.z0; z < NORTH.z1; z += 0.32)
-      root.add(slab(rect(NORTH.x0 - 0.05, z, NORTH.x1 + 0.05, z + 0.28), DECK, 0.06, P('thing'), edgeMat));
+      if (z + 0.28 < HINGE - LEAF_LEN + 0.04 || z > HINGE - 0.04)
+        root.add(slab(rect(NORTH.x0 - 0.05, z, NORTH.x1 + 0.05, z + 0.28), DECK, 0.06, P('thing'), edgeMat));
     for (let x = EAST.x0; x < EAST.x1; x += 0.32)
       root.add(slab(rect(x, EAST.z0 - 0.05, x + 0.28, EAST.z1 + 0.05), DECK, 0.06, P('thing'), edgeMat));
-    for (let z = NORTH.z1 - 1.7; z > NORTH.z0 + 0.6; z -= 1.7)
-      for (const x of [NORTH.x0, NORTH.x1]) put(box(0.12, 1.6, 0.12, 'dark'), x, DECK - 0.6, z);
-    for (let x = 8.3 * K + 2; x < EAST.x1 - 0.6; x += 1.7)
-      for (const z of [EAST.z0, EAST.z1]) put(box(0.12, 1.6, 0.12, 'dark'), x, DECK - 0.6, z);
+    // (the poles along the edges are solid: Oscar, 2026-12-22, "i can just walk through them. thats a bit strange")
+    const pole = (x, z) => {
+        put(box(0.12, 1.6, 0.12, 'dark'), x, DECK - 0.6, z);
+        S.solid({ x, z, r: 0.06 });
+      },
+      northPoles = [],
+      eastPoles = [];
+    for (let z = NORTH.z1 - 1.7; z > NORTH.z0 + 0.6; z -= 1.7) northPoles.push(z);
+    for (let x = 8.3 * K + 2; x < EAST.x1 - 0.6; x += 1.7) eastPoles.push(x);
+    // (none under the leaf; its hinge has tall posts of its own)
+    for (const z of northPoles)
+      if (z > HINGE + 0.1 || z < HINGE - LEAF_LEN + 0.1) for (const x of [NORTH.x0, NORTH.x1]) pole(x, z);
+    for (const x of eastPoles) for (const z of [EAST.z0, EAST.z1]) pole(x, z);
+    // where she walks on such a bridge: the planks' whole width at both ends, narrowing before the first pole to a strip
+    // between the two rows, so she glides along beside them and never catches on one. `a`, `b`: its ends, `p`, `q`: its first
+    // and last pole along it, `c`: its middle line
+    const between = (a, b, p, q, c, along) =>
+      [
+        [a, -0.6],
+        [p - 0.35, -0.34],
+        [q + 0.35, -0.34],
+        [b, -0.6],
+        [b, 0.6],
+        [q + 0.35, 0.34],
+        [p - 0.35, 0.34],
+        [a, 0.6]
+      ].map(([t, sv]) => (along === 'z' ? [c + sv, t] : [t, c + sv]));
 
     // the pond: a sheet of water lying in the green; nobody walks on it
     // the pond lies well west of the playground, in the middle of the west lobe (Oscar: they were too close)
@@ -617,15 +645,19 @@ export default {
     archbridge(S, ISLE_BRIDGE[0], ISLE_BRIDGE[1], H_GRASS, 1.3, 0.55);
     S.floor(H_GRASS, GRASS);
     S.floor(H_GRASS, ISLE.GRASS);
-    S.floorBox(DECK, NORTH.x0, NORTH.z0, NORTH.x1, NORTH.z1);
+    S.floor(DECK, between(NORTH.z0, NORTH.z1, northPoles.at(-1), northPoles[0], 6 * K, 'z'));
     // A tap on the narrow planks carries on to the far landing. A new tap can redirect her.
     S.groundTap((x, z) => {
       if (x < NORTH.x0 - 0.18 || x > NORTH.x1 + 0.18 || z < NORTH.z0 - 0.4 || z > NORTH.z1) return false;
+      if (gate.shut()) {
+        gate.ask();
+        return true;
+      }
       const south = z > S.girl.z;
       S.walkThen(6 * K, south ? NORTH.z1 + 1.35 : NORTH.z0 - 1.6, () => {});
       return true;
     });
-    S.floorBox(DECK, EAST.x0, EAST.z0, EAST.x1, EAST.z1);
+    S.floor(DECK, between(EAST.x0, EAST.x1, eastPoles[0], eastPoles.at(-1), 2.4 * K, 'x'));
     S.floor(H_SAND, SAND, 0.22);
     const riseAt = (x, z) => {
       for (const r of RISES) if (inPoly(r.pts, x, z)) return r.h;
@@ -1410,6 +1442,18 @@ export default {
     // (Oscar, 2026-11-28: not brambles any more. The witch's growing potion went wrong: a pumpkin as big as a house sits on the
     // bridge, and her shrinking potion makes it small again: pumpkin.js, potion.js)
     const thorns = pumpkin(S, 8.3 * K + 3.6, DECK, 2.4 * K, 1.2, potion, STORY.drankje, 0);
+    // the drawbridge to the forest, its winch on the lawn left of the landing and its keeper between the two
+    const gate = drawbridge(S, {
+      x: 6 * K,
+      hinge: HINGE,
+      len: LEAF_LEN,
+      y: DECK,
+      ground: H_GRASS,
+      wood: GREY.thing,
+      dark: GREY.dark,
+      winch: [7.9, -9.7],
+      keeper: [8.95, -9.55]
+    });
     // the clothes shop with its shopkeeper, on the green between the square and the unicorns' meadow (props.js shop); and coins lying about, here and there
     const theShop = shop(S, SHOP[0], SHOP[1], H_GRASS, SHOP_YAW);
     // the fortune-teller cat's hut: go in for a hint (fortune.js, set-kat.js). Tucked away past the duck pond in a ring of pines
@@ -1885,7 +1929,8 @@ export default {
       [-15.3, -13.2],
       [-16.4, -10.6],
       [-13.4, -15.3],
-      ...NOTCHES.flatMap(N => [N.at(N.tIn - 0.5, N.half + 0.9), N.at(N.tIn - 0.5, -N.half - 0.9)])
+      // (not left of the forest's landing: the drawbridge's keeper stands there)
+      ...NOTCHES.flatMap((N, i) => [N.at(N.tIn - 0.5, N.half + 0.9), ...(i ? [N.at(N.tIn - 0.5, -N.half - 0.9)] : [])])
     ];
     for (const [cx, cz] of clumps)
       inOval(R, cx, cz, 0.6, 0.38, 5, 0.17, grassOk).forEach(([x, z]) =>
@@ -1962,6 +2007,7 @@ export default {
         for (const b of Object.values(flies)) b.step(e);
         for (const b of benches) b.step(e);
         thorns.step(e);
+        gate.step(e);
         for (const q of Object.values(folk)) q.step(e);
         for (const w of wearers) w.step();
         omaKnoop.step(e);
@@ -1994,6 +2040,7 @@ export default {
         kraam: theStall,
         hangmat: theHammock,
         braam: thorns,
+        ophaalbrug: gate,
         pompoen: thorns,
         molen: mills[0],
         fontein: theFountain,
@@ -2113,6 +2160,20 @@ export default {
           play: false
         }, // the bridge to the forest: low and close behind her, the wood a wall ahead (Oscar, 2026-12-19: "when walking on the bridge to the forest, right now camera zooms out to show forest overview. but thats exactly what i dont want anymore")
         {
+          name: 'brugwachter',
+          zone: [6.4, -11.9, 11.7, -8.1],
+          ax: 9.7,
+          az: -10.6,
+          fx: 0.12,
+          fz: 0.3,
+          span: 9.5,
+          tall: 7,
+          rise: 0.24,
+          dof: 0.5,
+          range: 3,
+          play: false
+        }, // the drawbridge's keeper and winch: as low and close as on the bridge, so grandma's house stays out of the picture
+        {
           name: 'appelbaan',
           zone: [-13.4, 8.0, -2.5, 12.6],
           ax: -7.2,
@@ -2164,6 +2225,7 @@ export default {
         bloemen: [-5.4, 19.4],
         border: [-6.4, 16.6],
         north: [6 * K, -5.5 * K - 3.5],
+        gate: [6 * K, -8.6],
         east: [8.3 * K + 1.9, 2.4 * K],
         thorns: [8.3 * K + 2.5, 2.4 * K],
         jetty: fromJetty.into,

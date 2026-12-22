@@ -111,6 +111,68 @@ export const CAVE = {
   }
 };
 
+/** her purple hut on its islet, among its pines: what the drawbridge's keeper thinks of (drawbridge.js) */
+export const PURPLEHUT = {
+  w: 200,
+  h: 200,
+  frames: 1,
+  size: 1,
+  draw(g) {
+    for (const [x, h] of [
+      [28, 104],
+      [172, 92]
+    ]) {
+      piece(g, '#8D6A48', C(x, 166, x, 180, 4, 4), 0.4);
+      for (const k of [0, 0.28, 0.56])
+        piece(
+          g,
+          '#5E8A63',
+          P([
+            [x - 24 * (1 - k * 0.6), 168 - h * k],
+            [x, 168 - h * (k + 0.46)],
+            [x + 24 * (1 - k * 0.6), 168 - h * k]
+          ]),
+          0.4
+        );
+    }
+    piece(
+      g,
+      '#C9B4EE',
+      P([
+        [58, 96],
+        [142, 96],
+        [142, 180],
+        [58, 180]
+      ])
+    );
+    piece(
+      g,
+      '#9A7FD0',
+      P([
+        [44, 104],
+        [100, 24],
+        [156, 104]
+      ])
+    );
+    piece(g, GOLD, star(100, 22, 19), 0.6);
+    piece(
+      g,
+      '#4B3D6A',
+      SM([
+        [82, 180],
+        [82, 142],
+        [100, 124],
+        [118, 142],
+        [118, 180]
+      ]),
+      0.4
+    );
+    ink(g, GOLD, star(70, 122, 8));
+    ink(g, GOLD, star(130, 122, 8));
+    piece(g, '#7FA676', E(100, 182, 92, 10), 0.5);
+  }
+};
+
 /** frames: 0 waiting (eyes open, paws on the table), 1 the magic (paws up over the ball, eyes shut), 2 a purr (happy eyes) */
 export const KAT = {
   w: 260,

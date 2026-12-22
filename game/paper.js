@@ -4242,6 +4242,7 @@ function goHome() {
     gear.metWitch = false;
     delete gear.sawPumpkin;
     delete gear.sawCave;
+    delete gear.bridgeDown;
     delete gear.parrotOar;
     delete gear.rainbowWake;
     delete gear.cubsHome;
@@ -6691,6 +6692,9 @@ function restoreSave(sv) {
   gear.feathers = [...(gear.feathers || [])];
   gear.bits = [...(gear.bits || [])];
   if (gear.bits.length || gear.potion) gear.metWitch = true;
+  // (a first game from before the drawbridge that has been in the forest already: it stays open)
+  if (quest.stage === 'zoek' && !gear.sawCave && !gear.cycle && (gear.forestHeard || gear.forestAwake))
+    gear.bridgeDown = true;
   wearCoat();
   uni.become(uniSpec());
   purse.coins = sv.coins || 0;
@@ -6953,6 +6957,7 @@ const STORY_POINTS = [
       ['The dream (a new game)', null],
       ['Morning: looking for the egg', { stage: 'zoek', at: ['dorp', 'start'] }],
       ['The fortune teller: where is the egg?', { stage: 'zoek', at: ['kat', 'start'] }],
+      ['The drawbridge: the keeper lets her', { stage: 'zoek', gear: { sawCave: true }, at: ['dorp', 'gate'] }],
       ['The forest asleep: the harpist', { stage: 'zoek', at: ['bos', 'start'] }],
       ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true }, at: ['bos', 'crossing'] }],
       ['The egg found, in its cave', { stage: 'ei', at: ['hol', 'start'], seen: ['ei'] }],
@@ -9487,6 +9492,8 @@ window.__p = {
     return (sets.find(q => q.name === name) || set).places;
   },
   names: () => sets.map(q => [q.name, Object.keys(q.names)]),
+  /** (for tests) the solids of the set called `name`, in the world's measure */
+  solids: name => sets.find(q => q.name === name).solids.map(({ x, z, r }) => ({ x, z, r })),
   /** steer the toy she is on (the boat) towards a place in the world, as a tap on the water does */
   sail(x, z) {
     steerTo = [x, z];

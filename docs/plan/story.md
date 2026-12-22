@@ -741,5 +741,13 @@ fortune tellers ball will tell show us the cave."
   ball or the table starts a film of 13 s: one bubble over both with the egg on a night sky, the cat nods, the ball shows the
   cave (`CAVE` in `fortune.js`), they cheer. `S.gear.sawCave` is set and cleared at every new dream; asked again, the ball shows
   the cave without the film. Story point "The fortune teller: where is the egg?", test `tests/t-paper-katei.mjs`.
-- **Not built, the gate**: proposed to Oscar: a drawbridge whose keeper sends them to the purple hut, and lets her crank it down once
-  `sawCave` is set. He has not chosen yet.
+- **Built, the gate** (`drawbridge.js`; Claude's idea, Oscar: "the drawbridge idea sounds nice yes"): the middle of the forest bridge
+  stands straight up on ropes; the keeper (`brugwachter` in `people3.js`) and the winch stand on the lawn left of the landing. A tap
+  on the keeper, the winch or the bridge: before the hut she thinks of the egg, the keeper wonders and thinks of the purple hut;
+  after it (`sawCave`) she thinks of the cave and may turn the wheel: a tap is about a third of a turn, a held finger goes on, three turns in
+  all, and the planks stay where she leaves them. Nothing announces from afar that it can be opened: opening it is the reveal.
+  `S.gear.bridgeDown` keeps it down for the round; every new dream it is up again. A first game that has been in the forest already,
+  and any start in the forest, finds it down. It is Oscar's exception to "no closed-off areas in the village" (2026-12-20).
+  Story point "The drawbridge: the keeper lets her", test `tests/t-paper-drawbridge.mjs` (`PART=shut|open|saves`).
+- **The poles** along the village's two long bridges are solid, and she walks in a strip between them (`between` in `set-dorp.js`;
+  Oscar: "i can just walk through them"). Test `tests/t-paper-bridgepoles.mjs`.
