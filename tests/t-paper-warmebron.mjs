@@ -280,9 +280,19 @@ export default async function (t) {
     await tap([s.at.her[0], s.at.her[1] - 4]);
     await until(`${Q}.phase === null`, 6);
     await t.sleep(1500);
+    // his stones, his rings and himself, from where she stands
     s = await D();
-    if (on(s.at.stones[2])) await tap(s.at.stones[2]);
+    const st = s.at.stones[1];
+    await tap([st[0] - 4, st[1] + 9]);
+    await t.sleep(300);
+    ok((await D()).rung === s.rung + 1, `a tap beside a small warm stone: it glows up and rings (${st})`);
+    await until(`!!${Q}.at.ring`, 6);
+    await tap((await D()).at.ring);
     await t.sleep(200);
+    ok((await D()).popped === 1, 'a tap on one of his rings: pop');
+    await tap((await D()).at.dragon);
+    await t.sleep(250);
+    ok((await D()).peep && (await D()).dragon === 'lie', 'a tap on him: he looks up, and stays');
     if (!(await t.ev(`!!__p.toy('waterwerk')`))) {
       console.log('     (no waterworks mounted: handing him over is not tried)');
       return;

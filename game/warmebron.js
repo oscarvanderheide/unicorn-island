@@ -314,7 +314,9 @@ export function warmebron(S, o) {
   L.userData.live = true;
   L.name = 'warmebron';
   S.root.add(G, L);
-  let time = 0;
+  let time = 0,
+    rung = 0,
+    popped = 0;
 
   /* ---------------- the ground: warm sand, terraces of pale stone round the pools ---------------- */
   const ROCK = ['#d19c88', '#c98b78', '#dcae92', '#cf9a86'].map(c => P(c, { extra: { flatShading: true } })),
@@ -394,8 +396,8 @@ export function warmebron(S, o) {
     G.add(m);
   }
   // a few boulders where the warm water comes up out of the rock
-  stone(U.x - 1.62, 0.3, U.z - 1.86, 0.52, 0.44, 0.4, 1, 0.6);
-  stone(U.x - 0.86, 0.3, U.z - 2.16, 0.4, 0.38, 0.32, 0, 1.9);
+  stone(U.x - 1.62, 0.1, U.z - 1.86, 0.52, 0.38, 0.4, 1, 0.6);
+  stone(U.x - 0.86, 0.1, U.z - 2.16, 0.4, 0.36, 0.32, 0, 1.9);
   stone(U.x - 2.16, 0.18, U.z - 1.42, 0.32, 0.3, 0.3, 2, 2.6);
   S.solid({ x: X + U.x, z: Z + U.z, r: U.r + 0.3 });
   S.solid({ x: X + W.x, z: Z + W.z, r: W.r + 0.24 });
@@ -610,7 +612,7 @@ export function warmebron(S, o) {
       flower(5.75, -0.85, [-0.36, 2.85], 1.75, 2),
       flower(6.2, 1.1, [0.2, 1.95], 1.35, 1)
     ],
-    bud = flower(-3.78, -1.75, [-0.26, 1.6], 1.3, 'knop');
+    bud = flower(-3.82, -1.5, [-0.26, 1.6], 1.3, 'knop');
   flowers.push(bud);
   const petals = (f, n) => {
     const [x, y, z] = f.at();
@@ -1213,6 +1215,7 @@ export function warmebron(S, o) {
       L.add(m);
       q.ring = () => {
         q.hot = 1;
+        rung++;
         sfx.note(NOTES[i]);
       };
       S.tap(m, q.ring);
@@ -1266,6 +1269,7 @@ export function warmebron(S, o) {
       if (q.t < 0) return;
       q.t = -1;
       m.visible = false;
+      popped++;
       sfx.pop();
     });
     return q;
@@ -1658,13 +1662,13 @@ export function warmebron(S, o) {
   const GIRL_Y = U.y - 0.27,
     UNI_Y = U.y - 0.3;
   /** where one can stand beside the upper pool, the nearest to (x, z) (this place's measure), not at `not` */
-  const beside = (x, z, not = null, f = girl) => {
+  const beside = (x, z, not = null, out = 0.6) => {
     let best = null,
       bd = 1e9;
     for (let i = 0; i < 24; i++) {
       const a = (i / 24) * TAU,
-        px = U.x + Math.cos(a) * (U.r + 0.6),
-        pz = U.z + Math.sin(a) * (U.r + 0.6),
+        px = U.x + Math.cos(a) * (U.r + out),
+        pz = U.z + Math.sin(a) * (U.r + out),
         h = S.heightAt(wX + px, wZ + pz),
         d = Math.hypot(px - x, pz - z);
       if (h === null || Math.abs(h - Y) > 0.4 || d >= bd || !S.free(wX + px, wZ + pz, h)) continue;
@@ -1711,7 +1715,10 @@ export function warmebron(S, o) {
     if (Math.abs(to[0] - from[0]) > 0.1) girl.face = Math.sign(to[0] - from[0]);
     girl.view = 'side';
     if (uniIn === true || uniIn === 'hop') {
-      const q = beside(uni.x - wX, uni.z - wZ, p) || p;
+      // (a step further out than she: her way round the pool runs close along it, and it would stand in it)
+      const ux = uni.x - wX,
+        uz = uni.z - wZ + 1.6,
+        q = beside(ux, uz, p, 1.4) || beside(ux, uz, p) || p;
       uFrom = here3(uni);
       uTo = [q[0], (S.heightAt(wX + q[0], wZ + q[1]) ?? Y) - Y, q[1]];
       if (Math.abs(uTo[0] - uFrom[0]) > 0.1) uni.face = Math.sign(uTo[0] - uFrom[0]);
@@ -1914,6 +1921,9 @@ export function warmebron(S, o) {
       bend: flowers.map(f => +f.dy.toFixed(2)),
       dragon: dm,
       purrs,
+      rung,
+      popped,
+      peep: peep > 0,
       held: F && F.k,
       // (where on the screen a finger finds each thing)
       at: {
@@ -1926,6 +1936,8 @@ export function warmebron(S, o) {
         bud: px(bud.at()),
         flowers: flowers.map(f => px(f.at())),
         stones: warm.map(q => px(q.m.position.toArray())),
+        ring: (q => q && px([q.m.position.x, q.m.position.y, q.m.position.z]))(rings.find(q => q.t > 0.5)),
+        dragon: drake && S.onScreen(drake.f.x, drake.f.y + 0.25, drake.f.z).map(Math.round),
         side: px([U.x + 2.9, 0, U.z - 1.6]),
         front: px([U.x + 0.2, 0, U.z + 2.75]),
         her: S.onScreen(girl.x, (girl.y || 0) + 0.45, girl.z).map(Math.round)
