@@ -425,7 +425,7 @@ export function strandLand() {
   return {
     SAND,
     DUNE: blob(-10.6, -5.7, 2.5, 2.1, 502, 56, 0.05),
-    ROCK: blob(11.4, -3.4, 2.5, 1.9, 503, 36, 0.06),
+    ROCK: blob(12.0, -4.05, 2.75, 2.25, 503, 36, 0.05),
     SEALROCK: blob(22.7, -6.1, 1.05, 0.75, 504, 24, 0.07), // the lighthouse's rock; the seal's rock, beside Ko's landing on the boat's jetty
     bridge: { x0: -0.6, x1: 0.6, z0: -9.0 - SOUTH_GAP - 0.6, z1: -8.3 }
   };

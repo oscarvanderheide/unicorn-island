@@ -185,7 +185,7 @@ export function parasol(S, x, y, z, a = '#e98f8f', b = '#fbf5ea') {
 let glowT = null,
   beamT = null;
 /** a soft round glow: bright in the middle, gone at the edge */
-function glowTex() {
+export function glowTex() {
   if (glowT) return glowT;
   const c = document.createElement('canvas');
   c.width = c.height = 128;
@@ -202,7 +202,7 @@ function glowTex() {
   return glowT;
 }
 /** a beam: strong at the lamp (the cone's tip, the top of the texture), fading to nothing at its far end and at its sides */
-function beamTex() {
+export function beamTex() {
   if (beamT) return beamT;
   const c = document.createElement('canvas');
   c.width = 64;
@@ -218,158 +218,6 @@ function beamTex() {
   beamT = new THREE.CanvasTexture(c);
   beamT.colorSpace = THREE.SRGBColorSpace;
   return beamT;
-}
-export function lighthouse(S, x, y, z) {
-  const g = new THREE.Group();
-  g.position.set(x, y, z);
-  S.root.add(g);
-  // folded card, eight-sided (Oscar, 2026-12-01: "just do it all": nothing smooth and round): eight flat faces, one of them
-  // looking at us, five bands of red and white, each a little narrower than the one below
-  const H = 3.4,
-    bands = 5,
-    N = 8,
-    FACE = Math.PI / N, // (turned so a face, not a corner, looks south: the door and the window lie flat on it)
-    flat = col => paper(col, { extra: { flatShading: true } }),
-    fold = (geo, col) => {
-      const m = new THREE.Mesh(geo, flat(col));
-      m.castShadow = m.receiveShadow = true;
-      return m;
-    },
-    apo = Math.cos(Math.PI / N);
-  for (let i = 0; i < bands; i++) {
-    const r0 = 0.78 - i * 0.06,
-      r1 = r0 - 0.06,
-      m = fold(new THREE.CylinderGeometry(r1, r0, H / bands, N, 1, false, FACE), i % 2 ? '#fbf5ea' : '#d9706c');
-    m.position.y = (H / bands) * (i + 0.5);
-    g.add(m);
-  }
-  const deck = fold(new THREE.CylinderGeometry(0.74, 0.74, 0.08, N, 1, false, FACE), '#6f625c');
-  deck.position.y = H + 0.04;
-  g.add(deck);
-  // the rail: a post at every corner and a straight bar from post to post
-  const RR = 0.66,
-    railM = flat('#6f625c');
-  for (let i = 0; i < N; i++) {
-    const a = FACE + (i / N) * Math.PI * 2,
-      p = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.26, 0.035), railM);
-    p.position.set(Math.sin(a) * RR, H + 0.2, Math.cos(a) * RR);
-    p.rotation.y = a;
-    p.castShadow = true;
-    g.add(p);
-    const m = (i + 0.5) / N,
-      am = FACE + m * Math.PI * 2,
-      bar = new THREE.Mesh(new THREE.BoxGeometry(2 * RR * Math.sin(Math.PI / N) + 0.03, 0.03, 0.03), railM);
-    bar.position.set(Math.sin(am) * RR * apo, H + 0.33, Math.cos(am) * RR * apo);
-    bar.rotation.y = am;
-    bar.castShadow = true;
-    g.add(bar);
-  }
-  // the lamp room: glass that glows when it is lit, as the street lamps do, and a soft halo round it
-  const glassM = new THREE.MeshStandardMaterial({
-    color: '#f6dfa6',
-    emissive: '#ffcf86',
-    emissiveIntensity: 0,
-    roughness: 0.6,
-    flatShading: true
-  });
-  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.5, N, 1, false, FACE), glassM);
-  glass.position.y = H + 0.33;
-  glass.userData.live = true;
-  g.add(glass);
-  const halo = new THREE.Sprite(
-    new THREE.SpriteMaterial({
-      map: glowTex(),
-      color: '#ffd9a0',
-      transparent: true,
-      opacity: 0,
-      depthWrite: false,
-      blending: THREE.AdditiveBlending
-    })
-  );
-  halo.scale.set(3.2, 3.2, 1);
-  halo.position.y = H + 0.35;
-  halo.userData.live = true;
-  g.add(halo);
-  const roof = fold(new THREE.ConeGeometry(0.5, 0.45, N, 1, false, FACE), '#d9706c');
-  roof.position.y = H + 0.8;
-  g.add(roof);
-  const door = card(
-    [
-      [-0.2, 0],
-      [-0.2, 0.5],
-      [-0.12, 0.62],
-      [0, 0.66],
-      [0.12, 0.62],
-      [0.2, 0.5],
-      [0.2, 0]
-    ],
-    0.03,
-    paper('#6f625c')
-  );
-  door.position.set(0, 0, 0.78 * apo + 0.012);
-  door.rotation.x = -Math.atan2(0.06, H / bands);
-  g.add(door);
-  const win = card(circlePts(0.11, 3, 12), 0.03, paper('#f6dfa6'));
-  win.position.set(0, H * 0.58, (0.78 - 0.06 * 0.58 * bands) * apo + 0.014);
-  win.rotation.x = -Math.atan2(0.06, H / bands); // (lying on the tapering face)
-  g.add(win);
-  // the beams: two long soft cones of light that fade out as they go, turning slowly (no hard edges: light, not paper)
-  const beams = new THREE.Group();
-  beams.position.y = H + 0.33;
-  beams.visible = false;
-  beams.userData.live = true;
-  g.add(beams);
-  const beamM = new THREE.MeshBasicMaterial({
-    map: beamTex(),
-    color: '#ffe2b0',
-    transparent: true,
-    opacity: 0.55,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-    blending: THREE.AdditiveBlending
-  });
-  for (const ry of [0, Math.PI]) {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(1.5, 9, 24, 1, true), beamM);
-    cone.rotation.z = Math.PI / 2;
-    cone.position.x = 4.5;
-    const hold = new THREE.Group();
-    hold.rotation.y = ry;
-    hold.rotation.z = -0.1;
-    hold.add(cone);
-    beams.add(hold);
-  }
-  // and a real light, like a street lamp's: it lights the rock, the sand and her when she is near
-  const lamp = S.lamp(4, '#ffc98a', 11, 1.3);
-  lamp.position.set(x, y + H + 0.35, z);
-  let glow = 0; // (a lamp is placed in the set's own measure)
-  S.wall(x, z, 0.8, 0.8);
-  let on = false,
-    byHand = null,
-    taps = 0;
-  S.tap(
-    g,
-    () => {
-      taps++;
-      byHand = !on;
-      S.sfx.click();
-    },
-    'vuurtoren'
-  );
-  return {
-    state: () => ({ lit: on, taps }),
-    step({ dt, eve }) {
-      const night = eve > 0.5;
-      if (byHand !== null && byHand === night) byHand = null; // (her switch holds until the day itself agrees with it)
-      on = byHand !== null ? byHand : night;
-      glow += ((on ? 1 : 0) - glow) * Math.min(1, dt * 4);
-      glassM.emissiveIntensity = glow * 2.2;
-      halo.material.opacity = glow * (0.55 + Math.sin(performance.now() / 700) * 0.05);
-      lamp.intensity = glow * 3.2;
-      beams.visible = glow > 0.02;
-      beamM.opacity = glow * 0.5;
-      if (beams.visible) beams.rotation.y += dt * 0.6;
-    }
-  };
 }
 
 export function sandcastle(S, x, y, z) {

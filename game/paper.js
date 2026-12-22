@@ -41,9 +41,11 @@ import {
   lookOf,
   setCoat,
   setCrown,
+  setStarOn,
   coatIndex,
   babySpec
 } from './figures.js';
+import * as LOST from './loststar.js';
 import eiland from './set-eiland.js';
 import dorp from './set-dorp.js';
 import bos from './set-bos.js';
@@ -1200,6 +1202,12 @@ function buildSet(def) {
       wearCoat();
       writeSave();
     },
+    /** how far the lost star is (loststar.js): 'sent', 'seen', 'cake', 'worn', 'home'. Kept at once */
+    starTo: stage => {
+      gear.star = stage;
+      wearCoat();
+      writeSave();
+    },
     hatch: (x, z) => {
       wearCoat();
       coins.reward('uitgekomen', x, 1, z);
@@ -1696,6 +1704,7 @@ function loadWorld(name) {
   // (a ?set= link has every tool, the camera too; a story start gets it from the save)
   if (ASK.has('set')) gear.camera = true;
   quest.stage = 'baby';
+  gear.star = LOST.starFor({ ...gear, star: null });
   uni.away = false;
   eggShow = 0;
   uni.become(uniSpec());
@@ -3219,15 +3228,19 @@ const uniSpec = () => FIGS[gear.wings ? 'babyWings' : 'baby'];
    gear.herd the coats of the babies of rounds gone by, who live in the village's pen (pen.js). wearCoat() makes every
    drawing of the baby and the egg again in this round's coat: hers, the dream's, the thought bubbles' (spec.coat) */
 let coatShown = 0,
-  crownShown = false;
+  crownShown = false,
+  starShown = false;
 function wearCoat() {
   const n = gear.coat || 0,
-    c = !!gear.crown; // (the crown is part of the drawing too)
-  if (coatIndex(n) === coatIndex(coatShown) && c === crownShown) return;
+    c = !!gear.crown, // (the crown is part of the drawing too)
+    w = gear.star === 'worn'; // (and the lost star on its ribbon: loststar.js)
+  if (coatIndex(n) === coatIndex(coatShown) && c === crownShown && w === starShown) return;
   coatShown = n;
   crownShown = c;
+  starShown = w;
   setCoat(n);
   setCrown(c);
+  setStarOn(w);
   for (const f of figures)
     if (f.spec && (f.spec === FIGS.baby || f.spec === FIGS.babyWings || f.spec === EGG || f.spec.coat))
       f.become(f.spec);
@@ -4233,6 +4246,7 @@ function goHome() {
     delete gear.treasureMap;
     delete gear.sawMama;
     delete gear.babyFell;
+    delete gear.star;
     delete gear.picnic;
     delete gear.melk;
     delete gear.aardbei;
@@ -4485,7 +4499,7 @@ const BIRDS = ['uil', 'meeuw', 'papegaai']; // (the parrot's, not the peacock's:
 /* the baby knows what is next (Oscar, 2026-11-29: "no hint at all for the kids"): a tap on her and, while the story has a
    next step, she thinks of it in a bubble: the treasure on the beach (the snorkel), the oars under the waves, the boat,
    the bird whose feather is still missing, the witch (to brew the wings), the castle. Made once here: she goes everywhere */
-const hintS = { figure: (name, spec) => makeFigure(name, spec), sfx };
+const hintS = { figure: (name, spec) => makeFigure(name, spec), sfx, eve: () => eve };
 const HINTS = {
   ei: EGG,
   nacht: THOUGHTS.nacht,
@@ -6585,6 +6599,9 @@ function restoreSave(sv) {
   Object.assign(gear, sv.gear || {});
   delete gear.grown;
   delete gear.hook;
+  // (the lost star: a save from before it gets the star where the story has come to. In the egg's days there is none yet)
+  if (quest.stage === 'baby') gear.star = LOST.starFor(sv.gear || {});
+  else delete gear.star;
   if (gear.island || (gear.boat && gear.boat !== 'strand')) gear.oars = true;
   gear.feathers = [...(gear.feathers || [])];
   gear.bits = [...(gear.bits || [])];
@@ -7301,8 +7318,10 @@ if (!STORY && ASK.has('bay')) {
       wings: false,
       sawMama: leaving,
       parrotOar: leaving ? 'back' : 'water',
-      feathers: leaving ? ['papegaai'] : []
+      feathers: leaving ? ['papegaai'] : [],
+      star: leaving ? 'worn' : 'cake'
     });
+    wearCoat();
     shared.island.now();
     uni.become(uniSpec());
     if (!leaving) {
@@ -8893,7 +8912,7 @@ window.__p = {
   ), // (`show`: as if the cat were asked, the bubble over the baby)
   gear: o => {
     Object.assign(gear, o || {});
-    if (o && 'crown' in o) wearCoat();
+    if (o && ('crown' in o || 'star' in o)) wearCoat();
     delete gear.grown;
     uni.become(uniSpec());
     showCoins();

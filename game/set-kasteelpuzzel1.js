@@ -347,7 +347,7 @@ function build(S) {
   // the little unicorn: a baby as they come out of the egg, with twelve drawings to its walk
   const UK = 0.42,
     walker = sprite(
-      Array.from({ length: 13 }, (_, f) => () => cutout(220, 200, g => drawBaby(g, f, false, COATS[0]), PAPER, 1.4, 6)),
+      Array.from({ length: 13 }, (_, f) => () => cutout(220, 200, g => drawBaby(g, f, false, COATS[0], false, false), PAPER, 1.4, 6)),
       220,
       200,
       UK,

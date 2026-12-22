@@ -105,6 +105,27 @@ export const coat = (n = coatNow) => COATS[coatIndex(n)];
 let crownNow = false;
 /** her baby wears the crown from the bottom of the duck pond (set-vijverduik.js); the pen's babies never do */
 export const setCrown = v => (crownNow = !!v);
+let starNow = false;
+/** her baby wears the lost star on a ribbon round her neck, from the top of the cake to the castle's tower (loststar.js) */
+export const setStarOn = v => (starNow = !!v);
+/** the star hanging at (x, y), on its ribbon from (x - a, y0) and (x + b, y0) */
+function starOn(g, x, y, a, b, y0) {
+  piece(
+    g,
+    '#E98FB0',
+    S([
+      [x - a, y0 - 4],
+      [x, y - 15],
+      [x + b, y0 - 4],
+      [x + b + 2, y0 + 4],
+      [x, y - 5],
+      [x - a - 2, y0 + 4]
+    ]),
+    0.5
+  );
+  piece(g, '#F6D46A', P(starPts(x, y, 17, 9)), 0.8);
+  ink(g, '#FFF3C4', P(starPts(x, y, 7.5, 4)));
+}
 function crown(g, x, y) {
   piece(
     g,
@@ -174,7 +195,7 @@ function babyMark(g, u, x, y, k = 1) {
   }
 }
 /** the baby: round and chubby, no neck, a little horn */
-export function drawBaby(g, f, wing = false, u = coat(), crowned = crownNow) {
+export function drawBaby(g, f, wing = false, u = coat(), crowned = crownNow, starred = starNow) {
   const s = swing(f);
   piece(g, u.shade, C(82, 150, 84 - s * 6, 176, 10.5));
   piece(g, u.hoof2, E(86 - s * 6, 182, 12, 7));
@@ -192,6 +213,7 @@ export function drawBaby(g, f, wing = false, u = coat(), crowned = crownNow) {
   babyMark(g, u, 78, 124, 1.25);
   // her little folded wing, once the witch has brewed it (a pastel row under a pearl row, like her mama's)
   if (wing) drawWing(g, 128, 140, 52, 1, u.lilac); // (round and soft: wing.js)
+  if (starred) starOn(g, 152, 148, 26, 14, 124);
   // head and muzzle in one piece, then the pink nose on top
   piece(g, u.body, U(E(160, 92, 40, 38), E(184, 108, 26, 22)));
   piece(g, u.muzzle, E(192, 112, 18, 14), 0.5);
@@ -243,7 +265,7 @@ export function drawBaby(g, f, wing = false, u = coat(), crowned = crownNow) {
   ink(g, 'rgba(240,120,150,.4)', E(172, 108, 8, 5.5));
 }
 /** the baby walking towards us: round chest, big face, two front legs stepping */
-export function drawBabyFront(g, f, wing = false, u = coat(), crowned = crownNow) {
+export function drawBabyFront(g, f, wing = false, u = coat(), crowned = crownNow, starred = starNow) {
   const s = swing(f),
     cx = 110,
     l1 = Math.max(0, s) * 8,
@@ -301,6 +323,7 @@ export function drawBabyFront(g, f, wing = false, u = coat(), crowned = crownNow
       [cx + 26, 58]
     ])
   );
+  if (starred) starOn(g, cx, 152, 32, 32, 126);
   piece(g, u.body, E(cx, 94, 44, 40));
   piece(g, u.muzzle, E(cx, 116, 24, 16), 0.5);
   ink(g, '#D99AAE', U(E(cx - 8, 114, 2.6, 2), E(cx + 8, 114, 2.6, 2)));
@@ -344,7 +367,7 @@ export function drawBabyFront(g, f, wing = false, u = coat(), crowned = crownNow
   if (crowned) crown(g, cx, 57);
 }
 /** the baby walking away: her round bottom with the curly tail, the back of her head and mane, the horn tip */
-export function drawBabyBack(g, f, wing = false, u = coat(), crowned = crownNow) {
+export function drawBabyBack(g, f, wing = false, u = coat(), crowned = crownNow, starred = starNow) {
   const s = swing(f),
     cx = 110,
     l1 = Math.max(0, s) * 8,
@@ -403,6 +426,11 @@ export function drawBabyBack(g, f, wing = false, u = coat(), crowned = crownNow)
   piece(g, u.mint, E(cx + 7 + k, 142, 9, 12, -0.3), 0.7);
   piece(g, u.lilac, E(cx - 7 + k, 134, 10, 12, 0.3), 0.7);
   piece(g, u.pink, E(cx + k, 120, 13, 15), 0.7);
+  // (from behind only the ribbon's bow shows, at the back of her neck)
+  if (starred) {
+    piece(g, '#E98FB0', U(E(cx - 10, 106, 10, 6, 0.35), E(cx + 10, 106, 10, 6, -0.35)), 0.6);
+    piece(g, '#D9749A', E(cx, 107, 4, 5), 0.4);
+  }
   if (crowned) crown(g, cx, 58);
 }
 /** the grown unicorn: tall and slender, a long horn, a flowing mane and tail, wings folded on her side */
@@ -910,15 +938,15 @@ export function babySpec(n, wings = false) {
       base = FIGS[wings ? 'babyWings' : 'baby'];
     babySpecs.set(key, {
       ...base,
-      draw: (g, f) => drawBaby(g, f, wings, u, false),
-      front: (g, f) => drawBabyFront(g, f, wings, u, false),
-      back: (g, f) => drawBabyBack(g, f, wings, u, false),
+      draw: (g, f) => drawBaby(g, f, wings, u, false, false),
+      front: (g, f) => drawBabyFront(g, f, wings, u, false, false),
+      back: (g, f) => drawBabyBack(g, f, wings, u, false, false),
       ...(wings
         ? {
             bare: {
-              draw: (g, f) => drawBaby(g, f, false, u, false),
-              front: (g, f) => drawBabyFront(g, f, false, u, false),
-              back: (g, f) => drawBabyBack(g, f, false, u, false)
+              draw: (g, f) => drawBaby(g, f, false, u, false, false),
+              front: (g, f) => drawBabyFront(g, f, false, u, false, false),
+              back: (g, f) => drawBabyBack(g, f, false, u, false, false)
             }
           }
         : {}),

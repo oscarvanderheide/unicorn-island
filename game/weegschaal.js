@@ -333,19 +333,26 @@ const STEEN_UNI = {
         [10, 228]
       ])
     );
-    drawBaby(g, 0, false, {
-      body: '#cdc6cc',
-      shade: '#b0a7b4',
-      pink: '#bab0be',
-      lilac: '#c3bac7',
-      mint: '#b3aab8',
-      horn: '#ded7d8',
-      horn2: '#a298a9',
-      hoof: '#a298a9',
-      hoof2: '#968c9f',
-      muzzle: '#d9d3d6',
-      mark: null
-    });
+    drawBaby(
+      g,
+      0,
+      false,
+      {
+        body: '#cdc6cc',
+        shade: '#b0a7b4',
+        pink: '#bab0be',
+        lilac: '#c3bac7',
+        mint: '#b3aab8',
+        horn: '#ded7d8',
+        horn2: '#a298a9',
+        hoof: '#a298a9',
+        hoof2: '#968c9f',
+        muzzle: '#d9d3d6',
+        mark: null
+      },
+      false,
+      false
+    );
     ink(g, '#cdc6cc', E(173, 98, 14, 17));
     line(g, '#857b8c', 3.4, [
       [165, 92],

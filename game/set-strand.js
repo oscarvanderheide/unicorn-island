@@ -27,7 +27,9 @@ import {
 } from './kit.js';
 import { way, ground } from './paths.js';
 import { shore, meadow, bouquet, pinwheel, bench, lantern, GROUND } from './props.js';
-import { palm, parasol, lighthouse, sandcastle } from './beach.js';
+import { palm, parasol, sandcastle } from './beach.js';
+import { lighthouse } from './lighthouse.js';
+import { seaStar } from './seastar.js';
 import { crab, gull, turtle, seal } from './critters2.js';
 import { befriend } from './companion.js';
 import { strandLand, regenboogLand, ORIGIN, BACK } from './lands.js';
@@ -559,7 +561,7 @@ export default {
     // the gull's bucket game, on the open sand west of the sandcastle: three upturned buckets, its fish under one (gullgame.js)
     const bucketGame = gullGame(S, -7.9, 2.2);
 
-    const light = lighthouse(S, 11.5, H_ROCK, -3.6),
+    const light = lighthouse(S, 12.1, H_ROCK, -4.3),
       castle = sandcastle(S, -3.4, H_SAND, 3.2),
       bunch = bouquet(S);
     // palms in groves on the dunes at the back: two behind the kite's top, two at the green dune's corner by the bridge
@@ -584,7 +586,7 @@ export default {
     const mills = [];
     for (const [cx, cz] of [
       [crest, ZC + 0.3],
-      [10.0, -2.5],
+      [10.1, -3.4],
       [18.5, -5.9],
       [-14.6, 6.5]
     ])
@@ -724,6 +726,7 @@ export default {
         open: () => !S.shared.island || S.shared.island.risen()
       }
     ]);
+    const lostStar = seaStar(S, S.at([31.5, 12.5])); // the lost star on the waves (seastar.js)
     S.shared.boat = theBoat; // (the candy island's parrot takes one of its oars: parrotoar.js)
     const homeOar = oarCarry(S, theBoat); // up from the dive with the oar: held up high, carried on her shoulder to the boat, laid in (oarcarry.js)
     const theVoyage = voyage(S, theBoat, { x: ORIGIN.regenboog[0] - 27, z: ORIGIN.regenboog[1] + 39 }); // (over the sunk island, west of its rainbow: where it rises under the boat, at the end of the band after the last ring)   // what she meets on the way (voyage.js)
@@ -986,6 +989,7 @@ export default {
         sealToy.step(e);
         fishKite.step(e);
         for (const q of Object.values(people)) q.step(e);
+        lostStar.step(e);
         light.step(e);
         castle.step(e);
         bunch.step(e);
@@ -1020,6 +1024,7 @@ export default {
         frisbee: disc,
         kloof: gap,
         vuurtoren: light,
+        zeester: lostStar,
         zandkasteel: castle,
         palm: palms[2],
         bos: bunch,
@@ -1092,7 +1097,7 @@ export default {
           pad: 0.2
         },
         { name: 'pier', zone: [15.6, -7, 23.4, 0.7], span: 13.5, tall: 8, rise: 0.4 }, // out on Ko's landing: looking down on the water, the gull and the seal
-        { name: 'vuurtoren', zone: [8.2, -5.8, 14.2, -1.5], span: 16, tall: 10, rise: 0.34 }, // by the lighthouse: back far enough to see its lamp
+        { name: 'vuurtoren', zone: [9.4, -6.4, 14.8, -1.75], span: 21, tall: 13, rise: 0.24, ly: 2.6 }, // by the lighthouse: back far enough to see its lamp
         pool.shot, // by the bathing bay: a little lower and closer (lagoon.js)
         { name: 'strand', span: 15, tall: 8.5, rise: 0.32 }
       ],
@@ -1103,7 +1108,7 @@ export default {
         paal: [0, DECK + 0.7, GAP[1] + 0.12],
         paalnoord: [0, DECK + 0.7, GAP[0] - 0.12],
         zandkasteel: [-3.6, 0.08, 3.75],
-        vuurtoren: [11.5, 1.6, -3.6],
+        vuurtoren: [12.1, 1.6, -4.3],
         palm: [-7.05, 1.6, -4.8],
         bank: [-12.95, 0.1, 2.23]
       },
@@ -1118,7 +1123,7 @@ export default {
         lookout: [crest, ZC],
         foot: [landing + 0.6, ZC],
         castle: [-3.5, 4.3],
-        light: [10.6, -1.9],
+        light: [12.1, -1.55],
         gull: [-9.4, 2.7],
         pier: [19.4, -5.7],
         dune: [-9, -4.6],
