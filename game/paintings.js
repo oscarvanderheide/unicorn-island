@@ -199,7 +199,9 @@ export function rest(s) {
  *  counts as well. `acts: false`: nothing inside a painting ever changes */
 export function search({ from = fresh(), acts = true } = {}) {
   const auto = s =>
-    [nextFloat(s), nextWalk(s)].filter(e => e && (acts || !['tree', 'apple', 'eat'].includes(e.do))).map(e => did(s, e));
+    [nextFloat(s), nextWalk(s)]
+      .filter(e => e && (acts || !['tree', 'apple', 'eat'].includes(e.do)))
+      .map(e => did(s, e));
   const seen = new Map([[keyOf(from), from]]),
     back = new Map(),
     todo = [from];

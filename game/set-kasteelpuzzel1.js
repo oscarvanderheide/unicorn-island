@@ -25,7 +25,21 @@ import { ANIMALS } from './animals.js';
 import { carriedKey, keyCard, KEYCOL } from './castlekey.js';
 import { keyReward } from './keyreward.js';
 import * as RULES from './paintings.js';
-import { PW, PH, RIM, WALK, GAP, FLOW, WATERY, endY, endH, curve, paintPicture, CARDS, cardCanvas } from './paintcards.js';
+import {
+  PW,
+  PH,
+  RIM,
+  WALK,
+  GAP,
+  FLOW,
+  WATERY,
+  endY,
+  endH,
+  curve,
+  paintPicture,
+  CARDS,
+  cardCanvas
+} from './paintcards.js';
 
 const NAME = 'kasteelpuzzel1',
   W = 13,
@@ -148,7 +162,7 @@ function build(S) {
   );
   // (held upright the phone looks from much further back, past the end of the table the box stands on)
   {
-    const t = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), P('#2e2635'));
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(60, 74), P('#2e2635'));
     t.rotation.x = -Math.PI / 2;
     put(t, 0, -0.08, 0);
   }
@@ -209,8 +223,14 @@ function build(S) {
     outer.userData.live = true;
     root.add(outer);
     outer.add(spin);
-    const pic = new THREE.Mesh(new THREE.PlaneGeometry(FW, FH), matOf(texOf(() => paintPicture(k)), false));
-    pic.receiveShadow = pic.castShadow = true;
+    const pic = new THREE.Mesh(
+      new THREE.PlaneGeometry(FW, FH),
+      matOf(
+        texOf(() => paintPicture(k)),
+        false
+      )
+    );
+    pic.receiveShadow = true;
     pic.userData.live = true;
     spin.add(pic);
     spin.add(inner);
@@ -241,7 +261,7 @@ function build(S) {
     }
     spin.add(rim);
     S.glue(rim);
-    const q = { k, outer, spin, inner, x: 0, y: 0, z: 0, th: 0, turns: 0, swing: 0, lift: 0, i: 0 };
+    const q = { k, pic, outer, spin, inner, x: 0, y: 0, z: 0, th: 0, turns: 0, swing: 0, lift: 0, i: 0 };
     outer.position.set(0, CY, HANG);
     pics[k] = q;
     return q;
@@ -296,7 +316,7 @@ function build(S) {
   };
   const birch = add('bos', cardSprite('birch'), 104, 262, 0.03),
     appleTree = add('rivier', cardSprite('appleTree'), 245, 187, 0.022),
-    apple = add('rivier', cardSprite('apple', 0.62), 196, 130, 0.045),
+    apple = add('rivier', cardSprite('apple', 0.95), 196, 138, 0.045),
     goat = add('berg', cardSprite('goat', 0.62, [0, 1, 2]), ...DOWN[0], 0.05),
     gate = add(FIXED, cardSprite('gate', 0.72), 178, 203, 0.02),
     flagA = add(FIXED, cardSprite('flag', 0.62), 168, 73, 0.02),
@@ -431,7 +451,10 @@ function build(S) {
   function wake() {
     const kept = S.loadLayout().schilderij;
     cycle = S.gear.cycle || 0;
-    s = kept && (kept.cycle || 0) === cycle && whole(kept.s) ? { ...RULES.fresh(), ...RULES.copy(kept.s) } : RULES.fresh();
+    s =
+      kept && (kept.cycle || 0) === cycle && whole(kept.s)
+        ? { ...RULES.fresh(), ...RULES.copy(kept.s) }
+        : RULES.fresh();
     // (won, and the key never reached her: the game was closed while it flew. The unicorn, at the gate, brings it again)
     const has = had('sleutel-1') || had('poort-1');
     if (s.won && !has) s.won = false;
@@ -449,7 +472,9 @@ function build(S) {
   const loose = () =>
     KINDS.filter(k => {
       const q = pics[k];
-      return (held && held.k === k) || Math.abs(q.x - slotX(s.slots.indexOf(k))) > 0.01 || Math.abs(q.th - q.turns) > 0.01;
+      return (
+        (held && held.k === k) || Math.abs(q.x - slotX(s.slots.indexOf(k))) > 0.01 || Math.abs(q.th - q.turns) > 0.01
+      );
     });
   const fingerX = (x, y) => {
     const [ox, oz] = ORG(),
@@ -593,8 +618,10 @@ function build(S) {
       return;
     }
     if (k === 'weide' && near(62, 318, 48)) return dip();
-    if (k === 'rivier' && y > 200) sfx.splash(0.5);
-    else if (k === FIXED) {
+    if (k === 'rivier' && y > 200) {
+      sfx.splash(0.5);
+      gush = 6;
+    } else if (k === FIXED) {
       wave = 1.6;
       sfx.flutter();
     } else sfx.rustle();
@@ -691,7 +718,9 @@ function build(S) {
     }
     // nothing to go to: up and down in here, a look over each end
     const [lo, hi] = range();
-    if (me.goal === null) me.goal = me.x - lo > hi - me.x ? (me.dir > 0 && hi - me.x > 20 ? hi : lo) : me.dir < 0 && me.x - lo > 20 ? lo : hi;
+    if (me.goal === null)
+      me.goal =
+        me.x - lo > hi - me.x ? (me.dir > 0 && hi - me.x > 20 ? hi : lo) : me.dir < 0 && me.x - lo > 20 ? lo : hi;
     const end = me.goal === lo ? lo + (lo === 0 ? NOSE : 0) : hi - (hi === PW ? NOSE : me.k === 'berg' ? 14 : 0);
     if (stepTo(end, 46, dt)) {
       const open = (me.goal === 0 && me.k !== 'weide') || me.goal === PW;
@@ -783,7 +812,7 @@ function build(S) {
   };
 
   /* ---------------- the apple and the goat ---------------- */
-  const HANGS = [196, 128];
+  const HANGS = [196, 138];
   const goatPos = () => {
     if (goatT < 0) return DOWN[goatAt];
     const i = Math.min(DOWN.length - 2, Math.floor(goatT / 0.75)),
@@ -897,7 +926,10 @@ function build(S) {
 
   /* ---------------- the water that has nowhere to go ---------------- */
   const drops = Array.from({ length: 44 }, (_, i) => {
-    const m = new THREE.Mesh(new THREE.CircleGeometry(0.045 + (i % 3) * 0.018, 7), P(['#7cc0d0', '#a9dbe2', '#cdeef0'][i % 3]));
+    const m = new THREE.Mesh(
+      new THREE.CircleGeometry(0.045 + (i % 3) * 0.018, 7),
+      P(['#7cc0d0', '#a9dbe2', '#cdeef0'][i % 3])
+    );
     m.visible = false;
     m.userData.live = true;
     root.add(m);
@@ -916,7 +948,11 @@ function build(S) {
       ['#c6e9ec', 0.06, 0.012]
     ].map(([c, w, z]) => {
       const n = 12,
-        side = q => Array.from({ length: n + 1 }, (_, i) => [q * w * (0.5 + (i / n) * 0.28 + Math.sin(i * 1.9 + q) * 0.05), (-FALLH * i) / n]),
+        side = q =>
+          Array.from({ length: n + 1 }, (_, i) => [
+            q * w * (0.5 + (i / n) * 0.28 + Math.sin(i * 1.9 + q) * 0.05),
+            (-FALLH * i) / n
+          ]),
         m = card([...side(-1), ...side(1).reverse()], 0.014, P(c));
       m.userData.live = true;
       m.castShadow = false;
@@ -927,7 +963,9 @@ function build(S) {
     });
   let fallen = 0;
   let pourT = 0,
-    pourFor = 0,
+    gush = 0,
+    told = false,
+    joint = '',
     pud = 0,
     poured = false,
     dropAt = 0;
@@ -935,10 +973,20 @@ function build(S) {
     const away = loose(),
       j = RULES.pairs(s, away).find(q => q.l.join() === 'rivier,b' || q.r.join() === 'rivier,b'),
       sg = Math.cos(pics.rivier.th * Math.PI);
-    poured = !(j && j.water);
+    // (hung somewhere new it gushes out for a while and then stops, and next door they look up once: funny, but a finished
+    // wall is left in peace. A tap on the river and it comes again)
+    const now = away.includes('rivier')
+      ? 'hand'
+      : s.slots.indexOf('rivier') + ':' + s.flip.rivier + ':' + (j ? j.l[0] + j.r[0] : '');
+    if (now !== joint) {
+      joint = now;
+      gush = 6;
+      told = false;
+    }
+    if (!(now === 'hand')) gush = Math.max(0, gush - dt);
+    poured = !(j && j.water) && gush > 0;
     if (poured) {
       pourT -= dt;
-      pourFor += dt;
       for (; pourT <= 0; pourT += 0.034) {
         const d = drops[dropAt++ % drops.length],
           r = ((dropAt * 53) % 19) / 19,
@@ -950,12 +998,12 @@ function build(S) {
         d.y = CY + (PH / 2 - WATERY - 6 + r * 18) / UN - 2.5 * ago * ago;
         d.z = HANG + pics.rivier.z + 0.12 - Math.sin(pics.rivier.th * Math.PI) * (FW / 2);
       }
-      // next door they look up at it, now and again
-      if (j && pourFor > 1.2) {
-        pourFor = -9;
+      // next door they look up at it
+      if (j && !told && gush < 4.8) {
+        told = true;
         puzzled(j.l[0] === 'rivier' ? j.r[0] : j.l[0]);
       }
-    } else pourFor = 0;
+    }
     pud += ((poured ? 1 : 0) - pud) * Math.min(1, dt * (poured ? 0.5 : 0.35));
     puddle.visible = pud > 0.03;
     if (poured) puddle.position.set(pics.rivier.x + (FW / 2 + 0.12) * Math.sign(sg), 0.03, WALLZ + 0.3);
@@ -969,7 +1017,7 @@ function build(S) {
         FALLH + 0.03,
         HANG + 0.1 + i * 0.012
       );
-      m.scale.set(1 + Math.sin(performance.now() / 160 + i * 2) * 0.07, fallen, 1);
+      m.scale.set((1 + Math.sin(performance.now() / 160 + i * 2) * 0.07) * Math.min(1, 0.15 + gush / 2.5), fallen, 1);
     });
     for (const d of drops) {
       if (d.t < 0) continue;
@@ -1114,17 +1162,23 @@ function build(S) {
       q.lift += (up - q.lift) * Math.min(1, dt * 14);
       if (!(mine && held.knob)) {
         const dt2 = q.turns - q.th;
-        q.th += Math.abs(dt2) < 0.004 ? dt2 : Math.sign(dt2) * Math.min(Math.abs(dt2), dt * (0.5 + 2.6 * Math.min(1, Math.abs(dt2) * 1.6)));
+        q.th +=
+          Math.abs(dt2) < 0.004
+            ? dt2
+            : Math.sign(dt2) * Math.min(Math.abs(dt2), dt * (0.5 + 2.6 * Math.min(1, Math.abs(dt2) * 1.6)));
       }
       const th = q.th + (mine && held.knob ? held.turn : 0),
         a = th * Math.PI;
       q.swing *= Math.max(0, 1 - dt * 3);
       q.z = q.lift * 0.34 + Math.abs(Math.sin(a)) * (FW / 2 + 0.06);
       q.outer.position.set(q.x, CY + q.lift * 0.03, HANG + q.z);
-      q.outer.rotation.z = Math.sin(performance.now() / 85) * q.swing * 0.5 - Math.max(-0.05, Math.min(0.05, q.vx * 0.25)) * q.lift;
+      q.outer.rotation.z =
+        Math.sin(performance.now() / 85) * q.swing * 0.5 - Math.max(-0.05, Math.min(0.05, q.vx * 0.25)) * q.lift;
       q.spin.rotation.y = a;
       q.inner.scale.z = Math.cos(a) < 0 ? -1 : 1;
-      q.shown = th;
+      // (off the wall it throws a whole shadow, not only its frame's; against the wall it would throw it on itself, in stripes)
+      q.pic.castShadow = q.z > 0.06;
+      q.pic.receiveShadow = !q.pic.castShadow;
     }
     pics[FIXED].outer.position.set(pics[FIXED].x, CY, HANG);
     pics[FIXED].swing = 0;

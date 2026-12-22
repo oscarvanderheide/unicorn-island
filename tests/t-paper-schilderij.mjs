@@ -131,10 +131,28 @@ export default async function (t) {
     ok(await until(`p.me.k === 'kasteel'`, 20), 'the mountain turned back: up the ledge and over into the castle');
     await wait(1500);
     await shot('f');
-    ok(await until(`p.key`, 20), 'the key comes out through the paper, to her');
+    // the game closed at the worst moment: won, and the key still on its way to her
+    ok(await until(`p.won && !p.key`, 20), 'the key comes out through the paper');
+    await load('test');
+    ok(await until(`p.key`, 25), 'the game closed while it flew: opened again, the unicorn brings it once more');
     await wait(400);
     await shot('g');
-    ok((await t.ev(`__p.info()`)).set === 'kasteelpuzzel1', 'and she is still in the room');
+    const at = async () => (await t.ev(`__p.info()`)).set,
+      walk = async (key, to) => {
+        await t.ev(`__p.keys(['${key}'])`);
+        for (let i = 0; i < 40 && (await at()) !== to; i++) await wait(100);
+        await t.ev(`__p.keys([])`);
+        await wait(1200);
+        return (await at()) === to;
+      };
+    const hung = (await st()).slots.join();
+    ok(await walk('s', 'kasteeltrap'), 'with the key out to the stair');
+    ok(await walk('w', 'kasteelpuzzel1'), 'and in again by the door');
+    s = await st();
+    ok(s.slots.join() === hung && s.won && !s.reward, 'everything hangs as she left it, and no second key');
+    await t.ev(`__p.gear({ cycle: 1 })`);
+    await wait(500);
+    ok((await st()).slots.join() === 'berg,rivier,weide,bos', 'a new dream: the paintings hang as at first');
   }
 
   if (part('pond')) {
@@ -179,9 +197,11 @@ export default async function (t) {
     ok((await st()).slots.indexOf('weide') < 2 && (await st()).me.k === 'weide', 'put down two places on, the unicorn still in it');
     // the river with no water beside it
     await slide('rivier', 3);
-    await wait(2200);
+    await wait(700);
     ok((await st()).pours, 'the river against the castle: it runs out of its frame');
     await shot('pour');
+    await wait(2500);
+    ok(!(await st()).pours, 'and after a while it stops');
     await turn('rivier');
     await slide('berg', 2);
     await wait(1500);
