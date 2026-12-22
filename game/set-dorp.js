@@ -1093,8 +1093,10 @@ export default {
     // (under her window, left of the door, turned with her house: Oscar, 2026-12-21, "put the bench at an angle too s.t.
     // it can be positioned in front of the window of the house more nicely")
     // (2026-12-21, Oscar: not in front of her window but right of her house, on a bench in front of her flower patch)
-    const OMA_YAW = -0.4,
-      OMA_BENCH = [8.95, 1.2];
+    // (straight to us, to the right of her door, not turned with her house: Oscar, 2026-12-22, it stood partly in the
+    // flowers and he was not sure about the angle)
+    const OMA_YAW = 0,
+      OMA_BENCH = [9.3, 0.8];
     // two benches looking at the pond, one at the square
     const benches = [
       [PLAY[0] - 3.9, PLAY[1] - 2.7], // (a father sits on this one, folk.js)
@@ -1762,9 +1764,9 @@ export default {
         [-12.75, 3.0, 0.35, 1.45, 'tulip', ['#f2c65c', '#e98f8f']],
         // (and its pair north of the arch: Oscar, 2026-12-21, "flowers on one side of it but not on the other")
         [-11.45, -3.7, 0.35, 1.3, 'tulip', ['#f2c65c', '#e98f8f']],
-        // grandma's flowers, a small round bed against the gable of her house that faces the water, clear of the
-        // forest's way just past it (further out it lay on the stones: Oscar, 2026-12-21, "partly on the path")
-        [9.85, 0.45, 0.4, 0.6, 'sun', ['#f2c65c', '#e6b748'], true]
+        // grandma's sunflowers, a narrow bed along her gable behind the bench, clear of the bench and of the forest's way
+        // just past them (Oscar, 2026-12-21 and 22: partly on the path, then the bench partly in the flowers)
+        [9.72, -0.45, 0.28, 0.5, 'sun', ['#f2c65c', '#e6b748'], true]
       ],
       planted = [];
     PLOTS.forEach(([cx, cz, rx, rz, kind, cs, byHouse], k) => {

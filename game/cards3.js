@@ -1605,10 +1605,11 @@ function drawGeit(g, f) {
 
 /** a telescope on its tripod: three wooden legs, a brass tube with dark bands, a big lens at the front (looking up and to the right) */
 function drawKijker(g) {
+  // (the feet end a little above the card's edge: below it they were cut off and seemed to stand in the floor)
   for (const [x, y] of [
-    [34, 196],
-    [86, 198],
-    [132, 194]
+    [36, 184],
+    [86, 188],
+    [131, 182]
   ])
     piece(g, '#8d6a48', C(84, 104, x, y, 3.5, 3), 0.4); // (the legs as pieces, not lines: a line is not part of the cut, and the telescope floated)
   piece(g, '#7a5a3e', E(84, 104, 9, 9));

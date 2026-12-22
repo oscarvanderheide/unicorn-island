@@ -214,12 +214,26 @@ function wishOf(thing, who, frame, k = 1) {
 /** pouring the potion, the same at the witch's hat and at the giant pumpkin (Oscar, 2026-12-22: "the potion is tilted,
  *  but there's no droplets coming out, and it's also in a weird position"; "very fast, and also at the wrong sort of
  *  position"): the open bottle is hung so that its mouth is at `mouth`, leaning over from side `from` (-1 left, 1 right),
- *  and big drops fall slowly out of the mouth, down to the height `floor` */
+ *  and big drops fall slowly out of the mouth, down to the height `floor`. The drops are flat cut paper, a pink tear on
+ *  its white rim (Oscar, 2026-12-22: round ones looked 3D) */
 export function pourer(S, bottle) {
-  const mat = paper('#f2709f', { extra: { emissive: '#f2709f', emissiveIntensity: 0.4 } }),
-    geo = new THREE.SphereGeometry(0.065, 10, 8),
+  const tear = k => {
+      const s = new THREE.Shape();
+      s.moveTo(0, 0.13 * k);
+      s.quadraticCurveTo(0.02 * k, 0.07 * k, 0.062 * k, 0.012 * k);
+      s.absarc(0, -0.02 * k, 0.07 * k, 0.47, Math.PI - 0.47, true);
+      s.quadraticCurveTo(-0.02 * k, 0.07 * k, 0, 0.13 * k);
+      return new THREE.ShapeGeometry(s, 10);
+    },
+    mat = new THREE.MeshBasicMaterial({ color: '#f2709f' }),
+    rim = new THREE.MeshBasicMaterial({ color: '#fbf5ea' }),
+    geo = tear(1),
+    edge = tear(1.3),
     drops = Array.from({ length: 14 }, () => {
-      const d = new THREE.Mesh(geo, mat);
+      const d = new THREE.Group(),
+        back = new THREE.Mesh(edge, rim);
+      back.position.z = -0.004;
+      d.add(back, new THREE.Mesh(geo, mat));
       d.visible = false;
       d.userData.live = true;
       S.world(d);
@@ -241,11 +255,11 @@ export function pourer(S, bottle) {
       since += dt;
       wait -= dt;
       if (pouring && wait <= 0) {
-        wait = 0.2;
+        wait = 0.34;
         const q = drops.find(q => !q.on);
         if (q) {
           q.on = true;
-          q.v = 0.15;
+          q.v = 0.1;
           q.vx = -from * 0.14;
           q.d.position.set(mouth[0], mouth[1] - 0.04, mouth[2] + 0.02);
           q.d.visible = true;
@@ -257,10 +271,12 @@ export function pourer(S, bottle) {
       }
       for (const q of drops)
         if (q.on) {
-          q.v += dt * 1.9;
+          q.v += dt * 1.1;
+          const [cx, cz] = S.camAt();
+          q.d.rotation.y = Math.atan2(cx - q.d.position.x, cz - q.d.position.z);
           q.d.position.y -= q.v * dt;
           q.d.position.x += q.vx * dt;
-          q.d.scale.set(1, 1 + Math.min(0.8, q.v * 0.4), 1);
+          q.d.scale.set(1, 1 + Math.min(0.35, q.v * 0.3), 1);
           if (q.d.position.y <= floor) {
             q.on = false;
             q.d.visible = false;

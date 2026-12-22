@@ -18,7 +18,10 @@ const COL = { wortel: '#E2803E', tomaat: '#D9534A', kool: '#8DBF6A', pompoen: '#
 /** o: { at: [x, z], y: the ground, farm: the farm toy (state().holding, takeHeld()) } (the set's own measure) */
 export function soupPot(S, o) {
   const { girl, sfx } = S,
-    [px, pz] = o.at,
+    // (o.at is in the set's measure; figures, walking and confetti want the world's. Given the set's, the pot stood
+    // over the sea off the village: Oscar saw it from the zipline, 2026-12-22)
+    [lx, lz] = o.at,
+    [px, pz] = S.at(o.at),
     y = o.y;
   // The pot is a card cut from paper like everything that lives here (things.js `soeppan`: the black pot, its fire in
   // two drawings that take turns, the steam). Oscar, 2026-12-21, of the first one, a smooth round pot with cones for
@@ -65,8 +68,8 @@ export function soupPot(S, o) {
   // the piece that flies from her hands
   const fly = new THREE.Mesh(new THREE.CircleGeometry(0.1, 6), paper('#ffffff', { side: THREE.DoubleSide }).clone());
   fly.visible = false;
-  S.root.add(fly);
-  S.solid({ x: px, z: pz, r: 0.5 });
+  S.world(fly);
+  S.solid({ x: lx, z: lz, r: 0.5 });
 
   // the bowl she carries (a card, like the vegetables)
   const bowl = S.figure('soepkom', THINGS.soep);
@@ -196,15 +199,14 @@ export function soupPot(S, o) {
     tap: onTap,
     step({ dt }) {
       t += dt;
-      const [ox, oz] = S.at([0, 0]);
       // the fire and the steam: two drawings that take turns, held like stop motion
       pot.setFrame(Math.floor(t * 3.2) % 2);
       if (toss) {
         // from her hands in an arc over the rim, and plop
         toss.t += dt;
         const q = Math.min(1, toss.t / 0.5),
-          tx = px + ox,
-          tz = pz + oz + 0.03,
+          tx = px,
+          tz = pz + 0.03,
           ty = y + RIM_Y;
         fly.position.set(
           toss.from[0] + (tx - toss.from[0]) * q,

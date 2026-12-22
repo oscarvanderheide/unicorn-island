@@ -36,6 +36,7 @@ import { woodland } from './woodland.js';
 import { TRAIL, mockTrail, mockArea, mockRing } from './trailmock.js';
 import { crossing } from './crossing.js';
 import { picnic } from './picnic.js';
+import { caterpillar } from './caterpillar.js';
 import { mushroom } from './potion.js';
 import { treehouse } from './treehouse.js';
 import { bosLand, BACK, SPREAD, bosGrow } from './lands.js';
@@ -628,6 +629,14 @@ export default {
       if (name === 'glade') return ladybug(S, i, BR[0] - 3.2, BR[1] - 4.4, 0.72);
       return ladybug(S, i, r.x, r.z, Math.min(1.7, r.d * 0.7));
     });
+    // caterpillars on the floor of three rooms that have no ladybug near (caterpillar.js)
+    const crawlers = [
+      ['beech', 1.7, 0.9, 0.5],
+      ['nook', -1.1, 0.8, 0.45],
+      ['picnic', -2.0, 0.7, 0.45],
+      ['bluebells', -1.2, -0.3, 0.4],
+      ['witch', 1.9, 1.6, 0.45]
+    ].map(([name, dx, dz, r], i) => caterpillar(S, i, room(name).x + dx, room(name).z + dz, r));
     const theTree = treehouse(S, tx, tz); // the big oak and its treehouse (treehouse.js)
     // a tree each for the squirrel and the woodpecker away from the oak (planted first, so no pine grows into them)
     const cabinTree = S.lollipop(ax + 2.12, az + 1.56, H_GRASS, 0.7, '#7fa676', '#a3c08c', 480, 1.5);
@@ -1207,6 +1216,7 @@ export default {
         hoots.step(e);
         cross.step(e);
         for (const move of beetles) move(e.dt);
+        for (const creep of crawlers) creep(e.dt);
         theShroom.step(e);
         for (const c of Object.values(live)) {
           if (c.f.perched && S.playing()) table.releaseGuest(c.f);

@@ -110,6 +110,12 @@ const TAART = { w: 126, h: 104, draw: drawTaart, frames: 1, size: 0.3, thing: tr
 const IJS = CARDS3.ijsje;
 import { come, mine, run, home } from './sister.js';
 
+/** how far left of the cloth's middle she sits (Oscar, 2026-12-22: the two girls sat too close) */
+const SITS = 0.5,
+  // how long after one thing is eaten before she takes the next, and between two bites (Oscar: "it feels rushed")
+  PAUSE = 4.2,
+  BITE_EVERY = 0.75;
+
 export function picnic(S, x, y, z, guests) {
   const { girl, sfx } = S,
     g = new THREE.Group();
@@ -152,8 +158,8 @@ export function picnic(S, x, y, z, guests) {
       f.thing = true;
       return f;
     };
-  const basket = card2('appels', THINGS.mand, -0.62, -0.42),
-    bowl = card2('noten', THINGS.schaal, -0.78, 0.22);
+  const basket = card2('appels', THINGS.mand, -0.55, -0.48),
+    bowl = card2('noten', THINGS.schaal, -0.95, -0.06);
   card2('picknickappel0', THINGS.appel, 0.5, -0.38);
   card2('picknickpeer', THINGS.peer, 0.7, -0.3);
   const cake = card2('picknicktaart', TAART, -0.2, -0.5),
@@ -169,9 +175,12 @@ export function picnic(S, x, y, z, guests) {
   const seats = [
     [wx - 1.25, wz - 0.15],
     [wx + 1.3, wz + 0.1],
-    [wx - 0.85, wz - 1.14],
-    [wx + 0.75, wz - 1.05]
+    [wx - 1.0, wz - 1.1],
+    // (between the two girls, at the back: behind her sister it could hardly be seen)
+    [wx + 0.05, wz - 1.15]
   ];
+  // (the cloth with the food and the two girls: whoever comes or goes walks round it, not over it)
+  const CLOTH = [wx - 1.08, wz - 0.78, wx + 1.12, wz + 0.82];
   const appleF = S.figure('picknickappel', THINGS.appel),
     nutF = S.figure('picknicknoot', THINGS.noot),
     cakeF = S.figure('picknicktaart-hand', TAART),
@@ -210,25 +219,25 @@ export function picnic(S, x, y, z, guests) {
     F.face = girl.face;
     F.with = girl; // (held in her hand: meant to be drawn against her)
     if (eat.kind !== 'noot') {
-      const bites = Math.floor((eat.t - 0.35) / 0.5);
+      const bites = Math.floor((eat.t - 0.35) / BITE_EVERY);
       if (bites > eat.n && bites <= 3) {
         eat.n = bites;
         sfx.munch();
         crumbs(BITE[eat.kind]);
         F.g.scale.setScalar(1 - bites * 0.26);
       }
-      if (eat.t > 2.1) {
+      if (eat.t > 3.1) {
         if (eat.kind === 'appel') apples++;
         done(F);
       }
     } else {
-      if (eat.t > 0.5 && !eat.cracked) {
+      if (eat.t > 0.8 && !eat.cracked) {
         eat.cracked = true;
         sfx.click();
         F.setFrame(1);
         crumbs(['#8a5e3a', '#9a6a40'], 4);
       }
-      if (eat.t > 1.1 && eat.n < 1) {
+      if (eat.t > 1.8 && eat.n < 1) {
         eat.n = 1;
         sfx.munch();
         F.g.scale.setScalar(0.5);
@@ -237,7 +246,7 @@ export function picnic(S, x, y, z, guests) {
             q.f.hopV = 2.2;
           }
       }
-      if (eat.t > 1.5) {
+      if (eat.t > 2.6) {
         done(F);
         nuts++;
       }
@@ -345,14 +354,14 @@ export function picnic(S, x, y, z, guests) {
     F.with = zs;
     const bits = (c, n) => S.confetti(h.x + zs.face * 0.12, h.y - 0.25, h.z + 0.05, c, n, undefined, 1.3);
     if (q.kind !== 'noot') {
-      const b = Math.floor((q.t - 0.35) / 0.5);
+      const b = Math.floor((q.t - 0.35) / BITE_EVERY);
       if (b > q.n && b <= 3) {
         q.n = b;
         sfx.munch();
         bits(BITE[q.kind], 5);
         F.g.scale.setScalar(1 - b * 0.26);
       }
-      if (q.t > 2.1) {
+      if (q.t > 3.1) {
         F.g.visible = false;
         F.g.scale.setScalar(1);
         sis.eat = null;
@@ -360,18 +369,18 @@ export function picnic(S, x, y, z, guests) {
         zs.hopV = 1.2;
       }
     } else {
-      if (q.t > 0.5 && !q.cracked) {
+      if (q.t > 0.8 && !q.cracked) {
         q.cracked = true;
         sfx.click();
         F.setFrame(1);
         bits(['#8a5e3a', '#9a6a40'], 4);
       }
-      if (q.t > 1.1 && q.n < 1) {
+      if (q.t > 1.8 && q.n < 1) {
         q.n = 1;
         sfx.munch();
         F.g.scale.setScalar(0.5);
       }
-      if (q.t > 1.5) {
+      if (q.t > 2.6) {
         F.g.visible = false;
         F.g.scale.setScalar(1);
         F.setFrame(0);
@@ -407,7 +416,7 @@ export function picnic(S, x, y, z, guests) {
       // (the first a moment after both sit; each next one once the one before has sat down, or has been long on the way)
       if (!last ? c.since > 0.8 : (last.guest.there() && c.since > 1) || c.since > 3.5) {
         const i = c.order[c.next++];
-        guests[i].guest.invite(seats[i % seats.length]);
+        guests[i].guest.invite(seats[i % seats.length], CLOTH);
         c.since = 0;
         if (c.next >= c.order.length) coming = null;
       }
@@ -419,7 +428,7 @@ export function picnic(S, x, y, z, guests) {
       if (!going.n && !away && going.t < 3) return;
       going.since += dt;
       if (going.n && going.since < 0.7) return;
-      guests[going.n++].guest.leave();
+      guests[going.n++].guest.leave(CLOTH);
       going.since = 0;
       if (going.n >= guests.length) going = null;
     }
@@ -432,7 +441,7 @@ export function picnic(S, x, y, z, guests) {
       t += dt;
       if (mode === 'on') {
         const k = Math.min(1, t / 0.3);
-        girl.x = wx - 0.1;
+        girl.x = wx - SITS;
         girl.z = wz + 0.35 + (1 - k) * 0.6;
         girl.lift = 0.03 * k + Math.sin(k * Math.PI) * 0.25;
         girl.poseName = k > 0.5 ? 'sit' : null;
@@ -441,7 +450,7 @@ export function picnic(S, x, y, z, guests) {
         if (k >= 1) {
           mode = 'sit';
           t = 0;
-          idle = Math.max(idle, 0.4);
+          idle = Math.max(idle, PAUSE - 1.6);
           sits++;
           cheered = false;
           sfx.hop();
@@ -456,7 +465,7 @@ export function picnic(S, x, y, z, guests) {
         girl.poseName = 'sit';
         stepEat(dt);
         if (eat) idle = 0;
-        else if ((idle += dt) > 1.4) {
+        else if ((idle += dt) > PAUSE) {
           idle = 0;
           take(NEXT[turn % NEXT.length])();
         } // she helps herself: the next thing on the cloth
@@ -493,7 +502,7 @@ export function picnic(S, x, y, z, guests) {
   const sitDown = then => {
     if (S.playing()) return;
     S.walkThen(
-      wx - 0.1,
+      wx - SITS,
       wz + 0.95,
       () => {
         if (S.playing()) return;
