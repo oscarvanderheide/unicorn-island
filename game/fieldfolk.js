@@ -156,7 +156,7 @@ export function fieldFolk(S, ground) {
   ball.mesh.geometry.translate(0, -ball.H / 2, 0);
   ball.mesh.position.y = ball.H / 2;
   ball.act = () => ball.setFrame(0);
-  return dt => {
+  const step = dt => {
     if (greeting > 0) greeting -= dt;
     else work += dt;
     // The first bounce takes most of the distance and the second dies into a roll.
@@ -180,4 +180,7 @@ export function fieldFolk(S, ground) {
     ball.floatY = ball.y = ground(x, z) + height - 0.025;
     ball.mesh.rotation.z = -u * 18;
   };
+  // (the two boys, for the picnic: yardfeast.js)
+  step.players = players;
+  return step;
 }

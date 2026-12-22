@@ -1,5 +1,5 @@
 // The meadow's bakery: make a cake of your own (Oscar, 2026-11-30). A tap on the house opens the sheet; three layers, icing,
-// things on top, done; the cake stands on its table outside, and bites take it away.   SERVE=8781 node cdp.mjs tests/t-paper-bakery.mjs
+// things on top, done; she carries the cake to the long table (yardfeast.js), and bites take it away.   SERVE=8781 node cdp.mjs tests/t-paper-bakery.mjs
 export default async function (t) {
   const port = process.env.SERVE || 8765, fs = await import('node:fs'); fs.mkdirSync('tmp-shots', { recursive: true });
   const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
@@ -26,7 +26,11 @@ export default async function (t) {
   for (const [x, y] of [[80, 150], [140, 150], [110, 120]]) await t.click(st[0] + x / 220 * st[2], st[1] + (y - 18) / 220 * st[2]);
   await t.sleep(300); await t.shot('tmp-shots/bake-4-decorated.png');
   const done = await tap('.bake-end.done'); await t.click(...done[0]);
-  ok(await until(`!document.getElementById('bakebook') && __p.toy('bakkerij').cake && __p.toy('bakkerij').cake.layers === 3`, 3), 'done: the sheet closes, and her cake of three layers stands outside');
+  console.log(await t.ev(`JSON.stringify([!!document.getElementById('bakebook'), __p.toy('bakkerij')])`));
+  ok(await until(`!document.getElementById('bakebook') && __p.toy('bakkerij').cake && __p.toy('bakkerij').cake.layers === 3`, 3), 'done: the sheet closes, and her cake of three layers is in her hands');
+  await t.sleep(800);
+  await t.ev(`__p.tap('tafel')`);
+  ok(await until(`__p.toy('picknick').done === true && __p.toy('picknick').phase === null && !__p.info().playing`, 40), 'set on the long table: the picnic, and it ends');
   await t.sleep(1500); await t.shot('tmp-shots/bake-5-outside.png');
   for (let i = 0; i < 5; i++) { await t.ev(`__p.tap('taart')`); await t.sleep(1800); if (i === 1) await t.shot('tmp-shots/bake-6-bites.png'); }
   ok(await until(`__p.toy('bakkerij').cake === null && __p.toy('bakkerij').eaten === 1`, 4), 'five bites and it is all gone');

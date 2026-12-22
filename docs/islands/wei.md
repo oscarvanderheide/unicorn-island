@@ -8,6 +8,12 @@ Map: `SETS=wei node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as 
 (`wei-map.jpg`, `wei-map-labels.jpg`). The map is in the world's measure. `set-wei.js` uses its own: world = set + (44.15, 1.53).
 Coordinates below are the set's own, as in the code.
 
+## Areas now
+
+| Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
+| --- | --- | --- | --- |
+| Farm, inside the lamb's gate | a small farm, the yard kept by the baker | **yard** (farmhouse: long table, baker, flute player, little cake table, lantern by the door, on level trodden earth); **sheep** (their pen, south-west); **cows** (paddock, calf's bottle, east); **knoll** (kite, hay heap, rabbits, rolling bale); **play and pigs** (trampoline, two boys with a ball, mud, south) | the picnic (guests behind the table and at its ends), running up the knoll, the ball |
+
 ## What is there now
 
 | What | Where (set) | Hangs on it |

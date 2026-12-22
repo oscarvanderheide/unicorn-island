@@ -1,4 +1,4 @@
-# The farm: a picnic as its thread (plan, 2026-12-22, not built)
+# The farm: a picnic as its thread (plan 2026-12-22; step 1 built)
 
 Oscar: "I feel like I'm missing something in this farm area ... everything is nice, but it feels a bit, I don't know,
 disconnected." Claude's answer: nothing there leads to anything else, and it is all seen at once on one lawn. He said of
@@ -108,3 +108,10 @@ the rest. No new characters.
 A test walking beats 1 to 5 with real taps at 750 × 313, a wrong order (bake first), leaving and coming back half way,
 and a blind play-through (independent-playtesting). The gathering film needs its routes checked on the map: cows out
 through the paddock's gap, sheep out through the pen's gate.
+
+## Built: step 1 (`game/yardfeast.js`, test `tests/t-paper-picnic.mjs`)
+
+The long table with the baker at its left end and the flute player at its right; the baker's thought of a cake (on a tap
+and once when she comes near; no bun until the picnic has been held); a new cake is in her hands, a tap on herself puts it
+on the little table by the door, a tap there picks it up; a tap on the long table sets it down and, once per story round,
+starts the film. After that, five bites at the long table. The yard is level. The hide-and-seek bale by the cows moved.

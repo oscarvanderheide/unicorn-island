@@ -871,7 +871,7 @@ const HIDES = {
   wei: [
     // (two bales on the farm's lawn, the boat by the giant's lawn)
     [56.15, -1.27],
-    [68.55, -3.47],
+    [69.15, -2.6],
     [98.47, 5.99]
   ],
   regenboog: [
@@ -4221,6 +4221,7 @@ function goHome() {
     delete gear.treasureMap;
     delete gear.sawMama;
     delete gear.babyFell;
+    delete gear.picnic;
     gear.cycle = (gear.cycle || 0) + 1;
     // (her baby goes to live in the village's pen, and the next egg will be a baby in the next coat: she herself keeps
     // her own coat tonight, by the bed, and the new one is put on when she has walked out: wearCoat below)

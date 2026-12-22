@@ -48,6 +48,7 @@ import { cobs, bottle, bale, rollable, BALE_END, cornHens, cornBunny } from './f
 import { kite, balloon } from './toys.js';
 import { butterfly, pig } from './critters.js';
 import { baker, painter, musician } from './folk.js';
+import { yardFeast } from './yardfeast.js';
 import { bakeryGame } from './bakeui.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { sheep, lamb, otter } from './critters2.js';
@@ -209,7 +210,8 @@ export default {
     const PADS = [
       [21.0, -10.4, 2.8, 4.2], // the farmhouse and its cake table, level
       [16.7, 7.65, 1.3, 2.3], // the trampoline
-      [24.35, 3.47, 1.65, 2.35] // level mud wallow
+      [24.35, 3.47, 1.65, 2.35], // level mud wallow
+      [22.0, -6.6, 3.2, 4.6] // the farmyard round the long table
     ];
     // the windy knoll's top, clear of the shore on every side so it stands as a round hill: the kite on its crown
     const KNOLL = [15.9, -8.5];
@@ -497,7 +499,7 @@ export default {
         [49.2, -2.6]
       ],
       // the farmyard, trodden all over before the farmhouse
-      YARD = blob(21.0, -7.4, 2.7, 1.5, 431, 36, 0.06);
+      YARD = blob(21.0, -7.0, 3.1, 2.2, 431, 36, 0.06);
     FARM_TRACKS.push([VALLEY_TRACK, 0.85]);
     for (const [line, w] of FARM_TRACKS) laid.push(ribbon(line, w, 433));
     laid.push(YARD, NOTCHES[1].flare, NOTCHES[2].flare);
@@ -792,13 +794,14 @@ export default {
       bunch = bouquet(S);
     // the meadow's flowers, wheat and dandelion clocks: cut-paper cards that turn to the camera, every one can be picked (cardfield.js)
     const flora = cardField(S, { lavender: LAVENDER, poppy: POPPY, wheat: WHEAT, dandelion: DANDELION }, bunch);
+    const TABLE = [21.2, -6.7];
     const found = 0; // (the otter brought up the snorkel once; now it is in the beach's treasure, beach2.js)
     const folk = {
-      bakker: baker(S, HOUSE[0] + 1.55, HOUSE[1] + 1.35),
+      bakker: baker(S, TABLE[0] - 1.75, TABLE[1], -1), // (at the long table's end)
       schilder: painter(S, 17.4 + MX, -5.2), // on the pool's west bank, facing the fall, her easel between her and the water
-      fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, 21.0, 4.4, {
-        // (on the farm's open lawn between the sheep's pen and the pigs' mud: no fence between him and who comes to listen)
-        rim: [21.0, 4.4, 2.0, 1.7],
+      fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, TABLE[0] + 1.95, TABLE[1] + 0.1, {
+        // (at the long table's other end: the picnic's music)
+        rim: [TABLE[0] + 2.0, TABLE[1] + 0.4, 2.0, 1.7],
         sound: () => S.sfx.song('jacques', 'flute'),
         play: [0, 1],
         rest: 2,
@@ -886,7 +889,7 @@ export default {
     }
     const lamps = [
       [6.2, -5.3],
-      [19.4, -5.4]
+      [18.4, -8.4]
     ].map(([x, z], n) => lantern(S, x, G(x, z), z, n));
     const mills = []; // (the toy windmills are the village's)
     // dandelion clocks stand together, in two wild corners of their own: in the ewe's patch, and in the east past the giant
@@ -1041,6 +1044,7 @@ export default {
       inPoly(GRASS0, x, z) &&
       edgeDist(GRASS0, x, z) > 0.8 &&
       Math.hypot(x - HOUSE[0], z - HOUSE[1]) > 1.8 &&
+      !(x > TABLE[0] - 4.2 && x < TABLE[0] + 2.6 && Math.abs(z - TABLE[1]) < 1.6) &&
       Math.hypot(x - TRAMP[0], z - TRAMP[1]) > 1.3 &&
       !inPoly(PASTURE, x, z) &&
       edgeDist(PASTURE, x, z) > 0.4;
@@ -1060,9 +1064,9 @@ export default {
       'konijn',
       [
         [15.6, -7.2],
-        [18.8, -7.6],
+        [15.2, -5.7],
         [16.0, -5.0],
-        [19.6, -5.8]
+        [19.0, -4.7]
       ],
       yard,
       { shy: 1.5, speed: 3.2 }
@@ -1117,6 +1121,18 @@ export default {
         S.gear.lambHome = true;
         S.save();
       }
+    });
+    // the long table in the yard and its picnic (yardfeast.js, docs/islands/wei-farm-picnic-plan.md, step one)
+    const feast = yardFeast(S, {
+      root,
+      at: TABLE,
+      y: G(...TABLE),
+      bake,
+      baker: folk.bakker,
+      flute: folk.fluitist,
+      boys: stepFieldFolk.players,
+      sheep: [herd.schaap, herd.schaap2, herd.lam],
+      others: [field.koe, field.kalf, field.piglet, field.piglet2]
     });
     // groves of umbrella trees (paper.js umbrella), two or three together, at the back, never in a row and never at the
     // rock; none along the south shore (there they stand between the camera and her); a few tufts at their feet
@@ -1308,6 +1324,8 @@ export default {
         const { dt, tick, stepped } = e;
         stepFieldFolk(dt);
         bakery.step(e);
+        bake.step(e);
+        feast.step(e);
         tramp.step(e);
         for (const q of Object.values(field)) if (!q.f.perched && !(q === field.kalf && calfBottle.busy())) q.step(e);
         corncobs.step(e);
@@ -1376,6 +1394,7 @@ export default {
         ...herd,
         ...field,
         bakkerij: bake,
+        picknick: feast,
         trampoline: tramp,
         vlieger: theKite,
         ballon: theBalloon,

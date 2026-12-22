@@ -528,6 +528,16 @@ export function openBakery({ sfx, done }) {
 /** the bakery in the world: `at` is the set's spot for the little table with the cake (the set's measure). tap() is the
  *  house's tap: she walks to the door, it opens, and the sheet opens; `house` the cottage (props.js), `door` its doorstep */
 export function bakeryGame(S, house, door, at) {
+  // where the cake is: on the little table by the door, in her hands, or on the long table in the yard (yardfeast.js)
+  let where = 'door';
+  const me = {};
+  let big = null,
+    onSet = null,
+    fly = null;
+  // from where it is to another place, in one short swoop (never put down in one frame)
+  const move = () => {
+    fly = { x: f.x, y: f.floatY ?? f.y, z: f.z, k: 0 };
+  };
   const { girl, sfx } = S;
   let cake = null,
     made = 0,
@@ -540,7 +550,8 @@ export function bakeryGame(S, house, door, at) {
     size: 1.25,
     thing: true,
     draw: g => {
-      if (cake) drawCake(g, cake, true);
+      // (on the long table it needs no little table of its own)
+      if (cake) drawCake(g, cake, where !== 'table');
       else drawCake(g, { layers: [], tops: [] }, true);
     }
   };
@@ -553,7 +564,53 @@ export function bakeryGame(S, house, door, at) {
     f.setFrame(0);
     f.tilt = 0;
   };
-  const [dx, dz] = S.at(door);
+  const [dx, dz] = S.at(door),
+    home = [f.x, f.y, f.z];
+  const toDoor = () => {
+    move();
+    const was = where;
+    where = 'door';
+    f.with = null;
+    f.face = 1;
+    f.g.visible = true;
+    if (was === 'table') f.redress();
+  };
+  // put down on the way (a tap on her, or something else taken up): back by the door, whole
+  const putBack = () => {
+    girl.poseName = null;
+    toDoor();
+    f.hopV = 1.6;
+  };
+  const take = () => {
+    S.hands.take(me, putBack);
+    move();
+    where = 'hands';
+    f.with = girl;
+    sfx.hop();
+  };
+  const setDown = () => {
+    if (where !== 'hands' || S.playing()) return;
+    S.walkThen(
+      big[0] - 0.55,
+      big[2] + 0.75,
+      () => {
+        if (where !== 'hands') return;
+        S.hands.free(me);
+        girl.poseName = null;
+        girl.view = 'side';
+        girl.face = 1;
+        move();
+        where = 'table';
+        f.with = null;
+        f.face = 1;
+        f.redress();
+        sfx.pop?.();
+        f.hopV = 1.4;
+        onSet && onSet();
+      },
+      0.4
+    );
+  };
   const tap = () => {
     if (S.playing() || open) return;
     S.walkThen(
@@ -573,6 +630,10 @@ export function bakeryGame(S, house, door, at) {
             if (c) {
               cake = { ...c, bites: 0 };
               made++;
+              if (big) {
+                toDoor();
+                take();
+              }
               f.redress();
               f.hopV = 2;
               sfx.hop();
@@ -591,6 +652,9 @@ export function bakeryGame(S, house, door, at) {
       sfx.click();
       return;
     }
+    // with a long table to carry it to, the cake by the door is picked up, not bitten
+    if (where === 'hands') return;
+    if (big && where === 'door') return S.walkBeside(home[0], home[2], () => cake && where === 'door' && take(), 0.6, 0.3);
     const side = girl.x < f.x ? -1 : 1;
     S.walkThen(
       f.x + side * 0.7,
@@ -622,6 +686,7 @@ export function bakeryGame(S, house, door, at) {
           cake = null;
           eaten++;
           sfx.chime();
+          toDoor();
           S.confetti(f.x, (f.y || 0) + 1.0, f.z, ['#f4a6c4', '#e98f8f', '#f8c6d8'], 10, S.heartGeo || S.starGeo, 1.8);
         }
         f.redress();
@@ -632,7 +697,46 @@ export function bakeryGame(S, house, door, at) {
   return {
     tap,
     f,
+    /** the long table's top ([x, y, z], the world's measure), and what happens when a cake is set on it */
+    serve(spot, then) {
+      big = spot;
+      onSet = then;
+    },
+    setDown,
+    held: () => where === 'hands',
+    step({ dt }) {
+      // (gone from the farm with it: it is back by its door)
+      if (where === 'hands' && Math.hypot(girl.x - home[0], girl.z - home[2]) > 45) {
+        S.hands.free(me);
+        putBack();
+      }
+      if (where === 'hands') {
+        f.g.visible = !S.playing();
+        if (S.playing()) return;
+        girl.poseName = 'hold';
+      }
+      const h = where === 'hands' && S.hand(),
+        to = h ? [h.x + girl.face * 0.12, h.y - 0.22, h.z + 0.05] : where === 'table' ? [big[0], big[1] - f.H * 0.25, big[2]] : home;
+      if (!h && !fly) return;
+      let [x, y, z] = to;
+      if (fly) {
+        fly.k = Math.min(1, fly.k + Math.min(dt, 0.05) / 0.45);
+        x = fly.x + (x - fly.x) * fly.k;
+        z = fly.z + (z - fly.z) * fly.k;
+        y = fly.y + (y - fly.y) * fly.k + Math.sin(fly.k * Math.PI) * 0.3;
+        if (fly.k === 1) fly = null;
+      }
+      f.x = x;
+      f.z = z;
+      f.y = y;
+      // (in or out of her hands it passes against her)
+      f.with = where === 'hands' || fly ? girl : null;
+      // (on the little table it stands on the ground by itself)
+      f.floatY = where === 'door' && !fly ? undefined : y;
+      f.face = 1;
+    },
     state: () => ({
+      where,
       made,
       eaten,
       cake: cake ? { layers: cake.layers.length, icing: cake.icing, tops: cake.tops.length, bites: cake.bites } : null,

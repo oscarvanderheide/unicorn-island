@@ -349,7 +349,8 @@ export function father(S, x, z) {
 }
 
 /** the baker, with his tray */
-export function baker(S, x, z) {
+export function baker(S, x, z, side = 1) {
+  // (side -1: she comes to him from his left, when something stands at his right)
   const { girl, sfx } = S,
     f = make(S, 'bakker', PEOPLE.bakker, x, z),
     bun = S.figure('broodje', PROPS.broodje),
@@ -384,12 +385,13 @@ export function baker(S, x, z) {
   f.onTap = () => {
     if (S.playing() || mode) return;
     S.walkThen(
-      f.x + 1.05,
+      f.x + side * 1.05,
       f.z + 0.12,
       () => {
         if (mode) return;
         girl.view = 'side';
-        girl.face = -1;
+        girl.face = -side;
+        f.face = side;
         mode = 'give';
         t = 0;
         sfx.hop();
@@ -594,6 +596,7 @@ export function player(S, x, z) {
   const notes = [0, 1, 2].map(i => {
     const n = S.figure('noot' + i, PROPS.noot);
     n.g.visible = false;
+    n.fx = true;
     n.act = () => n.setFrame(i % 2);
     return { n, t: -1, side: 1 };
   });
@@ -874,6 +877,7 @@ export function musician(S, name, spec, note, x, z, o) {
     loop = o.loop || 4.6,
     reward = o.reward || (name === 'harpist' ? 'harp' : 'luister-' + name);
   let tune = null,
+    gigging = false,
     mode = null,
     t = 0,
     plays = 0,
@@ -1029,6 +1033,20 @@ export function musician(S, name, spec, note, x, z, o) {
     f.setFrame(mode === 'play' ? o.play[Math.floor(tick / 3) % o.play.length] : mode === 'end' ? o.end : o.rest);
   return {
     f,
+    /** play along in a film, sitting or not (yardfeast.js) */
+    gig(on) {
+      gigging = on;
+      if (on) {
+        mode = 'play';
+        t = 0;
+        next = 0.2;
+        tune = o.sound();
+      } else if (mode === 'play') {
+        if (tune && tune.stop) tune.stop();
+        mode = 'end';
+        t = 0;
+      }
+    },
     state: () => ({
       frame: f.frame,
       plays,
@@ -1043,7 +1061,9 @@ export function musician(S, name, spec, note, x, z, o) {
       who: guests.flatMap(a => a.figs.map(q => [q.name, +q.x.toFixed(1), +q.z.toFixed(1)]))
     }),
     step({ dt }) {
-      for (const q of notes)
+      for (const q of notes) {
+        // (a note that has just gone rests a frame, or it is seen to jump back to the flute)
+        q.gone = false;
         if (q.t >= 0) {
           q.t += dt;
           const k = q.t / 1.9;
@@ -1053,15 +1073,17 @@ export function musician(S, name, spec, note, x, z, o) {
           if (k >= 1) {
             q.t = -1;
             q.n.g.visible = false;
+            q.gone = true;
           }
         }
+      }
       if (!mode) return;
       t += dt;
       if (mode === 'play') {
         next -= dt;
         if (next <= 0) {
           next = 0.95;
-          const q = notes.find(q => q.t < 0);
+          const q = notes.find(q => q.t < 0 && !q.gone);
           if (q) {
             q.t = 0;
             q.side = sent++ % 2 ? 1 : -1;
@@ -1075,7 +1097,7 @@ export function musician(S, name, spec, note, x, z, o) {
             tune = o.sound();
             again = Math.max(loop, ((tune && tune.dur) || 0) + 1.2);
           }
-        } else if (sit === null) {
+        } else if (sit === null && !gigging) {
           mode = 'end';
           t = 0;
         }
