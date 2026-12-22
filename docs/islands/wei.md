@@ -13,6 +13,7 @@ Coordinates below are the set's own, as in the code.
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
 | Farm (north) | A family farm, kept by the farmer who hoes by the corn; the baker is its cook | Farmhouse and barn at the back, cowshed east; yard of trodden ground (no front fence) with the long table, baker, flute player, peacock; west: hen house far back, well, kitchen garden with the scarecrow, soup pot, and further west the fenced strawberry patch with the round bale at its gate. Below the yard one row of pens along the lane: sheep, the way in, cows (bottle and pail posts), pigs. Flat; the hay heap and rabbits are on the south lawn, the kite too | The yard, for picnic guests; open grass round every group, nothing near the shore |
+| Under the mountain (east, `wei-east-plan.md`) | A mountain meadow by a tarn, kept by nobody: the giant sleeps here, the painter comes for the view | The tarn at the mountain's foot: the water slide's end, the otter; the balloon on the shore beside it. The giant on the south grass, with poppies at his head and dandelion clocks. The painter below the bridge, looking up at the mountain | The middle, to stand and look up; the foot of the first climbing wall |
 
 ## What is there now
 
