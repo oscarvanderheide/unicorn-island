@@ -42,8 +42,8 @@ export const PUDDLES = {
     [82.55, 1.23]
   ], // (north-west of the mountain, the farm's south slope, the valley's track: 2026-12-20, the meadow walked west to east)
   strand: [
-    [69.71, 33.73],
-    [65.51, 40.33],
+    [73.25, 34.73],
+    [65.35, 35.83],
     [61.31, 34.33]
   ],
   regenboog: [

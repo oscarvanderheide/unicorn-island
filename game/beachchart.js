@@ -1,17 +1,18 @@
 import { paperCanvas, rng } from './cut.js';
+import { inPoly, edgeDist } from './kit.js';
 
 // One coordinate unit on the chart is one world unit on the beach, on both axes.
 // The paper is framed on the island: of the long way over from the meadow only the last planks show, in the west
 // (Oscar, 2026-12-21: "too much focus on the bridge to get to the island. proportions feel off"), and things keep their
 // order of size from the beach: the lighthouse and the ship big, the castle and the ice-cream cart small.
-export function beachChart({ sand, lagoon, rock, seal, dune, green, zc, pier, boat, ship, spot, palms }) {
+export function beachChart({ sand, lagoon, rock, seal, dune, green, zc, ways, landing, boat, ship, spot, palms }) {
   const c = document.createElement('canvas'),
     g = c.getContext('2d'),
     rand = rng(784);
   c.width = 1620;
   c.height = 1020;
-  g.scale(34, 34);
-  g.translate(25.7, 12.2);
+  g.scale(31, 31);
+  g.translate(24.9, 12.5); // (the whole lagoon, and Ko's landing with the seal and the boat in the east)
   const ink = '#393332',
     cream = '#fff9e9',
     sea = '#96cbe1',
@@ -104,7 +105,7 @@ export function beachChart({ sand, lagoon, rock, seal, dune, green, zc, pier, bo
   }
   for (let i = 0; i < lagoon.length; i += 6) {
     const [x, y] = lagoon[i];
-    if (y > 9.6) oval(x, y, 0.19, 0.19, i % 12 ? coral : cream);
+    if (!inPoly(sand, x, y) && edgeDist(sand, x, y) > 1.2) oval(x, y, 0.19, 0.19, i % 12 ? coral : cream);
   }
   shape(sand, '#f9df9e', cream, 0.62);
   shape(sand, '#fbe6b2', '#ce9e63', 0.09);
@@ -167,29 +168,24 @@ export function beachChart({ sand, lagoon, rock, seal, dune, green, zc, pier, bo
     ],
     1.1
   );
+  // the ways as they lie on the sand, the long one on to the boat, and Ko's landing off the jetty
+  const [toWater, toBar, long] = ways;
+  boards(toWater, 0.67);
+  boards(toBar, 0.67);
+  boards([...long, [14, 0], [boat, 0]], 0.67);
+  const mid = (landing.x0 + landing.x1) / 2,
+    head = (landing.z0 + landing.z1) / 2;
   boards(
     [
-      [-12.55, zc],
-      [-6.3, -1.95],
-      [0.3, -2],
-      [7.4, -1.3],
-      [14, 0],
-      [boat, 0]
-    ],
-    0.67
-  );
-  boards(
-    [
-      [0.3, -2],
-      [0.1, 1.6],
-      [-1, pier]
+      [mid, 0],
+      [mid, head]
     ],
     0.8
   );
   boards(
     [
-      [-2.5, pier],
-      [0.5, pier]
+      [landing.x0, head],
+      [landing.x1, head]
     ],
     1.25
   );
@@ -247,7 +243,7 @@ export function beachChart({ sand, lagoon, rock, seal, dune, green, zc, pier, bo
     oval(0, -2.2, 0.15, 0.15, ink);
   }
   at(-12.15, 1.9, () => shade(coral), 0.98, 0.13);
-  at(7.4, 1.2, () => shade(jade), 0.98, -0.16);
+  at(5.4, 1.9, () => shade(jade), 0.98, -0.16);
   // Striped beach bar, ice-cream cart and kite.
   at(0, -6.8, () => {
     rect(-2, -0.18, 4, 1.36, wood);
@@ -435,34 +431,36 @@ export function beachChart({ sand, lagoon, rock, seal, dune, green, zc, pier, bo
   });
   boards(
     [
-      [11.6, 5.9],
-      [14.2, 9.8]
+      [11.6, 4.9],
+      [14.2, 8.7]
     ],
     0.75
   );
-  // Duck in the lagoon and striped ball on the pier.
-  at(5, 14.6, () => {
+  // Duck in the lagoon and striped ball on the landing.
+  at(-2.6, 12.6, () => {
     oval(0, 0, 1.18, 0.68, gold);
     oval(0.52, -0.72, 0.69, 0.69, gold);
     oval(0.66, -0.83, 0.12, 0.12, ink);
     oval(1.24, -0.56, 0.39, 0.18, coral);
   });
-  oval(-1, 15, 0.72, 0.72, cream);
-  shape(
-    [
-      [-1, 15],
-      [-1.64, 14.69],
-      [-1.39, 14.4],
-      [-1, 15],
-      [-0.36, 15.31],
-      [-0.61, 15.6]
-    ],
-    coral
-  );
-  // Ink compass in the open sea, south-west of the pier.
+  at(landing.x1 - 0.8, head, () => {
+    oval(0, 0, 0.72, 0.72, cream);
+    shape(
+      [
+        [0, 0],
+        [-0.64, -0.31],
+        [-0.39, -0.6],
+        [0, 0],
+        [0.64, 0.31],
+        [0.39, 0.6]
+      ],
+      coral
+    );
+  });
+  // Ink compass in the open sea, south-west of the lagoon.
   at(
-    -15.5,
-    13.2,
+    -20.6,
+    15.4,
     () => {
       oval(0, 0, 3.18, 3.18, '#f7eaca', ink, 0.14);
       oval(0, 0, 2.74, 2.74, cream, ink, 0.09);

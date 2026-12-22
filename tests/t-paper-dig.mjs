@@ -34,7 +34,7 @@ export default async function (t) {
   await t.sleep(1200); await t.ev(`__p.walkTo(${g0[0] + 0.4}, ${g0[1] + 1.6})`); for (let i = 0; i < 8; i++) { await t.sleep(100); await gap(); if (i === 4) { await shot('2b-walking-front'); await zoom('2b-walking-front'); } }
   await t.sleep(1500);
   // one tap on the sand: a whole hole
-  const g = (await t.ev('__p.info()')).girl, spot = [g[0] - 1.6, g[1] + .3];
+  const g = (await t.ev('__p.info()')).girl, spot = [63.65 + 1.5, 33.53 + 2.4];
   await clickAt(spot[0], Y, spot[1]); ok(await until(`__p.toy('schep').digging`, 6), 'a tap on the sand: she digs');
   let shots = 0;
   for (let i = 0; i < 90 && (await st()).digging; i++) { const s = await gap(); if (s.scoop === 1 && shots < 8 && i % 2 === 0) await zoom(`3-dig-${shots++}`); await t.sleep(60); }

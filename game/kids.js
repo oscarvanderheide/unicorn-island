@@ -4,7 +4,7 @@
 //   drawKid(g, 'anna', { view: 'side' | 'front' | 'back', pose, f, wear: { head, neck, hand, dress, back }, eyes })
 //   kidPoints('anna', view, pose, f) -> where her hand, the top of her head and her seat are (for things she holds or sits on)
 // Plain (no pose, nothing on) she is drawn exactly as before the dolls had joints.
-import { E, S, C, U, P, TAU, piece, ink, line, swing } from './cut.js';
+import { E, S, C, U, P, TAU, piece, ink, line, swing, WALK } from './cut.js';
 
 export const KID = {
   anna: {
@@ -69,7 +69,7 @@ export const WEAR = {
 };
 /** stand and walk (twelve drawings), sitting, arms out in front to hold something, both arms up.
  *  'hold' and 'up' walk too when f is a walk drawing, so she can carry something along */
-export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride', 'floss', 'hide'];
+export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride', 'floss', 'hide', 'swim'];
 /** the floss (Oscar: a tap on her and she does the floss dance): FLOSS drawings make one swing to each side and back.
  *  Both arms straight and side by side swing to one side, the hips to the other; the arm that crosses her belly is in
  *  front of her, the one out on its own side behind her, and on the next swing they change over */
@@ -395,6 +395,16 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 13 + A * 0.9, sh - A * 0.7];
       r.handF = [cx + 4 + A * 0.9, sh - A * 0.6];
     }
+    if (pose === 'swim') {
+      // the crawl: her card lies along the water (paper.js leans it), so 'up' is ahead and +x is down in the water
+      const a = (f / WALK) * TAU,
+        k = Math.sin(a * 2) * 9,
+        L2 = A * 1.08;
+      r.handN = [cx + 8 + Math.sin(a) * L2, sh - Math.cos(a) * L2];
+      r.handF = [cx - 4 - Math.sin(a) * L2, sh + Math.cos(a) * L2];
+      r.footN = [cx + 6 + k, o.foot + 2];
+      r.footF = [cx - 6 - k, o.foot + 2];
+    }
     // the floss seen from the side: the swing goes towards us and away, so what shows is one arm in front of her belly
     // and the other behind her back, changing over
     if (pose === 'floss') {
@@ -447,6 +457,13 @@ function rig(o, view, pose, f) {
     r.handR = [cx + 9, sh + A * 0.62];
     r.armsFront = view === 'front';
   }
+  // the crawl seen from the front or the back: one arm up out of the water, the other down, and round
+  if (pose === 'swim') {
+    const a = (f / WALK) * TAU;
+    const u = Math.cos(a);
+    r.handL = [cx - w0 - 14 - Math.max(0, u) * 16, sh - u * A * 1.1];
+    r.handR = [cx + w0 + 14 + Math.max(0, -u) * 16, sh + u * A * 1.1];
+  }
   if (pose === 'up') {
     r.handL = [cx - w0 - 2 - A, sh - A * 0.75];
     r.handR = [cx + w0 + 2 + A, sh - A * 0.75];
@@ -460,7 +477,7 @@ function rig(o, view, pose, f) {
     r.hip = -a * 9;
     r.handL = [r.shL[0] + Math.sin(t) * A, sh + Math.cos(t) * A];
     r.handR = [r.shR[0] + Math.sin(t) * A, sh + Math.cos(t) * A];
-    r.front = (a > 0) === (view !== 'back') ? 'L' : 'R';
+    r.front = a > 0 === (view !== 'back') ? 'L' : 'R';
   }
   // counting at hide and seek, seen from the front: her elbows out, a hand over each eye
   if (pose === 'hide' && view === 'front') r.hide = true;
@@ -539,9 +556,9 @@ function dress(g, o, cx, wear) {
   print(g, body, wear.dress, cx, o.neck, o.hem - 9);
   if (wear.dress === 'kerstpak') {
     const y = o.hem - 15;
-    piece(g, '#FFF9ED', C(cx,o.neck,cx,y,4));
-    piece(g, '#483039', C(cx-22,y,cx+22,y,5));
-    piece(g, '#FFC64A', C(cx-4,y,cx+4,y,6));
+    piece(g, '#FFF9ED', C(cx, o.neck, cx, y, 4));
+    piece(g, '#483039', C(cx - 22, y, cx + 22, y, 5));
+    piece(g, '#FFC64A', C(cx - 4, y, cx + 4, y, 6));
   }
   if (rainbow) {
     if (g.colour) {
@@ -813,7 +830,11 @@ function scarf(g, x, y, w, end) {
   const [A, B] = SCARF;
   if (end) {
     piece(g, A, C(x + end, y + 3, x + end + 2, y + 25, 5.2, 5.6), 0.6);
-    ink(g, B, U(C(x + end - 3.5, y + 13, x + end + 5, y + 13, 1.5), C(x + end - 3.5, y + 21, x + end + 5.5, y + 21, 1.5)));
+    ink(
+      g,
+      B,
+      U(C(x + end - 3.5, y + 13, x + end + 5, y + 13, 1.5), C(x + end - 3.5, y + 21, x + end + 5.5, y + 21, 1.5))
+    );
   }
   piece(g, A, C(x - w, y, x + w, y, 6), 0.6);
   for (let k = -1; k <= 1; k++) ink(g, B, C(x + k * w * 0.62 - 1, y - 4.5, x + k * w * 0.62 + 1, y + 4.5, 1.5));
@@ -823,7 +844,12 @@ function teddy(g, x, y) {
   const A = '#C08A5A',
     B = '#F1D9B8';
   piece(g, A, C(x - 1, y + 1, x - 4, y + 24, 3.8), 0.5);
-  piece(g, A, U(E(x, y + 33, 9.5, 11), E(x - 6, y + 43, 4.6, 3.4), E(x + 6, y + 43, 4.6, 3.4), E(x + 9, y + 29, 3.6, 5, -0.5)), 0.6);
+  piece(
+    g,
+    A,
+    U(E(x, y + 33, 9.5, 11), E(x - 6, y + 43, 4.6, 3.4), E(x + 6, y + 43, 4.6, 3.4), E(x + 9, y + 29, 3.6, 5, -0.5)),
+    0.6
+  );
   ink(g, B, E(x, y + 35, 5, 6));
   piece(g, A, U(E(x - 8, y + 9, 4.2, 4.2), E(x + 8, y + 9, 4.2, 4.2), E(x, y + 17, 10.5, 9.5)), 0.7);
   ink(g, B, E(x, y + 20.5, 4.6, 3.6));
@@ -847,10 +873,21 @@ function held(g, id, x, y) {
  *  (hx, hy) is the middle of her head, r its size, `side` when seen from the side */
 function headwear(g, kind, hx, hy, r, side) {
   if (kind === 'kerstmuts') {
-    const y = hy - r * .68;
-    piece(g, '#D63343', S([[hx-r,y],[hx-r*.75,y-22],[hx-6,y-35],[hx+20,y-29],[hx+r+5,y-3],[hx+r,y+3]]));
-    piece(g, '#FFF9ED', C(hx-r,y,hx+r,y,8));
-    piece(g, '#FFF9ED', E(hx+r+5,y+5,10,10));
+    const y = hy - r * 0.68;
+    piece(
+      g,
+      '#D63343',
+      S([
+        [hx - r, y],
+        [hx - r * 0.75, y - 22],
+        [hx - 6, y - 35],
+        [hx + 20, y - 29],
+        [hx + r + 5, y - 3],
+        [hx + r, y + 3]
+      ])
+    );
+    piece(g, '#FFF9ED', C(hx - r, y, hx + r, y, 8));
+    piece(g, '#FFF9ED', E(hx + r + 5, y + 5, 10, 10));
   }
   if (kind === 'strik') {
     const by = hy - r - 4;
@@ -905,11 +942,63 @@ function headwear(g, kind, hx, hy, r, side) {
     // as a reward for delivering all letters"): a blue crown, a yellow band, a dark peak, a little envelope on the front
     const b = hy - r * 0.62,
       fw = side ? 1 : 0;
-    piece(g, '#3F6A9E', S([[hx - r - 2, b + 4], [hx - r, b - 18], [hx - 10, b - 30], [hx + 18, b - 29], [hx + r + 2, b - 16], [hx + r + 2, b + 4]]), 0.9);
-    piece(g, '#E6B748', P([[hx - r - 1, b - 4], [hx + r + 1, b - 4], [hx + r + 1, b + 3], [hx - r - 1, b + 3]]), 0.6);
-    piece(g, '#2C4A73', side ? S([[hx + r - 16, b], [hx + r + 24, b + 4], [hx + r + 20, b + 11], [hx + r - 16, b + 9]]) : E(hx, b + 6, r + 6, 6), 0.8);
-    piece(g, '#FCF8F1', P([[hx - 7 + fw * 8, b - 22], [hx + 7 + fw * 8, b - 22], [hx + 7 + fw * 8, b - 12], [hx - 7 + fw * 8, b - 12]]), 0.4);
-    ink(g, '#C0504D', P([[hx - 7 + fw * 8, b - 22], [hx + fw * 8, b - 16], [hx + 7 + fw * 8, b - 22]]));
+    piece(
+      g,
+      '#3F6A9E',
+      S([
+        [hx - r - 2, b + 4],
+        [hx - r, b - 18],
+        [hx - 10, b - 30],
+        [hx + 18, b - 29],
+        [hx + r + 2, b - 16],
+        [hx + r + 2, b + 4]
+      ]),
+      0.9
+    );
+    piece(
+      g,
+      '#E6B748',
+      P([
+        [hx - r - 1, b - 4],
+        [hx + r + 1, b - 4],
+        [hx + r + 1, b + 3],
+        [hx - r - 1, b + 3]
+      ]),
+      0.6
+    );
+    piece(
+      g,
+      '#2C4A73',
+      side
+        ? S([
+            [hx + r - 16, b],
+            [hx + r + 24, b + 4],
+            [hx + r + 20, b + 11],
+            [hx + r - 16, b + 9]
+          ])
+        : E(hx, b + 6, r + 6, 6),
+      0.8
+    );
+    piece(
+      g,
+      '#FCF8F1',
+      P([
+        [hx - 7 + fw * 8, b - 22],
+        [hx + 7 + fw * 8, b - 22],
+        [hx + 7 + fw * 8, b - 12],
+        [hx - 7 + fw * 8, b - 12]
+      ]),
+      0.4
+    );
+    ink(
+      g,
+      '#C0504D',
+      P([
+        [hx - 7 + fw * 8, b - 22],
+        [hx + fw * 8, b - 16],
+        [hx + 7 + fw * 8, b - 22]
+      ])
+    );
   }
   if (kind === 'feesthoed') {
     // a party hat: a blue cone with pink bands and a gold bobble
@@ -949,7 +1038,8 @@ function headwear(g, kind, hx, hy, r, side) {
       ]),
       0.9
     );
-    for (let k = -3; k <= 3; k++) ink(g, k % 2 ? '#F7D76A' : '#F58DB9', E(hx + t + k * r * 0.24, b - 15 - (k % 2 ? 4 : 0), 2.6, 2.6));
+    for (let k = -3; k <= 3; k++)
+      ink(g, k % 2 ? '#F7D76A' : '#F58DB9', E(hx + t + k * r * 0.24, b - 15 - (k % 2 ? 4 : 0), 2.6, 2.6));
     piece(g, '#F6EFE2', C(hx - r + t, b - 2, hx + r + t, b - 2, 6.5), 0.7);
   }
   if (kind === 'kattenoren') {
@@ -996,7 +1086,16 @@ function headwear(g, kind, hx, hy, r, side) {
       ]),
       0.9
     );
-    ink(g, '#EBC35E', P([[hx - w + 3 + t, b - 5], [hx + w - 3 + t, b - 5], [hx + w + t, b + 2], [hx - w + t, b + 2]]));
+    ink(
+      g,
+      '#EBC35E',
+      P([
+        [hx - w + 3 + t, b - 5],
+        [hx + w - 3 + t, b - 5],
+        [hx + w + t, b + 2],
+        [hx - w + t, b + 2]
+      ])
+    );
     piece(g, '#5F469F', E(hx + t, b + 5, r + 13, 7.5), 0.9);
     ink(g, '#F7D76A', star5(hx + t + 2, b - 16, 5.5));
   }
@@ -1880,7 +1979,11 @@ function kidFB(g, o, R, wear, eyes, back) {
   if (!back) hairFrontBehind(g, ho, R);
   // legs: the one that steps lifts its foot a little
   for (const [sx, l] of R.legs) {
-    piece(g, on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin, C(cx + sx + hip, thigh, cx + sx, o.foot - 2 - l, legR));
+    piece(
+      g,
+      on ? (back ? on.c2 : on.c) : back ? o.skin2 : o.skin,
+      C(cx + sx + hip, thigh, cx + sx, o.foot - 2 - l, legR)
+    );
     piece(
       g,
       back ? o.shoe2 : o.shoe,
@@ -2008,7 +2111,9 @@ function kidFB(g, o, R, wear, eyes, back) {
         ]
       ]
     );
-  if (R.hide) for (const s of [-1, 1]) coverEye(g, on ? on.c : o.skin, on ? on.c2 : o.skin2, o.skin, s < 0 ? R.shL : R.shR, cx, hy, s);
+  if (R.hide)
+    for (const s of [-1, 1])
+      coverEye(g, on ? on.c : o.skin, on ? on.c2 : o.skin2, o.skin, s < 0 ? R.shL : R.shR, cx, hy, s);
 }
 /** one arm up, its elbow out, the hand flat over her eye (side s: -1 left, 1 right); the fingers meet over her nose */
 function coverEye(g, col, col2, skin, sh, cx, hy, s) {

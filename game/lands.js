@@ -351,16 +351,54 @@ export const SOUTH_GAP = 12;
 // (its bridge leaves from the south shore of the meadow's farm since 2026-12-20: the beach lies under the farm)
 ORIGIN.strand = [ORIGIN.wei[0] + 19.5, ORIGIN.wei[1] + 11.0 + SOUTH_GAP + 9.0];
 /** the beach, in its own measure (made at its real size). `bridge`: the bridge from the meadow, this set's own, running north */
+/** a smooth line through the points `p` (six pieces between each two) */
+const throughPoints = p => {
+  const out = [];
+  for (let i = 0; i < p.length - 1; i++) {
+    const [a, b, c, d] = [p[i - 1] || p[i], p[i], p[i + 1], p[i + 2] || p[i + 1]];
+    for (let k = 0; k < 6; k++) {
+      const t = k / 6;
+      out.push(
+        [0, 1].map(
+          j =>
+            0.5 *
+            (2 * b[j] +
+              (c[j] - a[j]) * t +
+              (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t +
+              (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t)
+        )
+      );
+    }
+  }
+  return out;
+};
 export function strandLand() {
   // The western shore wraps the whole dune, leaving the bay and the pier untouched.
   const coast = blob(0, 0, 15.5, 9.2, 501, 96, 0.04);
   const SAND = [
-    ...coast.filter(([x, z]) => x >= -7 && z >= 0),
-    [-8, 7.55],
-    [-10, 7.48],
-    [-12.6, 7.95],
-    [-15, 8.35],
-    [-17.9, 8.55],
+    ...coast.filter(([x, z]) => x >= 14.2 && z >= 0 && z < 1.6),
+    // the dry sand's edge along the lagoon, one gentle bay from the jetty to the big dune (the slope into the water lies
+    // outside it: shore.js)
+    ...throughPoints([
+      [14.9, 1.6],
+      [13.9, 2.9],
+      [12.6, 4.0],
+      [11, 4.6],
+      [9, 5.15],
+      [6.5, 5.55],
+      [4, 5.4],
+      [1.5, 4.95],
+      [-1, 4.65],
+      [-3.2, 4.75],
+      [-5, 5.15],
+      [-7, 5.95],
+      [-8.8, 6.5],
+      [-11, 6.55],
+      [-13, 6.8],
+      [-15, 7.6],
+      [-16.5, 8.4],
+      [-17.9, 8.55]
+    ]),
     [-19.8, 8.1],
     [-21.4, 6.65],
     [-22.35, 4.2],
@@ -381,7 +419,7 @@ export function strandLand() {
     SAND,
     DUNE: blob(-10.6, -5.7, 2.5, 2.1, 502, 56, 0.05),
     ROCK: blob(11.4, -3.4, 2.5, 1.9, 503, 36, 0.06),
-    SEALROCK: blob(-4.2, 14.4, 1.05, 0.75, 504, 24, 0.07), // the lighthouse's rock; the seal's rock, out by the pier's end (west of it, clear of the bathing bay)
+    SEALROCK: blob(22.7, -6.1, 1.05, 0.75, 504, 24, 0.07), // the lighthouse's rock; the seal's rock, beside Ko's landing on the boat's jetty
     bridge: { x0: -0.6, x1: 0.6, z0: -9.0 - SOUTH_GAP - 0.6, z1: -8.3 }
   };
 }

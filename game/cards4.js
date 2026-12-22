@@ -779,8 +779,331 @@ function drawBadeend(g, f) {
   piece(g, WHITE, E(170, WL - 30, 5, 4), 0.3);
 }
 
+/* ---------------- the father on his towel (the beach's family camp, 2026-12-22) ---------------- */
+// round and sun-warmed, a straw hat over his eyes, blue swimming trunks, one sock on and one foot bare. Lying with his head
+// to the right, his hands folded on his tummy. 0 and 1 doze (his tummy goes up and down), 2 lifts his hat and looks, 3 waves,
+// 4 his bare foot in the lost sock too, toes up, glad
+function drawVader(g, f) {
+  const [sk, sk2] = SKIN.rose,
+    G = 150, // (where he lies)
+    up = f === 1 ? 5 : 0,
+    awake = f >= 2,
+    SOCK = '#E6B748',
+    SOCK2 = '#CF9C35',
+    TRUNK = '#5A8FB8';
+  // his legs along the towel, the far one a little bent
+  piece(g, sk2, U(C(150, G - 16, 104, G - 34, 13, 11), C(104, G - 34, 62, G - 16, 11, 9)));
+  piece(g, sk, C(154, G - 13, 60, G - 11, 14, 10));
+  // his feet, toes up: the far one in its sock, the near one bare (until the sock is found)
+  const foot = (x, y, col, sock) => {
+    piece(g, col, U(C(x + 6, y + 2, x - 2, y - 24, 9, 9), E(x - 3, y - 27, 10, 10)));
+    if (sock) {
+      ink(g, SOCK2, C(x + 9, y - 6, x - 9, y - 1, 2.6));
+      ink(g, SOCK2, E(x - 4, y - 31, 6, 4.5));
+    } else for (let i = 0; i < 4; i++) ink(g, sk2, E(x - 9 + i * 4.4, y - 33 + i * 0.6, 1.7, 2.6));
+  };
+  foot(54, G - 13, SOCK, true);
+  foot(38, G - 7, f === 4 ? SOCK : sk, f === 4);
+  // his round tummy and chest
+  const body = S([
+    [140, G],
+    [142, G - 30],
+    [172, G - 58 - up],
+    [206, G - 56 - up],
+    [240, G - 40],
+    [254, G - 18],
+    [250, G]
+  ]);
+  piece(g, sk, body);
+  within(g, body, () => {
+    g.fillStyle = TRUNK;
+    g.beginPath();
+    g.moveTo(130, G + 6);
+    g.lineTo(134, G - 60);
+    g.lineTo(166, G - 62);
+    g.quadraticCurveTo(178, G - 26, 170, G + 6);
+    g.fill();
+    g.fillStyle = WHITE;
+    for (const [x, y] of [
+      [148, 14],
+      [160, 32],
+      [150, 44],
+      [164, 10]
+    ]) {
+      g.beginPath();
+      g.arc(x, G - y, 3.6, 0, 2 * PI);
+      g.fill();
+    }
+  });
+  ink(g, sk2, E(190, G - 46 - up, 3, 2.4));
+  // his head on a rolled towel, his face to us
+  piece(g, '#9ED9CF', C(262, G - 9, 318, G - 9, 10));
+  ink(g, WHITE, C(284, G - 18, 284, G, 2.6));
+  ink(g, WHITE, C(296, G - 18, 296, G, 2.6));
+  const straw = '#F0D58C',
+    straw2 = '#D9B565';
+  head(g, 280, G - 42, awake ? -0.22 : -0.5, {
+    skin: [sk, sk2],
+    r: 31,
+    ear: true,
+    eyes: awake ? (f === 2 ? 'open' : 'glad') : 'shut',
+    mouth: f >= 3 ? 'laugh' : 'smile',
+    back: (_, r) => piece(g, '#7A5A3E', U(E(-7, -3, r + 2, r), E(-r + 6, 10, 9, 12))),
+    top: (_, r) => {
+      // a short brown beard along his jaw
+      piece(
+        g,
+        '#7A5A3E',
+        S([
+          [-r + 3, 10],
+          [-8, 20],
+          [6, 27],
+          [22, 27],
+          [r + 1, 12],
+          [r - 4, r - 5],
+          [10, r + 5],
+          [-14, r + 1]
+        ]),
+        0.6
+      );
+      if (f === 2) {
+        // (his hat is in his hand: short brown hair)
+        piece(
+          g,
+          '#7A5A3E',
+          S([
+            [-r + 1, 2],
+            [-r + 5, -r + 8],
+            [2, -r - 4],
+            [r - 6, -r + 9],
+            [r - 3, -11],
+            [12, -17],
+            [-10, -14]
+          ]),
+          0.6
+        );
+        return;
+      }
+      const y = awake ? -r + 8 : -r + 17; // (over his brow while he dozes, pushed up when he is awake)
+      piece(
+        g,
+        straw,
+        S([
+          [-r + 4, y],
+          [-r + 9, y - 25],
+          [2, y - 33],
+          [r - 5, y - 24],
+          [r, y]
+        ])
+      );
+      ink(
+        g,
+        '#E8505B',
+        P([
+          [-r + 4, y - 9],
+          [r, y - 9],
+          [r, y - 1],
+          [-r + 4, y - 1]
+        ])
+      );
+      piece(g, straw, E(2, y, r + 17, 7), 0.8);
+      line(g, straw2, 1.8, [
+        [-r - 6, y + 1],
+        [0, y + 3],
+        [r + 10, y + 1]
+      ]);
+    }
+  });
+  // his arms: folded on his tummy, or one up
+  if (f === 2) {
+    arm(g, sk, sk, [244, G - 34], [232, G - 72], [248, G - 106], 9.5, 10);
+    piece(
+      g,
+      straw,
+      S([
+        [228, G - 112],
+        [232, G - 134],
+        [250, G - 141],
+        [266, G - 134],
+        [271, G - 112]
+      ])
+    );
+    ink(
+      g,
+      '#E8505B',
+      P([
+        [228, G - 121],
+        [271, G - 121],
+        [271, G - 113],
+        [228, G - 113]
+      ])
+    );
+    piece(g, straw, E(250, G - 111, 38, 6.5), 0.8);
+  } else if (f >= 3) arm(g, sk, sk, [244, G - 34], [226, G - 74], [234, G - 112], 9.5, 11);
+  else arm(g, sk, sk, [246, G - 28], [222, G - 38 - up], [198, G - 52 - up], 9.5, 10);
+  if (awake) arm(g, sk, sk, [240, G - 18], [214, G - 14], [192, G - 26], 9, 9.5);
+}
+
+/* ---------------- the toddler at the water's edge (2026-12-22) ---------------- */
+// round, in a yellow swimsuit with a white sun hat, sitting with her legs out and a red bucket between them.
+// 0 sits, 1 pats the sand, 2 holds the bucket up and lets the water run out, 3 claps, laughing
+function drawPeuter(g, f) {
+  const [sk, sk2] = SKIN.sun,
+    suit = '#E6B748',
+    suit2 = '#CF9C35',
+    cx = 78,
+    G = 166,
+    bucket = (x, y, a) => {
+      g.save();
+      g.translate(x, y);
+      g.rotate(a);
+      piece(
+        g,
+        '#E8505B',
+        P([
+          [-19, -30],
+          [19, -30],
+          [14, 2],
+          [-14, 2]
+        ])
+      );
+      ink(
+        g,
+        WHITE,
+        P([
+          [-18, -24],
+          [18, -24],
+          [17, -18],
+          [-17, -18]
+        ])
+      );
+      piece(g, '#C9433F', E(0, -30, 20, 5), 0.6);
+      g.restore();
+    };
+  // her far leg and arm
+  piece(g, sk2, U(C(cx + 10, G - 16, cx + 52, G - 15, 11, 10), E(cx + 58, G - 21, 9, 12)));
+  if (f === 3) arm(g, sk2, sk2, [cx + 12, G - 58], [cx + 36, G - 50], [cx + 45, G - 68], 8, 8.5);
+  else if (f === 2) arm(g, sk2, sk2, [cx + 12, G - 58], [cx + 38, G - 66], [cx + 54, G - 80], 8, 8.5);
+  else arm(g, sk2, sk2, [cx + 12, G - 58], [cx + 34, G - 48], [cx + 46, G - 38], 8, 8.5);
+  // her round body
+  const body = S([
+    [cx - 26, G],
+    [cx - 32, G - 24],
+    [cx - 22, G - 62],
+    [cx + 16, G - 64],
+    [cx + 28, G - 26],
+    [cx + 22, G]
+  ]);
+  piece(g, suit, body);
+  ink(
+    g,
+    suit2,
+    S([
+      [cx - 32, G - 14],
+      [cx + 28, G - 14],
+      [cx + 24, G + 2],
+      [cx - 28, G + 2]
+    ])
+  );
+  ink(g, WHITE, U(E(cx - 10, G - 42, 4, 4), E(cx + 9, G - 34, 4, 4), E(cx - 14, G - 24, 4, 4)));
+  if (f < 2 || f === 3) bucket(cx + 82, G, 0);
+  // her near leg
+  piece(g, sk, U(C(cx, G - 12, cx + 40, G - 9, 12, 10), E(cx + 47, G - 15, 9, 13)));
+  if (f === 2) {
+    bucket(cx + 66, G - 78, 1.75);
+    piece(
+      g,
+      WATER,
+      S([
+        [cx + 92, G - 86],
+        [cx + 104, G - 76],
+        [cx + 106, G - 44],
+        [cx + 98, G - 40],
+        [cx + 94, G - 62]
+      ]),
+      0.6
+    );
+    drops(g, [
+      [cx + 108, G - 26],
+      [cx + 94, G - 24]
+    ]);
+  }
+  head(g, cx + 2, G - 94, f === 3 ? -0.1 : 0.04, {
+    skin: [sk, sk2],
+    r: 35,
+    ear: true,
+    eyes: f === 3 ? 'glad' : 'open',
+    mouth: f === 3 ? 'laugh' : f === 2 ? 'oh' : 'smile',
+    back: (_, r) => piece(g, '#4B3D3D', U(E(-5, 2, r + 1, r - 2), E(-r + 3, 16, 9, 10))),
+    top: (_, r) => {
+      piece(
+        g,
+        '#4B3D3D',
+        S([
+          [-r + 2, 0],
+          [-r + 8, -14],
+          [10, -20],
+          [r - 3, -12],
+          [r - 10, -8],
+          [4, -9],
+          [-12, -5]
+        ]),
+        0.6
+      );
+      // a soft sun hat, mint with a white band, its brim drooping round her head
+      piece(
+        g,
+        '#9ED9CF',
+        S([
+          [-r + 5, -13],
+          [-r + 9, -r - 4],
+          [-4, -r - 11],
+          [r - 12, -r - 5],
+          [r - 6, -13]
+        ])
+      );
+      ink(g, WHITE, C(-r + 5, -17, r - 6, -17, 3.4));
+      piece(
+        g,
+        '#9ED9CF',
+        S([
+          [-r - 17, 4],
+          [-r - 8, -8],
+          [-r + 6, -15],
+          [0, -17],
+          [r - 6, -15],
+          [r + 9, -8],
+          [r + 17, 3],
+          [r + 5, 1],
+          [r - 8, -6],
+          [6, -8],
+          [-12, -6],
+          [-r + 2, 0],
+          [-r - 6, 6]
+        ]),
+        0.8
+      );
+    }
+  });
+  // her near arm
+  if (f === 1) arm(g, sk, sk, [cx - 6, G - 56], [cx + 16, G - 38], [cx + 26, G - 24], 8.5, 9);
+  else if (f === 2) arm(g, sk, sk, [cx - 6, G - 56], [cx + 26, G - 54], [cx + 52, G - 66], 8.5, 9);
+  else if (f === 3) arm(g, sk, sk, [cx - 6, G - 56], [cx + 24, G - 44], [cx + 40, G - 60], 8.5, 9);
+  else arm(g, sk, sk, [cx - 6, G - 56], [cx + 4, G - 32], [cx + 22, G - 26], 8.5, 9);
+}
+
 /** every card: { w, h, draw, frames, size, does } */
 export const CARDS4 = {
+  // (on the sheet for Oscar, 2026-12-22: not in the game before he has seen them)
+  vader: {
+    w: 350,
+    h: 162,
+    draw: drawVader,
+    frames: 5,
+    size: 0.9,
+    does: ['doze', 'doze', 'look', 'wave', 'both socks']
+  },
+  peuter: { w: 200, h: 178, draw: drawPeuter, frames: 4, size: 0.78, does: ['sit', 'pat', 'pour', 'clap'] },
   zwemkind: { w: 180, h: 176, draw: drawZwemkind, frames: 4, size: 0.8, does: ['float', 'paddle', 'paddle', 'wave'] },
   drijver: { w: 320, h: 196, draw: drawDrijver, frames: 3, size: 1.25, does: ['float', 'fountain', 'wiggle'] },
   snorkelaar: {

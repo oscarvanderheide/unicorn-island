@@ -444,6 +444,8 @@ export function sandcastle(S, x, y, z) {
     g.add(p);
     S.glue(p);
   });
+  // one small tower stands there from the start, turned out of a bucket: so the heap reads as a sandcastle begun
+  g.add(tower(-0.12, 0.5, 0.13, 0.2));
   // the bucket and the spade lie beside it
   const bucket = folded(new THREE.CylinderGeometry(0.13, 0.1, 0.2, 6, 1, false, Math.PI / 6), '#7fbcc0');
   bucket.position.set(1.05, 0.1, 0.35);

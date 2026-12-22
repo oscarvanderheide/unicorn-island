@@ -142,11 +142,11 @@ function dancer(tan, shirt, hair, bun) {
     }
   };
 }
-export function beachClub(S) {
-  let music = 0;
-  const play = () => {
-    if (music <= 0) music = S.sfx.song('dans', 'guitar').dur;
-  };
+/** the bar and the two who dance before it. One music: `guitar` (the guitarist beside it, folk.js) plays, and they dance to
+ *  her; a tap on a dancer or on the bar asks her for her song */
+export function beachClub(S, guitar) {
+  const music = () => guitar.state().playing;
+  const play = () => guitar.f.onTap();
   function place(name, spec, x, z) {
     const f = S.figure(name, spec);
     [f.x, f.z] = S.at([x, z]);
@@ -163,12 +163,7 @@ export function beachClub(S) {
   ];
   pair.forEach((f, i) => {
     S.solid({ x: i ? 1.24 : -1.24, z: -5.27, r: 0.31, of: [f.name] });
-    f.act = tick => f.setFrame((Math.floor(tick / (music > 0 ? 3 : 6)) + i) % 4);
+    f.act = tick => f.setFrame((Math.floor(tick / (music() ? 3 : 6)) + i) % 4);
   });
-  return {
-    step({ dt }) {
-      music = Math.max(0, music - dt);
-    },
-    state: () => ({ music })
-  };
+  return { step() {}, state: () => ({ music: music() }) };
 }

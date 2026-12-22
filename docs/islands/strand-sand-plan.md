@@ -1,7 +1,9 @@
 # The beach: one wide lagoon, and the sand above it (a plan, 2026-12-22)
 
-**Not built. Claude's plan, second version, after Oscar's answer to the first.** Mocked up in a throwaway copy; the picture shows
-that copy. What is Oscar's and what is Claude's is listed below.
+**Oscar said "Start building" (2026-12-22). Built that day:** the lagoon, the slope, the swimming, the raft, the jetty with Ko's landing, the
+paths, one music at the bar, towels, the castle's first tower, the birdwatcher's move, the chart. **Still to come:** the father and the toddler
+(drawn as `vader` and `peuter` in `cards4.js`, waiting for Oscar's word), the lost sock, the swimmers' shoes and flippers, the cool box, Ko's fish
+bucket. The pictures below show the mock-up. What is Oscar's and what is Claude's is listed below.
 
 ![the plan on the map, with pictures from the mock-up](strand-sand-plan.jpg)
 
@@ -68,20 +70,8 @@ song, the sunbather's move. The first version's tide pool and gully are gone: th
 
 ## For whoever builds it
 
-- The mock-up is `strand-sand-mock.patch` (`git apply docs/islands/strand-sand-mock.patch`, on d064e2f). It has every spot. It is a sketch:
-  rewrite its code, do not ship it. Set's measure: world = set + (63.65, 33.53).
-- The slope is one height grid, drawn and walked on (`fn` on a floor, as the candy island's hills). The stroke is a new pose `swim` in
-  `kids.js`, and a lean in `paper.js`.
-- Not in the mock-up: the raft, the birdwatcher's move, Ko's things, the first tower, the shared song, the shell heap taken away, and every new figure (on
-  the sheet for Oscar first, `docs/STYLE.md`).
-- The captain's chart (`beachchart.js`) still has the old pier, seal, lagoon and green parasol to be moved.
+- Set's measure: world = set + (63.65, 33.53). The slope is one height grid, drawn and walked on (`fn` on a floor).
+- The raft tips to where she stands and rocks back by itself (one swing in two seconds). Walking always up to the high side makes it rock
+  further, until she slides off. At its edge she stops; pushing on for half a second is a jump.
 - Tests that know these spots: `t-paper-play` (`beach`, `frisbee`, `boat`, `hook`), `-dig`, `-gullgame`, `-dive`, `-board`, `-dune`, `-oarhome`,
   `-oarwater`, `-characters`, `-wear`, `-kinds`.
-
-## Checked, and not
-
-- Checked at 750 × 313: the shore's height at four places and her walk down it (no step bigger than 0.02), both ends of the lagoon, the
-  crawl in three directions, the paths, the jetty. No errors, nothing from the continuity watchdog. The map report's new lines were
-  boards on boards and path pieces.
-- Not checked: getting into the boat and the trip from the longer jetty, the oars, the dive, the diving board, digging, the gull's game,
-  what her sister does in the water, the beach at night. No fresh pair of eyes on this version yet.

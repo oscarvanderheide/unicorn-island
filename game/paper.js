@@ -39,7 +39,8 @@ import {
   KID,
   setLook,
   lookOf,
-  setCoat, setCrown,
+  setCoat,
+  setCrown,
   coatIndex,
   babySpec
 } from './figures.js';
@@ -851,7 +852,7 @@ const WATCH = {
   dorp: [-22.9, 7.9], // (the park, on the duck pond's near bank at its south-west: 2026-12-20, the walk from home)
   bos: [3.8, -38.2],
   wei: [47.55, -5.07], // (on the corn's ragged margin in the north-east, by the poppies: 2026-12-20, the meadow walked west to east)
-  strand: [51.8, 37.45],
+  strand: [50.35, 38.35], // (at the big dune's foot, beside the sandpipers he watches: 2026-12-22)
   regenboog: [171.45, 74.73], // (by the flamingos' pond at the town's east bend: set-regenboog.js)
   // (on the north path by the lake, watching the swans)
   kasteel: [139.6, 1.75],
@@ -3233,7 +3234,16 @@ function wearCoat() {
 /** she can carry one girl from the moment she has hatched */
 const hatched = () => quest.stage === 'baby';
 /** Her tools (gear.js): what she has for good. A start somewhere beyond the village has them all, like the open gates */
-const gear = { snorkel: false, crown: false, oars: false, potion: false, wings: false, feathers: [], bits: [], metWitch: false }; // (metWitch: she has met the witch, so the things for her potion can be found: folk.js witch)   // (bits: what she has found for the witch's shrinking potion: potion.js)   // (wings: the witch brewed them from three feathers. There is no growing any more: an old save's `grown` is dropped)
+const gear = {
+  snorkel: false,
+  crown: false,
+  oars: false,
+  potion: false,
+  wings: false,
+  feathers: [],
+  bits: [],
+  metWitch: false
+}; // (metWitch: she has met the witch, so the things for her potion can be found: folk.js witch)   // (bits: what she has found for the witch's shrinking potion: potion.js)   // (wings: the witch brewed them from three feathers. There is no growing any more: an old save's `grown` is dropped)
 /** the cards that are things, not somebody: nobody gives them a flower (the scarecrow and its birds do count as somebody) */
 const LIFELESS = new Set([
   ...Object.entries(THINGS)
@@ -5557,6 +5567,39 @@ function seaAt(x, z) {
   }
   return { h: SEA_H, set: near, swim: true, open: false, wade: 0, sea: true };
 }
+// the crawl (Oscar, 2026-12-22: "we also need swimming motion in the water"): how far over she lies on the water, seen from
+// the side, and how much higher she comes than when she treads water (from the side, from the front)
+const SWIM = { lean: 1.12, up: 0.22, upFront: 0.1 };
+/** she swims: moving through a bathing water's deep part she does the crawl (kids.js, the pose 'swim'): from the side her card
+ *  lies along the water, from the front and the back it stays up and her arms go round. Still again, she treads water */
+function stroke(f, deep, dt) {
+  const go = deep && f.walking && !playing && !flight.on && !ride.on,
+    side = f.view === 'side',
+    ease = Math.min(1, dt * 6);
+  if (go) {
+    f.poseName = 'swim';
+    f.stroking = true;
+  } else if (f.poseName === 'swim') f.poseName = null;
+  if (!f.stroking) return;
+  if (playing) {
+    // (a toy has her now: it leans her itself)
+    f.stroking = false;
+    f.lean = f.strokeUp = 0;
+    return;
+  }
+  f.lean = (f.lean || 0) + ((go && side ? -f.face * SWIM.lean : 0) - (f.lean || 0)) * ease;
+  f.strokeUp = (f.strokeUp || 0) + ((go ? (side ? SWIM.up : SWIM.upFront) : 0) - (f.strokeUp || 0)) * ease;
+  if (!go && Math.abs(f.lean) < 0.02 && f.strokeUp < 0.01) {
+    f.lean = f.strokeUp = 0;
+    f.stroking = false;
+  }
+  // her feet kick up a little water
+  f.wake = go ? (f.wake || 0) + dt : 0;
+  if (f.wake > 0.32) {
+    f.wake = 0;
+    confetti(f.x - f.dirX * 0.62, f.y + 0.06, f.z - f.dirZ * 0.4 + 0.06, ['#f6efe2', '#eaf7f4'], 3, undefined, 1.3);
+  }
+}
 /** how far out into a water with a sandy shelf (x, z) lies: 0 at the land's edge, 1 from `d` out */
 function shelfDeep({ d, land }, x, z) {
   let m = Infinity;
@@ -7739,7 +7782,7 @@ function frame(now) {
         }
   }
   // (swimming is slower than walking)
-  const speed = flight.on ? 6.2 : ride.on ? 3.6 : girl.swimming ? 1.45 : 2.3,
+  const speed = flight.on ? 6.2 : ride.on ? 3.6 : girl.swimming ? (girl.shelved ? 2.2 : 1.45) : 2.3,
     il = Math.hypot(ix, iz);
   push = il ? [ix / il, iz / il] : [0, 0];
   stepDoors(dt);
@@ -7991,6 +8034,7 @@ function frame(now) {
         f.hopV = wet ? 3.6 : 2.6;
       } // in she jumps with a big splash; out again with a little hop
       f.swimming = wet;
+      if (f === girl) stroke(f, wet && !!fl.shelf && deep > 0.8, dt);
     }
     // (in the air the ground below only leads her gently up and down: over the castle island's terraces she jumped three
     // steps in one frame)
@@ -8042,7 +8086,7 @@ function frame(now) {
       f.mesh.scale.x = f.view === 'side' ? f.face : 1;
     }
     // (moon dust: whoever it caught floats up a while, on top of where their own owner puts them: dust.js)
-    f.g.position.set(f.x, f.y + (f.lift || 0) + dustY(f, dt), f.z);
+    f.g.position.set(f.x, f.y + (f.lift || 0) + (f.stroking ? f.strokeUp || 0 : 0) + dustY(f, dt), f.z);
     f.drawnAt = [f.x, f.z];
     f.g.rotation.z = f.lean || 0; // a toy lifts her and leans her, smoothly, about the point she sits or stands on
     // (`f.turns`: how far a card turns after the camera, 0.85 unless set; grandma on her bench keeps 0, else her knitting swings back into the seat)
