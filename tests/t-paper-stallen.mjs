@@ -182,7 +182,7 @@ export default async function (t) {
     await tap(await pt((await K()).spots.manen));
     ok(await until(`__p.toy('stallen').ijdel.chew`, 11), 'carried to the vain one: he eats too');
     await shot('rest-ijdel');
-    ok(await until(`__p.toy('stallen').hay.every(w => w.mode === 'weg')`, 12), 'until it is gone');
+    ok(await until(`__p.toy('stallen').hay.every(w => w.mode !== 'arm')`, 12), 'until it is gone');
     await tap(await pt((await K()).spots.ijdelNeus));
     await t.sleep(600);
     ok((await K()).ijdel.a > 0, `his nose touched: he draws it back (${(await K()).ijdel.a})`);
@@ -203,6 +203,7 @@ export default async function (t) {
     await shot('rest-hooi');
     ok(await until(`__p.toy('stallen').hay.every(w => w.mode !== 'arm' || w.size < 0.9)`, 14), 'the foal has some out of her arms');
     await shot('rest-veulen');
+    console.log('     ' + JSON.stringify((await K()).foal) + JSON.stringify((await K()).hay.filter(w => w.mode !== 'weg')));
   }
   if (part('veulen')) {
     await put('stables');

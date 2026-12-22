@@ -1345,7 +1345,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
             frame = 5;
             look();
             if (fo.t > 5) fo.t = 5;
-          } else if (d > 1.3 && there && fo.t > 0.6 && !uniWay.length && (still > 0.5 || d > 2.8))
+          } else if (d > 1.12 && there && fo.t > 0.6 && !uniWay.length && (still > 0.5 || d > 2.8))
             go(toSide(), 1.25, 'bij');
           else if (there) {
             look();
@@ -1355,7 +1355,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
               w.taken = true;
               fo.eat = w;
               go([[w.x + (fo.x > w.x ? 0.62 : -0.62), w.z - 0.03]], 1, 'eet');
-            } else if (fo.t > 3.4 && still > 1 && !fo.met && !S.riding() && !uni.away && hatched()) meet();
+            } else if (fo.t > 3.4 && still > 1 && !inArm && !fo.met && !S.riding() && !uni.away && hatched()) meet();
           }
           break;
         case 'komuni':
@@ -1459,9 +1459,10 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       if ((fo.x - ux) * s > 0 && Math.abs(uni.z - OZ - Z - fo.z) < 0.7) {
         fo.aside = false;
         fo.past = true;
+        const lane = Math.max(fo.z, hz) + 0.95;
         uniWay = [
-          [ux, fo.z + 0.95],
-          [fo.x + s * 0.9, fo.z + 0.95]
+          [ux, lane],
+          [fo.x + s * 0.9, lane]
         ];
       } else letUni();
     }
@@ -1499,7 +1500,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
         dx = OX + X + tx - uni.x,
         dz = OZ + Z + tz - uni.z,
         l = Math.hypot(dx, dz),
-        go = Math.min(l, (fo.past ? 2.6 : 1.5) * dt),
+        // (quick when it has somebody to get out from in front of)
+        go = Math.min(l, (fo.past || uniWay.length > 2 ? 2.8 : 1.6) * dt),
         ux = uni.x,
         uz = uni.z;
       uni.strolling = uni.walking = true;
