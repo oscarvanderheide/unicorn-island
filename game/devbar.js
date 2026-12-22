@@ -3,7 +3,7 @@
 // A tap on it copies a report to paste into a message to Claude: the same line, plus a link that opens exactly this game
 // (?dev&load=...: the save, carried in the link; index.html puts it in the dev save before the game starts).
 // Three small buttons beside it (1 2 3) bring one of the girls' own saves into dev mode, to report something from real play
-// without touching their game. It only looks at the stage from outside (window.__p, localStorage), like music.js.
+// without touching their game. The 2× button makes her walk (swim, ride, fly) twice as fast, until it is tapped again. It only looks at the stage from outside (window.__p, localStorage), like music.js.
 const ASK = new URLSearchParams(location.search);
 if (ASK.has('dev') || ASK.has('test')) {
   const KEY = 'eh-paper-save-test',
@@ -50,6 +50,27 @@ if (ASK.has('dev') || ASK.has('test')) {
     };
     bar.appendChild(b);
   }
+  // 2×: she gets about twice as fast (Oscar, 2026-12-22: faster testing). Remembered over a reload and a jump in the story
+  const FAST = 'eh-paper-dev-fast',
+    fast = document.createElement('button');
+  fast.id = 'devfast';
+  fast.textContent = '2×';
+  fast.title = 'walk twice as fast';
+  fast.setAttribute('aria-label', 'walk twice as fast');
+  const isFast = () => store.get(FAST) === '1';
+  const showFast = () => {
+    fast.style.cssText = chip + ';padding:5px 9px' + (isFast() ? ';background:#4a3b30;color:#fbf7ee' : '');
+    fast.setAttribute('aria-pressed', isFast());
+    window.__p?.pace?.(isFast() ? 2 : 1);
+  };
+  fast.onclick = e => {
+    e.stopPropagation();
+    store.set(FAST, isFast() ? '0' : '1');
+    showFast();
+    fast.blur(); // (or the space bar would press it again)
+  };
+  bar.appendChild(fast);
+  showFast();
   for (const ev of ['pointerdown', 'pointerup', 'click']) bar.addEventListener(ev, e => e.stopPropagation());
   document.body.appendChild(bar);
 
@@ -86,7 +107,13 @@ if (ASK.has('dev') || ASK.has('test')) {
       el.textContent = was;
     }, 1400);
   }
+  let paced = false;
   setInterval(() => {
+    // (the game is loaded later than this bar: tell it once it is there)
+    if (!paced && window.__p?.pace) {
+      paced = true;
+      showFast();
+    }
     const s = state();
     if (s && where.textContent !== 'copied') where.textContent = line(s);
   }, 500);

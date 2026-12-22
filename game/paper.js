@@ -2106,7 +2106,7 @@ function stepEgg(dt) {
     return;
   }
   if (playing || d < 1.25) return;
-  const s = Math.min(3.1, (d - 1.0) * 3) * dt;
+  const s = Math.min(3.1, (d - 1.0) * 3) * pace * dt;
   if (move(eggF, (dx / d) * s, (dz / d) * s)) {
     if (!(eggF.hop > 0)) eggF.hopV = 2.3;
     if (Math.abs(dx) > 0.1) eggF.face = Math.sign(dx);
@@ -7776,7 +7776,9 @@ let last = performance.now(),
 const wakeBox = new THREE.Box3();
 // (the island seen from above, for __p.map; null in the game)
 let mapCam = null,
-  testSpeed = 1;
+  testSpeed = 1,
+  // (dev mode's 2× button, devbar.js: how many times as fast she gets about, on foot, swimming, riding and flying, and whoever comes along)
+  pace = 1;
 function frame(now) {
   // (a new picture size from fitPixels is set here, before drawing: setting it after the frame was drawn wiped the canvas,
   // and Firefox showed the empty canvas for a frame, a dark flash every so often. Oscar 2026-12-05)
@@ -7822,6 +7824,7 @@ function frame(now) {
     [ix, iz] = toFloor(ix, iz, shot.hold || stickShot.hold ? stickYaw : camYaw);
   } else stickYaw = null; // the stick: left is left on the screen, up is away from the camera, whatever the shot
   const ownPush = !!(ix || iz);
+  let toGo = 0; // (how far it still is to the next corner of her walk)
   if (hold && !flight.landing && performance.now() - hold.t > 220) {
     const p = groundPoint(hold.x, hold.y);
     if (p) target = { x: p.x, z: p.z };
@@ -7895,6 +7898,7 @@ function frame(now) {
     } else {
       ix = dx / d;
       iz = dz / d;
+      toGo = d;
     }
   }
   // a rail (the cake's spiral stair): the set turns her push, or her walk's, into a way along it
@@ -7925,7 +7929,7 @@ function frame(now) {
         }
   }
   // (swimming is slower than walking)
-  const speed = flight.on ? 6.2 : ride.on ? 3.6 : girl.swimming ? (girl.shelved ? 2.2 : 1.45) : 2.3,
+  const speed = pace * (flight.on ? 6.2 : ride.on ? 3.6 : girl.swimming ? (girl.shelved ? 2.2 : 1.45) : 2.3),
     il = Math.hypot(ix, iz);
   push = il ? [ix / il, iz / il] : [0, 0];
   stepDoors(dt);
@@ -7934,8 +7938,10 @@ function frame(now) {
   stepTune(dt);
   girl.walking = false;
   if (il > 0) {
-    const mx = (ix / il) * speed * dt,
-      mz = (iz / il) * speed * dt;
+    // (at double pace one step can be longer than what is left to the spot she walks to: no further than that, or she goes to and fro over it)
+    const st = pace > 1 && !ownPush && toGo ? Math.min(speed * dt, toGo) : speed * dt,
+      mx = (ix / il) * st,
+      mz = (iz / il) * st;
     if (flight.on) {
       girl.x += mx;
       girl.z += mz;
@@ -8009,7 +8015,7 @@ function frame(now) {
         uniWay = [];
       }
       uniRound = d < 2 ? 0 : uniRound - dt;
-      const s = Math.min(3.2, (d - 1.1) * 3) * dt;
+      const s = Math.min(3.2, (d - 1.1) * 3) * pace * dt;
       // (she on another level than it, the candy town's terrace: it goes the way she went, by the stair, step by step of
       // hers; straight at her it slid along the terrace's edge and was put beside her in one frame, the watchdog found it)
       let k = -1,
@@ -9050,7 +9056,9 @@ window.__p = {
   /** (for tests) a flower picked into her hand at once, from the nearest card field that has one (kind: only that kind) */
   async holdFlower(kind) {
     const { FIELDS } = await import('./cardfield.js');
-    const f = FIELDS.filter(q => q.nearest() < Infinity && (!kind || q.kinds().includes(kind))).sort((a, b) => a.nearest() - b.nearest())[0];
+    const f = FIELDS.filter(q => q.nearest() < Infinity && (!kind || q.kinds().includes(kind))).sort(
+      (a, b) => a.nearest() - b.nearest()
+    )[0];
     return f ? f.pickOne(kind) : null;
   },
   /** who is answering a gift right now (likes.js), and what she holds that can be given */
@@ -9088,6 +9096,8 @@ window.__p = {
    *  held finger). There were two of these, and the second hid the first */
   /** the game's clock k times as fast (1 to 3), so a test plays its walks and films in less time */
   speed: k => (testSpeed = Math.max(1, Math.min(3, k || 1))),
+  /** she gets about k times as fast (1 or 2), the rest of the game at its own speed: dev mode's 2× button (devbar.js) */
+  pace: k => (pace = Math.max(1, Math.min(2, k || 1))),
   /** (for tests) what a tap at that pixel would do: 'thing' when it lands on something that answers taps, else the place
    *  she would walk to ([x, z]: on a hedge or a house that is its near face, not the ground behind it), or null on the sky */
   tapPoint(cx, cy) {
