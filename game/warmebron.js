@@ -485,7 +485,7 @@ export function warmebron(S, o) {
     return { m, t: i / 6, x: 0, z: 0, s: 0.05 };
   });
   let gurgle = 0;
-  const DROPS = ['#8fd0c3', '#d9f0e2', '#fbf8ec'],
+  const DROPS = ['#d9f0e2', '#fbf8ec'],
     spray = (x, y, z, n, up = 1.6) => S.confetti(wX + x, Y + y, wZ + z, DROPS, n, S.circleGeo, up);
   let wetAt = -9;
   const plash = (v = 0.6) => {
@@ -610,7 +610,7 @@ export function warmebron(S, o) {
       flower(5.75, -0.85, [-0.36, 2.85], 1.75, 2),
       flower(6.2, 1.1, [0.2, 1.95], 1.35, 1)
     ],
-    bud = flower(-3.95, -1.75, [-0.28, 1.6], 1.3, 'knop');
+    bud = flower(-3.78, -1.75, [-0.26, 1.6], 1.3, 'knop');
   flowers.push(bud);
   const petals = (f, n) => {
     const [x, y, z] = f.at();
@@ -630,12 +630,14 @@ export function warmebron(S, o) {
   bee.m.visible = false;
   L.add(bee.m);
   let beeT = -1,
-    opened = 0;
+    opened = 0,
+    budSteam = 0;
   const stepBud = dt => {
     const was = bud.warm,
       [bx, by] = bud.at();
     let in_ = 0;
-    for (const p of puffs) in_ += Math.max(0, 1 - Math.hypot(p.x - bx, p.y - by) / 0.95) * Math.min(1, p.k * 3);
+    for (const p of puffs) in_ += Math.max(0, 1 - Math.hypot(p.x - bx, p.y - by) / 1.15) * Math.min(1, p.k * 3);
+    budSteam = in_;
     // (it cools slowly, once it is open slower still: a while to look into it)
     bud.warm = clamp(bud.warm + dt * (Math.min(in_, 2.5) * 0.3 - (bud.warm > 0.9 ? 0.012 : 0.035)), 0, 1);
     const f = b => (b < 0.18 ? 0 : b < 0.45 ? 1 : b < 0.8 ? 2 : 3);
@@ -765,11 +767,12 @@ export function warmebron(S, o) {
       const k = Math.min(1, dt * 13 * w),
         turn = Math.sign(fx * ay - fy * ax);
       // (along with the finger, and round it to either side: it curls)
-      p.vx += (fx * 0.8 + (-ay / d) * turn * sp * 0.45 - p.vx) * k;
-      p.vy += (fy * 0.8 + (ax / d) * turn * sp * 0.45 - p.vy) * k;
+      p.vx += (fx * 0.95 + (-ay / d) * turn * sp * 0.45 - p.vx) * k;
+      p.vy += (fy * 0.95 + (ax / d) * turn * sp * 0.45 - p.vy) * k;
       p.vr += turn * sp * w * dt * 9;
     }
-    if (n > 0.3 && sp > 0.4) {
+    // (sent off to the bud it is on its way somewhere: only stirring over the pool counts)
+    if (n > 0.3 && sp > 0.4 && x > U.x - 1.3) {
       stirred += Math.min(2, n) * sp * dt;
       lastStir = time;
     }
@@ -809,7 +812,7 @@ export function warmebron(S, o) {
       want = other ? 0 : girl.z - wZ < -5.2 ? 0.35 : 1;
     thin += (want - thin) * Math.min(1, dt * 1.6);
     steam.visible = thin > 0.03;
-    if (stirred > 2.6 && time - lastStir > 0.35 && time - formAt > 9) shape();
+    if (stirred > 2.6 && time - lastStir > 0.35 && time - formAt > 9 && budSteam < 0.15) shape();
     stirred *= Math.exp(-dt * 0.12);
     if (form) {
       form.t += dt;
@@ -844,7 +847,7 @@ export function warmebron(S, o) {
       } else {
         p.age += dt * (p.y > 3.1 ? 2 : 1);
         if (p.age >= p.life) birth(p);
-        const slow = Math.exp(-dt * 1.1);
+        const slow = Math.exp(-dt * 0.75);
         p.vx *= slow;
         p.vy *= slow;
         p.vr += ((i % 2 ? 0.12 : -0.12) - p.vr) * Math.min(1, dt * 0.8);
@@ -887,10 +890,8 @@ export function warmebron(S, o) {
     tilt: 0,
     dunk: 0,
     laps: 0,
-    flung: 0,
-    on: null
+    flung: 0
   };
-  delete duck.on;
   const MOUTH1 = [U.x + D1[0] * (U.r - 0.12), U.z + D1[1] * (U.r - 0.12)],
     MOUTH2 = [W.x + D2[0] * (W.r - 0.12), W.z + D2[1] * (W.r - 0.12)];
   /** which way the water goes at a spot: out of the spring and over the lip; round the lower pool and out */
@@ -1364,7 +1365,6 @@ export function warmebron(S, o) {
         // (hers is the south half of the ground; on her way to the rock face in the north he is up before she is there)
         near = here && x > -8 && x < 3.4 && z > -4.9 && z < 3.4,
         gone = !here || x > 5 || z < -5.7 || z > 4;
-      dt_ += 0;
       if (dm === 'out') {
         wait = Math.max(0, wait - dt);
         const far = Math.hypot(f.x - wX - CAVE.x, f.z - wZ - CAVE.z);
@@ -1447,13 +1447,21 @@ export function warmebron(S, o) {
     };
   let F = null,
     lastId = -1;
+  /** how far round a thing a finger still finds it: its own size on the screen, but a fingertip at least and never so much
+   *  that it takes the water beside it (upright the whole pool is no wider than three fingers) */
+  const reach = (p, size, most) => {
+      const a = onScreen(...p),
+        b = onScreen(p[0], p[1] + size, p[2]);
+      return a && b ? clamp(Math.hypot(a[0] - b[0], a[1] - b[1]), 22, most) : most;
+    },
+    duckAt = () => [duck.x, duck.y + 0.15, duck.z];
   const pick = (cx, cy) => {
-    if (['pool', 'fall', 'air', 'flower'].includes(duck.at) && gap(cx, cy, [duck.x, duck.y + 0.15, duck.z]) < 32)
+    if (['pool', 'fall', 'air', 'flower'].includes(duck.at) && gap(cx, cy, duckAt()) < reach(duckAt(), 0.7, 34))
       return { k: 'duck' };
     let best = null,
       bd = 1;
     for (const f of flowers) {
-      const d = gap(cx, cy, f.at()) / (f.shy ? 30 : 40);
+      const d = gap(cx, cy, f.at()) / reach(f.at(), f.size * 0.5, f.shy ? 34 : 60);
       if (d < bd) {
         bd = d;
         best = f;
@@ -1733,9 +1741,11 @@ export function warmebron(S, o) {
     touch(d, cx, cy) {
       if (phase !== 'sit') return true;
       girl.asleep = false;
-      const onDuck = duck.at === 'pool' && gap(cx, cy, [duck.x, duck.y + 0.15, duck.z]) < 30;
-      // (on herself: out she goes. Paper.js asks for less than a finger)
-      if (d < 26 && !onDuck) return false;
+      // (on herself: out she goes. A duck that floats against her has only what is nearer to it, or she could not get out)
+      const her = S.onScreen(girl.x, (girl.y || 0) + 0.45, girl.z),
+        mine = Math.min(d, Math.hypot(cx - her[0], cy - her[1])),
+        ducks = duck.at === 'pool' ? gap(cx, cy, duckAt()) : 1e9;
+      if (mine < 28 && mine <= ducks) return false;
       return take(cx, cy, lastId);
     },
     step(dt, inp) {
@@ -1870,11 +1880,11 @@ export function warmebron(S, o) {
     /** (tests) */
     shape,
     warmBud: v => (bud.warm = v),
-    putDuck(at) {
+    putDuck(at, x = 0.4, z = 0.45) {
       Object.assign(duck, { at: 'pool', pool: at === 'w' ? pw : pu, vx: 0, vy: 0, vz: 0, dunk: 0, held: false });
       const c = at === 'w' ? W : U;
-      duck.x = c.x + 0.4;
-      duck.z = c.z + 0.45;
+      duck.x = c.x + x;
+      duck.z = c.z + z;
       duck.y = c.y;
     },
     state: () => ({
@@ -1900,7 +1910,7 @@ export function warmebron(S, o) {
         form: form && form.key,
         formed
       },
-      bud: { warm: +bud.warm.toFixed(2), opened, bee: beeT >= 0 },
+      bud: { warm: +bud.warm.toFixed(2), opened, bee: beeT >= 0, steam: +budSteam.toFixed(2) },
       bend: flowers.map(f => +f.dy.toFixed(2)),
       dragon: dm,
       purrs,
@@ -1917,6 +1927,7 @@ export function warmebron(S, o) {
         flowers: flowers.map(f => px(f.at())),
         stones: warm.map(q => px(q.m.position.toArray())),
         side: px([U.x + 2.9, 0, U.z - 1.6]),
+        front: px([U.x + 0.2, 0, U.z + 2.75]),
         her: S.onScreen(girl.x, (girl.y || 0) + 0.45, girl.z).map(Math.round)
       }
     }),
