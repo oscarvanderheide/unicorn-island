@@ -5,4 +5,5 @@ This repository's working rules are in `.claude/CLAUDE.md`: read it first and fo
 
 Before designing, rebuilding or rearranging an island, an area, a way up or down, or a story beat on one, read
 `.claude/skills/island-design/SKILL.md`: what Oscar wants a place to feel like, in his own words, and how to check a plan
-against it. Before drawing a figure, read `docs/STYLE.md`. What Oscar decided for the whole game is in `docs/PLAN.md`.
+against it. Before adding or moving anything on an island, even one animal, tree, person or prop, read
+`.claude/skills/real-places/SKILL.md`: what stands next to what, and why. Before drawing a figure, read `docs/STYLE.md`. What Oscar decided for the whole game is in `docs/PLAN.md`.

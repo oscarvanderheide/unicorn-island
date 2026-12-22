@@ -26,7 +26,8 @@ Do these in order. For one small thing it takes a few minutes; do not skip it be
 1. **See the whole area, not your spot.** Make the map (`SETS=<set> node cdp.mjs tests/t-paper-map.mjs`, see
    `docs/islands/README.md`), look at a shot of the area, and read its row under "Areas now" in `docs/islands/<set>.md`.
    List everything standing there, including what other sessions added and what other files place (hiding spots, walkers,
-   ball games: the map's labels show them, `set-<set>.js` does not). The code is right when the note disagrees.
+   ball games: the map's labels show them, `set-<set>.js` does not; rain puddles are only in `rain.js`). The code is right when the
+   note disagrees.
 2. **Say which real place it is and who keeps it.** "A small farm, kept by the gardener", not "the south lawn". A made-up
    place borrows a real one: a candy town is a fairground, a cloud harbour is a harbour. `places.md`, next to this file,
    says how the common ones are organised and why. For one that is not there, work it out the same way: what comes in,
@@ -76,13 +77,14 @@ him that sketch first unless he has said to go ahead.
 ## Rules for the spot itself
 
 - **Room inside the ground.** About one step between a thing and the edge of its patch, the shore, a wall or a fence, except
-  what leans there or is used from there (a woodpile on the shed, a trough at the fence). He noticed the well and the shed "very close" to the yard's edge.
+  what leans there or is used from there (a woodpile on the shed, a trough at the fence). He noticed the well and the shed
+  "very close" to the yard's edge.
 - **A path ends at the edge of a group's ground**, on the side you would walk in from, and at a door it meets the door.
   After you move a patch, look at every path that touched it.
 - **A fence shuts something in or out.** It runs from something to something and has its gate where the path is. Think
   about who is inside: people and visitors stay outside a pen unless they work there, and animals can get out by the gate.
-- **Big enough for its use.** She is about 1.2 tall; measure by her. A hammock's trees carry a hammock; a door is as high as who walks through it; a kite stands
-  on the very top of the hill; a swing has its whole arc free.
+- **Big enough for its use.** The girls are 1.2 and 1.38 tall; measure by them. A hammock's trees carry a hammock; the
+  bigger sister fits through a door; a kite stands on the very top of the hill; a swing has its whole arc free.
 - **Things that work together face each other**; people face what they do and, as far as that allows, the camera. The
   camera mostly looks north, and most props show one front, to the south. So put what serves a spot north of it or beside
   it (the shed behind the yard, its door onto it), and check in the code whether a prop can be turned.
@@ -121,8 +123,7 @@ Write this in your message (a line each for one thing; fuller, with the sketch, 
 
 Then write the area's row under "Areas now" in `docs/islands/<set>.md`, so the next session adding one thing sees the
 place and not a lawn. Make the heading if it is not there, near the top. Only the area you
-worked in, not its neighbours; short, and as it is now, not
-what changed:
+worked in, not its neighbours; short, and as it is now, not what changed:
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
@@ -133,7 +134,7 @@ what changed:
   lined up better. "You hardly did anything."
 - **After:** a field in the south-west (rows, the scarecrow behind them between the neighbours' beds, a picket fence); a
   yard of sandy ground beside it (well, shed with the woodpile against it, soup pot with two log stools), with the way in
-  ending at its edge; an orchard along the north (fruit trees, the cart among them, the hammock between two trees made big enough). A
-  new fruit picker takes what she brings. The south shore moved out to make room.
+  ending at its edge; an orchard along the north (fruit trees, the cart among them, the hammock between two trees made
+  big enough). A new fruit picker takes what she brings. The south shore moved out to make room.
 - **Still had to be corrected:** well and shed too close to the yard's edge, the cart too close to the field, the
   north-east corner unused, and the stone path broken where the yard had moved. Those four are in the rules above.
