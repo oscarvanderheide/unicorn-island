@@ -1618,7 +1618,7 @@ export function witch(S, x, z, house = null) {
   // going along with her; down, she stands a little longer before she sees the egg. FLY_AT when she shows up, FLY_FOR how
   // long she flies, LANDED and GLAD hang every later beat on that)
   const FLY_AT = 3.8,
-    FLY_FOR = 7.6,
+    FLY_FOR = 8.4,
     LANDED = FLY_AT + FLY_FOR,
     GLAD = LANDED + 1.6,
     // (she sets down a step west of her spot, so her broom's tip is not in her pot (Oscar, 2026-12-17: "when she lands near
@@ -1890,6 +1890,10 @@ export function witch(S, x, z, house = null) {
           // (points about as far apart all the way, so her speed is even: she slows only at the end)
           broom.fly(
             [
+              // (from well outside the picture on the left: Oscar, 2026-12-22, "she sort of instantly appears")
+              [wpx - 16.5, y0 + 3.1, wpz + 0.2],
+              [wpx - 14.5, y0 + 3.1, wpz + 0.3],
+              [wpx - 12.5, y0 + 3.05, wpz + 0.45],
               [wpx - 10.5, y0 + 3.0, wpz + 0.6],
               [wpx - 8.5, y0 + 2.95, wpz + 1.1],
               [wpx - 6.6, y0 + 2.9, wpz + 1.7],

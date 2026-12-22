@@ -85,7 +85,7 @@ export const WANT = {
 
 export function cakeLift(S, o) {
   const { girl, sfx, gear, root } = S,
-    { hill, games, gumMachine, sprinkleAt } = o,
+    { hill, games, gumMachine } = o,
     bearO = cakeLink.bearO,
     G = () => cakeLink.gummy,
     [ox, oz] = S.at([0, 0]),
@@ -188,7 +188,7 @@ export function cakeLift(S, o) {
     lay = (x, z, up = 0) => (ball.floatY = ball.y = (S.heightAt(x, z) ?? 0) + RISE + up);
   prize.thing = ball.thing = true;
   prize.g.visible = ball.g.visible = false;
-  // where each lies once it is out: the prize by the door of the house it was won in, the gumball beside the heap
+  // where each lies once it is out: the prize by the door of the house it was won in, the gumball beside the machine
   let prizeAt = null,
     prizeFly = -1,
     prizeFrom = null,
@@ -197,8 +197,7 @@ export function cakeLift(S, o) {
     lastWins = 0,
     lastCranks = null,
     pending = null;
-  const HEAP = W(sprinkleAt),
-    CHUTE = W([o.gum[0] - 0.2, o.gum[1] + 0.5]),
+  const CHUTE = W([o.gum[0] - 0.2, o.gum[1] + 0.5]),
     // (Oscar, 2026-12-18: "big green ball not coming out of the machine for me? only small other colored ones?": it rolled
     //  off 8 m into the sprinkle heap and hid there. Now it rolls out of the chute and comes to rest a few steps away, in the
     //  open beside the machine)
@@ -425,7 +424,7 @@ export function cakeLift(S, o) {
         }
       if (carrying && holding() < 0 && !G()?.busy()) carrying = 0; // (dropped for something else: it goes back to where it lay)
 
-      // the gumball: the machine's first turn sends a big green one rolling off into the sprinkle heap
+      // the gumball: the machine's first turn sends a big green one rolling out beside it
       const cranks = gumMachine.state().cranks;
       if (lastCranks === null) lastCranks = cranks;
       if (cranks > lastCranks && ballPh === 'in' && !found(2) && !given(2)) {
@@ -454,34 +453,6 @@ export function cakeLift(S, o) {
             S.save();
             S.confetti(ball.x, 0.3, ball.z, ['#5DBB63', '#A6E3A0', '#fbf5ea'], 10, S.starGeo, 1.4);
           }
-        }
-      }
-      // hidden in the heap: it peeks now and then (a green glint); a kick through the heap brings it out
-      if (ballPh === 'hidden') {
-        ballT += dt;
-        if (Math.hypot(girl.x - HEAP[0], girl.z - HEAP[1]) < 0.75) {
-          ballPh = 'pop';
-          ballT = 0;
-          gear.bearFound = (gear.bearFound || 0) | 2;
-          S.save();
-          sfx.boing();
-        } else if (ballT % 6 > 5.6) {
-          ball.g.visible = true;
-          ball.x = HEAP[0] + 0.15;
-          ball.z = HEAP[1] + 0.05;
-          lay(ball.x, ball.z, 0.1 * Math.sin(((ballT % 6) - 5.6) * 7.8) - RISE * 0.6);
-        } else ball.g.visible = false;
-      }
-      if (ballPh === 'pop') {
-        ballT += dt;
-        const k = Math.min(1, ballT / 0.8);
-        ball.g.visible = true;
-        ball.x = HEAP[0] + (BALLREST[0] - HEAP[0]) * k;
-        ball.z = HEAP[1] + (BALLREST[1] - HEAP[1]) * k;
-        lay(ball.x, ball.z, Math.sin(k * Math.PI) * 0.9);
-        if (k >= 1) {
-          ballPh = 'out';
-          S.confetti(ball.x, 0.3, ball.z, ['#5DBB63', '#A6E3A0', '#fbf5ea'], 10, S.starGeo, 1.4);
         }
       }
       if (ballPh === 'out' && !given(2) && carrying !== 2 && holding() !== 4 && !ball.g.visible) {

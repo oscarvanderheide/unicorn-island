@@ -54,7 +54,7 @@ import { CORN, fieldGate, lostLamb, ewePath } from './corn.js';
 import { cobs, bottle, bale, rollable, BALE_END, cornHens, cornBunny } from './farmbits.js';
 import { kite, balloon } from './toys.js';
 import { butterfly, pig } from './critters.js';
-import { baker, painter, musician } from './folk.js';
+import { baker, painter, musician, gardener } from './folk.js';
 import { yardFeast } from './yardfeast.js';
 import { milking, strawberries } from './picnicfood.js';
 import { barn, cowshed, henHouse, yardFence, cart } from './farmstead.js';
@@ -1251,6 +1251,7 @@ export default {
     // the kitchen garden (farm.js): the well, the can, three rows to sow, the scarecrow at their back; what she pulls
     // goes in the soup pot by the kitchen door (soup.js). (The village's vegetable garden until Oscar had it moved here,
     // 2026-12-22)
+    const BARROW = [19.7, -9.9];
     const moestuin = farm(S, {
         tag: 'wei-',
         can: [15.4, -13.6],
@@ -1261,6 +1262,9 @@ export default {
       crow = scarecrow(S, 17.9, G(17.9, -12.7), -12.7),
       thePot = soupPot(S, { at: [17.6, -14.6], y: G(17.6, -14.6), farm: moestuin });
     laid.push(blob(16.6, -10.4, 1.9, 1.8, 612, 24, 0.05));
+    // the gardener dozes in his wheelbarrow at the end of his rows (from the village: Oscar, 2026-12-22, "probably
+    // better off in the farm area in meadow"). A tap or a full can wakes him
+    folk.tuinman = gardener(S, BARROW[0], BARROW[1], moestuin);
     // the farm's peacock, strutting along the house and barn; it spreads its tail when she taps it, and now and then
     // by itself (kept north of the picnic's seats)
     const pauw = (() => {

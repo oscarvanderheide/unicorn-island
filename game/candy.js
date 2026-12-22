@@ -43,7 +43,10 @@ export function wanderer(S, spec, spots, name, say) {
     wait = 1 + Math.random() * 2,
     happy = 0,
     follow = 0,
-    hums = 0;
+    hums = 0,
+    // an errand (sugar.js): [x, z] in the world's measure to walk to, and what to do there
+    job = null,
+    stuck = 0;
   f.onTap = () => {
     happy = 1.2;
     follow = 5;
@@ -56,16 +59,28 @@ export function wanderer(S, spec, spots, name, say) {
   return {
     f,
     state: () => ({ hums, following: follow > 0, at: [f.x, f.z] }),
+    /** send it to x, z (the world's measure); `there` when it has come. Nothing (null): the errand is off */
+    send(x, z, there) {
+      job = x === null ? null : { x, z, there };
+      stuck = 0;
+    },
     step({ dt }) {
       happy = Math.max(0, happy - dt);
       follow = Math.max(0, follow - dt);
       // (following, it comes to her on the side it is on: to her far side it walked through her card)
-      const [tx, tz] = follow > 0 ? [girl.x + (f.x < girl.x ? -1.3 : 1.3), girl.z + 0.3] : P[at],
+      const [tx, tz] = follow > 0 ? [girl.x + (f.x < girl.x ? -1.3 : 1.3), girl.z + 0.3] : job ? [job.x, job.z] : P[at],
         dx = tx - f.x,
         dz = tz - f.z,
         d = Math.hypot(dx, dz);
       if (happy > 0 || d < (follow > 0 ? 0.8 : 0.1)) {
         f.walking = false;
+        if (job && follow <= 0 && happy <= 0) {
+          const j = job;
+          job = null;
+          wait = 1.2;
+          j.there();
+          return;
+        }
         if (follow <= 0 && (wait -= dt) < 0) {
           at = (at + 1) % P.length;
           wait = 2 + Math.random() * 3;
@@ -78,6 +93,7 @@ export function wanderer(S, spec, spots, name, say) {
       // (another wanderer in the way, and getting closer: off to the next spot instead, after a little wait)
       if (
         follow <= 0 &&
+        !job &&
         inTheWay(f, f.x + sx, f.z + sz) &&
         inTheWay(f, f.x + sx * 8, f.z + sz * 8) &&
         !inTheWay(f, f.x - sx * 8, f.z - sz * 8)
@@ -89,7 +105,16 @@ export function wanderer(S, spec, spots, name, say) {
       }
       f.walking = S.move(f, sx, sz);
       if (Math.abs(dx) > 0.05) f.face = Math.sign(dx);
-      if (!f.walking && follow <= 0) at = (at + 1) % P.length;
+      if (f.walking) stuck = 0;
+      else if (follow <= 0 && job) {
+        // (something stands in its way: it waits, and after a while counts itself there)
+        stuck += dt;
+        if (stuck > 5) {
+          const j = job;
+          job = null;
+          j.there();
+        }
+      } else if (follow <= 0) at = (at + 1) % P.length;
     }
   };
 }

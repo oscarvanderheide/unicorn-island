@@ -1,6 +1,8 @@
-import { THREE, paper } from './kit.js';
+import { THREE, paper, slab, circlePts, whiteEdge } from './kit.js';
 
 export const raspberry = [13, 19.6];
+/** the gumball bath: its middle, and how far a ball rolls out from it */
+export const BATH = [16.4, 4.3, 1.6];
 const jellies = [
   [...raspberry, 2.1, 1.32, '#f55485', '#c33767', '#ff94ad'],
   [-15.6, 13.1, 1.55, 1.25, '#ffab35', '#db6726', '#ffe588'],
@@ -137,8 +139,22 @@ export function candySteps(S, flamingos) {
       surface.computeVertexNormals();
     };
   });
-  // A shallow saucer. A gentle inward slope gathers the balls into a new pile each time.
-  const dip = patch('loose gumballs', 21.65, 0.014, 3.15);
+  // The gumball bath, one of the market's rides, before the machine: a round floor with a red rim like the machine's own
+  // (set-regenboog.js). A gentle inward slope gathers the balls into a new pile each time.
+  for (const [r, h, col] of [
+    [BATH[2] + 0.32, 0.05, '#e2525c'],
+    [BATH[2] + 0.12, 0.056, '#fff0cc']
+  ])
+    S.root.add(
+      slab(
+        circlePts(r, 41, 48).map(([a, b]) => [BATH[0] + a, BATH[1] + b]),
+        h,
+        h,
+        paper(col),
+        whiteEdge
+      )
+    );
+  const dip = patch('loose gumballs', BATH[0], 0.056, BATH[1]);
   const palette = ['#fa596e', '#ffbd32', '#6acbc0', '#9168cb', '#fc91bd', '#82b849'];
   const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(0.135, 12, 8), paper('#ffffff').clone(), 60);
   balls.material.roughness = 0.24;
@@ -149,7 +165,8 @@ export function candySteps(S, flamingos) {
   const pile = Array.from({ length: balls.count }, (_, i) => {
     balls.setColorAt(i, new THREE.Color(palette[i % palette.length]));
     const r = 0.16 * Math.sqrt(i);
-    return { x: r * Math.cos(i * 2.4), z: r * Math.sin(i * 2.4), u: 0, v: 0 };
+    // (big and small, so they lie in a heap and never in rows)
+    return { x: r * Math.cos(i * 2.4), z: r * Math.sin(i * 2.4), u: 0, v: 0, r: 0.1 + ((i * 7) % 11) * 0.0065 };
   });
   let settle = 3;
   function roll(x, z, dt, onLawn) {
@@ -173,8 +190,9 @@ export function candySteps(S, flamingos) {
           dx = b.x - a.x,
           dz = b.z - a.z,
           d = Math.hypot(dx, dz);
-        if (d >= 0.27 || !d) continue;
-        const sep = (0.27 - d) / 2 / d;
+        const near = a.r + b.r;
+        if (d >= near || !d) continue;
+        const sep = (near - d) / 2 / d;
         const impulse = (0.8 * Math.max(0, (a.u - b.u) * dx + (a.v - b.v) * dz)) / (d * d);
         a.x -= dx * sep;
         a.z -= dz * sep;
@@ -186,14 +204,14 @@ export function candySteps(S, flamingos) {
         b.v += dz * impulse;
       }
       const r = Math.hypot(a.x, a.z);
-      if (r > 1.92) {
+      if (r > BATH[2]) {
         const bounce = (1.6 * Math.max(0, a.x * a.u + a.z * a.v)) / (r * r);
         a.u -= bounce * a.x;
         a.v -= bounce * a.z;
-        a.x *= 1.92 / r;
-        a.z *= 1.92 / r;
+        a.x *= BATH[2] / r;
+        a.z *= BATH[2] / r;
       }
-      balls.setMatrixAt(i, matrix.makeTranslation(a.x, 0.135, a.z));
+      balls.setMatrixAt(i, matrix.makeScale(a.r / 0.135, a.r / 0.135, a.r / 0.135).setPosition(a.x, a.r, a.z));
     }
     balls.instanceMatrix.needsUpdate = true;
   }

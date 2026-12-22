@@ -455,6 +455,12 @@ const toFloor = (sx, sz, yw = camYaw) => [
 // and push again, and it follows the camera. Only for such a shot: everywhere else the stick follows the camera at once)
 let stickYaw = null,
   stickShot = null;
+// (seconds since the camera set off on a soft glide, and the ramp that glide starts with)
+let softT = Infinity;
+const ease01 = u => {
+  const k = Math.max(0, Math.min(1, u));
+  return k * k * (3 - 2 * k);
+};
 const toScreen = (wx, wz) => [
   wx * Math.cos(camYaw) - wz * Math.sin(camYaw),
   wx * Math.sin(camYaw) + wz * Math.cos(camYaw)
@@ -4868,6 +4874,8 @@ function nearestLand() {
   return null;
 }
 const towerThought = bubbleOver(hintS, 'gedachte-toren-sterren', LOST.TOWER_STARS, 0, 1.9);
+// (it shows only at the first flight's end, where the camera has the sun before it)
+towerThought.backlit = 1;
 function takeOff(first = false) {
   if (!ride.on || !gear.wings || flight.on || playing) return;
   flight.on = true;
@@ -8429,9 +8437,12 @@ function frame(now) {
   {
     const next = shotFor(girl.x, girl.z);
     if (next !== shot) {
+      // (into or out of a shot that turns far round, `soft`: the glide starts gently and takes its time)
+      softT = next.soft || shot.soft ? 0 : Infinity;
       shot = next;
       shotChanges++;
     }
+    softT += dt;
     const FLY = flight.intro
       ? firstShot(flight.intro.t, flight.alt)
       : flight.alt > 0.2
@@ -8465,7 +8476,18 @@ function frame(now) {
         ? 1
         : 1 -
           Math.exp(
-            -dt * (playing && playing.shot ? playing.rate || 0.9 : flight.intro ? 3 : FLY ? 1.2 : reveal ? 3 : 1.7)
+            -dt *
+              (playing && playing.shot
+                ? playing.rate || 0.9
+                : flight.intro
+                  ? 3
+                  : FLY
+                    ? 1.2
+                    : reveal
+                      ? 3
+                      : softT < 8
+                        ? 0.85 * ease01(softT / 2)
+                        : 1.7)
           );
     for (const n of SHOT_KEYS) {
       // (the turn round her goes the short way: a shot that circles her, the cake's stair, may leave it a whole turn on)
@@ -9025,11 +9047,11 @@ window.__p = {
     showCoins();
     return { ...gear };
   }, // (for tests)
-  /** (for tests) a flower picked into her hand at once, from the first card field that has one */
-  async holdFlower() {
+  /** (for tests) a flower picked into her hand at once, from the nearest card field that has one (kind: only that kind) */
+  async holdFlower(kind) {
     const { FIELDS } = await import('./cardfield.js');
-    const f = FIELDS.filter(q => q.nearest() < Infinity).sort((a, b) => a.nearest() - b.nearest())[0];
-    return f ? f.pickOne() : null;
+    const f = FIELDS.filter(q => q.nearest() < Infinity && (!kind || q.kinds().includes(kind))).sort((a, b) => a.nearest() - b.nearest())[0];
+    return f ? f.pickOne(kind) : null;
   },
   /** who is answering a gift right now (likes.js), and what she holds that can be given */
   likes: () => ({ busy: taste.state(), holds: offers.map(o => o.peek && o.peek()).find(Boolean) || null }),

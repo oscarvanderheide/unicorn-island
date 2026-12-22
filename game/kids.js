@@ -2113,16 +2113,16 @@ function kidFB(g, o, R, wear, eyes, back) {
     );
   if (R.hide)
     for (const s of [-1, 1])
-      coverEye(g, on ? on.c : o.skin, on ? on.c2 : o.skin2, o.skin, s < 0 ? R.shL : R.shR, cx, hy, s);
+      coverEye(g, on ? on.c : o.skin, on ? on.c : o.skin, s < 0 ? R.shL : R.shR, cx, hy, s);
 }
-/** one arm up, its elbow out, the hand flat over her eye (side s: -1 left, 1 right); the fingers meet over her nose */
-function coverEye(g, col, col2, skin, sh, cx, hy, s) {
-  const elbow = [cx + s * 46, hy + 42],
-    hand = [cx + s * 22, hy + 16];
-  piece(g, col2, C(...sh, ...elbow, 6.5, 7.5), 0.5);
-  piece(g, col, C(...elbow, ...hand, 7, 8), 0.5);
-  piece(g, skin, U(E(cx + s * 15, hy + 9, 13, 11, s * 0.35), C(cx + s * 15, hy + 4, cx + s * 3, hy + 1, 4.5, 4)), 0.8);
-  for (const d of [4, 10]) ink(g, 'rgba(150,90,70,.3)', C(cx + s * 3, hy + d, cx + s * 14, hy + d + 2, 0.9));
+/** one arm up in one soft curve, a round mitten of a hand over her eye (side s: -1 left, 1 right). No elbow and no second
+ *  colour: two straight parts looked creepy (Oscar, 2026-12-22) */
+function coverEye(g, col, skin, sh, cx, hy, s) {
+  const mid = [cx + s * 36, hy + 44],
+    end = [cx + s * 17, hy + 17],
+    at = u => [0, 1].map(k => (1 - u) * (1 - u) * sh[k] + 2 * u * (1 - u) * mid[k] + u * u * end[k]);
+  piece(g, col, U(...[0, 1, 2, 3, 4, 5].map(i => C(...at(i / 6), ...at((i + 1) / 6), 6.5 + i * 0.1, 6.6 + i * 0.1))), 0.6);
+  piece(g, skin, E(cx + s * 15, hy + 10, 11.5, 11, 0), 0.7);
 }
 
 /* ---------- asleep in bed: her pillow and her blanket are part of her drawing ----------

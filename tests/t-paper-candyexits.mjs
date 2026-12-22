@@ -11,14 +11,19 @@ const ALL = [
   ['spellen', [-17.6, 2.6], [[-19.1, 6], [-19.1, 10], [-17.6, 15]], 'westbocht'],
   ['westbocht', [-17.0, 16.6], [[-17.6, 18.8], [-14.5, 21.6], [-10.4, 22.6], [-6, 22.6]], 'plein'],
   ['plein', [-6, 22.5], [[-10.4, 22.6], [-14.5, 21.6], [-17.6, 18.8]], 'westbocht'],
-  ['snoep', [14.5, 3.5], [[12.8, 9.4], [11.6, 13.6], [7.6, 19.2]], 'oostbocht'],
+  ['snoep', [13.6, 2.0], [[13.1, 5.4], [12.6, 9.4], [11.6, 13.6], [7.6, 19.2]], 'oostbocht'],
+  // (the market, 2026-12-22: in along the way, on to the stalls, and back; and off the palette both ways)
+  ['oostbocht', [6.0, 17.5], [[8.6, 17.4], [11.6, 13.6], [12.6, 9.4]], 'snoepweg'],
+  ['snoepweg', [12.6, 9.0], [[13.1, 5.4], [13.7, 1.6]], 'snoep'],
+  ['snoepweg', [12.6, 9.0], [[11.6, 13.6], [7.6, 19.2]], 'oostbocht'],
+  ['palet', [17.0, 9.8], [[13.2, 10.2], [12.6, 9.4], [12.9, 6.5]], 'snoep'],
   ['oostbocht', [6.0, 17.5], [[7.6, 19.2], [3, 21.8], [-1.6, 22.6], [-6, 22.6]], 'plein'],
   ['plein', [-6, 22.5], [[-1.6, 22.6], [3, 21.8], [7.6, 19.2]], 'oostbocht'],
   ['westbocht', [-17.0, 16.6], [[-17.6, 15], [-19.1, 10], [-19.1, 6], [-19.1, 2]], 'spellen'],
   ['bospad', [-4.6, 9.0], [[-4.6, 4], [-4.6, -0.6], [-4.0, -3]], 'taarttuin'],
   ['plein', [-6, 22.5], [[-6, 18.6], [-5.6, 14], [-4.7, 9]], 'bospad']
 ];
-const WAYS = process.env.ONLY ? ALL.filter(w => `${w[0]}-${w[3]}` === process.env.ONLY) : ALL;
+const WAYS = process.env.ONLY ? ALL.filter(w => process.env.ONLY.split(',').includes(`${w[0]}-${w[3]}`)) : ALL;
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8803}/game/?test`);

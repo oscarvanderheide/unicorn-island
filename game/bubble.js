@@ -564,6 +564,8 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false
     get fig() {
       return b;
     },
+    // (seen from its shaded side by day, in a film that looks towards the sun: how much it lights up by itself, 0 to 1)
+    backlit: 0,
     on: () => t > 0,
     show(secs, fig, u = null, s = 1, fr = 0) {
       unsway();
@@ -597,7 +599,7 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false
       t -= dt;
       b.g.visible = t > 0;
       if (!over) return;
-      if (S.eve) nightlight(b, S.eve());
+      if (S.eve) nightlight(b, Math.max(this.backlit, S.eve()));
       if (film) {
         pt += dt;
         const fr = film[Math.floor(pt / spec.beat) % film.length];

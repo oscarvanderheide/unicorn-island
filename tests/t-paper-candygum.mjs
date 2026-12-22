@@ -2,7 +2,7 @@
 // comes from the gum machine, when i click it, girl just uses it to blow bubble, cant seem to give it to the bear").
 // The machine's turns never drop a small green one to chew; a click on the big one while it rolls or peeks takes her into the
 // sprinkle heap after it; a click once it lies out has her carry it; she gives it to the bear. She never chews it
-const O = [135.049, 53.53];
+const O = [155.049, 53.53];
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8803}/game/?test`);
@@ -51,7 +51,7 @@ export default async function (t) {
   await t.shot('tmp-shots/gum-carry.png');
   // to the bear inside the cake: a click on its arch (the way up to the garden as a tap takes it), and a click on him
   {
-    await t.ev(`__p.placeAt(${P.door[0]}, ${P.door[1] + 0.6})`); await t.sleep(1500);
+    await t.ev(`__p.placeAt(${P.door[0]}, ${P.door[1] + 0.6})`); await t.sleep(4500); // (the camera's glide there done: a tap before it missed the door)
     const q = await t.ev(`__p.screenOf(${O[0] - 2 - 1.79}, 2.05, ${O[1] - 8.6 + 1.79})`);
     await t.click(q[0], q[1]);
   }

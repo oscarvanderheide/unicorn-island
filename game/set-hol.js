@@ -199,9 +199,16 @@ export default {
         ((Math.sign(sn) * Math.pow(Math.abs(sn), 0.6) * D) / 2) * k
       ]);
     }
-    root.add(slab(FLOOR, 0, 0.14, P('floor'), P('floor2')));
+    // The way out is in the left wall (Oscar, 2026-12-22: she walked in rightwards, so out is to the left; no arrow). That
+    // wall stands turned towards the camera, so its opening is seen. EXIT: its foot's middle and how far it is turned
+    const EXIT = { x: -15.33, z: -0.1, a: 0.62 },
+      wallX = z => EXIT.x - (z - EXIT.z) * Math.tan(EXIT.a),
+      GAP = 0.7, // (the middle of the opening, in z)
+      inside = d => FLOOR.map(([x, z]) => [x < 0 ? Math.max(x, wallX(z) + d) : x, z]);
+    root.add(slab(inside(-0.15), 0, 0.14, P('floor'), P('floor2')));
+    root.add(slab(rect(wallX(GAP) - 1.7, GAP - 0.75, wallX(GAP) + 0.35, GAP + 0.75), 0.004, 0.02, P('floor'), P('floor')));
     for (const [x, z, rx, rz, c] of [
-      [-13.6, -1.9, 1.5, 0.7, 'moss'],
+      [-11.7, -2.0, 1.2, 0.6, 'moss'],
       [-9.6, 2.0, 1.3, 0.6, 'moss2'],
       [-5.2, -2.1, 1.4, 0.6, 'moss'],
       [-1.6, 2.1, 1.1, 0.5, 'moss2'],
@@ -229,59 +236,86 @@ export default {
       m.position.set(0, 0, z);
       root.add(m);
     });
-    for (const s of [-1, 1]) {
-      const m = card(wavy(D + 1.6, 2.4, 5 + s, 0.2), 0.1, P('rock'), edgeMat);
-      m.rotation.y = s * (Math.PI / 2 - 0.3);
-      m.position.set(s * (W / 2 + 0.5), 0, -0.1);
+    {
+      const m = card(wavy(D + 1.6, 2.4, 6, 0.2), 0.1, P('rock'), edgeMat);
+      m.rotation.y = Math.PI / 2 - 0.3;
+      m.position.set(W / 2 + 0.5, 0, -0.1);
       root.add(m);
+    }
+    // the left wall, with the way out cut through it (u: along the card, its front end to the left)
+    const AR = 1.05,
+      U0 = -(GAP - EXIT.z) / Math.cos(EXIT.a),
+      arch = (r, h) =>
+        [...Array(13)].map((_, i) => {
+          const a = (i / 12) * Math.PI;
+          return [U0 + Math.cos(a) * r, Math.pow(Math.sin(a), 0.6) * h];
+        });
+    {
+      const m = card([...wavy(D + 1.6, 2.4, 4, 0.2), ...arch(AR, 1.75)], 0.12, P('rock'), edgeMat);
+      m.rotation.y = Math.PI / 2 - EXIT.a;
+      m.position.set(EXIT.x, 0, EXIT.z);
+      root.add(m);
+    }
+    // outside, seen through it: sky, a green bank and a pine, a little behind the wall
+    {
+      const out = new THREE.Group();
+      out.rotation.y = Math.PI / 2 - EXIT.a;
+      out.position.set(EXIT.x, 0, EXIT.z);
+      root.add(out);
+      const layer = (pts, col, back) => {
+        const m = card(pts, 0.02, new THREE.MeshBasicMaterial({ color: col }), whiteEdge);
+        m.position.z = -back;
+        m.castShadow = false;
+        out.add(m);
+      };
+      layer(arch(AR + 0.35, 2.15), '#dff1f3', 0.32);
+      layer(arch(AR + 0.3, 0.75), '#a9c878', 0.28);
+      layer(
+        [
+          [U0 - 0.75, 0.3],
+          [U0 - 0.45, 0.8],
+          [U0 - 0.57, 0.8],
+          [U0 - 0.3, 1.3],
+          [U0 - 0.03, 0.8],
+          [U0 - 0.15, 0.8],
+          [U0 + 0.15, 0.3]
+        ],
+        '#6f9a62',
+        0.24
+      );
     }
     // The first floor under a foot wins, so register the stream before the cave.
     const streamFloor = S.floor(0.074, rect(0.82, -2.75, 6.65, 2.52));
     S.floor(
       0,
-      FLOOR.map(([x, z]) => [x * 0.975, z * 0.93])
+      inside(0.25).map(([x, z]) => [x * 0.975, z * 0.93])
     );
-    // A widening trail out into the daylight. Keep the whole mouth tappable.
-    S.door('eihol', [-15.6, D / 2 - 1.4, -12.3, D / 2 + 0.3], [-14.2, D / 2 - 2.05], [0, 1], true);
-    const OUT = [-13.9, D / 2 - 1.0];
-    const trail = [
-      [-0.44, -0.98],
-      [0.35, -0.94],
-      [0.74, -0.6],
-      [1.16, 0.59],
-      [-0.96, 0.31],
-      [-0.8, -0.48]
-    ];
-    const path = slab(trail, 0.026, 0.021, paper('#dcc388'), whiteEdge);
-    path.position.set(OUT[0], 0, OUT[1]);
-    root.add(path);
+    S.floor(0, rect(wallX(GAP) - 1.7, GAP - 0.6, wallX(GAP) + 0.6, GAP + 0.6));
+    // out into the daylight: through the opening in the left wall
+    const OUT = [wallX(GAP) - 1.0, GAP];
+    S.door('eihol', [OUT[0] - 0.7, GAP - 0.65, OUT[0] + 0.45, GAP + 0.65], [OUT[0] + 2.2, GAP], [-1, 0], true);
+    // the daylight that falls in on the floor, breathing
     const daylight = slab(
-      [
-        [-0.48, -0.24],
-        [0, 0.03],
-        [0.48, -0.24],
-        [0.48, 0.06],
-        [0, 0.4],
-        [-0.48, 0.06]
-      ],
-      0.042,
-      0.01,
-      new THREE.MeshBasicMaterial({ color: '#fff6cc', transparent: true }),
-      whiteEdge
+      blob(wallX(GAP) + 0.45, GAP + 0.1, 0.85, 0.6, 611, 30, 0.04),
+      0.02,
+      0.008,
+      new THREE.MeshBasicMaterial({ color: '#fff6cc', transparent: true, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ visible: false })
     );
-    daylight.position.set(OUT[0], 0, OUT[1] + 0.04);
     daylight.userData.live = true;
+    delete daylight.userData.slab;
+    daylight.castShadow = false;
     root.add(daylight);
-    // (flat on the floor: a finger on the light; standing up, it caught taps meant for the mushrooms behind it)
-    const outTap = new THREE.Mesh(new THREE.BoxGeometry(3, 0.12, 1.8), new THREE.MeshBasicMaterial({ visible: false }));
-    outTap.position.set(OUT[0], 0.06, OUT[1] + 0.1);
+    // (a finger's target: the whole opening and the light before it)
+    const outTap = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.5, 1.4), new THREE.MeshBasicMaterial({ visible: false }));
+    outTap.position.set(wallX(GAP) - 0.1, 0.75, GAP);
     root.add(outTap);
-    S.tap(outTap, () => S.walkThen(...S.at([OUT[0], OUT[1] + 0.35]), () => {}, 0.5), 'holuit');
+    S.tap(outTap, () => S.walkThen(...S.at([OUT[0], GAP]), () => {}, 0.3), 'holuit');
 
     /* ---------------- little glowing mushrooms and fireflies: the cave's own light ---------------- */
     // (paper cards that glow; each colour's drawing is cut once)
     for (const [x, z, r, c] of [
-      [-15.2, -2.3, 0.1, '#bfe9c9'],
+      [-12.4, -2.5, 0.1, '#bfe9c9'],
       [-8.9, -2.5, 0.12, '#f6e3a0'],
       [-7.1, -2.5, 0.09, '#bfe9c9'],
       [-0.9, -2.5, 0.11, '#f4c6d4'],
@@ -871,7 +905,7 @@ export default {
       });
       const d = { g, ...q, i, len: c.getLength(), water, f: 0, from: 0, rot: -q.r * (Math.PI / 2), turning: 0, due: false, wob: 0 };
       const wheel = paperCard(200, 200, wheelDrawing(wheelColors[i]), 0.66); // (half the size: Oscar, 2026-12-22)
-      wheel.position.set(2.96 + i * 1.33, 0.66, -D / 2 + 0.32);
+      wheel.position.set(3.95 + i * 1.24, 0.66, -D / 2 + 0.32);
       // (a finger's target about as big as the wheel was before)
       const hit = new THREE.Mesh(
         new THREE.CircleGeometry(0.56, 16),
@@ -919,7 +953,8 @@ export default {
     // at the bud's foot the earth drinks: it turns dark and wet, and rings run out over it (Claude's, for Oscar 2026-12-22,
     // "the way that when the water gets to the plant and it sort of fills up the area ... doesn't look so nice": it was a
     // blob of water swelling up)
-    const soil = slab(blob(BASIN[0], BASIN[1], 0.55, 0.42, 978, 20, 0.06), 0.012, 0.012, P('floor2'), P('floor2'));
+    // (it lies over the end of the groove, so the water stops at its round edge: Oscar, 2026-12-22)
+    const soil = slab(blob(BASIN[0], BASIN[1], 0.55, 0.42, 978, 40, 0.02), 0.08, 0.08, P('floor2'), P('floor2'));
     const soilMat = paper('#e3c58f').clone(),
       SOIL = [new THREE.Color('#e3c58f'), new THREE.Color('#a5835c')];
     soil.material = soilMat;
@@ -932,7 +967,7 @@ export default {
         new THREE.MeshBasicMaterial({ color: '#f4fbff', transparent: true, depthWrite: false })
       );
       m.rotation.x = -Math.PI / 2;
-      m.position.set(BASIN[0], 0.07, BASIN[1]);
+      m.position.set(BASIN[0], 0.087, BASIN[1]);
       m.userData.live = true;
       m.visible = false;
       root.add(m);
@@ -1023,8 +1058,8 @@ export default {
       drank = true;
     };
     return {
-      start: [-14.2, D / 2 - 1.5],
-      uni: [-13.4, D / 2 - 1.4],
+      start: [-13.6, 0.7],
+      uni: [-12.7, 0.8],
       shadow: { follow: 20 },
       step({ dt, time, eve }) {
         if (!(dt > 0)) return;
@@ -1246,7 +1281,7 @@ export default {
           gateGlow[i].material.opacity = open[i] * (0.24 + 0.07 * Math.sin(time * 1.6 + i));
           gateGlow[i].hit.position.y = opened[i] ? 1.2 : -50;
         }
-        daylight.material[0].opacity = 0.82 + 0.1 * Math.sin(time * 1.2);
+        daylight.material[0].opacity = 0.62 + 0.12 * Math.sin(time * 1.2);
         vines.position.y = open[0] * 2.3;
         door.position.y = -open[1] * 2.6;
         for (const { hold, s } of petals) hold.rotation.y = s * open[2] * 1.45;
@@ -1294,14 +1329,14 @@ export default {
         { name: 'hol', span: 8.4, tall: 6.2, rise: 0.42, riseTall: 0.55 }
       ],
       spots: {
-        uit: [OUT[0], 0.3, OUT[1]],
+        uit: [wallX(GAP), 0.6, GAP],
         ...Object.fromEntries(GX.map((x, i) => ['poort' + i, [x, 0.8, 0]])),
         steen: [PDX, 0.6, PDZ + 0.26],
         ...Object.fromEntries(DISCS.map((q, i) => ['schijf' + i, discs[i].wheel.position.toArray()])),
         nest: [NX, 0.4, NZ]
       },
       places: {
-        start: [-14.2, D / 2 - 1.5],
+        start: [-13.6, 0.7],
         one: [-11.4, 0.4],
         two: [-4.6, 1.0],
         three: [4.4, 1.0],
