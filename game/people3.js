@@ -1072,7 +1072,7 @@ export const PEOPLE3 = {
     feet: 104
   },
   vader: { w: 200, h: 264, draw: drawVader, frames: 4, size: 1.32, does: ['reads', 'dozes', 'starts', 'pretends'] },
-  // the fruit picker by the cart in the orchard (applestack.js, props.js stall): her basket is a card of its own in her
+  // the fruit picker by the cart in the orchard (loosefruit.js, props.js stall): her basket is a card of its own in her
   // arms, so that what she is given can lie in it
   plukster: { w: 220, h: 320, draw: drawPlukster, frames: 2, size: 1.55, does: ['holds her basket', 'glad'], feet: 90 },
   postbode: {

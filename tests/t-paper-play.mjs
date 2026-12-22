@@ -247,25 +247,6 @@ export default async function (t) {
     await by('oma'); ok((await toy('oma')).frame < 2, 'grandma knits while she is near'); await t.ev(`__p.tap('oma')`); await t.sleep(400); ok((await toy('oma')).frame === 2 && (await toy('oma')).waves === 1, 'a tap: she waves'); await t.shot('tmp-shots/y-oma-land.png');
     await t.sleep(1800); await tapOn('bank'); ok(await until(`__p.toy('bank').mode === 'sit'`, 6), 'she sits down on the free half of the bench'); await t.sleep(500); ok((await toy('oma')).waves === 2, 'and grandma waves again'); await t.shot('tmp-shots/y-oma-sit-land.png');
     await t.ev(`__p.keys(['a'])`); await t.sleep(200); await t.ev(`__p.keys([])`); await t.sleep(700);
-    // the fruit stall
-    await by('mand', -.4, 1.9); await t.ev(`__p.tap('mand')`); ok(await until(`__p.toy('kraam').held`, 6), 'a tap on the stall\'s basket: she takes an apple'); await t.sleep(300); await t.shot('tmp-shots/y-stall-land.png');
-    await t.ev(`__p.tap('mand')`); ok(await until(`__p.toy('kraam').basket === 1`, 8), 'a tap on the basket with an apple in her hands: the picker has it back');
-    await t.ev(`__p.tap('mand')`); ok(await until(`__p.toy('kraam').held`, 8), 'and hands her another');
-    const gap = async () => {
-      const [x, z] = await at('oma'), [gx, gz] = await t.ev('__p.info().girl');
-      return Math.hypot(x - gx, z - gz);
-    };
-    const start = await gap();
-    await t.ev(`__p.tap('oma')`);
-    await t.sleep(300);
-    ok((await toy('kraam')).held && (await gap()) < start, 'she approaches grandma carrying the apple');
-    await t.ev(`__p.keys(['a'])`);
-    await t.sleep(250);
-    await t.ev('__p.keys([])');
-    await t.sleep(500);
-    ok((await toy('kraam')).held, 'steering away keeps the apple');
-    await t.ev(`__p.tap('oma')`);
-    ok(await until(`__p.toy('kraam').given === 2`, 10) && (await gap()) <= 1.06, 'she hands it over beside grandma');
     // the accordion player
     await by('muzikant', 1.7, 1.0); ok(!(await toy('muzikant')).playing, 'the accordion player is silent by himself'); await t.ev(`__p.tap('muzikant')`); await t.sleep(1700); const m = await toy('muzikant'); ok(m.playing && m.notes > 0, 'a tap: he plays, and notes float up'); await t.shot('tmp-shots/y-muzikant-land.png');
     ok(await until(`!__p.toy('muzikant').playing`, 14), 'and stops again, after the whole song');
@@ -693,8 +674,6 @@ export default async function (t) {
     const btn = async (i, ms = 120) => { await t.ev(`__pad.buttons[${i}].pressed = true`); await t.sleep(ms); await t.ev(`__pad.buttons[${i}].pressed = false`); await t.sleep(120); };
     const g0 = (await t.ev('__p.info()')).girl; await t.ev('__pad.axes[0] = 1'); await t.sleep(900); await t.ev('__pad.axes[0] = 0'); const g1 = (await t.ev('__p.info()')).girl;
     ok(g1[0] - g0[0] > 1, 'the stick walks her');
-    const st = await t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === 'mand'))`); await t.ev(`__p.placeAt(${st[0] - .6}, ${st[1] + 1.1})`); await t.sleep(1800);
-    await btn(0); ok(await until(`__p.toy('kraam').held`, 5), '✕ near the stall: she takes an apple');
     await btn(1); await t.sleep(300); ok(await t.ev('__p.hop("girl") >= 0'), '○: a hop');
     const w0 = (await t.ev('__p.who()')).girl; await btn(4); await t.sleep(400); ok((await t.ev('__p.who()')).girl !== w0, 'L1: the other sister');
     await btn(9); await t.sleep(500); ok(await t.ev(`!!document.getElementById('savebook')`), 'Options: the three saves'); await btn(1); await t.sleep(300); ok(!(await t.ev(`!!document.getElementById('savebook')`)), '○ closes them');

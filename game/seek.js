@@ -3,7 +3,7 @@
 // somewhere on the island, and a giggle or a bit of her dress peeks out. Find her, and she runs off to hide again").
 // The forest has its own round at the beech (crossing.js); this is every other island's.
 //   hidden     when the girl has been on an island a little while, free and by day, her sister is there before her: crouched
-//              behind one of three things of that island's own (`COVER`: a dog's kennel, apple crates and the washing line
+//              behind one of three things of that island's own (`COVER`: a dog's kennel, a rose bush and the washing line
 //              by her house in the village; corn stooks by the farm and a rowing boat by the waterfall pool on the meadow;
 //              giant cupcakes on the candy island; a flower urn, a striped tent and an archery target at the castle).
 //              She was put there out of the picture, so nobody sees her come
@@ -30,7 +30,7 @@ import { BALE_END, rollable } from './farmbits.js';
    up to which it is wider than she is: her head stays under it while she hides */
 const COVER = {
   // the village: three things of its own, one per spot (Oscar, 2026-12-04: "only one [washing line] near starting house
-  // is fine, use other things to hide behind"; the kennel and the crates are Claude's)
+  // is fine, use other things to hide behind"; the kennel and the rose bush are Claude's)
   dorp: [
     // east of grandma's house, past the forest's way: a dog's kennel, red roof, a bone on its plate and a bowl beside it
     // (large: the dog inside is drawn as big as the dog outside; at 0.92 high it shrank going in, Oscar, 2026-12-21)
@@ -130,80 +130,40 @@ const COVER = {
         ink(g, '#8D6A48', E(191, 179, 13, 3));
       }
     },
-    // by the lane to the east bridge: apple crates, two on the grass and one on top, heaped with apples
+    // by the forest's way behind grandma's: her rose bush, round and full to the ground. (Two apple crates and one on top
+    // stood here: "right now it's near the doghouse, but it serves no purpose there". Oscar, 2026-12-22: the crates belong
+    // to the water wheel now, applerun.js)
     {
-      apples: true,
       w: 220,
       h: 200,
-      size: 0.96,
-      top: 0.42,
+      size: 1.12,
+      top: 0.55,
       draw(g) {
-        const crate = (x0, y0, x1, y1) => {
-          piece(
-            g,
-            '#E2C98A',
-            P([
-              [x0, y0],
-              [x1, y0],
-              [x1, y1],
-              [x0, y1]
-            ])
-          );
-          for (let y = y0 + 18; y < y1 - 6; y += 18)
-            ink(
-              g,
-              '#B08552',
-              P([
-                [x0, y],
-                [x1, y],
-                [x1, y + 4],
-                [x0, y + 4]
-              ])
-            );
-          for (const x of [x0, x1 - 9])
-            ink(
-              g,
-              '#C9A960',
-              P([
-                [x, y0],
-                [x + 9, y0],
-                [x + 9, y1],
-                [x, y1]
-              ])
-            );
-        };
-        for (const [x, y] of [
-          [30, 124],
-          [56, 120],
-          [84, 124],
-          [136, 124],
-          [162, 120],
-          [188, 124]
+        for (const [x, y, rx, ry, c] of [
+          [58, 146, 48, 48, '#7A9A5B'],
+          [162, 146, 48, 48, '#7A9A5B'],
+          [110, 82, 62, 56, '#86A466'],
+          [70, 108, 50, 46, '#86A466'],
+          [152, 108, 50, 46, '#86A466'],
+          [110, 148, 74, 46, '#93B071']
         ])
-          piece(g, '#D9534F', E(x, y, 13, 12), 0.6);
-        crate(16, 126, 106, 192);
-        crate(114, 126, 204, 192);
-        for (const [x, y] of [
-          [78, 58],
-          [102, 52],
-          [126, 56],
-          [146, 60],
-          [90, 46],
-          [116, 44]
-        ])
-          piece(g, '#D9534F', E(x, y, 14, 13), 0.6);
-        piece(
-          g,
-          '#6F8F4E',
-          SM([
-            [116, 32],
-            [128, 24],
-            [134, 30],
-            [122, 36]
-          ]),
-          0.4
-        );
-        crate(64, 62, 160, 126);
+          piece(g, c, E(x, y, rx, ry), 0.5);
+        for (const [x, y, c] of [
+          [84, 60, '#F4A6C4'],
+          [132, 54, '#E98F8F'],
+          [44, 112, '#E98F8F'],
+          [104, 100, '#F4A6C4'],
+          [158, 92, '#F4A6C4'],
+          [70, 150, '#F4A6C4'],
+          [124, 142, '#E98F8F'],
+          [178, 142, '#F4A6C4'],
+          [98, 176, '#E98F8F'],
+          [154, 176, '#F4A6C4'],
+          [34, 160, '#F4A6C4']
+        ]) {
+          piece(g, c, E(x, y, 12, 11), 0.5);
+          ink(g, 'rgba(255,255,255,.4)', E(x - 2, y - 2, 5, 4));
+        }
       }
     },
     // at home, beside her house: a washing line with small clothes (a T-shirt, trousers, a dress, socks) and a laundry basket
@@ -662,9 +622,6 @@ export function seeker(S, kind, spots) {
         wobble: () => Math.sin(f.wob * 22) * 0.05 * f.wob
       });
     f.onTap = () => {
-      // (the apple crates give her an apple to hold, whether or not somebody hides behind them: Oscar, 2026-12-21)
-      if (D.apples && !(me.mode === 'hide' && me.at === i))
-        S.shared.pickApple?.([f.x, f.z + 0.12, f.H * 0.8], [f.x - 0.35, f.z + 0.7]);
       if (!(me.mode === 'hide' && me.at === i) && f.tapFirst && f.tapFirst()) return;
       // (her sister behind it: found; nobody: it is a bale, and she pushes it)
       if (f.roll && !(me.mode === 'hide' && me.at === i)) {
