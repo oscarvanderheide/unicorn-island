@@ -129,8 +129,8 @@ export default async function (t) {
     await tap(1.1, 1.62); await idle(); s = await st();
     if (!up(s)) { await drag('plank', 2, 0.1); await tap(3, 0.3); await idle(); await drag('blok', -0.75, 0.3); await drag('krukje', -1.4, 0.4); await drag('plank', -0.1, 1.5); await tap(1.1, 1.62); await idle(14); s = await st(); }
     ok(up(s), 'built again, she is on the balcony', [s.her, s.pieces, s.plank]);
-    await drag('plank', -3, 0.6); await shot('haar-2'); await tap(1.9, 0.4); await idle(); s = await st(); ok(s.her.feet < 0.05, 'the plank taken away while she is up: she hops down', s.her);
-    console.log(JSON.stringify([s.plank, s.pieces, await at('plank')])); await drag('plank', -0.1, 1.5); await shot('haar-3'); await tap(1.1, 1.62); await idle(14); s = await st(); ok(up(s), 'laid back, and she is up again', [s.her, s.plank, s.pieces]);
+    await drag('plank', 2.2, 0.1); await shot('haar-2'); await tap(1.9, 0.4); await idle(); s = await st(); ok(s.her.feet < 0.1, 'the plank taken away while she is up: she hops down', s.her);
+    console.log(JSON.stringify([s.plank, s.pieces, await at('plank')])); await drag('plank', -0.1, 1.5, 1.6); await shot('haar-3'); await tap(1.1, 1.62); await idle(14); s = await st(); ok(up(s), 'laid back, and she is up again', [s.her, s.plank, s.pieces]);
   }
   if (want('haar2')) {
     await open(); await wait(4); let s; await bridge(); const l = await at(null, 1.9, 1.6);

@@ -568,6 +568,16 @@ export default {
           if (q.up) sfx.pop();
           // (what she was on her way to may have changed: she waits and sees)
           nav = shove = null;
+          if (!q.up && P.herOn(P.carried(id)) && id !== 'kar' && id !== 'kist') {
+            // she stands on it: low down she steps off it and lets it go; high up it only creaks under her
+            if (her.feet < 0.7) {
+              q.wait = 1.6;
+              goTo({ x: her.x, y: 0, z: ROOM.front, lane: 2 });
+            } else {
+              shakes[id] = 1;
+              sfx.squeak();
+            }
+          }
         }
         const f = finger(cx, cy);
         if (f) {
@@ -924,7 +934,14 @@ export default {
       her.on = !hopper && !reward.busy();
       if (!hopper && !glide) P.feet();
       const x0 = her.x;
-      if (held && held.moved) P.carry(held.id, held.tx, held.ty, dt);
+      if (held && held.wait > 0) {
+        held.wait -= dt;
+        if (!P.herOn(P.carried(held.id)) && her.z > Z0 + 0.45) {
+          held.wait = 0;
+          held.up = P.grab(held.id);
+          if (held.up) sfx.pop();
+        }
+      } else if (held && held.moved) P.carry(held.id, held.tx, held.ty, dt);
 
       // pushing: by walking into something, or after a tap on it
       pushing = Math.max(0, pushing - dt);
