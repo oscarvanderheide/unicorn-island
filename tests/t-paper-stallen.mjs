@@ -3,6 +3,7 @@
 //   ONLY=oud      she walks up, his head comes down; rubbed behind his ear; the nudge for more
 //   ONLY=manen    the mane combed down, swept aside, ruffled up
 //   ONLY=hooi     hay into her arms, carried to the old one; hay by the finger; thrown down for whoever can reach it
+//   ONLY=rest     hay for the vain one and for the foal, his nose touched, rings in the trough
 //   ONLY=veulen   walked at, it flees; stood still, it comes; petted; nose to nose with the unicorn
 //   ONLY=water    the fall parted by a finger; a pan under it; the big one filled, for the dipper, and poured out
 //   SERVE=8828 PORT=9428 ONLY=oud node cdp.mjs tests/t-paper-stallen.mjs
@@ -170,8 +171,40 @@ export default async function (t) {
     await t.sleep(300);
     await shot('hooi-grond');
   }
+  if (part('rest')) {
+    await put('stables');
+    await t.sleep(900);
+    const rack = async () => {
+      await tap(await pt((await K()).spots.rek));
+      return until(`__p.toy('stallen').hay.some(w => w.mode === 'arm')`, 9);
+    };
+    ok(await rack(), 'an armful of hay');
+    await tap(await pt((await K()).spots.manen));
+    ok(await until(`__p.toy('stallen').ijdel.chew`, 11), 'carried to the vain one: he eats too');
+    await shot('rest-ijdel');
+    ok(await until(`__p.toy('stallen').hay.every(w => w.mode === 'weg')`, 12), 'until it is gone');
+    await tap(await pt((await K()).spots.ijdelNeus));
+    await t.sleep(250);
+    ok((await K()).ijdel.a > -0.05, `his nose touched: he draws it back (${(await K()).ijdel.a})`);
+    await put('oldhorse');
+    ok(await until(`__p.toy('stallen').foal.mode === 'bij'`, 20), 'the foal is with her');
+    ok(await rack(), 'another armful');
+    const o = await pl('oldhorse');
+    await walkTo(o[0] + 3.9, o[1] + 1);
+    await shot('rest-hooi');
+    ok(await until(`__p.toy('stallen').hay.every(w => w.mode !== 'arm' || w.size < 0.9)`, 14), 'the foal has some out of her arms');
+    await shot('rest-veulen');
+    const b = (await K()).spots.bak;
+    await tap(await pt(b));
+    ok(await until(`__p.toy('stallen').rings > 0`, 9), 'a tap on the trough: she walks up and touches the water');
+    await t.sleep(900);
+    const q = await pt(b);
+    await finger([q, near(q, 60, 0)], 600);
+    ok((await K()).rings > 2, `a finger draws rings (${(await K()).rings})`);
+    await shot('rest-bak');
+  }
   if (part('veulen')) {
-    await put('stables', 1.2, 0.5);
+    await put('stables');
     await t.sleep(1500);
     const o = await pl('oldhorse');
     await walkTo(o[0], o[1]);
@@ -186,6 +219,7 @@ export default async function (t) {
     await t.sleep(500);
     await shot('veulen-snuf');
     await until(`__p.toy('stallen').foal.tame`, 4);
+    await t.sleep(300);
     const f = await pt((await K()).spots.veulen);
     await finger([near(f, -10, -8), near(f, 26, 0), near(f, -10, -8), near(f, 26, 0), near(f, -10, -8)], 1300, true);
     ok((await K()).foal.love > 0.3, `petted (${(await K()).foal.love})`);

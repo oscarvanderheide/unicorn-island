@@ -29,54 +29,65 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
 /* ---------------- small drawings ---------------- */
 /** an armful of hay */
 const HOOI = {
-  w: 74,
-  h: 50,
-  at: [37, 27],
+  w: 92,
+  h: 60,
+  at: [46, 32],
   draw(g) {
+    // (a loose bundle: long stalks across each other, their ends sticking out)
+    const blade = (x, y, a, l, w) => {
+      const c = Math.cos(a) * l,
+        q = Math.sin(a) * l;
+      return P([
+        [x - c, y - q],
+        [x - c * 0.3 + q * w, y - q * 0.3 - c * w],
+        [x + c * 0.4 + q * w, y + q * 0.4 - c * w],
+        [x + c, y + q],
+        [x + c * 0.3 - q * w, y + q * 0.3 + c * w],
+        [x - c * 0.4 - q * w, y - q * 0.4 + c * w]
+      ]);
+    };
     piece(
       g,
-      '#CFA955',
-      SM([
-        [6, 34],
-        [2, 22],
-        [16, 16],
-        [22, 5],
-        [38, 10],
-        [54, 4],
-        [58, 16],
-        [72, 24],
-        [66, 36],
-        [54, 38],
-        [44, 46],
-        [30, 40],
-        [16, 44]
-      ])
+      '#C79F4C',
+      U(
+        E(46, 33, 29, 14),
+        blade(45, 38, 0.16, 41, 0.12),
+        blade(46, 38, -0.2, 40, 0.12),
+        blade(47, 27, 0.3, 40, 0.12),
+        blade(45, 27, -0.34, 40, 0.12),
+        blade(46, 33, 0.02, 43, 0.12),
+        blade(42, 32, 0.62, 31, 0.13),
+        blade(50, 32, -0.66, 31, 0.13)
+      )
     );
     piece(
       g,
-      '#E8C97E',
-      SM([
-        [14, 32],
-        [14, 22],
-        [26, 18],
-        [32, 10],
-        [44, 15],
-        [56, 14],
-        [58, 26],
-        [54, 34],
-        [40, 38],
-        [26, 36]
-      ]),
+      '#E3C274',
+      U(
+        E(46, 31, 24, 9),
+        blade(46, 33, 0.1, 35, 0.1),
+        blade(46, 32, -0.14, 34, 0.1),
+        blade(46, 27, 0.26, 31, 0.1),
+        blade(47, 27, -0.3, 30, 0.1)
+      ),
       0.7
     );
-    for (const [a, b, c, d] of [
-      [16, 30, 34, 16],
-      [24, 35, 48, 18],
-      [40, 36, 58, 24],
-      [28, 16, 44, 30],
-      [44, 14, 54, 30]
+    for (const [a, b, c, d, e, f] of [
+      [16, 31, 34, 27, 56, 31],
+      [28, 36, 46, 33, 74, 35],
+      [34, 24, 48, 27, 66, 25],
+      [36, 41, 46, 38, 60, 41]
     ])
       line(g, '#F6E3AC', 2, [
+        [a, b],
+        [c, d],
+        [e, f]
+      ]);
+    for (const [a, b, c, d] of [
+      [38, 28, 28, 40],
+      [58, 27, 66, 39]
+    ])
+      line(g, '#B98F43', 1.8, [
         [a, b],
         [c, d]
       ]);
@@ -116,12 +127,12 @@ const KAM = {
     );
   }
 };
-/** his mirror: himself in it, 0 ruffled, 1 combed and pleased */
+/** his mirror: himself in it, 0 ruffled, 1 combed and pleased, 2 ruffled and asleep */
 const SPIEGEL = {
   w: 84,
   h: 104,
   at: [42, 52],
-  frames: 2,
+  frames: 3,
   draw(g, f = 0) {
     piece(g, '#E6B748', U(E(42, 52, 34, 42), E(42, 9, 9, 7)));
     piece(g, '#CFE4E6', E(42, 52, 27, 35), 0.4);
@@ -131,7 +142,7 @@ const SPIEGEL = {
     E(42, 52, 27, 35)(g);
     g.clip();
     const m = '#FBEFD6';
-    if (f) piece(g, m, U(E(28, 52, 9, 24), E(56, 52, 9, 24)), 0.4);
+    if (f === 1) piece(g, m, U(E(28, 52, 9, 24), E(56, 52, 9, 24)), 0.4);
     else
       piece(
         g,
@@ -156,7 +167,7 @@ const SPIEGEL = {
     piece(g, '#C98B6B', U(E(42, 48, 14, 18), E(42, 68, 11, 14)), 0.5);
     piece(g, '#FBF1DF', C(42, 42, 42, 62, 3, 4), 0.2);
     piece(g, '#EBC9B4', E(42, 76, 11, 8), 0.3);
-    if (f) piece(g, m, U(E(37, 33, 8, 6), E(47, 34, 8, 6)), 0.3);
+    if (f === 1) piece(g, m, U(E(37, 33, 8, 6), E(47, 34, 8, 6)), 0.3);
     for (const s of [-1, 1])
       if (f)
         line(g, '#33262E', 2, [
@@ -647,11 +658,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     return { m, l, j, out: false };
   });
   const tidy = () => 1 - locks.reduce((a, q) => a + q.knot.reduce((b, k) => b + k, 0) / SEG, 0) / locks.length;
-  const manePlate = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.05, 1.45),
-    new THREE.MeshBasicMaterial({ visible: false })
-  );
-  manePlate.position.set(0.02, 0.62, 0.12);
+  const manePlate = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 2.6), new THREE.MeshBasicMaterial({ visible: false }));
+  manePlate.position.set(-0.28, 0.72, 0.12);
   manePlate.userData.live = true;
   ijNeck.add(manePlate);
   // his comb on its nail, his mirror on its arm, his nightcap
@@ -701,11 +709,11 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   rackHit.userData.live = true;
   root.add(rackHit);
   // an armful: 'weg' (in the rack), 'vinger', 'arm', 'val', 'ligt', 'bek' (who: whose)
-  const wads = Array.from({ length: 4 }, () => {
+  const wads = Array.from({ length: 6 }, () => {
     const m = puppet(HOOI);
     m.visible = false;
     root.add(m);
-    return { m, mode: 'weg', x: 0, y: 0, z: 0, vy: 0, size: 1, who: null, t: 0, a: 0 };
+    return { m, mode: 'weg', x: 0, y: 0, z: 0, vy: 0, size: 1, t: 0, a: 0 };
   });
   let inArm = null;
   const handsAt = () => {
@@ -715,7 +723,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   const fresh = () => {
     const w = wads.find(q => q.mode === 'weg') || wads.filter(q => q.mode === 'ligt').sort((a, b) => b.t - a.t)[0];
     if (!w) return null;
-    Object.assign(w, { mode: 'weg', size: 1, who: null, t: 0, vy: 0, a: 0, x: RX, y: RY + 0.45, z: 0.6 });
+    Object.assign(w, { mode: 'weg', taken: false, size: 1, t: 0, vy: 0, a: 0, x: RX, y: RY + 0.45, z: 0.6 });
     return w;
   };
   const wadKey = {};
@@ -933,33 +941,29 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     v.look = 1.2;
     if (p) sfx.neigh(1.25);
   };
-  stroke(
-    'ijdel',
-    manePlate,
-    () => byIjdel() && !inArm,
-    () => V3(IX, 1.8, 0.25),
-    (p, d, dd, first) => {
-      if (first) {
-        cm.hand = true;
-        cm.x = comb.position.x - X;
-        cm.y = comb.position.y - Y;
-      } else rake(p, dd);
-    },
-    () => ijTap(false),
-    () => (cm.hand = false)
-  );
-  stroke(
-    'ijdel',
-    ijHead,
-    () => byIjdel() && !inArm,
-    () => V3(IX - 0.9, 1.9, 0.25),
-    (p, d) => {
-      // (his nose may be stroked, for a moment)
-      v.bliss = clamp(v.bliss + d * 0.16, 0, 1);
-      v.want = -0.06;
-    },
-    ijTap
-  );
+  // (on his nose she strokes, anywhere else on him she combs)
+  let onNose = false;
+  for (const m of [manePlate, ijHead, ijBody])
+    stroke(
+      'ijdel',
+      m,
+      () => byIjdel() && !inArm,
+      () => V3(IX, 1.8, 0.25),
+      (p, d, dd, first) => {
+        if (first) {
+          onNose = asNeck(...p)[0] > 0.6;
+          if (onNose) return;
+          cm.hand = true;
+          cm.x = comb.position.x - X;
+          cm.y = comb.position.y - Y;
+        } else if (onNose) {
+          v.bliss = clamp(v.bliss + d * 0.16, 0, 1);
+          v.want = -0.06;
+        } else rake(p, dd);
+      },
+      p => ijTap(onNose && p),
+      () => (cm.hand = false)
+    );
   const goIjdel = () => {
     if (!free()) return;
     if (byIjdel()) ijTap(true);
@@ -1155,21 +1159,39 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     },
     letUni = () => {
       if (fo.busy) {
-        uni.busy = uni.strolling = false;
-        fo.busy = false;
+        uni.busy = uni.strolling = uni.walking = false;
+        fo.busy = fo.aside = false;
+        uniWay = [];
       }
+    },
+    /** it leaves its hay where it lies */
+    leaveHay = () => {
+      if (fo.eat) fo.eat.taken = false;
+      fo.eat = null;
     },
     home = (speed = 1.1, m = 'naarhuis') => {
       letUni();
+      leaveHay();
       foal.with = null;
       go(inside() ? [PEEK] : [OUT, PEEK], speed, m);
     },
     startle = () => {
+      leaveHay();
       foal.hopV = 2;
       fo.tries++;
       sfx.neigh(1.7);
       go(inside() ? [HIDE] : [OUT, PEEK, HIDE], 2.5, 'vlucht');
     };
+  /** a small bite of the foal's; true when that was the last of it */
+  const nibble = (w, much) => {
+    w.size -= much;
+    sfx.nibble();
+    if (w.size >= 0.3) return false;
+    if (w === inArm) outOfArms();
+    w.mode = 'weg';
+    w.taken = false;
+    return true;
+  };
   let uniWay = [];
   stroke(
     'veulen',
@@ -1182,7 +1204,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     },
     () => V3(fo.x, 0.7, fo.z),
     (p, d) => {
-      fo.love = clamp(fo.love + d * 0.4, 0, 1);
+      fo.love = clamp(fo.love + d * 0.6, 0, 1);
       o.rub += d;
       if (o.rub > 1.2) {
         o.rub = 0;
@@ -1212,7 +1234,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     );
   function stepFoal(dt, night) {
     fo.t += dt;
-    fo.love = Math.max(0, fo.love - dt * 0.16);
+    fo.love = Math.max(0, fo.love - dt * 0.1);
     const here = inYard() && !S.playing(),
       [hx, hz] = host(),
       d = Math.hypot(hx - fo.x, hz - fo.z),
@@ -1293,11 +1315,16 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
           break;
         case 'bij':
           // it stays with her; a hand on its neck and its eyes fall shut
-          if (fo.love > 0.12) {
+          if (inArm && there && d < 1.2) {
+            // (hay in her arms: it has some of that)
+            look();
+            frame = fo.t % 0.9 < 0.5 ? 3 : 0;
+            if (Math.floor(fo.t / 0.9) !== Math.floor((fo.t - dt) / 0.9)) nibble(inArm, 0.16);
+          } else if (fo.love > 0.12) {
             frame = 5;
             look();
             if (fo.t > 5) fo.t = 5;
-          } else if (d > 1.7 && there) go(toSide(), 1.25, 'bij');
+          } else if (d > 1.3 && there && fo.t > 0.6 && !uniWay.length) go(toSide(), 1.25, 'bij');
           else if (there) {
             look();
             frame = fo.t % 4 < 0.5 ? 8 : 0;
@@ -1328,6 +1355,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
           const ux = uni.x - OX - X;
           foal.face = ux < fo.x ? -1 : 1;
           uni.face = -foal.face;
+          uni.view = 'side';
           foal.with = uni;
           frame = fo.t < 1.1 ? 0 : fo.t < 2.8 ? 5 : 8;
           if (fo.t > 1.1 && fo.t - dt <= 1.1) sfx.sniff();
@@ -1347,8 +1375,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
               [
                 [fo.x + s * 0.3, 1.55],
                 [clamp(hx + s * 3.4, -3, 4), 1.9],
-                [clamp(hx + s * 2.6, -3, 4), 1.05],
-                [clamp(hx + s * 1.5, -3, 4), 1.35]
+                [clamp(hx + s * 2.7, -3, 4), 1.55],
+                [clamp(hx + s * 2.3, -3, 4), 1.85]
               ],
               2.1,
               'dolt'
@@ -1369,11 +1397,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
             foal.face = w.x < fo.x ? -1 : 1;
             frame = fo.t % 0.8 < 0.55 ? 7 : 3;
             if (Math.floor(fo.t / 0.8) !== Math.floor((fo.t - dt) / 0.8)) {
-              w.size -= 0.18;
-              sfx.nibble();
-              if (w.size < 0.3) {
-                w.mode = 'weg';
-                w.taken = false;
+              if (nibble(w, 0.18)) {
                 fo.eat = null;
                 set('bij');
               }
@@ -1405,13 +1429,44 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       fo.hand = false;
       if (girl.poseName === 'hold' && !inArm) girl.poseName = null;
     }
-    // the unicorn, on its way round to the foal
+    // the unicorn does not stand between the two of them: it steps to her other side, and waits
+    if (fo.aside && still < 0.1 && !['komuni', 'neus'].includes(fo.mode)) letUni();
+    if (
+      !fo.busy &&
+      here &&
+      still > 0.35 &&
+      !S.riding() &&
+      !uni.away &&
+      !uni.busy &&
+      hatched() &&
+      ['gluurt', 'uit', 'dichter', 'komt', 'snuf', 'bij'].includes(fo.mode) &&
+      Math.abs(hx - fo.x) < 3.4
+    ) {
+      const s = Math.sign(fo.x - hx) || 1,
+        ux = uni.x - OX - X;
+      if ((ux - hx) * s > -0.7) {
+        fo.busy = fo.aside = uni.busy = true;
+        const z = hz + 0.95;
+        uniWay = [
+          [ux, z],
+          [hx - s * 1.0, z],
+          [hx - s * 1.12, hz + 0.3]
+        ];
+      }
+    }
+    if (fo.aside && !uniWay.length && fo.mode !== 'komuni') {
+      uni.walking = uni.strolling = false;
+      uni.face = Math.sign(fo.x - hx) || 1;
+      uni.view = 'side';
+    }
+    // on its way there, or round to the foal
     if (fo.busy && uniWay.length) {
       const [tx, tz] = uniWay[0],
         dx = OX + X + tx - uni.x,
         dz = OZ + Z + tz - uni.z,
         l = Math.hypot(dx, dz);
       uni.strolling = uni.walking = true;
+      uni.view = 'side';
       if (Math.abs(dx) > 0.1) uni.face = Math.sign(dx);
       if (l < 0.06 || !S.move(uni, (dx / l) * Math.min(l, 1.5 * dt), (dz / l) * Math.min(l, 1.5 * dt))) uniWay.shift();
     }
@@ -1426,6 +1481,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       ux = uni.x - OX - X,
       tx = fo.x + s * 0.98;
     fo.busy = true;
+    fo.aside = false;
     uni.busy = true;
     uniWay = [];
     // (round in front of the two of them, unless it stands on that side already)
@@ -1571,7 +1627,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       q => (q.mode === 'vinger' || q.mode === 'arm') && Math.hypot(q.x - (IX - 1.05), q.y - 1.6) < 1.5
     );
     let goal = 0.02 + Math.sin(time * 0.9) * 0.012;
-    if (night) goal = -0.2;
+    if (night) goal = -0.42;
     else if (w) goal = clamp((w.y - 1.75) * 0.75, -0.46, 0.2);
     else if (v.look > 0) goal = v.want;
     else if (v.proud > 0) goal = 0.17;
@@ -1617,7 +1673,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       e =
         night || v.bliss > 0.3 || v.proud > 0 || v.blink < 0 || v.happy > 0 ? 1 : v.cross > 0.2 || v.shake > 0 ? 2 : 0;
     ijHead.frame(e + (v.chew > 0 && tick % 4 < 2 ? 3 : 0));
-    mirror.frame(tidy() > 0.72 ? 1 : 0);
+    mirror.frame(tidy() > 0.72 ? 1 : night ? 2 : 0);
   }
   function stepComb(dt) {
     let [gx, gy, gz, ga] = [...NAIL, 0];
@@ -1689,7 +1745,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       [
         'stal-ijdel',
         [-5.2, -0.5, -2.35, 1.12],
-        { ax: -3.15, fx: 0.25, az: 0.6, fz: 0.4, span: 6.4, tall: 4.4, rise: 0.07, riseTall: 0.14, look: 1.34 }
+        { ax: -3.15, fx: 0.25, az: 0.6, fz: 0.4, span: 7, tall: 4.7, rise: 0.07, riseTall: 0.14, look: 1.24 }
       ],
       [
         'stal-groot',
@@ -1754,16 +1810,19 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
           cross: +v.cross.toFixed(2),
           shake: +v.shake.toFixed(2),
           straws: straws.filter(s => !s.out).length,
-          a: +v.a.toFixed(3)
+          a: +v.a.toFixed(3),
+          chew: v.chew > 0
         },
         hay: wads.map(w => ({ mode: w.mode, size: +w.size.toFixed(2), x: +w.x.toFixed(2), z: +w.z.toFixed(2) })),
         touching,
+        rings: ringN,
         spots: {
           oudOor: w3(pollAt()),
           oudNeus: w3(noseAt()),
           veulen: w3([fo.x, 0.75, fo.z]),
           manen: w3([IX + 0.05, 1.95, 0.25]),
           ijdelNeus: w3([IX - 1.1, 1.85, 0.2]),
+          bak: w3([TX - 0.3, 0.37, TZ]),
           rek: w3([RX, RY + 0.3, 0.4]),
           arm: inArm ? w3([inArm.x, inArm.y, inArm.z]) : null
         }

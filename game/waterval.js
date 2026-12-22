@@ -103,10 +103,11 @@ const PANNEN = [
     }
   },
   {
-    // the big one, with a hoop
+    // the big one: it turns in its hoop
     w: 134,
     h: 134,
-    at: [67, 12],
+    at: [67, 58],
+    pivot: -0.46,
     frames: 3,
     note: 'E4',
     r: 0.48,
@@ -115,7 +116,6 @@ const PANNEN = [
     fills: true,
     draw(g, f = 0) {
       const [c, d, l] = METAL[f];
-      piece(g, '#6d5a50', U(C(67, 14, 40, 24, 4), C(40, 24, 21, 52, 4), C(67, 14, 94, 24, 4), C(94, 24, 113, 52, 4)));
       piece(
         g,
         c,
@@ -147,6 +147,25 @@ const PANNEN = [
     }
   }
 ];
+const HENGSEL = {
+  w: 134,
+  h: 74,
+  at: [67, 12],
+  draw(g) {
+    piece(
+      g,
+      '#6d5a50',
+      U(
+        C(67, 14, 40, 24, 4),
+        C(40, 24, 19, 58, 4),
+        C(67, 14, 94, 24, 4),
+        C(94, 24, 115, 58, 4),
+        E(19, 60, 6, 6),
+        E(115, 60, 6, 6)
+      )
+    );
+  }
+};
 /** the dipper: round, brown, a white bib, a short tail that stands up. 0 stands, 1 bobs, 2 wings up, 3 wings down, 4 fluffed up in its bath */
 const SPREEUW = {
   w: 116,
@@ -291,7 +310,7 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
   S.wall(X - 0.9, Z - 3.4, 3.15, 3.6);
 
   /* ---------------- the water ---------------- */
-  const N = 150,
+  const N = 200,
     N2 = 34,
     // (a strip cut by hand: rounded above, running to a tongue below)
     geo = new THREE.ShapeGeometry(
@@ -424,11 +443,17 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
   rope.position.set(X, Y, Z);
   root.add(rope);
   const pans = PANNEN.map((D, i) => {
-    const m = puppet(D);
+    const pot = puppet(D),
+      m = D.pivot ? puppet(HENGSEL) : pot;
+    if (D.pivot) {
+      pot.position.set(0, D.pivot, 0.012);
+      m.add(pot);
+    }
     root.add(m);
     return {
       D,
       m,
+      pot,
       i,
       x: [1.2, 1.72, 2.3][i],
       y: RY,
@@ -464,7 +489,8 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
   const brim = new THREE.Mesh(new THREE.CircleGeometry(1, 18), P0('#a9d6da'));
   brim.userData.live = true;
   brim.raycast = () => {};
-  root.add(brim);
+  brim.position.set(0, -0.45, 0.02);
+  big.m.add(brim);
 
   /* ---------------- her hands ---------------- */
   const SPOT = [3.72, -0.7],
@@ -586,7 +612,7 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
   const rimAt = () => {
       const c = Math.cos(big.a),
         s = Math.sin(big.a);
-      return [big.x + s * 0.44, big.y - c * 0.44, WZ + 0.02];
+      return [big.x + s * 0.38, big.y - c * 0.38, WZ + 0.02];
     },
     flyTo = (to, mode, secs = 0.9) => {
       b.from = [b.x, b.y, b.z];
@@ -769,7 +795,7 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
       p.ring -= dt;
       if (p.hits) {
         const was = p.D.frames - 1 - Math.round(p.soot * 2);
-        p.soot = Math.max(0, p.soot - dt * 0.16);
+        p.soot = Math.max(0, p.soot - dt * 0.2);
         const f = p.D.frames - 1 - Math.round(p.soot * 2);
         if (f !== was && f === 2) {
           sfx.ding();
@@ -799,15 +825,13 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
           spit(px + (Math.random() < 0.5 ? -0.5 : 0.5), py + 0.32, 0.45);
       }
       p.m.position.set(X + p.x, Y + p.y - 0.02, Z + WZ + 0.12 + p.i * 0.015);
-      p.m.rotation.z = p.a + p.tip;
-      p.m.frame(2 - Math.round(p.soot * 2));
+      p.m.rotation.z = p.a;
+      if (p.D.pivot) p.pot.rotation.z = p.tip;
+      p.pot.frame(2 - Math.round(p.soot * 2));
     }
-    const c = Math.cos(big.a + big.tip),
-      s = Math.sin(big.a + big.tip);
-    brim.visible = big.fill > 0.12;
-    brim.position.set(X + big.x + s * 0.45, Y + big.y - c * 0.45, Z + WZ + 0.148);
-    brim.scale.set(0.45, 0.02 + big.fill * 0.05, 1);
-    brim.rotation.z = big.a * 0.4;
+    brim.visible = big.fill > 0.12 && big.tip < 0.5;
+    brim.scale.set(0.43, 0.025 + big.fill * 0.05, 1);
+    brim.rotation.z = -big.a * 0.7;
     // the rope from the rock to the post
     for (let i = 0; i < NR; i++) {
       const x0 = AX + ((BX - AX) * i) / NR,
@@ -822,6 +846,10 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
   }
   let rings = 0;
 
+  // (its first picture: from far away it is seen before anyone has been near)
+  stepWater(0.02);
+  stepPans(0.02);
+  stepBird(0.02);
   return {
     shots: [
       {
