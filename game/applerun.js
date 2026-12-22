@@ -372,6 +372,7 @@ export function appleRun(S, o) {
         wide = (Math.sqrt(l2) / TL) * 0.55;
       return Math.hypot(cx - a[0] - dx * u, cy - a[1] - dy * u) < Math.max(26, wide);
     },
+    bed: x => bedAt(Math.max(T1[0], Math.min(T0[0], x - ox))) + 0.05,
     enter: b => enter(b, b.x - ox),
     tap(b) {
       const C = crates.find(q => q.has.some(p => p.b === b));

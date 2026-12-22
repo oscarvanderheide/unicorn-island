@@ -1,6 +1,7 @@
 // The village's market garden (docs/islands/dorp-market-garden-plan.md): the flower table in the greenhouse, planting,
 // pulling up, and that what was planted is kept. Drawn small and without the lens (px, dof): it is about what happens.
 //   SERVE=8811 PORT=9311 node cdp.mjs tests/t-dorp-garden.mjs      ONLY=flowers|crates|tilt|bouquet: one part
+//   LOOK=1: real pictures; DPR=2: twice as sharp
 const port = process.env.SERVE || 8811,
   ONLY = process.env.ONLY;
 export default async function (t) {
@@ -19,7 +20,12 @@ export default async function (t) {
   const toy = n => t.ev(`__p.toy('${n}')`),
     call = (n, f, ...a) => t.ev(`(__p.call('${n}', '${f}', ...${JSON.stringify(a)}), 1)`);
   const go = async () => {
-    await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
+    await t.send('Emulation.setDeviceMetricsOverride', {
+      width: 750,
+      height: 313,
+      deviceScaleFactor: +process.env.DPR || 1,
+      mobile: true
+    });
     await t.go(`http://127.0.0.1:${port}/game/?set=dorp&test${process.env.LOOK ? '' : '&px=.12&msaa=0&dof=0'}`);
     await until('!!window.__p');
     await t.sleep(800);
@@ -67,6 +73,8 @@ export default async function (t) {
     ok('both full', JSON.stringify((await run()).crates) === '[5,5]', JSON.stringify((await run()).balls));
     await t.click(...(await t.ev('__p.point(-9.0, 0.25, 8.5)')));
     ok('it bursts open', await until("__p.toy('waterrad').bursts === 1", 6));
+    await until("__p.toy('waterrad').open[0] > 1.3", 5);
+    await t.shot('tmp-shots/garden-open.png');
     ok('all out on the grass', await until("__p.toy('waterrad').crates[0] === 0 && __p.toy('fruit').loose >= 5", 10));
     await t.sleep(2500);
     await t.shot('tmp-shots/garden-burst.png');
@@ -80,7 +88,9 @@ export default async function (t) {
     ok('not into the crate by hand', !!(await toy('fruit')).held && (await run()).crates[0] === 0);
     await t.click(...(await t.ev('__p.point(-4.6, 0.75, 8.3)')));
     ok('a tap on the trough: in it goes', await until("__p.toy('waterrad').entered === 1", 12));
-    // the others under a finger
+    // the others under a finger (a step back first: at the trough the camera leaves some of them under the readout)
+    await t.ev('__p.placeAt(-6.6, 11.6)');
+    await t.sleep(2500);
     const mouse = (type, x, y) =>
       t.send('Input.dispatchMouseEvent', {
         type,
@@ -128,6 +138,7 @@ export default async function (t) {
     await call('waterrad', 'flip', 0);
     await call('waterrad', 'flip', 1);
     for (let k = 0; k < 4; k++) {
+      await t.ev("__p.watch('excuse', 1)");
       await call('waterrad', 'drop', 0, 0.3 + k * 0.15);
       await t.sleep(500);
     }
@@ -147,7 +158,9 @@ export default async function (t) {
     await call('waterrad', 'spin');
     ok(
       'spinning fast it still takes one up',
-      (await call('waterrad', 'drop', 0, 0.4)) && (await until("__p.toy('waterrad').lifted >= 5", 15)),
+      (await t.ev("__p.watch('excuse', 1)")) &&
+        (await call('waterrad', 'drop', 0, 0.4)) &&
+        (await until("__p.toy('waterrad').lifted >= 5", 15)),
       JSON.stringify(await run())
     );
   }

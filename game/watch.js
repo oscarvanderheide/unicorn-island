@@ -394,7 +394,8 @@ export function makeWatch(on) {
         on = vis && onScreen(cam, f.x, y + (f.H || 0.5) * 0.5, f.z) && tallOn(cam, f, y) >= SEEN && near(cam, f),
         p = seen.get(f),
         spot = [[f.x, y + f.H * 0.5, f.z]];
-      if (!letOff && p && !s.cut) {
+      // (what hangs under a finger goes as fast as the finger does: `finger`)
+      if (!letOff && p && !s.cut && !f.finger) {
         const d = Math.hypot(f.x - p.x, y - p.y, f.z - p.z);
         // (a jump: much further than it has been going, frame by frame: mama flying fast is not one, a broom set down is)
         // (seen at either end: on the screen and not behind a tree or a house, where a jump is not seen)

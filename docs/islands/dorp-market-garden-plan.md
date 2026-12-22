@@ -52,7 +52,8 @@ least where the water wheel is".
   fruit is real balls in that plane (`rolling.js`, tried without the game by `t-rolling.mjs`). The old fruit hung a hand
   above the wood (the card's middle was taken for the ball's) and was led from plank to plank.
 - **Crates:** five fill one; full, a tap bursts it. Holding fruit, a tap on a crate only makes the trough wave.
-- **Under a finger** (Claude's idea): loose fruit can be dragged to the trough, besides carried there one by one.
+- **Under a finger** (Claude's idea): loose fruit can be dragged to the trough, besides carried there one by one. Held over
+  the trough it stays above the wood and under the finger; loose fruit comes to lie `APART` from the next one.
 - **Upper gutter tilted back** holds a row; the lower one chooses the crate.
 - **The pool** at the wheel is twice the brook's width (`brookWide` in `set-dorp.js`; `ribbon` takes a width that varies).
 - **Flower lady** (`flowerlady.js`), west of the lane just inside the hedge, two pails beside her. Her thought: a bouquet of

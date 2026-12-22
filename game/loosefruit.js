@@ -39,14 +39,16 @@ const BALLS = {
 };
 /** at most this many pieces of fruit about at once: past it a shaken tree only rustles */
 const MOST = 22;
+/** how far apart two loose ones come to lie: wide enough that one hardly covers the other from the camera */
+const APART = 0.42;
 
 /** (x, z): where fruit that is nowhere waits, the set's measure; y: the ground. Gives back step(dt), state() and what the
  *  apple run needs. `run` is filled in by it: { over(cx, cy): is that spot of the screen over its trough, enter(b, cx, cy),
- *  tap(b): one of its own tapped, near: [x, y, z] of the trough } */
+ *  tap(b): one of its own tapped, bed(x): how high its wood is under x, near: [x, y, z] of the trough } */
 export function looseFruit(S, x, z, y) {
   const { girl, sfx } = S,
     me = {},
-    run = { over: () => false, enter: () => false, tap() {}, at: null };
+    run = { over: () => false, bed: () => 0.02, enter: () => false, tap() {}, at: null };
   S.rollers = S.rollers || [];
   const all = [];
   let n = 0;
@@ -198,7 +200,8 @@ export function looseFruit(S, x, z, y) {
             return;
           }
         }
-        b.to = [p.x, Math.max(0.02, p.y - y - RUN.r), over ? run.at[2] : from.z];
+        // (never lower than the trough's wood under it)
+        b.to = [p.x, Math.max(over ? run.bed(p.x) : 0.02, p.y - y - RUN.r), over ? run.at[2] : from.z];
       },
       end(cx, cy) {
         const q = from;
@@ -277,6 +280,8 @@ export function looseFruit(S, x, z, y) {
     step(dt) {
       for (const b of all) {
         if (b.state === 'gone' || b.state === 'eaten') continue;
+        // (for watch.js: it goes as fast as the finger does)
+        b.f.finger = b.state === 'finger' || b.state === 'home';
         if (b.state === 'fly') {
           b.vy -= 9.8 * dt;
           b.x += b.vx * dt;
@@ -298,7 +303,8 @@ export function looseFruit(S, x, z, y) {
               was = b.x;
             b.x += (b.to[0] - b.x) * k;
             b.up += (b.to[1] - b.up) * k;
-            b.z += (b.to[2] - b.z) * Math.min(1, dt * 9);
+            // (as fast in depth as across: it stays under the finger while it goes over to the trough)
+            b.z += (b.to[2] - b.z) * k;
             b.roll -= ((b.x - was) / RUN.r) * 0.35;
           }
           b.lift = b.up;
@@ -366,8 +372,8 @@ export function looseFruit(S, x, z, y) {
           const dx = c.x - a.x,
             dz = c.z - a.z,
             d = Math.hypot(dx, dz);
-          if (d > 0.32 || d < 1e-4) continue;
-          const p = (0.32 - d) / 2,
+          if (d > APART || d < 1e-4) continue;
+          const p = (APART - d) / 2,
             ux = dx / d,
             uz = dz / d;
           // (never pushed off where one can stand: into the brook or the pond)
