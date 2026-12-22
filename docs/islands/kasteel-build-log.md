@@ -93,3 +93,24 @@ While she joins the stars, lamps go on one after another in
 places on the horizon she knows: the mill, the carousel, the witch's house, the lighthouse, the cake, the mountain with the nest, the
 village, and with the last star home. Checked: `t-paper-ending.mjs` view, tower and sleep, at normal
 speed 0 CONTINUITY lines; eight old saves; landing at all four stages.
+
+## The warm springs in the west wing: built
+
+`game/warmebron.js`, `game/bronkaarten.js`: two pools of real water with an overflow, a warm bath she and her unicorn climb into, steam
+to push about, a paper duck, enormous flowers (she is small here), and the dragon's cave with warm stones that ring. No marks in the
+save, no puzzle: it is a playground on the way to the waterworks. All its parts played by touch, 0 CONTINUITY lines; one line (0.45 s)
+where dragon and unicorn pass each other on the way to their places at the waterworks. Not checked: portrait beyond the bath, sound.
+
+## The first blind playtest (from the landing) and what it changed
+
+A fresh player at 750 × 313, told nothing, spent 240 moves in the valley and never got through the arch. The reasoning was all there
+(wheel held, gutter dry, ball in reach), but the ball came loose only at a drag, and the player tapped it. Changed:
+
+- A short tap on the ball is a pull, by the same rules as a drag: loose when held and dry, a hand's width and back under the water, and
+  a free wheel rolls along with it. A tap on the wheel pushes it, or brings her there from the bridge.
+- The mill's yellow round window looked like a place for the ball: it is dusky blue with a cross in it now.
+- The dragon does not wait to be tapped: every so often he sneezes and dreams of his ball, till she has met him. It shows what is
+  wrong, not what to do; the two levels of help are as they were.
+- A tap on the gate or the lantern shakes them: the bars are heavy, the cold lantern sags on the same rope.
+- Nobody walks behind the wheel or the house any more (small mountains stand there), nor into the lake's hedge.
+- The water on a held wheel falls over its face, and the mist has a soft underside from the air.

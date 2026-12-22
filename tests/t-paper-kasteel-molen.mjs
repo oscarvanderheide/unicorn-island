@@ -1,6 +1,7 @@
 // The dragon and the mill (game/drakenmolen.js, docs/islands/kasteel-plan.md 1): with a real finger.
 //   ONLY=look    pictures of the valley and the machine in its states
 //   ONLY=rules   the ball stays in a wheel that turns, that is held under the water, that is dry but free; held and dry it comes
+//   ONLY=tap     the same rules with nothing but short taps, the gate that rattles, the dragon who sneezes unasked
 //   ONLY=film    she takes it to the dragon: flame, lantern, gate
 //   SERVE=8830 PORT=9430 ONLY=rules node cdp.mjs tests/t-paper-kasteel-molen.mjs
 export default async function (t) {
@@ -17,6 +18,19 @@ export default async function (t) {
     for (const n of ['start', 'mill', 'arch']) { await put(n); await t.sleep(600); await shot('dal-' + n); }
     await put('dragon'); await t.ev(`__p.tap('draakje')`); await t.sleep(700); await shot('dal-nies'); await t.sleep(1700); await shot('dal-droom1'); await t.sleep(1100); await shot('dal-droom2'); await t.sleep(1700); await shot('dal-droom3');
     await put('mill'); await t.ev(`__p.dbg.set && 0, 1`);
+  }
+  if (!only || only === 'tap') {
+    const tapAt = async p => { const [x, y] = await pt(p); await t.send('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', buttons: 1, clickCount: 1 }); await t.sleep(60); await t.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 }); };
+    const tapOn = async k => tapAt((await M()).spots[k]);
+    ok(await until(`__p.toy('drakenmolen').droom`, 60), 'unasked, the dragon dreams of his ball'); await shot('tap-droom');
+    await put('mill'); await tapOn('brake'); await t.sleep(1500); let m = await M(); ok(m.brake > .86, 'a tap on the brake: it stands');
+    for (let i = 0; i < 8 && !(m = await M()).shown; i++) { await tapOn('brake'); await t.sleep(900); await tapOn('brake'); await t.sleep(1300); }
+    await shot('tap-nat'); await tapOn('ball'); await t.sleep(300); await shot('tap-nat2'); await t.sleep(900); m = await M(); ok(m.place === 'wheel', 'a tap on the ball under the water: it stays in');
+    await tapOn('gate'); await t.sleep(2400); m = await M(); ok(m.flow < .12, 'a tap on the gate of the gutter: dry');
+    await tapOn('brake'); await t.sleep(1500); await tapOn('ball'); await t.sleep(300); m = await M(); ok(m.place === 'wheel' && Math.abs(m.w) > .2, `a tap on it in a free wheel: the wheel rolls with it (${m.w})`);
+    await t.sleep(2500); await tapOn('brake'); await t.sleep(1500);
+    for (let i = 0; i < 8 && !(m = await M()).shown; i++) { await tapOn('brake'); await t.sleep(900); await tapOn('wheel'); await t.sleep(1200); await tapOn('brake'); await t.sleep(1200); }
+    await shot('tap-droog'); await tapOn('ball'); await t.sleep(1500); m = await M(); ok(m.place !== 'wheel', `held and dry, one tap: it is out (${m.place})`); await shot('tap-uit');
   }
   if (!only || only === 'rules') {
     await put('mill');

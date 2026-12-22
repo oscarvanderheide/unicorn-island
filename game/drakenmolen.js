@@ -3,7 +3,7 @@
 //   the water    comes down a wooden gutter from the rocks. The blue gate in it stands up: the water runs on, over the
 //                wheel. Down: the water pours out of the side spout into the stream, and the wheel's gutter runs dry
 //   the brake    a tall lever with a red knob; leaning on the wheel it stops it
-//   the ball     comes loose only from a wheel that is held AND dry. Held with the water still on it: the water presses it
+//   the ball     comes loose, at a tap or a pull, only from a wheel that is held AND dry. Held with the water still on it: the water presses it
 //                back between the paddles. Dry but not held: the wheel turns along with her hand and keeps it
 //   the wheel    can be turned by hand; part of its round is behind a wooden guard, where the ball cannot be reached
 // Everything stays as she leaves it. Nothing is timed, and nothing shows the answer: after a long while the ball glints,
@@ -17,7 +17,7 @@ import { dragon } from './critters2.js';
 import { befriend } from './companion.js';
 import { bubbleOver } from './bubble.js';
 import { paperBoat } from './brook.js';
-import { STONE } from './castleland.js';
+import { STONE, mountainMaker } from './castleland.js';
 import { KK } from './lands.js';
 
 const WOOD = '#b08a62',
@@ -291,12 +291,30 @@ export function drakenmolen(S, { box, stage, archGate }) {
     const pane = card(
       circlePts(0.2, 41, 16),
       0.03,
-      paper('#f6dc9a', { extra: { emissive: '#f2c65c', emissiveIntensity: 0.35 } }),
+      // (dusky blue, with a cross in it: in yellow a fresh player took it for the place where the ball belongs)
+      paper('#8ea6b8', { extra: { emissive: '#8ea6b8', emissiveIntensity: 0.12 } }),
       P(WOOD2)
     );
     pane.position.set(x + 0.74, 1.55, z + 0.83);
     root.add(pane);
+    for (const [w0, h0] of [
+      [0.42, 0.035],
+      [0.035, 0.42]
+    ])
+      box(w0, h0, 0.03, '#efe3cf', x + 0.74, 1.55 - h0 / 2, z + 0.86);
     S.wall(x, z, 1.3, 0.92);
+    // (nobody goes behind the wheel, or round the back of the house, where the picture cannot follow her: rocks from the
+    //  mountain's foot lie between the house and the cypresses)
+    S.wall(WX, 5.95, 1.35, 0.5);
+    const mountain = mountainMaker(root);
+    for (const [rx, rz, r, h, c] of [
+      [-16.85, 4.3, 0.72, 1.35, '#b7a7c4'],
+      [-17.85, 4.0, 0.86, 1.9, '#a99fc6'],
+      [-18.95, 4.25, 0.7, 1.4, '#b9a3bd']
+    ]) {
+      mountain(rx, rz, h, r, c, Math.round(rx * -40), -0.05);
+      S.solid({ x: rx, z: rz, r: r * 0.95 });
+    }
   }
 
   /* ---------------- the gutter from the rocks ---------------- */
@@ -349,7 +367,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
   // the water: over the wheel, out of the side spout, and over the wheel's face when it is held under the water
   const onWheel = falls(S, C2[0] + 0.07, WZ, C2[1] + 0.06, WY + R * 0.86, 0.34, 21),
     aside = falls(S, B[0], B[2] + 0.6, B[1] - 0.06, STREAM_Y, 0.36, 22),
-    spill = falls(S, WX + R + 0.1, WZ + 0.3, WY + 0.75, STREAM_Y, 0.4, 23);
+    spill = falls(S, WX + 0.72, WZ + 0.42, WY + R * 0.74, STREAM_Y, 0.4, 23);
   onWheel.g.rotation.z = 0.12;
 
   /* ---------------- the sluice's gate ---------------- */
@@ -470,7 +488,8 @@ export function drakenmolen(S, { box, stage, archGate }) {
     glint = 0,
     creak = 0,
     knock = 0,
-    tick0 = 0;
+    tick0 = 0,
+    lonely = 0;
   const BA = Math.PI / N,
     ball = paperBall(0.21),
     ballHit = touch(new THREE.SphereGeometry(0.42, 8, 6), ball),
@@ -588,7 +607,9 @@ export function drakenmolen(S, { box, stage, archGate }) {
   // the wheel by hand: it follows the finger round its middle, unless it is held
   {
     let last = null,
-      t0 = 0;
+      t0 = 0,
+      turned = 0,
+      since = 0;
     const ang = (cx, cy) => {
       const p = S.fingerAt(cx, cy, V3(WX, WY, WZ + 0.3));
       return p ? Math.atan2(p.y - WY, p.x - OX - WX) : null;
@@ -597,7 +618,8 @@ export function drakenmolen(S, { box, stage, archGate }) {
       start(cx, cy) {
         if (!atMill()) return false;
         last = ang(cx, cy);
-        t0 = time;
+        t0 = since = time;
+        turned = 0;
         reach();
       },
       move(cx, cy) {
@@ -607,6 +629,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
         if (d > Math.PI) d -= 6.2832;
         if (d < -Math.PI) d += 6.2832;
         last = n;
+        turned += Math.abs(d);
         changed = 1;
         reach();
         if (held()) {
@@ -620,6 +643,12 @@ export function drakenmolen(S, { box, stage, archGate }) {
       end() {
         done();
         idle = 0;
+        // (a short tap: from further off she comes to it, close by she gives it a push)
+        if (turned < 0.08 && time - since < 0.5) {
+          if (!near(...STAND, 1.9)) return come();
+          if (held()) knock = 1;
+          else w = clamp(w - 1.1, -3.4, 3.4);
+        }
         if (held()) sfx.knock ? sfx.knock() : sfx.thud();
       },
       cancel: done
@@ -634,13 +663,17 @@ export function drakenmolen(S, { box, stage, archGate }) {
     return [WX + Math.cos(p) * (BR + out), WY + Math.sin(p) * (BR + out), WZ + 0.12];
   };
   {
-    let last = null;
+    let last = null,
+      since = 0,
+      far = 0;
     S.drag(ballHit, {
       start(cx, cy) {
         if (place !== 'wheel' || !atMill() || !shown()) return false;
         const p = S.fingerAt(cx, cy, V3(...seat()));
         if (!p) return false;
         last = [p.x - OX, p.y];
+        since = time;
+        far = 0;
         pull.on = true;
         idle = 0;
         reach();
@@ -662,6 +695,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
         const x = p.x - OX,
           y = p.y,
           s = seat();
+        far += Math.hypot(x - last[0], y - last[1]);
         if (!held()) {
           // the wheel gives: it goes round with her hand, the ball stays between its paddles
           let d = Math.atan2(y - WY, x - WX) - Math.atan2(last[1] - WY, last[0] - WX);
@@ -694,6 +728,22 @@ export function drakenmolen(S, { box, stage, archGate }) {
         last = [x, y];
       },
       end() {
+        // a short tap is a pull too, and goes by the same rules as the finger that drags it: loose from a wheel that is
+        // held and dry; under the water it comes a hand's width and is pressed back; a free wheel only rolls with it
+        if (place === 'wheel' && pull.on && far < 0.12 && time - since < 0.5) {
+          const c = Math.cos(a + BA),
+            sn = Math.sin(a + BA);
+          if (held() && dry()) {
+            pull.on = false;
+            done();
+            return free();
+          }
+          if (held()) {
+            pull.x = c * 0.24;
+            pull.y = sn * 0.24;
+            knock = 0.7;
+          } else if (dry()) w = (c > 0 ? -1 : 1) * 1.3;
+        }
         if (place === 'wheel' && pull.on && !dry() && held()) {
           sfx.splash(0.4);
           drops(...seat(0.15), 9, 2.2);
@@ -1137,6 +1187,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
         place,
         shown: shown(),
         film: film ? +film.t.toFixed(2) : null,
+        droom: droom.on(),
         idle: +idle.toFixed(1),
         // (for the tests: where a finger finds things, in the world)
         spots: {
@@ -1323,7 +1374,15 @@ export function drakenmolen(S, { box, stage, archGate }) {
           sneezed = false;
         }
       }
-      if (droom.on() && Math.hypot(girl.x - f.x, girl.z - f.z) > 6) droom.hide();
+      // (he does not wait to be asked: every so often he sneezes in his roses and dreams of his ball, till she has met him)
+      if (place === 'wheel' && !film && inValley() && !S.playing() && !draak.state().friend) {
+        lonely += dt;
+        if (lonely > 22 && sneezing < 0 && !droom.on() && Math.hypot(girl.x - f.x, girl.z - f.z) < 9.2) {
+          lonely = -24;
+          sneeze();
+        }
+      }
+      if (droom.on() && Math.hypot(girl.x - f.x, girl.z - f.z) > 9.6) droom.hide();
       droom.step(dt);
       // a ring now and then, out of the roses where he lies
       nextRing -= dt;

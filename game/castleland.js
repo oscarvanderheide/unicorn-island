@@ -93,7 +93,7 @@ const LILAC = ['#b7aed0', '#a99fc6', '#c3bbd8', '#b9b4d9'],
 export const STONE = { side: '#d9cdbd', cope: '#ebe1d2', dark: '#c3b6aa', rock: '#bdb6c9', rock2: '#cbc5d6' };
 
 /** the soft bell-shaped mountain with its dripping cap of snow (as they were: Oscar, 2026-12-02, "make it cuter mountains") */
-function mountainMaker(root) {
+export function mountainMaker(root) {
   const SNOW = paper('#fbf7ee', { extra: { flatShading: true } }),
     bellR = s => Math.pow(Math.log(0.1 + s * 0.9) / Math.log(0.1), 0.5);
   return (x, z, h, r, col, seed, y = -0.3) => {
@@ -423,7 +423,10 @@ export function castleMist(S, stage) {
         }
         top.push([x, y]);
       }
-      return [[-3.4, 0], ...top, [3.4, 0]].reverse();
+      // (and a soft underside: from the air it shows over the grass)
+      const under = [];
+      for (let x = 3.4; x > -3.4; x -= 0.2) under.push([x, -0.34 * Math.abs(Math.sin((x + 3.4) * 0.92 + seed)) ** 0.7]);
+      return [[-3.4, 0], ...top, [3.4, 0], ...under].reverse();
     },
     SHAPES = [11, 12, 13, 14].map(puff),
     TINTS = ['#fbf6f2', '#f3edf6', '#eae3f2'];

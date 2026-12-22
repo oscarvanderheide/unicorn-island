@@ -15,6 +15,7 @@ import { castle, carousel } from './castle.js';
 import { rozendoolhof, mazePlants, WITROOS } from './rozendoolhof.js';
 import { zwanenmeer, lakePlants, RIET, WILG } from './zwanenmeer.js';
 import { drakenmolen } from './drakenmolen.js';
+import { warmebron, bronPlants, BLAD } from './warmebron.js';
 import { gearworks } from './gearworks.js';
 import { waterworks } from './waterworks.js';
 import { ophaalbrug } from './ophaalbrug.js';
@@ -211,7 +212,16 @@ export default {
     /* ---------------- plants: cut-paper cards that turn to the camera ---------------- */
     const flora = cardField(
         S,
-        { rose: ROSE, cypress: CYPRESS, topiary: TOPIARY, bud: BUD, riet: RIET, wilg: WILG, witroos: WITROOS },
+        {
+          rose: ROSE,
+          cypress: CYPRESS,
+          topiary: TOPIARY,
+          bud: BUD,
+          riet: RIET,
+          wilg: WILG,
+          witroos: WITROOS,
+          blad: BLAD
+        },
         () => bunch,
         { sway: ['riet', 'wilg'], part: { kinds: ['riet'], r: 3.4 } }
       ),
@@ -266,7 +276,8 @@ export default {
     S.wall(-11.05, WZ, 0.3, 0.3);
     S.wall(-7.75, WZ, 1.2, 0.26);
     const archGate = arch(S, box, -9.9, L, WZ);
-    hedge(-6.5, 5.5, -6.5, 13.4, L, 1.2);
+    // (its wall a little wider than it is: a drawing of her standing close is as broad as her arms)
+    hedge(-6.5, 5.5, -6.5, 13.4, L, 1.2)[2] = 0.72;
 
     /* ---------------- the gardens ---------------- */
     // the little stone bridge behind the arch, the moon bridge, the hump over the grotto
@@ -367,6 +378,9 @@ export default {
     S.shared.towerTop = [...S.at([CX + 1.55 * CK, CZ - 1.35 * CK]), C + 5.66 * CK];
     // (for the wisps of mist in the view from up there)
     S.shared.castleAir = { root, at: S.at([0, 0]) };
+    // the west wing's warm springs (warmebron.js)
+    const BRON = { x: -17, y: C, z: -7.4 };
+    bronPlants(flora, BRON);
     const WERK = [21.7, -17.6],
       WATER = [-17, -17.6],
       bridge = ophaalbrug(S, {
@@ -390,6 +404,7 @@ export default {
     /* ---------------- who lives here ---------------- */
     const valley = drakenmolen(S, { box, stage, archGate }),
       lake = zwanenmeer(S, { box, root }),
+      bron = warmebron(S, { ...BRON, dragon: () => valley.draak, lamp: 5 }),
       maze = rozendoolhof(S, { box, root, stage, HEDGE, HEDGE2, lawn: LAWN2 }),
       bunch = bouquet(S),
       live = {
@@ -520,6 +535,7 @@ export default {
       step(e) {
         order.step(e);
         valley.step(e);
+        bron.step(e);
         lake.step(e);
         maze.step(e);
         werk.step(e);
@@ -546,6 +562,7 @@ export default {
         heraut,
         werkplaats: werk,
         waterwerk: water,
+        warmebron: bron,
         draaimolen: turn,
         bal: ball,
         bos: bunch,
@@ -674,16 +691,19 @@ export default {
           ly: 1.5,
           pad: 0.4
         }),
-        V('west', [-25, -13, -10.2, -4.2], {
-          ax: -16.4,
-          fx: 0.4,
-          fz: 0.6,
-          az: -10,
-          span: 14,
-          tall: 9,
+        V('bron', [-25, -13, -10.2, -4.2], {
+          ax: -17.5,
+          fx: 0.3,
+          az: -7.6,
+          fz: 0.25,
+          span: 14.4,
+          tall: 8.6,
           rise: 0.24,
-          ly: 0.9,
-          pad: 0.4
+          riseTall: 0.42,
+          ly: 2.05,
+          dof: 0.35,
+          range: 4,
+          pad: 0.5
         }),
         // the lion by the bridge: low, his whole size, both chains and the castle behind him
         V('leeuw', [3.7, -19.3, 9.8, -13.8], {
@@ -743,6 +763,8 @@ export default {
         herald: [-0.6, -17.4],
         lion: [5.4, -15.2],
         west: [-16, -11],
+        spring: [-15.9, -9.6],
+        cave: [-21.2, -7.4],
         werk: [WATER[0] - 0.8, WATER[1] + 2.8],
         werkplaats: [WERK[0], WERK[1] + 2],
         dragon: [-18.2, 7.6],
@@ -821,7 +843,25 @@ function arch(S, box, x, y, z) {
     time = 0;
   const w = S.wall(x, z, 0.85, 0.22);
   let up = -1,
-    goal = 0;
+    goal = 0,
+    tug = 0;
+  // a tap on the gate or the lantern: she goes there and gives it a shake. The bars are heavy, the lantern sags cold on its
+  // rope over them
+  const [OX, OZ] = S.at([0, 0]),
+    shake = () => {
+      if (S.playing()) return;
+      S.walkThen(
+        x + OX,
+        z + OZ + 1.15,
+        () => {
+          tug = 1;
+          S.sfx.thud();
+        },
+        0.8
+      );
+    };
+  S.tap(g, shake);
+  S.tap(L, shake);
   return {
     g,
     state: () => +up.toFixed(2),
@@ -836,14 +876,16 @@ function arch(S, box, x, y, z) {
       // (slowly: it is a paper lantern that lifts it)
       up += Math.sign(goal - up) * Math.min(Math.abs(goal - up), dt / 3.6);
       const e = up * up * (3 - 2 * up);
-      g.position.y = y + e * 2.15;
+      tug *= Math.exp(-dt * 2.6);
+      const jolt = Math.abs(Math.sin(time * 13)) * 0.09 * tug * (1 - e);
+      g.position.y = y + e * 2.15 + jolt;
       g.scale.y = 1 - e * 0.78;
       w[2] = up > 0.8 ? -1 : 0.85;
       time += dt;
       lit += (litGoal - lit) * Math.min(1, dt * 2.2);
       for (const m of glow) m.emissiveIntensity = lit * (0.62 + Math.sin(time * 5.3) * 0.05);
-      const sway = Math.sin(time * 0.9) * 0.07 * e;
-      L.position.set(x + sway, REST + e * 1.75 + Math.sin(time * 1.4) * 0.05 * e, z + 0.36);
+      const sway = Math.sin(time * 0.9) * 0.07 * e + Math.sin(time * 13) * 0.06 * tug;
+      L.position.set(x + sway, REST + e * 1.75 - jolt * 0.6 + Math.sin(time * 1.4) * 0.05 * e, z + 0.36);
       L.rotation.z = -sway * 0.6;
       // (the rope from its foot to the gate's top)
       const y0 = y + e * 2.15 + 2.02 * (1 - e * 0.78),
