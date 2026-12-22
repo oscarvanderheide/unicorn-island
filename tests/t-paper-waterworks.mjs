@@ -1,5 +1,5 @@
 // The dragon's waterworks (game/waterworks.js), played with a real finger on a phone lying down (750 x 313).
-//   SERVE=<port> PORT=<cdp port> [ONLY=net|look|streams|saving|toys|duck] node cdp.mjs tests/t-paper-waterworks.mjs
+//   SERVE=<port> PORT=<cdp port> [ONLY=net|look|streams|saving|toys|duck] node cdp.mjs tests/t-paper-waterworks.mjs   (SPEED=3 in front: three times as fast)
 // It needs the toy on the castle's set as `waterwerk`, with a place `werk` in front of it, and the mark 'ketting-west'
 // kept by its onDone (see waterworks.js). The win stays won, so every way of filling the bucket gets a new game.
 //   net      the water counted by itself: nothing lost, which arrangements fill the bucket and which do not
@@ -29,6 +29,8 @@ export default async function (t) {
   };
   const touch = (type, p) => t.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p[0], y: p[1] }] : [] });
   const tap = async p => { await touch('touchStart', p); await touch('touchEnd'); await t.sleep(200); };
+  // (on her head: a finger lower down snaps to the buttons of the test page's readout, which the game itself has not)
+  const tapHer = async () => { const p = (await st()).at.her; await tap([p[0], p[1] - 16]); };
   const drag = async (from, to) => {
     await touch('touchStart', from);
     for (let k = 1; k <= 8; k++) { await touch('touchMove', [from[0] + ((to[0] - from[0]) * k) / 8, from[1] + ((to[1] - from[1]) * k) / 8]); await t.sleep(60); }
@@ -51,7 +53,8 @@ export default async function (t) {
       await t.sleep(4000);
     }
     const p = (await t.ev(`__p.places('kasteel')`)).werk;
-    await t.ev(`__p.placeAt(${p[0]}, ${p[1]})`);
+    // (to one side: the unicorn is put just north of her, and she would walk through it on her way to the rock)
+    await t.ev(`__p.placeAt(${p[0] + 1.8}, ${p[1]})`);
     await t.sleep(5000);
     await tap((await st()).at.stoneDragon);
     const s = await until(q => q.playing, 10);
@@ -98,9 +101,8 @@ export default async function (t) {
     ok(!s.won && s.level.bucket > 0.6 && s.level.bucket < 0.8, `the one stream alone: the bucket stops at ${s.level.bucket}`);
     await shot('3-twothirds');
     ok(Math.abs(s.lost) < 0.02, `no water lost (${s.lost})`);
-    await tap([s.at.her[0], s.at.her[1]]);
-    await t.sleep(600);
-    ok(!(await st()).playing, 'a tap on her lets her go');
+    await tapHer();
+    ok(await until(q => !q.playing, 4), 'a tap on her lets her go');
   }
 
   if (part('streams')) {
@@ -145,13 +147,15 @@ export default async function (t) {
     ok((await st()).right.a > 0.9, 'the top pipe tipped to the right by its other end');
     s = await until(q => q.level.p2 > 0.97, 40);
     ok(s && !s.won, 'its pool fills behind the dam');
+    await t.sleep(5000);
+    ok(!(await st()).won, 'and brims over the board, too little to fill the bucket');
     await shot('7-saved');
     await move('d2', 0, -40);
     s = await until(q => q.won, 15);
     ok(s && s.melt === 0, 'the dam open: all of it at once fills the bucket, the ice still there');
     ok(await until(q => q.told, 8), 'the catch is in');
     s = await st();
-    await tap(s.at.her);
+    await tapHer();
     const kept = () => t.ev(`Object.values(localStorage).some(v => v.includes('ketting-west'))`);
     for (let i = 0; i < 30 && !(await kept()); i++) await t.sleep(1000);
     ok(await kept(), 'she steps away, and the game keeps it');
@@ -178,7 +182,7 @@ export default async function (t) {
     await move('aL', 0, -20);
     s = await st();
     const kept = JSON.stringify([s.right, s.dams, s.stone]);
-    await tap(s.at.her);
+    await tapHer();
     ok(await until(q => !q.playing, 4), 'she steps away');
     await t.sleep(4000);
     await tap((await st()).at.stoneDragon);

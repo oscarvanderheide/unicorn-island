@@ -159,13 +159,42 @@ const POOL = {
   p3: { x0: -3.85, x1: -2.78, y0: 0.42, y1: 0.8, top: 1.0 }
 };
 const LINE = {
-    r1: [[-0.6, 2.93], [-0.2, 2.9], [0.25, 2.86]],
-    r2: [[0.25, 2.86], [0.72, 2.81], [1.15, 2.78], [1.5, 2.74]],
-    d1: [[-1.95, 2.47], [-1.4, 2.42], [-0.7, 2.31], [-0.02, 2.17]],
-    f: [[-0.5, 1.5], [-1.3, 1.42], [-2.15, 1.33]],
-    i1: [[0.84, 1.55], [1.18, 1.52]],
-    i2: [[1.18, 1.52], [1.6, 1.49], [2.1, 1.43], [2.48, 1.38]],
-    d2: [[2.2, 2.08], [2.6, 2.04]]
+    r1: [
+      [-0.6, 2.93],
+      [-0.2, 2.9],
+      [0.25, 2.86]
+    ],
+    r2: [
+      [0.25, 2.86],
+      [0.72, 2.81],
+      [1.15, 2.78],
+      [1.5, 2.74]
+    ],
+    d1: [
+      [-1.95, 2.47],
+      [-1.4, 2.42],
+      [-0.7, 2.31],
+      [-0.02, 2.17]
+    ],
+    f: [
+      [-0.5, 1.5],
+      [-1.3, 1.42],
+      [-2.15, 1.33]
+    ],
+    i1: [
+      [0.84, 1.55],
+      [1.18, 1.52]
+    ],
+    i2: [
+      [1.18, 1.52],
+      [1.6, 1.49],
+      [2.1, 1.43],
+      [2.48, 1.38]
+    ],
+    d2: [
+      [2.2, 2.08],
+      [2.6, 2.04]
+    ]
   },
   HALF = { r1: 0.13, r2: 0.09, d1: 0.12, f: 0.12, i1: 0.12, i2: 0.09, d2: 0.1 };
 const SPRING_Y = 3.75;
@@ -243,11 +272,54 @@ function streaks() {
 }
 /** the yellow duck, swimming, facing right */
 function drawDuck(g) {
-  piece(g, '#e0a93a', Sh([[18, 62], [6, 44], [26, 50], [34, 66]]));
-  piece(g, '#f0c44f', Sh([[16, 66], [30, 50], [62, 54], [92, 52], [98, 74], [78, 92], [40, 92], [20, 84]]));
+  piece(
+    g,
+    '#e0a93a',
+    Sh([
+      [18, 62],
+      [6, 44],
+      [26, 50],
+      [34, 66]
+    ])
+  );
+  piece(
+    g,
+    '#f0c44f',
+    Sh([
+      [16, 66],
+      [30, 50],
+      [62, 54],
+      [92, 52],
+      [98, 74],
+      [78, 92],
+      [40, 92],
+      [20, 84]
+    ])
+  );
   piece(g, '#f0c44f', E(82, 36, 23, 22));
-  piece(g, '#e2803e', Sh([[100, 34], [120, 36], [118, 44], [100, 46]]), 0.7);
-  piece(g, '#e0a93a', Sh([[34, 66], [54, 60], [70, 70], [54, 82], [38, 78]]), 0.6);
+  piece(
+    g,
+    '#e2803e',
+    Sh([
+      [100, 34],
+      [120, 36],
+      [118, 44],
+      [100, 46]
+    ]),
+    0.7
+  );
+  piece(
+    g,
+    '#e0a93a',
+    Sh([
+      [34, 66],
+      [54, 60],
+      [70, 70],
+      [54, 82],
+      [38, 78]
+    ]),
+    0.6
+  );
   eye(g, 88, 31, 4.8);
   ink(g, 'rgba(240,120,150,.4)', E(80, 43, 6, 4));
 }
@@ -389,24 +461,104 @@ export function waterworks(S, o) {
   const rock = new THREE.Group();
   g.add(rock);
   const FRONT = [
-    [-4, 0], [-3.98, 1.3], [-3.92, 2.3], [-3.7, 3.1], [-3.3, 3.42], [-2.6, 3.55], [-1.9, 3.72], [-1.55, 3.95],
-    [-1.0, 4.0], [-0.5, 3.86], [0.1, 3.52], [0.9, 3.36], [1.7, 3.3], [2.4, 3.5], [2.9, 3.86], [3.5, 3.84],
-    [3.85, 3.55], [3.98, 2.6], [4, 1.2], [4, 0]
+    [-4, 0],
+    [-3.98, 1.3],
+    [-3.92, 2.3],
+    [-3.7, 3.1],
+    [-3.3, 3.42],
+    [-2.6, 3.55],
+    [-1.9, 3.72],
+    [-1.55, 3.95],
+    [-1.0, 4.0],
+    [-0.5, 3.86],
+    [0.1, 3.52],
+    [0.9, 3.36],
+    [1.7, 3.3],
+    [2.4, 3.5],
+    [2.9, 3.86],
+    [3.5, 3.84],
+    [3.85, 3.55],
+    [3.98, 2.6],
+    [4, 1.2],
+    [4, 0]
   ];
   put(rock, card(FRONT, 0.14, P(COL.face), P(COL.mid), outlines(0.05)), FACE_Z - 0.07);
-  put(rock, card(FRONT.map(([a, b]) => [a * 0.995, b * 0.995]), 0.1, P(COL.mid), P(COL.back), outlines(0)), -0.19);
-  put(rock, card(FRONT.map(([a, b]) => [a * 0.99, b * 0.99]), 0.06, P(COL.back)), -0.28);
+  put(
+    rock,
+    card(
+      FRONT.map(([a, b]) => [a * 0.995, b * 0.995]),
+      0.1,
+      P(COL.mid),
+      P(COL.back),
+      outlines(0)
+    ),
+    -0.19
+  );
+  put(
+    rock,
+    card(
+      FRONT.map(([a, b]) => [a * 0.99, b * 0.99]),
+      0.06,
+      P(COL.back)
+    ),
+    -0.28
+  );
   // behind it the mountain goes on: three more sheets, each its own peaks
   [
-    [[-3.7, 0], [-3.75, 2.6], [-3.1, 3.6], [-2.5, 3.85], [-1.9, 3.7], [-0.6, 3.8], [0.4, 3.75], [1.2, 3.62], [2.0, 3.86], [2.6, 3.72], [3.4, 3.5], [3.8, 2.4], [3.8, 0]],
-    [[-3.4, 0], [-3.5, 2.2], [-2.9, 3.2], [-2.1, 3.95], [-1.4, 3.5], [0.2, 3.98], [1.0, 3.9], [1.7, 3.4], [2.9, 3.6], [3.5, 2.2], [3.5, 0]],
-    [[-2.9, 0], [-3.0, 1.9], [-1.8, 3.4], [0.6, 3.6], [2.2, 3.2], [3.1, 1.8], [3.1, 0]]
+    [
+      [-3.7, 0],
+      [-3.75, 2.6],
+      [-3.1, 3.6],
+      [-2.5, 3.85],
+      [-1.9, 3.7],
+      [-0.6, 3.8],
+      [0.4, 3.75],
+      [1.2, 3.62],
+      [2.0, 3.86],
+      [2.6, 3.72],
+      [3.4, 3.5],
+      [3.8, 2.4],
+      [3.8, 0]
+    ],
+    [
+      [-3.4, 0],
+      [-3.5, 2.2],
+      [-2.9, 3.2],
+      [-2.1, 3.95],
+      [-1.4, 3.5],
+      [0.2, 3.98],
+      [1.0, 3.9],
+      [1.7, 3.4],
+      [2.9, 3.6],
+      [3.5, 2.2],
+      [3.5, 0]
+    ],
+    [
+      [-2.9, 0],
+      [-3.0, 1.9],
+      [-1.8, 3.4],
+      [0.6, 3.6],
+      [2.2, 3.2],
+      [3.1, 1.8],
+      [3.1, 0]
+    ]
   ].forEach((q, i) => put(rock, card(q, 0.24, P(COL.body[i]), P(COL.body[i])), -0.45 - i * 0.24));
   // a lower ledge in front, so the empty foot of the rock is folded too
   put(
     rock,
     card(
-      [[-2.45, 0], [-2.4, 0.5], [-1.9, 0.92], [-1.1, 1.0], [-0.3, 0.86], [0.4, 0.95], [1.0, 0.8], [1.7, 0.9], [2.15, 0.6], [2.25, 0]],
+      [
+        [-2.45, 0],
+        [-2.4, 0.5],
+        [-1.9, 0.92],
+        [-1.1, 1.0],
+        [-0.3, 0.86],
+        [0.4, 0.95],
+        [1.0, 0.8],
+        [1.7, 0.9],
+        [2.15, 0.6],
+        [2.25, 0]
+      ],
       0.1,
       P('#bbb3d3'),
       P(COL.mid)
@@ -415,7 +567,19 @@ export function waterworks(S, o) {
   );
   put(
     rock,
-    card([[-1.7, 0], [-1.5, 0.42], [-0.8, 0.6], [0.2, 0.48], [0.7, 0.3], [0.9, 0]], 0.08, P('#b0a7cb'), P(COL.mid)),
+    card(
+      [
+        [-1.7, 0],
+        [-1.5, 0.42],
+        [-0.8, 0.6],
+        [0.2, 0.48],
+        [0.7, 0.3],
+        [0.9, 0]
+      ],
+      0.08,
+      P('#b0a7cb'),
+      P(COL.mid)
+    ),
     0.13
   );
   // moss over its shoulders, in one family of greens
@@ -429,7 +593,16 @@ export function waterworks(S, o) {
     put(
       rock,
       card(
-        smooth([[-w / 2, 0.02], [-w / 4, 0.1], [w / 5, 0.11], [w / 2, 0.01], [w / 3, -0.12], [w / 8, -0.06], [-w / 8, -0.15], [-w / 3, -0.07]]),
+        smooth([
+          [-w / 2, 0.02],
+          [-w / 4, 0.1],
+          [w / 5, 0.11],
+          [w / 2, 0.01],
+          [w / 3, -0.12],
+          [w / 8, -0.06],
+          [-w / 8, -0.15],
+          [-w / 3, -0.07]
+        ]),
         0.12,
         P(c ? COL.moss2 : COL.moss)
       ),
@@ -439,24 +612,130 @@ export function waterworks(S, o) {
     );
   // the stone dragon: his neck lies at the end of the lowest channel, his mouth hangs over the basin
   const stoneDragon = [
-    [[[-1.55, 1.18], [-1.7, 1.02], [-2.05, 0.98], [-2.3, 1.05], [-2.35, 1.3], [-2.25, 1.55], [-1.95, 1.56], [-1.65, 1.5]], COL.stone2, 0.07, 0.1],
+    [
+      [
+        [-1.55, 1.18],
+        [-1.7, 1.02],
+        [-2.05, 0.98],
+        [-2.3, 1.05],
+        [-2.35, 1.3],
+        [-2.25, 1.55],
+        [-1.95, 1.56],
+        [-1.65, 1.5]
+      ],
+      COL.stone2,
+      0.07,
+      0.1
+    ],
     // two long horns, swept back over his neck
-    [[[-2.14, 1.56], [-1.92, 1.72], [-1.62, 1.92], [-1.98, 1.86], [-2.28, 1.68]], COL.stone, 0.05, 0.13],
-    [[[-2.3, 1.62], [-2.08, 1.84], [-1.86, 2.06], [-2.2, 1.95], [-2.46, 1.7]], COL.stone2, 0.05, 0.09],
+    [
+      [
+        [-2.14, 1.56],
+        [-1.92, 1.72],
+        [-1.62, 1.92],
+        [-1.98, 1.86],
+        [-2.28, 1.68]
+      ],
+      COL.stone,
+      0.05,
+      0.13
+    ],
+    [
+      [
+        [-2.3, 1.62],
+        [-2.08, 1.84],
+        [-1.86, 2.06],
+        [-2.2, 1.95],
+        [-2.46, 1.7]
+      ],
+      COL.stone2,
+      0.05,
+      0.09
+    ],
     // the lower jaw, a gap, and the head over it, a bump on its nose
-    [[[-2.1, 1.06], [-2.5, 1.02], [-2.72, 1.1], [-2.74, 1.18], [-2.45, 1.2], [-2.1, 1.24]], COL.stone2, 0.1, 0.17],
-    [[[-2.06, 1.22], [-2.02, 1.5], [-2.2, 1.7], [-2.4, 1.69], [-2.52, 1.57], [-2.64, 1.55], [-2.78, 1.62], [-2.88, 1.5], [-2.86, 1.38], [-2.72, 1.32], [-2.45, 1.33], [-2.3, 1.24]], COL.stone, 0.14, 0.21]
+    [
+      [
+        [-2.1, 1.06],
+        [-2.5, 1.02],
+        [-2.72, 1.1],
+        [-2.74, 1.18],
+        [-2.45, 1.2],
+        [-2.1, 1.24]
+      ],
+      COL.stone2,
+      0.1,
+      0.17
+    ],
+    [
+      [
+        [-2.06, 1.22],
+        [-2.02, 1.5],
+        [-2.2, 1.7],
+        [-2.4, 1.69],
+        [-2.52, 1.57],
+        [-2.64, 1.55],
+        [-2.78, 1.62],
+        [-2.88, 1.5],
+        [-2.86, 1.38],
+        [-2.72, 1.32],
+        [-2.45, 1.33],
+        [-2.3, 1.24]
+      ],
+      COL.stone,
+      0.14,
+      0.21
+    ]
   ];
   // the plates along his back: they go on over the channel, smaller and smaller, so the channel is his body
-  for (const [sx, sy, h] of [[-1.72, 1.52, 0.2], [-1.46, 1.55, 0.17], [-1.2, 1.55, 0.14], [-0.97, 1.57, 0.11]])
-    put(rock, card([[-h * 0.75, -0.02], [h * 0.75, -0.02], [h * 0.55, h * 1.05]], 0.05, P(COL.stone2), P(COL.stone)), 0.04, sx, sy);
+  for (const [sx, sy, h] of [
+    [-1.72, 1.52, 0.2],
+    [-1.46, 1.55, 0.17],
+    [-1.2, 1.55, 0.14],
+    [-0.97, 1.57, 0.11]
+  ])
+    put(
+      rock,
+      card(
+        [
+          [-h * 0.75, -0.02],
+          [h * 0.75, -0.02],
+          [h * 0.55, h * 1.05]
+        ],
+        0.05,
+        P(COL.stone2),
+        P(COL.stone)
+      ),
+      0.04,
+      sx,
+      sy
+    );
   for (const [q, c, t, z] of stoneDragon) put(rock, card(smooth(q), t, P(c), P(COL.stone2)), z);
-  put(rock, card(smooth([[-2.44, 1.52], [-2.36, 1.56], [-2.28, 1.52], [-2.36, 1.49]]), 0.03, P('#8b8190')), 0.3);
+  put(
+    rock,
+    card(
+      smooth([
+        [-2.44, 1.52],
+        [-2.36, 1.56],
+        [-2.28, 1.52],
+        [-2.36, 1.49]
+      ]),
+      0.03,
+      P('#8b8190')
+    ),
+    0.3
+  );
   put(rock, card(circlePts(0.03, 3, 8), 0.03, P('#8b8190')), 0.3, -2.75, 1.47);
 
   // the pond at the foot, in a kerb of stones
-  const pondIn = [[-3.95, 0], [3.95, 0], [3.95, 0.86], [-3.95, 0.86]];
-  rock.add(slab(pondIn, POND, 0.08, paper(COL.water, { extra: { emissive: COL.water, emissiveIntensity: 0.08 } }), P(COL.mid)));
+  const pondIn = [
+    [-3.95, 0],
+    [3.95, 0],
+    [3.95, 0.86],
+    [-3.95, 0.86]
+  ];
+  rock.add(
+    slab(pondIn, POND, 0.08, paper(COL.water, { extra: { emissive: COL.water, emissiveIntensity: 0.08 } }), P(COL.mid))
+  );
   for (let k = 0, kx = -4.05; k < 7; k++) {
     const w = [1.15, 1.3, 1.05, 1.25, 1.1, 1.2, 0.99][k],
       h = 0.2 + (k % 3) * 0.02,
@@ -474,14 +753,49 @@ export function waterworks(S, o) {
   // the dams' wooden slides, the wheel's bearing, the ring where the chain goes into the wall
   for (const [dx, dy] of Object.values(DAM))
     for (const s of [-1, 1])
-      put(rock, card([[-0.03, -0.28], [0.03, -0.28], [0.03, 0.62], [-0.03, 0.62]], 0.08, P(COL.wood2)), 0.05, dx + s * 0.16, dy);
+      put(
+        rock,
+        card(
+          [
+            [-0.03, -0.28],
+            [0.03, -0.28],
+            [0.03, 0.62],
+            [-0.03, 0.62]
+          ],
+          0.08,
+          P(COL.wood2)
+        ),
+        0.05,
+        dx + s * 0.16,
+        dy
+      );
   {
     const W = [WHEEL[0] + 0.2, WHEEL[1]],
       ax = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.05, 0.05, 0.55, 6)), P(COL.wood2));
     ax.rotation.x = Math.PI / 2;
     put(rock, ax, 0.22, W[0], W[1]);
-    put(rock, card(smooth([[-0.17, 0], [0, 0.17], [0.17, 0], [0, -0.17]]), 0.06, P(COL.stone2)), 0.03, W[0], W[1]);
-    put(rock, card(circlePts(0.15, 4, 14), 0.08, P(COL.stone), P(COL.stone2), [circlePts(0.075, 5, 12)]), 0.04, ...RING);
+    put(
+      rock,
+      card(
+        smooth([
+          [-0.17, 0],
+          [0, 0.17],
+          [0.17, 0],
+          [0, -0.17]
+        ]),
+        0.06,
+        P(COL.stone2)
+      ),
+      0.03,
+      W[0],
+      W[1]
+    );
+    put(
+      rock,
+      card(circlePts(0.15, 4, 14), 0.08, P(COL.stone), P(COL.stone2), [circlePts(0.075, 5, 12)]),
+      0.04,
+      ...RING
+    );
     put(rock, card(circlePts(0.08, 6, 10), 0.02, P('#5d5670')), 0.01, ...RING);
   }
 
@@ -508,10 +822,46 @@ export function waterworks(S, o) {
     q.position.set(at[0], at[1], PIPE_Z);
     // half a bamboo: a high back wall, a low front one, and the water between them
     const L = PIPE + 0.05,
-      wall = (top, z, c) => put(q, card(smooth([[-L, top], [0, top], [L, top], [L + 0.02, -0.06], [L - 0.06, -0.13], [0, -0.13], [-L + 0.06, -0.13], [-L - 0.02, -0.06]], 3), 0.03, P(c)), z);
+      wall = (top, z, c) =>
+        put(
+          q,
+          card(
+            smooth(
+              [
+                [-L, top],
+                [0, top],
+                [L, top],
+                [L + 0.02, -0.06],
+                [L - 0.06, -0.13],
+                [0, -0.13],
+                [-L + 0.06, -0.13],
+                [-L - 0.02, -0.06]
+              ],
+              3
+            ),
+            0.03,
+            P(c)
+          ),
+          z
+        );
     wall(0.09, -0.07, COL.bamboo2);
     wall(0.0, 0.07, COL.bamboo);
-    for (const kx of [-0.52, -0.2, 0.24, 0.56]) put(q, card([[-0.022, -0.14], [0.022, -0.14], [0.022, 0.015], [-0.022, 0.015]], 0.02, P(COL.bamboo2)), 0.095, kx);
+    for (const kx of [-0.52, -0.2, 0.24, 0.56])
+      put(
+        q,
+        card(
+          [
+            [-0.022, -0.14],
+            [0.022, -0.14],
+            [0.022, 0.015],
+            [-0.022, 0.015]
+          ],
+          0.02,
+          P(COL.bamboo2)
+        ),
+        0.095,
+        kx
+      );
     put(q, card(circlePts(0.1, 8, 14), 0.04, P(COL.gold), P('#c2923a')), 0.12, 0, -0.06);
     put(q, card(circlePts(0.04, 9, 10), 0.02, P(COL.wood2)), 0.15, 0, -0.06);
     S.glue(q);
@@ -521,8 +871,37 @@ export function waterworks(S, o) {
   const dam = ([dx, dy]) => {
     const q = live();
     q.position.set(dx, dy, 0.08);
-    put(q, card([[-0.15, -0.24], [0.15, -0.24], [0.15, 0.24], [-0.15, 0.24]], 0.06, P(COL.wood), P(COL.wood2)));
-    for (const s of [-1, 1]) put(q, card([[-0.15, -0.035], [0.15, -0.035], [0.15, 0.035], [-0.15, 0.035]], 0.03, P(COL.wood2)), 0.04, 0, s * 0.16);
+    put(
+      q,
+      card(
+        [
+          [-0.15, -0.24],
+          [0.15, -0.24],
+          [0.15, 0.24],
+          [-0.15, 0.24]
+        ],
+        0.06,
+        P(COL.wood),
+        P(COL.wood2)
+      )
+    );
+    for (const s of [-1, 1])
+      put(
+        q,
+        card(
+          [
+            [-0.15, -0.035],
+            [0.15, -0.035],
+            [0.15, 0.035],
+            [-0.15, 0.035]
+          ],
+          0.03,
+          P(COL.wood2)
+        ),
+        0.04,
+        0,
+        s * 0.16
+      );
     put(q, card(circlePts(0.105, 11, 16), 0.07, P(COL.gold), P('#c2923a')), 0.09);
     S.glue(q);
     return { g: q, shake: 0 };
@@ -537,24 +916,111 @@ export function waterworks(S, o) {
 
   const iceG = live();
   iceG.position.set(ICE[0], ICE[1], 0);
-  put(iceG, card([[-0.25, 0.14], [-0.1, 0.2], [0.13, 0.17], [0.26, 0.08], [0.23, -0.09], [0.15, -0.26], [0.09, -0.12], [0.02, -0.38], [-0.06, -0.12], [-0.13, -0.24], [-0.22, -0.08]], 0.16, P('#d3e8ec'), P('#b7d6de')));
-  put(iceG, card([[-0.14, 0.09], [0.0, 0.14], [0.05, 0.02], [-0.08, -0.04]], 0.04, P('#eef6f4'), P('#d3e8ec')), 0.09);
-  put(iceG, card([[0.09, 0.09], [0.19, 0.05], [0.14, -0.06], [0.08, -0.01]], 0.04, P('#eef6f4'), P('#d3e8ec')), 0.09);
+  put(
+    iceG,
+    card(
+      [
+        [-0.25, 0.14],
+        [-0.1, 0.2],
+        [0.13, 0.17],
+        [0.26, 0.08],
+        [0.23, -0.09],
+        [0.15, -0.26],
+        [0.09, -0.12],
+        [0.02, -0.38],
+        [-0.06, -0.12],
+        [-0.13, -0.24],
+        [-0.22, -0.08]
+      ],
+      0.16,
+      P('#d3e8ec'),
+      P('#b7d6de')
+    )
+  );
+  put(
+    iceG,
+    card(
+      [
+        [-0.14, 0.09],
+        [0.0, 0.14],
+        [0.05, 0.02],
+        [-0.08, -0.04]
+      ],
+      0.04,
+      P('#eef6f4'),
+      P('#d3e8ec')
+    ),
+    0.09
+  );
+  put(
+    iceG,
+    card(
+      [
+        [0.09, 0.09],
+        [0.19, 0.05],
+        [0.14, -0.06],
+        [0.08, -0.01]
+      ],
+      0.04,
+      P('#eef6f4'),
+      P('#d3e8ec')
+    ),
+    0.09
+  );
   S.glue(iceG);
 
   // the bucket: its front has a tall window, so she sees how full it is
   const bucketG = live(),
-    body = [[-0.4, 0], [0.4, 0], [0.31, -DEEP], [-0.31, -DEEP]];
+    body = [
+      [-0.4, 0],
+      [0.4, 0],
+      [0.31, -DEEP],
+      [-0.31, -DEEP]
+    ];
   put(bucketG, card(body, 0.04, P('#6f5340')), -0.13);
-  put(bucketG, card(body, 0.05, P(COL.wood), P(COL.wood2), [[[-0.29, -0.09], [0.29, -0.09], [0.235, -0.51], [-0.235, -0.51]]]), 0.1);
-  for (const [ty, w] of [[-0.05, 0.405], [-0.56, 0.33]])
-    put(bucketG, card([[-w, 0.03], [w, 0.03], [w - 0.01, -0.03], [-w + 0.01, -0.03]], 0.03, P(COL.gold), P('#c2923a')), 0.14, 0, ty);
+  put(
+    bucketG,
+    card(body, 0.05, P(COL.wood), P(COL.wood2), [
+      [
+        [-0.29, -0.09],
+        [0.29, -0.09],
+        [0.235, -0.51],
+        [-0.235, -0.51]
+      ]
+    ]),
+    0.1
+  );
+  for (const [ty, w] of [
+    [-0.05, 0.405],
+    [-0.56, 0.33]
+  ])
+    put(
+      bucketG,
+      card(
+        [
+          [-w, 0.03],
+          [w, 0.03],
+          [w - 0.01, -0.03],
+          [-w + 0.01, -0.03]
+        ],
+        0.03,
+        P(COL.gold),
+        P('#c2923a')
+      ),
+      0.14,
+      0,
+      ty
+    );
   {
-    const arc = r => Array.from({ length: 13 }, (_, i) => [Math.cos((i / 12) * Math.PI) * r, Math.sin((i / 12) * Math.PI) * r * 1.05]);
+    const arc = r =>
+      Array.from({ length: 13 }, (_, i) => [Math.cos((i / 12) * Math.PI) * r, Math.sin((i / 12) * Math.PI) * r * 1.05]);
     put(bucketG, card([...arc(0.4), ...arc(0.35).reverse()], 0.04, P(COL.iron)));
   }
   S.glue(bucketG);
-  const pailW = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 1), paper(COL.water, { extra: { emissive: COL.water, emissiveIntensity: 0.08 } }));
+  const pailW = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.62, 1),
+    paper(COL.water, { extra: { emissive: COL.water, emissiveIntensity: 0.08 } })
+  );
   pailW.receiveShadow = true;
   bucketG.add(pailW);
   const pailFoam = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.035), P('#e6f3f0'));
@@ -572,12 +1038,34 @@ export function waterworks(S, o) {
     put(wheelG, card(teeth, 0.05, P('#c79a66'), P(COL.wood2)), 0.09);
     put(wheelG, card(circlePts(0.17, 12, 18), 0.12, P(COL.wood), P(COL.wood2)));
     put(wheelG, card(circlePts(0.06, 13, 10), 0.05, P(COL.gold)), 0.13);
-    for (let i = 0; i < 3; i++) put(wheelG, card(circlePts(0.026, 14, 8), 0.02, P(COL.wood2)), 0.12, Math.cos(i * 2.09) * 0.12, Math.sin(i * 2.09) * 0.12);
+    for (let i = 0; i < 3; i++)
+      put(
+        wheelG,
+        card(circlePts(0.026, 14, 8), 0.02, P(COL.wood2)),
+        0.12,
+        Math.cos(i * 2.09) * 0.12,
+        Math.sin(i * 2.09) * 0.12
+      );
     S.glue(wheelG);
   }
   const catchG = live();
   catchG.position.set(WHEEL[0] + 0.62, WHEEL[1] + 0.32, BUCKET_Z + 0.09);
-  put(catchG, card(smooth([[0.07, 0.06], [0.08, -0.05], [-0.1, -0.08], [-0.32, -0.12], [-0.3, 0.0], [-0.1, 0.05]]), 0.07, P(COL.gold), P('#c2923a')));
+  put(
+    catchG,
+    card(
+      smooth([
+        [0.07, 0.06],
+        [0.08, -0.05],
+        [-0.1, -0.08],
+        [-0.32, -0.12],
+        [-0.3, 0.0],
+        [-0.1, 0.05]
+      ]),
+      0.07,
+      P(COL.gold),
+      P('#c2923a')
+    )
+  );
   put(catchG, card(circlePts(0.035, 15, 8), 0.03, P(COL.wood2)), 0.05);
   S.glue(catchG);
 
@@ -603,7 +1091,20 @@ export function waterworks(S, o) {
       duckG.add(m);
       return m;
     })();
-  const duck = { at: 'pool', name: 'p1', s: 0, x: -2.5, y: 2.9, z: 0, vx: 0.1, vy: 0, wait: 0, face: 1, shake: 0, to: null };
+  const duck = {
+    at: 'pool',
+    name: 'p1',
+    s: 0,
+    x: -2.5,
+    y: 2.9,
+    z: 0,
+    vx: 0.1,
+    vy: 0,
+    wait: 0,
+    face: 1,
+    shake: 0,
+    to: null
+  };
 
   /* ---------------- the water's paper: every stretch a ribbon in one mesh, every pool a sheet in another ---------------- */
   const NAMES = Object.keys(net.edges),
@@ -627,7 +1128,13 @@ export function waterworks(S, o) {
   const map = streaks(),
     ribbons = new THREE.Mesh(
       rg,
-      new THREE.MeshStandardMaterial({ map, roughness: 0.85, side: THREE.DoubleSide, emissive: '#7cbbc8', emissiveIntensity: 0.1 })
+      new THREE.MeshStandardMaterial({
+        map,
+        roughness: 0.85,
+        side: THREE.DoubleSide,
+        emissive: '#7cbbc8',
+        emissiveIntensity: 0.1
+      })
     );
   ribbons.frustumCulled = false;
   ribbons.receiveShadow = true;
@@ -670,7 +1177,15 @@ export function waterworks(S, o) {
   };
   const pipeWay = (k, s) => [0, 0.35, 0.7, 1].map(q => onPipe(k, s * q));
   const chan = name => LINE[name].map(([a, b]) => [a, b, WET_Z, -HALF[name] + 0.01, 1]);
-  const FIXED = { r1: chan('r1'), r2: chan('r2'), d1: chan('d1'), f: chan('f'), i1: chan('i1'), i2: chan('i2'), d2: chan('d2') };
+  const FIXED = {
+    r1: chan('r1'),
+    r2: chan('r2'),
+    d1: chan('d1'),
+    f: chan('f'),
+    i1: chan('i1'),
+    i2: chan('i2'),
+    d2: chan('d2')
+  };
   // each stretch's line now: [x, y, z, where its floor is under that line, does it lie on a floor (1) or fall (0)]; and from
   // which part of it the water (and the duck) falls freely
   const WAYS = {
@@ -704,7 +1219,19 @@ export function waterworks(S, o) {
     i1: () => [FIXED.i1, 1],
     i2: () => [[...FIXED.i2, ...fall(2.5, 1.33, WET_Z + 0.1, 2.72, Math.min(1.3, pailTop()), BUCKET_Z)], 0.72],
     s2: () => [fall(1.17, 1.46, 0.12, 1.17, POND, 0.42), 0],
-    d2: () => [[...FIXED.d2, ...fall(2.62, 1.99, WET_Z + 0.1, 2.88, pailTop(), BUCKET_Z)], 0.35],
+    // (shut and brimming it runs over the board and down behind its rail)
+    d2: () =>
+      net.d2 < 0.05
+        ? [
+            [
+              [2.24, 2.6, 0.02, 0, 0.5],
+              [2.5, 2.61, 0.02, 0, 0.5],
+              ...fall(2.56, 2.6, 0.03, 2.7, 1.95, 0.06),
+              ...fall(2.7, 1.93, 0.06, 2.88, pailTop(), BUCKET_Z)
+            ],
+            0.2
+          ]
+        : [[...FIXED.d2, ...fall(2.62, 1.99, WET_Z + 0.1, 2.88, pailTop(), BUCKET_Z)], 0.35],
     ov1: () => [fall(-3.28, 2.99, FRONT_Z, -3.46, surface('p3'), FRONT_Z), 0],
     ov3: () => [fall(-2.6, 0.84, FRONT_Z, -2.48, POND, 0.4), 0],
     ovb: () => [fall(BX + 0.38, rim() - 0.03, BUCKET_Z + 0.08, BX + 0.52, POND, 0.5), 0]
@@ -714,7 +1241,8 @@ export function waterworks(S, o) {
     for (const n of NAMES) {
       const [pts, loose] = WAYS[n]();
       const l = [0];
-      for (let i = 1; i < pts.length; i++) l.push(l[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      for (let i = 1; i < pts.length; i++)
+        l.push(l[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
       lines[n] = { pts, l, len: l[l.length - 1] || 1e-3, loose };
     }
   }
@@ -765,7 +1293,12 @@ export function waterworks(S, o) {
         has = net.pools[p].v > 0.02,
         top = surface(p),
         low = has ? q.y0 - 0.1 : top,
-        busy = p === 'p1' ? net.flow('aL', 0.9) : p === 'p2' ? net.flow('r2', 0.9) : net.flow('ov1', 0.9) + net.flow('spit', 0.9);
+        busy =
+          p === 'p1'
+            ? net.flow('aL', 0.9)
+            : p === 'p2'
+              ? net.flow('r2', 0.9)
+              : net.flow('ov1', 0.9) + net.flow('spit', 0.9);
       for (let i = 0; i < M; i++) {
         const x = lerp(q.x0 - 0.06, q.x1 + 0.06, i / (M - 1)),
           y = top + (has ? Math.sin(time * 3.2 + x * 7) * (0.006 + 0.012 * Math.min(1, busy)) : 0),
@@ -811,7 +1344,17 @@ export function waterworks(S, o) {
   const BLUE = ['#dcefee', '#a5d5da', '#8cc6d1'],
     WARM = ['#f2c65c', '#ec9a5e', '#f6dfa6', '#e98f8f'];
   const splash = (x, y, z, n, v = 1) => {
-    for (let i = 0; i < n; i++) bit(x + (R() - 0.5) * 0.1, y, z + 0.02, (R() - 0.5) * 1.3 * v, (0.6 + R() * 0.8) * v, BLUE[i % 3], 0.4, 0.8 + R() * 0.6);
+    for (let i = 0; i < n; i++)
+      bit(
+        x + (R() - 0.5) * 0.1,
+        y,
+        z + 0.02,
+        (R() - 0.5) * 1.3 * v,
+        (0.6 + R() * 0.8) * v,
+        BLUE[i % 3],
+        0.4,
+        0.8 + R() * 0.6
+      );
   };
   function stepBits(dt) {
     for (let i = 0; i < DROPS; i++) {
@@ -856,7 +1399,10 @@ export function waterworks(S, o) {
   const chainAt = [];
   function layChain() {
     const tight = clamp(drop / SINK, 0, 1),
-      pts = [[BX, rim() + 0.4], [BX, WHEEL[1]]],
+      pts = [
+        [BX, rim() + 0.4],
+        [BX, WHEEL[1]]
+      ],
       cx = WHEEL[0] + 0.2;
     for (let i = 1; i <= 6; i++) {
       const a = Math.PI - (i / 6) * 2.0;
@@ -866,7 +1412,12 @@ export function waterworks(S, o) {
       slack = 0.34 * (1 - tight) - sag * 0.5;
     for (let i = 1; i <= 8; i++) {
       const t = i / 8;
-      pts.push([lerp(e[0], RING[0], t), lerp(e[1], RING[1], t) - slack * 4 * t * (1 - t) - (tight >= 1 ? hum * Math.sin(time * 60) * 0.02 * Math.sin(t * Math.PI) : 0)]);
+      pts.push([
+        lerp(e[0], RING[0], t),
+        lerp(e[1], RING[1], t) -
+          slack * 4 * t * (1 - t) -
+          (tight >= 1 ? hum * Math.sin(time * 60) * 0.02 * Math.sin(t * Math.PI) : 0)
+      ]);
     }
     let i = 1,
       left = 0,
@@ -886,7 +1437,10 @@ export function waterworks(S, o) {
         back = clamp((x - 3.4) / 0.42, 0, 1);
       quat.setFromAxisAngle(Zax, Math.atan2(b[1] - a[1], b[0] - a[0]));
       if (n % 2) quat.multiply(edgeOn);
-      links.setMatrixAt(n++, mat4.compose(v3.set(x, lerp(a[1], b[1], t), lerp(BUCKET_Z, 0.06, back)), quat, s3.set(1.25, 0.8, 1)));
+      links.setMatrixAt(
+        n++,
+        mat4.compose(v3.set(x, lerp(a[1], b[1], t), lerp(BUCKET_Z, 0.06, back)), quat, s3.set(1.25, 0.8, 1))
+      );
     }
     links.count = n;
     links.instanceMatrix.needsUpdate = true;
@@ -922,6 +1476,8 @@ export function waterworks(S, o) {
   const dragonAct = () => drake.setFrame(dMode === 'blow' && dt_ > 0.3 ? 2 : puff > 0 ? 1 : 0);
   const hold = () => {
     if (oldAct) return;
+    // (no ground beside the rock: he sits before its corner)
+    if (S.heightAt(...SEAT) === null) SEAT.splice(0, 2, wx + 3.7, wz + 1.6);
     oldAct = drake.act || (() => {});
     drake.act = dragonAct;
     way = null;
@@ -935,11 +1491,23 @@ export function waterworks(S, o) {
     way = null;
     dMode = 'seat';
   };
-  if (mine) hold();
+  if (mine) oldAct = drake.act = dragonAct;
   const muzzle = () => [drake.x + drake.face * 0.42 - wx, 0.62, drake.z - wz];
   function smoke() {
     const [mx, my, mz] = muzzle();
-    for (let i = 0; i < 6; i++) bit(mx, my, mz + 0.1, drake.face * (0.3 + R() * 0.4), 0.3 + R() * 0.4, i % 2 ? '#e9e4dc' : '#d8d2c8', 1.0 + R() * 0.4, 1.4, -0.3, 1.4);
+    for (let i = 0; i < 6; i++)
+      bit(
+        mx,
+        my,
+        mz + 0.1,
+        drake.face * (0.3 + R() * 0.4),
+        0.3 + R() * 0.4,
+        i % 2 ? '#e9e4dc' : '#d8d2c8',
+        1.0 + R() * 0.4,
+        1.4,
+        -0.3,
+        1.4
+      );
   }
   const trot = (to, dt) => {
     if (!way || way.to !== to) way = { to, pts: [...S.wayFor(drake, ...to), to] };
@@ -987,7 +1555,18 @@ export function waterworks(S, o) {
         while (warmth > 1) {
           warmth--;
           const T = 0.5 + R() * 0.15;
-          bit(mx, my, mz + 0.05, (ICE[0] - mx + (R() - 0.5) * 0.3) / T, (ICE[1] - my + (R() - 0.5) * 0.25) / T, WARM[Math.floor(R() * 4)], T, 1.3, 0, 1.2);
+          bit(
+            mx,
+            my,
+            mz + 0.05,
+            (ICE[0] - mx + (R() - 0.5) * 0.3) / T,
+            (ICE[1] - my + (R() - 0.5) * 0.25) / T,
+            WARM[Math.floor(R() * 4)],
+            T,
+            1.3,
+            0,
+            1.2
+          );
         }
         if (dt_ > 0.8) melting = true;
       }
@@ -1038,7 +1617,17 @@ export function waterworks(S, o) {
     see('duck', dist(cx, cy, world(duck.x, duck.y + 0.12, duck.z)), 36);
     see('stone', dist(cx, cy, world(stone.x, stone.y, stone.z)), 36);
     for (const k of ['a', 'b']) see(k, toBar(cx, cy, world(...onPipe(k, -1)), world(...onPipe(k, 1))), 32);
-    for (const k of ['d1', 'd2']) see(k, toBar(cx, cy, world(DAM[k][0], DAM[k][1] + net[k] * RISE - 0.15, 0.1), world(DAM[k][0], DAM[k][1] + net[k] * RISE + 0.15, 0.1)), 32);
+    for (const k of ['d1', 'd2'])
+      see(
+        k,
+        toBar(
+          cx,
+          cy,
+          world(DAM[k][0], DAM[k][1] + net[k] * RISE - 0.15, 0.1),
+          world(DAM[k][0], DAM[k][1] + net[k] * RISE + 0.15, 0.1)
+        ),
+        32
+      );
     if (net.melt < 0.9) see('ice', dist(cx, cy, world(ICE[0], ICE[1] - 0.05, 0.05)), 38);
     see('bucket', dist(cx, cy, world(BX, rim() - 0.3, BUCKET_Z)), 40);
     see('drake', dist(cx, cy, S.onScreen(drake.x, Y + 0.45, drake.z)), 38);
@@ -1052,6 +1641,8 @@ export function waterworks(S, o) {
     return Math.atan2((fy - pipes[k].at[1]) * s, far);
   };
   function take(k, cx, cy) {
+    // (a second finger takes over: what the first one held is let go where it is)
+    release();
     const p = onFace(cx, cy);
     if (!p) return;
     idle = 0;
@@ -1171,7 +1762,14 @@ export function waterworks(S, o) {
     stone.to = under(stone.x, stone.y);
     stone.vy = 0;
   }
-  const rest = p => (p === 'pond' ? [clearOfHer(stone.x), 0.17, 0.5] : p === 'bucket' ? [BX + 0.12, rim() - DEEP + 0.22, BUCKET_Z - 0.02] : p === 'slot' ? [...SLOT, 0] : [clamp(stone.x, POOL[p].x0 + 0.22, POOL[p].x1 - 0.2), POOL[p].y0 + 0.17, -0.1]);
+  const rest = p =>
+    p === 'pond'
+      ? [clearOfHer(stone.x), 0.17, 0.5]
+      : p === 'bucket'
+        ? [BX + 0.12, rim() - DEEP + 0.22, BUCKET_Z - 0.02]
+        : p === 'slot'
+          ? [...SLOT, 0]
+          : [clamp(stone.x, POOL[p].x0 + 0.22, POOL[p].x1 - 0.2), POOL[p].y0 + 0.17, -0.1];
   function stepStone(dt) {
     stone.shake = Math.max(0, stone.shake - dt * 2.5);
     if (net.stone === 'held') return;
@@ -1186,7 +1784,13 @@ export function waterworks(S, o) {
       net.stone = stone.to;
       const wet = net.pools[stone.to] ? net.pools[stone.to].v > 0.1 : true;
       if (wet) {
-        splash(rx, stone.to === 'pond' ? POND : stone.to === 'bucket' ? pailTop() : surface(stone.to), rz + 0.2, 12, 1.5);
+        splash(
+          rx,
+          stone.to === 'pond' ? POND : stone.to === 'bucket' ? pailTop() : surface(stone.to),
+          rz + 0.2,
+          12,
+          1.5
+        );
         sfx.splash();
       } else sfx.thud();
       if (stone.to === 'bucket') swing = 0.1;
@@ -1350,7 +1954,6 @@ export function waterworks(S, o) {
     net.pools.bucket.v = net.pools.bucket.cap;
   };
   function stepBucket(dt) {
-    if (!won && DONE()) setWon();
     if (!won && net.full()) {
       won = true;
       wt = 0;
@@ -1408,7 +2011,20 @@ export function waterworks(S, o) {
   const toy = {
     look: [wx + 0.55, wz],
     rate: 1.6,
-    shot: { span: 12, tall: 9.2, rise: 0.16, riseTall: 0.3, ly: 1.42, fy: 1, fx: 1, fz: 1, lag: 1, yaw: 0, dof: 0.35, range: 4 },
+    shot: {
+      span: 12,
+      tall: 9.2,
+      rise: 0.16,
+      riseTall: 0.3,
+      ly: 1.42,
+      fy: 1,
+      fx: 1,
+      fz: 1,
+      lag: 1,
+      yaw: 0,
+      dof: 0.35,
+      range: 4
+    },
     touch(d, cx, cy) {
       const k = pick(cx, cy);
       if (k) {
@@ -1449,9 +2065,15 @@ export function waterworks(S, o) {
       if (u) {
         u.busy = true;
         const to = uniAt(),
-          // (from her other side it goes round in front of her, not through her)
-          round = (u.x - girl.x) * (to[0] - girl.x) < 0 || (Math.abs(u.x - girl.x) < 1 && u.z < girl.z + 0.8);
-        if (round) run(u, girl.x + Math.sign(to[0] - girl.x) * 1.1, girl.z + 1.1, dt, 2.4);
+          s = Math.sign(to[0] - girl.x),
+          // how far it has got past her, and how far in front of her it walks
+          past = (u.x - girl.x) * s,
+          front = u.z - girl.z;
+        // (from her other side it goes round in front of her, never through her: aside, forward, across, and on)
+        if (past < 1 && past >= 0 && front < 1) run(u, girl.x + s * 1.1, u.z, dt, 2.4);
+        else if (past < 0 && past > -1 && front < 1) run(u, girl.x - s * 1.1, u.z, dt, 2.4);
+        else if (past < 0 && front < 1) run(u, girl.x - s * 1.1, girl.z + 1.1, dt, 2.4);
+        else if (past < 1) run(u, girl.x + s * 1.2, girl.z + 1.1, dt, 2.4);
         else if (run(u, ...to, dt, 2.4)) u.face = to[0] > wx ? -1 : 1;
       }
     }
@@ -1459,7 +2081,13 @@ export function waterworks(S, o) {
   // the unicorn waits beside the dragon, out of the way of the water (or, where there is no ground, on the other side)
   let aside = null;
   const uniAt = () => {
-    if (!aside) aside = [[5.75, 1.35], [-4.75, 1.2]].map(([a, b]) => [wx + a, wz + b]).find(p => S.heightAt(...p) !== null) || [wx - 3.4, wz + 1.7];
+    if (!aside)
+      aside = [
+        [5.75, 1.35],
+        [-4.75, 1.2]
+      ]
+        .map(([a, b]) => [wx + a, wz + b])
+        .find(p => S.heightAt(...p) !== null) || [wx - 3.4, wz + 1.7];
     return aside;
   };
   let active = false;
@@ -1494,7 +2122,9 @@ export function waterworks(S, o) {
       stone: net.stone,
       melt: +net.melt.toFixed(2),
       level: Object.fromEntries(Object.keys(net.pools).map(p => [p, +net.level(p).toFixed(2)])),
-      flow: Object.fromEntries(['r2', 's1', 'bR', 'spit', 'i2', 's2', 'd2', 'ov1'].map(n => [n, +net.flow(n, 0.8).toFixed(2)])),
+      flow: Object.fromEntries(
+        ['r2', 's1', 'bR', 'spit', 'i2', 's2', 'd2', 'ov1'].map(n => [n, +net.flow(n, 0.8).toFixed(2)])
+      ),
       lost: +(net.given - net.held() - net.gone).toFixed(3),
       drop: +drop.toFixed(3),
       duck: { at: duck.at, name: duck.name, x: +duck.x.toFixed(2), y: +duck.y.toFixed(2) },
@@ -1533,6 +2163,7 @@ export function waterworks(S, o) {
         letGo();
         if (mine) hold();
       }
+      if (!won && DONE()) setWon();
       // (far away it stands still: nobody sees it run)
       if (!first && !active && Math.hypot(girl.x - wx, girl.z - wz) > 17) return;
       first = false;
@@ -1575,7 +2206,8 @@ export function waterworks(S, o) {
         }
       }
       duckG.position.set(duck.x, duck.y, duck.z);
-      duckG.rotation.z = Math.sin(time * 2.1) * 0.05 + shake(duck) * 0.25 + (duck.at === 'held' ? Math.sin(time * 9) * 0.1 : 0);
+      duckG.rotation.z =
+        Math.sin(time * 2.1) * 0.05 + shake(duck) * 0.25 + (duck.at === 'held' ? Math.sin(time * 9) * 0.1 : 0);
       duckM.scale.x = duck.face;
     }
   };
