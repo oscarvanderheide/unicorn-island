@@ -184,7 +184,7 @@ export default async function (t) {
     ok(await until(`__p.toy('picknick').apples === 1`, 3) && (await toy('picknick')).mode === 'sit', 'and eats it, bite by bite, and stays sitting');
     await t.ev(`__p.tap('noten')`); await t.sleep(700); await t.shot('tmp-shots/y-picnic-nut-land.png'); ok(await until(`__p.toy('picknick').nuts === 1`, 3), 'a tap on the nuts: she cracks one and eats it');
     await t.ev(`__p.keys(['d'])`); await t.sleep(150); await t.ev('__p.keys([])'); ok(await until(`__p.toy('picknick').mode === null`, 3), 'a push and she is up');
-    await t.sleep(2500); ok(!(await toy('egel')).there && !(await toy('eekhoorn')).there, 'and her guests go home');
+    ok(await until(`!__p.toy('egel').there && !__p.toy('eekhoorn').there`, 14), 'and, after her, her guests go home one by one');
     // the wind: a gust crosses, and the windmill in the clearing spins
     const m0 = (await toy('molen')).spins, w0 = (await t.ev('__p.wind()')).n; await t.ev('__p.wind(true)');
     ok(await until(`__p.wind().on`, 2), 'a gust of wind comes'); await t.sleep(2300); await t.shot('tmp-shots/y-gust-land.png');
