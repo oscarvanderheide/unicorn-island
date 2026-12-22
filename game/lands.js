@@ -381,7 +381,13 @@ const throughPoints = p => {
 };
 export function strandLand() {
   // The western shore wraps the whole dune, leaving the bay and the pier untouched.
-  const coast = blob(0, 0, 15.5, 9.2, 501, 96, 0.04);
+  // (2026-12-22: the north-east runs out further, so ship and lighthouse each have air round them; the shore by the boat's
+  // jetty stays where it was. Oscar: "make the island a bit wider to the east if necessary")
+  const wider = (x, z) => {
+    const e = t => Math.min(1, Math.max(0, t)) ** 2 * (3 - 2 * Math.min(1, Math.max(0, t)));
+    return [x + 1.9 * e((x - 5) / 6) * e((-z - 0.9) / 1.8), z - 0.5 * e((x - 2) / 4) * e((-z - 3) / 3)];
+  };
+  const coast = blob(0, 0, 15.5, 9.2, 501, 96, 0.04).map(([x, z]) => wider(x, z));
   const SAND = [
     ...coast.filter(([x, z]) => x >= 14.2 && z >= 0 && z < 1.6),
     // the dry sand's edge along the lagoon, one gentle bay from the jetty to the big dune (the slope into the water lies
@@ -425,7 +431,7 @@ export function strandLand() {
   return {
     SAND,
     DUNE: blob(-10.6, -5.7, 2.5, 2.1, 502, 56, 0.05),
-    ROCK: blob(12.0, -4.05, 2.75, 2.25, 503, 36, 0.05),
+    ROCK: blob(13.7, -4.35, 2.75, 2.25, 503, 36, 0.05),
     SEALROCK: blob(22.7, -6.1, 1.05, 0.75, 504, 24, 0.07), // the lighthouse's rock; the seal's rock, beside Ko's landing on the boat's jetty
     bridge: { x0: -0.6, x1: 0.6, z0: -9.0 - SOUTH_GAP - 0.6, z1: -8.3 }
   };
