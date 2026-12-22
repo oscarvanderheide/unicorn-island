@@ -110,11 +110,12 @@ export function ropeBridge(S, a, b, y, o = {}) {
 }
 
 /** crags: faceted peaks of folded paper standing behind and between the ledges, so the tiers are the front of one mountain
- *  and not a stack. list: [x, z, radius, height, snow (how far down the white cap comes, 0..1, or 0)] */
+ *  and not a stack. list: [x, z, radius, height, snow (how far down the white cap comes, 0..1, or 0),
+ *  green (how far up the grass climbs, 0..1, or 0)] */
 export function crags(S, list, cols = ['#a59b99', '#918a8e', '#b1a8a4']) {
   const g = new THREE.Group();
   S.root.add(g);
-  list.forEach(([x, z, r, h, snow], i) => {
+  list.forEach(([x, z, r, h, snow, green], i) => {
     const R = rng(5100 + i * 13),
       N = 7 + (i % 2),
       // the same crooked cone for the rock and its snow: rings of points, each pushed in or out a little
@@ -125,12 +126,13 @@ export function crags(S, list, cols = ['#a59b99', '#918a8e', '#b1a8a4']) {
           q = r * (1 - v) ** 0.86 * (1 + (wob[j % N] - 1) * (1 - v * 0.4)) * (v > 0.05 && v < 0.95 ? 0.94 + 0.12 * ((j * 3 + Math.round(v * 10)) % 2) : 1);
         return [Math.cos(a) * q, v * h, Math.sin(a) * q];
       };
-    const body = (levels, col, grow) => {
+    const body = (levels, col, grow, ragged = 0) => {
+      // (`ragged`: which of its rings is the uneven edge)
       const v = [];
       for (let l = 0; l < levels.length - 1; l++)
         for (let j = 0; j < N; j++) {
           const p = (jj, ll) => {
-              const zig = grow && ll === 0 ? (jj % 2 ? -0.07 : 0.05) : 0,
+              const zig = grow && ll === ragged ? (jj % 2 ? -0.07 : 0.05) : 0,
                 [px, py, pz] = at(jj % N, levels[ll] + zig);
               return [px * (1 + grow), py + grow * 0.6, pz * (1 + grow)];
             },
@@ -153,6 +155,10 @@ export function crags(S, list, cols = ['#a59b99', '#918a8e', '#b1a8a4']) {
     };
     body([0, 0.3, 0.58, 0.8, 1], cols[i % cols.length], 0);
     if (snow) body([1 - snow, 1 - snow * 0.45, 1], '#f6f3ec', 0.05);
+    if (green) {
+      body([0, green * 0.5, green], '#93a558', 0.035, 2);
+      body([0, green * 0.4, green * 0.72], '#b3bd68', 0.06, 2);
+    }
     const [wx, wz] = S.at([x, z]);
     S.solid({ x: wx, z: wz, r: r * 0.8 });
   });

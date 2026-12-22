@@ -9,7 +9,7 @@
 //                    lamb's mother calls at the gate; bring her the lamb and she butts it open (corn.js ewePath)
 //   the farm         on rolling ground (one smooth height map, no terraces): the farmhouse on its shelf at the back (a tap
 //                    and she makes a cake at its door, bakeui.js), the windy knoll with the kite, the sheep's pasture, the
-//                    cows' paddock, a hay heap with rabbits round it, the trampoline. The beach's bridge leaves its south
+//                    cows' paddock, a hay heap with rabbits round it, the trampoline and the balloon. The beach's bridge leaves its south
 //                    shore, the jetty a little cove in the south-east
 //   the gorge        east of the farm the mountains rise from shore to shore, and one narrow gorge runs through them, a
 //                    stream on its floor: she crosses it on fourteen stepping stones that each sing a note (in order they
@@ -17,7 +17,7 @@
 //                    parts round her), and the bell's cave is tucked in the rock just before it (since 2026-12-22,
 //                    docs/islands/wei-east-plan.md)
 //   the basin        out of the curtain the camera looks up at the tall mountain. At its foot a meadow: the sleeping giant,
-//                    a tarn with the otter, the painter, the balloon, the goat up on the first ledge
+//                    a tarn with the otter, the painter, the goat up on the first ledge
 //   the mountain     four tiers, a climbing wall up each, a rope bridge over a chasm and two rock pillars to hop across on
 //                    the way; the nest on the top, and a zipline from there all the way down to the meadow
 // Shapes are cut by hand; real ground, real trees and flowers; nothing here is a grey stand-in.
@@ -72,6 +72,7 @@ import { weiLand, shoreThrough, inset, BACK } from './lands.js';
 import { giant, ZED } from './giant.js';
 import { hopWay, curtain, caveMouth } from './gorge.js';
 import { ropeBridge, crags, waterSlide } from './peak.js';
+import { ALPENROSE, GENTIAN, turf, strata, rockGarden } from './alpine.js';
 
 const H_SAND = -0.32,
   H_GRASS = 0,
@@ -224,6 +225,7 @@ export default {
     const PADS = [
       [22.5, -13.8, 9.0, 11.0], // the farmyard: house, barn, cowshed and the long table, level
       [16.7, 7.65, 1.3, 2.3], // the trampoline
+      [13.0, 8.5, 1.3, 2.2], // the balloon beside it
       [28.9, -4.0, 1.65, 2.35], // level mud wallow
       [10.0, -13.2, 2.7, 4.2], // the strawberry patch, level (centre, flat out to, blended by)
     ];
@@ -902,10 +904,13 @@ export default {
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
     // the kite on the windy knoll's top: run up there and it climbs, the wind holds it (on the farm's lower ground it is too still)
     const theKite = kite(S, KNOLL[0] + 0.3, G(KNOLL[0] + 0.3, KNOLL[1] - 0.1), KNOLL[1] - 0.1, (wx, wz) => Math.hypot(wx - S.at(KNOLL)[0], wz - S.at(KNOLL)[1]) < 3.2),
-      theBalloon = balloon(S, 61.0, H_GRASS + 0.03, 1.0),
+      // the balloon beside the trampoline, on the farm's south lawn, by the shore so it hides nobody behind it (Oscar,
+      // 2026-12-22: "the hot air balloon should go to the area where the trampoline is"; it stood by the tarn)
+      BALLOON = [13.0, 8.5],
+      theBalloon = balloon(S, BALLOON[0], G(...BALLOON) + 0.03, BALLOON[1]),
       bunch = bouquet(S);
     // the meadow's flowers, wheat and dandelion clocks: cut-paper cards that turn to the camera, every one can be picked (cardfield.js)
-    const flora = cardField(S, { lavender: LAVENDER, poppy: POPPY, wheat: WHEAT, dandelion: DANDELION }, bunch);
+    const flora = cardField(S, { lavender: LAVENDER, poppy: POPPY, wheat: WHEAT, dandelion: DANDELION, alpenrose: ALPENROSE, gentian: GENTIAN }, bunch);
     const TABLE = [23.6, -12.4];
     const found = 0; // (the otter brought up the snorkel once; now it is in the beach's treasure, beach2.js)
     const folk = {
@@ -1158,6 +1163,7 @@ export default {
       Math.hypot(x - HOUSE[0], z - HOUSE[1]) > 1.8 &&
       !(x > TABLE[0] - 4.2 && x < TABLE[0] + 2.6 && Math.abs(z - TABLE[1]) < 1.6) &&
       Math.hypot(x - TRAMP[0], z - TRAMP[1]) > 1.3 &&
+      Math.hypot(x - BALLOON[0], z - BALLOON[1]) > 1.3 &&
       !inPoly(PASTURE, x, z) &&
       edgeDist(PASTURE, x, z) > 0.4;
     const hay = leafPiles(S, [[HAY[0], HAY[1], 120, 1.35]], G, yard, {
@@ -1379,6 +1385,103 @@ export default {
       patch('poppy', 52.2, 3.4, 1.0, 0.7, 14);
       patch('lavender', 57.4, 0.9, 0.9, 0.5, 12);
     }
+    // the mountain's own planting (alpine.js; Oscar, 2026-12-22: "the mountains look kinda bland. Could have some flowers or
+    // grassy things"): grass hanging over every rim, layers in the rock, and patches by hand. Bellflowers hang where a rim
+    // is free, cushions sit on little shelves, ferns stand low in the wet gorge; pink alpine roses on the two lower ledges,
+    // blue gentians higher up. Free of all of it: the climbing walls, the bridge's ends, the pillars, the goat's ledge
+    {
+      const [R1, R2, R3, R4, S1, S2, S3, S4] = RIDGES.map(r => r.pts),
+        rocks = [...RIDGES, ...TIERS.map(([pts, h]) => ({ pts, h }))],
+        WALLS = [
+          [50.2, -5.4],
+          [58.0, -8.9],
+          [51.0, -12.0],
+          [52.2, -13.6]
+        ];
+      turf(S, rocks, (x, z) => WALLS.some(([wx, wz]) => Math.abs(x - wx) < 0.62 && Math.abs(z - wz) < 0.8));
+      strata(S, rocks, H_GRASS);
+      const trail = (pts, at, y, n, v, k = 1) => ({ kind: 'trail', pts, at, y, n, v, k }),
+        cushion = (pts, at, y, v, k = 1, hang = false) => ({ kind: 'cushion', pts, at, y, v, k, hang }),
+        fern = (pts, x, z, y = H_GRASS, k = 1) => ({ kind: 'fern', pts, at: [x, z], y, k }),
+        N = x => [x, gN(x)],
+        Z = x => [x, gS(x)];
+      // (in the gorge she and the camera look east along the walls: what grows there turns to meet them)
+      const WEST = [-1.3, 0],
+        inGorge = q => ({ ...q, turn: WEST });
+      rockGarden(S, [
+        // the gorge: ferns at the water, bellflowers and cushions at her height and a little above, thicker towards the fall
+        ...[33.9, 34.5, 36.6, 39.2, 39.8, 42.4, 43.1, 43.6].map((x, i) => inGorge(fern(x < 37.6 ? R1 : x < 41.6 ? R2 : R3, x, gN(x), H_GRASS + 0.02, 0.85 + (i % 3) * 0.12))),
+        ...[35.4, 38.2, 38.7, 41.0, 43.0, 44.6, 45.1].map((x, i) => inGorge(fern(x < 37.8 ? S1 : x < 42 ? S2 : S3, x, gS(x), H_GRASS + 0.02, 0.85 + (i % 3) * 0.12))),
+        inGorge(cushion(R1, N(35.6), 1.5, 0, 0.9, true)),
+        inGorge(cushion(R2, N(38.4), 2.0, 1, 1, true)),
+        inGorge(cushion(R2, N(40.8), 1.2, 0, 0.85)),
+        inGorge(cushion(R3, N(42.6), 2.1, 2, 1, true)),
+        inGorge(cushion(S1, Z(36.6), 1.9, 1, 1, true)),
+        inGorge(cushion(S2, Z(39.6), 1.3, 2, 0.9, true)),
+        inGorge(cushion(S2, Z(41.4), 2.3, 0, 1, true)),
+        inGorge(cushion(S3, Z(43.9), 1.7, 1, 0.9, true)),
+        inGorge(trail(R1, N(34.6), 4.2, 3, 0)),
+        inGorge(trail(R2, N(39.6), 5.4, 3, 1, 1.1)),
+        inGorge(trail(R3, N(42.4), 4.7, 3, 0)),
+        inGorge(trail(S1, Z(35.6), 3.6, 2, 2)),
+        inGorge(trail(S2, Z(40.4), 4.6, 3, 0, 1.1)),
+        inGorge(trail(S3, Z(44.4), 4.0, 2, 1)),
+        // out of the fall: the gorge's own end, on the left as she looks up at the mountain
+        trail(R4, [47.9, -2.4], 5.6, 3, 0, 1.25),
+        trail(R4, [48.2, -5.2], 5.6, 3, 1, 1.1),
+        cushion(R4, [48.0, -3.6], 2.6, 1, 1.15, true),
+        cushion(R4, [47.8, -1.7], 1.5, 2, 1),
+        // and the ridge's south side, near the camera in that same look
+        trail(S2, [41.2, 5.0], 4.6, 3, 0, 1.1),
+        trail(S3, [43.5, 4.6], 4.0, 3, 1, 1.15),
+        cushion(S3, [44.8, 4.6], 1.7, 0, 1.1, true),
+        cushion(S3, [42.6, 4.8], 2.2, 2, 1),
+        trail(S4, [46.2, 3.7], 4.3, 2, 2, 0.95),
+        cushion(S4, [45.9, 4.0], 2.0, 1, 1, true),
+        // the first ledges
+        trail(T1W, [48.6, -5.8], H_T1, 2, 0),
+        trail(T1W, [52.3, -5.7], H_T1, 2, 0, 0.9),
+        cushion(T1W, [51.5, -5.4], 1.5, 0, 0.9),
+        trail(T1E, [57.0, -6.0], H_T1, 2, 2, 0.9),
+        trail(T1E, [60.9, -5.8], H_T1, 2, 0),
+        cushion(T1E, [59.4, -5.2], 1.6, 1, 1),
+        // the second ledges
+        trail(T2W, [49.9, -10.0], H_T2, 3, 1),
+        cushion(T2W, [51.6, -9.8], 4.7, 2, 1, true),
+        trail(T2E, [59.9, -8.9], H_T2, 3, 1),
+        cushion(T2E, [56.9, -9.9], 4.9, 0, 0.9),
+        // and up to the top
+        trail(T3, [49.8, -12.6], H_T3, 2, 0),
+        trail(T3, [52.9, -12.4], H_T3, 2, 0, 0.9),
+        cushion(T3, [52.2, -12.1], 7.8, 1, 0.9),
+        trail(TOPM, [50.6, -13.8], H_TOPM, 3, 2),
+        cushion(TOPM, [51.4, -13.6], 10.7, 0, 0.9)
+      ]);
+      // on the ledges: a patch of one flower each, out of the way of where she walks
+      const RL = rng(523),
+        ledge = (kind, h, cx, cz, rx, rz, n) => {
+          for (let k = 0; k < n; k++) {
+            const a = k * 2.4 + RL() * 0.5,
+              r = Math.sqrt((k + 0.4) / n);
+            flora.add(kind, cx + Math.cos(a) * rx * r, h + 0.02, cz + Math.sin(a) * rz * r, { scale: 0.9 + RL() * 0.3 });
+          }
+        };
+      ledge('alpenrose', H_T1, 48.8, -6.5, 0.55, 0.45, 8);
+      ledge('alpenrose', H_T1, 60.7, -9.9, 0.6, 0.4, 8);
+      ledge('gentian', H_T2, 60.3, -10.0, 0.7, 0.35, 11);
+      ledge('gentian', H_T2, 49.8, -11.2, 0.4, 0.5, 8);
+      ledge('gentian', H_T3, 50.0, -13.1, 0.35, 0.25, 6);
+      // small umbrella trees, the meadow's own, where a ledge has a back corner to spare, and two on the ridge's skyline
+      [
+        [48.7, -8.0, H_T1, 0.75],
+        [61.3, -10.8, H_T1, 0.7],
+        [60.9, -12.3, H_T2, 0.8],
+        [49.5, -12.3, H_T2, 0.6],
+        [46.6, -8.4, 7.0, 1.0],
+        [47.2, -5.6, 5.6, 0.7],
+        [39.4, -7.4, 6.6, 0.9]
+      ].forEach(([x, z, y, r], k) => S.umbrella(x, z, y, r, ['#7f9d5e', '#6f9057', '#86a466'][k % 3], '#a3bf76', 490 + k));
+    }
     // golden grass in tufts at the foot of the mountain's first face (at the back, where it never hides her)
     for (let x = 48.4; x < 62; x += 0.5 + R() * 0.5) {
       if ((x > 49.8 && x < 51.0) || (x > 52.8 && x < 56.8)) continue;
@@ -1556,10 +1659,10 @@ export default {
     crags(
       S,
       [
-      [55.0, -15.6, 2.5, 10.4, 0],
-      [59.4, -16.6, 3.6, 15.2, 0.34],
-      [48.6, -15.4, 2.2, 9.2, 0.2],
-      [61.6, -14.4, 1.7, 8.6, 0]
+      [55.0, -15.6, 2.5, 10.4, 0, 0.42],
+      [59.4, -16.6, 3.6, 15.2, 0.34, 0.36],
+      [48.6, -15.4, 2.2, 9.2, 0.2, 0.4],
+      [61.6, -14.4, 1.7, 8.6, 0, 0.5]
       ],
       [COL.rock2, COL.rock, COL.rock2]
     );
@@ -1742,7 +1845,7 @@ export default {
         { name: 'erf', zone: [8.05, -6.8, 32.8, 11.4], span: 14, tall: 9, rise: 0.34, riseTall: 0.42, ly: 0.8 },
         { name: 'wei', span: 15, tall: 8.5, rise: 0.3 }
       ],
-      spots: { ...herd.reus.spots, ballon: [61.0, 3.3, 1.0], vlieger: [KNOLL[0] + 0.3, G(...KNOLL) + 0.3, KNOLL[1] - 0.1] },
+      spots: { ...herd.reus.spots, ballon: [BALLOON[0], G(...BALLOON) + 3.3, BALLOON[1]], vlieger: [KNOLL[0] + 0.3, G(...KNOLL) + 0.3, KNOLL[1] - 0.1] },
       places: {
         start: [W[0] + 3.6, W[1] - 0.3],
         landing: [-13.7, 2.55],
@@ -1774,7 +1877,7 @@ export default {
         top: [52.6, -14.3],
         far: [61.2, -0.4],
         giant: [55.7, 8.1],
-        balloon: [60.0, 1.9]
+        balloon: [BALLOON[0] + 1.1, BALLOON[1] + 0.9]
       }
     };
   }

@@ -106,7 +106,7 @@ import { wearing } from './wear.js';
 import { rainWorld } from './rain.js';
 import { makePhotos, makeEye, openViewfinder, wipePrints } from './camera.js';
 import { weather, weatherAuto } from './weather.js';
-import { ORIGIN, WORLDS, SPREAD } from './lands.js';
+import { ORIGIN, CASTLE_SEA, WORLDS, SPREAD } from './lands.js';
 import { makeWatch } from './watch.js';
 const SETS = {
   eiland,
@@ -846,6 +846,8 @@ function stepSeaLife(dt) {
     }
   }
 }
+/** a spot on the castle's island in the world's measure, from its own: the island has moved more than once */
+const atCastle = (x, z) => [ORIGIN.kasteel[0] + x, ORIGIN.kasteel[1] + z];
 /** build one set at its place in the world */
 /** where the birdwatcher hides on each island (the world's measure), a few steps from the birds he watches (watcher.js) */
 const WATCH = {
@@ -855,7 +857,7 @@ const WATCH = {
   strand: [50.35, 38.35], // (at the big dune's foot, beside the sandpipers he watches: 2026-12-22)
   regenboog: [171.45, 74.73], // (by the flamingos' pond at the town's east bend: set-regenboog.js)
   // (on the north path by the lake, watching the swans)
-  kasteel: [139.6, 1.75],
+  kasteel: atCastle(1.85, 2.32),
   sneeuw: [17.6, -97.0]
 };
 /** where her sister hides on each island, in hide and seek (seek.js; the forest has its own round at the beech): three
@@ -885,10 +887,10 @@ const HIDES = {
   ],
   kasteel: [
     // (the valley, the lake's north path, the court: seek.js asks only those she can get to)
-    [114.6, 7.6, [1]],
-    [133.0, 1.9],
+    [...atCastle(-23.15, 8.17), [1]],
+    atCastle(-4.75, 2.47),
     // (between the valley and the court she always stops at the tent: the whole way is more than she can find in one run)
-    [150.4, -17.6, [1]]
+    [...atCastle(12.65, -17.03), [1]]
   ]
 };
 function buildSet(def) {
@@ -6538,11 +6540,14 @@ function readSave() {
   return peekSave(saveSlot);
 }
 let lastSpot = null,
+  lastOn = null, // (the island that spot is on and where it lay then: an island can move between two visits)
   testPoint = null;
 function writeSave() {
   if (!STORY || !saving || quest.stage === 'dream') return;
-  if (!playing && !through && !flight.on && floorAt(girl.x, girl.z, girl))
+  if (!playing && !through && !flight.on && floorAt(girl.x, girl.z, girl)) {
     lastSpot = [+girl.x.toFixed(2), +girl.z.toFixed(2)];
+    lastOn = [set.name, ...(ORIGIN[set.name] || [0, 0])];
+  }
   store.set(
     slotKey(saveSlot),
     JSON.stringify({
@@ -6557,6 +6562,7 @@ function writeSave() {
       on: wardrobe.on,
       look: { anna: lookOf('anna'), fenna: lookOf('fenna') },
       where: lastSpot,
+      isle: lastOn,
       eve: eveTarget,
       t: Date.now(),
       point: testPoint
@@ -6614,7 +6620,15 @@ function restoreSave(sv) {
       shared.island.now();
   }
   // (a save whose place is no floor any more, the forest grew round it on 2026-12-19: the nearest floor to it)
-  let where = sv.where;
+  let where = sv.where && [...sv.where];
+  // (the island she was on has moved since: the same spot on it. A save from before that was written down, somewhere on
+  // the castle's old place: the castle moved east on 2026-12-22)
+  if (where) {
+    const [name, ox, oz] = sv.isle || [],
+      now = ORIGIN[name];
+    if (now) where = [where[0] + now[0] - ox, where[1] + now[1] - oz];
+    else if (!sv.isle && !sv.point && where[0] > 111 && where[0] < 166 && where[1] < 17) where[0] += CASTLE_SEA;
+  }
   if (where && !floorAt(where[0], where[1], girl))
     search: for (let r = 0.5; r <= 8; r += 0.5)
       for (let a = 0; a < 6.283; a += 0.5 / r) {
@@ -6650,7 +6664,8 @@ function restoreSave(sv) {
     Object.assign(cam, shot);
     camCut = true;
   }
-  lastSpot = sv.where || null;
+  lastSpot = where || null;
+  lastOn = where && sv.where ? [set.name, ...(ORIGIN[set.name] || [0, 0])] : null;
 }
 setInterval(writeSave, 4000);
 addEventListener('pagehide', writeSave);

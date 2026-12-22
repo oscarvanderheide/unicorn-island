@@ -331,8 +331,10 @@ export function weiLand() {
       [22.0, 11.6],
       [19.5, 11.45], // (where the beach's bridge leaves)
       [17.0, 11.6],
-      [14.4, 11.6],
-      [11.4, 9.6],
+      // (the south-west corner a step further out: the balloon stands here beside the trampoline, Oscar 2026-12-22: "make
+      // sure you dont overcrowd")
+      [13.6, 12.2],
+      [10.7, 10.5],
       [9.2, 6.2],
       [6.4, 5.5],
       [3.6, 7.4],
@@ -447,8 +449,12 @@ export function regenboogLand() {
   };
 }
 
-/** the castle's island, east of the meadow's waterfall over a long bridge (its own, running west). Made at its real size */
-ORIGIN.kasteel = [ORIGIN.wei[0] + 30.7 + 12 + 10.9 + 10 + WEI_EAST, ORIGIN.wei[1] - 2.1]; // (+10: the castle further off, with more garden in front of it towards the meadow, Oscar 2026-11-29; the island's west edge stays as near)
+/** the castle's island, east of the meadow's waterfall over the sea (flown to). Made at its real size */
+// (+10: the castle further off, with more garden in front of it towards the meadow, Oscar 2026-11-29; the island's west edge stays as near)
+// (CASTLE_SEA: open sea between the meadow's mountains and the castle's. They had grown towards each other until they
+// touched: Oscar 2026-12-22, "it looks as if its overlapping with the mountains of castle island")
+export const CASTLE_SEA = 22;
+ORIGIN.kasteel = [ORIGIN.wei[0] + 30.7 + 12 + 10.9 + 10 + WEI_EAST + CASTLE_SEA, ORIGIN.wei[1] - 2.1];
 /** The Sleeping Castle (docs/islands/kasteel-plan.md, 2026-12-22): the island rises northwards in terraces, so that each one
  *  hides the next. Heights: the valley 0, the swan gardens L, the rose maze M, the court with its two wings and the inner
  *  court C. RIM: the shore, clockwise from the west; the terraces' outlines and the water below, in the set's measure */

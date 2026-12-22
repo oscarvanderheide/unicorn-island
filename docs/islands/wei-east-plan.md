@@ -19,13 +19,26 @@ Coordinates are the set's own (world = set + (44.15, 1.53)). It replaces the roc
 | The bell's cave | In a niche just before the water, its mouth in the niche's east side so it looks at whoever comes over the stones (`set-grot.js` behind it, door `waterval`) | `kloof` |
 | Waterfall, x 45.9 (`gorge.js` curtain, waterWipe) | Running water off a rock arch. It parts round her; water falls over the whole picture, and behind it the camera changes sides | cut behind the water, both ways |
 | First look | A few seconds from far back and low, the whole mountain over her, then in to her | `uitzicht`, widened by `S.lens` |
-| Basin, x 46 to 62, z -5 to 10 | The painter, the otter's tarn, the balloon, the sleeping giant on the south grass, dandelion clocks, poppies | `kom`; `reus` close at the giant |
+| Basin, x 46 to 62, z -5 to 10 | The painter, the otter's tarn, the sleeping giant on the south grass, dandelion clocks, poppies | `kom`; `reus` close at the giant |
 | First ledge, 3.2 high | Climbing wall 1 up its west half; the rope bridge over the chasm to the east half, where the goat lives | `berg1` |
 | Second ledge, 6.4 | Wall 2 up its east half; back west over two rock pillars; five coins there | `berg2` |
 | Third ledge 9.4, top 12.2 | Walls 3 and 4; the nest | `berg2`, `top` |
 | The way down (`peak.js` waterSlide) | From the spring on the top, a wooden flume with running water, round the mountain's east side, SPLASH into the tarn, her unicorn after her | the slide's own |
 
 The crags with snow behind the ledges (`peak.js` crags) are what makes the four ledges one mountain. The old top was 8.2 high.
+
+## What grows on the rocks (`alpine.js`, 2026-12-22)
+
+Oscar: "the mountains look kinda bland. Could have some flowers or grassy things or other decorations". What and where is
+Claude's; each kind stands in patches placed by hand (`set-wei.js`, "the mountain's own planting"):
+
+- Grass hangs over every rim in uneven tongues, so a ledge is green from below too; only a stub at the climbing walls.
+- Thin layers of other rock run round the faces.
+- Bellflowers (lilac, pink, white) hang from rims, cushions of small flowers sit on little stone shelves, ferns stand at the
+  water in the gorge. In the gorge they turn west, to her and the camera.
+- Alpine roses on the first ledges and gentians higher up: both can be picked. Small umbrella trees in the ledges' back
+  corners and on the ridge's skyline. Grass climbs the feet of the folded peaks.
+- Kept clear: the climbing walls, the bridge's ends, the pillars, the goat's spots, the slide.
 
 ## Good to know
 
@@ -34,7 +47,6 @@ The crags with snow behind the ledges (`peak.js` crags) are what makes the four 
 - A tap on a wall or a ledge above sends her up by herself, over the bridge and the pillars (`upTo`, `across` in `set-wei.js`).
 - The land has a bay south of the gorge's end (`lands.js`), so the camera that looks up stands over water, not in rock.
 - `S.routes` lists the island's ways, for a tap further off than her own way-finding reaches.
-- The balloon stands east of the tarn: anywhere south of it, it fills the slide's picture.
 - `kit.js` now guards every paper material against a pixel without a number: the glow smeared one into a white block.
 - Test: `SPEED=1 node cdp.mjs tests/t-paper-east.mjs` (`ONLY=gorge,climb,slide`). At the usual test speed on a slow machine she
   steps past her goal and stands there; that is the test, not the game.

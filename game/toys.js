@@ -4,7 +4,7 @@
 //   inp.act  she was touched, or the jump key went down: for getting off
 // One rule for every input: sideways pushes, touching her gets off. The toy moves her (S.girl: x, z, lift, lean, poseName,
 // face) and calls S.stopPlay() when she is off. toy.look is where the camera looks meanwhile, so the picture holds still.
-import { THREE, paper } from './kit.js';
+import { THREE, paper, clamp } from './kit.js';
 import { S as cS } from './cut.js';
 import { come, home, run } from './sister.js';
 
@@ -550,11 +550,14 @@ export function kite(S, x, y, z, windy = (wx, wz) => (S.heightAt(wx, wz) ?? 0) >
 /* ---------------- the balloon on a rope ---------------- */
 /** A balloon with a basket, tied to a peg. A tap and she climbs in; it goes up on its rope, high, and the camera goes back
  *  and back until the islands lie below like little models. It hangs there as long as she likes (a push or a touch brings
- *  it down; so does a good while of looking), comes down, and she hops out. The one place to see how big the world is */
+ *  it down; so does a good while of looking), comes down, and she hops out. The one place to see how big the world is.
+ *  While nobody is by it, it floats high on its rope, and it sinks down to the grass as she comes near (Claude's, 2026-12-22:
+ *  standing on the farm's south lawn it hung right before the camera whenever she was at the pens behind it) */
 export function balloon(S, x, y, z) {
   const { girl, sfx } = S,
     [wx, wz] = S.at([x, z]),
-    TOP = 15;
+    TOP = 15,
+    WAIT = 9;
   // cut from paper, flat (Oscar: "the balloon and basket should be flat paper style"): two cards that turn to the camera,
   // the balloon with its ropes and the back of the basket, and the basket's front, which stands in front of her when she
   // rides, so she is in it up to her waist
@@ -698,6 +701,9 @@ export function balloon(S, x, y, z) {
   let mode = null,
     t = 0,
     h = 0,
+    // (where it floats of itself, 0 on the grass .. 1 up on its rope; -1: not looked yet)
+    idle = -1,
+    keen = false, // (she tapped it and waits beside it for it to land)
     entry,
     rides = 0;
   place();
@@ -772,6 +778,13 @@ export function balloon(S, x, y, z) {
       girl.view = 'front';
     }
   };
+  const board = () => {
+    keen = false;
+    entry = { x: girl.x, z: girl.z };
+    mode = 'in';
+    t = 0;
+    S.play(toy);
+  };
   car.onTap = front.onTap = () => {
     if (S.playing()) return;
     S.walkThen(
@@ -779,10 +792,9 @@ export function balloon(S, x, y, z) {
       wz + 0.6,
       () => {
         if (S.playing()) return;
-        entry = { x: girl.x, z: girl.z };
-        mode = 'in';
-        t = 0;
-        S.play(toy);
+        // (still sinking down to her: in as soon as it stands on the grass)
+        if (h > 0.05) keen = true;
+        else board();
       },
       1.3
     );
@@ -790,7 +802,16 @@ export function balloon(S, x, y, z) {
   return {
     toy,
     state: () => ({ mode, h, rides }),
-    step() {
+    step({ dt }) {
+      if (!mode) {
+        // (down for whoever is beside it or south of it; a step or more behind it, up out of her view)
+        const near = S.flying() || (girl.z > wz - (idle > 0.5 ? 3.4 : 4.2) && Math.hypot(girl.x - wx, girl.z - wz) < 9);
+        if (idle < 0) idle = near ? 0 : 1;
+        idle += clamp((near ? 0 : 1) - idle, -dt / 2.6, dt / 3.2);
+        if (keen && Math.hypot(girl.x - wx, girl.z - wz) > 1.9) keen = false;
+        else if (keen && !idle && !S.playing()) board();
+        h = WAIT * ease(idle) + (idle > 0 ? idle * Math.sin(performance.now() / 1700) * 0.2 : 0);
+      } else idle = 0;
       place();
       const pa = rope.geometry.attributes.position;
       pa.setXYZ(1, x + 0.45, y + 0.2 + h, z + 0.1);

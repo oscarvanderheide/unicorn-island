@@ -47,7 +47,7 @@ export default async function (t) {
     await put(x, z);
     await t.shot('tmp-shots/' + name + '.png');
   }
-  await put(59.45, 3.05);
+  await put(14.4, 9.6);
   await t.ev("__p.tap('ballon')");
   assert.ok(await wait("__p.toy('ballon').mode === 'up'"), 'boarded');
   await t.shot('tmp-shots/board.png');

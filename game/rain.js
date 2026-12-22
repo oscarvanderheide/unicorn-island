@@ -22,6 +22,7 @@
 // lands in a puddle floats and bobs (leafpile.js, through S.puddle).
 import { THREE } from './kit.js';
 import { FLOSS } from './kids.js';
+import { ORIGIN } from './lands.js';
 
 /** where the puddles are, in the world's measure: [x, z] (each about 1.5 across) */
 export const PUDDLES = {
@@ -52,9 +53,10 @@ export const PUDDLES = {
     [160.05, 53.03]
   ],
   kasteel: [
-    [124.6, 11.3],
-    [132.2, -17.6],
-    [145.3, -12.9]
+    // (from the island's own middle: it has moved more than once)
+    [ORIGIN.kasteel[0] - 13.15, ORIGIN.kasteel[1] + 11.87],
+    [ORIGIN.kasteel[0] - 5.55, ORIGIN.kasteel[1] - 17.03],
+    [ORIGIN.kasteel[0] + 7.55, ORIGIN.kasteel[1] - 12.33]
   ]
 };
 const R = 0.72; // (a puddle's radius, about: its blob is drawn round this)

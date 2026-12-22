@@ -12,8 +12,8 @@ Coordinates below are the set's own, as in the code.
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| Farm (north) | A family farm, kept by the farmer who hoes by the corn; the baker is its cook | Farmhouse and barn at the back, cowshed east; yard of trodden ground (no front fence) with the long table, baker, flute player, peacock; west: hen house far back, well, kitchen garden with the scarecrow, soup pot, and further west the fenced strawberry patch with the round bale at its gate. Below the yard one row of pens along the lane: sheep, the way in, cows (bottle and pail posts), pigs. Flat; the hay heap and rabbits are on the south lawn, the kite too | The yard, for picnic guests; open grass round every group, nothing near the shore |
-| Under the mountain (east, `wei-east-plan.md`) | A mountain meadow by a tarn, kept by nobody: the giant sleeps here, the painter comes for the view | The tarn at the mountain's foot: the water slide's end, the otter; the balloon on the shore beside it. The giant on the south grass, with poppies at his head and dandelion clocks. The painter below the bridge, looking up at the mountain | The middle, to stand and look up; the foot of the first climbing wall |
+| Farm (north) | A family farm, kept by the farmer who hoes by the corn; the baker is its cook | Farmhouse and barn at the back, cowshed east; yard of trodden ground (no front fence) with the long table, baker, flute player, peacock; west: hen house far back, well, kitchen garden with the scarecrow, soup pot, and further west the fenced strawberry patch with the round bale at its gate. Below the yard one row of pens along the lane: sheep, the way in, cows (bottle and pail posts), pigs. Flat; the hay heap and rabbits are on the south lawn; by the shore there the trampoline with the balloon west of it, and the kite across the beach's lane | The yard, for picnic guests; open grass round every group, nothing near the shore |
+| Under the mountain (east, `wei-east-plan.md`) | A mountain meadow by a tarn, kept by nobody: the giant sleeps here, the painter comes for the view | The tarn at the mountain's foot: the water slide's end, the otter. The rocks' own planting: `wei-east-plan.md`, "What grows on the rocks". The giant on the south grass, with poppies at his head and dandelion clocks. The painter below the bridge, looking up at the mountain | The middle, to stand and look up; the foot of the first climbing wall |
 
 ## What is there now
 
@@ -26,7 +26,7 @@ Coordinates below are the set's own, as in the code.
 | Where the lanes meet | (-1.5, 2.2), a round of trodden earth | place `cross`; lantern |
 | The windy hill | north-west, two tiers (0.48, 0.96), steps on its south side | the kite on top (-6.4, -6.5); flute player (-8.2, -3.5) and his audience; the goat; a bench; coin (-6, -5.2); camera `heuvel`; places `hill`, `goat` |
 | The bakery | (3.2, -5.7), baker at (4.75, -4.35) | the cake game (`bakeui.js`); stepping stones up from the lane; place `bakery`; `t-paper-bakery` |
-| The balloon | (10.6, -5.0) on a pale pad | the ride; stepping stones up; place `balloon` |
+| The balloon | (13.0, 8.5), beside the trampoline (Oscar, 2026-12-22) | the ride; place `balloon`. It floats 9 up on its rope while she is north of it (it would hang before the camera) and sinks to the grass as she comes near |
 | Cow and calf | wandering round (9, -2) | place `cows` |
 | The waterfall and its pool | (23.5, -3.1), five singing stones | the otter; the snorkel water; camera `waterval`; places `pool`, `fall` |
 | The painter | (15.9, -3.3), "painting the waterfall" | her easel |

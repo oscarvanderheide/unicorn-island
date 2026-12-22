@@ -18,7 +18,9 @@ export default async function (t) {
     ['old save after the ending', [137.7, 1.4], ['magie', 'feest'], 3], ['closed in the gardens', [136.7, 2.4], ['kk-boog'], 1], ['closed in the west wing', [121.7, -11.6], ['kk-boog', 'kk-hof'], 2]
   ];
   for (const [n, where, marks, lv] of CASES) {
-    const sv = { ...base, where, seen: [...base.seen, ...marks], point: 'x', gear: { ...base.gear, ...T4 } };
+    // (the castle lay 22 steps further west until 2026-12-22: a save from then has no `isle`, a later one names the
+    // island's place as it was)
+    const sv = { ...base, where, isle: n.startsWith('closed') ? ['kasteel', 137.75, -0.57] : undefined, seen: [...base.seen, ...marks], point: '', gear: { ...base.gear, ...T4 } };
     // (written as the next page starts: the page that is left saves itself over it)
     const { identifier } = await t.send('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage[${JSON.stringify(key)}] = ${JSON.stringify(JSON.stringify(sv))}` });
     await t.ev('(location.reload(), 1)');
