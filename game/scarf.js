@@ -102,7 +102,7 @@ function fringeTexture() {
   return t;
 }
 /** the scarf rolled up, in her lap */
-const ROLL = {
+export const ROLL = {
   w: 100,
   h: 100,
   frames: 1,
@@ -122,7 +122,7 @@ const ROLL = {
   }
 };
 /** a tangle of wool: what is left of the scarf when it is pulled undone */
-const WOOL = {
+export const WOOL = {
   w: 120,
   h: 84,
   frames: 1,
@@ -596,7 +596,8 @@ export function longScarf(S, oma) {
     end() {
       const p = pull;
       pull = null;
-      if (p && p.way <= 10) ask();
+      // (a finger that did not pull is a tap on grandma: what she holds, or the witch's button, still goes first)
+      if (p && p.way <= 10) (oma.f.mesh.userData.tap || ask)();
     },
     cancel() {
       pull = null;

@@ -483,6 +483,8 @@ function drawRaamvrouw(g, f) {
 
 /** the little flower that comes up on her hair when she stands under the window box while it is watered */
 function drawHaarbloem(g) {
+  g.save();
+  g.translate(12, 12);
   piece(g, '#6FAE62', C(40, 96, 40, 40, 3.6), 0.5);
   piece(g, '#6FAE62', U(E(25, 74, 14, 6.5, 0.5), E(55, 68, 14, 6.5, -0.5)), 0.6);
   for (let i = 0; i < 5; i++) {
@@ -490,6 +492,7 @@ function drawHaarbloem(g) {
     piece(g, '#7FA6E0', E(40 + Math.cos(a) * 15, 30 + Math.sin(a) * 15, 11.5, 11.5), 0.5);
   }
   piece(g, '#F6CF6A', E(40, 30, 9.5, 9.5), 0.5);
+  g.restore();
 }
 
 /* ---------- the village cat ---------- */
@@ -1293,7 +1296,7 @@ export const PEOPLE3 = {
   }
 };
 export const PROPS3 = {
-  haarbloem: { w: 80, h: 104, draw: drawHaarbloem, frames: 1, size: 0.34, still: true, thing: true, does: ['stands'] },
+  haarbloem: { w: 104, h: 128, draw: drawHaarbloem, frames: 1, size: 0.42, still: true, thing: true, does: ['stands'] },
   bloempot: { w: 90, h: 120, draw: drawBloempot, frames: 1, size: 0.4, still: true, thing: true, does: ['stands'] },
   brief: {
     w: 120,

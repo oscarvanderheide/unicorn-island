@@ -211,14 +211,20 @@ export function rugLady(S, win, below) {
   let flower = null,
     bloom = 0,
     keep = 0,
-    lift = 0;
+    lift = 0,
+    up = 0,
+    stem = null; // (its card)
   const sprout = () => {
-    if (!flower) flower = glued(girl, () => null, PROPS3.haarbloem.size, [0.5, 0.94], 0);
+    if (!flower) flower = glued(girl, () => null, PROPS3.haarbloem.size, [0.5, 0.84], 0);
     if (flower.on()) return void (keep = 60);
+    const before = new Set(girl.mesh.children);
     flower.set('haarbloem', PROPS3.haarbloem, 0);
+    stem = girl.mesh.children.find(c => !before.has(c));
     bloom = 0;
     keep = 60;
     lift = silhouette(girl).top;
+    // (on top of a hat, if she wears one)
+    up = Math.max(0, lift - 0.03 - (S.head(girl).y - girl.g.position.y));
     count.flowers++;
     sfx.pop();
     f.setFrame(5);
@@ -228,8 +234,8 @@ export function rugLady(S, win, below) {
   };
   const stepFlower = dt => {
     if (!flower || !flower.on()) return;
-    const m = girl.mesh.children.find(c => c.userData.haarbloem) || girl.mesh.children[girl.mesh.children.length - 1];
-    m.userData.haarbloem = true;
+    const m = stem;
+    if (!m) return;
     keep -= dt;
     if (keep <= 0 || !girl.g.visible || S.where() !== 'dorp') {
       if (girl.g.visible) S.confetti(girl.x, girl.y + lift + 0.15, girl.z + 0.05, ['#7FA6E0', '#F6CF6A'], 7);
@@ -242,7 +248,7 @@ export function rugLady(S, win, below) {
     m.visible = true;
     m.scale.set(k, k, 1);
     m.rotation.z = Math.sin(time * (girl.walking ? 9 : 2)) * (girl.walking ? 0.13 : 0.05);
-    m.position.set(head.x, head.y - 0.05, 0.02);
+    m.position.set(head.x, head.y + up - 0.05, 0.02);
   };
 
   /* ---------------- the water ---------------- */
