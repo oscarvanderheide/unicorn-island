@@ -1160,7 +1160,8 @@ export default {
     // (straight to us, to the right of her door, not turned with her house: Oscar, 2026-12-22, it stood partly in the
     // flowers and he was not sure about the angle)
     const OMA_YAW = 0,
-      OMA_BENCH = [9.3, 0.8];
+      // (2026-12-23, Oscar: a little south, just above the stone path, clear of the flowers by her house)
+      OMA_BENCH = [9.45, 2.15];
     // two benches looking at the pond, one at the square
     const benches = [
       [PLAY[0] - 3.9, PLAY[1] - 2.7], // (a father sits on this one, folk.js)
