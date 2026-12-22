@@ -1495,7 +1495,8 @@ export default {
     // waterfall, behind its water
     const KLOOF = {
       name: 'kloof',
-      zone: [32.8, -3.6, CURTAIN_X, 3.2],
+      // (from a few steps before the rocks: there the front rock hid her before the camera had turned)
+      zone: [30.9, -3.6, CURTAIN_X, 3.2],
       span: 5.4,
       tall: 4.6,
       rise: 0.3,
@@ -1505,7 +1506,26 @@ export default {
       min: 3.2,
       dof: 0.7,
       range: 1,
-      pad: 0
+      pad: 0,
+      hold: true
+    };
+    // which way the camera looks along the gorge: the way she came in, so the stones always lie ahead of her. In from the
+    // farm it looks east; back in through the waterfall it looks west
+    const EASTWARD = -1.5,
+      WESTWARD = 1.5;
+    let along = EASTWARD;
+    const inBox = ([x0, z0, x1, z1]) => girl.x - OX > x0 && girl.x - OX < x1 && girl.z - OZ > z0 && girl.z - OZ < z1;
+    // turning round halfway, the stones behind her are below the picture: a tap at her feet, or nearer than she is, takes
+    // her two stones back
+    const stonesBack = (x, z) => {
+      const gx = girl.x - OX,
+        gz = girl.z - OZ,
+        back = along < 0 ? -1 : 1;
+      if (gx < 33.2 || gx > 46.6 || Math.abs(gz - gcz(gx)) > 0.6 || Math.abs(z - girl.z) > 1.5) return false;
+      if ((x - girl.x) * back < -0.12) return false;
+      const to = gx + back * 2;
+      S.walkThen(to + OX, gcz(to) + OZ, () => {});
+      return true;
     };
     // out of the waterfall: the camera low over the bay, looking up ("when we exit the narrow passage, we can look up and we
     // see the very tall mountain"): lower than what it looks at (rise under 0), her feet at the picture's bottom edge
@@ -1532,6 +1552,10 @@ export default {
       before: dir => S.lens({ ...(dir > 0 ? KLOOF : VIEW), zone: undefined, name: undefined }),
       out: dir => {
         lookUp = dir > 0 ? 2.8 : 0;
+        if (dir < 0) {
+          along = WESTWARD;
+          S.lens({ ...KLOOF, yaw: along, zone: undefined, name: undefined });
+        }
         S.cut('through the waterfall, behind its water');
       }
     });
@@ -1549,9 +1573,14 @@ export default {
         ...[36.4, 40.4, 44.4, 46.6].map(x => [x, gcz(x)]),
         [49.6, -1.0],
         [54.6, -0.6],
-        [19.8, -8.0]
+        [19.8, -8.0],
+        // round the giant's head to his face (from behind him a tap on him went to and fro for ever)
+        [51.3, 3.4],
+        [51.2, 6.6],
+        [52.6, 8.4],
+        [55.7, 8.1]
       ],
-      [...Array.from({ length: 13 }, (_, i) => [i, i + 1]), [4, 14]]
+      [...Array.from({ length: 13 }, (_, i) => [i, i + 1]), [4, 14], [12, 15], [13, 15], [15, 16], [16, 17], [17, 18]]
     );
     jetty(S, 'wei', [28.2, 9.9], [1, 1]); // a rustic jetty in the farm's south-east cove, with a box of flowers: the boat comes in here too (boat.js, jetty.js)
     // the climb (climbwall.js): four walls of small stones on the rock faces, one up each tier, zigzagging up: the first
@@ -1635,6 +1664,7 @@ export default {
       );
       S.groundTap((wx, wz) => {
         if (S.playing()) return false;
+        if (stonesBack(wx, wz)) return true;
         const h = S.heightAt(wx, wz),
           l = here();
         if (h === null) {
@@ -1749,10 +1779,14 @@ export default {
         ])
           if (!q.f?.perched) q.step(e);
         gorgeWay.step(e);
+        // (on her way back to the farm the camera looks west: before the curtain's own say, which goes first)
+        if (along === WESTWARD && !S.playing() && inBox(KLOOF.zone)) S.lens({ yaw: along });
         theCurtain.step(e);
         bridge.step(e);
         pillarWay.step(e);
         glide.step(e);
+        // (out on the farm again, or in the basin: the next time in from the farm it looks east)
+        if (girl.x - OX < KLOOF.zone[0] - 0.4) along = EASTWARD;
         // the look up at the mountain, out of the waterfall: from far back, then in to her
         lookUp = Math.max(0, lookUp - dt);
         if (lookUp > 0 && girl.x - OX > VIEW.zone[0] && girl.x - OX < VIEW.zone[2] && !S.playing()) S.lens({ span: 16, tall: 13, rise: -0.2, riseTall: -0.12, ly: 2.85 });
@@ -1807,6 +1841,8 @@ export default {
         VIEW,
         // the giant (Oscar, 2026-12-19: "we can also do somethign interesting with close up camera when near the giant"):
         // low and close, so he lies across the picture like a hill and she is small beside his face (mine)
+        // behind him she would be hidden: from higher up, over his belly
+        { name: 'reusachter', zone: [51.6, 3.6, 60.0, 6.4], span: 8.5, tall: 6.5, rise: 0.72, riseTall: 0.85, ly: -0.5, pad: 0.15 },
         { name: 'reus', zone: [50.4, 4.9, 60.4, 10.6], span: 7.5, tall: 6, rise: 0.15, riseTall: 0.3, ly: 0.3 },
         // the basin: wide, the mountain behind
         { name: 'kom', zone: [46.0, -4.9, 63.5, 11], span: 13, tall: 9, rise: 0.3, riseTall: 0.36, yaw: -0.15, ly: 1.6 },
@@ -1842,7 +1878,12 @@ export default {
         // the farm: through the gate the camera rises and pulls back wide over its swells
         // in the yard the camera looks a little higher, so the roofs are in the picture
         { name: 'hof', zone: [4.0, -28, 35.0, -6.8], span: 14.5, tall: 9, rise: 0.33, riseTall: 0.42, ly: 1.7 },
-        { name: 'erf', zone: [8.05, -6.8, 32.8, 11.4], span: 14, tall: 9, rise: 0.34, riseTall: 0.42, ly: 0.8 },
+        // (it ends where the gorge's camera begins; beside that, north and south of the way in, the same picture)
+        ...[
+          ['erf', [8.05, -6.8, 30.9, 11.4]],
+          ['erfnoord', [30.9, -6.8, 32.8, -3.6]],
+          ['erfzuid', [30.9, 3.2, 32.8, 11.4]]
+        ].map(([name, zone]) => ({ name, zone, span: 14, tall: 9, rise: 0.34, riseTall: 0.42, ly: 0.8, pad: 0 })),
         { name: 'wei', span: 15, tall: 8.5, rise: 0.3 }
       ],
       spots: { ...herd.reus.spots, ballon: [BALLOON[0], G(...BALLOON) + 3.3, BALLOON[1]], vlieger: [KNOLL[0] + 0.3, G(...KNOLL) + 0.3, KNOLL[1] - 0.1] },
