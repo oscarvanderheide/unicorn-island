@@ -24,7 +24,8 @@ export const HEAD = {
 export const HEADS = {
   tuinman: [0.27, 0.08],
   uil: [0.5, 0.15],
-  drijver: [0.88, 0.08],
+  drijver: [0.82, 0.04],
+  peuter: [0.42, 0.1],
   zonnebader: [0.9, 0.07],
   krab: [0.5, 0.15],
   konijn: [0.62, 0.1],

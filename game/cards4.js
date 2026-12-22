@@ -116,6 +116,37 @@ function head(g, x, y, rot, o) {
   if (o.front) o.front(g, r);
   g.restore();
 }
+/** the head of somebody lying on their back, feet to the left: seen from the side, crown to the right, nose to the sky.
+ *  (head() tipped back is wrong for this: its crown points back over the body. Oscar, 2026-12-22.) `up` lifts it off the
+ *  ground, chin to the chest, 0 flat. Inside, x runs to the face and y to the chin, as in a head standing up. o: as head() */
+function headUp(g, x, y, up, o) {
+  const r = o.r || 30,
+    [sk, sk2] = o.skin,
+    eyes = o.eyes || 'shut',
+    m = o.mouth || 'smile';
+  g.save();
+  g.translate(x, y);
+  g.rotate(PI / 2 - up);
+  g.scale(-1, 1);
+  if (o.back) o.back(g, r);
+  piece(g, sk, U(E(0, 0, r, r - 1), E(r - 1, 5, 6.5, 5.5)));
+  if (o.top) o.top(g, r);
+  piece(g, sk2, E(-r * 0.2, 5, 6, 8), 0.5);
+  eyeAt(g, r * 0.6, -3, 4.8, eyes);
+  ink(g, 'rgba(240,120,140,.45)', E(r * 0.42, 11, 7, 5));
+  if (m === 'smile') line(g, MOUTH, 2.6, arc(r * 0.66, 12, 7, 0.12 * PI, 0.75 * PI));
+  if (m === 'laugh') {
+    ink(g, MOUTH, gg => {
+      gg.moveTo(r * 0.66 + 9, 14);
+      gg.arc(r * 0.66, 14, 9, 0, PI);
+      gg.closePath();
+    });
+    ink(g, '#EE8FA6', E(r * 0.66, 19.5, 4.4, 2.4));
+  }
+  if (m === 'oh') ink(g, MOUTH, E(r * 0.82, 16, 4.5, 4));
+  if (o.front) o.front(g, r);
+  g.restore();
+}
 function arm(g, col, skin, s, e, h, r = 10, hr = 9.5) {
   piece(g, col, U(C(...s, ...e, r), C(...e, ...h, r, r - 1.5)));
   piece(g, skin, E(h[0], h[1], hr, hr), 0.7);
@@ -258,8 +289,7 @@ function drawDrijver(g, f) {
   const WL = 178,
     [sk, sk2] = SKIN.sun,
     hx = 248,
-    hy = WL - 32,
-    tilt = -1.0;
+    hy = WL - 18;
   ripple(g, 160, WL + 2, 144);
   // the far foot and the near one, toes up out of the water (wiggling in frame 2)
   const toes = f === 2 ? [-0.3, 0.3] : [0, 0];
@@ -292,9 +322,9 @@ function drawDrijver(g, f) {
   ink(g, sk2, E(150, WL - 30, 3, 2.4)); // his belly button
   // the fountain, out of his mouth (behind his head: it rises above his face)
   if (f === 1) {
-    const mx = 270,
+    const mx = hx - 16,
       top = 22;
-    piece(g, '#D8ECF1', U(C(mx - 3, WL - 40, mx - 6, top + 30, 5, 9), C(mx + 3, WL - 40, mx + 6, top + 30, 5, 9)));
+    piece(g, '#D8ECF1', U(C(mx - 3, WL - 44, mx - 6, top + 30, 5, 9), C(mx + 3, WL - 44, mx + 6, top + 30, 5, 9)));
     piece(
       g,
       WHITE,
@@ -307,25 +337,39 @@ function drawDrijver(g, f) {
       [mx + 28, top + 70]
     ]);
   }
-  if (f === 2) arm(g, sk, sk, [212, WL - 4], [226, WL - 46], [214, WL - 84], 8.5, 9.5); // a wave, out of the water by his head
-  // his head, leaning back on the water, his face to the sky: bald, white hair round the back, a white moustache
-  head(g, hx, hy, tilt, {
+  if (f === 2) arm(g, sk, sk, [206, WL - 4], [214, WL - 46], [200, WL - 84], 8.5, 9.5); // a wave, out of the water by his head
+  // his head, flat on the water, his face to the sky: bald, white hair round the back, a white moustache
+  headUp(g, hx, hy, 0.05, {
     skin: [sk, sk2],
     r: 28,
-    ear: true,
     eyes: f === 0 ? 'shut' : f === 2 ? 'glad' : 'open',
     mouth: f === 1 ? 'oh' : f === 2 ? 'laugh' : 'smile',
-    back: (_, r) => piece(g, '#F4ECDC', U(E(-r + 4, 10, 9, 13), E(-r + 8, -10, 9, 10))),
-    front: () => {
+    back: (_, r) => piece(g, '#F4ECDC', E(-r + 7, -13, 10, 11)),
+    top: (_, r) =>
+      piece(
+        g,
+        '#F4ECDC',
+        S([
+          [-r * 0.2, -4],
+          [-r * 0.45, 0],
+          [-r * 0.5, 14],
+          [-r * 0.3, 22],
+          [-r * 0.8, 18],
+          [-r - 1, 2],
+          [-r * 0.75, -9]
+        ]),
+        0.6
+      ),
+    front: (_, r) => {
       if (f !== 1)
         piece(
           g,
           '#F4ECDC',
           S([
-            [6, 13],
-            [16, 9],
-            [27, 13],
-            [16, 15]
+            [r * 0.3, 14],
+            [r * 0.6, 6],
+            [r + 5, 11],
+            [r * 0.75, 14]
           ]),
           0.4
         );
@@ -836,111 +880,99 @@ function drawVader(g, f) {
     }
   });
   ink(g, sk2, E(190, G - 46 - up, 3, 2.4));
-  // his head on a rolled towel, his face to us
+  // his head on a rolled towel, his face to the sky
   piece(g, '#9ED9CF', C(262, G - 9, 318, G - 9, 10));
   ink(g, WHITE, C(284, G - 18, 284, G, 2.6));
   ink(g, WHITE, C(296, G - 18, 296, G, 2.6));
   const straw = '#F0D58C',
-    straw2 = '#D9B565';
-  head(g, 280, G - 42, awake ? -0.22 : -0.5, {
-    skin: [sk, sk2],
-    r: 31,
-    ear: true,
-    eyes: awake ? (f === 2 ? 'open' : 'glad') : 'shut',
-    mouth: f >= 3 ? 'laugh' : 'smile',
-    back: (_, r) => piece(g, '#7A5A3E', U(E(-7, -3, r + 2, r), E(-r + 6, 10, 9, 12))),
-    top: (_, r) => {
-      // a short brown beard along his jaw
-      piece(
-        g,
-        '#7A5A3E',
-        S([
-          [-r + 3, 10],
-          [-8, 20],
-          [6, 27],
-          [22, 27],
-          [r + 1, 12],
-          [r - 4, r - 5],
-          [10, r + 5],
-          [-14, r + 1]
-        ]),
-        0.6
-      );
-      if (f === 2) {
-        // (his hat is in his hand: short brown hair)
-        piece(
-          g,
-          '#7A5A3E',
-          S([
-            [-r + 1, 2],
-            [-r + 5, -r + 8],
-            [2, -r - 4],
-            [r - 6, -r + 9],
-            [r - 3, -11],
-            [12, -17],
-            [-10, -14]
-          ]),
-          0.6
-        );
-        return;
-      }
-      const y = awake ? -r + 8 : -r + 17; // (over his brow while he dozes, pushed up when he is awake)
-      piece(
-        g,
-        straw,
-        S([
-          [-r + 4, y],
-          [-r + 9, y - 25],
-          [2, y - 33],
-          [r - 5, y - 24],
-          [r, y]
-        ])
-      );
-      ink(
-        g,
-        '#E8505B',
-        P([
-          [-r + 4, y - 9],
-          [r, y - 9],
-          [r, y - 1],
-          [-r + 4, y - 1]
-        ])
-      );
-      piece(g, straw, E(2, y, r + 17, 7), 0.8);
-      line(g, straw2, 1.8, [
-        [-r - 6, y + 1],
-        [0, y + 3],
-        [r + 10, y + 1]
-      ]);
-    }
-  });
-  // his arms: folded on his tummy, or one up
-  if (f === 2) {
-    arm(g, sk, sk, [244, G - 34], [232, G - 72], [248, G - 106], 9.5, 10);
+    straw2 = '#D9B565',
+    BEARD = '#7A5A3E';
+  /** his straw hat, the middle of its brim at (x, y) */
+  const hat = (x, y, a) => {
+    g.save();
+    g.translate(x, y);
+    g.rotate(a);
     piece(
       g,
       straw,
       S([
-        [228, G - 112],
-        [232, G - 134],
-        [250, G - 141],
-        [266, G - 134],
-        [271, G - 112]
+        [-22, 0],
+        [-18, -23],
+        [0, -30],
+        [18, -23],
+        [22, 0]
       ])
     );
     ink(
       g,
       '#E8505B',
       P([
-        [228, G - 121],
-        [271, G - 121],
-        [271, G - 113],
-        [228, G - 113]
+        [-22, -10],
+        [22, -10],
+        [22, -2],
+        [-22, -2]
       ])
     );
-    piece(g, straw, E(250, G - 111, 38, 6.5), 0.8);
-  } else if (f >= 3) arm(g, sk, sk, [244, G - 34], [226, G - 74], [234, G - 112], 9.5, 11);
-  else arm(g, sk, sk, [246, G - 28], [222, G - 38 - up], [198, G - 52 - up], 9.5, 10);
+    piece(g, straw, E(0, 0, 37, 6.5), 0.8);
+    line(g, straw2, 1.8, [
+      [-28, 1],
+      [0, 3],
+      [28, 1]
+    ]);
+    g.restore();
+  };
+  headUp(g, 278, G - 40, awake ? 0.62 : 0.12, {
+    skin: [sk, sk2],
+    r: 30,
+    eyes: awake ? (f === 2 ? 'open' : 'glad') : 'shut',
+    mouth: f >= 3 ? 'laugh' : 'smile',
+    // short brown hair over the crown and the back of his head
+    back: (_, r) => piece(g, BEARD, E(-5, -7, r - 1, r - 3)),
+    // and a short beard along his jaw
+    top: (_, r) => {
+      piece(
+        g,
+        BEARD,
+        S([
+          [1, 14],
+          [9, 20],
+          [18, 22],
+          [r - 4, 19],
+          [r - 3, 26],
+          [15, r + 4],
+          [2, r],
+          [-6, 22]
+        ]),
+        0.6
+      );
+      piece(
+        g,
+        BEARD,
+        S([
+          [r - 10, -r + 9],
+          [4, -r + 12],
+          [-6, -9],
+          [-14, 2],
+          [-18, 13],
+          [-r + 1, 9],
+          [-r - 1, -8],
+          [-15, -r],
+          [6, -r - 2]
+        ]),
+        0.6
+      );
+    }
+  });
+  // dozing, the hat lies over his eyes, his smile and his beard sticking out from under it
+  if (!awake) hat(289, G - 67, 0.2);
+  // his arms: folded on his tummy, or one up
+  if (f === 2) {
+    arm(g, sk, sk, [240, G - 32], [222, G - 72], [226, G - 108], 9.5, 10);
+    hat(226, G - 112, -0.1);
+  } else if (f >= 3) {
+    hat(198, G - 56, -0.06); // (put down on his tummy)
+    arm(g, sk, sk, [240, G - 32], [228, G - 76], [240, G - 116], 9.5, 11);
+  } else arm(g, sk, sk, [246, G - 28], [222, G - 38 - up], [198, G - 52 - up], 9.5, 10);
   if (awake) arm(g, sk, sk, [240, G - 18], [214, G - 14], [192, G - 26], 9, 9.5);
 }
 
@@ -1094,7 +1126,7 @@ function drawPeuter(g, f) {
 
 /** every card: { w, h, draw, frames, size, does } */
 export const CARDS4 = {
-  // (on the sheet for Oscar, 2026-12-22: not in the game before he has seen them)
+  // (the father is on the sheet for Oscar, his head redrawn: not in the game before he has seen him)
   vader: {
     w: 350,
     h: 162,

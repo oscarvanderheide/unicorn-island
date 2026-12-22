@@ -1,9 +1,9 @@
 # The beach: one wide lagoon, and the sand above it (a plan, 2026-12-22)
 
 **Oscar said "Start building" (2026-12-22). Built that day:** the lagoon, the slope, the swimming, the raft, the jetty with Ko's landing, the
-paths, one music at the bar, towels, the castle's first tower, the birdwatcher's move, the chart. **Still to come:** the father and the toddler
-(drawn as `vader` and `peuter` in `cards4.js`, [the sheet](strand-family.jpg), waiting for Oscar's word), the lost sock, the swimmers' shoes and flippers, the cool box, Ko's fish
-bucket. The pictures below show the mock-up. What is Oscar's and what is Claude's is listed below.
+paths, one music at the bar, towels, the castle's first tower, the birdwatcher's move, the chart. The toddler, the sandals and flippers, the cool box and
+Ko's fish bucket followed the same day (`beachkit.js`, test `t-paper-toddler`). **Still to come:** the father (`vader` in `cards4.js`,
+[the sheet](strand-family.jpg), waiting for Oscar's word) and with him the lost sock. The pictures below show the mock-up. What is Oscar's and what is Claude's is listed below.
 
 ![the plan on the map, with pictures from the mock-up](strand-sand-plan.jpg)
 

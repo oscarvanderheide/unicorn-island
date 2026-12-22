@@ -26,6 +26,7 @@ The rules behind the figures Oscar approved (the sisters in `kids.js`, the unico
 
 ## Canvas, facing, size
 
+- **Somebody lying on their back** has their crown away from their feet and their nose to the sky: `headUp()` in `cards4.js`, from the side. A standing head tipped back looks broken (Oscar, 2026-12-22, about the father and the floating grandpa).
 - Every figure **faces right**; the world flips it. The feet stand on the bottom of the drawing with about 10 units of margin; leave 10 or more round the whole figure for the backing card.
 - Canvas about 140 to 200 wide. `size` is the figure's height in the world, in steps: Anna is 1.2, Fenna 1.38, the baby unicorn 1.0, the sheep .95, the duck .7. A hen is about .55, a dog .8.
 

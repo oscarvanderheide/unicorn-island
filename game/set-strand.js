@@ -53,6 +53,7 @@ import { card } from './kit.js';
 import { flock, prints } from './walkfx.js';
 import { ANIMALS2 } from './animals2.js';
 import { crabber, fisherwoman } from './steiger.js';
+import { toddler, beachKit } from './beachkit.js';
 import { pierRod, loosePlanks, leapingFish } from './pierplay.js';
 
 const H_SAND = -0.32,
@@ -655,8 +656,8 @@ export default {
         ]),
         { speed: 2.4, hop: 0.8, gap: 1.0, hello: () => S.sfx.click() }
       ), // the beach's companion: it scuttles after her (companion.js)
-      schildpad: turtle(S, -6.6, 5.0, [
-        [-6.6, 5.0],
+      schildpad: turtle(S, -7.5, 4.7, [
+        [-7.5, 4.7],
         [-4.6, 4.4],
         [-10.2, 5.8]
       ]),
@@ -737,8 +738,10 @@ export default {
     const people = {
       ijsverkoper: iceCream(S, -3.6, 0.75), // (beside the boardwalk on its way from the dune, where everybody passes, west of the way to the water)
       badmeester: lifeguard(S, 9.2, 4.5),
-      zonnebader: sunbather(S, 12.3, 1.1)
+      zonnebader: sunbather(S, 12.3, 1.1),
+      peuter: toddler(S, -5.95, 5.65, castle) // (at the top of the slope, facing the castle, out of the crab's and the turtle's way)
     };
+    const kit = beachKit(S, { sand: H_SAND, deck: DECK });
     people.badmeester.f.face = -1; // (the lifeguard on her chair on the sand above the bay, looking out over it)   // the gull's feather for the wings (paper.js)
     // the gull swoops down and steals her ice cream, and flies off with it to the top of the parasol; scared there, it drops it, and a feather (feathers.js)
     const theft = { step() {}, state: () => ({ mode: null, steals: 0 }) }; // (the gull no longer steals her ice cream for its feather: its bucket game gives it now, gullgame.js. Oscar, 2026-12-03)   // (to the top of the red parasol by the cart, where she can see it)
@@ -1052,6 +1055,7 @@ export default {
         sealToy.step(e);
         fishKite.step(e);
         for (const q of Object.values(people)) q.step(e);
+        kit.step(e);
         lostStar.step(e);
         light.step(e);
         castle.step(e);
@@ -1111,8 +1115,26 @@ export default {
           pad: 0.2
         },
         // the jetty: close enough to meet who sits there
-        { name: 'steigerkop', zone: [-2.4, -13.55, 1.3, -11.35], span: 12, tall: 8, rise: 0.46, ly: 0.1, dof: 0.6, pad: 0.15 },
-        { name: 'steiger', zone: [JT.x0 - 1, -13.55, -2.4, -11.35], span: 9, tall: 6.6, rise: 0.44, ly: 0.12, dof: 0.6, pad: 0.15 },
+        {
+          name: 'steigerkop',
+          zone: [-2.4, -13.55, 1.3, -11.35],
+          span: 12,
+          tall: 8,
+          rise: 0.46,
+          ly: 0.1,
+          dof: 0.6,
+          pad: 0.15
+        },
+        {
+          name: 'steiger',
+          zone: [JT.x0 - 1, -13.55, -2.4, -11.35],
+          span: 9,
+          tall: 6.6,
+          rise: 0.44,
+          ly: 0.12,
+          dof: 0.6,
+          pad: 0.15
+        },
         // up the dune's back: low behind her, looking along the slope to the sky and the sea on its far side. The beach
         // stays behind the ridge, on the other hand
         {
@@ -1159,7 +1181,20 @@ export default {
         },
         { name: 'pier', zone: [15.6, -7, 23.4, 0.7], span: 13.5, tall: 8, rise: 0.4 }, // out on Ko's landing: looking down on the water, the gull and the seal
         // before Captain Ko: low and close, so his ship towers over her
-        { name: 'schip', zone: [5.0, -3.4, 10.6, -1.0], ax: 7.4, fx: 0.4, span: 11.5, tall: 8, rise: 0.12, riseTall: 0.22, ly: 1.45, dof: 0.6, range: 3, pad: 0.4 },
+        {
+          name: 'schip',
+          zone: [5.0, -3.4, 10.6, -1.0],
+          ax: 7.4,
+          fx: 0.4,
+          span: 11.5,
+          tall: 8,
+          rise: 0.12,
+          riseTall: 0.22,
+          ly: 1.45,
+          dof: 0.6,
+          range: 3,
+          pad: 0.4
+        },
         { name: 'vuurtoren', zone: [11.1, -6.7, 16.5, -1.75], span: 21, tall: 13, rise: 0.24, ly: 2.6 }, // by the lighthouse: back far enough to see its lamp
         pool.shot, // by the bathing bay: a little lower and closer (lagoon.js)
         { name: 'strand', span: 15, tall: 8.5, rise: 0.32 }
@@ -1186,12 +1221,13 @@ export default {
         lookout: [crest, ZC],
         foot: [landing + 0.6, ZC],
         castle: [-3.5, 4.3],
+        toddler: [-5.1, 5.7],
         light: [13.8, -1.85],
         gull: [-9.4, 2.7],
         pier: [19.4, -5.7],
         dune: [-9, -4.6],
         crab: [4.6, 3.6],
-        turtle: [-6.4, 5.4],
+        turtle: [-7.3, 5.2],
         club: [0, -3.85],
         captain: [5.8, -2.2],
         spade: [-1.2, 4.4],
