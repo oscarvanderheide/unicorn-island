@@ -364,7 +364,7 @@ export default {
       );
       wear.position.z = 0.03;
       g.add(wear);
-      return { k, g, mat, wear, fall: -1, shake: 0, shown: null };
+      return { k, g, mat, wear, fall: -1, shake: 0, nod: 0, shown: null };
     });
     const paintPic = (k, snap) => {
       const q = pics[k];
@@ -661,6 +661,13 @@ export default {
         const [kx, ky] = fingerOn(cx, cy, CRANK[2]);
         if (Math.hypot(kx - CRANK[0], ky - CRANK[1]) < 0.56) return crankDrag.start(cx, cy);
         if (!settled()) return false;
+        const [px, py] = fingerOn(cx, cy, PIC.z);
+        if (Math.abs(py - PIC.y) < 0.32 && Math.abs(px) < 3.5 * PIC.gap) {
+          // (a picture of the playbill: it nods forward a moment, no more)
+          pics[clamp(Math.round(px / PIC.gap) + 3, 0, 6)].nod = 1;
+          sfx.knock();
+          return false;
+        }
         const n = onStage(cx, cy) || inTray(cx, cy);
         if (!n) return false;
         held = { n, cx, cy, sx: cx, sy: cy, moved: false, sub: { [n]: [0, 0] }, x: 0, y: 0, to: null };
@@ -810,11 +817,11 @@ export default {
     };
     // one sheet of nothing in front of the whole theatre takes the finger, and works out what is under it
     const glass = new THREE.Mesh(
-      new THREE.PlaneGeometry(6.6, 3.2),
+      new THREE.PlaneGeometry(6.6, 3.8),
       new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, transparent: true, opacity: 0 })
     );
     glass.userData.live = true;
-    on(glass, 0, 1.4, 0.5);
+    on(glass, 0, 1.7, 0.5);
     S.drag(glass, drag);
     // (for a controller, which has no finger: the crank a place on, the cord)
     S.tap(crank, () => free() && !turning && ((rollTo = Math.round(roll) + 1), sfx.click()), 'zwengel');
@@ -1722,7 +1729,7 @@ export default {
     flyKey.scale.setScalar(0.9);
     T.add(flyKey);
     const PATH = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, BOARDS + 0.4, Z_PLAY),
+      new THREE.Vector3(0, BOARDS, Z_PLAY),
       new THREE.Vector3(-0.35, BOARDS + 0.55, -0.1),
       new THREE.Vector3(0.1, 1.75, 0.9),
       new THREE.Vector3(1.7, 1.95, 0.8),
@@ -1735,7 +1742,7 @@ export default {
       new THREE.Vector3(3.1, 1.7, 0.75),
       new THREE.Vector3(1.6, 1.9, 0.8),
       new THREE.Vector3(0.3, 1.7, 0.2),
-      new THREE.Vector3(0, BOARDS + 0.2, Z_PLAY)
+      new THREE.Vector3(0, BOARDS, Z_PLAY)
     ]);
     const flyOut = () => {
       roll = rollTo = MEMORIES[6].at;
@@ -1765,9 +1772,11 @@ export default {
         ahead = w > 0 ? BACKWAY.getPoint(ease(Math.min(1, w + 0.02))) : PATH.getPoint(ease(Math.min(1, u + 0.02))),
         s = 1 + 0.25 * clamp((at.z - Z_PLAY) / 1.6, 0, 1),
         r = clamp(-(ahead.x - at.x) * 2.2, -0.3, 0.3),
-        y = at.y + wob(time, 5, 0.03);
-      place(extra.baby, at.x, y, at.z, s, r, t < 0.9);
-      place(extra.wings, at.x, y + 0.16 * s, at.z - 0.05, s, r, false, 0.85 + Math.sin(time * 15) * 0.25);
+        y = at.y + wob(time, 5, 0.03) * part(t, 1.2, 2);
+      place(main.baby, at.x, y, at.z, s, r, t < 1.25 || w >= 1);
+      main.baby.frame(0);
+      main.wings.frame(0);
+      place(main.wings, at.x, y + 0.16 * s, at.z - 0.05, s, r, false, 0.85 + Math.sin(time * 15) * 0.25);
       if (t - dt < 0.9 && t >= 0.9) {
         sfx.neigh();
         sfx.flutter();
@@ -1795,8 +1804,7 @@ export default {
       if (w >= 1) {
         shutTo = 1;
         if (shut >= 1) {
-          extra.baby.g.visible = extra.wings.g.visible = false;
-          show = null;
+                    show = null;
           roll = rollTo = home;
           for (const n of NAMES) settle(n, true);
           shutTo = 0;
@@ -1979,6 +1987,14 @@ export default {
       for (const n of NAMES) {
         const q = main[n];
         if (busyShow && show.first[n]) continue;
+        if (show && show.phase === 'out') {
+          // (the unicorn is flying, see stepOut; whoever else stands on this stage waits in the wings)
+          if (n === 'baby' || n === 'wings') continue;
+          if (scene()[n]) {
+            q.g.visible = false;
+            continue;
+          }
+        }
         q.wig = Math.max(0, q.wig - dt * 1.6);
         q.pop = Math.min(1, q.pop + dt * 4);
         if (lift && lift[n]) {
@@ -2054,7 +2070,9 @@ export default {
         q.shake = Math.max(0, q.shake - dt);
         const flutter = clue && clue.k === q.k ? arc(clue.t / 2.4) : 0;
         q.g.rotation.z = Math.sin(q.shake * 26) * Math.min(1, q.shake) * 0.05;
-        q.g.scale.setScalar(1);
+        q.nod = Math.max(0, q.nod - dt * 1.8);
+        q.g.rotation.x = arc(1 - q.nod) * 0.3;
+        q.g.scale.setScalar(1 + arc(1 - q.nod) * 0.05);
         if (q.fall > -9 && q.wear.visible && (q.fall > -1 || q.fall < -1) && snaps[q.k]) {
           const was = q.fall;
           q.fall += dt;
@@ -2174,6 +2192,7 @@ export default {
             plays,
             clue: clue ? clue.k : null,
             key: had('sleutel-2'),
+            flier: show && show.phase === 'out' && main.baby.g.visible ? main.baby.g.position.toArray().map(q => +q.toFixed(2)) : null,
             reward: reward.busy()
           }),
           /** (for tests) where a thing is on the screen (its middle), the crank, the cord, or a spot on the boards */

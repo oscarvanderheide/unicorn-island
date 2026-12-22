@@ -12,7 +12,7 @@ const WAYS = [
   [['night', [['nest', 0], ['egg', 'nest']]], ['night', [['anna', 1.1], ['egg', 0.8], ['nest', -0.4]]]],
   [['orchard', [['baby', 0.6], ['fenna', -0.6], ['apple', 'fenna']]], ['orchard', [['baby', 0], ['apple', 'baby']]]],
   [['wood', [['witch', 0], ['feathers', 'witch']]], ['wood', [['witch', 0.1], ['anna', -0.9], ['feathers', 'anna'], ['baby', 1.1]]]],
-  [['sky', [['baby', 0], ['wings', 'baby']]], ['sky', [['fenna', -0.8], ['baby', 0.6], ['wings', 'fenna']]]]
+  [['sky', [['baby', 0], ['wings', 'baby']]], ['sky', [['fenna', -0.8], ['baby', 0.2], ['wings', 1.1]]]]
 ];
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
@@ -129,7 +129,7 @@ export default async function (t) {
   };
 
   if (only.includes('rules')) {
-    await open('test&new&');
+    await open('new&');
     const r = await t.ev(`(async()=>{const p=await import('./theaterplay.js');const hit=p.MEMORIES.map(()=>0);let n=0,none=0,long=0;
       const kinds=new Set();const S=['anna','fenna','witch','egg','baby','pumpkin','nest'],I=[0,'apple','mushroom','feathers','hen','wings'];
       for(let pl=0;pl<6;pl++)for(let a=0;a<7;a++)for(let b=0;b<7;b++)for(let c=0;c<7;c++){if(a===b||b===c||a===c)continue;for(const i of I)for(let w=0;w<(i?3:1);w++){
@@ -205,20 +205,20 @@ export default async function (t) {
     ok(s && JSON.stringify(s.scene) === was, 'the cord again ends it, and everything is where it was', s);
   }
   if (only.includes('first')) {
-    await open('test&new&');
+    await open('new&');
     for (const k of [0, 1, 2, 3]) await solve(k, 0);
     await t.shot('tmp-shots/th-four.png');
   }
   if (only.includes('other')) {
-    await open('test&new&');
+    await open('new&');
     const ks = (process.env.K || '0,1,2,3,4,5').split(',').map(Number);
     for (const k of ks) await solve(k, 1);
     await t.shot('tmp-shots/th-other.png');
   }
   if (only.includes('rest')) {
-    await open('test&new&');
+    await open('new&');
     await snap([0, 1, 2, 3]);
-    await open('test&');
+    await open('');
     let s = await st();
     ok(s.back.filter(Boolean).length === 4, 'four of them back from the save', s.back);
     for (const k of [4, 5, 6]) await solve(k, 0);
@@ -229,10 +229,13 @@ export default async function (t) {
     await t.shot('tmp-shots/th-final1.png');
     s = await until(q => q.show === 'out', 60);
     ok(!!s, 'the little unicorn flies out');
+    const far = [];
     for (const i of [1, 2, 3, 4]) {
-      await nap(1900 / +(process.env.SPEED || 1));
+      await nap(1700 / +(process.env.SPEED || 1));
+      far.push((await st()).flier);
       await t.shot(`tmp-shots/th-out${i}.png`);
     }
+    ok(far.every(Boolean) && far.some(q => q[0] > 3), 'over the audience, in sight all the way', far);
     s = await until(q => q.key, 20);
     ok(!!s, 'and brings the mint key', await st());
     s = await until(q => !q.show && !q.reward, 20);
@@ -245,27 +248,33 @@ export default async function (t) {
     ok(!s.final && s.key && s.back.every(Boolean), 'nothing of it is undone', s);
   }
   if (only.includes('save')) {
-    await open('test&new&');
+    await open('new&');
     const a = await build('sky', [['egg', -0.5], ['wings', 'egg'], ['anna', 0.9]]);
     const b = await build('cave', [['witch', 0.2], ['hen', 'witch']]);
     await solve(0, 0);
-    await open('test&');
+    await open('');
     const s = await st();
     ok(s.place === 'cave' && s.back[0] && !s.back[1], 'back at the same place, with the picture that was found', s);
-    ok(JSON.stringify(s.scenes[3]) === JSON.stringify(a), 'and the unfinished scene in the sky', [a, s.scenes[3], b]);
+    const flat = q => JSON.stringify(Object.entries(q).sort());
+    ok(flat(s.scenes[3]) === flat(a), 'and the unfinished scene in the sky', [a, s.scenes[3], b]);
     await t.shot('tmp-shots/th-save.png');
   }
   if (only.includes('quit')) {
-    await open('test&new&');
+    await open('new&');
     await build('sky', [['baby', 0], ['wings', 'baby']]);
     await cord();
     await until(q => q.show === 'play', 9);
-    await t.ev(`__p.watch('excuse', 6)`);
-    await t.ev(`__p.go ? __p.go('kasteeltrap','start') : 0`);
+    // (out over the mat at the front, down onto the stair, and in at the door again)
+    await t.key('ArrowDown', 1600);
     await nap(2500);
-    console.log('     went to', (await t.ev('__p.info()')).set);
-    await t.ev(`__p.go ? __p.go('kasteelpuzzel2','start') : 0`);
-    await nap(2500);
+    const out = (await t.ev('__p.info()')).set;
+    ok(out === 'kasteeltrap', 'she walks out of the room in the middle of it', out);
+    await t.shot('tmp-shots/th-out-door.png');
+    await t.key('ArrowUp', 1600);
+    await nap(3500);
+    const inn = (await t.ev('__p.info()')).set;
+    ok(inn === 'kasteelpuzzel2', 'and in again', inn);
+    await t.shot('tmp-shots/th-back.png');
     const s = await st();
     ok(!s.show && s.shut === 0 && s.scene.wings?.[1] === 'baby', 'away in the middle of a play: curtain open, all as she built it', s);
   }
