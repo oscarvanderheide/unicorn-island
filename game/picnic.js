@@ -158,12 +158,35 @@ export function picnic(S, x, y, z, guests) {
       f.thing = true;
       return f;
     };
-  const basket = card2('appels', THINGS.mand, -0.55, -0.48),
+  const basket = card2('appels', THINGS.mand, -0.78, -0.48),
     bowl = card2('noten', THINGS.schaal, -0.95, -0.06);
-  card2('picknickappel0', THINGS.appel, 0.5, -0.38);
-  card2('picknickpeer', THINGS.peer, 0.7, -0.3);
-  const cake = card2('picknicktaart', TAART, -0.2, -0.5),
-    cone = card2('picknickijs', IJS, 0.2, -0.48);
+  // (two of everything, one for each girl: what they take leaves the cloth, and when it is gone the picnic is over. Oscar,
+  // 2026-12-23)
+  const cake = card2('picknicktaart', TAART, -0.38, -0.5),
+    cake2 = card2('picknicktaart2', TAART, -0.04, -0.52),
+    cone = card2('picknickijs', IJS, 0.26, -0.48),
+    cone2 = card2('picknickijs2', IJS, 0.48, -0.5),
+    apple0 = card2('picknickappel0', THINGS.appel, 0.68, -0.38),
+    apple1 = card2('picknickappel1', THINGS.appel, 0.9, -0.34);
+  // what lies there of each kind: the girl's first, her sister's second (the nuts: the bowl goes with the second)
+  const LAID = { appel: [apple0, apple1], taart: [cake, cake2], ijs: [cone, cone2], noot: [null, bowl] };
+  let stock = { appel: 2, taart: 2, ijs: 2, noot: 2 },
+    sat = 0,
+    empty = 0,
+    eggDown = false;
+  const left = () => Object.values(stock).some(n => n > 0);
+  const takeOne = kind => {
+    if (!stock[kind]) return false;
+    const card = LAID[kind][2 - stock[kind]];
+    stock[kind]--;
+    if (card) card.g.visible = false;
+    if (kind === 'appel' && !stock.appel) basket.g.visible = false;
+    return true;
+  };
+  const layAgain = () => {
+    stock = { appel: 2, taart: 2, ijs: 2, noot: 2 };
+    for (const c of [basket, bowl, cake, cake2, cone, cone2, apple0, apple1]) c.g.visible = true;
+  };
   const [wx, wz] = S.at([x, z]);
   let mode = null,
     t = 0,
@@ -173,7 +196,8 @@ export function picnic(S, x, y, z, guests) {
     apples = 0,
     nuts = 0;
   const seats = [
-    [wx - 1.25, wz - 0.15],
+    // (the hedgehog's: clear of the cloth and the bowl, Oscar, 2026-12-23)
+    [wx - 1.7, wz - 0.1],
     [wx + 1.3, wz + 0.1],
     [wx - 1.0, wz - 1.1],
     // (between the two girls, at the back: behind her sister it could hardly be seen)
@@ -196,7 +220,7 @@ export function picnic(S, x, y, z, guests) {
   let turn = 0,
     idle = 0; // what she takes by herself, round and round
   const food = new Set();
-  for (const o of [basket, bowl, cake, cone])
+  for (const o of [basket, bowl, cake, cake2, cone, cone2, apple0, apple1])
     o.g.traverse(m => {
       if (m.isMesh) food.add(m);
     });
@@ -390,6 +414,24 @@ export function picnic(S, x, y, z, guests) {
       }
     }
   };
+  /** the egg waits on the cloth between the two girls while they eat: hopping after her, a squirrel ran through it */
+  const setEgg = down => {
+    if (down === eggDown) return;
+    eggDown = down;
+    S.eggInNest(down ? [wx + 0.08, y + 0.05, wz + 0.25] : null);
+  };
+  const getUp = () => {
+    mode = 'off';
+    t = 0;
+    coming = null;
+    going = { t: 0, since: 0, n: 0 };
+    sisDone();
+    if (eat) {
+      held[eat.kind].g.visible = false;
+      eat = null;
+    }
+    setEgg(false);
+  };
   const done = F => {
     F.g.visible = false;
     F.g.scale.setScalar(1);
@@ -453,6 +495,8 @@ export function picnic(S, x, y, z, guests) {
           idle = Math.max(idle, PAUSE - 1.6);
           sits++;
           cheered = false;
+          sat = empty = 0;
+          setEgg(true);
           sfx.hop();
           invite();
         }
@@ -464,28 +508,26 @@ export function picnic(S, x, y, z, guests) {
         girl.lift = 0.03;
         girl.poseName = 'sit';
         stepEat(dt);
+        sat += dt;
         if (eat) idle = 0;
-        else if ((idle += dt) > PAUSE) {
+        else if (left() && (idle += dt) > PAUSE) {
           idle = 0;
-          take(NEXT[turn % NEXT.length])();
+          let k = turn;
+          while (!stock[NEXT[k % NEXT.length]]) k++;
+          take(NEXT[k % NEXT.length])();
         } // she helps herself: the next thing on the cloth
+        // all eaten, and everybody has been (or has had long enough): a moment, and they get up
+        if (!left() && !eat && !sis.eat && (cheered || sat > 45) && (empty += dt) > 3) {
+          getUp();
+          return;
+        }
         if (!cheered && guests.every(q => q.guest.there())) {
           cheered = true;
           S.coins.reward('picknick', wx, y + 1.1, wz);
           sfx.chime();
           S.confetti(wx, y + 0.9, wz, ['#f4a6c4', '#f8dde4', '#f2c65c'], 12, undefined, 2.2);
         } // everybody is here
-        if (inp.act || inp.x) {
-          mode = 'off';
-          t = 0;
-          coming = null;
-          going = { t: 0, since: 0, n: 0 };
-          sisDone();
-          if (eat) {
-            held[eat.kind].g.visible = false;
-            eat = null;
-          }
-        }
+        if (inp.act || inp.x) getUp();
         return;
       }
       const k = Math.min(1, t / 0.28);
@@ -501,6 +543,10 @@ export function picnic(S, x, y, z, guests) {
   };
   const sitDown = then => {
     if (S.playing()) return;
+    if (!left()) {
+      sfx.rustle();
+      return;
+    } // (all eaten: it is laid again once she has been away)
     S.walkThen(
       wx - SITS,
       wz + 0.95,
@@ -522,11 +568,11 @@ export function picnic(S, x, y, z, guests) {
       return;
     } // (tapped before she sat: she takes it the moment she sits)
     if (mode === 'sit') {
-      if (!eat) {
+      if (!eat && takeOne(kind)) {
         eat = { kind, t: 0, n: 0 };
         turn = NEXT.indexOf(kind) + 1;
         sfx.hop();
-        if (sis.mode === 'sit' && !sis.eat) sis.eat = { kind, t: -0.35, n: 0 };
+        if (sis.mode === 'sit' && !sis.eat && takeOne(kind)) sis.eat = { kind, t: -0.35, n: 0 };
       }
     } else if (!S.playing()) sitDown(take(kind));
   };
@@ -555,6 +601,9 @@ export function picnic(S, x, y, z, guests) {
       }
     }),
     step({ dt }) {
+      if (!mode && Math.hypot(girl.x - wx, girl.z - wz) > 9 && Object.values(stock).some(n => n < 2)) layAgain();
+      // (taken away while she sat: the egg goes after her again)
+      if (eggDown && S.playing() !== toy) setEgg(false);
       if (S.playing() !== toy) {
         stepSis(dt);
         stepGuests(dt);
