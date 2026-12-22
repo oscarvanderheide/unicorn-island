@@ -155,7 +155,7 @@ export default {
     let scales = null;
     S.door(
       'trap',
-      [-0.6, -D / 2 + 0.02, 0.6, -D / 2 + 0.5],
+      [-0.6, -D / 2 + 0.02, 0.6, -D / 2 + 0.7],
       [0, -D / 2 + 1.1],
       [0, -1],
       false,
@@ -280,9 +280,9 @@ export default {
 
     /* ---------------- the chests: cut card, three along the walls ---------------- */
     const CHESTS = [
-      [-3.65, 0.2, 0.9],
+      [-3.68, 0.08, 0.9],
       [-3.55, 1.75, 1.0],
-      [3.65, 0.2, -0.9]
+      [3.68, 0.08, -0.9]
     ]; // [x, z, turned]
     // what lies at the bottom of each, when the gold is out
     const ODD = [
@@ -600,16 +600,16 @@ export default {
     ];
     root.add(slab(strip(0.68, -D / 2 + 0.1, D / 2 - 0.5), 0.008, 0.008, P(GOLD), P(GOLD2)));
     root.add(slab(strip(0.58, -D / 2 + 0.1, D / 2 - 0.5), 0.013, 0.006, P('#bf6673'), P('#a9525f')));
-    const PARK = [3.4, 1.65];
+    const PARK = [3.15, 2.12];
     // the scales, and where their treasures lie: [heap, across, how many steps up, forward]
     const LIE = {
       kroon: [0, 0.02, 3, 0.02],
-      buidel: [0, -0.3, 1, 0.56],
-      hoefijzer: [0, 0.36, 1, 0.56],
+      buidel: [0, -0.22, 1, 0.58],
+      hoefijzer: [0, 0.4, 1, 0.54],
       theepot: [1, 0, 3, 0.02],
-      staaf: [1, -0.6, 1, 0.44],
-      robijn: [1, -0.12, 1, 0.6],
-      beker: [1, 0.36, 1, 0.56]
+      staaf: [1, -0.66, 1, 0.4],
+      robijn: [1, -0.2, 1, 0.58],
+      beker: [1, 0.25, 1, 0.58]
     };
     const lie = name => {
       const [hi, dx, k, dz] = LIE[name],
@@ -617,6 +617,19 @@ export default {
       return [q.x + dx, ((k * q.h) / STEPS) * q.body.scale.y, q.z + dz];
     };
     scales = weegschaal(S, { room: 'schatkamer', x: SX, z: SZ, stand: STAND, home: lie, lamp: stairLamp });
+    // a tap anywhere in the stair's doorway: up she goes, or as far as the scales while they stand in front of it
+    const doorway = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 2.1), new THREE.MeshBasicMaterial({ visible: false }));
+    doorway.userData.live = true;
+    put(doorway, 0, 1.05, -D / 2 + 0.05);
+    S.tap(
+      doorway,
+      () => {
+        if (S.playing()) return;
+        if (scales.open()) S.walkThen(...S.at([0, -D / 2 + 0.45]), () => S.through('trap'), 0.5);
+        else S.walkThen(...S.at(STAND), () => {}, 0.6);
+      },
+      'trapdeur'
+    );
     // here and there the gold catches the light
     const glints = [
       [-3.75, 0.62, -1.0],
@@ -830,9 +843,9 @@ export default {
         { ...roomShot('schatkamer', 10.9, 8.4), az: -0.35, fx: 0.12, ly: 0.35, rise: 0.33 }
       ],
       spots: {
-        kist0: [-3.65, 0.4, 0.2],
+        kist0: [-3.68, 0.4, 0.08],
         kist1: [-3.55, 0.4, 1.75],
-        kist2: [3.65, 0.4, 0.2],
+        kist2: [3.68, 0.4, 0.08],
         kroon: [CX, 0.95 - LOW, CZ],
         goudberg: [-3.3, 0.4, -1.62],
         stair: [0, 1.0, -D / 2 + 0.1]

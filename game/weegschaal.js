@@ -834,7 +834,8 @@ export function weegschaal(S, o) {
         idle = 0;
         if (!up) {
           // (a finger that rests on it is no tap)
-          if (time - t0 < 0.6) heft(q);
+          // from the other end of the room she comes over first, where everything is big enough for a finger
+          if (time - t0 < 0.6) girl.z - OZ > 0.3 ? come() : heft(q);
           return;
         }
         const p = panAt(cx, cy);

@@ -30,7 +30,7 @@ export default async function (t) {
   const rest = () => until(`Math.abs(__p.toy('weegschaal').omega) < .004`, 9);
 
   if (part('look')) {
-    await open(); await shot('room'); await come(); await shot('near');
+    await open(); await shot('room'); await tap(await pt((await W()).spots.kroon)); ok(await until(`__p.shots().on === 'schaal'`, 6), 'a tap on a treasure from the door: she comes over first'); await t.sleep(3000); await shot('near');
     const w = await W(), size = {}; for (const [n, p] of Object.entries(w.spots)) size[n] = (await pt(p)).map(Math.round); console.log('treasures on the screen', JSON.stringify(size));
     console.log('her and the shot', JSON.stringify((await t.ev('__p.info()')).girl), (await t.ev('__p.shots()')).on);
     const sol = await t.ev(`__p.call('weegschaal', 'solutions')`); console.log('level: ' + sol.map(l => l.join(' + ')).join(' | '));
@@ -55,7 +55,7 @@ export default async function (t) {
     ok(await until(`(__p.tap('goudbergje'), true)`, 1), 'the heap still jingles');
     await t.ev('(location.reload(), 1)'); await up(); let w = await W(); ok(w.open, 'after a reload the stair is still free'); await shot('reload');
     await come(); await shot('reload-near'); await until(`__p.toy('weegschaal').sunk === 1`, 2);
-    const s = await pt([-260, 0.9, 490 - 2.3]); await tap(s); ok(await until(`__p.info().set === 'kasteeltrap'`, 8), 'a tap on the door: up to the stair'); await t.sleep(1500);
+    for (let i = 0; i < 2 && (await t.ev('__p.info()')).set === 'schatkamer'; i++) { await tap(await pt([-259.52, 0.02, 490 - 1.95])); await until(`__p.info().set === 'kasteeltrap'`, 5); } ok((await t.ev('__p.info()')).set === 'kasteeltrap', 'a tap on the carpet at the door: up to the stair'); await t.sleep(1500); await t.ev(`__p.keys(['s'])`); ok(await until(`__p.info().set === 'schatkamer'`, 8), 'and down again, out between the pans'); await t.ev('__p.keys([])'); await t.sleep(1500); await shot('down'); await t.sleep(1500);
   }
   if (part('other')) {
     await open(); await come(); await onto('buidel'); await onto('robijn'); await onto('beker'); await film('b-');
