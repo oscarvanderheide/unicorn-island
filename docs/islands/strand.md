@@ -25,6 +25,8 @@ been written down yet.
 - **The grass mound** is the only lawn on the island; nothing holds it there but the kite.
 - On the wrong side of a fence: nothing. The dive spot and its red and white ring lie outside the floats on purpose.
 
+**A plan for the west and middle sand** (not built, 2026-12-22): [strand-sand-plan.md](strand-sand-plan.md).
+
 **2026-12-21** Captain Ko thinks of the chest and shows a chart. Tap him again to see it until the snorkel is found.
 The chart has only a red cross, between the parasol and the castle: no trail and no shells (Oscar). On the sand five
 shells at (-8.8, 5.6) mark the spot. Digging there works independently, and once she knows
@@ -40,7 +42,7 @@ The inventory below describes the earlier beach.
 
 Map: `SETS=strand node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as of 2026-12-01 is next to this file
 (`strand-map.jpg`, `strand-map-labels.jpg`). The map is in the world's measure. `set-strand.js` uses its own: world = set +
-(43.65, 33.53). Coordinates below are the set's own, as in the code.
+(63.65, 33.53). Coordinates below are the set's own, as in the code.
 
 ## What is there now
 
