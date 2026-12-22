@@ -6,6 +6,16 @@ Before designing or rearranging an island, an area or a story beat, load the `is
 
 Until 2026-12-01 this game was branch `paper` of the repository `eenhoornland`, whose `main` is the older pixel-art game ("Eenhoornland 1.x"). Its history came along; that repository now only holds the pixel game, and its old address /eenhoornland/paper/ forwards here.
 
+## What the game is inspired by
+
+Oscar, 2026-12-22:
+
+- **Zelda: Link's Awakening**: exploration and adventure.
+- **Lumino City**: style.
+- **Paper Mario**: style.
+- **Pok Pok**: open-ended play.
+- **Final Fantasy 7**: camera work that makes things really feel big or small.
+
 ## Designing and checking play
 
 For Castle Island read `docs/islands/kasteel-plan.md` before proposing or changing anything there. It includes the mist and landing rules and takes precedence over older castle layouts and the general single-gate default. It is a plan for future assignments. Work only on the part Oscar requests.
