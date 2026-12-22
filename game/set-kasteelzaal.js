@@ -87,7 +87,7 @@ const STAGE_X = [WEST, -7.4],
   ],
   EDGE = [0.2, 0.12],
   ROWS = [2.95, 3.32, 3.69];
-const HALL_SHOT = { ...roomShot('kasteelzaal', 9.4, 7.2), rise: 0.55, riseTall: 0.7, fx: 0.55 }, // (from higher up: the hall's floor shows, Oscar: "maybe lift the camera a bit higher")
+const HALL_SHOT = { ...roomShot('kasteelzaal', 9.4, 7.2), rise: 0.55, riseTall: 0.7, fx: 0.38 }, // (from higher up: the hall's floor shows, Oscar: "maybe lift the camera a bit higher")
   // the wing: stage and sleeping king in one still picture
   STAGE_SHOT = {
     name: 'podium',
@@ -1369,7 +1369,7 @@ export default {
       lane: 0.55,
       wait: [-11.95, 0.9],
       rests: [-11.0, -10.1, -9.2],
-      sheet: [-7.2, 0.7],
+      sheet: [-7.95, 1.35],
       podium: [-9.9, 1.5],
       folk,
       live: () => !awake() && unfolding < 0 && winT < 0 && S.where() === 'kasteelzaal' && !S.flying(),
@@ -1441,6 +1441,8 @@ export default {
         for (const q of folk) q.f.hopV = 2.4;
         S.confetti(king.x, 2.9, king.z, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 24, S.starGeo, 2.6);
       }
+      // (the chandelier, if she let it down, hangs before the doors: up it goes)
+      if (at(1.9)) chLow = false;
       if (at(2.4)) {
         // (he points the way: his arm up, turned to the doors)
         king.face = 1;

@@ -207,9 +207,14 @@ scene.add(...lamps);
 
 /* ---------------- backdrop: painted sky, card hills, clouds on strings ---------------- */
 const skyMat = new THREE.ShaderMaterial({
-  uniforms: { t: { value: tex(paperCanvas(256, 11, 300, 1.4), 3) }, eve: { value: 0 } },
+  uniforms: {
+    t: { value: tex(paperCanvas(256, 11, 300, 1.4), 3) },
+    eve: { value: 0 },
+    wet: { value: 0 },
+    grey: { value: new THREE.Color('#b9c2c8') }
+  },
   vertexShader: `varying vec2 vUv; varying float vY; void main(){ vUv=uv; vY=(modelMatrix*vec4(position,1.)).y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `uniform sampler2D t; uniform float eve; varying vec2 vUv; varying float vY;
+  fragmentShader: `uniform sampler2D t; uniform float eve, wet; uniform vec3 grey; varying vec2 vUv; varying float vY;
     void main(){
       float h=clamp((vY+1.)/9.,0.,1.);
       vec3 dayLo=vec3(1.,.84,.68), dayHi=vec3(.42,.74,.78);
@@ -217,7 +222,7 @@ const skyMat = new THREE.ShaderMaterial({
       vec3 dayMid=vec3(.97,.93,.80); vec3 day=mix(mix(dayLo,dayMid,smoothstep(.0,.35,h)),dayHi,smoothstep(.35,.9,h));
       vec3 c=mix(day, mix(eveLo,eveHi,smoothstep(.0,.6,h)), eve);
       float p=texture2D(t,vUv*vec2(6.,2.)).r; c*=.86+.16*p;
-      gl_FragColor=vec4(pow(c,vec3(2.2)),1.);
+      gl_FragColor=vec4(mix(pow(c,vec3(2.2)),grey,wet*.7),1.);
     }`,
   side: THREE.BackSide,
   depthWrite: false,
@@ -876,8 +881,8 @@ const HIDES = {
   ],
   kasteel: [
     // (the valley, the lake's north path, the court: seek.js asks only those she can get to)
-    [116.0, 11.6],
-    [136.2, 1.9],
+    [114.6, 7.6],
+    [133.0, 1.9],
     [150.4, -17.6]
   ]
 };
@@ -8079,6 +8084,8 @@ function frame(now) {
   skies.step(dt);
   rains.step(dt, rainTarget);
   skyMat.uniforms.eve.value = eve;
+  // (the painted sky goes as grey as what is beyond it: from high up at the castle its edge is in the picture)
+  skyMat.uniforms.wet.value = rains.rain;
   post.uniforms.eve.value = eve;
   post.uniforms.wet.value = rains.rain;
   scene.background.copy(skyTop[0]).lerp(skyTop[1], eve);
@@ -8122,7 +8129,10 @@ function frame(now) {
     if (r > 0.001 || rainbowK > 0.001) {
       const fx = -Math.sin(camYaw),
         fz = -Math.cos(camYaw),
-        D = Math.min(30, Math.max(12, Math.hypot(girl.x - camera.position.x, girl.z - camera.position.z) + 6));
+        near = Math.min(30, Math.max(12, Math.hypot(girl.x - camera.position.x, girl.z - camera.position.z) + 6)),
+        // (`beyond`: an island with something tall on it, the castle, has its weather hang behind that)
+        D = near + (set.beyond || 0),
+        big = D / near;
       const spot = (side, far) => [camera.position.x + fx * far - fz * side, camera.position.z + fz * far + fx * side];
       // (the height at which a point at x, z is `sy` up the screen, -1..1)
       const heightFor = (x, z, sy) => {
@@ -8146,9 +8156,10 @@ function frame(now) {
         across = skyV.set(ax - fz, ay, az + fx).project(camera).x - skyV.set(ax, ay, az).project(camera).x;
       rainClouds.forEach(c => {
         hang(c, (c.userData.side * D) / 22, D - 0.5 + c.userData.far * 0.3, 0.66 + (c.userData.y - 3.4) * 0.12, 0);
+        c.scale.setScalar(big);
         c.position.y += lerp(26, 0, r);
       });
-      const k = Math.min(2, 0.62 / Math.max(0.01, 7.2 * Math.abs(across)));
+      const k = Math.min(2 * big, 0.62 / Math.max(0.01, 7.2 * Math.abs(across)));
       rainbow.scale.setScalar(k);
       hang(rainbow, 0, D, 0.93, 7.2 * k);
       rainbow.position.y += lerp(26, 0, rainbowK);

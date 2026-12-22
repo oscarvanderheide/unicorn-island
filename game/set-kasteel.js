@@ -175,7 +175,8 @@ export default {
         [4.6, FZ],
         [13.4, FZ],
         [18.2, -14.6],
-        [21.4, -14.9]
+        [20.6, -14.9],
+        [21.5, -16.1]
       ],
       1.2,
       743
@@ -288,7 +289,7 @@ export default {
     const LAND = [-21.2, 9];
     roses(
       Array.from({ length: 13 }, (_, k) => (k / 13) * 6.283)
-        .filter(a => !(Math.cos(a) > 0.5 && Math.sin(a) > -0.2 && Math.sin(a) < 0.8))
+        .filter(a => !(Math.cos(a) > 0.3 && Math.sin(a) > -0.2 && Math.sin(a) < 0.97))
         .map(a => [LAND[0] + 0.1 + Math.cos(a) * 1.6, LAND[1] + Math.sin(a) * 1.25]),
       0
     );
@@ -319,7 +320,7 @@ export default {
       box(4.6 / 12 + 0.02, 0.26, 0.16, STONE.cope, x, h + 0.02, 3.98);
     }
     // the grotto: dark stone inside, a round of blocks about its mouth
-    box(1.9, 1.2, 0.1, '#5e5560', 12.6, 0, 1.96);
+    box(1.7, 1.08, 0.1, '#5e5560', 12.6, 0, 1.96);
     for (const s of [-1, 1]) box(0.1, 1.1, 2.0, '#6d636e', 12.6 + s * 0.92, 0, 2.95);
     {
       const arc = (rx, ry, n) =>
@@ -563,6 +564,7 @@ export default {
       shadow: { follow: 20 },
       back: BACK,
       sky: 3,
+      beyond: 22,
       mayLand: mayLand(stage),
       mayStand: mayStand(stage),
       step(e) {
@@ -647,7 +649,7 @@ export default {
         }),
         V('weide', [-17.2, 9.6, -6.6, 15], { ax: -12, fx: 0.4, fz: 0.6, span: 15, tall: 8.5, rise: 0.27, pad: 0.5 }),
         // behind the arch, looked down into over the wall
-        V('hoek', [-11.4, 1.3, -6.2, 6.4], { ax: -8.6, fx: 0.4, fz: 0.5, span: 12.5, tall: 7.5, rise: 0.46, pad: 0.4 }),
+        V('hoek', [-11.4, 1.3, -6.2, 6.4], { ax: -8.6, fx: 0.4, fz: 0.5, span: 11.5, tall: 7.5, rise: 0.95, pad: 0.4 }),
         // the lake, wide, its water in front of her
         V('meer', [-6.2, 1.3, 4.6, 5], {
           ax: 0,

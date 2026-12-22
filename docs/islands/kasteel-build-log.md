@@ -167,3 +167,18 @@ above his crown, where on a phone the buttons in the corner cover the last two. 
 - The bolted golden doors rattle visibly; the music box shows its music by day; the trumpeter is not on the lawn while he is on stage.
 
 Companions (dragon, lamb, fawn, crab) walk round her unicorn and step aside for it instead of standing in it.
+
+## The look review, and what it changed
+
+Somebody who had not built it looked at 48 pictures (every place, the rooms as well).
+
+- Rain: the painted sky goes grey with the rest (its edge was a hard line in the court's sky), and at the castle the clouds hang
+  behind the towers and the mountains (`beyond` in the set) instead of across them. The sky is shared by every island.
+- Just past the arch the picture is from high up: before, the arch stood over her.
+- Two hiding places of hide and seek moved: the urn out of the landing's foreground, the tent away from the swan boat.
+- The workshop's path runs up to it; no rose on the landing's path; two dark corners no longer stick through the grotto's steps.
+- The hall's picture stays further inside the room at its right-hand end; the chandelier goes up by itself when the king wakes (let
+  down, it hung before the golden doors).
+
+Left: in the maze the dragon and she can be hidden to the waist by the hedge in front of her (the maze needs its hedges); the two posts
+of the drawbridge stand before the castle's windows when she is at the door.
