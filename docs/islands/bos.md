@@ -10,7 +10,7 @@ set's own.
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| The old beech's clearing | A meeting of ways in a wood | the beech: the signpost and its ring of earth; round the clearing the hide-and-seek bushes, and a mossy stone on its grass toward the cave (the owl's first hiding place) | hide and seek, and finding the way |
+| The old beech's clearing | A meeting of ways in a wood | the beech: the signpost and its ring of earth; round the clearing the hide-and-seek bushes, and a mossy stone at its south edge by the pines, off every way across it (the owl's first hiding place) | hide and seek, and finding the way |
 | The landing glade | A clearing where a gnome plays the harp for the animals | **Harpist**, grass, north-east: his toadstool seat, the ring of coloured toadstools before him. **Leaf piles**: two side by side on the open grass, west of the ring. **Way out**, north: two sleeping birches bowed over it | the concert: the animals come and sit; jumping in the leaves |
 | The cave's hollow | A rock with a cave in it, where the egg was. The owl keeps watch | **Rock**, grass: the dark mouth, the owl asleep on the ledge, pines close round it. Nothing at the door | the owl's hunt and the walk in |
 | The picnic glade | A picnic by the water. Whoever laid it is not there | **Cloth**, grass: basket and bowl | sitting down to eat |

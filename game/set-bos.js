@@ -666,10 +666,10 @@ export default {
     };
     const WR = M(ROOM0.witch);
     const OWL_HIDES = [
-      // (in the old beech's clearing, at the foot of the way down from the cave: the cave's camera looks from the east, and
-      // further up the way she was seen coming down in that picture. Oscar, 2026-12-22: move the stone)
-      [...along(WAYS[1][0], 0.1, -2.6), 'stone'],
-      [...along(WAYS[3][0], 0.3, 1.0), 'log'], // (beside the way west, a little way along)
+      // (at the south edge of the old beech's clearing, between the ways and on none of them, Oscar 2026-12-22: "the stone
+      // is sort of in the way of a path"; and out of the picture of the cave's camera, which looks from the east)
+      [-3.59, -1.0, 'stone'],
+      [...along(WAYS[3][0], 0.32, 1.7), 'log'], // (beside the way west, clear of it, and out of the picture from the stone)
       [WR[0] + 4.4, WR[1] - 1.2, 'pine'], // (up in a pine at the witch's garden's east side: the wood's own pine nearest this spot)
       [...along(WAYS[9][0], 0.56, -1.65), 'fern'] // (beside the way down from her garden to the nook)
     ];
