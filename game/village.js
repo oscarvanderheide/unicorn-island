@@ -613,7 +613,7 @@ export function wade(S, pts) {
 
 /** a little plank shed at (x, z) on ground y, its door to the south: a pitched roof of two boards, a door that swings
  *  open on the gardener's tools (g.peek() opens it for a moment, g.step(dt) moves it) */
-export function shed(S, x, y, z, col = '#c8a070') {
+export function shed(S, x, y, z, col = '#c8a070', doorCol = '#8fa86a') {
   const g = new THREE.Group(),
     w = 1.5,
     d = 1.2,
@@ -671,7 +671,7 @@ export function shed(S, x, y, z, col = '#c8a070') {
     hinge.position.set(DX + (s * DW) / 2, 0, d / 2 + 0.03);
     hinge.userData.live = true;
     g.add(hinge);
-    hinge.add(card(rect((-s * DW) / 4, DH / 2 + 0.02, DW / 2 - 0.012, DH - 0.02), 0.03, paper('#8fa86a'), edgeMat));
+    hinge.add(card(rect((-s * DW) / 4, DH / 2 + 0.02, DW / 2 - 0.012, DH - 0.02), 0.03, paper(doorCol), edgeMat));
     const knob = box(0.04, 0.04, 0.03, paper('#f2c65c'));
     knob.position.set(-s * (DW / 2 - 0.07), DH * 0.5, 0.03);
     hinge.add(knob);

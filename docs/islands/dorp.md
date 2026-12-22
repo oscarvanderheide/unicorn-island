@@ -217,6 +217,18 @@ Built from their walk round the village:
 - A parent reads on the playground's bench (a tap wakes them, newspaper upside down); the boy keeps going down the slide.
 - A tortoise lives on the fortune teller's islet; the camera stays with her over the bridge there.
 
+- **The postman's letters** ("They end up in weird places, and it's also not clear for each letter where we have to
+  deliver it. So please use color or something, because right now it's way too confusing"). Claude's answer:
+  - Each envelope is one bold colour with a picture on it (red note, purple flower, yellow cat, green leaf, blue heart).
+    The house it is for has a letterbox and a door in that colour with the same picture (`LETTER_DOORS`, `postSign` in
+    `people3.js`). The post office's door is plain wood, so there is one red door.
+  - Picking a letter up, a wrong door, or carrying it for long: she thinks of the very house. Here clear goes before
+    "never show the match" (`puzzle-design`): it is an errand, not a puzzle. A tap on the postman: a letter still out.
+  - They blow off one after the other with a trail of their colour, and lie on open ground beside a way: before the
+    footbridge, before the rose arch, on the square's west side, past the footbridge, at the foot of her stair. Never up
+    on something, in the water or behind a thing. When the village changes, look at the five again (`t-dorp-letters`).
+  - A game taken up again with letters still out had lost them for good: mended (`t-dorp-postload`).
+
 ## From the plan
 
 Moved here from `docs/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.

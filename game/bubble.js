@@ -508,6 +508,8 @@ const TIP_X = 0.5 - 20 / 300,
  *  and go again; she puts her hand under her chin and looks up (a sister's pose 'think', kids.js; the witch has a drawing
  *  of her own, set by her film), sways her head a little from side to side, and hums "hmm-mm" */
 export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false) {
+  // (`ponder` 'pick': every frame of spec is there, and show()'s last argument says which: the houses of the letters)
+  const pick = ponder === 'pick';
   // (`ponder` a number: a little story in pictures instead of the dots, that many seconds each)
   const beat = typeof ponder === 'number' ? ponder : 0.4;
   // one card per side, so the puffs always point back at the head (both cut now: a figure is only made while its island is built)
@@ -548,7 +550,7 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false
       return b;
     },
     on: () => t > 0,
-    show(secs, fig, u = null, s = 1) {
+    show(secs, fig, u = null, s = 1, fr = 0) {
       unsway();
       t = secs;
       pt = 0;
@@ -558,6 +560,7 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false
       side = s;
       b.g.visible = false;
       b = card(s < 0 ? -1 : 1);
+      if (pick) b.setFrame(fr);
       b.hopV = 2.2;
       S.sfx.pop ? S.sfx.pop() : S.sfx.peep();
     },
@@ -579,7 +582,7 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false
       t -= dt;
       b.g.visible = t > 0;
       if (!over) return;
-      if (ponder) {
+      if (ponder && !pick) {
         // the dots: none, one, two, three (held a little), and gone again, a step every 0.4 s
         const was = pt;
         pt += dt;

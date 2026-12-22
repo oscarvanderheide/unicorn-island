@@ -8,7 +8,7 @@ export default async function (t) {
   for (let i = 0; i < 60 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1500);
   const until = async (js, secs, what) => {
-    for (let i = 0; i < secs * 4; i++) { if (await t.ev(js)) return true; await t.sleep(250); }
+    for (const end = Date.now() + secs * 1000; Date.now() < end; ) { if (await t.ev(js)) return true; await t.sleep(250); }
     no('timed out: ' + what); return false;
   };
   const st = () => t.ev(`__p.toy('postbode')`);
@@ -19,19 +19,16 @@ export default async function (t) {
     await t.shot('tmp-shots/post-square.png');
   }
   await t.ev(`__p.toyDo('postbode', 'tap')`);
-  await until(`__p.toy('postbode').letters.every(l => l[0] === 'lie' || l[0] === 'high')`, 60, 'letters landed');
+  await until(`__p.toy('postbode').letters.every(l => l[0] === 'lie')`, 60, 'letters landed');
   const s0 = await st(); console.log('landed', JSON.stringify(s0.letters));
   const doors = { 0: 'muzikant', 1: 'raam', 2: 'oma', 3: 'shed', 4: 'home' };
   for (let i = 0; i < 5; i++) {
-    const [mode, x, z] = (await st()).letters[i];
+    const [, x, z] = (await st()).letters[i];
     await t.ev(`__p.placeAt(${x + 1.2}, ${z + 0.6})`); await t.sleep(4000);
     if (!process.env.SKIP) await t.shot(`tmp-shots/post-letter${i}.png`);
-    if (mode === 'high') {
-      await t.ev(`__p.toyDo('postbode', 'tapLetter', ${i})`);
-      await until(`__p.toy('postbode').letters[${i}][0] === 'lie'`, 20, 'letter ' + i + ' fell');
-    }
     await t.ev(`__p.toyDo('postbode', 'tapLetter', ${i})`);
     if (!(await until(`__p.toy('postbode').held === ${i}`, 90, 'picked up ' + i))) continue;
+    if (!process.env.SKIP) { await t.sleep(1500); await t.shot(`tmp-shots/post-think${i}.png`); }
     // a wrong door first (knock), then the right one
     if (i === 1) {
       await t.ev(`__p.toyDo('postbode', 'tapHouse', 'oma')`); await t.sleep(8000);

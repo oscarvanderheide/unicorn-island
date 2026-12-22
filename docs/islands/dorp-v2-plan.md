@@ -51,6 +51,7 @@ Oscar said yes to all five questions (2026-12-20 19:00 UTC) and asked for a post
   waters her flowers now and then. A ginger cat (`dorpskat`) on grandma's sill purrs at a tap.
 - The postman (`postbode`) walks his round along the doors (z -3.0), opening each, and rests by the post office. The
   accordion man moved into the gap between the clothes shop and the window lady's house: in front of her door he hid her.
+- (The letters were redone on 2026-12-22, see `dorp.md`; the spots and stamps below are the old ones.)
 - Letters (optional, nothing waits on them): the first tap on the postman blows his five letters all over: in the
   park's hedge by the arch, on the fruit stall's awning, in the brook against the west footbridge, on the scarecrow's
   hat, by the old babies' pen. Up-high ones flutter down at a tap. Each has a stamp the colour of its door (muzikant,

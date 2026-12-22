@@ -9,10 +9,11 @@
 //             window box; when she comes near, or taps the window, she waves.
 //   postman   walks his round from the post office along the houses, stops at each door, and the door opens for the post.
 //   letters   the thread (optional, nothing waits on it; Oscar: "yeah sounds great but its optional right?"): the first tap on
-//             the postman, his bag flies open and his letters blow away all over the village. Each has a stamp the colour
-//             of the door it goes to; she finds them (in the park's hedge, on the fruit stall's roof, in the brook at the
-//             footbridge, on the scarecrow's hat, in the grass by the old babies' pen) and brings each to its door. All
-//             five home: his cap is hers (Oscar: "maybe get postman cap/hat as a reward for delivering all letters").
+//             the postman, his bag flies open and his letters blow away, one after the other, each with a trail of its own
+//             colour. They come down beside the ways round the square. An envelope has the colour and the picture of the
+//             house it goes to, and so have that house's letterbox and door; when she picks one up she thinks of the house.
+//             All five home: his cap is hers (Oscar: "maybe get postman cap/hat as a reward for delivering all letters").
+import { bubbleOver } from './bubble.js';
 import { PEOPLE3, PROPS3, LETTER_DOORS } from './people3.js';
 
 /** the windows' life. houses: { key: townhouse }; peek: { key: { win, fig } } somebody who looks out of window `win` */
@@ -141,9 +142,9 @@ export function sillCat(S, x, y, z) {
 }
 
 /** the postman and his letters. o: { houses: { key: townhouse }, office: key of his house, round: [[x, z], ...] his walk
- *  along the houses (a stop at each door is a point marked { door: key }), spots: [[x, y, z, fall]] where each letter
- *  lands (fall: it lies up high and flutters down at a tap), doors: { key: index of LETTER_DOORS } who gets which letter,
- *  deliver(i) when letter i is taken in: the door's own answer, given back true when it took it } */
+ *  along the houses (a stop at each door is a point marked { door: key }), spots: [[x, y, z]] where each letter comes
+ *  down, doors: { key: index of LETTER_DOORS } who gets which letter, boxes: { key: [x, y, z] } where its letterbox
+ *  stands, deliver(key, i) when letter i is taken in: the door's own answer } */
 export function postman(S, o) {
   const f = S.figure('postbode', PEOPLE3.postbode),
     home = o.round[0];
@@ -161,60 +162,96 @@ export function postman(S, o) {
     const L = S.figure('brief' + i, PROPS3.brief);
     L.thing = true;
     L.g.visible = false;
-    // (one that lands on someone, the scarecrow's hat: it belongs against him)
-    if (o.on && o.on[i]) L.with = o.on[i];
-    return { L, i, mode: 'away', fly: null, at: o.spots[i], t: Math.random() * 6 };
+    L.setFrame(i);
+    return { L, i, mode: 'away', fly: null, at: o.spots[i], spot: i, t: Math.random() * 6 };
   });
+  // the letterboxes: a tap brings her letter there, as a tap on the house does; without one the box gives a little hop
+  const boxes = {};
+  for (const [key, [x, y, z]] of Object.entries(o.boxes)) {
+    const i = o.doors[key],
+      b = S.figure('bus-' + key, PROPS3['bus' + i]);
+    b.x = x;
+    b.z = z;
+    b.floatY = b.y = y;
+    S.solid({ x, z, r: 0.12 });
+    b.onTap = () => {
+      if (tapHouse(key)) return;
+      b.hopV = 1.2;
+      S.sfx.click && S.sfx.click();
+    };
+    boxes[i] = b;
+  }
+  // which house a letter goes to, in her thoughts; and which letter is still out, in his
+  const where = bubbleOver(S, 'brief-adres', PROPS3.adres, 0, 1.7, 'pick'),
+    which = bubbleOver(S, 'brief-zoek', PROPS3.brief, 0, 0.95, 'pick');
+  const think = secs => held && where.show(secs, S.girl, null, 1, held.i);
   let held = null,
     lastFound = 0,
+    carried = 0,
+    asked = 0,
     cheer = 0;
   const place = l => {
     const [x, y, z] = l.at;
     l.L.x = x;
     l.L.z = z;
     l.L.floatY = l.L.y = y;
-    l.mode = l.at[3] ? 'high' : 'lie';
+    l.mode = 'lie';
     l.L.g.visible = true;
   };
-  // after a reload: the letters not yet home lie where they blew to
-  {
-    const g = gear();
-    if (g.drop && !g.cap) for (const l of letters) if (!g.got.includes(l.i)) place(l);
-  }
+  /** letter l flies in a bow from where it is to `to`, in `secs`, `up` high, and then `then()` */
+  const send = (l, to, secs, up, then, wait = 0) => {
+    l.mode = 'fly';
+    l.fly = { from: [l.L.x, l.L.y, l.L.z], to, secs, up, then, t: -wait, puff: 0 };
+  };
   const blow = () => {
     const g = gear();
     g.drop = true;
     S.save();
     S.sfx.whoosh && S.sfx.whoosh();
     S.sfx.gust && setTimeout(() => S.sfx.gust(), 200);
+    // (one after the other, slow enough to look after each)
     letters.forEach((l, k) => {
-      l.L.g.visible = true;
-      l.fly = { from: [f.x, (f.y || 0) + 1.0, f.z], t: -k * 0.12 };
-      l.mode = 'fly';
+      l.L.x = f.x;
+      l.L.z = f.z;
+      l.L.floatY = l.L.y = (f.y || 0) + 1.0;
+      send(
+        l,
+        l.at,
+        2.4,
+        2.2,
+        () => {
+          l.mode = 'lie';
+          S.confetti(l.L.x, l.L.y + 0.2, l.L.z, [LETTER_DOORS[l.i]], 6, S.circleGeo, 1.2);
+        },
+        k * 0.8
+      );
     });
   };
   const pickUp = l => {
-    if (held === l) return;
-    if (held) place(held); // (one at a time: the other goes back where it lay)
+    if (held === l || l.mode !== 'lie') return;
+    if (held) {
+      // (one at a time: the other goes down where this one lay)
+      // (a step beside it, not under her feet; and back on the spot itself when this one lay beside it)
+      const was = held,
+        [sx, sy, sz] = o.spots[l.spot];
+      was.spot = l.spot;
+      was.at = l.at[0] === sx ? [sx + 0.75, sy, sz] : [sx, sy, sz];
+      was.L.with = S.girl;
+      l.L.with = was.L;
+      send(was, was.at, 0.5, 0.4, () => (was.mode = 'lie'));
+    }
     held = l;
     l.mode = 'held';
     // (it comes up into her hand, not there at once)
     l.take = { from: [l.L.x, l.L.y, l.L.z], t: 0 };
-    lastFound = 0;
+    lastFound = carried = 0;
     S.sfx.flutter ? S.sfx.flutter() : S.sfx.pop();
+    think(4.5);
   };
   letters.forEach(l => {
     l.L.onTap = () => {
-      if (l.mode === 'high') {
-        // up high: a tap and it flutters down to the ground in front
-        l.mode = 'fall';
-        l.fly = { from: [l.L.x, l.L.y, l.L.z], to: [l.at[0], l.at[4] ?? 0, l.at[2] + 0.6], t: 0 };
-        S.sfx.flutter ? S.sfx.flutter() : S.sfx.swish(2);
-        return;
-      }
-      // (one that lies where she cannot stand, on the brook's water: she takes it from the dry spot given with it)
-      const from = l.at[5] || [l.L.x, l.L.z];
-      if (l.mode === 'lie') S.walkThen(from[0], from[1], () => pickUp(l), l.at[5] ? 0.3 : 0.55);
+      if (l.mode === 'lie') S.walkThen(l.L.x, l.L.z, () => pickUp(l), 0.55);
+      else if (l.mode === 'held') think(4);
     };
   });
   /** she taps house `key` (or its door, or a window): with the right letter she brings it; with another the door stays
@@ -225,33 +262,43 @@ export function postman(S, o) {
     if (want === undefined) return false;
     const at = o.doorAt(key);
     const l = held;
-    S.walkThen(at[0], at[1], () => {
-      if (held !== l) return;
-      if (want !== l.i) {
-        // not this door: a knock, nobody comes, the letter stays in her hand
-        S.sfx.knock ? S.sfx.knock() : S.sfx.thud();
-        return;
-      }
-      held = null;
-      l.mode = 'home';
-      l.L.g.visible = false;
-      const g = gear();
-      if (!g.got.includes(l.i)) g.got.push(l.i);
-      o.deliver && o.deliver(key, l.i);
-      S.sfx.chime();
-      S.confetti(at[0], 1.2, at[1] - 0.4, ['#f4a6c4', '#f2c65c', LETTER_DOORS[l.i]], 12, S.heartGeo, 2);
-      S.coins.reward('brief-' + l.i, at[0], 1, at[1]);
-      cheer = 1.6;
-      if (g.got.length >= LETTER_DOORS.length && !g.cap) setTimeout(capTime, 900);
-      S.save();
-    }, 0.4);
+    S.walkThen(
+      at[0],
+      at[1],
+      () => {
+        if (held !== l) return;
+        if (want !== l.i) {
+          // not this door: a knock, nobody comes, the letter stays in her hand
+          // (and she thinks again of the house it is for)
+          S.sfx.knock ? S.sfx.knock() : S.sfx.thud();
+          think(4);
+          return;
+        }
+        held = null;
+        where.hide();
+        const g = gear();
+        if (!g.got.includes(l.i)) g.got.push(l.i);
+        S.save();
+        // into the letterbox it goes, and then the house answers
+        const b = boxes[l.i];
+        send(l, [b.x, b.y + 0.5, b.z + 0.03], 0.55, 0.45, () => {
+          l.mode = 'home';
+          l.L.g.visible = false;
+          b.hopV = 1.4;
+          o.deliver && o.deliver(key, l.i);
+          S.sfx.chime();
+          S.confetti(b.x, b.y + 1.0, b.z, ['#f4a6c4', '#f2c65c', LETTER_DOORS[l.i]], 12, S.heartGeo, 2);
+          S.coins.reward('brief-' + l.i, at[0], 1, at[1]);
+          cheer = 1.6;
+        });
+      },
+      0.4
+    );
     return true;
   };
   // all five home: he walks up to her, cheers, and his cap is hers
-  let capWalk = false;
-  function capTime() {
-    capWalk = true;
-  }
+  let capWalk = false,
+    capWait = 0.9;
   const giveCap = () => {
     const g = gear();
     g.cap = true;
@@ -273,6 +320,13 @@ export function postman(S, o) {
     }
     wave = 1.2;
     S.sfx.hello && S.sfx.hello();
+    // later: with a letter in her hand she thinks of its house again; else he thinks of one that is still out
+    if (held) return void think(4.5);
+    const out = letters.filter(l => l.mode === 'lie');
+    if (!out.length) return;
+    const l = out[asked++ % out.length];
+    which.show(3.5, f, null, 1, l.i);
+    l.t = 0;
   };
   const walkTo = (tx, tz, dt) => {
     const dx = tx - f.x,
@@ -311,6 +365,12 @@ export function postman(S, o) {
       wave -= dt;
       cheer -= dt;
       lastFound += dt;
+      // a game taken up again: the letters not yet home lie where they blew to (the save is read after the island is
+      // built, so this is seen here and not at the start: they used to be gone for good)
+      if (g.drop && !g.cap) for (const l of letters) if (l.mode === 'away' && !g.got.includes(l.i)) place(l);
+      // the last one in its box: a moment, and he sets off with his cap
+      if (g.got.length >= LETTER_DOORS.length && !g.cap && !letters.some(l => l.mode === 'fly') && !capWalk)
+        capWalk = (capWait -= dt) <= 0;
       // the evening: he goes in at his own door and stays in for the night
       const bagless = g.drop && !g.cap;
       if (capWalk) {
@@ -349,26 +409,37 @@ export function postman(S, o) {
               : 0
             : 0;
       f.setFrame(fr);
-      // the letters: blowing away, lying and fluttering now and then (more after a long while), falling, carried
+      for (const [i, b] of Object.entries(boxes)) b.setFrame(g.got.includes(+i) ? 2 : g.drop ? 1 : 0);
+      // carrying one for a long while: she thinks of its house once more
+      if (held && (carried += dt) > 25) {
+        carried = 0;
+        think(3.5);
+      }
+      where.step(dt);
+      which.step(dt);
+      // the letters: blowing away, lying and fluttering now and then (more after a long while), carried
       for (const l of letters) {
         const L = l.L;
-        if (l.mode === 'fly' || l.mode === 'fall') {
-          l.fly.t += dt;
-          const u = Math.max(0, Math.min(1, l.fly.t / (l.mode === 'fly' ? 1.8 : 0.9))),
-            to = l.mode === 'fly' ? [l.at[0], l.at[1], l.at[2]] : l.fly.to,
-            [ax, ay, az] = l.fly.from;
-          L.x = ax + (to[0] - ax) * u;
-          L.z = az + (to[2] - az) * u;
-          L.floatY = L.y = ay + (to[1] - ay) * u + Math.sin(u * Math.PI) * (l.mode === 'fly' ? 3.5 : 0.3);
-          L.tilt = Math.sin(l.fly.t * 9) * 0.4 * (1 - u);
-          if (u >= 1) {
-            if (l.mode === 'fall') {
-              l.at = [to[0], to[1], to[2]];
-              l.mode = 'lie';
-            } else l.mode = l.at[3] ? 'high' : 'lie';
-            L.tilt = 0;
+        if (l.mode === 'fly') {
+          const w = l.fly;
+          w.t += dt;
+          L.g.visible = w.t >= 0;
+          const u = Math.max(0, Math.min(1, w.t / w.secs)),
+            [ax, ay, az] = w.from;
+          L.x = ax + (w.to[0] - ax) * u;
+          L.z = az + (w.to[2] - az) * u;
+          L.floatY = L.y = ay + (w.to[1] - ay) * u + Math.sin(u * Math.PI) * w.up;
+          L.tilt = Math.sin(w.t * 6) * 0.3 * (1 - u);
+          // a trail of paper dots in its colour
+          if (w.secs > 1 && w.t > 0 && (w.puff -= dt) <= 0) {
+            w.puff = 0.12;
+            S.confetti(L.x, L.y + 0.2, L.z, [LETTER_DOORS[l.i]], 1, S.circleGeo, 0.4);
           }
-        } else if (l.mode === 'lie' || l.mode === 'high') {
+          if (u >= 1) {
+            L.tilt = 0;
+            w.then();
+          }
+        } else if (l.mode === 'lie') {
           // a little flutter every few seconds gives it away to who looks; more, and a rustle, once she has searched a while
           l.t -= dt;
           const long = lastFound > 50,
@@ -379,7 +450,7 @@ export function postman(S, o) {
             if (long && near) S.sfx.rustle && S.sfx.rustle();
           }
           l.wig = Math.max(0, (l.wig || 0) - dt);
-          L.tilt = l.wig > 0 ? Math.sin(l.wig * 30) * (long ? 0.35 : 0.18) : 0;
+          L.tilt = 0.1 + (l.wig > 0 ? Math.sin(l.wig * 30) * (long ? 0.35 : 0.18) : 0);
           L.floatY = L.y = l.at[1] + (l.wig > 0 ? Math.abs(Math.sin(l.wig * 15)) * 0.06 : 0);
         } else if (l.mode === 'held') {
           const h = S.hand(),

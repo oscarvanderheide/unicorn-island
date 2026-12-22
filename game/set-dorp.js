@@ -45,7 +45,7 @@ import { cardField } from './cardfield.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, windowLady, sillCat, postman } from './villagers.js';
 import { paperBoat, waterWheel, reeds, rushes, nest } from './brook.js';
-import { PEOPLE3 } from './people3.js';
+import { PEOPLE3, LETTER_DOORS } from './people3.js';
 import { pen } from './pen.js';
 import { flock, bubbles } from './walkfx.js';
 import { keeps } from './gifts.js';
@@ -949,6 +949,7 @@ export default {
 
     /* ---------------- her house, on the terrace ---------------- */
     const HOUSE = cottage(S, HX, H_HIGH, HZ, 'voordeur', {
+      door: LETTER_DOORS[4],
       onTap: () => (post && post.tapHouse('home')) || HOUSE.toggle()
     }); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
     const parcel = S.figure('kerstpak-cadeau', { ...CARDS5.cadeau, size: 0.95 });
@@ -1042,7 +1043,7 @@ export default {
         gable: 'step',
         wall: '#f2d0d8',
         roof: '#b85c48',
-        door: '#9B7FD0',
+        door: LETTER_DOORS[1],
         shutter: '#8fb8b0',
         seed: 2,
         yaw: 0.14
@@ -1054,7 +1055,7 @@ export default {
         gable: 'bell',
         wall: '#d8ecd0',
         roof: '#7a8f9a',
-        door: '#c0504d',
+        door: LETTER_DOORS[0],
         shutter: '#e8d9a8',
         seed: 1,
         yaw: -0.105
@@ -1065,7 +1066,7 @@ export default {
         gable: 'step',
         wall: '#f5e6b0',
         roof: '#9a4a3a',
-        door: '#d9706c',
+        door: '#9a7350',
         shutter: '#5f86b0',
         seed: 4,
         yaw: -0.33
@@ -1077,7 +1078,7 @@ export default {
         gable: 'point',
         wall: '#d9e3f0',
         roof: '#c27a5a',
-        door: '#e2b04a',
+        door: LETTER_DOORS[2],
         shutter: '#7fa6c9',
         seed: 3,
         yaw: -0.56
@@ -1182,7 +1183,7 @@ export default {
     lay(blob(2.2, 18.9, 3.75, 3.5, 871, 48, 0.05), paper('#d8c294'));
     const theWell = well(S, WELL[0], H_GRASS, WELL[1]);
     const SHED = [3.5, 17.6];
-    const theShed = shed(S, SHED[0], H_GRASS, SHED[1]);
+    const theShed = shed(S, SHED[0], H_GRASS, SHED[1], undefined, LETTER_DOORS[3]);
     const theStall = stall(S, ...STALL, H_GRASS, KEEPER); // the fruit cart and its picker (props.js)
     // the crates of apples by the east lane give her one to hold (seek.js)
     S.shared.pickApple = (from, stand) => theStall.stack.pick(from, stand);
@@ -1524,17 +1525,29 @@ export default {
       post = postman(S, {
         houses: HOUSES,
         round,
-        // where each letter blows to: in the park's hedge by the arch, on the lantern by the lane south, in the brook against the
-        // footbridge, on the flower field's fence, in the grass by the old babies' pen (x, y, z, up high, the ground under it)
-        // (the one in the brook floats on the water against the bridge's upstream side; she takes it from the north bank,
-        // the sixth entry: where she stands for it)
+        // where each letter comes down: on open ground beside a way she walks, never up on something or in the water
+        // (Oscar, 2026-12-22: "They end up in weird places"). By the lane south before the footbridge, before the rose
+        // arch, on the square's open west side, on the gardens' lawn past the footbridge, at the foot of the stair to her house
         spots: [
-          [-14.2, H_GRASS + 0.02, -4.1],
-          [-0.7, 1.95, 5.65, true, H_GRASS],
-          [-2.8, BROOK_Y + 0.03, 7.85, false, H_GRASS, [-2.95, 7.2]],
-          [-9.2, H_GRASS + 0.42, 18.4, true, H_GRASS],
-          [PEN[0] - 0.5, H_HIGH + 0.02, PEN[3] + 0.5]
-        ],
+          [-2.5, 5.3],
+          [-9.5, 2.3],
+          [-2.6, 1.7],
+          [-3.1, 12.3],
+          [-2.6, -2.9]
+        ].map(([x, z]) => [x, H_GRASS, z]),
+        // the letterboxes, each beside its door in the door's colour
+        boxes: {
+          ...Object.fromEntries(
+            ['muzikant', 'raam', 'oma'].map(k => {
+              const hh = HOUSES[k],
+                // (grandma's on the other side of her door: her bench stands on this one)
+                [x, z] = hh.loc(hh.doorX + (k === 'oma' ? -0.62 : 0.62), hh.d / 2 + (k === 'oma' ? 0.14 : 0.3));
+              return [k, [x, H_GRASS, z]];
+            })
+          ),
+          shed: [SHED[0] + 1.2, H_GRASS, SHED[1] + 0.95],
+          home: [HOUSE.x + 0.72, H_HIGH, HOUSE.z + HOUSE.d / 2 + 0.5]
+        },
         doors: { muzikant: 0, raam: 1, oma: 2, shed: 3, home: 4 },
         doorAt: k =>
           k === 'home' ? [HOUSE.x, HOUSE.z + HOUSE.d / 2 + 0.55] : k === 'shed' ? SHED_DOOR : HOUSES[k].doorAt,
