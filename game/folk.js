@@ -1542,7 +1542,7 @@ export function witch(S, x, z, house = null) {
   const settle = () => {
     here = true;
     S.solid({ x, z, r: 0.34 });
-    broom.lean(home[0] - 1.02, home[1] + 0.12);
+    broom.lean(home[0] - 1.75, home[1] + 0.12);
   }; // (her broom leans beside her while she is on foot)   // (she is simply there: met before, or the potion made)
   const count = () => Object.values(have).filter(Boolean).length;
   const put = kind => {

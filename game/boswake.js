@@ -318,8 +318,8 @@ export function forestWake(S, o) {
   function broken(dt) {
     const t0 = tuneT;
     tuneT += dt;
-    // (with no string at all there is nothing to sound: a shrug, one low note, his head hung)
-    if (tied && t0 <= 0) sfx.tune('E4 G4 A4', 'harp', 0.4, 0.32);
+    // (his broken tune, heard across the glade until she meets him; his hands stay off an empty harp: people2.js)
+    if (t0 <= 0) sfx.tune('E4 G4 A4', 'harp', 0.4, 0.32);
     if (t0 < 1.25 && tuneT >= 1.25) sfx.tune('A2:.6', 'guitar', 0.4, 0.3);
     pose = tuneT < 0.4 ? 1 : tuneT < 0.8 ? 0 : tuneT < 1.25 ? 1 : tuneT < 3.6 ? 3 : 0;
     if (tuneT >= 3.6) tuneT = -1;
