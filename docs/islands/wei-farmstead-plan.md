@@ -28,4 +28,5 @@ hide-and-seek spots; the rolled bales move into the barn's end of the yard.
 
 As drawn, then spread further after the first pictures were still too crowded: the island reaches further north and
 east, the knoll was taken out, and a peacock walks by the house and barn. game/farmstead.js holds the buildings.
-The village still has its own well, vegetable rows and scarecrow: what takes their place there is not decided.
+The vegetable garden, scarecrow and soup pot then moved here from the village, whose field became a flower garden
+(picked into her bouquet). The kite moved to the south lawn.

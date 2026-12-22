@@ -231,6 +231,8 @@ export function cardField(S, kinds, bunch = null, o = {}) {
           card: big => held(c.kind, c.v, big)
         });
       };
+      // (a card picked by something else than a tap on it: the village's flower rows, farm.js)
+      me.take = pick;
       if (B() && cards.some(c => c.pick)) {
         S.tap(mesh, hit => {
           // (no hit: a finger that just missed, or the controller's ✕: the flower nearest her, if one is close)

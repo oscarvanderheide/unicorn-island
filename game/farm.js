@@ -15,6 +15,7 @@
 import { THREE, paper, slab, blob, facet, PAPER } from './kit.js';
 import { THINGS } from './things.js';
 import { VEG, KINDS, SPROUT } from './veg.js';
+import { BLOOMS } from './bloomcards.js';
 import { cutout, piece, rng } from './cut.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
 
@@ -285,14 +286,16 @@ export function cardOf(kind) {
   return m;
 }
 
-export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = null }) {
+// (o.bloom: a card field of flowers (bloomcards.js, with a bouquet): the rows grow flowers, picked into her bouquet, in
+// place of vegetables: the village's flower garden. o.tag: a second garden's figures get names of their own)
+export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = null, bloom = null, tag = '' }) {
   const { girl, sfx } = S;
   /* ---------------- the watering can: a paper card like everything she holds (things.js: empty, full, pouring) ---------------- */
-  const can = S.figure('gieter', THINGS.gieter);
+  const can = S.figure(tag + 'gieter', THINGS.gieter);
   const C = { at: S.at(canAt), held: false, full: 0, hop: 0 };
   // an empty can and something to water: she thinks of the well (Oscar, 2026-12-21: the little blue that is missing from
   // the can was hard to see)
-  const wellThought = bubbleOver(S, 'denkt-put', THOUGHTS.put, 0, 1.35);
+  const wellThought = bubbleOver(S, tag + 'denkt-put', THOUGHTS.put, 0, 1.35);
   const thinkWell = () => {
     wellThought.show(2.8, girl);
     sfx.peep();
@@ -333,7 +336,7 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
   let bag = [];
   const nextKind = () => {
     if (!bag.length) {
-      bag = KINDS.slice();
+      bag = bloom ? Object.keys(BLOOMS) : KINDS.slice();
       for (let i = bag.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [bag[i], bag[j]] = [bag[j], bag[i]];
@@ -364,8 +367,30 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
       const grown = {};
       const [wx, wz] = S.at([rx + px, rz]);
       const sp = { row, kind: null, sg, sprout, grown, x: wx, z: wz, stage: 0, grow: 0, back: 0 };
+      if (bloom) {
+        // a flower of every kind waits here, put away; the one that grew shows
+        sp.cards = {};
+        for (const kind of Object.keys(BLOOMS)) {
+          const c = bloom.add(kind, rx + px, y + 0.03, rz + 0.02, {
+            scale: 1.15,
+            onPick: c => {
+              c.back = 0;
+              sp.stage = -1;
+              sp.back = 30;
+              pulled++;
+              sp.show();
+            }
+          });
+          sp.cards[kind] = c;
+        }
+      }
       sp.show = () => {
         sprout.visible = sp.stage === 1;
+        if (bloom) {
+          for (const k in sp.cards) bloom.show(sp.cards[k], sp.stage === 2 && k === sp.kind);
+          mound.visible = sp.stage === 0 || sp.stage === 1;
+          return;
+        }
         if (sp.stage === 2 && !grown[sp.kind]) {
           grown[sp.kind] = cardOf(sp.kind);
           grown[sp.kind].position.z = 0.02;
@@ -381,6 +406,10 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
     }
     return row;
   });
+  if (bloom) {
+    bloom.build();
+    for (const sp of spots) sp.show();
+  }
   const tapNear = hit => {
     const p = hit && hit.point ? [hit.point.x, hit.point.z] : [girl.x, girl.z];
     tapSpot(spots.slice().sort((a, b) => Math.hypot(a.x - p[0], a.z - p[1]) - Math.hypot(b.x - p[0], b.z - p[1]))[0]);
@@ -529,7 +558,13 @@ export function farm(S, { can: canAt, well: theWell, rows: rowsAt, y = 0, pig = 
   function tapSpot(sp) {
     if (S.playing() || pour || !sp) return;
     if (sp.stage === 2) {
-      S.walkBeside(sp.x, sp.z, () => pull(sp), 0.5, 1.1);
+      S.walkBeside(
+        sp.x,
+        sp.z,
+        () => (bloom ? sp.stage === 2 && bloom.take(sp.cards[sp.kind]) : pull(sp)),
+        0.5,
+        1.1
+      );
       return;
     } // (beside it, so she does not hide what she does)
     if (sp.stage === 1 || sp.grow) {

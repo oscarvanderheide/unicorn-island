@@ -31,11 +31,10 @@ import { buttonFrom } from './potion.js';
 import { swing, slide, seesaw, plane } from './toys.js';
 import { dog, ball } from './dog.js';
 import { sprinkler } from './sprinkler.js';
-import { soupPot } from './soup.js';
 import { sandKids } from './sandkids.js';
 import { duck, butterfly } from './critters.js';
 import { pondSecret } from './pondsecret.js';
-import { farm, cardOf, well, scarecrow } from './farm.js';
+import { farm, well } from './farm.js';
 import { grandma, gardener, fisher, player, father } from './folk.js';
 import { dolphin, turtle } from './critters2.js';
 import { inOval } from './flora.js';
@@ -1173,51 +1172,20 @@ export default {
       [pcx + 0.05, pcz - 0.85],
       [pcx - 0.55, pcz + 0.75]
     ];
-    /* ---------------- the vegetable gardens, in the south (farm.js): the well, the can, three rows to sow, the scarecrow, a shed ----------------
+    /* ---------------- the flower garden, in the south (farm.js): the well, the can, three rows to sow, a shed ----------------
        (the farm's animals live on the meadow's farm now: Oscar, 2026-12-20, "yes, makes sense") */
-    // A farm (Oscar, 2026-12-21: "like think of an actual farm. where would we place things relative to one another";
-    // the plan is Claude's). North, the orchard: the fruit cart at the lane's side among the trees its fruit comes from,
-    // the picker with her basket beside it, the hammock at its quiet far end. South-west, the field: three beds with the
-    // scarecrow among them and a fence down its outer side. South-east, the yard: trodden earth, the shed at its back, the
-    // well on the side of the field it waters, the soup pot with two stools, the woodpile. The gardener dozes in his
-    // barrow at the field's corner, where he stopped on the way in with the harvest.
+    // A flower garden (Oscar, 2026-12-22: the vegetables went to the meadow's farm; "yes, swap them"), kept by the
+    // gardener. North, the orchard: the fruit cart among the trees, the hammock at its quiet far end. South-west, the
+    // field: the rows she sows, a clump of tall flowers at its back, butterflies over it. South-east, the yard: trodden
+    // earth, the shed at its back, the well on the side of the field it waters. The gardener dozes in his barrow.
     const WELL = [0.3, 18.1];
     lay(blob(2.2, 18.9, 3.75, 3.5, 871, 48, 0.05), paper('#d8c294'));
-    const theWell = well(S, WELL[0], H_GRASS, WELL[1]),
-      crow = scarecrow(S, SCARECROW[0], H_GRASS, SCARECROW[1]);
+    const theWell = well(S, WELL[0], H_GRASS, WELL[1]);
     const SHED = [3.5, 17.6];
     const theShed = shed(S, SHED[0], H_GRASS, SHED[1]);
     const theStall = stall(S, ...STALL, H_GRASS, KEEPER); // the fruit cart and its picker (props.js)
     // the crates of apples by the east lane give her one to hold (seek.js)
     S.shared.pickApple = (from, stand) => theStall.stack.pick(from, stand);
-    // by the pot two log stools, by the shed the wood for its fire
-    {
-      const round = (x, y, z, r, h, col, lie) => {
-        const m = put(new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 9), paper(col)), x, y, z);
-        if (lie) m.rotation.x = Math.PI / 2;
-        m.castShadow = m.receiveShadow = true;
-      };
-      for (const [x, z] of [
-        [0.45, 21.0],
-        [2.95, 21.0]
-      ]) {
-        round(x, H_GRASS + 0.13, z, 0.2, 0.26, '#8d6a48');
-        round(x, H_GRASS + 0.265, z, 0.17, 0.012, '#d9b584');
-        S.solid({ x, z, r: 0.22 });
-      }
-      for (const [dx, dy] of [
-        [0, 0],
-        [0.24, 0],
-        [0.48, 0],
-        [0.12, 0.21],
-        [0.36, 0.21],
-        [0.24, 0.42]
-      ]) {
-        round(SHED[0] + 1.15 + dx, H_GRASS + 0.12 + dy, SHED[1] + 0.25, 0.12, 0.6, '#9a6e47', true);
-        round(SHED[0] + 1.15 + dx, H_GRASS + 0.12 + dy, SHED[1] + 0.56, 0.085, 0.012, '#e0bd8c', true);
-      }
-      S.wall(SHED[0] + 1.39, SHED[1] + 0.25, 0.38, 0.34);
-    }
     let theSprinkler = null;
     const WAY_PTS = Object.values(WAYS).flatMap(([line]) => line);
     const live = {
@@ -1245,64 +1213,36 @@ export default {
     const flies = {
       vlinder1: butterfly(S, HX - 3.5, HZ + 0.3, 'v1'),
       vlinder2: butterfly(S, HX + 2.9, HZ + 0.2, 'v2', '#9ed9cf', '#f6efe2'),
-      vlinder3: butterfly(S, F[0] - 2.4, F[1] + 1.6, 'v3', '#f2c65c', '#e98f8f')
+      vlinder3: butterfly(S, F[0] - 2.4, F[1] + 1.6, 'v3', '#f2c65c', '#e98f8f'),
+      vlinder4: butterfly(S, BED[0] - 1.6, BED[1] - 1.2, 'v4', '#bba6ea', '#f6efe2'),
+      vlinder5: butterfly(S, BED[0] + 1.5, BED[1] + 0.8, 'v5', '#f2c65c', '#f4a6c4')
     };
+    const garden = cardField(S, BLOOMS, bunch);
+    {
+      const R = rng(913);
+      for (const [cx, kind, n, spread] of [
+        [BED[0] - 1.45, 'rose', 7, 0.75],
+        [SCARECROW[0], 'sun', 5, 0.6],
+        [BED[0] + 1.45, 'spike', 7, 0.75]
+      ]) {
+        lay(blob(cx, SCARECROW[1], spread + 0.2, 0.5, 880 + n + Math.round(cx), 32, 0.05), paper('#9c7553'));
+        for (let i = 0; i < n; i++)
+          garden.add(
+            kind,
+            cx + (i / (n - 1) - 0.5) * 2 * spread + (R() - 0.5) * 0.12,
+            H_GRASS + 0.02,
+            SCARECROW[1] + (i % 2 ? -0.18 : 0.12) + (R() - 0.5) * 0.1,
+            { scale: 0.95 + R() * 0.2 }
+          );
+      }
+    }
     const theFarm = farm(S, {
+      bloom: garden,
       can: [WELL[0] + 1.1, WELL[1] + 0.85],
       well: theWell,
       rows: [0, 1, 2].map(i => [BED[0], BED[1] - 0.9 + i * 0.95]),
       y: H_GRASS
     }); // (three rows of four holes; what comes up from each is a surprise)
-    // the soup pot over its fire, on the open lawn in front of the rows, a few steps from the gardener's barrow: what she grows goes in, and comes out by the bowl
-    const thePot = soupPot(S, { at: [1.7, 20.7], y: H_GRASS, farm: theFarm });
-    // the neighbours' own plots beside it: dug beds with their rows coming up green, each a little different
-    // (the field's back row, either side of the scarecrow: cabbages and carrots coming up, as hers will)
-    const crops = [
-      [BED[0] - 1.45, 'kool'],
-      [BED[0] + 1.45, 'wortel']
-    ].map(([bx, kind], i) => {
-      const bz = SCARECROW[1];
-      lay(
-        blob(0, 0, 0.95, 0.5, 880 + i, 32, 0.03).map(([px, pz]) => [
-          bx + Math.sign(px) * Math.abs(px / 0.95) ** 0.55 * 0.95,
-          bz + Math.sign(pz) * Math.abs(pz / 0.5) ** 0.55 * 0.5
-        ]),
-        paper('#9c7553')
-      );
-      const g = new THREE.Group();
-      g.userData.live = true;
-      g.position.set(bx, H_GRASS + 0.02, bz);
-      S.root.add(g);
-      // each plant by itself: a tap and she pulls it (Oscar, 2026-12-21: "it's weird that you cannot pick the carrots and
-      // the lettuce that's already there"); another comes up after a while
-      const bed = {
-        g,
-        plants: [-0.56, 0, 0.56].map(dx => {
-          const sg = new THREE.Group();
-          sg.userData.live = true;
-          sg.position.set(dx, 0, 0);
-          sg.add(cardOf(kind));
-          g.add(sg);
-          const p = { sg, back: 0, at: S.at([bx + dx, bz]) };
-          S.tap(sg, () => {
-            if (p.back > 0 || S.playing()) return;
-            S.walkBeside(
-              p.at[0],
-              p.at[1],
-              () => {
-                if (p.back > 0 || !theFarm.pick(kind, p.at[0], p.at[1])) return;
-                p.back = 30;
-                sg.visible = false;
-              },
-              0.5,
-              1.1
-            );
-          });
-          return p;
-        })
-      };
-      return bed;
-    });
     // the field's fence, down its outer side
     picket(
       S,
@@ -1585,17 +1525,16 @@ export default {
         houses: HOUSES,
         round,
         // where each letter blows to: in the park's hedge by the arch, on the lantern by the lane south, in the brook against the
-        // footbridge, on the scarecrow's hat, in the grass by the old babies' pen (x, y, z, up high, the ground under it)
+        // footbridge, on the flower field's fence, in the grass by the old babies' pen (x, y, z, up high, the ground under it)
         // (the one in the brook floats on the water against the bridge's upstream side; she takes it from the north bank,
         // the sixth entry: where she stands for it)
         spots: [
           [-14.2, H_GRASS + 0.02, -4.1],
           [-0.7, 1.95, 5.65, true, H_GRASS],
           [-2.8, BROOK_Y + 0.03, 7.85, false, H_GRASS, [-2.95, 7.2]],
-          [SCARECROW[0], 1.6, SCARECROW[1] + 0.05, true, H_GRASS],
+          [-9.2, H_GRASS + 0.42, 18.4, true, H_GRASS],
           [PEN[0] - 0.5, H_HIGH + 0.02, PEN[3] + 0.5]
         ],
-        on: { 3: crow.f },
         doors: { muzikant: 0, raam: 1, oma: 2, shed: 3, home: 4 },
         doorAt: k =>
           k === 'home' ? [HOUSE.x, HOUSE.z + HOUSE.d / 2 + 0.55] : k === 'shed' ? SHED_DOOR : HOUSES[k].doorAt,
@@ -1922,19 +1861,12 @@ export default {
         for (const c of Object.values(live)) if (!c.f.perched) c.step(e);
         for (const m of mills) m.step(e);
         theFarm.step(e);
-        thePot.step(e);
-        crow.step(e);
+        garden.step(e);
         theFountain.step(e);
         pigeons.step(e);
         fountainBubbles.step(e);
         laneStep();
         for (const b of beds) b.step(e);
-        for (const c of crops)
-          for (const p of c.plants)
-            if (p.back > 0) {
-              p.back -= e.dt;
-              if (p.back <= 0) p.sg.visible = true;
-            }
         bedFlowers.step(e);
         bunch.step(e);
         grass.step(e);
@@ -1983,7 +1915,6 @@ export default {
         bos: bunch,
         gras: grass,
         boerderij: theFarm,
-        soeppan: thePot,
         huizen: HOUSES,
         ramen: win,
         postbode: post,
@@ -1992,7 +1923,6 @@ export default {
         waterrad: theWheel,
         riet: theReeds,
         nestje: theNest,
-        vogelverschrikker: crow,
         wip: theSeesaw,
         swing: theSwing,
         slide: theSlide,
@@ -2130,7 +2060,7 @@ export default {
         shed: [SHED[0] + 0.2, SHED[1] + 1.4],
         well: [WELL[0], WELL[1] + 1.0],
         rows: [BED[0], BED[1] - 0.65],
-        crow: [SCARECROW[0], SCARECROW[1] + 1.1],
+        bloemen: [SCARECROW[0], SCARECROW[1] + 1.1],
         north: [6 * K, -5.5 * K - 3.5],
         east: [8.3 * K + 1.9, 2.4 * K],
         thorns: [8.3 * K + 2.5, 2.4 * K],

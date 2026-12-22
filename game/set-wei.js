@@ -51,8 +51,8 @@ import { butterfly, pig } from './critters.js';
 import { baker, painter, musician } from './folk.js';
 import { yardFeast } from './yardfeast.js';
 import { barn, cowshed, henHouse, yardFence, cart } from './farmstead.js';
-import { well } from './farm.js';
-import { VEG } from './veg.js';
+import { well, farm, scarecrow } from './farm.js';
+import { soupPot } from './soup.js';
 import { bakeryGame } from './bakeui.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { sheep, lamb, otter } from './critters2.js';
@@ -216,8 +216,9 @@ export default {
       [16.7, 7.65, 1.3, 2.3], // the trampoline
       [24.35, 3.47, 1.65, 2.35], // level mud wallow
     ];
-    // the windy knoll's top, clear of the shore on every side so it stands as a round hill: the kite on its crown
-    const KNOLL = [13.0, -11.2];
+    // the kite lies on the open south lawn, where the wind comes in off the sea (Oscar, 2026-12-22: it "doesnt feel right
+    // near the farm house"; the knoll it had there is gone)
+    const KNOLL = [22.4, 7.8];
     const swell = (x, z) =>
       0.72 +
       0.14 * Math.sin(0.55 * x + 0.3) * Math.cos(0.5 * z) -
@@ -1149,7 +1150,7 @@ export default {
       [3.2, 2.0, 0.9]
     ]);
     const calfBottle = bottle(S, [27.65, -1.5, G(27.65, -1.5) - 0.035], field.kalf, [28.0, -2.35]);
-    const rollBale = bale(S, [15.4, -8.6], { hay: [HAY[0], HAY[1], 0.8], onHay: () => hay.burst(0) });
+    const rollBale = bale(S, [12.8, -8.8], { hay: [HAY[0], HAY[1], 0.8], onHay: () => hay.burst(0) });
     const hens = cornHens(S, NEST, corn);
     const bunny = cornBunny(S, BUNNY, corn);
     // the first time, with the egg: the lamb is lost in the corn, and its mother calls at the gate in the hedge. Bring her
@@ -1190,21 +1191,19 @@ export default {
         S.save();
       }
     });
-    {
-      const soil = paper('#9c7553');
-      for (const gz of [-11.6, -10.4, -9.2]) {
-        root.add(slab(blob(16.6, gz, 1.2, 0.3, 611 + Math.round(-gz), 20, 0.08), G(16.6, gz) + 0.03, 0.05, soil, soil));
-        [-0.7, 0, 0.7].forEach((dx, i) => {
-          const kind = gz < -11 ? 'kool' : gz < -10 ? 'wortel' : 'tomaat',
-            v = S.figure('moes-' + kind + i, { ...VEG[kind].ground, frames: 1 });
-          [v.x, v.z] = S.at([16.6 + dx, gz]);
-          v.y = G(16.6 + dx, gz);
-          v.thing = true;
-          v.act = () => v.setFrame(0);
-        });
-      }
-      laid.push(blob(16.6, -10.4, 1.4, 1.8, 612, 24, 0.05));
-    }
+    // the kitchen garden (farm.js): the well, the can, three rows to sow, the scarecrow at their back; what she pulls
+    // goes in the soup pot by the kitchen door (soup.js). (The village's vegetable garden until Oscar had it moved here,
+    // 2026-12-22)
+    const moestuin = farm(S, {
+        tag: 'wei-',
+        can: [15.9, -12.6],
+        well: theWell,
+        rows: [-11.35, -10.4, -9.45].map(gz => [16.6, gz]),
+        y: G(16.6, -10.4)
+      }),
+      crow = scarecrow(S, 17.9, G(17.9, -12.7), -12.7),
+      thePot = soupPot(S, { at: [17.6, -14.6], y: G(17.6, -14.6), farm: moestuin });
+    laid.push(blob(16.6, -10.4, 1.9, 1.8, 612, 24, 0.05));
     // the farm's peacock, strutting along the house and barn; it spreads its tail when she taps it, and now and then
     // by itself (kept north of the picnic's seats)
     const pauw = (() => {
@@ -1214,10 +1213,10 @@ export default {
           S,
           ANIMALS2.pauw,
           [
-            [17.6, -15.4],
-            [21.6, -15.8],
+            [20.8, -16.2],
+            [23.0, -15.6],
             [25.4, -15.2],
-            [21.6, -15.8]
+            [23.0, -15.6]
           ],
           'erfpauw',
           () => {
@@ -1439,7 +1438,9 @@ export default {
         const { dt, tick, stepped } = e;
         stepFieldFolk(dt);
         bakery.step(e);
-        theWell.step?.(e);
+        moestuin.step(e);
+        crow.step(e);
+        thePot.step(e);
         pauw.step(e);
         bake.step(e);
         feast.step(e);
@@ -1506,6 +1507,9 @@ export default {
         });
       },
       toys: {
+        moestuin,
+        vogelverschrikker: crow,
+        soeppan: thePot,
         ...flies,
         ...folk,
         ...herd,
