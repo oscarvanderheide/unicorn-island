@@ -6,6 +6,12 @@ set's own.
 
 **2026-12-19: redone as rooms in a thick wood, with two coves: `bos-rooms-plan.md` (built; it says what changed from the plan). Later that day the island grew by a third, two sleeping birches bowed over the glade's way out took the place of the three sleepy trees (they stand up at the waking), and the harpist got his own place by the fairy ring where the animals come to listen (the plan's first section).**
 
+## Areas now
+
+| Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
+| --- | --- | --- | --- |
+| The old beech's clearing | A meeting of ways in a wood | the beech: the signpost and its ring of earth; round the clearing the hide-and-seek bushes, and a mossy stone on its grass toward the cave (the owl's first hiding place) | hide and seek, and finding the way |
+
 ## Why again
 
 The first layout (2026-12-01, "a dark pine wood with sunny rooms") kept the trees away from every camera, so the middle
