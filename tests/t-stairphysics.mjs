@@ -101,10 +101,14 @@ const up = h => h > BALC.y - 0.02 && h < BALC.y + 0.25;
     if (what) put(id, a1, a2, 0.5); else go(a1, a2, 3);
     if (R() < 0.1) { P.lift.pull = 0; run(1); P.lift.pull = null; }
     run(0.8);
-    for (const a of P.boxes) for (const b of P.boxes) if (a.id < b.id && !(b.id === 'wip' && a.sup === 'wipplank')) {
+    // (one that came down inside another hops out by itself within a second: what counts is whether it stays)
+    const tangled = () => P.boxes.flatMap(a => P.boxes.filter(b => {
+      if (a.id >= b.id || b.id === 'wip' && a.sup === 'wipplank') return false;
       const ox = Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2), oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-      if (ox > 0.08 && oy > 0.08) { if (!inside++) console.log('first inside', before, what ? 'put' : 'go', a1, a2, [H.x, H.z, H.feet, H.sup], a.id, at(a.id), b.id, at(b.id), P.plank), worst = [n, id, a.id, at(a.id), b.id, at(b.id)]; }
-    }
+      return ox > 0.08 && oy > 0.08;
+    }).map(b => [a.id, at(a.id), b.id, at(b.id)]));
+    if (tangled().length) run(1.5);
+    if (tangled().length && !inside++) worst = [n, id, what ? 'put' : 'go', a1, a2, before, tangled(), [H.x, H.z, H.feet, H.sup]];
     if (!P.way(H, { x: 0, y: 0, z: 0 })) { if (!stuck++) console.log('stuck', [n, id, H.x, H.z, H.feet, H.sup], P.boxes.map(b => b.id + ' ' + at(b.id)).join(' | ')); }
   }
   ok(!inside, 'after 300 random moves no two pieces are inside each other', [inside, worst]); ok(!lost, 'she could always step aside', lost); ok(!stuck, 'and she always has a way', [stuck, worst]);

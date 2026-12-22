@@ -20,10 +20,9 @@ import { makeStairs, ROOM, BALC, LIFT, BASK, PLANK, SEE, HER } from './stairphys
 
 const NAME = 'kasteelpuzzel3',
   W = 11,
-  D = 3.4,
+  D = 2.4,
   H = 4.8,
   Z0 = ROOM.z0,
-  LANE = Z0 + 0.49,
   GOLD = '#d9a94f',
   WOOD = '#c39a6b',
   WOOD2 = '#a57d52',
@@ -191,9 +190,13 @@ export default {
           l.rotation.z = m;
           l.castShadow = false;
         }
-      root.add(slab(rect(-3.4, 0.35, 1.6, 1.25), 0.012, 0.01, C('#c98d9d'), C(CREAM)));
-      root.add(slab(rect(-3.25, 0.45, 1.45, 1.15), 0.016, 0.01, C('#dcaab4'), C(CREAM)));
+      root.add(slab(rect(-3.3, 0.02, 1.5, 0.66), 0.012, 0.01, C('#c98d9d'), C(CREAM)));
+      root.add(slab(rect(-3.15, 0.1, 1.35, 0.58), 0.016, 0.01, C('#dcaab4'), C(CREAM)));
     }
+    // (more of the dark table it stands on, for a phone held upright, which sees far down in front of the room)
+    const table = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), C('#2e2635'));
+    table.rotation.x = -Math.PI / 2;
+    put(table, 0, -0.07, 14);
     const lamp = S.lamp(0, '#ffdcae', 11, 1.1);
     lamp.position.set(-0.4, 3.6, 0.7);
 
@@ -577,6 +580,8 @@ export default {
         held = null;
         if (!q) return;
         if (!q.moved) return tapPiece(id, q.at);
+        // (it lands where the finger let go, also after a quick move it had not caught up with yet)
+        if (q.up) P.carry(id, q.tx, q.ty, 0.1);
         P.drop(id);
       },
       cancel() {
@@ -757,7 +762,8 @@ export default {
         z = wz - OZ;
       idle = 0;
       if (z > ROOM.front - 0.12) {
-        const zz = Math.min(z, D / 2 + 0.1);
+        // (on the mat, or anywhere along the front edge: out)
+        const zz = z > D / 2 - 0.46 ? D / 2 + 0.1 : z;
         goTo({ x, y: 0, z: ROOM.front, front: zz }, null);
       } else goTo({ x, y: 0, z });
       return true;
@@ -1256,7 +1262,7 @@ export default {
     };
     return {
       start: [0, D / 2 - 0.95],
-      uni: [-2.2, D / 2 - 0.8],
+      uni: [-2.2, D / 2 - 0.7],
       shadow: { follow: 20 },
       step,
       toys: { puzzel3: toy },
@@ -1264,7 +1270,7 @@ export default {
         {
           ...roomShot(NAME, 12.2, 11.9),
           ax: 0,
-          az: 0,
+          az: 0.33,
           fx: 0,
           fy: 0,
           fz: 0,
@@ -1277,7 +1283,7 @@ export default {
         }
       ],
       spots: { sleutel: [KEY[0], KEY[1], WZ + 0.22], lift: [LIFT.x, BALC.y, Z0], ring: [RING[0], RING[1], RZ] },
-      places: { start: [0, D / 2 - 0.95], middle: [0, 0.3] }
+      places: { start: [0, D / 2 - 0.95], middle: [1.9, 0.35] }
     };
   }
 };

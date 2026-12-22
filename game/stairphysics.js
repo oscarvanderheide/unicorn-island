@@ -13,7 +13,7 @@
 //              platform frees the hook
 // She is in it too, by her weight, her feet and how high she can step.
 
-export const ROOM = { x0: -5.5, x1: 5.5, z0: -0.95, front: -0.2 };
+export const ROOM = { x0: -5.5, x1: 5.5, z0: -0.62, front: 0.13 };
 export const BALC = { x0: 0.7, x1: 3.3, y: 1.55, t: 0.1, half: 0.53 };
 export const LIFT = { x: 1.9, hw: 0.5, t: 0.06, half: 0.4, travel: 1.2 };
 export const BASK = { x: 3.92, hw: 0.5, inner: 0.46, y: 1.23, wall: 0.3, half: 0.42 };
@@ -482,6 +482,8 @@ export function makeStairs() {
    *  can be pushed. alone: the cart comes out from under the chest by itself */
   function slide(id, dx, force = 5.5, alone = false, deep = 0) {
     if (!dx || deep > 5) return 0;
+    // (a plank with her on it, or something on it too heavy to lift, is held where it lies)
+    if (id === 'plank') return 0;
     const dir = Math.sign(dx);
     let ids = carried(id);
     // the chest on its wheels: the two roll as one
@@ -959,7 +961,13 @@ export function makeStairs() {
           out = a.wt < b.wt ? a : b;
         if (ox < 0.05 || oy < 0.07 || a.vy || b.vy) continue;
         out.tangled = (out.tangled || 0) + dt;
-        if (out.tangled < 0.25 || herOn(carried(out.id))) continue;
+        if (out.tangled < 0.25) continue;
+        if (herOn(carried(out.id))) {
+          // (with her on it: it draws clear, and she rides along)
+          const other = out === a ? b : a;
+          slide(out.id, (out.x < other.x ? -1 : 1) * dt * 0.8);
+          continue;
+        }
         out.tangled = 0;
         out.load = heldWith(out.id)
           .slice(1)
@@ -987,6 +995,8 @@ export function makeStairs() {
     stepSee(dt);
     stepPlank(dt);
     untangle(dt);
+    // (nothing goes through a wall)
+    for (const b of boxes) b.x = clamp(b.x, ROOM.x0 + b.w / 2, ROOM.x1 - b.w / 2);
     // the cart, let go nearly in under the chest, rolls on to its middle
     if (under() && !B.kar.grab && !B.kist.grab) {
       const d = B.kist.x - B.kar.x;
@@ -994,6 +1004,9 @@ export function makeStairs() {
         const m = clamp(d, -dt * 0.9, dt * 0.9);
         B.kar.x += m;
         if (Math.abs(d) <= dt * 0.9) ev.push({ kind: 'wheels' });
+      } else if (Math.abs(d) >= 0.5) {
+        // (with only its nose under it, it rolls out again; with no room for that, on in)
+        if (!slide('kar', -Math.sign(d) * dt * 0.9, 5.5, true) && !herOn(['kar'])) B.kar.x += Math.sign(d) * dt * 0.9;
       }
     }
     // her feet go with what she stands on
