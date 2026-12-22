@@ -7,6 +7,29 @@ measure. `set-sneeuw.js` uses its own: world = set + (8.04, -96.25). Coordinates
 The island is reached only by the flying unicorn, so it has no bridge and no jetty, and there is nothing to notch.
 The Christmas house inside (`set-kersthuis.js`) is not part of this.
 
+## Areas now
+
+How each area stands today, kept by whoever adds or moves something there (`placing-things` skill). An area not listed has not
+been written down yet.
+
+| Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
+| --- | --- | --- | --- |
+| The landing and the way in | A path through a fir wood, from the shore to the village tree | **Landing**, trodden snow: two ice lanterns. **Way**, winding: firs in groves either side, a lost present under one of them | the first look at the tree |
+| The square | A village square with its Christmas tree. No keeper seen; Santa's presents | **Tree**, a round of trodden snow: presents at its foot, an ice lantern where each way leaves. **Behind**: three drifts and the north bank with firs | walking round the tree |
+| Santa's yard | Santa's workshop. Santa stands by the door | **Workshop**, snow: wreath, holly either side of the front, Santa. **Sleigh**, west of it: presents aboard. **Reindeer**: three, walking loose south of the sleigh, with no stall, hay or trough | the sleigh ride |
+| The snowball yard | A place for snowball fights. **No keeper** | **Heap**, a pale round of trodden snow: snowballs, the fort of six low blocks at its south-east. **Snowman**, at the round's far west side: the first ball, waiting to be built up | throwing, and rolling the snowman |
+| The igloo camp | The penguins' village | **Three igloos**, one trodden floor: the penguins, their way down to the ice | waddling after the penguins |
+| The ice | A frozen pond, the penguins' slide | **Ice**: reeds at the west and east ends, dry grass and snowdrops on the rim, the birdwatcher in a drift on the north side | sliding |
+| The woods and the banks | Fir wood round the edge, on four low banks of snow | **Groves** of firs, all one kind. The second lost present lies under two firs between the square and the snowball yard | looking for the presents |
+
+**Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
+
+- **The snowball yard**: nobody is there and nothing is left lying to say who plays (no sledge, scarf or shovel). White on white, the heap and fort hardly show. Swap test: heap, fort and snowball could stand on any open snow.
+- **The reindeer** are Santa's by their collars only.
+- **The birdwatcher** stands where the penguins' way reaches the ice.
+- **The north bank** behind the tree is a ledge with firs and nothing to find.
+- On the wrong side of a fence: nothing, there are none.
+
 ## What is there now
 
 | What | Where (set) | Hangs on it |

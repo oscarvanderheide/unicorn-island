@@ -8,6 +8,34 @@ uses its own: world = set + (129.65, 53.53). Coordinates below are the set's own
 **Taking this island on next? Start with `regenboog-handoff.md`** (2026-12-17): Oscar's goals, what was tried, what must
 not break.
 
+## Areas now
+
+How each area stands today, kept by whoever adds or moves something there (`placing-things` skill). An area not listed has not
+been written down yet.
+
+| Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
+| --- | --- | --- | --- |
+| The landing bay, west | A small sandy beach with a jetty. The parrot's; no person | **Rainbow**, sand, north: its feet on clouds. **Drums**, sand, south: five round a stone, the parrot on a perch beside them. A sprinkle heap, sugar birds, a lollipop snail and the purple jelly lie between | running in under the rainbow; drumming |
+| The biscuit doors | The gate in the wall round the town. The honey bear sits before it | **Doors**, sand way with biscuits: the bear on the way, lawns, hedges and floss trees mirrored either side along the wall. **Bushes** on the west lawn and **three trees** on the east lawn, each with a cub's hiding place | the search for the cubs |
+| The lemonade cove, south | A bathing pond in the bay's lower end. No keeper | **Pond**, sand: the doughnut ring with the third cub asleep in it | paddling round in the ring |
+| The square | The town's little square, just inside the doors. The honey bears, whose home and bakery is its west side | **Two houses**, facing in: the bears' home and bakery west, the sweet shop east, bunting between them, a lollipop lamp each, cane fences at the sides. **Floor**, round biscuit: the kick scooter at its south-west edge | riding the scooter |
+| The west bend | **No clear shape and no keeper**, a stretch between the square and the terrace | **Mushrooms**, pink ground: four to bounce on, round the climbing tree. By the way: the orange jelly, a glitter heap, a snail | bouncing |
+| The games terrace | A village green with games. The children keep the maypole going, the monkey the lollipop | **Maypole**, lilac terrace: two children, two benches looking at it. **Three houses** along the back under bunting, a sign on each: memory, xylophone, stamps | dancing round the maypole |
+| The woods way | An avenue from the square up to the cake | **Way**, biscuits: gumdrop edges, floss trees behind, butterflies | the walk up, with the cake ahead |
+| The cake's garden | A cake as big as a tower, on its own lawn. Nobody seen; two lambs and the rabbit live there | **Cake**, green lawn: the door, the slide down its east side, the rainbow tree at the slide's foot. **Behind**: rabbit holes, clouds. Pompom beds before the door | the climb and the slide |
+| The east bend | **No shape and no keeper**, a wide bare bend between the square and the sweets quarter | **Raspberry pond**, pink ground: two flamingos, the birdwatcher. By itself: the square of marshmallow tiles | hopping on the marshmallows |
+| The sweets quarter: the market row | A row of fair stalls. The candyfloss lady keeps the first; the others look after themselves | **Row**, along the mint ground's north edge, between candy canes under one bunting: floss cart, gumball machine, lemonade stand, chocolate fountain | tasting |
+| The sweets quarter: before the row | **No shape and no keeper** | None, all on the row's mint ground: the liquorice seesaw west, a sprinkle heap, the spilled gumballs before the machine's east side, the palette with its paper and paints south, two alpacas that walk about the palette. Past the fountain a big cupcake, a hiding place | painting; the seesaw |
+
+**Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
+
+- **East bend**: marshmallow tiles and flamingos share only the pink ground. Swap test: the flamingos' pond and the west bend's mushrooms could trade places.
+- **West bend**: jelly and glitter heap lie by the way for no reason.
+- **Three jellies** (purple, orange, raspberry) and **four heaps** to run through (sprinkles in the bay, on the square's rim and before the market, glitter at the west bend): the same thing all over the island.
+- **Before the market row**: seesaw, palette and alpacas are a playground, a studio and a farm on one floor. The alpacas carry sugar, says the code, but nobody loads or waits for it, and they stand on the palette's edge.
+- **The cove** is empty but for its ring once the third cub is home.
+- On the wrong side of a fence: nothing.
+
 ## What is there now
 
 | What                                                    | Where (set)                                                                                                                  | Hangs on it                                                                                                                                           |

@@ -1,5 +1,30 @@
 # The beach (`strand`): inventory and brief
 
+## Areas now
+
+How each area stands today, kept by whoever adds or moves something there (`placing-things` skill). An area not listed has not
+been written down yet.
+
+| Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
+| --- | --- | --- | --- |
+| The fishing jetty | A long fishing pier on the way in from the meadow. The fisherwoman and the crabbing boy use it | **Bridge head**, planks: the gap she jumps. **Crabbing**, half way: the boy with line and bucket. **West end**: the fisherwoman, a gull, a leaping fish. **Bend**: the rowboat | the walk round, with the sea on both sides |
+| The big dune | The dune crossing that hides the beach. No keeper needed | **Stair**, sand: rope rail up and down, marram grass, the lookout on top | the first view of the whole beach |
+| The grass mound | **No clear shape**: a low green lawn with an edge, on dry sand. No keeper | **Kite**, grass, on the upper step: the fish kite, two palms, two treads and a plank side path | flying the kite |
+| The bar and the crossing | A beach bar on the boardwalk. Two dancers in flowered shirts, the ice cream seller | **Bar**, sand: the dancers in front, lamps, two palms to its west. **Plank square**, where the boardwalk and the pier's way cross: the ice cream cart beside it | dancing |
+| The ship and the lighthouse | A rocky point with a lighthouse, and an old ship run aground. Captain Ko lives in the ship | **Ship**, against a low ridge of sand: Ko at the wheel, the cannon, three palms behind. **Lighthouse**, its own flat rock. **East jetty**, the boardwalk's end: the boat | climbing aboard, the boat |
+| The west sand, below the dune | A family beach. **No keeper: nobody is there with the things** | **Parasol**, at the dune's foot: the bench, the birdwatcher dug in. **Bucket game**: three buckets and the gull. **Digging**: the sandcastle's round, bucket and spade. **Tide line**: shells, starfish, sandpipers, the turtle, the five shells of the treasure | digging; the red cross on the captain's chart lies here, between the parasol and the sandcastle |
+| The middle sand, between the crossing and the bay | **No shape and no keeper** | The guitarist on a block under the green parasol. By themselves: the frisbee, the crab who goes along, the small crabs east | throwing the frisbee |
+| The bathing bay | A guarded swimming beach. The lifeguard keeps it | **Chair**, sand at the water: the lifeguard, the sunbather on a towel. **Bay**, light water inside a line of floats, a stepped shore: swimmers, the duck. **Diving board** on its own jetty; the dive spot outside the floats | swimming |
+| The pier | A small pier to look at the seal from | **Seal's rock**, water: seal and ball, a gull on the post | playing ball with the seal |
+
+**Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
+
+- **West and middle sand** are one undivided sheet, more than twenty steps wide, with nothing that says where one place ends. Swap test: the bucket game, the sandcastle, the frisbee and the guitarist could trade places in any order.
+- **The guitarist** has no listeners and sits away from the two dancers at the bar, who dance without her music.
+- **The bench** at the parasol looks at the sand, and nobody's towel, bag or shoes lie by the buckets or the spade.
+- **The grass mound** is the only lawn on the island; nothing holds it there but the kite.
+- On the wrong side of a fence: nothing. The dive spot and its red and white ring lie outside the floats on purpose.
+
 **2026-12-21** Captain Ko thinks of the chest and shows a chart. Tap him again to see it until the snorkel is found.
 The chart has only a red cross, between the parasol and the castle: no trail and no shells (Oscar). On the sand five
 shells at (-8.8, 5.6) mark the spot. Digging there works independently, and once she knows

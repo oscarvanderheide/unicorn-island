@@ -2,6 +2,34 @@
 
 > The island was rebuilt in the night of 2026-12-21 to 22. Read [The Sleeping Castle](kasteel-plan.md) for the design and [the build log](kasteel-build-log.md) for what stands there now. This inventory describes the island before that.
 
+## Areas now
+
+How each area stands today, kept by whoever adds or moves something there (`placing-things` skill). An area not listed has not
+been written down yet.
+
+| Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
+| --- | --- | --- | --- |
+| The valley | A watermill at the edge of the castle's grounds. The baby dragon waits there; no miller seen | **Landing**, grass, west: wild roses, fallen petals, an urn, cypresses. **Mill**, on the stream: water gutter, the wheel with its brake, the house, the golden ball in the wheel, the paper boat. **Arch**, east: the plank bridge and the way to it, a lantern | the mill's work, which opens the arch |
+| The swan lake | The lake in the castle's gardens. The swans' | **Swan boat**, west bank: willows, reeds. **Picnic island**: the red moon bridge, a landing stage. **Grotto**, east: the stone bridge, the cygnets. **North path**, gravel: the striped hiding tent, the birdwatcher | sailing |
+| The rose maze | A clipped garden with turning hedges. The gardener, asleep in the wheelbarrow | **Turning planters**: three, each with the rose sign of its colour. **Checkered lawn**: the peacock. **White garden**, west end: white roses, the stone unicorn by it. **Rabbit doors** in the hedge's foot | finding the way |
+| The court | The forecourt before the drawbridge. The rose keeper, at its east end; otherwise **showpieces in a row** | **Round**, gravel, on the axis stair, drawbridge, door: the lion east of it, the fountain west. By themselves on the lawn: the golden ball on its pedestal at the west way, two potted cones near it and one far east, the archery target, the rose keeper. A low rose hedge along the wall's edge | the view of the castle; splashing in the fountain |
+| The warm springs, west wing, front | A hot bath by the dragon's cave | **Pools**, sand: steam, the duck, steps, warm rocks. **Cave**: embers at its mouth. **Giant flowers** round both | bathing |
+| The waterworks, west wing, back | The spring's water led down a rock face to the drawbridge's west chain | **Rock wall**, grass: gutters and dams, the dragon's skull, the heavy bucket on its chain. Stepping stones from the springs | leading the water |
+| The fair, east wing, front | A carousel on the lawn. No keeper seen | **Carousel**, grass: its crank box, the animals | riding |
+| The toymaker's workshop, east wing, back | A workshop wall, open to the lawn. **The toymaker is not there** | **Gear wall**, a plank floor on the grass: wheels, belts, the frog and the knight; the drawbridge's east chain runs from it | the gears |
+| The far bank: the castle's front | The castle's door. The trumpeter keeps it | **Door**, gravel, on the axis: two gate pillars, rose hedges, clipped pairs, the trumpeter in the west. **Moat**: swans, the drawbridge and its two chains | the way in |
+| The royal stables, far bank, east | A stable yard for two horses and a foal | **Stalls**, cobbles and straw: the vain horse with comb and portrait, the old horse with the foal. **Yard**: hay rack, fork, bucket, trough | combing and feeding |
+| The waterfall, far bank, west | A waterfall where sooty pans wash clean. **No cook seen** | **Fall**, rock: the pans on a line beside it, the rainbow, the moat below | washing the pans, parting the water |
+
+**Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
+
+- **The court**: only round, lion and fountain hold together. Swap test: golden ball, target, a potted cone and the rose keeper could trade places in any order. The plan wants lion, fountain and golden ball here; the target is there for hide and seek and has no bow, archer or second target.
+- **The three cones** are not a pair and not a row.
+- **Carousel and workshop** belong together in the plan (the toymaker's), but bare lawn lies between them and nobody works at either.
+- **The striped tent** on the lake's north path is a hiding place in the carousel's colours.
+- **The pans** hang by a waterfall with no kitchen near; from the court they are the odd thing in the view.
+- On the wrong side of a fence: nothing. The planned story beats that are not built are in the [build log](kasteel-build-log.md), not here.
+
 Map: `SETS=kasteel node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as of 2026-12-01 is next to this file
 (`kasteel-map.jpg`, `kasteel-map-labels.jpg`). The map is in the world's measure; the set's own is world = set + (107.75,
 -0.57). Coordinates below are the set's own, as in the code. Only the grounds: the hall, the stair, the puzzle rooms, the
