@@ -56,6 +56,8 @@ export default {
       const x = wx - OX,
         z = wz - OZ;
       if (glide || hopper) return her.feet;
+      // (right where she is she always stands on what she stands on, also in the frame something shifts under her)
+      if (Math.abs(x - her.x) < 1e-3 && Math.abs(z - her.z) < 1e-3) return her.feet;
       if (z < Z0 - 0.06 || Math.abs(x) > W / 2 - 0.2) return 99;
       const s = P.stepTo(x, z);
       return s ? s.t : 99;
@@ -526,8 +528,8 @@ export default {
     // Generous hands: every piece has an unseen sheet behind it, at least 0.7 each way (44 points on a phone lying down). What
     // is really seen under the finger is nearer the camera than any sheet, so it comes first
     const ghost = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
-    const pad = (g, w, h, y, z) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.72, w + 0.1), Math.max(0.72, h + 0.1)), ghost);
+    const pad = (g, w, h, y, z, small = 0.72, more = 0.1) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(small, w + more), Math.max(small, h + more)), ghost);
       m.castShadow = m.receiveShadow = false;
       m.position.set(0, y, z);
       g.add(m);
@@ -595,6 +597,8 @@ export default {
       out[id] = 0;
       S.glue(G[id]);
       if (padOf[id]) pad(G[id], ...padOf[id], padOf[id][1] / 2, -0.3);
+      // (between the stool's legs and the cart's wheels it is still the stool and the cart)
+      if (id === 'krukje' || id === 'kar') pad(G[id], ...padOf[id], padOf[id][1] / 2, 0.29, 0, 0);
       if (id === 'plank') pad(G[id], PLANK.L, 0.1, 0, -0.36);
       if (id === 'wip') {
         S.glue(board);
@@ -1170,6 +1174,22 @@ export default {
         g.position.set(b.x + Math.sin(s * 34) * 0.018 * s, b.y, Z0 + o);
         g.rotation.z = b.id === 'wip' ? 0 : b.tilt + Math.sin(s * 34) * 0.012 * s;
       }
+      // (what stands on a block that lies askew on the seesaw lies askew with it)
+      const lean = b => {
+        const u = P.B[b.sup];
+        if (!u || u.id === 'wip' || b.held) return b.tilt;
+        const t = lean(u);
+        if (!t) return b.tilt;
+        const g = G[b.id],
+          o = G[u.id].position,
+          dx = b.x - u.x,
+          dy = b.y - u.y;
+        g.position.x = o.x + dx * Math.cos(t) - dy * Math.sin(t);
+        g.position.y = o.y + dx * Math.sin(t) + dy * Math.cos(t);
+        g.rotation.z = t;
+        return t;
+      };
+      for (const b of P.boxes) lean(b);
       board.rotation.z = P.see.a;
       const op = held && held.id === 'plank' && held.up ? 0.5 : 0;
       out.plank += (op - out.plank) * Math.min(1, dt * 11);

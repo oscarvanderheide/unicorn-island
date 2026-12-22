@@ -59,4 +59,53 @@ export default async function (t) {
     ok(await until(q => q.key && !q.reward, 12), 'the key is hers', await st()); await wait(1); await shot('plank-7');
     await tap(1.9, 0.5); await idle(14); await wait(1); s = await st(); ok(s.her.feet < 0.05, 'and she gets down to the floor again', s.her); await shot('plank-8');
   }
+
+  if (want('kist')) {
+    await open(); await wait(4); let s;
+    s = await drag('kist', -3, 0); ok(Math.abs(s[0] + 4.7) < 0.01, 'the chest is too heavy to shift', s); await shot('kist-0');
+    s = await drag('kar', -4.5, 0.2); s = (await st()).pieces; ok(s.kist[2] === 'kar', 'the cart in under it: it stands on wheels', s); await shot('kist-1');
+    await drag('krukje', 4.8, 0.2); await drag('wip', 2.1, 0.2);
+    s = await drag('kist', 0.35, 0.31, 3.5); ok(s[0] > 0.25, 'and rolls to the balcony', s);
+    await drag('wip', -3.6, 1.6); await drag('krukje', -1.65, 0.3); await drag('plank', -0.9, 1.3); await drag('geel', -3, 0.5); await shot('kist-2');
+    console.log(JSON.stringify([(await st()).pieces, (await st()).plank]));
+    await tap(1.1, 1.62); await idle(14); s = await st(); ok(up(s), 'over stool, plank and chest she is on the balcony', s.her);
+    const l = await at(null, 1.9, 1.6); await touch('touchStart', l); await t.sleep(60); await touch('touchEnd'); await idle(); s = await st(); ok(s.her.sup === 'lift' && s.lift.h < 0.02, 'on the lift, with nothing in the basket, she stays where she is', s.lift);
+    await drag('blok', 3.92, 2.0); await wait(1.5); s = await st(); ok(s.lift.h > 0.2 && s.lift.h < 0.5, 'the blue block in the basket lifts her a little', s.lift); await shot('kist-3');
+    await drag('geel', 3.92, 2.2); ok(await until(q => q.reward || q.key, 9), 'the yellow one as well: up to the key', await st()); await shot('kist-4');
+    ok(await until(q => q.key && !q.reward, 12), 'the key is hers', await st());
+  }
+  if (want('wip')) {
+    await open(); await wait(4); let s;
+    await drag('wip', -0.45, 0.3); await tap(1.1, 1.62); await idle(12); s = await st(); ok(s.her.feet < 1.2, 'the empty seesaw tips under her', s.her); await shot('wip-1');
+    await tap(1.9, 0.4); await idle(12);
+    await drag('blok', -1.3, 1.2); await drag('geel', -1.35, 1.8); await shot('wip-2');
+    await tap(1.1, 1.62); await idle(14); s = await st(); ok(up(s), 'with blocks on its low end it holds: she walks up it', [s.her, s.pieces, s.see]); await shot('wip-3');
+  }
+  if (want('mis')) {
+    await open(); await wait(4); let s;
+    s = await drag('ijzer', 3.92, 1.6, 1); ok(s[2] === 'mand', 'the iron weight slid in by a finger', s); await wait(1.5); s = await st(); ok(s.lift.h > 0.1 && s.lift.h < 0.6, 'the blue block under the basket: it stops half way', s.lift); await shot('mis-1');
+    await drag('blok', 5, 0.3); await wait(2); s = await st(); ok(s.lift.h > 0.95, 'the block out from under it: the lift is up, and empty', s.lift);
+    await pullRing(90); s = await st(); ok(s.lift.hook, 'a finger on the ring brings the lift back from upstairs', s.lift); await shot('mis-2');
+    await pullRing(60).catch(() => 0); await wait(2); s = await st(); ok(!s.lift.hook && s.lift.h > 0.9, 'another tug lets it go again', s.lift);
+    await drag('krukje', 3.92, 2); await drag('geel', 3.92, 2.3); await shot('mis-3a'); s = await drag('ijzer', 5, 0.2, 1); ok(s[2] === 'mand', 'with two things on top of it the weight stays where it is', s); s = await drag('geel', 1.2, 0.4); await shot('mis-3b'); console.log(JSON.stringify([s, await at('krukje')])); s = await drag('krukje', 0.2, 0.4); ok(s[1] < 0.05, 'the stool is off it', s); await drag('ijzer', 5, 0.2, 1.5); await wait(1); s = await st(); console.log('overloaded, iron out:', JSON.stringify([s.pieces, s.lift])); ok(s.pieces.ijzer[2] !== 'mand', 'the weight comes out again', s.pieces); await shot('mis-3');
+    await drag('plank', -0.2, 1.4); s = await st(); ok(s.plank.sup.length === 2, 'a plank that reaches nothing lies on something all the same', s.plank);
+    await drag('plank', 2, 0.1); await tap(-2.45, 0.2); await idle(); console.log(JSON.stringify((await st()).her)); await shot('mis-4');
+  }
+  if (want('stok')) {
+    // by the arrow keys: she pushes, climbs and hops off by herself
+    await open(); await wait(4); let s; const keys = k => t.ev(`__p.keys(${JSON.stringify(k)})`);
+    await tapId('krukje'); await idle(); s = await st(); ok(s.her.sup === 'krukje', 'a tap on the stool: she stands on it', s.her);
+    await keys(['d']); await wait(1.2); await keys([]); await wait(0.6); s = await st(); ok(s.her.feet < 0.05 || s.her.sup === 'wipplank', 'she steps off its side', s.her); await shot('stok-1');
+    await tapId('blok'); await idle(); await wait(1.2); const b0 = (await st()).pieces.blok[0]; await shot('stok-2'); ok(Math.abs(b0 - 3.92) > 0.3, 'a tap on the blue block: she goes and pushes it', b0);
+    await keys(['d']); await wait(1.5); await keys([]); s = await st(); ok(s.pieces.blok[0] > b0 + 0.2 || b0 > 5, 'she pushes on by the arrow', [b0, s.pieces.blok, s.her]);
+    await tapId(null); await t.ev(`__p.call('puzzel3', 'wait')`); await wait(1.6); await shot('stok-3');
+  }
+  if (want('pijl')) {
+    // the bridge by finger, everything after that by the arrow keys
+    await open(); await wait(4); let s; const keys = k => t.ev(`__p.keys(${JSON.stringify(k)})`);
+    await bridge(); await tapId('krukje'); await idle(); s = await st(); ok(s.her.sup === 'krukje', 'on the stool', s.her);
+    await keys(['d']); await until(q => q.pieces.ijzer[2] === 'mand' || q.her.sup === 'lift' && q.her.x > 2.6, 8); await wait(0.5); s = await st(); await shot('pijl-1'); await wait(1); await keys([]); s = await st();
+    ok(s.pieces.ijzer[2] === 'mand', 'holding right she climbs up, crosses over and pushes the weight into the basket', [s.her, s.pieces.ijzer, s.lift]);
+    await wait(1); await keys(['s']); await wait(1.4); await keys([]); s = await st(); ok(s.her.feet < 0.05, 'holding down she hops off the balcony', s.her); await shot('pijl-2');
+  }
 }
