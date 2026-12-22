@@ -219,7 +219,8 @@ export function grandma(S, x, z, bench, yaw = 0) {
   const c = Math.cos(yaw),
     s = Math.sin(yaw),
     { girl, sfx } = S,
-    f = make(S, 'oma', PEOPLE.oma, x + 0.3 * c + 0.22 * s, z - 0.3 * s + 0.22 * c, 0);
+    // (without the scarf in her drawing: that is a piece of its own, scarf.js)
+    f = make(S, 'oma', { ...PEOPLE.oma, draw: PEOPLE.oma.noScarf }, x + 0.3 * c + 0.22 * s, z - 0.3 * s + 0.22 * c, 0);
   if (yaw) f.yaw = yaw;
   f.lift = 0.13;
   f.face = -1;

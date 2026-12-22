@@ -27,6 +27,7 @@ import {
 } from './props.js';
 import { pumpkin } from './pumpkin.js';
 import { buttonFrom } from './potion.js';
+import { longScarf } from './scarf.js';
 import { swing, slide, seesaw, plane } from './toys.js';
 import { dog, ball } from './dog.js';
 import { sprinkler } from './sprinkler.js';
@@ -1506,7 +1507,7 @@ export default {
         size: 0.32,
         anchor: [0.5, 0.3],
         rot: 0.6,
-        done: f => f.onTap()
+        done: () => folk.oma.hello()
       }),
       // the accordion player tucks a flower into his cap's band and plays for her (Claude's idea)
       keeps(S, folk.muzikant.f, 'muzikant', 'bloem', {
@@ -1595,6 +1596,8 @@ export default {
     );
     // (the hedge between the playground's sand and the pond went too: the park's ridge, with its pines, is there)
     // (the kitchen gardens' hedge went on 2026-12-21: the brook's wooded bank stands between them and the square now)
+    // (first her scarf, then the button: once the witch wants that, a tap is for the button)
+    const theScarf = longScarf(S, folk.oma);
     const omaKnoop = buttonFrom(S, folk.oma);
 
     /* ---------------- the village's own life (villagers.js): windows that answer, the window lady, the cat, the postman ---------------- */
@@ -1984,6 +1987,7 @@ export default {
         gate.step(e);
         for (const q of Object.values(folk)) q.step(e);
         for (const w of wearers) w.step();
+        theScarf.step(e);
         omaKnoop.step(e);
         flipper.step(e);
         thePlane.step(e);
@@ -2010,6 +2014,7 @@ export default {
         ...live,
         ...flies,
         ...folk,
+        sjaal: theScarf,
         dolfijn: flipper,
         vliegtuig: thePlane,
         bloemenvrouw: theLady,

@@ -42,6 +42,7 @@ import {
   setCoat,
   setCrown,
   setStarOn,
+  setScarfOn,
   coatIndex,
   babySpec
 } from './figures.js';
@@ -1205,6 +1206,12 @@ function buildSet(def) {
     },
     /** how dark it is (0 day, 1 night) */
     eve: () => eve,
+    /** her unicorn wears grandma's scarf (scarf.js), or takes it off */
+    scarf: on => {
+      gear.scarf = !!on;
+      wearCoat();
+      writeSave();
+    },
     wearCrown: () => {
       gear.crown = true;
       wearCoat();
@@ -3237,12 +3244,16 @@ const uniSpec = () => FIGS[gear.wings ? 'babyWings' : 'baby'];
    drawing of the baby and the egg again in this round's coat: hers, the dream's, the thought bubbles' (spec.coat) */
 let coatShown = 0,
   crownShown = false,
-  starShown = false;
+  starShown = false,
+  scarfShown = false;
 function wearCoat() {
   const n = gear.coat || 0,
     c = !!gear.crown, // (the crown is part of the drawing too)
     w = gear.star === 'worn'; // (and the lost star on its ribbon: loststar.js)
-  if (coatIndex(n) === coatIndex(coatShown) && c === crownShown && w === starShown) return;
+  const sc = !!gear.scarf; // (and grandma's scarf)
+  if (coatIndex(n) === coatIndex(coatShown) && c === crownShown && w === starShown && sc === scarfShown) return;
+  scarfShown = sc;
+  setScarfOn(sc);
   coatShown = n;
   crownShown = c;
   starShown = w;
@@ -4264,6 +4275,7 @@ function goHome() {
     delete gear.sawMama;
     delete gear.babyFell;
     delete gear.star;
+    delete gear.scarf; // (hers alone: the next baby gets its own)
     delete gear.picnic;
     delete gear.melk;
     delete gear.aardbei;
@@ -6688,7 +6700,7 @@ function restoreSave(sv) {
   delete gear.petSeats;
   delete gear.schilderij;
   delete gear.orkest;
-  gear.crown = false; // (a save from before the crown has none)
+  gear.crown = gear.scarf = false; // (a save from before the crown, or grandma's scarf, has none)
   Object.assign(gear, sv.gear || {});
   delete gear.grown;
   delete gear.hook;

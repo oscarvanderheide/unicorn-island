@@ -108,6 +108,34 @@ export const setCrown = v => (crownNow = !!v);
 let starNow = false;
 /** her baby wears the lost star on a ribbon round her neck, from the top of the cake to the castle's tower (loststar.js) */
 export const setStarOn = v => (starNow = !!v);
+let scarfNow = false;
+/** her baby wears the scarf grandma knitted (scarf.js) */
+export const setScarfOn = v => (scarfNow = !!v);
+/** the scarf round her neck: `wrap` the piece round it, `end` the end that hangs, each [[x, y], ...] with its width */
+function scarfOn(g, wrap, end, w = 17) {
+  const band = pts => U(...pts.slice(1).map((q, i) => C(...pts[i], ...q, w / 2)));
+  for (const [pts, k] of [
+    [end, 0.5],
+    [wrap, 0.8]
+  ]) {
+    piece(g, '#E8505B', band(pts), k);
+    // (bands across it, cream and mustard by turns)
+    let n = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, ay] = pts[i - 1],
+        [bx, by] = pts[i],
+        L = Math.hypot(bx - ax, by - ay),
+        ux = (bx - ax) / L,
+        uy = (by - ay) / L;
+      for (let d = 5; d < L; d += 10) {
+        const x = ax + ux * d,
+          y = ay + uy * d,
+          h = w / 2 - 1.5;
+        ink(g, n++ % 2 ? '#E6B748' : '#F4ECDC', C(x - uy * h, y + ux * h, x + uy * h, y - ux * h, 2));
+      }
+    }
+  }
+}
 /** the star hanging at (x, y), on its ribbon from (x - a, y0) and (x + b, y0) */
 function starOn(g, x, y, a, b, y0) {
   piece(
@@ -195,7 +223,7 @@ function babyMark(g, u, x, y, k = 1) {
   }
 }
 /** the baby: round and chubby, no neck, a little horn */
-export function drawBaby(g, f, wing = false, u = coat(), crowned = crownNow, starred = starNow) {
+export function drawBaby(g, f, wing = false, u = coat(), crowned = crownNow, starred = starNow, scarfed = scarfNow) {
   const s = swing(f);
   piece(g, u.shade, C(82, 150, 84 - s * 6, 176, 10.5));
   piece(g, u.hoof2, E(86 - s * 6, 182, 12, 7));
@@ -213,6 +241,21 @@ export function drawBaby(g, f, wing = false, u = coat(), crowned = crownNow, sta
   babyMark(g, u, 78, 124, 1.25);
   // her little folded wing, once the witch has brewed it (a pastel row under a pearl row, like her mama's)
   if (wing) drawWing(g, 128, 140, 52, 1, u.lilac); // (round and soft: wing.js)
+  if (scarfed)
+    scarfOn(
+      g,
+      [
+        [118, 102],
+        [130, 122],
+        [150, 133],
+        [176, 131]
+      ],
+      [
+        [136, 128],
+        [132 - s * 3, 150],
+        [135 - s * 5, 168]
+      ]
+    );
   if (starred) starOn(g, 152, 148, 26, 14, 124);
   // head and muzzle in one piece, then the pink nose on top
   piece(g, u.body, U(E(160, 92, 40, 38), E(184, 108, 26, 22)));
@@ -265,7 +308,15 @@ export function drawBaby(g, f, wing = false, u = coat(), crowned = crownNow, sta
   ink(g, 'rgba(240,120,150,.4)', E(172, 108, 8, 5.5));
 }
 /** the baby walking towards us: round chest, big face, two front legs stepping */
-export function drawBabyFront(g, f, wing = false, u = coat(), crowned = crownNow, starred = starNow) {
+export function drawBabyFront(
+  g,
+  f,
+  wing = false,
+  u = coat(),
+  crowned = crownNow,
+  starred = starNow,
+  scarfed = scarfNow
+) {
   const s = swing(f),
     cx = 110,
     l1 = Math.max(0, s) * 8,
@@ -323,6 +374,21 @@ export function drawBabyFront(g, f, wing = false, u = coat(), crowned = crownNow
       [cx + 26, 58]
     ])
   );
+  if (scarfed)
+    scarfOn(
+      g,
+      [
+        [cx - 36, 120],
+        [cx - 18, 133],
+        [cx + 18, 133],
+        [cx + 36, 120]
+      ],
+      [
+        [cx + 20, 134],
+        [cx + 24 + s * 2, 152],
+        [cx + 22 + s * 3, 168]
+      ]
+    );
   if (starred) starOn(g, cx, 152, 32, 32, 126);
   piece(g, u.body, E(cx, 94, 44, 40));
   piece(g, u.muzzle, E(cx, 116, 24, 16), 0.5);
@@ -367,7 +433,15 @@ export function drawBabyFront(g, f, wing = false, u = coat(), crowned = crownNow
   if (crowned) crown(g, cx, 57);
 }
 /** the baby walking away: her round bottom with the curly tail, the back of her head and mane, the horn tip */
-export function drawBabyBack(g, f, wing = false, u = coat(), crowned = crownNow, starred = starNow) {
+export function drawBabyBack(
+  g,
+  f,
+  wing = false,
+  u = coat(),
+  crowned = crownNow,
+  starred = starNow,
+  scarfed = scarfNow
+) {
   const s = swing(f),
     cx = 110,
     l1 = Math.max(0, s) * 8,
@@ -426,6 +500,21 @@ export function drawBabyBack(g, f, wing = false, u = coat(), crowned = crownNow,
   piece(g, u.mint, E(cx + 7 + k, 142, 9, 12, -0.3), 0.7);
   piece(g, u.lilac, E(cx - 7 + k, 134, 10, 12, 0.3), 0.7);
   piece(g, u.pink, E(cx + k, 120, 13, 15), 0.7);
+  if (scarfed)
+    scarfOn(
+      g,
+      [
+        [cx - 34, 108],
+        [cx - 14, 117],
+        [cx + 14, 117],
+        [cx + 34, 108]
+      ],
+      [
+        [cx - 26, 112],
+        [cx - 32 + s * 2, 130],
+        [cx - 30 + s * 3, 146]
+      ]
+    );
   // (from behind only the ribbon's bow shows, at the back of her neck)
   if (starred) {
     piece(g, '#E98FB0', U(E(cx - 10, 106, 10, 6, 0.35), E(cx + 10, 106, 10, 6, -0.35)), 0.6);
@@ -938,15 +1027,15 @@ export function babySpec(n, wings = false) {
       base = FIGS[wings ? 'babyWings' : 'baby'];
     babySpecs.set(key, {
       ...base,
-      draw: (g, f) => drawBaby(g, f, wings, u, false, false),
-      front: (g, f) => drawBabyFront(g, f, wings, u, false, false),
-      back: (g, f) => drawBabyBack(g, f, wings, u, false, false),
+      draw: (g, f) => drawBaby(g, f, wings, u, false, false, false),
+      front: (g, f) => drawBabyFront(g, f, wings, u, false, false, false),
+      back: (g, f) => drawBabyBack(g, f, wings, u, false, false, false),
       ...(wings
         ? {
             bare: {
-              draw: (g, f) => drawBaby(g, f, false, u, false, false),
-              front: (g, f) => drawBabyFront(g, f, false, u, false, false),
-              back: (g, f) => drawBabyBack(g, f, false, u, false, false)
+              draw: (g, f) => drawBaby(g, f, false, u, false, false, false),
+              front: (g, f) => drawBabyFront(g, f, false, u, false, false, false),
+              back: (g, f) => drawBabyBack(g, f, false, u, false, false, false)
             }
           }
         : {}),
