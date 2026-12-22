@@ -61,6 +61,11 @@ export default async function (t) {
       ok(await until(`__p.toy('uilroep').peeking`, 10), `stop ${i}: she peeks out`);
       await t.sleep(450);
       await shot(`5-hidden${i}-peek`);
+      // (a peek lasts 1.8 s of the game, a third of that here: the picture can take so long that she has ducked before the
+      // tap, so tap on the next one)
+      await until(`!__p.toy('uilroep').peeking`, 10);
+      await until(`__p.toy('uilroep').peeking`, 10);
+      await t.sleep(450);
       s = await st();
     }
     // tap her where she shows on the screen
@@ -85,7 +90,7 @@ export default async function (t) {
     // the girl walks over to where she hides (to the camera's side of it) and looks
     const [hx, hz] = s.spots[s.at - 1];
     await t.ev(`__p.walkTo(${hx - 1.2}, ${hz + 1.7})`);
-    await until(`(() => { const g = __p.info(); return Math.hypot(g.x - ${hx - 1.2}, g.z - ${hz + 1.7}) < 0.4 })()`, 30);
+    await until(`(() => { const [gx, gz] = __p.info().girl; return Math.hypot(gx - ${hx - 1.2}, gz - ${hz + 1.7}) < 0.4 })()`, 30);
     await t.sleep(300);
   }
   // her nest: the girl walks to the old tree, and the feather comes
@@ -93,7 +98,7 @@ export default async function (t) {
   ok(s.mode === 'nest', 'she flew home to her nest');
   await t.ev(`__p.walkTo(${s.nest[0] - 0.6}, ${s.nest[1] + 1.5})`);
   // (from her last hiding place by the witch it is a walk: past the boars and along their secret way)
-  await until(`(() => { const g = __p.info(); return Math.hypot(g.x - ${s.nest[0] - 0.6}, g.z - ${s.nest[1] + 1.5}) < 0.4 })()`, 70);
+  await until(`(() => { const [gx, gz] = __p.info().girl; return Math.hypot(gx - ${s.nest[0] - 0.6}, gz - ${s.nest[1] + 1.5}) < 0.4 })()`, 70);
   await t.sleep(1500);
   await shot('6-nest');
   ok(!(await st()).owlets && !(await st()).done, 'at the nest: no owlets yet, and no feather');

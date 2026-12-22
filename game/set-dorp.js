@@ -2144,7 +2144,7 @@ export default {
         hut: [HUT[0] + 0.9, HUT[1] + 2.0],
         houses: [2.2, -2.2],
         // the walk from home, in order (docs/islands/dorp-v3-plan.md)
-        garden: [-13.6, -10.2],
+        garden: [-13.1, -10.2],
         lawnedge: [-9.0, -7.6],
         bend: [-4.5, -9.7],
         stairfoot: [STAIR_X, STAIR_FOOT + 0.5],

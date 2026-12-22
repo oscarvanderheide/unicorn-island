@@ -536,6 +536,9 @@ export default {
     for (const r of ROOMS) S.floor(H_GRASS, r.floor);
     for (const w of WAYS) S.floor(H_GRASS, w.pts);
     for (const f of FLARES) S.floor(H_GRASS, f);
+    // (the boar glade's south-east edge cut across the ground beside it and left a thin point of floor there: walking to the
+    // owl's nest she slid into its tip and no tap got her on. A small patch of floor fills it)
+    S.floor(H_GRASS, blob(-13.05, -12.2, 0.55, 0.55, 263, 16, 0));
     // the ways as a map, for finding a far way (paper.js wayTo): each way's line, its ends joined to the other ends in the
     // same room and to the way they branch off
     {
