@@ -9,7 +9,7 @@ export default async function (t) {
     await t.ev(`__p.storyPoint(${JSON.stringify(name)})`); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1500); };
   if (!only || only === 'view') {   // the view from the top, then a dip back to her, the camera rising from close by her to the stars
     await point('The tower top: the stars, and mama comes'); await t.ev(`__p.toyDo('toren', 'view')`); await t.sleep(1500); await t.shot('tmp-shots/e-view-land.png');
-    await t.sleep(6600); await t.shot('tmp-shots/e-view-dark-land.png'); await t.sleep(1600); await t.shot('tmp-shots/e-view-close-land.png'); await t.sleep(3000); await t.shot('tmp-shots/e-view-sky-land.png');
+    await t.sleep(14600); await t.shot('tmp-shots/e-view-dark-land.png'); await t.sleep(1600); await t.shot('tmp-shots/e-view-close-land.png'); await t.sleep(4500); await t.shot('tmp-shots/e-view-sky-land.png');
     ok(await t.ev(`!__p.info().playing`), 'and she is free to draw the stars');
   }
   if (!only || only === 'tower') {

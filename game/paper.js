@@ -308,6 +308,7 @@ theatre.add(stars);
 }
 
 // rain (rain.js): grey paper clouds on threads, let down while it rains, and a paper rainbow after it
+const DUSK = { sky: new THREE.Color('#f2a27c'), key: new THREE.Color('#ff9d63'), hemi: new THREE.Color('#d79ab0') };
 const GREY = {
   sky: new THREE.Color('#b9c2c8'),
   key: new THREE.Color('#cfd6dc'),
@@ -1075,6 +1076,12 @@ function buildSet(def) {
       if (now) eve = 1;
       skyIcon(true);
     }, // evening falls (the castle's feast: late, and sleepy)
+    // the sun going down before her eyes (the view from the castle's tower): `k` 0 day .. 1 night, set by hand every frame
+    sunset: k => {
+      eve = k;
+      eveTarget = 1;
+      dusk = Math.sin(Math.min(1, Math.max(0, k)) * Math.PI);
+    },
     ending: () => goHome(), // the end of the story: the unicorn flies the sleeping girls home to bed, and they dream of an egg again
     // an island under the sea (the rainbow island, until she has rowed through all seven rings: set-regenboog.js). Sunk, it has
     // no ground, is not drawn and nobody on it shows, and the sea is not cut round it; rising, it is drawn, `raise` lifting it
@@ -6046,6 +6053,7 @@ canvas.addEventListener('lostpointercapture', e => {
 /* ---------------- day, evening and rain ---------------- */
 let eve = 0,
   eveTarget = 0,
+  dusk = 0,
   rainTarget = 0; // (rain.js: 1 while it rains; never in the evening. It is not chosen: weather.js lets it rain)
 const skyBtn = document.getElementById('sky');
 /** the button shows the sun by day and the moon at night (an svg has no `hidden` of its own: the attribute is set).
@@ -8081,6 +8089,14 @@ function frame(now) {
   hemi.intensity = lerp(0.85, 1.05, eve);
   fill.intensity = lerp(0.45, 0.25, eve);
   scene.fog.color.copy(C('#efd2b4', '#5a5478', eve));
+  // (halfway down the sky glows; only while a scene lets the sun set)
+  if (dusk > 0.001) {
+    scene.background.lerp(DUSK.sky, dusk * 0.62);
+    key.color.lerp(DUSK.key, dusk * 0.7);
+    hemi.color.lerp(DUSK.hemi, dusk * 0.5);
+    scene.fog.color.lerp(DUSK.sky, dusk * 0.6);
+    dusk *= Math.exp(-dt * 1.5);
+  }
   sun.position.y = lerp(4.6, 24, eve);
   moon.position.y = lerp(22, 4.8, eve);
   for (const s of stars.children) s.position.y = lerp(28, 3.5 + (s.id % 5) * 0.7, eve);

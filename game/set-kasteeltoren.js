@@ -11,7 +11,7 @@
 //                fly down off the tower to the hall below, which wakes up for the feast (set-kasteelzaal.js)
 //                (Oscar, 2026-11-30: "very quickly already we just weirdly instantly transition to feast room. feels buggy"): the
 //                reunion takes its time (the baby hopping at her side), and the picture dips slowly to dark as they fly off
-//   view         first time up: the island from the top, then a dip to dark (not a jump) and the camera rises from close by
+//   view         first time up: the sun sets over all she came through, seen from the top, then a dip to dark (not a jump) and the camera rises from close by
 //                her to the whole sky. The tower's shot shows her and the baby on the floor under the stars (landscape too)
 //   out          walking down off the front: down the stairs to the hall
 import { THREE, paper, slab, card, circlePts, PAPER, edgeMat, whiteEdge } from './kit.js';
@@ -23,6 +23,7 @@ const R = 3.2;
  *  (figures.js drawGrown, 280 x 284; the horn a little longer, so it stands out as a spike), so the picture that comes alive fits the lines. Round her: the horn's tip, her nose,
  *  her chest, a front hoof, her belly, a back hoof, her rump, the tip of her tail, her back, her ear, and back to the horn.
  *  In the sky's measure: facing left, as the picture does; PX is one drawing unit, the height a little squeezed */
+const rng2 = i => ((i * 7919) % 97) / 97;
 const PX = 0.023,
   SQ = 0.8,
   CX0 = 0.1,
@@ -223,68 +224,116 @@ export default {
     let mt = -1,
       cycle = S.gear.cycle || 0; // mama's moment: -1 not yet, then the time since she stepped out of the picture; the story round
     const look = { span: 16.5, tall: 10.8, rise: 0.1, riseTall: 0.16, ly: 2.15, dof: 0.25, range: 5 }; // (wide and looking up: the whole picture in the sky shows)
-    /* the view (Oscar: "when at the top, we should have a nice view of the island"): the first time up here each story round,
-       before the stars, the camera looks out from the top of the castle over its garden, the mountains round it and the sea,
-       turning slowly; then back to her, and night falls */
+    /* the view (Oscar: "when at the top, we should have a nice view of the island"; kasteel-plan.md, 11): the first time up here
+       each story round, before the stars. She steps out: the picture is close behind her and her baby, nothing but sky over the
+       battlements. Then it draws back slowly and up, the last wisps of mist drift apart, and there it lies, all she came
+       through: the bridge that is down, the carousel, the maze, the lake, the first valley, and the other islands beyond,
+       while the sun goes down over them. A dip, and she is back on top under the stars */
+    const VIEW = 15,
+      FROM = { span: 6, tall: 4.6, rise: 0.12, riseTall: 0.2, ly: 0.5, dof: 0.5, range: 6 },
+      TO = { span: 35, tall: 25, rise: 0.36, riseTall: 0.5, ly: -7.6, dof: 0.02, range: 40 },
+      wisps = [0, 1, 2, 3, 4, 5].map(i => {
+        const r = rng2(970 + i),
+          pts = [];
+        for (let k = 0; k <= 26; k++) {
+          const u = k / 26;
+          pts.push([
+            (u - 0.5) * 9,
+            0.5 + Math.sin(u * Math.PI) * (0.9 + 0.5 * Math.abs(Math.sin(u * Math.PI * 3 + r)))
+          ]);
+        }
+        pts.push([4.5, 0], [-4.5, 0]);
+        const m = card(
+          pts,
+          0.02,
+          paper(i % 2 ? '#efe9f2' : '#f7f1ec', {
+            // (they are seen from behind the sun: a little light of their own)
+            extra: {
+              transparent: true,
+              opacity: 0.92,
+              side: THREE.DoubleSide,
+              emissive: '#e9dfe6',
+              emissiveIntensity: 0.62
+            }
+          }),
+          edgeMat
+        );
+        m.visible = false;
+        m.castShadow = false;
+        m.userData.live = true;
+        return { m, s: i % 2 ? 1 : -1, i };
+      });
     const view = {
       t: 0,
       look: [0, 0],
-      rate: 0.6,
-      shot: {
-        span: 25,
-        tall: 16,
-        rise: 0.62,
-        riseTall: 0.78,
-        yaw: Math.PI - 0.45,
-        ly: 0,
-        dof: 0.08,
-        range: 12,
-        fx: 1,
-        fz: 1,
-        lag: 1
-      },
+      rate: 9,
+      clearAir: false,
+      shot: { ...FROM, yaw: Math.PI, fx: 1, fy: 1, fz: 1, lag: 1 },
       step(dt, inp) {
         const t = (view.t += dt),
-          k = Math.min(1, t / 7);
+          // (a breath, then slowly, slowly back; it is nearly still at the end)
+          k = ease(Math.min(1, Math.max(0, (t - 2.2) / (VIEW - 5.4))));
         // she and her baby stand up there, on the top of the castle's own tall tower, looking out (Oscar: "we see castle
         // zoomed out but we dont see our characters on the tower top"); back to the top of the stair after the dip
-        const top = S.shared.towerTop;
+        const top = S.shared.towerTop,
+          mid = view.mid;
         if (top && !view.back) {
           if (!view.home) view.home = { g: [girl.x, girl.z], u: uni ? [uni.x, uni.z] : null };
           for (const [f, dx, dz] of [
             [girl, -0.28, 0.12],
-            [uni, 0.3, -0.12]
+            [uni, 0.34, -0.12]
           ]) {
             if (!f) continue;
             f.x = top[0] + dx;
             f.z = top[1] + dz;
             f.floatY = f.y = top[2];
             f.walking = f.strolling = false;
-            f.view = 'front';
+            f.view = 'back';
+          }
+          view.look = [lerp(top[0], mid[0], k), lerp(top[1], mid[1], k)];
+          for (const w of wisps) {
+            // (hanging in the air between the tower and the gardens; they part to both sides as the picture draws back)
+            const [ox, oz] = view.air || [0, 0],
+              away = ease(Math.min(1, Math.max(0, (t - 4 - w.i * 0.5) / 6)));
+            w.m.visible = away < 1;
+            w.m.position.set(
+              top[0] - ox + w.s * (2.2 + w.i * 1.1 + away * 26),
+              top[2] - 4.6 - (w.i % 3) * 1.5,
+              top[1] - oz + 5 + w.i * 2.4
+            );
+            w.m.rotation.y = Math.PI;
+            w.m.material.opacity = 0.92 * (1 - away * 0.75);
           }
         }
-        view.shot.yaw = Math.PI - 0.45 + k * 0.9;
-        view.shot.span = 24 - k * 3;
-        if (!view.back && (t > 7.5 || (t > 1.5 && (inp.act || inp.x || inp.y)))) {
+        for (const n in FROM) view.shot[n] = lerp(FROM[n], TO[n], k);
+        // (from straight behind her to a little from the east: the way she came, and home beyond it)
+        view.shot.yaw = Math.PI - k * 0.3;
+        view.clearAir = k > 0.3;
+        if (!view.back) S.sunset(0.86 * ease(Math.min(1, Math.max(0, (t - 5) / (VIEW - 5)))));
+        if (!view.back && (t > VIEW || (t > 2.5 && (inp.act || inp.x || inp.y)))) {
           view.back = true;
           S.dip(() => {
+            for (const w of wisps) w.m.visible = false;
+            S.night(true);
             if (view.home) {
               [girl.x, girl.z] = view.home.g;
               girl.floatY = undefined;
               girl.y = S.heightAt(girl.x, girl.z) ?? 0;
+              girl.view = 'side';
               if (uni && view.home.u) {
                 [uni.x, uni.z] = view.home.u;
                 uni.floatY = undefined;
                 uni.y = girl.y;
+                uni.view = 'side';
               }
               view.home = null;
             }
             S.play(rise);
             rise.t = 0;
-          }, 0.7);
+          }, 0.9);
         }
       }
-    }; // (Oscar: "all of a sudden we're out on top": a dip to dark between the two, not a jump)
+    };
     /* back on top: the camera starts close by her and her baby and rises slowly back until the whole sky shows, the first star
        shining in it. It ends where the tower's own shot is, so nothing jumps when it lets go */
     const rise = {
@@ -313,12 +362,19 @@ export default {
       }
     };
     const startView = () => {
+      // (they belong to the castle's island: up here only the tower's own room is drawn)
+      const air = S.shared.castleAir;
+      if (air) {
+        view.air = air.at;
+        for (const w of wisps) air.root.add(w.m);
+      }
       const m = S.middle('kasteel');
       if (!m || S.coins.had('toren-uitzicht')) return;
       S.coins.had('toren-uitzicht', true);
       view.t = 0;
       view.back = false;
-      view.look = [m[0], m[1] + 2.6];
+      view.mid = S.shared.towerTop ? [S.shared.towerTop[0] - 1.5, S.shared.towerTop[1] + 14.5] : m;
+      if (S.shared.towerTop) view.look = [S.shared.towerTop[0], S.shared.towerTop[1]];
       S.play(view);
       S.fadeIn(0.9);
       sfx.swish(2);

@@ -365,6 +365,8 @@ export default {
     S.shared.keepAt = [...S.at([CX, CZ - 0.25 * CK]), C + 4.1 * CK];
     // (the floor at the top of the tall round tower: where mama lands, mamafly.js)
     S.shared.towerTop = [...S.at([CX + 1.55 * CK, CZ - 1.35 * CK]), C + 5.66 * CK];
+    // (for the wisps of mist in the view from up there)
+    S.shared.castleAir = { root, at: S.at([0, 0]) };
     const WERK = [21.7, -17.6],
       WATER = [-17, -17.6],
       bridge = ophaalbrug(S, {
