@@ -81,6 +81,8 @@ him that sketch first unless he has said to go ahead.
   "very close" to the yard's edge.
 - **A path ends at the edge of a group's ground**, on the side you would walk in from, and at a door it meets the door.
   After you move a patch, look at every path that touched it.
+- **A path bends the way feet would go**: one lazy curve round what stands in the way, a smaller one after it, side ways that
+  leave at a slant. No ruler lines, no square crossings, and no even wave either ("the paths ... feel too straight, not natural").
 - **A fence shuts something in or out.** It runs from something to something and has its gate where the path is. Think
   about who is inside: people and visitors stay outside a pen unless they work there, and animals can get out by the gate.
 - **Big enough for its use.** The girls are 1.2 and 1.38 tall; measure by them. A hammock's trees carry a hammock; the

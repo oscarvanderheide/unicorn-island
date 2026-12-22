@@ -25,7 +25,7 @@ been written down yet.
 - **The grass mound** is the only lawn on the island; nothing holds it there but the kite.
 - On the wrong side of a fence: nothing. The dive spot and its red and white ring lie outside the floats on purpose.
 
-**A plan for the west and middle sand** (not built, 2026-12-22): [strand-sand-plan.md](strand-sand-plan.md).
+**A plan for one wide lagoon and the sand above it** (not built, 2026-12-22): [strand-sand-plan.md](strand-sand-plan.md).
 
 **2026-12-21** Captain Ko thinks of the chest and shows a chart. Tap him again to see it until the snorkel is found.
 The chart has only a red cross, between the parasol and the castle: no trail and no shells (Oscar). On the sand five
