@@ -465,6 +465,38 @@ export function sandcastle(S, x, y, z) {
       p.visible = i < stage;
     });
   const dust = n => S.confetti(wx, y + 0.3, wz + 0.2, ['#ecd3a0', '#f7ecd0', '#e2c58a'], n, undefined, 1.8);
+  // her unicorn, coming after her, stopped right on the castle, and every tap meant for it was on the unicorn: while she
+  // is beside the castle it walks on round the back of it and stands behind her
+  let shoo = null;
+  const makeRoom = dt => {
+    const u = S.uni,
+      by = (f, r) => Math.hypot(f.x - wx, f.z - wz) < r;
+    if (!shoo) {
+      if (!u || u.away || u.busy || u.lift || S.playing() || girl.walking || !by(girl, 1.7) || !by(u, 1.0)) return;
+      shoo = [
+        [wx, wz - 1.0],
+        [girl.x - 0.45, girl.z - 0.85]
+      ];
+      u.busy = true;
+    }
+    const [tx, tz] = shoo[0],
+      dx = tx - u.x,
+      dz = tz - u.z,
+      d = Math.hypot(dx, dz),
+      st = Math.min(d, 2 * dt);
+    if (d < 0.05) shoo.shift();
+    else {
+      u.x += (dx / d) * st;
+      u.z += (dz / d) * st;
+      u.view = 'side';
+      u.walking = true;
+      if (Math.abs(dx) > 0.1) u.face = Math.sign(dx);
+    }
+    if (!shoo.length || u.away || girl.walking || S.playing()) {
+      shoo = null;
+      u.busy = u.walking = false;
+    }
+  };
   S.tap(g, () => {
     if (S.playing() || t >= 0) return;
     S.walkThen(
@@ -490,6 +522,7 @@ export function sandcastle(S, x, y, z) {
   return {
     state: () => ({ stage, built, stomps, busy: t >= 0 }),
     step({ dt }) {
+      makeRoom(dt);
       if (t < 0) return;
       t += dt;
       if (job === 'build' && t > 0.35) {
