@@ -310,7 +310,8 @@ export function curtain(S, px, z0, z1, y0, y1, o = {}) {
     side = null,
     through = 0,
     shake = 0,
-    wipe = null;
+    wipe = null,
+    changed = false;
   return {
     state: () => ({ through, open: sheets.filter(s => s.open > 0.5).length }),
     step({ dt }) {
@@ -341,16 +342,23 @@ export function curtain(S, px, z0, z1, y0, y1, o = {}) {
       // through it: the water falls over the whole picture, and behind that the camera is on the other side; she shakes
       // herself dry
       const now = gx < px ? -1 : 1;
+      // (the camera close behind her, on the other side of the curtain still: the water would hang before her)
+      const cam = S.camAt()[0] - ox < px ? -1 : 1;
+      if (!wipe || changed) g.visible = cam === now;
       if (wipe) {
         const w = wipe.step(dt);
         if (w === 'falling') o.before?.(side);
-        else if (w === 'cover') o.out?.(side);
+        else if (w === 'cover') {
+          o.out?.(side);
+          changed = true;
+        }
         else if (w === 'over') wipe = null;
       } else if (side !== null && now !== side && gz > z0 - 0.3 && gz < z1 + 0.3 && !S.playing()) {
         through++;
         side = now;
         sfx.splash();
         wipe = waterWipe();
+        changed = false;
         o.before?.(side);
         S.confetti(girl.x, (girl.y || 0) + 0.9, girl.z, ['#bfe3ea', '#d6eef2', '#ffffff'], 16, undefined, 1.6);
         shake = 1.5;

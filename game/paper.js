@@ -895,11 +895,11 @@ const HIDES = {
     [144.45, 71.43]
   ],
   kasteel: [
-    // (the valley, the lake's north path, the court: seek.js asks only those she can get to)
+    // (the valley, the lake's north path, the fair's toy chest: seek.js asks only those she can get to)
     [...atCastle(-23.15, 8.17), [1]],
     atCastle(-4.75, 2.47),
     // (between the valley and the court she always stops at the tent: the whole way is more than she can find in one run)
-    [...atCastle(12.65, -17.03), [1]]
+    [...atCastle(25.3, -12.2), [1]]
   ]
 };
 function buildSet(def) {
@@ -9303,6 +9303,13 @@ window.__p = {
     if (cmd === 'cut') return ((camCut = true), true);
     if (cmd === 'cost') return watch.cost || null;
     return watch.report(cmd === 'take');
+  },
+  /** (for tuning a camera while looking at it) change a shot of the sets now loaded, by name, and look again at once */
+  tuneShot(name, o) {
+    const q = sets.flatMap(s => s.shots).filter(s => s.name === name);
+    q.forEach(s => Object.assign(s, o));
+    camCut = true;
+    return q.length;
   },
   dbg: {
     get set() {

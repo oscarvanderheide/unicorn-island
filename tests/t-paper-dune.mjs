@@ -28,12 +28,19 @@ export default async function (t) {
   const go = async (name, destination = name) => {
     const [x, z] = P[name] || [ox + name[0], oz + name[1]];
     const [tx, tz] = P[destination] || [x, z];
+    // (first the camera comes to rest: on a slow machine that takes a while)
+    for (let k = 0, was = [0, 0]; k < 60; k++) {
+      const now = await t.ev(`__p.screenOf(${x},0,${z})`);
+      if (k > 2 && Math.hypot(now[0] - was[0], now[1] - was[1]) < 1.5) break;
+      was = now;
+      await t.sleep(400);
+    }
     const [u, v] = await t.ev(`__p.screenOf(${x},__p.dbg.heightAt(${x},${z}) ?? 0,${z})`);
     assert.ok(u > 0 && u < 750 && v > 0 && v < 310, name + ' is off screen at ' + [u, v]);
     await t.click(u, v);
     assert.ok(
-      await wait(`((a)=>Math.hypot(a[0]-${tx},a[1]-${tz})<0.7)(__p.info().girl)`, 12),
-      'could not tap to ' + name
+      await wait(`((a)=>Math.hypot(a[0]-${tx},a[1]-${tz})<0.7)(__p.info().girl)`, 100),
+      'could not tap to ' + name + ', she is at ' + (await info()).girl
     );
     await t.sleep(1800);
     const i = await info();
@@ -55,16 +62,28 @@ export default async function (t) {
   const back = async () => {
     await walk([-5, -1.9], [-11, -1.7], [-15, -1.7], 'lookout');
     await shot('back-top');
-    await go([-20.3, -1.7], 'approach');
-    await go('bend');
+    await go([-20.7, -4.2], 'bend');
     await shot('back-jetty');
-    await walk([-27, -6], [-27, -9.6], 'fishing', [-21, -12.25], [-15, -12.25], 'steiger', [-3, -12.25], 'start');
+    await walk([-20.7, -12.25], [-17, -12.25], [-13, -12.25], 'steiger', [-5, -12.25], [-2, -12.25], 'start');
     await shot('back-bridge');
   };
   if (process.env.STEP === 'back') {
     await t.ev(`__p.placeAt(${P.square[0]},${P.square[1]})`);
     await t.sleep(2500);
     return back();
+  }
+  // STEP=dune: from the crabber on (the rest of the jetty, the stair, the view); a slow machine does the way in parts
+  if (process.env.STEP === 'dune') {
+    await t.ev(`__p.placeAt(${P.steiger[0]},${P.steiger[1]})`);
+    await t.sleep(4000);
+    await walk([-13, -12.25], [-17, -12.25], [-20.7, -12.25], 'fishing', 'bend');
+    await shot('bend');
+    await go('stair');
+    await shot('climbing');
+    assert.equal((await go('lookout')).shot, 'uitzicht', 'the lookout has its own shot');
+    await shot('the-view');
+    await go('foot');
+    return shot('down');
   }
   await shot('bridge');
   assert.equal((await info()).shot, 'brug-zuid');
@@ -75,7 +94,7 @@ export default async function (t) {
   await shot('landed');
   await go('start');
   await shot('jetty');
-  await walk([-5, -12.25], 'steiger');
+  await walk([-3, -12.25], [-6, -12.25], 'steiger');
   await shot('fishers');
   // the jetty's folk: the boy pulls up a crab; the fisherwoman's fish is taken by the gull (waiting on what they do: the
   // game's clock runs slow in a software-drawn headless Chrome)
@@ -91,7 +110,7 @@ export default async function (t) {
   await wait(`__p.toy('krabber').frame === 3`, 20);
   await shot('tips-bucket');
   console.log('crabber', JSON.stringify(await t.ev(`__p.toy('krabber')`)));
-  await walk([-14, -12.25], [-20, -12.25], [-25, -12.25], 'fishing');
+  await walk([-13, -12.25], [-17, -12.25], [-20.7, -12.25], 'fishing');
   await t.ev(`__p.tap('visvrouw')`);
   await wait(`__p.toy('visvrouw').mode === 'fish'`, 30);
   await t.sleep(300);
@@ -102,9 +121,9 @@ export default async function (t) {
   const vs = await t.ev(`__p.toy('visvrouw')`);
   console.log('fisherwoman', JSON.stringify(vs));
   assert.ok(vs.stolen >= 1, 'the gull took her fish');
-  await walk([-27, -9.6], [-27, -6], [-27, -3.6], 'bend');
+  await go('bend');
   await shot('bend');
-  await walk('approach', 'stair');
+  await go('stair');
   await shot('climbing');
   const top = await go('lookout');
   assert.equal(top.shot, 'uitzicht', 'the lookout has its own shot');

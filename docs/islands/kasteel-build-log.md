@@ -214,3 +214,10 @@ Left as they said it: near the scales the picture moves and she can vanish behin
 her head; a tap on a lock from far below lands on the steps; the unicorn stays below and is on the roof before her.
 
 `t-paper-schilderij.mjs`, part `odd`, only passes at normal speed (`SPEED=1`): three of its checks fail at 3x, before this change too.
+
+## 2026-12-22, evening: after the fresh look
+
+Oscar on the review: "all sounds great". Built: the swan lake opens after the arch at eye level instead of over the arch's roof;
+the stairs' camera starts close above her and ends low, so the towers rise over her; closer before the bridge; carousel and
+workshop on one ground with the toymaker (`toymaker.js`); the maze's back hedge runs on to the stairs, so she cannot vanish
+behind it; lower posts and flower where they stood before her; a shot of its own west of the gate (`poortwest`).

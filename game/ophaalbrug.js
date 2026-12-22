@@ -41,10 +41,10 @@ export function ophaalbrug(S, { box, stage, floor, west, east }) {
     g.add(m);
   }
   S.glue(g);
-  // the two posts it hangs from (low and wide apart: the castle's door shows between them)
+  // the two posts it hangs from (low and wide apart: the castle's door and windows show between and over them)
   for (const s of [-1, 1]) {
-    box(0.6, 2.5, 0.6, STONE.side, BX + s * 1.75, C, -22.7);
-    box(0.76, 0.16, 0.76, STONE.cope, BX + s * 1.75, C + 2.5, -22.7);
+    box(0.6, 1.15, 0.6, STONE.side, BX + s * 1.75, C, -22.7);
+    box(0.76, 0.16, 0.76, STONE.cope, BX + s * 1.75, C + 1.15, -22.7);
     S.wall(BX + s * 1.75, -22.7, 0.32, 0.32);
   }
   // the low wall on the far bank, left and right of it (the trumpeter ducks behind his)

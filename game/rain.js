@@ -43,7 +43,7 @@ export const PUDDLES = {
     [73.65, 5.13]
   ], // (the basin under the mountain, the farm's south slope, the lawn before the gorge)
   strand: [
-    [73.25, 34.73],
+    [67.65, 34.13],
     [65.35, 35.83],
     [61.31, 34.33]
   ],

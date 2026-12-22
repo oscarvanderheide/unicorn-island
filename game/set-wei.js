@@ -231,7 +231,9 @@ export default {
     ];
     // the kite lies on the open south lawn, where the wind comes in off the sea (Oscar, 2026-12-22: it "doesnt feel right
     // near the farm house"; the knoll it had there is gone)
-    const KNOLL = [22.4, 7.8];
+    // (just across the lane from the trampoline: balloon, trampoline and kite share one mown field along the shore)
+    const KNOLL = [21.3, 8.2];
+    const PLAYFIELD = blob(17.1, 8.35, 7.0, 2.35, 471, 48, 0.05);
     const swell = (x, z) =>
       0.72 +
       0.14 * Math.sin(0.55 * x + 0.3) * Math.cos(0.5 * z) -
@@ -639,6 +641,8 @@ export default {
       const BASE = new THREE.Color('#bcc56e'),
         HIGH = new THREE.Color('#c5ca76'),
         WORN = new THREE.Color('#cdc995'),
+        // (the play field's mown stripes, one light, one lighter)
+        MOWN = [new THREE.Color('#c9d07c'), new THREE.Color('#b3c164')],
         pos = [],
         col = [],
         uv = [],
@@ -657,7 +661,9 @@ export default {
           let d = Math.min(...FARM_TRACKS.map(([line, w]) => segD(line, x, z) - w / 2));
           if (inPoly(YARD, x, z) || inPoly(NOTCHES[1].flare, x, z) || inPoly(NOTCHES[2].flare, x, z)) d = -1;
           const t = d <= 0 ? 1 : 1 - ss(d / 0.14);
-          c.copy(BASE).lerp(HIGH, ss(h / 1.8)).lerp(WORN, t * 0.9);
+          c.copy(BASE).lerp(HIGH, ss(h / 1.8));
+          if (inPoly(PLAYFIELD, x, z)) c.lerp(MOWN[Math.floor((x + z * 0.25 + 100) / 1.2) % 2], ss(edgeDist(PLAYFIELD, x, z) / 0.25));
+          c.lerp(WORN, t * 0.9);
           col.push(c.r, c.g, c.b);
         }
       for (let i = 0; i < GN[0] - 1; i++)
@@ -1499,7 +1505,8 @@ export default {
     // waterfall, behind its water
     const KLOOF = {
       name: 'kloof',
-      zone: [32.8, -3.6, CURTAIN_X, 3.2],
+      // (from a few steps before the rocks: there the front rock hid her before the camera had turned)
+      zone: [30.9, -3.6, CURTAIN_X, 3.2],
       span: 5.4,
       tall: 4.6,
       rise: 0.3,
@@ -1509,7 +1516,28 @@ export default {
       min: 3.2,
       dof: 0.7,
       range: 1,
-      pad: 0
+      pad: 0,
+      hold: true
+    };
+    // which way the camera looks along the gorge: the way she came in, so the stones always lie ahead of her. In from the
+    // farm it looks east; back in through the waterfall it looks west
+    const EASTWARD = -1.5,
+      WESTWARD = 1.5;
+    let along = EASTWARD,
+      outX = 99;
+    const OUT = 27.6;
+    const inBox = ([x0, z0, x1, z1]) => girl.x - OX > x0 && girl.x - OX < x1 && girl.z - OZ > z0 && girl.z - OZ < z1;
+    // turning round halfway, the stones behind her are below the picture: a tap at her feet, or nearer than she is, takes
+    // her two stones back
+    const stonesBack = (x, z) => {
+      const gx = girl.x - OX,
+        gz = girl.z - OZ,
+        back = along < 0 ? -1 : 1;
+      if (gx < 33.2 || gx > 46.6 || Math.abs(gz - gcz(gx)) > 0.6 || Math.abs(z - girl.z) > 1.5) return false;
+      if ((x - girl.x) * back < -0.12) return false;
+      const to = gx + back * 2;
+      S.walkThen(to + OX, gcz(to) + OZ, () => {});
+      return true;
     };
     // out of the waterfall: the camera low over the bay, looking up ("when we exit the narrow passage, we can look up and we
     // see the very tall mountain"): lower than what it looks at (rise under 0), her feet at the picture's bottom edge
@@ -1536,6 +1564,10 @@ export default {
       before: dir => S.lens({ ...(dir > 0 ? KLOOF : VIEW), zone: undefined, name: undefined }),
       out: dir => {
         lookUp = dir > 0 ? 2.8 : 0;
+        if (dir < 0) {
+          along = WESTWARD;
+          S.lens({ ...KLOOF, yaw: along, zone: undefined, name: undefined });
+        }
         S.cut('through the waterfall, behind its water');
       }
     });
@@ -1553,9 +1585,14 @@ export default {
         ...[36.4, 40.4, 44.4, 46.6].map(x => [x, gcz(x)]),
         [49.6, -1.0],
         [54.6, -0.6],
-        [19.8, -8.0]
+        [19.8, -8.0],
+        // round the giant's head to his face (from behind him a tap on him went to and fro for ever)
+        [51.3, 3.4],
+        [51.2, 6.6],
+        [52.6, 8.4],
+        [55.7, 8.1]
       ],
-      [...Array.from({ length: 13 }, (_, i) => [i, i + 1]), [4, 14]]
+      [...Array.from({ length: 13 }, (_, i) => [i, i + 1]), [4, 14], [12, 15], [13, 15], [15, 16], [16, 17], [17, 18]]
     );
     jetty(S, 'wei', [28.2, 9.9], [1, 1]); // a rustic jetty in the farm's south-east cove, with a box of flowers: the boat comes in here too (boat.js, jetty.js)
     // the climb (climbwall.js): four walls of small stones on the rock faces, one up each tier, zigzagging up: the first
@@ -1639,10 +1676,12 @@ export default {
       );
       S.groundTap((wx, wz) => {
         if (S.playing()) return false;
+        if (stonesBack(wx, wz)) return true;
         const h = S.heightAt(wx, wz),
           l = here();
         if (h === null) {
-          if (l === 0) return false;
+          // (only from the mountain itself: high on the beach's dune or in the castle's court a tap beside the way sent her here)
+          if (l === 0 || !onMountain(girl.x, girl.z)) return false;
           sfx.hop();
           downTo(0); // (a tap on the sea from up there: all the way down)
           return true;
@@ -1753,6 +1792,15 @@ export default {
         ])
           if (!q.f?.perched) q.step(e);
         gorgeWay.step(e);
+        // (on her way back to the farm the camera looks west, until it is itself out from between the rocks, or she turns
+        // back in there; before the curtain's own say, which goes first)
+        if (along === WESTWARD) {
+          const gx = girl.x - OX;
+          outX = Math.min(outX, gx);
+          if (!S.playing() && inBox([OUT, KLOOF.zone[1], CURTAIN_X, KLOOF.zone[3]]))
+            S.lens({ ...KLOOF, yaw: along, zone: undefined, name: undefined });
+          if (gx < OUT || (gx < 32.5 && gx > outX + 1)) along = EASTWARD;
+        } else outX = 99;
         theCurtain.step(e);
         bridge.step(e);
         pillarWay.step(e);
@@ -1811,6 +1859,8 @@ export default {
         VIEW,
         // the giant (Oscar, 2026-12-19: "we can also do somethign interesting with close up camera when near the giant"):
         // low and close, so he lies across the picture like a hill and she is small beside his face (mine)
+        // behind him she would be hidden: from higher up, over his belly
+        { name: 'reusachter', zone: [51.6, 3.6, 60.0, 6.4], span: 8.5, tall: 6.5, rise: 0.72, riseTall: 0.85, ly: -0.5, pad: 0.15 },
         { name: 'reus', zone: [50.4, 4.9, 60.4, 10.6], span: 7.5, tall: 6, rise: 0.15, riseTall: 0.3, ly: 0.3 },
         // the basin: wide, the mountain behind
         { name: 'kom', zone: [46.0, -4.9, 63.5, 11], span: 13, tall: 9, rise: 0.3, riseTall: 0.36, yaw: -0.15, ly: 1.6 },
@@ -1846,7 +1896,12 @@ export default {
         // the farm: through the gate the camera rises and pulls back wide over its swells
         // in the yard the camera looks a little higher, so the roofs are in the picture
         { name: 'hof', zone: [4.0, -28, 35.0, -6.8], span: 14.5, tall: 9, rise: 0.33, riseTall: 0.42, ly: 1.7 },
-        { name: 'erf', zone: [8.05, -6.8, 32.8, 11.4], span: 14, tall: 9, rise: 0.34, riseTall: 0.42, ly: 0.8 },
+        // (it ends where the gorge's camera begins; beside that, north and south of the way in, the same picture)
+        ...[
+          ['erf', [8.05, -6.8, 30.9, 11.4]],
+          ['erfnoord', [30.9, -6.8, 32.8, -3.6]],
+          ['erfzuid', [30.9, 3.2, 32.8, 11.4]]
+        ].map(([name, zone]) => ({ name, zone, span: 14, tall: 9, rise: 0.34, riseTall: 0.42, ly: 0.8, pad: 0 })),
         { name: 'wei', span: 15, tall: 8.5, rise: 0.3 }
       ],
       spots: { ...herd.reus.spots, ballon: [BALLOON[0], G(...BALLOON) + 3.3, BALLOON[1]], vlieger: [KNOLL[0] + 0.3, G(...KNOLL) + 0.3, KNOLL[1] - 0.1] },

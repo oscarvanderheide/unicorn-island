@@ -50,3 +50,9 @@ Claude's; each kind stands in patches placed by hand (`set-wei.js`, "the mountai
 - `kit.js` now guards every paper material against a pixel without a number: the glow smeared one into a white block.
 - Test: `SPEED=1 node cdp.mjs tests/t-paper-east.mjs` (`ONLY=gorge,climb,slide`). At the usual test speed on a slow machine she
   steps past her goal and stands there; that is the test, not the game.
+
+## 2026-12-22, evening: both ways through the gorge
+
+The camera looks the way she goes: west again when she turns back, with the stones ahead of her, and a tap at her own feet takes
+her two stones back. The water curtain is not drawn while it hangs between her and the camera. The sleeping giant has routes
+round him from every side, and a shot from behind him (`reusachter`).
