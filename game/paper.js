@@ -8601,7 +8601,7 @@ window.__p = {
       slabs,
       trees: q.trees.map(t => ({ x: W(t.x, t.z)[0], z: W(t.x, t.z)[1], kind: t.kind })),
       figs,
-      solids: q.solids.map(o => ({ ...o })),
+      solids: q.solids.map(({ fig, ...o }) => ({ ...o, fig: fig ? fig.name : undefined })),
       walls: q.walls.map(w => [...w]),
       doors: q.doors.map(d => ({ name: d.name, zone: d.zone })),
       places: q.places,
