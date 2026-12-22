@@ -345,7 +345,9 @@ export function lighthouse(S, x, y, z) {
     glow = 0,
     blinkT = 0,
     forced = false,
-    lastStep = 0;
+    lastStep = 0,
+    pace = 0,
+    lookTo = [wx, wz];
   const star = () => S.shared.seaStar,
     withUni = () => !!uni && !uni.away;
   const film = {
@@ -395,10 +397,14 @@ export function lighthouse(S, x, y, z) {
     lag: 1,
     min: 3
   };
-  const frame = (shot, rate, look) => {
+  // (a glide sets off softly: the place it looks at is brought there by play(), slowly at first; now: at once)
+  const frame = (shot, rate, look, now = false) => {
     film.shot = { ...near, ...shot };
     film.rate = rate;
-    if (look) film.look = look;
+    if (!look) return;
+    lookTo = look;
+    if (now) film.look = look;
+    else pace = 0;
   };
   const go = (f, tx, tz, v, dt) => {
     const dx = tx - f.x,
@@ -454,7 +460,7 @@ export function lighthouse(S, x, y, z) {
     turned = held = idle = found = upTo = 0;
     set('in');
     if (withUni()) uni.busy = true;
-    frame({}, 1.6, [wx, wz + front]);
+    frame({}, 1.6, [wx, wz + front], true);
     S.play(film);
     sfx.click();
   };
@@ -477,7 +483,7 @@ export function lighthouse(S, x, y, z) {
       });
       for (const w of wins) w.on = 0;
       S.morning();
-      frame({}, 1.6, [wx, wz + front]);
+      frame({}, 1.6, [wx, wz + front], true);
       S.cut('down from the lighthouse');
     }, 0.6);
   };
@@ -498,6 +504,8 @@ export function lighthouse(S, x, y, z) {
   const play = (dt, inp) => {
     const was = t;
     t += dt;
+    pace = Math.min(2.6, pace + dt * 1.3);
+    film.look = [0, 1].map(i => film.look[i] + (lookTo[i] - film.look[i]) * Math.min(1, dt * pace));
     const hit = m => was < m && t >= m,
       s = star();
     if (mode === 'in') {
@@ -522,10 +530,12 @@ export function lighthouse(S, x, y, z) {
     if (mode === 'climb') {
       // the camera outside, up along the windows: each lights up as they pass
       const k = Math.min(1, t / 3.3);
-      frame({ ly: 0.8 + (DECK - 0.1) * ease(k), rise: 0.2 - 0.1 * k, span: 9.5 + 2 * k }, 3, [
-        wx,
-        wz + front * (1 - k)
-      ]);
+      frame(
+        { ly: 0.8 + (DECK - 0.1) * ease(k), rise: 0.2 - 0.1 * k, span: 9.5 + 2 * k },
+        3,
+        [wx, wz + front * (1 - k)],
+        true
+      );
       if (Math.floor(t / 0.24) !== Math.floor(was / 0.24) && t < 3.4)
         sfx.step ? sfx.step() : sfx.note(180 + (lastStep++ % 2) * 25);
       wins.forEach((w, i) => {
@@ -593,7 +603,8 @@ export function lighthouse(S, x, y, z) {
       if (aim) {
         const a = Math.atan2(aim[1] - wz, aim[0] - wx),
           d = Math.max(-0.95, Math.min(0.95, wrap(a - base)));
-        phi += (base + d - phi) * Math.min(1, dt * 3.2);
+        const turn = (base + d - phi) * Math.min(1, dt * 3.2);
+        phi += Math.max(-1.5 * dt, Math.min(1.5 * dt, turn));
         far += (Math.max(9, Math.min(40, Math.hypot(aim[0] - wx, aim[1] - wz))) - far) * Math.min(1, dt * 3.2);
       }
       const v = Math.abs(phi - p0) / Math.max(dt, 0.001);

@@ -14,10 +14,9 @@ export default async function (t) {
   let n = 0;
   const shot = l => t.shot(`${dir}/${String(n++).padStart(2, '0')}-${l}.png`);
   const toy = name => t.ev(`__p.toy('${name}')`);
-  // (waits on the game's own state, never on a clock: software rendering is slow)
+  // (waits on the game's own state, never on time: software rendering is slow)
   const until = async (fn, ms = 90000) => {
-    const t0 = Date.now();
-    while (Date.now() - t0 < ms) {
+    for (let i = 0; i < ms / 100; i++) {
       const v = await fn();
       if (v) return v;
       await t.sleep(200);

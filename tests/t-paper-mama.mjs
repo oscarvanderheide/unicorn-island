@@ -1,4 +1,4 @@
-// Candy island, the first time (Oscar, 2026-12-02): on the cake's top mama flies over to the castle's tower; her baby is so
+// Candy island, the first time (Oscar, 2026-12-02): on the cake's top she lifts the star, her mama opens her wings in the sky (2026-12-22, t-paper-loststar.mjs); her baby is so
 // excited, looks up, leaps off the top, paddles in the air, hangs there, looks down, looks at us, and drops to the lawn (the
 // first film ends); the girl comes down by the slide and goes to her baby: she thinks of a helicopter, the girls think ...
 // aha ... one bubble over both of them, the witch on her broom (the second film). The parrot takes the oar only after that.
@@ -36,13 +36,13 @@ export default async function (t) {
   await t.sleep(1500);
   ok(await until(`__p.toy('mamavlucht').film`, 15), 'on the top: her sister comes up, then the first film starts');
   // the first film
-  for (const a of (process.env.AT || '4,11.2,14.5,17.6,18.8,19.4,19.9,20.6,21.6,22.6,23.1,23.8,24.45,24.85,25.4,26,27.5')
+  for (const a of (process.env.AT || '2.8,12,21,23,25,27,28.1,29.8,30.8,31.9,33.05,34.2,35.7')
     .split(',')
     .map(Number)) {
-    await until(`__p.toy('mamavlucht').t >= ${a} || !__p.toy('mamavlucht').film`, 30);
+    await until(`__p.toy('mamavlucht').t >= ${a} || !__p.toy('mamavlucht').film`, 60);
     await shot('a' + String(a).padStart(5, '0'));
   }
-  ok(await until(`!__p.toy('mamavlucht').film`, 40), 'the first film ends');
+  ok(await until(`!__p.toy('mamavlucht').film`, 90), 'the first film ends');
   let m = await film();
   ok(m.fell && m.parked && !m.seen, 'she fell and waits on the lawn; not seen yet: ' + JSON.stringify(m));
   const uni = (await t.ev('__p.info()')).uni;
