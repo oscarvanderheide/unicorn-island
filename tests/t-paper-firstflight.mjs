@@ -33,11 +33,12 @@ export default async function (t) {
     await shot('film-' + String(a).padStart(4, '0'));
   }
   ok(await until(`__p.ride().fly`, 10), 'up they go');
-  const t0 = Date.now();
-  for (let i = 0; i < 18; i++) {
-    await t.sleep(Math.max(0, t0 + i * 700 - Date.now()));
+  // (by the film's own clock: it looks out to the castle at its end, 18.2 s, when the star hangs on her ribbon)
+  for (let i = 0; i < 26; i++) {
+    await until(`__p.ride().film === null || __p.ride().film >= ${i * 0.7}`, 60);
     await shot('fly-' + String(i).padStart(2, '0'));
   }
+  await until(`__p.ride().film === null`, 60);
   await t.sleep(1500);
   await shot('fly-zz-after');
   ok(!(await t.ev(`document.getElementById('fly').hidden`)), 'the wing button is back after the first flight');

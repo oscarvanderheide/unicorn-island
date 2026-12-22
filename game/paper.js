@@ -4868,6 +4868,8 @@ function nearestLand() {
   return null;
 }
 const towerThought = bubbleOver(hintS, 'gedachte-toren-sterren', LOST.TOWER_STARS, 0, 1.9);
+// (it shows only at the first flight's end, where the camera has the sun before it)
+towerThought.backlit = 1;
 function takeOff(first = false) {
   if (!ride.on || !gear.wings || flight.on || playing) return;
   flight.on = true;
