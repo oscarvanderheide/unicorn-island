@@ -4222,6 +4222,9 @@ function goHome() {
     delete gear.sawMama;
     delete gear.babyFell;
     delete gear.picnic;
+    delete gear.melk;
+    delete gear.aardbei;
+    delete gear.strawgate;
     gear.cycle = (gear.cycle || 0) + 1;
     // (her baby goes to live in the village's pen, and the next egg will be a baby in the next coat: she herself keeps
     // her own coat tonight, by the bed, and the new one is put on when she has walked out: wearCoat below)

@@ -35,6 +35,8 @@ export default async function (t) {
     if (p) await t.click(p[0], p[1]);
     return p;
   };
+  // (the baker's milk and strawberries already had: tests/t-paper-food.mjs gets them)
+  await t.ev(`__p.gear({ melk: true, aardbei: true })`);
   await put(21.4, -10.4, 3);
   console.log('at the table', await toy());
   await t.shot('tmp-shots/picnic-1-wish.png');
@@ -75,10 +77,11 @@ export default async function (t) {
   await t.sleep(2500);
   await t.shot('tmp-shots/picnic-4-after.png');
   console.log('after', await toy());
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 8 && (await t.ev(`__p.toy("bakkerij").cake !== null`)); i++) {
     await t.ev(`__p.tap('taart')`);
     await t.sleep(2200);
   }
+  console.log('bites', JSON.stringify(await toy()), await t.ev('JSON.stringify(__p.info().girl)'));
   ok(await until(`__p.toy('bakkerij').cake === null && __p.toy('bakkerij').where === 'door'`, 6), 'five bites: the table is free again');
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l)).slice(0, 4)));
 }

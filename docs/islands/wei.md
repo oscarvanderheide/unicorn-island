@@ -12,7 +12,7 @@ Coordinates below are the set's own, as in the code.
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| Farm (north) | A family farm, kept by the farmer who hoes by the corn; the baker is its cook | Farmhouse and barn at the back, cowshed on the east (cows' paddock by it); yard of trodden ground with the long table, baker, flute player, peacock; west: hen house, well with the can, kitchen garden (three rows, scarecrow), soup pot towards the door; fence with a gate along the front, hedges to the shore at the back. Flat: the knoll is gone, the kite flies on the open south lawn | The yard itself, for the picnic guests and running; space between the buildings on purpose |
+| Farm (north) | A family farm, kept by the farmer who hoes by the corn; the baker is its cook | Farmhouse and barn at the back, cowshed east; yard of trodden ground (no front fence) with the long table, baker, flute player, peacock; west: hen house far back, well, kitchen garden with the scarecrow, soup pot, and further west the fenced strawberry patch with the round bale at its gate. Below the yard one row of pens along the lane: sheep, the way in, cows (bottle and pail posts), pigs. Flat; the hay heap and rabbits are on the south lawn, the kite too | The yard, for picnic guests; open grass round every group, nothing near the shore |
 
 ## What is there now
 

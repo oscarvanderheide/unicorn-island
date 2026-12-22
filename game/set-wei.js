@@ -50,6 +50,7 @@ import { kite, balloon } from './toys.js';
 import { butterfly, pig } from './critters.js';
 import { baker, painter, musician } from './folk.js';
 import { yardFeast } from './yardfeast.js';
+import { milking, strawberries } from './picnicfood.js';
 import { barn, cowshed, henHouse, yardFence, cart } from './farmstead.js';
 import { well, farm, scarecrow } from './farm.js';
 import { soupPot } from './soup.js';
@@ -197,7 +198,8 @@ export default {
     const GATE = [8.4, 0.3],
       GATE_HALF = 0.92;
     const hedgeX = z => {
-      if (z <= HEDGE[0][1]) return HEDGE[0][0];
+      // (north of the hedge the farm's level ground runs on west, onto the new land)
+      if (z <= HEDGE[0][1]) return HEDGE[0][0] - 6 * ss((HEDGE[0][1] - z) / 2.5);
       for (let i = 1; i < HEDGE.length; i++)
         if (z <= HEDGE[i][1]) {
           const [ax, az] = HEDGE[i - 1],
@@ -214,7 +216,8 @@ export default {
     const PADS = [
       [22.5, -13.8, 9.0, 11.0], // the farmyard: house, barn, cowshed and the long table, level
       [16.7, 7.65, 1.3, 2.3], // the trampoline
-      [24.35, 3.47, 1.65, 2.35], // level mud wallow
+      [28.9, -4.0, 1.65, 2.35], // level mud wallow
+      [10.0, -13.2, 2.7, 4.2], // the strawberry patch, level (centre, flat out to, blended by)
     ];
     // the kite lies on the open south lawn, where the wind comes in off the sea (Oscar, 2026-12-22: it "doesnt feel right
     // near the farm house"; the knoll it had there is gone)
@@ -233,7 +236,7 @@ export default {
       }
       return h;
     };
-    const G0 = [6.0, -26.0],
+    const G0 = [2.0, -29.0],
       GD = 0.2,
       GN = [Math.round((50.0 - G0[0]) / GD) + 1, Math.round((13.0 - G0[1]) / GD) + 1],
       HF = new Float32Array(GN[0] * GN[1]);
@@ -471,12 +474,12 @@ export default {
             [6.4, 0.35],
             [8.4, 0.3],
             [10.2, 0.15],
-            [12.4, -1.0],
-            [15.4, -3.0],
-            [18.4, -3.0],
-            [21.4, -2.3],
-            [24.6, -1.8],
-            [28.2, -1.4],
+            [12.4, -0.6],
+            [15.4, -1.2],
+            [18.4, -1.5],
+            [21.4, -1.3],
+            [24.6, -1.2],
+            [28.2, -1.0],
             [31.2, -0.6],
             [33.4, -0.45]
           ],
@@ -484,13 +487,12 @@ export default {
         ],
         [
           [
-            [12.4, -1.0],
-            [13.0, 0.2],
-            [13.1, 1.65]
+            [15.4, -1.2],
+            [15.6, -2.1]
           ],
           0.54
         ],
-        [[[21.4, -2.3], [20.2, -0.4], [19.2, 2.2], [19.6, 6.0], onBeach, toBeach], 0.8],
+        [[[21.4, -1.3], [20.2, -0.4], [19.2, 2.2], [19.6, 6.0], onBeach, toBeach], 0.8],
         [[[19.4, 4.6], [22.6, 6.0], [25.4, 7.6], onJetty, toJetty], 0.6]
       ],
       VALLEY_TRACK = [
@@ -507,8 +509,9 @@ export default {
     // the cart track from the corn's gate into the yard and up to the front door
     FARM_TRACKS.push([
       [
-        [12.4, -1.0],
-        [16.6, -3.4],
+        [12.4, -0.6],
+        [18.8, -1.7],
+        [20.1, -3.6],
         [20.0, -6.4],
         [20.4, -10.6],
         [19.6, -16.4]
@@ -660,11 +663,6 @@ export default {
         RB = rng(478);
       for (const [i, run] of [
         [
-          [10.6, -13.4],
-          [13.2, -18.8],
-          [17.6, -19.4]
-        ],
-        [
           [26.2, -19.0],
           [29.0, -15.8],
           [29.0, -12.4]
@@ -695,16 +693,16 @@ export default {
     /* ---------------- the pens: the sheep's pasture inside the gate, the cows' paddock on the east slope ---------------- */
     // cut from card like everything else (Oscar: "make the fence"): low posts with a pointed top and two rails between,
     // each post on the ground where it stands, a little in from the pen's rim, open on one side for a gate. Solid
-    const PASTURE = blob(13.1, 3.7, 3.05, 2.25, 437, 40, 0.06),
-      PADDOCK = blob(28.2, -5.2, 2.4, 2.0, 438, 40, 0.06);
+    const PASTURE = blob(15.6, -4.1, 2.7, 1.8, 437, 40, 0.06),
+      PADDOCK = blob(24.4, -4.2, 2.3, 1.8, 438, 40, 0.06);
     for (const [PEN, cx, cz, GX] of [
-      [PASTURE, 13.1, 3.7, 13.1],
-      [PADDOCK, 28.2, -5.2, 28.0]
+      [PASTURE, 15.6, -4.1, 15.6],
+      [PADDOCK, 24.4, -4.2, 24.4]
     ]) {
       const WOOD = paper('#b98d5e'),
         ring = PEN.map(([x, z]) => [cx + (x - cx) * 0.95, cz + (z - cz) * 0.95]),
         n = ring.length,
-        open = ([x, z]) => (PEN === PASTURE ? z < cz : z > cz) && Math.abs(x - GX) < 0.65;
+        open = ([x, z]) => z > cz && Math.abs(x - GX) < 0.65;
       const post = (x, z, ang, tall) => {
         const h = tall ? 0.62 : 0.48,
           m = card(
@@ -778,19 +776,12 @@ export default {
     // between house and table, the cart by the gate; the fence along the yard's front from the knoll to the paddock
     barn(S, 23.4, G(23.4, -18.8), -18.8);
     cowshed(S, 30.2, G(30.2, -11.0), -11.0);
-    henHouse(S, 14.6, G(14.6, -17.2), -17.2);
-    const theWell = well(S, 14.8, G(14.8, -13.6), -13.6);
-    S.solid({ x: 14.8, z: -13.6, r: 0.75 });
+    henHouse(S, 11.6, G(11.6, -20.4), -20.4);
+    const theWell = well(S, 14.2, G(14.2, -15.4), -15.4);
+    S.solid({ x: 14.2, z: -15.4, r: 0.75 });
     cart(S, 27.4, G(27.4, -8.6), -8.6);
-    yardFence(S, G, [
-      [14.4, -6.7],
-      [18.6, -6.7]
-    ]);
-    yardFence(S, G, [
-      [21.8, -6.7],
-      [25.8, -6.7]
-    ]);
-    bake = bakeryGame(S, bakery, [HOUSE[0], HOUSE[1] + 1.6], [HOUSE[0] - 1.9, HOUSE[1] + 1.9]);
+    // (no fence along the yard's front: with the pens just below it, two fences ran side by side. Oscar, 2026-12-22)
+    bake = bakeryGame(S, bakery, [HOUSE[0], HOUSE[1] + 1.8], [HOUSE[0] - 1.9, HOUSE[1] + 1.9]);
     // the meadow's animals (Oscar: "meadow needs more animals"): a cow and her calf in their paddock, the goat in the valley
     // under its rock (goats belong on rocks) (candy.js wanderer)
     const field = {
@@ -798,9 +789,9 @@ export default {
         S,
         { ...ANIMALS.varken, size: 0.39 },
         [
-          [23.4, 4],
-          [22.7, 3.4],
-          [23.5, 2.8]
+          [28.0, -2.7],
+          [27.5, -3.6],
+          [28.6, -2.5]
         ],
         'big',
         () => S.sfx.oink()
@@ -809,23 +800,23 @@ export default {
         S,
         { ...ANIMALS.varken, size: 0.35 },
         [
-          [25.2, 3.9],
-          [26, 3.6],
-          [25.2, 2.9]
+          [29.9, -3.0],
+          [30.4, -4.0],
+          [29.6, -2.4]
         ],
         'big2',
         () => S.sfx.oink()
       ),
-      erfkip: wanderer(S, ANIMALS.kip, [[15.0, -15.8], [16.4, -16.2], [15.6, -15.2]], 'erfkip', () => S.sfx.peep()),
-      erfkip2: wanderer(S, ANIMALS.kip, [[13.0, -15.4], [13.6, -14.2], [12.8, -16.6]], 'erfkip2', () => S.sfx.peep()),
+      erfkip: wanderer(S, ANIMALS.kip, [[11.8, -18.8], [13.4, -19.2], [12.6, -18.2]], 'erfkip', () => S.sfx.peep()),
+      erfkip2: wanderer(S, ANIMALS.kip, [[9.6, -19.0], [10.2, -17.8], [9.2, -20.2]], 'erfkip2', () => S.sfx.peep()),
       koe: wanderer(
         S,
         CARDS3.koe,
         [
-          [27.0, -5.6],
-          [29.4, -6.0],
-          [28.2, -6.5],
-          [29.6, -5.6]
+          [23.3, -4.6],
+          [25.4, -5.0],
+          [24.4, -5.4],
+          [25.6, -4.5]
         ],
         'koe',
         () => S.sfx.moo()
@@ -834,9 +825,9 @@ export default {
         S,
         CARDS3.kalf,
         [
-          [27.6, -4.6],
-          [28.75, -4.5],
-          [28.0, -3.95]
+          [23.8, -3.6],
+          [25.0, -3.5],
+          [23.3, -3.0]
         ],
         'kalf',
         () => S.sfx.moo()
@@ -881,10 +872,10 @@ export default {
       })
     }; // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
     let toTop = null; // (up the climbing walls to the top, wall by wall: set once the walls are built)
-    const EWE_HOME = [13.1, 3.5];
+    const EWE_HOME = [15.6, -4.3];
     const herd = {
       schaap: sheep(S, EWE_HOME[0], EWE_HOME[1]), // (the lamb's mother: the first time she calls at the gate, corn.js ewePath; then she grazes in the pasture with it)
-      schaap2: sheep(S, 11.5, 4.1, 'schaap2'),
+      schaap2: sheep(S, 14.2, -4.6, 'schaap2'),
       lam: befriend(S, lamb(S, EWE_HOME[0] - 0.65, EWE_HOME[1] + 0.2), {
         hop: 2.2,
         speed: 2.6,
@@ -916,7 +907,7 @@ export default {
     // the pig, come over from the village's old farm (Oscar, 2026-12-20: the village's farm became vegetable gardens, "yes,
     // makes sense"): in its mud on the farm's lower lawn, between the track south and the jetty
     {
-      const [mx, mz] = [24.35, 3.47];
+      const [mx, mz] = [28.9, -4.0];
       root.add(slab(blob(mx, mz, 1.3, 0.9, 87, 32, 0.06), G(mx, mz) + 0.02, 0.1, paper('#9c8f80'), paper('#8a7d6f')));
       laid.push(blob(mx, mz, 1.5, 1.1, 87, 32, 0.06));
       herd.varken = pig(S, mx, mz);
@@ -932,7 +923,7 @@ export default {
         [-6.0, -3.4]
       ],
       HOLLOWS = [[...NEST, 0.8], ...BUNNY.map(([x, z]) => [x, z, 0.42])];
-    for (const [cx, cz] of [[11.6, -9.6], [12.3, 5.0], [28.0 + MX, -2.0], CLEAR]) S.coinAt(cx, cz); // coins lying about: on the knoll's top, in the sheep's pasture, at the far end, in the corn's round clearing
+    for (const [cx, cz] of [[10.9, -7.6], [16.6, -4.4], [28.0 + MX, -2.0], CLEAR]) S.coinAt(cx, cz); // coins lying about: on the knoll's top, in the sheep's pasture, at the far end, in the corn's round clearing
     // A little hoard in the grassy passage behind the western shoulder.
     for (const [x, z] of [
       [48.4, -9.6],
@@ -1056,7 +1047,7 @@ export default {
     root.add(slab(CORNP, H_GRASS + 0.006, 0.004, paper('#9fae5c'), paper('#9fae5c')));
     // the hay: two rolled bales by the farmhouse, which she can push (farmbits.js), and a loose heap of it in the yard
     // where the rabbits are
-    const HAY = [12.6, -6.0];
+    const HAY = [12.8, 4.4];
     const yardBales = [
       [27.0, -17.0],
       [25.9, -16.2]
@@ -1106,9 +1097,9 @@ export default {
     // leaves (leafpile.js). And rabbits in the grass round it that hop off when she comes, to chase round the heap and the
     // house (walkfx.js flock, as the village's pigeons)
     const yard = (x, z) =>
-      x > 10.6 &&
-      x < 18.4 &&
-      z > -9.4 &&
+      x > 10.0 &&
+      x < 15.6 &&
+      z > 2.0 &&
       z < -4.4 &&
       inPoly(GRASS0, x, z) &&
       edgeDist(GRASS0, x, z) > 0.8 &&
@@ -1132,10 +1123,10 @@ export default {
       S,
       'konijn',
       [
-        [11.4, -6.8],
-        [13.8, -7.6],
-        [12.0, -4.6],
-        [15.0, -5.0]
+        [11.0, 3.4],
+        [14.6, 3.2],
+        [11.4, 5.8],
+        [14.4, 5.6]
       ],
       yard,
       { shy: 1.5, speed: 3.2 }
@@ -1149,8 +1140,10 @@ export default {
       [3.35, -2.3, 0.84],
       [3.2, 2.0, 0.9]
     ]);
-    const calfBottle = bottle(S, [27.65, -1.5, G(27.65, -1.5) - 0.035], field.kalf, [28.0, -2.35]);
-    const rollBale = bale(S, [12.8, -8.8], { hay: [HAY[0], HAY[1], 0.8], onHay: () => hay.burst(0) });
+    const calfBottle = bottle(S, [23.6, -1.95, G(23.6, -1.95) - 0.035], field.kalf, [24.2, -2.55]);
+    // (the bale lies against the strawberry patch's gate until she pushes it off: picnicfood.js)
+    const BALE_HOME = S.gear.strawgate ? [12.6, -9.8] : [10.0, -11.1],
+      rollBale = bale(S, BALE_HOME, { hay: [HAY[0], HAY[1], 0.8], onHay: () => hay.burst(0) });
     const hens = cornHens(S, NEST, corn);
     const bunny = cornBunny(S, BUNNY, corn);
     // the first time, with the egg: the lamb is lost in the corn, and its mother calls at the gate in the hedge. Bring her
@@ -1180,7 +1173,7 @@ export default {
       lamb: herd.lam,
       gap: [GATE[0] - 1.05, GATE[1] + 0.25],
       home: EWE_HOME,
-      route: [[GATE[0] + 1.4, GATE[1] - 0.1], [12.9, 0.45], [13.1, 2.3], EWE_HOME],
+      route: [[GATE[0] + 1.4, GATE[1] - 0.1], [12.9, -0.5], [15.6, -1.9], EWE_HOME],
       gate,
       gateAt: GATE,
       wall: gateWall,
@@ -1196,7 +1189,7 @@ export default {
     // 2026-12-22)
     const moestuin = farm(S, {
         tag: 'wei-',
-        can: [15.9, -12.6],
+        can: [15.4, -13.6],
         well: theWell,
         rows: [-11.35, -10.4, -9.45].map(gz => [16.6, gz]),
         y: G(16.6, -10.4)
@@ -1236,8 +1229,43 @@ export default {
       };
       return p;
     })();
+    // what the baker needs: milk from the cow and strawberries from the patch behind the bale (picnicfood.js)
+    const TABLE_TOP = G(...TABLE) + 0.6,
+      ask = () => feast?.ready();
+    const melk = milking(S, {
+        cow: field.koe,
+        post: [25.35, -1.9],
+        stand: [24.75, -2.8],
+        y: G(25.35, -1.9),
+        baker: folk.bakker,
+        top: [TABLE[0] - 0.75, TABLE_TOP, TABLE[1]],
+        onGiven: () => {
+          S.gear.melk = true;
+          S.save();
+          ask();
+        }
+      }),
+      aardbeien = strawberries(S, {
+        at: [10.0, -13.2],
+        y: G(10.0, -13.2),
+        G,
+        bale: rollBale,
+        home: BALE_HOME,
+        aside: [12.6, -9.8],
+        fence: yardFence,
+        baker: folk.bakker,
+        top: [TABLE[0] + 0.75, TABLE_TOP, TABLE[1]],
+        root,
+        onGiven: () => {
+          S.gear.aardbei = true;
+          S.save();
+          ask();
+        }
+      });
+    laid.push(blob(10.0, -13.2, 2.3, 1.7, 613, 24, 0.05));
     // the long table in the yard and its picnic (yardfeast.js, docs/islands/wei-farm-picnic-plan.md, step one)
     const feast = yardFeast(S, {
+      food: [melk, aardbeien],
       root,
       at: TABLE,
       y: G(...TABLE),
@@ -1251,8 +1279,8 @@ export default {
     // groves of umbrella trees (paper.js umbrella), two or three together, at the back, never in a row and never at the
     // rock; none along the south shore (there they stand between the camera and her); a few tufts at their feet
     const LONE = [
-      [15.0, -21.6, 1.05],
-      [19.6, -22.6, 1.15],
+      [14.2, -23.4, 1.05],
+      [19.6, -23.4, 1.15],
       [25.6, -22.6, 0.95], // behind the farmhouse and barn
       [30.8, -18.6, 1.0],
       [27.4, -14.6, 1.5], // the yard's own tree, beyond the long table
@@ -1296,10 +1324,8 @@ export default {
       patch('poppy', -13.3, -3.6, 0.6, 1.4, 14);
       patch('poppy', -2.6, 9.0, 1.4, 0.5, 14);
       patch('poppy', 2.9, -8.4, 0.9, 0.6, 10);
-      patch('poppy', 12.6, -6.6, 1.3, 0.7, 16);
       patch('lavender', 21.6, 2.6, 0.65, 1.1, 18);
       patch('poppy', 10.1, -3.7, 0.75, 1.2, 18);
-      patch('lavender', 23.4, -5.9, 1.5, 0.35, 16); // (along the outside of the yard's fence)
       patch('poppy', 40.2, 2.05, 1.3, 0.3, 10); // (in the valley, between the brook and the low rocks)
     }
     // golden grass in tufts at the foot of the valley's tall rocks (at the back, where it never hides her)
@@ -1438,6 +1464,8 @@ export default {
         const { dt, tick, stepped } = e;
         stepFieldFolk(dt);
         bakery.step(e);
+        melk.step(e);
+        aardbeien.step(e);
         moestuin.step(e);
         crow.step(e);
         thePot.step(e);
@@ -1507,6 +1535,8 @@ export default {
         });
       },
       toys: {
+        melk,
+        aardbeien,
         moestuin,
         vogelverschrikker: crow,
         soeppan: thePot,
@@ -1609,7 +1639,7 @@ export default {
         { name: 'ooi', zone: [4.3, -8, 8.05, 8], span: 8.5, tall: 6.5, rise: 0.28, riseTall: 0.36, ly: 0.6 },
         // the farm: through the gate the camera rises and pulls back wide over its swells
         // in the yard the camera looks a little higher, so the roofs are in the picture
-        { name: 'hof', zone: [8.05, -26, 35.0, -6.8], span: 14.5, tall: 9, rise: 0.33, riseTall: 0.42, ly: 1.7 },
+        { name: 'hof', zone: [4.0, -28, 35.0, -6.8], span: 14.5, tall: 9, rise: 0.33, riseTall: 0.42, ly: 1.7 },
         { name: 'erf', zone: [8.05, -6.8, 31.0, 11.4], span: 14, tall: 9, rise: 0.34, riseTall: 0.42, ly: 0.8 },
         // the valley: low, turned a little east up it between its rocks, the far end bright
         { name: 'dal', zone: [31.0, -7, 44.5, 7], span: 9.5, tall: 7, rise: 0.22, riseTall: 0.3, yaw: -0.45, ly: 1.0 },
@@ -1626,12 +1656,12 @@ export default {
         cross: [6.0, 0.4], // (the ewe's patch)
         gap: [GATE[0] - 1.5, GATE[1] + 0.2], // (before the gate, on the patch's side)
         ridge: [GATE[0] + 2.0, GATE[1] - 0.1], // (inside the gate: the farm's first view)
-        sheep: [13.1, 2.1],
+        sheep: [15.6, -1.9],
         hill: [KNOLL[0] - 0.4, KNOLL[1] + 0.6],
         bakery: [HOUSE[0], HOUSE[1] + 2.0],
         hay: [HAY[0], HAY[1] + 1.3],
         trampoline: [TRAMP[0], TRAMP[1] + 1.2],
-        cows: [27.6, -2.4],
+        cows: [24.4, -1.9],
         south: [19.5, 9.1],
         jetty: [26.4, 8.2],
         valley: [37.0, -0.4],
