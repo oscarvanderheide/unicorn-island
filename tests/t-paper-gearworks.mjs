@@ -29,31 +29,35 @@ export default async function (t) {
     const p = await spot([0, 2.0]); await touch('touchStart', p); await touch('touchEnd');
     const r = ok(await until(T + '.on', 12), 'a tap on the workshop: she walks up beside it and starts'); await t.sleep(3800); return r;
   };
-  const open = async () => { await load(); if (!(await st())) { ok(false, 'no toy `werkplaats` on the castle island: mount it as the head of game/gearworks.js says'); return false; } return enter(); };
+  const there = async () => ok(await st(), 'the workshop is on the castle island (if not: mount it as the head of game/gearworks.js says)');
+  const open = async () => { await load(); return (await there()) && enter(); };
+  // the wheel turned while the finger stays on it: what goes how fast at that moment
+  const turning = async (turns, name) => { await crank(turns, { end: false }); const s = await st(); if (name) await shot(name); await touch('touchEnd'); await t.sleep(120); return s; };
   const part = n => !only || only === n;
 
   if (part('sums')) {
-    await load(); const c = await t.ev(`__p.call('werkplaats', 'census')`);
+    await load(); if (!(await there())) return; const room = await t.ev(`__p.call('werkplaats', 'room')`); console.log('     room it takes: ' + room); ok(room[4] <= 3.6 && room[3] - room[0] <= 7.45, 'no higher than 3.6'); const c = await t.ev(`__p.call('werkplaats', 'census')`);
     console.log(`     ${c.all} arrangements; the drum turns by gears alone in ${c.winGears.length}, with a belt in ${c.winBelt.length}; ${c.jams} jam; fewest moves ${c.least}`);
     console.log('     ' + c.winGears.join('  ')); console.log('     ' + c.winBelt.slice(0, 8).join('  '));
     ok(c.winGears.length > 1 && c.winBelt.length > 1, 'more than one way by gears alone, more than one with a belt'); ok(c.least >= 2, 'no way with one part alone'); ok(c.jams > 0 && c.partial > 0, 'some arrangements jam, some only drive a little figure');
   }
   if (part('look')) { if (await open()) { await shot('1-start'); console.log(JSON.stringify(await st()));
     // nothing done for a long while: once the chain creaks and sways, and that is all the help there is
-    await t.ev('__p.speed(3)'); ok(await until(T + '.hints === 1', 40), 'stuck a long while: the chain stirs once'); const s = await st(); ok(!Object.keys(s.mounted).length && s.wound === 0, 'and nothing is done for her'); await t.ev('__p.speed(1)');
+    await t.ev('__p.speed(3)'); ok(await until(T + '.hints === 1', 60), 'stuck a long while: the chain stirs once'); const s = await st(); ok(!Object.keys(s.mounted).length && s.wound === 0, 'and nothing is done for her'); await t.ev('__p.speed(1); __p.watch("excuse", 3)');
     await t.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await t.sleep(4500); await shot('1-upright'); } }
   if (part('gears') && await open()) {
     await crank(.5); let s = await st(); ok(s.drive > 1 && s.wound === 0, 'the bare wheel turns under her finger, the drum does not');
     const d0 = s.drive; await t.sleep(400); ok((await st()).drive > d0 + .05, 'and it coasts on when she lets go');
     await gear(0, '1'); s = await st(); ok(!s.mounted[1], 'the biggest gear does not fit on the first peg'); await t.sleep(600); ok((await st()).gears[0].home, 'and goes back to its shelf');
-    await gear(2, '1'); ok((await st()).mounted[1] === 'M', 'a middle gear on the first peg'); await crank(.4); s = await st(); ok(s.omega['1'] * s.omega.D < 0 || s.speed === 0, 'it turns the other way round from her wheel'); await shot('2-partial');
+    await gear(2, '1'); ok((await st()).mounted[1] === 'M', 'a middle gear on the first peg'); s = await turning(.6, '2-partial'); ok(Math.abs(s.omega['1'] / s.omega.D + 4 / 3) < .02, 'it turns the other way round from her wheel, and a third faster');
     await gear(3, '2'); s = await st(); ok(s.mounted[2] === 'M' && !s.jam, 'a second one on the next peg: up to the drum'); await crank(1.0, { end: false }); s = await st(); await shot('3-gears-turning'); await touch('touchEnd');
     ok(s.wound > .1 && !s.won, `the drum winds (${s.wound})`); ok(Math.abs(s.autos.vogel.w) > .3 && s.autos.kikker.w === 0, 'the bird flaps, the frog sits still');
-    await crank(-3); s = await st(); const w1 = s.wound; ok(s.turned * s.drive > -1e9 && w1 < 1, `turned back, the chain runs off again and on the other way (${s.turned})`);
+    await t.sleep(2500); const t0 = (await st()).turned; await crank(-3); s = await st(); ok(s.turned * t0 < 0 && !s.won, `turned back, the chain runs off again and on the other way round (${t0}, then ${s.turned})`);
     await crank(-4, { stop: T + '.won' }); ok(await until(T + '.won', 3), 'wound far enough: the pawl drops'); await t.sleep(700); await shot('4-won'); s = await st(); ok(s.wins === 1 && s.drop === 1, 'once');
     ok(await t.ev(`JSON.stringify(${T}.mounted)`) === '{"1":"M","2":"M"}', 'by gears alone');
-    await crank(2); s = await st(); ok(s.wound === 1 && s.wins === 1 && Math.abs(s.omega.W ?? 0) >= 0, 'turned back afterwards: the chain stays tight');
-    await gear(2, [60, 60]); s = await st(); ok(!s.mounted[1] && s.wound === 1, 'a gear off again: still tight'); await shot('5-after');
+    s = await turning(2); ok(s.wound === 1 && s.wins === 1 && Math.abs(s.omega.W) > .3, 'turned back afterwards: the rim turns, the chain stays tight');
+    await gear(3, '1'); await t.sleep(900); s = await st(); ok(s.mounted[1] === 'M' && !s.mounted[2] && s.gears[2].home, 'a gear put on a taken peg: the one that was there goes home'); await gear(2, '2'); ok((await st()).mounted[2] === 'M', 'and can go anywhere else');
+    await gear(3, [60, 60]); s = await st(); ok(!s.mounted[1] && s.wound === 1, 'a gear off again: still tight'); await shot('5-after');
     await gear(0, '3'); await gear(1, '4'); s = await st(); ok(s.mounted[3] === 'L' && s.mounted[4] === 'S', 'and the other way round by gears can be built'); await crank(.8, { end: false }); s = await st(); await shot('6-other'); await touch('touchEnd'); ok(Math.abs(s.omega.W) > .3 && Math.abs(s.autos.kikker.w) > .2, 'it drives the drum too, and the frog');
   }
   if (part('belt') && await open()) {
@@ -79,8 +83,13 @@ export default async function (t) {
     await move('belt1', 'D'); await move('belt1', '1'); s = await st(); ok(s.belts[1][1] === '1' && s.jam, 'a belt between two wheels that already mesh jams too'); await gear(2, [60, 60]); s = await st(); ok(!s.jam && !s.belts[1][1], 'take the gear away and the belt is loose again');
   }
   if (part('save')) {
-    await load(); await t.ev(`window.__k = 1`); await enter(); await gear(2, '1'); await gear(3, '2'); await crank(4, { stop: T + '.won' }); ok(await until(T + '.won', 2), 'won'); await t.sleep(3500);
-    await load('x=1'); let s = await st(); ok(s && s.won && s.wound === 1 && s.drop === 1 && s.wins === 0, 'after a reload the chain is tight and the pawl down, and nobody is told again'); ok(s && Object.keys(s.mounted).length === 0, 'the parts are on their shelves');
+    // (a page with ?set= keeps no save: this one plays in the story, in the tests' own save)
+    const story = async () => { await t.sleep(2500); for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(2500); };
+    await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true }); await t.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+    await t.go(`http://127.0.0.1:${port}/game/?test`); await story(); ok(await t.ev(`__p.storyPoint('The castle island')`), 'the castle island in the story'); await story(); if (!(await there())) return;
+    ok(!(await st()).won, 'not won yet'); await enter(); await gear(2, '1'); await gear(3, '2'); await crank(4, { stop: T + '.won' }); ok(await until(T + '.won', 2), 'won');
+    const g = await t.ev('__p.info().girl'), [hx, hy] = await t.ev(`__p.point(${g[0]}, ${g[2] + .5}, ${g[1]})`); await touch('touchStart', [hx, hy]); await touch('touchEnd'); ok(await until(`!${T}.on`, 2), 'she leaves it'); await t.sleep(7000);
+    await t.go(`http://127.0.0.1:${port}/game/?test`); await story(); let s = await st(); ok(s && s.won && s.wound === 1 && s.drop === 1 && s.wins === 0, 'after a reload the chain is tight and the pawl down, and nobody is told again'); ok(s && Object.keys(s.mounted).length === 0, 'the parts are on their shelves');
     await enter(); await shot('15-reloaded'); await gear(2, '1'); ok((await st()).mounted[1] === 'M', 'and it can be played with');
   }
 }

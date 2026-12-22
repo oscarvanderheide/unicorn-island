@@ -14,9 +14,11 @@
 //               the shaft's own angle, so slow is slow, and they face the way it turns
 // How to mount it, in a set's build:
 //   const werk = gearworks(S, { x, y, z, done: () => S.coins.had('kasteel-oost'), onDone: () => S.coins.had('kasteel-oost', true) });
-//   werk.step(e) in the set's step, and `werkplaats: werk` in its toys. It takes 7 by 2 steps round (x, z), 3.6 high, and
-//   needs free ground in front of it to z + 2.2. The arrangement is not saved (marks can only be added): after loading,
-//   the parts stand on their shelves; only the win is kept, by the caller.
+//   werk.step(e) in the set's step, `werkplaats: werk` in its toys, and (for the test) `werkplaats: [x, z + 2]` in its places.
+// It takes 7 by 2 steps round (x, z), 3.6 high. She stands at x - 2.4, z + 1.2; her unicorn waits beside the building at
+// x - 4.7 or x + 4.7 (z + 1.5), or else x - 3.7, z + 2.2: one of these must be ground, or it stays where it was. Nothing
+// tall may stand south of it for some 9 steps, where the camera looks through. The arrangement is not saved (marks can
+// only be added): after loading, the parts stand on their shelves; only the win is kept, by the caller.
 import { THREE, paper, card, lazyTex, circlePts, PAPER } from './kit.js';
 import { cutout, piece, ink, line, eye, E, S as SH, C, P, U } from './cut.js';
 import { standCard } from './cardfield.js';
@@ -652,9 +654,9 @@ export function gearworks(S, { x, y, z, done = () => false, onDone = () => {} })
         }
       pts.push([HW + 0.1, 0.34]);
       const row = card(pts, 0.03, paper(LILAC[r]), paper('#8f86b0'));
-      row.rotation.x = -0.85;
+      row.rotation.x = -1.02;
       row.castShadow = false;
-      add(row, 0, H - 0.06 + r * 0.09, ZW + 0.44 - r * 0.12);
+      add(row, 0, H - 0.08 + r * 0.04, ZW + 0.44 - r * 0.14);
     }
   }
   // the shelf up on the left, and the tray along the floor
@@ -922,7 +924,6 @@ export function gearworks(S, { x, y, z, done = () => false, onDone = () => {} })
           now = ang(b);
         setAng(b, want + Math.round((now - want) / pb) * pb);
       }
-    idle = 0;
   };
   redo();
   const groupOf = n => groups.find(q => q.nodes.includes(n));
@@ -983,7 +984,7 @@ export function gearworks(S, { x, y, z, done = () => false, onDone = () => {} })
     const h = pick(p);
     if (!h) return;
     held = { ...h, p, from: p, moved: 0 };
-    idle = 0;
+
     if (h.kind === 'gear') {
       held.peg = h.q.peg;
       if (h.q.peg) {
@@ -1251,7 +1252,7 @@ export function gearworks(S, { x, y, z, done = () => false, onDone = () => {} })
       d = speed * dt;
       strain *= Math.exp(-dt * 9);
     }
-    if (d) idle = drum ? 0 : idle;
+    if (d && drum) idle = 0;
     for (const n of G.nodes) {
       setAng(n, ang(n) + d * G.ratio[n]);
       omega[n] = (d * G.ratio[n]) / Math.max(dt, 1e-3);
@@ -1383,10 +1384,10 @@ export function gearworks(S, { x, y, z, done = () => false, onDone = () => {} })
     if (won && drop < 1) drop = Math.min(1, drop + dt * 6);
     if (!won) drop = Math.max(0, drop - dt * 3);
 
-    // stuck a long while and the chain has not stirred: it creaks and sways a little by itself, and is quiet again
+    // stuck a long while (whatever she tried, the drum has not turned): it creaks and sways a little by itself, and is quiet again
     if (playingIt && !won) {
       idle += dt;
-      if (idle > 50) {
+      if (idle > 75) {
         idle = 0;
         hints++;
         sway = 1;
@@ -1497,6 +1498,11 @@ export function gearworks(S, { x, y, z, done = () => false, onDone = () => {} })
     start,
     /** the end of the chain behind the wall, in the set's measure: the bridge's own chain can come in here */
     chainEnd: [x + CH0[0], y + CH0[1], z + CH0[2]],
+    /** for the tests: how much room the building takes, [x0, y0, z0, x1, y1, z1] from the middle of its foot */
+    room() {
+      const b = new THREE.Box3().setFromObject(g);
+      return [b.min.x - wx, b.min.y - y, b.min.z - wz, b.max.x - wx, b.max.y - y, b.max.z - wz].map(q => +q.toFixed(2));
+    },
     /** for the tests: where a named part, or a place on the wall, is on the screen now */
     spot(name) {
       const G = /^gear(\d)$/.exec(name),
