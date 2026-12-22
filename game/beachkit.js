@@ -2,11 +2,13 @@
 //   the toddler        sits at the top of the slope by the sandcastle with a bucket of their own; pats the sand, now and then
 //                      lets the bucket run out; claps when the castle is finished, or when it is jumped flat. A tap: they pour
 //                      and laugh (Oscar: "Add them")
+//   the father         dozes on his towel, one foot bare, until she digs up his sock (father, below)
 //   the family's box   a cool box at the towel under the red parasol: a tap and its lid lifts. Small shoes by the towel
 //   the swimmers' things   the shoes of the child in the ring and the snorkel boy's flippers, at their towels
 //   Ko's landing       the seal's fish in a bucket and a coil of rope, by the posts. A tap: the fish flap their tails
 import { THREE, paper, slab, whiteEdge } from './kit.js';
 import { CARDS4 } from './cards4.js';
+import { ANIMALS2 } from './animals2.js';
 
 /** a thing folded out of card: flat faces */
 const folded = (geo, col) => {
@@ -75,6 +77,98 @@ export function toddler(S, x, z, castle) {
         wait = 4 + Math.random() * 5;
         if (Math.random() < 0.3) pour();
         else go('pat');
+      }
+    }
+  };
+}
+
+/** the father on his towel under the red parasol, one foot bare. He dozes, hat over his eyes; a tap: he lifts it and looks,
+ *  waves, and dozes off again. He looks up too when the toddler claps. The lost sock out of the sand is his: given it,
+ *  a little crab shoots out of it, and from then on (gear.paSok, in the save) he has both on */
+export function father(S, x, z, kid) {
+  const { sfx } = S,
+    f = S.figure('vader', CARDS4.vader),
+    crab = S.figure('sokkrab', { ...ANIMALS2.krab, size: 0.26 }),
+    [wx, wz] = S.at([x, z]);
+  f.x = wx;
+  f.z = wz;
+  f.face = -1; // (his head in the shade, his feet towards the castle)
+  crab.thing = true;
+  crab.g.visible = false;
+  for (const dx of [-0.65, 0, 0.65]) S.solid({ x: x + dx, z, r: 0.38 });
+  let mode = 'doze',
+    t = 0,
+    waves = 0,
+    run = -1,
+    claps = kid.state().claps;
+  const go = m => {
+    mode = m;
+    t = 0;
+  };
+  const FOOT = wx + 0.8;
+  f.onTap = () => {
+    if (mode === 'doze') {
+      go('look');
+      sfx.peep();
+    } else if (mode === 'look' && t > 0.3) go('wave');
+  };
+  f.onGift = kind => {
+    if (kind !== 'sok' || S.gear.paSok) return false;
+    S.gear.paSok = true;
+    go('sock');
+    return true;
+  };
+  f.act = () => {
+    const pose = mode === 'doze' ? Math.floor(t / 1.1) % 2 : mode === 'look' || (mode === 'sock' && t < 0.9) ? 2 : 3,
+      both = S.gear.paSok && !(mode === 'sock' && t < 0.9);
+    f.setFrame(both ? [5, 6, 7, 4][pose] : pose);
+  };
+  crab.act = tick => crab.setFrame(1 + (Math.floor(tick / 2) % 2));
+  return {
+    f,
+    state: () => ({ mode, waves, sock: !!S.gear.paSok, crab: run >= 0, frame: f.frame }),
+    step({ dt }) {
+      const was = t;
+      t += dt;
+      const c = kid.state().claps;
+      if (c !== claps) {
+        claps = c;
+        if (mode === 'doze') go('look');
+      }
+      if (mode === 'look' && t > 1.5) go('wave');
+      if (mode === 'wave' && was === 0) {
+        waves++;
+        sfx.hello();
+      }
+      if (mode === 'wave' && t > 2) go('doze');
+      if (mode === 'sock') {
+        // out of the toe of it shoots a crab, and he laughs
+        if (was < 0.5 && t >= 0.5) {
+          run = 0;
+          crab.g.visible = true;
+          crab.x = FOOT;
+          crab.z = wz + 0.35;
+          crab.floatY = crab.y = f.y;
+          crab.hopV = 3.2;
+          f.hopV = 1.6;
+          sfx.boing();
+        }
+        if (was < 0.9 && t >= 0.9) {
+          sfx.hello();
+          S.confetti(FOOT, f.y + 0.4, wz + 0.1, ['#f4a6c4', '#f8dde4', '#f6efe2'], 12, S.heartGeo, 2.2);
+        }
+        if (t > 4) go('doze');
+      }
+      if (run >= 0) {
+        // the crab runs for the water, and digs in before it gets there
+        run += dt;
+        if (run > 0.5) crab.z += dt * 1.5;
+        if (run > 0.5) crab.x += dt * 0.5;
+        if (run > 2) {
+          run = -1;
+          crab.g.visible = false;
+          S.confetti(crab.x, f.y + 0.05, crab.z, ['#ecd3a0', '#f7ecd0', '#e2c58a'], 9, undefined, 1.4);
+        }
       }
     }
   };
@@ -168,7 +262,7 @@ export function beachKit(S, { sand, deck }) {
 
   // the cool box: blue, a white lid that lifts on its back edge
   {
-    const [x, z] = [-10.75, 1.55],
+    const [x, z] = [-9.75, 1.6],
       g = put(x, sand, z, 0.12),
       lid = new THREE.Group(),
       top = block(0.54, 0.07, 0.36, '#fbf5ea'),

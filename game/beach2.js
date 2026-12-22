@@ -16,7 +16,6 @@ import { THREE, paper, slab, blob, circlePts, whiteEdge } from './kit.js';
 import { C, S, P, E, piece, ink } from './cut.js';
 import { KID } from './kids.js';
 import { ANIMALS2 } from './animals2.js';
-import { THINGS } from './things.js';
 import { CARDS3 } from './cards3.js';
 import { ball } from './dog.js';
 import { gift, SNORKEL } from './gear.js';
@@ -535,14 +534,23 @@ export function digging(S, x, z, y, cross, sandOk) {
     } // clonk: there is something down there!
   };
   // a finished hole: now and then something in it
+  let sockless = 0;
   const finds = o => {
     const r = Math.random();
+    // (the father on his towel has one bare foot: until his sock is found it is in one hole in three, and surely in the
+    // fourth, beachkit.js)
+    if (!S.gear.paSok && ++sockless && (sockless >= 4 || Math.random() < 0.34)) {
+      sockless = 0;
+      found.push('sok');
+      S.dropFrom('sok', o.x - ox, o.z - oz, y + 0.15, 'sand');
+      return;
+    }
     if (r < 0.3) {
       found.push('krab');
       popUp('krab', o);
     } else if (r < 0.45) {
       found.push('sok');
-      popUp('sok', o);
+      S.dropFrom('sok', o.x - ox, o.z - oz, y + 0.15, 'sand');
     } else if (r < 0.6) {
       found.push('munt');
       S.coins.earn(o.x, y + 0.3, o.z, 1);
@@ -588,29 +596,23 @@ export function digging(S, x, z, y, cross, sandOk) {
       box = null;
     }
   };
-  // what comes up out of a hole: a crab that scuttles off sideways, or a lost sock that lies there (a tap: it hops)
-  const crab = S.figure('schep-krab', ANIMALS2.krab),
-    sock = S.figure('schep-sok', THINGS.sok);
+  // what comes up out of a hole: a crab that scuttles off sideways (a lost sock is a thing she can carry: S.dropFrom)
+  const crab = S.figure('schep-krab', ANIMALS2.krab);
   let up = null;
-  for (const f of [crab, sock]) {
+  for (const f of [crab]) {
     f.g.visible = false;
     f.thing = true;
   }
-  sock.g.scale.setScalar(1.6);
-  sock.onTap = () => {
-    sock.hopV = 2;
-    sfx.boing ? sfx.boing() : sfx.hop();
-  };
   crab.act = tick => crab.setFrame(up && up.f === crab ? Math.floor(tick / 3) % 3 : 0);
   const popUp = (kind, o) => {
-    const f = kind === 'krab' ? crab : sock;
+    const f = crab;
     f.g.visible = true;
     f.x = o.x;
     f.z = o.z + 0.05;
     f.floatY = f.y = y;
     f.hopV = 3;
     up = { f, t: 0, dir: Math.random() < 0.5 ? -1 : 1 };
-    kind === 'krab' ? sfx.peep() : sfx.boing();
+    sfx.peep();
   };
   const ease = k => {
     k = Math.max(0, Math.min(1, k));
@@ -792,9 +794,6 @@ export function digging(S, x, z, y, cross, sandOk) {
             crab.g.visible = false;
             up = null;
           }
-        } else if (up.t > 25) {
-          sock.g.visible = false;
-          up = null;
         }
       }
     }

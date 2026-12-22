@@ -53,7 +53,7 @@ import { card } from './kit.js';
 import { flock, prints } from './walkfx.js';
 import { ANIMALS2 } from './animals2.js';
 import { crabber, fisherwoman } from './steiger.js';
-import { toddler, beachKit } from './beachkit.js';
+import { toddler, father, beachKit } from './beachkit.js';
 import { pierRod, loosePlanks, leapingFish } from './pierplay.js';
 
 const H_SAND = -0.32,
@@ -651,7 +651,7 @@ export default {
         S,
         crab(S, -4.9, 4.4, [
           [-4.9, 4.4],
-          [-7.4, 5.3],
+          [-4.2, 5.4],
           [-5.6, 3.4]
         ]),
         { speed: 2.4, hop: 0.8, gap: 1.0, hello: () => S.sfx.click() }
@@ -735,11 +735,13 @@ export default {
     const spade = digging(S, -2.0, 3.75, H_SAND, treasureSpot, digOk),
       sealToy = sealBall(S, live.zeehond, [19.9, -5.8], DECK);
     const fishKite = kite(S, -10.75, H_TOP, -5.95, () => true, CARDS3.viskite, 'viskite'); // (the whole beach is windy)
+    const kid = toddler(S, -5.95, 5.65, castle);
     const people = {
       ijsverkoper: iceCream(S, -3.6, 0.75), // (beside the boardwalk on its way from the dune, where everybody passes, west of the way to the water)
       badmeester: lifeguard(S, 9.2, 4.5),
       zonnebader: sunbather(S, 12.3, 1.1),
-      peuter: toddler(S, -5.95, 5.65, castle) // (at the top of the slope, facing the castle, out of the crab's and the turtle's way)
+      peuter: kid,
+      vader: father(S, -10.4, 2.5, kid) // (at the top of the slope, facing the castle, out of the crab's and the turtle's way)
     };
     const kit = beachKit(S, { sand: H_SAND, deck: DECK });
     people.badmeester.f.face = -1; // (the lifeguard on her chair on the sand above the bay, looking out over it)   // the gull's feather for the wings (paper.js)
@@ -1222,6 +1224,7 @@ export default {
         foot: [landing + 0.6, ZC],
         castle: [-3.5, 4.3],
         toddler: [-5.1, 5.7],
+        father: [-9.6, 3.5],
         light: [13.8, -1.85],
         gull: [-9.4, 2.7],
         pier: [19.4, -5.7],

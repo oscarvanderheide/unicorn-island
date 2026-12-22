@@ -288,7 +288,7 @@ function drawZwemkind(g, f) {
 function drawDrijver(g, f) {
   const WL = 178,
     [sk, sk2] = SKIN.sun,
-    hx = 248,
+    hx = 238,
     hy = WL - 18;
   ripple(g, 160, WL + 2, 144);
   // the far foot and the near one, toes up out of the water (wiggling in frame 2)
@@ -308,8 +308,10 @@ function drawDrijver(g, f) {
     [84, WL],
     [96, WL - 30],
     [140, WL - 44],
-    [186, WL - 30],
-    [198, WL],
+    [180, WL - 36],
+    [206, WL - 26],
+    [226, WL - 20],
+    [232, WL],
     [140, WL + 2]
   ]);
   piece(g, sk, tum);
@@ -319,7 +321,10 @@ function drawDrijver(g, f) {
     g.fillStyle = WHITE;
     for (let x = 66; x < 122; x += 13) g.fillRect(x, WL - 70, 5, 80);
   });
-  ink(g, sk2, E(150, WL - 30, 3, 2.4)); // his belly button
+  ink(g, sk2, E(142, WL - 32, 3, 2.4)); // his belly button
+  // his neck, and the near arm along his side on the water: his head belongs to him (Oscar: "too detached")
+  piece(g, sk, C(208, WL - 12, 236, WL - 14, 11, 12), 0.4);
+  arm(g, sk, sk, [204, WL - 13], [182, WL - 6], [156, WL - 4], 8, 8);
   // the fountain, out of his mouth (behind his head: it rises above his face)
   if (f === 1) {
     const mx = hx - 16,
@@ -826,14 +831,16 @@ function drawBadeend(g, f) {
 /* ---------------- the father on his towel (the beach's family camp, 2026-12-22) ---------------- */
 // round and sun-warmed, a straw hat over his eyes, blue swimming trunks, one sock on and one foot bare. Lying with his head
 // to the right, his hands folded on his tummy. 0 and 1 doze (his tummy goes up and down), 2 lifts his hat and looks, 3 waves,
-// 4 his bare foot in the lost sock too, toes up, glad
-function drawVader(g, f) {
+// 4 waves with the lost sock on his other foot; 5 to 7 are 0 to 2 with both socks on
+function drawVader(g, frame) {
   const [sk, sk2] = SKIN.rose,
     G = 150, // (where he lies)
+    both = frame >= 4,
+    f = frame === 4 ? 3 : frame > 4 ? frame - 5 : frame, // (the pose)
     up = f === 1 ? 5 : 0,
     awake = f >= 2,
-    SOCK = '#E6B748',
-    SOCK2 = '#CF9C35',
+    SOCK = '#F6EFE2',
+    SOCK2 = '#E98F8F', // (the lost sock's own: drawSok in things.js)
     TRUNK = '#5A8FB8';
   // his legs along the towel, the far one a little bent
   piece(g, sk2, U(C(150, G - 16, 104, G - 34, 13, 11), C(104, G - 34, 62, G - 16, 11, 9)));
@@ -842,12 +849,12 @@ function drawVader(g, f) {
   const foot = (x, y, col, sock) => {
     piece(g, col, U(C(x + 6, y + 2, x - 2, y - 24, 9, 9), E(x - 3, y - 27, 10, 10)));
     if (sock) {
-      ink(g, SOCK2, C(x + 9, y - 6, x - 9, y - 1, 2.6));
-      ink(g, SOCK2, E(x - 4, y - 31, 6, 4.5));
+      for (const k of [1, -8, -17]) ink(g, SOCK2, C(x + 13 + k * 0.32, y + k, x - 11 + k * 0.32, y + k + 1, 2.2));
+      ink(g, SOCK2, E(x - 4, y - 32, 8, 5));
     } else for (let i = 0; i < 4; i++) ink(g, sk2, E(x - 9 + i * 4.4, y - 33 + i * 0.6, 1.7, 2.6));
   };
   foot(54, G - 13, SOCK, true);
-  foot(38, G - 7, f === 4 ? SOCK : sk, f === 4);
+  foot(38, G - 7, both ? SOCK : sk, both);
   // his round tummy and chest
   const body = S([
     [140, G],
@@ -1126,14 +1133,13 @@ function drawPeuter(g, f) {
 
 /** every card: { w, h, draw, frames, size, does } */
 export const CARDS4 = {
-  // (the father is on the sheet for Oscar, his head redrawn: not in the game before he has seen him)
   vader: {
     w: 350,
     h: 162,
     draw: drawVader,
-    frames: 5,
+    frames: 8,
     size: 0.9,
-    does: ['doze', 'doze', 'look', 'wave', 'both socks']
+    does: ['doze', 'doze', 'look', 'wave', 'wave, both socks', 'doze', 'doze', 'look']
   },
   peuter: { w: 200, h: 178, draw: drawPeuter, frames: 4, size: 0.78, does: ['sit', 'pat', 'pour', 'clap'] },
   zwemkind: { w: 180, h: 176, draw: drawZwemkind, frames: 4, size: 0.8, does: ['float', 'paddle', 'paddle', 'wave'] },

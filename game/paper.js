@@ -1301,9 +1301,9 @@ function buildSet(def) {
       scene.add(obj);
       return obj;
     },
-    dropFrom: (kind, x, z, top) => {
+    dropFrom: (kind, x, z, top, from = 'leaf') => {
       const [wx, wz] = W([x, z]);
-      dropFrom(kind, new THREE.Vector3(wx, heightAt(wx, wz) ?? 0, wz), top, 'leaf');
+      dropFrom(kind, new THREE.Vector3(wx, heightAt(wx, wz) ?? 0, wz), top, from);
     }, // something falls out of a tree here (the set's measure; top: how high)
     // A set can share the same food with the girl and a foraging animal.
     // Recheck ownership at arrival: either of them may have got there first.
@@ -3588,6 +3588,13 @@ function dropFrom(kind, p, top, tree = 'leaf') {
   f.onTap = () => tapFallen(o);
   tapTarget(f.g, () => tapFigure(f), baseTaps, baseSpots);
   fallen.push(o);
+  if (tree === 'sand') {
+    // (flung up out of a hole by the spade, beach2.js: it lies there a good while, somebody may want it)
+    o.vy = 2;
+    o.stays = 240;
+    sfx.boing();
+    return;
+  }
   sfx.rustle();
   confetti(p.x, top, p.z + 0.2, ['#7fa676', '#93b071', '#a3c08c'], 6, undefined, 1.2);
 }
@@ -3780,7 +3787,7 @@ function stepFallen(dt, tick) {
         takeFeather(o);
         continue;
       }
-    } else if (o.mode === 'lie' && o.age > 45) {
+    } else if (o.mode === 'lie' && o.age > (o.stays || 45)) {
       removeFallen(o);
       continue;
     }

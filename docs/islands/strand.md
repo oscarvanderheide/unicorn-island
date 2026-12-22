@@ -12,7 +12,7 @@ been written down yet.
 | The grass mound | **No clear shape**: a low green lawn with an edge, on dry sand. No keeper | **Kite**, grass, on the upper step: the fish kite, two palms, two treads and a plank side path | flying the kite |
 | The bar and the crossing | A beach bar on the boardwalk. Two dancers in flowered shirts, the ice cream seller | **Bar**, sand: the dancers in front, lamps, two palms to its west, the guitarist under the nearer one, a plank floor to dance on. **Ice cream cart**, on the boardwalk's south side between the dune and the way to the water | dancing |
 | The ship and the lighthouse | A rocky point with a lighthouse, and an old ship run aground, with open sand between them. Captain Ko lives in the ship | **Ship**, against a low ridge of sand: Ko at the wheel, the cannon, three palms behind. **Lighthouse**, its own flat rock, on the north-east point. **East jetty**, the boardwalk's end: the boat, and a branch to Ko's landing | the sand before the ship, so that it towers over her; climbing aboard, the boat |
-| Family camp, below the dune | A family's corner of the beach, out of the wind. The father keeps it (his head redrawn 2026-12-22, waiting for Oscar's word; not there yet) | **Red parasol**, dry sand at the dune's foot: the bench, the striped towel with small sandals and the cool box (a tap: its lid lifts), the bucket game and its gull. **The birdwatcher**, dug in further along the dune's foot, beside the sandpipers he watches | the sandpipers' stretch of shore |
+| Family camp, below the dune | A family's corner of the beach, out of the wind. The father keeps it, dozing on his towel with one foot bare until she brings him his sock | **Red parasol**, dry sand at the dune's foot: the bench, the striped towel with small sandals and the cool box (a tap: its lid lifts), the bucket game and its gull. **The birdwatcher**, dug in further along the dune's foot, beside the sandpipers he watches | the sandpipers' stretch of shore |
 | Digging place | Where a small child digs, just above the slope. The toddler keeps it: pats, pours, claps when the castle is finished or jumped flat (`beachkit.js`) | **Sandcastle**, one small tower standing: bucket and spade, the turtle, the crab. The treasure (red cross) lies between it and the camp | digging |
 | Swimmers' towels | Where the child in the ring and the snorkel boy left their things | **Lifeguard** on her chair, and behind her the **green parasol** with two towels, the ring child's sandals and the snorkel boy's flippers beside them, and the sunbather | the frisbee, between the towels and the way to the water |
 | The lagoon | A guarded bathing water along the whole south coast, floats all round. The lifeguard keeps it | **Shore**: one smooth slope, wet only there, shells along its top, a few stones at both ends. **Shallow west**: the child in her ring, the raft further out. **Middle**: the duck, the seal pup. **East**: the diving board, grandpa, the snorkel boy, the dive | swimming |
@@ -20,8 +20,6 @@ been written down yet.
 
 **Loose there now** (2026-12-22; take a line out when it is solved):
 
-- **The family camp has no father yet**: he waits for Oscar's word on the drawing.
-- **The lost sock** she digs up is still nobody's; it will be the father's.
 - **The grass mound** is the only lawn on the island; nothing holds it there but the kite.
 
 **2026-12-22, built:** the wide lagoon, its smooth slope (`shore.js`), the crawl (`stroke` in `paper.js`, pose `swim` in `kids.js`), the
