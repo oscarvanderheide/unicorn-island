@@ -508,6 +508,8 @@ const TIP_X = 0.5 - 20 / 300,
  *  and go again; she puts her hand under her chin and looks up (a sister's pose 'think', kids.js; the witch has a drawing
  *  of her own, set by her film), sways her head a little from side to side, and hums "hmm-mm" */
 export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false) {
+  // (`ponder` a number: a little story in pictures instead of the dots, that many seconds each)
+  const beat = typeof ponder === 'number' ? ponder : 0.4;
   // one card per side, so the puffs always point back at the head (both cut now: a figure is only made while its island is built)
   const cards = {
       1: S.figure(name, thought(spec, frame, size, false, true, ponder)),
@@ -581,7 +583,7 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false
         // the dots: none, one, two, three (held a little), and gone again, a step every 0.4 s
         const was = pt;
         pt += dt;
-        const fr = [0, 1, 2, 3, 3][Math.floor(pt / 0.4) % 5];
+        const fr = [0, 1, 2, 3, 3][Math.floor(pt / beat) % 5];
         if (b.frame !== fr) b.setFrame(fr);
         // her head goes this way and that, a tilt every 0.9 s (the whole card leans about her feet, a little, and eases)
         const want = Math.floor(pt / 0.9) % 2 ? -0.05 : 0.05;
@@ -592,7 +594,7 @@ export function bubbleOver(S, name, spec, frame = 0, size = 0.95, ponder = false
           over.setFrame(0);
         }
         swayed = over;
-        if (Math.floor((pt - 0.3) / 1.8) !== Math.floor((was - 0.3) / 1.8) && pt > 0.3)
+        if (beat === 0.4 && Math.floor((pt - 0.3) / 1.8) !== Math.floor((was - 0.3) / 1.8) && pt > 0.3)
           S.sfx.hum ? S.sfx.hum(over.kid ? 1.6 : 1) : S.sfx.note(330);
       }
       // the last little puff ends just over the thinker's head (Oscar, 2026-11-30: the puffs must really lead to whoever

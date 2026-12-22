@@ -12,8 +12,8 @@ import { THREE, rng, paper, slab, blob, circlePts, whiteEdge, grassMap, grassBum
 import { way, ground } from './paths.js';
 import { meadow, bouquet, fountain } from './props.js';
 import { castle, carousel } from './castle.js';
-import { peacock, dragon, swans } from './critters2.js';
-import { befriend } from './companion.js';
+import { peacock, swans } from './critters2.js';
+import { drakenmolen } from './drakenmolen.js';
 import { musician, roseKeeper } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { KK, BACK } from './lands.js';
@@ -73,7 +73,7 @@ export default {
         },
       walk = (h, line, w, seed) => way(root, layOn(h), line, w, seed, 'gravel', h, 0),
       round = (h, cx, cz, rx, rz, seed) => layOn(h)(blob(cx, cz, rx, rz, seed, 44, 0.015), ground('gravel'));
-    // the valley: from the landing over the planks, and up to the arch; a trodden branch to the mill
+    // the valley: from the landing over the planks, and past the mill, up to the arch
     walk(
       0,
       [
@@ -95,15 +95,6 @@ export default {
       ],
       0.9,
       732
-    );
-    walk(
-      0,
-      [
-        [-14.3, 9.7],
-        [-14.3, 8.7]
-      ],
-      0.7,
-      733
     );
     // the gardens: from the arch over the little bridge, along the lake's north side to the foot of the eastern ramp
     walk(
@@ -245,9 +236,7 @@ export default {
       [-22.3, 5.2, 2.6],
       [-21.2, 4.7, 3.1],
       [-20.1, 4.9, 2.7],
-      [-7.6, 7.5, 2.5],
-      [-7.5, 9.4, 2.2],
-      [-7.7, 11.2, 2.4]
+      [-7.4, 7.3, 2.5]
     ])
       cypress(x, z, 0, h);
     // the landing: wild roses round it, open to the way
@@ -366,10 +355,11 @@ export default {
     }
 
     /* ---------------- who lives here ---------------- */
-    const bunch = bouquet(S),
+    const valley = drakenmolen(S, { box, stage, archGate }),
+      bunch = bouquet(S),
       live = {
+        draakje: valley.draak,
         pauw: peacock(S, -4.2, -2.4),
-        draakje: befriend(S, dragon(S, -19.4, 6.4), { speed: 2.2, hop: 1.3 }),
         trompetter: musician(S, 'trompetter', PEOPLE2.trompetter, PROPS2.noot2, -2.2, -23.6, {
           sound: () => S.sfx.song('ode', 'trumpet'),
           play: [0, 1],
@@ -420,12 +410,12 @@ export default {
           x = girl.x - OX,
           z = girl.z - OZ,
           here = S.where() === 'kasteel' && !S.flying();
-        // STAND-IN: the arch opens as she comes near, until the dragon and the mill are built
-        if (here && !stage.is.boog() && Math.hypot(x + 9.9, z - 7.2) < 2.6) stage.earn('boog');
         // up out of the maze by the stairs: the court is reached
         if (here && !stage.is.hof() && z < -11.4 && z > -19 && x > -1 && x < 5) stage.earn('hof');
         // STAND-IN: the bridge comes down as she comes to it, until the lion and the two chains are built
         if (here && !stage.is.brug() && Math.hypot(x - 2, z + 18.4) < 2.4) stage.earn('brug');
+        // (out of the castle's door she comes with the bridge down, whatever her save says)
+        if (here && !stage.is.brug() && z < -23) stage.earn('brug');
         archGate.want(stage.is.boog());
         if (stage.is.hof()) {
           open(rampW);
@@ -469,12 +459,17 @@ export default {
       mayStand: mayStand(stage),
       step(e) {
         order.step(e);
+        valley.step(e);
         for (const q of [burg, turn, FOUNT, ball, bunch, flora, grass, petals]) q.step(e);
-        for (const q of Object.values(live)) if (!q.f?.perched) q.step(e);
+        // (the dragon goes with his valley's story: drakenmolen.js)
+        for (const q of Object.values(live)) if (q !== live.draakje && !q.f?.perched) q.step(e);
       },
       toys: {
         orde: order,
         ...live,
+        drakenmolen: valley.molen,
+        draakbal: valley.ball,
+        molenbootje: valley.boot,
         rozenblaadjes: petals,
         kasteel: burg,
         draaimolen: turn,
@@ -485,40 +480,44 @@ export default {
       },
       shots: [
         // the valley: low behind the landing's roses, the stream in front, the arch to one side
-        V('landing', [-26, 3, -16.4, 15], {
-          ax: -17.6,
-          fx: 0.25,
-          az: 8.4,
-          fz: 0.4,
-          span: 16,
-          tall: 9,
-          rise: 0.24,
-          ly: 0.35,
-          pad: 0.6
+        V('landing', [-26, 3, -17.2, 15], {
+          // (the mill is round the bend: only its gutter shows, coming down out of the rocks to the right)
+          ax: -21.3,
+          fx: 0.12,
+          az: 7.9,
+          fz: 0.2,
+          span: 10,
+          tall: 7.4,
+          rise: 0.2,
+          ly: 0.55,
+          pad: 0.3
         }),
-        V('molen', [-16.4, 7.6, -12.3, 9.6], {
-          ax: -14.3,
-          fx: 0.3,
-          az: 7.2,
-          fz: 0.3,
-          span: 10.5,
-          tall: 7,
-          rise: 0.26,
-          ly: 0.3,
+        V('molen', [-17.2, 7.6, -11.3, 11.4], {
+          ax: -14.5,
+          fx: 0.12,
+          az: 7.4,
+          fz: 0.15,
+          span: 11.8,
+          tall: 8,
+          rise: 0.2,
+          riseTall: 0.32,
+          ly: 1.05,
+          dof: 0.5,
+          range: 3,
           pad: 0.5
         }),
-        V('boog', [-12.3, 6.3, -6.6, 11], {
+        V('boog', [-11.3, 6.3, -6.6, 11], {
           ax: -9.9,
           fx: 0.4,
           az: 7.6,
           fz: 0.5,
-          span: 12,
+          span: 13,
           tall: 7.5,
           rise: 0.2,
-          ly: 0.7,
+          ly: 1.35,
           pad: 0.5
         }),
-        V('weide', [-16.4, 9.6, -6.6, 15], { ax: -12, fx: 0.4, fz: 0.6, span: 15, tall: 8.5, rise: 0.27, pad: 0.5 }),
+        V('weide', [-17.2, 9.6, -6.6, 15], { ax: -12, fx: 0.4, fz: 0.6, span: 15, tall: 8.5, rise: 0.27, pad: 0.5 }),
         // behind the arch, looked down into over the wall
         V('hoek', [-11.4, 1.3, -6.2, 6.4], { ax: -8.6, fx: 0.4, fz: 0.5, span: 12.5, tall: 7.5, rise: 0.46, pad: 0.4 }),
         // the lake, wide, its water in front of her
@@ -611,7 +610,7 @@ export default {
       places: {
         start: LAND,
         far: [-22, 9.2],
-        mill: [-14.3, 9],
+        mill: [-12.2, 9.2],
         arch: [-9.9, 7.8],
         lobby: [-8.6, 3],
         lake: [-1, 3],
@@ -655,20 +654,86 @@ function arch(S, box, x, y, z) {
   for (let i = 0; i < 6; i++) box(0.1, 2.2, 0.07, '#8d6a48', -0.68 + i * 0.272, 0.02, 0, 0, g);
   for (const h of [0.45, 1.1, 1.75]) box(1.6, 0.1, 0.09, '#a07c55', 0, h, 0, 0, g);
   S.glue(g);
+  // the paper lantern on its top: eight folds of card, a ring at its foot, and the rope from it to the gate's top bar
+  const L = new THREE.Group();
+  L.userData.live = true;
+  S.root.add(L);
+  const glow = ['#e98f7a', '#f3dcc0'].map(
+    c =>
+      new THREE.MeshStandardMaterial({
+        color: c,
+        roughness: 0.9,
+        flatShading: true,
+        emissive: '#f2a04a',
+        emissiveIntensity: 0
+      })
+  );
+  for (let i = 0; i < 8; i++) {
+    const m = new THREE.Mesh(
+      new THREE.LatheGeometry(
+        [
+          [0.17, 0],
+          [0.36, 0.26],
+          [0.4, 0.5],
+          [0.3, 0.76],
+          [0.1, 0.88]
+        ].map(p => new THREE.Vector2(...p)),
+        1,
+        (i * Math.PI) / 4,
+        Math.PI / 4
+      ),
+      glow[i % 2]
+    );
+    m.castShadow = true;
+    L.add(m);
+  }
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.06, 8), paper('#8d6a48'));
+  L.add(foot);
+  const rope = new THREE.Mesh(new THREE.BoxGeometry(0.045, 1, 0.045), paper('#a98a62'));
+  rope.userData.live = true;
+  S.root.add(rope);
+  const lamp = S.lamp(0, '#ffb765', 7, 1.6),
+    REST = y + 2.52;
+  let lit = 0,
+    litGoal = 0,
+    time = 0;
   const w = S.wall(x, z, 0.85, 0.22);
   let up = -1,
     goal = 0;
   return {
     g,
     state: () => +up.toFixed(2),
+    lantern: () => [L.position.x, L.position.y, L.position.z],
+    light: () => (litGoal = 1),
     want: v => (goal = v ? 1 : 0),
     step({ dt }) {
-      if (up < 0) up = goal;
-      up += Math.sign(goal - up) * Math.min(Math.abs(goal - up), dt / 2.4);
+      if (up < 0) {
+        up = goal;
+        if (up) lit = litGoal = 1;
+      }
+      // (slowly: it is a paper lantern that lifts it)
+      up += Math.sign(goal - up) * Math.min(Math.abs(goal - up), dt / 3.6);
       const e = up * up * (3 - 2 * up);
       g.position.y = y + e * 2.15;
       g.scale.y = 1 - e * 0.78;
       w[2] = up > 0.8 ? -1 : 0.85;
+      time += dt;
+      lit += (litGoal - lit) * Math.min(1, dt * 2.2);
+      for (const m of glow) m.emissiveIntensity = lit * (0.62 + Math.sin(time * 5.3) * 0.05);
+      const sway = Math.sin(time * 0.9) * 0.07 * e;
+      L.position.set(x + sway, REST + e * 1.75 + Math.sin(time * 1.4) * 0.05 * e, z + 0.36);
+      L.rotation.z = -sway * 0.6;
+      // (the rope from its foot to the gate's top)
+      const y0 = y + e * 2.15 + 2.02 * (1 - e * 0.78),
+        y1 = L.position.y;
+      rope.position.set(x + sway / 2, (y0 + y1) / 2, z + 0.34);
+      rope.scale.y = Math.max(0.05, y1 - y0);
+      rope.rotation.z = -Math.atan2(sway, y1 - y0);
+      if (lamp.position.set) {
+        const [wx, wz] = S.at([L.position.x, L.position.z]);
+        lamp.position.set(wx, L.position.y + 0.3, wz + 0.4);
+        lamp.intensity = lit * (0.6 + S.eve() * 1.6);
+      }
     }
   };
 }

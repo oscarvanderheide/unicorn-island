@@ -17,7 +17,7 @@ export const rect = (x0, z0, x1, z1) => [
 
 /* ---------------- how far she has come ---------------- */
 /** the marks in her save, each earlier one held by the later ones (a new dream forgets them: paper.js RESET_KEYS) */
-export const CASTLE_MARKS = ['kk-boog', 'kk-hof', 'kk-oost', 'kk-west', 'kk-brug'];
+export const CASTLE_MARKS = ['kk-bal', 'kk-boog', 'kk-hof', 'kk-oost', 'kk-west', 'kk-brug'];
 // (a save from before the island was rebuilt, or one that is inside already: whoever has done anything in the castle has
 // crossed the bridge)
 const INSIDE = [
@@ -446,9 +446,12 @@ export function castleMist(S, stage) {
       time += dt;
       const lv = stage.level(),
         here = S.where() === 'kasteel',
-        up = here && !S.flying();
+        up = here && !S.flying(),
+        // (on foot the picture is clear, but until she has climbed the maze's stairs the castle stays in its cloud: from the
+        // valley and the gardens there is only a flag, the tops of the towers. Her own last steps lift it)
+        below = up && lv < 2 && S.girl.z - S.at([0, 0])[1] > -7.4;
       for (const b of banks) {
-        const want = b.level > lv && !up ? 1 : 0;
+        const want = b.level > lv && (!up || (below && b.y > 3)) ? 1 : 0;
         // (there or not there at once when it starts; afterwards it rises and thins away, or settles)
         if (b.k < 0) b.k = want;
         b.k += Math.sign(want - b.k) * Math.min(Math.abs(want - b.k), dt / 1.6);
