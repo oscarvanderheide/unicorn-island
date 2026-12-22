@@ -2117,8 +2117,8 @@ export default {
             q.fall = -1;
           }
         } else {
-          q.wear.rotation.set(flutter * (0.16 + 0.1 * Math.sin(time * 19)), 0, 0);
-          q.wear.position.set(0, 0, 0.03 + flutter * 0.05);
+          q.wear.rotation.set(flutter * (0.34 + 0.2 * Math.sin(time * 19)), 0, 0);
+          q.wear.position.set(0, 0, 0.03 + flutter * 0.1);
         }
       }
     };

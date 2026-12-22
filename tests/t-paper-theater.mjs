@@ -2,7 +2,7 @@
 //   SERVE=<port> PORT=<cdp port> ONLY=<part> SPEED=3 node cdp.mjs tests/t-paper-theater.mjs
 // parts: rules (what comes of every arrangement, no picture), drag (lift, put, hand over, take off, back to the tray, tap,
 // crank, cord), first (memories 0-3), rest (4-6, the adventure, the key, and playing on), other (the same memories built
-// another way), save (away and back), quit (leaving in the middle of a play), clue, silly (shots of a few odd plays)
+// another way), save (away and back), story (the same in a real save), quit (leaving in the middle of a play), clue, silly (shots of a few odd plays)
 const only = (process.env.ONLY || 'drag').split(',');
 const WAYS = [
   // two ways to each memory: the place, and what is put where, in the order the finger does it (a number: that spot on the boards)
@@ -258,6 +258,31 @@ export default async function (t) {
     const flat = q => JSON.stringify(Object.entries(q).sort());
     ok(flat(s.scenes[3]) === flat(a), 'and the unfinished scene in the sky', [a, s.scenes[3], b]);
     await t.shot('tmp-shots/th-save.png');
+  }
+  if (only.includes('story')) {
+    // (in a real saved story, not a set by itself: kept in the save, and a new round of the story starts afresh)
+    await t.go(`http://127.0.0.1:${process.env.SERVE}/game/?test&new`);
+    await nap(9000);
+    await t.ev(`__p.story('A puzzle room: the paintings');1`);
+    await nap(6000);
+    const there = async () => {
+      await t.ev(`__p.watch('excuse', 9);__p.load('kasteelpuzzel2');1`);
+      await until(q => q && q.scenes, 8);
+      await nap(2500);
+    };
+    await there();
+    const sc = await build('cave', [['egg', 0.5], ['fenna', -0.6]]);
+    await watch();
+    ok((await st()).back[0], 'a memory found in a saved story', sc);
+    await t.go(`http://127.0.0.1:${process.env.SERVE}/game/?test`);
+    await nap(9000);
+    await there();
+    let s = await st();
+    ok(s.back[0] && s.place === 'cave' && !!s.scene.egg, 'the page loaded again: still there', s);
+    await t.ev(`__p.gear({ cycle: 1 });1`);
+    await nap(700);
+    s = await st();
+    ok(!s.back[0] && !s.scenes.some(q => Object.keys(q).length), 'a new round of the story: the theatre is as at the start', s);
   }
   if (only.includes('quit')) {
     await open('new&');
