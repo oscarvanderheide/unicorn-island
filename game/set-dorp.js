@@ -45,7 +45,7 @@ import { cardField } from './cardfield.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, windowLady, sillCat, postman } from './villagers.js';
 import { paperBoat, waterWheel, reeds, rushes, nest } from './brook.js';
-import { PEOPLE3, LETTER_DOORS } from './people3.js';
+import { PEOPLE3, HOUSE_WALLS } from './people3.js';
 import { pen } from './pen.js';
 import { flock, bubbles } from './walkfx.js';
 import { keeps } from './gifts.js';
@@ -949,7 +949,7 @@ export default {
 
     /* ---------------- her house, on the terrace ---------------- */
     const HOUSE = cottage(S, HX, H_HIGH, HZ, 'voordeur', {
-      door: LETTER_DOORS[4],
+      wall: HOUSE_WALLS[4],
       onTap: () => (post && post.tapHouse('home')) || HOUSE.toggle()
     }); // the real one (props.js); its front door is a cut to the room inside (set-huis.js)
     const parcel = S.figure('kerstpak-cadeau', { ...CARDS5.cadeau, size: 0.95 });
@@ -1041,9 +1041,9 @@ export default {
         w: 2.2,
         h: 2.3,
         gable: 'step',
-        wall: '#f2d0d8',
+        wall: HOUSE_WALLS[1],
         roof: '#b85c48',
-        door: LETTER_DOORS[1],
+        door: '#9B7FD0',
         shutter: '#8fb8b0',
         seed: 2,
         yaw: 0.14
@@ -1053,9 +1053,9 @@ export default {
         w: 2.3,
         h: 2.45,
         gable: 'bell',
-        wall: '#d8ecd0',
+        wall: HOUSE_WALLS[0],
         roof: '#7a8f9a',
-        door: LETTER_DOORS[0],
+        door: '#c0504d',
         shutter: '#e8d9a8',
         seed: 1,
         yaw: -0.105
@@ -1066,7 +1066,7 @@ export default {
         gable: 'step',
         wall: '#f5e6b0',
         roof: '#9a4a3a',
-        door: '#9a7350',
+        door: '#d9706c',
         shutter: '#5f86b0',
         seed: 4,
         yaw: -0.33
@@ -1076,9 +1076,9 @@ export default {
         w: 2.4,
         h: 2.0,
         gable: 'point',
-        wall: '#d9e3f0',
+        wall: HOUSE_WALLS[2],
         roof: '#c27a5a',
-        door: LETTER_DOORS[2],
+        door: '#e2b04a',
         shutter: '#7fa6c9',
         seed: 3,
         yaw: -0.56
@@ -1183,7 +1183,7 @@ export default {
     lay(blob(2.2, 18.9, 3.75, 3.5, 871, 48, 0.05), paper('#d8c294'));
     const theWell = well(S, WELL[0], H_GRASS, WELL[1]);
     const SHED = [3.5, 17.6];
-    const theShed = shed(S, SHED[0], H_GRASS, SHED[1], undefined, LETTER_DOORS[3]);
+    const theShed = shed(S, SHED[0], H_GRASS, SHED[1], HOUSE_WALLS[3]);
     const theStall = stall(S, ...STALL, H_GRASS, KEEPER); // the fruit cart and its picker (props.js)
     // the crates of apples by the east lane give her one to hold (seek.js)
     S.shared.pickApple = (from, stand) => theStall.stack.pick(from, stand);
@@ -1535,12 +1535,12 @@ export default {
           [-3.1, 12.3],
           [-2.6, -2.9]
         ].map(([x, z]) => [x, H_GRASS, z]),
-        // each door's seal with its letter's picture: what it is stuck on, and where on that (the shed's above its two doors)
-        seals: {
+        // where a letter goes in: the door, and the spot on it
+        slots: {
           muzikant: [HOUSES.muzikant.door, 0.25, 0.92, 0.035],
           raam: [HOUSES.raam.door, 0.25, 0.92, 0.035],
           oma: [HOUSES.oma.door, 0.25, 0.92, 0.035],
-          shed: [theShed, 0, 1.24, 0.65],
+          shed: [theShed, 0, 0.6, 0.7],
           home: [HOUSE.door, 0.27, 0.92, 0.04]
         },
         doors: { muzikant: 0, raam: 1, oma: 2, shed: 3, home: 4 },

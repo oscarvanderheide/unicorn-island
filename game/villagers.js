@@ -10,13 +10,12 @@
 //   postman   walks his round from the post office along the houses, stops at each door, and the door opens for the post.
 //   letters   the thread (optional, nothing waits on it; Oscar: "yeah sounds great but its optional right?"): the first tap on
 //             the postman, his bag flies open and his letters blow away, one after the other, each with a trail of its own
-//             colour. They come down beside the ways round the square. An envelope has the colour and the picture of the
-//             house it goes to, and so has that house's door; when she picks one up she thinks of the house.
+//             colour. They come down beside the ways round the square. An envelope has the colour of the
+//             house it goes to; when she picks one up she thinks of the house.
 //             All five home: his cap is hers (Oscar: "maybe get postman cap/hat as a reward for delivering all letters").
-import { THREE, PAPER } from './kit.js';
-import { cutout } from './figures.js';
+import { THREE } from './kit.js';
 import { bubbleOver } from './bubble.js';
-import { PEOPLE3, PROPS3, LETTER_DOORS } from './people3.js';
+import { PEOPLE3, PROPS3, LETTER_COLORS } from './people3.js';
 
 /** the windows' life. houses: { key: townhouse }; peek: { key: { win, fig } } somebody who looks out of window `win` */
 export function windows(S, houses, o = {}) {
@@ -145,8 +144,8 @@ export function sillCat(S, x, y, z) {
 
 /** the postman and his letters. o: { houses: { key: townhouse }, office: key of his house, round: [[x, z], ...] his walk
  *  along the houses (a stop at each door is a point marked { door: key }), spots: [[x, y, z]] where each letter comes
- *  down, doors: { key: index of LETTER_DOORS } who gets which letter, seals: { key: [door, x, y, z] } where the
- *  seal with its picture is stuck, deliver(key, i) when letter i is taken in: the door's own answer } */
+ *  down, doors: { key: index of LETTER_COLORS } who gets which letter, slots: { key: [door, x, y, z] } where on
+ *  its door it goes in, deliver(key, i) when letter i is taken in: the door's own answer } */
 export function postman(S, o) {
   const f = S.figure('postbode', PEOPLE3.postbode),
     home = o.round[0];
@@ -160,30 +159,13 @@ export function postman(S, o) {
     walking = false,
     tick = 0;
   // the letters: one card each, hidden until they blow away
-  const letters = LETTER_DOORS.map((_, i) => {
+  const letters = LETTER_COLORS.map((_, i) => {
     const L = S.figure('brief' + i, PROPS3.brief);
     L.thing = true;
     L.g.visible = false;
     L.setFrame(i);
     return { L, i, mode: 'away', fly: null, at: o.spots[i], spot: i, t: Math.random() * 6 };
   });
-  // the seals on the doors, each with its letter's picture
-  const seals = {};
-  for (const [key, [door, x, y, z]] of Object.entries(o.seals)) {
-    const i = o.doors[key],
-      D = PROPS3.zegel,
-      map = new THREE.CanvasTexture(cutout(D.w, D.h, g => D.draw(g, i), PAPER, 2));
-    map.colorSpace = THREE.SRGBColorSpace;
-    map.anisotropy = 4;
-    const m = new THREE.Mesh(
-      new THREE.PlaneGeometry(D.size, D.size),
-      new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: 0.9 })
-    );
-    m.position.set(x, y, z);
-    m.userData.live = true;
-    door.add(m);
-    seals[i] = m;
-  }
   // which house a letter goes to, in her thoughts; and which letter is still out, in his
   const where = bubbleOver(S, 'brief-adres', PROPS3.adres, 0, 1.7, 'pick'),
     which = bubbleOver(S, 'brief-zoek', PROPS3.brief, 0, 0.95, 'pick');
@@ -224,7 +206,7 @@ export function postman(S, o) {
         2.2,
         () => {
           l.mode = 'lie';
-          S.confetti(l.L.x, l.L.y + 0.2, l.L.z, [LETTER_DOORS[l.i]], 6, S.circleGeo, 1.2);
+          S.confetti(l.L.x, l.L.y + 0.2, l.L.z, [LETTER_COLORS[l.i]], 6, S.circleGeo, 1.2);
         },
         k * 0.8
       );
@@ -282,14 +264,15 @@ export function postman(S, o) {
         const g = gear();
         if (!g.got.includes(l.i)) g.got.push(l.i);
         S.save();
-        // to the seal on the door it goes, and then the house answers
-        const b = seals[l.i].getWorldPosition(new THREE.Vector3());
+        // to the door it goes, and then the house answers
+        const [door, ...at3] = o.slots[key],
+          b = door.localToWorld(new THREE.Vector3(...at3));
         send(l, [b.x, b.y - 0.2, b.z + 0.06], 0.55, 0.45, () => {
           l.mode = 'home';
           l.L.g.visible = false;
           o.deliver && o.deliver(key, l.i);
           S.sfx.chime();
-          S.confetti(b.x, b.y + 0.3, b.z + 0.2, ['#f4a6c4', '#f2c65c', LETTER_DOORS[l.i]], 12, S.heartGeo, 2);
+          S.confetti(b.x, b.y + 0.3, b.z + 0.2, ['#f4a6c4', '#f2c65c', LETTER_COLORS[l.i]], 12, S.heartGeo, 2);
           S.coins.reward('brief-' + l.i, at[0], 1, at[1]);
           cheer = 1.6;
         });
@@ -371,7 +354,7 @@ export function postman(S, o) {
       // built, so this is seen here and not at the start: they used to be gone for good)
       if (g.drop && !g.cap) for (const l of letters) if (l.mode === 'away' && !g.got.includes(l.i)) place(l);
       // the last one brought: a moment, and he sets off with his cap
-      if (g.got.length >= LETTER_DOORS.length && !g.cap && !letters.some(l => l.mode === 'fly') && !capWalk)
+      if (g.got.length >= LETTER_COLORS.length && !g.cap && !letters.some(l => l.mode === 'fly') && !capWalk)
         capWalk = (capWait -= dt) <= 0;
       // the evening: he goes in at his own door and stays in for the night
       const bagless = g.drop && !g.cap;
@@ -434,7 +417,7 @@ export function postman(S, o) {
           // a trail of paper dots in its colour
           if (w.secs > 1 && w.t > 0 && (w.puff -= dt) <= 0) {
             w.puff = 0.12;
-            S.confetti(L.x, L.y + 0.2, L.z, [LETTER_DOORS[l.i]], 1, S.circleGeo, 0.4);
+            S.confetti(L.x, L.y + 0.2, L.z, [LETTER_COLORS[l.i]], 1, S.circleGeo, 0.4);
           }
           if (u >= 1) {
             L.tilt = 0;

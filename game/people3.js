@@ -1,6 +1,6 @@
 // The village's new people and things (2026-12-20, docs/islands/dorp-v2-plan.md; Oscar: "add the new people"), cut by the
 // same doll as the musicians (people2.js, STYLE.md): the postman on his round, the window lady at her window, the village
-// cat on a windowsill, and the letters the postman drops, each in the colour of the door it belongs to. All face
+// cat on a windowsill, and the letters the postman drops, each in the colour of the house it belongs to. All face
 // right (the world flips them). Drawn at 200 units a step. The sheet is people3.html.
 import { E, S, C, U, P, piece, ink, line } from './cut.js';
 import { head, arm, leg, sleeve, hand, hairTop, round, strip, turn, put, SKIN } from './people2.js';
@@ -9,11 +9,12 @@ const DARK = '#33262E',
   WHITE = '#FCF8F1',
   CREAM = '#F4ECDC',
   GOLD = '#E6B748';
-/** the colours of the doors the letters go to: the accordion man's, the window lady's, grandma's, the gardener's shed and
- *  her own. The envelope and the door take their colour from here, five that cannot be mixed up, and
- *  each has its own little picture as well (postSign): a note, a flower, the cat, a leaf, a heart. (Oscar, 2026-12-22: "its
- *  also not clear for each letter where we have to deliver it. So please use color or something") */
-export const LETTER_DOORS = ['#D2473F', '#8B63CF', '#EFB32F', '#5E9E4B', '#3A7CC2'];
+/** the walls of the houses the letters go to: the accordion man's, the window lady's, grandma's, the garden shed and her
+ *  own. The houses are built with these, and the envelopes are the same colours (LETTER_COLORS). (Oscar, 2026-12-22: "Each house already has a distinct
+ *  color. We can give the envelopes the same color") */
+export const HOUSE_WALLS = ['#d8ecd0', '#f2d0d8', '#d9e3f0', '#c8a070', '#e4a596'];
+/** the same five for something small: on an envelope the walls' own pale paper looked white, so each a shade stronger */
+export const LETTER_COLORS = ['#B4D99E', '#F2A8BC', '#A3C4EC', '#B98A56', '#E8927A'];
 
 /* ---------- the postman ---------- */
 // a round friendly man in a blue jacket and a blue cap with a yellow band, a big brown leather bag on a strap across him,
@@ -146,7 +147,7 @@ function drawPostbode(g, f) {
   if (f !== 3) {
     piece(
       g,
-      LETTER_DOORS[0],
+      LETTER_COLORS[0],
       round(
         [
           [bx - 18, by - 32],
@@ -161,7 +162,7 @@ function drawPostbode(g, f) {
     ink(g, WHITE, E(bx - 2, by - 28, 3.2, 3.2));
     piece(
       g,
-      LETTER_DOORS[4],
+      LETTER_COLORS[4],
       round(
         [
           [bx - 4, by - 30],
@@ -584,131 +585,7 @@ function drawDorpskat(g, f) {
   ink(g, 'rgba(240,120,140,.4)', U(E(hx - 18, hy + 10, 5, 3.5), E(hx + 20, hy + 10, 5, 3.5)));
 }
 
-/* ---------- the letters and the seals on the doors ---------- */
-/** the little picture of door `n` round (x, y), about `r` big, in colour `c`: 0 a note, 1 a flower, 2 a cat's head, 3 a
- *  leaf, 4 a heart. The same on the envelope, on the door and in the thought bubble */
-function postSign(g, n, x, y, r, c) {
-  const at = pts => pts.map(([px, py]) => [x + px * r, y + py * r]);
-  if (n === 0) {
-    ink(
-      g,
-      c,
-      U(E(x - 0.38 * r, y + 0.55 * r, 0.36 * r, 0.27 * r, -0.3), E(x + 0.5 * r, y + 0.38 * r, 0.36 * r, 0.27 * r, -0.3))
-    );
-    line(
-      g,
-      c,
-      0.17 * r,
-      at([
-        [-0.1, 0.5],
-        [-0.1, -0.62]
-      ])
-    );
-    line(
-      g,
-      c,
-      0.17 * r,
-      at([
-        [0.78, 0.33],
-        [0.78, -0.8]
-      ])
-    );
-    line(
-      g,
-      c,
-      0.32 * r,
-      at([
-        [-0.1, -0.58],
-        [0.78, -0.76]
-      ])
-    );
-  } else if (n === 1) {
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-      ink(g, c, E(x + Math.cos(a) * 0.52 * r, y + Math.sin(a) * 0.52 * r, 0.37 * r, 0.37 * r));
-    }
-    ink(g, '#F6CF5A', E(x, y, 0.3 * r, 0.3 * r));
-  } else if (n === 2) {
-    ink(
-      g,
-      c,
-      P(
-        at([
-          [-0.8, 0],
-          [-0.76, -0.95],
-          [-0.15, -0.5]
-        ])
-      )
-    );
-    ink(
-      g,
-      c,
-      P(
-        at([
-          [0.8, 0],
-          [0.76, -0.95],
-          [0.15, -0.5]
-        ])
-      )
-    );
-    ink(g, c, E(x, y + 0.12 * r, 0.82 * r, 0.68 * r));
-    ink(
-      g,
-      DARK,
-      U(
-        E(x - 0.32 * r, y, 0.11 * r, 0.15 * r),
-        E(x + 0.32 * r, y, 0.11 * r, 0.15 * r),
-        E(x, y + 0.27 * r, 0.12 * r, 0.08 * r)
-      )
-    );
-  } else if (n === 3) {
-    ink(
-      g,
-      c,
-      S(
-        at([
-          [-0.72, 0.62],
-          [-0.68, -0.2],
-          [-0.05, -0.75],
-          [0.8, -0.8],
-          [0.74, 0.05],
-          [0.2, 0.62]
-        ])
-      )
-    );
-    line(
-      g,
-      WHITE,
-      0.12 * r,
-      at([
-        [-0.5, 0.42],
-        [0.48, -0.5]
-      ])
-    );
-    line(
-      g,
-      c,
-      0.17 * r,
-      at([
-        [-0.6, 0.52],
-        [-0.95, 0.9]
-      ])
-    );
-  } else {
-    ink(g, c, U(E(x - 0.38 * r, y - 0.28 * r, 0.44 * r, 0.44 * r), E(x + 0.38 * r, y - 0.28 * r, 0.44 * r, 0.44 * r)));
-    ink(
-      g,
-      c,
-      P(
-        at([
-          [-0.78, -0.08],
-          [0.78, -0.08],
-          [0, 0.86]
-        ])
-      )
-    );
-  }
-}
+/* ---------- the letters ---------- */
 const box4 = (x0, y0, x1, y1, r = 4) =>
   round(
     [
@@ -719,34 +596,22 @@ const box4 = (x0, y0, x1, y1, r = 4) =>
     ],
     r
   );
-// an envelope all in the colour of the door it goes to, that door's picture on a white seal: frame n is door n
+// an envelope in the colour of the house it goes to, a flap and a red wax seal: frame n is house n
 function drawBrief(g, f) {
-  const c = LETTER_DOORS[f];
-  piece(g, c, box4(9, 10, 111, 82, 6));
-  line(g, 'rgba(255,255,255,.75)', 3, [
+  piece(g, LETTER_COLORS[f], box4(9, 10, 111, 82, 6));
+  line(g, 'rgba(90,62,48,.5)', 3, [
     [13, 15],
-    [60, 48],
+    [60, 50],
     [107, 15]
   ]);
-  piece(g, WHITE, E(60, 48, 26, 26), 0.5);
-  postSign(g, f, 60, 48, 17, c);
+  piece(g, '#C0504D', E(60, 48, 10, 10), 0.4);
 }
-// the same picture on a white seal, stuck on the door the letter is for (villagers.js; Oscar, 2026-12-22, of letterboxes
-// beside the doors: "Dont like the mailboxes in front of all the houses")
-function drawZegel(g, n) {
-  piece(g, WHITE, E(40, 40, 33, 33), 0.5);
-  postSign(g, n, 40, 40, 21, LETTER_DOORS[n]);
-}
-// where a letter goes, for her thought bubble: that very house, its door big with its seal
+// where a letter goes, for her thought bubble: that very house, small
 function drawAdres(g, n) {
-  const c = LETTER_DOORS[n],
-    [wall, roof] = [
-      ['#B5D8A6', '#7A8F9A'],
-      ['#EDB4C2', '#B85C48'],
-      ['#B9CDE6', '#C27A5A'],
-      ['#C8A070', '#B5654A'],
-      ['#E4A596', '#4F8F8C']
-    ][n];
+  // (roofs and doors as set-dorp.js has them)
+  const wall = LETTER_COLORS[n],
+    roof = ['#7A8F9A', '#B85C48', '#C27A5A', '#B5654A', '#4F8F8C'][n],
+    c = ['#C0504D', '#9B7FD0', '#E2B04A', '#8FA86A', '#3F6F77'][n];
   if (n === 0) piece(g, wall, U(box4(18, 62, 122, 168, 2), E(70, 60, 40, 34)));
   else if (n === 1) piece(g, wall, U(U(box4(18, 66, 122, 168, 1), box4(34, 46, 106, 90, 1)), box4(52, 24, 88, 70, 1)));
   else {
@@ -783,9 +648,6 @@ function drawAdres(g, n) {
     piece(g, c, box4(43, 88, 97, 168, 2), 0.5);
     ink(g, GOLD, E(90, 142, 3.6, 3.6));
   }
-  const y = n === 3 ? 76 : 116;
-  piece(g, WHITE, E(70, y, 21, 21), 0.5);
-  postSign(g, n, 70, y, 14, c);
 }
 
 /* ---------- the duck's little ones ---------- */
@@ -1134,9 +996,8 @@ export const PROPS3 = {
     size: 0.46,
     still: true,
     thing: true,
-    does: ['red, a note', 'purple, a flower', 'yellow, the cat', 'green, a leaf', 'blue, a heart']
+    does: ['green house', 'pink house', 'blue house', 'the shed', 'her own house']
   },
-  zegel: { w: 80, h: 80, draw: drawZegel, frames: 5, size: 0.36, does: ['note', 'flower', 'cat', 'leaf', 'heart'] },
   adres: {
     w: 140,
     h: 176,
@@ -1144,7 +1005,7 @@ export const PROPS3 = {
     frames: 5,
     size: 0.8,
     still: true,
-    does: ['note', 'flower', 'cat', 'leaf', 'heart']
+    does: ['green house', 'pink house', 'blue house', 'the shed', 'her own house']
   },
   eendje: { w: 126, h: 100, draw: drawEendje, frames: 2, size: 0.3, does: ['paddles', 'peeps'] },
   nestje: { w: 102, h: 92, draw: drawNestje, frames: 2, size: 0.22, does: ['sits low', 'cheeps'] },
