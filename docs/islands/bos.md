@@ -10,7 +10,7 @@ set's own.
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| The old beech's clearing | A meeting of ways in a wood | the beech: the signpost and its ring of earth; round the clearing the hide-and-seek bushes, and a mossy stone at its south edge by the pines, off every way across it (the owl's first hiding place) | hide and seek, and finding the way |
+| The old beech's clearing | A meeting of ways in a wood | the beech: the signpost and its ring of earth; round the clearing the hide-and-seek bushes; one of the pines on its east edge is the owl's first hiding place | hide and seek, and finding the way |
 | The landing glade | A clearing where a gnome plays the harp for the animals | **Harpist**, grass, north-east: his toadstool seat, the ring of coloured toadstools before him. **Leaf piles**: two side by side on the open grass, west of the ring. **Way out**, north: two sleeping birches bowed over it | the concert: the animals come and sit; jumping in the leaves |
 | The cave's hollow | A rock with a cave in it, where the egg was. The owl keeps watch | **Rock**, grass: the dark mouth, the owl asleep on the ledge, pines close round it. Nothing at the door | the owl's hunt and the walk in |
 | The picnic glade | A picnic by the water. Whoever laid it is not there | **Cloth**, grass: basket and bowl | sitting down to eat |
@@ -137,7 +137,7 @@ The fawn, hedgehog and two squirrels follow the paths to the picnic.
 | The big oak and treehouse                  | (24.0, -1.0)                    | camera `eik`; place `oak`; play `treehouse`                                                 |
 | The harpist                                | (26.6, 5.4)                     | place `harp`; play `music`                                                                  |
 | Bluebells glade, fairy ring                | (-12.2, 5.6), (13.6, 6.3)       | flowers to pick; a butterfly                                                                |
-| The owl's hiding places                    | (12.6, -7.2) stone, (2.6, -3.2) pine, (-5.0, -2.0) log, (-13.5, 1.5) fern | `OWL_HIDES`; hide and seek by night (`owlseek.js`); `t-paper-owlfind` |
+| The owl's hiding places                    | a pine at (-0.3, -3.6), a log beside the west way, a pine by the witch's garden, a fern by the way to the nook | `OWL_HIDES`; hide and seek by night (`owlseek.js`); `t-paper-owlfind` |
 | The owl's nest: an old hollow tree         | (-5.4, -9.7) in a nook of pines | `NEST`; owlets; the owl's feather                                                           |
 
 ## 2026-12-17: taken out, fixed

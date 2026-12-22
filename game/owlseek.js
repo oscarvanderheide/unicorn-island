@@ -10,15 +10,14 @@
 //              and the sun/moon button wiggles
 //   at night   the girl has a lantern. The owl is awake on her ledge and calls. A tap on her: found! she pops up with her
 //              wings out and hoots, the girl hoots back, and off she flies, out of the picture, a trail of pale stars
-//              behind her the way she went. She hides behind something in the wood (a mossy stone, a pine, a fallen log,
-//              a fern) all the way down: nothing of her shows. Every few seconds (sooner when the girl is near) she peeks
+//              behind her the way she went. She hides behind something in the wood (a pine, a fallen log, a fern) all the way down: nothing of her shows. Every few seconds (sooner when the girl is near) she peeks
 //              out for a moment, ear tufts and eyes over the top or half of her round the pine's trunk, blinks, and ducks
 //              again; every other peek a soft hoot. A tap on her, or on what she hides behind: found, and off again
 //   the nest   then she flies home: an old hollow tree in a nook of pines behind the cave, its hole dark and empty, and
 //              sits on the branch beside it, hooting now and then. A tap on her there: one by one the owlets come up out
 //              of the hole and peep, everyone hops, and her feather rocks down. After that the owlets stay
 //   a hint     (mine) when she has not been found for 25 s, a few pale stars drift from the girl the way she went
-// owlToy: the owl (critters.js owl); o.hides: [[x, z, kind], ...] in the set's measure (kind: stone, pine, log, fern);
+// owlToy: the owl (critters.js owl); o.hides: [[x, z, kind], ...] in the set's measure (kind: pine, log, fern);
 // o.nest: [x, z]; o.sights: [[x, z, kind], ...] what the lantern finds on the way (fireflies, glowing toadstools, a fox's eyes)
 import { THREE, paper, card, facet } from './kit.js';
 import { seatOn } from './props.js';
@@ -29,62 +28,6 @@ import { bubbleOver, THOUGHTS } from './bubble.js';
 const lumps = (g, col, list, lift = 1, flat = 0.8) =>
   piece(g, col, U(...list.map(([x, y, r]) => E(x, y, r, r * flat))), lift);
 
-/** a mossy stone, as tall as the owl's body: her ear tufts and eyes peep over it */
-const STONE = {
-  w: 200,
-  h: 132,
-  draw(g) {
-    piece(
-      g,
-      '#a9a2b8',
-      SM([
-        [14, 124],
-        [18, 70],
-        [52, 26],
-        [104, 12],
-        [156, 30],
-        [188, 76],
-        [190, 124]
-      ])
-    );
-    ink(
-      g,
-      '#bdb6c9',
-      SM([
-        [40, 70],
-        [64, 36],
-        [108, 24],
-        [146, 40],
-        [130, 62],
-        [84, 66]
-      ])
-    );
-    // (moss on its top, in lumps, and a little down one side)
-    lumps(
-      g,
-      '#7f9e5a',
-      [
-        [70, 30, 18],
-        [100, 20, 20],
-        [132, 28, 18],
-        [160, 46, 14]
-      ],
-      0.6,
-      0.55
-    );
-    lumps(
-      g,
-      '#94b46a',
-      [
-        [92, 18, 11],
-        [124, 22, 10]
-      ],
-      0.4,
-      0.55
-    );
-    ink(g, 'rgba(60,50,70,.18)', E(110, 112, 70, 10));
-  }
-};
 /** a fern clump, its fronds arching out: her head pokes up out of the middle */
 const FERN = {
   w: 220,
@@ -192,7 +135,7 @@ function standing(S, D, x, z, height, name, onTap) {
 /** what she hides behind. Each says how she sits behind it: `back` steps further from the camera, and two poses, hidden
  *  (`hs`, `hl`: steps to the camera's right, how high her feet are; under the ground nothing of her shows) and peeking
  *  (`side`, `lift`: her ear tufts and eyes over the top, or half of her round the side); `pop` how far she comes up when
- *  she is found. kind: stone, log, fern (props of the forest's own), or pine (`tree`: a pine of the wood, S.pine's own) */
+ *  she is found. kind: log, fern (props of the forest's own), or pine (`tree`: a pine of the wood, S.pine's own) */
 function cover(S, kind, x, z, name, onTap, tree) {
   if (kind === 'pine') {
     // up in one of the wood's own pines, behind its card, peeking out round its side (the stump that stood below the cave
@@ -223,18 +166,6 @@ function cover(S, kind, x, z, name, onTap, tree) {
         tree.wob = Math.max(tree.wob, k);
       },
       step() {}
-    };
-  }
-  if (kind === 'stone') {
-    S.solid({ x, z, r: 0.45 });
-    return {
-      ...standing(S, STONE, x, z, 0.62, name, onTap),
-      back: 0.3,
-      hs: 0,
-      hl: -0.36,
-      side: 0,
-      lift: 0.02,
-      pop: 0.16
     };
   }
   if (kind === 'fern')

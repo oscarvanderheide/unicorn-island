@@ -666,9 +666,10 @@ export default {
     };
     const WR = M(ROOM0.witch);
     const OWL_HIDES = [
-      // (at the south edge of the old beech's clearing, between the ways and on none of them, Oscar 2026-12-22: "the stone
-      // is sort of in the way of a path"; and out of the picture of the cave's camera, which looks from the east)
-      [-3.59, -1.0, 'stone'],
+      // (up in one of the pines at the old beech's clearing's edge, out of the picture of the cave's camera. Oscar,
+      // 2026-12-22, of a mossy stone put there for her: "it looks weird there. cant we get rid of the stone and have another
+      // hiding spot for the owl instead"). It is one of the wood's own pines, made a tree of its own below
+      [-0.34, -3.63, 'pine'],
       [...along(WAYS[3][0], 0.32, 1.7), 'log'], // (beside the way west, clear of it, and out of the picture from the stone)
       [WR[0] + 4.4, WR[1] - 1.2, 'pine'], // (up in a pine at the witch's garden's east side: the wood's own pine nearest this spot)
       [...along(WAYS[9][0], 0.56, -1.65), 'fern'] // (beside the way down from her garden to the nook)
@@ -798,6 +799,8 @@ export default {
         // a pine on a room's back or sides, a step from where she walks, is a tree of its own: a tap shakes it. All the
         // others are plain cards in one piece (one draw, for the phone)
         if (
+          // (the owl's pine by the beech: a tree of its own, so that she can shake it and a tap can find her)
+          Math.hypot(x - OWL_HIDES[0][0], z - OWL_HIDES[0][1]) < 0.1 ||
           d < 1.25 &&
           hh > 1.6 &&
           ROOMS.some(r => inPoly(r.floor, x, z + 1.1) || inPoly(r.floor, x - 1.1, z) || inPoly(r.floor, x + 1.1, z))
