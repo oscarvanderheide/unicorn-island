@@ -76,8 +76,8 @@ const along = (pts, u) => {
 };
 const FALL = [
     [150, 112],
-    [150, 160],
-    [150, 200]
+    [150, 134],
+    [150, 156]
   ],
   RUN = curve([
     [156, 214],
@@ -128,8 +128,8 @@ function build(S) {
     H,
     floor: '#d9c6ae',
     boards: '#c4ae94',
-    wall: '#b9868f',
-    side: '#a8757f',
+    wall: '#a98598',
+    side: '#977488',
     dark: '#2e2635',
     skirt: '#efe2cc',
     door: 'puzzel1',
@@ -146,6 +146,12 @@ function build(S) {
       if (m.isMesh) m.castShadow = false;
     })
   );
+  // (held upright the phone looks from much further back, past the end of the table the box stands on)
+  {
+    const t = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), P('#2e2635'));
+    t.rotation.x = -Math.PI / 2;
+    put(t, 0, -0.08, 0);
+  }
   const here = () => S.where() === NAME,
     had = n => S.coins.had(n),
     ORG = () => S.at([0, 0]);
@@ -204,7 +210,7 @@ function build(S) {
     root.add(outer);
     outer.add(spin);
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(FW, FH), matOf(texOf(() => paintPicture(k)), false));
-    pic.receiveShadow = true;
+    pic.receiveShadow = pic.castShadow = true;
     pic.userData.live = true;
     spin.add(pic);
     spin.add(inner);
@@ -549,7 +555,7 @@ function build(S) {
   };
   for (const k of [...KINDS, FIXED]) {
     S.drag(hot(FW, FH, 0, 0.2, pics[k]), grab(k, false));
-    if (k !== FIXED) S.drag(hot(0.95, 0.74, FH / 2 + 0.17, 0.3, pics[k]), grab(k, true));
+    if (k !== FIXED) S.drag(hot(0.95, 0.8, FH / 2 + 0.17, 0.3, pics[k]), grab(k, true));
   }
   /** a tap in a painting: what lives nearest the finger answers */
   const tapped = (k, cx, cy) => {
@@ -890,19 +896,36 @@ function build(S) {
   };
 
   /* ---------------- the water that has nowhere to go ---------------- */
-  const drops = Array.from({ length: 22 }, (_, i) => {
-    const m = new THREE.Mesh(new THREE.CircleGeometry(0.03 + (i % 3) * 0.012, 7), P(['#7cc0d0', '#a9dbe2', '#cdeef0'][i % 3]));
+  const drops = Array.from({ length: 44 }, (_, i) => {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(0.045 + (i % 3) * 0.018, 7), P(['#7cc0d0', '#a9dbe2', '#cdeef0'][i % 3]));
     m.visible = false;
     m.userData.live = true;
     root.add(m);
     return { m, t: -1, x: 0, y: 0, z: 0, vx: 0, vy: 0 };
   });
-  const puddle = new THREE.Mesh(new THREE.CircleGeometry(0.42, 24), P('#8fcbd8'));
+  const puddle = new THREE.Mesh(new THREE.CircleGeometry(0.62, 24), P('#8fcbd8'));
   puddle.rotation.x = -Math.PI / 2;
   puddle.scale.set(1, 0.42, 1);
   puddle.userData.live = true;
   puddle.visible = false;
   root.add(puddle);
+  // (while it hangs still the water makes a fall of its own, two strips of paper down the wall)
+  const FALLH = CY + (PH / 2 - WATERY - 8) / UN - 0.03,
+    falls = [
+      ['#7cc0d0', 0.17, 0],
+      ['#c6e9ec', 0.06, 0.012]
+    ].map(([c, w, z]) => {
+      const n = 12,
+        side = q => Array.from({ length: n + 1 }, (_, i) => [q * w * (0.5 + (i / n) * 0.28 + Math.sin(i * 1.9 + q) * 0.05), (-FALLH * i) / n]),
+        m = card([...side(-1), ...side(1).reverse()], 0.014, P(c));
+      m.userData.live = true;
+      m.castShadow = false;
+      m.visible = false;
+      m.position.z = z;
+      root.add(m);
+      return m;
+    });
+  let fallen = 0;
   let pourT = 0,
     pourFor = 0,
     pud = 0,
@@ -916,16 +939,16 @@ function build(S) {
     if (poured) {
       pourT -= dt;
       pourFor += dt;
-      if (pourT <= 0) {
-        pourT = 0.075;
+      for (; pourT <= 0; pourT += 0.034) {
         const d = drops[dropAt++ % drops.length],
-          r = ((dropAt * 53) % 19) / 19;
+          r = ((dropAt * 53) % 19) / 19,
+          ago = -pourT;
         d.t = 0;
+        d.vx = Math.sign(sg) * (0.1 + r * 0.2);
+        d.vy = 0.1 + r * 0.2 - 5 * ago;
         d.x = pics.rivier.x + (FW / 2) * sg + Math.sign(sg) * 0.02;
-        d.y = CY + (PH / 2 - WATERY - 6 + r * 18) / UN;
+        d.y = CY + (PH / 2 - WATERY - 6 + r * 18) / UN - 2.5 * ago * ago;
         d.z = HANG + pics.rivier.z + 0.12 - Math.sin(pics.rivier.th * Math.PI) * (FW / 2);
-        d.vx = Math.sign(sg) * (0.1 + r * 0.25);
-        d.vy = 0.1 + r * 0.2;
       }
       // next door they look up at it, now and again
       if (j && pourFor > 1.2) {
@@ -937,6 +960,17 @@ function build(S) {
     puddle.visible = pud > 0.03;
     if (poured) puddle.position.set(pics.rivier.x + (FW / 2 + 0.12) * Math.sign(sg), 0.03, WALLZ + 0.3);
     puddle.scale.set(pud, pud * 0.42, 1);
+    const hung = poured && !away.includes('rivier');
+    fallen = hung ? Math.min(1, fallen + dt * 2.6) : 0;
+    falls.forEach((m, i) => {
+      m.visible = fallen > 0.05;
+      m.position.set(
+        pics.rivier.x + (FW / 2 + 0.03) * Math.sign(sg) + (i ? Math.sin(performance.now() / 210) * 0.03 : 0),
+        FALLH + 0.03,
+        HANG + 0.1 + i * 0.012
+      );
+      m.scale.set(1 + Math.sin(performance.now() / 160 + i * 2) * 0.07, fallen, 1);
+    });
     for (const d of drops) {
       if (d.t < 0) continue;
       d.t += dt;

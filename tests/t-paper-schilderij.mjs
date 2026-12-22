@@ -93,15 +93,15 @@ export default async function (t) {
   if (part('play')) {
     // (from the story book, so that it is a game with a save to come back to)
     await load('test&new');
-    const n = await t.ev(`__p.storyPoints().findIndex(q => JSON.stringify(q).includes('the paintings'))`);
-    console.log('     story point ' + n + ' ' + JSON.stringify(await t.ev(`__p.storyPoints()[${n}]`)));
-    await t.ev(`__p.storyPoint(${n})`);
+    ok(await t.ev(`__p.storyPoint('A puzzle room: the paintings')`), 'from the story book');
     await wait(2500);
     await t.ev('__p.speed(3)');
     ok(await until(`p.me.k === 'weide' && p.at2 && p.slots[0] === 'berg'`, 10), 'the unicorn paces in the meadow');
     await shot('a');
     await slide('berg', 2);
-    ok((await st()).slots.join() === 'rivier,weide,berg,bos', 'a slide: the mountain next to the meadow, the others moved over');
+    const moved = (await st()).slots.join() === 'rivier,weide,berg,bos';
+    ok(moved, 'a slide: the mountain next to the meadow, the others moved over');
+    if (!moved) return shot('b');
     await wait(2500);
     ok((await st()).me.k === 'weide', 'low path against rock: it stays where it is');
     await shot('b');
@@ -198,12 +198,19 @@ export default async function (t) {
   }
 
   if (part('after')) {
+    let s;
     await load(NEW);
     await t.ev(`__p.toyDo('puzzel1','put',{slots:['weide','bos','rivier','berg'],flip:{weide:false,bos:false,rivier:false,berg:false},at:['rivier','b'],tree:true,apple:'eaten',fed:true})`);
     ok(await until(`p.key`, 30), 'all in its place: it walks to the castle and brings the key');
     await wait(800);
     await slide('berg', 0);
-    await turn('rivier');
+    s = await st();
+    await t.ev('__p.speed(1)');
+    await tap(...s.knobs.rivier);
+    await wait(120);
+    await shot('turning');
+    await t.ev('__p.speed(3)');
+    await until('p.loose.length === 0', 4);
     ok((await st()).won, 'taken apart again: won stays won');
     await slide('berg', 3);
     ok(await until(`p.me.k !== 'kasteel'`, 25), 'the way made again: out of the castle it comes, for a walk');
@@ -214,5 +221,18 @@ export default async function (t) {
     await t.ev(`__p.keys([])`);
     await wait(1200);
     ok((await t.ev(`__p.info()`)).set === 'kasteeltrap', 'down off the front of the room: she is on the stair');
+  }
+
+  if (part('sizes')) {
+    await load(NEW);
+    for (const [n, width, height] of [['staand', 390, 844], ['tablet', 1024, 768]]) {
+      // (the window itself changes size here: the camera's jump is the test's, not the game's)
+      await t.ev(`__p.watch('excuse', 4)`);
+      await t.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+      await wait(2500);
+      await shot(n);
+      const s = await st();
+      ok(Object.values(s.at2).every(([x, y]) => x > 15 && x < width - 15 && y > 0 && y < height), n + ': every painting in the picture');
+    }
   }
 }
