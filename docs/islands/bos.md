@@ -16,7 +16,7 @@ set's own.
 | The picnic glade | A picnic by the water. Whoever laid it is not there | **Cloth**, grass: basket and bowl | sitting down to eat |
 | The fawn's glade | The fawn's clearing, until the fawn goes along with her. After that **no keeper** | **Tree**, grass, north-east: the squirrel at its foot. One puffball at the south edge. It lies open to the picnic glade and the cabin | meeting the fawn |
 | The cabin | A log cabin. Nobody seen; a woodpecker and a squirrel live round it | **Cabin**, grass: the squirrel at the door, the woodpecker on its tree. No woodpile, bench or trodden way | going in |
-| The oak's glade | A treehouse, and the zipline to the village | **Oak**, grass: ladder, platform, the zipline's start, a squirrel at the foot, a berry bush at the east edge | looking up; the lawn south of it is where the old harp glade was |
+| The oak's glade | A treehouse, and the zipline to the village | **Oak**, grass: ladder, platform, the zipline's start, a squirrel at the foot, a berry bush at the east edge | climbing up and the ride down; the lawn south of the tree has no use yet |
 | The witch's garden | The witch's cottage and yard. The witch keeps it | **Pot**, dark green ground: the fire, the witch, the potion's things. **House**: pumpkins at the door. The broom stands at the yard's west edge | the potion |
 | The hedgehog's nook | A sheltered corner where leaves blow together. The hedgehog's | **Leaf heap**, grass: the hedgehog, a fern, fallen leaves among the trunks | the jump that wakes the hedgehog |
 | The bluebells | A flowery bend in the wood. No keeper | **Bluebells**, grass: the butterfly, a berry bush | picking |
