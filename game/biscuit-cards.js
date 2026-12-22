@@ -297,6 +297,54 @@ export function missing(coats) {
 }
 
 // A swim ring for the pond: a frosted doughnut, the front half of it, so a cub can sit in it.
+/** a cub's little pail for the pond, in its own colour, a heart on it */
+export function pail(col) {
+  return print(120, 130, 0.5, ({ dot, path, heart }) => {
+    path('M22 50 Q60 -22 98 50', chocolate, 6);
+    path('M14 48 L106 48 L92 122 Q60 130 28 122 Z', col);
+    dot(60, 48, 46, '#fff0cc', 9);
+    dot(60, 49, 38, '#b24d54', 6);
+    heart(60, 88, 0.7, '#fff0cc');
+  });
+}
+/** the bears' honey pot, its lid beside the honey running over */
+export function honeyPot() {
+  return print(140, 160, 0.78, ({ dot, path }) => {
+    dot(70, 100, 58, '#c9864f', 54);
+    dot(70, 96, 54, '#e2a35f', 50);
+    dot(70, 48, 44, '#fff0cc', 11);
+    path('M28 46 Q70 30 112 46 Q114 62 104 66 Q98 92 88 68 Q74 60 64 72 Q52 100 44 66 Q28 62 28 46 Z', honey);
+    path('M84 44 L112 4', chocolate, 8);
+  });
+}
+/** the floss picker's ladder, two candy-striped rails (leaned against a tree) */
+export function ladder() {
+  return print(110, 330, 2.3, ({ path }) => {
+    for (const y of [54, 100, 146, 192, 238, 284]) path('M24 ' + y + ' L86 ' + y, '#c9864f', 11);
+    for (const x of [20, 90]) {
+      path('M' + x + ' 14 L' + x + ' 322', chocolate, 15);
+      path('M' + x + ' 14 L' + x + ' 322', '#f2c57c', 10);
+    }
+  });
+}
+/** a basket heaped with picked candy floss */
+export function flossBasket() {
+  return print(190, 170, 0.78, ({ dot, path }) => {
+    for (const [x, y, r, c] of [
+      [52, 66, 30, '#ffb3bd'],
+      [138, 66, 30, '#8cceb2'],
+      [94, 48, 38, '#f3a5bf'],
+      [72, 78, 28, '#ffd2cd'],
+      [118, 80, 28, '#b6e3cf']
+    ])
+      dot(x, y, r, c);
+    path('M22 84 L168 84 L150 158 Q95 168 40 158 Z', '#c9864f');
+    for (let i = 0; i < 6; i++) path('M' + (38 + i * 23) + ' 98 l10 0', '#f2c57c', 9);
+    for (let i = 0; i < 5; i++) path('M' + (52 + i * 21) + ' 118 l10 0', '#f2c57c', 9);
+    for (let i = 0; i < 5; i++) path('M' + (50 + i * 21) + ' 138 l10 0', '#f2c57c', 9);
+    path('M20 84 L170 84', chocolate, 9);
+  });
+}
 export function ring() {
   return print(240, 110, 0.55, ({ dot, path }) => {
     dot(120, 52, 116, '#c98a52', 50);

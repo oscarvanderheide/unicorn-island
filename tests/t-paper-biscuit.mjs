@@ -64,24 +64,26 @@ export default async function (t) {
   await move(6, 4.5);
   await t.sleep(3500);
   await shot('trees');
-  await move(11, 6);
+  await move(9.6, 7);
   await until(async () => (await read()).peek[1] > 1.3, 60);
   await t.shot('tmp-shots/peek-e.png');
-  await click(15.6, 2.2, 4.6);
+  await click(13.1, 2.2, 3.9);
   await want('cubs', 2);
   await shot('tree-found');
-  // south: down to the pond
-  await move(9, 4.6);
-  await move(4, 6.5);
-  await move(1, 9);
+  // the pond: back past the bear, west along the lane
+  await move(8.8, 7.4);
+  await move(4, 6.4);
+  await move(-0.6, 6.2);
+  await move(-3, 6.4);
   await shot('south');
-  await move(0.5, 11.3);
+  await move(-6.2, 7.6);
   await t.sleep(1500);
   await shot('pond');
   const [rx, rz] = (await read()).ring;
   await click(rx, 0.35, rz);
   await want('cubs', 3);
   await shot('pond-found');
+  await move(-2, 6);
   await move(2, 5);
   await t.sleep(2500);
   await shot('family');

@@ -4,7 +4,7 @@ export const raspberry = [13, 19.6];
 const jellies = [
   [...raspberry, 2.1, 1.32, '#f55485', '#c33767', '#ff94ad'],
   [-15.6, 13.1, 1.55, 1.25, '#ffab35', '#db6726', '#ffe588'],
-  [-17.5, 40.4, 1.65, 1.3, '#a279ed', '#7750c3', '#ddbcff']
+  [5.6, 37.9, 1.65, 1.3, '#a279ed', '#7750c3', '#ddbcff']
 ];
 
 export function candySteps(S, flamingos) {

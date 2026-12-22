@@ -154,7 +154,7 @@ const SQ = [-6, 22.5],
   CAKE = [-2, -8.6];
 // (a step in from the shore, so her mat in front of them lies on the island: Oscar 2026-12-18 "the matt near the drums is partly
 // off the island")
-const PERCH = [-22.6, 40.2, 1.25],
+const PERCH = [-22.9, 39.8, 1.25],
   DRUMS = [-25.0, 39.9]; // (the parrot's perch and its drums, in the bay by the jetty: parrotoar.js)
 const COL = { plank: '#c9a878', post: '#8d6a48', hole: '#6f5a48' };
 
@@ -251,6 +251,9 @@ export default {
     // the square: biscuit paving with a ring of icing round it
     ground(blob(SQ[0], SQ[1], 4.5, 3.3, 801, 56, 0.02), 0.012, '#f3c99a');
     ground(blob(SQ[0], SQ[1], 4.2, 3.05, 801, 56, 0.02), 0.022, '#fff0cc');
+    // the band's floor in the bay, a biscuit iced round its rim as the square's: the drums, their mat and the parrot
+    ground(blob(DRUMS[0] - 0.35, DRUMS[1] + 1.1, 3.3, 2.65, 804, 56, 0.02), 0.012, '#d9b8ec');
+    ground(blob(DRUMS[0] - 0.35, DRUMS[1] + 1.1, 3.05, 2.42, 804, 56, 0.02), 0.018, '#fff0cc');
     // the sweets quarter: mint
     ground(blob(SWEETS[0], SWEETS[1], 7.2, 6.6, 802, 64, 0.04), 0.012, '#c6ead8');
     // the cake garden: a lawn of pale green
@@ -955,8 +958,8 @@ export default {
         [
           [-30.3, 37.3, 0.04],
           [-28.8, 38.8, 0.04],
-          [-26.9, 36.2, 0.04],
-          [-24.5, 36.6, 0.04]
+          [-25.4, 35.5, 0.04],
+          [-24.6, 36.9, 0.04]
         ],
         2,
         'baaivogel'
@@ -964,9 +967,9 @@ export default {
       baaislak: lollySnail(
         S,
         [
-          [-20.2, 37.8],
-          [-18.4, 38.5],
-          [-16.3, 37.2]
+          [-12.4, 33.5],
+          [-10.6, 33.9],
+          [-11.4, 32.9]
         ],
         'baaislak'
       ),

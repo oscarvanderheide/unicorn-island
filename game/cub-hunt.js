@@ -1,11 +1,11 @@
 import { blob } from './kit.js';
-import { hedge, tree, cub, ring } from './biscuit-cards.js';
+import { hedge, tree, cub, ring, ladder } from './biscuit-cards.js';
 
 // The honey bear's three cubs are hiding round the clearing (Oscar, on the first try: "the game to find the three baby
 // bears is way too easy it requires no exploration or thinking or wondering at all"). Nothing points the way. Each hides
 // somewhere real and gives itself away only to who looks: one of three bushes giggles and shows an ear, one cub peeks
-// out from behind one of the trees by the wall, and one sleeps on a doughnut ring in the pond down the south bay, which
-// the camera only shows once she walks down there. Tapping the wrong bush or tree still answers (a rustle, petals); a
+// out from behind one of the grove's trees, and one sleeps on a doughnut ring in the pond beside the lane, which
+// the bear's own picture does not show: she has to walk back. Tapping the wrong bush or tree still answers (a rustle, petals); a
 // child who is stuck long gets bigger peeks and louder giggles. They can be found in any order, even before she has met
 // the bear: a found cub runs home to him by itself.
 // (Oscar, 2026-12-18: "the small bears in the starting area should only reveal themselves after having interacted with the
@@ -57,7 +57,6 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
     [-8.8, 3.2]
   ];
   const bushes = bushAt.map(([x, z], i) => prop(hedge(1.6, i === 1), x, z));
-  ground(blob(-11.8, 4.1, 5.2, 1.5, 71, 40), 0.011, '#c3d891');
   const shake = [0, 0, 0];
   // the cub crouches behind the first bush; only its ears come up over it
   const ears = prop(cub(coats[0], false, 0.84), -15, 3.05);
@@ -71,17 +70,16 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
     });
   });
 
-  // ---- the east: three candy-floss trees standing apart on the open lawn; the cub sits up in the middle one and
+  // ---- the east: three candy-floss trees round the grape jelly on the grove's lawn; the cub sits up in the middle one and
   // leans out from behind its crown now and then
   const treeAt = [
-    [11.6, 6.6],
-    [15.6, 4.6],
-    [19.1, 7.4]
+    [9.5, 5.5],
+    [13.1, 3.9],
+    [16.3, 5.8]
   ];
   const trees = treeAt.map(([x, z], j) => prop(tree([3.9, 4.3, 3.6][j], ['#8cceb2', '#f3a5bf', '#a5cec7'][j]), x, z));
-  // (kept on the bay's lawn: it reached out over the shore, Oscar 2026-12-18 "the green patch is extending too far, even above
-  // the water")
-  ground(blob(15.0, 6.0, 4.6, 2.0, 77, 40), 0.011, '#a6d9bb');
+  // (the floss picker's ladder leans on the first tree, its basket at its foot: biscuit-gate.js)
+  prop(ladder(), treeAt[0][0] - 0.62, treeAt[0][1] + 0.12).rotation.z = -0.2;
   const perch = [treeAt[1][0], 1.95, treeAt[1][1] - 0.4];
   const peeker = prop(cub(coats[1], false, 0.84), perch[0], perch[2], perch[1]);
   const sway = trees.map(() => 0);
@@ -95,10 +93,10 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
     });
   });
 
-  // ---- the south bay: a pond, and a cub asleep on a doughnut ring drifting round it
-  const pond = [0.35, 14.55];
-  ground(blob(pond[0], pond[1], 5.66, 2.22, 55, 48), 0.013, '#83ced2');
-  ground(blob(pond[0] + 0.1, pond[1] + 0.08, 4.8, 1.81, 54, 48), 0.021, '#6eb6c5');
+  // ---- the bathing pond south of the lane, and a cub asleep on a doughnut ring drifting round it
+  const pond = [-6.8, 10.8];
+  ground(blob(pond[0], pond[1], 5.66, 2.22, 58, 48, 0.02), 0.013, '#83ced2');
+  ground(blob(pond[0] + 0.1, pond[1] + 0.08, 4.95, 1.83, 58, 48, 0.02), 0.021, '#6eb6c5');
   wall(pond[0], pond[1], 4.9, 1.75);
   const float = prop(ring(), 0, 0, 0.03);
   const sleeper = prop(cub(coats[2], false, 0.84, true), 0, 0, 0.12);
@@ -124,13 +122,13 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
     }
     return [x, z];
   };
-  const shore = () => [Math.max(-3.5, Math.min(4, ringAt()[0])), 11.75];
+  const shore = () => [Math.max(pond[0] - 3.85, Math.min(pond[0] + 3.65, ringAt()[0])), pond[1] - 2.8];
   function splash() {
     if (pull || home(2)) return;
     const [x, z] = ringAt();
     sfx.splash();
     burst(x, 0.3, z - 0.6, 5);
-    pull = { x, z, tx: girl.x - ox + 0.9, tz: 12.75, t: 0 };
+    pull = { x, z, tx: girl.x - ox + 0.9, tz: pond[1] - 1.8, t: 0 };
   }
   // the ride: she climbs in from the shore, paddles about steered as the boat is, and hops ashore on a tap on her
   const inPond = (x, z) => ((x - pond[0]) / RX) ** 2 + ((z - pond[1]) / RZ) ** 2;
@@ -305,7 +303,7 @@ export function cubHunt(S, { prop, ground, wall, ox, oz, burst, coats }) {
       snore = stuck ? 2.6 : 4.2;
       sfx.snore();
     }
-    if (pull && pull.t > 1.9 && sleeping) found(2, [rx, 0.15, rz - 0.08], [rx - 0.3, 11.6]);
+    if (pull && pull.t > 1.9 && sleeping) found(2, [rx, 0.15, rz - 0.08], [rx - 0.3, pond[1] - 2.95]);
     if ((home(2) || !sleeping) && pull && pull.t > 1.9) {
       // the empty ring drifts back out from where she pulled it
       drift = Math.asin(Math.max(-1, Math.min(1, (rx - pond[0]) / 3))) / 0.22;

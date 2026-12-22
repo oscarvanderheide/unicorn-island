@@ -1,7 +1,7 @@
 import { cubHunt } from './cub-hunt.js';
 import { THREE, slab, blob, paper, whiteEdge, grassMap, grassBump, inPoly } from './kit.js';
 import { leafPiles } from './leafpile.js';
-import { missing, cub, biscuit, hedge, tree, love, bearPaw } from './biscuit-cards.js';
+import { missing, cub, biscuit, hedge, tree, love, bearPaw, pail, honeyPot, flossBasket } from './biscuit-cards.js';
 import { standCard } from './cardfield.js';
 import { CLOUD } from './sweetcards.js';
 import { rainbow, BANDS } from './wonders.js';
@@ -14,6 +14,10 @@ const X = -6,
 // island, and below it a wide lower part, its north end tucked into the round shore. A biscuit wall with the doors in it
 // runs right across from sea to sea; north of it the village, south of it the walled bay the rainbow comes down in, with
 // the pond in its little southern cove. (It used to be a separate plate on a narrow neck.)
+// (Oscar, 2026-12-22: "the starting area feels either too large or too empty ... dont overcrowd either". It was both: one
+// sheet of sand three and a half phone screens wide with the pond far down in the south. The empty south lobe and a strip
+// of the east shore are sea now, and every group has ground of its own, about one to a screen: the beach with the rainbow and the band,
+// the bears' bathing pond beside the lane, the doors, the floss grove. The west shore stays: the jetty hangs on it)
 const smooth = pts => {
   for (let k = 0; k < 2; k++)
     pts = pts.flatMap((p, i) => {
@@ -32,19 +36,20 @@ export const cove = smooth([
   [-26.3, -8],
   [-26.5, 1],
   [-26, 8],
-  [-23.5, 13],
-  [-17, 15.5],
-  [-10, 16],
-  [-7.5, 18],
-  [-2, 20],
-  [3.5, 19.8],
-  [7.5, 17.8],
-  [11, 15.2],
-  [16, 13.8],
-  [20.5, 10],
-  [22.5, 3],
-  [23.5, -5],
-  [25, -14],
+  [-23.8, 12.8],
+  [-18.5, 14.8],
+  [-12, 14.6],
+  [-6, 15],
+  [-1, 14.1],
+  [2.2, 11.6],
+  [6.2, 10.6],
+  [11.6, 11.2],
+  [15.8, 10.2],
+  [18.4, 6.4],
+  [19, 1],
+  [20.2, -3.4],
+  [24.2, -7.6],
+  [25.2, -14],
   [24.5, -21],
   [21, -28],
   [0, -20],
@@ -87,26 +92,56 @@ export function biscuitGate(S) {
   const stage = group(X, 0, Z);
   const prop = (o, x, z, y = 0, p = stage) => put(o, x, y, z, p);
   const ground = (pts, h, col) => prop(slab(pts, h, 0.012, paper(col), whiteEdge), 0, 0);
-  // the walled bay's sandy lawn, inside the pink rim
+  // the sand, inside the pink rim: a beach in the west, narrowing into the lane along the hedge, round the pond as its bank
+  // and out as a fan before the doors. The sand is where feet go; what is not walked is lawn
   ground(
     smooth([
       [-24.2, -0.9],
       [-24.6, 7],
-      [-22, 11.4],
-      [-16.6, 13.7],
-      [-9.6, 14.2],
-      [-6.6, 16.2],
-      [-1.8, 18.1],
-      [3.3, 17.9],
-      [6.8, 16.1],
-      [10.3, 13.6],
-      [15.5, 12.2],
-      [19.2, 8.7],
-      [21, 3],
-      [21, -0.9]
+      [-22.7, 12.4],
+      [-18, 14.1],
+      [-12, 13.4],
+      [-6, 13.8],
+      [-1, 13],
+      [2.2, 11],
+      [4.4, 8.4],
+      [4.4, 5],
+      [3.4, 2],
+      [3.4, -0.9]
     ]),
     0.006,
     '#f5d8b7'
+  );
+  // the lawn under the hedges and the three bushes, from the rainbow's foot to the doors
+  ground(
+    smooth([
+      [-2.5, -0.9],
+      [-2.6, 2.6],
+      [-3.6, 4.7],
+      [-6, 5],
+      [-10, 5.5],
+      [-14.6, 5.5],
+      [-16.6, 4],
+      [-16.8, -0.9]
+    ]),
+    0.011,
+    '#bdd68f'
+  );
+  // the floss grove's lawn, from the doors to the east shore
+  ground(
+    smooth([
+      [2.5, -0.9],
+      [2.6, 2.6],
+      [3.6, 5.2],
+      [5.4, 8],
+      [8.4, 9.7],
+      [12.4, 10],
+      [15.4, 8.8],
+      [17.3, 5.6],
+      [17.7, -0.9]
+    ]),
+    0.011,
+    '#a6d9bb'
   );
   const burst = (x, y, z, n = 12) => S.confetti(ox + x, y, oz + z, BANDS, n, S.starGeo, 1.9);
   // (against the wall at the back of the bay's west end, so the way west runs in front of it, never behind it)
@@ -120,14 +155,14 @@ export function biscuitGate(S) {
   S.floor(0, walk, 0.3);
   // Sprinkle heaps in the bay's west end, near the rainbow's foot (Oscar: "there should be sprinkles in this part
   // already"): walk into one and the sprinkles burst up and patter down, and lie where they fall to be kicked again
-  // (leafpile.js, as the forest's leaf piles). The second lies a little north-east of the grape jelly, between it and the
-  // stepping stones to the doors (Oscar, 2026-12-19: "starting area, put the sprinkles a bit north east of the pond
-  // thingy"; it lay against the jelly's west side, by the parrot's perch)
+  // (leafpile.js, as the forest's leaf piles). It lies where the rainbow's slide sets her down. The second lies a little
+  // north-east of the grape jelly (Oscar, 2026-12-19: "put the sprinkles a bit north east of the pond thingy"), under the
+  // floss trees, whose crowns are full of them; the two moved to the grove together
   const sprinkles = leafPiles(
     S,
     [
-      [X - 20.2, Z + 7.2, 60, 1.1],
-      [X - 9.0, Z + 8.4, 50, 1]
+      [X - 16.8, Z + 5.4, 60, 1.1],
+      [X + 14.3, Z + 7.2, 50, 1]
     ],
     () => 0,
     (x, z) => inPoly(walk, x, z),
@@ -151,7 +186,7 @@ export function biscuitGate(S) {
   // left to go around the sort of yellowish wall and allows me to skip the gate")
   for (const [x0, x1] of [
     [-26.8, -4.75],
-    [4.75, 22.9]
+    [4.75, 19.9]
   ])
     root.add(
       slab(
@@ -210,14 +245,15 @@ export function biscuitGate(S) {
     }
     shake(prop(tree(4.5, '#ffb3bd'), side * 4.68, 0.74, 0, wings), side * 4.68, 0.74, 3.6);
     shake(prop(hedge(1.05, false), side * 4.31, 1.44, 0, wings), side * 4.31, 1.44, 0.6, true);
-    ground(blob(side * 4.9, 2.2, 2.55, 3.86, 91, 36), 0.013, '#b1ce91');
   }
   for (let i = 0; i < 5; i++)
-    ground(blob(0.16 * Math.sin(i), 0.48 + i * 0.67, 0.81, 0.28, 52 + i, 18), 0.022, '#fff0cc');
+    ground(blob(0.16 * Math.sin(i), 0.48 + i * 0.67, 0.81, 0.28, 52 + i, 18), 0.022, '#efc383');
   // The wall either side of the doors, lined with trees.
   for (const s of [-1, 1]) {
     for (let j = 0; j < 5; j++) {
       const x = s * (9 + j * 2.35);
+      // (the east shore comes in here)
+      if (x > 17) continue;
       shake(
         prop(tree(4.4 + 1.3 * Math.sin(j + 1), s < 0 ? '#ed92ac' : '#8cceb2'), x, 0.04 - j * 0.12, 0, wings),
         x,
@@ -226,21 +262,54 @@ export function biscuitGate(S) {
       );
       shake(prop(hedge(1.7, j % 2), x, 0.85 - j * 0.13, 0, wings), x, 0.85 - j * 0.13, 1.0, true);
     }
-    ground(blob(10 * s, 2.4, 7, 2.53, 43, 48), 0.011, s < 0 ? '#c3d891' : '#a6d9bb');
   }
-  // Biscuits laid like stepping stones from the rainbow's foot towards the doors; they are eaten up once she has met the bear.
-  const biscuits = [];
-  for (let i = 0; i < 13; i++) {
-    const x = -15.2 + i * 1.13,
-      z = 6.5 - i * 0.08 + 0.4 * Math.sin(i * 0.47);
-    const disc = ground(blob(x, z, 0.44, 0.35, 130 + i, 14), 0.025, '#fff0c8');
-    biscuits.push(disc);
+  // Biscuits laid like stepping stones, one way from the jetty past the band and the pond to the doors' own step (a tap on one
+  // and she walks there). Golden, to show on the sand. (They began by the sprinkles, stopped short of the doors, and were
+  // gone once she had met the bear)
+  const way = new THREE.CatmullRomCurve3(
+    [
+      [-24.4, 7.9],
+      [-21.4, 7.2],
+      [-17.6, 7.4],
+      [-13.6, 6.7],
+      [-9.4, 6.7],
+      [-5.4, 6.2],
+      [-2.2, 5.7],
+      [-0.2, 4.2]
+    ].map(([x, z]) => new THREE.Vector3(x, 0, z))
+  ).getSpacedPoints(22);
+  way.forEach(({ x, z }, i) => {
+    const disc = ground(blob(x, z, 0.44, 0.35, 130 + i, 14), 0.025, '#efc383');
     disc.userData.tapWhenVisible = true;
     S.tap(disc, () => {
-      if (disc.visible && !S.playing()) S.walkThen(ox + x, oz + z, () => {});
+      if (!S.playing()) S.walkThen(ox + x, oz + z, () => {});
     });
-  }
+  });
   const hunt = cubHunt(S, { prop, ground, wall, ox, oz, burst, coats });
+  // The bears' day out: their blanket on the pond's bank, a honey pot and three little pails in the cubs' own colours, so it
+  // shows whose bathing place this is and who is missing. A pail hops and sings the note its cub comes home on.
+  const spread = [0.9, 9.5];
+  ground(blob(spread[0], spread[1], 1.55, 0.98, 97, 40), 0.016, '#fff6e6');
+  ground(blob(spread[0], spread[1], 1.4, 0.85, 97, 40), 0.024, '#f7a6b4');
+  ground(blob(spread[0], spread[1], 1.02, 0.58, 97, 40), 0.03, '#fff0cc');
+  const picnic = [
+    [honeyPot(), -0.72, -0.22, 440],
+    [pail(coats[0]), 0, -0.3, 523],
+    [pail(coats[1]), 0.72, -0.16, 659],
+    [pail(coats[2]), 0.32, 0.4, 784],
+    // and in the grove, where the town's candy floss is picked: a basket full of it at the foot of the picker's ladder
+    [flossBasket(), 7.3, -3.1, 587]
+  ].map(([card, x, z, note], i) => {
+    const it = { card: prop(card, spread[0] + x, spread[1] + z, 0.03), note, hop: 0 };
+    if (i === 4) it.puff = [spread[0] + x, 0.8, spread[1] + z];
+    S.tap(it.card, () => {
+      if (it.hop > 0) return;
+      it.hop = 1;
+      sfx.note(note);
+      if (it.puff) burst(...it.puff, 7);
+    });
+    return it;
+  });
   // (beyond the doors lies the town itself now, built on the island: set-regenboog.js. Oscar, 2026-12-18, of the backdrop
   // village that stood here: "i dont like the current village that we enter when the gates open")
   const parent = group(0.85, 0, 2.54, stage);
@@ -475,12 +544,16 @@ export function biscuitGate(S) {
 
     meeting = Math.max(0, meeting - dt);
     parent.visible = true;
-    for (const d of biscuits) d.visible = !gear.metCub;
     // Before they have met, his sniffing carries a little way: something round the bend is sad.
     sniff -= dt;
     if (!gear.metCub && sniff < 0 && Math.hypot(girl.x - ox - 0.85, girl.z - oz - 2.54) < 15) {
       sniff = 3.2;
       sfx.sniff();
+    }
+    for (const it of picnic) {
+      it.hop = Math.max(0, it.hop - dt * 2.2);
+      it.card.position.y = 0.03 + Math.sin(it.hop * Math.PI) * 0.28;
+      it.card.rotation.z = Math.sin(it.hop * Math.PI * 2) * 0.16;
     }
     hunt.step(dt, !!gear.metCub && meeting < 0.45 && !gear.biscuitOpen);
     const n = count(),

@@ -3,7 +3,7 @@
 Map: `SETS=regenboog node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). The island lies under the sea until the seven
 rings are done; `?set=regenboog` (what the map and the place shots load) raises it at once. A copy as of 2026-12-01 is
 next to this file (`regenboog-map.jpg`, `regenboog-map-labels.jpg`). The map is in the world's measure. `set-regenboog.js`
-uses its own: world = set + (129.65, 53.53). Coordinates below are the set's own, as in the code.
+uses its own: world = set + (155.05, 53.53). Coordinates below are the set's own, as in the code.
 
 **Taking this island on next? Start with `regenboog-handoff.md`** (2026-12-17): Oscar's goals, what was tried, what must
 not break.
@@ -15,9 +15,10 @@ been written down yet.
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| The landing bay, west | A small sandy beach with a jetty. The parrot's; no person | **Rainbow**, sand, north: its feet on clouds. **Drums**, sand, south: five round a stone, the parrot on a perch beside them. A sprinkle heap, sugar birds, a lollipop snail and the purple jelly lie between | running in under the rainbow; drumming |
-| The biscuit doors | The gate in the wall round the town. The honey bear sits before it | **Doors**, sand way with biscuits: the bear on the way, lawns, hedges and floss trees mirrored either side along the wall. **Bushes** on the west lawn and **three trees** on the east lawn, each with a cub's hiding place | the search for the cubs |
-| The lemonade cove, south | A bathing pond in the bay's lower end. No keeper | **Pond**, sand: the doughnut ring with the third cub asleep in it | paddling round in the ring |
+| The landing beach, west | A small sandy beach where the boat comes in. The parrot's, with the band | **Rainbow**, sand, north: its feet on clouds, a sprinkle heap where its slide sets her down. **Band**, a round biscuit floor of its own, south of the way: four drums round the parrot's stone, her mat before them, the perch behind | running in off the boat |
+| The bathing pond, beside the way | The bears' bathing place; they came for the day, before the cubs hid | **Pond**, its bank of sand: the doughnut ring with the third cub asleep in it, and on the east bank the bears' blanket with a honey pot and three little pails in the cubs' colours. **Hedge lawn**, north of the way: three bushes, a cub in one; the snail at its east end | paddling round in the ring |
+| The biscuit doors | The gate in the wall round the town. The honey bear sits before it | **Doors**: a fan of sand, the way ending at their step, hedges and floss trees mirrored either side | the bear family hopping home; the doors' film |
+| The floss grove, east | Where the town's candy floss is picked. The picker is not there, only their ladder and basket | **Three trees**, mint lawn: a cub up in the middle one, the ladder and basket at the first. **Jelly** in front of them, with sprinkles fallen from the crowns north-east of it | bouncing on the jelly |
 | The square | The town's little square, just inside the doors. The honey bears, whose home and bakery is its west side | **Two houses**, facing in: the bears' home and bakery west, the sweet shop east, bunting between them, a lollipop lamp each, cane fences at the sides. **Floor**, round biscuit: the kick scooter at its south-west edge | riding the scooter |
 | The west bend | **No clear shape and no keeper**, a stretch between the square and the terrace | **Mushrooms**, pink ground: four to bounce on, round the climbing tree. By the way: the orange jelly, a glitter heap, a snail | bouncing |
 | The games terrace | A village green with games. The children keep the maypole going, the monkey the lollipop | **Maypole**, lilac terrace: two children, two benches looking at it. **Three houses** along the back under bunting, a sign on each: memory, xylophone, stamps | dancing round the maypole |
@@ -31,10 +32,15 @@ been written down yet.
 
 - **East bend**: marshmallow tiles and flamingos share only the pink ground. Swap test: the flamingos' pond and the west bend's mushrooms could trade places.
 - **West bend**: jelly and glitter heap lie by the way for no reason.
-- **Three jellies** (purple, orange, raspberry) and **four heaps** to run through (sprinkles in the bay, on the square's rim and before the market, glitter at the west bend): the same thing all over the island.
+- **Three jellies** (purple, orange, raspberry) and **five heaps** to run through (sprinkles twice in the bay, on the square's rim and before the market, glitter at the west bend): the same thing all over the island.
 - **Before the market row**: seesaw, palette and alpacas are a playground, a studio and a farm on one floor. The alpacas carry sugar, says the code, but nobody loads or waits for it, and they stand on the palette's edge.
-- **The cove** is empty but for its ring once the third cub is home.
 - On the wrong side of a fence: nothing.
+
+**The bay, 2026-12-22** (Oscar: "the starting area feels either too large or too empty ... dont overcrowd either"; the layout is
+Claude's). One way of golden biscuits runs from the jetty to the doors' step and stays. Sand is where feet go; what is not walked is lawn.
+Each group has ground of its own, about one to a phone screen. The west shore cannot move: the jetty, the boat, the
+voyage and the parrot's film hang on it. From the bear, none of the cubs' hiding places may be in the picture.
+From above, before and after: `regenboog-bay-before-after.jpg`.
 
 ## What is there now
 

@@ -7769,7 +7769,8 @@ function frame(now) {
   if (!playing && !flight.on) {
     const h = heightAt(girl.x, girl.z, girl);
     if (h === null || !free(girl.x, girl.z, h))
-      search: for (let r = 0.2; r < 4; r += 0.2)
+      // (8 steps out: a save made on the candy bay's old south bank stands in the sea now)
+      search: for (let r = 0.2; r < 8; r += 0.2)
         for (let a = 0; a < 12; a++) {
           const x = girl.x + Math.cos(a * 0.5236) * r,
             z = girl.z + Math.sin(a * 0.5236) * r,

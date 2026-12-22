@@ -2,7 +2,7 @@
 // need to get like almost outside of the visible part of the screen ... especially difficult when tapping")? For each way
 // she stands inside an area and a finger taps the furthest ground it can reach towards the next area: not under the buttons,
 // not at the very edge. It counts the taps until the next area's camera is on; more than four is too many.
-const O = [135.049, 53.53];
+const O = [155.049, 53.53];
 const ALL = [
   // from, where she starts, the way a child would tap along (the set's measure), the area that should come
   ['plein', [-6, 22.5], [[-6, 25], [-6, 31]], 'biscuit'],
