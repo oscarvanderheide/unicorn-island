@@ -1071,8 +1071,19 @@ export function musician(S, name, spec, note, x, z, o) {
  *                              thought bubble over her: the big pumpkin. She pops the little hat on (it stays small a
  *                              while) and the potion flies to her: it is hers (S.gear.potion)
  *  The potion shrinks the giant pumpkin on the bridge to the meadow (pumpkin.js, set-dorp.js). */
-/** the witch's pot cut from paper: 1 drawing unit is 1/200 of the pot's own measure, so the rim's top is at 0.88 of it. No brew
- *  shows on top (Oscar, 2026-12-03: a pale oval over the rim that turned red "looks weird"): the steam shows its colour */
+/** the witch's pot cut from paper: 1 drawing unit is 1/200 of the pot's own measure. It is two cards, so she stirs in it
+ *  and not behind it (Oscar, 2026-12-22): POTBACK, behind her, is the far half of the rim and the dark inside; POTCARD, in
+ *  front, is the belly and the near half of the rim. Her spoon goes down between them. The brew is dark (Oscar,
+ *  2026-12-03: a pale oval over the rim "looks weird"): the steam shows its colour */
+const POTBACK = {
+  w: 200,
+  h: 190,
+  draw(g) {
+    cPiece(g, '#6f5a80', cE(100, 30, 84, 24), 0.8);
+    cInk(g, '#4a3a5c', cE(100, 32, 72, 18));
+    cInk(g, 'rgba(255,245,255,.14)', cE(78, 36, 22, 4));
+  }
+};
 const POTCARD = {
   w: 200,
   h: 190,
@@ -1094,27 +1105,18 @@ const POTCARD = {
         ]),
         0.5
       );
-    cPiece(
-      g,
-      '#8a6f9c',
-      cS([
-        [26, 28],
-        [10, 80],
-        [22, 128],
-        [56, 168],
-        [144, 168],
-        [178, 128],
-        [190, 80],
-        [174, 28]
-      ]),
-      1
-    );
+    // the belly's top is the near half of the rim
+    const half = (rx, ry, cy, way) =>
+      [...Array(13)].map((_, k) => {
+        const a = (way > 0 ? k : 12 - k) * (Math.PI / 12);
+        return [100 + Math.cos(a) * rx, cy + Math.sin(a) * ry];
+      });
+    cPiece(g, '#8a6f9c', cP([...half(84, 24, 30, 1), [10, 80], [22, 128], [56, 168], [144, 168], [178, 128], [190, 80]]), 1);
     // the lit side, printed on, and a darker belly underneath
     cInk(g, 'rgba(60,40,70,.22)', cE(100, 150, 70, 16));
-    cInk(g, 'rgba(255,245,255,.22)', cE(60, 72, 16, 30, -0.3));
-    // the rim: a band of darker card round the top
-    cPiece(g, '#6f5a80', cE(100, 26, 84, 13), 0.8);
-    cInk(g, 'rgba(255,245,255,.18)', cE(100, 21, 70, 4));
+    cInk(g, 'rgba(255,245,255,.22)', cE(60, 82, 15, 27, -0.3));
+    // the near half of the rim: a band of darker card
+    cPiece(g, '#6f5a80', cP([...half(84, 24, 30, 1), ...half(72, 18, 32, -1)]), 0.8);
   }
 };
 export function witch(S, x, z, house = null) {
@@ -1122,7 +1124,7 @@ export function witch(S, x, z, house = null) {
   // spoon dips in through the brew and the pot's front hides its bowl (Oscar, 2026-11-30: "shes like stirring next to the
   // pot not in the pot itself"). Her card stands through the pot's middle, a little in front of it
   const POT = 0.75,
-    POT_TOP = 0.84 * POT, // (its size, and the height of its rim and brew)
+    POT_TOP = 0.7 * POT, // (its size, and the height of its rim and brew)
     POT_Z = 0.26; // (how far the pot's card stands in front of the pot's middle, towards the camera)
   const { girl, sfx } = S,
     f = make(S, 'heks', STORY.heks, x, z, 0),
@@ -1138,8 +1140,14 @@ export function witch(S, x, z, house = null) {
   // dont like it currently"): a plum belly on three stubby legs with a dark rim band, standing a little in front of her so
   // its front hides her spoon's bowl
   const potCard = standCard(POTCARD, 0.95);
-  potCard.position.z = POT_Z;
+  // (sunk a little onto the fire: the rim lies under her hands, so the spoon is seen going in)
+  potCard.position.set(0, -0.13, POT_Z);
   pot.add(potCard);
+  // (behind her; lowered by what the camera's downward look would lift it above the front half)
+  const potBack = standCard(POTBACK, 0.95);
+  potBack.position.set(0, -0.24, -0.1);
+  potBack.castShadow = false;
+  pot.add(potBack);
   const fire = new THREE.Group();
   fire.userData.live = true;
   pot.add(fire); // (the fire burns only while she is there)
@@ -1441,6 +1449,10 @@ export function witch(S, x, z, house = null) {
     // (before each aha she thinks hard: "..." in her cloud, the dots coming and going, bubble.js)
     ponder = bubbleOver(S, 'heks-denkt', THOUGHTS.dots, 0, 1.1, true),
     MEET_SIS = {};
+  // a tap on her broom where it leans: it goes up for a little circle
+  broom.fig.onTap = () => {
+    if (!S.playing() && !mode && !broom.flying() && broom.hop()) sfx.whoosh();
+  };
   const girlPumpkin = bubbleOver(S, 'meet-pompoen-zij', THOUGHTS.pompoen, 0, 1.2),
     sisPumpkin = bubbleOver(S, 'meet-pompoen-zus', THOUGHTS.pompoen, 0, 1.2);
   const SIS = [wpx + 1.75, wpz + 1.15]; // where her sister stands: beside her, a little further from the pot

@@ -245,8 +245,8 @@ function drawHeks(g, f) {
     on = t => [T[0] + (B[0] - T[0]) * t, T[1] + (B[1] - T[1]) * t];
   const spoon = () => {
     if (f < 2) {
-      // Only the handle above the brew is visible from the side.
-      piece(g, wood, C(...T, ...on(0.82), 3.4));
+      // The handle down into the pot: the pot's near side hides its end (folk.js).
+      piece(g, wood, C(...T, ...B, 3.4));
       return;
     }
     const a = Math.atan2(B[1] - T[1], B[0] - T[0]);

@@ -39,6 +39,7 @@ export function broomFor(S, f, name = 'heks-bezem') {
   let ride = null,
     leanAt = null,
     settle = null,
+    trick = null,
     tilt = 0,
     // (how far she and her broom are tilted, nose up positive: eased after the way her path climbs or dives)
     nose = 0;
@@ -64,8 +65,16 @@ export function broomFor(S, f, name = 'heks-bezem') {
   return {
     fig: b,
     flying: () => !!ride,
+    /** standing there, it takes off by itself for a little circle and stands again (Oscar, 2026-12-22); false while it
+     *  cannot */
+    hop() {
+      if (!leanAt || ride || settle || trick !== null) return false;
+      trick = 0;
+      return true;
+    },
     fly(points, secs, done, ease = 'both') {
       ride = { points, secs, t: 0, done, ease };
+      trick = null;
       nose = 0;
       leanAt = null;
       b.g.visible = true;
@@ -75,6 +84,7 @@ export function broomFor(S, f, name = 'heks-bezem') {
       settle = b.g.visible ? { x: b.x, y: b.y, z: b.z, tilt: tilt + (b.lean || 0) * (b.face || 1), t: 0 } : null;
       b.lean = 0;
       f.lean = 0;
+      trick = null;
       leanAt = [x, z];
       ride = null;
       if (shin) shin.g.visible = false;
@@ -82,6 +92,7 @@ export function broomFor(S, f, name = 'heks-bezem') {
     },
     hide() {
       ride = null;
+      trick = null;
       f.lean = 0;
       if (shin) shin.g.visible = false;
       leanAt = null;
@@ -161,6 +172,19 @@ export function broomFor(S, f, name = 'heks-bezem') {
           b.floatY = b.y = settle.y + (b.y - settle.y) * e;
           tilt = settle.tilt + (tilt - settle.tilt) * e;
           if (u >= 1) settle = null;
+        }
+        // (up, once round and down again: level while it flies, in front of where it stood so no tree covers it)
+        if (trick !== null) {
+          trick += dt;
+          const u = Math.min(1, trick / 3.4),
+            up = Math.min(1, u * 4, (1 - u) * 4),
+            e = up * up * (3 - 2 * up),
+            a = 2 * Math.PI * u * u * (3 - 2 * u);
+          b.x += 1.1 * Math.sin(a);
+          b.floatY = b.y += e * 1.0 + 0.55 * (1 - Math.cos(a));
+          b.z += 0.7 * e;
+          tilt = 1.22 * (1 - e) + e * 0.22 * Math.sin(2 * a);
+          if (u >= 1) trick = null;
         }
       } // (turned about its foot's middle: lifted so the straw stands on the ground)
     }
