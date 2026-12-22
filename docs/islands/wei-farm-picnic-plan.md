@@ -115,3 +115,7 @@ The long table with the baker at its left end and the flute player at its right;
 and once when she comes near; no bun until the picnic has been held); a new cake is in her hands, a tap on herself puts it
 on the little table by the door, a tap there picks it up; a tap on the long table sets it down and, once per story round,
 starts the film. After that, five bites at the long table. The yard is level. The hide-and-seek bale by the cows moved.
+
+Oscar on the first build (2026-12-22): "it feels very very crowded with the large table in front of the house so close to
+the hill". So the knoll is smaller and further west, the house a step north, and the table group stands south-east of the
+door, off the house's front, with the track moved south of it.

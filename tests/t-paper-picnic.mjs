@@ -35,7 +35,7 @@ export default async function (t) {
     if (p) await t.click(p[0], p[1]);
     return p;
   };
-  await put(19.4, -4.6, 3);
+  await put(21.0, -3.0, 3);
   console.log('at the table', await toy());
   await t.shot('tmp-shots/picnic-1-wish.png');
   await t.ev(`__p.call('bakkerij', 'tap')`);
@@ -59,8 +59,8 @@ export default async function (t) {
     await t.ev(`__p.tap('taart')`);
     ok(await until(`__p.toy('bakkerij').where === 'hands'`, 12), 'picked up again by the door');
   }
-  await put(19.6, -4.4, 2);
-  const p = await tapAt(21.2, 1.55, -6.7);
+  await put(21.2, -2.8, 2);
+  const p = await tapAt(22.8, 1.55, -5.0);
   console.log('tap on the table at', JSON.stringify(p));
   ok(await until(`__p.toy('picknick').done === true`, 15), 'a tap on the table: the cake is set down and the picnic starts');
   for (const [s, n] of [

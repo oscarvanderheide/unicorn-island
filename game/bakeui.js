@@ -720,7 +720,8 @@ export function bakeryGame(S, house, door, at) {
       if (!h && !fly) return;
       let [x, y, z] = to;
       if (fly) {
-        fly.k = Math.min(1, fly.k + Math.min(dt, 0.05) / 0.45);
+        // (a longer way takes longer: never a long step in one frame)
+        fly.k = Math.min(1, fly.k + Math.min(dt, 0.05) / Math.max(0.45, Math.hypot(to[0] - fly.x, to[2] - fly.z) / 7));
         x = fly.x + (x - fly.x) * fly.k;
         z = fly.z + (z - fly.z) * fly.k;
         y = fly.y + (y - fly.y) * fly.k + Math.sin(fly.k * Math.PI) * 0.3;

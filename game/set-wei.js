@@ -208,18 +208,18 @@ export default {
     // level on a shelf for the farmhouse and the trampoline, and falls gently to the south shore and east to the valley,
     // where it meets the flat ground again. Worked out once on a grid (the set's measure) and read back between its points
     const PADS = [
-      [21.0, -10.4, 2.8, 4.2], // the farmhouse and its cake table, level
+      [21.0, -11.0, 2.8, 4.2], // the farmhouse and its cake table, level
       [16.7, 7.65, 1.3, 2.3], // the trampoline
       [24.35, 3.47, 1.65, 2.35], // level mud wallow
-      [22.0, -6.6, 3.2, 4.6] // the farmyard round the long table
+      [22.6, -5.8, 3.4, 4.8] // the farmyard round the long table
     ];
     // the windy knoll's top, clear of the shore on every side so it stands as a round hill: the kite on its crown
-    const KNOLL = [15.9, -8.5];
+    const KNOLL = [14.6, -8.8];
     const swell = (x, z) =>
       0.72 +
       0.14 * Math.sin(0.55 * x + 0.3) * Math.cos(0.5 * z) -
       0.42 * ss((z - 1) / 9) +
-      1.3 * bump(x, z, KNOLL[0], KNOLL[1], 4.4, 4.2) +
+      1.3 * bump(x, z, KNOLL[0], KNOLL[1], 3.8, 3.8) +
       0.3 * bump(x, z, 21.0, -8.0, 6.5, 5.0) -
       0.32 * ss((x - 24) / 7);
     const rawFarm = (x, z) => {
@@ -470,9 +470,9 @@ export default {
             [10.2, 0.15],
             [12.4, -1.0],
             [15.4, -3.0],
-            [18.4, -4.3],
-            [21.2, -4.2],
-            [24.4, -2.6],
+            [18.4, -3.0],
+            [21.4, -2.3],
+            [24.6, -1.8],
             [28.2, -1.4],
             [31.2, -0.6],
             [33.4, -0.45]
@@ -487,7 +487,7 @@ export default {
           ],
           0.54
         ],
-        [[[21.2, -4.2], [20.4, -1.4], [19.2, 2.2], [19.6, 6.0], onBeach, toBeach], 0.8],
+        [[[21.4, -2.3], [20.2, -0.4], [19.2, 2.2], [19.6, 6.0], onBeach, toBeach], 0.8],
         [[[19.4, 4.6], [22.6, 6.0], [25.4, 7.6], onJetty, toJetty], 0.6]
       ],
       VALLEY_TRACK = [
@@ -499,7 +499,7 @@ export default {
         [49.2, -2.6]
       ],
       // the farmyard, trodden all over before the farmhouse
-      YARD = blob(21.0, -7.0, 3.1, 2.2, 431, 36, 0.06);
+      YARD = blob(21.9, -6.9, 3.6, 3.0, 431, 36, 0.06);
     FARM_TRACKS.push([VALLEY_TRACK, 0.85]);
     for (const [line, w] of FARM_TRACKS) laid.push(ribbon(line, w, 433));
     laid.push(YARD, NOTCHES[1].flare, NOTCHES[2].flare);
@@ -716,7 +716,7 @@ export default {
     let bake = null; // the farmhouse's cake game (bakeui.js): a tap on the house, she goes to its door and makes a cake; it stands on a little table left of the door
     // the farmhouse on its level shelf at the back of the farm, looking south over the yard (it was the bakery: Oscar,
     // "farmhouse is fine"); the cake game is still at its door
-    const HOUSE = [21.0, -10.6];
+    const HOUSE = [21.0, -11.2];
     const bakery = cottage(S, HOUSE[0], G(...HOUSE), HOUSE[1], null, {
       wall: '#f4ead6',
       roof: '#b85c45',
@@ -794,7 +794,7 @@ export default {
       bunch = bouquet(S);
     // the meadow's flowers, wheat and dandelion clocks: cut-paper cards that turn to the camera, every one can be picked (cardfield.js)
     const flora = cardField(S, { lavender: LAVENDER, poppy: POPPY, wheat: WHEAT, dandelion: DANDELION }, bunch);
-    const TABLE = [21.2, -6.7];
+    const TABLE = [22.8, -5.0];
     const found = 0; // (the otter brought up the snorkel once; now it is in the beach's treasure, beach2.js)
     const folk = {
       bakker: baker(S, TABLE[0] - 1.75, TABLE[1], -1), // (at the long table's end)
@@ -808,7 +808,7 @@ export default {
         end: 3,
         from: [0.45, 0.98],
         loop: 5.0,
-        guests: () => [herd.schaap, herd.schaap2, herd.lam, ...meadowFolk().filter(c => c !== field.geit)]
+        guests: () => [herd.schaap, herd.schaap2, herd.lam, field.piglet, field.piglet2]
       })
     }; // (not the otter: it lives in its pool, floating on its back, and has no legs to walk up the hill on; Oscar found it sliding there on its back)   // the baker by his door, the painter painting the waterfall (folk.js)
     let toTop = null; // (up the climbing walls to the top, wall by wall: set once the walls are built)
@@ -863,7 +863,7 @@ export default {
         [-6.0, -3.4]
       ],
       HOLLOWS = [[...NEST, 0.8], ...BUNNY.map(([x, z]) => [x, z, 0.42])];
-    for (const [cx, cz] of [[14.6, -7.9], [12.3, 5.0], [28.0 + MX, -2.0], CLEAR]) S.coinAt(cx, cz); // coins lying about: on the knoll's top, in the sheep's pasture, at the far end, in the corn's round clearing
+    for (const [cx, cz] of [[13.4, -8.4], [12.3, 5.0], [28.0 + MX, -2.0], CLEAR]) S.coinAt(cx, cz); // coins lying about: on the knoll's top, in the sheep's pasture, at the far end, in the corn's round clearing
     // A little hoard in the grassy passage behind the western shoulder.
     for (const [x, z] of [
       [48.4, -9.6],
@@ -889,7 +889,7 @@ export default {
     }
     const lamps = [
       [6.2, -5.3],
-      [18.4, -8.4]
+      [18.6, -9.4]
     ].map(([x, z], n) => lantern(S, x, G(x, z), z, n));
     const mills = []; // (the toy windmills are the village's)
     // dandelion clocks stand together, in two wild corners of their own: in the ewe's patch, and in the east past the giant
@@ -987,7 +987,7 @@ export default {
     root.add(slab(CORNP, H_GRASS + 0.006, 0.004, paper('#9fae5c'), paper('#9fae5c')));
     // the hay: two rolled bales by the farmhouse, which she can push (farmbits.js), and a loose heap of it in the yard
     // where the rabbits are
-    const HAY = [17.2, -6.2];
+    const HAY = [16.6, -6.0];
     const yardBales = [
       [23.9, -9.2],
       [24.9, -8.3]
@@ -1063,10 +1063,10 @@ export default {
       S,
       'konijn',
       [
-        [15.6, -7.2],
+        [14.6, -5.6],
         [15.2, -5.7],
         [16.0, -5.0],
-        [19.0, -4.7]
+        [17.0, -4.3]
       ],
       yard,
       { shy: 1.5, speed: 3.2 }
@@ -1081,7 +1081,7 @@ export default {
       [3.2, 2.0, 0.9]
     ]);
     const calfBottle = bottle(S, [27.65, -1.5, G(27.65, -1.5) - 0.035], field.kalf, [28.0, -2.35]);
-    const rollBale = bale(S, [17.3, -7.8], { hay: [HAY[0], HAY[1], 0.8], onHay: () => hay.burst(0) });
+    const rollBale = bale(S, [15.6, -7.4], { hay: [HAY[0], HAY[1], 0.8], onHay: () => hay.burst(0) });
     const hens = cornHens(S, NEST, corn);
     const bunny = cornBunny(S, BUNNY, corn);
     // the first time, with the egg: the lamb is lost in the corn, and its mother calls at the gate in the hedge. Bring her
