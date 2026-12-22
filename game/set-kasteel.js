@@ -766,10 +766,10 @@ export default {
           pad: 0.4
         }),
         V('werkplaats', [15.9, -19.3, 27, -10.3], {
-          ax: 22.1,
-          fx: 0.4,
-          az: -17,
-          fz: 0.45,
+          ax: 20.6,
+          fx: 0.6,
+          az: -12.4,
+          fz: 0.7,
           span: 10,
           tall: 7.5,
           rise: 0.58,
