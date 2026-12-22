@@ -305,54 +305,81 @@ const COVER = {
       ink(g, '#F2A3A0', E(106, 18, 4, 3));
     }
   },
-  // a round archery target on a bale of straw, an arrow in its gold
+  // the toymaker's big toy chest at the fair: round lid, brass corners, a carousel horse's head and a pennant sticking out
   kasteel: {
     w: 210,
     h: 224,
     size: 1.1,
-    top: 0.78,
+    top: 0.72,
     draw(g) {
+      // what sticks out of it, behind the chest's front
+      piece(g, '#A07C55', P([[55, 112], [61, 112], [51, 20], [45, 20]]));
       piece(
         g,
-        '#E2C98A',
+        '#E6B748',
         P([
-          [22, 160],
-          [188, 160],
-          [192, 214],
-          [18, 214]
-        ])
+          [49, 20],
+          [92, 34],
+          [52, 50]
+        ]),
+        0.6
       );
-      for (const y of [176, 194])
-        ink(
-          g,
-          '#C9A960',
-          P([
-            [20, y],
-            [190, y],
-            [190, y + 3],
-            [20, y + 3]
-          ])
-        );
-      piece(g, '#E2C98A', E(105, 92, 82, 80));
-      ink(g, '#FCF8F1', E(105, 92, 68, 66));
-      ink(g, '#4B3D3D', E(105, 92, 54, 52));
-      ink(g, '#7FB3CC', E(105, 92, 40, 39));
-      ink(g, '#E2803E', E(105, 92, 26, 25));
-      ink(g, '#E6B748', E(105, 92, 12, 12));
-      line(g, '#8D6A48', 3, [
-        [112, 88],
-        [176, 52]
-      ]);
+      piece(g, '#9ED9CF', E(134, 58, 26, 22, 0.35));
+      piece(g, '#9ED9CF', E(154, 70, 17, 13, 0.35));
+      piece(g, '#9ED9CF', E(116, 90, 20, 30));
       piece(
         g,
-        '#F4A6C4',
+        '#9ED9CF',
         P([
-          [172, 46],
-          [190, 40],
-          [184, 58]
+          [122, 42],
+          [126, 22],
+          [136, 38]
         ]),
         0.5
       );
+      for (const [x, y] of [
+        [114, 48],
+        [104, 66],
+        [98, 86]
+      ])
+        piece(g, '#F4A6C4', E(x, y, 11, 12), 0.5);
+      ink(g, '#33262E', E(140, 56, 4, 5));
+      ink(g, '#fff', E(141.5, 54, 1.5, 1.5));
+      // the chest
+      piece(
+        g,
+        '#D98A8A',
+        P([
+          [20, 110],
+          [190, 110],
+          [186, 214],
+          [24, 214]
+        ])
+      );
+      for (const x of [58, 104, 150])
+        ink(
+          g,
+          '#F4ECDC',
+          P([
+            [x - 9, 118],
+            [x + 9, 118],
+            [x + 9, 214],
+            [x - 9, 214]
+          ])
+        );
+      piece(
+        g,
+        '#C97378',
+        P([
+          [14, 100],
+          [196, 100],
+          [196, 122],
+          [14, 122]
+        ])
+      );
+      for (const x of [24, 186]) piece(g, '#E6B748', E(x, 111, 7, 7), 0.5);
+      piece(g, '#E6B748', E(105, 122, 13, 14), 0.6);
+      ink(g, '#8D6A48', E(105, 124, 3.4, 5));
     }
   }
 };

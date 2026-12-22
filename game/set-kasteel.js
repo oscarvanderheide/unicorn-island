@@ -27,6 +27,7 @@ import { musician, roseKeeper } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { KK, BACK } from './lands.js';
 import { roseHedge, goldBall } from './flora.js';
+import { toymaker } from './toymaker.js';
 import { cardField } from './cardfield.js';
 import { leafPiles } from './leafpile.js';
 import { BUD } from './sweetcards.js';
@@ -200,6 +201,8 @@ export default {
       745
     );
     round(C, 2, FZ, 2.8, 2.2, 746);
+    // the fair's own ground: from the toymaker's wall to the carousel
+    round(C, 20.6, -12.9, 5.3, 2.7, 751);
     // to the stables and to the waterfall
     walk(
       C,
@@ -376,9 +379,9 @@ export default {
     // a low rose hedge along the drop to the maze, open at the stairs' head and the ramps
     roseHedge(S, -7.6, -11, 0.3, -11, C, 760, flora);
     roseHedge(S, 3.7, -11, 13.6, -11, C, 761, flora);
-    topiary(-4.6, -12.6, C, 'cone');
-    topiary(-6, -12.2, C, 'cone');
-    topiary(11.4, -13, C, 'cone');
+    // (a pair of clipped cones at the stairs' head, where the hedge ends)
+    topiary(-0.3, -11.9, C, 'cone');
+    topiary(4.3, -11.9, C, 'cone');
     // the bank of the moat: a kerb she cannot step over (the drop does that), roses in box against it
     for (const [x0, x1] of [
       [-9.4, 0.4],
@@ -452,7 +455,9 @@ export default {
         }),
         rozen: roseKeeper(S, 13.2, -12.4),
         zwanen: lake.big
-      };
+      },
+      // at the way in to the fair, beside his wall and never before it: the machine is looked at from the south
+      maker = toymaker(S, 16.5, -12.5);
     /* ---------------- the lion, the two mechanisms, the herald over the water ---------------- */
     const heraut = herald(S, live.trompetter, stage, bridge, burg),
       lion = leeuw(S, {
@@ -532,31 +537,51 @@ export default {
         }
         for (const w of wickets) w.want(stage.is.hof());
         for (const q of [archGate, ...wickets, bridge]) q.step(e);
-        // the stairs out of the maze: from close above her, looking down between the hedges, to low and wide as her head
-        // comes up over the terrace, so the keep rises into the picture with her own last steps
-        if (here && x > 0.7 && x < 3.3 && z < -7.0 && z > -13.4) {
-          const k = Math.max(0, Math.min(1, (-7.6 - z) / 5)),
+        // the stairs out of the maze: from close above her, looking down between the hedges, to low behind her, looking up:
+        // only towers and sky stand over the last steps. On the court the picture draws back, and there is the whole castle
+        if (here && !S.playing() && x > 0.7 && x < 3.3 && z < -7.0 && z > -12.4) {
+          const k = Math.max(0, Math.min(1, (-8.8 - z) / 1.4)),
             q = k * k * (3 - 2 * k),
             mix = (a, b) => a + (b - a) * q;
           S.lens({
             ax: OX + 2,
             fx: 0.4,
             az: OZ - 12.4,
-            fz: mix(1, 0.75),
-            span: mix(10.5, 21),
-            tall: mix(7, 13),
-            rise: mix(0.52, 0.13),
-            riseTall: mix(0.65, 0.3),
-            ly: mix(0, 3),
+            fz: 1,
+            span: mix(10.5, 8),
+            tall: mix(7, 6.6),
+            rise: mix(0.52, -0.09),
+            riseTall: mix(0.65, 0.05),
+            ly: mix(0, 1.5),
+            min: 4,
             dof: mix(0.9, 0.12),
             range: mix(2, 12)
           });
         }
+        // (until the bridge is down the court's picture is the castle's: closer, the far bank's stables out of it)
+        if (here && !S.playing() && !stage.is.brug() && inHof(x, z)) S.lens({ span: 15.5, tall: 11, ax: OX + 1, ly: 2.35 });
         mist.step(e);
       }
     };
 
-    const V = (name, zone, o) => ({ name, zone, ...o });
+    const V = (name, zone, o) => ({ name, zone, ...o }),
+      HOF = [
+        [-10.2, -22.6, 3.7, -10.6],
+        [9.8, -22.6, 15.9, -10.6],
+        [3.7, -13.8, 9.8, -10.6]
+      ],
+      BOOG = {
+        ax: -9.9,
+        fx: 0.4,
+        az: 7.6,
+        fz: 0.5,
+        span: 13,
+        tall: 7.5,
+        rise: 0.2,
+        ly: 1.35,
+        pad: 0.5
+      },
+      inHof = (x, z) => HOF.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1) && z < -12.4;
     return {
       start: LAND,
       uni: [-22.2, 9.5],
@@ -576,6 +601,7 @@ export default {
         stal.step(e);
         val.step(e);
         werk.step(e);
+        maker.step(e);
         water.step(e);
         lion.step(e);
         heraut.step(e);
@@ -598,6 +624,7 @@ export default {
         leeuw: lion,
         heraut,
         werkplaats: werk,
+        speelgoedmaker: maker,
         waterwerk: water,
         warmebron: bron,
         stallen: stal,
@@ -636,22 +663,12 @@ export default {
           range: 3,
           pad: 0.5
         }),
-        V('boog', [-11.3, 6.3, -6.6, 11], {
-          ax: -9.9,
-          fx: 0.4,
-          az: 7.6,
-          fz: 0.5,
-          span: 13,
-          tall: 7.5,
-          rise: 0.2,
-          ly: 1.35,
-          pad: 0.5
-        }),
+        // (seen through the arch, also from the first steps behind it: from over the wall it was mostly the arch's own top)
+        V('boog', [-11.3, 6.3, -6.6, 11], BOOG),
         V('weide', [-17.2, 9.6, -6.6, 15], { ax: -12, fx: 0.4, fz: 0.6, span: 15, tall: 8.5, rise: 0.27, pad: 0.5 }),
-        // behind the arch, looked down into over the wall
-        V('hoek', [-11.4, 1.3, -6.2, 6.4], { ax: -8.6, fx: 0.4, fz: 0.5, span: 11.5, tall: 7.5, rise: 0.95, pad: 0.4 }),
         // the lake, wide, its water in front of her
-        V('meer', [-6.2, 1.3, 4.6, 5], {
+        V('boog', [-11.4, 1.3, -8.6, 6.3], BOOG),
+        V('meer', [-8.6, 1.3, 4.6, 5], {
           ax: 0,
           fx: 0.4,
           az: 6.4,
@@ -684,16 +701,34 @@ export default {
         ...val.shots,
         // over the bridge the picture comes close and low: now the castle stands over her. (Two of them, so that the lion on
         // the near bank is never between: the door, and the way to the stables)
-        V('poort', [-2.9, -36, 5.6, -22.6], {
+        // (by the trumpeter, west of the bridge's posts, a little higher: the chain's wheel hid her)
+        V('poortwest', [-2.9, -36, 0.1, -22.6], {
+          ax: -0.6,
+          fx: 0.4,
+          az: -25,
+          fz: 0.4,
+          span: 10.8,
+          tall: 8.5,
+          rise: 0.13,
+          riseTall: 0.22,
+          ly: 1.6,
+          fy: 1,
+          dof: 0.12,
+          range: 12,
+          pad: 0.25
+        }),
+        V('poort', [0.1, -36, 5.6, -22.6], {
           ax: 1,
           fx: 0.5,
           az: -25,
           fz: 0.4,
-          span: 10.6,
+          // (low, from just above the bridge, looking up: the towers go up out of the picture's middle into the sky)
+          span: 10.8,
           tall: 8.5,
-          rise: 0.09,
-          riseTall: 0.16,
-          ly: 3,
+          rise: -0.1,
+          riseTall: 0.02,
+          ly: 1.7,
+          fy: 1,
           dof: 0.12,
           range: 12,
           pad: 0.3
@@ -714,7 +749,7 @@ export default {
         }),
         // the east wing: the carousel first, the workshop's lit front behind it; then close before the workshop. (The way
         // between the two goes past the carousel's side, and from before the workshop she is seen over its roof)
-        V('oost', [15.9, -12.2, 27, -4.2], {
+        V('oost', [15.9, -10.3, 27, -4.2], {
           ax: 19.6,
           fx: 0.35,
           az: -8.4,
@@ -727,7 +762,7 @@ export default {
           range: 8,
           pad: 0.4
         }),
-        V('werkplaats', [15.9, -19.3, 27, -12.2], {
+        V('werkplaats', [15.9, -19.3, 27, -10.3], {
           ax: 22.1,
           fx: 0.4,
           az: -17,
@@ -780,11 +815,7 @@ export default {
           pad: 0.5
         }),
         // the court: the whole castle over the moat
-        ...[
-          [-10.2, -22.6, 3.7, -10.6],
-          [9.8, -22.6, 15.9, -10.6],
-          [3.7, -13.8, 9.8, -10.6]
-        ].map((zone, i) =>
+        ...HOF.map((zone, i) =>
           V(i ? 'hof' + i : 'hof', zone, {
             ax: 2,
             fx: 0.4,
@@ -831,6 +862,7 @@ export default {
         dragon: [-18.2, 7.6],
         carousel: [17.4, -4.7],
         fair: [20.6, -11.6],
+        toymaker: [17.1, -11.7],
         inner: [2, -23.4],
         gate: [2, CZ + 2.1 * CK]
       }

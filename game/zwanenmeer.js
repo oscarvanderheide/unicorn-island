@@ -213,7 +213,8 @@ export function lakePlants(flora) {
   row(9.9, 11.3, 11.9, 10.9, 5, 0.92);
   row(15.0, 6.5, 15.2, 7.6, 3, 0.9);
   row(4.7, 11.9, 5.7, 12.0, 3, 0.8);
-  flora.add('wilg', -5.6, L, 6.7, {});
+  // (behind the way, against the wall: before it, it hid her as the lake opened up)
+  flora.add('wilg', -6.9, L, 1.62, {});
   flora.add('wilg', 17.0, L, 7.4, { flip: true });
 }
 

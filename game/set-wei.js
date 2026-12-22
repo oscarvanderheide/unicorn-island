@@ -1513,7 +1513,9 @@ export default {
     // farm it looks east; back in through the waterfall it looks west
     const EASTWARD = -1.5,
       WESTWARD = 1.5;
-    let along = EASTWARD;
+    let along = EASTWARD,
+      outX = 99;
+    const OUT = 27.6;
     const inBox = ([x0, z0, x1, z1]) => girl.x - OX > x0 && girl.x - OX < x1 && girl.z - OZ > z0 && girl.z - OZ < z1;
     // turning round halfway, the stones behind her are below the picture: a tap at her feet, or nearer than she is, takes
     // her two stones back
@@ -1779,14 +1781,19 @@ export default {
         ])
           if (!q.f?.perched) q.step(e);
         gorgeWay.step(e);
-        // (on her way back to the farm the camera looks west: before the curtain's own say, which goes first)
-        if (along === WESTWARD && !S.playing() && inBox(KLOOF.zone)) S.lens({ yaw: along });
+        // (on her way back to the farm the camera looks west, until it is itself out from between the rocks, or she turns
+        // back in there; before the curtain's own say, which goes first)
+        if (along === WESTWARD) {
+          const gx = girl.x - OX;
+          outX = Math.min(outX, gx);
+          if (!S.playing() && inBox([OUT, KLOOF.zone[1], CURTAIN_X, KLOOF.zone[3]]))
+            S.lens({ ...KLOOF, yaw: along, zone: undefined, name: undefined });
+          if (gx < OUT || (gx < 32.5 && gx > outX + 1)) along = EASTWARD;
+        } else outX = 99;
         theCurtain.step(e);
         bridge.step(e);
         pillarWay.step(e);
         glide.step(e);
-        // (out on the farm again, or in the basin: the next time in from the farm it looks east)
-        if (girl.x - OX < KLOOF.zone[0] - 0.4) along = EASTWARD;
         // the look up at the mountain, out of the waterfall: from far back, then in to her
         lookUp = Math.max(0, lookUp - dt);
         if (lookUp > 0 && girl.x - OX > VIEW.zone[0] && girl.x - OX < VIEW.zone[2] && !S.playing()) S.lens({ span: 16, tall: 13, rise: -0.2, riseTall: -0.12, ly: 2.85 });
