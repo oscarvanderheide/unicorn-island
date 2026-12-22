@@ -730,3 +730,16 @@ what is there. Never how a puzzle is solved. Lighthouse / a hand on the lamp; Ca
 oar; the boat / the star on the waves; the parrot; the witch / the baby with little wings; the gull / three buckets; the owl /
 the night; the witch / wings; the castle / her mama with the star dropping in. Before the hatching: the witch, what is still
 missing for the potion, the pumpkin / the nest, the nest / the night.
+
+## Asking where the egg is (Oscar, 2026-12-22)
+
+Oscar: "the bridge to the forest needs to be gated. we need to meet the fortune teller first. we will ask him about the egg we
+saw in the dream (use a thinking bubble. would be nice if both girls are actually in the hut even though its a bit small). then
+fortune tellers ball will tell show us the cave."
+
+- **Built, the hut** (`set-kat.js`): while the egg is to be found (`zoek`) both sisters are in the hut. A tap on the cat, the
+  ball or the table starts a film of 13 s: one bubble over both with the egg on a night sky, the cat nods, the ball shows the
+  cave (`CAVE` in `fortune.js`), they cheer. `S.gear.sawCave` is set and cleared at every new dream; asked again, the ball shows
+  the cave without the film. Story point "The fortune teller: where is the egg?", test `tests/t-paper-katei.mjs`.
+- **Not built, the gate**: proposed to Oscar: a drawbridge whose keeper sends them to the purple hut, and lets her crank it down once
+  `sawCave` is set. He has not chosen yet.

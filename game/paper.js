@@ -46,6 +46,7 @@ import {
   babySpec
 } from './figures.js';
 import * as LOST from './loststar.js';
+import { CAVE } from './fortune.js';
 import { CHEST } from './beach2.js';
 import eiland from './set-eiland.js';
 import dorp from './set-dorp.js';
@@ -4240,6 +4241,7 @@ function goHome() {
     gear.potion = false;
     gear.metWitch = false;
     delete gear.sawPumpkin;
+    delete gear.sawCave;
     delete gear.parrotOar;
     delete gear.rainbowWake;
     delete gear.cubsHome;
@@ -4509,6 +4511,7 @@ const BIRDS = ['uil', 'meeuw', 'papegaai']; // (the parrot's, not the peacock's:
 const hintS = { figure: (name, spec) => makeFigure(name, spec), sfx, eve: () => eve };
 const HINTS = {
   ei: EGG,
+  grot: CAVE,
   nacht: THOUGHTS.nacht,
   pompoen: THOUGHTS.pompoen,
   paddenstoel: WISH.paddenstoel,
@@ -4543,7 +4546,7 @@ let hintsShown = 0,
  *  the same visit (Oscar, 2026-12-22: "think carefully about ... what hints the fortune teller gives"). Never how a puzzle
  *  is solved. docs/plan/story.md, "The lost star" */
 function nextHints() {
-  if (quest.stage === 'dream' || quest.stage === 'zoek') return ['ei'];
+  if (quest.stage === 'dream' || quest.stage === 'zoek') return ['grot'];
   if (quest.stage === 'ei') {
     if (eggNest) return ['nacht'];
     const opened = purse.seen.has('pompoen');
@@ -6949,6 +6952,7 @@ const STORY_POINTS = [
     [
       ['The dream (a new game)', null],
       ['Morning: looking for the egg', { stage: 'zoek', at: ['dorp', 'start'] }],
+      ['The fortune teller: where is the egg?', { stage: 'zoek', at: ['kat', 'start'] }],
       ['The forest asleep: the harpist', { stage: 'zoek', at: ['bos', 'start'] }],
       ['The forest awake: to the cave', { stage: 'zoek', gear: { forestAwake: true }, at: ['bos', 'crossing'] }],
       ['The egg found, in its cave', { stage: 'ei', at: ['hol', 'start'], seen: ['ei'] }],

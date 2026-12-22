@@ -33,6 +33,84 @@ const arc = (cx, cy, r, a0, a1, n = 8) =>
     return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
   });
 
+/** the egg's cave as it stands in the forest: three slabs of pale rock with a dark mouth, two pines, a bit of moss. What
+ *  the ball shows while the egg is still to be found (Oscar, of the signpost: the cave, not the egg) */
+export const CAVE = {
+  w: 220,
+  h: 190,
+  frames: 1,
+  size: 1,
+  draw(g) {
+    for (const [x, y, h, c] of [
+      [34, 168, 132, '#5E8A63'],
+      [190, 168, 116, '#6F9A6E']
+    ]) {
+      piece(g, '#8D6A48', C(x, y - 14, x, y, 5, 5), 0.4);
+      for (const [k, w] of [
+        [0, 30],
+        [0.26, 25],
+        [0.52, 18]
+      ])
+        piece(
+          g,
+          c,
+          P([
+            [x - w, y - 12 - h * k],
+            [x, y - 12 - h * (k + 0.46)],
+            [x + w, y - 12 - h * k]
+          ]),
+          0.5
+        );
+    }
+    const rock = (c, pts) => piece(g, c, SM(pts), 0.7);
+    rock('#A9A2B8', [
+      [56, 120],
+      [64, 66],
+      [88, 40],
+      [118, 46],
+      [146, 62],
+      [168, 78],
+      [174, 120]
+    ]);
+    rock('#BDB6C9', [
+      [44, 172],
+      [40, 124],
+      [66, 88],
+      [104, 82],
+      [140, 76],
+      [172, 96],
+      [186, 132],
+      [182, 172]
+    ]);
+    ink(
+      g,
+      '#CBC5D6',
+      SM([
+        [64, 118],
+        [80, 96],
+        [108, 86],
+        [98, 100],
+        [80, 112]
+      ])
+    );
+    piece(
+      g,
+      '#3E3850',
+      SM([
+        [80, 172],
+        [82, 136],
+        [96, 112],
+        [114, 106],
+        [132, 112],
+        [146, 136],
+        [148, 172]
+      ]),
+      0.5
+    );
+    piece(g, '#7FA676', E(112, 174, 98, 10), 0.5);
+  }
+};
+
 /** frames: 0 waiting (eyes open, paws on the table), 1 the magic (paws up over the ball, eyes shut), 2 a purr (happy eyes) */
 export const KAT = {
   w: 260,

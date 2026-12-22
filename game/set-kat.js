@@ -3,11 +3,16 @@
 // cloth with the crystal ball on it, and the cat behind it.
 //   the cat, the ball, the table   a tap: she comes to the table; the cat lifts her paws, the ball glows and sparkles, and
 //                                  what is next in the story comes up out of it in a bubble; then the cat purrs
+//   the first time, looking for the egg (Oscar, 2026-12-22): both sisters are in the hut. A tap, and they think of the egg
+//                                  they dreamt of, together; the cat nods, and the ball shows the cave (S.gear.sawCave)
 //   out                            walking down off the front of the room, over the mat
 import { THREE, paper, slab, blob, card, facet, whiteEdge, PAPER, paperBump } from './kit.js';
 import { cutout, E, S as SM, C, P as CUT, piece, ink, line } from './cut.js';
 import { roomShell, roomShot } from './rooms.js';
-import { KAT } from './fortune.js';
+import { KAT, CAVE } from './fortune.js';
+import { bubbleOver, bubbleOverTwo } from './bubble.js';
+import { EGG } from './quest.js';
+import { come, run, mine } from './sister.js';
 
 const W = 4.6,
   D = 3.2,
@@ -251,8 +256,90 @@ export default {
       last = null,
       purrs = 0;
     const [fx, fz] = S.at([1.0, TZ + 0.9]); // (she stands beside the table, not in front of the ball)
+    /* the sisters ask about the egg: a little film of about 13 s, started by her tap (never by walking in) */
+    const me = {},
+      egg = bubbleOverTwo(S, 'kat-droomei', { ...EGG, night: true }, 0, 1.1),
+      cave = bubbleOver(S, 'kat-grot', CAVE, 0, 1.3),
+      zoek = () => S.quest.stage === 'zoek',
+      film = {
+        cinema: true,
+        look: S.at([0.1, 0]),
+        rate: 0.8,
+        shot: { ...roomShot('kat-film', 6.2, 5.0), ax: S.at([0.1, 0])[0], az: S.at([0.1, 0])[1], ly: 0.75 },
+        step() {}
+      };
+    // (when each thing happens, in seconds)
+    const B = { think: 0.7, nod: 3.0, magic: 4.6, cave: 6.4, joy: 8.0, joyEnd: 9.0, purr: 11.6, end: 13 };
+    let filmT = -1,
+      together = false;
+    const sisterSpot = S.at([1.78, TZ + 0.75]);
+    /** her sister is in the hut with her as long as they are looking for the egg: there from the dark of the door on */
+    const bringSister = () => {
+      const here = S.where() === 'kat';
+      if (!here) together = false;
+      if (!here || together || !zoek() || S.zus().out) return;
+      together = true;
+      const [x, z] = S.at([1.4, D / 2 - 0.85]),
+        q = come(S, me, [x, z]);
+      if (!q) return;
+      q.x = x;
+      q.z = z;
+      q.y = 0;
+      q.view = 'back';
+    };
+    const stepFilm = dt => {
+      const was = filmT,
+        q = mine(S, me) ? S.zus() : null,
+        at = b => was < b && filmT >= b;
+      filmT += dt;
+      girl.view = 'side';
+      girl.face = -1;
+      if (q && run(q, ...sisterSpot, dt, 1.8)) {
+        q.view = 'side';
+        q.face = -1;
+      }
+      if (at(B.think)) {
+        if (q) egg.show(B.magic - B.think - 0.4, girl, q);
+      }
+      if (at(B.nod)) {
+        cat.hopV = 1.4;
+        sfx.peep();
+      }
+      if (at(B.magic)) {
+        mode = 'magic';
+        t = 0;
+        asked++;
+        sfx.chime();
+      }
+      if (at(B.joy)) {
+        girl.hopV = 1.8;
+        if (q) q.hopV = 2.1;
+        (sfx.giggle || sfx.peep)();
+      }
+      const joy = filmT > B.joy && filmT < B.joyEnd ? 'up' : null;
+      girl.poseName = joy;
+      if (q) q.poseName = joy;
+      if (filmT >= B.end) {
+        filmT = -1;
+        mode = null;
+        S.stopPlay();
+      }
+    };
     const ask = () => {
       if (S.playing() || mode) return;
+      if (zoek() && !S.gear.sawCave) {
+        S.walkThen(
+          fx,
+          fz,
+          () => {
+            if (mode || filmT >= 0 || S.playing()) return;
+            filmT = 0;
+            S.play(film);
+          },
+          0.6
+        );
+        return;
+      }
       S.walkThen(
         fx,
         fz,
@@ -278,6 +365,10 @@ export default {
       shadow: { follow: 20 },
       step({ dt, time }) {
         if (S.where() !== 'kat') visit = 0;
+        bringSister();
+        if (filmT >= 0) stepFilm(dt);
+        egg.step(dt);
+        cave.step(dt);
         light.intensity += (1.5 + Math.sin(time * 7) * 0.08 - light.intensity) * Math.min(1, dt * 4);
         const [wx, wz] = S.at([0, TZ]);
         if (mode === 'magic') {
@@ -289,10 +380,14 @@ export default {
           // (the bubble floats up left of the cat, its little puffs ending on top of the ball: it comes out of the ball. Oscar: they led to the table)
           if (t - dt < 1.4 && t >= 1.4) {
             const [ax, az] = S.at([-0.46, TZ + 0.05]);
-            last = S.hint({ x: ax, z: az, y: 1.02 }, 0, -1, 0.8, visit++);
+            if (filmT >= 0) {
+              cave.show(B.end - B.cave, { x: ax, z: az, y: 1.02 }, 0, -1);
+              S.gear.sawCave = true;
+              last = 'grot';
+            } else last = S.hint({ x: ax, z: az, y: 1.02 }, 0, -1, 0.8, visit++);
             sfx.peep();
           }
-          if (t > 1.9) {
+          if (filmT >= 0 ? filmT > B.purr : t > 1.9) {
             mode = 'purr';
             t = 0;
             purrs++;
@@ -305,7 +400,7 @@ export default {
           if (t > 2.4) mode = null;
         } else ballMat.emissiveIntensity = 0.25 + Math.sin(time * 1.6) * 0.08;
       },
-      toys: { waarzegster: { state: () => ({ mode, asked, last, purrs }) } },
+      toys: { waarzegster: { state: () => ({ mode, asked, last, purrs, film: filmT, together: mine(S, me) }) } },
       shots: [roomShot('kat', 7.6, 6.3)],
       spots: { ball: [-0.2, 0.88, TZ], cat: [0.35, 1.3, TZ - 0.75] },
       places: { start: [0, D / 2 - 0.95], table: [1.0, TZ + 0.9] }
