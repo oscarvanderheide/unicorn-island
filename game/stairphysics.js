@@ -36,7 +36,7 @@ const BOXES = [
   { id: 'krukje', w: 0.62, h: 0.31, wt: 1, half: 0.28, x: -2.45, lifts: true },
   { id: 'wip', w: 0.4, h: SEE.hp, wt: 2, half: 0.5, x: -0.75, lifts: true },
   { id: 'blok', w: 0.62, h: 0.62, wt: 3, half: 0.28, x: 3.92, lifts: true },
-  { id: 'ijzer', w: 0.46, h: 0.4, wt: 4, half: 0.24, x: 2.85, y: 1.55 }
+  { id: 'ijzer', w: 0.46, h: 0.46, wt: 4, half: 0.24, x: 2.85, y: 1.55 }
 ];
 
 export function makeStairs() {
@@ -841,7 +841,20 @@ export function makeStairs() {
     const score = n => {
       if (goal.id === n.s.id) return Math.abs(n.i * G - goal.x) * 0.3;
       const dy = n.s.t - goal.y;
-      const lane = goal.z == null ? 0 : goal.z > ROOM.front - 0.12 ? (n.l === 2 ? 0 : 0.6) : n.l === 2 ? 0.25 : 0;
+      const lane =
+        goal.lane != null
+          ? n.l === goal.lane
+            ? 0
+            : 0.6
+          : goal.z == null
+            ? 0
+            : goal.z > ROOM.front - 0.12
+              ? n.l === 2
+                ? 0
+                : 0.6
+              : n.l === 2
+                ? 0.25
+                : 0;
       return Math.abs(n.i * G - goal.x) + 1.6 * Math.abs(dy) + lane;
     };
     // (a heap: the cheapest first)
@@ -883,7 +896,7 @@ export function makeStairs() {
       if (score(n) < 0.08) break;
       const go = (i, l, cost, by = n.s) => {
         const list = at(i, l),
-          walk = list.find(s => Math.abs(s.t - by.t) <= HER.step + 0.004),
+          walk = list.find(s => Math.abs(s.t - by.t) <= HER.step - 0.003),
           down = list.find(s => s.t < n.s.t - HER.step - 0.004 && s.t > n.s.t - HER.drop);
         const put = (s, c, hop) => {
           const q = { i, l, s, c: n.c + c, from: n, hop },
