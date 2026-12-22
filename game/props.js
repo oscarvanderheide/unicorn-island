@@ -22,7 +22,7 @@ import { THINGS } from './things.js';
 import { appleStack } from './applestack.js';
 import { PEOPLE3 } from './people3.js';
 import { VEG } from './veg.js';
-import { drawWearIcon } from './kids.js';
+import { drawWearIcon, kidPoints } from './kids.js';
 import { E, U, C as CL, S as S2, piece, ink, cutout } from './cut.js';
 
 /** the printed papers the ground is cut from */
@@ -33,6 +33,7 @@ export const GROUND = {
   wood: paper('#8fb06c', { map: grassMap, bump: grassBump }),
   dark: paper('#8f8a80')
 };
+const SOIL = paper('#8a6446');
 const TUFT = [
   [-0.16, 0],
   [-0.12, 0.2],
@@ -47,7 +48,7 @@ const rnd = seed => {
   return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
 };
 /** The flower she has picked. One at a time (Oscar: not a bunch), and it is the very flower she picked: the same kind, the
- *  same colour. She holds it by its stem in front of her. Whoever she taps next is given it. A tap on herself, a second
+ *  same colour. She holds it by its stem in her hand (inFist). Whoever she taps next is given it. A tap on herself, a second
  *  flower or something else to carry sends it off: up into the air, rocking slowly down, and into the ground where it
  *  lands, to be picked again (Oscar, 2026-12-21: not into her hair, she has enough to wear already). One of these per set */
 export function bouquet(S) {
@@ -65,32 +66,61 @@ export function bouquet(S) {
     S.root.add(b);
     return b;
   };
-  // a card turns the way her own card turns, and stands a little nearer the camera than she does
-  const turn = (b, dz) => {
-    if (!b.userData.card) return [0, dz];
-    const a = girl.g.rotation.y;
-    b.rotation.y = a;
-    return [Math.sin(a) * dz, Math.cos(a) * dz];
+  /* The flower in her fist (Oscar, 2026-12-22: "holding picked up flowers is looking fucked up in most cases"): it hung in
+     the air before her hands, held halfway up, so a long stem dragged at her feet. Now it is glued onto her own card as
+     what she wears is (gifts.js), so it goes along with every step, bob and turn. Her hand closes round the lower part of
+     the stem: over the stem lies a round bit of her own drawing, just her hand, in whatever skin she has */
+  const GRIP = 0.3, // (how far up the flower she has it;
+    TUFTED = 0.08, // a low broad plant without a stem to speak of, the alpine ones: at its very foot)
+    LEAN = { side: 0.5, front: 0.7 }, // (leaning off from her face)
+    PALM = 7.5; // (her hand, in the units of her drawing)
+  const fist = new THREE.Mesh(new THREE.CircleGeometry(1, 20), girl.mesh.material);
+  fist.visible = false;
+  girl.mesh.add(fist);
+  const inFist = b => {
+    // (from behind, her back hides it)
+    b.visible = fist.visible = girl.view !== 'back';
+    if (!b.visible) return;
+    // (the pose she is drawn in: a new one shows at the next stop-motion tick)
+    const { view, frame, w, h, W, H } = girl,
+      pose = girl.drawnPose || (frame ? 'walk' : 'stand'),
+      [px, py] = kidPoints(girl.kid, view, pose, frame).hand,
+      x = (px / w - 0.5) * W,
+      y = (1 - py / h) * H,
+      a = LEAN[view] || 0,
+      up = b.userData.h * (b.userData.w > b.userData.h * 0.9 ? TUFTED : GRIP);
+    b.rotation.set(0, 0, -a);
+    b.position.set(x - Math.sin(a) * up, y - Math.cos(a) * up, 0.012);
+    fist.material = girl.mesh.material;
+    fist.position.set(x, y, 0.018);
+    fist.scale.set((PALM / w) * W, (PALM / h) * H, 1);
+    const P = fist.geometry.attributes.position,
+      uv = fist.geometry.attributes.uv;
+    for (let i = 0; i < P.count; i++) uv.setXY(i, (px + P.getX(i) * PALM) / w, 1 - (py - P.getY(i) * PALM) / h);
+    uv.needsUpdate = true;
   };
   const drop = b => {
     if (!b) return;
     // (out of sight as well: a tap may still be listening for it, and what is hidden takes none)
     b.visible = false;
-    S.root.remove(b);
+    b.removeFromParent();
     b.traverse(q => {
       if (q.geometry) q.geometry.dispose();
     });
   };
-  /** where it will come down: a step or so beside her, on open ground (the world's measure) */
+  /** where it will come down: well beside her, on open ground (the world's measure). Not within her reach: standing there,
+   *  as tall as in her hand, it looked like a flower she held without touching it (Oscar's picture, 2026-12-22) */
   const landing = () => {
     for (const [dx, dz] of [
+      [1.6, 0.35],
+      [-1.6, 0.35],
+      [1.5, -0.6],
+      [-1.5, -0.6],
+      [1.2, 0.9],
+      [-1.2, 0.9],
+      [0, 1.2],
       [0.9, 0.35],
-      [-0.9, 0.35],
-      [0.7, -0.5],
-      [-0.7, -0.5],
-      [0, 0.9],
-      [1.3, 0],
-      [-1.3, 0]
+      [-0.9, 0.35]
     ]) {
       const x = girl.x + dx * (girl.face || 1) + (Math.random() - 0.5) * 0.25,
         z = girl.z + dz + (Math.random() - 0.5) * 0.2;
@@ -160,6 +190,11 @@ export function bouquet(S) {
       tilt = Math.sin(u * Math.PI * 3) * 0.2 * (1 - u);
       if (u === 1) {
         it.mode = 'planted';
+        // (a little heap of earth round its foot, so it stands in the ground and is not cut off at it)
+        const heap = new THREE.Mesh(new THREE.CircleGeometry(0.1, 14, 0, Math.PI), SOIL);
+        heap.scale.y = 0.55;
+        heap.position.set(0, SUNK - 0.01, 0.015);
+        g.add(heap);
         S.tap(g, () => {
           if (!g.visible || S.playing()) return;
           S.walkBeside(
@@ -188,6 +223,7 @@ export function bouquet(S) {
       // (which flower it was, for whoever keeps it: grandma puts it in her hair, gifts.js)
       S.shared.gave = { kind: hand.o.kind, v: hand.o.v || 0 };
       drop(hand.g);
+      fist.visible = false;
       hand = null;
       S.hands.free(me);
       gifts++;
@@ -203,6 +239,7 @@ export function bouquet(S) {
     if (!hand) return;
     toss(hand.o);
     drop(hand.g);
+    fist.visible = false;
     hand = null;
     girl.poseName = null;
   };
@@ -214,6 +251,8 @@ export function bouquet(S) {
       else {
         letGo();
         hand = { o, g: make(o, 1.15) };
+        girl.mesh.add(hand.g);
+        inFist(hand.g);
         S.hands.take(me, letGo);
       }
       picks++;
@@ -231,18 +270,12 @@ export function bouquet(S) {
       for (const it of loose) fly(it, dt);
       if (hand) {
         hand.g.visible = !S.playing();
+        fist.visible = false;
         if (hand.g.visible) {
           girl.poseName = 'hold';
-          const h = S.hand(),
-            [ox, oz] = turn(hand.g, 0.05);
-          hand.g.position.set(
-            h.x - origin[0] + girl.face * 0.05 + ox,
-            h.y - hand.g.userData.h * 0.45,
-            h.z - origin[1] + oz
-          );
-          hand.g.rotation.z = -girl.face * 0.22;
+          inFist(hand.g);
         }
-      } // her hands round the middle of the stem, the flower leaning forward a little
+      }
     }
   };
   return me_;

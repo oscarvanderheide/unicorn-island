@@ -9025,11 +9025,11 @@ window.__p = {
     showCoins();
     return { ...gear };
   }, // (for tests)
-  /** (for tests) a flower picked into her hand at once, from the first card field that has one */
-  async holdFlower() {
+  /** (for tests) a flower picked into her hand at once, from the nearest card field that has one (kind: only that kind) */
+  async holdFlower(kind) {
     const { FIELDS } = await import('./cardfield.js');
-    const f = FIELDS.filter(q => q.nearest() < Infinity).sort((a, b) => a.nearest() - b.nearest())[0];
-    return f ? f.pickOne() : null;
+    const f = FIELDS.filter(q => q.nearest() < Infinity && (!kind || q.kinds().includes(kind))).sort((a, b) => a.nearest() - b.nearest())[0];
+    return f ? f.pickOne(kind) : null;
   },
   /** who is answering a gift right now (likes.js), and what she holds that can be given */
   likes: () => ({ busy: taste.state(), holds: offers.map(o => o.peek && o.peek()).find(Boolean) || null }),

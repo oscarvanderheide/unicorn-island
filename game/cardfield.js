@@ -244,11 +244,12 @@ export function cardField(S, kinds, bunch = null, o = {}) {
         const dist = c => Math.hypot(c.x + origin[0] - S.girl.x, c.z + origin[1] - S.girl.z);
         me.nearest = () =>
           mesh.parent ? Math.min(Infinity, ...cards.filter(c => c.pick && !c.gone).map(dist)) : Infinity;
-        me.pickOne = () => {
-          const c = cards.filter(c => c.pick && !c.gone).sort((a, b) => dist(a) - dist(b))[0];
+        me.pickOne = kind => {
+          const c = cards.filter(c => c.pick && !c.gone && (!kind || c.kind === kind)).sort((a, b) => dist(a) - dist(b))[0];
           if (c) pick(c);
           return c ? c.kind : null;
         };
+        me.kinds = () => [...new Set(cards.filter(c => c.pick).map(c => c.kind))];
         FIELDS.push(me);
       }
       return me;
@@ -500,6 +501,7 @@ export function cardField(S, kinds, bunch = null, o = {}) {
     const g = new THREE.Group();
     g.add(m);
     g.userData.h = H;
+    g.userData.w = W;
     g.userData.card = true;
     return g;
   }
