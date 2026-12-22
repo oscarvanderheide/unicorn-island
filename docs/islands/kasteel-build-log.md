@@ -23,3 +23,17 @@ Built in the night of 2026-12-21 to 22 from [kasteel-plan.md](kasteel-plan.md). 
 
 - The drawbridge comes down as she walks up to it (until the lion and both chains).
 - The maze is an open lawn between hedges.
+
+## The swan gardens (beat 2): built
+
+Real (`game/zwanenmeer.js`, test `t-paper-kasteel-meer.mjs`, parts look, sail, droom, blad, lamp):
+- the swan boat: a tap and she steps in; stick, arrows, tap or a held finger steer it. It turns its bow first, glides on,
+  bumps softly. A tap on land brings it to the closest jetty (north bank, picnic island) and lets her out.
+- by the moon bridge the camera comes round to the side and the wooden neck bows, so she is seen going through under it.
+- three lost cygnets, in any order, never needed for the way on: the dreamer (rings break its mirror), the castaway (push the
+  leaf to any bank), the scared one (the lantern's line hooks on the swan's tail when bumped; near the tunnel it slips off
+  and floats in). They follow the boat; near the two swans they are home; three home and the parents make their heart.
+
+My choices: the lantern is towed instead of pushed (pushing something round with a boat was fiddly). The boat cannot go into the
+tunnel itself: it stops at the mouth. The plan's words are "bring a floating lantern in": the lantern goes in, she stays out.
+A tap on the big swans shows what they miss (three little ones in a thought).

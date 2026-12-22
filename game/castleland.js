@@ -17,7 +17,17 @@ export const rect = (x0, z0, x1, z1) => [
 
 /* ---------------- how far she has come ---------------- */
 /** the marks in her save, each earlier one held by the later ones (a new dream forgets them: paper.js RESET_KEYS) */
-export const CASTLE_MARKS = ['kk-bal', 'kk-boog', 'kk-hof', 'kk-oost', 'kk-west', 'kk-brug'];
+export const CASTLE_MARKS = [
+  'kk-bal',
+  'kk-zwaan-1',
+  'kk-zwaan-2',
+  'kk-zwaan-3',
+  'kk-boog',
+  'kk-hof',
+  'kk-oost',
+  'kk-west',
+  'kk-brug'
+];
 // (a save from before the island was rebuilt, or one that is inside already: whoever has done anything in the castle has
 // crossed the bridge)
 const INSIDE = [

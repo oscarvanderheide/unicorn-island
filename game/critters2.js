@@ -867,6 +867,7 @@ export function swans(S, x0, x1, z, y = null) {
   }
   return {
     f: ws[0].f,
+    birds: ws.map(w => w.f),
     state: () => ({ mode, hearts, at: ws.map(w => w.x) }),
     step({ dt }) {
       const was = t;

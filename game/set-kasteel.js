@@ -8,11 +8,12 @@
 //                  waterworks in the west one; two ramps back down
 //   the castle     over the drawbridge: waterfall, stables, the great door
 // The camera looks north all over the island; everything high stands north of where she walks.
-import { THREE, rng, paper, slab, blob, circlePts, whiteEdge, grassMap, grassBump } from './kit.js';
+import { THREE, rng, paper, slab, card, blob, circlePts, whiteEdge, grassMap, grassBump } from './kit.js';
 import { way, ground } from './paths.js';
 import { meadow, bouquet, fountain } from './props.js';
 import { castle, carousel } from './castle.js';
-import { peacock, swans } from './critters2.js';
+import { peacock } from './critters2.js';
+import { zwanenmeer, lakePlants, RIET, WILG } from './zwanenmeer.js';
 import { drakenmolen } from './drakenmolen.js';
 import { musician, roseKeeper } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
@@ -203,7 +204,12 @@ export default {
     round(C, 2, -25.2, 3, 1.5, 748);
 
     /* ---------------- plants: cut-paper cards that turn to the camera ---------------- */
-    const flora = cardField(S, { rose: ROSE, cypress: CYPRESS, topiary: TOPIARY, bud: BUD }, () => bunch),
+    const flora = cardField(
+        S,
+        { rose: ROSE, cypress: CYPRESS, topiary: TOPIARY, bud: BUD, riet: RIET, wilg: WILG },
+        () => bunch,
+        { sway: ['riet', 'wilg'], part: { kinds: ['riet'], r: 3.4 } }
+      ),
       topiary = (x, z, y, kind) => {
         flora.add('topiary', x, y, z, { v: { ball: 0, two: 1, cone: 2 }[kind], flip: false });
         S.solid({ x, z, r: 0.2 });
@@ -265,22 +271,35 @@ export default {
     root.add(slab(blob(6.9, 9.4, 2.35, 1.4, 811, 30, 0.04), L, 0.45, land.TURF, P(STONE.rock)));
     for (let i = 0; i < 12; i++) {
       const x = 10.3 + (i + 0.5) * (4.6 / 12),
-        h = hump(x);
-      box(4.6 / 12 + 0.02, h - L + 0.12, 2.5, i % 2 ? '#e2d7c8' : '#dacdbd', x, L - 0.06, 2.75);
+        h = hump(x),
+        // (over the grotto only its deck: under it the lake runs into the dark)
+        over = x > 11.7 && x < 13.5,
+        d = over ? 0.14 : h - L + 0.12;
+      box(4.6 / 12 + 0.02, d, 2.5, i % 2 ? '#e2d7c8' : '#dacdbd', x, h + 0.06 - d, 2.75);
       box(4.6 / 12 + 0.02, 0.26, 0.16, STONE.cope, x, h + 0.02, 3.98);
+    }
+    // the grotto: dark stone inside, a round of blocks about its mouth
+    box(1.9, 1.2, 0.1, '#5e5560', 12.6, 0, 1.96);
+    for (const s of [-1, 1]) box(0.1, 1.1, 2.0, '#6d636e', 12.6 + s * 0.92, 0, 2.95);
+    {
+      const arc = (rx, ry, n) =>
+          Array.from({ length: n + 1 }, (_, i) => [Math.cos((Math.PI * i) / n) * rx, Math.sin((Math.PI * i) / n) * ry]),
+        ring = [
+          [1.12, -0.6],
+          ...arc(1.12, 0.78, 12),
+          [-1.12, -0.6],
+          [-0.86, -0.6],
+          ...arc(0.86, 0.52, 12).reverse(),
+          [0.86, -0.6]
+        ],
+        m = card(ring, 0.22, paper('#d8cbba'), whiteEdge);
+      m.position.set(12.6, L + 0.14, 4.06);
+      root.add(m);
     }
     // (its two parapets, and the maze's hedge behind it)
     S.wall(12.6, 3.98, 2.3, 0.1);
-    for (const [x, y, z, r] of [
-      [-2.6, KK.LAKE, 9.9, 0.3],
-      [-1.8, KK.LAKE, 10.7, 0.22],
-      [12.6, KK.LAKE, 9.4, 0.3],
-      [13.4, KK.LAKE, 8.4, 0.24]
-    ])
-      root
-        .add(slab(circlePts(r, 740 + x * 10, 12), y + 0.02, 0.02, P('#7fae6a'), whiteEdge))
-        .children.at(-1)
-        .position.set(x, 0, z);
+    // (its willows, reeds, boat and birds: zwanenmeer.js)
+    lakePlants(flora);
     for (const [x, z, h] of [
       [-5.6, 12.4, 2.6],
       [-4.2, 13.2, 2.2],
@@ -356,6 +375,7 @@ export default {
 
     /* ---------------- who lives here ---------------- */
     const valley = drakenmolen(S, { box, stage, archGate }),
+      lake = zwanenmeer(S, { box, root }),
       bunch = bouquet(S),
       live = {
         draakje: valley.draak,
@@ -370,7 +390,7 @@ export default {
           guests: () => [live.pauw, live.draakje]
         }),
         rozen: roseKeeper(S, 6.8, -12.2),
-        zwanen: swans(S, -2.6, 3.4, 8, KK.LAKE)
+        zwanen: lake.big
       };
     flora.build();
     const grass = meadow(S, 0, () => null, 762, 0, undefined, bunch),
@@ -460,9 +480,10 @@ export default {
       step(e) {
         order.step(e);
         valley.step(e);
+        lake.step(e);
         for (const q of [burg, turn, FOUNT, ball, bunch, flora, grass, petals]) q.step(e);
         // (the dragon goes with his valley's story: drakenmolen.js)
-        for (const q of Object.values(live)) if (q !== live.draakje && !q.f?.perched) q.step(e);
+        for (const q of Object.values(live)) if (q !== live.draakje && q !== live.zwanen && !q.f?.perched) q.step(e);
       },
       toys: {
         orde: order,
@@ -470,6 +491,7 @@ export default {
         drakenmolen: valley.molen,
         draakbal: valley.ball,
         molenbootje: valley.boot,
+        zwaanboot: lake.boot,
         rozenblaadjes: petals,
         kasteel: burg,
         draaimolen: turn,

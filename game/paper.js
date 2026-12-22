@@ -5910,7 +5910,7 @@ canvas.addEventListener('pointerdown', e => {
       if (playing.touch && playing.touch(Math.hypot(e.clientX - hx, e.clientY - hy), e.clientX, e.clientY)) return;
     } // (a toy that takes the taps itself, given how far from her they are: the rocking unicorn)
     const [hx, hy] = herOnScreen();
-    if (Math.hypot(e.clientX - hx, e.clientY - hy) < 34) playAct = true;
+    if (Math.hypot(e.clientX - hx, e.clientY - hy) < (playing.herself ?? 34)) playAct = true;
     else hold = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), since: time };
     return;
   }
@@ -7820,9 +7820,9 @@ function frame(now) {
           [girl.x, girl.z + 0.9],
           [girl.x, girl.z]
         ];
-        const [cx, cz] = cands.find(([x, z]) => heightAt(x, z) !== null);
-        uni.x = cx;
-        uni.z = cz;
+        // (out on the water in a boat there is no ground beside her: it waits on the bank)
+        const spot = cands.find(([x, z]) => heightAt(x, z) !== null);
+        if (spot) [uni.x, uni.z] = spot;
       }
       if (k < 0 && Math.abs(dx) > 0.3) uni.face = Math.sign(dx);
     }
