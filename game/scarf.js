@@ -108,6 +108,7 @@ export const ROLL = {
   frames: 1,
   size: 0.34,
   thing: true,
+  does: ['rolled up'],
   draw(g) {
     piece(g, '#E8505B', E(50, 50, 38, 38));
     for (const [r, c] of [
@@ -128,6 +129,7 @@ export const WOOL = {
   frames: 1,
   size: 0.24,
   thing: true,
+  does: ['a heap of wool'],
   draw(g) {
     piece(g, '#E8505B', E(60, 50, 42, 24));
     piece(g, '#D8434F', E(44, 40, 24, 17, -0.4), 0.6);

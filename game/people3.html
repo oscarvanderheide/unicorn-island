@@ -48,7 +48,7 @@ const bad = [], room = {};
 const gap = (d, w, h) => { let x0 = w, x1 = -1, y0 = h, y1 = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } return [x0, y0, w - 1 - x1, h - 1 - y1]; };
 const data = (a, f) => cutout(a.w, a.h, g => a.draw(g, f), null, 1).getContext('2d').getImageData(0, 0, a.w, a.h).data;
 const differ = (p, q) => { let k = 0; for (let i = 3; i < p.length; i += 4) if (Math.abs(p[i] - q[i]) + Math.abs(p[i - 1] - q[i - 1]) + Math.abs(p[i - 3] - q[i - 3]) > 24) k++; return k; };
-for (const [k, a] of Object.entries({ ...PEOPLE, ...PROPS })) {
+for (const [k, a] of Object.entries({ ...PEOPLE, ...PROPS, sjaalrol: ROLL, wolkluwen: WOOL })) {
   if (a.does.length !== a.frames) bad.push(`${k}: ${a.frames} frames but ${a.does.length} names`);
   const all = [];
   for (let f = 0; f < a.frames; f++) {
