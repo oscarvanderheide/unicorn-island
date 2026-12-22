@@ -6481,6 +6481,8 @@ function restoreSave(sv) {
   quest.stage = sv.stage;
   delete gear.arranged;
   delete gear.petSeats;
+  delete gear.schilderij;
+  delete gear.orkest;
   Object.assign(gear, sv.gear || {});
   delete gear.grown;
   delete gear.hook;
@@ -6962,7 +6964,13 @@ const STORY_POINTS = [
       ],
       [
         'The treasure room',
-        { stage: 'baby', gear: T4, at: ['schatkamer', 'start'], seen: ['ei', 'uitgekomen', 'eiland'], coins: 40 }
+        {
+          stage: 'baby',
+          gear: T4,
+          at: ['schatkamer', 'start'],
+          seen: ['ei', 'uitgekomen', 'eiland', 'kk-koning'],
+          coins: 40
+        }
       ],
       [
         'The stair, at the bottom',

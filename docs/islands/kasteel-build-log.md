@@ -54,3 +54,19 @@ Real (`game/rozendoolhof.js`, test `t-paper-kasteel-doolhof.mjs`, parts rules, r
 My choices: she turns a handle by walking round it, not by standing on the turning planter. If a hedge closes between her and
 the unicorn, it flutters over. No canopy of rose arches over the whole maze (it hid her): an arch in its own colour over each planter.
 The hedges inside are lower than she is, else nobody could tap the ways behind them; so the maze is easier to overlook than in the plan.
+
+## Inside the castle (beats 8 to 10): built
+
+- **The king's hall** (`game/orkest.js`, `game/set-kasteelzaal.js`, test `t-paper-orkest.mjs`): put the players where they can be
+  heard, play the fanfare in order, the king wakes, the golden doors open. Mark `kk-koning`.
+- **The treasury** (`game/weegschaal.js`, `game/set-schatkamer.js`, test `t-paper-weegschaal.mjs`): a stone unicorn weighs 12 on a
+  balance that bars the stair; eight different sets of treasures bring it level. Mark `kk-schaal`.
+- **The paintings** (`game/set-kasteelpuzzel1.js`, `paintings.js`, `paintcards.js`, test `t-paper-schilderij.mjs`): slide and turn
+  paintings so that the unicorn inside them can walk on; a program tried every arrangement, none is a dead end.
+- **The theatre of memories** (`game/set-kasteelpuzzel2.js`, `theaterplay.js`, `theaterart.js`, test `t-paper-theater.mjs`).
+- **The impossible staircase** (`game/set-kasteelpuzzel3.js`, `stairphysics.js`, test `t-paper-kasteelbouw.mjs`): three ways up.
+
+Left out for now: dressing up in the armour (hall); pouring coins, drawers and digging (treasury). What she built in the
+staircase room does not survive a reload (the key does). A controller cannot play the hall's or the tower's puzzles yet.
+Checked after the merge: one main way through each room, 0 CONTINUITY lines. Not checked: other ways again, sound, a fresh player.
+The old test `t-paper-castlepuzzles.mjs` played the two rooms that were replaced; it is gone.

@@ -26,7 +26,9 @@ export const CASTLE_MARKS = [
   'kk-hof',
   'kk-oost',
   'kk-west',
-  'kk-brug'
+  'kk-brug',
+  'kk-koning',
+  'kk-schaal'
 ];
 // (a save from before the island was rebuilt, or one that is inside already: whoever has done anything in the castle has
 // crossed the bridge)
