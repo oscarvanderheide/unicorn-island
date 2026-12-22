@@ -138,3 +138,30 @@ the throne hall, and ran out of moves before the king woke. Changed:
 
 Left as it is: she can stand out of sight behind the arch and the willow; the riding button covers a spot at the lower right of any
 picture; flying out of the maze and back in keeps its turned hedges.
+
+## The stables and the waterfall, on the far bank
+
+`game/stallen.js`, `game/stalpaarden.js`, `game/waterval.js`, test `t-paper-stallen.mjs`. An enormous old horse who brings his head down
+to her and leans into a rub behind the ear; a vain one whose twelve locks stay as she combs them; a foal who only comes when she stands
+still; hay, a trough, a lantern and nightcaps by night. The waterfall parts round a finger; three sooty pans on a rope wash clean.
+
+- The stables stand at x 15.2, the waterfall at x -9: between the water wall and the castle's left tower. It was built for x -19, but
+  there the back of the water wall stands before it. Now it belongs to the picture of the court.
+- Over the bridge the picture comes close and low (`poort`, `stalpad`): the walls stand over her.
+- The east chain has its last post close to the workshop and comes out low, under the picture of the stables.
+- Marks saved: none. The foal's own door stands ajar and does nothing.
+
+## The third blind playtest: the king never woke
+
+A fresh player started at the bridge and spent 290 moves on the king. They had played the right five shapes in the right order, five
+times, with everybody on the lowest step. The heights count as well, and nothing told them so; worse, the row of what counted hung
+above his crown, where on a phone the buttons in the corner cover the last two. Changed (nobody plays it for her, still):
+
+- The row hangs beside his crown, clear of the buttons.
+- The right shape at another height joins the row, too high or too low. Playing it again at another height replaces it.
+- All five shapes and not all the heights: he sneezes awake, blinks, and is gone again. Her row flies to the curtain and the trumpeter
+  blows his own over it: what is alike lies in his shape, what is not hangs above or below it.
+- The sheet of music stands clear of the right-hand musician; from the podium she steps down after 7 idle seconds (was 14).
+- The bolted golden doors rattle visibly; the music box shows its music by day; the trumpeter is not on the lawn while he is on stage.
+
+Companions (dragon, lamb, fawn, crab) walk round her unicorn and step aside for it instead of standing in it.

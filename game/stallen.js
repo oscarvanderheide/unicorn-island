@@ -1846,7 +1846,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       [
         'stal',
         [-5.2, 1.12, 8.3, 4.4],
-        { ax: 0.3, fx: 0.35, az: 1.2, fz: 0.5, span: 13.4, tall: 8.4, rise: 0.14, look: 1.95 }
+        { yaw: -0.16, ax: 0.3, fx: 0.35, az: 1.2, fz: 0.5, span: 13.4, tall: 8.4, rise: 0.14, look: 1.95 }
       ]
     ].map(([name, q, { ax, az, look, ...r }]) => ({
       name,

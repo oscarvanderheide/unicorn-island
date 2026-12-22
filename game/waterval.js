@@ -272,7 +272,9 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
     [1.35, 3.1, -2.8, 1.3, 1.6, 1.2],
     [-0.1, 5.2, -4.0, 1.7, 1.5, 1.2],
     [-3.2, 1.6, -2.2, 1.5, 2.6, 1.6],
-    [2.5, 1.0, -2.6, 1.1, 1.7, 1.4]
+    [2.5, 1.0, -2.6, 1.1, 1.7, 1.4],
+    // (and one where she would be out of sight behind the pans)
+    [2.6, 0.2, -1.35, 0.62, 0.72, 0.62]
   ].forEach((b, i) => boulder(...b, i));
   // the wall behind the water, dark and wet, with moss on it; the stone lip it leaps from; the basin above
   box(2.1, LIP + 1.2, 1.6, WET, 0, -1.2, -0.95);
@@ -308,6 +310,7 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
   box(0.1, 0.1, 0.62, WOOD, BX, RY - 0.02, 0.06);
   S.solid({ x: X + BX, z: Z - 0.14, r: 0.16 });
   S.wall(X - 0.9, Z - 3.4, 3.15, 3.6);
+  S.solid({ x: X + 2.65, z: Z - 1.35, r: 0.6 });
 
   /* ---------------- the water ---------------- */
   const N = 200,
@@ -493,7 +496,7 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
   big.m.add(brim);
 
   /* ---------------- her hands ---------------- */
-  const SPOT = [3.72, -0.7],
+  const SPOT = [3.72, -1.15],
     near = () => {
       const [hx, hz] = her();
       return S.where() === 'kasteel' && !S.flying() && Math.hypot(hx - SPOT[0], hz - SPOT[1]) < 1.7;
@@ -854,8 +857,9 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
     shots: [
       {
         name: 'waterval',
-        zone: [X + 2.0, Z - 7, X + 8.4, Z - 0.1],
-        ax: X + 1.25,
+        zone: [X + 2.0, Z - 7, X + 6.1, Z - 0.1],
+        // (a little to the east of it: past the golden ball in the court, and she beside the pans, not behind them)
+        ax: X + 1.9,
         fx: 0.15,
         az: Z - 0.4,
         fz: 0.3,

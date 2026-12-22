@@ -16,6 +16,8 @@ import { draaimolen } from './draaimolen.js';
 import { rozendoolhof, mazePlants, WITROOS } from './rozendoolhof.js';
 import { zwanenmeer, lakePlants, RIET, WILG } from './zwanenmeer.js';
 import { drakenmolen } from './drakenmolen.js';
+import { stallen } from './stallen.js';
+import { waterval } from './waterval.js';
 import { warmebron, bronPlants, BLAD } from './warmebron.js';
 import { gearworks } from './gearworks.js';
 import { waterworks } from './waterworks.js';
@@ -197,6 +199,27 @@ export default {
       745
     );
     round(C, 2, FZ, 2.8, 2.2, 746);
+    // to the stables and to the waterfall
+    walk(
+      C,
+      [
+        [4.8, -25],
+        [7.6, -24.5],
+        [10.7, -24.9]
+      ],
+      1,
+      749
+    );
+    walk(
+      C,
+      [
+        [-0.8, -25],
+        [-3.4, -24.7],
+        [-5.9, -23.7]
+      ],
+      1,
+      750
+    );
     // the inner court, from the bridge to the door
     walk(
       C,
@@ -393,16 +416,17 @@ export default {
         box,
         stage,
         floor: bridgeFloor,
-        // (where each chain comes out of its wing: high out of the waterworks' rock, and round the workshop's back)
+        // (where each chain comes out of its wing: high out of the waterworks' rock, and low round the workshop's back, under the
+        // picture of the stables)
         west: [WATER[0] + 4.05, C + 2.7, -18.2],
-        east: [WERK[0] - 3.2, C + 2.7, -18.7]
+        east: [WERK[0] - 3.2, C + 1.3, -18.7]
       });
     for (const s of [-1, 1]) {
       roseHedge(S, CX + s * 2.4, -27, CX + s * 5.6, -27, C, 764 + s, flora);
       topiary(CX + s * 1.9, -24.2, C, 'two');
       for (const [dx, z, h] of [
-        [8.4, -29.6, 3.4],
-        [9.6, -28.8, 2.9]
+        [7.5, -29.6, 3.4],
+        [8.4, -28.8, 2.9]
       ])
         cypress(CX + s * dx, z, C, h);
     }
@@ -455,6 +479,9 @@ export default {
         onDone: () => stage.earn('west'),
         dragon: () => valley.draak
       });
+    // the far bank: the royal stables on one side of the door, the waterfall on the other
+    const stal = stallen(S, { x: 15.2, y: C, z: -26, lamp: 4 }),
+      val = waterval(S, { x: -9, y: C, z: -22.2, moat: KK.MOAT });
     flora.build();
     const grass = meadow(S, 0, () => null, 762, 0, undefined, bunch),
       groundAt = (x, z) => S.heightAt(...S.at([x, z])) ?? 0,
@@ -544,6 +571,8 @@ export default {
         bron.step(e);
         lake.step(e);
         maze.step(e);
+        stal.step(e);
+        val.step(e);
         werk.step(e);
         water.step(e);
         lion.step(e);
@@ -569,6 +598,8 @@ export default {
         werkplaats: werk,
         waterwerk: water,
         warmebron: bron,
+        stallen: stal,
+        waterval: val,
         draaimolen: turn,
         bal: ball,
         bos: bunch,
@@ -647,17 +678,37 @@ export default {
         V('hellingwest', [-10, -10.6, -8, 1.3], { fx: 0.8, ax: -9, fz: 1, span: 12, tall: 7.5, rise: 0.44 }),
         V('hellingoost', [14, -10.6, 16, 1.3], { fx: 0.8, ax: 15, fz: 1, span: 12, tall: 7.5, rise: 0.44 }),
         // before the castle's door: low, looking up
-        V('poort', [-22, -36, 24, -22.6], {
-          ax: 2,
-          fx: 0.35,
-          fz: 0.6,
-          span: 20,
-          tall: 12,
-          rise: 0.18,
-          ly: 3.3,
+        ...stal.shots,
+        ...val.shots,
+        // over the bridge the picture comes close and low: now the castle stands over her. (Two of them, so that the lion on
+        // the near bank is never between: the door, and the way to the stables)
+        V('poort', [-2.9, -36, 5.6, -22.6], {
+          ax: 1,
+          fx: 0.5,
+          az: -25,
+          fz: 0.4,
+          span: 10.6,
+          tall: 8.5,
+          rise: 0.09,
+          riseTall: 0.16,
+          ly: 3,
           dof: 0.12,
           range: 12,
-          pad: 0.5
+          pad: 0.3
+        }),
+        V('stalpad', [5.6, -36, 10.8, -22.6], {
+          ax: 10.4,
+          fx: 0.3,
+          az: -25,
+          fz: 0.4,
+          span: 10.6,
+          tall: 8.5,
+          rise: 0.1,
+          riseTall: 0.18,
+          ly: 2.9,
+          dof: 0.12,
+          range: 12,
+          pad: 0.3
         }),
         // the east wing: the carousel first, the workshop's lit front behind it; then close before the workshop. (The way
         // between the two goes past the carousel's side, and from before the workshop she is seen over its roof)
@@ -678,10 +729,10 @@ export default {
           ax: 22.1,
           fx: 0.4,
           az: -17,
-          fz: 0.3,
-          span: 9.6,
+          fz: 0.45,
+          span: 10,
           tall: 7.5,
-          rise: 0.43,
+          rise: 0.58,
           ly: 1.75,
           pad: 0.4
         }),
@@ -771,6 +822,8 @@ export default {
         west: [-16, -11],
         spring: [-15.9, -9.6],
         cave: [-21.2, -7.4],
+        ...stal.places,
+        ...val.places,
         werk: [WATER[0] - 0.8, WATER[1] + 2.8],
         werkplaats: [WERK[0], WERK[1] + 2],
         dragon: [-18.2, 7.6],
@@ -993,6 +1046,8 @@ function herald(S, m, stage, bridge, burg) {
     },
     step({ dt }) {
       if (y0 === null) y0 = f.y || KK.C;
+      // (he is one man: while he stands on the stage in the hall he is not here)
+      f.g.visible = !(S.gear.orkest && S.gear.orkest.blazer);
       if (party >= 0) {
         const p0 = party;
         party += dt;

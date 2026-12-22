@@ -60,12 +60,21 @@ export default async function (t) {
     ok(await until(`__p.toy('orkest').hanging === 5`, 12), 'the trumpeter plays: five shapes hang in a row'); await shot('row');
     ok((await st()).level === 0 && (await st()).played === 0, 'his playing counts for nothing');
     const F = (await st()).phrase; await note(...F[0]); await until(`__p.toy('orkest').row === 1`, 5); ok((await st()).level === 1, 'the first note settles over the king');
-    await toStep(F[1][0], (F[1][1] + 1) % 3); await tap(await at(await whoPlays(F[1][0]))); await t.sleep(1500); ok((await st()).level === 1 && (await st()).row === 1, 'the right shape at the wrong height: it bumps off, the row stays'); await shot('height');
-    const bad = F.map(q => q[0]).find(n => n !== F[1][0] && n !== F[0][0]);
+    await toStep(F[1][0], (F[1][1] + 1) % 3); await tap(await at(await whoPlays(F[1][0]))); await t.sleep(2200); ok((await st()).level === 2 && (await st()).row === 2, 'the right shape at the wrong height: it joins the row'); await shot('height'); await note(...F[1]); await t.sleep(2600); ok((await st()).level === 2 && (await st()).row === 2, 'again at the right height: it takes its place'); await shot('height-2');
+    const bad = F.map(q => q[0]).find(n => n !== F[2][0] && n !== F[1][0] && n !== F[0][0]);
     for (const n of [1, 2, 3]) { await note(bad, 2); await t.sleep(1250); await shot('wrong-' + n); await t.sleep(900); }
     ok((await st()).row === 0 && (await zaal()).asleep, 'wrong notes: snored away, he sleeps on'); await shot('wrong-after');
     const who = await whoPlays('harp'), a = await at(who); await drag(a, [Math.min(620, a[0] + 60), 285]); ok(await until(`__p.toy('orkest').rest.includes('harp')`, 6), 'dragged off the stage: the harp lies on the edge again'); ok(await until(`__p.toy('orkest').band['${who}'].st === 'thuis'`, 12), 'and who had it is home');
     await t.sleep(700); await tap(await at('harp')); await t.sleep(500); await tap(await at(who)); await t.sleep(500); ok((await st()).band[who].inst === 'harp', 'without dragging: a tap on the harp, a tap on her, and she takes it');
+  }
+  if (on('bijna')) {
+    // as the third blind player did it: the shapes in their order, everybody on the lowest step
+    await point('The great hall'); await toStage(); await bandUp(); await t.sleep(9000);
+    const F = (await st()).phrase; for (const [n] of F) await toStep(n, 0);
+    for (const [n] of F) { await tap(await at(await whoPlays(n))); await t.sleep(1500); }
+    await t.sleep(500); await shot('bijna-1'); ok((await zaal()).asleep && (await zaal()).win < 0, 'all the shapes, not the heights: he does not wake for good'); await t.sleep(1800); await shot('bijna-2'); await t.sleep(5500); await shot('bijna-3');
+    ok((await st()).level === 0, 'and she may start again'); await t.sleep(14000); await shot('bijna-4');
+    for (const q of F) { await note(...q); await t.sleep(700); } ok(await until(`__p.toy('zaal').win >= 0`, 8), 'then with the heights: he wakes');
   }
   if (on('solve')) {
     await point('The great hall'); await toStage(); await bandUp(); await t.sleep(5500);

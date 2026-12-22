@@ -12,8 +12,9 @@
 //   the fanfare   a tap on the royal sheet: the trumpeter blows it, five shapes hang in a row over the stage for a while.
 //                 As often as she likes. Nobody ever plays it on her musicians
 //   the king      her notes float over to him. What fits the fanfare so far settles in a row above his crown and he sleeps
-//                 lighter; the right shape at the wrong height bumps off his crown and the row stays; a shape that does not
-//                 come next and he snores it all away (or eats it). No clock anywhere: she may wait as long as she likes
+//                 lighter; the right shape at the wrong height joins the row too low or too high, and playing it again at
+//                 another height puts it right; a shape that does not come next and he snores it all away (or eats it). All
+//                 the shapes and not all the heights: he blinks, and hers and the trumpeter's hang over each other. No clock anywhere: she may wait as long as she likes
 //                 between two notes. The whole fanfare wakes him
 //   conducting    on the little round step she has the baton: every swing of the finger to the other side of her is a beat, so
 //                 fast swings are fast music and no swing is no music. They play songs everybody knows, by who stands where
@@ -450,24 +451,35 @@ export function orkest(S, o) {
     tries = 0,
     played = 0,
     lastNote = null;
-  /** a note of hers, and what it is to him: { how: 'past' | 'hoogte' | 'mis' | 'wakker', keep: how many of the row stay } */
+  // the steps of what hangs over him: the shapes are always the fanfare's own, the heights need not be
+  let heights = [];
+  /** a note of hers, and what it is to him: { how, keep: how many of the row stay }. `past` it is the next one, `laag` it is the
+   *  next one but at another height (it joins the row all the same, too high or too low), `beter` the last one again at another
+   *  height (it takes its place), `wakker` all of it, `bijna` all the shapes in their order but not all the heights, `mis` */
   const judge = (n, step) => {
-    const F = phrase(),
-      [en, es] = F[level];
-    if (n === en && step === es) {
+    const F = phrase();
+    if (n === F[level][0]) {
+      heights.push(step);
       level++;
       if (level === F.length) {
+        const good = heights.every((h, i) => h === F[i][1]);
         level = 0;
-        return { how: 'wakker', keep: F.length };
+        heights = [];
+        return { how: good ? 'wakker' : 'bijna', keep: F.length };
       }
-      return { how: 'past', keep: level };
+      return { how: step === F[level - 1][1] ? 'past' : 'laag', keep: level };
     }
-    if (n === en) return { how: 'hoogte', keep: level };
+    if (level && n === F[level - 1][0] && step !== heights[level - 1]) {
+      heights[level - 1] = step;
+      return { how: 'beter', keep: level };
+    }
     // (the end of what she played may be the beginning of the fanfare again)
-    const heard = [...F.slice(0, level), [n, step]];
+    const heard = [...F.slice(0, level).map(p => p[0]), n],
+      steps = [...heights, step];
     let L = Math.min(level, heard.length - 1);
-    while (L > 0 && !F.slice(0, L).every((p, i) => p.join() === heard[heard.length - L + i].join())) L--;
+    while (L > 0 && !F.slice(0, L).every((p, i) => p[0] === heard[heard.length - L + i])) L--;
     level = L;
+    heights = L ? steps.slice(-L) : [];
     return { how: 'mis', keep: L, i: tries++ };
   };
 
@@ -527,8 +539,8 @@ export function orkest(S, o) {
     if (!o.live()) return;
     sheetKick = 1;
     sfx.rustle();
-    if (demo) for (const s of air) if (s.mode === 'rij') s.gone = true;
-    demo = { t: horn.st === 'op' ? -0.55 : null, i: 0 };
+    if (demo) for (const s of air) if (s.mode === 'rij' || s.mode === 'gordijn') s.gone = true;
+    demo = { t: horn.st === 'op' ? -0.55 : null, i: 0, hang: HANG };
     asked++;
     if (horn.st === 'thuis') goUp(horn, freeCell(3));
   };
@@ -555,8 +567,8 @@ export function orkest(S, o) {
       s.gone = false;
       demo.i++;
     }
-    if (demo.t > F.length * BEAT + HANG) {
-      for (const s of air) if (s.mode === 'rij') s.gone = true;
+    if (demo.t > F.length * BEAT + demo.hang) {
+      for (const s of air) if (s.mode === 'rij' || s.mode === 'gordijn') s.gone = true;
       demo = null;
     }
   };
@@ -822,7 +834,7 @@ export function orkest(S, o) {
       }
       q.side = s;
       if (q.t > 0.8 && (inp.act || (inp.y > 0 && !inp.x))) return stepDown();
-      if (q.idle > 14) stepDown();
+      if (q.idle > 7) stepDown();
     }
   };
   const stepDown = () => {
@@ -1036,15 +1048,38 @@ export function orkest(S, o) {
     if (op.how === 'past') {
       settle(op.keep - 1);
       o.king.fit(op.keep);
+    } else if (op.how === 'laag') {
+      settle(op.keep - 1);
+      o.king.near();
+    } else if (op.how === 'beter') {
+      const old = nest.find(q => q.slot === op.keep - 1);
+      if (old) blow(old, 0);
+      settle(op.keep - 1);
+      o.king.near();
+    } else if (op.how === 'bijna') {
+      // so nearly: he blinks, and is gone again. What she played goes to hang over the stage, and the trumpeter blows his own
+      // over it, in the same places: what is alike lies in his shape, what is not hangs above or under it
+      settle(op.keep - 1);
+      o.king.almost();
+      later.push({
+        t: 1.5,
+        go: () => {
+          request();
+          if (demo) demo.hang = 15;
+          for (const q of air)
+            if (q.mode === 'nest') {
+              q.mode = 'gordijn';
+              q.t = -0.12 * q.slot;
+              q.p0 = q.g.position.toArray();
+              q.gone = false;
+              q.off = 0;
+              q.to = [o.rowX + q.slot * 0.86, o.rows[q.step], o.tiers[2][1] + 0.42];
+            }
+        }
+      });
     } else if (op.how === 'wakker') {
       settle(op.keep - 1);
       o.win();
-    } else if (op.how === 'hoogte') {
-      s.mode = 'waait';
-      s.t = 0;
-      s.v = [-0.5, 1.9, 0.3];
-      s.spin = 5;
-      o.king.near();
     } else {
       const eaten = o.king.snore(op.i) === 'hap',
         stay = Math.max(0, op.keep - 1),
@@ -1082,7 +1117,7 @@ export function orkest(S, o) {
       } else if (s.mode === 'koning') {
         const k = clamp01(s.t / 0.85),
           op = s.op,
-          to = op.how === 'past' || op.how === 'wakker' ? o.king.row(op.keep - 1, s.step) : o.king.nose(),
+          to = op.how !== 'mis' ? o.king.row(op.keep - 1, s.step) : o.king.nose(),
           p = mix(s.p0, to, ease(k));
         g.position.set(p[0], p[1] + Math.sin(k * Math.PI) * 0.18, p[2]);
         g.rotation.z = Math.sin(k * Math.PI * 2) * 0.2;
@@ -1116,6 +1151,15 @@ export function orkest(S, o) {
         g.position.set(p[0], p[1] + Math.sin(time * 1.7 + s.to[0]) * 0.03 + f * 0.5, p[2]);
         g.rotation.z = Math.sin(time * 1.3 + s.to[0] * 2) * 0.08;
         size *= (0.3 + 0.7 * k) * (1 - f * f);
+        if (f >= 1) drop(s);
+      } else if (s.mode === 'gordijn') {
+        const k = clamp01(s.t / 1.1),
+          p = mix(s.p0, s.to, ease(k));
+        if (s.gone) s.off += dt;
+        const f = clamp01(s.off / 0.8);
+        g.position.set(p[0], p[1] + Math.sin(k * Math.PI) * 0.35 + f * 0.5, p[2]);
+        g.rotation.z = Math.sin(k * Math.PI) * 0.4;
+        size *= (1 - 0.3 * k) * (1 - f * f);
         if (f >= 1) drop(s);
       } else if (s.mode === 'nest') {
         const to = o.king.row(s.slot, s.step),
@@ -1183,6 +1227,7 @@ export function orkest(S, o) {
     for (const s of [...air]) drop(s);
     demo = null;
     level = 0;
+    heights = [];
     hand = null;
     patch.visible = false;
   };

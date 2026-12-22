@@ -724,6 +724,9 @@ export default {
       } else if (how === 'hoogte') {
         king.hopV = 0.8;
         sfx.sniff();
+      } else if (how === 'bijna') {
+        king.hopV = 2.2;
+        sfx.sneeze();
       } else if (how === 'om') {
         king.hopV = 2;
         king.face = -king.face;
@@ -1366,7 +1369,7 @@ export default {
       lane: 0.55,
       wait: [-11.95, 0.9],
       rests: [-11.0, -10.1, -9.2],
-      sheet: [-8.3, 0.8],
+      sheet: [-7.2, 0.7],
       podium: [-9.9, 1.5],
       folk,
       live: () => !awake() && unfolding < 0 && winT < 0 && S.where() === 'kasteelzaal' && !S.flying(),
@@ -1375,9 +1378,11 @@ export default {
       open: opened,
       king: {
         nose: () => [TX - 0.2, 1.75, TZ0 + 0.6],
-        row: (i, step) => [TX - 1.5 + i * 0.38, 2.95 + step * 0.22, TZ0 + 0.4],
+        // (left of his crown: over it the buttons in the corner of a phone would hide the last two)
+        row: (i, step) => [TX - 2.42 + i * 0.38, 2.62 + step * 0.22, TZ0 + 0.4],
         fit: n => napDo('past', n),
         near: () => napDo('hoogte'),
+        almost: () => napDo('bijna'),
         snore: i => {
           const how = ['om', 'hap', 'fluit'][i % 3];
           napDo(how);
@@ -1483,13 +1488,20 @@ export default {
         // (nearly there: he peeps out of one dream into the next)
         if (nap2 >= 3 && napT > 0.12 && napT < 0.5) kingFrame = 0;
         king.lean -= Math.sin(Math.min(1, napT / 0.8) * Math.PI) * 0.03 * nap2 * king.face;
+      } else if (nap === 'bijna') {
+        // (awake! he blinks about him; and down goes his head again)
+        if (napT < 1.9 && !(napT > 0.8 && napT < 1.0)) kingFrame = 0;
+        if (napT > 1.9 && napT - dt <= 1.9) {
+          sfx.snore();
+          king.hopV = 0.7;
+        }
       } else if (nap === 'hoogte') king.lean += Math.sin(napT * 16) * 0.06 * fade;
       else if (nap === 'hap' && napT > 0.7 && napT - dt <= 0.7) {
         sfx.burp();
         king.hopV = 1.8;
       } else if (nap === 'fluit') king.lean += Math.sin(napT * 26) * 0.05 * fade;
       else king.lean += Math.sin(napT * 12) * 0.05 * fade;
-      if (napT > 1.1) nap = null;
+      if (napT > (nap === 'bijna' ? 2.6 : 1.1)) nap = null;
     };
     let wakes = 5,
       parked = false;
@@ -2021,6 +2033,19 @@ export default {
               plain = null;
             }, 9000);
             if (!jester.band) jester.f.hopV = 2;
+            for (let i = 0; i < 5; i++)
+              setTimeout(() => {
+                if (S.where() !== 'kasteelzaal') return;
+                S.confetti(
+                  gram.position.x + 0.35,
+                  1.5,
+                  gram.position.z,
+                  ['#f2c65c', '#f4a6c4', '#9ed9cf'],
+                  3,
+                  S.starGeo,
+                  1.2
+                );
+              }, i * 1500);
           }
           return;
         }
@@ -2347,10 +2372,10 @@ export default {
         rattle = Math.max(0, rattle - dt * 1.8);
         {
           const k = awake() ? doorOpen : Math.max(0, (doorOpen - 0.3) / 0.7);
-          for (const l of leaves) l.g.rotation.y = l.s * (k * 1.5 + Math.sin(rattle * 30) * rattle * 0.035);
+          for (const l of leaves) l.g.rotation.y = l.s * (k * 1.5 + Math.sin(rattle * 30) * rattle * 0.07);
           bolt.visible = !awake();
           bolt.rotation.z = -ease(Math.min(1, doorOpen / 0.3)) * (Math.PI / 2);
-          bolt.position.y = 1.3 + Math.sin(rattle * 34) * rattle * 0.03;
+          bolt.position.y = 1.3 + Math.sin(rattle * 34) * rattle * 0.08;
         }
         for (const q of paints) {
           q.sw = Math.max(0, q.sw - dt * 0.7);

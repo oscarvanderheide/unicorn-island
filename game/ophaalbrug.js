@@ -49,7 +49,7 @@ export function ophaalbrug(S, { box, stage, floor, west, east }) {
   }
   // the low wall on the far bank, left and right of it (the trumpeter ducks behind his)
   for (const [x0, x1] of [
-    [-5.6, -0.15],
+    [-3.9, -0.15],
     [4.15, 9.6]
   ]) {
     box(x1 - x0, 0.42, 0.26, STONE.side, (x0 + x1) / 2, C, -22.5);
@@ -80,7 +80,7 @@ export function ophaalbrug(S, { box, stage, floor, west, east }) {
   });
   const SIDES = {
     west: { s: -1, posts: [-3.4, -6.8, -10.2], from: west, w: wheels[0] },
-    east: { s: 1, posts: [8.6, 12.4, 15.6], from: east, w: wheels[1] }
+    east: { s: 1, posts: [8.6, 12.6, 16.7], from: east, w: wheels[1] }
   };
   const MAX = 260,
     TOR = new THREE.TorusGeometry(0.078, 0.024, 4, 8),

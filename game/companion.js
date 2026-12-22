@@ -118,12 +118,23 @@ export function befriend(S, c, o = {}) {
         }
       }
     } else lost = 0;
-    const [tx, tz] = here ? [girl.x - girl.face * gap, girl.z + 0.3] : left || [f.x, f.z];
+    const [tx, tz] = here ? [girl.x - girl.face * gap, girl.z + (o.flies ? 0.6 : 0.3)] : left || [f.x, f.z];
     const far = here ? Math.hypot(girl.x - f.x, girl.z - f.z) > gap + 0.5 : Math.hypot(tx - f.x, tz - f.z) > 0.35;
     if (far && !S.playing()) {
-      const dx = tx - f.x,
-        dz = tz - f.z,
-        d = Math.hypot(dx, dz) || 1,
+      let dx = tx - f.x,
+        dz = tz - f.z;
+      // (her unicorn is in the same place, or crosses: round it, on the side it is already on, not through it)
+      const q = S.uni;
+      if (
+        q &&
+        !q.away &&
+        q !== f &&
+        Math.abs(q.x - f.x) < 1.15 &&
+        Math.abs(q.z - f.z) < 0.55 &&
+        Math.hypot(dx, dz) > 0.3
+      )
+        dz += (f.z >= q.z ? 1 : -1) * Math.max(0.8, Math.abs(dx));
+      const d = Math.hypot(dx, dz) || 1,
         s = Math.min(d, speed * e.dt);
       // (one with wings does not wade: at the water's edge it stops, or flies over)
       const wet = o.flies && S.land(f.x, f.z) && !S.land(f.x + (dx / d) * 0.3, f.z + (dz / d) * 0.3);
@@ -145,6 +156,15 @@ export function befriend(S, c, o = {}) {
       follows++;
       if (o.hop && !(f.hop > 0)) f.hopV = o.hop;
       return;
+    }
+    // (standing, and her unicorn walks up to the very same spot: a few steps aside, towards us)
+    const u = S.uni;
+    if (u && !u.away && u !== f && !S.playing() && Math.abs(u.x - f.x) < 0.9 && Math.abs(u.z - f.z) < 0.45) {
+      const way = f.z >= u.z - 0.1 ? 1 : -1;
+      if (S.move(f, 0, way * speed * 0.8 * e.dt) || S.move(f, Math.sign(f.x - u.x || 1) * speed * 0.8 * e.dt, 0)) {
+        f.walking = true;
+        return;
+      }
     }
     f.walking = false;
     f.face = girl.x < f.x ? -1 : 1;
