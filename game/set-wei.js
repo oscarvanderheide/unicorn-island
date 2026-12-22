@@ -231,7 +231,9 @@ export default {
     ];
     // the kite lies on the open south lawn, where the wind comes in off the sea (Oscar, 2026-12-22: it "doesnt feel right
     // near the farm house"; the knoll it had there is gone)
-    const KNOLL = [22.4, 7.8];
+    // (just across the lane from the trampoline: balloon, trampoline and kite share one mown field along the shore)
+    const KNOLL = [21.3, 8.2];
+    const PLAYFIELD = blob(17.1, 8.35, 7.0, 2.35, 471, 48, 0.05);
     const swell = (x, z) =>
       0.72 +
       0.14 * Math.sin(0.55 * x + 0.3) * Math.cos(0.5 * z) -
@@ -639,6 +641,8 @@ export default {
       const BASE = new THREE.Color('#bcc56e'),
         HIGH = new THREE.Color('#c5ca76'),
         WORN = new THREE.Color('#cdc995'),
+        // (the play field's mown stripes, one light, one lighter)
+        MOWN = [new THREE.Color('#c9d07c'), new THREE.Color('#b3c164')],
         pos = [],
         col = [],
         uv = [],
@@ -657,7 +661,9 @@ export default {
           let d = Math.min(...FARM_TRACKS.map(([line, w]) => segD(line, x, z) - w / 2));
           if (inPoly(YARD, x, z) || inPoly(NOTCHES[1].flare, x, z) || inPoly(NOTCHES[2].flare, x, z)) d = -1;
           const t = d <= 0 ? 1 : 1 - ss(d / 0.14);
-          c.copy(BASE).lerp(HIGH, ss(h / 1.8)).lerp(WORN, t * 0.9);
+          c.copy(BASE).lerp(HIGH, ss(h / 1.8));
+          if (inPoly(PLAYFIELD, x, z)) c.lerp(MOWN[Math.floor((x + z * 0.25 + 100) / 1.2) % 2], ss(edgeDist(PLAYFIELD, x, z) / 0.25));
+          c.lerp(WORN, t * 0.9);
           col.push(c.r, c.g, c.b);
         }
       for (let i = 0; i < GN[0] - 1; i++)
