@@ -1,0 +1,139 @@
+---
+name: real-places
+description: Where things go, so an area reads as a real farm, playground, harbour or garden instead of a bunch of things on a lawn. Load it EVERY time anything is added to or moved on an island, even one animal, person, tree, prop, toy or flower patch, and when Oscar says a place feels random, messy, disconnected or crowded, or asks to reposition or redesign things. island-design covers how an island unfolds; this covers what stands next to what, and why.
+---
+
+# Real places: every thing stands where someone put it
+
+Islands go wrong one addition at a time. Each session puts its new thing where there is room, checks its own shot, and
+nobody looks at the place as a whole. So the question is never "where is there room?" but **"who put this here, and what
+for?"**
+
+Oscar, in his words:
+
+- "it ends up feeling like a bunch of 'things' placed randomly without any coherence or resemblance to how real world
+  farms or playgrounds or whatever are organized."
+- "the shed feels so randomly placed. the pot too. the well too. like think of an actual farm. where would we place things
+  relative to one another."
+- "you hardly did anything to do design" (said of a first try that only moved the same things round).
+- "i dont like randomly placed stuff just to fill up the space."
+- "we gotta think like i dunno professional decorators. how to group things."
+
+## Before you place anything
+
+Do these in order. For one small thing it takes a few minutes; do not skip it because the thing is small.
+
+1. **See the whole area, not your spot.** Make the map (`SETS=<set> node cdp.mjs tests/t-paper-map.mjs`, see
+   `docs/islands/README.md`), look at a shot of the area, and read its row under "Areas now" in `docs/islands/<set>.md`.
+   List everything standing there, including what other sessions added and what other files place (hiding spots, walkers,
+   ball games: the map's labels show them, `set-<set>.js` does not). The code is right when the note disagrees.
+2. **Say which real place it is and who keeps it.** "A small farm, kept by the gardener", not "the south lawn". A made-up
+   place borrows a real one: a candy town is a fairground, a cloud harbour is a harbour. `places.md`, next to this file,
+   says how the common ones are organised and why. For one that is not there, work it out the same way: what comes in,
+   what is done to it, where it goes.
+3. **Walk the keeper's day through it.** The gardener takes the can from the shed, fills it at the well, waters the rows,
+   picks, carries the basket to the cart. That walk gives you what stands beside what, and where the paths are. Animals
+   have a day too: where they sleep, eat, drink and lie in the shade.
+4. **Sort what is there into groups.** A group is one big thing (the anchor: a house, a well, a tree, a field), two to five
+   things that are used with it, and the ground they share. An area has two to four groups, one of them the main one.
+   Whatever fits in no group is what makes the area feel random.
+
+## One new thing
+
+It does one of these. Pick the first that is true:
+
+1. **Joins a group** because it is used there. It stands on that group's ground, or just outside its gate when
+   that ground is a pen, a few steps at most from what it is used with, and faces it. Room to use it comes first: a ring
+   of listeners, a queue, a swing's arc.
+2. **Goes to another area** where it does belong.
+3. **Takes the place of something** that does the same job worse.
+4. **Starts a group**: its own anchor, ground, reason and keeper, and a way to it. Only if the area has fewer than four.
+
+If none is true, the area is full or has no shape: go on to the next part, or leave the thing out and say why.
+
+When Oscar names an area ("the flute player should go to the farm area"), that settles the area, not the spot: skip 2.
+Finding the spot is this same work: a flute player wants listeners and open ground round him, so not inside a pen. When
+the lawn he points at has nothing to do with the thing, take the nearest group that does, and tell him why in a line. If
+it would be much better on another island, say that too, and still do what he asked.
+
+## An area that feels random
+
+Moving the same things to new spots is not a redesign, and he sees it at once. If your list of changes is only
+coordinates, start again. Something of this kind has to change:
+
+- **The ground.** Each group gets ground of its own (trodden earth in the yard, dug soil for the rows, longer grass in the
+  orchard). This does more than any prop.
+- **The land.** Make the area bigger, bend the shore, add a bank, use the corner nobody uses.
+- **An owner.** For each group ask whom she meets there and what they do with what she brings. If the answer is nobody,
+  propose someone (first an existing figure): "that would make it feel more alive".
+- **A thread.** What one group makes, the next one needs (milk and egg to the baker, cake to the picnic table). An area
+  of nice things that do not need each other feels "disconnected".
+- **Less.** Take out what has no reason to be there; give it a home elsewhere or tell him it went.
+
+Lay it out on the map and draw the groups, their ground and the paths before you move anything. For a whole area, show
+him that sketch first unless he has said to go ahead.
+
+## Rules for the spot itself
+
+- **Room inside the ground.** About one step between a thing and the edge of its patch, the shore, a wall or a fence, except
+  what leans there or is used from there (a woodpile on the shed, a trough at the fence). He noticed the well and the shed "very close" to the yard's edge.
+- **A path ends at the edge of a group's ground**, on the side you would walk in from, and at a door it meets the door.
+  After you move a patch, look at every path that touched it.
+- **A fence shuts something in or out.** It runs from something to something and has its gate where the path is. Think
+  about who is inside: people and visitors stay outside a pen unless they work there, and animals can get out by the gate.
+- **Big enough for its use.** She is about 1.2 tall; measure by her. A hammock's trees carry a hammock; a door is as high as who walks through it; a kite stands
+  on the very top of the hill; a swing has its whole arc free.
+- **Things that work together face each other**; people face what they do and, as far as that allows, the camera. The
+  camera mostly looks north, and most props show one front, to the south. So put what serves a spot north of it or beside
+  it (the shed behind the yard, its door onto it), and check in the code whether a prop can be turned.
+- **Uneven, not scattered.** Distances inside a group are small and unequal, distances between groups clearly larger. Rows
+  only where someone would plant or build in rows.
+- **Open ground has a use you can name** (running, the ball, sitting round the music, landing). If you cannot name it, it
+  is leftover: shrink the area or give the corner to a group. A corner as big as a whole group, with another group
+  crowded next to it, is leftover too, whatever you call it.
+- **One of a kind per area.** A second bench, lantern or bale needs its own reason.
+
+Ground cover and trees: "How things are planted" in `docs/plan/look.md`. Paths, margins, bridges, height:
+`docs/islands/README.md`.
+
+## Say it before you build
+
+Write this in your message (a line each for one thing; fuller, with the sketch, for an area):
+
+> **Place and keeper:** …  **Their round:** … → … → …
+> **Groups:** anchor + what is with it, on what ground
+> **The new thing:** joins / moves to / replaces / starts …, because …; stands beside …, faces …; you reach it by …
+> **Left open, for:** …
+
+"There was free lawn" and "it balances the picture" are not reasons.
+
+## Check it
+
+- **Say each thing's reason** in the area out loud: "the woodpile is against the shed because the stove pot is there".
+  Not only the new ones.
+- **The swap test.** Could two things from different groups trade places without anyone minding? Then neither belongs yet.
+- **The stranger test.** For more than one small thing, give an Agent only the shots at 750 × 313, none of your reasons.
+  Ask: what is this place, who works here, what belongs with what, which things can you not explain? What it cannot
+  explain, a child will not either. (`/paper-look` does this together with its own checks.)
+- **It still works:** she can walk to it and round it, doors and gates swing free, films, hiding spots, cameras, named
+  places and tests that pointed at the old spot point at the new one (`grep` the old coordinates; some tables in
+  `paper.js` and `rain.js` are in the world's measure).
+
+Then write the area's row under "Areas now" in `docs/islands/<set>.md`, so the next session adding one thing sees the
+place and not a lawn. Make the heading if it is not there, near the top. Only the area you
+worked in, not its neighbours; short, and as it is now, not
+what changed:
+
+| Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
+| --- | --- | --- | --- |
+
+## Worked example: the village gardens (2026-12-21)
+
+- **Before:** rows, well, shed, soup pot, fruit cart and hammock, each on its own bit of lawn. First try: the same things
+  lined up better. "You hardly did anything."
+- **After:** a field in the south-west (rows, the scarecrow behind them between the neighbours' beds, a picket fence); a
+  yard of sandy ground beside it (well, shed with the woodpile against it, soup pot with two log stools), with the way in
+  ending at its edge; an orchard along the north (fruit trees, the cart among them, the hammock between two trees made big enough). A
+  new fruit picker takes what she brings. The south shore moved out to make room.
+- **Still had to be corrected:** well and shed too close to the yard's edge, the cart too close to the field, the
+  north-east corner unused, and the stone path broken where the yard had moved. Those four are in the rules above.

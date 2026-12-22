@@ -8,6 +8,10 @@ The islands grew one wish at a time: each new thing was put where there was room
 Nobody looked at an island whole. From now on an island is laid out **on its map first**, against a brief, and only then
 built.
 
+This page is for laying out a whole island. For adding or moving things on one, and for what belongs next to what, load the
+`real-places` skill (`.claude/skills/real-places/SKILL.md`). It keeps a short table, "Areas now", near the top of each
+island's note.
+
 ## The map
 
 ```sh

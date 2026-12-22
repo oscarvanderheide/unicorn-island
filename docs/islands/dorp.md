@@ -3,6 +3,15 @@
 **Next layout** — Read [The walk from home](dorp-v3-plan.md) first for the proposed redesign. The inventory below predates v2.
 
 
+## Areas now
+
+How each area stands today, kept by whoever adds or moves something there (`real-places` skill). An area not listed has not
+been written down yet.
+
+| Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
+| --- | --- | --- | --- |
+| The gardens, south of the brook (2026-12-22) | A small vegetable farm with an orchard. The gardener keeps the beds, the fruit picker the cart | **Field**, dug soil, west: the rows, the scarecrow behind them between the neighbours' cabbages and carrots, a picket fence on the west side, the gardener asleep in the barrow at the south end, towards the yard. **Yard**, sandy ground, east: the well with the can, the shed with the woodpile against it, the soup pot between two log stools. **Orchard**, grass, north: fruit trees in a row, the hammock between two big trees in the west, the fruit cart and its picker in the east | the strip between field and yard: the way in and the walk with the can |
+
 Map: `SETS=dorp node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as of 2026-12-01 is next to this file
 (`dorp-map.jpg`, `dorp-map-labels.jpg`). The village stands at the world's origin, so the map's numbers are the set's own.
 `set-dorp.js` still writes many places at the old cramped measure times `K` (1.7); the table gives them worked out.

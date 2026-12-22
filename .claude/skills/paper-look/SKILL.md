@@ -28,10 +28,11 @@ Checklist (each line is something Oscar has caught himself):
 - **Figures hidden.** Is the girl, her sister or the unicorn hidden or cut off by something between them and the camera (a tree, a hill's front row, a ladder, a lamp in front of what she holds up)? A faint see-through of her means something is in front of her: is that something needed there?
 - **Planted, not scattered.** Ground cover grows in patches with bare lawn between, one kind and one family of colours per patch, thick in the middle; trees in groves of two or three at the back and sides. Wrong: an even scatter of many kinds, a tree in the middle of the view, anything astride a path's edge or a stepping stone.
 - **Things make sense.** A path starts and ends at something; stepping stones do not run under a deck; water lies above its rim; a strip of sand or a wet edge narrows to nothing rather than stopping square; nothing hangs in mid-air (a chair, a rug, a lamp) unless it is meant to.
+- **A real place.** Before looking for faults, write down: what place is this, who works or lives here, which things belong together? Then list every thing you cannot explain at the spot where it stands, things that could trade places without anyone minding, a thing alone on open lawn, a pen or fence that shuts nothing in, a person or animal on the wrong side of one.
 - **This island's own.** Anything that looks like another island's thing (the village's windmills and garden flowers, the same lanterns, benches or tufts everywhere)?
 - **The picture as a whole.** Busy blobs in the soft-focus foreground; a toy's spot so tight she covers it; an empty stretch that reads as unfinished.
 - **Thought bubbles** in a shot: do the small puffs lead to the thinker's head?
 
 ## 3. Check, fix, shoot again
 
-The reviewer can be wrong: look at each shot it names yourself before you act. Fix what is real, shoot those places again (`PLACES=`), and look. Then tell Oscar in a line or two what the look found, what you fixed, and what you left and why.
+The reviewer can be wrong: look at each shot it names yourself before you act. A thing that belongs nowhere is fixed with the `real-places` skill, not by nudging it. Fix what is real, shoot those places again (`PLACES=`), and look. Then tell Oscar in a line or two what the look found, what you fixed, and what you left and why.
