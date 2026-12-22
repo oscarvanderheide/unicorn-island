@@ -254,14 +254,24 @@ export function marketCart(S, x, z, y, o) {
 
   /* ---------------- the bunch in its paper, on the cart's right half ---------------- */
   const wrap = new THREE.Group();
-  wrap.position.set(x + 0.47, y + 0.67, z + 0.1);
+  wrap.position.set(x + 0.44, y + 0.67, z + 0.3); // (at the counter's front edge, clear of the awning)
   wrap.userData.live = true;
   S.root.add(wrap);
   const sheet = mesh(new THREE.BoxGeometry(0.44, 0.012, 0.36), '#f6efe2'); // (an empty sheet of paper lies ready)
-  sheet.position.y = 0.008;
+  sheet.position.set(0, 0.008, -0.16);
   sheet.rotation.y = 0.15;
   wrap.add(sheet);
-  let laid = [],
+  // (a small bunch of her own lies there from the start: an empty sheet told nobody what it was for. Oscar, 2026-12-22:
+  // "bouquet on a cart? where?". It is there to take; a flower brought to her begins a new one in its place. A while after
+  // it is taken she has made another)
+  const HERS = [
+    ['rose', 0],
+    ['eigen|1.5.0.100|0.7.18.100|0', 0],
+    ['sun', 0]
+  ];
+  let laid = HERS.slice(),
+    hers = true,
+    bare = 0,
     lay = null,
     wrapped = 0,
     filled = 0;
@@ -272,15 +282,18 @@ export function marketCart(S, x, z, y, o) {
     if (!laid.length) return;
     const kind = posy(laid),
       D = holdOf(kind),
-      h = 0.78;
+      h = 0.58;
     lay = flat(paperOf('hand|' + kind, D), (h * D.w) / D.h, h);
     lay.rotation.x = -0.12;
     wrap.add(lay);
     S.tap(lay, bunchTap);
   };
+  const count = () => (hers ? 0 : laid.length);
   const layDown = (kind, v) => {
     const all = flowersIn(kind) || [[kind, v || 0]];
-    if (laid.length + all.length > 3) return false;
+    if (count() + all.length > 3) return false;
+    if (hers) laid = [];
+    hers = false;
     laid.push(...all);
     show();
     wrap.scale.setScalar(0.8);
@@ -294,7 +307,7 @@ export function marketCart(S, x, z, y, o) {
   const bring = () => {
     const f = bunch.holds();
     if (!f) return false;
-    if (laid.length + (flowersIn(f.kind) || [0]).length > 3) return false;
+    if (count() + (flowersIn(f.kind) || [0]).length > 3) return false;
     S.walkThen(
       wx + 0.45,
       wz + 1.0,
@@ -337,6 +350,8 @@ export function marketCart(S, x, z, y, o) {
         if (!laid.length) return;
         const kind = posy(laid);
         laid = [];
+        hers = false;
+        bare = 0;
         show();
         wrapped++;
         bunch.add(wx + 0.47, y + 0.7, wz + 0.2, inPaper(kind));
@@ -345,6 +360,7 @@ export function marketCart(S, x, z, y, o) {
     );
   }
   S.tap(sheet, bunchTap);
+  show();
 
   keeper.onGift = kind => {
     if (kind === 'bloem') {
@@ -609,7 +625,8 @@ export function marketCart(S, x, z, y, o) {
       mode,
       at: [keeper.x, keeper.z],
       shapes: shapes(),
-      laid: laid.length,
+      laid: count(),
+      hers,
       wrapped,
       filled,
       boxes: Object.fromEntries(Object.entries(boxes).map(([k, q]) => [k, q.now ? q.now.length : 0])),
@@ -623,6 +640,12 @@ export function marketCart(S, x, z, y, o) {
       if (S.gear.tuin !== seen) load();
       behave(dt);
       place(dt);
+      if (!laid.length && (bare += dt) > 40) {
+        laid = HERS.slice();
+        hers = true;
+        show();
+        wrap.scale.setScalar(0.5);
+      }
       flyPetal(dt);
       wrap.scale.setScalar(wrap.scale.x + (1 - wrap.scale.x) * Math.min(1, dt * 7));
       for (const q of Object.values(boxes))
