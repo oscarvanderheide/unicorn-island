@@ -1139,7 +1139,7 @@ export function draaimolen(S, o) {
     if (!p) return;
     sfx.peep();
     caught = true;
-    coming = { i, th, there: false, t: 0 };
+    coming = { i, th, p, there: false, t: 0, still: 0 };
     const mineNow = coming;
     S.walkThen(p[0], p[1], () => (mineNow.there = true), 0.5);
   }
@@ -1163,7 +1163,6 @@ export function draaimolen(S, o) {
       seen.yaw = Math.atan2(cx - girl.x, cz - wz);
       seen.x = girl.x;
     }
-    uMode = null;
     girl.walking = false;
     sfx.hop();
   }
@@ -1703,6 +1702,13 @@ export function draaimolen(S, o) {
     if (uni) uni.yaw = null;
   };
 
+  const freeUni = () => {
+    uMode = null;
+    if (!uni) return;
+    uni.busy = false;
+    uni.lift = 0;
+  };
+
   /* ---------------- she plays ---------------- */
   // the camera: low, close under the tent, and slowly on its way round: a little after her, a little with the turning, so the
   // castle's towers, the sky and the mountains go by behind it. Never round the back: the workshop and the peaks stand there
@@ -1756,6 +1762,13 @@ export function draaimolen(S, o) {
         drift += clamp(w, -2.2, 2.2) * 0.11 * dt;
         const side = mine >= 0 ? Math.cos(herTh()) : 0;
         shot.yaw = 0.14 + 0.3 * Math.sin(drift) + 0.3 * side;
+        if (mine >= 0) {
+          // (slowly, or held still, at the back: the camera leans to the side where she comes out from behind the mast)
+          const th = herTh(),
+            slow = 1 - clamp((Math.abs(w) - 0.3) / 0.7, 0, 1),
+            aside = Math.cos(th) * Math.cos(seen.yaw) - Math.sin(th) * Math.sin(seen.yaw);
+          shot.yaw += (aside < 0 ? -0.5 : 0.5) * slow * clamp(-Math.sin(th) * 2, 0, 1);
+        }
         toy.look = [wx + side * 0.35, wz];
       }
       seen.yaw += (shot.yaw - seen.yaw) * (1 - Math.exp(-dt * toy.rate));
@@ -1912,10 +1925,18 @@ export function draaimolen(S, o) {
         if (was && mode) {
           // (something else took her away in the middle of it: everybody gets their own card back)
           mode = null;
-          uMode = null;
           leave = false;
           freeCards();
+          freeUni();
         }
+        // (while she walks to her mount her unicorn goes to its own spot, so they never stand in each other)
+        if (coming) {
+          from = coming.p;
+          stepUni(dt);
+          // (she was sent somewhere else: then nobody is coming)
+          coming.still = coming.there || girl.walking ? 0 : coming.still + dt;
+          if (coming.still > 0.7) coming = null;
+        } else if (uMode) freeUni();
         // (far off it stands still: nobody sees it run)
         if (near(26) || drake) {
           turn(dt, null);
@@ -1938,6 +1959,17 @@ export function draaimolen(S, o) {
             fy: 1,
             ly: 0.78
           });
+        // (behind it: the tent would stand between her and the camera, so the camera walks round it to the west;
+        //  at its east side she is in plain view from the front)
+        const back = wz - girl.z,
+          ease = (v, a, b) => smooth(clamp((v - a) / (b - a), 0, 1));
+        if (S.where() === 'kasteel' && back > 0.6 && back < 9 && !S.playing() && !S.flying()) {
+          const k =
+            ease(back, 0.6, 2.6) *
+            ease(9 - back, 0, 1.6) *
+            ease(girl.x > wx ? 3.4 - girl.x + wx : 5 + girl.x - wx, 0, 1.8);
+          if (k > 0) S.lens({ yaw: -0.95 * k, rise: 0.28 + 0.14 * k });
+        }
       } else if (drake) {
         // (his own maker turned him to look at her: not now)
         if (dMode !== 'creep' && dMode !== 'watch' && dMode !== 'again') drake.face = 1;

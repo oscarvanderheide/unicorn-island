@@ -5,6 +5,7 @@
 //   ONLY=push     a finger on the ring takes it along, brakes it, turns it round (the spring goes along), and she gets off a wound one
 //   ONLY=ring     a ring missed, a ring caught; it hangs back by itself
 //   ONLY=dragon   his first round and his second, off, and at once on again
+//   ONLY=round    she walks round behind it: the camera comes round, so the tent does not hide her
 //   WHO=fenna     the other girl rides
 //   SERVE=<port> PORT=<cdp port> ONLY=choose node cdp.mjs tests/t-paper-draaimolen.mjs     (SPEED=3 in front: three times as fast)
 import fs from 'node:fs';
@@ -55,8 +56,7 @@ export default async function (t) {
     await t.ev(`__p.storyPoint('The castle island: over the bridge')`);
     await t.sleep(2500); await up(); await t.sleep(700);
     const p = (await t.ev(`__p.places('kasteel')`)).carousel;
-    // (her unicorn beside her: placeAt puts it just north, and that is in the ring)
-    await t.ev(`__p.placeAt(${p[0]}, ${p[1]}); (u => { u.x += 1.3; u.z += 0.8; })(__p.dbg.figures.find(f => f.name === 'unicorn'))`);
+    await t.ev(`__p.placeAt(${p[0]}, ${p[1]})`);
     await t.sleep(4500);
   };
   const board = async k => {
@@ -78,6 +78,12 @@ export default async function (t) {
     await t.ev('__p.evening(true)'); await t.sleep(3000); await shot('2-avond');
     await off(() => tapOn('her'), 'a tap on her: it stops at the front and she gets off');
     await t.sleep(500); await shot('3-af');
+  }
+  if (part('round')) {
+    const c = (await t.ev(`__p.places('kasteel')`)).carousel;
+    await t.ev(`__p.placeAt(${c[0] - 0.6}, ${c[1] - 7})`); await t.sleep(1500);
+    await t.ev(`__p.keys(['d'])`); await t.sleep(1500); await shot('o-achter'); await t.ev(`__p.keys([])`); await t.sleep(1500); await shot('o-stil');
+    ok(await t.ev(`__p.canReach(${c[0]}, ${c[1]})`), 'behind it and back: she can walk to its front');
   }
   if (part('choose')) {
     await board('zwaan'); await t.sleep(700); await shot('k-zwaan');
@@ -112,6 +118,8 @@ export default async function (t) {
     await swipe(230); const p = await st(); ok(p.w > 0.6, `a finger drawn to the right takes it along (${p.w})`); await shot('d-duw');
     await t.sleep(900); ok((await st()).w > 0.4, 'let go, it goes on');
     await swipe(24, 900); ok(Math.abs((await st()).w) < 0.25, `a hand laid on it brakes it (${(await st()).w})`);
+    // and held right at the back, behind the mast: the camera leans aside
+    await swipe(200); await until(q => q.herTh > -110 && q.herTh < -75, 14); await swipe(24, 2200); await shot('d-achter');
     await wind(2.5); await t.sleep(1500); const f = await st(); ok(f.w > 0.7, `wound: ${f.w}`);
     await swipe(-260); await swipe(-260); await t.sleep(1500); const r = await st(); ok(r.w < -0.5 && r.s > 0.3, `pushed round the other way the spring goes along (${r.w})`); await shot('d-om');
     await t.ev(`__p.keys(['a'])`); await t.sleep(1700); await t.ev(`__p.keys([])`); ok((await st()).w < -3, 'the key a: fast'); await shot('d-sterren');
