@@ -155,7 +155,16 @@ export function roomShell(S, o) {
       sk.rotation.y = (s * Math.PI) / 2;
       put(sk, s < 0 ? west + 0.02 : W / 2 - 0.02, 0, 0.0375);
     } // the skirting board along each side wall too, from the back one's to the front   // standing straight on the floor's side edges, from the back wall to the front (Oscar: turned out they did not line up with the floor)
-  if (o.mat) root.add(slab(rect(-0.5, D / 2 - 0.42, 0.5, D / 2 - 0.08), 0.02, 0.02, P(o.mat), whiteEdge));
+  if (o.mat) {
+    const m = slab(rect(-0.5, D / 2 - 0.42, 0.5, D / 2 - 0.08), 0.02, 0.02, P(o.mat), whiteEdge);
+    root.add(m);
+    // (a tap on the mat is out: over it and off the front, through the door's own zone)
+    if (o.door)
+      S.tap(m, () => {
+        const [mx, mz] = S.at([0, D / 2 - 0.08]);
+        S.walkThen(mx, mz, () => {}, 0.05);
+      });
+  }
   if (o.before) o.before(); // (floors higher up in the room go first: in a set the first floor that holds a spot counts)
   S.floor(0, rect(west + 0.05, -D / 2 + 0.1, W / 2 - 0.05, D / 2 - 0.02));
   // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it). `arrive`: what happens when she comes in

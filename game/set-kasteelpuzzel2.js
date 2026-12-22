@@ -2268,15 +2268,16 @@ export default {
       },
       shots: [
         {
-          ...roomShot(name, 8.8, 7.4),
+          // (the room's front edge and its mat, the way out, are in the picture)
+          ...roomShot(name, 9.7, 7.8),
           ax: TX + 0.68,
           az: -0.3,
           fx: 0,
           fy: 0,
           fz: 0,
-          ly: 1.12,
-          rise: 0.17,
-          riseTall: 0.2,
+          ly: 0.82,
+          rise: 0.23,
+          riseTall: 0.25,
           min: 5,
           dof: 0.35,
           range: 2.4

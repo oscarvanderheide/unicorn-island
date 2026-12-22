@@ -188,20 +188,24 @@ export default {
         P('#a8957f')
       )
     );
-    root.add(
-      slab(
-        [
-          [-0.5, 3.0],
-          [0.5, 3.0],
-          [0.5, 3.6],
-          [-0.5, 3.6]
-        ],
-        0.015,
-        0.01,
-        P('#d9534f'),
-        P('#d9534f')
-      )
-    ); // (the red mat: the way out)
+    const mat = slab(
+      [
+        [-0.5, 3.0],
+        [0.5, 3.0],
+        [0.5, 3.6],
+        [-0.5, 3.6]
+      ],
+      0.015,
+      0.01,
+      P('#d9534f'),
+      P('#d9534f')
+    );
+    root.add(mat);
+    // (the red mat: the way out, by a tap on it too)
+    S.tap(mat, () => {
+      const [mx, mz] = S.at([0, 3.6]);
+      S.walkThen(mx, mz, () => {}, 0.05);
+    });
 
     /* ---------------- the steps and the landings ---------------- */
     const pieces = [];
@@ -1000,7 +1004,7 @@ export default {
           tall: 9,
           rise: 0.62,
           riseTall: 0.75,
-          ly: 0.2,
+          ly: -0.15,
           dof: 0.2,
           range: 5
         }

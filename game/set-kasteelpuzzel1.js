@@ -613,7 +613,7 @@ function build(S) {
       return;
     }
     if (k === 'rivier' && near(235, 110, 72)) {
-      shakeT = 0.6;
+      shakeT = 1.1;
       sfx.rustle();
       return;
     }
@@ -829,7 +829,7 @@ function build(S) {
       if (apple.parent !== pics.rivier.inner) pics.rivier.inner.add(apple);
       if (fall < 0) {
         put2(apple, HANGS[0], HANGS[1], 0.045);
-        apple.rotation.z = Math.sin(t * 40) * shakeT * 0.3;
+        apple.rotation.z = Math.sin(t * 24 - 0.8) * Math.min(1, shakeT) * 0.6;
         return;
       }
       const was = fall;
@@ -1099,7 +1099,7 @@ function build(S) {
     birch.rotation.z = -0.13 - (tip < 1 ? Math.sin(t * 22) * creak * 0.035 : 0) - tip * 1.2;
     // (down, its trunk is the bridge: the unicorn walks in front of it)
     shakeT = Math.max(0, shakeT - dt);
-    appleTree.rotation.z = Math.sin(t * 34) * shakeT * 0.05;
+    appleTree.rotation.z = Math.sin(t * 24) * Math.min(1, shakeT) * 0.08;
     owlT = Math.max(0, owlT - dt);
     owl.userData.show(owlT > 1.6 ? 2 : owlT > 0 ? 0 : 1);
     duckT = Math.max(0, duckT - dt);
@@ -1258,14 +1258,15 @@ function build(S) {
     },
     shots: [
       {
-        ...roomShot(NAME, 12.7, 11.9),
+        // (wide and low enough that the room's front edge and its mat, the way out, are in the picture)
+        ...roomShot(NAME, 13.5, 12.2),
         az: WALLZ,
         fx: 0,
         fy: 0,
         fz: 0,
-        rise: 0.2,
-        riseTall: 0.2,
-        ly: 1.32,
+        rise: 0.25,
+        riseTall: 0.25,
+        ly: 0.98,
         dof: 0.3,
         range: 3
       }

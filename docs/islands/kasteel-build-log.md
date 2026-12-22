@@ -182,3 +182,15 @@ Somebody who had not built it looked at 48 pictures (every place, the rooms as w
 
 Left: in the maze the dragon and she can be hidden to the waist by the hedge in front of her (the maze needs its hedges); the two posts
 of the drawbridge stand before the castle's windows when she is at the door.
+
+## The fourth blind playtest: the hall, the treasure room and the tower
+
+A fresh player who began in the hall woke the king in about 120 moves. They found the rule of the heights from the two rows on the
+curtain, by themselves. The scales took 17 moves, the paintings 58. Then they were stuck for 50 moves with the key in hand: they could
+not find the way out of the gallery. Changed:
+
+- In the gallery, the puppet theatre and the stair hall the front edge and its mat were just outside the picture. Now they are in it.
+- A tap on the mat leads out, in every room that has one (`rooms.js`), and in the stair hall.
+- The apple tree in the painting shakes visibly at a tap (it did, for half a second and hardly).
+
+`t-paper-schilderij.mjs`, part `odd`, only passes at normal speed (`SPEED=1`): three of its checks fail at 3x, before this change too.
