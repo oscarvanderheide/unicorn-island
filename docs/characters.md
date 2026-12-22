@@ -52,12 +52,12 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | ducklings eendje0–3 | reeds | a tap on the reeds and they swim out in a row | flock |
 | tortoise (schildpad) | cat's islet | tucks in, then plods to its next spot | thin ⧉ beach turtle |
 | foals veulen0–4 | pen, after finished rounds | hop, neigh, hearts; the others answer | hop ⧉ |
-| grandma (oma) | bench by her side door | knits; dozes when alone; a tap: waves | thin |
+| grandma (oma) | bench by her side door | knits; dozes when alone. A tap: knits like mad, the scarf grows over the grass, the third winds round the unicorn (round the girl before there is one). Its end pulled: undone to bare needles, she laughs (`scarf.js`) | own |
 | father (vader) | playground bench | starts awake, pretends to read his paper upside down | own |
 | accordion man (muzikant) | doorstep | plays Happy Birthday, tips his cap | own |
 | fisher (visser) | pond | a fish, a fish, a boot; a lucky fish for the boot | own |
-| window lady (raamvrouw) | upstairs window | shakes her rug and waters her box by herself; a tap: waves | thin |
-| sill cat (dorpskat) | windowsill above grandma's bench | hops, purrs, hearts | hop |
+| window lady (raamvrouw) | upstairs window | a tap: the rug slips, sails down onto the girl, who walks about as a rug; the next tap: she waters, a flower comes up on the girl's hair (`rug.js`) | own |
+| sill cat (dorpskat) | sill in grandma's gable, above her bench | three taps: pushes its flower pot into her lap; stroked: leans until it slides off, hangs, climbs up (`benchlife.js`) | own |
 | postman (postbode) | round of the houses | the lost letters and his cap; afterwards a tap: waves | thin |
 | nestlings (nestkaart) | windowsill | stretch, beaks wide | flock |
 | butterflies | flowers | land on her head when she stands still | own |
@@ -192,4 +192,4 @@ A father and his toddler are drawn (`cards4.js`) but not in the game: they wait 
 
 Village, beach, candy island, snow, castle; meadow and forest once the work of 2026-12-22 there has landed and its new
 behaviour is in the tables. The village's ideas are in
-`docs/islands/dorp-characters-plan.md` (Oscar said go on 2026-12-23); none built yet.
+`docs/islands/dorp-characters-plan.md` (Oscar said go on 2026-12-23); round 1 (cat, grandma, window lady) is built, Oscar has not judged it yet.

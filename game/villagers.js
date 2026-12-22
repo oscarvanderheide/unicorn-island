@@ -4,9 +4,8 @@
 //   windows   every house answers a tap on a window: its shutters swing shut and open again, and somebody may look out
 //             (the window lady at hers, notes from the accordion man's). At night the shutters are shut and the panes lit;
 //             in the morning they open one by one.
-//   (the village cat and grandma's scarf are in benchlife.js)
-//   lady      the window lady (people3.js): now and then she leans out of her window, shakes out her rug or waters her
-//             window box; when she comes near, or taps the window, she waves.
+//   (the village cat: benchlife.js, grandma's scarf: scarf.js)
+//   (the window lady, her rug and her watering can: rug.js)
 //   postman   walks his round from the post office along the houses, stops at each door, and the door opens for the post.
 //   letters   the thread (optional, nothing waits on it; Oscar: "yeah sounds great but its optional right?"): the first tap on
 //             the postman, his bag flies open and his letters blow away, one after the other, each with a trail of its own
@@ -52,6 +51,7 @@ export function windows(S, houses, o = {}) {
         if (o.onHouse && o.onHouse(key)) return;
         const p = peekers[key];
         if (p && p.w.i === w.i) {
+          if (o.onPeek && o.onPeek(key)) return;
           lookOut(key, 1, 3);
           S.sfx.hello && S.sfx.hello();
         } else if (o.onWindow && o.onWindow(key, w)) {
@@ -89,30 +89,6 @@ export function windows(S, houses, o = {}) {
         p.f.g.visible = show;
         p.f.floatY = p.f.y = p.sill;
         p.f.setFrame(p.frame);
-      }
-    }
-  };
-}
-
-/** the window lady's own day: every so often she leans out and shakes her rug or waters her box; she waves when she passes */
-export function windowLady(S, win, key = 'raam') {
-  let t = 8 + Math.random() * 6,
-    waved = false;
-  return {
-    step({ dt, eve }) {
-      const p = win.peekers[key];
-      if (!p || eve > 0.72) return;
-      const near = Math.hypot(S.girl.x - p.f.x, S.girl.z - (p.f.z + 1.2)) < 3.2;
-      if (near && !waved) {
-        waved = true;
-        win.lookOut(key, 1, 3);
-      }
-      if (!near && Math.hypot(S.girl.x - p.f.x, S.girl.z - (p.f.z + 1.2)) > 5) waved = false;
-      if ((t -= dt) <= 0) {
-        t = 22 + Math.random() * 18;
-        const fr = Math.random() < 0.5 ? 2 : 3;
-        win.lookOut(key, fr, 4.5);
-        if (fr === 2) S.sfx.flutter && S.sfx.flutter();
       }
     }
   };

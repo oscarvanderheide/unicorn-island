@@ -422,14 +422,21 @@ function drawRaamvrouw(g, f) {
       [cx + 128, 156]
     ])
       piece(g, '#8FC3E0', E(x, y, 2.6, 4), 0.4);
-  } else {
+  } else if (f === 4) {
+    // the rug has slipped out of her hands: both still held out, empty
+    piece(g, CARDI, C(cx + 22, 146, cx + 68, 144, 11, 9));
+    piece(g, CARDI, C(cx + 34, 138, cx + 76, 118, 11, 9));
+    hand(g, sk, [cx + 74, 144], 9.5);
+    hand(g, sk, [cx + 83, 115], 10);
+  } else if (f !== 5) {
     sleeve(g, CARDI, [cx + 34, 140], [cx + 46, 154], [cx + 30, 158], 11);
   }
-  head(g, HC[0], HC[1], f === 2 ? 0.1 : 0, {
+  head(g, HC[0], HC[1], f === 2 ? 0.1 : f === 4 ? 0.16 : f === 5 ? 0.08 : 0, {
     r: 40,
     skin: [sk, sk2],
     ear: true,
-    mouth: f === 1 || f === 2 ? 'laugh' : 'smile',
+    mouth: f === 1 || f === 2 ? 'laugh' : f === 4 ? 'oh' : 'smile',
+    eyes: f === 5 ? 'glad' : 'open',
     back: (_, r) => piece(g, hair, U(E(-6, -r + 2, 22, 18), E(-4, 2, r + 3, r - 2))),
     top: (_, r) => {
       piece(
@@ -467,6 +474,22 @@ function drawRaamvrouw(g, f) {
         );
     }
   });
+  if (f === 5) {
+    // laughing behind her hand
+    piece(g, CARDI, C(cx + 40, 146, cx + 27, 112, 11, 9));
+    hand(g, sk, [cx + 21, 101], 11);
+  }
+}
+
+/** the little flower that comes up on her hair when she stands under the window box while it is watered */
+function drawHaarbloem(g) {
+  piece(g, '#6FAE62', C(40, 96, 40, 40, 3.6), 0.5);
+  piece(g, '#6FAE62', U(E(25, 74, 14, 6.5, 0.5), E(55, 68, 14, 6.5, -0.5)), 0.6);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * 6.283 - 1.57;
+    piece(g, '#7FA6E0', E(40 + Math.cos(a) * 15, 30 + Math.sin(a) * 15, 11.5, 11.5), 0.5);
+  }
+  piece(g, '#F6CF6A', E(40, 30, 9.5, 9.5), 0.5);
 }
 
 /* ---------- the village cat ---------- */
@@ -1239,9 +1262,9 @@ export const PEOPLE3 = {
     w: 272,
     h: 178,
     draw: drawRaamvrouw,
-    frames: 4,
+    frames: 6,
     size: 0.78,
-    does: ['looks out', 'waves', 'shakes out her rug', 'waters her flowers'],
+    does: ['looks out', 'waves', 'shakes out her rug', 'waters her flowers', 'it slipped', 'laughs'],
     feet: RAAM.cx
   },
   dorpskat: {
@@ -1270,6 +1293,7 @@ export const PEOPLE3 = {
   }
 };
 export const PROPS3 = {
+  haarbloem: { w: 80, h: 104, draw: drawHaarbloem, frames: 1, size: 0.34, still: true, thing: true, does: ['stands'] },
   bloempot: { w: 90, h: 120, draw: drawBloempot, frames: 1, size: 0.4, still: true, thing: true, does: ['stands'] },
   brief: {
     w: 120,

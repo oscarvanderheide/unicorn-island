@@ -25,6 +25,32 @@ const mix = (a, b, k) => a + (b - a) * k,
   lim = (v, a, b) => Math.max(a, Math.min(b, v)),
   soft = k => k * k * (3 - 2 * k);
 
+const outlines = new WeakMap();
+/** how high the top of f's drawing is, and half its width there as far as the shoulders: measured on the picture itself, so that
+ *  what she wears on her head counts too. For a cloth that hangs over her (rug.js) */
+export function silhouette(f) {
+  const cv = f.mat.map.image,
+    key = f.kid + '|' + f.view + '|' + f.mat.map.version;
+  let o = outlines.get(cv);
+  if (o && o.key === key) return o;
+  const n = 48,
+    c = document.createElement('canvas');
+  c.width = c.height = n;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(cv, 0, 0, n, n);
+  const d = g.getImageData(0, 0, n, n).data;
+  let top = -1,
+    r = 0;
+  for (let y = 0; y < n * 0.6; y++)
+    for (let x = 0; x < n; x++)
+      if (d[(y * n + x) * 4 + 3] > 100) {
+        if (top < 0) top = y;
+        r = Math.max(r, Math.abs((x + 0.5) / n - 0.5));
+      }
+  o = { key, top: (1 - Math.max(0, top) / n) * f.H + 0.03, r: r * f.W + 0.04 };
+  outlines.set(cv, o);
+  return o;
+}
 /** the knitting as a picture that repeats: bands across, a ribbed line of stitches, a pale cut edge on both sides */
 function stripesTexture() {
   const W = 64,

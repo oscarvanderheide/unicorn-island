@@ -28,6 +28,7 @@ import {
 import { pumpkin } from './pumpkin.js';
 import { buttonFrom } from './potion.js';
 import { longScarf } from './scarf.js';
+import { rugLady } from './rug.js';
 import { swing, slide, seesaw, plane } from './toys.js';
 import { dog, ball } from './dog.js';
 import { sprinkler } from './sprinkler.js';
@@ -49,7 +50,7 @@ import { hut } from './fortune.js';
 import { drawbridge } from './drawbridge.js';
 import { cardField } from './cardfield.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
-import { windows, windowLady, postman } from './villagers.js';
+import { windows, postman } from './villagers.js';
 import { gableSill, sillCat } from './benchlife.js';
 import { paperBoat, reeds, rushes, nest } from './brook.js';
 import { PEOPLE3, HOUSE_WALLS } from './people3.js';
@@ -1613,7 +1614,9 @@ export default {
       if (post && post.state().held !== null) post.tapHouse('shed');
       else theSprinkler.shedTap();
     });
+    let lady = null;
     const win = windows(S, HOUSES, {
+      onPeek: () => lady.tap(),
       peek: { raam: { win: 2, spec: PEOPLE3.raamvrouw } },
       onHouse: k => !!(post && post.tapHouse(k)) || theLady.toHouse(k),
       onWindow: k => {
@@ -1625,7 +1628,7 @@ export default {
         return true;
       }
     });
-    const lady = windowLady(S, win);
+    lady = rugLady(S, win, [HOUSES.raam.wins[2].at[0] + 0.15, -2.45]);
     // (the cat's own window is in grandma's gable, straight above her bench: what it pushes off the sill comes down in her
     // lap. It sat at the front, upstairs, until the bench moved round the corner)
     const cat = sillCat(S, gableSill(S, HOUSES.oma), folk.oma);
@@ -2015,6 +2018,7 @@ export default {
         ...flies,
         ...folk,
         sjaal: theScarf,
+        kleed: lady,
         dolfijn: flipper,
         vliegtuig: thePlane,
         bloemenvrouw: theLady,

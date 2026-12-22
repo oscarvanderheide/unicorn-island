@@ -21,7 +21,7 @@ unicorn is his.
 
 ## Round 1: around grandma's bench
 
-- **Cat** (`sillCat`, villagers.js). A small flower pot beside it on the sill. Tap 1: looks at her, paw on the pot, pushes it a
+- **Cat** (`sillCat`, benchlife.js). A small flower pot beside it on the sill. Tap 1: looks at her, paw on the pot, pushes it a
   little. Tap 2: further. Tap 3: over the edge, into grandma's lap; grandma puts it back without looking up; the cat looks
   at her. Second: stroke it (drag) and it leans further and further until it nearly slides off, scrambles back, washes a paw.
 - **Grandma** (`grandma`, folk.js) (U). Each tap: she knits like mad for a moment and the striped scarf (now part of her
@@ -30,9 +30,21 @@ unicorn is his.
   - without: wound round the girl instead, until only her eyes show; a shake, and it springs loose and rolls itself up in
     grandma's lap. She keeps nothing on (her own clothes come from the shop).
   Second: pull the scarf's end and it runs back row by row to the needles; grandma looks at the bare needles, at her, laughs.
-- **Window lady** (`windowLady`, `windows`). Tap: she shakes the rug too hard, it slips, sails down and lands on the girl, who
+- **Window lady** (`rugLady`, rug.js). Tap: she shakes the rug too hard, it slips, sails down and lands on the girl, who
   walks about as a rug with two feet; a tap on it and it floats back up. If the girl is not below, it lands on the path and
   waits there. Second: stand below while she waters and a small flower comes up on the girl's hair; hand to her mouth.
+
+**Built 2026-12-23**, all three, both ways each. Not yet judged by Oscar. Claude's choices while building:
+
+- The cat's window moved from the front to grandma's gable, straight above the bench (`gableSill`, `benchlife.js`): the bench had
+  moved round the corner, and the pot has to fall into her lap.
+- The scarf (`scarf.js`) is one strip along one way: needles, grass, round the wearer; growing, winding and undoing are its length
+  going up or down. How wide it winds is measured on the wearer's own picture. The unicorn keeps its neck scarf in the save
+  (`gear.scarf`) until the next round of the story. A tap on her no longer waves; sitting down beside her does.
+- The window lady's taps take turns, rug and watering can, so the flower does not hang on her watering by chance (she still does
+  that too). The rug (`rug.js`) is one cloth that hangs round whoever is under it. It floats home by itself when the girl
+  starts on a toy, rides, flies, swims, goes far off, or when night falls; it is not in the save. The flower stays a minute.
+- Tests that film them as contact sheets: `t-dorp-cat`, `t-dorp-scarf`, `t-dorp-rug` (`PART=`), and their `...edge` ones.
 
 ## Round 2: the pond
 
