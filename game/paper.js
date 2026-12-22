@@ -873,7 +873,7 @@ const HIDES = {
     // (two bales on the farm's lawn, the boat by the giant's lawn)
     [56.15, -1.27],
     [65.65, -2.67],
-    [98.47, 5.99]
+    [102.25, 4.73]
   ],
   regenboog: [
     // (the candy town, 2026-12-18: behind a tree of the woods on the way north, at the market's east end past the

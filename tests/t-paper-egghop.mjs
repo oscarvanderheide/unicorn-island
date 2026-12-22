@@ -12,7 +12,7 @@ export default async function (t) {
   await t.ev(`__p.placeAt(${w.climb[0]}, ${w.climb[1]})`);
   // (placeAt puts her far from the egg: wait for it to hop up to her, as it would have while she walked)
   ok(await until(`(i => Math.hypot(i.egg[0] - i.girl[0], i.egg[2] - i.girl[1]) < 2)(__p.info())`, 25), 'the egg has caught up');
-  for (const [i, h] of [[1, 3.1], [2, 4.1], [3, 5.5]]) {
+  for (const [i, h] of [[1, 3.2], [2, 6.4], [3, 9.4], [4, 12.2]]) {
     await t.ev(`__p.tap('klimwand${i}')`);
     await until(`__p.info().girl[2] > ${h - 0.15} && !__p.info().playing`, 20);
     for (let k = 0; k < 4; k++) { await shot(`up${i}-${k}`); await t.sleep(250); }

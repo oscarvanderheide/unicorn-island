@@ -33,9 +33,9 @@ export default async function (t) {
     // up to the top first (without recording), then down by a tap on the first wall
     await t.ev(`__p.placeAt(${w.climb[0]}, ${w.climb[1]})`);
     await t.sleep(2000);
-    for (const i of [1, 2, 3]) {
+    for (const i of [1, 2, 3, 4]) {
       await t.ev(`__p.tap('klimwand${i}')`);
-      await until(`__p.info().girl[2] > ${[3, 4, 5.4][i - 1] - 0.15} && !__p.info().playing`, 25);
+      await until(`__p.info().girl[2] > ${[3.2, 6.4, 9.4, 12.2][i - 1] - 0.15} && !__p.info().playing`, 25);
       await t.sleep(1200);
     }
     await shot('0-top');
@@ -46,7 +46,7 @@ export default async function (t) {
   // every frame: the baby's x, y (with floatY and lift), z, and the girl's
   await t.ev(`(() => { const u = __p.dbg.figures.find(f => f === __p.dbg.figures.find(q => q.name && /eenhoorn|uni/i.test(q.name))); window.__U = u; window.__rec = []; const g = () => { const u = window.__U; if (u) window.__rec.push([performance.now(), u.x, u.y || 0, u.z, u.floatY ?? null, u.lift || 0, u.g.position.x, u.g.position.y, u.g.position.z, __p.info().girl[2], __p.info().playing]); window.__raf = requestAnimationFrame(g); }; g(); return u && u.name; })()`).then(n => console.log('uni figure', n));
   if (!up) await t.ev(`__p.tap('klimwand1')`);
-  else await t.ev(`__p.tap('klimwand3')`);
+  else await t.ev(`__p.tap('klimwand4')`);
   for (let i = 0; i < 12; i++) {
     await t.sleep(1500);
     await shot('w' + String(i).padStart(2, '0'));

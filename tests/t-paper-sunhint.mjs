@@ -18,7 +18,7 @@ export default async function (t) {
   // the hint: wait and catch a nod
   for (let i = 0; i < 14; i++) { await t.sleep(350); await shot('hint-' + i); }
   // (2026-12-17: the egg in the nest starts a film that holds her there, so she can no longer go down a wall meanwhile)
-  await t.ev(`__p.tap('klimwand3')`); await t.sleep(2500);
+  await t.ev(`__p.tap('klimwand4')`); await t.sleep(2500);
   ok((await t.ev('__p.info().girl[2]')) > 5.3 && (await t.ev('__p.info().playing')), 'a tap on the wall: she stays by the nest');
   await t.ev(`__p.tap('zon')`);
   ok(await until(`__p.toy('nest').taps === 2`, 5), 'the second tap counts');

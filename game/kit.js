@@ -2,6 +2,16 @@
 // No scene, no game: a set (set-*.js) and the stage (paper.js) both build with this.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 export { THREE };
+// A pixel whose light cannot be worked out (the paper's grain on a face seen exactly edge-on: divided by nought) came out as
+// "not a number" or endlessly bright, and the lens pass's glow smeared that one pixel into a white block as big as her head.
+// Such a pixel is a plain middle grey here, and nothing is brighter than the glow has use for
+THREE.ShaderChunk.opaque_fragment += `
+  {
+    vec3 px = gl_FragColor.rgb;
+    bool sound = px.r >= 0. && px.g >= 0. && px.b >= 0. && px.r < 1000. && px.g < 1000. && px.b < 1000.;
+    gl_FragColor.rgb = sound ? min( px, vec3( 12. ) ) : vec3( .3 );
+  }
+`;
 
 /* ---------------- small helpers ---------------- */
 export function rng(seed) {

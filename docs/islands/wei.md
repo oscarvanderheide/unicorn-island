@@ -1,6 +1,6 @@
 # The meadow (`wei`): inventory and brief
 
-**Rebuilt on 2026-12-20 as a route (corn, the ewe's patch, the farm, a rock valley, the mountain): read `wei-v2-plan.md`
+**East of the farm rebuilt on 2026-12-22 (gorge, waterfall, tall mountain): `wei-east-plan.md`.** **Rebuilt on 2026-12-20 as a route (corn, the ewe's patch, the farm, a rock valley, the mountain): read `wei-v2-plan.md`
 first; `wei-farm-plan.md` holds the farm's first rounds before that.** What follows is the island
 before that (the windy hill and the quilts of fields are gone; the valley's part still holds).
 

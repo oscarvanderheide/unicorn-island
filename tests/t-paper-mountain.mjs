@@ -10,16 +10,16 @@ export default async function (t) {
   const point = async name => { await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true }); await t.go(`http://127.0.0.1:${port}/game/?test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500);
     ok(await t.ev(`__p.storyPoint(${JSON.stringify(name)})`), name); await t.sleep(2500); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(300); await t.sleep(1500); };
   if (!only || only === 'climb') {
-    // up the three climbing walls (climbwall.js; Oscar, 2026-12-01: no stairs, small stones on the rock to climb), each by a
+    // up the four climbing walls (climbwall.js; Oscar, 2026-12-01: no stairs, small stones on the rock to climb), each by a
     // tap on its stones, and from the top all the way down again by a tap on the sea
     await point('The meadow: the egg to the nest on the hill');
     const w = await t.ev(`__p.places('wei')`);
     await t.ev(`__p.placeAt(${w.climb[0]}, ${w.climb[1]})`); await t.sleep(2500); await shot('c0-foot');
     const y = () => t.ev('__p.info().girl[2]');
-    for (const [i, h] of [[1, 3.1], [2, 5.6], [3, 8.2]]) {
+    for (const [i, h] of [[1, 3.2], [2, 6.4], [3, 9.4], [4, 12.2]]) {
       await t.ev(`__p.tap('klimwand${i}')`);
       await t.sleep(1800); await shot(`c${i}-climbing`);
-      ok(await until(`__p.info().girl[2] > ${h - 0.15} && !__p.info().playing`, 20), `up the ${['first', 'second', 'last'][i - 1]} wall (${(await y()).toFixed(2)} high)`);
+      ok(await until(`__p.info().girl[2] > ${h - 0.15} && !__p.info().playing`, 20), `up the ${['first', 'second', 'third', 'last'][i - 1]} wall (${(await y()).toFixed(2)} high)`);
       await t.sleep(1500); await shot(`c${i}-up`);
     }
     // from the top a tap on the sea: down wall by wall

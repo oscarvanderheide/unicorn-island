@@ -1,0 +1,402 @@
+// What makes the meadow's mountain a mountain (docs/islands/wei-east-plan.md; Oscar, 2026-12-22: "maybe we can add some
+// fun things to climb it, because now it's maybe a little bit too easy"; what they are is Claude's):
+//   ropeBridge   planks on two ropes over a chasm between two ledges. They dip under her as she goes, and creak
+//   crags        the folded-paper peaks behind the ledges
+//   waterSlide   a wooden flume from the spring on the top down into the tarn: the way down as a treat. (First a zipline;
+//                Oscar, 2026-12-22: "we already have a zipline ... if you have another fun alternative thats also fine")
+// All think in the set's measure.
+import { THREE, paper, facet, rng, clamp } from './kit.js';
+import { waterPaper } from './gorge.js';
+
+const mesh = (geo, col) => {
+  const m = new THREE.Mesh(geo, paper(col));
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+};
+
+/** from a to b ([x, z] each) at height y, w wide (the floor reaches `over` onto each ledge) */
+export function ropeBridge(S, a, b, y, o = {}) {
+  const { girl, sfx } = S,
+    w = o.width || 0.8,
+    over = o.over ?? 0.5,
+    [ox, oz] = S.at([0, 0]),
+    dx = b[0] - a[0],
+    dz = b[1] - a[1],
+    L = Math.hypot(dx, dz),
+    ux = dx / L,
+    uz = dz / L,
+    nx = -uz,
+    nz = ux;
+  const P = (t, s) => [a[0] + ux * t + nx * s, a[1] + uz * t + nz * s];
+  S.floor(y, [P(-over, w / 2), P(L + over, w / 2), P(L + over, -w / 2), P(-over, -w / 2)], 0, o.band ?? 0.6);
+  const g = new THREE.Group();
+  g.userData.live = true;
+  S.root.add(g);
+  const planks = [],
+    n = Math.max(4, Math.round(L / 0.24));
+  for (let i = 0; i <= n; i++) {
+    const t = (i / n) * L,
+      [x, z] = P(t, 0),
+      m = mesh(new THREE.BoxGeometry(0.17, 0.04, w * 0.95), i % 3 === 1 ? '#a77e54' : '#b98d5e');
+    m.position.set(x, y - 0.02, z);
+    m.rotation.y = -Math.atan2(dz, dx);
+    g.add(m);
+    planks.push({ m, t, x, z, dip: 0 });
+  }
+  // the posts at both ends and the two ropes, hand-high, sagging a little
+  const ropeMat = paper('#c9b48a');
+  for (const s of [-1, 1]) {
+    for (const t of [-0.1, L + 0.1]) {
+      const [x, z] = P(t, (s * w) / 2),
+        p = mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.9, 6), '#8d6a48');
+      p.position.set(x, y + 0.42, z);
+      g.add(p);
+    }
+    const pts = [];
+    for (let i = 0; i <= 12; i++) {
+      const t = -0.1 + (i / 12) * (L + 0.2),
+        [x, z] = P(t, (s * w) / 2);
+      pts.push(new THREE.Vector3(x, y + 0.72 - 0.18 * Math.sin((i / 12) * Math.PI), z));
+    }
+    const rope = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.016, 5), ropeMat);
+    g.add(rope);
+    // the little ropes from the rail down to the planks
+    for (let i = 1; i < 6; i++) {
+      const t = (i / 6) * L,
+        [x, z] = P(t, (s * w) / 2),
+        h = 0.72 - 0.18 * Math.sin((i / 6) * Math.PI),
+        r = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, h, 3), ropeMat);
+      r.position.set(x, y + h / 2, z);
+      g.add(r);
+    }
+  }
+  let on = false,
+    was = false,
+    crossed = 0,
+    creak = 0;
+  return {
+    state: () => ({ here: on, crossed }),
+    step({ dt }) {
+      const gx = girl.x - ox,
+        gz = girl.z - oz,
+        t = (gx - a[0]) * ux + (gz - a[1]) * uz,
+        s = (gx - a[0]) * nx + (gz - a[1]) * nz,
+        now = !S.playing() && t > 0 && t < L && Math.abs(s) < w && Math.abs((girl.y || 0) - y) < 0.5;
+      if (now && !on) {
+        sfx.squeak?.();
+        creak = 0.7;
+      }
+      if (on && !now && t >= L) crossed++;
+      on = now;
+      // under her the planks dip, most where she stands, and spring back after
+      const mid = Math.sin(Math.max(0, Math.min(1, t / L)) * Math.PI);
+      for (const p of planks) {
+        const want = on ? 0.13 * mid * Math.exp(-(((p.t - t) / 0.7) ** 2)) : 0;
+        p.dip += (want - p.dip) * Math.min(1, dt * 8);
+        p.m.position.y = y - 0.02 - p.dip;
+      }
+      if (on) {
+        girl.lift = -0.13 * mid + 0.012 * Math.sin(performance.now() / 90);
+        creak -= dt;
+        if (creak <= 0 && girl.walking) {
+          creak = 0.9;
+          sfx.squeak?.();
+        }
+      } else if (was) girl.lift = 0;
+      was = on;
+    }
+  };
+}
+
+/** crags: faceted peaks of folded paper standing behind and between the ledges, so the tiers are the front of one mountain
+ *  and not a stack. list: [x, z, radius, height, snow (how far down the white cap comes, 0..1, or 0)] */
+export function crags(S, list, cols = ['#a59b99', '#918a8e', '#b1a8a4']) {
+  const g = new THREE.Group();
+  S.root.add(g);
+  list.forEach(([x, z, r, h, snow], i) => {
+    const R = rng(5100 + i * 13),
+      N = 7 + (i % 2),
+      // the same crooked cone for the rock and its snow: rings of points, each pushed in or out a little
+      wob = Array.from({ length: N }, () => 0.84 + R() * 0.32),
+      turn = R() * 6.283,
+      at = (j, v) => {
+        const a = turn + (j / N) * 6.283,
+          q = r * (1 - v) ** 0.86 * (1 + (wob[j % N] - 1) * (1 - v * 0.4)) * (v > 0.05 && v < 0.95 ? 0.94 + 0.12 * ((j * 3 + Math.round(v * 10)) % 2) : 1);
+        return [Math.cos(a) * q, v * h, Math.sin(a) * q];
+      };
+    const body = (levels, col, grow) => {
+      const v = [];
+      for (let l = 0; l < levels.length - 1; l++)
+        for (let j = 0; j < N; j++) {
+          const p = (jj, ll) => {
+              const zig = grow && ll === 0 ? (jj % 2 ? -0.07 : 0.05) : 0,
+                [px, py, pz] = at(jj % N, levels[ll] + zig);
+              return [px * (1 + grow), py + grow * 0.6, pz * (1 + grow)];
+            },
+            A = p(j, l),
+            B = p(j + 1, l),
+            C = p(j + 1, l + 1),
+            D = p(j, l + 1);
+          v.push(...A, ...C, ...B, ...A, ...D, ...C);
+        }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+      const uv = [];
+      for (let k = 0; k < v.length; k += 3) uv.push((v[k] + v[k + 2]) * 0.5, v[k + 1] * 0.5);
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geo.computeVertexNormals();
+      const m = new THREE.Mesh(geo, paper(col));
+      m.castShadow = m.receiveShadow = true;
+      m.position.set(x, 0, z);
+      g.add(m);
+    };
+    body([0, 0.3, 0.58, 0.8, 1], cols[i % cols.length], 0);
+    if (snow) body([1 - snow, 1 - snow * 0.45, 1], '#f6f3ec', 0.05);
+    const [wx, wz] = S.at([x, z]);
+    S.solid({ x: wx, z: wz, r: r * 0.8 });
+  });
+  return g;
+}
+
+/** a water slide: a wooden flume from the mountain's top down into the tarn, water running in it all day. On the top she
+ *  sits down in it and off she goes, faster and faster, her unicorn behind her, SPLASH into the water at its end.
+ *  path: [x, y, z] each, from its mouth to its end over the water. o: { stand ([x, z] on the top where she steps in), ground
+ *  ((x, z) => what a leg stands on, or null for no leg), up (then: gets her up to the top first), into ([x, z] where she
+ *  lands), wet (() => after the splash) } */
+export function waterSlide(S, path, o) {
+  const { girl, sfx } = S,
+    uni = S.uni,
+    [ox, oz] = S.at([0, 0]),
+    curve = new THREE.CatmullRomCurve3(
+      path.map(p => new THREE.Vector3(...p)),
+      false,
+      'centripetal'
+    ),
+    LEN = curve.getLength(),
+    N = Math.round(LEN * 3.2),
+    g = new THREE.Group();
+  g.userData.live = true;
+  S.root.add(g);
+  const wood = ['#b98d5e', '#a77e54'],
+    pts = curve.getSpacedPoints(N),
+    // (level across, however steep it runs)
+    across = i => {
+      const a = pts[Math.max(0, i - 1)],
+        b = pts[Math.min(N, i + 1)],
+        l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+      return [-(b.z - a.z) / l, (b.x - a.x) / l];
+    };
+  // a sheet folded along the way: `cut` gives its two edges as [sideways, up]
+  const strip = (e0, e1, i0, i1, mat, uvw) => {
+    const v = [],
+      uv = [];
+    for (let i = i0; i < i1; i++) {
+      const c = (k, e) => {
+          const [nx, nz] = across(k);
+          return [pts[k].x + nx * e[0], pts[k].y + e[1], pts[k].z + nz * e[0]];
+        },
+        A = c(i, e0),
+        B = c(i, e1),
+        C = c(i + 1, e1),
+        D = c(i + 1, e0);
+      v.push(...A, ...B, ...C, ...A, ...C, ...D);
+      const u0 = 0,
+        u1 = uvw || 0.4,
+        w0 = (-i * LEN) / N / 2.4,
+        w1 = (-(i + 1) * LEN) / N / 2.4;
+      uv.push(u0, w0, u1, w0, u1, w1, u0, w0, u1, w1, u0, w1);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, mat);
+    m.castShadow = m.receiveShadow = true;
+    g.add(m);
+    return m;
+  };
+  const both = { side: THREE.DoubleSide };
+  // the trough in lengths of plank, two browns by turns, its two sides standing out
+  for (let i = 0; i < N; i += 4) {
+    const mat = paper(wood[(i / 4) % 2], both),
+      j = Math.min(N, i + 4);
+    strip([-0.3, 0], [0.3, 0], i, j, mat);
+    strip([-0.42, 0.3], [-0.3, 0], i, j, mat);
+    strip([0.3, 0], [0.42, 0.3], i, j, mat);
+  }
+  S.glue(g);
+  const water = strip([-0.33, 0.07], [0.33, 0.07], 0, N, waterPaper(), 0.4);
+  water.castShadow = false;
+  // legs under it, a pair of poles with a crossbar, where there is something to stand on
+  const legs = new THREE.Group();
+  S.root.add(legs);
+  for (let i = 5; i < N - 2; i += 9) {
+    const p = pts[i],
+      y0 = o.ground(p.x, p.z);
+    if (y0 === null || p.y - y0 < 0.5) continue;
+    const [nx, nz] = across(i);
+    for (const s of [-1, 1]) {
+      const h = p.y - y0,
+        leg = mesh(facet(new THREE.CylinderGeometry(0.05, 0.065, h, 6)), '#8d6a48');
+      leg.position.set(p.x + nx * s * 0.34, y0 + h / 2, p.z + nz * s * 0.34);
+      legs.add(leg);
+    }
+  }
+  // the spring at its mouth: round stones, and water welling up between them
+  const foam = [];
+  const white = paper('#fbfdfc', { extra: { emissive: '#dff2f7', emissiveIntensity: 0.35 } });
+  const end = pts[N];
+  for (let i = 0; i < 9; i++) {
+    const f = new THREE.Mesh(facet(new THREE.IcosahedronGeometry(0.1 + (i % 3) * 0.03, 1)), white),
+      a = i * 0.7;
+    const top = i < 3;
+    f.position.set(top ? pts[0].x + (i - 1) * 0.16 : end.x + Math.cos(a) * 0.35, top ? pts[0].y + 0.1 : 0.06, top ? pts[0].z + 0.02 : end.z + Math.sin(a) * 0.3 + 0.1);
+    g.add(f);
+    foam.push({ f, y: f.position.y, k: i * 1.7 });
+  }
+  const hit = new THREE.Group();
+  for (let i = 2; i < N; i += 5) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 1.0), new THREE.MeshBasicMaterial({ visible: false }));
+    b.position.copy(pts[i]);
+    hit.add(b);
+  }
+  hit.userData.live = true;
+  S.root.add(hit);
+  const T = o.time || 6.2,
+    ease = k => k * k * (3 - 2 * k),
+    stand = [o.stand[0] + ox, o.stand[1] + oz],
+    into = [o.into[0] + ox, o.into[1] + oz];
+  let t = -1,
+    rides = 0,
+    from = null,
+    uniT = -1,
+    uniFrom = null,
+    splashed = false,
+    out = null;
+  // how far down after q seconds: away slowly, then quicker and quicker
+  const far = q => {
+      const k = clamp(q / T, 0, 1);
+      return k < 0.2 ? (k * k) / 0.4 / 0.9 : (k - 0.1) / 0.9;
+    },
+    v = new THREE.Vector3(),
+    w = new THREE.Vector3();
+  const place = (f, k) => {
+    curve.getPointAt(clamp(k, 0, 1), v);
+    curve.getTangentAt(clamp(k, 0, 1), w);
+    f.x = v.x + ox;
+    f.z = v.z + oz;
+    f.lift = 0;
+    f.floatY = f.y = v.y + 0.1;
+    if (Math.abs(w.x) > 0.12) f.face = Math.sign(w.x);
+    f.view = 'side';
+    f.walking = false;
+    f.lean = -f.face * Math.atan2(-w.y, Math.hypot(w.x, w.z)) * 0.5;
+  };
+  // off its end in a little arc, into the water
+  const fling = (f, q, a, to) => {
+    const k = Math.min(1, q / 0.45);
+    f.x = a[0] + (to[0] - a[0]) * k;
+    f.z = a[1] + (to[1] - a[1]) * k;
+    f.floatY = f.y = Math.max(0, a[2] * (1 - k) + 0.7 * Math.sin(k * Math.PI));
+    f.lean = 0;
+    return k >= 1;
+  };
+  const splash = f => {
+    sfx.splash();
+    S.confetti(f.x, 0.25, f.z, ['#ffffff', '#b9e4ee', '#8fd0e2'], 26, undefined, 3);
+  };
+  const toy = {
+    rate: 1.5,
+    look: null,
+    shot: { span: 8, tall: 6.5, rise: 0.3, riseTall: 0.4, ly: 0, fy: 1, fx: 1, fz: 1, lag: 1, yaw: 0, dof: 0.4, range: 3, min: 4 },
+    step(dt) {
+      t += dt;
+      const k = far(t);
+      if (t < T) {
+        place(girl, k);
+        // (into it from where she stands, in a moment, not at once)
+        if (t < 0.35) {
+          girl.x = from[0] + (girl.x - from[0]) * ease(t / 0.35);
+          girl.z = from[1] + (girl.z - from[1]) * ease(t / 0.35);
+        }
+        girl.poseName = 'sit';
+        if (Math.floor(t * 9) !== Math.floor((t - dt) * 9)) S.confetti(girl.x, girl.y + 0.15, girl.z, ['#ffffff', '#b9e4ee'], 2, undefined, 0.7);
+        if (Math.floor(t * 1.2) !== Math.floor((t - dt) * 1.2)) sfx.swish(1);
+        toy.look = [girl.x, girl.z];
+        toy.shot.span = 8 + 5 * Math.sin(Math.min(1, k * 1.15) * Math.PI);
+        out = null;
+      } else if (!splashed) {
+        out = out || [girl.x, girl.z, girl.y];
+        girl.poseName = 'up';
+        if (fling(girl, t - T, out, into)) {
+          splashed = true;
+          girl.floatY = undefined;
+          girl.poseName = null;
+          splash(girl);
+          o.wet?.();
+        }
+      }
+      if (uni && !uni.away && uniT > -5) {
+        uniT += dt;
+        if (uniT >= 0 && uniT < T) {
+          uniFrom = uniFrom || [uni.x, uni.z];
+          uni.busy = true;
+          uni.with = girl;
+          place(uni, far(uniT));
+          if (uniT < 0.35) {
+            uni.x = uniFrom[0] + (uni.x - uniFrom[0]) * ease(uniT / 0.35);
+            uni.z = uniFrom[1] + (uni.z - uniFrom[1]) * ease(uniT / 0.35);
+          }
+        } else if (uniT >= T && uni.busy) {
+          if (uniT - dt < T) uniFrom = [uni.x, uni.z, uni.y];
+          if (fling(uni, uniT - T, uniFrom, [into[0] - 0.8, into[1] - 0.55])) {
+            uni.floatY = undefined;
+            uni.busy = false;
+            uni.with = null;
+            splash(uni);
+          }
+        }
+      }
+      if (splashed && t > T + 1.0 && !(uni && uni.busy && !uni.away && uniT > -5)) {
+        t = -1;
+        girl.view = 'front';
+        S.stopPlay();
+      }
+    }
+  };
+  const go = () => {
+    if (S.playing() || t >= 0) return;
+    t = 0;
+    rides++;
+    splashed = false;
+    from = [girl.x, girl.z];
+    uniFrom = null;
+    uniT = uni && !uni.away && !uni.waits ? -0.75 : -9;
+    toy.look = from;
+    S.play(toy);
+    sfx.whoosh();
+  };
+  S.tap(
+    hit,
+    () => {
+      if (S.playing() || t >= 0) return;
+      const there = () => S.walkThen(stand[0], stand[1], go, 0.4);
+      if (Math.abs((girl.y || 0) - o.topY) < 0.5) there();
+      else o.up(there);
+    },
+    'waterglijbaan'
+  );
+  let clock = 0;
+  return {
+    state: () => ({ riding: t >= 0, rides, t }),
+    step({ dt }) {
+      clock += dt;
+      for (const { f, y, k } of foam) {
+        const q = Math.sin(Math.floor(clock * 12) * 0.55 + k);
+        f.position.y = y + 0.04 * q;
+        f.scale.setScalar(1 + 0.18 * q);
+      }
+    }
+  };
+}

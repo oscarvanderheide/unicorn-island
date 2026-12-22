@@ -230,8 +230,8 @@ export default async function (t) {
     await t.ev(`__p.tap('vlieger')`); await t.sleep(300); ok(!(await toy('vlieger')).held, 'a tap puts it down');
     // a dandelion and the singing stones
     const cl = await t.ev(`__p.places('wei').cross`); await t.ev(`__p.placeAt(${cl[0] - 6}, ${cl[1] + 2})`); await t.sleep(2200);
-    await t.ev(`__p.placeAt(${w.pool[0]}, ${w.pool[1] - .9})`); await t.sleep(2200); const s1 = (await toy('stenen')).sung; await t.ev(`__p.keys(['d'])`); await t.sleep(5200); await t.ev(`__p.keys([])`);
-    const s2 = (await toy('stenen')).sung; ok(s2 - s1 >= 3, `walking over the pool: the stones sing (${s2 - s1} notes)`); await t.shot('tmp-shots/y-stones-land.png');
+    await t.ev(`__p.placeAt(${w.gorge[0]}, ${w.gorge[1]})`); await t.sleep(2200); const s1 = (await toy('stenen')).sung; await t.ev(`__p.keys(['w'])`); await t.sleep(5200); await t.ev(`__p.keys([])`);
+    const s2 = (await toy('stenen')).sung; ok(s2 - s1 >= 3, `walking up the gorge: the stones sing (${s2 - s1} notes)`); await t.shot('tmp-shots/y-stones-land.png');
     // the balloon
     await t.ev(`__p.placeAt(${w.balloon[0]}, ${w.balloon[1]})`); await t.sleep(2400); await tapOn('ballon'); ok(await until(`__p.toy('ballon').mode === 'up'`, 5), 'a tap on the balloon: she climbs in and it goes up');
     ok(await until(`__p.toy('ballon').mode === 'top'`, 9), 'up to the top of its rope'); await t.sleep(2500); const cam = await t.ev('__p.cam()'); ok(cam.pos[1] > 40, `the camera has gone far back (${cam.pos[1].toFixed(0)} high)`); await t.shot('tmp-shots/y-balloon-top-land.png'); { const st = await t.ev('__p.stats()'); console.log(`     (from the balloon: ${st.calls} draws, ${(st.tris / 1000).toFixed(0)}k triangles, ${st.fps.toFixed(0)} frames a second here)`); }

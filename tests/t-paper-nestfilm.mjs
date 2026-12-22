@@ -15,10 +15,10 @@ export default async function (t) {
     await point('The meadow: the egg to the nest on the hill');
     const w = await t.ev(`__p.places('wei')`);
     await t.ev(`__p.placeAt(${w.climb[0]}, ${w.climb[1]})`); await t.sleep(2500);
-    for (const i of [1, 2, 3]) {
+    for (const i of [1, 2, 3, 4]) {
       await t.ev(`__p.tap('klimwand${i}')`);
-      if (i === 3) for (let k = 0; k < 6; k++) { await t.sleep(500); await shot(`climb3-${k}`); }
-      await until(`__p.info().girl[2] > ${[3.0, 4.0, 5.4][i - 1]} && !__p.info().playing`, 20);
+      if (i === 4) for (let k = 0; k < 6; k++) { await t.sleep(500); await shot(`climb3-${k}`); }
+      await until(`__p.info().girl[2] > ${[3.1, 6.3, 9.3, 12.1][i - 1]} && !__p.info().playing`, 20);
     }
     for (let k = 0; k < 3; k++) { await t.sleep(700); await shot(`top-${k}`); }
   }

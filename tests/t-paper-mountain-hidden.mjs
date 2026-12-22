@@ -34,8 +34,8 @@ export default async function (t) {
   const w = await t.ev(`__p.places('wei')`),
     ox = 0,
     oz = 0;
-  // up the three climbing walls and down again (climbwall.js), each by a tap on its stones
-  const legs = ['klimwand1', 'klimwand2', 'klimwand3', 'klimwand3', 'klimwand2', 'klimwand1'];
+  // up the four climbing walls and down again (climbwall.js), each by a tap on its stones
+  const legs = ['klimwand1', 'klimwand2', 'klimwand3', 'klimwand4', 'klimwand4', 'klimwand3', 'klimwand2', 'klimwand1'];
   await t.ev(`__p.placeAt(${w.climb[0]}, ${w.climb[1]})`);
   await t.sleep(2000);
   const worst = {};

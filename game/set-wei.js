@@ -11,10 +11,15 @@
 //                    and she makes a cake at its door, bakeui.js), the windy knoll with the kite, the sheep's pasture, the
 //                    cows' paddock, a hay heap with rabbits round it, the trampoline. The beach's bridge leaves its south
 //                    shore, the jetty a little cove in the south-east
-//   the valley       where the island narrows again: a green floor between two rocks, a brook from the pool, the goat
-//   the waterfall    under the mountain: a cliff, falling water, a pool crossed by five stepping stones that each sing a
-//                    note, the painter, the otter; the giant asleep on the south lawn; the balloon on its rope
-//   the mountain     three climbing walls behind the waterfall up to the nest
+//   the gorge        east of the farm the mountains rise from shore to shore, and one narrow gorge runs through them, a
+//                    stream on its floor: she crosses it on fourteen stepping stones that each sing a note (in order they
+//                    play a tune). At its end water pours off a rock arch across it: she walks through the curtain (it
+//                    parts round her), and the bell's cave is tucked in the rock just before it (since 2026-12-22,
+//                    docs/islands/wei-east-plan.md)
+//   the basin        out of the curtain the camera looks up at the tall mountain. At its foot a meadow: the sleeping giant,
+//                    a tarn with the otter, the painter, the balloon, the goat up on the first ledge
+//   the mountain     four tiers, a climbing wall up each, a rope bridge over a chasm and two rock pillars to hop across on
+//                    the way; the nest on the top, and a zipline from there all the way down to the meadow
 // Shapes are cut by hand; real ground, real trees and flowers; nothing here is a grey stand-in.
 import { wanderer } from './candy.js';
 import { CARDS3 } from './cards3.js';
@@ -36,7 +41,8 @@ import {
   edgeMat,
   whiteEdge,
   grassMap,
-  grassBump
+  grassBump,
+  clamp
 } from './kit.js';
 import { jetty } from './jetty.js';
 import { cottage, meadow, bouquet, lantern, GROUND } from './props.js';
@@ -62,16 +68,18 @@ import { nest } from './hatch.js';
 import { summit } from './mountain.js';
 import { climbWall } from './climbwall.js';
 import { befriend } from './companion.js';
-import { weiLand, shoreThrough, inset, BACK, WEI_EAST } from './lands.js';
+import { weiLand, shoreThrough, inset, BACK } from './lands.js';
 import { giant, ZED } from './giant.js';
+import { hopWay, curtain, caveMouth } from './gorge.js';
+import { ropeBridge, crags, waterSlide } from './peak.js';
 
 const H_SAND = -0.32,
   H_GRASS = 0,
-  H_C4 = 5.6,
-  H_TOPM = 8.2; // (the mountain's two upper tiers: 4.1 and 5.5 until 2026-12-19, Oscar: "the mountain could be much higher
-// and with nice camera movement it could feel like a real climb")
-/** how far east everything at the waterfall and on the mountain lies from where it stood before 2026-12-20 (lands.js) */
-const MX = WEI_EAST;
+  H_T1 = 3.2,
+  H_T2 = 6.4,
+  H_T3 = 9.4,
+  H_TOPM = 12.2; // (the mountain's tiers. Its top was 8.2 until 2026-12-22, Oscar: "when we exit the narrow passage, we can
+// look up and we see the very tall mountain")
 const COL = {
   path: '#e6e1d6',
   rock: '#bdb6c9',
@@ -304,117 +312,170 @@ export default {
       6,
       0.12
     );
-    // the valley's rocks: along its north side a heap of tall boulders of the mountain's own stone, running out into the
-    // sea as a headland; along its south side a few low ones (low, so the camera looks over them into the valley). Each
-    // boulder a hand-cut piece of card, the tall ones capped with grass. [middle, half sizes, height]
-    const BOULDERS = [
-      [32.6, -5.7, 1.6, 1.4, 1.3],
-      [35.4, -6.7, 2.2, 1.6, 1.6],
-      [34.4, -4.4, 1.7, 1.4, 2.0],
-      [36.6, -4.1, 1.9, 1.3, 2.6],
-      [39.6, -6.4, 2.4, 1.8, 1.9],
-      [38.8, -4.0, 1.8, 1.25, 2.2],
-      [41.0, -4.6, 1.9, 1.4, 2.8],
-      [42.9, -6.6, 1.7, 1.9, 2.1],
-      [37.7, -3.1, 0.8, 0.45, 0.62],
-      [35.7, 3.7, 1.2, 0.9, 0.6],
-      [37.6, 3.3, 1.4, 1.0, 0.9],
-      [39.8, 3.5, 1.5, 1.1, 0.7],
-      [42.0, 4.5, 1.3, 1.4, 1.0],
-      [38.7, 5.1, 1.6, 1.2, 0.55],
-      [41.4, 6.3, 1.4, 1.0, 0.62]
-    ].map(([cx, cz, rx, rz, h], i) => ({ pts: blob(cx, cz, rx, rz, 4720 + i, 26, 0.12), h }));
-    const onRock = (x, z, m = 0) => BOULDERS.some(b => inPoly(b.pts, x, z) || (m && edgeDist(b.pts, x, z) < m));
+    /* ---------------- the gorge: the one way through the mountains east of the farm ---------------- */
+    // (docs/islands/wei-east-plan.md) Its middle line bends a little, so its far end is not seen from its mouth; it is a
+    // little narrower in the middle. The rock on each side is cut in pieces of different heights, a ragged skyline, each
+    // reaching back to (and a little into) the sea. Just before the curtain at its east end a niche in the north wall
+    // holds the mouth of the bell's cave (set-grot.js)
+    const GC = [
+        [32.6, 0.45],
+        [36.4, 0.2],
+        [39.2, -0.5],
+        [42.0, -0.9],
+        [44.6, -0.7],
+        [46.2, -0.5],
+        [47.6, -0.45]
+      ],
+      CURTAIN_X = 45.9,
+      CAVE = [44.85, 0.5, 1.05]; // (the niche: its middle x, half its width, how deep)
+    const gcz = x => {
+      if (x <= GC[0][0]) return GC[0][1];
+      for (let i = 0; i < GC.length - 1; i++)
+        if (x <= GC[i + 1][0]) {
+          const k = ss((x - GC[i][0]) / (GC[i + 1][0] - GC[i][0]));
+          return GC[i][1] + (GC[i + 1][1] - GC[i][1]) * k;
+        }
+      return GC[GC.length - 1][1];
+    };
+    const ghw = x => 1.38 - 0.16 * Math.sin(((x - 33) / 14) * Math.PI),
+      gN0 = x => gcz(x) - ghw(x),
+      // (its west side slants open, so the camera in the gorge sees into it)
+      gN = x => gN0(x) - (x < CAVE[0] + CAVE[1] ? CAVE[2] * clamp((x - CAVE[0] + CAVE[1] + 1.35) / 1.0, 0, 1) : 0),
+      gS = x => gcz(x) + ghw(x),
+      edge = (f, xa, xb) => {
+        const out = [];
+        for (let x = xa; x < xb; x += 0.2) out.push([x, f(x)]);
+        // (the niche's east side straight up and down)
+        for (const x of [CAVE[0] + CAVE[1]])
+          if (x > xa && x < xb && f === gN) out.push([x - 0.001, gN(x - 0.002)], [x + 0.001, gN0(x)]);
+        out.sort((a, b) => a[0] - b[0]);
+        out.push([xb, f(xb)]);
+        return out;
+      };
+    // [outline, height]: north, then south, west to east
+    const RIDGES = [
+      [[...edge(gN, 33.0, 37.8), [38.0, -6.4], [37.7, -11.2], [35.4, -10.6], [34.2, -9.6], [33.0, -8.9], [32.7, -4.0]], 4.2],
+      [[...edge(gN, 37.4, 41.8), [42.0, -6.0], [41.8, -12.0], [39.6, -11.4], [37.5, -11.4], [37.3, -5.0]], 5.4],
+      [[...edge(gN, 41.4, 45.2), [45.4, -6.5], [45.4, -14.2], [43.4, -12.6], [41.5, -12.2], [41.2, -5.5]], 4.7],
+      [[...edge(gN, 44.9, 47.6), [48.0, -1.8], [48.2, -4.0], [47.9, -8.4], [47.4, -15.4], [45.2, -15.2], [44.7, -7.0]], 5.6],
+      [[...edge(gS, 33.6, 38.0), [38.2, 5.9], [35.8, 6.6], [33.6, 7.2], [33.3, 3.2]], 3.6],
+      [[...edge(gS, 37.6, 42.2), [42.4, 4.4], [39.4, 5.6], [37.4, 6.1]], 4.6],
+      [[...edge(gS, 41.8, 45.4), [45.5, 4.3], [43.4, 4.3], [41.6, 4.7]], 4.0],
+      // (the last one ends with the arch: out of the waterfall it is open to the south at once)
+      [[...edge(gS, 45.2, 46.4), [46.5, 3.2], [45.2, 4.3]], 4.3],
+      // a few higher crags on top, so the skyline is not a row of tables
+      [blob(39.6, -7.6, 1.5, 1.8, 4731, 24, 0.12), 6.6],
+      [blob(46.4, -8.6, 1.2, 2.2, 4732, 24, 0.12), 7.0],
+      [blob(39.8, 3.2, 1.2, 1.1, 4733, 24, 0.12), 5.5],
+      [blob(35.0, -6.6, 1.1, 1.4, 4734, 24, 0.12), 5.0]
+    ].map(([pts, h]) => ({ pts, h }));
+    // the stream between them, and the niche's floor
+    const GORGE = [...edge(gN0, 32.6, 46.9), ...edge(gS, 32.6, 46.9).reverse()],
+      NICHE = [
+        [CAVE[0] - CAVE[1] - 0.33, gN(CAVE[0]) + 0.01],
+        [CAVE[0] + CAVE[1] - 0.01, gN(CAVE[0]) + 0.01],
+        [CAVE[0] + CAVE[1] - 0.01, gN0(CAVE[0] + CAVE[1]) + 0.95],
+        [CAVE[0] - CAVE[1] + 0.01, gN0(CAVE[0] - CAVE[1]) + 0.95],
+        [CAVE[0] - CAVE[1] - 1.3, gN0(CAVE[0] - CAVE[1] - 1.3) + 0.02]
+      ];
+    // the mountain's tiers (each [outline, height]): the first in two halves with a chasm between them (the rope bridge
+    // crosses it), the second on each half (two rock pillars stand in the chasm between them), the third on the west half,
+    // and the top on that. A climbing wall up each face (below)
+    const T1W = blob(50.8, -9.6, 3.0, 4.2, 411, 13, 0.09),
+      T1E = blob(59.0, -9.2, 3.2, 4.0, 412, 14, 0.09),
+      T2E = blob(59.4, -11.2, 2.8, 2.4, 413, 12, 0.09),
+      T2W = blob(51.2, -11.8, 2.2, 2.0, 414, 11, 0.09),
+      T3 = blob(51.6, -13.4, 2.35, 1.35, 415, 10, 0.08),
+      TOPM = blob(51.7, -14.6, 2.0, 1.05, 416, 10, 0.07),
+      TIERS = [
+        [T1W, H_T1],
+        [T1E, H_T1],
+        [T2E, H_T2],
+        [T2W, H_T2],
+        [T3, H_T3],
+        [TOPM, H_TOPM]
+      ],
+      TARN = blob(59.5, -2.2, 2.0, 1.3, 412, 40, 0.05),
+      NEST_AT = [51.2, -14.7];
+    const onRock = (x, z, m = 0) =>
+      [...RIDGES.map(r => r.pts), ...TIERS.map(t => t[0])].some(q => inPoly(q, x, z) || (m && edgeDist(q, x, z) < m));
     root.add(slab(SAND, H_GRASS, 0.87, MEADOW, edgeMat)); // (no beach round the meadow: the grass goes right to the water. Oscar: "i dont think we even need a coastline for meadow")
     {
-      const CAP = paper('#b7bf72');
-      BOULDERS.forEach(({ pts, h }, i) => {
+      const CAP = paper('#b7bf72'),
+        MOSS = paper('#a9b878');
+      RIDGES.forEach(({ pts, h }, i) => {
         root.add(slab(pts, h, h + 0.9, P(i % 2 ? 'rock2' : 'rock'), P(i % 2 ? 'rock' : 'rock2')));
-        if (h >= 1.9) root.add(slab(inset(pts, 0.3), h + 0.01, 0.01, CAP, CAP));
+        root.add(slab(inset(pts, 0.3), h + 0.01, 0.01, CAP, CAP));
       });
+      // the stream: pale water a little under the grass, foam round each stone (the stones are hopWay's, below)
+      root.add(slab(GORGE, H_GRASS + 0.012, 0.012, P('water'), whiteEdge)); // (over the meadow's sheet, which runs under it)
+      root.add(slab(NICHE, H_GRASS + 0.06, 0.2, P('rock2'), P('rock')));
+      TIERS.forEach(([pts, h], i) => {
+        root.add(slab(pts, h, h + 0.9, P(i % 2 ? 'rock2' : 'rock'), P(i % 2 ? 'rock' : 'rock2')));
+        root.add(slab(inset(pts, 0.25), h + 0.01, 0.01, i === TIERS.length - 1 ? MOSS : CAP, CAP));
+      });
+      root.add(slab(TARN, H_GRASS + 0.02, 0.02, P('water'), whiteEdge));
+      // the arch the curtain pours off, from rock to rock over the gorge
+      const ax0 = CURTAIN_X - 0.45,
+        ax1 = CURTAIN_X + 0.4;
+      root.add(
+        slab(
+          [
+            [ax0, gN0(ax0) - 0.6],
+            [ax1, gN0(ax1) - 0.6],
+            [ax1, gS(ax1) + 0.6],
+            [ax0, gS(ax0) + 0.6]
+          ],
+          4.9,
+          1.5,
+          P('rock2'),
+          P('rock')
+        )
+      );
     }
-    /* ---------------- the waterfall: a cliff of pale stone, water falling in paper strips, a pool, five stones that sing ---------------- */
-    const CLIFF = blob(23.5 + MX, -7.6, 5.8, 2.3, 411, 44, 0.06),
-      POOL = blob(23.5 + MX, -3.1, 4.5, 2.15, 412, 44, 0.05),
-      H_T1 = 3.1;
-    // the first tier is as tall as the waterfall (Oscar: "the first climb can also be like the entire height of the
-    // waterfall. the watefall is like not connected to part of the mountain"): the water comes over its lip and runs down
-    // its whole face into the pool. (It was three low tiers, and the fall hung in the air in front of the upper two)
-    root.add(slab(CLIFF, H_T1, H_T1, P('rock'), P('rock2')));
-    // the mountain goes on up (Oscar, 2026-11-30: "the mountain could be much higher ... once on top, we could find the nice
-    // hatching spot there"): two more tiers behind, each a step further back, reaching down into the sea behind the island,
-    // and on the top the nest, with nothing but sea and sky behind it
-    const CLIFF4 = blob(23.4 + MX, -9.4, 2.9, 1.2, 415, 36, 0.06),
-      TOPM = blob(23.8 + MX, -10.75, 2.45, 1.35, 416, 36, 0.05);
-    root.add(slab(CLIFF4, H_C4, H_C4 + 0.6, P('rock2'), P('rock')));
-    root.add(slab(TOPM, H_TOPM, H_TOPM + 0.6, P('rock'), P('rock2')));
-    // each tier wears a cap of grass a little in from its edge, so it reads as a mountain with rock faces, not a cake; the top a softer moss
-    {
-      const MOSS = paper('#a9b878'),
-        CAP = paper('#b7bf72');
-      root.add(slab(blob(23.8 + MX, -10.8, 2.1, 1.05, 417, 32, 0.05), H_TOPM + 0.012, 0.012, MOSS, MOSS));
-      for (const [b, h] of [
-        [blob(23.5 + MX, -8.0, 5.2, 1.7, 418, 40, 0.07), H_T1],
-        [blob(23.4 + MX, -9.55, 2.4, 0.75, 421, 32, 0.07), H_C4]
-      ])
-        root.add(slab(b, h + 0.01, 0.01, CAP, CAP));
-    }
-    root.add(slab(POOL, H_GRASS + 0.02, 0.02, P('water'), whiteEdge));
-    const fallZ = (() => {
-      let z = -7.6;
-      for (const x of [22.3, 22.9, 23.5, 24.1, 24.7].map(x => x + MX))
-        for (let v = -7.6; v < -4; v += 0.01) if (inPoly(CLIFF, x, v)) z = Math.max(z, v);
-      return z;
-    })(); // (in front of the cliff all along its width: where the cliff bulged, it covered a corner of the water)
-    const fall = [0, 1, 2].map(ph => {
-      const g = new THREE.Group();
-      g.userData.live = true;
-      g.visible = ph === 0;
-      g.position.set(23.5 + MX, 0, fallZ + 0.04);
-      root.add(g);
-      const back = card(rect(-1.15, 0.02, 1.15, 3.1), 0.03, P('fall'));
-      g.add(back);
-      for (let i = 0; i < 9; i++) {
-        const x = -1.0 + i * 0.25,
-          top = 3.05 - ((i * 7 + ph * 5) % 9) * 0.31,
-          len = 0.5 + ((i * 3 + ph) % 4) * 0.22,
-          st = card(rect(x - 0.05, Math.max(0.05, top - len), x + 0.05, top), 0.02, P('foam'));
-        st.position.z = 0.03;
-        g.add(st);
-      }
-      for (let i = 0; i < 5; i++) {
-        const f = new THREE.Mesh(new THREE.CircleGeometry(0.2 + ((i + ph) % 3) * 0.06, 10), P('foam'));
-        f.rotation.x = -Math.PI / 2;
-        f.position.set(-0.9 + i * 0.45 + (ph - 1) * 0.08, 0.05, 0.35 + ((i + ph) % 2) * 0.22);
-        g.add(f);
-      }
-      S.glue(g);
-      return g;
-    });
-    const stones = [20.1, 21.8, 23.5, 25.2, 26.9].map((x0, i) => {
-      const x = x0 + MX,
-        g = new THREE.Group();
-      g.userData.live = true;
-      g.position.set(x, 0, -3.0 + (i % 2 ? 0.18 : -0.12));
-      root.add(g);
-      const st = slab(circlePts(0.5, 420 + i, 16), H_GRASS + 0.09, 0.09, P('stone'), P('rock'));
-      g.add(st);
-      S.glue(g);
-      return { g, x, z: g.position.z, dip: 0, on: false };
-    });
+    // the cave's mouth in the niche's east side, dark, right beside the falling water: it looks west, at whoever comes over
+    // the stones (set-grot.js is behind it)
+    const MOUTH = [CAVE[0] + CAVE[1], gN0(CAVE[0] + CAVE[1]) - 0.5];
+    caveMouth(S, MOUTH[0] - 0.04, H_GRASS + 0.06, MOUTH[1], 0.8, 1.25, -Math.PI / 2);
 
     S.sea({ land: [SAND], wavesUnderLand: true, x0: -34, x1: 92, z0: -52, z1: 38, deep: [230, 180, 0, 0], fine: 1.8 });
 
-    // where she can stand: the first floor that holds the spot counts
-    S.floorBox(H_GRASS + 0.09, 18.9 + MX, -3.4, 28.1 + MX, -2.7); // the way over the pool: she hops from stone to stone (the hop is in step, below)
-    S.door('waterval', [22.6 + MX, fallZ - 0.1, 24.4 + MX, fallZ + 0.75], [23.5 + MX, fallZ + 1.5], [0, -1], true, null, H_GRASS); // (only down in the pool: not from the mountain's first ledge above it)   // under the fall: the way into the cave behind it (set-grot.js); she has to swim there
-    // (each tier keeps her a step off its rock face from below: she stood half inside it; the valley's rocks the same, too
-    // high to step onto)
-    S.floor(H_TOPM, TOPM, 0, 0, 0.32);
-    S.floor(H_C4, CLIFF4, 0, 0, 0.32);
-    S.floor(H_T1, CLIFF, 0, 0, 0.32);
-    for (const { pts, h } of BOULDERS.slice().sort((a, b) => b.h - a.h)) S.floor(h, pts, 0, 0, 0.32);
-    S.water(H_GRASS, POOL); // the pool is light water: she swims in it, snorkel or not
+    // where she can stand: the first floor that holds the spot counts. (Each rock keeps her a step off its face from below:
+    // she stood half inside it)
+    // the cave's niche: at its back the door into the cave behind the waterfall (set-grot.js)
+    S.floor(H_GRASS + 0.09, NICHE);
+    // the gorge's fourteen stepping stones, each singing a note: in order from the farm they play "Twinkle, twinkle"
+    // (Claude's); off them the stream (no floor: she cannot go in it)
+    const TWINKLE = [523.3, 523.3, 784, 784, 880, 880, 784, 698.5, 698.5, 659.3, 659.3, 587.3, 587.3, 523.3];
+    const gorgeWay = hopWay(
+      S,
+      TWINKLE.map((_, i) => {
+        const x = 33.4 + i * 1.0;
+        return [x, gcz(x) + (i % 2 ? 0.1 : -0.08), 0.37];
+      }),
+      H_GRASS + 0.09,
+      { notes: TWINKLE, seed: 4800, reach: 0.95, mats: [P('stone'), P('rock')], depth: 0.2, width: 1.1 }
+    );
+    S.guide((ix, iz, own) => (own ? (gorgeWay.guide(ix, iz) ?? pillarWay.guide(ix, iz)) : null));
+    S.floor(H_GRASS, GORGE).fn = () => null;
+    // the mountain's two treats on the way up (peak.js): a rope bridge over the chasm between the first tier's halves, and
+    // two rock pillars to hop across between the second's (the floors before the rock's, so they count there)
+    const bridge = ropeBridge(S, [53.2, -7.5], [56.3, -7.5], H_T1);
+    const pillarWay = hopWay(
+      S,
+      [
+        [56.95, -11.45, 0.35],
+        [55.65, -11.5, 0.36],
+        [54.35, -11.55, 0.36],
+        [53.05, -11.6, 0.35]
+      ],
+      H_T2,
+      { seed: 4820, reach: 0.3, band: 0.6, depth: H_T2 + 0.9, mats: [P('rock2'), P('rock')], hop: 0.42, skip: [0, 3] }
+    );
+    S.door('waterval', [MOUTH[0] - 0.8, gN(CAVE[0]), MOUTH[0] + 0.1, MOUTH[1] + 0.25], [CAVE[0] - 0.55, gN0(CAVE[0]) + 0.5], [0, 1], true, null);
+    for (const [pts, h] of TIERS.slice().reverse()) S.floor(h, pts, 0, 0, 0.32);
+    for (const { pts, h } of RIDGES.slice().sort((a, b) => b.h - a.h)) S.floor(h, pts, 0, 0, 0.32);
+    S.water(H_GRASS, TARN); // the tarn is light water: she swims in it, snorkel or not
     // the farm's rolling ground: a floor whose height is read off the grid (null off the land: the sea)
     {
       const f = S.floor(1, rect(G0[0], G0[1], G0[0] + (GN[0] - 1) * GD, G0[1] + (GN[1] - 1) * GD));
@@ -495,17 +556,14 @@ export default {
         [[[21.4, -1.3], [20.2, -0.4], [19.2, 2.2], [19.6, 6.0], onBeach, toBeach], 0.8],
         [[[19.4, 4.6], [22.6, 6.0], [25.4, 7.6], onJetty, toJetty], 0.6]
       ],
-      VALLEY_TRACK = [
-        [33.4, -0.45],
-        [36.6, -0.3],
-        [40.2, -0.6],
-        [43.8, -1.2],
-        [46.6, -2.0],
-        [49.2, -2.6]
+      GORGE_TRACK = [
+        [29.8, -0.4],
+        [31.4, 0.2],
+        [32.8, 0.45]
       ],
       // the farmyard, trodden all over before the farmhouse
       YARD = blob(22.6, -13.0, 7.2, 5.0, 431, 48, 0.05);
-    FARM_TRACKS.push([VALLEY_TRACK, 0.85]);
+    FARM_TRACKS.push([GORGE_TRACK, 0.85]);
     // the cart track from the corn's gate into the yard and up to the front door
     FARM_TRACKS.push([
       [
@@ -520,16 +578,11 @@ export default {
     ]);
     for (const [line, w] of FARM_TRACKS) laid.push(ribbon(line, w, 433));
     laid.push(YARD, NOTCHES[1].flare, NOTCHES[2].flare);
-    // the brook: out of the pool's south-west, along the valley's floor under the low rock, and out to the sea at the
-    // valley's west mouth (it never crosses the track)
+    // the brook: the gorge's stream, out of its mouth and south along the rock's foot to the sea (it never crosses the track)
     const BROOK = [
-      [51.05, -2.05],
-      [47.8, 0.5],
-      [44.5, 1.3],
-      [40.5, 1.45],
-      [37.0, 1.5],
-      [34.4, 1.8],
-      [33.5, 3.4],
+      [32.75, 0.9],
+      [32.9, 2.2],
+      [33.2, 3.4],
       [33.3, 4.05]
     ];
     {
@@ -564,7 +617,6 @@ export default {
       root.add(slab(pts, H_GRASS + 0.014, 0.014, P('water'), whiteEdge));
       laid.push(pts);
     }
-    stepping([[28.45 + MX, -2.85]], 455); // from the last singing stone onto the bank
 
     // the farm's ground: one sheet of paper over the grid, its trodden ways painted into it a paler green, lit by its own
     // slopes so the swells show
@@ -782,8 +834,8 @@ export default {
     cart(S, 27.4, G(27.4, -8.6), -8.6);
     // (no fence along the yard's front: with the pens just below it, two fences ran side by side. Oscar, 2026-12-22)
     bake = bakeryGame(S, bakery, [HOUSE[0], HOUSE[1] + 1.8], [HOUSE[0] - 1.9, HOUSE[1] + 1.9]);
-    // the meadow's animals (Oscar: "meadow needs more animals"): a cow and her calf in their paddock, the goat in the valley
-    // under its rock (goats belong on rocks) (candy.js wanderer)
+    // the meadow's animals (Oscar: "meadow needs more animals"): a cow and her calf in their paddock, the goat up on the
+    // mountain's first ledge, over the rope bridge (goats belong on rocks) (candy.js wanderer)
     const field = {
       piglet: wanderer(
         S,
@@ -836,9 +888,9 @@ export default {
         S,
         CARDS3.geit,
         [
-          [35.6, -1.9],
-          [38.0, -1.7],
-          [40.2, -2.0]
+          [57.6, -6.4],
+          [60.4, -6.6],
+          [59.2, -7.7]
         ],
         'geit',
         () => S.sfx.bleat()
@@ -850,7 +902,7 @@ export default {
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
     // the kite on the windy knoll's top: run up there and it climbs, the wind holds it (on the farm's lower ground it is too still)
     const theKite = kite(S, KNOLL[0] + 0.3, G(KNOLL[0] + 0.3, KNOLL[1] - 0.1), KNOLL[1] - 0.1, (wx, wz) => Math.hypot(wx - S.at(KNOLL)[0], wz - S.at(KNOLL)[1]) < 3.2),
-      theBalloon = balloon(S, 28.4 + MX, H_GRASS + 0.03, 2.2),
+      theBalloon = balloon(S, 61.0, H_GRASS + 0.03, 1.0),
       bunch = bouquet(S);
     // the meadow's flowers, wheat and dandelion clocks: cut-paper cards that turn to the camera, every one can be picked (cardfield.js)
     const flora = cardField(S, { lavender: LAVENDER, poppy: POPPY, wheat: WHEAT, dandelion: DANDELION }, bunch);
@@ -858,7 +910,7 @@ export default {
     const found = 0; // (the otter brought up the snorkel once; now it is in the beach's treasure, beach2.js)
     const folk = {
       bakker: baker(S, TABLE[0] - 1.75, TABLE[1], -1), // (at the long table's end)
-      schilder: painter(S, 17.4 + MX, -5.2), // on the pool's west bank, facing the fall, her easel between her and the water
+      schilder: painter(S, 53.2, -2.9), // in the basin just out of the gorge, painting the mountain
       fluitist: musician(S, 'fluitist', PEOPLE2.fluitist, PROPS2.noot2, TABLE[0] + 1.95, TABLE[1] + 0.1, {
         // (at the long table's other end: the picnic's music)
         rim: [TABLE[0] + 2.0, TABLE[1] + 0.4, 2.0, 1.7],
@@ -883,12 +935,12 @@ export default {
       }),
       /* the meadow's companion: it bounds along after her (companion.js) */ otter: otter(
         S,
-        21.6 + MX,
-        -1.75,
+        60.5,
+        -2.6,
         [
-          [21.6 + MX, -1.75],
-          [25.6 + MX, -1.9],
-          [21.6 + MX, -4.3]
+          [60.5, -2.6],
+          [60.0, -2.9],
+          [60.8, -2.2]
         ],
         null
       ) /* (it no longer brings up the snorkel: that lies in the beach's treasure now) */
@@ -912,7 +964,7 @@ export default {
       laid.push(blob(mx, mz, 1.5, 1.1, 87, 32, 0.06));
       herd.varken = pig(S, mx, mz);
     }
-    herd.reus = giant(S, 21.2 + MX, H_GRASS, 6.4); // the old giant asleep in the grass on the south shore (giant.js); (east and in a little: his hat lay over the edge, Oscar)
+    herd.reus = giant(S, 55.9, H_GRASS, 6.5); // the old giant asleep in the basin's south grass, under the mountain (giant.js)
     const CLEAR = [-5.8, -1.6]; // the corn's round clearing
     // who hides in the corn (farmbits.js): the hen's nest in the south of the field, the rabbit's three hiding places in
     // the north, each between two of the lamb's spots; a little hollow among the stalks for each
@@ -923,26 +975,26 @@ export default {
         [-6.0, -3.4]
       ],
       HOLLOWS = [[...NEST, 0.8], ...BUNNY.map(([x, z]) => [x, z, 0.42])];
-    for (const [cx, cz] of [[10.9, -7.6], [16.6, -4.4], [28.0 + MX, -2.0], CLEAR]) S.coinAt(cx, cz); // coins lying about: on the knoll's top, in the sheep's pasture, at the far end, in the corn's round clearing
-    // A little hoard in the grassy passage behind the western shoulder.
+    for (const [cx, cz] of [[10.9, -7.6], [16.6, -4.4], [60.9, 3.6], CLEAR]) S.coinAt(cx, cz); // coins lying about: on the knoll's top, in the sheep's pasture, in the basin's far corner, in the corn's round clearing
+    // a little hoard on the second ledge's west half, for who hopped the pillars to it
     for (const [x, z] of [
-      [48.4, -9.6],
-      [48.9, -10.1],
-      [49.5, -10.45],
-      [50.1, -10.55],
-      [50.65, -10.15]
+      [52.7, -10.5],
+      [52.2, -10.2],
+      [51.6, -10.1],
+      [51.0, -10.2],
+      [50.4, -10.4]
     ])
       S.coinAt(x, z);
     // the nest on the mountain's top, where the egg hatches once the sun is put to bed (hatch.js); then the girls hug the
     // baby, and from up there her mama's stars light up in the sky, and a shooting star falls away south (mountain.js)
     {
-      herd.summit = summit(S, (x, z) => inPoly(TOPM, x - OX, z - OZ), [23.8 + MX, H_TOPM, -10.75], [23.5 + MX, -10.75]);
-      herd.nest = nest(S, 23.5 + MX, H_TOPM, -10.75, {
-        drop: 10.7,
+      herd.summit = summit(S, (x, z) => inPoly(TOPM, x - OX, z - OZ), [52.1, H_TOPM, -14.7], NEST_AT);
+      herd.nest = nest(S, NEST_AT[0], H_TOPM, NEST_AT[1], {
+        drop: 14.7,
         sun: [-0.4, 1.1, -8.6],
-        sisterFrom: [25.6 + MX, -10.4], // (she comes running in over the top: no steps up there any more)
+        sisterFrom: [53.0, -14.4], // (she comes running in over the top: no steps up there any more)
         toTop: then => (toTop ? toTop(then) : then()), // (a tap on the sun from lower down: up the walls first)
-        sisterWall: () => walls[2], // (her sister climbs up the last wall for the hatching, and down it after the stars)
+        sisterWall: () => walls[3], // (her sister climbs up the last wall for the hatching, and down it after the stars)
         beacon: true,
         after: done => herd.summit.start(done)
       });
@@ -959,11 +1011,11 @@ export default {
       [5.85, -3.8],
       [6.55, -4.15],
       [5.15, -4.6],
-      [26.1 + MX, 6.4],
-      [26.9 + MX, 6.1],
-      [26.5 + MX, 7.0],
-      [27.3 + MX, 6.8],
-      [25.9 + MX, 7.1]
+      [55.6, 2.9],
+      [56.4, 2.6],
+      [56.0, 3.5],
+      [56.9, 3.4],
+      [55.2, 3.7]
     ];
     // a tap: she picks one, like any flower; walking through one blows its seeds off, and it is a bare stalk for a while.
     // The seeds are little paper parachutes that ride the meadow's wind a long way before they come down (walkfx.js;
@@ -999,7 +1051,7 @@ export default {
     const flies = {
       vlinder1: butterfly(S, -12.4, 1.0, 'w1'),
       vlinder2: butterfly(S, 6.0, 2.4, 'w2', '#bba6ea', '#f6efe2'),
-      vlinder3: butterfly(S, 22.0 + MX, 0.6, 'w3', '#f2c65c', '#e98f8f')
+      vlinder3: butterfly(S, 55.0, 1.0, 'w3', '#f2c65c', '#e98f8f')
     };
 
     /* ---------------- planting, composed ----------------
@@ -1011,7 +1063,7 @@ export default {
          3. Tall things (golden grass, trees) stand at the back and the sides. Trees stand in groves of two or three of one
             colour, with tufts at their feet; none where it would hide her on a path.
        Every patch is placed by hand here; only the places inside a patch are left to chance. */
-    const rocky = (x, z, m = 0.35) => onRock(x, z, m) || [POOL, CLIFF].some(q => inPoly(q, x, z) || edgeDist(q, x, z) < m);
+    const rocky = (x, z, m = 0.35) => onRock(x, z, m) || [GORGE, TARN].some(q => inPoly(q, x, z) || edgeDist(q, x, z) < m);
     const bare = (x, z) =>
       inPoly(GRASS, x, z) &&
       edgeDist(GRASS, x, z) > 0.35 &&
@@ -1284,10 +1336,7 @@ export default {
       [25.6, -22.6, 0.95], // behind the farmhouse and barn
       [30.8, -18.6, 1.0],
       [27.4, -14.6, 1.5], // the yard's own tree, beyond the long table
-      [17.4 + MX, -12.0, 1.1],
-      [18.6 + MX, -12.9, 0.95], // north-west of the mountain
-      [27.4 + MX, -12.4, 1.05],
-      [28.6 + MX, -11.4, 1.15] // behind the mountain
+
     ].map(([x, z, r]) => [x, z, G(x, z), r]);
     LONE.forEach(([x, z, y, r], k) => {
       S.umbrella(x, z, y, r, ['#7f9d5e', '#6f9057', '#86a466'][k % 3], '#a3bf76', 470 + k);
@@ -1297,12 +1346,12 @@ export default {
     const grass = meadow(S, spots.length, () => spots[si++] || null, 462, 0, ['#7f9d5e', '#8fb06c', '#86a466'], bunch);
     // golden grass in tufts along the back of each tier, where it never hides her
     for (const [cx, cz, h, n] of [
-      [21.0 + MX, -8.4, H_T1, 4],
-      [27.6 + MX, -7.6, H_T1, 4],
-      [21.6 + MX, -9.9, H_C4, 4],
-      [25.6 + MX, -10.0, H_C4, 2],
-      [22.2 + MX, -11.4, H_TOPM, 4],
-      [25.3 + MX, -11.3, H_TOPM, 3]
+      [49.0, -9.3, H_T1, 4],
+      [61.0, -8.4, H_T1, 4],
+      [61.0, -12.6, H_T2, 4],
+      [49.6, -12.0, H_T2, 3],
+      [50.4, -13.6, H_T3, 3],
+      [53.0, -15.0, H_TOPM, 2]
     ])
       for (let i = 0; i < n; i++) golden.push([cx + (i - n / 2) * 0.28 + R() * 0.1, h + 0.02, cz - R() * 0.25]);
     for (const [x, y, z] of golden) flora.add('wheat', x, y, z, { scale: 0.75 + R() * 0.2 }); // (golden grass: wheat gone wild)
@@ -1326,73 +1375,102 @@ export default {
       patch('poppy', 2.9, -8.4, 0.9, 0.6, 10);
       patch('lavender', 21.6, 2.6, 0.65, 1.1, 18);
       patch('poppy', 10.1, -3.7, 0.75, 1.2, 18);
-      patch('poppy', 40.2, 2.05, 1.3, 0.3, 10); // (in the valley, between the brook and the low rocks)
+      // the basin under the mountain: poppies on its west side, lavender round the tarn's south
+      patch('poppy', 52.2, 3.4, 1.0, 0.7, 14);
+      patch('lavender', 57.4, 0.9, 0.9, 0.5, 12);
     }
-    // golden grass in tufts at the foot of the valley's tall rocks (at the back, where it never hides her)
-    for (let x = 33.4; x < 42.6; x += 0.55 + R() * 0.5) {
-      if (x > 35 && x < 38.5) continue;
-      let z = -2.6 + 0.23 * Math.sin(x * 5);
-      while (onRock(x, z, 0.12) && z < -1.6) z += 0.1;
-      if (!onRock(x, z, 0.1)) flora.add('wheat', x, H_GRASS, z, { scale: 0.7 + R() * 0.25 });
+    // golden grass in tufts at the foot of the mountain's first face (at the back, where it never hides her)
+    for (let x = 48.4; x < 62; x += 0.5 + R() * 0.5) {
+      if ((x > 49.8 && x < 51.0) || (x > 52.8 && x < 56.8)) continue;
+      let z = -6.2;
+      while (onRock(x, z, 0.1) && z < -2.6) z += 0.1;
+      if (!onRock(x, z, 0.08) && !inPoly(TARN, x, z)) flora.add('wheat', x, H_GRASS, z, { scale: 0.7 + R() * 0.25 });
     }
     flora.build();
-    const NOTES = [392, 440, 523.3, 587.3, 659.3];
-    let sung = 0,
-      hopping = false;
-    const [px0, pz0] = S.at([18.9 + MX, -3.4]),
-      [px1, pz1] = S.at([28.1 + MX, -2.7]),
-      sx = stones.map(s => S.at([s.x, s.z])[0]);
-    function ring(s, i) {
-      s.dip = 1;
-      sung++;
-      sfx.note(NOTES[i]);
-      S.confetti(sx[i], 0.12, S.at([s.x, s.z])[1], ['#bfe3ea', '#f6efe2'], 5, undefined, 1.2);
-    }
-    stones.forEach((s, i) => {
-      const play = () => ring(s, i);
-      S.perch('note' + i, sx[i], H_GRASS + 0.09, S.at([s.x, s.z])[1], {
-        radius: 30,
-        land: play,
-        tap: play,
-        update(a) {
-          a.y = H_GRASS + 0.09 + s.g.position.y + 0.38 * Math.sin(s.dip * Math.PI);
-        }
-      });
+    // the waterfall over the gorge's end: it parts round her as she walks through (gorge.js). Beyond it, the basin
+    // in the gorge: low and close behind her, looking east along the water. It and the next change over exactly at the
+    // waterfall, behind its water
+    const KLOOF = {
+      name: 'kloof',
+      zone: [32.8, -3.6, CURTAIN_X, 3.2],
+      span: 5.4,
+      tall: 4.6,
+      rise: 0.3,
+      riseTall: 0.38,
+      yaw: -1.5,
+      ly: 0.8,
+      min: 3.2,
+      dof: 0.7,
+      range: 1,
+      pad: 0
+    };
+    // out of the waterfall: the camera low over the bay, looking up ("when we exit the narrow passage, we can look up and we
+    // see the very tall mountain"): lower than what it looks at (rise under 0), her feet at the picture's bottom edge
+    const VIEW = {
+      name: 'uitzicht',
+      zone: [CURTAIN_X, -4.9, 49.8, 3.4],
+      span: 10.5,
+      tall: 9,
+      rise: -0.17,
+      riseTall: -0.1,
+      ly: 1.65,
+      dof: 0.25,
+      range: 4,
+      yaw: 0,
+      min: 8,
+      pad: 0,
+      // (a stick still held ahead out of the gorge keeps her going the same way)
+      hold: true
+    };
+    let lookUp = 0;
+    const theCurtain = curtain(S, CURTAIN_X, gN0(CURTAIN_X) - 0.05, gS(CURTAIN_X) + 0.05, H_GRASS + 0.01, 3.4, {
+      // (behind the sheets of water the camera goes over to the other side; out in the basin it stands far back and low for
+      // a moment, the whole mountain over her)
+      before: dir => S.lens({ ...(dir > 0 ? KLOOF : VIEW), zone: undefined, name: undefined }),
+      out: dir => {
+        lookUp = dir > 0 ? 2.8 : 0;
+        S.cut('through the waterfall, behind its water');
+      }
     });
+    // the island's ways, for a tap further off than she can see her way to (the whole of the gorge is in its picture)
+    S.routes(
+      [
+        [-8, 1.6],
+        [2.5, 0.4],
+        [6.6, 0.4],
+        [10.4, 0.2],
+        [16.5, -0.6],
+        [22.5, 0.2],
+        [28.5, -0.2],
+        [32.3, 0.4],
+        ...[36.4, 40.4, 44.4, 46.6].map(x => [x, gcz(x)]),
+        [49.6, -1.0],
+        [54.6, -0.6],
+        [19.8, -8.0]
+      ],
+      [...Array.from({ length: 13 }, (_, i) => [i, i + 1]), [4, 14]]
+    );
     jetty(S, 'wei', [28.2, 9.9], [1, 1]); // a rustic jetty in the farm's south-east cove, with a box of flowers: the boat comes in here too (boat.js, jetty.js)
-    // the climb (climbwall.js): three walls of small stones on the rock faces, one up each tier, zigzagging up. The first
-    // beside the waterfall from the pool's bank, the whole height of the fall; the second up the next tier's face; the last
-    // up to the top and the nest. Up there a tap on anything lower takes her all the way down, wall by wall (Oscar,
-    // 2026-11-30: "getting down from the mountian is hard with tapping on small screen"), and from below a tap on a wall or
-    // on a tier above takes her up to it
+    // the climb (climbwall.js): four walls of small stones on the rock faces, one up each tier, zigzagging up: the first
+    // up the west half's face out of the basin; over the rope bridge to the east half; the second up there; back west over
+    // the pillars; the third and the last up to the top and the nest. Up there a tap on anything lower takes her all the
+    // way down, wall by wall (Oscar, 2026-11-30: "getting down from the mountian is hard with tapping on small screen"),
+    // and from below a tap on a wall or on a tier above takes her up to it. Or down the zipline (peak.js)
     const faceAt = (poly, x) => {
       let best = -99;
-      for (let v = -14; v <= 0; v += 0.01) if (inPoly(poly, x, v)) best = v;
+      for (let v = -20; v <= 0; v += 0.01) if (inPoly(poly, x, v)) best = v;
       return best;
     };
     const walls = [
-      climbWall(S, {
-        x: 26.9 + MX,
-        face: faceAt(CLIFF, 26.9 + MX),
-        faceOf: x => faceAt(CLIFF, x),
-        y0: H_GRASS,
-        y1: H_T1,
-        seed: 610
-      }),
-      climbWall(S, {
-        x: 25.2 + MX,
-        face: faceAt(CLIFF4, 25.2 + MX),
-        faceOf: x => faceAt(CLIFF4, x),
-        y0: H_T1,
-        y1: H_C4,
-        seed: 620
-      }),
-      climbWall(S, { x: 22.5 + MX, face: faceAt(TOPM, 22.5 + MX), faceOf: x => faceAt(TOPM, x), y0: H_C4, y1: H_TOPM, seed: 630 })
-    ];
-    const LEVELS = [H_GRASS, H_T1, H_C4, H_TOPM];
+      [50.2, T1W, H_GRASS, H_T1, 610],
+      [58.0, T2E, H_T1, H_T2, 620],
+      [51.0, T3, H_T2, H_T3, 630],
+      [52.2, TOPM, H_T3, H_TOPM, 640]
+    ].map(([x, poly, y0, y1, seed]) => climbWall(S, { x, face: faceAt(poly, x), faceOf: q => faceAt(poly, q), y0, y1, seed }));
+    const LEVELS = [H_GRASS, H_T1, H_T2, H_T3, H_TOPM];
     {
-      const [mx0, mz0] = S.at([19.0 + MX, -12.6]),
-        [mx1, mz1] = S.at([31.0 + MX, -4.6]);
+      const [mx0, mz0] = S.at([47.4, -16.6]),
+        [mx1, mz1] = S.at([62.8, -4.8]);
       const onMountain = (x, z) => x > mx0 && x < mx1 && z > mz0 && z < mz1;
       const levelOf = y => {
         let k = 0;
@@ -1402,6 +1480,24 @@ export default {
         return k;
       };
       const here = () => levelOf(girl.y || 0);
+      // the first ledge and the second are each in two halves: the bridge joins the first's, the pillars the second's.
+      // On a ledge, the half she is on, and across to the other ([from, to] the world's measure)
+      const BRIDGE = [S.at([52.7, -7.5]), S.at([56.8, -7.5])],
+        PILLARS = [S.at([52.6, -11.6]), S.at([57.4, -11.45])],
+        westHalf = () => girl.x < S.at([54.75, 0])[0],
+        across = ([a, b], toEast, then) => {
+          const [p, q] = toEast ? [a, b] : [b, a];
+          S.walkThen(p[0], p[1], () => S.walkThen(q[0], q[1], then, 0.35), 0.4);
+        };
+      // the wall up from ledge l starts on the east half of the first, the west half of the second; down to it, the other way
+      const upSide = [null, 'east', 'west', null],
+        downSide = [null, 'west', 'east', 'west', null];
+      const onSide = (side, then) => {
+        if (!side || (side === 'west') === westHalf()) return false;
+        // (across on the bridge on the first ledge, over the pillars on the second)
+        across(here() === 1 ? BRIDGE : PILLARS, side === 'east', then);
+        return true;
+      };
       // up, wall by wall, to tier `k`; then
       const upTo = (k, then) => {
         const l = here();
@@ -1409,6 +1505,7 @@ export default {
           if (then) then();
           return;
         }
+        if (onSide(upSide[l], () => upTo(k, then))) return;
         walls[l].up(() => upTo(k, then));
       };
       const downTo = (k, then) => {
@@ -1417,9 +1514,10 @@ export default {
           if (then) then();
           return;
         }
+        if (onSide(downSide[l], () => downTo(k, then))) return;
         walls[l - 1].down(() => downTo(k, then));
       };
-      toTop = then => upTo(3, then);
+      toTop = then => upTo(4, then);
       walls.forEach((w, i) =>
         S.tap(
           w.hit,
@@ -1453,6 +1551,51 @@ export default {
         return true;
       });
     }
+    // the folded peaks behind the ledges, and the spring on the top that runs down a wooden flume into the tarn: the way
+    // down as a treat (peak.js)
+    crags(
+      S,
+      [
+      [55.0, -15.6, 2.5, 10.4, 0],
+      [59.4, -16.6, 3.6, 15.2, 0.34],
+      [48.6, -15.4, 2.2, 9.2, 0.2],
+      [61.6, -14.4, 1.7, 8.6, 0]
+      ],
+      [COL.rock2, COL.rock, COL.rock2]
+    );
+    const glide = waterSlide(
+      S,
+      [
+        [53.2, H_TOPM + 0.12, -14.4],
+        [54.6, H_TOPM - 0.7, -13.7],
+        [55.6, 9.9, -11.9],
+        [57.2, 8.6, -9.4],
+        [59.8, 7.5, -8.3],
+        [61.7, 6.2, -7.0],
+        [61.4, 4.7, -5.3],
+        [60.3, 3.3, -4.55],
+        [58.8, 2.1, -4.35],
+        [57.7, 1.3, -3.7],
+        [57.6, 0.8, -2.8],
+        [58.2, 0.5, -2.2]
+      ],
+      {
+        topY: H_TOPM,
+        stand: [52.9, -14.5],
+        into: [59.4, -1.65],
+        ground: (x, z) => {
+          // (no leg among the pillars she hops over, nor on the bridge)
+          if (x > 52.4 && x < 57.6 && ((z > -12.6 && z < -10.5) || (z > -8.4 && z < -6.6))) return null;
+          for (const [pts, h] of TIERS.slice().reverse()) if (inPoly(pts, x, z)) return edgeDist(pts, x, z) > 0.5 ? h : null;
+          return inPoly(TARN, x, z) ? null : H_GRASS;
+        },
+        up: then => (toTop ? toTop(then) : then()),
+        wet: () => {
+          herd.otter.f.hopV = 2.4;
+          sfx.peep();
+        }
+      }
+    );
     return {
       start: [W[0] + 3.6, W[1] - 0.3],
       uni: [W[0] + 2.65, W[1] + 0.2],
@@ -1502,37 +1645,14 @@ export default {
           ...Object.values(herd)
         ])
           if (!q.f?.perched) q.step(e);
-        if (stepped) {
-          const on = Math.floor(tick / 2) % 3;
-          fall.forEach((g, i) => {
-            g.visible = i === on;
-          });
-        }
-        // the stones: stepping onto one makes it dip and sing its note (hers to play, like keys)
-        // between two stones she is in the air: a hop as high as the gap is wide, so where she is says how high she is
-        if (!S.playing() && girl.x > px0 && girl.x < px1 && girl.z > pz0 && girl.z < pz1) {
-          let gap = 0;
-          const ends = [px0 + 0.15, ...sx.flatMap(x => [x - 0.46, x + 0.46]), px1 - 0.15];
-          for (let k = 0; k < ends.length; k += 2)
-            if (girl.x > ends[k] && girl.x < ends[k + 1])
-              gap = Math.sin(((girl.x - ends[k]) / (ends[k + 1] - ends[k])) * Math.PI);
-          girl.lift = gap * 0.24;
-          hopping = true;
-        } else if (hopping) {
-          hopping = false;
-          if (!S.playing()) girl.lift = 0;
-        }
-        stones.forEach((s, i) => {
-          const on =
-            !S.playing() &&
-            !(girl.lift > 0.05) &&
-            Math.abs(girl.x - S.at([s.x, s.z])[0]) < 0.5 &&
-            Math.abs(girl.z - S.at([s.x, s.z])[1]) < 0.5;
-          if (on && !s.on) ring(s, i);
-          s.on = on;
-          if (s.dip > 0) s.dip = Math.max(0, s.dip - dt * 3);
-          s.g.position.y = -0.05 * Math.sin(s.dip * Math.PI);
-        });
+        gorgeWay.step(e);
+        theCurtain.step(e);
+        bridge.step(e);
+        pillarWay.step(e);
+        glide.step(e);
+        // the look up at the mountain, out of the waterfall: from far back, then in to her
+        lookUp = Math.max(0, lookUp - dt);
+        if (lookUp > 0 && girl.x - OX > VIEW.zone[0] && girl.x - OX < VIEW.zone[2] && !S.playing()) S.lens({ span: 16, tall: 13, rise: -0.2, riseTall: -0.12, ly: 2.85 });
       },
       toys: {
         melk,
@@ -1565,49 +1685,28 @@ export default {
         konijnen: rabbits,
         lamzoek: { state: () => ({ lost: lambLost.lost(), at: lambLost.at() }) },
         ooi: eweGap,
-        stenen: { state: () => ({ sung }) },
+        stenen: gorgeWay,
+        gordijn: theCurtain,
+        brug: bridge,
+        pilaren: pillarWay,
+        waterglijbaan: glide,
         duiken: { state: () => ({ found, snorkel: S.gear.snorkel, swimming: !!girl.swimming }) }
       },
       shots: [
-        // the climb (Oscar: "with camera angles and whatnot we can play around"): low under the mountain looking up its
-        // steps; side-on along the ledge with the tiers towering over her; wider on the upper tier; and on the top the sea behind
-        {
-          name: 'top',
-          zone: [21.0 + MX, -12.3, 26.6 + MX, -9.62],
-          span: 9.5,
-          tall: 7,
-          rise: 0.22,
-          riseTall: 0.3,
-          ly: 0.2,
-          fy: 1
-        }, // (fy 1: the camera keeps her own height, high up here)
-        {
-          name: 'klim3',
-          zone: [20.0 + MX, -9.62, 26.6 + MX, -8.3],
-          span: 9,
-          tall: 7,
-          rise: 0.2,
-          riseTall: 0.26,
-          ly: 0.7,
-          yaw: 0.45,
-          fy: 1
-        },
-        {
-          name: 'klim2',
-          zone: [19.5 + MX, -8.3, 29.4 + MX, -6.0],
-          span: 8.5,
-          tall: 6.5,
-          rise: 0.13,
-          riseTall: 0.17,
-          ly: 1.1,
-          yaw: -0.35,
-          fy: 1
-        },
-        { name: 'bergpad', zone: [44.5, -14, 50.95, -6.2], span: 9, rise: 0.45, yaw: -1.65, ly: 0.65, pad: 0.3 },
-        { name: 'achterberg', zone: [50.95, -17, 58, -12.3], span: 9, rise: 0.46, yaw: -3.05, ly: 0.6, pad: 0.1 },
+        // the mountain (docs/islands/wei-east-plan.md): on each ledge side-on and a little above, her own height kept (fy 1),
+        // the top first (its zone inside the others)
+        { name: 'top', zone: [48.5, -16.6, 55.5, -13.0], span: 9.5, tall: 7, rise: 0.22, riseTall: 0.3, ly: 0.3, fy: 1 },
+        { name: 'berg2', zone: [47.4, -16.6, 62.8, -9.6], span: 9.5, tall: 7, rise: 0.18, riseTall: 0.24, ly: 1.0, fy: 1 },
+        { name: 'berg1', zone: [47.4, -9.6, 62.8, -4.9], span: 9.5, tall: 7, rise: 0.16, riseTall: 0.22, ly: 1.4, fy: 1 },
+        // the gorge (Oscar, 2026-12-22: "the camera should really get sort of close and behind us"): low behind her, looking
+        // east along the water between the rock walls
+        KLOOF,
+        VIEW,
         // the giant (Oscar, 2026-12-19: "we can also do somethign interesting with close up camera when near the giant"):
         // low and close, so he lies across the picture like a hill and she is small beside his face (mine)
-        { name: 'reus', zone: [16.8 + MX, 6.5, 26 + MX, 10.4], span: 7.5, tall: 6, rise: 0.15, riseTall: 0.3, ly: 0.3 },
+        { name: 'reus', zone: [50.4, 4.9, 60.4, 10.6], span: 7.5, tall: 6, rise: 0.15, riseTall: 0.3, ly: 0.3 },
+        // the basin: wide, the mountain behind
+        { name: 'kom', zone: [46.0, -4.9, 63.5, 11], span: 13, tall: 9, rise: 0.3, riseTall: 0.36, yaw: -0.15, ly: 1.6 },
         // close first, wide later (docs/islands/wei-v2-plan.md): in the corn low and from the south, so the stalks close in
         // round her and the rows run off ahead (Oscar, 2026-12-20: "more south instead of west. its ok not to show the
         // mountain", "a bit lower"). The stalks between her and the camera bow away (part)
@@ -1640,13 +1739,10 @@ export default {
         // the farm: through the gate the camera rises and pulls back wide over its swells
         // in the yard the camera looks a little higher, so the roofs are in the picture
         { name: 'hof', zone: [4.0, -28, 35.0, -6.8], span: 14.5, tall: 9, rise: 0.33, riseTall: 0.42, ly: 1.7 },
-        { name: 'erf', zone: [8.05, -6.8, 31.0, 11.4], span: 14, tall: 9, rise: 0.34, riseTall: 0.42, ly: 0.8 },
-        // the valley: low, turned a little east up it between its rocks, the far end bright
-        { name: 'dal', zone: [31.0, -7, 44.5, 7], span: 9.5, tall: 7, rise: 0.22, riseTall: 0.3, yaw: -0.45, ly: 1.0 },
-        { name: 'waterval', zone: [18.4 + MX, -6.2, 29.2 + MX, -0.5], span: 12.5, rise: 0.4 }, // at the pool: looking down on the stones
+        { name: 'erf', zone: [8.05, -6.8, 32.8, 11.4], span: 14, tall: 9, rise: 0.34, riseTall: 0.42, ly: 0.8 },
         { name: 'wei', span: 15, tall: 8.5, rise: 0.3 }
       ],
-      spots: { ...herd.reus.spots, ballon: [28.4 + MX, 3.3, 2.2], vlieger: [KNOLL[0] + 0.3, G(...KNOLL) + 0.3, KNOLL[1] - 0.1] },
+      spots: { ...herd.reus.spots, ballon: [61.0, 3.3, 1.0], vlieger: [KNOLL[0] + 0.3, G(...KNOLL) + 0.3, KNOLL[1] - 0.1] },
       places: {
         start: [W[0] + 3.6, W[1] - 0.3],
         landing: [-13.7, 2.55],
@@ -1664,15 +1760,21 @@ export default {
         cows: [24.4, -1.9],
         south: [19.5, 9.1],
         jetty: [26.4, 8.2],
-        valley: [37.0, -0.4],
-        goat: [37.6, -1.0],
-        pool: [19.4 + MX, -2.2],
-        fall: [23.5 + MX, -4.1],
-        climb: [27.2 + MX, -4.7], // (the foot of the first wall, beside the waterfall)
-        top: [22.4 + MX, -10.4],
-        far: [28.4 + MX, -2.6],
-        giant: [19.4 + MX, 7.6],
-        balloon: [27.0 + MX, 3.4]
+        valley: [32.2, 0.4], // (the gorge's mouth, on the farm's side)
+        gorge: [39.4, gcz(39.4) + 0.1],
+        cave: [CAVE[0] - 0.2, gN0(CAVE[0]) + 0.15], // (at the niche with the cave's mouth)
+        fall: [CAVE[0] - 0.2, gN0(CAVE[0]) + 0.15],
+        view: [47.6, -0.4], // (just out of the waterfall)
+        basin: [54.6, 0.2],
+        pool: [56.9, -1.2], // (the tarn's west bank)
+        goat: [59.0, -6.9],
+        climb: [50.2, -4.6], // (the foot of the first wall)
+        bridge: [52.9, -7.6],
+        pillars: [57.4, -11.4],
+        top: [52.6, -14.3],
+        far: [61.2, -0.4],
+        giant: [55.7, 8.1],
+        balloon: [60.0, 1.9]
       }
     };
   }

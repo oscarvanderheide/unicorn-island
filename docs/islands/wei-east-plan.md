@@ -1,0 +1,40 @@
+# The meadow's east: gorge, waterfall, tall mountain (built 2026-12-22)
+
+Oscar, 2026-12-22: "when we progress east from the farmland, there are mountains with like a very narrow path with water,
+and we have to cross it with the stepping stones, and then we really get into the mountain area. And the camera should
+really get sort of close and behind us, such that when we exit the narrow passage, we can look up and we see the very tall
+mountain. And maybe we can add some fun things to climb it, because now it's maybe a little bit too easy ... maybe something
+that we exit through the waterfall in the narrow passage ... There's enough room, but not too large that it feels like the
+empty plot with nothing to do." Later that day: he doubted the waterfall could be made to work, and "we already have a
+zipline ... if you have another fun alternative thats also fine". What the pieces are is Claude's.
+
+Coordinates are the set's own (world = set + (44.15, 1.53)). It replaces the rock valley and the waterfall basin of
+`wei-v2-plan.md`; the corn, the ewe's patch and the farm stay as they are there.
+
+## The beats
+
+| Place | What happens | Camera |
+| --- | --- | --- |
+| Gorge, x 32.6 to 45.9 (`gorge.js` hopWay) | Rock walls on both sides, a stream on its floor, fourteen stones. Each sings a note; walked in order they play "Twinkle, twinkle". Off the stones there is no floor. A push along the row keeps her to its middle (`S.guide`) | `kloof`: low, close behind her, looking east |
+| The bell's cave | In a niche just before the water, its mouth in the niche's east side so it looks at whoever comes over the stones (`set-grot.js` behind it, door `waterval`) | `kloof` |
+| Waterfall, x 45.9 (`gorge.js` curtain, waterWipe) | Running water off a rock arch. It parts round her; water falls over the whole picture, and behind it the camera changes sides | cut behind the water, both ways |
+| First look | A few seconds from far back and low, the whole mountain over her, then in to her | `uitzicht`, widened by `S.lens` |
+| Basin, x 46 to 62, z -5 to 10 | The painter, the otter's tarn, the balloon, the sleeping giant on the south grass, dandelion clocks, poppies | `kom`; `reus` close at the giant |
+| First ledge, 3.2 high | Climbing wall 1 up its west half; the rope bridge over the chasm to the east half, where the goat lives | `berg1` |
+| Second ledge, 6.4 | Wall 2 up its east half; back west over two rock pillars; five coins there | `berg2` |
+| Third ledge 9.4, top 12.2 | Walls 3 and 4; the nest | `berg2`, `top` |
+| The way down (`peak.js` waterSlide) | From the spring on the top, a wooden flume with running water, round the mountain's east side, SPLASH into the tarn, her unicorn after her | the slide's own |
+
+The crags with snow behind the ledges (`peak.js` crags) are what makes the four ledges one mountain. The old top was 8.2 high.
+
+## Good to know
+
+- The order of the floors matters (the first that holds a spot counts): niche, stones, then the gorge's water (a floor that
+  is nowhere), bridge and pillars (only near their own height), then rock.
+- A tap on a wall or a ledge above sends her up by herself, over the bridge and the pillars (`upTo`, `across` in `set-wei.js`).
+- The land has a bay south of the gorge's end (`lands.js`), so the camera that looks up stands over water, not in rock.
+- `S.routes` lists the island's ways, for a tap further off than her own way-finding reaches.
+- The balloon stands east of the tarn: anywhere south of it, it fills the slide's picture.
+- `kit.js` now guards every paper material against a pixel without a number: the glow smeared one into a white block.
+- Test: `SPEED=1 node cdp.mjs tests/t-paper-east.mjs` (`ONLY=gorge,climb,slide`). At the usual test speed on a slow machine she
+  steps past her goal and stands there; that is the test, not the game.
