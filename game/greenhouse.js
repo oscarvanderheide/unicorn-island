@@ -239,6 +239,8 @@ export function greenhouse(S, x, z, y, o) {
     g,
     work,
     table: () => open,
+    /** a new petal came down on the table: everything in there trembles a moment */
+    wobble: () => (wob = 1),
     state: () => ({ open: !!open, made, petals: kinds() }),
     step({ dt }) {
       if (wob > 0) wob = Math.max(0, wob - dt * 0.7);

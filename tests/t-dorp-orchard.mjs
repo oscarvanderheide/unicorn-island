@@ -25,7 +25,7 @@ export default async function (t) {
     const [x, y] = await t.ev(`__p.screen('${name}')`);
     await t.click(x, y);
   };
-  await t.ev(`__p.placeAt(-7.0, 14.6)`);
+  await t.ev(`__p.placeAt(-9.8, 13.0)`);
   await t.sleep(14000);
   await t.shot('tmp-shots/orchard-0.png');
   await tapOn('boomgaard');
@@ -37,7 +37,7 @@ export default async function (t) {
   const s = await st();
   console.log('fruit', JSON.stringify(s.at.filter(a => a[3] === 'loose').map(a => [a[4], +a[0].toFixed(2), +a[1].toFixed(2)])));
   // the hammock (she stands aside: a tap on her is not a tap on it)
-  await t.ev(`__p.placeAt(-4.2, 15.0)`);
+  await t.ev(`__p.placeAt(5.4, 13.6)`);
   await t.sleep(5000);
   await t.shot('tmp-shots/orchard-2b-hammock-empty.png');
   await tapOn('hangmat');

@@ -51,6 +51,9 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
       size: 0.36
     });
     b.kind = kind;
+    // (only what rolls free on the grass is anything for the dog, not what is on its way down the apple run)
+    const rolls = b.moving;
+    b.moving = () => b.state === 'loose' && rolls();
     b.slot = -1;
     b.state = 'gone';
     b.t = 0;
@@ -184,7 +187,8 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
     return true;
   };
   /** a tree shaken: two or three of its fruit drop from its crown at (px, pz) in the world, `crown` up, and roll off */
-  const drop = (kind, px, pz, crown) => {
+  /* (`into(b, i, k)`: a tree over the apple run's trough, applerun.js: its fruit is that one's from the first moment) */
+  const drop = (kind, px, pz, crown, into = null) => {
     const loose = all.filter(b => b.state !== 'gone').length;
     let k = 2 + (Math.random() < 0.5 ? 1 : 0);
     if (loose + k > MOST) k = MOST - loose;
@@ -203,8 +207,39 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
       b.vz = 0.4 + Math.random() * 1.2;
       b.vy = 0.3;
       b.f.g.visible = true;
+      if (into) into(b, i, k);
     }
     return true;
+  };
+  /** what is in her hands, given over to whatever asks for it (the apple run's trough, the picker's basket) */
+  const takeHeld = () => {
+    const b = held;
+    if (!b) return null;
+    held = null;
+    S.hands.free(me);
+    girl.poseName = null;
+    return b;
+  };
+  /** a piece of fruit from anywhere into the crate in a little arc; no room left (or a pear): it is put away */
+  const crate = b => {
+    const i = b.kind === 'appel' ? free() : -1;
+    if (i < 0) {
+      gone(b);
+      return false;
+    }
+    b.slot = i;
+    b.state = 'place';
+    b.t = 0;
+    b.f.g.visible = true;
+    b.from = [b.x, b.z, b.lift];
+    return true;
+  };
+  /** one out of the air: a fruit of `kind` that was away, at (x, z, lift) */
+  const spare = (kind, x, z, lift) => {
+    const b = all.find(q => q.state === 'gone' && q.kind === kind) || make(kind);
+    Object.assign(b, { x, z, lift, slot: -1, held: null, vx: 0, vz: 0, vy: 0, state: 'run' });
+    b.f.g.visible = true;
+    return b;
   };
   /** an apple taken from somewhere else (the crates by the east lane, seek.js): she walks to `stand` and it comes out of
    *  (fx, fz, up) into her hands */
@@ -264,6 +299,11 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
     tumble,
     drop,
     pick,
+    all,
+    takeHeld,
+    crate,
+    spare,
+    gone,
     state: () => ({
       stacked: all.filter(b => b.state === 'stack' || b.state === 'place').length,
       loose: all.filter(b => b.state === 'loose').length,
@@ -324,6 +364,17 @@ export function appleStack(S, x, z, y, top, front, onWhole) {
           }
           continue;
         }
+        if (b.state === 'run') {
+          // (on its way through the apple run, which moves it: applerun.js)
+          b.f.fx = true;
+          b.f.x = b.x;
+          b.f.z = b.z;
+          b.f.lift = 0;
+          b.f.floatY = y + b.lift;
+          b.f.tilt = b.roll;
+          continue;
+        }
+        if (b.f.floatY !== undefined) delete b.f.floatY;
         // (in her hands it lies against her: meant)
         b.f.fx = b.state === 'held' || b.state === 'stack';
         if (b.state === 'held') {

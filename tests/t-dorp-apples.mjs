@@ -20,7 +20,7 @@ export default async function (t) {
     }
     return false;
   };
-  ok((await st()).stacked === 5, 'five apples on the counter');
+  ok((await st()).stacked === 10, 'ten apples on the counter');
   // the dog as her friend first
   const d0 = await dog();
   await t.ev(`__p.placeAt(${d0.at[0] + 1.2}, ${d0.at[1] + 0.6})`);
@@ -28,7 +28,7 @@ export default async function (t) {
   await t.ev(`__p.tap('hond')`);
   ok(await until(async () => (await dog()).mode === 'follow'), 'the dog follows her');
   const p = await t.ev(`__p.places('dorp')`);
-  await t.ev(`__p.placeAt(${p.stall[0] + 1.2}, ${p.stall[1] + 0.8})`);
+  await t.ev(`__p.placeAt(${p.stall[0]}, ${p.stall[1] + 0.8})`);
   await t.sleep(9000);
   await t.shot('tmp-shots/apples-0-whole.png');
   await t.ev(`__p.tap('kraamappel1')`);
@@ -52,7 +52,7 @@ export default async function (t) {
   await t.sleep(800);
   await t.shot('tmp-shots/apples-4-held.png');
   // (a tap on the cart's counter puts it back; a tap on the basket would give it to the picker)
-  const [cx, cy] = await t.ev(`__p.point(2.3, 0.62, 12.8)`);
+  const [cx, cy] = await t.ev(`__p.point(-3.2, 0.35, 9.75)`);
   await t.click(cx, cy);
   ok(await until(async () => (await st()).restacked === 1, 25), 'a tap on the cart: it goes back on the counter');
   await t.sleep(1500);

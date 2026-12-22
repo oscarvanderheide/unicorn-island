@@ -1,5 +1,4 @@
 // Things that stand on more than one set, built from the kit. Each takes the set's toolbox S and where to stand.
-import { bubbleOver, THOUGHTS } from './bubble.js';
 import {
   THREE,
   lerp,
@@ -16,12 +15,9 @@ import {
   sandMap,
   sandBump
 } from './kit.js';
-import { cardField, standCard } from './cardfield.js';
+import { cardField, standCard, flowersIn } from './cardfield.js';
 import { BLOOMS, bloomVariant } from './bloomcards.js';
 import { THINGS } from './things.js';
-import { appleStack } from './applestack.js';
-import { PEOPLE3 } from './people3.js';
-import { VEG } from './veg.js';
 import { drawWearIcon, kidPoints } from './kids.js';
 import { E, U, C as CL, S as S2, piece, ink, cutout } from './cut.js';
 
@@ -222,6 +218,12 @@ export function bouquet(S) {
       if (!hand) return false;
       // (which flower it was, for whoever keeps it: grandma puts it in her hair, gifts.js)
       S.shared.gave = { kind: hand.o.kind, v: hand.o.v || 0 };
+      // (a whole bunch in paper: one of its flowers is worn, the rest goes into their window boxes, market.js)
+      const all = flowersIn(hand.o.kind);
+      if (all) {
+        S.shared.gave = { kind: all[0][0], v: all[0][1] };
+        if (S.shared.bunchTo) S.shared.bunchTo(who, all);
+      }
       drop(hand.g);
       fist.visible = false;
       hand = null;
@@ -1333,175 +1335,6 @@ export function bramble(S, x, y, z, span, can, wishFor = THINGS.gieter, wishFram
           wob *= 0.78;
           g.rotation.x = Math.sin(tick * 2.2) * 0.07 * wob;
         } else g.rotation.x = 0;
-      }
-    }
-  };
-}
-/** The fruit stall: a wooden counter under a striped awning, a basket of apples on it. A tap: she walks up and takes an
- *  apple. It is in her hands (one thing at a time), and whoever she taps next gets it, and munches */
-export function stall(S, x, z, y, at) {
-  const { girl, sfx } = S,
-    g = new THREE.Group();
-  g.position.set(x, y, z);
-  S.root.add(g);
-  const [wx, wz] = S.at([x, z]);
-  const add = (w, h, d, col, px, py, pz, rx = 0) => {
-    const m = m3(new THREE.BoxGeometry(w, h, d), col);
-    m.position.set(px, py, pz);
-    m.rotation.x = rx;
-    g.add(m);
-    return m;
-  };
-  add(1.5, 0.08, 0.7, '#d9a066', 0, 0.62, 0);
-  add(1.4, 0.5, 0.05, '#c79a66', 0, 0.33, 0.3);
-  for (const sx of [-0.66, 0.66]) add(0.07, 0.62, 0.6, '#b98a5a', sx, 0.31, 0); // the counter
-  for (const sx of [-0.7, 0.7]) {
-    add(0.05, 1.75, 0.05, '#8d6a48', sx, 0.875, -0.32);
-    add(0.05, 1.45, 0.05, '#8d6a48', sx, 0.725, 0.36);
-  } // four posts
-  for (let i = 0; i < 6; i++) add(0.26, 0.04, 0.98, i % 2 ? '#fbf5ea' : '#e98f8f', -0.65 + i * 0.26, 1.62, 0.02, 0.3); // the awning, in stripes
-  for (let i = 0; i < 6; i++) add(0.26, 0.16, 0.03, i % 2 ? '#fbf5ea' : '#e98f8f', -0.65 + i * 0.26, 1.42, 0.5); // and its hanging edge
-  S.wall(x, z, 0.8, 0.42);
-  // (a cart: a wheel at each end of its front, and two handles out at the side)
-  for (const sx of [-0.52, 0.52])
-    for (const [r, col, pz] of [
-      [0.21, '#7a5a3e', 0.37],
-      [0.15, '#d9a066', 0.39],
-      [0.045, '#7a5a3e', 0.41]
-    ]) {
-      const m = m3(new THREE.CylinderGeometry(r, r, 0.02, 14), col);
-      m.position.set(sx, 0.21, pz);
-      m.rotation.x = Math.PI / 2;
-      g.add(m);
-    }
-  for (const hz of [-0.22, 0.22]) add(0.42, 0.045, 0.045, '#8d6a48', -0.92, 0.5, hz);
-  // the fruit picker beside it, her basket in her arms (Oscar, 2026-12-21: "we could also have some character holding
-  // the basket. and when we give it food it goes in there")
-  const [kx, kz] = S.at(at),
-    keeper = S.figure('plukster', PEOPLE3.plukster);
-  keeper.x = kx;
-  keeper.z = kz;
-  keeper.floatY = keeper.y = y;
-  keeper.keepsFood = true;
-  S.solid({ x: at[0], z: at[1], r: 0.3 });
-  const basket = S.figure('mand', { ...THINGS.mand, size: 0.56 });
-  basket.x = kx + 0.3;
-  basket.z = kz + 0.05;
-  basket.floatY = basket.y = y + 0.2;
-  basket.with = keeper;
-  basket.thing = true; // (not somebody to give to: a tap on it is a gift for her)
-  // what she is after, shown when her basket is tapped with nothing to give (Oscar, 2026-12-21: she gave an apple and took
-  // it back again, "I don't know what the purpose is")
-  const wants = bubbleOver(S, 'denkt-oogst', THOUGHTS.oogst, 0, 1.2);
-  // what she has been given lies in the basket, its top over the rim: the front of the basket hides the rest
-  const FOODS = {
-      appel: THINGS.appel,
-      peer: THINGS.peer,
-      wortel: VEG.wortel.held,
-      tomaat: VEG.tomaat.held,
-      kool: VEG.kool.held,
-      pompoen: VEG.pompoen.held
-    },
-    KINDS_IN = Object.keys(FOODS),
-    lying = {
-      w: 120,
-      h: 120,
-      frames: KINDS_IN.length,
-      size: 0.27,
-      thing: true,
-      draw(g, f) {
-        const s = FOODS[KINDS_IN[f]],
-          k = 112 / Math.max(s.w, s.h);
-        g.save();
-        g.translate(60 - (s.w * k) / 2, 116 - s.h * k);
-        g.scale(k, k);
-        s.draw(g, 0);
-        g.restore();
-      }
-    },
-    IN = [
-      [-0.14, 0.34],
-      [0.0, 0.36],
-      [0.13, 0.33],
-      [-0.07, 0.45],
-      [0.07, 0.46]
-    ].map(([dx, up], i) => {
-      const q = S.figure('in-de-mand' + i, lying);
-      q.x = basket.x + dx;
-      q.z = kz + 0.02 + i * 0.003;
-      q.floatY = q.y = y + 0.2 + up;
-      q.g.visible = false;
-      q.with = basket;
-      return q;
-    });
-  let inside = 0,
-    glad = 0,
-    tip = 0;
-  keeper.act = () => keeper.setFrame(glad > 0 ? 1 : 0);
-  keeper.onGift = kind => {
-    const k = keeper.fruit || kind;
-    keeper.fruit = null;
-    const i = KINDS_IN.indexOf(k);
-    if (i < 0) return false;
-    const q = IN[Math.min(inside, IN.length - 1)];
-    q.setFrame(i);
-    q.g.visible = true;
-    inside++;
-    glad = 1.8;
-    keeper.hopV = basket.hopV = 2;
-    sfx.hop();
-    S.confetti(basket.x, y + 0.7, kz + 0.1, ['#f4a6c4', '#f8dde4', '#f2c65c'], 8, S.heartGeo, 1.4);
-    // (full: she is delighted, and puts it all away in the cart)
-    if (inside >= IN.length) tip = 2;
-    return true;
-  };
-  // the crate of apples on the counter's left half, to tip over and fill again (applestack.js)
-  add(1.02, 0.11, 0.03, '#b98a5a', -0.33, 0.715, 0.29); // the crate's front board
-  add(0.03, 0.11, 0.34, '#a97a4e', -0.84, 0.715, 0.13);
-  add(0.03, 0.11, 0.34, '#a97a4e', 0.18, 0.715, 0.13);
-  const stack = appleStack(S, x, z, y, 0.66, [wx - 0.33, wz + 1.05], () => {
-    basket.hopV = 2;
-    sfx.yip && sfx.yip();
-  });
-  let asked = 0;
-  // her harvest is hers to receive: apples, pears and vegetables go in, five and she puts them away (and the first time
-  // there is a coin for it). With nothing in her hands to give, she shows what she is after
-  const ask = () => {
-    asked++;
-    keeper.hopV = basket.hopV = 1.6;
-    sfx.hello ? sfx.hello() : sfx.hop();
-    wants.show(2.8, keeper);
-  };
-  const take = () => {
-    // (with one of the apples in her hands, a tap on the cart puts it back)
-    if (!S.playing() && stack.holding() && stack.put()) return;
-    basket.hopV = 1.4;
-  };
-  S.tap(g, take);
-  keeper.onTap = ask;
-  // (a tap on the basket with something in her hands is a gift to the one who holds it)
-  basket.onTap = () => {
-    if (!S.give(keeper)) ask();
-  };
-  return {
-    state: () => ({ asked, basket: inside, stack: stack.state() }),
-    stack,
-    step(e) {
-      stack.step(e ? e.dt : 1 / 60);
-      const dt = e ? e.dt : 1 / 60;
-      glad = Math.max(0, glad - dt);
-      wants.step(dt);
-      if (tip > 0) {
-        tip -= dt;
-        if (tip <= 0) {
-          inside = 0;
-          glad = 1.5;
-          keeper.hopV = 3;
-          sfx.chime();
-          S.coins.reward('oogstmand', basket.x, y + 0.8, kz);
-          for (const q of IN) q.g.visible = false;
-          S.confetti(basket.x, y + 0.7, kz + 0.1, ['#e98f8f', '#f2c65c', '#9ed9a0'], 14, S.starGeo, 2);
-        }
       }
     }
   };

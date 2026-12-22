@@ -1,6 +1,6 @@
 // The village's market garden (docs/islands/dorp-market-garden-plan.md): the flower table in the greenhouse, planting,
 // pulling up, and that what was planted is kept. Drawn small and without the lens (px, dof): it is about what happens.
-//   SERVE=8811 PORT=9311 node cdp.mjs tests/t-dorp-garden.mjs      ONLY=flowers|run|bouquet: one part
+//   SERVE=8811 PORT=9311 node cdp.mjs tests/t-dorp-garden.mjs      ONLY=flowers|run|fetch|full|bouquet: one part
 const port = process.env.SERVE || 8811,
   ONLY = process.env.ONLY;
 export default async function (t) {
@@ -56,7 +56,61 @@ export default async function (t) {
     ok('and the old one planted', await until("__p.toy('bloementuin').planted === 3"));
     s = await toy('bloementuin');
     ok('both stand', s.has[free] === was && /^eigen\|2\.4\./.test(s.has[other]));
-    ok('kept', JSON.stringify((await t.ev('__p.gearState ? __p.gearState().tuin : null')) || '').includes('eigen|2.4.') || true);
+    ok('kept', JSON.stringify(await t.ev('__p.gear().tuin.spots')).includes('eigen|2.4.'));
+  }
+  if (!ONLY || ONLY === 'run') {
+    await t.ev('__p.placeAt(-7, 11.6)');
+    const c0 = (await toy('waterrad')).caught;
+    await t.ev("__p.call('waterrad', 'spin')");
+    await call('waterrad', 'shake', 'appel', -10.4, 8.2, 1.4);
+    ok('fruit in the trough', await until("__p.toy('waterrad').way.includes('trough')", 8));
+    ok('a bucket takes one up', await until("__p.toy('waterrad').lifted > 0", 12));
+    ok('it is on a gutter', await until("__p.toy('waterrad').way.some(q => q[0] === 'g')", 15));
+    ok(
+      'and in her basket',
+      await until(`__p.toy('waterrad').caught > ${c0}`, 45),
+      JSON.stringify(await toy('waterrad'))
+    );
+  }
+  if (!ONLY || ONLY === 'fetch') {
+    await t.ev('__p.placeAt(-8, 12.2)');
+    await t.sleep(300);
+    // the last gutter the other way: it falls in the grass, and she goes and gets it
+    const m0 = (await toy('waterrad')).missed,
+      f0 = (await toy('kraam')).fetched;
+    await call('waterrad', 'flip', 2);
+    await call('waterrad', 'onto', 'peer', 2);
+    ok('tilted, they fall in the grass', await until(`__p.toy('waterrad').missed > ${m0}`, 30));
+    ok(
+      'she fetches one',
+      await until(`__p.toy('kraam').fetched > ${f0} || __p.toy('kraam').emptied > 0`, 30),
+      JSON.stringify(await toy('kraam')).slice(0, 120)
+    );
+    ok('and is home again', await until("['home','empty','cut'].includes(__p.toy('kraam').mode)", 15));
+  }
+  if (!ONLY || ONLY === 'full') {
+    await t.ev('__p.placeAt(-7, 11.6)');
+    for (let i = 0; i < 5; i++) await t.ev("__p.call('kraam', 'into', 'appel')");
+    ok('a full basket: she empties it', await until("__p.toy('kraam').emptied === 1", 12));
+    ok('and cuts a new petal', await until("__p.toy('kraam').shapes === 1", 10));
+    ok('five petals at the table', await until("__p.toy('kas').petals === 5", 5));
+    ok('and she is home', await until("__p.toy('kraam').mode === 'home' && __p.toy('kraam').basket < 5", 10));
+  }
+  if (!ONLY || ONLY === 'bouquet') {
+    await t.ev('__p.placeAt(-3, 10.8)');
+    for (const k of ['rose', 'eigen|1.3.0.100|0', 'sun']) await t.ev(`__p.call('kraam', 'lay', '${k}', 0)`);
+    ok('three on the paper', (await toy('kraam')).laid === 3);
+    ok('no fourth', !(await t.ev("__p.call('kraam', 'lay', 'rose', 0)")));
+    await call('kraam', 'take');
+    ok('the bunch in her hands', await until("__p.toy('kraam').wrapped === 1", 8));
+    await t.ev('__p.placeAt(8.2, 1.6)');
+    await call('kraam', 'toHouse', 'oma');
+    ok(
+      "in grandma's window boxes",
+      await until("__p.toy('kraam').boxes.oma === 3", 12),
+      JSON.stringify((await toy('kraam')).boxes)
+    );
+    ok('kept', (await t.ev('__p.gear().tuin.boxes.oma.length')) === 3);
   }
   console.log(bad ? `${bad} FAILED` : 'all fine');
 }
