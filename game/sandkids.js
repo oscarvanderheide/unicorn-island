@@ -117,6 +117,13 @@ export function sandKids(S, o) {
       job = what;
       jt = 0;
     };
+  // What they do by themselves is heard only from close by, softly, and fades as she walks off: whole within two steps,
+  // nothing from five and a half (Oscar, 2026-12-22: her digging was heard "throughout the entire island its driving me
+  // insane"). What she does herself (runs over the heap, helps, taps a child) sounds as everything else does.
+  const heard = (f, name, v) => {
+    const k = Math.min(1, (5.5 - Math.hypot(S.girl.x - f.x, S.girl.z - f.z)) / 3.5);
+    if (k > 0) S.sfx[name](v * k);
+  };
   const flatten = () => {
     up = 0.12;
     flats++;
@@ -126,10 +133,11 @@ export function sandKids(S, o) {
     D.f.hopV = 2.2;
     start('away');
   };
-  const patOnce = (by = 0.12) => {
+  const patOnce = (by, hers) => {
     up = Math.min(1, up + by);
     pats++;
-    S.sfx.pat ? S.sfx.pat() : S.sfx.thud(0.3);
+    if (hers) S.sfx.thud(0.6);
+    else heard(D.f, 'thud', 0.25);
     S.confetti(M[0], o.y + 0.1 + up * 0.3, M[1], ['#e6cf9c', '#f1dfb4'], 3, S.circleGeo, 0.5);
   };
   // a tap on the mound when it lies flat: she comes and helps pat it up
@@ -145,7 +153,7 @@ export function sandKids(S, o) {
       M[1] + 0.12,
       () => {
         helped++;
-        patOnce(0.45);
+        patOnce(0.45, true);
         S.girl.hopV = 1.6;
       },
       0.35
@@ -225,7 +233,7 @@ export function sandKids(S, o) {
           aloft(f, SL.TOP + 0.04);
           if (ride.t > 0.9) {
             ride = { ph: 'whoosh', t: 0 };
-            S.sfx.swish ? S.sfx.swish(1) : S.sfx.pop();
+            heard(f, 'swish', 1);
           }
         } else if (ride.ph === 'whoosh') {
           const k = Math.min(1, ride.t / 0.8),
@@ -237,7 +245,7 @@ export function sandKids(S, o) {
             f.x = SL.x + SL.X1 + 0.55;
             f.hopV = 2.4;
             rides++;
-            S.sfx.hello && S.sfx.hello();
+            heard(f, 'hello', 0.5);
             ride = { ph: 'back', t: 0 };
           }
         } else if (ride.ph === 'back') {
@@ -324,12 +332,12 @@ export function sandKids(S, o) {
         const k = Math.floor(jt / 0.34) % STROKE.length;
         if (k !== stroke) {
           stroke = k;
-          if (k === 1) S.sfx.rustle();
+          if (k === 1) heard(D.f, 'rustle', 0.3);
           if (k === 3) patOnce(0.11);
           if (k === 0 && up >= 1) {
             start('cheer');
             D.f.hopV = 2.8;
-            S.sfx.hello();
+            heard(D.f, 'hello', 0.5);
           }
         }
       } else if (job === 'cheer') {
@@ -340,7 +348,7 @@ export function sandKids(S, o) {
           D.bob = 0.3;
           pats++;
           S.confetti(M[0] - 0.2, o.y + 0.15, M[1] + 0.1, ['#e6cf9c', '#f1dfb4'], 3, S.circleGeo, 0.4);
-          S.sfx.thud(0.2);
+          heard(D.f, 'thud', 0.2);
         }
         // (not on it while she stands close: it is hers to flatten then)
         if (jt > 5.5 && Math.hypot(g.x - M[0], g.z - M[1]) > 1.2) {
@@ -353,7 +361,7 @@ export function sandKids(S, o) {
         if (jt > 0.55 && up > 0.2) {
           up = 0.12;
           flats++;
-          S.sfx.thud();
+          heard(D.f, 'thud', 0.5);
           S.confetti(M[0], o.y + 0.2, M[1], ['#e6cf9c', '#f1dfb4', '#d9bf87'], 14, S.circleGeo, 1.8);
         }
         if (jt > 1.3) {
