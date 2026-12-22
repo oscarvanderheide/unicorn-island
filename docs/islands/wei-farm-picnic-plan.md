@@ -9,8 +9,9 @@ on `wei-v2-plan.md`; the corn, the lamb's gate, the valley and the mountain stay
 
 ## The idea (mine)
 
-The middle of the farm becomes a real farmyard: the farmhouse at the back, a new cowshed to its right, the knoll to its
-left, a low hedge in front. A big old tree stands in it, with a long empty picnic table. The baker wants to fill that
+The middle of the farm becomes a real farmyard, raised a little above the south lawn: the farmhouse at the back, a new
+cowshed and a big old tree to its right, the knoll to its left, and along the front a grassy bank with a hedge on top,
+running from the sheep's pen to the valley's rocks. In it stands a long empty picnic table. The baker wants to fill that
 table. When she has brought him what he needs, she bakes the cake, carries it to the table, and the whole farm comes to
 eat.
 
@@ -26,22 +27,26 @@ somebody who comes to it.
 | C | the cows' gate | cow, calf, pail, the calf's bottle | |
 | D | the south lawn, past the low hedge | trampoline, football, pigs | |
 
-The camera looks north, so the hedge is low (she is never hidden behind it). It separates the rooms mostly by the camera:
-each room has one still shot that glides into the next.
+**The land makes the rooms, not only the camera.** The yard lies about half a step higher than the south lawn (a bank she
+cannot walk up, with the hedge on it), with two ways through: where the track goes to the beach's bridge, and one by the
+pigs. The hedge is low enough that the camera, looking north over it, never hides her. From the south lawn the bank
+stands behind the football and hides the yard's ground.
 
 ## The beats
 
 1. **Through the gate** (shot A). Only the tree top and smoke say there is something up there.
-2. **The yard** (shot B). The baker stands by the empty table. Near him, and on a tap, he thinks of a cake with a
-   strawberry and a jug of milk. The flute player sits under the tree, his flute in his lap.
+2. **The yard** (shot B). The baker stands by the empty table (the lantern that stands there moves to the yard's west edge). Near him, and on a tap, he thinks of a cake with a
+   strawberry and a jug of milk. The flute player sits under the tree behind, his flute in his lap.
 3. **Milk** (shot C). The cow thinks of a flower. Any flower from the meadow will do. She gets it, stands still over the
    pail, and each tap on her squirts milk in; three fill it. The girl carries the pail to the baker.
-4. **Strawberries.** A little fenced garden left of the house. The round bale from the knoll lies against its gate: she
-   pushes it, it rolls away down through the hay heap (the roll that is there now), the gate swings open. The ripe
+4. **Strawberries.** A little fenced garden left of the house, on the house's own level ground (not on the knoll's slope). The round bale from the knoll lies against its gate: she
+   pushes it, it rolls away through the hay heap, the gate swings open (whether it still reaches the heap from there has
+   to be tried). The ripe
    strawberries are under big leaves; a tap lifts a leaf. Some leaves hide a snail or nothing. Three strawberries and
    her basket is full; she carries it to the baker.
 5. **Bake and picnic.** With both, the baker goes in and the door opens. A tap: the cake sheet, as it is now, with her
-   strawberries ready. She carries her own cake to the table. A tap on the table starts the film: the flute player plays,
+   strawberries ready. When she is done the cake is in her hands, and she carries it to the table. A tap on the table
+   sets it down and starts the film: the flute player plays,
    the boys run up with their ball, the sheep and the lamb, the cow and calf and the pigs come along the paths, her sister
    runs in, hearts, everyone has a bite. About 20 seconds.
 
@@ -53,8 +58,12 @@ wanting that one.
 - She bakes before bringing anything: that works as today, the cake goes on the little table by the door and she can eat
   it. The baker still stands by his big empty table and thinks of strawberries and milk.
 - She taps the cow without a flower: the cow shakes her head and thinks of a flower. Taps on the gate: the bale wobbles.
+- She brings him the calf's bottle: he shakes his head and thinks of the pail. The bottle goes back on its post.
 - Milk or strawberries in her hands and she picks up something else: the pail goes back beside the cow, still full; the
-  basket goes back in the garden, still full.
+  basket goes back in the garden, still full. What the baker has been given stays given.
+- She puts the picnic cake down or picks something else up on the way: it goes to the little table by the door, whole (the
+  picnic cake cannot be bitten before it is on the big table), and a tap there picks it up again. A small cake already on
+  that table is replaced by it. The milk and strawberries are never fetched twice.
 - Help, only two levels: first, time and honest answers. After a minute or two without progress, now and then the cow
   moos and looks at the flowers, or the bale creaks against the gate. Nothing is ever shown or pointed out.
 
@@ -62,9 +71,12 @@ wanting that one.
 
 - The cake sheet opens any time from the door, as now. Nothing of it is locked.
 - The picnic is **optional**: the track to the valley, the bridge to the beach and the story never wait for it.
-- Kite, knoll, hay heap, rabbits, trampoline, pigs, bales, calf's bottle: as they are.
+- Kite, knoll, hay heap, rabbits, trampoline, pigs, calf's bottle: as they are.
+- The cow and calf share the paddock's one gap: the pail stands at its east side, the bottle's post stays at its west.
+  While the cow is milked the calf stays back; while the girl holds the bottle the calf comes, as now.
 - **Changes:** the flute player moves once more, from the lawn to under the tree. The football boys move south of the
-  hedge. The two yard bales move beside the cowshed. The baker gives no bun until the picnic has happened (so a tap on
+  hedge. The two yard bales move beside the cowshed, and the hide-and-seek bale by the
+  cows (it stands where the yard's path now runs) moves to the track, south of the paddock. The baker gives no bun until the picnic has happened (so a tap on
   him shows his wish); after it, buns as now.
 - After the picnic the table stays. Every cake she bakes from then on she can carry to it; who is near comes for a bite.
   The strawberries grow back and the cow can be milked again, just for fun.
@@ -78,9 +90,18 @@ the rest. No new characters.
 
 ## Choices for Oscar (with Claude's pick)
 
+0. **Rooms by the land** (the bank and hedge above), or only by where the camera stands? (pick: the land; you have
+   turned down camera-only separation before)
 1. Strawberries and milk? (pick: yes; apples shaken from a tree would be the other choice)
 2. Flute player under the tree, not where he is now? (pick: yes, he gives the picnic its sound)
 3. No bun from the baker until the picnic? (pick: yes)
+
+## Build order (each slice ships and can be played by itself)
+
+1. The table, the baker's wish (a cake), carrying her cake there, the gathering film. No ingredients yet.
+2. The land: bank, hedge, tree, cowshed, and the moves.
+3. Milk: the cow, the pail, and it joins the baker's wish.
+4. Strawberries: the garden, the bale at its gate, and it joins the wish.
 
 ## Before calling it built
 
