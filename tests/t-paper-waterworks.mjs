@@ -1,6 +1,6 @@
 // The dragon's waterworks (game/waterworks.js), played with a real finger on a phone lying down (750 x 313).
 //   SERVE=<port> PORT=<cdp port> [ONLY=net|look|streams|saving|toys|duck] node cdp.mjs tests/t-paper-waterworks.mjs   (SPEED=3 in front: three times as fast)
-// It needs the toy on the castle's set as `waterwerk`, with a place `werk` in front of it, and the mark 'ketting-west'
+// It needs the toy on the castle's set as `waterwerk`, with a place `werk` in front of it, and the mark 'kk-west'
 // kept by its onDone (see waterworks.js). The win stays won, so every way of filling the bucket gets a new game.
 //   net      the water counted by itself: nothing lost, which arrangements fill the bucket and which do not
 //   look     the start, a wrong idea (only the ice: two thirds full), touches that change nothing
@@ -45,7 +45,7 @@ export default async function (t) {
     for (let i = 0; i < 60 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
     await t.sleep(1500);
   };
-  const open = async story => {
+  const open = async (story = 'The castle island: up in the court') => {
     // (only a game in the story is saved, not one started on an island with ?set)
     await load('&new', story ? site : base);
     if (story) {
@@ -156,7 +156,7 @@ export default async function (t) {
     ok(await until(q => q.told, 8), 'the catch is in');
     s = await st();
     await tapHer();
-    const kept = () => t.ev(`Object.values(localStorage).some(v => v.includes('ketting-west'))`);
+    const kept = () => t.ev(`Object.values(localStorage).some(v => v.includes('kk-west'))`);
     for (let i = 0; i < 30 && !(await kept()); i++) await t.sleep(1000);
     ok(await kept(), 'she steps away, and the game keeps it');
     await load('', site);

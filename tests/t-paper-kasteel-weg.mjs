@@ -2,7 +2,7 @@
 // the floor by the walk's own rule), and a real walk by taps from the landing to the castle's door (WALK).
 //   ONLY=reach|walk SERVE=8830 PORT=9430 node cdp.mjs tests/t-paper-kasteel-weg.mjs
 const POINTS = ['The castle island', 'The castle island: the arch is open', 'The castle island: up in the court', 'The castle island: over the bridge'];
-const VALLEY = ['start', 'far', 'mill', 'arch', 'dragon'], GARDEN = ['lobby', 'lake', 'picnic', 'grotto', 'maze', 'peacock', 'foot', 'stairs', 'court', 'west', 'carousel', 'fair'], FAR = ['inner', 'gate'];
+const VALLEY = ['start', 'far', 'mill', 'arch', 'dragon'], GARDEN = ['lobby', 'lake', 'picnic', 'grotto', 'maze'], COURT = ['foot', 'stairs', 'court', 'lion', 'west', 'werk', 'carousel', 'fair', 'werkplaats'], FAR = ['inner', 'gate'];
 export default async function (t) {
   const port = process.env.SERVE || 8765, only = process.env.ONLY || '', ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   const until = async (x, s) => { for (let i = 0; i < s * 10; i++) { if (await t.ev(x)) return true; await t.sleep(100); } return false; };
@@ -12,7 +12,8 @@ export default async function (t) {
     for (const lv of (process.env.LEVEL || '0,1,2,3').split(',').map(Number)) {
       await point(lv);
       const r = (await t.ev('__p.reach(0.2)')).places, can = Object.keys(r).filter(k => !k.includes(' ') && r[k]);
-      const want = [...VALLEY, ...(lv > 0 ? GARDEN : []), ...(lv > 2 ? FAR : [])], not = [...(lv < 1 ? GARDEN : []), ...(lv < 3 ? FAR : [])];
+      // (stage 1: the maze as she first finds it; tests/t-paper-kasteel-doolhof.mjs shows it can be solved)
+      const want = [...VALLEY, ...(lv > 0 ? GARDEN : []), ...(lv > 1 ? COURT : []), ...(lv > 2 ? FAR : [])], not = [...(lv < 1 ? GARDEN : []), ...(lv < 2 ? COURT : []), ...(lv < 3 ? FAR : [])];
       ok(want.every(k => can.includes(k)) && !not.some(k => can.includes(k)), `stage ${lv}: missing ${want.filter(k => !can.includes(k))}; should be shut ${not.filter(k => can.includes(k))}`);
     }
   if (!only || only === 'walk') {

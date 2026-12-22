@@ -15,6 +15,10 @@ import { castle, carousel } from './castle.js';
 import { rozendoolhof, mazePlants, WITROOS } from './rozendoolhof.js';
 import { zwanenmeer, lakePlants, RIET, WILG } from './zwanenmeer.js';
 import { drakenmolen } from './drakenmolen.js';
+import { gearworks } from './gearworks.js';
+import { waterworks } from './waterworks.js';
+import { ophaalbrug } from './ophaalbrug.js';
+import { leeuw } from './leeuw.js';
 import { musician, roseKeeper } from './folk.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { KK, BACK } from './lands.js';
@@ -156,7 +160,7 @@ export default {
       [
         [-0.6, FZ],
         [-9.4, FZ],
-        [-14.6, -14.2]
+        [-14.6, -14.6]
       ],
       1.2,
       742
@@ -166,7 +170,8 @@ export default {
       [
         [4.6, FZ],
         [13.4, FZ],
-        [18.4, -14]
+        [18.2, -14.6],
+        [21.4, -14.9]
       ],
       1.2,
       743
@@ -327,35 +332,31 @@ export default {
     mazePlants(flora);
 
     /* ---------------- the court ---------------- */
-    // (beside the middle, not in it: on the way to the bridge nothing may stand between her and the camera)
-    const FOUNT = fountain(S, -2.6, C, -16.2),
-      ball = goldBall(S, -6.2, C, -17.4);
-    S.solid({ x: -2.6, z: -16.2, r: 0.9 });
+    // (beside the middle, not in it: on the way to the bridge nothing may stand between her and the camera. The fountain on
+    //  one side, the stone lion on the other, close to the bridge and big; the ball on its pedestal well away from him)
+    const FOUNT = fountain(S, -2.8, C, -15.6),
+      ball = goldBall(S, -7.4, C, -14.6);
+    S.solid({ x: -2.8, z: -15.6, r: 0.9 });
     // a low rose hedge along the drop to the maze, open at the stairs' head and the ramps
     roseHedge(S, -7.6, -11, 0.3, -11, C, 760, flora);
     roseHedge(S, 3.7, -11, 13.6, -11, C, 761, flora);
-    for (const s of [-1, 1]) {
-      topiary(2 + s * 1.7, -12.4, C, 'two');
-      topiary(2 + s * 3.4, -13.2, C, 'cone');
-      topiary(2 + s * 3.4, -16.8, C, 'cone');
-      pennant(S, 2 + s * 1.7, C, -18.9, '#f2c65c');
-    }
+    topiary(-4.6, -12.6, C, 'cone');
+    topiary(-6, -12.2, C, 'cone');
+    topiary(11.4, -13, C, 'cone');
     // the bank of the moat: a kerb she cannot step over (the drop does that), roses in box against it
     for (const [x0, x1] of [
       [-9.4, 0.4],
       [3.6, 13.4]
     ])
-      box(x1 - x0, 0.16, 0.24, STONE.cope, (x0 + x1) / 2, C, -19.1);
+      box(x1 - x0, 0.07, 0.24, STONE.cope, (x0 + x1) / 2, C, -19.2);
 
     /* ---------------- the wings ---------------- */
-    const turn = carousel(S, 20.4, C, -10.2);
-    pennant(S, 18, C, -8.6, '#e98f8f');
-    pennant(S, 22.8, C, -8.6, '#bba6ea');
+    const turn = carousel(S, 18.3, C, -6.7);
     for (const [x, z, h] of [
-      [16.6, -17.6, 2.7],
-      [17.5, -18.2, 3.1],
-      [-10.8, -17.8, 3.0],
-      [-11.8, -18.3, 2.6]
+      [25.9, -15.2, 2.7],
+      [26.2, -13.8, 3.1],
+      [-22.4, -17.6, 3.2],
+      [-23.3, -16.6, 2.7]
     ])
       cypress(x, z, C, h);
 
@@ -364,7 +365,16 @@ export default {
     S.shared.keepAt = [...S.at([CX, CZ - 0.25 * CK]), C + 4.1 * CK];
     // (the floor at the top of the tall round tower: where mama lands, mamafly.js)
     S.shared.towerTop = [...S.at([CX + 1.55 * CK, CZ - 1.35 * CK]), C + 5.66 * CK];
-    const bridge = drawbridge(S, box, stage, bridgeFloor);
+    const WERK = [21.7, -17.6],
+      WATER = [-17, -17.6],
+      bridge = ophaalbrug(S, {
+        box,
+        stage,
+        floor: bridgeFloor,
+        // (where each chain comes out of its wing: high out of the waterworks' rock, and round the workshop's back)
+        west: [WATER[0] + 4.05, C + 2.7, -18.2],
+        east: [WERK[0] - 3.2, C + 2.7, -18.7]
+      });
     for (const s of [-1, 1]) {
       roseHedge(S, CX + s * 2.4, -27, CX + s * 5.6, -27, C, 764 + s, flora);
       topiary(CX + s * 1.9, -24.2, C, 'two');
@@ -383,7 +393,7 @@ export default {
       live = {
         draakje: valley.draak,
         pauw: maze.pauw,
-        trompetter: musician(S, 'trompetter', PEOPLE2.trompetter, PROPS2.noot2, -2.2, -23.6, {
+        trompetter: musician(S, 'trompetter', PEOPLE2.trompetter, PROPS2.noot2, -2.4, -23.4, {
           sound: () => S.sfx.song('ode', 'trumpet'),
           play: [0, 1],
           rest: 2,
@@ -392,9 +402,36 @@ export default {
           loop: 3.8,
           guests: () => [live.pauw, live.draakje]
         }),
-        rozen: roseKeeper(S, 6.8, -12.2),
+        rozen: roseKeeper(S, 13.2, -12.4),
         zwanen: lake.big
       };
+    /* ---------------- the lion, the two mechanisms, the herald over the water ---------------- */
+    const heraut = herald(S, live.trompetter, stage, bridge, burg),
+      lion = leeuw(S, {
+        x: 6.6,
+        y: C,
+        z: -17.2,
+        stage,
+        bridge,
+        ball: valley.ball,
+        dragon: valley.draak,
+        onBridge: k => heraut.cheer(k)
+      }),
+      werk = gearworks(S, {
+        x: WERK[0],
+        y: C,
+        z: WERK[1],
+        done: () => stage.is.oost(),
+        onDone: () => stage.earn('oost')
+      }),
+      water = waterworks(S, {
+        x: WATER[0],
+        y: C,
+        z: WATER[1],
+        done: () => stage.is.west(),
+        onDone: () => stage.earn('west'),
+        dragon: () => valley.draak
+      });
     flora.build();
     const grass = meadow(S, 0, () => null, 762, 0, undefined, bunch),
       groundAt = (x, z) => S.heightAt(...S.at([x, z])) ?? 0,
@@ -435,8 +472,6 @@ export default {
           here = S.where() === 'kasteel' && !S.flying();
         // up out of the maze by the stairs: the court is reached
         if (here && !stage.is.hof() && z < -11.4 && z > -19 && x > -1 && x < 5) stage.earn('hof');
-        // STAND-IN: the bridge comes down as she comes to it, until the lion and the two chains are built
-        if (here && !stage.is.brug() && Math.hypot(x - 2, z + 18.4) < 2.4) stage.earn('brug');
         // (out of the castle's door she comes with the bridge down, whatever her save says)
         if (here && !stage.is.brug() && z < -23) stage.earn('brug');
         archGate.want(stage.is.boog());
@@ -485,6 +520,10 @@ export default {
         valley.step(e);
         lake.step(e);
         maze.step(e);
+        werk.step(e);
+        water.step(e);
+        lion.step(e);
+        heraut.step(e);
         for (const q of [burg, turn, FOUNT, ball, bunch, flora, grass, petals]) q.step(e);
         // (the dragon goes with his valley's story: drakenmolen.js)
         for (const q of Object.values(live))
@@ -501,6 +540,10 @@ export default {
         haasje: maze.haas,
         rozenblaadjes: petals,
         kasteel: burg,
+        leeuw: lion,
+        heraut,
+        werkplaats: werk,
+        waterwerk: water,
         draaimolen: turn,
         bal: ball,
         bos: bunch,
@@ -591,47 +634,94 @@ export default {
           range: 12,
           pad: 0.5
         }),
-        // the wings
-        V('oost', [15.9, -19.3, 27, -4.2], {
-          ax: 20.4,
-          fx: 0.4,
-          fz: 0.6,
-          az: -13,
-          span: 14,
+        // the east wing: the carousel first, the workshop's lit front behind it; then close before the workshop. (The way
+        // between the two goes past the carousel's side, never through its roof)
+        V('oost', [15.9, -12.2, 27, -4.2], {
+          ax: 19.6,
+          fx: 0.35,
+          az: -8.4,
+          fz: 0.4,
+          span: 13.5,
           tall: 9,
-          rise: 0.28,
-          ly: 0.7,
-          pad: 0.6
+          rise: 0.2,
+          ly: 1.3,
+          dof: 0.3,
+          range: 8,
+          pad: 0.4
         }),
-        V('west', [-25, -19.3, -10.2, -4.2], {
+        V('werkplaats', [15.9, -19.3, 27, -12.2], {
+          ax: 21.8,
+          fx: 0.1,
+          az: -17,
+          fz: 0.3,
+          span: 9.6,
+          tall: 7.5,
+          rise: 0.16,
+          ly: 1.75,
+          pad: 0.4
+        }),
+        // the west wing: before the waterworks' rock, and the warm terrace south of it
+        V('waterwerk', [-25, -19.3, -10.2, -13], {
+          ax: -16.8,
+          fx: 0.25,
+          az: -16.4,
+          fz: 0.3,
+          span: 11.6,
+          tall: 8,
+          rise: 0.17,
+          ly: 1.5,
+          pad: 0.4
+        }),
+        V('west', [-25, -13, -10.2, -4.2], {
           ax: -16.4,
           fx: 0.4,
           fz: 0.6,
-          az: -13,
-          span: 15,
+          az: -10,
+          span: 14,
           tall: 9,
-          rise: 0.28,
-          ly: 0.6,
-          pad: 0.6
+          rise: 0.24,
+          ly: 0.9,
+          pad: 0.4
         }),
-        // the court: the whole castle over the moat
-        V('hof', [-10.2, -22.6, 15.9, -10.6], {
-          ax: 2,
-          fx: 0.4,
-          az: -16,
-          fz: 0.4,
-          span: 21,
-          tall: 13,
-          rise: 0.21,
-          ly: 2.7,
+        // the lion by the bridge: low, his whole size, both chains and the castle behind him
+        V('leeuw', [3.7, -19.3, 9.8, -13.8], {
+          ax: 4.7,
+          fx: 0.3,
+          az: -15.6,
+          fz: 0.3,
+          span: 14.5,
+          tall: 9,
+          rise: 0.15,
+          riseTall: 0.26,
+          ly: 1.9,
           dof: 0.12,
           range: 12,
-          pad: 0.6
+          pad: 0.5
         }),
+        // the court: the whole castle over the moat
+        ...[
+          [-10.2, -22.6, 3.7, -10.6],
+          [9.8, -22.6, 15.9, -10.6],
+          [3.7, -13.8, 9.8, -10.6]
+        ].map((zone, i) =>
+          V(i ? 'hof' + i : 'hof', zone, {
+            ax: 2,
+            fx: 0.4,
+            az: -16,
+            fz: 0.4,
+            span: 21,
+            tall: 13,
+            rise: 0.21,
+            ly: 2.7,
+            dof: 0.12,
+            range: 12,
+            pad: 0.6
+          })
+        ),
         { name: 'kasteel', span: 15, tall: 8.5, rise: 0.32 }
       ],
       spots: {
-        draaimolen: [20.4, C + 1.4, -10.2],
+        draaimolen: [18.3, C + 1.4, -6.7],
         raam0: [CX - 1.95 * CK, C + 1.56 * CK, CZ + 0.57 * CK],
         raam1: [CX + 1.95 * CK, C + 1.56 * CK, CZ + 0.57 * CK],
         raam2: [CX, C + 2.86 * CK, CZ + 0.52 * CK]
@@ -647,12 +737,15 @@ export default {
         grotto: [12.6, 2.8],
         ...maze.places,
         stairs: [2, -12.6],
-        court: [2, -17.6],
-        herald: [-1.4, -15],
+        court: [2, -17.2],
+        herald: [-0.6, -17.4],
+        lion: [5.4, -15.2],
         west: [-16, -11],
+        werk: [WATER[0] - 0.8, WATER[1] + 2.8],
+        werkplaats: [WERK[0], WERK[1] + 2],
         dragon: [-18.2, 7.6],
-        carousel: [20.4, -7.4],
-        fair: [20.4, -14.6],
+        carousel: [21.4, -8.4],
+        fair: [20.6, -11.6],
         inner: [2, -23.4],
         gate: [2, CZ + 2.1 * CK]
       }
@@ -811,36 +904,80 @@ function planks(root, h, x, z0, z1) {
     }
   }
 }
-/** the drawbridge: up against the far bank's gatehouse, or down over the moat. It turns on its hinge at the far bank */
-function drawbridge(S, box, stage, floor) {
-  const LEN = 3.3,
-    g = new THREE.Group();
-  g.userData.live = true;
-  g.position.set(2, C + 0.02, -22.35);
-  S.root.add(g);
-  for (let i = 0; i < 10; i++)
-    box(2.1, 0.12, LEN / 10 - 0.02, i % 2 ? '#b98a5a' : '#c49767', 0, -0.12, (i + 0.5) * (LEN / 10), 0, g);
-  for (const s of [-1, 1]) box(0.14, 0.18, LEN, '#8d6a48', s * 0.98, -0.12, LEN / 2, 0, g);
-  S.glue(g);
-  // the two posts it hangs from (low and wide apart: the castle's door shows between them)
-  for (const s of [-1, 1]) {
-    box(0.6, 2.5, 0.6, STONE.side, 2 + s * 1.75, C, -22.7);
-    box(0.76, 0.16, 0.76, STONE.cope, 2 + s * 1.75, C + 2.5, -22.7);
-    S.wall(2 + s * 1.75, -22.7, 0.32, 0.32);
-  }
-  const shut = S.wall(2, -22.6, 1.4, 0.2);
-  let down = -1;
+/**
+ * The trumpeter while the bridge is still up: he stands across the water, behind the low wall. A tap: a proud fanfare, a
+ * dreadful creak, the bridge hardly stirs, something falls off it; he shakes his head and ducks. When the lion lets it down
+ * he comes up again and blows as never before, and the shutters fly open. Over the bridge he is the musician he was.
+ */
+function herald(S, m, stage, bridge, burg) {
+  const { f } = m,
+    { sfx } = S,
+    play = f.onTap,
+    act = f.act,
+    DUCK = 1.45;
+  let t = -1,
+    gags = 0,
+    party = -1,
+    y0 = null;
+  f.onTap = () => {
+    if (stage.is.brug()) return play();
+    if (t >= 0) return;
+    t = 0;
+    gags++;
+    sfx.song('fanfare', 'trumpet');
+  };
+  f.act = tick => {
+    if (party >= 0) f.setFrame(party < 3.4 || (party > 7.6 && party < 11) ? Math.floor(tick / 3) % 2 : 2);
+    else if (t >= 0) f.setFrame(t < 2.2 ? Math.floor(tick / 3) % 2 : 2);
+    else act(tick);
+  };
   return {
-    state: () => ({ bridge: +down.toFixed(2) }),
+    f: null,
+    state: () => ({ gag: +t.toFixed(1), gags, party: +party.toFixed(1) }),
+    cheer(k) {
+      if (k === 0) t = -1;
+      if (k === 0) party = 0;
+      if (k === 0) f.hopV = 2.4;
+      if (k === 1) burg.wins.forEach((w, i) => setTimeout(() => burg.open(i), i * 260));
+      if (k === 2) sfx.song('fanfare', 'trumpet');
+    },
     step({ dt }) {
-      const goal = stage.is.brug() ? 1 : 0;
-      if (down < 0) down = goal;
-      down += Math.sign(goal - down) * Math.min(Math.abs(goal - down), dt / 5);
-      const e = down * down * (3 - 2 * down);
-      g.rotation.x = -(1 - e) * 1.42;
-      floor.off = down < 0.98;
-      shut[2] = shut[3] = down < 0.98 ? 1.4 : -1;
-      if (down < 0.98) shut[3] = 0.2;
+      if (y0 === null) y0 = f.y || KK.C;
+      if (party >= 0) {
+        const p0 = party;
+        party += dt;
+        if (p0 === 0) sfx.song('fanfare', 'trumpet');
+        if (party > 12) party = -1;
+      }
+      if (t < 0) return;
+      const t0 = t,
+        at = s => t0 < s && t >= s;
+      t += dt;
+      if (at(2.3)) bridge.stir();
+      // he looks round at it, shakes his head
+      f.lean = t > 3.9 && t < 5.2 ? Math.sin((t - 3.9) * 9.6) * 0.07 : 0;
+      if (at(4.4)) sfx.nope();
+      // down behind the wall; after a while his hat, and then all of him
+      const down =
+          t < 5.3
+            ? 0
+            : t < 5.7
+              ? (t - 5.3) / 0.4
+              : t < 7.6
+                ? 1
+                : t < 8
+                  ? 1 - (t - 7.6) * 0.8
+                  : t < 9
+                    ? 0.68
+                    : 0.68 * (1 - Math.min(1, (t - 9) * 2.4)),
+        k = down * down * (3 - 2 * down);
+      f.floatY = f.y = y0 - k * DUCK;
+      if (t > 9.6) {
+        t = -1;
+        f.floatY = undefined;
+        f.y = y0;
+        f.lean = 0;
+      }
     }
   };
 }

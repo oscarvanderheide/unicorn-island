@@ -23,7 +23,7 @@ export default async function (t) {
     for (let i = 1; i <= n; i++) { await touch('touchMove', at(i)); await t.sleep(secs * 1000 / 26); if (stop && i % 6 === 0 && await t.ev(stop)) break; }
     if (end) { await touch('touchEnd'); await t.sleep(120); }
   };
-  const load = async (q = 'new') => { await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true }); await t.send('Emulation.setTouchEmulationEnabled', { enabled: true }); await t.go(`http://127.0.0.1:${port}/game/?test&${q}&set=kasteel`); for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1200); };
+  const load = async (q = 'new') => { await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true }); await t.send('Emulation.setTouchEmulationEnabled', { enabled: true }); await t.go(`http://127.0.0.1:${port}/game/?test`); for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1200); if (q === 'new') { await t.ev(`__p.storyPoint('The castle island: up in the court')`); await t.sleep(3500); for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(1200); } };
   const enter = async () => {
     const [x, z] = (await t.ev(`__p.places('kasteel')`)).werkplaats; await t.ev(`__p.placeAt(${x}, ${z})`); await t.sleep(2200); await shot('0-outside');
     const p = await spot([0, 2.0]); await touch('touchStart', p); await touch('touchEnd');

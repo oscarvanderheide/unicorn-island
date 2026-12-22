@@ -709,7 +709,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
     S.tap(ballHit, () => {
       if (place === 'rest') {
         if (!S.playing()) S.walkThen(REST[0] + OX, REST[2] + OZ + 0.5, take, 0.5);
-      } else if (place === 'dragon') toss();
+      } else if (place === 'dragon') (claim && claim()) || toss();
       else if (place === 'wheel' && !atMill()) come();
     });
   }
@@ -817,8 +817,12 @@ export function drakenmolen(S, { box, stage, archGate }) {
     f.hopV = 1.8;
   };
   let taps = 0;
+  // (`claim`: the court's lion may have a use for his ball, leeuw.js; it says whether it took the tap)
+  let claim = null;
   f.onTap = () => {
+    if (place === 'lent') return void (f.hopV = 2);
     if (place !== 'dragon') return sneeze();
+    if (claim && claim()) return;
     // his ball, and his fire, turn and turn about
     if (taps++ % 2) toss();
     else {
@@ -835,6 +839,9 @@ export function drakenmolen(S, { box, stage, archGate }) {
     speed: 2.3,
     hop: 1.3,
     gap: 1.5,
+    // (with his ball back he goes along with her wherever she goes on the island, after a reload too)
+    isFriend: () => place === 'dragon' && !film,
+    flies: true,
     hello: () => {
       sfx.chime();
       if (place !== 'dragon') sneeze();
@@ -1112,7 +1119,13 @@ export function drakenmolen(S, { box, stage, archGate }) {
     f,
     boot,
     ball: {
-      state: () => ({ place, shown: place === 'wheel' && shown(), at: ball.position.toArray(), popped, visits })
+      state: () => ({ place, shown: place === 'wheel' && shown(), at: ball.position.toArray(), popped, visits }),
+      // for the lion: he hands it over ('lent': nobody here moves it), and gets it back
+      mesh: ball,
+      lend: () => (place = 'lent'),
+      back: () => (place = 'dragon'),
+      his: () => place === 'dragon',
+      claim: fn => (claim = fn)
     },
     molen: {
       state: () => ({
@@ -1148,6 +1161,8 @@ export function drakenmolen(S, { box, stage, archGate }) {
     step(e) {
       const { dt } = e;
       time += dt;
+      // (the save is read after the island is built: a ball that was out already is not in the wheel)
+      if (place === 'wheel' && !stuck()) place = stage.is.boog() ? 'dragon' : 'rest';
       /* the machine */
       if (bGoal !== null) {
         b += clamp(bGoal - b, -dt * 2.6, dt * 2.6);

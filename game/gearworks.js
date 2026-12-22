@@ -13,7 +13,7 @@
 //   the toys    three little automata on three pegs' shafts: a bird (peg 2), a frog (peg 3), a knight (peg 5). They move with
 //               the shaft's own angle, so slow is slow, and they face the way it turns
 // How to mount it, in a set's build:
-//   const werk = gearworks(S, { x, y, z, done: () => S.coins.had('kasteel-oost'), onDone: () => S.coins.had('kasteel-oost', true) });
+//   const werk = gearworks(S, { x, y, z, done: () => stage.is.oost(), onDone: () => stage.earn('oost') });
 //   werk.step(e) in the set's step, `werkplaats: werk` in its toys, and (for the test) `werkplaats: [x, z + 2]` in its places.
 // It takes 7 by 2 steps round (x, z), 3.6 high. She stands at x - 2.4, z + 1.2; her unicorn waits beside the building at
 // x - 4.7 or x + 4.7 (z + 1.5), or else x - 3.7, z + 2.2: one of these must be ground, or it stays where it was. Nothing

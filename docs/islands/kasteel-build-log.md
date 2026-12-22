@@ -19,11 +19,6 @@ Built in the night of 2026-12-21 to 22 from [kasteel-plan.md](kasteel-plan.md). 
 
 - 1 · The dragon and the mill (game/drakenmolen.js): brake, gate in the gutter, wheel by hand, the ball that only comes from a wheel that is held and dry; the paper boat, leaves, smoke rings, the mouse behind the falls. Hints: after 55 s the ball glints, after 110 s the two handles creak. Nothing more.
 
-## Stand-ins (open, so the game can be finished)
-
-- The drawbridge comes down as she walks up to it (until the lion and both chains).
-- The maze is an open lawn between hedges.
-
 ## The swan gardens (beat 2): built
 
 Real (`game/zwanenmeer.js`, test `t-paper-kasteel-meer.mjs`, parts look, sail, droom, blad, lamp):
@@ -70,3 +65,21 @@ Left out for now: dressing up in the armour (hall); pouring coins, drawers and d
 staircase room does not survive a reload (the key does). A controller cannot play the hall's or the tower's puzzles yet.
 Checked after the merge: one main way through each room, 0 CONTINUITY lines. Not checked: other ways again, sound, a fresh player.
 The old test `t-paper-castlepuzzles.mjs` played the two rooms that were replaced; it is gone.
+
+## The court, the lion and the drawbridge (beats 4 and 7), the two workshops (5 and 6): built
+
+- **The chains** (`game/ophaalbrug.js`): from the bridge's tip to a wheel on each side and on over low posts into the wings. Slack they
+  lie in bows in the grass, tight they are one line; plucked they rattle or ring. That difference is the clue.
+- **The lion** (`game/leeuw.js`): his little door is carved with a ball between a lion's teeth. By him a tap on the dragon or the ball:
+  the dragon hugs it, and hands it over. She carries it; a tap on the lion, a drag with a finger, or standing before him puts it in.
+  One chain or none: a bite, the bridge trembles, he spits it out. Both: the jaws close, the bridge takes seven seconds, trumpeter,
+  shutters, swans, and the ball rolls out through the little door. Afterwards he still takes it and gives it back.
+- **The trumpeter over the water** (`herald()` in `set-kasteel.js`): fanfare, creak, a fitting falls in the moat, he ducks.
+- **The gears** (`game/gearworks.js`) in the east wing and **the waterworks** (`game/waterworks.js`) in the west one, either first.
+- **The dragon** goes along with her everywhere once he has his ball; far behind he comes down out of the sky beside her.
+
+My choices: no clipped trees at the head of the stairs (they hid the dragon); the bridge's film has no black bars (the towers need the
+height); the archery target for hide and seek moved to the east end of the court; the golden ball on its pedestal stands well away from
+the lion, so nobody tries that one. Clues after a minute: the slack chain creaks, or, both tight, the carved ball catches the light.
+
+Checked (`t-paper-kasteel-hof.mjs`, parts look, gag, early, open, again; gears; two streams of water): all well, 0 CONTINUITY lines.

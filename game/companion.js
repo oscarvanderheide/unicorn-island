@@ -8,6 +8,7 @@
 //     o.isFriend   () => true once it has become her friend its own way (the fawn comes when she waits quietly)
 //     o.speed      how fast it goes; o.gap: how far behind her it keeps; o.hop: a hop at every step (the lamb bounds)
 //     o.own        false: its own step no longer runs once it is a friend (its own step would walk it back home)
+//     o.flies      it has wings: left far behind it comes down beside her
 //     o.hello      a sound for becoming friends
 
 export function befriend(S, c, o = {}) {
@@ -18,7 +19,9 @@ export function befriend(S, c, o = {}) {
     gap = o.gap ?? 1.2;
   let friend = false,
     left = null,
-    follows = 0;
+    follows = 0,
+    air = null,
+    lost = 0;
   const hearts = () => S.confetti(f.x, (f.y || 0) + 0.7, f.z, ['#f4a6c4', '#f8dde4', '#e98f8f'], 10, undefined, 2.3);
   const make = () => {
     friend = true;
@@ -46,6 +49,46 @@ export function befriend(S, c, o = {}) {
     }
     const here = S.land(girl.x, girl.z);
     if (here) left = [girl.x, girl.z];
+    // (one with wings, left far behind on a big island: out of sight it takes off, and comes down out of the sky beside her)
+    if (air) {
+      air.t += e.dt;
+      const u = Math.min(1, air.t / 1.7),
+        k = 1 - (1 - u) * (1 - u);
+      f.x = air.x + air.s * (1 - k) * 2.6;
+      f.z = air.z;
+      f.floatY = f.y = air.y + (1 - k) * 7.5;
+      f.face = -air.s;
+      f.walking = false;
+      if (Math.floor(air.t * 5) !== Math.floor((air.t - e.dt) * 5)) sfx.flutter();
+      if (u >= 1) {
+        air = null;
+        f.floatY = undefined;
+        f.hopV = 1.6;
+      }
+      return;
+    }
+    if (o.flies && here && !S.playing() && !S.flying() && Math.hypot(girl.x - f.x, girl.z - f.z) > 9.5) {
+      lost += e.dt;
+      if (lost > 1.4) {
+        const y = S.heightAt(girl.x, girl.z);
+        for (const [dx, dz] of [
+          [-1.7, 0.4],
+          [1.7, 0.4],
+          [-1.4, -0.8],
+          [1.4, -0.8],
+          [-2.4, 0.8],
+          [2.4, 0.8]
+        ]) {
+          const x = girl.x + dx,
+            z = girl.z + dz,
+            h = S.heightAt(x, z);
+          if (h === null || Math.abs(h - y) > 0.25 || !S.land(x, z) || !S.free(x, z, h)) continue;
+          air = { t: 0, x, z, y: h, s: Math.sign(dx) };
+          lost = 0;
+          return;
+        }
+      }
+    } else lost = 0;
     const [tx, tz] = here ? [girl.x - girl.face * gap, girl.z + 0.3] : left || [f.x, f.z];
     const far = here ? Math.hypot(girl.x - f.x, girl.z - f.z) > gap + 0.5 : Math.hypot(tx - f.x, tz - f.z) > 0.35;
     if (far && !S.playing()) {

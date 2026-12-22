@@ -402,7 +402,7 @@ ORIGIN.kasteel = [ORIGIN.wei[0] + 30.7 + 12 + 10.9 + 10 + WEI_EAST, ORIGIN.wei[1
 /** The Sleeping Castle (docs/islands/kasteel-plan.md, 2026-12-22): the island rises northwards in terraces, so that each one
  *  hides the next. Heights: the valley 0, the swan gardens L, the rose maze M, the court with its two wings and the inner
  *  court C. RIM: the shore, clockwise from the west; the terraces' outlines and the water below, in the set's measure */
-export const KK = { V: 0, L: 0.5, M: 1.1, C: 3.1, LAKE: 0.4, STREAM: -0.08, MOAT: 2.55 };
+export const KK = { V: 0, L: 0.5, M: 1.1, C: 3.1, LAKE: 0.4, STREAM: -0.08, MOAT: 2.86 };
 export function kasteelLand() {
   const RIM = shoreThrough(
     [

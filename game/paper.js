@@ -877,7 +877,7 @@ const HIDES = {
     // (the valley, the lake's north path, the court: seek.js asks only those she can get to)
     [116.0, 11.6],
     [136.2, 1.9],
-    [146.6, -14.4]
+    [150.4, -17.6]
   ]
 };
 function buildSet(def) {
