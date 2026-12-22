@@ -258,3 +258,5 @@ Bigger than the pixel game's. A log cabin (no inside yet), the cave's rock with 
 - **Caterpillars** (mine to draw, his to ask) creep in five rooms (`caterpillar.js`).
 - **Picnic:** the girls sit further apart, eating is slower, the animals walk round the cloth.
 - **Potion:** flat paper drops, a slower pour at the hat; the bottle goes round the pumpkin in an arc.
+
+**2026-12-23, hide and seek:** the beech's clearing has five hiding bushes (leafy shrubs, `crossing.js`): the two at the back and three more round its edge (`FAR` in `set-bos.js`), south-east, south-west and west.

@@ -391,46 +391,73 @@ function beech(S, x, z, onTap) {
 }
 
 /* ---------------- the bushes she hides behind ---------------- */
-/** a bush of the same paper as the wood's pines (Oscar, 2026-12-22: the round bushes did not fit the trees): a young fir
- *  grown low and wide, a few pointed crowns with the pines' toothed hems and lit left sides, in the pines' own greens;
- *  rainbow berries on the front. `v` (0..3) its own cut. 170 x 112: as wide and as tall as the bushes always were, so her
- *  sister crouched behind it is hidden and her head shows when she peeks */
+/** a leafy forest shrub (Oscar, 2026-12-22: the young firs looked like the tips of trees): a low, wide thicket of
+ *  single pointed leaves, darkest at the back, a couple of twigs showing underneath and two fern fronds at its foot; its
+ *  greens are the wood's own. Rainbow berries hang on the front. `v` (0..3) its own cut. 170 x 112: her sister crouched
+ *  behind it is hidden and her head shows when she peeks */
 const bushDrawing = v => ({
   w: 170,
   h: 112,
   draw(g) {
     const R = rng(700 + v * 31),
-      j = () => (R() - 0.5) * 6;
-    // one crown: its tip, half its width, the line of its hem; `teeth` points along the hem, dipping below it
-    const crown = (col, x, top, hw, bot, teeth, lift = 0.8) => {
-      const pts = [
-        [x, top],
-        [x + hw * 0.5, top + (bot - top) * 0.42],
-        [x + hw, bot]
-      ];
-      for (let k = 1; k < teeth * 2; k++) {
-        const t = k / (teeth * 2);
-        pts.push([x + hw - t * hw * 2, bot + (k % 2 ? 7 + R() * 3 : -2)]);
-      }
-      pts.push([x - hw, bot], [x - hw * 0.5, top + (bot - top) * 0.42]);
-      piece(g, col, P(pts), lift);
-      ink(
-        g,
-        'rgba(255,252,225,.16)',
-        P([
-          [x, top + 5],
-          [x - hw + 7, bot - 2],
-          [x - hw * 0.2, bot - 2]
-        ])
-      );
+      j = k => (R() - 0.5) * k;
+    // one leaf from (x, y) pointing the way `a` (0 = right, -PI/2 = up), `n` long, with its midrib
+    const leaf = (col, x, y, a, n, lift) => {
+      const c = Math.cos(a),
+        s = Math.sin(a),
+        at = (u, w) => [x + c * u * n - s * w * n, y + s * u * n + c * w * n];
+      piece(g, col, SM([at(0, 0), at(0.3, 0.3), at(0.68, 0.24), at(1.05, 0), at(0.68, -0.24), at(0.3, -0.3)]), lift);
+      line(g, 'rgba(255,250,215,.28)', 1.2, [at(0.12, 0), at(0.82, 0)]);
     };
-    // (the back crowns darker, the front ones lighter)
-    crown('#547a5c', 47 + j(), 17 + j(), 36, 80, 3, 1);
-    crown('#547a5c', 123 + j(), 23 + j(), 37, 80, 3, 1);
-    crown('#5f8665', 85 + j(), 3, 45, 76, 4, 0.9);
-    crown('#6f9670', 38 + j(), 46 + j(), 34, 97, 3);
-    crown('#6f9670', 132 + j(), 49 + j(), 34, 97, 3);
-    crown('#5f8665', 85 + j(), 36 + j(), 56, 99, 5);
+    for (const [x, y] of [
+      [58, 66],
+      [112, 62],
+      [86, 56]
+    ])
+      line(g, '#6d4f38', 5, [
+        [85, 110],
+        [x + j(8), y]
+      ]);
+    // the dark heart of it, so nothing shows through
+    piece(
+      g,
+      '#496c4a',
+      SM([
+        [18, 100],
+        [22, 66],
+        [48, 40],
+        [86, 28],
+        [124, 40],
+        [150, 68],
+        [152, 100],
+        [120, 106],
+        [52, 106]
+      ]),
+      1
+    );
+    // rings of leaves, outside in: [middle, half width, half height, how many, colour, length]
+    for (const [cx, cy, rx, ry, n, col, len] of [
+      [85, 74, 62, 44, 17, '#557b52', 25],
+      [85, 80, 46, 30, 12, '#69905c', 24],
+      [58, 84, 26, 18, 8, '#7fa567', 21],
+      [116, 82, 26, 18, 8, '#7fa567', 21],
+      [86, 62, 24, 18, 8, '#8cb06c', 20]
+    ])
+      for (let k = 0; k < n; k++) {
+        const a = -Math.PI * 1.12 + (k / (n - 1)) * Math.PI * 1.24 + j(0.2);
+        leaf(col, cx + Math.cos(a) * rx * 0.72 + j(6), cy + Math.sin(a) * ry * 0.72 + j(5), a + j(0.5), len + j(6), 0.55);
+      }
+    for (const [x, side] of [
+      [30, -1],
+      [140, 1]
+    ])
+      for (let k = 0; k < 6; k++) {
+        const u = k / 5,
+          px = x + side * u * 22,
+          py = 108 - Math.sin(u * 2.2) * 26;
+        leaf('#9dbb72', px, py, -Math.PI / 2 + side * (0.5 + u), 13 - k, 0.35);
+        leaf('#8aab66', px, py, Math.PI / 2 - side * (1.5 - u), 11 - k, 0.35);
+      }
   }
 });
 // All seven are independent cutouts. Each has a place to return to among the leaves.
@@ -712,6 +739,8 @@ export function crossing(S, c, spots, ways) {
     },
     step() {}
   }; // (close on her at the trunk: where her sister runs is not seen)
+  // the bushes she may hide behind: the clearing's own, not the two out by the bluebells and the oak
+  const HIDES = [0, 1, 4, 5, 6].filter(i => i < bushes.length);
   const hideAt = i => [bushes[i].x, bushes[i].z - 0.6]; // behind it, away from the camera
   const zs = () => (mine(S, me) ? S.zus() : null);
 
@@ -727,10 +756,7 @@ export function crossing(S, c, spots, ways) {
       SPOT[1],
       () => {
         if (S.playing()) return;
-        const free = bushes
-            .slice(0, 2)
-            .map((b, i) => i)
-            .filter(i => i !== me.last),
+        const free = HIDES.filter(i => i !== me.last),
           i = free[Math.floor(Math.random() * free.length)];
         const z = come(S, me, [bushes[i].x, bushes[i].z - 4]);
         if (!z) {
@@ -758,7 +784,7 @@ export function crossing(S, c, spots, ways) {
   }
   function look(i, index) {
     const b = bushes[i];
-    if (me.mode !== 'seek' || i >= 2) {
+    if (me.mode !== 'seek' || !HIDES.includes(i)) {
       b.drop(index);
       b.shake();
       sfx.rustle();

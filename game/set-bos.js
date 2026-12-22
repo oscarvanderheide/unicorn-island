@@ -618,7 +618,14 @@ export default {
       const l = Math.hypot(L[k][0] - CR[0], L[k][1] - CR[1]);
       return [(L[k][0] - CR[0]) / l, (L[k][1] - CR[1]) / l];
     };
-    const cross = crossing(S, BEECH, [...BUSHES, [BELLS[0] + 0.79, BELLS[1] - 0.76], [tx + 3.1, tz + 1.6]], {
+    // three more round the clearing's edge for hide and seek, a little further off (Oscar, 2026-12-22: she always hid in
+    // one of two). They come last: the bushes' own order gives them their seeds
+    const FAR = [
+      [4.2, 2.15],
+      [-3.5, 1.2],
+      [-5.2, -1.15]
+    ].map(([x, z]) => [CR[0] + x, CR[1] + z]);
+    const cross = crossing(S, BEECH, [...BUSHES, [BELLS[0] + 0.79, BELLS[1] - 0.76], [tx + 3.1, tz + 1.6], ...FAR], {
       grot: wayOut(WAYS[1][0], 2),
       heks: wayOut(WAYS[3][0], 2),
       hut: wayOut(WAYS[2][0], 2),
