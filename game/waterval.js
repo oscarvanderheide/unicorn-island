@@ -903,7 +903,7 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
     step({ dt }) {
       time += dt;
       const [hx, hz] = her(),
-        here = S.where() === 'kasteel' && Math.hypot(hx, hz) < 34;
+        here = S.where() === 'kasteel' && Math.hypot(hx, hz) < 60;
       // (nobody near: it falls on where it is, unseen, for nothing)
       if (!here) return;
       if (finger && (!near() || girl.walking)) finger = null;
@@ -912,7 +912,7 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
       stepBird(dt);
       // (by day in the sun, at night a pale one in the moonlight)
       const eve = S.eve(),
-        want = (0.26 + spray * 0.42) * (1 - eve * 0.6);
+        want = (0.26 + spray * 0.42) * (1 - eve * 0.85);
       bright += (want - bright) * Math.min(1, dt * 1.2);
       for (const m of bowMat) m.opacity = bright;
     }

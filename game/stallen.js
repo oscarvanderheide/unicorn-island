@@ -1166,17 +1166,21 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     toSide = () => {
       const [bx, bz] = beside(),
         [hx, hz] = host();
-      // (round her in front, when its place is on her other side)
-      return (hx - fo.x) * (hx - bx) < 0 && Math.abs(hz - fo.z) < 0.7
+      // (round behind her, along the old one's hooves, when its place is on her other side: in front is the unicorn's way)
+      const back = Math.max(hz - 0.85, -0.2);
+      return (hx - fo.x) * (hx - bx) < 0 && Math.abs(hz - fo.z) < 1
         ? [
-            [hx, hz + 0.75],
+            [fo.x, Math.min(fo.z, back)],
+            [bx, back],
             [bx, bz]
           ]
         : [[bx, bz]];
     },
     letUni = () => {
       if (fo.busy) {
-        uni.busy = uni.strolling = uni.walking = false;
+        // (she sits on it by now, or something else has it: then it is theirs)
+        if (!S.riding() && !S.flying()) uni.busy = uni.walking = false;
+        uni.strolling = false;
         fo.busy = fo.aside = fo.past = false;
         uniWay = [];
       }
@@ -1189,6 +1193,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     home = (speed = 1.1, m = 'naarhuis') => {
       letUni();
       leaveHay();
+      fo.greeted = false;
       foal.with = null;
       go(inside() ? [PEEK] : [OUT, PEEK], speed, m);
     },
@@ -1258,6 +1263,20 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       d = Math.hypot(hx - fo.x, hz - fo.z),
       moving = still < 0.15;
     let walking = false;
+    // (the unicorn trots by, after her: it lets it through, whatever it was doing)
+    const passes =
+      uni.walking &&
+      !S.riding() &&
+      fo.z > 0.2 &&
+      ['bij', 'naarhuis', 'eet', 'dolt'].includes(fo.mode) &&
+      Math.abs(uni.x - OX - X - fo.x) < 1.9 &&
+      Math.abs(uni.z - OZ - Z - fo.z) < 0.5;
+    if (passes && !fo.dodge) {
+      const back = Math.max(fo.z - 0.8, -0.2);
+      fo.dodge = true;
+      fo.speed = 3.4;
+      fo.way = [[fo.x, back], ...(fo.mode === 'naarhuis' ? [[OUT[0], back], PEEK] : [])];
+    } else if (!passes && !fo.way.length) fo.dodge = false;
     // on its way
     if (fo.way.length) {
       const [tx, tz] = fo.way[0],
@@ -1345,7 +1364,10 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
             frame = 5;
             look();
             if (fo.t > 5) fo.t = 5;
-          } else if (d > 1.12 && there && fo.t > 0.6 && !uniWay.length && (still > 0.5 || d > 2.8))
+          } else if (there && d < 0.6) {
+            // (she has come to stand right on it)
+            go(toSide(), 2.4, 'bij');
+          } else if (d > 1.12 && there && fo.t > 0.6 && !uniWay.length && (still > 0.5 || d > 4.2))
             go(toSide(), 1.25, 'bij');
           else if (there) {
             look();
@@ -1355,7 +1377,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
               w.taken = true;
               fo.eat = w;
               go([[w.x + (fo.x > w.x ? 0.62 : -0.62), w.z - 0.03]], 1, 'eet');
-            } else if (fo.t > 3.4 && still > 1 && !inArm && !fo.met && !S.riding() && !uni.away && hatched()) meet();
+            } else if (fo.t > 3.4 && still > 1 && !inArm && !fo.greeted && !S.riding() && !uni.away && hatched())
+              meet();
           }
           break;
         case 'komuni':
@@ -1387,6 +1410,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
             foal.hopV = 2.2;
             uni.hopV = 2.4;
             fo.met++;
+            fo.greeted = true;
           }
           if (fo.t > 4) {
             letUni();
@@ -1451,6 +1475,11 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       fo.hand = false;
       if (girl.poseName === 'hold' && !inArm) girl.poseName = null;
     }
+    // (called to be ridden, halfway: it goes at once, and the foal has another look at who that is)
+    if (fo.busy && (S.riding() || S.flying() || S.playing())) {
+      letUni();
+      if (fo.mode === 'komuni') set('bij');
+    }
     // the unicorn does not stand between the two of them: it steps to her other side, and waits
     if (fo.aside && still < 0.1 && !['komuni', 'neus'].includes(fo.mode)) {
       const ux = uni.x - OX - X,
@@ -1475,7 +1504,9 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       !uni.busy &&
       hatched() &&
       ['gluurt', 'uit', 'dichter', 'komt', 'snuf', 'bij'].includes(fo.mode) &&
-      Math.abs(hx - fo.x) < 3.4
+      !fo.way.length &&
+      Math.abs(hx - fo.x) > 0.6 &&
+      Math.abs(hx - fo.x) < 4.4
     ) {
       const s = Math.sign(fo.x - hx) || 1,
         ux = uni.x - OX - X;
@@ -1484,8 +1515,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
         const z = hz + 0.95;
         uniWay = [
           [ux, z],
-          [hx - s * 1.0, z],
-          [hx - s * 1.12, hz + 0.44]
+          [hx - s * 0.98, hz + 0.86]
         ];
       }
     }
@@ -1501,7 +1531,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
         dz = OZ + Z + tz - uni.z,
         l = Math.hypot(dx, dz),
         // (quick when it has somebody to get out from in front of)
-        go = Math.min(l, (fo.past || uniWay.length > 2 ? 2.8 : 1.6) * dt),
+        go = Math.min(l, (fo.past || uniWay.length > 1 ? 2.8 : 1.6) * dt),
         ux = uni.x,
         uz = uni.z;
       uni.strolling = uni.walking = true;
@@ -1756,9 +1786,16 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       w.m.visible = w.mode !== 'weg';
       if (w.mode === 'weg') continue;
       if (w.mode === 'arm') {
-        if (S.playing() || S.riding() || !['kasteel'].includes(S.where())) {
+        if (S.playing() || S.riding() || S.where() !== 'kasteel') {
           outOfArms();
           w.mode = 'weg';
+          continue;
+        }
+        if (!inYard()) {
+          // (the stable's hay stays at the stable: she puts it down at the edge of the yard)
+          outOfArms();
+          w.mode = 'val';
+          w.vy = 0.3;
           continue;
         }
         girl.poseName = 'hold';
@@ -1774,7 +1811,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
           w.t = 0;
           w.taken = false;
           // (never where nobody could come at it)
-          w.z = clamp(w.z, 0.5, 2.6);
+          w.z = clamp(w.z, 0.5, 3.6);
           sfx.rustle();
         }
       } else if (w.mode === 'ligt') w.t += dt;

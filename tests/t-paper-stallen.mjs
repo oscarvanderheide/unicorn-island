@@ -4,8 +4,11 @@
 //   ONLY=manen    the mane combed down, swept aside, ruffled up
 //   ONLY=hooi     hay into her arms, carried to the old one; hay by the finger; thrown down for whoever can reach it
 //   ONLY=rest     hay for the vain one and for the foal, his nose touched, rings in the trough
+//   ONLY=weg      walked off with an armful: it stays at the yard
 //   ONLY=veulen   walked at, it flees; stood still, it comes; petted; nose to nose with the unicorn
+//   ONLY=samen    with the dragon after her: on foot past every spot and to the fall; the unicorn's button in the middle of it
 //   ONLY=water    the fall parted by a finger; a pan under it; the big one filled, for the dipper, and poured out
+//   (each part on its own: the foal remembers who it trusts)
 //   SERVE=8828 PORT=9428 ONLY=oud node cdp.mjs tests/t-paper-stallen.mjs
 export default async function (t) {
   const port = process.env.SERVE || 8765,
@@ -203,7 +206,16 @@ export default async function (t) {
     await shot('rest-hooi');
     ok(await until(`__p.toy('stallen').hay.every(w => w.mode !== 'arm' || w.size < 0.9)`, 14), 'the foal has some out of her arms');
     await shot('rest-veulen');
-    console.log('     ' + JSON.stringify((await K()).foal) + JSON.stringify((await K()).hay.filter(w => w.mode !== 'weg')));
+  }
+  if (part('weg')) {
+    await put('stables');
+    await t.sleep(900);
+    await tap(await pt((await K()).spots.rek));
+    await until(`__p.toy('stallen').hay.some(w => w.mode === 'arm')`, 9);
+    const g = await pl('gate');
+    await walkTo(g[0] + 6, g[1] + 0.4);
+    const h = (await K()).hay.filter(w => w.mode !== 'weg');
+    ok(h.length === 1 && h[0].mode === 'ligt' && h[0].x > -5.6, `walked off with hay: it lies at the edge of the yard (${JSON.stringify(h)})`);
   }
   if (part('veulen')) {
     await put('stables');
@@ -240,6 +252,49 @@ export default async function (t) {
     await walkTo(g[0] + 3, g[1] + 2);
     ok(await until(`['gluurt', 'weg', 'naarhuis'].includes(__p.toy('stallen').foal.mode)`, 6), 'she leaves: it goes home, and the unicorn comes along');
     ok(!(await t.ev(`__p.dbg.uni ? __p.dbg.uni.busy : false`)), 'the unicorn is hers again');
+  }
+  if (part('samen')) {
+    // the dragon made a friend by a tap, then she is set down at the bridge and walks everywhere
+    const d = await t.ev(`(f => f && [f.x, f.z])(__p.dbg.figures.find(f => f.name === 'draakje'))`);
+    await t.ev(`__p.watch('excuse', 3); __p.placeAt(${d[0] + 1.6}, ${d[1] + 0.8})`);
+    await t.sleep(2500);
+    await t.ev(`__p.tap('draakje')`);
+    await t.sleep(1500);
+    console.log('     ' + JSON.stringify(await t.ev(`__p.toy('draakje')`)).slice(0, 200));
+    const g = await pl('gate');
+    await t.ev(`__p.watch('excuse', 4); __p.placeAt(${g[0]}, ${g[1]}); (f => ((f.x = ${g[0]} - 1.5), (f.z = ${g[1]} + 0.3)))(__p.dbg.figures.find(f => f.name === 'draakje'))`);
+    await t.sleep(1500);
+    for (const n of ['vainhorse', 'oldhorse']) {
+      const p = await pl(n);
+      await walkTo(p[0], p[1]);
+      await t.sleep(2200);
+      await shot('samen-' + n);
+    }
+    ok(await until(`__p.toy('stallen').foal.mode === 'bij'`, 20), 'with company too the foal comes');
+    await t.sleep(700);
+    await shot('samen-veulen');
+    const b = await t.ev(`(r => [r.x + r.width / 2, r.y + r.height / 2])(document.getElementById('ride').getBoundingClientRect())`);
+    await until(`__p.toy('stallen').foal.mode === 'komuni'`, 9);
+    // (she is on its back at once, everywhere in the game)
+    await t.ev(`__p.watch('excuse', 1)`);
+    await tap(b);
+    await t.sleep(700);
+    const near2 = `(i => Math.hypot(i.uni[0] - i.girl[0], i.uni[1] - i.girl[1]))(__p.info())`;
+    ok((await t.ev(near2)) < 0.8, `the button in the middle of it: she rides (${(await t.ev(near2)).toFixed(2)})`);
+    await t.sleep(2600);
+    await shot('samen-rijdt');
+    const r = await pl('hayrack');
+    await walkTo(r[0], r[1] + 0.5);
+    ok((await t.ev(near2)) < 0.8, 'and it carries her on');
+    await t.ev(`__p.watch('excuse', 1)`);
+    await tap(b);
+    await t.sleep(900);
+    await walkTo(g[0], g[1]);
+    const w = await pl('waterfall');
+    await walkTo(w[0], w[1]);
+    await t.sleep(2500);
+    await shot('samen-waterval');
+    ok((await t.ev(near2)) < 2.2, 'the unicorn is with her at the fall');
   }
   if (part('water')) {
     await put('waterfall', 0.6, 0.1);
