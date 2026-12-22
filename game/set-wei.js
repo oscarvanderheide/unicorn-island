@@ -1265,7 +1265,7 @@ export default {
     const melk = milking(S, {
         cow: field.koe,
         // (the milking place inside the paddock: her stool, the pail, and the cow standing over it at her hay)
-        post: [25.42, -3.65],
+        post: [25.46, -3.6],
         stool: [24.45, -3.7],
         stand: [25.55, -3.95],
         hay: [26.55, -4.0],

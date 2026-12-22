@@ -8015,7 +8015,8 @@ function frame(now) {
         uni.lift = 0;
         uniWay = [];
       }
-    } else if (uni.busy || uni.away) {
+    } else if (uni.busy || uni.away || (uni.stay > 0 && uni.stay--)) {
+      // (`stay`: a toy asks it frame by frame to wait where it is, the strawberry bed; it runs out by itself)
       /* a toy has the unicorn (the seesaw): it stays where the toy puts it; or it is not hatched yet */
     } else if (set.name === 'strand' && girl.walking && d < 1.08 && Math.abs(dz) < 0.5 && Math.abs(dx) < 1.05) {
       // Give her room to double back along the planks or past the spade.

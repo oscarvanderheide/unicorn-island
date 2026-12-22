@@ -286,7 +286,7 @@ export function bottle(S, [px, pz, py], calf, gate, churnAt) {
   const had = c.onGift;
   // (she stands a step from the calf's place in the gate; from everybody else beside them, room for the bottle between)
   const outside = () => girl.z > gz + 0.35;
-  c.feedAt = () => held && left > 0 && (outside() ? [gx, gz] : [c.x, c.z]);
+  c.feedAt = () => held && left > 0 && [c.x, c.z];
   c.onGift = kind => kind === 'melkfles' || (had ? had(kind) : false);
   S.offer(
     who => {
@@ -401,7 +401,7 @@ export function bottle(S, [px, pz, py], calf, gate, churnAt) {
       if (held) {
         if (wanted && (wait -= dt) < 0) wanted = null;
         if (wanted) wanted.walking = false;
-        if (outside() && left > 0) {
+        if (outside() && left > 0 && wanted !== c) {
           // the calf waits in the gate, looking out at her
           const dx = gx - c.x,
             dz = gz - c.z,

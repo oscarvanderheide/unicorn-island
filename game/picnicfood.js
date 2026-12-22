@@ -81,7 +81,7 @@ export function drawBasket(g, n, x = 60, y = 0, k = 1) {
   for (const h of [76, 90]) line(g, '#a5764c', 2.5 * k, [q(24, h), q(96, h)]);
   piece(g, '#d9ab73', P([q(14, 60), q(106, 60), q(104, 69), q(16, 69)]), 0.4);
 }
-const PAIL = { w: 100, h: 100, frames: PAIL_FULL + 1, size: 0.4, thing: true, draw: (g, f) => drawPail(g, f) };
+const PAIL = { w: 100, h: 100, frames: PAIL_FULL + 1, size: 0.34, thing: true, draw: (g, f) => drawPail(g, f) };
 const BASKET = { w: 120, h: 114, frames: BASKET_FULL + 1, size: 0.52, thing: true, draw: (g, f) => drawBasket(g, f) };
 const leaf = (g, x, y, rx, ry, a, col) => {
   piece(g, col, E(x, y, rx, ry, a), 0.6);
@@ -295,6 +295,25 @@ export function milking(S, { cow, post, stool, stand, hay, y, G, baker, top, onG
     leg.castShadow = true;
     seat.add(leg);
   }
+  // the low wooden stand the cow steps up on, so that the pail fits under her
+  const [bx, bz] = stand,
+    STEP = 0.15;
+  S.root.add(
+    slab(
+      [
+        [bx - 0.82, bz - 0.3],
+        [bx + 0.72, bz - 0.3],
+        [bx + 0.72, bz + 0.16],
+        [bx - 0.82, bz + 0.16]
+      ],
+      G(bx, bz) + STEP,
+      STEP + 0.05,
+      paper('#c99f6e'),
+      paper('#a5764c')
+    )
+  );
+  // (the cow stands on it)
+  S.wall(bx - 0.05, bz - 0.07, 0.7, 0.2).of = [c.name];
   // her hay, which is why she likes to stand here
   const rack = S.figure('hooibak', HAY);
   [rack.x, rack.z] = S.at(hay);
@@ -303,7 +322,7 @@ export function milking(S, { cow, post, stool, stand, hay, y, G, baker, top, onG
     rack.hopV = 1.4;
     sfx.rustle();
   };
-  const jet = new THREE.Mesh(new THREE.BoxGeometry(0.036, 1, 0.012), paper('#fffdf6'));
+  const jet = new THREE.Mesh(new THREE.BoxGeometry(0.045, 1, 0.03), paper('#fffdf6'));
   jet.userData.live = true;
   jet.visible = false;
   S.scene ? S.scene.add(jet) : S.root.add(jet);
@@ -383,6 +402,9 @@ export function milking(S, { cow, post, stool, stand, hay, y, G, baker, top, onG
   };
   const walk = cow.step;
   cow.step = e => {
+    // up on the stand and down again
+    const on = Math.abs(c.x - sx) < 0.8 && Math.abs(c.z - sz) < 0.35 ? STEP : 0;
+    c.lift = (c.lift || 0) + (on - (c.lift || 0)) * Math.min(1, e.dt * 10);
     const near = wanted() && !S.playing() && Math.hypot(girl.x - qx, girl.z - qz) < (ready ? 4.2 : 3.2);
     if (!near) {
       ready = false;
@@ -408,7 +430,8 @@ export function milking(S, { cow, post, stool, stand, hay, y, G, baker, top, onG
       c.face = 1;
     }
   };
-  const a = new THREE.Vector3(),
+  const UP = new THREE.Vector3(0, 1, 0),
+    a = new THREE.Vector3(),
     b = new THREE.Vector3();
   return {
     pail,
@@ -444,7 +467,7 @@ export function milking(S, { cow, post, stool, stand, hay, y, G, baker, top, onG
         const [tx, ty] = TEATS[side],
           f = pail.f;
         a.copy(c.mesh.localToWorld(new THREE.Vector3((tx / c.w - 0.5) * c.W, (1 - ty / c.h) * c.H, 0.03)));
-        b.set(f.x, f.y + f.H * 0.6, f.z + 0.03);
+        b.set(f.x, f.y + f.H * 0.62, f.z + 0.03);
         const u = 1 - pull,
           p0 = a.clone().lerp(b, Math.max(0, (u - 0.6) / 0.4)),
           p1 = a.clone().lerp(b, Math.min(1, u / 0.3));
@@ -452,7 +475,7 @@ export function milking(S, { cow, post, stool, stand, hay, y, G, baker, top, onG
         jet.position.copy(p0).add(p1).multiplyScalar(0.5);
         if (!S.scene) jet.position.sub(S.root.position);
         jet.scale.y = p0.distanceTo(p1);
-        jet.rotation.z = Math.atan2(p1.y - p0.y, p1.x - p0.x) + Math.PI / 2;
+        jet.quaternion.setFromUnitVectors(UP, p1.clone().sub(p0).normalize());
         if (was > 0.55 && pull <= 0.55) {
           pail.add();
           sfx.gulp();
@@ -649,6 +672,24 @@ export function strawberries(S, { at, y, G, bale, home, aside, fence, baker, top
       // close by, for the berries are small
       if (!S.playing() && swing >= 1 && girl.x - ox > W - 0.1 && girl.x - ox < E_ + 0.1 && girl.z - oz > N && girl.z - oz < F + 0.5)
         S.lens({ span: 7, tall: 5.4, rise: 0.42, riseTall: 0.48, ly: 0.7 });
+      // the unicorn waits outside by the corner post: behind her in the bed it stood over the berries and the basket
+      const uni = S.uni,
+        gz1 = girl.z - oz;
+      if (swing >= 1 && uni && !uni.busy && !uni.away && !S.riding() && Math.abs(girl.x - ox - ax) < 2.2 && gz1 > N && gz1 < F) {
+        uni.stay = 3;
+        const ux = uni.x - ox,
+          uz = uni.z - oz,
+          // out by the gate first, then along the fence
+          to = uz < F + 0.6 && ux < E_ + 0.3 ? [uz < F + 0.25 ? HX + LEN / 2 : ux, F + 0.75] : [E_ + 0.65, F + 0.3],
+          dx = to[0] - ux,
+          dz = to[1] - uz,
+          l = Math.hypot(dx, dz);
+        if (l > 0.1) {
+          const s = Math.min(l, 2.2 * dt);
+          uni.walking = S.move(uni, (dx / l) * s, (dz / l) * s);
+          if (Math.abs(dx) > 0.1) uni.face = Math.sign(dx);
+        } else uni.face = -1;
+      }
       for (const p of plants) {
         p.f.with = basket.held() ? basket.f : null;
         p.wob = Math.max(0, p.wob - dt);

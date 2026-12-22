@@ -417,7 +417,7 @@ function football(S, ground, place) {
       }
       // off the unicorn it bounces (a header, if you ask her)
       for (const o of folk()) {
-        if (o === girl || o === f || ball.h > 0.9) continue;
+        if (hers || o === girl || ball.h > 0.9 || Math.hypot(ball.vx, ball.vz) < 0.2) continue;
         const ex = ball.x + ox - o.x,
           ez = ball.z + oz - o.z,
           l = Math.hypot(ex, ez) || 1;

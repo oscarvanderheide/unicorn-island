@@ -45,7 +45,7 @@ export default async function (t) {
       const at = JSON.parse(await t.ev(`JSON.stringify(__p.posOf('${n}'))`));
       if (n !== 'kalf') await put(at[0] - O[0] - 1.6, at[1] - O[1] + 0.8, 0.6);
       await t.ev(`__p.tap('${n}')`);
-      const drank = await until(`__p.toy('fles').drinking === '${n}'`, 9);
+      const drank = await until(`__p.toy('fles').drinking === '${n}'`, 14);
       await t.sleep(1300);
       await t.shot(`tmp-shots/drink-${n}.png`);
       ok(drank && (await until(`__p.toy('fles').wet.includes('${n}')`, 8)), `${n} drinks (${JSON.stringify(await toy('fles'))})`);

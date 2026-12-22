@@ -505,8 +505,10 @@ export function makeWatch(on) {
           // (over it in the air it is in nobody's way: the unicorn's flutter over a hedge)
           if ((f.lift || 0) > 0.3) continue;
           // (a wall right under someone is theirs: the rocking horse's own block)
-          for (const [wx, wz, hx, hz] of q.walls)
+          for (const w of q.walls) {
+            const [wx, wz, hx, hz] = w;
             if (
+              !w.of?.includes(f.name) &&
               Math.abs(f.x - wx) < hx - 0.05 &&
               Math.abs(f.z - wz) < hz - 0.05 &&
               Math.hypot(f.x - wx, f.z - wz) > 0.06
@@ -520,6 +522,7 @@ export function makeWatch(on) {
                 live,
                 [[f.x, (f.y || 0) + f.H * 0.5, f.z]]
               );
+          }
         }
       }
       // ---- she is hidden behind something: a ray from the camera to her middle, and if that is blocked to her head and
