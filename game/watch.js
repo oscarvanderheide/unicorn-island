@@ -501,6 +501,8 @@ export function makeWatch(on) {
                 [[f.x, (f.y || 0) + f.H * 0.5, f.z]]
               );
           }
+          // (over it in the air it is in nobody's way: the unicorn's flutter over a hedge)
+          if ((f.lift || 0) > 0.3) continue;
           // (a wall right under someone is theirs: the rocking horse's own block)
           for (const [wx, wz, hx, hz] of q.walls)
             if (

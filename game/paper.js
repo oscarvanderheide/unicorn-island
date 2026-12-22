@@ -1095,6 +1095,8 @@ function buildSet(def) {
     stopPlay,
     playing: () => playing,
     walkThen,
+    /** the unicorn flutters in a bow to (x, z), over what is in between (a hedge that closed between her and it) */
+    leap: (x, z) => flutter(x, z),
     walkBeside,
     besideSpot,
     faceTo,
@@ -1438,7 +1440,7 @@ function buildSet(def) {
     ...(q.zone ? { zone: [q.zone[0] + ox, q.zone[1] + oz, q.zone[2] + ox, q.zone[3] + oz] } : {})
   }));
   root.traverse(o => {
-    if (o.isMesh && o.geometry.type === 'ExtrudeGeometry' && !o.userData.tap) s.ground.push(o);
+    if (o.isMesh && o.geometry.type === 'ExtrudeGeometry' && !o.userData.tap && !o.userData.through) s.ground.push(o); // (`through`: a hedge, an arch: a tap on it is for the ground behind it)
   }); // card she can be sent to with a tap
   // the flat card she can stand on, kept for her feet (topAt): a path or a plank lies a little above the floor it is on
   {
@@ -1935,7 +1937,25 @@ function makeFigure(name, spec0) {
   return fig;
 }
 const fig = (name, k) => makeFigure(name, FIGS[k]);
-let uniSpot = [0, 0, 0],
+/** the unicorn flutters in a bow to (x, z), over what is in between */
+function flutter(x, z) {
+  if (uniLeap || uni.busy || uni.away || ride.on) return;
+  // (down where it can stand, never in a hedge: there, else close by her, else on her own spot)
+  const stands = ([a, b]) => heightAt(a, b) !== null && free(a, b, heightAt(a, b), uni);
+  [x, z] = [
+    [x, z],
+    [girl.x + 0.6, girl.z],
+    [girl.x - 0.6, girl.z],
+    [girl.x, girl.z + 0.5],
+    [girl.x, girl.z - 0.5]
+  ].find(stands) || [girl.x, girl.z];
+  const d = Math.hypot(x - uni.x, z - uni.z);
+  uniLeap = { x0: uni.x, z0: uni.z, x1: x, z1: z, t: 0, d: 0.6 + d * 0.14, up: 1.1 + Math.min(1, d * 0.12) };
+  if (Math.abs(x - uni.x) > 0.1) uni.face = Math.sign(x - uni.x);
+  sfx.flutter();
+}
+let uniLeap = null, // (S.leap: it flutters over something)
+  uniSpot = [0, 0, 0],
   uniRound = 0; // (where the unicorn has been hanging about, and for how long; how long it still goes the long way round)
 const uniTrail = []; // (her last steps: the unicorn follows them when she is on another level, below)
 let uniWay = [],
@@ -7717,6 +7737,18 @@ function frame(now) {
     if (ride.on) {
       uni.g.visible = true;
       uni.walking = ride.moving;
+    } else if (uniLeap) {
+      const q = uniLeap,
+        k = Math.min(1, (q.t += dt) / q.d),
+        e = k * k * (3 - 2 * k);
+      uni.x = q.x0 + (q.x1 - q.x0) * e;
+      uni.z = q.z0 + (q.z1 - q.z0) * e;
+      uni.lift = Math.sin(Math.PI * k) * q.up;
+      if (k >= 1) {
+        uniLeap = null;
+        uni.lift = 0;
+        uniWay = [];
+      }
     } else if (uni.busy || uni.away) {
       /* a toy has the unicorn (the seesaw): it stays where the toy puts it; or it is not hatched yet */
     } else if (set.name === 'strand' && girl.walking && d < 1.08 && Math.abs(dz) < 0.5 && Math.abs(dx) < 1.05) {
@@ -7822,7 +7854,9 @@ function frame(now) {
         ];
         // (out on the water in a boat there is no ground beside her: it waits on the bank)
         const spot = cands.find(([x, z]) => heightAt(x, z) !== null);
-        if (spot) [uni.x, uni.z] = spot;
+        // (seen, it flutters over what is between; from far off it is simply there)
+        if (spot && d < 9) flutter(...spot);
+        else if (spot) [uni.x, uni.z] = spot;
       }
       if (k < 0 && Math.abs(dx) > 0.3) uni.face = Math.sign(dx);
     }
@@ -9043,15 +9077,17 @@ window.__p = {
     };
   },
   /** which of the set's named places she can walk to from where she starts: a flood over the floor in small steps, by the same rule as her walk */
-  reach(step = 0.15, extra = []) {
+  /** `trace`: a spot, and the answer tells the way there from the start (where a leak is) */
+  reach(step = 0.15, extra = [], trace = null) {
     const key = (i, j) => i * 10000 + j,
       seen = new Map(),
+      came = new Map(),
       [sx, sz] = set.start,
       todo = [[0, 0]],
       doors = sets.flatMap(q => q.doors);
     seen.set(key(5000, 5000), heightAt(sx, sz));
-    while (todo.length) {
-      const [i, j] = todo.pop(),
+    for (let n = 0; n < todo.length; n++) {
+      const [i, j] = todo[n],
         h = seen.get(key(i + 5000, j + 5000));
       {
         const x = sx + i * step,
@@ -9064,6 +9100,7 @@ window.__p = {
             tk = key(ti + 5000, tj + 5000);
           if (!seen.has(tk)) {
             seen.set(tk, heightAt(twin.stand[0], twin.stand[1]));
+            if (trace) came.set(tk, key(i + 5000, j + 5000));
             todo.push([ti, tj]);
           }
         }
@@ -9080,6 +9117,7 @@ window.__p = {
           z = sz + (j + dj) * step;
         if (Math.abs(i + di) > 2400 || Math.abs(j + dj) > 2400 || !free(x, z, h)) continue;
         seen.set(k, heightAt(x, z));
+        if (trace) came.set(k, key(i + 5000, j + 5000));
         todo.push([i + di, j + dj]);
       }
     }
@@ -9090,8 +9128,15 @@ window.__p = {
             return true;
       return false;
     };
+    let way = null;
+    if (trace) {
+      let k = key(Math.round((trace[0] - sx) / step) + 5000, Math.round((trace[1] - sz) / step) + 5000);
+      for (way = []; k !== undefined && seen.has(k); k = came.get(k))
+        way.unshift([sx + (Math.floor(k / 10000) - 5000) * step, sz + ((k % 10000) - 5000) * step, seen.get(k)]);
+    }
     return {
       cells: seen.size,
+      way,
       extra: extra.map(at),
       places: Object.fromEntries(
         sets.flatMap(q => Object.entries(q.places).map(([n, p]) => [(q === set ? '' : q.name + ' ') + n, at(p)]))

@@ -12,7 +12,7 @@ import { THREE, rng, paper, slab, card, blob, circlePts, whiteEdge, grassMap, gr
 import { way, ground } from './paths.js';
 import { meadow, bouquet, fountain } from './props.js';
 import { castle, carousel } from './castle.js';
-import { peacock } from './critters2.js';
+import { rozendoolhof, mazePlants, WITROOS } from './rozendoolhof.js';
 import { zwanenmeer, lakePlants, RIET, WILG } from './zwanenmeer.js';
 import { drakenmolen } from './drakenmolen.js';
 import { musician, roseKeeper } from './folk.js';
@@ -206,7 +206,7 @@ export default {
     /* ---------------- plants: cut-paper cards that turn to the camera ---------------- */
     const flora = cardField(
         S,
-        { rose: ROSE, cypress: CYPRESS, topiary: TOPIARY, bud: BUD, riet: RIET, wilg: WILG },
+        { rose: ROSE, cypress: CYPRESS, topiary: TOPIARY, bud: BUD, riet: RIET, wilg: WILG, witroos: WITROOS },
         () => bunch,
         { sway: ['riet', 'wilg'], part: { kinds: ['riet'], r: 3.4 } }
       ),
@@ -309,20 +309,22 @@ export default {
       cypress(x, z, L, h);
 
     /* ---------------- the maze's outer hedges ---------------- */
-    hedge(-7.65, 0.9, 7.2, 0.9, M);
-    hedge(10.4, 0.9, 13.65, 0.9, M);
+    // (low along the front: behind it runs the long way through the maze)
+    hedge(-7.65, 0.9, 7.2, 0.9, M, 0.6);
+    hedge(10.4, 0.9, 13.65, 0.9, M, 0.6);
     hedge(-7.65, 0.9, -7.65, -7.0, M);
     hedge(13.65, 0.9, 13.65, -7.0, M);
     hedge(-7.65, -7.05, 0.2, -7.05, M);
     hedge(3.8, -7.05, 13.65, -7.05, M);
-    // the peacock's checkerboard lawn
+    // the peacock's checkerboard lawn (the hedges, the turning planters and who lives there: rozendoolhof.js)
     const LAWN2 = paper('#78ad52', { map: grassMap, bump: grassBump });
     for (let a = 0; a < 4; a++)
-      for (let b = 0; b < 3; b++)
+      for (let b = 0; b < 5; b++)
         if ((a + b) % 2)
           root.add(
-            slab(rect(-5.6 + a * 0.75, -4 + b * 0.75, -4.85 + a * 0.75, -3.25 + b * 0.75), M + 0.03, 0.02, LAWN2, LAWN2)
+            slab(rect(3.9 + a * 0.75, -5.6 + b * 0.75, 4.65 + a * 0.75, -4.85 + b * 0.75), M + 0.03, 0.02, LAWN2, LAWN2)
           );
+    mazePlants(flora);
 
     /* ---------------- the court ---------------- */
     // (beside the middle, not in it: on the way to the bridge nothing may stand between her and the camera)
@@ -376,10 +378,11 @@ export default {
     /* ---------------- who lives here ---------------- */
     const valley = drakenmolen(S, { box, stage, archGate }),
       lake = zwanenmeer(S, { box, root }),
+      maze = rozendoolhof(S, { box, root, stage, HEDGE, HEDGE2, lawn: LAWN2 }),
       bunch = bouquet(S),
       live = {
         draakje: valley.draak,
-        pauw: peacock(S, -4.2, -2.4),
+        pauw: maze.pauw,
         trompetter: musician(S, 'trompetter', PEOPLE2.trompetter, PROPS2.noot2, -2.2, -23.6, {
           sound: () => S.sfx.song('ode', 'trumpet'),
           play: [0, 1],
@@ -415,8 +418,8 @@ export default {
 
     /* ---------------- the order of things: gates, mist, landing ---------------- */
     const mist = castleMist(S, stage),
-      rampW = S.wall(-9, 1.7, 0.9, 0.16),
-      rampE = S.wall(15, 1.7, 0.9, 0.16),
+      rampW = S.wall(-9, 1.4, 1.25, 0.46),
+      rampE = S.wall(15, 1.4, 1.25, 0.46),
       wickets = [wicket(S, box, -9, L, 1.95), wicket(S, box, 15, L, 1.95)],
       open = w => (w[2] = w[3] = -1);
     S.shared.openGround = { ...(S.shared.openGround || {}), kasteel: (wx, wz) => mayStand(stage)(wx - OX, wz - OZ) };
@@ -481,9 +484,11 @@ export default {
         order.step(e);
         valley.step(e);
         lake.step(e);
+        maze.step(e);
         for (const q of [burg, turn, FOUNT, ball, bunch, flora, grass, petals]) q.step(e);
         // (the dragon goes with his valley's story: drakenmolen.js)
-        for (const q of Object.values(live)) if (q !== live.draakje && q !== live.zwanen && !q.f?.perched) q.step(e);
+        for (const q of Object.values(live))
+          if (q !== live.draakje && q !== live.zwanen && q !== live.pauw && !q.f?.perched) q.step(e);
       },
       toys: {
         orde: order,
@@ -492,6 +497,8 @@ export default {
         draakbal: valley.ball,
         molenbootje: valley.boot,
         zwaanboot: lake.boot,
+        ...maze.toys,
+        haasje: maze.haas,
         rozenblaadjes: petals,
         kasteel: burg,
         draaimolen: turn,
@@ -567,7 +574,7 @@ export default {
         }),
         // the stairs: from close behind her to the whole castle over the last steps (order: `lens`, castle's reveal)
         V('trap', [0.7, -12.4, 3.3, -7.0], { ax: 2, fx: 0.4, fz: 1, span: 11, tall: 7, rise: 0.5, pad: 0.2 }),
-        V('doolhof', [-8, -7.4, 14, 1.4], { fx: 1, fz: 0.9, span: 11.5, tall: 7, rise: 0.56, pad: 0.2 }),
+        V('doolhof', [-8, -7.4, 14, 1.4], { fx: 1, fz: 0.9, span: 11, tall: 7, rise: 0.76, pad: 0.2 }),
         // the two ramps down
         V('hellingwest', [-10, -10.6, -8, 1.3], { fx: 0.8, ax: -9, fz: 1, span: 12, tall: 7.5, rise: 0.44 }),
         V('hellingoost', [14, -10.6, 16, 1.3], { fx: 0.8, ax: 15, fz: 1, span: 12, tall: 7.5, rise: 0.44 }),
@@ -638,9 +645,7 @@ export default {
         lake: [-1, 3],
         picnic: [6.9, 9.6],
         grotto: [12.6, 2.8],
-        peacock: [-3, -1.8],
-        maze: [8.8, 0.2],
-        foot: [2, -6.2],
+        ...maze.places,
         stairs: [2, -12.6],
         court: [2, -17.6],
         herald: [-1.4, -15],

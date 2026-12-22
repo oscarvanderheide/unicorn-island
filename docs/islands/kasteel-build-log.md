@@ -37,3 +37,20 @@ Real (`game/zwanenmeer.js`, test `t-paper-kasteel-meer.mjs`, parts look, sail, d
 My choices: the lantern is towed instead of pushed (pushing something round with a boat was fiddly). The boat cannot go into the
 tunnel itself: it stops at the mouth. The plan's words are "bring a floating lantern in": the lantern goes in, she stays out.
 A tap on the big swans shows what they miss (three little ones in a thought).
+
+## The living rose maze (beat 3): built
+
+Real (`game/rozendoolhof.js`, test `t-paper-kasteel-doolhof.mjs`, parts rules, reach, look, walk, hand):
+- three round planters with a hedge from corner to corner, each turned by a wooden handle with a rose of the same colour. The red
+  handle stands at the fork beside its planter; the white one is in the secret garden, far from its own; the yellow one by the
+  stone unicorn. The picture goes to the planter while it turns, and back to her.
+- shortest way: five quarters (red, white, yellow, white, yellow). A program found the layout and tries all six arrangements
+  she can come to: every one has a way out and a handle in reach. `reach` checks the same over the real ground.
+- the peacock on the checkered lawn, the gardener asleep in the wheelbarrow (the second tap wakes them), the stone unicorn, a
+  rabbit with two tiny doors, the bed of white roses with lights at night.
+- the ramps' little gates could be walked round (a gap beside them): closed; they open once she has been up the stairs. A game
+  that has been up there starts with the straight way open.
+
+My choices: she turns a handle by walking round it, not by standing on the turning planter. If a hedge closes between her and
+the unicorn, it flutters over. No canopy of rose arches over the whole maze (it hid her): an arch in its own colour over each planter.
+The hedges inside are lower than she is, else nobody could tap the ways behind them; so the maze is easier to overlook than in the plan.
