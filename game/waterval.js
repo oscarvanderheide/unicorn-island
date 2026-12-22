@@ -811,11 +811,11 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
       }
       // the big one: full it runs over, pulled down it is poured out
       if (p.D.fills) {
-        const want = p.held && p.pull > 0.3 ? p.pull * 1.9 : 0;
+        const want = p.held && p.pull > 0.3 ? p.pull * 1.6 : 0;
         p.tip += (want - p.tip) * Math.min(1, dt * 5);
         const [px, py] = mid(p);
         if (p.tip > 0.7 && p.fill > 0) {
-          p.fill = Math.max(0, p.fill - dt * 0.55);
+          p.fill = Math.max(0, p.fill - dt * 0.9);
           for (let i = 0; i < 2; i++) spit(px - 0.5, py + 0.05, 0.6);
           if ((swishT -= dt) < 0) {
             swishT = 0.3;
@@ -893,6 +893,8 @@ export function waterval(S, { x: X, y: Y, z: Z, moat }) {
           y: +p.y.toFixed(2),
           soot: +p.soot.toFixed(2),
           fill: +p.fill.toFixed(2),
+          tip: +p.tip.toFixed(2),
+          held: p.held,
           wet: p.wetFor > 0
         })),
         bird: { mode: b.mode, baths: b.baths },

@@ -184,8 +184,17 @@ export default async function (t) {
     await shot('rest-ijdel');
     ok(await until(`__p.toy('stallen').hay.every(w => w.mode === 'weg')`, 12), 'until it is gone');
     await tap(await pt((await K()).spots.ijdelNeus));
-    await t.sleep(250);
-    ok((await K()).ijdel.a > -0.05, `his nose touched: he draws it back (${(await K()).ijdel.a})`);
+    await t.sleep(600);
+    ok((await K()).ijdel.a > 0, `his nose touched: he draws it back (${(await K()).ijdel.a})`);
+    await put('hayrack', 0.8, 0.6);
+    const b = (await K()).spots.bak;
+    await tap(await pt(b));
+    ok(await until(`__p.toy('stallen').rings > 0`, 9) && (await t.sleep(900), true), 'a tap on the trough: she walks up and touches the water');
+    await t.sleep(900);
+    const q = await pt(b);
+    await finger([q, near(q, 60, 0)], 600);
+    ok((await K()).rings > 2, `a finger draws rings (${(await K()).rings})`);
+    await shot('rest-bak');
     await put('oldhorse');
     ok(await until(`__p.toy('stallen').foal.mode === 'bij'`, 20), 'the foal is with her');
     ok(await rack(), 'another armful');
@@ -194,14 +203,6 @@ export default async function (t) {
     await shot('rest-hooi');
     ok(await until(`__p.toy('stallen').hay.every(w => w.mode !== 'arm' || w.size < 0.9)`, 14), 'the foal has some out of her arms');
     await shot('rest-veulen');
-    const b = (await K()).spots.bak;
-    await tap(await pt(b));
-    ok(await until(`__p.toy('stallen').rings > 0`, 9), 'a tap on the trough: she walks up and touches the water');
-    await t.sleep(900);
-    const q = await pt(b);
-    await finger([q, near(q, 60, 0)], 600);
-    ok((await K()).rings > 2, `a finger draws rings (${(await K()).rings})`);
-    await shot('rest-bak');
   }
   if (part('veulen')) {
     await put('stables');

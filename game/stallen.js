@@ -411,6 +411,14 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   box(1.8, 0.07, 0.14, '#ddd4ca', TX, 0.42, TZ - 0.31);
   const troughTop = box(1.56, 0.05, 0.54, '#8fc4cc', TX, 0.32, TZ);
   troughTop.userData.live = true;
+  // (its water is a thin line from here: a finger takes the whole of it)
+  const troughHit = new THREE.Mesh(
+    new THREE.BoxGeometry(1.8, 0.75, 0.85),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  troughHit.position.set(X + TX, Y + 0.35, Z + TZ);
+  troughHit.userData.live = true;
+  root.add(troughHit);
   S.wall(X + TX, Z + TZ, 0.9, 0.38);
 
   // nobody walks into the stable but who lives there
@@ -967,7 +975,15 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   const goIjdel = () => {
     if (!free()) return;
     if (byIjdel()) ijTap(true);
-    else walk('ijdel', () => S.faceTo(OX + X + IX, OZ + Z));
+    else
+      walk(
+        'ijdel',
+        () => {
+          girl.face = 1;
+          girl.view = 'side';
+        },
+        0.3
+      );
   };
   for (const m of [manePlate, ijHead, ijBody, comb, mirror]) S.tap(m, goIjdel, m === mirror ? 'stalijdel' : undefined);
 
@@ -1082,7 +1098,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       const p = S.fingerAt(cx, cy, V3(TX, 0.37, TZ));
       return p ? p.x - OX - X : TX;
     };
-    S.drag(troughTop, {
+    S.drag(troughHit, {
       start(cx, cy) {
         if (!free() || !inYard() || awayFrom(TX, TZ) > 1.7) return false;
         last = at(cx, cy);
@@ -1094,7 +1110,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       },
       end() {}
     });
-    S.tap(troughTop, () => free() && walk('trog', () => ripple(TX, TZ)), 'staltrog');
+    S.tap(troughHit, () => free() && walk('trog', () => ripple(TX, TZ)), 'staltrog');
   }
 
   /* ---------------- the foal ---------------- */
@@ -1160,7 +1176,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     letUni = () => {
       if (fo.busy) {
         uni.busy = uni.strolling = uni.walking = false;
-        fo.busy = fo.aside = false;
+        fo.busy = fo.aside = fo.past = false;
         uniWay = [];
       }
     },
@@ -1192,7 +1208,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     w.taken = false;
     return true;
   };
-  let uniWay = [];
+  let uniWay = [],
+    uniHeld = 0;
   stroke(
     'veulen',
     foal.g,
@@ -1315,7 +1332,10 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
           break;
         case 'bij':
           // it stays with her; a hand on its neck and its eyes fall shut
-          if (inArm && there && d < 1.2) {
+          if (there && moving && d < fo.near && d < 1.3 && Math.abs(hz - fo.z) < 0.6) {
+            // (she comes right at it: a step out of her way)
+            go([[fo.x + Math.sign(fo.x - hx) * 0.15, Math.min(hz + 0.8, 2.5)]], 2.4, 'bij');
+          } else if (inArm && there && d < 1.2) {
             // (hay in her arms: it has some of that)
             look();
             frame = fo.t % 0.9 < 0.5 ? 3 : 0;
@@ -1324,7 +1344,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
             frame = 5;
             look();
             if (fo.t > 5) fo.t = 5;
-          } else if (d > 1.3 && there && fo.t > 0.6 && !uniWay.length) go(toSide(), 1.25, 'bij');
+          } else if (d > 1.3 && there && fo.t > 0.6 && !uniWay.length && (still > 0.5 || d > 2.8))
+            go(toSide(), 1.25, 'bij');
           else if (there) {
             look();
             frame = fo.t % 4 < 0.5 ? 8 : 0;
@@ -1430,7 +1451,19 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       if (girl.poseName === 'hold' && !inArm) girl.poseName = null;
     }
     // the unicorn does not stand between the two of them: it steps to her other side, and waits
-    if (fo.aside && still < 0.1 && !['komuni', 'neus'].includes(fo.mode)) letUni();
+    if (fo.aside && still < 0.1 && !['komuni', 'neus'].includes(fo.mode)) {
+      const ux = uni.x - OX - X,
+        s = Math.sign(hx - ux) || 1;
+      // (off after her: round in front of the foal, when that stands in the way)
+      if ((fo.x - ux) * s > 0 && Math.abs(uni.z - OZ - Z - fo.z) < 0.7) {
+        fo.aside = false;
+        fo.past = true;
+        uniWay = [
+          [ux, fo.z + 0.95],
+          [fo.x + s * 0.9, fo.z + 0.95]
+        ];
+      } else letUni();
+    }
     if (
       !fo.busy &&
       here &&
@@ -1450,7 +1483,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
         uniWay = [
           [ux, z],
           [hx - s * 1.0, z],
-          [hx - s * 1.12, hz + 0.3]
+          [hx - s * 1.12, hz + 0.44]
         ];
       }
     }
@@ -1464,15 +1497,26 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       const [tx, tz] = uniWay[0],
         dx = OX + X + tx - uni.x,
         dz = OZ + Z + tz - uni.z,
-        l = Math.hypot(dx, dz);
+        l = Math.hypot(dx, dz),
+        go = Math.min(l, (fo.past ? 2.6 : 1.5) * dt),
+        ux = uni.x,
+        uz = uni.z;
       uni.strolling = uni.walking = true;
       uni.view = 'side';
       if (Math.abs(dx) > 0.1) uni.face = Math.sign(dx);
-      if (l < 0.06 || !S.move(uni, (dx / l) * Math.min(l, 1.5 * dt), (dz / l) * Math.min(l, 1.5 * dt))) uniWay.shift();
+      if (l > 0.06) S.move(uni, (dx / l) * go, (dz / l) * go);
+      // (there, or held up by something for a while: on to the next)
+      uniHeld = Math.hypot(uni.x - ux, uni.z - uz) < go * 0.3 ? uniHeld + dt : 0;
+      if (l < 0.06 || uniHeld > 0.4) {
+        uniHeld = 0;
+        uniWay.shift();
+      }
     }
+    if (fo.past && !uniWay.length) letUni();
     foal.x = OX + X + fo.x;
     foal.z = OZ + Z + fo.z;
     foal.walking = walking;
+    fo.near = d;
     fo.frame = frame;
   }
   const hatched = () => S.quest.stage === 'baby';
@@ -1627,8 +1671,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
       q => (q.mode === 'vinger' || q.mode === 'arm') && Math.hypot(q.x - (IX - 1.05), q.y - 1.6) < 1.5
     );
     let goal = 0.02 + Math.sin(time * 0.9) * 0.012;
-    if (night) goal = -0.42;
-    else if (w) goal = clamp((w.y - 1.75) * 0.75, -0.46, 0.2);
+    if (night) goal = -0.48;
+    else if (w) goal = clamp((w.y - 1.75) * 0.75, -0.6, 0.2);
     else if (v.look > 0) goal = v.want;
     else if (v.proud > 0) goal = 0.17;
     else if (touching === 'ijdel') goal = 0.05 + v.bliss * 0.08;
@@ -1657,7 +1701,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     if (w && !night) {
       const nx = IX - 0.06 - (Math.cos(v.a) * 1.2 - Math.sin(v.a) * 0.72) + 0.08,
         ny = 1.2 + Math.sin(v.a) * 1.2 + Math.cos(v.a) * 0.72;
-      if (Math.hypot(w.x - nx, w.y - ny) < (w.mode === 'arm' ? 0.85 : 0.42) && v.chew <= 0) bite(w, 'ijdel');
+      if (Math.hypot(w.x - nx, w.y - ny) < (w.mode === 'arm' ? 1 : 0.46) && v.chew <= 0) bite(w, 'ijdel');
     }
     if (v.happy > 0) v.happy -= dt;
     if (o.happy > 0) o.happy -= dt;
@@ -1687,8 +1731,8 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
   }
   function stepCap(eve) {
     const k = smooth(clamp((eve - 0.35) / 0.4, 0, 1));
-    const [px, py] = toNeck([126, 34]);
-    headTop.set(px, py, 0.1);
+    const [px, py] = toNeck([121, 46]);
+    headTop.set(px, py, 0.22);
     ijNeck.localToWorld(headTop);
     const hx = headTop.x - OX - X,
       hy = headTop.y - Y,
@@ -1700,7 +1744,7 @@ export function stallen(S, { x: X, y: Y, z: Z, lamp: lampNo = 1 }) {
     );
     // (on his head it leans back; on the peg it hangs)
     cap.rotation.z = -0.05 - k * (0.1 + v.a);
-    cap.scale.setScalar(0.8 + k * 0.25);
+    cap.scale.setScalar(0.8 + k * 0.35);
   }
   function stepWads(dt) {
     for (const w of wads) {
