@@ -853,7 +853,84 @@ function drawWinkelier(g, f) {
 // small and round, sitting (as on a bench: her seat is PEOPLE.oma.seat): a grey bun, round glasses, a pink shawl, knitting a long
 // striped scarf that hangs from her needles. 0 and 1 knit (the needles cross one way, then the other), 2 looks up and waves,
 // 3 dozes: chin on her chest, eyes shut, glasses slipped, the needles resting in her lap
-function drawOma(g, f) {
+// 4 to 6 the pot the cat pushed down is in her lap, and up it goes again on one straight arm, her eyes on her knitting;
+// 7 stares at two bare needles, 8 laughs; 9 and 10 knit like mad
+const OMA_HANDS = {
+    4: [
+      [134, 166],
+      [158, 184]
+    ],
+    5: [
+      [134, 166],
+      [164, 110]
+    ],
+    6: [
+      [134, 166],
+      [150, 44]
+    ],
+    7: [
+      [122, 168],
+      [158, 158]
+    ],
+    8: [
+      [122, 176],
+      [158, 170]
+    ],
+    9: [
+      [128, 142],
+      [164, 170]
+    ],
+    10: [
+      [134, 174],
+      [156, 138]
+    ]
+  },
+  OMA_NEEDLES = {
+    4: [
+      [42, 178, 82, 142],
+      [40, 158, 84, 164]
+    ],
+    5: [
+      [42, 178, 82, 142],
+      [40, 158, 84, 164]
+    ],
+    6: [
+      [42, 178, 82, 142],
+      [40, 158, 84, 164]
+    ],
+    7: [
+      [38, 178, 36, 124],
+      [74, 168, 80, 114]
+    ],
+    8: [
+      [38, 186, 28, 134],
+      [74, 180, 88, 130]
+    ],
+    9: [
+      [36, 130, 94, 174],
+      [88, 184, 46, 134]
+    ],
+    10: [
+      [42, 186, 90, 130],
+      [84, 146, 44, 158]
+    ]
+  };
+/** where the pot stands in her hand (frames 4 to 6), and where the scarf comes off the needles in each frame, in her drawing */
+export const OMA_POT = { 4: [158, 176], 5: [165, 101], 6: [150, 36] };
+export const OMA_KNIT = [
+  [150, 154],
+  [154, 162],
+  [152, 164],
+  [156, 184],
+  [150, 158],
+  [150, 158],
+  [150, 158],
+  [140, 160],
+  [140, 166],
+  [152, 156],
+  [152, 152]
+];
+function drawOma(g, f, scarfToo = true) {
   const cx = 84,
     [sk, sk2] = SKIN.rose,
     dress = '#A990DC',
@@ -869,35 +946,66 @@ function drawOma(g, f) {
     wood = '#B08D5E',
     red = '#E8505B';
   const wave = f === 2,
-    doze = f === 3;
+    doze = f === 3,
+    pot = f >= 4 && f <= 6, // (one hand knits on, the other has the flower pot)
+    look = f === 7,
+    laugh = f === 8,
+    mad = f === 9 || f === 10;
   // where her hands are, and the two needles (each from its knob to its tip)
-  const H1 = doze ? [cx + 46, 180] : wave ? [cx + 50, 172] : f ? [cx + 48, 148] : [cx + 52, 170];
-  const H2 = doze ? [cx + 64, 182] : wave ? [cx + 72, 106] : f ? [cx + 76, 172] : [cx + 72, 150];
-  const N = doze
-    ? [
-        [cx + 34, 178, cx + 86, 186],
-        [cx + 38, 186, cx + 90, 180]
-      ]
-    : wave
+  const H1 = OMA_HANDS[f]
+    ? OMA_HANDS[f][0]
+    : doze
+      ? [cx + 46, 180]
+      : wave
+        ? [cx + 50, 172]
+        : f
+          ? [cx + 48, 148]
+          : [cx + 52, 170];
+  const H2 = OMA_HANDS[f]
+    ? OMA_HANDS[f][1]
+    : doze
+      ? [cx + 64, 182]
+      : wave
+        ? [cx + 72, 106]
+        : f
+          ? [cx + 76, 172]
+          : [cx + 72, 150];
+  const N = OMA_NEEDLES[f]
+    ? OMA_NEEDLES[f].map(n => n.map((v, k) => (k % 2 ? v : cx + v)))
+    : doze
       ? [
-          [cx + 40, 178, cx + 86, 152],
-          [cx + 44, 182, cx + 90, 160]
+          [cx + 34, 178, cx + 86, 186],
+          [cx + 38, 186, cx + 90, 180]
         ]
-      : f
+      : wave
         ? [
-            [cx + 36, 136, cx + 90, 172],
-            [cx + 88, 182, cx + 50, 138]
+            [cx + 40, 178, cx + 86, 152],
+            [cx + 44, 182, cx + 90, 160]
           ]
-        : [
-            [cx + 40, 180, cx + 92, 138],
-            [cx + 84, 158, cx + 44, 124]
-          ];
+        : f
+          ? [
+              [cx + 36, 136, cx + 90, 172],
+              [cx + 88, 182, cx + 50, 138]
+            ]
+          : [
+              [cx + 40, 180, cx + 92, 138],
+              [cx + 84, 158, cx + 44, 124]
+            ];
   const top = doze ? [cx + 72, 184] : wave ? [cx + 68, 164] : f ? [cx + 70, 162] : [cx + 66, 154],
     sway = f === 1 ? 14 : wave ? -3 : 0;
   // legs hang from the knees, feet off the ground
   piece(g, sock2, C(cx + 46, 204, cx + 40, 232, 9));
   piece(g, shoe2, E(cx + 46, 241, 14, 8.5, 0.15));
-  arm(g, dress2, sk2, [cx + 24, 136], wave ? [cx + 54, 146] : [cx + 42, 168], H2, 9, 9);
+  arm(
+    g,
+    dress2,
+    sk2,
+    [cx + 24, 136],
+    wave ? [cx + 54, 146] : pot || look || laugh || mad ? [(cx + 24 + H2[0]) / 2, (136 + H2[1]) / 2] : [cx + 42, 168],
+    H2,
+    9,
+    9
+  );
   piece(
     g,
     dress,
@@ -916,16 +1024,27 @@ function drawOma(g, f) {
   piece(g, shoe, E(cx + 56, 243, 15, 9, 0.15));
   piece(g, dress, C(cx - 2, 190, cx + 50, 192, 20, 19));
   piece(g, dress2, C(cx + 60, 180, cx + 62, 205, 5), 0.5);
-  // the scarf: red with cream and mustard bands
-  const scarf = strip([top, [top[0] + 8, top[1] + 26], [cx + 80 + sway * 0.5, 216], [cx + 80 + sway, 242]], 11);
-  piece(g, red, scarf);
-  stripes(g, scarf, CREAM, 30, 7, false, 4);
-  stripes(g, scarf, '#E6B748', 30, 7, false, 19);
+  // the scarf: red with cream and mustard bands (in the village it is a piece of its own that can grow: benchlife.js)
+  if (scarfToo) {
+    const scarf = strip([top, [top[0] + 8, top[1] + 26], [cx + 80 + sway * 0.5, 216], [cx + 80 + sway, 242]], 11);
+    piece(g, red, scarf);
+    stripes(g, scarf, CREAM, 30, 7, false, 4);
+    stripes(g, scarf, '#E6B748', 30, 7, false, 19);
+  }
   for (const [x1, y1, x2, y2] of N) {
     piece(g, wood, C(x1, y1, x2, y2, 2.1), 0.5);
     piece(g, '#7CC4EE', E(x1, y1, 4.2, 4.2), 0.5);
   }
-  arm(g, dress, sk, [cx - 8, 138], f === 1 ? [cx + 8, 166] : [cx + 4, 174], H1, 9, 9);
+  arm(
+    g,
+    dress,
+    sk,
+    [cx - 8, 138],
+    f === 1 ? [cx + 8, 166] : look || laugh || mad ? [cx + 6, 168] : [cx + 4, 174],
+    H1,
+    9,
+    9
+  );
   // the shawl over her shoulders
   piece(
     g,
@@ -958,28 +1077,50 @@ function drawOma(g, f) {
     )
   );
   const gl = doze ? [7, 13] : [0, 0];
-  head(g, cx + (doze ? 18 : 6), doze ? 88 : 76, doze ? 0.45 : wave ? -0.1 : f ? 0.16 : -0.02, {
-    skin: [sk, sk2],
-    eyes: doze ? 'shut' : 'open',
-    mouth: doze ? 'small' : 'smile',
-    back: (_, r) => {
-      piece(g, grey2, E(-10, -6, r + 3, r - 3));
-      piece(g, grey, E(-34, -36, 17, 16));
-      piece(g, shawl2, E(-27, -28, 4, 4), 0.5);
-    },
-    top: (_, r) => hairTop(g, grey, r),
-    front: () => {
-      for (const [x, r] of [
-        [25, 10.5],
-        [3.5, 9]
-      ])
-        line(g, '#8D6A48', 2, arc(x + gl[0], 4 + gl[1], r, 0, 2 * PI, 18));
-      line(g, '#8D6A48', 2, [
-        [12.5 + gl[0], 3 + gl[1]],
-        [14.5 + gl[0], 3 + gl[1]]
-      ]);
+  head(
+    g,
+    cx + (doze ? 18 : 6),
+    doze ? 88 : 76,
+    doze
+      ? 0.45
+      : wave
+        ? -0.1
+        : laugh
+          ? -0.16
+          : look
+            ? 0.3
+            : pot
+              ? 0.14
+              : mad
+                ? f === 9
+                  ? 0.22
+                  : 0.12
+                : f
+                  ? 0.16
+                  : -0.02,
+    {
+      skin: [sk, sk2],
+      eyes: doze ? 'shut' : laugh ? 'glad' : look ? 'wide' : 'open',
+      mouth: doze ? 'small' : laugh ? 'laugh' : look ? 'oh' : mad ? 'hm' : 'smile',
+      back: (_, r) => {
+        piece(g, grey2, E(-10, -6, r + 3, r - 3));
+        piece(g, grey, E(-34, -36, 17, 16));
+        piece(g, shawl2, E(-27, -28, 4, 4), 0.5);
+      },
+      top: (_, r) => hairTop(g, grey, r),
+      front: () => {
+        for (const [x, r] of [
+          [25, 10.5],
+          [3.5, 9]
+        ])
+          line(g, '#8D6A48', 2, arc(x + gl[0], 4 + gl[1], r, 0, 2 * PI, 18));
+        line(g, '#8D6A48', 2, [
+          [12.5 + gl[0], 3 + gl[1]],
+          [14.5 + gl[0], 3 + gl[1]]
+        ]);
+      }
     }
-  });
+  );
 }
 
 /* ---------- the gardener ---------- */
@@ -1701,9 +1842,23 @@ export const PEOPLE = {
     w: 204,
     h: 266,
     draw: drawOma,
-    frames: 4,
+    frames: 11,
+    still: true,
     size: 1.33,
-    does: ['knit', 'knit', 'wave', 'doze'],
+    does: [
+      'knit',
+      'knit',
+      'wave',
+      'doze',
+      'the pot in her lap',
+      'up with it',
+      'on the sill',
+      'bare needles',
+      'laughs',
+      'knits like mad',
+      'knits like mad'
+    ],
+    noScarf: (g, f) => drawOma(g, f, false),
     seat: [84, 208]
   },
   bakker: { w: 256, h: 350, draw: drawBakker, frames: 3, size: 1.75, does: ['tray', 'bun', 'laugh'] },

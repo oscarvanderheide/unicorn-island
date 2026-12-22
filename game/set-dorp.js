@@ -48,7 +48,8 @@ import { hut } from './fortune.js';
 import { drawbridge } from './drawbridge.js';
 import { cardField } from './cardfield.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
-import { windows, windowLady, sillCat, postman } from './villagers.js';
+import { windows, windowLady, postman } from './villagers.js';
+import { gableSill, sillCat } from './benchlife.js';
 import { paperBoat, reeds, rushes, nest } from './brook.js';
 import { PEOPLE3, HOUSE_WALLS } from './people3.js';
 import { pen } from './pen.js';
@@ -1260,7 +1261,7 @@ export default {
       table: [GLASS[0], GLASS[1] - 0.3, 0.7],
       landed: () => theGlass.wobble(),
       houses: HOUSES,
-      skip: { raam: [1], oma: [1] }, // (the nest's window, and the cat's)
+      skip: { raam: [1], oma: [1] }, // (the nest's window, and the one upstairs where the cat used to sit)
       thanks: k => k === 'raam' && win.lookOut('raam', 1, 3)
     });
     // the orchard's fruit (loosefruit.js), and the way it goes from the grass over the water wheel into the crates
@@ -1622,13 +1623,9 @@ export default {
       }
     });
     const lady = windowLady(S, win);
-    const omaWin = HOUSES.oma.wins[1], // (upstairs, above her bench)
-      cat = sillCat(
-        S,
-        omaWin.at[0] + HOUSES.oma.out[0] * 0.26,
-        omaWin.at[1] - omaWin.h / 2 - 0.06,
-        omaWin.at[2] + HOUSES.oma.out[1] * 0.26
-      );
+    // (the cat's own window is in grandma's gable, straight above her bench: what it pushes off the sill comes down in her
+    // lap. It sat at the front, upstairs, until the bench moved round the corner)
+    const cat = sillCat(S, gableSill(S, HOUSES.oma), folk.oma);
     {
       // his round follows the bent line of doorsteps: out from each door a step, along to the next
       const D = k => HOUSES[k].doorAt,

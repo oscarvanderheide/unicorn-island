@@ -4,7 +4,7 @@
 //   windows   every house answers a tap on a window: its shutters swing shut and open again, and somebody may look out
 //             (the window lady at hers, notes from the accordion man's). At night the shutters are shut and the panes lit;
 //             in the morning they open one by one.
-//   cat       the village cat on grandma's windowsill: a tap and it purrs.
+//   (the village cat and grandma's scarf are in benchlife.js)
 //   lady      the window lady (people3.js): now and then she leans out of her window, shakes out her rug or waters her
 //             window box; when she comes near, or taps the window, she waves.
 //   postman   walks his round from the post office along the houses, stops at each door, and the door opens for the post.
@@ -114,30 +114,6 @@ export function windowLady(S, win, key = 'raam') {
         win.lookOut(key, fr, 4.5);
         if (fr === 2) S.sfx.flutter && S.sfx.flutter();
       }
-    }
-  };
-}
-
-/** the village cat on a windowsill at (x, y, z): a tap and it purrs, eyes shut, tail up */
-export function sillCat(S, x, y, z) {
-  const f = S.figure('dorpskat', PEOPLE3.dorpskat);
-  f.x = x;
-  f.z = z;
-  f.floatY = f.y = y;
-  f.face = -1;
-  let purr = 0;
-  f.onTap = () => {
-    purr = 2.4;
-    f.hopV = 1.2;
-    S.sfx.hum ? S.sfx.hum() : S.sfx.chime();
-    S.confetti(f.x, y + 0.5, f.z, ['#f4a6c4', '#f8dde4'], 6, S.heartGeo, 1.4);
-  };
-  return {
-    f,
-    step({ dt }) {
-      purr -= dt;
-      f.floatY = f.y = y;
-      f.setFrame(purr > 0 ? 1 : 0);
     }
   };
 }

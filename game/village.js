@@ -11,7 +11,7 @@
 //   shed        a little plank shed for a garden plot, a sloping roof, a door with a heart cut in it.
 import { THREE, paper, card, slab, ribbon, edgeMat, whiteEdge, rng, lerp, inPoly, blob } from './kit.js';
 
-const box = (w, h, d, m) => {
+export const box = (w, h, d, m) => {
   const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
   b.castShadow = b.receiveShadow = true;
   return b;
