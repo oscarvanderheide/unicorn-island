@@ -1,5 +1,6 @@
 // The castle hall's royal orchestra (orkest.js, set-kasteelzaal.js), played with a finger: node cdp.mjs tests/t-paper-orkest.mjs
 //   ONLY=enter   coming in: the low look up the walls, then the hall and the stage
+//   ONLY=door    out over the mat and in again by the castle's gate; from the treasure room; the feast keeps to the hall
 //   ONLY=shut    the treasury bolted while he sleeps; the jester tries; tapping him does not wake him; the chair keeps the fanfare to itself
 //   ONLY=wrong   everybody up on the stage by finger; wrong notes, a right one too high; nothing lost
 //   ONLY=solve   the whole thing by finger, slowly, with a long rest in the middle; the doors open; the orchestra still plays; reload
@@ -40,6 +41,12 @@ export default async function (t) {
     await toStage(); await shot('stage-empty'); const s = await st(); ok(s.rest.length === 3 && Object.values(s.band).every(m => !m.cell), 'the stage is empty, three instruments on its edge');
     const z = await zaal(); ok(z.asleep && !z.open && !z.door, 'the king sleeps, the golden doors are shut');
   }
+  if (on('door')) {
+    await point('The great hall'); await t.ev(`__p.keys(['s'])`); ok(await until(`__p.info().set !== 'kasteelzaal'`, 8), 'down off the front of the hall: outside'); await t.ev(`__p.keys([])`); await t.sleep(2500);
+    await t.ev(`__p.keys(['w'])`); ok(await until(`__p.info().set === 'kasteelzaal'`, 8), 'in again by the gate'); await t.ev(`__p.keys([])`); await t.sleep(300); await shot('door-1'); await t.sleep(1200); await shot('door-2'); await t.sleep(3500); await shot('door-3');
+    await point('The treasure room'); await t.ev(`__p.keys(['s'])`); ok(await until(`__p.info().set === 'kasteelzaal'`, 8), 'out of the treasure room into the hall'); await t.ev(`__p.keys([])`); await t.sleep(1500); ok((await zaal()).open && !(await zaal()).asleep, 'the doors behind her are open, the king awake'); await shot('door-4');
+    await point('The feast: the music box for the dance'); const p = await pl(); await t.ev(`__p.placeAt(${p.start[0] - 4.3}, ${p.start[1]})`); await t.sleep(1500); await t.ev(`__p.keys(['a'])`); await t.sleep(2500); await t.ev(`__p.keys([])`); await t.sleep(1500); await shot('feast-west'); const g = (await t.ev('__p.info()')).girl; ok(g[0] - p.start[0] > -4.9, 'at the feast she stays in the hall');
+  }
   if (on('shut')) {
     await load('new&set=kasteelzaal'); await t.sleep(5000); const p = await pl();
     await t.ev(`__p.placeAt(${p.door[0]}, ${p.door[1]})`); await t.sleep(900); await t.ev(`__p.keys(['w'])`); await t.sleep(2500); await t.ev(`__p.keys([])`); await shot('shut'); console.log('she stands', JSON.stringify((await t.ev('__p.info()')).girl), 'door spot', JSON.stringify(p.door));
@@ -58,7 +65,7 @@ export default async function (t) {
     for (const n of [1, 2, 3]) { await note(bad, 2); await t.sleep(1250); await shot('wrong-' + n); await t.sleep(900); }
     ok((await st()).row === 0 && (await zaal()).asleep, 'wrong notes: snored away, he sleeps on'); await shot('wrong-after');
     const who = await whoPlays('harp'), a = await at(who); await drag(a, [Math.min(620, a[0] + 60), 285]); ok(await until(`__p.toy('orkest').rest.includes('harp')`, 6), 'dragged off the stage: the harp lies on the edge again'); ok(await until(`__p.toy('orkest').band['${who}'].st === 'thuis'`, 12), 'and who had it is home');
-    await tap(await at('harp')); await t.sleep(300); await tap(await at('nar')); await t.sleep(500);
+    await t.sleep(700); await tap(await at('harp')); await t.sleep(500); await tap(await at(who)); await t.sleep(500); ok((await st()).band[who].inst === 'harp', 'without dragging: a tap on the harp, a tap on her, and she takes it');
   }
   if (on('solve')) {
     await point('The great hall'); await toStage(); await bandUp(); await t.sleep(5500);

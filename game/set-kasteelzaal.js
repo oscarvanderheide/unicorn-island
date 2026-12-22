@@ -559,6 +559,11 @@ export default {
       () => {
         girl.lift = 0;
         girl.poseName = null;
+        // (whoever comes back from the treasure room has been past the king: her doors stay open)
+        if (!opened()) {
+          mark('kk-koning');
+          S.save();
+        }
       },
       null,
       () => opened() && winT < 0
@@ -1606,6 +1611,7 @@ export default {
       cake.position.set(2.2, 0.82, 0.05);
       table.add(cake);
     }
+    const westWall = S.wall(-W / 2 - 0.12, 0, 0, D / 2);
     const tableWalls = [S.wall(-2.2, TZ, 0, 0.5), S.wall(2.2, TZ, 0, 0.5)]; // (no walls until the tables are there)
     const FOOD = [
       ['broodje', PROPS.broodje],
@@ -2362,13 +2368,16 @@ export default {
           h.g.rotation.z = Math.sin(time * 1.1 + i * 2) * 0.012 + Math.sin(h.flap * 11) * h.flap * 0.1;
         }
         stepFolk(dt, time);
+        // (at the feast the hall ends where it always did)
+        westWall[2] = awake() || unfolding >= 0 ? 0.1 : 0;
         for (const w of tableWalls) w[2] = feast.visible && table.scale.y > 0.5 ? 1.35 : 0;
         // the throne: in the back right by day, at the head of the hall at the feast; the king on its seat; her chair only by day
         {
-          const [tx, tz] = feast.visible ? FEAST_AT : [unfolding >= 0 ? NIGHT_X : TX, TZ0],
+          const [tx, tz] = feast.visible ? FEAST_AT : [unfolding >= 0 || awake() ? NIGHT_X : TX, TZ0],
             ts = feast.visible ? 0.9 : 1;
           // (it slides there, the king on it, as the feast unfolds: no jump in plain view; it is simply there when she comes in)
-          if (!throneAt || S.where() !== 'kasteelzaal') throneAt = [tx, tz, ts];
+          // (never from its place by day: that way leads through the tables)
+          if (!throneAt || S.where() !== 'kasteelzaal' || (throneAt[0] === TX) !== (tx === TX)) throneAt = [tx, tz, ts];
           else {
             const d = Math.hypot(tx - throneAt[0], tz - throneAt[1]),
               k = d > 0 ? Math.min(1, (dt * 1.6) / d) : 1;
