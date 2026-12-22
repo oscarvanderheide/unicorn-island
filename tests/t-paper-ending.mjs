@@ -15,8 +15,10 @@ export default async function (t) {
   if (!only || only === 'tower') {
     await point('The tower top: the stars, and mama comes'); ok(await t.ev(`__p.info().set === 'kasteeltoren'`), 'at the top of the tower');
     await t.ev(`(() => { const v = __p.toy('toren'); return v; })()`);
-    for (let i = 0; i <= 23; i++) { await t.ev(`__p.tap('ster${i % 23}')`); await t.sleep(350); }
-    ok(await until(`__p.toy('toren').done`, 4), 'all ten stars: the picture is drawn'); await t.sleep(2600); await t.shot('tmp-shots/e-alive-land.png');
+    for (let i = 1; i <= 22; i++) { await t.ev(`__p.tap('ster${i}')`); await t.sleep(350); }
+    // (the tip of the horn is the lost star's: her baby gives it, t-paper-loststar.mjs)
+    ok(await until(`__p.toy('toren').cloud`, 20), 'all but one: her baby thinks of the star'); await t.ev(`__p.tap('ster0')`);
+    ok(await until(`__p.toy('toren').done`, 20), 'all the stars: the picture is drawn'); await t.sleep(2600); await t.shot('tmp-shots/e-alive-land.png');
     ok(await until(`__p.toy('toren').mama > 1`, 6), 'mama steps out of the picture'); await t.sleep(1200); await t.shot('tmp-shots/e-mama-flies-land.png');
     await t.sleep(2400); await t.shot('tmp-shots/e-mama-lands-land.png');
     await t.sleep(2400); await t.shot("tmp-shots/e-nuzzle-land.png"); await t.sleep(2500); await t.shot("tmp-shots/e-nuzzle2-land.png");
