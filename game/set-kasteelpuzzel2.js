@@ -921,6 +921,32 @@ export default {
       const [wx, wz] = S.at([TX + x, Z_PLAY + 0.2]);
       S.confetti(wx, BOARDS + y, wz, cols, n, geo, up, float);
     };
+    // (what goes up slowly: the pot's puffs and the hearts. The game's own floating confetti blows off sideways, as seeds do)
+    const drift = [],
+      puffGeo = new THREE.CircleGeometry(0.09, 14);
+    const rise = (x, y, cols, n, geo) => {
+      for (let i = 0; i < n; i++) {
+        const m = new THREE.Mesh(geo, paper(cols[i % cols.length], { side: THREE.DoubleSide }));
+        m.userData.live = true;
+        m.visible = false;
+        T.add(m);
+        drift.push({ m, x: x + (((i * 7) % n) / Math.max(1, n - 1) - 0.5) * 0.4, y, t: -i * 0.17, k: i * 2.1 });
+      }
+    };
+    const stepDrift = dt => {
+      for (let i = drift.length - 1; i >= 0; i--) {
+        const q = drift[i],
+          u = (q.t += dt) / 1.9;
+        if (u >= 1 || !show) {
+          T.remove(q.m);
+          drift.splice(i, 1);
+          continue;
+        }
+        q.m.visible = u > 0;
+        q.m.position.set(q.x + Math.sin(q.t * 3 + q.k) * 0.06, BOARDS + q.y + u * 0.62, Z_PLAY + 0.16 + (i % 5) * 0.004);
+        q.m.scale.setScalar(Math.max(0.01, Math.min(1, u * 5) * (1 - part(u, 0.6, 1)) * (1 + u * 0.5)));
+      }
+    };
     const HEARTS = ['#F28DB0', '#F4A6C4', '#E98F8F'],
       STARS = ['#F2C65C', '#FBF5EA', '#F4A6C4'],
       LEAVES = ['#6F9A66', '#86AE76', '#A3C486'];
@@ -1106,7 +1132,7 @@ export default {
         cues: [
           [0.15, () => sfx.harp()],
           [0.6, () => sfx.heart()],
-          [0.62, b => spark(X(b.who), 0.7, HEARTS, 5, S.heartGeo, 0.9, true)]
+          [0.62, b => rise(X(b.who), 0.7, HEARTS, 5, S.heartGeo)]
         ],
         go: (b, u, t, o) => {
           shine(X(b.who), 0.35, arc(part(u, 0.05, 1.3)) * (0.7 + wob(t, 3.4, 0.2)), 1);
@@ -1133,7 +1159,7 @@ export default {
           );
           o('egg').r =
             wob(t, 15, 0.13) * (arc(part(u, 0.08, 0.2)) + arc(part(u, 0.26, 0.4)) + arc(part(u, 0.44, 0.6)) * 1.4);
-          o('egg').f = u < 0.3 ? 0 : u < 0.6 ? 1 : 2;
+          o('egg').f = u < 0.3 ? 0 : u < 0.6 ? 1 : born('baby') ? 3 : 2;
           // (out she comes, if she was not on the stage yet)
           if (born('baby')) {
             o('baby').s = Math.max(0.01, ease(part(u, 0.6, 0.72)));
@@ -1234,7 +1260,7 @@ export default {
           [0.15, () => sfx.munch()],
           [0.4, () => sfx.munch()],
           [0.62, () => sfx.yum()],
-          [0.64, b => spark(X(b.who), 0.7, HEARTS, 8, S.heartGeo, 1.3, true)]
+          [0.64, b => rise(X(b.who), 0.7, HEARTS, 8, S.heartGeo)]
         ],
         go: (b, u, t, o) => {
           o(b.who).r = wob(t, 13, 0.07) * (u < 0.6 ? 1 : 0);
@@ -1310,7 +1336,7 @@ export default {
           [0.45, () => sfx.chime()],
           [0.5, b => spark(X(b.to), 0.5, STARS, 14, S.starGeo, 1.6)],
           [0.62, () => sfx.hello()],
-          [0.8, b => spark(X(b.to), 0.6, HEARTS, 6, S.heartGeo, 1.2, true)]
+          [0.8, b => rise(X(b.to), 0.6, HEARTS, 6, S.heartGeo)]
         ],
         go: (b, u, t, o) => {
           shine(X(b.to), 0.3, 0.35 + 0.6 * part(u, 0.4, 0.55), 0.9);
@@ -1341,7 +1367,7 @@ export default {
         mv: 0.4,
         cues: [
           [0.45, () => sfx.heart()],
-          [0.48, b => spark((X(b.who) + X(b.to)) / 2, 0.8, HEARTS, 8, S.heartGeo, 1.2, true)]
+          [0.48, b => rise((X(b.who) + X(b.to)) / 2, 0.8, HEARTS, 8, S.heartGeo)]
         ],
         go: (b, u, t, o) => {
           const s = Math.sign(X(b.to) - X(b.who)) || 1,
@@ -1452,7 +1478,7 @@ export default {
         mv: 0.4,
         cues: [
           [0.5, () => sfx.heart()],
-          [0.52, b => spark(X(b.to), 0.6, HEARTS, 4, S.heartGeo, 1, true)]
+          [0.52, b => rise(X(b.to), 0.6, HEARTS, 4, S.heartGeo)]
         ],
         go: (b, u, t, o) => {
           const s = Math.sign(X(b.to) - X(b.who)) || 1;
@@ -1608,7 +1634,7 @@ export default {
       bubble.position.set(l.x + 0.14, BOARDS + l.y + main[n].h * 0.6, Z_PLAY + 0.12);
       bubble.scale.setScalar(0.3 + arc(u) * 0.9);
     };
-    const steam = cols => spark(POT_X, 0.66, cols, 12, S.bitGeo, 1.6, true);
+    const steam = cols => rise(POT_X, 0.6, cols, 7, puffGeo);
     /** a thing out of the witch's hand, in an arc, into the pot */
     const intoPot = (n, u, o) => {
       const l = show.lay[n];
@@ -1936,7 +1962,7 @@ export default {
         let f = d.f;
         if (f === null) {
           f = art.frameOf(pl.sc, n);
-          if (n === 'egg' && fl.open) f = 2;
+          if (n === 'egg' && fl.open) f = born('baby') ? 3 : 2;
           if (n === 'witch' && fl.small) f = 4;
           if (
             (n === 'anna' || n === 'fenna') &&
@@ -2147,6 +2173,7 @@ export default {
         const s = Math.sign(shutTo - shut) * Math.min(Math.abs(shutTo - shut), dt / (show && show.final ? 0.6 : 0.95));
         shut += s;
         stepShow(dt);
+        stepDrift(dt);
         // (all of it back, and she went away before the unicorn came out with the key: it plays again)
         if (!show && !held && !reward.busy() && allBack() && !had('sleutel-2') && !had('poort-2')) {
           stuck += dt;

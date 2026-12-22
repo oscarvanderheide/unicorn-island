@@ -100,12 +100,12 @@ const kid = (who, pose) => g => drawKid(g, who, { view: 'front', pose });
 const kidSpec = who => ({ w: FIGS[who].w, h: FIGS[who].h, frames: [kid(who, 'stand'), kid(who, 'up')] });
 const of = (spec, ...fr) => ({ w: spec.w, h: spec.h, frames: fr.map(f => g => spec.draw(g, f)) });
 /** H: how tall it stands on the stage. frames: her figures have a few (kids: standing, arms up; the witch: glad, holding
- *  out her hand, a gasp, stirring, her hat gone tiny; the egg: whole, cracked, a little head looking out) */
+ *  out her hand, a gasp, stirring, her hat gone tiny; the egg: whole, cracked, a little head looking out, the empty half) */
 export const WOOD = {
   anna: { ...kidSpec('anna'), H: 0.76 },
   fenna: { ...kidSpec('fenna'), H: 0.85 },
   witch: { ...of(STORY.heks, 3, 2, 12, 0, 7), H: 0.98 },
-  egg: { ...of(EGG, 0, 1, 2), H: 0.54 },
+  egg: { ...of(EGG, 0, 1, 2, 3), H: 0.54 },
   baby: { w: 220, h: 200, frames: [g => FIGS.baby.front(g, 0)], H: 0.7 },
   pumpkin: { ...of(THOUGHTS.pompoen, 0), H: 0.6 },
   nest: { w: 202, h: 96, frames: [drawNest], H: 0.35 },
