@@ -10,7 +10,7 @@ const DARK = '#33262E',
   CREAM = '#F4ECDC',
   GOLD = '#E6B748';
 /** the colours of the doors the letters go to: the accordion man's, the window lady's, grandma's, the gardener's shed and
- *  her own. The envelope, the letterbox and the door all take their colour from here, five that cannot be mixed up, and
+ *  her own. The envelope and the door take their colour from here, five that cannot be mixed up, and
  *  each has its own little picture as well (postSign): a note, a flower, the cat, a leaf, a heart. (Oscar, 2026-12-22: "its
  *  also not clear for each letter where we have to deliver it. So please use color or something") */
 export const LETTER_DOORS = ['#D2473F', '#8B63CF', '#EFB32F', '#5E9E4B', '#3A7CC2'];
@@ -584,9 +584,9 @@ function drawDorpskat(g, f) {
   ink(g, 'rgba(240,120,140,.4)', U(E(hx - 18, hy + 10, 5, 3.5), E(hx + 20, hy + 10, 5, 3.5)));
 }
 
-/* ---------- the letters and the letterboxes ---------- */
+/* ---------- the letters and the seals on the doors ---------- */
 /** the little picture of door `n` round (x, y), about `r` big, in colour `c`: 0 a note, 1 a flower, 2 a cat's head, 3 a
- *  leaf, 4 a heart. The same on the envelope, on the letterbox and in the thought bubble */
+ *  leaf, 4 a heart. The same on the envelope, on the door and in the thought bubble */
 function postSign(g, n, x, y, r, c) {
   const at = pts => pts.map(([px, py]) => [x + px * r, y + py * r]);
   if (n === 0) {
@@ -731,27 +731,13 @@ function drawBrief(g, f) {
   piece(g, WHITE, E(60, 48, 26, 26), 0.5);
   postSign(g, f, 60, 48, 17, c);
 }
-// a letterbox on a post beside a door, in the door's colour with its picture. Frame 0 waits, 1 its flag is up (a letter
-// for it is still about), 2 the letter is in, its corner out of the slot
-function drawBus(n) {
-  return (g, f) => {
-    const c = LETTER_DOORS[n];
-    piece(g, '#8D6A48', box4(56, 112, 70, 212, 2));
-    if (f === 2) piece(g, WHITE, box4(38, 8, 88, 50, 3), 0.5);
-    if (f === 1) {
-      line(g, '#6B4F37', 5, [
-        [112, 80],
-        [112, 20]
-      ]);
-      piece(g, GOLD, box4(110, 12, 136, 32, 3), 0.5);
-    }
-    piece(g, c, U(box4(12, 46, 114, 126, 6), E(63, 48, 51, 26)));
-    ink(g, 'rgba(51,38,46,.75)', box4(32, 38, 94, 46, 3));
-    piece(g, WHITE, E(63, 88, 32, 32), 0.5);
-    postSign(g, n, 63, 88, 21, c);
-  };
+// the same picture on a white seal, stuck on the door the letter is for (villagers.js; Oscar, 2026-12-22, of letterboxes
+// beside the doors: "Dont like the mailboxes in front of all the houses")
+function drawZegel(g, n) {
+  piece(g, WHITE, E(40, 40, 33, 33), 0.5);
+  postSign(g, n, 40, 40, 21, LETTER_DOORS[n]);
 }
-// where a letter goes, for her thought bubble: that very house, small, its door and its letterbox big
+// where a letter goes, for her thought bubble: that very house, its door big with its seal
 function drawAdres(g, n) {
   const c = LETTER_DOORS[n],
     [wall, roof] = [
@@ -791,17 +777,15 @@ function drawAdres(g, n) {
     );
   }
   if (n === 3) {
-    piece(g, c, box4(36, 98, 69, 168, 1), 0.5);
-    piece(g, c, box4(71, 98, 104, 168, 1), 0.5);
+    piece(g, c, box4(34, 98, 69, 168, 1), 0.5);
+    piece(g, c, box4(71, 98, 106, 168, 1), 0.5);
   } else {
-    piece(g, c, box4(48, 92, 92, 168, 2), 0.5);
-    ink(g, GOLD, E(84, 132, 3.6, 3.6));
+    piece(g, c, box4(43, 88, 97, 168, 2), 0.5);
+    ink(g, GOLD, E(90, 142, 3.6, 3.6));
   }
-  g.save();
-  g.translate(116, 52);
-  g.scale(0.58, 0.58);
-  drawBus(n)(g, 0);
-  g.restore();
+  const y = n === 3 ? 76 : 116;
+  piece(g, WHITE, E(70, y, 21, 21), 0.5);
+  postSign(g, n, 70, y, 14, c);
 }
 
 /* ---------- the duck's little ones ---------- */
@@ -1152,23 +1136,9 @@ export const PROPS3 = {
     thing: true,
     does: ['red, a note', 'purple, a flower', 'yellow, the cat', 'green, a leaf', 'blue, a heart']
   },
-  ...Object.fromEntries(
-    LETTER_DOORS.map((_, n) => [
-      'bus' + n,
-      {
-        w: 144,
-        h: 214,
-        draw: drawBus(n),
-        frames: 3,
-        size: 0.86,
-        thing: true,
-        feet: 63,
-        does: ['waits', 'flag up', 'post in']
-      }
-    ])
-  ),
+  zegel: { w: 80, h: 80, draw: drawZegel, frames: 5, size: 0.36, does: ['note', 'flower', 'cat', 'leaf', 'heart'] },
   adres: {
-    w: 200,
+    w: 140,
     h: 176,
     draw: drawAdres,
     frames: 5,

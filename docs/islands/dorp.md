@@ -220,8 +220,9 @@ Built from their walk round the village:
 - **The postman's letters** ("They end up in weird places, and it's also not clear for each letter where we have to
   deliver it. So please use color or something, because right now it's way too confusing"). Claude's answer:
   - Each envelope is one bold colour with a picture on it (red note, purple flower, yellow cat, green leaf, blue heart).
-    The house it is for has a letterbox and a door in that colour with the same picture (`LETTER_DOORS`, `postSign` in
+    The house it is for has a door in that colour with the same picture on a white seal (`LETTER_DOORS`, `postSign` in
     `people3.js`). The post office's door is plain wood, so there is one red door.
+  - No letterboxes: they stood beside the doors for an hour ("Dont like the mailboxes in front of all the houses").
   - Picking a letter up, a wrong door, or carrying it for long: she thinks of the very house. Here clear goes before
     "never show the match" (`puzzle-design`): it is an errand, not a puzzle. A tap on the postman: a letter still out.
   - They blow off one after the other with a trail of their colour, and lie on open ground beside a way: before the

@@ -1535,18 +1535,13 @@ export default {
           [-3.1, 12.3],
           [-2.6, -2.9]
         ].map(([x, z]) => [x, H_GRASS, z]),
-        // the letterboxes, each beside its door in the door's colour
-        boxes: {
-          ...Object.fromEntries(
-            ['muzikant', 'raam', 'oma'].map(k => {
-              const hh = HOUSES[k],
-                // (grandma's on the other side of her door: her bench stands on this one)
-                [x, z] = hh.loc(hh.doorX + (k === 'oma' ? -0.62 : 0.62), hh.d / 2 + (k === 'oma' ? 0.14 : 0.3));
-              return [k, [x, H_GRASS, z]];
-            })
-          ),
-          shed: [SHED[0] + 1.2, H_GRASS, SHED[1] + 0.95],
-          home: [HOUSE.x + 0.72, H_HIGH, HOUSE.z + HOUSE.d / 2 + 0.5]
+        // each door's seal with its letter's picture: what it is stuck on, and where on that (the shed's above its two doors)
+        seals: {
+          muzikant: [HOUSES.muzikant.door, 0.25, 0.92, 0.035],
+          raam: [HOUSES.raam.door, 0.25, 0.92, 0.035],
+          oma: [HOUSES.oma.door, 0.25, 0.92, 0.035],
+          shed: [theShed, 0, 1.24, 0.65],
+          home: [HOUSE.door, 0.27, 0.92, 0.04]
         },
         doors: { muzikant: 0, raam: 1, oma: 2, shed: 3, home: 4 },
         doorAt: k =>

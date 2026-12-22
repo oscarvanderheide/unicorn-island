@@ -11,8 +11,10 @@
 //   letters   the thread (optional, nothing waits on it; Oscar: "yeah sounds great but its optional right?"): the first tap on
 //             the postman, his bag flies open and his letters blow away, one after the other, each with a trail of its own
 //             colour. They come down beside the ways round the square. An envelope has the colour and the picture of the
-//             house it goes to, and so have that house's letterbox and door; when she picks one up she thinks of the house.
+//             house it goes to, and so has that house's door; when she picks one up she thinks of the house.
 //             All five home: his cap is hers (Oscar: "maybe get postman cap/hat as a reward for delivering all letters").
+import { THREE, PAPER } from './kit.js';
+import { cutout } from './figures.js';
 import { bubbleOver } from './bubble.js';
 import { PEOPLE3, PROPS3, LETTER_DOORS } from './people3.js';
 
@@ -143,8 +145,8 @@ export function sillCat(S, x, y, z) {
 
 /** the postman and his letters. o: { houses: { key: townhouse }, office: key of his house, round: [[x, z], ...] his walk
  *  along the houses (a stop at each door is a point marked { door: key }), spots: [[x, y, z]] where each letter comes
- *  down, doors: { key: index of LETTER_DOORS } who gets which letter, boxes: { key: [x, y, z] } where its letterbox
- *  stands, deliver(key, i) when letter i is taken in: the door's own answer } */
+ *  down, doors: { key: index of LETTER_DOORS } who gets which letter, seals: { key: [door, x, y, z] } where the
+ *  seal with its picture is stuck, deliver(key, i) when letter i is taken in: the door's own answer } */
 export function postman(S, o) {
   const f = S.figure('postbode', PEOPLE3.postbode),
     home = o.round[0];
@@ -165,21 +167,22 @@ export function postman(S, o) {
     L.setFrame(i);
     return { L, i, mode: 'away', fly: null, at: o.spots[i], spot: i, t: Math.random() * 6 };
   });
-  // the letterboxes: a tap brings her letter there, as a tap on the house does; without one the box gives a little hop
-  const boxes = {};
-  for (const [key, [x, y, z]] of Object.entries(o.boxes)) {
+  // the seals on the doors, each with its letter's picture
+  const seals = {};
+  for (const [key, [door, x, y, z]] of Object.entries(o.seals)) {
     const i = o.doors[key],
-      b = S.figure('bus-' + key, PROPS3['bus' + i]);
-    b.x = x;
-    b.z = z;
-    b.floatY = b.y = y;
-    S.solid({ x, z, r: 0.12 });
-    b.onTap = () => {
-      if (tapHouse(key)) return;
-      b.hopV = 1.2;
-      S.sfx.click && S.sfx.click();
-    };
-    boxes[i] = b;
+      D = PROPS3.zegel,
+      map = new THREE.CanvasTexture(cutout(D.w, D.h, g => D.draw(g, i), PAPER, 2));
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(D.size, D.size),
+      new THREE.MeshStandardMaterial({ map, alphaTest: 0.5, roughness: 0.9 })
+    );
+    m.position.set(x, y, z);
+    m.userData.live = true;
+    door.add(m);
+    seals[i] = m;
   }
   // which house a letter goes to, in her thoughts; and which letter is still out, in his
   const where = bubbleOver(S, 'brief-adres', PROPS3.adres, 0, 1.7, 'pick'),
@@ -279,15 +282,14 @@ export function postman(S, o) {
         const g = gear();
         if (!g.got.includes(l.i)) g.got.push(l.i);
         S.save();
-        // into the letterbox it goes, and then the house answers
-        const b = boxes[l.i];
-        send(l, [b.x, b.y + 0.5, b.z + 0.03], 0.55, 0.45, () => {
+        // to the seal on the door it goes, and then the house answers
+        const b = seals[l.i].getWorldPosition(new THREE.Vector3());
+        send(l, [b.x, b.y - 0.2, b.z + 0.06], 0.55, 0.45, () => {
           l.mode = 'home';
           l.L.g.visible = false;
-          b.hopV = 1.4;
           o.deliver && o.deliver(key, l.i);
           S.sfx.chime();
-          S.confetti(b.x, b.y + 1.0, b.z, ['#f4a6c4', '#f2c65c', LETTER_DOORS[l.i]], 12, S.heartGeo, 2);
+          S.confetti(b.x, b.y + 0.3, b.z + 0.2, ['#f4a6c4', '#f2c65c', LETTER_DOORS[l.i]], 12, S.heartGeo, 2);
           S.coins.reward('brief-' + l.i, at[0], 1, at[1]);
           cheer = 1.6;
         });
@@ -368,7 +370,7 @@ export function postman(S, o) {
       // a game taken up again: the letters not yet home lie where they blew to (the save is read after the island is
       // built, so this is seen here and not at the start: they used to be gone for good)
       if (g.drop && !g.cap) for (const l of letters) if (l.mode === 'away' && !g.got.includes(l.i)) place(l);
-      // the last one in its box: a moment, and he sets off with his cap
+      // the last one brought: a moment, and he sets off with his cap
       if (g.got.length >= LETTER_DOORS.length && !g.cap && !letters.some(l => l.mode === 'fly') && !capWalk)
         capWalk = (capWait -= dt) <= 0;
       // the evening: he goes in at his own door and stays in for the night
@@ -409,7 +411,6 @@ export function postman(S, o) {
               : 0
             : 0;
       f.setFrame(fr);
-      for (const [i, b] of Object.entries(boxes)) b.setFrame(g.got.includes(+i) ? 2 : g.drop ? 1 : 0);
       // carrying one for a long while: she thinks of its house once more
       if (held && (carried += dt) > 25) {
         carried = 0;

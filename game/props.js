@@ -1121,6 +1121,7 @@ export function cottage(S, x, y, z, doorName = null, tint = {}) {
   S.wall(x, z, HOUSE.w / 2 + 0.15, HOUSE.d / 2 + 0.12);
   return {
     ...HOUSE,
+    door,
     toggle,
     get open() {
       return doorTarget;
