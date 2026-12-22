@@ -448,32 +448,27 @@ export default {
     ); // (behind the door: the warm gold of the treasure room, its floor and the first heaps of coins)
     {
       const at = -D / 2,
-        glow = c => {
-          // (a room full of gold makes its own light)
-          const m = P(c).clone();
-          m.emissive = new THREE.Color(c);
-          m.emissiveIntensity = 0.55;
-          return m;
-        };
-      root.add(slab(rect(-0.85, at - 0.92, 0.85, at + 0.02), 0.015, 0.02, glow('#c99a4a'), P('#c99a4a')));
+        // (a room full of gold makes its own light: no shadow of the wall on it)
+        glow = c => new THREE.MeshBasicMaterial({ color: c });
+      root.add(slab(rect(-0.85, at - 0.92, 0.85, at + 0.02), 0.015, 0.02, glow('#b98a40'), glow('#b98a40')));
       const heap = (x, w, h, z, c, seed) => {
         const top = Array.from({ length: 11 }, (_, i) => {
           const a = Math.PI - (i / 10) * Math.PI;
           return [Math.cos(a) * w * (1 + 0.05 * Math.sin(i * 5 + seed)), Math.sin(a) ** 1.3 * h];
         });
-        const m = card(top, 0.03, glow(c), P(GOLD2));
+        const m = card(top, 0.03, glow(c), glow('#b98434'));
         m.castShadow = false;
         put(m, x, 0.01, at - z);
         for (let i = 0; i < 6; i++) {
           const a = 0.5 + ((i * 1.9 + seed) % 2.2),
             q = 0.25 + ((i * 0.37 + seed * 0.2) % 0.5),
-            d = oneCard(card(circlePts(0.055, 1400 + i + seed * 9, 10), 0.015, glow(i % 2 ? '#fbe3a0' : '#f2c65c')));
+            d = oneCard(card(circlePts(0.055, 1400 + i + seed * 9, 10), 0.015, glow(i % 2 ? '#e9cd86' : '#dcae4a')));
           put(d, x + Math.cos(a) * w * q, Math.sin(a) * h * q + 0.05, at - z + 0.035);
         }
       };
-      heap(-0.3, 0.55, 0.95, 0.78, '#d9a43e', 1);
-      heap(0.42, 0.42, 0.62, 0.62, '#e3b04b', 2);
-      heap(-0.48, 0.3, 0.3, 0.45, '#ecbf5c', 3);
+      heap(-0.3, 0.55, 0.95, 0.78, '#a87a2c', 1);
+      heap(0.42, 0.42, 0.62, 0.62, '#b98a34', 2);
+      heap(-0.48, 0.3, 0.3, 0.45, '#c99a40', 3);
     }
     const leaves = [-1, 1].map(s => {
       const g = new THREE.Group();
