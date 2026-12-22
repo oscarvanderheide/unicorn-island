@@ -24,7 +24,7 @@ export function hammock(S, a, b, y) {
     ux = dx / L,
     uz = dz / L,
     // (the way it rocks: across the line; px, pz points to the camera's side, south)
-    sgn = -ux > 0 || (ux === 0 && uz < 0) ? 1 : -1,
+    sgn = ux !== 0 ? Math.sign(ux) : -Math.sign(uz),
     px = -uz * sgn,
     pz = ux * sgn,
     mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2],
@@ -75,6 +75,10 @@ export function hammock(S, a, b, y) {
     fall = null,
     tips = 0,
     rides = 0;
+  // (the cloth's turn about the line for a swing th: its middle then goes the way the seat does, along p. The group's own
+  // x is (uz, -ux) in the world, which is -sgn times p; turned the other way the cloth swung against her. Oscar,
+  // 2026-12-22: "the rocking motion ... of the girls is opposite of the hammock itself")
+  const turn = a => -sgn * a;
   const seat = () => [wx + px * Math.sin(th) * SAG, wz + pz * Math.sin(th) * SAG, TIE - SAG * Math.cos(th) + 0.03];
   const toy = {
     look: [wx + px * 0.4, wz + pz * 0.4],
@@ -102,7 +106,7 @@ export function hammock(S, a, b, y) {
           drive = push * PUSH * Math.cos(th) ** 2;
         om += (-K * Math.sin(th) * 0.25 - DAMP * om + drive) * dt;
         th += om * dt;
-        pivot.rotation.z = -th * Math.sign(px || 1);
+        pivot.rotation.z = turn(th);
         const [sx, sz, sy] = seat();
         girl.x = sx;
         girl.z = sz;
@@ -126,7 +130,7 @@ export function hammock(S, a, b, y) {
         girl.poseName = k < 0.85 ? 'up' : null;
         // (the empty cloth swings back and settles)
         th *= Math.exp(-2.5 * dt);
-        pivot.rotation.z = -th * Math.sign(px || 1);
+        pivot.rotation.z = turn(th);
         if (k >= 1) {
           girl.lift = 0;
           girl.lean = 0;
@@ -192,7 +196,7 @@ export function hammock(S, a, b, y) {
       if (mode !== null) return;
       om += (-K * Math.sin(th) * 0.25 - DAMP * om) * dt;
       th += om * dt;
-      pivot.rotation.z = -th * Math.sign(px || 1);
+      pivot.rotation.z = turn(th);
     }
   };
 }
