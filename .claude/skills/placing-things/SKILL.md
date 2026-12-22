@@ -1,6 +1,6 @@
 ---
 name: placing-things
-description: Where anything on an island goes, and what it stands next to. Load it EVERY time something is added to, moved on or taken off an island, even one animal, person, building, tree, prop, toy or flower patch, also when the request is only "add a goat", "put a swing somewhere" or "make this corner nicer", and when a place feels random, messy, empty, disconnected or crowded. It makes an area read as a farm, playground, harbour or garden that someone keeps, instead of a bunch of things on a lawn. island-design covers how an island unfolds; this covers what stands where, and why.
+description: Where anything on an island goes, and what it stands next to. Load it EVERY time something is added to, moved on or taken off an island, even one animal, person, building, tree, lamp, prop, toy or flower patch, also when the request is only "add a goat", "put a swing somewhere" or "make this corner nicer", and when a place feels random, messy, empty, dull, too dark, disconnected or crowded. It makes an area read as a farm, playground, harbour or garden that someone keeps, instead of a bunch of things on a lawn. island-design covers how an island unfolds; this covers what stands where, and why.
 ---
 
 # Real places: every thing stands where someone put it
