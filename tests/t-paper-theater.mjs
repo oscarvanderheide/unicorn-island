@@ -29,7 +29,7 @@ export default async function (t) {
   const nap = ms => new Promise(r => setTimeout(r, ms));
   const xy = p => (Array.isArray(p) ? p : [p.x, p.y]);
   const open = async (more = '') => {
-    await t.go(`http://127.0.0.1:${process.env.SERVE}/game/?${more}set=kasteelpuzzel2`);
+    await t.go(`http://127.0.0.1:${process.env.SERVE}/game/?watch=1&${more}set=kasteelpuzzel2`);
     for (let i = 0; i < 60 && !(await t.ev('!!window.__p && !!__p.toy && !!__p.toy("puzzel2")').catch(() => 0)); i++) await nap(300);
     await nap(1500);
   };

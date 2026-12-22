@@ -113,6 +113,9 @@ function woodThing(n) {
     w,
     h,
     at: { x: 0, y: 0, z: 0, s: 1, r: 0 },
+    shade(on) {
+      front.castShadow = foot.castShadow = on;
+    },
     frame(f) {
       if (f === frame) return;
       frame = f;
@@ -943,7 +946,11 @@ export default {
           continue;
         }
         q.m.visible = u > 0;
-        q.m.position.set(q.x + Math.sin(q.t * 3 + q.k) * 0.06, BOARDS + q.y + u * 0.62, Z_PLAY + 0.16 + (i % 5) * 0.004);
+        q.m.position.set(
+          q.x + Math.sin(q.t * 3 + q.k) * 0.06,
+          BOARDS + q.y + u * 0.62,
+          Z_PLAY + 0.16 + (i % 5) * 0.004
+        );
         q.m.scale.setScalar(Math.max(0.01, Math.min(1, u * 5) * (1 - part(u, 0.6, 1)) * (1 + u * 0.5)));
       }
     };
@@ -1830,7 +1837,7 @@ export default {
       if (w >= 1) {
         shutTo = 1;
         if (shut >= 1) {
-                    show = null;
+          show = null;
           roll = rollTo = home;
           for (const n of NAMES) settle(n, true);
           shutTo = 0;
@@ -2022,6 +2029,7 @@ export default {
           }
         }
         q.wig = Math.max(0, q.wig - dt * 1.6);
+        q.shade(true);
         q.pop = Math.min(1, q.pop + dt * 4);
         if (lift && lift[n]) {
           // on her finger: a bit above it, so she sees what she has
@@ -2030,6 +2038,7 @@ export default {
           q.at.z = 0.42 + lift[n].z;
           q.at.s += (1 - q.at.s) * k;
           q.slow = 0;
+          q.shade(false);
           q.frame(art.frameOf(held.sub, n));
           place(q, q.at.x, q.at.y, q.at.z, q.at.s, wob(time, 5, 0.05), !lift[n].on);
           continue;
@@ -2128,7 +2137,7 @@ export default {
     let parked = false,
       inside = false;
     return {
-      start: [0.12, 0.1],
+      start: [0, D / 2 - 0.95],
       uni: [0.7, D / 2 - 0.8],
       shadow: { follow: 20 },
       step({ dt }) {
@@ -2146,6 +2155,8 @@ export default {
         // (a new story round, or another save: the theatre is new, or as it was left)
         if ((S.gear.cycle || 0) !== cycle) loaded = false;
         if (at && (!inside || !loaded || (S.loadLayout().theater !== asked && !held && !show && isOther()))) load();
+        // (put down on the mat, as a page that opens here does: on to her place beside the theatre, as from the door)
+        if (at && !inside && girl.z > S.at(HER)[1] + 0.4) S.walkThen(...S.at(HER), () => {});
         inside = at;
         reward.step(dt);
         carried.step(reward.busy());
@@ -2219,7 +2230,10 @@ export default {
             plays,
             clue: clue ? clue.k : null,
             key: had('sleutel-2'),
-            flier: show && show.phase === 'out' && main.baby.g.visible ? main.baby.g.position.toArray().map(q => +q.toFixed(2)) : null,
+            flier:
+              show && show.phase === 'out' && main.baby.g.visible
+                ? main.baby.g.position.toArray().map(q => +q.toFixed(2))
+                : null,
             reward: reward.busy()
           }),
           /** (for tests) where a thing is on the screen (its middle), the crank, the cord, or a spot on the boards */
