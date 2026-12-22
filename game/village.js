@@ -647,10 +647,22 @@ export function shed(S, x, y, z, col = '#c8a070') {
     l.position.z = d / 2 + 0.03;
     g.add(l);
   }
-  // inside, seen when the door stands open: the dark of the shed, a rake, a spade and a flowerpot
-  const inside = card(rect(DX, DH / 2 + 0.02, DW, DH), 0.02, dark);
-  inside.position.z = d / 2 - 0.2;
+  // inside, seen when the door stands open: the dark of the shed, a rake, a spade and a flowerpot. (A real little room, with
+  // sides and a floor: its back stood right behind the doorway, and cut the sprinkler in half. Oscar, 2026-12-22)
+  const ROOM = 0.6,
+    RW = DW + 0.3,
+    RH = h - 0.03;
+  const inside = card(rect(DX, RH / 2 + 0.02, RW, RH), 0.02, dark);
+  inside.position.z = d / 2 - ROOM;
   g.add(inside);
+  for (const s of [-1, 1]) {
+    const side = box(0.02, RH, ROOM - 0.04, dark);
+    side.position.set(DX + (s * RW) / 2, RH / 2 + 0.02, d / 2 - ROOM / 2 - 0.02);
+    g.add(side);
+  }
+  const boards = box(RW, 0.02, ROOM - 0.04, dark);
+  boards.position.set(DX, 0.04, d / 2 - ROOM / 2 - 0.02);
+  g.add(boards);
   const tool = (px, hh, head, hw) => {
     const st = box(0.03, hh, 0.03, paper('#c79a66'));
     st.position.set(px, hh / 2 + 0.04, d / 2 - 0.15);

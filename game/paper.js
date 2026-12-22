@@ -2599,8 +2599,8 @@ const sfx = {
   splash(v = 1) {
     noise(0.35, 0.09 * v, 900);
   },
-  rustle() {
-    noise(0.4, 0.06, 2400);
+  rustle(v = 1) {
+    noise(0.4, 0.06 * v, 2400);
   },
   door(open) {
     tone(open ? 220 : 180, 0.12, 'triangle', 0.1, open ? 1.3 : 0.7);
@@ -2633,9 +2633,9 @@ const sfx = {
   boing() {
     tone(260, 0.22, 'sine', 0.09, 2.1);
   },
-  thud() {
-    tone(120, 0.12, 'sine', 0.12, 0.6);
-    noise(0.08, 0.05, 400);
+  thud(v = 1) {
+    tone(120, 0.12, 'sine', 0.12 * v, 0.6);
+    noise(0.08, 0.05 * v, 400);
   },
   rumble(v = 1) {
     tone(46, 0.9, 'sine', 0.16 * v, 0.8, 5);
@@ -2807,9 +2807,9 @@ const sfx = {
     setTimeout(() => tone(700, 0.16, 'square', 0.03, 0.75), 130);
   },
   /** somebody says hello: two soft voiced notes */
-  hello() {
-    tone(294, 0.26, 'triangle', 0.045, 1.18, 5);
-    setTimeout(() => tone(370, 0.36, 'triangle', 0.045, 0.92, 5), 190);
+  hello(v = 1) {
+    tone(294, 0.26, 'triangle', 0.045 * v, 1.18, 5);
+    setTimeout(() => tone(370, 0.36, 'triangle', 0.045 * v, 0.92, 5), 190);
   },
   /** the accordion: a few long, soft, breathing notes out of the island's own chord (never plucked: every note swells and fades) */
   squeeze() {
@@ -9297,6 +9297,7 @@ window.__p = {
     renderer,
     figures,
     camera,
+    sfx,
     heightAt: (x, z) => heightAt(x, z),
     /** (for tests) is (x, z) clear of solids and walls, and ground no more than a step from height h */
     free: (x, z, h) => free(x, z, h),
