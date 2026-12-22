@@ -220,7 +220,14 @@ export function grandma(S, x, z, bench, yaw = 0) {
     s = Math.sin(yaw),
     { girl, sfx } = S,
     // (without the scarf in her drawing: that is a piece of its own, scarf.js)
-    f = make(S, 'oma', { ...PEOPLE.oma, draw: PEOPLE.oma.noScarf }, x + 0.3 * c + 0.22 * s, z - 0.3 * s + 0.22 * c, 0);
+    f = make(
+      S,
+      'oma',
+      { ...PEOPLE.oma, draw: PEOPLE.oma.withoutScarf },
+      x + 0.3 * c + 0.22 * s,
+      z - 0.3 * s + 0.22 * c,
+      0
+    );
   if (yaw) f.yaw = yaw;
   f.lift = 0.13;
   f.face = -1;
@@ -1117,7 +1124,12 @@ const POTCARD = {
         const a = (way > 0 ? k : 12 - k) * (Math.PI / 12);
         return [100 + Math.cos(a) * rx, cy + Math.sin(a) * ry];
       });
-    cPiece(g, '#8a6f9c', cP([...half(84, 24, 30, 1), [10, 80], [22, 128], [56, 168], [144, 168], [178, 128], [190, 80]]), 1);
+    cPiece(
+      g,
+      '#8a6f9c',
+      cP([...half(84, 24, 30, 1), [10, 80], [22, 128], [56, 168], [144, 168], [178, 128], [190, 80]]),
+      1
+    );
     // the lit side, printed on, and a darker belly underneath
     cInk(g, 'rgba(60,40,70,.22)', cE(100, 150, 70, 16));
     cInk(g, 'rgba(255,245,255,.22)', cE(60, 82, 15, 27, -0.3));

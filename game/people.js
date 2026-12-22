@@ -1858,7 +1858,7 @@ export const PEOPLE = {
       'knits like mad',
       'knits like mad'
     ],
-    noScarf: (g, f) => drawOma(g, f, false),
+    withoutScarf: (g, f) => drawOma(g, f, false),
     seat: [84, 208]
   },
   bakker: { w: 256, h: 350, draw: drawBakker, frames: 3, size: 1.75, does: ['tray', 'bun', 'laugh'] },
