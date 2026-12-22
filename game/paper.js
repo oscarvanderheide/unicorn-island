@@ -1935,6 +1935,8 @@ function makeFigure(name, spec0) {
   return fig;
 }
 const fig = (name, k) => makeFigure(name, FIGS[k]);
+let uniSpot = [0, 0, 0],
+  uniRound = 0; // (where the unicorn has been hanging about, and for how long; how long it still goes the long way round)
 const uniTrail = []; // (her last steps: the unicorn follows them when she is on another level, below)
 let uniWay = [],
   uniWayT = 0; // (a way round to her, when straight at her and along her steps it is stuck: below)
@@ -7722,6 +7724,15 @@ function frame(now) {
       const aside = Math.sign(-dz || -1) * Math.min(dt * 2.6, 0.5 - Math.abs(dz));
       uni.walking = move(uni, 0, aside);
     } else if (d > 1.35) {
+      // (going to and fro on one spot, in the corner of a stream beside its bridge: one step her way, one step back along her
+      // trail, for ever. After a second of that it looks for a way round: the castle's valley, 2026-12-22)
+      if (Math.hypot(uni.x - uniSpot[0], uni.z - uniSpot[1]) > 0.4 || d < 2) uniSpot = [uni.x, uni.z, 0];
+      else if ((uniSpot[2] += dt) > 1) {
+        uniSpot = [uni.x, uni.z, 0];
+        uniRound = 8;
+        uniWay = [];
+      }
+      uniRound = d < 2 ? 0 : uniRound - dt;
       const s = Math.min(3.2, (d - 1.1) * 3) * dt;
       // (she on another level than it, the candy town's terrace: it goes the way she went, by the stair, step by step of
       // hers; straight at her it slid along the terrace's edge and was put beside her in one frame, the watchdog found it)
@@ -7742,11 +7753,12 @@ function frame(now) {
           e = Math.hypot(ex, ez) || 1;
         if (move(uni, (ex / e) * Math.min(s, e), (ez / e) * Math.min(s, e))) uni.walking = true;
         if (Math.abs(ex) > 0.3) uni.face = Math.sign(ex);
-      } else if (move(uni, (dx / d) * s, (dz / d) * s)) uni.walking = true;
+      } else if (uniRound <= 0 && move(uni, (dx / d) * s, (dz / d) * s)) uni.walking = true;
       else if (
         // (straight at her it is stuck, on a corner of a fence or a house: it goes round by her own steps, as between
         //  levels; only with none to follow is it put beside her, the watchdog's "moved in one frame" round the candy
         //  town's gumdrops)
+        uniRound <= 0 &&
         (() => {
           let j = -1,
             nb = 2.5;
@@ -7782,6 +7794,11 @@ function frame(now) {
             uniWayT = 1;
           }
           while (uniWay.length && Math.hypot(uniWay[0][0] - uni.x, uniWay[0][1] - uni.z) < 0.08) uniWay.shift();
+          // (nothing in the way any more: straight on again from the next frame)
+          if (!uniWay.length && uniRound > 0) {
+            uniRound = 0;
+            return true;
+          }
           if (!uniWay.length) return false;
           const [tx, tz] = uniWay[0],
             ex = tx - uni.x,

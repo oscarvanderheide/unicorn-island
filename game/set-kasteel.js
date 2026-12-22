@@ -482,14 +482,14 @@ export default {
         // the valley: low behind the landing's roses, the stream in front, the arch to one side
         V('landing', [-26, 3, -17.2, 15], {
           // (the mill is round the bend: only its gutter shows, coming down out of the rocks to the right)
-          ax: -21.3,
+          ax: -20.4,
           fx: 0.12,
           az: 7.9,
           fz: 0.2,
           span: 10,
           tall: 7.4,
           rise: 0.2,
-          ly: 0.55,
+          ly: 0.3,
           pad: 0.3
         }),
         V('molen', [-17.2, 7.6, -11.3, 11.4], {
