@@ -15,6 +15,7 @@ island at a time; he picks, then it is built.
 - She does something, something visible follows, and a four-year-old sees why. A second tap gets the next beat of the same
   joke, or something next to the character gives the second interaction.
 - A hop, a sound and a puff of hearts is a greeting, not an interaction. It never counts.
+- Whatever involves her unicorn also has a version for when she has none yet (Oscar, 2026-12-23).
 - No joke twice in the world. Look down the "Now" columns first.
 - Gifts (`likes.js`) and worn flowers and socks (`wear.js`) work on nearly everybody in the same way, so they do not count.
 - Small creatures in a flock may stay a flock. Better nothing of their own than something thin.
@@ -190,4 +191,5 @@ A father and his toddler are drawn (`cards4.js`) but not in the game: they wait 
 ## Order
 
 Village, beach, candy island, snow, castle; meadow and forest once the work of 2026-12-22 there has landed and its new
-behaviour is in the tables. Village ideas are with Oscar; none built yet.
+behaviour is in the tables. The village's ideas are in
+`docs/islands/dorp-characters-plan.md` (Oscar said go on 2026-12-23); none built yet.
