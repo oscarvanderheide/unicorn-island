@@ -391,40 +391,46 @@ function beech(S, x, z, onTap) {
 }
 
 /* ---------------- the bushes she hides behind ---------------- */
-/** a bush cut from paper: three greens in lumps, rainbow berries on the front. `v` (0..3) its own cut and berries. 170 x 112: as
- *  wide and as tall as the round bushes were, so her sister crouched behind it is hidden and her head shows when she peeks */
+/** a bush of the same paper as the wood's pines (Oscar, 2026-12-22: the round bushes did not fit the trees): a young fir
+ *  grown low and wide, a few pointed crowns with the pines' toothed hems and lit left sides, in the pines' own greens;
+ *  rainbow berries on the front. `v` (0..3) its own cut. 170 x 112: as wide and as tall as the bushes always were, so her
+ *  sister crouched behind it is hidden and her head shows when she peeks */
 const bushDrawing = v => ({
   w: 170,
   h: 112,
   draw(g) {
     const R = rng(700 + v * 31),
-      j = () => (R() - 0.5) * 8;
-    lumps(g, '#46704b', [
-      [34 + j(), 74, 26],
-      [62 + j(), 52, 34],
-      [100 + j(), 48, 36],
-      [134 + j(), 70, 28],
-      [84, 80, 30],
-      [52, 86, 20],
-      [120, 86, 22]
-    ]);
-    lumps(g, '#4f7a52', [
-      [58 + j(), 64, 24],
-      [96 + j(), 54, 28],
-      [128 + j(), 74, 20],
-      [80, 82, 22]
-    ]);
-    lumps(
-      g,
-      '#5f8a5c',
-      [
-        [74 + j(), 42, 20],
-        [106 + j(), 38, 18],
-        [44 + j(), 70, 13]
-      ],
-      0.8
-    );
-    ink(g, 'rgba(255,255,235,.14)', E(80, 36, 14, 4, -0.2));
+      j = () => (R() - 0.5) * 6;
+    // one crown: its tip, half its width, the line of its hem; `teeth` points along the hem, dipping below it
+    const crown = (col, x, top, hw, bot, teeth, lift = 0.8) => {
+      const pts = [
+        [x, top],
+        [x + hw * 0.5, top + (bot - top) * 0.42],
+        [x + hw, bot]
+      ];
+      for (let k = 1; k < teeth * 2; k++) {
+        const t = k / (teeth * 2);
+        pts.push([x + hw - t * hw * 2, bot + (k % 2 ? 7 + R() * 3 : -2)]);
+      }
+      pts.push([x - hw, bot], [x - hw * 0.5, top + (bot - top) * 0.42]);
+      piece(g, col, P(pts), lift);
+      ink(
+        g,
+        'rgba(255,252,225,.16)',
+        P([
+          [x, top + 5],
+          [x - hw + 7, bot - 2],
+          [x - hw * 0.2, bot - 2]
+        ])
+      );
+    };
+    // (the back crowns darker, the front ones lighter)
+    crown('#547a5c', 47 + j(), 17 + j(), 36, 80, 3, 1);
+    crown('#547a5c', 123 + j(), 23 + j(), 37, 80, 3, 1);
+    crown('#5f8665', 85 + j(), 3, 45, 76, 4, 0.9);
+    crown('#6f9670', 38 + j(), 46 + j(), 34, 97, 3);
+    crown('#6f9670', 132 + j(), 49 + j(), 34, 97, 3);
+    crown('#5f8665', 85 + j(), 36 + j(), 56, 99, 5);
   }
 });
 // All seven are independent cutouts. Each has a place to return to among the leaves.

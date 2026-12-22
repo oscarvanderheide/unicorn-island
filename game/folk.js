@@ -2081,21 +2081,27 @@ export function witch(S, x, z, house = null) {
       }
       // the bottle over it, tipped: pink drops, and the hat shrinks to a thimble
       else if (mode === 'pourhat') {
+        // (slow enough for a small child to follow, Oscar 2026-12-22: the bottle comes up out of her hand, is held over
+        // the hat a moment, tips, drips; then the hat shrinks)
         const mouth = [HAT_AT[0] - 0.06, y0 + 1.1, HAT_AT[1] + 0.22],
-          lean = Math.min(1, t / 1.1) * 2.05,
+          up = Math.min(1, t / 1.8),
+          e = up * up * (3 - 2 * up),
+          lean = Math.max(0, Math.min(1, (t - 2.4) / 1.4)) * 2.05,
           // (from the side away from her: from her side the bottle hid her face)
           foot = stream.foot(mouth, lean, -1);
         showBottle.g.visible = true;
-        showBottle.x = foot[0];
-        showBottle.z = foot[2];
-        showBottle.floatY = showBottle.y = foot[1];
+        showBottle.x = f.x - 0.4 + (foot[0] - f.x + 0.4) * e;
+        showBottle.z = f.z + 0.2 + (foot[2] - f.z - 0.2) * e;
+        showBottle.floatY = showBottle.y = y0 + 0.6 + (foot[1] - y0 - 0.6) * e + Math.sin(e * Math.PI) * 0.5;
         showBottle.face = 1;
         tip = -lean;
-        stream.step(dt, t > 1.1 && t < 3.6, mouth, -1, y0 + 0.4);
-        const s = 1.6 * (t < 3 ? 1 : Math.max(0.25, 1 - ((t - 3) / 1.3) * 0.75));
-        hatF.g.scale.setScalar(s * (1 + (t > 3 && t < 4.3 ? Math.sin(t * 24) * 0.04 : 0)));
-        if (t > 3 && t < 4.3 && Math.floor(t * 7) !== Math.floor((t - dt) * 7)) sfx.peep();
-        if (t > 4.4 && t - dt <= 4.4) {
+        // (its tilt set every frame, with its place: set only on the stop motion's steps it jittered)
+        showBottle.pose.rotation.z = tip * showBottle.face;
+        stream.step(dt, t > 3.6 && t < 7.0, mouth, -1, y0 + 0.4);
+        const s = 1.6 * (t < 5.2 ? 1 : Math.max(0.25, 1 - ((t - 5.2) / 2.2) * 0.75));
+        hatF.g.scale.setScalar(s * (1 + (t > 5.2 && t < 7.4 ? Math.sin(t * 14) * 0.04 : 0)));
+        if (t > 5.2 && t < 7.4 && Math.floor(t * 4) !== Math.floor((t - dt) * 4)) sfx.peep();
+        if (t > 7.6 && t - dt <= 7.6) {
           S.confetti(
             HAT_AT[0],
             y0 + 0.3,
@@ -2107,7 +2113,7 @@ export function witch(S, x, z, house = null) {
           );
           sfx.chime();
         }
-        if (t > 5) {
+        if (t > 8.8) {
           showBottle.g.visible = false;
           tip = 0;
           mode = 'think';

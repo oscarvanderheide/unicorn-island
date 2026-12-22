@@ -423,15 +423,47 @@ export function squirrel(S, x, z, high, name = 'eekhoorn', trunk = [x + 0.8, z -
   };
 }
 
+/** does the straight way from (ax, az) to (bx, bz) cross the box [x0, z0, x1, z1]? */
+function crosses(ax, az, bx, bz, [x0, z0, x1, z1]) {
+  for (let i = 1; i < 24; i++) {
+    const x = ax + ((bx - ax) * i) / 24,
+      z = az + ((bz - az) * i) / 24;
+    if (x > x0 && x < x1 && z > z0 && z < z1) return true;
+  }
+  return false;
+}
+/** where to head from (x, z) on the way to p without crossing `box`: p, or the best corner just outside the box */
+function roundBy(x, z, p, box) {
+  if (!crosses(x, z, p[0], p[1], box)) return p;
+  const [x0, z0, x1, z1] = box,
+    out = 0.3;
+  let best = p,
+    cost = Infinity;
+  for (const c of [
+    [x0 - out, z0 - out],
+    [x1 + out, z0 - out],
+    [x0 - out, z1 + out],
+    [x1 + out, z1 + out]
+  ]) {
+    const d = Math.hypot(c[0] - x, c[1] - z);
+    if (d < 0.2 || crosses(x, z, c[0], c[1], box)) continue;
+    const rest = Math.hypot(p[0] - c[0], p[1] - c[1]) + (crosses(c[0], c[1], p[0], p[1], box) ? 2.5 : 0);
+    if (d + rest < cost) [best, cost] = [c, d + rest];
+  }
+  return best;
+}
+
 /** makes an animal one that can be asked to a picnic: it runs to its place when asked, sits there, and goes home when the
  *  picnic is over. `mind(dt)` tells the animal's own step whether it is busy being a guest */
 function guest(S, f, speed) {
   const home = [f.x, f.z];
   let to = null,
+    avoid = null,
     route = [],
     retry = 0;
-  function travel(p) {
+  function travel(p, round = null) {
     to = p;
+    avoid = round;
     route = [];
     retry = 0;
   }
@@ -441,6 +473,7 @@ function guest(S, f, speed) {
       f.walking = false;
       return true;
     }
+    if (avoid) p = roundBy(f.x, f.z, p, avoid);
     retry -= dt;
     if (retry <= 0) {
       route = S.wayFor(f, ...p);
@@ -460,7 +493,7 @@ function guest(S, f, speed) {
   }
   return {
     invite: travel,
-    leave: () => travel(home),
+    leave: round => travel(home, round),
     there: () => to && to !== home && Math.hypot(to[0] - f.x, to[1] - f.z) < 0.25,
     mind(dt) {
       if (!to) return false;

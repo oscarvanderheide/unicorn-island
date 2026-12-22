@@ -246,24 +246,30 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
       }
       // pouring: the bottle up over the pumpkin, tipped; pink drops fall on it; it sparkles pink; then it shrinks
       {
+        // (its mouth well in front of the pumpkin's face, so no card of it cuts into the pumpkin: Oscar, 2026-12-22)
         const yW = S.heightAt(wx, wz) ?? y,
-          mouth = [wx + side * 0.12, yW + 2.55, wz + 0.75];
+          mouth = [wx + side * 0.12, yW + 2.65, wz + R + 0.15];
         if (pour >= 0) {
           pour += dt;
           const h = S.hand(),
-            up = Math.min(1, pour / 1.1),
-            e = up * up * (3 - 2 * up), // (out of her hands it floats up over the pumpkin's top, then tips)
-            lean = Math.max(0, Math.min(1, (pour - 1.1) / 0.8)) * 2.05,
-            foot = stream.foot(mouth, lean, side);
-          bottle.g.visible = pour < 4.9;
-          bottle.x = h.x + (foot[0] - h.x) * e;
-          bottle.z = h.z + (foot[2] - h.z) * e;
-          bottle.floatY = bottle.y = h.y + (foot[1] - h.y) * e;
+            up = Math.min(1, pour / 2),
+            e = up * up * (3 - 2 * up),
+            lean = Math.max(0, Math.min(1, (pour - 2.4) / 1.3)) * 2.05,
+            foot = stream.foot(mouth, lean, side),
+            // (out of her hands it rises first and then goes over, in one arc round the pumpkin, never through it)
+            mid = [h.x + side * 0.1, mouth[1] + 0.5, mouth[2]],
+            at3 = k => (1 - e) * (1 - e) * [h.x, h.y, h.z][k] + 2 * e * (1 - e) * mid[k] + e * e * foot[k];
+          bottle.g.visible = pour < 6.6;
+          bottle.x = at3(0);
+          bottle.floatY = bottle.y = at3(1);
+          bottle.z = at3(2);
           bottle.face = -side;
           tip = -lean;
-          girl.poseName = pour < 4.9 ? 'up' : null;
-          if (pour > 2.4) glow = 1;
-          if (pour >= 5.1) {
+          // (its tilt set every frame, with its place: set only on the stop motion's steps it jittered)
+          bottle.pose.rotation.z = tip * bottle.face;
+          girl.poseName = pour < 6.6 ? 'up' : null;
+          if (pour > 4) glow = 1;
+          if (pour >= 6.8) {
             pour = -1;
             girl.poseName = null;
             bottle.g.visible = false;
@@ -271,7 +277,7 @@ export function pumpkin(S, x, y, z, span, potion, wishFor) {
             t = 0;
           }
         }
-        stream.step(dt, pour > 1.8 && pour < 4.3, mouth, side, yW + 1.75);
+        stream.step(dt, pour > 3.4 && pour < 6, mouth, side, yW + 1.75);
       }
       if (glow > 0 && at < 2 && Math.floor(time * 6) !== Math.floor((time - dt) * 6))
         S.confetti(

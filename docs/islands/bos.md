@@ -249,3 +249,12 @@ the baby owls reveal themselves. and then we get the feather."
 ### The forest (`bos`): built as a first pass
 
 Bigger than the pixel game's. A log cabin (no inside yet), the cave's rock with a close shot at its mouth (no inside yet), the clearing with the picnic the animals come to, the orchard, the nook, the oak with a platform. Hedgehog, owl, squirrel. The crossing (2026-11-29): an old silver beech in a ring of trodden earth where every path starts, a picture signpost, and hide and seek with her sister in the bushes round it (`crossing.js`). To come: a fawn, a row of boar piglets, more squirrels (cards drawn); the inside of the cave and the cabin; the ride down the zipline from the oak to the village; hide and seek in the bushes; mushrooms.
+
+## 2026-12-22, evening: Oscar's second play-through
+
+- **Berry footsteps** last three times as long. **The hiding bushes** are young firs in the pines' own paper.
+- **The cave's way out** is in the left wall of the first room, seen through its opening. No arrows anywhere (Oscar).
+- **The cave's camera** turns softly (`soft: true` on a shot, paper.js).
+- **Caterpillars** (mine to draw, his to ask) creep in five rooms (`caterpillar.js`).
+- **Picnic:** the girls sit further apart, eating is slower, the animals walk round the cloth.
+- **Potion:** flat paper drops, a slower pour at the hat; the bottle goes round the pumpkin in an arc.
