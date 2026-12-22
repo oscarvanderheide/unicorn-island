@@ -269,10 +269,12 @@ export default async function (t) {
     // the accordion player
     await by('muzikant', 1.7, 1.0); ok(!(await toy('muzikant')).playing, 'the accordion player is silent by himself'); await t.ev(`__p.tap('muzikant')`); await t.sleep(1700); const m = await toy('muzikant'); ok(m.playing && m.notes > 0, 'a tap: he plays, and notes float up'); await t.shot('tmp-shots/y-muzikant-land.png');
     ok(await until(`!__p.toy('muzikant').playing`, 14), 'and stops again, after the whole song');
-    // the gardener
+    // the gardener (on the meadow's farm since 2026-12-22)
+    await open('?set=wei', LAND); await t.sleep(1500);
     await by('tuinman', 1.8, 1.0); await t.shot('tmp-shots/y-tuinman-land.png'); await t.ev(`__p.tap('tuinman')`); await t.sleep(350); ok((await toy('tuinman')).frame === 2, 'a tap on the sleeping gardener: up he shoots'); await t.shot('tmp-shots/y-tuinman-up-land.png');
     await t.sleep(1100); ok((await toy('tuinman')).frame === 3, 'then he waves, sleepily'); ok(await until(`__p.toy('tuinman').frame < 2`, 5), 'and sleeps on');
     // the fisherman
+    await open('?set=dorp', LAND); await t.sleep(1200); await t.ev('__p.open()');
     await by('visser', 1.6, 1.3); await t.ev(`__p.tap('visser')`); await t.sleep(1300); ok((await toy('visser')).mode === 'fish', 'a tap on the fisherman: a bite, and a fish'); await t.shot('tmp-shots/y-visser-land.png');
     await until(`!__p.toy('visser').mode`, 5); await t.ev(`__p.tap('visser')`); await until(`!__p.toy('visser').mode && __p.toy('visser').caught === 2`, 6); await t.ev(`__p.tap('visser')`); await t.sleep(1300); ok((await toy('visser')).mode === 'boot', 'the third time: a boot'); await t.shot('tmp-shots/y-visser-boot-land.png');
     // the baker
