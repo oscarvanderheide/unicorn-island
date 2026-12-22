@@ -678,3 +678,55 @@ sways her head from side to side and hums "hmm-mm" (`sfx.hum`). Then the aha, as
   started down, fell there, and was put a step aside when she arrived. Now it walks to the wall's edge on her tier and
   watches her climb, and once she is off the wall it bounds after her in one arc you can see (`climbwall.js`,
   `uni.wallLeap`); her own step over the lip slides instead of jumping. Test: `t-paper-descend.mjs` (`UP=1` the way up).
+
+## The lost star (Oscar, 2026-12-22; built the same evening)
+
+Oscar: "Im not too happy about the storyline when it comes to candy island ... it feels a bit weak". His own thread, from the
+hatching to the castle's tower, in his words: "after hatching, we see the constellation thing above the castle tower. But its
+missing the last star: the tip of the horn. We maybe faintly see mama unicorn and she sends a light to the lighthouse which
+gives us a purpose to go to the beach and climb the lighthouse. When up there, we see the missing start floating in the see.
+Then we wanna go there by boat but the oar is missing ... we go through the rings and then a cutscene starts ... we see the
+star and row towards it but rumbling intensifies and right before we can reach it the eruption takes place. The star is then
+at the top of the cake. When we get it, we want to bring it to mother so thats why we wanna go to the tower top. When there we
+see the constellation appearing again and at the last missing point the star we hold it above our head and it flies to that
+missing spot and then it makes mother unicorn appear."
+
+**The state** is `gear.star` (`loststar.js`): `sent` (the light went to the lighthouse), `seen` (from up the lighthouse),
+`cake`, `worn` (on a ribbon round the baby's neck), `home`. `S.starTo(stage)` sets, redraws and saves it. A save from before
+it gets the right one from what she has done (`starFor`); a new dream clears it.
+
+**The beats**, and who thinks what (one cloud at a time, about 3 s, once everybody stands still):
+
+1. **Mountain** (`mountain.js`): her mama in stars, the tip of the horn a blinking empty outline. She bows her head, a soft
+   light gathers at her nose and flies to the lighthouse, which starts to blink. *Baby: mama and the empty spot* (the "mama
+   cloud", always the same picture).
+2. **Lighthouse** (`lighthouse.js`): in at the door, a window lights up floor by floor, out at the top (Oscar: "its fine if
+   the lighthouse is just something we enter at the bottom and come out at the top without showing inside"). She turns the
+   big lamp with her finger; the beam finds the star on the waves. *Baby: the star dropping into the empty spot.* Later it
+   is free play. Before it, the boat makes *her think of the blinking lighthouse*, and the treasure is not there yet (the
+   shovel always is).
+3. **Beach** (`captain.js`, `treasuremap.js`): before the lighthouse a tap on Captain Ko is a joke (he peers at the lamp
+   through his telescope, it blinks, he staggers, his hat flies up). After it he waves both arms and blows his horn till she
+   comes. *Ko: the oar under the waves, then the chest*, then the map. With the oar in the boat the star twinkles far out.
+   *Girl: the star on the waves.*
+4. **Rings and eruption** (`voyage.js`, `seastar.js`, `starchase.js`): the star floats ahead through the seven rings, off
+   again each time she comes near. After the seventh a film of 14 s, no clouds: calm, a first growl, she stops and looks
+   round, the sea boils, she stretches out her hand, a second of silence, and up they go. Once she has slid off the rainbow
+   the star comes down behind the biscuit doors (`biscuit-gate.js`); sparkles rise there till they are open. A tap on the
+   shut doors: *Girl: the star*, then the bear.
+5. **The cake's top** (`mamafly.js`, `mamasky.js`): the star among the candles; she lifts it over her head; evening; over the
+   castle her mama's picture, blinking together with the star, opens two big wings of starlight. *Baby: the star dropping
+   in.* The girl hangs it round her baby's neck. The baby stretches as her mama did, looks round at her own back, no wings,
+   and leaps anyway: the cartoon fall and the lawn as before. Her mama's flight past the cake is gone.
+6. **Witch and first flight** (`folk.js`, `paper.js` FIRST): *Baby: mama cloud*, then *Girl: the baby plopping down*. At the end
+   of the first flight the star on the ribbon sparkles towards the castle and they turn to look. *Baby: the tower with the
+   stars over it.*
+7. **The tower** (`set-kasteeltoren.js`): she draws from the front of the horn's base round to its back; the tip stays empty and
+   blinks with the star on the ribbon. After 8 s without a tap: *Baby: the star dropping in.* A tap on the empty spot or on
+   the baby: she holds the star over her head, it goes once round them and up into its place, and her mama comes.
+
+**The fortune teller** (`paper.js` `nextHints`, `set-kat.js`): the first ask shows where to go, the next one in the same visit
+what is there. Never how a puzzle is solved. Lighthouse / a hand on the lamp; Captain Ko / the chest; the ring of bubbles / the
+oar; the boat / the star on the waves; the parrot; the witch / the baby with little wings; the gull / three buckets; the owl /
+the night; the witch / wings; the castle / her mama with the star dropping in. Before the hatching: the witch, what is still
+missing for the potion, the pumpkin / the nest, the nest / the night.

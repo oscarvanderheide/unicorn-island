@@ -71,11 +71,16 @@ export function skyStar(S, name, size = 0.62) {
       if (!q) return;
       const k = q.size || 1,
         glow = q.glow ?? 0.6;
-      f.x = q.x;
-      f.z = q.z;
-      f.floatY = f.y = q.y;
+      // (turning about its own middle, not about its foot)
+      const a = q.spin || 0,
+        h = (f.H * k) / 2,
+        [ex, ez] = S.camAt(),
+        cl = Math.hypot(ex - q.x, ez - q.z) || 1;
+      f.x = q.x + (Math.sin(a) * h * (ez - q.z)) / cl;
+      f.z = q.z - (Math.sin(a) * h * (ex - q.x)) / cl;
+      f.floatY = f.y = q.y + h - Math.cos(a) * h;
       f.lift = 0;
-      f.lean = q.spin || 0;
+      f.lean = a;
       f.face = 1;
       f.g.scale.setScalar(k);
       if (f.mat.emissiveMap !== f.mat.map) {
@@ -85,8 +90,8 @@ export function skyStar(S, name, size = 0.62) {
       }
       f.mat.emissiveIntensity = Math.min(1, glow) * (0.15 + 0.85 * S.eve());
       halo.position.set(q.x, q.y + f.H * k * 0.5, q.z - 0.03);
-      halo.scale.setScalar(f.H * k * (2 + glow * 1.6));
-      halo.material.opacity = Math.min(1, glow) * (0.4 + 0.6 * S.eve());
+      halo.scale.setScalar(f.H * k * (1.9 + glow * 1.1));
+      halo.material.opacity = Math.min(1, glow) * (0.4 + 0.2 * S.eve());
     }
   };
 }
@@ -433,6 +438,8 @@ export const TOWER_STARS = {
   h: 240,
   frames: 2,
   size: 0.6,
+  fill: 1.3,
+  night: true,
   film: [0, 1],
   beat: 0.5,
   draw(g, f) {

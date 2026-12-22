@@ -23,7 +23,7 @@ export default async function (t) {
     console.log('errors', JSON.stringify(errs()));
   }
   if (!only || only === 'snorkel') {
-    await point('The beach: Captain Ko and the snorkel');
+    await point('The beach: the star seen, Captain Ko waves');
     const b = await t.ev(`__p.places('strand')`);
     await t.ev(`__p.placeAt(${b.boat ? b.boat[0] : 14}, ${b.start[1] + 7})`);
     // the boat without oars
@@ -70,7 +70,7 @@ export default async function (t) {
     console.log('errors', JSON.stringify(errs()));
   }
   if (!only || only === 'hint') {
-    await point('The beach: Captain Ko and the snorkel');
+    await point('The beach: the star seen, Captain Ko waves');
     const want = async (gear, k, name) => { await t.ev(`__p.gear(${JSON.stringify(gear)})`); await t.sleep(300); await t.ev('__p.hint(true)'); await t.sleep(700); const h = await t.ev('__p.hint()'); ok(h.last === k && h.on, 'the crystal ball shows ' + name + ' (' + h.last + ')'); await t.shot(`tmp-shots/dv-h-${k}-land.png`); await t.sleep(2800); };
     await want({ snorkel: false }, 'schat', 'the treasure');
     await want({ snorkel: true, oars: false }, 'roeispanen', 'the oars under the waves');

@@ -2,6 +2,11 @@
 // (set-kasteeltrap.js): a round stone top with battlements, at night, under a sky full of paper stars, the moon low.
 //   the stars    one shines brighter than the rest and pulses: a tap on it, and a line of light runs to it from the last
 //                one, with a note (each one higher); the next one lights up. Star by star she draws a big unicorn in the sky
+//   the last one (Oscar, 2026-12-22: "at the last missing point the star we hold it above our head and it flies to that missing
+//                spot and then it makes mother unicorn appear") she draws from the front of the horn's base all the way round
+//                to its back; the tip of the horn is empty, and blinks together with the star on her baby's ribbon. A tap on
+//                the star, her baby or the empty spot: she takes the star and holds it over her head, it goes once round them
+//                and up into its place. After a while without a tap her baby thinks of it (loststar.js)
 //   alive        the last line closes the picture: it fills with light and the unicorn is there in the sky, a shooting star
 //                goes over, stars rain down on the tower and the camera goes far back
 //   mama         (Oscar, 2026-11-28: "at the top of the castle tower in the end we make the mama grown unicorn appear. she lands
@@ -17,6 +22,8 @@
 import { THREE, paper, slab, card, circlePts, PAPER, edgeMat, whiteEdge } from './kit.js';
 import { cutout, FIGS } from './figures.js';
 import { UNICORN_STARS, STAR_NOTES } from './constellation.js';
+import { bubbleOver } from './bubble.js';
+import { skyStar, MAMA_KEY } from './loststar.js';
 
 const R = 3.2;
 /** the whole unicorn in stars (Oscar: the head outline "does in no way resemble a unicorn"): taken from her own drawing
@@ -281,14 +288,53 @@ export default {
       g.add(hit);
       return { g, s, glow, x, y };
     });
+    // the empty spot at the tip of the horn: a star's outline
+    const TIP = 0,
+      N = big.length - 1, // (the stars she draws herself: all but the tip, from the front of the horn's base round to its back)
+      gapM = lit('#fff6d0'),
+      gapFill = lit('#ffe9a8'),
+      gap = new THREE.Group();
+    {
+      const five = Array.from({ length: 10 }, (_, i) => {
+        const a = Math.PI / 2 + (i * Math.PI) / 5,
+          q = i % 2 ? 0.17 : 0.31;
+        return [Math.cos(a) * q, Math.sin(a) * q];
+      });
+      five.forEach(([ax, ay], i) => {
+        const [bx, by] = five[(i + 1) % 10],
+          m = new THREE.Mesh(new THREE.PlaneGeometry(Math.hypot(bx - ax, by - ay) + 0.02, 0.04), gapM);
+        m.position.set((ax + bx) / 2, (ay + by) / 2, 0.01);
+        m.rotation.z = Math.atan2(by - ay, bx - ax);
+        gap.add(m);
+      });
+      gap.add(
+        new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(five.map(p => new THREE.Vector2(...p)))), gapFill)
+      );
+      gap.position.set(big[TIP].x, big[TIP].y, SKY_Z + 0.06);
+      gap.userData.live = true;
+      root.add(gap);
+      big[TIP].s.visible = big[TIP].glow.visible = false;
+    }
+    const lost = skyStar(S, 'verloren-ster-toren', 0.66),
+      key = bubbleOver(S, 'gedachte-mama-toren', MAMA_KEY, 0, 2.3),
+      tipAt = () => {
+        const [x, z] = S.at([big[TIP].x, SKY_Z + 0.12]);
+        return [x, big[TIP].y - 0.33, z];
+      };
+    let give = -1, // (the star on its way: the time since she was asked for it)
+      takeFrom = null,
+      waits = 0,
+      blinkT = 0,
+      tapped = false;
+    const waiting = () => next === N && done < 0 && give < 0;
     const lines = [];
     let next = 0,
       done = -1,
       made = 0,
       first = true;
-    const lineTo = (a, b) => {
-      const dx = b.x - a.x,
-        dy = b.y - a.y,
+    const lineTo = (a, b, part = 1) => {
+      const dx = (b.x - a.x) * part,
+        dy = (b.y - a.y) * part,
         L = Math.hypot(dx, dy),
         m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.07), lit('#ffe9a8'));
       m.position.set(a.x, a.y, SKY_Z + 0.03);
@@ -296,19 +342,21 @@ export default {
       root.add(m);
       lines.push({ m, a, L, t: 0 });
     };
+    // (next: how many she has joined; the star to join now is big[next + 1])
     const join = i => {
       const b = big[i];
-      // after the last star the first one shines again: she closes the picture herself (Oscar: "the final edge gets
-      // auto drawn before we click on the first star again")
-      const want = next % big.length;
-      if (i !== want || done >= 0) {
+      if (i === TIP) {
+        if (waiting()) offerStar();
+        return;
+      }
+      if (i !== next + 1 || done >= 0) {
         if (done < 0) {
           b.g.userData.wob = 1;
           sfx.peep();
         }
         return;
       }
-      sfx.note(next === big.length ? NOTES[0] * 2 : NOTES[i]);
+      sfx.note(NOTES[i]);
       b.glow.material.opacity = 0.6;
       S.confetti(
         ...S.at([b.x, SKY_Z + 0.3]).flatMap((v, j) => (j ? [b.y, v] : [v])),
@@ -317,14 +365,15 @@ export default {
         S.starGeo,
         1.2
       );
-      if (next === big.length) {
-        lineTo(big[big.length - 1], big[0]);
-        done = 0;
-        made++;
-        return;
-      }
-      if (i > 0) lineTo(big[i - 1], b);
+      if (i > 1) lineTo(big[i - 1], b);
       next++;
+      if (next === N) {
+        // all but one: the horn's two lines, and both stop short
+        lineTo(big[1], big[TIP], 0.6);
+        lineTo(big[N], big[TIP], 0.6);
+        waits = 0;
+        sfx.chime();
+      }
     };
     /* a finger may also draw on from star to star in one stroke (a fresh player tried that first, and only one star lit up):
        a thread of light runs from the last star to the finger, and every next star it comes over is joined */
@@ -349,14 +398,14 @@ export default {
             l2 = dx * dx + dy * dy || 1;
           stroke.at = [cx, cy];
           // (a quick finger jumps: every star near the line it went along counts, in their order)
-          for (let n = 0, from = 0; n < big.length && done < 0; n++) {
-            const [sx, sy] = onGlass(big[next % big.length]),
+          for (let n = 0, from = 0; n < big.length && next < N && done < 0; n++) {
+            const [sx, sy] = onGlass(big[next + 1]),
               u = Math.min(1, Math.max(0, ((sx - px) * dx + (sy - py) * dy) / l2));
             if (u < from - 0.02 || Math.hypot(px + dx * u - sx, py + dy * u - sy) > 24) break;
             from = u;
-            join(next % big.length);
+            join(next + 1);
           }
-          const last = next > 0 && done < 0 ? big[next - 1] : null;
+          const last = next > 0 && next < N && done < 0 ? big[next] : null;
           thread.visible = !!last;
           if (last) {
             const [lx, ly] = onGlass(last),
@@ -567,6 +616,124 @@ export default {
         if (t > 3.6 || (t > 1 && (inp.act || inp.x || inp.y))) S.stopPlay();
       }
     };
+    /* the last star: she steps up beside her baby, takes it off the ribbon, holds it up; it leaves her hands by itself, goes
+       once round the two of them, and up into the sky */
+    const G = { take: 1.1, up: 1.9, go: 2.9, round: 4.7, there: 6.5 };
+    const offer = {
+      cinema: true,
+      look: [0, 0],
+      rate: 1.3,
+      shot: { ...look },
+      step(dt) {
+        const was = give;
+        give += dt;
+        const t = give,
+          hit = m => was < m && t >= m,
+          her = uni && !uni.away ? uni : null,
+          side = her ? Math.sign(girl.x - her.x) || -1 : -1;
+        if (hit(0.02) || was <= 0) {
+          offer.look = [girl.x, girl.z];
+          offer.shot = { ...look, span: 5.4, tall: 4.4, ly: 0.05, rise: 0.12, riseTall: 0.2, dof: 0.5 };
+          key.hide();
+          if (her) {
+            her.busy = true;
+            her.view = 'side';
+            her.face = side;
+          }
+        }
+        const tx = her ? her.x + side * 0.8 : girl.x,
+          tz = her ? her.z + 0.08 : girl.z,
+          d = Math.hypot(tx - girl.x, tz - girl.z);
+        if (t < G.take && d > 0.05) {
+          const st = Math.min(d, 1.9 * dt);
+          girl.x += ((tx - girl.x) / d) * st;
+          girl.z += ((tz - girl.z) / d) * st;
+          girl.walking = true;
+          girl.face = Math.sign(tx - girl.x) || 1;
+          girl.view = 'side';
+        } else {
+          girl.walking = false;
+          girl.view = 'side';
+          girl.face = -side;
+        }
+        if (hit(G.take)) {
+          takeFrom = her
+            ? [her.x + side * her.W * 0.14, (her.y || 0) + her.H * 0.42, her.z + 0.06]
+            : [girl.x, girl.y + 0.6, girl.z];
+          S.starTo('home');
+          sfx.chime();
+        }
+        if (t < G.take) return;
+        girl.poseName = t < G.go + 0.6 ? 'up' : null;
+        const k = m => ease(Math.max(0, Math.min(1, m))),
+          h = S.hand(),
+          a = k((t - G.take) / (G.up - G.take)),
+          over = [h.x, h.y + 0.24, h.z + 0.02];
+        let p = [0, 1, 2].map(i => takeFrom[i] + (over[i] - takeFrom[i]) * a),
+          size = 0.4 + 0.6 * a;
+        if (hit(G.up)) {
+          sfx.note(784);
+          if (her) her.hopV = 2;
+        }
+        if (hit(G.go)) {
+          offer.from = [...over];
+          sfx.whoosh();
+          offer.look = S.at([0, -0.6]);
+          offer.shot = { ...look, span: 19.5, tall: 13, ly: 2.75 };
+          offer.rate = 1.1;
+        }
+        if (t >= G.go) {
+          // once round them, rising ...
+          const f = offer.from,
+            u = Math.min(1, (t - G.go) / (G.round - G.go)),
+            w = u * Math.PI * 2 + Math.PI / 2,
+            cx = her ? (girl.x + her.x) / 2 : girl.x,
+            r = 1.35 * Math.sin(Math.PI * Math.min(1, u * 1.15) * 0.5),
+            loop = [
+              f[0] + (cx + Math.cos(w) * r - f[0]) * k(u * 3),
+              f[1] + 1.5 * u + Math.sin(u * Math.PI) * 0.2,
+              f[2] + (girl.z + Math.sin(w) * r - f[2]) * k(u * 3)
+            ];
+          p = loop;
+          // ... and off, up to the tip of her horn
+          if (t > G.round) {
+            const v = k((t - G.round) / (G.there - G.round)),
+              to = tipAt();
+            offer.last = offer.last || loop;
+            p = [0, 1, 2].map(i => offer.last[i] + (to[i] - offer.last[i]) * v);
+            p[1] += Math.sin(v * Math.PI) * 1.1 - 0.1 * v;
+            size = 1 + 0.3 * v;
+          }
+          if (Math.floor(t * 14) !== Math.floor(was * 14))
+            S.confetti(p[0], p[1] + 0.3, p[2], ['#fff6d0', '#ffe9a8', '#fbf5ea'], 2, S.starGeo, 0.6);
+          for (let i = 0; i < 6; i++) if (hit(G.go + 0.3 + i * 0.55)) sfx.note([523, 587, 659, 784, 880, 1047][i]);
+        }
+        if (her) {
+          her.busy = true;
+          if (t > G.go + 0.4) her.view = 'back';
+        }
+        if (t > G.go + 0.9) girl.view = 'back';
+        lost.put({ x: p[0], y: p[1], z: p[2], size, spin: t > G.go ? (t - G.go) * 4.5 : 0, glow: 1 });
+        if (t >= G.there) {
+          // home: the two lines close, and the whole picture shines
+          const [x, y, z] = tipAt();
+          S.confetti(x, y + 0.3, z + 0.2, ['#fff6d0', '#ffe9a8', '#fbf5ea'], 26, S.starGeo, 2.6);
+          sfx.note(NOTES[1] * 2);
+          lineTo(big[1], big[TIP]);
+          lineTo(big[N], big[TIP]);
+          offer.last = null;
+          give = -1;
+          done = 0;
+          made++;
+          if (her) her.busy = false;
+        }
+      }
+    };
+    function offerStar() {
+      if (!waiting() || S.playing()) return;
+      give = 0;
+      S.play(offer);
+    }
     const startView = () => {
       // (they belong to the castle's island: up here only the tower's own room is drawn)
       const air = S.shared.castleAir;
@@ -851,6 +1018,67 @@ export default {
         }, 1);
     }
 
+    const starStep = (dt, time, here) => {
+      key.step(dt);
+      // (whole: the star hangs at the tip of her horn)
+      if (done >= 0) {
+        if (here) {
+          const [x, y, z] = tipAt();
+          lost.put({
+            x,
+            y: y - 0.1,
+            z,
+            size: 1.3,
+            glow: 0.75 + 0.2 * Math.sin(time * 2),
+            spin: Math.sin(time * 1.3) * 0.08
+          });
+        } else lost.put(null);
+        gap.visible = false;
+        return;
+      }
+      if (give < 0) lost.put(null);
+      const w = waiting(),
+        k = 0.5 + 0.5 * Math.sin(time * 4.2);
+      gap.visible = true;
+      gapM.opacity = w || give >= 0 ? 0.4 + 0.6 * k : 0.22;
+      gapFill.opacity = w || give >= 0 ? 0.4 * k : 0;
+      gap.scale.setScalar(w ? 1 + 0.12 * k : 1);
+      if (!w || !here) return;
+      if (!tapped && uni) {
+        // (a tap on her baby gives the star too; anything else that listens to her keeps its say)
+        tapped = true;
+        const before = uni.onTap;
+        uni.onTap = () => {
+          if (waiting() && S.where() === 'kasteeltoren' && !S.playing()) {
+            offerStar();
+            return true;
+          }
+          return !!(before && before());
+        };
+      }
+      if (S.playing()) return;
+      // the star on the ribbon blinks with it
+      blinkT -= dt;
+      if (blinkT < 0 && uni && !uni.away) {
+        blinkT = 1.5;
+        S.confetti(
+          uni.x + uni.face * uni.W * 0.14,
+          (uni.y || 0) + uni.H * 0.45,
+          uni.z + 0.1,
+          ['#fff6d0', '#ffe9a8'],
+          5,
+          S.starGeo,
+          1.1
+        );
+        sfx.note(1568);
+      }
+      waits += dt;
+      if (waits > 8) {
+        waits = -8;
+        if (uni && !uni.away) key.show(5.4, uni, null, -1);
+      }
+    };
+
     return {
       start: [0, R - 1.3],
       uni: [-1.0, R - 1.6],
@@ -869,6 +1097,8 @@ export default {
           }
           lines.length = 0;
           next = 0;
+          give = -1;
+          lost.put(null);
           done = -1;
           mt = -1;
           alive.material.opacity = 0;
@@ -877,18 +1107,20 @@ export default {
         if (first) {
           first = false;
           if (S.coins.had('magie')) {
-            next = big.length;
+            next = N;
             for (let i = 1; i < big.length; i++) lineTo(big[i - 1], big[i]);
-            lineTo(big[big.length - 1], big[0]);
+            lineTo(big[N], big[TIP]);
             for (const l of lines) l.t = 1;
             done = 99;
-          }
+          } else if (S.gear.star === 'home') S.starTo('worn');
+          // (a game put away with the star in the air: her baby has it round her neck again)
         } // (drawn before, in this save: the picture is there)
         light.intensity += (1.6 - light.intensity) * Math.min(1, dt * 3);
         for (const [i, m] of twinkle.entries()) m.material.opacity = 0.55 + Math.sin(time * (1 + (i % 4)) + i) * 0.35;
+        starStep(dt, time, upHere);
         big.forEach((b, i) => {
-          const on = i === next % big.length && done < 0,
-            want = on ? 0.4 + Math.sin(time * 5) * 0.25 : i < next || done >= 0 ? 0.3 : 0;
+          const on = i === next + 1 && done < 0,
+            want = on ? 0.4 + Math.sin(time * 5) * 0.25 : i <= next || done >= 0 ? 0.3 : 0;
           b.glow.material.opacity += (want - b.glow.material.opacity) * Math.min(1, dt * 6);
           b.s.scale.setScalar(on ? 1.25 + Math.sin(time * 5) * 0.2 : 1);
           b.g.userData.wob = Math.max(0, (b.g.userData.wob || 0) - dt * 2);
@@ -969,7 +1201,10 @@ export default {
           state: () => ({
             lamps: PLACES.filter(q => q.k > 0.5).length,
             next,
-            of: big.length,
+            of: N,
+            waiting: waiting(),
+            gave: +give.toFixed(1),
+            cloud: key.on(),
             done: done >= 0,
             made,
             magic: S.coins.had('magie'),

@@ -219,8 +219,12 @@ export function voyage(S, ferry, over = null) {
   };
 
   return {
+    // (for a test: the first n rings rowed through; on to this second of the film)
+    pass(n) {
+      passed = n;
+      rings.forEach((r, i) => (r.done = i < n));
+    },
     seek: to => chase.seek(to),
-    startFilm: () => chase.start(),
     state: () => ({
       rings: rings.map(r => r.done),
       passed,
@@ -342,7 +346,12 @@ export function voyage(S, ferry, over = null) {
         fz = -Math.sin(bt.a);
       for (const [i, d] of dolphins.entries()) {
         const onWay =
-          sailing() && bt.v > 1 && ((k > 0.12 && k < 0.26) || (k > 0.74 && k < 0.88)) && W.t < 0 && !near(wp, 16); // (Oscar: "when the whale is there no dolphins please": early on, and late, never by the whale)
+          sailing() &&
+          !(chase && chase.on()) &&
+          bt.v > 1 &&
+          ((k > 0.12 && k < 0.26) || (k > 0.74 && k < 0.88)) &&
+          W.t < 0 &&
+          !near(wp, 16); // (Oscar: "when the whale is there no dolphins please": early on, and late, never by the whale)
         if (!d.leap) {
           d.f.g.visible = false;
           if (!onWay) {

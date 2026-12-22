@@ -471,8 +471,8 @@ export function biscuitGate(S) {
             uni.face = 1;
           }
           if (hit(0.3)) {
-            film.look = [ox - 3.5, oz + 0.5];
-            film.shot = { ...film.shot, span: 15, ly: 2.4, rise: 0.14 };
+            film.look = [ox - 5, oz + 0.5];
+            film.shot = { ...film.shot, span: 23, ly: 4.6, rise: 0.05, riseTall: 0.08 };
           }
           // down out of the sky, over the wall, and gone behind the doors
           const k = (t - 1.4) / 2.1;

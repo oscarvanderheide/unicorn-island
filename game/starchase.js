@@ -142,7 +142,7 @@ export function starChase(S, ferry, over) {
         tall: 9 - 2.6 * near,
         rise: 0.2 - 0.06 * near,
         riseTall: 0.3,
-        ly: 0.55,
+        ly: 0.1,
         yaw: ang + 0.12,
         dof: 0.25,
         range: 6,
@@ -191,8 +191,9 @@ export function starChase(S, ferry, over) {
           girl.view = 'front';
         }
         if (kn > 0) {
-          girl.x += fx * 0.2 * kn;
-          girl.z += fz * 0.2 * kn;
+          // (a little behind her baby, as the camera sees them)
+          girl.x += (fx * 0.2 - Math.sin(ang + 0.12) * 0.2) * kn;
+          girl.z += (fz * 0.2 - Math.cos(ang + 0.12) * 0.2) * kn;
           girl.poseName = 'hold';
           girl.lift += 0.12 * kn;
           girl.lean = -0.2 * kn * girl.face;

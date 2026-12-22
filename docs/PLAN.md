@@ -6,7 +6,7 @@ This file holds what Oscar decided for the whole game. The rest of his decisions
 
 | File | What is in it | Read it when |
 |---|---|---|
-| `docs/plan/story.md` | The story's thread, every film and climb, the wings, the castle's ending, pacing, how thinking is shown | you change the story, a film or a character's part in it |
+| `docs/plan/story.md` | The story's thread (the newest: "The lost star", 2026-12-22, at its end), every film and climb, the wings, the castle's ending, pacing, how thinking is shown | you change the story, a film or a character's part in it |
 | `docs/plan/play.md` | What is played all over the world: memorable characters, gifts and who likes what, the birdwatcher, rain, hide and seek, the camera | you change one of those |
 | `docs/plan/look.md` | Every island its own, how things are planted, card or folded card, figures still to draw | you place, plant or draw anything (with `docs/STYLE.md`) |
 | `docs/plan/build.md` | How the code is built and where its seams are, how many islands run at once, what a frame costs, tests | you touch the stage, a seam or performance |

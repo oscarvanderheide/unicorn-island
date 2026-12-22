@@ -15,6 +15,7 @@ import { PEOPLE2 } from './people2.js';
 import { STORY } from './story.js';
 import { BITS, WISH, pourer } from './potion.js';
 import { bubbleOver, THOUGHTS } from './bubble.js';
+import { MAMA_GAP } from './loststar.js';
 import { THINGS } from './things.js';
 import { ANIMALS } from './animals.js';
 import { ANIMALS2 } from './animals2.js';
@@ -165,68 +166,8 @@ function steamOf(S, name, cols, n = 9) {
   };
 }
 
-// what the girls show the witch before her try (Oscar, 2026-11-30: the girls' clouds first, then her aha): mama on top of the
-// castle's tower, and the baby on her bottom after trying to fly
-const MAMA_TOWER = {
-  w: 220,
-  h: 270,
-  frames: 1,
-  size: 0.5,
-  draw(g) {
-    const wall = '#F6E7D8',
-      wall2 = '#E2CDB6';
-    cPiece(
-      g,
-      wall2,
-      cP([
-        [66, 270],
-        [66, 190],
-        [154, 190],
-        [154, 270]
-      ])
-    );
-    cPiece(
-      g,
-      wall,
-      cP([
-        [74, 270],
-        [74, 196],
-        [146, 196],
-        [146, 270]
-      ])
-    );
-    for (let i = 0; i < 5; i++)
-      cPiece(
-        g,
-        wall2,
-        cP([
-          [64 + i * 20, 192],
-          [64 + i * 20, 178],
-          [78 + i * 20, 178],
-          [78 + i * 20, 192]
-        ]),
-        0.3
-      );
-    cPiece(
-      g,
-      '#4a3f5c',
-      cP([
-        [104, 222],
-        [116, 222],
-        [116, 246],
-        [110, 252],
-        [104, 246]
-      ]),
-      0.2
-    );
-    const k = 200 / FIGS.grown.w;
-    g.save();
-    g.translate(10, 190 - FIGS.grown.h * k + 10);
-    g.scale(k, k);
-    FIGS.grown.draw(g, 0);
-    g.restore();
-  }
-};
+// what the girls show the witch before her try (Oscar, 2026-11-30: the girls' clouds first, then her aha): mama in
+// stars without her last star (loststar.js, MAMA_GAP; 2026-12-22, before that mama on the castle's tower), and the baby on her bottom after trying to fly
 const BABY_PLOP = {
   w: 230,
   h: 200,
@@ -1293,7 +1234,7 @@ export function witch(S, x, z, house = null) {
   // her try with the parrot's feather alone (Oscar, 2026-11-30: "then she needs to instruct us to get more things/feathers"):
   // in it goes, the pot boils, and the baby gets ONE little wing: it flaps, goes round in circles, and plops down. She laughs,
   // the feather comes back out, and in the steam she shows the two still missing: the gull's and the owl's
-  const mamaThought = bubbleOver(S, 'try-mama', MAMA_TOWER, 0, 1.25),
+  const mamaThought = bubbleOver(S, 'try-mama', MAMA_GAP, 0, 1.25),
     plopThought = bubbleOver(S, 'try-plop', BABY_PLOP, 0, 1.2),
     TRY_SIS = {};
   const tryToy = {
@@ -2215,16 +2156,21 @@ export function witch(S, x, z, house = null) {
           sfx.hello();
           f.face = 1;
         }
-        // the girls show her: mama far off on top of the castle's tower, and the baby on her bottom
+        // they show her: mama in stars, waiting for her last one, and the baby on her bottom
         if (t >= 2.6 && t - dt < 2.6) {
           tryToy.look = [(BX + SIS[0]) / 2, wpz + 0.6];
           tryToy.shot.span = 10.5;
           tryToy.shot.ly = 0.9;
-          mamaThought.show(4.8, girl, null, -1);
-          girl.hopV = 1.2;
+          // (her baby, with the star on its ribbon, thinks of her mama and the empty spot. One cloud at a time: then the girls)
+          if (uni.away) mamaThought.show(2.7, girl, null, -1);
+          else {
+            mamaThought.show(2.7, uni, null, 1);
+            uni.hopV = 1.8;
+            sfx.neigh();
+          }
         }
-        if (t >= 3.4 && t - dt < 3.4 && sisterMine(S, TRY_SIS)) {
-          plopThought.show(4.2, zs, null, 1);
+        if (t >= 5.3 && t - dt < 5.3 && sisterMine(S, TRY_SIS)) {
+          plopThought.show(2.5, zs, null, 1);
           zs.hopV = 1.2;
         }
         // she thinks hard (her hand under her chin, looking up, "..." in her cloud, swaying and humming) ... and aha! (a star

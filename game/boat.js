@@ -557,7 +557,7 @@ export function ferry(S, ends0) {
         }
         if (!B.up) {
           B.up = true;
-          B.from = { x: boat.x, z: boat.z, a: boat.a, ux: uni.x, uz: uni.z };
+          B.from = { x: boat.x, z: boat.z, a: boat.a, ux: uni.x, uz: uni.z, gx: girl.x, gz: girl.z };
           B.onUp();
           sfx.whoosh();
           S.confetti(boat.x, WATER_Y + 0.8, boat.z, ['#cfeaf0', '#ffffff', '#9fd3e0', '#8fc3e0'], 30, undefined, 4.2);
@@ -568,8 +568,8 @@ export function ferry(S, ends0) {
           top = 8.5,
           [tx, ty, tz] = B.to; // (up high, then down onto the arch's top)
         const gy = WATER_Y + 0.4 + (ty - WATER_Y - 0.4) * e + Math.sin(k * Math.PI) * top;
-        girl.x = B.from.x + (tx - B.from.x) * e;
-        girl.z = B.from.z + (tz - B.from.z) * e;
+        girl.x = B.from.gx + (tx - B.from.gx) * e;
+        girl.z = B.from.gz + (tz - B.from.gz) * e;
         girl.lift = gy - girl.y;
         girl.view = 'side';
         girl.face = tx >= B.from.x ? 1 : -1;
