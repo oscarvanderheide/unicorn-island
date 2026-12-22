@@ -360,6 +360,9 @@ export default {
     hedge(13.65, 0.9, 13.65, -7.0, M);
     hedge(-7.65, -7.05, 0.2, -7.05, M);
     hedge(3.8, -7.05, 13.65, -7.05, M);
+    // (back to the stairs' cheeks on both sides: behind these tall hedges nobody would see her any more)
+    hedge(-0.1, -7.05, -0.1, -8.2, M, 1.35, 0.5);
+    hedge(4.1, -7.05, 4.1, -8.2, M, 1.35, 0.5);
     // the peacock's checkerboard lawn (the hedges, the turning planters and who lives there: rozendoolhof.js)
     const LAWN2 = paper('#78ad52', { map: grassMap, bump: grassBump });
     for (let a = 0; a < 4; a++)

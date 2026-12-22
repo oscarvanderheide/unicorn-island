@@ -415,24 +415,49 @@ export default {
       for (const x of [crest - 0.75, crest, crest + 0.75]) post(x, z, 0.9, H_LOOK + 0.5);
     }
 
+    // the long way round by the jetty: further than she looks for a way by herself
+    S.routes(
+      [
+        [-0.4, -12.25],
+        [-7, -12.25],
+        [-14, -12.25],
+        [turn, -12.25],
+        [turn, -6.5],
+        [turn, ZC],
+        [crest, ZC],
+        [landing + 0.6, ZC],
+        [-5.5, -1.7],
+        [0.6, -1.3]
+      ],
+      [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => [i, i + 1])
+    );
     // From the lookout the dune hides part of each flight. A tap on that slope
     // takes the whole flight, even if the ray grazes the sand beside a rail.
+    // (`sent`: walkThen asks here again for the spot she is sent to)
+    let sent = false;
     S.levelWay((wx, wz) => {
+      if (sent) return false;
       const oz = pathZ - ZC,
         x = S.girl.x - OX,
         z = S.girl.z - oz,
         tx = wx - OX,
         tz = wz - oz,
-        first = Math.abs(x - turn) < 0.84 && z > UP0 && z < UP1,
+        // (from the jetty too: a tap on the stair, or on the dune beside it, and she goes all the way up)
+        foot = z <= UP0 && z > JT.z0 && x > JT.x0 && x < turn + 4 && tz > UP0,
+        first = foot || (Math.abs(x - turn) < 0.84 && z > UP0 && z < UP1),
         rest = Math.abs(z - ZC) < 0.84 && x > turn - 0.6 && x < landing;
-      if ((!first && !rest) || S.playing() || !inPoly(D1, tx, tz)) return false;
+      if ((!first && !rest) || S.playing()) return false;
+      const onStair = Math.abs(tx - turn) < 0.8 && tz > UP0 && tz < UP1;
+      if (!onStair && !inPoly(D1, tx, tz)) return false;
       // (which way: down to the jetty, up to the lookout, or down to the beach)
       const down = tz < UP1 - 0.4 && tx < crest && (first ? tz < z - 0.25 : x < crest + 0.8),
         up = first ? tz > z + 0.25 : x > crest + 0.8 && tx < x - 0.25 && tx > crest - 1,
         over = !first && tx > crest + 0.45 && tx > x + 0.25 && Math.abs(tz - ZC) < 3 && x >= crest - 1.2;
       if (!down && !up && !over) return false;
-      const [gx, gz] = down ? [turn, UP0 - 0.45] : over ? [landing + 0.6, ZC] : [crest, ZC];
+      const [gx, gz] = down ? [turn, JT.z1 - 0.5] : over ? [landing + 0.6, ZC] : [crest, ZC];
+      sent = true;
       S.walkThen(OX + gx, oz + gz, () => {});
+      sent = false;
       return true;
     });
 

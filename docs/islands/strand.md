@@ -7,14 +7,14 @@ been written down yet.
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| The fishing jetty | A long fishing pier on the way in from the meadow. The fisherwoman and the crabbing boy use it | **Bridge head**, planks: the gap she jumps. **Crabbing**, half way: the boy with line and bucket. **West end**: the fisherwoman, a gull, a leaping fish. **Bend**: the rowboat | the walk round, with the sea on both sides |
-| The big dune | The dune crossing that hides the beach. No keeper needed | **Stair**, sand: rope rail up and down, marram grass, the lookout on top | the first view of the whole beach |
+| The fishing jetty | A fishing pier on the way in from the meadow. The fisherwoman and the crabbing boy use it; a rod stands ready for whoever comes by | **Bridge head**, planks: the gap she jumps, three loose planks that clack and splash. **Crabbing**, half way: the boy with line and bucket. **The rod** in its bucket (`pierplay.js`): a fish, a boot, a starfish or the seal. **West end**: the fisherwoman, her gull, the rowboat at the stair's foot | the walk, with the sea on both sides and fish leaping over |
+| The big dune | The dune crossing that hides the beach. No keeper needed | **Stair**, sand: up the dune's back from the jetty's west end, the lookout on top, and down east onto the beach; rope rails, marram grass | the first view of the whole beach |
 | The grass mound | **No clear shape**: a low green lawn with an edge, on dry sand. No keeper | **Kite**, grass, on the upper step: the fish kite, two palms, two treads and a plank side path | flying the kite |
-| The bar and the crossing | A beach bar on the boardwalk. Two dancers in flowered shirts, the ice cream seller | **Bar**, sand: the dancers in front, lamps, two palms to its west, the guitarist under the nearer one, a plank floor to dance on. **Ice cream cart**, where the way to the water leaves the boardwalk | dancing |
-| The ship and the lighthouse | A rocky point with a lighthouse, and an old ship run aground. Captain Ko lives in the ship | **Ship**, against a low ridge of sand: Ko at the wheel, the cannon, three palms behind. **Lighthouse**, its own flat rock. **East jetty**, the boardwalk's end: the boat, and a branch to Ko's landing | climbing aboard, the boat |
+| The bar and the crossing | A beach bar on the boardwalk. Two dancers in flowered shirts, the ice cream seller | **Bar**, sand: the dancers in front, lamps, two palms to its west, the guitarist under the nearer one, a plank floor to dance on. **Ice cream cart**, on the boardwalk's south side between the dune and the way to the water | dancing |
+| The ship and the lighthouse | A rocky point with a lighthouse, and an old ship run aground, with open sand between them. Captain Ko lives in the ship | **Ship**, against a low ridge of sand: Ko at the wheel, the cannon, three palms behind. **Lighthouse**, its own flat rock, on the north-east point. **East jetty**, the boardwalk's end: the boat, and a branch to Ko's landing | the sand before the ship, so that it towers over her; climbing aboard, the boat |
 | Family camp, below the dune | A family's corner of the beach, out of the wind. The father keeps it (drawn, waiting for Oscar's word; not there yet) | **Red parasol**, dry sand at the dune's foot: the bench, the striped towel, the bucket game and its gull. **The birdwatcher**, dug in further along the dune's foot, beside the sandpipers he watches | the sandpipers' stretch of shore |
 | Digging place | Where a small child digs, just above the slope. The toddler keeps it (drawn, waiting too) | **Sandcastle**, one small tower standing: bucket and spade, the turtle, the crab. The treasure (red cross) lies between it and the camp | digging |
-| Swimmers' towels | Where the child in the ring and the snorkel boy left their things | **Green parasol**: two towels, the sunbather. **Lifeguard** on her chair between them and the diving board | the frisbee, between the towels and the way to the water |
+| Swimmers' towels | Where the child in the ring and the snorkel boy left their things | **Lifeguard** on her chair, and behind her the **green parasol** with two towels and the sunbather | the frisbee, between the towels and the way to the water |
 | The lagoon | A guarded bathing water along the whole south coast, floats all round. The lifeguard keeps it | **Shore**: one smooth slope, wet only there, shells along its top, a few stones at both ends. **Shallow west**: the child in her ring, the raft further out. **Middle**: the duck, the seal pup. **East**: the diving board, grandpa, the snorkel boy, the dive | swimming |
 | Ko's landing | A branch of the boat's jetty with a platform. Captain Ko keeps it, for the boat and the seal | **Seal's rock**: seal, ball, the gull's posts, a coin | playing ball with the seal |
 
@@ -39,6 +39,9 @@ their own order of size (Oscar: "too much focus on the bridge to get to the isla
 The bucket gull arrives when the witch asks for the other feathers after Candy Island. The lagoon reaches farther
 east and south. At the striped bar north of the square, tap either dancer for music.
 
+**2026-12-22** The jetty is a third shorter (Oscar: "can we make the jetty shorter? ... we can also make the jetty itself more
+interesting"), and the north-east shore runs out further so ship and lighthouse have air (`strandLand()`, "wider to the east").
+
 **2026-12-20** The fishing pier runs west, south and back east to a crossing over the full western dune.
 See [the current layout](strand-dune-plan.md) for the entrance, kite, birdwatcher, palms and board.
 The inventory below describes the earlier beach.
@@ -58,13 +61,13 @@ Map: `SETS=strand node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy 
 | The boardwalk | bridge (0, -8.3) to pier (-1, 7.9), wiggling five times | `t-paper-dig` digs just west of it at about (-1.6, 6.4) |
 | Stepping stones | four rows: east towards the lighthouse (stops short of it), east to the jetty (eight stones past the guitarist's stool), west onto the dune, west towards the sandcastle (stops short of it) | nothing |
 | The green dune | north-west, 0.32 above the sand | the fish kite (-9.6, -3.2); places `kite`, `dune`; coin (-7.6, -2.0); beach grass and flowers |
-| The lighthouse on its rock | (12.1, -4.3), about twice as big since 2026-12-22, on a wider rock 0.3 high; she climbs it (`lighthouse.js`, `docs/plan/story.md` "The lost star") | place `light`; camera `vuurtoren`; coin (10.1, -3.4) |
+| The lighthouse on its rock | (13.8, -4.6), about twice as big since 2026-12-22, on a wider rock 0.3 high; she climbs it (`lighthouse.js`, `docs/plan/story.md` "The lost star") | place `light`; camera `vuurtoren`; coin (11.8, -3.7) |
 | Captain Ko's ship | (4.4, -5.3), stuck in the sand | `captain.js`; spots `stuurwiel`, `kanon` |
 | The gull's bucket game | three buckets at (-6.65..-5.45, 1.8), the gull right of them; a solid of r 0.95 | `gullgame.js`, `t-paper-gullgame`; place `gull` (where she stands to play) |
 | The sandcastle and the spade | (-3.4, 3.2) and (-2.0, 3.75) | `t-paper-dig`, `t-paper-play` (`beach`); places `castle`, `spade` |
 | The red cross | (-8.8, 5.6) | the treasure with the snorkel (`beach2.js`); place `cross` |
 | Parasol and bench | (-7.6, 3.3), bench (-8.6, 3.5) | spot `bank` |
-| The ice cream man | (-5.6, 0.3), his cart against the dune's foot | place `icecream` |
+| The ice cream man | (-3.6, 0.75), his cart beside the boardwalk | place `icecream` |
 | The turtle | wanders (-10.2, 5.2) to (-2.6, 7.2) | place `turtle`; coin (-5.0, 7.8) |
 | The guitarist under a parasol | (8.1, 1.6), parasol (7.4, 1.2) | the crab and the turtle come to listen |
 | The crab | wanders (3.9, 1.2) to (8.2, 5.0) | the beach's companion; place `crab` |

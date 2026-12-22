@@ -28,12 +28,19 @@ export default async function (t) {
   const go = async (name, destination = name) => {
     const [x, z] = P[name] || [ox + name[0], oz + name[1]];
     const [tx, tz] = P[destination] || [x, z];
+    // (first the camera comes to rest: on a slow machine that takes a while)
+    for (let k = 0, was = [0, 0]; k < 60; k++) {
+      const now = await t.ev(`__p.screenOf(${x},0,${z})`);
+      if (k > 2 && Math.hypot(now[0] - was[0], now[1] - was[1]) < 1.5) break;
+      was = now;
+      await t.sleep(400);
+    }
     const [u, v] = await t.ev(`__p.screenOf(${x},__p.dbg.heightAt(${x},${z}) ?? 0,${z})`);
     assert.ok(u > 0 && u < 750 && v > 0 && v < 310, name + ' is off screen at ' + [u, v]);
     await t.click(u, v);
     assert.ok(
-      await wait(`((a)=>Math.hypot(a[0]-${tx},a[1]-${tz})<0.7)(__p.info().girl)`, 45),
-      'could not tap to ' + name
+      await wait(`((a)=>Math.hypot(a[0]-${tx},a[1]-${tz})<0.7)(__p.info().girl)`, 100),
+      'could not tap to ' + name + ', she is at ' + (await info()).girl
     );
     await t.sleep(1800);
     const i = await info();

@@ -1,5 +1,16 @@
 # The west dune and the fishing pier
 
+**Since 2026-12-22** the way is shorter (Oscar: "can we make the jetty shorter?"). The jetty ends at the fisherwoman, x -23.7.
+At x -20.7 the stair starts straight away and climbs south along the dune's back to the lookout: about 32 steps from the
+bridge to the sand instead of 45. The south leg, the bend round the dune and its west approach are gone.
+
+- **Camera**: at the stair's foot it goes round with her steps, over the open sea in the west, until it is behind her back
+  (`S.lens` in the set's `step`). The ridge hides the beach until the lookout.
+- **On the jetty** (`game/pierplay.js`, Claude's ideas): a rod in a bucket (tap: she casts; a tap when the float dips hauls up a
+  fish, a boot, a starfish or the seal; a tap far away puts the rod back), three loose planks, fish that leap over before her.
+
+The map and the notes below are of 2026-12-20; the jetty's west and south parts in them are no longer there.
+
 Oscar's revision on 2026-12-20 replaces the first layout below. The sand now reaches west under a continuous ridge.
 One smooth sand hill runs from the north shore to the south shore, with marram on both sides of the crossing.
 
