@@ -2114,16 +2114,17 @@ export function witch(S, x, z, house = null) {
       }
       // the bottle over it, tipped: pink drops, and the hat shrinks to a thimble
       else if (mode === 'pourhat') {
-        const mouth = [HAT_AT[0] + 0.06, y0 + 1.1, HAT_AT[1] + 0.22],
+        const mouth = [HAT_AT[0] - 0.06, y0 + 1.1, HAT_AT[1] + 0.22],
           lean = Math.min(1, t / 1.1) * 2.05,
-          foot = stream.foot(mouth, lean, 1);
+          // (from the side away from her: from her side the bottle hid her face)
+          foot = stream.foot(mouth, lean, -1);
         showBottle.g.visible = true;
         showBottle.x = foot[0];
         showBottle.z = foot[2];
         showBottle.floatY = showBottle.y = foot[1];
-        showBottle.face = -1;
+        showBottle.face = 1;
         tip = -lean;
-        stream.step(dt, t > 1.1 && t < 3.6, mouth, 1, y0 + 0.4);
+        stream.step(dt, t > 1.1 && t < 3.6, mouth, -1, y0 + 0.4);
         const s = 1.6 * (t < 3 ? 1 : Math.max(0.25, 1 - ((t - 3) / 1.3) * 0.75));
         hatF.g.scale.setScalar(s * (1 + (t > 3 && t < 4.3 ? Math.sin(t * 24) * 0.04 : 0)));
         if (t > 3 && t < 4.3 && Math.floor(t * 7) !== Math.floor((t - dt) * 7)) sfx.peep();

@@ -695,7 +695,7 @@ export function crossing(S, c, spots, ways) {
       tall: 3.6,
       rise: 0.14,
       riseTall: 0.24,
-      ly: 0.45,
+      ly: 0.25,
       min: 2.6,
       fx: 1,
       fz: 1,
@@ -873,7 +873,7 @@ export function crossing(S, c, spots, ways) {
           z.z = hz;
           z.lift = -0.72;
         } // (never stuck)
-        if (me.t >= 5.2 && (there || me.t > 8)) {
+        if (me.t >= 5.7 && (there || me.t > 8)) {
           if (S.playing() === countToy) S.stopPlay();
           girl.view = 'front';
           girl.poseName = null;

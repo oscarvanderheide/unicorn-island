@@ -208,6 +208,7 @@ export function picnic(S, x, y, z, guests) {
     F.z = hd.z + 0.06;
     F.floatY = F.y = hd.y + (h.y - 0.32 - hd.y) * k;
     F.face = girl.face;
+    F.with = girl; // (held in her hand: meant to be drawn against her)
     if (eat.kind !== 'noot') {
       const bites = Math.floor((eat.t - 0.35) / 0.5);
       if (bites > eat.n && bites <= 3) {
@@ -341,6 +342,7 @@ export function picnic(S, x, y, z, guests) {
     F.z = hd.z + 0.06;
     F.floatY = F.y = hd.y + (h.y - 0.32 - hd.y) * k;
     F.face = zs.face;
+    F.with = zs;
     const bits = (c, n) => S.confetti(h.x + zs.face * 0.12, h.y - 0.25, h.z + 0.05, c, n, undefined, 1.3);
     if (q.kind !== 'noot') {
       const b = Math.floor((q.t - 0.35) / 0.5);

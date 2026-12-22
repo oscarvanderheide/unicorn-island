@@ -2024,11 +2024,23 @@ function stepEgg(dt) {
     return;
   }
   if (lp) eggF.leap = null;
-  if (!on || playing) return;
+  if (!on) return;
   const dx = girl.x - eggF.x,
     dz = girl.z - eggF.z,
     d = Math.hypot(dx, dz);
-  if (d < 1.25) return;
+  // (never drawn over her: left in front of or behind her it steps out to her back, in a film too; in the treehouse it sat
+  //  on her tummy for the whole of the squirrel's scene, Oscar 2026-12-22)
+  if (Math.abs(dx) < 0.85 && Math.abs(dz) < 0.9 && Math.abs((girl.y || 0) - (eggF.y || 0)) < 0.8) {
+    const tx = girl.x - girl.face * 1.0 - eggF.x,
+      td = Math.abs(tx),
+      st = Math.min(td, 2.4 * dt);
+    if (td > 0.05 && move(eggF, Math.sign(tx) * st, 0)) {
+      if (!(eggF.hop > 0)) eggF.hopV = 1.8;
+      eggF.face = Math.sign(tx);
+    }
+    return;
+  }
+  if (playing || d < 1.25) return;
   const s = Math.min(3.1, (d - 1.0) * 3) * dt;
   if (move(eggF, (dx / d) * s, (dz / d) * s)) {
     if (!(eggF.hop > 0)) eggF.hopV = 2.3;
