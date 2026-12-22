@@ -24,12 +24,21 @@ export default async function (t) {
     if (u < 0 || u > 750 || v < 0 || v > 313) throw Error('offscreen ' + [a, b, c, Math.round(u), Math.round(v)]);
     await t.click(u, v);
   };
+  // (a tap can fall while the camera still glides: then she taps again, as a child would)
   const move = async (a, c) => {
-    await click(a, 0.03, c);
-    await until(async () => {
-      const { pos } = await read();
-      return Math.hypot(pos[0] - x - a, pos[1] - z - c) < 1.1;
-    });
+    for (let go = 1; ; go++) {
+      await click(a, 0.03, c);
+      try {
+        await until(async () => {
+          const { pos } = await read();
+          return Math.hypot(pos[0] - x - a, pos[1] - z - c) < 1.1;
+        }, go < 3 ? 25 : 80);
+        break;
+      } catch (e) {
+        if (go === 3) throw e;
+        console.log('  tapped again', a, c);
+      }
+    }
     await t.sleep(1200);
   };
   const want = async (k, v) => until(async () => (await read())[k] === v);
