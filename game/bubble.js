@@ -502,7 +502,7 @@ export function thought(spec, frame = 0, size = 0.95, flip = false, puffs = true
 const TIP_X = 0.5 - 20 / 300,
   TIP_Y = 1 - 252 / 260;
 /** by night a thought gives a little light of its own: in the dark the picture in it could not be seen */
-const nightlight = (f, eve) => {
+export const nightlight = (f, eve) => {
   const m = f.mat;
   if (!m || !m.emissive) return;
   if (m.emissiveMap !== m.map) {

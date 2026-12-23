@@ -90,6 +90,8 @@ export const CORN = {
 const LAMB_IN_CORN = {
   w: 300,
   h: 250,
+  // (small enough that the stalks' feet stay inside the cloud)
+  fill: 0.76,
   draw(g) {
     const stalk = (x, v, k) => {
       g.save();
@@ -253,7 +255,7 @@ export function lostLamb(S, c, field, o) {
  * The ewe in the gap. o: { set, ewe, lamb (sheep() and the befriended lamb()), gap: [x, z], home: [x, z] (the set's
  * measure), gate (fieldGate()), gateAt: its middle, wall (the gap's S.wall), waiting() (she stands in the gap: the first
  * time, until they are home), found() (the lamb is no longer lost), onHome() }. While she waits she thinks of her lamb
- * among the corn (when the girl comes up to her, or on a tap). Bring the lamb, and a film plays (Oscar, 2026-12-22: "there
+ * among the corn, but only when she is tapped (Oscar, 2026-12-23: "should only show thinking bubble when clicking on her"). Bring the lamb, and a film plays (Oscar, 2026-12-22: "there
  * should be a cutscene where they bump open the gate"): they nuzzle, run at the gate together, bump it, back up, bump it
  * open, and trot through onto the farm. Once home the lamb stays by its mother: it no longer follows her.
  */
@@ -269,7 +271,7 @@ export function ewePath(S, o) {
     // (down the path: out of the gap eastwards first, then over the grass to where they graze)
     ROUTE = o.route.map(w),
     // where she stands to watch, clear of the two sheep and the camera's way to the gate
-    WATCH = [GAP[0] - 1.6, GAP[1] - 1.1];
+    WATCH = [GX - 2.65, GZ - 0.85];
   const steps = { ewe: ewe.step, lamb: lamb.step },
     act = ewe.f.act,
     wool = ewe.f.onTap,
@@ -279,7 +281,6 @@ export function ewePath(S, o) {
     t = 0,
     call = 2,
     leg = 0,
-    near = false,
     film = null,
     way = [];
   // (her thought floats to the left; to the right when the girl stands behind that spot, so as not to hang over her)
@@ -422,12 +423,6 @@ export function ewePath(S, o) {
       }
       const dl = Math.hypot(lamb.f.x - ewe.f.x, lamb.f.z - ewe.f.z),
         dg = Math.hypot(girl.x - ewe.f.x, girl.z - ewe.f.z);
-      // she comes up to the ewe without the lamb: the ewe thinks of it, once each time she comes near
-      if (!o.found() && dg < 3.2 && !near && !S.playing()) {
-        near = true;
-        ponder();
-      }
-      if (dg > 5) near = false;
       // (the lamb trails a step behind her: near enough once she comes up to the ewe with it)
       if (o.found() && !S.playing() && (dl < 3.8 || (dg < 3 && dl < 5.5))) meet();
       return;

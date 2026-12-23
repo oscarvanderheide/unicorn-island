@@ -21,6 +21,7 @@ export async function film(t, { every = 0.3, n = 16, crop = [200, 0, 420, 313], 
   }`);
   return { async save(file) {
     for (let i = 0; i < 400 && !(await t.ev('window.__reel.done')); i++) await t.sleep(300);
+    fs.mkdirSync('tmp-shots', { recursive: true });
     fs.writeFileSync(file, Buffer.from((await t.ev('window.__reel.url()')).split(',')[1], 'base64')); console.log('film', file);
   } };
 }

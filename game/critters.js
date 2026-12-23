@@ -516,6 +516,8 @@ export function butterfly(S, x, z, name, col = '#f4a6c4', col2 = '#f2c65c') {
   S.root.add(g);
   const wings = new THREE.Group();
   g.add(wings);
+  // (a butterfly at rest is in nobody's way, footing.js)
+  g.userData.walkIn = true;
   for (const s of [-1, 1]) {
     const w = new THREE.Mesh(new THREE.CircleGeometry(0.09, 8), paper(col, { side: THREE.DoubleSide }));
     w.scale.set(1, 1.25, 1);

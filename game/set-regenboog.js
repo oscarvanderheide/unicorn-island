@@ -57,7 +57,7 @@ import { tree, hedge, cottage, garland, painting } from './biscuit-cards.js';
 import { sugarRun } from './sugar.js';
 import { lemonadeBear } from './lemonade.js';
 import { leafPiles } from './leafpile.js';
-import { marshmallows } from './walkfx.js';
+import { hopscotch } from './hopscotch.js';
 import { cakeLift } from './cake-lift.js';
 
 /** a gumdrop: a sugared dome of one colour with a little shine and sugar grains (cut paper, cardfield.js) */
@@ -929,8 +929,8 @@ export default {
     );
     // Walk-through things (walkfx.js; Oscar, 2026-12-19: "spekkies-tegels, klinkt leuk ... probeer maar", and instead of a
     // heap of icing sugar, which would not read as such, "iets van glitters"): a heap of glitter stars by the way west to
-    // the games quarter, kicked up like the sprinkles; and a patch of big marshmallows on the lawn north of the way east,
-    // each one squashing under her with a squeak and puffing up again
+    // the games quarter, kicked up like the sprinkles; and big marshmallows on the lawn north of the way east, each one
+    // squashing under her with a squeak and puffing up again
     const glitter = leafPiles(
       S,
       [[-15.45, 16.67, 48, 0.9]],
@@ -946,7 +946,11 @@ export default {
         mound: '#f6e3ee'
       }
     );
-    const mallows = marshmallows(S, 5.95, 15.97, H_GRASS);
+    // (the patch of marshmallows is a hopscotch since 2026-12-23, Oscar: "maybe we can have hopscotch somewhere else. i think
+    // candy island would be a great fit"; on a lilac floor of its own, as the band's and the seesaw's)
+    ground(blob(6.4, 14.55, 3.75, 1.85, 809, 56, 0.02), 0.012, '#d9b8ec');
+    ground(blob(6.4, 14.55, 3.55, 1.68, 809, 56, 0.02), 0.018, '#eee0f8');
+    const hink = hopscotch(S, 4.4, 14.95, [3.45, 14.95], [10.0, 13.6]);
 
     /* ---------------- the cake garden ---------------- */
     const fruitTree = rainbowTree(S, 4.0, GH, -5.0);
@@ -1294,7 +1298,7 @@ export default {
         biscuits.step(e);
         sprinkles.step(e);
         glitter.step(e);
-        mallows.step(e);
+        hink.step(e);
         // From the last biscuit steps, look up past her at the tiers. Keep the
         // camera in the gap between the trees. The cake stairs take over below.
         const gx = S.girl.x - mx,
@@ -1372,7 +1376,7 @@ export default {
         springbos: grove,
         hagel: sprinkles,
         glitter,
-        spekjes: mallows,
+        hinkelen: hink,
         limonade: lemonade,
         bos: bunch,
         bloemen: flora,

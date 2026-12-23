@@ -10,7 +10,7 @@ set's own.
 
 | Area | The real place, and who keeps it | Groups (anchor: what is with it, on what ground) | Open on purpose, for |
 | --- | --- | --- | --- |
-| The old beech's clearing | A meeting of ways in a wood | the beech: the signpost and its ring of earth; round the clearing the hide-and-seek bushes; one of the pines on its east edge is the owl's first hiding place | hide and seek, and finding the way |
+| The old beech's clearing | A meeting of ways in a wood | the beech: the signpost and its ring of earth; round the clearing the hide-and-seek bushes; one of the pines on its east edge is the owl's first hiding place; the birdwatcher, dressed as a fir, on the grass at the east side between two ways; the fox's ferns at the back rim, two at the hazel's foot beside the beech and one beyond the signpost: a wood mouse lives in them | hide and seek, and finding the way |
 | The landing glade | A clearing where a gnome plays the harp for the animals | **Harpist**, grass, north-east: his toadstool seat, the ring of coloured toadstools before him. **Leaf piles**: two side by side on the open grass, west of the ring. **Way out**, north: two sleeping birches bowed over it | the concert: the animals come and sit; jumping in the leaves |
 | The cave's hollow | A rock with a cave in it, where the egg was. The owl keeps watch | **Rock**, grass: the dark mouth, the owl asleep on the ledge, pines close round it. Nothing at the door | the owl's hunt and the walk in |
 | The picnic glade | A picnic by the water. Whoever laid it is not there | **Cloth**, grass: basket and bowl | sitting down to eat |
@@ -24,9 +24,12 @@ set's own.
 | The owl's nest | A hollow tree. The owl's, kept as a secret | **Tree**, grass: the hollow with its rim, the branch to sit on | finding it |
 | The south-west jetty | A landing of round logs | **Jetty**, bare shore grass: mossy posts | the boat |
 
+**One bug in each clearing** (2026-12-23, `bosbugs.js`; the landing glade's `ladybug.js`), creeping about on open grass on a small round, with nothing
+of its own standing there. No second one in any of them: finding the next is the fun.
+
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 
-- **The fawn's glade**: squirrel, puffball, coin and ladybird have nothing to do with each other or the fawn. Swap test: its squirrel and the oak's, or its puffball and the boars' toadstool, could trade places.
+- **The fawn's glade**: squirrel, puffball and coin have nothing to do with each other or the fawn. Swap test: its squirrel and the oak's, or its puffball and the boars' toadstool, could trade places.
 - Berry bushes stand in three clearings (beech, bluebells, oak). (The squirrels each do their own thing since 2026-12-23.)
 - **Leaves under pines**: the leaf piles in the glade and the nook, and no leafy tree near either. In the nook they are the hedgehog's bed; in the glade they are nobody's.
 - **The boars** have no mud or mother, **the cabin** nothing that says who lives there: nothing is wrong there, but either could be any clearing.
@@ -255,7 +258,7 @@ Bigger than the pixel game's. A log cabin (no inside yet), the cave's rock with 
 - **Berry footsteps** last three times as long. **The hiding bushes** are young firs in the pines' own paper.
 - **The cave's way out** is in the left wall of the first room, seen through its opening. No arrows anywhere (Oscar).
 - **The cave's camera** turns softly (`soft: true` on a shot, paper.js).
-- **Caterpillars** (mine to draw, his to ask) creep in five rooms (`caterpillar.js`).
+- **Caterpillars** (mine to draw, his to ask); since 2026-12-23 one bug to a clearing, each with its own trick (`bosbugs.js`).
 - **Picnic:** the girls sit further apart, eating is slower, the animals walk round the cloth.
 - **Potion:** flat paper drops, a slower pour at the hat; the bottle goes round the pumpkin in an arc.
 

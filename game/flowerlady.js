@@ -3,25 +3,32 @@
 // house with it would be nice. So the lady that's now next to the cart with the basket, she could be the flower lady
 // instead. And she needs to be in a different position, like near the flower or the flower area maybe. The cart, you know
 // what? Get rid of the cart."
-//   she stands    just inside the hedge's opening, where everybody comes past on the way to the flowers, a pail of cut
-//                 flowers on either hand, her basket on her arm
-//   the first     when the girl comes near she thinks of a bunch of three flowers in paper: those she has are in colour, those
-//   hint          she has not are white. The first time two are in her basket already, so one flower is enough
-//   a flower      given to her goes into her basket, where it is to be seen. With three she ties them up in paper, holds the
-//                 bouquet out and gives it to the girl
-//   the second    then she thinks of a house with flowers under its windows; and near a house on the square, with the
-//   hint          bouquet in the girl's hands, its flowers peep up out of that house's window boxes and duck away again
-//   window boxes  under the windows of the four houses on the square hang boxes with only leaves in them. A bunch given to
-//                 a neighbour, or brought to their house, fills theirs with those very flowers (S.gear.tuin.boxes)
-//   a new petal   out of what is left of her paper she cuts a new petal: it whirls off to the greenhouse and lies on the
-//                 flower table from then on (S.gear.tuin.shapes)
+//   she stands    in front of the bed of flowers to pick, right of where the lane ends, and holds an open cone of wrapping
+//                 paper. No basket and no pails (Oscar, 2026-12-23: "the flower lady should not have the basket ... right
+//                 now flower lady is very confusing"): what she is making is in her hands, and one can see what it still lacks
+//   thoughts      only when somebody does something with her (Oscar, 2026-12-23: "flower lady should only show the thinking
+//                 bubble when interacting with her"). A tap: she thinks of a flower, and then of that flower in a bouquet
+//   a flower      the cone is empty at first. A flower given to her flies over into it. With three she ties a ribbon round
+//                 it, and the bouquet floats slowly over into the girl's hands ("its not clear thats happening right now, it
+//                 should maybe just slowly float to our hands")
+//   the hint      as the girl has it, she thinks of a house with bare window boxes, and of the same house with flowers in
+//                 them. Five seconds later she has a new empty cone
+//   window boxes  under the windows of the four houses on the square hang boxes with only leaves in them. While the girl has
+//                 a bouquet, those of the houses near her stir by turns: the box hops and its leaves reach up. Nothing goes
+//                 in by itself (Oscar, 2026-12-23: "when getting close to a house with bouquet it suddenly puts flowers there
+//                 very confusing"). A tap on a house, a window or a box: she walks up to it and throws the flowers
+//                 into the boxes one after another. Given to a neighbour they fly to theirs. Kept in S.gear.tuin.boxes
+//   a new petal   with each bouquet there is a new petal on the flower table (S.gear.tuin.shapes); it shows there by itself
+//                 the next time (it used to whirl over to the greenhouse: one thing too many to understand about her)
 import { THREE, paper } from './kit.js';
-import { THINGS } from './things.js';
 import { PEOPLE3 } from './people3.js';
 import { bubbleOver } from './bubble.js';
-import { holdOf, posy, flowersIn } from './cardfield.js';
-import { flowerFrom, headOf, paperOf, petal, PAPERS, PETALS, FIRST } from './ownflower.js';
-import { piece, ink, line, E, P, U } from './cut.js';
+import { kidPoints } from './kids.js';
+import { gripOf } from './props.js';
+import { holdOf, posy, flowersIn, drawPosy } from './cardfield.js';
+import { flowerFrom, headOf, paperOf, PETALS, FIRST } from './ownflower.js';
+import { SKIN } from './people2.js';
+import { piece, ink, line, E, P, S as SM, U } from './cut.js';
 
 const mesh = (geo, col, o) => {
   const m = new THREE.Mesh(geo, paper(col, o));
@@ -40,9 +47,12 @@ const flat = (m, w, h, foot = true) => {
   return q;
 };
 const MANY = 3; // (flowers in a bouquet)
+const BACK = 1.9; // (how far before the doorstep she stands to throw them)
+const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+const P3 = new THREE.Vector3();
 
-/** her thoughts: frame 0 to 2, a bouquet with so many of its three flowers there; frame 3, a house with flowers under its
- *  windows and a heart */
+/** her thoughts, two little stories: frame 0 a flower, 1 that flower in a bouquet; frame 2 a house with bare window
+ *  boxes, 3 the same house with flowers in them and a heart */
 const blossom = (g, x, y, k, col, heart) => {
   const at = Array.from({ length: 6 }, (_, i) => (i / 6) * 6.283 + 0.3);
   piece(g, col, U(...at.map(a => E(x + Math.cos(a) * 17 * k, y + Math.sin(a) * 17 * k, 13 * k, 13 * k))));
@@ -52,62 +62,92 @@ const THINKS = {
   w: 220,
   h: 190,
   frames: 4,
-  size: 0.62,
   draw(g, f) {
-    if (f < 3) {
+    if (f === 0) {
+      line(g, '#86A466', 9, [
+        [110, 70],
+        [110, 182]
+      ]);
+      for (const m of [-1, 1])
+        piece(
+          g,
+          '#86A466',
+          SM([
+            [110, 158],
+            [110 + m * 20, 132],
+            [110 + m * 46, 126],
+            [110 + m * 30, 150]
+          ]),
+          0.5
+        );
+      blossom(g, 110, 62, 1.7, '#F4A6C4', '#F2C65C');
+      return;
+    }
+    if (f === 1) {
       const F = [
-        [62, 66, '#F4A6C4', '#F2C65C'],
-        [158, 66, '#F2C65C', '#A9713F'],
-        [110, 44, '#BBA6EA', '#F2C65C']
+        [62, 66, '#F2C65C', '#A9713F'],
+        [158, 66, '#BBA6EA', '#F2C65C'],
+        [110, 44, '#F4A6C4', '#F2C65C']
       ];
-      F.forEach(([x, y], i) =>
-        line(g, i < f ? '#86A466' : '#D9D3C6', 6, [
+      for (const [x, y] of F)
+        line(g, '#86A466', 6, [
           [x, y],
           [110, 130]
-        ])
-      );
-      F.forEach(([x, y, c, h], i) => blossom(g, x, y, 1.12, i < f ? c : '#EFEBE1', i < f ? h : '#DDD7CA'));
+        ]);
+      for (const [x, y, c, h] of F) blossom(g, x, y, 1.12, c, h);
       piece(
         g,
-        '#E9C9A0',
+        '#E9D9B8',
         P([
           [62, 98],
           [158, 98],
-          [124, 178],
-          [96, 178]
+          [117, 180],
+          [103, 180]
         ])
       );
       ink(
         g,
         '#D8574F',
         P([
-          [86, 142],
-          [134, 142],
-          [130, 153],
-          [90, 153]
+          [89, 142],
+          [131, 142],
+          [126, 153],
+          [94, 153]
         ])
       );
       return;
     }
+    // (a house as on the square, with a stepped gable and shutters: with an orange pointed roof it was her shed)
     piece(
       g,
-      '#F3DDB8',
+      '#DDB0B4',
       P([
-        [48, 82],
-        [172, 82],
-        [172, 184],
-        [48, 184]
+        [40, 184],
+        [40, 78],
+        [62, 78],
+        [62, 54],
+        [84, 54],
+        [84, 30],
+        [136, 30],
+        [136, 54],
+        [158, 54],
+        [158, 78],
+        [180, 78],
+        [180, 184]
       ])
     );
-    piece(
-      g,
-      '#D9806C',
-      P([
-        [32, 86],
-        [110, 16],
-        [188, 86]
-      ])
-    );
+    for (const x of [53, 103, 117, 167])
+      piece(
+        g,
+        '#6FA08F',
+        P([
+          [x - 7, 96],
+          [x + 7, 96],
+          [x + 7, 134],
+          [x - 7, 134]
+        ]),
+        0.4
+      );
     for (const x of [78, 142]) {
       piece(
         g,
@@ -131,10 +171,12 @@ const THINKS = {
         ]),
         0.5
       );
+      if (f === 2) continue;
       blossom(g, x - 15, 136, 0.48, '#F4A6C4', '#F2C65C');
       blossom(g, x + 15, 136, 0.48, '#BBA6EA', '#F2C65C');
       blossom(g, x, 131, 0.52, '#F2C65C', '#A9713F');
     }
+    if (f === 2) return;
     piece(
       g,
       '#E98F8F',
@@ -152,97 +194,132 @@ const THINKS = {
   }
 };
 
-/** o: { at: [x, z] where she stands, face: which way she looks (1 right), her basket before her, y: the ground, pails: [[x, z], ...], bunch: the
- *  island's bouquet, table: [x, z, up] of the greenhouse's table, houses, skip, thanks, landed } */
+const WANT = [0, 1],
+  HOUSE = [2, 3],
+  BEAT = 1.7; // (how long each picture of a thought stays)
+
+/** o: { at: [x, z] where she stands, y: the ground, bunch: the island's bouquet, houses, skip, thanks, mail(key): a letter
+ *  in the girl's hands goes to that house, caller(): the postman } */
 export function flowerLady(S, o) {
   const { girl, sfx } = S,
-    { bunch, y, face: F } = o,
-    pails = [];
+    { bunch, y } = o;
 
-  /* ---------------- she, her basket and her pails ---------------- */
+  /* ---------------- flowers on their way: out of one hand into another, or into a window box ---------------- */
+  const flights = [];
+  /** card `m` on its way for `secs`, after `wait`; then done(). at(e): where it is on the way, e from 0 to 1 ([x, y, z] in
+   *  the world, and how it is turned: yaw, or as the camera sees it, and tilt). size: how big it is at the end */
+  const fly = (m, at, { secs = 0.8, wait = 0, size = 1, start, done }) => {
+    m.userData.live = true;
+    m.visible = false;
+    S.root.add(m);
+    flights.push({ m, at, secs, size, start, done, t: -wait });
+  };
+  const flying = dt => {
+    const [ox, oz] = S.at([0, 0]),
+      [cx, cz] = S.camAt();
+    for (let i = flights.length - 1; i >= 0; i--) {
+      const f = flights[i];
+      f.t += dt;
+      if (f.t < 0) continue;
+      if (f.start) f.start();
+      f.start = null;
+      const u = Math.min(1, f.t / f.secs),
+        e = u * u * (3 - 2 * u),
+        [x, h, z, yaw = null, tilt = 0] = f.at(e),
+        cam = Math.atan2(cx - x, cz - z) * 0.85;
+      f.m.visible = true;
+      f.m.position.set(x - ox, h, z - oz);
+      // (it ends turned exactly as what it becomes: no jump when that takes its place)
+      f.m.rotation.set(0, yaw === null ? cam : cam + (yaw - cam) * e, tilt);
+      f.m.scale.setScalar(1 + (f.size - 1) * e);
+      if (u < 1) continue;
+      flights.splice(i, 1);
+      f.m.removeFromParent();
+      f.m.geometry.dispose();
+      f.done();
+    }
+  };
+  /** from a over to b() in an arc `high` above the straight line */
+  const arc = (a, b, high) => e => {
+    const q = b();
+    return [0, 1, 2].map(k => a[k] + (q[k] - a[k]) * e + (k === 1 ? Math.sin(e * Math.PI) * high : 0));
+  };
+  const herHand = () => {
+    const h = S.hand();
+    return [h.x, h.y, h.z + 0.1];
+  };
+
+  /* ---------------- she, and the cone of paper in her hands ---------------- */
   const [kx, kz] = S.at(o.at),
-    keeper = S.figure('plukster', PEOPLE3.plukster),
-    basket = S.figure('mand', { ...THINGS.mand, size: 0.56 });
-  Object.assign(keeper, { x: kx, z: kz, y, face: F });
+    keeper = S.figure('plukster', PEOPLE3.plukster);
+  Object.assign(keeper, { x: kx, z: kz, y, face: -1 });
   S.solid({ x: o.at[0], z: o.at[1], r: 0.26, of: ['plukster'] });
-  basket.with = keeper;
-  basket.thing = true; // (not somebody to give to: a tap on it is a gift for her)
-  basket.x = kx + F * 0.3;
-  basket.z = kz + 0.05;
-  const PAIL = [
-    ['#9ed9cf', ['tulip', 'daisy', 'tulip', 'daisy']],
-    ['#f2c65c', ['sun', 'rose', 'sun', 'rose']]
-  ];
-  o.pails.forEach(([px, pz], i) => {
-    const g = new THREE.Group(),
-      [col, kinds] = PAIL[i % 2];
-    g.position.set(px, y, pz);
-    S.root.add(g);
-    const can = mesh(new THREE.CylinderGeometry(0.2, 0.15, 0.34, 14), col);
-    can.position.y = 0.17;
-    const rim = mesh(new THREE.TorusGeometry(0.2, 0.018, 6, 18), '#fbf5ea');
-    rim.rotation.x = Math.PI / 2;
-    rim.position.y = 0.34;
-    g.add(can, rim);
-    const all = new THREE.Group();
-    all.userData.live = true;
-    g.add(all);
-    kinds.forEach((kind, k) => {
-      const D = holdOf(kind);
-      if (!D) return;
-      const h = 0.5 + (k % 2) * 0.07,
-        q = flat(
-          paperOf('hand|' + kind + '|' + (k >> 1), { w: D.w, h: D.h, draw: c => D.draw(c, k >> 1) }),
-          (h * D.w) / D.h,
-          h
-        );
-      q.position.set((k - 1.5) * 0.09, 0.22, -0.06 + (k % 2) * 0.1);
-      q.rotation.z = -(k - 1.5) * 0.16;
-      all.add(q);
-    });
-    S.solid({ x: px, z: pz, r: 0.22 });
-    let wob = 0;
-    S.tap(g, () => {
-      wob = 1;
-      sfx.rustle();
-    });
-    pails.push(dt => {
-      wob = Math.max(0, wob - dt);
-      all.rotation.z = Math.sin(wob * 18) * 0.12 * wob;
-    });
-  });
-
-  /* ---------------- the flowers in her basket, and the bouquet ---------------- */
-  const HERS = [
-    ['rose', 0],
-    ['sun', 0]
-  ];
-  let given = HERS.slice(),
-    mode = 'wait', // wait | tie | offer | cut
+  let given = [],
+    mode = 'wait', // wait | take (a flower is on its way) | tie | offer | hand (the bouquet is on its way) | rest
     t = 0,
     glad = 0,
     ties = 0,
     handed = 0,
     asked = 0,
     filled = 0,
-    // (how long until she may think of flowers again by herself, and of which flower in the girl's hand she has already)
-    quiet = 0,
-    seenFlower = null,
-    bouquetKind = null,
-    whole = null;
-  const thinks = bubbleOver(S, 'denkt-boeket', THINKS, 0, 1.2, 'pick');
-  const lie = new THREE.Group();
-  lie.userData.live = true;
-  S.root.add(lie);
-  const out = new THREE.Group(); // (the bouquet as she holds it out)
-  out.userData.live = true;
-  out.visible = false;
-  S.root.add(out);
-  const empty = g => {
-    for (const c of [...g.children]) {
-      g.remove(c);
-      c.geometry.dispose();
+    stirs = 0,
+    whole = null,
+    // (the thought she is having: its pictures, and how long it shows)
+    story = null,
+    told = 0,
+    reach = 0;
+  const thinks = bubbleOver(S, 'denkt-boeket', THINKS, 0, 1.3, 'pick');
+  const cone = new THREE.Group(),
+    HIGH = 0.8, // (the cone with its flowers)
+    HELD = 0.13; // (how far up it her hand is)
+  cone.userData.live = true;
+  S.root.add(cone);
+  const coneCard = (list, tied) =>
+    flat(
+      paperOf((tied ? 'bos|' : 'open|') + posy(list), { w: 300, h: 330, draw: g => drawPosy(g, list, tied) }),
+      (HIGH * 300) / 330,
+      HIGH
+    );
+  // (her thumb over the paper)
+  const thumb = flat(
+    paperOf('plukhand', { w: 40, h: 40, draw: g => piece(g, SKIN.brown[0], E(20, 20, 11, 10)) }),
+    0.17,
+    0.17,
+    false
+  );
+  thumb.position.set(0, HELD, 0.012);
+  let inCone = null;
+  const show = tied => {
+    if (inCone) {
+      inCone.removeFromParent();
+      inCone.geometry.dispose();
     }
+    cone.add((inCone = coneCard(given, tied)), thumb);
+    S.tap(inCone, () => cone.userData.tapped());
+  };
+  const conePos = () => [
+    kx + keeper.face * (0.24 + reach * 0.03),
+    y + 0.29 + reach * 0.05 + (keeper.hop || 0),
+    kz + 0.06
+  ];
+  const place = () => {
+    const [ox, oz] = S.at([0, 0]),
+      [cx, cz] = S.camAt(),
+      [x, h, z] = conePos();
+    cone.position.set(x - ox, h, z - oz);
+    cone.rotation.y = Math.atan2(cx - kx, cz - kz) * 0.85;
+    cone.rotation.z = -keeper.face * 0.1;
+  };
+  keeper.act = () => keeper.setFrame(glad > 0 ? 1 : 0);
+  const think = (pics, times) => {
+    story = pics;
+    told = 0;
+    thinks.show(BEAT * pics.length * times, keeper, null, 1, pics[0]);
+  };
+  const ask = () => {
+    asked++;
+    keeper.hopV = 1.6;
+    think(WANT, 2);
   };
   const handCard = (kind, v, h) => {
     const D = holdOf(kind);
@@ -254,49 +331,33 @@ export function flowerLady(S, o) {
       h
     );
   };
-  const show = () => {
-    empty(lie);
-    given.forEach(([kind, v], i) => {
-      const q = handCard(kind, v, 0.5);
-      if (!q) return;
-      q.position.set((i - 1) * 0.1, 0.1 + (i === 2 ? 0.05 : 0), -i * 0.006);
-      q.rotation.z = -(i - 1) * 0.3;
-      lie.add(q);
-    });
-  };
-  show();
-  const place = () => {
-    const [ox, oz] = S.at([0, 0]);
-    basket.y = basket.floatY = y + 0.2 + (keeper.hop || 0);
-    lie.position.set(basket.x - ox, basket.y + (basket.hop || 0), basket.z - oz - 0.02);
-  };
-  place();
-  keeper.act = () => keeper.setFrame(glad > 0 ? 1 : 0);
-  const think = (n, secs) => thinks.show(secs, keeper, null, 1, n);
-  const ask = () => {
-    asked++;
-    quiet = 11;
-    keeper.hopV = basket.hopV = 1.6;
-    think(Math.min(2, given.length), 4);
-  };
   const put = list => {
     if (mode !== 'wait' || !list.length) return false;
-    given = [...given, ...list].slice(0, MANY);
-    show();
-    lie.scale.setScalar(0.7);
-    glad = 1.6;
-    keeper.hopV = basket.hopV = 2;
-    sfx.rustle();
-    S.confetti(basket.x, y + 0.9, kz + 0.2, ['#f4a6c4', '#f2c65c', '#fcf8f1'], 8, undefined, 1.4);
-    if (given.length >= MANY) {
-      mode = 'tie';
-      t = 0;
-      thinks.hide();
-    } else {
-      // (one more in colour)
-      quiet = 9;
-      think(given.length, 3.4);
-    }
+    const more = list.slice(0, MANY - given.length);
+    mode = 'take';
+    thinks.hide();
+    glad = 2;
+    more.forEach(([kind, v], i) =>
+      fly(
+        handCard(kind, v, 0.6),
+        arc(herHand(), () => conePos().map((q, k) => q + [0, 0.2, -0.02][k]), 0.45),
+        {
+          wait: i * 0.5,
+          secs: 1,
+          done() {
+            given = [...given, [kind, v]];
+            show(false);
+            cone.scale.setScalar(1.18);
+            keeper.hopV = 1.8;
+            sfx.pop();
+            sfx.rustle();
+            if (i < more.length - 1) return;
+            mode = given.length >= MANY ? 'tie' : 'wait';
+            t = 0;
+          }
+        }
+      )
+    );
     return true;
   };
   keeper.onGift = kind => {
@@ -306,12 +367,12 @@ export function flowerLady(S, o) {
     whole = null;
     return put(list);
   };
-  const inPaper = (kind, v = 0) => {
+  const inPaper = kind => {
     const D = holdOf(kind),
       m = paperOf('hand|' + kind, D);
     return {
       kind,
-      v,
+      v: 0,
       card(big) {
         const h = D.size * big,
           w = (h * D.w) / D.h,
@@ -325,100 +386,76 @@ export function flowerLady(S, o) {
   /** the bouquet over to the girl, who stands beside her */
   const hand = () => {
     if (mode !== 'offer') return;
-    out.visible = false;
-    handed++;
-    bunch.add(kx + F * 0.5, y + 0.4, kz + 0.1, inPaper(bouquetKind));
-    given = [];
-    show();
-    mode = 'cut';
-    t = 0;
-    glad = 2;
-    // the second hint: what it is for
-    think(3, 5);
+    mode = 'hand';
+    const kind = posy(given);
+    S.faceTo(kx, kz);
+    glad = 3;
+    // (she holds out her hands first, `behave` keeps them out; then it comes, slowly, in a low arc, and stops in her fist
+    //  just as she will hold it: props.js inFist. Oscar, 2026-12-23: "girl should stick out her hands and then it should
+    //  float into her hands. now it floats a bit too far")
+    girl.poseName = 'hold';
+    const LEAN = 0.5,
+      BIG = holdOf(kind).size * 1.15,
+      grip = gripOf((BIG * 300) / 330, BIG),
+      away = arc(
+        conePos(),
+        () => {
+          const { w, h, W, H } = girl,
+            [px, py] = kidPoints(girl.kid, girl.view, 'hold', 0).hand;
+          girl.g.updateMatrixWorld(true);
+          const q = girl.point([px - ((Math.sin(LEAN) * grip) / W) * w, py + ((Math.cos(LEAN) * grip) / H) * h], 0.02);
+          return [q.x, q.y, q.z];
+        },
+        0.22
+      );
+    let shed = 0;
+    fly(
+      coneCard(given, true),
+      e => {
+        const [x, h, z] = away(e);
+        if (e * 6 > shed + 1) {
+          shed++;
+          S.confetti(x, h + 0.5, z, ['#f4a6c4', '#f2c65c', '#fcf8f1'], 3, undefined, 0.8);
+        }
+        return [x, h, z, null, -girl.face * LEAN * e + keeper.face * -0.1 * (1 - e)];
+      },
+      {
+        wait: 0.7,
+        secs: 2.6,
+        size: BIG / HIGH,
+        // (till then it stays in the lady's hands)
+        start: () => (cone.visible = false),
+        done() {
+          handed++;
+          bunch.add(girl.x, girl.y || y, girl.z, inPaper(kind), { there: true });
+          sfx.chime();
+          const n = (S.gear.tuin && S.gear.tuin.shapes) || 0;
+          if (n < PETALS.length - FIRST) {
+            S.gear.tuin = { ...(S.gear.tuin || {}), shapes: n + 1 };
+            S.save();
+          }
+          mode = 'rest';
+          t = 0;
+          // the hint: what it is for
+          think(HOUSE, 2);
+        }
+      }
+    );
   };
-  const come = () => S.walkThen(kx + F * 0.95, kz + 0.35, hand, 0.7);
+  const come = () => S.walkThen(kx + keeper.face * 0.95, kz + 0.3, hand, 0.7);
   const tapped = () => {
     if (S.playing()) return;
     if (mode === 'offer') return void come();
     if (mode === 'wait') return void ask();
     keeper.hopV = 1.6;
-    if (mode === 'cut') think(3, 4);
+    if (mode === 'rest') think(HOUSE, 2);
   };
   keeper.onTap = tapped;
-  basket.onTap = () => {
+  cone.userData.tapped = () => {
     if (!S.give(keeper)) tapped();
   };
-  S.tap(lie, () => basket.onTap());
-
-  /* ---------------- the petal she cuts ---------------- */
-  const blade = new THREE.Group();
-  blade.visible = false;
-  blade.userData.live = true;
-  S.root.add(blade);
-  let bladeMesh = null,
-    flight = null;
-  const shapes = () => Math.min(PETALS.length - FIRST, (S.gear.tuin && S.gear.tuin.shapes) || 0);
-  const cutPetal = () => {
-    const n = shapes();
-    if (n >= PETALS.length - FIRST) return false;
-    const s = FIRST + n,
-      c = [1, 5, 3, 6, 4][n % 5],
-      m = paperOf('blad|' + s, { w: 128, h: 132, draw: q => piece(q, PAPERS[c], petal(s, 64, 122, 0, 104)) });
-    if (bladeMesh) blade.remove(bladeMesh);
-    blade.add((bladeMesh = flat(m, 0.62, 0.64, false)));
-    S.gear.tuin = { ...(S.gear.tuin || {}), shapes: n + 1 };
-    S.save();
-    flight = { t: 0, said: 0, from: [kx - 0.1, y + 1.75, kz + 0.25] };
-    return true;
-  };
-  const flyPetal = dt => {
-    if (!flight) return;
-    const f = flight,
-      [ax, ay, az] = f.from,
-      [ox, oz] = S.at([0, 0]),
-      [bx, bz] = S.at([o.table[0], o.table[1]]),
-      by = y + o.table[2],
-      HOLD = 1.5,
-      FLY = 2.6;
-    f.t += dt;
-    blade.visible = f.t > 0;
-    const [cx, cz] = S.camAt();
-    if (f.t < HOLD) {
-      // (snip, snip: it opens up out of her paper)
-      const k = Math.min(1, f.t / 0.9);
-      if (Math.floor(f.t / 0.24) > f.said && f.t < 0.95) {
-        f.said++;
-        sfx.click();
-      }
-      if (k === 1 && !f.sung) {
-        f.sung = true;
-        sfx.chime();
-        S.confetti(ax, ay, az + 0.1, ['#fcf8f1', '#f2c65c', '#f4a6c4'], 10, undefined, 1.6);
-      }
-      blade.position.set(ax - ox, ay + 0.1 * k, az - oz);
-      blade.scale.setScalar(0.15 + 0.95 * k);
-      blade.rotation.set(0, Math.atan2(cx - ax, cz - az) * 0.85, Math.sin(f.t * 9) * 0.12);
-      return;
-    }
-    const u = Math.min(1, (f.t - HOLD) / FLY),
-      e = u * u * (3 - 2 * u),
-      px = ax + (bx - ax) * e,
-      pz = az + (bz - az) * e;
-    blade.position.set(
-      px - ox + Math.sin(u * Math.PI * 5) * 0.4 * (1 - u),
-      ay + (by - ay) * e + Math.sin(u * Math.PI) * 1.7,
-      pz - oz
-    );
-    blade.scale.setScalar(1.1 - 0.5 * u);
-    blade.rotation.set(0, Math.atan2(cx - px, cz - pz) * 0.85, u * Math.PI * 6);
-    if (u >= 1) {
-      blade.visible = false;
-      flight = null;
-      sfx.pop();
-      S.confetti(bx, by + 0.2, bz, ['#fcf8f1', '#f2c65c', '#f4a6c4', '#9ed9cf'], 16, undefined, 2);
-      if (o.landed) o.landed();
-    }
-  };
+  show(false);
+  place();
 
   /* ---------------- the window boxes on the square ---------------- */
   const boxes = {};
@@ -435,41 +472,59 @@ export function flowerLady(S, o) {
     for (const w of hh.wins) {
       if (w.h < 0.4 || (o.skip[key] || []).includes(hh.wins.indexOf(w))) continue;
       const b = new THREE.Group(),
-        [ux, uz] = hh.out;
-      b.position.set(w.at[0] + ux * 0.23, w.at[1] - w.h / 2 - 0.13, w.at[2] + uz * 0.23);
+        green = new THREE.Group(),
+        [ux, uz] = hh.out,
+        // (where somebody leans out, her arms lie across it: that box is deeper, and its flowers stand before her arms)
+        lady = hh.leaves(w.i).length > 0,
+        // (deep enough that the flowers stand clear of a shutter folded back beside them: the post office's low windows)
+        deep = lady ? 0.28 : 0.19,
+        off = 0.16 + deep / 2;
+      b.position.set(w.at[0] + ux * off, w.at[1] - w.h / 2 - 0.13, w.at[2] + uz * off);
       b.rotation.y = Math.atan2(ux, uz);
-      const trough = mesh(new THREE.BoxGeometry(w.w + 0.1, 0.13, 0.14), '#f6efe2');
+      const trough = mesh(new THREE.BoxGeometry(w.w + 0.1, 0.13, deep), '#f6efe2');
       b.add(trough);
       for (let i = 0; i < 6; i++) {
         const l = mesh(new THREE.CircleGeometry(0.055 + (i % 3) * 0.012, 7), i % 2 ? '#7f9d5e' : '#93b071', {
           side: THREE.DoubleSide
         });
-        l.position.set(-w.w / 2 + 0.02 + ((w.w - 0.04) * i) / 5, 0.075 + (i % 2) * 0.02, 0.03);
-        b.add(l);
+        l.position.set(-w.w / 2 + 0.02 + ((w.w - 0.04) * i) / 5, (i % 2) * 0.02, 0.03);
+        green.add(l);
       }
+      green.position.set(0, 0.075, deep / 2 - 0.07);
+      green.userData.live = b.userData.live = trough.userData.live = true;
+      b.add(green);
       const live = new THREE.Group();
       live.userData.live = true;
       // (in the window somebody looks out of they stay small, or they hide her face)
       const low = new THREE.Group();
-      low.scale.setScalar(hh.leaves(w.i).length ? 0.52 : 1);
+      if (lady) low.scale.setScalar(0.62);
+      low.position.set(0, lady ? 0.04 : 0, deep / 2 - 0.07);
       low.add(live);
       b.add(low);
       S.root.add(b);
-      list.push({ w, b, live, t: 9 });
+      const e = { w, b, green, live, t: 9, stir: 9, dip: 9, y: b.position.y };
+      S.tap(b, () => {
+        if ((o.mail && o.mail(key)) || toHouse(key)) return;
+        e.stir = 0;
+        sfx.rustle();
+      });
+      list.push(e);
     }
     boxes[key] = { list, hh, now: null };
   }
-  const plant = (key, flowers, pop) => {
+  const away = m => {
+    m.removeFromParent();
+    m.geometry.dispose();
+  };
+  /** `keep`: the flowers that stood there stay for now, each as `old` of the one that takes its place */
+  const plant = (key, flowers, pop, keep) => {
     const q = boxes[key];
     if (!q) return;
     q.now = flowers;
     q.list.forEach((e, k) => {
-      for (const c of [...e.live.children]) {
-        e.live.remove(c);
-        c.geometry.dispose();
-      }
+      const old = [...e.live.children];
+      if (!keep) old.splice(0).forEach(away);
       e.t = pop ? -k * 0.35 : 9;
-      delete e.peep;
       if (!flowers) return;
       const n = e.w.w > 0.4 ? 3 : 2;
       for (let i = 0; i < n; i++) {
@@ -478,7 +533,9 @@ export function flowerLady(S, o) {
         if (!H) continue;
         const own = !!flowerFrom(kind),
           m = flat(H[0], H[1], H[2], !own);
-        m.position.set((i - (n - 1) / 2) * (e.w.w / n) * 1.05, own ? 0.17 + (i % 2) * 0.05 : 0.02, 0.06 + i * 0.012);
+        // (inside the box, behind its front board and its leaves: a hair further out their stems stuck out before the wood)
+        m.position.set((i - (n - 1) / 2) * (e.w.w / n) * 1.05, own ? 0.17 + (i % 2) * 0.05 : 0.02, i * 0.012 - 0.02);
+        m.userData.old = old[i];
         e.live.add(m);
       }
     });
@@ -489,14 +546,67 @@ export function flowerLady(S, o) {
     const b = (seen && seen.boxes) || {};
     for (const key of Object.keys(boxes)) if (boxes[key].now !== (b[key] || null)) plant(key, b[key] || null, false);
   };
-  const fill = (key, flowers) => {
+  /** flowers into the boxes of house `key`. `from()` ([x, y, z] in the world): they fly there from it, one after another;
+   *  gone(): the last has left, then(): the last is in */
+  const fill = (key, flowers, from, then, gone, thrown) => {
     if (!boxes[key]) return false;
     filled++;
-    plant(key, flowers, true);
+    plant(key, flowers, !from, !!from);
+    if (from) {
+      const { hh, list } = boxes[key],
+        [ux, uz] = hh.out,
+        all = list.flatMap(e => e.live.children.slice(e.w.w > 0.4 ? -3 : -2).map((m, i) => ({ e, m, i })));
+      // (as in paper: first one for every box, then the second)
+      all.sort((a, b) => a.i - b.i);
+      all.forEach(({ e, m }, n) => {
+        m.visible = false;
+        const c = new THREE.Mesh(m.geometry.clone(), m.material);
+        c.castShadow = true;
+        c.customDepthMaterial = m.customDepthMaterial;
+        // Thrown up out of the hands, clear of the wall, the shutters and whoever stands at the door; then from above down into
+        // the box, behind its front board. (Straight across it went through the house's parts.)
+        let a = null;
+        const way = k => {
+          m.getWorldPosition(P3);
+          const b = [P3.x, P3.y, P3.z],
+            // (from the wall itself, a neighbour's gift, first well away from it)
+            near = Math.max(0, 1 - ((a[0] - b[0]) * ux + (a[2] - b[2]) * uz)),
+            p1 = [
+              a[0] + (b[0] - a[0]) * 0.3 + ux * near,
+              Math.max(a[1], b[1]) + 0.9,
+              a[2] + (b[2] - a[2]) * 0.3 + uz * near
+            ],
+            p2 = [b[0] + ux * 0.35, b[1] + 0.75, b[2] + uz * 0.35],
+            j = 1 - k;
+          return [0, 1, 2].map(
+            q => j * j * j * a[q] + 3 * j * j * k * p1[q] + 3 * j * k * k * p2[q] + k * k * k * b[q]
+          );
+        };
+        fly(c, k => [...way(k), Math.atan2(ux, uz), Math.sin(k * Math.PI * 2) * 0.2], {
+          wait: 0.2 + n * 0.28,
+          secs: 1.4,
+          size: e.live.parent.scale.x,
+          start() {
+            a = from();
+            if (thrown && n % 3 === 0) girl.hopV = 1.5;
+            if (n === all.length - 1 && gone) gone();
+          },
+          done() {
+            m.visible = true;
+            if (m.userData.old) away(m.userData.old);
+            m.userData.old = null;
+            e.dip = 0;
+            sfx.pop();
+            sfx.note && sfx.note(NOTES[n % NOTES.length]);
+            if (n === all.length - 1 && then) then();
+          }
+        });
+      });
+    }
     S.gear.tuin = { ...(S.gear.tuin || {}), boxes: { ...((S.gear.tuin || {}).boxes || {}), [key]: flowers } };
     seen = S.gear.tuin;
     S.save();
-    sfx.chime();
+    if (!from) sfx.chime();
     return true;
   };
   const LIVES = { oma: 'oma', muzikant: 'muzikant', postbode: 'post', 'raam-raam': 'raam', 'raam-raam-armen': 'raam' };
@@ -504,111 +614,141 @@ export function flowerLady(S, o) {
     // (a whole bunch back to her: she ties it anew)
     if (who === keeper) whole = flowers;
     const key = LIVES[who.name];
-    if (key) fill(key, flowers);
+    if (key) fill(key, flowers, () => [who.x, (who.y || 0) + 0.7, who.z + 0.15]);
   };
   /** a tap on house `key` with a flower or a bunch in her hand: she brings it to the door. True when it was for that */
   const toHouse = key => {
     if (!bunch.holds() || !boxes[key] || S.playing()) return false;
-    const { hh } = boxes[key],
-      [dx, dz] = hh.doorAt;
+    if (flights.length) return true;
+    const { hh, list } = boxes[key];
+    const low = list.reduce((a, b) => (b.y < a.y ? b : a)).w.at;
+    let [dx, dz] = hh.doorAt;
+    const [ux, uz] = hh.out;
+    // (she stays a few steps back and throws them from there: Oscar, 2026-12-23, "we now move like very very close to it")
+    dx += ux * BACK;
+    dz += uz * BACK;
+    // (somebody at the door, the postman on his round: she stands to the side of him without the low window, or she hides him)
+    const him = o.caller();
+    if (him && him.g.visible && Math.hypot(him.x - hh.doorAt[0], him.z - hh.doorAt[1]) < 1) {
+      const side = Math.sign((low[0] - dx) * uz - (low[2] - dz) * ux) || 1;
+      dx -= uz * side * 0.95;
+      dz += ux * side * 0.95;
+    }
     S.walkThen(
       dx,
       dz,
       () => {
-        const f = bunch.takeOut();
-        if (!f) return;
-        hh.openDoor(2.2, 0.8);
-        sfx.knock ? sfx.knock() : sfx.hop();
-        S.confetti(dx, y + 1, dz, ['#f4a6c4', '#f8dde4', '#e98f8f'], 10, S.heartGeo, 1.8);
-        fill(key, flowersIn(f.kind) || [[f.kind, f.v || 0]]);
-        if (o.thanks) o.thanks(key);
+        const f = bunch.holds();
+        if (!f || flights.length) return;
+        // (side on, so the bouquet is seen in her hands)
+        S.faceTo(low[0], low[2]);
+        throwing = true;
+        fill(
+          key,
+          flowersIn(f.kind) || [[f.kind, f.v || 0]],
+          herHand,
+          () => {
+            sfx.chime();
+            if (o.thanks) o.thanks(key);
+          },
+          // (the paper stays in her hand until the last flower is out of it)
+          () => bunch.holds() === f && bunch.takeOut(),
+          true
+        );
       },
       0.7
     );
     return true;
   };
 
-  /* ---------------- the hint at a house: the bouquet's flowers peep up out of its boxes ---------------- */
-  let peep = 1.5,
-    peeps = 0;
-  const hintHouse = dt => {
-    const f = !S.playing() && bunch.holds(),
-      all = f && flowersIn(f.kind);
-    if (!all) {
-      peep = 1.5;
+  /* ---------------- the hint at a house: its bare boxes stir while she has a bouquet ---------------- */
+  /** her unicorn steps out from between her and us while she throws (it had come up behind her and hid her) */
+  let throwing = false;
+  const aside = dt => {
+    const { uni } = S;
+    if (!throwing) return;
+    if (!flights.length || S.playing() || uni.away || uni.busy) {
+      throwing = uni.strolling = false;
       return;
     }
-    peep -= dt;
-    if (peep > 0) return;
-    peep = 3.4;
-    let best = null,
-      far = 9;
-    for (const [key, q] of Object.entries(boxes)) {
-      const d = Math.hypot(q.hh.doorAt[0] - girl.x, q.hh.doorAt[1] - girl.z);
-      if (d < far && !q.now) [best, far] = [key, d];
+    const [cx, cz] = S.camAt(),
+      far = Math.hypot(cx - girl.x, cz - girl.z) || 1,
+      fx = (cx - girl.x) / far,
+      fz = (cz - girl.z) / far,
+      dx = uni.x - girl.x,
+      dz = uni.z - girl.z,
+      near = dx * fx + dz * fz,
+      side = dx * fz - dz * fx,
+      to = Math.abs(side) > 0.3 ? Math.sign(side) : -girl.face;
+    uni.stay = 2;
+    uni.strolling = near > 0 && near < 2.5 && side * to < 1;
+    if (!uni.strolling) return;
+    uni.x += fz * to * dt * 2;
+    uni.z -= fx * to * dt * 2;
+    uni.face = to;
+  };
+  let stir = 1;
+  const hintHouse = dt => {
+    const f = !S.playing() && bunch.holds();
+    if (!f || !flowersIn(f.kind) || flights.length) {
+      stir = 1;
+      return;
     }
-    if (!best) return;
-    peeps++;
-    plant(best, all, false);
-    const q = boxes[best];
-    q.now = null;
-    for (const e of q.list) {
-      e.peep = 0;
-      e.live.scale.setScalar(0.001);
-      const [bx, by, bz] = e.w.at;
-      S.confetti(bx, by, bz + 0.3, ['#f4a6c4', '#f2c65c', '#fcf8f1'], 3, undefined, 1);
-    }
+    stir -= dt;
+    if (stir > 0) return;
+    const near = Object.values(boxes)
+        .map(q => ({ q, d: Math.hypot(q.hh.doorAt[0] - girl.x, q.hh.doorAt[1] - girl.z) }))
+        .filter(({ d }) => d < 9)
+        .sort((a, b) => a.d - b.d),
+      bare = near.filter(({ q }) => !q.now),
+      list = bare.length ? bare : near;
+    stir = 1.5;
+    if (!list.length) return;
+    // (the nearest first, then the next, by turns)
+    list[stirs++ % Math.min(3, list.length)].q.list.forEach((e, k) => (e.stir = -k * 0.14));
     sfx.rustle();
   };
 
   /* ---------------- what she does ---------------- */
   const behave = dt => {
     t += dt;
-    quiet -= dt;
-    const d = Math.hypot(girl.x - kx, girl.z - kz);
-    if (mode === 'wait') {
-      if (S.playing()) return;
-      const f = bunch.holds(),
-        k = f && !flowersIn(f.kind) ? f : null;
-      // (with a flower in the girl's hand she sees it at once)
-      if (d < 6 && ((k && k !== seenFlower) || (d < 5 && quiet <= 0))) ask();
-      if (d < 6 || !k) seenFlower = k;
-      return;
-    }
+    if (mode === 'hand' && !S.playing()) girl.poseName = 'hold';
+    const dx = girl.x - kx,
+      d = Math.hypot(dx, girl.z - kz),
+      f = bunch.holds(),
+      flower = f && !flowersIn(f.kind) ? f : null;
+    // (she looks at the girl)
+    if (d < 7 && Math.abs(dx) > 0.35 && mode !== 'take' && mode !== 'hand') keeper.face = dx < 0 ? -1 : 1;
+    // (and holds the cone up to a flower, or the bouquet out)
+    const want = mode === 'offer' || mode === 'take' || (mode === 'wait' && flower && d < 5) ? 1 : 0;
+    reach += (want - reach) * Math.min(1, dt * 5);
     if (mode === 'tie') {
-      // (out of the basket, together, and into paper)
-      if (t < 0.8) return;
-      if (!out.visible) {
-        bouquetKind = posy(given);
-        empty(lie);
-        empty(out);
-        out.add(handCard(bouquetKind, 0, 0.74));
-        const [ox, oz] = S.at([0, 0]);
-        out.position.set(kx + F * 0.42 - ox, y + 0.5, kz + 0.14 - oz);
-        out.visible = true;
-        out.scale.setScalar(0.2);
-        ties++;
-        glad = 2.4;
-        keeper.hopV = 2.4;
-        sfx.chime();
-        S.confetti(kx + F * 0.4, y + 1.1, kz + 0.2, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#fcf8f1'], 16, undefined, 2);
-        S.tap(out, tapped);
-      }
-      if (t > 1.9) {
-        mode = 'offer';
+      if (t < 0.7) return;
+      show(true);
+      cone.scale.setScalar(1.25);
+      ties++;
+      glad = 2.4;
+      keeper.hopV = 2.4;
+      sfx.chime();
+      const [x, h, z] = conePos();
+      S.confetti(x, h + 0.6, z + 0.1, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#fcf8f1'], 14, undefined, 2);
+      mode = 'offer';
+      t = 0;
+    } else if (mode === 'offer') {
+      // (from behind her, or before her, the girl comes round to her side first: there both are seen)
+      if (t > 1.2 && d < 2.4 && !S.playing() && !girl.walking) {
         t = 0;
+        if (Math.abs(dx) > 0.6 && Math.abs(girl.z - kz) < 0.8) hand();
+        else come();
       }
-      return;
-    }
-    if (mode === 'offer') {
-      if (d < 2.4 && !S.playing() && !girl.walking) hand();
-      return;
-    }
-    // (her last bit of paper: a new petal, once her thought is gone)
-    if (t > 5.4) {
-      cutPetal();
+    } else if (mode === 'rest' && t > 5) {
+      // (a new sheet of paper)
+      given = [];
+      show(false);
+      cone.visible = true;
+      cone.scale.setScalar(0.3);
+      sfx.rustle();
       mode = 'wait';
-      quiet = 14;
       t = 0;
     }
   };
@@ -618,6 +758,8 @@ export function flowerLady(S, o) {
     fill,
     give: (kind, v = 0) => put(flowersIn(kind) || [[kind, v]]),
     take: tapped,
+    /** (tests) a bouquet of `list` straight into the girl's hands */
+    hold: list => bunch.add(girl.x, girl.y || y, girl.z, inPaper(posy(list)), { there: true }),
     ask,
     state: () => ({
       mode,
@@ -626,9 +768,14 @@ export function flowerLady(S, o) {
       ties,
       handed,
       filled,
-      peeps,
+      stirs,
+      // (where each house's first box hangs)
+      hangs: Object.fromEntries(
+        Object.entries(boxes).map(([k, q]) => [k, q.list[0].b.getWorldPosition(new THREE.Vector3()).toArray()])
+      ),
+      flying: flights.length,
       thinking: thinks.on(),
-      shapes: shapes(),
+      shapes: (S.gear.tuin && S.gear.tuin.shapes) || 0,
       boxes: Object.fromEntries(Object.entries(boxes).map(([k, q]) => [k, q.now ? q.now.length : 0]))
     }),
     step({ dt }) {
@@ -637,26 +784,33 @@ export function flowerLady(S, o) {
       thinks.step(dt);
       if (S.gear.tuin !== seen) load();
       behave(dt);
+      if (thinks.on() && story) {
+        told += dt;
+        const fr = story[Math.floor(told / BEAT) % story.length];
+        if (thinks.fig.frame !== fr) thinks.fig.setFrame(fr);
+      }
       place();
       hintHouse(dt);
-      flyPetal(dt);
-      for (const f of pails) f(dt);
-      const near = Math.min(1, dt * 7);
-      lie.scale.setScalar(lie.scale.x + (1 - lie.scale.x) * near);
-      out.scale.setScalar(out.scale.x + (1 - out.scale.x) * near);
-      out.rotation.z = -F * 0.12 + Math.sin(t * 3) * 0.05;
+      flying(dt);
+      aside(dt);
+      cone.scale.setScalar(cone.scale.x + (1 - cone.scale.x) * Math.min(1, dt * 7));
       for (const q of Object.values(boxes))
         for (const e of q.list) {
-          if (e.peep !== undefined) {
-            e.peep += dt;
-            const u = Math.min(1, e.peep / 2);
-            e.live.scale.setScalar(Math.max(0.001, 0.85 * Math.min(1, Math.sin(u * Math.PI) * 1.6)));
-            if (u >= 1) {
-              delete e.peep;
-              e.live.scale.setScalar(1);
-              if (!q.now) empty(e.live);
-            }
-          } else if (e.t < 1) {
+          // (a hop, and its leaves reach up)
+          if (e.stir < 1) {
+            e.stir += dt;
+            const u = Math.max(0, Math.min(1, e.stir)),
+              up = Math.sin(u * Math.PI);
+            e.b.position.y = e.y + Math.abs(Math.sin(u * Math.PI * 2)) * 0.09 * (1 - u);
+            e.b.rotation.z = Math.sin(u * Math.PI * 4) * 0.09 * (1 - u);
+            e.green.scale.set(1 + 0.25 * up, 1 + 1.5 * up, 1);
+          }
+          // (one more in it: the box gives a little)
+          if (e.dip < 0.3) {
+            e.dip += dt;
+            e.b.position.y = e.y - Math.sin(Math.min(1, e.dip / 0.3) * Math.PI) * 0.035;
+          }
+          if (e.t < 1) {
             e.t += dt;
             const u = Math.max(0, Math.min(1, e.t / 0.5));
             e.live.scale.setScalar(Math.max(0.001, u + 0.3 * Math.sin(u * Math.PI)));

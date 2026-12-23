@@ -20,6 +20,7 @@ h2{margin:34px 0 0;text-align:center;font-size:17px;letter-spacing:.04em;color:#
 import { PEOPLE3 as PEOPLE, PROPS3 as PROPS } from './people3.js';
 import { ROLL, WOOL } from './scarf.js';
 import { PLEIN } from './pleincards.js';
+import { DUIVENMAN } from './pigeonman.js';
 import { NESTFOLK } from './nestcards.js';
 import { TOYMAKER, TRESTLE } from './toymaker.js';
 import { FIGS, cutout, paperCanvas } from './figures.js';
@@ -42,7 +43,7 @@ function rows(figs, into) {
     phone.append(card(a, 0, PHONE));
   }
 }
-rows({ ...PEOPLE, speelgoedmaker: TOYMAKER, 'molenpaard-nieuw': TRESTLE }, document.getElementById('mensen')); rows({ ...PROPS, sjaalrol: ROLL, wolkluwen: WOOL, ...PLEIN, ...NESTFOLK }, document.getElementById('dingen'));
+rows({ ...PEOPLE, duivenman: DUIVENMAN, speelgoedmaker: TOYMAKER, 'molenpaard-nieuw': TRESTLE }, document.getElementById('mensen')); rows({ ...PROPS, sjaalrol: ROLL, wolkluwen: WOOL, ...PLEIN, ...NESTFOLK }, document.getElementById('dingen'));
 
 /* checks for tests/t-people2.mjs: no frame touches the edge of its card, every frame has a name and is its own drawing */
 const bad = [], room = {};

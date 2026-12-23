@@ -1,14 +1,19 @@
 // Tiny Chrome DevTools driver for interaction tests: node cdp.mjs <script.mjs> (or use t.mjs). Renders on the GPU (Metal):
 // ten times faster than the software renderer; GL=soft falls back to SwiftShader.
 import { spawn, execFileSync } from 'node:child_process';
-import { rmSync, readFileSync } from 'node:fs';
+import { rmSync, readFileSync, mkdirSync } from 'node:fs';
 // On Oscar's Mac the test runs on roodnoot (his GPU server), and here only when that cannot be: .claude/tools/roodnoot.mjs.
-// ROOD=0 runs it here.
-if (process.platform === 'darwin' && process.env.ROOD !== '0' && process.env.GL !== 'soft') {
-  const code = await (await import('./.claude/tools/roodnoot.mjs')).onRoodnoot(process.argv[2]);
+// ROOD=0 runs it here. Here at most two games run at a time, over all worktrees; the others wait for their turn.
+if (process.platform === 'darwin') {
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => process.exit(1));
+  const { onRoodnoot, macTurn, freePort } = await import('./.claude/tools/roodnoot.mjs');
+  const code = process.env.ROOD !== '0' && process.env.GL !== 'soft' ? await onRoodnoot(process.argv[2]) : null;
   if (code !== null) process.exit(code);
-  // here after all: the game's server may not be running, since a test on roodnoot does not need it
-  const serve = process.env.SERVE || '8765';
+  await macTurn();
+  // here after all. Without SERVE and PORT it gets a server and a Chrome of its own (two worktrees on the same ports would
+  // test each other's game); with SERVE, that server may not be running, since a test on roodnoot does not need it
+  process.env.PORT ||= String(await freePort());
+  const serve = (process.env.SERVE ||= String(await freePort()));
   if (!(await fetch(`http://127.0.0.1:${serve}/`, { method: 'HEAD' }).catch(() => null))) {
     const srv = spawn('python3', ['serve.py', serve], { stdio: 'ignore' });
     process.on('exit', () => srv.kill());
@@ -16,6 +21,7 @@ if (process.platform === 'darwin' && process.env.ROOD !== '0' && process.env.GL 
   }
 }
 const port = +process.env.PORT || 9333;   // t.mjs gives every test its own port and profile so they can run side by side
+mkdirSync('tmp-shots', { recursive: true });   // (a fresh copy on roodnoot has none, and a test's first picture failed)
 // A run never outlives its welcome (2026-12-02: two hung runs had drawn the game for 50 minutes and 2½ hours, load 90 on
 // Oscar's Mac). A whole run ends after LIMIT seconds (default 15 minutes), and a page that leaves one call unanswered for
 // a minute is stuck: either way the run says so and ends, and Chrome with it.

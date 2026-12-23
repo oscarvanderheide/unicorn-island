@@ -5,6 +5,12 @@
 //                    keeper scratches their head and thinks of the purple hut (S.gear.sawCave comes from set-kat.js)
 //   after it         she thinks of the cave; the keeper is glad and makes room at the winch. A tap or a held finger turns the
 //                    wheel, the planks come down as far as she turns it, and stay where they are when she lets go
+//   her own toy  once it is down for the story she may turn the wheel whenever she likes, both ways (Oscar, 2026-12-23: "we
+//                should also be able to raise the bridge again ourselves"): a finger on the wheel turns it round, clockwise
+//                down, the other way up; a tap or a held finger or key goes on the way it was going, and back again from
+//                the end; up and down on the stick raise and lower. A push to the left, or a rest, and she is free. It
+//                stays where she leaves it, but never shuts anybody out: with her over on the forest's side the keeper
+//                lets it down himself, and a new visit to the game finds it down
 // Down it stays down for this round of the story (S.gear.bridgeDown); with every new dream it is up again. No arrow and no
 // glide of the camera from afar says it can be opened: the ball showed the cave, and she opens the way herself.
 import { THREE, paper, slab, card, edgeMat, facet } from './kit.js';
@@ -139,7 +145,9 @@ export function drawbridge(S, o) {
 
   const FULL = TURNS * Math.PI * 2,
     wall = S.wall(x, hinge + 0.16, 0.8, 0.1),
-    WALL = wall[2];
+    WALL = wall[2],
+    // (and the other end of the gap, for somebody who comes from the forest while it is still coming down)
+    wall2 = S.wall(x, hinge - len - 0.1, 0.8, 0.1);
   let down = null, // how far the leaf is down, 0 up, 1 down (null: not yet set)
     turned = 0, // how far the wheel is turned
     want = 0,
@@ -149,7 +157,14 @@ export function drawbridge(S, o) {
     t = 0,
     idle = 0,
     agreed = false,
-    off = false;
+    off = false,
+    free = false, // she turns it for fun: the story has it open
+    raised = false, // ...and has left it up, or on its way
+    way = 1, // which way a tap turns it: 1 down, -1 up
+    push = null, // the finger or key now held: the way it turns, 1 or -1
+    grip = null, // the finger on the wheel itself
+    wait = 0,
+    rest = 0;
   const lay = k => {
     down = k;
     turned = want = k * FULL;
@@ -163,7 +178,7 @@ export function drawbridge(S, o) {
     leaf.rotation.x = a;
     wheel.rotation.z = -turned;
     for (const [s, m] of tips) stretch(m, [x + s * POST, beamY, hinge + 0.02], [x + s * 0.6, tipY + 0.04, tipZ]);
-    wall[2] = down >= 1 ? -1 : WALL;
+    wall[2] = wall2[2] = down >= 1 ? -1 : WALL;
   };
   /** shut in the story, from the dream until she has let it down */
   const STORY = !new URLSearchParams(location.search).has('set');
@@ -178,12 +193,14 @@ export function drawbridge(S, o) {
       ax: cx,
       az: cz,
       span: 8.4,
+      far: 9.5, // (no further back: grandma's house stands there)
       tall: 6.4,
       rise: 0.24,
       riseTall: 0.34,
       ly: 0.86,
-      fx: 1,
-      fz: 1,
+      // (it looks at this spot and not at her: with 1 here it slid over to her as she let go, behind the roofs)
+      fx: 0,
+      fz: 0,
       lag: 1,
       yaw: 0,
       dof: 0.4,
@@ -198,19 +215,28 @@ export function drawbridge(S, o) {
     shot: {
       ax: ex,
       az: ez,
-      span: 10.4,
+      span: 9.8,
+      far: 10.2,
       tall: 7.4,
       rise: 0.26,
       riseTall: 0.36,
       ly: 0.6,
-      fx: 1,
-      fz: 1,
+      fx: 0,
+      fz: 0,
       lag: 1,
       yaw: 0,
       dof: 0.2,
       range: 7
     },
-    step: (dt, p) => stepCrank(dt, p)
+    step: (dt, p) => (free ? stepFree(dt, p) : stepCrank(dt, p)),
+    /** a finger on the wheel takes hold of it */
+    touch: (far, cx, cy) => {
+      if (mode !== 'crank') return false;
+      const a = onWheel(cx, cy);
+      if (!a || a[1] > 0.72) return false;
+      grip = { a: a[0], sum: 0 };
+      return turnIt;
+    }
   };
   const ASK = S.at([kx + 1.0, kz + 0.2]),
     TURN = S.at([wx - 0.72, wz + 0.12]);
@@ -264,13 +290,155 @@ export function drawbridge(S, o) {
     S.walkThen(
       ...TURN,
       () => {
-        if (mode || S.playing() || !shut()) return;
+        if (mode || S.playing()) return;
         mode = 'crank';
-        idle = 0;
+        idle = rest = 0;
+        free = !shut();
+        grip = push = null;
+        wait = 0;
+        want = turned;
+        // (the first tap takes hold and turns it a little at once)
+        if (free) nudge();
+        else way = 1;
         S.play(crank);
       },
       0.5
     );
+  /* the wheel under a finger: [its angle, how far from the middle] */
+  const hub = new THREE.Vector3(),
+    onWheel = (cx, cy) => {
+      wheel.getWorldPosition(hub);
+      const p = S.fingerAt(cx, cy, hub);
+      return p && [Math.atan2(p.y - hub.y, p.x - hub.x), Math.hypot(p.x - hub.x, p.y - hub.y)];
+    };
+  const turnIt = {
+    move(cx, cy) {
+      const q = grip && onWheel(cx, cy);
+      if (!q || mode !== 'crank') return;
+      // (straight over the hub the angle means nothing)
+      if (q[1] < 0.06) return;
+      let d = q[0] - grip.a;
+      d -= Math.round(d / 6.2832) * 6.2832;
+      grip.a = q[0];
+      grip.sum += Math.abs(d);
+      // (clockwise lets it down)
+      if (grip.sum > 0.12) {
+        want = Math.max(0, Math.min(FULL, want - d));
+        if (Math.abs(d) > 0.01) way = d < 0 ? 1 : -1;
+      }
+    },
+    end() {
+      const tap = grip && grip.sum <= 0.12;
+      grip = null;
+      if (tap && mode === 'crank') nudge();
+    },
+    cancel() {
+      grip = null;
+    }
+  };
+  /** a tap: about a third of the way on; from an end, back */
+  const nudge = () => {
+    if (free) turnBack();
+    want = Math.max(0, Math.min(FULL, (way > 0 ? Math.max(want, turned) : Math.min(want, turned)) + way * Math.PI));
+  };
+  const turnBack = () => {
+    if (turned >= FULL - 1e-3) way = -1;
+    else if (turned <= 1e-3) way = 1;
+  };
+  /** her unicorn or her sister on the planks, or beyond them: then it does not go up */
+  const someone = () => {
+    const z = S.zus && S.zus(),
+      [bx, bz] = S.at([x, hinge]);
+    return [S.uni, z && z.out ? z : null].some(
+      f => f && f.g.visible && !f.away && Math.abs(f.x - bx) < 1.2 && f.z < bz + 0.25 && f.z > bz - 12
+    );
+  };
+  const stepFree = (dt, p) => {
+    girl.x += (TURN[0] - girl.x) * Math.min(1, dt * 6);
+    girl.z += (TURN[1] - girl.z) * Math.min(1, dt * 6);
+    girl.walking = false;
+    girl.view = 'side';
+    girl.face = 1;
+    girl.poseName = 'hold';
+    if (p.act) nudge();
+    if (p.x < 0 && !grip) return letGo();
+    if (p.x || p.y) {
+      if (!push) {
+        turnBack();
+        // (a push up or down means that way, unless it is there already)
+        if (p.y < 0 && turned > 1e-3) way = -1;
+        if (p.y > 0 && turned < FULL - 1e-3) way = 1;
+        push = way;
+      }
+      want = Math.max(0, Math.min(FULL, turned + push * 0.9));
+    } else push = null;
+    if (want < turned && someone()) {
+      // (the keeper scratches their head: there is somebody on it)
+      want = turned;
+      if (!wait) sfx.hum ? sfx.hum(0.6) : sfx.peep();
+      wait = 1.2;
+      look = 1;
+    } else if (wait > 0 && (wait -= dt) <= 0) {
+      wait = 0;
+      look = 0;
+    }
+    const gap = want - turned,
+      go = Math.sign(gap) * Math.min(Math.abs(gap), dt * (grip ? 9 : 4.2));
+    if (Math.abs(go) > 1e-4) {
+      rest = 0;
+      const was = down;
+      turned += go;
+      click += Math.abs(go);
+      girl.lean = -Math.sin(turned) * 0.07;
+      if (click > 0.52) {
+        click = 0;
+        sfx.click();
+      }
+      down = turned > FULL - 1e-3 ? 1 : turned < 1e-3 ? 0 : turned / FULL;
+      raised = down < 1;
+      look = 0;
+      show();
+      if (down === 1 && was < 1) landed();
+      if (down === 0 && was > 0) {
+        look = 2;
+        man.hopV = 1.6;
+        knock = 0.5;
+        sfx.thud(0.8);
+      }
+    } else if (!grip && !push) {
+      // (left alone she lets go of it: sooner when it is all the way up or down)
+      rest += dt;
+      if (rest > (down === 0 || down === 1 ? 2.2 : 5)) letGo();
+    }
+  };
+  const letGo = () => {
+    mode = null;
+    free = false;
+    grip = push = null;
+    want = turned;
+    look = 0;
+    girl.lean = 0;
+    girl.poseName = null;
+    S.stopPlay();
+  };
+  /** the planks come down on the other half: a thud and a splash */
+  const landed = () => {
+    look = 2;
+    knock = 1;
+    sfx.thud(1.4);
+    sfx.splash();
+    const [tx, tz] = S.at([x, hinge - len]);
+    for (const s of [-0.7, 0, 0.7])
+      S.confetti(tx + s, y + 0.25, tz, ['#EAF7F4', '#9FD3DC', '#F6EFE2'], 7, undefined, 2);
+    man.hopV = 2;
+  };
+  /** she is over the water or on the forest's side: nobody may be shut out there */
+  const beyond = () => {
+    const [bx, bz] = S.at([x, hinge]);
+    return (
+      ['bos', 'hol', 'boomhut', 'blokhut'].includes(S.where()) || (Math.abs(girl.x - bx) < 1 && girl.z < bz - 0.1)
+    );
+  };
   let click = 0;
   const stepCrank = (dt, p) => {
     girl.x += (TURN[0] - girl.x) * Math.min(1, dt * 6);
@@ -318,24 +486,18 @@ export function drawbridge(S, o) {
       down = 1;
       mode = 'open';
       t = 0;
-      look = 2;
-      knock = 1;
       girl.lean = 0;
       gear.bridgeDown = true;
       S.save();
+      landed();
       show();
-      sfx.thud(1.4);
-      sfx.splash();
-      const [tx, tz] = S.at([x, hinge - len]);
-      for (const s of [-0.7, 0, 0.7])
-        S.confetti(tx + s, y + 0.25, tz, ['#EAF7F4', '#9FD3DC', '#F6EFE2'], 7, undefined, 2);
-      man.hopV = 2;
       girl.hopV = 1.8;
       S.coins.reward('brug', girl.x, 1, girl.z);
     }
   };
   const ask = () => {
     if (S.playing() || mode) return;
+    if (!shut() && raised) return toWinch();
     if (!shut()) {
       // (open: the keeper waves)
       look = 2;
@@ -357,14 +519,21 @@ export function drawbridge(S, o) {
     );
   };
   man.onTap = ask;
-  for (const m of [wheel, drum]) S.tap(m, ask, m === wheel ? 'windas' : undefined);
-  S.tap(leaf, () => shut() && ask(), 'ophaalbrug');
+  const atWheel = () => (shut() ? ask() : S.playing() || mode ? null : toWinch());
+  for (const m of [wheel, drum]) S.tap(m, atWheel, m === wheel ? 'windas' : undefined);
+  S.tap(leaf, () => (shut() || raised) && ask(), 'ophaalbrug');
 
   return {
     shut,
+    /** she cannot walk over it now: shut in the story, or raised by herself */
+    closed: () => shut() || raised,
     ask,
     state: () => ({
       down,
+      raised,
+      free,
+      /** (for tests) the wheel's middle, in the world */
+      hub: wheel.getWorldPosition(new THREE.Vector3()).toArray(),
       shut: shut(),
       mode,
       turned,
@@ -379,7 +548,20 @@ export function drawbridge(S, o) {
       // (she is over there already: an older save in the forest, a story point. Then it lies down, unseen)
       if (shut() && ['bos', 'hol', 'boomhut', 'blokhut'].includes(S.where())) gear.bridgeDown = true;
       const k = shut() ? 0 : 1;
-      if (down === null || (!mode && (k ? down < 1 : down >= 1))) {
+      if (!k) raised = false;
+      if (raised && !mode && !S.flying() && beyond()) {
+        // the keeper lets it down for her
+        look = 3;
+        down = Math.min(1, down + dt * 0.4);
+        turned = want = down * FULL;
+        show();
+        if (down === 1) {
+          raised = false;
+          landed();
+          seenDown = 1.4;
+        }
+      }
+      if (down === null || (!mode && !raised && (k ? down < 1 : down >= 1))) {
         agreed = false;
         lay(k);
       }

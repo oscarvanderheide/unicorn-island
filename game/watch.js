@@ -405,7 +405,12 @@ export function makeWatch(on) {
           (p.on && inside(cam, p.x, p.y + f.H * 0.5, p.z) && !behind(s, cam, p.x, p.y + f.H * 0.6, p.z));
         // (what she carries changes hands as her drawing flips when she turns: meant)
         const hers = (x, z) => Math.hypot(x - s.girl.x, z - s.girl.z) < 0.7,
-          changedHands = s.girl.poseName === 'hold' && f !== s.girl && f !== s.uni && hers(f.x, f.z) && hers(p.x, p.z);
+          changedHands =
+            f !== s.girl &&
+            f !== s.uni &&
+            ((s.girl.poseName === 'hold' && hers(f.x, f.z) && hers(p.x, p.z)) ||
+              // (the big spade: its card's foot is at the blade, an arm and a shaft away from her on either side)
+              (f.name === 'schep' && f.with === s.girl && d < (s.girl.poseName === 'graaf' ? 2 : 0.9)));
         if (
           (on || p.on) &&
           vis &&

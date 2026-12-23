@@ -1,9 +1,20 @@
-import { piece, ink, line, E, P, C } from './cut.js';
+import { piece, ink, line, E, P, C, S, U } from './cut.js';
+import { head, leg, hand, hairTop, put, SKIN } from './people2.js';
 const ivory = '#fff0cc',
   melon = '#e76d57',
   mint = '#4ba79c',
   sun = '#f8c64e',
   dark = '#362b3b';
+/** printed pictures that stay inside one shape */
+function within(g, shape, fn) {
+  if (!g.colour) return;
+  g.save();
+  g.beginPath();
+  shape(g);
+  g.clip();
+  fn();
+  g.restore();
+}
 function drink(g, x, y) {
   piece(g, ivory, C(x - 13, y - 43, x - 4, y - 42, 2));
   piece(g, ivory, C(x - 4, y - 42, x + 2, y - 14, 2));
@@ -49,7 +60,8 @@ const canopy = {
     );
     for (let x = 45; x < 530; x += 24) piece(g, '#e1a863', C(x, 197, x, 259, 10));
     piece(g, '#733f38', C(25, 190, 535, 190, 9));
-    for (const x of [74, 117, 445, 486]) drink(g, x, 176);
+    // (clear of the dancers' raised hands, which are in front of the counter from where she stands)
+    for (const x of [66, 240, 288, 336]) drink(g, x, 176);
     for (let i = 0; i < 11; i++) {
       const x = 16 + i * 48,
         c = i % 2 ? ivory : melon;
@@ -74,74 +86,189 @@ const canopy = {
     }
   }
 };
-function dancer(tan, shirt, hair, bun) {
+/* ---------- the two dancers ---------- */
+// The same doll as the villagers and the guitarist (people2.js, STYLE.md), at 200 units a step like Anna. Until 2026-12-23 they
+// were drawn at 155, so their lines and paper edge came out thicker than everyone's, with black glasses where the eyes belong
+// (Oscar: "The beach club characters dont fit with the style of our game"). Their sunglasses are now pushed up in her hair
+// and hung in the collar of his shirt.
+// 0 sways back, one foot up, 1 between, 2 sways forward and laughs, 3 sips
+const PLUM = '#6E5A80',
+  GLASS = '#4B3D3D';
+function flowers(g, at, col) {
+  for (const [x, y] of at) {
+    ink(
+      g,
+      col,
+      U(...[0, 1, 2, 3, 4].map(i => E(x + 5 * Math.cos(i * 1.257 - 0.3), y + 5 * Math.sin(i * 1.257 - 0.3), 3.6, 3.6)))
+    );
+    ink(g, '#E6B748', E(x, y, 2.8, 2.8));
+  }
+}
+/** sunglasses that nobody looks through: two dark lenses and a bridge */
+function shades(g, frame, x, y, k, rot) {
+  put(g, x, y, k, rot, () => {
+    piece(g, frame, U(E(-11, 0, 11, 9), E(12, 0, 11, 9), C(-4, -3, 5, -3, 2.5)), 0.5);
+    ink(g, GLASS, U(E(-11, 0, 8, 6.2), E(12, 0, 8, 6.2)));
+    for (const d of [-14, 9])
+      line(g, '#A9C4CC', 2, [
+        [d, 1],
+        [d + 4, -4]
+      ]);
+  });
+}
+function strawHat(g) {
+  put(g, 3, -25, 1, -0.06, () => {
+    piece(
+      g,
+      '#E6B748',
+      S([
+        [-31, 2],
+        [-32, -20],
+        [-17, -31],
+        [0, -26],
+        [17, -31],
+        [32, -20],
+        [31, 2]
+      ])
+    );
+    piece(g, '#6FA9B8', C(-30, -6, 30, -6, 5), 0.4);
+    piece(g, '#F4ECDC', C(-49, 2, 49, 2, 5.5));
+  });
+}
+function dancer({ skin: [sk, sk2], shirt, shirt2, hair, woman }) {
   return {
-    w: 210,
-    h: 240,
-    size: 1.55,
+    w: 230,
+    h: 330,
+    size: 1.65,
     frames: 4,
+    does: ['sways back', 'between', 'sways on, laughs', 'sips'],
     draw(g, f) {
-      const sway = [-8, 0, 9, 0][f],
+      const s = [-1, 0, 1, 0][f],
         sip = f === 3,
-        hand = sip ? 161 : 174,
-        y = sip ? 130 : 153;
-      for (const d of [-1, 1]) {
-        const foot = 98 + d * 32 + sway,
-          up = d * sway > 0 ? 14 : 0;
-        piece(g, tan, C(98 + d * 19, 171, foot, 217 - up, 11));
-        piece(g, ivory, E(foot + 5, 220 - up, 19, 9));
+        cx = 108,
+        hx = cx + s * 7,
+        shoe = woman ? '#E6B748' : '#8D6A48',
+        shoe2 = woman ? '#CF9C35' : '#7A5A3E',
+        up = d => (d === s ? 13 : 0);
+      // the legs: the foot on the side she sways to comes off the sand
+      const legAt = (d, col, sc) =>
+        leg(
+          g,
+          col,
+          sc,
+          [hx + d * 15, 234],
+          [cx + d * 19 + s * 6, 266 - up(d) / 2],
+          [cx + d * 20 + s * 3, 302 - up(d)],
+          9
+        );
+      legAt(-1, sk2, shoe2);
+      legAt(1, sk, shoe);
+      if (!woman)
+        for (const d of [-1, 1]) piece(g, PLUM, C(hx + d * 14, 226, cx + d * 18 + s * 6, 258 - up(d) / 2, 17, 15), 0.6);
+      // the far arm, up in the air to the music
+      const wave = [cx - 72, 112 + s * 14];
+      piece(g, sk2, U(C(cx - 24, 158, cx - 60, 156, 9), C(cx - 60, 156, ...wave, 9, 8), E(...wave, 11, 11)));
+      piece(g, shirt2, C(cx - 20, 156, cx - 38, 157, 13, 12.5), 0.6);
+      if (woman)
+        piece(
+          g,
+          PLUM,
+          S([
+            [hx - 26, 196],
+            [hx + 26, 196],
+            [hx + 40, 228],
+            [hx + 52 + s * 5, 258],
+            [hx + s * 3, 268],
+            [hx - 52 + s * 5, 258],
+            [hx - 40, 228]
+          ])
+        );
+      const body = S(
+        woman
+          ? [
+              [cx - 27, 138],
+              [cx + 27, 138],
+              [cx + 35, 166],
+              [hx + 33, 212],
+              [hx, 218],
+              [hx - 33, 212],
+              [cx - 35, 166]
+            ]
+          : [
+              [cx - 29, 138],
+              [cx + 29, 138],
+              [cx + 41, 172],
+              [hx + 42, 236],
+              [hx, 242],
+              [hx - 42, 236],
+              [cx - 41, 172]
+            ]
+      );
+      piece(g, shirt, body);
+      within(g, body, () =>
+        flowers(
+          g,
+          woman
+            ? [
+                [cx - 21, 164],
+                [cx + 3, 178],
+                [hx - 17, 199],
+                [hx + 22, 203]
+              ]
+            : [
+                [cx - 24, 168],
+                [hx - 5, 194],
+                [hx - 27, 217],
+                [hx + 22, 222]
+              ],
+          '#FCF8F1'
+        )
+      );
+      if (!woman) {
+        // an open collar, and his sunglasses hung in it
+        piece(
+          g,
+          sk2,
+          P([
+            [cx - 21, 134],
+            [cx + 9, 134],
+            [cx - 6, 160]
+          ]),
+          0.3
+        );
+        shades(g, '#6FA9B8', cx - 6, 163, 0.72, 0.12);
       }
-      piece(g, dark, E(99, 177, 44, 21));
-      piece(g, tan, C(70, 126, 37, 142, 10));
-      piece(g, tan, C(37, 142, 24, 91 + sway * 3, 11));
-      piece(g, tan, E(24, 91 + sway * 3, 14, 15));
-      piece(g, tan, C(118, 132, hand, y, 12));
-      piece(g, shirt, E(98 + sway / 2, 143, 49, 39));
-      for (const [a, b] of [
-        [74, 135],
-        [94, 158],
-        [117, 131],
-        [128, 161],
-        [61, 157]
-      ]) {
-        for (let i = 0; i < 5; i++)
-          ink(g, ivory, E(a + sway / 2 + 6 * Math.cos(i * 1.257), b + 6 * Math.sin(i * 1.257), 4, 4));
-        ink(g, sun, E(a + sway / 2, b, 3, 3));
-      }
-      g.save();
-      g.translate(sway, Math.abs(sway) * 0.4);
-      if (bun) piece(g, hair, E(70, 28, 26, 22));
-      piece(g, hair, E(92, 70, 53, 49));
-      piece(g, tan, E(105, 79, 47, 43));
-      piece(g, tan, E(59, 83, 12, 12));
-      piece(g, hair, E(82, 44, 39, 20));
-      if (!bun) {
-        piece(g, sun, E(93, 39, 43, 26));
-        piece(g, ivory, E(100, 48, 69, 9));
-      }
-      piece(g, dark, C(61, 70, 151, 70, 4));
-      for (const a of [97, 137]) {
-        piece(g, dark, E(a, 75, 18, 16));
-        line(g, '#96bbc5', 3, [
-          [a - 8, 75],
-          [a - 2, 68]
-        ]);
-      }
-      piece(g, tan, E(119, 87, 9, 7));
-      if (sip) ink(g, dark, E(128, 101, 5, 5));
-      else
-        line(g, dark, 3, [
-          [107, 99],
-          [114, 105],
-          [123, 106],
-          [131, 101]
-        ]);
-      g.restore();
-      drink(g, hand, y);
-      piece(g, tan, E(hand - 10, y, 12, 10));
+      head(g, cx + 5 + s * 4, 94 + Math.abs(s) * 2, s * 0.09, {
+        skin: [sk, sk2],
+        ear: true,
+        eyes: sip ? 'shut' : f === 2 ? 'glad' : 'open',
+        mouth: sip ? 'oh' : f === 2 ? 'laugh' : 'smile',
+        back: (_, r) => {
+          if (woman) piece(g, hair, U(E(-30, -r + 4, 21, 19), E(-7, -3, r + 1, r - 1)));
+          else piece(g, hair, E(-7, -2, r, r - 3));
+        },
+        top: (_, r) => {
+          hairTop(g, hair, r);
+          if (woman) {
+            piece(g, '#E6B748', E(-28, 22, 4.5, 4.5), 0.4);
+            shades(g, '#E88A76', 11, -r + 11, 1, 0.12);
+          } else strawHat(g);
+        }
+      });
+      // the near arm, with the drink
+      const h = sip ? [cx + 50, 172] : [cx + 72, 186 - s * 4],
+        elbow = sip ? [cx + 50, 204] : [cx + 44, 206];
+      put(g, h[0] + 3, h[1] - 2, 1.15, 0, () => drink(g, 0, 0));
+      piece(g, sk, U(C(cx + 25, 162, ...elbow, 9), C(...elbow, ...h, 9, 8)), 0.8);
+      hand(g, sk, h, 10);
+      piece(g, shirt, C(cx + 22, 158, cx + 33, 177, 13.5, 13), 0.6);
     }
   };
 }
+export const DANCERS = {
+  salsa: dancer({ skin: ['#AE7653', '#94603F'], shirt: '#8CCFC2', shirt2: '#74B9AC', hair: '#4B3D3D', woman: true }),
+  rumba: dancer({ skin: SKIN.sun, shirt: '#E88A76', shirt2: '#D17463', hair: '#7A4B32', woman: false })
+};
 /** the bar and the two who dance before it. One music: `guitar` (the guitarist beside it, folk.js) plays, and they dance to
  *  her; a tap on a dancer or on the bar asks her for her song */
 export function beachClub(S, guitar) {
@@ -157,10 +284,7 @@ export function beachClub(S, guitar) {
   }
   place('strandbar', canopy, 0, -6.8);
   for (let i = -2; i <= 2; i++) S.solid({ x: i, z: -6.8, r: 0.55, of: ['strandbar'] });
-  const pair = [
-    place('salsa', dancer('#ae6245', mint, dark, true), -1.24, -5.27),
-    place('rumba', dancer('#e8aa78', melon, '#794430', false), 1.24, -5.27)
-  ];
+  const pair = [place('salsa', DANCERS.salsa, -1.24, -5.27), place('rumba', DANCERS.rumba, 1.24, -5.27)];
   pair.forEach((f, i) => {
     S.solid({ x: i ? 1.24 : -1.24, z: -5.27, r: 0.31, of: [f.name] });
     f.act = tick => f.setFrame((Math.floor(tick / (music() ? 3 : 6)) + i) % 4);

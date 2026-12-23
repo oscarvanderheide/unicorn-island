@@ -2,6 +2,7 @@
 import { THREE } from './kit.js';
 import { bellyOf, rideOffset, weightOf } from './seats.js';
 import { BLOOMS } from './bloomcards.js';
+import { paperOf } from './ownflower.js';
 import { LAVENDER, POPPY, WHEAT, DANDELION, POMPOM, ROSE } from './flowercards.js';
 
 // Every island's pickable flowers, under the name a save keeps. The castle's rose
@@ -15,7 +16,30 @@ const plants = {
   pompom: POMPOM,
   tuinroos: ROSE
 };
-const plantOf = c => c && c.pluck && Object.keys(plants).find(k => plants[k] === c.def);
+const nameOf = def => Object.keys(plants).find(k => plants[k] === def);
+const plantOf = c => c && c.pluck && nameOf(c.def);
+/** a plant that stood or lay somewhere, as the bouquet (props.js) wants it to be held */
+function handful([name, v]) {
+  const def = plants[name],
+    D = def.hold || def,
+    m = paperOf('hand|' + name + '|' + v, { w: D.w, h: D.h, draw: g => D.draw(g, v) });
+  return {
+    kind: name === 'tuinroos' ? 'rose' : name,
+    v,
+    def,
+    card(big) {
+      const h = D.size * big,
+        w = (h * D.w) / D.h,
+        q = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), m.mat),
+        g = new THREE.Group();
+      q.castShadow = true;
+      q.customDepthMaterial = m.depth;
+      g.add(q);
+      Object.assign(g.userData, { h, w, card: true });
+      return g;
+    }
+  };
+}
 
 const art = (w, h, size, draw) => ({ w, h, size, draw, frames: 1, thing: true });
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -35,10 +59,18 @@ export function playTable(S, animals) {
     [f.x, f.z] = S.at([x, z]);
     f.thing = true;
     f.onTap = () => {
-      if (!f.flower || anchors.get(f)?.name === 'hand') return carry(f);
-      S.walkBeside(f.x, f.z, () => {
-        if (Math.hypot(girl.x - f.x, girl.z - f.z) < 1) carry(f);
-      }, 0.42, 0.45);
+      S.walkBeside(
+        f.x,
+        f.z,
+        () => {
+          if (f.g.visible && Math.hypot(girl.x - f.x, girl.z - f.z) < 1) {
+            intoHand(f);
+            save();
+          }
+        },
+        0.42,
+        0.45
+      );
     };
     props.push(f);
     return f;
@@ -126,11 +158,7 @@ export function playTable(S, animals) {
       u = host.g.rotation.y,
       x = o[0] * Math.cos(t) - o[1] * Math.sin(t),
       y = o[0] * Math.sin(t) + o[1] * Math.cos(t);
-    return V(
-      host.x + x * Math.cos(u),
-      host.g.position.y + host.pose.position.y + y,
-      host.z - x * Math.sin(u)
-    );
+    return V(host.x + x * Math.cos(u), host.g.position.y + host.pose.position.y + y, host.z - x * Math.sin(u));
   }
   // An animal on her head sits as on a back: its belly on her crown (the top of her hair, or of her hat, measured on the
   // drawing she shows now), its legs hanging down beside her head, facing her way. Before it stood on its feet up there
@@ -176,20 +204,10 @@ export function playTable(S, animals) {
     if (a.name === 'head') return top(girl);
     if (a.name === 'back')
       return V(uni.x - 0.14 * uni.face, uni.g.position.y + uni.H * 0.55 + (uni.hop || 0), uni.z + 0.08);
+    // (only where a dragged thing would go: what she holds is never anchored here, intoHand)
     if (a.name === 'hand') {
-      const u = girl.g.rotation.y;
-      // Keep her hand clear of the unicorn when it stands beside her.
-      if (!a.side) {
-        const dx = uni.x - girl.x, dz = uni.z - girl.z;
-        a.side = uni.g.visible && !uni.away && Math.hypot(dx, dz) < 1.3
-          ? -Math.sign(dx * Math.cos(u) - dz * Math.sin(u)) || girl.face
-          : girl.face;
-      }
-      return V(
-        girl.x + 0.44 * a.side * Math.cos(u) + 0.14 * Math.sin(u),
-        girl.g.position.y + 0.22 + (girl.hop || 0),
-        girl.z - 0.44 * a.side * Math.sin(u) + 0.14 * Math.cos(u)
-      );
+      const h = S.hand();
+      return V(h.x + 0.05 * girl.face, h.y - (rider ? rider.H * 0.3 : 0), h.z + 0.05);
     }
     if (a.host) return top(a.host);
     return V(a.x, a.y, a.z);
@@ -210,8 +228,7 @@ export function playTable(S, animals) {
     // (an animal on her head goes behind her: her head covers its legs, so it lies on top of it, not over her face; what
     // sits on it steps forward a little less than elsewhere, so a whole tower on her head stays behind her)
     let root = a;
-    for (let n = 0; n < 12 && root.host && anchors.get(root.host); n++)
-      root = anchors.get(root.host);
+    for (let n = 0; n < 12 && root.host && anchors.get(root.host); n++) root = anchors.get(root.host);
     const onHead = root.name === 'head' && seats.has(f);
     if (!onHead) position(f, p.x, p.y, p.z + 0.022);
     else {
@@ -227,7 +244,6 @@ export function playTable(S, animals) {
     f.pose.position.y = 0;
   }
   function detach(f) {
-    if (anchors.get(f)?.name === 'hand') S.hands.free(f);
     anchors.get(f)?.leave?.();
     anchors.delete(f);
     if (f.with && seats.has(f.with)) f.with = null;
@@ -272,7 +288,23 @@ export function playTable(S, animals) {
     for (const [c, p] of from) c.climb = { from: p, t: 0 };
     sfx.hop();
   }
-  function place(f, to) {
+  /** Into her hand, by whatever way it came (dragged there, or tapped where it stood). A flower is held by the island's
+   *  bouquet and a fallen thing by paper.js, as when she picks them up with a tap: hands closed round it, given to whoever
+   *  she taps, put down at a tap on her. This table used to hang them at a fixed spot beside her with her arms down
+   *  (Oscar, 2026-12-23: "i still see floating flower in front of her") */
+  function intoHand(f, seen) {
+    if (f.fall) S.food.release(f.fall);
+    detach(f);
+    if (f.fall) return S.food.hold(f.fall, seen);
+    const o = handful(f.flower);
+    f.g.visible = false;
+    f.flower = null;
+    if (seen) S.bouquetHere()?.add(seen.x, seen.y, seen.z, o, { ...seen, finger: true });
+    else S.bouquetHere()?.add(f.x, f.y, f.z, o, { h: f.H, flip: f.face });
+  }
+  /** `seen`: where the finger had it, for what goes from there into her hand */
+  function place(f, to, seen) {
+    if (to.name === 'hand') return intoHand(f, seen);
     if (f.fall) {
       S.food.release(f.fall);
       f.fall.mode = to.name === 'ground' ? 'lie' : 'perch';
@@ -291,7 +323,6 @@ export function playTable(S, animals) {
       to.t = 0;
       to.start?.();
       to.land?.(to, f, seats);
-      if (to.name === 'hand') to.drop = takeInHand(f);
       anchors.set(f, to);
       f.perched = true;
       sit(f, to);
@@ -300,25 +331,6 @@ export function playTable(S, animals) {
       sfx.splash();
       S.confetti(to.x, to.y + 0.12, to.z, ['#8fc3cc', '#f6efe2', '#7fbcc0'], 12, undefined, 2);
     } else if (!to.land) sfx.thud();
-  }
-  function takeInHand(f) {
-    const drop = () => {
-      // Another pickup or a tap on the girl puts what she holds down.
-      const [x, z] = S.besideSpot(girl.x, girl.z, 0.74, 0.38);
-      const y = S.dropSpot(x, z);
-      place(f, y != null ? { name: 'ground', x, z, y }
-                         : { name: 'ground', x: girl.x, z: girl.z, y: girl.y });
-      save();
-    };
-    S.hands.take(f, drop);
-    return drop;
-  }
-  function carry(f) {
-    const a = anchors.get(f);
-    if (a?.name === 'hand') {
-      return a.drop();
-    } else if (!occupant('hand', f)) place(f, { name: 'hand' });
-    save();
   }
   function save() {
     // Keep references by island and name. Runtime objects contain meshes and animation callbacks.
@@ -349,11 +361,14 @@ export function playTable(S, animals) {
     function attach(f, a) {
       if (!a) return;
       if (typeof a === 'string') a = { name: a };
+      // (a game saved while a flower still hung beside her)
+      if (a.name === 'hand') return f.flower && intoHand(f);
       if (a.pet) {
         const host = pets.get(a.pet);
         if (!host || follows(host, f)) return;
         a = { name: a.name, host };
-      } else if (a.slot != null) return; // (a seat in the old basket: gone, the animal stays where it was)
+      } else if (a.slot != null)
+        return; // (a seat in the old basket: gone, the animal stays where it was)
       else if (a.tree && !S.treeByKey(a.tree)) return;
       else if (a.swim) a = swim(f, a.x, a.z, a.y);
       else if (a.ride) {
@@ -377,7 +392,6 @@ export function playTable(S, animals) {
       f.relocate?.();
       f.walking = false;
       f.perched = true;
-      if (a.name === 'hand') a.drop = takeInHand(f);
       anchors.set(f, { ...a, t: 0 });
     }
     arranged?.forEach((p, i) => {
@@ -527,7 +541,16 @@ export function playTable(S, animals) {
       consider(stackSeat(girl), reach, crown);
       consider(stackSeat(girl), reach, V(crown.x, crown.y - girl.H * 0.32, crown.z));
     } else if (f.H < 0.85) consider({ name: 'head' }, 40);
-    if (!animal) consider({ name: 'hand' }, 31);
+    if (!animal) {
+      // (her hand, and the space just in front of her)
+      const u = girl.g.rotation.y;
+      consider({ name: 'hand' }, 31);
+      consider(
+        { name: 'hand' },
+        31,
+        V(girl.x + 0.44 * girl.face * Math.cos(u), girl.g.position.y + 0.22, girl.z - 0.44 * girl.face * Math.sin(u))
+      );
+    }
     if (uni.g.visible && !uni.away && f.H < 0.85) consider({ name: 'back' }, 38);
     if (!animal) {
       for (const host of seats) {
@@ -595,19 +618,25 @@ export function playTable(S, animals) {
     let nearest = Infinity;
     for (const pet of seats) {
       if (!pet.g.visible || !pet.pose.visible || !pet.perched) continue;
-      const p = pet.mesh.localToWorld(V(0, pet.H * .48, 0));
-      const [px, py] = S.onScreen(p.x,p.y,p.z);
-      const [bx, by] = S.onScreen(pet.x,pet.g.position.y,pet.z);
-      const r = Math.max(10, Math.hypot(px-bx,py-by));
-      const distance = Math.hypot((px-x)/Math.max(12,r*pet.W/pet.H), (py-y)/r);
-      if (distance < .95 && distance < nearest) {
+      const p = pet.mesh.localToWorld(V(0, pet.H * 0.48, 0));
+      const [px, py] = S.onScreen(p.x, p.y, p.z);
+      const [bx, by] = S.onScreen(pet.x, pet.g.position.y, pet.z);
+      const r = Math.max(10, Math.hypot(px - bx, py - by));
+      const distance = Math.hypot((px - x) / Math.max(12, (r * pet.W) / pet.H), (py - y) / r);
+      if (distance < 0.95 && distance < nearest) {
         nearest = distance;
         f = pet;
       }
     }
-    const c = seats.has(f) ? null : hit.card;
+    // (the flower in her hand: out of it again, to a tree, a head, the grass)
+    const from = seats.has(f) ? null : hit.object.userData.inHand;
+    const mine = from && from.holds();
+    const held = mine && nameOf(mine.def || plants[mine.kind]);
+    if (from && !held) return null;
+    const c = seats.has(f) || from ? null : hit.card;
     const blossom = plantOf(c);
-    if (blossom) f = stems.find(o => !o.g.visible) || newStem();
+    if (blossom || held) f = stems.find(o => !o.g.visible) || newStem();
+    if (held) [f.x, f.y, f.z] = [girl.x, girl.y || 0, girl.z];
     // A tall foreground card can intercept a drag over a smaller animal.
     // Keep the original hit for taps, even when the drag selects a pet.
     if (!blossom && !seats.has(f) && !props.includes(f) && !f?.fall) {
@@ -636,12 +665,28 @@ export function playTable(S, animals) {
       return null;
     if (seats.has(f) && (f.lift || f.lean)) return null;
     const tap = hit.object.userData.tap;
-    let before, dest, timer, moved = false;
+    let before,
+      dest,
+      timer,
+      moved = false,
+      reaching = false;
     const passengers = [];
+    // she holds her hands out for what the finger brings
+    function reach(on) {
+      if (on && !girl.poseName && !girl.walking) {
+        girl.poseName = 'hold';
+        reaching = true;
+      } else if (!on && reaching) {
+        if (girl.poseName === 'hold') girl.poseName = null;
+        reaching = false;
+      }
+    }
     function reset() {
       clearTimeout(timer);
       shadow.visible = false;
+      reach(false);
       if (!before) return;
+      if (held) from.back(mine, seenAt());
       if (fall) fall.lifted = false;
       if (blossom) c.lift(false);
       for (const [child, pos, order, depth, cast] of passengers) {
@@ -661,18 +706,44 @@ export function playTable(S, animals) {
       f.mat.depthTest = before.depth;
       f.g.visible = before.visible;
     }
-    let pointerX = x, pointerY = y;
+    let pointerX = x,
+      pointerY = y,
+      eased = null; // (where a flower or a fallen thing is drawn on its way after the finger)
+    // (the thing as it is drawn now, in the world: it goes on from there)
+    function seenAt() {
+      const p = f.g.position;
+      return {
+        x: p.x,
+        y: p.y,
+        z: p.z,
+        h: f.H * f.g.scale.y,
+        flip: Math.sign(f.mesh.scale.x || 1),
+        tilt: f.g.rotation.z
+      };
+    }
+    /** what the finger carries goes to `f.g.position` softly: from where it stood to the finger, and to and from the places
+     *  that pull at it (her hands, a tree). It used to leap there in one frame */
+    function soften(big) {
+      const now = performance.now();
+      if (!eased) eased = { p: before.p.clone(), k: 1, at: now };
+      const q = 1 - Math.exp(-Math.min(0.05, (now - eased.at) / 1000) * 22);
+      eased.at = now;
+      eased.p.lerp(f.g.position, q);
+      eased.k += (big - eased.k) * q;
+      f.g.position.copy(eased.p);
+      f.g.scale.setScalar(eased.k);
+    }
     const drag = {
       lifted: false,
       refresh() {
         drag.move(pointerX, pointerY);
       },
-      move(cx, cy, held = false) {
+      move(cx, cy, still = false) {
         pointerX = cx;
         pointerY = cy;
         if (Math.hypot(cx - x, cy - y) >= 5) moved = true;
         if (!drag.lifted) {
-          if ((!held && !moved) || fall?.gone || c?.gone) return;
+          if ((!still && !moved) || fall?.gone || c?.gone || (held && from.holds() !== mine)) return;
           clearTimeout(timer);
           drag.lifted = true;
           if (fall) fall.lifted = true;
@@ -688,10 +759,20 @@ export function playTable(S, animals) {
             depth: f.mat.depthTest,
             visible: f.g.visible
           };
-          if (blossom) {
-            c.lift(true);
-            f.become(bloom(blossom, c.v));
+          if (blossom) c.lift(true);
+          if (blossom || held) {
+            // (where the flower is drawn now, in the bed or in her hand)
+            hit.object.updateWorldMatrix(true, false);
+            const at = hit.object.localToWorld(blossom ? V(c.x, c.y, c.z) : V(0, 0, 0));
+            eased = { p: at, k: 1, h: blossom ? c.H : hit.object.scale.y, at: performance.now() };
+          }
+          if (held) from.takeOut();
+          if (blossom || held) {
+            f.become(bloom(blossom || held, held ? mine.v : c.v));
             f.g.visible = true;
+            // (as it stood there: mirrored or not, and as tall)
+            f.face = f.mesh.scale.x = blossom ? (c.flip ? -1 : 1) : 1;
+            eased.k = eased.h / f.H;
           }
           if (seats.has(f)) f.perched = true;
           for (const child of anchors.keys()) {
@@ -717,10 +798,12 @@ export function playTable(S, animals) {
         if (p) f.g.position.copy(p);
         f.g.rotation.z = 0.14 * Math.tanh((cx - x) / 80);
         if (!moved) {
+          if (!seats.has(f)) soften(Math.max(1.13, 0.46 / f.H));
           for (const [child, pos] of passengers) child.g.position.copy(pos).sub(before.p).add(f.g.position);
           return;
         }
-        dest = destination(f, cx, cy, blossom || f.flower);
+        dest = destination(f, cx, cy, blossom || held || f.flower);
+        reach(dest?.name === 'hand');
         shadow.visible = !!dest;
         if (dest) {
           const landing = point(dest, f);
@@ -732,12 +815,14 @@ export function playTable(S, animals) {
           shadow.material.depthTest = !snap;
           shadow.renderOrder = 90;
           if (snap) {
-            f.with = dest.host ? dest.host : dest.name === 'head' ? girl : null;
+            f.with = dest.host ? dest.host : dest.name === 'head' || dest.name === 'hand' ? girl : null;
             f.g.position.copy(landing);
-            if (!dest.tree && !(seats.has(f) && (dest.name === 'head' || seats.has(dest.host)))) f.g.position.y += 0.18;
+            if (!dest.tree && dest.name !== 'hand' && !(seats.has(f) && (dest.name === 'head' || seats.has(dest.host))))
+              f.g.position.y += 0.18;
             f.g.rotation.z = 0;
           }
         }
+        if (!seats.has(f)) soften(Math.max(1.13, 0.46 / f.H));
         for (const [child, pos] of passengers) child.g.position.copy(pos).sub(before.p).add(f.g.position);
         follow(f);
         for (const [child] of passengers) follow(child);
@@ -762,19 +847,28 @@ export function playTable(S, animals) {
           return;
         }
         drag.move(cx, cy);
+        const seen = seenAt();
         reset();
         if (!dest) return;
         if (dest.name === 'feed') {
           if (S.food.offer(fall, dest.host)) detach(f);
           return;
         }
+        if (held) {
+          // (put back where it came from: reset did that already)
+          if (dest.name === 'hand' || from.holds() !== mine) return;
+          from.takeOut();
+          f.flower = [held, mine.v];
+          f.g.visible = true;
+        }
         if (blossom) {
+          if (dest.name === 'hand' && c.toHand(seen)) return;
           c.pluck();
           f.flower = [blossom, c.v];
           f.g.visible = true;
         }
         if (seats.has(f) && dest.host && seats.has(dest.host)) restack(f, dest);
-        else place(f, dest);
+        else place(f, dest, seen);
         save();
       }
     };

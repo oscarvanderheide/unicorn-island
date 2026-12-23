@@ -206,9 +206,9 @@ const DRINKS = 4;
  *  baby cow, but all the animals and also all the people". Whoever she taps with it in her hands drinks from it in three
  *  gulps, the milk in the bottle goes down a quarter, and they are left with a milk moustache (and most with a burp). Empty,
  *  it goes back under the churn's tap, where it fills up again.
- *  post: [x, z, y] where it stands; calf: the calf's wanderer (candy.js); gate: [x, z] in the pen's gap, where the calf
- *  comes to drink while she is outside with the bottle; churnAt: [x, z] */
-export function bottle(S, [px, pz, py], calf, gate, churnAt) {
+ *  post: [x, z, y] where it stands; calf: the calf's wanderer (candy.js), which stands still while she has the bottle;
+ *  churnAt: [x, z] */
+export function bottle(S, [px, pz, py], calf, churnAt) {
   const { girl, sfx } = S,
     me = {},
     f = S.figure('melkfles', THINGS.melkfles),
@@ -217,8 +217,7 @@ export function bottle(S, [px, pz, py], calf, gate, churnAt) {
   f.thing = churn.thing = true;
   [churn.x, churn.z] = S.at(churnAt);
   S.solid({ x: churnAt[0], z: churnAt[1], r: 0.16 });
-  const [gx, gz] = S.at(gate),
-    c = calf.f;
+  const c = calf.f;
   const way = S.glide();
   let inHand = false;
   let held = false,
@@ -277,7 +276,7 @@ export function bottle(S, [px, pz, py], calf, gate, churnAt) {
         held = true;
         f.with = girl;
         sfx.hop();
-        // the calf has seen the milk: a moo, and it trots to the gate
+        // the calf has seen the milk: a moo, and it waits where it is for her (Oscar, 2026-12-24: it walked to her)
         c.hopV = 2.2;
         sfx.moo();
       },
@@ -287,8 +286,7 @@ export function bottle(S, [px, pz, py], calf, gate, churnAt) {
   };
   f.onTap = churn.onTap = take;
   const had = c.onGift;
-  // (she stands a step from the calf's place in the gate; from everybody else beside them, room for the bottle between)
-  const outside = () => girl.z > gz + 0.35;
+  // (she stands a step from them, room for the bottle between)
   c.feedAt = () => held && left > 0 && [c.x, c.z];
   c.onGift = kind => kind === 'melkfles' || (had ? had(kind) : false);
   S.offer(
@@ -368,7 +366,7 @@ export function bottle(S, [px, pz, py], calf, gate, churnAt) {
   return {
     busy: () => !!drink || held,
     /** who drinks, or waits for her to come with it, stands still */
-    still: w => (!!drink && drink.f === w) || (held && wanted === w) || (held && w === c && outside()),
+    still: w => (!!drink && drink.f === w) || (held && wanted === w) || (held && w === c),
     state: () => ({
       held,
       drinking: drink ? drink.f.name : null,
@@ -405,20 +403,9 @@ export function bottle(S, [px, pz, py], calf, gate, churnAt) {
       if (held) {
         if (wanted && (wait -= dt) < 0) wanted = null;
         if (wanted) wanted.walking = false;
-        if (outside() && left > 0 && wanted !== c) {
-          // the calf waits in the gate, looking out at her
-          const dx = gx - c.x,
-            dz = gz - c.z,
-            l = Math.hypot(dx, dz);
-          if (l > 0.06) {
-            const v = Math.min(l, 1.6 * dt);
-            c.walking = S.move(c, (dx / l) * v, (dz / l) * v);
-            c.face = dx < 0 ? -1 : 1;
-          } else {
-            c.walking = false;
-            c.face = girl.x < c.x ? -1 : 1;
-          }
-        } else if (outside()) c.walking = false;
+        // the calf stands and looks her way until she brings the bottle
+        c.walking = false;
+        if (!S.playing()) c.face = girl.x < c.x ? -1 : 1;
         f.g.visible = !S.playing();
         girl.poseName = 'hold';
         const h = S.hand();

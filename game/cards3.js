@@ -2590,6 +2590,7 @@ export const CARDS3 = {
     draw: drawKind,
     frames: 9,
     size: 1.1,
+    person: true,
     does: ['stand', 'walk', 'walk', 'cheer', 'cheeks full', 'a gumball', 'puzzled', 'hands out', 'hands out']
   }
 };

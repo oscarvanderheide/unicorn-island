@@ -2,6 +2,7 @@
 // same doll as the musicians (people2.js, STYLE.md): the postman on his round, the window lady at her window, the village
 // cat on a windowsill, and the letters the postman drops, each in the colour of the house it belongs to. All face
 // right (the world flips them). Drawn at 200 units a step. The sheet is people3.html.
+import { NESTFOLK, NEST_SPOTS, CHICK } from './nestcards.js';
 import { E, S, C, U, P, piece, ink, line } from './cut.js';
 import { head, arm, leg, sleeve, hand, hairTop, round, strip, turn, put, SKIN } from './people2.js';
 
@@ -277,9 +278,9 @@ function drawPlukster(g, f) {
     HC = [cx + 6, 96];
   leg(g, sk2, shoe2, [cx - 12, 262], [cx - 12, 284], [cx - 12, 302], 8);
   leg(g, sk, shoe, [cx + 14, 262], [cx + 14, 284], [cx + 14, 303], 8);
-  // the far arm, out to the basket
-  sleeve(g, DRESS2, [cx - 6, 170], [cx + 30, 214], [cx + 70, 214]);
-  hand(g, sk2, [cx + 72, 214], 9);
+  // the far arm, round the paper cone she holds (a card of its own, flowerlady.js)
+  sleeve(g, DRESS2, [cx - 6, 170], [cx + 30, 212], [cx + 62, 218]);
+  hand(g, sk2, [cx + 64, 218], 9);
   piece(
     g,
     DRESS,
@@ -321,9 +322,9 @@ function drawPlukster(g, f) {
     ),
     0.4
   );
-  // the near arm, under the basket
-  sleeve(g, DRESS, [cx + 14, 170], [cx + 26, 222], [cx + 48, 226]);
-  hand(g, sk, [cx + 50, 226], 10);
+  // the near arm, to the same hold
+  sleeve(g, DRESS, [cx + 14, 170], [cx + 28, 222], [cx + 58, 224]);
+  hand(g, sk, [cx + 62, 222], 10);
   head(g, HC[0], HC[1], f === 1 ? -0.08 : 0, {
     skin: [sk, sk2],
     ear: true,
@@ -560,7 +561,7 @@ function drawHaarbloem(g) {
 // hang below the sill by its front paws.
 // 0 sits and looks at you, 1 eyes shut, tail up (stroked), 2 and 3 crouches to jump, its behind wiggling, 4 in the air, 5 lands
 // on its front paws, 6 sits up very straight, 7 washes a paw, 8 and 9 hang from the sill, hind legs kicking, 10 to 12 stroked:
-// leans over further and further, 13 and 14 walks
+// leans over further and further, 13 and 14 walks, 15 and 16 flat on its belly, its eyes going round and stars over its head
 export const CAT = { cx: 100, sill: 156, unit: 290, w: 262, h: 264 };
 // from the side: the body (its behind, its chest; how thick), the legs (hind, hind, front, front: from, to), the tail, the head
 const CAT_SIDE = {
@@ -672,6 +673,7 @@ function drawDorpskat(g, f) {
     O2 = '#C97A38',
     cx = CAT.cx,
     B = CAT.sill,
+    splat = f >= 15,
     hang = f === 8 || f === 9,
     side = CAT_SIDE[f],
     lean = { 6: -0.03, 10: 0.22, 11: 0.5, 12: 0.74 }[f] || 0,
@@ -680,7 +682,20 @@ function drawDorpskat(g, f) {
   // (leaning: the whole cat slants over its own feet, more the higher up)
   if (lean) g.transform(1, 0, -lean, 1 - lean * 0.22, lean * B, lean * 0.22 * B);
   // the tail: curled round its feet, or up with a curl at the tip
-  if (side)
+  if (splat)
+    piece(
+      g,
+      O2,
+      strip(
+        [
+          [cx - 34, B - 14],
+          [cx - 62, B - 22],
+          [cx - 76, B - 12]
+        ],
+        7
+      )
+    );
+  else if (side)
     piece(
       g,
       O2,
@@ -744,7 +759,14 @@ function drawDorpskat(g, f) {
         7
       )
     );
-  if (side) {
+  if (splat) {
+    // all four legs out to the sides, its belly on the ground
+    for (const d of [-1, 1]) {
+      piece(g, O2, C(cx + d * 22, B - 14, cx + d * 58, B - 9, 9, 8));
+      piece(g, O, C(cx + d * 16, B - 10, cx + d * 44, B - 1, 9, 8.5));
+    }
+    piece(g, O, E(cx, B - 14, 40, 15));
+  } else if (side) {
     const [h1, h2, f1, f2] = side.legs.map(([a, b, c, d]) => C(cx + a, B + b, cx + c, B + d, 8.5, 7.5)),
       { rump, chest, r } = side;
     piece(g, O2, h2, 0.6);
@@ -800,8 +822,8 @@ function drawDorpskat(g, f) {
     ink(g, O2, U(C(cx - 30, B - 46, cx - 18, B - 44, 2.6), C(cx - 32, B - 30, cx - 20, B - 28, 2.6)));
   }
   // the head: round, two ears, stripes on the forehead
-  const hx = cx + (side ? side.head[0] : 4),
-    hy = side ? B + side.head[1] : B - (hang ? 26 : f === 6 ? 98 : 92),
+  const hx = cx + (side ? side.head[0] : splat ? 2 : 4),
+    hy = splat ? B - 36 : side ? B + side.head[1] : B - (hang ? 26 : f === 6 ? 98 : 92),
     back = hang ? 9 : 0; // (ears back, in a fright)
   g.save();
   if (f === 7) {
@@ -844,12 +866,25 @@ function drawDorpskat(g, f) {
   piece(g, O, E(hx, hy, 32, 28));
   ink(g, O2, U(C(hx - 6, hy - 26, hx - 4, hy - 14, 2.4), C(hx + 6, hy - 26, hx + 4, hy - 14, 2.4)));
   piece(g, CREAM, E(hx + 2, hy + 12, 14, 9), 0.4);
-  const eyes = side ? 'open' : f === 1 || f === 7 || f >= 10 ? 'shut' : f === 6 || hang ? 'wide' : 'open';
+  const eyes = splat
+    ? 'round'
+    : side
+      ? 'open'
+      : f === 1 || f === 7 || f >= 10
+        ? 'shut'
+        : f === 6 || hang
+          ? 'wide'
+          : 'open';
   for (const [ex, gx] of [
     [hx - 12, hx - 10.6],
     [hx + 12, hx + 13.4]
   ]) {
-    if (eyes === 'shut')
+    if (eyes === 'round') {
+      // (each its own way)
+      const a = (f === 15 ? 0.6 : 3.7) + (ex > hx ? 2.2 : 0);
+      ink(g, '#FCF8F1', E(ex, hy, 9.5, 9.5));
+      ink(g, DARK, E(ex + Math.cos(a) * 4.5, hy + Math.sin(a) * 4.5, 3.6, 3.6));
+    } else if (eyes === 'shut')
       line(g, DARK, 2.4, [
         [ex - 6, hy + 2],
         [ex, hy - 3],
@@ -875,6 +910,27 @@ function drawDorpskat(g, f) {
   );
   if (hang) ink(g, '#8A3D4C', E(hx + 1, hy + 17, 3.6, 4));
   ink(g, 'rgba(240,120,140,.4)', U(E(hx - 18, hy + 10, 5, 3.5), E(hx + 20, hy + 10, 5, 3.5)));
+  if (splat) {
+    piece(g, '#E37D96', E(hx + 5, hy + 24, 5, 7), 0.4);
+    // three stars going round over its head
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * 6.283 + (f === 15 ? 0.3 : 1.35),
+        sx = hx + Math.cos(a) * 34,
+        sy = hy - 56 + Math.sin(a) * 9;
+      piece(
+        g,
+        GOLD,
+        P(
+          Array.from({ length: 10 }, (_, k) => {
+            const b = (k / 10) * 6.283 - 1.571,
+              rr = k % 2 ? 4.2 : 9.5;
+            return [sx + Math.cos(b) * rr, sy + Math.sin(b) * rr];
+          })
+        ),
+        0.4
+      );
+    }
+  }
   // a paw at its mouth, to wash
   if (f === 7) {
     piece(g, O, C(hx + 24, hy + 46, hx + 15, hy + 18, 9, 9));
@@ -887,6 +943,41 @@ function drawDorpskat(g, f) {
       piece(g, O, C(cx + 4 + d * 38, B + 14, cx + 4 + d * 40, B - 3, 8, 8.5));
       piece(g, CREAM, E(cx + 4 + d * 40, B - 4, 9.5, 7), 0.5);
     }
+}
+/** what the cat thinks of on the last roof: the nest with the three baby birds. The puffs come from the left, from beside its
+ *  cheek (`tip`: how far down the smallest is), and the cloud hangs lower: over its head the picture ends */
+export const CAT_THOUGHT = { w: 330, h: 190, tip: 24, unit: 235 };
+function drawKattengedachte(g) {
+  const cloud = k =>
+    U(
+      E(205, 98, 92 * k, 68 * k),
+      E(135, 104, 42 * k, 38 * k),
+      E(275, 104, 40 * k, 38 * k),
+      E(172, 50, 46 * k, 36 * k),
+      E(240, 50, 46 * k, 36 * k),
+      E(205, 146, 62 * k, 32 * k)
+    );
+  piece(g, '#E2D6C1', cloud(1), 0.6);
+  ink(g, WHITE, cloud(0.93));
+  for (const [x, y, r] of [
+    [18, 24, 7],
+    [40, 38, 11],
+    [70, 58, 15]
+  ]) {
+    piece(g, '#E2D6C1', E(x, y, r, r * 0.9), 0.4);
+    ink(g, WHITE, E(x, y - 1, r * 0.82, r * 0.72));
+  }
+  const { nestvogel, nestkaart } = NESTFOLK;
+  g.save();
+  g.translate(125, 32);
+  for (const [i, [x, y]] of NEST_SPOTS.entries()) {
+    g.save();
+    g.translate(x - CHICK.cx, y - CHICK.cy);
+    nestvogel.draw(g, i === 1 ? 1 : 0);
+    g.restore();
+  }
+  nestkaart.draw(g, 0);
+  g.restore();
 }
 
 /* ---------- the letters ---------- */
@@ -1296,7 +1387,15 @@ export const PEOPLE3 = {
   },
   // the fruit picker by the cart in the orchard (loosefruit.js, props.js stall): her basket is a card of its own in her
   // arms, so that what she is given can lie in it
-  plukster: { w: 220, h: 320, draw: drawPlukster, frames: 2, size: 1.55, does: ['holds her basket', 'glad'], feet: 90 },
+  plukster: {
+    w: 220,
+    h: 320,
+    draw: drawPlukster,
+    frames: 2,
+    size: 1.55,
+    does: ['holds out her hands', 'glad'],
+    feet: 90
+  },
   postbode: {
     w: 224,
     h: 330,
@@ -1336,7 +1435,7 @@ export const PEOPLE3 = {
     w: CAT.w,
     h: CAT.h,
     draw: drawDorpskat,
-    frames: 15,
+    frames: 17,
     still: true,
     size: CAT.h / CAT.unit,
     does: [
@@ -1354,12 +1453,24 @@ export const PEOPLE3 = {
       'leans more',
       'nearly off',
       'walks',
-      'walks'
+      'walks',
+      'fell',
+      'fell'
     ],
     feet: CAT.cx
   }
 };
 export const PROPS3 = {
+  kattengedachte: {
+    w: CAT_THOUGHT.w,
+    h: CAT_THOUGHT.h,
+    draw: drawKattengedachte,
+    frames: 1,
+    size: CAT_THOUGHT.h / CAT_THOUGHT.unit,
+    still: true,
+    thing: true,
+    does: ['the birds!']
+  },
   haarbloem: { w: 104, h: 128, draw: drawHaarbloem, frames: 1, size: 0.42, still: true, thing: true, does: ['stands'] },
   brief: {
     w: 120,

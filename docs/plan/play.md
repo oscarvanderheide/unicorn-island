@@ -72,12 +72,35 @@ weird way or in things like walls or trees." A first round (all mine; more islan
 every island (watcher.js; where, `WATCH` in paper.js): crouched behind a little heap of that island's own stuff (a bush in
 the village, ferns and leaves in the forest, hay on the meadow, sand with a spade on the beach, candy floss on the rainbow
 island, a clipped hedge ball at the castle, a snowdrift on the snow island), only his hat and his binoculars over it, a
-little way off the island's birds he is watching (ducks, owl, lamb, gull, flamingos, peacock, penguins). A tap on him or
-the heap: up he pops, startled, then waves, then ducks down again peeking. Always the same; nothing counts him. While
+little way off the island's birds he is watching (ducks, owl, lamb, gull, flamingos, peacock, penguins). (Until 2026-12-23 a tap only
+made him pop up and wave; what he does now: "He is looking for a unicorn", below.) Nothing counts him. While
 he is out of a tree (dazed, waving, running off) his heap stands empty, so there is only ever one of him. His spots were
 found by a script: at least 1.6 from any figure (people, animals, figure props) and with ground 1.3 to every side; the
 shots were checked by eye for walls, ponds, trees and igloos. Test: `tests/t-paper-watcher.mjs` (`SETS=...`; on the first
 island also the tree tumble). The heaps, the spots and the peek drawing are mine.
+
+### He is looking for a unicorn (2026-12-23)
+
+Oscar: "this guy hiding is missing part of his arms. he appears on all islands but doesnt really have some sort of overarching
+purpose or interesting interactions. im sure u can create something funny". What follows is Claude's.
+
+- **His arms** were printed on (`line()`), so only the hands were cut out of the card. He is drawn anew in `watchercards.js`, for the
+  tree tumble too. All his drawings on one sheet: `tests/watchmansheet.html`.
+- **What he is after**: a unicorn. When hers is near he always happens to look the other way. Asked, he holds up his own drawing of
+  one, looks round, and shrugs. That needs no unicorn, so it works from the first day.
+- **Each island its own joke**, a beat further with every tap (`JOKES` in `watcher.js`). No camera, nothing saved, no order.
+- **Village**: his bush gets up on two boots and tiptoes to another spot (away from her; only where there is room); a tap on the way and
+  it is just a bush; the next time it goes home.
+- **Forest** (moved to the beech clearing's east side): a fir among the firs, eyes shut; it looks; then its needles tickle, it sneezes them all off
+  and stands in striped underwear behind his picture.
+- **Meadow** (moved to the open grass at the corn's edge): a corn cob on his hat for a horn, he neighs; two birds eat the horn.
+- **Beach**: his hat gets up, a crab lives in it; he pats his bare head; the next tap it comes home.
+- **Candy island**: a bite of his floss with each tap, until a thin lollipop is all he has to hide behind; then it grows back.
+- **Castle**: a statue on a foot of its own by the lake path: looks, scratches its nose, stands in another way twice, asks.
+- **Snow**: a snowman. Her unicorn walks up and eats the carrot (`S.uni.stay`, so it is hers again the moment she wants it), they
+  look at each other, the snow flies off, he is beside himself; from then on, until the page is loaded anew, he looks at it. Without a unicorn he
+  shivers his snow and nose off and asks.
+- Test with pictures: `t-paper-watchman.mjs` (`SETS=dorp TAPS=3`, `NOUNI=1`, `AGAIN=1` a second tap on the way).
 
 ### Who likes what (Oscar, 2026-12-03)
 

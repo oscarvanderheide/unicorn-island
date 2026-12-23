@@ -1,5 +1,6 @@
 // One figure's row of a sheet, big: SHEET=people3 ROW=dorpskat
 export default async function (t) {
+  (await import('node:fs')).mkdirSync('tmp-shots', { recursive: true });
   const port = process.env.SERVE || 8765, { SHEET = 'people3', ROW = 'dorpskat' } = process.env;
   await t.send('Emulation.setDeviceMetricsOverride', { width: 1500, height: 900, deviceScaleFactor: 1, mobile: false });
   await t.go(`http://127.0.0.1:${port}/game/${SHEET}.html?debug`);

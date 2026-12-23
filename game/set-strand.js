@@ -25,7 +25,7 @@ import {
   sandBump,
   WATER_Y
 } from './kit.js';
-import { way, ground } from './paths.js';
+import { loosewood } from './paths.js';
 import { shore, meadow, bouquet, pinwheel, bench, lantern, GROUND } from './props.js';
 import { palm, parasol, sandcastle } from './beach.js';
 import { lighthouse } from './lighthouse.js';
@@ -39,6 +39,7 @@ import { findSpots, inOval, plantAt, beachGrass, starfish, driftwood, rowboat } 
 import { leapGap, SNORKEL } from './gear.js';
 import { bubbleOver } from './bubble.js';
 import { frisbee, kite } from './toys.js';
+import { sandField } from './sandfield.js';
 import { digging, sealBall, iceCream, lifeguard, sunbather } from './beach2.js';
 import { CARDS3 } from './cards3.js';
 import { lagoon } from './lagoon.js';
@@ -191,11 +192,14 @@ export default {
     };
     const duneSand = (c, s2) => paper(c, { map: sandMap, bump: sandBump, seed: s2 });
     shore(S, [
-      [SAND, H_SAND, 0.55, GROUND.sand],
       [DUNE, H_DUNE, 0.32, GROUND.grass],
       [DUNETOP, H_TOP, H_TOP - H_DUNE, GROUND.high],
       [RIDGE, H_RIDGE, H_RIDGE - H_SAND, paper('#f1dcac', { map: sandMap, bump: sandBump })]
     ]);
+    // (the dry sand is a card of its own, not glued to the rest: where she digs, a piece of it is left out, sandfield.js)
+    const dryCard = slab(SAND, H_SAND, 0.55, GROUND.sand, edgeMat);
+    dryCard.userData.live = true;
+    root.add(dryCard);
     // Like the farm, light one continuous sheet by the normals of its slopes.
     {
       const pos = [],
@@ -383,7 +387,14 @@ export default {
     const perchX = JT.x1 - 0.06 - 14 * 1.55;
     const jettyFolk = {
       krabber: crabber(S, -10, JT.z1 + 0.04, DECK),
-      visvrouw: fisherwoman(S, JT.x0 + 0.48, JT.z1 - 0.45, -1, [perchX, JT.z0, DECK + 0.2], [JT.x0 + 1.08, JT.z0 + 0.34, DECK])
+      visvrouw: fisherwoman(
+        S,
+        JT.x0 + 0.48,
+        JT.z1 - 0.45,
+        -1,
+        [perchX, JT.z0, DECK + 0.2],
+        [JT.x0 + 1.08, JT.z0 + 0.34, DECK]
+      )
     };
     // between them, the rod she can fish with herself, three loose planks, and the fish that leap over (pierplay.js)
     const rod = pierRod(S, ROD, DECK, JT.z1 - 0.3, JT.z1),
@@ -482,34 +493,14 @@ export default {
     S.floor(H_RIDGE, RIDGE);
 
     /* ---------------- paths: boards laid on the sand ---------------- */
-    const laid = [];
-    let layer = 0,
-      top = H_SAND; // (the top of the last piece laid)
-    // (the boardwalk's ground gets a cut edge of its own colour: where a way runs into the square or into a landing, a pale
-    // one drew a seam across the boards, one piece laid on top of another instead of one boardwalk)
-    const BOARDS_HEX = ground('boards').color.getHexString();
-    const lay = (pts, c, y = H_SAND) => {
-      const up = 0.015 + layer++ * 0.003;
-      const m = typeof c === 'string' ? P(c) : c;
-      root.add(slab(pts, y + up, up, m, m.color && m.color.getHexString() === BOARDS_HEX ? m : whiteEdge));
-      laid.push(pts);
-      top = y + up;
-      return pts;
-    };
-    const WOODS = ['#d9b98c', '#cfac7c', '#e2c59c', '#c8a676'];
-    // a board across a way, on the piece laid last: [middle, which way the way runs (a unit), half its length, half its
-    // width]. A sliver of paper printed on it, no edge of another colour, like the boardwalk's own boards (paths.js; Oscar
-    // found raised pieces "like walking on lego")
-    const board = ([x, z], [ax, az], hl, hw, k) => {
-      const m = P(WOODS[k % WOODS.length]),
-        pts = [
-          [x - az * hl - ax * hw, z + ax * hl - az * hw],
-          [x - az * hl + ax * hw, z + ax * hl + az * hw],
-          [x + az * hl + ax * hw, z - ax * hl + az * hw],
-          [x + az * hl - ax * hw, z - ax * hl - az * hw]
-        ];
-      root.add(slab(pts, top + 0.004, 0.004, m, m));
-    };
+    // (only planks, straight on the sand, no strip of paper under them: paths.js. `laid`: where they lie, so nothing grows, lies
+    // or is dug there. The long way first; a side way begins at its side)
+    const laid = [],
+      wood = loosewood(root, groundAt),
+      run = (line, w, seed) => {
+        laid.push(ribbon(line, w, seed));
+        wood.way(line, w, seed);
+      };
     // where a way leaves the jetty it is as wide as the planks and narrows to its own width over a
     // step or so, boards laid across all the way (Oscar on the meadow: "the bridge is wider than the start of the path")
     const FLARE = 1.3;
@@ -517,13 +508,13 @@ export default {
       const side = [],
         wide = f => N.half - 0.03 + (N.path / 2 - (N.half - 0.03)) * f * f * (3 - 2 * f); // (a soft curve in, not a straight funnel)
       for (let k = 0; k <= 8; k++) side.push([N.tIn - 0.07 - (k / 8) * (FLARE - 0.05), wide(k / 8)]);
-      lay([...side.map(([t, h]) => N.at(t, h)), ...side.reverse().map(([t, h]) => N.at(t, -h))], ground('boards'));
-      for (let t = N.tIn - 0.2, k = 0; t > N.tIn - FLARE + 0.15; t -= 0.34, k++)
-        board(N.at(t), [-N.u[0], -N.u[1]], wide((N.tIn - 0.02 - t) / FLARE) * 0.92, 0.125, k + 1);
+      laid.push([...side.map(([t, h]) => N.at(t, h)), ...side.reverse().map(([t, h]) => N.at(t, -h))]);
+      for (let t = N.tIn - 0.2, k = 0; t > N.tIn - FLARE + 0.15; t -= 0.31, k++)
+        wood.put([...N.at(t), -N.u[0], -N.u[1], wide((N.tIn - 0.02 - t) / FLARE) * 0.95, 0.125], k + 1);
     }
     const from = N => N.at(N.tIn - FLARE + 0.02); // (a way starts where its landing has narrowed)
     const FOOT = [landing, ZC]; // (where the stair over the dune comes down onto the sand)
-    // the side ways first, the long one over their ends: to the water, between the sandcastle and the ice cream; to the bar;
+    // to the water, between the sandcastle and the ice cream; to the bar;
     // and the boardwalk itself, south round the green dune in one lazy bend, past the bar, round the lighthouse rock's foot
     // to the boat
     const WAYS = [
@@ -555,7 +546,10 @@ export default {
         from(NJ)
       ]
     ];
-    WAYS.forEach((line, i) => way(root, lay, line, i === 2 ? 0.85 : 0.8, [535, 536, 531][i], 'boards'));
+    // the plank floor before the bar, where they dance
+    laid.push(rect(-2.5, -6.15, 2.5, -4.35));
+    for (let k = 0; k < 6; k++) wood.put([0, -6.0 + k * 0.3, 0, 1, 2.42, 0.135], k + 2);
+    for (const i of [2, 0, 1]) run(WAYS[i], i === 2 ? 0.85 : 0.8, [535, 536, 531][i]);
     // west: up onto the green dune, two treads at its edge, and across it to the foot of the kite's top
     {
       const a = [-7.1, -2],
@@ -565,7 +559,7 @@ export default {
       let s = 0;
       while (s < l && !inPoly(DUNE, a[0] + d[0] * s, a[1] + d[1] * s)) s += 0.02;
       const E = t => [a[0] + d[0] * (s + t), a[1] + d[1] * (s + t)];
-      way(root, lay, [[-5.2, -0.85], [-6.4, -1.3], [-7.2, -2.1], E(-0.66)], 0.7, 533, 'boards');
+      run([[-5.2, -0.85], [-6.4, -1.3], [-7.2, -2.1], E(-0.66)], 0.7, 533);
       [
         [-0.64, -0.34, H_SAND + 0.11],
         [-0.34, -0.02, H_SAND + 0.22]
@@ -578,15 +572,12 @@ export default {
             [p1[0] - d[1] * w, p1[1] + d[0] * w],
             [p0[0] - d[1] * w, p0[1] + d[0] * w]
           ];
-        root.add(slab(pts, h, h - H_SAND + 0.02, P(WOODS[1]), edgeMat));
+        root.add(slab(pts, h, h - H_SAND + 0.02, P('#cfac7c'), edgeMat));
         S.floor(h, pts);
         laid.push(pts);
       });
-      way(root, lay, [E(0.02), [-8.75, -4.0], [-8.75, -4.75], [-9.75, -5.3]], 0.7, 534, 'boards', H_DUNE);
+      run([E(0.02), [-8.75, -4.0], [-8.75, -4.75], [-9.75, -5.3]], 0.7, 534);
     }
-    // the plank floor before the bar, where they dance
-    lay(rect(-2.5, -6.15, 2.5, -4.35), ground('boards'));
-    for (let k = 0; k < 6; k++) board([0, -6.0 + k * 0.3], [0, 1], 2.42, 0.135, k + 2);
     // towels, striped: [middle, turned by, long, wide, its colour]. The family's at the dune's foot, the swimmers' by the lagoon
     for (const [x, z, a, w, d, c] of [
       [-10.4, 2.45, 0.08, 1.8, 0.95, '#e98f8f'],
@@ -610,7 +601,7 @@ export default {
       root.add(slab(blob(x, z, rx, rz, 901 + i, 12, 0.12), H_SAND + h, h + 0.72, P('rock2'), P('rock')));
       S.solid({ x, z, r: rx });
     }
-    S.floor(H_SAND, SAND, 0.22);
+    const dryFloor = S.floor(H_SAND, SAND, 0.22);
 
     /* ---------------- things ---------------- */
     // the gull's bucket game, on the open sand west of the sandcastle: three upturned buckets, its fish under one (gullgame.js)
@@ -657,11 +648,17 @@ export default {
         ]),
         { speed: 2.4, hop: 0.8, gap: 1.0, hello: () => S.sfx.click() }
       ), // the beach's companion: it scuttles after her (companion.js)
-      schildpad: turtle(S, -7.5, 4.7, [
-        [-7.5, 4.7],
-        [-6.3, 3.9],
-        [-10.2, 5.8]
-      ], q => [live.krab, live.zeehond].some(o => o.f.with === q) || S.girl.with === q),
+      schildpad: turtle(
+        S,
+        -7.5,
+        4.7,
+        [
+          [-7.5, 4.7],
+          [-6.3, 3.9],
+          [-10.2, 5.8]
+        ],
+        q => [live.krab, live.zeehond].some(o => o.f.with === q) || S.girl.with === q
+      ),
       meeuw: gull(S, [
         [perch[0][0], perch[0][1], DECK + 0.9],
         [perch[1][0], perch[1][1], DECK + 0.9],
@@ -676,7 +673,10 @@ export default {
     const SANDY = ['#ecd3a0', '#f7ecd0', '#e2c58a'];
     const steps = prints(S, {
       on: (x, z) =>
-        inPoly(SAND, x, z) && !inPoly(DUNE, x, z) && Math.abs((S.heightAt(...S.at([x, z])) ?? 99) - H_SAND) < 0.03,
+        inPoly(SAND, x, z) &&
+        !inPoly(DUNE, x, z) &&
+        !laid.some(o => inPoly(o, x, z)) &&
+        Math.abs((S.heightAt(...S.at([x, z])) ?? 99) - H_SAND) < 0.03,
       col: '#c39f62',
       ground: '#ecd3a0',
       life: 40
@@ -734,7 +734,26 @@ export default {
       !laid.some(o => inPoly(o, x, z)) &&
       !pool.has(x, z);
     const treasureSpot = [-8.8, 5.6];
-    const spade = digging(S, -2.0, 3.75, H_SAND, treasureSpot, digOk),
+    // the sand she digs in: a hole, a heap, and she walks down into the one and over the other
+    const sand = sandField(S, {
+      y: H_SAND,
+      box: [-24, -10, 21, 9],
+      floor: dryCard,
+      ground: [root.getObjectByName('slope').material],
+      inside: (x, z) => inPoly(SAND, x, z) && edgeDist(SAND, x, z) > 0.03,
+      open: (x, z) =>
+        inPoly(SAND, x, z) &&
+        edgeDist(SAND, x, z) > 0.1 &&
+        !inPoly(D1, x, z) &&
+        !inPoly(DUNE, x, z) &&
+        !inPoly(ROCK, x, z) &&
+        !inPoly(RIDGE, x, z) &&
+        // (nor so near the boardwalk that thrown sand comes over the ends of its planks)
+        !laid.some(o => inPoly(o, x, z) || edgeDist(o, x, z) < 0.16)
+    });
+    dryFloor.fn = (x, z) => H_SAND + sand.at(x - S.at([0, 0])[0], z - S.at([0, 0])[1]);
+    steps.gone = (x, z) => Math.abs(sand.at(x - S.at([0, 0])[0], z - S.at([0, 0])[1])) > 0.012;
+    const spade = digging(S, -2.0, 3.75, H_SAND, treasureSpot, digOk, sand),
       sealToy = sealBall(S, live.zeehond, [19.9, -5.8], DECK);
     const fishKite = kite(S, -10.75, H_TOP, -5.95, () => true, CARDS3.viskite, 'viskite'); // (the whole beach is windy)
     const kid = toddler(S, -5.95, 5.65, castle);
@@ -994,6 +1013,7 @@ export default {
       }
       for (const [hx, hz] of [[13.2, 1.8]])
         for (const [x, z] of inOval(BR2, hx, hz, 0.5, 0.34, 9, 0.13, sandOk)) shells.push([x, z]);
+      sand.lying.push(...shells);
       shells.forEach(([x, z], k) => {
         const st = slab(
           circlePts(0.05 + BR2() * 0.06, 580 + k, 9).map(([px, pz]) => [px * (1 + BR2() * 0.5), pz]),

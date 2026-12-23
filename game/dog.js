@@ -35,6 +35,7 @@ export function ball(S, x, y, z, color = '#e98f8f', name = 'bal', spec = null) {
   const { girl, sfx } = S,
     [wx, wz] = S.at([x, z]);
   const f = S.figure(name, spec || { w: 64, h: 64, draw: drawBall(color), frames: 1, size: 0.46 });
+  f.noAside = true; // (she kicks it: she does not walk round it, paper.js roundThem)
   f.sink = -f.H / 2;
   f.mesh.position.y = -f.H / 2; // its card hangs from its own middle, so it turns about its middle (turned about its foot, half of every turn was under the ground)
   const b = { x: wx, z: wz, vx: 0, vz: 0, lift: 0, vy: 0, held: null, kicks: 0, roll: 0, f };
@@ -110,7 +111,31 @@ export function dog(S, x, z, theBall = null) {
   f.x = hx;
   f.z = hz;
   f.face = 1;
+  f.gentle = true;
   (S.nudgers = S.nudgers || []).push(f); // (lying fruit is nudged aside as it runs: loosefruit.js)
+  /* Where something is going on that wants looking at (the village's apple run): S.calm = { busy(): is it going on now and is
+     she at it, keep: [x0, z0, x1, z1] ground it stays off, seats: [[x, z], ..] where it may sit and watch, look: x }. Oscar, 2026-12-23: "i like
+     the dog playing with the apples. but its a bit too wild. makes it difficult to concentrate on the gutters and wheel." So it
+     goes after fruit only now and then, one piece, at a trot, and never there */
+  let rest = 6,
+    seat = null;
+  const off = (x, z) => {
+    const k = S.calm && S.calm.keep;
+    return !!k && x > k[0] && x < k[2] && z > k[1] && z < k[3];
+  };
+  /** (x, z), or the nearest spot south of the ground it stays off */
+  const beside = (x, z) => (off(x, z) ? [x, S.calm.keep[3] + 0.1] : [x, z]);
+  /** what is worth running after: her ball always while it rolls; and once it has rested and nothing else is going on, one
+   *  piece of fruit, rolling or lying about, that is not at her feet already */
+  const fun = () => {
+    if (theBall && !theBall.held && theBall.moving() && dist(theBall.x, theBall.z) < 14 && !off(theBall.x, theBall.z))
+      return theBall;
+    if (rest > 0 || (S.calm && S.calm.busy()) || S.playing()) return null;
+    return (S.rollers || [])
+      .filter(b => b.state === 'loose' && !b.held && !off(b.x, b.z))
+      .filter(b => dist(b.x, b.z) < 7 && Math.hypot(b.x - girl.x, b.z - girl.z) > 1.8)
+      .sort((a, b) => dist(a.x, a.z) - dist(b.x, b.z))[0];
+  };
   let chase = theBall,
     mode = 'wait',
     t = 0,
@@ -295,6 +320,7 @@ export function dog(S, x, z, theBall = null) {
   };
   const step = ({ dt }) => {
     t += dt;
+    if (mode !== 'fetch' && mode !== 'bring') rest -= dt;
     sock.step();
     if (S.kennel && !S.kennel.tapFirst) S.kennel.tapFirst = kennelTap;
     if (mode === 'in') {
@@ -353,8 +379,7 @@ export function dog(S, x, z, theBall = null) {
       return;
     }
     if (mode === 'errand') {
-      const r =
-        !job.food && [theBall, ...(S.rollers || [])].find(b => b && !b.held && b.moving() && dist(b.x, b.z) < 14);
+      const r = !job.food && fun() === theBall && theBall;
       if (r && was === 'follow') endJob('ball');
       else if (t > (job.secs || 30) || (was === 'follow' && !S.land(girl.x, girl.z))) endJob('late');
       else {
@@ -383,15 +408,23 @@ export function dog(S, x, z, theBall = null) {
       }
       return;
     }
-    // (the ball, or anything else rolling that is hers to fetch: the stall's apples, loosefruit.js)
+    // (the ball, or now and then a piece of the fruit that lies about: loosefruit.js)
     if (mode === 'follow') {
-      const r = [theBall, ...(S.rollers || [])].find(b => b && !b.held && b.moving() && dist(b.x, b.z) < 14);
+      const r = fun();
       if (r) {
         chase = r;
         mode = 'fetch';
         t = 0;
+        if (r !== theBall) rest = 22 + Math.random() * 14;
         sfx.yip();
       }
+    }
+    const easy = chase !== theBall;
+    // (fruit it was after, and now the wheel is at work or it rolled in there: it lets it be)
+    if ((mode === 'fetch' || mode === 'bring') && easy && S.calm && (S.calm.busy() || off(chase.x, chase.z))) {
+      if (chase.held === f) chase.held = null;
+      mode = 'follow';
+      still = 0;
     }
     if (mode === 'fetch') {
       // after the ball; picks it up once it has nearly stopped rolling
@@ -399,7 +432,7 @@ export function dog(S, x, z, theBall = null) {
         mode = 'follow';
         return;
       } // (she picked it up first)
-      if (runTo(chase.x - f.face * 0.3, chase.z, dt, 4.4, 0.45) && !chase.moving()) {
+      if (runTo(chase.x - f.face * 0.3, chase.z, dt, easy ? 2.4 : 4.4, 0.45) && !chase.moving()) {
         chase.held = f;
         mode = 'bring';
         t = 0;
@@ -409,13 +442,15 @@ export function dog(S, x, z, theBall = null) {
     }
     if (mode === 'bring') {
       // back to her, and down at her feet
-      if (runTo(girl.x + girl.face * 0.75, girl.z + 0.15, dt, 3.8, 0.3) || t > 9) {
+      if (runTo(...beside(girl.x + girl.face * 0.75, girl.z + 0.15), dt, easy ? 2.2 : 3.8, 0.3) || t > 9) {
         chase.held = null;
         chase.x = f.x + f.face * 0.4;
         chase.z = f.z + 0.05;
-        chase.vy = 1.6;
-        f.hopV = 2.6;
-        bark();
+        chase.vy = easy ? 0.6 : 1.6;
+        if (!easy) {
+          f.hopV = 2.6;
+          bark();
+        }
         mode = 'follow';
         still = 0;
       }
@@ -435,10 +470,23 @@ export function dog(S, x, z, theBall = null) {
       f.face = girl.x < f.x ? -1 : 1;
       return;
     }
+    // (she is at the apple run and something rolls there: it sits down beside it and watches)
+    if (S.calm && S.calm.busy()) {
+      // (the first seat that is not right where she stands)
+      const clear = q => q && Math.hypot(q[0] - girl.x, q[1] - girl.z) > 1.4;
+      if (!clear(seat)) seat = S.calm.seats.find(clear) || S.calm.seats[0];
+      if (goTo(...seat, dt, 2.4, f.walking ? 0.15 : 0.35)) {
+        still = Math.max(still, 1.5);
+        f.face = S.calm.look > f.x ? 1 : -1;
+      } else still = 0;
+      return;
+    }
+    seat = null;
     // coming along: a few steps behind her, sitting down when she has stood still for a while
-    const d = dist(girl.x, girl.z);
+    const [ax, az] = beside(girl.x, girl.z),
+      d = dist(ax, az);
     if (d > 1.7 && !S.playing()) {
-      runTo(girl.x - girl.face * 1.1, girl.z + 0.35, dt, 3.3, 0.5);
+      runTo(...beside(girl.x - girl.face * 1.1, girl.z + 0.35), dt, 3.3, 0.5);
       still = 0;
     } else {
       f.walking = false;

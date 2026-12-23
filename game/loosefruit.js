@@ -2,12 +2,13 @@
 // and who has it.
 //   the orchard  a tap on one of its trees shakes down two or three of its own fruit, apples or pears, that bounce and roll
 //                (Oscar, 2026-12-21: the orchard "needs some sort of open ended thing")
-//   the crates   five apples and five pears in the two crates of the apple run (applerun.js); burst open, they roll all over the lawn
+//   the crates   five apples and five pears in the two crates of the juice press (applerun.js): a finger takes one out; burst open, they roll all over the lawn
 //   a finger     takes hold of a piece of fruit and carries it: let go over the run's trough it goes in, anywhere else it
 //                drops in the grass there
 //   a tap        she walks to it and picks it up. Held, it can be given to whoever she taps next (a munch), eaten (a tap on
 //                her), or put into the trough (a tap on it). Walking into one nudges it along
-//   the dog      when it is following her, it runs after rolling fruit and brings it to her feet, as with the ball
+//   the dog      when it is following her, it fetches one now and then and brings it to her feet; it sits and
+//                watches while the wheel is at work (dog.js, S.calm)
 // Nothing is kept between visits: a new page has the crates full and the fruit on the trees. Fruit that ends where nobody
 // can stand goes quietly away.
 // (Until 2026-12-22 this was loosefruit.js, with a heap of apples on a fruit cart: "Get rid of the cart.")
@@ -19,7 +20,7 @@ import { RUN } from './rolling.js';
 
 /** the fruit as a ball: the same drawing, the middle of its round part in the middle of the card, so that it turns about
  *  that, and that part as big as the ball it is (RUN.r). (The card of an apple in the hand has its stalk on top and its
- *  middle in the air over it: on the wheel and in the gutters they hung a hand above the wood) */
+ *  middle in the air over it: on the wheel and on the wood they hung a hand above the wood) */
 const round = (spec, k, cx, cy, kx, ky, r) => ({
   w: 160,
   h: 160,
@@ -267,6 +268,7 @@ export function looseFruit(S, x, z, y) {
     run,
     drop,
     all,
+    finger, // (its handlers for a drag: the crates hand a piece over with them)
     takeHeld,
     spare,
     gone,
@@ -320,7 +322,7 @@ export function looseFruit(S, x, z, y) {
           continue;
         }
         if (b.state === 'run') {
-          // (on its way through the apple run, which moves it: applerun.js)
+          // (on its way through the juice press, which moves it: applerun.js)
           b.f.fx = true;
           show(b);
           continue;
@@ -353,7 +355,8 @@ export function looseFruit(S, x, z, y) {
         if (!b.held && Math.hypot(b.vx, b.vz) < 1.2)
           for (const q of [...movers(S), ...(S.nudgers || [])]) {
             if (q === girl || Math.hypot(q.x - b.x, q.z - b.z) > 0.5) continue;
-            b.kick(b.x - q.x, b.z - q.z, 2.2, 0.6);
+            // (the dog only just: what it ran into went all over the lawn)
+            b.kick(b.x - q.x, b.z - q.z, ...(q.gentle ? [0.8, 0] : [2.2, 0.6]));
             break;
           }
         b.step(dt);

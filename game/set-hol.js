@@ -263,6 +263,8 @@ export default {
       m.rotation.y = Math.PI / 2 - EXIT.a;
       m.position.set(EXIT.x - 0.32 * Math.cos(EXIT.a), 0, EXIT.z - 0.32 * Math.sin(EXIT.a));
       m.castShadow = false;
+      // (she walks out into it, footing.js)
+      m.userData.walkIn = true;
       root.add(m);
     }
     // The first floor under a foot wins, so register the stream before the cave.

@@ -226,6 +226,8 @@ const BLADE = [
 export function beachGrass(R) {
   const g = new THREE.Group(),
     n = 6 + Math.floor(R() * 4);
+  // (she walks through it, footing.js)
+  g.userData.walkIn = true;
   for (let i = 0; i < n; i++) {
     const m = paper(pickOf(R, ['#c9c08a', '#b4b97c', '#d6cc98', '#a8b47c']), { side: THREE.DoubleSide }),
       b = new THREE.Mesh(bladeGeo, [m, m]);

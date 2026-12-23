@@ -102,6 +102,11 @@ him that sketch first unless he has said to go ahead.
 - **Open ground has a use you can name** (running, the ball, sitting round the music, landing). If you cannot name it, it
   is leftover: shrink the area or give the corner to a group. A corner as big as a whole group, with another group
   crowded next to it, is leftover too, whatever you call it.
+- **What is drawn is solid, by itself** (`game/footing.js`). She, and the unicorn she rides, stop at whatever is drawn
+  standing between her knees and her neck. So do not type a solid beside a drawing. Leave a way of 0.8 or more between
+  things she must get past, 1 where she rides. What she is meant to walk through (tall grass, a leaf pile, a bead
+  curtain) gets `userData.walkIn = true` on it or on its group. Something that moves by itself or opens is a `live` group:
+  it is solid where it rests.
 - **One of a kind per area.** A second bench, lantern or bale needs its own reason.
 
 Ground cover and trees: "How things are planted" in `docs/plan/look.md`. Paths, margins, bridges, height:

@@ -34,6 +34,42 @@ big trees with it), fruit trees (moved to the wheel), the loose apples and the d
 **Build order:** the flower table alone in a small test page first (`physical-toy-design`); then land, hedge, greenhouse
 and planting; then the apple run and the woman; then bouquets and window boxes. Oscar looks after each.
 
+## Laid out anew (2026-12-23): greenhouse west, flower bed, the lady without her basket
+
+Oscar: "the flower lady should not have the basket. she should stand more to the southeast, right of where our girl is. the
+glass building should go much more west, partly outside of the screenshot (and the bushes may need to be extended west too
+i guess). then next to it we have the spots for the larger flowers we can create. where the glass building was we can have
+flower bed. right now flower lady is very confusing. and when getting close to a house with bouquet it suddenly puts flowers
+there very confusing". This replaces what stands below about her basket, pails, border and the peeping flowers.
+
+- **Places** (`set-dorp.js`: `GLASS`, `BED`, `PICK`, `LADY`): greenhouse far west; the nine heaps beside it in three loose
+  rows (a save knows a heap by its number: keep the order); the lane; the bed of flowers to pick (the old border along the
+  hedge moved here); the shed. She stands in front of the bed, right of the lane's end. The hedge runs on to the west shore.
+- **She holds an open cone of wrapping paper**, empty at first, and the flowers in it are the bouquet so far. A flower given
+  flies into the cone; with three she ties a ribbon. No pails: they looked like the place to get flowers.
+- **Second round, the same day** (Oscar: "flower lady should only show the thinking bubble when interacting with her.
+  initially she should hold empty bouquet ... it should maybe just slowly float to our hands ... then after like 5 seconds
+  or so she should get new empty bouquet. when she hands us the bouquet, then she should show the thinking bubble with house
+  yes"). A tap on her: she thinks of a flower, then of that flower in a bouquet; never by herself. The tied bouquet floats
+  into the girl's fist in 2.6 s; then the thought of the house; five seconds later a new empty cone.
+- **Then she thinks of a house** as on the square, first with bare window boxes, then with flowers in them. (With an orange
+  pointed roof a fresh pair of eyes took it for the shed beside her.)
+- **At the houses nothing goes in by itself.** With a bouquet in the girl's hands the bare boxes near her stir by turns (a
+  hop, the leaves reach up). A tap on a house, window or box: she walks up to it and throws the flowers into the boxes one
+  after another. Given to a neighbour, they fly to that neighbour's house. They fly wide of the wall and come down into the
+  box from above, so nothing of the house covers them, and an old flower goes only when its new one lands ("no weird
+  flickering or flowers dissapearing (partly) behind (parts of) house"). Look with `tests/t-dorp-boxes.mjs`, a strip of
+  pictures per house. The postman at his door: she stands beside him. The accordion player sits at his house's corner, not
+  before the low window.
+- **Third round, the same day.** Handing over: "girl should stick out her hands and then it should float into her hands. now it
+  floats a bit too far": her hands go out first, 0.7 s later it comes, and it stops exactly where she will hold it
+  (`gripOf` in `props.js`). At a house: "we now move like very very close to it. just make us throw the flowers from a little
+  more distance": she stops `BACK` steps before the doorstep and throws; the door stays shut. In the boxes: "sometimes part of
+  the flower is shown in front of it": the stems stand inside the wood, behind the leaves. The box under the lady at her
+  window is deeper, so its flowers stand before her arms. `tests/t-dorp-boxkinds.mjs` puts every kind of flower in every box.
+- **New petal** (Claude): it still comes with each bouquet, but simply lies on the flower table the next time; it no longer
+  whirls through the air from her to the greenhouse.
+
 ## Reworked (2026-12-22, late): the flower lady and the apple wheel
 
 Oscar, after playing it: "I think there should be a flower lady. So who will sort of hint at you giving her flowers, and
@@ -47,32 +83,44 @@ the apples ... slide down on the wooden structure. Make sure it looks tight ... 
 least where the water wheel is".
 
 - **Gone:** the cart, its heap, the woman catching and fetching apples, trees over the trough, fruit dropping by itself.
-- **Apple run** (`applerun.js`, places in `rolling.js` `RUN`), from the lane westward: a low trough, the wheel (it turns with
-  the stream, so it takes fruit up on its east side), two gutters, two crates. All of it stands in one upright plane and the
-  fruit is real balls in that plane (`rolling.js`, tried without the game by `t-rolling.mjs`). The old fruit hung a hand
-  above the wood (the card's middle was taken for the ball's) and was led from plank to plank.
-- **Crates:** five fill one (a coin); a tap opens it, however much is in it (Oscar: "we should be able to open the apple crate always"). Since 2026-12-23 one holds apples and one pears (Oscar: "one crate of
-  apples and one of pears would be nice"). The pears also come from the orchard's pear trees.
-- **Clear that fruit goes on the trough** (2026-12-23, Oscar: "its not clear for my kids they can put the apple on this
-  thing"). Signs with the fruit's picture were tried and refused the same day ("instead of the signs. put on apple on the
-  right gutter. and when we click it it glides to the wheel"). An apple lies ready there behind a peg; a tap and it goes the
-  whole way, as the fifth of the apple crate. The next one lies there once nobody is looking. While fruit is carried the
-  trough hops. A tap on a crate or the wheel with fruit in her hands: she takes it to the trough.
-- **Fruit size** `RUN.r` 0.115 (was 0.15, "too big"); crates lower, so that one sees what is in them. In a bucket the fruit
-  is seen whole: a low lip, no wood in front, and it is lifted only once the bucket is clear of the trough's end.
-- **Sorting** (Claude's idea): the lower gutter tips by itself to the crate of the fruit that comes next, and a gate on the
-  upper one keeps the other kind back until it is empty. A gutter she has touched stays hers for six seconds, so mixing
-  stays possible.
-- **Under a finger** (Claude's idea): loose fruit can be dragged to the trough, besides carried there one by one. Held over
-  the trough it stays above the wood and under the finger; loose fruit comes to lie `APART` from the next one.
-- **Upper gutter tilted back** holds a row; the lower one chooses the crate.
+- **Juice press** (`applerun.js`, places in `rolling.js` `RUN`; plain working version since the evening of 2026-12-23), from the
+  lane westward: two crates, a low trough, the wheel, a funnel with a glass tube, a glass jar with a screw, a tap and a
+  glass. It took the place of the apple run (two tilting gutters and one going south, filling the crates), of which Oscar
+  said "it feels kinda random. i think we can make something much more fun out of it".
+  - **What he wants:** mixing "all kinds of stuff together" as his girls do with potions, but no witch's pot ("doesnt fit the
+    starting island"); "objects like apples and pears going into some sort of machine"; calm ("way too busy, almost like im
+    watching cocomelon"); not "just a small house"; reactions from villagers nearby only. Of four drawn machines he chose
+    the glass press, with his own idea: "object drops into a tunnel thingy that enters the glass jar on the side, then we can
+    click on it to screw to lower the squasher".
+  - **The crates** "should not go. they are our source of fruit": a finger takes a piece out, a tap bursts one open ("we
+    should be able to open the apple crate always"). Full again while nobody looks. Nothing fills them by the wheel any more.
+  - **The wheel** has four plain baskets on two cords, always level. It stands still a moment with one at the trough and the
+    one across right over the funnel's lip ("the basket of the waterwheel dont get close to the tunnel"), a flap folds down
+    and the fruit rolls over. A basket already past is missed. With a full funnel the fruit stays in its basket.
+  - **The jar** holds three. A gate in the tube shuts while the plate is low or the jar is full; what comes waits in sight.
+    The plate waits for what is still falling. A tap is a quarter turn down; a finger drags it down or up. The juice mixes
+    the colours of what was squashed. In an empty jar the plate comes up by itself. The tap pours it all into one glass,
+    the plate goes up, and a tap on the full glass: she drinks it.
+  - **Not made yet:** flowers in the jar, what a drink does to her, villagers nearby who react, the finished look.
+  - **Flat paper, no glass** (Oscar, the same evening, of a see-through jar: "you really went for like 3d glass look. i think
+    flat paper style would be much better"): the press and the drinking glass are cut-outs (`sheet` in `applerun.js`), a few
+    sheets a finger apart with the fruit between them; the inside of jar, tube and glass is pale paper, the juice a flat sheet.
+- **An apple lies ready on the trough** behind a peg ("put on apple on the right gutter. and when we click it it glides to the
+  wheel"; signs were refused). The next one lies there once nobody is looking, however much fruit lies about ("start with an apple on
+  the gutter like i had before"). While fruit is carried the trough hops; a tap
+  on a crate, the wheel or the press with fruit in her hands: she takes it to the trough.
+- **Put down where she stands:** fruit starts to roll at her hands, or where the finger lets go, never at the top.
+- **The dog** ("i like the dog playing with the apples. but its a bit too wild"): he fetches one piece now and then at a trot,
+  stays off the press (`S.calm` in `applerun.js`, read by `dog.js`), and sits and watches while fruit is on its way.
+- **Fruit size** `RUN.r` 0.115 (was 0.15, "too big"). Loose fruit comes to lie `APART` from the next one.
 - **The pool** at the wheel is twice the brook's width (`brookWide` in `set-dorp.js`; `ribbon` takes a width that varies).
 - **Flower lady** (`flowerlady.js`), west of the lane just inside the hedge, two pails beside her. Her thought: a bouquet of
   three, those she has in colour, the others white. Two are there from the start, so the first flower makes a bouquet. Then
   she thinks of a house with flowers under its windows, and near a house the bouquet's flowers peep up out of its boxes
   (Claude's idea). A new petal shape comes with each bouquet now, not with a basket of apples.
 - **Hiding place:** the crates by the kennel became grandma's rose bush (`seek.js`), so two hiding places are left there.
-- **Tests:** `t-dorp-garden.mjs` (`ONLY=flowers|crates|tilt|bouquet`, `LOOK=1` for real pictures). Toys: `waterrad`,
+- **Tests:** `t-dorp-garden.mjs` (`ONLY=flowers|press|crates|put|dog|bouquet`, `LOOK=1` for real pictures), `t-rolling.mjs`
+  (the balls without the game), `t-dorp-wheelride.mjs` (one apple and one pear from trough to jar, picture by picture). Toys: `waterrad`,
   `bloemenvrouw`, `fruit`.
 
 ## Built first (2026-12-22, the same evening; what stands above has replaced its cart and its run)

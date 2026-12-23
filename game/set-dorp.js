@@ -58,6 +58,7 @@ import { paperBoat, reeds, rushes } from './brook.js';
 import { nestBirds } from './nestbirds.js';
 import { PEOPLE3, RAAM_SILL, HOUSE_WALLS } from './people3.js';
 import { pen } from './pen.js';
+import { pigeonMan } from './pigeonman.js';
 import { flock, bubbles } from './walkfx.js';
 import { keeps } from './gifts.js';
 import { PROPS } from './people.js';
@@ -219,7 +220,7 @@ export default {
       brookWide =
         (more = 0) =>
         (x, z) =>
-          BROOK_W + more + (z < 9 ? 0.95 * Math.exp(-(((x - RUN.wheel.x) / 1.75) ** 4)) : 0),
+          BROOK_W + more + (z < 9 ? 1.45 * Math.exp(-(((x - RUN.wheel.x) / 1.75) ** 4)) : 0),
       // (how far the water lies under the grass, and under the sand on the beach)
       BROOK_Y = H_GRASS - 0.2,
       BROOK_SAND_Y = H_SAND - 0.16;
@@ -663,7 +664,7 @@ export default {
     // A tap on the narrow planks carries on to the far landing. A new tap can redirect her.
     S.groundTap((x, z) => {
       if (x < NORTH.x0 - 0.18 || x > NORTH.x1 + 0.18 || z < NORTH.z0 - 0.4 || z > NORTH.z1) return false;
-      if (gate.shut()) {
+      if (gate.closed()) {
         gate.ask();
         return true;
       }
@@ -720,11 +721,13 @@ export default {
       // (how far south the gardens moved on 2026-12-21, behind the brook's wooded bank)
       GS = 3.0,
       F = [-2.4, 15.6 + GS]; // the middle of the fountain square; the middle of the vegetable gardens in the south
-    // (the market garden, docs/islands/dorp-market-garden-plan.md: the middle of the flowers, the greenhouse's door, the
-    // flower lady just inside the hedge's opening)
-    const BED = [-5.6, 19.4],
-      GLASS = [1.25, 19.5],
-      LADY = [-2.95, 16.05],
+    // (the market garden, docs/islands/dorp-market-garden-plan.md, laid out anew 2026-12-23: the middle of the heaps she
+    // plants in, the greenhouse's door in the far west, the bed of flowers to pick east of the lane, and the flower lady
+    // in front of it, right of where the lane ends)
+    const BED = [-4.7, 18.6],
+      GLASS = [-9.0, 19.6],
+      PICK = [1.05, 18.0],
+      LADY = [0.35, 21.5],
       // (the apple run, applerun.js, rolling.js RUN for where it is across: the plane all of it stands in, along the
       // bank, and the big wheel's middle, in the pool)
       RUN_Z = 8.22,
@@ -797,24 +800,20 @@ export default {
       ],
       0.85,
       64
-    ); // south, over the brook's first footbridge and through the gardens' hedge, to the greenhouse and the shed
+    ); // south, over the brook's first footbridge and through the gardens' hedge, past the flower bed to the shed
     W(
       'flowers',
       [
-        [-1.9, 17.1],
-        [-3.6, 16.75],
-        [-6.4, 16.8],
-        [-8.6, 17.4],
-        [-9.35, 18.9],
-        [-9.1, 20.6],
-        [-7.6, 21.8],
-        [-5.0, 22.15],
-        [-2.8, 21.7],
-        [-1.2, 20.3]
+        [-1.4, 20.0],
+        [-2.3, 21.0],
+        [-3.9, 21.65],
+        [-5.8, 21.6],
+        [-7.5, 21.05],
+        [-9.0, 20.1]
       ],
       0.7,
       71
-    ); // round the flowers, back to the greenhouse
+    ); // west, along the front of the big flowers, to the greenhouse's door
     W('quay', [[4.6, 3.6], [5.3, 5.0], [7.4, 6.0], [9.3, 7.2], fromJetty.on, fromJetty.into], 0.7, 70); // from the square, the lane to the jetty
     W('east', [[4.2, 1.2], [6.4, 2.4], [8.8, 3.5], [11.0, 3.95], fromEast.on, fromEast.into, fromEast.end], 0.9, 65); // east, below grandma's house, to the meadow's bridge
     W(
@@ -1196,6 +1195,9 @@ export default {
     // pigeons on the square, pecking between the cobbles on its open south and east side (Oscar, 2026-12-19: "de duif op het
     // plein, ja, absoluut doen. In het echt vinden de kinderen dit ook leuk"): walk at them and they clatter up and come
     // down a few steps on, so she can chase them round the fountain (walkfx.js)
+    // the old man who feeds them stands west of the fountain, between the shop and the lady's house, clear of the lane that
+    // comes down from her home (pigeonman.js; Oscar, 2026-12-23: the square was empty there). Two of them keep near him
+    const MAN = [-3.5, 0.6];
     const pigeons = flock(
       S,
       'duif',
@@ -1203,15 +1205,16 @@ export default {
         [SQ[0] + 1.6, SQ[1] + 1.0],
         [SQ[0] + 2.4, SQ[1] + 0.2],
         [SQ[0] + 0.8, SQ[1] + 1.8],
-        [SQ[0] - 0.5, SQ[1] + 2.0],
-        [SQ[0] + 2.7, SQ[1] + 1.4]
+        [MAN[0] + 1.5, MAN[1] + 0.9],
+        [MAN[0] - 0.7, MAN[1] + 1.0]
       ],
       (x, z) =>
-        ((x - SQ[0]) / 4.6) ** 2 + ((z - SQ[1]) / 3.4) ** 2 < 1 &&
+        (((x - SQ[0]) / 4.6) ** 2 + ((z - SQ[1]) / 3.4) ** 2 < 1 || Math.hypot(x - MAN[0], z - MAN[1]) < 2.0) &&
         Math.hypot(x - SQ[0], z - SQ[1]) > 1.15 &&
         z > SQ[1] - 2.2,
-      { fly: true, shy: 1.3 }
+      { fly: true, shy: 1.3, post: MAN }
     );
+    const feeder = pigeonMan(S, MAN[0], MAN[1], pigeons);
     // and now and then the fountain lets go of a few soap bubbles, which drift over the square at her height and pop when
     // she walks into them (Oscar: "de zeepbellen bij de fontein vind ik ook een leuk idee")
     const fountainBubbles = bubbles(S, SQ[0], 1.15, SQ[1]);
@@ -1256,23 +1259,22 @@ export default {
     /* ---------------- the market garden, in the south (docs/islands/dorp-market-garden-plan.md) ----------------
        Oscar, 2026-12-22, of the flower garden with the well and the rows: "it feels like some low effort filler shit which
        is not nice for something so close to the start of the game". Now a place the flower lady keeps. North
-       of the hedge the orchard, its apples and the water wheel. South of it, through the one opening on the lane: the greenhouse, where
-       flowers are made, her shed beside it, and the path round the heaps of earth where they are planted. */
+       of the hedge the orchard, its apples and the water wheel. South of it, through the one opening on the lane: to the
+       east the bed of flowers to pick, her shed beside it and she herself in front; to the west the heaps of earth for the
+       big flowers, and past them the greenhouse, where those are made. (Oscar, 2026-12-23: "the glass building should go
+       much more west ... next to it we have the spots for the larger flowers ... where the glass building was we can have
+       flower bed") */
     const SHED = [4.15, 18.75];
     const theShed = shed(S, SHED[0], H_GRASS, SHED[1], HOUSE_WALLS[3]);
     // the flower lady, who makes bouquets (flowerlady.js)
     const theLady = flowerLady(S, {
       at: LADY,
-      face: 1, // (towards the lane)
       y: H_GRASS,
-      pails: [
-        [LADY[0] - 0.6, LADY[1] - 0.12],
-        [LADY[0] - 1.08, LADY[1] + 0.06]
-      ],
       bunch,
-      table: [GLASS[0], GLASS[1] - 0.3, 0.7],
-      landed: () => theGlass.wobble(),
       houses: HOUSES,
+      // (a letter in her hands goes first)
+      mail: k => !!(post && post.tapHouse(k)),
+      caller: () => post && post.f,
       skip: { raam: [1], oma: [1] }, // (the nest's window, and the one upstairs where the cat used to sit)
       thanks: k => k === 'raam' && win.lookOut('raam', 1, 3)
     });
@@ -1334,11 +1336,12 @@ export default {
       vlinder2: butterfly(S, HX + 2.9, HZ + 0.2, 'v2', '#9ed9cf', '#f6efe2'),
       vlinder3: butterfly(S, F[0] - 2.4, F[1] + 1.6, 'v3', '#f2c65c', '#e98f8f'),
       vlinder4: butterfly(S, BED[0] - 1.6, BED[1] - 1.2, 'v4', '#bba6ea', '#f6efe2'),
-      vlinder5: butterfly(S, BED[0] + 1.5, BED[1] + 0.8, 'v5', '#f2c65c', '#f4a6c4')
+      vlinder5: butterfly(S, PICK[0] + 0.6, PICK[1] + 0.5, 'v5', '#f2c65c', '#f4a6c4')
     };
     hedge(
       S,
       [
+        [-13.2, 15.55],
         [-10.4, 15.2],
         [-6.5, 15.05],
         [-2.95, 15.1]
@@ -1360,40 +1363,40 @@ export default {
       43,
       0.5
     );
-    // her cutting border along the hedge's foot, on the sunny side: three kinds, each in its own stretch
+    // the bed of flowers to pick, where the greenhouse stood: three rows, each a kind, the tallest at the back
     const garden = cardField(S, BLOOMS, bunch);
     {
       const R = rng(913);
-      lay(blob(-7.35, 15.75, 3.1, 0.36, 880, 44, 0.03), paper('#9c7553'));
-      for (const [cx, kind] of [
-        [-9.4, 'rose'],
-        [-7.35, 'sun'],
-        [-5.3, 'spike']
+      lay(blob(PICK[0], PICK[1], 1.95, 1.2, 880, 44, 0.03), paper('#9c7553'));
+      for (const [dz, wide, n, kind] of [
+        [-0.72, 1.3, 6, 'sun'],
+        [0.02, 1.6, 8, 'spike'],
+        [0.7, 1.3, 7, 'rose']
       ])
-        for (let i = 0; i < 7; i++)
+        for (let i = 0; i < n; i++)
           garden.add(
             kind,
-            cx + (i / 6 - 0.5) * 1.6 + (R() - 0.5) * 0.12,
+            PICK[0] + ((i / (n - 1)) * 2 - 1) * wide + (R() - 0.5) * 0.12,
             H_GRASS + 0.02,
-            15.75 + (i % 2 ? -0.1 : 0.12) + (R() - 0.5) * 0.06,
-            { scale: 0.9 + R() * 0.15 }
+            PICK[1] + dz + (i % 2 ? -0.08 : 0.08) + (R() - 0.5) * 0.06,
+            { scale: 0.95 + R() * 0.15 }
           );
     }
     garden.build();
-    // the heaps of earth to plant in: two loose rows inside the path, two outside its bend. A few odd flowers of hers
-    // stand there from the start
+    // the heaps of earth to plant in, three loose rows beside the greenhouse. A few odd flowers of hers stand there from
+    // the start. (A saved game knows a heap by its number in this list: move them, but keep their order and never fewer)
     const thePlots = flowerGarden(
       S,
       [
-        [-7.7, 18.5],
-        [-6.1, 18.2],
-        [-4.5, 18.25],
-        [-3.0, 18.6],
-        [-7.0, 20.3],
-        [-5.3, 20.55],
-        [-3.6, 20.2],
-        [-10.6, 18.3],
-        [-10.5, 20.4]
+        [-6.45, 16.95],
+        [-4.95, 16.75],
+        [-3.35, 17.0],
+        [-2.75, 18.65],
+        [-5.75, 18.55],
+        [-4.2, 18.4],
+        [-3.4, 20.2],
+        [-6.5, 20.15],
+        [-4.95, 20.35]
       ],
       {
         y: H_GRASS,
@@ -1502,7 +1505,7 @@ export default {
       );
     for (const [cx, cz] of [
       [-16.2, -3.4], // (in the park, inside the hedge by the arch)
-      [-10.2, 18.9], // (outside the field's fence)
+      [-11.9, 20.5], // (past the greenhouse, at the garden's far end)
       [5.2, 12.2 + GS], // (at the gardens' east end, under the apple tree)
       [13.8, -5.2],
       [15.0, 3.7]
@@ -1530,11 +1533,12 @@ export default {
     }
     // the people of the village (folk.js): grandma knitting on the square's bench, the accordion player on the square, the
     // fisherman at the pond (the gardener asleep in his wheelbarrow moved to the meadow's farm: Oscar, 2026-12-22)
-    const [mzx, mzz] = HOUSES.muzikant.loc(-0.8, HOUSES.muzikant.d / 2 + 0.5);
+    // (at the corner of his house: before his low window he hid the box of flowers that hangs there)
+    const [mzx, mzz] = HOUSES.muzikant.loc(-1.4, HOUSES.muzikant.d / 2 + 0.5);
     const folk = {
       oma: grandma(S, OMA_BENCH[0], OMA_BENCH[1], benches[2], OMA_YAW),
       vader: father(S, PLAY[0] - 3.9, PLAY[1] - 2.7),
-      // (on a narrow stoop beside his own door, off the postman's way along the doorsteps)
+      // (at the corner of his own house, off the postman's way along the doorsteps)
       muzikant: player(S, mzx, mzz, theDog),
       // (on the pond's far shoulder, seen across the water from its near bank, out of the paper boat's way)
       visser: fisher(S, pcx + 2.05, pcz - 1.75, -1)
@@ -1618,6 +1622,25 @@ export default {
     arch(S, [-13.28, -0.1], [-12.72, -1.5], H_GRASS);
     // a picket fence along the front of her shelf, low west of the stair so it stays under her garden's picture, a little
     // taller east of it on the outside of the bend (it was a hedge: Oscar, 2026-12-21)
+    // on round the garden's west side and behind the house, a step inside the hill's edge, so it reads as one garden
+    // (Oscar, 2026-12-23: "west and northwwest would look nice"; the east side stays open, it would get too busy). It
+    // ends behind the house
+    picket(
+      S,
+      [
+        [-17.3, -7.0],
+        [-17.85, -8.8],
+        [-17.5, -10.7],
+        [-16.9, -12.6],
+        [-15.6, -14.5],
+        [-13.7, -15.85],
+        [-11.4, -16.45],
+        [-7.9, -16.5]
+      ],
+      H_HIGH,
+      0.42,
+      27
+    );
     picket(
       S,
       [
@@ -1972,7 +1995,7 @@ export default {
     for (let i = planted.length - 1; i >= 0; i--) {
       const [x, , z, o] = planted[i];
       const m = o && o.tuft ? 0.3 : 0;
-      if (Math.abs(x - BED[0]) < 5.6 - m && Math.abs(z - BED[1]) < 3.4 - m) planted.splice(i, 1);
+      if (x > -11.4 + m && x < 3.2 - m && z > 15.6 + m && z < 22.4 - m) planted.splice(i, 1);
     } // nothing wild grows among the planted flowers (flowerplot.js)
     let pi = 0;
     const grass = meadow(S, planted.length, () => planted[pi++] || null, 401, 0, undefined, bunch);
@@ -2025,6 +2048,7 @@ export default {
         garden.step(e);
         theFountain.step(e);
         pigeons.step(e);
+        feeder.step(e);
         fountainBubbles.step(e);
         laneStep();
         for (const b of beds) b.step(e);
@@ -2057,6 +2081,7 @@ export default {
       },
       toys: {
         duiven: pigeons,
+        duivenman: feeder,
         bellen: fountainBubbles,
         vijver: secret,
         winkel: theShop,
@@ -2198,9 +2223,12 @@ export default {
         {
           name: 'brug-noord',
           zone: [6 * K - 1.1, NORTH.z0 + 0.2, 6 * K + 1.1, -5.5 * K - 0.9],
+          ax: 6 * K,
+          az: -10.6,
           span: 9.5,
           tall: 7,
-          rise: 0.22,
+          rise: 0.19,
+          far: 9.5,
           dof: 0.7,
           range: 2.2,
           play: false
@@ -2215,10 +2243,30 @@ export default {
           span: 9.5,
           tall: 7,
           rise: 0.24,
+          far: 9.5,
           dof: 0.5,
           range: 3,
           play: false
         }, // the drawbridge's keeper and winch: as low and close as on the bridge, so grandma's house stays out of the picture
+        // (`far`, here and on the bridge: in a squarer window than a phone the camera stood behind that house, its roof
+        // before the winch and her. Oscar, 2026-12-23. tests/t-dorp-bridgecam.mjs. The bridge and the lane have their ax, az
+        // here too, though at fx = fz = 1 they do nothing: from 0, 0 the glide swung west through that house and back. And the
+        // bridge's camera is low enough to pass under the beam between the tall posts)
+        {
+          name: 'noordlaan',
+          zone: [8.6, -8.1, 12.0, -3.8],
+          ax: 10.4,
+          az: -10.6,
+          span: 9,
+          tall: 7.5,
+          rise: 0.26,
+          yaw: 0.12,
+          far: 8.8,
+          dof: 0.6,
+          range: 2.5
+        }, // the lane behind her house: closer already, so the house slides out at the left as she walks up to the bridge
+        // (and beside the house the ordinary picture, halfway in: from the village's the way in one go was a swoop on a big window)
+        { name: 'noordlaan-in', zone: [9.6, -3.8, 12.0, 0.2], ax: 10.4, az: -10.6, span: 14, far: 15 },
         {
           name: 'appelbaan',
           zone: [-14.6, 8.0, -2.5, 12.6],
@@ -2232,14 +2280,14 @@ export default {
         }, // the apple run, whole: the trough by the lane, the wheel, the gutters, the crate of apples and the one of pears
         {
           name: 'boerderij',
-          zone: [-12.4, 12.4, 7.2, 23.4],
+          zone: [-13.8, 12.4, 7.2, 23.4],
           ax: -1.9,
           az: 15.0 + GS,
           fx: 0.55,
           fz: 0.4,
           span: 12.5,
           rise: 0.44
-        }, // the kitchen gardens: rows, can and well together, a strip of the brook behind, no town above the crops
+        }, // the flower garden: the greenhouse, the big flowers, the bed and the lady, a strip of the brook behind
         { name: 'dorp', span: 14 } // everywhere else
       ],
       spots: {
@@ -2256,7 +2304,7 @@ export default {
       places: {
         start: [sx, sz],
         fountain: [SQ[0], SQ[1] + 2.0],
-        lady: [-1.8, 16.6],
+        lady: [LADY[0] - 1.1, LADY[1] + 0.3],
         run: [-7.6, 10.4],
         hammock: [2.9, 13.6],
         swing: [SW[0], SW[1] + 0.95],
@@ -2268,8 +2316,8 @@ export default {
         pole: [12.43, -6.39], // the zipline's mat (its post stands just past it)
         shed: [SHED[0] + 0.2, SHED[1] + 1.4],
         kas: [GLASS[0], GLASS[1] + 0.8],
-        bloemen: [-5.4, 19.4],
-        border: [-6.4, 16.6],
+        bloemen: [BED[0], BED[1] + 0.9],
+        border: [PICK[0], PICK[1] + 1.7],
         north: [6 * K, -5.5 * K - 3.5],
         gate: [6 * K, -8.6],
         east: [8.3 * K + 1.9, 2.4 * K],

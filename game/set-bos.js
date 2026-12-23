@@ -17,9 +17,9 @@ import {
   grassMap,
   grassBump
 } from './kit.js';
-import { ladybug } from './ladybug.js';
 import { jetty } from './jetty.js';
 import { shore, meadow, bouquet, pinwheel, cabin, witchHouse, GROUND } from './props.js';
+import { fox } from './fox.js';
 import { deerLeaps, digger, cheeks, rubber, FERN, BUSH, LOG } from './forest-jokes.js';
 import { findSpots, inOval, plantAt, FERNCARD, TOADSTOOL, fallenLeaf } from './flora.js';
 import { E, C, piece } from './cut.js';
@@ -37,7 +37,8 @@ import { woodland } from './woodland.js';
 import { TRAIL, mockTrail, mockArea, mockRing } from './trailmock.js';
 import { crossing } from './crossing.js';
 import { picnic } from './picnic.js';
-import { caterpillar } from './caterpillar.js';
+import { ladybug } from './ladybug.js';
+import { bosBugs } from './bosbugs.js';
 import { mushroom } from './potion.js';
 import { treehouse } from './treehouse.js';
 import { bosLand, BACK, SPREAD, bosGrow } from './lands.js';
@@ -645,19 +646,25 @@ export default {
       hut: wayOut(WAYS[2][0], 2),
       dorp: wayOut(WAYS[0][0], WAYS[0][0].length - 3)
     });
-    const beetles = ['beech', 'oak', 'bluebells', 'fawn', 'glade'].map((name, i) => {
-      const r = room(name);
-      if (name === 'glade') return ladybug(S, i, BR[0] - 3.2, BR[1] - 4.4, 0.72);
-      return ladybug(S, i, r.x, r.z, Math.min(1.7, r.d * 0.7));
-    });
-    // caterpillars on the floor of three rooms that have no ladybug near (caterpillar.js)
-    const crawlers = [
-      ['beech', 1.7, 0.9, 0.5],
-      ['nook', -1.1, 0.8, 0.45],
-      ['picnic', -2.0, 0.7, 0.45],
-      ['bluebells', -1.2, -0.3, 0.4],
-      ['witch', 1.9, 1.6, 0.45]
-    ].map(([name, dx, dz, r], i) => caterpillar(S, i, room(name).x + dx, room(name).z + dz, r));
+    // a ladybird or a caterpillar in each clearing, creeping about on its own small round (bosbugs.js)
+    const bugs = bosBugs(
+      S,
+      Object.fromEntries(
+        Object.entries({
+          beech: [2.3, 0.6, 0.8],
+          oak: [0.1, -0.6, 0.9],
+          bluebells: [0.6, 0.1, 0.55],
+          fawn: [0.8, 0.3, 0.7],
+          cabin: [0.8, 1.0, 0.45],
+          nook: [1.5, -0.4, 0.45],
+          picnic: [-1.8, 0.1, 0.4],
+          boars: [1.0, -0.35, 0.45],
+          witch: [1.4, 0.9, 0.5]
+        }).map(([name, [dx, dz, r]]) => [name, [room(name).x + dx, room(name).z + dz, r]])
+      )
+    );
+    // the first one she meets hops and flies off when tapped, nothing more (Oscar, 2026-12-23)
+    const firstBeetle = ladybug(S, 4, BR[0] - 3.2, BR[1] - 4.4, 0.72);
     const theTree = treehouse(S, tx, tz); // the big oak and its treehouse (treehouse.js)
     // a tree each for the squirrel and the woodpecker away from the oak (planted first, so no pine grows into them)
     const cabinTree = S.lollipop(ax + 2.12, az + 1.56, H_GRASS, 0.7, '#7fa676', '#a3c08c', 480, 1.5);
@@ -1035,9 +1042,30 @@ export default {
             [rx, mouthZ + 1.0, 1.3],
             [hwx - 1, hwz + 1.5, 2.0],
             [gx, gz, 2.0],
+            [CR[0] - 2.5, CR[1] - 0.9, 1.5], // (the fox's ferns, here and beyond the signpost)
+            [CR[0] + 2.1, CR[1] - 1.4, 1.2],
             [HARPIST[0], HARPIST[1] + 0.6, 1.8]
           ].some(([qx, qz, r]) => Math.hypot(x - qx, z - qz) < r)
       ),
+      // the fox and the wood mouse in the ferns at the back of the signpost's clearing, two beside the beech and one beyond the
+      // signpost: each fern, and from where it leaps at it (clear of the beech, the bushes, where her sister and the unicorn
+      // wait, and never where the photo button lies over the picture)
+      bosvos: fox(S, {
+        ferns: [
+          [-1.95, -1.55, -2.6, -0.5],
+          [-3.2, -0.95, -2.15, -0.75],
+          [1.75, -1.75, 2.65, -1.15]
+        ].map(([x, z, fx, fz]) => [CR[0] + x, CR[1] + z, CR[0] + fx, CR[1] + fz]),
+        rests: [
+          [-2.4, -0.75],
+          [2.2, -0.95],
+          [-1.9, 1.3]
+        ].map(([x, z]) => [CR[0] + x, CR[1] + z]),
+        behind: [
+          [-1.4, -2.3],
+          [0.6, -2.2]
+        ].map(([x, z]) => [CR[0] + x, CR[1] + z])
+      }),
       eekhoorn3: squirrel(S, SQ3[0], SQ3[1], 1.2, 'eekhoorn3', [SQ3[0] + 0.5, SQ3[1] - 0.2, 0.1])
     };
     // her feather at night: hide and seek through the wood to her nest in the old hollow tree (owlseek.js); the lantern
@@ -1283,8 +1311,8 @@ export default {
         leaves.step(e);
         hoots.step(e);
         cross.step(e);
-        for (const move of beetles) move(e.dt);
-        for (const creep of crawlers) creep(e.dt);
+        bugs.step(e.dt);
+        firstBeetle(e.dt);
         theShroom.step(e);
         for (const c of Object.values(live)) {
           if (c.f.perched && S.playing()) table.releaseGuest(c.f);
@@ -1318,6 +1346,7 @@ export default {
         woodland: wood,
         bladeren: leaves,
         playTable: table,
+        bugs,
         ...live,
         ...jokes,
         ...flies,

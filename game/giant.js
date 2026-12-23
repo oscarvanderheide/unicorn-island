@@ -8,7 +8,7 @@
 //               beard pops out, flies a loop, sings, and goes back
 //   his toes    a tap: his big toe wiggles and he giggles in his sleep
 // The bell (Oscar, 2026-12-01: "a hidden cave ... a special bell ... with the bell we should be able to wake up the giant. and
-// then we should have some insane, magical interaction with it"): found in the chest in the cave behind the waterfall
+// then we should have some insane, magical interaction with it"): found in the chest in the cave behind the hanging flowers
 // (set-grot.js). With it, any tap on him (or on the bell in her row at the top, near him) is a little film: she walks to her
 // spot, the bell flies up over his face, wiggles and rings; he twitches, yawns, opens his eyes, and in a puff of paper smoke
 // he stands up, his hat back on his head (GIANT_UP, his arms paper arms on pins at his shoulders). Standing:

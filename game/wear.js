@@ -26,6 +26,7 @@ export const HEADS = {
   uil: [0.5, 0.15],
   drijver: [0.79, 0.04],
   vader: [0.83, 0.05],
+  duivenman: [0.51, 0.05],
   peuter: [0.42, 0.1],
   zonnebader: [0.9, 0.07],
   krab: [0.5, 0.15],

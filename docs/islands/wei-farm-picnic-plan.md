@@ -145,3 +145,11 @@ her hands, into what she carries.
 - **Football** (`fieldfolk.js`): a real ball; passes go a little wrong, the boys run for them. She stops it by standing in
   its way or tapping it, dribbles by walking, passes with a tap on a boy or the ball. A tap on a boy: a cartwheel, then he
   keeps the ball up at his next turn.
+
+## One field, no fence (2026-12-23)
+
+Oscar: "feels very crowded where the farmer is. i dont like the strawberry field the way it is now. i think they can be merged
+somehow. no need for a fence around it". The strawberries and the farmer's turnips are one ploughed field (`ACRE` in
+`fieldfolk.js`, `turnipfield.js`), nine strawberry plants on straw. With the fence went the gate, and with it pushing the bale
+off it: she can pick at once. The bale lies at the field's back corner and still rolls. The close camera comes only while she
+has the basket on her arm. Test: `t-paper-farm.mjs` with `ONLY=berries`, `t-wei-cornfolk.mjs` with `ONLY=field`.

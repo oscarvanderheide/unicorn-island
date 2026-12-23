@@ -250,6 +250,8 @@ export function curtain(S, px, z0, z1, y0, y1, o = {}) {
     H = y1 - y0,
     W = z1 - z0;
   g.userData.live = true;
+  // (she walks through the water, footing.js)
+  g.userData.walkIn = true;
   root.add(g);
   // two layers: a full one behind, a looser one before it that hangs a little further out and ends higher, ragged
   const sheets = [];
@@ -386,7 +388,7 @@ export function caveMouth(S, x, y, z, w, h, yaw = 0) {
   const rim = card(
     arch.map(([px, py]) => [px * 1.18, py * 1.1]),
     0.02,
-    paper('#a99fc0')
+    paper('#8d8388')
   );
   rim.position.set(x, y, z);
   S.root.add(rim);

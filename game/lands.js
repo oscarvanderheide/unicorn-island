@@ -588,7 +588,7 @@ export function kasteelLand() {
   return { SAND: RIM, RIM, COURT, GARDEN, MAZE, LAKE, STREAM, MOAT };
 }
 
-/** the cave behind the waterfall: a room far beside the world, like her bedroom */
+/** the bell's cave: a room far beside the world, like her bedroom */
 ORIGIN.grot = [-260, 70];
 
 /** under the beach's pier, seen from the side: where she dives for the boat's oars (set-duik.js) */

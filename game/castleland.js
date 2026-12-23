@@ -435,6 +435,8 @@ export function castleMist(S, stage) {
       R = rng(500 + i),
       [x0, z0, x1, z1] = b.box;
     g.userData.live = true;
+    // (mist is no thing: what it closes off is closed by its own rule, footing.js)
+    g.userData.walkIn = true;
     let row = 0;
     for (let z = z0; z <= z1 + 0.1; z += 2.6, row++)
       for (let x = x0 + 2 + (row % 2) * 1.9; x <= x1 - 1; x += 4.6) {

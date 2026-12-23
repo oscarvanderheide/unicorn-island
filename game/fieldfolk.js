@@ -9,11 +9,18 @@ function person(shirt, skin, hair, farmer = false, curls = false) {
     w: 200,
     h: 240,
     size: farmer ? 1.65 : 1.14,
-    frames: farmer ? 9 : 6,
+    frames: farmer ? 11 : 6,
     still: true,
     // (the players: 0 stands, 1-3 the kick, 4-5 running)
     draw(g, frame) {
-      // (the farmer: 0 stands, 1-3 hoes, 4-5 walks, 6 pulls with both hands, 7 sits on the ground, 8 wipes his brow)
+      // (the farmer: 0 stands, 1-3 hoes, 4-5 walks, 6 pulls with both hands, 7 sits on the ground, 8 wipes his brow, 9-10
+      // walks on along his row with the hoe over his shoulder)
+      const carries = farmer && frame > 8;
+      if (carries) {
+        frame -= 5;
+        piece(g, '#895534', C(134, 158, 34, 76, 6));
+        piece(g, '#72828b', C(38, 66, 24, 88, 7));
+      }
       if (farmer && frame === 7) return seated(g, shirt, skin, hair);
       const bend = farmer ? [0, 9, 20, 12, 0, 0, 4, 0, 0][frame] : 0;
       const foot = farmer ? [0, 0, 0, 0, 26, -24, 16, 0, 0][frame] : [0, -32, 52, 17, 34, -30][frame],
@@ -76,13 +83,15 @@ function person(shirt, skin, hair, farmer = false, curls = false) {
         piece(g, skin, E(90 + (x - 90) * 0.67, 112 + (h - 112) * 0.67, 10, 10));
       }
       const hand = farmer
-        ? frame === 6
-          ? [150, 162]
-          : frame === 8
-            ? [128, 74]
-            : frame > 3
-              ? [88 + (frame === 4 ? -16 : 18), 170]
-              : [111, 125 + bend]
+        ? carries
+          ? [130, 154]
+          : frame === 6
+            ? [150, 162]
+            : frame === 8
+              ? [128, 74]
+              : frame > 3
+                ? [88 + (frame === 4 ? -16 : 18), 170]
+                : [111, 125 + bend]
         : [69 - foot * 0.48, 164 - Math.abs(foot) * 0.4];
       piece(g, shirt, C(79, 125, hand[0], hand[1], 13, 10));
       piece(g, skin, E(...hand, 11, 11));
@@ -124,8 +133,23 @@ function seated(g, shirt, skin, hair) {
   piece(g, skin, E(60, 212, 11, 11));
 }
 
-/** where the farmer's enormous turnip grows, at the south end of his row by the corn (the set's measure) */
-export const TURNIP_AT = [4.35, -1.75];
+/** The farm's one field, on the open grass west of the kitchen garden: turnips on its west side, strawberries on straw on
+ *  its east side, no fence round it (Oscar, 2026-12-23: squeezed in by the gate the farmer's field felt "very crowded", and
+ *  he and the fenced strawberry patch could be "merged somehow. no need for a fence around it"). The rows run away from the
+ *  camera; along the south the ground is trodden flat, from `head` on: there the enormous turnip grows, with room for a row
+ *  of people to pull at it, and there she comes in from the way up from the lane (the set's measure) */
+export const ACRE = {
+  x: [7.5, 13.15],
+  z: [-13.95, -9.05],
+  head: -10.45,
+  turnips: [8.0, 8.76, 9.52],
+  berries: [10.65, 11.6, 12.55],
+  berriesZ: [-13.2, -12.1, -11.0]
+};
+export const TURNIP_AT = [8.15, -9.8];
+/** where he hoes: down the furrow between the second and third row, a stretch at a time, and back */
+const FURROW = 9.14,
+  STOPS = [-11.2, -12.0, -12.8, -13.3, -12.4];
 
 export const FIELD = {
   boer: person('#bd6243', '#e5ac7c', '#885133', true),
@@ -180,25 +204,64 @@ export function fieldFolk(S, ground) {
     f.face = face;
     return f;
   }
-  const farmer = place('boer', 4.85, -3.15, -1);
-  let work = 0;
-  // the enormous turnip at the end of his row (farm-jokes.js)
+  const farmer = place('boer', FURROW, STOPS[0], -1);
+  // (she and her unicorn walk round him while he hoes)
+  const body = S.solid({ x: FURROW, z: STOPS[0], r: 0.32, of: ['boer'] }),
+    [ox, oz] = S.at([0, 0]);
+  let work = 0,
+    stop = 0,
+    onward = false;
+  // the enormous turnip at the end of a row (farm-jokes.js)
   const turnip = enormousTurnip(S, {
     farmer,
-    home: [4.85, -3.15],
     at: TURNIP_AT,
     y: ground(...TURNIP_AT),
-    act: () => [0, 1, 2, 3, 1, 2, 3, 3, 0, 0, 0, 0][Math.floor(work * 5) % 12],
-    hoeAt: [4.45, -3.05],
-    mouseFrom: [3.2, -1.1],
-    sisterFrom: [5.8, 3.2]
+    act: tick =>
+      onward ? 9 + (Math.floor(tick / 3) % 2) : [0, 1, 2, 3, 1, 2, 3, 3, 0, 0, 0, 0][Math.floor(work * 5) % 12],
+    // (it jumps out from behind the first strawberry plant)
+    mouseFrom: [ACRE.berries[0], ACRE.berriesZ[2] - 0.12],
+    sisterFrom: [11.2, -4.6]
   });
   const play = football(S, ground, place);
   /** still(f): somebody who drinks from the bottle stands still (farmbits.js) */
   const step = (dt, still = () => false) => {
-    if (still(farmer)) turnip.end();
-    else if (!turnip.busy()) work += dt;
+    if (still(farmer)) {
+      turnip.end();
+      onward = farmer.walking = false;
+    } else if (turnip.busy()) onward = false;
+    else if (onward) {
+      // on to the next stretch of the furrow, unless somebody stands in it
+      const [x, z] = S.at([FURROW, STOPS[stop]]),
+        dx = x - farmer.x,
+        dz = z - farmer.z,
+        d = Math.hypot(dx, dz),
+        s = Math.min(d, 0.8 * dt),
+        inWay = [S.girl, S.uni, S.zus?.()].some(
+          q =>
+            q &&
+            q.g.visible &&
+            !q.away &&
+            Math.hypot(q.x - farmer.x, q.z - farmer.z) < 0.8 &&
+            (q.x - farmer.x) * dx + (q.z - farmer.z) * dz > 0
+        );
+      farmer.walking = d > 0.04 && !inWay;
+      if (d <= 0.04 || inWay) {
+        onward = false;
+        work = 0;
+        farmer.face = -1;
+      } else {
+        farmer.x += (dx / d) * s;
+        farmer.z += (dz / d) * s;
+      }
+    } else {
+      work += dt;
+      if (work > 9.6) {
+        stop = (stop + 1) % STOPS.length;
+        onward = true;
+      }
+    }
     turnip.step({ dt });
+    body.move(farmer.x - ox, farmer.z - oz, turnip.busy() ? 0 : 0.32);
     play.step(Math.min(dt, 0.05), still);
   };
   step.play = play;

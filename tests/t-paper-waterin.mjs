@@ -56,11 +56,6 @@ export default async function (t) {
   ok(await until(`__p.toy('duiken').swimming`, 8), 'she walks in, and swims');
   await t.sleep(1200);
   await t.shot('tmp-shots/waterin-pool.png');
-  await t.ev(`__p.walkTo(${w.fall[0]}, ${w.fall[1] - 0.75})`);
-  ok(await until(`__p.info().set === 'grot'`, 14), 'under the waterfall: in the cave');
-  await t.sleep(1500);
-  await t.shot('tmp-shots/waterin-cave.png');
-
   // the village pond, and its dive
   const d = await t.ev(`__p.places('dorp')`);
   await t.ev(`__p.placeAt(${d.pond[0]}, ${d.pond[1]})`);

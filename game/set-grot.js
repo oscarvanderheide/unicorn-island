@@ -1,10 +1,10 @@
-// The cave behind the waterfall: a room of its own, far beside the world, like her bedroom (a door is a cut: S.door).
-// She gets in by swimming under the fall in the meadow's pool (snorkel or not, since 2026-12-04). A friendly cave: pale lilac
+// The bell's cave: a room of its own, far beside the world, like her bedroom (a door is a cut: S.door). Its mouth is hidden
+// behind hanging flowers on the monkeys' ledge of the meadow's mountain (flowercave.js). A friendly cave: pale lilac
 // stone, a pool of light (its singing crystals are gone: Oscar, 2026-12-01). In the middle stands a chest, its secret: in it
 // lies a golden bell with a red bow. A tap: the lid flies open, the bell rises out of it in a little film with the fanfare,
 // and it is hers for good (her row at the top shows it after her coins); then a few coins (once in a save). With the bell
-// she can wake the sleeping giant on the meadow (giant.js). She leaves through the water at the front.
-import { THREE, paper, slab, card, blob, circlePts, edgeMat, whiteEdge } from './kit.js';
+// she can wake the sleeping giant on the meadow (giant.js). She leaves by the daylight at the front.
+import { THREE, paper, slab, card, blob, circlePts, edgeMat } from './kit.js';
 import { THINGS } from './things.js';
 import { giftFilm } from './potion.js';
 import { ding } from './giant.js';
@@ -18,7 +18,7 @@ const COL = {
   rock: '#a99fc0',
   rock2: '#b9b0cc',
   rock3: '#978daf',
-  water: '#8fc3cc',
+  day: '#f6e7b4',
   wood: '#b9875a',
   wood2: '#9a6e47',
   gold: '#f2c65c',
@@ -45,7 +45,7 @@ export default {
     behind.position.set(0, 6, -D / 2 - 1.6);
     root.add(behind);
     root.add(slab(blob(0, 0, W / 2, D / 2, 801, 48, 0.05), 0, 0.14, P('floor'), P('floor2')));
-    root.add(slab(blob(0, D / 2 - 0.5, 1.5, 0.62, 802, 28, 0.06), 0.02, 0.02, P('water'), whiteEdge)); // the water she came in by: the way out
+    root.add(slab(blob(0, D / 2 - 0.5, 1.5, 0.62, 802, 28, 0.06), 0.02, 0.02, P('day'), P('day'))); // daylight falling in at the mouth: the way out
     // the walls: three rows of rock, cut wavy, one behind the other; and rocks at the sides
     const wavy = (w, h, seed, amp) => {
       const pts = [[-w / 2, 0]];
@@ -88,7 +88,8 @@ export default {
       S.solid({ x, z, r: r * 0.9 });
     }
     S.floor(0, blob(0, 0, W / 2 - 0.15, D / 2 - 0.12, 801, 48, 0.05));
-    S.door('waterval', [-1.5, D / 2 - 0.42, 1.5, D / 2 + 0.3], [0, D / 2 - 1.15], [0, 1], true);
+    // (she comes in beside the chest's line, so neither she nor her unicorn stands before it)
+    S.door('belgrot', [-1.5, D / 2 - 0.42, 1.5, D / 2 + 0.3], [-1.6, D / 2 - 1.15], [0, 1], true);
 
     const light = S.lamp(0, '#d9c8ff', 7.5, 1.3);
     light.position.set(0, 2.2, 0); // (a lamp is placed in the set's own measure: in the world's it was far off, and never lit)
@@ -218,7 +219,7 @@ export default {
           riseTall: 0.5
         }
       ],
-      spots: { kist: [0.33, 0.42, -0.3] },
+      spots: { belkist: [0.33, 0.42, -0.3] },
       places: { start: [0, D / 2 - 1.15], chest: [0, 0.6], left: [-1.6, 0.2] }
     };
   }

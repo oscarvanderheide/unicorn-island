@@ -31,6 +31,7 @@ export const TASTE = {
   hond: { no: ['bloem'], how: 'sneeze' },
   oma: { no: ['sok'] },
   muzikant: { no: ['sok'] },
+  duivenman: { loves: ['broodje'], no: ['sok'] },
   bakker: { no: ['sok'] },
   varken: { loves: [...GREENS, 'appel'], act: 'twirl' },
   tuinman: { loves: GREENS },
@@ -40,6 +41,7 @@ export const TASTE = {
   koe: { loves: ['bloem', 'mais'], act: 'gobble' },
   // the forest
   egel: { loves: ['appel'] },
+  bosvos: { loves: ['appel'] },
   eekhoorn: { loves: ['denappel'], act: 'twirl' },
   hert: { loves: ['appel', 'wortel'] },
   zwijn: { loves: ['denappel', 'appel', 'pompoen'], act: 'gobble' },
@@ -47,6 +49,10 @@ export const TASTE = {
   // the meadow
   kalf: { loves: ['wortel', 'appel', 'mais'] },
   geit: { loves: ['sok', 'laars'], act: 'gobble' },
+  naaap: { loves: ['appel'], act: 'hearts' },
+  slingeraap: { loves: ['appel'], act: 'hearts' },
+  moederaap: { loves: ['bloem', 'appel'], act: 'hearts' },
+  aapkind: { loves: ['appel'], act: 'hearts' },
   schaap: { loves: ['wortel', 'kool', 'mais'], act: 'gobble' },
   schilder: { loves: ['bloem'], no: ['sok'] },
   fluitist: { loves: ['bloem'], act: 'play', no: ['sok'] },
@@ -88,6 +94,7 @@ const KIND = {
   person: [
     'oma',
     'muzikant',
+    'duivenman',
     'tuinman',
     'visser',
     'heks',
@@ -117,6 +124,7 @@ const KIND = {
     'kerstman',
     'waarzegster',
     'boer',
+    'steuner',
     'spits',
     'keeper'
   ],
@@ -135,7 +143,22 @@ const KIND = {
     'pinguinkuiken'
   ],
   graze: ['koe', 'kalf', 'geit', 'schaap', 'lam', 'alpaca', 'hert', 'rendier', 'veulen', 'varken', 'zwijn'],
-  nibble: ['konijn', 'eekhoorn', 'egel', 'otter', 'aapje', 'hond', 'krab', 'schildpad'],
+  nibble: [
+    'konijn',
+    'eekhoorn',
+    'egel',
+    'bosvos',
+    'bosmuis',
+    'otter',
+    'aapje',
+    'naaap',
+    'slingeraap',
+    'moederaap',
+    'aapkind',
+    'hond',
+    'krab',
+    'schildpad'
+  ],
   gulp: ['zeehond', 'zeehondje', 'walrus'],
   dragon: ['draakje']
 };
@@ -187,6 +210,7 @@ export const MOUTHS = {
   zwemkind: [0.7, 0.42],
   drijver: [0.68, 0.68],
   vader: [0.75, 0.5],
+  duivenman: [0.55, 0.37],
   peuter: [0.5, 0.42],
   zeehondje: [0.8, 0.5],
   zonnebader: [0.88, 0.55],
@@ -195,7 +219,12 @@ export const MOUTHS = {
   draakje: [0.7, 0.35],
   rendier: [0.8, 0.3],
   waarzegster: [0.55, 0.42],
-  walrus: [0.72, 0.3]
+  walrus: [0.72, 0.3],
+  // (the mountain's monkeys: sitting, seen from the front)
+  naaap: [0.5, 0.57],
+  slingeraap: [0.5, 0.46],
+  moederaap: [0.5, 0.57],
+  aapkind: [0.5, 0.57]
 };
 // (the meadow's farm has names of its own for the same kinds)
 const SAME = { erfkip: 'kip', 'mais-kip': 'kip', big: 'varken', erfpauw: 'pauw' };

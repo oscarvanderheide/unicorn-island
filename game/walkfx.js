@@ -11,12 +11,10 @@
 //                                     come and dance round her
 //   prints(S, o)                     footprints where she walks on sand or snow: hers, her sister's, the unicorn's
 //                                     round hooves; on the beach they fade after a while, in the snow they stay long
-//   marshmallows(S, x, z, o)         a patch of big soft marshmallows on the candy island: each squashes under her
-//                                     feet with a squeak and puffs up again
 //   bubbles(S, x, y, z)              now and then the fountain lets go of a few soap bubbles that drift about at her
 //                                     height; walk into one or tap it and it pops
 // Whoever walks counts: her, her unicorn on its own feet, her sister when she is out playing.
-import { THREE, paper, card, slab } from './kit.js';
+import { THREE, paper, card } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
 import { E, S as SH, piece, ink } from './cut.js';
 
@@ -30,6 +28,10 @@ export function movers(S) {
  * A flock of `kind` (an ANIMALS2 drawing with frames stand, peck, and two of moving: the pigeon's wings, the sandpiper's
  * legs), one bird at each of `spots` (the set's measure). `area(x, z)` (the set's measure): may a bird stand there.
  * o.fly: they fly up and over (pigeons); else they run (sandpipers). o.shy: how close she may come before they go.
+ *
+ * Somebody may call a bird (the old man on the square, pigeonman.js): call(b, { at() its spot in the world [x, y, z], then:
+ * 'eat' there on the ground for `secs`, or 'perch' there until off(b), delay, walk: on its feet, face, eat() at each peck }).
+ * Busy eating or sitting it is tamer: only a tap, or somebody walking right up to it, sends it off.
  */
 export function flock(S, kind, spots, area, o = {}) {
   const { sfx } = S,
@@ -52,7 +54,7 @@ export function flock(S, kind, spots, area, o = {}) {
       f.setFrame(
         b.mode === 'dug'
           ? FR.dug
-          : b.mode === 'go'
+          : (b.mode === 'go' && !b.called?.walk) || b.flap > 0
             ? FR.go[Math.floor(tick / (fly ? 2 : 1)) % 2]
             : b.peck > 0
               ? FR.peck
@@ -74,7 +76,12 @@ export function flock(S, kind, spots, area, o = {}) {
   /** off it goes, away from (sx, sz) */
   function go(b, sx, sz, delay = 0) {
     if (b.mode === 'go' || b.mode === 'lift') return;
-    const f = b.f;
+    const f = b.f,
+      // (from somebody's arm or hat it sets off at that height)
+      high = b.mode === 'perch' ? f.y : undefined;
+    b.order = null;
+    b.flap = 0;
+    b.off = high !== undefined;
     let ax = f.x - sx,
       az = f.z - sz;
     const l = Math.hypot(ax, az) || 1;
@@ -89,7 +96,7 @@ export function flock(S, kind, spots, area, o = {}) {
         x = f.x + (ax * c - az * s) * d,
         z = f.z + (ax * s + az * c) * d;
       if (!okAt(x, z, b)) continue;
-      b.from = { x: f.x, z: f.z };
+      b.from = { x: f.x, z: f.z, y: high };
       b.to = { x, z };
       b.dur = fly ? 0.7 + d * 0.28 : d / (o.speed || 2.6);
       b.arc = fly ? 0.7 + R() * 0.7 + d * 0.08 : 0;
@@ -101,18 +108,57 @@ export function flock(S, kind, spots, area, o = {}) {
     }
     // (no room that way: a pigeon always flies, over her head to where one of them began, or else up and down again)
     if (fly) {
-      const s = spots.map(q => S.at(q)).sort((p, q) => Math.hypot(q[0] - sx, q[1] - sz) - Math.hypot(p[0] - sx, p[1] - sz)),
+      const s = spots
+          .map(q => S.at(q))
+          .sort((p, q) => Math.hypot(q[0] - sx, q[1] - sz) - Math.hypot(p[0] - sx, p[1] - sz)),
         [x, z] = s.find(q => okAt(q[0], q[1], b)) || [f.x, f.z],
         d = Math.hypot(x - f.x, z - f.z);
-      Object.assign(b, { from: { x: f.x, z: f.z }, to: { x, z }, dur: 0.9 + d * 0.28, arc: 1.2 + d * 0.08 });
+      Object.assign(b, { from: { x: f.x, z: f.z, y: high }, to: { x, z }, dur: 0.9 + d * 0.28, arc: 1.2 + d * 0.08 });
       Object.assign(b, { mode: 'lift', wait: delay, t: 0, peck: 0 });
       return;
     }
     // (nowhere to go: a startled hop where it stands)
     f.hopV = 1.6;
   }
+  /** how far a flight swings towards us or away, so that it goes round who stands in its way (the man at o.post: [x, z], the
+   *  set's measure; and her) and not through them. Asked once, as it sets off */
+  const bow = b => {
+    if (!o.post || b.called?.walk) return 0;
+    const posts = [[S.girl.x, S.girl.z]];
+    if (b.called?.then !== 'perch' && !b.off) posts.push(S.at(o.post));
+    for (const [px, pz] of posts) {
+      const dx = b.to.x - b.from.x,
+        u = Math.abs(dx) < 0.05 ? -1 : (px - b.from.x) / dx;
+      if (u < 0 || u > 1) continue;
+      const past = b.from.z + (b.to.z - b.from.z) * u - pz;
+      if (Math.abs(past) < 0.5) return ((past < 0 ? -0.6 : 0.6) - past) / Math.max(0.35, Math.sin(u * Math.PI));
+    }
+    return 0;
+  };
+  /** off to where it was called */
+  const start = b => {
+    b.off = false;
+    const o = b.order,
+      f = b.f,
+      [x, y, z] = o.at(),
+      d = Math.hypot(x - f.x, z - f.z);
+    b.from = { x: f.x, z: f.z, y: f.y };
+    b.to = { x, z };
+    b.dur = o.walk ? Math.max(0.3, d / 0.9) : 0.75 + d * 0.24;
+    b.arc = o.walk ? 0 : 0.45 + d * 0.1 + Math.max(0, f.y - y) * 0.3;
+    b.mode = 'lift';
+    b.wait = o.delay || 0;
+    b.t = b.peck = b.flap = 0;
+  };
   return {
     birds,
+    /** see above. One in the air comes when it has landed */
+    call(b, order) {
+      b.order = order;
+      if (b.mode !== 'go' && b.mode !== 'lift') start(b);
+    },
+    /** let it fly, away from (x, z), the world's measure */
+    off: (b, x, z, delay = 0) => go(b, x, z, delay),
     state: () => ({ flights, at: birds.map(b => [+(b.f.x - ox).toFixed(2), +(b.f.z - oz).toFixed(2), b.mode]) }),
     /** (tests) startle them all from (x, z), the world's measure */
     scare(x, z) {
@@ -127,7 +173,38 @@ export function flock(S, kind, spots, area, o = {}) {
       let off = 0;
       for (const b of birds) {
         const f = b.f;
-        if (b.mode === 'idle') {
+        if (b.flap > 0) b.flap -= dt;
+        if (b.mode === 'eat' || b.mode === 'perch') {
+          const o = b.order,
+            m = who.find(q => q !== S.uni && q.walking && Math.hypot(q.x - f.x, q.z - f.z) < (o.high ? 0.5 : 0.75));
+          if (m) {
+            go(b, m.x, m.z, 0);
+            continue;
+          }
+          if (b.mode === 'perch') {
+            const [x, y, z] = o.at();
+            f.x = x;
+            f.z = z;
+            f.floatY = f.y = y;
+          }
+          b.t += dt;
+          if (b.peck > 0) b.peck -= dt;
+          else if ((b.next -= dt) <= 0) {
+            b.peck = 0.3;
+            b.next = b.mode === 'eat' ? 0.25 + R() * 0.5 : 1.5 + R() * 3;
+            o.eat?.();
+          }
+          if (o.secs && b.t > o.secs) {
+            b.mode = 'idle';
+            b.order = null;
+            b.t = 0.5 + R();
+          }
+        } else if (b.mode === 'idle') {
+          f.with = null;
+          if (b.order) {
+            start(b);
+            continue;
+          }
           // she comes close: off it goes, and the ones beside it go with it a moment later
           const m = who.find(q => Math.hypot(q.x - f.x, q.z - f.z) < (q.walking ? shy : shy * 0.55));
           if (m) {
@@ -178,20 +255,42 @@ export function flock(S, kind, spots, area, o = {}) {
           if ((b.wait -= dt) > 0) continue;
           b.mode = 'go';
           b.t = 0;
+          b.called = b.order;
+          b.bow = bow(b);
           if (Math.abs(b.to.x - f.x) > 0.05) f.face = Math.sign(b.to.x - f.x);
-          off++;
+          if (!b.called?.walk) off++;
         } else if (b.mode === 'go') {
           b.t += dt;
+          const called = b.called;
+          let toY;
+          if (called) {
+            // (where it is going may move a little: his arm)
+            const [x, y, z] = called.at();
+            b.to.x = x;
+            b.to.z = z;
+            toY = y;
+          }
           const k = Math.min(1, b.t / b.dur),
             // (a bird: quick up, a glide, a soft landing; a runner: at one pace, a little slower at the end)
             e = fly ? k * k * (3 - 2 * k) : k * (1.25 - 0.25 * k);
           f.x = b.from.x + (b.to.x - b.from.x) * e;
-          f.z = b.from.z + (b.to.z - b.from.z) * e;
+          f.z = b.from.z + (b.to.z - b.from.z) * e + b.bow * Math.sin(k * Math.PI);
           if (fly) {
-            const g = S.heightAt(f.x, f.z) ?? f.y ?? 0;
+            const here = S.heightAt(f.x, f.z) ?? f.y ?? 0,
+              y0 = b.from.y ?? here,
+              g = b.from.y === undefined && toY === undefined ? here : y0 + ((toY ?? here) - y0) * e;
             f.floatY = f.y = g + b.arc * Math.sin(Math.min(1, k * 1.15) * Math.PI) ** 0.7;
           }
-          if (k >= 1 && o.dig) {
+          if (k >= 1 && called) {
+            b.called = null;
+            // (called elsewhere meanwhile: on it goes from here)
+            b.mode = b.order === called ? called.then : 'idle';
+            b.to = null;
+            b.t = 0;
+            b.next = 0.15 + R() * 0.4;
+            if (called.face) f.face = called.face;
+            if (called.then === 'eat') f.floatY = undefined;
+          } else if (k >= 1 && o.dig) {
             // (a crab: down into the sand where it stops, and up again a while later)
             b.mode = 'dug';
             b.to = null;
@@ -794,6 +893,8 @@ export function prints(S, o) {
   };
   let dirty = false;
   return {
+    // (a set may say where a print is no longer: dug up, or under a heap of sand)
+    gone: null,
     state: () => ({ feet: lists[0].length, hooves: lists[1].length, made }),
     step({ dt }) {
       dt = Math.min(dt, 0.05);
@@ -837,7 +938,7 @@ export function prints(S, o) {
         for (let i = list.length - 1; i >= 0; i--) {
           const p = list[i];
           p.age += dt;
-          if (p.age > life) {
+          if (p.age > life || this.gone?.(p.x, p.z)) {
             list.splice(i, 1);
             dirty = true;
           } else if (p.age > life * 0.6) dirty = true;
@@ -860,72 +961,6 @@ export function prints(S, o) {
         im.instanceMatrix.needsUpdate = true;
         if (im.instanceColor) im.instanceColor.needsUpdate = true;
       });
-    }
-  };
-}
-
-/** a patch of n x m marshmallows round (x, z), the set's measure, on ground at height y: pink and white by turns */
-export function marshmallows(S, x, z, y = 0, o = {}) {
-  const n = o.n || 3,
-    m = o.m || 3,
-    size = o.size || 0.5,
-    gap = 0.07,
-    tall = 0.13;
-  // a pillow: a square with round corners, a little puffed
-  const pts = [];
-  for (let k = 0; k < 4; k++)
-    for (let j = 0; j <= 4; j++) {
-      const a = (k + j / 4) * (Math.PI / 2),
-        cx = (k === 0 || k === 3 ? 1 : -1) * (size / 2 - 0.09),
-        cz = (k < 2 ? 1 : -1) * (size / 2 - 0.09);
-      pts.push([cx + Math.cos(a) * 0.09, cz + Math.sin(a) * 0.09]);
-    }
-  const cols = [
-    ['#f7b8cf', '#e99ab6'],
-    ['#fbf3ea', '#eadfd0']
-  ];
-  const tiles = [];
-  for (let i = 0; i < n; i++)
-    for (let j = 0; j < m; j++) {
-      const [top, side] = cols[(i + j) % 2],
-        g = new THREE.Group(),
-        mesh = slab(pts, tall, tall, paper(top), paper(side));
-      g.add(mesh);
-      const lx = x + (i - (n - 1) / 2) * (size + gap),
-        lz = z + (j - (m - 1) / 2) * (size + gap);
-      g.position.set(lx, y, lz);
-      g.rotation.y = (((i * 7 + j * 3) % 5) - 2) * 0.04;
-      g.userData.live = true;
-      S.root.add(g);
-      const [wx, wz] = S.at([lx, lz]);
-      tiles.push({ g, wx, wz, k: 0, v: 0, on: false });
-    }
-  let squeaks = 0;
-  return {
-    state: () => ({ squeaks, down: tiles.filter(t => t.k < -0.2).length, at: tiles.map(t => [t.wx, t.wz]) }),
-    step({ dt }) {
-      dt = Math.min(dt, 0.05);
-      const g = S.girl;
-      if (Math.hypot(g.x - tiles[0].wx, g.z - tiles[0].wz) > 12 && tiles.every(t => !t.v && !t.k)) return;
-      const who = movers(S);
-      for (const t of tiles) {
-        const on = who.some(f => Math.abs(f.x - t.wx) < size * 0.55 && Math.abs(f.z - t.wz) < size * 0.55);
-        if (on && !t.on) {
-          // stepped on: down it goes with a squeak
-          t.v -= 3.2;
-          squeaks++;
-          S.sfx.squeak();
-        }
-        t.on = on;
-        // a soft spring, pressed down while someone stands on it; it puffs up again with a wobble
-        const want = on ? -0.55 : 0;
-        t.v += ((want - t.k) * 60 - t.v * 7) * dt;
-        t.k += t.v * dt;
-        if (!on && Math.abs(t.k) < 0.002 && Math.abs(t.v) < 0.01) t.k = t.v = 0;
-        const sy = Math.max(0.3, 1 + t.k),
-          sx = 1 + Math.max(0, -t.k) * 0.22 - Math.max(0, t.k) * 0.15;
-        t.g.scale.set(sx, sy, sx);
-      }
     }
   };
 }

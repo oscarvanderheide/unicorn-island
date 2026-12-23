@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#a9c27a;font:14px sans-serif">
+<script type="module">
+import { cutout, paperCanvas, piece } from '../game/cut.js';
+import { WATCHMAN, HATCRAB } from '../game/watchercards.js';
+import { THINGS } from '../game/things.js';
+const all = [...[0,1,2,3].map(i => [THINGS.vogelaar, i]), ...WATCHMAN.does.map((_, i) => [WATCHMAN, i]), ...[0,1,3].map(i => [HATCRAB, i])];
+const P = paperCanvas(256, 3);
+for (const [s, i] of all) {
+  const c = cutout(s.w, s.h, g => s.draw(g, i), P, 1.25), d = document.createElement('div');
+  d.style.cssText = 'display:inline-block;width:150px;text-align:center'; c.style.height = '200px'; c.style.maxWidth='150px'; c.style.objectFit='contain';
+  d.append(c, document.createElement('br'), s.does?.[i] || ''); document.body.append(d);
+}
+document.title = 'ready';
+</script>

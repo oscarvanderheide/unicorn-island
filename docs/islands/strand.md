@@ -189,6 +189,11 @@ Still to judge:
 - The map report names twelve pieces, none of them layout. Three are the bay's water sheets (`lagoon.js`). Nine are the
   boardwalk's own boards (`paths.js`) reaching a little past its base where a way starts or bends.
 
+**The boardwalk is only planks (2026-12-23).** Oscar: "the boardwalk is on like a raised patch, thats ugly. dont do that, but
+since the sand is maybe curved, make sure the wooden planks dont get partly hidden". The pale strip of paper under the boards
+is gone. Each plank lies on the sand itself, as high as the highest ground under it, none lies over another, and dug sand
+stays off them (`loosewood` in `paths.js`). A side way begins at the long way's side. Pictures: `tests/t-strand-planks.mjs`.
+
 ## From the plan
 
 Moved here from `docs/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.
@@ -226,3 +231,14 @@ confusing" and wanted "a little a puzzle". Of the ideas offered he picked "B", t
 ### The beach (`strand`): built as a first pass
 
 South of the meadow over a long bridge (the beach's own). Not a port. A wide island of sand with a green dune. **The sandcastle**: every tap she builds a piece more (tower, tower, wall and gate, big tower, flag); it stays; a tap on the finished castle and she jumps on it. **The lighthouse** on its rock: a tap lights it and two beams turn over the sea; at night it is on by itself. The pier, with the gull on its posts (it flies from post to post, every other time with a fish) and the seal on a rock (claps; a tap on the clapping seal: a ball on its nose). The crab (dances; a tap on the dancing crab, or running at it: it digs in and comes up elsewhere). The turtle (tucks in, then walks on). Palms (a tap shakes one; the first time a coconut drops), parasols, benches, shells. To come: the boat to the rainbow island, shells to hold to her ear, something to dig up, the dolphin for this bridge (the dolphin code only knows bridges that run east-west).
+
+**The digging (2026-12-23).** Oscar: the playground girl "has a nice shovel animation. We need something like that too on the
+beach when we shovel ourselves, because right now it sucks", and the pile and the hole "need to be reworked". One tap still
+digs a whole hole in three scoops. What is new:
+- The sand is a height grid (`game/sandfield.js`): the scoop takes sand out, that same sand flies, lands and slides into a
+  heap at its own slope. It is wetter and darker further down. She walks down into the hole and over the heap.
+- The shoveling is fifteen drawings of each sister (`GRAAF` in `kids.js`), timed by `HELD` in `beach2.js`: push, heave, hold,
+  turn, throw. The spade is seen from the side then, with her fists drawn on its shaft.
+- A tap on the hole while she digs is one scoop more; a tap further on is kept, and she digs there next. Her unicorn steps out of
+  the way of the flying sand. The chest comes down where nobody stands.
+- `tests/t-strand-digodd.mjs` tries those odd cases; `tests/t-strand-digfilm.mjs` films one dig as a strip of pictures; `tests/t-strand-digsheet.mjs` draws all fifteen poses.

@@ -1,21 +1,21 @@
-// A walk through the village's market garden, for the continuity watchdog: down the lane, round the flowers, past the
-// greenhouse and the shed, along the apple run (she must not get stuck, nor be hidden for long).
+// A walk through the village's market garden, for the continuity watchdog: down the lane, along the flowers to the
+// greenhouse and back, past the shed and round the flower lady, along the apple run (she must not get stuck, nor be hidden for long).
 //   SERVE=8811 PORT=9311 node cdp.mjs tests/t-dorp-gardenwalk.mjs      PART=1|2: half of it
 const LEGS = {
   1: [
     [-1.9, 10.5],
     [-1.9, 14.9],
-    [-1.9, 17.1],
-    [-5.4, 16.75],
-    [-9.2, 18.6],
-    [-7.6, 21.8],
-    [-2.8, 21.7],
-    [1.2, 20.55]
+    [-1.85, 18.2],
+    [-3.9, 21.65],
+    [-9.0, 20.3],
+    [-7.0, 18.6],
+    [-1.4, 20.0]
   ],
   2: [
-    [1.2, 20.55],
-    [4.0, 20.4],
-    [-1.6, 19.4],
+    [-1.4, 20.0],
+    [3.6, 20.4],
+    [1.6, 22.3],
+    [-1.0, 21.8],
     [-1.9, 14.9],
     [2.9, 13.8],
     [-1.9, 12.4],

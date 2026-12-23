@@ -169,9 +169,13 @@ animal really does, a step further with the next tap, than a prank with a prop; 
   gnawed was drawn and taken out: nobody could see it between the stalks). The sheep's poodle cut stays out: the alpaca does hairdos.
 - Cow: `wear.lik` in `kids.js`, for both sisters, every hat and outfit; flat again after 22 s. While she is milked or the bottle is out she does not
   lick. The calf startles itself instead of falling on its bottom.
-- Turnip: at the south end of the farmer's row, `TURNIP_AT` in `fieldfolk.js`. It stops by itself when she walks off, after 12 s without a tap, or
+- Turnip: at the south end of the turnip rows in the farm's field, `TURNIP_AT` in `fieldfolk.js` (from the corn's edge to the farm on
+  2026-12-23, Oscar: "it should be more on the farm area itself. like he's working the field"; the same day into one field with the
+  strawberries, west of the kitchen garden). It stops by itself when she walks off, after 12 s without a tap, or
   when a film starts. Out of the ground it lies there until she has been far away for a while; a new one takes two and a half minutes to grow
-  (his answer meanwhile is a wave). Without a unicorn the last one to pull is a field mouse out of the corn: the goat lives on the mountain.
+  (his answer meanwhile is a wave). Without a unicorn the last one to pull is a field mouse from between the rows: the goat lives on the mountain.
+- **Corn propper** (`steuner`, `cornprop.js`, 2026-12-23), Claude's answer to Oscar's "doing something completely useless but funny" at the
+  start of the corn: see his row in `characters.md`. Test: `t-wei-cornfolk.mjs`.
 - Tests: `t-wei-grap.mjs` (strips of pictures), `t-wei-break.mjs` (broken off halfway, `NOUNI=1`).
 - The same day the characters of beach, candy island, snow, castle and village were checked for close looks that start without a tap. Two did:
   the sunbather's shuffle (it starts because she stands in the sun) and the alpaca shaking its hairdo loose. Both are gone. What still moves the
@@ -184,7 +188,7 @@ animal really does, a step further with the next tap, than a prank with a prop; 
 - **Squirrel 2** stuffs one acorn in its cheeks per tap until its head does not fit through its hole.
 - **Treehouse squirrel** juggles acorns, one more per tap, until they all come down on its head.
 - **Boar** rubs its behind against a tree: the whole tree shakes and the piglets vanish under leaves; two snouts come out.
-- Leave: hedgehog, owls, witch, harpist, woodpecker, travelling squirrel, ladybirds, caterpillars.
+- Leave: hedgehog, owls, witch, harpist, woodpecker, travelling squirrel.
 
 **Built** (2026-12-23), in `game/forest-jokes.js`. After Oscar's word about the village's cat: what the animal really does, a step further
 a tap, no prank with a prop, and the camera never moves. So all five differ from the list:
@@ -195,6 +199,11 @@ a tap, no prank with a prop, and the camera never moves. So all five differ from
 - Treehouse squirrel: no juggling. The lookout has no branches, so it goes chair, bough, zipline grip, home.
 - Boar: a golden tree of its own to rub on (new); running a circle is gone.
 - Picnic, harp, tower of animals and films go first: a joke whose animal is asked away ends there (`take`).
+- **Ladybirds and caterpillars** (2026-12-23, `bosbugs.js`). Oscar: "they should all do something unique. that way it feels fun to find a new
+  one". Still ten, now one in each clearing (beech and bluebells had two, cabin and boars none), each doing what such a bug really does,
+  at the size they always had (drawn larger at first; Oscar: "i never asked you to make them bigger"). The first one, on the landing glade,
+  only hops and flies off, as before: his wish. They stood by plants of their own at first: "dont make them stick to plants. i like them walkin
+  around a bit". So each creeps about, one tap is one trick where it stands, and what it needs for it is gone afterwards. Rows in `characters.md`. Tests: `t-bos-bugs.mjs` (films each tap), `t-bos-bugsheet.mjs` (every drawing).
 - Tests: `t-bos-grap.mjs`, `t-bos-sheet.mjs` (pictures), `t-bos-break.mjs` (broken off, `NOUNI=1`), `t-bos-treehouse.mjs`.
 
 ## 7. The rest

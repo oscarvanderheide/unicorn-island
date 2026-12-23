@@ -19,8 +19,9 @@ island at a time; he picks, then it is built.
 - **The camera does not move for it** (Oscar, 2026-12-23: "dont zoom. in general for these interactions that have no
   story/quest purpose i dont want to zoom", and again: "in all the other interactions you been working on ... please no zoom"),
   not from coming near and not after a tap. It has to be seen from the place's ordinary picture: draw it bigger or make the
-  movement clearer, or leave it out. Story and quest cameras and each area's own picture stay. Making more of the picture
-  sharp for a moment (`S.lens({ range })`) is allowed: nothing moves.
+  movement clearer, or leave it out. Story and quest cameras and each area's own picture stay. The soft focus stays
+  as it is too, before, during and after a tap: no `S.lens({ range })` (Oscar, 2026-12-23: "when i tap on the pidgeon
+  granda in townsquare the part behind it loses its blur").
 - No joke twice in the world. Look down the "Now" columns first.
 - Gifts (`likes.js`) and worn flowers and socks (`wear.js`) work on nearly everybody in the same way, so they do not count.
 - Small creatures in a flock may stay a flock. Better nothing of their own than something thin.
@@ -43,16 +44,17 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | --- | --- | --- |
 | her baby unicorn | the place decides (`unipet.js`). A tap: leans against her to be scratched, more with every tap, until she steps aside and it topples; by flowers: petals on its nose; at smooth water: a fright at its own reflection; beside somebody asleep: tiptoes, and freezes if tapped. On a toy, ridden or in the water: the old hop | own |
 | the sisters | floss together | own |
-| the birdwatcher (every island) | pops up startled, waves, ducks away | own |
+| the birdwatcher (every island) | he is looking for a unicorn and always looks the other way from hers (`watcher.js`). Asked, he holds up his own drawing of one. Village: his bush gets up on two boots and tiptoes off; tapped on the way it is just a bush. Forest: a fir with a face, sneezes its needles off. Meadow: a corn cob on his hat for a horn, two birds eat it. Beach: his hat walks off on a crab. Candy: eats the floss he hides behind, then a lollipop has to do. Castle: a statue with an itchy nose that changes its pose. Snow: a snowman; her unicorn eats his carrot nose, and he has found one | own |
 
 ## Village (dorp)
 
 | Who | Where | Now | Is |
 | --- | --- | --- | --- |
 | dog (hond) | beside its kennel, east of grandma's house | follows, fetches, rolls over, goes into its kennel, sock dance; one errand at a time for the others (`errand`): howls along with the accordion, trots after the postman's sausages, takes the sand girl's bone and buries it | own |
-| pigeons duif1–5 | square | all fly up when she walks in or taps, and land a few steps on | own |
+| pigeons duif1–5 | square | all fly up when she walks in or taps, and land a few steps on; also off the old man's hat and arms | own |
+| old man (duivenman) | square, west of the fountain | by himself: looks at the pigeons, now and then drops them a few crumbs. A tap: crumbs from his paper bag, all five fly in to eat; the next: one sits on his hat, he looks up at it; the next: crumbs on his sleeves, arms out, all five on him; then a tap tickles him, and after a while they fly off (`pigeonman.js`) | own |
 | girl zandkind1, boy zandkind2 | sand heap, slide | play by themselves: she shovels a heap, he turns towers out of his bucket and looks on as they fall; she can help or flatten both; tap her: digs herself in, pops up with a bone, a teapot, a mole; tap him, by turns: a robot with the bucket over his whole head, bonk, falls into the heap, or down the slide onto his bottom; a tap on the bucket: always the robot | own |
-| cart woman (plukster) | market garden | apples, petals, bouquets (being changed 2026-12-22) | own |
+| flower lady (plukster) | market garden, by the flower bed | holds an empty paper cone; a tap: thinks of a flower; ties three into a bouquet that floats to the girl, then thinks of a house with flowers | own |
 | first duck (eend1) | pond | goes under tail last, comes up with a hat: water lily, leaf (over its eyes), paper boat, the fisher's float. Wears it until the next dive (`pondfolk.js`) | own |
 | mother duck (eend2) | pond | one quack: the ducklings race out and climb on her back, the fourth on her head; she sinks to her neck, they float off | own |
 | ducklings eendje0–3 | reeds | a tap on the reeds and they swim out in a row behind their mother. One tapped shoots past them all, looks round, and leads everybody round once more, wiggling | own |
@@ -60,12 +62,12 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | foals veulen0–4 | pen, after finished rounds | each its own, and it stays that foal's: one copies her unicorn (or the girl, without one) and is copied when tapped; one hides its head behind a neighbour; one gallops at the jump, brakes and crawls under; one chases its tail till it is dizzy; one sleeps on while it is tickled, one leg, two, four (2026-12-23) | own |
 | grandma (oma) | bench by her side door | knits; dozes when alone. A tap: knits like mad, the scarf grows over the grass, the third winds round the unicorn (round the girl before there is one). Its end pulled: undone to bare needles, she laughs (`scarf.js`) | own |
 | father (vader) | playground bench | up goes his newspaper, and his eyes follow her through the two holes in it; tapped while he spies: caught, eyes shut tight, and another look (`folk.js` father) | own |
-| accordion man (muzikant) | doorstep | plays Happy Birthday, tips his cap; tapped while playing: faster, faster, until it wheezes; folds it and starts slowly; the dog howls along | own |
+| accordion man (muzikant) | corner of his house, on the square | plays Happy Birthday, tips his cap; tapped while playing: faster, faster, until it wheezes; folds it and starts slowly; the dog howls along | own |
 | fisher (visser) | pond | a small fish, a big orange fish, a boot; a lucky fish for the boot; holds on when the duck comes up under his float, and laughs | own |
 | window lady (raamvrouw) | upstairs window | a tap: the rug slips, sails down onto the girl, who walks about as a rug; the next tap: she waters, a flower comes up on the girl's hair (`rug.js`) | own |
-| sill cat (dorpskat) | sill in grandma's gable, above her bench, and the roofs | each tap: on to the next roof (grandma's, the post office, the accordion man's) and back, one at a time; stroked: on the sill it leans until it slides off, hangs, climbs up, on a roof it purrs (`benchlife.js`) | own |
+| sill cat (dorpskat) | sill in grandma's gable, above her bench, and the roofs | each tap: on to the next roof (grandma's, the post office, the accordion man's) one at a time; from the last it sees the baby birds (thought bubble), leaps for the pink house, falls flat and trots home to its sill; stroked: on the sill it leans until it slides off, hangs, climbs up, on a roof it purrs (`benchlife.js`) | own |
 | postman (postbode) | round of the houses | the lost letters and his cap; then the village's drawing for her house (once), and a fish, a boot, sausages (`postbag.js`) | own |
-| nestlings nestvogel0–2 and their mother (moedervogel) | the pink house's sill, its gable | first tap: one flies a little circle and lands proudly; the next: another flaps, hangs, falls into the flower box below, feet up, a leaf on its head; its mother comes, carries it back by its tuft and nudges it (`nestbirds.js`) | own |
+| nestlings nestvogel0–2 and their mother (moedervogel) | the pink house's sill | first tap: one flies a little circle and lands proudly; the next: another flaps, hangs, falls into the flower box below, feet up, a leaf on its head; its mother flies in from outside the picture, carries it back by its tuft and nudges it (`nestbirds.js`) | own |
 | butterflies | flowers | land on her head when she stands still | own |
 | dolphin (dolfijn) | bridge | leaps over it; tapped in the air it flips | own |
 | fortune teller (waarzegster) | hut | tells what comes next from her ball (being changed 2026-12-22) | own |
@@ -82,8 +84,18 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | travelling squirrel eekhoorn2 | buries seeds that grow into trees; a tap: one long leap towards her, and it follows | own |
 | treehouse squirrel | from the chair to a bough, on to the zipline's grip, and home, one further a tap; picks the witch's acorn (`potion.js` acornStore) | own |
 | boar (zwijn) and two piglets | rubs its side on its tree: first leaves on the piglets; a long rub, and only two snouts stick out of the heap; they shake it off; dig up a mushroom | own |
+| fox (bosvos) and wood mouse (bosmuis), the signpost's clearing | mousing: a tap on it or on one of its three ferns: listens, gathers, a high leap, nose first into the fern, only legs and brush out; comes up with a frond on its head while the mouse looks on. The next: the mouse climbs up it and sits on its head, it looks left and right. The next: looks up, curls up, the mouse on its back. The next: one eye open, the mouse runs, it stretches. No unicorn in it (`fox.js`) | own |
 | witch, harpist, woodpecker | their stories, the concert, the stuck beak | own |
-| ladybirds ×5, caterpillars ×5 | open their wings; curl up and wiggle | flock |
+| red ladybird (lieveheersbeestje0), the beech | a leap, twice head over heels; all of these creep about, do their trick where they are, and go on | own |
+| yellow ladybird (1), the oak | plays dead: tips on its back, legs up, peeps left and right; paddles, rocks, pops upright | own |
+| orange ladybird (2), the bluebells | spins like a top and staggers, giddy | own |
+| black ladybird (3), the fawn's glade | flies a round and lands with a wing hanging out like a shirt tail; goes round after it, folds it away | own |
+| pink ladybird (4), the landing glade | opens its wings and flies a hop further, as it always did (Oscar asked for it back, 2026-12-23; `ladybug.js`) | thin |
+| blue caterpillar (rups0), the cabin | spins itself in; the cocoon shakes, a butterfly flies out of it and away, and another caterpillar looks out | own |
+| brown caterpillar (rups1), the hedgehog's nook | stands up stiff and is a twig; peeps out of one eye; sways and falls flat | own |
+| lilac caterpillar (rups2), the picnic | a leaf comes down before it; three bites, and it is gone | own |
+| green caterpillar (rups3), the boars' glade | a golden leaf comes down on it; it sleeps rolled up in it, walks a way in it, and it springs open | own |
+| orange caterpillar (rups4), the witch's garden | wriggles out of its coat and has another colour under it, five in turn; the empty coat lies there a while | own |
 
 ## Meadow (wei)
 
@@ -96,12 +108,18 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | hen (erfkip) | goes to her nest by the hen house and lays an egg; with three she sits on them | own |
 | hen (erfkip2) | a dust bath; comes out as a ball of fluff, then shakes it smooth | own |
 | goat (geit) | climbs the rock face, a ledge higher with every tap; bleats from the top, then comes down | own |
+| mimic (naaap) | on its shelf on the mountain's lowest face; climbs beside her when she climbs the first wall, dances when she dances. A tap, by turns: the painter (thumb out, one eye shut, a leaf for a palette), the otter flat on its back, the girls' dance (`monkeys.js`) | own |
+| swinger (slingeraap) | on a vine over the chasm, a real pendulum: a tap pushes it, most in the middle of the swing; high enough it lets go, rolls over in the air, lands on the goat's side, and jumps for the vine when it comes back | own |
+| monkey mother (moederaap) | goes through her little one's fur. A tap when she is on that ledge: goes through the girl's hair and finds a leaf (eats it), a flower (behind her ear), a whole banana (home, half for the little one). The girl elsewhere: finds something in the fur and eats it | own |
+| little monkey (aapkind) | wants up the rock: slips from the second knob onto its bottom, then from the fourth; the third time, and ever after, all the way up, waves, climbs down | own |
 | peacock (erfpauw) | opens its fan; the next tap it rattles and turns right round, fluffy behind first | own |
 | sheep schaap, schaap2 | wool flies off, shorn | own ⧉ |
 | lamb (lam) | leaps, goes along | own |
+| its mother at the gate (schaap, while the lamb is lost) | calls; thinks of the lamb among the corn only when tapped, never by herself (Oscar, 2026-12-23) | job |
 | pig (varken) | oinks, shakes off mud | thin |
 | otter | knocks with its pebble, dives | own |
-| farmer (boer) | the enormous turnip: he pulls, then she, her sister and the unicorn (or a field mouse) behind him, one more a tap; out it comes and all sit down | own |
+| farmer (boer) | hoes his way along the turnip rows of the farm's field, beside the strawberries. A tap: the enormous turnip: he pulls, then she, her sister and the unicorn (or a field mouse) behind him, one more a tap; out it comes and all sit down | own |
+| corn propper (steuner) | on the grass by the village's bridge, before the corn: holds up a stalk that does not need it. A tap: waves with one hand and it sinks down on him; the next: tiptoes off, it leans after him and he runs back; the next: the tassel makes him sneeze, he sits on his bottom, it stands by itself, and he goes and holds it up again (`cornprop.js`) | own |
 | football boys (spits, keeper) | real football: they pass, wait for her, she keeps the ball (2026-12-22) | own |
 | baker, painter, flute player, gardener | a bun; the painter: her portrait, first a duck in her own hair and dress (then a nose, then all askew), the next tap a lovely one in what she wears, then a picture of the painter's own in three taps (2026-12-23); a concert; wakes up | own |
 | scarecrow and its three birds | their own game | own |
@@ -128,7 +146,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | ice cream man | a scoop on top each time she asks, up to five; the top one lands on the unicorn's horn, or his own nose | own |
 | lifeguard (badmeester) | two enormous eyes in the binoculars; whistles, and hands go up all over the bay | own |
 | sunbather (zonnebader) | a pale book on a pink tummy; shuffles out of her shade, towel and all | own |
-| guitarist, dancers | concert, salsa and rumba | own |
+| guitarist, dancers (`beachclub.js`; on the sheet people2.html) | concert, salsa and rumba: they sway to her, laugh, sip | own |
 | captain Ko | horn, hat, telescope, wheel, cannon | own |
 | father, toddler | dozes until she brings his sock; pours sand and claps for the castle (`beachkit.js`) | own |
 
@@ -141,6 +159,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | marshmallow sheep spekschaap1, 2 | 1 goes flat as a pancake and springs up; 2 is sticky, they trot on as one long sheep | own |
 | monkey (aapje) | slides down, cartwheels, claps | own |
 | maypole children kind, kind2 | she can join in; 1 runs the wrong way and knots the ribbons, 2 has cheeks full of gumballs | own |
+| hopscotch child (hinkelkind), east bend | hops along on her spot when somebody goes; tries it herself now and then and never gets past the pair; a tap: falls on her bottom, the marshmallow sticks to it, she turns round and round after it (a tap: round again) and sits it back into the hole | own |
 | flamingos flamingo, flamingo2 | 1 changes legs and lifts both, 2 loops its neck; each joins in the other's | own |
 | parrot (papegaai) | squawks; the oar and drum story | own |
 | rabbit | hides in holes and peeks | own |

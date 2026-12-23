@@ -31,7 +31,10 @@ export default async function (t) {
     await t.shot('tmp-shots/farm-berries.png');
   }
   if (only === 'bottle') {
-    const near = JSON.parse(process.env.WHO || '["kalf","koe","varken","schaap","lam","big","bakker","fluitist","tuinman","erfpauw","erfkip","spits","keeper","boer"]');
+    const near = JSON.parse(
+      process.env.WHO ||
+        '["kalf","koe","varken","schaap","lam","big","bakker","fluitist","tuinman","erfpauw","erfkip","spits","keeper","boer"]'
+    );
     for (const n of near) {
       if ((await toy('fles')).left < 1 || !(await toy('fles')).held) {
         await put(23.6, -1.4, 1);
@@ -40,7 +43,10 @@ export default async function (t) {
           await until(`__p.toy('fles').home && __p.toy('fles').left === 4`, 12);
         }
         await t.ev(`__p.tap('melkfles')`);
-        if (!(await until(`__p.toy('fles').held`, 8))) { console.log('FAIL no bottle', JSON.stringify(await toy('fles'))); continue; }
+        if (!(await until(`__p.toy('fles').held`, 8))) {
+          console.log('FAIL no bottle', JSON.stringify(await toy('fles')));
+          continue;
+        }
       }
       const at = JSON.parse(await t.ev(`JSON.stringify(__p.posOf('${n}'))`));
       if (n !== 'kalf') await put(at[0] - O[0] - 1.6, at[1] - O[1] + 0.8, 0.6);
@@ -48,7 +54,10 @@ export default async function (t) {
       const drank = await until(`__p.toy('fles').drinking === '${n}'`, 14);
       await t.sleep(1300);
       await t.shot(`tmp-shots/drink-${n}.png`);
-      ok(drank && (await until(`__p.toy('fles').wet.includes('${n}')`, 8)), `${n} drinks (${JSON.stringify(await toy('fles'))})`);
+      ok(
+        drank && (await until(`__p.toy('fles').wet.includes('${n}')`, 8)),
+        `${n} drinks (${JSON.stringify(await toy('fles'))})`
+      );
     }
   }
   if (only === 'ball') {
@@ -61,7 +70,16 @@ export default async function (t) {
       await t.sleep(250);
     }
     const last = seen[seen.length - 1];
-    console.log('passes', last.passes, 'x', Math.min(...seen.map(s => s.at[0] - O[0])).toFixed(1), Math.max(...seen.map(s => s.at[0] - O[0])).toFixed(1), 'z', Math.min(...seen.map(s => s.at[1] - O[1])).toFixed(1), Math.max(...seen.map(s => s.at[1] - O[1])).toFixed(1));
+    console.log(
+      'passes',
+      last.passes,
+      'x',
+      Math.min(...seen.map(s => s.at[0] - O[0])).toFixed(1),
+      Math.max(...seen.map(s => s.at[0] - O[0])).toFixed(1),
+      'z',
+      Math.min(...seen.map(s => s.at[1] - O[1])).toFixed(1),
+      Math.max(...seen.map(s => s.at[1] - O[1])).toFixed(1)
+    );
     ok(last.passes >= 4, 'the boys keep passing');
     await t.ev(`__p.tap('spits')`);
     await t.sleep(400);
@@ -108,27 +126,8 @@ export default async function (t) {
     ok(await until(`__p.toy('melk').given`, 12), 'the baker has the milk');
   }
   if (only === 'berries') {
-    await put(10.0, -10.0, 2);
-    await t.shot('tmp-shots/berry-shut.png');
-    for (let i = 0; i < 4 && !(await toy('aardbeien')).open; i++) {
-      await t.ev(`__p.tap('rolbaal')`);
-      await until(`__p.toy('aardbeien').open`, 6);
-    }
-    ok((await toy('aardbeien')).open, 'the bale pushed off, the gate opens');
-    await t.sleep(400);
-    await t.shot('tmp-shots/berry-swing.png');
-    ok(await until(`__p.toy('aardbeien').swing === 1`, 6), 'all the way');
-    await t.sleep(700);
-    // straight at the open gate: it is solid
-    await put(8.7, -11.2, 1);
-    await t.ev(`__p.walkTo(${10.1 + O[0]}, ${-11.2 + O[1]})`);
-    let through = false;
-    for (let i = 0; i < 20; i++) {
-      const g = JSON.parse(await t.ev('JSON.stringify(__p.info().girl)'));
-      if (Math.abs(g[0] - O[0] - 9.2) < 0.08 && g[1] - O[1] > -11.8 && g[1] - O[1] < -10.3) through = true;
-      await t.sleep(150);
-    }
-    ok(!through, 'she walks round the open gate, not through it');
+    await put(11.2, -8.4, 2);
+    await t.shot('tmp-shots/berry-field.png');
     for (let i = 0; i < 7; i++) {
       const b = await toy('aardbeien'),
         n = b.left.findIndex(l => l > 0);

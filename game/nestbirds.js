@@ -1,16 +1,18 @@
 // The baby birds in the nest on the pink house's window sill (Oscar, 2026-12-23: "when clicking, one of them should fly a
 // little circle. second click, another bird, but it fails to fly and falls then mother bird comes and puts it back in the
-// nest"). The rest is Claude's: where it falls, what the others do, where the mother sits.
+// nest"). The rest is Claude's: where it falls, what the others do.
 //
-//   by themselves  a cheep now and then; their mother sits on a step of the gable above and looks about
+//   by themselves  a cheep now and then
 //   a tap          the right-hand one climbs on the rim, stretches its wings, dips (oh!), flies a little circle and lands,
 //                  very proud; the others follow it with their eyes and cheer
 //   the next       the left-hand one wants that too. It flaps and flaps, jumps, hangs there, and down it goes, head first into
-//                  the flower box of the window below. Two feet stick out; up it comes with a leaf on its head. Down comes its
-//                  mother, has a look at it, picks it up by its tuft, puts it back in the nest and gives it two little nudges
+//                  the flower box of the window below. Two feet stick out; up it comes with a leaf on its head, and calls. In flies
+//                  its mother from outside the picture, has a look at it, picks it up by its tuft, puts it back in the nest, gives
+//                  it two little nudges and flies off out of the picture again. She is only ever there for that (Oscar, 2026-12-23:
+//                  "i dont like the mama bird being visible by default. she should only fly by to save her baby bird")
 //   and so on, turn and turn about. A tap while they are busy changes nothing.
 //
-// Every bird is one card that is always somewhere: it is moved, never swapped or put down. The drawings: nestcards.js
+// Every bird is one card: it is moved, never swapped or put down. The drawings: nestcards.js
 import { NESTFOLK, NEST_SPOTS, NEST_RIM, POSE, CHICK, MOTHER } from './nestcards.js';
 
 const lim = (v, a, b) => Math.max(a, Math.min(b, v)),
@@ -30,15 +32,15 @@ const F = {
   drop: 3.27,
   land: 3.72,
   up: 5.0,
-  come: 5.4,
-  there: 6.7,
-  grip: 7.9,
-  lift: 8.2,
-  over: 9.7,
-  down: 10.2,
-  nudge: 10.4,
-  home: 11.9,
-  end: 13.2
+  come: 5.6,
+  there: 7.2,
+  grip: 8.4,
+  lift: 8.7,
+  over: 10.2,
+  down: 10.7,
+  nudge: 10.9,
+  home: 12.4,
+  end: 14.0
 };
 // and of the little circle
 const C = { rim: 0.45, stretch: 1.0, go: 1.8, land: 4.5, proud: 4.9, back: 6.0, end: 6.45 };
@@ -56,6 +58,7 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
     at = (al, up, out) => [x + al * cs + out * sn, y + up, z - al * sn + out * cs],
     /** and what is the way back: how far along, up and out a spot is */
     from = ([px, py, pz]) => [(px - x) * cs - (pz - z) * sn, py - y, (px - x) * sn + (pz - z) * cs];
+  mother.g.visible = false;
   for (const f of [nest, ...birds, mother]) {
     f.thing = true;
     f.still = true;
@@ -73,14 +76,13 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
     spotOf = ([px, py], out) => [(px - N.w / 2) / U, (N.h - py) / U, out],
     home = NEST_SPOTS.map((p, i) => spotOf(p, i === 1 ? -0.03 : -0.015)),
     rim = NEST_RIM.map(([px, py]) => spotOf([px, py - (CHICK.feet - CHICK.cy)], 0.03)),
-    step = house.w / 2 / 3.4,
-    // (the gable's lowest step: from across the square too she is wholly in the picture)
-    [gx, gz] = house.loc(house.w / 2 - 0.5 * step, house.d / 2 + 0.02),
-    PERCH = from([gx, house.g.position.y + house.h, gz]),
+    // where she comes from and where she goes: high over the roof, to the right and to the left, out of every picture
+    CAME = [6, 8, 0.8],
+    WENT = [-6, 8, 0.8],
     // in the flower box: its middle, among the leaves
     BOX = from([below.at[0] + house.out[0] * 0.235, below.at[1] - below.h / 2 + 0.02, below.at[2] + house.out[1] * 0.235]);
   const pos = home.map(p => p.slice());
-  let mum = PERCH.slice();
+  let mum = CAME.slice();
 
   let beat = null, // null | 'circle' | 'fall'
     t = 0,
@@ -229,7 +231,6 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
       pose[i] = t < F.freeze ? (Math.floor(flaps) % 2 ? 'panicDown' : 'panicUp') : 'panicUp';
       f.lean = t > F.drop ? part(t, F.drop, F.land) * Math.PI : 0;
       pose[1] = pose[2] = t < F.freeze ? 'left' : 'under';
-      if (t > F.freeze) mPose.f = 4;
     } else if (t < F.up) {
       once(F.land, 'plof', () => {
         const [px, py, pz] = at(IN[0], IN[1] + 0.1, IN[2] + 0.05);
@@ -246,7 +247,6 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
       f.lean = kick ? Math.sin(t * 26) * 0.16 : 0;
       once(F.land + 0.45, 'kick', () => sfx.rustle(0.5));
       pose[1] = pose[2] = 'under';
-      mPose.f = 4;
       leaf = true;
     } else {
       // up it comes with a leaf on its head
@@ -254,7 +254,9 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
         sfx.rustle(0.6);
         sfx.peep();
       });
-      once(F.come, 'mama', () => sfx.flutter());
+      // (it calls for her)
+      for (const d of [0.35, 0.6, 1.0]) once(F.up + d, 'call' + d, () => sfx.peep());
+      once(F.there - 0.9, 'mama', () => sfx.flutter());
       // where she goes: beside it on the edge of the box, up in a bow, and beside the nest. With her beak to the left
       const beak = n => {
         const [bx, by] = MOTHER.beak[n];
@@ -266,17 +268,17 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
         // (over its own place in the nest, and it hangs right above it; then lower, and it sits)
         OVER = [home[i][0] - beak(1)[0], home[i][1] + 0.22 + HANG - beak(1)[1], 0.1],
         DOWN = [OVER[0], OVER[1] - 0.2, 0.06];
-      if (t < F.come) mPose.f = 4;
+      mPose.on = t >= F.come;
+      if (t < F.come) mum = CAME.slice();
       else if (t < F.there) {
         const k = part(t, F.come, F.there),
-          e = soft(k);
-        mum = mix(PERCH, BY, e);
+          e = 1 - (1 - k) * (1 - k);
+        mum = mix(CAME, BY, e);
         // (out and round, down along the front, and she brakes above the box)
-        mum[0] += Math.sin(k * Math.PI) * 0.3;
-        mum[2] += Math.sin(k * Math.PI) * 0.45;
-        mum[1] += Math.sin(k * Math.PI) * 0.12;
+        mum[0] += Math.sin(k * Math.PI) * 0.5;
+        mum[2] += Math.sin(k * Math.PI) * 0.3;
         mPose.f = 'fly';
-        mPose.face = k > 0.25 || PERCH[0] > BY[0] ? -1 : 1;
+        mPose.face = -1;
       } else if (t < F.lift) {
         mum = BY.slice();
         mPose.face = -1;
@@ -317,18 +319,17 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
           [0, 160, 330].forEach(q => setTimeout(() => sfx.peep(), q));
         });
         const k = part(t, F.home, F.end);
-        mum = mix(DOWN, PERCH, soft(k));
-        mum[2] += Math.sin(k * Math.PI) * 0.35;
-        mum[1] += Math.sin(k * Math.PI) * 0.15;
-        mPose.f = k < 1 ? 'fly' : 0;
-        mPose.face = 1;
+        mum = mix(DOWN, WENT, k * k);
+        mum[2] += Math.sin(k * Math.PI) * 0.3;
+        mPose.f = 'fly';
+        mPose.face = -1;
       }
       // and the little one: in the box, in her beak, in the nest
       if (t < F.grip) {
         const k = part(t, F.up, F.up + 0.2);
         pos[i] = mix(IN, SIT, soft(k));
-        pose[i] = t < F.come + 0.3 ? 'dizzy' : 'sorry';
-        f.lean = t < F.come + 0.3 ? Math.sin((t - F.up) * 9) * 0.13 : 0;
+        pose[i] = t < F.come ? 'dizzy' : 'sorry';
+        f.lean = t < F.come ? Math.sin((t - F.up) * 9) * 0.13 : 0;
       } else if (t < F.nudge) {
         const b = beak(t < F.lift ? 3 : 1),
           hung = [mum[0] + b[0], mum[1] + b[1] - HANG, mum[2] + (t < F.lift ? -0.04 : 0.02)];
@@ -358,7 +359,6 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
   };
   const finish = () => {
     beat = null;
-    mum = PERCH.slice();
     birds.forEach((f, i) => {
       pos[i] = home[i].slice();
       f.lean = 0;
@@ -370,19 +370,18 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
   return {
     g: nest.g,
     tap,
-    state: () => ({ open: open > 0, beat, t, turn, ...count, birds: birds.map(f => NAMES[f.frame]), mother: mother.frame }),
+    state: () => ({ open: open > 0, beat, t, turn, ...count, birds: birds.map(f => NAMES[f.frame]), mother: mother.g.visible, mum: at(...mum) }),
     step({ dt }) {
       time += dt;
       idle += dt;
       if (asked && (asked -= dt) <= 0) asked = false;
       const pose = ['sit', 'sit', 'sit'],
-        mPose = { f: idle % 9 > 7.4 ? 5 : 0, face: -1 };
+        mPose = { f: 0, face: -1, on: false };
       if (beat) {
         // (a slow frame makes it wait, not jump)
         dt = Math.min(dt, 0.12);
         t += dt;
         (beat === 'circle' ? circle : fall)(dt, pose, mPose);
-        if (beat === 'circle') mPose.f = t > C.proud ? 0 : 3;
       } else {
         // a cheep now and then gives them away, when she is close enough to hear
         call -= dt;
@@ -410,6 +409,7 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
         f.floatY = f.y = by - Math.cos(L) * up;
         f.setFrame(POSE[pose[i]]);
       });
+      mother.g.visible = mPose.on;
       mother.face = mPose.face;
       mother.setFrame(mPose.f === 'fly' ? 1 + (Math.floor(time * 9) % 2) : mPose.f);
       const [mx, my, mz] = at(...mum);
@@ -417,8 +417,7 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
       mother.z = mz;
       mother.floatY = mother.y = my - (MOTHER.h - MOTHER.feet) / U;
       // (the picture stays as it is: Oscar, 2026-12-23, "dont zoom. in general for these interactions that have no
-      //  story/quest purpose". Only the sharp part reaches as far as the house)
-      if (beat && near(14)) S.lens({ range: 3.5 });
+      //  story/quest purpose". Its soft focus too: docs/characters.md)
     }
   };
 }

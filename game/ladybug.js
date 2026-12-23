@@ -15,6 +15,7 @@ const beetle = c => ({
   size: 0.31,
   frames: 3,
   thing: true,
+  critter: true,
   draw(g, frame) {
     const fly = frame > 0;
     for (const x of [38, 56, 74]) piece(g, '#432d36', C(x, 63, x + 5, 78, 3));
