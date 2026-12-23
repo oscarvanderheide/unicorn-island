@@ -2223,9 +2223,12 @@ export default {
         {
           name: 'brug-noord',
           zone: [6 * K - 1.1, NORTH.z0 + 0.2, 6 * K + 1.1, -5.5 * K - 0.9],
+          ax: 6 * K,
+          az: -10.6,
           span: 9.5,
           tall: 7,
-          rise: 0.22,
+          rise: 0.19,
+          far: 9.5,
           dof: 0.7,
           range: 2.2,
           play: false
@@ -2240,10 +2243,30 @@ export default {
           span: 9.5,
           tall: 7,
           rise: 0.24,
+          far: 9.5,
           dof: 0.5,
           range: 3,
           play: false
         }, // the drawbridge's keeper and winch: as low and close as on the bridge, so grandma's house stays out of the picture
+        // (`far`, here and on the bridge: in a squarer window than a phone the camera stood behind that house, its roof
+        // before the winch and her. Oscar, 2026-12-23. tests/t-dorp-bridgecam.mjs. The bridge and the lane have their ax, az
+        // here too, though at fx = fz = 1 they do nothing: from 0, 0 the glide swung west through that house and back. And the
+        // bridge's camera is low enough to pass under the beam between the tall posts)
+        {
+          name: 'noordlaan',
+          zone: [8.6, -8.1, 12.0, -3.8],
+          ax: 10.4,
+          az: -10.6,
+          span: 9,
+          tall: 7.5,
+          rise: 0.26,
+          yaw: 0.12,
+          far: 8.8,
+          dof: 0.6,
+          range: 2.5
+        }, // the lane behind her house: closer already, so the house slides out at the left as she walks up to the bridge
+        // (and beside the house the ordinary picture, halfway in: from the village's the way in one go was a swoop on a big window)
+        { name: 'noordlaan-in', zone: [9.6, -3.8, 12.0, 0.2], ax: 10.4, az: -10.6, span: 14, far: 15 },
         {
           name: 'appelbaan',
           zone: [-14.6, 8.0, -2.5, 12.6],

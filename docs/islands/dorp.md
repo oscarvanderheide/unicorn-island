@@ -49,7 +49,7 @@ Map: `SETS=dorp node cdp.mjs tests/t-paper-map.mjs` (see `README.md`). A copy as
 | The clothes shop | (-10, -8.1), north-west | the door to `set-winkel.js` |
 | The unicorns' pen | fence (3.2 to 9.2, 5.7 to 8.9), gate on its north side | place `pen`, camera `wei`; empty |
 | The farm | the south lobe, round (-2.0, 16.3): well, can, four rows, scarecrow, pig's mud, hen and chicks, the sleeping gardener | camera `boerderij`; places `well`, `rows`, `crow`, `mud`; `t-paper-play` farm |
-| The north bridge to the forest | x 10.2, planks at -0.12 | camera `brug-noord`, place `north`; the forest's end is the forest's |
+| The north bridge to the forest | x 10.2, planks at -0.12 | cameras `noordlaan-in`, `noordlaan` (the lane up to it), `brugwachter` (the landing), `brug-noord`: none further back than `far`, or grandma's roof stands in front (`t-dorp-bridgecam`, `t-dorp-bridgewalk`); place `north`; the forest's end is the forest's |
 | The east bridge to the meadow | z 4.1, from x 14.1 | the pumpkin (17.7), places `east`, `thorns`, camera `brug-oost`, the dolphin |
 | The jetty (white, blue posts) | (10.3, 10.3) out to the south-east | the boat's stand and mooring (`jetty.js`, `boat.js`) |
 | The zipline's post and mat | (12.8, -6.6) | the ride from the treehouse ends here (`treehouse.js` reads `S.shared.zipEnd`); place `pole` |

@@ -387,6 +387,8 @@ const world = { ms: 0 };
                      from the camera, so a wide turn would bend her path while the shot changes
      dof, range      how strong the soft focus is, and how deep the sharp part (2 = twice as deep)
      play            false for a shot she only walks through (a bridge): she may be too small there to tap things
+     far             (lying down) how many steps back the camera may stand at most, where a house is behind it: in a squarer
+                     window the picture then gets narrower instead of the camera going further back
      ly, min         how far above her the camera looks (a toy's shot: up the ladder), and how close it may come (8 steps, or less)
      near, side      a still camera's give: how far she may come towards it, or to either side, from where it looks before it
                      moves along with her. So there is always ground beyond her to tap on the way back (Oscar, 2026-12-18:
@@ -8957,13 +8959,16 @@ function frame(now) {
                         ? 0.85 * ease01(softT / 2)
                         : 1.7)
           );
+    const tanH = Math.tan(THREE.MathUtils.degToRad(camFov / 2)) * camera.aspect,
+      // (of whoever says the span now: a toy's or a flight's own shot is not held back by the place it is played at)
+      far = playing && playing.shot ? playing.shot.far : FLY || reveal ? undefined : base.far;
     for (const n of SHOT_KEYS) {
       // (the turn round her goes the short way: a shot that circles her, the cake's stair, may leave it a whole turn on)
-      const w = n === 'yaw' ? want.yaw + Math.PI * 2 * Math.round((cam.yaw - want.yaw) / (Math.PI * 2)) : want[n];
+      let w = n === 'yaw' ? want.yaw + Math.PI * 2 * Math.round((cam.yaw - want.yaw) / (Math.PI * 2)) : want[n];
+      if (n === 'span' && far && !portrait) w = Math.min(w, 2 * far * tanH);
       cam[n] += (w - cam[n]) * k;
     } // (a toy may bring its own way of looking: the balloon pulls the camera far back)
-    const vw = portrait ? cam.tall : cam.span,
-      tanH = Math.tan(THREE.MathUtils.degToRad(camFov / 2)) * camera.aspect;
+    const vw = portrait ? cam.tall : cam.span;
     camDist = clamp(vw / 2 / tanH, cam.min, 110);
     camH = camDist * (portrait ? cam.riseTall : cam.rise);
     {

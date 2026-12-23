@@ -178,6 +178,7 @@ export function drawbridge(S, o) {
       ax: cx,
       az: cz,
       span: 8.4,
+      far: 9.5, // (no further back: grandma's house stands there)
       tall: 6.4,
       rise: 0.24,
       riseTall: 0.34,
@@ -199,6 +200,7 @@ export function drawbridge(S, o) {
       ax: ex,
       az: ez,
       span: 10.4,
+      far: 10.2,
       tall: 7.4,
       rise: 0.26,
       riseTall: 0.36,

@@ -5,12 +5,14 @@
 //   PART=saves  what a saved game meets: a new one shut, one from before the drawbridge open, a story point in the forest open
 // Stills: tmp-shots/gate-*      PART=shut SERVE=8852 PORT=9452 node cdp.mjs tests/t-paper-drawbridge.mjs
 export default async function (t) {
+  // (DESK=1: in a squarer window, where the camera would stand further back)
+  const desk = !!process.env.DESK;
   const part = process.env.PART || 'shut',
     ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m),
     toy = () => t.ev(`__p.toy('ophaalbrug')`),
     girl = () => t.ev('__p.info().girl'),
     key = (type, k) => t.send('Input.dispatchKeyEvent', { type, key: k, code: k }),
-    shot = l => t.shot(`tmp-shots/gate-${l}.png`);
+    shot = l => t.shot(`tmp-shots/gate-${desk ? 'desk-' : ''}${l}.png`);
   const until = async (fn, n = 90) => {
     for (let i = 0; i < n; i++) {
       if (await fn()) return true;
@@ -24,7 +26,7 @@ export default async function (t) {
     await until(() => t.ev('!!window.__p'));
     await t.sleep(2500);
   };
-  await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 1, mobile: true });
+  await t.send('Emulation.setDeviceMetricsOverride', { width: desk ? 1090 : 750, height: desk ? 755 : 313, deviceScaleFactor: 1, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8765}/game/?test`);
   await until(() => t.ev('!!window.__p'));
   if (part === 'shut') {
@@ -64,7 +66,7 @@ export default async function (t) {
     if ((await toy()).mode !== 'crank') return;
     await t.sleep(1500);
     for (let i = 0; i < 3; i++) {
-      await t.click(375, 160);
+      await t.click(desk ? 545 : 375, desk ? 380 : 160);
       await t.sleep(1300);
     }
     const half = (await toy()).down;
