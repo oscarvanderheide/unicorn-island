@@ -14,6 +14,7 @@
 //                      rabbit behind. Inside the cake sits the gummy bear in his lemonade (set-taart.js): he needs a sweet
 //                      from each quarter before he can blow the bubble that takes her up inside it (cake-lift.js); the slide
 //                      brings her down onto the garden
+import { hairdos, bubbleGum } from './candy-jokes.js';
 import { biscuitGate, cove } from './biscuit-gate.js';
 import {
   THREE,
@@ -819,17 +820,23 @@ export default {
     const folk = {
       suikerspin: candyFloss(S, MARKET[0][0], MARKET[0][1]),
       // (the alpacas carry the sugar, sugar.js; between two errands one stands at the trough, the other beside it)
-      alpaca: alpaca(S, [
-        [10.0, 3.5],
-        [10.15, 3.2]
-      ]),
+      alpaca: alpaca(
+        S,
+        [
+          [10.0, 3.5],
+          [10.15, 3.2]
+        ],
+        'alpaca',
+        hairdos(S)
+      ),
       alpaca2: alpaca(
         S,
         [
           [11.25, 4.0],
           [11.15, 4.3]
         ],
-        'alpaca2'
+        'alpaca2',
+        bubbleGum(S)
       ),
       kinderen: children(S, GAMES[0], GAMES[1] + 1.4, 1.35, H1),
       // the liquorice seesaw in the sweets quarter (Oscar, 2026-12-19, picked from

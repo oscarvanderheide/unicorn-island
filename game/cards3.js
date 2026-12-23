@@ -1327,18 +1327,34 @@ function drawSuikerspin(g, f) {
 
 // the alpaca: fluffy cream wool, a long neck, pompom ears, a lilac blanket with pink tassels.
 // 0 stands, 1 and 2 walk, 3 is happy (a hop, its head up, eyes shut)
+// its own fluff as a hairdo, each standing and walking: 4-6 a quiff, 7-9 a mohawk, 10-12 all of it over its eyes; 13 and 14
+// shake it loose. The bubble gum (candy.js): 15 and 16 chew, 17 blows, 18 and 19 blows with its legs dangling, 20 sits with the
+// gum over its face, 21 licks it off
 function drawAlpaca(g, f) {
   const c = '#F4ECDC',
     c2 = '#E2D6C1',
-    sw = f === 1 ? 1 : f === 2 ? -1 : 0,
-    up = f === 3 ? -2 : 6,
-    tilt = f === 3 ? -0.18 : 0;
+    c3 = '#D3BFA6',
+    hair = f >= 4 && f <= 12 ? 1 + Math.floor((f - 4) / 3) : 0,
+    w = hair ? (f - 4) % 3 : f < 3 ? f : 0,
+    shake = f === 13 ? 1 : f === 14 ? -1 : 0,
+    chew = f === 15 || f === 16,
+    air = f === 18 || f === 19,
+    blow = f === 17 || air,
+    sit = f === 20 || f === 21,
+    sw = w === 1 ? 1 : w === 2 ? -1 : 0,
+    up = f === 3 ? -2 : sit ? 38 : 6,
+    tilt = f === 3 ? -0.18 : shake ? (shake > 0 ? 0.1 : -0.2) : blow ? -0.06 : hair === 1 ? -0.07 : f === 16 ? 0.03 : 0;
   g.save();
   g.translate(0, up);
-  const legs = (x, s, col, tuck) => piece(g, col, C(x, 168, x + s * 7 + tuck, 212 - Math.abs(tuck) * 0.4, 9, 8));
+  const legs = (x, s, col, tuck) =>
+    sit
+      ? piece(g, col, C(x, 170, x + (x > 100 ? 34 : 22), 178, 9, 8))
+      : air
+        ? piece(g, col, C(x, 168, x + (f === 18 ? s : -s) * 15, 206, 9, 8))
+        : piece(g, col, C(x, 168, x + s * 7 + tuck, 212 - Math.abs(tuck) * 0.4, 9, 8));
   for (const [x, s] of [
-    [70, sw],
-    [126, -sw]
+    [70, air ? 1 : sw],
+    [126, air ? -1 : -sw]
   ])
     legs(x, s, c2, f === 3 ? -8 : 0);
   piece(g, c2, U(E(50, 138, 14, 12))); // the tail tuft
@@ -1355,8 +1371,8 @@ function drawAlpaca(g, f) {
     )
   );
   for (const [x, s] of [
-    [82, -sw],
-    [138, sw]
+    [82, air ? -1 : -sw],
+    [138, air ? 1 : sw]
   ])
     legs(x, s, c, f === 3 ? 8 : 0);
   // the blanket over its back
@@ -1394,19 +1410,169 @@ function drawAlpaca(g, f) {
     [136, '#F4A6C4'],
     [160, '#BBA6EA']
   ]) {
-    piece(g, c2, C(x - 4, 44, x - 6, 26, 5, 4));
-    piece(g, col, E(x - 6, 22, 8, 8), 0.5);
+    // (the ears fly out to the side when it shakes its head)
+    const ex = shake ? -shake * 16 : 0,
+      ey = shake ? 10 : 0;
+    piece(g, c2, C(x - 4, 44, x - 6 + ex, 26 + ey, 5, 4));
+    piece(g, col, E(x - 6 + ex, 22 + ey, 8, 8), 0.5);
   }
   piece(g, c, U(E(156, 52, 22, 20), E(172, 60, 15, 12)));
-  piece(g, c2, U(E(144, 34, 10, 8), E(156, 30, 10, 8), E(168, 36, 9, 7)), 0.4); // its fringe
-  ink(g, '#D9C5B4', E(182, 60, 5, 4));
-  if (f === 3) line(g, DARK, 2.4, arc(160, 52, 5, 1.2 * PI, 1.8 * PI));
-  else eye(g, 160, 50, 5);
-  line(g, MOUTH, 2.2, arc(176, 64, 5, 0.2 * PI, 0.8 * PI));
-  cheek(g, 168, 64, 6, 4);
+  if (!hair && !shake) piece(g, c2, U(E(144, 34, 10, 8), E(156, 30, 10, 8), E(168, 36, 9, 7)), 0.4); // its fringe
+  if (!sit) ink(g, '#D9C5B4', E(182, 60, 5, 4));
+  if (f === 3 || shake) line(g, DARK, 2.4, arc(160, 52, 5, 1.2 * PI, 1.8 * PI));
+  else if (blow || sit) {
+    // (big eyes, on the bubble before its nose)
+    ink(g, '#fff', E(160, 48, 8, 8.5));
+    ink(g, DARK, E(163.5, sit ? 51 : 50, 4, 4.6));
+  } else if (hair !== 3) eye(g, 160, 50, 5);
+  if (chew) {
+    // (its jaw goes round: over to the one side, over to the other)
+    const j = f === 15 ? -4 : 4;
+    piece(g, c, E(174 + j, 68, 11, 7.5), 0.4);
+    line(g, MOUTH, 2.2, [
+      [167 + j, 65],
+      [174 + j, 67 + (f === 15 ? 1 : -1)],
+      [181 + j, 64]
+    ]);
+  } else if (blow) piece(g, '#F2C7C0', E(183, 66, 5, 5.5), 0.5);
+  else if (!sit) line(g, MOUTH, 2.2, arc(176, 64, 5, 0.2 * PI, 0.8 * PI));
+  cheek(g, 168, blow ? 63 : 64, blow ? 8 : 6, blow ? 6 : 4);
+  const tuft = pts => U(...pts.map(([x0, y0, x1, y1]) => C(x0, y0, x1, y1, 9, 3.5)));
+  if (hair === 1) {
+    // a splendid quiff, swept up and over to the front
+    piece(
+      g,
+      c2,
+      S([
+        [136, 46],
+        [130, 28],
+        [142, 11],
+        [164, 5],
+        [184, 10],
+        [191, 24],
+        [184, 31],
+        [174, 27],
+        [172, 36],
+        [160, 42]
+      ]),
+      0.8
+    );
+    line(g, c3, 2.6, [
+      [142, 36],
+      [146, 22],
+      [162, 14],
+      [178, 18]
+    ]);
+    line(g, c3, 2.6, [
+      [154, 36],
+      [160, 26],
+      [172, 23]
+    ]);
+  } else if (hair === 2) {
+    // a mohawk, from its forehead all the way down its neck
+    piece(
+      g,
+      c2,
+      tuft([
+        [170, 38, 182, 14],
+        [160, 36, 165, 7],
+        [148, 38, 145, 6],
+        [138, 46, 123, 20],
+        [133, 60, 109, 41],
+        [131, 76, 103, 64],
+        [130, 92, 103, 88],
+        [128, 106, 106, 110]
+      ]),
+      0.8
+    );
+    for (const [x0, y0, x1, y1] of [
+      [168, 32, 175, 20],
+      [159, 28, 162, 15],
+      [148, 29, 146, 15],
+      [135, 38, 128, 27],
+      [126, 54, 116, 46],
+      [121, 72, 110, 67],
+      [120, 90, 109, 89]
+    ])
+      line(g, c3, 2.2, [
+        [x0, y0],
+        [x1, y1]
+      ]);
+  } else if (hair === 3) {
+    // all of it down over its eyes: only the nose sticks out
+    piece(
+      g,
+      c2,
+      U(
+        E(152, 32, 23, 16),
+        C(140, 34, 134, 58, 9, 6),
+        C(150, 36, 147, 66, 9, 6),
+        C(161, 36, 160, 66, 9, 6),
+        C(170, 34, 172, 49, 9, 5)
+      ),
+      0.8
+    );
+    piece(g, c, E(177, 62, 11, 9.5), 0.4);
+    ink(g, '#D9A9A0', E(184, 58, 5, 4));
+    line(g, MOUTH, 2.2, arc(178, 64, 5, 0.2 * PI, 0.8 * PI));
+    for (const x of [143, 155, 166])
+      line(g, c3, 2.4, [
+        [x + 2, 26],
+        [x - 1, 44],
+        [x, 58]
+      ]);
+  } else if (shake) {
+    piece(
+      g,
+      c2,
+      tuft([
+        [146, 36, 146 - shake * 26, 26],
+        [156, 34, 156 - shake * 26, 14],
+        [166, 38, 166 - shake * 22, 22]
+      ]),
+      0.6
+    );
+  }
+  if (sit) {
+    // the gum, all over its face; the second time most of it is licked off
+    const pk = '#F58BB4',
+      pk2 = '#E0689A';
+    if (f === 20) {
+      piece(
+        g,
+        pk,
+        U(
+          E(171, 63, 18, 14),
+          E(155, 65, 10, 9),
+          E(184, 55, 7, 7),
+          E(164, 75, 10, 9),
+          C(160, 76, 158, 91, 5, 4.5),
+          C(177, 72, 179, 84, 5, 4.5)
+        ),
+        0.8
+      );
+      line(g, '#FBC6DA', 3.4, arc(171, 63, 10, 1.05 * PI, 1.5 * PI));
+      ink(g, pk2, E(181, 66, 2.4, 2));
+    } else {
+      piece(g, pk, U(E(178, 55, 9, 7), C(174, 56, 164, 60, 4, 3)), 0.6);
+      piece(g, '#E8647F', U(C(176, 72, 189, 66, 5, 5), C(189, 66, 188, 54, 5, 4.5)), 0.6);
+    }
+  }
   g.restore();
   g.restore();
 }
+
+/** the alpaca's bubble of gum: a round of thin pink paper with a shine */
+export const KAUWBEL = {
+  w: 100,
+  h: 100,
+  draw(g) {
+    piece(g, '#F79FC1', E(50, 50, 43, 43));
+    ink(g, '#F9B4CF', E(47, 46, 34, 33));
+    line(g, '#FFF0F6', 5, arc(50, 50, 31, 1.08 * PI, 1.42 * PI, 8));
+    ink(g, '#FFF0F6', E(37, 71, 3.4, 3.4));
+  }
+};
 
 // the little monkey: brown with a cream face and big round ears, a curly tail.
 // 0 sits, 1 claps and grins, 2 hangs by one arm (holding on over its head), 3 waves
@@ -2031,7 +2197,18 @@ export const CARDS3 = {
   },
   suikerspin: { w: 300, h: 340, draw: drawSuikerspin, frames: 3, size: 1.75, does: ['spin', 'give', 'wave'] },
   spin: { w: 70, h: 110, draw: drawSpin, frames: 1, size: 0.38, does: ['candy floss'] },
-  alpaca: { w: 200, h: 240, draw: drawAlpaca, frames: 4, size: 1.3, does: ['stand', 'walk', 'walk', 'happy'] },
+  alpaca: {
+    w: 200,
+    h: 240,
+    draw: drawAlpaca,
+    frames: 22,
+    size: 1.3,
+    still: true,
+    does: [
+      ...['stand', 'walk', 'walk', 'happy', 'quiff', 'quiff', 'quiff', 'mohawk', 'mohawk', 'mohawk', 'mop', 'mop', 'mop'],
+      ...['shakes', 'shakes', 'chews', 'chews', 'blows', 'dangles', 'dangles', 'gum on its face', 'licks']
+    ]
+  },
   aapje: { w: 160, h: 200, draw: drawAapje, frames: 4, size: 0.85, does: ['sit', 'clap', 'hang', 'wave'] },
   kind: { w: 180, h: 260, draw: drawKind, frames: 4, size: 1.1, does: ['stand', 'walk', 'walk', 'cheer'] }
 };

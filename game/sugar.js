@@ -51,7 +51,8 @@ export function sugarRun(S, { sacks, bin, cart, alpacas, lady }) {
   };
   const BACK = 0.53;
   const start = () => {
-    if (phase) return false;
+    // (not while one of them has a new hairdo to show, or its bubble of gum)
+    if (phase || alpacas.some(a => a.joke?.busy())) return false;
     const free = [next, 1 - next].find(i => !alpacas[i].f.perched && !alpacas[i].state().following);
     if (free === undefined) return false;
     who = alpacas[free];
@@ -120,7 +121,8 @@ export function sugarRun(S, { sacks, bin, cart, alpacas, lady }) {
       const f = who.f,
         // (the card's own lift too: its hop, when it is tapped)
         bx = f.x - ox,
-        by = f.g.position.y + BACK,
+        // (and sitting down with the gum on its face its back is lower: candy-jokes.js)
+        by = f.g.position.y + BACK - (f.frame >= 20 ? 0.17 : 0),
         bz = f.z - oz + 0.03;
       t += dt;
       if (phase === 'up') {

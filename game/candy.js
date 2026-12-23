@@ -19,11 +19,18 @@ const facet = geo => {
 };
 
 /** an alpaca: hums */
-export const alpaca = (S, spots, name = 'alpaca') =>
-  wanderer(S, CARDS3.alpaca, spots, name, () => {
-    S.sfx.peep();
-    setTimeout(() => S.sfx.peep(), 200);
-  });
+export const alpaca = (S, spots, name = 'alpaca', joke) =>
+  wanderer(
+    S,
+    CARDS3.alpaca,
+    spots,
+    name,
+    () => {
+      S.sfx.peep();
+      setTimeout(() => S.sfx.peep(), 200);
+    },
+    joke
+  );
 export const candyFloss = (S, x, z) => vendor(S, 'suikerspin', 'spin', x, z, { rest: 0, make: 0, give: 1, wave: 2 });
 
 /** every wanderer, so they keep out of one another's way (a calf walked right through her mother the cow) */
@@ -31,8 +38,10 @@ const WANDERERS = [];
 const inTheWay = (f, x, z) =>
   WANDERERS.some(o => o !== f && Math.abs(o.z - z) < 0.4 && Math.abs(o.x - x) < (o.W + f.W) * 0.35 && o.g.visible);
 
+/** `joke` (candy-jokes.js; without one a tap is the hop): joke(f, me) gives { tap(), step(dt): true while it stands still for it,
+ *  frame(tick): its drawing now, or null, off(): she picked it up }; me: { follow(secs), errand(), aside() } */
 /** an animal wandering between `spots` (the set's measure): a tap and it is happy (frame 3), says so (`say`), and trots after her a little way */
-export function wanderer(S, spec, spots, name, say) {
+export function wanderer(S, spec, spots, name, say, joke) {
   const { girl } = S,
     P = spots.map(p => S.at(p)),
     f = S.figure(name, spec);
@@ -47,7 +56,7 @@ export function wanderer(S, spec, spots, name, say) {
     // an errand (sugar.js): [x, z] in the world's measure to walk to, and what to do there
     job = null,
     stuck = 0;
-  f.onTap = () => {
+  const hum = () => {
     happy = 1.2;
     follow = 5;
     hums++;
@@ -55,10 +64,32 @@ export function wanderer(S, spec, spots, name, say) {
     say();
     S.confetti(f.x, (f.y || 0) + 1.2, f.z, ['#f4a6c4', '#f8dde4', '#bba6ea'], 8, undefined, 1.8);
   };
-  f.act = tick => f.setFrame(happy > 0 ? 3 : f.walking ? 1 + (Math.floor(tick / 4) % 2) : 0);
+  // (it turns away from another one close before its nose, so what it does shows)
+  const aside = () => {
+    const o = WANDERERS.find(o => o !== f && Math.hypot(o.x - f.x, o.z - f.z) < 1.7 && (o.x - f.x) * f.face > 0);
+    if (o) f.face = -f.face;
+  };
+  const act = joke?.(f, { follow: s => (follow = s), errand: () => !!job, aside });
+  f.onTap = () => {
+    if (!act) return hum();
+    hums++;
+    act.tap();
+  };
+  f.act = tick =>
+    f.setFrame(
+      (happy > 0 ? null : act?.frame(tick)) ?? (happy > 0 ? 3 : f.walking ? 1 + (Math.floor(tick / 4) % 2) : 0)
+    );
+  if (act)
+    f.relocate = () => {
+      follow = 0;
+      act.off();
+    };
   return {
     f,
-    state: () => ({ hums, following: follow > 0, at: [f.x, f.z] }),
+    /** the plain happy hop, for who asks it from elsewhere (bubble-bay.js) */
+    hum,
+    joke: act,
+    state: () => ({ hums, following: follow > 0, at: [f.x, f.z], frame: f.frame, ...act?.state?.() }),
     /** send it to x, z (the world's measure); `there` when it has come. Nothing (null): the errand is off */
     send(x, z, there) {
       job = x === null ? null : { x, z, there };
@@ -66,6 +97,10 @@ export function wanderer(S, spec, spots, name, say) {
     },
     step({ dt }) {
       happy = Math.max(0, happy - dt);
+      if (act?.step(dt)) {
+        f.walking = false;
+        return;
+      }
       follow = Math.max(0, follow - dt);
       // (following, it comes to her on the side it is on: to her far side it walked through her card)
       const [tx, tz] = follow > 0 ? [girl.x + (f.x < girl.x ? -1.3 : 1.3), girl.z + 0.3] : job ? [job.x, job.z] : P[at],
