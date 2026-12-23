@@ -3,20 +3,27 @@
 // accident they open up or something and the apples are all everywhere. And then we should be able to put the apples back
 // into the crates, not directly, but by using the water wheel. So it should not fill automatically from the apples in the
 // trees, but by us manually putting apples in there".
-//   the crates   two, five apples fill one. A tap on a full one: it creaks, its front drops open and all of it rolls out over
+//   the crates   two, one of apples and one of pears (Oscar, 2026-12-23), each with its fruit's picture on its front; five
+//                fill one. A tap on a full one: it creaks, its front drops open and all of it rolls out over
 //                the lawn. A tap on one that is not full: the apples in it hop. The front swings shut again by itself
 //   the trough   low, by the lane. Fruit goes in from her hands (a tap on it) or from under a finger (loosefruit.js); it rolls
 //                down to the wheel and waits there in a row
+//                Oscar, 2026-12-23: "its not clear for my kids they can put the apple on this thing". So over it stand the
+//                same two pictures as on the crates, and as long as she carries fruit (or a finger does) the trough hops
+//                and the picture of that fruit swells. A tap on the wheel or a crate with fruit in her hands: she takes it
+//                to the trough
 //   the wheel    the brook turns it. Eight little buckets hang on it; one comes up past the trough, takes an apple along
 //                over the top and tips it out on the far side. A tap: it spins fast for a while, throwing water about
 //   the gutters  two, one under the other, each on a pin in one post. A finger on one tilts it, and it stays so; a tap tips
 //                it the other way. The upper one tilted back holds the fruit in a row; the lower one says which crate it
-//                goes to
+//                goes to. It tips by itself towards the crate of whatever comes down next, unless she has just had it in hand; a little
+//                gate on the upper one keeps the other kind back until it is empty
 // From the trough's end on all fruit is a real ball in one upright plane (rolling.js): it lies on the wood and against the
 // next one, however things are tilted, and heaps up in the crates by itself. Fruit that falls beside it all rolls away in
 // the grass (loosefruit.js).
 import { THREE, paper } from './kit.js';
-import { rolling, RUN, gutterBoards, crateBoards } from './rolling.js';
+import { THINGS } from './things.js';
+import { rolling, RUN, gutterBoards, gateBoard, crateBoards, sorter } from './rolling.js';
 
 const box = (w, h, d, m) => {
   const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
@@ -26,7 +33,7 @@ const box = (w, h, d, m) => {
 const R = RUN.r;
 
 /** o: { y: the ground, z: how far south its plane lies (the set's measure), wheelZ: the wheel's own middle, in the water,
- *  fruit (loosefruit.js), again(): what she is told when she taps a crate with fruit in her hands } */
+ *  fruit (loosefruit.js) } */
 export function appleRun(S, o) {
   const { sfx } = S,
     { y, fruit } = o,
@@ -59,6 +66,31 @@ export function appleRun(S, o) {
     return g;
   };
 
+  /* ---------------- a round paper sign with a piece of fruit on it: whose place this is ---------------- */
+  const sign = (kind, r) => {
+    const D = THINGS[kind],
+      cv = document.createElement('canvas'),
+      g = cv.getContext('2d'),
+      m = new THREE.Group();
+    cv.width = cv.height = 256;
+    g.translate(128, 128);
+    g.scale(1.45, 1.45);
+    g.translate(-D.w / 2, -D.h / 2);
+    D.draw(g, 0);
+    const map = new THREE.CanvasTexture(cv);
+    map.colorSpace = THREE.SRGBColorSpace;
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.03, 28), paper('#9ed9cf'));
+    disc.rotation.x = Math.PI / 2;
+    disc.castShadow = true;
+    const pic = new THREE.Mesh(
+      new THREE.PlaneGeometry(r * 2, r * 2),
+      new THREE.MeshLambertMaterial({ map, transparent: true, alphaTest: 0.3 })
+    );
+    pic.position.z = 0.02;
+    m.add(disc, pic);
+    return m;
+  };
+
   /* ---------------- the trough ---------------- */
   const [T0, T1] = [RUN.trough.top, RUN.trough.end],
     TX = T0[0] - T1[0],
@@ -80,6 +112,19 @@ export function appleRun(S, o) {
     const h = T1[1] + TH * u - 0.03;
     add(box(0.07, h, 0.2, wood2), T1[0] + TX * u, y + h / 2, Z);
   }
+  // (what goes in it, on two posts along its back)
+  const signs = [
+    ['appel', 0.3],
+    ['peer', 0.62]
+  ].map(([kind, u]) => {
+    const g = sign(kind, 0.42),
+      x = T1[0] + TX * u,
+      h = T1[1] + TH * u + 0.78;
+    g.userData.live = true;
+    add(box(0.05, h, 0.04, wood2), x, y + h / 2, Z - 0.25);
+    add(g, x, y + h, Z - 0.21);
+    return { kind, g, big: 0 };
+  });
   // (a small finger need not hit it exactly)
   const unseen = (w, h, d) =>
     new THREE.Mesh(
@@ -183,7 +228,8 @@ export function appleRun(S, o) {
     sfx.splash(0.8);
     S.confetti(wx, y + 0.3, wz, ['#bfe3ec', '#e6f6f9', '#9fd0dc'], 14, S.circleGeo, 2.4);
   };
-  S.tap(wheelG, spinUp);
+  const tapWheel = () => (fruit.holding() ? !S.playing() && feed() : spinUp());
+  S.tap(wheelG, tapWheel);
 
   /* ---------------- the two gutters on their post ---------------- */
   const MAX = RUN.max,
@@ -219,7 +265,7 @@ export function appleRun(S, o) {
     pin.position.set(0, -0.06, 0.18);
     pin.castShadow = true;
     g.add(pin);
-    const G = { q, i, g, a: q.to, was: q.to, to: q.to, turns: 0 };
+    const G = { q, i, g, a: q.to, was: q.to, to: q.to, turns: 0, hers: 0 };
     let from = null;
     const mid = new THREE.Vector3(q.x + ox, h, ZW);
     S.drag(g, {
@@ -233,6 +279,7 @@ export function appleRun(S, o) {
       move(cx, cy) {
         if (!from || (!from.moved && Math.hypot(cx - from.cx, cy - from.cy) < 7)) return;
         from.moved = true;
+        G.hers = 6;
         const p = S.fingerAt(cx, cy, mid);
         if (!p) return;
         // (near the pin a small move would turn it far: never nearer than a hand)
@@ -243,6 +290,7 @@ export function appleRun(S, o) {
       end() {
         if (from && !from.moved) flip(G);
         else if (from) G.turns++;
+        G.hers = 6;
         from = null;
       },
       cancel() {
@@ -257,10 +305,30 @@ export function appleRun(S, o) {
     sfx.creak ? sfx.creak() : sfx.click();
   }
 
+  // the gate on the upper one, near its low end (rolling.js sorter)
+  const GATE = RUN.gate.h,
+    gate = box(0.02, GATE, 0.28, paper('#e98f8f'));
+  gate.position.set(-RUN.gate.at, -GATE / 2, 0);
+  gutters[0].g.add(gate);
+  let lift = 0;
+  const sort = dt => {
+    const low = gutters[1],
+      to = sorting.step(sim.balls, gutters[0].a);
+    low.hers = Math.max(0, low.hers - dt);
+    lift += ((sorting.shut ? 1 : 0) - lift) * Math.min(1, dt * 14);
+    if (sorting.shut) gate.position.x = sorting.at;
+    gate.position.y = -GATE / 2 + GATE * lift;
+    if (to !== null && !low.hers && low.to !== to) {
+      low.to = to;
+      sfx.click();
+    }
+  };
+
   /* ---------------- the crates ---------------- */
   const CD = 0.44, // (how deep)
     slat = paper('#e2c98a'),
     slat2 = paper('#c9a960');
+  const KINDS = ['appel', 'peer'];
   let bursts = 0,
     filled = 0;
   const crates = RUN.crates.map((q, i) => {
@@ -282,9 +350,12 @@ export function appleRun(S, o) {
     g.add(front);
     for (let k = 0; k < 3; k++) put(box(q.w + 0.04, 0.11, 0.03, slat), 0, 0.07 + k * 0.135, 0, front);
     for (const s of [-1, 1]) put(box(0.07, 0.42, 0.02, slat2), s * (q.w / 2 - 0.05), 0.21, 0.022, front);
+    const kind = KINDS[i],
+      label = sign(kind, 0.24);
+    put(label, 0, 0.22, 0.045, front);
     const pad = unseen(q.w + 0.2, 0.9, 0.1);
     put(pad, 0, 0.42, CD / 2 + 0.03);
-    const C = { q, i, g, front, boards: crateBoards(q), has: [], full: true, shake: 0, open: 0, t: -1, out: [] };
+    const C = { q, i, kind, g, front, boards: crateBoards(q), has: [], full: true, shake: 0, open: 0, t: -1, out: [] };
     S.tap(g, () => tapCrate(C));
     return C;
   });
@@ -292,11 +363,8 @@ export function appleRun(S, o) {
   function tapCrate(C) {
     if (S.playing() || C.t >= 0) return;
     if (fruit.holding()) {
-      // (not in by hand: the trough gives a wave)
-      wave = 1;
-      sfx.click();
-      if (o.again) o.again();
-      return;
+      // (not in by hand: she takes it to the trough)
+      return void feed();
     }
     C.shake = Math.max(C.shake, 0.5);
     if (C.has.length >= RUN.full) {
@@ -311,8 +379,10 @@ export function appleRun(S, o) {
   /* ---------------- the fruit on its way ----------------
      a ball p of rolling.js has p.b, the fruit it is; b.where: 'balls' or the bucket it lies in */
   const sim = rolling(R),
+    sorting = sorter(p => (KINDS.indexOf(p.b.kind) === 0 ? 0 : 1)),
     COUNT = { lifted: 0, spilt: 0, entered: 0 };
-  let wave = 0;
+  let wave = 0,
+    ask = 0;
   const near = d => Math.hypot(S.girl.x - wx + 1, S.girl.z - wz - 2) < d;
   const ballOf = (b, x, h, vx = 0, vh = 0) => {
     b.state = 'run';
@@ -378,7 +448,7 @@ export function appleRun(S, o) {
       const C = crates.find(q => q.has.some(p => p.b === b));
       if (C) return tapCrate(C);
       const p = sim.balls.find(q => q.b === b);
-      if (!p) return spinUp();
+      if (!p) return tapWheel();
       if (p.x > T1[0]) return void feed();
       p.vh = 1.4;
       sfx.pop();
@@ -389,14 +459,17 @@ export function appleRun(S, o) {
     for (let k = 0; k < RUN.full; k++) {
       const x = C.q.x + (k < 3 ? (k - 1) * 0.31 : (k - 3.5) * 0.31),
         h = 0.05 + R + (k < 3 ? 0 : 0.27);
-      ballOf(fruit.spare('appel', x + ox, ZW, h - R), x, h).turn = [0.2, -0.3, 0.1, -0.15, 0.35][k];
+      ballOf(fruit.spare(C.kind, x + ox, ZW, h - R), x, h).turn = [0.2, -0.3, 0.1, -0.15, 0.35][k];
     }
 
   return {
     trough,
     feed,
     spin: spinUp,
-    flip: i => flip(gutters[i]),
+    flip: i => {
+      gutters[i].hers = 6;
+      flip(gutters[i]);
+    },
     tilt: (i, a) => (gutters[i].to = a),
     tapCrate: i => tapCrate(crates[i]),
     /** (for tests) a loose piece of fruit into the trough, as a finger would */
@@ -409,6 +482,8 @@ export function appleRun(S, o) {
       bursts,
       filled,
       crates: crates.map(C => C.has.length),
+      kinds: crates.map(C => C.has.map(p => p.b.kind)),
+      asks: signs.map(q => +q.big.toFixed(2)),
       open: crates.map(C => +C.open.toFixed(2)),
       balls: sim.balls.map(p => [+p.x.toFixed(2), +p.h.toFixed(2)]),
       wheel: buckets.filter(q => q.b).length,
@@ -427,6 +502,15 @@ export function appleRun(S, o) {
         drip = 0.9;
         if (seen) S.confetti(wx + RR * 0.9, y + 0.1, wz + 0.1, ['#cfeaf0', '#e6f6f9'], v > 2 ? 5 : 2, S.circleGeo, 0.7);
       }
+      // (she has fruit in her hands, or a finger has: here it goes)
+      const has = seen && !S.playing() ? fruit.carrying() : null;
+      ask = has ? ask + dt : 0;
+      if (has && ask % 1.8 < dt) wave = Math.max(wave, 1);
+      for (const q of signs) {
+        q.big += ((q.kind === has ? 1 : 0) - q.big) * Math.min(1, dt * 6);
+        q.g.scale.setScalar(1 + q.big * (0.35 + 0.12 * Math.sin(ask * 7)));
+        q.g.rotation.z = q.big * Math.sin(ask * 7 + 1) * 0.12;
+      }
       wave = Math.max(0, wave - dt * 0.9);
       trough.position.y = y + (T0[1] + T1[1]) / 2 + Math.abs(Math.sin(wave * 14)) * 0.05 * wave;
       // the one that waits at the trough's end, for the next bucket that passes
@@ -438,10 +522,17 @@ export function appleRun(S, o) {
           tx = W.x + px,
           th = W.h + ph,
           // (it tips out only where there is room for one)
+          // (and, while they roll on down the upper gutter, not on top of one that is kept waiting there: it would fall
+          // over the end, into the crate below)
           room =
             !q.b ||
-            !sim.balls.some(p => Math.hypot(p.x - (W.x + Math.cos(W.tip + 0.25) * W.at - 0.12), p.h - th) < R * 2.2),
-          tipping = a > W.tip && a < W.tip + 0.9 && room;
+            (!(
+              gutters[0].a > 0.02 && sim.balls.some(p => p.h > RUN.gutters[0].h - 0.1 && p.x > RUN.gutters[0].x + 0.25)
+            ) &&
+              !sim.balls.some(p => Math.hypot(p.x - (W.x + Math.cos(W.tip + 0.25) * W.at - 0.12), p.h - th) < R * 2.2)),
+          // (past the gutter's height it keeps what it still has, and brings it round again: let go there, it fell past the
+          // gutter into whichever crate stands below)
+          tipping = a > W.tip && a < W.tip + (q.b ? 0.5 : 0.9) && room;
         q.tip += ((tipping ? 1.25 : 0) - q.tip) * Math.min(1, dt * (tipping ? 9 : 5) * Math.max(1, v * 0.6));
         q.g.position.set(px, ph, BACK);
         q.g.rotation.z = q.tip + Math.sin(a * 2 + turn * 3) * 0.05 * Math.min(3, v);
@@ -479,13 +570,18 @@ export function appleRun(S, o) {
       }
       if (!seen) return;
       // the gutters under a finger, and everything that rolls
+      sort(dt);
       const a0 = gutters.map(G => G.a);
       for (const G of gutters) {
         G.a += (G.to - G.a) * Math.min(1, dt * 9);
         G.g.rotation.z = G.a;
       }
       const still = [...troughWood, ...crates.flatMap(C => C.boards)];
-      sim.step(dt, k => [...still, ...gutters.flatMap((G, i) => gutterBoards(G.q, a0[i] + (G.a - a0[i]) * k))]);
+      sim.step(dt, k => {
+        const wood = [...still, ...gutters.flatMap((G, i) => gutterBoards(G.q, a0[i] + (G.a - a0[i]) * k))];
+        if (sorting.shut) wood.push(gateBoard(a0[0] + (gutters[0].a - a0[0]) * k, sorting.at));
+        return wood;
+      });
       for (const p of [...sim.balls]) {
         const b = p.b;
         b.x = p.x + ox;

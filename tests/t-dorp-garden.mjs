@@ -1,6 +1,6 @@
 // The village's market garden (docs/islands/dorp-market-garden-plan.md): the flower table in the greenhouse, planting,
 // pulling up, and that what was planted is kept. Drawn small and without the lens (px, dof): it is about what happens.
-//   SERVE=8811 PORT=9311 node cdp.mjs tests/t-dorp-garden.mjs      ONLY=flowers|crates|tilt|bouquet: one part
+//   SERVE=8811 PORT=9311 node cdp.mjs tests/t-dorp-garden.mjs      ONLY=flowers|crates|tilt|sort|bouquet: one part
 //   LOOK=1: real pictures; DPR=2: twice as sharp
 const port = process.env.SERVE || 8811,
   ONLY = process.env.ONLY;
@@ -83,11 +83,10 @@ export default async function (t) {
     const [n] = (await loose()).map(a => a[4]);
     await t.ev(`__p.tap('${n}')`);
     ok('a tap: she picks it up', await until("__p.toy('fruit').held", 12));
+    ok('the trough asks for it', await until("__p.toy('waterrad').asks[0] > 0.9", 4));
+    await t.shot('tmp-shots/garden-asks.png');
     await t.click(...(await t.ev('__p.point(-9.0, 0.25, 8.5)')));
-    await t.sleep(600);
-    ok('not into the crate by hand', !!(await toy('fruit')).held && (await run()).crates[0] === 0);
-    await t.click(...(await t.ev('__p.point(-4.6, 0.75, 8.3)')));
-    ok('a tap on the trough: in it goes', await until("__p.toy('waterrad').entered === 1", 12));
+    ok('a tap on the crate: she takes it to the trough', await until("__p.toy('waterrad').entered === 1", 12));
     // the others under a finger (a step back first: at the trough the camera leaves some of them under the readout)
     await t.ev('__p.placeAt(-6.6, 11.6)');
     await t.sleep(2500);
@@ -125,6 +124,10 @@ export default async function (t) {
     await until("__p.toy('waterrad').balls.some(b => b[1] > 1.8)", 15);
     await t.shot('tmp-shots/garden-gutters.png');
     ok('the crate is full again', await until("__p.toy('waterrad').filled === 1", 40), JSON.stringify(await run()));
+    ok(
+      'one of apples, one of pears',
+      JSON.stringify((await run()).kinds.map(k => [...new Set(k)])) === '[["appel"],["peer"]]'
+    );
     ok('nothing fell beside it', (await run()).spilt === 0);
     await t.shot('tmp-shots/garden-full.png');
   }
@@ -163,6 +166,30 @@ export default async function (t) {
         (await until("__p.toy('waterrad').lifted >= 5", 15)),
       JSON.stringify(await run())
     );
+  }
+  if (!ONLY || ONLY === 'sort') {
+    // both burst, everything back in by turns: each kind in its own crate
+    await go();
+    await t.ev('__p.placeAt(-7.4, 11.4)');
+    await t.sleep(2000);
+    await call('waterrad', 'tapCrate', 0);
+    await call('waterrad', 'tapCrate', 1);
+    ok('all ten out', await until("__p.toy('fruit').loose >= 10", 10));
+    for (let k = 0; k < 10; k++) {
+      const at = (await toy('fruit')).at.filter(a => a[3] === 'loose'),
+        want = k % 2 ? 'boompeer' : 'kistappel',
+        i = Math.max(
+          0,
+          at.findIndex(a => a[4].startsWith(want))
+        );
+      await t.ev("__p.watch('excuse', 1)");
+      await call('waterrad', 'drop', i, 0.5);
+      if (k === 6) await t.shot('tmp-shots/garden-sort.png');
+      await t.sleep(1300);
+    }
+    ok('both full again', await until("__p.toy('waterrad').filled === 2", 40));
+    const s = await run();
+    ok('each its own', JSON.stringify(s.kinds.map(k => [...new Set(k)])) === '[["appel"],["peer"]]', JSON.stringify(s));
   }
   if (!ONLY || ONLY === 'bouquet') {
     await t.ev('__p.placeAt(-1.8, 16.9)');

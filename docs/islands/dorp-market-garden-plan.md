@@ -51,7 +51,14 @@ least where the water wheel is".
   the stream, so it takes fruit up on its east side), two gutters, two crates. All of it stands in one upright plane and the
   fruit is real balls in that plane (`rolling.js`, tried without the game by `t-rolling.mjs`). The old fruit hung a hand
   above the wood (the card's middle was taken for the ball's) and was led from plank to plank.
-- **Crates:** five fill one; full, a tap bursts it. Holding fruit, a tap on a crate only makes the trough wave.
+- **Crates:** five fill one; full, a tap bursts it. Since 2026-12-23 one holds apples and one pears (Oscar: "one crate of
+  apples and one of pears would be nice"), its fruit's picture on its front. The pears also come from the orchard's pear trees.
+- **Clear that fruit goes on the trough** (2026-12-23, Oscar: "its not clear for my kids they can put the apple on this
+  thing"): the same two pictures stand over the trough; while fruit is carried, by her or a finger, the trough hops and that
+  fruit's picture swells. No arrows. A tap on a crate or the wheel with fruit in her hands: she takes it to the trough.
+- **Sorting** (Claude's idea): the lower gutter tips by itself to the crate of the fruit that comes next, and a gate on the
+  upper one keeps the other kind back until it is empty. A gutter she has touched stays hers for six seconds, so mixing
+  stays possible.
 - **Under a finger** (Claude's idea): loose fruit can be dragged to the trough, besides carried there one by one. Held over
   the trough it stays above the wood and under the finger; loose fruit comes to lie `APART` from the next one.
 - **Upper gutter tilted back** holds a row; the lower one chooses the crate.

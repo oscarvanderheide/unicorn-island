@@ -126,6 +126,8 @@ export const RUN = (() => {
       { x: -10.35, h: 1.16, L: 1.05, to: -0.16 }
     ],
     th: 0.022,
+    // (the gate on the upper one: about so far left of its pin, so high)
+    gate: { at: 0.6, h: 0.16 },
     crates: [
       { x: -9.0, w: 1.0, h: 0.5 },
       { x: -11.68, w: 1.0, h: 0.5 }
@@ -142,6 +144,43 @@ export const gutterBoards = (q, a) => {
     list = [{ ax: q.x - c, ah: q.h - s, bx: q.x + c, bh: q.h + s, th: RUN.th, gutter: q }];
   if (q.stop) list.push({ ax: q.x + c, ah: q.h + s, bx: q.x + c - sn * q.stop, bh: q.h + s + cx * q.stop, th: RUN.th });
   return list;
+};
+/** the gate on the upper gutter, tilted by a, when it is up, `at` along it from the pin */
+export const gateBoard = (a, at) => {
+  const q = RUN.gutters[0],
+    c = Math.cos(a),
+    s = Math.sin(a),
+    ax = q.x + c * at,
+    ah = q.h + s * at;
+  return { ax, ah, bx: ax - s * RUN.gate.h, bh: ah + c * RUN.gate.h, th: 0 };
+};
+/** each fruit to its own crate: step(balls, a), a the upper gutter's tilt, says how the lower gutter should tilt for what is on it or comes down next
+ *  (null: nothing does). `shut`: the gate is up, to keep fruit for the other crate back until the lower gutter is empty;
+ *  it comes up at `at`, just between the two, so that it throws neither. crateOf(ball): the number of its crate */
+export const sorter = crateOf => {
+  const [up, low] = RUN.gutters,
+    gx = up.x - RUN.gate.at,
+    me = {
+      shut: false,
+      at: -RUN.gate.at,
+      step(balls, a) {
+        // (how far along the upper one, not across: it stands aslant)
+        const along = p => (p.x - up.x) * Math.cos(a) + (p.h - up.h) * Math.sin(a);
+        const above = p => p.h > up.h - 0.1 && p.x >= (me.shut ? up.x + me.at : gx) && p.x < up.x + up.L + 0.3,
+          on = balls.filter(p => !above(p) && p.h > 0.95 && Math.abs(p.x - low.x) < low.L + 0.3),
+          next = balls.filter(above).sort((a, b) => a.x - b.x)[0],
+          wait = !!next && on.some(p => crateOf(p) !== crateOf(next));
+        if (!wait) me.shut = false;
+        else if (!me.shut && next.x < gx + 0.25) {
+          const ahead = Math.max(...on.filter(p => p.h > up.h - 0.1).map(along), -99);
+          me.at = Math.max((along(next) + ahead) / 2, along(next) - RUN.r - 0.03);
+          me.shut = true;
+        }
+        const now = on[0] || (next && next.x < gx + 0.6 ? next : null);
+        return now ? (RUN.crates[crateOf(now)].x > low.x ? -RUN.max : RUN.max) : null;
+      }
+    };
+  return me;
 };
 /** the three sides of a crate */
 export const crateBoards = q => {

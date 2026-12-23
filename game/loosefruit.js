@@ -2,7 +2,7 @@
 // and who has it.
 //   the orchard  a tap on one of its trees shakes down two or three of its own fruit, apples or pears, that bounce and roll
 //                (Oscar, 2026-12-21: the orchard "needs some sort of open ended thing")
-//   the crates   ten apples in the two crates of the apple run (applerun.js); burst open, they roll all over the lawn
+//   the crates   five apples and five pears in the two crates of the apple run (applerun.js); burst open, they roll all over the lawn
 //   a finger     takes hold of a piece of fruit and carries it: let go over the run's trough it goes in, anywhere else it
 //                drops in the grass there
 //   a tap        she walks to it and picks it up. Held, it can be given to whoever she taps next (a munch), eaten (a tap on
@@ -262,6 +262,8 @@ export function looseFruit(S, x, z, y) {
   };
   return {
     holding: () => !!held,
+    /** the kind of fruit in her hands or under a finger, or null */
+    carrying: () => (held || all.find(b => b.state === 'finger') || {}).kind || null,
     run,
     drop,
     all,

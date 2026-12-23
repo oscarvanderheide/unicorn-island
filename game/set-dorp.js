@@ -2229,7 +2229,7 @@ export default {
           span: 13,
           tall: 6,
           rise: 0.34
-        }, // the apple run, whole: the trough by the lane, the wheel, the gutters and the two crates
+        }, // the apple run, whole: the trough by the lane, the wheel, the gutters, the crate of apples and the one of pears
         {
           name: 'boerderij',
           zone: [-12.4, 12.4, 7.2, 23.4],
