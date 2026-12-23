@@ -1617,6 +1617,25 @@ export default {
     arch(S, [-13.28, -0.1], [-12.72, -1.5], H_GRASS);
     // a picket fence along the front of her shelf, low west of the stair so it stays under her garden's picture, a little
     // taller east of it on the outside of the bend (it was a hedge: Oscar, 2026-12-21)
+    // on round the garden's west side and behind the house, a step inside the hill's edge, so it reads as one garden
+    // (Oscar, 2026-12-23: "west and northwwest would look nice"; the east side stays open, it would get too busy). It
+    // ends behind the house
+    picket(
+      S,
+      [
+        [-17.3, -7.0],
+        [-17.85, -8.8],
+        [-17.5, -10.7],
+        [-16.9, -12.6],
+        [-15.6, -14.5],
+        [-13.7, -15.85],
+        [-11.4, -16.45],
+        [-7.9, -16.5]
+      ],
+      H_HIGH,
+      0.42,
+      27
+    );
     picket(
       S,
       [

@@ -448,7 +448,7 @@ export function picket(S, line, y, high = 0.42, seed = 1) {
       n = Math.max(1, Math.round(L / 0.17));
     for (const h of [0.3, 0.7]) {
       const r = box(L + 0.04, 0.035, 0.025, RAIL);
-      r.position.set((ax + bx) / 2, y + high * h, (az + bz) / 2 - 0.03);
+      r.position.set((ax + bx) / 2 + ((bz - az) / L) * 0.03, y + high * h, (az + bz) / 2 - ((bx - ax) / L) * 0.03);
       r.rotation.y = yaw;
       S.root.add(r);
     }
