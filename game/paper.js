@@ -1145,7 +1145,9 @@ function buildSet(def) {
     faceTo,
     wayFor: (f, x, z) => wayTo(x, z, f),
     // (may something be there: a ball, a coin, someone set down. Clear of what is drawn by a hand's width, not by her whole card)
-    free: (x, z, fromH) => free(x, z, fromH, girl, 0.1),
+    // (by solids and walls only: a car or a ball asks this for itself, and it is drawn there; what is drawn is for whoever
+    //  walks, her and her unicorn)
+    free: (x, z, fromH) => free(x, z, fromH, girl, -1),
     heightAt: (x, z) => heightAt(x, z),
     riding: () => ride.on,
     takeOff: first => takeOff(first), // (on her winged unicorn's back: up they go, as the wing button does; the witch's wings film ends so, `first`: with the first flight's film)
@@ -6068,6 +6070,8 @@ const HALF = 0.26,
  *  lives here walks as its own scene says. `half`: another width than her own (a ball) */
 function inDrawn(x, z, h, me, half = 0) {
   if (!footOn || loose || letOut || (me !== girl && me !== uni)) return 0;
+  // (in a toy or a film, or the unicorn on an errand of a scene's, the scene has laid out the way itself)
+  if (playing || (me === uni && !ride.on && (uni.busy || uni.strolling))) return 0;
   let n = 0;
   for (const s of sets) {
     if (s.sunk || x < s.box[0] || x > s.box[2] || z < s.box[1] || z > s.box[3]) continue;

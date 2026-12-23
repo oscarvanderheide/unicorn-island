@@ -3,11 +3,19 @@
 cd "$(dirname "$0")/.." || exit 1
 out=$(mktemp -d)
 i=0
+pids=
 for sets in dorp,huis,winkel,kat bos,sneeuw,hol,grot,boomhut,blokhut,kersthuis,raket,maan wei,taart kasteel,kasteelzaal,kasteeltoren,schatkamer,kasteeltrap,kasteelpuzzel1,kasteelpuzzel2,kasteelpuzzel3 strand,regenboog,duik,vijverduik,duikboot,diepzee,verkeer,ziekenhuis,mri; do
   i=$((i + 1))
   SETS=$sets PORT=$((${PORT:-9480} + i)) node cdp.mjs tests/t-paper-solid.mjs >"$out/$i" 2>&1 &
+  pids="$pids $!"
 done
-wait
+# (MAX=<seconds>: no longer than that, for task.sh ship; roodnoot may be full of other tests)
+if [ -n "$MAX" ]; then
+  (sleep "$MAX"; kill $pids 2>/dev/null) >/dev/null 2>&1 &
+  dog=$!
+fi
+wait $pids
+[ -n "$MAX" ] && kill $dog 2>/dev/null
 grep -h '^==\|^   \|ERR\|STUCK\|TEST ERROR\|EXC\|own grid' "$out"/*
 n=$(cat "$out"/* | grep -c '^OK every place')
 bad=$(cat "$out"/* | grep -c '^   FAIL')
