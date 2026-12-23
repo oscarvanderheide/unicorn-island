@@ -68,7 +68,7 @@ export default async function (t) {
     for (const [name, x, z] of [
       ['gate', 10.4, 0.2],
       ['lane', 12.0, -0.95],
-      ['in', 11.0, -4.2],
+      ['in', 12.0, -5.4],
       ['patch', 6.0, 0.4]
     ]) {
       await at(x, z);

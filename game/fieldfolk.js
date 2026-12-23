@@ -196,6 +196,9 @@ export function fieldFolk(S, ground) {
     return f;
   }
   const farmer = place('boer', FURROW, STOPS[0], -1);
+  // (she and her unicorn walk round him while he hoes)
+  const body = S.solid({ x: FURROW, z: STOPS[0], r: 0.32, of: ['boer'] }),
+    [ox, oz] = S.at([0, 0]);
   let work = 0,
     stop = 0,
     onward = false;
@@ -249,6 +252,7 @@ export function fieldFolk(S, ground) {
       }
     }
     turnip.step({ dt });
+    body.move(farmer.x - ox, farmer.z - oz, turnip.busy() ? 0 : 0.32);
     play.step(Math.min(dt, 0.05), still);
   };
   step.play = play;
