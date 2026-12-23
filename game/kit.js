@@ -444,3 +444,14 @@ export function facet(geo) {
   if (g !== geo) geo.dispose();
   return g;
 }
+
+/* (?marks, for tests/t-paper-solid.mjs: every piece remembers which line of which file put it there, so the check can say
+   whose it is) */
+if (/[?&]marks\b/.test(location.search)) {
+  const add = THREE.Object3D.prototype.add;
+  THREE.Object3D.prototype.add = function (...list) {
+    const at = (new Error().stack || '').split('\n').slice(2, 9).map(l => (l.match(/([\w-]+\.js):(\d+)/) || []).slice(1).join(':'));
+    for (const o of list) if (o && o.userData && !o.userData.madeAt) o.userData.madeAt = at.filter(l => l && !/^(kit|three)/.test(l)).slice(0, 4);
+    return add.apply(this, list);
+  };
+}

@@ -9566,6 +9566,8 @@ window.__p = {
     get set() {
       return set;
     },
+    sets: () => sets,
+    floorAt: (x, z, who) => floorAt(x, z, who),
     scene,
     renderer,
     figures,
