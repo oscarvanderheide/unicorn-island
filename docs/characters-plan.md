@@ -222,3 +222,10 @@ the camera). Test with pictures: `t-paper-lasthop.mjs` (`ONLY=mama,kuiken,schild
   the boat a tap never reached her (it steered): `ferry.friends` lists who may be tapped out there, her and the whale while it is up.
 - **Tame foal** (`stallen.js`, `rear`): up on its hind legs, higher each of three taps; the old horse answers.
 - Left: the six feast guests that only hop.
+
+## 9. The painter's portrait
+
+**Built** (2026-12-23; Claude's idea, Oscar liked it and pointed at the painter who was there already). `painter` in `folk.js`, the
+portraits in `portrait.js`: a big canvas on the easel (1.14 high, or it cannot be read from the ordinary camera), painted in the
+colours, hair, look and clothes of the girl who plays (`dollLook`, `drawKid`). Her own three pictures stay, after the portrait.
+Test with pictures: `t-paper-portrait.mjs` (`WHO=fenna WEAR=kroon,jurkstip`).

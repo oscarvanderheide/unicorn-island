@@ -263,9 +263,10 @@ export default async function (t) {
     await t.sleep(900); await t.ev(`__p.tap('unicorn')`); await t.sleep(300); const b = await toy('bakker'); ok(!b.held && b.given === 1, 'a tap on the unicorn: it gets the bun');
     // the painter
     await by('schilder', -1.2, 1.3); await t.shot('tmp-shots/y-schilder-land.png');
+    for (const w of ['wrong', 'right']) { await t.ev(`__p.tap('schilder')`); ok(await until(`__p.toy('schilder').shows === '${w}' && !__p.toy('schilder').mode`, 9), 'the painter: her portrait, ' + w); }   // (all of it: t-paper-portrait.mjs)
     for (let k = 1; k <= 3; k++) { await t.ev(`__p.tap('schilder')`); await until(`__p.toy('schilder').pic === ${k}`, 4); await t.sleep(300); }
     const pa = await toy('schilder'); ok(pa.pic === 3 && pa.done === 1 && pa.frame === 3, 'three taps on the painter: strokes, a rainbow, a unicorn, and she is proud'); await t.shot('tmp-shots/y-schilder-done-land.png');
-    await t.sleep(2600); await t.ev(`__p.tap('ezel')`); await t.sleep(300); ok((await toy('schilder')).pic === 0, 'the next tap: a clean sheet');
+    await t.sleep(2600); await t.ev(`__p.tap('ezel')`); await t.sleep(300); ok(await until(`__p.toy('schilder').shows === 'blank'`, 3), 'the next tap: a clean sheet');
     // the sheep, the lamb and the otter
     await by('schaap', 1.2, 1.4); await t.ev(`__p.tap('schaap')`); await t.sleep(500); ok((await toy('schaap')).st === 1, 'a tap on a sheep: it puffs up'); await t.shot('tmp-shots/y-schaap-land.png');
     await t.ev(`__p.tap('schaap')`); await t.sleep(500); ok((await toy('schaap')).st === 2 && (await toy('schaap')).poofs === 1, 'a second tap: the wool flies, and it is shorn'); await t.shot('tmp-shots/y-schaap-shorn-land.png');

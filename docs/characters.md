@@ -108,7 +108,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | otter | knocks with its pebble, dives | own |
 | farmer (boer) | the enormous turnip: he pulls, then she, her sister and the unicorn (or a field mouse) behind him, one more a tap; out it comes and all sit down | own |
 | football boys (spits, keeper) | real football: they pass, wait for her, she keeps the ball (2026-12-22) | own |
-| baker, painter, flute player, gardener | a bun; a painting in steps; a concert; wakes up | own |
+| baker, painter, flute player, gardener | a bun; the painter: her portrait, first a duck in her own hair and dress (then a nose, then all askew), the next tap a lovely one in what she wears, then a picture of the painter's own in three taps (2026-12-23); a concert; wakes up | own |
 | scarecrow and its three birds | their own game | own |
 | corn hen (mais-kip) | clucks, chicks follow | thin |
 | corn chicks ×3 | a tap on any: all in under the hen, who shakes out her feathers; a head left, a head right, the third on her back; the next tap out again (2026-12-23) | own |

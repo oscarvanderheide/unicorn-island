@@ -125,6 +125,13 @@ function dollOf(who, look = LOOKS[who] || {}) {
   return o;
 }
 
+/** the same, for whoever paints her (portrait.js): in the dress she has on */
+export const dollLook = (who, wear) => {
+  const o = dollOf(who);
+  if (DRESS[wear?.dress]) o.dress = DRESS[wear.dress][0];
+  return o;
+};
+
 const DRESS = {
   kerstpak: ['#D63343', '#FFF9ED'],
   jurkgeel: ['#F7D04A', '#DDA92A'],
