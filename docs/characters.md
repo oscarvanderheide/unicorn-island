@@ -133,7 +133,8 @@ in the source. It was not played through, so a row can be wrong in the detail.
 
 | Who | Now | Is |
 | --- | --- | --- |
-| crab fisher (krabber), fish woman (visvrouw) | crabs come up and the bucket tips; the gull steals her fish | own |
+| crab fisher (krabber) | a step further each tap (`steiger.js`): one crab on his line, into the bucket; a heavy pull and three come up holding on to each other; a bare line, they have him by the big toes and he kicks and laughs; while he hums they climb out of the bucket as a row down to the water, the last one waves, and he turns the bucket over: one drop (2026-12-24) | own |
+| fish woman (visvrouw) | the gull steals her fish | own |
 | that gull (meeuw-steiger) | sidles to the pail and thinks better of it; after a theft all innocence with a fish tail in its beak, then slurps it in | own |
 | swimming child (zwemkind) | tries to dive but the ring holds: legs in the air; beside her in the water it holds on and is towed | own |
 | floating grandpa (drijver) | a fountain from his mouth, wiggles his toes | own |

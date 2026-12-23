@@ -389,7 +389,7 @@ export default {
     // (the gull's post: one of the row, far enough from her hat to be seen, and from her pail to have to walk to it)
     const perchX = JT.x1 - 0.06 - 14 * 1.55;
     const jettyFolk = {
-      krabber: crabber(S, -10, JT.z1 + 0.04, DECK),
+      krabber: crabber(S, -10, JT.z1 + 0.04),
       visvrouw: fisherwoman(
         S,
         JT.x0 + 0.48,
