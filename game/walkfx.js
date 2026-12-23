@@ -293,8 +293,11 @@ export function bubbles(S, x, y, z, o = {}) {
       s.raycast = (rc, hits) => {
         if (!made.on || !s.visible) return;
         s.getWorldPosition(mid);
-        if (rc.ray.distanceToPoint(mid) > made.r + 0.14) return;
-        hits.push({ distance: rc.ray.origin.distanceTo(mid), point: mid.clone(), object: s });
+        // (a finger's width as everywhere, 24 points round its middle, however far back the camera stands)
+        const far = rc.ray.origin.distanceTo(mid),
+          point = (2 * far) / (rc.camera.projectionMatrix.elements[5] * innerHeight);
+        if (rc.ray.distanceToPoint(mid) > Math.max(made.r, 24 * point)) return;
+        hits.push({ distance: far, point: mid.clone(), object: s });
       };
       S.tapAdrift(s, () => pop(made));
     }
