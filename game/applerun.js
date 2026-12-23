@@ -269,8 +269,8 @@ export function appleRun(S, o) {
     g.position.set(q.x, h, Z);
     S.root.add(g);
     if (q.stop) {
-      const s = box(RUN.th * 2, 0.09, 0.3, wood);
-      s.position.set(-q.L, 0.045, 0);
+      const s = box(RUN.th * 2, q.stop - 0.04, 0.3, wood);
+      s.position.set(-q.L, q.stop / 2 - 0.02, 0);
       g.add(s);
     }
     // (an unseen board round it takes the touch of a small finger)
@@ -602,13 +602,13 @@ export function appleRun(S, o) {
         at = null;
       for (const q of buckets) {
         const e = wrap(LOAD - turn - (q.i / N) * TAU);
-        if (e > 0.004 && e < d) [d, at] = [e, q];
+        if (e > 0.0005 && e < d) [d, at] = [e, q];
       }
       const over = buckets[(at.i + N / 2) % N],
         coming = first || sim.balls.some(p => p !== ready && p.x < T1[0] + 0.7 && p.x > T1[0] && p.vx < -0.4);
       if ((!at.b && coming) || (over.b && landing())) {
-        speed = Math.min(speed, Math.max(0.12, d * 5));
-        if (speed * dt >= d) {
+        speed = Math.min(speed, Math.max(0.15, d * 5));
+        if (speed * dt >= d - 0.012) {
           turn += d;
           speed = 0;
           dock = { at, over, t: 0 };
@@ -743,6 +743,14 @@ export function appleRun(S, o) {
         }
       }
     };
+  // for the dog: how long since anything rolled here or she had fruit in her hands
+  let quiet = 9;
+  S.calm = {
+    busy: () => quiet < 3,
+    keep: [-12.4 + ox, 7.5 + oz, -3.1 + ox, CZ + 0.75 + oz],
+    seats: [-6.6, -8.4, -4.8].map(x => [x + ox, CZ + 1.1 + oz]),
+    look: W.x + ox
+  };
   lay();
   // full to begin with (the apples but for the one that lies ready)
   for (const C of crates)
@@ -798,7 +806,9 @@ export function appleRun(S, o) {
         if ((!seen || out) && !sim.balls.some(p => p.x > T1[0] - 0.1)) lay();
       }
       v += (1 - v) * Math.min(1, dt * 0.45);
-      const first = sim.balls.find(p => p !== ready && !p.off && p.x < T1[0] + 0.3 && Math.abs(p.vx) < 0.25);
+      const first = sim.balls.find(
+        p => p !== ready && !p.off && p.x > T1[0] - 0.05 && p.x < T1[0] + 0.3 && Math.abs(p.vx) < 0.25
+      );
       turnWheel(dt, first);
       wheel.rotation.z = turn;
       drip -= dt * v;
@@ -810,6 +820,13 @@ export function appleRun(S, o) {
       const has = seen && !S.playing() ? fruit.carrying() : null;
       ask = has ? ask + dt : 0;
       if (has && ask % 1.8 < dt) wave = Math.max(wave, 1);
+      const goes =
+        has ||
+        onIt.length ||
+        buckets.some(q => q.b) ||
+        crates.some(C => C.t >= 0) ||
+        sim.balls.some(p => p !== ready && (p.x > T1[0] - 0.1 || Math.hypot(p.vx, p.vh) > 0.1));
+      quiet = goes && Math.hypot(S.girl.x - wx, S.girl.z - wz - 2) < 8.5 ? 0 : quiet + dt;
       wave = Math.max(0, wave - dt * 0.9);
       trough.position.y = y + (T0[1] + T1[1]) / 2 + Math.abs(Math.sin(wave * 14)) * 0.05 * wave;
       for (const q of buckets) {

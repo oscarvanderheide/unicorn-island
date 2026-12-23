@@ -7,7 +7,8 @@
 //                drops in the grass there
 //   a tap        she walks to it and picks it up. Held, it can be given to whoever she taps next (a munch), eaten (a tap on
 //                her), or put into the trough (a tap on it). Walking into one nudges it along
-//   the dog      when it is following her, it runs after rolling fruit and brings it to her feet, as with the ball
+//   the dog      when it is following her, it fetches one now and then and brings it to her feet; it sits and
+//                watches while the wheel is at work (dog.js, S.calm)
 // Nothing is kept between visits: a new page has the crates full and the fruit on the trees. Fruit that ends where nobody
 // can stand goes quietly away.
 // (Until 2026-12-22 this was loosefruit.js, with a heap of apples on a fruit cart: "Get rid of the cart.")
@@ -353,7 +354,8 @@ export function looseFruit(S, x, z, y) {
         if (!b.held && Math.hypot(b.vx, b.vz) < 1.2)
           for (const q of [...movers(S), ...(S.nudgers || [])]) {
             if (q === girl || Math.hypot(q.x - b.x, q.z - b.z) > 0.5) continue;
-            b.kick(b.x - q.x, b.z - q.z, 2.2, 0.6);
+            // (the dog only just: what it ran into went all over the lawn)
+            b.kick(b.x - q.x, b.z - q.z, ...(q.gentle ? [0.8, 0] : [2.2, 0.6]));
             break;
           }
         b.step(dt);

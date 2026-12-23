@@ -17,8 +17,8 @@ export default async function (t) {
   await t.ev('__p.placeAt(-7.2, 12.2)');
   await t.sleep(3000);
   const shot = async (name, clip) => {
-    const { result } = await t.send('Page.captureScreenshot', { format: 'png', ...(clip && { clip }) });
-    (await import('node:fs')).writeFileSync(`tmp-shots/${name}.png`, Buffer.from(result.data, 'base64'));
+    const m = await t.send('Page.captureScreenshot', { format: 'png', ...(clip && { clip }) });
+    (await import('node:fs')).writeFileSync(`tmp-shots/${name}.png`, Buffer.from((m.result || m).data || (console.log(JSON.stringify(m), JSON.stringify(clip)), ''), 'base64'));
   };
   await shot('ride-whole');
   for (const kind of ['appel', 'peer']) {

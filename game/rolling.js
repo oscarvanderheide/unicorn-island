@@ -118,22 +118,22 @@ export const RUN = (() => {
     r: 0.115,
     // (the baskets hang from pins `at` from its middle, `drop` down to their floor and `half` a basket wide. It stands
     // still with one at angle `load`, its floor level with the trough's end, and so another right across, level with the
-    // upper gutter's. The ends of both stay just clear of the baskets' round)
+    // upper gutter's. The ends of all gutters, the south one's head too, stay just clear of the baskets' round)
     wheel: { x: WX, h: RIM - 0.2, rim: RIM, at: 1.65, n: 8, load: -0.36, drop: 0.32, half: 0.14 },
     trough: { top: [-3.6, 1.02], end: [-6.18, 0.62], th: 0.022 },
-    // (tilt: + is its left end down. `stop`: a little board across its left end. To the wheel's side all are open)
+    // (tilt: + is its left end down. `stop`: a board across its left end, high enough that a row builds up behind it. To the wheel's side all are open)
     max: 0.16,
     gutters: [
       { x: -10.61, h: 1.6, L: 0.8, to: 0.16 },
-      { x: -10.93, h: 1.08, L: 0.9, to: -0.16, stop: 0.2 }
+      { x: -11.13, h: 1.08, L: 0.9, to: -0.16, stop: 0.38 }
     ],
-    post: -10.77,
+    post: -10.95,
     th: 0.022,
     // (the one going south: its head at x under the lower one's end, from `top` high down to `end`, L long)
-    south: { x: -9.82, top: 0.82, end: 0.48, L: 1.93, crateZ: 10.42 },
+    south: { x: -10.02, top: 0.82, end: 0.48, L: 1.93, crateZ: 10.42 },
     crates: [
-      { x: -9.1, w: 0.84, h: 0.32 },
-      { x: -10.54, w: 0.84, h: 0.32 }
+      { x: -9.3, w: 0.84, h: 0.32 },
+      { x: -10.74, w: 0.84, h: 0.32 }
     ],
     full: 5
   };

@@ -77,10 +77,23 @@ the apples ... slide down on the wooden structure. Make sure it looks tight ... 
 least where the water wheel is".
 
 - **Gone:** the cart, its heap, the woman catching and fetching apples, trees over the trough, fruit dropping by itself.
-- **Apple run** (`applerun.js`, places in `rolling.js` `RUN`), from the lane westward: a low trough, the wheel (it turns with
-  the stream, so it takes fruit up on its east side), two gutters, two crates. All of it stands in one upright plane and the
-  fruit is real balls in that plane (`rolling.js`, tried without the game by `t-rolling.mjs`). The old fruit hung a hand
-  above the wood (the card's middle was taken for the ball's) and was led from plank to plank.
+- **Apple run** (`applerun.js`, places in `rolling.js` `RUN`), from the lane westward: a low trough, the wheel, two
+  gutters on a post, a third gutter going south, two crates on the lawn. The trough, baskets and two gutters stand in one
+  upright plane and the fruit is real balls in it (`rolling.js`, tried without the game by `t-rolling.mjs`); each crate has
+  a small plane of its own. In between, fruit is led along the wood by the code: over a basket's flap, down the south gutter.
+  - **Pears** (Oscar, 2026-12-23): one crate of apples, one of pears. No signs and no arrows on anything. An apple lies ready
+    on the trough and glides off at a tap; the next one is laid while nobody looks. A crate opens at any tap, however full.
+  - **The wheel** (Oscar, 2026-12-23: "is if the strings/ropes are upside down", "the gutters should have opening on the
+    waterside. then the apples can roll off into basket and also roll out of basket again"): baskets hang level on two
+    cords, always. The wheel stands still a moment when fruit is to get in or out, a flap folds down and the fruit rolls
+    across. A basket already past is missed; the fruit waits for the next.
+  - **South gutter** (his idea: "another guther that is oriented north-south and then the fruit falls in the crate which is
+    further south"): it swings by itself to the crate of the fruit on it. Drag or tap swings it by hand, for six seconds.
+  - **Put down where she stands:** fruit starts to roll at her hands, or where the finger lets go, never at the top.
+  - **The dog** ("i like the dog playing with the apples. but its a bit too wild"): he fetches one piece now and then at a
+    trot, stays off the run (`S.calm` in `applerun.js`, read by `dog.js`), and sits and watches while fruit is on its way.
+  - Tests: `t-dorp-garden.mjs` (`ONLY=crates|put|tilt|sort|dog`), `t-dorp-wheelride.mjs` (one apple and one pear all the way,
+    picture by picture).
 - **Crates:** five fill one (a coin); a tap opens it, however much is in it (Oscar: "we should be able to open the apple crate always"). Since 2026-12-23 one holds apples and one pears (Oscar: "one crate of
   apples and one of pears would be nice"). The pears also come from the orchard's pear trees.
 - **Clear that fruit goes on the trough** (2026-12-23, Oscar: "its not clear for my kids they can put the apple on this
