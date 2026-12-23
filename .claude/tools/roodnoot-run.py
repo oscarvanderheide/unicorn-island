@@ -71,6 +71,10 @@ def sweep():
     for d in glob.glob(KEPT + '/*/'):
         if now - os.path.getmtime(d) > 14 * 86400:
             shutil.rmtree(d, ignore_errors=True)
+    # (what a run that was stopped while it kept its copy left half done)
+    for d in glob.glob(KEPT + '/.new-*') + glob.glob(KEPT + '/.old-*'):
+        if now - os.path.getmtime(d) > 3600:
+            shutil.rmtree(d, ignore_errors=True)
 
 
 def name(s):
@@ -126,8 +130,10 @@ for top in [d for d in sorted(os.listdir('.')) if d.startswith('tmp-')] + ['test
             if not f.endswith('.png') or os.path.islink(p): continue
             try:
                 im = Image.open(p).convert('RGB')
-                if im.width > w: im = im.resize((w, max(1, round(im.height * w / im.width))), Image.LANCZOS)
-                im.save(p + '.jpg', quality=80, optimize=True)
+                # (two pictures side by side, as the watchdog makes them: each of them that wide)
+                to = w * 2 if im.width > 3.5 * im.height else w
+                if im.width > to: im = im.resize((to, max(1, round(im.height * to / im.width))), Image.LANCZOS)
+                im.save(p + '.jpg', quality=65, optimize=True)
             except Exception as e:
                 print(f'(no small copy of {p}, it comes whole: {e})', flush=True)
 '''
@@ -206,7 +212,11 @@ def main():
         signal.signal(s, stop)
     threading.Thread(target=hangup, daemon=True).start()
     key = name(job['key'])
-    keep(key)
+    try:
+        keep(key)
+    except Exception as e:
+        # (the test runs all the same; the next run sends more)
+        print(f'(roodnoot kept no copy of this run: {e})', flush=True)
     n, lock = slot()
     env = {'GL': 'gpu', **job['env']}
     env.update(SERVE=str(18860 + n), PORT=str(19460 + n), CHROME='/usr/bin/chromium', ROOD='0', HOME='/tmp', __GL_SHADER_DISK_CACHE='1', __GL_SHADER_DISK_CACHE_PATH='/shaders', LANG='C.UTF-8', PATH='/node/bin:/usr/bin')

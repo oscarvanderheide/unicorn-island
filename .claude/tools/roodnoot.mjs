@@ -9,11 +9,12 @@
 // the shared one Oscar works over), one failure keeps the others away for a while, and the Mac runs MAC_RUNS games at a time.
 // It got stuck because the tunnel passes 5 GB and no more (in 30 days, says Microsoft), and a day of tests had used it up: 9 MB
 // up for every test (the whole game) and about 1 MB down for every picture. Since then a test sends only the files that
-// changed since this worktree's last run (roodnoot keeps a copy), and pictures come back `SHOTS` pixels wide (750 unless you
+// changed since this worktree's last run (roodnoot keeps a copy), and pictures come back `PICS` pixels wide (600 unless you
 // say otherwise; they travel as JPEG and are PNG again here, at the same names). The full pictures wait on roodnoot for a day:
 //   node .claude/tools/roodnoot.mjs full tmp-shots/<picture>.png ...     fetches them, over the small ones
-//   SHOTS=full node cdp.mjs tests/<test>.mjs                             brings every picture of that run back whole
-// Use those for the picture you really need to see closely: a whole one is twenty times a small one.
+//   PICS=full node cdp.mjs tests/<test>.mjs                              brings every picture of that run back whole
+// Use those for the picture you really need to see closely: a whole one is forty times a small one.
+// (Not SHOTS: three tests read that name to decide whether to take pictures at all.)
 import { spawn, execFileSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import {
@@ -45,6 +46,7 @@ const SSH = [
   'ControlMaster=no',
   'ControlPath=none',
   'BatchMode=yes',
+  'Compression=yes',
   'ConnectTimeout=8',
   'ServerAliveInterval=10',
   'ServerAliveCountMax=3'
@@ -190,7 +192,7 @@ export async function onRoodnoot(script) {
     await tidy();
     return no('the upload failed: ' + lastLine(up.err));
   }
-  const shots = process.env.SHOTS === 'full' ? 0 : Math.max(100, Math.min(4000, Math.round(+process.env.SHOTS) || 750));
+  const shots = process.env.PICS === 'full' ? 0 : Math.max(100, Math.min(4000, Math.round(+process.env.PICS) || 600));
   console.log('on roodnoot (ROOD=0 for the Mac)');
   const job = JSON.stringify({ test, env, key: here(), shots }) + '\n';
   const r = await run('ssh', [...SSH, HOST, `cd ${dir} && exec python3 ${RUNNER}`], {
