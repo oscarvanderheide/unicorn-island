@@ -337,15 +337,10 @@ export function looseFruit(S, x, z, y) {
             hx = h.x + girl.face * 0.05,
             hz = h.z + 0.05,
             hl = Math.max(0, h.y - 0.07 - (S.heightAt(hx, hz) ?? h.y));
-          if (k < 1) {
-            b.x = x0 + (hx - x0) * k;
-            b.z = z0 + (hz - z0) * k;
-          } else {
-            // (when she turns round it goes round to her other hand, not in one frame)
-            const q = Math.min(1, dt * 12);
-            b.x += (hx - b.x) * q;
-            b.z += (hz - b.z) * q;
-          }
+          // (then exactly in them: eased after her hands every frame, it trailed her walking and went through her as she
+          // turned. Oscar, 2026-12-23)
+          b.x = x0 + (hx - x0) * k;
+          b.z = z0 + (hz - z0) * k;
           b.f.x = b.x;
           b.f.z = b.z;
           b.f.lift = l0 + (hl - l0) * k;

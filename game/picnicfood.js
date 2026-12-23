@@ -182,7 +182,9 @@ function carried(S, { name, spec, kind, post, y, baker, top, full, had, onGiven 
     f = S.figure(name, spec),
     [hx, hz] = S.at(post),
     [tx, tz] = S.at([top[0], top[2]]);
-  let held = false,
+  const way = S.glide();
+  let inHand = false,
+    held = false,
     n = had ? full : 0,
     down = 0;
   // where it belongs when she does not have it: on his table once given, at its post before
@@ -257,12 +259,18 @@ function carried(S, { name, spec, kind, post, y, baker, top, full, had, onGiven 
       const h = held && S.hand(),
         to = h ? [h.x + girl.face * 0.08, h.y - 0.25 - Math.sin(down * Math.PI) * 0.05, h.z + 0.05] : home();
       if (h) f.face = girl.face;
-      const d = Math.hypot(to[0] - f.x, to[1] - f.floatY, to[2] - f.z),
-        // (in her hand it keeps up with her; on its way there it swoops)
-        k = d > 0 ? Math.min(1, Math.min(0.35, Math.max(5, d * 4) * dt) / d) : 1;
-      f.x += (to[0] - f.x) * k;
-      f.z += (to[2] - f.z) * k;
-      f.floatY = f.y = f.floatY + (to[1] - f.floatY) * k;
+      const d = Math.hypot(to[0] - f.x, to[1] - f.floatY, to[2] - f.z);
+      // (it swoops into her hand and is exactly there from then on; let go, it swoops home)
+      if (h && !inHand) way.start([f.x, f.floatY, f.z], Math.max(0.22, d / 5));
+      inHand = !!h;
+      if (h) [f.x, f.floatY, f.z] = way.at(to, dt);
+      else {
+        const k = d > 0 ? Math.min(1, Math.min(0.35, Math.max(5, d * 4) * dt) / d) : 1;
+        f.x += (to[0] - f.x) * k;
+        f.z += (to[2] - f.z) * k;
+        f.floatY += (to[1] - f.floatY) * k;
+      }
+      f.y = f.floatY;
     }
   };
 }

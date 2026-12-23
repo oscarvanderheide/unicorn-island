@@ -1267,6 +1267,7 @@ function buildSet(def) {
       s.offers.push(fn);
     }, // something she holds that whoever she taps next may be given
     hand: (f = girl) => holdPoint(f), // where her two hands are, in the world: for what she carries (or her sister's: S.hand(S.zus()))
+    glide, // what she carries goes into her hands, or out of them, through this
     room: (x, z) => free(x, z, girl.y || 0, girl), // could she stand at (x, z) from the height she is at (the world's measure)
     munch: (f, done) => munch(f, done), // she eats the card `f` from her hands
     munching: () => !!meal,
@@ -3834,6 +3835,13 @@ function removeFallen(o) {
   const i = fallen.indexOf(o);
   if (i >= 0) fallen.splice(i, 1);
 }
+/** a fallen thing she carries: where it is, from where her hands are now */
+function inHerHands(o) {
+  const h = handPoint();
+  o.x = h.x + girl.face * 0.06;
+  o.z = h.z + 0.05;
+  o.y = h.y - 0.08;
+}
 function stepFallen(dt, tick) {
   for (const o of [...fallen]) {
     if (o.lifted) continue;
@@ -3918,10 +3926,7 @@ function stepFallen(dt, tick) {
         continue;
       }
     } else if (o.mode === 'held') {
-      const h = handPoint();
-      o.x = h.x + girl.face * 0.06;
-      o.z = h.z + 0.05;
-      o.y = h.y - 0.08;
+      inHerHands(o);
       if (!playing) girl.poseName = 'hold';
       f.g.visible = !playing;
     } else if (o.mode === 'lie' && o.kind === 'munt') {
@@ -5325,6 +5330,27 @@ if (flyBtn)
     else takeOff();
   });
 const handPoint = () => holdPoint(girl);
+/** For what she carries: a short glide from where it was into her hands (or out of them), and from then on exactly there.
+ *  Never ease a thing after her hands every frame: it trails her as she walks and passes through her as she turns (Oscar,
+ *  2026-12-23, the apple and the sprinkler). `start([x, y, z])` as it is taken or let go, `at([x, y, z], dt)` each frame */
+function glide(secs = 0.22) {
+  let from = null,
+    t = 0;
+  return {
+    start(p, s = secs) {
+      from = [...p];
+      t = 0;
+      this.secs = s;
+    },
+    at(to, dt) {
+      if (!from) return to;
+      t += dt;
+      const k = Math.min(1, t / this.secs);
+      if (k === 1) return ((from = null), to);
+      return to.map((v, i) => from[i] + (v - from[i]) * k);
+    }
+  };
+}
 /** where her two hands are, in the world: what she carries goes there. Walking away from the camera her hands are
  *  in front of her, so the point is well behind her card and her back hides what she holds (Oscar, 2026-12-08: "when
  *  walking up while holding something, the object being held is still visible"; the watering can was drawn over her
@@ -8414,6 +8440,7 @@ function frame(now) {
     // (moon dust: whoever it caught floats up a while, on top of where their own owner puts them: dust.js)
     f.g.position.set(f.x, f.y + (f.lift || 0) + (f.stroking ? f.strokeUp || 0 : 0) + dustY(f, dt), f.z);
     f.drawnAt = [f.x, f.z];
+    f.drawnFloat = f.floatY;
     f.g.rotation.z = f.lean || 0; // a toy lifts her and leans her, smoothly, about the point she sits or stands on
     // (`f.turns`: how far a card turns after the camera, 0.85 unless set; grandma on her bench keeps 0, else her knitting swings back into the seat)
     // (`f.yaw`: a card set square to something turned, grandma on her turned bench)
@@ -8581,13 +8608,28 @@ function frame(now) {
   // whoever a set's step moved after the figures were drawn (a driver in a car the set moves) is drawn where it is now,
   // with its car, not where it was a frame ago: that frame's lag jittered them as the frames came faster and slower.
   // (Not a jump, and not one whose drawing someone else has put somewhere since)
+  // (what she shook down was placed before she walked this frame: again, or it trails her hands)
+  for (const o of fallen)
+    if (o.mode === 'held' && !o.lifted) {
+      inHerHands(o);
+      o.f.x = o.x;
+      o.f.z = o.z;
+      o.f.floatY = o.f.y = o.y;
+    }
   for (const f of figures) {
     const a = f.drawnAt;
-    if (!a || (a[0] === f.x && a[1] === f.z) || f.g.position.x !== a[0] || f.g.position.z !== a[1]) continue;
+    if (!a || f.g.position.x !== a[0] || f.g.position.z !== a[1]) continue;
     if (Math.abs(f.x - a[0]) < 0.5 && Math.abs(f.z - a[1]) < 0.5) {
       f.g.position.x = f.x;
       f.g.position.z = f.z;
+      // (its height too: what she carries bobs with her hands)
+      const up = f.floatY - f.drawnFloat;
+      if (Math.abs(up) < 0.5) {
+        f.g.position.y += up;
+        f.drawnFloat = f.floatY;
+      }
     }
+    f.drawnAt = [f.g.position.x, f.g.position.z];
   }
   if (!mama.keep && !homeTrip && !(playing && playing.mama)) {
     mama.g.visible = false;

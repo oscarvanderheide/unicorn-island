@@ -218,6 +218,8 @@ export function bottle(S, [px, pz, py], calf, gate, churnAt) {
   S.solid({ x: churnAt[0], z: churnAt[1], r: 0.16 });
   const [gx, gz] = S.at(gate),
     c = calf.f;
+  const way = S.glide();
+  let inHand = false;
   let held = false,
     left = DRINKS,
     drink = null,
@@ -398,6 +400,7 @@ export function bottle(S, [px, pz, py], calf, gate, churnAt) {
           sfx.chime();
         }
       }
+      if (!held) inHand = false;
       if (held) {
         if (wanted && (wait -= dt) < 0) wanted = null;
         if (wanted) wanted.walking = false;
@@ -418,14 +421,12 @@ export function bottle(S, [px, pz, py], calf, gate, churnAt) {
         f.g.visible = !S.playing();
         girl.poseName = 'hold';
         const h = S.hand();
-        // Lift it off the road and follow the hand through changes of facing.
-        const dxHand = h.x + girl.face * 0.06 - f.x,
-          dzHand = h.z + 0.05 - f.z,
-          dyHand = h.y - 0.2 - f.y,
-          step = Math.min(1, (4 * dt) / (Math.hypot(dxHand, dyHand, dzHand) || 1));
-        f.x += step * dxHand;
-        f.z += step * dzHand;
-        f.floatY = f.y += step * dyHand;
+        // (up off the road into her hand in a short glide, then exactly there)
+        const to = [h.x + girl.face * 0.06, h.y - 0.2, h.z + 0.05];
+        if (!inHand) way.start([f.x, f.y, f.z], Math.max(0.22, Math.hypot(to[0] - f.x, to[1] - f.y, to[2] - f.z) / 4));
+        inHand = true;
+        [f.x, f.y, f.z] = way.at(to, dt);
+        f.floatY = f.y;
         f.lean += (0 - f.lean) * Math.min(1, dt * 8);
         f.face = girl.face;
       } else if (drink) {
