@@ -18,7 +18,23 @@ const WHO = {
 };
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
-  await t.go(`http://127.0.0.1:${process.env.SERVE}/game/?test&set=wei${process.env.Q || ''}`);
+  const url = `http://127.0.0.1:${process.env.SERVE}/game/`;
+  if (process.env.NOUNI || process.env.KID) {
+    // a saved game, standing in the meadow: before the egg has hatched, or as the other sister
+    const stage = process.env.NOUNI ? 'zoek' : 'baby';
+    const save = {
+      v: 1,
+      who: process.env.KID || 'anna',
+      stage,
+      gear: { oars: true, island: true },
+      seen: ['ei', 'eiland', 'buiten'],
+      where: [50.6, 0.6],
+      isle: ['wei', ...O]
+    };
+    await t.go(url + '?test');
+    await t.ev(`localStorage.setItem('eh-paper-save-test', JSON.stringify(${JSON.stringify(save)}))`);
+    await t.go(url + '?test&load=' + Buffer.from(JSON.stringify(save)).toString('base64url'));
+  } else await t.go(url + `?test&set=wei${process.env.Q || ''}`);
   for (let i = 0; i < 40 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
   await t.sleep(900);
   if (process.env.EVE) await t.ev(`document.getElementById('sky').click()`);
@@ -29,16 +45,33 @@ export default async function (t) {
     await t.sleep(2200);
     const near = async () => {
       const [x, y] = JSON.parse(await t.ev(`JSON.stringify(__p.screenOf('${w}'))`)),
-        W = +(process.env.W || (w === 'geit' ? 420 : w === 'boer' || w === 'erfkip' ? 340 : 240)), H = Math.round(W * 0.64);
-      return [Math.max(0, Math.min(750 - W, Math.round(x - W / 2 + (w === 'boer' ? 50 : w === 'erfkip' ? -30 : 0)))), Math.max(0, Math.min(313 - H, Math.round(y - H * (w === 'geit' ? 0.8 : 0.6)))), W, H];
+        W = +(process.env.W || (w === 'geit' ? 420 : w === 'boer' || w === 'erfkip' ? 340 : 240)),
+        H = Math.round(W * 0.64);
+      return [
+        Math.max(0, Math.min(750 - W, Math.round(x - W / 2 + (w === 'boer' ? 50 : w === 'erfkip' ? -30 : 0)))),
+        Math.max(0, Math.min(313 - H, Math.round(y - H * (w === 'geit' ? 0.8 : 0.6)))),
+        W,
+        H
+      ];
     };
+    if (process.env.NOUNI)
+      console.log('without a unicorn', await t.ev('JSON.stringify(__p.info())').then(q => q.slice(0, 300)));
     for (let k = 1; k <= +(process.env.TAPS || taps); k++) {
-      const n = 16, every = secs / n;
+      const n = 16,
+        every = (w === 'boer' && k === 4 ? 9.6 : secs) / n;
       const reel = await film(t, { every, n, cols: 4, crop: await near(), scale: 1.6 });
       await t.ev(`__p.tap('${w}')`);
       await reel.save(`tmp-shots/g-${w}-${k}.jpg`);
       if (w === 'boer') await t.sleep(300);
-      console.log(w, k, await t.ev(`JSON.stringify(__p.toy(${w === 'boer' ? "'raap'" : w === 'mais-konijn' ? "'maiskonijn'" : w === 'erfpauw' ? "'erfpauw'" : "'grap'"}))`).catch(() => ''));
+      console.log(
+        w,
+        k,
+        await t
+          .ev(
+            `JSON.stringify(__p.toy(${w === 'boer' ? "'raap'" : w === 'mais-konijn' ? "'maiskonijn'" : w === 'erfpauw' ? "'erfpauw'" : "'grap'"}))`
+          )
+          .catch(() => '')
+      );
     }
   }
 }

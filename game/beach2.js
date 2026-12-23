@@ -1472,8 +1472,7 @@ export function sunbather(S, x, z, lane) {
           k = Math.min(1, (t / 0.5 - i) / 0.55),
           e = i >= n ? 1 : (i + k * k * (3 - 2 * k)) / n;
         if (Math.floor(was / 0.5) !== i && i < n) sfx.rustle();
-        if (!S.playing() && Math.hypot(girl.x - f.x, girl.z - f.z) < 3.6)
-          S.lens({ anchor: true, span: 7.4, tall: 5, rise: 0.36, ax: (from + to) / 2, az: f.z + 0.5, fx: 0.25, fz: 0.25, ly: 0, min: 4 });
+        // (no closer look here: this starts because she stands there, and the picture only moves after a tap)
         f.x = from + (to - from) * e;
         place();
         if (i >= n) {

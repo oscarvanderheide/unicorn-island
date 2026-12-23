@@ -713,7 +713,7 @@ export function enormousTurnip(S, o) {
     turnip = S.figure('raap', TURNIP),
     hoe = S.figure('schoffel', HOE),
     mouse = S.figure('veldmuis', MOUSE),
-    SPOT = { boer: tx + 0.62, girl: tx + 1.32, zus: tx + 1.95, uni: tx + 2.95, muis: tx + 2.52 };
+    SPOT = { boer: tx + 0.62, girl: tx + 1.32, zus: tx + 1.95, uni: tx + 2.72, muis: tx + 2.34 };
   [turnip.x, turnip.z] = [tx, tz - 0.03];
   turnip.floatY = turnip.y = o.y + DOWN;
   [hoe.x, hoe.z] = S.at(o.hoeAt);
@@ -729,7 +729,8 @@ export function enormousTurnip(S, o) {
     wave = 0,
     knock = 0,
     again = false,
-    help = null;
+    help = null,
+    lane = 0; // the z along which the last one comes round the row
   const me = {},
     sister = {
       // (sister.js: her card is set straight every frame; what the pull does to her comes after that)
@@ -759,7 +760,7 @@ export function enormousTurnip(S, o) {
       q.lean = 0.0;
       if (q.kid) {
         q.poseName = 'sit';
-        q.lift = q.kid === 'anna' ? -0.06 : -0.13;
+        q.lift = q.kid === 'anna' ? 0 : -0.05;
       }
     }
   };
@@ -972,9 +973,10 @@ export function enormousTurnip(S, o) {
         } else {
           const a = help === 'uni' ? u : mouse,
             x = help === 'uni' ? SPOT.uni : SPOT.muis;
-          // (round in front of the row, then in at its end)
+          // (round the row on the side it is on, then in at its end)
           const near = Math.abs(a.x - x) < 0.3;
-          if (go(S, a, x, near ? tz : tz + (help === 'uni' ? 1.0 : 0.75), help === 'uni' ? 2.6 : 2.4, dt)) {
+          if (t < dt * 1.5 || !lane) lane = help === 'uni' ? tz + (a.z < tz - 0.2 ? -1.0 : 1.0) : tz + 0.75;
+          if (go(S, a, x, near ? tz : lane, help === 'uni' ? 2.6 : 2.4, dt)) {
             if (near) {
               a.face = -1;
               crew = 4;

@@ -158,6 +158,22 @@ good to know:
   two and holds out the bigger half.
 - Leave: football boys (rebuilt 2026-12-22), lamb, otter, baker, painter, flute player, gardener, scarecrow, chicks, giant.
 
+**Built** (2026-12-23), in `game/farm-jokes.js` (drawings in `farmcards.js`). Oscar, the same day, about the village's cat: rather what the
+animal really does, a step further with the next tap, than a prank with a prop; and no camera that zooms when she comes close. So:
+
+- No joke here moves the camera, and none starts by itself.
+- Changed for it: piglet 1 rolls in its own mud (not stuck under the fence); hen 1 lays in a nest by the hen house; the goat climbs its rock
+  face (no hat, no tin can); the peacock turns round and shows its behind (no hens blown over); the corn rabbit leaps for joy (a cob it
+  gnawed was drawn and taken out: nobody could see it between the stalks). The sheep's poodle cut stays out: the alpaca does hairdos.
+- Cow: `wear.lik` in `kids.js`, for both sisters, every hat and outfit; flat again after 22 s. While she is milked or the bottle is out she does not
+  lick. The calf startles itself instead of falling on its bottom.
+- Turnip: at the south end of the farmer's row, `TURNIP_AT` in `fieldfolk.js`. It stops by itself when she walks off, after 12 s without a tap, or
+  when a film starts. Out of the ground it lies there until she has been far away for a while; a new one takes two and a half minutes to grow
+  (his answer meanwhile is a wave). Without a unicorn the last one to pull is a field mouse out of the corn: the goat lives on the mountain.
+- Tests: `t-wei-grap.mjs` (strips of pictures), `t-wei-break.mjs` (broken off halfway, `NOUNI=1`).
+- The same day all characters of beach, candy island, snow, castle and village were checked for close looks that start by coming near: only the
+  sunbather's shuffle had one (it starts because she stands in the sun), and it is gone.
+
 ## 6. Forest (bos)
 
 - **Deer**: birds land on its antlers, one per tap, until it is as full as a tree and dares not move; then it breathes out and they fly.

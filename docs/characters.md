@@ -83,21 +83,25 @@ in the source. It was not played through, so a row can be wrong in the detail.
 
 | Who | Now | Is |
 | --- | --- | --- |
-| cow (koe) | gives milk; a tap: hop, moo, confetti, trots after her | own, tap hop |
-| calf (kalf) | drinks from the bottle; a tap: as the cow | own, tap hop |
-| piglets big, big2, hens erfkip, erfkip2, goat (geit) | hop, sound, confetti, trot after her | hop ⧉ |
-| peacock (erfpauw) | opens its fan | thin ⧉ castle peacock |
+| cow (koe) | gives milk; a tap: a long wet lick, and her hair (or the hat on it) stands straight up for a while | own |
+| calf (kalf) | drinks from the bottle; learns to moo: a peep, half a moo, then one so big that it startles itself, and the cow answers | own |
+| piglet (big) | rolls over in the mud and walks about brown; the next tap shakes it off | own |
+| piglet (big2) | tears round the mud, its curly tail pulled straight, boing at the end; a round more with every tap, up to three | own |
+| hen (erfkip) | goes to her nest by the hen house and lays an egg; with three she sits on them | own |
+| hen (erfkip2) | a dust bath; comes out as a ball of fluff, then shakes it smooth | own |
+| goat (geit) | climbs the rock face, a ledge higher with every tap; bleats from the top, then comes down | own |
+| peacock (erfpauw) | opens its fan; the next tap it rattles and turns right round, fluffy behind first | own |
 | sheep schaap, schaap2 | wool flies off, shorn | own ⧉ |
 | lamb (lam) | leaps, goes along | own |
 | pig (varken) | oinks, shakes off mud | thin |
 | otter | knocks with its pebble, dives | own |
-| farmer (boer) | stops hoeing and hops | hop |
+| farmer (boer) | the enormous turnip: he pulls, then she, her sister and the unicorn (or a field mouse) behind him, one more a tap; out it comes and all sit down | own |
 | football boys (spits, keeper) | real football: they pass, wait for her, she keeps the ball (2026-12-22) | own |
 | baker, painter, flute player, gardener | a bun; a painting in steps; a concert; wakes up | own |
 | scarecrow and its three birds | their own game | own |
 | corn hen (mais-kip) | clucks, chicks follow | thin |
 | corn chicks ×3 | hop, peep | hop |
-| corn rabbit (mais-konijn) | flees twice, the third time she may pat it: hop and hearts | thin |
+| corn rabbit (mais-konijn) | flees twice, the third time it stays; a tap: leaps for joy over the corn, one more each time, up to three | own |
 | rabbits konijn1–4 | run for their holes | flock |
 | **giant (reus)** | nose, belly, toes, the bell film, a toss, a stomp. The best in the game: measure the others by it | own |
 
