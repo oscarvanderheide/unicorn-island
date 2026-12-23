@@ -216,7 +216,6 @@ export function longScarf(S, oma) {
     loose = 0, // 0 tight round them .. 1 lying round their feet
     wag = 0,
     pull = null,
-    look = 0,
     wraps = { uni: 0, girl: 0 },
     undone = 0,
     dirty = true,
@@ -473,24 +472,10 @@ export function longScarf(S, oma) {
     coil.y = u => (u < n2 ? lo + (u / n2) * (hi - lo) : u < n2 + 0.5 ? mix(hi, brow, soft((u - n2) / 0.5)) : brow);
   };
 
-  /* ---------------- while it winds she stands still: a little film, no black bars ---------------- */
+  /* ---------------- while it winds she stands still: a little film, no black bars, and the
+     camera stays as it is (Oscar, 2026-12-23: no zoom) ---------------- */
   const film = {
     rest: true,
-    look: [SPOT[0] + 0.45, SPOT[1] - 0.35],
-    shot: {
-      span: 5.6,
-      tall: 4.2,
-      rise: 0.26,
-      ax: SPOT[0] + 0.45,
-      az: SPOT[1] - 0.35,
-      fx: 0,
-      fz: 0,
-      fy: 1,
-      ly: 0.12,
-      yaw: 0,
-      min: 3.6
-    },
-    rate: 1.6,
     step() {
       girl.poseName = null;
     }
@@ -536,7 +521,6 @@ export function longScarf(S, oma) {
     if (!['knit', 'rolled'].includes(mode)) return;
     const next = () => {
       if (!['knit', 'rolled'].includes(mode) || S.playing()) return;
-      look = 4.5;
       lay();
       if (long < L1() - 0.1) {
         want = L1();
@@ -592,7 +576,6 @@ export function longScarf(S, oma) {
       if (mode === 'pulled') {
         want = Math.max(0, pull.from - (pull.way - 10) / 68);
         fast = 5;
-        look = 3;
       }
     },
     end() {
@@ -642,7 +625,6 @@ export function longScarf(S, oma) {
       }
       want = Math.max(0, want - d);
       fast = 5;
-      look = 3;
     },
     state: () => ({
       mode,
@@ -775,7 +757,6 @@ export function longScarf(S, oma) {
       } else if (mode === 'bare') {
         // two bare needles. Then at her ... and she has to laugh
         oma.show(t < 1.6 ? 7 : 8);
-        look = Math.max(look, 2);
         if (t > 1.6 && t - dt <= 1.6) sfx.giggle();
         if (t > 3.6) {
           wool.g.visible = false;
@@ -813,22 +794,6 @@ export function longScarf(S, oma) {
         wool.z = mix(wool.at[1], oma.f.z + 0.3, home);
         wool.g.scale.setScalar(lim(0.35 + (2 - long) * 0.4, 0.3, 1.1) * (1 - home * 0.75));
       } else wool.at = null;
-      if (look > 0) {
-        look -= dt;
-        if (!S.playing() && Math.hypot(girl.x - oma.f.x, girl.z - oma.f.z) < 4.2)
-          S.lens({
-            span: 6.6,
-            tall: 4.8,
-            rise: 0.27,
-            ax: oma.f.x - 0.8,
-            az: oma.f.z + 0.4,
-            fx: 0.15,
-            fz: 0.15,
-            fy: 1,
-            ly: 0.12,
-            min: 4
-          });
-      }
       // (laid again only when something of it changed)
       const key = [long.toFixed(3), oma.f.frame, loose.toFixed(3), who && who.lean, mode].join('|');
       if (dirty || key !== lastKey || coil) lay();
