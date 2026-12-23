@@ -13,8 +13,6 @@ export default async function (t) {
     const a = await film(t, { every: 0.35, n: 6, cols: 6, crop, info }); await t.ev(`__p.tap('oma')`); await a.save('tmp-shots/flower-mad.jpg'); await until(`__p.toy('sjaal').mode === 'knit'`);
     const b = await film(t, { every: 0.45, n: 12, cols: 6, crop, info });
     await t.ev(`{ const i = setInterval(() => { if (__p.toy('sjaal').undone) return clearInterval(i); __p.toyDo('sjaal', 'pull', 0.06); }, 40); }`); await b.save('tmp-shots/flower-bare.jpg'); await until(`__p.toy('sjaal').mode === 'knit'`);
-    for (let i = 0; i < 2; i++) { await t.ev(`__p.tap('dorpskat')`); await t.sleep(1800); }
-    const c = await film(t, { every: 0.4, n: 12, cols: 6, crop, info }); await t.ev(`__p.tap('dorpskat')`); await c.save('tmp-shots/flower-pot.jpg');
   } else if (part === 'button') {
     await t.go(u); await t.ev(`__p.story('The witch met: nothing found yet')`); await t.sleep(2500); await t.ev(`__p.placeAt(8.0, 3.2)`); await t.sleep(2200);
     await t.ev(`__p.tap('oma')`); await t.sleep(700); ok((await t.ev(`__p.toy('sjaal').asks`)) === 0, 'the scarf does not grow'); ok(await until(`(__p.gear().bits || []).includes('knoop')`, 12), 'she gives her button'); await t.shot('tmp-shots/button.png');

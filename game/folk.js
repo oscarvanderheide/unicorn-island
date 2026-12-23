@@ -242,7 +242,7 @@ export function grandma(S, x, z, bench, yaw = 0) {
     waves++;
     sfx.hello();
   };
-  let over = null; // (a drawing somebody else asks for: the cat's pot in her lap, her scarf, benchlife.js)
+  let over = null; // (a drawing somebody else asks for: her scarf, scarf.js)
   f.onTap = hello;
   f.act = tick => f.setFrame(over ?? (wave > 0 ? 2 : near(f, girl, 4) ? Math.floor(tick / 4) % 2 : 3));
   return {

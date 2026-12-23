@@ -915,8 +915,7 @@ const OMA_HANDS = {
       [84, 146, 44, 158]
     ]
   };
-/** where the pot stands in her hand (frames 4 to 6), and where the scarf comes off the needles in each frame, in her drawing */
-export const OMA_POT = { 4: [158, 176], 5: [165, 101], 6: [150, 36] };
+/** where the scarf comes off the needles in each frame, in her drawing */
 export const OMA_KNIT = [
   [150, 154],
   [154, 162],
@@ -947,7 +946,7 @@ function drawOma(g, f, scarfToo = true) {
     red = '#E8505B';
   const wave = f === 2,
     doze = f === 3,
-    pot = f >= 4 && f <= 6, // (one hand knits on, the other has the flower pot)
+    pot = f >= 4 && f <= 6, // (one hand knits on, the other is held out, then up: nobody asks for these now, the cat's flower pot is gone)
     look = f === 7,
     laugh = f === 8,
     mad = f === 9 || f === 10;

@@ -556,26 +556,140 @@ function drawHaarbloem(g) {
 }
 
 /* ---------- the village cat ---------- */
-// orange, on grandma's sill. It sits left of the middle of a wide card, on the line CAT.sill, so that its paw can reach the
-// flower pot beside it, and so that it can hang below the sill by its front paws.
-// 0 sits and looks at you, 1 eyes shut, tail up (stroked), 2 a paw on the pot, 3 pushing, 4 pushed as far as it goes (its eyes on
-// you all the while), 5 peeps down over the edge, 6 sits up very straight, all innocence, 7 washes a paw, 8 and 9 hang from the
-// sill, hind legs kicking, 10 to 12 stroked: leans over further and further
+// orange, on grandma's sill and over the roofs. It sits left of the middle of a wide card, on the line CAT.sill, so that it can
+// hang below the sill by its front paws.
+// 0 sits and looks at you, 1 eyes shut, tail up (stroked), 2 and 3 crouches to jump, its behind wiggling, 4 in the air, 5 lands
+// on its front paws, 6 sits up very straight, 7 washes a paw, 8 and 9 hang from the sill, hind legs kicking, 10 to 12 stroked:
+// leans over further and further, 13 and 14 walks
 export const CAT = { cx: 100, sill: 156, unit: 290, w: 262, h: 264 };
-const CAT_REACH = { 2: [48, -40], 3: [70, -36], 4: [92, -32] };
+// from the side: the body (its behind, its chest; how thick), the legs (hind, hind, front, front: from, to), the tail, the head
+const CAT_SIDE = {
+  2: {
+    rump: [-30, -36],
+    chest: [16, -20],
+    r: [21, 17],
+    legs: [
+      [-38, -24, -46, -7],
+      [-22, -24, -24, -7],
+      [14, -12, 34, -6],
+      [24, -12, 46, -6]
+    ],
+    tail: [
+      [-46, -44],
+      [-64, -62],
+      [-60, -86]
+    ],
+    head: [38, -40]
+  },
+  3: {
+    rump: [-24, -40],
+    chest: [16, -20],
+    r: [21, 17],
+    legs: [
+      [-32, -26, -46, -7],
+      [-16, -26, -24, -7],
+      [14, -12, 34, -6],
+      [24, -12, 46, -6]
+    ],
+    tail: [
+      [-40, -50],
+      [-52, -72],
+      [-40, -92]
+    ],
+    head: [38, -40]
+  },
+  4: {
+    rump: [-34, -38],
+    chest: [24, -46],
+    r: [18, 18],
+    legs: [
+      [-42, -34, -78, -20],
+      [-32, -28, -66, -8],
+      [30, -40, 72, -38],
+      [30, -34, 68, -22]
+    ],
+    tail: [
+      [-48, -44],
+      [-74, -52],
+      [-82, -42]
+    ],
+    head: [48, -66]
+  },
+  5: {
+    rump: [-28, -56],
+    chest: [20, -34],
+    r: [19, 18],
+    legs: [
+      [-36, -44, -50, -22],
+      [-22, -42, -30, -18],
+      [18, -26, 22, -6],
+      [30, -26, 40, -6]
+    ],
+    tail: [
+      [-40, -66],
+      [-54, -88],
+      [-44, -106]
+    ],
+    head: [44, -52]
+  },
+  13: {
+    rump: [-32, -42],
+    chest: [22, -42],
+    r: [18, 18],
+    legs: [
+      [-38, -34, -52, -7],
+      [-26, -34, -18, -7],
+      [18, -34, 8, -7],
+      [28, -34, 42, -7]
+    ],
+    tail: [
+      [-46, -50],
+      [-64, -70],
+      [-58, -94]
+    ],
+    head: [44, -66]
+  },
+  14: {
+    rump: [-32, -43],
+    chest: [22, -43],
+    r: [18, 18],
+    legs: [
+      [-36, -34, -32, -7],
+      [-28, -34, -40, -7],
+      [20, -34, 28, -7],
+      [26, -34, 20, -7]
+    ],
+    tail: [
+      [-46, -50],
+      [-66, -68],
+      [-66, -92]
+    ],
+    head: [44, -68]
+  }
+};
 function drawDorpskat(g, f) {
   const O = '#E2944E',
     O2 = '#C97A38',
     cx = CAT.cx,
     B = CAT.sill,
     hang = f === 8 || f === 9,
-    lean = { 3: 0.12, 4: 0.26, 5: 0.3, 6: -0.03, 10: 0.22, 11: 0.5, 12: 0.74 }[f] || 0,
+    side = CAT_SIDE[f],
+    lean = { 6: -0.03, 10: 0.22, 11: 0.5, 12: 0.74 }[f] || 0,
     tailUp = f === 1;
   g.save();
   // (leaning: the whole cat slants over its own feet, more the higher up)
   if (lean) g.transform(1, 0, -lean, 1 - lean * 0.22, lean * B, lean * 0.22 * B);
   // the tail: curled round its feet, or up with a curl at the tip
-  if (hang)
+  if (side)
+    piece(
+      g,
+      O2,
+      strip(
+        side.tail.map(([x, y]) => [cx + x, B + y]),
+        7
+      )
+    );
+  else if (hang)
     piece(
       g,
       O2,
@@ -589,7 +703,7 @@ function drawDorpskat(g, f) {
       )
     );
   else if (f >= 10)
-    // (stroked it stands straight up, close behind the cat: the pot is on that side)
+    // (stroked it stands straight up, close behind the cat)
     piece(
       g,
       O2,
@@ -630,7 +744,26 @@ function drawDorpskat(g, f) {
         7
       )
     );
-  if (hang) {
+  if (side) {
+    const [h1, h2, f1, f2] = side.legs.map(([a, b, c, d]) => C(cx + a, B + b, cx + c, B + d, 8.5, 7.5)),
+      { rump, chest, r } = side;
+    piece(g, O2, h2, 0.6);
+    piece(g, O2, f1, 0.6);
+    piece(g, O, h1);
+    piece(g, O, C(cx + rump[0], B + rump[1], cx + chest[0], B + chest[1], ...r));
+    piece(g, O, f2);
+    ink(
+      g,
+      O2,
+      U(
+        ...[0.2, 0.42, 0.64].map(k => {
+          const x = cx + rump[0] + (chest[0] - rump[0]) * k,
+            y = B + rump[1] + (chest[1] - rump[1]) * k;
+          return C(x, y - 20, x - 2, y - 8, 2.6);
+        })
+      )
+    );
+  } else if (hang) {
     // the body dangles below the sill, the hind legs kick
     const k = f === 8 ? 1 : -1;
     piece(g, O2, C(cx - 12, B + 64, cx - 22 - k * 8, B + 88 - k * 5, 9, 8));
@@ -667,13 +800,13 @@ function drawDorpskat(g, f) {
     ink(g, O2, U(C(cx - 30, B - 46, cx - 18, B - 44, 2.6), C(cx - 32, B - 30, cx - 20, B - 28, 2.6)));
   }
   // the head: round, two ears, stripes on the forehead
-  const hx = cx + 4 + (f === 5 ? 14 : 0),
-    hy = B - (hang ? 26 : f === 5 ? 78 : f === 6 ? 98 : 92),
+  const hx = cx + (side ? side.head[0] : 4),
+    hy = side ? B + side.head[1] : B - (hang ? 26 : f === 6 ? 98 : 92),
     back = hang ? 9 : 0; // (ears back, in a fright)
   g.save();
-  if (f === 5 || f === 7) {
+  if (f === 7) {
     g.translate(hx, hy);
-    g.rotate(f === 5 ? 0.42 : 0.2);
+    g.rotate(0.2);
     g.translate(-hx, -hy);
   }
   piece(
@@ -711,8 +844,7 @@ function drawDorpskat(g, f) {
   piece(g, O, E(hx, hy, 32, 28));
   ink(g, O2, U(C(hx - 6, hy - 26, hx - 4, hy - 14, 2.4), C(hx + 6, hy - 26, hx + 4, hy - 14, 2.4)));
   piece(g, CREAM, E(hx + 2, hy + 12, 14, 9), 0.4);
-  const eyes =
-    f === 1 || f === 7 || f >= 10 ? 'shut' : f === 6 || hang ? 'wide' : f === 5 ? 'down' : f >= 2 ? 'sly' : 'open';
+  const eyes = side ? 'open' : f === 1 || f === 7 || f >= 10 ? 'shut' : f === 6 || hang ? 'wide' : 'open';
   for (const [ex, gx] of [
     [hx - 12, hx - 10.6],
     [hx + 12, hx + 13.4]
@@ -723,32 +855,13 @@ function drawDorpskat(g, f) {
         [ex, hy - 3],
         [ex + 6, hy + 2]
       ]);
-    else if (eyes === 'sly') {
-      // (half shut, and straight at you: it knows very well what it is doing)
-      ink(g, '#FCF8F1', E(ex, hy, 7, 6.5));
-      ink(g, DARK, E(ex, hy + 1, 3.6, 5));
-      ink(
-        g,
-        O,
-        P([
-          [ex - 9, hy - 9],
-          [ex + 9, hy - 9],
-          [ex + 9, hy - 1.5],
-          [ex - 9, hy - 1.5]
-        ])
-      );
-      line(g, O2, 2.4, [
-        [ex - 7, hy - 1.5],
-        [ex + 7, hy - 1.5]
-      ]);
-    } else if (eyes === 'wide') {
+    else if (eyes === 'wide') {
       ink(g, '#FCF8F1', E(ex, hy, 8.5, 9));
       ink(g, DARK, E(ex, hy, 5.4, 6.4));
       ink(g, '#fff', E(ex + 2, hy - 2.6, 2, 2));
     } else {
-      const d = eyes === 'down' ? 4 : 0;
-      ink(g, DARK, E(ex + d, hy + d * 0.6, 4, 5));
-      ink(g, '#fff', E(gx + d, hy - 2 + d * 0.6, 1.4, 1.4));
+      ink(g, DARK, E(ex, hy, 4, 5));
+      ink(g, '#fff', E(gx, hy - 2, 1.4, 1.4));
     }
   }
   ink(
@@ -761,12 +874,6 @@ function drawDorpskat(g, f) {
     ])
   );
   if (hang) ink(g, '#8A3D4C', E(hx + 1, hy + 17, 3.6, 4));
-  if (f === 4)
-    line(g, '#8A3D4C', 2, [
-      [hx + 1, hy + 14],
-      [hx + 6, hy + 16.5],
-      [hx + 11, hy + 13.5]
-    ]);
   ink(g, 'rgba(240,120,140,.4)', U(E(hx - 18, hy + 10, 5, 3.5), E(hx + 20, hy + 10, 5, 3.5)));
   // a paw at its mouth, to wash
   if (f === 7) {
@@ -775,51 +882,11 @@ function drawDorpskat(g, f) {
   }
   g.restore();
   g.restore();
-  // the paw on the pot: one straight arm from its chest (not slanted along with it: it ends where the pot is)
-  const r = CAT_REACH[f];
-  if (r) {
-    piece(g, O, C(cx + 14 + lean * 45, B - 44, cx + r[0], B + r[1], 9, 8.5));
-    piece(g, CREAM, E(cx + r[0] + 3, B + r[1], 8.5, 9), 0.5);
-  }
   if (hang)
     for (const d of [-1, 1]) {
       piece(g, O, C(cx + 4 + d * 38, B + 14, cx + 4 + d * 40, B - 3, 8, 8.5));
       piece(g, CREAM, E(cx + 4 + d * 40, B - 4, 9.5, 7), 0.5);
     }
-}
-/** the flower pot beside the cat: a red clay pot, one round pink flower with a face-like middle and two leaves */
-function drawBloempot(g) {
-  piece(g, '#6FAE62', C(45, 74, 45, 40, 3.4), 0.5);
-  piece(g, '#6FAE62', U(E(32, 62, 13, 6.5, 0.5), E(58, 58, 13, 6.5, -0.5)), 0.6);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * 6.283 + 0.3;
-    piece(g, '#E8709A', E(45 + Math.cos(a) * 12, 31 + Math.sin(a) * 12, 9.5, 9.5), 0.4);
-  }
-  piece(g, '#F6CF6A', E(45, 31, 8.5, 8.5), 0.5);
-  piece(
-    g,
-    '#C8694A',
-    P([
-      [25, 78],
-      [65, 78],
-      [59, 110],
-      [31, 110]
-    ])
-  );
-  piece(
-    g,
-    '#D98060',
-    round(
-      [
-        [20, 70],
-        [70, 70],
-        [70, 82],
-        [20, 82]
-      ],
-      3
-    ),
-    0.7
-  );
 }
 
 /* ---------- the letters ---------- */
@@ -1278,30 +1345,31 @@ export const PEOPLE3 = {
     w: CAT.w,
     h: CAT.h,
     draw: drawDorpskat,
-    frames: 13,
+    frames: 15,
     still: true,
     size: CAT.h / CAT.unit,
     does: [
       'sits',
       'stroked',
-      'a paw on the pot',
-      'pushes',
-      'pushes on',
-      'peeps down',
-      'innocent',
+      'crouches',
+      'wiggles',
+      'jumps',
+      'lands',
+      'very straight',
       'washes',
       'hangs',
       'hangs',
       'leans',
       'leans more',
-      'nearly off'
+      'nearly off',
+      'walks',
+      'walks'
     ],
     feet: CAT.cx
   }
 };
 export const PROPS3 = {
   haarbloem: { w: 104, h: 128, draw: drawHaarbloem, frames: 1, size: 0.42, still: true, thing: true, does: ['stands'] },
-  bloempot: { w: 90, h: 120, draw: drawBloempot, frames: 1, size: 0.4, still: true, thing: true, does: ['stands'] },
   brief: {
     w: 120,
     h: 92,

@@ -1677,9 +1677,8 @@ export default {
       }
     });
     lady = rugLady(S, win, [HOUSES.raam.wins[2].at[0] + 0.15, -2.45]);
-    // (the cat's own window is in grandma's gable, straight above her bench: what it pushes off the sill comes down in her
-    // lap. It sat at the front, upstairs, until the bench moved round the corner)
-    const cat = sillCat(S, gableSill(S, HOUSES.oma), folk.oma);
+    // (the cat's own window is in grandma's gable, straight above her bench; from there it goes over the roofs)
+    const cat = sillCat(S, gableSill(S, HOUSES.oma), HOUSES);
     {
       // his round follows the bent line of doorsteps: out from each door a step, along to the next
       const D = k => HOUSES[k].doorAt,
@@ -2005,6 +2004,8 @@ export default {
       sky: 2, // the shadow sheet follows the camera; the theatre's hills stand behind the forest
       step: e => {
         pondLook.step(e.time);
+        // (first: what anybody else asks of the camera comes after the cat's sharp roofs)
+        cat.step(e);
         secret.step(e);
         HOUSE.step(e);
         delivery(e.dt);
@@ -2048,7 +2049,6 @@ export default {
         for (const hh of Object.values(HOUSES)) hh.step(e);
         win.step(e);
         lady.step(e);
-        cat.step(e);
         post.step(e);
         theBoat.step(e);
         theRun.step(e);

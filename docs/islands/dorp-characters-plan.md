@@ -21,9 +21,12 @@ unicorn is his.
 
 ## Round 1: around grandma's bench
 
-- **Cat** (`sillCat`, benchlife.js). A small flower pot beside it on the sill. Tap 1: looks at her, paw on the pot, pushes it a
-  little. Tap 2: further. Tap 3: over the edge, into grandma's lap; grandma puts it back without looking up; the cat looks
-  at her. Second: stroke it (drag) and it leans further and further until it nearly slides off, scrambles back, washes a paw.
+- **Cat** (`sillCat`, benchlife.js). Each tap sends it on: the sill, grandma's roof, the post office, the accordion man's, and back
+  the same way. Second: stroke it (drag) on its sill and it leans further and further until it slides off, scrambles back, washes a
+  paw; on a roof it purrs. (It pushed a flower pot into grandma's lap for a day. Oscar, 2026-12-23: "dont like the cat
+  interaction with her pushing the flower pot. get rid of that flower pot. i'd rather the cat gets on the roof. and when we
+  interact again, she gets on anotheeer roof, and another, and back, etc. also dont like how camera zooms when we get close to
+  cat dont do that".)
 - **Grandma** (`grandma`, folk.js) (U). Each tap: she knits like mad for a moment and the striped scarf (now part of her
   drawing: make the growing part a separate piece) grows off the bench and over the path. When it is long enough:
   - with the unicorn: wound round and round it until only eyes and horn stick out; a shake, and it wears a normal scarf;
@@ -36,8 +39,10 @@ unicorn is his.
 
 **Built 2026-12-23**, all three, both ways each. Not yet judged by Oscar. Claude's choices while building:
 
-- The cat's window moved from the front to grandma's gable, straight above the bench (`gableSill`, `benchlife.js`): the bench had
-  moved round the corner, and the pot has to fall into her lap.
+- The cat's window is in grandma's gable, straight above the bench (`gableSill`, `benchlife.js`). Its places on the roofs are low, on
+  eaves and gable steps: the ridges stick out of a phone's picture. The camera never moves for it; only the sharp part of the picture
+  reaches the roofs while it is out there. If the next roof is out of the picture or under a button, she walks to where she sees
+  it first. The pink house is left out: the nest and the mother bird are there.
 - The scarf (`scarf.js`) is one strip along one way: needles, grass, round the wearer; growing, winding and undoing are its length
   going up or down. How wide it winds is measured on the wearer's own picture. The unicorn keeps its neck scarf in the save
   (`gear.scarf`) until the next round of the story. A tap on her no longer waves; sitting down beside her does.
