@@ -375,6 +375,7 @@ export function gummyBear(S, x, y, z, o = {}) {
   const drop = () => {
     holding = -1;
     sweet.g.visible = false;
+    girl.poseName = null;
   };
   bowl.onTap = () => {
     if (S.playing() || mode || !hasBowl) return;
@@ -635,6 +636,8 @@ export function gummyBear(S, x, y, z, o = {}) {
         l.g.rotation.y += dt * 0.1;
       }
       if (holding >= 0) {
+        // (her arms out for it: it hung before her with her arms down)
+        if (!S.playing()) girl.poseName = 'hold';
         const h = S.hand();
         sweet.x = h.x;
         sweet.z = h.z + 0.05;

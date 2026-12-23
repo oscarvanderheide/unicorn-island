@@ -314,6 +314,8 @@ export function cardField(S, kinds, bunch = null, o = {}) {
       for (const c of cards)
         if (c.pick && !c.onPick) {
           c.pluck = () => pluck(c);
+          // (dragged to her hand with the finger, play-table.js: picked as a tap picks it)
+          c.toHand = () => (B() ? (pick(c), true) : false);
           c.lift = on => {
             me.show(c, !on);
             lay();
@@ -325,6 +327,7 @@ export function cardField(S, kinds, bunch = null, o = {}) {
         B().add(c.x + origin[0], c.y, c.z + origin[1], {
           kind: c.kind,
           v: c.v,
+          def: c.def,
           card: big => held(c.kind, c.v, big)
         });
       };

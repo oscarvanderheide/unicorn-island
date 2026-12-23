@@ -1154,6 +1154,13 @@ function buildSet(def) {
       steerTo = null;
     },
     hands, // one thing in her hands at a time (see `hands`)
+    // the flower in her hand is the bouquet's (props.js), one per island: a set hands its own in, and bouquetHere() is the
+    // one of the island she is on (or any, where nothing grows)
+    bouquetIs: b => {
+      s.bouquet = b;
+    },
+    bouquetHere: () => set.bouquet || sets.find(q => q.bouquet)?.bouquet || null,
+    rootHere: () => set.root, // (the island she is on: what she lets go of there belongs to it)
     gear, // her tools (gear.js)
     quest, // where the story stands (quest.js)
     shared, // what one set lets another use (the farm's watering can, for the witch in the forest)
@@ -1384,6 +1391,7 @@ function buildSet(def) {
           girl.poseName = null;
         }
       },
+      hold: o => holdFallen(o),
       held: () => heldFall,
       lying: () => fallen.filter(o => !o.lifted && o.mode === 'lie' && EATS.has(o.kind)),
       take(o) {
@@ -3776,30 +3784,34 @@ function tapFallen(o) {
     o.z + 0.1,
     () => {
       if (o.gone || o.lifted || o.mode !== 'lie') return;
-      const putDown = () => {
-        if (heldFall === o) {
-          heldFall = null;
-          o.mode = 'lie';
-          o.x = girl.x + girl.face * 0.4;
-          o.z = girl.z + 0.15;
-          o.y = heightAt(o.x, o.z) ?? girl.y;
-          o.age = 0;
-          girl.poseName = null;
-        }
-      };
-      // (an apple or a rainbow sweet she eats herself at a tap on her; a pinecone she only puts down)
-      const eatIt = () => {
-        heldFall = null;
-        o.lifted = true;
-        munch(o.f, () => removeFallen(o));
-      };
-      hands.take(o, putDown, EATS.has(o.kind) && o.kind !== 'denappel' ? eatIt : null);
-      heldFall = o;
-      o.mode = 'held';
-      sfx.hop();
+      holdFallen(o);
     },
     0.9
   );
+}
+/** a fallen thing goes into her hands: walked up to and picked up, or dragged there with the finger (play-table.js) */
+function holdFallen(o) {
+  const putDown = () => {
+    if (heldFall === o) {
+      heldFall = null;
+      o.mode = 'lie';
+      o.x = girl.x + girl.face * 0.4;
+      o.z = girl.z + 0.15;
+      o.y = heightAt(o.x, o.z) ?? girl.y;
+      o.age = 0;
+      girl.poseName = null;
+    }
+  };
+  // (an apple or a rainbow sweet she eats herself at a tap on her; a pinecone she only puts down)
+  const eatIt = () => {
+    heldFall = null;
+    o.lifted = true;
+    munch(o.f, () => removeFallen(o));
+  };
+  hands.take(o, putDown, EATS.has(o.kind) && o.kind !== 'denappel' ? eatIt : null);
+  heldFall = o;
+  o.mode = 'held';
+  sfx.hop();
 }
 const giveFallen = who => {
   // what fell from a tree, given to whoever she taps next: fruit is eaten, anything else makes them jump
@@ -3926,6 +3938,8 @@ function stepFallen(dt, tick) {
         continue;
       }
     } else if (o.mode === 'held') {
+      // (it belongs against her card: watch.js)
+      f.with = girl;
       inHerHands(o);
       if (!playing) girl.poseName = 'hold';
       f.g.visible = !playing;
@@ -3943,6 +3957,7 @@ function stepFallen(dt, tick) {
       removeFallen(o);
       continue;
     }
+    if (o.mode !== 'held' && f.with === girl) f.with = null;
     f.x = o.x;
     f.z = o.z;
     f.floatY = f.y = o.y;
@@ -6077,8 +6092,9 @@ function pickAt(cx, cy) {
       !(h.object.userData.fig === zus && !zus.out) &&
       (!h.object.userData.fig || (h.object.userData.fig.g.visible && solidAt(h.object.userData.fig, h.uv))),
     first = hits.find(fair);
-  if (first && first.object.userData.fig === girl) {
-    const behind = hits.find(h => h !== first && fair(h) && h.object.userData.tap && h.object.userData.fig !== girl);
+  const hers = h => h.object.userData.fig === girl || h.object.userData.inHand;
+  if (first && hers(first)) {
+    const behind = hits.find(h => h !== first && fair(h) && h.object.userData.tap && !hers(h));
     if (behind) return behind;
   } // (she is never in the way of what stands behind her: a tap there is for that, the kitten's tail behind her, not a hop)
   return first || null;
@@ -9591,7 +9607,23 @@ window.__p = {
       }
       return out;
     },
-    topAt: (x, z) => topAt(x, z, heightAt(x, z) ?? 0)
+    topAt: (x, z) => topAt(x, z, heightAt(x, z) ?? 0),
+    /** (for tests: t-paper-holding.mjs) where her fist is (`hand`), or her two hands together (`hold`); what a finger there
+     *  finds; the fallen things themselves */
+    handOf: (which = 'hold') =>
+      girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame)[which]),
+    pickAt: (x, y) => {
+      const h = pickAt(x, y);
+      return h && { card: h.card, fig: h.object.userData.fig, inHand: !!h.object.userData.inHand };
+    },
+    fallen,
+    /** (for tests) has she something in her hands; and put it down */
+    holding: () => !!inHand,
+    letGo: () => {
+      const d = inHand?.drop;
+      inHand = null;
+      if (d) d();
+    }
   },
   /** what exists right now: to see that a set thrown away is really gone */
   count() {

@@ -53,7 +53,7 @@ export function bouquet(S) {
   let hand = null,
     picks = 0,
     gifts = 0;
-  const loose = [], // flowers in the air or planted: { o, g, mode, t, from, to }
+  const loose = [], // flowers in the air or planted: { o, g, root, mode, t, from, to }
     MOST = 24;
   const make = (o, big) => {
     // (a paper card from a card field, cardfield.js: not glued, its cut-out has its own shadow)
@@ -73,9 +73,22 @@ export function bouquet(S) {
   const fist = new THREE.Mesh(new THREE.CircleGeometry(1, 20), girl.mesh.material);
   fist.visible = false;
   girl.mesh.add(fist);
+  // (what a finger on the flower itself finds, unseen: a tap puts it down as a tap on her does, a drag takes it out of her
+  // hand again, play-table.js)
+  const grasp = new THREE.Mesh(
+    new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  grasp.visible = false;
+  girl.mesh.add(grasp);
+  S.tapAdrift(grasp, () => {
+    if (!hand || S.playing()) return;
+    S.hands.free(me);
+    letGo();
+  });
   const inFist = b => {
     // (from behind, her back hides it)
-    b.visible = fist.visible = girl.view !== 'back';
+    b.visible = fist.visible = grasp.visible = girl.view !== 'back';
     if (!b.visible) return;
     // (the pose she is drawn in: a new one shows at the next stop-motion tick)
     const { view, frame, w, h, W, H } = girl,
@@ -87,6 +100,10 @@ export function bouquet(S) {
       up = b.userData.h * (b.userData.w > b.userData.h * 0.9 ? TUFTED : GRIP);
     b.rotation.set(0, 0, -a);
     b.position.set(x - Math.sin(a) * up, y - Math.cos(a) * up, 0.012);
+    grasp.visible = true;
+    grasp.position.copy(b.position);
+    grasp.rotation.copy(b.rotation);
+    grasp.scale.set(b.userData.w, b.userData.h, 1);
     fist.material = girl.mesh.material;
     fist.position.set(x, y, 0.018);
     fist.scale.set((PALM / w) * W, (PALM / h) * H, 1);
@@ -128,9 +145,14 @@ export function bouquet(S) {
     const g = make(o, 1.15),
       h = S.hand(),
       [x, y, z] = landing();
+    // (it belongs to the island she lets it go on, which need not be the one it grew on: that one is not drawn when it is
+    // out of the picture)
+    const root = S.rootHere();
+    root.add(g);
     const it = {
       o,
       g,
+      root,
       mode: 'up',
       t: 0,
       from: [h.x, h.y - 0.2, h.z],
@@ -139,7 +161,7 @@ export function bouquet(S) {
     };
     loose.push(it);
     g.userData.tapWhenVisible = true;
-    g.position.set(h.x - origin[0], h.y - 0.2, h.z - origin[1]);
+    g.position.set(h.x - root.position.x, h.y - 0.2, h.z - root.position.z);
     sfx.swish(2);
     while (loose.length > MOST) drop(loose.shift().g);
   };
@@ -209,10 +231,17 @@ export function bouquet(S) {
         });
       }
     }
-    g.position.set(x - origin[0], y, z - origin[1]);
+    g.position.set(x - it.root.position.x, y, z - it.root.position.z);
     g.rotation.z = tilt;
   };
   const me = {};
+  /** `o` in her hand: the only way a flower is ever held */
+  const hold = o => {
+    hand = { o, g: make(o, 1.15) };
+    girl.mesh.add(hand.g);
+    inFist(hand.g);
+    S.hands.take(me, letGo);
+  };
   S.offer(
     who => {
       if (!hand) return false;
@@ -225,7 +254,7 @@ export function bouquet(S) {
         if (S.shared.bunchTo) S.shared.bunchTo(who, all);
       }
       drop(hand.g);
-      fist.visible = false;
+      fist.visible = grasp.visible = false;
       hand = null;
       S.hands.free(me);
       gifts++;
@@ -241,7 +270,7 @@ export function bouquet(S) {
     if (!hand) return;
     toss(hand.o);
     drop(hand.g);
-    fist.visible = false;
+    fist.visible = grasp.visible = false;
     hand = null;
     girl.poseName = null;
   };
@@ -255,11 +284,16 @@ export function bouquet(S) {
       if (!hand) return null;
       const o = hand.o;
       drop(hand.g);
-      fist.visible = false;
+      fist.visible = grasp.visible = false;
       hand = null;
       S.hands.free(me);
       girl.poseName = null;
       return o;
+    },
+    /** a flower taken out of her hand and not put anywhere after all: back in it */
+    back(o) {
+      if (!hand && !S.hands.busy(me)) hold(o);
+      else toss(o);
     },
     /** she picks the flower `o` ({ kind, seed, big, col }) that stood at x, y, z */
     add(x, y, z, o) {
@@ -267,10 +301,7 @@ export function bouquet(S) {
         toss(o); // her hands are full (the can, the kite): the flower flies off and plants itself
       else {
         letGo();
-        hand = { o, g: make(o, 1.15) };
-        girl.mesh.add(hand.g);
-        inFist(hand.g);
-        S.hands.take(me, letGo);
+        hold(o);
       }
       picks++;
       sfx.hop();
@@ -287,7 +318,7 @@ export function bouquet(S) {
       for (const it of loose) fly(it, dt);
       if (hand) {
         hand.g.visible = !S.playing();
-        fist.visible = false;
+        fist.visible = grasp.visible = false;
         if (hand.g.visible) {
           girl.poseName = 'hold';
           inFist(hand.g);
@@ -295,6 +326,8 @@ export function bouquet(S) {
       }
     }
   };
+  grasp.userData.inHand = me_;
+  S.bouquetIs(me_);
   return me_;
 }
 /** the top of the flat card (a slab) lying at a spot of the set as built so far, in the set's measure, or null: so a tuft

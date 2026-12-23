@@ -480,6 +480,7 @@ export function kite(S, x, y, z, windy = (wx, wz) => (S.heightAt(wx, wz) ?? 0) >
   const me = {},
     down = () => {
       held = false;
+      girl.poseName = null;
       at = [girl.x + girl.face * 0.7, girl.z + 0.2];
       alt = 0;
     };
@@ -536,6 +537,8 @@ export function kite(S, x, y, z, windy = (wx, wz) => (S.heightAt(wx, wz) ?? 0) >
       f.floatY = f.y = ground + 0.15 + alt;
       f.lean = alt < 0.4 ? 1.2 - alt * 3 : Math.sin(t * 1.7) * 0.16;
       f.face = 1;
+      // (the string's end in her hands)
+      if (!S.playing()) girl.poseName = 'hold';
       const h = S.hand(),
         k = new THREE.Vector3(px, f.y + 0.45, pz),
         mid = h.clone().lerp(k, 0.5);
