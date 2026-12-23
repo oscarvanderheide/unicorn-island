@@ -7,12 +7,23 @@
 // girl, her unicorn, her sister and whoever has a solid of their own (S.solid) keep their way; between two animals the
 // smaller one steps aside. She is never held up by an animal, so none can shut her in or block a bridge.
 //
+// Only an animal that is free to walk steps aside (Oscar, 2026-12-23: "when i get near grandma, i push her away from her
+// bench. very very buggy"): one whose card has walking drawings (`does: [.., 'walk', ..]`) and says it is no `person`, or a
+// `critter`. Everybody else keeps their place: people, who sits, sleeps, perches or works somewhere. And so does an animal
+// while its drawing shows it lying, rolled up or on its nest (SETTLED).
+//
 // Only the drawing moves (`f.asideX`, `f.asideZ`, `f.asideUp`, added where paper.js puts the card): f.x and f.z stay the
 // animal's own, so whatever makes it walk does not notice. Left alone: two that are together already when they are first
 // seen and stay so (a baby on its mother's back, a row of ducklings), cards that say `f.with = other`, somebody she was asked to walk up
 // to, whoever is in the air, and all of it while a toy or a film plays. `f.noAside = true`: never steps
 // aside (a ball, which rolls when she walks into it). A small creature whose card counts as a thing, because nobody gives it a
 // flower (`thing: true`, the forest's bugs), says `critter: true` next to that
+const SETTLED = /nest|mud|ball|sleep|tucked|heap|dug|roll/;
+export const freeToWalk = f => {
+  const d = f.spec.does;
+  if (f.spec.person || (f.thing && !f.spec.critter)) return false;
+  return !!f.spec.critter || (!!d && (d.includes('walk') || d.includes('hop')) && !SETTLED.test(d[f.frame] || ''));
+};
 const smooth = v => {
   v = Math.min(1, Math.max(0, v));
   return v * v * (3 - 2 * v);
@@ -166,7 +177,7 @@ export function makeAside(P) {
       const s = seen(f, dt);
       if (keep.has(f)) list.push([f, s, 2]);
       else if ((!f.thing || f.spec.critter) && !f.flat && !f.fx && !f.bubble && !f.underfoot && leader(f) === f && !f.noAside && P.ground(f) !== null)
-        list.push([f, s, P.rooted(f) ? 1 : 0]);
+        list.push([f, s, !freeToWalk(f) || P.rooted(f) ? 1 : 0]);
       // (off the ground, or in somebody's hands by now: back to its own place, and nobody minds it)
       else if (leader(f) === f && (f.asideX || f.asideZ)) list.push([f, s, 3]);
     }

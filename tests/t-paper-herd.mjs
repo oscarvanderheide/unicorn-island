@@ -61,6 +61,8 @@ export default async function (t) {
     if (process.env.LIST)
       for (const [k, q] of Object.entries(r.figs))
         console.log(`   ${k} ${v(q.W)}x${v(q.H)} ${q.x1 - q.x0 + q.z1 - q.z0 > 0.1 ? `moves ${v(q.x1 - q.x0)},${v(q.z1 - q.z0)}` : 'still'}${dryFig(q) ? '' : ' up'} at ${v(q.x0)},${v(q.z0)}`);
+    // (who was moved off their place: only animals that are free to walk may be, never somebody on a bench)
+    const moved = () => t.ev(`Object.entries(__h.figs).filter(([k, q]) => q.most > 0.02).map(([k, q]) => k + ' ' + q.most.toFixed(1)).join(', ')`);
     if (want('they'))
       for (const [k, q] of Object.entries(r.pairs))
         if (!q.her && q.dry && (q.through || q.same > 5)) {
@@ -98,6 +100,7 @@ export default async function (t) {
         }
       }
     }
+    console.log('   stepped aside: ' + (await moved()));
     console.log(`   she walked at them ${n} times, ${held} times she did not get far`);
   }
   console.log(`${bad ? 'FAIL' : 'ok  '} walked through: ${bad}`);
