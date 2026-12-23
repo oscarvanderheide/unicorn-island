@@ -1525,7 +1525,7 @@ export default {
       oma: grandma(S, OMA_BENCH[0], OMA_BENCH[1], benches[2], OMA_YAW),
       vader: father(S, PLAY[0] - 3.9, PLAY[1] - 2.7),
       // (on a narrow stoop beside his own door, off the postman's way along the doorsteps)
-      muzikant: player(S, mzx, mzz),
+      muzikant: player(S, mzx, mzz, theDog),
       // (on the pond's far shoulder, seen across the water from its near bank, out of the paper boat's way)
       visser: fisher(S, pcx + 2.05, pcz - 1.75, -1)
     };
@@ -1540,11 +1540,21 @@ export default {
       }),
       // the accordion player tucks a flower into his cap's band and plays for her (Claude's idea)
       keeps(S, folk.muzikant.f, 'muzikant', 'bloem', {
-        at: fr => (fr === 3 ? [66, 40] : fr === 2 ? [70, 64] : [67, 64]),
+        at: fr =>
+          [
+            [67, 64],
+            [67, 64],
+            [70, 64],
+            [66, 40],
+            [64, 53],
+            [76, 64],
+            [80, 66]
+          ][fr],
         size: 0.3,
         anchor: [0.5, 0.85],
         rot: 0.55,
-        done: f => f.onTap()
+        // (while he plays that would be a tap to hurry him)
+        done: f => folk.muzikant.state().mode || f.onTap()
       })
     ];
     // the park's hedge: clipped beech from the hill's corner down to the brook, the lane through a white arch with roses

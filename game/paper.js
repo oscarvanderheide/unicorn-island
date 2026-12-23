@@ -2556,11 +2556,13 @@ const PLAY = {
     voice(f * 1.005, at, len * 0.96 + 0.05, 'square', 0.01, 900, 0.05, 0, out);
   }
 };
-/** play a song on an instrument; gives back how long it lasts and a way to stop it (it fades out) */
-function playSong(name, inst, vol = 1) {
+/** play a song on an instrument; gives back how long it lasts and a way to stop it (it fades out, in `fade` seconds).
+ *  `speed`: 2 is twice as fast; `from`: it begins at the first note from that moment on, in the song's own time (seconds at
+ *  speed 1): so a song can go on faster from where it is (the accordion man, folk.js) */
+function playSong(name, inst, vol = 1, speed = 1, from = 0) {
   const a = audio(),
     S = typeof name === 'string' ? SONGS[name] : name;
-  if (!a || !S) return { dur: 6, stop() {} };
+  if (!a || !S) return { dur: (6 - Math.min(6, from)) / speed, stop() {} };
   const bus = a.createGain();
   bus.gain.value = vol;
   bus.connect(a.destination);
@@ -2568,17 +2570,17 @@ function playSong(name, inst, vol = 1) {
   for (const tok of S.notes.split(' ')) {
     const [n, b] = tok.split(':'),
       len = (b ? +b : 1) * S.beat;
-    PLAY[inst](noteHz(n), at, len, bus);
+    if (at >= from - 0.01) PLAY[inst](noteHz(n), (at - from) / speed, len / speed, bus);
     at += len;
   }
   return {
-    dur: at,
-    stop() {
+    dur: (at - from) / speed,
+    stop(fade = 0.35) {
       const t = a.currentTime;
       bus.gain.cancelScheduledValues(t);
       bus.gain.setValueAtTime(bus.gain.value, t);
-      bus.gain.linearRampToValueAtTime(0, t + 0.35);
-      setTimeout(() => bus.disconnect(), 600);
+      bus.gain.linearRampToValueAtTime(0, t + fade);
+      setTimeout(() => bus.disconnect(), fade * 1000 + 250);
     }
   };
 }
@@ -2685,6 +2687,29 @@ const sfx = {
     tone(420, 0.09, 'square', 0.06, 0.7);
     tone(210, 0.1, 'sawtooth', 0.04, 0.8);
   },
+  // the dog sings along: "aroo-oo" (dog.js)
+  howl(v = 1) {
+    voice(330, 0, 0.35, 'triangle', 0.05 * v, 1500, 0.1, 0);
+    voice(440, 0.22, 1.15, 'triangle', 0.06 * v, 1500, 0.12, 5);
+    voice(392, 1.2, 0.5, 'triangle', 0.035 * v, 1300, 0.1, 5);
+  },
+  // the accordion out of breath: a long sagging wheeze (folk.js)
+  wheeze() {
+    tone(392, 1.5, 'sawtooth', 0.035, 0.28, 7);
+    tone(311, 1.6, 'square', 0.014, 0.3, 5);
+    noise(1.3, 0.035, 900);
+  },
+  // a knock on a tin bucket (sandkids.js)
+  bonk(v = 1) {
+    tone(310, 0.42, 'sine', 0.1 * v, 0.86);
+    tone(742, 0.3, 'triangle', 0.045 * v, 0.95);
+    noise(0.04, 0.05 * v, 1500);
+  },
+  // a stiff little step of a robot
+  bleep(v = 1) {
+    tone(520, 0.07, 'square', 0.022 * v, 1.0);
+    setTimeout(() => tone(390, 0.07, 'square', 0.022 * v, 1.0), 90);
+  },
   yip() {
     tone(700, 0.12, 'triangle', 0.07, 1.5);
   },
@@ -2750,7 +2775,7 @@ const sfx = {
     voice(170 * p, 0.42, 0.75, 'sawtooth', 0.05, 520 * p, 0.1, 4);
   },
   /** a whole song: { dur, stop() } (folk.js: the musicians) */
-  song: (name, inst) => playSong(name, inst),
+  song: (name, inst, speed = 1, from = 0) => playSong(name, inst, 1, speed, from),
   /** a few notes of our own ('C4 D4 E4:2', as the songs are written), `beat` seconds a beat, `vol` softer under 1: the
    *  forest's harp with strings missing, its bells (boswake.js). { dur, stop() } */
   tune: (notes, inst = 'harp', beat = 0.38, vol = 1) => playSong({ notes, beat }, inst, vol),

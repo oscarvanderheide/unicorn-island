@@ -23,7 +23,9 @@ export function dogHead(g, x, y, rot, tongue, happy) {
   g.save();
   g.translate(x, y);
   g.rotate(rot);
-  if (tongue) piece(g, d.tongue, C(30, 24, 31, 37, 5.5));
+  // (howling: her mouth a round o at the end of her muzzle)
+  const howl = tongue === 'howl';
+  if (tongue && !howl) piece(g, d.tongue, C(30, 24, 31, 37, 5.5));
   piece(g, d.c, U(E(0, 0, 36, 33), E(26, 14, 21, 17)));
   piece(g, d.patch, E(9, -9, 15, 14), 0.4);
   piece(
@@ -42,7 +44,8 @@ export function dogHead(g, x, y, rot, tongue, happy) {
   if (happy) shut(g, 12, -5, 5.2);
   else eye(g, 12, -7, 5.2);
   cheek(g, 13, 13, 8, 5.5);
-  smile(g, 33, 19, 6);
+  if (howl) ink(g, '#8A3D4C', E(38, 21, 6, 6.5));
+  else smile(g, 33, 19, 6);
   g.restore();
 }
 function drawHond(g, f) {
@@ -59,6 +62,20 @@ function drawHond(g, f) {
     piece(g, d.c, C(100, 106, 101, 131, 9));
     piece(g, d.c, E(104, 136.5, 11, 5.5));
     dogHead(g, 124, 60, 0, true, false);
+    return;
+  }
+  // 5 sits and howls: the sitting body, the head tipped back, its nose to the sky and its mouth a round o
+  if (f === 5) {
+    piece(g, d.ear, C(54, 132, 36, 124, 6.5, 5));
+    piece(g, d.c2, C(110, 104, 112, 130, 8));
+    piece(g, d.c2, E(115, 135, 10, 5));
+    piece(g, d.c, U(E(78, 114, 30, 28), C(84, 110, 100, 84, 24, 20)));
+    piece(g, d.patch, E(72, 104, 14, 12), 0.4);
+    piece(g, d.c, E(72, 124, 23, 17));
+    piece(g, d.c, E(92, 136.5, 14, 5.5));
+    piece(g, d.c, C(100, 106, 101, 131, 9));
+    piece(g, d.c, E(104, 136.5, 11, 5.5));
+    dogHead(g, 116, 62, -0.95, 'howl', true);
     return;
   }
   if (f === 4) {
@@ -971,7 +988,14 @@ function drawZwijn(g, f) {
 
 /** canvas sizes (drawing units), how tall each card stands in the world (Anna is 1.2) and what each frame is */
 export const ANIMALS = {
-  hond: { w: 194, h: 152, draw: drawHond, frames: 5, size: 0.8, does: ['stand', 'walk', 'walk', 'sit', 'roll'] },
+  hond: {
+    w: 194,
+    h: 152,
+    draw: drawHond,
+    frames: 6,
+    size: 0.8,
+    does: ['stand', 'walk', 'walk', 'sit', 'roll', 'howls']
+  },
   kip: { w: 132, h: 112, draw: drawKip, frames: 4, size: 0.55, does: ['stand', 'walk', 'walk', 'nest'] },
   kuiken: { w: 88, h: 78, draw: drawKuiken, frames: 3, size: 0.3, does: ['stand', 'walk', 'walk'] },
   varken: { w: 184, h: 136, draw: drawVarken, frames: 4, size: 0.75, does: ['stand', 'walk', 'walk', 'mud'] },

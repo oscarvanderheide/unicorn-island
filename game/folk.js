@@ -555,8 +555,16 @@ export function painter(S, x, z) {
   };
 }
 
-/** the accordion player on his stool */
-export function player(S, x, z) {
+/** the accordion player on his stool. A tap and he plays Happy Birthday and tips his cap. A tap while he plays and he goes
+ *  faster, from the very note he is at; and again; and the fourth time it is too much: the accordion wheezes and hangs open
+ *  over his knees. He looks at it, folds it up and starts again, slowly (and may be hurried again).
+ *  Her dog, when it is with her, sits down by him and howls along (`dog`: dog.js, its errand) */
+const SPEEDS = [1, 1.45, 2.1, 3];
+// (where the long notes are in Happy Birthday, in beats: there the dog joins in)
+const LONG_NOTES = [4, 10, 17, 23],
+  BEAT = 0.36,
+  SONG = 26 * BEAT;
+export function player(S, x, z, dog = null) {
   const { sfx } = S,
     f = make(S, 'muzikant', PEOPLE.muzikant, x, z);
   const notes = [0, 1, 2].map(i => {
@@ -566,25 +574,123 @@ export function player(S, x, z) {
     n.act = () => n.setFrame(i % 2);
     return { n, t: -1, side: 1 };
   });
-  let mode = null,
+  let mode = null, // 'play' | 'wheeze' | 'fold' | 'bow'
     t = 0,
     plays = 0,
     next = 0,
-    sent = 0;
-  let long = 4.9;
-  f.onTap = () => {
-    if (mode) return;
+    sent = 0,
+    pos = 0, // how far the song is, in its own seconds
+    gear = 0,
+    speed = 1,
+    song = null,
+    wheezes = 0,
+    singer = false,
+    howled = -1,
+    idle = 0, // seconds since she last hurried him
+    howls = 0;
+  const go = (v, from) => {
+    if (song) song.stop(0.08);
+    speed = v;
+    pos = from;
+    song = sfx.song('birthday', 'accordion', v, from);
+  };
+  /** the start of the note after `p` (in the song's own seconds): he goes on faster from there */
+  const nextNote = p => {
+    let at = 0;
+    for (const b of BIRTHDAY) {
+      if (at >= p - 0.02) return at;
+      at += b * BEAT;
+    }
+    return at;
+  };
+  const start = v => {
     mode = 'play';
     t = 0;
     next = 0.25;
+    howled = -1;
+    go(v, 0);
+  };
+  f.onTap = () => {
+    if (mode === 'play') {
+      gear++;
+      idle = 0;
+      f.hopV = 1;
+      if (gear < SPEEDS.length) {
+        go(SPEEDS[gear], nextNote(pos));
+        return;
+      }
+      song.stop(0.1);
+      song = null;
+      mode = 'wheeze';
+      t = 0;
+      wheezes++;
+      sfx.wheeze();
+      return;
+    }
+    if (mode) return;
     plays++;
-    const s = sfx.song('birthday', 'accordion');
-    long = s.dur + 0.3;
+    gear = 0;
+    start(1);
+    callDog();
   }; // (Happy Birthday: everybody knows it)
-  f.act = tick => f.setFrame(mode === 'play' ? [0, 1, 2, 1][Math.floor(tick / 3) % 4] : mode === 'bow' ? 3 : 2);
+  function callDog() {
+    if (!dog || singer || !dog.f.follows || Math.hypot(dog.f.x - f.x, dog.f.z - f.z) > 6) return;
+    let sat = false;
+    // (between him and his door: on his other side the fountain hides it; there only when she stands on this one herself)
+    const side = Math.hypot(S.girl.x - f.x - 1.05, S.girl.z - f.z - 0.3) < 0.9 ? -1 : 1;
+    singer = dog.errand({
+      name: 'howl',
+      secs: 60,
+      step(dt, h) {
+        // beside his stool, looking up at him; until the music is over, or she has gone
+        if (!mode || Math.hypot(S.girl.x - f.x, S.girl.z - f.z) > 7) return true;
+        if (!sat) {
+          sat = h.run(f.x + side * 1.05, f.z + 0.3, 3, 0.12);
+          return false;
+        }
+        h.f.face = -side;
+        const i = LONG_NOTES.findIndex(b => pos >= b * BEAT && pos < (b + 2) * BEAT + 0.35 * speed);
+        h.show(mode === 'play' && i >= 0 ? 5 : 3);
+        if (mode === 'play' && i >= 0 && i !== howled) {
+          howled = i;
+          howls++;
+          sfx.howl(0.8);
+        }
+        return false;
+      },
+      end() {
+        singer = false;
+      }
+    });
+  }
+  f.act = tick =>
+    f.setFrame(
+      mode === 'play'
+        ? gear === 3
+          ? [4, 1, 2, 1][Math.floor(tick / 1) % 4]
+          : [0, 1, 2, 1][Math.floor((tick * speed) / 3) % 4]
+        : mode === 'wheeze'
+          ? 5
+          : mode === 'fold'
+            ? 6
+            : mode === 'bow'
+              ? 3
+              : 2
+    );
   return {
     f,
-    state: () => ({ frame: f.frame, plays, playing: mode === 'play', notes: notes.filter(q => q.t >= 0).length }),
+    state: () => ({
+      frame: f.frame,
+      plays,
+      playing: mode === 'play',
+      mode,
+      gear,
+      speed,
+      pos: +pos.toFixed(2),
+      wheezes,
+      howls,
+      notes: notes.filter(q => q.t >= 0).length
+    }),
     step({ dt }) {
       for (const q of notes)
         if (q.t >= 0) {
@@ -598,10 +704,12 @@ export function player(S, x, z) {
             q.n.g.visible = false;
           }
         }
+      f.lean = mode === 'play' && gear ? Math.sin(t * 9 * speed) * 0.018 * gear : 0;
       if (!mode) return;
       t += dt;
       if (mode === 'play') {
-        next -= dt;
+        pos += dt * speed;
+        next -= dt * speed;
         if (next <= 0) {
           next = 0.95;
           const q = notes.find(q => q.t < 0);
@@ -611,15 +719,38 @@ export function player(S, x, z) {
             q.n.g.visible = true;
           }
         }
-        if (t > long) {
+        idle += dt;
+        // (hurried a moment ago: round again at the same pace, so there is time to hurry him more)
+        if (pos > SONG && gear && idle < 6) {
+          howled = -1;
+          go(speed, 0);
+        } else if (pos > SONG + 0.3) {
           mode = 'bow';
           t = 0;
+          song = null;
           f.hopV = 1.2;
+        }
+      } else if (mode === 'wheeze') {
+        // (two small puffs of dust out of the tired bellows; he looks at it a good while)
+        if (t > 0.35 && t - dt <= 0.35)
+          S.confetti(f.x + f.face * 0.4, f.y + 0.45, f.z + 0.12, ['#e2d6c1', '#cfc0a4'], 7, S.circleGeo, 0.9);
+        if (t > 2.5) {
+          mode = 'fold';
+          t = 0;
+          sfx.squeak();
+        }
+      } else if (mode === 'fold') {
+        if (t > 1.3) {
+          // again, from the beginning, very slowly
+          gear = 0;
+          start(0.62);
         }
       } else if (t > 1.4) mode = null;
     }
   };
 }
+/** how long each note of Happy Birthday is, in beats (paper.js, SONGS) */
+const BIRTHDAY = [0.75, 0.25, 1, 1, 1, 2, 0.75, 0.25, 1, 1, 1, 2, 0.75, 0.25, 1, 1, 1, 1, 2, 0.75, 0.25, 1, 1, 1, 3];
 
 /** An animal of the island, made one that can come and listen to a musician: `c` is what its maker gave ({ f, step },
  *  or several figures in `c.figs`: the boar and her piglets). While it is asked, its own step does not run: it walks to

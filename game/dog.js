@@ -9,6 +9,8 @@
 //   the kennel   while it comes along, a tap on its kennel (seek.js, S.kennel) and it trots to the door and goes in: its head
 //                and front paws in the doorway, a drawing of the kennel's own. It stays until a tap on the kennel, then out it
 //                comes with a hop and comes along again (Oscar, 2026-12-21)
+//   an errand    somebody of the village has something for it (the postman's sausage, the sand girl's bone, the accordion to howl
+//                along with): one at a time, see `errand`
 import { ANIMALS } from './animals.js';
 import { E, piece } from './cut.js';
 import { THINGS } from './things.js';
@@ -147,6 +149,7 @@ export function dog(S, x, z, theBall = null) {
     spin = null;
   f.onGift = kind => {
     if (kind !== 'sok') return false;
+    endJob('sock');
     spin = [f.x, f.z];
     sock.set('hond-sok', THINGS.sok);
     mode = 'sock';
@@ -160,8 +163,68 @@ export function dog(S, x, z, theBall = null) {
   let kWay = [],
     kWait = 0;
   const door = k => [k.x, k.z + Math.max(0.45, k.W * 0.36 + 0.2)];
+  /* An errand: { name, food, secs, step(dt, h), end(why) }. `step` runs instead of its own life, says true when it is over; h is what
+     it can do: h.run(x, z, speed, near) (round things), h.show(frame or null). The first one asked keeps it, but food goes before a
+     song; what the girl does with it herself goes before all: the kennel and the sock, and her ball before a song.
+     Gives back whether the dog comes */
+  let job = null,
+    shown = null,
+    was = 'wait',
+    way = [],
+    wayTo = null,
+    wayIn = 0;
+  const endJob = why => {
+    if (!job) return;
+    const j = job;
+    job = null;
+    shown = null;
+    f.lean = 0;
+    f.walking = false;
+    still = 0;
+    t = 0;
+    if (mode === 'errand') mode = was === 'wait' ? 'home' : 'follow';
+    if (j.end) j.end(why);
+  };
+  const errand = j => {
+    if (mode === 'errand' ? !(j.food && !job.food) : !['wait', 'home', 'follow', 'roll'].includes(mode)) return false;
+    if (!S.land(girl.x, girl.z)) return false;
+    if (mode === 'errand') endJob('other');
+    was = mode === 'wait' || mode === 'home' ? 'wait' : 'follow';
+    job = j;
+    mode = 'errand';
+    t = 0;
+    way = [];
+    wayTo = null;
+    wayIn = 0;
+    return true;
+  };
+  /** to (x, z) by the way-finder; true once there */
+  const goTo = (x, z, dt, speed = 3.3, near = 0.25) => {
+    if (Math.hypot(f.x - x, f.z - z) < near) {
+      f.walking = false;
+      return true;
+    }
+    wayIn -= dt;
+    if (!wayTo || wayIn <= 0 || Math.hypot(wayTo[0] - x, wayTo[1] - z) > 0.8) {
+      way = S.wayFor(f, x, z) || [];
+      wayTo = [x, z];
+      wayIn = 0.75;
+    }
+    while (way.length && Math.hypot(way[0][0] - f.x, way[0][1] - f.z) < 0.15) way.shift();
+    const [nx, nz] = way.length > 1 ? way[0] : [x, z],
+      dx = nx - f.x,
+      dz = nz - f.z,
+      d = Math.hypot(dx, dz) || 1,
+      st = Math.min(d, speed * dt);
+    // (never put anywhere: what it cannot reach it gives up, by the errand's own time)
+    f.walking = S.move(f, (dx / d) * st, (dz / d) * st);
+    if (Math.abs(dx) > 0.1) f.face = Math.sign(dx);
+    return false;
+  };
+  const hands = { f, run: null, show: fr => (shown = fr), bark, hearts };
   const kennelTap = () => {
     const k = S.kennel;
+    if (mode === 'errand' && was === 'follow') endJob('kennel');
     if (mode === 'in') {
       k.setFrame(0);
       f.g.visible = true;
@@ -186,10 +249,16 @@ export function dog(S, x, z, theBall = null) {
   f.onTap = () => {
     if (mode === 'in' || mode === 'toKennel') return;
     if (mode === 'fetch' || mode === 'bring' || mode === 'sock') return;
+    // (busy: it looks up with a yip and goes on)
+    if (mode === 'errand') {
+      f.hopV = 2;
+      sfx.yip();
+      return;
+    }
     f.hopV = 3.2;
     hellos++;
     hearts();
-    if (mode === 'wait') {
+    if (mode === 'wait' || mode === 'home') {
       bark();
       mode = 'follow';
       f.follows = true;
@@ -200,9 +269,19 @@ export function dog(S, x, z, theBall = null) {
       sfx.yip();
     } // already her friend: belly up
   };
-  /** which drawing: 0 stand, 1 and 2 trot, 3 sit with her tongue out, 4 on her back */
+  /** which drawing: 0 stand, 1 and 2 trot, 3 sit with her tongue out, 4 on her back, 5 howls */
   f.act = tick => {
-    f.setFrame(mode === 'roll' ? 4 : f.walking ? 1 + (Math.floor(tick / 2) % 2) : still > 1.4 ? 3 : 0);
+    f.setFrame(
+      shown !== null && !f.walking
+        ? shown
+        : mode === 'roll'
+          ? 4
+          : f.walking
+            ? 1 + (Math.floor(tick / 2) % 2)
+            : still > 1.4
+              ? 3
+              : 0
+    );
   };
   const step = ({ dt }) => {
     t += dt;
@@ -261,6 +340,23 @@ export function dog(S, x, z, theBall = null) {
         sfx.bark();
         S.confetti(f.x, f.y + 0.9, f.z, ['#fbf7ee', '#f08f8f', '#f6efe2'], 14, undefined, 2.6);
       }
+      return;
+    }
+    if (mode === 'errand') {
+      const r =
+        !job.food && [theBall, ...(S.rollers || [])].find(b => b && !b.held && b.moving() && dist(b.x, b.z) < 14);
+      if (r && was === 'follow') endJob('ball');
+      else if (t > (job.secs || 30) || (was === 'follow' && !S.land(girl.x, girl.z))) endJob('late');
+      else {
+        hands.run = (x, z, speed, near) => goTo(x, z, dt, speed, near);
+        f.walking = false;
+        if (job.step(dt, hands)) endJob('done');
+      }
+      if (mode === 'errand') return;
+    }
+    if (mode === 'home') {
+      // (never greeted: back to its own spot on the square, and it waits there again)
+      if (goTo(hx, hz, dt, 2.6, 0.2)) mode = 'wait';
       return;
     }
     if (mode === 'wait') {
@@ -340,5 +436,11 @@ export function dog(S, x, z, theBall = null) {
       if (d < 2.5) f.face = girl.x < f.x ? -1 : 1;
     }
   };
-  return { f, step, kennel: kennelTap, state: () => ({ mode, socks, hellos, still, frame: f.frame, at: [f.x, f.z], home: f.follows }) };
+  return {
+    f,
+    step,
+    errand,
+    kennel: kennelTap,
+    state: () => ({ mode, job: job && job.name, socks, hellos, still, frame: f.frame, at: [f.x, f.z], home: f.follows })
+  };
 }

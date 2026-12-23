@@ -1683,7 +1683,8 @@ function drawSchilder(g, f) {
 
 /* ---------- the accordion player ---------- */
 // on a wooden stool: a flat cap, a big moustache, red braces over a white shirt, a red accordion.
-// 0 the bellows wide, 1 half, 2 closed, 3 tips his cap with a smile (the accordion shut on his knee)
+// 0 the bellows wide, 1 half, 2 closed, 3 tips his cap with a smile (the accordion shut on his knee), 4 faster than he can,
+// 5 the wheeze: the bellows hang open down to his shin, 6 folds it up again
 function drawMuzikant(g, f) {
   const cx = 104,
     [sk, sk2] = SKIN.brown,
@@ -1701,8 +1702,9 @@ function drawMuzikant(g, f) {
     wood3 = '#8D6A48',
     hair = '#4B3D3D';
   const tip = f === 3,
-    L = cx + [-38, -24, -9, -9][f],
-    R = cx + [64, 42, 22, 22][f],
+    slack = f === 5, // (the wheeze: the bellows hang open over his knees)
+    L = cx + [-38, -24, -9, -9, -42, -26, -18][f],
+    R = cx + [64, 42, 22, 22, 68, 22, 34][f],
     ay = tip ? 8 : 0,
     rot = [-0.06, 0, 0.05, 0][f];
   // the stool
@@ -1732,70 +1734,139 @@ function drawMuzikant(g, f) {
     H1 = [L - 19, 192 + ay],
     H2 = [R + 20, 190 + ay];
   if (tip) arm(g, shirt2, sk2, [cx + 26, 152], [cx + 66, 110], [cx + 58, 33], 10, 9.5);
+  else if (slack) arm(g, shirt2, sk2, [cx + 26, 152], [cx + 62, 176], [cx + 78, 140], 10, 9.5);
   else piece(g, shirt2, U(C(cx + 26, 152, ...E2, 10), C(...E2, ...H2, 10, 8.5)));
   piece(g, shirt, U(C(cx - 14, 152, ...E1, 10.5), C(...E1, ...H1, 10.5, 9)));
   // the accordion: two red boxes and the folds between them
-  turn(g, (L + R) / 2, 184 + ay, rot, () => {
-    const n = 7,
-      w = (R - L) / n,
-      y0 = 154 + ay,
-      y1 = 214 + ay;
-    piece(
-      g,
-      CREAM,
-      P([
-        ...Array.from({ length: n + 1 }, (_, i) => [L + i * w, y0 + (i % 2 ? 6 : 0)]),
-        ...Array.from({ length: n + 1 }, (_, i) => [R - i * w, y1 - ((n - i) % 2 ? 6 : 0)])
-      ])
-    );
-    for (let i = 1; i < n; i++)
-      line(g, i % 2 ? '#8D6A48' : SAND, 1.8, [
-        [L + i * w, y0 + (i % 2 ? 6 : 0) + 1],
-        [L + i * w, y1 - (i % 2 ? 6 : 0) - 1]
-      ]);
-    piece(
-      g,
-      red,
-      round(
-        [
-          [L - 20, y0 - 3],
-          [L, y0 - 3],
-          [L, y1 + 3],
-          [L - 20, y1 + 3]
-        ],
-        5
-      )
-    );
+  if (slack) {
+    // (one box still in his hand, the other down by his shin, the folds sagging between them)
+    const way = [
+        [L, 176],
+        [L + 26, 206],
+        [L + 58, 222],
+        [cx + 62, 214],
+        [cx + 82, 222]
+      ],
+      n = 11,
+      at = u => {
+        const k = Math.min(way.length - 2, Math.floor(u * (way.length - 1))),
+          v = u * (way.length - 1) - k;
+        return [way[k][0] + (way[k + 1][0] - way[k][0]) * v, way[k][1] + (way[k + 1][1] - way[k][1]) * v];
+      },
+      side = up =>
+        Array.from({ length: n + 1 }, (_, i) => {
+          const [x, y] = at(i / n);
+          return [x + (up ? 3 : -3) * (i / n), y + (up ? -1 : 1) * (i % 2 ? 20 : 27)];
+        }),
+      top = side(true),
+      low = side(false);
+    piece(g, CREAM, P([...top, ...low.slice().reverse()]));
+    for (let i = 1; i < n; i++) line(g, i % 2 ? '#8D6A48' : SAND, 1.8, [top[i], low[i]]);
     piece(
       g,
       red,
       round(
         [
-          [R, y0 - 3],
-          [R + 20, y0 - 3],
-          [R + 20, y1 + 3],
-          [R, y1 + 3]
+          [L - 20, 144],
+          [L + 1, 144],
+          [L + 1, 208],
+          [L - 20, 208]
         ],
         5
       )
     );
-    ink(g, CREAM, U(...[0, 1, 2, 3].map(i => E(L - 10, y0 + 12 + i * 12, 2.6, 2.6))));
-    for (let i = 0; i < 6; i++)
-      ink(
+    ink(g, CREAM, U(...[0, 1, 2, 3].map(i => E(L - 10, 158 + i * 12, 2.6, 2.6))));
+    turn(g, cx + 92, 226, 0.35, () => {
+      piece(
         g,
-        i % 2 ? '#4B3D3D' : CREAM,
+        red,
         round(
           [
-            [R + 9, y0 + 4 + i * 9],
-            [R + 20, y0 + 4 + i * 9],
-            [R + 20, y0 + 11 + i * 9],
-            [R + 9, y0 + 11 + i * 9]
+            [cx + 82, 195],
+            [cx + 102, 195],
+            [cx + 102, 258],
+            [cx + 82, 258]
           ],
-          1.5
+          5
         )
       );
-  });
-  if (!tip) piece(g, sk2, E(...H2, 9.5, 9.5), 0.7);
+      for (let i = 0; i < 6; i++)
+        ink(
+          g,
+          i % 2 ? '#4B3D3D' : CREAM,
+          round(
+            [
+              [cx + 92, 201 + i * 9],
+              [cx + 102, 201 + i * 9],
+              [cx + 102, 208 + i * 9],
+              [cx + 92, 208 + i * 9]
+            ],
+            1.5
+          )
+        );
+    });
+  } else
+    turn(g, (L + R) / 2, 184 + ay, rot, () => {
+      const n = 7,
+        w = (R - L) / n,
+        y0 = 154 + ay,
+        y1 = 214 + ay;
+      piece(
+        g,
+        CREAM,
+        P([
+          ...Array.from({ length: n + 1 }, (_, i) => [L + i * w, y0 + (i % 2 ? 6 : 0)]),
+          ...Array.from({ length: n + 1 }, (_, i) => [R - i * w, y1 - ((n - i) % 2 ? 6 : 0)])
+        ])
+      );
+      for (let i = 1; i < n; i++)
+        line(g, i % 2 ? '#8D6A48' : SAND, 1.8, [
+          [L + i * w, y0 + (i % 2 ? 6 : 0) + 1],
+          [L + i * w, y1 - (i % 2 ? 6 : 0) - 1]
+        ]);
+      piece(
+        g,
+        red,
+        round(
+          [
+            [L - 20, y0 - 3],
+            [L, y0 - 3],
+            [L, y1 + 3],
+            [L - 20, y1 + 3]
+          ],
+          5
+        )
+      );
+      piece(
+        g,
+        red,
+        round(
+          [
+            [R, y0 - 3],
+            [R + 20, y0 - 3],
+            [R + 20, y1 + 3],
+            [R, y1 + 3]
+          ],
+          5
+        )
+      );
+      ink(g, CREAM, U(...[0, 1, 2, 3].map(i => E(L - 10, y0 + 12 + i * 12, 2.6, 2.6))));
+      for (let i = 0; i < 6; i++)
+        ink(
+          g,
+          i % 2 ? '#4B3D3D' : CREAM,
+          round(
+            [
+              [R + 9, y0 + 4 + i * 9],
+              [R + 20, y0 + 4 + i * 9],
+              [R + 20, y0 + 11 + i * 9],
+              [R + 9, y0 + 11 + i * 9]
+            ],
+            1.5
+          )
+        );
+    });
+  if (!tip && !slack) piece(g, sk2, E(...H2, 9.5, 9.5), 0.7);
   piece(g, sk, E(...H1, 9.5, 9.5), 0.7);
   const capAt = (x, y, a) =>
     put(g, x, y, 1, a, () => {
@@ -1816,15 +1887,16 @@ function drawMuzikant(g, f) {
       );
       piece(g, cap2, E(-2, -31, 4, 3), 0.5);
     });
-  head(g, cx + 6, 94, [-0.09, 0, 0.09, 0][f], {
+  head(g, cx + 6, 94, [-0.09, 0, 0.09, 0, -0.16, 0.12, 0.2][f], {
     skin: [sk, sk2],
     ear: true,
     eyes: tip ? 'glad' : 'open',
-    mouth: 'smile',
+    mouth: slack ? 'oh' : f === 4 ? 'laugh' : 'smile',
     back: (_, r) => piece(g, hair, E(-10, -6, r + 2, r - 4)),
     top: (_, r) => {
       hairTop(g, hair, r);
-      if (!tip) capAt(-2, -r + 14, 0);
+      // (faster and faster: his cap comes loose)
+      if (!tip) capAt(-2, -r + (f === 4 ? 5 : 14), f === 4 ? -0.22 : slack ? 0.16 : 0);
     },
     front: () =>
       piece(g, hair, U(E(28, 19, 14, 6.5, 0.3), E(4, 19, 12, 6, -0.3), E(41, 21, 4.5, 4.5), E(-7, 21, 4, 4)), 0.6)
@@ -1897,9 +1969,9 @@ export const PEOPLE = {
     w: 250,
     h: 298,
     draw: moved(8, drawMuzikant),
-    frames: 4,
+    frames: 7,
     size: 1.49,
-    does: ['wide', 'half', 'closed', 'cap']
+    does: ['wide', 'half', 'closed', 'cap', 'faster than he can', 'the wheeze', 'folds it up']
   }
 };
 export const PROPS = {

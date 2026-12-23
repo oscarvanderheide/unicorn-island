@@ -18,7 +18,8 @@ export const LETTER_COLORS = ['#B4D99E', '#F2A8BC', '#A3C4EC', '#B98A56', '#E892
 
 /* ---------- the postman ---------- */
 // a round friendly man in a blue jacket and a blue cap with a yellow band, a big brown leather bag on a strap across him,
-// a letter peeping out of it. 0 stands, 1 and 2 walk, 3 the bag empty: he scratches his head, 4 laughs with his arm up
+// a letter peeping out of it. 0 stands, 1 and 2 walk, 3 the bag empty: he scratches his head, 4 laughs with his arm up,
+// 5 dives into his bag with both arms and his nose, 6 holds up what he found and looks at it: oh?
 const POST = { cx: 104 },
   JACKET = '#4E7FB8',
   JACKET2 = '#3F6A9E',
@@ -100,8 +101,9 @@ function drawPostbode(g, f) {
   leg(g, TROUSERS, shoe, [cx + 12, 262], [cx + 12 + sw * 10, 284], [cx + 12 + sw * 20, 303], 12);
   // the far arm
   if (f === 3) sleeve(g, JACKET2, [cx - 18, 168], [cx - 44, 204], [cx - 34, 236]);
+  else if (f === 5) sleeve(g, JACKET2, [cx - 4, 172], [cx + 22, 196], [cx + 40, 214]);
   else sleeve(g, JACKET2, [cx - 18, 168], [cx - 30 + sw * 12, 206], [cx - 26 + sw * 18, 240]);
-  hand(g, sk2, f === 3 ? [cx - 34, 238] : [cx - 26 + sw * 18, 242], 9);
+  if (f !== 5) hand(g, sk2, f === 3 ? [cx - 34, 238] : [cx - 26 + sw * 18, 242], 9);
   // the jacket: round, buttoned down the middle, a collar
   piece(
     g,
@@ -189,7 +191,7 @@ function drawPostbode(g, f) {
       8
     )
   );
-  if (f === 3)
+  if (f === 3 || f === 5)
     piece(
       g,
       BAG2,
@@ -221,7 +223,10 @@ function drawPostbode(g, f) {
     );
   ink(g, GOLD, E(bx, by + 2, 4, 4));
   // the near arm: on the strap, scratching his head, or up in a cheer
-  if (f === 4) {
+  if (f === 5) {
+    // (his hand is in the bag: the sleeve goes in over its edge)
+    sleeve(g, JACKET, [cx + 20, 170], [cx + 60, 178], [cx + 56, 214]);
+  } else if (f === 4 || f === 6) {
     sleeve(g, JACKET, [cx + 20, 166], [cx + 50, 146], [cx + 58, 112]);
     hand(g, sk, [cx + 58, 110], 10);
   } else if (f === 3) {
@@ -231,18 +236,24 @@ function drawPostbode(g, f) {
     sleeve(g, JACKET, [cx + 18, 166], [cx + 30 - sw * 10, 200], [cx + 24 - sw * 14, 226]);
     hand(g, sk, [cx + 24 - sw * 14, 228]);
   }
-  head(g, HC[0], HC[1], f === 3 ? -0.12 : f === 4 ? 0.08 : 0, {
-    skin: [sk, sk2],
-    ear: true,
-    mouth: f === 3 ? 'oh' : f === 4 ? 'laugh' : 'smile',
-    eyes: f === 4 ? 'glad' : 'open',
-    back: (_, r) => hairTop(g, hair, r),
-    top: (_, r) => {
-      // ginger sideburns down to his cheeks, under the cap
-      piece(g, hair, U(E(-r + 10, 6, 9, 18), E(-r + 30, -14, 12, 8)), 0.5);
-      postCap(g, r);
+  head(
+    g,
+    HC[0] + (f === 5 ? 20 : 0),
+    HC[1] + (f === 5 ? 24 : 0),
+    f === 3 ? -0.12 : f === 4 ? 0.08 : f === 5 ? 0.5 : f === 6 ? -0.14 : 0,
+    {
+      skin: [sk, sk2],
+      ear: true,
+      mouth: f === 3 || f === 6 ? 'oh' : f === 4 ? 'laugh' : 'smile',
+      eyes: f === 4 ? 'glad' : 'open',
+      back: (_, r) => hairTop(g, hair, r),
+      top: (_, r) => {
+        // ginger sideburns down to his cheeks, under the cap
+        piece(g, hair, U(E(-r + 10, 6, 9, 18), E(-r + 30, -14, 12, 8)), 0.5);
+        postCap(g, r);
+      }
     }
-  });
+  );
 }
 
 /* ---------- the window lady ---------- */
@@ -1256,9 +1267,9 @@ export const PEOPLE3 = {
     w: 224,
     h: 330,
     draw: drawPostbode,
-    frames: 5,
+    frames: 7,
     size: 1.6,
-    does: ['stands', 'walks', 'walks', 'the bag empty', 'cheers'],
+    does: ['stands', 'walks', 'walks', 'the bag empty', 'cheers', 'dives into his bag', 'holds it up'],
     feet: POST.cx
   },
   raamvrouw: {

@@ -88,6 +88,21 @@ unicorn is his.
 - **Boy**: bucket over his head, walks as a robot; a tap on the bucket goes bonk; he ends by falling into the sand heap.
 - **One fat pigeon** of the five stays when the rest fly up, looks left and right, and walks after them.
 
+**Worked out 2026-12-23** (Claude's design, before building):
+
+- **The dog** has one errand at a time (`errand` in `dog.js`): food (sausage, bone) ends a howl; of two foods the first one asked
+  keeps it. What the girl does herself wins: kennel and sock always, a kicked ball over the howl but not over food. Nobody free: each
+  joke has an ending without the dog. A dog that was never greeted goes back to its spot afterwards.
+- **Postman**: tap once the cap is given. He dives into his bag, a letter comes up into her hand, opens into the drawing, big before her,
+  folds up again and flies home over the roofs; she thinks of her own house. It hangs in the gable above her door: dry under the eave, and the first
+  thing one sees on the way up. Saved in `gear.tekening` ({ uni: which coat is drawn in, or null }). The unicorn is drawn in while she is out of
+  sight of the house, and stays in it in later rounds. After that: fish, boot, sausage by turns.
+- **Accordion**: a song that can go on faster from the note it is at. Taps: faster, faster, faster, then the wheeze.
+- **Sand girl**: digs herself in beside her heap; her card really goes down into the sand. Finds by turns: bone, teapot, mole.
+  The dog carries the bone round and drops it in the hole again, so it is there to be found.
+- **Boy**: a bucket stands by his spot. Bucket on, stiff steps to her heap, falls in. On the slide he comes down first.
+- **Fat pigeon**: the third of the five; its own drawing, opt-in in `flock` (crabs, sandpipers and rabbits use it too).
+
 ## Round 4: the foals in the pen (`pen.js`) (U)
 
 They are only there after a finished round. The jumper (run-up, stops, crawls under), the tail chaser (dizzy, sits), the
