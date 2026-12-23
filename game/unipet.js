@@ -8,7 +8,7 @@
 // in that same frame. It takes the unicorn only while nobody has it (never `busy`: a hundred places set and clear that).
 // How flowers and sleepers are found is one rule for all islands: a flower is a card in any island's field of plants
 // (cardfield.js GROWN), water is what paper.js says lies there (`water`), a sleeper is a figure whose drawing says so itself (`does`: asleep, dozes ...) or that is `asleep`.
-//   P: { girl, uni, figures, camera, scene, sfx, confetti, free(x, z, h, f), floor(x, z), water(x, z), seen(x, y, z), move(f, dx, dz), can(), handsFull(), left() }
+//   P: { girl, uni, figures, camera, scene, sfx, confetti, free(x, z, h, f), floor(x, z), water(x, z, sure), seen(x, y, z), move(f, dx, dz), can(), handsFull(), left() }
 import { GROWN } from './cardfield.js';
 import { glued } from './gifts.js';
 import { E, piece } from './cut.js';
@@ -109,7 +109,8 @@ export function uniPet(P) {
         f.g.visible &&
         f.H > 0.25 &&
         Math.abs((f.y || 0) + (f.lift || 0) - (girl.y || 0)) < 0.7 &&
-        far(f, x, z) < r
+        // (a cart is wider than a cat)
+        far(f, x, z) < Math.max(r, f.W * 0.5 + 0.2)
     );
   /** nothing in the way from (x0, z0) to (x1, z1) */
   const clear = (x0, z0, x1, z1, h, who = uni, flat = 0.3) => {
@@ -158,14 +159,17 @@ export function uniPet(P) {
       }
     }
     near.sort((a, b) => a.d - b.d);
-    for (const q of near.slice(0, 8)) {
-      const s0 = Math.sign(-sideOf(uni, q)) || 1;
-      for (const s of [s0, -s0]) {
-        const [x, z] = at(q, -s * 0.46, 0.07, ax);
-        if (far(girl, x, z) < 0.42 || others(x, z, 0.45)) continue;
-        if (stands(x, z, h) && clear(uni.x, uni.z, x, z, h)) return { ...q, to: [x, z], face: s };
+    // (rather not before her, where it would hide her)
+    for (const hides of [false, true])
+      for (const q of near.slice(0, 8)) {
+        const s0 = Math.sign(-sideOf(uni, q)) || 1;
+        for (const s of [s0, -s0]) {
+          const [x, z] = at(q, -s * 0.46, 0.07, ax);
+          if (far(girl, x, z) < 0.42 || others(x, z, 0.45)) continue;
+          if (!hides && Math.abs(sideOf({ x, z }, girl)) < 0.62) continue;
+          if (stands(x, z, h) && clear(uni.x, uni.z, x, z, h)) return { ...q, to: [x, z], face: s };
+        }
       }
-    }
     return null;
   };
 
@@ -192,7 +196,13 @@ export function uniPet(P) {
         const w = P.water(...at(q, s * 0.35, -0.75, ax));
         if (w == null || q.y - w > 0.42 || q.y - w < -0.1) continue;
         const near = Math.max(0, q.y - w) * cot,
-          there = k => at(q, s * 0.35, -near - k * cot * uni.H, ax);
+          toUs = nearer(q),
+          under = (right, k) => {
+            const [x, z] = at(q, right, 0, ax),
+              l = near + k * cot * uni.H;
+            return [x + toUs[0] * l, z + toUs[1] * l];
+          },
+          there = k => under(s * 0.35, k);
         if ([0.3, 0.55, 0.8].some(k => P.water(...there(k)) == null)) continue;
         // (and in the picture, clear of the corners where the buttons are)
         const [ex, ez] = there(0.6),
@@ -200,9 +210,9 @@ export function uniPet(P) {
         if (Math.abs(eye.x) > 0.7 || eye.y < -0.92) continue;
         if (others(q.x, q.z, 0.5) || !clear(uni.x, uni.z, q.x, q.z, h)) continue;
         // (no reeds, boat or crate before it)
-        if (++looks > 6) return null;
+        if (++looks > 2) return null;
         const [lx, lz] = there(0.35),
-          [rx, rz] = at(q, s * 0.15, -near - 0.35 * cot * uni.H, ax),
+          [rx, rz] = under(s * 0.15, 0.35),
           [nx, nz] = at(q, s * 0.3, -0.05, ax);
         if (
           P.seen(ex, w + 0.12, ez) &&
@@ -218,6 +228,13 @@ export function uniPet(P) {
   const steep = () => {
     const c = P.camera.matrixWorld.elements;
     return Math.min(2.2, Math.hypot(c[12] - uni.x, c[14] - uni.z) / Math.max(0.5, c[13] - (uni.y || 0)));
+  };
+
+  /** the way along the ground from `o` straight to the camera: what lies there is seen right under it */
+  const nearer = o => {
+    const c = P.camera.matrixWorld.elements,
+      l = Math.hypot(c[12] - o.x, c[14] - o.z) || 1;
+    return [(c[12] - o.x) / l, (c[14] - o.z) / l];
   };
 
   /* ---- moving it ---- */
@@ -552,22 +569,25 @@ export function uniPet(P) {
       g.globalCompositeOperation = 'source-over';
       q.map.needsUpdate = true;
     }
-    const { r, b } = axes(),
+    const { r } = axes(),
+      n = nearer(uni),
       cot = steep(),
       s = uni.face,
       W = ((220 - X0) / uni.w) * uni.W * (1 + sway * 0.12),
       L = uni.H * cot,
       off = (X0 / uni.w - 0.5) * uni.W * s,
-      [x, z] = at(uni, off, -Math.max(0, m.h - m.w) * cot),
+      [x0, z0] = at(uni, off, 0),
+      l0 = Math.max(0, m.h - m.w) * cot,
+      [x, z] = [x0 + n[0] * l0, z0 + n[1] * l0],
       e = q.mesh.matrix.elements;
     q.mesh.material.opacity = 0.85 * k;
     // columns: along the water to where she faces, along it towards us, up; and the spot (sway: sheared, as water does)
     e[0] = r[0] * s * W;
     e[1] = 0;
     e[2] = r[1] * s * W;
-    e[4] = -b[0] * L + r[0] * sway * 0.18;
+    e[4] = n[0] * L + r[0] * sway * 0.18;
     e[5] = 0;
-    e[6] = -b[1] * L + r[1] * sway * 0.18;
+    e[6] = n[1] * L + r[1] * sway * 0.18;
     e[8] = 0;
     e[9] = 1;
     e[10] = 0;
@@ -581,8 +601,10 @@ export function uniPet(P) {
       new THREE.RingGeometry(0.8, 1, 28).rotateX(-Math.PI / 2),
       new THREE.MeshBasicMaterial({ color: '#f6fbf8', transparent: true, depthWrite: false })
     );
-    const [x, z] = at(uni, uni.face * 0.4, -(Math.max(0, m.h - m.w) + 0.3 * uni.H) * steep());
-    mesh.position.set(x, m.w + 0.1, z);
+    const [x, z] = at(uni, uni.face * 0.4, 0),
+      n = nearer(uni),
+      l = (Math.max(0, m.h - m.w) + 0.3 * uni.H) * steep();
+    mesh.position.set(x + n[0] * l, m.w + 0.1, z + n[1] * l);
     mesh.scale.setScalar(0.05);
     mesh.renderOrder = 4;
     mesh.userData.live = true;
@@ -711,6 +733,7 @@ export function uniPet(P) {
       return true;
     },
     end,
+    leaning: () => m?.kind === 'lean' && m.act === 'lean',
     glass: () => glass, // (for tests)
     /** (for tests) what a tap would find where they are */
     finds: () => ({ sleeper: sleeper()?.name || null, flower: flower()?.c.kind || null, shore: shore() }),

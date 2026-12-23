@@ -3500,6 +3500,8 @@ function tapFigure(f) {
     confetti(uni.x, 0.9, uni.z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 12, starGeo, 2.4);
   } // (no hint any more: the cat in the village has those, set-kat.js)
   else if (f === girl) {
+    // (its head lies against her: a tap there is for it as well)
+    if (pet.leaning() && pet.tap()) return;
     pet.end();
     if (inHand && !playing) {
       const d = inHand.eat || inHand.drop;
@@ -3523,24 +3525,37 @@ down.camera = camera;
 /** the height of smooth water at (x, z), or null: a water she can swim in, or a pond or brook that is only there to look at
  *  (nowhere to stand, and what lies there, seen from above, is a flat sheet of blue). Not the sea round the islands: that
  *  is all paper waves, and lies deep below a bank */
-function waterAt(x, z) {
-  const fl = floorAt(x, z);
-  if (fl) return fl.swim ? fl.h : null;
-  if (OUTSIDE.has(set.name)) return null;
-  if (seaAt(x, z)) return null;
+const isBlue = c => c && c.b > c.r * 1.25 && c.b > c.g * 1.02,
+  sheets = new WeakMap(); // each set's blue pieces, looked up once: a look through a whole island takes too long for a tap
+function blueOf(root) {
+  let list = sheets.get(root);
+  if (!list) {
+    list = [];
+    root.traverse(o => o.isMesh && [o.material].flat().some(q => isBlue(q?.color)) && list.push(o));
+    sheets.set(root, list);
+  }
+  return list;
+}
+const lookDown = (x, z) => {
   down.set(new THREE.Vector3(x, (girl.y || 0) + 0.4, z), new THREE.Vector3(0, -1, 0));
   down.far = 2;
-  const hits = down.intersectObject(set.root, true),
-    top = hits.find(h => h.object.visible && h.face);
-  if (!top || top.point.y > (girl.y || 0) + 0.05) return null;
+};
+/** `sure`: also that nothing lies over it (slow: ask it once, for the spot that was chosen) */
+function waterAt(x, z, sure = false) {
+  const fl = floorAt(x, z);
+  if (fl) return fl.swim ? fl.h : null;
+  if (OUTSIDE.has(set.name) || seaAt(x, z)) return null;
+  lookDown(x, z);
   // (what is drawn in one go has lost its own colour (kit.js bake): the piece it was made from still lies there, unseen)
-  for (const h of hits) {
-    if (Math.abs(h.point.y - top.point.y) > 0.012) continue;
-    const mat = Array.isArray(h.object.material) ? h.object.material[h.face?.materialIndex || 0] : h.object.material,
-      c = mat?.color;
-    if (c && c.b > c.r * 1.25 && c.b > c.g * 1.02) return top.point.y;
+  const hit = down
+    .intersectObjects(blueOf(set.root), false)
+    .find(h => isBlue([h.object.material].flat()[h.face?.materialIndex || 0]?.color));
+  if (!hit || hit.point.y > (girl.y || 0) + 0.05) return null;
+  if (sure) {
+    const top = down.intersectObject(set.root, true).find(h => h.object.visible && h.face);
+    if (!top || Math.abs(top.point.y - hit.point.y) > 0.012) return null;
   }
-  return null;
+  return hit.point.y;
 }
 // (what a tap brings is drawn ahead too, after the walks)
 uni.more = POSE_NAMES.map(n => [babyPose(n)]);
@@ -9246,7 +9261,7 @@ window.__p = {
   wearSheet: kind => taste.sheet(figures, kind, true),
   petFinds: () => pet.finds(),
   petGlass: () => pet.glass(),
-  waterAt: (x, z) => waterAt(x, z),
+  waterAt: (x, z) => waterAt(x, z, true),
   pet: () => pet.state(), // (for tests) what her unicorn is doing after a tap
   wears: name => (f => f && wear.wears(f))(figures.find(q => q.name === name)),
   wearHead: (name, fr = 0) => (f => f && [wear.headAt(f, fr), f.w, f.h])(figures.find(q => q.name === name)),

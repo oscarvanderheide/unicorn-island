@@ -155,14 +155,16 @@ tap, and the egg keeps what it does now.
   star, `set-kasteeltoren.js`); on a toy the tap goes to the toy, in flight it is where to fly. Only what was the plain hop is
   new, and only while nothing else has the unicorn (`busy`, `away`, `waits`, `stay`, strolling, leaping, swimming, ridden).
   Otherwise the hop is still there. `unipet.js` never sets `busy`; she walks, and it is over in that frame.
-- **Order**: somebody asleep, then smooth water, then flowers, else it leans. Measured on 50 spots an island: it leans at
+- **Order**: somebody asleep, then flowers, then smooth water, else it leans. Measured on 50 spots an island: it leans at
   about 47 of them, so the others are finds.
 - **Leaning**: three steps, then she steps aside (0.6, only onto dry clear ground at her own height; else it stays leaning)
-  and it topples, catches itself, giggle. Left alone it stands up again.
+  and it topples, catches itself, giggle. Left alone it stands up again. A tap on her then counts for it
+  too: its head lies against her.
 - **Flowers**: any flower card in any island's `cardField` (`GROWN`); the petals take that flower's colour.
 - **Water**: only smooth water less than 0.42 below the bank, seen from the camera, not behind reeds or a boat: the beach,
-  the village pond, the castle's lake, the valley's pools. Not the sea round the islands: the picture was a smudge between the
-  paper waves there. Tapped again while it looks: another fright.
+  the village pond, the castle's mill pond (looked at there; the same rule holds elsewhere). Not the sea round the islands: the picture was a smudge between the
+  paper waves there. Tapped again while it looks: another fright. A look through a whole
+  island per tap took over a second (Mac slowed four times): the blue pieces are listed once per set (`blueOf`, paper.js).
 - **Asleep** is a drawing whose `does` says so, `f.asleep`, or `f.naps` (the pen's sleeper). No neigh there.
 - Her own unicorn is always the baby (the grown one is mama, who has her own tap), so there are no grown drawings. It wears a
   crown, star, scarf and wings, never hats or socks.
