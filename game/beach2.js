@@ -397,6 +397,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
     grip = CARRY,
     putting = null,
     queued = null,
+    turnBack = null,
     primed = 0,
     primedFor = null,
     box = null;
@@ -708,6 +709,16 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       S.coins.earn(o.x, y + 0.3, o.z, 1);
     }
   };
+  /** where the chest comes down: on the hole's far side, or a bit behind or before it, clear of who stands there */
+  const beside = o => {
+    const spots = [0, -0.35, 0.3, -0.7].map(dz => [o.x + o.dir * (0.86 - Math.abs(dz) * 0.3), o.z - 0.06 + dz]),
+      clear = ([a, b]) =>
+        room(a, b, 0.3) &&
+        !S.everyone().some(
+          f => f !== chest && f !== spade && f.g.visible && f.H > 0.15 && Math.abs(f.x - a) < 0.75 && Math.abs(f.z - b) < 0.35
+        );
+    return spots.find(clear) || spots[0];
+  };
   // the chest out of the sand: it pops up, sits, the lid lifts, opens; then the snorkel and the coins
   const chestStep = dt => {
     box.t += dt;
@@ -716,7 +727,8 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
     if (t < 0.5) {
       // up out of the hole, and down on the sand on its far side
       const k = t / 0.5;
-      chest.x = box.x + (box.dir * 0.86 + 0) * k;
+      chest.x = box.x + (box.to[0] - box.x) * k;
+      chest.z = box.z + (box.to[1] - box.z) * k;
       chest.floatY = chest.y = y - chest.H * 0.62 * (1 - k) + Math.sin(k * Math.PI) * 0.45 - 0.03 * k;
     } else chest.floatY = chest.y = y - 0.03;
     if (t > 0.5 && t - dt <= 0.5) {
@@ -857,7 +869,8 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
   const thumps = []; // (the loads on their way: when each lands)
   const endDig = (d, o) => {
     dig = null;
-    girl.face = o.dir;
+    // (she looks at her heap a moment, and then turns to the hole, the spade swinging round before her)
+    turnBack = { t: 0.35, face: o.dir };
     girl.poseName = 'spade';
     girl.setFrame(0, 'side');
     girl.mesh.scale.x = girl.face;
@@ -866,7 +879,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       treasure = true;
       found.push('schat');
       S.coins.had('schat', true);
-      box = { t: 0, x: chest.x, dir: o.dir };
+      box = { t: 0, x: chest.x, z: chest.z, dir: o.dir, to: beside(o) };
       sfx.hello();
     } else if (d.scoop >= SCOOPS) finds(o);
     if (queued) {
@@ -879,13 +892,20 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
   const makeWay = dt => {
     const o = dig.o;
     if (!uni || !uni.g.visible || uni.away || uni.busy || S.riding?.()) return;
-    const off = Math.min(Math.hypot(uni.x - o.px, uni.z - o.pz) - 0.95, Math.hypot(uni.x - o.x, uni.z - o.z) - 0.75);
+    // (clear of the hole, and of the whole way the sand flies, from her to the heap)
+    const wx = o.px - o.sx,
+      wz = o.pz - o.sz,
+      k = Math.max(0, Math.min(1, ((uni.x - o.sx) * wx + (uni.z - o.sz) * wz) / (wx * wx + wz * wz || 1))),
+      off = Math.min(
+        Math.hypot(uni.x - o.sx - wx * k, uni.z - o.sz - wz * k) - 0.95,
+        Math.hypot(uni.x - o.x, uni.z - o.z) - 0.75
+      );
     if (off > 0 && !dig.uniTo) return;
     dig.uniTo ||= [
-      [o.sx - o.dir * 0.3, o.sz - 1.15],
+      [o.sx + o.dir * 0.4, o.sz - 1.3],
       [o.sx - o.dir * 0.3, o.sz + 1.0],
       [o.px - o.dir * 1.3, o.pz - 0.3],
-      [o.sx + o.dir * 0.5, o.sz - 1.3]
+      [o.sx - o.dir * 0.3, o.sz - 1.15]
     ].find(([a, b]) => S.heightAt(a, b) !== null && S.free(a, b, S.heightAt(a, b))) || [uni.x, uni.z];
     uni.stay = 0.5;
     const dx = dig.uniTo[0] - uni.x,
@@ -947,8 +967,14 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
         if (dig) {
           makeWay(dt);
           digStep(dt);
+          // (done this very frame: the spade goes along with her hands at once)
+          if (!dig && held) carry(dt);
         } else {
           if (!S.playing() || S.playing() === film) girl.poseName = 'spade';
+          if (turnBack && (girl.walking || (turnBack.t -= dt) <= 0)) {
+            if (!girl.walking) girl.face = turnBack.face;
+            turnBack = null;
+          }
           carry(dt);
         }
       } else {

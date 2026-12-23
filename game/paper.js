@@ -1279,6 +1279,8 @@ function buildSet(def) {
       offers.push(fn);
       s.offers.push(fn);
     }, // something she holds that whoever she taps next may be given
+    /** everybody and every card thing there is, on all islands (a spot clear of them: the beach's chest) */
+    everyone: () => figures,
     hand: (f = girl) => holdPoint(f), // where her two hands are, in the world: for what she carries (or her sister's: S.hand(S.zus()))
     glide, // what she carries goes into her hands, or out of them, through this
     room: (x, z) => free(x, z, girl.y || 0, girl), // could she stand at (x, z) from the height she is at (the world's measure)

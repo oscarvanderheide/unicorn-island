@@ -234,4 +234,6 @@ digs a whole hole in three scoops. What is new:
   heap at its own slope. It is wetter and darker further down. She walks down into the hole and over the heap.
 - The shoveling is fifteen drawings of each sister (`GRAAF` in `kids.js`), timed by `HELD` in `beach2.js`: push, heave, hold,
   turn, throw. The spade is seen from the side then, with her fists drawn on its shaft.
-- `tests/t-strand-digfilm.mjs` films one dig as a strip of pictures; `tests/t-strand-digsheet.mjs` draws all fifteen poses.
+- A tap on the hole while she digs is one scoop more; a tap further on is kept, and she digs there next. Her unicorn steps out of
+  the way of the flying sand. The chest comes down where nobody stands.
+- `tests/t-strand-digodd.mjs` tries those odd cases; `tests/t-strand-digfilm.mjs` films one dig as a strip of pictures; `tests/t-strand-digsheet.mjs` draws all fifteen poses.

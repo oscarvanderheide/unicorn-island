@@ -410,7 +410,7 @@ export function makeWatch(on) {
             f !== s.uni &&
             ((s.girl.poseName === 'hold' && hers(f.x, f.z) && hers(p.x, p.z)) ||
               // (the big spade: its card's foot is at the blade, an arm and a shaft away from her on either side)
-              (f.name === 'schep' && f.with === s.girl && d < 2));
+              (f.name === 'schep' && f.with === s.girl && d < (s.girl.poseName === 'graaf' ? 2 : 0.9)));
         if (
           (on || p.on) &&
           vis &&

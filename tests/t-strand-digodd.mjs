@@ -27,6 +27,11 @@ export default async function (t) {
   s = await st(); const h = s.holes; ok(h > 0, 'holes ' + h); const heap = s.heaps[0];
   await t.ev(`__p.placeAt(${heap[0]}, ${heap[1] + 0.9})`); await t.sleep(2600); await t.ev(`__p.walkTo(${heap[0]}, ${heap[1]})`); await t.sleep(900);
   const her = await t.ev('__p.info()'), g = await t.ev(`__p.ground(${her.girl[0]}, ${her.girl[1]})`); console.log('on the heap', JSON.stringify(her.girl), JSON.stringify(g), 'heights', JSON.stringify(s.sand[0])); await t.shot('tmp-shots/odd-6-heap.png');
+  // down into a hole and out on its other side
+  { const [px, pz] = s.heaps[0], hx = px + 2.14, low = []; await t.ev(`__p.placeAt(${hx + 0.95}, ${pz})`); await t.sleep(2600); await t.ev(`__p.walkTo(${hx - 1.0}, ${pz})`);
+    for (let i = 0; i < 30; i++) { const g = (await t.ev('__p.info()')).girl; low.push([+g[0].toFixed(2), +g[2].toFixed(2), +g[1].toFixed(2)]); if (Math.abs(g[0] - hx) < 0.12) await t.shot('tmp-shots/odd-8-in.png'); await t.sleep(60); }
+    console.log('the hole at', hx, pz, 'her way', JSON.stringify(low.slice(0, 14)));
+    ok(Math.min(...low.map(q => q[1])) < -0.4, 'she goes down into the hole'); ok(low.at(-1)[0] < hx - 0.7 && low.at(-1)[1] > -0.4, 'and out on the other side ' + JSON.stringify(low.at(-1))); }
   await t.click(691, 43); await t.sleep(5000); await t.shot('tmp-shots/odd-7-evening.png');
-  console.log(JSON.stringify((await st()).field), 'stats', JSON.stringify(await t.ev('__p.stats()')).slice(0, 300)); console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
+  console.log(JSON.stringify((await st()).field), 'stats', JSON.stringify(await t.ev('(({ fps, worst, calls, tris }) => ({ fps, worst, calls, tris }))(__p.stats())'))); console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught|EXC/i.test(l)).slice(0, 4)));
 }
