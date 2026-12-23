@@ -395,6 +395,9 @@ export function pigeonMan(S, x, z, flock) {
   };
   const feed = (list, own) => {
     const at = places(list.length);
+    // (one that is eating at a spot already goes first: it stays where it is)
+    const stays = b => (at.some(q => Math.hypot(q[0] - b.f.x, q[1] - b.f.z) < 0.15) ? 0 : 1);
+    list = list.slice().sort((p, q) => stays(p) - stays(q));
     list.forEach((b, i) => {
       if (!at.length) return;
       // (each to the crumbs nearest to it, so that they do not cross)
