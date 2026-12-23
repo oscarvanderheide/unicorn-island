@@ -33,7 +33,7 @@ export default async function (t) {
       await until(`${O}.slides === ${n} && !${O}.mode`);
       continue;
     }
-    const r = await film(t, { every: 0.28, n: 24, cols: 4, crop: [250, 0, 500, 313], scale: 0.8, info: `${O}.mode` });
+    const r = await film(t, { every: 0.28, n: +(process.env.N || 24), cols: 4, crop: [250, 0, 500, 313], scale: 0.8, info: `${O}.mode` });
     await t.ev(`__p.tap('otter')`);
     ok(await until(`${O}.mode === 'slide'`, 12), n + ': down the slide');
     await until(`${O}.mode === 'fly'`);
