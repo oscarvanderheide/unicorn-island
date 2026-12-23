@@ -271,7 +271,7 @@ export function ewePath(S, o) {
     // (down the path: out of the gap eastwards first, then over the grass to where they graze)
     ROUTE = o.route.map(w),
     // where she stands to watch, clear of the two sheep and the camera's way to the gate
-    WATCH = [GAP[0] - 1.6, GAP[1] - 1.1];
+    WATCH = [GX - 2.65, GZ - 0.85];
   const steps = { ewe: ewe.step, lamb: lamb.step },
     act = ewe.f.act,
     wool = ewe.f.onTap,

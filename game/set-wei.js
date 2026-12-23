@@ -2064,6 +2064,8 @@ export default {
         // the farm: through the gate the camera rises and pulls back wide over its swells
         // in the yard the camera looks a little higher, so the roofs are in the picture
         { name: 'hof', zone: [4.0, -28, 35.0, -7.7], span: 14.5, tall: 9, rise: 0.33, riseTall: 0.42, ly: 1.7 },
+        // (the patch's picture also in the two shore corners north and south of it, which fell to the widest one)
+        { name: 'ooirand', zone: [1.6, -14, 4.3, 12], span: 8.5, tall: 6.5, rise: 0.28, riseTall: 0.36, ly: 0.6 },
         // (it ends where the gorge's camera begins; beside that, north and south of the way in, the same picture)
         ...[
           ['erf', [8.05, -7.7, 30.9, 11.4]],
