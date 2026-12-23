@@ -25,7 +25,7 @@ import { wanderer } from './candy.js';
 import { CARDS3 } from './cards3.js';
 import { ANIMALS } from './animals.js';
 import { ANIMALS2 } from './animals2.js';
-import { fieldFolk, TURNIP_AT, TURNIP_FIELD } from './fieldfolk.js';
+import { fieldFolk, TURNIP_AT, ACRE } from './fieldfolk.js';
 import { TOPS, ploughed } from './turnipfield.js';
 import { cornProp } from './cornprop.js';
 import { trampoline } from './trampoline.js';
@@ -233,7 +233,7 @@ export default {
       [16.7, 7.65, 1.3, 2.3], // the trampoline
       [13.0, 8.5, 1.3, 2.2], // the balloon beside it
       [28.9, -4.0, 1.65, 2.35], // level mud wallow
-      [10.0, -13.2, 2.7, 4.2] // the strawberry patch, level (centre, flat out to, blended by)
+      [10.3, -11.4, 3.6, 5.2] // the farm's field, level (centre, flat out to, blended by)
     ];
     // the kite lies on the open south lawn, where the wind comes in off the sea (Oscar, 2026-12-22: it "doesnt feel right
     // near the farm house"; the knoll it had there is gone)
@@ -572,6 +572,17 @@ export default {
       // the farmyard, trodden all over before the farmhouse
       YARD = blob(22.6, -13.0, 7.2, 5.0, 431, 48, 0.05);
     FARM_TRACKS.push([GORGE_TRACK, 0.85]);
+    // the farmer's way from the lane up to the field, between the hedge and the sheep
+    FARM_TRACKS.push([
+      [
+        [11.6, -0.4],
+        [11.0, -2.4],
+        [11.45, -5.2],
+        [11.0, -7.6],
+        [11.2, -9.1]
+      ],
+      0.6
+    ]);
     // the cart track from the corn's gate into the yard and up to the front door
     FARM_TRACKS.push([
       [
@@ -801,7 +812,7 @@ export default {
     // the pens' grass a little paler, laid into the farm's ground by the planting below (nothing grows on it)
     laid.push(PASTURE, PADDOCK);
     {
-      const { x, z } = TURNIP_FIELD;
+      const { x, z } = ACRE;
       laid.push(rect(x[0], z[0], x[1], z[1]));
     }
 
@@ -989,7 +1000,7 @@ export default {
     // the mountain's monkeys, on its west half and over the chasm; the east half is the goat's (monkeys.js)
     const troop = monkeys(S, { low: T1W, high: T2W, Y0: H_GRASS, Y1: H_T1, Y2: H_T2, goat: () => field.geit.f });
     const meadowFolk = () => Object.values(field);
-    root.add(ploughed(TURNIP_FIELD, TURNIP_AT, G));
+    root.add(ploughed(ACRE, TURNIP_AT, G));
     const stepFieldFolk = fieldFolk(S, G);
     const TRAMP = [16.7, 7.65];
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
@@ -1009,7 +1020,15 @@ export default {
     // the meadow's flowers, wheat and dandelion clocks: cut-paper cards that turn to the camera, every one can be picked (cardfield.js)
     const flora = cardField(
       S,
-      { lavender: LAVENDER, poppy: POPPY, wheat: WHEAT, dandelion: DANDELION, alpenrose: ALPENROSE, gentian: GENTIAN, knol: TOPS },
+      {
+        lavender: LAVENDER,
+        poppy: POPPY,
+        wheat: WHEAT,
+        dandelion: DANDELION,
+        alpenrose: ALPENROSE,
+        gentian: GENTIAN,
+        knol: TOPS
+      },
       bunch
     );
     const TABLE = [23.6, -12.4];
@@ -1154,11 +1173,11 @@ export default {
         }
       };
     });
-    // the farmer's field: young turnips in rows, and the enormous one among them (fieldfolk.js)
+    // the turnip rows of the farm's field; the enormous one grows at their end (fieldfolk.js)
     {
       const RT = rng(485);
-      for (const x of TURNIP_FIELD.rows)
-        for (let z = TURNIP_FIELD.z[0] + 0.45; z < -2.9; z += 0.52) {
+      for (const x of ACRE.turnips)
+        for (let z = ACRE.z[0] + 0.45; z < ACRE.head - 0.15; z += 0.52) {
           const px = x + (RT() - 0.5) * 0.06,
             pz = z + (RT() - 0.5) * 0.1;
           flora.add('knol', px, G(px, pz) + 0.04, pz, { scale: 0.85 + RT() * 0.3 });
@@ -1307,9 +1326,8 @@ export default {
       [3.2, 2.0, 0.9]
     ]);
     const calfBottle = bottle(S, [22.95, -1.95, G(22.95, -1.95) - 0.02], field.kalf, [23.9, -2.75], [22.55, -2.0]);
-    // (the bale lies against the strawberry patch's gate until she pushes it off: picnicfood.js)
-    const BALE_HOME = S.gear.strawgate ? [12.6, -9.8] : [10.0, -11.1],
-      rollBale = bale(S, BALE_HOME, { hay: [HAY[0], HAY[1], 0.8], onHay: () => hay.burst(0) });
+    // (the bale: straw for under the strawberries, at the back of the field)
+    const rollBale = bale(S, [6.75, -14.5], { hay: [HAY[0], HAY[1], 0.8], onHay: () => hay.burst(0) });
     // by the bridge, before the corn: somebody who holds up a stalk of it (cornprop.js)
     const prop = cornProp(S, [-11.7, -0.45], corn);
     const hens = cornHens(S, NEST, corn);
@@ -1407,23 +1425,16 @@ export default {
         }
       }),
       aardbeien = strawberries(S, {
-        at: [10.0, -13.2],
-        y: G(10.0, -13.2),
+        field: ACRE,
         G,
-        bale: rollBale,
-        home: BALE_HOME,
-        aside: [12.6, -9.8],
-        fence: yardFence,
         baker: folk.bakker,
         top: [TABLE[0] + 0.75, TABLE_TOP, TABLE[1]],
-        root,
         onGiven: () => {
           S.gear.aardbei = true;
           S.save();
           ask();
         }
       });
-    laid.push(blob(10.0, -13.2, 2.3, 1.7, 613, 24, 0.05));
     // the long table in the yard and its picnic (yardfeast.js, docs/islands/wei-farm-picnic-plan.md, step one)
     const feast = yardFeast(S, {
       food: [melk, aardbeien],
@@ -1482,7 +1493,7 @@ export default {
       patch('poppy', -2.6, 9.0, 1.4, 0.5, 14);
       patch('poppy', 2.9, -8.4, 0.9, 0.6, 10);
       patch('lavender', 21.6, 2.6, 0.65, 1.1, 18);
-      patch('poppy', 11.3, -7.45, 1.0, 0.35, 12); // (the far end of the farmer's field)
+      patch('poppy', 10.1, -3.7, 0.75, 1.2, 18);
       // the basin under the mountain: poppies on its west side, lavender round the tarn's south
       patch('poppy', 52.2, 3.4, 1.0, 0.7, 14);
       patch('lavender', 57.4, 0.9, 0.9, 0.5, 12);
@@ -2080,7 +2091,7 @@ export default {
         start: [W[0] + 3.6, W[1] - 0.3],
         landing: [-13.7, 2.55],
         corn: CLEAR,
-        farmer: [12.0, -0.95], // (on the lane, before his field)
+        farmer: [10.9, -8.5], // (before the field, where the way up from the lane ends)
         football: [26.6, 4.4],
         cross: [6.0, 0.4], // (the ewe's patch)
         gap: [GATE[0] - 1.5, GATE[1] + 0.2], // (before the gate, on the patch's side)

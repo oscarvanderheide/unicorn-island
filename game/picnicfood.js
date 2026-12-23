@@ -6,10 +6,10 @@
 //   milking       a stool and a pail stand by the cow's hay. When she comes near, the cow walks up and stands over the pail,
 //                 her udder above it. A tap (cow, pail or stool) and she sits down; every tap after that is one pull: a white
 //                 stream from the udder into the pail, and the milk in it rises. Full: a tap on the pail and she has it
-//   strawberries  a fenced bed with a big strawberry on its sign and red berries on every plant. The round bale lies against
-//                 its gate; pushed off, the gate swings open towards her. A tap on a plant: she fetches the basket if she has
-//                 not got it, then every tap picks one berry, held up and dropped in. With the basket full (or brought to the
-//                 baker) she eats what she picks
+//   strawberries  the east half of the farm's one field, on straw, with a big strawberry on its sign and red berries on every
+//                 plant. No fence and no gate (Oscar, 2026-12-23). A tap on a plant: she fetches the basket if she has not got
+//                 it, then every tap picks one berry, held up and dropped in. With the basket full (or brought to the baker)
+//                 she eats what she picks
 import { THREE, paper, slab } from './kit.js';
 import { E, C, P, piece, ink, line } from './cut.js';
 
@@ -123,7 +123,11 @@ const PLANT = {
         [76, 106],
         [88, 103]
       ]);
-      for (const dx of [0, 7]) line(g, '#8d7a58', 2, [[52 + dx, 106], [46 + dx, 92]]);
+      for (const dx of [0, 7])
+        line(g, '#8d7a58', 2, [
+          [52 + dx, 106],
+          [46 + dx, 92]
+        ]);
     }
     const col = f === 4 ? '#b9cf84' : undefined,
       r = f === 4 ? 12 : 19;
@@ -146,7 +150,16 @@ const SIGN = {
   thing: true,
   draw(g) {
     piece(g, '#a5764c', C(65, 210, 65, 110, 6), 0.5);
-    piece(g, '#e9d3a6', P([[12, 14], [118, 10], [116, 124], [14, 120]]));
+    piece(
+      g,
+      '#e9d3a6',
+      P([
+        [12, 14],
+        [118, 10],
+        [116, 124],
+        [14, 120]
+      ])
+    );
     drawBerry(g, 65, 66, 37);
   }
 };
@@ -166,10 +179,22 @@ const HAY = {
       [108, 22, 122, 10]
     ])
       piece(g, '#cfae4c', C(x, y + 10, a, b, 2.5), 0.3);
-    piece(g, '#b98d5e', P([[14, 48], [136, 48], [122, 84], [28, 84]]));
+    piece(
+      g,
+      '#b98d5e',
+      P([
+        [14, 48],
+        [136, 48],
+        [122, 84],
+        [28, 84]
+      ])
+    );
     piece(g, '#8a5a36', C(32, 82, 26, 94, 5), 0.4);
     piece(g, '#8a5a36', C(118, 82, 124, 94, 5), 0.4);
-    line(g, '#8a5a36', 2.5, [[18, 64], [132, 64]]);
+    line(g, '#8a5a36', 2.5, [
+      [18, 64],
+      [132, 64]
+    ]);
   }
 };
 const LOOSE = { w: 60, h: 66, frames: 1, size: 0.24, thing: true, draw: g => drawBerry(g, 30, 32, 21) };
@@ -507,87 +532,30 @@ export function milking(S, { cow, post, stool, stand, hay, y, G, baker, top, onG
 }
 
 /* ---------------- the strawberry bed ---------------- */
-/** at: the middle of the patch. bale: the round bale's rollable against the gate, `home` its home spot (moved aside once
- *  the gate has opened, so it never shuts her out again) */
-export function strawberries(S, { at, y, G, bale, home, aside, fence, baker, top, onGiven, root }) {
+/** field: { x, z, berries: [x of a row, ...], berriesZ: [z along it, ...] } (fieldfolk.js ACRE), G the ground's height */
+export function strawberries(S, { field, G, baker, top, onGiven }) {
   const { girl, sfx } = S,
-    [ax, az] = at,
-    [ox, oz] = S.at([0, 0]);
-  const rect = (x0, z0, x1, z1, h, d, col) =>
-    root.add(slab([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], h, d, paper(col), paper(col)));
-  // dug soil with two raised rows
-  rect(ax - 2.0, az - 1.15, ax + 2.0, az + 1.15, y + 0.03, 0.05, '#9c7553');
-  for (const dz of [-0.62, 0.42]) rect(ax - 1.85, az + dz - 0.2, ax + 1.85, az + dz + 0.24, y + 0.07, 0.05, '#86613f');
-  const [W, E_, N, F] = [ax - 2.15, ax + 2.15, az - 1.3, az + 1.35];
-  fence(S, G, [
-    [ax - 0.85, F],
-    [W, F],
-    [W, N],
-    [E_, N],
-    [E_, F],
-    [ax + 0.85, F]
-  ]);
+    [ox, oz] = S.at([0, 0]),
+    // where the plants are: west, east, north, south
+    [W, E_, N, F] = [field.berries[0] - 0.5, field.x[1], field.z[0], field.berriesZ[field.berriesZ.length - 1] + 0.6];
+  // the sign stands behind the middle row, its board over the plants; the basket on the trodden ground at the rows' end
+  const SIGN_AT = [field.berries[1], field.z[0] - 0.25],
+    POST = [field.x[1] - 0.8, field.z[1] - 0.5];
   const sign = S.figure('aardbei-bord', SIGN);
-  [sign.x, sign.z] = S.at([ax - 2.55, F + 0.15]);
-  S.solid({ x: ax - 2.55, z: F + 0.15, r: 0.1 });
+  [sign.x, sign.z] = S.at(SIGN_AT);
+  S.solid({ x: SIGN_AT[0], z: SIGN_AT[1], r: 0.1 });
   sign.onTap = () => {
     sign.hopV = 1.6;
     sfx.click();
   };
-  // the gate: hinged on the left, it opens outwards, to the south, and stands square to the fence, as solid as that
-  const HX = ax - 0.8,
-    LEN = 1.6,
-    hinge = new THREE.Group();
-  hinge.position.set(HX, G(ax, F), F);
-  S.root.add(hinge);
-  hinge.userData.live = true;
-  const bar = (w, h, d, px, py) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paper('#d9ab73'));
-    m.position.set(px, py, 0);
-    m.castShadow = true;
-    hinge.add(m);
-    return m;
-  };
-  for (const h of [0.2, 0.42]) bar(LEN, 0.07, 0.05, LEN / 2, h);
-  for (const px of [0.05, 0.55, 1.05, 1.55]) bar(0.07, 0.5, 0.05, px, 0.27);
-  const wall = S.wall(ax, F, 0.85, 0.16),
-    leaf = S.wall(HX, F + LEN / 2 + 0.05, 0.12, LEN / 2);
-  leaf[2] = leaf[3] = 0;
-  let open = false,
-    swing = 0,
-    rattle = 0,
-    solid = false;
-  const unlatch = quiet => {
-    open = true;
-    home[0] = aside[0];
-    home[1] = aside[1];
-    S.gear.strawgate = true;
-    if (!quiet) {
-      S.save();
-      sfx.squeeze?.();
-      // (well out of the way, so it hides neither the basket nor the plants)
-      bale.shove(2.3, 1.7);
-    }
-  };
-  if (S.gear.strawgate) {
-    unlatch(true);
-    swing = 1;
-  }
-  S.tap(hinge, () => {
-    // shut: it rattles against the bale
-    if (open || S.playing()) return;
-    rattle = 0.5;
-    sfx.click();
-  });
-  // six plants in two rows
   const berry = S.figure('aardbei-los', LOOSE);
   berry.g.visible = false;
   const basket = carried(S, {
     name: 'mandje',
     spec: BASKET,
     kind: 'aardbeien',
-    post: [ax + 1.35, F + 0.35],
-    y: G(ax + 1.35, F + 0.35),
+    post: POST,
+    y: G(...POST) + 0.04,
     baker,
     top,
     full: BASKET_FULL,
@@ -595,7 +563,7 @@ export function strawberries(S, { at, y, G, bale, home, aside, fence, baker, top
     onGiven
   });
   let pick = null, // the berry on its way: { p, t, eat }
-    snail = Math.floor(Math.random() * 6);
+    snail = Math.floor(Math.random() * field.berries.length * field.berriesZ.length);
   basket.f.onTap = () => {
     if (!basket.held() && !basket.given() && !S.playing()) basket.fetch();
   };
@@ -605,14 +573,16 @@ export function strawberries(S, { at, y, G, bale, home, aside, fence, baker, top
     pick = { p, t: 0, eat: basket.given() || basket.full() || !basket.held() };
     girl.face = p.f.x < girl.x ? -1 : 1;
   };
-  // (well apart: she stands between two of them without standing on one)
-  [-1.25, 0, 1.25].forEach((dx, i) =>
-    [-0.6, 0.45].forEach((dz, k) => {
-      const f = S.figure('aardbeiplant' + (i * 2 + k), PLANT);
-      [f.x, f.z] = S.at([ax + dx, az + dz]);
-      f.floatY = f.y = y + 0.08;
+  // (well apart: she stands between two of them without standing on one; the first ones are nearest the basket)
+  const rows = field.berriesZ.length;
+  field.berries.forEach((x, i) =>
+    field.berriesZ.forEach((z, k) => {
+      const n = (field.berries.length - 1 - i) * rows + (rows - 1 - k),
+        f = S.figure('aardbeiplant' + n, PLANT);
+      [f.x, f.z] = S.at([x, z]);
+      f.floatY = f.y = G(x, z) + 0.06;
       f.thing = true;
-      const p = { f, n: i * 2 + k, left: 2, back: 0, green: false, wob: 0 };
+      const p = { f, n, left: 2, back: 0, green: false, wob: 0 };
       f.act = tick => {
         f.setFrame(p.green ? 4 : p.left === 2 ? 0 : p.left === 1 ? 1 : p.n === snail ? 3 : 2);
         f.tilt = p.wob > 0 ? Math.sin(tick * 2) * 0.09 : 0;
@@ -625,26 +595,18 @@ export function strawberries(S, { at, y, G, bale, home, aside, fence, baker, top
         if (S.playing() || pick) return;
         p.wob = 0.4;
         sfx.rustle();
-        // (not over the fence: while the bale holds the gate shut, a tap only rustles)
-        if (!open || swing < 1 || p.left < 1 || p.green) return;
+        if (p.left < 1 || p.green) return;
         // first the basket, then the berries
         if (!basket.held() && !basket.given()) return basket.fetch(go);
         go();
       };
-      plants.push(p);
+      plants[n] = p;
     })
   );
-  /** is the gate's way free of the bale? */
-  const clear = () => {
-    const [bx, bz] = bale.state().at;
-    return Math.hypot(bx - HX, bz - F) > LEN + 0.45 || bx < HX - 0.45 || bz < F - 0.3;
-  };
   return {
     basket,
     plants,
     state: () => ({
-      open,
-      swing,
       left: plants.map(p => p.left),
       at: plants.map(p => [p.f.x, p.f.z]),
       n: basket.count(),
@@ -653,49 +615,24 @@ export function strawberries(S, { at, y, G, bale, home, aside, fence, baker, top
       picking: !!pick
     }),
     step({ dt }) {
-      if (!open) {
-        const [bx, bz] = bale.state().at;
-        if (Math.hypot(bx - home[0], bz - home[1]) > 0.5) {
-          if (clear() && !bale.moving()) unlatch();
-          // (still in the gate's way: it gives it a shove as it opens)
-          else if (!bale.moving()) bale.shove(1.8, 0.9);
-        }
-      } else if (swing < 1) {
-        swing = Math.min(1, swing + dt / 1.1);
-        if (swing >= 1) sfx.chime();
-      }
-      rattle = Math.max(0, rattle - dt);
-      const turn = swing * swing * (3 - 2 * swing) * (Math.PI / 2);
-      hinge.rotation.y = -turn - Math.sin(rattle * 40) * 0.05 * rattle;
-      // she steps aside for the gate as it comes round
-      if (open && !solid) {
-        const gx = girl.x - ox - HX,
-          gz = girl.z - oz - F,
-          r = Math.hypot(gx, gz),
-          a = Math.atan2(gz, gx);
-        if (swing < 1 && r < LEN + 0.2 && a > turn - 0.1 && a < turn + 0.35) S.move(girl, -Math.sin(turn) * 2.2 * dt, Math.cos(turn) * 2.2 * dt);
-        if (swing > 0.5) wall[2] = wall[3] = 0;
-        // solid once it stands still and nobody is in it
-        if (swing >= 1) {
-          if (Math.abs(gx) > 0.2 || gz < -0.05 || gz > LEN + 0.15) {
-            leaf[2] = 0.12;
-            leaf[3] = LEN / 2;
-            solid = true;
-          } else S.move(girl, (gx < 0 ? -1 : 1) * 1.5 * dt, 0);
-        }
-      }
-      // close by, for the berries are small
-      if (!S.playing() && swing >= 1 && girl.x - ox > W - 0.1 && girl.x - ox < E_ + 0.1 && girl.z - oz > N && girl.z - oz < F + 0.5)
-        S.lens({ span: 7, tall: 5.4, rise: 0.42, riseTall: 0.48, ly: 0.7 });
-      // the unicorn waits outside by the corner post: behind her in the bed it stood over the berries and the basket
-      const uni = S.uni,
-        gz1 = girl.z - oz;
-      if (swing >= 1 && uni && !uni.busy && !uni.away && !S.riding() && Math.abs(girl.x - ox - ax) < 2.2 && gz1 > N && gz1 < F) {
+      // close by while she picks for the baker, for the berries are small
+      const gx = girl.x - ox,
+        gz = girl.z - oz,
+        among = gx > W && gx < E_ && gz > N && gz < F;
+      if (among && basket.held() && !S.playing()) S.lens({ span: 7, tall: 5.4, rise: 0.42, riseTall: 0.48, ly: 0.7 });
+      // the unicorn waits on the grass beside the field: behind her among the plants it stood over the berries
+      const uni = S.uni;
+      if (among && uni && !uni.busy && !uni.away && !S.riding()) {
         uni.stay = 3;
         const ux = uni.x - ox,
           uz = uni.z - oz,
-          // out by the gate first, then along the fence
-          to = uz < F + 0.6 && ux < E_ + 0.3 ? [uz < F + 0.25 ? HX + LEN / 2 : ux, F + 0.75] : [E_ + 0.65, F + 0.3],
+          // (out by the trodden end of the rows first, then along it to the grass on the east side)
+          to =
+            ux > E_ + 0.4
+              ? [E_ + 0.75, F - 0.7]
+              : uz < F + 0.05 && ux < E_ + 0.1
+                ? [ux, F + 0.15]
+                : [E_ + 0.6, F + 0.1],
           dx = to[0] - ux,
           dz = to[1] - uz,
           l = Math.hypot(dx, dz);
@@ -703,7 +640,10 @@ export function strawberries(S, { at, y, G, bale, home, aside, fence, baker, top
           const s = Math.min(l, 2.2 * dt);
           uni.walking = S.move(uni, (dx / l) * s, (dz / l) * s);
           if (Math.abs(dx) > 0.1) uni.face = Math.sign(dx);
-        } else uni.face = -1;
+        } else {
+          uni.walking = false;
+          uni.face = -1;
+        }
       }
       for (const p of plants) {
         p.f.with = basket.held() ? basket.f : null;
@@ -738,7 +678,9 @@ export function strawberries(S, { at, y, G, bale, home, aside, fence, baker, top
           // up in front of her, a moment there to look at, then down into the basket (or to her mouth)
           const [fx, fy, fz] = pick.from,
             hold = [h.x + girl.face * 0.12, h.y + 0.42, h.z + 0.1],
-            end = pick.eat ? [girl.x + girl.face * 0.14, girl.y + girl.H * 0.62, girl.z + 0.09] : [bf.x, bf.y + 0.24, bf.z + 0.03],
+            end = pick.eat
+              ? [girl.x + girl.face * 0.14, girl.y + girl.H * 0.62, girl.z + 0.09]
+              : [bf.x, bf.y + 0.24, bf.z + 0.03],
             u = k(0.4, 0.85),
             w = k(1.15, 1.45),
             e = u * u * (3 - 2 * u);

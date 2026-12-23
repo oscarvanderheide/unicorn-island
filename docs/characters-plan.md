@@ -169,8 +169,9 @@ animal really does, a step further with the next tap, than a prank with a prop; 
   gnawed was drawn and taken out: nobody could see it between the stalks). The sheep's poodle cut stays out: the alpaca does hairdos.
 - Cow: `wear.lik` in `kids.js`, for both sisters, every hat and outfit; flat again after 22 s. While she is milked or the bottle is out she does not
   lick. The calf startles itself instead of falling on its bottom.
-- Turnip: at the lane's end of the farmer's field, `TURNIP_AT` in `fieldfolk.js` (the field moved from the corn's edge to the farm on
-  2026-12-23, Oscar: "it should be more on the farm area itself. like he's working the field"). It stops by itself when she walks off, after 12 s without a tap, or
+- Turnip: at the south end of the turnip rows in the farm's field, `TURNIP_AT` in `fieldfolk.js` (from the corn's edge to the farm on
+  2026-12-23, Oscar: "it should be more on the farm area itself. like he's working the field"; the same day into one field with the
+  strawberries, west of the kitchen garden). It stops by itself when she walks off, after 12 s without a tap, or
   when a film starts. Out of the ground it lies there until she has been far away for a while; a new one takes two and a half minutes to grow
   (his answer meanwhile is a wave). Without a unicorn the last one to pull is a field mouse from between the rows: the goat lives on the mountain.
 - **Corn propper** (`steuner`, `cornprop.js`, 2026-12-23), Claude's answer to Oscar's "doing something completely useless but funny" at the

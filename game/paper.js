@@ -893,9 +893,8 @@ const HIDES = {
     [-13.1, -11.2]
   ],
   wei: [
-    // (two bales on the farm's lawn, one by the hedge south of the gate and one by the hay heap, the boat by the giant's
-    // lawn; the first stood where the farmer's field is now)
-    [54.35, 4.73],
+    // (two bales on the farm's lawn, one by the lane and one by the hay heap, the boat by the giant's lawn)
+    [56.55, -1.27],
     [60.95, 4.13],
     [102.25, 4.73]
   ],
@@ -4448,7 +4447,6 @@ function goHome() {
     delete gear.picnic;
     delete gear.melk;
     delete gear.aardbei;
-    delete gear.strawgate;
     gear.cycle = (gear.cycle || 0) + 1;
     // (her baby goes to live in the village's pen, and the next egg will be a baby in the next coat: she herself keeps
     // her own coat tonight, by the bed, and the new one is put on when she has walked out: wearCoat below)

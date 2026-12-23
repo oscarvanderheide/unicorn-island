@@ -67,14 +67,15 @@ export default async function (t) {
   if (ONLY.includes('field')) {
     for (const [name, x, z] of [
       ['gate', 10.4, 0.2],
-      ['lane', 12.0, -0.95],
-      ['in', 12.0, -5.4],
-      ['patch', 6.0, 0.4]
+      ['way', 11.2, -5.2],
+      ['front', 10.9, -8.5],
+      ['berries', 12.1, -10.4],
+      ['garden', 14.0, -12.6]
     ]) {
       await at(x, z);
       await t.shot(`tmp-shots/cf-field-${name}.png`);
     }
-    await at(13.0, -0.9);
+    await at(11.6, -8.6);
     const p0 = await js(`__p.posOf('boer')`);
     ok(
       await until(async () => {

@@ -133,14 +133,23 @@ function seated(g, shirt, skin, hair) {
   piece(g, skin, E(60, 212, 11, 11));
 }
 
-/** The farmer's own field: ploughed ground on the farm, just inside the gate, between the hedge and the sheep (Oscar,
- *  2026-12-23: he stood out by the corn and "should be more on the farm area itself. like he's working the field"). Four
- *  rows of young turnips run away from the lane; the enormous one grows at the lane's end of the first (the set's measure) */
-export const TURNIP_FIELD = { x: [9.95, 12.6], z: [-6.75, -1.35], rows: [10.3, 10.98, 11.66, 12.34] };
-export const TURNIP_AT = [10.1, -1.95];
+/** The farm's one field, on the open grass west of the kitchen garden: turnips on its west side, strawberries on straw on
+ *  its east side, no fence round it (Oscar, 2026-12-23: squeezed in by the gate the farmer's field felt "very crowded", and
+ *  he and the fenced strawberry patch could be "merged somehow. no need for a fence around it"). The rows run away from the
+ *  camera; along the south the ground is trodden flat, from `head` on: there the enormous turnip grows, with room for a row
+ *  of people to pull at it, and there she comes in from the way up from the lane (the set's measure) */
+export const ACRE = {
+  x: [7.5, 13.15],
+  z: [-13.95, -9.05],
+  head: -10.45,
+  turnips: [8.0, 8.76, 9.52],
+  berries: [10.65, 11.6, 12.55],
+  berriesZ: [-13.2, -12.1, -11.0]
+};
+export const TURNIP_AT = [8.15, -9.8];
 /** where he hoes: down the furrow between the second and third row, a stretch at a time, and back */
-const FURROW = 11.36,
-  STOPS = [-3.3, -4.1, -4.9, -5.7, -4.5];
+const FURROW = 9.14,
+  STOPS = [-11.2, -12.0, -12.8, -13.3, -12.4];
 
 export const FIELD = {
   boer: person('#bd6243', '#e5ac7c', '#885133', true),
@@ -196,6 +205,8 @@ export function fieldFolk(S, ground) {
     return f;
   }
   const farmer = place('boer', FURROW, STOPS[0], -1);
+  // (he goes his own way to the turnip and back: pushed aside by her on it, his card jumped as he took hold: aside.js)
+  farmer.noAside = true;
   // (she and her unicorn walk round him while he hoes)
   const body = S.solid({ x: FURROW, z: STOPS[0], r: 0.32, of: ['boer'] }),
     [ox, oz] = S.at([0, 0]);
@@ -209,9 +220,9 @@ export function fieldFolk(S, ground) {
     y: ground(...TURNIP_AT),
     act: tick =>
       onward ? 9 + (Math.floor(tick / 3) % 2) : [0, 1, 2, 3, 1, 2, 3, 3, 0, 0, 0, 0][Math.floor(work * 5) % 12],
-    // (it jumps out from behind the leaves of the last row)
-    mouseFrom: [TURNIP_FIELD.rows[3], -3.3],
-    sisterFrom: [12.6, 5.2]
+    // (it jumps out from behind the first strawberry plant)
+    mouseFrom: [ACRE.berries[0], ACRE.berriesZ[2] - 0.12],
+    sisterFrom: [11.2, -4.6]
   });
   const play = football(S, ground, place);
   /** still(f): somebody who drinks from the bottle stands still (farmbits.js) */
