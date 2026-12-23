@@ -79,6 +79,8 @@ export function sandField(S, { y, box, inside, open, ground = [], floor }) {
   sheet.castShadow = sheet.receiveShadow = true;
   sheet.frustumCulled = false;
   sheet.userData.live = true;
+  // (she walks down into the hole and over the heap: footing.js)
+  sheet.userData.walkIn = true;
   S.root.add(sheet);
   const slots = Array.from({ length: TILES }, () => null), // the tile that has it
     stale = new Set();
@@ -318,7 +320,7 @@ export function sandField(S, { y, box, inside, open, ground = [], floor }) {
     ),
     crumbs = [],
     o3 = new THREE.Object3D();
-  crumbMesh.userData.live = true;
+  crumbMesh.userData.live = crumbMesh.userData.walkIn = true;
   // (no shadows on one another: a load in the air turned into brown marbles)
   crumbMesh.castShadow = true;
   crumbMesh.frustumCulled = false;
