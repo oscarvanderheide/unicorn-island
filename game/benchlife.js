@@ -71,28 +71,38 @@ export function gableSill(S, house, { y = 1.2, mid = 0.14 } = {}) {
   // (g's own x runs towards the back of the house, its z out from the wall)
   return {
     deep: DEEP,
+    // (which way is out from the wall, on the map)
+    out: house.loc(1, 0).map((v, i) => v - [house.x, house.z][i]),
     at(along, out) {
       const [x, z] = house.loc(house.w / 2 + 0.035 + out, mid + along),
         [wx, wz] = S.at([x, z]);
-      return [wx, house.g.position.y + y, wz];
+      // (a little up: its paws' own rim is below where it stands)
+      return [wx, house.g.position.y + y + 0.03, wz];
     }
   };
 }
 
+/** on the sill the cat's card stands turned towards the wall's own way, and this far out: square to the picture its tail (and
+ *  crouching its head) went a third into the wall (Oscar, 2026-12-23: "even in her default sitting position the tail is in the blue house") */
+const SILL_YAW = 0.6,
+  SEAT = 0.19;
+
 /** the ways over the roofs: `homes`, the spots where the cat sits (the sill, then a roof each), and `ways`, how it gets from
  *  each to the next, the last one back to the sill: { pts, by }, by[i] being how it goes from pts[i] to pts[i + 1]: 'leap',
  *  'hop', 'walk', 'trot' (on the ground), or a beat on the spot: 'think', 'miss' (the leap that falls short), 'fall', 'splat'.
+ *  Nothing of the cat may be in or behind a house: its card is turned as the house is, and it keeps to the sides that face the
+ *  picture (the tiles on the right, the ridge, before the gables). tests/t-dorp-catclear.mjs measures that: run it after a change.
  *  Every spot is where its feet are, and `a` how far its card is tipped there, as the tiles are: a card standing upright on a
  *  slope was half inside the roof. All spots are low on the roofs, since the ridges stick out of a phone's picture */
 function roofWays(S, sill, { oma, post, muzikant, raam }) {
   const spot = (hh, lx, lz, up, a = 0) => {
     const [x, z] = S.at(hh.loc(lx, lz));
-    return { p: [x, hh.g.position.y + up, z], yaw: hh.yaw * 0.6, a };
+    return { p: [x, hh.g.position.y + up, z], yaw: hh.yaw, a };
   };
   /** on the tiles of a roof that rises by `rise` (its boards: townhouse(), village.js) */
   const tiles = (hh, rise, lx, lz) => {
     const m = (rise + 0.08) / (hh.w / 2 + 0.12),
-      y = hh.h + rise / 2 + 0.05 + m * (hh.w / 4 + 0.02 - Math.abs(lx)) + 0.035 * Math.hypot(1, m);
+      y = hh.h + rise / 2 + 0.05 + m * (hh.w / 4 + 0.02 - Math.abs(lx)) + 0.035 * Math.hypot(1, m) + 0.015;
     return spot(hh, lx, lz, y, -Math.sign(lx) * Math.atan(m));
   };
   const O = (lx, lz) => tiles(oma, (oma.w / 2) * 0.75, lx, lz),
@@ -102,10 +112,12 @@ function roofWays(S, sill, { oma, post, muzikant, raam }) {
   const edge = box(muzikant.w + 0.16, 0.045, 0.18, paper('#f6efe2'));
   edge.position.set(0, muzikant.h, muzikant.d / 2 + 0.12);
   muzikant.g.add(edge);
-  const E = lx => spot(muzikant, lx, muzikant.d / 2 + 0.13, muzikant.h + 0.035);
+  const E = lx => spot(muzikant, lx, muzikant.d / 2 + 0.13, muzikant.h + 0.05);
+  // the steps of the post office's gable, 1 the lowest: on their front edge, clear of the next step up
+  const G = (lx, n) => spot(post, lx, post.d / 2 + 0.07, post.h + 0.28 * n + 0.025);
   const homes = [
-    { p: sill.at(0.12, 0.13), yaw: 0, a: 0, look: [8.2, 2.1] },
-    { ...O(-0.92, 0.68), look: [8.2, 2.1] },
+    { p: sill.at(0.12, SEAT), yaw: SILL_YAW, a: 0, look: [8.2, 2.1] },
+    { ...O(0.32, 0.5), look: [8.2, 2.1] },
     { ...P(0.72, 0.12), look: [7, 1.5] },
     { ...M(1.08, 0.3), look: [5, 1] }
   ];
@@ -118,16 +130,22 @@ function roofWays(S, sill, { oma, post, muzikant, raam }) {
     [cx, cz] = raam.loc(raam.w / 2, raam.d / 2),
     short = on(cx + 0.46, cz + 0.2, raam.h + 0.12),
     flat = on(cx + 0.46, cz + 0.2);
-  // (round the eave, not through it)
-  const round = oma.loc(1, 0).map((v, i) => (v - [oma.x, oma.z][i]) * 0.4);
+  // (out round the eave and the sill, not through them)
+  const round = sill.out.map(v => v * 0.45),
+    // (and out before a gable it goes over)
+    before = (hh, d) => hh.out.map(v => v * d);
   return {
     homes,
     // (what has to be in the picture before it starts on the end)
     end: [short, homes[0]],
     ways: [
-      { pts: [homes[0], O(0.98, 0.68), O(0, 0.68), homes[1]], by: ['leap', 'walk', 'walk'], round },
-      { pts: [homes[1], homes[2]], by: ['leap'] },
-      { pts: [homes[2], P(0, 0.3), P(-1.05, 0.5), homes[3]], by: ['walk', 'walk', 'leap'] },
+      { pts: [homes[0], O(0.92, 0.4), homes[1]], by: ['leap', 'walk'], round: { 0: round } },
+      { pts: [homes[1], O(0, 0.6), homes[2]], by: ['walk', 'leap'] },
+      {
+        pts: [homes[2], G(0.34, 2), G(0, 3), G(-0.73, 1), homes[3]],
+        by: ['hop', 'hop', 'hop', 'leap'],
+        round: { 0: before(post, 0.35), 3: before(post, 0.65) }
+      },
       {
         pts: [
           homes[3],
@@ -145,7 +163,8 @@ function roofWays(S, sill, { oma, post, muzikant, raam }) {
           on(8.95, 0.78),
           homes[0]
         ],
-        by: ['think', 'hop', 'walk', 'miss', 'fall', 'splat', 'trot', 'trot', 'trot', 'trot', 'trot', 'trot', 'leap']
+        by: ['think', 'hop', 'walk', 'miss', 'fall', 'splat', 'trot', 'trot', 'trot', 'trot', 'trot', 'trot', 'leap'],
+        round: { 1: before(muzikant, 0.4), 12: round }
       }
     ]
   };
@@ -186,7 +205,8 @@ export function sillCat(S, sill, houses) {
   const put = ([x, y, z], yaw = 0, face = 1, a = 0) => {
     const lx = face * off * Math.cos(a) + down * Math.sin(a),
       ly = face * off * Math.sin(a) - down * Math.cos(a);
-    f.face = face;
+    // (at once: the figures' own turning waits for the next stop-motion tick, and it stood a hand aside till then)
+    f.face = f.mesh.scale.x = face;
     f.yaw = yaw;
     f.lean = a;
     f.x = x + lx * Math.cos(yaw);
@@ -209,19 +229,19 @@ export function sillCat(S, sill, houses) {
         return !!el && el.tagName === 'CANVAS';
       })
     );
+  const off2 = () => {
+    if (!calm()) return;
+    way = { ...ways[home], i: 0 };
+    home = (home + 1) % homes.length;
+    trips++;
+    go('go');
+    first();
+    S.sfx.meow();
+  };
   /** one tap: on to the next roof. While it is on its way a tap changes nothing */
   const tap = () => {
     if (S.playing() || !calm()) return;
-    const to = (home + 1) % homes.length,
-      off2 = () => {
-        if (!calm()) return;
-        way = { ...ways[home], i: 0 };
-        home = to;
-        trips++;
-        go('go');
-        first();
-        S.sfx.meow();
-      };
+    const to = (home + 1) % homes.length;
     // (where it is going has to be in the picture: else she first walks to where she can see it)
     if (S.riding() || (to ? inView(homes[to]) : end.every(inView))) off2();
     else S.walkThen(...(to ? homes[to] : homes[3]).look, off2, 0.6);
@@ -324,6 +344,7 @@ export function sillCat(S, sill, houses) {
         beat = 'air';
         bt = 0;
         S.sfx.whoosh();
+        return 4;
       }
       return bt > 0.25 && Math.floor(bt * 9) % 2 ? 3 : 2;
     }
@@ -336,18 +357,18 @@ export function sillCat(S, sill, houses) {
       const hop = by === 'hop',
         secs = hop ? 0.4 : 0.6 + Math.hypot(flat, dy) * 0.13,
         // (from roof to roof it keeps low: any higher and it is out of the picture)
-        high = hop ? 0.16 : Math.abs(dy) > 0.9 ? 0.3 + flat * 0.12 : 0.15 + flat * 0.07,
+        high = hop ? Math.max(0, dy) * 0.5 + 0.22 : Math.abs(dy) > 0.9 ? 0.3 + flat * 0.12 : 0.15 + flat * 0.07,
         k = Math.min(1, bt / secs),
-        out = way.round && way.i === 0 ? Math.sin(k * Math.PI) : 0;
+        out = Math.sin(k * Math.PI),
+        round = way.round?.[way.i] || [0, 0],
+        // (it leaves as it stood and comes down as it will stand: nose first it went into the tiles)
+        soft = Math.min(1, k / 0.25, (1 - k) / 0.4),
+        tip = Math.max(-0.6, Math.min(0.6, Math.atan2(dy + 4 * high * (1 - 2 * k), flat || 0.1) * 0.7)) * face;
       put(
-        [
-          A.p[0] + dx * k + out * (way.round?.[0] || 0),
-          A.p[1] + dy * k + 4 * high * k * (1 - k),
-          A.p[2] + dz * k + out * (way.round?.[1] || 0)
-        ],
+        [A.p[0] + dx * k + out * round[0], A.p[1] + dy * k + 4 * high * k * (1 - k), A.p[2] + dz * k + out * round[1]],
         mix(A.yaw, B.yaw, k),
         face,
-        Math.max(-0.6, Math.min(0.6, Math.atan2(dy + 4 * high * (1 - 2 * k), flat || 0.1) * 0.7)) * face
+        by === 'miss' && k > 0.5 ? tip : mix(k < 0.5 ? A.a : B.a, tip, soft)
       );
       if (k >= 1) {
         // (a hand short: nothing to land on)
@@ -355,6 +376,7 @@ export function sillCat(S, sill, houses) {
         beat = 'land';
         bt = 0;
         S.sfx.thud(hop ? 0.12 : 0.3);
+        return 5;
       }
       return 4;
     }
@@ -398,6 +420,11 @@ export function sillCat(S, sill, houses) {
   return {
     f,
     tap,
+    /** (for tests) off to the next place at once, whether it is in the picture or not */
+    onward: off2,
+    legName: () => (way ? `${way.i} ${way.by[way.i]} ${beat}` : ''),
+    sillOut: () => sill.out,
+    houses: () => Object.values(houses).map(h => h.g),
     /** (for tests) stroke it by so much, 0 .. 1 */
     stroke(k) {
       if (home) return;
@@ -466,8 +493,8 @@ export function sillCat(S, sill, houses) {
             ? sill.at(0.58, sill.deep + 0.03)
             : leans
               ? sill.at(0.3, 0.31)
-              : sill.at(mix(0.12, 0.45, back), 0.13);
-        put([x, y + dip, z], 0, leans ? -1 : 1);
+              : sill.at(mix(0.12, 0.45, back), SEAT);
+        put([x, y + dip, z], SILL_YAW, leans ? -1 : 1);
       }
       f.setFrame(fr);
     }

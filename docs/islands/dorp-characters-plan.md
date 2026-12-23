@@ -43,6 +43,10 @@ unicorn is his.
 
 **Built 2026-12-23**, all three, both ways each. Not yet judged by Oscar. Claude's choices while building:
 
+- **Nothing of the cat may be in or behind a house**, tail included (Oscar, 2026-12-23, after two rounds by eye: "cat still goes
+  through part of the houses. even in her default sitting position the tail is in the blue house"). `tests/t-dorp-catclear.mjs`
+  measures it over everything she does, seen from four places; run it after any change to her, her sill or the four houses. Her
+  card is turned as the house is, and she keeps to the tiles on the right, the ridge, and just before the gables.
 - The cat's window is in grandma's gable, straight above the bench (`gableSill`, `benchlife.js`). Its places on the roofs are on
   the tiles (`tiles()` works out their height and slope; the card tips along, or half of it is inside the roof) but low: the ridges
   stick out of a phone's picture. The camera never moves for it; only the sharp part of the picture
