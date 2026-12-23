@@ -161,7 +161,8 @@ good to know:
 **Built** (2026-12-23), in `game/farm-jokes.js` (drawings in `farmcards.js`). Oscar, the same day, about the village's cat: rather what the
 animal really does, a step further with the next tap, than a prank with a prop; and no camera that zooms when she comes close. So:
 
-- No joke here moves the camera, and none starts by itself.
+- None starts by itself, and none moves the camera, but for the two hens: their corner is far off, so after a tap the picture comes a little
+  nearer, with her still in the middle.
 - Changed for it: piglet 1 rolls in its own mud (not stuck under the fence); hen 1 lays in a nest by the hen house; the goat climbs its rock
   face (no hat, no tin can); the peacock turns round and shows its behind (no hens blown over); the corn rabbit leaps for joy (a cob it
   gnawed was drawn and taken out: nobody could see it between the stalks). The sheep's poodle cut stays out: the alpaca does hairdos.
@@ -171,8 +172,9 @@ animal really does, a step further with the next tap, than a prank with a prop; 
   when a film starts. Out of the ground it lies there until she has been far away for a while; a new one takes two and a half minutes to grow
   (his answer meanwhile is a wave). Without a unicorn the last one to pull is a field mouse out of the corn: the goat lives on the mountain.
 - Tests: `t-wei-grap.mjs` (strips of pictures), `t-wei-break.mjs` (broken off halfway, `NOUNI=1`).
-- The same day all characters of beach, candy island, snow, castle and village were checked for close looks that start by coming near: only the
-  sunbather's shuffle had one (it starts because she stands in the sun), and it is gone.
+- The same day the characters of beach, candy island, snow, castle and village were checked for close looks that start without a tap. Two did:
+  the sunbather's shuffle (it starts because she stands in the sun) and the alpaca shaking its hairdo loose. Both are gone. What still moves the
+  picture by itself is about places, not characters (stairs, paths, looking up at a mountain), plus the strawberry bed and the giant awake.
 
 ## 6. Forest (bos)
 

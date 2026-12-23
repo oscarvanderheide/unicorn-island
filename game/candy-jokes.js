@@ -56,7 +56,8 @@ export const hairdos = S => (f, me) => {
       shake = -1;
     },
     step(dt) {
-      if (shake >= 0 || (hair && on < 3)) closer(S, f);
+      // (not when it shakes the hairdo loose by itself: the picture only moves after a tap)
+      if ((shake >= 0 && next) || (hair && on < 3)) closer(S, f);
       if (shake >= 0) {
         shake += dt;
         if (shake > 0.65) {

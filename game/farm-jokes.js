@@ -412,6 +412,7 @@ export const layEgg = (S, at, y) => f => {
       const was = t,
         q = v => was < v && t >= v;
       t += dt;
+      nearer(S, f);
       if (phase === 'go') {
         if (go(S, f, nx, nz, 1.1, dt) || t > 9) {
           [f.x, f.z] = [nx, nz];
@@ -458,6 +459,11 @@ export const layEgg = (S, at, y) => f => {
   };
   return me;
 };
+/** the hens' corner is far off in its picture, an egg only a dot there: after a tap the picture comes a little nearer, with
+ *  her still in the middle of it (never because she walks up) */
+const nearer = (S, f) => {
+  if (!S.playing() && Math.hypot(S.girl.x - f.x, S.girl.z - f.z) < 4) S.lens({ span: 9, tall: 5.6 });
+};
 /** her dust bath, in the bare hollow (at [x, z], the world's measure): on her side, a wing throwing dust over herself; then
  *  up with every feather on end, and one good shake and she is smooth again */
 export const dustBath = (S, at) => f => {
@@ -500,6 +506,7 @@ export const dustBath = (S, at) => f => {
       if (!phase) return false;
       const was = t;
       t += dt;
+      nearer(S, f);
       if (phase === 'go') {
         if (go(S, f, ...at, 1.1, dt) || t > 9) to('bathe');
       } else if (phase === 'bathe') {
@@ -536,6 +543,7 @@ export const climb = (S, steps) => f => {
   const { sfx } = S;
   let at = 0,
     phase = null, // go, leap, call
+    behind = 0, // seconds it still goes round behind the unicorn
     t = 0,
     from = null,
     down = false,
@@ -558,6 +566,7 @@ export const climb = (S, steps) => f => {
         phase = 'go';
         t = 0;
         down = false;
+        behind = 0;
         sfx.bleat();
       } else {
         down = at === steps.length - 1;
@@ -588,7 +597,24 @@ export const climb = (S, steps) => f => {
       const was = t;
       t += dt;
       if (phase === 'go') {
-        if (go(S, f, steps[0][0], steps[0][1], 1.6, dt) || t > 8) leap();
+        // (the unicorn stands in its way: round behind it)
+        const u = S.uni,
+          [gx, gz] = steps[0],
+          past =
+            u &&
+            !u.away &&
+            u.g.visible &&
+            Math.abs(u.z - f.z) < 0.6 &&
+            (u.x - f.x) * (gx - f.x) > 0 &&
+            Math.abs(u.x - f.x) < 1.5;
+        if (past || behind > 0) {
+          if (past && behind <= 0) behind = 1.6;
+          behind -= dt;
+          if (u && Math.abs(f.z - (u.z - 0.62)) > 0.05) go(S, f, f.x + Math.sign(gx - f.x) * 0.12, u.z - 0.62, 1.6, dt);
+          else go(S, f, gx, f.z, 1.6, dt);
+          return true;
+        }
+        if (go(S, f, gx, gz, 1.6, dt) || t > 8) leap();
         return true;
       }
       f.walking = false;

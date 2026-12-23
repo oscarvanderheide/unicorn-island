@@ -74,13 +74,8 @@ export default async function (t) {
   await part('lick', async () => {
     await by('koe', 1.8, 0.7);
     await tap('koe');
-    await t.sleep(900);
-    const p = await pos('koe');
-    await t.ev(`__p.placeAt(${p[0] + 5}, ${p[1] + 4})`);
-    ok(await until(async () => !(await busy()).length, 15), 'she walks off during the lick: the cow stops');
-    await by('koe', 1.8, 0.7);
-    await tap('koe');
-    await t.sleep(1700);
+    ok(await until(async () => (await busy()).includes('koe:lick'), 6), 'she is being licked');
+    await t.sleep(1100);
     await t.ev('__p.swap()');
     await t.sleep(1500);
     await t.shot('tmp-shots/b-lickswap.png');
@@ -91,6 +86,12 @@ export default async function (t) {
     );
     await t.ev('__p.swap()');
     await t.sleep(1500);
+    await by('koe', 1.8, 0.7);
+    await tap('koe');
+    await t.sleep(900);
+    const p = await pos('koe');
+    await t.ev(`__p.placeAt(${p[0] + 5}, ${p[1] + 4})`);
+    ok(await until(async () => !(await busy()).length, 15), 'she walks off during the lick: the cow stops');
   });
   const row = async n => {
     await by('boer', 1.4, 1.4);
