@@ -326,8 +326,6 @@ export function father(S, x, z) {
     state: () => ({ frame: f.frame, spies, caughts, up: !!spy }),
     step({ dt }) {
       if (spy) {
-        // (the camera stays as it is; only the sharp part of the picture reaches his bench: docs/characters.md)
-        if (Math.hypot(S.girl.x - f.x, S.girl.z - f.z) < 14 && !S.playing()) S.lens({ range: 4 });
         if (spy.caught > 0) {
           // (the paper trembles)
           spy.caught -= dt;

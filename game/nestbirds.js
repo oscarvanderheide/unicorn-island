@@ -417,8 +417,7 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
       mother.z = mz;
       mother.floatY = mother.y = my - (MOTHER.h - MOTHER.feet) / U;
       // (the picture stays as it is: Oscar, 2026-12-23, "dont zoom. in general for these interactions that have no
-      //  story/quest purpose". Only the sharp part reaches as far as the house)
-      if (beat && near(14)) S.lens({ range: 3.5 });
+      //  story/quest purpose". Its soft focus too: docs/characters.md)
     }
   };
 }

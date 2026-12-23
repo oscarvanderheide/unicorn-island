@@ -194,8 +194,7 @@ export function sillCat(S, sill, houses) {
     idle = 0,
     trips = 0,
     slides = 0,
-    falls = 0,
-    sharp = 0; // (how long the sharp part of the picture still reaches the roofs)
+    falls = 0;
   const go = m => {
     mode = m;
     t = 0;
@@ -437,9 +436,6 @@ export function sillCat(S, sill, houses) {
     busy: () => !calm() && mode !== 'lean',
     step({ dt }) {
       t += dt;
-      // (the picture stays as it is, only the sharp part reaches the roofs while the cat is out there: else it is an orange blur)
-      if (home || mode === 'go') sharp = 4;
-      if ((sharp -= dt) > 0 && Math.hypot(S.girl.x - f.x, S.girl.z - f.z) < 14) S.lens({ range: 3.5 });
       if (mode === 'go') return f.setFrame(travel(dt));
       let fr = 0;
       if (mode === 'sit') {

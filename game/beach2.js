@@ -1619,8 +1619,6 @@ export function lifeguard(S, x, z, { hands, gull, post }) {
         else gull.home();
       }
       gull.f.with = gull.away() && gull.flying() ? f : null;
-      // (the camera stays where it is; only the water with the hands in it is sharp for a moment)
-      if (mode === 'blow' && near(13) && !S.playing()) S.lens({ range: 5 });
     }
   };
 }

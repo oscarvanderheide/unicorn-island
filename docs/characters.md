@@ -19,8 +19,9 @@ island at a time; he picks, then it is built.
 - **The camera does not move for it** (Oscar, 2026-12-23: "dont zoom. in general for these interactions that have no
   story/quest purpose i dont want to zoom", and again: "in all the other interactions you been working on ... please no zoom"),
   not from coming near and not after a tap. It has to be seen from the place's ordinary picture: draw it bigger or make the
-  movement clearer, or leave it out. Story and quest cameras and each area's own picture stay. Making more of the picture
-  sharp for a moment (`S.lens({ range })`) is allowed: nothing moves.
+  movement clearer, or leave it out. Story and quest cameras and each area's own picture stay. The soft focus stays
+  as it is too, before, during and after a tap: no `S.lens({ range })` (Oscar, 2026-12-23: "when i tap on the pidgeon
+  granda in townsquare the part behind it loses its blur").
 - No joke twice in the world. Look down the "Now" columns first.
 - Gifts (`likes.js`) and worn flowers and socks (`wear.js`) work on nearly everybody in the same way, so they do not count.
 - Small creatures in a flock may stay a flock. Better nothing of their own than something thin.

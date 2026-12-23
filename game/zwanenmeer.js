@@ -1019,8 +1019,6 @@ export function zwanenmeer(S, { box, root, land }) {
       };
     q.t += dt;
     k.frame = 0;
-    // (the camera stays where it is; only the water before her is sharp for as long as this lasts)
-    if (!S.playing()) S.lens({ range: 5 });
     if (q.step === 'off') {
       if (swim(k, q.x, q.z, 1.25 + q.haste, dt) < 0.12 || q.t > 6) {
         go('dip');

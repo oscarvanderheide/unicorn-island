@@ -445,14 +445,6 @@ export function pigeonMan(S, x, z, flock) {
       rest += dt;
       let fr = secs % 9 < 6 ? 0 : 1;
       f.lean = 0;
-      // (the picture stays as it is; only what is sharp in it reaches him)
-      if (
-        act &&
-        Math.hypot(girl.x - f.x, girl.z - f.z) > 3 &&
-        Math.hypot(girl.x - f.x, girl.z - f.z) < 9 &&
-        !S.playing()
-      )
-        S.lens({ range: 4 });
       if (act) {
         rest = 0;
         if (ph === 'reach') {
