@@ -28,12 +28,18 @@ has not yet said yes to these drawings.
   again; dough keeps the furrow, and holds the spot where she stopped. Pressing on a fruit squashes it.
 - **Two things decide the mud:** earth and water, by the scoop, as much as she likes, back and forth: too runny, more
   earth; too stiff, more water. Nothing is ever wrong or finished.
+- **How things get in:** a finger drags them from the table over the bowl and lets go. Earth: drag the trowel, one scoop; water: drag
+  from the bucket, a ladle comes along full. The table holds a few loose things from round about, others each time she comes, plus
+  what she carried here; the crates stay below. A finger can also pull a thing back out, dripping.
+- **Her sister** comes to stand at the table too while they mix (Claude's idea; usually only one girl is out).
 - **Everything goes in,** also whatever she carries here from elsewhere. Heavy things plop and sink, light ones stay on top until
   stirred under. Fruit, petals and grass bleed: first a blot, then streaks, then one new colour. When she stops, it stays so.
 - **Out:** drag the bowl over by its rim, lift it. What sank is on top. Stiff mud stands, soft mud sags, soup runs over the table.
-- **Then:** carry it to anyone, or leave it. Nearby are only the dog (eats it, mud beard, shakes itself), the flower lady
-  (pretends, and it goes behind her back into her flower bed) and a bird that takes what sticks out on top. Grandma, who was in
-  the pitch, sits too far off: she answers only when a cake is carried to her.
+- **Then:** leave it, or carry it to somebody. At the table itself, while the camera is still close: the dog, once it is her
+  friend, eats it, gets a mud beard and shakes itself; a bird (new here) takes what sticks out on top. Everybody else stands further off
+  and answers when a cake is carried to them, with the whole body, because the ordinary shot is far: the flower lady (by her
+  bed, south of the hedge) pretends to eat and it goes behind her back into the bed; grandma nibbles politely. The drawing of
+  who gets it is enlarged, and the wheel does not stand behind the flower lady.
 - **A second use nobody asks for:** splashing in the soup, burying a thing and finding it again, drawing in stiff mud.
 - **Works without the unicorn.**
 
