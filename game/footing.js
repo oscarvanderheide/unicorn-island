@@ -26,7 +26,7 @@ const A = new THREE.Vector3(),
   AT = new THREE.Vector3();
 
 /** P: { floors(s, x, z): the heights of the floors of set s there; range(s): the lowest and the highest of them;
- *  tell(s, mesh, cells): for the check, whose cells these are } */
+ *  her(): [x, z] where she is; tell(s, mesh, cells): for the check, whose cells these are } */
 export function makeFooting(P) {
   const grids = new Map(); // set -> { cells, live, job }
   const seen = m => {
@@ -35,7 +35,16 @@ export function makeFooting(P) {
   };
 
   // the floors at a cell, looked up once per filling
-  const ROUND = [[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2], [0.4, 0], [-0.4, 0], [0, 0.4], [0, -0.4]];
+  const ROUND = [
+    [0.2, 0],
+    [-0.2, 0],
+    [0, 0.2],
+    [0, -0.2],
+    [0.4, 0],
+    [-0.4, 0],
+    [0, 0.4],
+    [0, -0.4]
+  ];
   const raw = (s, memo, x, z) => {
     const k = 'r' + key(x, z);
     let f = memo.get(k);
@@ -54,7 +63,19 @@ export function makeFooting(P) {
     return f;
   };
   /** the cells mesh `m` fills: [key, floor's height, key, floor's height, ...] */
-  function fill(m, floors, up = 0) {
+  const fill = (m, floors, up) => {
+    const job = filling(m, floors, up);
+    for (;;) {
+      const r = job.next();
+      if (r.done) return r.value;
+    }
+  };
+  /** (the same, a few triangles at a time: a wood's whole floor of litter can be one mesh) */
+  function* filling(m, floors, up = 0) {
+    // (its own: others are filled while this one waits)
+    const A = new THREE.Vector3(),
+      B = new THREE.Vector3(),
+      D = new THREE.Vector3();
     const pos = m.geometry.attributes.position,
       uv = m.geometry.attributes.uv,
       idx = m.geometry.index,
@@ -65,7 +86,12 @@ export function makeFooting(P) {
       [lo, hi] = floors.range,
       out = [],
       had = new Set();
+    let work = 0;
     for (let i = 0; i + 2 < n; i += 3) {
+      if (++work > 400) {
+        work = 0;
+        yield;
+      }
       const ia = idx ? idx.getX(i) : i,
         ib = idx ? idx.getX(i + 1) : i + 1,
         ic = idx ? idx.getX(i + 2) : i + 2;
@@ -83,7 +109,12 @@ export function makeFooting(P) {
       // (a small piece well under or over the band where it stands: most of them)
       if (long < 0.5 && f0.length && f0.every(h => top < h - 0.2 || low > h + HIGH + 0.4)) continue;
       const s = Math.min(400, Math.max(1, Math.ceil(long / (C * 0.8))));
-      for (let u = 0; u <= s; u++)
+      for (let u = 0; u <= s; u++) {
+        work += (s - u) / 4;
+        if (work > 400) {
+          work = 0;
+          yield;
+        }
         for (let w = 0; w <= s - u; w++) {
           const p = u / s,
             q = w / s,
@@ -104,6 +135,7 @@ export function makeFooting(P) {
               break;
             }
         }
+      }
     }
     return out;
   }
@@ -159,11 +191,21 @@ export function makeFooting(P) {
       floors = floorsOf(s, new Map());
     floors.range = g.range = P.range(s);
     yield;
+    // (what stands nearest to her first: a wood takes a phone a while)
+    const [hx, hz] = P.her(),
+      far = new Map();
+    for (const m of still) {
+      if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+      AT.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld);
+      far.set(m, Math.hypot(AT.x - hx, AT.z - hz));
+    }
+    still.sort((a, b) => far.get(a) - far.get(b));
+    yield;
     for (const m of still) {
       box.setFromObject(m);
       if (box.max.y - up < g.range[0] + LOW || box.min.y - up > g.range[1] + HIGH) continue;
       if (!ground(m, floors, up)) {
-        const f = fill(m, floors, up);
+        const f = yield* filling(m, floors, up);
         for (let i = 0; i < f.length; i += 2) {
           const l = g.cells.get(f[i]);
           if (l === undefined) g.cells.set(f[i], f[i + 1]);
@@ -210,7 +252,10 @@ export function makeFooting(P) {
     floors.range = g.range;
     for (const e of g.live) {
       const w = e.m.matrixWorld.elements,
-        r = e.m.geometry.boundingSphere.radius * Math.max(Math.hypot(w[0], w[1], w[2]), Math.hypot(w[4], w[5], w[6]), Math.hypot(w[8], w[9], w[10])) + 0.1;
+        r =
+          e.m.geometry.boundingSphere.radius *
+            Math.max(Math.hypot(w[0], w[1], w[2]), Math.hypot(w[4], w[5], w[6]), Math.hypot(w[8], w[9], w[10])) +
+          0.1;
       AT.copy(e.m.geometry.boundingSphere.center).applyMatrix4(e.m.matrixWorld);
       if (!all && !e.f && Math.hypot(AT.x - x, AT.z - z) > r + NEAR) continue;
       const shown = shownNow(e.m, s);
@@ -227,10 +272,20 @@ export function makeFooting(P) {
         if (!all) continue;
       }
       if (e.f || !shown || (++e.rest < 5 && !all)) continue;
-      const f = e.m.userData.slab !== undefined && ground(e.m, floors, s.root.position.y) ? [] : fill(e.m, floors, s.root.position.y),
+      const f =
+          e.m.userData.slab !== undefined && ground(e.m, floors, s.root.position.y)
+            ? []
+            : fill(e.m, floors, s.root.position.y),
         own = new Set(f.filter((_, i) => i % 2 === 0));
       // (someone stands in it, or holds it: not yet)
-      if (who.some(([a, b]) => { for (let d = -0.4; d <= 0.4; d += 0.1) for (let c = -0.2; c <= 0.2; c += 0.1) if (own.has(key(a + d, b + c))) return true; return false; })) continue;
+      if (
+        who.some(([a, b]) => {
+          for (let d = -0.4; d <= 0.4; d += 0.1)
+            for (let c = -0.2; c <= 0.2; c += 0.1) if (own.has(key(a + d, b + c))) return true;
+          return false;
+        })
+      )
+        continue;
       e.f = f;
       for (let i = 0; i < f.length; i += 2) {
         const l = g.moving.get(f[i]);
@@ -240,32 +295,32 @@ export function makeFooting(P) {
       if (P.tell && f.length) P.tell(s, e.m, f);
     }
   }
-  const at = (g, x, z, h) => {
+  const at = (g, x, z, h, still) => {
     const k = key(x, z),
       c = g.cells.get(k);
     if (c !== undefined && Math.abs(c - h) < 0.4) return true;
-    const l = g.moving.get(k);
+    const l = !still && g.moving.get(k);
     return !!l && l.some(v => Math.abs(v - h) < 0.4);
   };
   return {
     /** how much of a card `half` wide to either side, standing at (x, z) on a floor at h and turned `yaw`, is in something:
      *  0 nothing. `wide`: a unicorn under her, this much to either side; what only touches her there on both sides at once
-     *  is a narrow way, and she squeezes through */
-    hits(s, x, z, h, half, yaw = 0, wide = 0) {
+     *  is a narrow way, and she squeezes through. `still`: only what never moves (a car asks for itself, and it is drawn) */
+    hits(s, x, z, h, half, yaw = 0, wide = 0, still = false) {
       const g = grids.get(s);
       if (!g) return 0;
       const cx = Math.cos(yaw),
         cz = -Math.sin(yaw);
-      let n = at(g, x, z, h) ? 1 : 0,
+      let n = at(g, x, z, h, still) ? 1 : 0,
         left = 0,
         right = 0;
       for (let d = C; d <= half + 0.001; d += C / 2) {
-        if (at(g, x + cx * d, z + cz * d, h)) n++;
-        if (at(g, x - cx * d, z - cz * d, h)) n++;
+        if (at(g, x + cx * d, z + cz * d, h, still)) n++;
+        if (at(g, x - cx * d, z - cz * d, h, still)) n++;
       }
       for (let d = half + C; d <= wide + 0.001; d += C / 2) {
-        if (at(g, x + cx * d, z + cz * d, h)) right++;
-        if (at(g, x - cx * d, z - cz * d, h)) left++;
+        if (at(g, x + cx * d, z + cz * d, h, still)) right++;
+        if (at(g, x - cx * d, z - cz * d, h, still)) left++;
       }
       return n + (left && right ? 0 : left + right);
     },

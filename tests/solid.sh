@@ -14,4 +14,7 @@ bad=$(cat "$out"/* | grep -c '^   FAIL')
 into=$(cat "$out"/* | sed -n 's/^she can stand in something at \([0-9]*\) spots/\1/p' | awk '{s += $1} END {print s + 0}')
 rm -r "$out"
 echo "solid: $n of 5 parts clean, $bad places or doors out of reach, she can stand in something at $into spots"
-[ "$n" = 5 ]
+# (0: all clean. 1: something is wrong. 2: a part did not run to its end, and what did run is clean)
+[ "$n" = 5 ] && exit 0
+[ "$bad" = 0 ] && exit 2
+exit 1

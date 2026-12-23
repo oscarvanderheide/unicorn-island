@@ -18,6 +18,7 @@ No build step: ES modules, three.js r160 from a CDN.
 
 The seams, each one place in `paper.js`:
 
+- **What is drawn is solid** (`footing.js`, 2026-12-23): the shape of a thing in her way comes from its drawing, on a grid of 0.1. `S.wall` and `S.solid` are for what is not drawn. `userData.walkIn` marks what she walks through, `live` groups are solid where they rest, `sideOn` sets have none. If she turns up where all of this shuts her in (an old save, a landing), it lets her walk out. Check: `sh tests/solid.sh`, also part of `task.sh ship`.
 - **A set** builds everything under its own group with the toolbox `S`: `floor`, `floorBox` (a floor of height `null` is a hole), `wall`, `solid`, `tap`, `figure`, `lollipop`, `pine`, `sea`, `lamp`, `door`, `play`/`stopPlay`/`walkThen`, `free`, `heightAt`, `move`, `hand`, `head`, `offer`, `glue`, `at`. A set thinks in its own measure; the stage moves what it registers to its place in the world.
 - **Gluing.** Everything that stands still is glued into one mesh per kind of paper with its colour in its corners; a thing that moves as a whole (a tree's crown, a windmill's sails) is glued inside its own group (`S.glue`). `paper()` materials are shared and never changed. Whatever moves sits in a group marked `userData.live`.
 - **Two real lights, many lamps.** A set describes lamps; the stage gives its two lights to the lit lamps nearest her. Never add or remove a light or throw a material away while playing: the graphics chip rebuilds programs and the game hitches.

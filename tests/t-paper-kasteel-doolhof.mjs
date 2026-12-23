@@ -28,7 +28,7 @@ export default async function (t) {
   // what she can walk to in each arrangement, over the real ground: from the arch, with both ramps shut
   if (!only || only === 'reach') {
     const names = ['maze', 'barrow', 'peacock', 'rabbit', 'white', 'stoneuni', 'foot', 'court'], want = { 110: 'maze barrow', '010': 'maze barrow peacock rabbit white', '000': 'maze barrow peacock foot court', '001': 'maze barrow peacock foot court', '011': 'maze barrow peacock rabbit foot court' };
-    for (const [k, w] of Object.entries(want)) { await t.ev(`__p.toyDo('doolhof', 'set', { bits: [${[...k]}] })`); const got = (await t.ev(`(() => { const p = __p.places('kasteel'), n = ${JSON.stringify(names)}, e = __p.reach(0.15, n.map(k => p[k])).extra; return n.filter((k, i) => e[i]); })()`)).join(' '); ok(got === w, `arrangement ${k}: ${got}`); }
+    for (const [k, w] of Object.entries(want)) { await t.ev(`__p.toyDo('doolhof', 'set', { bits: [${[...k]}] })`); await t.sleep(2500); const got = (await t.ev(`(() => { const p = __p.places('kasteel'), n = ${JSON.stringify(names)}, e = __p.reach(0.15, n.map(k => p[k])).extra; return n.filter((k, i) => e[i]); })()`)).join(' '); ok(got === w, `arrangement ${k}: ${got}`); }
   }
   if (!only || only === 'walk') {
     await put('maze');

@@ -6054,6 +6054,7 @@ const footing = makeFooting({
     }
     return [lo, hi];
   },
+  her: () => [girl.x, girl.z],
   tell: (s, m, cells) => footTell && footTell(s, m, cells)
 });
 // she walks past what is drawn, for this walk only (goTo)
@@ -6066,13 +6067,13 @@ const HALF = 0.26,
 /** how much of `me` standing at (x, z) on a floor at h is in something drawn (0: nothing). Only for her and her unicorn: who
  *  lives here walks as its own scene says. `half`: another width than her own (a ball) */
 function inDrawn(x, z, h, me, half = 0) {
-  if (!footOn || loose || (me !== girl && me !== uni)) return 0;
+  if (!footOn || loose || letOut || (me !== girl && me !== uni)) return 0;
   let n = 0;
   for (const s of sets) {
     if (s.sunk || x < s.box[0] || x > s.box[2] || z < s.box[1] || z > s.box[3]) continue;
     // (a doorway: the door's own card stands in it)
     if (s.doors.some(d => x > d.zone[0] && x < d.zone[2] && z > d.zone[1] && z < d.zone[3])) return 0;
-    n += footing.hits(s, x, z, h, half || HALF, camYaw, !half && ride.on ? HALF_RIDE : 0);
+    n += footing.hits(s, x, z, h, half || HALF, camYaw, !half && ride.on ? HALF_RIDE : 0, half > 0);
   }
   // (where a scene asks her to stand she may stand, close by what she does it with: at a counter, a well)
   if (n && !half && invite && Math.hypot(x - invite[0], z - invite[1]) < 0.6)
@@ -6107,6 +6108,72 @@ function free(x, z, fromH, me = girl, half = 0, was = 0) {
     for (const [cx, cz, hx, hz] of s.walls) if (Math.abs(x - cx) < hx + m && Math.abs(z - cz) < hz + m) return false;
   }
   return half < 0 || inDrawn(x, z, h, me, half) <= was;
+}
+/* Shut in: an older save, a landing or a toy may put her where what is drawn closes every way out (behind the crags on the
+   meadow's mountain, say). Wherever she turns up, a flood over the floor from her feet, a little of it a frame, looks how far
+   she can go; if she could go more than three times as far past what is drawn, it lets her through until she is out. */
+let letOut = false,
+  outJob = null,
+  outAt = [1e9, 1e9, ''],
+  outNext = 0;
+function* roomRound(x0, z0, half, most) {
+  const step = 0.25,
+    h0 = heightAt(x0, z0) ?? 0,
+    was = half < 0 ? 0 : inDrawn(x0, z0, h0, girl),
+    seen = new Set(['0,0']),
+    q = [[0, 0, h0]];
+  for (let n = 0; n < q.length && n < most; n++) {
+    if (n % 60 === 59) yield;
+    const [i, j, h] = q[n];
+    for (const [di, dj] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1]
+    ]) {
+      const a = i + di,
+        b = j + dj,
+        k = a + ',' + b;
+      if (seen.has(k)) continue;
+      const x = x0 + a * step,
+        z = z0 + b * step;
+      if (!free(x, z, h, girl, half, Math.abs(a) < 4 && Math.abs(b) < 4 ? was : 0)) continue;
+      seen.add(k);
+      q.push([a, b, heightAt(x, z)]);
+    }
+  }
+  return q.length;
+}
+function* shutIn() {
+  const x = girl.x,
+    z = girl.z,
+    now = yield* roomRound(x, z, 0, 1500);
+  if (now >= 1500) return false;
+  const most = now * 3 + 40;
+  return (yield* roomRound(x, z, -1, most)) >= most;
+}
+function stepShutIn() {
+  if (playing || flight.on || !footing.ready(set)) {
+    outJob = null;
+    outAt[0] = 1e9;
+    return;
+  }
+  // (she walks: what she could reach she still can. She turned up somewhere: look again)
+  if (Math.hypot(girl.x - outAt[0], girl.z - outAt[1]) > 0.7 || outAt[2] !== set.name) {
+    outJob = shutIn();
+    outNext = 1e9;
+  } else if (!outJob && time > outNext) outJob = shutIn();
+  outAt = [girl.x, girl.z, set.name];
+  if (!outJob) return;
+  const was = letOut;
+  letOut = false;
+  const r = outJob.next();
+  letOut = was;
+  if (!r.done) return;
+  letOut = r.value;
+  outJob = null;
+  // (let out: is she out yet? Else now and then, for a gate that has come to rest behind her)
+  outNext = time + (letOut ? 0.5 : 20);
 }
 function move(f, dx, dz) {
   const x0 = f.x,
@@ -6151,6 +6218,21 @@ function tryMove(f, dx, dz) {
       f.z += az;
       return true;
     }
+  }
+  // (only a shoulder is held, by a pole or the corner of a house: she turns it past, a little to that side as she goes)
+  if ((f === girl || f === uni) && free(f.x + dx, f.z + dz, fromH, f, -1)) {
+    const st = Math.hypot(dx, dz),
+      rx = Math.cos(camYaw),
+      rz = -Math.sin(camYaw);
+    for (const k of [0.1, 0.2, 0.3, 0.4])
+      for (const e of [1, -1]) {
+        if (!free(f.x + dx * 2 + rx * e * k, f.z + dz * 2 + rz * e * k, fromH, f, 0, was)) continue;
+        const d = e * Math.min(k, st * 0.8);
+        if (!free(f.x + rx * d, f.z + rz * d, fromH, f, 0, was)) continue;
+        f.x += rx * d;
+        f.z += rz * d;
+        return true;
+      }
   }
   return false;
 }
@@ -8451,6 +8533,7 @@ function frame(now) {
   stepSeaLife(dt);
   // what is drawn is solid: worked out bit by bit after the start, and what moves again wherever it comes to rest
   footing.step(sets, set, time < 3 ? 8 : 2);
+  stepShutIn();
   if (stepped && tick % 2 === 0) {
     const who = [
       [girl.x, girl.z],
@@ -9707,7 +9790,32 @@ window.__p = {
       return { ms: Math.round(performance.now() - t0), each };
     },
     footCells: s => footing.cells(s),
+    /** what the grids cost, a set: [longest single piece, all of it, one round of settling at its start], in ms */
+    footTime() {
+      const out = {};
+      for (const s of sets) {
+        footing.forget(s);
+        let most = 0,
+          all = 0,
+          n = 0,
+          at = 0;
+        for (let ready = false; !ready; ) {
+          const t = performance.now();
+          ready = footing.step([], s, 0);
+          const d = performance.now() - t;
+          n++;
+          if (d > most) [most, at] = [d, n];
+          all += d;
+        }
+        for (let i = 0; i < 12; i++) footing.settle(s, s.start[0], s.start[1], []);
+        const t = performance.now();
+        for (let i = 0; i < 20; i++) footing.settle(s, s.start[0], s.start[1], []);
+        out[s.name] = [most, all, (performance.now() - t) / 20, at, n].map(v => Math.round(v * 10) / 10);
+      }
+      return out;
+    },
     footOn: on => (footOn = on),
+    letOut: () => letOut,
     riding: on => (ride.on = on),
     scene,
     renderer,
