@@ -11,7 +11,7 @@ This file holds what Oscar decided for the whole game. The rest of his decisions
 | `docs/plan/look.md` | Every island its own, how things are planted, card or folded card, figures still to draw | you place, plant or draw anything (with `docs/STYLE.md`) |
 | `docs/plan/build.md` | How the code is built and where its seams are, how many islands run at once, what a frame costs, tests | you touch the stage, a seam or performance |
 | `docs/islands/<island>.md` | Each island's brief and inventory, and under "From the plan" Oscar's decisions about it | you change anything on that island |
-| `docs/characters.md` | Everyone who lives in the game, what each does when touched, who only hops, and the bar for a new interaction | you add a person or an animal, or give one something to do |
+| `docs/characters.md` | Everyone who lives in the game, what each does when touched, who only hops, and the bar for a new interaction. Ideas per island: `docs/characters-plan.md` | you add a person or an animal, or give one something to do |
 | `docs/PLAN-history.md` | The first days' logs, the pixel game's inventory, the build rounds of 27 and 28 November, the old order of work | a question goes back that far |
 
 When notes disagree, the newer one holds: a dated section over an older dated one, an island brief over its "From the plan" part.

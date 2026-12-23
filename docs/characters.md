@@ -79,8 +79,6 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | witch, harpist, woodpecker | their stories, the concert, the stuck beak | own |
 | ladybirds ×5, caterpillars ×5 | open their wings; curl up and wiggle | flock |
 
-Being changed 2026-12-22 (forest notes, forest bridge).
-
 ## Meadow (wei)
 
 | Who | Now | Is |
@@ -94,7 +92,7 @@ Being changed 2026-12-22 (forest notes, forest bridge).
 | pig (varken) | oinks, shakes off mud | thin |
 | otter | knocks with its pebble, dives | own |
 | farmer (boer) | stops hoeing and hops | hop |
-| striker and keeper (spits, keeper) | hop; the next ball flies higher. She cannot join in | hop |
+| football boys (spits, keeper) | real football: they pass, wait for her, she keeps the ball (2026-12-22) | own |
 | baker, painter, flute player, gardener | a bun; a painting in steps; a concert; wakes up | own |
 | scarecrow and its three birds | their own game | own |
 | corn hen (mais-kip) | clucks, chicks follow | thin |
@@ -102,8 +100,6 @@ Being changed 2026-12-22 (forest notes, forest bridge).
 | corn rabbit (mais-konijn) | flees twice, the third time she may pat it: hop and hearts | thin |
 | rabbits konijn1–4 | run for their holes | flock |
 | **giant (reus)** | nose, belly, toes, the bell film, a toss, a stomp. The best in the game: measure the others by it | own |
-
-Being changed 2026-12-22 (the farm).
 
 ## Beach (strand)
 
@@ -124,8 +120,7 @@ Being changed 2026-12-22 (the farm).
 | sunbather (zonnebader) | peeks, waves | thin |
 | guitarist, dancers | concert, salsa and rumba | own |
 | captain Ko | horn, hat, telescope, wheel, cannon | own |
-
-A father and his toddler are drawn (`cards4.js`) but not in the game: they wait for Oscar's OK.
+| father, toddler | dozes until she brings his sock; pours sand and claps for the castle (`beachkit.js`) | own |
 
 ## Candy island (regenboog)
 
@@ -191,6 +186,5 @@ A father and his toddler are drawn (`cards4.js`) but not in the game: they wait 
 
 ## Order
 
-Village, beach, candy island, snow, castle; meadow and forest once the work of 2026-12-22 there has landed and its new
-behaviour is in the tables. The village's ideas are in
-`docs/islands/dorp-characters-plan.md` (Oscar said go on 2026-12-23); round 1 (cat, grandma, window lady) is built, Oscar has not judged it yet.
+The village is built (all five rounds, 2026-12-23; `docs/islands/dorp-characters-plan.md`). The others are in
+`docs/characters-plan.md`, in this order: beach, candy island, snow, castle, meadow, forest, the rest.
