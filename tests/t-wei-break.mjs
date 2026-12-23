@@ -39,7 +39,12 @@ export default async function (t) {
     js(
       `(f => f && ({ x: f.x, z: f.z, y: f.y, tilt: f.tilt || 0, lean: f.lean || 0, lift: f.lift || 0, floatY: f.floatY ?? null, away: !!f.away, vis: f.g.visible }))(__p.dbg.figures.find(f => f.name === '${n}'))`
     );
-  const raap = () => toy('raap');
+  let helper = null; // who pulled last (it is forgotten once they have gone home)
+  const raap = async () => {
+    const q = await toy('raap');
+    helper = q.help || helper;
+    return q;
+  };
   const part = async (n, f) => {
     if (ONLY.length && !ONLY.includes(n)) return;
     console.log('--', n);
@@ -124,16 +129,8 @@ export default async function (t) {
       await tap('boer');
       await t.sleep(1000);
     }
-    let help = null;
-    ok(
-      await until(async () => {
-        const q = await raap();
-        help = q.help || help;
-        return q.out > 0;
-      }, 40),
-      'the turnip comes out'
-    );
-    ok(help, 'helped by ' + help);
+    ok(await until(async () => (await raap()).out > 0, 40), 'the turnip comes out');
+    ok(helper, 'helped by ' + helper);
     await t.shot('tmp-shots/b-out.png');
     ok(await until(async () => !(await raap()).phase, 40), 'and everybody goes home');
     const b = await F('boer');

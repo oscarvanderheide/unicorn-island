@@ -756,6 +756,7 @@ export function enormousTurnip(S, o) {
     knock = 0,
     again = false,
     help = null,
+    aside = false, // the unicorn has stepped out from in front of them
     lane = 0; // the z along which the last one comes round the row
   const me = {},
     sister = {
@@ -814,6 +815,7 @@ export function enormousTurnip(S, o) {
     letGo();
     if (help !== 'muis') help = null;
     crew = 0;
+    aside = false;
     to('home');
   };
   const heave = () => {
@@ -982,6 +984,15 @@ export function enormousTurnip(S, o) {
           u.walking = false;
           u.with = z;
         }
+      } else if (uniHere() && u.z > tz - 0.1 && u.z < tz + 2.5 && u.x > tx - 1.2 && u.x < SPOT.uni + 0.4) {
+        // (it stood in front of them: along the front to the end of the row, where it waits its turn)
+        u.stay = 2;
+        aside = true;
+        go(S, u, SPOT.uni + 0.5, Math.max(u.z, tz + 0.9), 2, dt);
+      } else if (aside && uniHere()) {
+        u.stay = 2;
+        u.walking = false;
+        u.face = -1;
       }
       if (crew >= 4 && help === 'muis') bend(mouse, 4);
       if (phase === 'join') {
