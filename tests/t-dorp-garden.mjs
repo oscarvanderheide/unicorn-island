@@ -104,6 +104,13 @@ export default async function (t) {
       if (!q) break;
       const a = await t.ev(`__p.point(${q[0]}, 0.15, ${q[1]})`),
         b = await t.ev('__p.point(-4.8, 0.8, 8.22)');
+      // (one that rolled under a button or the readout cannot be had from here: put in without a finger)
+      if (a[0] < 100 || a[0] > 650 || a[1] > 270 || a[1] < 80) {
+        await t.ev("__p.watch('excuse', 1)");
+        await call('waterrad', 'drop', 0, 0.5);
+        await t.sleep(900);
+        continue;
+      }
       await mouse('mousePressed', ...a);
       for (let i = 1; i <= 8; i++) {
         await mouse('mouseMoved', a[0] + ((b[0] - a[0]) * i) / 8, a[1] + ((b[1] - a[1]) * i) / 8);
