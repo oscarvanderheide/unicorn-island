@@ -18,7 +18,9 @@ h2{margin:34px 0 0;text-align:center;font-size:17px;letter-spacing:.04em;color:#
 <h2>op de telefoon</h2><div id="phone" class="row"></div>
 <script type="module">
 import { ANIMALS } from './animals.js';
-import { THINGS } from './things.js';
+import { THINGS as DINGEN } from './things.js';
+import { HATS } from './pondfolk.js';
+const THINGS = { ...DINGEN, ...HATS }; // (and what the pond puts on the duck's head)
 import { FIGS, cutout, paperCanvas } from './figures.js';
 const grain = paperCanvas(512, 7);
 const bg = paperCanvas(512, 3, 1200, 1.3);

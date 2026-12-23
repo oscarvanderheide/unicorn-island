@@ -37,7 +37,7 @@ export function matOf(key, D, v = 0) {
 /** a card glued onto figure f's own card. `at(frame)` gives the point of f's drawing (drawing units) it is glued at, or
  *  null where it is not shown in that drawing; it stands `size` tall, its point `anchor` ([0..1, 0..1] of the card, from
  *  the top left) on that point, turned `rot`. Gives back { set(key, D, v), off(), step() } */
-export function glued(f, at, size, anchor = [0.5, 1], rot = 0) {
+export function glued(f, at, size, anchor = [0.5, 1], rot = 0, front = 0.012) {
   let mesh = null,
     D = null,
     own = null; // (a material of its own, for a wearer cut at the water: the shared one stays whole)
@@ -73,7 +73,7 @@ export function glued(f, at, size, anchor = [0.5, 1], rot = 0) {
       if (cut && cut.length && !own) mesh.material = own = mesh.material.clone();
       if (own) own.clippingPlanes = cut && cut.length ? cut : null;
       // (in front of the wearer's card by a hair: the figure's card is at 0, and her drawing faces +z)
-      mesh.position.set((p[0] / f.w - 0.5) * f.W, (1 - p[1] / f.h) * f.H, 0.012);
+      mesh.position.set((p[0] / f.w - 0.5) * f.W, (1 - p[1] / f.h) * f.H, front);
     }
   };
   return me;

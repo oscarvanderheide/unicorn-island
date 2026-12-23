@@ -1363,7 +1363,9 @@ function drawTuinman(g, f) {
 /* ---------- the fisherman ---------- */
 // in a yellow raincoat and sou'wester, a white beard, sitting on a wooden crate with his rod out over the water (the line hangs at x = PEOPLE.visser.line).
 // 0 waits, 1 a bite: the rod bends, he leans back, eyes wide, 2 holds up a small silver fish, proud, 3 holds up an old boot and scratches his head
-const VISSER_LINE = 352;
+// 4 a duck has come up under his float: a bite, and the line stops at its head; 5 he laughs about it
+const VISSER_LINE = 352,
+  VISSER_DUCK = 176;
 function drawVisser(g, f) {
   const cx = 96,
     [sk, sk2] = SKIN.sun,
@@ -1377,8 +1379,9 @@ function drawVisser(g, f) {
     wood2 = '#A9825A',
     rodc = '#8D6A48',
     LX = VISSER_LINE;
-  const bite = f === 1,
-    got = f >= 2,
+  const duck = f === 4,
+    bite = f === 1 || duck,
+    got = f === 2 || f === 3,
     lean = bite ? -0.14 : got ? -0.04 : 0;
   // the crate
   piece(
@@ -1454,8 +1457,9 @@ function drawVisser(g, f) {
   piece(g, rodc, strip(rod, 2.4));
   piece(g, '#4B3D3D', E(...at(got ? 0.12 : 0.06), 5.5, 5.5), 0.5);
   if (!got) {
-    piece(g, '#4B3D3D', C(LX, tip[1], LX, 282, 1.1), 0.3);
-    if (bite) piece(g, '#9CCDE6', U(E(LX - 9, 268, 3, 4.5), E(LX + 9, 264, 3, 4.5), E(LX + 2, 256, 2.6, 4)), 0.4);
+    piece(g, '#4B3D3D', C(LX, tip[1], LX, duck ? VISSER_DUCK : 282, 1.1), 0.3);
+    if (duck);
+    else if (bite) piece(g, '#9CCDE6', U(E(LX - 9, 268, 3, 4.5), E(LX + 9, 264, 3, 4.5), E(LX + 2, 256, 2.6, 4)), 0.4);
     else {
       piece(g, WHITE, E(LX, 262, 6.5, 8), 0.5);
       piece(g, '#E0625C', E(LX, 258, 6.5, 5), 0.4);
@@ -1485,8 +1489,8 @@ function drawVisser(g, f) {
     );
     head(g, cx + 6, 106, f === 3 ? 0.1 : f === 2 ? -0.08 : 0, {
       skin: [sk, sk2],
-      eyes: bite || f === 3 ? 'wide' : f === 2 ? 'glad' : 'open',
-      mouth: bite ? 'oh' : f === 3 ? 'hm' : f === 2 ? 'laugh' : 'smile',
+      eyes: bite || f === 3 ? 'wide' : f === 2 || f === 5 ? 'glad' : 'open',
+      mouth: bite ? 'oh' : f === 3 ? 'hm' : f === 2 || f === 5 ? 'laugh' : 'smile',
       back: (_, r) =>
         piece(
           g,
@@ -1874,11 +1878,12 @@ export const PEOPLE = {
     w: 382,
     h: 300,
     draw: drawVisser,
-    frames: 4,
+    frames: 6,
     size: 1.5,
-    does: ['wait', 'bite', 'fish', 'boot'],
+    does: ['wait', 'bite', 'fish', 'boot', 'a duck', 'laughs'],
     seat: [96, 232],
-    line: VISSER_LINE
+    line: VISSER_LINE,
+    duckAt: VISSER_DUCK
   },
   schilder: {
     w: 272,

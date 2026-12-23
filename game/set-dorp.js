@@ -33,7 +33,7 @@ import { swing, slide, seesaw, plane } from './toys.js';
 import { dog, ball } from './dog.js';
 import { sprinkler } from './sprinkler.js';
 import { sandKids } from './sandkids.js';
-import { duck, butterfly } from './critters.js';
+import { butterfly } from './critters.js';
 import { pondSecret } from './pondsecret.js';
 import { flowerGarden } from './flowerplot.js';
 import { greenhouse } from './greenhouse.js';
@@ -42,7 +42,9 @@ import { looseFruit } from './loosefruit.js';
 import { appleRun } from './applerun.js';
 import { RUN } from './rolling.js';
 import { grandma, fisher, player, father } from './folk.js';
-import { dolphin, turtle } from './critters2.js';
+import { dolphin } from './critters2.js';
+import { tortoise } from './tortoise.js';
+import { hatDuck, brood } from './pondfolk.js';
 import { inOval } from './flora.js';
 import { hammock } from './hammock.js';
 import { STORY } from './story.js';
@@ -1272,8 +1274,34 @@ export default {
     let theSprinkler = null;
     const WAY_PTS = Object.values(WAYS).flatMap(([line]) => line);
     const live = {
-      eend1: duck(S, ...pondSpots[0], 'eend1', pondSpots),
-      eend2: duck(S, ...pondSpots[1], 'eend2', [pondSpots[1], pondSpots[2], pondSpots[3], pondSpots[0]])
+      eend1: hatDuck(S, 'eend1', pondSpots, {
+        fisher: {
+          free: () => folk.visser.free(),
+          lineEnd: () => folk.visser.lineEnd(),
+          duck: on => folk.visser.duck(on)
+        },
+        centre: [pcx, pcz],
+        rowing: () => live.eend2.rowing(),
+        others: () => live.eend2.where(),
+        away: () => secret.state().diving
+      }),
+      // (the mother, and her four behind the reeds at the pond's far edge)
+      eend2: brood(S, 'eend2', {
+        spots: [pondSpots[1], pondSpots[2], pondSpots[3], pondSpots[0]],
+        reeds: [pcx - 0.9, pcz - 2.25],
+        lap: [
+          [pcx - 0.8, pcz - 1.3],
+          [pcx - 1.5, pcz - 0.3],
+          [pcx - 0.9, pcz + 1.0],
+          [pcx + 0.5, pcz + 1.3],
+          [pcx + 1.6, pcz + 0.6],
+          [pcx + 1.2, pcz - 0.7],
+          [pcx - 0.1, pcz - 1.3]
+        ],
+        centre: [pcx, pcz],
+        others: () => live.eend1.where(),
+        away: () => secret.state().diving
+      })
     };
     // the pond's secret: with the snorkel, a jump from the south bank into the ring, and up she comes with something
     // funny (pondsecret.js)
@@ -1283,14 +1311,14 @@ export default {
       const [u, v] = POND[(i + 1) % POND.length];
       if (x > ringX !== u > ringX) bankZ = Math.max(bankZ, z + ((v - z) * (ringX - x)) / (u - x));
     });
-    // (a tortoise on the islet's lawn: a tap and it tucks in, then plods to its next spot; Oscar, 2026-12-22: another
+    // (a tortoise on the islet's lawn: a tap and it tucks in, comes out the wrong way round, tortoise.js, then plods to its next spot; Oscar, 2026-12-22: another
     // animal here. The spots stay south of the door's front)
     const SPOTS = [
       [HUT[0] - 1.5, HUT[1] + 2.3],
       [HUT[0] + 0.3, HUT[1] + 3.3],
       [HUT[0] + 2.0, HUT[1] + 2.8]
     ];
-    live.schildpad = turtle(S, ...SPOTS[0], SPOTS);
+    live.schildpad = tortoise(S, ...SPOTS[0], SPOTS);
     const secret = pondSecret(S, [ringX, pcz + 0.05], H_GRASS, [ringX, bankZ + 0.4], [live.eend1.f, live.eend2.f]);
 
     const flies = {
@@ -1705,15 +1733,7 @@ export default {
       under: decks
     });
     // reeds at the duck pond's far edge, and the ducklings behind them
-    const theReeds = reeds(S, pcx - 0.9, H_GRASS, pcz - 1.95, [
-      [pcx - 0.8, pcz - 1.3],
-      [pcx - 1.5, pcz - 0.3],
-      [pcx - 0.9, pcz + 1.0],
-      [pcx + 0.5, pcz + 1.3],
-      [pcx + 1.6, pcz + 0.6],
-      [pcx + 1.2, pcz - 0.7],
-      [pcx - 0.1, pcz - 1.3]
-    ]);
+    const theReeds = reeds(S, pcx - 0.9, H_GRASS, pcz - 1.95, live.eend2);
     // a nest of card on the sill of the window lady's other window, clear of her roof (on the gutter it was half inside
     // the roof: Oscar, 2026-12-21)
     const nw = HOUSES.raam.wins[1],
@@ -2121,7 +2141,9 @@ export default {
           fx: 0.5,
           fz: 0.45,
           span: 11.5,
-          rise: 0.4
+          rise: 0.4,
+          dof: 0.8,
+          range: 2.6
         }, // the pond: from its near bank, the reeds, the ducks and the fisherman across the water
         { name: 'plein', zone: [-6.2, -3.2, 8.2, 4.7], ax: 1.0, az: -1.1, fx: 0.75, fz: 0.7, span: 13, rise: 0.27 }, // the square: it settles as she clears the corner, the fountain just below the middle
         {

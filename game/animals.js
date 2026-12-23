@@ -305,7 +305,8 @@ function drawVarken(g, f) {
   }
 }
 
-// the white duck on the pond, drawn from the waterline up. 0 floats, 1 dives: head down, round bottom and tail in the air, feet paddling
+// the white duck on the pond, drawn from the waterline up. 0 floats, 1 dives: head down, round bottom and tail in the air, feet paddling,
+// 2 quacks, 3 looks up at what is on its head, 4 eyes wide (the pond's jokes, pondfolk.js)
 function drawEend(g, f) {
   const w = '#FCF8F1',
     w2 = '#E2D6C1',
@@ -411,18 +412,55 @@ function drawEend(g, f) {
     ]),
     0.7
   );
-  piece(
-    g,
-    o,
-    S([
-      [109, 41],
-      [129, 45],
-      [129, 51],
-      [109, 54]
-    ]),
-    0.6
-  );
-  eye(g, 98, 41, 4.4);
+  if (f === 2)
+    // the beak wide open
+    piece(
+      g,
+      o,
+      U(
+        S([
+          [108, 43],
+          [130, 32],
+          [132, 38],
+          [111, 50]
+        ]),
+        S([
+          [108, 49],
+          [127, 55],
+          [124, 61],
+          [107, 56]
+        ])
+      ),
+      0.6
+    );
+  else if (f === 3)
+    // the beak up in the air
+    piece(
+      g,
+      o,
+      S([
+        [106, 34],
+        [125, 24],
+        [130, 30],
+        [112, 48]
+      ]),
+      0.6
+    );
+  else
+    piece(
+      g,
+      o,
+      S([
+        [109, 41],
+        [129, 45],
+        [129, 51],
+        [109, 54]
+      ]),
+      0.6
+    );
+  if (f === 4) ink(g, '#fff', E(98, 41, 8, 8.5));
+  if (f === 4) eye(g, 99, 41, 3.6);
+  else eye(g, f === 3 ? 97 : 98, f === 3 ? 37 : 41, 4.4);
   cheek(g, 95, 52, 6, 4);
 }
 
@@ -934,7 +972,14 @@ export const ANIMALS = {
   kip: { w: 132, h: 112, draw: drawKip, frames: 4, size: 0.55, does: ['stand', 'walk', 'walk', 'nest'] },
   kuiken: { w: 88, h: 78, draw: drawKuiken, frames: 3, size: 0.3, does: ['stand', 'walk', 'walk'] },
   varken: { w: 184, h: 136, draw: drawVarken, frames: 4, size: 0.75, does: ['stand', 'walk', 'walk', 'mud'] },
-  eend: { w: 140, h: 112, draw: drawEend, frames: 2, size: 0.6, does: ['float', 'dive'] },
+  eend: {
+    w: 140,
+    h: 112,
+    draw: drawEend,
+    frames: 5,
+    size: 0.6,
+    does: ['float', 'dive', 'quack', 'looks up', 'eyes wide']
+  },
   egel: { w: 136, h: 90, draw: drawEgel, frames: 4, size: 0.45, does: ['stand', 'walk', 'walk', 'ball'] },
   uil: { w: 156, h: 138, draw: drawUil, frames: 3, size: 0.7, does: ['awake', 'asleep', 'hoot'] },
   eekhoorn: { w: 160, h: 124, draw: drawEekhoorn, frames: 4, size: 0.6, does: ['sit', 'run', 'run', 'acorn'] },

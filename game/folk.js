@@ -470,12 +470,24 @@ export function fisher(S, x, z, face = -1) {
     S.sfx.hello();
     return true;
   };
-  f.act = () => f.setFrame(mode === 'bite' ? 1 : mode === 'fish' ? 2 : mode === 'boot' ? 3 : 0);
+  f.act = () =>
+    f.setFrame(
+      mode === 'bite' ? 1 : mode === 'fish' ? 2 : mode === 'boot' ? 3 : mode === 'duck' ? 4 : mode === 'laugh' ? 5 : 0
+    );
   return {
     f,
     state: () => ({ frame: f.frame, caught: n, mode }),
+    /* the pond's duck comes up under his float (pondfolk.js): he thinks he has a bite, and holds on for as long as it lasts */
+    free: () => !mode,
+    // (where the end of his line hangs when the duck has it)
+    lineEnd: () => f.point([PEOPLE.visser.line, PEOPLE.visser.duckAt]),
+    duck(on) {
+      mode = on ? 'duck' : 'laugh';
+      t = 0;
+      if (!on) plop(8);
+    },
     step({ dt }) {
-      if (!mode) return;
+      if (!mode || mode === 'duck') return;
       t += dt;
       if (mode === 'bite' && t > 0.9) {
         n++;

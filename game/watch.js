@@ -445,7 +445,17 @@ export function makeWatch(on) {
         for (let j = i + 1; j < shown.length; j++) {
           const b = shown[j];
           if (b.flat || b.H < 0.3) continue;
-          if (s.together(a, b) || a.bubble || b.bubble || a.fx || b.fx || a.with === b || b.with === a || asOne(a, b))
+          if (
+            s.together(a, b) ||
+            a.bubble ||
+            b.bubble ||
+            a.fx ||
+            b.fx ||
+            a.with === b ||
+            b.with === a ||
+            (a.with && a.with === b.with) ||
+            asOne(a, b)
+          )
             continue;
           const ex = b.x - a.x,
             ez = b.z - a.z;

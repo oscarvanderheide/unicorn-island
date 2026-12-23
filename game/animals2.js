@@ -603,6 +603,153 @@ function drawSchildpad(g, f) {
   g.restore();
 }
 
+// the village's tortoise (the sea turtle is the beach's): a high ochre dome, round feet, a wrinkled neck, from the side.
+// 0 stands, 1-2 walks, 3 pulled in, two eyes in the dark of the front door, 4 pulled in deep, both doors dark, 5 the head
+// has come out at the back and looks out, 6 it notices: eyes wide, 7-8 legs so fast they are a fan, 9 sat down, puffed out
+function drawLandschildpad(g, f) {
+  const sh = '#C79A4E',
+    sh2 = '#A67B3A',
+    pat = '#E6C684',
+    sk = '#B9B583',
+    sk2 = '#9A9668',
+    dark = '#5A4327',
+    sw = step(f),
+    tuck = f >= 3 && f <= 6,
+    fast = f === 7 || f === 8,
+    sit = f === 9;
+  // a head on its neck, looking right from (x, y), the neck's root at (nx, ny); `how`: 'open', 'wide', 'shut'
+  const headAt = (nx, ny, x, y, how) => {
+    piece(g, sk, U(C(nx, ny, x - 6, y + 5, 11, 11), E(x, y, 19, 16)));
+    line(g, sk2, 1.8, [
+      [nx + (x - nx) * 0.4, ny - 8],
+      [nx + (x - nx) * 0.46, ny + 5]
+    ]);
+    if (how === 'shut')
+      line(g, '#33262E', 2.4, [
+        [x - 1, y - 4],
+        [x + 4, y - 2.5],
+        [x + 9, y - 4]
+      ]);
+    else {
+      if (how === 'wide') ink(g, '#FCF8F1', E(x + 4, y - 4, 8, 8.5));
+      eye(g, x + (how === 'wide' ? 5 : 5), y - 4, how === 'wide' ? 4 : 4.4);
+    }
+    cheek(g, x - 4, y + 6, 5.5, 3.8);
+    if (how === 'wide') ink(g, '#4B3D3D', E(x + 12, y + 7, 2.6, 3));
+    else smile(g, x + 9, y + 5, 4);
+  };
+  // one leg from the hip, `a` the lean forward
+  const leg = (x, a, c, l = 20) =>
+    piece(g, c, U(C(x, 100, x + Math.sin(a) * l, 100 + Math.cos(a) * l - 5, 8.5, 8)), 0.6);
+  g.save();
+  if (sit) {
+    g.translate(84, 112);
+    g.rotate(-0.5);
+    g.translate(-84, -112);
+  } else if (tuck) g.translate(0, 13);
+  else if (fast) g.translate(0, -7);
+  if (!tuck && !fast) {
+    leg(92, sit ? 0.5 : -sw * 0.42, sk2);
+    leg(138, sit ? 0.75 : sw * 0.42, sk2);
+  }
+  if (!tuck)
+    piece(
+      g,
+      sk,
+      S([
+        [66, 98],
+        [44, 104],
+        [44, 104],
+        [64, 109]
+      ])
+    );
+  if (!tuck) headAt(152, 94, fast ? 194 : 188, fast ? 82 : 76, sit ? 'shut' : 'open');
+  if (sit)
+    piece(
+      g,
+      '#EE98B0',
+      S([
+        [198, 82],
+        [206, 86],
+        [203, 97],
+        [196, 93]
+      ]),
+      0.5
+    );
+  if (f === 5 || f === 6) {
+    g.save();
+    g.translate(222, 0);
+    g.scale(-1, 1);
+    headAt(150, 92, 188, 82, f === 6 ? 'wide' : 'open');
+    g.restore();
+  }
+  piece(g, CREAM, C(70, 105, 152, 105, 6.5));
+  piece(
+    g,
+    sh,
+    S([
+      [54, 105],
+      [54, 105],
+      [58, 70],
+      [82, 42],
+      [111, 34],
+      [140, 42],
+      [164, 70],
+      [168, 105],
+      [168, 105]
+    ])
+  );
+  // the plates: one on top, two rings of them down the sides
+  for (const pts of [
+    [
+      [98, 44],
+      [124, 44],
+      [132, 60],
+      [111, 70],
+      [90, 60]
+    ],
+    [
+      [84, 64],
+      [106, 75],
+      [104, 91],
+      [80, 91],
+      [71, 77]
+    ],
+    [
+      [138, 64],
+      [151, 77],
+      [142, 91],
+      [118, 91],
+      [116, 75]
+    ]
+  ])
+    piece(g, pat, P(pts), 0.35);
+  for (const [x, y] of [
+    [111, 57],
+    [89, 80],
+    [133, 80]
+  ])
+    ink(g, sh2, E(x, y, 5, 4));
+  piece(g, sh2, C(60, 102, 162, 102, 5), 0.5);
+  if (tuck) {
+    // (the front door on the right, the back door on the left)
+    ink(g, dark, E(153, 93, 9, 8));
+    if (f !== 5 && f !== 6) ink(g, dark, E(69, 93, 8, 7));
+    if (f === 3) ink(g, '#fff', U(E(150, 92, 1.9, 2.2), E(157, 92, 1.9, 2.2)));
+  } else if (fast) {
+    // (two fans of legs, in front of the shell)
+    for (const x of [82, 142])
+      for (let n = 0; n < 6; n++) {
+        const a = -1.3 + n * 0.47 + (f === 8 ? 0.24 : 0);
+        piece(g, n % 2 ? sk2 : '#CFCBA4', C(x, 102, x + Math.sin(a) * 27, 102 + Math.cos(a) * 17, 4.5, 6), 0.4);
+      }
+  } else if (!fast) {
+    leg(80, sit ? 0.95 : sw * 0.42, sk);
+    leg(150, sit ? 0.35 : -sw * 0.42, sk, sit ? 17 : 20);
+  }
+  g.restore();
+}
+
 // the dolphin, leaping: one arched body, turned about the middle of the card. 0 rises out of the water (nose up), 1 is at the top (level, most arched), 2 dives back in (nose down).
 // No water on the card: the game adds the splash. She turns about (128, 112) in every frame: put that point of the three cards on the arc of her leap
 function drawDolfijn(g, f) {
@@ -2091,6 +2238,25 @@ export const ANIMALS2 = {
   },
   meeuw: { w: 180, h: 148, draw: drawMeeuw, frames: 4, size: 0.7, does: ['stand', 'wings up', 'wings down', 'fish'] },
   schildpad: { w: 190, h: 128, draw: drawSchildpad, frames: 4, size: 0.5, does: ['stand', 'walk', 'walk', 'tucked'] },
+  landschildpad: {
+    w: 222,
+    h: 132,
+    draw: drawLandschildpad,
+    frames: 10,
+    size: 0.62,
+    does: [
+      'stand',
+      'walk',
+      'walk',
+      'eyes in the dark',
+      'deep in',
+      'out at the back',
+      'it notices',
+      'fast',
+      'fast',
+      'sat down'
+    ]
+  },
   dolfijn: { w: 240, h: 240, draw: drawDolfijn, frames: 3, size: 1.3, does: ['rise', 'top', 'dive'] },
   zeehond: { w: 198, h: 160, draw: drawZeehond, frames: 3, size: 0.8, does: ['lie', 'clap', 'ball'] },
   konijn: { w: 176, h: 176, draw: drawKonijn, frames: 4, size: 0.6, does: ['sit', 'hop', 'land', 'peek'] },

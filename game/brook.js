@@ -34,7 +34,14 @@ function track(pts) {
     at(d) {
       const s = segs.find(q => d <= q.at + q.l) || segs[segs.length - 1],
         u = Math.max(0, Math.min(1, (d - s.at) / s.l));
-      return [s.ax + (s.bx - s.ax) * u, s.ay + (s.by - s.ay) * u, s.az + (s.bz - s.az) * u, (s.bx - s.ax) / s.l, (s.bz - s.az) / s.l, s];
+      return [
+        s.ax + (s.bx - s.ax) * u,
+        s.ay + (s.by - s.ay) * u,
+        s.az + (s.bz - s.az) * u,
+        (s.bx - s.ax) / s.l,
+        (s.bz - s.az) / s.l,
+        s
+      ];
     }
   };
 }
@@ -143,7 +150,12 @@ export function paperBoat(S, o) {
         if (girl.views.side) girl.view = 'side';
         girl.poseName = 'hold';
         // (bending to the water as she lowers it, and up again)
-        const bend = t < HOLD ? 0 : t < LOWER ? ease((t - HOLD) / (LOWER - HOLD)) : 1 - ease(Math.min(1, (t - LOWER) / (DONE - LOWER)));
+        const bend =
+          t < HOLD
+            ? 0
+            : t < LOWER
+              ? ease((t - HOLD) / (LOWER - HOLD))
+              : 1 - ease(Math.min(1, (t - LOWER) / (DONE - LOWER)));
         girl.lean = -face * bend * 0.45;
         girl.lift = -bend * 0.12;
         const h = S.hand();
@@ -189,7 +201,13 @@ export function paperBoat(S, o) {
   });
   return {
     g,
-    state: () => ({ sailing: d >= 0, d: +Math.max(d, 0).toFixed(2), of: +path.L.toFixed(2), sunk: sink >= 1, at: [g.position.x, g.position.z] }),
+    state: () => ({
+      sailing: d >= 0,
+      d: +Math.max(d, 0).toFixed(2),
+      of: +path.L.toFixed(2),
+      sunk: sink >= 1,
+      at: [g.position.x, g.position.z]
+    }),
     /** (for tests) as a tap on it */
     tap: () => g.traverse(q => q.userData.tap && q.userData.tap()),
     step({ dt, tick }) {
@@ -235,7 +253,11 @@ export function paperBoat(S, o) {
  *  through a bed of them (the banks of the duck pond's outlet) */
 export function rushes(S, x, y, z, seed = 1) {
   const g = new THREE.Group(),
-    green = [paper('#6f9a4e', { side: THREE.DoubleSide }), paper('#5d8742', { side: THREE.DoubleSide }), paper('#86ab5c', { side: THREE.DoubleSide })],
+    green = [
+      paper('#6f9a4e', { side: THREE.DoubleSide }),
+      paper('#5d8742', { side: THREE.DoubleSide }),
+      paper('#86ab5c', { side: THREE.DoubleSide })
+    ],
     brown = paper('#7a5236');
   g.position.set(x, y, z);
   S.root.add(g);
@@ -264,11 +286,15 @@ export function rushes(S, x, y, z, seed = 1) {
   return g;
 }
 
-/** a clump of reeds at (x, y, z) at the water's edge, and four ducklings hiding behind it (just north, out of the
- *  camera's sight). lap: [[x, z], ...] the way round the pond they paddle, from the reeds and back to them */
-export function reeds(S, x, y, z, lap) {
+/** a clump of reeds at (x, y, z) at the water's edge. `young`: the ducklings that live behind it (pondfolk.js brood):
+ *  a tap on the reeds, and out they come for a round of the pond */
+export function reeds(S, x, y, z, young) {
   const g = new THREE.Group(),
-    green = [paper('#6f9a4e', { side: THREE.DoubleSide }), paper('#5d8742', { side: THREE.DoubleSide }), paper('#86ab5c', { side: THREE.DoubleSide })],
+    green = [
+      paper('#6f9a4e', { side: THREE.DoubleSide }),
+      paper('#5d8742', { side: THREE.DoubleSide }),
+      paper('#86ab5c', { side: THREE.DoubleSide })
+    ],
     brown = paper('#7a5236'),
     blades = [];
   g.position.set(x, y, z);
@@ -300,83 +326,43 @@ export function reeds(S, x, y, z, lap) {
     g.add(pivot);
     blades.push({ pivot, lean: pivot.rotation.z, side: bx < 0 ? -1 : 1 });
   }
-  const home = [x, z - 0.3],
-    kids = [0, 1, 2, 3].map(i => {
-      const f = S.figure('eendje' + i, PROPS3.eendje);
-      f.x = home[0] - 0.3 + i * 0.2;
-      f.z = home[1] - 0.05 * i;
-      f.floatY = f.y = y + 0.035;
-      f.face = 1;
-      return { f, trail: 0 };
-    });
-  const pts = [home, ...lap, home];
-  let segL = [],
-    L = 0;
-  for (let i = 1; i < pts.length; i++) {
-    const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-    segL.push(l);
-    L += l;
-  }
-  const along = d => {
-    d = Math.max(0, Math.min(L, d));
-    for (let i = 0; i < segL.length; i++) {
-      if (d <= segL[i] || i === segL.length - 1) {
-        const u = Math.min(1, d / segL[i]);
-        return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u, Math.sign(pts[i + 1][0] - pts[i][0])];
-      }
-      d -= segL[i];
-    }
-  };
-  let out = -1,
-    part = 0,
+  let part = 0,
     rustle = 3,
     wig = 0,
     peep = 0;
   S.tap(g, () => {
-    if (out >= 0) return;
-    out = 0;
     part = 1;
+    wig = Math.max(wig, 0.4);
+    young.outing();
     S.sfx.rustle && S.sfx.rustle();
     setTimeout(() => S.sfx.peep && S.sfx.peep(), 400);
   });
   return {
     g,
-    kids,
-    state: () => ({ out: out >= 0, d: +Math.max(out, 0).toFixed(2), of: +L.toFixed(2), at: kids.map(k => [+k.f.x.toFixed(2), +k.f.z.toFixed(2)]) }),
+    kids: young.kids,
+    state: () => young.row(),
     tap: () => g.traverse(q => q.userData.tap && q.userData.tap()),
     step({ dt, tick }) {
       // the reeds sway; now and then a rustle and a peep from behind them (more often when she is near)
       rustle -= dt;
-      if (rustle <= 0 && out < 0) {
+      if (rustle <= 0 && young.home()) {
         rustle = near(S, x, z, 6) ? 4 + Math.random() * 3 : 9 + Math.random() * 6;
         wig = 0.8;
         if (near(S, x, z, 8)) S.sfx.peep && S.sfx.peep();
       }
       wig = Math.max(0, wig - dt);
-      part = out >= 0 && out < L - 0.8 ? Math.min(1, part + dt * 2) : Math.max(0, part - dt);
+      part = young.open() ? Math.min(1, part + dt * 2) : Math.max(0, part - dt);
       for (const b of blades)
-        b.pivot.rotation.z = b.lean + Math.sin(tick * 0.05 + b.lean * 9) * 0.04 + Math.sin(wig * 25) * wig * 0.12 - b.side * part * 0.35;
-      if (out >= 0) {
-        // a row: mother's little ones one after the other, a peep now and then
-        out += dt * 0.5;
+        b.pivot.rotation.z =
+          b.lean + Math.sin(tick * 0.05 + b.lean * 9) * 0.04 + Math.sin(wig * 25) * wig * 0.12 - b.side * part * 0.35;
+      if (young.row().out) {
+        // a peep now and then as they go round
         peep -= dt;
         if (peep <= 0) {
           peep = 2 + Math.random() * 2;
-          if (near(S, kids[0].f.x, kids[0].f.z, 9)) S.sfx.peep && S.sfx.peep();
+          if (near(S, young.kids[0].f.x, young.kids[0].f.z, 9)) S.sfx.peep && S.sfx.peep();
         }
-        kids.forEach((k, i) => {
-          const [kx, kz, dir] = along(out - i * 0.42);
-          k.f.x = kx + (out - i * 0.42 <= 0 ? -0.3 + i * 0.2 : 0);
-          k.f.z = kz;
-          if (dir) k.f.face = dir;
-          k.f.setFrame(Math.floor(tick / 20 + i) % 7 === 0 ? 1 : 0);
-          k.f.tilt = Math.sin(tick * 0.2 + i) * 0.06;
-        });
-        if (out - 3 * 0.42 >= L) {
-          out = -1;
-          rustle = 12;
-        }
-      } else for (const k of kids) k.f.setFrame(0);
+      }
     }
   };
 }
