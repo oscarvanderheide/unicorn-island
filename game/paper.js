@@ -866,8 +866,11 @@ const atCastle = (x, z) => [ORIGIN.kasteel[0] + x, ORIGIN.kasteel[1] + z];
 /** where the birdwatcher hides on each island (the world's measure), a few steps from the birds he watches (watcher.js) */
 const WATCH = {
   dorp: [-22.9, 7.9], // (the park, on the duck pond's near bank at its south-west: 2026-12-20, the walk from home)
-  bos: [3.8, -38.2],
-  wei: [47.55, -5.07], // (on the corn's ragged margin in the north-east, by the poppies: 2026-12-20, the meadow walked west to east)
+  // (2026-12-23: a fir among the firs, on the beech clearing's east side between two ways. He was in the wood by the east
+  // way, where a bush and the pines hid him)
+  bos: [0.0, -39.2],
+  // (2026-12-23: in the open at the corn's edge, below the farmer's row; he was in the corn, and nobody saw him)
+  wei: [49.9, 4.6],
   strand: [50.35, 38.35], // (at the big dune's foot, beside the sandpipers he watches: 2026-12-22)
   regenboog: [171.45, 74.73], // (by the flamingos' pond at the town's east bend: set-regenboog.js)
   // (on the north path by the lake, watching the swans)

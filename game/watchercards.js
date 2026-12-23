@@ -591,6 +591,7 @@ const POSES = {
     snowy(g, { arms: ARMS.hold, over: true });
   },
   joy: g => snowy(g, { legs: 'spread', arms: ARMS.up, eyes: 'shut' }),
+  snowWave: g => snowy(g, { arms: ARMS.wave }),
   cold: g => snowy(g, { arms: HUG, eyes: 'shut', mouth: 'flat', over: true })
 };
 const NAMES = Object.keys(POSES);
