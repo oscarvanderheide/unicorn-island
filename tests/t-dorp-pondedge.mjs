@@ -28,7 +28,7 @@ export default async function (t) {
     await t.ev(`__p.tap('visser')`); await t.ev(`__p.tap('eend1')`); ok((await t.ev(`__p.toy('eend1')`)).kind === 'lelie', 'busy when the duck goes down: another hat');
   } else {
     await t.ev(`__p.placeAt(-20.5, 6.6)`); await t.sleep(2500);
-    await t.ev(`__p.gear({ worn: { eend1: { kind: 'roos', v: 0 }, eend2: 'laars', eendje3: 'sok' } })`); await t.sleep(600); await t.shot('tmp-shots/edge-gift0.png');
+    await t.ev(`__p.gear({ worn: { eend1: { kind: 'tulip', v: 0 }, eend2: 'laars', eendje3: 'sok' } })`); await t.sleep(600); await t.shot('tmp-shots/edge-gift0.png');
     const a = await film(t, { every: 0.45, n: 24, cols: 6, crop, info });
     await t.ev(`__p.tap('eend1')`); await t.ev(`__p.tap('eend2')`); await until(`__p.toy('eend2').aboard === 4`); await t.sleep(700); await t.shot('tmp-shots/edge-gift1.png'); await a.save('tmp-shots/edge-gift.jpg');
     ok(await until(idle, 40), 'everybody idle again');

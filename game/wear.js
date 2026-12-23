@@ -57,6 +57,8 @@ export function wearing(S) {
     let per = heads.get(f.spec);
     if (!per) heads.set(f.spec, (per = []));
     if (per[frame] !== undefined) return per[frame];
+    // (a drawing that says itself where the top of its head is, by frame; null: no head to be seen)
+    if (f.spec.heads) return (per[frame] = f.spec.heads[frame] ?? null);
     const hint = HEADS[S.baseOf(f.name)] || HEAD[S.typeOf(f)] || HEAD.person;
     if (!Array.isArray(hint)) return (per[frame] = [hint.at[0] * f.w, hint.at[1] * f.h]);
     const w = Math.ceil(f.w),

@@ -458,7 +458,10 @@ function drawEend(g, f) {
       ]),
       0.6
     );
-  if (f === 4) ink(g, '#fff', E(98, 41, 8, 8.5));
+  if (f === 4) {
+    ink(g, '#CDBFA6', E(98, 40, 10, 10.5));
+    ink(g, '#fff', E(98, 40, 8.4, 9));
+  }
   if (f === 4) eye(g, 99, 41, 3.6);
   else eye(g, f === 3 ? 97 : 98, f === 3 ? 37 : 41, 4.4);
   cheek(g, 95, 52, 6, 4);
@@ -977,7 +980,8 @@ export const ANIMALS = {
     h: 112,
     draw: drawEend,
     frames: 5,
-    size: 0.6,
+    heads: [[92, 27], null, [92, 27], [88, 20], [92, 27]],
+    /* (what it wears, wear.js: head down there is none to be seen) */ size: 0.6,
     does: ['float', 'dive', 'quack', 'looks up', 'eyes wide']
   },
   egel: { w: 136, h: 90, draw: drawEgel, frames: 4, size: 0.45, does: ['stand', 'walk', 'walk', 'ball'] },

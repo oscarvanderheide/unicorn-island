@@ -60,14 +60,19 @@ unicorn is his.
   mother and the four ducklings. So any tap in the middle of anything only changes a goal, and all jokes can run at once.
 - The leaf falls over the duck's eyes first and is shaken back. For the float it swims under water to the end of the fisher's own
   line (bubbles show where); is he busy, it waits below, or takes another hat. The old hat floats a moment and sinks. A gift it
-  wears stays on, under the hat; a gift given while it has a hat on takes the hat's place.
+  wears stays on, under the hat; a gift given while it has a hat on takes the hat's place
+  (but she cannot reach a duck on the water to give it anything: she runs round the pond, as before).
+- A drawing can say where the top of its head is, by frame (`heads`, read by `wear.js`): the tortoise pulls its hat in with its
+  head, and it comes out at the back with it.
 - The fourth duckling goes on the mother's head: four do not fit on her back. They go because the sunk ones are afloat anyway.
 - The mother leads the row now (it was the ducklings alone). Any duckling may be tapped, not only the last: on a phone they
   are small. Whoever takes the lead gets an extra lap, and the wiggle is a function of the way, so each one repeats it in turn.
 - The hat duck makes room for her: the middle while the row goes round, another spot when she needs his.
 - The pond's camera keeps the far bank a little sharper than it did (`vijver`), for the fisher and the float.
 - Tests: `t-dorp-tortoise`, `t-dorp-hatduck` (`HAT=`), `t-dorp-brood` (`PART=all ORDER=hrm3` taps everything at once),
-  `t-dorp-pondedge` (`PART=dive|fisher|gift`).
+  `t-dorp-pondedge` (`PART=dive|fisher|gift`), `t-dorp-pondsoak` (a minute of random taps, `SEED=`, `RAIN=1`).
+- The watchdog takes two cards that belong to the same third one (`with`) as one group: ducklings on her back. So it does not see
+  ducklings run into each other or into her; the films were looked at for that.
 
 ## Round 3: the square and the playground
 

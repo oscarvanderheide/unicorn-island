@@ -2142,8 +2142,7 @@ export default {
           fz: 0.45,
           span: 11.5,
           rise: 0.4,
-          dof: 0.8,
-          range: 2.6
+          range: 1.6
         }, // the pond: from its near bank, the reeds, the ducks and the fisherman across the water
         { name: 'plein', zone: [-6.2, -3.2, 8.2, 4.7], ax: 1.0, az: -1.1, fx: 0.75, fz: 0.7, span: 13, rise: 0.27 }, // the square: it settles as she clears the corner, the fountain just below the middle
         {

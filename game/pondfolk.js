@@ -11,6 +11,7 @@
 import { piece, E, S as shape, C, U, P } from './cut.js';
 import { ANIMALS } from './animals.js';
 import { glued } from './gifts.js';
+import { WEARABLE } from './wear.js';
 import { PROPS3 } from './people3.js';
 import { THREE } from './kit.js';
 
@@ -207,7 +208,7 @@ const WORN = {
   dobber: { anchor: [0.5, 0.88], down: 3, rot: 0 }
 };
 const ORDER = ['lelie', 'blad', 'papierboot', 'dobber'];
-const CROWN = { 0: [92, 27], 2: [92, 27], 3: [90, 27], 4: [92, 27] }; // (the top of its head, by drawing: under water there is no hat)
+const CROWN = { 0: [92, 27], 2: [92, 27], 3: [88, 20], 4: [92, 27] }; // (the top of its head, by drawing: under water there is no hat)
 
 /** the first duck. `spots` where it swims about, `fisher` the fisherman (folk.js), `away()` true while the film of her dive
  *  has the ducks */
@@ -245,6 +246,7 @@ export function hatDuck(
     to = null,
     at = 0,
     dives = 0,
+    clear = null, // (under water: where to come up, when it cannot be here)
     peck = 0;
   const wear = k => {
       if (on) hats[on].off();
@@ -294,8 +296,8 @@ export function hatDuck(
     splash(9);
   };
   // something given to it: that goes on its head, so the hat comes off (wear.js puts the gift there)
-  f.onGift = () => {
-    if (mode === 'float' && on) doff();
+  f.onGift = what => {
+    if (mode === 'float' && on && WEARABLE.has(what)) doff();
     return false;
   };
   f.act = tick => {
@@ -336,6 +338,9 @@ export function hatDuck(
       t += dt;
       peck = Math.max(0, peck - dt);
       const past = s => was < s && t >= s;
+      // (also while it shows its hat it drifts out of her way; not while it hangs on his line)
+      if ((mode === 'tail' || mode === 'rise' || mode === 'show') && kind !== 'dobber' && !away())
+        makeRoom(f, others, midZ, dt);
       if (mode === 'tail') {
         if (past(0.5)) splash(4, 1.4);
         if (t > 1.2) {
@@ -360,7 +365,14 @@ export function hatDuck(
           there = swim(f, x, z, 1.5, dt, false) && fisher.free();
           f.face = 1;
         } else if (kind === 'dobber') there = false;
+        else if (!away()) {
+          // (she is right above: it comes up somewhere else)
+          if (!clear && others().some(([a, b]) => Math.hypot(a - f.x, b - f.z) < 1.1))
+            clear = S.at(spots[(at = freeSpot(S, spots, at, others))]);
+          if (clear) there = swim(f, clear[0], clear[1], 1.4, dt, false);
+        }
         if (there && t > 0.9) {
+          clear = null;
           begin('rise');
           wear(kind === 'blad' ? 'bladlaag' : kind);
           sfx.splash();
@@ -642,6 +654,7 @@ export function brood(S, name, { spots, reeds, lap, centre, others = () => [], a
       waitM -= dt;
       const [x, z] = along(mum.d);
       if (Math.hypot(m.x - x, m.z - z) < 0.25) waitM = 0;
+      makeRoom(m, others, cz, dt * 1.2);
     } else {
       const first = member(order[0]);
       front += (first.proud > 0 ? 0.1 : order[0] === 'm' ? ROW_V : ROW_V * 1.25) * dt;
@@ -828,6 +841,7 @@ export function brood(S, name, { spots, reeds, lap, centre, others = () => [], a
         if (t > 1.8 && !film) {
           if (!to) nextSpot();
           swim(m, to[0], to[1], 0.26, dt, false);
+          makeRoom(m, others, cz, dt * 0.5);
         }
         if (Math.floor(t / 1.3) !== Math.floor((t - dt) / 1.3)) {
           const k = kids[Math.floor(t / 1.3) % 4];

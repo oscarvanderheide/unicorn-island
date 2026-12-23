@@ -2242,6 +2242,8 @@ export const ANIMALS2 = {
     w: 222,
     h: 132,
     draw: drawLandschildpad,
+    // the top of its head in each drawing, for what it wears (wear.js): in goes the head, in goes the hat
+    heads: [[186, 62], [186, 62], [186, 62], null, null, [36, 80], [36, 80], [192, 60], [192, 60], [151, 18]],
     frames: 10,
     size: 0.62,
     does: [
