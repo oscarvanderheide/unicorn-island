@@ -3,7 +3,7 @@
 //   grandma     knits on a bench (dozes while nobody is near). A tap, or sitting down beside her: she waves
 //   the baker   holds out a bun: it is in her hands, and whoever she taps next gets it (and munches)
 //   the gardener  asleep in his wheelbarrow. A tap: up he shoots, hat in the air, and waves sleepily. A full watering can: wetter
-//   the fisherman  a tap and something bites: a fish, a fish, a boot. The fish goes back into the water
+//   the fisherman  a tap and something bites: a fish, a bigger orange fish, a boot. The fish goes back into the water
 //   the painter  every tap she paints on: first strokes, a rainbow, a little unicorn (and is proud); then a clean sheet
 //   the accordion player  silent until tapped; then a few long soft notes out of the island's own chord, and he tips his cap
 // Nobody makes a sound by themselves. Every maker takes the set's toolbox and a place in the set's own measure, and gives
@@ -472,7 +472,19 @@ export function fisher(S, x, z, face = -1) {
   };
   f.act = () =>
     f.setFrame(
-      mode === 'bite' ? 1 : mode === 'fish' ? 2 : mode === 'boot' ? 3 : mode === 'duck' ? 4 : mode === 'laugh' ? 5 : 0
+      mode === 'bite'
+        ? 1
+        : mode === 'fish'
+          ? n % 3 === 2
+            ? 6
+            : 2
+          : mode === 'boot'
+            ? 3
+            : mode === 'duck'
+              ? 4
+              : mode === 'laugh'
+                ? 5
+                : 0
     );
   return {
     f,
@@ -499,7 +511,7 @@ export function fisher(S, x, z, face = -1) {
         if (n % 3) sfx.hop();
         else sfx.boing();
       } else if (mode !== 'bite' && t > 2.4) {
-        if (mode === 'fish') plop(10);
+        if (mode === 'fish') plop(n % 3 === 2 ? 18 : 10);
         mode = null;
       } // the fish goes back into the water
     }

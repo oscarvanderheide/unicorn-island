@@ -61,7 +61,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | grandma (oma) | bench by her side door | knits; dozes when alone. A tap: knits like mad, the scarf grows over the grass, the third winds round the unicorn (round the girl before there is one). Its end pulled: undone to bare needles, she laughs (`scarf.js`) | own |
 | father (vader) | playground bench | starts awake, pretends to read his paper upside down | own |
 | accordion man (muzikant) | doorstep | plays Happy Birthday, tips his cap; tapped while playing: faster, faster, until it wheezes; folds it and starts slowly; the dog howls along | own |
-| fisher (visser) | pond | a fish, a fish, a boot; a lucky fish for the boot; holds on when the duck comes up under his float, and laughs | own |
+| fisher (visser) | pond | a small fish, a big orange fish, a boot; a lucky fish for the boot; holds on when the duck comes up under his float, and laughs | own |
 | window lady (raamvrouw) | upstairs window | a tap: the rug slips, sails down onto the girl, who walks about as a rug; the next tap: she waters, a flower comes up on the girl's hair (`rug.js`) | own |
 | sill cat (dorpskat) | sill in grandma's gable, above her bench, and the roofs | each tap: on to the next roof (grandma's, the post office, the accordion man's) and back, one at a time; stroked: on the sill it leans until it slides off, hangs, climbs up, on a roof it purrs (`benchlife.js`) | own |
 | postman (postbode) | round of the houses | the lost letters and his cap; then the village's drawing for her house (once), and a fish, a boot, sausages (`postbag.js`) | own |
