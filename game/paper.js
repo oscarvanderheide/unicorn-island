@@ -117,7 +117,7 @@ import { weather, weatherAuto } from './weather.js';
 import { ORIGIN, CASTLE_SEA, WORLDS, SPREAD } from './lands.js';
 import { makeWatch } from './watch.js';
 import { makeFooting } from './footing.js';
-import { makeAside } from './aside.js';
+import { freeToWalk, makeAside } from './aside.js';
 const SETS = {
   eiland,
   dorp,
@@ -6124,16 +6124,24 @@ function free(x, z, fromH, me = girl, half = 0, was = 0) {
 // (in the water too: who swims there moves over for her; only from water to water, and from land to land)
 const wetAt = (x, z, f) => !!floorAt(x, z, f)?.swim || !!floorAt(x, z, f)?.sea;
 const footAt = (f, x, z) => floorAt(x, z, f)?.h ?? null;
+// (the floor it stands on, or null: up in the air, on a roof, in somebody's arms)
+const onFoot = f => {
+    const h = footAt(f, f.x, f.z);
+    return h !== null && Math.abs((f.y || 0) + (f.lift || 0) - h) < (wetAt(f.x, f.z, f) ? 0.7 : 0.35) ? h : null;
+  },
+  rootedAt = f =>
+    sets.some(s =>
+      s.solids.some(o => o.fig === f || (Math.abs(o.x - f.x) < o.r && Math.abs(o.z - f.z) < o.r))
+    ),
+  // (she was sent up to it)
+  meantFor = f => !!invite && Math.hypot(invite[0] - f.x, invite[1] - f.z) < f.W * 0.5 + 0.8;
 let asideOn = true;
 const stepAside = makeAside({
   figures,
   camera,
   keepers: () => [girl, uni, zus, eggF].filter(Boolean),
   near: f => Math.abs(f.x - girl.x) < 22 && Math.abs(f.z - girl.z) < 22 && !f.homeSet?.dozing,
-  ground: f => {
-    const h = footAt(f, f.x, f.z);
-    return h !== null && Math.abs((f.y || 0) + (f.lift || 0) - h) < (wetAt(f.x, f.z, f) ? 0.7 : 0.35) ? h : null;
-  },
+  ground: f => onFoot(f),
   ok: (f, x, z) => {
     const h0 = footAt(f, f.x, f.z),
       h = footAt(f, x, z);
@@ -6147,11 +6155,8 @@ const stepAside = makeAside({
     }
     return n > 0 ? null : h;
   },
-  rooted: f =>
-    sets.some(s =>
-      s.solids.some(o => o.fig === f || (Math.abs(o.x - f.x) < o.r && Math.abs(o.z - f.z) < o.r))
-    ),
-  meant: (a, f) => a === girl && !!invite && Math.hypot(invite[0] - f.x, invite[1] - f.z) < f.W * 0.5 + 0.8,
+  rooted: f => rootedAt(f),
+  meant: (a, f) => a === girl && meantFor(f),
   off: () => !!playing || !asideOn
 });
 /* Shut in: an older save, a landing or a toy may put her where what is drawn closes every way out (behind the crags on the
@@ -6244,7 +6249,68 @@ function move(f, dx, dz) {
   }
   return ok;
 }
+/** Whoever keeps their place (aside.js: people, swimmers, a monkey on its ledge, the sleeping fox) and has no solid: she goes
+ *  round them, along their card. Not a wall: going on at one of them for half a second she is let past, so nobody can ever
+ *  shut her in, and on the way to somebody she was sent to she walks right up. Not known to the way-finding */
+const pastWho = { f: null, since: 0, last: 0, let: null };
+function roundThem(dx, dz) {
+  if (playing || loose || letOut || !asideOn) return [dx, dz];
+  const x = girl.x,
+    z = girl.z,
+    st = Math.hypot(dx, dz),
+    gw = ride.on ? uni.W : girl.W,
+    inIt = (f, px, pz) => {
+      const cx = f.x - camera.position.x,
+        cz = f.z - camera.position.z,
+        l = Math.hypot(cx, cz) || 1,
+        ex = px - f.x,
+        ez = pz - f.z;
+      return Math.abs(ex * cz - ez * cx) / l < (f.W + gw) * 0.31 && Math.abs(ex * cx + ez * cz) / l < 0.32;
+    },
+    there = figures.filter(
+      f =>
+        Math.abs(f.x - x) < 2.5 &&
+        Math.abs(f.z - z) < 2.5 &&
+        f !== girl &&
+        f !== uni &&
+        f !== zus &&
+        f !== eggF &&
+        (!f.thing || f.spec.critter) &&
+        !(f.flat || f.fx || f.bubble || f.underfoot || f.noAside || f.with === girl) &&
+        f.g.visible &&
+        f.pose.visible &&
+        !freeToWalk(f) &&
+        !meantFor(f) &&
+        onFoot(f) !== null &&
+        Math.abs((f.y || 0) - (girl.y || 0)) < 0.7 &&
+        !rootedAt(f)
+    ),
+    hit = (px, pz) => there.find(f => f !== pastWho.let && inIt(f, px, pz) && !inIt(f, x, z));
+  if (pastWho.let && !inIt(pastWho.let, x, z) && time - pastWho.last > 0.5) pastWho.let = null;
+  const f = hit(x + dx, z + dz);
+  if (!f) return [dx, dz];
+  if (pastWho.f !== f || time - pastWho.last > 0.4) pastWho.since = time;
+  pastWho.f = f;
+  pastWho.last = time;
+  const h = heightAt(x, z) ?? 0,
+    // (to the side she is on already)
+    e = (x - f.x) * -dz + (z - f.z) * dx < 0 ? -1 : 1;
+  for (const a of [0.8, 1.2, Math.PI / 2, -0.8, -1.2, -Math.PI / 2]) {
+    const c = Math.cos(a * e),
+      s = Math.sin(a * e),
+      ax = dx * c - dz * s,
+      az = dx * s + dz * c;
+    if (!hit(x + ax, z + az) && free(x + ax, z + az, h, girl, 0, inDrawn(x, z, h, girl))) {
+      // (round it she comes, as long as that leads on)
+      if (a > 0) pastWho.since = Math.max(pastWho.since, time - 0.3);
+      return [ax, az];
+    }
+  }
+  if (time - pastWho.since > 0.5) pastWho.let = f;
+  return pastWho.let === f || !st ? [dx, dz] : [0, 0];
+}
 function tryMove(f, dx, dz) {
+  if (f === girl) [dx, dz] = roundThem(dx, dz);
   const fromH = heightAt(f.x, f.z, f) ?? 0,
     was = inDrawn(f.x, f.z, fromH, f);
   if (free(f.x + dx, f.z + dz, fromH, f, 0, was) && past(f.x, f.z, f.x + dx, f.z + dz, fromH, f, was)) {
