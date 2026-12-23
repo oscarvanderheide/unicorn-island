@@ -111,7 +111,11 @@ export function postman(S, o) {
     inside = false,
     wave = 0,
     walking = false,
-    tick = 0;
+    tick = 0,
+    // (for tests) how long he stood listening to the dog, and how many doors he left out for it
+    waited = 0,
+    skipped = 0;
+  S.shared.postbode = f;
   // the letters: one card each, hidden until they blow away
   const letters = LETTER_COLORS.map((_, i) => {
     const L = S.figure('brief' + i, PROPS3.brief);
@@ -297,6 +301,8 @@ export function postman(S, o) {
       held: held ? held.i : null,
       at: [f.x, f.z],
       inside,
+      waited,
+      skipped,
       bag: inBag.state(),
       letters: letters.map(l => [l.mode, +l.L.x.toFixed(2), +l.L.z.toFixed(2)])
     }),
@@ -331,7 +337,20 @@ export function postman(S, o) {
         inside = false;
         // (with the sausages out of his bag he does not dawdle on his doorstep)
         if (inBag.trailing() && leg === 1 && pause > 2.2) pause = 0.5;
-        if (pause > 0) pause -= dt;
+        // her dog sits on a doorstep of his and howls with the accordion: he stops a little way off and listens until it
+        // is over, or leaves that door out when he is nearly there already
+        const D = o.dog && o.dog.f,
+          sits = q => q && D && o.dog.state().job === 'howl' && Math.hypot(q[0] - D.x, q[1] - D.z) < 0.95,
+          far = D ? Math.hypot(f.x - D.x, f.z - D.z) : 9;
+        if (sits(o.round[leg]) && far < 1.9 && far > 0.9) {
+          leg = (leg + 1) % o.round.length;
+          skipped++;
+        }
+        const listens = sits(o.round[(leg + 1) % o.round.length]) && far < 2.5 && far >= 1.9;
+        if (listens) {
+          waited += dt;
+          f.face = D.x < f.x ? -1 : 1;
+        } else if (pause > 0) pause -= dt;
         else {
           const p = o.round[leg];
           if (walkTo(p[0], p[1], dt)) {

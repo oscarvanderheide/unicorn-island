@@ -644,6 +644,9 @@ export function player(S, x, z, dog = null) {
       step(dt, h) {
         // beside his stool, looking up at him; until the music is over, or she has gone
         if (!mode || Math.hypot(S.girl.x - f.x, S.girl.z - f.z) > 7) return true;
+        // (the postman is at that very door: until he has gone on it stays where it is)
+        const p = S.shared.postbode;
+        if (!sat && p && p.g.visible && Math.hypot(p.x - f.x - side * 1.05, p.z - f.z - 0.3) < 1.0) return false;
         if (!sat) {
           sat = h.run(f.x + side * 1.05, f.z + 0.3, 3, 0.12);
           return false;
