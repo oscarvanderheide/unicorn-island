@@ -112,6 +112,8 @@ function posyOf(kind) {
 }
 /** the card fields with flowers to pick, for the tests (__p.holdFlower) */
 export const FIELDS = [];
+/** every card field there is, also those with nothing to pick: { cards, origin, piece() } (unipet.js: her unicorn sniffs) */
+export const GROWN = [];
 /** o.sway: the kinds whose cards bend aside as someone walks through them and spring back (the forest's ferns:
  *  walkfx.js's walk-through things, Oscar 2026-12-19 "stuifzwammen in het bos en in varens, ja") */
 /** o.part: the kinds taller than she is (the meadow's corn), whose cards between her and the camera bow down out of the
@@ -133,6 +135,9 @@ export function cardField(S, kinds, bunch = null, o = {}) {
     picked = 0,
     blown = 0;
   const me = {
+    origin,
+    /** its piece, once it is in the world (null: its island is not there) */
+    piece: () => (mesh && mesh.parent && S.root.parent ? mesh : null),
     /** a card of `kind` standing at (x, y, z) of the set. o: { v (which drawing), scale, flip, pick (false: not this one), onPick(card) } */
     add(kind, x, y, z, o = {}) {
       const K = kinds[kind];
@@ -255,6 +260,7 @@ export function cardField(S, kinds, bunch = null, o = {}) {
       mesh.userData.live = true;
       mesh.frustumCulled = false;
       S.root.add(mesh);
+      GROWN.push(me);
       lay();
       // the piece's bounds, from where the cards stand (not where a picked one is put away)
       {

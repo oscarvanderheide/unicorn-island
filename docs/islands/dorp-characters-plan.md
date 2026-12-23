@@ -148,3 +148,23 @@ foal, not to its spot, so it stays the same one when a new baby comes.
 Instead of the hop: leans against her to be scratched until she must step aside; by flowers: petals on its nose; by water:
 starts at its own reflection; beside a sleeper: tiptoes. Baby and grown need drawings. Before it hatches there is nothing to
 tap, and the egg keeps what it does now.
+
+**Built 2026-12-23**, all four, on every island, in `unipet.js`. Not yet judged by Oscar. Chosen while building (Claude's):
+
+- **Who has the tap first** (unchanged): what she holds is given; then `uni.onTap` (fallen off the cake, `mamafly.js`; the
+  star, `set-kasteeltoren.js`); on a toy the tap goes to the toy, in flight it is where to fly. Only what was the plain hop is
+  new, and only while nothing else has the unicorn (`busy`, `away`, `waits`, `stay`, strolling, leaping, swimming, ridden).
+  Otherwise the hop is still there. `unipet.js` never sets `busy`; she walks, and it is over in that frame.
+- **Order**: somebody asleep, then smooth water, then flowers, else it leans. Measured on 50 spots an island: it leans at
+  about 47 of them, so the others are finds.
+- **Leaning**: three steps, then she steps aside (0.6, only onto dry clear ground at her own height; else it stays leaning)
+  and it topples, catches itself, giggle. Left alone it stands up again.
+- **Flowers**: any flower card in any island's `cardField` (`GROWN`); the petals take that flower's colour.
+- **Water**: only smooth water less than 0.42 below the bank, seen from the camera, not behind reeds or a boat: the beach,
+  the village pond, the castle's lake, the valley's pools. Not the sea round the islands: the picture was a smudge between the
+  paper waves there. Tapped again while it looks: another fright.
+- **Asleep** is a drawing whose `does` says so, `f.asleep`, or `f.naps` (the pen's sleeper). No neigh there.
+- Her own unicorn is always the baby (the grown one is mama, who has her own tap), so there are no grown drawings. It wears a
+  crown, star, scarf and wings, never hats or socks.
+- Drawings: `BABY_POSES` in `figures.js`, pose `scratch` in `kids.js`; all in all coats: `tests/t-paper-unisheet`. Checks:
+  `tests/t-paper-unipet` (films one), `tests/t-paper-unipet-rules` (ONLY=walk|ride|swim|egg|sister|pen|aside).

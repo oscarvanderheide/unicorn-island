@@ -110,6 +110,8 @@ export function pen(S, [x0, z0, x1, z1], [g0], y) {
     f.z = hz;
     f.face = hx < mid[0] ? 1 : -1;
     f.g.visible = false;
+    // (she sleeps all day: the unicorn tiptoes by her (unipet.js))
+    f.naps = kind === 'sleeper';
     const q = {
       kind,
       f,
@@ -593,8 +595,9 @@ export function pen(S, [x0, z0, x1, z1], [g0], y) {
       q.show2 = null;
       return;
     }
-    const stop = a.t > 1.1 || a.l.walking || S.riding() || S.playing();
-    a.l.lean = stop ? 0 : Math.sin((a.t / 1.1) * Math.PI * 2) * 0.18;
+    const stop = a.t > 1.1 || a.l.walking || a.l.playful || S.riding() || S.playing();
+    // (and not while the unicorn does something of its own: unipet.js)
+    if (!a.l.playful) a.l.lean = stop ? 0 : Math.sin((a.t / 1.1) * Math.PI * 2) * 0.18;
     if (stop) {
       count('uniafter');
       q.show2 = null;

@@ -69,7 +69,7 @@ export const WEAR = {
 };
 /** stand and walk (twelve drawings), sitting, arms out in front to hold something, both arms up.
  *  'hold' and 'up' walk too when f is a walk drawing, so she can carry something along */
-export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride', 'floss', 'hide', 'swim'];
+export const POSES = ['stand', 'walk', 'sit', 'hold', 'up', 'ride', 'floss', 'hide', 'swim', 'scratch'];
 /** the floss (Oscar: a tap on her and she does the floss dance): FLOSS drawings make one swing to each side and back.
  *  Both arms straight and side by side swing to one side, the hips to the other; the arm that crosses her belly is in
  *  front of her, the one out on its own side behind her, and on the next swing they change over */
@@ -391,6 +391,8 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 13 + A * 0.95, sh + A * 0.3];
       r.handF = [cx + 2 + A * 1.05, sh + A * 0.42];
     }
+    // scratching her unicorn behind the ears (unipet.js): her near hand out on its head, to and fro
+    if (pose === 'scratch') r.handN = [cx + 13 + A * (f % 2 ? 0.98 : 0.78), sh - A * (f % 2 ? 0.02 : 0.14)];
     if (pose === 'up') {
       r.handN = [cx + 13 + A * 0.9, sh - A * 0.7];
       r.handF = [cx + 4 + A * 0.9, sh - A * 0.6];
@@ -2112,8 +2114,7 @@ function kidFB(g, o, R, wear, eyes, back) {
       ]
     );
   if (R.hide)
-    for (const s of [-1, 1])
-      coverEye(g, on ? on.c : o.skin, on ? on.c : o.skin, s < 0 ? R.shL : R.shR, cx, hy, s);
+    for (const s of [-1, 1]) coverEye(g, on ? on.c : o.skin, on ? on.c : o.skin, s < 0 ? R.shL : R.shR, cx, hy, s);
 }
 /** one arm up in one soft curve, a round mitten of a hand over her eye (side s: -1 left, 1 right). No elbow and no second
  *  colour: two straight parts looked creepy (Oscar, 2026-12-22) */
@@ -2121,7 +2122,12 @@ function coverEye(g, col, skin, sh, cx, hy, s) {
   const mid = [cx + s * 36, hy + 44],
     end = [cx + s * 17, hy + 17],
     at = u => [0, 1].map(k => (1 - u) * (1 - u) * sh[k] + 2 * u * (1 - u) * mid[k] + u * u * end[k]);
-  piece(g, col, U(...[0, 1, 2, 3, 4, 5].map(i => C(...at(i / 6), ...at((i + 1) / 6), 6.5 + i * 0.1, 6.6 + i * 0.1))), 0.6);
+  piece(
+    g,
+    col,
+    U(...[0, 1, 2, 3, 4, 5].map(i => C(...at(i / 6), ...at((i + 1) / 6), 6.5 + i * 0.1, 6.6 + i * 0.1))),
+    0.6
+  );
   piece(g, skin, E(cx + s * 15, hy + 10, 11.5, 11, 0), 0.7);
 }
 

@@ -1,42 +1,10 @@
 // The foals in the village's pen, each with a way of its own (pen.js says what they do): the drawings. They are the babies of
 // figures.js, in any coat, with poses added after the walk. Each has only its own: frames 0..12 are the baby standing and
 // walking, 13 and on are listed under POSES by who does them.
-import { E, S, C, U, piece, ink, line, WALK } from './cut.js';
-import { COATS, coatIndex, babySpec, babyHead, babyMark } from './figures.js';
+import { E, piece, WALK } from './cut.js';
+import { COATS, coatIndex, babySpec, babyMark, headAt, headPoint, tail, leg } from './figures.js';
 
 const N0 = 1 + WALK;
-/** her head with its neck (140, 108 on the standing baby) at (x, y), turned by `rot` (clockwise), looking left if flip is -1 */
-function headAt(g, u, x, y, rot = 0, look = 'open', flip = 1) {
-  g.save();
-  g.translate(x, y);
-  g.rotate(rot);
-  g.scale(flip, 1);
-  g.translate(-140, -108);
-  babyHead(g, u, false, look);
-  g.restore();
-}
-/** the same turn for a point of the standing head (for what she wears on it) */
-const headPoint = (px, py, x, y, rot = 0, flip = 1) => {
-  const dx = (px - 140) * flip,
-    dy = py - 108;
-  return [x + dx * Math.cos(rot) - dy * Math.sin(rot), y + dx * Math.sin(rot) + dy * Math.cos(rot)];
-};
-/** the curly tail from (x, y) outwards along `a` (the standing one goes left and down) */
-function tail(g, u, x, y, a = 0) {
-  g.save();
-  g.translate(x, y);
-  g.rotate(a);
-  piece(g, u.pink, E(0, 0, 17, 11, -0.7));
-  piece(g, u.lilac, E(-8, 16, 15, 10, -0.2));
-  piece(g, u.mint, E(-2, 32, 12, 8, 0.5));
-  g.restore();
-}
-/** a leg from (x, y) to its hoof at (hx, hy) */
-function leg(g, u, x, y, hx, hy, far = false) {
-  const a = Math.atan2(hy - y, hx - x);
-  piece(g, far ? u.shade : u.body, C(x, y, hx - Math.cos(a) * 7, hy - Math.sin(a) * 7, far ? 10.5 : 12));
-  piece(g, far ? u.hoof2 : u.hoof, E(hx, hy, far ? 7 : 7.5, far ? 12 : 13.5, a));
-}
 const HORN = [177, 24], // (the tip of her horn, where the standing baby wears what she is given)
   CROWN = [150, 58]; // (between her ears: there when her head is down, where from the tip it would hang in the air)
 

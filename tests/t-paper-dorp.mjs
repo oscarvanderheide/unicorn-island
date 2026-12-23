@@ -81,6 +81,6 @@ export default async function (t) {
   const u = await t.ev(`__p.screen('unicorn')`); let spot = null;
   for (let k = 0; k < 16 && !spot; k++) { const x = u[0] + Math.cos(k / 16 * 6.283) * 19, y = u[1] + Math.sin(k / 16 * 6.283) * 19; if (!(await t.ev(`__p.direct(${x}, ${y})`)) && (await t.ev(`__p.near(${x}, ${y})`)) === 'unicorn') spot = [x, y]; }
   if (spot) { await t.click(spot[0], spot[1]); await t.sleep(250); }
-  ok(spot && await t.ev(`__p.hop('unicorn')`) > .05, 'a tap 19 points from the small unicorn on the bridge, off its card, still makes it hop' + (spot ? '' : ' (no such spot found)'));
+  ok(spot && !!(await t.ev(`__p.pet().kind`)), 'a tap 19 points from the small unicorn on the bridge, off its card, still reaches it (unipet.js)' + (spot ? '' : ' (no such spot found)'));
   for (const [n, at] of [['thuis', places.start], ['speeltuin', places.swing], ['vijver', places.pond], ['wei', places.pen], ['brug-oost', places.east], ['brug-noord', places.north], ['modder', places.mud], ['dorp', places.fountain]]) { await t.ev(`__p.placeAt(${at[0]}, ${at[1]})`); await t.sleep(3200); await t.shot(`tmp-shots/d-shot-${n}-land.png`); }
 }

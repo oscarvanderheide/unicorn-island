@@ -223,7 +223,7 @@ export function babyMark(g, u, x, y, k = 1) {
   }
 }
 /** her head from the side, where it is on the standing baby (the neck is at about 140, 108); `look`: how her eye is, 'open',
- *  'shut' or 'dizzy' (the pen's foals put it elsewhere in their own poses: foals.js) */
+ *  'shut', 'wide' (startled) or 'dizzy' (the pen's foals put it elsewhere in their own poses: foals.js) */
 export function babyHead(g, u, crowned = false, look = 'open') {
   // head and muzzle in one piece, then the pink nose on top
   piece(g, u.body, U(E(160, 92, 40, 38), E(184, 108, 26, 22)));
@@ -273,6 +273,7 @@ export function babyHead(g, u, crowned = false, look = 'open') {
   ]);
   if (crowned) crown(g, 162, 58);
   if (look === 'open') eye(g, 174, 90, 5.6);
+  else if (look === 'wide') eye(g, 174, 89, 8);
   else if (look === 'shut')
     line(g, '#33262e', 3.2, [
       [167, 90],
@@ -292,8 +293,196 @@ export function babyHead(g, u, crowned = false, look = 'open') {
   }
   ink(g, 'rgba(240,120,150,.4)', E(172, 108, 8, 5.5));
 }
+/** her head with its neck (140, 108 on the standing baby) at (x, y), turned by `rot` (clockwise), looking left if flip is -1 */
+export function headAt(g, u, x, y, rot = 0, look = 'open', flip = 1) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(rot);
+  g.scale(flip, 1);
+  g.translate(-140, -108);
+  babyHead(g, u, false, look);
+  g.restore();
+}
+/** the same turn for a point of the standing head (for what she wears on it) */
+export const headPoint = (px, py, x, y, rot = 0, flip = 1) => {
+  const dx = (px - 140) * flip,
+    dy = py - 108;
+  return [x + dx * Math.cos(rot) - dy * Math.sin(rot), y + dx * Math.sin(rot) + dy * Math.cos(rot)];
+};
+/** the curly tail from (x, y) outwards along `a` (the standing one goes left and down) */
+export function tail(g, u, x, y, a = 0) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(a);
+  piece(g, u.pink, E(0, 0, 17, 11, -0.7));
+  piece(g, u.lilac, E(-8, 16, 15, 10, -0.2));
+  piece(g, u.mint, E(-2, 32, 12, 8, 0.5));
+  g.restore();
+}
+/** a leg from (x, y) to its hoof at (hx, hy) */
+export function leg(g, u, x, y, hx, hy, far = false) {
+  const a = Math.atan2(hy - y, hx - x);
+  piece(g, far ? u.shade : u.body, C(x, y, hx - Math.cos(a) * 7, hy - Math.sin(a) * 7, far ? 10.5 : 12));
+  piece(g, far ? u.hoof2 : u.hoof, E(hx, hy, far ? 7 : 7.5, far ? 12 : 13.5, a));
+}
+
+/* What her own unicorn does when it is tapped (unipet.js), drawings 13 and on, from the side only. Each pose says where the
+   parts of the standing baby go, so that every coat, the wings, the crown, the star and the scarf come along:
+   body [x, y, how it is turned], legs [near hind, far hind, near front, far front] each [from x, y, hoof x, y], tail [x, y, a],
+   head [x, y, turned, look] (as headAt); tip: she stands on the points of her hooves */
+const LEGS = [
+  [66, 148, 64, 187],
+  [80, 146, 78, 183],
+  [122, 152, 122, 187],
+  [136, 150, 136, 183]
+];
+const TIPS = [
+  [64, 140, 64, 188],
+  [80, 138, 82, 184],
+  [122, 142, 122, 188],
+  [136, 140, 138, 184]
+];
+const lift = (k, x, y) => TIPS.map((q, i) => (i === k ? [q[0], q[1], x, y] : q));
+const tips = (legs, head) => ({ body: [98, 124, 0.03], legs, tail: [40, 100, 0.5], head, tip: true });
+const leaning = (k, rub) => ({
+  // her cheek against whoever scratches her, her hooves left behind: the more she leans the further
+  body: [95 + k, 133 + k * 2, 0.02 + k * 0.05],
+  legs: LEGS.map(([x, y, hx, hy]) => [x, y + k * 2, hx - k * 11, hy]),
+  tail: [40, 118 - k * 9, k * 0.25],
+  head: [139 + k, 104 + k * 5 + (rub ? 5 : 0), -0.06 - k * 0.07 + (rub ? 0.09 : 0), 'shut']
+});
+const BABY_POSES = {
+  lean1: leaning(1),
+  rub1: leaning(1, true),
+  lean2: leaning(2),
+  rub2: leaning(2, true),
+  lean3: leaning(3),
+  rub3: leaning(3, true),
+  // nobody there any more: on her nose, nearly, her hind hooves off the ground
+  topple: {
+    body: [102, 130, 0.42],
+    legs: [
+      [60, 120, 26, 144],
+      [74, 118, 46, 152],
+      [134, 156, 158, 185],
+      [142, 150, 176, 180]
+    ],
+    tail: [48, 82, 1.1],
+    head: [136, 144, 0.2, 'wide']
+  },
+  // caught: four hooves wide apart
+  phew: {
+    body: [98, 143, 0],
+    legs: [
+      [64, 158, 36, 187],
+      [78, 154, 58, 183],
+      [124, 160, 154, 187],
+      [138, 156, 176, 183]
+    ],
+    tail: [40, 124, 0.15],
+    head: [139, 114, -0.1, 'wide']
+  },
+  // her nose in the flowers
+  sniff: { body: [94, 131, 0.16], legs: LEGS, tail: [38, 104, 0.3], head: [146, 144, 0.46, 'shut'] },
+  sniff2: { body: [94, 131, 0.16], legs: LEGS, tail: [38, 100, 0.5], head: [146, 138, 0.36, 'shut'] },
+  // up again, and what is that on her nose?
+  nose: { body: [97, 136, 0], legs: LEGS, tail: [40, 118, 0], head: [138, 106, -0.14, 'wide'] },
+  shake: { body: [97, 136, 0], legs: LEGS, tail: [40, 118, 0.3], head: [137, 104, -0.3, 'shut'] },
+  shake2: { body: [97, 136, 0], legs: LEGS, tail: [40, 118, -0.2], head: [140, 110, 0.12, 'shut'] },
+  // over the water's edge
+  peer: { body: [94, 132, 0.12], legs: LEGS, tail: [38, 108, 0.2], head: [146, 128, 0.3, 'open'] },
+  // who is that?! back on her haunches, her front hooves in the air
+  start: {
+    body: [82, 140, -0.42],
+    legs: [
+      [62, 160, 66, 187],
+      [76, 158, 88, 183],
+      [112, 134, 146, 150],
+      [118, 124, 154, 128]
+    ],
+    tail: [24, 148, -0.2],
+    head: [116, 92, -0.22, 'wide']
+  },
+  // on the points of her hooves
+  tip1: tips(lift(2, 140, 160), [141, 94, 0.04, 'open']),
+  tip2: tips(TIPS, [141, 97, 0.08, 'open']),
+  tip3: tips(lift(0, 84, 164), [141, 94, 0.04, 'open']),
+  tip4: tips(TIPS, [141, 97, 0.08, 'open']),
+  // did that make a noise? one hoof in the air
+  freeze: tips(lift(2, 140, 160), [139, 92, -0.08, 'wide'])
+};
+const POSE_LIST = Object.values(BABY_POSES);
+export const POSE_NAMES = Object.keys(BABY_POSES);
+/** the drawing of a pose of hers: babyPose('sniff') */
+export const babyPose = name => 1 + WALK + Object.keys(BABY_POSES).indexOf(name);
+/** where a point of the standing baby's head is in drawing f */
+export const babyHeadPoint = (px, py, f) => {
+  const p = POSE_LIST[f - 1 - WALK];
+  return p ? headPoint(px, py, ...p.head.slice(0, 3)) : [px, py];
+};
+function drawBabyPose(g, p, wing, u, crowned, starred, scarfed) {
+  const [bx, by, br] = p.body,
+    [nh, fh, nf, ff] = p.legs,
+    [hx, hy, hr, look] = p.head,
+    on = p.tip
+      ? (l, far) => {
+          // (stretched thin, on the point of the hoof)
+          const [x, y, X, Y] = l,
+            a = Math.atan2(Y - y, X - x);
+          piece(g, far ? u.shade : u.body, C(x, y, X - Math.cos(a) * 9, Y - Math.sin(a) * 9, far ? 9 : 10));
+          piece(g, far ? u.hoof2 : u.hoof, E(X - Math.cos(a) * 3, Y - Math.sin(a) * 3, 9.5, 7.5, a));
+        }
+      : (l, far) => leg(g, u, ...l, far),
+    turned = (x, y, a, x0, y0, draw) => {
+      g.save();
+      g.translate(x, y);
+      g.rotate(a);
+      g.translate(-x0, -y0);
+      draw();
+      g.restore();
+    };
+  on(fh, true);
+  on(ff, true);
+  tail(g, u, ...p.tail);
+  piece(g, u.body, E(bx, by, 58, p.tip ? 35 : 38, br));
+  on(nh);
+  on(nf);
+  turned(bx, by, br, 98, 136, () => {
+    babyMark(g, u, 78, 124, 1.25);
+    if (wing) drawWing(g, 128, 140, 52, 1, u.lilac);
+  });
+  // (what is round her neck goes with her head, half as far turned)
+  if (scarfed || starred)
+    turned(hx, hy, hr * 0.5, 140, 108, () => {
+      if (scarfed)
+        scarfOn(
+          g,
+          [
+            [118, 102],
+            [130, 122],
+            [150, 133],
+            [176, 131]
+          ],
+          // (her head down: the end lies back over her shoulder, and the star hangs short, or they would drag on the ground)
+          hy > 124
+            ? [
+                [128, 122],
+                [112, 126],
+                [98, 122]
+              ]
+            : [
+                [136, 128],
+                [132, 146],
+                [134, 160]
+              ]
+        );
+      if (starred) starOn(g, hy > 124 ? 138 : 152, hy > 124 ? 134 : 148, hy > 124 ? 14 : 26, hy > 124 ? 20 : 14, 124);
+    });
+  turned(hx, hy, hr, 140, 108, () => babyHead(g, u, crowned, look));
+}
 /** the baby: round and chubby, no neck, a little horn */
 export function drawBaby(g, f, wing = false, u = coat(), crowned = crownNow, starred = starNow, scarfed = scarfNow) {
+  if (f > WALK) return drawBabyPose(g, POSE_LIST[f - 1 - WALK], wing, u, crowned, starred, scarfed);
   const s = swing(f);
   piece(g, u.shade, C(82, 150, 84 - s * 6, 176, 10.5));
   piece(g, u.hoof2, E(86 - s * 6, 182, 12, 7));

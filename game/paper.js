@@ -44,7 +44,9 @@ import {
   setStarOn,
   setScarfOn,
   coatIndex,
-  babySpec
+  babySpec,
+  babyPose,
+  POSE_NAMES
 } from './figures.js';
 import * as LOST from './loststar.js';
 import { CAVE } from './fortune.js';
@@ -59,6 +61,7 @@ import { ding } from './giant.js';
 import { piece, line, S as S2 } from './cut.js';
 import { seatSheet } from './seats.js';
 import { umbrellaTree, pineTree } from './flowercards.js';
+import { uniPet } from './unipet.js';
 import { SNORKEL, TAILFIN } from './gear.js';
 import { PROPS, PEOPLE } from './people.js';
 import { ANIMALS2 } from './animals2.js';
@@ -1936,6 +1939,8 @@ function makeFigure(name, spec0) {
           // (and without her folded wing, for when her paper wings beat: ready before the first flight)
           if (!kid && fig.spec && fig.spec.bare) ahead(() => left || tex(v, i, undefined, undefined, true).image);
         }
+    // (poses of its own, side on, that a tap brings: `more` = [[frame, pose], ...])
+    if (!now) for (const [i, ps] of fig.more || []) ahead(() => left || tex('side', i, ps, 'open').image);
   };
   /** put other things on her: every drawing of her is thrown away and made again */
   fig.redress = wear => {
@@ -3488,11 +3493,14 @@ function tapFigure(f) {
   if (f === uni) {
     // (a moment may want the tap on her for itself: on the candy island, fallen off the cake, she waits for her girl)
     if (uni.onTap && uni.onTap()) return;
+    // (free beside her: it leans on her, sniffs, tiptoes (unipet.js). On a toy, ridden, in the water: a hop, as before)
+    if (pet.tap()) return;
     uni.hopV = 3;
     sfx.neigh();
     confetti(uni.x, 0.9, uni.z, ['#f2a7c0', '#b9a3e8', '#9fd8d0', '#eac15a'], 12, starGeo, 2.4);
   } // (no hint any more: the cat in the village has those, set-kat.js)
   else if (f === girl) {
+    pet.end();
     if (inHand && !playing) {
       const d = inHand.eat || inHand.drop;
       inHand = null;
@@ -3508,6 +3516,85 @@ function tapFigure(f) {
    (part of) the floss dance. So when we keep on clicking they keep on flossing"). Each tap is one swing to each side and
    back (FLOSS drawings, kids.js); taps pile up a few swings ahead, so tapping on keeps her going. She turns to us for it.
    The steps are in the figures' loop (flossing). Posed for something else (sitting, on a toy) she gives the old hop */
+/** what her unicorn does when it is tapped (unipet.js), while nothing else has it */
+const down = new THREE.Raycaster();
+// (sprites, such as smoke, can only be looked at by a camera)
+down.camera = camera;
+/** the height of smooth water at (x, z), or null: a water she can swim in, or a pond or brook that is only there to look at
+ *  (nowhere to stand, and what lies there, seen from above, is a flat sheet of blue). Not the sea round the islands: that
+ *  is all paper waves, and lies deep below a bank */
+function waterAt(x, z) {
+  const fl = floorAt(x, z);
+  if (fl) return fl.swim ? fl.h : null;
+  if (OUTSIDE.has(set.name)) return null;
+  if (seaAt(x, z)) return null;
+  down.set(new THREE.Vector3(x, (girl.y || 0) + 0.4, z), new THREE.Vector3(0, -1, 0));
+  down.far = 2;
+  const hits = down.intersectObject(set.root, true),
+    top = hits.find(h => h.object.visible && h.face);
+  if (!top || top.point.y > (girl.y || 0) + 0.05) return null;
+  // (what is drawn in one go has lost its own colour (kit.js bake): the piece it was made from still lies there, unseen)
+  for (const h of hits) {
+    if (Math.abs(h.point.y - top.point.y) > 0.012) continue;
+    const mat = Array.isArray(h.object.material) ? h.object.material[h.face?.materialIndex || 0] : h.object.material,
+      c = mat?.color;
+    if (c && c.b > c.r * 1.25 && c.b > c.g * 1.02) return top.point.y;
+  }
+  return null;
+}
+// (what a tap brings is drawn ahead too, after the walks)
+uni.more = POSE_NAMES.map(n => [babyPose(n)]);
+girl.more = [
+  [0, 'scratch'],
+  [1, 'scratch']
+];
+for (const f of [uni, girl]) f.warmUp(false);
+const pet = uniPet({
+  girl,
+  uni,
+  figures,
+  camera,
+  scene,
+  water: waterAt,
+  // (does the camera see that spot, or does something of the island stand before it?)
+  seen: (x, y, z) => {
+    const o = new THREE.Vector3(x, y, z),
+      d = camera.position.clone().sub(o);
+    down.far = d.length() - 0.5;
+    down.set(o, d.normalize());
+    return !down.intersectObject(set.root, true).some(h => h.object.visible);
+  },
+  sfx,
+  confetti: (...a) => confetti(...a),
+  free: (x, z, h, f) => free(x, z, h, f),
+  floor: (x, z) => floorAt(x, z),
+  move: (f, dx, dz) => move(f, dx, dz),
+  can: () =>
+    hatched() &&
+    uni.g.visible &&
+    !uni.busy &&
+    !uni.away &&
+    !uni.waits &&
+    !(uni.stay > 0) &&
+    !uni.strolling &&
+    !uniLeap &&
+    !uni.swimming &&
+    !uni.lift &&
+    !girl.swimming &&
+    !girl.lift &&
+    !ride.on &&
+    !flight.on &&
+    !playing &&
+    !through &&
+    !girl.asleep &&
+    (!girl.poseName || ['floss', 'scratch', 'hold'].includes(girl.poseName)),
+  handsFull: () => !!inHand || !!heldFall || hands.busy(null),
+  left: () => !!target || !!hold,
+  // (she stands still for it)
+  stop: () => {
+    target = null;
+  }
+});
 const FLOSS_T = FLOSS * STEP;
 function floss(f) {
   if (!f.kid || (f.poseName && f.poseName !== 'floss')) {
@@ -8035,7 +8122,8 @@ function frame(now) {
     const dx = girl.x - uni.x,
       dz = girl.z - uni.z,
       d = Math.hypot(dx, dz);
-    uni.walking = !!uni.strolling; // (a scene may walk her somewhere itself: the house at the end of the story)
+    const petted = pet.step(dt);
+    if (!petted) uni.walking = !!uni.strolling; // (a scene may walk her somewhere itself: the house at the end of the story)
     uni.g.visible = !uni.away;
     if (ride.on) {
       uni.g.visible = true;
@@ -8052,6 +8140,8 @@ function frame(now) {
         uni.lift = 0;
         uniWay = [];
       }
+    } else if (petted) {
+      /* she has tapped it: it does what it does then (unipet.js) */
     } else if (uni.busy || uni.away || (uni.stay > 0 && uni.stay--)) {
       // (`stay`: a toy asks it frame by frame to wait where it is, the strawberry bed; it runs out by itself)
       /* a toy has the unicorn (the seesaw): it stays where the toy puts it; or it is not hatched yet */
@@ -8270,7 +8360,16 @@ function frame(now) {
           if (tick >= (f.blinkAt || 0) + 2) f.blinkAt = tick + 36 + Math.floor(Math.random() * 36);
           f.eyes = f.asleep || (!still && !f.walking && tick >= f.blinkAt) ? 'shut' : 'open';
         }
-        f.setFrame(f.walking ? 1 + ph : f.poseName === 'floss' ? Math.floor(f.flossClock / STEP) % FLOSS : 0, f.view);
+        f.setFrame(
+          f.walking
+            ? 1 + ph
+            : f.poseName === 'floss'
+              ? Math.floor(f.flossClock / STEP) % FLOSS
+              : f.poseName === 'scratch'
+                ? f.scratch || 0
+                : 0,
+          f.view
+        );
         f.sitY =
           f.kid && (f.poseName === 'sit' || f.poseName === 'ride')
             ? (1 - (kidPoints(f.kid, 'side', 'sit').seat[1] + 4) / f.h) * f.H
@@ -9145,6 +9244,10 @@ window.__p = {
   petNames: () => (sets.find(q => q.table)?.table.pets() || []).map(f => f.name),
   seatKinds: () => [...new Set((sets.find(q => q.table)?.table.pets() || []).map(f => taste.base(f.name)))],
   wearSheet: kind => taste.sheet(figures, kind, true),
+  petFinds: () => pet.finds(),
+  petGlass: () => pet.glass(),
+  waterAt: (x, z) => waterAt(x, z),
+  pet: () => pet.state(), // (for tests) what her unicorn is doing after a tap
   wears: name => (f => f && wear.wears(f))(figures.find(q => q.name === name)),
   wearHead: (name, fr = 0) => (f => f && [wear.headAt(f, fr), f.w, f.h])(figures.find(q => q.name === name)),
   /** where figure `name`'s middle is on the screen, in CSS pixels */
