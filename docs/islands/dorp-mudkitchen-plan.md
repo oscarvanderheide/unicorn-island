@@ -5,6 +5,25 @@ play. my kids like mixing ingredients together. a witch pot doesnt really fit th
 ideas he took this one: "yeaah mud kitchen sounds great". It takes the place of the press, its trough and its funnel. He
 has not yet said yes to these drawings.
 
+## Second round (2026-12-23), after Oscar saw the first drawings
+
+Oscar: "i see like zoomed in views? i dont want it to be like a game room but something in the actual island view. and there should
+be some stuff like crates of fruit and the mud kitchen itself feels kinda small". **This replaces every closer camera, the
+table and the big bowl on it below.** He has not said yes to it yet.
+
+![mixing, in the island view](dorp-mudkitchen-island1.jpg)
+![a cake turned out, the same view](dorp-mudkitchen-island2.jpg)
+
+- **The camera never moves closer.** All of it happens in the area's ordinary shot, and she can walk off at any moment.
+- **A big old tub on the ground** instead of a bowl on a table: a quarter of the screen wide (about 178 points at 750), so a finger
+  stirs in it right there. The girls stand at its far side.
+- **Round it:** two big open crates of apples and pears, the heap of earth, the bucket under the wheel, a low bench with loose finds.
+- **Cakes:** the tub is too big to tip, so a small basin from the bench is dipped in it and turned over on the bench. The mud in
+  the tub stays as they made it.
+- How the mud behaves, bleeds and holds things, and who gets a cake, stays as below. Reactions must read at this size: whole-body ones.
+
+## First round (its close views are off)
+
 ![in its spot](dorp-mudkitchen-place.jpg)
 ![close by, while she mixes](dorp-mudkitchen-mix.jpg)
 ![the moments](dorp-mudkitchen-moments.jpg)
