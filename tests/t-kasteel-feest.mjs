@@ -40,4 +40,16 @@ export default async function (t) {
     await t.ev(`__p.watch('excuse', 2)`); await t.ev(`__p.placeAt(${O[0] + 1.0}, ${O[1] + 2.4})`); await t.sleep(9500); console.log(JSON.stringify(await P())); const b = await t.ev(`(f => [f.x - ${O[0]}, f.z - ${O[1]}])(__p.dbg.figures.find(f => f.name === 'feest-kind'))`); ok(Math.hypot(b[0] + 2.55, b[1] - .75) < .1 && !(await P()).who, 'she left him standing: he is back at his spot ' + b);
     await t.ev(`__p.tap('feest-draakje')`); await t.sleep(700); await t.ev(`__p.watch('excuse', 4)`); await t.ev(`__p.story('The castle island: over the bridge')`); await t.sleep(4500); ok(!(await P()).who, 'gone from the hall in the middle of a joke: it is over');
   });
+  // the king's people at their acts and the guests at their jokes, both ways round
+  await part('acts', async () => {
+    const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m), Z = () => t.ev(`__p.toy('zaal')`), tap = n => t.ev(`__p.tap('${n}')`), seat = n => t.ev(`(f => [+(f.x - ${O[0]}).toFixed(2), +(f.z - ${O[1]}).toFixed(2)])(__p.dbg.figures.find(f => f.name === '${n}'))`);
+    await at(-0.3, 1.5);
+    const s0 = {}; for (const n of ['nar', 'ridder', 'jonkvrouw', 'feest-kind', 'feest-hond']) s0[n] = await seat(n); console.log(JSON.stringify(s0));
+    for (const [a, b] of [['nar', 'feest-kind'], ['feest-kind', 'nar'], ['ridder', 'feest-hond'], ['jonkvrouw', 'feest-kind'], ['koning', 'feest-alpaca']]) {
+      await tap(a); await t.sleep(600); await tap(b);
+      const r = await film(t, { every: 0.5, n: 14, cols: 7, info: `(z => (z.party.who || '-') + ' ' + z.folk.map(f => f[2] || '-'))(__p.toy('zaal'))` }); await r.save(`tmp-shots/a-${a.replace('feest-', '')}-${b.replace('feest-', '')}.jpg`);
+      await t.sleep(5000); const z = await Z(); ok(!z.party.who && z.folk.every(f => !f[2]), a + ' and ' + b + ': both over ' + JSON.stringify(z.folk));
+    }
+    for (const n in s0) { const q = await seat(n); ok(Math.hypot(q[0] - s0[n][0], q[1] - s0[n][1]) < .15, n + ' is at its place ' + q); }
+  });
 }

@@ -596,6 +596,9 @@ export function windowJokes(S, { g, K, wins, card }) {
           rang: false,
           end: 1.42 + (nextNut % 3) * 0.13
         });
+        // (never on her: when she stands there it bounces on past her)
+        const gx = g.worldToLocal(new THREE.Vector3(S.girl.x, 0, S.girl.z)).x;
+        if (Math.abs(gx - q.end) < 0.4) q.end = gx + 0.45;
         q.n.visible = true;
         q.n.scale.setScalar(1);
       }
@@ -1007,7 +1010,8 @@ export function feastGuests(S, { guests, free }) {
   const MID = [-0.45, 2.05],
     R = 0.29;
   let mode = null, // come (she walks to him) | turn | bow
-    here = false, // (she stands before him)
+    from = null, // where she stood as they took hands
+    near = 0, // how close to her spot she has been, on her way
     back = false;
   const boy = by.kind,
     dance = {
@@ -1024,8 +1028,10 @@ export function feastGuests(S, { guests, free }) {
         // (once round, slowly, and a hop on every third beat)
         const k = Math.max(0, Math.min(1, (t - 0.35) / 2.9)),
           a = k * k * (3 - 2 * k) * Math.PI * 2;
-        girl.x = mx + Math.cos(a) * R;
-        girl.z = mz + Math.sin(a) * R * 1.3;
+        // (the last little step to his hands)
+        const e = Math.min(1, t / 0.35);
+        girl.x = from[0] + (mx + Math.cos(a) * R - from[0]) * e;
+        girl.z = from[1] + (mz + Math.sin(a) * R * 1.3 - from[1]) * e;
         b.x = mx - Math.cos(a) * R;
         b.z = mz - Math.sin(a) * R * 1.3;
         girl.view = 'side';
@@ -1057,16 +1063,16 @@ export function feastGuests(S, { guests, free }) {
     const [mx, mz] = S.at(MID);
     cur = boy;
     mode = 'come';
-    here = false;
+    near = 99;
     t = 0;
     sfx.giggle();
     S.walkThen(
       mx + R,
       mz,
       () => {
-        here = cur === boy;
+        girl.face = -1;
       },
-      0.12
+      0.3
     );
   };
   const walk = (q, x, z, dt) => {
@@ -1147,18 +1153,21 @@ export function feastGuests(S, { guests, free }) {
       const was = t;
       t += dt;
       if (mode === 'come') {
-        const [mx, mz] = S.at(MID);
+        const [mx, mz] = S.at(MID),
+          d = Math.hypot(girl.x - mx - R, girl.z - mz);
+        near = Math.min(near, d);
         if (walk(boy, mx - R, mz, dt)) {
           boy.f.face = 1;
           fr.kind = 7;
-          if (here && Math.hypot(girl.x - mx - R, girl.z - mz) < 0.3) {
+          if (d < 0.45) {
+            from = [girl.x, girl.z];
             mode = 'turn';
             t = 0;
             S.play(dance);
             return;
           }
         }
-        if (t > 7) {
+        if (t > 7 || d > near + 0.7) {
           // (she went somewhere else)
           stop();
           back = true;

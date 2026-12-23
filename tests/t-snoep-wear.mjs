@@ -1,14 +1,14 @@
 // (SET=sneeuw WHO=rendier,pinguin2: the snow island) What the candy island's characters wear in every one of their drawings: given a boot, then frame by frame.
 // WHO=alpaca,kind   SERVE=8875 PORT=9475 node cdp.mjs tests/t-snoep-wear.mjs
 import { film } from './film.mjs';
-const N = { rendier: 16, rendier2: 16, pinguin2: 9, pinguinkuiken: 9, alpaca: 22, kind: 7, flamingo: 10, flamingo2: 10, lollyslak: 8, spekschaap1: 11, suikerspin: 5 };
+const N = { tuinier: 6, grachtzwaan0: 6, grachtzwaan1: 6, rendier: 16, rendier2: 16, pinguin2: 9, pinguinkuiken: 9, alpaca: 22, kind: 7, flamingo: 10, flamingo2: 10, lollyslak: 8, spekschaap1: 11, suikerspin: 5 };
 const GIFT = {};
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8803}/game/?test`);
   for (let i = 0; i < 60 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
   await t.sleep(1000);
-  await t.ev(`__p.story("${process.env.SET === 'sneeuw' ? 'The snow island' : 'Candy island: the town, the doors open'}")`); await t.sleep(3000);
+  await t.ev(`__p.story("${process.env.SET === 'sneeuw' ? 'The snow island' : process.env.SET === 'kasteel' ? 'The castle island: over the bridge' : 'Candy island: the town, the doors open'}")`); await t.sleep(3000);
   for (const w of (process.env.WHO || Object.keys(N).join()).split(',')) {
     const F = `__p.dbg.figures.find(f => f.name === '${w}')`;
     const [x, z] = await t.ev(`[${F}.x, ${F}.z]`);
