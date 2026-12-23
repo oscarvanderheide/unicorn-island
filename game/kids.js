@@ -392,6 +392,18 @@ export const GRAAF = [
   [0.08, 0, 118, 158, 1.5, 0.6],
   [0.02, 0, 110, 150, 1.12, 0.3]
 ];
+/** Picking something up (Oscar, 2026-12-23: "the animation for picking up a flower could be refined, feels a bit
+ *  jumpy/jittery"): her arms went from her sides to out before her in one drawing. PLUK drawings lie in between: she bows a
+ *  little and reaches down in front of her (at PLUKLOW of the way her hands are at their lowest), then comes up with it into
+ *  the pose 'hold'. Which drawing when: paper.js stepArms */
+export const PLUK = 11;
+export const PLUKLOW = 0.35;
+const plukAt = f => {
+  // (f may lie in between two drawings: where her hand would be then, for what she lifts)
+  const k = (f + 1) / (PLUK + 1),
+    ease = q => q * q * (3 - 2 * q);
+  return [ease(Math.min(1, k / PLUKLOW)), ease(Math.max(0, (k - PLUKLOW) / (1 - PLUKLOW)))];
+};
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
 function rig(o, view, pose, f) {
   const s =
@@ -494,6 +506,36 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 13 + A * 0.95, sh + A * 0.3];
       r.handF = [cx + 2 + A * 1.05, sh + A * 0.42];
     }
+    if (pose === 'pluk') {
+      const [u, v] = plukAt(f),
+        bend = 0.4 * u * (1 - v),
+        c = Math.cos(bend),
+        n = Math.sin(bend),
+        px = cx,
+        py = o.hem - 14,
+        to = ([a, b]) => [px + (a - px) * c - (b - py) * n, py + (a - px) * n + (b - py) * c],
+        mix = (a, b, d) => (a + (b - a) * u) * (1 - v) + d * v,
+        // (an arm: from the shoulder, its angle from straight down as seen, and its length; her bow is taken off the angle,
+        // for she is drawn upright and then turned)
+        arm = ([x, y], a, l) => [x + Math.sin(a + bend) * l, y + Math.cos(a + bend) * l],
+        hold = [14 + A * 1.05, A * 0.42];
+      r.handN = arm(
+        r.shN,
+        mix(Math.atan2(7, A), 0.6, Math.atan2(0.95, 0.3)),
+        mix(Math.hypot(7, A), A * 1.08, A * 0.996)
+      );
+      r.handF = arm(
+        r.shF,
+        mix(Math.atan2(-7, A), 0.6, Math.atan2(...hold)),
+        mix(Math.hypot(7, A), A * 1.15, Math.hypot(...hold))
+      );
+      r.hinge = { px, py, bend, dip: 0, to };
+      const near = to(r.handN),
+        far = to(r.handF);
+      r.at = { near, far: [(near[0] + far[0]) / 2 + 6, (near[1] + far[1]) / 2] };
+      r.hipN = to(r.hipN);
+      r.hipF = to(r.hipF);
+    }
     // a robot with a bucket over his head (sandkids.js): both arms stiff and far out, to show past the bucket's wide rim
     if (pose === 'stijf') {
       r.handN = [cx + 82, sh + 13];
@@ -566,6 +608,14 @@ function rig(o, view, pose, f) {
     r.handL = [cx - 9, sh + A * 0.62];
     r.handR = [cx + 9, sh + A * 0.62];
     r.armsFront = view === 'front';
+  }
+  if (pose === 'pluk') {
+    const [u, v] = plukAt(f),
+      k = u * 0.3 + v * 0.7,
+      to = (a, x) => [a[0] + (x - a[0]) * k, a[1] + (sh + A * 0.62 - a[1]) * k];
+    r.handL = to(r.handL, cx - 9);
+    r.handR = to(r.handR, cx + 9);
+    r.armsFront = view === 'front' && k > 0.25;
   }
   // the crawl seen from the front or the back: one arm up out of the water, the other down, and round
   if (pose === 'swim') {

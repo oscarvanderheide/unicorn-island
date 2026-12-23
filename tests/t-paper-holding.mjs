@@ -248,6 +248,12 @@ export default async function (t) {
             }
           })`);
           await t.sleep(1800);
+          // (put down beside a door she may walk in: back out, and another one)
+          if ((await t.ev('__p.info().set')) !== set) {
+            console.log(`     ${kind}: she went in at a door, another one`);
+            await open(set);
+            continue;
+          }
           const f = await flower(kind);
           if (!f) continue;
           const had = (await look()).ground.map(e => e[0]);

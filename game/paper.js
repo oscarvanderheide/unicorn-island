@@ -30,6 +30,8 @@ import {
   FIGS,
   cutout,
   WALK,
+  PLUK,
+  PLUKLOW,
   FLOSS,
   drawKid,
   kidPoints,
@@ -1399,7 +1401,7 @@ function buildSet(def) {
           girl.poseName = null;
         }
       },
-      hold: o => holdFallen(o),
+      hold: (o, seen) => holdFallen(o, seen),
       held: () => heldFall,
       lying: () => fallen.filter(o => !o.lifted && o.mode === 'lie' && EATS.has(o.kind)),
       take(o) {
@@ -1917,8 +1919,17 @@ function makeFigure(name, spec0) {
     eyes: 'open',
     spec: spec0
   };
+  // (armF: her arms are on their way up to hold something, stepArms: which drawing of it)
   const poseOf = i =>
-    fig.poseName && fig.poseName !== 'sit' ? fig.poseName : fig.poseName === 'sit' && !i ? 'sit' : i ? 'walk' : 'stand';
+    fig.armF != null && (!fig.poseName || fig.poseName === 'hold')
+      ? 'pluk'
+      : fig.poseName && fig.poseName !== 'sit'
+        ? fig.poseName
+        : fig.poseName === 'sit' && !i
+          ? 'sit'
+          : i
+            ? 'walk'
+            : 'stand';
   const tex = (view, i, ps = poseOf(i), eyes = fig.eyes, spread = fig.spread) => {
     // (a unicorn whose paper wings beat is drawn without her folded wing: `bare`, figures.js)
     const bare = !kid && spread && fig.spec && fig.spec.bare;
@@ -1969,7 +1980,8 @@ function makeFigure(name, spec0) {
           if (!kid && fig.spec && fig.spec.bare) ahead(() => left || tex(v, i, undefined, undefined, true).image);
         }
     // (poses of its own, side on, that a tap brings: `more` = [[frame, pose], ...])
-    if (!now) for (const [i, ps] of fig.more || []) ahead(() => left || tex('side', i, ps, 'open').image);
+    if (!now)
+      for (const [i, ps, v = 'side'] of fig.more || []) ahead(() => left || !views[v] || tex(v, i, ps, 'open').image);
   };
   /** put other things on her: every drawing of her is thrown away and made again */
   fig.redress = wear => {
@@ -3590,8 +3602,51 @@ function waterAt(x, z, sure = false) {
 uni.more = POSE_NAMES.map(n => [babyPose(n)]);
 girl.more = [
   [0, 'scratch'],
-  [1, 'scratch']
+  [1, 'scratch'],
+  // (her arms on their way to what she picks up: made ahead, or each held up the frame it was first shown in)
+  [0, 'hold'],
+  ...Array.from({ length: PLUK }, (_, i) => [i, 'pluk']),
+  [0, 'hold', 'front'],
+  ...Array.from({ length: PLUK }, (_, i) => [i, 'pluk', 'front'])
 ];
+/** Her arms going up to hold something, in every toy and errand that gives her the pose 'hold': not from her sides to out
+ *  before her in one drawing but through the drawings of 'pluk' (kids.js), a new one every other frame. `girl.reach`: what
+ *  she takes stands or lies before her, so her hands go down to it first, and it waits until they are there (S.reaching).
+ *  Walking, or on a toy that moves her itself, the pose is there at once as it always was */
+const ARMS = 0.6;
+let armK = 0,
+  armOff = 0;
+function stepArms(dt) {
+  const f = girl,
+    want = f.poseName === 'hold',
+    own = !want && f.poseName;
+  if (want) armOff = 0;
+  else armOff += dt;
+  let was = f.armF;
+  if (f.walking || playing || own || f.view === 'back' || f.swimming) {
+    armK = want ? 1 : 0;
+    f.reach = false;
+  } else if (want) {
+    const goal = f.reach ? PLUKLOW : 1,
+      by = dt / ARMS;
+    if (Math.abs(goal - armK) <= by) {
+      armK = goal;
+      f.reach = false;
+    } else armK += Math.sign(goal - armK) * by;
+  } else {
+    // (let go for a moment only: the finger brings it to her and the next instant it is hers)
+    f.reach = false;
+    if (armOff > 0.1) armK = 0;
+  }
+  // (`armAt`: between two drawings, so that what she lifts goes up evenly and not a step at every drawing)
+  f.armAt = armK * (PLUK + 1) - 1;
+  f.armF = want && armK < 1 ? Math.max(0, Math.min(PLUK - 1, Math.round(f.armAt))) : null;
+  if (f.armF === was || (f.armF == null && was == null)) return;
+  f.eyes = 'open';
+  f.setFrame(f.armF ?? (f.walking ? 1 + (f.phase || 0) : 0));
+  f.mesh.scale.x = f.view === 'side' ? f.face : 1;
+}
+
 for (const f of [uni, girl]) f.warmUp(false);
 const pet = uniPet({
   girl,
@@ -3795,13 +3850,18 @@ function tapFallen(o) {
     o.z + 0.1,
     () => {
       if (o.gone || o.lifted || o.mode !== 'lie') return;
+      faceTo(o.x, o.z);
+      girl.reach = true;
       holdFallen(o);
     },
     0.9
   );
 }
 /** a fallen thing goes into her hands: walked up to and picked up, or dragged there with the finger (play-table.js) */
-function holdFallen(o) {
+function holdFallen(o, seen = null) {
+  // (from where it lies, or where the finger had it, into her hands: stepFallen)
+  o.way = glide(0.3);
+  o.way.start(seen ? [seen.x, seen.y, seen.z] : [o.x, o.y, o.z]);
   const putDown = () => {
     if (heldFall === o) {
       heldFall = null;
@@ -3859,11 +3919,11 @@ function removeFallen(o) {
   if (i >= 0) fallen.splice(i, 1);
 }
 /** a fallen thing she carries: where it is, from where her hands are now */
-function inHerHands(o) {
-  const h = handPoint();
-  o.x = h.x + girl.face * 0.06;
-  o.z = h.z + 0.05;
-  o.y = h.y - 0.08;
+function inHerHands(o, dt) {
+  // (dt 0: once more in the same frame, after she has moved)
+  const h = handPoint(),
+    to = [h.x + girl.face * 0.06, h.y - 0.08, h.z + 0.05];
+  [o.x, o.y, o.z] = o.way ? o.way.at(to, dt, !!girl.reach) : to;
 }
 function stepFallen(dt, tick) {
   for (const o of [...fallen]) {
@@ -3951,7 +4011,7 @@ function stepFallen(dt, tick) {
     } else if (o.mode === 'held') {
       // (it belongs against her card: watch.js)
       f.with = girl;
-      inHerHands(o);
+      inHerHands(o, dt);
       if (!playing) girl.poseName = 'hold';
       f.g.visible = !playing;
     } else if (o.mode === 'lie' && o.kind === 'munt') {
@@ -5357,7 +5417,8 @@ if (flyBtn)
 const handPoint = () => holdPoint(girl);
 /** For what she carries: a short glide from where it was into her hands (or out of them), and from then on exactly there.
  *  Never ease a thing after her hands every frame: it trails her as she walks and passes through her as she turns (Oscar,
- *  2026-12-23, the apple and the sprinkler). `start([x, y, z])` as it is taken or let go, `at([x, y, z], dt)` each frame */
+ *  2026-12-23, the apple and the sprinkler). `start([x, y, z])` as it is taken or let go, `at([x, y, z], dt)` each frame.
+ *  It sets off softly and comes to rest softly; `wait()`: it stays where it is as long as that says so */
 function glide(secs = 0.22) {
   let from = null,
     t = 0;
@@ -5367,11 +5428,13 @@ function glide(secs = 0.22) {
       t = 0;
       this.secs = s;
     },
-    at(to, dt) {
+    at(to, dt, wait = false) {
       if (!from) return to;
+      if (wait) return [...from];
       t += dt;
-      const k = Math.min(1, t / this.secs);
-      if (k === 1) return ((from = null), to);
+      const u = Math.min(1, t / this.secs),
+        k = u * u * (3 - 2 * u);
+      if (u === 1) return ((from = null), to);
       return to.map((v, i) => from[i] + (v - from[i]) * k);
     }
   };
@@ -5382,7 +5445,10 @@ function glide(secs = 0.22) {
  *  back). Who carries something nudges it a little towards the camera from here, less than this */
 function holdPoint(f) {
   f.g.updateMatrixWorld(true);
-  return f.point(kidPoints(f.kid, f.view, f.poseOf(f.frame), f.frame).hold, f.view === 'back' ? -0.2 : 0);
+  return f.point(
+    kidPoints(f.kid, f.view, f.poseOf(f.frame), f.armF != null ? f.armAt : f.frame).hold,
+    f.view === 'back' ? -0.2 : 0
+  );
 }
 
 /* ---------------- toys: something that takes her over for a while (toys.js) ---------------- */
@@ -8716,6 +8782,7 @@ function frame(now) {
     if (f.dive > 0) f.dive = Math.max(0, f.dive - dt);
     if (f.flossT > 0 || f.poseName === 'floss') flossing(f, dt);
     const cyc = f.cyc;
+    if (f === girl) stepArms(dt);
     if (cyc && f.walking) f.phase = ((f.phase || 0) + wsteps) % WALK;
     if (stepped || (cyc && f.walking && wsteps)) {
       if (cyc) {
@@ -8729,18 +8796,20 @@ function frame(now) {
         if (f.kid) {
           // a sister blinks now and then while she stands (eyes shut for two stop-motion ticks)
           if (tick >= (f.blinkAt || 0) + 2) f.blinkAt = tick + 36 + Math.floor(Math.random() * 36);
-          f.eyes = f.asleep || (!still && !f.walking && tick >= f.blinkAt) ? 'shut' : 'open';
+          f.eyes = f.asleep || (!still && !f.walking && f.armF == null && tick >= f.blinkAt) ? 'shut' : 'open';
         }
         f.setFrame(
           f.walking
             ? 1 + ph
-            : f.poseName === 'floss'
-              ? Math.floor(f.flossClock / STEP) % FLOSS
-              : f.poseName === 'scratch'
-                ? f.scratch || 0
-                : f.poseName === 'graaf'
-                  ? f.stroke || 0 // (digging: which drawing, and for how long, is the spade's to say: beach2.js)
-                  : 0,
+            : f.armF != null
+              ? f.armF
+              : f.poseName === 'floss'
+                ? Math.floor(f.flossClock / STEP) % FLOSS
+                : f.poseName === 'scratch'
+                  ? f.scratch || 0
+                  : f.poseName === 'graaf'
+                    ? f.stroke || 0 // (digging: which drawing, and for how long, is the spade's to say: beach2.js)
+                    : 0,
           f.view
         );
         f.sitY =
@@ -8934,7 +9003,7 @@ function frame(now) {
   // (what she shook down was placed before she walked this frame: again, or it trails her hands)
   for (const o of fallen)
     if (o.mode === 'held' && !o.lifted) {
-      inHerHands(o);
+      inHerHands(o, 0);
       o.f.x = o.x;
       o.f.z = o.z;
       o.f.floatY = o.f.y = o.y;
@@ -9972,6 +10041,15 @@ window.__p = {
     topAt: (x, z) => topAt(x, z, heightAt(x, z) ?? 0),
     /** (for tests: t-paper-holding.mjs) where her fist is (`hand`), or her two hands together (`hold`); what a finger there
      *  finds; the fallen things themselves */
+    /** (for tests) her hand as it is drawn; and something fallen, lying at (x, z) */
+    drawnHand: () => girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame).hand),
+    drop: (kind, x, z) => {
+      dropFrom(kind, { x, z }, (heightAt(x, z) ?? 0) + 0.3);
+      const o = fallen[fallen.length - 1];
+      o.x = x;
+      o.z = z;
+      return o;
+    },
     handOf: (which = 'hold') => girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame)[which]),
     pickAt: (x, y) => {
       const h = pickAt(x, y);

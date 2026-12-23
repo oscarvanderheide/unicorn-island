@@ -317,21 +317,19 @@ export function cardField(S, kinds, bunch = null, o = {}) {
         if (c.pick && !c.onPick) {
           c.pluck = () => pluck(c);
           // (dragged to her hand with the finger, play-table.js: picked as a tap picks it)
-          c.toHand = () => (B() ? (pick(c), true) : false);
+          // (`seen`: where the finger had it: { x, y, z, h, flip })
+          c.toHand = seen => (B() ? (pick(c, seen), true) : false);
           c.lift = on => {
             me.show(c, !on);
             lay();
           };
         }
-      const pick = c => {
-        if (c.gone) return;
+      const pick = (c, seen) => {
+        if (c.gone && !seen) return;
         pluck(c);
-        B().add(c.x + origin[0], c.y, c.z + origin[1], {
-          kind: c.kind,
-          v: c.v,
-          def: c.def,
-          card: big => held(c.kind, c.v, big)
-        });
+        const o = { kind: c.kind, v: c.v, def: c.def, card: big => held(c.kind, c.v, big) };
+        if (seen) B().add(seen.x, seen.y, seen.z, o, { ...seen, finger: true });
+        else B().add(c.x + origin[0], c.y, c.z + origin[1], o, { h: c.H, flip: c.flip ? -1 : 1 });
       };
       // (a card picked by something else than a tap on it: the village's flower rows, farm.js)
       me.take = pick;

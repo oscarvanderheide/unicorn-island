@@ -427,7 +427,7 @@ export function flowerLady(S, o) {
         start: () => (cone.visible = false),
         done() {
           handed++;
-          bunch.add(girl.x, girl.y || y, girl.z, inPaper(kind));
+          bunch.add(girl.x, girl.y || y, girl.z, inPaper(kind), { there: true });
           sfx.chime();
           const n = (S.gear.tuin && S.gear.tuin.shapes) || 0;
           if (n < PETALS.length - FIRST) {
@@ -759,7 +759,7 @@ export function flowerLady(S, o) {
     give: (kind, v = 0) => put(flowersIn(kind) || [[kind, v]]),
     take: tapped,
     /** (tests) a bouquet of `list` straight into the girl's hands */
-    hold: list => bunch.add(girl.x, girl.y || y, girl.z, inPaper(posy(list))),
+    hold: list => bunch.add(girl.x, girl.y || y, girl.z, inPaper(posy(list)), { there: true }),
     ask,
     state: () => ({
       mode,
