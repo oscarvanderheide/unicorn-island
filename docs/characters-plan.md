@@ -186,8 +186,26 @@ animal really does, a step further with the next tap, than a prank with a prop; 
 - **Boar** rubs its behind against a tree: the whole tree shakes and the piglets vanish under leaves; two snouts come out.
 - Leave: hedgehog, owls, witch, harpist, woodpecker, travelling squirrel, ladybirds, caterpillars.
 
+**Built** (2026-12-23), in `game/forest-jokes.js`. After Oscar's word about the village's cat: what the animal really does, a step further
+a tap, no prank with a prop, and the camera never moves. So all five differ from the list:
+
+- Deer: no birds on its antlers (it is a fawn): it leaps over fern, hazel and trunk on its glade's back rim. Away from the glade it bounds on the spot.
+- Squirrel 1: no sock or spoon: nothing, a leaf, the acorn. Squirrel 2: it is not stuck: it empties its cheeks into its hole. Both pick a digging
+  spot with nobody in front (`clearSpot`). Their old forage is the fourth tap. The travelling squirrel's hop became a leap.
+- Treehouse squirrel: no juggling. The lookout has no branches, so it goes chair, bough, zipline grip, home.
+- Boar: a golden tree of its own to rub on (new); running a circle is gone.
+- Picnic, harp, tower of animals and films go first: a joke whose animal is asked away ends there (`take`).
+- Tests: `t-bos-grap.mjs`, `t-bos-sheet.mjs` (pictures), `t-bos-break.mjs` (broken off, `NOUNI=1`), `t-bos-treehouse.mjs`.
+
 ## 7. The rest
 
 - **Walrus** (diepzee) drums on his belly; the fish bounce to it.
 - **Scan operator** (mri) waves, and on her screen her hand waves back in bones.
 - Leave the traffic islands: Oscar wants no effects there.
+
+**Built** (2026-12-23): the walrus in `set-duikboot.js` (one fish more a tap, up to three; his cap no longer tips at a tap); the operator in `set-mri.js`
+(`scanHand` in `scan.js`; also a thumb and a dog; not while somebody is scanned). Tests: `t-walrus-drum.mjs`, `t-mri-hand.mjs`.
+
+**Second round without the camera** (2026-12-23): the ring child, grandpa and the snorkel boy swim where they show from the lifeguard's
+chair; the moat's singing swan sits in the middle of the water, its head free above the chain; the carousel no longer pulls the camera closer
+when she comes near (nothing in story or quest needed it).

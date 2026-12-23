@@ -420,7 +420,7 @@ export function turtle(S, x, z, spots, loads = () => false) {
   const beside = () => {
     for (const s of [-f.face || -1, f.face || 1]) {
       const q = [f.x + s * 1.0, f.z + 0.25];
-      if (S.free(...q)) return q;
+      if (S.free(...q) && [girl, S.uni].every(w => !w || w.away || Math.hypot(w.x - q[0], w.z - q[1]) > 0.7)) return q;
     }
     return [f.x - (f.face || 1) * 1.0, f.z + 0.25];
   };
@@ -473,6 +473,11 @@ export function turtle(S, x, z, spots, loads = () => false) {
       const cross = q => was < q && ct >= q;
       c.g.visible = f.g.visible;
       if (cm === 'dug') {
+        // (somebody stands on it: it pops up on the turtle's other side)
+        if ([girl, S.uni].some(w => w && !w.away && Math.hypot(w.x - c.x, w.z - c.z) < 0.55)) {
+          const [qx, qz] = beside();
+          if (Math.abs(qx - c.x) > 0.5) dig();
+        }
         cf = 0;
         // (the turtle has gone off without it: it turns up beside it once nobody looks)
         if (Math.hypot(c.x - f.x, c.z - f.z) > 1.2 && aboard() && Math.hypot(girl.x - c.x, girl.z - c.z) > 9) dig();

@@ -273,13 +273,13 @@ export function lagoon(S, { y, sand, x0 }) {
   const loop = (x, z, ax, az) => u => [x + Math.cos(u) * ax, z + Math.sin(u) * az];
 
   // spread out over the bay, with water between them: the ring girl in the shallows before the lifeguard, the pup in the
-  // west, the raft out from it, the duck in the middle, the snorkel boy far out, the grandpa past the diving board
+  // west, the raft out from it, the duck in the middle; the snorkel boy west of the ring girl and the grandpa east of her
   // the girl in the ring: round and round in the shallows. A tap: she wants to dive, but the ring does not: down goes her head
   // and up go her legs, kicking, and plop, there she is again. Beside a girl who swims a tap makes her take hold, and she is
   // towed along (it only pulls when the line is tight) until a tap, or until the girl is out of the water, on a toy or gone
-  const kid = swimmer('zwemkind', CARDS4.zwemkind, 150, loop(4.9, 10.0, 0.9, 0.35), 0.4); // (in the shallows where the lifeguard can see her; the pup has her old place in the west)
+  const kid = swimmer('zwemkind', CARDS4.zwemkind, 150, loop(5.1, 9.6, 0.7, 0.25), 0.4); // (in the shallows where the lifeguard can see her; the pup has her old place in the west)
   const LINE = 0.95,
-    EASTMOST = 8.6; // (no further: past it stand the diving board's posts)
+    EASTMOST = 6.9; // (no further: there floats the grandpa)
   const towable = (x, z) => {
     const [lx, lz] = local(x, z);
     return lx < EASTMOST && inside(lx, lz, 0.4);
@@ -355,7 +355,8 @@ export function lagoon(S, { y, sand, x0 }) {
         sfx.splash();
         splash(f.x + f.face * 0.2, f.z, 12, 2.2, 0.2);
       }
-      if (kid.t > 0.6 && kid.t < 2.3 && Math.floor(kid.t / 0.45) !== Math.floor(was / 0.45)) splash(f.x, f.z, 4, 1.6, 0.35);
+      if (kid.t > 0.6 && kid.t < 2.3 && Math.floor(kid.t / 0.45) !== Math.floor(was / 0.45))
+        splash(f.x, f.z, 4, 1.6, 0.35);
       if (kid.t > 2.4) {
         sfx.pop();
         kid.mode = 'wave';
@@ -406,8 +407,9 @@ export function lagoon(S, { y, sand, x0 }) {
     }
   };
 
-  // the grandpa on his back: hardly moves, turning slowly past the diving board
-  const pa = swimmer('drijver', CARDS4.drijver, 178, loop(11.9, 14.5, 0.6, 0.3), 0.1, { face: -1 });
+  // the grandpa on his back: hardly moves, in the shallows east of the girl in the ring (2026-12-23: all three swim where they
+  // show in the lifeguard's picture, for her whistle; the camera does not move for it)
+  const pa = swimmer('drijver', CARDS4.drijver, 178, loop(8.4, 9.3, 0.45, 0.12), 0.1, { face: -1 });
   pa.f.onTap = () => {
     if (pa.mode) return;
     pa.mode = 'spout';
@@ -417,11 +419,11 @@ export function lagoon(S, { y, sand, x0 }) {
   };
   pa.f.act = () => pa.f.setFrame(pa.hand > 0 ? 3 : pa.mode === 'spout' ? 1 : pa.mode === 'wiggle' ? 2 : 0);
 
-  // the snorkel boy: to and fro across the middle; under water, only the tip of his snorkel goes along
+  // the snorkel boy: to and fro in the shallows; under water, only the tip of his snorkel goes along
   // (a little south-east, Oscar 2026-12-01: he swam right through the dive spot at (7.6, 12.0))
-  // (and since the lifeguard counts them: near enough to the other two to be seen with them)
-  const A = [4.4, 15.6],
-    B = [9.4, 16.0];
+  // (and since the lifeguard counts them: in the shallows with the other two, west of them)
+  const A = [2.5, 9.35],
+    B = [3.4, 9.45];
   const fro = u => {
     const k = (1 - Math.cos(u)) / 2;
     return [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k + Math.sin(u * 2) * 0.06];
@@ -436,7 +438,8 @@ export function lagoon(S, { y, sand, x0 }) {
     sfx.splash();
     splash(boy.f.x, boy.f.z, 8, 1.8);
   };
-  boy.f.act = () => boy.f.setFrame(boy.hand > 0 ? 4 : boy.mode === 'in' ? 1 : boy.mode === 'under' ? 3 : boy.mode === 'up' ? 2 : 0);
+  boy.f.act = () =>
+    boy.f.setFrame(boy.hand > 0 ? 4 : boy.mode === 'in' ? 1 : boy.mode === 'under' ? 3 : boy.mode === 'up' ? 2 : 0);
 
   // the seal pup: round the near side
   const pup = swimmer('zeehondje', CARDS4.zeehondje, 116, loop(-7.6, 11.4, 1.6, 0.5), 0.5, { u: 1 });
@@ -760,7 +763,13 @@ export function lagoon(S, { y, sand, x0 }) {
     toys: {
       zwemkind: {
         f: kid.f,
-        state: () => ({ mode: kid.mode, taps: kid.taps, tows: kid.tows || 0, frame: kid.f.frame, at: [kid.f.x, kid.f.z] })
+        state: () => ({
+          mode: kid.mode,
+          taps: kid.taps,
+          tows: kid.tows || 0,
+          frame: kid.f.frame,
+          at: [kid.f.x, kid.f.z]
+        })
       },
       drijver: { f: pa.f, state: () => ({ mode: pa.mode, taps: pa.taps, frame: pa.f.frame, at: [pa.f.x, pa.f.z] }) },
       snorkelaar: {

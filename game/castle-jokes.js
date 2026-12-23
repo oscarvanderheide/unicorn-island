@@ -177,8 +177,8 @@ export function moatSwans(S, { mid, y, z = -20.75, answer = () => false }) {
   return [-1, 1].map((s, i) => {
     const f = S.figure('grachtzwaan' + i, { ...ANIMALS2.zwaan, size: 1.3 }),
       home = i ? 11.4 : mid - 3.4,
-      // (the singer close to the near bank, so that the kerb and the chain leave its head free)
-      lane = i ? z : z + 0.55;
+      // (in the middle of the water: from the court the chain hangs before their bodies and their heads are free above it)
+      lane = z;
     f.x = OX + home;
     f.z = OZ + lane;
     f.floatY = f.y = y;

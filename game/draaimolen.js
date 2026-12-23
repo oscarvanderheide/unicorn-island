@@ -1945,20 +1945,6 @@ export function draaimolen(S, o) {
           stepSmoke(dt);
         }
         if (drake && (S.where() !== 'kasteel' || S.flying())) giveBack();
-        // (in front of it the camera comes a little closer and lower: which animals are there, and the key)
-        if (near(4.6) && girl.z > wz + 0.8 && !S.playing() && !S.flying())
-          S.lens({
-            ax: wx,
-            fx: 0.35,
-            az: wz,
-            fz: 0.25,
-            span: 11.4,
-            tall: 8.4,
-            rise: 0.15,
-            riseTall: 0.22,
-            fy: 1,
-            ly: 0.78
-          });
         // (behind it: the tent would stand between her and the camera, so the camera walks round it to the west;
         //  at its east side she is in plain view from the front, and further back the workshop has a picture of its own)
         const back = wz - girl.z,

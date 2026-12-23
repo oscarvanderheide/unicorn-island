@@ -14,20 +14,20 @@ set's own.
 | The landing glade | A clearing where a gnome plays the harp for the animals | **Harpist**, grass, north-east: his toadstool seat, the ring of coloured toadstools before him. **Leaf piles**: two side by side on the open grass, west of the ring. **Way out**, north: two sleeping birches bowed over it | the concert: the animals come and sit; jumping in the leaves |
 | The cave's hollow | A rock with a cave in it, where the egg was. The owl keeps watch | **Rock**, grass: the dark mouth, the owl asleep on the ledge, pines close round it. Nothing at the door | the owl's hunt and the walk in |
 | The picnic glade | A picnic by the water. Whoever laid it is not there | **Cloth**, grass: basket and bowl | sitting down to eat |
-| The fawn's glade | The fawn's clearing, until the fawn goes along with her. After that **no keeper** | **Tree**, grass, north-east: the squirrel at its foot. One puffball at the south edge. It lies open to the picnic glade and the cabin | meeting the fawn |
+| The fawn's glade | The fawn's clearing, until the fawn goes along with her. After that **no keeper** | **Tree**, grass, north-east: the squirrel at its foot, its hole beside it. **What the fawn leaps over**, grass, the glade's back rim: a fern, a hazel, a fallen trunk. One puffball at the south edge. It lies open to the picnic glade and the cabin | meeting the fawn |
 | The cabin | A log cabin. Nobody seen; a woodpecker and a squirrel live round it | **Cabin**, grass: the squirrel at the door, the woodpecker on its tree. No woodpile, bench or trodden way | going in |
-| The oak's glade | A treehouse, and the zipline to the village | **Oak**, grass: ladder, platform, the zipline's start, a squirrel at the foot, a berry bush at the east edge | climbing up and the ride down; the lawn south of the tree has no use yet |
+| The oak's glade | A treehouse, and the zipline to the village | **Oak**, grass: ladder, platform, the zipline's start, a squirrel at the foot, a berry bush at the east edge | climbing up and the ride down; the lawn by the tree, where the squirrel digs |
 | The witch's garden | The witch's cottage and yard. The witch keeps it | **Pot**, dark green ground: the fire, the witch, the potion's things. **House**: pumpkins at the door. The broom stands at the yard's west edge | the potion |
 | The hedgehog's nook | A sheltered corner where leaves blow together. The hedgehog's | **Leaf heap**, grass: the hedgehog, a fern, fallen leaves among the trunks | the jump that wakes the hedgehog |
 | The bluebells | A flowery bend in the wood. No keeper | **Bluebells**, grass: the butterfly, a berry bush | picking |
-| The boars' glade | A boar family's clearing. The piglets', no mother seen | **Piglets**, grass: the red toadstool. No mud, no rooted-up earth | the piglets' run |
+| The boars' glade | A boar family's clearing. The piglets', no mother seen | **Piglets**, grass: the red toadstool. **Golden tree**: the boar rubs its side on it and its leaves come down on the piglets. No mud | the leaves |
 | The owl's nest | A hollow tree. The owl's, kept as a secret | **Tree**, grass: the hollow with its rim, the branch to sit on | finding it |
 | The south-west jetty | A landing of round logs | **Jetty**, bare shore grass: mossy posts | the boat |
 
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 
 - **The fawn's glade**: squirrel, puffball, coin and ladybird have nothing to do with each other or the fawn. Swap test: its squirrel and the oak's, or its puffball and the boars' toadstool, could trade places.
-- **Three squirrels** (fawn's glade, cabin, oak) do the same thing in three clearings next to each other, and berry bushes stand in three (beech, bluebells, oak).
+- Berry bushes stand in three clearings (beech, bluebells, oak). (The squirrels each do their own thing since 2026-12-23.)
 - **Leaves under pines**: the leaf piles in the glade and the nook, and no leafy tree near either. In the nook they are the hedgehog's bed; in the glade they are nobody's.
 - **The boars** have no mud or mother, **the cabin** nothing that says who lives there: nothing is wrong there, but either could be any clearing.
 

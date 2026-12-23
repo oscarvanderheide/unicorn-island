@@ -76,11 +76,12 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | --- | --- | --- |
 | hedgehog (egel) | shy ball that rolls, picnic, leaf pile | own |
 | owl (uil), owlets | hoots, hide and seek at night | own |
-| deer (hert) | comes when she stands still, nuzzles, goes along; a tap: hop and hearts | own, tap hop |
-| squirrels eekhoorn, eekhoorn3 | up the tree, rummage, an acorn falls | thin ⧉ |
-| travelling squirrel eekhoorn2 | buries seeds that grow into trees; a tap: hops and follows | own, tap hop |
-| treehouse squirrel | picks an acorn | thin |
-| boar (zwijn) and two piglets | squeal and run a circle; dig up a mushroom | thin |
+| deer (hert) | comes when she stands still, nuzzles, goes along. A tap in its glade: leaps the fern; then the hazel; then the fallen trunk; then back over all three. Along with her, away from the glade: bounds on the spot, stiff-legged | own |
+| squirrel at the oak (eekhoorn) | digs for its acorn: nothing; a leaf on its head; the acorn, and up into the oak with it; the fourth tap is the old one, up the tree and an acorn falls | own |
+| squirrel in the fawn's glade (eekhoorn3) | three finds and its cheeks grow with each; then it waddles to its hole and empties them; fourth as above | own |
+| travelling squirrel eekhoorn2 | buries seeds that grow into trees; a tap: one long leap towards her, and it follows | own |
+| treehouse squirrel | from the chair to a bough, on to the zipline's grip, and home, one further a tap; picks the witch's acorn (`potion.js` acornStore) | own |
+| boar (zwijn) and two piglets | rubs its side on its tree: first leaves on the piglets; a long rub, and only two snouts stick out of the heap; they shake it off; dig up a mushroom | own |
 | witch, harpist, woodpecker | their stories, the concert, the stuck beak | own |
 | ladybirds ×5, caterpillars ×5 | open their wings; curl up and wiggle | flock |
 
@@ -180,7 +181,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | oar crab, ray, shell | shuffles off the oar; bursts from the sand; opens on its pearl | own |
 | octopus, whale, anglerfish | changes colour and inks; sings back; lights up | own |
 | jellyfish ×3, fish | pulse; scatter | flock |
-| walrus | laughs, tips his cap | thin |
+| walrus (the submarine's jetty) | drums on his belly and fish leap to the beat: one, two, three with a roll; laughs. Then the submarine | own |
 | ducks from below, fat fish, carp | kick their feet; school; sits on the crown | own |
 
 ## Hospital, shop, traffic
@@ -189,11 +190,20 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | --- | --- | --- |
 | patient, doctor | waves a crutch and wiggles toes; listens to her and the unicorn | own |
 | scan nurse (zuster), shopkeeper | run the scan; the shop | job |
-| scan operator (laborant) | hops, waves through the glass | hop |
+| scan operator (laborant) | holds a hand behind the screen and there are its bones: waves, a thumb up, a dog that barks | own |
 | drivers (fox, pig, mouse, bear), cyclists (rabbit, hedgehog) | horn or bell, each its own pitch | thin |
 | frog, goose and goslings | nothing. Oscar: no effects on the traffic islands | leave |
 
 ## Order
 
-The village is built (all five rounds, 2026-12-23; `docs/islands/dorp-characters-plan.md`). The others are in
-`docs/characters-plan.md`, in this order: beach, candy island, snow, castle, meadow, forest, the rest.
+The village is built (all five rounds, `docs/islands/dorp-characters-plan.md`), and so are all the others (`docs/characters-plan.md`), 2026-12-23.
+
+## Who still only hops, or does nothing of their own
+
+From the running game, 2026-12-23 (every figure's tap read):
+
+- **Only hop**: the three corn chicks; at the castle's feast the baker, the shopkeeper, the painter, the ice cream man, the witch and the lamb
+  (all but the shopkeeper do more at home); the sea turtle on the crossing; the stable's foal once it is tame; on the egg's island
+  (the beginning) the sheep and mother unicorn.
+- **Thin** (one small thing): the pig, the corn hen, the castle's rabbit, the drivers and cyclists; the egg's island's duck dives.
+- **Nothing, on purpose**: frog, goose and goslings by the road; gulls, dolphins and the whale far out at sea.
