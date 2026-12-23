@@ -43,6 +43,9 @@ const rnd = seed => {
   let s = seed >>> 0 || 1;
   return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
 };
+/** how far up a flower `w` by `h` her hand holds it: 0.3 of its height; a low broad plant without a stem to speak of (the
+ *  alpine ones, a bouquet in its paper) at its very foot */
+export const gripOf = (w, h) => h * (w > h * 0.9 ? 0.08 : 0.3);
 /** The flower she has picked. One at a time (Oscar: not a bunch), and it is the very flower she picked: the same kind, the
  *  same colour. She holds it by its stem in her hand (inFist). Whoever she taps next is given it. A tap on herself, a second
  *  flower or something else to carry sends it off: up into the air, rocking slowly down, and into the ground where it
@@ -66,9 +69,7 @@ export function bouquet(S) {
      the air before her hands, held halfway up, so a long stem dragged at her feet. Now it is glued onto her own card as
      what she wears is (gifts.js), so it goes along with every step, bob and turn. Her hand closes round the lower part of
      the stem: over the stem lies a round bit of her own drawing, just her hand, in whatever skin she has */
-  const GRIP = 0.3, // (how far up the flower she has it;
-    TUFTED = 0.08, // a low broad plant without a stem to speak of, the alpine ones: at its very foot)
-    LEAN = { side: 0.5, front: 0.7 }, // (leaning off from her face)
+  const LEAN = { side: 0.5, front: 0.7 }, // (leaning off from her face)
     PALM = 7.5; // (her hand, in the units of her drawing)
   const fist = new THREE.Mesh(new THREE.CircleGeometry(1, 20), girl.mesh.material);
   fist.visible = false;
@@ -97,7 +98,7 @@ export function bouquet(S) {
       x = (px / w - 0.5) * W,
       y = (1 - py / h) * H,
       a = LEAN[view] || 0,
-      up = b.userData.h * (b.userData.w > b.userData.h * 0.9 ? TUFTED : GRIP);
+      up = gripOf(b.userData.w, b.userData.h);
     b.rotation.set(0, 0, -a);
     b.position.set(x - Math.sin(a) * up, y - Math.cos(a) * up, 0.012);
     grasp.visible = true;

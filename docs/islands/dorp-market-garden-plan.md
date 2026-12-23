@@ -55,12 +55,18 @@ there very confusing". This replaces what stands below about her basket, pails, 
 - **Then she thinks of a house** as on the square, first with bare window boxes, then with flowers in them. (With an orange
   pointed roof a fresh pair of eyes took it for the shed beside her.)
 - **At the houses nothing goes in by itself.** With a bouquet in the girl's hands the bare boxes near her stir by turns (a
-  hop, the leaves reach up). A tap on a house, window or box: she walks to the door and the flowers fly into the boxes one
+  hop, the leaves reach up). A tap on a house, window or box: she walks up to it and throws the flowers into the boxes one
   after another. Given to a neighbour, they fly to that neighbour's house. They fly wide of the wall and come down into the
   box from above, so nothing of the house covers them, and an old flower goes only when its new one lands ("no weird
   flickering or flowers dissapearing (partly) behind (parts of) house"). Look with `tests/t-dorp-boxes.mjs`, a strip of
   pictures per house. The postman at his door: she stands beside him. The accordion player sits at his house's corner, not
   before the low window.
+- **Third round, the same day.** Handing over: "girl should stick out her hands and then it should float into her hands. now it
+  floats a bit too far": her hands go out first, 0.7 s later it comes, and it stops exactly where she will hold it
+  (`gripOf` in `props.js`). At a house: "we now move like very very close to it. just make us throw the flowers from a little
+  more distance": she stops `BACK` steps before the doorstep and throws; the door stays shut. In the boxes: "sometimes part of
+  the flower is shown in front of it": the stems stand inside the wood, behind the leaves. The box under the lady at her
+  window is deeper, so its flowers stand before her arms. `tests/t-dorp-boxkinds.mjs` puts every kind of flower in every box.
 - **New petal** (Claude): it still comes with each bouquet, but simply lies on the flower table the next time; it no longer
   whirls through the air from her to the greenhouse.
 

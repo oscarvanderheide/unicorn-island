@@ -312,7 +312,7 @@ export default async function (t) {
     await t.shot('tmp-shots/garden-lady-3.png');
     await call('bloemenvrouw', 'give', 'rose');
     ok('three: a bouquet', await until("__p.toy('bloemenvrouw').ties === 1", 8));
-    const reel = await film(t, { every: 0.3, n: 20, cols: 5, crop: [250, 100, 300, 190] });
+    const reel = await film(t, { every: 0.25, n: 24, cols: 6, crop: [250, 100, 300, 190] });
     ok('it comes over', await until("__p.toy('bloemenvrouw').handed === 1", 12));
     ok('and she thinks of a house', await until("__p.toy('bloemenvrouw').thinking", 2));
     await reel.save('tmp-shots/garden-float.jpg');

@@ -16,13 +16,15 @@
 //   window boxes  under the windows of the four houses on the square hang boxes with only leaves in them. While the girl has
 //                 a bouquet, those of the houses near her stir by turns: the box hops and its leaves reach up. Nothing goes
 //                 in by itself (Oscar, 2026-12-23: "when getting close to a house with bouquet it suddenly puts flowers there
-//                 very confusing"). A tap on a house, a window or a box: she walks there and the flowers fly out of her hands
+//                 very confusing"). A tap on a house, a window or a box: she walks up to it and throws the flowers
 //                 into the boxes one after another. Given to a neighbour they fly to theirs. Kept in S.gear.tuin.boxes
 //   a new petal   with each bouquet there is a new petal on the flower table (S.gear.tuin.shapes); it shows there by itself
 //                 the next time (it used to whirl over to the greenhouse: one thing too many to understand about her)
 import { THREE, paper } from './kit.js';
 import { PEOPLE3 } from './people3.js';
 import { bubbleOver } from './bubble.js';
+import { kidPoints } from './kids.js';
+import { gripOf } from './props.js';
 import { holdOf, posy, flowersIn, drawPosy } from './cardfield.js';
 import { flowerFrom, headOf, paperOf, PETALS, FIRST } from './ownflower.js';
 import { SKIN } from './people2.js';
@@ -45,6 +47,7 @@ const flat = (m, w, h, foot = true) => {
   return q;
 };
 const MANY = 3; // (flowers in a bouquet)
+const BACK = 1.9; // (how far before the doorstep she stands to throw them)
 const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 const P3 = new THREE.Vector3();
 
@@ -385,23 +388,27 @@ export function flowerLady(S, o) {
     if (mode !== 'offer') return;
     mode = 'hand';
     const kind = posy(given);
-    cone.visible = false;
     S.faceTo(kx, kz);
     glad = 3;
-    // (slowly, up in an arc between them and down into her fist, leaning as she will hold it: props.js inFist)
+    // (she holds out her hands first, `behave` keeps them out; then it comes, slowly, in a low arc, and stops in her fist
+    //  just as she will hold it: props.js inFist. Oscar, 2026-12-23: "girl should stick out her hands and then it should
+    //  float into her hands. now it floats a bit too far")
+    girl.poseName = 'hold';
     const LEAN = 0.5,
       BIG = holdOf(kind).size * 1.15,
-      grip = BIG * 0.3,
+      grip = gripOf((BIG * 300) / 330, BIG),
       away = arc(
         conePos(),
         () => {
-          const [x, h, z] = herHand();
-          return [x - girl.face * Math.sin(LEAN) * grip, h - Math.cos(LEAN) * grip, z];
+          const { w, h, W, H } = girl,
+            [px, py] = kidPoints(girl.kid, girl.view, 'hold', 0).hand;
+          girl.g.updateMatrixWorld(true);
+          const q = girl.point([px - ((Math.sin(LEAN) * grip) / W) * w, py + ((Math.cos(LEAN) * grip) / H) * h], 0.02);
+          return [q.x, q.y, q.z];
         },
-        0.5
+        0.22
       );
     let shed = 0;
-    sfx.swish && sfx.swish(1);
     fly(
       coneCard(given, true),
       e => {
@@ -413,8 +420,11 @@ export function flowerLady(S, o) {
         return [x, h, z, null, -girl.face * LEAN * e + keeper.face * -0.1 * (1 - e)];
       },
       {
+        wait: 0.7,
         secs: 2.6,
         size: BIG / HIGH,
+        // (till then it stays in the lady's hands)
+        start: () => (cone.visible = false),
         done() {
           handed++;
           bunch.add(girl.x, girl.y || y, girl.z, inPaper(kind));
@@ -463,10 +473,15 @@ export function flowerLady(S, o) {
       if (w.h < 0.4 || (o.skip[key] || []).includes(hh.wins.indexOf(w))) continue;
       const b = new THREE.Group(),
         green = new THREE.Group(),
-        [ux, uz] = hh.out;
-      b.position.set(w.at[0] + ux * 0.23, w.at[1] - w.h / 2 - 0.13, w.at[2] + uz * 0.23);
+        [ux, uz] = hh.out,
+        // (where somebody leans out, her arms lie across it: that box is deeper, and its flowers stand before her arms)
+        lady = hh.leaves(w.i).length > 0,
+        // (deep enough that the flowers stand clear of a shutter folded back beside them: the post office's low windows)
+        deep = lady ? 0.28 : 0.19,
+        off = 0.16 + deep / 2;
+      b.position.set(w.at[0] + ux * off, w.at[1] - w.h / 2 - 0.13, w.at[2] + uz * off);
       b.rotation.y = Math.atan2(ux, uz);
-      const trough = mesh(new THREE.BoxGeometry(w.w + 0.1, 0.13, 0.14), '#f6efe2');
+      const trough = mesh(new THREE.BoxGeometry(w.w + 0.1, 0.13, deep), '#f6efe2');
       b.add(trough);
       for (let i = 0; i < 6; i++) {
         const l = mesh(new THREE.CircleGeometry(0.055 + (i % 3) * 0.012, 7), i % 2 ? '#7f9d5e' : '#93b071', {
@@ -475,18 +490,15 @@ export function flowerLady(S, o) {
         l.position.set(-w.w / 2 + 0.02 + ((w.w - 0.04) * i) / 5, (i % 2) * 0.02, 0.03);
         green.add(l);
       }
-      green.position.y = 0.075;
+      green.position.set(0, 0.075, deep / 2 - 0.07);
       green.userData.live = b.userData.live = trough.userData.live = true;
       b.add(green);
       const live = new THREE.Group();
       live.userData.live = true;
       // (in the window somebody looks out of they stay small, or they hide her face)
       const low = new THREE.Group();
-      // (and hang out over the front of the box, below her arms: standing in it they were hidden behind those)
-      if (hh.leaves(w.i).length) {
-        low.scale.setScalar(0.62);
-        low.position.set(0, -0.16, 0.1);
-      }
+      if (lady) low.scale.setScalar(0.62);
+      low.position.set(0, lady ? 0.04 : 0, deep / 2 - 0.07);
       low.add(live);
       b.add(low);
       S.root.add(b);
@@ -521,7 +533,8 @@ export function flowerLady(S, o) {
         if (!H) continue;
         const own = !!flowerFrom(kind),
           m = flat(H[0], H[1], H[2], !own);
-        m.position.set((i - (n - 1) / 2) * (e.w.w / n) * 1.05, own ? 0.17 + (i % 2) * 0.05 : 0.02, 0.06 + i * 0.012);
+        // (inside the box, behind its front board and its leaves: a hair further out their stems stuck out before the wood)
+        m.position.set((i - (n - 1) / 2) * (e.w.w / n) * 1.05, own ? 0.17 + (i % 2) * 0.05 : 0.02, i * 0.012 - 0.02);
         m.userData.old = old[i];
         e.live.add(m);
       }
@@ -535,7 +548,7 @@ export function flowerLady(S, o) {
   };
   /** flowers into the boxes of house `key`. `from()` ([x, y, z] in the world): they fly there from it, one after another;
    *  gone(): the last has left, then(): the last is in */
-  const fill = (key, flowers, from, then, gone) => {
+  const fill = (key, flowers, from, then, gone, thrown) => {
     if (!boxes[key]) return false;
     filled++;
     plant(key, flowers, !from, !!from);
@@ -550,13 +563,19 @@ export function flowerLady(S, o) {
         const c = new THREE.Mesh(m.geometry.clone(), m.material);
         c.castShadow = true;
         c.customDepthMaterial = m.customDepthMaterial;
-        // Out of the hands and off the wall, wide of the shutters, the roof and whoever stands at the door; then from above
-        // down into the box, behind its front board. (Straight across it went through the house's parts.)
+        // Thrown up out of the hands, clear of the wall, the shutters and whoever stands at the door; then from above down into
+        // the box, behind its front board. (Straight across it went through the house's parts.)
         let a = null;
         const way = k => {
           m.getWorldPosition(P3);
           const b = [P3.x, P3.y, P3.z],
-            p1 = [a[0] + ux * 0.8, a[1] + 0.7, a[2] + uz * 0.8],
+            // (from the wall itself, a neighbour's gift, first well away from it)
+            near = Math.max(0, 1 - ((a[0] - b[0]) * ux + (a[2] - b[2]) * uz)),
+            p1 = [
+              a[0] + (b[0] - a[0]) * 0.3 + ux * near,
+              Math.max(a[1], b[1]) + 0.9,
+              a[2] + (b[2] - a[2]) * 0.3 + uz * near
+            ],
             p2 = [b[0] + ux * 0.35, b[1] + 0.75, b[2] + uz * 0.35],
             j = 1 - k;
           return [0, 1, 2].map(
@@ -569,6 +588,7 @@ export function flowerLady(S, o) {
           size: e.live.parent.scale.x,
           start() {
             a = from();
+            if (thrown && n % 3 === 0) girl.hopV = 1.5;
             if (n === all.length - 1 && gone) gone();
           },
           done() {
@@ -603,14 +623,16 @@ export function flowerLady(S, o) {
     const { hh, list } = boxes[key];
     const low = list.reduce((a, b) => (b.y < a.y ? b : a)).w.at;
     let [dx, dz] = hh.doorAt;
-    // (somebody at the door already, the postman on his round: she stands beside him, on the side without the low window.
-    //  Behind him she was hidden, and the flowers seemed to come out of his coat)
+    const [ux, uz] = hh.out;
+    // (she stays a few steps back and throws them from there: Oscar, 2026-12-23, "we now move like very very close to it")
+    dx += ux * BACK;
+    dz += uz * BACK;
+    // (somebody at the door, the postman on his round: she stands to the side of him without the low window, or she hides him)
     const him = o.caller();
-    if (him && him.g.visible && Math.hypot(him.x - dx, him.z - dz) < 1) {
-      const [ux, uz] = hh.out,
-        side = Math.sign((low[0] - dx) * uz - (low[2] - dz) * ux) || 1;
-      dx += ux * 0.35 - uz * side * 0.95;
-      dz += uz * 0.35 + ux * side * 0.95;
+    if (him && him.g.visible && Math.hypot(him.x - hh.doorAt[0], him.z - hh.doorAt[1]) < 1) {
+      const side = Math.sign((low[0] - dx) * uz - (low[2] - dz) * ux) || 1;
+      dx -= uz * side * 0.95;
+      dz += ux * side * 0.95;
     }
     S.walkThen(
       dx,
@@ -620,20 +642,18 @@ export function flowerLady(S, o) {
         if (!f || flights.length) return;
         // (side on, so the bouquet is seen in her hands)
         S.faceTo(low[0], low[2]);
-        hh.openDoor(4.5, 0.8);
-        sfx.knock ? sfx.knock() : sfx.hop();
-        const [ux, uz] = hh.out;
+        throwing = true;
         fill(
           key,
           flowersIn(f.kind) || [[f.kind, f.v || 0]],
-          // (from before her, as she stands with her back to us)
-          () => herHand().map((q, k) => q + [ux, 0, uz][k] * 0.2),
+          herHand,
           () => {
             sfx.chime();
             if (o.thanks) o.thanks(key);
           },
           // (the paper stays in her hand until the last flower is out of it)
-          () => bunch.holds() === f && bunch.takeOut()
+          () => bunch.holds() === f && bunch.takeOut(),
+          true
         );
       },
       0.7
@@ -642,6 +662,31 @@ export function flowerLady(S, o) {
   };
 
   /* ---------------- the hint at a house: its bare boxes stir while she has a bouquet ---------------- */
+  /** her unicorn steps out from between her and us while she throws (it had come up behind her and hid her) */
+  let throwing = false;
+  const aside = dt => {
+    const { uni } = S;
+    if (!throwing) return;
+    if (!flights.length || S.playing() || uni.away || uni.busy) {
+      throwing = uni.strolling = false;
+      return;
+    }
+    const [cx, cz] = S.camAt(),
+      far = Math.hypot(cx - girl.x, cz - girl.z) || 1,
+      fx = (cx - girl.x) / far,
+      fz = (cz - girl.z) / far,
+      dx = uni.x - girl.x,
+      dz = uni.z - girl.z,
+      near = dx * fx + dz * fz,
+      side = dx * fz - dz * fx,
+      to = Math.abs(side) > 0.3 ? Math.sign(side) : -girl.face;
+    uni.stay = 2;
+    uni.strolling = near > 0 && near < 2.5 && side * to < 1;
+    if (!uni.strolling) return;
+    uni.x += fz * to * dt * 2;
+    uni.z -= fx * to * dt * 2;
+    uni.face = to;
+  };
   let stir = 1;
   const hintHouse = dt => {
     const f = !S.playing() && bunch.holds();
@@ -667,6 +712,7 @@ export function flowerLady(S, o) {
   /* ---------------- what she does ---------------- */
   const behave = dt => {
     t += dt;
+    if (mode === 'hand' && !S.playing()) girl.poseName = 'hold';
     const dx = girl.x - kx,
       d = Math.hypot(dx, girl.z - kz),
       f = bunch.holds(),
@@ -746,6 +792,7 @@ export function flowerLady(S, o) {
       place();
       hintHouse(dt);
       flying(dt);
+      aside(dt);
       cone.scale.setScalar(cone.scale.x + (1 - cone.scale.x) * Math.min(1, dt * 7));
       for (const q of Object.values(boxes))
         for (const e of q.list) {
