@@ -803,15 +803,19 @@ export default {
     S.door('voordeur', [-W / 2, D / 2 - 0.3, W / 2, D / 2 + 0.1], [0, D / 2 - 0.95], [0, 1]); // walking down off the front of the room, anywhere along it, is the way out (the mat only shows it)
 
     /* ---------------- a bed is a toy: she hops on and lies down under her blanket; any push or a touch and she is up again ---------------- */
-    const dreamBox = new THREE.Box3();
+    // over a sleeper's head: her head across, the top of her own card up. (Only the card's own sheet: other things hang on it, hidden
+    // till they are wanted, and with those measured too the Z's and the puffs hung half a metre too high over the girl who
+    // plays. Oscar, 2026-12-23)
+    const dreamBox = new THREE.Box3(),
+      overHead = f => {
+        const h = S.head(f);
+        const sheet = f.mesh.geometry;
+        if (!sheet.boundingBox) sheet.computeBoundingBox();
+        h.y = dreamBox.copy(sheet.boundingBox).applyMatrix4(f.mesh.matrixWorld).max.y;
+        return h;
+      };
     const theDream = dream(S, [0, 1.96, -D / 2 + 0.5], () =>
-      [girl, S.zus()]
-        .filter(f => f && f.g.visible && /^bed[LR]/.test(f.poseName || ''))
-        .map(f => {
-          const h = S.head(f);
-          h.y = dreamBox.setFromObject(f.g).max.y;
-          return h;
-        })
+      [girl, S.zus()].filter(f => f && f.g.visible && /^bed[LR]/.test(f.poseName || '')).map(overHead)
     );
     // little Z's rising from a sleeper's head, three each, one after the other, until the dream's cloud is there
     // (Oscar, 2026-12-21: "maybe before the dream cycle starts, show like little Z's at both sisters' heads to indicate
@@ -833,11 +837,7 @@ export default {
       else if (!sleepers.includes(girl)) dreamt = false;
       zeds.forEach((set, n) => {
         const f = !dreamt && sleepers[n];
-        let head = null;
-        if (f) {
-          head = S.head(f);
-          head.y = dreamBox.setFromObject(f.g).max.y;
-        }
+        const head = f ? overHead(f) : null;
         const out = head && head.x < S.at([0, 0])[0] ? -1 : 1; // (they drift out towards the wall, away from each other)
         set.forEach((z, i) => {
           // (as slow as a sleeper's breathing: six seconds from her head to gone, a new one every two)
