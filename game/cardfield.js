@@ -22,7 +22,7 @@ import { wholeOf } from './ownflower.js';
 export const HOLDS = new Map();
 // (one she made herself carries its own drawing in its name: ownflower.js)
 export const holdOf = kind => HOLDS.get(kind) || wholeOf(kind) || posyOf(kind);
-/** A bunch of up to three flowers in wrapping paper (the cart in the village's market garden, market.js), as one kind:
+/** A bunch of up to three flowers in wrapping paper (the flower lady's in the village, flowerlady.js), as one kind:
  *  posy([[kind, v], ...]) is its name, flowersIn(name) what is in it, and holdOf draws it */
 export const posy = list => 'bos;' + list.map(([k, v]) => k + '~' + (v || 0)).join(';');
 export const flowersIn = kind =>
@@ -35,79 +35,78 @@ export const flowersIn = kind =>
         .filter(([k]) => holdOf(k))
     : null;
 const posies = new Map();
+/** flowers `list` in a cone of wrapping paper, as a drawing: `tied` with its ribbon, or still open (the flower lady's, while
+ *  she gathers them) */
+export function drawPosy(g, list, tied = true) {
+  const n = list.length,
+    AT = [
+      [],
+      [[0, 0]],
+      [
+        [-0.3, 0],
+        [0.3, 6]
+      ],
+      [
+        [-0.42, 14],
+        [0.42, 14],
+        [0, -8]
+      ]
+    ][n];
+  list.forEach(([k, v], i) => {
+    const D = holdOf(k),
+      s = 200 / Math.max(D.w, 130);
+    g.save();
+    g.translate(150, 300);
+    g.rotate(AT[i][0]);
+    g.translate(0, AT[i][1]);
+    const q = Math.min(s, 285 / D.h);
+    g.scale(q, q);
+    // (a short one stands higher in the paper, or only its top edge shows)
+    g.translate(-D.w / 2, -D.h - Math.max(0, 205 / q - D.h));
+    D.draw(g, v);
+    g.restore();
+  });
+  piece(
+    g,
+    '#e9d9b8',
+    P([
+      [88, 178],
+      [212, 178],
+      [160, 324],
+      [140, 324]
+    ])
+  );
+  piece(
+    g,
+    '#f6efe2',
+    P([
+      [88, 178],
+      [172, 196],
+      [150, 324],
+      [140, 324]
+    ]),
+    0.5
+  );
+  if (!tied) return;
+  piece(
+    g,
+    '#e98f8f',
+    P([
+      [122, 268],
+      [178, 268],
+      [174, 282],
+      [126, 282]
+    ]),
+    0.4
+  );
+  piece(g, '#e98f8f', E(136, 275, 15, 9), 0.4);
+  piece(g, '#e98f8f', E(164, 275, 15, 9), 0.4);
+  piece(g, '#d9706c', E(150, 275, 7, 7), 0.3);
+}
 function posyOf(kind) {
   const list = flowersIn(kind);
   if (!list) return null;
-  if (!posies.has(kind))
-    posies.set(kind, {
-      w: 300,
-      h: 330,
-      size: 0.86,
-      draw(g) {
-        const n = list.length,
-          AT = [
-            [],
-            [[0, 0]],
-            [
-              [-0.3, 0],
-              [0.3, 6]
-            ],
-            [
-              [-0.42, 14],
-              [0.42, 14],
-              [0, -8]
-            ]
-          ][n];
-        list.forEach(([k, v], i) => {
-          const D = holdOf(k),
-            s = 200 / Math.max(D.w, 130);
-          g.save();
-          g.translate(150, 300);
-          g.rotate(AT[i][0]);
-          g.translate(0, AT[i][1]);
-          const q = Math.min(s, 285 / D.h);
-          g.scale(q, q);
-          g.translate(-D.w / 2, -D.h);
-          D.draw(g, v);
-          g.restore();
-        });
-        piece(
-          g,
-          '#e9d9b8',
-          P([
-            [88, 178],
-            [212, 178],
-            [172, 322],
-            [128, 322]
-          ])
-        );
-        piece(
-          g,
-          '#f6efe2',
-          P([
-            [88, 178],
-            [168, 192],
-            [150, 322],
-            [128, 322]
-          ]),
-          0.5
-        );
-        piece(
-          g,
-          '#e98f8f',
-          P([
-            [116, 268],
-            [184, 268],
-            [181, 282],
-            [119, 282]
-          ]),
-          0.4
-        );
-        piece(g, '#e98f8f', E(136, 275, 15, 9), 0.4);
-        piece(g, '#e98f8f', E(164, 275, 15, 9), 0.4);
-        piece(g, '#d9706c', E(150, 275, 7, 7), 0.3);
-      }
-    });
+  if (!posies.has(kind)) posies.set(kind, { w: 300, h: 330, size: 0.86, draw: g => drawPosy(g, list) });
   return posies.get(kind);
 }
 /** the card fields with flowers to pick, for the tests (__p.holdFlower) */

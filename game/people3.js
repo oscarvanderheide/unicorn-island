@@ -277,9 +277,9 @@ function drawPlukster(g, f) {
     HC = [cx + 6, 96];
   leg(g, sk2, shoe2, [cx - 12, 262], [cx - 12, 284], [cx - 12, 302], 8);
   leg(g, sk, shoe, [cx + 14, 262], [cx + 14, 284], [cx + 14, 303], 8);
-  // the far arm, out to the basket
-  sleeve(g, DRESS2, [cx - 6, 170], [cx + 30, 214], [cx + 70, 214]);
-  hand(g, sk2, [cx + 72, 214], 9);
+  // the far arm, round the paper cone she holds (a card of its own, flowerlady.js)
+  sleeve(g, DRESS2, [cx - 6, 170], [cx + 30, 212], [cx + 62, 218]);
+  hand(g, sk2, [cx + 64, 218], 9);
   piece(
     g,
     DRESS,
@@ -321,9 +321,9 @@ function drawPlukster(g, f) {
     ),
     0.4
   );
-  // the near arm, under the basket
-  sleeve(g, DRESS, [cx + 14, 170], [cx + 26, 222], [cx + 48, 226]);
-  hand(g, sk, [cx + 50, 226], 10);
+  // the near arm, to the same hold
+  sleeve(g, DRESS, [cx + 14, 170], [cx + 28, 222], [cx + 58, 224]);
+  hand(g, sk, [cx + 62, 222], 10);
   head(g, HC[0], HC[1], f === 1 ? -0.08 : 0, {
     skin: [sk, sk2],
     ear: true,
@@ -1296,7 +1296,15 @@ export const PEOPLE3 = {
   },
   // the fruit picker by the cart in the orchard (loosefruit.js, props.js stall): her basket is a card of its own in her
   // arms, so that what she is given can lie in it
-  plukster: { w: 220, h: 320, draw: drawPlukster, frames: 2, size: 1.55, does: ['holds her basket', 'glad'], feet: 90 },
+  plukster: {
+    w: 220,
+    h: 320,
+    draw: drawPlukster,
+    frames: 2,
+    size: 1.55,
+    does: ['holds out her hands', 'glad'],
+    feet: 90
+  },
   postbode: {
     w: 224,
     h: 330,

@@ -52,7 +52,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | dog (hond) | beside its kennel, east of grandma's house | follows, fetches, rolls over, goes into its kennel, sock dance; one errand at a time for the others (`errand`): howls along with the accordion, trots after the postman's sausages, takes the sand girl's bone and buries it | own |
 | pigeons duif1–5 | square | all fly up when she walks in or taps, and land a few steps on | own |
 | girl zandkind1, boy zandkind2 | sand heap, slide | play by themselves: she shovels a heap, he turns towers out of his bucket and looks on as they fall; she can help or flatten both; tap her: digs herself in, pops up with a bone, a teapot, a mole; tap him, by turns: a robot with the bucket over his whole head, bonk, falls into the heap, or down the slide onto his bottom; a tap on the bucket: always the robot | own |
-| cart woman (plukster) | market garden | apples, petals, bouquets (being changed 2026-12-22) | own |
+| flower lady (plukster) | market garden, by the flower bed | holds an open paper cone, thinks of a flower, ties three into a bouquet, thinks of a house with flowers | own |
 | first duck (eend1) | pond | goes under tail last, comes up with a hat: water lily, leaf (over its eyes), paper boat, the fisher's float. Wears it until the next dive (`pondfolk.js`) | own |
 | mother duck (eend2) | pond | one quack: the ducklings race out and climb on her back, the fourth on her head; she sinks to her neck, they float off | own |
 | ducklings eendje0–3 | reeds | a tap on the reeds and they swim out in a row behind their mother. One tapped shoots past them all, looks round, and leads everybody round once more, wiggling | own |

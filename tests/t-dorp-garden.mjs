@@ -5,6 +5,7 @@
 const port = process.env.SERVE || 8811,
   ONLY = process.env.ONLY;
 export default async function (t) {
+  (await import('node:fs')).mkdirSync('tmp-shots', { recursive: true });
   let bad = 0;
   const ok = (what, yes, more = '') => {
     if (!yes) bad++;
@@ -32,7 +33,7 @@ export default async function (t) {
   };
   await go();
   if (!ONLY || ONLY === 'flowers') {
-    await t.ev('__p.placeAt(0, 21)');
+    await t.ev('__p.placeAt(-8.2, 21)');
     await call('kas', 'work');
     ok('the table opens at the greenhouse', await until("__p.toy('kas').open"));
     const q = s => `document.querySelector('#flowertable ${s}')`;
@@ -152,7 +153,7 @@ export default async function (t) {
     );
     ok('nothing fell beside it', (await run()).spilt === 0);
     ok('into a bucket only from close by', (await run()).reach < 0.36, (await run()).reach);
-    await t.ev('__p.placeAt(0, 21)');
+    await t.ev('__p.placeAt(-8.2, 21)');
     ok('out of sight, the next one lies ready', await until("__p.toy('waterrad').ready", 10));
     await t.shot('tmp-shots/garden-full.png');
   }
@@ -221,33 +222,64 @@ export default async function (t) {
     ok('each its own', JSON.stringify(s.kinds.map(k => [...new Set(k)])) === '[["appel"],["peer"]]', JSON.stringify(s));
   }
   if (!ONLY || ONLY === 'bouquet') {
-    await t.ev('__p.placeAt(-1.8, 16.9)');
+    await t.ev('__p.placeAt(-1.2, 21.7)');
     ok('she thinks of flowers', await until("__p.toy('bloemenvrouw').thinking", 12));
-    await t.sleep(1500);
+    await t.sleep(900);
     await t.shot('tmp-shots/garden-lady-1.png');
-    await call('bloemenvrouw', 'give', 'rose');
-    ok('one more is enough: a bouquet', await until("__p.toy('bloemenvrouw').ties === 1", 8));
+    await t.sleep(1700);
     await t.shot('tmp-shots/garden-lady-2.png');
-    ok('she gives it', await until("__p.toy('bloemenvrouw').handed === 1", 12));
-    await t.sleep(1200);
+    await call('bloemenvrouw', 'give', 'rose');
+    await t.sleep(1000);
     await t.shot('tmp-shots/garden-lady-3.png');
-    ok('a new petal', await until("__p.toy('bloemenvrouw').shapes === 1", 12));
-    ok('five petals at the table', await until("__p.toy('kas').petals === 5", 8));
-    for (const k of ['sun', 'eigen|1.3.0.100|0']) await call('bloemenvrouw', 'give', k);
-    ok('two lie in her basket', (await lady()).given === 2 && (await lady()).ties === 1);
-    await t.ev('__p.placeAt(4.4, 1.2)');
-    ok('at the houses the flowers peep up', await until("__p.toy('bloemenvrouw').peeps > 0", 12));
+    ok('one more is enough: a bouquet', await until("__p.toy('bloemenvrouw').ties === 1", 8));
     await t.sleep(700);
-    await t.shot('tmp-shots/garden-peep.png');
-    await call('bloemenvrouw', 'toHouse', 'post');
+    await t.shot('tmp-shots/garden-lady-4.png');
+    ok('she gives it', await until("__p.toy('bloemenvrouw').handed === 1", 12));
+    await t.sleep(900);
+    await t.shot('tmp-shots/garden-lady-5.png');
+    await t.sleep(1700);
+    await t.shot('tmp-shots/garden-lady-6.png');
+    ok('a new petal at the table', await until("__p.toy('kas').petals === 5", 8));
+    ok('then a new sheet of paper', await until("__p.toy('bloemenvrouw').mode === 'wait'", 12));
+    // to the square with it: nothing goes in by itself, however long she stands there
+    await t.ev('__p.placeAt(4.4, 1.2)');
+    ok('the boxes stir', await until("__p.toy('bloemenvrouw').stirs > 1", 12));
+    for (let i = 0; i < 4; i++) {
+      await t.shot(`tmp-shots/garden-stir-${i}.png`);
+      await t.sleep(300);
+    }
+    await t.sleep(4000);
+    const none = async () => Object.values((await lady()).boxes).every(n => n === 0);
+    ok('and stay bare', await none(), JSON.stringify((await lady()).boxes));
+    // a real tap on a window box of the post office
+    const box = await t.ev("__p.point(...__p.toy('bloemenvrouw').hangs.post)");
+    await t.click(...box);
+    ok('they fly', await until("__p.toy('bloemenvrouw').flying > 0", 12), JSON.stringify(box));
+    for (let i = 0; i < 5; i++) {
+      await t.shot(`tmp-shots/garden-fly-${i}.png`);
+      await t.sleep(450);
+    }
     ok(
       'in the window boxes',
-      await until("__p.toy('bloemenvrouw').boxes.post === 3", 12),
+      await until("__p.toy('bloemenvrouw').boxes.post === 3 && !__p.toy('bloemenvrouw').flying", 12)
+    );
+    ok(
+      'and in no other',
+      JSON.stringify((await lady()).boxes).match(/3/g).length === 1,
       JSON.stringify((await lady()).boxes)
     );
     ok('kept', (await t.ev('__p.gear().tuin.boxes.post.length')) === 3);
-    await t.sleep(1500);
+    await t.sleep(1000);
     await t.shot('tmp-shots/garden-boxes.png');
+    // the second bouquet takes three
+    await t.ev('__p.placeAt(-1.2, 21.7)');
+    for (const k of ['sun', 'eigen|1.3.0.100|0']) {
+      await call('bloemenvrouw', 'give', k);
+      await until("__p.toy('bloemenvrouw').mode === 'wait'", 6);
+    }
+    ok('two in her paper', (await lady()).given === 2 && (await lady()).ties === 1, JSON.stringify(await lady()));
+    await t.sleep(600);
+    await t.shot('tmp-shots/garden-lady-7.png');
   }
   console.log(bad ? `${bad} FAILED` : 'all fine');
 }

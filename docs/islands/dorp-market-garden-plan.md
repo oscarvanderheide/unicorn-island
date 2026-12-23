@@ -34,6 +34,28 @@ big trees with it), fruit trees (moved to the wheel), the loose apples and the d
 **Build order:** the flower table alone in a small test page first (`physical-toy-design`); then land, hedge, greenhouse
 and planting; then the apple run and the woman; then bouquets and window boxes. Oscar looks after each.
 
+## Laid out anew (2026-12-23): greenhouse west, flower bed, the lady without her basket
+
+Oscar: "the flower lady should not have the basket. she should stand more to the southeast, right of where our girl is. the
+glass building should go much more west, partly outside of the screenshot (and the bushes may need to be extended west too
+i guess). then next to it we have the spots for the larger flowers we can create. where the glass building was we can have
+flower bed. right now flower lady is very confusing. and when getting close to a house with bouquet it suddenly puts flowers
+there very confusing". This replaces what stands below about her basket, pails, border and the peeping flowers.
+
+- **Places** (`set-dorp.js`: `GLASS`, `BED`, `PICK`, `LADY`): greenhouse far west; the nine heaps beside it in three loose
+  rows (a save knows a heap by its number: keep the order); the lane; the bed of flowers to pick (the old border along the
+  hedge moved here); the shed. She stands in front of the bed, right of the lane's end. The hedge runs on to the west shore.
+- **She holds an open cone of wrapping paper**, and the flowers in it are the bouquet so far. Two are in it the first time.
+  Her thought is a little story: a flower, then that flower in a bouquet. A flower given flies into the cone; with three
+  she ties a ribbon and the bouquet goes over to the girl. No pails: they looked like the place to get flowers.
+- **Then she thinks of a house** as on the square, first with bare window boxes, then with flowers in them. (With an orange
+  pointed roof a fresh pair of eyes took it for the shed beside her.)
+- **At the houses nothing goes in by itself.** With a bouquet in the girl's hands the bare boxes near her stir by turns (a
+  hop, the leaves reach up). A tap on a house, window or box: she walks to the door and the flowers fly into the boxes one
+  after another. Given to a neighbour, they fly to that neighbour's house.
+- **New petal** (Claude): it still comes with each bouquet, but simply lies on the flower table the next time; it no longer
+  whirls through the air from her to the greenhouse.
+
 ## Reworked (2026-12-22, late): the flower lady and the apple wheel
 
 Oscar, after playing it: "I think there should be a flower lady. So who will sort of hint at you giving her flowers, and

@@ -1,7 +1,7 @@
 // Tiny Chrome DevTools driver for interaction tests: node cdp.mjs <script.mjs> (or use t.mjs). Renders on the GPU (Metal):
 // ten times faster than the software renderer; GL=soft falls back to SwiftShader.
 import { spawn, execFileSync } from 'node:child_process';
-import { rmSync, readFileSync } from 'node:fs';
+import { rmSync, readFileSync, mkdirSync } from 'node:fs';
 // On Oscar's Mac the test runs on roodnoot (his GPU server), and here only when that cannot be: .claude/tools/roodnoot.mjs.
 // ROOD=0 runs it here.
 if (process.platform === 'darwin' && process.env.ROOD !== '0' && process.env.GL !== 'soft') {
@@ -16,6 +16,7 @@ if (process.platform === 'darwin' && process.env.ROOD !== '0' && process.env.GL 
   }
 }
 const port = +process.env.PORT || 9333;   // t.mjs gives every test its own port and profile so they can run side by side
+mkdirSync('tmp-shots', { recursive: true });   // (a fresh copy on roodnoot has none, and a test's first picture failed)
 // A run never outlives its welcome (2026-12-02: two hung runs had drawn the game for 50 minutes and 2½ hours, load 90 on
 // Oscar's Mac). A whole run ends after LIMIT seconds (default 15 minutes), and a page that leaves one call unanswered for
 // a minute is stuck: either way the run says so and ends, and Chrome with it.
