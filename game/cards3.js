@@ -1006,10 +1006,10 @@ function drawZonnebader2(g, f) {
     ]);
     // the far hand on the towel, the near one with the book that lay there
     arm(g, burnt2, burnt2, [190, 64], [172, 92], [164, 122], 8.5, 8.5);
-    if (f === 6) arm(g, burnt, burnt, [254, 64], [280, 58], [294, 30], 8.5, 9);
+    if (f === 6) arm(g, burnt, burnt, [254, 64], [280, 62], [294, 38], 8.5, 9);
     else arm(g, burnt, burnt, [254, 64], [284, 84], [300, 104], 8.5, 9);
     const bx = f === 6 ? 306 : 306,
-      by = f === 6 ? 24 : 116;
+      by = f === 6 ? 32 : 116;
     g.save();
     g.translate(bx, by);
     g.rotate(f === 6 ? 0.3 : 0.1);

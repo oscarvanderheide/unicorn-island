@@ -25,6 +25,24 @@ a time, shipped each time. What does not come out nicely stays out, with a line 
   top one falls and lands on the unicorn's horn (U; without: on his own nose).
 - Leave: crab fisher, fisherwoman, grandpa, snorkeller, seals, crab, dancers, guitarist, Ko, the father and his toddler, small crabs, sandpipers.
 
+**Built** (2026-12-23), all seven. What differs from the ideas above, or is good to know:
+
+- Jetty gull: there was no rail and no bucket, so its post is one of the row further along, and a yellow pail with a fish tail
+  in it stands by the fisherwoman (a tap: the tail ducks and splashes). Tests: `t-strand-gull.mjs`.
+- The gull with the whistle sits on the green parasol beside the lifeguard, not on its own post: there the bay is in the picture.
+  Who has the whistle is never saved; she gets it back when the girl goes far off. The swimmers swim closer together (the
+  ring child in the middle, the pup in the west), so that all hands are in one shot. `t-strand-whistle.mjs`.
+- The sunbather sits up instead of turning over, so that her front is seen. She shuffles only by day, inside a lane of 2 m, and
+  goes back when the girl has left. `t-strand-sun.mjs`.
+- The ring child lets go when the girl leaves the water, sits on a toy or is far; the ring bobs out of the unicorn's way.
+  `t-strand-kid.mjs`.
+- The turtle's crab digs itself in when somebody takes the turtle or sits on it. The turtle's second spot moved off the companion
+  crab's; it steps round the girl on the camera's side. `t-strand-turtle.mjs`.
+- Ice cream: from the second time she asks; the fifth scoop falls by itself after two seconds. A second one while there is still one on
+  the horn lands on his nose. The candy floss lady shares `vendor()` and is unchanged. `t-strand-ice.mjs`.
+- `S.lens({ anchor: true })` (paper.js) is for a close look from a shot that follows her: without it the picture first swings the wrong way.
+- Edges (leaving, worn things, the guitarist, no unicorn yet): `t-strand-edges.mjs`.
+
 ## 2. Candy island (regenboog)
 
 - **Alpaca 1**: every tap a new hairdo from its own fluff: a quiff, a mohawk, all of it over its eyes; it shakes, back to normal.

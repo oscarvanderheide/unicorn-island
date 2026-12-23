@@ -335,6 +335,21 @@ export function lagoon(S, { y, sand, x0 }) {
     const f = kid.f,
       was = kid.t - dt,
       cross = q => was < q && kid.t >= q;
+    if (kid.back && (kid.mode === 'wave' || kid.mode === 'back') && S.uni.g.visible) {
+      // just let go, and the unicorn swims up behind: the ring bobs aside, out of its way and out of hers
+      const uni = S.uni,
+        close = [uni, girl].filter(o => Math.abs(f.x - o.x) < 1.1 && Math.abs(f.z - o.z) < 0.7);
+      if (close.length) {
+        if (close.includes(uni)) uni.stay = 2;
+        const st = 1.3 * dt,
+          side = f.x < close.reduce((n, o) => n + o.x, 0) / close.length ? -1 : 1;
+        for (const q of [side, -side])
+          if (towable(f.x + q * st, f.z)) {
+            f.x += q * st;
+            break;
+          }
+      }
+    }
     if (kid.mode === 'dive') {
       if (cross(0.4)) {
         sfx.splash();

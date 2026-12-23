@@ -106,18 +106,18 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | Who | Now | Is |
 | --- | --- | --- |
 | crab fisher (krabber), fish woman (visvrouw) | crabs come up and the bucket tips; the gull steals her fish | own |
-| that gull (meeuw-steiger) | tapped by itself: hops | hop |
-| swimming child (zwemkind) | waves, splashes | hop |
+| that gull (meeuw-steiger) | sidles to the pail and thinks better of it; after a theft all innocence with a fish tail in its beak, then slurps it in | own |
+| swimming child (zwemkind) | tries to dive but the ring holds: legs in the air; beside her in the water it holds on and is towed | own |
 | floating grandpa (drijver) | a fountain from his mouth, wiggles his toes | own |
 | snorkeller | goes under, only the snorkel shows | own |
 | seal pup (zeehondje), seal (zeehond) | claps, comes up beside her; kicks the ball back | own |
 | crab (krab) | dances, digs in, goes along | own |
-| turtle (schildpad) | tucks in, plods | thin |
-| gull (meeuw) | flies from perch to perch | thin |
+| turtle (schildpad) | tucks in; its own little crab (kapiteinkrab) in a paper hat climbs on, knocks until it comes out, and rides along as captain | own |
+| gull (meeuw) | after the lifeguard's whistle: takes it to the green parasol and blows it; brings it back | own |
 | crabs ×3, sandpipers ×4 | run | flock |
-| ice cream man | sells | job |
-| lifeguard (badmeester) | looks through his glasses, whistles, waves | thin |
-| sunbather (zonnebader) | peeks, waves | thin |
+| ice cream man | a scoop on top each time she asks, up to five; the top one lands on the unicorn's horn, or his own nose | own |
+| lifeguard (badmeester) | two enormous eyes in the binoculars; whistles, and hands go up all over the bay | own |
+| sunbather (zonnebader) | a pale book on a pink tummy; shuffles out of her shade, towel and all | own |
 | guitarist, dancers | concert, salsa and rumba | own |
 | captain Ko | horn, hat, telescope, wheel, cannon | own |
 | father, toddler | dozes until she brings his sock; pours sand and claps for the castle (`beachkit.js`) | own |

@@ -226,11 +226,11 @@ function drawZwemkind(g, f) {
     // bent over the ring's front edge: face to the water, about to dive; or holding on in front with both hands
     g.save();
     g.translate(cx, WL - 18);
-    g.rotate(dip ? 0.62 : 0.24);
+    g.rotate(dip ? 0.52 : 0.24);
     g.translate(-cx, -(WL - 18));
   }
   // her far arm
-  if (dip) arm(g, suit2, sk2, [cx + 6, WL - 58], [cx + 34, WL - 70], [cx + 54, WL - 79], 8);
+  if (dip) arm(g, suit2, sk2, [cx + 6, WL - 58], [cx + 30, WL - 69], [cx + 47, WL - 76], 8);
   else if (tow) arm(g, suit2, sk2, [cx + 6, WL - 56], [cx + 36, WL - 58], [cx + 62, WL - 62], 8);
   else if (f === 1) arm(g, suit2, sk2, [cx + 6, WL - 58], [cx + 40, WL - 46], [cx + 70, WL - 26], 8);
   else arm(g, suit2, sk2, [cx + 6, WL - 58], [cx + 30, WL - 40], [cx + 52, WL - 30], 8);
@@ -262,7 +262,7 @@ function drawZwemkind(g, f) {
   if (up) arm(g, suit, sk, [cx - 14, WL - 60], [cx - 32, WL - 96], [cx - 44, WL - 131], 8.5);
   else if (dip) arm(g, suit, sk, [cx - 8, WL - 56], [cx + 26, WL - 72], [cx + 48, WL - 88], 8.5);
   else if (tow) arm(g, suit, sk, [cx - 8, WL - 50], [cx + 30, WL - 50], [cx + 58, WL - 52], 8.5);
-  else  if (f === 2) arm(g, suit, sk, [cx - 10, WL - 58], [cx + 24, WL - 44], [cx + 58, WL - 18], 8.5);
+  else if (f === 2) arm(g, suit, sk, [cx - 10, WL - 58], [cx + 24, WL - 44], [cx + 58, WL - 18], 8.5);
   else if (f === 3) arm(g, suit, sk, [cx - 10, WL - 58], [cx - 36, WL - 86], [cx - 34, WL - 120], 8.5);
   else arm(g, suit, sk, [cx - 10, WL - 58], [cx + 8, WL - 36], [cx + 34, WL - 30], 8.5);
   head(g, cx + 4, WL - 98, f === 3 ? -0.12 : 0, {
