@@ -26,6 +26,10 @@ import { relative, isAbsolute, resolve, join } from 'node:path';
 const HOST = 'roodnoot',
   RUNS = '/localscratch/oheide/tmp/unicorn-island/runs',
   RUNNER = '.claude/tools/roodnoot-run.py';
+// PAUSED 2026-12-23 17:10: only ROOD=1 goes to roodnoot, everything else runs on the Mac. The tunnel to roodnoot stopped
+// passing anything on, and each failed try restarts it under Oscar's own work. Before this goes back to false: the tunnel
+// works, and a test uploads only what changed (the tunnel service allows 5 GB in 30 days; a whole upload is 9 MB).
+const PAUSED = true;
 const MAC_RUNS = 2,
   LINE = 47391, // the first of the ports that stand for a turn on the Mac
   DOWN = '/tmp/eh-roodnoot-down',
@@ -42,8 +46,9 @@ const SSH = [
 // whatever still runs when this program ends goes with it (the whole group: rsync has an ssh of its own)
 const live = new Set();
 const end = p => {
+  // (asked to stop, not killed: Oscar's tunnel script has a lock to put away)
   try {
-    process.kill(-p.pid, 'SIGKILL');
+    process.kill(-p.pid, 'SIGTERM');
   } catch {}
 };
 process.on('exit', () => live.forEach(end));
@@ -124,6 +129,7 @@ export async function onRoodnoot(script) {
     return null;
   };
   if (!script || !existsSync(script)) return no('no such test file');
+  if (PAUSED && process.env.ROOD !== '1') return no('roodnoot is paused, its tunnel is stuck');
   const test = relative(process.cwd(), resolve(script));
   if (test.startsWith('..') || !['game', 'tests', 'serve.py', RUNNER].every(f => existsSync(f)))
     return no('the test is not in this worktree, or this is not its root');
