@@ -11,7 +11,7 @@ export default async function (t) {
   for (const who of process.env.WHO ? process.env.WHO.split(',') : Object.keys(BEATS)) {
     const p = JSON.parse(await t.ev(`JSON.stringify(__p.posOf('${who}'))`));
     await t.ev(`__p.watch('excuse', 5); __p.placeAt(${p[0] - 1.5}, ${p[1] + 0.1})`);
-    await t.sleep(4000);
+    await t.sleep(who === "lieveheersbeestje1" ? 9000 : 4000); // (the oak's camera glides for a while)
     const at = await t.ev(`__p.screen('${who}')`);
     await t.shot(`tmp-shots/bug-${who}-0.png`);
     const state = `__p.toy('bugs')['${who}']`;

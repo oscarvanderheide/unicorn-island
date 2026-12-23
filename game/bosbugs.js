@@ -962,6 +962,7 @@ const POLE = d => [0, 1, 2, 3, 4].map(i => [98 + d * i * i * 0.9, 160 - i * 19])
 const stiff = S => ({
   w: 200,
   h: 180,
+  big: 1.2,
   draw: [
     twigged(creep(98, 176, 0)),
     twigged(creep(98, 176, 1)),
@@ -1118,6 +1119,7 @@ const LEFT = o => g =>
 const gnawer = S => ({
   w: 224,
   h: 242,
+  big: 1.25,
   draw: [
     leaf(0, LEFT({})),
     leaf(0, LEFT({ look: 1 })),
@@ -1314,7 +1316,7 @@ function changer(S, name, at) {
   const old = S.figure(name + 'jasje', {
     w: 120,
     h: 40,
-    size: 40 * K,
+    size: 40 * K * 1.35,
     frames: COATS.length,
     still: true,
     thing: true,
@@ -1364,6 +1366,7 @@ function changer(S, name, at) {
   const book = {
     w: 140,
     h: 90,
+    big: 1.35,
     critter: true,
     draw,
     slow: 0.4,

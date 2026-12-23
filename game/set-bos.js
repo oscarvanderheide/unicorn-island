@@ -655,10 +655,10 @@ export default {
           bluebells: [1.0, 0.35],
           fawn: [0.9, 0.2],
           glade: [-3.4, 0.2],
-          cabin: [1.45, 1.4],
+          cabin: [0.65, 1.0],
           nook: [1.55, -0.55],
-          picnic: [-1.65, -0.2],
-          boars: [0.9, 0.5],
+          picnic: [-1.8, -0.2],
+          boars: [1.1, -0.1],
           witch: [1.2, 0.9]
         }).map(([name, [dx, dz]]) => [name, [room(name).x + dx, room(name).z + dz]])
       )
