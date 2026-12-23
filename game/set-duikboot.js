@@ -537,11 +537,67 @@ export default {
     walrus.x = ox + WX;
     walrus.z = oz + WZ;
     walrus.face = 1;
-    let tip = 0;
+    // a tap: he drums on his belly, and fish come up out of the water on the beat: one, then two, then three with a roll of
+    // the drum, and he is done with both flippers out (docs/characters-plan.md, section 7). Never while the submarine goes
+    const BEAT = 0.36,
+      fish = [
+        [J - 1.55, JEND - 0.15],
+        [J - 2.3, JEND + 0.35],
+        [J - 1.35, JEND + 0.8]
+      ].map(([x, z], i) => {
+        const f = S.figure('trommelvis' + (i + 1), { ...(i % 2 ? SEA.fishB : SEA.fishA), size: 0.4 });
+        f.thing = true;
+        f.x = ox + x;
+        f.z = oz + z;
+        f.x0 = f.x;
+        f.g.visible = false;
+        return f;
+      });
+    let drum = -1,
+      songs = 0,
+      drumSong = 1,
+      idle = 0;
     walrus.onTap = () => {
-      if (mode) return;
-      tip = 1.6;
-      sfx.hoho();
+      if (mode || drum >= 0 || S.playing()) return;
+      drum = 0;
+      drumSong = 1 + (songs++ % 3);
+    };
+    const drumStep = dt => {
+      if (mode) drum = -1;
+      if (drum < 0) {
+        for (const f of fish) f.g.visible = false;
+        if ((idle += dt) > 25) songs = 0;
+        return 0;
+      }
+      idle = 0;
+      const was = drum,
+        beats = 4 + drumSong * 2,
+        end = beats * BEAT;
+      drum += dt;
+      const b = Math.floor(drum / BEAT);
+      if (b < beats && (b !== Math.floor(was / BEAT) || !was)) {
+        sfx.thud(b % 2 ? 0.35 : 0.6);
+        if (b % 4 === 0) sfx.blub();
+      }
+      // (each fish a beat later than the one before it: up, over and in again)
+      fish.forEach((f, i) => {
+        const u = drum / BEAT - 1 - i,
+          n = Math.floor(u / 3),
+          k = (u / 3 - n) * 1.25,
+          on = i < drumSong && n >= 0 && k < 1 && (n + 1) * 3 + i <= beats + 1;
+        f.g.visible = on;
+        if (!on) return;
+        f.face = n % 2 ? -1 : 1;
+        f.x = f.x0 + (k - 0.5) * 0.7 * f.face;
+        f.floatY = f.y = -0.75 + Math.sin(k * Math.PI) * (1.35 + 0.2 * i);
+        f.lean = (k - 0.5) * 2.2 * f.face;
+        const d = (dt / BEAT / 3) * 1.25;
+        if (k - d < 0.12 && k >= 0.12) S.confetti(f.x, -0.45, f.z, ['#cfe9f0', '#ffffff'], 5, undefined, 1.2);
+        if (k - d < 0.9 && k >= 0.9) sfx.splash(0.35);
+      });
+      if (was < end && drum >= end) sfx.hoho();
+      if (drum > end + 1.3) drum = -1;
+      return drum < 0 ? 0 : drum < end ? (b % 2 ? 4 : 3) : 5;
     };
     // a little plank from the jetty's edge to the submarine's deck
     const plank = card(
@@ -972,13 +1028,11 @@ export default {
         // the submarine bobs at its mooring (and goes down or comes up in the films)
         sub.g.position.y = SY - sy + Math.sin(time * 1.3) * 0.04;
         sub.g.rotation.z = Math.sin(time * 0.9) * 0.012;
+        if (mode) drumStep(0);
         if (!mode) {
           sub.spin(dt, 0);
           sy = 0;
-          if (tip > 0) {
-            tip -= dt;
-            walrus.setFrame(tip > 0.3 ? 1 : 0);
-          } else walrus.setFrame(0);
+          walrus.setFrame(drumStep(dt));
           walrus.lift = 0;
           walrus.face = 1;
         }
@@ -991,7 +1045,7 @@ export default {
         duikboot: {
           state: () => ({ mode, beat, t, sy, boards, homes, playing: S.playing() === film })
         },
-        walrus: { f: walrus, state: () => ({ tip }) }
+        walrus: { f: walrus, state: () => ({ drum: drum >= 0, song: drumSong }) }
       },
       shots: [
         {

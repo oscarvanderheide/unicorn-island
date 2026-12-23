@@ -570,54 +570,325 @@ export function xray(kind) {
   if (kind === 'kat') {
     ell(120, 104, 70, 36, soft);
     ell(196, 76, 30, 26, soft);
-    line([[190, 54], [184, 34], [200, 50]], 10, soft);
-    line([[212, 54], [220, 34], [222, 56]], 10, soft);
+    line(
+      [
+        [190, 54],
+        [184, 34],
+        [200, 50]
+      ],
+      10,
+      soft
+    );
+    line(
+      [
+        [212, 54],
+        [220, 34],
+        [222, 56]
+      ],
+      10,
+      soft
+    );
     spine(60, 176, 92, 12, 10);
-    for (let i = 0; i < 6; i++) line([[96 + i * 12, 86], [90 + i * 12, 118]], 3.4);
+    for (let i = 0; i < 6; i++)
+      line(
+        [
+          [96 + i * 12, 86],
+          [90 + i * 12, 118]
+        ],
+        3.4
+      );
     ell(198, 78, 22, 18, 'rgba(232,240,245,.55)');
     ell(208, 74, 4, 4, '#16253a');
-    for (const x of [66, 84, 152, 170]) line([[x, 112], [x - 2, 156]], 4.5);
-    line([[52, 92], [30, 70], [26, 44]], 4);
+    for (const x of [66, 84, 152, 170])
+      line(
+        [
+          [x, 112],
+          [x - 2, 156]
+        ],
+        4.5
+      );
+    line(
+      [
+        [52, 92],
+        [30, 70],
+        [26, 44]
+      ],
+      4
+    );
     // the fish inside: its spine, its ribs, its head and tail
-    line([[96, 112], [146, 112]], 3, '#ffffff');
-    for (let i = 0; i < 6; i++) line([[102 + i * 8, 104], [104 + i * 8, 120]], 2, '#ffffff');
+    line(
+      [
+        [96, 112],
+        [146, 112]
+      ],
+      3,
+      '#ffffff'
+    );
+    for (let i = 0; i < 6; i++)
+      line(
+        [
+          [102 + i * 8, 104],
+          [104 + i * 8, 120]
+        ],
+        2,
+        '#ffffff'
+      );
     ell(150, 112, 7, 6, '#ffffff');
-    line([[96, 112], [86, 104], [86, 120], [96, 112]], 2.4, '#ffffff');
+    line(
+      [
+        [96, 112],
+        [86, 104],
+        [86, 120],
+        [96, 112]
+      ],
+      2.4,
+      '#ffffff'
+    );
   } else if (kind === 'hond') {
     ell(118, 100, 74, 34, soft);
     ell(198, 70, 30, 24, soft);
     ell(222, 78, 18, 12, soft);
     spine(54, 176, 88, 12, 6);
-    for (let i = 0; i < 6; i++) line([[92 + i * 12, 82], [88 + i * 12, 116]], 3.4);
+    for (let i = 0; i < 6; i++)
+      line(
+        [
+          [92 + i * 12, 82],
+          [88 + i * 12, 116]
+        ],
+        3.4
+      );
     ell(200, 70, 20, 16, 'rgba(232,240,245,.55)');
-    line([[206, 82], [232, 84]], 5);
-    for (const x of [62, 80, 150, 168]) line([[x, 110], [x, 160]], 4.5);
-    line([[48, 86], [26, 74]], 4);
+    line(
+      [
+        [206, 82],
+        [232, 84]
+      ],
+      5
+    );
+    for (const x of [62, 80, 150, 168])
+      line(
+        [
+          [x, 110],
+          [x, 160]
+        ],
+        4.5
+      );
+    line(
+      [
+        [48, 86],
+        [26, 74]
+      ],
+      4
+    );
     // the rubber duck it swallowed: round, bright, its beak and its eye
     ell(124, 112, 16, 12, '#ffffff');
     ell(138, 98, 9, 9, '#ffffff');
-    line([[146, 98], [154, 100]], 4, '#ffffff');
+    line(
+      [
+        [146, 98],
+        [154, 100]
+      ],
+      4,
+      '#ffffff'
+    );
     ell(140, 96, 1.8, 1.8, '#16253a');
   } else {
     ell(116, 100, 66, 32, soft);
-    line([[166, 86], [196, 50]], 22, soft);
+    line(
+      [
+        [166, 86],
+        [196, 50]
+      ],
+      22,
+      soft
+    );
     ell(206, 50, 22, 15, soft, -0.3);
     spine(58, 168, 90, 11, 8);
-    for (let i = 0; i < 6; i++) line([[92 + i * 12, 84], [88 + i * 12, 116]], 3.4);
-    line([[170, 84], [194, 54]], 6);
+    for (let i = 0; i < 6; i++)
+      line(
+        [
+          [92 + i * 12, 84],
+          [88 + i * 12, 116]
+        ],
+        3.4
+      );
+    line(
+      [
+        [170, 84],
+        [194, 54]
+      ],
+      6
+    );
     ell(206, 50, 15, 10, 'rgba(232,240,245,.6)', -0.3);
     // its horn, a bone too, and its heart a heart
-    line([[200, 38], [214, 6]], 5, '#ffffff');
-    for (let i = 0; i < 4; i++) line([[201 + i * 3.4, 32 - i * 7], [207 + i * 3.4, 34 - i * 7]], 1.6, '#16253a');
+    line(
+      [
+        [200, 38],
+        [214, 6]
+      ],
+      5,
+      '#ffffff'
+    );
+    for (let i = 0; i < 4; i++)
+      line(
+        [
+          [201 + i * 3.4, 32 - i * 7],
+          [207 + i * 3.4, 34 - i * 7]
+        ],
+        1.6,
+        '#16253a'
+      );
     g.fillStyle = 'rgba(255,170,200,.9)';
     g.beginPath();
     g.moveTo(140, 116);
     g.bezierCurveTo(124, 104, 128, 88, 140, 96);
     g.bezierCurveTo(152, 88, 156, 104, 140, 116);
     g.fill();
-    for (const x of [66, 84, 146, 164]) line([[x, 112], [x + 2, 162]], 4.5);
-    line([[54, 92], [30, 112], [36, 130]], 5);
+    for (const x of [66, 84, 146, 164])
+      line(
+        [
+          [x, 112],
+          [x + 2, 162]
+        ],
+        4.5
+      );
+    line(
+      [
+        [54, 92],
+        [30, 112],
+        [36, 130]
+      ],
+      5
+    );
   }
   g.filter = 'none';
+  return c;
+}
+
+/** The operator's own hand, held behind the screen: its bones, bright on dark blue, with the soft of the hand round them.
+ *  kind 'zwaai' (f 0 and 1: it waves), 'duim' (a thumb up), 'hond' (a dog's head, as on a wall with a lamp: f 0 its mouth
+ *  shut, 1 open) */
+export function scanHand(kind, f = 0) {
+  const c = mk(),
+    g = c.getContext('2d'),
+    bg = g.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#1d3352');
+  bg.addColorStop(1, '#0e1a2e');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, W, H);
+  const SOFT = '#33557a',
+    BONE = '#eef4f7',
+    soft = [],
+    bones = [];
+  // a bone: a shaft with a knob at both ends
+  const bone = (x0, y0, x1, y1, r) => bones.push([x0, y0, x1, y1, r]);
+  const flesh = (x0, y0, x1, y1, r) => soft.push([x0, y0, x1, y1, r]);
+  /** a finger from (x, y): `as` the angle of each of its bones, `ls` how long */
+  const finger = (x, y, as, ls, r) => {
+    as.forEach((a, i) => {
+      const x1 = x + Math.cos(a) * ls[i],
+        y1 = y + Math.sin(a) * ls[i],
+        u = 5 / ls[i];
+      flesh(x, y, x1, y1, r + 15 - i * 2);
+      bone(x + (x1 - x) * u, y + (y1 - y) * u, x + (x1 - x) * (1 - u), y + (y1 - y) * (1 - u), r - i * 1.2);
+      x = x1;
+      y = y1;
+    });
+  };
+  const wrist = pts => {
+    for (const [x, y] of pts) bones.push([x - 3, y, x + 3, y + 1, 10]);
+  };
+  g.save();
+  const D = Math.PI / 180;
+  if (kind === 'hond') {
+    // (the hand comes in from her side of the screen, the right)
+    g.translate(W, -34);
+    g.scale(-1, 1);
+    // the arm from the left; two fingers the upper jaw, two the lower, the thumb an ear
+    const open = f ? 1 : 0;
+    flesh(-20, 226, 170, 214, 48);
+    flesh(170, 206, 262, 200, 62);
+    bone(-20, 208, 138, 200, 12);
+    bone(-20, 244, 138, 232, 10);
+    wrist([
+      [160, 194],
+      [162, 218],
+      [182, 204],
+      [184, 226]
+    ]);
+    finger(196, 184, [-6 * D, 2 * D, 8 * D, 14 * D], [84, 66, 46, 34], 11);
+    finger(200, 200, [0, 6 * D, 10 * D, 14 * D], [84, 72, 50, 34], 11);
+    finger(200, 218, [8 * D, (12 + open * 34) * D, (4 + open * 32) * D, (-4 + open * 24) * D], [78, 58, 42, 30], 10);
+    finger(192, 234, [16 * D, (18 + open * 36) * D, (4 + open * 34) * D, (-8 + open * 26) * D], [74, 48, 36, 26], 9.5);
+    finger(178, 184, [-62 * D, -74 * D, -86 * D], [58, 50, 40], 12);
+  } else if (kind === 'duim') {
+    flesh(246, 420, 250, 300, 50);
+    flesh(238, 270, 280, 250, 64);
+    bone(232, 400, 232, 320, 12);
+    bone(268, 400, 264, 320, 10);
+    wrist([
+      [234, 298],
+      [258, 300],
+      [240, 280],
+      [264, 282]
+    ]);
+    // four fingers folded in, and the thumb straight up
+    for (let i = 0; i < 4; i++)
+      finger(262 - i * 2, 206 + i * 27, [2 * D, 148 * D, 176 * D], [74 - i * 3, 52 - i * 3, 30], 10);
+    for (let i = 0; i < 4; i++) bone(214, 262 - i * 4, 252, 208 + i * 24, 8);
+    finger(216, 248, [-112 * D, -88 * D, -84 * D], [62, 64, 48], 13);
+  } else {
+    // open, all five fingers spread; waving, it tips from side to side
+    g.translate(256, 380);
+    g.rotate((f ? 13 : -13) * D);
+    g.translate(-256, -380);
+    flesh(254, 440, 256, 300, 48);
+    flesh(232, 262, 282, 262, 62);
+    bone(238, 430, 240, 322, 12);
+    bone(274, 430, 270, 322, 10);
+    wrist([
+      [236, 300],
+      [258, 304],
+      [278, 300],
+      [246, 284],
+      [268, 284]
+    ]);
+    finger(232, 276, [-104 * D, -108 * D, -108 * D, -108 * D], [70, 52, 36, 26], 11);
+    finger(250, 270, [-92 * D, -92 * D, -92 * D, -92 * D], [74, 58, 40, 28], 11.5);
+    finger(268, 272, [-80 * D, -77 * D, -77 * D, -77 * D], [70, 52, 38, 26], 11);
+    finger(284, 280, [-66 * D, -61 * D, -60 * D, -60 * D], [62, 42, 30, 22], 10);
+    finger(224, 290, [-142 * D, -128 * D, -120 * D], [56, 46, 34], 12);
+  }
+  g.lineCap = 'round';
+  g.strokeStyle = SOFT;
+  for (const [x0, y0, x1, y1, r] of soft) {
+    g.lineWidth = r * 2;
+    g.beginPath();
+    g.moveTo(x0, y0);
+    g.lineTo(x1, y1);
+    g.stroke();
+  }
+  // (each bone cut from paper: a dark rim, so that crossing ones read apart)
+  for (const [col, d] of [
+    ['#1d3352', 3],
+    [BONE, 0]
+  ])
+    for (const [x0, y0, x1, y1, r] of bones) {
+      g.strokeStyle = g.fillStyle = col;
+      g.lineWidth = r * 1.35 + d * 2;
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.lineTo(x1, y1);
+      g.stroke();
+      for (const [x, y] of [
+        [x0, y0],
+        [x1, y1]
+      ]) {
+        g.beginPath();
+        g.arc(x, y, r + d, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+  g.restore();
   return c;
 }

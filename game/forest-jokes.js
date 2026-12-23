@@ -176,6 +176,20 @@ function walker(S, f) {
   };
 }
 
+/** the first of `list` ([x, z], the world's measure) not used yet where neither she, her sister nor her unicorn stands in the
+ *  way: a digging squirrel behind the unicorn's legs is no joke. `used`: which were taken this round */
+function clearSpot(S, list, used) {
+  const all = [S.girl, S.uni && !S.uni.away ? S.uni : null, S.zus && S.zus() && S.zus().out ? S.zus() : null].filter(
+      Boolean
+    ),
+    open = i =>
+      all.every(q => Math.abs(q.x - list[i][0] - 0.15) > 0.85 || q.z < list[i][1] - 1.3 || q.z > list[i][1] + 1.5),
+    left = list.map((_, i) => i).filter(i => !used.includes(i)),
+    i = left.find(open) ?? left[0];
+  used.push(i);
+  return i;
+}
+
 /* ---------------- the deer ---------------- */
 /** `row`: what it leaps over, [x, z, how high] in the set's measure, one after the other from right to left. Each tap one
  *  more; after the last, back over all of them in one go. Far from its glade (it comes along with her) it bounds on the
@@ -316,6 +330,8 @@ export function digger(S, c, spots) {
   let phase = null, // go, dig, look, home
     t = 0,
     n = 0,
+    here = 0, // which spot it is at
+    used = [],
     frame = 0;
   const clear = () => {
     for (const h of holes) h.g.visible = false;
@@ -324,10 +340,12 @@ export function digger(S, c, spots) {
     if (S.playing() || (phase && phase !== 'look')) return;
     if (phase === 'look' && t < 0.9) return;
     t = 0;
-    if (n >= at.length) {
+    if (n >= 3) {
       phase = 'home';
       return;
     }
+    if (!n) used = [];
+    here = clearSpot(S, at, used);
     phase = 'go';
     sfx.peep();
   };
@@ -345,13 +363,13 @@ export function digger(S, c, spots) {
     step({ dt }) {
       t += dt;
       if (phase === 'go') {
-        if (walk(at[n][0], at[n][1], 3.2, dt)) {
+        if (walk(at[here][0], at[here][1], 3.2, dt)) {
           f.face = 1;
           phase = 'dig';
           t = 0;
         }
       } else if (phase === 'dig') {
-        const h = holes[n];
+        const h = holes[here];
         if (t > 0.35) {
           h.g.visible = true;
           h.setFrame(t > 1 ? 1 : 0);
@@ -365,7 +383,7 @@ export function digger(S, c, spots) {
           t = 0;
           n++;
           frame = n === 1 ? 6 : n === 2 ? 11 : 3;
-          if (n === at.length) sfx.chime();
+          if (n === 3) sfx.chime();
         }
       } else if (phase === 'look') {
         // nothing: it scratches its head. A leaf: it holds it up, looks at it, and drops it. The acorn: it keeps that
@@ -373,16 +391,16 @@ export function digger(S, c, spots) {
           frame = 6;
           S.confetti(f.x + 0.25, f.y + 0.3, f.z + 0.05, ['#E9D45A'], 1, LEAF, 0.6);
         }
-        f.tilt = n < at.length ? Math.sin(t * 5) * 0.05 * clamp(2.4 - t) : 0;
-        if (t > (n === at.length ? 6 : 12)) {
+        f.tilt = n < 3 ? Math.sin(t * 5) * 0.05 * clamp(2.4 - t) : 0;
+        if (t > (n === 3 ? 6 : 12)) {
           t = 0;
           phase = 'home';
-          if (n < at.length) n = 0;
+          if (n < 3) n = 0;
         }
       } else if (phase === 'home') {
         f.tilt = 0;
         if (walk(home[0], home[1], 3.4, dt)) {
-          const got = n >= at.length;
+          const got = n >= 3;
           phase = null;
           n = 0;
           clear();
@@ -420,6 +438,8 @@ export function cheeks(S, c, spots, holeAt) {
   let phase = null, // go, pick, sit, carry, pour, pat
     t = 0,
     n = 0,
+    here = 0, // which spot it is at
+    used = [],
     x0 = 0,
     z0 = 0,
     face = 1;
@@ -427,11 +447,13 @@ export function cheeks(S, c, spots, holeAt) {
     if (S.playing() || (phase && phase !== 'sit')) return;
     if (phase === 'sit' && t < 0.6) return;
     t = 0;
-    if (n >= at.length) {
+    if (n >= 3) {
       phase = 'carry';
       [x0, z0] = [f.x, f.z];
       return;
     }
+    if (!n) used = [];
+    here = clearSpot(S, at, used);
     phase = 'go';
     sfx.peep();
   };
@@ -460,7 +482,7 @@ export function cheeks(S, c, spots, holeAt) {
         f.tilt = Math.sin(t * 9) * 0.07;
       };
       if (phase === 'go') {
-        const there = walk(at[n][0], at[n][1], n ? 1.5 : 3, dt);
+        const there = walk(at[here][0], at[here][1], n ? 1.5 : 3, dt);
         if (n) bob();
         if (there) {
           f.lift = f.tilt = 0;

@@ -280,7 +280,15 @@ export function pourer(S, bottle) {
           if (q.d.position.y <= floor) {
             q.on = false;
             q.d.visible = false;
-            S.confetti(q.d.position.x, floor + 0.05, q.d.position.z, ['#f2709f', '#fbc3d6', '#fff6c9'], 3, S.starGeo, 0.9);
+            S.confetti(
+              q.d.position.x,
+              floor + 0.05,
+              q.d.position.z,
+              ['#f2709f', '#fbc3d6', '#fff6c9'],
+              3,
+              S.starGeo,
+              0.9
+            );
           }
         }
     }
@@ -481,31 +489,39 @@ export function mushroom(S, pigs) {
   };
 }
 
-/** the squirrel in the treehouse, sitting up on the lookout's rail with its acorn (Oscar, 2026-11-30: the crate of acorns it
- *  sat in front of was annoying). A tap: before the witch wants it, a hop and a peep; once she does, she walks over, the
- *  squirrel turns its acorn round in its paws, and gives her the tiniest one, in a little film (giftFilm). `x, z`: the set's
- *  measure, `y` how high it sits */
-export function acornStore(S, x, z, squirrelSpec, y = 0) {
+/** the squirrel in the treehouse, with its acorns (Oscar, 2026-11-30: the crate of acorns it sat in front of was annoying).
+ *  A tap: it leaps to the next of `perches`, one further every time, and from the last one home again (docs/characters-plan.md,
+ *  section 6). Once the witch wants an acorn, a tap brings it home first if it is out, she walks over, it turns its acorn
+ *  round in its paws, and gives her the tiniest one, in a little film (giftFilm). `x, z`: the set's measure. A perch:
+ *  { at() its [x, y, z] now (the set's measure; it may swing), face, hang (by its feet, head down), land(): what gives when it comes down there } */
+export function acornStore(S, x, z, squirrelSpec, perches) {
   const { girl, sfx } = S,
     film = giftFilm(S, 'eikel');
-  const sq = S.figure('eekhoorn-huis', squirrelSpec);
+  const sq = S.figure('eekhoorn-huis', squirrelSpec),
+    [ox, oz] = S.at([0, 0]);
   [sq.x, sq.z] = S.at([x, z]);
-  sq.floatY = sq.y = y;
+  sq.floatY = sq.y = 0;
   sq.face = -1;
+  const stops = [{ at: () => [x, 0, z], face: -1 }, ...perches];
   let busy = -1,
-    given = 0;
-  const ask = () => {
-    if (S.playing() || busy >= 0 || film.busy()) return;
-    if (!S.bits.wants('eikel')) {
-      sq.hopV = 1.8;
-      sfx.peep();
-      return;
-    }
+    given = 0,
+    on = 0, // which stop it is at, or leaping to
+    leap = null, // { t, from }
+    wants = false; // (she asked for the acorn while it was out)
+  const ease = k => k * k * (3 - 2 * k);
+  const goTo = i => {
+    leap = { t: 0, from: [sq.x - ox, sq.y || 0, sq.z - oz], hung: stops[on].hang };
+    on = i;
+    wants = false;
+    sfx.swish(1);
+  };
+  const give = () => {
     const [wx, wz] = S.at([x, z]);
     S.walkThen(
       wx - 0.76,
       wz - 0.1,
       () => {
+        if (on || leap) return;
         girl.face = 1;
         girl.view = 'back';
         busy = 0;
@@ -514,13 +530,52 @@ export function acornStore(S, x, z, squirrelSpec, y = 0) {
       0.5
     );
   };
-  sq.onTap = ask;
+  sq.onTap = () => {
+    if (S.playing() || busy >= 0 || film.busy() || leap) return;
+    if (S.bits.wants('eikel')) {
+      if (!on) give();
+      else {
+        goTo(0);
+        wants = true;
+      }
+    } else goTo((on + 1) % stops.length);
+  };
+  sq.act = tick => sq.setFrame(leap ? (leap.t < 0.16 ? 4 : 10) : on && Math.floor(tick / 40) % 4 === 3 ? 6 : 0);
   return {
-    state: () => ({ given, busy: busy >= 0 || film.busy() }),
+    state: () => ({ given, busy: busy >= 0 || film.busy(), on, leaping: !!leap }),
     step({ dt }) {
+      // (she climbs into the chair, or looks through the telescope: it makes room)
+      if (on && !leap && S.playing()) goTo(0);
+      const s = stops[on],
+        [px, py, pz] = s.at();
+      sq.with = undefined;
+      if (leap) {
+        leap.t += dt;
+        const k = Math.max(0, Math.min(1, (leap.t - 0.16) / 0.72)),
+          [x0, y0, z0] = leap.from;
+        sq.x = ox + x0 + (px - x0) * k;
+        sq.z = oz + z0 + (pz - z0) * k;
+        sq.floatY = sq.y = y0 + (py - y0) * k + Math.sin(k * Math.PI) * (s.hang ? 0.05 : 0.26);
+        sq.face = Math.sign(px - x0) || 1;
+        // (to hang by its feet it turns over as it gets there, and back as it lets go)
+        sq.lean = Math.PI * (s.hang ? ease(Math.max(0, k * 2 - 1)) : leap.hung ? 1 - ease(Math.min(1, k * 2)) : 0);
+        if (k >= 1) {
+          leap = null;
+          sq.face = s.face;
+          if (s.land) s.land(Math.sign(px - x0));
+          else sfx.hop();
+          if (wants) {
+            wants = false;
+            give();
+          }
+        }
+        return;
+      }
+      sq.x = ox + px;
+      sq.z = oz + pz;
+      sq.floatY = sq.y = py;
       if (busy < 0) {
         sq.tilt = 0;
-        sq.floatY = sq.y = y;
         return;
       }
       busy += dt;
@@ -532,7 +587,7 @@ export function acornStore(S, x, z, squirrelSpec, y = 0) {
       if (busy >= 1.4) {
         busy = -1;
         given++;
-        film.give(sq.x, y + 0.35, sq.z + 0.05);
+        film.give(sq.x, 0.35, sq.z + 0.05);
       }
     }
   };

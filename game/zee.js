@@ -26,7 +26,10 @@ function drawWalrus(g, f) {
   // the tail flippers behind, on the ground
   piece(g, c2, U(E(34, G - 6, 26, 7, -0.15), E(30, G - 16, 20, 6, -0.5)));
   // the far flipper
-  piece(g, c2, f === 2 ? C(150, 128, 196, 116, 10, 8) : C(126, 136, 116, G - 6, 11, 8));
+  // (3 and 4: he drums on his belly, one flipper down, the other up; 5: both flippers out, done)
+  if (f === 3) piece(g, c2, C(150, 124, 190, 84, 10, 8));
+  else if (f === 5) piece(g, c2, C(150, 126, 200, 112, 10, 8));
+  else if (f !== 4) piece(g, c2, f === 2 ? C(150, 128, 196, 116, 10, 8) : C(126, 136, 116, G - 6, 11, 8));
   // the body and the head, one piece
   piece(
     g,
@@ -48,7 +51,18 @@ function drawWalrus(g, f) {
   ink(g, c2, E(108, 156, 40, 22));
   // the near flipper (on the ground; up to his cap; forward to the wheel)
   if (f === 1) piece(g, c, C(150, 132, 128, 58, 12, 9));
-  else if (f === 2) piece(g, c, C(146, 132, 190, 124, 12, 9));
+  else if (f === 3 || f === 4) {
+    // his round belly, and the flipper that lands on it
+    piece(g, pale, E(134, 150, 32, 27), 0.4);
+    if (f === 3) piece(g, c, U(C(112, 122, 122, 146, 12, 9), E(134, 150, 17, 8, 0.3)));
+    else {
+      piece(g, c2, U(C(166, 126, 162, 144, 10, 8), E(154, 150, 15, 7, -0.3)));
+      piece(g, c, C(112, 124, 84, 88, 12, 9));
+    }
+  } else if (f === 5) {
+    piece(g, pale, E(134, 150, 32, 27), 0.4);
+    piece(g, c, C(112, 126, 76, 104, 12, 9));
+  } else if (f === 2) piece(g, c, C(146, 132, 190, 124, 12, 9));
   else piece(g, c, U(C(140, 128, 160, G - 8, 12, 9), E(170, G - 6, 17, 6)));
   // the whisker pads, the nose, the short blunt tusks
   piece(g, '#F2E8D8', U(C(160, 108, 163, 128, 4.2, 3.2), C(174, 106, 178, 124, 4.2, 3.2)), 0.5);
@@ -63,7 +77,15 @@ function drawWalrus(g, f) {
   ])
     ink(g, '#8f6a58', E(x, y, 1.6, 1.6));
   ink(g, '#4B3D3D', E(170, 88, 6, 4));
-  eye(g, 146, 70, 5.2);
+  // (drumming, his eyes shut with pleasure)
+  if (f >= 3)
+    line(g, '#33262E', 2.6, [
+      [139, 71],
+      [143, 67],
+      [149, 67],
+      [153, 71]
+    ]);
+  else eye(g, 146, 70, 5.2);
   ink(g, CHEEK, E(130, 90, 9, 6));
   // the cap: on his head, or lifted in his flipper
   const up = f === 1 ? -18 : 0,
@@ -549,9 +571,9 @@ export const SEA = {
     w: 226,
     h: 204,
     draw: pad(drawWalrus, 4, 8),
-    frames: 3,
+    frames: 6,
     size: 1.25,
-    does: ['sit', 'tip cap', 'flipper forward']
+    does: ['sit', 'tip cap', 'flipper forward', 'drum', 'drum', 'done']
   },
   octopus: {
     w: 244,
