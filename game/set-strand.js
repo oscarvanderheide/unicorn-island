@@ -1029,6 +1029,7 @@ export default {
       }
       for (const [hx, hz] of [[13.2, 1.8]])
         for (const [x, z] of inOval(BR2, hx, hz, 0.5, 0.34, 9, 0.13, sandOk)) shells.push([x, z]);
+      sand.lying.push(...shells);
       shells.forEach(([x, z], k) => {
         const st = slab(
           circlePts(0.05 + BR2() * 0.06, 580 + k, 9).map(([px, pz]) => [px * (1 + BR2() * 0.5), pz]),

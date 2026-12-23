@@ -20,7 +20,7 @@ const CELL = 0.05, // the grid
   LOOSE = 0.62, // how steep a heap lies (dry sand: about 32 degrees)
   FIRM = 1.9, // and the wall of a hole, in sand that was never moved
   FLOOR = -0.42, // no deeper than this (the card is 0.55 thick)
-  CRUMBS = 150;
+  CRUMBS = 420;
 const DRY = new THREE.Color('#ecd3a0'),
   DAMP = new THREE.Color('#c79c5e'),
   WET = new THREE.Color('#8a5f36'),
@@ -105,7 +105,12 @@ export function sandField(S, { y, box, inside, open, ground = [], floor }) {
           'void main() {',
           `void main() {
             vec2 dugAt = ( vDug - uDugBox.xy ) / uDugBox.zw;
-            if ( dugAt.x > 0. && dugAt.y > 0. && dugAt.x < 1. && dugAt.y < 1. && texture2D( uDug, dugAt ).r > .5 ) discard;`
+            if ( dugAt.x > 0. && dugAt.y > 0. && dugAt.x < 1. && dugAt.y < 1. ) {
+              // (a hair's breadth of card stays under a tile's edge, or a line of nothing shows between the two)
+              vec2 hair = .012 / uDugBox.zw;
+              if ( texture2D( uDug, dugAt + hair ).r > .5 && texture2D( uDug, dugAt - hair ).r > .5 &&
+                texture2D( uDug, dugAt + vec2( hair.x, -hair.y ) ).r > .5 && texture2D( uDug, dugAt + vec2( -hair.x, hair.y ) ).r > .5 ) discard;
+            }`
         );
     };
     m.customProgramCacheKey = () => 'dug';
@@ -292,30 +297,37 @@ export function sandField(S, { y, box, inside, open, ground = [], floor }) {
           round = (l + r + b + f) / 4 - h;
         c.copy(DRY).lerp(DAMP, Math.max(smooth(0.012, 0.07, deep), W[a] * smooth(0.0, 0.03, h)));
         c.lerp(WET, smooth(0.06, 0.2, deep)).lerp(DARK, smooth(0.2, 0.42, deep) * 0.75);
-        if (round < 0 && h > 0) c.lerp(LIGHT, Math.min(0.35, -round * 22));
+        if (h > 0) {
+          // (dry too, a heap must stand out from the flat sand: a warmer tone, its crest light, a soft dark line at its foot)
+          c.lerp(HEAP, 0.75 * smooth(0.008, 0.07, h) * (1 - W[a] * 0.6));
+          c.lerp(DAMP, Math.min(0.5, Math.max(0, round) * 26));
+        }
+        if (round < 0 && h > 0) c.lerp(LIGHT, Math.min(0.45, -round * 24));
         C.setXYZ(n, c.r, c.g, c.b);
       }
   };
-  const LIGHT = new THREE.Color('#fbeac2');
+  const LIGHT = new THREE.Color('#fbeac2'),
+    HEAP = new THREE.Color('#dcb878');
 
   /* ---- loose crumbs, in the air and rolling ---- */
   const crumbGeo = new THREE.IcosahedronGeometry(1, 0),
     crumbMesh = new THREE.InstancedMesh(
       crumbGeo,
-      makePaper('#ffffff', { map: sandMap, bump: sandBump, extra: { flatShading: true } }),
+      makePaper('#ffffff', { map: sandMap, bump: sandBump, extra: { emissive: new THREE.Color('#7a5f35'), emissiveIntensity: 0.6 } }),
       CRUMBS
     ),
     crumbs = [],
     o3 = new THREE.Object3D();
   crumbMesh.userData.live = true;
-  crumbMesh.castShadow = crumbMesh.receiveShadow = true;
+  // (no shadows on one another: a load in the air turned into brown marbles)
+  crumbMesh.castShadow = true;
   crumbMesh.frustumCulled = false;
   crumbMesh.count = 0;
   crumbMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(CRUMBS * 3), 3);
   S.root.add(crumbMesh);
   const crumb = o => {
     if (crumbs.length >= CRUMBS) return o.v ? pour(o.x, o.z, o.v, o.wet) : undefined;
-    crumbs.push({ r: R() * 6, w: (R() - 0.5) * 18, age: 0, lies: 0, ...o });
+    crumbs.push({ tone: R(), r: R() * 6, w: (R() - 0.5) * 18, age: 0, lies: 0, ...o });
   };
   const at = (x, z) => {
     const u = (x - X0) / CELL,
@@ -349,7 +361,7 @@ export function sandField(S, { y, box, inside, open, ground = [], floor }) {
           q.h = at(q.x, q.z);
           if (q.v) {
             // it lands: that much more sand there; a few go rolling on
-            pour(q.x, q.z, q.v, q.wet);
+            pour(q.x, q.z, q.v, q.wet, 3);
             q.v = 0;
             if (R() > 0.45) {
               crumbs.splice(n, 1);
@@ -383,11 +395,18 @@ export function sandField(S, { y, box, inside, open, ground = [], floor }) {
     for (const q of crumbs) {
       if (q.wait > 0) continue;
       o3.position.set(q.x, y + q.h + q.s * 0.5, q.z);
-      o3.rotation.set(q.r * 0.6, 0.4, -q.r);
-      o3.scale.set(q.s * 1.15, q.s * 0.8, q.s);
+      if (q.down) {
+        o3.rotation.set(q.r * 0.6, 0.4, -q.r);
+        o3.scale.set(q.s * 1.15, q.s * 0.8, q.s);
+      } else {
+        // (in the air it is drawn out along its way, the more the faster: sand, not marbles)
+        const v = Math.hypot(q.vx, q.vh);
+        o3.rotation.set(0, 0, Math.atan2(q.vh, q.vx));
+        o3.scale.set(q.s * (1 + Math.min(1.1, v * 0.32)), q.s * 0.75, q.s);
+      }
       o3.updateMatrix();
       crumbMesh.setMatrixAt(n, o3.matrix);
-      c.copy(DRY).lerp(DAMP, q.wet);
+      c.copy(DRY).lerp(DAMP, q.wet * (0.55 + 0.45 * q.tone));
       crumbMesh.setColorAt(n++, c);
     }
     crumbMesh.count = n;
@@ -395,10 +414,9 @@ export function sandField(S, { y, box, inside, open, ground = [], floor }) {
   };
 
   /** v of sand falls at a spot, on a palm's width */
-  function pour(x, z, v, wet = 0.6) {
+  function pour(x, z, v, wet = 0.6, r = 2) {
     const ci = Math.round((x - X0) / CELL),
-      ck = Math.round((z - Z0) / CELL),
-      r = 2;
+      ck = Math.round((z - Z0) / CELL);
     let sum = 0;
     for (let k = -r; k <= r; k++) for (let i = -r; i <= r; i++) sum += Math.max(0, 1 - Math.hypot(i, k) / (r + 0.5));
     const each = v / (sum * CELL * CELL);
@@ -410,6 +428,8 @@ export function sandField(S, { y, box, inside, open, ground = [], floor }) {
     wake(ci - r - 2, ck - r - 2, ci + r + 2, ck + r + 2);
   }
   return {
+    // (what lies loose on the sand and cannot hang over a hole: the set fills it in)
+    lying: [],
     at,
     pour,
     sheet,
@@ -447,16 +467,16 @@ export function sandField(S, { y, box, inside, open, ground = [], floor }) {
     },
     /** v of sand in one throw from `from` ([x, height above the sand, z]) to `to` ([x, z]), `t` seconds in the air */
     throw(from, to, v, t = 0.5, wet = 0.75) {
-      const n = 30;
+      const n = 110;
       for (let i = 0; i < n; i++) {
         // (most of it stays together, the rest trails and spreads)
         const loose = i / n,
-          sp = 0.04 + loose * 0.15,
+          sp = 0.05 + loose * loose * 0.24,
           tx = to[0] + (R() + R() - 1) * sp * 1.6,
           tz = to[1] + (R() + R() - 1) * sp * 1.1,
           T1 = t * (0.92 + 0.2 * loose + R() * 0.06),
-          x = from[0] + (R() - 0.5) * 0.12,
-          h = from[1] + (R() - 0.3) * 0.08,
+          x = from[0] + (R() - 0.5) * 0.17,
+          h = from[1] + (R() - 0.3) * 0.1,
           z = from[2] + (R() - 0.5) * 0.08;
         crumb({
           x,
@@ -465,10 +485,10 @@ export function sandField(S, { y, box, inside, open, ground = [], floor }) {
           vx: (tx - x) / T1,
           vz: (tz - z) / T1,
           vh: (Math.max(0, at(tx, tz)) - h) / T1 + (G * T1) / 2,
-          s: 0.026 + (1 - loose) * 0.03 + R() * 0.012,
+          s: 0.014 + (1 - loose) * 0.016 + R() * R() * 0.014,
           v: v / n,
           wet,
-          wait: loose * 0.05
+          wait: loose * loose * 0.13
         });
       }
     },

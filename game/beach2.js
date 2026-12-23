@@ -369,7 +369,7 @@ const HELD = [0.1, 0.13, 0.06, 0.07, 0.17, 0.15, 0.09, 0.1, 0.17, 0.11, 0.05, 0.
   THROW = 11,
   // from her middle to the middle of the hole, and to the heap behind her
   REACH = 0.72,
-  BEHIND = 1.1,
+  BEHIND = 1.42,
   // each scoop: how wide and how deep a bite, and where in the hole
   BITES = [
     [0.27, 0.15, 0, 0],
@@ -440,10 +440,20 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
     girl.face = 1;
     sfx.hop();
   };
+  /** a tap while she digs: one scoop more */
+  const another = () => {
+    dig.many = Math.min(dig.many + 1, dig.scoop + 4);
+    sand.crumbs(dig.o.x - ox, lies(dig.o.x, dig.o.z), dig.o.z - oz, 5, 1);
+    sfx.pop(0.5);
+  };
   spade.onTap = () => {
     if (S.playing()) return;
     if (held) {
-      if (dig) return;
+      // (her blade is in the hole: a tap there is a tap on the hole)
+      if (dig) {
+        another();
+        return;
+      }
       S.hands.free(me);
       down();
       return;
@@ -535,13 +545,15 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
     }
     return !S.solids.some(q => q.r && Math.hypot(q.x - lx, q.z - lz) < q.r + r);
   };
+  /** a shell of the row along the slope lies where the hole would be: it would hang over it */
+  const shellsLie = (wx, wz) => sand.lying.some(([a, b]) => Math.hypot(a - wx + ox, b - wz + oz) < 0.44);
   /** the nearest spot to (wx, wz) where there is room for a hole */
   const nearest = (wx, wz) => {
     for (let r = 0; r < 0.75; r += 0.12)
       for (let k = 0; k < (r ? 12 : 1); k++) {
         const x1 = wx + Math.cos((k / 12) * Math.PI * 2) * r,
           z1 = wz + Math.sin((k / 12) * Math.PI * 2) * r;
-        if (room(x1, z1, 0.3)) return [x1, z1];
+        if (room(x1, z1, 0.3) && !shellsLie(x1, z1)) return [x1, z1];
       }
     return null;
   };
@@ -620,10 +632,13 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
   S.groundTap((wx, wz, fromHer = 99) => {
     if (S.playing()) return false;
     if (dig) {
-      if (fromHer < 34 || !held) return held;
+      if (!held) return false;
       // (she has heard: a scoop more, or there next, as soon as this load is off her spade)
-      if (Math.hypot(wx - dig.o.x, wz - dig.o.z) < 0.5) dig.many = Math.min(dig.many + 1, dig.scoop + 3);
-      else if (sandOk(wx - ox, wz - oz)) queued = [wx, wz];
+      if (fromHer < 34 || Math.hypot(wx - dig.o.x, wz - dig.o.z) < 0.5) {
+        another();
+        return true;
+      }
+      if (sandOk(wx - ox, wz - oz)) queued = [wx, wz];
       else return true;
       sand.crumbs(wx - ox, lies(wx, wz), wz - oz, 5, 1);
       sfx.pop(0.5);
@@ -898,6 +913,7 @@ export function digging(S, x, z, y, cross, sandOk, sand) {
       spade: [spade.x, spade.z],
       digging: !!dig,
       scoop: dig ? dig.scoop + 1 : 0,
+      many: dig ? dig.many : 0,
       stroke: dig ? dig.n : null,
       next: queued,
       // (how deep and how high, from the sand itself)
