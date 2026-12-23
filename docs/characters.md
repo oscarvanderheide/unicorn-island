@@ -143,18 +143,18 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | Who | Now | Is |
 | --- | --- | --- |
 | little dragon | smoke rings, ball, dream, goes along | own |
-| mill mouse (molenmuis) | hops, squeaks | hop |
-| moat swans grachtzwaan0–1 | flap | thin ⧉ |
+| mill mouse (molenmuis) | falls into the flour sack, comes out white, frightens itself in the mill's window, is washed clean by the falls | own |
+| moat swans grachtzwaan0–1 | 0 draws itself up to sing and a ship's horn comes out; 1 lifts its wings as sails and goes faster than it meant | own |
 | swans zwaan0–1 | bow into a heart, look for their chicks | own |
-| cygnets zwaankuiken0–2 | each has its own rescue; a tap afterwards: hop, peep | own, tap hop |
+| cygnets zwaankuiken0–2 | each has its own rescue; a tap afterwards: dives and comes home with a paper crown, a petal or a feather | own |
 | peacock | fan that shimmers | own |
 | rabbit | tiny doors | thin |
 | wheelbarrow gardener | snorts, wakes the second time | own |
-| rose keeper (tuinier) | waters, waves | thin |
+| rose keeper (tuinier) | clips his own bush: ball, heart, unicorn, one leaf; waters it and it grows back | own |
 | trumpeter, toymaker, the stable's horses, dipper | their own things | own |
-| window animals raam0–2 | hop, hoot or peep | hop |
+| window animals raam0–2 | owl in its nightcap draws the curtain; the chick is a cuckoo from a clock, shut out; the squirrel's nut rings the bell by the door | own |
 | king, knight, jester, lady | three acts each, and the orchestra | own |
-| 18 feast guests (feest-*) | dance; a tap: hop, hello | hop ⧉ |
+| 18 feast guests (feest-*) | dance; a tap: a piece of their own joke (dog and accordion man, alpaca, duck, candyfloss lady, peacock, little dragon, guitar, harp, flute, trumpet); the boy dances one turn with her; baker, shopkeeper, painter, ice cream man, witch and lamb say hello | own, six hop |
 
 ## Snow (sneeuw)
 

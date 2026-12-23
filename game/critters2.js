@@ -1138,7 +1138,8 @@ export function swans(S, x0, x1, z, y = null) {
     const [wx, wz] = S.at([w.x, z + (w === ws[1] ? 0.12 : -0.12)]);
     w.f.x = wx;
     w.f.z = wz;
-    w.f.face = w.face;
+    // (`look`: it turns to somebody who has something to show)
+    w.f.face = (!mode && w.f.look) || w.face;
   };
   for (const w of ws) {
     place(w);

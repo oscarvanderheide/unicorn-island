@@ -124,6 +124,25 @@ their own ways in `snow.js` and are left alone while they have a `joke`. What di
 - **Cygnets**, once home: tapped, the one who strays leaves the row and comes back proudly with something: a petal, a feather, a paper crown.
 - Leave: dragon, king, knight, jester, lady, peacock, swans, the stable, toymaker, trumpeter, rabbit.
 
+**Built** (2026-12-23), all seven, mostly in `game/castle-jokes.js` (drawings in `castlecards.js`). What differs from the ideas above, or is
+good to know:
+
+- Rose keeper: the bush is his own, in a pot beside him, no part of the hedge. The fourth tap is the snip too many; he waters it and
+  it is whole again.
+- Moat swan 1 does not go round the moat (the drawbridge and its chains are in the way): it sails along its own stretch and brakes
+  with its feet. Both keep to their side of the bridge, and the bridge may come down in the middle of a joke.
+- Window animals: a bell hangs by the castle door (new), so that the nut has something to ring; it lands by the wall, never on her.
+  The camera does not go closer: the gate posts would stand before the windows.
+- Mill mouse: a flour sack on a trestle and a little shelf under the mill's round window (both new). It touches neither wheel, brake
+  nor water; the puzzle's test (`t-paper-kasteel-molen.mjs`) gives the same lines as before.
+- Cygnets: the crown first. It shows its find before its parent's beak, never on the reeds' side. Cygnets she had brought home were lost
+  again after a reload (the lake was made before the save was read): mended.
+- Feast: eleven guests do a piece of their joke, and only the boy asks for a dance (`dance` in `feastGuests`): one couple has room on that
+  floor, and only he has drawings with his hands held out. Baker, shopkeeper, painter, witch and lamb say hello as before; so does the
+  ice cream man, whose scoop on the nose nobody could see behind the harp. No jokes during the music box's dance, a film or the king's
+  acts; when one of those starts, a joke is over and everybody is back in place.
+- Tests: `t-kasteel-look.mjs` (films), `t-kasteel-feest.mjs`, `t-kasteel-break.mjs`.
+
 ## 5. Meadow (wei)
 
 - **Farmer** (`boer`): the enormous turnip. He pulls, it does not move; she helps; her sister helps; the unicorn helps (U; without: the

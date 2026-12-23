@@ -1,7 +1,8 @@
 // What stands on the castle island (set-kasteel.js).
 //   castle     a paper castle: a wall with a gate, a keep, two round towers with pointed roofs and flags. It has three
 //              windows with shutters. A tap on a window: the shutters swing open and somebody looks out and says hello;
-//              a little later they close again. Always the same somebody in the same window
+//              a little later they close again. Always the same somebody in the same window, each with a joke of its own
+//              (castle-jokes.js). A bell hangs by the door: the squirrel's nut rings it, and so does a tap
 //   carousel   a merry-go-round. A tap: she gets on, and the unicorn too, across from her. A push to the side turns it,
 //              and it keeps turning (it is a real spinning thing: pushes add speed, the air takes a little away). The
 //              other way slows it. A touch on her: it stops, and off they get

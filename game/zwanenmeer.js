@@ -1051,10 +1051,13 @@ export function zwanenmeer(S, { box, root, land }) {
       const [ax, az] = bigs()[k.i % 2];
       k.sway = Math.sin(q.t * 5) * 0.09;
       // (before its parent's beak, on the near side: there it is seen)
-      const face = parents[k.i % 2].face,
+      // (never in the west: the reeds stand before it there. The parent turns to it)
+      const face = ax - 0.85 < -0.8 ? 1 : parents[k.i % 2].face,
         d = swim(k, ax + face * 0.85, az + 0.3, 0.95 + q.haste, dt);
+      if (d < 1) parents[k.i % 2].look = face;
       if (d < 0.3 || q.t > 9) {
         k.sway = 0;
+        parents[k.i % 2].look = face;
         go('show');
         for (const p of parents) p.hopV = 1;
         sfx.peep();
@@ -1064,7 +1067,10 @@ export function zwanenmeer(S, { box, root, land }) {
       k.face = -parents[k.i % 2].face;
       if (at(0.5)) sfx.peep();
       if (at(0.9)) parents[k.i % 2].hopV = 1;
-      if (q.t > 2.2) k.trip = null;
+      if (q.t > 2.2) {
+        k.trip = null;
+        parents[k.i % 2].look = 0;
+      }
     }
   };
   /** as her save says (it is read after the lake is made: the ones she had brought home were lost again whenever the game opened),
@@ -1078,6 +1084,7 @@ export function zwanenmeer(S, { box, root, land }) {
       if (home === (k.mode === 'thuis') || (!home && k.mode === 'volgt')) continue;
       k.mode = home ? 'thuis' : 'weg';
       k.trip = null;
+      for (const p of parents) p.look = 0;
       k.has = 0;
       k.t = 0;
       [k.x, k.z] = home ? [k.i * 0.6 - 0.4, 8.7] : START[k.i];

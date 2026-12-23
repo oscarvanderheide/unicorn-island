@@ -6,6 +6,7 @@
 //   the ball     comes loose, at a tap or a pull, only from a wheel that is held AND dry. Held with the water still on it: the water presses it
 //                back between the paddles. Dry but not held: the wheel turns along with her hand and keeps it
 //   the wheel    can be turned by hand; part of its round is behind a wooden guard, where the ball cannot be reached
+//   the mouse    behind its falls; a tap: the flour sack, the window, clean again (castle-jokes.js). It touches none of the above
 // Everything stays as she leaves it. Nothing is timed, and nothing shows the answer: after a long while the ball glints,
 // and later the two handles creak in the wind.
 // The ball goes back to the dragon, who can breathe fire again: it lights the lantern on the old arch, and the warm lantern
