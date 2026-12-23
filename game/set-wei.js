@@ -1865,6 +1865,8 @@ export default {
         }
       }
     );
+    // (the otter in the tarn at its foot slides down it too)
+    herd.otter.flume = glide;
     return {
       start: [W[0] + 3.6, W[1] - 0.3],
       uni: [W[0] + 2.65, W[1] + 0.2],

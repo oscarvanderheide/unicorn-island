@@ -440,16 +440,7 @@ const RAINBOW = ['#F2879B', '#F7A968', '#F7D76A', '#9ED9A0', '#7CC4EE', '#BBA6EA
 function drawEzel(g, f) {
   const wood = '#C79A66',
     wood2 = '#A9825A',
-    wood3 = '#8D6A48',
-    cv = round(
-      [
-        [35, 51],
-        [155, 51],
-        [155, 167],
-        [35, 167]
-      ],
-      2
-    );
+    wood3 = '#8D6A48';
   piece(g, wood3, C(95, 44, 95, 250, 4.5));
   piece(g, wood, U(C(89, 22, 38, 256, 5.5), C(101, 22, 152, 256, 5.5)));
   piece(g, wood2, C(54, 208, 136, 208, 4), 0.6);
@@ -480,6 +471,20 @@ function drawEzel(g, f) {
       3
     ),
     0.6
+  );
+  easelPicture(g, f);
+}
+/** what the painter paints for herself, on the easel's canvas (35, 51) to (155, 167): 1 to 3, as below at `ezel` */
+export const EASEL_CANVAS = [35, 51, 120, 116];
+export function easelPicture(g, f) {
+  const cv = round(
+    [
+      [35, 51],
+      [155, 51],
+      [155, 167],
+      [35, 167]
+    ],
+    2
   );
   if (f === 1)
     within(g, cv, () => {
@@ -1559,7 +1564,7 @@ function drawVisser(g, f) {
 
 /* ---------- the painter ---------- */
 // a red beret, russet hair in a plait, a cream smock with paint spots and a lilac bow, a palette in one hand and a brush in the other.
-// 0 the brush raised high, 1 the brush low, 2 leans back with one eye shut and her thumb held out, measuring, 3 arms wide, proud
+// 0 the brush raised high, 1 the brush low, 2 leans back with one eye shut and her brush held up, measuring, 3 arms wide, proud
 function drawSchilder(g, f) {
   const cx = 126,
     [sk, sk2] = SKIN.rose,
@@ -1617,10 +1622,10 @@ function drawSchilder(g, f) {
   leg(g, tr2, shoe2, [cx - 14, 276], [cx - 14, 300], [cx - 14, 322], 11);
   leg(g, tr, shoe, [cx + 12, 276], [cx + 12, 300], [cx + 12, 323], 11);
   turn(g, cx, 300, meas ? -0.07 : 0, () => {
-    // the far arm: brush up, brush down, thumb out, arm wide
+    // the far arm: brush up, brush down, held out to measure, arm wide
     const H2 = wide ? [cx + 96, 132] : meas ? [cx + 102, 164] : f ? [cx + 92, 214] : [cx + 88, 134];
-    if (!meas) brush(H2[0], H2[1], wide ? -1.1 : f ? 0.25 : -0.65);
-    else piece(g, sk2, C(H2[0] + 2, H2[1] - 4, H2[0] + 1, H2[1] - 19, 4.6), 0.6);
+    // (measuring, the brush stands straight up in her fist: a lone thumb looked like another finger)
+    brush(H2[0], H2[1], meas ? -1.6 : wide ? -1.1 : f ? 0.25 : -0.65);
     arm(
       g,
       smock2,

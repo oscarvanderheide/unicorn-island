@@ -123,7 +123,11 @@ export function crags(S, list, cols = ['#a59b99', '#918a8e', '#b1a8a4']) {
       turn = R() * 6.283,
       at = (j, v) => {
         const a = turn + (j / N) * 6.283,
-          q = r * (1 - v) ** 0.86 * (1 + (wob[j % N] - 1) * (1 - v * 0.4)) * (v > 0.05 && v < 0.95 ? 0.94 + 0.12 * ((j * 3 + Math.round(v * 10)) % 2) : 1);
+          q =
+            r *
+            (1 - v) ** 0.86 *
+            (1 + (wob[j % N] - 1) * (1 - v * 0.4)) *
+            (v > 0.05 && v < 0.95 ? 0.94 + 0.12 * ((j * 3 + Math.round(v * 10)) % 2) : 1);
         return [Math.cos(a) * q, v * h, Math.sin(a) * q];
       };
     const body = (levels, col, grow, ragged = 0) => {
@@ -257,7 +261,11 @@ export function waterSlide(S, path, o) {
     const f = new THREE.Mesh(facet(new THREE.IcosahedronGeometry(0.1 + (i % 3) * 0.03, 1)), white),
       a = i * 0.7;
     const top = i < 3;
-    f.position.set(top ? pts[0].x + (i - 1) * 0.16 : end.x + Math.cos(a) * 0.35, top ? pts[0].y + 0.1 : 0.06, top ? pts[0].z + 0.02 : end.z + Math.sin(a) * 0.3 + 0.1);
+    f.position.set(
+      top ? pts[0].x + (i - 1) * 0.16 : end.x + Math.cos(a) * 0.35,
+      top ? pts[0].y + 0.1 : 0.06,
+      top ? pts[0].z + 0.02 : end.z + Math.sin(a) * 0.3 + 0.1
+    );
     g.add(f);
     foam.push({ f, y: f.position.y, k: i * 1.7 });
   }
@@ -315,7 +323,21 @@ export function waterSlide(S, path, o) {
   const toy = {
     rate: 1.5,
     look: null,
-    shot: { span: 8, tall: 6.5, rise: 0.3, riseTall: 0.4, ly: 0, fy: 1, fx: 1, fz: 1, lag: 1, yaw: 0, dof: 0.4, range: 3, min: 4 },
+    shot: {
+      span: 8,
+      tall: 6.5,
+      rise: 0.3,
+      riseTall: 0.4,
+      ly: 0,
+      fy: 1,
+      fx: 1,
+      fz: 1,
+      lag: 1,
+      yaw: 0,
+      dof: 0.4,
+      range: 3,
+      min: 4
+    },
     step(dt) {
       t += dt;
       const k = far(t);
@@ -327,7 +349,8 @@ export function waterSlide(S, path, o) {
           girl.z = from[1] + (girl.z - from[1]) * ease(t / 0.35);
         }
         girl.poseName = 'sit';
-        if (Math.floor(t * 9) !== Math.floor((t - dt) * 9)) S.confetti(girl.x, girl.y + 0.15, girl.z, ['#ffffff', '#b9e4ee'], 2, undefined, 0.7);
+        if (Math.floor(t * 9) !== Math.floor((t - dt) * 9))
+          S.confetti(girl.x, girl.y + 0.15, girl.z, ['#ffffff', '#b9e4ee'], 2, undefined, 0.7);
         if (Math.floor(t * 1.2) !== Math.floor((t - dt) * 1.2)) sfx.swish(1);
         toy.look = [girl.x, girl.z];
         toy.shot.span = 8 + 5 * Math.sin(Math.min(1, k * 1.15) * Math.PI);
@@ -396,6 +419,12 @@ export function waterSlide(S, path, o) {
   let clock = 0;
   return {
     state: () => ({ riding: t >= 0, rides, t }),
+    /** a spot in the flume, `k` of the way down (0 to 1), in the world's measure, and how steep it runs there */
+    at: k => {
+      const p = curve.getPointAt(clamp(k, 0, 1)),
+        d = curve.getTangentAt(clamp(k, 0, 1));
+      return { x: p.x + ox, y: p.y, z: p.z + oz, dx: d.x, dy: d.y };
+    },
     step({ dt }) {
       clock += dt;
       for (const { f, y, k } of foam) {

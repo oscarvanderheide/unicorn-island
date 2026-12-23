@@ -238,3 +238,8 @@ the camera). Test with pictures: `t-paper-lasthop.mjs` (`ONLY=mama,kuiken,schild
 portraits in `portrait.js`: a big canvas on the easel (1.14 high, or it cannot be read from the ordinary camera), painted in the
 colours, hair, look and clothes of the girl who plays (`dollLook`, `drawKid`). Her own three pictures stay, after the portrait.
 Test with pictures: `t-paper-portrait.mjs` (`WHO=fenna WEAR=kroon,jurkstip`).
+
+**After Oscar played it** (2026-12-23): "The canvas grows in size for the parts where she's drawing me. That looks very strange."
+Now one canvas, always there and always as big; the painter's own pictures are on it too. Measuring, the painter holds the brush upright
+instead of a thumb (it looked like another finger). Oscar doubts the spot ("It doesn't really feel like she belongs here"): asked
+where to, not moved. The otter ("the beaver ... He's just waving at us") slides down the mountain's water slide into its tarn.
