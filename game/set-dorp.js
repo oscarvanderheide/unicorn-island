@@ -58,6 +58,7 @@ import { paperBoat, reeds, rushes, nest } from './brook.js';
 import { PEOPLE3, HOUSE_WALLS } from './people3.js';
 import { pen } from './pen.js';
 import { flock, bubbles } from './walkfx.js';
+import { DIKKEDUIF } from './pleincards.js';
 import { keeps } from './gifts.js';
 import { PROPS } from './people.js';
 import { BLOOMS, POT } from './bloomcards.js';
@@ -1202,7 +1203,8 @@ export default {
         ((x - SQ[0]) / 4.6) ** 2 + ((z - SQ[1]) / 3.4) ** 2 < 1 &&
         Math.hypot(x - SQ[0], z - SQ[1]) > 1.15 &&
         z > SQ[1] - 2.2,
-      { fly: true, shy: 1.3 }
+      // (the third, in front of the fountain, has had a crumb from everybody)
+      { fly: true, shy: 1.3, fat: { i: 2, spec: DIKKEDUIF } }
     );
     // and now and then the fountain lets go of a few soap bubbles, which drift over the square at her height and pop when
     // she walks into them (Oscar: "de zeepbellen bij de fontein vind ik ook een leuk idee")
