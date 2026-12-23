@@ -42,12 +42,15 @@ const MAC_RUNS = 2,
   LINE = 47391, // the first of the ports that stand for a turn on the Mac
   DOWN = '/tmp/eh-roodnoot-down',
   DOWN_FOR = 180;
+// (every new connection waits about 9 seconds at roodnoot's own login, so a run opens one and all its steps go over it:
+// `line` below. It is this run's alone, and closes with it)
+const SOCKET = `/tmp/eh-rood-${process.pid}`;
 const SSH = [
   'ControlMaster=no',
-  'ControlPath=none',
+  `ControlPath=${SOCKET}`,
   'BatchMode=yes',
   'Compression=yes',
-  'ConnectTimeout=8',
+  'ConnectTimeout=20',
   'ServerAliveInterval=10',
   'ServerAliveCountMax=3'
 ].flatMap(o => ['-o', o]);
@@ -91,14 +94,42 @@ const run = (cmd, args, { input = '', show, hold, limit = 20 } = {}) =>
     p.on('error', e => finish(255, String(e)));
     p.on('close', code => finish(code ?? 255));
   });
+// opens this run's connection: null when it is there, else why not
+const line = async () => {
+  const p = spawn('ssh', ['-o', 'ControlMaster=yes', '-o', 'ControlPersist=no', ...SSH, '-N', HOST], {
+    stdio: ['ignore', 'ignore', 'pipe'],
+    detached: true
+  });
+  let err = '',
+    gone = false;
+  p.stderr.on('data', d => (err += d));
+  p.on('error', e => ((gone = true), (err += e)));
+  p.on('close', () => ((gone = true), live.delete(p)));
+  live.add(p);
+  p.unref();
+  p.stderr.unref();
+  for (let i = 0; i < 300 && !gone; i++) {
+    if (existsSync(SOCKET)) return null;
+    await new Promise(r => setTimeout(r, 100));
+  }
+  if (!gone) end(p);
+  return err.trim().split('\n').pop() || 'no answer in 30 s';
+};
 const lastLine = s => s.trim().split('\n').pop();
 // what an rsync says it sent and received, in bytes
 const bytes = r => (/sent (\d+) bytes\s+received (\d+) bytes/.exec(r.out) || [0, 0, 0]).slice(1).map(Number);
 const kb = n => (n < 1e6 ? Math.ceil(n / 1000) + ' KB' : (n / 1e6).toFixed(1) + ' MB');
 // this worktree's folder name, which is also its name on roodnoot
-const here = () => process.cwd().split('/').pop().replace(/[^\w.-]/g, '_').replace(/^[^A-Za-z0-9_]+/, '') || 'main';
+const here = () =>
+  process
+    .cwd()
+    .split('/')
+    .pop()
+    .replace(/[^\w.-]/g, '_')
+    .replace(/^[^A-Za-z0-9_]+/, '') || 'main';
 // every file under a folder
-const under = d => readdirSync(d, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? under(join(d, f.name)) : [join(d, f.name)]));
+const under = d =>
+  readdirSync(d, { withFileTypes: true }).flatMap(f => (f.isDirectory() ? under(join(d, f.name)) : [join(d, f.name)]));
 
 // a port nobody uses
 export const freePort = () =>
@@ -177,7 +208,12 @@ export async function onRoodnoot(script) {
   const id = `${Date.now()}-${process.pid}`,
     dir = `${RUNS}/${id}`,
     e = ['-e', 'ssh ' + SSH.join(' ')];
-  const check = await run('ssh', [...SSH, HOST, `python3 - check ${here()} ${id}`], { input: readFileSync(RUNNER) });
+  const shut = await line();
+  if (shut) return down('it cannot be reached: ' + shut);
+  const check = await run('ssh', [...SSH, HOST, `python3 - check ${here()} ${id}`], {
+    input: readFileSync(RUNNER),
+    limit: 40
+  });
   if (check.code) return down('it cannot be reached: ' + lastLine(check.err));
   const [ok, start] = check.out.trim().split(' ');
   if (ok !== 'ok') return no(check.out.trim().replace(/^busy /, '') || 'no answer');
@@ -221,7 +257,9 @@ export async function onRoodnoot(script) {
       [c, d] = bytes(back);
     console.log(
       `(over the tunnel: ${kb(a + c)} up, ${kb(b + d)} down` +
-        (small.length ? `; ${small.length} pictures, ${shots} wide. Whole: node .claude/tools/roodnoot.mjs full <picture> ...)` : ')')
+        (small.length
+          ? `; ${small.length} pictures, ${shots} wide. Whole: node .claude/tools/roodnoot.mjs full <picture> ...)`
+          : ')')
     );
     const last = join(got, '.git/watch-last.json');
     if (existsSync(last)) {
@@ -256,9 +294,16 @@ if (process.argv[1] && resolve(process.argv[1]) === resolve(RUNNER, '../roodnoot
   const tmp = mkdtempSync(join(tmpdir(), 'eh-full-'));
   writeFileSync(join(tmp, 'list'), files.join('\n') + '\n');
   const from = `${HOST}:${FULL}/${here()}/`;
-  const r = await run('rsync', ['-az', '--stats', '-e', 'ssh ' + SSH.join(' '), '--files-from=' + join(tmp, 'list'), from, './'], { limit: 120 });
+  const r = await run(
+    'rsync',
+    ['-az', '--stats', '-e', 'ssh ' + SSH.join(' '), '--files-from=' + join(tmp, 'list'), from, './'],
+    { limit: 120 }
+  );
   rmSync(tmp, { recursive: true, force: true });
-  if (r.code) console.log('not fetched (a full picture waits on roodnoot for a day, under the name the test gave it): ' + lastLine(r.err));
+  if (r.code)
+    console.log(
+      'not fetched (a full picture waits on roodnoot for a day, under the name the test gave it): ' + lastLine(r.err)
+    );
   else console.log(`${files.length} full picture(s) fetched (over the tunnel: ${kb(bytes(r)[1])} down)`);
   process.exit(r.code ? 1 : 0);
 }
