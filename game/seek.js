@@ -4,7 +4,7 @@
 // The forest has its own round at the beech (crossing.js); this is every other island's.
 //   hidden     when the girl has been on an island a little while, free and by day, her sister is there before her: crouched
 //              behind one of three things of that island's own (`COVER`: a dog's kennel, a rose bush and the washing line
-//              by her house in the village; corn stooks by the farm and a rowing boat by the waterfall pool on the meadow;
+//              by her house in the village; two bales on the meadow;
 //              giant cupcakes on the candy island; a flower urn, a striped tent and an archery target at the castle).
 //              She was put there out of the picture, so nobody sees her come
 //   clues      now and then the thing rustles and she giggles; when the girl comes near she peeks over the top, more often;
@@ -347,74 +347,6 @@ const COVER = {
 
 /* a thing of its own where the island's own kind made no sense (Oscar, 2026-12-04, after the washing lines all over the
    village: "maybe you also did weird shit on other islands"; what stands there instead is Claude's) */
-// by the meadow's waterfall pool: a little rowing boat pulled up on the bank, its oars across it
-const BOAT = {
-  w: 250,
-  h: 150,
-  size: 0.72,
-  top: 0.7,
-  draw(g) {
-    // the far oar, leant against the hull
-    line(g, '#A97E4E', 5, [
-      [40, 30],
-      [150, 92]
-    ]);
-    piece(g, '#A97E4E', E(36, 28, 16, 7, 0.5));
-    piece(
-      g,
-      '#7FB3CC',
-      SM([
-        [14, 52],
-        [236, 52],
-        [222, 98],
-        [190, 132],
-        [120, 140],
-        [56, 132],
-        [26, 96]
-      ])
-    );
-    ink(
-      g,
-      '#FCF8F1',
-      P([
-        [10, 76],
-        [240, 76],
-        [240, 84],
-        [10, 84]
-      ])
-    );
-    piece(
-      g,
-      '#8D6A48',
-      P([
-        [8, 46],
-        [242, 46],
-        [238, 58],
-        [12, 58]
-      ])
-    );
-    // her name painted on: a little heart
-    ink(
-      g,
-      '#F4A6C4',
-      U(
-        E(176, 104, 6, 6),
-        E(186, 104, 6, 6),
-        P([
-          [170, 106],
-          [192, 106],
-          [181, 118]
-        ])
-      )
-    );
-    // the near oar
-    line(g, '#C79A66', 5, [
-      [210, 24],
-      [100, 98]
-    ]);
-    piece(g, '#C79A66', E(214, 22, 16, 7, -0.55));
-  }
-};
 // in the castle's garden among the hedges: a stone urn on a plinth, roses spilling over it
 const URN = {
   w: 200,
@@ -566,7 +498,6 @@ const TENT = {
     for (let i = 0; i < 9; i++) piece(g, i % 2 ? '#F4A6C4' : '#FCF8F1', E(30 + i * 20, 78, 11, 9), 0.5);
   }
 };
-COVER.wei = [COVER.wei, COVER.wei, BOAT];
 COVER.kasteel = [URN, TENT, COVER.kasteel];
 
 const REST = 75; // seconds after a round before she hides again
