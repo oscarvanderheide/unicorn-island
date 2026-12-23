@@ -105,7 +105,6 @@ export function rugLady(S, win, below) {
     turn = 0, // whose turn a tap is: 0 the rug, 1 the watering can
     day = 8 + Math.random() * 6,
     waved = false,
-    look = 0,
     wet = 0, // she is watering, for so long still
     drip = 0,
     time = 0,
@@ -313,7 +312,6 @@ export function rugLady(S, win, below) {
   const tap = () => {
     // (her shutters are shut at night: then a tap is a knock like at any window)
     if (dark) return false;
-    look = 4;
     day = Math.max(day, 14);
     if (mode === 'home' && wet > 0) return true;
     if (mode === 'home' && turn === 0) {
@@ -338,7 +336,6 @@ export function rugLady(S, win, below) {
     if (mode === 'worn') unseat();
     from = [...pos];
     sfx.whoosh();
-    look = 3;
     go('up');
   };
   S.tap(rug, floatUp);
@@ -347,10 +344,9 @@ export function rugLady(S, win, below) {
   return {
     tap,
     up: floatUp,
-    /** (for tests: __p.toyDo('kleed', 'show', 3)) her in drawing `frame`, the camera close; -1: away from the window */
+    /** (for tests: __p.toyDo('kleed', 'show', 3)) her in drawing `frame`; -1: away from the window */
     show: (frame, secs = 60) => {
       day = 99;
-      look = secs + 3;
       if (frame < 0) p.want = 0;
       else win.lookOut('raam', frame, secs);
     },
@@ -426,7 +422,6 @@ export function rugLady(S, win, below) {
         ledge = Math.cos(k * Math.PI * 6);
         tilt[0] = 0.45 * (1 - k) * (0.5 + 0.5 * Math.cos(k * 5));
         tilt[1] = -Math.cos(k * Math.PI * 3) * 0.5 * (1 - k);
-        look = 2;
         if (k >= 1) {
           if (on) {
             count.worn++;
@@ -446,7 +441,6 @@ export function rugLady(S, win, below) {
       } else if (mode === 'worn') {
         drape = Math.min(1, drape + dt * 2.6);
         flap = Math.max(0, flap - dt);
-        if (drape < 1) look = 2;
         // its hem stays behind when she walks, and swings from foot to foot
         const vx = lim((girl.x - was[0]) / Math.max(dt, 0.004), -3, 3),
           go2 = girl.walking ? 1 : 0;
@@ -503,22 +497,6 @@ export function rugLady(S, win, below) {
       if (spin.visible) {
         cloth();
         if (mode !== 'worn') put();
-      }
-      if (look > 0) {
-        look -= dt;
-        if (!S.playing() && Math.hypot(gx - below[0], gz - below[1]) < 5)
-          S.lens({
-            span: 8,
-            tall: 5.2,
-            rise: 0.27,
-            ax: below[0] + ox + 0.25,
-            az: below[1] + oz - 0.2,
-            fx: 0.2,
-            fz: 0.2,
-            fy: 1,
-            ly: 0.82,
-            min: 4
-          });
       }
     }
   };

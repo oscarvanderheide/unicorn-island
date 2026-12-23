@@ -44,7 +44,7 @@ unicorn is his.
   reaches the roofs while it is out there. If the next roof is out of the picture or under a button, she walks to where she sees
   it first. The pink house is left out: the nest and the mother bird are there.
 - No zoom for grandma either: the camera stays as it is while she knits, winds and is pulled undone (Oscar, 2026-12-23, asked
-  whether the scarf's zoom should go as well as the cat's: "yes that zoom should go too").
+  whether the scarf's zoom should go as well as the cat's: "yes that zoom should go too"). The window lady's went for the same reason (Claude's pick, not yet his word).
 - The scarf (`scarf.js`) is one strip along one way: needles, grass, round the wearer; growing, winding and undoing are its length
   going up or down. How wide it winds is measured on the wearer's own picture. The unicorn keeps its neck scarf in the save
   (`gear.scarf`) until the next round of the story. A tap on her no longer waves; sitting down beside her does.
