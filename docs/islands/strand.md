@@ -189,6 +189,11 @@ Still to judge:
 - The map report names twelve pieces, none of them layout. Three are the bay's water sheets (`lagoon.js`). Nine are the
   boardwalk's own boards (`paths.js`) reaching a little past its base where a way starts or bends.
 
+**The boardwalk is only planks (2026-12-23).** Oscar: "the boardwalk is on like a raised patch, thats ugly. dont do that, but
+since the sand is maybe curved, make sure the wooden planks dont get partly hidden". The pale strip of paper under the boards
+is gone. Each plank lies on the sand itself, as high as the highest ground under it, none lies over another, and dug sand
+stays off them (`loosewood` in `paths.js`). A side way begins at the long way's side. Pictures: `tests/t-strand-planks.mjs`.
+
 ## From the plan
 
 Moved here from `docs/PLAN.md` on 2026-12-11: Oscar's decisions about this island and how it was first built. Where this and the brief above disagree, the brief is newer.

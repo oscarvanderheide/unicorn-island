@@ -236,37 +236,6 @@ const STYLE = {
           );
     }
   },
-  /** the beach: boards laid across the sand, each a little askew, one or two sunk away under drifted sand */
-  boards(root, sp, w, R, top) {
-    const len = sp[sp.length - 1].s,
-      woods = ['#d9b98c', '#cfac7c', '#e2c59c', '#c8a676'].map(c => P(c)),
-      edge = P('#9c7a52'),
-      nail = P('#8a7a68');
-    for (let s = 0.2; s < len - 0.15; s += 0.34) {
-      if (R() < 0.07) continue;
-      const [x, z, , , ax, az] = along(sp, s),
-        rot = Math.atan2(az, ax) + Math.PI / 2 + (R() - 0.5) * 0.12,
-        l = (w * (0.86 + R() * 0.16)) / 2,
-        h = 0.12 + R() * 0.015,
-        sh = (R() - 0.5) * 0.08;
-      chip(
-        root,
-        [
-          [-l, -h],
-          [l, -h],
-          [l, h],
-          [-l, h]
-        ],
-        x - az * sh,
-        z + ax * sh,
-        -rot,
-        top,
-        0.03,
-        woods[Math.floor(R() * woods.length)],
-        edge
-      );
-    }
-  },
   /** the castle: raked pale gravel with kerbstones along both sides */
   gravel(root, sp, w, R, top) {
     const len = sp[sp.length - 1].s,
@@ -316,7 +285,6 @@ const BASE = {
   cobble: () => P('#d3c4a6', SAND),
   lane: () => P('#e8d8ae', SAND),
   trail: () => P('#cbb089', SAND),
-  boards: () => P('#ead4a6', SAND),
   gravel: () => P('#ece6da', SAND)
 };
 
@@ -360,5 +328,75 @@ export function way(root, lay, line, w, seed, kind, y, wob) {
   lay(ribbon(line, w, seed, wob), BASE[kind](), y);
   STYLE[kind](root, sp, w, R, topOf(root), (pts, mat) => lay(pts, mat, y), seed);
 }
+/* ---- the beach: planks laid loose across the sand ----
+   (Oscar, 2026-12-23: "the boardwalk is on like a raised patch, thats ugly. dont do that, but since the sand is maybe curved, make
+   sure the wooden planks dont get partly hidden". They were printed on a strip of pale paper that lay proud of the sand, and
+   where two ways met the one strip covered the other's planks. Now there is only wood: every plank lies on the sand itself,
+   as high as the highest sand under it, and none lies over another) */
+const PLANK = 0.022, // (how thick: just enough to lie on the sand, no step to walk up)
+  WOODS = ['#d3ae7c', '#c69f6b', '#dcbb8c', '#bd9762'];
+/** `under(x, z)`: how high the ground is. Gives { put(plank), way(line, w, seed), all }: a plank is [x, z, ax, az, hl, hw], its
+ *  middle, which way the way runs (a unit), half its length and half its width. `put` says false where another one lies */
+export function loosewood(root, under) {
+  const all = [],
+    corners = ([x, z, ax, az, hl, hw], m = 0) =>
+      [
+        [-1, -1],
+        [-1, 1],
+        [1, 1],
+        [1, -1]
+      ].map(([a, b]) => [
+        x - az * a * (hl + m) + ax * b * (hw + m),
+        z + ax * a * (hl + m) + az * b * (hw + m)
+      ]),
+    // (two planks touch unless a line along a side of one of them keeps them apart)
+    apart = (p, q) => {
+      const P1 = corners(p, 0.015),
+        Q1 = corners(q, 0.015);
+      return [p, q].some(([, , ax, az]) =>
+        [
+          [ax, az],
+          [-az, ax]
+        ].some(([u, v]) => {
+          const a = P1.map(([x, z]) => x * u + z * v),
+            b = Q1.map(([x, z]) => x * u + z * v);
+          return Math.max(...a) < Math.min(...b) || Math.max(...b) < Math.min(...a);
+        })
+      );
+    };
+  const put = (b, k = 0) => {
+    if (all.some(q => Math.hypot(q[0] - b[0], q[1] - b[1]) < q[4] + b[4] + 0.4 && !apart(q, b))) return false;
+    const pts = corners(b),
+      top = Math.max(under(b[0], b[1]), ...pts.map(([x, z]) => under(x, z))) + PLANK,
+      m = P(WOODS[k % WOODS.length]),
+      o = slab(pts, top, PLANK + 0.02, m, m);
+    root.add(o);
+    all.push([...b, top]);
+    return true;
+  };
+  return {
+    all,
+    put,
+    /** a way of planks along a line, each a little askew. Where it meets a way that lies there already it begins at its side */
+    way(line, w, seed) {
+      const sp = spline(line),
+        R = rng(seed * 7 + 3),
+        len = sp[sp.length - 1].s;
+      let k = Math.floor(R() * 4);
+      for (let s = 0.14; s < len - 0.1; ) {
+        const [x, z, , , ax, az] = along(sp, s),
+          t = Math.atan2(az, ax) + (R() - 0.5) * 0.09,
+          sh = (R() - 0.5) * 0.06,
+          ok = put(
+            [x - az * sh, z + ax * sh, Math.cos(t), Math.sin(t), (w * (0.94 + R() * 0.1)) / 2, 0.118 + R() * 0.014],
+            k
+          );
+        if (ok) k += 1 + Math.floor(R() * 2.4);
+        s += ok ? 0.31 : 0.03;
+      }
+    }
+  };
+}
+
 /** the ground of a kind of path, for a round place where paths meet (the meadow's crossing) */
 export const ground = kind => BASE[kind]();
