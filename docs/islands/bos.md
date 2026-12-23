@@ -24,9 +24,13 @@ set's own.
 | The owl's nest | A hollow tree. The owl's, kept as a secret | **Tree**, grass: the hollow with its rim, the branch to sit on | finding it |
 | The south-west jetty | A landing of round logs | **Jetty**, bare shore grass: mossy posts | the boat |
 
+**One bug in each clearing** (2026-12-23, `bosbugs.js`), on open grass off its ways, with the plant it uses: beech, a stalk of grass; oak, bare lawn;
+bluebells, a tall bellflower; fawn, bare lawn; landing glade, a flower with greenflies; cabin, a forked twig; nook, two twigs; picnic, a big
+leaf beside the cloth; boars, a leaf from their golden tree; witch, bare ground. No second one in any of them: finding the next is the fun.
+
 **Loose there now** (2026-12-22, from the map, the code and a stranger's look at the shots; take a line out when it is solved):
 
-- **The fawn's glade**: squirrel, puffball, coin and ladybird have nothing to do with each other or the fawn. Swap test: its squirrel and the oak's, or its puffball and the boars' toadstool, could trade places.
+- **The fawn's glade**: squirrel, puffball and coin have nothing to do with each other or the fawn. Swap test: its squirrel and the oak's, or its puffball and the boars' toadstool, could trade places.
 - Berry bushes stand in three clearings (beech, bluebells, oak). (The squirrels each do their own thing since 2026-12-23.)
 - **Leaves under pines**: the leaf piles in the glade and the nook, and no leafy tree near either. In the nook they are the hedgehog's bed; in the glade they are nobody's.
 - **The boars** have no mud or mother, **the cabin** nothing that says who lives there: nothing is wrong there, but either could be any clearing.
@@ -255,7 +259,7 @@ Bigger than the pixel game's. A log cabin (no inside yet), the cave's rock with 
 - **Berry footsteps** last three times as long. **The hiding bushes** are young firs in the pines' own paper.
 - **The cave's way out** is in the left wall of the first room, seen through its opening. No arrows anywhere (Oscar).
 - **The cave's camera** turns softly (`soft: true` on a shot, paper.js).
-- **Caterpillars** (mine to draw, his to ask) creep in five rooms (`caterpillar.js`).
+- **Caterpillars** (mine to draw, his to ask); since 2026-12-23 one bug to a clearing, each with its own trick (`bosbugs.js`).
 - **Picnic:** the girls sit further apart, eating is slower, the animals walk round the cloth.
 - **Potion:** flat paper drops, a slower pour at the hat; the bottle goes round the pumpkin in an arc.
 

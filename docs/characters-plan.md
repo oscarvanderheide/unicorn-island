@@ -187,7 +187,7 @@ animal really does, a step further with the next tap, than a prank with a prop; 
 - **Squirrel 2** stuffs one acorn in its cheeks per tap until its head does not fit through its hole.
 - **Treehouse squirrel** juggles acorns, one more per tap, until they all come down on its head.
 - **Boar** rubs its behind against a tree: the whole tree shakes and the piglets vanish under leaves; two snouts come out.
-- Leave: hedgehog, owls, witch, harpist, woodpecker, travelling squirrel, ladybirds, caterpillars.
+- Leave: hedgehog, owls, witch, harpist, woodpecker, travelling squirrel.
 
 **Built** (2026-12-23), in `game/forest-jokes.js`. After Oscar's word about the village's cat: what the animal really does, a step further
 a tap, no prank with a prop, and the camera never moves. So all five differ from the list:
@@ -198,6 +198,10 @@ a tap, no prank with a prop, and the camera never moves. So all five differ from
 - Treehouse squirrel: no juggling. The lookout has no branches, so it goes chair, bough, zipline grip, home.
 - Boar: a golden tree of its own to rub on (new); running a circle is gone.
 - Picnic, harp, tower of animals and films go first: a joke whose animal is asked away ends there (`take`).
+- **Ladybirds and caterpillars** (2026-12-23, `bosbugs.js`). Oscar: "they should all do something unique. that way it feels fun to find a new
+  one". Still ten, now one in each clearing (beech and bluebells had two, cabin and boars none), each doing what such a bug really does,
+  and drawn half as big again, since the clearings' cameras stand far off. Each is a flip book: the bug and what it sits on are one card, so
+  they cannot slip apart. Rows in `characters.md`. Tests: `t-bos-bugs.mjs` (films each tap), `t-bos-bugsheet.mjs` (every drawing).
 - Tests: `t-bos-grap.mjs`, `t-bos-sheet.mjs` (pictures), `t-bos-break.mjs` (broken off, `NOUNI=1`), `t-bos-treehouse.mjs`.
 
 ## 7. The rest
