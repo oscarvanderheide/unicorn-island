@@ -113,24 +113,27 @@ export function rolling(r) {
  *  the drawing in applerun.js needs to stand where the balls feel it */
 export const RUN = (() => {
   const WX = -8.0,
-    RIM = 1.6;
+    RIM = 1.7;
   return {
     r: 0.115,
-    wheel: { x: WX, h: RIM - 0.3, rim: RIM, at: 1.48, n: 8, load: -0.4, tip: Math.PI * 0.64 },
-    trough: { top: [-3.7, 0.86], end: [-6.88, 0.34], th: 0.022 },
-    // (tilt: + is its left end down. `stop`: a little board across its right end, so that what the wheel tips in does not
-    // roll back out under the wheel: tilted that way the apples wait there in a row)
+    // (the baskets hang from pins `at` from its middle, `drop` down to their floor and `half` a basket wide. It stands
+    // still with one at angle `load`, its floor level with the trough's end, and so another right across, level with the
+    // upper gutter's. The ends of both stay just clear of the baskets' round)
+    wheel: { x: WX, h: RIM - 0.2, rim: RIM, at: 1.65, n: 8, load: -0.36, drop: 0.32, half: 0.14 },
+    trough: { top: [-3.6, 1.02], end: [-6.18, 0.62], th: 0.022 },
+    // (tilt: + is its left end down. `stop`: a little board across its left end. To the wheel's side all are open)
     max: 0.16,
     gutters: [
-      { x: -9.6, h: 1.88, L: 0.95, to: 0.16, stop: 0.2 },
-      { x: -10.35, h: 1.16, L: 1.05, to: -0.16 }
+      { x: -10.61, h: 1.6, L: 0.8, to: 0.16 },
+      { x: -10.93, h: 1.08, L: 0.9, to: -0.16, stop: 0.2 }
     ],
+    post: -10.77,
     th: 0.022,
-    // (the gate on the upper one: about so far left of its pin, so high)
-    gate: { at: 0.6, h: 0.16 },
+    // (the one going south: its head at x under the lower one's end, from `top` high down to `end`, L long)
+    south: { x: -9.82, top: 0.82, end: 0.48, L: 1.93, crateZ: 10.42 },
     crates: [
-      { x: -9.0, w: 0.84, h: 0.32 },
-      { x: -11.74, w: 0.84, h: 0.32 }
+      { x: -9.1, w: 0.84, h: 0.32 },
+      { x: -10.54, w: 0.84, h: 0.32 }
     ],
     full: 5
   };
@@ -142,45 +145,8 @@ export const gutterBoards = (q, a) => {
     c = cx * q.L,
     s = sn * q.L,
     list = [{ ax: q.x - c, ah: q.h - s, bx: q.x + c, bh: q.h + s, th: RUN.th, gutter: q }];
-  if (q.stop) list.push({ ax: q.x + c, ah: q.h + s, bx: q.x + c - sn * q.stop, bh: q.h + s + cx * q.stop, th: RUN.th });
+  if (q.stop) list.push({ ax: q.x - c, ah: q.h - s, bx: q.x - c - sn * q.stop, bh: q.h - s + cx * q.stop, th: RUN.th });
   return list;
-};
-/** the gate on the upper gutter, tilted by a, when it is up, `at` along it from the pin */
-export const gateBoard = (a, at) => {
-  const q = RUN.gutters[0],
-    c = Math.cos(a),
-    s = Math.sin(a),
-    ax = q.x + c * at,
-    ah = q.h + s * at;
-  return { ax, ah, bx: ax - s * RUN.gate.h, bh: ah + c * RUN.gate.h, th: 0 };
-};
-/** each fruit to its own crate: step(balls, a), a the upper gutter's tilt, says how the lower gutter should tilt for what is on it or comes down next
- *  (null: nothing does). `shut`: the gate is up, to keep fruit for the other crate back until the lower gutter is empty;
- *  it comes up at `at`, just between the two, so that it throws neither. crateOf(ball): the number of its crate */
-export const sorter = crateOf => {
-  const [up, low] = RUN.gutters,
-    gx = up.x - RUN.gate.at,
-    me = {
-      shut: false,
-      at: -RUN.gate.at,
-      step(balls, a) {
-        // (how far along the upper one, not across: it stands aslant)
-        const along = p => (p.x - up.x) * Math.cos(a) + (p.h - up.h) * Math.sin(a);
-        const above = p => p.h > up.h - 0.1 && p.x >= (me.shut ? up.x + me.at : gx) && p.x < up.x + up.L + 0.3,
-          on = balls.filter(p => !above(p) && p.h > 0.95 && Math.abs(p.x - low.x) < low.L + 0.3),
-          next = balls.filter(above).sort((a, b) => a.x - b.x)[0],
-          wait = !!next && on.some(p => crateOf(p) !== crateOf(next));
-        if (!wait) me.shut = false;
-        else if (!me.shut && next.x < gx + 0.25) {
-          const ahead = Math.max(...on.filter(p => p.h > up.h - 0.1).map(along), -99);
-          me.at = Math.max((along(next) + ahead) / 2, along(next) - RUN.r - 0.03);
-          me.shut = true;
-        }
-        const now = on[0] || (next && next.x < gx + 0.6 ? next : null);
-        return now ? (RUN.crates[crateOf(now)].x > low.x ? -RUN.max : RUN.max) : null;
-      }
-    };
-  return me;
 };
 /** the three sides of a crate (felt a little higher than drawn, or the fifth would roll out over the low side) */
 export const crateBoards = q => {

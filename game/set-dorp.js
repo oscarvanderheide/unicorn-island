@@ -219,7 +219,7 @@ export default {
       brookWide =
         (more = 0) =>
         (x, z) =>
-          BROOK_W + more + (z < 9 ? 0.95 * Math.exp(-(((x - RUN.wheel.x) / 1.75) ** 4)) : 0),
+          BROOK_W + more + (z < 9 ? 1.45 * Math.exp(-(((x - RUN.wheel.x) / 1.75) ** 4)) : 0),
       // (how far the water lies under the grass, and under the sand on the beach)
       BROOK_Y = H_GRASS - 0.2,
       BROOK_SAND_Y = H_SAND - 0.16;
