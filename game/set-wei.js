@@ -74,7 +74,8 @@ import { weiLand, shoreThrough, inset, BACK } from './lands.js';
 import { giant, ZED } from './giant.js';
 import { lick, learnToMoo, mudRoll, wildLap, layEgg, dustBath, climb, proud } from './farm-jokes.js';
 import { MUDPIG, RUNPIG, YARDHEN } from './farmcards.js';
-import { hopWay, curtain, caveMouth } from './gorge.js';
+import { hopWay, curtain } from './gorge.js';
+import { flowerCave } from './flowercave.js';
 import { ropeBridge, crags, waterSlide } from './peak.js';
 import { monkeys } from './monkeys.js';
 import { ALPENROSE, GENTIAN, turf, strata, rockGarden } from './alpine.js';
@@ -327,8 +328,7 @@ export default {
     /* ---------------- the gorge: the one way through the mountains east of the farm ---------------- */
     // (docs/islands/wei-east-plan.md) Its middle line bends a little, so its far end is not seen from its mouth; it is a
     // little narrower in the middle. The rock on each side is cut in pieces of different heights, a ragged skyline, each
-    // reaching back to (and a little into) the sea. Just before the curtain at its east end a niche in the north wall
-    // holds the mouth of the bell's cave (set-grot.js)
+    // reaching back to (and a little into) the sea.
     const GC = [
         [32.6, 0.45],
         [36.4, 0.2],
@@ -338,8 +338,7 @@ export default {
         [46.2, -0.5],
         [47.6, -0.45]
       ],
-      CURTAIN_X = 45.9,
-      CAVE = [44.85, 0.5, 1.05]; // (the niche: its middle x, half its width, how deep)
+      CURTAIN_X = 45.9;
     const gcz = x => {
       if (x <= GC[0][0]) return GC[0][1];
       for (let i = 0; i < GC.length - 1; i++)
@@ -350,17 +349,11 @@ export default {
       return GC[GC.length - 1][1];
     };
     const ghw = x => 1.38 - 0.16 * Math.sin(((x - 33) / 14) * Math.PI),
-      gN0 = x => gcz(x) - ghw(x),
-      // (its west side slants open, so the camera in the gorge sees into it)
-      gN = x => gN0(x) - (x < CAVE[0] + CAVE[1] ? CAVE[2] * clamp((x - CAVE[0] + CAVE[1] + 1.35) / 1.0, 0, 1) : 0),
+      gN = x => gcz(x) - ghw(x),
       gS = x => gcz(x) + ghw(x),
       edge = (f, xa, xb) => {
         const out = [];
         for (let x = xa; x < xb; x += 0.2) out.push([x, f(x)]);
-        // (the niche's east side straight up and down)
-        for (const x of [CAVE[0] + CAVE[1]])
-          if (x > xa && x < xb && f === gN) out.push([x - 0.001, gN(x - 0.002)], [x + 0.001, gN0(x)]);
-        out.sort((a, b) => a[0] - b[0]);
         out.push([xb, f(xb)]);
         return out;
       };
@@ -387,15 +380,8 @@ export default {
       [blob(39.8, 3.2, 1.2, 1.1, 4733, 24, 0.12), 5.5],
       [blob(35.0, -6.6, 1.1, 1.4, 4734, 24, 0.12), 5.0]
     ].map(([pts, h]) => ({ pts, h }));
-    // the stream between them, and the niche's floor
-    const GORGE = [...edge(gN0, 32.6, 46.9), ...edge(gS, 32.6, 46.9).reverse()],
-      NICHE = [
-        [CAVE[0] - CAVE[1] - 0.33, gN(CAVE[0]) + 0.01],
-        [CAVE[0] + CAVE[1] - 0.01, gN(CAVE[0]) + 0.01],
-        [CAVE[0] + CAVE[1] - 0.01, gN0(CAVE[0] + CAVE[1]) + 0.95],
-        [CAVE[0] - CAVE[1] + 0.01, gN0(CAVE[0] - CAVE[1]) + 0.95],
-        [CAVE[0] - CAVE[1] - 1.3, gN0(CAVE[0] - CAVE[1] - 1.3) + 0.02]
-      ];
+    // the stream between them
+    const GORGE = [...edge(gN, 32.6, 46.9), ...edge(gS, 32.6, 46.9).reverse()];
     // the mountain's tiers (each [outline, height]): the first in two halves with a chasm between them (the rope bridge
     // crosses it), the second on each half (two rock pillars stand in the chasm between them), the third on the west half,
     // and the top on that. A climbing wall up each face (below)
@@ -427,7 +413,6 @@ export default {
       });
       // the stream: pale water a little under the grass, foam round each stone (the stones are hopWay's, below)
       root.add(slab(GORGE, H_GRASS + 0.012, 0.012, P('water'), whiteEdge)); // (over the meadow's sheet, which runs under it)
-      root.add(slab(NICHE, H_GRASS + 0.06, 0.2, P('rock2'), P('rock')));
       TIERS.forEach(([pts, h], i) => {
         root.add(slab(pts, h, h + 0.9, P(i % 2 ? 'rock2' : 'rock'), P(i % 2 ? 'rock' : 'rock2')));
         root.add(slab(inset(pts, 0.25), h + 0.01, 0.01, i === TIERS.length - 1 ? MOSS : CAP, CAP));
@@ -439,8 +424,8 @@ export default {
       root.add(
         slab(
           [
-            [ax0, gN0(ax0) - 0.6],
-            [ax1, gN0(ax1) - 0.6],
+            [ax0, gN(ax0) - 0.6],
+            [ax1, gN(ax1) - 0.6],
             [ax1, gS(ax1) + 0.6],
             [ax0, gS(ax0) + 0.6]
           ],
@@ -451,17 +436,10 @@ export default {
         )
       );
     }
-    // the cave's mouth in the niche's east side, dark, right beside the falling water: it looks west, at whoever comes over
-    // the stones (set-grot.js is behind it)
-    const MOUTH = [CAVE[0] + CAVE[1], gN0(CAVE[0] + CAVE[1]) - 0.5];
-    caveMouth(S, MOUTH[0] - 0.04, H_GRASS + 0.06, MOUTH[1], 0.8, 1.25, -Math.PI / 2);
-
     S.sea({ land: [SAND], wavesUnderLand: true, x0: -34, x1: 92, z0: -52, z1: 38, deep: [230, 180, 0, 0], fine: 1.8 });
 
     // where she can stand: the first floor that holds the spot counts. (Each rock keeps her a step off its face from below:
     // she stood half inside it)
-    // the cave's niche: at its back the door into the cave behind the waterfall (set-grot.js)
-    S.floor(H_GRASS + 0.09, NICHE);
     // the gorge's fourteen stepping stones, each singing a note: in order from the farm they play "Twinkle, twinkle"
     // (Claude's); off them the stream (no floor: she cannot go in it)
     const TWINKLE = [523.3, 523.3, 784, 784, 880, 880, 784, 698.5, 698.5, 659.3, 659.3, 587.3, 587.3, 523.3];
@@ -490,14 +468,17 @@ export default {
       H_T2,
       { seed: 4820, reach: 0.3, band: 0.6, depth: H_T2 + 0.9, mats: [P('rock2'), P('rock')], hop: 0.42, skip: [0, 3] }
     );
-    S.door(
-      'waterval',
-      [MOUTH[0] - 0.8, gN(CAVE[0]), MOUTH[0] + 0.1, MOUTH[1] + 0.25],
-      [CAVE[0] - 0.55, gN0(CAVE[0]) + 0.5],
-      [0, 1],
-      true,
-      null
-    );
+    // the bell's cave, behind hanging flowers in the rock on the monkeys' ledge (flowercave.js; its room is set-grot.js)
+    const CAVE = [50.0, -8.45]; // (its doorstep, clear of the umbrella tree and the monkeys)
+    const bellCave = flowerCave(S, {
+      pts: T2W,
+      near: [50.4, -9.85],
+      stand: CAVE,
+      y: H_T1,
+      rim: H_T2,
+      door: 'belgrot',
+      waits: () => !S.gear.bell
+    });
     for (const [pts, h] of TIERS.slice().reverse()) S.floor(h, pts, 0, 0, 0.32);
     for (const { pts, h } of RIDGES.slice().sort((a, b) => b.h - a.h)) S.floor(h, pts, 0, 0, 0.32);
     S.water(H_GRASS, TARN); // the tarn is light water: she swims in it, snorkel or not
@@ -1570,7 +1551,7 @@ export default {
         trail(T1E, [60.9, -5.8], H_T1, 2, 0),
         cushion(T1E, [59.4, -5.2], 1.6, 1, 1),
         // the second ledges
-        trail(T2W, [49.9, -10.0], H_T2, 3, 1),
+        // (its west face: the flowers over the bell's cave, flowercave.js)
         cushion(T2W, [51.6, -9.8], 4.7, 2, 1, true),
         trail(T2E, [59.9, -8.9], H_T2, 3, 1),
         cushion(T2E, [56.9, -9.9], 4.9, 0, 0.9),
@@ -1676,7 +1657,7 @@ export default {
       hold: true
     };
     let lookUp = 0;
-    const theCurtain = curtain(S, CURTAIN_X, gN0(CURTAIN_X) - 0.05, gS(CURTAIN_X) + 0.05, H_GRASS + 0.01, 3.4, {
+    const theCurtain = curtain(S, CURTAIN_X, gN(CURTAIN_X) - 0.05, gS(CURTAIN_X) + 0.05, H_GRASS + 0.01, 3.4, {
       // (behind the sheets of water the camera goes over to the other side; out in the basin it stands far back and low for
       // a moment, the whole mountain over her)
       before: dir => S.lens({ ...(dir > 0 ? KLOOF : VIEW), zone: undefined, name: undefined }),
@@ -1926,6 +1907,7 @@ export default {
         theCurtain.step(e);
         bridge.step(e);
         troop.step(e);
+        bellCave.step(e);
         pillarWay.step(e);
         glide.step(e);
         // the look up at the mountain, out of the waterfall: from far back, then in to her
@@ -1972,6 +1954,7 @@ export default {
         gordijn: theCurtain,
         brug: bridge,
         apen: troop,
+        bloemengrot: bellCave,
         pilaren: pillarWay,
         waterglijbaan: glide,
         duiken: { state: () => ({ found, snorkel: S.gear.snorkel, swimming: !!girl.swimming }) }
@@ -2081,6 +2064,7 @@ export default {
       spots: {
         ...herd.reus.spots,
         ballon: [BALLOON[0], G(...BALLOON) + 3.3, BALLOON[1]],
+        bloemengrot: [50.1, H_T1 + 1.3, -9.65],
         vlieger: [KNOLL[0] + 0.3, G(...KNOLL) + 0.3, KNOLL[1] - 0.1]
       },
       places: {
@@ -2102,8 +2086,7 @@ export default {
         jetty: [26.4, 8.2],
         valley: [32.2, 0.4], // (the gorge's mouth, on the farm's side)
         gorge: [39.4, gcz(39.4) + 0.1],
-        cave: [CAVE[0] - 0.2, gN0(CAVE[0]) + 0.15], // (at the niche with the cave's mouth)
-        fall: [CAVE[0] - 0.2, gN0(CAVE[0]) + 0.15],
+        cave: CAVE, // (before the flowers that hide the bell's cave, on the first ledge)
         view: [47.6, -0.4], // (just out of the waterfall)
         basin: [54.6, 0.2],
         pool: [56.9, -1.2], // (the tarn's west bank)

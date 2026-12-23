@@ -7405,7 +7405,7 @@ const STORY_POINTS = [
         { stage: 'baby', gear: T1, at: ['duik', 'start'], seen: ['ei', 'uitgekomen', 'schat'] }
       ],
       [
-        'The cave behind the waterfall',
+        'The cave behind the flowers: the bell',
         { stage: 'baby', gear: T1, at: ['grot', 'start'], seen: ['ei', 'uitgekomen', 'schat'] }
       ],
       [

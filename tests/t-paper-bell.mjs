@@ -1,4 +1,4 @@
-// The giant's bell (Oscar, 2026-12-01): in the chest in the cave behind the waterfall; it wakes the sleeping giant, who stands
+// The giant's bell (Oscar, 2026-12-01): in the chest in the cave behind the flowers on the mountain; it wakes the sleeping giant, who stands
 // up, throws her into the sky (she floats down under his hanky) and stomps.   SERVE=8766 node cdp.mjs tests/t-paper-bell.mjs   ONLY=cave|giant
 export default async function (t) {
   const port = process.env.SERVE || 8765, only = process.env.ONLY || '', fs = await import('node:fs'); fs.mkdirSync('tmp-shots', { recursive: true });
@@ -14,14 +14,21 @@ export default async function (t) {
     await open('wei');
     ok(!(await t.ev(`__p.gear().bell`)), 'no bell at the start');
     const w = await t.ev(`__p.places('wei')`);
-    await t.ev(`__p.placeAt(${w.pool[0] - .6}, ${w.pool[1] + 1.4})`); await t.sleep(2200);
-    await t.ev(`__p.walkTo(${w.fall[0]}, ${w.fall[1] - .75})`);
-    ok(await until(`__p.info().set === 'grot'`, 14), 'under the waterfall: in the cave'); await t.sleep(2500);
+    // out of the gorge the cave is not to be seen, on the ledge only its flowers are (flowercave.js)
+    await t.ev(`__p.placeAt(${w.view[0]}, ${w.view[1]})`); await t.sleep(2500); await t.shot('tmp-shots/bell-a-view.png');
+    await t.ev(`__p.placeAt(${w.climb[0]}, ${w.climb[1]})`); await t.sleep(2500); await t.shot('tmp-shots/bell-b-foot.png');
+    await t.ev(`__p.placeAt(${w.bridge[0]}, ${w.bridge[1]})`); await t.sleep(2500); await t.shot('tmp-shots/bell-c-ledge.png');
+    await until(`__p.toy('bloemengrot').puff > .7`, 20); await t.shot('tmp-shots/bell-d-breath.png');
+    await clickOn('bloemengrot'); await until(`__p.toy('bloemengrot').open > .4`, 10); await t.shot('tmp-shots/bell-e-part.png');
+    ok(await until(`__p.info().set === 'grot'`, 14), 'a real tap on the flowers: they part, and she is in the cave'); await t.sleep(2500); await t.shot('tmp-shots/bell-0-cave-land.png');
     ok((await t.ev(`__p.toy('kist')`)).bell, 'the bell is in the chest'); await t.shot('tmp-shots/bell-0-cave-land.png');
-    await clickOn('kist');
+    await clickOn('belkist');
     ok(await until(`__p.toy('kist').film`, 8), 'a tap on the chest: it opens and the bell rises out of it'); await t.sleep(2600); await t.shot('tmp-shots/bell-1-fanfare-land.png'); await t.sleep(160); await t.shot('tmp-shots/bell-1b-fanfare-land.png');
     ok(await until(`__p.gear().bell`, 8), 'and it is hers'); await t.sleep(1200);
     ok(await t.ev(`!!document.querySelector('#coins img.bel')`), 'the bell shows in her row'); await t.shot('tmp-shots/bell-2-row-land.png');
+    const g0 = await t.ev(`__p.places('grot')`); await t.sleep(1500); await t.ev(`__p.walkTo(${g0.start[0]}, ${g0.start[1] + 1.2})`);
+    ok(await until(`__p.info().set === 'wei'`, 12), 'out at the front: on the ledge again'); await t.sleep(3000); await t.shot('tmp-shots/bell-2b-out.png');
+    ok(await t.ev(`__p.info().set === 'wei' && Math.abs(__p.info().girl[2] - 3.2) < .1`), 'and she stays there, on the ledge');
   }
   if (!only || only === 'giant') {
     if (only) { await open('wei'); await t.ev(`__p.gear({ bell: true })`); }

@@ -388,7 +388,7 @@ export function caveMouth(S, x, y, z, w, h, yaw = 0) {
   const rim = card(
     arch.map(([px, py]) => [px * 1.18, py * 1.1]),
     0.02,
-    paper('#a99fc0')
+    paper('#8d8388')
   );
   rim.position.set(x, y, z);
   S.root.add(rim);
