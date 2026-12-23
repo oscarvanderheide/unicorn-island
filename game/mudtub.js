@@ -340,7 +340,7 @@ export function mudFlow() {
     step(dt) {
       if (me.speed > 0.004) {
         // it slows down: at once in dough, slowly in soup
-        const keep = Math.exp(-dt / (0.05 + 1.9 * me.wet ** 1.7));
+        const keep = Math.exp(-dt / (0.05 + 2.7 * me.wet ** 1.7));
         for (let n = 0; n < M * M; n++) {
           u[n] = wall[n] ? 0 : u[n] * keep;
           v[n] = wall[n] ? 0 : v[n] * keep;

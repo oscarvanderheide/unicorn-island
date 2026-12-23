@@ -74,9 +74,10 @@ export default async function (t) {
       ok('finds in', await until("__p.toy('moddertobbe').dropped === 4", 6), JSON.stringify((await toy()).has));
       await t.sleep(900);
       await t.shot('tmp-shots/mudtub-in.png');
-      await stir(2, 0.5, 'stirring');
+      await stir(2, 0.5);
       const s = await toy();
       ok('it swirls on', s.speed > 0.05, s.speed, 'wet', s.wet);
+      await t.shot('tmp-shots/mudtub-stirring.png');
       await t.sleep(900);
       await t.shot('tmp-shots/mudtub-after.png');
       await stir(4, 0.45);
