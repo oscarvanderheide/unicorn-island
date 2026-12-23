@@ -1371,8 +1371,8 @@ export function lifeguard(S, x, z, { hands, gull, post }) {
       }
       if (S.playing() || !near(13)) return;
       if (look > 0 && look < LOOK - WHO) {
-        const [ax, az] = S.at([8.2, 13.9]);
-        S.lens({ anchor: true, span: 10.6, tall: 10.5, rise: 0.4, riseTall: 0.6, ax, az, fx: 0, fz: 0, ly: -0.1, range: 5, dof: 0.4 });
+        const [ax, az] = S.at([8.1, 14.3]);
+        S.lens({ anchor: true, span: 12.6, tall: 12, rise: 0.4, riseTall: 0.6, ax, az, fx: 0, fz: 0, ly: -0.1, range: 5, dof: 0.4 });
       } else if ((near(7) && (mode === 'eyes' || look > 0 || missing > 0)) || (gull.away() && gull.flying() && near(6)))
         S.lens({ anchor: true, span: 6.8, tall: 4.8, rise: 0.17, ax: wx, az: wz + 0.3, fx: 0.25, fz: 0.2, ly: 0.62, min: 4, range: 2.5, dof: 0.6 });
     }
