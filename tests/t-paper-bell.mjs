@@ -6,7 +6,7 @@ export default async function (t) {
   const LAND = { width: 750, height: 313, deviceScaleFactor: 2, mobile: true };
   const until = async (expr, secs) => { for (let i = 0; i < secs * 20; i++) { const v = await t.ev(expr); if (typeof v === 'string' && v.startsWith('ERR')) { console.log('FAIL the page threw: ' + v); return false; } if (v) return true; await t.sleep(50); } return false; };
   const clickOn = async name => { const [sx, sy] = await t.ev(`__p.screen('${name}')`); await t.click(sx, sy); };
-  const open = async set => { await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/game/?set=${set}`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(2500); };
+  const open = async set => { await t.send('Emulation.setDeviceMetricsOverride', LAND); await t.go(`http://127.0.0.1:${port}/game/?set=${set}&test`); for (let i = 0; i < 20 && !(await t.ev('!!window.__p')); i++) await t.sleep(500); await t.sleep(2500); };
   const errs = () => t.logs.filter(l => /error|Uncaught/i.test(l) && !/favicon/.test(l)).slice(0, 3);
   const g = () => t.ev(`__p.toy('reus')`);
 
@@ -17,6 +17,10 @@ export default async function (t) {
     // out of the gorge the cave is not to be seen, on the ledge only its flowers are (flowercave.js)
     await t.ev(`__p.placeAt(${w.view[0]}, ${w.view[1]})`); await t.sleep(2500); await t.shot('tmp-shots/bell-a-view.png');
     await t.ev(`__p.placeAt(${w.climb[0]}, ${w.climb[1]})`); await t.sleep(2500); await t.shot('tmp-shots/bell-b-foot.png');
+    await clickOn('bloemengrot'); ok(await until(`Math.abs(__p.info().girl[2] - 3.2) < .1 && !__p.info().playing`, 25), 'a tap on the flowers from the foot of the mountain: up to the ledge'); await t.sleep(2500);
+    ok(await t.ev(`__p.info().set === 'wei'`), 'and not into the cave yet'); await t.shot('tmp-shots/bell-b2-up.png');
+    await t.ev(`__p.placeAt(${w.goat[0]}, ${w.goat[1]})`); await t.sleep(2500); await t.ev(`__p.tap('bloemengrot')`);
+    ok(await until(`__p.info().girl[0] < ${w.bridge[0] - .5}`, 25), 'from the goat\'s half: over the bridge to them'); await t.sleep(1500);
     await t.ev(`__p.placeAt(${w.bridge[0]}, ${w.bridge[1]})`); await t.sleep(2500); await t.shot('tmp-shots/bell-c-ledge.png');
     await until(`__p.toy('bloemengrot').puff > .7`, 20); await t.shot('tmp-shots/bell-d-breath.png');
     await clickOn('bloemengrot'); await until(`__p.toy('bloemengrot').open > .4`, 10); await t.shot('tmp-shots/bell-e-part.png');

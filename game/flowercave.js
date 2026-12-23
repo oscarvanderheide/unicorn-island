@@ -49,8 +49,8 @@ const strand = (g, v, H) => {
 };
 
 /** pts: the rock's outline; near: [x, z] by the face; stand: the doorstep; y: the ledge's height, rim: the height of the rock's own rim, where they hang from; door: the name of the cut to the room;
- *  waits(): the bell is still in there. Gives back { step, state } */
-export function flowerCave(S, { pts, near, stand, y, rim, door, waits }) {
+ *  waits(): the bell is still in there; come(): brings her to the ledge from elsewhere. Gives back { step, state } */
+export function flowerCave(S, { pts, near, stand, y, rim, door, waits, come }) {
   const { girl, sfx } = S,
     f = onFace(pts, ...near),
     yaw = Math.atan2(f.nx, f.nz),
@@ -126,8 +126,8 @@ export function flowerCave(S, { pts, near, stand, y, rim, door, waits }) {
     // (out again: her unicorn beside and before her, not in front of the monkeys who sit there)
     comeOut = () => {
       if (!S.uni) return;
-      S.uni.x = out[0] + ox + 0.7;
-      S.uni.z = out[1] + oz + 1.0;
+      S.uni.x = out[0] + ox + 0.55;
+      S.uni.z = out[1] + oz + 1.45;
     },
     here = () => Math.abs((girl.y || 0) - y) < 0.6;
   S.door(door, [step1[0] - 0.5, step1[1] - 0.5, step1[0] + 0.38, step1[1] + 0.1], out, [0, -1], true, comeOut, y);
@@ -140,11 +140,12 @@ export function flowerCave(S, { pts, near, stand, y, rim, door, waits }) {
     g,
     () => {
       if (S.playing()) return;
-      // (from below or another ledge it is only flowers in the wind)
       puff = 1;
       sfx.swish(1);
       if (here() && Math.hypot(girl.x - ox - f.x, girl.z - oz - f.z) < 6)
         S.walkThen(out[0] + ox, out[1] + oz, () => S.walkThen(step1[0] + ox, step1[1] + oz, () => {}, 0.1), 0.3);
+      // (from elsewhere a tap brings her to the ledge, as one on the rock beside them does; what is behind them she finds there)
+      else come();
     },
     'bloemengrot'
   );

@@ -469,6 +469,7 @@ export default {
       { seed: 4820, reach: 0.3, band: 0.6, depth: H_T2 + 0.9, mats: [P('rock2'), P('rock')], hop: 0.42, skip: [0, 3] }
     );
     // the bell's cave, behind hanging flowers in the rock on the monkeys' ledge (flowercave.js; its room is set-grot.js)
+    let toLedge = null;
     const CAVE = [50.0, -8.45]; // (its doorstep, clear of the umbrella tree and the monkeys)
     const bellCave = flowerCave(S, {
       pts: T2W,
@@ -477,7 +478,8 @@ export default {
       y: H_T1,
       rim: H_T2,
       door: 'belgrot',
-      waits: () => !S.gear.bell
+      waits: () => !S.gear.bell,
+      come: () => toLedge?.()
     });
     for (const [pts, h] of TIERS.slice().reverse()) S.floor(h, pts, 0, 0, 0.32);
     for (const { pts, h } of RIDGES.slice().sort((a, b) => b.h - a.h)) S.floor(h, pts, 0, 0, 0.32);
@@ -1763,6 +1765,13 @@ export default {
         walls[l - 1].down(() => downTo(k, then));
       };
       toTop = then => upTo(4, then);
+      // to the first ledge's west half, before the bell's cave but not into it
+      toLedge = () => {
+        const there = () => S.walkThen(CAVE[0] + 1.0 + OX, CAVE[1] + 1.4 + OZ, () => {});
+        if (here() < 1) upTo(1, there);
+        else if (here() > 1) downTo(1, there);
+        else if (!onSide('west', there)) there();
+      };
       walls.forEach((w, i) =>
         S.tap(
           w.hit,

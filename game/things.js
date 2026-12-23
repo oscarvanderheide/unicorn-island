@@ -782,7 +782,7 @@ function drawRegenboog(g) {
 }
 /** a coin: round and golden, a lighter ring, a little star pressed in */
 const BELPAD = 36;
-/** the giant's bell (Oscar, 2026-12-01: hidden in the cave behind the waterfall; it wakes the sleeping giant): a little golden
+/** the giant's bell (Oscar, 2026-12-01: hidden in the cave behind the hanging flowers; it wakes the sleeping giant): a little golden
  *  bell with a red bow, a clapper under its lip. Frame 0 hangs still, 1 and 2 swing one way and the other, ringing */
 function drawBel(g, f) {
   // (the card is wider than the bell, so it can swing without being cut off: Oscar, 2026-12-01)
