@@ -483,7 +483,7 @@ export function turtle(S, x, z, spots, loads = () => false) {
         cf = 0;
         // (the turtle has gone off without it: it turns up beside it once nobody looks)
         if (Math.hypot(c.x - f.x, c.z - f.z) > 1.2 && aboard() && Math.hypot(girl.x - c.x, girl.z - c.z) > 9) dig();
-        if (mode === 'tuck' && t > 0.5 && aboard() && Math.hypot(c.x - f.x, c.z - f.z) < 3) {
+        if (mode === 'tuck' && t > 0.5 && aboard() && Math.hypot(c.x - f.x, c.z - f.z) < 5) {
           sfx.rustle();
           S.confetti(c.x, (c.y || 0) + 0.15, c.z + 0.1, SANDY, 8, undefined, 1.4);
           cgo('come');
@@ -507,7 +507,7 @@ export function turtle(S, x, z, spots, loads = () => false) {
           d = Math.hypot(gx - c.x, gz - c.z);
         if (d < 0.05) cgo('climb');
         else {
-          const st = Math.min(d, 1.1 * dt);
+          const st = Math.min(d, (d > 0.8 ? 2 : 1.1) * dt);
           c.x += ((gx - c.x) / d) * st;
           c.z += ((gz - c.z) / d) * st;
           c.face = -s;
@@ -551,6 +551,7 @@ export function turtle(S, x, z, spots, loads = () => false) {
   return {
     f,
     captain,
+    pace: 1.7, // (to the music: a turtle comes last. At the crab's own pace the two walked on top of each other)
     state: () => ({ frame: f.frame, mode, tucks, at: [f.x, f.z] }),
     step({ dt }) {
       t += dt;

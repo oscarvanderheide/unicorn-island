@@ -43,7 +43,7 @@ export default async function (t) {
       await put(-8.6, 5.2); await t.ev(`__p.tap('schildpad')`); await until(`__p.toy('schildkrab').mode === 'ride' && !__p.toy('schildpad').mode`);
       await put(-1.3, -3.4); await t.ev(`__p.tap('gitarist')`); ok(await until(`__p.toy('gitarist').playing === true`, 25), 'music'); await t.sleep(5000); await t.shot('tmp-shots/music.png');
       console.log('at the music', JSON.stringify(await t.ev(`({ t: __p.posOf('schildpad'), k: __p.toy('schildkrab') })`)));
-      await t.ev(`__p.walkTo(${W(-1.3, 2.4)})`); console.log('stopped', await until(`!__p.toy('gitarist').playing`, 40)); await t.sleep(9000);
+      await t.ev(`__p.keys(['d'])`); await t.sleep(150); await t.ev(`__p.keys([])`); console.log('stopped', await until(`!__p.toy('gitarist').playing`, 40)); await t.sleep(9000);
       console.log('after', JSON.stringify(await t.ev(`({ t: __p.toy('schildpad'), k: __p.toy('schildkrab') })`)));
     }
     if (p === 'alone') {

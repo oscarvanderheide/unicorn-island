@@ -764,7 +764,7 @@ function audience(S, c) {
   if (audiences.has(c)) return audiences.get(c);
   const figs = c.figs || [c.f],
     own = c.step,
-    speed = 2.6;
+    speed = c.pace || 2.6;
   let seats = null,
     back = null,
     on = false,

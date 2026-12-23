@@ -1051,6 +1051,7 @@ export function iceCream(S, x, z) {
     onHorn = 0,
     horns = 0,
     noses = 0,
+    offLater = 0,
     look = 0;
   const go = m => {
     mode = m;
@@ -1100,6 +1101,9 @@ export function iceCream(S, x, z) {
         0.5,
         () => {
           horn.set('ijsbol', CARDS3.ijsbol, MAX - 1);
+          // (off again even when she goes so far that this island is put away: then nothing here steps any more)
+          clearTimeout(offLater);
+          offLater = setTimeout(() => horn.off(), 15000);
           onHorn = 7;
           horns++;
           uni.hopV = 1.4;

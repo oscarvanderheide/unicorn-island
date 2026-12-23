@@ -731,6 +731,7 @@ export function lagoon(S, { y, sand, x0 }) {
         t = 0;
         rides++;
         from = [girl.x, girl.z];
+        toy.look = [duck.x, duck.z]; // (from the first frame: it looked at the far side of the world for one, and the picture jumped)
         squeak = 0.45;
         sfx.boing();
         setTimeout(() => sfx.peep(), 120);

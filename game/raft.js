@@ -162,6 +162,7 @@ export function raft(S, o) {
           v = brink = 0;
           rides++;
           from = [girl.x, girl.z];
+          toy.look = [wx, wz]; // (from the first frame, or the picture jumps)
           girl.view = 'side';
           girl.face = -side;
           sfx.hop();
