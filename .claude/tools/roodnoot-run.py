@@ -72,7 +72,7 @@ def box(env):
         a += ['--ro-bind-try', '/etc/' + f, '/etc/' + f]
     a += ['--ro-bind', '/sys', '/sys', '--proc', '/proc', '--dev-bind', '/dev', '/dev', '--tmpfs', '/tmp']
     a += ['--ro-bind', HOME + '/node', '/node', '--bind', os.getcwd(), '/game-test', '--chdir', '/game-test']
-    # (the card's driver keeps its built shaders here from one test to the next; without it the first seconds crawl)
+    # (the card's driver keeps its built shaders here from one test to the next: the world is up about half a second sooner)
     os.makedirs(HOME + '/shaders', exist_ok=True)
     a += ['--bind', HOME + '/shaders', '/shaders']
     for k, v in env.items():
@@ -92,6 +92,11 @@ def main():
     def hangup():
         while os.read(0, 4096):
             pass
+        # (nobody will come for the pictures any more)
+        if os.path.dirname(os.getcwd()) == HOME + '/runs':
+            if test:
+                test.kill()
+            shutil.rmtree(os.getcwd(), ignore_errors=True)
         stop()
 
     for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
