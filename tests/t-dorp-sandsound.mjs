@@ -9,9 +9,9 @@ export default async function (t) {
   await t.sleep(1500);
   // every sound of the children passes through S.sfx: note each with its volume
   await t.ev(`(() => { const s = __p.dbg.sfx; window.__heard = [];
-    for (const n of ['thud', 'rustle', 'swish', 'hello', 'bonk', 'bleep', 'giggle', 'yip']) { const was = s[n]; s[n] = v => { __heard.push([n, v ?? 'full']); return was(v); }; } })()`);
+    for (const n of ['thud', 'rustle', 'swish', 'hello', 'bonk', 'bleep', 'giggle', 'yip']) { const was = s[n]; s[n] = v => { __heard.push([n, v ?? 'full ' + (${!!process.env.STACK} ? new Error().stack.split('\\n').slice(2, 5).map(q => q.replace(/.*\\/game\\//, '')).join(' < ') : '')]); return was(v); }; } })()`);
   const [x, z] = await t.ev(`(f => [f.x, f.z])(__p.dbg.figures.find(f => f.name === 'zandkind1'))`);
-  for (const d of process.env.JOKES ? [1.5, 4, 8] : [1.5, 4, 8, 14, 30]) {
+  for (const d of process.env.AT ? process.env.AT.split(',').map(Number) : [1.5, 4, 8, 14, 30]) {
     await t.ev(`__p.placeAt(${x} + ${d}, ${z} + 0.9)`);
     await t.sleep(1500);
     const p0 = await t.ev(`__heard.length = 0, __p.toy('zandkinderen').pats`);

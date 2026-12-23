@@ -121,8 +121,11 @@ export function sandKids(S, o) {
         return [p[0], p[1] + 66];
       },
       0.5,
-      [0.5, 0.93]
+      [0.5, 0.93],
+      0,
+      0.022 // (over whatever he wears on his head)
     );
+  S.solid({ x: PAIL[0] - ox, z: PAIL[1] - oz, r: 0.15, of: ['zandkind2', 'zand-emmer'] });
   pail.g.visible = true;
   [pail.x, pail.z] = PAIL;
   pail.y = pail.floatY = o.y;
@@ -468,12 +471,22 @@ export function sandKids(S, o) {
         Math.hypot(g.x - M[0], g.z - M[1]) < 0.9 ||
         job === 'jump' ||
         (S.uni && !S.uni.away && Math.hypot(S.uni.x - M[0], S.uni.z - M[1]) < 0.7);
-    // who stands in his way, and how far to the front he keeps to pass them
-    const inWay = dir =>
-        [g, S.uni && !S.uni.away ? S.uni : null, o.dog && o.dog.f, o.ball && !o.ball.held ? o.ball : null].find(
-          w => w && (w.x - f.x) * dir > -0.5 && (w.x - f.x) * dir < 1 && w.z > f.z - 0.75 && w.z < f.z + 0.9
-        ),
-      FRONT = SPOTS[1][1] + 1.75;
+    // whoever is about ahead of him: the nearest way past that is clear of them all, before them or behind them (z), or null
+    const lane = dir => {
+      const all = [
+          g,
+          S.uni && !S.uni.away ? S.uni : null,
+          o.dog && o.dog.f,
+          o.ball && !o.ball.held ? o.ball : null
+        ].filter(w => w && (w.x - f.x) * dir > -0.6 && (w.x - f.x) * dir < 1.5),
+        clear = (z, room) => all.every(w => Math.abs(w.z - z) > room);
+      if (!all.length) return null;
+      if (clear(f.z, 0.76)) return f.z;
+      let best = null;
+      for (let z = SPOTS[1][1] - 0.9; z <= SPOTS[1][1] + 1.75; z += 0.05)
+        if (clear(z, 0.82) && (best === null || Math.abs(z - f.z) < Math.abs(best - f.z))) best = z;
+      return best ?? f.z;
+    };
     if (r.ph === 'to') {
       if (walkTo(R, SPOTS[1][0], SPOTS[1][1], dt, 1.5)) next('take');
     } else if (r.ph === 'take') {
@@ -498,7 +511,7 @@ export function sandKids(S, o) {
       R.robot = 0;
       if (past(0.5)) heard(f, 'bleep', 1);
       if (past(0.7)) f.face = -1;
-      if (t > 1.2) next('walk', { d: 0, bonk: 0, held: 0 });
+      if (t > 1.2) next('walk', { bonk: 0 });
     } else if (r.ph === 'walk') {
       if (r.bonk > 0) {
         // bonk: he stands and rings, turns the wrong way, and back
@@ -513,7 +526,7 @@ export function sandKids(S, o) {
       }
       // a step, a stop, a step: straight on, and a stiff turn aside for who is in his way
       const dx = FROM[0] - f.x,
-        block = inWay(-1),
+        by = lane(-1),
         beat = 0.46,
         step = t % beat < 0.3,
         n = Math.floor(t / beat);
@@ -534,12 +547,10 @@ export function sandKids(S, o) {
       f.lean = step ? (n % 2 ? 0.05 : -0.05) : 0;
       if (step) {
         const st = 1.7 * dt;
-        if (block) {
-          // (round the front of them, there is most room)
-          f.z += Math.min(st, Math.max(0, Math.min(block.z + 0.95, FRONT) - f.z));
-          r.held += dt;
-          // (clear of them, or no room to get clearer: on past them)
-          if (f.z > block.z + 0.76 || r.held > 1.4 || f.z >= FRONT - 0.05) f.x = Math.max(FROM[0], f.x - st);
+        if (by !== null && Math.abs(dx) > 0.05) {
+          const off = by - f.z;
+          f.z += Math.sign(off) * Math.min(st, Math.abs(off));
+          if (Math.abs(off) < 0.1) f.x = Math.max(FROM[0], f.x - st);
         } else if (Math.abs(dx) > 0.05) {
           f.x += Math.sign(dx) * Math.min(st, Math.abs(dx));
           f.face = Math.sign(dx);
@@ -594,11 +605,10 @@ export function sandKids(S, o) {
         R.sits = false;
         next('home');
       }
-    } else if (inWay(1) && f.x < SPOTS[1][0] - 0.5 && t < 8) {
-      // home again, round the front of whoever is there too
-      const w = inWay(1),
-        to = Math.min(w.z + 0.95, FRONT);
-      walkTo(R, f.x + (f.z > to - 0.2 ? 1 : 0.12), to, dt, 1.4);
+    } else if (t < 9 && f.x < SPOTS[1][0] - 0.5 && lane(1) !== null) {
+      // home again, past whoever is there too
+      const z = lane(1);
+      walkTo(R, f.x + (Math.abs(z - f.z) < 0.1 ? 1 : 0.1), z, dt, 1.4);
     } else if (walkTo(R, SPOTS[1][0], SPOTS[1][1], dt, 1.4) && !fly) {
       robot = null;
       robots++;

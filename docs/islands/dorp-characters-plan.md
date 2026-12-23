@@ -111,9 +111,10 @@ unicorn is his.
   behind him for about three seconds. No dog free: back into the bag.
 - The accordion wheezes at the fourth tap in one song. If she hurried him less than six seconds before the end, the song goes round again.
 - The girl drops everything back in the hole. The mole sits on her head. The dog comes for the bone only when it is following her.
-- The boy steps round whoever is in his way. Is somebody on the heap, he waits two seconds and falls on the sand before it. The bucket bounces home.
+- The boy takes the nearest free way past whoever is about, before them or behind them. Is somebody on the heap, he waits two seconds and falls on the sand before it. The bucket bounces home.
+- The postman, the pigeons and the two children still take no gifts (they are not in `likes.js` TYPE): as it was.
 - All their sounds are heard from close by only (`heard`), but for the bonk she makes herself.
-- Checks: `tests/t-dorp-accordion`, `-postbag`, `-tekening`, `-sandjokes`, `-dikkeduif`, `-pleinsoak` (everybody at random), `-sandsound` (JOKES=1).
+- Checks: `tests/t-dorp-accordion`, `-postbag`, `-tekening`, `-sandjokes`, `-dikkeduif`, `-pleinsoak` (everybody at random), `-pleingifts` (gifts go first; what they wear in the new drawings), `-pleinrest`, `-sandsound` (JOKES=1).
 
 ## Round 4: the foals in the pen (`pen.js`) (U)
 
