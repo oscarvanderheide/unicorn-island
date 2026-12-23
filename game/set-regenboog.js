@@ -950,7 +950,7 @@ export default {
     // candy island would be a great fit"; on a lilac floor of its own, as the band's and the seesaw's)
     ground(blob(6.4, 14.55, 3.75, 1.85, 809, 56, 0.02), 0.012, '#d9b8ec');
     ground(blob(6.4, 14.55, 3.55, 1.68, 809, 56, 0.02), 0.018, '#eee0f8');
-    const hink = hopscotch(S, 4.4, 14.95, [3.45, 14.95], [8.9, 13.35]);
+    const hink = hopscotch(S, 4.4, 14.95, [3.45, 14.95], [10.0, 13.6]);
 
     /* ---------------- the cake garden ---------------- */
     const fruitTree = rainbowTree(S, 4.0, GH, -5.0);

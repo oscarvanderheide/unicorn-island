@@ -449,7 +449,10 @@ export function hopscotch(S, x, z, home, pony) {
     if (u.walking) {
       S.move(u, (dx / d) * v, (dz / d) * v);
       if (Math.abs(dx) > 0.1) u.face = Math.sign(dx);
-    } else u.face = girl.x < u.x ? -1 : 1;
+    } else {
+      u.view = 'side';
+      u.face = girl.x < u.x ? -1 : 1;
+    }
   };
 
   /* ---------------- every frame ---------------- */
