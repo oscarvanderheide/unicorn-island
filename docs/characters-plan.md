@@ -1,0 +1,95 @@
+# The other islands: something of their own for everyone
+
+After the village (`docs/islands/dorp-characters-plan.md`: its "Rules for all of them" count here too, and what was learned is
+under its Built notes). Oscar, 2026-12-23, after the village: "what about other islands". The ideas are Claude's; he has the
+same list in a document and may strike things out, so look at the thread's latest word before starting an island. One island at
+a time, shipped each time. What does not come out nicely stays out, with a line here. **(U)**: also a version without a unicorn.
+
+## 1. Beach (strand)
+
+- **Jetty gull** (`meeuw-steiger`, steiger.js), who steals the fisherwoman's fish. Tapped after a theft: it looks the other way, all
+  innocence, a fish tail sticking out of its beak. Tapped again it slurps the tail in. Tapped before a theft: it sidles along
+  the rail towards her bucket, looks at you, sidles back.
+- **Lifeguard** (`badmeester`, beach2.js). Tap: she turns her binoculars on you, right below her: two enormous eyes in the
+  lenses. Next tap: she blows her whistle and everyone in the lagoon puts up a hand, one after the other: ring child, grandpa,
+  and last the snorkeller, only a hand above the water.
+- **Bay gull** (`meeuw`, critters2.js) and the whistle. After she has whistled, a tap on the gull: it flies by, takes the whistle to
+  its post, and every tap on it blows it. The swimmers' hands go up, she looks at her empty cord. A tap on her: it brings it back.
+- **Sunbather** (`zonnebader`). Tap: she turns over, and where her book lay there is a pale book shape on her pink front. She puts it back
+  exactly there. Second: stand between her and the sea and she shuffles, towel and all, out of your shade.
+- **Ring child** (`zwemkind`, lagoon.js). Tries to dive, but the ring holds: legs in the air, kicking, and back up with a plop. When
+  the girl swims beside her, a tap and she holds on and is towed along until she lets go.
+- **Turtle** (`schildpad`; the village has its own). A small crab climbs on its back and rides, claw up like a captain. If the turtle
+  tucks in, the crab knocks on the shell until it comes out. Not the companion crab: one of its own.
+- **Ice cream man**: asked again while she still holds one, he puts another scoop on top, up to five, wobbling more each time. The
+  top one falls and lands on the unicorn's horn (U; without: on his own nose).
+- Leave: crab fisher, fisherwoman, grandpa, snorkeller, seals, crab, dancers, guitarist, Ko, the father and his toddler, small crabs, sandpipers.
+
+## 2. Candy island (regenboog)
+
+- **Alpaca 1**: every tap a new hairdo from its own fluff: a quiff, a mohawk, all of it over its eyes; it shakes, back to normal.
+- **Alpaca 2**: chews, and blows a gum bubble, bigger with each tap, until its feet leave the ground; pop, and it sits down, gum on its nose.
+- **Marshmallow sheep 1**: goes flat as a pancake under your finger and springs up taller than it was, wobbling.
+- **Marshmallow sheep 2**: sticky. It sticks to the first sheep and they trot on as one long sheep with eight legs until they plop apart.
+- **Maypole child 1** runs the wrong way round: the ribbons knot into a huge bow at the pole; everybody turns back and it undoes itself.
+- **Maypole child 2** has very full cheeks: tries to say hello and cannot; a gumball rolls out, and another.
+- **Flamingo 1** changes legs, changes back, then lifts both at once: splash.
+- **Flamingo 2** ties its neck in a loose loop to look at you upside down, and has to think how it goes back.
+- **Snail 1** shuts a tiny door in its lollipop house, and a light goes on inside; knock and the light goes out.
+- **Snail 2** draws with its sugar trail: a heart, slowly, while you watch.
+- **Floss man**: a tap while she already has floss: it sticks to his lip as a splendid moustache, and he twirls it.
+- Leave: monkey, parrot, rabbit, birds, bears.
+
+## 3. Snow (sneeuw)
+
+- **Reindeer 1**: its nose is a lamp. A tap turns it on; tapped again it blinks; it lights up the snow round it in the evening.
+- **Reindeer 2**: its antlers are tangled in a string of fairy lights; every tap lights the next colour, each with a note.
+- **Reindeer 3** goes onto the ice, proud: four legs slide four ways; it gets up very carefully.
+- **Penguin 1** slides on its belly into the others: they go over like skittles and stand up again in a row.
+- **Penguin 2** brings her a pebble, its prettiest, and waits. Take it and it stands taller. The next one is a bigger pebble.
+- **Penguin 3** walks right behind her in her step, and stops when she stops, looking at the sky.
+- **Mother and chick**: the chick climbs on her feet and is walked along on them; tapped, it tries the same with the girl's feet.
+- Leave: Santa.
+
+## 4. Castle (kasteel, kasteelzaal)
+
+- **Mill mouse**: falls into the flour sack and comes out white, only two eyes; it frightens itself in the mill's window.
+- **Moat swan 1** lifts its wings as sails and the wind takes it round the moat, faster than it meant.
+- **Moat swan 2** draws itself up to sing, very graciously, and out comes a horn like a ferry's. The trumpeter answers.
+- **Rose keeper** clips a bush into a shape with every tap: a ball, a heart, a unicorn; one snip too many and there is one leaf left. It grows back.
+- **Window animals**: the chick pops out like a cuckoo from a clock; the owl appears in a nightcap and draws the curtain; the squirrel
+  drops a nut that goes ding below.
+- **18 feast guests**: people and animals she knows from the islands. Each does a small piece of its own joke at the feast, as far as
+  its drawings allow (the dog howls to the accordion, the alpaca's bubble). A guest without one asks her for a dance: one turn, hand in hand.
+- **Cygnets**, once home: tapped, the one who strays leaves the row and comes back proudly with something: a petal, a feather, a paper crown.
+- Leave: dragon, king, knight, jester, lady, peacock, swans, the stable, toymaker, trumpeter, rabbit.
+
+## 5. Meadow (wei)
+
+- **Farmer** (`boer`): the enormous turnip. He pulls, it does not move; she helps; her sister helps; the unicorn helps (U; without: the
+  goat pulls): pop, and all sit on the ground with a turnip as big as the barrow.
+- **Cow**: licks her, and her hair (or hat) stands straight up for a while.
+- **Calf** practises: a squeak, a bit of a moo, then one so big that it falls on its bottom.
+- **Piglet 1** gets stuck under the fence, its behind wiggling; pull the tail: pop. **Piglet 2**'s tail pulls straight and springs back
+  into a curl, boing, and it goes round once with it.
+- **Hen 1** sits, strains, and looks astonished at the egg under her. **Hen 2** takes a dust bath and comes out as a round ball of fluff.
+- **Goat** eats what it should not: the farmer's hat, a tin can; after that every step goes clank until it spits it out.
+- **Farm peacock**: its fan makes so much wind that the hens roll over; they come back for more.
+- **Sheep 2**: its wool grows back in a poodle's cut, and it is very pleased with it. **Corn rabbit**: the third time it breaks its corn cob in
+  two and holds out the bigger half.
+- Leave: football boys (rebuilt 2026-12-22), lamb, otter, baker, painter, flute player, gardener, scarecrow, chicks, giant.
+
+## 6. Forest (bos)
+
+- **Deer**: birds land on its antlers, one per tap, until it is as full as a tree and dares not move; then it breathes out and they fly.
+- **Squirrel 1** forgot where its acorn is: digs up a sock, a stone, a spoon, and finds it in its own cheek.
+- **Squirrel 2** stuffs one acorn in its cheeks per tap until its head does not fit through its hole.
+- **Treehouse squirrel** juggles acorns, one more per tap, until they all come down on its head.
+- **Boar** rubs its behind against a tree: the whole tree shakes and the piglets vanish under leaves; two snouts come out.
+- Leave: hedgehog, owls, witch, harpist, woodpecker, travelling squirrel, ladybirds, caterpillars.
+
+## 7. The rest
+
+- **Walrus** (diepzee) drums on his belly; the fish bounce to it.
+- **Scan operator** (mri) waves, and on her screen her hand waves back in bones.
+- Leave the traffic islands: Oscar wants no effects there.
