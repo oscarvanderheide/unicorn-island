@@ -1,6 +1,7 @@
 // Things of the paper world that she holds or that stand about, cut by the same scissors as the animals (see STYLE.md):
 // few round pieces of sugar paper on a white card. Where a thing has a front it faces right. The sheet is animals.html.
 import { E, S, C, U, P, piece, ink, line, eye } from './cut.js';
+import { drawMan, ARMS } from './watchercards.js';
 
 const DARK = '#33262E',
   PI = Math.PI;
@@ -956,157 +957,18 @@ function drawDenappel(g) {
     [30, 8]
   ]);
 }
-/** a birdwatcher who fell out of a tree: 0 tumbling, arms up; 1 sitting, dazed, little stars; 2 up again, waving */
+/** a birdwatcher who fell out of a tree: 0 tumbling, arms up; 1 sitting, dazed, little stars; 2 up again, waving; 3 peeking
+ *  (the man himself: watchercards.js) */
+const FELL = [
+  { legs: 'spread', arms: ARMS.up, mouth: 'o' },
+  { legs: 'sit', eyes: 'dazed' },
+  { arms: ARMS.wave },
+  { arms: ARMS.eyes, glasses: 'eyes' }
+];
 function drawVogelaar(g, f) {
-  const coat = '#7FA676',
-    coat2 = '#5F8A5E',
-    skin = '#F2C8A8',
-    hat = '#B8925E',
-    shorts = '#C9A36E',
-    boots = '#6B4B33';
-  const sit = f === 1,
-    body = sit ? 118 : 96;
-  if (sit) {
-    piece(
-      g,
-      shorts,
-      round(
-        [
-          [44, 148],
-          [96, 148],
-          [104, 170],
-          [40, 170]
-        ],
-        8
-      )
-    );
-    piece(g, boots, E(112, 172, 12, 8));
-    piece(g, boots, E(30, 172, 12, 8));
-  } else {
-    for (const s of [-1, 1]) {
-      piece(
-        g,
-        shorts,
-        round(
-          [
-            [70 + s * 4, 140],
-            [70 + s * 22, 140],
-            [70 + s * (f ? 22 : 30), 172],
-            [70 + s * (f ? 8 : 14), 172]
-          ],
-          6
-        )
-      );
-      piece(g, boots, E(70 + s * (f ? 15 : 24), 178, 11, 7));
-    }
-  }
-  piece(
-    g,
-    coat,
-    round(
-      [
-        [42, body],
-        [98, body],
-        [104, body + 50],
-        [36, body + 50]
-      ],
-      16
-    )
-  );
-  if (f === 0) {
-    line(g, coat2, 12, [
-      [46, body + 8],
-      [26, body - 30]
-    ]);
-    line(g, coat2, 12, [
-      [94, body + 8],
-      [114, body - 30]
-    ]);
-    piece(g, skin, E(24, body - 36, 8, 8));
-    piece(g, skin, E(116, body - 36, 8, 8));
-  } else if (f === 2) {
-    line(g, coat2, 12, [
-      [94, body + 8],
-      [118, body - 24]
-    ]);
-    piece(g, skin, E(120, body - 30, 8, 8));
-    line(g, coat2, 12, [
-      [46, body + 10],
-      [38, body + 44]
-    ]);
-  } else if (f !== 3) {
-    line(g, coat2, 12, [
-      [46, body + 10],
-      [34, body + 40]
-    ]);
-    line(g, coat2, 12, [
-      [94, body + 10],
-      [106, body + 40]
-    ]);
-  }
-  if (f !== 3) piece(
-    g,
-    '#33262E',
-    round(
-      [
-        [56, body + 14],
-        [84, body + 14],
-        [84, body + 26],
-        [56, body + 26]
-      ],
-      4
-    )
-  );
-  // the binoculars on his chest (peeking: up at his eyes, below)
-  if (f !== 3) {
-    ink(g, '#8FB8C8', E(62, body + 20, 4, 4));
-    ink(g, '#8FB8C8', E(78, body + 20, 4, 4));
-  }
-  const hy = body - 26;
-  piece(g, skin, E(70, hy, 24, 24));
-  eye(g, 61, hy + 2, f === 1 ? 2.6 : 3.6);
-  eye(g, 79, hy + 2, f === 1 ? 2.6 : 3.6);
-  cheek(g, 70, hy + 12, 6, 3.5);
-  if (f === 0) ink(g, '#33262E', E(70, hy + 14, 5, 6));
-  else
-    line(g, '#33262E', 2.4, [
-      [63, hy + 13],
-      [70, hy + 16],
-      [77, hy + 13]
-    ]);
-  piece(g, hat, U(E(70, hy - 16, 26, 7), E(70, hy - 22, 18, 12)));
-  if (f === 3) {
-    // peeking: the binoculars up at his eyes, a hand round each barrel (watcher.js: hiding on every island)
-    line(g, coat2, 12, [
-      [46, body + 8],
-      [44, hy + 12]
-    ]);
-    line(g, coat2, 12, [
-      [94, body + 8],
-      [96, hy + 12]
-    ]);
-    piece(
-      g,
-      '#33262E',
-      round(
-        [
-          [50, hy - 7],
-          [90, hy - 7],
-          [90, hy + 11],
-          [50, hy + 11]
-        ],
-        6
-      )
-    );
-    piece(g, '#4A3A42', E(60, hy + 2, 9, 9), 0.5);
-    piece(g, '#4A3A42', E(80, hy + 2, 9, 9), 0.5);
-    ink(g, '#8FB8C8', E(60, hy + 2, 6, 6));
-    ink(g, '#8FB8C8', E(80, hy + 2, 6, 6));
-    ink(g, '#FFFFFF', E(58, hy, 2, 2));
-    ink(g, '#FFFFFF', E(78, hy, 2, 2));
-    piece(g, skin, E(46, hy + 8, 8, 8));
-    piece(g, skin, E(94, hy + 8, 8, 8));
-  }
+  drawMan(g, FELL[f]);
+  // (little stars round his head)
+  const hy = 92;
   if (f === 1)
     for (const [x, y] of [
       [40, hy - 38],

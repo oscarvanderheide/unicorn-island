@@ -43,7 +43,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | --- | --- | --- |
 | her baby unicorn | the place decides (`unipet.js`). A tap: leans against her to be scratched, more with every tap, until she steps aside and it topples; by flowers: petals on its nose; at smooth water: a fright at its own reflection; beside somebody asleep: tiptoes, and freezes if tapped. On a toy, ridden or in the water: the old hop | own |
 | the sisters | floss together | own |
-| the birdwatcher (every island) | pops up startled, waves, ducks away | own |
+| the birdwatcher (every island) | he is looking for a unicorn and always looks the other way from hers (`watcher.js`). Asked, he holds up his own drawing of one. Village: his bush gets up on two boots and tiptoes off; tapped on the way it is just a bush | own |
 
 ## Village (dorp)
 
