@@ -129,7 +129,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | ice cream man | a scoop on top each time she asks, up to five; the top one lands on the unicorn's horn, or his own nose | own |
 | lifeguard (badmeester) | two enormous eyes in the binoculars; whistles, and hands go up all over the bay | own |
 | sunbather (zonnebader) | a pale book on a pink tummy; shuffles out of her shade, towel and all | own |
-| guitarist, dancers | concert, salsa and rumba | own |
+| guitarist, dancers (`beachclub.js`; on the sheet people2.html) | concert, salsa and rumba: they sway to her, laugh, sip | own |
 | captain Ko | horn, hat, telescope, wheel, cannon | own |
 | father, toddler | dozes until she brings his sock; pours sand and claps for the castle (`beachkit.js`) | own |
 
