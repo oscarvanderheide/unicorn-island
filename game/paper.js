@@ -435,6 +435,7 @@ let shot = SHOT0,
   camYaw = 0,
   shotChanges = 0,
   lens = null,
+  anchored = false,
   nudge = false; // (nudge: for this frame, the sky button wiggles to be noticed)   // (lens: a set's wish for this frame only, S.lens: say a deeper sharp part while something far off matters)
 const cam = { ...SHOT0 }; // what the camera is doing right now: on its way to `shot`
 const inZone = (s, x, z, pad = 0) =>
@@ -8635,6 +8636,13 @@ function frame(now) {
           }
         : null;
     const base = lens ? { ...shot, ...lens } : shot;
+    // (a lens with `anchor`: it leans towards its own ax, az. Coming from a shot that simply follows her (fx, fz 1), whose
+    //  ax, az say nothing, those are taken over at once and kept until it follows her again: gliding there from wherever they
+    //  were swings the picture the wrong way first)
+    if (lens?.anchor) anchored = true;
+    else if (cam.fx > 0.995 && cam.fz > 0.995) anchored = false;
+    const holdAt = lens?.anchor ? [lens.ax, lens.az] : anchored && shot.fx === 1 && shot.fz === 1 ? [cam.ax, cam.az] : null;
+    if (lens?.anchor && cam.fx > 0.995 && cam.fz > 0.995) [cam.ax, cam.az] = holdAt;
     lens = null;
     if (reveal && ((playing && playing.shot) || flight.on)) reveal = null;
     if (reveal && (reveal.t += dt) > REVEAL.hold + REVEAL.glide) reveal = null;
@@ -8665,7 +8673,12 @@ function frame(now) {
           );
     for (const n of SHOT_KEYS) {
       // (the turn round her goes the short way: a shot that circles her, the cake's stair, may leave it a whole turn on)
-      const w = n === 'yaw' ? want.yaw + Math.PI * 2 * Math.round((cam.yaw - want.yaw) / (Math.PI * 2)) : want[n];
+      const w =
+        n === 'yaw'
+          ? want.yaw + Math.PI * 2 * Math.round((cam.yaw - want.yaw) / (Math.PI * 2))
+          : holdAt && (n === 'ax' || n === 'az')
+            ? holdAt[n === 'ax' ? 0 : 1]
+            : want[n];
       cam[n] += (w - cam[n]) * k;
     } // (a toy may bring its own way of looking: the balloon pulls the camera far back)
     const vw = portrait ? cam.tall : cam.span,

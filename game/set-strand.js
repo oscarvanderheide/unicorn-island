@@ -378,11 +378,12 @@ export default {
         }
       }
     };
-    const perchX = JT.x0 + 0.07;
-    post(perchX, JT.z0);
+    post(JT.x0 + 0.07, JT.z0);
+    // (the gull's post: one of the row, far enough from her hat to be seen, and from her pail to have to walk to it)
+    const perchX = JT.x1 - 0.06 - 14 * 1.55;
     const jettyFolk = {
       krabber: crabber(S, -10, JT.z1 + 0.04, DECK),
-      visvrouw: fisherwoman(S, JT.x0 + 0.48, JT.z1 - 0.45, -1, [perchX, JT.z0, DECK + 0.2])
+      visvrouw: fisherwoman(S, JT.x0 + 0.48, JT.z1 - 0.45, -1, [perchX, JT.z0, DECK + 0.2], [JT.x0 + 1.08, JT.z0 + 0.34, DECK])
     };
     // between them, the rod she can fish with herself, three loose planks, and the fish that leap over (pierplay.js)
     const rod = pierRod(S, ROD, DECK, JT.z1 - 0.3, JT.z1),

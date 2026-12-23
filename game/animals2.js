@@ -540,6 +540,137 @@ function drawMeeuw(g, f) {
   g.restore();
 }
 
+// the gull of the fishing jetty (steiger.js), the same bird with a face for getting away with it. 0-3 as above; 4 stands with a
+// fish's tail sticking out of its beak; 5 looks the other way, all innocence, the tail still out; 6 the same, but its eye comes
+// back to see whether you still look; 7-8 the tail goes in; 9 it is down (a lump in its neck, eyes shut); 10-11 on tiptoe, low;
+// 12 caught: it looks straight at you; 13 looks the other way with nothing in its beak; 14-15 flies with
+// the tail out, 16-17 with the whole fish
+const GULL = { body: WHITE, wing: '#AEBBC6', tip: '#4B3D3D', beak: '#E2803E', leg2: '#C96A2E', fish: '#7FA9CC', fish2: '#5F8BB3' };
+/** the tail end of a fish out of the beak: `out` 1 all of it, 0 only the fin's points */
+function gullTail(g, out) {
+  const x = 12 + out * 22;
+  if (out > 0.4) piece(g, GULL.fish, C(16, 3, x + 6, 6, 7, 5));
+  piece(
+    g,
+    GULL.fish,
+    P([
+      [x + 2, 6],
+      [x + 22, -11],
+      [x + 18, 6],
+      [x + 24, 22]
+    ])
+  );
+  for (const s of [-1, 1])
+    line(g, GULL.fish2, 1.8, [
+      [x + 9, 6 + s * 2],
+      [x + 17, 5 + s * 9]
+    ]);
+}
+/** the fish in the fisherwoman's pail: all that shows is its tail, up in the air */
+function drawEmmervis(g) {
+  piece(g, GULL.fish, U(C(28, 56, 28, 30, 8, 5), P([[28, 36], [10, 11], [28, 17], [46, 11]])));
+  for (const s of [-1, 1])
+    line(g, GULL.fish2, 1.8, [
+      [28 + s * 3, 27],
+      [28 + s * 9, 18]
+    ]);
+}
+/** its head at (x, y): dir -1 looks back over its shoulder, up: tilted (radians), tail: gullTail's `out`, eyes: '' | 'peek' | 'shut' */
+function gullHead(g, x, y, { dir = 1, up = 0, tail = null, eyes = '', gape = 0 } = {}) {
+  g.save();
+  g.translate(x, y);
+  g.scale(dir, 1);
+  g.rotate(-up);
+  if (gape) piece(g, GULL.leg2, S([[10, 4], [29, 9 + gape], [27, 12 + gape], [9, 12]]), 0.6);
+  if (tail != null) gullTail(g, tail);
+  piece(g, GULL.beak, S([[12, -5], [32, 1], [33, 4], [12, 8]]), 0.6);
+  if (eyes === 'shut') shut(g, 4, -3, 5.4);
+  else {
+    ink(g, WHITE, E(4, -4, 7.6, 8.2));
+    line(g, 'rgba(75,61,61,.35)', 1.2, arc(4, -4, 7.6, 0, 2 * PI, 16));
+    if (eyes === 'peek') eye(g, 0, -1.5, 4.4);
+    else if (eyes === 'up') eye(g, 6.5, -7, 4.4);
+    else eye(g, 6, -3, 4.4);
+  }
+  cheek(g, -1, 9, 5.5, 4);
+  g.restore();
+}
+function drawSteigermeeuw(g, f) {
+  if (f < 4) return drawMeeuw(g, f);
+  if (f > 13) {
+    const up = f % 2 === 0,
+      y = 68 + (up ? 4 : -3);
+    drawMeeuw(g, up ? 1 : 2);
+    g.save();
+    g.translate(126, y);
+    if (f < 16) gullTail(g, 0.7);
+    else
+      piece(
+        g,
+        GULL.fish,
+        U(
+          E(27, 9, 7, 16, 0.12),
+          P([
+            [25, 20],
+            [17, 36],
+            [32, 36]
+          ])
+        )
+      );
+    piece(g, GULL.beak, S([[12, -5], [32, 1], [33, 4], [12, 8]]), 0.6);
+    g.restore();
+    return;
+  }
+  const k = GULL,
+    creep = f === 10 || f === 11,
+    away = f === 5 || f === 6 || f === 13,
+    low = creep ? 9 : f === 12 ? 4 : 0;
+  // the legs: straight, or on tiptoe, wide and closed
+  const legs = f === 10 ? [[74, 70, 4], [104, 112, 4]] : f === 11 ? [[86, 88, 4], [95, 95, 4]] : [[84, 84, 0], [96, 96, 0]];
+  legs.forEach(([a, b, t], i) => {
+    const c = i ? k.beak : k.leg2;
+    piece(g, c, C(84 + i * 12, 112 + low * 0.5, b, 130 - t, 2.2));
+    if (t) piece(g, c, E(b + 4, 133, 5.5, 3));
+    else piece(g, c, E(b + 4, 133, 8, 3));
+  });
+  g.save();
+  g.translate(0, low);
+  if (creep) {
+    g.translate(82, 94);
+    g.rotate(0.1);
+    g.translate(-82, -94);
+  }
+  piece(g, k.tip, S([[44, 90], [14, 92], [14, 92], [20, 104], [46, 104]]));
+  const [hx, hy] = away ? [110, 44] : f === 7 ? [118, 48] : f === 8 ? [116, 44] : f === 9 ? [117, 56] : creep ? [130, 74] : f === 12 ? [116, 54] : [116, 58];
+  piece(g, k.body, U(E(82, 94, 40, 23, -0.1), C(104, 86, hx, hy, 16, 17), f === 9 ? E(120, 80, 13, 11) : E(104, 86, 16, 16)));
+  piece(g, k.wing, S([[100, 86], [94, 104], [62, 110], [30, 100], [30, 100], [62, 84]]), 0.7);
+  if (away) gullHead(g, hx, hy, { dir: -1, up: 0.32, tail: f === 13 ? null : 1, eyes: f === 6 ? 'peek' : 'up' });
+  else if (f === 12) {
+    // straight at you
+    for (const s of [-1, 1]) {
+      ink(g, WHITE, E(hx + s * 8.5, hy - 4, 8, 9));
+      line(g, 'rgba(75,61,61,.45)', 1.3, arc(hx + s * 8.5, hy - 4, 8.3, 0, 2 * PI, 16));
+      eye(g, hx + s * 8, hy - 3.5, 4.6);
+    }
+    piece(g, k.beak, S([[hx - 7, hy + 5], [hx, hy + 2], [hx + 7, hy + 5], [hx, hy + 17]]), 0.6);
+  } else
+    gullHead(
+      g,
+      hx,
+      hy,
+      f === 4
+        ? { tail: 1 }
+        : f === 7
+          ? { up: 0.45, tail: 0.55, gape: 3 }
+          : f === 8
+            ? { up: 0.75, tail: 0, gape: 1 }
+            : f === 9
+              ? { up: 0.1, eyes: 'shut' }
+              : { up: 0.02 }
+    );
+  g.restore();
+}
+
 // the little sea turtle, from the side: a green shell with paler plates, flippers, a round head.
 // 0 stands, 1-2 walk (flippers forward and back), 3 has tucked herself into her shell: two eyes look out of the dark
 function drawSchildpad(g, f) {
@@ -2237,6 +2368,18 @@ export const ANIMALS2 = {
     does: ['claws up', 'left high', 'right high', 'dug in']
   },
   meeuw: { w: 180, h: 148, draw: drawMeeuw, frames: 4, size: 0.7, does: ['stand', 'wings up', 'wings down', 'fish'] },
+  emmervis: { w: 56, h: 64, draw: drawEmmervis, frames: 1, size: 0.3, thing: true, does: ['tail'] },
+  steigermeeuw: {
+    w: 180,
+    h: 148,
+    draw: drawSteigermeeuw,
+    frames: 18,
+    still: true,
+    size: 0.7,
+    does: [
+      'stand', 'wings up', 'wings down', 'fish', 'tail out', 'innocent', 'innocent, peeks', 'slurp', 'slurp', 'swallowed',
+      'tiptoe', 'tiptoe', 'caught', 'innocent, nothing', 'flies, tail', 'flies, tail', 'flies, fish', 'flies, fish']
+  },
   schildpad: { w: 190, h: 128, draw: drawSchildpad, frames: 4, size: 0.5, does: ['stand', 'walk', 'walk', 'tucked'] },
   landschildpad: {
     w: 222,
