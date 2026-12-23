@@ -3016,7 +3016,7 @@ export const ANIMALS2 = {
     h: 140,
     draw: drawKapiteinkrab,
     frames: 7,
-    size: 0.36,
+    size: 0.54,
     does: ['dug in', 'scuttle', 'scuttle', 'points', 'knock', 'knocks', 'there it is']
   },
   baaimeeuw: {
@@ -3056,7 +3056,8 @@ export const ANIMALS2 = {
       'flies, fish'
     ]
   },
-  schildpad: { w: 190, h: 128, draw: drawSchildpad, frames: 4, size: 0.5, does: ['stand', 'walk', 'walk', 'tucked'] },
+  // (2026-12-23: half as big again, its captain with it: seen without a closer look)
+  schildpad: { w: 190, h: 128, draw: drawSchildpad, frames: 4, size: 0.75, does: ['stand', 'walk', 'walk', 'tucked'] },
   landschildpad: {
     w: 222,
     h: 132,
@@ -3132,7 +3133,7 @@ export const ANIMALS2 = {
     h: 144,
     draw: drawLollyslak,
     frames: 8,
-    size: 0.5,
+    size: 0.85, // (its door and the light behind it are to be seen without a closer look)
     does: ['out', 'crawls', 'hidden', 'peeks', 'door open', 'door shut', 'light on', 'looks out']
   },
   gomvis: { w: 180, h: 124, draw: drawGomvis, frames: 3, size: 0.4, does: ['swims', 'flips', 'leaps'] },
@@ -3141,7 +3142,7 @@ export const ANIMALS2 = {
     h: 164,
     draw: drawSpekschaap,
     frames: 11,
-    size: 0.7,
+    size: 1.05, // (flat as a pancake or stuck together: to be seen without a closer look)
     does: [
       ...['stands', 'walk', 'walk', 'bounces', 'pancake', 'half flat', 'tall'],
       ...['stuck', 'stuck', 'pulls', 'foot stuck']

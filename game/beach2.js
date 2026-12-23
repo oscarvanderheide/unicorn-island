@@ -1004,7 +1004,7 @@ export function vendor(S, who, item, x, z, fr, o = {}) {
           const h = S.hand();
           it.x = h.x + girl.face * 0.04;
           it.z = h.z + 0.05;
-          it.floatY = it.y = h.y - 0.15;
+          it.floatY = it.y = h.y - (o.grip || 0.15);
           it.face = girl.face;
           it.with = girl;
           o.card?.(it);
@@ -1022,6 +1022,7 @@ export function iceCream(S, x, z) {
     fr = { rest: 0, make: 1, give: 2, wave: 3, more: 1, put: 4, dear: 5, nose: 6, lick: 7 },
     me = vendor(S, 'ijsverkoper', 'ijstoren', x, z, fr, {
       kind: 'ijsje',
+      grip: 0.27,
       again: () => more(),
       // (which drawing of the cone: how many scoops, and which way it hangs just now)
       card: it => it.setFrame(n - 2 + (bend > 0.33 ? 4 : bend < -0.33 ? 8 : 0)),
@@ -1034,7 +1035,7 @@ export function iceCream(S, x, z) {
     { f } = me,
     MAX = 5,
     ball = S.figure('ijsbol', CARDS3.ijsbol),
-    horn = glued(uni, fr => babyHeadPoint(177, 40, fr), 0.17, [0.5, 0.78], 0.12, 0.018);
+    horn = glued(uni, fr => babyHeadPoint(177, 40, fr), 0.27, [0.5, 0.78], 0.12, 0.018);
   ball.thing = true;
   ball.g.visible = false;
   ball.turns = 0;
@@ -1049,8 +1050,7 @@ export function iceCream(S, x, z) {
     onHorn = 0,
     horns = 0,
     noses = 0,
-    offLater = 0,
-    look = 0;
+    offLater = 0;
   const go = m => {
     mode = m;
     t = 0;
@@ -1075,14 +1075,19 @@ export function iceCream(S, x, z) {
   /** the top of her tower */
   const top = () => {
     const h = S.hand();
-    return [h.x + girl.face * 0.04, h.y - 0.15 + 0.155 + (n - 0.4) * 0.0496, h.z + 0.07];
+    return [h.x + girl.face * 0.04, h.y - 0.27 + (0.155 + (n - 0.4) * 0.0496) * 1.8, h.z + 0.07];
   };
   const throwBall = (from, to, secs, high, then) => {
     fly = { from, to, secs, high, then, t: 0 };
     ball.g.visible = true;
   };
   const uniHere = () =>
-    uni.g.visible && !uni.away && !uni.busy && !S.riding() && !uni.perched && Math.hypot(uni.x - girl.x, uni.z - girl.z) < 2.6;
+    uni.g.visible &&
+    !uni.away &&
+    !uni.busy &&
+    !S.riding() &&
+    !uni.perched &&
+    Math.hypot(uni.x - girl.x, uni.z - girl.z) < 2.6;
   const drop = () => {
     n--;
     ball.setFrame(MAX - 1);
@@ -1107,7 +1112,6 @@ export function iceCream(S, x, z) {
           uni.hopV = 1.4;
           sfx.pop();
           go(null);
-          look = 3;
         }
       );
       go('dear');
@@ -1125,7 +1129,6 @@ export function iceCream(S, x, z) {
           sfx.pop();
           f.hopV = 1;
           go('nose');
-          look = 4;
         }
       );
       go('dear');
@@ -1135,7 +1138,16 @@ export function iceCream(S, x, z) {
   const step0 = me.step;
   return {
     ...me,
-    state: () => ({ ...me.state(), more: mode, scoops: n, horn: onHorn > 0, horns, noses, flying: !!fly, frame: f.frame }),
+    state: () => ({
+      ...me.state(),
+      more: mode,
+      scoops: n,
+      horn: onHorn > 0,
+      horns,
+      noses,
+      flying: !!fly,
+      frame: f.frame
+    }),
     step(e) {
       const { dt } = e;
       step0(e);
@@ -1145,7 +1157,8 @@ export function iceCream(S, x, z) {
       wind += dt * (n === MAX ? 7.5 : 5.2);
       shake = Math.max(0, shake - dt * 0.7);
       const calm = [0, 0, 0, 0.36, 0.6, 1][n];
-      bend = Math.sin(wind) * Math.min(1, calm * (mode === 'dear' || girl.walking ? 1.3 : 0.85) + (n > 2 ? shake * 0.6 : 0));
+      bend =
+        Math.sin(wind) * Math.min(1, calm * (mode === 'dear' || girl.walking ? 1.3 : 0.85) + (n > 2 ? shake * 0.6 : 0));
       if (mode === 'more' && t > 0.9) {
         go('put');
         sfx.peep();
@@ -1154,27 +1167,20 @@ export function iceCream(S, x, z) {
       } else if (mode === 'put' && t <= 0.6 && !fly) {
         const p = f.point([272, 74]);
         ball.x = p.x;
-        ball.floatY = ball.y = p.y - 0.07;
+        ball.floatY = ball.y = p.y - 0.13;
         ball.z = f.z + 0.06;
         ball.g.visible = f.frame === fr.put;
       } else if (mode === 'put' && !fly) {
         ball.g.visible = false;
         if (!near() || S.playing()) go(null);
         else
-          throwBall(
-            [f.point([272, 74]).x, f.point([272, 74]).y, f.z + 0.06],
-            top,
-            0.45,
-            0.28,
-            () => {
-              if (!me.held()) return go(null);
-              n++;
-              shake = 1;
-              sfx.hop();
-              look = 2.4;
-              go(n === MAX ? 'dear' : null);
-            }
-          );
+          throwBall([f.point([272, 74]).x, f.point([272, 74]).y, f.z + 0.06], top, 0.45, 0.28, () => {
+            if (!me.held()) return go(null);
+            n++;
+            shake = 1;
+            sfx.hop();
+            go(n === MAX ? 'dear' : null);
+          });
       } else if (mode === 'dear' && n === MAX && !fly) {
         // one too many: everybody holds their breath
         if (uniHere()) uni.stay = 2;
@@ -1189,7 +1195,7 @@ export function iceCream(S, x, z) {
         const k = Math.min(1, fly.t / fly.secs),
           q = typeof fly.to === 'function' ? fly.to() : fly.to;
         ball.x = fly.from[0] + (q[0] - fly.from[0]) * k;
-        ball.floatY = ball.y = fly.from[1] + (q[1] - fly.from[1]) * k + Math.sin(k * Math.PI) * fly.high - 0.07;
+        ball.floatY = ball.y = fly.from[1] + (q[1] - fly.from[1]) * k + Math.sin(k * Math.PI) * fly.high - 0.13;
         ball.z = fly.from[2] + (q[2] - fly.from[2]) * k;
         if (k >= 1) {
           const { then } = fly;
@@ -1211,9 +1217,6 @@ export function iceCream(S, x, z) {
           horn.off();
         }
       }
-      if (look > 0) look -= dt;
-      if ((mode || look > 0 || fly) && !S.playing() && near())
-        S.lens({ anchor: true, span: 5.4, tall: 4.4, rise: 0.2, ax: f.x + 0.9, az: f.z + 0.5, fx: 0.4, fz: 0.4, ly: 0.32, min: 3.6 });
     }
   };
 }
@@ -1240,10 +1243,8 @@ export function lifeguard(S, x, z, { hands, gull, post }) {
     seen = 0, // (how long her last look at you still counts: the next tap blows the whistle)
     held = 'her', // her | gull
     missing = 0, // she looks at the end of her cord
-    look = 0, // how long the camera still stands back over the bay
     alone = 0;
-  const LOOK = 7.4, // first whoever whistles, then down over the bay, where the hands go up
-    WHO = 1.3;
+  const LOOK = 7.4; // how long the hands in the bay are up
   const go = m => {
     mode = m;
     t = 0;
@@ -1254,11 +1255,8 @@ export function lifeguard(S, x, z, { hands, gull, post }) {
     const p = f.point([126, 150]);
     return [p.x + 0.42, wz + 0.14, p.y - 0.4];
   };
-  let stood = [0, 0];
   const up = () => {
     hands();
-    look = LOOK;
-    stood = [girl.x, girl.z];
   };
   const visit = {
     tap() {
@@ -1344,7 +1342,7 @@ export function lifeguard(S, x, z, { hands, gull, post }) {
     );
   return {
     f,
-    state: () => ({ looks, blows, mode, held, frame: f.frame, look }),
+    state: () => ({ looks, blows, mode, held, frame: f.frame }),
     step({ dt }) {
       t += dt;
       if (seen > 0) seen -= dt;
@@ -1362,17 +1360,8 @@ export function lifeguard(S, x, z, { hands, gull, post }) {
         else gull.home();
       }
       gull.f.with = gull.away() && gull.flying() ? f : null;
-      if (look > 0) {
-        look -= dt;
-        // (she walks on: the camera comes along)
-        if (Math.hypot(girl.x - stood[0], girl.z - stood[1]) > 0.8) look = 0;
-      }
-      if (S.playing() || !near(13)) return;
-      if (look > 0 && look < LOOK - WHO) {
-        const [ax, az] = S.at([8.1, 14.3]);
-        S.lens({ anchor: true, span: 12.6, tall: 12, rise: 0.4, riseTall: 0.6, ax, az, fx: 0, fz: 0, ly: -0.1, range: 5, dof: 0.4 });
-      } else if ((near(7) && (mode === 'eyes' || look > 0 || missing > 0)) || (gull.away() && gull.flying() && near(6)))
-        S.lens({ anchor: true, span: 6.8, tall: 4.8, rise: 0.17, ax: wx, az: wz + 0.3, fx: 0.25, fz: 0.2, ly: 0.62, min: 4, range: 2.5, dof: 0.6 });
+      // (the camera stays where it is; only the water with the hands in it is sharp for a moment)
+      if (mode === 'blow' && near(13) && !S.playing()) S.lens({ range: 5 });
     }
   };
 }
@@ -1438,7 +1427,8 @@ export function sunbather(S, x, z, lane) {
     }
     return null;
   };
-  const inWay = (q, a, b) => q?.g?.visible && Math.abs(q.z - wz) < 0.62 && q.x > Math.min(a, b) - 1.15 && q.x < Math.max(a, b) + 1.15;
+  const inWay = (q, a, b) =>
+    q?.g?.visible && Math.abs(q.z - wz) < 0.62 && q.x > Math.min(a, b) - 1.15 && q.x < Math.max(a, b) + 1.15;
   const shove = goal => {
     if (Math.abs(goal - f.x) < 0.25 || inWay(S.uni, f.x, goal) || inWay(girl, f.x, goal)) return false;
     mode = 'shuffle';
@@ -1461,8 +1451,6 @@ export function sunbather(S, x, z, lane) {
         if (cross(2.9)) sfx.giggle();
         if (cross(4.8)) sfx.rustle();
         if (t > 4.8) mode = null;
-        if (!S.playing() && Math.hypot(girl.x - f.x, girl.z - f.z) < 6)
-          S.lens({ anchor: true, span: 6, tall: 4.4, rise: 0.34, ax: f.x, az: f.z + 0.35, fx: 0.25, fz: 0.25, ly: 0, min: 4 });
         return;
       }
       if (mode === 'shuffle') {
@@ -1472,7 +1460,6 @@ export function sunbather(S, x, z, lane) {
           k = Math.min(1, (t / 0.5 - i) / 0.55),
           e = i >= n ? 1 : (i + k * k * (3 - 2 * k)) / n;
         if (Math.floor(was / 0.5) !== i && i < n) sfx.rustle();
-        // (no closer look here: this starts because she stands there, and the picture only moves after a tap)
         f.x = from + (to - from) * e;
         place();
         if (i >= n) {

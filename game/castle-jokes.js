@@ -5,7 +5,7 @@ import { THREE, paper } from './kit.js';
 import { PEOPLE2 } from './people2.js';
 import { ANIMALS2 } from './animals2.js';
 import { CASTLECARDS } from './castlecards.js';
-import { closer, bubbleGum } from './candy-jokes.js';
+import { bubbleGum } from './candy-jokes.js';
 import { glued } from './gifts.js';
 import { HATS } from './pondfolk.js';
 
@@ -65,8 +65,6 @@ export function roseKeeper(S, x, z, bx, bz) {
     if (mode) more = 1;
     else start();
   };
-  /** close by, the two of them with her beside them */
-  const view = () => closer(S, b, { ax: b.x + 0.35, span: 6.8, tall: 5.4, ly: 1.45, rise: 0.17, dof: 0.35, side: 4 });
   f.onTap = tap;
   b.onTap = tap;
   /** cut leaves flying off it, at a height of the bush */
@@ -92,7 +90,6 @@ export function roseKeeper(S, x, z, bx, bz) {
         b.lean = 0;
         // (the picture waits a moment for her next tap; when she walks on it goes along)
         stay = girl.walking ? 0 : Math.max(0, stay - dt);
-        if (stay) view();
         if (more) {
           more = 0;
           start();
@@ -114,7 +111,6 @@ export function roseKeeper(S, x, z, bx, bz) {
       const to = mode === 'water' || (mode === 'glad' && t < 0.3) ? 0.42 : 0,
         d = home - to - f.x;
       f.x += Math.sign(d) * Math.min(Math.abs(d), dt * 1.8);
-      view();
       stay = 2.5;
       if (mode === 'clip') {
         const beat = end > 2 && t > 1.2 ? 0.22 : 0.34;
@@ -179,7 +175,7 @@ export function moatSwans(S, { mid, y, z = -20.75, answer = () => false }) {
       S.confetti(f.x + dx, y + 0.08, f.z + 0.1, ['#cfeaf0', '#8fd0e0', '#f6efe2'], n, S.circleGeo, up);
   let time = 0;
   return [-1, 1].map((s, i) => {
-    const f = S.figure('grachtzwaan' + i, ANIMALS2.zwaan),
+    const f = S.figure('grachtzwaan' + i, { ...ANIMALS2.zwaan, size: 1.3 }),
       home = i ? 11.4 : mid - 3.4,
       // (the singer close to the near bank, so that the kerb and the chain leave its head free)
       lane = i ? z : z + 0.55;
@@ -256,16 +252,6 @@ export function moatSwans(S, { mid, y, z = -20.75, answer = () => false }) {
       const was = t,
         at = q => was < q && t >= q;
       t += dt;
-      closer(S, f, {
-        reach: 7,
-        ax: OX + Math.max(mid - 3.6, Math.min(mid - 2.6, (f.x - OX + mid - 4.4) / 2)),
-        span: 6,
-        tall: 5,
-        ly: 1.6,
-        rise: 0.2,
-        dof: 0.35,
-        side: 5
-      });
       if (mode === 'up') {
         // (two soft notes to try its voice, a breath, and)
         if (at(0.35)) sfx.note(523);
@@ -300,25 +286,6 @@ export function moatSwans(S, { mid, y, z = -20.75, answer = () => false }) {
       const was = t,
         at = q => was < q && t >= q;
       t += dt;
-      if (Math.hypot(girl.x - f.x, girl.z - f.z) < 12)
-        S.playing() ||
-          S.lens({
-            anchor: true,
-            // (a little ahead of it)
-            ax: OX + LOOP.x + Math.max(-2.8, Math.min(5.4, (f.x - OX - LOOP.x) * 0.95 + f.face * speed * 0.3)),
-            az: OZ - 20.2,
-            fx: 0.02,
-            fz: 0.05,
-            span: 8.6,
-            tall: 6.8,
-            rise: 0.22,
-            ly: 1.2,
-            min: 4,
-            side: 9,
-            near: 3,
-            range: 4,
-            dof: 0.25
-          });
       if (mode === 'lift') {
         // out to the lane at the back first, its wings going up
         f.face = 1;
@@ -845,21 +812,6 @@ export function millMouse(S, { f, ox, oz, cave, sack, sill, pane, splash, braked
       f.setFrame(fr);
       ghost.g.visible = t > 6.65 && t < 8.75;
       ghost.setFrame(t < 7.9 ? (t > 7.1 && t < 7.23 ? 1 : 0) : 2);
-      if (!S.playing())
-        closer(S, ghost, {
-          reach: 7,
-          ax: ox - (braked() && t < 5.5 ? 14 : 13.1),
-          az: oz + 5.9,
-          span: 5.6,
-          tall: 3.9,
-          ly: 0.75,
-          rise: 0.16,
-          fx: 0.04,
-          fz: 0.04,
-          side: 6,
-          near: 5,
-          range: 3
-        });
       if (t >= WALK) {
         t = -1;
         f.lean = 0;
@@ -1016,8 +968,6 @@ export function feastGuests(S, { guests, free }) {
   const boy = by.kind,
     dance = {
       rate: 1.2,
-      look: S.at([MID[0], MID[1]]),
-      shot: { span: 5.2, tall: 3.7, rise: 0.2, riseTall: 0.34, ly: 0.55, fx: 1, fz: 1, lag: 1 },
       step(dt) {
         const was = t,
           at = s => was < s && t >= s,
@@ -1175,23 +1125,6 @@ export function feastGuests(S, { guests, free }) {
         return;
       }
       const [len, act] = ACTS[cur.n];
-      // (a step nearer only to the small ones on the floor and the candyfloss lady; the room's own picture has the musicians,
-      //  and the accordion man and the dog at the two ends of the floor. Never so far aside that the wall's edge shows)
-      const small = cur.f.H < 1.3;
-      if (small || cur.n === 'suikerspin') {
-        const mid = S.at([0, 0])[0];
-        closer(S, cur.f, {
-          reach: 9,
-          ax: mid + Math.max(-2.6, Math.min(2, cur.f.x - mid)),
-          span: small ? 6 : 7.4,
-          tall: small ? 4.2 : 5.2,
-          ly: small ? 0.5 : 0.8,
-          rise: 0.26,
-          fx: 0.2,
-          side: 3,
-          near: 3
-        });
-      }
       act(cur, s => was < s && t >= s);
       if (t > len) stop();
     }

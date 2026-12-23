@@ -53,6 +53,7 @@ const tuft = (g, x, y, a, r = 13) => {
 /** the yard's two hens. 4 squeezing out an egg; 5-6 on her side in the dust, a wing out; 7 every feather on end */
 export const YARDHEN = {
   ...HEN,
+  size: 0.78, // (they live far back in the farm's picture)
   frames: 8,
   still: true,
   draw(g, f) {
@@ -126,7 +127,7 @@ export const NEST = {
   h: 80,
   frames: 4,
   still: true,
-  size: 0.38,
+  size: 0.54,
   thing: true,
   draw(g, f) {
     piece(g, '#cfae4c', E(75, 56, 62, 18));
@@ -143,7 +144,7 @@ export const NESTRIM = {
   w: 150,
   h: 80,
   frames: 1,
-  size: 0.38,
+  size: 0.54,
   thing: true,
   draw(g) {
     piece(

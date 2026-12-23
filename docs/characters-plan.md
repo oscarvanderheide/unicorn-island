@@ -59,7 +59,8 @@ a time, shipped each time. What does not come out nicely stays out, with a line 
 - Leave: monkey, parrot, rabbit, birds, bears.
 
 **Built** (2026-12-23), all eleven. Most of it is in `game/candy-jokes.js`; a wanderer or a snail takes one as its `joke`. While one
-plays, `closer()` brings the camera nearer if she is near. What differs from the ideas above, or is good to know:
+plays. (Until 2026-12-23 `closer()` brought the camera nearer; Oscar: no zoom. It is gone, and the lambs, the snails and the
+gumballs are bigger instead.) What differs from the ideas above, or is good to know:
 
 - Alpaca 1 keeps its hairdo on while it trots after her, about eight seconds after the last tap. A sugar errand waits for the
   joke and goes on after it; the sack goes up with the bubble. No new errand starts while an alpaca is busy with a joke.
@@ -161,8 +162,8 @@ good to know:
 **Built** (2026-12-23), in `game/farm-jokes.js` (drawings in `farmcards.js`). Oscar, the same day, about the village's cat: rather what the
 animal really does, a step further with the next tap, than a prank with a prop; and no camera that zooms when she comes close. So:
 
-- None starts by itself, and none moves the camera, but for the two hens: their corner is far off, so after a tap the picture comes a little
-  nearer, with her still in the middle.
+- None starts by itself, and none moves the camera (the two hens are drawn bigger for it: their corner is far
+  off).
 - Changed for it: piglet 1 rolls in its own mud (not stuck under the fence); hen 1 lays in a nest by the hen house; the goat climbs its rock
   face (no hat, no tin can); the peacock turns round and shows its behind (no hens blown over); the corn rabbit leaps for joy (a cob it
   gnawed was drawn and taken out: nobody could see it between the stalks). The sheep's poodle cut stays out: the alpaca does hairdos.

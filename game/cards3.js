@@ -2508,7 +2508,7 @@ export const CARDS3 = {
     h: 176,
     draw: drawIjstoren,
     frames: 12,
-    size: 0.32 * 1.76,
+    size: 0.32 * 1.76 * 1.8, // (as big as a child would dream it: the scoops are to be counted without a closer look)
     does: ['two', 'three', 'four', 'five', 'two', 'three', 'four', 'five', 'two', 'three', 'four', 'five']
   },
   ijsbol: {
@@ -2516,7 +2516,7 @@ export const CARDS3 = {
     h: 48,
     draw: drawIjsbol,
     frames: 5,
-    size: 0.154,
+    size: 0.154 * 1.8,
     does: ['a scoop', 'mint', 'vanilla', 'lilac', 'red']
   },
   ijsje: { w: 60, h: 100, draw: g => cone(g, 30, 58), frames: 1, size: 0.32, does: ['ice cream'] },

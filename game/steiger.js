@@ -44,8 +44,7 @@ export function crabber(S, x, z, deckY) {
     S.sfx.splash();
     S.confetti(...lineAt(), SPLASH, 6, undefined, 1.2);
   };
-  f.act = tick =>
-    f.setFrame(mode === 'pull' && t > 0.25 ? 2 : mode === 'tip' ? 3 : Math.floor(tick / 5) % 2 ? 1 : 0);
+  f.act = tick => f.setFrame(mode === 'pull' && t > 0.25 ? 2 : mode === 'tip' ? 3 : Math.floor(tick / 5) % 2 ? 1 : 0);
   return {
     f,
     state: () => ({ frame: f.frame, crabs, pulls, mode }),
@@ -91,8 +90,12 @@ export function fisherwoman(S, x, z, face, perch, pail) {
   f.turns = 0;
   S.solid({ x, z, r: 0.42 });
   // where on the world her fish hangs when she holds it up, and where her float is
-  const fishAt = () => [f.x + ((spec.line - 150) / spec.w) * W * face * 0.7, f.floatY + (spec.h - 10 - 94) * k, f.z + 0.05];
-  const floatAt = () => [f.x + ((spec.line - spec.w / 2) * k) * face, WATER_Y, f.z];
+  const fishAt = () => [
+    f.x + ((spec.line - 150) / spec.w) * W * face * 0.7,
+    f.floatY + (spec.h - 10 - 94) * k,
+    f.z + 0.05
+  ];
+  const floatAt = () => [f.x + (spec.line - spec.w / 2) * k * face, WATER_Y, f.z];
 
   // her pail, with a fish in it: all that shows is its tail
   const [bx, bz] = S.at(pail),
@@ -138,7 +141,6 @@ export function fisherwoman(S, x, z, face, perch, pail) {
     from = null,
     has = false,
     looked = false,
-    lookT = 0,
     beats = 0,
     e0 = 0;
   const go = m => {
@@ -152,8 +154,7 @@ export function fisherwoman(S, x, z, face, perch, pail) {
     laneA = px + face * 0.42,
     laneB = bx - face * 0.6,
     N = 4;
-  const inLane = q =>
-    q.z < laneZ + 0.5 && q.x > Math.min(laneA, laneB) - 0.55 && q.x < Math.max(laneA, laneB) + 0.55;
+  const inLane = q => q.z < laneZ + 0.5 && q.x > Math.min(laneA, laneB) - 0.55 && q.x < Math.max(laneA, laneB) + 0.55;
   const free = () => !inLane(S.girl) && !(S.uni?.g?.visible && inLane(S.uni));
   f.onTap = () => {
     if (mode) return;
@@ -170,7 +171,6 @@ export function fisherwoman(S, x, z, face, perch, pail) {
     if (gm === 'innocent' && gt > 0.5) return slurp();
     if (gm !== 'post') return;
     beats++;
-    lookT = 3;
     if (has && looked) slurp();
     else if (has) {
       looked = true;
@@ -221,7 +221,6 @@ export function fisherwoman(S, x, z, face, perch, pail) {
   const D = [0.5, 2.7, 4.3, 6, 6.5];
   function sidle(was) {
     const cross = q => was < q && gt >= q;
-    lookT = 1.2;
     if (gt < D[0]) {
       const e = gt / D[0];
       pose = e < 0.8 ? 1 + (Math.floor(gt / 0.09) % 2) : 11;
@@ -253,7 +252,17 @@ export function fisherwoman(S, x, z, face, perch, pail) {
     f,
     gull,
     tail,
-    state: () => ({ frame: f.frame, mode, fish, stolen, gull: gm, tail: has, beats, pose: gull.frame, at: [gull.x, gull.y, gull.z] }),
+    state: () => ({
+      frame: f.frame,
+      mode,
+      fish,
+      stolen,
+      gull: gm,
+      tail: has,
+      beats,
+      pose: gull.frame,
+      at: [gull.x, gull.y, gull.z]
+    }),
     step({ dt }) {
       if (mode) t += dt;
       if (mode === 'bite' && t > 0.9) {
@@ -311,13 +320,11 @@ export function fisherwoman(S, x, z, face, perch, pail) {
           go('post');
         }
       } else if (gm === 'innocent') {
-        lookT = 1.2;
         // up in the air, then back at her: still there? up in the air again
         pose = gt < 1.4 ? 5 : gt < 2.1 ? 6 : gt < 3.2 ? 5 : gt < 3.8 ? 6 : 5;
         if (cross(0.25)) S.sfx.whistle?.();
         if (gt > 4.6) go('post');
       } else if (gm === 'slurp') {
-        lookT = 1.2;
         pose = gt < 0.35 ? 4 : gt < 0.75 ? 7 : gt < 1.1 ? 8 : gt < 2 ? 9 : 13;
         if (cross(0.35)) S.sfx.squeak();
         if (cross(1.1)) {
@@ -327,7 +334,6 @@ export function fisherwoman(S, x, z, face, perch, pail) {
         if (gt > 3.6) go('post');
       } else if (gm === 'sidle') sidle(was);
       else if (gm === 'look') {
-        lookT = 1;
         pose = 12;
         if (cross(0.02)) S.sfx.peep();
         if (gt > 1.5) go('post');
@@ -338,11 +344,6 @@ export function fisherwoman(S, x, z, face, perch, pail) {
       tail.floatY = tail.y = TAIL - dip * 0.24;
       tail.lean = Math.sin(e0 * 1.6) * 0.1;
       e0 += dt;
-      if (lookT > 0) {
-        lookT -= dt;
-        if (!S.playing() && Math.hypot(S.girl.x - px, S.girl.z - pz) < 5)
-          S.lens({ anchor: true, span: 7.4, tall: 4.8, rise: 0.32, ax: px + face * 0.5, az: pz + 0.6, fx: 0.3, fz: 0.3, ly: 0.35, min: 4 });
-      }
     }
   };
 }

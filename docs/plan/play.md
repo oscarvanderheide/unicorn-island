@@ -210,6 +210,12 @@ keeps its own round at the beech (crossing.js); this is the village's, the meado
   into nobody's card), and three rounds with a check that on her way she cuts into nobody's card (two
   cards at about the same depth from the camera and overlapping side by side); `__p.seek(island, hide, peek)`.
 
+## The picture never zooms for a joke (Oscar, 2026-12-23)
+
+"dont zoom. in general for these interactions that have no story/quest purpose i dont want to zoom." The view stays still when
+a character or a toy only does something funny, also after a tap; what cannot be seen that way is made bigger or left out.
+Films and quests keep their cameras, and so do the areas (`shots` in each set). `docs/characters.md`, "The bar".
+
 ## The camera (Oscar, 2026-12-03 and 2026-12-04)
 
 "the camera also sounds nice. should be some item we get from a secret island or maybe after finishing the story once."

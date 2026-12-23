@@ -6,7 +6,6 @@
 //   the children           two children of the island dancing round a maypole, a ribbon each. When she comes near they cheer; a tap and they jump
 import { come, run, home } from './sister.js';
 import { CARDS3, KNOOP } from './cards3.js';
-import { closer } from './candy-jokes.js';
 import { vendor } from './beach2.js';
 import { paper } from './kit.js';
 import { standCard } from './cardfield.js';
@@ -67,7 +66,6 @@ export function candyFloss(S, x, z) {
       if (t < 0) return;
       const was = t;
       t += e.dt;
-      closer(S, f, { reach: 6, span: 4.8, tall: 3.8, rise: 0.16, ly: 0.75, ax: f.x + 0.5 });
       for (const at of [0.9, 1.7, 2.5]) if (was < at && t >= at) sfx.squeak();
       if (was < 3.3 && t >= 3.3) sfx.giggle();
       if (t > 4.4) {
@@ -495,7 +493,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
   // the second child has his cheeks full: he says hello and cannot, and a gumball rolls out, and another
   const GUMS = ['#fa596e', '#ffbd32', '#6acbc0', '#9168cb', '#82b849', '#fc91bd'],
     gums = GUMS.map(c => {
-      const m = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 9), mat(c, { roughness: 0.3 }));
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10), mat(c, { roughness: 0.3 }));
       m.castShadow = true;
       m.visible = false;
       m.userData.live = true;
@@ -529,7 +527,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
       if (b.t < 0) continue;
       b.t += dt;
       const p = b.m.position,
-        floor = y + 0.075;
+        floor = y + 0.13;
       b.v[1] -= 7 * dt;
       p.x += b.v[0] * dt;
       p.y += b.v[1] * dt;
@@ -709,7 +707,6 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
         const was = full;
         full += dt;
         for (const at of OUT) if (was < at && full >= at) spit();
-        closer(S, kids[1].f, { reach: 7, span: 3.5, tall: 2.7, rise: 0.2, ly: 0.3, min: 2.6 });
         if (was < OUT[1] + 0.4 && full >= OUT[1] + 0.4) {
           sfx.hello();
           kids[1].f.hopV = 2.2;
@@ -731,7 +728,6 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
           Math.max(0.02, knot > WIND && knot < WIND + 0.4 ? 1 + 0.12 * Math.sin(((knot - WIND) / 0.4) * Math.PI) : k)
         );
         bow.userData.turn(S, { position: bow.position, rotation: bow.rotation });
-        closer(S, { x: ox, z: oz }, { reach: 8, span: 6.8, tall: 5, rise: 0.26, ly: 0.7 });
         if (was < WIND && knot >= WIND) {
           sfx.squeeze();
           sfx.boing();

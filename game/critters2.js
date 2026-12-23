@@ -6,7 +6,6 @@
 //   the beach    the crab (dances, digs in), the gull (flaps up, lands), the turtle (tucks in), the seal (claps, balances a ball)
 import { ANIMALS2 } from './animals2.js';
 import { STORY } from './story.js';
-import { closer } from './candy-jokes.js';
 
 const near = (f, girl, r) => Math.hypot(f.x - girl.x, f.z - girl.z) < r;
 const look = (f, girl) => {
@@ -411,7 +410,6 @@ export function turtle(S, x, z, spots, loads = () => false) {
     from = null,
     knocks = 0,
     trips = 0,
-    look = 0,
     cf = 0;
   const cgo = m => {
     cm = m;
@@ -421,10 +419,10 @@ export function turtle(S, x, z, spots, loads = () => false) {
   // beside its tail, a little to the camera
   const beside = () => {
     for (const s of [-f.face || -1, f.face || 1]) {
-      const q = [f.x + s * 0.72, f.z + 0.22];
+      const q = [f.x + s * 1.0, f.z + 0.25];
       if (S.free(...q)) return q;
     }
-    return [f.x - (f.face || 1) * 0.72, f.z + 0.22];
+    return [f.x - (f.face || 1) * 1.0, f.z + 0.25];
   };
   c.turns = 0;
   c.with = f;
@@ -436,7 +434,7 @@ export function turtle(S, x, z, spots, loads = () => false) {
   /** on top of the shell, wherever that is */
   const top = () => {
     const p = f.point([81, f.frame === 3 ? 53 : 43]);
-    return [p.x, p.y - (12 / 140) * 0.36, f.z + 0.03];
+    return [p.x, p.y - (12 / 140) * 0.54, f.z + 0.03];
   };
   const aboard = () => !f.perched && f.g.visible && !loads(f);
   f.onTap = () => {
@@ -444,7 +442,6 @@ export function turtle(S, x, z, spots, loads = () => false) {
     mode = 'tuck';
     t = 0;
     tucks++;
-    look = 7.5;
     sfx.peep();
   };
   c.onTap = () => {
@@ -475,22 +472,6 @@ export function turtle(S, x, z, spots, loads = () => false) {
       ct += dt;
       const cross = q => was < q && ct >= q;
       c.g.visible = f.g.visible;
-      if (look > 0) {
-        look -= dt;
-        if (!S.playing() && aboard() && Math.hypot(girl.x - f.x, girl.z - f.z) < 4.5)
-          S.lens({
-            anchor: true,
-            span: 5.6,
-            tall: 4.4,
-            rise: 0.34,
-            ax: f.x,
-            az: f.z + 0.3,
-            fx: 0.3,
-            fz: 0.3,
-            ly: -0.05,
-            min: 3.6
-          });
-      }
       if (cm === 'dug') {
         cf = 0;
         // (the turtle has gone off without it: it turns up beside it once nobody looks)
@@ -720,14 +701,6 @@ export function flamingo(S, x, z, name = 'flamingo', kind = 'legs') {
       const was = t,
         cross = at => was < at && t >= at;
       t += dt;
-      if (shows && (act === LEGS || act === NECK))
-        closer(
-          S,
-          f,
-          act === NECK
-            ? { reach: 6, span: 4.4, tall: 3.2, rise: 0.18, ly: 0.62 }
-            : { reach: 6, span: 5.4, tall: 3.8, rise: 0.22, ly: 0.4 }
-        );
       if (act === LEGS) {
         for (const at of [0.6, 1.15, 1.6]) if (cross(at)) sfx.blub();
         if (cross(1.95)) {

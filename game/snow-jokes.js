@@ -1,7 +1,6 @@
 // What the reindeer and the penguins of the snow island do when they are tapped, each its own (docs/characters-plan.md, section
 // 3; Oscar, 2026-12-22: "Sounds nice, nice ideas"). One beat a tap, slow enough to see, and it ends by itself. The reindeer are
 // wanderers (candy.js) and these are their `joke`s; the penguins keep their own ways (snow.js) and lend themselves to these.
-import { closer } from './candy-jokes.js';
 import { CARDS5, LAMPJES, lampjeAt } from './cards5.js';
 import { THREE } from './kit.js';
 
@@ -156,7 +155,6 @@ export const lampNose = (S, evening) => (f, me) => {
       pool.position.set(f.x - ox + f.face * 0.95, (f.y || 0) + 0.075, f.z - oz + 0.25);
       if (!mode) return hold(S, f, me, dt);
       busyNow(f);
-      closer(S, f, { ly: 0.6, span: 5.8 });
       if (mode === 'on' && t > 1.7) {
         mode = null;
         me.follow(4);
@@ -284,7 +282,6 @@ export const fairyLights = S => (f, me) => {
       draw(f.frame <= 5 ? f.frame : 0);
       if (still > 0 || tune >= 0) {
         busyNow(f);
-        closer(S, f, { ly: 0.75, span: 5.4 });
         return true;
       }
       return hold(S, f, me, dt);
@@ -351,7 +348,6 @@ export const slippery = (S, ice) => (f, me) => {
       if (!mode) return hold(S, f, me, dt);
       t += dt;
       busyNow(f);
-      closer(S, mode === 'to' ? { x: (f.x + ice.x) / 2, z: ice.z } : f, { ly: 0.4, span: 6, reach: 7 });
       if (mode === 'to') {
         const dx = tx - f.x,
           dz = ice.z - f.z,
@@ -552,7 +548,6 @@ export function penguinJokes(S, P) {
     g.t += dt;
     g.pins = g.pins.filter(q => q.p.joke === 'pin');
     if (!g.pins.length || S.playing()) return endGame();
-    closer(S, { x: g.x + (g.phase === 'gather' ? -0.6 : 0.3) * g.dir, z: g.z }, { span: 7.2, ly: 0.3, reach: 8 });
     if (g.phase === 'gather') {
       // everybody waddles to its place, and turns to look
       let all = true;
@@ -737,7 +732,6 @@ export function penguinJokes(S, P) {
   function stepGift(p, dt) {
     const f = p.f;
     if (p.joke === 'dig') {
-      closer(S, f, { span: 5.4 });
       p.pose = Math.floor(p.t / 0.22) % 2 ? 5 : 0;
       if (Math.floor(p.t / 0.44) !== Math.floor((p.t - dt) / 0.44)) {
         sfx.rustle();
@@ -749,7 +743,6 @@ export function penguinJokes(S, P) {
         sfx.note(880);
       }
     } else if (p.joke === 'bring') {
-      closer(S, f, { span: 5.8 });
       const side = f.x < girl.x ? -1 : 1,
         tx = girl.x + side * 0.95,
         tz = girl.z + 0.12;
@@ -766,7 +759,6 @@ export function penguinJokes(S, P) {
       }
     } else if (p.joke === 'offer') {
       // it looks up at her, and nudges it a little nearer when she does not see it
-      if (p.t < 5) closer(S, f, { span: 5.2 });
       f.face = Math.sign(girl.x - f.x) || f.face;
       if (where !== 'ground') return done(p);
       if (p.t > 5 && p.t - dt <= 5) {
@@ -775,7 +767,6 @@ export function penguinJokes(S, P) {
       }
       if (p.t > 14 || far(f, girl) > 5) done(p);
     } else if (p.joke === 'proud') {
-      closer(S, f, { span: 5.2 });
       if (p.t > 1.1 && p.t - dt <= 1.1) f.hopV = 1.2;
       if (p.t > 2.6) done(p, 0.4);
     }
@@ -974,7 +965,6 @@ export function penguinJokes(S, P) {
       return off();
     const [fx, fz] = feet(h);
     if (r.phase === 'to') {
-      closer(S, r.mum ? h : c, { span: 5.4 });
       if (r.mum) h.walking = false;
       const dx = fx - c.x,
         dz = fz + 0.08 - c.z,
@@ -1015,7 +1005,6 @@ export function penguinJokes(S, P) {
     chick.pose = r.t < 0.8 || (h.walking && r.t % 5 < 0.8) ? 3 : 0;
     if (r.mum) {
       // a slow, careful round with it
-      closer(S, h, { span: 5.6 });
       if (r.t < 0.9) return;
       if (!r.goal) {
         // (to the side where she does not stand: round her it would go right past her skirt)
@@ -1051,7 +1040,6 @@ export function penguinJokes(S, P) {
       }
     } else {
       if (girl.walking) r.walked += dt;
-      if (r.t < 1.6) closer(S, girl, { span: 5.2 });
       if (r.t > (r.walked > 0.5 ? 18 : 12)) off();
     }
   }

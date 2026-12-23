@@ -12,7 +12,6 @@
 //                    catches on the swan's tail, so it comes along: with its light in the mouth of the
 //                    tunnel it dares to come out
 //   Each follows the boat, and by the two big swans it is home. With all three the parents make their heart.
-import { closer } from './candy-jokes.js';
 import { THREE, rng, paper, slab, card, circlePts, inPoly, edgeDist, blob, whiteEdge } from './kit.js';
 import { E, S as SM, P, piece, ink, line } from './cut.js';
 import { swans } from './critters2.js';
@@ -1020,8 +1019,8 @@ export function zwanenmeer(S, { box, root, land }) {
       };
     q.t += dt;
     k.frame = 0;
-    if (!S.playing())
-      closer(S, k.f, { reach: 8, span: 5.8, tall: 4.6, ly: 0.5, rise: 0.3, side: 5, near: 6, fx: 0.03, fz: 0.05 });
+    // (the camera stays where it is; only the water before her is sharp for as long as this lasts)
+    if (!S.playing()) S.lens({ range: 5 });
     if (q.step === 'off') {
       if (swim(k, q.x, q.z, 1.25 + q.haste, dt) < 0.12 || q.t > 6) {
         go('dip');

@@ -412,7 +412,6 @@ export const layEgg = (S, at, y) => f => {
       const was = t,
         q = v => was < v && t >= v;
       t += dt;
-      nearer(S, f);
       if (phase === 'go') {
         if (go(S, f, nx, nz, 1.1, dt) || t > 9) {
           [f.x, f.z] = [nx, nz];
@@ -424,7 +423,7 @@ export const layEgg = (S, at, y) => f => {
       }
       if (phase === 'sit') {
         f.walking = false;
-        f.lift = 0.05;
+        f.lift = 0.07;
         if (eggs >= 3) {
           // (all three warm under her: she shuffles, and stays a while)
           f.tilt = t < 0.8 ? Math.sin(t * 16) * 0.08 : 0;
@@ -446,7 +445,7 @@ export const layEgg = (S, at, y) => f => {
       f.lift = 0;
       if (t < 1) {
         const k = ease(t);
-        f.x = nx + 0.52 * k;
+        f.x = nx + 0.72 * k;
         f.z = nz + 0.02;
         f.face = -1;
         if (q(0.05)) f.hopV = 1.6;
@@ -458,11 +457,6 @@ export const layEgg = (S, at, y) => f => {
     }
   };
   return me;
-};
-/** the hens' corner is far off in its picture, an egg only a dot there: after a tap the picture comes a little nearer, with
- *  her still in the middle of it (never because she walks up) */
-const nearer = (S, f) => {
-  if (!S.playing() && Math.hypot(S.girl.x - f.x, S.girl.z - f.z) < 4) S.lens({ span: 9, tall: 5.6 });
 };
 /** her dust bath, in the bare hollow (at [x, z], the world's measure): on her side, a wing throwing dust over herself; then
  *  up with every feather on end, and one good shake and she is smooth again */
@@ -506,7 +500,6 @@ export const dustBath = (S, at) => f => {
       if (!phase) return false;
       const was = t;
       t += dt;
-      nearer(S, f);
       if (phase === 'go') {
         if (go(S, f, ...at, 1.1, dt) || t > 9) to('bathe');
       } else if (phase === 'bathe') {

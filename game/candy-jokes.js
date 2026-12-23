@@ -5,21 +5,6 @@ import { KAUWBEL } from './cards3.js';
 import { standCard } from './cardfield.js';
 import { THREE, paper } from './kit.js';
 
-/** a closer look at `f` for this frame, when she is near enough to be looking at it: the picture leans towards it */
-export function closer(S, f, o = {}) {
-  const { girl } = S,
-    d = Math.hypot(girl.x - f.x, girl.z - f.z);
-  if (S.playing() || d > (o.reach ?? 5)) return;
-  S.lens({
-    ...{ anchor: true, span: 5.6, tall: 4.2, rise: 0.24, fx: 0.08, fz: 0.12, ly: 0.45, min: 3.4, range: 2.6, dof: 0.5 },
-    // (it may leave her further to the side than the island's own pictures do)
-    ...{ side: 3.2, near: 2 },
-    ax: f.x + Math.max(-0.35, Math.min(0.35, (girl.x - f.x) * 0.2)),
-    az: f.z + 0.3,
-    ...o
-  });
-}
-
 const FLUFF = ['#f4ecdc', '#e2d6c1', '#ffffff'];
 
 /** the first alpaca: a new hairdo of its own fluff with every tap (a quiff, a mohawk, all of it over its eyes). It keeps it on
@@ -56,8 +41,6 @@ export const hairdos = S => (f, me) => {
       shake = -1;
     },
     step(dt) {
-      // (not when it shakes the hairdo loose by itself: the picture only moves after a tap)
-      if ((shake >= 0 && next) || (hair && on < 3)) closer(S, f);
       if (shake >= 0) {
         shake += dt;
         if (shake > 0.65) {
@@ -152,7 +135,6 @@ export const bubbleGum = S => (f, me) => {
     step(dt) {
       if (!mode) return false;
       t += dt;
-      closer(S, f, { ly: 0.55, span: 6 });
       if (mode === 'chew' && t > 0.9) {
         if (size) {
           go('blow');
@@ -212,7 +194,7 @@ export const bubbleGum = S => (f, me) => {
  *  off, too far, something between them, no room) one of its own feet sticks to the ground */
 export function lambJokes(S) {
   const { girl, sfx } = S,
-    JOIN = 0.6, // from the one's middle to the other's
+    JOIN = 0.9, // from the one's middle to the other's
     SPEED = 1.15;
   let one = null, // the first lamb's figure
     two = null,
@@ -224,7 +206,6 @@ export function lambJokes(S) {
     room = 0,
     slope = 0,
     slow = 0,
-    mid = [0, 0],
     trips = 0;
   // the strand between them while they pull
   const strand = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), paper('#f8dde4', { side: THREE.DoubleSide }));
@@ -288,7 +269,6 @@ export function lambJokes(S) {
       if (flat >= 0) {
         const was = flat;
         flat += dt;
-        closer(S, one, { span: 4.8, tall: 3.6, ly: 0.3 });
         if (was < 1.3 && flat >= 1.3) {
           one.hopV = 1.9;
           sfx.boing();
@@ -302,7 +282,7 @@ export function lambJokes(S) {
       }
       if (mode === 'go') {
         // (called: round behind the other when it has to be on its far side)
-        const tx = two.x + dir * 1.15,
+        const tx = two.x + dir * 1.6,
           round = (one.x - two.x) * dir < 0.5 && Math.abs(one.x - two.x) < 2.2 && Math.abs(one.z - two.z) < 0.6,
           dx = tx - one.x,
           dz = (round ? two.z - 0.8 : two.z) - one.z,
@@ -327,13 +307,12 @@ export function lambJokes(S) {
     let r = 0;
     const stands = [girl, S.uni].filter(f => f && !f.away);
     for (; r < 4.4; r += 0.2) {
-      const px = x + d * (r + 0.45),
+      const px = x + d * (r + 1.0),
         pz = z + sl * r;
       if (!S.free(px, pz) || stands.some(f => Math.abs(f.x - px) < 0.45 && Math.abs(f.z - pz) < 0.55)) break;
     }
     return r;
   };
-  const look = reach => closer(S, two, { reach, span: 6.4, ax: mid[0], az: mid[1] + 0.35, ly: 0.2, fx: 0.2 });
   const foot = () => {
     go('foot');
     sfx.squeak();
@@ -348,9 +327,9 @@ export function lambJokes(S) {
         // (the meeting place is straight ahead of it; from there they may bend off to the back or the front)
         ways = [from, -from].flatMap(d => {
           const r0 = roomTo(two.x, two.z, d, 0);
-          return r0 < 1.2
+          return r0 < 1.6
             ? []
-            : [0, -0.6, 0.6].map(sl => [d, sl, roomTo(two.x + d * 1.15, two.z, d, sl) + (d === from ? 0.4 : 0)]);
+            : [0, -0.6, 0.6].map(sl => [d, sl, roomTo(two.x + d * 1.6, two.z, d, sl) + (d === from ? 0.4 : 0)]);
         }),
         best = ways.sort((a, b) => b[2] - a[2])[0];
       dir = best ? best[0] : from;
@@ -361,7 +340,6 @@ export function lambJokes(S) {
       two.face = dir;
       go('go');
       slow = 0;
-      mid = [two.x + (dir * (room + 0.8)) / 2, two.z + (slope * room) / 2];
     },
     off() {
       if (mode) apart();
@@ -395,7 +373,6 @@ export function lambJokes(S) {
       t += dt;
       if (mode === 'go') {
         // (it stands and calls; the first one comes running and stops before its nose, looking away)
-        look(5);
         if (Math.floor((t - dt) / 1.3) !== Math.floor(t / 1.3)) {
           two.hopV = 1.3;
           sfx.bleat();
@@ -406,7 +383,6 @@ export function lambJokes(S) {
       if (mode === 'near') {
         // up to it, and stuck
         const d = (one.x - dir * JOIN - two.x) * dir;
-        look(5);
         if (t < 0.35) return true;
         two.x += dir * Math.min(d, 0.9 * dt);
         two.walking = true;
@@ -422,7 +398,6 @@ export function lambJokes(S) {
         return true;
       }
       if (mode === 'foot') {
-        closer(S, two, { span: 4.8, tall: 3.6, ly: 0.3 });
         if (t - dt < 0.5 && t >= 0.5) sfx.squeeze();
         if (t - dt < 2.3 && t >= 2.3) {
           two.hopV = 2.4;
@@ -435,7 +410,6 @@ export function lambJokes(S) {
         if (t > 0.7) apart();
         return true;
       }
-      look(6);
       if (mode === 'stick') {
         if (t > 0.9) {
           sfx.bleat();
@@ -456,13 +430,13 @@ export function lambJokes(S) {
         const v = 0.42 * dt;
         S.move(one, dir * v, 0);
         S.move(two, -dir * v, 0);
-        const a = one.x - dir * 0.27,
-          c = two.x + dir * 0.2,
+        const a = one.x - dir * 0.4,
+          c = two.x + dir * 0.3,
           L = Math.max(0.02, (a - c) * dir),
-          w = 0.17 * Math.max(0.3, 1 - t * 0.75);
+          w = 0.25 * Math.max(0.3, 1 - t * 0.75);
         strand.visible = L > 0.05;
-        strand.position.set((a + c) / 2 - ox, (one.y || 0) + 0.25, one.z - oz + 0.01);
-        strand.scale.set(L + 0.06, w, 1);
+        strand.position.set((a + c) / 2 - ox, (one.y || 0) + 0.37, one.z - oz + 0.01);
+        strand.scale.set(L + 0.09, w, 1);
         if (t > 1) {
           strand.visible = false;
           one.with = two.with = null;
@@ -541,7 +515,6 @@ export const atHome = S => f => {
     step(dt) {
       if (!mode) return false;
       t += dt;
-      closer(S, f, { span: 2.9, tall: 2, rise: 0.2, ly: 0.06, min: 1.8, range: 1.4, fx: 0.03, fz: 0.05, ax: f.x });
       if (mode === 'in' && t > 0.5) {
         sfx.door(false);
         go('dark');
@@ -652,11 +625,6 @@ export const sugarTrail = S => f => {
         if (t > 2.4) mode = null;
         return true;
       }
-      if (!S.playing() && Math.hypot(girl.x - mid[0], girl.z - mid[1]) < 5)
-        S.lens({
-          ...{ anchor: true, span: 4.6, tall: 3.4, rise: 0.75, riseTall: 0.9, fx: 0.06, fz: 0.1, ly: 0, min: 3 },
-          ...{ side: 4, near: 2, range: 3, dof: 0.3, ax: mid[0], az: mid[1] }
-        });
       if (mode === 'go') {
         const [x, z] = pts[0],
           d = Math.hypot(x - f.x, z - f.z),
