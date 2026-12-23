@@ -387,8 +387,11 @@ export const HARP_LOST = [
   [2, '#ED80AB']
 ];
 export function drawGoldenHarp(g, tied = HARP_LOST.length) {
-  const { cx, sy: SY } = HARP, PX = cx + HARP.px, G = SY + 84,
-    gold = '#E6B748', gold2 = '#CF9C35';
+  const { cx, sy: SY } = HARP,
+    PX = cx + HARP.px,
+    G = SY + 84,
+    gold = '#E6B748',
+    gold2 = '#CF9C35';
   // the harp: the sound box leaning to his shoulder, the strings, the neck, the pillar and its foot
   const T = [cx + 36, SY - 122],
     B = [PX - 16, G - 20],
@@ -456,7 +459,11 @@ function drawHarpist(g, fr) {
   );
   // The red singer smiles beneath his feet, like the rest of the ring.
   for (const x of [cx - 18, cx + 4]) ink(g, DARK, E(x, SY + 54, 3.5, 4));
-  line(g, MOUTH, 2.5, [[cx - 12, SY + 62], [cx - 7, SY + 66], [cx - 2, SY + 62]]);
+  line(g, MOUTH, 2.5, [
+    [cx - 12, SY + 62],
+    [cx - 7, SY + 66],
+    [cx - 2, SY + 62]
+  ]);
   const hood = S([
     [cx - 76, SY + 30],
     [cx - 70, SY + 4],
@@ -535,7 +542,15 @@ function drawHarpist(g, fr) {
     coat,
     sk,
     [cx - 8, SY - 48],
-    shrug ? [cx - 42, SY - 36] : idle ? [cx - 18, SY - 24] : fl ? [cx - 40, SY - 62] : bow ? [cx - 38, SY - 36] : [cx + 34, SY - 30 - f * 8],
+    shrug
+      ? [cx - 42, SY - 36]
+      : idle
+        ? [cx - 18, SY - 24]
+        : fl
+          ? [cx - 40, SY - 62]
+          : bow
+            ? [cx - 38, SY - 36]
+            : [cx + 34, SY - 30 - f * 8],
     H1,
     9.5,
     9
@@ -959,7 +974,20 @@ const TUIN = { cx: 90 },
   DROP = '#8FC3E0';
 /** a watering can drawn about the top of its handle (0, 0), where the hand holds it */
 function wateringCan(g) {
-  piece(g, CAN2, strip([[-18, 22], [-12, 2], [10, 2], [16, 22]], 4), 0.6);
+  piece(
+    g,
+    CAN2,
+    strip(
+      [
+        [-18, 22],
+        [-12, 2],
+        [10, 2],
+        [16, 22]
+      ],
+      4
+    ),
+    0.6
+  );
   piece(
     g,
     CAN,
@@ -982,6 +1010,30 @@ function wateringCan(g) {
     [22, 30]
   ]);
 }
+/** her garden shears, held at (0, 0): two blades to the right, open or shut, red grips */
+function shears(g, open) {
+  const a = open ? 0.42 : 0.05;
+  for (const s of [-1, 1]) {
+    g.save();
+    g.rotate(s * a);
+    piece(
+      g,
+      s > 0 ? '#cfd3d6' : '#b9bec4',
+      S([
+        [-2, -5],
+        [40, -6],
+        [66, 0],
+        [40, 5],
+        [-2, 5]
+      ]),
+      0.6
+    );
+    piece(g, '#d9655f', C(-4, 0, -28, -s * 5, 5, 6), 0.6);
+    g.restore();
+  }
+  ink(g, GOLD, E(0, 0, 3.6, 3.6));
+}
+/** frames: 0 stands with her can, 1 waters, 2 waves, 3 and 4 clip (the shears open, shut), 5 oh dear: a hand to her mouth */
 function drawTuinier(g, f) {
   const cx = TUIN.cx,
     [sk, sk2] = SKIN.sun,
@@ -989,14 +1041,18 @@ function drawTuinier(g, f) {
     shoe2 = '#63482F',
     hair = '#C97C48',
     HC = [cx + 6, 96],
-    hr = [0, 0.12, -0.08][f];
+    hr = [0, 0.12, -0.08, 0.06, 0.1, -0.04][f];
+  // (the can stands behind her while she clips)
+  if (f > 2) put(g, cx - 44, 250, 0.9, 0, () => wateringCan(g));
   leg(g, MOSS2, shoe2, [cx - 14, 262], [cx - 14, 284], [cx - 14, 302], 11);
   leg(g, MOSS, shoe, [cx + 12, 262], [cx + 12, 284], [cx + 12, 303], 11);
   // the can on the ground (she waves)
   if (f === 2) put(g, cx + 76, 252, 1, 0, () => wateringCan(g));
   // the far arm: a hand on her hip
-  sleeve(g, SAND, [cx - 20, 172], [cx - 50, 206], [cx - 36, 238]);
-  hand(g, sk2, [cx - 36, 238], 9);
+  if (f !== 5) {
+    sleeve(g, SAND, [cx - 20, 172], [cx - 50, 206], [cx - 36, 238]);
+    hand(g, sk2, [cx - 36, 238], 9);
+  }
   // her shirt, and the dungarees over it: a bib with two straps
   piece(
     g,
@@ -1025,7 +1081,20 @@ function drawTuinier(g, f) {
     )
   );
   piece(g, MOSS, U(C(cx - 18, 188, cx - 22, 146, 4.5), C(cx + 22, 188, cx + 18, 146, 4.5)), 0.5);
-  piece(g, MOSS2, round([[cx - 10, 206], [cx + 14, 206], [cx + 14, 226], [cx - 10, 226]], 4), 0.4);
+  piece(
+    g,
+    MOSS2,
+    round(
+      [
+        [cx - 10, 206],
+        [cx + 14, 206],
+        [cx + 14, 226],
+        [cx - 10, 226]
+      ],
+      4
+    ),
+    0.4
+  );
   ink(g, GOLD, E(cx - 18, 192, 3.4, 3.4));
   ink(g, GOLD, E(cx + 22, 192, 3.4, 3.4));
   // the near arm and the can: at her side, held out tipped over the flowers, or up in a wave
@@ -1046,14 +1115,25 @@ function drawTuinier(g, f) {
       [cx + 120, 300, 3]
     ])
       piece(g, DROP, E(x, y, r * 0.8, r * 1.2), 0.4);
-  } else {
+  } else if (f === 2) {
     sleeve(g, CREAM, [cx + 20, 168], [cx + 52, 150], [cx + 58, 118]);
     hand(g, sk, [cx + 58, 116], 10);
+  } else if (f === 5) {
+    sleeve(g, CREAM, [cx + 20, 168], [cx + 40, 204], [cx + 48, 236]);
+    put(g, cx + 50, 238, 0.95, 1.1, () => shears(g, true));
+    hand(g, sk, [cx + 48, 236]);
+  } else {
+    // (up at the bush, both blades before her; the hand goes a little forward as they shut)
+    const y = f === 3 ? 176 : 170,
+      x = cx + (f === 3 ? 66 : 72);
+    sleeve(g, CREAM, [cx + 20, 168], [cx + 44, 196], [x, y]);
+    put(g, x + 6, y, 1, -0.14, () => shears(g, f === 3));
+    hand(g, sk, [x, y]);
   }
   head(g, HC[0], HC[1], hr, {
     skin: [sk, sk2],
     ear: true,
-    mouth: f === 2 ? 'laugh' : 'smile',
+    mouth: f === 2 ? 'laugh' : f === 5 ? 'oh' : 'smile',
     back: (_, r) => piece(g, hair, U(E(-14, 4, r + 2, r - 2), E(-30, 30, 14, 18))),
     top: (_, r) => {
       // a fringe under a wide straw hat with a pink band
@@ -1074,9 +1154,27 @@ function drawTuinier(g, f) {
         [-56, -r + 8],
         [56, -r + 8]
       ]);
-      piece(g, ROSE, round([[-31, -r - 6], [31, -r - 6], [32, -r + 4], [-32, -r + 4]], 3), 0.4);
+      piece(
+        g,
+        ROSE,
+        round(
+          [
+            [-31, -r - 6],
+            [31, -r - 6],
+            [32, -r + 4],
+            [-32, -r + 4]
+          ],
+          3
+        ),
+        0.4
+      );
     }
   });
+  // the hand at her mouth goes over her face
+  if (f === 5) {
+    sleeve(g, SAND, [cx - 20, 172], [cx + 2, 178], [cx + 24, 134]);
+    hand(g, sk2, [cx + 26, 130], 9.5);
+  }
 }
 
 /** a drawing moved by (dx, dy) (to make room on its card) */
@@ -1166,7 +1264,11 @@ function drawKrabber(g, f) {
     piece(g, col, E(foot[0] + s * 2, foot[1] + 6, 9, 7.5), 0.7);
   }
   // shorts over the edge, then the striped shirt
-  piece(g, shorts, U(E(cx, D - 6, 34, 12), C(cx - 16, D - 2, cx - 17, D + 12, 12), C(cx + 16, D - 2, cx + 17, D + 12, 12)));
+  piece(
+    g,
+    shorts,
+    U(E(cx, D - 6, 34, 12), C(cx - 16, D - 2, cx - 17, D + 12, 12), C(cx + 16, D - 2, cx + 17, D + 12, 12))
+  );
   ink(g, shorts2, C(cx, D - 12, cx, D + 2, 1.5));
   const body = S([
     [cx - 26, D - 70],
@@ -1184,7 +1286,20 @@ function drawKrabber(g, f) {
         [cx + 40, y]
       ]);
   });
-  piece(g, stripe, round([[cx - 16, D - 72], [cx + 16, D - 72], [cx + 6, D - 58], [cx - 6, D - 58]], 3), 0.5);
+  piece(
+    g,
+    stripe,
+    round(
+      [
+        [cx - 16, D - 72],
+        [cx + 16, D - 72],
+        [cx + 6, D - 58],
+        [cx - 6, D - 58]
+      ],
+      3
+    ),
+    0.5
+  );
   // the arms and the line
   const L = up
     ? [
@@ -1218,7 +1333,12 @@ function drawKrabber(g, f) {
     arm(g, shirt, sk, [cx - 24, D - 62], [cx - 30, D - 40], L[0], 9, 8.5);
     arm(g, shirt, sk, [cx + 24, D - 62], [cx + 30, D - 42], L[1], 9, 8.5);
     // the line down past his knees into the water, a pink bit of bacon on its end
-    piece(g, '#4B3D3D', U(C(cx + 2, D - 32, cx + 40, D + 8, 1.1), C(cx + 40, D + 8, cx + 46, JETTY.water - 10, 1.1)), 0.3);
+    piece(
+      g,
+      '#4B3D3D',
+      U(C(cx + 2, D - 32, cx + 40, D + 8, 1.1), C(cx + 40, D + 8, cx + 46, JETTY.water - 10, 1.1)),
+      0.3
+    );
     piece(g, '#F4A6C4', E(cx + 46, JETTY.water - 6, 4.5, 3.5), 0.4);
     line(g, '#9CCDE6', 2, [
       [cx + 36, JETTY.water],
@@ -1272,7 +1392,19 @@ function drawVisvrouw(g, f) {
     [cx + 20, D],
     [cx - 26, D - 34]
   ]);
-  piece(g, '#9ED9CF', round([[cx - 34, D - 40], [cx + 28, D - 40], [cx + 26, D - 31], [cx - 32, D - 31]], 3));
+  piece(
+    g,
+    '#9ED9CF',
+    round(
+      [
+        [cx - 34, D - 40],
+        [cx + 28, D - 40],
+        [cx + 26, D - 31],
+        [cx - 32, D - 31]
+      ],
+      3
+    )
+  );
   // the far leg, the skirt over her lap, the near leg (knees forward, feet on the planks)
   leg(g, skirt2, '#7A5A3E', [cx + 6, D - 42], [cx + 44, D - 40], [cx + 46, D - 6], 11);
   // the rod: out and up to the right, bent down by a bite, or lifted with the catch close
@@ -1300,7 +1432,13 @@ function drawVisvrouw(g, f) {
   if (doze || bite) {
     // the line to the float on the water
     piece(g, '#4B3D3D', C(tip[0], tip[1], tip[0], W - 6, 1), 0.3);
-    if (bite) piece(g, '#9CCDE6', U(E(tip[0] - 9, W - 8, 3, 5), E(tip[0] + 9, W - 10, 3, 5), E(tip[0] + 1, W - 16, 2.6, 4)), 0.4);
+    if (bite)
+      piece(
+        g,
+        '#9CCDE6',
+        U(E(tip[0] - 9, W - 8, 3, 5), E(tip[0] + 9, W - 10, 3, 5), E(tip[0] + 1, W - 16, 2.6, 4)),
+        0.4
+      );
     else {
       piece(g, WHITE, E(tip[0], W - 4, 5.5, 7), 0.5);
       piece(g, '#E0625C', E(tip[0], W - 8, 5.5, 4.2), 0.4);
@@ -1309,7 +1447,18 @@ function drawVisvrouw(g, f) {
     piece(g, '#4B3D3D', C(tip[0], tip[1], tip[0], tip[1] + 44, 1), 0.3);
     if (got)
       put(g, tip[0], tip[1] + 64, 1, -PI / 2, () => {
-        piece(g, '#B9C7D6', U(E(0, 0, 20, 8.5), P([[-16, 0], [-30, -9], [-30, 9]])));
+        piece(
+          g,
+          '#B9C7D6',
+          U(
+            E(0, 0, 20, 8.5),
+            P([
+              [-16, 0],
+              [-30, -9],
+              [-30, 9]
+            ])
+          )
+        );
         ink(g, '#DCE4EC', E(4, -2, 11, 3));
         eyeAt(g, 12, -2, 2.4, 'open');
       });
@@ -1340,13 +1489,31 @@ function drawVisvrouw(g, f) {
       mouth: doze ? 'small' : bite || gone ? 'oh' : 'laugh',
       back: (_, r) => piece(g, hair, E(-r + 4, -4, 16, 15)),
       top: (_, r) => {
-        piece(g, hair, S([[-r + 8, 20], [-r - 2, -10], [-20, -r + 2], [18, -r], [r - 2, -18], [r - 10, -8], [-6, -16], [-18, 4]]));
+        piece(
+          g,
+          hair,
+          S([
+            [-r + 8, 20],
+            [-r - 2, -10],
+            [-20, -r + 2],
+            [18, -r],
+            [r - 2, -18],
+            [r - 10, -8],
+            [-6, -16],
+            [-18, 4]
+          ])
+        );
         // a teal bucket hat
         piece(g, hat, U(E(0, -r + 10, r + 14, 8), E(-2, -r - 2, r - 8, 17)));
         ink(g, hat2, E(-2, -r + 6, r - 8, 3));
       },
       front: () => {
-        if (doze) for (const [x, y, k] of [[-30, -78, 1], [-46, -96, 0.8]]) ink(g, 'rgba(110,140,180,.7)', E(x, y, 5 * k, 5 * k));
+        if (doze)
+          for (const [x, y, k] of [
+            [-30, -78, 1],
+            [-46, -96, 0.8]
+          ])
+            ink(g, 'rgba(110,140,180,.7)', E(x, y, 5 * k, 5 * k));
       }
     });
   });
@@ -1404,7 +1571,15 @@ export const PEOPLE2 = {
     mouth: [TROMP.cx + 29, 125 + TROMP.dy],
     feet: TROMP.cx + 5
   },
-  tuinier: { w: 240, h: 330, draw: drawTuinier, frames: 3, size: 1.6, does: ['stand', 'water', 'wave'], feet: TUIN.cx },
+  tuinier: {
+    w: 240,
+    h: 330,
+    draw: drawTuinier,
+    frames: 6,
+    size: 1.6,
+    does: ['stand', 'water', 'wave', 'clip, open', 'clip, shut', 'oh dear'],
+    feet: TUIN.cx
+  },
   // (the beach's jetty, 2026-12-20: the card's bottom less 10 units is the water, `deck` the jetty's planks)
   krabber: {
     w: 208,

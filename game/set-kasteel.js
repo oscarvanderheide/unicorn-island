@@ -23,7 +23,8 @@ import { gearworks } from './gearworks.js';
 import { waterworks } from './waterworks.js';
 import { ophaalbrug } from './ophaalbrug.js';
 import { leeuw } from './leeuw.js';
-import { musician, roseKeeper } from './folk.js';
+import { musician } from './folk.js';
+import { roseKeeper } from './castle-jokes.js';
 import { PEOPLE2, PROPS2 } from './people2.js';
 import { KK, BACK } from './lands.js';
 import { roseHedge, goldBall } from './flora.js';
@@ -456,13 +457,15 @@ export default {
           loop: 3.8,
           guests: () => [live.pauw, live.draakje]
         }),
-        rozen: roseKeeper(S, 13.2, -12.4),
+        rozen: roseKeeper(S, 13.2, -12.4, 11.95, -12.45),
         zwanen: lake.big
       },
       // at the way in to the fair, beside his wall and never before it: the machine is looked at from the south
       maker = toymaker(S, 16.5, -12.5);
     /* ---------------- the lion, the two mechanisms, the herald over the water ---------------- */
     const heraut = herald(S, live.trompetter, stage, bridge, burg),
+      // (the moat's singing swan is answered by him)
+      hears = bridge.hears(heraut.answer),
       lion = leeuw(S, {
         x: 6.6,
         y: C,
@@ -508,7 +511,7 @@ export default {
       [-12.4, 12],
       [7.6, 9.9],
       [-6.6, -5.9],
-      [12.6, -12.4]
+      [9.4, -12.3]
     ])
       S.coinAt(x, z);
 
@@ -520,7 +523,13 @@ export default {
       open = w => (w[2] = w[3] = -1);
     S.shared.openGround = { ...(S.shared.openGround || {}), kasteel: (wx, wz) => mayStand(stage)(wx - OX, wz - OZ) };
     const order = {
-      state: () => ({ level: stage.level(), mist: mist.state(), ...bridge.state(), gate: archGate.state() }),
+      state: () => ({
+        level: stage.level(),
+        mist: mist.state(),
+        ...bridge.state(),
+        swans: bridge.swans(),
+        gate: archGate.state()
+      }),
       /** (a look at this island by itself, and the tests: every gate open) */
       openGate: () => stage.earn('brug'),
       earn: n => stage.earn(n),
@@ -562,7 +571,8 @@ export default {
           });
         }
         // (until the bridge is down the court's picture is the castle's: closer, the far bank's stables out of it)
-        if (here && !S.playing() && !stage.is.brug() && inHof(x, z)) S.lens({ span: 15.5, tall: 11, ax: OX + 1, ly: 2.35 });
+        if (here && !S.playing() && !stage.is.brug() && inHof(x, z))
+          S.lens({ span: 15.5, tall: 11, ax: OX + 1, ly: 2.35 });
         mist.step(e);
       }
     };
@@ -1058,6 +1068,7 @@ function herald(S, m, stage, bridge, burg) {
   let t = -1,
     gags = 0,
     party = -1,
+    toot = -1,
     y0 = null;
   f.onTap = () => {
     if (stage.is.brug()) return play();
@@ -1067,15 +1078,24 @@ function herald(S, m, stage, bridge, burg) {
     sfx.song('fanfare', 'trumpet');
   };
   f.act = tick => {
-    if (party >= 0) f.setFrame(party < 3.4 || (party > 7.6 && party < 11) ? Math.floor(tick / 3) % 2 : 2);
+    if (toot >= 0) f.setFrame(toot < 0.75 ? Math.floor(tick / 2) % 2 : 2);
+    else if (party >= 0) f.setFrame(party < 3.4 || (party > 7.6 && party < 11) ? Math.floor(tick / 3) % 2 : 2);
     else if (t >= 0) f.setFrame(t < 2.2 ? Math.floor(tick / 3) % 2 : 2);
     else act(tick);
   };
   return {
     f: null,
     state: () => ({ gag: +t.toFixed(1), gags, party: +party.toFixed(1) }),
+    /** the swan before him sang like a ship: one short note back, when he is there and not busy */
+    answer() {
+      if (t >= 0 || party >= 0 || !f.g.visible || S.playing() || m.state().mode) return false;
+      toot = 0;
+      sfx.toot();
+      return true;
+    },
     cheer(k) {
       if (k === 0) t = -1;
+      if (k === 0) toot = -1;
       if (k === 0) party = 0;
       if (k === 0) f.hopV = 2.4;
       if (k === 1) burg.wins.forEach((w, i) => setTimeout(() => burg.open(i), i * 260));
@@ -1085,6 +1105,7 @@ function herald(S, m, stage, bridge, burg) {
       if (y0 === null) y0 = f.y || KK.C;
       // (he is one man: while he stands on the stage in the hall, and the king has yet to wake, he is not here)
       f.g.visible = !(S.gear.orkest && S.gear.orkest.blazer) || S.coins.had('kk-koning');
+      if (toot >= 0 && (toot += dt) > 1.5) toot = -1;
       if (party >= 0) {
         const p0 = party;
         party += dt;

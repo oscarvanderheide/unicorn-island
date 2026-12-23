@@ -5,7 +5,7 @@
 // Both tight is not enough: the stone lion holds the bolt (leeuw.js).
 //   ophaalbrug(S, { box, stage, floor, west, east })   west, east: [x, y, z] where each chain comes from
 import { THREE, paper, slab, circlePts } from './kit.js';
-import { ANIMALS2 } from './animals2.js';
+import { moatSwans } from './castle-jokes.js';
 import { KK } from './lands.js';
 import { STONE } from './castleland.js';
 
@@ -203,39 +203,9 @@ export function ophaalbrug(S, { box, stage, floor, west, east }) {
     root.add(m);
     return { m, t: -1 };
   });
-  const swans = [-1, 1].map((s, i) => {
-    const f = S.figure('grachtzwaan' + i, ANIMALS2.zwaan);
-    const home = BX + s * (s < 0 ? 4.6 : 5.4);
-    f.x = OX + home;
-    f.z = OZ - 20.75;
-    f.floatY = f.y = MOAT - 0.04;
-    f.face = -s;
-    let fear = 0,
-      flap = 0;
-    f.act = () => f.setFrame(flap > 0 ? 2 : 0);
-    f.onTap = () => {
-      flap = 0.7;
-      sfx.flutter();
-    };
-    return {
-      f,
-      scare: () => {
-        fear = 9;
-        flap = 1.6;
-        sfx.flutter();
-      },
-      step(dt) {
-        fear = Math.max(0, fear - dt);
-        flap = Math.max(0, flap - dt);
-        const to = home + (fear > 0 ? s * 3.2 : Math.sin(time * 0.16 + i * 2.4) * 0.9),
-          dx = to - (f.x - OX),
-          v = clamp(dx * 1.4, -1, 1) * (fear > 6 ? 2.4 : 0.32);
-        f.x += v * dt;
-        if (Math.abs(v) > 0.05) f.face = Math.sign(v);
-        f.floatY = f.y = MOAT - 0.04 + Math.sin(time * 1.3 + i) * 0.012;
-      }
-    };
-  });
+  // (what they do when tapped: castle-jokes.js. `trumpeter`: he answers the west one, set-kasteel.js gives it)
+  let trumpeter = null;
+  const swans = moatSwans(S, { mid: BX, y: MOAT - 0.04, answer: () => !!trumpeter && trumpeter() });
 
   /* ---------------- its own slow life ---------------- */
   // `down` 0..1; `lean`: a tremble that dies out; `tilt`: towards one side
@@ -247,6 +217,8 @@ export function ophaalbrug(S, { box, stage, floor, west, east }) {
     splash = false;
   return {
     pluck,
+    hears: fn => (trumpeter = fn),
+    swans: () => swans.map(q => q.state()),
     slack: n => SIDES[n].slack,
     state: () => ({
       bridge: +down.toFixed(2),

@@ -399,8 +399,29 @@ function drawKapiteinkrab(g, f) {
   g.save();
   g.translate(96, y);
   g.rotate(f === 5 ? 0.12 : 0);
-  piece(g, '#FCF8F1', P([[-20, 2], [0, -27], [20, 2]]), 0.8);
-  piece(g, '#7CB3D9', P([[-29, 5], [-24, -9], [0, -4], [24, -9], [29, 5], [0, 9]]), 0.8);
+  piece(
+    g,
+    '#FCF8F1',
+    P([
+      [-20, 2],
+      [0, -27],
+      [20, 2]
+    ]),
+    0.8
+  );
+  piece(
+    g,
+    '#7CB3D9',
+    P([
+      [-29, 5],
+      [-24, -9],
+      [0, -4],
+      [24, -9],
+      [29, 5],
+      [0, 9]
+    ]),
+    0.8
+  );
   ink(g, '#F2C65C', E(0, -14, 4.2, 4.2));
   g.restore();
 }
@@ -560,7 +581,15 @@ function drawMeeuw(g, f) {
 // back to see whether you still look; 7-8 the tail goes in; 9 it is down (a lump in its neck, eyes shut); 10-11 on tiptoe, low;
 // 12 caught: it looks straight at you; 13 looks the other way with nothing in its beak; 14-15 flies with
 // the tail out, 16-17 with the whole fish
-const GULL = { body: WHITE, wing: '#AEBBC6', tip: '#4B3D3D', beak: '#E2803E', leg2: '#C96A2E', fish: '#7FA9CC', fish2: '#5F8BB3' };
+const GULL = {
+  body: WHITE,
+  wing: '#AEBBC6',
+  tip: '#4B3D3D',
+  beak: '#E2803E',
+  leg2: '#C96A2E',
+  fish: '#7FA9CC',
+  fish2: '#5F8BB3'
+};
 /** the tail end of a fish out of the beak: `out` 1 all of it, 0 only the fin's points */
 function gullTail(g, out) {
   const x = 12 + out * 22;
@@ -583,7 +612,19 @@ function gullTail(g, out) {
 }
 /** the fish in the fisherwoman's pail: all that shows is its tail, up in the air */
 function drawEmmervis(g) {
-  piece(g, GULL.fish, U(C(28, 56, 28, 30, 8, 5), P([[28, 36], [10, 11], [28, 17], [46, 11]])));
+  piece(
+    g,
+    GULL.fish,
+    U(
+      C(28, 56, 28, 30, 8, 5),
+      P([
+        [28, 36],
+        [10, 11],
+        [28, 17],
+        [46, 11]
+      ])
+    )
+  );
   for (const s of [-1, 1])
     line(g, GULL.fish2, 1.8, [
       [28 + s * 3, 27],
@@ -596,9 +637,30 @@ function gullHead(g, x, y, { dir = 1, up = 0, tail = null, eyes = '', gape = 0 }
   g.translate(x, y);
   g.scale(dir, 1);
   g.rotate(-up);
-  if (gape) piece(g, GULL.leg2, S([[10, 4], [29, 9 + gape], [27, 12 + gape], [9, 12]]), 0.6);
+  if (gape)
+    piece(
+      g,
+      GULL.leg2,
+      S([
+        [10, 4],
+        [29, 9 + gape],
+        [27, 12 + gape],
+        [9, 12]
+      ]),
+      0.6
+    );
   if (tail != null) gullTail(g, tail);
-  piece(g, GULL.beak, S([[12, -5], [32, 1], [33, 4], [12, 8]]), 0.6);
+  piece(
+    g,
+    GULL.beak,
+    S([
+      [12, -5],
+      [32, 1],
+      [33, 4],
+      [12, 8]
+    ]),
+    0.6
+  );
   if (eyes === 'shut') shut(g, 4, -3, 5.4);
   else {
     ink(g, WHITE, E(4, -4, 7.6, 8.2));
@@ -612,7 +674,19 @@ function gullHead(g, x, y, { dir = 1, up = 0, tail = null, eyes = '', gape = 0 }
 }
 /** the lifeguard's whistle, held in the beak by its end (origin: the middle of the head) */
 function beakWhistle(g) {
-  piece(g, '#F2C65C', U(E(38, 6, 9.5, 9), P([[20, -3], [38, -3], [38, 5], [20, 5]])));
+  piece(
+    g,
+    '#F2C65C',
+    U(
+      E(38, 6, 9.5, 9),
+      P([
+        [20, -3],
+        [38, -3],
+        [38, 5],
+        [20, 5]
+      ])
+    )
+  );
   ink(g, '#C99B2E', E(38, 6, 3.4, 3.4));
 }
 // the gull of the bay (critters2.js) with the lifeguard's whistle: 0-3 as the gull above; 4 stands with it in its beak, 5-6 blows
@@ -626,7 +700,17 @@ function drawBaaimeeuw(g, f) {
     g.save();
     g.translate(126, 68 + (up ? 4 : -3));
     beakWhistle(g);
-    piece(g, k.beak, S([[12, -5], [29, 0], [30, 4], [12, 8]]), 0.6);
+    piece(
+      g,
+      k.beak,
+      S([
+        [12, -5],
+        [29, 0],
+        [30, 4],
+        [12, 8]
+      ]),
+      0.6
+    );
     g.restore();
     return;
   }
@@ -636,20 +720,64 @@ function drawBaaimeeuw(g, f) {
     piece(g, x < 90 ? k.leg2 : k.beak, C(x, 112, x, 130, 2.2));
     piece(g, x < 90 ? k.leg2 : k.beak, E(x + 4, 133, 8, 3));
   }
-  piece(g, k.tip, S([[44, 90], [14, 92], [14, 92], [20, 104], [46, 104]]));
+  piece(
+    g,
+    k.tip,
+    S([
+      [44, 90],
+      [14, 92],
+      [14, 92],
+      [20, 104],
+      [46, 104]
+    ])
+  );
   piece(g, k.body, U(E(82, 94, 40, blow ? 26 : 23, -0.1), C(104, 86, 116, hy + 2, 16, 17)));
-  piece(g, k.wing, S([[100, 86], [94, 104], [62, 110], [30, 100], [30, 100], [62, 84]]), 0.7);
+  piece(
+    g,
+    k.wing,
+    S([
+      [100, 86],
+      [94, 104],
+      [62, 110],
+      [30, 100],
+      [30, 100],
+      [62, 84]
+    ]),
+    0.7
+  );
   g.save();
   g.translate(116, hy);
   if (f === 6) g.rotate(-0.12);
   beakWhistle(g);
   if (blow) piece(g, k.body, U(E(0, 0, 17, 17), E(7, 9, 13, 11)));
-  piece(g, k.beak, S([[12, -5], [29, 0], [30, 4], [12, 8]]), 0.6);
+  piece(
+    g,
+    k.beak,
+    S([
+      [12, -5],
+      [29, 0],
+      [30, 4],
+      [12, 8]
+    ]),
+    0.6
+  );
   if (blow) {
     shut(g, 4, -5, 5.4);
     cheek(g, 6, 10, 8, 6, 0.55);
-    for (const [a, r] of f === 5 ? [[-0.5, 1], [0.1, 1]] : [[-0.8, 1.15], [-0.2, 1.15], [0.35, 1.15]])
-      line(g, WHITE, 3, [[38 + Math.cos(a) * 14 * r, 6 + Math.sin(a) * 14 * r], [38 + Math.cos(a) * 21 * r, 6 + Math.sin(a) * 21 * r]]);
+    for (const [a, r] of f === 5
+      ? [
+          [-0.5, 1],
+          [0.1, 1]
+        ]
+      : [
+          [-0.8, 1.15],
+          [-0.2, 1.15],
+          [0.35, 1.15]
+        ])
+      line(g, WHITE, 3, [
+        [38 + Math.cos(a) * 14 * r, 6 + Math.sin(a) * 14 * r],
+        [38 + Math.cos(a) * 21 * r, 6 + Math.sin(a) * 21 * r]
+      ]);
   } else {
     eye(g, 5, -5, 4.2);
     cheek(g, 1, 6, 5.5, 4);
@@ -678,7 +806,17 @@ function drawSteigermeeuw(g, f) {
           ])
         )
       );
-    piece(g, GULL.beak, S([[12, -5], [32, 1], [33, 4], [12, 8]]), 0.6);
+    piece(
+      g,
+      GULL.beak,
+      S([
+        [12, -5],
+        [32, 1],
+        [33, 4],
+        [12, 8]
+      ]),
+      0.6
+    );
     g.restore();
     return;
   }
@@ -687,7 +825,21 @@ function drawSteigermeeuw(g, f) {
     away = f === 5 || f === 6 || f === 13,
     low = creep ? 9 : f === 12 ? 4 : 0;
   // the legs: straight, or on tiptoe, wide and closed
-  const legs = f === 10 ? [[74, 70, 4], [104, 112, 4]] : f === 11 ? [[86, 88, 4], [95, 95, 4]] : [[84, 84, 0], [96, 96, 0]];
+  const legs =
+    f === 10
+      ? [
+          [74, 70, 4],
+          [104, 112, 4]
+        ]
+      : f === 11
+        ? [
+            [86, 88, 4],
+            [95, 95, 4]
+          ]
+        : [
+            [84, 84, 0],
+            [96, 96, 0]
+          ];
   legs.forEach(([a, b, t], i) => {
     const c = i ? k.beak : k.leg2;
     piece(g, c, C(84 + i * 12, 112 + low * 0.5, b, 130 - t, 2.2));
@@ -701,10 +853,48 @@ function drawSteigermeeuw(g, f) {
     g.rotate(0.1);
     g.translate(-82, -94);
   }
-  piece(g, k.tip, S([[44, 90], [14, 92], [14, 92], [20, 104], [46, 104]]));
-  const [hx, hy] = away ? [110, 44] : f === 7 ? [118, 48] : f === 8 ? [116, 44] : f === 9 ? [117, 56] : creep ? [130, 74] : f === 12 ? [116, 54] : [116, 58];
-  piece(g, k.body, U(E(82, 94, 40, 23, -0.1), C(104, 86, hx, hy, 16, 17), f === 9 ? E(120, 80, 13, 11) : E(104, 86, 16, 16)));
-  piece(g, k.wing, S([[100, 86], [94, 104], [62, 110], [30, 100], [30, 100], [62, 84]]), 0.7);
+  piece(
+    g,
+    k.tip,
+    S([
+      [44, 90],
+      [14, 92],
+      [14, 92],
+      [20, 104],
+      [46, 104]
+    ])
+  );
+  const [hx, hy] = away
+    ? [110, 44]
+    : f === 7
+      ? [118, 48]
+      : f === 8
+        ? [116, 44]
+        : f === 9
+          ? [117, 56]
+          : creep
+            ? [130, 74]
+            : f === 12
+              ? [116, 54]
+              : [116, 58];
+  piece(
+    g,
+    k.body,
+    U(E(82, 94, 40, 23, -0.1), C(104, 86, hx, hy, 16, 17), f === 9 ? E(120, 80, 13, 11) : E(104, 86, 16, 16))
+  );
+  piece(
+    g,
+    k.wing,
+    S([
+      [100, 86],
+      [94, 104],
+      [62, 110],
+      [30, 100],
+      [30, 100],
+      [62, 84]
+    ]),
+    0.7
+  );
   if (away) gullHead(g, hx, hy, { dir: -1, up: 0.32, tail: f === 13 ? null : 1, eyes: f === 6 ? 'peek' : 'up' });
   else if (f === 12) {
     // straight at you
@@ -713,7 +903,17 @@ function drawSteigermeeuw(g, f) {
       line(g, 'rgba(75,61,61,.45)', 1.3, arc(hx + s * 8.5, hy - 4, 8.3, 0, 2 * PI, 16));
       eye(g, hx + s * 8, hy - 3.5, 4.6);
     }
-    piece(g, k.beak, S([[hx - 7, hy + 5], [hx, hy + 2], [hx + 7, hy + 5], [hx, hy + 17]]), 0.6);
+    piece(
+      g,
+      k.beak,
+      S([
+        [hx - 7, hy + 5],
+        [hx, hy + 2],
+        [hx + 7, hy + 5],
+        [hx, hy + 17]
+      ]),
+      0.6
+    );
   } else
     gullHead(
       g,
@@ -1998,8 +2198,31 @@ function drawVlieger(g, f) {
 /** a swan on the castle's canal (Oscar, 2026-12-02: "we could use another animal ... in the castle courtyard"). Frames:
  *  0 floats, neck up; 1 bows, the neck curved forward and down (two of them face to face make a heart); 2 wings up */
 const SWAN = { c: '#FCF8F1', c2: '#E9E1D3', beak: '#E2803E', knob: '#4B3D3D' };
+/** frames: 0 floats, 1 bows, 2 wings up, 3 both wings up as sails, leaning back in the wind, 4 draws itself up to sing, 5 the
+ *  sound that comes out */
 function drawZwaan(g, f) {
-  const k = SWAN;
+  const k = SWAN,
+    // a sail: a wing straight up, its feathers' ends in steps along the back edge
+    sail = (dx, dy, c) =>
+      piece(
+        g,
+        c,
+        S([
+          [60 + dx, 120],
+          [40 + dx, 100 + dy],
+          [44 + dx, 86 + dy],
+          [26 + dx, 74 + dy],
+          [34 + dx, 58 + dy],
+          [18 + dx, 42 + dy],
+          [32 + dx, 28 + dy],
+          [30 + dx, 12 + dy],
+          [58 + dx, 18 + dy],
+          [84 + dx, 48 + dy],
+          [100 + dx, 84 + dy],
+          [102 + dx, 120]
+        ])
+      );
+  if (f === 3) sail(12, 4, k.c2);
   // the far wing, up (frame 2)
   if (f === 2)
     piece(
@@ -2024,7 +2247,7 @@ function drawZwaan(g, f) {
       [58, 112]
     ])
   );
-  piece(g, k.c, E(86, 128, 56, 28));
+  piece(g, k.c, f === 4 ? U(E(86, 128, 56, 28), E(116, 116, 30, 30)) : E(86, 128, 56, 28));
   // the neck: up in an S, or bowed over forward and down
   const neck =
     f === 1
@@ -2036,38 +2259,132 @@ function drawZwaan(g, f) {
           [170, 78],
           [170, 98]
         ]
-      : [
-          [116, 122],
-          [128, 98],
-          [126, 74],
-          [118, 56],
-          [124, 40]
-        ];
+      : f === 5
+        ? [
+            [116, 122],
+            [132, 104],
+            [138, 84],
+            [146, 70]
+          ]
+        : f === 4
+          ? [
+              [120, 122],
+              [126, 90],
+              [126, 60],
+              [128, 32]
+            ]
+          : f === 3
+            ? [
+                [116, 122],
+                [126, 98],
+                [116, 76],
+                [114, 58],
+                [118, 44]
+              ]
+            : [
+                [116, 122],
+                [128, 98],
+                [126, 74],
+                [118, 56],
+                [124, 40]
+              ];
   piece(g, k.c, strip(neck, 9));
-  const [hx, hy] = f === 1 ? [168, 104] : [132, 38],
+  const [hx, hy] = [
+      [132, 38],
+      [168, 104],
+      [132, 38],
+      [124, 42],
+      [134, 28],
+      [150, 64]
+    ][f],
     down = f === 1;
   piece(g, k.c, E(hx, hy, 13, 12));
-  // the orange beak with its dark knob
-  piece(
-    g,
-    k.beak,
-    down
-      ? S([
-          [160, 110],
-          [176, 108],
-          [172, 132],
-          [166, 130]
-        ])
-      : S([
-          [140, 32],
-          [142, 44],
-          [166, 46],
-          [166, 40]
+  if (f === 5) {
+    // wide open, as wide as it goes, dark inside
+    piece(
+      g,
+      '#8A3D4C',
+      P([
+        [156, 58],
+        [180, 44],
+        [178, 86],
+        [156, 72]
+      ]),
+      0.3
+    );
+    piece(
+      g,
+      k.beak,
+      S([
+        [152, 52],
+        [168, 44],
+        [186, 36],
+        [176, 50],
+        [158, 62]
+      ]),
+      0.6
+    );
+    piece(
+      g,
+      k.beak,
+      S([
+        [152, 72],
+        [166, 82],
+        [184, 92],
+        [172, 78],
+        [158, 66]
+      ]),
+      0.6
+    );
+  } else if (f === 3)
+    // (its beak a little open: that was faster than it meant)
+    piece(
+      g,
+      k.beak,
+      U(
+        S([
+          [132, 34],
+          [134, 42],
+          [158, 40],
+          [158, 35]
         ]),
-    0.6
-  );
-  ink(g, k.knob, down ? E(168, 110, 5, 4) : E(141, 38, 4, 5));
-  eye(g, down ? hx + 4 : hx + 2, down ? hy - 4 : hy - 3, 4.2);
+        S([
+          [132, 44],
+          [134, 50],
+          [152, 53],
+          [152, 48]
+        ])
+      ),
+      0.6
+    );
+  else
+    // the orange beak with its dark knob
+    piece(
+      g,
+      k.beak,
+      down
+        ? S([
+            [160, 110],
+            [176, 108],
+            [172, 132],
+            [166, 130]
+          ])
+        : S([
+            [hx + 8, hy - 6],
+            [hx + 10, hy + 6],
+            [hx + 34, hy + 8 - (f === 4 ? 10 : 0)],
+            [hx + 34, hy + 2 - (f === 4 ? 10 : 0)]
+          ]),
+      0.6
+    );
+  if (f !== 5) ink(g, k.knob, down ? E(168, 110, 5, 4) : E(hx + 9, hy, 4, 5));
+  if (f === 4 || f === 5)
+    line(g, k.knob, 2.4, [
+      [hx - 3, hy - 4],
+      [hx + 1, hy - (f === 5 ? 7 : 2)],
+      [hx + 5, hy - 4]
+    ]);
+  else eye(g, down ? hx + 4 : hx + 2, down ? hy - 4 : hy - 3, f === 3 ? 5.4 : 4.2);
   cheek(g, down ? hx - 3 : hx - 1, down ? hy + 3 : hy + 5, 5, 3.5, 0.35);
   // the near wing: folded on the back, or up and out
   if (f === 2)
@@ -2083,6 +2400,7 @@ function drawZwaan(g, f) {
         [100, 118]
       ])
     );
+  else if (f === 3) sail(-4, 0, k.c);
   else
     piece(
       g,
@@ -2688,8 +3006,25 @@ export const ANIMALS2 = {
     still: true,
     size: 0.7,
     does: [
-      'stand', 'wings up', 'wings down', 'fish', 'tail out', 'innocent', 'innocent, peeks', 'slurp', 'slurp', 'swallowed',
-      'tiptoe', 'tiptoe', 'caught', 'innocent, nothing', 'flies, tail', 'flies, tail', 'flies, fish', 'flies, fish']
+      'stand',
+      'wings up',
+      'wings down',
+      'fish',
+      'tail out',
+      'innocent',
+      'innocent, peeks',
+      'slurp',
+      'slurp',
+      'swallowed',
+      'tiptoe',
+      'tiptoe',
+      'caught',
+      'innocent, nothing',
+      'flies, tail',
+      'flies, tail',
+      'flies, fish',
+      'flies, fish'
+    ]
   },
   schildpad: { w: 190, h: 128, draw: drawSchildpad, frames: 4, size: 0.5, does: ['stand', 'walk', 'walk', 'tucked'] },
   landschildpad: {
@@ -2717,19 +3052,26 @@ export const ANIMALS2 = {
   zeehond: { w: 198, h: 160, draw: drawZeehond, frames: 3, size: 0.8, does: ['lie', 'clap', 'ball'] },
   konijn: { w: 176, h: 176, draw: drawKonijn, frames: 4, size: 0.6, does: ['sit', 'hop', 'land', 'peek'] },
   papegaai: { w: 170, h: 190, draw: drawPapegaai, frames: 3, size: 0.6, does: ['perched', 'wings', 'talk'] },
-  flamingo: { w: 160, h: 250, draw: drawFlamingo, frames: 10, size: 1.15, does: [
+  flamingo: {
+    w: 160,
+    h: 250,
+    draw: drawFlamingo,
+    frames: 10,
+    size: 1.15,
+    does: [
       ...['one leg', 'head down', 'wings out', 'other leg', 'no leg', 'sits'],
       ...['neck in a loop', 'thinks', 'pulls', 'halfway']
-    ] },
+    ]
+  },
   pauw: { w: 264, h: 220, draw: drawPauw, frames: 3, size: 1.2, does: ['closed', 'half open', 'fan'] },
   draakje: { w: 240, h: 180, draw: drawDraakje, frames: 4, size: 0.9, does: ['sit', 'smoke ring', 'flame', 'asleep'] },
   zwaan: {
     w: 196,
     h: 172,
     draw: drawZwaan,
-    frames: 3,
+    frames: 6,
     size: 0.8,
-    does: ['float', 'bow (two make a heart)', 'wings up']
+    does: ['float', 'bow (two make a heart)', 'wings up', 'sails', 'about to sing', 'the horn']
   },
   molenpaard: {
     w: 214,
