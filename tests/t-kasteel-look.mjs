@@ -26,5 +26,26 @@ export default async function (t) {
   const W = i => `(q => q.mode + ' ' + q.x)(__p.toy('orde').swans[${i}])`;
   await part('horn', async () => { await at(-1.4, -17.9); const f = await reel(0.3, 30, W(0)); await tap('grachtzwaan0'); await t.sleep(2300); await t.shot('tmp-shots/k-horn.png'); await f.save('tmp-shots/horn.jpg'); });
   await part('sail', async () => { await at(10.4, -17.9); const f = await reel(0.4, 36, W(1)); await tap('grachtzwaan1'); await t.sleep(3100); await t.shot('tmp-shots/k-sail.png'); await f.save('tmp-shots/sail.jpg'); });
+  for (const [i, n] of ['owl', 'chick', 'nut'].entries())
+    await part(n, async () => { await at(i === 1 ? 3.6 : 0.6, -24.2); const f = await reel(0.3, 30, `__p.toy('kasteel').jokes[${i}]`); await t.ev(`__p.watch('excuse', 0.1)`); await tap('raam' + i); await t.sleep(i === 1 ? 5000 : i ? 2400 : 3500); await t.shot(`tmp-shots/k-${n}.png`); await f.save(`tmp-shots/${n}.jpg`); });
+  await part('mouse', async () => {
+    await at(-11.6, 8.0); if (process.env.BRAKE) { const b = (await toy('drakenmolen')).spots?.brake; console.log('brake', b); if (b) { const q = await t.ev(`__p.point(${b.join()})`); await t.click(q[0], q[1]); } await t.sleep(2500); } await t.shot('tmp-shots/k-mill0.png');
+const name = 'drakenmolen';
+    await tap('watervalletje', 0).catch(() => {}); await t.sleep(1500);
+    const f = await reel(0.3, 42, `__p.toy('${name}').muis`); await tap('molenmuis');
+    await t.sleep(5000); await t.shot('tmp-shots/k-mouse1.png'); await t.sleep(2300); await t.shot('tmp-shots/k-mouse2.png'); await f.save('tmp-shots/mouse.jpg');
+  });
+  if (ONLY.includes('cygnet')) {
+    // (all three home: a save that says so)
+    const s = await t.ev(`(() => { dispatchEvent(new Event('pagehide')); const s = JSON.parse(localStorage['eh-paper-save-test']); s.seen = [...s.seen, 'kk-zwaan-1', 'kk-zwaan-2', 'kk-zwaan-3']; return btoa(unescape(encodeURIComponent(JSON.stringify(s)))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, ''); })()`);
+    await t.go(`http://127.0.0.1:${process.env.SERVE || 8854}/game/?test&load=${s}`);
+    for (let i = 0; i < 60 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
+    await t.sleep(4000); console.log(await t.ev(`JSON.stringify([__p.toy('zwaanboot').kids, JSON.parse(localStorage['eh-paper-save-test'] || '{}').seen])`)); await at(-0.6, 3.6);
+    const C = "__p.toy('zwanenboot').trips.join(' ')".replace('zwanenboot', 'zwaanboot');
+    await t.shot('tmp-shots/k-lake0.png');
+    const f = await reel(0.5, 48, C);
+    for (const i of [2, 0, 1]) { await tap('zwaankuiken' + i); await t.sleep(1500); await until(`!__p.toy('zwaanboot').trips[${i}].match(/[a-z]/)`, 20); await t.shot(`tmp-shots/k-cyg${i}.png`); }
+    await f.save('tmp-shots/cygnet.jpg'); console.log('cygnet done');
+  }
   console.log('errors', JSON.stringify(t.logs.filter(l => /error|Uncaught/i.test(l) && !/404/.test(l)).slice(0, 4)));
 }

@@ -1,6 +1,7 @@
 // Paper cards of what the castle island's characters use in their jokes (castle-jokes.js, docs/characters-plan.md, section 4), by the
 // rules of docs/STYLE.md. The sheet is castlecards.html.
 import { E, S, C, U, P, piece, ink, line } from './cut.js';
+import { ANIMALS } from './animals.js';
 
 const LEAF = '#7fa865',
   LEAF2 = '#6b9355',
@@ -242,7 +243,104 @@ function drawStruik(g, f) {
   }
 }
 
+/* ---------------- the owl of the castle's window, in its nightcap: asleep, awake, cross, one eye open ---------------- */
+function drawSlaapuil(g, f) {
+  g.save();
+  g.translate(0, 34);
+  ANIMALS.uil.draw(g, [1, 0, 2, 1][f]);
+  g.restore();
+  const y = [39, 34, 31, 39][f];
+  // the cap: over both ears, its tip hanging to the side with a pompon
+  piece(
+    g,
+    '#8fb4d8',
+    S([
+      [38, y + 14],
+      [42, y - 10],
+      [66, y - 26],
+      [96, y - 24],
+      [124, y - 8],
+      [140, y + 20],
+      [130, y + 26],
+      [112, y + 8],
+      [116, y + 16],
+      [78, y + 22]
+    ])
+  );
+  for (const x of [58, 78, 98]) ink(g, '#f6e7a8', E(x, y - 6 + (x === 78 ? -6 : 0), 3.6, 3.6));
+  piece(g, '#fcf8f1', C(42, y + 14, 114, y + 14, 6.5), 0.6);
+  piece(g, '#fcf8f1', E(136, y + 28, 9, 9), 0.7);
+}
+
+/* ---------------- the miller's flour sack by the mill: its far rim, and its front (the mouse goes in between) ---------------- */
+const SAK = '#e6d3ae',
+  SAK2 = '#cfb88c';
+function drawZakrand(g) {
+  piece(g, SAK2, E(70, 34, 46, 18));
+  piece(g, '#fffaf0', E(70, 38, 38, 12), 0.5);
+}
+function drawZak(g) {
+  piece(
+    g,
+    SAK,
+    S([
+      [26, 40],
+      [48, 50],
+      [92, 50],
+      [114, 40],
+      [126, 82],
+      [124, 126],
+      [98, 136],
+      [42, 136],
+      [16, 126],
+      [14, 82]
+    ])
+  );
+  // the rim rolled over, a patch, an ear of wheat
+  piece(g, SAK2, C(26, 42, 114, 42, 7), 0.5);
+  piece(g, '#fffaf0', U(E(44, 42, 13, 6), E(84, 44, 17, 6)), 0.5);
+  line(g, '#b98a5a', 3, [
+    [70, 122],
+    [70, 74]
+  ]);
+  for (const [y, s] of [
+    [78, 1],
+    [78, -1],
+    [90, 1],
+    [90, -1],
+    [102, 1],
+    [102, -1]
+  ])
+    ink(g, '#d9a445', E(70 + s * 8, y, 7, 4, -s * 0.7));
+  ink(g, '#d9a445', E(70, 66, 4, 8));
+}
+/* ---------------- what the white mouse sees in the window: a ghost with two eyes ---------------- */
+function drawSpook(g, f) {
+  piece(g, '#eef3f4', U(E(60, 62, 28, 24), E(36, 40, 15, 15), E(84, 40, 15, 15)), 0.4);
+  if (f === 1) for (const s of [-1, 1]) ink(g, '#4a3f48', E(60 + s * 11, 62, 6, 1.6));
+  else for (const s of [-1, 1]) ink(g, '#4a3f48', E(60 + s * 11, 60, f ? 7 : 4.6, f ? 8.5 : 5.4));
+  if (f === 2) ink(g, '#4a3f48', E(60, 77, 5, 6.5));
+}
+
 export const CASTLECARDS = {
+  zakrand: { w: 140, h: 60, draw: drawZakrand, frames: 1, size: 0.24, does: ['the far rim'] },
+  zak: { w: 140, h: 146, draw: drawZak, frames: 1, size: 0.56, does: ['stands'] },
+  spookmuis: {
+    w: 120,
+    h: 96,
+    draw: drawSpook,
+    frames: 3,
+    size: 0.27,
+    does: ['two eyes', 'blink', 'just as frightened']
+  },
+  slaapuil: {
+    w: 156,
+    h: 172,
+    draw: drawSlaapuil,
+    frames: 4,
+    size: 0.85,
+    does: ['asleep', 'awake', 'cross', 'asleep again']
+  },
   struik: {
     w: 260,
     h: 270,

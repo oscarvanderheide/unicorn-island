@@ -1,6 +1,7 @@
 // What the castle island's characters do when they are tapped, each its own (docs/characters-plan.md, section 4; Oscar, 2026-12-22:
 // "Sounds nice, nice ideas"). One beat a tap, slow enough to see, and it ends by itself; a tap while one is going on is kept until
 // it is over. None of them needs the unicorn.
+import { THREE, paper } from './kit.js';
 import { PEOPLE2 } from './people2.js';
 import { ANIMALS2 } from './animals2.js';
 import { CASTLECARDS } from './castlecards.js';
@@ -404,4 +405,466 @@ export function moatSwans(S, { mid, y, z = -20.75, answer = () => false }) {
       }
     };
   });
+}
+
+/** The castle's three windows, when tapped. The chick comes out like the cuckoo of a clock, on a little plank; the third time the
+ *  shutters shut behind it, and it has to knock. The owl appears in its nightcap, is cross, and draws the curtain (and looks once
+ *  round its edge). The squirrel lets its nut go: it rolls off the sill and rings the bell by the castle's door.
+ *  All in the castle's own measure (its group g, K times as big). wins: castle.js */
+export function windowJokes(S, { g, K, wins, card }) {
+  const { sfx } = S,
+    smooth = k => {
+      const q = Math.max(0, Math.min(1, k));
+      return q * q * (3 - 2 * q);
+    },
+    /** 0 before a, 1 between b and c, 0 after d */
+    pulse = (t, a, b, c, d) => smooth((t - a) / (b - a)) * (1 - smooth((t - c) / (d - c))),
+    box = (w, h, d, c, px, py, pz, live) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paper(c));
+      m.position.set(px, py, pz);
+      m.castShadow = m.receiveShadow = true;
+      m.userData.live = !!live;
+      g.add(m);
+      return m;
+    },
+    [UIL, KUIK, EEK] = wins;
+
+  /* the plank under the chick */
+  const plank = box(0.34, 0.045, 0.62, '#b98a5a', KUIK.px, KUIK.py + 0.0, KUIK.pz, true);
+  plank.visible = false;
+
+  /* the owl's curtain: two breadths of cloth in the window's shape, drawn from the left */
+  const curtain = new THREE.Group();
+  curtain.userData.live = true;
+  curtain.position.set(UIL.px - 0.33, UIL.py, UIL.pz + 0.095);
+  for (let i = 0; i < 6; i++) {
+    const x0 = i * 0.11,
+      top = x => {
+        const a = Math.abs(x - 0.33);
+        return a > 0.2 ? 0.5 + ((0.36 - a) / 0.16) * 0.17 : 0.67 + ((0.2 - a) / 0.2) * 0.055;
+      },
+      m = card(
+        [
+          [x0, 0.01],
+          [x0 + 0.112, 0.01],
+          [x0 + 0.112, top(x0 + 0.112)],
+          [x0, top(x0)]
+        ],
+        0.015,
+        paper(i % 2 ? '#d9c3ea' : '#bba6ea')
+      );
+    m.position.z = i % 2 ? 0.012 : 0;
+    curtain.add(m);
+  }
+  curtain.visible = false;
+  g.add(curtain);
+
+  /* the bell by the door: a bracket, and the bell under it */
+  const BELL = [1.02, 1.62, 0.8];
+  box(0.05, 0.05, 0.3, '#8d6a48', BELL[0], BELL[1] + 0.05, BELL[2] - 0.12);
+  const bell = new THREE.Group();
+  bell.userData.live = true;
+  bell.position.set(...BELL);
+  {
+    const m = new THREE.Mesh(
+      new THREE.LatheGeometry(
+        [
+          [0.02, 0],
+          [0.06, -0.03],
+          [0.075, -0.12],
+          [0.12, -0.2]
+        ].map(p => new THREE.Vector2(...p)),
+        8
+      ),
+      paper('#f2c65c', { side: THREE.DoubleSide })
+    );
+    m.castShadow = true;
+    bell.add(m);
+    const c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.035), paper('#8d6a48'));
+    c.position.y = -0.2;
+    bell.add(c);
+  }
+  g.add(bell);
+  let swing = 0;
+  const ring = () => {
+    swing = 1;
+    sfx.bell();
+  };
+  S.tap(bell, ring);
+
+  /* nuts: the last three stay lying by the wall */
+  const nuts = [0, 1, 2, 3].map(() => {
+    const n = new THREE.Group(),
+      a = new THREE.Mesh(new THREE.IcosahedronGeometry(0.05, 1), paper('#c79a66')),
+      b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.043, 1), paper('#7a5a3e'));
+    b.position.y = 0.022;
+    b.scale.set(1.12, 0.8, 1.12);
+    n.add(a, b);
+    n.userData.live = true;
+    n.visible = false;
+    n.traverse(m => (m.castShadow = true));
+    g.add(n);
+    return { n, mode: null, x: 0, y: 0, vx: 0, vy: 0, rang: false };
+  });
+  let nextNut = 0;
+
+  const J = [0, 1, 2].map(() => ({ t: -1, open: 0, more: 0, n: 0 }));
+  // (how long each lasts)
+  const LAST = [7.4, 8.4, 7.2];
+  const base = wins.map(w => ({ x: w.f.x, z: w.f.z, y: w.f.floatY }));
+  const act = [
+    () => (J[0].t < 0 ? null : J[0].t < 1.3 ? 0 : J[0].t < 2.2 ? 2 : J[0].t < 4.3 ? 1 : J[0].t < 5.8 ? 1 : 0),
+    () => (J[1].t < 0 ? null : 0),
+    () => (J[2].t < 0 ? null : J[2].t < 1.7 || J[2].t > 5.5 ? 3 : 0)
+  ];
+  wins.forEach((w, i) => {
+    w.f.act = () => w.f.setFrame(act[i]() ?? 0);
+  });
+  const begin = i => {
+    J[i].t = 0;
+    J[i].n++;
+    sfx.click();
+  };
+  const step = [
+    /* the owl */
+    (j, at) => {
+      const { t } = j,
+        f = UIL.f;
+      j.open = t < 6.8 ? 1 : 0;
+      f.g.visible = t > 0.2 && t < 7.1;
+      // (nods in its sleep; starts up)
+      f.lean = t < 1.3 ? Math.sin(t * 2.4) * 0.09 : 0;
+      if (at(1.3)) {
+        sfx.hoot();
+        f.hopV = 1.1;
+      }
+      if (at(2.7) || at(5.75)) sfx.swish(1);
+      // over it goes; a slit open again, an eye; shut
+      const k = t < 4.4 ? smooth((t - 2.6) / 0.7) : 1 - 0.55 * pulse(t, 4.4, 4.8, 5.7, 5.95);
+      curtain.visible = k > 0.02 && t < 6.92;
+      curtain.scale.x = Math.max(0.03, k);
+      if (at(5.0)) sfx.hoot();
+    },
+    /* the chick */
+    (j, at) => {
+      const { t } = j,
+        f = KUIK.f,
+        out = pulse(t, 0.3, 0.45, 0.95, 1.15) + pulse(t, 1.75, 1.9, 2.4, 2.6) + pulse(t, 3.2, 3.35, 7.25, 7.55),
+        shut = (t > 1.2 && t < 1.55) || (t > 2.65 && t < 3.0) || (t > 3.75 && t < 6.9) || t > 7.7;
+      j.open = shut ? 0 : 1;
+      for (const s of [0.42, 1.87, 3.32])
+        if (at(s)) {
+          sfx.peep();
+          f.hopV = 0.9;
+        }
+      for (const s of [1.3, 2.75, 3.85, 7.8]) if (at(s)) sfx.click();
+      f.g.visible = out > 0.02 || (!shut && t > 0.15);
+      f.z = base[1].z + out * 0.52 * K;
+      f.floatY = f.y = base[1].y + out * 0.03;
+      plank.visible = f.g.visible;
+      plank.position.z = KUIK.pz - 0.3 + out * 0.56;
+      // it looks round at the shut window; left, right; then it knocks
+      if (at(3.3)) f.face = 1;
+      if (at(4.5)) f.face = -1;
+      if (at(5.1)) f.face = 1;
+      if (at(5.9)) sfx.knock();
+      f.lean = t > 5.85 && t < 6.5 ? Math.sin((t - 5.85) * 19) * 0.14 : 0;
+      if (at(6.8)) sfx.peep();
+    },
+    /* the squirrel */
+    (j, at) => {
+      const { t } = j,
+        f = EEK.f;
+      j.open = t < 6.6 ? 1 : 0;
+      f.g.visible = t > 0.2 && t < 6.66;
+      if (at(0.3)) {
+        f.hopV = 1.1;
+        sfx.yip(0.6);
+      }
+      if (at(1.0)) sfx.nibble();
+      if (at(1.7)) {
+        // (from its paws)
+        const q = nuts[nextNut++ % nuts.length];
+        Object.assign(q, {
+          mode: 'roll',
+          x: EEK.px + 0.13,
+          y: EEK.py + 0.2,
+          vx: 0.1,
+          vy: 0,
+          rang: false,
+          end: 1.42 + (nextNut % 3) * 0.13
+        });
+        q.n.visible = true;
+        q.n.scale.setScalar(1);
+      }
+      // it leans after it, turns round to rummage for another one, and is pleased with that
+      f.lean = t < 4.4 ? -0.2 * pulse(t, 2.0, 2.3, 4.0, 4.3) : 0;
+      if (at(4.4)) f.face = -1;
+      if (at(5.5)) f.face = 1;
+      f.x = base[2].x + (t > 4.5 && t < 5.4 ? Math.sin(t * 24) * 0.03 : 0);
+      if (at(4.75)) sfx.rustle();
+      if (at(5.55)) {
+        f.hopV = 1;
+        sfx.yip(0.6);
+      }
+    }
+  ];
+  const stepNut = (q, dt) => {
+    const G = 6;
+    if (!q.mode) return;
+    q.vy -= G * dt;
+    if (q.mode === 'roll') {
+      // down on the sill, and along it
+      q.vx = Math.min(0.75, q.vx + dt * 0.9);
+      if (q.y <= EEK.py + 0.05) {
+        q.y = EEK.py + 0.05;
+        q.vy = 0;
+      }
+      if (q.x > EEK.px + 0.46) {
+        q.mode = 'fall';
+        // (so that it comes down on the bell)
+        q.vx = (BELL[0] - q.x) / Math.sqrt((2 * (q.y - BELL[1] - 0.05)) / G);
+      }
+    }
+    q.x += q.vx * dt;
+    q.y += q.vy * dt;
+    if (q.mode === 'fall' && !q.rang && q.y < BELL[1] + 0.06) {
+      q.rang = true;
+      ring();
+      q.vy = 1.5;
+      q.vx = (q.end - q.x) / 1.1;
+    }
+    if (q.rang && q.y < 0.05) {
+      q.y = 0.05;
+      if (q.vy < -1) S.sfx.thud(0.25);
+      q.vy *= -0.32;
+      q.vx *= 0.45;
+      if (Math.abs(q.vy) < 0.25) q.mode = null;
+    }
+    q.n.position.set(
+      q.x,
+      q.y,
+      EEK.pz +
+        0.1 +
+        (q.mode === 'roll' ? 0 : (BELL[2] - EEK.pz - 0.1) * Math.min(1, (EEK.py - q.y) / 0.6)) +
+        (q.rang ? 0.06 : 0)
+    );
+    q.n.rotation.z = -q.x * 9;
+  };
+  return {
+    busy: i => J[i].t >= 0,
+    open: i => J[i].open,
+    state: () => J.map(j => +j.t.toFixed(1)),
+    tap(i) {
+      if (J[i].t >= 0) J[i].more = 1;
+      else begin(i);
+    },
+    step(dt) {
+      swing = Math.max(0, swing - dt * 0.55);
+      bell.rotation.z = Math.sin(swing * 26) * swing * 0.55;
+      for (const q of nuts) stepNut(q, dt);
+      J.forEach((j, i) => {
+        if (j.t < 0) {
+          if (j.more) {
+            j.more = 0;
+            begin(i);
+          }
+          return;
+        }
+        const was = j.t,
+          f = wins[i].f;
+        j.t += dt;
+        step[i](j, s => was < s && j.t >= s);
+        // (no lens: the picture before the door is made for her, the windows and the bell together)
+        if (j.t > LAST[i]) {
+          j.t = -1;
+          j.open = 0;
+          f.g.visible = false;
+          if (i === 0) curtain.visible = false;
+          if (i === 1) plank.visible = false;
+          [f.x, f.z, f.floatY, f.y] = [base[i].x, base[i].z, base[i].y, base[i].y];
+          f.lean = 0;
+          f.face = 1;
+        }
+      });
+    }
+  };
+}
+
+/** The mouse behind the mill's little falls. Tapped, it comes out for a walk: up onto the flour sack beside the mill, it wobbles on
+ *  the rim and goes in, head over heels. Out it comes all white, only two eyes to be seen; up to the mill's window, where a white
+ *  ghost looks back at it. It jumps out of its skin and dives home, through the falling water: clean again.
+ *  f: the mouse; P(x, z) a spot of the island in the world; cave, sack, sill: [x, y, z] in the island's own measure;
+ *  braked: the brake leans on the wheel (its post then stands before the sack: the picture goes round it) */
+export function millMouse(S, { f, ox, oz, cave, sack, sill, pane, splash, braked }) {
+  const { sfx } = S,
+    WHITE = ['#fffaf0', '#f3ead9', '#fcf5e6'],
+    put = (name, spec, y, z) => {
+      const q = S.figure(name, spec);
+      q.x = ox + sack[0];
+      q.z = oz + z;
+      q.floatY = q.y = y;
+      q.thing = true;
+      q.flat = true;
+      q.with = f;
+      return q;
+    },
+    // (the sack in two cards, its far rim and its front: the mouse goes in between)
+    back = put('meelzakrand', CASTLECARDS.zakrand, sack[1], sack[2] - 0.1),
+    bag = put('meelzak', CASTLECARDS.zak, sack[1], sack[2] + 0.1),
+    ghost = S.figure('spookmuis', CASTLECARDS.spookmuis),
+    RIM = sack[1] + bag.H * 0.84;
+  ghost.x = ox + pane[0];
+  ghost.z = oz + pane[2];
+  ghost.floatY = ghost.y = pane[1];
+  ghost.flat = true;
+  ghost.thing = true;
+  ghost.with = f;
+  ghost.fx = true;
+  ghost.g.visible = false;
+  let t = -1,
+    more = false,
+    n = 0,
+    puffT = 0;
+  const flour = (x, y, z, m, v) => S.confetti(ox + x, y, oz + z, WHITE, m, undefined, v),
+    hop = (a, b, k, h) => {
+      const q = Math.max(0, Math.min(1, k));
+      f.x = ox + a[0] + (b[0] - a[0]) * q;
+      f.z = oz + a[2] + (b[2] - a[2]) * q;
+      f.floatY = f.y = a[1] + (b[1] - a[1]) * q + h * 4 * q * (1 - q);
+    },
+    OUT = [cave[0], cave[1], cave[2] + 0.16],
+    TOP = [sack[0], RIM, sack[2] + 0.02],
+    IN = [sack[0], sack[1] + 0.02, sack[2]];
+  const flourBag = () => {
+    if (t >= 0) return;
+    puffT = 0.5;
+    sfx.puff();
+    flour(sack[0], RIM, sack[2], 7, 1);
+  };
+  bag.onTap = back.onTap = flourBag;
+  const WALK = 10.4;
+  return {
+    busy: () => t >= 0,
+    state: () => +t.toFixed(1),
+    tap() {
+      if (t >= 0) more = true;
+      else {
+        t = 0;
+        n++;
+        sfx.squeak();
+      }
+    },
+    /** true while the mouse is out: then this owns where it is */
+    step(dt) {
+      puffT = Math.max(0, puffT - dt);
+      bag.g.scale.y = 1 + Math.sin(puffT * 22) * puffT * 0.16;
+      if (t < 0) return false;
+      const was = t,
+        at = s => was < s && t >= s;
+      t += dt;
+      f.g.visible = !(t > 3.05 && t < 4.1);
+      f.lean = 0;
+      let fr = 0;
+      if (t < 0.5) hop([cave[0], cave[1], cave[2]], OUT, t / 0.4, 0.02);
+      else if (t < 1.3) {
+        // up on the rim
+        if (at(0.5)) sfx.whoosh();
+        hop(OUT, TOP, (t - 0.55) / 0.7, 0.28);
+      } else if (t < 2.6) {
+        // it wobbles there, more and more
+        hop(TOP, TOP, 1, 0);
+        const k = (t - 1.3) / 1.3;
+        f.lean = Math.sin(t * 9) * 0.32 * k;
+        fr = k > 0.45 ? 2 : 0;
+        if (at(1.35) || at(2.0)) sfx.squeak();
+      } else if (t < 3.05) {
+        const k = (t - 2.6) / 0.45;
+        hop(TOP, IN, k, 0.1);
+        f.lean = 0.3 * (1 - k);
+        fr = 2;
+      } else if (t < 4.1) {
+        if (at(3.05)) {
+          sfx.puff();
+          sfx.thud(0.4);
+          puffT = 0.9;
+          flour(sack[0], RIM + 0.05, sack[2], 26, 2);
+        }
+        if (at(3.6)) {
+          puffT = 0.4;
+          flour(sack[0], RIM, sack[2], 5, 0.8);
+        }
+      } else if (t < 5.7) {
+        // up it comes: white, and two eyes in it
+        if (at(4.1)) sfx.pop();
+        const k = Math.min(1, (t - 4.1) / 0.3);
+        hop(IN, [TOP[0], RIM - 0.13, sack[2]], k, 0);
+        fr = t > 4.75 && t < 4.88 ? 4 : t > 5.1 && t < 5.23 ? 4 : 3;
+      } else if (t < 6.4) {
+        if (at(5.7)) sfx.whoosh();
+        hop([TOP[0], RIM - 0.13, sack[2] + 0.12], sill, (t - 5.7) / 0.6, 0.3);
+        fr = 3;
+      } else if (t < 7.9) {
+        // its back to us: who is that in the window
+        hop(sill, sill, 1, 0);
+        fr = 5;
+        f.lean = t > 6.9 && t < 7.4 ? Math.sin((t - 6.9) * 12.5) * 0.16 : 0;
+        if (at(6.5)) flour(sill[0], sill[1] + 0.2, sill[2], 4, 0.7);
+      } else if (t < 8.8) {
+        // eek
+        fr = 6;
+        if (at(7.9)) {
+          sfx.squeak();
+          flour(sill[0], sill[1] + 0.2, sill[2], 14, 1.6);
+        }
+        const k = Math.min(1, (t - 7.9) / 0.35);
+        hop(sill, sill, 1, 0);
+        f.floatY = f.y = sill[1] + Math.sin(Math.min(1, k) * 3.1416) * 0.22;
+        f.lean = Math.sin(t * 38) * 0.05;
+      } else if (t < 9.5) {
+        if (at(8.8)) sfx.whoosh();
+        const k = (t - 8.8) / 0.65;
+        hop(sill, OUT, k, 0.25);
+        fr = 6;
+        f.lean = -k * 0.5;
+        if (at(9.4)) {
+          splash();
+          sfx.splash(0.5);
+          flour(cave[0], 0.25, cave[2] + 0.3, 10, 1.2);
+        }
+      } else {
+        // home, clean, and still a little shy
+        hop(OUT, cave, (t - 9.5) / 0.4, 0);
+        fr = t > 9.75 ? 1 : 0;
+      }
+      f.setFrame(fr);
+      ghost.g.visible = t > 6.65 && t < 8.75;
+      ghost.setFrame(t < 7.9 ? (t > 7.1 && t < 7.23 ? 1 : 0) : 2);
+      if (!S.playing())
+        closer(S, ghost, {
+          reach: 7,
+          ax: ox - (braked() ? 14 : 13.1),
+          az: oz + 5.9,
+          span: 5.6,
+          tall: 3.9,
+          ly: 0.75,
+          rise: 0.16,
+          fx: 0.04,
+          fz: 0.04,
+          side: 6,
+          near: 5,
+          range: 3
+        });
+      if (t >= WALK) {
+        t = -1;
+        f.lean = 0;
+        ghost.g.visible = false;
+        if (more) {
+          more = false;
+          this.tap();
+        }
+      }
+      return true;
+    }
+  };
 }
