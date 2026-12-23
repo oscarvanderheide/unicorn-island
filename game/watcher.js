@@ -47,28 +47,39 @@ const HEAPS = {
       ink(g, '#A3C98A', E(x, y, 8, 4, 0.6));
   },
   // ferns and fallen leaves
+  // (low: he is a fir there, and his costume wants to be seen)
   bos: g => {
     for (let i = 0; i < 7; i++) {
       const x = 30 + i * 27,
-        a = (i - 3) * 0.22;
-      piece(g, i % 2 ? '#5F8665' : '#6F9670', E(x, 60, 16, 52, a));
+        a = (i - 3) * 0.3;
+      piece(g, i % 2 ? '#5F8665' : '#6F9670', E(x, 88, 11, 24, a));
     }
-    piece(g, '#B07A48', E(110, 100, 104, 18));
+    piece(g, '#B07A48', E(110, 107, 100, 11));
     for (const [x, c] of [
       [50, '#D9873E'],
       [100, '#C4583E'],
       [150, '#E2A64A']
     ])
-      piece(g, c, E(x, 98, 12, 6, 0.4), 0.5);
+      piece(g, c, E(x, 105, 12, 6, 0.4), 0.5);
   },
   // a pile of hay with straws sticking out
   wei: g => {
-    piece(g, '#E8C66A', U(E(110, 78, 100, 40), E(80, 54, 48, 34), E(140, 50, 52, 36)));
-    for (let i = 0; i < 12; i++) {
-      const x = 30 + i * 14;
-      line(g, i % 2 ? '#C9A040' : '#F2D987', 2.4, [
-        [x, 70 + (i % 3) * 8],
-        [x + (i % 2 ? 8 : -6), 30 + (i % 4) * 6]
+    // (the straws are cut out of the card, else it is a loaf of bread)
+    for (let i = 0; i < 13; i++) {
+      const x = 22 + i * 14.6,
+        a = (i - 6) * 0.13 + (i % 3) * 0.12 - 0.12,
+        l = 34 + ((i * 5) % 4) * 7,
+        y = 70 - 22 * Math.sin(((i + 0.5) / 13) * Math.PI);
+      piece(g, i % 2 ? '#D9B24E' : '#F0D584', C(x, y + 8, x + Math.sin(a) * l, y + 8 - Math.cos(a) * l, 3.4, 2), 0.4);
+    }
+    piece(g, '#E8C66A', U(E(110, 84, 100, 32), E(80, 64, 48, 28), E(140, 62, 52, 28)));
+    for (let i = 0; i < 26; i++) {
+      const x = 24 + ((i * 53) % 172),
+        y = 62 + ((i * 29) % 44),
+        a = ((i * 7) % 11) / 4 - 1.3;
+      line(g, i % 2 ? '#C9A040' : '#F7E3A4', 2.6, [
+        [x, y],
+        [x + Math.cos(a) * 20, y + Math.sin(a) * 9]
       ]);
     }
   },
@@ -102,11 +113,11 @@ const HEAPS = {
   },
   // the foot of a statue, for the statue he is
   kasteel: g => {
-    piece(g, '#B4AFA2', P([[48, 112], [172, 112], [166, 96], [54, 96]]));
-    piece(g, '#CBC6B8', P([[60, 98], [160, 98], [160, 52], [60, 52]]));
-    piece(g, '#D8D3C6', P([[50, 54], [170, 54], [166, 40], [54, 40]]));
+    piece(g, '#AEB4BC', P([[48, 112], [172, 112], [166, 96], [54, 96]]));
+    piece(g, '#C3C8CE', P([[60, 98], [160, 98], [160, 52], [60, 52]]));
+    piece(g, '#D6DADF', P([[50, 54], [170, 54], [166, 40], [54, 40]]));
     // (a plate with a pair of binoculars on it: a great explorer)
-    ink(g, '#A9A496', U(E(98, 76, 10, 10), E(122, 76, 10, 10), C(98, 76, 122, 76, 4)));
+    ink(g, '#98A0AA', U(E(98, 76, 10, 10), E(122, 76, 10, 10), C(98, 76, 122, 76, 4)));
   },
   // a snowdrift with a little sparkle
   sneeuw: g => {
@@ -391,6 +402,8 @@ export function watcher(S, kind, x, z) {
   const sideOf = o => (S.onScreen(o.x, o.y || 0, o.z)[0] >= S.onScreen(f.x, f.y || 0, f.z)[0] ? 1 : -1);
   const near = (o, r) => Math.hypot(o.x - at[0], o.z - at[1]) < r;
   let shake = 0;
+  // (with his heap nearly eaten he stands on the ground, not over it in the air)
+  const tall = () => (m.heapAt > 1 ? 0 : high);
   const m = {
     S,
     f,
@@ -398,7 +411,7 @@ export function watcher(S, kind, x, z) {
     heapAt: 0,
     met: false,
     pose: p => (pose = p),
-    up: () => (sink = high),
+    up: () => (sink = tall()),
     down: (d = low) => (sink = d),
     wobble: k => (shake = k),
     burst: (cols, n, up) => S.confetti(f.x, (f.y || 0) + up, f.z + 0.12, cols, n, undefined, 2),
@@ -406,14 +419,14 @@ export function watcher(S, kind, x, z) {
     *ask() {
       pose = 'jump';
       f.hopV = 3;
-      sink = high;
+      sink = tall();
       sfx.boing();
       yield 0.7;
       yield* m.picture();
     },
     /** have you seen this one? */
     *picture() {
-      sink = high;
+      sink = tall();
       pose = 'show';
       sfx.hello();
       yield 1.5;
@@ -430,7 +443,7 @@ export function watcher(S, kind, x, z) {
     /** a mouthful of what he hides behind: `k` is how much of it is gone */
     *bite(k, after) {
       pose = 'sip';
-      sink = k > 1 ? high : low - 0.12;
+      sink = k > 1 ? 0 : low - 0.12;
       for (let i = 0; i < 4; i++) {
         sfx.munch();
         if (i === 1) m.heapAt = k;
@@ -444,7 +457,7 @@ export function watcher(S, kind, x, z) {
     /** the statue stands in another way, all at once and as if it always did */
     *turnInto(p) {
       yield 0.4;
-      sfx.creak();
+      sfx.thud();
       f.hopV = 1.4;
       pose = m.rest = p;
       yield 0.8;
@@ -705,10 +718,10 @@ export function watcher(S, kind, x, z) {
         const e = k * k * (3 - 2 * k);
         for (const { b, s } of two) {
           b.g.visible = k > 0;
-          b.x = f.x + s * (0.2 + (1 - e) * 4.2);
+          b.x = f.x + s * (0.17 + (1 - e) * 4.2);
           b.z = f.z + 0.05 - (1 - e) * 1.5;
           // (either side of the cob, on his hat's brim)
-          b.floatY = b.y = (f.y || 0) + 0.98 + (1 - e) * 3.4;
+          b.floatY = b.y = (f.y || 0) + 1.1 + (1 - e) * 3.4;
           b.face = to ? -s : s;
           b.tilt = k === 1 && m.birds.peck === (s < 0 ? 0 : 1) ? 0.4 : 0;
         }
@@ -736,7 +749,7 @@ export function watcher(S, kind, x, z) {
     wait = shake = 0;
     feet = tapped = false;
     pose = m.rest || REST[kind] || 'aside';
-    sink = m.rest === 'thin' ? high : low;
+    sink = m.rest === 'thin' ? tall() : low;
     if (!m.met) looks = false;
   };
   /** all of it over at once, everything where it was: he is wanted under a tree, or she has left */

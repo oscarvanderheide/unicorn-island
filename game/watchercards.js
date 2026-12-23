@@ -286,9 +286,9 @@ function fir(g, face) {
   for (const s of [-1, 1]) piece(g, COAT.boots, E(70 + s * 15, 178, 12, 8));
   piece(g, '#7A4A32', box(56, 150, 84, 176, 4));
   for (const [y, w, h, c] of [
-    [164, 66, 78, '#4F7F4C'],
-    [108, 54, 78, '#5C8D55'],
-    [40, 40, 72, '#6B9C5E']
+    [164, 66, 78, '#41663F'],
+    [108, 54, 78, '#4B7447'],
+    [40, 40, 72, '#577F50']
   ])
     piece(
       g,
@@ -381,13 +381,13 @@ function lolly(g, x, y, r) {
 }
 /** all of stone: the statue of a great explorer */
 const STONE = {
-  coat: '#BDB9AE',
-  coat2: '#ABA79C',
-  skin: '#CFCBC0',
-  hat: '#ABA79C',
-  shorts: '#B4B0A5',
-  boots: '#9A968C',
-  glass: '#8B877E',
+  coat: '#C3C8CE',
+  coat2: '#AEB4BC',
+  skin: '#D6DADF',
+  hat: '#AEB4BC',
+  shorts: '#B7BDC4',
+  boots: '#9AA1AA',
+  glass: '#87909B',
   lens: '#CFCBC0'
 };
 const stone = o => ({ k: STONE, eyes: 'shut', mouth: 'flat', ...o });
