@@ -1943,6 +1943,8 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
     } else if (fam.phase === 'in') {
       if (fam.t > 7) comeOut();
     }
+    // (the two belong together: she may stand right against it)
+    if (!chick.joke) chick.f.with = mother.f;
     // the chick keeps close behind its mother (unless it is busy with its own flap or slide)
     if (!chick.inside) {
       if (chick.mode === 'flap' || chick.mode === 'slide' || chick.mode === 'duck') stepOne(chick, dt);

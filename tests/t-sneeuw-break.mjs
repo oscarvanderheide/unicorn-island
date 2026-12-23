@@ -123,6 +123,115 @@ export default async function (t) {
     console.log(JSON.stringify(d.map(q => [q.fr, q.fl])));
     ok('no deer left lying', d.every(q => ![6, 7, 8].includes(q.fr)));
   });
+  const hands = () => t.ev(`({ pose: ${F('girl')}.poseName, santa: __p.toy('kerstman').held })`),
+    quest = async v => {
+      const s = await t.ev(`(() => { dispatchEvent(new Event('pagehide')); const s = JSON.parse(localStorage['eh-paper-save-test']); s.gear = { ...s.gear, santaQuest: '${v}' }; return btoa(unescape(encodeURIComponent(JSON.stringify(s)))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, ''); })()`);
+      await t.go(`http://127.0.0.1:${process.env.SERVE || 8854}/game/?test&load=${s}`);
+      for (let i = 0; i < 60 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
+      await t.sleep(3000);
+    },
+    pebble = async () => {
+      await by('pinguin2', 1.0, 0.4);
+      await tap('pinguin2');
+      if (!(await until(async () => (await st()).jokes[1] === 'offer'))) console.log('no offer', JSON.stringify([await st(), await pos('pinguin2'), await pos('girl')]));
+      await tap('pinguin2');
+      const got = await until(async () => (await st()).pebble === 'hands');
+      if (!got) console.log('not taken', JSON.stringify([await st(), await pos('pinguin2'), await pos('girl')]));
+      return got;
+    };
+  // the present and the pebble, both ways round
+  await part('present', async () => {
+    await quest('delivered');
+    ok('the pebble in her hands', await pebble());
+    await t.ev(`__p.placeAt(...__p.places('sneeuw').santa)`);
+    await t.sleep(900);
+    await tap('kerstman');
+    ok('Santa gives his present all the same', await until(async () => (await hands()).santa));
+    ok('and the pebble lies on the ground', (await st()).pebble === 'ground');
+    await t.shot('tmp-shots/p-present.png');
+    await by('pinguin2', 1.0, 0.4);
+    await tap('pinguin2');
+    ok('it offers one while she holds the present', await until(async () => (await st()).jokes[1] === 'offer'));
+    await tap('pinguin2');
+    await t.sleep(1500);
+    const h = await hands(), q = await st();
+    ok('she keeps the present, the pebble stays there', h.santa && q.pebble === 'ground');
+    await t.shot('tmp-shots/p-both.png');
+    await tap('kerstcadeau');
+    await until(async () => !(await hands()).santa, 4);
+  });
+  // tapped all three, then off with the sleigh
+  await part('sleigh', async () => {
+    await quest('delivered');
+    ok('the pebble in her hands', await pebble());
+    await t.ev(`__p.placeAt(...__p.places('sneeuw').sleigh)`);
+    await t.sleep(900);
+    for (const n of ['rendier3', 'rendier2', 'rendier2', 'rendier2', 'rendier']) {
+      await tap(n);
+      await t.sleep(600);
+    }
+    await t.sleep(3400);
+    console.log(JSON.stringify([(await t.ev(`__p.toy('rendier')`)).mode, (await t.ev(`__p.toy('rendier2')`)).lit, (await t.ev(`__p.toy('rendier3')`)).lit]));
+    await tap('slee');
+    await until(async () => (await t.ev(`__p.toy('slee')`)).mode === 'board');
+    await t.sleep(500);
+    await t.shot('tmp-shots/p-board.png');
+    await until(async () => (await t.ev(`__p.toy('slee')`)).mode === 'fly');
+    await t.sleep(4500);
+    await t.shot('tmp-shots/p-fly.png');
+    ok('home in the village', await until(async () => (await t.ev('__p.info().set')) === 'dorp' && (await t.ev(`__p.toy('slee')`)).mode !== 'fly', 60));
+    await t.sleep(2500);
+    const h = await hands();
+    console.log(JSON.stringify([h, (await st()).pebble]));
+    ok('her hands are free there', h.pose !== 'hold' && !(await st()).pebble);
+    await t.shot('tmp-shots/p-home.png');
+  });
+  // off on the unicorn with the pebble, and with the one in her step
+  await part('mount', async () => {
+    await by('pinguin3', 1.0, 0.4);
+    await tap('pinguin3');
+    await t.sleep(900);
+    await t.ev('__p.mount()');
+    await t.sleep(700);
+    ok('the follower goes home when she rides', (await st()).jokes[2] !== 'follow');
+    await t.ev('__p.mount()');
+    await t.sleep(1000);
+    ok('the pebble in her hands', await pebble());
+    await t.ev('__p.mount()');
+    await t.sleep(800);
+    ok('mounting puts it down', (await st()).pebble === 'ground');
+    await t.ev('__p.fly()');
+    await t.sleep(3000);
+    await t.shot('tmp-shots/p-uni.png');
+    await t.ev('__p.fly()');
+    await t.sleep(5000);
+    ok('her hands are free', (await hands()).pose !== 'hold');
+  });
+  // a snowball at the reindeer with its lamp on
+  await part('ball', async () => {
+    await quest('delivered');
+    await by('rendier3', 1.8, 0.5);
+    await tap('rendier3');
+    await t.sleep(2500);
+    await tap('sneeuwbal');
+    await t.ev(`__p.placeAt(...__p.places('sneeuw').heap)`);
+    await t.sleep(600);
+    await tap('sneeuwhoop');
+    await t.sleep(2500);
+    const d = await pos('rendier3');
+    await t.ev(`__p.placeAt(${d.x + 2.4}, ${d.z + 0.4})`);
+    await t.sleep(900);
+    const was = await t.ev(`__p.toy('sneeuwballen')`);
+    await tap('rendier3');
+    let seen = [];
+    for (let i = 0; i < 14; i++) {
+      seen.push((await pos('rendier3')).fr);
+      await t.sleep(150);
+    }
+    await t.shot('tmp-shots/p-ball.png');
+    console.log(JSON.stringify([was, await t.ev(`__p.toy('sneeuwballen')`), seen]));
+    ok('its nose stays red', !seen.includes(3) && seen.some(q => q >= 10));
+  });
   // no unicorn (she cannot get here without it, but everything has to work all the same)
   await part('nouni', async () => {
     await t.ev(`__p.story('Morning: looking for the egg')`);

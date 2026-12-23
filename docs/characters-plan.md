@@ -105,10 +105,11 @@ their own ways in `snow.js` and are left alone while they have a `joke`. What di
   tap on a penguin gives it. With her hands full it stays where it lies.
 - The one in her step walks behind the unicorn when that is with her. Caught twice, further than 13 m from the camp, on a ride or after
   50 seconds it goes home by itself.
+- A tap on a penguin that is just sliding is kept: it does its own thing as soon as it is up. A snowball at the lamp nose makes it blink.
 - During Santa's search all penguins only flap, as before: the chick has the nose.
 - Snowballs, ducking, the pond slide, picking up: as they were. The mother used to stand still in the igloo's doorway (just inside its wall);
   she walks out now, and idle penguins no longer stop in front of each other.
-- Tests: `t-sneeuw-look.mjs` (films each), `t-sneeuw-break.mjs` (broken off halfway, the pebble, no unicorn).
+- Tests: `t-sneeuw-look.mjs` (films each), `t-sneeuw-break.mjs` (broken off halfway, the pebble, the present, the sleigh in mid-joke, riding, no unicorn).
 
 ## 4. Castle (kasteel, kasteelzaal)
 

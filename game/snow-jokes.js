@@ -124,6 +124,13 @@ export const lampNose = (S, evening) => (f, me) => {
         S.sfx.note(784);
       }
     },
+    /** a snowball hit it: with the red nose on it blinks (the happy hop's drawing has none); false: the plain hop */
+    hit() {
+      if (!has()) return false;
+      lit = 12;
+      go('blink');
+      return true;
+    },
     frame: tick =>
       mode === 'look' || mode === 'pff'
         ? 14
@@ -829,7 +836,7 @@ export function penguinJokes(S, P) {
   let trail = [],
     stops = 0,
     caught = 0;
-  const leader = () => (uniHere() && far(S.uni, girl) < 3.5 ? S.uni : S.riding() ? S.uni : girl);
+  const leader = () => (uniHere() && far(S.uni, girl) < 3.5 ? S.uni : girl);
   function stepShadow(p, dt, tick) {
     const f = p.f,
       l = leader();
@@ -842,6 +849,7 @@ export function penguinJokes(S, P) {
     p.time += dt;
     const out =
       S.playing() ||
+      S.riding() ||
       S.where() !== 'sneeuw' ||
       Math.hypot(l.x - P.camp[0], l.z - P.camp[1]) > 13 ||
       far(f, l) > 6 ||
@@ -1048,7 +1056,7 @@ export function penguinJokes(S, P) {
     }
   }
 
-  return {
+  const api = {
     /** her tap on penguin p: true if it has something of its own to do */
     tap(p) {
       if (p.joke === 'follow') {
@@ -1074,7 +1082,13 @@ export function penguinJokes(S, P) {
         sfx.peep();
         return true;
       }
-      if (p.f.perched || p.mode === 'slide' || p.mode === 'flap') return p.mode === 'slide';
+      if (p.mode === 'slide' && !p.f.perched) {
+        // (on its belly just now: it answers, and does it as soon as it is up)
+        p.asked = true;
+        sfx.peep();
+        return true;
+      }
+      if (p.f.perched || p.mode === 'flap') return false;
       if (p === bowler) return !game && bowl();
       if (p === giver) {
         if (where === 'hands' || far(p.f, girl) > 7) return false;
@@ -1099,6 +1113,7 @@ export function penguinJokes(S, P) {
     },
     /** she picked it up, or put it somewhere */
     drop(p) {
+      p.asked = false;
       if (p.joke) done(p);
       if (p === bowler) endGame();
     },
@@ -1124,6 +1139,11 @@ export function penguinJokes(S, P) {
       !!game || (!!ride && (ride.mum || ride.t < 2)) || ['dig', 'bring', 'offer', 'proud'].includes(giver.joke),
     step({ dt, tick }) {
       if (game) stepGame(dt);
+      for (const p of flock)
+        if (p.asked && p.mode !== 'slide') {
+          p.asked = false;
+          if (!p.joke && !p.inside && S.gear.santaQuest !== 'search') api.tap(p);
+        }
       makeRoom();
       for (const p of flock) {
         if (!p.joke || p.f.perched) continue;
@@ -1137,4 +1157,5 @@ export function penguinJokes(S, P) {
       stepStone(dt);
     }
   };
+  return api;
 }

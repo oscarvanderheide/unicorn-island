@@ -296,7 +296,7 @@ export default {
           f: d.f,
           at: () => [d.f.x, (d.f.y || 0) + 0.75, d.f.z],
           r: 0.55,
-          hit: () => (d.joke.busy() ? jingle(S, 3) : d.hum())
+          hit: () => (d.joke.busy() || d.joke.hit?.() ? jingle(S, 3) : d.hum())
         })),
         ...(santaMan.f.g.visible
           ? [
