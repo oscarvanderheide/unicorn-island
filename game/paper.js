@@ -8340,8 +8340,9 @@ function frame(now) {
   stepTune(dt);
   girl.walking = false;
   if (il > 0) {
-    // (at double pace one step can be longer than what is left to the spot she walks to: no further than that, or she goes to and fro over it)
-    const st = pace > 1 && !ownPush && toGo ? Math.min(speed * dt, toGo) : speed * dt,
+    // (at double pace, or on slow frames in a test at three times the speed, one step can be longer than what is left to the
+    // spot she walks to: no further than that, or she goes to and fro over it)
+    const st = !ownPush && toGo ? Math.min(speed * dt, toGo) : speed * dt,
       mx = (ix / il) * st,
       mz = (iz / il) * st;
     if (flight.on) {

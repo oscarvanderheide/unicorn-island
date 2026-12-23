@@ -35,7 +35,7 @@ export default async function (t) {
     await reel('mimic-idle', 14, [200, 20, 420, 270], null);
   }
   if (parts.includes('climb')) {
-    await stand(51.85, -2.73); // (from a step aside: right before the wall her unicorn stands in her way)
+    await stand(50.4, -3.9);
     await reel('climb', 9, [150, 0, 450, 313], 'klimwand1'); console.log(await st('naaap'));
   }
   if (parts.includes('swing')) {
