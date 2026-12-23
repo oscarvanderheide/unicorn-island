@@ -1,4 +1,4 @@
-// Nobody walks through an animal, and no animal through another (game/aside.js). On each island: who lives there passes whom
+// She walks round every animal and person, and none of them moves because of her (roundThem in game/paper.js). On each island: who lives there passes whom
 // (their cards go through one depth while they overlap), and she walks at every animal from its left and from in front.
 //   SETS=dorp,bos SECS=20 node cdp.mjs tests/t-paper-herd.mjs     (OFF=1: without the rule, to compare; LIST=1: who lives there;
 //   ONLY=her or ONLY=they; WHO=hond: only at these; SHOT=1: a picture as she passes)
@@ -14,7 +14,7 @@ export default async function (t) {
     for (let i = 0; i < 80 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
     await t.ev('__p.open()');
     await t.sleep(1500);
-    if (process.env.OFF) await t.ev('__p.dbg.asideOn(false), 1');
+    if (process.env.OFF) await t.ev('__p.dbg.roundOn(false), 1');
     await t.ev(`(() => {
       const D = __p.dbg, S = D.sets().find(s => s.name === '${set}'), on = (window.__h = { figs: {}, pairs: {}, n: 0, worst: 0 });
       const last = new Map(), girl = D.figures.find(f => f.kid && f.g.visible && Math.hypot(f.x - __p.info().girl[0], f.z - __p.info().girl[1]) < 0.01);
@@ -28,7 +28,7 @@ export default async function (t) {
         for (const f of all) {
           const p = f.g.position, q = on.figs[f.name] || (on.figs[f.name] = { W: f.W, H: f.H, x0: p.x, x1: p.x, z0: p.z, z1: p.z, up: 0, n: 0, most: 0 });
           q.x0 = Math.min(q.x0, p.x); q.x1 = Math.max(q.x1, p.x); q.z0 = Math.min(q.z0, p.z); q.z1 = Math.max(q.z1, p.z); q.n++;
-          q.x = f.x; q.z = f.z; q.most = Math.max(q.most, Math.hypot(f.asideX || 0, f.asideZ || 0));
+          q.x = f.x; q.z = f.z; q.most = Math.max(q.most, Math.hypot(p.x - f.x, p.z - f.z));
           if (!look(f)) q.up++;
         }
         for (let i = 0; i < all.length; i++) for (let j = i + 1; j < all.length; j++) {
@@ -61,7 +61,7 @@ export default async function (t) {
     if (process.env.LIST)
       for (const [k, q] of Object.entries(r.figs))
         console.log(`   ${k} ${v(q.W)}x${v(q.H)} ${q.x1 - q.x0 + q.z1 - q.z0 > 0.1 ? `moves ${v(q.x1 - q.x0)},${v(q.z1 - q.z0)}` : 'still'}${dryFig(q) ? '' : ' up'} at ${v(q.x0)},${v(q.z0)}`);
-    // (who was moved off their place: only animals that are free to walk may be, never somebody on a bench)
+    // (who was moved off their place: nobody may be)
     const moved = () => t.ev(`Object.entries(__h.figs).filter(([k, q]) => q.most > 0.02).map(([k, q]) => k + ' ' + q.most.toFixed(1)).join(', ')`);
     if (want('they'))
       for (const [k, q] of Object.entries(r.pairs))
@@ -100,7 +100,7 @@ export default async function (t) {
         }
       }
     }
-    console.log('   stepped aside: ' + (await moved()));
+    console.log('   shoved off their place: ' + (await moved()));
     console.log(`   she walked at them ${n} times, ${held} times she did not get far`);
   }
   console.log(`${bad ? 'FAIL' : 'ok  '} walked through: ${bad}`);

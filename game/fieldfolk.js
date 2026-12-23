@@ -205,8 +205,6 @@ export function fieldFolk(S, ground) {
     return f;
   }
   const farmer = place('boer', FURROW, STOPS[0], -1);
-  // (he goes his own way to the turnip and back: pushed aside by her on it, his card jumped as he took hold: aside.js)
-  farmer.noAside = true;
   // (she and her unicorn walk round him while he hoes)
   const body = S.solid({ x: FURROW, z: STOPS[0], r: 0.32, of: ['boer'] }),
     [ox, oz] = S.at([0, 0]);
