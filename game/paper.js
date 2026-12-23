@@ -394,7 +394,12 @@ const world = { ms: 0 };
      ly, min         how far above her the camera looks (a toy's shot: up the ladder), and how close it may come (8 steps, or less)
      near, side      a still camera's give: how far she may come towards it, or to either side, from where it looks before it
                      moves along with her. So there is always ground beyond her to tap on the way back (Oscar, 2026-12-18:
-                     "its tricky to walk back because we need to get like almost outside of the visible part of the screen") */
+                     "its tricky to walk back because we need to get like almost outside of the visible part of the screen")
+     dist            how many steps from her the camera stands, whatever the window's shape (instead of span and tall): where
+                     rock or sea is behind it (the meadow's gorge, eastcam.js)
+     fov             how wide its lens is, up and down, in degrees (0: the usual one): wide and close by, what stands behind
+                     her towers over her
+     glide           how fast it goes there (1.7 as usual) */
 const SHOT_KEYS = [
   'ax',
   'az',
@@ -412,7 +417,9 @@ const SHOT_KEYS = [
   'ly',
   'min',
   'near',
-  'side'
+  'side',
+  'dist',
+  'fov'
 ];
 const SHOT_DEF = {
   ax: 0,
@@ -433,6 +440,8 @@ const SHOT_DEF = {
   ly: 0,
   min: 8,
   pad: 0.8,
+  dist: 0,
+  fov: 0,
   play: true
 };
 const SHOT0 = { ...SHOT_DEF, name: 'eiland', fx: 0.7, fz: 0.6, lag: 0.8, span: 12.5, tall: 7.5 }; // the test island's, and the look it was approved with
@@ -442,7 +451,7 @@ let shot = SHOT0,
   lens = null,
   herPace = 1, // (S.slow)
   nudge = false; // (nudge: for this frame, the sky button wiggles to be noticed)   // (lens: a set's wish for this frame only, S.lens: say a deeper sharp part while something far off matters)
-const cam = { ...SHOT0 }; // what the camera is doing right now: on its way to `shot`
+const cam = { ...SHOT0, far: 0 }; // (far: how much of its distance is `dist`, 0 to 1)   // what the camera is doing right now: on its way to `shot`
 const inZone = (s, x, z, pad = 0) =>
   !s.zone || (x > s.zone[0] - pad && x < s.zone[2] + pad && z > s.zone[1] - pad && z < s.zone[3] + pad);
 function shotFor(x, z) {
@@ -1112,6 +1121,14 @@ function buildSet(def) {
     slow: k => {
       herPace = k;
     }, // for this frame: she walks k times as fast (up the beach's dune: a climb is slower than a walk)
+    /** how many steps away a camera with that span (or tall) stands in this window; is it upright; its usual lens; and the
+     *  lens that sees `wide` degrees from side to side */
+    camDist: (span, tall) =>
+      Math.max(8, (portrait ? tall : span) / 2 / (Math.tan(THREE.MathUtils.degToRad(camFov / 2)) * camera.aspect)),
+    upright: () => portrait,
+    lensFov: () => camFov,
+    fovFor: wide =>
+      THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(wide / 2)) / camera.aspect)),
     nudgeSky: () => {
       nudge = true;
     }, // for this frame: the day/night button wiggles now and then (the mountain's top by day: night is what is wanted)   // for this frame: shot keys laid over the shot (the meadow's sun out over the sea, sharp while it hangs there)
@@ -3142,8 +3159,11 @@ function stepWind(dt, stepped) {
     gust.t = -1;
     return;
   }
+  // (the curls blow east and are cut to be seen from the south: with the camera looking along the wind, in the meadow's
+  // gorge, they were black hooks before the lens)
+  const along = Math.abs(Math.sin(camYaw)) > 0.6;
   if (gust.t < 0) {
-    if (playing && playing.cinema) return;
+    if ((playing && playing.cinema) || along) return;
     /* (no gust starts across a story's film: its dark curls drew the eye away) */ gust.next -= dt;
     // (nor while the camera is turned far round: a gust crosses from the west, and would blow right through the lens)
     if (gust.next > 0 || Math.cos(camYaw) < 0.8) return;
@@ -3154,7 +3174,7 @@ function stepWind(dt, stepped) {
     gust.next = 24 + Math.random() * 22;
     sfx.gust();
   }
-  if (playing && playing.cinema && gust.t < 5.6) gust.t = 5.6; // (one on its way when a film starts fades away)
+  if (((playing && playing.cinema) || along) && gust.t < 5.6) gust.t = 5.6; // (one on its way when a film starts fades away)
   const before = gust.x;
   gust.t += dt;
   gust.x += 8.5 * dt;
@@ -9116,12 +9136,19 @@ function frame(now) {
                       ? 3
                       : softT < 8
                         ? 0.85 * ease01(softT / 2)
-                        : 1.7)
+                        : want.glide || 1.7)
           );
+    // (a toy's, a flight's or a look's own span is not held to the place's distance and lens)
+    if (want !== base) {
+      const own = playing && playing.shot ? playing.shot : FLY || revealShot;
+      if (!own.dist) want.dist = 0;
+      if (!own.fov) want.fov = 0;
+    }
     const tanH = Math.tan(THREE.MathUtils.degToRad(camFov / 2)) * camera.aspect,
       // (of whoever says the span now: a toy's or a flight's own shot is not held back by the place it is played at)
       far = playing && playing.shot ? playing.shot.far : FLY || reveal ? undefined : base.far;
     for (const n of SHOT_KEYS) {
+      if (n === 'dist' || n === 'fov') continue;
       // (the turn round her goes the short way: a shot that circles her, the cake's stair, may leave it a whole turn on)
       let w = n === 'yaw' ? want.yaw + Math.PI * 2 * Math.round((cam.yaw - want.yaw) / (Math.PI * 2)) : want[n];
       if (n === 'span' && far && !portrait) w = Math.min(w, 2 * far * tanH);
@@ -9129,6 +9156,18 @@ function frame(now) {
     } // (a toy may bring its own way of looking: the balloon pulls the camera far back)
     const vw = portrait ? cam.tall : cam.span;
     camDist = clamp(vw / 2 / tanH, cam.min, 110);
+    if (want.dist) {
+      if (cam.far < 0.001) cam.dist = camDist;
+      cam.dist += (want.dist - cam.dist) * k;
+    }
+    cam.far += ((want.dist ? 1 : 0) - cam.far) * k;
+    if (cam.far > 0.001) camDist = lerp(camDist, cam.dist, cam.far);
+    cam.fov = (cam.fov || camFov) + ((want.fov || camFov) - (cam.fov || camFov)) * k;
+    if (Math.abs(cam.fov - camFov) < 0.02) cam.fov = camFov;
+    if (camera.fov !== cam.fov) {
+      camera.fov = cam.fov;
+      camera.updateProjectionMatrix();
+    }
     camH = camDist * (portrait ? cam.riseTall : cam.rise);
     {
       const far = Math.max(0, camDist - 45);
@@ -9183,7 +9222,7 @@ function frame(now) {
         lookZ -= d * tx;
       }
     }
-    camLook.lerp(new THREE.Vector3(lookX, girl.y * cam.fy + 0.5 + cam.ly, lookZ), camCut ? 1 : Math.min(1, dt * 2));
+    camLook.lerp(new THREE.Vector3(lookX, girl.y * cam.fy + 0.5 + cam.ly, lookZ), camCut ? 1 : Math.min(1, dt * (want.glide ? 4 : 2)));
     camCut = false;
     camPos.set(
       cam.ax + (camLook.x - cam.ax) * cam.lag + Math.sin(cam.yaw) * camDist,
@@ -9218,7 +9257,7 @@ function frame(now) {
   {
     // first person: the camera from the director, glided into her eyes; she (and the unicorn she rides) out of the way
     const top = (1 - kidPoints(girl.kid, 'front').top[1] / girl.h) * girl.H,
-      s = eyeView.apply(camera, [girl.x, girl.y + (girl.lift || 0) + top - 0.2, girl.z], camFov, dt),
+      s = eyeView.apply(camera, [girl.x, girl.y + (girl.lift || 0) + top - 0.2, girl.z], cam.fov || camFov, dt),
       hide = s > 0.55;
     if (hide !== eyeHid.length > 0) {
       if (hide) {

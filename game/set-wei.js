@@ -75,6 +75,7 @@ import { giant, ZED } from './giant.js';
 import { lick, learnToMoo, mudRoll, wildLap, layEgg, dustBath, climb, proud } from './farm-jokes.js';
 import { MUDPIG, RUNPIG, YARDHEN } from './farmcards.js';
 import { hopWay, curtain } from './gorge.js';
+import { eastCam } from './eastcam.js';
 import { flowerCave } from './flowercave.js';
 import { ropeBridge, crags, waterSlide } from './peak.js';
 import { monkeys } from './monkeys.js';
@@ -338,7 +339,8 @@ export default {
         [46.2, -0.5],
         [47.6, -0.45]
       ],
-      CURTAIN_X = 45.9;
+      CURTAIN_X = 45.9,
+      ARCH = 5.1; // (the arch's top; it is 0.9 thick, the slab's skirt)
     const gcz = x => {
       if (x <= GC[0][0]) return GC[0][1];
       for (let i = 0; i < GC.length - 1; i++)
@@ -373,7 +375,7 @@ export default {
       [[...edge(gS, 37.6, 42.2), [42.4, 4.4], [39.4, 5.6], [37.4, 6.1]], 4.6],
       [[...edge(gS, 41.8, 45.4), [45.5, 4.3], [43.4, 4.3], [41.6, 4.7]], 4.0],
       // (the last one ends with the arch: out of the waterfall it is open to the south at once)
-      [[...edge(gS, 45.2, 46.4), [46.5, 3.2], [45.2, 4.3]], 4.3],
+      [[...edge(gS, 45.2, 46.2), [45.7, 1.7], [45.0, 3.2]], 4.9],
       // a few higher crags on top, so the skyline is not a row of tables
       [blob(39.6, -7.6, 1.5, 1.8, 4731, 24, 0.12), 6.6],
       [blob(46.4, -8.6, 1.2, 2.2, 4732, 24, 0.12), 7.0],
@@ -429,8 +431,8 @@ export default {
             [ax1, gS(ax1) + 0.6],
             [ax0, gS(ax0) + 0.6]
           ],
-          4.9,
-          1.5,
+          ARCH,
+          0.9,
           P('rock2'),
           P('rock')
         )
@@ -1614,77 +1616,29 @@ export default {
       if (!onRock(x, z, 0.08) && !inPoly(TARN, x, z)) flora.add('wheat', x, H_GRASS, z, { scale: 0.7 + R() * 0.25 });
     }
     flora.build();
-    // the waterfall over the gorge's end: it parts round her as she walks through (gorge.js). Beyond it, the basin
-    // in the gorge: low and close behind her, looking east along the water. It and the next change over exactly at the
-    // waterfall, behind its water
-    const KLOOF = {
-      name: 'kloof',
-      // (from a few steps before the rocks: there the front rock hid her before the camera had turned)
-      zone: [30.9, -3.6, CURTAIN_X, 3.2],
-      span: 5.4,
-      tall: 4.6,
-      rise: 0.3,
-      riseTall: 0.38,
-      yaw: -1.5,
-      ly: 0.8,
-      min: 3.2,
-      dof: 0.7,
-      range: 1,
-      pad: 0,
-      hold: true
-    };
-    // which way the camera looks along the gorge: the way she came in, so the stones always lie ahead of her. In from the
-    // farm it looks east; back in through the waterfall it looks west
-    const EASTWARD = -1.5,
-      WESTWARD = 1.5;
-    let along = EASTWARD,
-      outX = 99;
-    const OUT = 27.6;
-    const inBox = ([x0, z0, x1, z1]) => girl.x - OX > x0 && girl.x - OX < x1 && girl.z - OZ > z0 && girl.z - OZ < z1;
+    // the pictures of the way through the mountains: eastcam.js says where the camera is, from the farm's own picture to the
+    // basin's and back (docs/islands/wei-east-plan.md, "The camera, stretch by stretch"). `hold`: a stick held ahead keeps her
+    // going the same way while the camera turns
+    const FARMPIC = { span: 14, tall: 9, rise: 0.34, riseTall: 0.42, ly: 0.8 },
+      // (a wide lens, close: the mountain stands over her up to its top, and the giant asleep in the south stays below)
+      BASIN = { span: 13, tall: 9, dist: 12, rise: 0.1, riseTall: 0.1, yaw: -0.15, ly: 2.9, fov: 42, dof: 0.35, range: 3 },
+      KLOOF = { name: 'kloof', zone: [26.0, -3.6, CURTAIN_X, 3.2], ...FARMPIC, pad: 0, hold: true },
+      VIEW = { name: 'uitzicht', zone: [CURTAIN_X, -4.9, 52.5, 3.4], ...BASIN, pad: 0, hold: true };
+    const eastView = eastCam(S, { mid: gcz, arch: [46.2, -0.5], farm: FARMPIC, basin: BASIN });
     // turning round halfway, the stones behind her are below the picture: a tap at her feet, or nearer than she is, takes
     // her two stones back
     const stonesBack = (x, z) => {
       const gx = girl.x - OX,
         gz = girl.z - OZ,
-        back = along < 0 ? -1 : 1;
+        back = eastView.state().goal ? 1 : -1;
       if (gx < 33.2 || gx > 46.6 || Math.abs(gz - gcz(gx)) > 0.6 || Math.abs(z - girl.z) > 1.5) return false;
       if ((x - girl.x) * back < -0.12) return false;
       const to = gx + back * 2;
       S.walkThen(to + OX, gcz(to) + OZ, () => {});
       return true;
     };
-    // out of the waterfall: the camera low over the bay, looking up ("when we exit the narrow passage, we can look up and we
-    // see the very tall mountain"): lower than what it looks at (rise under 0), her feet at the picture's bottom edge
-    const VIEW = {
-      name: 'uitzicht',
-      zone: [CURTAIN_X, -4.9, 49.8, 3.4],
-      span: 10.5,
-      tall: 9,
-      rise: -0.17,
-      riseTall: -0.1,
-      ly: 1.65,
-      dof: 0.25,
-      range: 4,
-      yaw: 0,
-      min: 8,
-      pad: 0,
-      // (a stick still held ahead out of the gorge keeps her going the same way)
-      hold: true
-    };
-    let lookUp = 0;
-    const theCurtain = curtain(S, CURTAIN_X, gN(CURTAIN_X) - 0.05, gS(CURTAIN_X) + 0.05, H_GRASS + 0.01, 3.4, {
-      // (behind the sheets of water the camera goes over to the other side; out in the basin it stands far back and low for
-      // a moment, the whole mountain over her)
-      before: dir => S.lens({ ...(dir > 0 ? KLOOF : VIEW), zone: undefined, name: undefined }),
-      out: dir => {
-        lookUp = dir > 0 ? 2.8 : 0;
-        if (dir < 0) {
-          along = WESTWARD;
-          S.lens({ ...KLOOF, yaw: along, zone: undefined, name: undefined });
-        }
-        S.cut('through the waterfall, behind its water');
-      }
-    });
+    // the waterfall over the gorge's end (gorge.js)
+    const theCurtain = curtain(S, CURTAIN_X, gN(CURTAIN_X) - 0.05, gS(CURTAIN_X) + 0.05, H_GRASS + 0.01, ARCH - 0.9);
     // the island's ways, for a tap further off than she can see her way to (the whole of the gorge is in its picture)
     S.routes(
       [
@@ -1923,25 +1877,13 @@ export default {
         ])
           if (!q.f?.perched && !calfBottle.still(q.f)) q.step(e);
         gorgeWay.step(e);
-        // (on her way back to the farm the camera looks west, until it is itself out from between the rocks, or she turns
-        // back in there; before the curtain's own say, which goes first)
-        if (along === WESTWARD) {
-          const gx = girl.x - OX;
-          outX = Math.min(outX, gx);
-          if (!S.playing() && inBox([OUT, KLOOF.zone[1], CURTAIN_X, KLOOF.zone[3]]))
-            S.lens({ ...KLOOF, yaw: along, zone: undefined, name: undefined });
-          if (gx < OUT || (gx < 32.5 && gx > outX + 1)) along = EASTWARD;
-        } else outX = 99;
+        eastView.step(e);
         theCurtain.step(e);
         bridge.step(e);
         troop.step(e);
         bellCave.step(e);
         pillarWay.step(e);
         glide.step(e);
-        // the look up at the mountain, out of the waterfall: from far back, then in to her
-        lookUp = Math.max(0, lookUp - dt);
-        if (lookUp > 0 && girl.x - OX > VIEW.zone[0] && girl.x - OX < VIEW.zone[2] && !S.playing())
-          S.lens({ span: 16, tall: 13, rise: -0.2, riseTall: -0.12, ly: 2.85 });
       },
       toys: {
         melk,
@@ -1980,6 +1922,7 @@ export default {
         ooi: eweGap,
         stenen: gorgeWay,
         gordijn: theCurtain,
+        oostcamera: eastView,
         brug: bridge,
         apen: troop,
         bloemengrot: bellCave,
@@ -2042,12 +1985,7 @@ export default {
         {
           name: 'kom',
           zone: [46.0, -4.9, 63.5, 11],
-          span: 13,
-          tall: 9,
-          rise: 0.3,
-          riseTall: 0.36,
-          yaw: -0.15,
-          ly: 1.6
+          ...BASIN
         },
         // close first, wide later (docs/islands/wei-v2-plan.md): from where the bridge lands and all through the corn the
         // camera stays low, close and turned, so the field feels big; only near its east way out does it swing back

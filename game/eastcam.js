@@ -1,0 +1,135 @@
+// The camera of the meadow's east (docs/islands/wei-east-plan.md, "The camera, stretch by stretch"; Oscar, 2026-12-24:
+// "really redo the camera work here and check it frame by frame and think ahead of how we want things to be").
+// Where she is on the way says where the camera is: no cuts, no zones that flip. Two lines of marks, one for going east, one
+// for coming back; between two marks everything glides. In the gorge the camera's own spot lies on the gorge's middle line, so
+// no wall can come before it. It stands a number of steps from her (`dist`), the same on a phone and in a squarer window:
+// a width would push it back through the rock, and under the sea.
+//   u      how far along she is: her x up to the arch, from there on the arch's x + how far she is from it
+//   yaw    null: right behind her on the gorge's middle line
+//   up     how high the camera looks (above the ground), high: how high it stands. 'tall': as far up as it can with her feet
+//          still in the picture
+import { clamp } from './kit.js';
+
+const mix = (a, b, k) => a + (b - a) * k;
+
+/** o: { mid (x => the gorge's middle line), arch ([x, z]), farm, basin: the pictures it comes from and goes to
+ *  ({ yaw, span, tall, rise, riseTall, ly, fov, dof, range }) } */
+export function eastCam(S, o) {
+  const { girl } = S,
+    [OX, OZ] = S.at([0, 0]),
+    [AX, AZ] = o.arch;
+  // [u, yaw, dist, high, up, fov]; 'farm' and 'basin' stand for those pictures themselves
+  const EAST = [
+      [25.5, 'farm'],
+      // (over the heads of the boys at their football)
+      [28.8, -0.8, 7.5, 4.9, 1.3, 32],
+      [31.6, null, 5.2, 2.7, 1.3, 38],
+      [34.0, null, 5.0, 2.5, 1.45, 40],
+      [44.0, null, 5.0, 2.4, 1.6, 40],
+      [47.4, null, 4.6, 2.1, 1.7, 42],
+      [49.6, -1.42, 4.4, 1.5, 1.8, 46],
+      // out in the open: down low beside her, and up along the mountain
+      [51.6, -0.75, 5.4, 0.9, 'tall', 50],
+      [53.6, -0.45, 6.6, 0.9, 'tall', 50],
+      [58.0, 'basin']
+    ],
+    WEST = [
+      [21.5, 'farm'],
+      [24.6, 0.45, 8.0, 4.6, 1.3, 30],
+      // (behind her until it is out from between the rocks itself)
+      [27.4, null, 5.2, 2.8, 1.35, 36],
+      [34.0, null, 5.0, 2.5, 1.45, 40],
+      [44.0, null, 5.0, 2.5, 1.5, 40],
+      [47.6, null, 5.2, 2.7, 1.5, 40],
+      [50.0, 1.2, 6.5, 3.4, 1.4, 36],
+      [55.0, 'basin']
+    ];
+  const at = () => {
+    const x = girl.x - OX,
+      z = girl.z - OZ;
+    // (beside the way, on the farm's grass, it is the farm's picture sooner: there the rock stands at her back)
+    if (x < 32.5) return x - 3 * Math.max(0, Math.abs(z - o.mid(x)) - 1.2);
+    return x <= AX ? x : AX + Math.hypot(x - AX, (z - AZ) * 0.9);
+  };
+  const picture = (key, gx) => {
+    const [, yaw, dist, high] = key;
+    if (typeof yaw === 'string') {
+      const q = o[yaw],
+        d = q.dist || S.camDist(q.span, q.tall),
+        rise = S.upright() ? q.riseTall : q.rise;
+      return { yaw: q.yaw || 0, dist: d, rise, ly: q.ly, fov: q.fov || S.lensFov(), dof: q.dof ?? 1, range: q.range ?? 1 };
+    }
+    // (a wide window is no taller for it: its sides would stretch)
+    const fov = Math.min(key[5], S.fovFor(84)),
+      up = key[4] === 'tall' ? high + dist * Math.tan((fov * 0.4 * Math.PI) / 180 - Math.atan(high / dist)) : key[4];
+    return {
+      yaw,
+      dist,
+      rise: (high - up) / dist,
+      ly: up - 0.5,
+      fov,
+      dof: 0.35,
+      range: 3
+    };
+  };
+  const read = (keys, u, gx, side) => {
+    let i = 0;
+    while (i < keys.length - 2 && u > keys[i + 1][0]) i++;
+    const k = clamp((u - keys[i][0]) / (keys[i + 1][0] - keys[i][0]), 0, 1),
+      a = picture(keys[i]),
+      b = picture(keys[i + 1]),
+      out = {};
+    for (const n of ['dist', 'rise', 'ly', 'fov', 'dof', 'range']) out[n] = mix(a[n], b[n], k);
+    // right behind her: its spot on the middle line, that many steps back
+    const cx = gx + side * out.dist * 0.98,
+      behind = Math.atan2(cx - gx, o.mid(cx) - o.mid(gx));
+    out.yaw = mix(a.yaw ?? behind, b.yaw ?? behind, k);
+    return out;
+  };
+  // which way she goes: east from the farm, west from the basin. Out of the gorge the camera comes round behind her (by the
+  // south, over open ground) when she turns back; in the gorge it stays as she came in
+  let turn = 0,
+    goal = 0,
+    far = null,
+    was = null;
+  return {
+    state: () => ({ turn, goal, u: at() }),
+    step({ dt }) {
+      const x = girl.x - OX,
+        z = girl.z - OZ,
+        near = x > 21.5 && x < 63.5 && z > -5.2 && z < 4.4 && Math.abs(girl.y || 0) < 1;
+      if (!near) {
+        far = was = null;
+        // (far from it, the next way in is from this side)
+        turn = goal = x > AX ? 1 : 0;
+        return;
+      }
+      // (put down in here by a landing, a door or a save: from the side she is on)
+      if (was === null || Math.abs(x - was) > 1.5) {
+        far = x;
+        if (x > 48.5 && was === null) turn = goal = 1;
+      }
+      was = x;
+      if (x < 32.2 || x > AX + 0.9) {
+        // (she has turned when she is half a step back from the furthest she came)
+        if (goal === 0) {
+          far = Math.max(far, x);
+          if (x > AX && x < far - 0.5) [goal, far] = [1, x];
+        } else {
+          far = Math.min(far, x);
+          if (x < AX && x > far + 0.5) [goal, far] = [0, x];
+        }
+      } else far = x;
+      turn = clamp(turn + Math.sign(goal - turn) * dt * 0.9, 0, 1);
+      if (Math.abs(goal - turn) < 0.01) turn = goal;
+      if (S.playing()) return;
+      const u = at(),
+        e = read(EAST, u, x, -1),
+        w = read(WEST, u, x, 1),
+        k = turn * turn * (3 - 2 * turn),
+        out = {};
+      for (const n of Object.keys(e)) out[n] = mix(e[n], w[n], k);
+      S.lens({ ...out, riseTall: out.rise, fx: 1, fz: x > 32 && x < AX + 1 ? 0 : 1, az: OZ + o.mid(x), lag: 1, glide: 3 });
+    }
+  };
+}
