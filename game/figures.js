@@ -733,9 +733,44 @@ export function drawBabyBack(
   }
   if (crowned) crown(g, cx, 58);
 }
+/** what the grown unicorn does beside walking, side on: her neck, her head [x, y, turned], her eyes; `open`: her folded wing is not
+ *  drawn, for it is a card of its own then (mamacare.js) */
+const GROWN_STANDS = {
+  neck: [
+    [158, 178],
+    [166, 136],
+    [184, 108],
+    [206, 96],
+    [226, 106],
+    [222, 140],
+    [214, 192]
+  ],
+  head: [220, 106, 0]
+};
+const BOWED = [
+  [150, 172],
+  [172, 136],
+  [202, 122],
+  [232, 134],
+  [234, 164],
+  [212, 198]
+];
+const GROWN_POSES = {
+  // her nose in her baby's mane, and the stroke of it
+  nuzzle: { neck: BOWED, head: [218, 146, 0.42], shut: true },
+  nuzzle2: { neck: BOWED, head: [221, 154, 0.5], shut: true },
+  // her wing out over her baby, her head a little down to it
+  cover: { neck: GROWN_STANDS.neck, head: [221, 112, 0.2], open: true },
+  cover2: { neck: GROWN_STANDS.neck, head: [221, 116, 0.26], open: true, shut: true }
+};
+const GROWN_LIST = Object.values(GROWN_POSES);
+/** the drawing of a pose of hers: grownPose('nuzzle'), and all of them */
+export const grownPose = name => 1 + WALK + Object.keys(GROWN_POSES).indexOf(name);
+export const GROWN_POSE_NAMES = Object.keys(GROWN_POSES);
 /** the grown unicorn: tall and slender, a long horn, a flowing mane and tail, wings folded on her side */
 export function drawGrown(g, f, wing = true) {
-  const s = swing(f),
+  const p = f > WALK ? GROWN_LIST[f - 1 - WALK] : GROWN_STANDS,
+    s = p === GROWN_STANDS ? swing(f) : 0,
     u = UNI;
   piece(g, u.shade, C(104, 196, 102 - s * 9, 262, 10, 8));
   piece(g, u.hoof2, E(105 - s * 9, 268, 12, 7));
@@ -783,27 +818,18 @@ export function drawGrown(g, f, wing = true) {
   );
   piece(g, u.body, E(142, 184, 66, 40));
   // a short strong neck rising to the head
-  piece(
-    g,
-    u.body,
-    S([
-      [158, 178],
-      [166, 136],
-      [184, 108],
-      [206, 96],
-      [226, 106],
-      [222, 140],
-      [214, 192]
-    ])
-  );
+  piece(g, u.body, S(p.neck));
   piece(g, u.body, C(116, 196, 112 - s * 9, 266, 12, 9));
   piece(g, u.hoof, E(115 - s * 9, 272, 13, 8));
   piece(g, u.body, C(190, 196, 192 + s * 9, 266, 12, 9));
   piece(g, u.hoof, E(195 + s * 9, 272, 13, 8));
   // the folded wing: a rounded shoulder and long feathers sweeping back, a pastel row under a pearl row (only once she has her wings)
-  if (wing) drawWing(g, 176, 194, 80, 1, u.lilac); // (round and soft: wing.js)
+  if (wing && !p.open) drawWing(g, 176, 194, 80, 1, u.lilac); // (round and soft: wing.js)
+  const [hx, hy, hr] = p.head;
   g.save();
-  g.translate(-8, 24);
+  g.translate(hx, hy);
+  g.rotate(hr);
+  g.translate(-228, -82);
   // head and muzzle
   piece(g, u.body, U(E(228, 82, 35, 32, -0.1), E(250, 100, 21, 18, 0.3)));
   piece(g, u.muzzle, E(255, 102, 15, 12, 0.3), 0.5);
@@ -883,15 +909,24 @@ export function drawGrown(g, f, wing = true) {
       [224 + i * 4.6, 44 - i * 9],
       [233 + i * 3.4, 42 - i * 9]
     ]);
-  eye(g, 236, 78, 7);
-  line(g, '#33262e', 2, [
-    [230, 71],
-    [225, 65]
-  ]);
-  line(g, '#33262e', 2, [
-    [234, 69],
-    [231, 62]
-  ]);
+  if (p.shut)
+    line(g, '#33262e', 2.6, [
+      [228, 78],
+      [232, 82],
+      [237, 83],
+      [242, 80]
+    ]);
+  else {
+    eye(g, 236, 78, 7);
+    line(g, '#33262e', 2, [
+      [230, 71],
+      [225, 65]
+    ]);
+    line(g, '#33262e', 2, [
+      [234, 69],
+      [231, 62]
+    ]);
+  }
   ink(g, 'rgba(240,120,150,.5)', E(242, 96, 9, 6));
   if (g.colour) {
     g.save();

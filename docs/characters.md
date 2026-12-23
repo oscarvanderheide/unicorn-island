@@ -106,7 +106,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | baker, painter, flute player, gardener | a bun; a painting in steps; a concert; wakes up | own |
 | scarecrow and its three birds | their own game | own |
 | corn hen (mais-kip) | clucks, chicks follow | thin |
-| corn chicks ×3 | hop, peep | hop |
+| corn chicks ×3 | a tap on any: all in under the hen, who shakes out her feathers; a head left, a head right, the third on her back; the next tap out again (2026-12-23) | own |
 | corn rabbit (mais-konijn) | flees twice, the third time it stays; a tap: leaps for joy over the corn, one more each time, up to three | own |
 | rabbits konijn1–4 | run for their holes | flock |
 | **giant (reus)** | nose, belly, toes, the bell film, a toss, a stomp. The best in the game: measure the others by it | own |
@@ -202,8 +202,8 @@ The village is built (all five rounds, `docs/islands/dorp-characters-plan.md`), 
 
 From the running game, 2026-12-23 (every figure's tap read):
 
-- **Only hop**: the three corn chicks; at the castle's feast the baker, the shopkeeper, the painter, the ice cream man, the witch and the lamb
-  (all but the shopkeeper do more at home); the sea turtle on the crossing; the stable's foal once it is tame; on the egg's island
-  (the beginning) the sheep and mother unicorn.
+- **Only hop**: at the castle's feast the baker, the shopkeeper, the painter, the ice cream man, the witch and the lamb (all but the
+  shopkeeper do more at home; the hall is full enough). Done on 2026-12-23: the corn chicks, the sea turtle, the stable's foal and the
+  mother unicorn (`characters-plan.md`, section 8). The sheep and mama of `set-eiland.js` stand on a test page only, not in the game.
 - **Thin** (one small thing): the pig, the corn hen, the castle's rabbit, the drivers and cyclists; the egg's island's duck dives.
 - **Nothing, on purpose**: frog, goose and goslings by the road; gulls, dolphins and the whale far out at sea.

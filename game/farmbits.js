@@ -22,6 +22,7 @@ import { mouthAt, kindAt, nameAt } from './likes.js';
 import { E, C, piece, ink, line } from './cut.js';
 
 const near = (f, girl, r) => Math.hypot(f.x - girl.x, f.z - girl.z) < r;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* ---------------- the cobs ---------------- */
 /** spots: [x, z, y] where a cob hangs on its stalk (y: how high) */
@@ -702,10 +703,7 @@ export function cornHens(S, at, field) {
       const c = { f, home: [wx + dx, wz + dz], to: null };
       [f.x, f.z] = c.home;
       f.face = dx < 0 ? -1 : 1;
-      f.onTap = () => {
-        f.hopV = 2.8;
-        sfx.peep();
-      };
+      f.onTap = () => brood();
       f.act = tick => f.setFrame(f.walking ? 1 + (Math.floor(tick / 2) % 2) : 0);
       return c;
     });
@@ -714,15 +712,92 @@ export function cornHens(S, at, field) {
   let up = 0,
     calm = 0,
     call = 6,
-    found = false;
+    found = false,
+    under = -1, // how long they are in under the hen
+    out = false; // (tapped again: they come out when they have looked round)
+  // A tap on a chick, any of them, and all three do what chicks do when something is up: in under the hen. She settles and
+  // shakes her feathers out; then a head left of her, a head right of her, and the third has climbed on her back. The next tap
+  // they come out again (Oscar, 2026-12-23: never one singled out of a flock).
+  const TUCK = [
+      [-0.12, 0],
+      [0.12, 0],
+      [0, 0]
+    ],
+    PEEP = [
+      [-0.32, 0],
+      [0.33, 0],
+      [-0.04, 0.33]
+    ];
+  const brood = () => {
+    if (S.playing()) return;
+    if (under >= 0) {
+      if (under > 3.4) out = true;
+      return;
+    }
+    under = 0;
+    up = 0;
+    chicks.forEach(c => {
+      c.in = false;
+      c.back = 0;
+      c.f.with = hen;
+    });
+    sfx.cluck();
+    [0, 1, 2].forEach(i => setTimeout(() => sfx.peep(), 120 * i));
+  };
+  /** the chicks under her, every frame */
+  const stepBrood = dt => {
+    const was = under;
+    if (chicks.every(c => c.in)) under += dt;
+    const on = s => was < s && under >= s;
+    hen.lean = under > 0.2 && under < 1.1 ? Math.sin(under * 26) * 0.07 : 0;
+    if (on(0.2)) sfx.rustle();
+    chicks.forEach((c, i) => {
+      const f = c.f;
+      if (!c.in) {
+        // (home to her, as fast as those legs go: behind her card, a hair)
+        const dx = hen.x + TUCK[i][0] - f.x,
+          dz = hen.z - 0.07 - f.z,
+          l = Math.hypot(dx, dz),
+          v = Math.min(l, 1.9 * dt);
+        f.walking = l > 0.03;
+        if (f.walking) {
+          f.x += (dx / l) * v;
+          f.z += (dz / l) * v;
+          if (Math.abs(dx) > 0.03) f.face = Math.sign(dx);
+        } else c.in = true;
+        return;
+      }
+      const from = 1.5 + i * 0.7,
+        k = clamp((under - from) / 0.35, 0, 1);
+      f.x = hen.x + TUCK[i][0] + (PEEP[i][0] - TUCK[i][0]) * k;
+      f.lift = PEEP[i][1] * k;
+      if (k > 0) f.face = i === 0 ? -1 : 1;
+      if (on(from)) sfx.peep();
+    });
+    // out again: tapped, or left alone for a while
+    if (under > 3.4 && (out || under > 14 || !near(hen, girl, 4))) {
+      under = -1;
+      out = false;
+      calm = 4;
+      hen.lean = 0;
+      chicks.forEach((c, i) => {
+        c.to = null;
+        c.f.lift = 0;
+        c.f.hopV = 2 + i * 0.3;
+        c.f.with = null;
+      });
+      sfx.peep();
+    }
+  };
   hen.onTap = () => {
+    if (under >= 0) return brood();
     hen.hopV = 2.4;
     sfx.cluck();
     up = Math.max(up, 1.5);
   };
   hen.act = () => hen.setFrame(up > 0 ? (hen.walking ? 1 : 0) : 3);
   return {
-    state: () => ({ found, up: up > 0, chicks: chicks.map(c => [c.f.x, c.f.z]) }),
+    state: () => ({ found, up: up > 0, under: +under.toFixed(1), chicks: chicks.map(c => [c.f.x, c.f.z]) }),
     step({ dt }) {
       up = Math.max(0, up - dt);
       calm = Math.max(0, calm - dt);
@@ -735,6 +810,7 @@ export function cornHens(S, at, field) {
           field.shake?.(at[0], at[1], 0.8);
         }
       }
+      if (under >= 0) return stepBrood(dt);
       // she comes close: the chicks scatter peeping, the hen gets up and clucks at her
       if (d < 1.7 && calm <= 0 && !S.playing()) {
         found = true;

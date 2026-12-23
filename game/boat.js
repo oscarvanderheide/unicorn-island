@@ -384,7 +384,13 @@ export function ferry(S, ends0) {
   const remember = () => {
     S.gear.boat = ends[at].name;
   }; // (where the boat lies is kept in the save: she is never left on an island without it)
+  const friends = []; // who may be tapped from the boat: [{ f: a figure, now(): just now }] (voyage.js: the turtle, the whale)
   const toy = {
+    // (any other tap out there steers)
+    lets: obj => {
+      for (let q = obj; q; q = q.parent) if (friends.some(p => p.f.g === q && (!p.now || p.now()))) return true;
+      return false;
+    },
     look: [0, 0],
     shot: SAIL,
     rate: 1.2,
@@ -829,6 +835,7 @@ export function ferry(S, ends0) {
       v: boat.v
     }),
     boat,
+    friends,
     step({ dt, time }) {
       discoveries.step(dt, time, boat, mode === 'sail');
       allEnds();

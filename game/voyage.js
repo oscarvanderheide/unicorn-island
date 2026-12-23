@@ -213,9 +213,118 @@ export function voyage(S, ferry, over = null) {
   turtle.act = () => turtle.setFrame(stroke);
   const tc = along(0.88, 7.5);
   let ta = 0;
+  // A tap: she dives, and only bubbles show where she goes; up she comes beside the boat with a breath of air, and swims along
+  // with it a while, longer with every tap. Then down again, and back to her round. (No boat out: up again further on.)
+  let tm = 'round', // round | down | under | along | home (under water, back) | up
+    tt = 0,
+    bub = 0,
+    dives = 0;
+  const DEEP = 0.75,
+    BUBBLE = new THREE.CircleGeometry(0.12, 14);
+  const turtleGo = m => {
+    tm = m;
+    tt = 0;
+  };
+  const ringOf = a => ({ x: tc.x + Math.cos(a) * 2.6, z: tc.z + Math.sin(a) * 1.6 });
+  const escort = () => sailing() && near(tc, 26);
+  /** her place beside the boat: on the camera's side of it, level with the bow */
+  const beside = () => {
+    const b = boatAt();
+    return { x: b.x + Math.cos(b.a) * 1.3, z: b.z - Math.sin(b.a) * 0.6 + 2.1 };
+  };
+  const breathOut = () =>
+    S.confetti(
+      turtle.x + turtle.face * 0.45,
+      WATER_Y + 0.35,
+      turtle.z + 0.05,
+      ['#ffffff', '#cfeaf0'],
+      4,
+      undefined,
+      0.9,
+      true
+    );
   turtle.onTap = () => {
-    turtle.hopV = 2;
-    sfx.peep();
+    if (tm !== 'round' && tm !== 'along') return;
+    if (tm === 'round') dives++;
+    // (beside the boat already: down, and up on the spot again)
+    turtleGo('down');
+    sfx.splash(0.5);
+    S.confetti(turtle.x, WATER_Y + 0.05, turtle.z, ['#cfeaf0', '#f6efe2'], 5, undefined, 1);
+  };
+  // (a tap while she sails steers the boat, except on these)
+  ferry.friends.push({ f: turtle }, { f: whale, now: () => W.up > 0.5 && W.t < 5.6 });
+  const stepTurtle = (dt, time) => {
+    tt += dt;
+    // down she tips, up she comes
+    const dip =
+      tm === 'round'
+        ? 0
+        : tm === 'down' || tm === 'home'
+          ? Math.min(1, tt / 0.8)
+          : tm === 'along'
+            ? Math.max(0, 1 - tt / 0.8)
+            : 1;
+    let speed = 0.55;
+    if (tm === 'round') {
+      ta += dt * 0.25;
+      const p = ringOf(ta);
+      turtle.x = p.x;
+      turtle.z = p.z;
+      turtle.face = -Math.sin(ta) >= 0 ? 1 : -1;
+    } else if (tm === 'down') {
+      if (tt > 0.85) turtleGo('under');
+    } else if (tm !== 'up' && (tm !== 'home' || tt > 0.85)) {
+      const with_ = tm !== 'home' && escort();
+      if (tm === 'under' && !with_ && tt < dt * 1.5) ta += 2.2;
+      const q = with_ ? beside() : ringOf(ta),
+        dx = q.x - turtle.x,
+        dz = q.z - turtle.z,
+        d = Math.hypot(dx, dz),
+        // (under water as fast as it takes; above it she keeps up with the boat, no faster)
+        s = Math.min(d, (tm === 'along' ? 3.4 : 5) * dt);
+      if (d > 1e-3) {
+        turtle.x += (dx / d) * s;
+        turtle.z += (dz / d) * s;
+      }
+      if (Math.abs(dx) > 0.15) turtle.face = Math.sign(dx);
+      speed = 0.9;
+      if (tm === 'along') {
+        if (tt > 0.5 && tt - dt <= 0.5) {
+          breathOut();
+          sfx.puff();
+        }
+        if (d < 0.2 && sailing()) turtle.face = Math.cos(boatAt().a) >= 0 ? 1 : -1;
+        if (!escort() || tt > Math.min(18, 5 + dives * 4)) {
+          turtleGo('home');
+          sfx.splash(0.4);
+        }
+      } else {
+        if ((bub -= dt) <= 0) {
+          bub = 0.13;
+          S.confetti(turtle.x, WATER_Y + 0.05, turtle.z, ['#ffffff', '#cfeaf0'], 2, BUBBLE, 0.3);
+        }
+        if (d < 0.15 && tt > (tm === 'home' ? 1.5 : 0.7)) {
+          if (with_) turtleGo('along');
+          else {
+            // (up on her own round again)
+            turtleGo('up');
+            sfx.splash(0.4);
+          }
+        }
+      }
+    }
+    const up = tm === 'up' ? Math.max(0, 1 - tt / 0.8) : dip;
+    if (tm === 'up' && tt > 0.8) {
+      turtleGo('round');
+      breathOut();
+      sfx.puff();
+    }
+    const sp = (time * speed) % 1;
+    stroke = sp < 0.5 ? Math.min(3, Math.floor(sp * 8)) : 0;
+    turtle.floatY = turtle.y =
+      WATER_Y - turtle.H * (22 / 130) + Math.sin(time * 1.1) * 0.025 + (stroke ? 0.02 : 0) - up * DEEP;
+    turtle.lean = (tm === 'down' || tm === 'home' ? -0.5 : 0.35) * Math.sin(up * Math.PI) * turtle.face;
+    turtle.walking = false;
   };
 
   return {
@@ -236,7 +345,8 @@ export function voyage(S, ferry, over = null) {
       whale: { up: W.up > 0.5, blows: W.blows, at: [wp.x, wp.z], frame: whale.frame },
       fished,
       ringsAt: rings.map(r => [r.p.x, r.p.z]),
-      bottle: [bp.x, bp.z]
+      bottle: [bp.x, bp.z],
+      turtle: { mode: tm, at: [turtle.x, turtle.z], round: [tc.x, tc.z] }
     }),
     step({ dt, time }) {
       const fs = ferry.state(),
@@ -406,14 +516,7 @@ export function voyage(S, ferry, over = null) {
       }
       // the turtle, swimming round: shell and head above the water (the card's waterline on it), rising and sinking a little
       // with each stroke of its flippers, slow strokes and a glide between
-      ta += dt * 0.25;
-      turtle.x = tc.x + Math.cos(ta) * 2.6;
-      turtle.z = tc.z + Math.sin(ta) * 1.6;
-      const sp = (time * 0.55) % 1;
-      stroke = sp < 0.5 ? Math.min(3, Math.floor(sp * 8)) : 0;
-      turtle.floatY = turtle.y = WATER_Y - turtle.H * (22 / 130) + Math.sin(time * 1.1) * 0.025 + (stroke ? 0.02 : 0);
-      turtle.face = -Math.sin(ta) >= 0 ? 1 : -1;
-      turtle.walking = false;
+      stepTurtle(dt, time);
     }
   };
 }
