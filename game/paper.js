@@ -6123,10 +6123,9 @@ function free(x, z, fromH, me = girl, half = 0, was = 0) {
   return half < 0 || inDrawn(x, z, h, me, half) <= was;
 }
 /* ---------------- animals step aside (aside.js) ---------------- */
-const dry = (f, x, z) => {
-  const fl = floorAt(x, z, f);
-  return fl && !fl.swim && !fl.sea ? fl.h : null;
-};
+// (in the water too: who swims there moves over for her; only from water to water, and from land to land)
+const wetAt = (x, z, f) => !!floorAt(x, z, f)?.swim || !!floorAt(x, z, f)?.sea;
+const footAt = (f, x, z) => floorAt(x, z, f)?.h ?? null;
 let asideOn = true;
 const stepAside = makeAside({
   figures,
@@ -6134,13 +6133,14 @@ const stepAside = makeAside({
   keepers: () => [girl, uni, zus, eggF].filter(Boolean),
   near: f => Math.abs(f.x - girl.x) < 22 && Math.abs(f.z - girl.z) < 22 && !f.homeSet?.dozing,
   ground: f => {
-    const h = f.swimming ? null : dry(f, f.x, f.z);
-    return h !== null && Math.abs((f.y || 0) + (f.lift || 0) - h) < 0.35 ? h : null;
+    const h = footAt(f, f.x, f.z);
+    return h !== null && Math.abs((f.y || 0) + (f.lift || 0) - h) < (wetAt(f.x, f.z, f) ? 0.7 : 0.35) ? h : null;
   },
   ok: (f, x, z) => {
-    const h0 = dry(f, f.x, f.z),
-      h = dry(f, x, z);
+    const h0 = footAt(f, f.x, f.z),
+      h = footAt(f, x, z);
     if (h === null || h0 === null || Math.abs(h - h0) > 0.25 || !free(x, z, h0, f, -1)) return null;
+    if (wetAt(x, z, f) !== wetAt(f.x, f.z, f)) return null;
     let n = 0;
     for (const s of sets) {
       if (s.sunk || x < s.box[0] || x > s.box[2] || z < s.box[1] || z > s.box[3]) continue;

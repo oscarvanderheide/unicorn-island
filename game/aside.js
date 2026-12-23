@@ -10,7 +10,7 @@
 // Only the drawing moves (`f.asideX`, `f.asideZ`, `f.asideUp`, added where paper.js puts the card): f.x and f.z stay the
 // animal's own, so whatever makes it walk does not notice. Left alone: two that are together already when they are first
 // seen and stay so (a baby on its mother's back, a row of ducklings), cards that say `f.with = other`, somebody she was asked to walk up
-// to, whoever is in the air or in the water, and all of it while a toy or a film plays. `f.noAside = true`: never steps
+// to, whoever is in the air, and all of it while a toy or a film plays. `f.noAside = true`: never steps
 // aside (a ball, which rolls when she walks into it). A small creature whose card counts as a thing, because nobody gives it a
 // flower (`thing: true`, the forest's bugs), says `critter: true` next to that
 const smooth = v => {
@@ -21,7 +21,7 @@ const smooth = v => {
 const DEEP = 0.36,
   WIDE = 0.37;
 
-/** P: { figures, keepers() (who never step aside), near(f), camera, ground(f) (its floor's height when it stands on dry
+/** P: { figures, keepers() (who never step aside), near(f), camera, ground(f) (its floor's height when it stands on the
  *  ground, else null), ok(f, x, z) (may it stand there: that floor's height, or null), rooted(f) (has a solid of its own),
  *  meant(a, f) (a is on the way to f), off() (a toy or a film) } */
 export function makeAside(P) {
