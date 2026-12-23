@@ -72,7 +72,7 @@ export function rolling(r) {
         }
         // (rolling wood on apple: it slows a little; on a level board it comes to lie still)
         const flat = Math.abs(b.nx) < 0.04 || b.on.still,
-          k = Math.exp(-(flat ? 3.2 : 1.5) * dt);
+          k = Math.exp(-(flat ? 3.2 : b.on.slick || 1.2) * dt);
         b.vx *= k;
         if (b.vh < 0) b.vh *= k;
         b.turn -= (b.vx * dt) / r;
@@ -116,7 +116,7 @@ export const RUN = (() => {
     RIM = 1.6;
   return {
     r: 0.115,
-    wheel: { x: WX, h: RIM - 0.3, rim: RIM, at: 1.48, n: 8, load: -0.28, tip: Math.PI * 0.64 },
+    wheel: { x: WX, h: RIM - 0.3, rim: RIM, at: 1.48, n: 8, load: -0.4, tip: Math.PI * 0.64 },
     trough: { top: [-3.7, 0.86], end: [-6.88, 0.34], th: 0.022 },
     // (tilt: + is its left end down. `stop`: a little board across its right end, so that what the wheel tips in does not
     // roll back out under the wheel: tilted that way the apples wait there in a row)
@@ -130,7 +130,7 @@ export const RUN = (() => {
     gate: { at: 0.6, h: 0.16 },
     crates: [
       { x: -9.0, w: 0.84, h: 0.32 },
-      { x: -11.68, w: 0.84, h: 0.32 }
+      { x: -11.74, w: 0.84, h: 0.32 }
     ],
     full: 5
   };

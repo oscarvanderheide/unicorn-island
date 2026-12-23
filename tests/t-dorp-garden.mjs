@@ -80,7 +80,9 @@ export default async function (t) {
     await t.shot('tmp-shots/garden-ready.png');
     await t.click(...(await t.ev('__p.point(-4.2, 0.95, 8.22)')));
     ok('a tap lets it go', await until("!__p.toy('waterrad').ready", 5));
+    const t0 = Date.now();
     await until("__p.toy('waterrad').lifted === 1", 15);
+    console.log('     on the wheel after', ((Date.now() - t0) / 1000).toFixed(1), 's');
     for (let i = 0; i < 8; i++) await t.shot(`tmp-shots/garden-lift-${i}.png`);
     ok('it fills the crate', await until("__p.toy('waterrad').filled === 1", 25));
     ok('no other while she looks on', !(await run()).ready);
@@ -149,6 +151,7 @@ export default async function (t) {
       JSON.stringify((await run()).kinds.map(k => [...new Set(k)])) === '[["appel"],["peer"]]'
     );
     ok('nothing fell beside it', (await run()).spilt === 0);
+    ok('into a bucket only from close by', (await run()).reach < 0.36, (await run()).reach);
     await t.ev('__p.placeAt(0, 21)');
     ok('out of sight, the next one lies ready', await until("__p.toy('waterrad').ready", 10));
     await t.shot('tmp-shots/garden-full.png');
@@ -179,6 +182,8 @@ export default async function (t) {
       await until("__p.toy('waterrad').crates[1] >= 3", 15),
       JSON.stringify(await run())
     );
+    await call('waterrad', 'tapCrate', 0);
+    ok('a crate that is not full opens too', await until("__p.toy('waterrad').crates[0] === 0", 8));
     await call('waterrad', 'spin');
     await call('waterrad', 'spin');
     ok(

@@ -51,7 +51,7 @@ least where the water wheel is".
   the stream, so it takes fruit up on its east side), two gutters, two crates. All of it stands in one upright plane and the
   fruit is real balls in that plane (`rolling.js`, tried without the game by `t-rolling.mjs`). The old fruit hung a hand
   above the wood (the card's middle was taken for the ball's) and was led from plank to plank.
-- **Crates:** five fill one; full, a tap bursts it. Since 2026-12-23 one holds apples and one pears (Oscar: "one crate of
+- **Crates:** five fill one (a coin); a tap opens it, however much is in it (Oscar: "we should be able to open the apple crate always"). Since 2026-12-23 one holds apples and one pears (Oscar: "one crate of
   apples and one of pears would be nice"). The pears also come from the orchard's pear trees.
 - **Clear that fruit goes on the trough** (2026-12-23, Oscar: "its not clear for my kids they can put the apple on this
   thing"). Signs with the fruit's picture were tried and refused the same day ("instead of the signs. put on apple on the

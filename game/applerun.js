@@ -4,8 +4,8 @@
 // into the crates, not directly, but by using the water wheel. So it should not fill automatically from the apples in the
 // trees, but by us manually putting apples in there".
 //   the crates   two, one of apples and one of pears (Oscar, 2026-12-23); five
-//                fill one. The apples' has four to begin with: the one that lies ready on the trough is its fifth. A tap on a full one: it creaks, its front drops open and all of it rolls out over
-//                the lawn. A tap on one that is not full: the apples in it hop. The front swings shut again by itself
+//                fill one. The apples' has four to begin with: the one that lies ready on the trough is its fifth. A tap on one, however much is in it: it
+//                creaks, its front drops open and all of it rolls out over the lawn. The front swings shut again by itself
 //   the trough   low, by the lane. Fruit goes in from her hands (a tap on it) or from under a finger (loosefruit.js); it rolls
 //                down to the wheel and waits there in a row
 //                Oscar, 2026-12-23: "its not clear for my kids they can put the apple on this thing", and of the signs that
@@ -114,7 +114,7 @@ export function appleRun(S, o) {
   const troughWood = (() => {
     const n = [-Math.sin(TA) * STOP, Math.cos(TA) * STOP];
     return [
-      { ax: T1[0], ah: T1[1], bx: T0[0], bh: T0[1], th: RUN.trough.th },
+      { ax: T1[0], ah: T1[1], bx: T0[0], bh: T0[1], th: RUN.trough.th, slick: 0.5 },
       { ax: T1[0], ah: T1[1], bx: T1[0] + n[0], bh: T1[1] + n[1], th: RUN.trough.th },
       { ax: T0[0], ah: T0[1], bx: T0[0] + n[0], bh: T0[1] + n[1], th: RUN.trough.th }
     ];
@@ -356,20 +356,16 @@ export function appleRun(S, o) {
       return void feed();
     }
     C.shake = Math.max(C.shake, 0.5);
-    if (C.has.length >= RUN.full) {
-      C.t = 0;
-      sfx.creak ? sfx.creak() : sfx.click();
-      return;
-    }
-    sfx.thud();
-    for (const p of C.has) p.vh = 1.6 + Math.random() * 0.6;
+    // (however much is in it. Oscar, 2026-12-23: "we should be able to open the apple crate always")
+    C.t = 0;
+    sfx.creak ? sfx.creak() : sfx.click();
   }
 
   /* ---------------- the fruit on its way ----------------
      a ball p of rolling.js has p.b, the fruit it is; b.where: 'balls' or the bucket it lies in */
   const sim = rolling(R),
     sorting = sorter(p => (KINDS.indexOf(p.b.kind) === 0 ? 0 : 1)),
-    COUNT = { lifted: 0, spilt: 0, entered: 0 };
+    COUNT = { lifted: 0, spilt: 0, entered: 0, reach: 0 };
   let wave = 0,
     ask = 0,
     ready = null;
@@ -550,7 +546,12 @@ export function appleRun(S, o) {
         q.g.rotation.z = q.tip + Math.sin(a * 2 + turn * 3) * 0.05 * Math.min(3, v);
         q.x = tx;
         q.h = th;
-        if (!q.b && first && a > LOAD && a < LOAD + 0.4) {
+        // (only as a bucket comes by: one that has gone past is missed, and the fruit waits for the next. Oscar, 2026-12-23:
+        // "it still sort of floats to it, thats weird")
+        const by = a >= LOAD && a < LOAD + 0.5 && (q.was < LOAD || a < LOAD + 0.06);
+        q.was = a;
+        if (!q.b && first && by) {
+          COUNT.reach = Math.max(COUNT.reach, Math.hypot(tx - first.x, th - 0.185 + R - first.h));
           q.b = first.b;
           sim.remove(first);
           q.b.where = q;
@@ -564,7 +565,7 @@ export function appleRun(S, o) {
         if (q.b) {
           const b = q.b;
           q.t += dt;
-          const k = Math.min(1, q.t / 0.28),
+          const k = Math.min(1, q.t / 0.2),
             [fx, fh, fz] = q.from,
             s = q.g.rotation.z,
             // (it lies on the bucket's floor, and goes round with it as it tips)
