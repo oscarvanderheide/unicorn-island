@@ -1304,13 +1304,18 @@ export function lifeguard(S, x, z, { hands, gull, post }) {
   };
   f.onTap = () => {
     if (held === 'gull') return back();
-    if (mode === 'eyes' && t > 0.9) return blow();
+    if (mode === 'eyes' && t > 0.9) return whistle();
     if (mode || gull.flying()) return;
-    if (seen > 0) return blow();
+    if (seen > 0) return whistle();
     looks++;
     seen = 14;
     go('eyes');
     sfx.boing();
+  };
+  /** the hands go up out of the water: from behind her chair they would be below the picture, so she walks to its front first */
+  const whistle = () => {
+    if (S.girl.z > S.at([x, z])[1] + 0.9) return blow();
+    S.walkThen(...S.at([x - 2, z + 1.15]), () => held === 'her' && mode !== 'blow' && blow(), 0.6);
   };
   const blow = () => {
     if (gull.flying() && gull.away()) return;

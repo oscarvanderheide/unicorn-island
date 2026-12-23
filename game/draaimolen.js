@@ -1754,6 +1754,8 @@ export function draaimolen(S, o) {
       if (reach > 0) reach = Math.max(0, reach - dt);
       stand += ((reach > 0 ? 1 : 0) - stand) * Math.min(1, dt * 14);
       // the camera
+      // (quickly there once she is on: the key by its picture must stand still before a finger is on it; then slowly along)
+      toy.rate = mode === 'on' || (mode === 'ride' && t < 2.5) ? 2 : 0.8;
       // (while she has the key it stays where it is, or the key would walk away from under her finger)
       if (hold && hold.what === 'key') {
         shot.yaw = seen.yaw;
