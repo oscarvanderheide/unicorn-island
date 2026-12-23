@@ -61,6 +61,7 @@ import { THINGS } from './things.js';
 import { CARDS3 } from './cards3.js';
 import { CARDS6 } from './cards6.js';
 import { orkest } from './orkest.js';
+import { feastGuests } from './castle-jokes.js';
 
 const W = 9.6,
   D = 4.8,
@@ -1687,12 +1688,35 @@ export default {
       f.face = x > 0 ? -1 : 1;
       f.thing = false;
       const q = { n, f, rest, dance, pop: -1, ph: i * 0.37, seat: [x, z], ring: null };
-      f.act = tick => f.setFrame(dancing && !frozen ? (Math.floor((tick + i * 3) / 4) % 2 ? q.dance : q.rest) : q.rest);
+      f.act = tick =>
+        f.setFrame(
+          dancing && !frozen
+            ? Math.floor((tick + i * 3) / 4) % 2
+              ? q.dance
+              : q.rest
+            : (party.frame(q, tick) ?? q.rest)
+        );
       f.onTap = () => {
+        if (party.tap(q)) return;
         f.hopV = 2.4;
         sfx.hello();
       };
       return q;
+    });
+    // (tapped: a piece of their own joke, castle-jokes.js. Only while nothing else goes on: no film, no dance, nobody asleep)
+    const party = feastGuests(S, {
+      guests,
+      free: () =>
+        awake() &&
+        awakeK >= 1 &&
+        !movie &&
+        unfolding < 0 &&
+        feastT < 0 &&
+        !dancing &&
+        bravo < 0 &&
+        sleepy < 0 &&
+        S.where() === 'kasteelzaal' &&
+        !S.playing()
     });
     const witch = guests.find(q => q.n === 'heks');
     const garland = new THREE.Group();
@@ -1808,6 +1832,7 @@ export default {
       }
     };
     const startDance = () => {
+      party.stop();
       dancing = true;
       round = 0;
       dances++;
@@ -2341,6 +2366,7 @@ export default {
         // a new beginning (the story starts again after the flight home, paper.js goHome): no feast, everybody back in place
         if (!awake() && awakeK > 0 && unfolding < 0) {
           setAwake(0);
+          party.stop();
           feast.visible = false;
           table.scale.y = 0.01;
           garland.scale.x = 0.01;
@@ -2737,6 +2763,12 @@ export default {
           movie = false;
           feastT = -1;
         }
+        party.step(dt);
+        if (wasHere && !here && !dancing) {
+          // (she left in the middle of somebody's joke)
+          party.stop();
+          for (const q of guests) [q.f.x, q.f.z] = S.at(q.seat);
+        }
         if (wasHere && !here && dancing) {
           dancing = false;
           frozen = false;
@@ -2984,6 +3016,7 @@ export default {
             round,
             sleepy: sleepy >= 0,
             dances,
+            party: party.state(),
             guests: guests.filter(q => q.f.g.visible).length,
             folk: folk.map(q => [q.n, q.taps, q.how]),
             gather: +gather.toFixed(2),

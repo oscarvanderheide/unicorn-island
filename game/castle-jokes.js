@@ -5,7 +5,9 @@ import { THREE, paper } from './kit.js';
 import { PEOPLE2 } from './people2.js';
 import { ANIMALS2 } from './animals2.js';
 import { CASTLECARDS } from './castlecards.js';
-import { closer } from './candy-jokes.js';
+import { closer, bubbleGum } from './candy-jokes.js';
+import { glued } from './gifts.js';
+import { HATS } from './pondfolk.js';
 
 const near = (f, girl, r) => Math.hypot(f.x - girl.x, f.z - girl.z) < r;
 
@@ -843,7 +845,7 @@ export function millMouse(S, { f, ox, oz, cave, sack, sill, pane, splash, braked
       if (!S.playing())
         closer(S, ghost, {
           reach: 7,
-          ax: ox - (braked() ? 14 : 13.1),
+          ax: ox - (braked() && t < 5.5 ? 14 : 13.1),
           az: oz + 5.9,
           span: 5.6,
           tall: 3.9,
@@ -865,6 +867,324 @@ export function millMouse(S, { f, ox, oz, cave, sack, sill, pane, splash, braked
         }
       }
       return true;
+    }
+  };
+}
+
+/* what is heard at the feast when a musician is asked for a little something: four notes each, and what the dance turn is danced to */
+const TUNE = {
+  gitarist: ['guitar', { beat: 0.24, notes: 'C4 E4 G4 C5:2 G4 C5:2' }],
+  harpist: ['harp', { beat: 0.17, notes: 'C4 E4 G4 C5 E5 G5 C6:3' }],
+  fluitist: ['flute', { beat: 0.22, notes: 'E5 G5 E5 G5 C6:3' }],
+  trompetter: ['trumpet', { beat: 0.2, notes: 'G4 G4 G4 C5:3' }],
+  muzikant: ['accordion', { beat: 0.3, notes: 'C4 E4 G4 E4 F4 D4 C4:2' }],
+  kind: ['accordion', { beat: 0.27, notes: 'C4 E4 E4 D4 F4 F4 E4 G4 G4 C5:3' }]
+};
+
+/** The guests of the feast, tapped: each a small piece of its own joke from its island, standing where it stands. The boy of the
+ *  candy island has none: he asks her for a dance, one turn, hand in hand. The baker, the shopkeeper, the painter and
+ *  the ice cream man behind the tables, the witch and the lamb say hello, as they did (the ice cream man's joke could not be seen there).
+ *  guests: [{ n, f, rest, seat }] (set-kasteelzaal.js); free(): nothing else is going on (no film, no dance, nobody asleep) */
+export function feastGuests(S, { guests, free }) {
+  const { girl, sfx } = S,
+    by = Object.fromEntries(guests.map(q => [q.n, q])),
+    // (the candy island's own bubble; here nobody has to step aside for it)
+    gum = bubbleGum(S)(by.alpaca.f, { aside() {}, follow() {} }),
+    // the duck came in her admiral's hat from the pond: on her head, or fallen over her eyes
+    wear = (down, rot) =>
+      glued(
+        by.eend.f,
+        fr => [fr === 3 ? 88 : 92, (fr === 3 ? 20 : 27) + down],
+        HATS.papierboot.size,
+        [0.5, 0.88],
+        rot,
+        0.022
+      ),
+    hat = wear(6, 0.05),
+    low = wear(30, -0.1);
+  hat.set('vijverhoed|papierboot', HATS.papierboot, 0);
+  let drop = 0, // the alpaca still has so far to come down
+    cur = null, // the guest who is at it
+    t = 0,
+    song = null,
+    fr = {};
+  const play = n => {
+    const q = TUNE[n];
+    song = sfx.song(q[1], q[0]);
+  };
+  const beat = (a, b, s = 0.22) => (Math.floor(t / s) % 2 ? a : b);
+  /** [how long, what happens at `t`]: sets fr[name], the drawing each shows meanwhile */
+  const musician = (n, len, last) => [
+    len + 1.1,
+    (q, at) => {
+      if (at(0.05)) play(n);
+      fr[n] = t < len ? beat(0, 1, 0.2) : last;
+      q.f.lean = t < len ? Math.sin(t * 8) * 0.03 : 0;
+      if (at(len)) q.f.hopV = 1;
+    }
+  ];
+  const ACTS = {
+    gitarist: musician('gitarist', 2, 3),
+    harpist: musician('harpist', 1.5, 2),
+    fluitist: musician('fluitist', 1.5, 3),
+    trompetter: musician('trompetter', 1.2, 2),
+    // the accordion man plays, and the dog cannot help it: head back, and it howls along, longer than the tune
+    muzikant: [
+      4.6,
+      (q, at) => {
+        const dog = by.hond.f;
+        if (at(0.05)) play('muzikant');
+        fr.muzikant = t < 2.7 ? [0, 1, 2, 1][Math.floor(t / 0.2) % 4] : t < 4 ? 0 : 5;
+        fr.hond = (t > 0.9 && t < 1.5) || (t > 1.9 && t < 4) ? 5 : t > 4 ? 3 : 0;
+        if (at(0.9) || at(1.9) || at(2.9)) {
+          sfx.howl();
+          dog.hopV = 0.6;
+        }
+        // (his last word: all the air out of it)
+        if (at(4)) sfx.wheeze();
+      }
+    ],
+    alpaca: [99, () => {}],
+    // the duck's hat falls over her eyes; a muffled quack, a shake, and it sits again
+    eend: [
+      3.4,
+      (q, at) => {
+        const down = t > 0.35 && t < 2.35;
+        fr.eend = down ? 0 : t < 0.35 ? 3 : t < 2.8 ? 2 : 0;
+        if (at(0.35)) {
+          sfx.bonk();
+          hat.off();
+          low.set('vijverhoed|papierboot', HATS.papierboot, 0);
+        }
+        if (at(1)) q.f.face *= -1;
+        if (at(1.5)) q.f.face *= -1;
+        q.f.lean = t > 1.75 && t < 2.35 ? Math.sin((t - 1.75) * 31) * 0.16 : 0;
+        if (at(1.75)) sfx.rustle();
+        if (at(2.35)) {
+          low.off();
+          hat.set('vijverhoed|papierboot', HATS.papierboot, 0);
+          sfx.quack();
+          q.f.hopV = 1.3;
+        }
+      }
+    ],
+    // the candyfloss lady: a moustache of it, and she twirls the ends
+    suikerspin: [
+      3.4,
+      (q, at) => {
+        fr.suikerspin = t < 1.4 ? 3 : Math.floor(t / 0.3) % 2 ? 3 : 4;
+        if (at(0.05)) sfx.pop();
+        if (at(1.4)) sfx.giggle();
+      }
+    ],
+    // the peacock: open, all of it, and folded up again
+    pauw: [
+      3.4,
+      (q, at) => {
+        fr.pauw = t < 0.3 || (t > 2.9 && t < 3.2) ? 1 : t < 2.9 ? 2 : 0;
+        if (at(0.05)) sfx.flutter();
+        if (at(0.3)) sfx.chime();
+        q.f.lean = t > 0.6 && t < 2.6 ? Math.sin(t * 14) * 0.025 : 0;
+      }
+    ],
+    // the little dragon: a puff, and a little flame it is startled by itself
+    draakje: [
+      2.6,
+      (q, at) => {
+        fr.draakje = t < 0.9 ? 1 : t < 1.7 ? 2 : 0;
+        if (at(0.1)) sfx.puff();
+        if (at(0.9)) sfx.whoosh();
+        if (at(1.7)) {
+          q.f.hopV = 2;
+          sfx.squeak();
+        }
+      }
+    ]
+  };
+
+  /* the boy's dance: she comes to him, he holds out his hands, once round each other, a bow */
+  // (on the open floor before the carpet's end)
+  const MID = [-0.45, 2.05],
+    R = 0.29;
+  let mode = null, // come (she walks to him) | turn | bow
+    here = false, // (she stands before him)
+    back = false;
+  const boy = by.kind,
+    dance = {
+      rate: 1.2,
+      look: S.at([MID[0], MID[1]]),
+      shot: { span: 5.2, tall: 3.7, rise: 0.2, riseTall: 0.34, ly: 0.55, fx: 1, fz: 1, lag: 1 },
+      step(dt) {
+        const was = t,
+          at = s => was < s && t >= s,
+          [mx, mz] = S.at(MID),
+          b = boy.f;
+        t += dt;
+        if (at(0.05)) play('kind');
+        // (once round, slowly, and a hop on every third beat)
+        const k = Math.max(0, Math.min(1, (t - 0.35) / 2.9)),
+          a = k * k * (3 - 2 * k) * Math.PI * 2;
+        girl.x = mx + Math.cos(a) * R;
+        girl.z = mz + Math.sin(a) * R * 1.3;
+        b.x = mx - Math.cos(a) * R;
+        b.z = mz - Math.sin(a) * R * 1.3;
+        girl.view = 'side';
+        girl.face = Math.sign(b.x - girl.x) || girl.face;
+        b.face = -girl.face;
+        girl.walking = false;
+        girl.poseName = t < 3.3 ? 'hold' : 'up';
+        fr.kind = t < 3.3 ? 7 + (Math.floor(t / 0.22) % 2) : 3;
+        for (const s of [0.4, 1.2, 2, 2.8])
+          if (at(s)) {
+            girl.hopV = 1.1;
+            b.hopV = 1.1;
+          }
+        if (at(3.3)) {
+          sfx.giggle();
+          S.confetti(mx, 1.2, mz, ['#f4a6c4', '#f2c65c', '#9ed9cf'], 10, S.starGeo, 1.8);
+        }
+        if (t > 4.3) {
+          girl.poseName = null;
+          mode = null;
+          cur = null;
+          back = true;
+          fr = {};
+          S.stopPlay();
+        }
+      }
+    };
+  const ask = () => {
+    const [mx, mz] = S.at(MID);
+    cur = boy;
+    mode = 'come';
+    here = false;
+    t = 0;
+    sfx.giggle();
+    S.walkThen(
+      mx + R,
+      mz,
+      () => {
+        here = cur === boy;
+      },
+      0.12
+    );
+  };
+  const walk = (q, x, z, dt) => {
+    const d = Math.hypot(x - q.f.x, z - q.f.z),
+      st = Math.min(d, dt * 1.3);
+    if (d < 0.01) return true;
+    if (st === d) {
+      q.f.x = x;
+      q.f.z = z;
+      return true;
+    }
+    q.f.x += ((x - q.f.x) / d) * st;
+    q.f.z += ((z - q.f.z) / d) * st;
+    if (Math.abs(x - q.f.x) > 0.05) q.f.face = Math.sign(x - q.f.x);
+    fr[q.n] = 1 + (Math.floor((q.f.x + q.f.z) * 6) & 1);
+    return false;
+  };
+  const stop = () => {
+    if (song && song.stop) song.stop();
+    song = null;
+    // (broken off up in the air: it comes down, it is not simply on the floor)
+    drop = by.alpaca.f.lift || 0;
+    gum.off();
+    by.alpaca.f.lift = drop;
+    if (low.on()) {
+      low.off();
+      hat.set('vijverhoed|papierboot', HATS.papierboot, 0);
+    }
+    if (cur) cur.f.lean = 0;
+    cur = mode = null;
+    fr = {};
+  };
+  return {
+    /** true when this guest does something of its own; else it says hello */
+    tap(q) {
+      if (cur) {
+        if (cur === by.alpaca && q === by.alpaca) gum.tap();
+        return true;
+      }
+      if (!free() || back) return false;
+      if (q === boy) {
+        ask();
+        return true;
+      }
+      const n = q.n === 'hond' ? 'muzikant' : q.n;
+      if (!ACTS[n]) return false;
+      cur = by[n];
+      t = 0;
+      if (n === 'alpaca') gum.tap();
+      return true;
+    },
+    frame: (q, tick) => (q === by.alpaca && gum.busy() ? gum.frame(tick) : (fr[q.n] ?? null)),
+    stop() {
+      stop();
+      if (mode !== 'turn') back = false;
+    },
+    state: () => ({ who: cur && cur.n, mode, t: +t.toFixed(1), gum: gum.state().mode }),
+    step(dt) {
+      hat.step();
+      low.step();
+      if (drop > 0) by.alpaca.f.lift = drop = Math.max(0, drop - dt * 2.4);
+      if (back) {
+        // the boy goes back to his own spot
+        const [x, z] = S.at(boy.seat);
+        if (walk(boy, x, z, dt)) {
+          back = false;
+          boy.f.face = 1;
+          fr = {};
+        }
+        return;
+      }
+      if (!cur || mode === 'turn') return;
+      if (!free()) return stop();
+      if (cur === by.alpaca) {
+        if (!gum.step(dt)) stop();
+        return;
+      }
+      const was = t;
+      t += dt;
+      if (mode === 'come') {
+        const [mx, mz] = S.at(MID);
+        if (walk(boy, mx - R, mz, dt)) {
+          boy.f.face = 1;
+          fr.kind = 7;
+          if (here && Math.hypot(girl.x - mx - R, girl.z - mz) < 0.3) {
+            mode = 'turn';
+            t = 0;
+            S.play(dance);
+            return;
+          }
+        }
+        if (t > 7) {
+          // (she went somewhere else)
+          stop();
+          back = true;
+        }
+        return;
+      }
+      const [len, act] = ACTS[cur.n];
+      // (a step nearer only to the small ones on the floor and the candyfloss lady; the room's own picture has the musicians,
+      //  and the accordion man and the dog at the two ends of the floor. Never so far aside that the wall's edge shows)
+      const small = cur.f.H < 1.3;
+      if (small || cur.n === 'suikerspin') {
+        const mid = S.at([0, 0])[0];
+        closer(S, cur.f, {
+          reach: 9,
+          ax: mid + Math.max(-2.6, Math.min(2, cur.f.x - mid)),
+          span: small ? 6 : 7.4,
+          tall: small ? 4.2 : 5.2,
+          ly: small ? 0.5 : 0.8,
+          rise: 0.26,
+          fx: 0.2,
+          side: 3,
+          near: 3
+        });
+      }
+      act(cur, s => was < s && t >= s);
+      if (t > len) stop();
     }
   };
 }
