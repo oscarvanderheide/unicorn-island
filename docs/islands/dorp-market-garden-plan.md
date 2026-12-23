@@ -45,14 +45,22 @@ there very confusing". This replaces what stands below about her basket, pails, 
 - **Places** (`set-dorp.js`: `GLASS`, `BED`, `PICK`, `LADY`): greenhouse far west; the nine heaps beside it in three loose
   rows (a save knows a heap by its number: keep the order); the lane; the bed of flowers to pick (the old border along the
   hedge moved here); the shed. She stands in front of the bed, right of the lane's end. The hedge runs on to the west shore.
-- **She holds an open cone of wrapping paper**, and the flowers in it are the bouquet so far. Two are in it the first time.
-  Her thought is a little story: a flower, then that flower in a bouquet. A flower given flies into the cone; with three
-  she ties a ribbon and the bouquet goes over to the girl. No pails: they looked like the place to get flowers.
+- **She holds an open cone of wrapping paper**, empty at first, and the flowers in it are the bouquet so far. A flower given
+  flies into the cone; with three she ties a ribbon. No pails: they looked like the place to get flowers.
+- **Second round, the same day** (Oscar: "flower lady should only show the thinking bubble when interacting with her.
+  initially she should hold empty bouquet ... it should maybe just slowly float to our hands ... then after like 5 seconds
+  or so she should get new empty bouquet. when she hands us the bouquet, then she should show the thinking bubble with house
+  yes"). A tap on her: she thinks of a flower, then of that flower in a bouquet; never by herself. The tied bouquet floats
+  into the girl's fist in 2.6 s; then the thought of the house; five seconds later a new empty cone.
 - **Then she thinks of a house** as on the square, first with bare window boxes, then with flowers in them. (With an orange
   pointed roof a fresh pair of eyes took it for the shed beside her.)
 - **At the houses nothing goes in by itself.** With a bouquet in the girl's hands the bare boxes near her stir by turns (a
   hop, the leaves reach up). A tap on a house, window or box: she walks to the door and the flowers fly into the boxes one
-  after another. Given to a neighbour, they fly to that neighbour's house.
+  after another. Given to a neighbour, they fly to that neighbour's house. They fly wide of the wall and come down into the
+  box from above, so nothing of the house covers them, and an old flower goes only when its new one lands ("no weird
+  flickering or flowers dissapearing (partly) behind (parts of) house"). Look with `tests/t-dorp-boxes.mjs`, a strip of
+  pictures per house. The postman at his door: she stands beside him. The accordion player sits at his house's corner, not
+  before the low window.
 - **New petal** (Claude): it still comes with each bouquet, but simply lies on the flower table the next time; it no longer
   whirls through the air from her to the greenhouse.
 

@@ -52,6 +52,8 @@ export function drawPosy(g, list, tied = true) {
         [0, -8]
       ]
     ][n];
+  // (the inside of the cone, behind the flowers: seen while it is empty)
+  piece(g, '#cdb78f', E(150, 180, 60, 15), 0.4);
   list.forEach(([k, v], i) => {
     const D = holdOf(k),
       s = 200 / Math.max(D.w, 130);

@@ -222,25 +222,37 @@ export default async function (t) {
     ok('each its own', JSON.stringify(s.kinds.map(k => [...new Set(k)])) === '[["appel"],["peer"]]', JSON.stringify(s));
   }
   if (!ONLY || ONLY === 'bouquet') {
+    const { film } = await import('./film.mjs');
     await t.ev('__p.placeAt(-1.2, 21.7)');
-    ok('she thinks of flowers', await until("__p.toy('bloemenvrouw').thinking", 12));
-    await t.sleep(900);
+    await t.sleep(4000);
+    ok(
+      'an empty paper and no thought of her own',
+      (await lady()).given === 0 && !(await lady()).asked && !(await lady()).thinking
+    );
     await t.shot('tmp-shots/garden-lady-1.png');
-    await t.sleep(1700);
-    await t.shot('tmp-shots/garden-lady-2.png');
-    await call('bloemenvrouw', 'give', 'rose');
-    await t.sleep(1000);
-    await t.shot('tmp-shots/garden-lady-3.png');
-    ok('one more is enough: a bouquet', await until("__p.toy('bloemenvrouw').ties === 1", 8));
+    await t.ev("__p.tap('plukster')");
+    ok('a tap: she thinks of flowers', await until("__p.toy('bloemenvrouw').thinking", 6));
     await t.sleep(700);
-    await t.shot('tmp-shots/garden-lady-4.png');
-    ok('she gives it', await until("__p.toy('bloemenvrouw').handed === 1", 12));
-    await t.sleep(900);
-    await t.shot('tmp-shots/garden-lady-5.png');
-    await t.sleep(1700);
-    await t.shot('tmp-shots/garden-lady-6.png');
-    ok('a new petal at the table', await until("__p.toy('kas').petals === 5", 8));
+    await t.shot('tmp-shots/garden-lady-2.png');
+    for (const [k, kind] of ['sun', 'rose'].entries()) {
+      await call('bloemenvrouw', 'give', kind);
+      ok(
+        'one goes in: ' + kind,
+        await until(`__p.toy('bloemenvrouw').given === ${k + 1} && __p.toy('bloemenvrouw').mode === 'wait'`, 6)
+      );
+      await t.sleep(400);
+    }
+    await t.shot('tmp-shots/garden-lady-3.png');
+    await call('bloemenvrouw', 'give', 'rose');
+    ok('three: a bouquet', await until("__p.toy('bloemenvrouw').ties === 1", 8));
+    const reel = await film(t, { every: 0.3, n: 20, cols: 5, crop: [250, 100, 300, 190] });
+    ok('it comes over', await until("__p.toy('bloemenvrouw').handed === 1", 12));
+    ok('and she thinks of a house', await until("__p.toy('bloemenvrouw').thinking", 2));
+    await reel.save('tmp-shots/garden-float.jpg');
+    ok('a new petal at the table', (await toy('kas')).petals === 5);
     ok('then a new sheet of paper', await until("__p.toy('bloemenvrouw').mode === 'wait'", 12));
+    await t.sleep(600);
+    await t.shot('tmp-shots/garden-lady-4.png');
     // to the square with it: nothing goes in by itself, however long she stands there
     await t.ev('__p.placeAt(4.4, 1.2)');
     ok('the boxes stir', await until("__p.toy('bloemenvrouw').stirs > 1", 12));
@@ -271,7 +283,7 @@ export default async function (t) {
     ok('kept', (await t.ev('__p.gear().tuin.boxes.post.length')) === 3);
     await t.sleep(1000);
     await t.shot('tmp-shots/garden-boxes.png');
-    // the second bouquet takes three
+    // the next one
     await t.ev('__p.placeAt(-1.2, 21.7)');
     for (const k of ['sun', 'eigen|1.3.0.100|0']) {
       await call('bloemenvrouw', 'give', k);

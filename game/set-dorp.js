@@ -1269,6 +1269,7 @@ export default {
       houses: HOUSES,
       // (a letter in her hands goes first)
       mail: k => !!(post && post.tapHouse(k)),
+      caller: () => post && post.f,
       skip: { raam: [1], oma: [1] }, // (the nest's window, and the one upstairs where the cat used to sit)
       thanks: k => k === 'raam' && win.lookOut('raam', 1, 3)
     });
@@ -1527,11 +1528,12 @@ export default {
     }
     // the people of the village (folk.js): grandma knitting on the square's bench, the accordion player on the square, the
     // fisherman at the pond (the gardener asleep in his wheelbarrow moved to the meadow's farm: Oscar, 2026-12-22)
-    const [mzx, mzz] = HOUSES.muzikant.loc(-0.8, HOUSES.muzikant.d / 2 + 0.5);
+    // (at the corner of his house: before his low window he hid the box of flowers that hangs there)
+    const [mzx, mzz] = HOUSES.muzikant.loc(-1.4, HOUSES.muzikant.d / 2 + 0.5);
     const folk = {
       oma: grandma(S, OMA_BENCH[0], OMA_BENCH[1], benches[2], OMA_YAW),
       vader: father(S, PLAY[0] - 3.9, PLAY[1] - 2.7),
-      // (on a narrow stoop beside his own door, off the postman's way along the doorsteps)
+      // (at the corner of his own house, off the postman's way along the doorsteps)
       muzikant: player(S, mzx, mzz, theDog),
       // (on the pond's far shoulder, seen across the water from its near bank, out of the paper boat's way)
       visser: fisher(S, pcx + 2.05, pcz - 1.75, -1)
