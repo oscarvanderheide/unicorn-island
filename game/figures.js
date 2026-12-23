@@ -181,7 +181,7 @@ const starPts = (x, y, R, r = R * 0.45, rot = 0) => {
   return p;
 };
 /** her mark, small, at (x, y) on her flank (k: how big; back: the two sides of her bottom seen from behind) */
-function babyMark(g, u, x, y, k = 1) {
+export function babyMark(g, u, x, y, k = 1) {
   const c = u.markCol;
   if (u.mark === 'stars') {
     piece(g, c, S(starPts(x, y, 8 * k)), 0.4);
@@ -222,41 +222,9 @@ function babyMark(g, u, x, y, k = 1) {
     piece(g, '#F6CF6A', E(x, y, 3.6 * k, 3.6 * k), 0.3);
   }
 }
-/** the baby: round and chubby, no neck, a little horn */
-export function drawBaby(g, f, wing = false, u = coat(), crowned = crownNow, starred = starNow, scarfed = scarfNow) {
-  const s = swing(f);
-  piece(g, u.shade, C(82, 150, 84 - s * 6, 176, 10.5));
-  piece(g, u.hoof2, E(86 - s * 6, 182, 12, 7));
-  piece(g, u.shade, C(138, 150, 140 + s * 6, 176, 10.5));
-  piece(g, u.hoof2, E(142 + s * 6, 182, 12, 7));
-  // a curly tail
-  piece(g, u.pink, E(40, 118, 17, 11, -0.7));
-  piece(g, u.lilac, E(32, 134, 15, 10, -0.2));
-  piece(g, u.mint, E(38, 150, 12, 8, 0.5));
-  piece(g, u.body, E(98, 136, 58, 38));
-  piece(g, u.body, C(70, 150, 66 - s * 6, 180, 12));
-  piece(g, u.hoof, E(68 - s * 6, 186, 13.5, 7.5));
-  piece(g, u.body, C(124, 152, 126 + s * 6, 180, 12));
-  piece(g, u.hoof, E(128 + s * 6, 186, 13.5, 7.5));
-  babyMark(g, u, 78, 124, 1.25);
-  // her little folded wing, once the witch has brewed it (a pastel row under a pearl row, like her mama's)
-  if (wing) drawWing(g, 128, 140, 52, 1, u.lilac); // (round and soft: wing.js)
-  if (scarfed)
-    scarfOn(
-      g,
-      [
-        [118, 102],
-        [130, 122],
-        [150, 133],
-        [176, 131]
-      ],
-      [
-        [136, 128],
-        [132 - s * 3, 150],
-        [135 - s * 5, 168]
-      ]
-    );
-  if (starred) starOn(g, 152, 148, 26, 14, 124);
+/** her head from the side, where it is on the standing baby (the neck is at about 140, 108); `look`: how her eye is, 'open',
+ *  'shut' or 'dizzy' (the pen's foals put it elsewhere in their own poses: foals.js) */
+export function babyHead(g, u, crowned = false, look = 'open') {
   // head and muzzle in one piece, then the pink nose on top
   piece(g, u.body, U(E(160, 92, 40, 38), E(184, 108, 26, 22)));
   piece(g, u.muzzle, E(192, 112, 18, 14), 0.5);
@@ -304,8 +272,62 @@ export function drawBaby(g, f, wing = false, u = coat(), crowned = crownNow, sta
     [177, 34]
   ]);
   if (crowned) crown(g, 162, 58);
-  eye(g, 174, 90, 5.6);
+  if (look === 'open') eye(g, 174, 90, 5.6);
+  else if (look === 'shut')
+    line(g, '#33262e', 3.2, [
+      [167, 90],
+      [171, 93.5],
+      [176, 94],
+      [181, 91]
+    ]);
+  else {
+    // (a curl for an eye: round and round)
+    const curl = [];
+    for (let i = 0; i <= 22; i++) {
+      const a = i * 0.55,
+        r = 1 + i * 0.36;
+      curl.push([174 + Math.cos(a) * r, 90 + Math.sin(a) * r]);
+    }
+    line(g, '#33262e', 2.4, curl);
+  }
   ink(g, 'rgba(240,120,150,.4)', E(172, 108, 8, 5.5));
+}
+/** the baby: round and chubby, no neck, a little horn */
+export function drawBaby(g, f, wing = false, u = coat(), crowned = crownNow, starred = starNow, scarfed = scarfNow) {
+  const s = swing(f);
+  piece(g, u.shade, C(82, 150, 84 - s * 6, 176, 10.5));
+  piece(g, u.hoof2, E(86 - s * 6, 182, 12, 7));
+  piece(g, u.shade, C(138, 150, 140 + s * 6, 176, 10.5));
+  piece(g, u.hoof2, E(142 + s * 6, 182, 12, 7));
+  // a curly tail
+  piece(g, u.pink, E(40, 118, 17, 11, -0.7));
+  piece(g, u.lilac, E(32, 134, 15, 10, -0.2));
+  piece(g, u.mint, E(38, 150, 12, 8, 0.5));
+  piece(g, u.body, E(98, 136, 58, 38));
+  piece(g, u.body, C(70, 150, 66 - s * 6, 180, 12));
+  piece(g, u.hoof, E(68 - s * 6, 186, 13.5, 7.5));
+  piece(g, u.body, C(124, 152, 126 + s * 6, 180, 12));
+  piece(g, u.hoof, E(128 + s * 6, 186, 13.5, 7.5));
+  babyMark(g, u, 78, 124, 1.25);
+  // her little folded wing, once the witch has brewed it (a pastel row under a pearl row, like her mama's)
+  if (wing) drawWing(g, 128, 140, 52, 1, u.lilac); // (round and soft: wing.js)
+  if (scarfed)
+    scarfOn(
+      g,
+      [
+        [118, 102],
+        [130, 122],
+        [150, 133],
+        [176, 131]
+      ],
+      [
+        [136, 128],
+        [132 - s * 3, 150],
+        [135 - s * 5, 168]
+      ]
+    );
+  if (starred) starOn(g, 152, 148, 26, 14, 124);
+  babyHead(g, u, crowned);
 }
 /** the baby walking towards us: round chest, big face, two front legs stepping */
 export function drawBabyFront(
