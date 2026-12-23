@@ -5456,7 +5456,7 @@ const pathStat = { n: 0, ms: 0 };
 /** can she walk the straight line from a to b? */
 function clearWay(ax, az, bx, bz, me = girl) {
   const d = Math.hypot(bx - ax, bz - az),
-    n = Math.max(1, Math.ceil(d / 0.12));
+    n = Math.max(1, Math.ceil(d / 0.08));
   let h = heightAt(ax, az, me);
   if (h === null) return false;
   let was = inDrawn(ax, az, h, me);
@@ -5574,7 +5574,8 @@ function wayNear(gx, gz, me) {
       const x = x0 + a * step,
         z = z0 + b * step;
       // (standing in something she first finds her way out of it)
-      if (!free(x, z, h, me, 0, was && Math.hypot(x - x0, z - z0) < 0.8 ? was : 0)) continue;
+      const wasIn = was && Math.hypot(x - x0, z - z0) < 0.8 ? was : 0;
+      if (!free(x, z, h, me, 0, wasIn) || !past(x0 + i * step, z0 + j * step, x, z, h, me, wasIn)) continue;
       if (
         di &&
         dj &&
@@ -6141,7 +6142,9 @@ function* roomRound(x0, z0, half, most) {
       if (seen.has(k)) continue;
       const x = x0 + a * step,
         z = z0 + b * step;
-      if (!free(x, z, h, girl, half, Math.abs(a) < 4 && Math.abs(b) < 4 ? was : 0)) continue;
+      const wasIn = Math.abs(a) < 4 && Math.abs(b) < 4 ? was : 0;
+      if (!free(x, z, h, girl, half, wasIn)) continue;
+      if (half === 0 && !past(x0 + i * step, z0 + j * step, x, z, h, girl, wasIn)) continue;
       seen.add(k);
       q.push([a, b, heightAt(x, z)]);
     }
@@ -6179,6 +6182,14 @@ function stepShutIn() {
   // (let out: is she out yet? Else now and then, for a gate that has come to rest behind her)
   outNext = time + (letOut ? 0.5 : 20);
 }
+/** nothing drawn stands between two points, so close that `free` sees both sides of it but not the thing: a paper card is
+ *  thinner than one step of the way-finding, or than a stride of hers when the game runs slowly */
+function past(ax, az, bx, bz, h, me, was = 0) {
+  const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.08);
+  for (let i = 1; i < n; i++)
+    if (inDrawn(ax + ((bx - ax) * i) / n, az + ((bz - az) * i) / n, h, me) > was) return false;
+  return true;
+}
 function move(f, dx, dz) {
   const x0 = f.x,
     z0 = f.z,
@@ -6196,7 +6207,7 @@ function move(f, dx, dz) {
 function tryMove(f, dx, dz) {
   const fromH = heightAt(f.x, f.z, f) ?? 0,
     was = inDrawn(f.x, f.z, fromH, f);
-  if (free(f.x + dx, f.z + dz, fromH, f, 0, was)) {
+  if (free(f.x + dx, f.z + dz, fromH, f, 0, was) && past(f.x, f.z, f.x + dx, f.z + dz, fromH, f, was)) {
     f.x += dx;
     f.z += dz;
     return true;
@@ -6205,7 +6216,7 @@ function tryMove(f, dx, dz) {
     f.x += dx;
     return true;
   }
-  if (Math.abs(dz) > 1e-4 && free(f.x, f.z + dz, fromH, f, 0, was)) {
+  if (Math.abs(dz) > 1e-4 && free(f.x, f.z + dz, fromH, f, 0, was) && past(f.x, f.z, f.x, f.z + dz, fromH, f, was)) {
     f.z += dz;
     return true;
   }
@@ -6217,7 +6228,7 @@ function tryMove(f, dx, dz) {
       s = Math.sin(a),
       ax = dx * c - dz * s,
       az = dx * s + dz * c;
-    if (free(f.x + ax, f.z + az, fromH, f, 0, was)) {
+    if (free(f.x + ax, f.z + az, fromH, f, 0, was) && past(f.x, f.z, f.x + ax, f.z + az, fromH, f, was)) {
       f.x += ax;
       f.z += az;
       return true;
@@ -9804,7 +9815,7 @@ window.__p = {
           all = 0,
           n = 0,
           at = 0;
-        for (let ready = false; !ready; ) {
+        for (let ready = false; !ready;) {
           const t = performance.now();
           ready = footing.step([], s, 0);
           const d = performance.now() - t;
@@ -9821,6 +9832,10 @@ window.__p = {
     },
     footOn: on => (footOn = on),
     letOut: () => letOut,
+    /** from (ax, az), on a floor at h, over to (x, z): free, and nothing drawn in between */
+    step: (ax, az, x, z, h) => free(x, z, h) && past(ax, az, x, z, h, girl),
+    /** how much of her is in something drawn, where she stands now */
+    herIn: () => inDrawn(girl.x, girl.z, heightAt(girl.x, girl.z) ?? 0, girl),
     riding: on => (ride.on = on),
     scene,
     renderer,
@@ -9866,8 +9881,7 @@ window.__p = {
     topAt: (x, z) => topAt(x, z, heightAt(x, z) ?? 0),
     /** (for tests: t-paper-holding.mjs) where her fist is (`hand`), or her two hands together (`hold`); what a finger there
      *  finds; the fallen things themselves */
-    handOf: (which = 'hold') =>
-      girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame)[which]),
+    handOf: (which = 'hold') => girl.point(kidPoints(girl.kid, girl.view, girl.poseOf(girl.frame), girl.frame)[which]),
     pickAt: (x, y) => {
       const h = pickAt(x, y);
       return h && { card: h.card, fig: h.object.userData.fig, inHand: !!h.object.userData.inHand };

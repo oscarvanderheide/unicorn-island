@@ -10,8 +10,9 @@
 //                                                the ground was lost to, and the time the game takes over it)
 // (shut until something is done there, with or without this rule: [set, what the line says, why])
 const SHUT = [['schatkamer', /door trap/, 'the scale stands before it until it is level, and then sinks into the floor']];
-// what is left at the edges of things and is known (2026-12-23), a set: 40 spots more than that is something new she stands in
-const KNOWN = { dorp: 20, wei: 160, kasteel: 150, strand: 60, regenboog: 65 };
+// what is left at the edges of things and is known (2026-12-23), a set: a pole's worth
+// more (8 spots) than that is something new she stands in
+const KNOWN = { dorp: 17, wei: 17, strand: 20, regenboog: 30, kasteel: 31, sneeuw: 8, raket: 7, duikboot: 8, verkeer: 6 };
 export default async function (t) {
   const only = process.env.SETS ? process.env.SETS.split(',') : null,
     top = +process.env.TOP || 12;
@@ -38,11 +39,14 @@ export default async function (t) {
     into += r.bad;
     console.log(`== ${n}: ${r.spots} spots; in something at ${r.bad} (before ${r.bad0}), riding ${r.badRide}; ground lost behind something ${r.cut} (riding ${r.cutRide}); ${r.ms} ms`);
     for (const l of r.lines) console.log('   into  ' + l);
-    if (r.bad > (KNOWN[n] || 0) + 40) console.log(`   FAIL  she stands in something at ${r.bad} spots, ${KNOWN[n] || 0} is what was left (the "into" lines above say in what)`), fails++;
+    if (r.bad > (KNOWN[n] || 0) + 8) console.log(`   FAIL  she stands in something at ${r.bad} spots, ${KNOWN[n] || 0} is what was left (the "into" lines above say in what)`), fails++;
     for (const l of r.lost.filter(l => !SHUT.some(([s, w]) => s === n && w.test(l)))) console.log('   FAIL  ' + l), fails++;
     for (const l of r.cuts) console.log('   cut   ' + l);
     if (process.env.ALL) for (const l of r.taken) console.log('   taken ' + l);
   }
+  // figures without life (S.figure cards: a cart, a nest) are not in the game's own grid: they need a solid. The big ones she
+  // can walk through a good part of, to look at by eye (a floating duck is no fault)
+  for (const l of await t.ev(`(${figures.toString()})(${JSON.stringify(names)})`)) console.log('   figure  ' + l);
   console.log(fails ? `FAIL ${fails} things wrong` : 'OK every place and door is still in reach');
   console.log('she can stand in something at', into, 'spots');
 }
@@ -97,7 +101,7 @@ function look(name, top) {
             z = (j + b) * STEP;
           if (seen.has(k) || x < X0 || x > X1 || z < Z0 || z > Z1) continue;
           const up = height(i + a, j + b);
-          if (up === null || Math.abs(up - h) > 0.34 || !D.free(x, z, h)) continue;
+          if (up === null || Math.abs(up - h) > 0.34 || !D.step(i * STEP, j * STEP, x, z, h)) continue;
           const hh = height(i + a, j + b);
           seen.set(k, [x, z, hh]);
           todo.push([i + a, j + b, hh]);
@@ -222,7 +226,10 @@ function look(name, top) {
               h = floor(x, z);
             if (h === null || y < h + 0.32 || y > h + 0.83) continue;
             const k = key(x, z);
-            if (!at.has(k)) at.set(k, by);
+            // (with the height of the floor it stands on: beside a stair or a ledge she is on another one)
+            const l = at.get(k);
+            if (!l) at.set(k, [[by, h]]);
+            else if (l.every(e => Math.abs(e[1] - h) > 0.1)) l.push([by, h]);
           }
       }
     }
@@ -233,11 +240,11 @@ function look(name, top) {
   const inIt = (m, w) => {
     const who = {};
     let n = 0;
-    for (const [x, z] of m.values()) {
+    for (const [x, z, h] of m.values()) {
       let g = null;
       for (let d = 0; d <= w && !g; d += C) for (const s of d ? [-1, 1] : [1]) {
-        const o = at.get(key(x + s * d, z));
-        if (o) g = [o, d];
+        const o = (at.get(key(x + s * d, z)) || []).find(e => Math.abs(e[1] - h) < 0.34);
+        if (o) g = [o[0], d];
       }
       if (!g) continue;
       n++;
@@ -301,4 +308,23 @@ function look(name, top) {
     lines: I.L.slice(0, top).map(line).concat(I.L.length > top ? [`... and ${I.L.length - top} more`] : []),
     taken: Object.entries(taken).sort((p, r) => r[1].n - p[1].n).slice(0, top).map(line)
   };
+}
+function figures(names) {
+  const D = __p.dbg,
+    out = [];
+  for (const f of D.figures) {
+    if (!f.thing || !f.g.visible || f.W < 0.9 || f.H < 0.5) continue;
+    const s = D.sets().find(q => !q.sunk && names.includes(q.name) && f.x > q.box[0] && f.x < q.box[2] && f.z > q.box[1] && f.z < q.box[3]),
+      h0 = D.heightAt(f.x, f.z);
+    if (!s || h0 === null || f.y - h0 > 0.4) continue;
+    let n = 0,
+      m = 0;
+    for (let d = 0.25 - f.W / 2; d <= f.W / 2 - 0.25; d += 0.1) {
+      const h = D.heightAt(f.x + d, f.z);
+      m++;
+      if (h !== null && D.free(f.x + d, f.z, h)) n++;
+    }
+    if (n > m * 0.3) out.push(`${s.name} ${f.name}: she can stand in ${n} of ${m} spots across it, at ${f.x.toFixed(1)}, ${f.z.toFixed(1)}`);
+  }
+  return out;
 }
