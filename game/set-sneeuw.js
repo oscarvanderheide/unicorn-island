@@ -30,9 +30,11 @@ import {
   iceGlide,
   snowMap,
   iceMap,
-  PUFF
+  PUFF,
+  jingle
 } from './snow.js';
 import { prints } from './walkfx.js';
+import { fairyLights, lampNose, slippery } from './snow-jokes.js';
 
 const H = 0,
   SHORE = -0.32;
@@ -165,6 +167,43 @@ export default {
     // (the round place and the landing last, over the ends of the ways that meet in them; each yard comes after its way)
     lay(blob(0, -0.2, 3.3, 2.4, 912, 40, 0.06)); // the round place round the tree
     lay(blob(0, 8.6, 1.7, 1.1, 920, 30, 0.06)); // the landing: where the unicorn puts her down
+    // the reindeer's drinking trough, frozen over, and what ran out of it frozen before it: the third one's slide (snow-jokes.js)
+    const PUDDLE = [-9.3, -0.8];
+    {
+      const pts = blob(PUDDLE[0], PUDDLE[1], 1.35, 0.62, 943, 36, 0.05);
+      root.add(slab(pts, H + 0.03, 0.03, ICEP, paper('#e9f3f8')));
+      laid.push(pts);
+      const [x, z] = [-9.0, -1.85],
+        WOOD = paper('#b98a5e'),
+        WOOD2 = paper('#9a6f49'),
+        box = (w, h, d, dx, dy, dz, m, rx = 0) => {
+          const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+          b.position.set(x + dx, H + dy, z + dz);
+          b.rotation.x = rx;
+          b.castShadow = b.receiveShadow = true;
+          root.add(b);
+        };
+      for (const dx of [-0.55, 0.55]) box(0.12, 0.34, 0.5, dx, 0.17, 0, WOOD2);
+      box(1.55, 0.3, 0.07, 0, 0.42, 0.25, WOOD, 0.16);
+      box(1.55, 0.3, 0.07, 0, 0.42, -0.25, WOOD, -0.16);
+      for (const dx of [-0.76, 0.76]) box(0.07, 0.3, 0.5, dx, 0.42, 0, WOOD2);
+      box(1.46, 0.05, 0.46, 0, 0.5, 0, ICEP);
+      // (where it ran over: icicles along the front)
+      for (const [dx, h] of [
+        [-0.5, 0.16],
+        [-0.36, 0.26],
+        [-0.2, 0.18],
+        [0.12, 0.3],
+        [0.26, 0.2]
+      ]) {
+        const c = new THREE.Mesh(new THREE.ConeGeometry(0.045, h, 5), paper('#dceef5'));
+        c.rotation.x = Math.PI;
+        c.position.set(x + dx, H + 0.53 - h / 2, z + 0.33);
+        root.add(c);
+      }
+      S.solid({ x: x - 0.45, z, r: 0.36 });
+      S.solid({ x: x + 0.45, z, r: 0.36 });
+    }
 
     /* ---------------- the things ---------------- */
     const tree = christmasTree(S, 0, H, -1.3);
@@ -186,29 +225,34 @@ export default {
       reindeer(
         S,
         [
-          [-12.4, -2.0],
-          [-10.6, -1.6],
-          [-11.6, -2.9]
+          [-12.4, -2.6],
+          [-11.0, -2.0],
+          [-11.6, -3.0]
         ],
-        'rendier'
+        'rendier',
+        slippery(S, { x: S.at(PUDDLE)[0], z: S.at(PUDDLE)[1] })
       ),
       reindeer(
         S,
         [
-          [-13.6, -1.0],
-          [-12.0, -0.6],
-          [-14.0, -2.2]
+          [-13.7, -1.0],
+          [-13.3, -0.5],
+          [-13.9, -1.7]
         ],
-        'rendier2'
+        'rendier2',
+        fairyLights(S),
+        CARDS5.rendierlampjes
       ),
       reindeer(
         S,
         [
-          [-10.0, -2.6],
-          [-11.0, -0.9],
-          [-9.4, -1.5]
+          [-11.5, 0.2],
+          [-12.1, 0.6],
+          [-11.3, 0.5]
         ],
-        'rendier3'
+        'rendier3',
+        // (the last of the three goes first in the sleigh's row, with the red nose)
+        lampNose(S, () => S.eve())
       )
     ];
     deer[1].f.face = -1;
@@ -248,7 +292,12 @@ export default {
       () => [
         ...man.spheres().map(([x, y, z, r]) => ({ at: () => [x, y, z], r, hit: yy => man.hit(yy) })),
         ...flock.targets(),
-        ...deer.map(d => ({ f: d.f, at: () => [d.f.x, (d.f.y || 0) + 0.75, d.f.z], r: 0.55, hit: () => d.f.onTap() })),
+        ...deer.map(d => ({
+          f: d.f,
+          at: () => [d.f.x, (d.f.y || 0) + 0.75, d.f.z],
+          r: 0.55,
+          hit: () => (d.joke.busy() ? jingle(S, 3) : d.hum())
+        })),
         ...(santaMan.f.g.visible
           ? [
               {

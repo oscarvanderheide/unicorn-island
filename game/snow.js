@@ -15,6 +15,7 @@
 //                  arc: the snowman's hat flies off, penguins duck, reindeer hop, Santa laughs. A tap on her drops it
 //   the ice        on the frozen pond she keeps gliding a little after she stops, arms out
 //   snowflakes     a few slow paper flakes falling round her
+import { penguinJokes } from './snow-jokes.js';
 import { THREE, rng, paper, card, circlePts, slab, inPoly, whiteEdge } from './kit.js';
 import { bubbleOver } from './bubble.js';
 import { E, piece, ink } from './cut.js';
@@ -1434,35 +1435,56 @@ export function santa(S, x, z) {
   f.face = 1;
   S.solid({ x, z, r: 0.5 });
   const red = (g, x, y, r) => {
-    piece(g, '#f52340', E(x,y,r,r));
-    ink(g, '#fffaf1', E(x-r*.32,y-r*.35,r*.28,r*.28));
+    piece(g, '#f52340', E(x, y, r, r));
+    ink(g, '#fffaf1', E(x - r * 0.32, y - r * 0.35, r * 0.28, r * 0.28));
   };
-  const clue = bubbleOver(S, 'missing-nose', {
-    w: 340, h: 264, frames: 1,
-    draw(g) {
-      CARDS5.rendier.draw(g, 0);
-      for (let i=0; i<12; i++) {
-        const a = i*Math.PI/6;
-        ink(g, '#dc2946', E(222+21*Math.cos(a),132+21*Math.sin(a),3,3));
+  const clue = bubbleOver(
+    S,
+    'missing-nose',
+    {
+      w: 340,
+      h: 264,
+      frames: 1,
+      draw(g) {
+        CARDS5.rendier.draw(g, 0);
+        for (let i = 0; i < 12; i++) {
+          const a = (i * Math.PI) / 6;
+          ink(g, '#dc2946', E(222 + 21 * Math.cos(a), 132 + 21 * Math.sin(a), 3, 3));
+        }
+        red(g, 294, 130, 32);
       }
-      red(g, 294, 130, 32);
-    }
-  }, 0, 1.65);
-  const hint = bubbleOver(S, 'penguin-nose', {
-    ...CARDS5.pinguin,
-    draw(g) {
-      CARDS5.pinguin.draw(g, 0);
-      red(g, 150, 155, 25);
-    }
-  }, 0, 1.45);
+    },
+    0,
+    1.65
+  );
+  const hint = bubbleOver(
+    S,
+    'penguin-nose',
+    {
+      ...CARDS5.pinguin,
+      draw(g) {
+        CARDS5.pinguin.draw(g, 0);
+        red(g, 150, 155, 25);
+      }
+    },
+    0,
+    1.45
+  );
   const ride = bubbleOver(S, 'ride-home', CARDS5.slee, 1, 1.35);
   const nose = S.figure('rode-neus', {
-    w: 100, h: 100, frames: 1, size: .62, thing: true,
-    draw(g) { red(g,50,50,42); }
+    w: 100,
+    h: 100,
+    frames: 1,
+    size: 0.62,
+    thing: true,
+    draw(g) {
+      red(g, 50, 50, 42);
+    }
   });
   const chickHint = bubbleOver(S, 'find-chick', CARDS5.pinguinkuiken, 3, 1.15);
   nose.g.visible = false;
-  let delay = 0, reveal = null;
+  let delay = 0,
+    reveal = null;
   function penguin(f, chick) {
     if (S.gear.santaQuest !== 'search' || reveal) return;
     if (!chick) {
@@ -1474,17 +1496,22 @@ export function santa(S, x, z) {
     jingle(S, 3);
   }
   nose.onTap = () => {
-    if (!reveal || reveal.t < .6 || S.playing()) return;
-    S.walkThen(nose.x, nose.z, () => {
-      if (S.gear.santaQuest !== 'search') return;
-      S.gear.santaQuest = 'ready';
-      reveal = null;
-      nose.g.visible = false;
-      S.confetti(nose.x,nose.y+.3,nose.z,['#ff3448','#fff5dc','#ffce46'],18,S.starGeo,2);
-      jingle(S, 6);
-      ride.show(3, girl);
-      S.save();
-    }, 1.3);
+    if (!reveal || reveal.t < 0.6 || S.playing()) return;
+    S.walkThen(
+      nose.x,
+      nose.z,
+      () => {
+        if (S.gear.santaQuest !== 'search') return;
+        S.gear.santaQuest = 'ready';
+        reveal = null;
+        nose.g.visible = false;
+        S.confetti(nose.x, nose.y + 0.3, nose.z, ['#ff3448', '#fff5dc', '#ffce46'], 18, S.starGeo, 2);
+        jingle(S, 6);
+        ride.show(3, girl);
+        S.save();
+      },
+      1.3
+    );
   };
   const box = S.figure('cadeau', CARDS5.cadeau),
     toy = S.figure('verrassing', CARDS5.verrassing);
@@ -1530,14 +1557,17 @@ export function santa(S, x, z) {
       openHere();
     }
   }; // (a finger on the box in her hands opens it too)
-  S.offer(to => {
-    if (!held || to !== uni) return null;
-    S.hands.free(me);
-    uni.hopV = 3;
-    sfx.neigh();
-    unwrap(uni.x + uni.face * 0.7, uni.z + 0.15, uni.y || 0);
-    return 'cadeau';
-  }, to => held && to === uni ? 'cadeau' : null);
+  S.offer(
+    to => {
+      if (!held || to !== uni) return null;
+      S.hands.free(me);
+      uni.hopV = 3;
+      sfx.neigh();
+      unwrap(uni.x + uni.face * 0.7, uni.z + 0.15, uni.y || 0);
+      return 'cadeau';
+    },
+    to => (held && to === uni ? 'cadeau' : null)
+  );
   f.onTap = () => {
     if (S.playing() || mode || away) return;
     if (held) {
@@ -1597,16 +1627,22 @@ export function santa(S, x, z) {
       nose.g.visible = !!reveal;
       if (reveal) {
         reveal.t += dt;
-        const u = Math.min(1, reveal.t / .6);
-        nose.x = reveal.x + reveal.side * .65 * u;
-        nose.z = reveal.z + .85 * u;
+        const u = Math.min(1, reveal.t / 0.6);
+        nose.x = reveal.x + reveal.side * 0.65 * u;
+        nose.z = reveal.z + 0.85 * u;
         const floor = S.heightAt(nose.x, nose.z) ?? 0;
-        nose.floatY = nose.y = floor + .3 * (1-u) + 3.6 * u * (1-u);
+        nose.floatY = nose.y = floor + 0.3 * (1 - u) + 3.6 * u * (1 - u);
       }
       if (mode) {
         t += dt;
         if (mode === 'laugh' && t > 1.3) {
-          if (S.gear.santaQuest !== 'search' && S.gear.santaQuest !== 'ready' && !held && Math.hypot(girl.x - wx, girl.z - wz) < 2.2 && !open) {
+          if (
+            S.gear.santaQuest !== 'search' &&
+            S.gear.santaQuest !== 'ready' &&
+            !held &&
+            Math.hypot(girl.x - wx, girl.z - wz) < 2.2 &&
+            !open
+          ) {
             mode = 'give';
             t = 0;
             sfx.peep();
@@ -1682,18 +1718,26 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
     };
     f.act = tick =>
       f.setFrame(
-        p.mode === 'flap'
-          ? 3
-          : p.mode === 'slide'
-            ? 4
-            : p.mode === 'duck'
-              ? 5
-              : f.walking
-                ? 1 + (Math.floor(tick / 2) % 2)
-                : 0
+        jokes.frame(p) ??
+          (p.mode === 'flap'
+            ? 3
+            : p.mode === 'slide'
+              ? 4
+              : p.mode === 'duck'
+                ? 5
+                : f.walking
+                  ? 1 + (Math.floor(tick / 2) % 2)
+                  : 0)
       );
+    f.relocate = () => jokes.drop(p);
+    // (what each does of its own: snow-jokes.js. While she looks for the red nose they flap, all of them, and the chick has it)
     f.onTap = () => {
-      if (p.inside || p.mode === 'flap') return;
+      if (p.inside) return;
+      if (S.gear.santaQuest !== 'search' && jokes.tap(p)) return;
+      p.flap();
+    };
+    p.flap = () => {
+      if (p.inside || p.joke || p.mode === 'flap') return;
       p.mode = 'flap';
       p.t = 0;
       p.flaps++;
@@ -1714,7 +1758,8 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
   ];
   const mother = flock[3],
     chick = flock[4],
-    [dx0, dz0] = at(door);
+    // (a hand's breadth further out than the doorway: right in it they stood inside the wall, and never got away)
+    [dx0, dz0] = at([door[0], door[1] + 0.14]);
   flock[1].next = 2.5; // (one of them goes for a slide soon after she comes)
   const onIce = (x, z) => inPoly(pond, x, z);
   const walkTo = (p, tx, tz, dt, v = 0.65) => {
@@ -1738,6 +1783,19 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
     } else p.stuck = 0;
     return false;
   };
+  const jokes = penguinJokes(S, {
+    flock,
+    mother,
+    chick,
+    walkTo,
+    out: () => fam.phase === 'out',
+    // (whoever is in the igloo comes out now)
+    call() {
+      if (fam.phase === 'in') comeOut();
+    },
+    camp: at([(area[0] + area[2]) / 2, (area[1] + area[3]) / 2]),
+    near: Math.hypot(area[2] - area[0], area[3] - area[1]) / 2 + 0.6
+  });
   const slide = (p, vx, vz) => {
     p.mode = 'slide';
     p.t = 0;
@@ -1747,6 +1805,17 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
     p.f.walking = false;
     p.f.face = vx >= 0 ? 1 : -1;
     S.sfx.swish(2);
+  };
+  /** how much somebody at x, z would stand in front of or behind the others (0: not at all) */
+  const crowd = (f, x, z) => {
+    let n = 0;
+    for (const o of [...flock.map(q => q.f), S.girl, S.uni]) {
+      if (!o || o === f || !o.g.visible || o.away || (o === chick.f && f === mother.f)) continue;
+      const dx = Math.abs(o.x - x) / 0.62,
+        dz = Math.abs(o.z - z) / 0.42;
+      if (dx < 1 && dz < 1) n += 2 - dx - dz;
+    }
+    return n;
   };
   const stepOne = (p, dt) => {
     const f = p.f;
@@ -1794,6 +1863,17 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
       return;
     }
     if (p.mode === 'walk') {
+      // (somebody else in its way, and getting closer: it waits a little and goes somewhere else)
+      const gx = p.goal[0] - f.x,
+        gz = p.goal[1] - f.z,
+        gd = Math.hypot(gx, gz) || 1;
+      if (crowd(f, f.x + (gx / gd) * 0.15, f.z + (gz / gd) * 0.15) > crowd(f, f.x, f.z)) {
+        f.walking = false;
+        p.mode = 'wait';
+        p.t = 0;
+        p.wait = 0.4 + Math.random();
+        return;
+      }
       if (walkTo(p, p.goal[0], p.goal[1], dt)) {
         p.mode = 'wait';
         p.t = 0;
@@ -1803,7 +1883,9 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
     }
     // waiting: then off somewhere. A slider now and then goes for a slide on the ice
     f.walking = false;
-    if (p.t < p.wait) return;
+    // (standing before or behind somebody: it moves on sooner)
+    if (crowd(f, f.x, f.z)) p.t += dt * 3;
+    if (p.t < p.wait || (jokes.looking() && !crowd(f, f.x, f.z))) return;
     p.next -= p.t;
     p.t = 0;
     if (p.kind === 'slider' && p.next <= 0) {
@@ -1815,11 +1897,33 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
     }
     // after a slide, back up to the igloos
     p.goal = inArea();
+    for (let i = 0; i < 8 && crowd(f, ...p.goal); i++) p.goal = inArea();
     p.mode = 'walk';
   };
   // the mother and her chick: out for a while, then in through the doorway, inside a while, out again
   let fam = { phase: 'out', t: 0, ins: 0 };
+  const comeOut = () => {
+    fam.phase = 'out';
+    fam.t = 0;
+    mother.inside = chick.inside = false;
+    mother.f.g.visible = chick.f.g.visible = true;
+    mother.f.x = dx0;
+    mother.f.z = dz0;
+    chick.f.x = dx0 - 0.3;
+    chick.f.z = dz0 + 0.05;
+    mother.mode = 'walk';
+    // (straight out of the doorway first: at a slant it stood against the igloo's wall)
+    mother.goal = [dx0 + (Math.random() - 0.5) * 0.3, dz0 + 1.1 + Math.random() * 0.4];
+    mother.f.hopV = 1.6;
+    sfx.peep();
+  };
   const stepFamily = dt => {
+    // (one of them busy with something of its own: the other minds itself, and nobody goes indoors)
+    if (mother.joke || chick.joke) {
+      if (!mother.joke) mother.f.walking = false;
+      if (!chick.joke) stepOne(chick, dt);
+      return;
+    }
     fam.t += dt;
     if (fam.phase === 'out') {
       stepOne(mother, dt);
@@ -1837,27 +1941,14 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
         mother.f.g.visible = chick.f.g.visible = false;
       }
     } else if (fam.phase === 'in') {
-      if (fam.t > 7) {
-        fam.phase = 'out';
-        fam.t = 0;
-        mother.inside = chick.inside = false;
-        mother.f.g.visible = chick.f.g.visible = true;
-        mother.f.x = dx0;
-        mother.f.z = dz0;
-        chick.f.x = dx0 - 0.3;
-        chick.f.z = dz0 + 0.05;
-        mother.mode = 'walk';
-        mother.goal = [dx0 + (Math.random() - 0.5) * 3, dz0 + 1.2 + Math.random()];
-        mother.f.hopV = 1.6;
-        sfx.peep();
-      }
+      if (fam.t > 7) comeOut();
     }
     // the chick keeps close behind its mother (unless it is busy with its own flap or slide)
     if (!chick.inside) {
       if (chick.mode === 'flap' || chick.mode === 'slide' || chick.mode === 'duck') stepOne(chick, dt);
       else {
         chick.mode = 'walk';
-        const tx = mother.f.x - mother.f.face * 0.55,
+        const tx = mother.f.x - mother.f.face * 0.66,
           tz = mother.f.z + 0.15;
         if (Math.hypot(tx - chick.f.x, tz - chick.f.z) > 0.25) walkTo(chick, tx, tz, dt, 1.0);
         else {
@@ -1875,7 +1966,8 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
       ducks: flock.reduce((n, p) => n + p.ducks, 0),
       family: fam.phase,
       ins: fam.ins,
-      modes: flock.map(p => p.mode)
+      modes: flock.map(p => p.mode),
+      ...jokes.state()
     }),
     /** as targets for snowballs: they duck when one comes at them */
     targets: () =>
@@ -1886,7 +1978,7 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
           at: () => [p.f.x, (p.f.y || 0) + p.f.H * (p.mode === 'duck' ? 0.3 : 0.55), p.f.z],
           r: p.mode === 'duck' ? 0.12 : 0.3,
           duck: () => {
-            if (p.mode === 'slide') return false;
+            if (p.mode === 'slide' || p.joke) return false;
             p.mode = 'duck';
             p.t = 0;
             p.ducks++;
@@ -1894,21 +1986,23 @@ export function penguins(S, area, pond, door, slideFrom, onSearch) {
             return true;
           },
           hit: () => {
-            p.f.onTap();
+            p.flap();
           }
         })),
     /** the three that are nobody's mother or chick: hers to pick up and put somewhere (play-table.js) */
     loose: () => flock.filter(p => p !== mother && p !== chick).map(p => p.f),
-    step({ dt }) {
-      for (const p of flock) if (p !== mother && p !== chick && !p.f.perched) stepOne(p, dt);
+    step(e) {
+      const { dt } = e;
+      for (const p of flock) if (p !== mother && p !== chick && !p.f.perched && !p.joke) stepOne(p, dt);
       stepFamily(dt);
+      jokes.step(e);
     }
   };
 }
 
 /* ---------------- reindeer ---------------- */
-export const reindeer = (S, spots, name) => {
-  const r = wanderer(S, CARDS5.rendier, spots, name, () => jingle(S, 5));
+export const reindeer = (S, spots, name, joke, spec = CARDS5.rendier) => {
+  const r = wanderer(S, spec, spots, name, () => jingle(S, 5), joke);
   r.home = spots;
   return r;
 };
@@ -1928,14 +2022,16 @@ export function sleigh(S, x, z, theSanta, deer, home) {
   S.solid({ x: x - 0.9, z, r: 0.45 });
   // Light the painted bulbs even in the night shade.
   function glow(fig, x, y, radius, color) {
-    const dot = new THREE.Mesh(new THREE.CircleGeometry(radius, 12),
-      new THREE.MeshStandardMaterial({ color, emissive: color }));
-    dot.position.set((x - fig.w/2)*fig.H/fig.h, (fig.h-y)*fig.H/fig.h, .025);
+    const dot = new THREE.Mesh(
+      new THREE.CircleGeometry(radius, 12),
+      new THREE.MeshStandardMaterial({ color, emissive: color })
+    );
+    dot.position.set(((x - fig.w / 2) * fig.H) / fig.h, ((fig.h - y) * fig.H) / fig.h, 0.025);
     dot.raycast = () => {};
     fig.mesh.add(dot);
     return dot;
   }
-  const lights = bulbs.map(([x,y,color]) => glow(f, x, y+39, .05, color));
+  const lights = bulbs.map(([x, y, color]) => glow(f, x, y + 39, 0.05, color));
   const reins = deer.map(() => {
     const l = new THREE.Line(
       new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]),
@@ -1959,7 +2055,9 @@ export function sleigh(S, x, z, theSanta, deer, home) {
     ay = 0;
   const acts = deer.map(d => d.f.act);
   const ALT = 5.6,
-    DUR = 17, approach = 12, pause = 1.5;
+    DUR = 17,
+    approach = 12,
+    pause = 1.5;
   // the card's own left-right and away from the camera, in the world (every card turns to face the camera)
   const axes = () => {
     const ry = f.g.rotation.y;
@@ -2058,10 +2156,11 @@ export function sleigh(S, x, z, theSanta, deer, home) {
           const [lx, lz] = home();
           land = [lx, lz];
           const [doorX, doorZ] = S.shared.santaDelivery.target;
-          path = [hx, hz, doorX - .8, doorZ - .5];
+          path = [hx, hz, doorX - 0.8, doorZ - 0.5];
           last = 0;
-          deer.forEach((d,i) => {
-            d.f.act = () => d.f.setFrame(i === deer.length-1 ? 5 : 4);
+          for (const d of deer) d.joke?.fly?.();
+          deer.forEach((d, i) => {
+            d.f.act = () => d.f.setFrame(i === deer.length - 1 ? 5 : 4);
           });
           toy.shot = {
             span: 19,
@@ -2087,19 +2186,19 @@ export function sleigh(S, x, z, theSanta, deer, home) {
         const v = ease(Math.max(0, (t - approach - pause) / (DUR - approach - pause)));
         const [ax, az] = along(ease(u));
         const px = ax + (land[0] - 1.2 - ax) * v;
-        const pz = az + (land[1] - .1 - az) * v;
-        const near = ease(Math.max(0, (u - .75) * 4));
+        const pz = az + (land[1] - 0.1 - az) * v;
+        const near = ease(Math.max(0, (u - 0.75) * 4));
         const ground = S.heightAt(land[0], land[1]) ?? 0;
-        alt = (ALT - near * 1.6) * ease(Math.min(1, t/3)) * (1-v*v) + ground*v*v;
+        alt = (ALT - near * 1.6) * ease(Math.min(1, t / 3)) * (1 - v * v) + ground * v * v;
         seat(px, pz, alt, true, t);
         // Look half a second ahead to compensate for the camera's smoothing at cruising speed.
-        const [aheadX, aheadZ] = along(ease(Math.min(1, (t + .48) / approach)));
+        const [aheadX, aheadZ] = along(ease(Math.min(1, (t + 0.48) / approach)));
         toy.look = [px + (aheadX - ax) + 1.7 * axes().rx, pz + (aheadZ - az) + 1.7 * axes().rz];
-        toy.shot.ly = alt * (.82 - .42 * near);
-        toy.shot.yaw = -1.15 + .85 * near;
+        toy.shot.ly = alt * (0.82 - 0.42 * near);
+        toy.shot.yaw = -1.15 + 0.85 * near;
         toy.shot.span = 19 - 6 * near;
-        if (t >= approach && t-dt < approach && S.gear.santaQuest === 'ready') {
-          S.shared.santaDelivery.drop(px, alt + .35, pz);
+        if (t >= approach && t - dt < approach && S.gear.santaQuest === 'ready') {
+          S.shared.santaDelivery.drop(px, alt + 0.35, pz);
         }
         if (t - last > 0.18 && alt > 0.5) {
           last = t;
@@ -2205,6 +2304,7 @@ export function sleigh(S, x, z, theSanta, deer, home) {
         };
         S.play(toy);
         theSanta.away(true);
+        for (const d of deer) d.joke?.off();
         f.setFrame(1);
         hoho(S);
         sfx.hop();
@@ -2222,8 +2322,8 @@ export function sleigh(S, x, z, theSanta, deer, home) {
     state: () => ({ mode, flights, k: +k.toFixed(2), alt: +alt.toFixed(2), at: [sx, sz], land }),
     busy: () => !!mode,
     step({ dt }) {
-      lights.forEach((dot,i) => {
-        dot.material.emissiveIntensity = mode ? 1.7 + .75*Math.sin(t*5+i*2) : .35;
+      lights.forEach((dot, i) => {
+        dot.material.emissiveIntensity = mode ? 1.7 + 0.75 * Math.sin(t * 5 + i * 2) : 0.35;
       });
       if (mode !== 'away') return;
       t += dt;
@@ -2248,6 +2348,7 @@ export function sleigh(S, x, z, theSanta, deer, home) {
         });
         deer.forEach((d, i) => {
           d.f.act = acts[i];
+          d.joke?.off();
           d.f.floatY = undefined;
           const [dx, dz] = S.at(d.home[i % d.home.length]);
           d.f.x = dx;

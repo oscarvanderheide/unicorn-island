@@ -59,6 +59,7 @@ export function wearing(S) {
     if (per[frame] !== undefined) return per[frame];
     // (a drawing that says itself where the top of its head is, by frame; null: no head to be seen)
     if (f.spec.heads) return (per[frame] = f.spec.heads[frame] ?? null);
+    if (f.spec.headAt?.[frame]) return (per[frame] = f.spec.headAt[frame]);
     const hint = HEADS[S.baseOf(f.name)] || HEAD[S.typeOf(f)] || HEAD.person;
     if (!Array.isArray(hint)) return (per[frame] = [hint.at[0] * f.w, hint.at[1] * f.h]);
     const w = Math.ceil(f.w),

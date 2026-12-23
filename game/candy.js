@@ -118,7 +118,7 @@ export function wanderer(S, spec, spots, name, say, joke) {
     const o = WANDERERS.find(o => o !== f && Math.hypot(o.x - f.x, o.z - f.z) < 1.7 && (o.x - f.x) * f.face > 0);
     if (o) f.face = -f.face;
   };
-  const act = joke?.(f, { follow: s => (follow = s), errand: () => !!job, aside });
+  const act = joke?.(f, { follow: s => (follow = s), errand: () => !!job, aside, hum });
   f.onTap = () => {
     if (!act) return hum();
     // (carried on a head or a back it only says so)

@@ -1,0 +1,128 @@
+// Snow island: the characters' own jokes broken off halfway. ONLY=<part,...>
+//   SERVE=8854 PORT=9454 ONLY=pick node cdp.mjs tests/t-sneeuw-break.mjs
+export default async function (t) {
+  const only = (process.env.ONLY || '').split(',').filter(Boolean),
+    bad = [];
+  await t.go(`http://127.0.0.1:${process.env.SERVE || 8854}/game/?test`);
+  for (let i = 0; i < 60 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
+  await t.sleep(1000);
+  await t.ev(`__p.story('The snow island')`);
+  await t.sleep(3000);
+  const F = n => `__p.dbg.figures.find(f => f.name === '${n}')`,
+    pos = n => t.ev(`(f => ({ x: f.x, z: f.z, y: f.y || 0, vis: f.g.visible, perched: !!f.perched, fr: f.frame, fl: f.floatY ?? null }))(${F(n)})`),
+    st = () => t.ev(`__p.toy('pinguins')`),
+    tap = n => t.ev(`__p.tap('${n}')`),
+    by = async (n, dx, dz) => {
+      const p = await pos(n);
+      await t.ev(`__p.watch('excuse', 3)`);
+      await t.ev(`__p.placeAt(${p.x + dx}, ${p.z + dz})`);
+      await t.sleep(1200);
+    },
+    until = async (f, secs = 12) => {
+      for (let i = 0; i < secs * 5; i++) {
+        if (await f()) return true;
+        await t.sleep(200);
+      }
+      return false;
+    },
+    ok = (what, v) => {
+      console.log(v ? 'ok  ' : 'FAIL', what);
+      if (!v) bad.push(what);
+    },
+    calm = () => until(async () => (await st()).jokes.every(j => !j), 40),
+    out = () => until(async () => (await st()).family === 'out', 30);
+  const part = async (n, f) => {
+    if (only.length && !only.includes(n)) return;
+    console.log('--', n);
+    await f();
+    ok(n + ': everybody is calm again', await calm());
+    const s = await st();
+    ok(n + ': nobody is left lying or floating', (await Promise.all(['pinguin', 'pinguin2', 'pinguin3', 'pinguin4', 'pinguinkuiken'].map(pos))).every(p => p.perched || (p.fr !== 6 && p.fl === null)) && !s.game);
+  };
+  // she taps everything all through the skittles
+  await part('taps', async () => {
+    await out();
+    await by('pinguin', 1.2, 0.8);
+    await tap('pinguin');
+    for (let i = 0; i < 26; i++) {
+      await tap(['pinguin', 'pinguin2', 'pinguin3', 'pinguin4', 'pinguinkuiken'][i % 5]);
+      await t.sleep(350);
+    }
+  });
+  // picked up in the middle of each
+  await part('pick', async () => {
+    const held = `!!${F('pinguin')}.held || !!${F('pinguin')}.perched`;
+    for (const [who, wait] of [['pinguin', 3600], ['pinguin2', 1000], ['pinguin3', 1500], ['pinguinkuiken', 1500]]) {
+      await out();
+      await by(who, 0.7, 0.3);
+      await tap(who);
+      await t.sleep(wait);
+      const did = await t.ev(`(() => { const f = ${F(who)}; if (!f.relocate) return 'none'; f.relocate(); return 'dropped'; })()`);
+      await t.sleep(700);
+      const s = await st();
+      ok(`${who} let go (${did})`, !s.jokes[['pinguin', 'pinguin2', 'pinguin3', 'pinguin4', 'pinguinkuiken'].indexOf(who)]);
+      await calm();
+    }
+    void held;
+  });
+  // the pebble: with the hands full, given to another, carried off the island's camp
+  await part('stone', async () => {
+    await by('pinguin2', 1.0, 0.4);
+    await tap('pinguin2');
+    ok('it offers a pebble', await until(async () => (await st()).jokes[1] === 'offer'));
+    await tap('pinguin2');
+    ok('she has it in her hands', await until(async () => (await st()).pebble === 'hands'));
+    await t.shot('tmp-shots/b-stone.png');
+    await by('pinguin3', 0.8, 0.3);
+    await tap('pinguin3');
+    ok('given to another penguin', await until(async () => (await st()).pebble === 'ground'));
+    await calm();
+    await by('pinguin2', 1.0, 0.4);
+    await tap('pinguin2');
+    await until(async () => (await st()).jokes[1] === 'offer');
+    await tap('pinguin2');
+    await until(async () => (await st()).pebble === 'hands');
+    // to Santa with it
+    await t.ev(`__p.placeAt(...__p.places('sneeuw').santa)`);
+    await t.sleep(1000);
+    ok('still in her hands at Santa', (await st()).pebble === 'hands');
+    await t.shot('tmp-shots/b-santa.png');
+    await tap('girl');
+    ok('she can put it down there', await until(async () => (await st()).pebble === 'ground'));
+  });
+  // far away with the follower, and with the chick on her feet
+  await part('away', async () => {
+    await by('pinguin3', 1.0, 0.4);
+    await tap('pinguin3');
+    await t.sleep(1000);
+    await t.ev(`__p.placeAt(...__p.places('sneeuw').santa)`);
+    await t.sleep(1200);
+    ok('the follower goes home', (await st()).jokes[2] !== 'follow');
+    await out();
+    await by('pinguinkuiken', 0.8, 0.3);
+    await tap('pinguinkuiken');
+    ok('the chick gets on her feet', await until(async () => (await st()).ride === 'on girl'));
+    await t.shot('tmp-shots/b-feet.png');
+    await t.ev(`__p.placeAt(...__p.places('sneeuw').santa)`);
+    await t.sleep(800);
+    ok('and off again', await until(async () => !(await st()).ride));
+    const c = await pos('pinguinkuiken'), p = await t.ev(`__p.places('sneeuw').igloos`);
+    ok('the chick is on its way or home', c.vis || (await st()).family === 'in');
+    void p;
+  });
+  // the reindeer: everything lit, then off with the sleigh is in t-paper-santa; here only taps
+  await part('deer', async () => {
+    await t.ev(`__p.placeAt(...__p.places('sneeuw').santa)`);
+    await t.sleep(800);
+    for (let i = 0; i < 24; i++) {
+      await tap(['rendier', 'rendier2', 'rendier3'][i % 3]);
+      await t.sleep(400);
+    }
+    await t.shot('tmp-shots/b-deer.png');
+    await t.sleep(9000);
+    const d = await Promise.all(['rendier', 'rendier2', 'rendier3'].map(pos));
+    console.log(JSON.stringify(d.map(q => [q.fr, q.fl])));
+    ok('no deer left lying', d.every(q => ![6, 7, 8].includes(q.fr)));
+  });
+  console.log(bad.length ? 'BAD ' + bad.join(' | ') : 'ALL OK');
+}
