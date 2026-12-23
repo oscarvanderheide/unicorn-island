@@ -61,7 +61,7 @@ const canopy = {
     for (let x = 45; x < 530; x += 24) piece(g, '#e1a863', C(x, 197, x, 259, 10));
     piece(g, '#733f38', C(25, 190, 535, 190, 9));
     // (clear of the dancers' raised hands, which are in front of the counter from where she stands)
-    for (const x of [66, 250, 293, 494]) drink(g, x, 176);
+    for (const x of [66, 240, 288, 336]) drink(g, x, 176);
     for (let i = 0; i < 11; i++) {
       const x = 16 + i * 48,
         c = i % 2 ? ivory : melon;

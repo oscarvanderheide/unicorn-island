@@ -27,7 +27,7 @@ export default async function (t) {
   // the sheet's own checks, for the two dancers
   console.log('sheet:', JSON.stringify(await t.ev(`__bad.filter(b => /salsa|rumba/.test(b))`)), 'room', JSON.stringify(await t.ev(`[__room.salsa, __room.rumba]`)));
   for (const n of (process.env.SETS || 'family,frames').split(',')) {
-    await t.ev(`__rows('${n}', __sets['${n}'], ${n === 'old' ? 210 : n === 'beach' ? 140 : n === 'before' ? 220 : 175})`); if (n === 'before') await t.ev(`document.querySelectorAll('body > div').forEach((d, i) => { const h = document.createElement('div'); h.textContent = ['Before', 'After'][i]; h.style.cssText = 'font:700 26px sans-serif;width:90px;align-self:center'; d.prepend(h); })`);
+    await t.ev(`__rows('${n}', __sets['${n}'], ${n === 'old' ? 210 : n === 'beach' ? 140 : n === 'before' ? 175 : 175})`); if (n === 'before') await t.ev(`document.querySelectorAll('body > div').forEach((d, i) => { const h = document.createElement('div'); h.textContent = ['Before', 'After'][i]; h.style.cssText = 'font:700 26px sans-serif;width:90px;align-self:center'; d.prepend(h); })`);
     await t.sleep(400); await t.shot(`tmp-shots/club-${n}.png`);
   }
 }
