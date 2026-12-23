@@ -20,6 +20,7 @@ import {
 import { ladybug } from './ladybug.js';
 import { jetty } from './jetty.js';
 import { shore, meadow, bouquet, pinwheel, cabin, witchHouse, GROUND } from './props.js';
+import { deerLeaps, digger, cheeks, rubber, FERN, BUSH, LOG } from './forest-jokes.js';
 import { findSpots, inOval, plantAt, FERNCARD, TOADSTOOL, fallenLeaf } from './flora.js';
 import { E, C, piece } from './cut.js';
 import { cardField, standCard } from './cardfield.js';
@@ -243,10 +244,22 @@ export default {
     const LEDGE = 1.7;
     root.add(slab(ROCK, LEDGE, LEDGE, P('rock'), P('rock2')));
     root.add(
-      slab(north(blob(rx - 0.15, rz - 0.1, 2.05, 0.85, 222, 36, 0.06), rz - 0.1, 3.1), LEDGE + 0.75, 0.75, P('rock2'), P('rock'))
+      slab(
+        north(blob(rx - 0.15, rz - 0.1, 2.05, 0.85, 222, 36, 0.06), rz - 0.1, 3.1),
+        LEDGE + 0.75,
+        0.75,
+        P('rock2'),
+        P('rock')
+      )
     );
     root.add(
-      slab(north(blob(rx + 0.2, rz - 0.2, 1.3, 0.58, 223, 30, 0.06), rz - 0.2, 3.2), LEDGE + 1.35, 0.6, P('rock'), P('rock2'))
+      slab(
+        north(blob(rx + 0.2, rz - 0.2, 1.3, 0.58, 223, 30, 0.06), rz - 0.2, 3.2),
+        LEDGE + 1.35,
+        0.6,
+        P('rock'),
+        P('rock2')
+      )
     );
     const mouthZ = (() => {
       let z = rz;
@@ -261,7 +274,8 @@ export default {
         [R, 0],
         [R, SIDE]
       ];
-      for (let i = 1; i < 12; i++) arch.push([Math.cos((i / 12) * Math.PI) * R, SIDE + Math.sin((i / 12) * Math.PI) * R]);
+      for (let i = 1; i < 12; i++)
+        arch.push([Math.cos((i / 12) * Math.PI) * R, SIDE + Math.sin((i / 12) * Math.PI) * R]);
       arch.push([-R, SIDE]);
       const m = put(card(arch, 0.04, P('mouth')), rx, 0, mouthZ + 0.03);
       m.castShadow = false;
@@ -817,9 +831,9 @@ export default {
         if (
           // (the owl's pine by the beech: a tree of its own, so that she can shake it and a tap can find her)
           Math.hypot(x - OWL_HIDES[0][0], z - OWL_HIDES[0][1]) < 0.1 ||
-          d < 1.25 &&
-          hh > 1.6 &&
-          ROOMS.some(r => inPoly(r.floor, x, z + 1.1) || inPoly(r.floor, x - 1.1, z) || inPoly(r.floor, x + 1.1, z))
+          (d < 1.25 &&
+            hh > 1.6 &&
+            ROOMS.some(r => inPoly(r.floor, x, z + 1.1) || inPoly(r.floor, x - 1.1, z) || inPoly(r.floor, x + 1.1, z)))
         )
           loosePines.push(S.pine(x, z, riseAt(x, z), hh, PINES[n % 4]));
         else {
@@ -939,7 +953,26 @@ export default {
         const at = spotAt(cx + Math.cos((i / k) * 6.283) * 0.55, cz + Math.sin((i / k) * 6.283) * 0.42);
         if (at) shrooms.add('toadstool', at[0], at[1], at[2], { scale: 0.75 + TR() * 0.4 });
       }
+    // the undergrowth the fawn leaps over, on the back rim of its glade, either side of the way to the picnic: ferns, a hazel
+    // bush, an old trunk (forest-jokes.js deerLeaps; from right to left)
+    const LEAPS = [
+      [ox + 0.62, oz - 1.78, 0.42],
+      [ox - 1.75, oz - 1.72, 0.66],
+      [ox - 4.0, oz - 1.95, 0.5]
+    ];
     shrooms.build();
+    for (const [i, name, spec] of [
+      [0, 'varenbos', FERN],
+      [1, 'hazelaar', BUSH],
+      [2, 'boomstam', LOG]
+    ]) {
+      const f = S.figure(name, spec);
+      f.thing = true;
+      [f.x, f.z] = S.at([LEAPS[i][0], LEAPS[i][1]]);
+      if (i) S.solid({ x: LEAPS[i][0], z: LEAPS[i][1], r: 0.34, of: ['hert'] });
+    }
+    // the boars' own tree, right behind them: they root for what falls out of it, and she rubs her side on it
+    const BOARTREE = S.lollipop(bx + 0.1, bz - 0.5, H_GRASS, 0.95, '#bda352', '#d3bd6c', 482, 1.35);
     // A single puffball on the quiet rim of the fawn's lawn.
     const PUFFS = [[ox - 1.62, oz + 0.68]];
     const puffs = puffballs(S, PUFFS),
@@ -1075,6 +1108,27 @@ export default {
     jetty(S, 'bos', bosGrow([-17.7, 10.2]), [-0.6, 0.8]); // a jetty of round logs in the west: the boat comes in here too (boat.js, jetty.js)
     // the red mushroom with white dots the witch's shrinking potion wants: once she has asked for it, the boar piglets root it
     // up (potion.js). (It used to stand in the clearing where the paths meet, found before the witch was ever met. Oscar)
+    // what they do at a tap (forest-jokes.js): before the mushroom, which falls back on the boars' own tap; after the fawn is
+    // made a companion, so that its leaps go before following her
+    const jokes = {
+      herten: deerLeaps(S, live.hert, LEAPS),
+      graver: digger(S, live.eekhoorn, [
+        [tx - 1.9, tz + 0.75],
+        [tx - 2.5, tz + 0.2],
+        [tx - 1.5, tz + 1.35]
+      ]),
+      wangen: cheeks(
+        S,
+        live.eekhoorn3,
+        [
+          [SQ3[0] - 0.55, SQ3[1] + 0.1],
+          [SQ3[0] - 0.2, SQ3[1] + 0.6],
+          [SQ3[0] + 0.75, SQ3[1] + 0.55]
+        ],
+        [SQ3[0] + 0.36, SQ3[1] + 0.04]
+      ),
+      schurker: rubber(S, live.zwijn, BOARTREE, () => theShroom.state().digging)
+    };
     const theShroom = mushroom(S, live.zwijn);
     // leaf piles at the forest's entrance, on the open lawn where the bridge from the village lands (Oscar 2026-12-17: "put
     // them at the forest entrance though thats a nicer place", now the basket and the sticks are gone from there). They
@@ -1229,6 +1283,7 @@ export default {
           if (c.f.perched && S.playing()) table.releaseGuest(c.f);
           if (!c.f.perched || c === live.eekhoorn2) c.step(e);
         }
+        for (const q of Object.values(jokes)) q.end();
         for (const b of Object.values(flies)) b.step(e);
         bunch.step(e);
         grass.step(e);
@@ -1257,6 +1312,7 @@ export default {
         bladeren: leaves,
         playTable: table,
         ...live,
+        ...jokes,
         ...flies,
         uilroep: hoots,
         heks,
