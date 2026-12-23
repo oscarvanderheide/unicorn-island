@@ -30,6 +30,10 @@ export function movers(S) {
  * A flock of `kind` (an ANIMALS2 drawing with frames stand, peck, and two of moving: the pigeon's wings, the sandpiper's
  * legs), one bird at each of `spots` (the set's measure). `area(x, z)` (the set's measure): may a bird stand there.
  * o.fly: they fly up and over (pigeons); else they run (sandpipers). o.shy: how close she may come before they go.
+ *
+ * Somebody may call a bird (the old man on the square, pigeonman.js): call(b, { at() its spot in the world [x, y, z], then:
+ * 'eat' there on the ground for `secs`, or 'perch' there until off(b), delay, walk: on its feet, face, eat() at each peck }).
+ * Busy eating or sitting it is tamer: only a tap, or somebody walking right up to it, sends it off.
  */
 export function flock(S, kind, spots, area, o = {}) {
   const { sfx } = S,
@@ -52,7 +56,7 @@ export function flock(S, kind, spots, area, o = {}) {
       f.setFrame(
         b.mode === 'dug'
           ? FR.dug
-          : b.mode === 'go'
+          : (b.mode === 'go' && !b.called?.walk) || b.flap > 0
             ? FR.go[Math.floor(tick / (fly ? 2 : 1)) % 2]
             : b.peck > 0
               ? FR.peck
@@ -74,7 +78,11 @@ export function flock(S, kind, spots, area, o = {}) {
   /** off it goes, away from (sx, sz) */
   function go(b, sx, sz, delay = 0) {
     if (b.mode === 'go' || b.mode === 'lift') return;
-    const f = b.f;
+    const f = b.f,
+      // (from somebody's arm or hat it sets off at that height)
+      high = b.mode === 'perch' ? f.y : undefined;
+    b.order = null;
+    b.flap = 0;
     let ax = f.x - sx,
       az = f.z - sz;
     const l = Math.hypot(ax, az) || 1;
@@ -89,7 +97,7 @@ export function flock(S, kind, spots, area, o = {}) {
         x = f.x + (ax * c - az * s) * d,
         z = f.z + (ax * s + az * c) * d;
       if (!okAt(x, z, b)) continue;
-      b.from = { x: f.x, z: f.z };
+      b.from = { x: f.x, z: f.z, y: high };
       b.to = { x, z };
       b.dur = fly ? 0.7 + d * 0.28 : d / (o.speed || 2.6);
       b.arc = fly ? 0.7 + R() * 0.7 + d * 0.08 : 0;
@@ -104,15 +112,36 @@ export function flock(S, kind, spots, area, o = {}) {
       const s = spots.map(q => S.at(q)).sort((p, q) => Math.hypot(q[0] - sx, q[1] - sz) - Math.hypot(p[0] - sx, p[1] - sz)),
         [x, z] = s.find(q => okAt(q[0], q[1], b)) || [f.x, f.z],
         d = Math.hypot(x - f.x, z - f.z);
-      Object.assign(b, { from: { x: f.x, z: f.z }, to: { x, z }, dur: 0.9 + d * 0.28, arc: 1.2 + d * 0.08 });
+      Object.assign(b, { from: { x: f.x, z: f.z, y: high }, to: { x, z }, dur: 0.9 + d * 0.28, arc: 1.2 + d * 0.08 });
       Object.assign(b, { mode: 'lift', wait: delay, t: 0, peck: 0 });
       return;
     }
     // (nowhere to go: a startled hop where it stands)
     f.hopV = 1.6;
   }
+  /** off to where it was called */
+  const start = b => {
+    const o = b.order,
+      f = b.f,
+      [x, y, z] = o.at(),
+      d = Math.hypot(x - f.x, z - f.z);
+    b.from = { x: f.x, z: f.z, y: f.y };
+    b.to = { x, z };
+    b.dur = o.walk ? Math.max(0.3, d / 0.9) : 0.75 + d * 0.24;
+    b.arc = o.walk ? 0 : 0.45 + d * 0.1 + Math.max(0, f.y - y) * 0.3;
+    b.mode = 'lift';
+    b.wait = o.delay || 0;
+    b.t = b.peck = b.flap = 0;
+  };
   return {
     birds,
+    /** see above. One in the air comes when it has landed */
+    call(b, order) {
+      b.order = order;
+      if (b.mode !== 'go' && b.mode !== 'lift') start(b);
+    },
+    /** let it fly, away from (x, z), the world's measure */
+    off: (b, x, z, delay = 0) => go(b, x, z, delay),
     state: () => ({ flights, at: birds.map(b => [+(b.f.x - ox).toFixed(2), +(b.f.z - oz).toFixed(2), b.mode]) }),
     /** (tests) startle them all from (x, z), the world's measure */
     scare(x, z) {
@@ -127,7 +156,38 @@ export function flock(S, kind, spots, area, o = {}) {
       let off = 0;
       for (const b of birds) {
         const f = b.f;
-        if (b.mode === 'idle') {
+        if (b.flap > 0) b.flap -= dt;
+        if (b.mode === 'eat' || b.mode === 'perch') {
+          const o = b.order,
+            m = who.find(q => q !== S.uni && q.walking && Math.hypot(q.x - f.x, q.z - f.z) < (o.high ? 0.5 : 0.75));
+          if (m) {
+            go(b, m.x, m.z, 0);
+            continue;
+          }
+          if (b.mode === 'perch') {
+            const [x, y, z] = o.at();
+            f.x = x;
+            f.z = z;
+            f.floatY = f.y = y;
+          }
+          b.t += dt;
+          if (b.peck > 0) b.peck -= dt;
+          else if ((b.next -= dt) <= 0) {
+            b.peck = 0.3;
+            b.next = b.mode === 'eat' ? 0.25 + R() * 0.5 : 1.5 + R() * 3;
+            o.eat?.();
+          }
+          if (o.secs && b.t > o.secs) {
+            b.mode = 'idle';
+            b.order = null;
+            b.t = 0.5 + R();
+          }
+        } else if (b.mode === 'idle') {
+          f.with = null;
+          if (b.order) {
+            start(b);
+            continue;
+          }
           // she comes close: off it goes, and the ones beside it go with it a moment later
           const m = who.find(q => Math.hypot(q.x - f.x, q.z - f.z) < (q.walking ? shy : shy * 0.55));
           if (m) {
@@ -178,20 +238,41 @@ export function flock(S, kind, spots, area, o = {}) {
           if ((b.wait -= dt) > 0) continue;
           b.mode = 'go';
           b.t = 0;
+          b.called = b.order;
           if (Math.abs(b.to.x - f.x) > 0.05) f.face = Math.sign(b.to.x - f.x);
-          off++;
+          if (!b.called?.walk) off++;
         } else if (b.mode === 'go') {
           b.t += dt;
+          const called = b.called;
+          let toY;
+          if (called) {
+            // (where it is going may move a little: his arm)
+            const [x, y, z] = called.at();
+            b.to.x = x;
+            b.to.z = z;
+            toY = y;
+          }
           const k = Math.min(1, b.t / b.dur),
             // (a bird: quick up, a glide, a soft landing; a runner: at one pace, a little slower at the end)
             e = fly ? k * k * (3 - 2 * k) : k * (1.25 - 0.25 * k);
           f.x = b.from.x + (b.to.x - b.from.x) * e;
           f.z = b.from.z + (b.to.z - b.from.z) * e;
           if (fly) {
-            const g = S.heightAt(f.x, f.z) ?? f.y ?? 0;
+            const here = S.heightAt(f.x, f.z) ?? f.y ?? 0,
+              y0 = b.from.y ?? here,
+              g = b.from.y === undefined && toY === undefined ? here : y0 + ((toY ?? here) - y0) * e;
             f.floatY = f.y = g + b.arc * Math.sin(Math.min(1, k * 1.15) * Math.PI) ** 0.7;
           }
-          if (k >= 1 && o.dig) {
+          if (k >= 1 && called) {
+            b.called = null;
+            // (called elsewhere meanwhile: on it goes from here)
+            b.mode = b.order === called ? called.then : 'idle';
+            b.to = null;
+            b.t = 0;
+            b.next = 0.15 + R() * 0.4;
+            if (called.face) f.face = called.face;
+            if (called.then === 'eat') f.floatY = undefined;
+          } else if (k >= 1 && o.dig) {
             // (a crab: down into the sand where it stops, and up again a while later)
             b.mode = 'dug';
             b.to = null;

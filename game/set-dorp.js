@@ -58,6 +58,7 @@ import { paperBoat, reeds, rushes } from './brook.js';
 import { nestBirds } from './nestbirds.js';
 import { PEOPLE3, RAAM_SILL, HOUSE_WALLS } from './people3.js';
 import { pen } from './pen.js';
+import { pigeonMan } from './pigeonman.js';
 import { flock, bubbles } from './walkfx.js';
 import { keeps } from './gifts.js';
 import { PROPS } from './people.js';
@@ -1194,6 +1195,9 @@ export default {
     // pigeons on the square, pecking between the cobbles on its open south and east side (Oscar, 2026-12-19: "de duif op het
     // plein, ja, absoluut doen. In het echt vinden de kinderen dit ook leuk"): walk at them and they clatter up and come
     // down a few steps on, so she can chase them round the fountain (walkfx.js)
+    // the old man who feeds them stands west of the fountain, between the shop and the lady's house, clear of the lane that
+    // comes down from her home (pigeonman.js; Oscar, 2026-12-23: the square was empty there). Two of them keep near him
+    const MAN = [-3.5, 0.6];
     const pigeons = flock(
       S,
       'duif',
@@ -1201,15 +1205,16 @@ export default {
         [SQ[0] + 1.6, SQ[1] + 1.0],
         [SQ[0] + 2.4, SQ[1] + 0.2],
         [SQ[0] + 0.8, SQ[1] + 1.8],
-        [SQ[0] - 0.5, SQ[1] + 2.0],
-        [SQ[0] + 2.7, SQ[1] + 1.4]
+        [MAN[0] + 1.5, MAN[1] + 0.9],
+        [MAN[0] - 0.7, MAN[1] + 1.0]
       ],
       (x, z) =>
-        ((x - SQ[0]) / 4.6) ** 2 + ((z - SQ[1]) / 3.4) ** 2 < 1 &&
+        (((x - SQ[0]) / 4.6) ** 2 + ((z - SQ[1]) / 3.4) ** 2 < 1 || Math.hypot(x - MAN[0], z - MAN[1]) < 2.0) &&
         Math.hypot(x - SQ[0], z - SQ[1]) > 1.15 &&
         z > SQ[1] - 2.2,
       { fly: true, shy: 1.3 }
     );
+    const feeder = pigeonMan(S, MAN[0], MAN[1], pigeons);
     // and now and then the fountain lets go of a few soap bubbles, which drift over the square at her height and pop when
     // she walks into them (Oscar: "de zeepbellen bij de fontein vind ik ook een leuk idee")
     const fountainBubbles = bubbles(S, SQ[0], 1.15, SQ[1]);
@@ -2043,6 +2048,7 @@ export default {
         garden.step(e);
         theFountain.step(e);
         pigeons.step(e);
+        feeder.step(e);
         fountainBubbles.step(e);
         laneStep();
         for (const b of beds) b.step(e);
@@ -2075,6 +2081,7 @@ export default {
       },
       toys: {
         duiven: pigeons,
+        duivenman: feeder,
         bellen: fountainBubbles,
         vijver: secret,
         winkel: theShop,

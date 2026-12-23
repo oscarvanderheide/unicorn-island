@@ -50,7 +50,8 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | Who | Where | Now | Is |
 | --- | --- | --- | --- |
 | dog (hond) | beside its kennel, east of grandma's house | follows, fetches, rolls over, goes into its kennel, sock dance; one errand at a time for the others (`errand`): howls along with the accordion, trots after the postman's sausages, takes the sand girl's bone and buries it | own |
-| pigeons duif1–5 | square | all fly up when she walks in or taps, and land a few steps on | own |
+| pigeons duif1–5 | square | all fly up when she walks in or taps, and land a few steps on; also off the old man's hat and arms | own |
+| old man (duivenman) | square, west of the fountain | by himself: looks at the pigeons, now and then drops them a few crumbs. A tap: crumbs from his paper bag, all five fly in to eat; the next: one sits on his hat, he looks up at it; the next: crumbs on his sleeves, arms out, all five on him; then a tap tickles him, and after a while they fly off (`pigeonman.js`) | own |
 | girl zandkind1, boy zandkind2 | sand heap, slide | play by themselves: she shovels a heap, he turns towers out of his bucket and looks on as they fall; she can help or flatten both; tap her: digs herself in, pops up with a bone, a teapot, a mole; tap him, by turns: a robot with the bucket over his whole head, bonk, falls into the heap, or down the slide onto his bottom; a tap on the bucket: always the robot | own |
 | flower lady (plukster) | market garden, by the flower bed | holds an empty paper cone; a tap: thinks of a flower; ties three into a bouquet that floats to the girl, then thinks of a house with flowers | own |
 | first duck (eend1) | pond | goes under tail last, comes up with a hat: water lily, leaf (over its eyes), paper boat, the fisher's float. Wears it until the next dive (`pondfolk.js`) | own |

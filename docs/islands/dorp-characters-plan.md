@@ -102,6 +102,10 @@ unicorn is his.
   and starts again slowly. If the dog is with her, it sits and howls along.
 - **Sand girl**: digs down until only sand flies; her head pops up with a bone, a teapot, a surprised mole. The dog wants the bone.
 - **Boy**: bucket over his head, walks as a robot; a tap on the bucket goes bonk; he ends by falling into the sand heap.
+- **Old man with the pigeons** (built 2026-12-23, `pigeonman.js`). Oscar: "the town square feels a little bit empty on the left side of
+  the fountain because we no longer have the dog there", and of three ideas "do A": crumbs, the pigeons fly in, in the end all on his head and
+  arms. The steps between are Claude's (crumbs, one on his hat, all of them, the tickle), and so is his look. They are the square's own five birds
+  (`flock` `call`): each still flies up at a tap or when she walks into it. If she stands right beside him, she steps aside before he spreads his arms.
 - (Taken out 2026-12-23: Oscar did not like it, "all pidgeons should fly") **One fat pigeon** of the five stays when the rest fly up, looks left and right, and walks after them.
 
 **Worked out 2026-12-23** (Claude's design, before building):

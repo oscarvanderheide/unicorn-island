@@ -31,6 +31,7 @@ export const TASTE = {
   hond: { no: ['bloem'], how: 'sneeze' },
   oma: { no: ['sok'] },
   muzikant: { no: ['sok'] },
+  duivenman: { loves: ['broodje'], no: ['sok'] },
   bakker: { no: ['sok'] },
   varken: { loves: [...GREENS, 'appel'], act: 'twirl' },
   tuinman: { loves: GREENS },
@@ -88,6 +89,7 @@ const KIND = {
   person: [
     'oma',
     'muzikant',
+    'duivenman',
     'tuinman',
     'visser',
     'heks',
@@ -187,6 +189,7 @@ export const MOUTHS = {
   zwemkind: [0.7, 0.42],
   drijver: [0.68, 0.68],
   vader: [0.75, 0.5],
+  duivenman: [0.55, 0.37],
   peuter: [0.5, 0.42],
   zeehondje: [0.8, 0.5],
   zonnebader: [0.88, 0.55],
