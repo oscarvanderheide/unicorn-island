@@ -440,6 +440,7 @@ let shot = SHOT0,
   camYaw = 0,
   shotChanges = 0,
   lens = null,
+  herPace = 1, // (S.slow)
   nudge = false; // (nudge: for this frame, the sky button wiggles to be noticed)   // (lens: a set's wish for this frame only, S.lens: say a deeper sharp part while something far off matters)
 const cam = { ...SHOT0 }; // what the camera is doing right now: on its way to `shot`
 const inZone = (s, x, z, pad = 0) =>
@@ -1108,6 +1109,9 @@ function buildSet(def) {
     lens: o => {
       lens = o;
     },
+    slow: k => {
+      herPace = k;
+    }, // for this frame: she walks k times as fast (up the beach's dune: a climb is slower than a walk)
     nudgeSky: () => {
       nudge = true;
     }, // for this frame: the day/night button wiggles now and then (the mountain's top by day: night is what is wanted)   // for this frame: shot keys laid over the shot (the meadow's sun out over the sea, sharp while it hangs there)
@@ -8493,8 +8497,9 @@ function frame(now) {
         }
   }
   // (swimming is slower than walking)
-  const speed = pace * (flight.on ? 6.2 : ride.on ? 3.6 : girl.swimming ? (girl.shelved ? 2.2 : 1.45) : 2.3),
+  const speed = pace * (flight.on ? 1 : herPace) * (flight.on ? 6.2 : ride.on ? 3.6 : girl.swimming ? (girl.shelved ? 2.2 : 1.45) : 2.3),
     il = Math.hypot(ix, iz);
+  herPace = 1;
   push = il ? [ix / il, iz / il] : [0, 0];
   stepDoors(dt);
   stepWater(dt);

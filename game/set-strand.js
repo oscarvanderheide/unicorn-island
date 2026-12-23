@@ -178,6 +178,7 @@ export default {
       return [ridgeX(z) + c * (c < 0 ? 3.42 : 4.97), z];
     });
     const H_LOOK = duneHeight(crest, ZC) + 0.06;
+    let climbZ = 0; // (where she was on the stair a frame ago: is she going up?)
     const groundAt = (x, z) => {
       if (radius(x, z) < 1) return duneHeight(x, z);
       return inPoly(DUNETOP, x, z)
@@ -259,6 +260,7 @@ export default {
       JT = { x0: turn - 3.0, x1: 0.87, z0: -13.1, z1: -11.4 },
       UP0 = -10.45, // (where the stair begins)
       UP1 = ZC - 0.8,
+      CLIMB = -2.3, // (from where the camera looks on the stair and on the top: behind her, over her right shoulder)
       BZ1 = JT.z0 + 0.02, // (the bridge's planks end where the jetty's begin)
       ROD = -15.4, // (the rod's bucket)
       spare = new THREE.Group();
@@ -1048,12 +1050,16 @@ export default {
       back: BACK,
       sky: 2.6,
       step(e) {
-        // At the foot of the stair the camera goes round with her steps, over the open sea in the west, from the jetty's side
-        // to behind her back: never a whirl by itself.
+        // Up the stair the camera comes in close behind her, over her right shoulder, little by little with her steps, and
+        // stays on that side over the top (Oscar, 2026-12-24: it "sort of rotates all around us. I don't like it": it went
+        // on past her back to her other side, and then came back again).
         const up = S.girl.z - (pathZ - ZC);
-        if (Math.abs(S.girl.x - OX - turn) < 1.2 && up > -11.35 && up < UP1 - 0.1 && !S.playing()) {
-          const t = smooth((up + 11.35) / 4.4);
-          S.lens({ yaw: -3.55 * t, rise: 0.42 - 0.29 * t, span: 9 - 1.8 * t, ly: 0.12 + 0.43 * t });
+        if (Math.abs(S.girl.x - OX - turn) < 1.2 && up > -11.9 && up < UP1 - 0.1 && !S.playing()) {
+          const t = smooth((up + 11.9) / 5);
+          // (climbing is slower than walking, and slower towards the top; coming down she walks as ever)
+          if (up > UP0 && up > climbZ + 1e-4) S.slow(0.82 - 0.2 * smooth((up - UP0) / (UP1 - UP0)));
+          climbZ = up;
+          S.lens({ yaw: CLIMB * t, rise: 0.42 - 0.27 * t, span: 9 - 4.6 * t, min: 8 - 2.4 * t, ly: 0.12 + 0.43 * t });
         }
         // The sea first comes into view at eye level. Gain height gradually over the downhill boards.
         const x = S.girl.x - OX;
@@ -1162,18 +1168,18 @@ export default {
           dof: 0.6,
           pad: 0.15
         },
-        // up the dune's back: low behind her, looking along the slope to the sky and the sea on its far side. The beach
-        // stays behind the ridge, on the other hand
+        // up the dune's back: low and close behind her, looking up the slope to the sky. The beach stays behind the ridge
+        // (a small `span`, held off by `min`: so she is as near in a squarer window as on a phone)
         {
           name: 'duintrap',
           zone: [turn - 1.05, -11.35, turn + 1.05, UP1 - 0.1],
-          span: 7.2,
-          min: 5.5,
+          span: 4.4,
+          min: 5.6,
           tall: 5.4,
-          rise: 0.13,
+          rise: 0.15,
           fy: 1,
           ly: 0.55,
-          yaw: -3.55,
+          yaw: CLIMB,
           tapRange: 6,
           hold: true,
           pad: 0.1
@@ -1186,7 +1192,7 @@ export default {
           rise: 0.31,
           fy: 1,
           ly: -0.12,
-          yaw: -2.12,
+          yaw: CLIMB,
           tapRange: 6,
           hold: true,
           az: ZC + 1.6,
