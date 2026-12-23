@@ -893,6 +893,8 @@ export function prints(S, o) {
   };
   let dirty = false;
   return {
+    // (a set may say where a print is no longer: dug up, or under a heap of sand)
+    gone: null,
     state: () => ({ feet: lists[0].length, hooves: lists[1].length, made }),
     step({ dt }) {
       dt = Math.min(dt, 0.05);
@@ -936,7 +938,7 @@ export function prints(S, o) {
         for (let i = list.length - 1; i >= 0; i--) {
           const p = list[i];
           p.age += dt;
-          if (p.age > life) {
+          if (p.age > life || this.gone?.(p.x, p.z)) {
             list.splice(i, 1);
             dirty = true;
           } else if (p.age > life * 0.6) dirty = true;

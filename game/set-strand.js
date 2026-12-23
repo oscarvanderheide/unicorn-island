@@ -39,6 +39,7 @@ import { findSpots, inOval, plantAt, beachGrass, starfish, driftwood, rowboat } 
 import { leapGap, SNORKEL } from './gear.js';
 import { bubbleOver } from './bubble.js';
 import { frisbee, kite } from './toys.js';
+import { sandField } from './sandfield.js';
 import { digging, sealBall, iceCream, lifeguard, sunbather } from './beach2.js';
 import { CARDS3 } from './cards3.js';
 import { lagoon } from './lagoon.js';
@@ -191,11 +192,14 @@ export default {
     };
     const duneSand = (c, s2) => paper(c, { map: sandMap, bump: sandBump, seed: s2 });
     shore(S, [
-      [SAND, H_SAND, 0.55, GROUND.sand],
       [DUNE, H_DUNE, 0.32, GROUND.grass],
       [DUNETOP, H_TOP, H_TOP - H_DUNE, GROUND.high],
       [RIDGE, H_RIDGE, H_RIDGE - H_SAND, paper('#f1dcac', { map: sandMap, bump: sandBump })]
     ]);
+    // (the dry sand is a card of its own, not glued to the rest: where she digs, a piece of it is left out, sandfield.js)
+    const dryCard = slab(SAND, H_SAND, 0.55, GROUND.sand, edgeMat);
+    dryCard.userData.live = true;
+    root.add(dryCard);
     // Like the farm, light one continuous sheet by the normals of its slopes.
     {
       const pos = [],
@@ -383,7 +387,14 @@ export default {
     const perchX = JT.x1 - 0.06 - 14 * 1.55;
     const jettyFolk = {
       krabber: crabber(S, -10, JT.z1 + 0.04, DECK),
-      visvrouw: fisherwoman(S, JT.x0 + 0.48, JT.z1 - 0.45, -1, [perchX, JT.z0, DECK + 0.2], [JT.x0 + 1.08, JT.z0 + 0.34, DECK])
+      visvrouw: fisherwoman(
+        S,
+        JT.x0 + 0.48,
+        JT.z1 - 0.45,
+        -1,
+        [perchX, JT.z0, DECK + 0.2],
+        [JT.x0 + 1.08, JT.z0 + 0.34, DECK]
+      )
     };
     // between them, the rod she can fish with herself, three loose planks, and the fish that leap over (pierplay.js)
     const rod = pierRod(S, ROD, DECK, JT.z1 - 0.3, JT.z1),
@@ -610,7 +621,7 @@ export default {
       root.add(slab(blob(x, z, rx, rz, 901 + i, 12, 0.12), H_SAND + h, h + 0.72, P('rock2'), P('rock')));
       S.solid({ x, z, r: rx });
     }
-    S.floor(H_SAND, SAND, 0.22);
+    const dryFloor = S.floor(H_SAND, SAND, 0.22);
 
     /* ---------------- things ---------------- */
     // the gull's bucket game, on the open sand west of the sandcastle: three upturned buckets, its fish under one (gullgame.js)
@@ -657,11 +668,17 @@ export default {
         ]),
         { speed: 2.4, hop: 0.8, gap: 1.0, hello: () => S.sfx.click() }
       ), // the beach's companion: it scuttles after her (companion.js)
-      schildpad: turtle(S, -7.5, 4.7, [
-        [-7.5, 4.7],
-        [-6.3, 3.9],
-        [-10.2, 5.8]
-      ], q => [live.krab, live.zeehond].some(o => o.f.with === q) || S.girl.with === q),
+      schildpad: turtle(
+        S,
+        -7.5,
+        4.7,
+        [
+          [-7.5, 4.7],
+          [-6.3, 3.9],
+          [-10.2, 5.8]
+        ],
+        q => [live.krab, live.zeehond].some(o => o.f.with === q) || S.girl.with === q
+      ),
       meeuw: gull(S, [
         [perch[0][0], perch[0][1], DECK + 0.9],
         [perch[1][0], perch[1][1], DECK + 0.9],
@@ -734,7 +751,25 @@ export default {
       !laid.some(o => inPoly(o, x, z)) &&
       !pool.has(x, z);
     const treasureSpot = [-8.8, 5.6];
-    const spade = digging(S, -2.0, 3.75, H_SAND, treasureSpot, digOk),
+    // the sand she digs in: a hole, a heap, and she walks down into the one and over the other
+    const sand = sandField(S, {
+      y: H_SAND,
+      box: [-24, -10, 21, 9],
+      floor: dryCard,
+      ground: [root.getObjectByName('slope').material],
+      inside: (x, z) => inPoly(SAND, x, z) && edgeDist(SAND, x, z) > 0.03,
+      open: (x, z) =>
+        inPoly(SAND, x, z) &&
+        edgeDist(SAND, x, z) > 0.1 &&
+        !inPoly(D1, x, z) &&
+        !inPoly(DUNE, x, z) &&
+        !inPoly(ROCK, x, z) &&
+        !inPoly(RIDGE, x, z) &&
+        !laid.some(o => inPoly(o, x, z))
+    });
+    dryFloor.fn = (x, z) => H_SAND + sand.at(x - S.at([0, 0])[0], z - S.at([0, 0])[1]);
+    steps.gone = (x, z) => Math.abs(sand.at(x - S.at([0, 0])[0], z - S.at([0, 0])[1])) > 0.012;
+    const spade = digging(S, -2.0, 3.75, H_SAND, treasureSpot, digOk, sand),
       sealToy = sealBall(S, live.zeehond, [19.9, -5.8], DECK);
     const fishKite = kite(S, -10.75, H_TOP, -5.95, () => true, CARDS3.viskite, 'viskite'); // (the whole beach is windy)
     const kid = toddler(S, -5.95, 5.65, castle);

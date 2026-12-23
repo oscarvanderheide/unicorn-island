@@ -14,7 +14,7 @@
 import { starPast } from './loststar.js';
 import { THREE, paper, slab, blob, circlePts, whiteEdge } from './kit.js';
 import { C, S, P, E, piece, ink } from './cut.js';
-import { KID } from './kids.js';
+import { KID, SKINS, lookOf, GRAAF, kidPoints } from './kids.js';
 import { ANIMALS2 } from './animals2.js';
 import { CARDS3 } from './cards3.js';
 import { ball } from './dog.js';
@@ -22,35 +22,27 @@ import { glued } from './gifts.js';
 import { babyHeadPoint } from './figures.js';
 import { gift, SNORKEL } from './gear.js';
 
-// the heap beside a dug hole: three cut layers of sand, each smaller than the one under it, seven-sided (folded card, not a
-// smooth dome). One shape for every hole
-const HEAP = new THREE.LatheGeometry(
-  [
-    [0, 0],
-    [0.22, 0],
-    [0.22, 0.07],
-    [0.155, 0.07],
-    [0.155, 0.14],
-    [0.09, 0.14],
-    [0.09, 0.21],
-    [0, 0.21]
-  ]
-    .reverse()
-    .map(([r, y]) => new THREE.Vector2(r, y)),
-  7
-);
-const SAND_D = '#c9a46a',
-  SAND_H = '#ecd3a0';
+const SAND_H = '#ecd3a0';
 
 /** the big beach spade, a paper card (Oscar, 2026-11-30: "the shovel itself is also small ... the shovel should stand out a bit
  *  more"): a red T-handle, a yellow shaft, a wide sunny blade with a white rim. It stands upright, blade down */
-const SPADE = {
+export const SPADE = {
   w: 120,
   h: 300,
-  frames: 3,
+  // 0 as it stands in the sand, 1 and 2 carried (a sister's fingers round it); 3 seen from the side, as she digs with it, its
+  // blade a scoop, Anna's two fists on it; 4 the same with a load of damp sand; 5 and 6 with Fenna's
+  frames: 7,
   size: 0.95,
   thing: true,
   draw(g, f) {
+    if (f > 2) {
+      const who = f > 4 ? 'fenna' : 'anna';
+      sideSpade(g, f % 2 === 0);
+      // (as far apart on the shaft as her arms have them: `grip` in kids.js, on this card's measure)
+      fist(g, who, 60, GRIP + 2);
+      fist(g, who, 59, GRIP + KID[who].arm * 1.2 * 1.58);
+      return;
+    }
     piece(g, '#D9534F', C(26, 26, 94, 26, 13), 0.6);
     piece(g, '#D9534F', C(60, 26, 60, 64, 11), 0.6); // the red T-grip
     piece(g, '#F2C65C', C(60, 56, 60, 200, 9), 0.6);
@@ -89,12 +81,88 @@ const SPADE = {
     ); // the collar
     // Her fingers curl over the shaft on the near side of her dress.
     if (f) {
-      const skin = KID[f === 1 ? 'anna' : 'fenna'];
-      piece(g, skin.skin2, E(60, CARRY + 2, 15, 13), 0.4);
-      piece(g, skin.skin, E(60, CARRY, 14, 12), 0.4);
+      fist(g, f === 1 ? 'anna' : 'fenna', 60, CARRY);
     }
   }
 };
+/** a sister's fingers round the shaft, in the skin she has in the mirror */
+function fist(g, who, x, y) {
+  const [skin, shade] = SKINS[lookOf(who).skin] || [KID[who].skin, KID[who].skin2];
+  piece(g, shade, E(x, y + 2, 15, 13), 0.4);
+  piece(g, skin, E(x, y, 14, 12), 0.4);
+}
+/** the spade from the side: the T-grip end on, the shaft, and the blade hollow towards the side that is up when she lifts it (the
+ *  card's right). `load`: the sand it brings up, heaped over the hollow */
+function sideSpade(g, load) {
+  piece(g, '#D9534F', C(60, 28, 60, 64, 12), 0.6);
+  piece(g, '#D9534F', E(60, 26, 17, 13), 0.6);
+  piece(g, '#F2C65C', C(60, 56, 58, 204, 9), 0.6);
+  ink(g, '#E2B04A', C(63, 70, 61, 196, 3));
+  if (load) {
+    piece(
+      g,
+      '#C79C5E',
+      S([
+        [60, 204],
+        [82, 200],
+        [100, 214],
+        [106, 234],
+        [100, 256],
+        [88, 276],
+        [66, 284],
+        [54, 250]
+      ])
+    );
+    ink(
+      g,
+      '#D9B47A',
+      S([
+        [82, 204],
+        [97, 216],
+        [102, 234],
+        [96, 252],
+        [88, 238],
+        [84, 220]
+      ])
+    );
+    for (const [x, y, q] of [
+      [74, 222, 3],
+      [84, 262, 2.6],
+      [92, 230, 2.2],
+      [72, 266, 2.4]
+    ])
+      ink(g, '#A67C45', E(x, y, q, q));
+  }
+  piece(
+    g,
+    '#F6A23C',
+    S([
+      [48, 194],
+      [70, 194],
+      [84, 204],
+      [68, 226],
+      [66, 250],
+      [76, 290],
+      [52, 276],
+      [40, 246],
+      [40, 216]
+    ])
+  );
+  ink(
+    g,
+    '#E98B2E',
+    S([
+      [48, 200],
+      [54, 202],
+      [52, 246],
+      [64, 278],
+      [52, 270],
+      [44, 244],
+      [44, 216]
+    ])
+  );
+  piece(g, '#D9534F', C(59, 188, 59, 202, 12), 0.5);
+}
 const round = (pts, r) =>
   S(
     pts.flatMap((p, i) => {
@@ -274,8 +342,12 @@ export const CHEST = {
  *    the spade     stands upright in the sand by the sandcastle, a sparkle now and then until she has had it. A tap: she
  *                  picks it up
  *    holding it    one hand low on the shaft while walking, two hands apart to lift the sand
- *    a tap on sand she walks there and digs a whole hole in one go: three scoops, each one the blade pushed into the sand
- *                  (a little stamp), levered up with a clump of sand on it, the clump flung onto the heap across the hole.
+ *    a tap on sand she walks there and digs a whole hole in one go: three scoops. She lifts the spade, pushes it in with her
+ *                  whole weight, heaves the load up, leans back from it a moment, turns round and throws it on the heap
+ *                  behind her (Oscar, 2026-12-23: as the girl in the village's playground does, "because right now it
+ *                  sucks"). The sand itself is sandfield.js: what the scoop takes out of the hole is what flies through the
+ *                  air and lands on the heap, and she walks down into the one and over the other. A tap on the same hole
+ *                  while she digs is one scoop more, a tap further on is the next hole.
  *                  The stick and the arrows walk without digging. A finished hole now and then has something in it: a
  *                  crab that scuttles off, a lost sock, a coin. The tide fills the holes in again
  *    the shells    a tap on it (with the spade or without: then she fetches it first) and she digs there, a little film:
@@ -283,15 +355,34 @@ export const CHEST = {
  *                  spade in the sand, the lid lifts, opens: gold, and the snorkel flies to her
  *    putting down  a tap on her (or on the spade in her hands): she sticks it upright in the sand where she stands. Off the
  *                  beach it is back by the sandcastle the next time (the beach is built again) */
-export function digging(S, x, z, y, cross, sandOk) {
-  const { girl, sfx } = S,
+/** how long each drawing of her digging is held (GRAAF, kids.js), in seconds: a slow push, a heave, a wait with the load, a quick
+ *  throw, a breath */
+const HELD = [0.1, 0.13, 0.06, 0.07, 0.17, 0.15, 0.09, 0.1, 0.17, 0.11, 0.05, 0.08, 0.15, 0.1, 0.09],
+  // (the drawings in which something happens: the blade goes in, all the way in, breaks the sand loose, has it out, she has
+  // turned round, it flies)
+  IN = 2,
+  DEEP = 3,
+  LOOSE = 5,
+  OUT = 6,
+  TURN = 9,
+  THROW = 11,
+  // from her middle to the middle of the hole, and to the heap behind her
+  REACH = 0.72,
+  BEHIND = 1.1,
+  // each scoop: how wide and how deep a bite, and where in the hole
+  BITES = [
+    [0.27, 0.15, 0, 0],
+    [0.33, 0.16, 0.05, 0.03],
+    [0.38, 0.16, -0.01, -0.02]
+  ];
+export function digging(S, x, z, y, cross, sandOk, sand) {
+  const { girl, uni, sfx } = S,
     me = {},
     spade = S.figure('schep', SPADE),
     chest = S.figure('schatkist', CHEST);
   spade.thing = chest.thing = true;
   chest.g.visible = false;
   const gH = (1 - GRIP / SPADE.h) * spade.H,
-    T = 1.2,
     SCOOPS = 3;
   let at = S.at([x, z]),
     held = false,
@@ -304,7 +395,9 @@ export function digging(S, x, z, y, cross, sandOk) {
     lean = 0,
     grip = CARRY,
     putting = null,
-    clump = null,
+    queued = null,
+    primed = 0,
+    primedFor = null,
     box = null;
   const holes = [],
     present = gift(S, 'duikbril-schat', SNORKEL),
@@ -315,7 +408,8 @@ export function digging(S, x, z, y, cross, sandOk) {
   shells.userData.live = true;
   shells.position.set(cross[0], y + 0.009, cross[1]);
   S.root.add(shells);
-  shells.add(slab(blob(0, 0, 0.63, 0.4, 742), 0, 0.009, paper('#e6c997'), whiteEdge));
+  const patch = slab(blob(0, 0, 0.63, 0.4, 742), 0, 0.009, paper('#e6c997'), whiteEdge);
+  shells.add(patch);
   for (const [i, a] of [-1.1, -0.5, 0.07, 0.65, 1.24].entries()) {
     const shell = slab(
       blob(0, 0, 0.105, 0.145, 742 + i, 12),
@@ -331,9 +425,7 @@ export function digging(S, x, z, y, cross, sandOk) {
   const down = spot => {
     putting = { x: spade.x, y: spade.y, z: spade.z, a: lean, t: 0 };
     held = false;
-    dig = null;
-    clump = null;
-    lump.visible = false;
+    dig = queued = null;
     girl.poseName = null;
     at = spot || [girl.x + girl.face * 0.4, girl.z + 0.12];
     sfx.thud();
@@ -385,74 +477,94 @@ export function digging(S, x, z, y, cross, sandOk) {
       h = S.hand();
     return +Math.hypot(p.x - h.x, p.y - h.y).toFixed(3);
   };
-  /** the lean that puts the blade's tip at height `ty` with her hands where they are (she faces `face`) */
-  const reach = ty => {
-    const h = S.hand();
-    return girl.face * Math.acos(Math.max(-1, Math.min(1, (h.y - ty) / gH)));
+  /** how high the sand lies at a spot, the world's measure */
+  const lies = (wx, wz) => sand.at(wx - ox, wz - oz);
+  /** her drawing number n of the digging, at once, and the spade where that drawing has her hands */
+  const show = n => {
+    girl.view = 'side';
+    girl.poseName = 'graaf';
+    girl.stroke = n;
+    girl.setFrame(n, 'side');
+    girl.mesh.scale.x = girl.face;
+    girl.pose.rotation.z = 0;
+  };
+  const inDrawing = load => {
+    const f = girl,
+      p = kidPoints(f.kid, 'side', 'graaf', f.stroke),
+      a = GRAAF[f.stroke][4] * f.face,
+      phi = spade.g.rotation.y,
+      cam = phi / 0.85;
+    f.g.updateMatrixWorld(true);
+    const h = f.point(p.hold),
+      dx = gH * Math.sin(a);
+    grip = GRIP;
+    spade.with = f;
+    spade.setFrame((f.kid === 'anna' ? 3 : 5) + (load ? 1 : 0));
+    spade.face = f.face;
+    spade.mesh.scale.x = f.face;
+    spade.x = h.x + dx * Math.cos(phi) + 0.03 * Math.sin(cam);
+    spade.z = h.z - dx * Math.sin(phi) + 0.03 * Math.cos(cam);
+    spade.floatY = spade.y = h.y - gH * Math.cos(a);
+    spade.lean = lean = a;
+    spade.g.position.set(spade.x, spade.y, spade.z);
+    spade.g.rotation.z = a;
   };
   /** where the blade is (a little up from its tip), in the world */
   const bladeAt = () => {
-    const k = 0.18 * spade.H,
+    const k = 0.16 * spade.H,
       phi = spade.g.rotation.y,
       dx = -k * Math.sin(lean);
     return [spade.x + dx * Math.cos(phi), spade.floatY + k * Math.cos(lean), spade.z - dx * Math.sin(phi)];
   };
-  // a hole: a ring of darker sand, the pit getting deeper and darker with each scoop, the heap across it from her growing
-  const hole = (wx, wz, side) => {
-    const g = new THREE.Group();
-    g.position.set(wx - ox, y, wz - oz);
-    g.userData.live = true;
-    S.root.add(g);
-    g.add(
-      slab(
-        circlePts(0.34, 900 + digs, 16).map(([a, b]) => [a * 1.2, b * 0.8]),
-        0.012,
-        0.012,
-        paper(SAND_D),
-        whiteEdge
-      )
-    );
-    const pit = slab(
-      circlePts(0.22, 950 + digs, 14).map(([a, b]) => [a * 1.2, b * 0.8]),
-      0.02,
-      0.008,
-      paper('#a9844f'),
-      paper('#a9844f')
-    );
-    g.add(pit);
-    const heap = new THREE.Mesh(HEAP, paper(SAND_H, { extra: { flatShading: true } }));
-    heap.position.set(-side * 0.62, 0, -0.08);
-    heap.castShadow = heap.receiveShadow = true;
-    g.add(heap);
-    const o = { g, pit, heap, x: wx, z: wz, deep: 0, pile: 0, age: 0 };
-    shape(o);
+  // a hole and the heap of what came out of it, on either side of where she stands
+  const hole = p => {
+    const o = { ...p, deep: 0, pile: 0, age: 0 };
     holes.push(o);
-    if (holes.length > 9) {
-      const q = holes.shift();
-      S.root.remove(q.g);
-    }
+    if (holes.length > 9) holes[0].age = Math.max(holes[0].age, LASTS);
     return o;
   };
-  const shape = o => {
-    const k = o.deep;
-    o.pit.scale.setScalar(0.45 + k * 0.3);
-    o.g.scale.setScalar(0.8 + k * 0.1);
-    o.heap.scale.set(0.5 + o.pile * 0.35, 0.15 + o.pile * 0.3, 0.4 + o.pile * 0.25);
+  const LASTS = 80; // (then the wind levels it)
+  /** may a hole or a heap (r wide) be here (the world's measure): on open sand all round, clear of what stands there */
+  const room = (wx, wz, r) => {
+    const lx = wx - ox,
+      lz = wz - oz;
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      if (!sandOk(lx + Math.cos(a) * r, lz + Math.sin(a) * r)) return false;
+    }
+    return !S.solids.some(q => q.r && Math.hypot(q.x - lx, q.z - lz) < q.r + r);
   };
-  // the clump of sand on the blade, flung onto the heap
-  // (a crumpled bit of card: a few flat faces, not a smooth ball)
-  const lump = new THREE.Mesh(new THREE.DodecahedronGeometry(0.09, 0), paper(SAND_H, { extra: { flatShading: true } }));
-  lump.scale.set(1.3, 0.75, 1);
-  lump.visible = false;
-  lump.castShadow = true;
-  lump.userData.live = true;
-  S.world(lump);
-  // (the treasure is there only once they have seen the lost star from the lighthouse: before that they need no snorkel, and
-  // the spade digs up crabs and socks. Oscar, 2026-12-22)
-  const there = () => S.quest.stage !== 'baby' || starPast(S.gear, 'seen');
-  const under = o => {
-    const [cx, cz] = site;
-    return !treasure && there() && Math.hypot(o.x - cx, o.z - cz) < 1.0;
+  /** the nearest spot to (wx, wz) where there is room for a hole */
+  const nearest = (wx, wz) => {
+    for (let r = 0; r < 0.75; r += 0.12)
+      for (let k = 0; k < (r ? 12 : 1); k++) {
+        const x1 = wx + Math.cos((k / 12) * Math.PI * 2) * r,
+          z1 = wz + Math.sin((k / 12) * Math.PI * 2) * r;
+        if (room(x1, z1, 0.3)) return [x1, z1];
+      }
+    return null;
+  };
+  /** which side of the hole she stands on, and where behind her the heap comes: where there is room, the sand is flat, and
+   *  best the side she comes from */
+  const layOut = (hx, hz) => {
+    const from = girl.x < hx ? 1 : -1;
+    let best = null;
+    for (const dir of [from, -from])
+      for (const dz of [0, -0.3, 0.3, -0.55]) {
+        const sx = hx - dir * REACH,
+          sz = hz + 0.03,
+          px = sx - dir * BEHIND * (dz ? 0.95 : 1),
+          pz = sz + dz,
+          h = S.heightAt(sx, sz);
+        const score =
+          (h !== null && S.free(sx, sz, h) ? 0 : -20) +
+          (room(px, pz, 0.34) ? 0 : -8) -
+          Math.abs(lies(sx, sz)) * 30 -
+          (dir === from ? 0 : 2) -
+          Math.abs(dz) * 2;
+        if (!best || score > best.score) best = { score, dir, x: hx, z: hz, sx, sz, px, pz };
+      }
+    return best;
   };
   // the film at the shells: the camera comes in on the hole while she digs and the chest comes up
   const film = {
@@ -464,35 +576,51 @@ export function digging(S, x, z, y, cross, sandOk) {
   };
   // a tap on the sand: walk there and dig a hole (the stage asks every set first: S.groundTap)
   const startDig = (wx, wz) => {
-    let o = holes.find(q => Math.hypot(q.x - wx, q.z - wz) < 0.45);
+    let o = holes.find(q => q.age < LASTS && Math.hypot(q.x - wx, q.z - wz) < 0.45);
     const [cx, cz] = site;
     if (!o && !treasure && there() && Math.hypot(wx - cx, wz - cz) < 1.0) [wx, wz] = [cx, cz];
-    // she stands beside the hole on the side she comes from, or on the other side when that is not sand (the sea, the dune)
-    let side = girl.x < (o ? o.x : wx) ? -1 : 1;
-    const hx = o ? o.x : wx;
-    if (!sandOk(hx + side * 0.8 - ox, wz - oz) && sandOk(hx - side * 0.8 - ox, wz - oz)) side = -side;
-    const standX = hx + side * 0.8,
-      standZ = (o ? o.z : wz) + 0.1;
+    else if (!o) [wx, wz] = nearest(wx, wz) || [wx, wz];
+    const p = o || layOut(wx, wz);
     S.walkThen(
-      standX,
-      standZ,
+      p.sx,
+      p.sz,
       () => {
         if (!held || dig) return;
-        if (!o) o = hole(wx, wz, side);
-        girl.face = Math.sign(o.x - girl.x) || -side;
-        girl.view = 'side';
-        dig = { o, t: -0.5, from: lean, cross: under(o) };
+        if (!o) o = hole(p);
+        o.age = 0;
+        // (exactly there: the blade must come down in the hole)
+        dig = {
+          o,
+          n: 14,
+          t: 0,
+          scoop: 0,
+          many: SCOOPS,
+          cross: under(o),
+          slip: [o.sx - girl.x, o.sz - girl.z],
+          taken: 0
+        };
+        girl.face = o.dir;
+        show(14);
         if (dig.cross) {
           film.look = [(girl.x + o.x) / 2, o.z];
           S.play(film);
         }
       },
-      0.25
+      0.12
     );
   };
   S.groundTap((wx, wz, fromHer = 99) => {
     if (S.playing()) return false;
-    if (dig) return held;
+    if (dig) {
+      if (fromHer < 34 || !held) return held;
+      // (she has heard: a scoop more, or there next, as soon as this load is off her spade)
+      if (Math.hypot(wx - dig.o.x, wz - dig.o.z) < 0.5) dig.many = Math.min(dig.many + 1, dig.scoop + 3);
+      else if (sandOk(wx - ox, wz - oz)) queued = [wx, wz];
+      else return true;
+      sand.crumbs(wx - ox, lies(wx, wz), wz - oz, 5, 1);
+      sfx.pop(0.5);
+      return true;
+    }
     const lx = wx - ox,
       lz = wz - oz;
     const [cx, cz] = site;
@@ -520,7 +648,6 @@ export function digging(S, x, z, y, cross, sandOk) {
   const deeper = o => {
     o.deep = Math.min(3, o.deep + 1);
     o.age = 0;
-    shape(o);
     digs++;
     if (!dig || !dig.cross) return;
     chest.g.visible = o.deep >= 2;
@@ -544,7 +671,7 @@ export function digging(S, x, z, y, cross, sandOk) {
     if (!S.gear.paSok && ++sockless && (sockless >= 4 || Math.random() < 0.34)) {
       sockless = 0;
       found.push('sok');
-      S.dropFrom('sok', o.x - ox, o.z - oz, y + 0.15, 'sand');
+      S.dropFrom('sok', o.x - ox + o.dir * 0.5, o.z - oz, y + 0.15, 'sand');
       return;
     }
     if (r < 0.3) {
@@ -552,7 +679,7 @@ export function digging(S, x, z, y, cross, sandOk) {
       popUp('krab', o);
     } else if (r < 0.45) {
       found.push('sok');
-      S.dropFrom('sok', o.x - ox, o.z - oz, y + 0.15, 'sand');
+      S.dropFrom('sok', o.x - ox + o.dir * 0.5, o.z - oz, y + 0.15, 'sand');
     } else if (r < 0.6) {
       found.push('munt');
       S.coins.earn(o.x, y + 0.3, o.z, 1);
@@ -564,14 +691,16 @@ export function digging(S, x, z, y, cross, sandOk) {
     const t = box.t,
       [wx, wz] = [chest.x, chest.z];
     if (t < 0.5) {
+      // up out of the hole, and down on the sand on its far side
       const k = t / 0.5;
-      chest.floatY = chest.y = y - chest.H * 0.62 * (1 - k) + Math.sin(k * Math.PI) * 0.35 - 0.03 * k;
+      chest.x = box.x + (box.dir * 0.86 + 0) * k;
+      chest.floatY = chest.y = y - chest.H * 0.62 * (1 - k) + Math.sin(k * Math.PI) * 0.45 - 0.03 * k;
     } else chest.floatY = chest.y = y - 0.03;
     if (t > 0.5 && t - dt <= 0.5) {
       sfx.thud();
       S.confetti(wx, y + 0.15, wz, [SAND_H, '#e2c58a'], 10, undefined, 1.6);
     }
-    if (t > 0.9 && t - dt <= 0.9) down([girl.x - girl.face * 0.6, girl.z - 0.2]);
+    if (t > 0.9 && t - dt <= 0.9) down([girl.x - box.dir * 0.35, girl.z - 0.35]);
     if (t > 1.5 && t - dt <= 1.5) {
       chest.setFrame(1);
       sfx.click();
@@ -611,9 +740,10 @@ export function digging(S, x, z, y, cross, sandOk) {
     f.g.visible = true;
     f.x = o.x;
     f.z = o.z + 0.05;
-    f.floatY = f.y = y;
-    f.hopV = 3;
-    up = { f, t: 0, dir: Math.random() < 0.5 ? -1 : 1 };
+    f.y = y + lies(f.x, f.z);
+    f.floatY = undefined;
+    f.hopV = 3.4;
+    up = { f, t: 0, dir: o.dir };
     sfx.peep();
   };
   const ease = k => {
@@ -627,70 +757,125 @@ export function digging(S, x, z, y, cross, sandOk) {
     const step = Math.min(0.42, dt * 9);
     inHands(lean + Math.max(-step, Math.min(step, angle - lean)), -0.045, CARRY);
   };
-  // a dig: a swing down to the hole, then SCOOPS scoops, each T long
+  // a dig, drawing after drawing (GRAAF), each held for its time
   const digStep = dt => {
     const d = dig,
-      o = d.o,
-      t0 = d.t;
+      o = d.o;
     d.t += dt;
-    girl.view = 'side';
-    girl.poseName = 'scoop';
-    const aim = reach(y + 0.1),
-      push = reach(y - 0.16),
-      lift = girl.face * 1.3,
-      fling = girl.face * 1.95;
-    if (d.t < 0) {
-      const k = ease((d.t + 0.5) / 0.4);
-      inHands(d.from + (aim - d.from) * k, 0.025, CARRY + (GRIP - CARRY) * k);
-      return;
+    // (the last hand's width to her place, as she lifts the spade)
+    const k = Math.min(1, dt / 0.08);
+    for (const [i, ax] of ['x', 'z'].entries()) {
+      girl[ax] += d.slip[i] * k;
+      d.slip[i] *= 1 - k;
     }
-    const i = Math.floor(d.t / T),
-      u = d.t - i * T,
-      u0 = t0 - i * T,
-      hit = m => u >= m && u0 < m;
-    if (i >= SCOOPS) {
-      dig = null;
-      inHands(aim, 0.025);
-      if (d.cross) {
-        treasure = true;
-        found.push('schat');
-        S.coins.had('schat', true);
-        box = { t: 0 };
-        sfx.hello();
-      } else finds(o);
-      return;
+    girl.g.position.x = girl.x;
+    girl.g.position.z = girl.z;
+    while (dig === d && d.t >= HELD[d.n]) {
+      d.t -= HELD[d.n];
+      enter(d, o, (d.n + 1) % HELD.length);
     }
-    let a;
-    if (u < 0.25) a = aim;
-    else if (u < 0.4) a = aim + (push - aim) * ease((u - 0.25) / 0.15);
-    else if (u < 0.65) a = push + (lift - push) * ease((u - 0.4) / 0.25);
-    else if (u < 0.8) a = lift + (fling - lift) * ease((u - 0.65) / 0.15);
-    else a = fling + (aim - fling) * ease((u - 0.8) / 0.4);
-    const tilt = Math.abs(a);
-    girl.poseName = tilt < 0.8 ? 'pressSpade' : tilt < 1.2 ? 'scoop' : tilt < 1.6 ? 'liftSpade' : 'toss';
-    inHands(a, 0.025);
-    if (hit(0.33)) {
-      // the blade into the sand: she stamps on it
-      sfx.thud();
-      girl.hopV = 1.4;
-      S.confetti(o.x, y + 0.12, o.z, [SAND_H, '#e2c58a'], 5, undefined, 1.1);
+    if (dig === d) inDrawing(d.n >= LOOSE && d.n < THROW);
+  };
+  const enter = (d, o, n) => {
+    if (n === 0 && d.started) {
+      // a load done
+      d.scoop++;
+      if (d.scoop >= d.many || queued) {
+        endDig(d, o);
+        return;
+      }
     }
-    if (hit(0.45)) {
-      deeper(o);
-      clump = { t: -1 };
-      lump.visible = true;
+    d.started = true;
+    d.n = n;
+    girl.face = n >= TURN ? -o.dir : o.dir;
+    show(n);
+    const [r, deep, ax, az] = BITES[Math.min(d.scoop, 2)],
+      bx = o.x - ox + ax * o.dir,
+      bz = o.z - oz + az;
+    if (n === IN) {
+      sfx.rustle(0.5);
+      sand.crumbs(bx - o.dir * 0.04, sand.at(bx, bz), bz + 0.03, 4, 0.7);
+    } else if (n === DEEP) sfx.thud(0.6);
+    else if (n === LOOSE || n === OUT) {
+      // it breaks loose, and out it comes, the hole with it
+      if (n === LOOSE) {
+        if (d.cross) patch.visible = false;
+        deeper(o);
+        sfx.rustle(0.7);
+      }
+      d.taken += sand.scoop(bx + (n === OUT ? 0.03 * o.dir : 0), bz, r * (n === OUT ? 1 : 0.8), deep * 0.55);
+      // (a little falls back over the rim all round)
+      const spill = d.taken * 0.1;
+      d.taken -= spill;
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6 + Math.random() * 0.12) * Math.PI * 2;
+        sand.pour(bx + Math.cos(a) * r * 1.22, bz + Math.sin(a) * r * 1.1, spill / 6, 0.7);
+      }
+      const [wx, wy, wz] = bladeAt();
+      sand.crumbs(
+        wx - ox,
+        Math.max(sand.at(bx, bz), wy - y),
+        wz - oz,
+        n === OUT ? 7 : 5,
+        n === OUT ? 0.6 : 1.3,
+        0.8,
+        0.4
+      );
+    } else if (n === THROW) {
+      inDrawing(false);
+      const [wx, wy, wz] = bladeAt();
+      sand.throw([wx - ox, wy - y, wz - oz], [o.px - ox, o.pz - oz], d.taken, 0.56, 0.8);
+      d.taken = 0;
+      o.pile = Math.min(3, o.pile + 1);
+      sfx.swish ? sfx.swish(0.5) : sfx.hop();
+      thumps.push(0.5);
     }
-    if (clump && clump.t < 0) {
-      const [bx, by, bz] = bladeAt();
-      lump.position.set(bx, by + 0.05, bz);
+  };
+  const thumps = []; // (the loads on their way: when each lands)
+  const endDig = (d, o) => {
+    dig = null;
+    girl.face = o.dir;
+    girl.poseName = 'spade';
+    girl.setFrame(0, 'side');
+    girl.mesh.scale.x = girl.face;
+    lean = GRAAF[14][4] * girl.face;
+    if (d.cross && d.scoop >= SCOOPS) {
+      treasure = true;
+      found.push('schat');
+      S.coins.had('schat', true);
+      box = { t: 0, x: chest.x, dir: o.dir };
+      sfx.hello();
+    } else if (d.scoop >= SCOOPS) finds(o);
+    if (queued) {
+      const q = queued;
+      queued = null;
+      startDig(...q);
     }
-    if (hit(0.72) && clump) {
-      const [bx, by, bz] = bladeAt(),
-        hp = new THREE.Vector3();
-      o.heap.getWorldPosition(hp);
-      clump = { t: 0, o, from: [bx, by + 0.05, bz], to: [hp.x, y + 0.08 + o.pile * 0.05, hp.z] };
-      sfx.hop();
-    }
+  };
+  /** her unicorn stands where the heap or the hole comes: it steps aside, up behind her */
+  const makeWay = dt => {
+    const o = dig.o;
+    if (!uni || !uni.g.visible || uni.away || uni.busy || S.riding?.()) return;
+    const off = Math.min(Math.hypot(uni.x - o.px, uni.z - o.pz) - 0.95, Math.hypot(uni.x - o.x, uni.z - o.z) - 0.75);
+    if (off > 0 && !dig.uniTo) return;
+    dig.uniTo ||= [
+      [o.sx - o.dir * 0.3, o.sz - 1.15],
+      [o.sx - o.dir * 0.3, o.sz + 1.0],
+      [o.px - o.dir * 1.3, o.pz - 0.3],
+      [o.sx + o.dir * 0.5, o.sz - 1.3]
+    ].find(([a, b]) => S.heightAt(a, b) !== null && S.free(a, b, S.heightAt(a, b))) || [uni.x, uni.z];
+    uni.stay = 0.5;
+    const dx = dig.uniTo[0] - uni.x,
+      dz = dig.uniTo[1] - uni.z,
+      l = Math.hypot(dx, dz);
+    if (l < 0.05) return;
+    const st = Math.min(l, 2.2 * dt);
+    uni.x += (dx / l) * st;
+    uni.z += (dz / l) * st;
+    uni.dirX = dx / l;
+    uni.dirZ = dz / l;
+    if (Math.abs(dx) > 0.1) uni.face = Math.sign(dx);
+    uni.walking = true;
   };
   return {
     state: () => ({
@@ -704,7 +889,13 @@ export function digging(S, x, z, y, cross, sandOk) {
       cross: site,
       spade: [spade.x, spade.z],
       digging: !!dig,
-      scoop: dig && dig.t >= 0 ? Math.floor(dig.t / T) + 1 : 0,
+      scoop: dig ? dig.scoop + 1 : 0,
+      stroke: dig ? dig.n : null,
+      next: queued,
+      // (how deep and how high, from the sand itself)
+      sand: holes.map(o => [sand.range(o.x - ox, o.z - oz, 0.4)[0], sand.range(o.px - ox, o.pz - oz, 0.4)[1]]),
+      heaps: holes.map(o => [o.px, o.pz]),
+      field: sand.state(),
       lean: +lean.toFixed(2),
       grip: gripGap(),
       chest: chest.g.visible ? { frame: chest.frame, y: +(chest.y - y).toFixed(2), at: [chest.x, chest.z] } : null
@@ -715,14 +906,24 @@ export function digging(S, x, z, y, cross, sandOk) {
         treasure = true;
         shells.visible = false;
       } // (the snorkel is hers already: no clue needed)
-      if (dig && dig.t > -0.3 && girl.walking && S.playing() !== film) {
-        dig = null;
-        lump.visible = false;
-        clump = null;
-      } // (she was sent off somewhere else)
+      if (dig && girl.walking && S.playing() !== film) {
+        // (she was sent off somewhere else: what is on the spade falls where she stood)
+        if (dig.taken) sand.pour(dig.o.px - ox, dig.o.pz - oz, dig.taken);
+        dig = queued = null;
+        girl.poseName = null;
+      }
+      // (her drawings with the spade are made ahead while she holds it, one a frame: the first scoop must not stutter)
+      const look = girl.kid + '|' + JSON.stringify(girl.wear);
+      if (held && look !== primedFor) {
+        primedFor = look;
+        primed = 0;
+      }
+      if (held && primed < GRAAF.length) girl.prime(primed++, 'graaf');
       if (held) {
-        if (dig) digStep(dt);
-        else {
+        if (dig) {
+          makeWay(dt);
+          digStep(dt);
+        } else {
           if (!S.playing() || S.playing() === film) girl.poseName = 'spade';
           carry(dt);
         }
@@ -732,14 +933,14 @@ export function digging(S, x, z, y, cross, sandOk) {
           const k = ease((putting.t += dt) / 0.36);
           spade.x = putting.x + (at[0] - putting.x) * k;
           spade.z = putting.z + (at[1] - putting.z) * k;
-          spade.floatY = spade.y = putting.y + (y - 0.16 - putting.y) * k + Math.sin(k * Math.PI) * 0.14;
+          spade.floatY = spade.y = putting.y + (y - 0.16 + lies(...at) - putting.y) * k + Math.sin(k * Math.PI) * 0.14;
           spade.lean = lean = putting.a + (0.08 - putting.a) * k;
           if (k === 1) putting = null;
         } else {
           spade.with = null;
           spade.x = at[0];
           spade.z = at[1];
-          spade.floatY = spade.y = y - 0.16;
+          spade.floatY = spade.y = y - 0.16 + lies(...at);
           spade.lean = lean = 0.08;
         }
         spade.face = 1; // (upright, its blade pushed into the sand)
@@ -751,39 +952,42 @@ export function digging(S, x, z, y, cross, sandOk) {
           }
         }
       }
-      // the clump of sand flying onto the heap
-      if (clump && clump.t >= 0) {
-        clump.t += dt;
-        const k = Math.min(1, clump.t / 0.38),
-          { from: f, to } = clump;
-        lump.position.set(
-          f[0] + (to[0] - f[0]) * k,
-          f[1] + (to[1] - f[1]) * k + Math.sin(k * Math.PI) * 0.35,
-          f[2] + (to[2] - f[2]) * k
-        );
-        if (k >= 1) {
-          lump.visible = false;
-          const o = clump.o;
-          clump = null;
-          if (holes.includes(o)) {
-            o.pile = Math.min(3, o.pile + 1);
-            shape(o);
-          }
-          S.confetti(to[0], y + 0.15, to[2], [SAND_H, '#f7ecd0', '#e2c58a'], 8, undefined, 1.4);
+      for (let i = thumps.length - 1; i >= 0; i--)
+        if ((thumps[i] -= dt) <= 0) {
+          thumps.splice(i, 1);
+          sfx.thud(0.45);
         }
-      }
-      // the tide fills the holes in again, slowly
+      // whoever walks over a heap treads it down
+      const zus = S.zus?.();
+      for (const f of [girl, S.riding?.() ? null : uni, zus && zus.out ? zus : null])
+        if (f && f.walking && !(f.lift > 0.05)) sand.tread(f.x - ox, f.z - oz, dt);
+      // the wind fills the holes in again, slowly
       for (const o of [...holes]) {
+        if (dig && dig.o === o) continue;
         o.age += dt;
-        if (o.age > 40) {
-          const k = Math.max(0, 1 - (o.age - 40) / 4);
-          o.g.scale.setScalar(k * (0.8 + o.deep * 0.1));
-          if (k <= 0) {
-            S.root.remove(o.g);
-            holes.splice(holes.indexOf(o), 1);
-          }
-        }
+        if (o.age < LASTS) continue;
+        // (not while a newer one lies right beside it)
+        if (
+          holes.some(
+            q =>
+              q !== o &&
+              q.age < LASTS &&
+              Math.min(
+                ...[
+                  [q.x, q.z],
+                  [q.px, q.pz]
+                ].flatMap(([a, b]) => [Math.hypot(a - o.x, b - o.z), Math.hypot(a - o.px, b - o.pz)])
+              ) < 1.5
+          )
+        )
+          continue;
+        o.gone = (o.gone || 0) + dt;
+        const k = o.gone > 5 ? 1 : 1 - Math.exp(-1.2 * dt);
+        sand.level(o.x - ox, o.z - oz, 1, k);
+        sand.level(o.px - ox, o.pz - oz, 1.05, k);
+        if (k === 1) holes.splice(holes.indexOf(o), 1);
       }
+      sand.step(dt);
       if (box) chestStep(dt);
       if (up) {
         up.t += dt;

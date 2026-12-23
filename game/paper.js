@@ -1952,6 +1952,8 @@ function makeFigure(name, spec0) {
       mesh.customDepthMaterial.map = m;
     }
   };
+  /** one drawing of a pose made ahead */
+  fig.prime = (i, ps) => tex('side', i, ps, 'open').image;
   /** make the standing frame and the walk of every view ahead of time: at once (now) or a few per frame */
   fig.warmUp = now => {
     for (const v of Object.keys(views))
@@ -8653,7 +8655,9 @@ function frame(now) {
               ? Math.floor(f.flossClock / STEP) % FLOSS
               : f.poseName === 'scratch'
                 ? f.scratch || 0
-                : 0,
+                : f.poseName === 'graaf'
+                  ? f.stroke || 0 // (digging: which drawing, and for how long, is the spade's to say: beach2.js)
+                  : 0,
           f.view
         );
         f.sitY =

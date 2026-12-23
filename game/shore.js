@@ -64,6 +64,7 @@ export function slopeShore(S, { sand, south, x0, x1, dry, top }) {
   mat.vertexColors = true;
   mat.userData = {};
   const m = new THREE.Mesh(geo, mat);
+  m.name = 'slope';
   m.userData.live = true; // (its own colours: not glued to the rest of the set)
   m.receiveShadow = true;
   S.root.add(m);
