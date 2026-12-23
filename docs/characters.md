@@ -65,7 +65,7 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | window lady (raamvrouw) | upstairs window | a tap: the rug slips, sails down onto the girl, who walks about as a rug; the next tap: she waters, a flower comes up on the girl's hair (`rug.js`) | own |
 | sill cat (dorpskat) | sill in grandma's gable, above her bench, and the roofs | each tap: on to the next roof (grandma's, the post office, the accordion man's) and back, one at a time; stroked: on the sill it leans until it slides off, hangs, climbs up, on a roof it purrs (`benchlife.js`) | own |
 | postman (postbode) | round of the houses | the lost letters and his cap; then the village's drawing for her house (once), and a fish, a boot, sausages (`postbag.js`) | own |
-| nestlings nestvogel0–2 and their mother (moedervogel) | the pink house's sill, its gable | first tap: one flies a little circle and lands proudly; the next: another flaps, hangs, falls into the flower box below, feet up, a leaf on its head; its mother comes, carries it back by its tuft and nudges it (`nestbirds.js`) | own |
+| nestlings nestvogel0–2 and their mother (moedervogel) | the pink house's sill | first tap: one flies a little circle and lands proudly; the next: another flaps, hangs, falls into the flower box below, feet up, a leaf on its head; its mother flies in from outside the picture, carries it back by its tuft and nudges it (`nestbirds.js`) | own |
 | butterflies | flowers | land on her head when she stands still | own |
 | dolphin (dolfijn) | bridge | leaps over it; tapped in the air it flips | own |
 | fortune teller (waarzegster) | hut | tells what comes next from her ball (being changed 2026-12-22) | own |

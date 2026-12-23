@@ -205,9 +205,10 @@ falls then mother bird comes and puts it back in the nest".
 
 **Built 2026-12-23**, not yet judged by Oscar. Chosen while building (Claude's):
 
-- It falls into the flower box of the window straight below: soft, always the same spot, and nest, box and gable fit one picture. Two
+- It falls into the flower box of the window straight below: soft, always the same spot, and nest and box fit one picture. Two
   feet stick out, then it comes up with a leaf on its head. With a bouquet in the box it comes down before the flowers.
-- The mother is always there, on a step of the same house's gable, so one sees where she comes from. A tap on her is a tap on the nest.
+- The mother is only there for the rescue: she flies in from outside the picture and off out of it again (Oscar, 2026-12-23: "i dont like
+  the mama bird being visible by default. she should only fly by to save her baby bird and then fly off outside of the screen again").
 - After the two it starts again; a tap while they are busy changes nothing. The same by night, and with or without the unicorn.
 - No zoom (Oscar, 2026-12-23: "dont zoom. in general for these interactions that have no story/quest purpose i dont want to zoom"):
   the camera stays as it is, only the sharp part reaches the house. So the birds are a quarter bigger, and they start at once; only
