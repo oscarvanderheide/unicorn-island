@@ -178,6 +178,7 @@ export function dog(S, x, z, theBall = null) {
     const j = job;
     job = null;
     shown = null;
+    mouth.off();
     f.lean = 0;
     f.walking = false;
     still = 0;
@@ -221,7 +222,16 @@ export function dog(S, x, z, theBall = null) {
     if (Math.abs(dx) > 0.1) f.face = Math.sign(dx);
     return false;
   };
-  const hands = { f, run: null, show: fr => (shown = fr), bark, hearts };
+  // (what an errand has it carry, crosswise in its mouth: standing and trotting, and sitting)
+  const mouth = glued(f, fr => (fr < 3 ? [165, 88] : fr === 3 ? [159, 84] : null), 0.17, [0.5, 0.5]);
+  const hands = {
+    f,
+    run: null,
+    show: fr => (shown = fr),
+    bark,
+    hearts,
+    hold: (key, D) => (D ? mouth.set(key, D) : mouth.off())
+  };
   const kennelTap = () => {
     const k = S.kennel;
     if (mode === 'errand' && was === 'follow') endJob('kennel');

@@ -182,7 +182,7 @@ export function postBag(S, o) {
             f.hopV = 1.4;
             it.g.visible = true;
             it.setFrame(0);
-            it.tilt = 0;
+            it.lean = 0;
             if (act.kind === 'brief') sfx.chime();
             else sfx.pop();
             next('up');
@@ -199,7 +199,7 @@ export function postBag(S, o) {
           } else if (act.kind === 'vis') {
             // it wriggles, harder and harder, and with one leap it is back in the bag
             put(it, p, -0.03);
-            it.tilt = Math.sin(t * 24) * (0.15 + t * 0.22);
+            it.lean = Math.sin(t * 24) * (0.15 + t * 0.22);
             if (past(0.5) || past(1.2)) sfx.splash(0.5);
             if (Math.floor(t * 6) !== Math.floor((t - dt) * 6))
               S.confetti(p.x, p.y + 0.1, p.z + 0.1, ['#cfe6ee', '#9cc3db'], 2, S.circleGeo, 1);
@@ -210,8 +210,9 @@ export function postBag(S, o) {
             }
           } else if (act.kind === 'laars') {
             // he looks at it, turns it over, and out comes the water
-            put(it, p, t < 1 ? -0.05 : 0.02);
-            it.tilt = t < 1 ? 0 : -Math.min(2.5, (t - 1) * 7);
+            // (turned round its sole, it hangs down from there: a bit higher then)
+            put(it, p, -0.05 + 0.4 * Math.min(1, Math.max(0, (t - 1) * 3)));
+            it.lean = t < 1 ? 0 : -Math.min(2.5, (t - 1) * 7);
             if (past(1.3)) sfx.splash(0.8);
             if (t > 1.3 && t < 2.2)
               S.confetti(
@@ -229,7 +230,7 @@ export function postBag(S, o) {
             }
           } else {
             put(it, p, -0.42);
-            it.tilt = Math.sin(t * 5) * 0.12;
+            it.lean = Math.sin(t * 5) * 0.12;
             if (past(0.8)) act.dog = callDogLater();
             if (act.dog && t > 1.6) {
               f.hopV = 1;
@@ -256,10 +257,10 @@ export function postBag(S, o) {
             y + (b.y - 0.1 - y) * k + Math.sin(k * Math.PI) * (act.kind === 'vis' ? 0.55 : 0.2),
             z
           );
-          it.tilt += dt * (act.kind === 'vis' ? 9 : 2);
+          it.lean += dt * (act.kind === 'vis' ? 9 : 2);
           if (k >= 1) {
             it.g.visible = false;
-            it.tilt = 0;
+            it.lean = 0;
             sfx.rustle();
             next('laugh');
           }
@@ -287,7 +288,7 @@ export function postBag(S, o) {
               trail.hand[1] + (it.y - trail.hand[1]) * k,
               trail.hand[2] + (it.z - trail.hand[2]) * k
             );
-          it.tilt = Math.sin(trail.t * 6) * (still ? 0.05 : 0.2);
+          it.lean = Math.sin(trail.t * 6) * (still ? 0.05 : 0.2);
           // a stretch with the dog close behind him; then he stops, looks round and gives in
           if (trail.near) trail.close = (trail.close || 0) + dt;
           if (trail.near && (trail.close > 3.2 || eve > 0.72)) {
@@ -314,7 +315,7 @@ export function postBag(S, o) {
             y + (m.y - it.H * 0.8 * it.g.scale.y - y) * k + Math.sin(k * Math.PI) * 0.2,
             z + (m.z + 0.04 - z) * k
           );
-          it.tilt = 0;
+          it.lean = 0;
           if (trail.t > 2.4) it.g.visible = false;
           if (trail.t > 3.2) {
             trail = null;
@@ -338,7 +339,7 @@ export function postBag(S, o) {
             sfx.flutter();
             sheet.setFrame(sheetFrame);
             sheet.g.visible = true;
-            sheet.tilt = 0;
+            sheet.lean = 0;
             fly = { ph: 'open', t: 0 };
           }
         } else if (fly.ph === 'open') {
@@ -353,7 +354,7 @@ export function postBag(S, o) {
             sfx.chime();
             S.confetti(hx, hy + 0.7, hz, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 16, S.heartGeo, 2.2);
           }
-          sheet.tilt = Math.sin(t * 1.6) * 0.025;
+          sheet.lean = Math.sin(t * 1.6) * 0.025;
           if (t > 6) {
             fly = { ph: 'home', t: 0, from: [sheet.x, sheet.y, sheet.z], puff: 0 };
             sfx.whoosh();
@@ -373,7 +374,7 @@ export function postBag(S, o) {
             y + (o.home.y - HANG / 2 - y) * e + Math.sin(k * Math.PI) * 2.6,
             z + (tz - z) * e
           );
-          sheet.tilt = Math.sin(t * 5) * 0.22 * (1 - k);
+          sheet.lean = Math.sin(t * 5) * 0.22 * (1 - k);
           if ((fly.puff -= dt) <= 0) {
             fly.puff = 0.1;
             S.confetti(sheet.x, sheet.y + 0.2, sheet.z, ['#f4a6c4', '#f2c65c', '#f8dde4'], 1, S.heartGeo, 0.4);

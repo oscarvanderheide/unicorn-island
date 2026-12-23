@@ -483,7 +483,7 @@ export const PLEIN = {
     h: 62,
     draw: drawZandrand,
     frames: 1,
-    size: 0.24,
+    size: 0.17,
     still: true,
     thing: true,
     does: ['dug-up sand']

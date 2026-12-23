@@ -2710,8 +2710,8 @@ const sfx = {
     tone(520, 0.07, 'square', 0.022 * v, 1.0);
     setTimeout(() => tone(390, 0.07, 'square', 0.022 * v, 1.0), 90);
   },
-  yip() {
-    tone(700, 0.12, 'triangle', 0.07, 1.5);
+  yip(v = 1) {
+    tone(700, 0.12, 'triangle', 0.07 * v, 1.5);
   },
   burp() {
     tone(150, 0.6, 'square', 0.05, 0.55, 16);
