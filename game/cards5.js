@@ -406,8 +406,8 @@ const DEER = {
 const ICE = {
   // [body down, its turn, the four hooves (far back, far front, near back, near front), the head up or down]
   6: [10, 0, [48, 212], [176, 210], [66, 216], [190, 215], 0],
-  7: [54, 0, [18, 202], [204, 199], [30, 216], [214, 215], 0],
-  8: [30, 0.24, [70, 212], [204, 210], [88, 215], [214, 215], 6],
+  7: [50, 0, [18, 202], [204, 199], [30, 216], [214, 215], 0],
+  8: [30, 0.19, [70, 212], [204, 210], [88, 215], [214, 215], 6],
   9: [-10, 0, [104, 211], [120, 211], [108, 215], [126, 215], -4]
 };
 /** the little string of lights caught in the second reindeer's antlers: its bulbs, on the head as it stands */
@@ -443,6 +443,8 @@ function drawRendier(g, f, lampjes) {
     hop = f === 3,
     fly = f === 4 || f === 5;
   g.save();
+  // (getting up it reaches forward: a little back on its card, or its nose is cut off)
+  if (f === 8) g.translate(-14, 0);
   if (hop) {
     g.translate(70, 214);
     g.rotate(-0.22);

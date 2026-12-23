@@ -39,10 +39,49 @@ function light(color, r, add) {
 /** a point of a figure's card (the drawing's measure) on its paper */
 const onCard = (f, x, y, z = 0.03) => [(x / f.w - 0.5) * f.W, (1 - y / f.h) * f.H, z];
 
+/** While we look closely at one of the reindeer the others stand still, and whoever is in front of it goes a few steps aside.
+ *  `busy(f)` says so every frame; `hold(f, me, dt)`: true while f has to; `legs(f, tick)`: its drawing then, or null */
+const yard = { who: null, t: 0, steps: new Map() };
+const busyNow = f => {
+  yard.who = f;
+  yard.t = performance.now();
+};
+const hold = (S, f, me, dt) => {
+  yard.steps.set(f, false);
+  const o = yard.who;
+  if (!o || o === f || performance.now() - yard.t > 250 || f.perched) return false;
+  me.follow(0);
+  for (const q of [o, S.girl]) {
+    const dx = f.x - q.x,
+      dz = f.z - q.z;
+    if (dz < -0.1 || dz > 3.2 || Math.abs(dx) > 1.7) continue;
+    // (away from them both, or the other way when it cannot)
+    const s = Math.sign(f.x - (o.x + S.girl.x) / 2) || 1;
+    for (const k of [s, -s])
+      if (S.move(f, k * 1.3 * dt, 0)) {
+        f.face = k;
+        yard.steps.set(f, true);
+        break;
+      }
+    break;
+  }
+  return true;
+};
+const legs = (f, tick) => (yard.steps.get(f) ? 1 + (Math.floor(tick / 4) % 2) : null);
+
 /** the first in Santa's row: its nose is a lamp. A tap and it is on, and it squints at it; tapped again it blinks. The nose is
  *  the red one the girl looks for (santa() in snow.js): before she has found it, it pushes and pushes, and only a spark comes */
 export const lampNose = (S, evening) => (f, me) => {
-  const halo = light('#ff5a5a', 0.42),
+  // (the lamp itself on top, or its own glow veils it)
+  const core = new THREE.Mesh(
+    new THREE.CircleGeometry(0.075, 20),
+    new THREE.MeshBasicMaterial({ color: '#ff3b30', toneMapped: false, transparent: true, opacity: 0 })
+  );
+  core.position.set(...onCard(f, 222, 132, 0.05));
+  core.raycast = () => {};
+  core.visible = false;
+  f.mesh.add(core);
+  const halo = light('#ff5a5a', 0.33),
     pool = light('#ff6a5e', 1.7);
   halo.position.set(...onCard(f, 222, 132, 0.04));
   f.mesh.add(halo);
@@ -66,7 +105,7 @@ export const lampNose = (S, evening) => (f, me) => {
       mode = null;
       lit = glow = 0;
       f.lean = 0;
-      halo.visible = pool.visible = false;
+      halo.visible = pool.visible = core.visible = false;
     },
     tap() {
       if (mode && !(mode === 'on' && t > 0.5)) return;
@@ -93,8 +132,8 @@ export const lampNose = (S, evening) => (f, me) => {
           : mode === 'on' || flash()
             ? 13
             : has()
-              ? 10 + (f.walking ? 1 + (Math.floor(tick / 4) % 2) : 0)
-              : null,
+              ? 10 + (f.walking ? 1 + (Math.floor(tick / 4) % 2) : legs(f, tick) || 0)
+              : legs(f, tick),
     step(dt) {
       t += dt;
       const was = lit;
@@ -103,11 +142,13 @@ export const lampNose = (S, evening) => (f, me) => {
       const want = mode === 'blink' ? (flash() ? 1 : 0) : lit > 0 ? 1 : 0;
       glow += (want - glow) * Math.min(1, dt * 14);
       const eve = evening();
-      halo.visible = pool.visible = glow > 0.03 && f.g.visible;
-      halo.material.opacity = glow * (0.55 + 0.35 * eve);
-      pool.material.opacity = glow * (0.3 + 0.45 * eve);
+      halo.visible = pool.visible = core.visible = glow > 0.03 && f.g.visible;
+      core.material.opacity = glow;
+      halo.material.opacity = glow * (0.55 + 0.1 * eve);
+      pool.material.opacity = glow * (0.3 + 0.3 * eve);
       pool.position.set(f.x - ox + f.face * 0.95, (f.y || 0) + 0.075, f.z - oz + 0.25);
-      if (!mode) return false;
+      if (!mode) return hold(S, f, me, dt);
+      busyNow(f);
       closer(S, f, { ly: 0.6, span: 5.8 });
       if (mode === 'on' && t > 1.7) {
         mode = null;
@@ -142,7 +183,10 @@ export const lampNose = (S, evening) => (f, me) => {
  *  with all six on they play their tune, and later they go out one after the other */
 export const fairyLights = S => (f, me) => {
   const lamps = LAMPJES.map(([, , c], i) => {
-    const dot = new THREE.Mesh(new THREE.CircleGeometry(0.05, 14), new THREE.MeshBasicMaterial({ color: c })),
+    const dot = new THREE.Mesh(
+        new THREE.CircleGeometry(0.05, 14),
+        new THREE.MeshBasicMaterial({ color: c, toneMapped: false })
+      ),
       halo = light(c, 0.13);
     dot.raycast = () => {};
     dot.visible = false;
@@ -163,9 +207,10 @@ export const fairyLights = S => (f, me) => {
       l.dot.visible = l.on;
       l.halo.visible = l.on || l.k > 0.05;
       const [x, y] = lampjeAt(l.i, frame),
-        p = onCard(f, x, y, 0.03);
+        p = onCard(f, x, y, 0.04);
       l.dot.position.set(...p);
-      l.halo.position.set(p[0], p[1], 0.035);
+      // (its glow behind it: in front it made the bulb pale)
+      l.halo.position.set(p[0], p[1], 0.03);
       l.dot.scale.setScalar(1 + 0.25 * Math.max(0, l.k - 1));
       l.halo.material.opacity = Math.min(0.8, 0.42 * l.k);
       l.halo.scale.setScalar(0.8 + 0.45 * l.k);
@@ -205,7 +250,7 @@ export const fairyLights = S => (f, me) => {
       }
       if (count() === lamps.length) tune = 0;
     },
-    frame: () => null,
+    frame: tick => legs(f, tick),
     step(dt) {
       if (tune >= 0) {
         // (after the last one's own note: up and down once, each jumping up in brightness as it sounds)
@@ -231,10 +276,11 @@ export const fairyLights = S => (f, me) => {
       for (const l of lamps) l.k += ((l.on ? 1 : 0) - l.k) * Math.min(1, dt * 5);
       draw(f.frame <= 5 ? f.frame : 0);
       if (still > 0 || tune >= 0) {
+        busyNow(f);
         closer(S, f, { ly: 0.75, span: 5.4 });
         return true;
       }
-      return false;
+      return hold(S, f, me, dt);
     }
   };
 };
@@ -247,6 +293,7 @@ export const slippery = (S, ice) => (f, me) => {
     tx = 0,
     turns = 0,
     falls = 0,
+    pace = false, // it is walking (candy.js puts `f.walking` off while it does this)
     dir = 1;
   const go = m => {
     mode = m;
@@ -279,9 +326,9 @@ export const slippery = (S, ice) => (f, me) => {
     },
     frame: tick =>
       !mode
-        ? null
+        ? legs(f, tick)
         : mode === 'to'
-          ? f.walking
+          ? pace
             ? 1 + (Math.floor(tick / 4) % 2)
             : 0
           : mode === 'wobble'
@@ -294,8 +341,9 @@ export const slippery = (S, ice) => (f, me) => {
                 ? 8
                 : 9,
     step(dt) {
-      if (!mode) return false;
+      if (!mode) return hold(S, f, me, dt);
       t += dt;
+      busyNow(f);
       closer(S, mode === 'to' ? { x: (f.x + ice.x) / 2, z: ice.z } : f, { ly: 0.4, span: 6, reach: 7 });
       if (mode === 'to') {
         const dx = tx - f.x,
@@ -303,13 +351,13 @@ export const slippery = (S, ice) => (f, me) => {
           d = Math.hypot(dx, dz);
         if (d > 0.08) {
           const s = Math.min(d, 1.05 * dt);
-          f.walking = S.move(f, (dx / d) * s, (dz / d) * s);
+          pace = S.move(f, (dx / d) * s, (dz / d) * s);
           if (Math.abs(dx) > 0.05) dir = f.face = Math.sign(dx);
-        } else f.walking = false;
+        } else pace = false;
         if (d <= 0.08) {
           go('wobble');
           S.sfx.squeeze();
-        } else if (t > 9 || (!f.walking && t > 0.3)) {
+        } else if (t > 9 || (!pace && t > 0.3)) {
           mode = null;
           me.hum();
         }

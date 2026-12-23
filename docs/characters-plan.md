@@ -89,6 +89,27 @@ plays, `closer()` brings the camera nearer if she is near. What differs from the
 - **Mother and chick**: the chick climbs on her feet and is walked along on them; tapped, it tries the same with the girl's feet.
 - Leave: Santa.
 
+**Built** (2026-12-23), all seven, in `game/snow-jokes.js`. The reindeer are wanderers and take one as their `joke`; the penguins keep
+their own ways in `snow.js` and are left alone while they have a `joke`. What differs from the ideas above, or is good to know:
+
+- The lamp nose is Santa's lost red nose. Before she has found it the reindeer pushes and pushes and only a spark comes; from then
+  on it always wears the red one and a tap turns it on, by day too, for about twelve seconds.
+- The fairy lights: six, on a scale that sounds well in any order; all six on they play a tune, then go out one by one. They sit on
+  the head through walking and turning, and burn in the sleigh's flight.
+- The four sliding legs happen on a frozen puddle under a leaking trough in Santa's yard (new), not on the pond: that is far off and the
+  penguins'. A tap while it lies there spins it once more. When she stands on the puddle, or it cannot get there: the old hop.
+- While we look closely at one reindeer or penguin, the others stand still, and whoever is in front steps aside.
+- Skittles: only penguins near and free join in, the mother and chick too; nobody is put down, everybody waddles to its place. The lane is
+  looked for where she and the unicorn do not stand in it or in front of it.
+- The pebble: three sizes, the last rolled along. She holds it like anything else in her hands; a tap on it or on her puts it down, a
+  tap on a penguin gives it. With her hands full it stays where it lies.
+- The one in her step walks behind the unicorn when that is with her. Caught twice, further than 13 m from the camp, on a ride or after
+  50 seconds it goes home by itself.
+- During Santa's search all penguins only flap, as before: the chick has the nose.
+- Snowballs, ducking, the pond slide, picking up: as they were. The mother used to stand still in the igloo's doorway (just inside its wall);
+  she walks out now, and idle penguins no longer stop in front of each other.
+- Tests: `t-sneeuw-look.mjs` (films each), `t-sneeuw-break.mjs` (broken off halfway, the pebble, no unicorn).
+
 ## 4. Castle (kasteel, kasteelzaal)
 
 - **Mill mouse**: falls into the flour sack and comes out white, only two eyes; it frightens itself in the mill's window.

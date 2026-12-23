@@ -6,9 +6,9 @@
 //                  opens it (a teddy, a train or a drum pops out); a tap on her unicorn and it opens it
 //   the sleigh     a tap and she gets in, her unicorn behind her, Santa in front; the reindeer pull it up into the sky and
 //                  fly her home to the village, the camera wide and to the side; they drop her by the fountain and fly back
-//   reindeer       wander by the sleigh; a tap: a happy hop, jingle bells, and it trots after her a little way
-//   penguins       waddle round the igloos, now and then off to the pond to slide across it on their bellies. A tap: they
-//                  flap and slide. A mother and her chick go in and out of the big igloo
+//   reindeer       wander by the sleigh; each its own when tapped (snow-jokes.js), and it trots after her a little way
+//   penguins       waddle round the igloos, now and then off to the pond to slide across it on their bellies. A tap:
+//                  each its own (snow-jokes.js). A mother and her chick go in and out of the big igloo
 //   the big tree   a Christmas tree with baubles, a garland and a star. A tap: its lights twinkle on to a tune
 //   the snowman    she builds it, a ball at a time: big, middle, head, a face, arms and a scarf, a hat
 //   snowballs      a tap on the heap: she makes one. With a snowball in her hands every tap throws it there, in a real

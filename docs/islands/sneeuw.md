@@ -16,7 +16,7 @@ been written down yet.
 | --- | --- | --- | --- |
 | The landing and the way in | A path through a fir wood, from the shore to the village tree | **Landing**, trodden snow: two ice lanterns. **Way**, winding: firs in groves either side, a lost present under one of them | the first look at the tree |
 | The square | A village square with its Christmas tree. No keeper seen; Santa's presents | **Tree**, a round of trodden snow: presents at its foot, an ice lantern where each way leaves. **Behind**: three drifts and the north bank with firs | walking round the tree |
-| Santa's yard | Santa's workshop. Santa stands by the door | **Workshop**, snow: wreath, holly either side of the front, Santa. **Sleigh**, west of it: presents aboard. **Reindeer**: three, walking loose south of the sleigh, with no stall, hay or trough | the sleigh ride |
+| Santa's yard | Santa's workshop. Santa stands by the door | **Workshop**, snow: wreath, holly either side of the front, Santa. **Sleigh**, west of it: presents aboard. **Trough**, south-west of the front: the reindeer's water, frozen, icicles where it leaks and a frozen puddle before it; three reindeer walking loose round it | the sleigh ride |
 | The snowball yard | A place for snowball fights. **No keeper** | **Heap**, a pale round of trodden snow: snowballs, the fort of six low blocks at its south-east. **Snowman**, at the round's far west side: the first ball, waiting to be built up | throwing, and rolling the snowman |
 | The igloo camp | The penguins' village | **Three igloos**, one trodden floor: the penguins, their way down to the ice | waddling after the penguins |
 | The ice | A frozen pond, the penguins' slide | **Ice**: reeds at the west and east ends, dry grass and snowdrops on the rim, the birdwatcher in a drift on the north side | sliding |
@@ -41,9 +41,10 @@ been written down yet.
 | Santa's red workshop | (-9.6, -8.1), the green door at (-10.35, -6.9) | the door into the Christmas house (`S.door('kersthuis')`); `t-paper-kersthuis` walks there from place `santa` |
 | Santa | (-7.7, -5.4), by his door | presents (`santa`); place `santa`; camera `werkplaats` |
 | The sleigh | (-13.2, -4.4); the reindeer line up east of it, up to 4.8 | a tap: she flies home to the village (`sleigh`); place `sleigh` |
-| Three reindeer | wandering round (-12, -1.5) | a hop and a jingle; places `reindeer`, `west` |
+| Three reindeer | wandering round (-12, -1.5) | a lamp nose, fairy lights, sliding on the puddle (`snow-jokes.js`); places `reindeer`, `west` |
+| The trough and its puddle | (-9.0, -1.85); the puddle (-9.3, -0.8) | one reindeer slides there |
 | Three igloos | (10.2, -7.4) big, (13.7, -4.9), (6.6, -8.6) | the penguins' camp; the mother and chick go in at the big one; place `igloos`; camera `iglo` |
-| Penguins | waddle in (7.6..13.6, -5.2..-3.0), slide onto the pond from (8.2..11.0, -1.6) | belly slides (`penguins`); place `penguins` |
+| Penguins | waddle in (7.6..13.6, -5.2..-3.0), slide onto the pond from (8.2..11.0, -1.6) | belly slides (`penguins`), and one joke each (`snow-jokes.js`); place `penguins` |
 | The frozen pond | (9.6, 1.0), 7 by 4 | gliding (`iceGlide`); place `pond`; camera `ijsbaan` |
 | The snowball yard | trodden round (-8.8, 2.8), the heap (-7.6, 3.6), a fort of six blocks on its south-east; no firs south of it to (-12, 9.8), so none stands between the camera and the heap (Oscar, 2026-12-02: the snowballs were hard to tap behind the trees) | snowballs (`snowballs`); spot `sneeuwhoop`; place `heap`; `t-paper-sisters` stands her at the heap + (1.2, 0.7) |
 | The snowman | (-11.6, 1.5) | built a ball at a time (`snowman`); spot `sneeuwpop`; place `snowman` |

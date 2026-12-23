@@ -51,7 +51,6 @@ export default async function (t) {
   });
   // picked up in the middle of each
   await part('pick', async () => {
-    const held = `!!${F('pinguin')}.held || !!${F('pinguin')}.perched`;
     for (const [who, wait] of [['pinguin', 3600], ['pinguin2', 1000], ['pinguin3', 1500], ['pinguinkuiken', 1500]]) {
       await out();
       await by(who, 0.7, 0.3);
@@ -63,7 +62,6 @@ export default async function (t) {
       ok(`${who} let go (${did})`, !s.jokes[['pinguin', 'pinguin2', 'pinguin3', 'pinguin4', 'pinguinkuiken'].indexOf(who)]);
       await calm();
     }
-    void held;
   });
   // the pebble: with the hands full, given to another, carried off the island's camp
   await part('stone', async () => {
@@ -100,15 +98,16 @@ export default async function (t) {
     ok('the follower goes home', (await st()).jokes[2] !== 'follow');
     await out();
     await by('pinguinkuiken', 0.8, 0.3);
+    console.log(JSON.stringify([await pos('pinguinkuiken'), await pos('girl'), (await st()).family]));
     await tap('pinguinkuiken');
     ok('the chick gets on her feet', await until(async () => (await st()).ride === 'on girl'));
+    console.log(JSON.stringify([await pos('pinguinkuiken'), await pos('girl'), await st()]));
     await t.shot('tmp-shots/b-feet.png');
     await t.ev(`__p.placeAt(...__p.places('sneeuw').santa)`);
     await t.sleep(800);
     ok('and off again', await until(async () => !(await st()).ride));
-    const c = await pos('pinguinkuiken'), p = await t.ev(`__p.places('sneeuw').igloos`);
+    const c = await pos('pinguinkuiken');
     ok('the chick is on its way or home', c.vis || (await st()).family === 'in');
-    void p;
   });
   // the reindeer: everything lit, then off with the sleigh is in t-paper-santa; here only taps
   await part('deer', async () => {
@@ -123,6 +122,43 @@ export default async function (t) {
     const d = await Promise.all(['rendier', 'rendier2', 'rendier3'].map(pos));
     console.log(JSON.stringify(d.map(q => [q.fr, q.fl])));
     ok('no deer left lying', d.every(q => ![6, 7, 8].includes(q.fr)));
+  });
+  // no unicorn (she cannot get here without it, but everything has to work all the same)
+  await part('nouni', async () => {
+    await t.ev(`__p.story('Morning: looking for the egg')`);
+    await t.sleep(3500);
+    const s = await t.ev(`(() => { dispatchEvent(new Event('pagehide')); const s = JSON.parse(localStorage['eh-paper-save-test']);
+      s.isle = 'sneeuw'; s.where = [18.8, -98.9];
+      return btoa(unescape(encodeURIComponent(JSON.stringify(s)))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, ''); })()`);
+    await t.go(`http://127.0.0.1:${process.env.SERVE || 8854}/game/?test&load=${s}`);
+    for (let i = 0; i < 60 && !(await t.ev('!!window.__p')); i++) await t.sleep(250);
+    await t.sleep(3000);
+    console.log(await t.ev(`JSON.stringify([${F('unicorn')}?.g.visible, ${F('unicorn')}?.away, __p.info().set, __p.info().stage])`));
+    await by('pinguin3', 1.0, 0.4);
+    await tap('pinguin3');
+    await t.sleep(700);
+    const g = await pos('girl');
+    await t.ev(`__p.walkTo(${g.x - 3}, ${g.z + 0.3})`);
+    await t.sleep(1800);
+    await t.shot('tmp-shots/n-follow.png');
+    const a = await pos('pinguin3'), b = await pos('girl');
+    ok('it follows right behind her', (await st()).follows && Math.hypot(a.x - b.x, a.z - b.z) < 1.6);
+    await t.sleep(2200);
+    ok('it looks at the sky when she stops', (await st()).stops > 0);
+    await t.shot('tmp-shots/n-sky.png');
+    await tap('pinguin3');
+    await t.sleep(900);
+    await tap('pinguin3');
+    await calm();
+    await by('pinguin', 1.2, 0.8);
+    await tap('pinguin');
+    ok('skittles', await until(async () => (await st()).strikes > 0, 25));
+    await t.ev(`__p.placeAt(...__p.places('sneeuw').reindeer)`);
+    await t.sleep(800);
+    await tap('rendier');
+    await t.sleep(5000);
+    await t.shot('tmp-shots/n-ice.png');
+    ok('the slippery one', (await t.ev(`__p.toy('rendier')`)).falls > 0);
   });
   console.log(bad.length ? 'BAD ' + bad.join(' | ') : 'ALL OK');
 }

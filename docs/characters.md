@@ -161,8 +161,8 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | Who | Now | Is |
 | --- | --- | --- |
 | Santa | quest, present, laughs | own |
-| reindeer 1–3 | hop, jingle, follow | hop ⧉ |
-| penguins 1–4 and chick | flap, slide, duck for snowballs | thin ⧉ |
+| reindeer 1–3 | the nose is a lamp (once found); six fairy lights in the antlers, a note each; four legs slide apart on the frozen puddle | own |
+| penguins 1–4 and chick | skittles; brings a pebble; walks in her step and looks at the sky; the chick rides on its mother's or the girl's feet; all duck for snowballs | own |
 
 ## Under water (duik, vijverduik, diepzee)
 
