@@ -34,6 +34,8 @@ big trees with it), fruit trees (moved to the wheel), the loose apples and the d
 **Build order:** the flower table alone in a small test page first (`physical-toy-design`); then land, hedge, greenhouse
 and planting; then the apple run and the woman; then bouquets and window boxes. Oscar looks after each.
 
+**Gone again (2026-12-24):** the apple run, its water wheel and the juice press it became. The mud kitchen stands there now: [dorp-mudkitchen-plan.md](dorp-mudkitchen-plan.md).
+
 ## Laid out anew (2026-12-23): greenhouse west, flower bed, the lady without her basket
 
 Oscar: "the flower lady should not have the basket. she should stand more to the southeast, right of where our girl is. the

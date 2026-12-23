@@ -1,15 +1,29 @@
-# The village's mud kitchen: design (2026-12-23, drawings only, nothing built)
+# The village's mud kitchen: design (2026-12-23) and what is built
 
 Oscar, of the juice press: "it looks really low effort. the interaction feels kinda meh ... i want something open ended
 play. my kids like mixing ingredients together. a witch pot doesnt really fit the style of the starting island". Of three
-ideas he took this one: "yeaah mud kitchen sounds great". It takes the place of the press, its trough and its funnel. He
-has not yet said yes to these drawings.
+ideas he took this one: "yeaah mud kitchen sounds great". It took the place of the press, its trough and its funnel.
+
+## Built (2026-12-24): the tub, to try how stirring feels
+
+Oscar, of the second drawings: "ok. not sure what the purpose of the water wheel is anymore". So the wheel and its pool are gone,
+and the bucket is dipped in the brook. `game/mudtub.js` (tub, mud, heap, bucket, bench), `game/fruitcrates.js` (the two crates),
+test `tests/t-dorp-mudtub.mjs`.
+
+- **Stirring** is the only thing a finger does on the mud. More water: thinner, it swirls on after the finger and closes again. More
+  earth: stiff, the furrow stays. The colours really run through each other (`mudFlow`), and slowly become one.
+- **In it goes** by finger, let go over the tub, or by a tap (a tap throws it in by itself): earth, water, the finds on the bench, fruit
+  from the crates or off the grass. What she holds, fruit or a flower, goes in with a tap on the tub.
+- **In the mud** apples, pears and stones sink a good way, leaves and flowers float. Fruit bleeds red or yellow; a flower falls apart
+  into its petals. A tap on a thing: out it jumps. A tap on bare mud: a poke.
+- Too full: it runs over the edge. Nothing is kept between visits, and nothing is right or finished.
+- **Not built yet:** the basin and the cakes, and who gets one. That waits until Oscar has tried the stirring.
 
 ## Second round (2026-12-23), after Oscar saw the first drawings
 
 Oscar: "i see like zoomed in views? i dont want it to be like a game room but something in the actual island view. and there should
 be some stuff like crates of fruit and the mud kitchen itself feels kinda small". **This replaces every closer camera, the
-table and the big bowl on it below.** He has not said yes to it yet.
+table and the big bowl on it below.** He said ok to it, without the wheel.
 
 ![mixing, in the island view](dorp-mudkitchen-island1.jpg)
 ![a cake turned out, the same view](dorp-mudkitchen-island2.jpg)
@@ -17,7 +31,7 @@ table and the big bowl on it below.** He has not said yes to it yet.
 - **The camera never moves closer.** All of it happens in the area's ordinary shot, and she can walk off at any moment.
 - **A big old tub on the ground** instead of a bowl on a table: a quarter of the screen wide (about 178 points at 750), so a finger
   stirs in it right there. The girls stand at its far side.
-- **Round it:** two big open crates of apples and pears, the heap of earth, the bucket under the wheel, a low bench with loose finds.
+- **Round it:** two big open crates of apples and pears, the heap of earth, the bucket, a low bench with loose finds.
 - **Cakes:** the tub is too big to tip, so a small basin from the bench is dipped in it and turned over on the bench. The mud in
   the tub stays as they made it.
 - How the mud behaves, bleeds and holds things, and who gets a cake, stays as below. Reactions must read at this size: whole-body ones.
