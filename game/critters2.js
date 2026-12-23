@@ -478,7 +478,18 @@ export function turtle(S, x, z, spots, loads = () => false) {
       if (look > 0) {
         look -= dt;
         if (!S.playing() && aboard() && Math.hypot(girl.x - f.x, girl.z - f.z) < 4.5)
-          S.lens({ anchor: true, span: 5.6, tall: 4.4, rise: 0.34, ax: f.x, az: f.z + 0.3, fx: 0.3, fz: 0.3, ly: -0.05, min: 3.6 });
+          S.lens({
+            anchor: true,
+            span: 5.6,
+            tall: 4.4,
+            rise: 0.34,
+            ax: f.x,
+            az: f.z + 0.3,
+            fx: 0.3,
+            fz: 0.3,
+            ly: -0.05,
+            min: 3.6
+          });
       }
       if (cm === 'dug') {
         cf = 0;
@@ -567,10 +578,11 @@ export function turtle(S, x, z, spots, loads = () => false) {
         else if (t > 0.6) {
           // (round her and her unicorn when they stand in its way: first aside, on our side of them, then past)
           const way = Math.sign(dx),
-            block = [girl, S.uni].find(o => {
-              const ox = (o.x - f.x) * way;
-              return o.g.visible && Math.abs(f.z - o.z) < 0.62 && ox > -0.75 && ox < 1.2 && Math.abs(dx) > 0.3;
-            }) && S.free(f.x, f.z + 0.3),
+            block =
+              [girl, S.uni].find(o => {
+                const ox = (o.x - f.x) * way;
+                return o.g.visible && Math.abs(f.z - o.z) < 0.62 && ox > -0.75 && ox < 1.2 && Math.abs(dx) > 0.3;
+              }) && S.free(f.x, f.z + 0.3),
             v = block ? 0.12 : 0.45;
           f.x += (dx / d) * Math.min(d, v * dt);
           if (block) f.z += 0.5 * dt;
@@ -670,6 +682,7 @@ export function flamingo(S, x, z, name = 'flamingo', kind = 'legs') {
     friend = null,
     due = -1,
     next = null;
+  const home = [f.x, f.z]; // (put down somewhere else there is no jelly under her)
   const start = row => {
     if (t >= 0) return false;
     t = 0;
@@ -708,7 +721,13 @@ export function flamingo(S, x, z, name = 'flamingo', kind = 'legs') {
         cross = at => was < at && t >= at;
       t += dt;
       if (shows && (act === LEGS || act === NECK))
-        closer(S, f, act === NECK ? { reach: 6, span: 4.4, tall: 3.2, rise: 0.18, ly: 0.62 } : { reach: 6, span: 5.4, tall: 3.8, rise: 0.22, ly: 0.4 });
+        closer(
+          S,
+          f,
+          act === NECK
+            ? { reach: 6, span: 4.4, tall: 3.2, rise: 0.18, ly: 0.62 }
+            : { reach: 6, span: 5.4, tall: 3.8, rise: 0.22, ly: 0.4 }
+        );
       if (act === LEGS) {
         for (const at of [0.6, 1.15, 1.6]) if (cross(at)) sfx.blub();
         if (cross(1.95)) {
@@ -717,6 +736,7 @@ export function flamingo(S, x, z, name = 'flamingo', kind = 'legs') {
         }
         if (cross(2.3)) {
           sfx.boing();
+          if (Math.hypot(f.x - home[0], f.z - home[1]) > 1.2) return;
           sfx.splash(0.6);
           me.splash?.(f.x, f.z);
           S.confetti(f.x, (f.y || 0) + 0.2, f.z + 0.1, ['#f55485', '#ff94ad', '#c33767'], 14, undefined, 2);

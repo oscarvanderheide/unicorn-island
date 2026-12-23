@@ -228,6 +228,7 @@ export function candySteps(S, flamingos) {
       z = S.girl.z - oz;
     const grounded = Math.abs(S.girl.y || 0) < 0.35;
     for (const ripple of ripples) ripple(dt);
+    falls.length = 0;
     const n = Math.max(1, Math.ceil(dt * 90));
     for (let i = 0; i < n; i++) {
       roll(x - dip.position.x, z - dip.position.z, dt / n, grounded);

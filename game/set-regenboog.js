@@ -1003,7 +1003,7 @@ export default {
       ],
       [
         [-7.9, -1.8],
-        [-6.2, -1.2],
+        [-6.6, -1.2],
         [-8.4, -3.0]
       ]
     ]);
@@ -1030,11 +1030,16 @@ export default {
         sugarTrail(S)
       ),
       suikervogels: sugarBirds(S, PERCH_BIRDS, 3),
-      lollyslak: lollySnail(S, [
-        [-22.2, 21.9],
-        [-20.4, 22.3],
-        [-21.4, 22.9]
-      ], 'lollyslak', atHome(S)),
+      lollyslak: lollySnail(
+        S,
+        [
+          [-22.2, 21.9],
+          [-20.4, 22.3],
+          [-21.4, 22.9]
+        ],
+        'lollyslak',
+        atHome(S)
+      ),
       spekschaap1: lambs[0],
       spekschaap2: lambs[1],
       vlinder1: butterfly(S, -6.4, 12.2, 'snoepvlinder1', '#f7a8c8', '#fff0a6'),

@@ -37,14 +37,22 @@ export const alpaca = (S, spots, name = 'alpaca', joke) =>
 export function candyFloss(S, x, z) {
   const { sfx } = S;
   let t = -1;
-  const me = vendor(S, 'suikerspin', 'spin', x, z, { rest: 0, make: 0, give: 1, wave: 2 }, {
-      again() {
-        if (t >= 0) return;
-        t = 0;
-        sfx.lick();
-        S.confetti(f.x + 0.2, (f.y || 0) + 1.25, f.z + 0.1, ['#ffb3bd', '#f8c3da', '#ec5f98'], 7, undefined, 1.2);
+  const me = vendor(
+      S,
+      'suikerspin',
+      'spin',
+      x,
+      z,
+      { rest: 0, make: 0, give: 1, wave: 2 },
+      {
+        again() {
+          if (t >= 0) return;
+          t = 0;
+          sfx.lick();
+          S.confetti(f.x + 0.2, (f.y || 0) + 1.25, f.z + 0.1, ['#ffb3bd', '#f8c3da', '#ec5f98'], 7, undefined, 1.2);
+        }
       }
-    }),
+    ),
     { f, step } = me,
     act = f.act;
   // (0.8 s it only has it; then it twirls the end, three times)
@@ -94,7 +102,9 @@ export function wanderer(S, spec, spots, name, say, joke) {
     hums = 0,
     // an errand (sugar.js): [x, z] in the world's measure to walk to, and what to do there
     job = null,
-    stuck = 0;
+    stuck = 0,
+    // (seconds spent walking round her on this stretch)
+    round = 0;
   const hum = () => {
     happy = 1.2;
     follow = 5;
@@ -116,6 +126,11 @@ export function wanderer(S, spec, spots, name, say, joke) {
     hums++;
     act.tap();
   };
+  // (the candy ones, with a joke, walk round the girl and the unicorn: who stands in the way at x, z)
+  const inFront = (x, z) =>
+    [girl, S.uni].find(
+      o => o && !o.away && o.g.visible && Math.abs(o.z - z) < 0.45 && Math.abs(o.x - x) < (o.W + f.W) * 0.4
+    );
   f.act = tick =>
     f.setFrame(
       (happy > 0 ? null : act?.frame(tick)) ?? (happy > 0 ? 3 : f.walking ? 1 + (Math.floor(tick / 4) % 2) : 0)
@@ -134,7 +149,7 @@ export function wanderer(S, spec, spots, name, say, joke) {
     /** send it to x, z (the world's measure); `there` when it has come. Nothing (null): the errand is off */
     send(x, z, there) {
       job = x === null ? null : { x, z, there };
-      stuck = 0;
+      stuck = round = 0;
     },
     step({ dt }) {
       happy = Math.max(0, happy - dt);
@@ -159,16 +174,18 @@ export function wanderer(S, spec, spots, name, say, joke) {
         }
         if (follow <= 0 && (wait -= dt) < 0) {
           at = (at + 1) % P.length;
+          round = 0;
           wait = 2 + Math.random() * 3;
         }
         return;
       }
-      const v = (follow > 0 ? 2.2 : 0.7) * dt,
-        sx = (dx / d) * Math.min(d, v),
+      const v = (follow > 0 ? 2.2 : 0.7) * dt;
+      let sx = (dx / d) * Math.min(d, v),
         sz = (dz / d) * Math.min(d, v);
-      // (another wanderer in the way, and getting closer: off to the next spot instead, after a little wait)
+      // (another wanderer in the way, and getting closer: off to the next spot instead, after a little wait; the candy ones
+      //  stop short of each other when they trot after her, too)
       if (
-        follow <= 0 &&
+        (follow <= 0 || act) &&
         !job &&
         inTheWay(f, f.x + sx, f.z + sz) &&
         inTheWay(f, f.x + sx * 8, f.z + sz * 8) &&
@@ -178,6 +195,21 @@ export function wanderer(S, spec, spots, name, say, joke) {
         at = (at + 1) % P.length;
         wait = 1 + Math.random() * 2;
         return;
+      }
+      // (along the edge of the room she takes up; when she stands right where it has to be, straight on after a while)
+      const o = act && follow <= 0 && stuck < 1 && round < 4 && !inFront(f.x, f.z) && inFront(f.x + sx, f.z + sz);
+      if (o) {
+        round += dt;
+        if (Math.abs(o.z - f.z) >= 0.45) {
+          sx = f.x < o.x ? -v : v;
+          sz = 0;
+        } else if (Math.abs(dz) > 0.3) {
+          sx = 0;
+          sz = Math.sign(dz) * v;
+        } else {
+          sx = 0;
+          sz = f.z < o.z ? -v : v;
+        }
       }
       f.walking = S.move(f, sx, sz);
       if (Math.abs(dx) > 0.05) f.face = Math.sign(dx);
@@ -448,7 +480,11 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
     if (knot >= 0 || dancing || full >= 0) return;
     // (she stands where they would run, or the two are not across from each other just now: the cheer)
     // (they start from wherever they are in their round, opposite each other)
-    if (Math.cos(kids[1].a - kids[0].a) > -0.9 || [girl, S.uni].some(f => f && !f.away && Math.hypot(f.x - ox, f.z - oz) < r + 0.35)) return cheer();
+    if (
+      Math.cos(kids[1].a - kids[0].a) > -0.9 ||
+      [girl, S.uni].some(f => f && !f.away && Math.hypot(f.x - ox, f.z - oz) < r + 0.35)
+    )
+      return cheer();
     knot = 0;
     for (const k of kids) {
       k.from = k.a;
@@ -525,10 +561,10 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
   // ("In and Out the Dusty Bluebells", the old ring game of weaving in and out under the arms, Oscar 2026-12-18: "use
   //  another song"; its first lines and the "tippy tippy tappy" ending, a note a beat)
   const TUNE = [
-    784, 784, 659, 784, 880, 784, 659, 523, 587, 659, 587, 523, 440, 392, 392, 392,
-    784, 784, 659, 784, 880, 784, 659, 523, 587, 659, 587, 392, 523, 523, 523, 523,
-    659, 659, 659, 659, 587, 587, 587, 587, 523, 587, 659, 587, 523, 523, 523, 523
-  ],
+      784, 784, 659, 784, 880, 784, 659, 523, 587, 659, 587, 523, 440, 392, 392, 392, 784, 784, 659, 784, 880, 784, 659,
+      523, 587, 659, 587, 392, 523, 523, 523, 523, 659, 659, 659, 659, 587, 587, 587, 587, 523, 587, 659, 587, 523, 523,
+      523, 523
+    ],
     BEAT = 0.3,
     DANCE = TUNE.length * BEAT;
   const dance = {
@@ -651,7 +687,17 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
   return {
     kids: kids.map(k => k.f),
     pole,
-    state: () => ({ cheers, dancing, rounds, knots, knot: knot >= 0, bow: bow.visible, full: full >= 0, spat, at: kids.map(k => [k.f.x, k.f.z]) }),
+    state: () => ({
+      cheers,
+      dancing,
+      rounds,
+      knots,
+      knot: knot >= 0,
+      bow: bow.visible,
+      full: full >= 0,
+      spat,
+      at: kids.map(k => [k.f.x, k.f.z])
+    }),
     step({ dt }) {
       t += dt;
       ball.userData.turn(S, { position: pole.position, rotation: ball.rotation });
@@ -673,10 +719,17 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
       if (knot >= 0) {
         const was = knot;
         knot += dt;
-        wound = knot < WIND ? soft(knot / WIND) : knot < WIND + STARE ? 1 : 1 - soft(Math.min(1, (knot - WIND - STARE) / BACK));
+        wound =
+          knot < WIND
+            ? soft(knot / WIND)
+            : knot < WIND + STARE
+              ? 1
+              : 1 - soft(Math.min(1, (knot - WIND - STARE) / BACK));
         const k = Math.min(1, Math.max(0, (wound - 0.45) / 0.5));
         bow.visible = k > 0.02;
-        bow.scale.setScalar(Math.max(0.02, knot > WIND && knot < WIND + 0.4 ? 1 + 0.12 * Math.sin(((knot - WIND) / 0.4) * Math.PI) : k));
+        bow.scale.setScalar(
+          Math.max(0.02, knot > WIND && knot < WIND + 0.4 ? 1 + 0.12 * Math.sin(((knot - WIND) / 0.4) * Math.PI) : k)
+        );
         bow.userData.turn(S, { position: bow.position, rotation: bow.rotation });
         closer(S, { x: ox, z: oz }, { reach: 8, span: 6.8, tall: 5, rise: 0.26, ly: 0.7 });
         if (was < WIND && knot >= WIND) {
@@ -705,14 +758,13 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
           place(k, r - wound * 0.3 + s * 0.2 * Math.min(1, wound * 6));
           k.f.lift = 0;
           k.f.walking = running;
-          if (running) k.f.face = (-Math.sin(k.a) >= 0) === (s > 0 === knot < WIND) ? 1 : -1;
+          if (running) k.f.face = -Math.sin(k.a) >= 0 === (s > 0 === knot < WIND) ? 1 : -1;
           else k.f.face = k.f.x < ox ? 1 : -1;
         } else if (full >= 0) {
           // (the other one stands and looks at it)
           k.f.walking = false;
           if (!i) k.f.face = kids[1].f.x > k.f.x ? 1 : -1;
-        }
-        else if (joined || k.jump <= 0 || (close && !joined)) {
+        } else if (joined || k.jump <= 0 || (close && !joined)) {
           if (!dancing && !close) k.a += dt * 0.9;
           else if (!joined) {
             const goal = i * Math.PI;
@@ -723,7 +775,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
           if (joined) k.f.lift = 0.16 * kidsBob;
           else k.f.lift = 0;
           // (going round the pole: west of it they run towards the camera, east of it away; she faces the way she runs)
-          k.f.face = (-Math.sin(k.a) >= 0) !== joined ? 1 : -1;
+          k.f.face = -Math.sin(k.a) >= 0 !== joined ? 1 : -1;
           k.f.walking = joined || !close || Math.abs(k.a - i * Math.PI) > 0.02;
         }
         // her ribbon ends in her hand, on the pole's side of her

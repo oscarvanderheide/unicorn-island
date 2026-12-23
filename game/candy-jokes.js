@@ -238,6 +238,8 @@ export function lambJokes(S) {
   };
   const held = () => mode === 'near' || mode === 'stick' || mode === 'trot' || mode === 'pull';
   const apart = () => {
+    if (one) one.with = null;
+    if (two) two.with = null;
     strand.visible = false;
     mode = null;
   };
@@ -345,7 +347,9 @@ export function lambJokes(S) {
         // (the meeting place is straight ahead of it; from there they may bend off to the back or the front)
         ways = [from, -from].flatMap(d => {
           const r0 = roomTo(two.x, two.z, d, 0);
-          return r0 < 1.2 ? [] : [0, -0.6, 0.6].map(sl => [d, sl, roomTo(two.x + d * 1.15, two.z, d, sl) + (d === from ? 0.4 : 0)]);
+          return r0 < 1.2
+            ? []
+            : [0, -0.6, 0.6].map(sl => [d, sl, roomTo(two.x + d * 1.15, two.z, d, sl) + (d === from ? 0.4 : 0)]);
         }),
         best = ways.sort((a, b) => b[2] - a[2])[0];
       dir = best ? best[0] : from;
@@ -368,22 +372,22 @@ export function lambJokes(S) {
         : mode === 'near'
           ? 1 + w
           : mode === 'stick'
-          ? 7
-          : mode === 'trot'
-            ? 7 + w
-            : mode === 'pull'
-              ? 9
-              : mode === 'foot'
-                ? t < 0.5
-                  ? 1 + w
-                  : t < 2.3
-                    ? Math.floor(t / 0.42) % 3
-                      ? 10
-                      : 0
-                    : 3
-                : mode === 'done'
-                  ? 3
-                  : null;
+            ? 7
+            : mode === 'trot'
+              ? 7 + w
+              : mode === 'pull'
+                ? 9
+                : mode === 'foot'
+                  ? t < 0.5
+                    ? 1 + w
+                    : t < 2.3
+                      ? Math.floor(t / 0.42) % 3
+                        ? 10
+                        : 0
+                      : 3
+                  : mode === 'done'
+                    ? 3
+                    : null;
     },
     step(dt) {
       if (!mode) return false;
@@ -465,7 +469,15 @@ export function lambJokes(S) {
           two.hopV = 2.6;
           trips++;
           sfx.pop();
-          S.confetti((one.x + two.x) / 2, (one.y || 0) + 0.3, one.z, ['#f8dde4', '#fcecef', '#ebc2ce'], 8, undefined, 1.4);
+          S.confetti(
+            (one.x + two.x) / 2,
+            (one.y || 0) + 0.3,
+            one.z,
+            ['#f8dde4', '#fcecef', '#ebc2ce'],
+            8,
+            undefined,
+            1.4
+          );
           go('done');
         }
       }
@@ -514,7 +526,17 @@ export const atHome = S => f => {
       }
     },
     frame: () =>
-      !mode ? null : mode === 'in' ? 4 : mode === 'lit' || (mode === 'hush' && t < 0.25) ? 6 : mode === 'look' ? 7 : mode === 'out' ? 3 : 5,
+      !mode
+        ? null
+        : mode === 'in'
+          ? 4
+          : mode === 'lit' || (mode === 'hush' && t < 0.25)
+            ? 6
+            : mode === 'look'
+              ? 7
+              : mode === 'out'
+                ? 3
+                : 5,
     step(dt) {
       if (!mode) return false;
       t += dt;
@@ -582,7 +604,8 @@ export const sugarTrail = S => f => {
     });
   const place = () => {
     const spots = [];
-    for (let dx = -1.6; dx <= 1.6; dx += 0.4) for (let dz = -1.2; dz <= 1.2; dz += 0.4) spots.push([f.x + dx, f.z + dz]);
+    for (let dx = -1.6; dx <= 1.6; dx += 0.4)
+      for (let dz = -1.2; dz <= 1.2; dz += 0.4) spots.push([f.x + dx, f.z + dz]);
     spots.sort((a, b) => Math.hypot(a[0] - f.x, a[1] - f.z) - Math.hypot(b[0] - f.x, b[1] - f.z));
     return spots.find(([x, z]) => {
       if ([girl, S.uni].some(q => q && !q.away && Math.hypot(q.x - x, q.z - z) < 1.35)) return false;
@@ -638,7 +661,7 @@ export const sugarTrail = S => f => {
           d = Math.hypot(x - f.x, z - f.z),
           v = Math.min(d, 0.8 * dt);
         if (d < 0.03 || slow > 1) {
-          if (slow > 1) return (mode = null), false;
+          if (slow > 1) return ((mode = null), false);
           trail.material.opacity = 1;
           trail.material.transparent = false;
           geo.setDrawRange(0, 0);

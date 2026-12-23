@@ -73,7 +73,10 @@ plays, `closer()` brings the camera nearer if she is near. What differs from the
   first but keeps one down; after the neck both flap their wings.
 - Snails: the west bend's has the house, the bay's draws, a heart and the next time a flower. No free ground: it hides, as before.
 - Floss seller: the vendor's `again` hook, as for the ice cream.
-- Tests: `t-snoep-look.mjs` (films each), `t-snoep-edges.mjs` (broken off halfway), `t-snoep-wear.mjs` (a boot on in every drawing).
+- The alpacas and lambs walk round her and the unicorn on their rounds (`inFront` in candy.js). When she stands right in the
+  sugar lane they still pass through after four seconds, or the sugar would never arrive.
+- Tests: `t-snoep-look.mjs` (films each), `t-snoep-edges.mjs` (broken off halfway), `t-snoep-wear.mjs` (a boot on in every drawing),
+  `t-snoep-rest.mjs` (no unicorn, a rider on the back, the bay's clouds).
 
 ## 3. Snow (sneeuw)
 
