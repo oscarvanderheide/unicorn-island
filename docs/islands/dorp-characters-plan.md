@@ -193,7 +193,8 @@ falls then mother bird comes and puts it back in the nest".
   feet stick out, then it comes up with a leaf on its head. With a bouquet in the box it comes down before the flowers.
 - The mother is always there, on a step of the same house's gable, so one sees where she comes from. A tap on her is a tap on the nest.
 - After the two it starts again; a tap while they are busy changes nothing. The same by night, and with or without the unicorn.
-- From far off, or from right in front of the box, she first walks to a spot beside the window. The camera leans in; no gust of wind
-  crosses the picture meanwhile (`calm` in `S.lens`).
+- No zoom (Oscar, 2026-12-23: "dont zoom. in general for these interactions that have no story/quest purpose i dont want to zoom"):
+  the camera stays as it is, only the sharp part reaches the house. So the birds are a quarter bigger, and they start at once; only
+  when she stands right before the flower box does she step aside first.
 - Every bird is a card of its own (`nestcards.js`, on the sheet people3.html), the straw another: nothing is swapped or appears.
 - Test: `t-dorp-nest` (`PART=circle|fall|back|far`, `FLOWERS=1`, `NIGHT=1`).

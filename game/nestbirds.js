@@ -74,12 +74,12 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
     home = NEST_SPOTS.map((p, i) => spotOf(p, i === 1 ? -0.03 : -0.015)),
     rim = NEST_RIM.map(([px, py]) => spotOf([px, py - (CHICK.feet - CHICK.cy)], 0.03)),
     step = house.w / 2 / 3.4,
-    [gx, gz] = house.loc(house.w / 2 - 1.5 * step, house.d / 2 + 0.02),
-    PERCH = from([gx, house.g.position.y + house.h + 0.28, gz]),
+    // (the gable's lowest step: from across the square too she is wholly in the picture)
+    [gx, gz] = house.loc(house.w / 2 - 0.5 * step, house.d / 2 + 0.02),
+    PERCH = from([gx, house.g.position.y + house.h, gz]),
     // in the flower box: its middle, among the leaves
     BOX = from([below.at[0] + house.out[0] * 0.235, below.at[1] - below.h / 2 + 0.02, below.at[2] + house.out[1] * 0.235]);
-  const pos = home.map(p => p.slice()),
-    spin = [0, 0, 0];
+  const pos = home.map(p => p.slice());
   let mum = PERCH.slice();
 
   let beat = null, // null | 'circle' | 'fall'
@@ -88,7 +88,6 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
     asked = false, // (she is on her way to look)
     call = 5,
     open = 0, // all three with their beaks wide, for so long still
-    look = 0,
     idle = 0,
     flaps = 0,
     time = 0,
@@ -110,7 +109,6 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
     t = flaps = 0;
     open = 0;
     done.clear();
-    look = 1;
     if (!S.riding()) S.faceTo(x, z);
     sfx.peep();
   };
@@ -118,9 +116,9 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
     if (beat || asked || S.playing()) return;
     open = 0.9;
     sfx.peep();
-    // from far off she comes to look first, to a spot beside the window that hides neither the nest nor the flower box
+    // (she stands right before the flower box: first she steps aside, to a spot beside the window)
     const [al, , out] = from([girl.x, y, girl.z]);
-    if (S.riding() || S.flying() || (Math.abs(al) > 0.75 && Math.abs(al) < 2.2 && out < 2.4)) return begin();
+    if (S.riding() || S.flying() || Math.abs(al) > 0.75 || out > 2.4) return begin();
     const [wx, , wz] = at(-1.15, 0, 1.0);
     asked = 6;
     S.walkThen(wx, wz, begin, 0.5);
@@ -262,7 +260,7 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
         const [bx, by] = MOTHER.beak[n];
         return [-(bx - MOTHER.cx) / U, (MOTHER.feet - by) / U];
       };
-      const HANG = 0.105, // (from its tuft to its middle)
+      const HANG = 29 / U, // (from its tuft to its middle)
         // (its tuft in her bent beak)
         BY = [SIT[0] - beak(3)[0], SIT[1] + HANG - beak(3)[1], SIT[2] + 0.04],
         // (over its own place in the nest, and it hangs right above it; then lower, and it sits)
@@ -418,27 +416,9 @@ export function nestBirds(S, x, y, z, house, below, planted = () => false) {
       mother.x = mx - ((MOTHER.cx - MOTHER.w / 2) / U) * mother.face;
       mother.z = mz;
       mother.floatY = mother.y = my - (MOTHER.h - MOTHER.feet) / U;
-      // the camera leans in while it goes on, and goes down with the one that falls
-      if (beat && near(4.2) && !S.playing() && !S.riding()) {
-        const low = beat === 'fall' ? soft(part(t, F.freeze, F.land)) * (1 - soft(part(t, F.lift, F.over))) : 0;
-        S.lens({
-          anchor: true,
-          calm: true,
-          span: 5.9,
-          tall: 3.6,
-          rise: 0.2,
-          riseTall: 0.24,
-          ax: x + 0.1,
-          az: z + 0.3,
-          fx: 0.06,
-          fz: 0.06,
-          fy: 1,
-          ly: 1.27 - low * 0.32,
-          min: 3.4,
-          range: 3,
-          dof: 0.5
-        });
-      }
+      // (the picture stays as it is: Oscar, 2026-12-23, "dont zoom. in general for these interactions that have no
+      //  story/quest purpose". Only the sharp part reaches as far as the house)
+      if (beat && near(14)) S.lens({ range: 3.5 });
     }
   };
 }

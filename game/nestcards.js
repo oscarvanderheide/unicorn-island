@@ -3,7 +3,7 @@
 // the nest was one card; each is a card of its own now, so that one can leave it. All at the same measure. Sheet: people3.html.
 import { E, S, C, U, P, piece, ink, line } from './cut.js';
 
-const UNIT = 276, // drawing units a step
+const UNIT = 220, // drawing units a step (a little big for birds: the camera stays where it is)
   DARK = '#33262E',
   FLUFF = '#9C8A78',
   FLUFF2 = '#7E6C5C',
