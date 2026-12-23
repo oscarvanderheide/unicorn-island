@@ -9,7 +9,8 @@
 // Both are cards that reach down to the water under the jetty (people2.js, JETTY), so their lines end in it.
 import { PEOPLE2 } from './people2.js';
 import { ANIMALS2 } from './animals2.js';
-import { THREE, WATER_Y, paper } from './kit.js';
+import { WATER_Y } from './kit.js';
+import { paperThing, PAIL } from './tackle.js';
 
 const SPLASH = ['#8fd0e0', '#f6efe2', '#7fbcc0'];
 
@@ -92,24 +93,20 @@ export function fisherwoman(S, x, z, face, perch, pail) {
   // where on the world her fish hangs when she holds it up, and where her float is
   const fishAt = () => [
     f.x + ((spec.line - 150) / spec.w) * W * face * 0.7,
-    f.floatY + (spec.h - 10 - 94) * k,
+    f.floatY + 206 * k,
     f.z + 0.05
   ];
   const floatAt = () => [f.x + (spec.line - spec.w / 2) * k * face, WATER_Y, f.z];
 
   // her pail, with a fish in it: all that shows is its tail
   const [bx, bz] = S.at(pail),
-    pot = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.19, 0.145, 0.32, 9),
-      paper('#d9a441', { extra: { flatShading: true } })
-    ),
+    pot = paperThing(PAIL.w, PAIL.h, g => PAIL.draw(g, '#E0AE4A', '#BF8E32'), PAIL.size),
     tail = S.figure('emmervis', ANIMALS2.emmervis);
-  pot.position.set(pail[0], pail[2] + 0.16, pail[1]);
-  pot.castShadow = true;
+  pot.position.set(pail[0], pail[2] - PAIL.foot, pail[1]);
   S.root.add(pot);
   S.solid({ x: pail[0], z: pail[1], r: 0.22 });
   tail.x = bx;
-  tail.z = bz;
+  tail.z = bz - 0.03; // (just behind the pail's front: it sticks up out of it)
   tail.turns = 0;
   const TAIL = pail[2] + 0.2;
   tail.floatY = tail.y = TAIL;

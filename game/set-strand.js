@@ -325,8 +325,9 @@ export default {
     deckRun(JT.x0, JT.z0, JT.x1, JT.z1, true);
     deckRun(turn - half, JT.z1, turn + half, UP0);
     for (let x = JT.x1 - 0.06; x > JT.x0 + 0.4; x -= 1.55) {
-      if (Math.abs(x) > 0.72) post(x, JT.z0);
-      if (Math.abs(x - turn) > half && Math.abs(x + 10) > 0.73 && Math.abs(x - ROD) > 1.9) post(x, JT.z1);
+      // (none where the crabbing boy sits, nor where she fishes)
+      if (Math.abs(x) > 0.72 && Math.abs(x - ROD - 0.1) > 1.2) post(x, JT.z0);
+      if (Math.abs(x - turn) > half && Math.abs(x + 10) > 0.73) post(x, JT.z1);
     }
     for (const x of [turn - half, turn + half]) {
       post(x, JT.z1);
@@ -397,7 +398,7 @@ export default {
       )
     };
     // between them, the rod she can fish with herself, three loose planks, and the fish that leap over (pierplay.js)
-    const rod = pierRod(S, ROD, DECK, JT.z1 - 0.3, JT.z1),
+    const rod = pierRod(S, ROD, DECK, JT.z0 + 0.3, JT.z0),
       loose = loosePlanks(S, DECK, [
         [-4.6, (JT.z0 + JT.z1) / 2, 1.62, 0.34],
         [-6.2, (JT.z0 + JT.z1) / 2, 1.62, 0.34],

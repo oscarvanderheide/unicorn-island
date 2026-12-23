@@ -9,6 +9,7 @@
 import { THREE, paper, card, whiteEdge, WATER_Y } from './kit.js';
 import { PROPS } from './people.js';
 import { ANIMALS2 } from './animals2.js';
+import { paperThing, PAIL, ROD, FLOAT as BOB } from './tackle.js';
 
 const SPLASH = ['#8fd0e0', '#f6efe2', '#7fbcc0'],
   ease = k => k * k * (3 - 2 * k),
@@ -22,51 +23,34 @@ const starPts = r =>
     return [Math.cos(a) * q, Math.sin(a) * q];
   });
 
-/** the rod in its bucket at (x, z) on the planks (`y`), the open water in front of it (towards the camera). `edge`: the z of
- *  the planks' edge there */
+/** the rod in its bucket at (x, z) on the planks (`y`), at the jetty's far edge (`edge`: its z). She throws the line out to the
+ *  north, aslant to the right, where the sea is wide: the float lies in the open above the planks, clear of her (Oscar,
+ *  2026-12-23: "to the north there's actually more space. But of course we have to throw in the dobber ... at like an angle,
+ *  otherwise we cannot see it") */
 export function pierRod(S, x, y, z, edge) {
   const { girl, sfx, root } = S,
-    [wx, wz] = S.at([x, z]),
-    [, wedge] = S.at([x, edge]);
-  /* the bucket, and the rod: a long thin stick, thinner towards its tip, with a cork grip */
-  const pail = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.13, 0.3, 9), paper('#6fa8b8', { extra: { flatShading: true } }));
-  pail.position.set(x, y + 0.15, z);
-  pail.castShadow = true;
+    [wx, wz] = S.at([x, z]);
+  /* the pail and the rod, both paper (tackle.js); the rod stands in it, behind its front */
+  const pail = paperThing(PAIL.w, PAIL.h, g => PAIL.draw(g, '#7DB4C4', '#4F8797'), PAIL.size);
+  pail.position.set(x, y - PAIL.foot, z);
   root.add(pail);
   S.solid({ x, z, r: 0.2 });
-  const rod = new THREE.Group();
+  const L = 1.75,
+    rod = new THREE.Group(),
+    stick = paperThing(ROD.w, ROD.h, ROD.draw, (L * ROD.h) / ROD.tip, ROD.pivot);
   rod.userData.live = true;
+  rod.add(stick);
   root.add(rod);
-  const L = 1.75;
-  const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.03, L, 6), paper('#c98f4e')),
-    grip = new THREE.Mesh(new THREE.CylinderGeometry(0.043, 0.043, 0.3, 7), paper('#e6c9a0')),
-    reel = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.06, 9), paper('#d9534f'));
-  stick.position.y = L / 2;
-  grip.position.y = 0.15;
-  reel.position.set(0, 0.36, 0.05);
-  reel.rotation.x = Math.PI / 2;
-  for (const m of [stick, grip, reel]) {
-    m.castShadow = true;
-    rod.add(m);
-  }
   // (a finger needs more than a thin stick)
   const pad = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.7, 0.4), new THREE.MeshBasicMaterial({ visible: false }));
   pad.position.y = 0.8;
   rod.add(pad);
-  const line = new THREE.Mesh(new THREE.BoxGeometry(0.014, 1, 0.014), paper('#fbf7ee'));
+  const line = new THREE.Mesh(new THREE.BoxGeometry(0.022, 1, 0.022), paper('#fbf7ee'));
   line.userData.live = true;
   line.visible = false;
   root.add(line);
-  const float = new THREE.Group();
+  const float = paperThing(BOB.w, BOB.h, BOB.draw, BOB.size, BOB.pivot);
   float.userData.live = true;
-  for (const [c, h, dy] of [
-    ['#d9534f', 0.09, 0.05],
-    ['#fbf5ea', 0.07, -0.03]
-  ]) {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, h, 8), paper(c));
-    m.position.y = dy;
-    float.add(m);
-  }
   float.visible = false;
   root.add(float);
   /* what comes up: cards, one at a time */
@@ -91,14 +75,14 @@ export function pierRod(S, x, y, z, edge) {
     bobs = 0,
     swing = 0; // (the rod: 0 upright, 1 held out over the water)
   const home = () => {
-    rod.position.set(x + 0.02, y + 0.06, z);
-    rod.rotation.set(0.12, 0, -0.2);
+    rod.position.set(x - 0.02, y + 0.07, z - 0.03);
+    rod.rotation.set(0, 0, -0.16);
     line.visible = float.visible = false;
   };
   home();
   const STAND = [wx - 0.62, wz - 0.02],
     [ox, oz] = S.at([0, 0]),
-    FLOAT = [x + 1.35, WATER_Y + 0.02, edge + 0.95],
+    FLOAT = [x + 2.4, WATER_Y + 0.02, edge - 2.6],
     tip = new THREE.Vector3();
   const tipAt = () => tip.set(0, L, 0).applyEuler(rod.rotation).add(rod.position);
   const stretch = (ax, ay, az, bx, by, bz) => {
@@ -148,8 +132,7 @@ export function pierRod(S, x, y, z, edge) {
       if (Math.hypot(cx - fx, cy - fy) > 230 && Math.hypot(cx - hx, cy - hy) > 170 && (mode === 'wait' || mode === 'throw')) return leave(), true;
       return false;
     },
-    look: [wx + 0.4, wedge],
-    shot: { span: 7.4, tall: 6, rise: 0.42, riseTall: 0.5, ly: -0.12, min: 4, fy: 1 },
+    // (no shot of its own: the jetty's ordinary picture has her, the rod and the float in it)
     step(dt, q) {
       t += dt;
       girl.face = 1;
@@ -159,9 +142,9 @@ export function pierRod(S, x, y, z, edge) {
       if (Math.abs(q.x || 0) + Math.abs(q.y || 0) > 0.4 && mode !== 'haul' && mode !== 'show') return leave();
       const h = S.hand();
       swing += ((mode === 'throw' ? (t < 0.45 ? -0.35 : 1) : mode === 'haul' ? 0.1 : mode === 'show' ? 0.15 : 1) - swing) * Math.min(1, dt * 9);
-      rod.position.set(h.x - ox + 0.03, h.y - 0.22, h.z - oz + 0.07);
+      rod.position.set(h.x - ox + 0.03, h.y - 0.22, h.z - oz + 0.05);
       const dip = mode === 'bite' ? 0.12 + 0.07 * Math.sin(t * 24) : mode === 'seal' ? 0.16 : 0;
-      rod.rotation.set(0.35 * Math.max(0, swing), 0, -0.25 - swing * 0.62 - dip);
+      rod.rotation.set(-0.3 * Math.max(0, swing), 0, -0.25 - swing * 0.5 - dip);
       const p = tipAt();
       girl.lean = mode === 'haul' ? -0.14 : 0;
       float.visible = mode !== 'show' && !(mode === 'throw' && t < 0.5);
@@ -184,7 +167,7 @@ export function pierRod(S, x, y, z, edge) {
         bobs = Math.max(0, bobs - dt);
         const down = mode === 'bite' ? -0.09 - 0.04 * Math.sin(t * 20) : 0.02 * Math.sin(t * 3) - 0.05 * Math.sin(bobs * 20) * bobs;
         float.position.set(FLOAT[0], FLOAT[1] + down, FLOAT[2]);
-        stretch(p.x, p.y, p.z, FLOAT[0], FLOAT[1] + down + 0.08, FLOAT[2]);
+        stretch(p.x, p.y, p.z, FLOAT[0], FLOAT[1] + down + 0.2, FLOAT[2]);
         if (mode === 'wait' && t > bite) {
           sfx.click();
           splash(4);
@@ -201,7 +184,7 @@ export function pierRod(S, x, y, z, edge) {
       if (mode === 'haul') {
         const k = ease(Math.min(1, t / 0.7)),
           hx = lerp(FLOAT[0], girl.x - ox + 0.95, k),
-          hy = lerp(WATER_Y, y + 0.95, k) + Math.sin(k * Math.PI) * 0.7,
+          hy = lerp(WATER_Y, y + 1.2, k) + Math.sin(k * Math.PI) * 0.6,
           hz = lerp(FLOAT[2], z + 0.12, k);
         float.position.set(hx, hy + 0.42, hz);
         stretch(p.x, p.y, p.z, hx, hy + 0.2, hz);
@@ -215,7 +198,7 @@ export function pierRod(S, x, y, z, edge) {
       }
       if (mode === 'show') {
         const hx = girl.x - ox + 0.95,
-          hy = y + 0.95;
+          hy = y + 1.2;
         if (t < 1.5) {
           stretch(p.x, p.y, p.z, hx, hy + 0.2, z + 0.12);
           place(hx, hy, z + 0.12, Math.sin(t * (got === 'fish' ? 22 : 5)) * (got === 'fish' ? 0.35 : 0.18));

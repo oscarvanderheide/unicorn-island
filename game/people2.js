@@ -1362,7 +1362,8 @@ function drawKrabber(g, f) {
 // long rod out over the water, its float bobbing far below.
 // 0 dozes (eyes shut, chin down), 1 a bite: the rod bends, the float under, she sits up wide-eyed, 2 holds up a silver fish,
 // proud, 3 the fish is gone (the gull took it): an empty line, her mouth round
-const VIS = { cx: 88, lx: 282 };
+// (`up`: room above her for the crown of her hat, which ran off the top of the card)
+const VIS = { cx: 88, lx: 282, up: 30 };
 function drawVisvrouw(g, f) {
   const cx = VIS.cx,
     D = JETTY.deck,
@@ -1593,13 +1594,13 @@ export const PEOPLE2 = {
   },
   visvrouw: {
     w: 300,
-    h: 310,
-    draw: drawVisvrouw,
+    h: 310 + VIS.up,
+    draw: moved(0, VIS.up, drawVisvrouw),
     frames: 4,
-    size: 1.55,
+    size: (1.55 * (310 + VIS.up)) / 310,
     does: ['dozes', 'a bite', 'a fish', 'the fish gone'],
-    deck: JETTY.deck,
-    seat: [VIS.cx, JETTY.deck],
+    deck: JETTY.deck + VIS.up,
+    seat: [VIS.cx, JETTY.deck + VIS.up],
     line: VIS.lx
   }
 };
