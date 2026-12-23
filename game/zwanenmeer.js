@@ -83,7 +83,72 @@ function kuiken(g, f = 0) {
         ])
   );
 }
-const KUIKEN = { w: 114, h: 100, draw: kuiken, frames: 4, size: 0.42, does: ['float', 'look down', 'happy', 'scared'] };
+// (what it can come home with: a rose petal or a feather in its beak, a paper crown on its head: frames 4 to 15)
+const VONDST = [
+  null,
+  g =>
+    piece(
+      g,
+      '#f08fb4',
+      SM([
+        [97, 38],
+        [109, 48],
+        [108, 68],
+        [97, 78],
+        [86, 68],
+        [87, 50]
+      ]),
+      0.7
+    ),
+  g => {
+    piece(
+      g,
+      '#FCF8F1',
+      SM([
+        [82, 66],
+        [84, 48],
+        [98, 28],
+        [109, 16],
+        [108, 34],
+        [98, 54]
+      ]),
+      0.7
+    );
+    line(g, '#d9cdb8', 2, [
+      [84, 62],
+      [105, 24]
+    ]);
+  },
+  g => {
+    piece(
+      g,
+      '#f2c65c',
+      P([
+        [57, 30],
+        [54, 8],
+        [65, 18],
+        [73, 5],
+        [81, 18],
+        [92, 8],
+        [90, 30]
+      ]),
+      0.8
+    );
+    for (const x of [64, 74, 84]) ink(g, '#e8505b', E(x, 24, 2.6, 2.6));
+  }
+];
+const KUIKEN = {
+  w: 114,
+  h: 100,
+  draw(g, f = 0) {
+    kuiken(g, f % 4);
+    const v = VONDST[Math.floor(f / 4)];
+    if (v) v(g);
+  },
+  frames: 16,
+  size: 0.42,
+  does: ['float', 'look down', 'happy', 'scared']
+};
 /** what the big swans think of: their three little ones */
 const DRIE = {
   w: 260,
@@ -528,14 +593,28 @@ export function zwanenmeer(S, { box, root, land }) {
   ];
   const kids = START.map(([x, z], i) => {
     const f = S.figure('zwaankuiken' + i, KUIKEN),
-      k = { f, i, x, z, mode: had('kk-zwaan-' + (i + 1)) ? 'thuis' : 'weg', frame: 0, joy: 0, t: 0, face: 1, hop: 0 };
+      k = {
+        f,
+        i,
+        x,
+        z,
+        mode: had('kk-zwaan-' + (i + 1)) ? 'thuis' : 'weg',
+        trip: null,
+        has: 0,
+        frame: 0,
+        joy: 0,
+        t: 0,
+        face: 1,
+        hop: 0
+      };
     if (k.mode === 'thuis') [k.x, k.z] = [i * 0.6 - 0.4, 8.7];
     f.floatY = f.y = Y;
     f.x = OX + k.x;
     f.z = OZ + k.z;
-    f.act = () => f.setFrame(k.frame);
+    f.act = () => f.setFrame(k.frame + (k.mode === 'thuis' ? k.has * 4 : 0));
     f.onTap = () => {
       sfx.peep();
+      if (k.mode === 'thuis') return stray(k);
       f.hopV = 1.6;
       if (k.mode !== 'weg') k.joy = 0.8;
     };
@@ -891,7 +970,127 @@ export function zwanenmeer(S, { box, root, land }) {
     if (Math.abs(dx) > 0.08) k.face = Math.sign(dx);
     return d;
   };
+  /* one that is home, tapped: it leaves the row, swims off, sticks its head under, and comes back very proudly with something: a
+     petal, a feather, a paper crown, by turns. It keeps it until the next time (castle: docs/characters-plan.md, section 4) */
+  let finds = 0;
+  /** somewhere off in open water, clear of the boat, of what floats and of the others */
+  const waters = k => {
+    const [ax, az] = bigs()[0],
+      [bx] = bigs()[1],
+      mx = (ax + bx) / 2;
+    let best = null,
+      top = -1e9;
+    for (let i = 0; i < 40; i++) {
+      const a = (i / 40) * Math.PI * 2,
+        r = 1.9 + (i % 4) * 0.35,
+        px = mx + Math.cos(a) * r * 1.25,
+        pz = az - 0.7 + Math.sin(a) * r;
+      if (room(px, pz) < 0.45 || px > 5.6 || (mode && Math.hypot(px - x, pz - z) < 1.5)) continue;
+      if (floats.some(o => Math.hypot(px - o.x, pz - o.z) < o.r + 0.4)) continue;
+      if (bigs().some(q => Math.hypot(px - q[0], pz - q[1]) < 1.25)) continue;
+      if (kids.some(q => q !== k && Math.hypot(px - (q.trip ? q.trip.x : q.x), pz - (q.trip ? q.trip.z : q.z)) < 0.9))
+        continue;
+      // (towards her rather than away: she wants to see it)
+      const v = -Math.hypot(px + OX - girl.x, pz + OZ - girl.z) * 0.25 - Math.abs(r - 2.2);
+      if (v > top) [best, top] = [[px, pz], v];
+    }
+    return best;
+  };
+  const stray = k => {
+    if (k.trip) {
+      // (it is on its way: quicker)
+      k.trip.haste = 1;
+      return;
+    }
+    const to = big.state().mode || party > 0 || family > 0 ? null : waters(k);
+    if (!to) {
+      k.joy = 0.8;
+      return;
+    }
+    k.trip = { x: to[0], z: to[1], step: 'off', t: 0, haste: 0, what: [3, 1, 2][finds++ % 3] };
+  };
+  const stepTrip = (k, dt) => {
+    const q = k.trip,
+      was = q.t,
+      at = s => was < s && q.t >= s,
+      go = s => {
+        q.step = s;
+        q.t = 0;
+      };
+    q.t += dt;
+    k.frame = 0;
+    // (the camera stays where it is; only the water before her is sharp for as long as this lasts)
+    if (!S.playing()) S.lens({ range: 5 });
+    if (q.step === 'off') {
+      if (swim(k, q.x, q.z, 1.25 + q.haste, dt) < 0.12 || q.t > 6) {
+        go('dip');
+        k.has = 0;
+        sfx.splash(0.3);
+        ring(k.x, k.z, 1.4);
+        drops(k.x, k.z + 0.1, 5, 1.2);
+      }
+    } else if (q.step === 'dip') {
+      // head down, its tail in the air, a wiggle; and up with it
+      k.frame = 1;
+      k.dive = Math.min(1, q.t * 4) * (q.t > 1.25 ? Math.max(0, 1 - (q.t - 1.25) * 6) : 1);
+      if (at(0.6)) ring(k.x, k.z, 1);
+      if (q.t > 1.4) {
+        k.dive = 0;
+        k.has = q.what;
+        go('up');
+        sfx.chime();
+        drops(k.x, k.z + 0.1, 8, 1.8);
+        k.f.hopV = 1.2;
+      }
+    } else if (q.step === 'up') {
+      k.frame = 2;
+      if (q.t > 1) go('home');
+    } else if (q.step === 'home') {
+      // slowly, chest out, swaying: everybody has to see it
+      const [ax, az] = bigs()[k.i % 2];
+      k.sway = Math.sin(q.t * 5) * 0.09;
+      // (before its parent's beak, on the near side: there it is seen)
+      // (never in the west: the reeds stand before it there. The parent turns to it)
+      const face = ax - 0.85 < -0.8 ? 1 : parents[k.i % 2].face,
+        d = swim(k, ax + face * 0.85, az + 0.3, 0.95 + q.haste, dt);
+      if (d < 1) parents[k.i % 2].look = face;
+      if (d < 0.3 || q.t > 9) {
+        k.sway = 0;
+        parents[k.i % 2].look = face;
+        go('show');
+        for (const p of parents) p.hopV = 1;
+        sfx.peep();
+      }
+    } else {
+      k.frame = 2;
+      k.face = -parents[k.i % 2].face;
+      if (at(0.5)) sfx.peep();
+      if (at(0.9)) parents[k.i % 2].hopV = 1;
+      if (q.t > 2.2) {
+        k.trip = null;
+        parents[k.i % 2].look = 0;
+      }
+    }
+  };
+  /** as her save says (it is read after the lake is made: the ones she had brought home were lost again whenever the game opened),
+   *  and lost again once the story has started over; never before her eyes */
+  let first = true;
+  const asSaved = () => {
+    if (!first && S.where() === 'kasteel') return;
+    first = false;
+    for (const k of kids) {
+      const home = !!had('kk-zwaan-' + (k.i + 1));
+      if (home === (k.mode === 'thuis') || (!home && k.mode === 'volgt')) continue;
+      k.mode = home ? 'thuis' : 'weg';
+      k.trip = null;
+      for (const p of parents) p.look = 0;
+      k.has = 0;
+      k.t = 0;
+      [k.x, k.z] = home ? [k.i * 0.6 - 0.4, 8.7] : START[k.i];
+    }
+  };
   const stepKids = dt => {
+    asSaved();
     const inBoat = mode === 'sail',
       line = kids.filter(k => k.mode === 'volgt');
     // the dreamer looks at itself, until the water moves
@@ -960,7 +1159,8 @@ export function zwanenmeer(S, { box, root, land }) {
       }
     });
     for (const k of kids) {
-      if (k.mode === 'thuis') {
+      if (k.trip) stepTrip(k, dt);
+      else if (k.mode === 'thuis') {
         const [ax, az] = bigs()[k.i % 2];
         swim(
           k,
@@ -995,6 +1195,7 @@ export function zwanenmeer(S, { box, root, land }) {
       f.x = OX + k.x;
       f.z = OZ + k.z;
       f.face = k.face;
+      f.lean = (k.dive || 0) * 0.9 + (k.sway || 0);
       f.floatY = f.y = Y + (k === castaway && k.mode === 'weg' ? 0.05 : -0.03) + Math.sin(time * 1.8 + k.i * 2) * 0.015;
     }
   };
@@ -1017,6 +1218,7 @@ export function zwanenmeer(S, { box, root, land }) {
         pad: [+pad.x.toFixed(2), +pad.z.toFixed(2)],
         lantern: [+lantern.x.toFixed(2), +lantern.z.toFixed(2), lantern.pinned],
         kids: kids.map(k => k.mode),
+        trips: kids.map(k => (k.trip ? k.trip.step : '') + k.has),
         shaken: +shaken.toFixed(2),
         goal: goal && [goal.x, goal.z, !!goal.dock],
         towed,

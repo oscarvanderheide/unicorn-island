@@ -378,11 +378,12 @@ export default {
         }
       }
     };
-    const perchX = JT.x0 + 0.07;
-    post(perchX, JT.z0);
+    post(JT.x0 + 0.07, JT.z0);
+    // (the gull's post: one of the row, far enough from her hat to be seen, and from her pail to have to walk to it)
+    const perchX = JT.x1 - 0.06 - 14 * 1.55;
     const jettyFolk = {
       krabber: crabber(S, -10, JT.z1 + 0.04, DECK),
-      visvrouw: fisherwoman(S, JT.x0 + 0.48, JT.z1 - 0.45, -1, [perchX, JT.z0, DECK + 0.2])
+      visvrouw: fisherwoman(S, JT.x0 + 0.48, JT.z1 - 0.45, -1, [perchX, JT.z0, DECK + 0.2], [JT.x0 + 1.08, JT.z0 + 0.34, DECK])
     };
     // between them, the rod she can fish with herself, three loose planks, and the fish that leap over (pierplay.js)
     const rod = pierRod(S, ROD, DECK, JT.z1 - 0.3, JT.z1),
@@ -658,9 +659,9 @@ export default {
       ), // the beach's companion: it scuttles after her (companion.js)
       schildpad: turtle(S, -7.5, 4.7, [
         [-7.5, 4.7],
-        [-4.6, 4.4],
+        [-6.3, 3.9],
         [-10.2, 5.8]
-      ]),
+      ], q => [live.krab, live.zeehond].some(o => o.f.with === q) || S.girl.with === q),
       meeuw: gull(S, [
         [perch[0][0], perch[0][1], DECK + 0.9],
         [perch[1][0], perch[1][1], DECK + 0.9],
@@ -687,9 +688,10 @@ export default {
       [
         [13.2, 2.2],
         [13.0, 3.4],
-        [14.1, 1.2]
+        [14.2, 1.95]
       ],
-      (x, z) => shoreAt(x, z, 2.2) && x > 12.2 && z > 0.6 && Math.hypot(x - 10.4, z - 4.5) > 2.6,
+      // (not on the strip where the sunbather shuffles to and fro)
+      (x, z) => shoreAt(x, z, 2.2) && x > 12.2 && z > 1.65 && Math.hypot(x - 10.4, z - 4.5) > 2.6,
       {
         name: 'krabbetje',
         spec: { ...ANIMALS2.krab, size: 0.3 },
@@ -738,8 +740,8 @@ export default {
     const kid = toddler(S, -5.95, 5.65, castle);
     const people = {
       ijsverkoper: iceCream(S, -3.6, 0.75), // (beside the boardwalk on its way from the dune, where everybody passes, west of the way to the water)
-      badmeester: lifeguard(S, 9.2, 4.5),
-      zonnebader: sunbather(S, 12.3, 1.1),
+      badmeester: lifeguard(S, 9.2, 4.5, { hands: pool.handsUp, gull: live.meeuw, post: [10.13, 1.6, H_SAND + 1.86] }),
+      zonnebader: sunbather(S, 12.3, 1.1, [11.5, 13.6]),
       peuter: kid,
       vader: father(S, -10.4, 2.5, kid) // (at the top of the slope, facing the castle, out of the crab's and the turtle's way)
     };
@@ -1069,12 +1071,14 @@ export default {
         pool.step(e);
         for (const q of [...palms, ...benches, ...lamps, ...mills, ...Object.values(live)])
           if (!q.f?.perched) q.step(e);
+        live.schildpad.captain.step(e);
       },
       toys: {
         voetstappen: steps,
         krabbetjes: crabs,
         strandlopers: pipers,
         ...live,
+        schildkrab: live.schildpad.captain,
         ...people,
         meeuwspel: bucketGame,
         roeithuis: homeOar,

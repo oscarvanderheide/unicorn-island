@@ -6,12 +6,13 @@
 //   the ball     comes loose, at a tap or a pull, only from a wheel that is held AND dry. Held with the water still on it: the water presses it
 //                back between the paddles. Dry but not held: the wheel turns along with her hand and keeps it
 //   the wheel    can be turned by hand; part of its round is behind a wooden guard, where the ball cannot be reached
+//   the mouse    behind its falls; a tap: the flour sack, the window, clean again (castle-jokes.js). It touches none of the above
 // Everything stays as she leaves it. Nothing is timed, and nothing shows the answer: after a long while the ball glints,
 // and later the two handles creak in the wind.
 // The ball goes back to the dragon, who can breathe fire again: it lights the lantern on the old arch, and the warm lantern
 // rises and pulls the gate up.
 import { THREE, rng, paper, card, circlePts, whiteEdge } from './kit.js';
-import { E, S as SM, piece, ink, line } from './cut.js';
+import { E, S as SM, C, piece, ink, line } from './cut.js';
 import { ANIMALS2 } from './animals2.js';
 import { dragon } from './critters2.js';
 import { befriend } from './companion.js';
@@ -19,6 +20,7 @@ import { bubbleOver } from './bubble.js';
 import { paperBoat } from './brook.js';
 import { STONE, mountainMaker } from './castleland.js';
 import { KK } from './lands.js';
+import { millMouse } from './castle-jokes.js';
 
 const WOOD = '#b08a62',
   WOOD2 = '#9b7650',
@@ -105,20 +107,37 @@ const DROOM = {
 const MUIS = {
   w: 120,
   h: 120,
-  frames: 2,
+  frames: 7,
   size: 0.36,
-  does: ['peep', 'eyes shut'],
+  does: [
+    'peep',
+    'eyes shut',
+    'wobbling',
+    'white with flour',
+    'white, blinks',
+    'white, from behind',
+    'white, frightened'
+  ],
   draw(g, f = 0) {
-    piece(g, '#b9a9a6', E(60, 88, 30, 28));
-    piece(g, '#f0dfd8', E(60, 96, 17, 18), 0.4);
+    const W = f > 2, // all flour: the same mouse in white, no nose, no cheeks, only its eyes
+      fur = W ? '#fbf5e9' : '#b9a9a6',
+      fur2 = W ? '#fffaf0' : '#c6b7b3',
+      up = f === 2 || f === 6;
+    // (its tail, seen from behind)
+    if (f === 5) piece(g, fur, C(66, 104, 100, 112, 4, 2.5));
+    // (its arms out, or thrown up)
+    if (up)
+      for (const s of [-1, 1]) piece(g, fur, C(60 + s * 24, 84, 60 + s * (f === 6 ? 46 : 50), f === 6 ? 62 : 80, 5, 4));
+    piece(g, fur, E(60, 88, 30, 28));
+    if (f !== 5) piece(g, W ? '#fffdf7' : '#f0dfd8', E(60, 96, 17, 18), 0.4);
     for (const s of [-1, 1]) {
-      piece(g, '#b9a9a6', E(60 + s * 24, 44, 14, 14));
-      ink(g, '#eab9bd', E(60 + s * 24, 45, 8, 8));
+      piece(g, fur, E(60 + s * 24, 44, 14, 14));
+      if (f !== 5) ink(g, W ? '#f0e6d4' : '#eab9bd', E(60 + s * 24, 45, 8, 8));
     }
-    piece(g, '#c6b7b3', E(60, 60, 26, 22));
+    piece(g, fur2, E(60, 60, 26, 22));
     piece(
       g,
-      '#7f9fc0',
+      W ? '#f3ead9' : '#7f9fc0',
       SM([
         [38, 48],
         [60, 34],
@@ -128,17 +147,25 @@ const MUIS = {
         [46, 26]
       ])
     );
-    piece(g, '#f6efe2', E(98, 24, 7, 7), 0.4);
+    piece(g, W ? '#fffdf7' : '#f6efe2', E(98, 24, 7, 7), 0.4);
+    if (f === 5) return;
     for (const s of [-1, 1]) {
-      if (f)
+      if (f === 1 || f === 4)
         line(g, '#5a4a48', 2.4, [
           [60 + s * 11 - 4, 60],
           [60 + s * 11, 62],
           [60 + s * 11 + 4, 60]
         ]);
-      else ink(g, '#5a4a48', E(60 + s * 11, 60, 3.4, 4));
+      else
+        ink(
+          g,
+          '#5a4a48',
+          f === 6 ? E(60 + s * 11, 59, 6, 7.5) : W ? E(60 + s * 11, 60, 4.4, 5.2) : E(60 + s * 11, 60, 3.4, 4)
+        );
     }
-    ink(g, '#e08f96', E(60, 69, 4, 3));
+    if (f === 6) ink(g, '#5a4a48', E(60, 74, 4.5, 6));
+    else if (!W) ink(g, '#e08f96', E(60, 69, 4, 3));
+    if (f === 2) ink(g, '#5a4a48', E(60, 75, 3, 3.6));
   }
 };
 
@@ -302,6 +329,12 @@ export function drakenmolen(S, { box, stage, archGate }) {
       [0.035, 0.42]
     ])
       box(w0, h0, 0.03, '#efe3cf', x + 0.74, 1.55 - h0 / 2, z + 0.86);
+    // the trestle the flour is loaded from, beside the house (the mouse: castle-jokes.js)
+    box(0.52, 0.05, 0.36, WOOD2, -13.12, KK.LAKE + 0.35, 5.2);
+    for (const dx of [-0.2, 0.2])
+      for (const dz of [-0.12, 0.12]) box(0.05, 0.36, 0.05, WOOD, -13.12 + dx, KK.LAKE, 5.2 + dz);
+    // a shelf under the window
+    box(0.6, 0.05, 0.26, WOOD2, x + 0.74, 1.03, z + 0.95);
     S.wall(x, z, 1.3, 0.92);
     // (nobody goes behind the wheel, or round the back of the house, where the picture cannot follow her: rocks from the
     //  mountain's foot lie between the house and the cypresses)
@@ -1099,12 +1132,22 @@ export function drakenmolen(S, { box, stage, archGate }) {
   };
   for (const l of lower) S.tap(l.g, openFalls, 'watervalletje');
   S.tap(hole, openFalls);
+  // (tapped it goes for a walk: castle-jokes.js. The falls stay aside as long as it is out)
+  const wandel = millMouse(S, {
+    f: muis,
+    ox: OX,
+    oz: OZ,
+    cave: [FX, STREAM_Y + 0.05, 5.47],
+    sack: [-13.12, KK.LAKE + 0.4, 5.2],
+    sill: [-13.96, 1.08, 5.6],
+    pane: [-13.96, 1.42, 5.5],
+    splash: () => drops(FX, 0.3, 5.7, 12, 2.2),
+    braked: () => b > 0.5
+  });
   muis.onTap = () => {
-    sfx.squeak();
-    muis.hopV = 1.6;
-    partT = 1;
+    if (!film) wandel.tap();
   };
-  muis.act = () => muis.setFrame(partT > 1.2 && partT % 1.7 < 0.16 ? 1 : 0);
+  muis.act = () => wandel.busy() || muis.setFrame(partT > 1.2 && partT % 1.7 < 0.16 ? 1 : 0);
 
   /* ---------------- things that float by ---------------- */
   const WAY = [
@@ -1177,7 +1220,13 @@ export function drakenmolen(S, { box, stage, archGate }) {
     f,
     boot,
     ball: {
-      state: () => ({ place, shown: place === 'wheel' && shown(), at: ball.position.toArray(), popped, visits }),
+      state: () => ({
+        place,
+        shown: place === 'wheel' && shown(),
+        at: ball.position.toArray(),
+        popped,
+        visits
+      }),
       // for the lion: he hands it over ('lent': nobody here moves it), and gets it back
       mesh: ball,
       lend: () => (place = 'lent'),
@@ -1195,6 +1244,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
         place,
         shown: shown(),
         film: film ? +film.t.toFixed(2) : null,
+        muis: wandel.state(),
         droom: droom.on(),
         idle: +idle.toFixed(1),
         // (for the tests: where a finger finds things, in the world)
@@ -1413,7 +1463,7 @@ export function drakenmolen(S, { box, stage, archGate }) {
       }
 
       /* the mouse behind the falls */
-      partT += dt;
+      partT = wandel.busy() ? 2 : partT + dt;
       if (partGoal && partT > 5.5) partGoal = 0;
       part += clamp(partGoal - part, -dt * 1.6, dt * 1.6);
       lower.forEach((l, i) => {
@@ -1422,8 +1472,12 @@ export function drakenmolen(S, { box, stage, archGate }) {
         l.g.scale.x *= 1 - smooth(part) * 0.35;
       });
       const outK = clamp(part * 2 - 1, 0, 1);
-      muis.g.visible = outK > 0.02;
-      muis.floatY = muis.y = STREAM_Y + 0.05 - (1 - outK) * 0.3;
+      if (!wandel.step(dt)) {
+        muis.g.visible = outK > 0.02;
+        muis.x = OX + FX;
+        muis.z = OZ + 5.47;
+        muis.floatY = muis.y = STREAM_Y + 0.05 - (1 - outK) * 0.3;
+      }
 
       /* what floats by */
       boot.step(e);

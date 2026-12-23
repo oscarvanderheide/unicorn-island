@@ -238,11 +238,12 @@ function drawKuiken(g, f) {
 }
 
 // the pig: round and pink with a curly tail. 0 stands, 1-2 walk, 3 lies in the mud (legs tucked, eye shut, mud on her belly)
-function drawVarken(g, f) {
-  const sw = step(f) * 5,
+/** o (the piglets, farmcards.js): p, p2 its two pinks; tail: how far its curl is pulled straight, 0 to 1; run: legs far out */
+function drawVarken(g, f, o = {}) {
+  const sw = step(f) * (o.run ? 14 : 5),
     mud = f === 3,
-    p = '#F6BFCB',
-    p2 = '#E7A0B3',
+    p = o.p || '#F6BFCB',
+    p2 = o.p2 || '#E7A0B3',
     sn = '#EE98B0',
     m = '#8D6A48';
   const curl = [
@@ -252,7 +253,7 @@ function drawVarken(g, f) {
     [26, 51],
     [34, 53],
     [33, 60]
-  ];
+  ].map(([x, y], i) => [x + (40 - i * 5.6 - x) * (o.tail || 0), y + (72 - i * 5 - y) * (o.tail || 0)]);
   g.save();
   g.translate(0, mud ? 14 : 0);
   piece(g, p2, U(...curl.slice(1).map((q, i) => C(...curl[i], ...q, 3))));
@@ -638,9 +639,15 @@ function drawEekhoorn(g, f, coat = RED) {
   const { r, r2, li } = coat,
     c = '#F4ECDC',
     run = f === 1 || f === 2;
-  const head = (x, y) => {
+  // (o.turn: its head tipped; o.up: it looks up, a paw's width of wonder; o.full: how full its cheeks are, 0 to 3)
+  const head = (x, y, o = {}) => {
     g.save();
     g.translate(x, y);
+    if (o.turn) {
+      g.translate(104, 60);
+      g.rotate(o.turn);
+      g.translate(-104, -60);
+    }
     piece(
       g,
       r2,
@@ -662,12 +669,98 @@ function drawEekhoorn(g, f, coat = RED) {
         [112, 30]
       ])
     );
+    if (o.full) {
+      const k = [0, 15, 25, 35][o.full];
+      piece(g, r, E(106 - k * 0.1, 58 + k * 0.32, k * 1.02, k * 0.8), 0.8);
+      ink(g, 'rgba(240,120,150,.45)', E(103 - k * 0.1, 60 + k * 0.4, k * 0.56, k * 0.38));
+    }
     piece(g, c, E(117, 57, 10, 6), 0.4);
     piece(g, '#4B3D3D', E(131, 53, 3.4, 3), 0.4);
-    eye(g, 111, 45, 5);
-    cheek(g, 104, 58, 6, 4);
+    if (o.shut) shut(g, 111, 45, 5);
+    else if (o.up) {
+      ink(g, '#FFFFFF', E(111, 44, 6.6, 7));
+      ink(g, DARK, E(112.5, 40.5, 3.6, 3.8));
+    } else eye(g, 111, 45, 5);
+    if (!o.full) cheek(g, 104, 58, 6, 4);
     g.restore();
   };
+  if (f === 10) {
+    // a leap: long and flat, all four stretched, the tail streaming behind
+    piece(
+      g,
+      r,
+      S([
+        [58, 66],
+        [40, 78],
+        [12, 76],
+        [2, 58],
+        [10, 44],
+        [30, 42],
+        [48, 52]
+      ])
+    );
+    piece(
+      g,
+      li,
+      S([
+        [46, 66],
+        [26, 70],
+        [10, 60],
+        [18, 50],
+        [36, 54]
+      ]),
+      0.6
+    );
+    piece(g, r2, C(58, 76, 28, 96, 6, 4.4));
+    piece(g, r2, C(98, 70, 134, 82, 5.5, 4.2));
+    piece(g, r, E(78, 70, 34, 15.5, -0.1));
+    piece(g, c, E(88, 78, 18, 6, -0.1), 0.5);
+    piece(g, r, C(60, 80, 38, 104, 7, 4.8));
+    piece(g, r, C(98, 74, 142, 72, 5.8, 4.5));
+    head(12, 0, { turn: -0.12 });
+    return;
+  }
+  if (f === 4 || f === 5) {
+    // digging: nose down in the grass, bottom up, the front paws going in turn, its tail high over its back
+    const a = f === 4;
+    piece(
+      g,
+      r,
+      S([
+        [44, 70],
+        [22, 66],
+        [8, 42],
+        [18, 14],
+        [44, 6],
+        [62, 20],
+        [58, 38],
+        [44, 32],
+        [36, 44],
+        [48, 58]
+      ])
+    );
+    piece(
+      g,
+      li,
+      S([
+        [38, 62],
+        [22, 52],
+        [20, 34],
+        [32, 20],
+        [48, 20],
+        [38, 28],
+        [30, 42]
+      ]),
+      0.6
+    );
+    piece(g, r2, C(54, 84, 46, 107, 6.5, 5));
+    piece(g, r2, a ? C(92, 88, 116, 108, 5.2, 4.4) : C(92, 88, 96, 109, 5.2, 4.4));
+    piece(g, r, E(72, 78, 33, 18, 0.32));
+    piece(g, r, C(60, 84, 60, 108, 8, 5.4));
+    piece(g, r, a ? C(96, 90, 94, 109, 5.6, 4.6) : C(96, 90, 120, 107, 5.6, 4.6));
+    head(4, 32, { turn: 0.62, shut: true });
+    return;
+  }
   if (run) {
     const a = f === 1;
     piece(
@@ -781,8 +874,38 @@ function drawEekhoorn(g, f, coat = RED) {
   piece(g, c, E(93, 86, 11, 18, -0.1), 0.5);
   piece(g, r, E(76, 100, 19, 13));
   piece(g, r, E(92, 109.5, 13, 4.8));
-  head(0, 0);
-  if (f === 3) {
+  if (f === 6) head(0, 0, { turn: -0.2, up: true });
+  else if (f >= 7 && f <= 9) head(0, 0, { full: f - 6 });
+  else head(0, 0);
+  if (f === 6) {
+    // puzzled: a paw behind its ear, scratching its head
+    piece(g, r, C(90, 80, 82, 58, 5.5, 5));
+  } else if (f === 11) {
+    // a leaf, held up: that was not it
+    piece(
+      g,
+      '#E9D45A',
+      P([
+        [112, 88],
+        [101, 78],
+        [106, 75],
+        [98, 64],
+        [109, 66],
+        [114, 52],
+        [120, 65],
+        [131, 62],
+        [124, 73],
+        [130, 77],
+        [118, 80]
+      ]),
+      0.6
+    );
+    line(g, '#A08A2C', 2, [
+      [113, 94],
+      [114, 62]
+    ]);
+    piece(g, r, C(90, 78, 106, 86, 5.5, 5));
+  } else if (f === 3) {
     piece(g, '#C79A66', E(110, 82, 8, 9), 0.6);
     piece(g, '#7A5A3E', U(E(110, 75, 9, 4.5), C(110, 72, 111, 68, 1.6)), 0.6);
     piece(g, r, C(90, 76, 104, 84, 5.5, 5));
@@ -848,6 +971,62 @@ function drawHert(g, f) {
     piece(g, col, C(x, 158, x + s, 189, 6.5, 5.5));
     piece(g, d.hoof, E(x + s + 1, 194.5, 7.5, 5), 0.5);
   };
+  if (f >= 5) {
+    // the leap: 5 gathered, low on bent legs; 6 in the air, front legs tucked up, back legs stretched out behind; 7 coming
+    // down, front legs reaching for the ground
+    const limb = (col, ...p) => {
+        for (let i = 0; i < p.length - 1; i++) piece(g, col, C(...p[i], ...p[i + 1], 7 - i, 6 - i), i ? 0.4 : 1);
+        const [x, y] = p.at(-1);
+        piece(g, d.hoof, E(x, y, 6.5, 5.5), 0.5);
+      },
+      spots = (x, y, a) => {
+        const c = Math.cos(a),
+          q = Math.sin(a);
+        for (const [u, v] of [
+          [-23, -9],
+          [-9, -17],
+          [7, -15],
+          [-14, 0],
+          [2, -3],
+          [18, -8]
+        ])
+          piece(g, d.spot, E(x + u * c - v * q, y + u * q + v * c, 4.3, 4), 0.3);
+      };
+    g.save();
+    g.translate(0, 10);
+    if (f === 5) {
+      limb(d.c2, [58, 160], [42, 176], [56, 195]);
+      limb(d.c2, [112, 162], [120, 180], [108, 195]);
+      piece(g, d.cream, E(38, 142, 5.5, 10.5, -0.9));
+      piece(g, d.c, U(E(80, 156, 42, 25, -0.08), C(104, 146, 126, 118, 17, 14)));
+      spots(80, 152, -0.08);
+      limb(d.c, [52, 162], [34, 178], [50, 195]);
+      limb(d.c, [98, 164], [108, 182], [94, 195]);
+      fawnHead(g, 136, 104, 0.05, -0.9, -0.3, '');
+    } else if (f === 6) {
+      g.translate(10, 0);
+      limb(d.c2, [56, 130], [26, 146], [8, 164]);
+      limb(d.c2, [112, 126], [142, 132], [134, 152]);
+      piece(g, d.cream, E(35, 104, 6, 13, -0.35));
+      piece(g, d.c, U(E(80, 122, 43, 24, -0.16), C(106, 112, 130, 86, 17, 14)));
+      piece(g, d.cream, E(84, 139, 22, 6, -0.16), 0.4);
+      spots(80, 119, -0.16);
+      limb(d.c, [50, 132], [18, 138], [0, 152]);
+      limb(d.c, [104, 130], [136, 142], [122, 158]);
+      fawnHead(g, 142, 72, -0.12, -1.0, -0.4, '');
+    } else {
+      limb(d.c2, [58, 118], [36, 126], [20, 146]);
+      limb(d.c2, [114, 146], [134, 164], [146, 186]);
+      piece(g, d.cream, E(40, 96, 6, 13, -0.1));
+      piece(g, d.c, U(E(82, 128, 42, 24, 0.26), C(106, 128, 134, 104, 17, 14)));
+      spots(82, 124, 0.26);
+      limb(d.c, [52, 120], [28, 134], [16, 156]);
+      limb(d.c, [102, 148], [120, 168], [130, 190]);
+      fawnHead(g, 146, 92, 0.12, -0.8, -0.2, '');
+    }
+    g.restore();
+    return;
+  }
   g.save();
   g.translate(0, 10);
   leg(66, sw, d.c2);
@@ -882,7 +1061,87 @@ function drawHert(g, f) {
 
 // the boar piglet: brown and round, cream stripes along her back, a soft snout, a little tail with a tuft.
 // 0 stands, 1-2 walk, 3 roots in the earth (snout in the ground, bottom in the air, eye shut)
+const LEAFCOL = ['#E0913E', '#D9B23F', '#C9683A', '#B9A84C', '#E8B04A'];
+/** a fallen leaf, pointed at both ends, with its vein */
+function fallen(g, x, y, a, k, i) {
+  g.save();
+  g.translate(x, y);
+  g.rotate(a);
+  g.scale(k, k);
+  piece(
+    g,
+    LEAFCOL[i % 5],
+    S([
+      [-15, 0],
+      [-13, -1],
+      [-4, -8.5],
+      [6, -7.5],
+      [15, 0],
+      [6, 7.5],
+      [-4, 8.5],
+      [-13, 1]
+    ]),
+    0.5
+  );
+  line(g, 'rgba(110,60,30,.5)', 1.6, [
+    [-12, 0],
+    [11, 0]
+  ]);
+  g.restore();
+}
 function drawZwijn(g, f) {
+  if (f >= 6) {
+    // under the heap of leaves: only the snout pokes out (7: it sniffs, a little higher, and an ear comes up)
+    const up = f === 7 ? -7 : 0;
+    if (up)
+      piece(
+        g,
+        '#825A3C',
+        S([
+          [92, 50],
+          [92, 20],
+          [107, 22],
+          [116, 44]
+        ])
+      );
+    piece(
+      g,
+      '#C98A3C',
+      S([
+        [14, 116],
+        [24, 84],
+        [48, 54],
+        [84, 42],
+        [118, 50],
+        [148, 78],
+        [168, 118]
+      ])
+    );
+    let n = 0;
+    for (const [cy, w, m] of [
+      [108, 64, 7],
+      [96, 60, 7],
+      [83, 51, 6],
+      [70, 40, 5],
+      [57, 22, 3]
+    ])
+      for (let i = 0; i < m; i++, n++)
+        fallen(
+          g,
+          86 - w + (2 * w * i) / (m - 1) + ((n * 7) % 5) - 2,
+          cy + ((n * 11) % 7) - 3,
+          ((n * 37) % 31) / 10,
+          0.95,
+          n * 3 + (n >> 2)
+        );
+    piece(g, '#A0744E', E(140, 90 + up, 21, 17));
+    piece(g, '#DDA38E', E(156, 90 + up, 9.5, 12.5), 0.6);
+    ink(g, '#A8685C', U(E(154, 89 + up, 1.9, 3), E(159, 89 + up, 1.9, 3)));
+    smile(g, 143, 97 + up, 4.5);
+    fallen(g, 126, 78, 0.5, 1, 1);
+    fallen(g, 122, 104, -0.4, 1, 4);
+    return;
+  }
   const sw = step(f) * 5,
     root = f === 3,
     b = '#A0744E',
@@ -961,11 +1220,20 @@ function drawZwijn(g, f) {
     );
     piece(g, sn, E(158, 79, 8.5, 11.5), 0.6);
     ink(g, '#A8685C', U(E(156, 78, 1.7, 2.8), E(160.5, 78, 1.7, 2.8)));
-    if (root) shut(g, 133, 66, 5.2);
+    if (root || f === 4) shut(g, 133, 66, 5.2);
     else eye(g, 133, 64, 5.2);
     cheek(g, 127, 82, 8, 5.5);
     smile(g, 143, 86, 4.5);
   });
+  // (the first leaves on its back and its head)
+  if (f === 5)
+    [
+      [48, 44, 0.3],
+      [72, 36, -0.4],
+      [94, 42, 0.5],
+      [122, 40, -0.2],
+      [60, 58, 1.1]
+    ].forEach(([x, y, a], i) => fallen(g, x, y, a, 1.05, i));
   // the earth she turns over
   if (root) {
     piece(
@@ -987,6 +1255,8 @@ function drawZwijn(g, f) {
 }
 
 /** canvas sizes (drawing units), how tall each card stands in the world (Anna is 1.2) and what each frame is */
+// (what a squirrel can do, frame by frame: forest-jokes.js uses 4 and up)
+const EEK = ['sit', 'run', 'run', 'acorn', 'dig', 'dig', 'puzzled', 'cheek', 'cheeks', 'full', 'leap', 'leaf'];
 export const ANIMALS = {
   hond: {
     w: 194,
@@ -1010,15 +1280,29 @@ export const ANIMALS = {
   },
   egel: { w: 136, h: 90, draw: drawEgel, frames: 4, size: 0.45, does: ['stand', 'walk', 'walk', 'ball'] },
   uil: { w: 156, h: 138, draw: drawUil, frames: 3, size: 0.7, does: ['awake', 'asleep', 'hoot'] },
-  eekhoorn: { w: 160, h: 124, draw: drawEekhoorn, frames: 4, size: 0.6, does: ['sit', 'run', 'run', 'acorn'] },
+  eekhoorn: { w: 160, h: 124, draw: drawEekhoorn, frames: 12, size: 0.6, does: EEK },
   grijzeEekhoorn: {
     w: 160,
     h: 124,
     draw: (g, f) => drawEekhoorn(g, f, GREY),
-    frames: 4,
+    frames: 12,
     size: 0.6,
-    does: ['sit', 'run', 'run', 'acorn']
+    does: EEK
   },
-  hert: { w: 200, h: 220, draw: drawHert, frames: 5, size: 1, does: ['stand', 'walk', 'walk', 'graze', 'alert'] },
-  zwijn: { w: 190, h: 128, draw: drawZwijn, frames: 4, size: 0.6, does: ['stand', 'walk', 'walk', 'root'] }
+  hert: {
+    w: 200,
+    h: 220,
+    draw: drawHert,
+    frames: 8,
+    size: 1,
+    does: ['stand', 'walk', 'walk', 'graze', 'alert', 'gather', 'leap', 'land']
+  },
+  zwijn: {
+    w: 190,
+    h: 128,
+    draw: drawZwijn,
+    frames: 8,
+    size: 0.6,
+    does: ['stand', 'walk', 'walk', 'root', 'rub', 'leaves', 'heap', 'sniff']
+  }
 };

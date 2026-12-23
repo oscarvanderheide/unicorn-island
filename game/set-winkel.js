@@ -64,36 +64,85 @@ export default {
         put(new THREE.Mesh(new THREE.CircleGeometry(0.035, 8), P('#fdf1f4')), x, y, -D / 2 + 0.045);
       }
     const pic = (id, w) => {
-      const t = new THREE.CanvasTexture(cutout(120, 120, c => drawWearIcon(c, id), null, 1.5));
+      const art = cutout(120, 120, c => drawWearIcon(c, id), null, 1.5);
+      const t = new THREE.CanvasTexture(art);
       t.colorSpace = THREE.SRGBColorSpace;
       const m = new THREE.Mesh(
         new THREE.PlaneGeometry(w, w),
         new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, roughness: 0.95, side: THREE.DoubleSide })
       );
       m.castShadow = true;
+      // where the drawing itself begins and ends, from the card's middle: the card has empty room round it, so a thing
+      // placed by its card floats
+      const px = art.getContext('2d').getImageData(0, 0, art.width, art.height).data,
+        solid = (x, y) => px[(y * art.width + x) * 4 + 3] > 127,
+        rows = [];
+      for (let y = 0; y < art.height; y++)
+        for (let x = 0; x < art.width; x++)
+          if (solid(x, y)) {
+            rows.push(y);
+            break;
+          }
+      m.userData.bottom = w * (0.5 - (rows.at(-1) + 1) / art.height);
+      // the drawing's top edge, dx across from the card's middle: where a peg takes hold of it
+      m.userData.topAt = dx => {
+        const x = Math.round((0.5 + dx / w) * art.width);
+        let y = 0;
+        while (y < art.height - 1 && !solid(x, y)) y++;
+        return w * (0.5 - y / art.height);
+      };
       return m;
     };
     const clothes = new THREE.Group();
     root.add(clothes);
 
-    /* ---------------- the rail of dresses on the back wall, each on its hanger ---------------- */
+    /* ---------------- the clothes pegged along a line on the back wall ---------------- */
     {
-      const r = box(2.9, 0.05, 0.05, '#c79a66');
-      put(r, 0.2, 2.05, -D / 2 + 0.3, clothes);
-      for (const s of [-1, 1]) put(box(0.05, 0.3, 0.3, '#a97a4e'), 0.2 + s * 1.45, 2.05, -D / 2 + 0.16, clothes);
-      ['jurkgeel', 'onesie', 'jurkregenboog', 'vleugels', 'jurkblauw'].forEach((id, i) => {
-        const x = -0.95 + i * 0.58;
-        // (a hook cut from card)
-        const hook = card(arcBand(0.05, 0.036, -Math.PI * 0.15, Math.PI * 1.15), 0.02, P('#8d6a48'));
-        put(hook, x, 2.05, -D / 2 + 0.32, clothes);
-        put(pic(id, 0.62), x, 1.66, -D / 2 + 0.34 + (i % 2) * 0.02, clothes);
+      const z = -D / 2 + 0.3,
+        from = -1.32,
+        to = 1.48,
+        // (the line hangs from a knob at each end and sags in the middle)
+        line = x => 2.01 - 0.09 * (1 - ((2 * (x - from)) / (to - from) - 1) ** 2);
+      for (const x of [from, to]) put(box(0.07, 0.07, 0.3, '#a97a4e'), x, line(x), -D / 2 + 0.16, clothes);
+      for (let i = 0; i < 24; i++) {
+        const x0 = from + ((to - from) * i) / 24,
+          x1 = from + ((to - from) * (i + 1)) / 24,
+          dy = line(x1) - line(x0);
+        const bit = box(Math.hypot(x1 - x0, dy) + 0.004, 0.018, 0.018, '#8d6a48');
+        bit.rotation.z = Math.atan2(dy, x1 - x0);
+        put(bit, (x0 + x1) / 2, (line(x0) + line(x1)) / 2, z, clothes);
+      }
+      // (each with how far from its middle the two pegs sit: the dresses at the neck, the suit by its ears, the wings
+      // by each wing)
+      [
+        ['jurkgeel', 0.065],
+        ['onesie', 0.075],
+        ['jurkregenboog', 0.065],
+        ['vleugels', 0.13],
+        ['jurkblauw', 0.065]
+      ].forEach(([id, dx], i) => {
+        const x = -1 + i * 0.55,
+          m = pic(id, 0.62),
+          high = z + 0.02 + (i % 2) * 0.01;
+        const y = (line(x - dx) - m.userData.topAt(-dx) + line(x + dx) - m.userData.topAt(dx)) / 2;
+        put(m, x, y - 0.008, high, clothes);
+        // a wooden clothes peg over the line and the edge of the cloth, with its little spring
+        for (const s of [-1, 1]) {
+          const at = x + s * dx;
+          put(box(0.036, 0.12, 0.02, '#c79a66'), at, line(at) - 0.008, high + 0.015, clothes);
+          put(box(0.038, 0.014, 0.022, '#7b7470'), at, line(at) + 0.012, high + 0.016, clothes);
+        }
       });
     }
     /* ---------------- hats and little things on a low table at the left ---------------- */
-    put(box(1.3, 0.06, 0.55, '#e8d5b0'), -1.85, 0.62, -D / 2 + 0.55, clothes);
-    for (const s of [-1, 1]) put(box(0.06, 0.6, 0.5, '#c79a66'), -1.85 + s * 0.58, 0.3, -D / 2 + 0.55, clothes);
-    ['kroon', 'hoed', 'krans'].forEach((id, i) => put(pic(id, 0.42), -2.3 + i * 0.44, 0.88, -D / 2 + 0.6, clothes));
-    S.wall(-1.85, -D / 2 + 0.55, 0.68, 0.32);
+    // (far enough from the mirror that all three are seen)
+    put(box(1.3, 0.06, 0.55, '#e8d5b0'), -1.7, 0.62, -D / 2 + 0.55, clothes);
+    for (const s of [-1, 1]) put(box(0.06, 0.6, 0.5, '#c79a66'), -1.7 + s * 0.58, 0.3, -D / 2 + 0.55, clothes);
+    ['kroon', 'hoed', 'krans'].forEach((id, i) => {
+      const m = pic(id, 0.42);
+      put(m, -1.97 + i * 0.38, 0.65 - m.userData.bottom, -D / 2 + 0.6, clothes);
+    });
+    S.wall(-1.7, -D / 2 + 0.55, 0.68, 0.32);
     /* ---------------- the mirror: a tall oval in a wooden frame, standing at the left front ---------------- */
     const mirror = new THREE.Group();
     mirror.position.set(-2.35, 0, 0.35);
@@ -171,10 +220,9 @@ export default {
       );
       add(bell, -0.6, 0.89, 0.05);
       add(card(arcBand(0.018, 0, 0, Math.PI * 2, 10), 0.03, P('#e0b453')), -0.6, 0.995, 0.05);
-      const k = pic('knuffel', 0.42);
-      add(k, 0.05, 1.08, 0.05);
-      const b = pic('ballon', 0.5);
-      add(b, 0.88, 1.32, -0.12);
+      // (the cuddly rabbit sits on the counter beside her; the balloon is only in the shop's sheet)
+      const k = pic('knuffel', 0.56);
+      add(k, -0.35, 0.89 - k.userData.bottom, 0.08);
     }
     S.wall(1.45, -0.25, 1.0, 0.33);
     S.wall(1.45, -1.15, 1.2, 0.6); // (behind the counter is hers, the shopkeeper's)

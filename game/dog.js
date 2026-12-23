@@ -365,7 +365,7 @@ export function dog(S, x, z, theBall = null) {
       if (mode === 'errand') return;
     }
     if (mode === 'home') {
-      // (never greeted: back to its own spot on the square, and it waits there again)
+      // (never greeted: back to its own spot by the kennel, and it waits there again)
       if (goTo(hx, hz, dt, 2.6, 0.2)) mode = 'wait';
       return;
     }

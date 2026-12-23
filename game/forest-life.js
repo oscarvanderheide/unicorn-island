@@ -165,9 +165,15 @@ export function forestLife(S, route, grass) {
     resume();
     pause = 1.6;
     called = 0;
+    if (leap >= 0) f.lift = 0;
+    leap = -1;
   };
+  // a tap: one long leap towards her, and it comes along with her for a while
+  let leap = -1;
   f.onTap = () => {
-    f.hopV = 2.4;
+    if (leap >= 0 || mode === 'bury' || S.playing()) return;
+    leap = 0;
+    f.face = girl.x < f.x ? -1 : 1;
     sfx.peep();
     called = 8;
   };
@@ -180,7 +186,7 @@ export function forestLife(S, route, grass) {
     return true;
   };
   f.act = tick => {
-    f.setFrame(f.walking ? 1 + (Math.floor(tick / 2) % 2) : carrying ? 3 : 0);
+    f.setFrame(leap >= 0 ? (leap < 0.14 ? 4 : 10) : f.walking ? 1 + (Math.floor(tick / 2) % 2) : carrying ? 3 : 0);
     if (mode === 'bury') f.tilt = 0.3 * Math.sin(tick * 1.45);
   };
   function choose() {
@@ -283,7 +289,7 @@ export function forestLife(S, route, grass) {
       if (first) {
         // (one planted before a door, in a save from before that was forbidden, goes)
         const list = S.gear.grove;
-        if (list) for (let i = list.length; i--; ) if (!grass(list[i].x - ox, list[i].z - oz)) list.splice(i, 1);
+        if (list) for (let i = list.length; i--;) if (!grass(list[i].x - ox, list[i].z - oz)) list.splice(i, 1);
         if (!grove().length && !carrying) carrying = 'denappel';
         first = false;
       }
@@ -303,7 +309,25 @@ export function forestLife(S, route, grass) {
       if (ripened) S.save();
       if (f.perched || S.playing()) {
         f.walking = false;
+        if (leap >= 0) f.lift = 0;
+        leap = -1;
         return;
+      }
+      if (leap >= 0) {
+        leap += dt;
+        const k = clamp((leap - 0.14) / 0.6),
+          near = dist(girl, f) < 0.9;
+        f.walking = false;
+        f.lift = Math.sin(k * Math.PI) * 0.5;
+        if (k > 0 && !near) {
+          const d = dist(girl, f),
+            v = (dt * 2.2) / d;
+          S.move(f, (girl.x - f.x) * v, (girl.z - f.z) * v);
+        }
+        if (k < 1) return;
+        f.lift = 0;
+        leap = -1;
+        sfx.hop();
       }
       called -= dt;
       scan -= dt;

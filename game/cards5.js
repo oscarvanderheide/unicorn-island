@@ -250,8 +250,9 @@ function drawKerstman(g, f) {
 // a red sleigh with gold scrolls, its runners curling up at the front. 0 stands with presents peeking out; 1 Santa sits in
 // front with the reins; 2 Santa in it waves (they have landed)
 export const bulbs = Array.from({ length: 15 }, (_, i) => [
-  51 + 21*i, 94 + 21*Math.abs(Math.sin(i*Math.PI/7)),
-  ['#ff4875','#54ffbf','#ffdb44','#75caff','#ef89ff'][i%5]
+  51 + 21 * i,
+  94 + 21 * Math.abs(Math.sin((i * Math.PI) / 7)),
+  ['#ff4875', '#54ffbf', '#ffdb44', '#75caff', '#ef89ff'][i % 5]
 ]);
 function drawSlee(g, f) {
   const red = '#D9534F',
@@ -380,16 +381,19 @@ function drawSlee(g, f) {
   }
   ink(g, gold, star(166, 130, 7));
   line(g, '#225850', 3, bulbs);
-  bulbs.forEach(([x,y,color]) => {
-    ink(g, color + '55', E(x,y+5,13,13));
-    piece(g, color, E(x,y+5,7,8), 0.4);
-    ink(g, WHITE, E(x-2,y+3,3,3));
+  bulbs.forEach(([x, y, color]) => {
+    ink(g, color + '55', E(x, y + 5, 13, 13));
+    piece(g, color, E(x, y + 5, 7, 8), 0.4);
+    ink(g, WHITE, E(x - 2, y + 3, 3, 3));
   });
 }
 
 /* ---------------- the reindeer ---------------- */
 // warm brown, a cream belly and a white tail, branched antlers, a red collar with a gold bell.
 // 0 stands; 1 and 2 walk; 3 hops for joy (front legs tucked, head up, eyes shut); 4 flies (legs stretched out front and back)
+// 5 flies with the red nose; on the ice: 6 its legs slide apart, 7 flat on its belly, a leg out to every side, 8 its behind
+// up first, 9 on tiptoe, all four feet on one spot; the red nose on: 10 stands, 11 and 12 walk, 13 squints at it; and before
+// it has its nose back: 14 squints at the brown one, 15 pushes, eyes shut, cheeks round
 const DEER = {
   c: '#B08560',
   c2: '#94704F',
@@ -399,12 +403,48 @@ const DEER = {
   hoof: '#5E4A42',
   nose: '#5E4A42'
 };
-function drawRendier(g, f) {
+const ICE = {
+  // [body down, its turn, the four hooves (far back, far front, near back, near front), the head up or down]
+  6: [10, 0, [48, 212], [176, 210], [66, 216], [190, 215], 0],
+  7: [50, 0, [18, 202], [204, 199], [30, 216], [214, 215], 0],
+  8: [30, 0.19, [70, 212], [204, 210], [88, 215], [214, 215], 6],
+  9: [-10, 0, [104, 211], [120, 211], [108, 215], [126, 215], -4]
+};
+/** the little string of lights caught in the second reindeer's antlers: its bulbs, on the head as it stands */
+export const LAMPJES = [
+  [150, 36, '#F07FA8'],
+  [166, 55, '#F6C94C'],
+  [181, 33, '#7ED3B2'],
+  [196, 53, '#B79BEA'],
+  [211, 34, '#F59A4E'],
+  [222, 58, '#74B9E8']
+];
+/** where bulb i is in drawing f of the reindeer (its card's measure) */
+export function lampjeAt(i, f) {
+  let [x, y] = LAMPJES[i];
+  const turn = (a, cx, cy) => {
+    const c = Math.cos(a),
+      s = Math.sin(a);
+    [x, y] = [cx + (x - cx) * c - (y - cy) * s, cy + (x - cx) * s + (y - cy) * c];
+  };
+  if (f === 3) {
+    turn(-0.12, 160, 130);
+    turn(-0.22, 70, 214);
+  }
+  if (f === 4 || f === 5) turn(-0.1, 112, 150);
+  return [x + 2, y + 32];
+}
+function drawRendier(g, f, lampjes) {
   const k = DEER,
-    sw = f === 1 ? 1 : f === 2 ? -1 : 0,
+    ice = ICE[f],
+    red = f === 5 || (f >= 10 && f <= 13),
+    squint = f === 13 || f === 14,
+    sw = f === 1 || f === 11 ? 1 : f === 2 || f === 12 ? -1 : 0,
     hop = f === 3,
     fly = f === 4 || f === 5;
   g.save();
+  // (getting up it reaches forward: a little back on its card, or its nose is cut off)
+  if (f === 8) g.translate(-14, 0);
   if (hop) {
     g.translate(70, 214);
     g.rotate(-0.22);
@@ -415,6 +455,12 @@ function drawRendier(g, f) {
     g.rotate(-0.1);
     g.translate(-112, -150);
   }
+  // on the ice a leg is one straight strip from the body to its hoof
+  const slip = (from, to, col) => {
+    piece(g, col, C(...from, to[0], to[1], 8.5, 6));
+    piece(g, k.hoof, E(to[0] + (to[0] > 120 ? 3 : -3), to[1] + 3, 8, 4.5), 0.3);
+  };
+  const [down, tip] = ice || [0, 0];
   const leg = (x, s, col, front) => {
     let ex = x + s * 9,
       ey = 214;
@@ -431,20 +477,37 @@ function drawRendier(g, f) {
     piece(g, col, U(C(x, 156, kx, ky, 8.5, 7), C(kx, ky, ex, ey, 7, 6)));
     piece(g, k.hoof, E(ex + 1, ey + 3, 7, 4.5), 0.3);
   };
-  for (const [x, s, fr] of [
-    [78, sw, false],
-    [140, -sw, true]
-  ])
-    leg(x, s, k.c2, fr);
+  if (ice) {
+    slip([80, 152 + down - tip * 60], ice[2], k.c2);
+    slip([138, 152 + down + tip * 30], ice[3], k.c2);
+    g.save();
+    g.translate(110, 150 + down);
+    g.rotate(tip);
+    g.translate(-110, -150);
+  } else
+    for (const [x, s, fr] of [
+      [78, sw, false],
+      [140, -sw, true]
+    ])
+      leg(x, s, k.c2, fr);
   piece(g, WHITE, U(E(46, 124, 11, 9, -0.5), E(40, 118, 7, 7)), 0.6); // the white tail, up
   const body = U(E(108, 144, 56, 30), E(76, 140, 26, 25), E(140, 136, 28, 26));
   piece(g, k.c, body);
   ink(g, k.bel, E(108, 162, 40, 10));
-  for (const [x, s, fr] of [
-    [92, -sw, false],
-    [152, sw, true]
-  ])
-    leg(x, s, k.c, fr);
+  if (ice) {
+    g.restore();
+    slip([94, 154 + down - tip * 50], ice[4], k.c);
+    slip([148, 154 + down + tip * 40], ice[5], k.c);
+    g.save();
+    g.translate(150, 134 + down + tip * 50);
+    g.rotate(ice[6] * 0.03);
+    g.translate(-150, -134);
+  } else
+    for (const [x, s, fr] of [
+      [92, -sw, false],
+      [152, sw, true]
+    ])
+      leg(x, s, k.c, fr);
   // the neck, the collar and its bell, the head
   g.save();
   if (hop) {
@@ -499,16 +562,31 @@ function drawRendier(g, f) {
   ink(g, '#D9A68A', E(166, 80, 9, 3, -0.45));
   piece(g, k.c, U(E(186, 90, 23, 21), E(206, 102, 16, 13, 0.3)));
   ink(g, k.bel, E(208, 106, 10, 7, 0.3));
-  if (f === 5) {
-    ink(g, '#ff445566', E(220,100,21,21));
-    piece(g, '#fa233d', E(220,100,12,12));
-    ink(g, WHITE, E(216,96,4,4));
+  if (red) {
+    ink(g, '#ff445566', E(220, 100, 21, 21));
+    piece(g, '#fa233d', E(220, 100, 12, 12));
+    ink(g, WHITE, E(216, 96, 4, 4));
   } else piece(g, k.nose, E(220, 100, 6.5, 5.5), 0.4);
   ant([178, 72], -1, k.ant);
   if (hop || fly) line(g, DARK, 2.4, arc(192, 88, 5, 1.2 * PI, 1.8 * PI));
-  else eye(g, 192, 86, 5.2);
-  cheek(g, 196, 100, 6, 4);
-  line(g, MOUTH, 2, arc(210, 108, 5, 0.25 * PI, 0.8 * PI));
+  else if (f === 15) {
+    // (pushing: the eye a tight fold)
+    line(g, DARK, 2.6, [
+      [186, 82],
+      [194, 87],
+      [186, 91]
+    ]);
+  } else if (squint || (ice && f !== 9)) {
+    // (a big round white with the pupil in it: down at its own nose, or straight ahead with fright)
+    piece(g, WHITE, E(193, 84, 9.5, 10), 0.3);
+    piece(g, WHITE, E(208, 82, 6.5, 8), 0.3);
+    ink(g, DARK, E(squint ? 198.5 : 194, squint ? 88 : 84, 4, 4.4));
+    ink(g, DARK, E(squint ? 209 : 209, squint ? 86.5 : 82, 3.2, 3.8));
+  } else eye(g, 192, 86, 5.2);
+  cheek(g, 196, 100, f === 15 ? 10 : 6, f === 15 ? 8 : 4);
+  if (f === 7 || f === 6) ink(g, MOUTH, E(211, 113, 4, 5));
+  else if (f === 15) line(g, MOUTH, 2.2, arc(212, 116, 4, 1.2 * PI, 1.8 * PI));
+  else line(g, MOUTH, 2, arc(210, 108, 5, 0.25 * PI, 0.8 * PI));
   piece(
     g,
     '#D9534F',
@@ -524,6 +602,29 @@ function drawRendier(g, f) {
   ); // the collar
   piece(g, '#E6B748', E(166, 136, 6, 6), 0.5);
   ink(g, '#B8923E', E(166, 139, 2, 1.6));
+  if (lampjes) {
+    // the string, slung from tine to tine, its end hanging loose; the bulbs out (they are lit by snow-jokes.js)
+    line(g, '#4F7A5E', 2.8, [
+      [141, 22],
+      [143, 34],
+      [150, 30],
+      [160, 44],
+      [166, 48],
+      [174, 40],
+      [181, 26],
+      [189, 38],
+      [196, 46],
+      [205, 36],
+      [211, 27],
+      [218, 38],
+      [222, 50]
+    ]);
+    for (const [x, y, c] of LAMPJES) {
+      piece(g, '#4F7A5E', C(x, y - 8, x, y - 5, 3), 0.2);
+      piece(g, c, E(x, y, 6.2, 7.4), 0.45);
+      ink(g, 'rgba(70,60,80,.32)', E(x, y, 5.6, 6.8));
+    }
+  }
   g.restore();
   g.restore();
 }
@@ -531,7 +632,8 @@ function drawRendier(g, f) {
 /* ---------------- penguins ---------------- */
 // a penguin: slate blue with a cream front and face, an orange beak and feet. The chick: grey and fluffy, a dark cap.
 // 0 stands; 1 and 2 waddle (leaning to one side, then the other); 3 flaps (flippers up, beak open); 4 slides on its belly;
-// 5 ducks (head in, eyes shut)
+// 5 ducks (head in, eyes shut); 6 bowled over, on its back, its feet in the air; 7 so proud it is taller; 8 looks at the sky,
+// as if it had only been standing there
 const PENG = { c: '#45506B', c2: '#37405A', bel: WHITE, face: WHITE, beak: '#E89A4E', feet: '#E2803E' };
 const CHICK = {
   c: '#B7BBC6',
@@ -594,6 +696,61 @@ const drawPenguin = k => (g, f) => {
     );
     return;
   }
+  if (f === 6) {
+    piece(
+      g,
+      k.c2,
+      S([
+        [70, 128],
+        [48, 104],
+        [34, 98],
+        [40, 116],
+        [58, 138]
+      ]),
+      0.6
+    );
+    piece(g, k.feet, C(128, 122, 140, 100, 5, 5), 0.4);
+    piece(g, k.feet, E(145, 97, 6, 12, 0.35), 0.4);
+    const body = U(E(98, 136, 50, 25), E(50, 138, 26, 22));
+    piece(g, k.c, body);
+    within(g, body, () => {
+      g.fillStyle = k.bel;
+      g.beginPath();
+      g.ellipse(108, 118, 44, 18, 0.08, 0, PI * 2);
+      g.fill();
+    });
+    if (k.cap) piece(g, k.cap, E(34, 140, 11, 16), 0.4);
+    piece(g, k.face, E(48, 130, 14, 13), 0.4);
+    piece(
+      g,
+      k.beak,
+      P([
+        [42, 119],
+        [48, 101],
+        [54, 119]
+      ]),
+      0.4
+    );
+    eye(g, 58, 126, 4.2);
+    cheek(g, 62, 135, 4, 3.4);
+    piece(g, k.feet, C(120, 124, 124, 98, 5, 5), 0.4);
+    piece(g, k.feet, E(126, 93, 6, 12, -0.1), 0.4);
+    piece(
+      g,
+      k.c2,
+      S([
+        [84, 140],
+        [92, 112],
+        [104, 98],
+        [106, 116],
+        [98, 142]
+      ]),
+      0.6
+    );
+    return;
+  }
+  const proud = f === 7,
+    sky = f === 8;
   const lean = f === 1 ? -0.12 : f === 2 ? 0.12 : 0,
     duck = f === 5,
     flap = f === 3;
@@ -604,9 +761,9 @@ const drawPenguin = k => (g, f) => {
   // the feet (the one it leans away from lifted a little)
   piece(g, k.feet, E(cx - 8, 154 - (f === 2 ? 4 : 0), 12, 5.5), 0.4);
   piece(g, k.feet, E(cx + 12, 155 - (f === 1 ? 4 : 0), 12, 5.5), 0.4);
-  const by = duck ? 122 : 104,
-    bh = duck ? 34 : 50,
-    hy = duck ? 92 : 58;
+  const by = duck ? 122 : proud ? 98 : 104,
+    bh = duck ? 34 : proud ? 57 : 50,
+    hy = duck ? 92 : proud ? 40 : 58;
   // the far flipper, up when it flaps
   if (flap)
     piece(
@@ -638,11 +795,18 @@ const drawPenguin = k => (g, f) => {
     g.ellipse(cx + 12, by + 8, 24, bh - 8, 0, 0, PI * 2);
     g.fill();
   });
+  if (sky || proud) {
+    // the head tipped back about its middle: the beak at the sky (or, proud, only a little up)
+    g.save();
+    g.translate(cx + 4, hy);
+    g.rotate(sky ? -0.75 : -0.2);
+    g.translate(-cx - 4, -hy);
+  }
   if (k.cap) piece(g, k.cap, U(E(cx + 2, hy - 12, 24, 14), E(cx - 14, hy - 4, 10, 10)), 0.4);
   piece(g, k.face, E(cx + 14, hy + 2, 15, 14), 0.4);
   if (duck) {
     line(g, DARK, 2.4, arc(cx + 18, hy - 2, 4, 0.2 * PI, 0.8 * PI));
-  } else if (flap) line(g, DARK, 2.4, arc(cx + 18, hy + 3, 4.5, 1.2 * PI, 1.8 * PI));
+  } else if (flap || proud) line(g, DARK, 2.4, arc(cx + 18, hy + 3, 4.5, 1.2 * PI, 1.8 * PI));
   else eye(g, cx + 18, hy, 4.4);
   cheek(g, cx + 22, hy + 10, 5, 3.4);
   if (flap) {
@@ -677,6 +841,7 @@ const drawPenguin = k => (g, f) => {
       ]),
       0.4
     );
+  if (sky || proud) g.restore();
   // the near flipper: down at its side, up when it flaps, over its head when it ducks
   if (flap)
     piece(
@@ -970,6 +1135,47 @@ function drawSneeuwbal(g) {
     ink(g, '#DCE6EE', E(x, y, 2, 1.6));
 }
 
+/* ---------------- the penguin's pebble ---------------- */
+// 0 small and grey blue, 1 bigger, with a white ring round it, 2 the biggest it has, speckled
+function drawKiezel(g, f) {
+  const [c, c2] = [
+    ['#8FA3B8', '#7A8EA4'],
+    ['#C58F86', '#A9766E'],
+    ['#8F87A8', '#776F92']
+  ][f];
+  const stone = S([
+    [8, 40],
+    [14, 20],
+    [34, 9],
+    [58, 12],
+    [73, 28],
+    [72, 46],
+    [54, 56],
+    [24, 55]
+  ]);
+  piece(g, c, stone);
+  within(g, stone, () => {
+    ink(g, c2, E(44, 60, 40, 14));
+    if (f === 1)
+      line(g, WHITE, 6, [
+        [4, 26],
+        [24, 34],
+        [50, 32],
+        [80, 20]
+      ]);
+    if (f === 2)
+      for (const [x, y, q] of [
+        [26, 26, 4],
+        [44, 20, 3],
+        [56, 34, 4.5],
+        [36, 40, 3],
+        [62, 22, 2.5]
+      ])
+        ink(g, '#E9DFF5', E(x, y, q, q * 0.85));
+  });
+  ink(g, 'rgba(255,255,255,.75)', E(27, 19, 8, 4, -0.5));
+}
+
 /** a drawing moved on its card (room round it for the backing card) */
 const moved = (fn, dx, dy) => (g, f) => {
   g.save();
@@ -992,6 +1198,33 @@ export const CARDS5 = {
     w: 244,
     h: 264,
     draw: moved(drawRendier, 2, 32),
+    frames: 16,
+    still: true,
+    size: 1.6,
+    does: [
+      'stand',
+      'walk',
+      'walk',
+      'hop',
+      'fly',
+      'Rudolph',
+      'slips',
+      'flat out',
+      'behind up',
+      'tiptoe',
+      'red nose',
+      'walk',
+      'walk',
+      'squints',
+      'no nose',
+      'pushes'
+    ]
+  },
+  // the second reindeer: a string of lights in its antlers
+  rendierlampjes: {
+    w: 244,
+    h: 264,
+    draw: moved((g, f) => drawRendier(g, f, true), 2, 32),
     frames: 6,
     size: 1.6,
     does: ['stand', 'walk', 'walk', 'hop', 'fly', 'Rudolph']
@@ -1000,17 +1233,21 @@ export const CARDS5 = {
     w: 190,
     h: 170,
     draw: drawPenguin(PENG),
-    frames: 6,
+    // (on its back the top of its head is at the side)
+    headAt: { 6: [26, 132] },
+    frames: 9,
     size: 0.82,
-    does: ['stand', 'waddle', 'waddle', 'flap', 'belly', 'duck']
+    does: ['stand', 'waddle', 'waddle', 'flap', 'belly', 'duck', 'bowled over', 'proud', 'the sky']
   },
   pinguinkuiken: {
     w: 190,
     h: 170,
     draw: drawPenguin(CHICK),
-    frames: 6,
+    // (on its back the top of its head is at the side)
+    headAt: { 6: [26, 132] },
+    frames: 9,
     size: 0.55,
-    does: ['stand', 'waddle', 'waddle', 'flap', 'belly', 'duck']
+    does: ['stand', 'waddle', 'waddle', 'flap', 'belly', 'duck', 'bowled over', 'proud', 'the sky']
   },
   cadeau: {
     w: 124,
@@ -1030,5 +1267,6 @@ export const CARDS5 = {
     thing: true,
     does: ['teddy', 'train', 'drum']
   },
+  kiezel: { w: 80, h: 64, draw: drawKiezel, frames: 3, size: 0.2, thing: true, does: ['small', 'bigger', 'biggest'] },
   sneeuwbal: { w: 64, h: 64, draw: drawSneeuwbal, frames: 1, size: 0.3, thing: true, does: ['snowball'] }
 };

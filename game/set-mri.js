@@ -18,7 +18,7 @@
 import { THREE, paper, slab, card, blob, edgeMat, whiteEdge } from './kit.js';
 import { roomShell, roomShot } from './rooms.js';
 import { ZIEKENHUIS } from './hospitalcards.js';
-import { scanBase, scanGag } from './scan.js';
+import { scanBase, scanGag, scanHand } from './scan.js';
 import { KID } from './kids.js';
 import { ward, westWing, xrayFloor } from './ward.js';
 import { checkup, scaleFloor } from './hospitaltoys.js';
@@ -546,13 +546,43 @@ export default {
     S.tap(scanner, scan, 'mri');
     S.tap(cradle, scan);
     nurse.onTap = scan;
-    // a tap on the operator while nothing is scanned: she waves through the glass (frame 3 is her laugh)
-    let waveT = 0;
+    // a tap on the operator while nothing is scanned: she holds her own hand behind the screen, and there are its bones. It
+    // waves; at the next tap a thumb goes up; and then it makes a dog, which barks (docs/characters-plan.md, section 7)
+    const handMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, fog: false }),
+      hand = new THREE.Mesh(new THREE.PlaneGeometry(SW2, SH2), handMat),
+      HANDS = ['zwaai', 'duim', 'hond'],
+      handTex = {};
+    hand.visible = false;
+    put(hand, MX, MY, FZ + 0.011);
+    const handOf = (kind, f) => (handTex[kind + f] ||= texOf(scanHand(kind, f)));
+    let handT = -1,
+      hands = 0,
+      handKind = null;
     op.onTap = () => {
-      if (mode) return;
-      waveT = 1.2;
-      op.hopV = 1;
-      sfx.hello();
+      if (mode || S.playing() || handT >= 0) return;
+      handKind = HANDS[hands++ % 3];
+      handMat.map = handOf(handKind, 0);
+      handMat.needsUpdate = true;
+      handT = 0;
+      sfx.hum();
+    };
+    const handStep = dt => {
+      if (mode) handT = -1;
+      hand.visible = handT >= 0.25;
+      if (handT < 0) return;
+      const was = handT;
+      handT += dt;
+      const LONG = 3.6;
+      opFrame = handT < LONG - 0.3 ? 5 : 0;
+      handMat.opacity = Math.max(0, Math.min(1, (handT - 0.25) * 3.5, (LONG - handT) * 3.5));
+      if (handKind === 'zwaai') handMat.map = handOf('zwaai', Math.floor(handT * 2.6) % 2);
+      else if (handKind === 'hond') {
+        // (a bark, and another, and two quick ones)
+        const barks = [1.1, 1.8, 2.5, 2.8];
+        handMat.map = handOf('hond', barks.some(b => handT > b && handT < b + 0.2) ? 1 : 0);
+        if (barks.some(b => handT > b && was <= b)) sfx.yip(0.6);
+      } else if (was < 0.7 && handT >= 0.7) sfx.ding();
+      if (handT >= LONG) handT = -1;
     };
     const corner = checkup(S, { x: -3.5, D, put, box, P });
     const wing = ward(S, { put, box, P, hangFilm: corner.hangFilm });
@@ -567,10 +597,10 @@ export default {
         light.intensity += (1.9 - light.intensity) * Math.min(1, e.dt * 4);
         cradle.position.x = TX - slide;
         if (!mode) {
-          waveT = Math.max(0, waveT - e.dt);
-          opFrame = waveT > 0 ? 3 : 0;
+          opFrame = 0;
           nurseFrame = 0;
         }
+        handStep(e.dt);
         if (corner.step) corner.step(e);
       },
       toys: {
@@ -584,7 +614,8 @@ export default {
             gag: gagNow,
             knocks,
             playing: S.playing() === film,
-            op: opFrame
+            op: opFrame,
+            hand: handT >= 0 ? handKind : null
           })
         },
         ...wing.toys,

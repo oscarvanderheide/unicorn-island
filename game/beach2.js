@@ -18,6 +18,8 @@ import { KID } from './kids.js';
 import { ANIMALS2 } from './animals2.js';
 import { CARDS3 } from './cards3.js';
 import { ball } from './dog.js';
+import { glued } from './gifts.js';
+import { babyHeadPoint } from './figures.js';
 import { gift, SNORKEL } from './gear.js';
 
 // the heap beside a dug hole: three cut layers of sand, each smaller than the one under it, seven-sided (folded card, not a
@@ -894,8 +896,9 @@ export function sealBall(S, theSeal, ballAt, y) {
 
 /** somebody at a cart who gives her something to hold (the ice cream man on the beach, the candy floss lady on the rainbow
  *  island): a tap and she walks up, they make it and hold it out, and it is in her hands. A tap on her and she eats it; a tap
- *  on her unicorn and it gets it. `fr`: their frames { rest, make, give, wave } */
-export function vendor(S, who, item, x, z, fr) {
+ *  on her unicorn and it gets it. `fr`: their frames { rest, make, give, wave }; `o`: what a tap does while she still holds one
+ *  (`again`), the drawing it has just now (`card(it)`), and what happens when it is gone (`gone`) */
+export function vendor(S, who, item, x, z, fr, o = {}) {
   const { girl, sfx, uni } = S,
     f = S.figure(who, CARDS3[who]),
     [wx, wz] = S.at([x, z]);
@@ -917,6 +920,7 @@ export function vendor(S, who, item, x, z, fr) {
     eaten = 0;
   const eat = () => {
     held = false;
+    o.gone?.();
     it.g.visible = false;
     eaten++;
     girl.poseName = null;
@@ -928,17 +932,19 @@ export function vendor(S, who, item, x, z, fr) {
     to => {
       if (!held || to !== uni) return null;
       held = false;
+      o.gone?.();
       it.g.visible = false;
       S.hands.free(me);
       girl.poseName = null;
       uni.hopV = 3;
       sfx.neigh();
       S.confetti(uni.x, (uni.y || 0) + 1, uni.z, ['#f4a6c4', '#9ed9cf', '#f8dde4'], 12, undefined, 2.2);
-      return item;
+      return o.kind || item;
     },
-    to => (held && to === uni ? item : null)
+    to => (held && to === uni ? o.kind || item : null)
   );
   f.onTap = () => {
+    if (held && o.again) return S.playing() ? undefined : o.again();
     if (S.playing() || mode || held) return;
     S.walkThen(
       wx + 1.4,
@@ -958,6 +964,7 @@ export function vendor(S, who, item, x, z, fr) {
   const steal = () => {
     if (!held) return false;
     held = false;
+    o.gone?.();
     it.g.visible = false;
     S.hands.free(me);
     girl.poseName = null;
@@ -966,6 +973,8 @@ export function vendor(S, who, item, x, z, fr) {
   return {
     f,
     steal,
+    held: () => held,
+    busy: () => mode === 'make' || mode === 'give',
     /** she waves at whoever comes by (the alpaca with her sugar: sugar.js) */
     wave() {
       if (mode) return;
@@ -995,88 +1004,489 @@ export function vendor(S, who, item, x, z, fr) {
           const h = S.hand();
           it.x = h.x + girl.face * 0.04;
           it.z = h.z + 0.05;
-          it.floatY = it.y = h.y - 0.15;
+          it.floatY = it.y = h.y - (o.grip || 0.15);
           it.face = girl.face;
+          it.with = girl;
+          o.card?.(it);
           it.g.visible = true;
         } else it.g.visible = false;
       }
     }
   };
 }
-/** the ice cream man at his cart (`x`, `z`: where he stands, the set's measure) */
-export const iceCream = (S, x, z) => vendor(S, 'ijsverkoper', 'ijsje', x, z, { rest: 0, make: 1, give: 2, wave: 3 });
-
-/** the lifeguard on her tall chair, looking out to sea */
-export function lifeguard(S, x, z) {
-  const { sfx } = S,
-    f = S.figure('badmeester', CARDS3.badmeester),
-    [wx, wz] = S.at([x, z]);
-  f.x = wx;
-  f.z = wz;
-  f.face = 1;
-  S.solid({ x, z, r: 0.5 });
-  let t = -1,
-    looks = 0;
-  f.onTap = () => {
-    if (t >= 0) return;
-    t = 0;
-    looks++;
-  };
-  f.act = () => f.setFrame(t < 0 ? 0 : t < 1.8 ? 1 : 2);
-  return {
-    f,
-    state: () => ({ looks, frame: f.frame }),
-    step({ dt }) {
-      if (t < 0) return;
-      const was = t;
-      t += dt;
-      if (was < 1.8 && t >= 1.8) {
-        sfx.note(1568);
-        setTimeout(() => sfx.note(1568), 180);
-        f.hopV = 1.2;
+/** the ice cream man at his cart (`x`, `z`: where he stands, the set's measure). Asked again while she still holds her cone he
+ *  puts another scoop on it, and another: five at most, and it wobbles more with each. The fifth is one too many: the tower
+ *  leans, and the top one falls, onto the unicorn's horn, or, when there is no unicorn by her, onto his own nose */
+export function iceCream(S, x, z) {
+  const { girl, sfx, uni } = S,
+    fr = { rest: 0, make: 1, give: 2, wave: 3, more: 1, put: 4, dear: 5, nose: 6, lick: 7 },
+    me = vendor(S, 'ijsverkoper', 'ijstoren', x, z, fr, {
+      kind: 'ijsje',
+      grip: 0.27,
+      again: () => more(),
+      // (which drawing of the cone: how many scoops, and which way it hangs just now)
+      card: it => it.setFrame(n - 2 + (bend > 0.33 ? 4 : bend < -0.33 ? 8 : 0)),
+      gone: () => {
+        n = 2;
+        shake = 0;
+        if (mode === 'more' || mode === 'put' || mode === 'dear') mode = null;
       }
-      if (t > 3.4) t = -1;
+    }),
+    { f } = me,
+    MAX = 5,
+    ball = S.figure('ijsbol', CARDS3.ijsbol),
+    horn = glued(uni, fr => babyHeadPoint(177, 40, fr), 0.27, [0.5, 0.78], 0.12, 0.018);
+  ball.thing = true;
+  ball.g.visible = false;
+  ball.turns = 0;
+  ball.with = f;
+  let mode = null, // more | put | dear | nose | lick
+    t = 0,
+    n = 2, // scoops on her cone
+    bend = 0,
+    shake = 0,
+    wind = 0,
+    fly = null, // the scoop in the air
+    onHorn = 0,
+    horns = 0,
+    noses = 0,
+    offLater = 0;
+  const go = m => {
+    mode = m;
+    t = 0;
+  };
+  const near = () => Math.hypot(girl.x - f.x, girl.z - f.z) < 2.6;
+  const more = () => {
+    if (mode || fly || me.busy()) return;
+    if (n >= MAX) return;
+    S.walkThen(
+      f.x + 1.4,
+      f.z + 0.9,
+      () => {
+        if (mode || fly || !me.held()) return;
+        girl.face = -1;
+        girl.view = 'side';
+        go('more');
+        sfx.click();
+      },
+      0.8
+    );
+  };
+  /** the top of her tower */
+  const top = () => {
+    const h = S.hand();
+    return [h.x + girl.face * 0.04, h.y - 0.27 + (0.155 + (n - 0.4) * 0.0496) * 1.8, h.z + 0.07];
+  };
+  const throwBall = (from, to, secs, high, then) => {
+    fly = { from, to, secs, high, then, t: 0 };
+    ball.g.visible = true;
+  };
+  const uniHere = () =>
+    uni.g.visible &&
+    !uni.away &&
+    !uni.busy &&
+    !S.riding() &&
+    !uni.perched &&
+    Math.hypot(uni.x - girl.x, uni.z - girl.z) < 2.6;
+  const drop = () => {
+    n--;
+    ball.setFrame(MAX - 1);
+    shake = 1;
+    sfx.whoosh();
+    if (uniHere() && !onHorn) {
+      throwBall(
+        top(),
+        () => {
+          const p = uni.point(babyHeadPoint(177, 34, uni.frame));
+          return [p.x, p.y, uni.z + 0.05];
+        },
+        0.75,
+        0.5,
+        () => {
+          horn.set('ijsbol', CARDS3.ijsbol, MAX - 1);
+          // (off again even when she goes so far that this island is put away: then nothing here steps any more)
+          clearTimeout(offLater);
+          offLater = setTimeout(() => horn.off(), 15000);
+          onHorn = 7;
+          horns++;
+          uni.hopV = 1.4;
+          sfx.pop();
+          go(null);
+        }
+      );
+      go('dear');
+    } else {
+      throwBall(
+        top(),
+        () => {
+          const p = f.point([174, 90]);
+          return [p.x, p.y, f.z + 0.05];
+        },
+        0.75,
+        0.55,
+        () => {
+          noses++;
+          sfx.pop();
+          f.hopV = 1;
+          go('nose');
+        }
+      );
+      go('dear');
+    }
+  };
+  f.act = () => f.setFrame(mode ? fr[mode] : fr[me.state().mode || 'rest']);
+  const step0 = me.step;
+  return {
+    ...me,
+    state: () => ({
+      ...me.state(),
+      more: mode,
+      scoops: n,
+      horn: onHorn > 0,
+      horns,
+      noses,
+      flying: !!fly,
+      frame: f.frame
+    }),
+    step(e) {
+      const { dt } = e;
+      step0(e);
+      t += dt;
+      horn.step();
+      // the tower sways: hardly with three, with five it can only end one way; walking sets it going
+      wind += dt * (n === MAX ? 7.5 : 5.2);
+      shake = Math.max(0, shake - dt * 0.7);
+      const calm = [0, 0, 0, 0.36, 0.6, 1][n];
+      bend =
+        Math.sin(wind) * Math.min(1, calm * (mode === 'dear' || girl.walking ? 1.3 : 0.85) + (n > 2 ? shake * 0.6 : 0));
+      if (mode === 'more' && t > 0.9) {
+        go('put');
+        sfx.peep();
+        // (the new scoop on his spoon, in the colour it will have on the cone)
+        ball.setFrame(n);
+      } else if (mode === 'put' && t <= 0.6 && !fly) {
+        const p = f.point([272, 74]);
+        ball.x = p.x;
+        ball.floatY = ball.y = p.y - 0.13;
+        ball.z = f.z + 0.06;
+        ball.g.visible = f.frame === fr.put;
+      } else if (mode === 'put' && !fly) {
+        ball.g.visible = false;
+        if (!near() || S.playing()) go(null);
+        else
+          throwBall([f.point([272, 74]).x, f.point([272, 74]).y, f.z + 0.06], top, 0.45, 0.28, () => {
+            if (!me.held()) return go(null);
+            n++;
+            shake = 1;
+            sfx.hop();
+            go(n === MAX ? 'dear' : null);
+          });
+      } else if (mode === 'dear' && n === MAX && !fly) {
+        // one too many: everybody holds their breath
+        if (uniHere()) uni.stay = 2;
+        if (t > 2 && !S.playing()) drop();
+      } else if (mode === 'nose' && t > 2.6) {
+        go('lick');
+        sfx.lick();
+      } else if (mode === 'lick' && t > 1.5) go(null);
+      if (fly) {
+        fly.t += dt;
+        if (uniHere()) uni.stay = 2;
+        const k = Math.min(1, fly.t / fly.secs),
+          q = typeof fly.to === 'function' ? fly.to() : fly.to;
+        ball.x = fly.from[0] + (q[0] - fly.from[0]) * k;
+        ball.floatY = ball.y = fly.from[1] + (q[1] - fly.from[1]) * k + Math.sin(k * Math.PI) * fly.high - 0.13;
+        ball.z = fly.from[2] + (q[2] - fly.from[2]) * k;
+        if (k >= 1) {
+          const { then } = fly;
+          fly = null;
+          ball.g.visible = false;
+          then();
+        }
+      }
+      if (onHorn > 0) {
+        onHorn -= dt;
+        if (onHorn <= 0 || !uni.g.visible || uni.away) {
+          // it shakes its head, and off it goes
+          if (uni.g.visible && !uni.away) {
+            const p = uni.point(babyHeadPoint(177, 34, uni.frame));
+            S.confetti(p.x, p.y, p.z + 0.05, ['#ee8c7e', '#f8dde4', '#fbf5ea'], 9, undefined, 1.5);
+            sfx.yum();
+          }
+          onHorn = 0;
+          horn.off();
+        }
+      }
     }
   };
 }
 
-/** the sunbather on her towel with her book */
-export function sunbather(S, x, z) {
-  const { sfx } = S,
+/** the lifeguard on her tall chair, looking out to sea. A tap: she turns her binoculars on whoever stands below: two enormous
+ *  eyes in the lenses. Again: she blows her whistle, and everybody in the bay puts a hand up (`hands`: lagoon.js), as if they
+ *  were counted. Then the bay's gull (`gull`: critters2.js) comes to look, on the parasol beside her (`post`: [x, z, height]).
+ *  Tapped there it takes the whistle out of her hands; every tap after that and it blows it, up go the hands, and she looks at
+ *  the empty end of her cord. A tap on her and it brings it back; it does so by itself when nobody is left to look.
+ *  `held` says who has the whistle, and only this file changes it; none of it is saved, so a new day starts with hers */
+export function lifeguard(S, x, z, { hands, gull, post }) {
+  const { sfx, girl } = S,
+    f = S.figure('badmeester', CARDS3.badmeester),
+    [wx, wz] = S.at([x, z]),
+    perch = [...S.at([post[0], post[1]]), post[2]];
+  f.x = wx;
+  f.z = wz;
+  f.face = 1;
+  S.solid({ x, z, r: 0.5 });
+  let mode = null, // eyes | blow | given (she has it back)
+    t = 0,
+    looks = 0,
+    blows = 0,
+    seen = 0, // (how long her last look at you still counts: the next tap blows the whistle)
+    held = 'her', // her | gull
+    missing = 0, // she looks at the end of her cord
+    alone = 0;
+  const LOOK = 7.4; // how long the hands in the bay are up
+  const go = m => {
+    mode = m;
+    t = 0;
+  };
+  const near = d => Math.hypot(girl.x - wx, girl.z - wz) < d;
+  /** where the gull hangs in the air when it takes the whistle: its beak before her chest */
+  const chest = () => {
+    const p = f.point([126, 150]);
+    return [p.x + 0.42, wz + 0.14, p.y - 0.4];
+  };
+  const up = () => {
+    hands();
+  };
+  const visit = {
+    tap() {
+      if (held === 'her') {
+        // over to her, the whistle out of her hands, and back to the parasol
+        if (mode) return;
+        gull.fly(chest(), {
+          secs: 1,
+          high: 0.35,
+          then() {
+            held = 'gull';
+            gull.carry = true;
+            missing = 2.6;
+            sfx.pop();
+            gull.fly(perch, { secs: 1.1, high: 0.5 });
+          }
+        });
+        return;
+      }
+      blows++;
+      gull.blow(1.3);
+      sfx.note(1760);
+      setTimeout(() => sfx.note(1660), 170);
+      setTimeout(() => sfx.note(1760), 420);
+      gull.f.hopV = 1;
+      missing = 2.6;
+      up();
+    }
+  };
+  const back = then => {
+    if (gull.flying()) return;
+    gull.fly(chest(), {
+      secs: 1,
+      high: 0.35,
+      then() {
+        held = 'her';
+        missing = 0;
+        gull.carry = false;
+        go('given');
+        sfx.hello();
+        gull.home();
+        then?.();
+      }
+    });
+  };
+  f.onTap = () => {
+    if (held === 'gull') return back();
+    if (mode === 'eyes' && t > 0.9) return whistle();
+    if (mode || gull.flying()) return;
+    if (seen > 0) return whistle();
+    looks++;
+    seen = 14;
+    go('eyes');
+    sfx.boing();
+  };
+  /** the hands go up out of the water: from behind her chair they would be below the picture, so she walks to its front first */
+  const whistle = () => {
+    if (S.girl.z > S.at([x, z])[1] + 0.9) return blow();
+    S.walkThen(...S.at([x - 2, z + 1.15]), () => held === 'her' && mode !== 'blow' && blow(), 0.6);
+  };
+  const blow = () => {
+    if (gull.flying() && gull.away()) return;
+    go('blow');
+    blows++;
+    seen = 0;
+    sfx.note(1568);
+    setTimeout(() => sfx.note(1568), 180);
+    f.hopV = 1.2;
+    up();
+  };
+  f.act = () =>
+    f.setFrame(
+      mode === 'eyes'
+        ? (t > 1.3 && t < 1.5) || (t > 2.5 && t < 2.68)
+          ? 4
+          : 3
+        : mode === 'blow'
+          ? t < 1.3
+            ? 2
+            : 1
+          : mode === 'given'
+            ? 2
+            : held === 'gull'
+              ? missing > 0
+                ? 6
+                : 5
+              : 0
+    );
+  return {
+    f,
+    state: () => ({ looks, blows, mode, held, frame: f.frame }),
+    step({ dt }) {
+      t += dt;
+      if (seen > 0) seen -= dt;
+      if (missing > 0) missing -= dt;
+      if (mode === 'eyes' && t > 3.6) mode = null;
+      if (mode === 'given' && t > 1.3) mode = null;
+      if (mode === 'blow' && t > LOOK - 0.4) {
+        mode = null;
+        if (!gull.away() && !gull.flying() && !gull.f.perched && near(11)) gull.call(perch, visit);
+      }
+      // nobody here any more: it gives it back, and goes home
+      alone = near(14) ? 0 : alone + dt;
+      if (alone > 3 && gull.away() && !gull.flying()) {
+        if (held === 'gull') back();
+        else gull.home();
+      }
+      gull.f.with = gull.away() && gull.flying() ? f : null;
+      // (the camera stays where it is; only the water with the hands in it is sharp for a moment)
+      if (mode === 'blow' && near(13) && !S.playing()) S.lens({ range: 5 });
+    }
+  };
+}
+
+/** the sunbather on her towel, her book open on her tummy. A tap: she sits up and lifts it off, and where it lay there is a pale
+ *  book on a pink tummy; she lays it back exactly there. Stand so that your shadow falls on her (between her and the sea: the
+ *  sun, paper.js `sun3`, stands over it) and she shuffles out of it, towel and all; left alone she shuffles home.
+ *  `lane` [x0, x1]: how far along her line she can lie, clear of the parasol and the sand's edge */
+export function sunbather(S, x, z, lane) {
+  const { sfx, girl } = S,
     f = S.figure('zonnebader', CARDS3.zonnebader),
-    [wx, wz] = S.at([x, z]);
+    [wx, wz] = S.at([x, z]),
+    ox = wx - x,
+    HALF = 0.85, // of her, for a shadow to fall on
+    HOP = 0.3; // one shove along the sand
   f.x = wx;
   f.z = wz;
   f.face = -1;
+  f.turns = 0;
   // (she lies the long way, her card two wide: one round solid in her middle let the unicorn trot over her head and feet,
   // so three along her length)
-  for (const dx of [-0.6, 0, 0.6]) S.solid({ x: x + dx, z, r: 0.42 });
-  let mode = null,
+  const parts = [-0.6, 0, 0.6],
+    solids = parts.map(dx => S.solid({ x: x + dx, z, r: 0.42 }));
+  let mode = null, // look | shuffle
     t = 0,
-    peeks = 0,
-    waves = 0;
+    looks = 0,
+    shuffles = 0,
+    shade = 0,
+    away = 0,
+    from = 0,
+    to = wx;
+  const place = () => solids.forEach((o, i) => o.move(f.x - ox + parts[i], z, 0.42));
   f.onTap = () => {
-    if (mode === 'peek' && t > 0.3) {
-      mode = 'wave';
-      t = 0;
-      waves++;
-      sfx.hello();
-    } else if (!mode) {
-      mode = 'peek';
-      t = 0;
-      peeks++;
-      sfx.peep();
-    }
+    if (mode) return;
+    mode = 'look';
+    t = 0;
+    looks++;
+    sfx.rustle();
   };
-  f.act = () => f.setFrame(mode === 'peek' ? 1 : mode === 'wave' ? 2 : 0);
+  f.act = () =>
+    f.setFrame(
+      mode === 'look'
+        ? t < 0.5
+          ? 4
+          : t < 2.9
+            ? 5
+            : t < 4.3
+              ? 6
+              : 4
+        : mode === 'shuffle'
+          ? (t / 0.5) % 1 < 0.55
+            ? 7
+            : 8
+          : 3
+    );
+  /** where along her line your shadow lies, if it reaches her at all (or null) */
+  const shadowOn = () => {
+    if (girl.lift || girl.walking || S.playing() || S.flying() || S.eve() > 0.5) return null;
+    for (const h of [0.5, 0.8, 1.1]) {
+      const sx = girl.x + (h * 7) / 11,
+        sz = girl.z - (h * 8) / 11;
+      if (Math.abs(sz - wz) < 0.26 && Math.abs(sx - f.x) < HALF) return sx;
+    }
+    return null;
+  };
+  const inWay = (q, a, b) =>
+    q?.g?.visible && Math.abs(q.z - wz) < 0.62 && q.x > Math.min(a, b) - 1.15 && q.x < Math.max(a, b) + 1.15;
+  const shove = goal => {
+    if (Math.abs(goal - f.x) < 0.25 || inWay(S.uni, f.x, goal) || inWay(girl, f.x, goal)) return false;
+    mode = 'shuffle';
+    t = 0;
+    from = f.x;
+    to = goal;
+    shuffles++;
+    return true;
+  };
   return {
     f,
-    state: () => ({ mode, peeks, waves, frame: f.frame }),
+    state: () => ({ mode, looks, shuffles, frame: f.frame, at: [f.x, f.z], shade }),
     step({ dt }) {
-      if (!mode) return;
+      const was = t;
       t += dt;
-      if (mode === 'peek' && t > 2.2) mode = null;
-      if (mode === 'wave' && t > 2.4) mode = null;
+      if (mode === 'look') {
+        const cross = q => was < q && t >= q;
+        if (cross(0.5)) sfx.swish(1);
+        if (cross(1.1)) sfx.boing();
+        if (cross(2.9)) sfx.giggle();
+        if (cross(4.8)) sfx.rustle();
+        if (t > 4.8) mode = null;
+        return;
+      }
+      if (mode === 'shuffle') {
+        // shove, rest, shove: the card slides only in the first half of each
+        const n = Math.max(1, Math.round(Math.abs(to - from) / HOP)),
+          i = Math.min(n, Math.floor(t / 0.5)),
+          k = Math.min(1, (t / 0.5 - i) / 0.55),
+          e = i >= n ? 1 : (i + k * k * (3 - 2 * k)) / n;
+        if (Math.floor(was / 0.5) !== i && i < n) sfx.rustle();
+        f.x = from + (to - from) * e;
+        place();
+        if (i >= n) {
+          mode = null;
+          shade = 0;
+        }
+        return;
+      }
+      const sx = shadowOn();
+      shade = sx === null ? 0 : shade + dt;
+      if (shade > 1) {
+        // out of it, to the end of her line that lies furthest from it
+        const [a, b] = lane.map(q => q + ox),
+          free = q => Math.abs(q - sx),
+          goals = [sx + 1.25, sx - 1.25].map(q => Math.max(a, Math.min(b, q))).sort((p, q) => free(q) - free(p));
+        if (!goals.some(q => free(q) > HALF + 0.12 && shove(q))) shade = 0;
+      }
+      away = Math.hypot(girl.x - f.x, girl.z - f.z) > 3.6 ? away + dt : 0;
+      if (away > 2.5) {
+        away = 0;
+        shove(wx);
+      }
     }
   };
 }

@@ -1,6 +1,6 @@
 // Candy town's own animals (candy-critters.js): the sugar birds on the bunting, the lollipop snail, the marshmallow lambs.
 // Each where it lives, at 750 x 313, and each answering a tap
-const O = [135.049, 53.53];
+const O = [155.049, 53.53];
 export default async function (t) {
   await t.send('Emulation.setDeviceMetricsOverride', { width: 750, height: 313, deviceScaleFactor: 2, mobile: true });
   await t.go(`http://127.0.0.1:${process.env.SERVE || 8803}/game/?test`);
@@ -27,16 +27,16 @@ export default async function (t) {
   console.log('  snail at', JSON.stringify((await toy('lollyslak')).at.map((v, i) => +(v - O[i]).toFixed(2))));
   await t.shot('tmp-shots/an-snail.png');
   await t.ev(`__p.tap('lollyslak')`); await t.sleep(600);
-  ok((await toy('lollyslak')).hidden, 'a tap on the snail: it hides in its lollipop');
+  ok((await toy('lollyslak')).home, 'a tap on the snail: into its lollipop house, the door shuts (candy-jokes.js)');
   await t.shot('tmp-shots/an-snail-hid.png');
-  await t.sleep(5000);
-  ok(!(await toy('lollyslak')).hidden, 'and comes out again');
+  await t.sleep(12000);
+  ok(!(await toy('lollyslak')).home, 'and comes out again');
   // the lambs
   await t.ev(`__p.placeAt(${O[0] - 7.4}, ${O[1] - 7.6})`); await t.sleep(3500);
   await t.shot('tmp-shots/an-lambs.png');
   await t.ev(`__p.tap('spekschaap1')`); await t.sleep(400);
   await t.shot('tmp-shots/an-lamb-hop.png');
-  ok((await toy('spekschaap1')).hums === 1, 'a tap on a marshmallow lamb: it bounces and bleats');
+  ok((await toy('spekschaap1')).hums === 1, 'a tap on the first marshmallow lamb: flat as a pancake');
   await t.sleep(3000);
   await t.shot('tmp-shots/an-lamb-follow.png');
   console.log(fails ? `${fails} failed` : 'all good');

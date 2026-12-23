@@ -272,7 +272,7 @@ export function bubbleBay(S, folk, lawn) {
     const c = { m, x, z, up: 0, inside: false };
     const puff = () => {
       c.up = 1;
-      (i === 1 ? folk.alpaca : folk.alpaca2).f.onTap();
+      (i === 1 ? folk.alpaca : folk.alpaca2).hum();
       pop(x, 0.35, z);
     };
     S.tap(m, puff, 'wolk' + i);

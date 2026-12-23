@@ -84,7 +84,9 @@ export function sprinkler(S, o) {
     hits = 0,
     grown = 0;
   const C = {};
-  let first = true;
+  // (into her hands, onto the grass and back into the shed in a short glide; held, exactly at her hands)
+  const way = S.glide();
+  let was = null;
   const setDown = () => {
     mode = 'down';
     since = 0;
@@ -184,17 +186,19 @@ export function sprinkler(S, o) {
       // (the card stands where the unseen ball is; in her hands it belongs against her own card)
       // (and when she bends over it to pick it up)
       card.with = mode === 'held' || Math.hypot(card.x - girl.x, card.z - girl.z) < 0.7 ? girl : null;
-      // (it travels to her hands, to the grass and back into the shed in a quick arc instead of being there at once)
+      // (it travels to her hands, to the grass and back into the shed in a quick glide instead of being there at once)
       {
-        const k = first ? 1 : Math.min(1, dt * 9);
-        first = false;
+        const k = was === null ? 1 : Math.min(1, dt * 9);
+        if (was !== null && was !== mode) way.start([card.x, card.y, card.z]);
+        was = mode;
         // (in the shed it stands square to the doorway: turned after the camera, half of it went into the shed's back. Oscar,
         // 2026-12-22: "the sprinkler in the shed is partly hidden")
         const turns = mode === 'shed' ? 0 : 0.85;
         card.turns = (card.turns ?? turns) + (turns - (card.turns ?? turns)) * k;
-        card.x += (g.position.x + ox - card.x) * k;
-        card.z += (g.position.z + oz - card.z) * k;
-        card.floatY = card.y = card.y + (g.position.y - card.y) * k;
+        const [x, y, z] = way.at([g.position.x + ox, g.position.y, g.position.z + oz], dt);
+        card.x = x;
+        card.z = z;
+        card.floatY = card.y = y;
       }
       const far = Math.hypot(girl.x - ox - at[0], girl.z - oz - at[1]);
       // on the grass it turns and throws, while she is anywhere near (far off it rests)

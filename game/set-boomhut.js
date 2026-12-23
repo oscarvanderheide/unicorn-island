@@ -76,6 +76,32 @@ export default {
       const c = new THREE.Mesh(new THREE.CircleGeometry(r, 16), P(LEAF[k]));
       put(c, x, y, -D / 2 - 0.4 - k * 0.05);
     }
+    // one of the oak's own boughs, reaching past the lookout: the squirrel leaps onto it (potion.js acornStore)
+    const bough = new THREE.Group();
+    bough.position.set(0.72, 0.99, -D / 2 - 0.3);
+    bough.userData.live = true;
+    root.add(bough);
+    {
+      const pts = [
+        [0.1, -0.1],
+        [-0.45, -0.045],
+        [-0.8, 0.0],
+        [-1.12, 0.1],
+        [-1.14, 0.13],
+        [-0.8, 0.055],
+        [-0.45, 0.03],
+        [0.1, 0.05]
+      ];
+      put(card(pts, 0.04, P('#7a5a3e'), P('#efe6d4')), 0, 0, 0, bough);
+      for (const [lx, ly, k] of [
+        [-1.12, 0.16, 0],
+        [-1.0, -0.02, 1],
+        [-0.28, -0.1, 2]
+      ])
+        put(new THREE.Mesh(new THREE.CircleGeometry(0.12, 12), P(LEAF[k])), lx, ly, 0.05, bough);
+    }
+    let bend = 0,
+      bendV = 0;
     // outside the doorway: a bit of the deck, the cable going down past it, and the bar hanging in the doorway. A tap on any of
     // it (or walking into the doorway) and she is out on the bar
     const out = new THREE.Group();
@@ -475,7 +501,40 @@ export default {
       );
     });
     // the grey squirrel in the near right corner: the witch's potion wants its tiniest acorn (potion.js)
-    const store = acornStore(S, W / 2 - 0.63, D / 2 - 0.67, ANIMALS.grijzeEekhoorn);
+    const store = acornStore(S, W / 2 - 0.63, D / 2 - 0.67, ANIMALS.grijzeEekhoorn, [
+      // (into the hanging chair, which swings; out onto the bough, which bends; by its feet from the zipline's grip, head
+      // down; and home)
+      {
+        at: () => [HX + Math.sin(th) * (LS + 0.05), PY - Math.cos(th) * (LS + 0.05), HZ + 0.06],
+        face: 1,
+        land: d => {
+          om += 0.9 * (d || 1);
+          sfx.squeak();
+        }
+      },
+      {
+        at: () => [0.14, 1.02 + bend * 0.6, -D / 2 - 0.24],
+        face: 1,
+        land: () => {
+          bendV = -1.3;
+          sfx.rustle();
+        }
+      },
+      {
+        at: () => [
+          bar.position.x + Math.sin(bar.rotation.z) * 0.6,
+          bar.position.y - Math.cos(bar.rotation.z) * 0.6,
+          bar.position.z + 0.05
+        ],
+        face: -1,
+        hang: true,
+        land: () => {
+          rock = 0.34;
+          sfx.squeak();
+        }
+      }
+    ]);
+    let rock = 0; // (how far the zipline's bar still swings from its landing)
 
     return {
       start: [0, D / 2 - 0.95],
@@ -490,7 +549,11 @@ export default {
         } // (taken away from it some other way)
         store.step({ dt });
         lantern.rotation.z = Math.sin(time * 1.3) * 0.05;
-        bar.rotation.z = Math.sin(time * 1.1) * 0.05;
+        rock *= Math.exp(-dt * 0.7);
+        bar.rotation.z = Math.sin(time * 1.1) * 0.05 + Math.sin(time * 4.2) * rock;
+        bendV += (-60 * bend - 5 * bendV) * dt;
+        bend += bendV * dt;
+        bough.rotation.z = -bend * 0.7;
         if (S.playing() !== chairToy) {
           om += (-K * Math.sin(th) - 0.6 * om) * dt;
           th += om * dt;

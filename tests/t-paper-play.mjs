@@ -87,12 +87,12 @@ export default async function (t) {
   if (!only || only === 'dog') {
     await open('?set=dorp', LAND); await t.sleep(1500);
     const dogAt = async () => (await t.ev(`__p.toy('dog')`)), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-    const d0 = await dogAt(); ok(d0.mode === 'wait' && d0.frame === 3, 'the dog sits on the square and waits: it does not come to her');
-    await t.ev('__p.placeAt(.4, 1.6)'); await t.sleep(1200); ok((await dogAt()).frame === 0, 'when she comes close it gets up and looks at her'); await t.shot('tmp-shots/y-dog-land.png');
+    const d0 = await dogAt(); ok(d0.mode === 'wait' && d0.frame === 3, 'the dog sits by its kennel and waits: it does not come to her');
+    await t.ev('__p.placeAt(10.3, 1.6)'); await t.sleep(1200); ok((await dogAt()).frame === 0, 'when she comes close it gets up and looks at her'); await t.shot('tmp-shots/y-dog-land.png');
     // hello: a real tap on the dog
     await tapOn('hond'); await t.sleep(200); ok((await dogAt()).mode === 'follow' && await t.ev(`__p.hop('hond')`) > 0, 'a tap: it hops, and from now on it comes along');
     // it comes along, and sits down when she stands still
-    await t.ev('__p.walkTo(-2.2, 3.6)'); await t.sleep(3800); const g1 = await t.ev('__p.info()'), d1 = await dogAt();
+    await t.ev('__p.walkTo(7.5, 3.4)'); await t.sleep(3800); const g1 = await t.ev('__p.info()'), d1 = await dogAt();
     ok(far(d1.at, g1.girl) < 2.3, `she walked off and the dog is with her (${far(d1.at, g1.girl).toFixed(1)} steps away)`);
     await t.sleep(2200); ok((await dogAt()).frame === 3, 'she stands still: the dog sits down');
     await tapOn('hond'); await t.sleep(350); ok((await dogAt()).frame === 4, 'a tap on her friend: belly up'); await t.shot('tmp-shots/y-dog-roll-land.png'); await t.sleep(1700);
@@ -136,8 +136,8 @@ export default async function (t) {
     const e0 = (await toy('egel')).at; await tapOn('egel'); await t.sleep(1300); const e1 = (await toy('egel')).at; ok(Math.abs(e1[0] - e0[0]) > .5, 'a real tap: the ball rolls away a little'); await t.sleep(600); ok((await toy('egel')).frame === 0, 'and it peeps out again');
     await t.ev(`__p.placeAt(${bp.grot[0]}, ${bp.grot[1]})`); await t.sleep(3000); ok((await toy('uil')).frame === 1, 'the owl sleeps on her ledge'); await tapOn('uil'); await t.sleep(300); ok((await toy('uil')).frame === 2, 'a real tap: she spreads her wings and hoots'); await t.shot('tmp-shots/y-owl-land.png');
     await t.sleep(3400); ok((await toy('uil')).frame === 1, 'and sleeps again'); await t.ev('__p.evening(true)'); await t.sleep(400); ok((await toy('uil')).frame === 0, 'in the evening she is awake'); await t.ev('__p.evening(false)');
-    await t.ev(`__p.placeAt(${bp.oak[0] - 2.6}, ${bp.oak[1] + .6})`); await t.sleep(3000); await tapOn('eekhoorn'); await t.sleep(1150); ok((await toy('eekhoorn')).climbing && (await toy('eekhoorn')).lift > 1.5, 'a real tap on the squirrel: up the oak it runs'); await t.shot('tmp-shots/y-squirrel-land.png');
-    await t.sleep(1700); ok((await toy('eekhoorn')).frame === 3 && (await toy('eekhoorn')).lift === 0, 'and comes down with an acorn'); await t.shot('tmp-shots/y-squirrel-acorn-land.png');
+    await t.ev(`__p.placeAt(${bp.oak[0] - 2.6}, ${bp.oak[1] + .6})`); await t.sleep(3000); await tapOn('eekhoorn'); ok(await until(`__p.toy('graver').phase === 'look'`, 8), 'a real tap on the squirrel: it digs for its acorn'); for (let i = 0; i < 2; i++) { await t.sleep(1000); await t.ev(`__p.tap('eekhoorn')`); await t.sleep(300); await until(`__p.toy('graver').phase === 'look'`, 8); } ok((await toy('eekhoorn')).frame === 3, 'the third time it has it'); await t.sleep(1000); await t.ev(`__p.tap('eekhoorn')`); await until(`!__p.toy('graver').phase`, 5); await t.sleep(1150); ok((await toy('eekhoorn')).climbing && (await toy('eekhoorn')).lift > 1.5, 'and up the oak it runs'); await t.shot('tmp-shots/y-squirrel-land.png');
+    await t.sleep(1700); ok((await toy('eekhoorn')).lift === 0, 'and comes down without it'); await t.shot('tmp-shots/y-squirrel-acorn-land.png');
   }
 
   if (!only || only === 'farm') {

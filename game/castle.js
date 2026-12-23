@@ -1,7 +1,8 @@
 // What stands on the castle island (set-kasteel.js).
 //   castle     a paper castle: a wall with a gate, a keep, two round towers with pointed roofs and flags. It has three
 //              windows with shutters. A tap on a window: the shutters swing open and somebody looks out and says hello;
-//              a little later they close again. Always the same somebody in the same window
+//              a little later they close again. Always the same somebody in the same window, each with a joke of its own
+//              (castle-jokes.js). A bell hangs by the door: the squirrel's nut rings it, and so does a tap
 //   carousel   a merry-go-round. A tap: she gets on, and the unicorn too, across from her. A push to the side turns it,
 //              and it keeps turning (it is a real spinning thing: pushes add speed, the air takes a little away). The
 //              other way slows it. A touch on her: it stops, and off they get
@@ -9,6 +10,8 @@ import { THREE, paper, card, circlePts, PAPER } from './kit.js';
 import { ANIMALS } from './animals.js';
 import { ANIMALS2 } from './animals2.js';
 import { cutout } from './cut.js';
+import { windowJokes } from './castle-jokes.js';
+import { CASTLECARDS } from './castlecards.js';
 
 /** a geometry with a crisp edge between every two faces (folded card, not a smooth round thing) */
 const facet = geo => {
@@ -226,13 +229,15 @@ export function castle(S, x, y, z, door = null, K = 1) {
       S.glue(hinge);
       return { hinge, s };
     });
-    const f = S.figure('raam' + i, ANIMALS[kind]);
+    const f = S.figure('raam' + i, kind === 'uil' ? CASTLECARDS.slaapuil : ANIMALS[kind]);
     f.x = wx + px * K;
-    f.z = wz + pz * K + 0.02;
+    f.z = wz + pz * K + 0.09;
     f.floatY = f.y = y + py * K + 0.02;
+    // (square in its window: a card that turns to the camera went half into the wall)
+    f.flat = true;
     f.g.visible = false;
     const k = (0.5 * K) / f.H;
-    f.g.scale.setScalar(Math.min(K, k * 1.15));
+    f.g.scale.setScalar(kind === 'kuiken' ? K * 1.4 : Math.min(K, k * 1.15));
     const hit = mesh(new THREE.BoxGeometry(0.8, 0.8, 0.1), WALL);
     hit.position.set(px, py + 0.36, pz - 0.04);
     hit.visible = false;
@@ -240,8 +245,15 @@ export function castle(S, x, y, z, door = null, K = 1) {
     return { f, shut, say, open: 0, t: -1, opens: 0, px, py, pz };
   });
   const at = (px, py) => wins.find(w => Math.abs(w.px - px) < 0.5 && Math.abs(w.py + 0.36 - py) < 0.55);
-  const openIt = w => {
-    if (!w || w.t >= 0) return;
+  // (tapped: each its own joke, castle-jokes.js. Flung open by the bridge coming down: they only look out)
+  const jokes = windowJokes(S, { g, K, wins, card });
+  const openIt = (w, tapped) => {
+    if (!w) return;
+    if (tapped && w.t < 0) {
+      w.opens++;
+      return jokes.tap(wins.indexOf(w));
+    }
+    if (w.t >= 0 || jokes.busy(wins.indexOf(w))) return;
     w.t = 0;
     w.opens++;
     sfx.click();
@@ -267,7 +279,7 @@ export function castle(S, x, y, z, door = null, K = 1) {
   S.tap(g, hit => {
     const p = hit && hit.point,
       w = p ? at((p.x - wx) / K, (p.y - y) / K) : null;
-    if (w) openIt(w);
+    if (w) openIt(w, true);
     else if (door && p && Math.abs(p.x - wx) < 1.4 * K && p.y - y < 1.8 * K) goIn();
     else sfx.thud();
   }); // (low on the wall by the gate: in she goes)
@@ -276,14 +288,20 @@ export function castle(S, x, y, z, door = null, K = 1) {
       if (w.t >= 0) {
         w.f.hopV = 1.2;
         w.say();
-      }
+      } else openIt(w, true);
     };
   });
   return {
     wins,
     open: i => openIt(wins[i]),
     goIn,
-    state: () => ({ open: wins.map(w => w.t >= 0), opens: wins.map(w => w.opens), gate: gateWant, visits }),
+    state: () => ({
+      jokes: jokes.state(),
+      open: wins.map((w, i) => w.t >= 0 || jokes.busy(i)),
+      opens: wins.map(w => w.opens),
+      gate: gateWant,
+      visits
+    }),
     step({ dt }) {
       if (door) {
         const near = Math.hypot(S.girl.x - gx, S.girl.z - gz) < 1.4 ? 1 : 0;
@@ -294,7 +312,8 @@ export function castle(S, x, y, z, door = null, K = 1) {
         gateOpen += (gateWant - gateOpen) * Math.min(1, dt * 6);
         for (const q of gates) q.d.rotation.y = -q.s * gateOpen * 1.3;
       }
-      for (const w of wins) {
+      jokes.step(dt);
+      for (const [i, w] of wins.entries()) {
         if (w.t >= 0) {
           w.t += dt;
           if (w.t > 0.3 && !w.f.g.visible) {
@@ -307,7 +326,7 @@ export function castle(S, x, y, z, door = null, K = 1) {
             w.f.g.visible = false;
           }
         }
-        const want = w.t >= 0 ? 1 : 0;
+        const want = jokes.busy(i) ? jokes.open(i) : w.t >= 0 ? 1 : 0;
         w.open += (want - w.open) * Math.min(1, dt * 9);
         for (const q of w.shut) q.hinge.rotation.y = -q.s * w.open * 1.9;
       }

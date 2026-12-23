@@ -26,6 +26,7 @@ export function candySteps(S, flamingos) {
     return mesh;
   }
 
+  const falls = []; // where a flamingo sat down just now: one big wave
   const ripples = jellies.map(([cx, cz, rx, rz, fill, edge, lip]) => {
     const jelly = patch('jelly', cx, 0.012, cz);
     const surface = new THREE.RingGeometry(0, 1, 48, 20).rotateX(-Math.PI / 2);
@@ -97,6 +98,12 @@ export function candySteps(S, flamingos) {
           waves.push({ x, z, t: 0 });
           footprints.set(f, { x, z });
         }
+      }
+      for (let i = falls.length - 1; i >= 0; i--) {
+        const [x, z] = [falls[i][0] - jelly.position.x, falls[i][1] - jelly.position.z];
+        if ((x / rx) ** 2 + (z / rz) ** 2 >= 1) continue;
+        falls.splice(i, 1);
+        for (const t of [0, -0.18, -0.36]) waves.push({ x, z, t });
       }
       if (!waves.length && !near.length && !top.userData.deformed) return;
       top.userData.deformed = near.length > 0;
@@ -216,14 +223,18 @@ export function candySteps(S, flamingos) {
     balls.instanceMatrix.needsUpdate = true;
   }
 
-  return ({ dt }) => {
+  const step = ({ dt }) => {
     const x = S.girl.x - ox,
       z = S.girl.z - oz;
     const grounded = Math.abs(S.girl.y || 0) < 0.35;
     for (const ripple of ripples) ripple(dt);
+    falls.length = 0;
     const n = Math.max(1, Math.ceil(dt * 90));
     for (let i = 0; i < n; i++) {
       roll(x - dip.position.x, z - dip.position.z, dt / n, grounded);
     }
   };
+  /** something sits down in the jelly at x, z (the world's measure) */
+  step.fall = (x, z) => falls.push([x - ox, z - oz]);
+  return step;
 }

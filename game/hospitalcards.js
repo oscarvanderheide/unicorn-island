@@ -436,9 +436,19 @@ function drawLaborant(g, f) {
           ? [cx + 50 + L, 76]
           : f === 3
             ? [cx + 30, 186]
-            : [cx + 88, 224];
+            : f === 5
+              ? [cx + 104, 116]
+              : [cx + 88, 224];
   const elbow =
-    f === 2 ? [cx + 24 + L, 140] : f === 3 ? [cx + 4, 176] : f === 4 ? [cx + 44 + L, 200] : [cx + 40 + L, 170];
+    f === 2
+      ? [cx + 24 + L, 140]
+      : f === 3
+        ? [cx + 4, 176]
+        : f === 4
+          ? [cx + 44 + L, 200]
+          : f === 5
+            ? [cx + 50, 146]
+            : [cx + 40 + L, 170];
   arm(g, blue, sk, [cx - 6 + L * 0.8, 138], elbow, near, 10, 9.5);
   const hx = cx + 6 + L * 1.6,
     hy = f === 3 ? 72 : f === 4 ? 92 : 76;
@@ -447,7 +457,7 @@ function drawLaborant(g, f) {
     r: 42,
     ear: true,
     eyes: f === 1 || f === 2 ? 'wide' : f >= 3 ? 'glad' : 'open',
-    mouth: f === 1 ? 'oh' : f === 2 ? 'oh' : f >= 3 ? 'laugh' : 'smile',
+    mouth: f === 1 ? 'oh' : f === 2 ? 'oh' : f === 3 || f === 4 ? 'laugh' : 'smile',
     back: (_, r) => piece(g, hair2, E(-8, -2, r + 4, r + 1)),
     top: (_, r) => {
       hairTop(g, hair, r);
@@ -460,7 +470,7 @@ function drawLaborant(g, f) {
     // her glasses: on her nose, or pulled down to the end of it to stare over them
     front: () => glasses(g, '#4B3D5A', f === 2 ? 9 : 0)
   });
-  if (f >= 3) {
+  if (f === 3 || f === 4) {
     // tears of laughing
     ink(g, '#9ED9EF', E(hx + 40, hy + 14, 3.4, 5));
     ink(g, '#9ED9EF', E(hx + 46, hy + 26, 2.8, 4));
@@ -669,9 +679,9 @@ export const ZIEKENHUIS = {
     w: 240,
     h: 290,
     draw: drawLaborant,
-    frames: 5,
+    frames: 6,
     size: 1.45,
-    does: ['work', 'lean in', 'stare', 'laugh', 'laugh more']
+    does: ['work', 'lean in', 'stare', 'laugh', 'laugh more', 'hand behind the screen']
   },
   patient: {
     w: 290,

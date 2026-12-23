@@ -25,14 +25,26 @@ export function windows(S, houses, o = {}) {
   for (const [key, p] of Object.entries(o.peek || {})) {
     const h = houses[key],
       w = h.wins[p.win],
-      f = S.figure(key + '-raam', p.spec);
-    // (she leans out over the sill: the card's bottom is the sill, just in front of the wall)
-    f.x = w.at[0] + h.out[0] * 0.2;
-    f.z = w.at[2] + h.out[1] * 0.2;
-    f.floatY = f.y = w.at[1] - w.h / 2 - 0.05;
-    f.g.visible = false;
-    f.thing = false;
-    peekers[key] = { f, h, w, up: 0, want: 0, stay: 0, frame: 0, sill: w.at[1] - w.h / 2 - 0.04 };
+      f = S.figure(key + '-raam', p.spec),
+      arms = S.figure(key + '-raam-armen', p.arms);
+    // (she stands in the room, behind the wall, so that the window's frame is round her; her arms come out over the sill, on
+    // a card of their own in front of frame, shutters and flower box. Oscar, 2026-12-23, when she was one card before a shut
+    // window: "as if shes partly outside partly inside". Both square to the house, or they turn into its wall)
+    for (const [c, out] of [
+      [f, 0.055],
+      [arms, 0.33]
+    ]) {
+      c.x = w.at[0] + h.out[0] * out;
+      c.z = w.at[2] + h.out[1] * out;
+      c.yaw = h.yaw;
+      c.g.visible = false;
+      c.thing = false;
+    }
+    arms.with = f;
+    const sill = w.at[1] - w.h / 2 - (1 - p.sill / p.spec.h) * f.H;
+    f.floatY = f.y = arms.floatY = arms.y = sill;
+    // up: 0 out of sight below the sill .. 1 at the window
+    peekers[key] = { f, arms, h, w, up: 0, want: 0, stay: 0, frame: 0, sill };
   }
   let night = null,
     morning = 0;
@@ -49,7 +61,7 @@ export function windows(S, houses, o = {}) {
     for (const w of h.wins) {
       const pane = h.panes[w.i];
       if (!pane) continue;
-      S.tap(pane, () => {
+      const tapped = () => {
         if (o.onHouse && o.onHouse(key)) return;
         const p = peekers[key];
         if (p && p.w.i === w.i) {
@@ -61,7 +73,8 @@ export function windows(S, houses, o = {}) {
         } else if (!h.swing(w.i)) {
           S.sfx.knock && S.sfx.knock();
         }
-      });
+      };
+      for (const m of [pane, ...h.leaves(w.i)]) S.tap(m, tapped);
     }
   return {
     lookOut,
@@ -84,13 +97,24 @@ export function windows(S, houses, o = {}) {
           if (morning > n * 0.45) h.shut(w.i, night);
         }
       for (const p of Object.values(peekers)) {
-        if (p.stay > 0 && (p.stay -= dt) <= 0) p.want = 0;
+        // (how long she stays counts from when she is there)
+        if (p.up >= 1 && p.stay > 0 && (p.stay -= dt) <= 0) p.want = 0;
         if (night) p.want = 0;
-        const show = p.want > 0;
-        if (show && !p.f.g.visible) p.f.hopV = 1.4;
-        p.f.g.visible = show;
-        p.f.floatY = p.f.y = p.sill;
+        // the window opens, up she comes from below the sill, and out come her arms; and the other way round
+        if (p.want > 0) {
+          p.h.openWindow(p.w.i, true);
+          if (p.h.opened(p.w.i) >= 1) p.up = Math.min(1, p.up + dt / 0.32);
+        } else {
+          p.up = Math.max(0, p.up - dt / 0.28);
+          if (p.up <= 0) p.h.openWindow(p.w.i, false);
+        }
+        const k = p.up * p.up * (3 - 2 * p.up);
+        p.f.g.visible = p.up > 0;
+        p.arms.g.visible = p.up > 0.9;
+        p.f.floatY = p.f.y = p.sill - (1 - k) * 0.48;
+        p.arms.floatY = p.arms.y = p.sill;
         p.f.setFrame(p.frame);
+        p.arms.setFrame(p.frame);
       }
     }
   };

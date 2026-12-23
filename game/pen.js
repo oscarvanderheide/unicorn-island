@@ -61,26 +61,26 @@ export function pen(S, [x0, z0, x1, z1], [g0], y) {
     ux = Math.sin(SLANT),
     uz = -Math.cos(SLANT),
     jump = new THREE.Group(),
-    pole = new THREE.Group();
+    pole = new THREE.Group(),
+    bars = []; // its solids, and where each belongs
+  const NAMED = ['veulen0', 'veulen1', 'veulen2', 'veulen3', 'veulen4'];
+  const bar = (s, r) => {
+    const x = BAR + ux * HALF * s,
+      z = LANE + uz * HALF * s;
+    bars.push([S.solid({ x, z, r, of: NAMED }), x, z, r]);
+  };
+  // (not glued to the set: it comes and goes, and the pole rattles)
+  jump.userData.live = true;
+  // (nor does a finger nearby, or a controller's button, find it while it is away)
+  jump.userData.tapWhenVisible = true;
   for (const s of [-1, 1]) {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.74, 0.08), paper('#8d6a48'));
     post.position.set(ux * HALF * s, 0.37, uz * HALF * s);
     jump.add(post);
-    S.solid({
-      x: BAR + ux * HALF * s,
-      z: LANE + uz * HALF * s,
-      r: 0.12,
-      of: ['veulen0', 'veulen1', 'veulen2', 'veulen3', 'veulen4']
-    });
+    bar(s, 0.12);
   }
   // (and she walks round the pole herself)
-  for (const s of [-0.5, 0, 0.5])
-    S.solid({
-      x: BAR + ux * HALF * s,
-      z: LANE + uz * HALF * s,
-      r: 0.18,
-      of: ['veulen0', 'veulen1', 'veulen2', 'veulen3', 'veulen4']
-    });
+  for (const s of [-0.5, 0, 0.5]) bar(s, 0.18);
   const N = 6,
     L = (HALF * 2 + 0.16) / N;
   for (let i = 0; i < N; i++) {
@@ -95,6 +95,11 @@ export function pen(S, [x0, z0, x1, z1], [g0], y) {
   jump.position.set(BAR, y, LANE);
   jump.traverse(m => (m.castShadow = m.receiveShadow = true));
   S.root.add(jump);
+  /** the jump is there only once a foal lives in the pen: in the first round nobody could use it (Oscar, 2026-12-23) */
+  const setJump = on => {
+    jump.visible = on;
+    for (const [o, x, z, r] of bars) on ? o.move(x, z, r) : o.move(999, 999, 0.01);
+  };
   let rattle = 0;
   // (touched, or just missed by a back: it jumps in its cups)
   const knock = (v = 1) => {
@@ -611,6 +616,7 @@ export function pen(S, [x0, z0, x1, z1], [g0], y) {
       key = herd.join(',');
     if (key === shown) return;
     shown = key;
+    setJump(herd.length > 0);
     const kinds = kindsOf(herd);
     foals.forEach((q, i) => {
       const at = kinds.indexOf(i),

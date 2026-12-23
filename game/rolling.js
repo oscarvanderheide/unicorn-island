@@ -72,7 +72,7 @@ export function rolling(r) {
         }
         // (rolling wood on apple: it slows a little; on a level board it comes to lie still)
         const flat = Math.abs(b.nx) < 0.04 || b.on.still,
-          k = Math.exp(-(flat ? 3.2 : 1.5) * dt);
+          k = Math.exp(-(flat ? 3.2 : b.on.slick || 1.2) * dt);
         b.vx *= k;
         if (b.vh < 0) b.vh *= k;
         b.turn -= (b.vx * dt) / r;
@@ -115,8 +115,8 @@ export const RUN = (() => {
   const WX = -8.0,
     RIM = 1.6;
   return {
-    r: 0.15,
-    wheel: { x: WX, h: RIM - 0.3, rim: RIM, at: 1.48, n: 8, load: -0.52, tip: Math.PI * 0.64 },
+    r: 0.115,
+    wheel: { x: WX, h: RIM - 0.3, rim: RIM, at: 1.48, n: 8, load: -0.4, tip: Math.PI * 0.64 },
     trough: { top: [-3.7, 0.86], end: [-6.88, 0.34], th: 0.022 },
     // (tilt: + is its left end down. `stop`: a little board across its right end, so that what the wheel tips in does not
     // roll back out under the wheel: tilted that way the apples wait there in a row)
@@ -126,9 +126,11 @@ export const RUN = (() => {
       { x: -10.35, h: 1.16, L: 1.05, to: -0.16 }
     ],
     th: 0.022,
+    // (the gate on the upper one: about so far left of its pin, so high)
+    gate: { at: 0.6, h: 0.16 },
     crates: [
-      { x: -9.0, w: 1.0, h: 0.5 },
-      { x: -11.68, w: 1.0, h: 0.5 }
+      { x: -9.0, w: 0.84, h: 0.32 },
+      { x: -11.74, w: 0.84, h: 0.32 }
     ],
     full: 5
   };
@@ -143,14 +145,51 @@ export const gutterBoards = (q, a) => {
   if (q.stop) list.push({ ax: q.x + c, ah: q.h + s, bx: q.x + c - sn * q.stop, bh: q.h + s + cx * q.stop, th: RUN.th });
   return list;
 };
-/** the three sides of a crate */
+/** the gate on the upper gutter, tilted by a, when it is up, `at` along it from the pin */
+export const gateBoard = (a, at) => {
+  const q = RUN.gutters[0],
+    c = Math.cos(a),
+    s = Math.sin(a),
+    ax = q.x + c * at,
+    ah = q.h + s * at;
+  return { ax, ah, bx: ax - s * RUN.gate.h, bh: ah + c * RUN.gate.h, th: 0 };
+};
+/** each fruit to its own crate: step(balls, a), a the upper gutter's tilt, says how the lower gutter should tilt for what is on it or comes down next
+ *  (null: nothing does). `shut`: the gate is up, to keep fruit for the other crate back until the lower gutter is empty;
+ *  it comes up at `at`, just between the two, so that it throws neither. crateOf(ball): the number of its crate */
+export const sorter = crateOf => {
+  const [up, low] = RUN.gutters,
+    gx = up.x - RUN.gate.at,
+    me = {
+      shut: false,
+      at: -RUN.gate.at,
+      step(balls, a) {
+        // (how far along the upper one, not across: it stands aslant)
+        const along = p => (p.x - up.x) * Math.cos(a) + (p.h - up.h) * Math.sin(a);
+        const above = p => p.h > up.h - 0.1 && p.x >= (me.shut ? up.x + me.at : gx) && p.x < up.x + up.L + 0.3,
+          on = balls.filter(p => !above(p) && p.h > 0.95 && Math.abs(p.x - low.x) < low.L + 0.3),
+          next = balls.filter(above).sort((a, b) => a.x - b.x)[0],
+          wait = !!next && on.some(p => crateOf(p) !== crateOf(next));
+        if (!wait) me.shut = false;
+        else if (!me.shut && next.x < gx + 0.25) {
+          const ahead = Math.max(...on.filter(p => p.h > up.h - 0.1).map(along), -99);
+          me.at = Math.max((along(next) + ahead) / 2, along(next) - RUN.r - 0.03);
+          me.shut = true;
+        }
+        const now = on[0] || (next && next.x < gx + 0.6 ? next : null);
+        return now ? (RUN.crates[crateOf(now)].x > low.x ? -RUN.max : RUN.max) : null;
+      }
+    };
+  return me;
+};
+/** the three sides of a crate (felt a little higher than drawn, or the fifth would roll out over the low side) */
 export const crateBoards = q => {
   const x0 = q.x - q.w / 2,
     x1 = q.x + q.w / 2,
     th = 0.02;
   return [
     { ax: x0, ah: 0.03, bx: x1, bh: 0.03, th, still: true, crate: q },
-    { ax: x0, ah: 0.03, bx: x0, bh: q.h, th, crate: q },
-    { ax: x1, ah: 0.03, bx: x1, bh: q.h, th, crate: q }
+    { ax: x0, ah: 0.03, bx: x0, bh: q.h + 0.14, th, crate: q },
+    { ax: x1, ah: 0.03, bx: x1, bh: q.h + 0.14, th, crate: q }
   ];
 };

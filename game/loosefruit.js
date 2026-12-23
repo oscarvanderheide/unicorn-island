@@ -2,7 +2,7 @@
 // and who has it.
 //   the orchard  a tap on one of its trees shakes down two or three of its own fruit, apples or pears, that bounce and roll
 //                (Oscar, 2026-12-21: the orchard "needs some sort of open ended thing")
-//   the crates   ten apples in the two crates of the apple run (applerun.js); burst open, they roll all over the lawn
+//   the crates   five apples and five pears in the two crates of the apple run (applerun.js); burst open, they roll all over the lawn
 //   a finger     takes hold of a piece of fruit and carries it: let go over the run's trough it goes in, anywhere else it
 //                drops in the grass there
 //   a tap        she walks to it and picks it up. Held, it can be given to whoever she taps next (a munch), eaten (a tap on
@@ -262,6 +262,8 @@ export function looseFruit(S, x, z, y) {
   };
   return {
     holding: () => !!held,
+    /** the kind of fruit in her hands or under a finger, or null */
+    carrying: () => (held || all.find(b => b.state === 'finger') || {}).kind || null,
     run,
     drop,
     all,
@@ -337,15 +339,10 @@ export function looseFruit(S, x, z, y) {
             hx = h.x + girl.face * 0.05,
             hz = h.z + 0.05,
             hl = Math.max(0, h.y - 0.07 - (S.heightAt(hx, hz) ?? h.y));
-          if (k < 1) {
-            b.x = x0 + (hx - x0) * k;
-            b.z = z0 + (hz - z0) * k;
-          } else {
-            // (when she turns round it goes round to her other hand, not in one frame)
-            const q = Math.min(1, dt * 12);
-            b.x += (hx - b.x) * q;
-            b.z += (hz - b.z) * q;
-          }
+          // (then exactly in them: eased after her hands every frame, it trailed her walking and went through her as she
+          // turned. Oscar, 2026-12-23)
+          b.x = x0 + (hx - x0) * k;
+          b.z = z0 + (hz - z0) * k;
           b.f.x = b.x;
           b.f.z = b.z;
           b.f.lift = l0 + (hl - l0) * k;

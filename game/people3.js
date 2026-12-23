@@ -259,7 +259,7 @@ function drawPostbode(g, f) {
 /* ---------- the window lady ---------- */
 // head and shoulders, seen in her window over the sill: grey-blond hair in a bun, round glasses, a pink cardigan.
 // 0 looks out and smiles, 1 waves, 2 shakes out a little striped rug (dust flies), 3 waters her window box
-const RAAM = { cx: 84 },
+const RAAM = { cx: 120 },
   CARDI = '#E98FAF',
   CARDI2 = '#D3789A';
 /* ---------- the fruit picker ---------- */
@@ -354,22 +354,25 @@ function drawPlukster(g, f) {
   });
 }
 
+// She is two cards, with the wall between them (villagers.js): herself in the room, and what comes out over the sill, her arms
+// and what she holds. So the window's own frame cuts her off, and her arms lie in front of it. The sill is at RAAM_SILL.
+// 0 looks out, 1 waves, 2 and 6 shake the rug, 3 waters her flowers, 4 it slipped, 5 laughs behind her hand
+export const RAAM_SILL = 150;
 function drawRaamvrouw(g, f) {
   const cx = RAAM.cx,
     [sk, sk2] = SKIN.sun,
     hair = '#D9C9A3',
     HC = [cx, 74];
-  // the shoulders: the bottom of the card is the sill
   piece(
     g,
     CARDI,
     S([
-      [cx - 54, 162],
-      [cx - 52, 132],
+      [cx - 54, 178],
+      [cx - 52, 134],
       [cx - 30, 116],
       [cx + 30, 116],
-      [cx + 52, 132],
-      [cx + 54, 162]
+      [cx + 52, 134],
+      [cx + 54, 178]
     ])
   );
   piece(
@@ -383,70 +386,11 @@ function drawRaamvrouw(g, f) {
     0.5
   );
   ink(g, CARDI2, U(E(cx + 2, 142, 3, 3), E(cx + 2, 155, 3, 3)));
-  if (f === 1) {
-    sleeve(g, CARDI, [cx + 34, 140], [cx + 62, 118], [cx + 64, 80], 11);
-    hand(g, sk, [cx + 64, 76], 10);
-  } else if (f === 2) {
-    // the rug held out of the window by both hands, flapping, with dust
-    sleeve(g, CARDI, [cx + 30, 140], [cx + 62, 128], [cx + 82, 120], 11);
-    piece(
-      g,
-      '#9ED9CF',
-      S([
-        [cx + 80, 110],
-        [cx + 138, 96],
-        [cx + 146, 116],
-        [cx + 140, 140],
-        [cx + 84, 136]
-      ])
-    );
-    ink(g, '#F4A6C4', U(C(cx + 96, 106, cx + 100, 134, 3), C(cx + 116, 102, cx + 120, 136, 3)));
-    hand(g, sk, [cx + 82, 120], 10);
-    for (const [x, y, r] of [
-      [cx + 152, 92, 4],
-      [cx + 158, 112, 3.4],
-      [cx + 150, 132, 3]
-    ])
-      piece(g, '#E2D6C1', E(x, y, r, r), 0.4);
-  } else if (f === 3) {
-    sleeve(g, CARDI, [cx + 34, 140], [cx + 60, 140], [cx + 80, 132], 11);
-    put(g, cx + 96, 128, 0.7, 0.5, () => {
-      piece(
-        g,
-        '#9ED9CF',
-        round(
-          [
-            [-22, -14],
-            [18, -14],
-            [20, 16],
-            [-20, 16]
-          ],
-          5
-        )
-      );
-      piece(g, '#9ED9CF', C(18, -4, 46, -22, 4.5), 0.5);
-    });
-    hand(g, sk, [cx + 80, 132], 10);
-    for (const [x, y] of [
-      [cx + 132, 128],
-      [cx + 136, 144],
-      [cx + 128, 156]
-    ])
-      piece(g, '#8FC3E0', E(x, y, 2.6, 4), 0.4);
-  } else if (f === 4) {
-    // the rug has slipped out of her hands: both still held out, empty
-    piece(g, CARDI, C(cx + 22, 146, cx + 68, 144, 11, 9));
-    piece(g, CARDI, C(cx + 34, 138, cx + 76, 118, 11, 9));
-    hand(g, sk, [cx + 74, 144], 9.5);
-    hand(g, sk, [cx + 83, 115], 10);
-  } else if (f !== 5) {
-    sleeve(g, CARDI, [cx + 34, 140], [cx + 46, 154], [cx + 30, 158], 11);
-  }
-  head(g, HC[0], HC[1], f === 2 ? 0.1 : f === 4 ? 0.16 : f === 5 ? 0.08 : 0, {
+  head(g, HC[0], HC[1], f === 2 ? 0.1 : f === 6 ? 0.03 : f === 4 ? 0.16 : f === 5 ? 0.08 : 0, {
     r: 40,
     skin: [sk, sk2],
     ear: true,
-    mouth: f === 1 || f === 2 ? 'laugh' : f === 4 ? 'oh' : 'smile',
+    mouth: f === 1 || f === 2 || f === 6 ? 'laugh' : f === 4 ? 'oh' : 'smile',
     eyes: f === 5 ? 'glad' : 'open',
     back: (_, r) => piece(g, hair, U(E(-6, -r + 2, 22, 18), E(-4, 2, r + 3, r - 2))),
     top: (_, r) => {
@@ -488,7 +432,112 @@ function drawRaamvrouw(g, f) {
   if (f === 5) {
     // laughing behind her hand
     piece(g, CARDI, C(cx + 40, 146, cx + 27, 112, 11, 9));
-    hand(g, sk, [cx + 21, 101], 11);
+    hand(g, sk2, [cx + 21, 101], 11);
+  }
+}
+
+/** her arms, over the sill, and what is in her hands (the frames as above) */
+function drawRaamarmen(g, f) {
+  const cx = RAAM.cx,
+    [sk] = SKIN.sun,
+    // (her far arm lies along the sill: she leans on it)
+    rest = () => {
+      sleeve(g, CARDI, [cx - 40, 138], [cx - 36, 149], [cx - 10, 148], 11);
+      hand(g, sk, [cx - 4, 148], 9.5);
+    };
+  if (f === 2 || f === 6) {
+    // the rug hangs from both her hands, down over the window box, and swings out from side to side
+    const s = f === 2 ? 1 : -1,
+      L = cx - 46,
+      R = cx + 46,
+      T = 146,
+      B = 222;
+    piece(
+      g,
+      CREAM,
+      P([
+        [L + s * 13, B - 6],
+        [R + s * 13, B - 6 - s * 5],
+        [R + s * 16, B + 9 - s * 5],
+        [L + s * 16, B + 9]
+      ]),
+      0.4
+    );
+    piece(
+      g,
+      '#9ED9CF',
+      S([
+        [L, T],
+        [cx, T + 3],
+        [R, T],
+        [R + 2 + s * 3, T + 38],
+        [R + s * 14, B - s * 5],
+        [cx + s * 14, B + 4],
+        [L + s * 14, B],
+        [L - 2 + s * 3, T + 38]
+      ])
+    );
+    for (const [y, w, c] of [
+      [164, 5, '#F4A6C4'],
+      [206, 5, '#F4A6C4']
+    ]) {
+      const x = s * 14 * ((y - T) / (B - T)) ** 1.6;
+      ink(g, c, C(L - 4 + x, y, R + 4 + x, y - s * 2, w));
+    }
+    const m = s * 5;
+    for (const x of [-28, 0, 28])
+      ink(
+        g,
+        '#F2C65C',
+        P([
+          [cx + x + m, 175],
+          [cx + x + m + 9, 185],
+          [cx + x + m, 195],
+          [cx + x + m - 9, 185]
+        ])
+      );
+    sleeve(g, CARDI, [cx - 44, 134], [cx - 48, 142], [cx - 42, 146], 10);
+    sleeve(g, CARDI, [cx + 44, 134], [cx + 48, 142], [cx + 42, 146], 10);
+    hand(g, sk, [cx - 38, 148], 9.5);
+    hand(g, sk, [cx + 38, 148], 9.5);
+    for (const [x, y, r] of [
+      [62, 176, 4.5],
+      [74, 196, 3.6],
+      [64, 212, 3.2]
+    ])
+      piece(g, '#E2D6C1', E(cx + s * x + s * 6, y, r, r), 0.4);
+  } else if (f === 3) {
+    rest();
+    sleeve(g, CARDI, [cx + 34, 142], [cx + 48, 140], [cx + 60, 128], 11);
+    put(g, cx + 72, 122, 0.7, 0.45, () => {
+      piece(
+        g,
+        '#9ED9CF',
+        round(
+          [
+            [-22, -14],
+            [18, -14],
+            [20, 16],
+            [-20, 16]
+          ],
+          5
+        )
+      );
+      piece(g, '#9ED9CF', C(18, -4, 44, -20, 4.5), 0.5);
+    });
+    hand(g, sk, [cx + 58, 124], 10);
+  } else if (f === 4) {
+    // the rug has slipped out of her hands: both still held out, empty
+    sleeve(g, CARDI, [cx - 38, 140], [cx - 46, 152], [cx - 34, 168], 11);
+    sleeve(g, CARDI, [cx + 38, 140], [cx + 46, 152], [cx + 34, 168], 11);
+    hand(g, sk, [cx - 31, 174], 10);
+    hand(g, sk, [cx + 31, 174], 10);
+  } else {
+    rest();
+    if (f === 1) {
+      sleeve(g, CARDI, [cx + 38, 142], [cx + 62, 126], [cx + 66, 92], 11);
+      hand(g, sk, [cx + 66, 86], 10.5);
+    }
   }
 }
 
@@ -507,26 +556,140 @@ function drawHaarbloem(g) {
 }
 
 /* ---------- the village cat ---------- */
-// orange, on grandma's sill. It sits left of the middle of a wide card, on the line CAT.sill, so that its paw can reach the
-// flower pot beside it, and so that it can hang below the sill by its front paws.
-// 0 sits and looks at you, 1 eyes shut, tail up (stroked), 2 a paw on the pot, 3 pushing, 4 pushed as far as it goes (its eyes on
-// you all the while), 5 peeps down over the edge, 6 sits up very straight, all innocence, 7 washes a paw, 8 and 9 hang from the
-// sill, hind legs kicking, 10 to 12 stroked: leans over further and further
+// orange, on grandma's sill and over the roofs. It sits left of the middle of a wide card, on the line CAT.sill, so that it can
+// hang below the sill by its front paws.
+// 0 sits and looks at you, 1 eyes shut, tail up (stroked), 2 and 3 crouches to jump, its behind wiggling, 4 in the air, 5 lands
+// on its front paws, 6 sits up very straight, 7 washes a paw, 8 and 9 hang from the sill, hind legs kicking, 10 to 12 stroked:
+// leans over further and further, 13 and 14 walks
 export const CAT = { cx: 100, sill: 156, unit: 290, w: 262, h: 264 };
-const CAT_REACH = { 2: [48, -40], 3: [70, -36], 4: [92, -32] };
+// from the side: the body (its behind, its chest; how thick), the legs (hind, hind, front, front: from, to), the tail, the head
+const CAT_SIDE = {
+  2: {
+    rump: [-30, -36],
+    chest: [16, -20],
+    r: [21, 17],
+    legs: [
+      [-38, -24, -46, -7],
+      [-22, -24, -24, -7],
+      [14, -12, 34, -6],
+      [24, -12, 46, -6]
+    ],
+    tail: [
+      [-46, -44],
+      [-64, -62],
+      [-60, -86]
+    ],
+    head: [38, -40]
+  },
+  3: {
+    rump: [-24, -40],
+    chest: [16, -20],
+    r: [21, 17],
+    legs: [
+      [-32, -26, -46, -7],
+      [-16, -26, -24, -7],
+      [14, -12, 34, -6],
+      [24, -12, 46, -6]
+    ],
+    tail: [
+      [-40, -50],
+      [-52, -72],
+      [-40, -92]
+    ],
+    head: [38, -40]
+  },
+  4: {
+    rump: [-34, -38],
+    chest: [24, -46],
+    r: [18, 18],
+    legs: [
+      [-42, -34, -78, -20],
+      [-32, -28, -66, -8],
+      [30, -40, 72, -38],
+      [30, -34, 68, -22]
+    ],
+    tail: [
+      [-48, -44],
+      [-74, -52],
+      [-82, -42]
+    ],
+    head: [48, -66]
+  },
+  5: {
+    rump: [-28, -56],
+    chest: [20, -34],
+    r: [19, 18],
+    legs: [
+      [-36, -44, -50, -22],
+      [-22, -42, -30, -18],
+      [18, -26, 22, -6],
+      [30, -26, 40, -6]
+    ],
+    tail: [
+      [-40, -66],
+      [-54, -88],
+      [-44, -106]
+    ],
+    head: [44, -52]
+  },
+  13: {
+    rump: [-32, -42],
+    chest: [22, -42],
+    r: [18, 18],
+    legs: [
+      [-38, -34, -52, -7],
+      [-26, -34, -18, -7],
+      [18, -34, 8, -7],
+      [28, -34, 42, -7]
+    ],
+    tail: [
+      [-46, -50],
+      [-64, -70],
+      [-58, -94]
+    ],
+    head: [44, -66]
+  },
+  14: {
+    rump: [-32, -43],
+    chest: [22, -43],
+    r: [18, 18],
+    legs: [
+      [-36, -34, -32, -7],
+      [-28, -34, -40, -7],
+      [20, -34, 28, -7],
+      [26, -34, 20, -7]
+    ],
+    tail: [
+      [-46, -50],
+      [-66, -68],
+      [-66, -92]
+    ],
+    head: [44, -68]
+  }
+};
 function drawDorpskat(g, f) {
   const O = '#E2944E',
     O2 = '#C97A38',
     cx = CAT.cx,
     B = CAT.sill,
     hang = f === 8 || f === 9,
-    lean = { 3: 0.12, 4: 0.26, 5: 0.3, 6: -0.03, 10: 0.22, 11: 0.5, 12: 0.74 }[f] || 0,
+    side = CAT_SIDE[f],
+    lean = { 6: -0.03, 10: 0.22, 11: 0.5, 12: 0.74 }[f] || 0,
     tailUp = f === 1;
   g.save();
   // (leaning: the whole cat slants over its own feet, more the higher up)
   if (lean) g.transform(1, 0, -lean, 1 - lean * 0.22, lean * B, lean * 0.22 * B);
   // the tail: curled round its feet, or up with a curl at the tip
-  if (hang)
+  if (side)
+    piece(
+      g,
+      O2,
+      strip(
+        side.tail.map(([x, y]) => [cx + x, B + y]),
+        7
+      )
+    );
+  else if (hang)
     piece(
       g,
       O2,
@@ -540,7 +703,7 @@ function drawDorpskat(g, f) {
       )
     );
   else if (f >= 10)
-    // (stroked it stands straight up, close behind the cat: the pot is on that side)
+    // (stroked it stands straight up, close behind the cat)
     piece(
       g,
       O2,
@@ -581,7 +744,26 @@ function drawDorpskat(g, f) {
         7
       )
     );
-  if (hang) {
+  if (side) {
+    const [h1, h2, f1, f2] = side.legs.map(([a, b, c, d]) => C(cx + a, B + b, cx + c, B + d, 8.5, 7.5)),
+      { rump, chest, r } = side;
+    piece(g, O2, h2, 0.6);
+    piece(g, O2, f1, 0.6);
+    piece(g, O, h1);
+    piece(g, O, C(cx + rump[0], B + rump[1], cx + chest[0], B + chest[1], ...r));
+    piece(g, O, f2);
+    ink(
+      g,
+      O2,
+      U(
+        ...[0.2, 0.42, 0.64].map(k => {
+          const x = cx + rump[0] + (chest[0] - rump[0]) * k,
+            y = B + rump[1] + (chest[1] - rump[1]) * k;
+          return C(x, y - 20, x - 2, y - 8, 2.6);
+        })
+      )
+    );
+  } else if (hang) {
     // the body dangles below the sill, the hind legs kick
     const k = f === 8 ? 1 : -1;
     piece(g, O2, C(cx - 12, B + 64, cx - 22 - k * 8, B + 88 - k * 5, 9, 8));
@@ -618,13 +800,13 @@ function drawDorpskat(g, f) {
     ink(g, O2, U(C(cx - 30, B - 46, cx - 18, B - 44, 2.6), C(cx - 32, B - 30, cx - 20, B - 28, 2.6)));
   }
   // the head: round, two ears, stripes on the forehead
-  const hx = cx + 4 + (f === 5 ? 14 : 0),
-    hy = B - (hang ? 26 : f === 5 ? 78 : f === 6 ? 98 : 92),
+  const hx = cx + (side ? side.head[0] : 4),
+    hy = side ? B + side.head[1] : B - (hang ? 26 : f === 6 ? 98 : 92),
     back = hang ? 9 : 0; // (ears back, in a fright)
   g.save();
-  if (f === 5 || f === 7) {
+  if (f === 7) {
     g.translate(hx, hy);
-    g.rotate(f === 5 ? 0.42 : 0.2);
+    g.rotate(0.2);
     g.translate(-hx, -hy);
   }
   piece(
@@ -662,8 +844,7 @@ function drawDorpskat(g, f) {
   piece(g, O, E(hx, hy, 32, 28));
   ink(g, O2, U(C(hx - 6, hy - 26, hx - 4, hy - 14, 2.4), C(hx + 6, hy - 26, hx + 4, hy - 14, 2.4)));
   piece(g, CREAM, E(hx + 2, hy + 12, 14, 9), 0.4);
-  const eyes =
-    f === 1 || f === 7 || f >= 10 ? 'shut' : f === 6 || hang ? 'wide' : f === 5 ? 'down' : f >= 2 ? 'sly' : 'open';
+  const eyes = side ? 'open' : f === 1 || f === 7 || f >= 10 ? 'shut' : f === 6 || hang ? 'wide' : 'open';
   for (const [ex, gx] of [
     [hx - 12, hx - 10.6],
     [hx + 12, hx + 13.4]
@@ -674,32 +855,13 @@ function drawDorpskat(g, f) {
         [ex, hy - 3],
         [ex + 6, hy + 2]
       ]);
-    else if (eyes === 'sly') {
-      // (half shut, and straight at you: it knows very well what it is doing)
-      ink(g, '#FCF8F1', E(ex, hy, 7, 6.5));
-      ink(g, DARK, E(ex, hy + 1, 3.6, 5));
-      ink(
-        g,
-        O,
-        P([
-          [ex - 9, hy - 9],
-          [ex + 9, hy - 9],
-          [ex + 9, hy - 1.5],
-          [ex - 9, hy - 1.5]
-        ])
-      );
-      line(g, O2, 2.4, [
-        [ex - 7, hy - 1.5],
-        [ex + 7, hy - 1.5]
-      ]);
-    } else if (eyes === 'wide') {
+    else if (eyes === 'wide') {
       ink(g, '#FCF8F1', E(ex, hy, 8.5, 9));
       ink(g, DARK, E(ex, hy, 5.4, 6.4));
       ink(g, '#fff', E(ex + 2, hy - 2.6, 2, 2));
     } else {
-      const d = eyes === 'down' ? 4 : 0;
-      ink(g, DARK, E(ex + d, hy + d * 0.6, 4, 5));
-      ink(g, '#fff', E(gx + d, hy - 2 + d * 0.6, 1.4, 1.4));
+      ink(g, DARK, E(ex, hy, 4, 5));
+      ink(g, '#fff', E(gx, hy - 2, 1.4, 1.4));
     }
   }
   ink(
@@ -712,12 +874,6 @@ function drawDorpskat(g, f) {
     ])
   );
   if (hang) ink(g, '#8A3D4C', E(hx + 1, hy + 17, 3.6, 4));
-  if (f === 4)
-    line(g, '#8A3D4C', 2, [
-      [hx + 1, hy + 14],
-      [hx + 6, hy + 16.5],
-      [hx + 11, hy + 13.5]
-    ]);
   ink(g, 'rgba(240,120,140,.4)', U(E(hx - 18, hy + 10, 5, 3.5), E(hx + 20, hy + 10, 5, 3.5)));
   // a paw at its mouth, to wash
   if (f === 7) {
@@ -726,51 +882,11 @@ function drawDorpskat(g, f) {
   }
   g.restore();
   g.restore();
-  // the paw on the pot: one straight arm from its chest (not slanted along with it: it ends where the pot is)
-  const r = CAT_REACH[f];
-  if (r) {
-    piece(g, O, C(cx + 14 + lean * 45, B - 44, cx + r[0], B + r[1], 9, 8.5));
-    piece(g, CREAM, E(cx + r[0] + 3, B + r[1], 8.5, 9), 0.5);
-  }
   if (hang)
     for (const d of [-1, 1]) {
       piece(g, O, C(cx + 4 + d * 38, B + 14, cx + 4 + d * 40, B - 3, 8, 8.5));
       piece(g, CREAM, E(cx + 4 + d * 40, B - 4, 9.5, 7), 0.5);
     }
-}
-/** the flower pot beside the cat: a red clay pot, one round pink flower with a face-like middle and two leaves */
-function drawBloempot(g) {
-  piece(g, '#6FAE62', C(45, 74, 45, 40, 3.4), 0.5);
-  piece(g, '#6FAE62', U(E(32, 62, 13, 6.5, 0.5), E(58, 58, 13, 6.5, -0.5)), 0.6);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * 6.283 + 0.3;
-    piece(g, '#E8709A', E(45 + Math.cos(a) * 12, 31 + Math.sin(a) * 12, 9.5, 9.5), 0.4);
-  }
-  piece(g, '#F6CF6A', E(45, 31, 8.5, 8.5), 0.5);
-  piece(
-    g,
-    '#C8694A',
-    P([
-      [25, 78],
-      [65, 78],
-      [59, 110],
-      [31, 110]
-    ])
-  );
-  piece(
-    g,
-    '#D98060',
-    round(
-      [
-        [20, 70],
-        [70, 70],
-        [70, 82],
-        [20, 82]
-      ],
-      3
-    ),
-    0.7
-  );
 }
 
 /* ---------- the letters ---------- */
@@ -965,145 +1081,62 @@ function drawNestje(g, f) {
   ink(g, DARK, E(cx + 4, y - 4, 3, 3.6));
 }
 
-/* ---------- the nest on the window lady's sill ---------- */
-// one card: a straw nest with three nestlings in it. 0: their heads just over the rim; 1: stretched up, beaks wide
-function drawNestCard(g, f) {
-  [
-    [44, 0],
-    [80, -6],
-    [116, 1]
-  ].forEach(([cx, dy], i) => {
-    const y = (f ? 34 : 52) + dy;
-    piece(g, '#9C8A78', E(cx, y + 16, 17, 22));
-    ink(g, '#7E6C5C', C(cx - 3, y - 4, cx - 6, y - 13, 2.2));
-    ink(g, '#7E6C5C', C(cx + 2, y - 4, cx + 5, y - 14, 2.2));
-    ink(g, DARK, E(cx - 7, y + 8, 2.6, 3.2));
-    ink(g, DARK, E(cx + 7, y + 8, 2.6, 3.2));
-    if (f) {
-      piece(
-        g,
-        '#F2C14A',
-        P([
-          [cx - 11, y + 13],
-          [cx + 11, y + 13],
-          [cx, y + 33]
-        ]),
-        0.6
-      );
-      ink(
-        g,
-        '#E37D5A',
-        P([
-          [cx - 6, y + 16],
-          [cx + 6, y + 16],
-          [cx, y + 27]
-        ])
-      );
-    } else
-      piece(
-        g,
-        '#F2C14A',
-        P([
-          [cx - 6, y + 13],
-          [cx + 6, y + 13],
-          [cx, y + 22]
-        ]),
-        0.6
-      );
-  });
-  piece(
-    g,
-    '#B8955E',
-    S([
-      [14, 70],
-      [50, 78],
-      [80, 74],
-      [112, 79],
-      [146, 70],
-      [128, 104],
-      [80, 112],
-      [32, 104]
-    ])
-  );
-  for (const [x0, y0, x1, y1] of [
-    [18, 76, 92, 94],
-    [62, 80, 142, 74],
-    [30, 96, 110, 82],
-    [70, 106, 136, 86],
-    [24, 84, 66, 108]
-  ])
-    line(g, '#9C7A48', 3.5, [
-      [x0, y0],
-      [x1, y1]
-    ]);
-}
-
 /* ---------- the father on the playground's bench ---------- */
-// he reads his newspaper (0), nods off behind it (1); a tap and he shoots up, the paper in the air (2), and pretends he was
-// reading all along, holding it upside down (3): the house in its picture stands on its roof
+// he reads his newspaper (0), nods off behind it (1). There are two round holes in it, a pair of eyes apart. The paper goes up
+// (2), and there he is, looking through them: ahead (3), to the left (4), to the right (5), eyes shut: nobody here (6), caught
+// (7). And a look over the top of it, was that all right? (8)
 function drawVader(g, f) {
-  const cx = 100,
+  const cx = 112,
     [sk, sk2] = SKIN.sun,
     shirt = '#7FA676',
     shirt2 = '#6A9163',
     hair = '#5A3E2B',
     doze = f === 1,
-    up = f === 2,
-    flip = f === 3;
-  const paperAt = (px, py, rot, upside) =>
+    spies = f > 2 && f < 8;
+  // the paper: a wide sheet, its fold, a headline, print, and the holes (what is behind them is printed on: eyes, or his shirt)
+  const paperAt = (px, py, rot) =>
     turn(g, px, py, rot, () => {
-      piece(
-        g,
-        CREAM,
+      const box = (x0, y0, x1, y1) =>
         P([
-          [px - 46, py - 32],
-          [px + 46, py - 32],
-          [px + 46, py + 32],
-          [px - 46, py + 32]
-        ])
-      );
-      line(g, '#B7AD9C', 1.6, [
+          [px + x0, py + y0],
+          [px + x1, py + y0],
+          [px + x1, py + y1],
+          [px + x0, py + y1]
+        ]);
+      piece(g, CREAM, box(-76, -50, 76, 52));
+      ink(g, '#8F877C', box(-66, -42, 66, -34));
+      line(g, '#C9BFAD', 1.8, [
         [px, py - 30],
-        [px, py + 30]
+        [px, py + 50]
       ]);
-      turn(g, px, py, upside ? Math.PI : 0, () => {
-        // on the left page a picture of a house, on the right page lines of print
-        piece(
-          g,
-          '#A9D3E0',
-          P([
-            [px - 40, py - 24],
-            [px - 6, py - 24],
-            [px - 6, py + 20],
-            [px - 40, py + 20]
-          ]),
-          0.3
-        );
-        ink(
-          g,
-          '#C0504D',
-          P([
-            [px - 37, py - 4],
-            [px - 23, py - 18],
-            [px - 9, py - 4]
-          ])
-        );
-        ink(
-          g,
-          '#F2C65C',
-          P([
-            [px - 33, py - 4],
-            [px - 13, py - 4],
-            [px - 13, py + 14],
-            [px - 33, py + 14]
-          ])
-        );
-        for (let i = 0; i < 6; i++)
-          line(g, '#8F877C', 2.4, [
-            [px + 8, py - 22 + i * 9],
-            [px + 38 - (i % 3) * 7, py - 22 + i * 9]
+      for (const s of [-1, 1])
+        for (let i = 0; i < 3; i++)
+          line(g, '#B7AD9C', 3, [
+            [px + s * 10, py + 24 + i * 9],
+            [px + s * (66 - (i % 2) * 12), py + 24 + i * 9]
           ]);
-      });
+      ink(g, '#A9D3E0', box(-70, -26, -52, 14));
+      ink(g, '#F2C65C', box(52, -26, 70, 14));
+      for (const s of [-1, 1]) {
+        const x = px + s * 27,
+          y = py - 6;
+        ink(g, '#8A7A66', E(x, y, 20, 20));
+        ink(g, spies ? sk : shirt2, E(x, y + 1, 17.5, 17.5));
+        if (!spies) continue;
+        if (f === 6) {
+          line(g, DARK, 4.5, [
+            [x - 12, y - 1],
+            [x, y + 6],
+            [x + 12, y - 1]
+          ]);
+          continue;
+        }
+        const wide = f === 7,
+          look = f === 4 ? -6 : f === 5 ? 6 : 0;
+        ink(g, '#FCF8F1', E(x, y, wide ? 17 : 14.5, wide ? 17 : 14));
+        ink(g, DARK, E(x + look, y, wide ? 5 : 7.5, wide ? 5.5 : 8.5));
+        ink(g, '#FCF8F1', E(x + look + 2, y - 3, 2, 2.2));
+      }
     });
   // legs over the seat's edge
   leg(g, '#46597A', '#3A2E2E', [cx + 6, 196], [cx + 36, 210], [cx + 34, 246], 12);
@@ -1121,33 +1154,26 @@ function drawVader(g, f) {
       [cx - 34, 164]
     ])
   );
-  if (up) {
-    arm(g, shirt2, sk2, [cx - 20, 140], [cx - 46, 112], [cx - 52, 82], 9, 9);
-    head(g, cx + 4, 86, -0.08, {
-      skin: [sk, sk2],
-      eyes: 'wide',
-      mouth: 'oh',
-      ear: true,
-      top: (g, r) => hairTop(g, hair, r)
-    });
-    arm(g, shirt, sk, [cx + 20, 140], [cx + 48, 116], [cx + 56, 84], 9, 9);
-    paperAt(cx + 40, 36, 0.5, false);
-    return;
-  }
   head(g, cx + 4, doze ? 100 : 86, doze ? 0.3 : 0, {
     skin: [sk, sk2],
-    eyes: doze ? 'shut' : flip ? 'glad' : 'open',
-    mouth: flip ? 'oh' : doze ? 'small' : 'smile',
+    eyes: doze ? 'shut' : 'open',
+    mouth: doze ? 'small' : 'smile',
     ear: true,
     top: (g, r) => hairTop(g, hair, r)
   });
   // his arms go behind the newspaper; only his fingers come round its edges
-  const [px, py, rot] = doze ? [cx + 34, 190, -0.12] : [cx + 30, 160, flip ? 0.06 : 0];
-  const hold = [-44, 44].map(dx => [px + dx * Math.cos(rot), py + 14 + dx * Math.sin(rot)]);
-  arm(g, shirt2, sk2, [cx - 18, 142], [cx - 30, 188], hold[0], 9, 9);
-  arm(g, shirt, sk, [cx + 22, 142], [cx + 62, 194], hold[1], 9, 9);
-  paperAt(px, py, rot, flip);
-  for (const [hx, hy] of hold) piece(g, sk, E(hx, hy, 6, 9), 0.5);
+  const [px, py, rot] = doze
+    ? [cx + 14, 192, -0.1]
+    : !f
+      ? [cx + 10, 180, 0]
+      : f === 2 || f === 8
+        ? [cx + 6, 144, 0]
+        : [cx + 4, 90, 0];
+  const hold = [-74, 74].map(dx => [px + dx * Math.cos(rot), py + 10 + dx * Math.sin(rot)]);
+  arm(g, shirt2, sk2, [cx - 18, 142], [cx - 44, spies ? 140 : 184], hold[0], 9, 9);
+  arm(g, shirt, sk, [cx + 22, 142], [cx + 56, spies ? 140 : 188], hold[1], 9, 9);
+  paperAt(px, py, rot);
+  for (const [hx, hy] of hold) piece(g, sk, E(hx, hy, 6.5, 10), 0.5);
 }
 
 /* ---------- the bridge keeper ---------- */
@@ -1259,7 +1285,15 @@ export const PEOPLE3 = {
     does: ['stands', 'scratches the head', 'cheers', 'has an idea'],
     feet: 104
   },
-  vader: { w: 200, h: 264, draw: drawVader, frames: 4, size: 1.32, does: ['reads', 'dozes', 'starts', 'pretends'] },
+  vader: {
+    w: 226,
+    h: 264,
+    draw: drawVader,
+    frames: 9,
+    size: 1.52,
+    heads: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(f => (f === 1 ? [130, 56] : [116, 40])),
+    does: ['reads', 'dozes', 'paper up', 'looks', 'looks left', 'looks right', 'eyes shut', 'caught', 'over the top']
+  },
   // the fruit picker by the cart in the orchard (loosefruit.js, props.js stall): her basket is a card of its own in her
   // arms, so that what she is given can lie in it
   plukster: { w: 220, h: 320, draw: drawPlukster, frames: 2, size: 1.55, does: ['holds her basket', 'glad'], feet: 90 },
@@ -1273,42 +1307,60 @@ export const PEOPLE3 = {
     feet: POST.cx
   },
   raamvrouw: {
-    w: 272,
-    h: 178,
+    w: 240,
+    h: 250,
     draw: drawRaamvrouw,
-    frames: 6,
-    size: 0.78,
-    does: ['looks out', 'waves', 'shakes out her rug', 'waters her flowers', 'it slipped', 'laughs'],
+    frames: 7,
+    size: 0.86,
+    does: [
+      'looks out',
+      'waves',
+      'shakes out her rug',
+      'waters her flowers',
+      'it slipped',
+      'laughs',
+      'shakes it the other way'
+    ],
+    feet: RAAM.cx
+  },
+  raamarmen: {
+    w: 240,
+    h: 250,
+    draw: drawRaamarmen,
+    frames: 7,
+    size: 0.86,
+    does: ['leans on the sill', 'waves', 'the rug', 'the watering can', 'empty hands', 'leans on the sill', 'the rug'],
     feet: RAAM.cx
   },
   dorpskat: {
     w: CAT.w,
     h: CAT.h,
     draw: drawDorpskat,
-    frames: 13,
+    frames: 15,
     still: true,
     size: CAT.h / CAT.unit,
     does: [
       'sits',
       'stroked',
-      'a paw on the pot',
-      'pushes',
-      'pushes on',
-      'peeps down',
-      'innocent',
+      'crouches',
+      'wiggles',
+      'jumps',
+      'lands',
+      'very straight',
       'washes',
       'hangs',
       'hangs',
       'leans',
       'leans more',
-      'nearly off'
+      'nearly off',
+      'walks',
+      'walks'
     ],
     feet: CAT.cx
   }
 };
 export const PROPS3 = {
   haarbloem: { w: 104, h: 128, draw: drawHaarbloem, frames: 1, size: 0.42, still: true, thing: true, does: ['stands'] },
-  bloempot: { w: 90, h: 120, draw: drawBloempot, frames: 1, size: 0.4, still: true, thing: true, does: ['stands'] },
   brief: {
     w: 120,
     h: 92,
@@ -1329,6 +1381,5 @@ export const PROPS3 = {
     does: ['green house', 'pink house', 'blue house', 'the shed', 'her own house']
   },
   eendje: { w: 126, h: 100, draw: drawEendje, frames: 2, size: 0.3, does: ['paddles', 'peeps'] },
-  nestje: { w: 102, h: 92, draw: drawNestje, frames: 2, size: 0.22, does: ['sits low', 'cheeps'] },
-  nestkaart: { w: 160, h: 116, draw: drawNestCard, frames: 2, size: 0.42, does: ['peeps over the rim', 'cheeps'] }
+  nestje: { w: 102, h: 92, draw: drawNestje, frames: 2, size: 0.22, does: ['sits low', 'cheeps'] }
 };

@@ -1,5 +1,5 @@
 // The drawings for the square's and the playground's jokes (docs/islands/dorp-characters-plan.md, round 3): what the postman
-// digs up out of his bag and the drawing the village made, what the sand girl finds, the boy's bucket, the fat pigeon.
+// digs up out of his bag and the drawing the village made, what the sand girl finds, the boy's bucket.
 // All face right, cut as docs/STYLE.md says. On the sheet people3.html.
 import { E, S, C, U, P, piece, ink, line, eye } from './cut.js';
 import { COATS } from './figures.js';
@@ -266,163 +266,107 @@ function drawMol(g, f) {
     );
   }
 }
-// the boy's bucket: 0 stands on the sand, its handle down; 1 upside down over his head, the handle under his chin, two dents for eyes
+// the boy's bucket, big enough to go right over his head: 0 stands on the sand, its handle down; 1 upside down over his head,
+// the handle fallen against its side; 2 upside down on the sand, the handle fallen against its side
 function drawEmmer(g, f) {
   const c = '#5FA9A0',
     c2 = '#478B83',
     rim = '#7FC4BA';
   if (!f) {
-    piece(g, c2, E(66, 34, 44, 10));
+    piece(g, c2, E(70, 26, 55, 10));
     piece(
       g,
       c,
       P([
-        [22, 34],
-        [110, 34],
-        [98, 112],
-        [34, 112]
+        [14, 26],
+        [126, 26],
+        [116, 130],
+        [24, 130]
       ])
     );
-    piece(g, rim, U(C(22, 34, 110, 34, 6)), 0.6);
-    piece(g, GOLD, U(C(24, 42, 40, 72, 3.4), C(40, 72, 90, 72, 3.4), C(90, 72, 108, 42, 3.4)), 0.7);
+    piece(g, rim, C(15, 27, 125, 27, 6), 0.6);
+    piece(g, GOLD, U(C(17, 34, 36, 70, 3.6), C(36, 70, 104, 70, 3.6), C(104, 70, 123, 34, 3.6)), 0.7);
     return;
   }
-  piece(g, GOLD, U(C(22, 98, 40, 120, 3.6), C(40, 120, 92, 120, 3.6), C(92, 120, 110, 98, 3.6)), 0.7);
+  if (f === 2) {
+    // (drawn standing on its foot: the figure itself is turned over, sandkids.js setPail)
+    piece(
+      g,
+      c,
+      P([
+        [14, 28],
+        [126, 28],
+        [116, 130],
+        [24, 130]
+      ])
+    );
+    piece(g, rim, C(15, 27, 125, 27, 6), 0.6);
+    piece(g, c2, C(27, 129, 113, 129, 4.5), 0.5);
+    piece(g, GOLD, U(C(17, 22, 36, 56, 3.6), C(36, 56, 104, 56, 3.6), C(104, 56, 123, 22, 3.6)), 0.7);
+    return;
+  }
   piece(
     g,
     c,
     P([
-      [34, 20],
-      [98, 20],
-      [112, 100],
-      [20, 100]
+      [24, 10],
+      [116, 10],
+      [126, 112],
+      [14, 112]
     ])
   );
-  piece(g, rim, C(21, 100, 111, 100, 6.5), 0.6);
-  piece(g, c2, C(36, 20, 96, 20, 4.5), 0.5);
+  piece(g, rim, C(15, 112, 125, 112, 6), 0.6);
+  piece(g, c2, C(27, 11, 113, 11, 4.5), 0.5);
+  // (its handle fallen against it: under his chin it hid his arms)
+  piece(g, GOLD, U(C(17, 105, 36, 74, 3.6), C(36, 74, 104, 74, 3.6), C(104, 74, 123, 105, 3.6)), 0.7);
+}
+// what comes out of it: 0 a fine tower, the bucket's own shape, 1 a crack and its top slides, 2 half down, 3 a heap
+function drawToren(g, f) {
+  const c = '#D8BB82', // (damp, from down below: darker than the sand it stands on)
+    c2 = '#B99A60',
+    c3 = '#E6CF9C';
+  const body = [
+    [
+      [27, 30],
+      [113, 30],
+      [123, 131],
+      [17, 131]
+    ],
+    [
+      [40, 40],
+      [118, 26],
+      [126, 131],
+      [15, 131]
+    ],
+    [
+      [44, 82],
+      [92, 64],
+      [132, 131],
+      [10, 131]
+    ]
+  ][f];
+  if (!body) {
+    piece(g, c, U(E(70, 122, 60, 12), E(62, 112, 38, 18), E(96, 118, 26, 12)));
+    ink(g, c2, U(E(50, 120, 9, 3), E(88, 116, 12, 3.4)));
+    return;
+  }
+  if (f) piece(g, c, U(E(26, 126, 20, 9), E(116, 125, 20, 10)));
+  piece(g, c, P(body));
+  if (f < 2) piece(g, c3, f ? C(42, 41, 116, 28, 4.5) : C(30, 31, 110, 31, 4.5), 0.5);
+  ink(g, c2, U(E(48, 104, 6, 2.6), E(92, 88, 7, 2.8), E(72, 118, 5, 2.4)));
+  if (f)
+    line(g, '#A98C55', 3, [
+      [84, f === 1 ? 34 : 72],
+      [72, 84],
+      [84, 100],
+      [70, 128]
+    ]);
 }
 // a hole in the sand, seen a little from above: a dark mouth with a rim of dug-up sand behind it (its front rim is a card of its own)
 function drawZandrand(g) {
   const c = '#E6CF9C';
   piece(g, c, U(E(40, 34, 28, 14), E(84, 30, 34, 17), E(130, 33, 30, 15), E(166, 38, 20, 10)));
   ink(g, '#D3B881', U(E(58, 38, 12, 4), E(108, 36, 16, 5), E(146, 41, 9, 3.4)));
-}
-
-/* ---------- the fat pigeon ---------- */
-// one of the five, but round as a ball: 0 stands, 1 pecks, 2 looks round at us (both eyes, worried), 3 and 4 waddle (tipped to one
-// foot, then to the other), 5 flaps as hard as it can with its wings far too small
-function drawDikkeduif(g, f) {
-  const b = '#AEB2C8',
-    b2 = '#9095B0',
-    belly = '#C9CCDC',
-    headC = '#BCC0D4',
-    feet = '#EE98B0',
-    peck = f === 1,
-    tip = f === 3 ? -1 : f === 4 ? 1 : 0;
-  // feet
-  for (const [x, up] of [
-    [74, tip > 0 ? 7 : 0],
-    [98, tip < 0 ? 7 : 0]
-  ]) {
-    piece(g, feet, C(x, 128 - up, x + 1, 142 - up, 3.2));
-    piece(g, feet, E(x + 5, 144 - up, 9, 3.2), 0.5);
-  }
-  g.save();
-  g.translate(86, 140);
-  g.rotate(tip * 0.11);
-  g.translate(-82, -140);
-  piece(
-    g,
-    b2,
-    P([
-      [40, 84],
-      [14, 72],
-      [14, 95],
-      [38, 106]
-    ])
-  );
-  if (f === 5)
-    piece(
-      g,
-      b2,
-      S([
-        [74, 72],
-        [58, 30],
-        [84, 36],
-        [98, 68]
-      ])
-    );
-  piece(g, b, E(84, 92, 52, 44));
-  piece(g, belly, E(96, 104, 34, 28), 0.5);
-  const [hx, hy] = peck ? [136, 112] : f === 2 ? [112, 42] : [120, 44];
-  piece(g, b, peck ? C(112, 84, 130, 104, 20, 15) : C(108, 76, hx - 3, hy + 10, 24, 15));
-  ink(g, '#9ED9CF', peck ? E(121, 92, 11, 7, 0.7) : E(hx - 6, 66, 14, 6, 0.1));
-  ink(g, '#BBA6EA', peck ? E(127, 100, 9, 6, 0.7) : E(hx - 4, 58, 12, 5, 0.1));
-  piece(g, headC, E(hx, hy, 19, 17));
-  if (f === 2) {
-    piece(
-      g,
-      DARK,
-      P([
-        [hx - 5, hy + 3],
-        [hx + 7, hy + 3],
-        [hx + 1, hy + 15]
-      ]),
-      0.5
-    );
-    eye(g, hx - 9, hy - 3, 5);
-    eye(g, hx + 10, hy - 3, 5);
-  } else {
-    piece(
-      g,
-      '#4B3D3D',
-      P([
-        [hx + 16, hy - 2],
-        [hx + 30, hy + 3],
-        [hx + 16, hy + 7]
-      ]),
-      0.5
-    );
-    ink(g, CREAM, E(hx + 15, hy - 1, 3.6, 2.6));
-    eye(g, hx + 5, hy - 3, 4.8);
-    ink(g, 'rgba(240,120,150,.35)', E(hx, hy + 8, 6, 4));
-  }
-  // the near wing: a stub that hardly covers its side
-  if (f === 5)
-    piece(
-      g,
-      b,
-      S([
-        [62, 82],
-        [40, 40],
-        [72, 44],
-        [86, 78]
-      ]),
-      0.8
-    );
-  else {
-    piece(
-      g,
-      b2,
-      S([
-        [50, 84],
-        [76, 76],
-        [88, 90],
-        [66, 106],
-        [46, 98]
-      ]),
-      0.7
-    );
-    line(g, '#6E7390', 3, [
-      [60, 90],
-      [75, 87]
-    ]);
-    line(g, '#6E7390', 3, [
-      [58, 98],
-      [73, 95]
-    ]);
-  }
-  g.restore();
 }
 
 export const PLEIN = {
@@ -469,14 +413,24 @@ export const PLEIN = {
     does: ['screwed up', 'oh!', 'dives']
   },
   emmer: {
-    w: 132,
-    h: 134,
+    w: 140,
+    h: 140,
     draw: drawEmmer,
-    frames: 2,
-    size: 0.42,
+    frames: 3,
+    size: 0.58,
     still: true,
     thing: true,
-    does: ['on the sand', 'on his head']
+    does: ['on the sand', 'on his head', 'turned over on the sand']
+  },
+  zandtoren: {
+    w: 140,
+    h: 140,
+    draw: drawToren,
+    frames: 4,
+    size: 0.56,
+    still: true,
+    thing: true,
+    does: ['stands', 'cracks', 'slumps', 'a heap']
   },
   zandrand: {
     w: 200,
@@ -488,22 +442,4 @@ export const PLEIN = {
     thing: true,
     does: ['dug-up sand']
   }
-};
-export const DIKKEDUIF = {
-  w: 176,
-  h: 162,
-  draw: drawDikkeduif,
-  frames: 6,
-  size: 0.52,
-  still: true,
-  // (what it wears, wear.js)
-  heads: [
-    [120, 27],
-    [140, 95],
-    [112, 25],
-    [116, 27],
-    [124, 27],
-    [120, 27]
-  ],
-  does: ['stands', 'pecks', 'looks round', 'waddles', 'waddles', 'flaps']
 };

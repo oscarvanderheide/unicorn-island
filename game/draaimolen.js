@@ -1754,6 +1754,8 @@ export function draaimolen(S, o) {
       if (reach > 0) reach = Math.max(0, reach - dt);
       stand += ((reach > 0 ? 1 : 0) - stand) * Math.min(1, dt * 14);
       // the camera
+      // (quickly there once she is on: the key by its picture must stand still before a finger is on it; then slowly along)
+      toy.rate = mode === 'on' || (mode === 'ride' && t < 2.5) ? 2 : 0.8;
       // (while she has the key it stays where it is, or the key would walk away from under her finger)
       if (hold && hold.what === 'key') {
         shot.yaw = seen.yaw;
@@ -1945,20 +1947,6 @@ export function draaimolen(S, o) {
           stepSmoke(dt);
         }
         if (drake && (S.where() !== 'kasteel' || S.flying())) giveBack();
-        // (in front of it the camera comes a little closer and lower: which animals are there, and the key)
-        if (near(4.6) && girl.z > wz + 0.8 && !S.playing() && !S.flying())
-          S.lens({
-            ax: wx,
-            fx: 0.35,
-            az: wz,
-            fz: 0.25,
-            span: 11.4,
-            tall: 8.4,
-            rise: 0.15,
-            riseTall: 0.22,
-            fy: 1,
-            ly: 0.78
-          });
         // (behind it: the tent would stand between her and the camera, so the camera walks round it to the west;
         //  at its east side she is in plain view from the front, and further back the workshop has a picture of its own)
         const back = wz - girl.z,

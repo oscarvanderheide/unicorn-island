@@ -14,7 +14,7 @@
 //   marshmallows(S, x, z, o)         a patch of big soft marshmallows on the candy island: each squashes under her
 //                                     feet with a squeak and puffs up again
 //   bubbles(S, x, y, z)              now and then the fountain lets go of a few soap bubbles that drift about at her
-//                                     height; walk into one and it pops
+//                                     height; walk into one or tap it and it pops
 // Whoever walks counts: her, her unicorn on its own feet, her sister when she is out playing.
 import { THREE, paper, card, slab } from './kit.js';
 import { ANIMALS2 } from './animals2.js';
@@ -29,8 +29,6 @@ export function movers(S) {
 /**
  * A flock of `kind` (an ANIMALS2 drawing with frames stand, peck, and two of moving: the pigeon's wings, the sandpiper's
  * legs), one bird at each of `spots` (the set's measure). `area(x, z)` (the set's measure): may a bird stand there.
- * o.fat: { i, spec }: bird i is too fat to fly (the village's pigeons; docs/islands/dorp-characters-plan.md, round 3): when the rest
- * go it stays, looks left and right where they are, and waddles after them. A tap on it: it flaps and flaps, and comes up a finger high.
  * o.fly: they fly up and over (pigeons); else they run (sandpipers). o.shy: how close she may come before they go.
  */
 export function flock(S, kind, spots, area, o = {}) {
@@ -43,7 +41,7 @@ export function flock(S, kind, spots, area, o = {}) {
   let seed = 9173 + spots.length * 31;
   const R = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
   const birds = spots.map(([x, z], i) => {
-    const f = S.figure(`${o.name || kind}${i + 1}`, o.fat && o.fat.i === i ? o.fat.spec : o.spec || ANIMALS2[kind]),
+    const f = S.figure(`${o.name || kind}${i + 1}`, o.spec || ANIMALS2[kind]),
       [wx, wz] = S.at([x, z]);
     f.x = wx;
     f.z = wz;
@@ -60,32 +58,8 @@ export function flock(S, kind, spots, area, o = {}) {
               ? FR.peck
               : FR.stand
       );
-    f.onTap = () => go(b, S.girl.x, S.girl.z, 1);
-    if (o.fat && o.fat.i === i) {
-      b.fat = { left: 0, flap: 0, way: [], tries: 0 };
-      f.act = tick =>
-        f.setFrame(
-          b.fat.flap > 0
-            ? tick % 2 && b.fat.flap > 0.35
-              ? 5
-              : 0
-            : b.mode === 'look'
-              ? b.t % 1.5 < 1.1
-                ? 0
-                : 2
-              : b.mode === 'waddle'
-                ? 3 + (Math.floor(tick / 2) % 2)
-                : b.peck > 0
-                  ? 1
-                  : 0
-        );
-      f.onTap = () => {
-        if (b.fat.flap > 0) return;
-        b.fat.flap = 1.7;
-        b.peck = 0;
-        sfx.flutter();
-      };
-    }
+    // (a pigeon is up the moment it is tapped)
+    f.onTap = () => go(b, S.girl.x, S.girl.z, fly ? 0 : 1);
     return b;
   });
   let flights = 0,
@@ -99,16 +73,6 @@ export function flock(S, kind, spots, area, o = {}) {
     !movers(S).some(f => Math.hypot(f.x - x, f.z - z) < shy + 0.4);
   /** off it goes, away from (sx, sz) */
   function go(b, sx, sz, delay = 0) {
-    if (b.fat) {
-      // (too fat: off go the others, and it looks where they went)
-      if (b.mode === 'idle' || b.mode === 'shuffle') {
-        b.mode = 'look';
-        b.t = 0;
-        b.peck = 0;
-        b.to = null;
-      }
-      return;
-    }
     if (b.mode === 'go' || b.mode === 'lift') return;
     const f = b.f;
     let ax = f.x - sx,
@@ -135,93 +99,17 @@ export function flock(S, kind, spots, area, o = {}) {
       b.peck = 0;
       return;
     }
-    // (nowhere to go: a startled hop where it stands)
-    f.hopV = 1.6;
-  }
-  /** the fat one: 'idle' with the others, 'look' (left, right, left), 'waddle' after them */
-  function fatStep(b, dt, who) {
-    const f = b.f,
-      m = b.fat,
-      rest = birds.filter(q => q !== b);
-    if (m.flap > 0) {
-      // as hard as it can, and up it comes, a finger high, three times
-      const was = m.flap;
-      m.flap -= dt;
-      for (const k of [1.45, 1.0, 0.6])
-        if (was >= k && m.flap < k) {
-          f.hopV = 1.25;
-          S.confetti(f.x, (f.y || 0) + 0.3, f.z + 0.05, ['#aeb3c8', '#d5d8e4', '#8f94ad'], 2, undefined, 0.8);
-        }
+    // (no room that way: a pigeon always flies, over her head to where one of them began, or else up and down again)
+    if (fly) {
+      const s = spots.map(q => S.at(q)).sort((p, q) => Math.hypot(q[0] - sx, q[1] - sz) - Math.hypot(p[0] - sx, p[1] - sz)),
+        [x, z] = s.find(q => okAt(q[0], q[1], b)) || [f.x, f.z],
+        d = Math.hypot(x - f.x, z - f.z);
+      Object.assign(b, { from: { x: f.x, z: f.z }, to: { x, z }, dur: 0.9 + d * 0.28, arc: 1.2 + d * 0.08 });
+      Object.assign(b, { mode: 'lift', wait: delay, t: 0, peck: 0 });
       return;
     }
-    const flown = rest.filter(q => q.mode === 'go' || q.mode === 'lift').length,
-      far = () => {
-        const d = rest.map(q => Math.hypot((q.to || q.f).x - f.x, (q.to || q.f).z - f.z)).sort((x, y) => x - y);
-        return d[1] > 1.5; // (not with two of them)
-      };
-    if (b.mode === 'idle') {
-      if (who.some(q => Math.hypot(q.x - f.x, q.z - f.z) < (q.walking ? shy : shy * 0.55)) || (flown >= 2 && far()))
-        return go(b);
-      b.t -= dt;
-      if (b.peck > 0) b.peck -= dt;
-      if (b.t <= 0) {
-        b.t = 1.4 + R() * 2.4;
-        if (R() < 0.65) b.peck = 0.6 + R() * 0.7;
-        else f.face = -f.face;
-        // (left behind after all: she may have chased them off while it was looking the other way)
-        if (far()) go(b);
-      }
-    } else if (b.mode === 'look') {
-      const was = b.t;
-      b.t += dt;
-      for (const k of [0.75, 1.5, 2.25]) if (was < k && b.t >= k) f.face = -f.face;
-      if (b.t > 3 && !flown) {
-        // to where most of them are now, a spot of its own among them
-        const near = rest
-          .map(q => [q.f.x, q.f.z])
-          .sort((p, q) => sum(p) - sum(q))
-          .slice(0, 2);
-        let to = null;
-        for (let k = 0; k < 30 && !to; k++) {
-          const [x, z] = near[k % 2],
-            a = R() * Math.PI * 2,
-            r = 0.6 + R() * 0.5;
-          if (okAt(x + Math.cos(a) * r, z + Math.sin(a) * r, b))
-            to = { x: x + Math.cos(a) * r, z: z + Math.sin(a) * r };
-        }
-        if (!to || Math.hypot(to.x - f.x, to.z - f.z) < 0.3) {
-          b.mode = 'idle';
-          b.t = 1;
-          return;
-        }
-        b.to = to;
-        m.way = S.wayFor(f, to.x, to.z) || [];
-        b.mode = 'waddle';
-        b.t = 0;
-      }
-    } else if (b.mode === 'waddle') {
-      b.t += dt;
-      while (m.way.length && Math.hypot(m.way[0][0] - f.x, m.way[0][1] - f.z) < 0.12) m.way.shift();
-      const [x, z] = m.way.length > 1 ? m.way[0] : [b.to.x, b.to.z],
-        dx = x - f.x,
-        dz = z - f.z,
-        d = Math.hypot(dx, dz) || 1,
-        st = Math.min(d, 0.75 * dt);
-      const moved = d > 0.02 && S.move(f, (dx / d) * st, (dz / d) * st);
-      f.walking = false;
-      if (Math.abs(dx) > 0.08) f.face = Math.sign(dx);
-      // there; or they are off once more, and it stops to look; or it cannot get by
-      const there = Math.hypot(b.to.x - f.x, b.to.z - f.z) < 0.08;
-      if (there || !moved || b.t > 16) {
-        b.mode = 'idle';
-        b.to = null;
-        b.t = 0.8;
-        if (there) b.peck = 0.7;
-      } else if (flown >= 2) go((b.mode = 'idle') && b);
-    }
-    function sum([x, z]) {
-      return rest.reduce((n, q) => n + Math.hypot(q.f.x - x, q.f.z - z), 0);
-    }
+    // (nowhere to go: a startled hop where it stands)
+    f.hopV = 1.6;
   }
   return {
     birds,
@@ -239,10 +127,6 @@ export function flock(S, kind, spots, area, o = {}) {
       let off = 0;
       for (const b of birds) {
         const f = b.f;
-        if (b.fat) {
-          fatStep(b, dt, who);
-          continue;
-        }
         if (b.mode === 'idle') {
           // she comes close: off it goes, and the ones beside it go with it a moment later
           const m = who.find(q => Math.hypot(q.x - f.x, q.z - f.z) < (q.walking ? shy : shy * 0.55));
@@ -402,7 +286,20 @@ export function bubbles(S, x, y, z, o = {}) {
       s.userData.live = true;
       s.renderOrder = 3;
       S.world(s);
-      all.push((b = { s }));
+      const made = (b = { s });
+      all.push(made);
+      // a tap pops it (Oscar, 2026-12-23), with a finger's width round it: it is small, and it moves
+      const mid = new THREE.Vector3();
+      s.raycast = (rc, hits) => {
+        if (!made.on || !s.visible) return;
+        s.getWorldPosition(mid);
+        // (a finger's width as everywhere, 24 points round its middle, however far back the camera stands)
+        const far = rc.ray.origin.distanceTo(mid),
+          point = (2 * far) / (rc.camera.projectionMatrix.elements[5] * innerHeight);
+        if (rc.ray.distanceToPoint(mid) > Math.max(made.r, 24 * point)) return;
+        hits.push({ distance: far, point: mid.clone(), object: s });
+      };
+      S.tapAdrift(s, () => pop(made));
     }
     Object.assign(b, {
       on: true,

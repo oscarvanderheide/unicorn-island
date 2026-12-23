@@ -335,9 +335,38 @@ function tail(g, x, y, d, on) {
 
 /* ---------- the rig: where her joints are in a pose ---------- */
 // Stop-motion poses for the lower hand, following the shaft through the scoop.
+// Digging and scooping, a whole body at it (sandkids.js): `bend` at the waist and `dip` through her knees while her feet stay
+// put. Every drawing: [bend, dip, x and y of the hand at the top of the spade, the shaft's angle from straight down].
+// Her drawing 0..7 digs, 8..13 throws, 14 and 15 pat the heap with the flat of the blade.
+export const DIGS = [
+  [0.06, 0, 116, 156, 1.05],
+  [0, 0, 114, 148, 0.95],
+  [0.18, 4, 124, 162, 0.8],
+  [0.27, 9, 128, 172, 0.72],
+  [0.3, 12, 128, 177, 0.76],
+  [0.32, 12, 116, 186, 1.08],
+  [0.24, 8, 108, 183, 1.36],
+  [0.1, 2, 105, 173, 1.52],
+  [-0.07, 0, 100, 170, 1.48],
+  [0.04, 0, 114, 157, 1.85],
+  [0.12, 0, 124, 147, 2.1],
+  [0.14, 0, 126, 149, 1.95],
+  [0.08, 0, 120, 156, 1.5],
+  [0.03, 0, 114, 160, 1.2],
+  [0, 0, 112, 150, 1.6],
+  [0.15, 3, 114, 164, 1.3]
+];
+// by hand, into a bucket before him: [bend, dip, x and y of his near hand, of his far hand]: down in the sand, up with it,
+// let go over the rim, a hand up and a hand down on the bucket's bottom
+export const SCOOPS = [
+  [0.3, 14, 146, 220, 134, 222],
+  [0.16, 6, 142, 178, 134, 176],
+  [0.1, 0, 150, 126, 142, 130],
+  [0.04, 0, 148, 104, 140, 130]
+];
 const spadeAngle = { pressSpade: 0.6, scoop: 1, liftSpade: 1.4, toss: 1.8 };
 function rig(o, view, pose, f) {
-  const s = f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'up') ? swing(f) : 0,
+  const s = f && (pose === 'walk' || pose === 'spade' || pose === 'hold' || pose === 'stijf' || pose === 'up') ? swing(f) : 0,
     sh = o.neck + 12,
     thigh = o.hem - 10,
     L = o.foot - 2 - thigh,
@@ -368,6 +397,36 @@ function rig(o, view, pose, f) {
       r.handN = [cx + 27, sh + A * 0.86];
       r.handF = [cx - 8, sh + A * 0.9];
     }
+    // down a slide: sitting, both arms in the air
+    if (pose === 'whee') {
+      r.toe = 1;
+      r.hipN = [cx + 6, o.hem - 8];
+      r.hipF = [cx - 2, o.hem - 12];
+      r.footN = [cx + 28 + L, o.hem - 5];
+      r.footF = [cx + 20 + L, o.hem - 10];
+      // (stretched: they have to show beside a big head of hair)
+      r.handN = [cx + 13 + A * 1.3, sh - A * 0.95];
+      r.handF = [cx - 12 - A * 1.45, sh - A * 0.8];
+    }
+    if (pose === 'dig' || pose === 'schep') {
+      const [bend, dip, x, y, a, b] = (pose === 'dig' ? DIGS : SCOOPS)[f],
+        px = cx,
+        py = o.hem - 14,
+        c = Math.cos(bend),
+        n = Math.sin(bend),
+        to = ([u, v]) => [px + (u - px) * c - (v - py) * n, py + dip + (u - px) * n + (v - py) * c],
+        back = ([u, v]) => [px + (u - px) * c + (v - dip - py) * n, py - (u - px) * n + (v - dip - py) * c],
+        far = pose === 'dig' ? [x, y] : [a, b],
+        // (the near hand halfway down the shaft)
+        near = pose === 'dig' ? [x + A * 0.85 * Math.sin(a), y + A * 0.85 * Math.cos(a)] : [x, y];
+      // (`hinge`: her top half is drawn turned about her waist, kidSide; her legs are drawn as they stand)
+      r.hinge = { px, py, bend, dip, to };
+      r.handN = back(near);
+      r.handF = back(far);
+      r.at = { near, far };
+      r.hipN = to(r.hipN);
+      r.hipF = to(r.hipF);
+    }
     // riding (Oscar: "thats not how you sit on a horse/unicorn ... her legs need to go down a bit"): astride, the near leg hanging
     // down the unicorn's side over her dress, the far one hidden on the other side, her hands forward on the mane
     if (pose === 'ride') {
@@ -390,6 +449,11 @@ function rig(o, view, pose, f) {
     if (pose === 'hold') {
       r.handN = [cx + 13 + A * 0.95, sh + A * 0.3];
       r.handF = [cx + 2 + A * 1.05, sh + A * 0.42];
+    }
+    // a robot with a bucket over his head (sandkids.js): both arms stiff and far out, to show past the bucket's wide rim
+    if (pose === 'stijf') {
+      r.handN = [cx + 82, sh + 13];
+      r.handF = [cx + 76, sh + 5];
     }
     // scratching her unicorn behind the ears (unipet.js): her near hand out on its head, to and fro
     if (pose === 'scratch') r.handN = [cx + 13 + A * (f % 2 ? 0.98 : 0.78), sh - A * (f % 2 ? 0.02 : 0.14)];
@@ -501,6 +565,7 @@ export function kidPoints(who, view = 'side', pose = 'stand', f = 0) {
     const hand = view === 'side' ? r.handN : view === 'front' ? r.handR : r.handL;
     return { hand, hold: hand, top, seat };
   }
+  if (r.hinge) return { hand: r.at.near, hold: r.at.far, top: r.hinge.to(top), seat };
   if (view === 'side' && spadeAngle[pose]) return { hand: r.handN, hold: r.handF, top, seat };
   if (view === 'side')
     return { hand: r.handN, hold: [(r.handN[0] + r.handF[0]) / 2 + 6, (r.handN[1] + r.handF[1]) / 2], top, seat };
@@ -1826,7 +1891,11 @@ function bandages(g, o, R, wear, eyes, side, back) {
 }
 
 function kidSide(g, o, R, wear, eyes) {
-  if (wear.dress === 'verband') return bandages(g, o, R, wear, eyes, true, false);
+  if (wear.dress === 'verband') {
+    bandages(g, o, R, wear, eyes, true, false);
+    if (wear.lik) licked(g, o, R.cx + 4, o.headY, o.head, true);
+    return;
+  }
   const { cx, sh } = R,
     hy = o.headY,
     r = o.head,
@@ -1858,16 +1927,27 @@ function kidSide(g, o, R, wear, eyes) {
   const boy = o.boy && !on,
     sc = shirtCol(o, wear),
     ho = on ? tucked(o) : o;
-  const farLeg = () => {
+  // (bent over, all but her legs is turned about her waist: the legs are drawn with that undone)
+  const H = R.hinge,
+    straight = leg => () => {
+      if (!H) return leg();
+      g.save();
+      g.translate(H.px, H.py);
+      g.rotate(-H.bend);
+      g.translate(-H.px, -H.py - H.dip);
+      leg();
+      g.restore();
+    };
+  const farLeg = straight(() => {
     piece(g, sk2, C(...R.hipF, ...R.footF, legR));
     shoe(g, o.shoe2, R.footF, 12, R.toe);
     if (boy) shortLeg(g, R.hipF, R.footF, true);
-  };
-  const nearLeg = () => {
+  });
+  const nearLeg = straight(() => {
     piece(g, sk, C(...R.hipN, ...R.footN, legR));
     shoe(g, o.shoe, R.footN, 13, R.toe);
     if (boy) shortLeg(g, R.hipN, R.footN, false);
-  };
+  });
   if (on) tail(g, cx - 18, o.hem - 14, 1, on);
   if (!R.toe && !R.over) farLeg();
   piece(g, sk2, C(...R.shF, ...R.handF, 6.5, 8));
@@ -1919,7 +1999,8 @@ function kidSide(g, o, R, wear, eyes) {
     );
     hoodTop(g, on, cx + 6, hy, r, 0.6);
   }
-  if (wear.head) headwear(g, wear.head, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
+  if (wear.lik) licked(g, o, cx + 4, hy, r, true, wear.head);
+  hatOn(g, wear, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
   // face: two dot eyes (the far one a little smaller), rosy cheeks, a small smile
   const look = R.think && eyes === 'open' ? 'up' : eyes;
   eyeAt(g, cx + 28, hy + 6, 5, look);
@@ -1945,7 +2026,11 @@ function kidSide(g, o, R, wear, eyes) {
 }
 /** the same girl seen walking towards us (back = false) or away from us (back = true) */
 function kidFB(g, o, R, wear, eyes, back) {
-  if (wear.dress === 'verband') return bandages(g, o, R, wear, eyes, false, back);
+  if (wear.dress === 'verband') {
+    bandages(g, o, R, wear, eyes, false, back);
+    if (wear.lik) licked(g, o, R.cx, o.headY, o.head, false);
+    return;
+  }
   const { cx, sh, thigh, k } = R,
     hy = o.headY,
     r = o.head,
@@ -2058,7 +2143,8 @@ function kidFB(g, o, R, wear, eyes, back) {
       hoodTop(g, on, cx, hy, r);
       tail(g, cx + 4, o.hem - 12, -1, on);
     }
-    if (wear.head) headwear(g, wear.head, cx, hy, o.style === 'krul' ? r + 8 : r, false);
+    if (wear.lik) licked(g, o, cx, hy, r, false, wear.head);
+    hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
     return;
   }
   // the face, straight on: hair behind at the sides, a fringe on top
@@ -2079,7 +2165,8 @@ function kidFB(g, o, R, wear, eyes, back) {
     );
     hoodTop(g, on, cx, hy, r);
   }
-  if (wear.head) headwear(g, wear.head, cx, hy, o.style === 'krul' ? r + 8 : r, false);
+  if (wear.lik) licked(g, o, cx, hy, r, false, wear.head);
+  hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
   const look = R.think && eyes === 'open' ? 'up' : eyes;
   eyeAt(g, cx - 14, hy + 8, 5, look);
   eyeAt(g, cx + 14, hy + 8, 5, look);
@@ -2115,6 +2202,79 @@ function kidFB(g, o, R, wear, eyes, back) {
     );
   if (R.hide)
     for (const s of [-1, 1]) coverEye(g, on ? on.c : o.skin, on ? on.c : o.skin, s < 0 ? R.shL : R.shR, cx, hy, s);
+}
+/** her hair after the cow has licked it (farm-jokes.js; `wear.lik`): stuck together and straight up from her forehead, the
+ *  tips bent over a little, whatever way she wears the rest of it */
+function licked(g, o, x, y, r, side, hat) {
+  const b = y - r * 0.72,
+    lock = (dx, h, w, bend) =>
+      piece(
+        g,
+        o.hair,
+        S([
+          [x + dx - w, b + 9],
+          [x + dx - w * 0.8 + bend * 0.2, b - h * 0.5],
+          [x + dx + bend, b - h],
+          [x + dx + bend, b - h],
+          [x + dx + w * 0.9 + bend * 0.3, b - h * 0.45],
+          [x + dx + w, b + 9]
+        ]),
+        0.6
+      );
+  const s = side ? 4 : 0;
+  // (under a hat only the short ends show)
+  if (hat) {
+    lock(-20 + s, 25, 8, -7);
+    lock(20 + s, 27, 8, 8);
+    lock(-8 + s, 34, 9, -5);
+    lock(8 + s, 36, 9, 5);
+    return;
+  }
+  // stuck together into one tuft, its tip curling over, a few hairs astray
+  lock(-19 + s, 22, 6, -12);
+  lock(20 + s, 20, 6, 11);
+  const X = x + s;
+  piece(
+    g,
+    o.hair,
+    S([
+      [X - 25, b + 10],
+      [X - 19, b - 10],
+      [X - 11, b - 30],
+      [X - 5, b - 46],
+      [X + 8, b - 57],
+      [X + 20, b - 52],
+      [X + 21, b - 43],
+      [X + 13, b - 44],
+      [X + 8, b - 36],
+      [X + 13, b - 18],
+      [X + 25, b + 10]
+    ]),
+    0.6
+  );
+  for (const [x0, x1, top] of [
+    [-11, -3, -34],
+    [1, 2, -40],
+    [13, 7, -26]
+  ])
+    line(g, o.hair2, 2.4, [
+      [X + x0, b + 4],
+      [X + (x0 + x1) / 2, b + top * 0.5],
+      [X + x1, b + top]
+    ]);
+}
+/** what she has on her head; on licked-up hair it sits askew, on top of the tips */
+function hatOn(g, wear, x, y, r, side) {
+  if (!wear.head) return;
+  if (!wear.lik) return headwear(g, wear.head, x, y, r, side);
+  // (the tall ones have less room above them on her card)
+  const up = { feesthoed: 6, heksenhoed: 8, kroon: 14, muts: 12, kerstmuts: 16 }[wear.head] ?? 18;
+  g.save();
+  g.translate(x, y - up);
+  g.rotate(0.2);
+  g.translate(-x, -y);
+  headwear(g, wear.head, x, y, r, side);
+  g.restore();
 }
 /** one arm up in one soft curve, a round mitten of a hand over her eye (side s: -1 left, 1 right). No elbow and no second
  *  colour: two straight parts looked creepy (Oscar, 2026-12-22) */
@@ -2357,7 +2517,15 @@ export function drawKid(g, who, { view = 'side', pose = 'stand', f = 0, wear = N
   }
   const o = dollOf(who, look),
     R = rig(o, view, pose, f);
-  if (view === 'side') kidSide(g, o, R, wear || NONE, eyes);
+  if (R.hinge) {
+    const { px, py, bend, dip } = R.hinge;
+    g.save();
+    g.translate(px, py + dip);
+    g.rotate(bend);
+    g.translate(-px, -py);
+    kidSide(g, o, R, wear || NONE, eyes);
+    g.restore();
+  } else if (view === 'side') kidSide(g, o, R, wear || NONE, eyes);
   else kidFB(g, o, R, wear || NONE, eyes, view === 'back');
 }
 /** the old way in: frame 0 stands, frames 1..WALK walk */

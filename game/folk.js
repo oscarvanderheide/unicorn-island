@@ -3,7 +3,7 @@
 //   grandma     knits on a bench (dozes while nobody is near). A tap, or sitting down beside her: she waves
 //   the baker   holds out a bun: it is in her hands, and whoever she taps next gets it (and munches)
 //   the gardener  asleep in his wheelbarrow. A tap: up he shoots, hat in the air, and waves sleepily. A full watering can: wetter
-//   the fisherman  a tap and something bites: a fish, a fish, a boot. The fish goes back into the water
+//   the fisherman  a tap and something bites: a fish, a bigger orange fish, a boot. The fish goes back into the water
 //   the painter  every tap she paints on: first strokes, a rainbow, a little unicorn (and is proud); then a clean sheet
 //   the accordion player  silent until tapped; then a few long soft notes out of the island's own chord, and he tips his cap
 // Nobody makes a sound by themselves. Every maker takes the set's toolbox and a place in the set's own measure, and gives
@@ -242,7 +242,7 @@ export function grandma(S, x, z, bench, yaw = 0) {
     waves++;
     sfx.hello();
   };
-  let over = null; // (a drawing somebody else asks for: the cat's pot in her lap, her scarf, benchlife.js)
+  let over = null; // (a drawing somebody else asks for: her scarf, scarf.js)
   f.onTap = hello;
   f.act = tick => f.setFrame(over ?? (wave > 0 ? 2 : near(f, girl, 4) ? Math.floor(tick / 4) % 2 : 3));
   return {
@@ -261,41 +261,94 @@ export function grandma(S, x, z, bench, yaw = 0) {
   };
 }
 
-/** a father on the playground's bench, at (x, z) the bench's own spot (the set's measure): reading, and nodding off. A tap
- *  and he starts awake, then holds his paper upside down as if he had been reading all along (Oscar, 2026-12-21: "at least
- *  one of them should have like a parent sitting there, and we can have some sort of funny interaction") */
+/** a father on the playground's bench, at (x, z) the bench's own spot (the set's measure): reading, and nodding off. His
+ *  newspaper has two holes in it. A tap: up it goes, and his eyes follow her through them (Oscar, 2026-12-23: "maybe the
+ *  newspaper should have eye holes and when we interact he raises it and you see him looking through the holes"). A tap
+ *  while he spies: caught! He shuts them tight, nobody here, and then has another look. */
 export function father(S, x, z) {
   const f = make(S, 'vader', PEOPLE3.vader, x + 0.22, z + 0.22, 0);
   f.lift = 0.12;
   f.face = -1;
   f.turns = 0;
+  const UP = 0.3,
+    LOOK = 6.2;
   let t = 0,
-    wake = 0,
-    wakes = 0,
+    spy = null, // { t: how long the paper has been up, caught: seconds left of being caught }
+    spies = 0,
+    caughts = 0,
     zz = 0;
+  const dozing = () => t % 16 > 9;
   f.onTap = () => {
-    if (wake > 0) return;
-    wake = 4.4;
-    wakes++;
-    f.hopV = 2.4;
-    S.sfx.boing();
-    S.confetti(f.x, f.y + 1.5, f.z, ['#f4ecdc', '#fbf7ee'], 8, undefined, 2);
+    if (!spy) {
+      if (dozing()) {
+        // (wide awake at once)
+        f.hopV = 2;
+        S.sfx.boing();
+      }
+      spy = { t: 0, caught: 0 };
+      spies++;
+      S.sfx.rustle(1);
+    } else if (spy.t > UP && spy.t < LOOK && spy.caught <= 0) {
+      spy.caught = 2.1;
+      caughts++;
+      S.sfx.squeak();
+    }
   };
-  f.act = () => f.setFrame(wake > 3.2 ? 2 : wake > 0 ? 3 : t % 16 > 9 ? 1 : 0);
+  // where his eyes go: first ahead, left, right; from then on after her (his card faces left: her right is his left)
+  const eyes = () => {
+    const s = spy.t - UP,
+      dx = S.girl.x - f.x;
+    if (s < 0.7) return 3;
+    if (s < 1.3) return 4;
+    if (s < 1.9) return 5;
+    if (s % 2.3 < 0.16) return 6;
+    return Math.abs(dx) < 0.8 ? 3 : dx > 0 ? 4 : 5;
+  };
+  f.act = () =>
+    f.setFrame(
+      !spy
+        ? dozing()
+          ? 1
+          : 0
+        : spy.caught > 0
+          ? spy.caught > 1.5
+            ? 7
+            : 6
+          : spy.t < UP
+            ? 2
+            : spy.t > LOOK
+              ? 8
+              : eyes()
+    );
   return {
     f,
-    state: () => ({ frame: f.frame, wakes }),
+    state: () => ({ frame: f.frame, spies, caughts, up: !!spy }),
     step({ dt }) {
+      if (spy) {
+        // (the camera stays as it is; only the sharp part of the picture reaches his bench: docs/characters.md)
+        if (Math.hypot(S.girl.x - f.x, S.girl.z - f.z) < 14 && !S.playing()) S.lens({ range: 4 });
+        if (spy.caught > 0) {
+          // (the paper trembles)
+          spy.caught -= dt;
+          f.lean = spy.caught > 0 && spy.caught < 1.5 ? Math.sin(spy.caught * 40) * 0.012 : 0;
+          if (spy.caught <= 0) spy.t = Math.min(spy.t, 2.4);
+          return;
+        }
+        const was = spy.t;
+        spy.t += dt;
+        if (was < LOOK && spy.t >= LOOK) S.sfx.rustle(0.7);
+        if (spy.t > LOOK + 1.1) {
+          spy = null;
+          t = 0;
+        }
+        return;
+      }
       t += dt;
-      if (wake > 0) {
-        wake -= dt;
-        if (wake <= 0) t = 0;
-        else if (wake < 3.2 && wake + dt >= 3.2) S.sfx.hum ? S.sfx.hum() : S.sfx.hello();
-      } else if (t % 16 > 9) {
+      if (dozing()) {
         zz -= dt;
         if (zz <= 0) {
           zz = 1.1;
-          S.confetti(f.x - 0.2, (f.y || 0) + 1.45, f.z + 0.05, ['#fbf7ee'], 1, undefined, 0.5, true);
+          S.confetti(f.x - 0.2, (f.y || 0) + 1.6, f.z + 0.05, ['#fbf7ee'], 1, undefined, 0.5, true);
         }
       }
     }
@@ -472,7 +525,19 @@ export function fisher(S, x, z, face = -1) {
   };
   f.act = () =>
     f.setFrame(
-      mode === 'bite' ? 1 : mode === 'fish' ? 2 : mode === 'boot' ? 3 : mode === 'duck' ? 4 : mode === 'laugh' ? 5 : 0
+      mode === 'bite'
+        ? 1
+        : mode === 'fish'
+          ? n % 3 === 2
+            ? 6
+            : 2
+          : mode === 'boot'
+            ? 3
+            : mode === 'duck'
+              ? 4
+              : mode === 'laugh'
+                ? 5
+                : 0
     );
   return {
     f,
@@ -499,7 +564,7 @@ export function fisher(S, x, z, face = -1) {
         if (n % 3) sfx.hop();
         else sfx.boing();
       } else if (mode !== 'bite' && t > 2.4) {
-        if (mode === 'fish') plop(10);
+        if (mode === 'fish') plop(n % 3 === 2 ? 18 : 10);
         mode = null;
       } // the fish goes back into the water
     }
@@ -764,7 +829,7 @@ function audience(S, c) {
   if (audiences.has(c)) return audiences.get(c);
   const figs = c.figs || [c.f],
     own = c.step,
-    speed = 2.6;
+    speed = c.pace || 2.6;
   let seats = null,
     back = null,
     on = false,
@@ -2633,57 +2698,6 @@ export function witch(S, x, z, house = null) {
         }
       } // (the films: the try, the birds again, the good wings)
       else if (t > (mode === 'ask' ? 2.8 : 1.6)) mode = null;
-    }
-  };
-}
-/** the castle's rose keeper by the roses at the gate (Oscar, 2026-12-02: "we could use another animal and person to interact
- *  with in the castle courtyard"; not the village's gardener, asleep in his wheelbarrow: she is awake). A tap: she waters the roses, the drops fall from her can and the roses give off a
- *  sparkle of petals. A tap while she waters: she puts the can down and waves. The first time, a coin. Between times she
- *  looks at whoever comes near */
-export function roseKeeper(S, x, z) {
-  const { girl, sfx } = S,
-    f = make(S, 'tuinier', PEOPLE2.tuinier, x, z, 0.34);
-  let mode = null,
-    t = 0,
-    waters = 0,
-    waves = 0;
-  f.onTap = () => {
-    if (mode === 'water' && t > 0.5) {
-      mode = 'wave';
-      t = 0;
-      waves++;
-      f.hopV = 1.6;
-      sfx.giggle();
-      return;
-    }
-    if (mode) return;
-    mode = 'water';
-    t = 0;
-    waters++;
-    sfx.splash();
-  };
-  f.act = () => f.setFrame(mode === 'water' ? 1 : mode === 'wave' ? 2 : 0);
-  return {
-    f,
-    state: () => ({ frame: f.frame, mode, waters, waves }),
-    step({ dt }) {
-      if (!mode) {
-        if (near(f, girl, 2.6)) f.face = girl.x < f.x ? -1 : 1;
-        return;
-      }
-      const was = t;
-      t += dt;
-      if (mode === 'water') {
-        // drops from the rose of her can
-        if (Math.floor(t * 6) !== Math.floor(was * 6))
-          S.confetti(f.x + f.face * 0.48, f.y + 0.45, f.z + 0.05, ['#8fc3e0', '#cfeaf0'], 2, undefined, 0.5);
-        if (was < 1.3 && t >= 1.3) {
-          S.confetti(f.x + f.face * 0.7, f.y + 0.35, f.z, ['#f4a6c4', '#f8dde4', '#fff3c4'], 12, S.starGeo, 1.6);
-          sfx.chime();
-          S.coins.reward('rozen-water', f.x, f.y + 1.9, f.z);
-        }
-        if (t > 2.8) mode = null;
-      } else if (t > 1.6) mode = null;
     }
   };
 }

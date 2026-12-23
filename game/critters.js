@@ -343,7 +343,7 @@ export function squirrel(S, x, z, high, name = 'eekhoorn', trunk = [x + 0.8, z -
   f.act = tick => {
     const run = 1 + (Math.floor(tick / 2) % 2);
     f.setFrame(
-      busy ? (f.walking ? run : 3) : t < 0 ? 0 : t < 2.55 ? (t > 1.3 && t < 1.8 ? 1 : run) : t < 4.1 ? 3 : run
+      busy ? (f.walking ? run : 3) : t < 0 ? 0 : t < 2.55 ? (t > 1.3 && t < 1.8 ? 1 : run) : t < 3.3 ? 0 : run
     );
   };
   return {
@@ -363,7 +363,7 @@ export function squirrel(S, x, z, high, name = 'eekhoorn', trunk = [x + 0.8, z -
       if (t < 0) return;
       t += dt;
       const Z =
-        home[1] + (kz + 0.25 - home[1]) * Math.min(1, t / 0.35) * (t < 4.1 ? 1 : Math.max(0, 1 - (t - 4.1) / 0.5)); // a little in front of the trunk while it is on it
+        home[1] + (kz + 0.25 - home[1]) * Math.min(1, t / 0.35) * (t < 3.3 ? 1 : Math.max(0, 1 - (t - 3.3) / 0.5)); // a little in front of the trunk while it is on it
       if (t < 0.35) {
         const k = ease(t / 0.35);
         f.x = home[0] + (foot - home[0]) * k;
@@ -404,13 +404,13 @@ export function squirrel(S, x, z, high, name = 'eekhoorn', trunk = [x + 0.8, z -
           sfx.hop();
           S.confetti(f.x, f.y + 0.4, f.z, ['#8d6a48', '#c79a66', '#7a5a3e'], 6, undefined, 1.5);
         }
-      } // off the trunk, with its acorn
-      else if (t < 4.1) {
+      } // off the trunk: its acorn is up there now
+      else if (t < 3.3) {
         f.x = foot;
         f.lift = 0;
         f.lean = 0;
       } else {
-        const k = ease(Math.min(1, (t - 4.1) / 0.5));
+        const k = ease(Math.min(1, (t - 3.3) / 0.5));
         f.x = foot + (home[0] - foot) * k;
         f.face = side;
         if (k >= 1) {
@@ -494,6 +494,7 @@ function guest(S, f, speed) {
   return {
     invite: travel,
     leave: round => travel(home, round),
+    asked: () => !!to,
     there: () => to && to !== home && Math.hypot(to[0] - f.x, to[1] - f.z) < 0.25,
     mind(dt) {
       if (!to) return false;
@@ -600,8 +601,8 @@ export function butterfly(S, x, z, name, col = '#f4a6c4', col2 = '#f2c65c') {
 }
 
 /** The fawn. It grazes, and it is shy: when she comes walking it lifts its head, and if she comes too close it trots off to
- *  another spot. But if she stands still near it for a moment it comes to her by itself and nuzzles her; a tap then is a
- *  hop and hearts. (Given flowers, it takes them, like anyone.) `spots`: where it grazes, in the set's own measure */
+ *  another spot. But if she stands still near it for a moment it comes to her by itself and nuzzles her. A tap: its leaps
+ *  (forest-jokes.js). (Given flowers, it takes them, like anyone.) `spots`: where it grazes, in the set's own measure */
 export function deer(S, spots) {
   const { girl, sfx } = S,
     f = make(S, 'hert', ...spots[0]),
@@ -636,11 +637,6 @@ export function deer(S, spots) {
     apple = null;
     mode = 'graze';
     calm = 0;
-  };
-  f.onTap = () => {
-    f.hopV = 2.6;
-    sfx.peep();
-    if (mode === 'friend') S.confetti(f.x, f.y + 0.9, f.z, ['#f4a6c4', '#f8dde4', '#e98f8f'], 9, undefined, 2.2);
   };
   f.act = tick =>
     f.setFrame(f.walking ? 1 + (Math.floor(tick / 2) % 2) : mode === 'graze' ? 3 : mode === 'alert' ? 4 : 0);
@@ -722,66 +718,32 @@ export function deer(S, spots) {
     }
   };
 }
-/** A wild boar piglet and two smaller ones behind it, rooting in the ground. A tap on any of them: a squeal, and the whole
- *  row trots a little circle and roots again; where the first one rooted, something small is turned up */
+/** A wild boar and two piglets behind her, rooting in the ground under their tree. A tap: forest-jokes.js rubber (they
+ *  used to squeal and trot a round) */
 export function boars(S, x, z) {
-  const { girl, sfx } = S,
+  const { girl } = S,
     lead = make(S, 'zwijn', x, z, 'zwijn'),
     kids = [1, 2].map(i => {
-      const k = S.figure('zwijn' + (i + 1), { ...ANIMALS.zwijn, size: ANIMALS.zwijn.size * 0.68 });
-      k.x = lead.x - i * 0.62;
+      const k = S.figure('zwijn' + (i + 1), { ...ANIMALS.zwijn, size: ANIMALS.zwijn.size * 0.8 });
+      k.x = lead.x - i * 0.72;
       k.z = lead.z + i * 0.12;
       return k;
     });
   const all = [lead, ...kids],
     home = [lead.x, lead.z];
-  let run = 0,
-    a = 0,
-    squeals = 0;
-  const squeal = () => {
-    if (run > 0) return;
-    run = 2.6;
-    a = 0;
-    squeals++;
-    sfx.oink();
-    for (const p of all) p.hopV = 2.2;
-  };
-  for (const p of all) {
-    p.onTap = squeal;
-    p.act = tick =>
-      p.setFrame(run > 0 ? 1 + (Math.floor(tick / 2) % 2) : Math.hypot(girl.x - p.x, girl.z - p.z) < 2.2 ? 0 : 3);
-  }
+  for (const p of all) p.act = () => p.setFrame(Math.hypot(girl.x - p.x, girl.z - p.z) < 2.2 ? 0 : 3);
   return {
     f: lead,
-    figs: all,
-    state: () => ({ run: run > 0, squeals, at: [lead.x, lead.z] }),
+    figs: all, // (the piglets come along to listen too, folk.js)
+    state: () => ({ at: [lead.x, lead.z] }),
     step({ dt }) {
-      // (figs: the piglets come along to listen too, folk.js)
-      if (run > 0) {
-        run -= dt;
-        a += dt * 2.6;
-        all.forEach((p, i) => {
-          const b = a - i * 0.55,
-            tx = home[0] + Math.sin(b) * 1.1 - i * 0.62 * Math.max(0, 1 - a),
-            tz = home[1] + (1 - Math.cos(b)) * 0.7 + i * 0.12;
-          p.face = Math.cos(b) >= 0 ? 1 : -1;
-          p.x += (tx - p.x) * Math.min(1, dt * 6);
-          p.z += (tz - p.z) * Math.min(1, dt * 6);
-        });
-        if (run <= 0) {
-          all.forEach((p, i) => {
-            p.face = 1;
-          });
-          S.confetti(lead.x + 0.3, lead.y + 0.15, lead.z, ['#8d6a48', '#a98f6f', '#7a5a3e'], 8, undefined, 1.4);
-        }
-      } else
-        all.forEach((p, i) => {
-          const tx = home[0] - i * 0.62,
-            tz = home[1] + i * 0.12;
-          p.x += (tx - p.x) * Math.min(1, dt * 4);
-          p.z += (tz - p.z) * Math.min(1, dt * 4);
-          if (Math.hypot(girl.x - p.x, girl.z - p.z) < 2.2) p.face = girl.x < p.x ? -1 : 1;
-        });
+      all.forEach((p, i) => {
+        const tx = home[0] - i * 0.72,
+          tz = home[1] + i * 0.12;
+        p.x += (tx - p.x) * Math.min(1, dt * 4);
+        p.z += (tz - p.z) * Math.min(1, dt * 4);
+        if (Math.hypot(girl.x - p.x, girl.z - p.z) < 2.2) p.face = girl.x < p.x ? -1 : 1;
+      });
     }
   };
 }

@@ -54,11 +54,11 @@ import { cardField } from './cardfield.js';
 import { townhouse, hedge, picket, arch, footbridge, archbridge, shed } from './village.js';
 import { windows, postman } from './villagers.js';
 import { gableSill, sillCat } from './benchlife.js';
-import { paperBoat, reeds, rushes, nest } from './brook.js';
-import { PEOPLE3, HOUSE_WALLS } from './people3.js';
+import { paperBoat, reeds, rushes } from './brook.js';
+import { nestBirds } from './nestbirds.js';
+import { PEOPLE3, RAAM_SILL, HOUSE_WALLS } from './people3.js';
 import { pen } from './pen.js';
 import { flock, bubbles } from './walkfx.js';
-import { DIKKEDUIF } from './pleincards.js';
 import { keeps } from './gifts.js';
 import { PROPS } from './people.js';
 import { BLOOMS, POT } from './bloomcards.js';
@@ -907,9 +907,13 @@ export default {
     // the square: not a round in front of a row, but cut to the doors that stand round it (it narrows at each lane)
     const SQUARE = shoreThrough(
       [
-        [-6.4, 1.5],
-        [-5.2, -0.2],
-        [-3.7, -1.5],
+        // (its west end is broad and runs in under the clothes shop's whole front, door and window. Oscar, 2026-12-23:
+        // the stones "dont connect to the outfit shop", and the point they ended in looked weird from high up)
+        [-8.75, 1.0],
+        [-8.3, -0.35],
+        [-6.7, -1.2],
+        [-5.2, -1.8],
+        [-3.9, -2.1],
         [-2.3, -3.0],
         [-0.3, -3.6],
         [1.6, -4.0],
@@ -921,14 +925,15 @@ export default {
         [5.2, 3.9],
         [2.6, 4.5],
         [-0.4, 4.6],
-        [-3.2, 3.6],
-        [-5.4, 2.6]
+        [-3.4, 4.2],
+        [-6.0, 3.4],
+        [-7.9, 2.4]
       ],
       61,
       6,
       0.06
     );
-    cobbledRound(root, lay, SQ[0], SQ[1], 8.4, 8.4, 61, 1.25, undefined, SQUARE);
+    cobbledRound(root, lay, SQ[0], SQ[1], 10.4, 10.4, 61, 1.25, undefined, SQUARE);
     // the lanes as a map, for finding a far way (paper.js wayTo; a tap from the park on the square goes through the arch,
     // one across the brook goes over a footbridge): each lane's line, its ends joined to the nearest point of another
     // lane, and a ring round the fountain that the square's lanes all join
@@ -1115,6 +1120,8 @@ export default {
         roof: '#b85c48',
         door: '#9B7FD0',
         shutter: '#8fb8b0',
+        // (hers: she looks out of it)
+        opens: [2],
         seed: 2,
         yaw: 0.14
       }),
@@ -1176,7 +1183,7 @@ export default {
     ].map(([x, z], i) => bench(S, x, H_GRASS, z, i === 2 ? -0.33 : 0, i === 2 ? OMA_YAW : 0)); // (on grandma's she sits on the free left half: in the middle, grandma's card stood in front of hers)
     // lanterns, each beside a path: a tap lights one, a tap puts it out (Oscar: "let me turn them on")
     const lamps = [
-      [-6.3, 0.9], // the square's west rim, by the shop's front
+      [-9.3, 0.35], // the square's west end, at the shop's corner (clear of its window and door)
       [-0.7, 5.6], // by the lane south, towards the brook, on its bank
       [11.5, -3.6], // by the lane from the forest's bridge
       [-11.9, 0.9], // beside the rose arch
@@ -1203,8 +1210,7 @@ export default {
         ((x - SQ[0]) / 4.6) ** 2 + ((z - SQ[1]) / 3.4) ** 2 < 1 &&
         Math.hypot(x - SQ[0], z - SQ[1]) > 1.15 &&
         z > SQ[1] - 2.2,
-      // (the third, in front of the fountain, has had a crumb from everybody)
-      { fly: true, shy: 1.3, fat: { i: 2, spec: DIKKEDUIF } }
+      { fly: true, shy: 1.3 }
     );
     // and now and then the fountain lets go of a few soap bubbles, which drift over the square at her height and pop when
     // she walks into them (Oscar: "de zeepbellen bij de fontein vind ik ook een leuk idee")
@@ -1226,10 +1232,10 @@ export default {
     const theSwing = swing(S, SW[0], H_GRASS + 0.015, SW[1]),
       theSlide = slide(S, SL[0], H_GRASS + 0.015, SL[1]),
       theSeesaw = seesaw(S, SS[0], H_GRASS + 0.015, SS[1]); // (at the front of the sand, left of the slide's ladder: both ends on the sand)
-    // the ball, and the dog who lives on the fountain square and fetches it (dog.js). It waits at the front of the sand,
+    // the ball, and the dog who lives in the kennel east of grandma's house and fetches it (dog.js). The ball waits at the front of the sand,
     // between the swing and the slide's ladder, in the open (Oscar, 2026-12-07: behind the slide it was too hard to see)
     const theBall = ball(S, PLAY[0] + 3.6, H_GRASS + 0.015, PLAY[1] + 2.2),
-      theDog = dog(S, SQ[0] - 1.5, SQ[1] + 1.2, theBall); // on the square, in the open
+      theDog = dog(S, 11.5, 1.0, theBall); // beside its kennel (seek.js, paper.js HIDES), clear of the door (Oscar, 2026-12-23)
     // two village children in the open front of the sand: one pats a mound, the other rolls the ball back (sandkids.js)
     const theKids = sandKids(S, {
       mound: [PLAY[0] - 1.6, PLAY[1] + 1.7],
@@ -1659,7 +1665,7 @@ export default {
     let lady = null;
     const win = windows(S, HOUSES, {
       onPeek: () => lady.tap(),
-      peek: { raam: { win: 2, spec: PEOPLE3.raamvrouw } },
+      peek: { raam: { win: 2, spec: PEOPLE3.raamvrouw, arms: PEOPLE3.raamarmen, sill: RAAM_SILL } },
       onHouse: k => !!(post && post.tapHouse(k)) || theLady.toHouse(k),
       onWindow: k => {
         if (k !== 'muzikant') return false;
@@ -1671,9 +1677,8 @@ export default {
       }
     });
     lady = rugLady(S, win, [HOUSES.raam.wins[2].at[0] + 0.15, -2.45]);
-    // (the cat's own window is in grandma's gable, straight above her bench: what it pushes off the sill comes down in her
-    // lap. It sat at the front, upstairs, until the bench moved round the corner)
-    const cat = sillCat(S, gableSill(S, HOUSES.oma), folk.oma);
+    // (the cat's own window is in grandma's gable, straight above her bench; from there it goes over the roofs)
+    const cat = sillCat(S, gableSill(S, HOUSES.oma), HOUSES);
     {
       // his round follows the bent line of doorsteps: out from each door a step, along to the next
       const D = k => HOUSES[k].doorAt,
@@ -1754,11 +1759,14 @@ export default {
     // a nest of card on the sill of the window lady's other window, clear of her roof (on the gutter it was half inside
     // the roof: Oscar, 2026-12-21)
     const nw = HOUSES.raam.wins[1],
-      theNest = nest(
+      theNest = nestBirds(
         S,
         nw.at[0] + HOUSES.raam.out[0] * 0.24,
-        nw.at[1] - nw.h / 2 - 0.14,
-        nw.at[2] + HOUSES.raam.out[1] * 0.24
+        nw.at[1] - nw.h / 2 - 0.16,
+        nw.at[2] + HOUSES.raam.out[1] * 0.24,
+        HOUSES.raam,
+        HOUSES.raam.wins[0],
+        () => !!S.gear.tuin?.boxes?.raam
       );
     // a paper aeroplane on the lawn just north of the pond (it lay on the terrace by her house: Oscar, 2026-12-21, "move this
     // elsewhere ... the area with the pond"; toys.js)
@@ -1996,6 +2004,8 @@ export default {
       sky: 2, // the shadow sheet follows the camera; the theatre's hills stand behind the forest
       step: e => {
         pondLook.step(e.time);
+        // (first: what anybody else asks of the camera comes after the cat's sharp roofs)
+        cat.step(e);
         secret.step(e);
         HOUSE.step(e);
         delivery(e.dt);
@@ -2039,7 +2049,6 @@ export default {
         for (const hh of Object.values(HOUSES)) hh.step(e);
         win.step(e);
         lady.step(e);
-        cat.step(e);
         post.step(e);
         theBoat.step(e);
         theRun.step(e);
@@ -2220,7 +2229,7 @@ export default {
           span: 13,
           tall: 6,
           rise: 0.34
-        }, // the apple run, whole: the trough by the lane, the wheel, the gutters and the two crates
+        }, // the apple run, whole: the trough by the lane, the wheel, the gutters, the crate of apples and the one of pears
         {
           name: 'boerderij',
           zone: [-12.4, 12.4, 7.2, 23.4],

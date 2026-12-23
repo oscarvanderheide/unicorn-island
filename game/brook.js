@@ -6,10 +6,9 @@
 //               on the bank. A tap on it as it sails gives it a spin.
 //   reeds       a clump of reeds at the duck pond's far edge that rustles now and then and peeps; a tap and the reeds part,
 //               four ducklings paddle out in a row, round the pond, and back in
-//   nest        a nest on a window sill: a cheep now and then gives it away; a tap and three beaks open wide
+// (The nest on the window sill: nestbirds.js)
 // All are things to find and play with, none waits on another (Oscar: "no need for blocking areas").
 import { THREE, paper, card, inPoly } from './kit.js';
-import { PROPS3 } from './people3.js';
 
 const box = (w, h, d, m) => {
   const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
@@ -363,45 +362,6 @@ export function reeds(S, x, y, z, young) {
           if (near(S, young.kids[0].f.x, young.kids[0].f.z, 9)) S.sfx.peep && S.sfx.peep();
         }
       }
-    }
-  };
-}
-
-/** a nest at (x, y, z), on a window sill: one card, three nestlings in it. A tap: they stretch up with their beaks wide
- *  and the nest rocks a little (nothing jumps: Oscar, 2026-12-21, "this looks buggy as hell") */
-export function nest(S, x, y, z) {
-  const f = S.figure('nestkaart', PROPS3.nestkaart);
-  f.x = x;
-  f.z = z;
-  f.floatY = f.y = y;
-  let call = 5,
-    open = 0,
-    wob = 0;
-  const cheep = (all = true) => {
-    open = all ? 2.2 : 0.8;
-    if (all) wob = 1;
-    S.sfx.peep && S.sfx.peep();
-    if (all) setTimeout(() => S.sfx.peep && S.sfx.peep(), 300);
-  };
-  f.onTap = () => cheep(true);
-  f.act = tick => {
-    f.floatY = f.y = y;
-    f.setFrame(open > 0 && Math.floor(tick / 9) % 2 === 0 ? 1 : 0);
-    f.tilt = Math.sin(wob * 18) * 0.05 * wob;
-  };
-  return {
-    g: f.g,
-    state: () => ({ open: open > 0 }),
-    tap: () => cheep(true),
-    step({ dt }) {
-      // a cheep now and then gives it away, when she is close enough to hear
-      call -= dt;
-      if (call <= 0) {
-        call = 6 + Math.random() * 6;
-        if (near(S, x, z, 7)) cheep(false);
-      }
-      open = Math.max(0, open - dt);
-      wob = Math.max(0, wob - dt);
     }
   };
 }

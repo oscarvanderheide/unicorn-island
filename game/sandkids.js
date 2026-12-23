@@ -1,21 +1,24 @@
 // Two village children on the playground's sand (docs/islands/dorp-v3-plan.md, "Playground"). The girl builds a sand
-// castle: she digs with her spade and throws it on the heap until it stands tall with its flag, cheers, sits down to pat
-// it smooth, and then, as children do, jumps on it and starts again. The boy stands by, rolls the ball back when it comes
-// near and goes down the slide. Each keeps to their own game (Oscar, 2026-12-21: they traded places, which looked "very
-// unnatural", and the one at the heap did nothing). She can run over the heap: it goes flat and the girl starts again,
-// and a tap on the flat heap has her help.
-// A tap on a child (docs/islands/dorp-characters-plan.md, round 3; the ideas are Claude's):
+// castle: she digs beside her, turns and throws it on the heap until it stands tall with its flag, cheers, sits down to pat
+// it smooth, and then, as children do, jumps on it and starts again. The boy makes towers with his bucket: fills it by hand,
+// turns it over, pats its bottom, lifts it, and there it stands; and down it comes. He looks at that, and starts again; every
+// third one holds for a while. He rolls the ball back when it comes near. Each keeps to their own game (Oscar, 2026-12-21:
+// they traded places, which looked "very unnatural"). She can run over the heap or a tower: it goes flat, and they start
+// again, and a tap on the flat heap has her help.
+// A tap on a child (docs/islands/dorp-characters-plan.md, round 3):
 //   the girl   digs herself a hole, down and down until only sand flies out; then up she pops with a bone, a teapot or a very
 //              surprised mole on her head, by turns. It all goes back in, and the hole closes. The bone is for the dog, if it is with
 //              the sister: a proud round with it, and it buries it again itself.
-//   the boy    puts his bucket on his head and is a robot: stiff steps, bleep, bleep, over to the heap, and flat on his face into
-//              it. A tap on the way goes bonk, and he has to think which way he was going.
+//   the boy    by turns: puts his bucket on his head and is a robot: stiff steps, bleep, bleep, over to the heap, and flat on
+//              his face into it (a tap on the way goes bonk, and he has to think which way he was going); and goes down the
+//              slide, arms up, onto his bottom in the sand (Oscar, 2026-12-23: "an additional interaction instead" of all day
+//              long). A tap on the bucket is always the robot.
 // They are the sisters' own paper doll in another look (kids.js, the mirror's looks: skin, hair, a boy's shirt), so they
 // are cut by the same scissors and need no drawing of their own.
 // Never in the way: they keep to the open front of the sand (out of the swing's arc, the slide's run out and the seesaw's
 // seats), the one who goes for the ball stands back for the dog, and nothing waits on them.
 import { THREE, paper } from './kit.js';
-import { drawKid, kidPoints } from './kids.js';
+import { drawKid, kidPoints, DIGS, SCOOPS } from './kids.js';
 import { WALK } from './cut.js';
 import { glued } from './gifts.js';
 import { PLEIN } from './pleincards.js';
@@ -26,18 +29,53 @@ const SIT = WALK + 1,
   DIG = SIT + 1,
   CHEER = DIG + STROKE.length,
   EXTRA = [...STROKE, 'up'],
-  // the robot's four stiff steps, his arms straight out: feet together, one far out, together, the other
+  // the robot's four stiff steps, his arms straight out: feet together, one far out, together, the other. His curls are
+  // squashed flat under the bucket, so that nothing of his head sticks out (Oscar, 2026-12-23)
   ROBOT = CHEER + 1,
   STEPS = [1, 4, 7, 10],
-  pose = f => (f === SIT ? 'sit' : f >= ROBOT ? 'hold' : f > SIT ? EXTRA[f - DIG] : f ? 'walk' : 'stand'),
-  leg = f => (f >= ROBOT ? STEPS[f - ROBOT] : f && f < SIT ? f : 0);
+  // the bucket gone, flat on the sand, his arms still out; her digging; his hands in the sand; down the slide; hm
+  FLAT = ROBOT + STEPS.length,
+  SHOVEL = FLAT + 1,
+  SCOOP = SHOVEL + DIGS.length,
+  WHEE = SCOOP + SCOOPS.length,
+  THINK = WHEE + 1,
+  drawing = f =>
+    f >= THINK
+      ? ['think', 0]
+      : f >= WHEE
+        ? ['whee', 0]
+        : f >= SCOOP
+          ? ['schep', f - SCOOP]
+          : f >= SHOVEL
+            ? ['dig', f - SHOVEL]
+            : f >= FLAT
+              ? ['stijf', STEPS[0]]
+              : f >= ROBOT
+                ? ['stijf', STEPS[f - ROBOT]]
+                : f === SIT
+                  ? ['sit', 0]
+                  : f > SIT
+                    ? [EXTRA[f - DIG], 0]
+                    : f
+                      ? ['walk', f]
+                      : ['stand', 0],
+  pose = f => drawing(f)[0],
+  leg = f => drawing(f)[1];
+// How long each drawing of her digging is held, in seconds: a slow push, a heave, a wait with the load, and a quick throw
+const HELD = [0.14, 0.12, 0.07, 0.2, 0.22, 0.14, 0.13, 0.16, 0.22, 0.07, 0.08, 0.2, 0.13, 0.28],
+  THROWS = 10; // (the drawing in which the load leaves the blade)
 const FINDS = ['bot', 'theepot', 'mol'];
 /** a child's card: drawing 0 stands, 1..WALK walk, WALK + 1 sits on the ground, then the spade's strokes and a cheer */
 const child = (look, size) => ({
   w: 200,
   h: 240,
-  draw: (g, f) => drawKid(g, 'anna', { pose: pose(f), f: leg(f), look }),
-  frames: ROBOT + STEPS.length,
+  draw: (g, f) =>
+    drawKid(g, 'anna', {
+      pose: pose(f),
+      f: leg(f),
+      look: f >= ROBOT && f < FLAT ? { ...look, style: 'kort' } : look
+    }),
+  frames: THINK + 1,
   // (their drawings are turned over here, not by the walk of the sisters)
   still: true,
   size
@@ -95,10 +133,31 @@ export function sandKids(S, o) {
       m.castShadow = true;
       spade.add(m);
     };
-    part(0.035, 0.46, '#8d6a48', 0.23);
+    part(0.035, 0.36, '#8d6a48', 0.18);
     part(0.13, 0.035, '#d9574f', 0);
-    part(0.14, 0.17, '#d9574f', 0.53);
+    part(0.14, 0.17, '#d9574f', 0.43);
   }
+  // the load on its blade, and the same sand on its way to the heap
+  const lump = (parent, size) => {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(size, 0), o.sand || paper('#e6cf9c'));
+    m.castShadow = true;
+    m.visible = false;
+    m.userData.live = true;
+    parent.add(m);
+    return m;
+  };
+  const load = lump(spade, 0.1),
+    clod = lump(S.root, 0.09);
+  load.position.set(0, 0.42, 0.03);
+  load.scale.set(0.55, 0.95, 0.75);
+  let thrown = null; // the clod in the air: { t, from }
+  // (put there from the start: nobody here moves while she is far off, and until she had been near the sand it stood at the
+  // world's middle, beside the fountain on the square: Oscar, 2026-12-23)
+  const spadeRests = () => {
+    spade.position.set(o.mound[0] + 0.5, o.y + 0.4, o.mound[1] - 0.15);
+    spade.rotation.set(0, 0, Math.PI - 0.2);
+  };
+  spadeRests();
   // the sand she has thrown up in front of her hole, and what she finds in it
   const thing = (name, spec, by) => {
     const c = S.figure('zand-' + name, spec);
@@ -112,16 +171,16 @@ export function sandKids(S, o) {
   rim.x = SPOTS[0][0];
   rim.z = SPOTS[0][1] + 0.13;
   // the boy's bucket stands behind him in the sand; on his head it is a card on his own card
-  const PAIL = [SPOTS[1][0] + 0.52, SPOTS[1][1] + 0.02],
+  const PAIL = [SPOTS[1][0] + 0.47, SPOTS[1][1] + 0.03],
     pail = thing('emmer', PLEIN.emmer, kids[1].f),
     helmet = glued(
       kids[1].f,
       fr => {
         const p = kidPoints('anna', 'side', pose(fr), leg(fr)).top;
-        return [p[0], p[1] + 66];
+        return [p[0], p[1] + 94];
       },
-      0.5,
-      [0.5, 0.93],
+      PLEIN.emmer.size,
+      [0.5, 0.8],
       0,
       0.022 // (over whatever he wears on his head)
     );
@@ -129,12 +188,36 @@ export function sandKids(S, o) {
   pail.g.visible = true;
   [pail.x, pail.z] = PAIL;
   pail.y = pail.floatY = o.y;
+  const tower = thing('toren', PLEIN.zandtoren, kids[1].f);
+  tower.x = PAIL[0];
+  tower.z = PAIL[1] - 0.012;
+  tower.y = tower.floatY = o.y;
+  /** the bucket at (x, z), its underside `h` above the sand, turned over by k (0 upright, 1 upside down) round its own middle */
+  let turned = 0,
+    raised = 0;
+  const PH = PLEIN.emmer.size,
+    setPail = (x, z, h, k) => {
+      turned = k;
+      raised = h;
+      // (upside down it is a drawing of its own, its handle fallen the other way)
+      pail.setFrame(k >= 1 ? 2 : 0);
+      pail.lean = k * Math.PI;
+      pail.x = x + (Math.sin(k * Math.PI) * PH) / 2;
+      pail.z = z;
+      pail.y = pail.floatY = o.y + h + ((1 - Math.cos(k * Math.PI)) * PH) / 2 - 0.05 * k;
+    };
+  // the boy at his towers: { ph, t }; and the tower that stands or comes down: { t, falls }
+  let build = null,
+    stands = null,
+    towers = 0;
   let up = 0.3,
     hole = null, // the girl in her hole: { ph: 'down' | 'up' | 'dog' | 'back' | 'out' | 'close', t, find }
     wantHole = false,
     holes = 0,
     robot = null, // the boy with his bucket on: { ph: 'to' | 'on' | 'walk' | 'fall' | 'lie' | 'sit' | 'home', t }
-    wantRobot = false,
+    // (what a tap asked of him: 'robot' or 'slide'; `turn` counts them: they take turns)
+    want = null,
+    turn = 0,
     bonks = 0,
     robots = 0,
     job = 'dig', // what she is at: 'dig', 'cheer', 'pat', 'jump' (on it), 'away' (back to her place), 'hole'
@@ -143,18 +226,19 @@ export function sandKids(S, o) {
     pats = 0,
     flats = 0,
     helped = 0,
-    glance = 5,
-    look = 0,
+    dig = 0, // her digging: which drawing, for how long already, and how many loads since she last patted the heap
+    digT = 0,
+    loads = 0,
+    side = -1,
     wag = 0,
     ballWait = 0,
     fetch = false,
     // (the ball as it lay when they came: only one that somebody has kicked since is rolled back)
     seen = o.ball ? o.ball.kicks : 0,
     clock = 0,
-    // the slide: who stands by goes up its ladder and down its chute, round and round. null, or
-    // { ph: 'to' | 'climb' | 'sit' | 'whoosh' | 'back' | 'home', t }
+    // the slide: up its ladder and down its chute, once a tap. null, or
+    // { ph: 'to' | 'climb' | 'sit' | 'whoosh' | 'bump' | 'back' | 'home', t }
     ride = null,
-    rideIn = 3,
     rides = 0;
   const SL = o.slide ? { x: o.slide[0] + ox, z: o.slide[1] + oz, TOP: 1.25, X0: 0.9, X1: 2.95, Y1: 0.2 } : null,
     ground = f => {
@@ -168,6 +252,8 @@ export function sandKids(S, o) {
     start = what => {
       job = what;
       jt = 0;
+      dig = digT = loads = 0;
+      load.visible = false;
     };
   // What they do by themselves is heard only from close by, softly, and fades as she walks off: whole within two steps,
   // nothing from five and a half (Oscar, 2026-12-22: her digging was heard "throughout the entire island its driving me
@@ -222,14 +308,33 @@ export function sandKids(S, o) {
       S.sfx.pop();
     }
   };
-  R.f.onTap = pail.onTap = () => {
-    if (!robot) wantRobot = true;
-    else if (robot.ph === 'walk' && !(robot.bonk > 0)) {
-      robot.bonk = 1.5;
-      bonks++;
-      S.sfx.bonk();
+  const nearLadder = () => Math.hypot(S.girl.x - SL.x, S.girl.z - SL.z) < 1.6;
+  const tapBoy = bucket => {
+    if (robot) {
+      if (robot.ph === 'walk' && !(robot.bonk > 0)) {
+        robot.bonk = 1.5;
+        bonks++;
+        S.sfx.bonk();
+      }
+    } else if (ride) {
+      // (on his way: a laugh)
+      if (bucket) want = 'robot';
+      else heard(R.f, 'giggle', 0.8);
+    } else if (!want) {
+      // (is she at the ladder herself, he does the robot, and the slide the next time)
+      want = bucket || turn % 2 === 0 || !SL || nearLadder() || S.playing() ? 'robot' : 'slide';
+      if (want === 'slide' || !bucket) turn = want === 'slide' ? 0 : 1;
     }
   };
+  R.f.onTap = () => tapBoy(false);
+  pail.onTap = () => tapBoy(true);
+  /** down it comes, by itself or because she ran through it */
+  const topple = () => {
+    if (!stands || stands.falls) return;
+    stands = { t: 0, falls: true };
+    heard(tower, 'rustle', 0.6);
+  };
+  tower.onTap = topple;
   const at = (c, x, y, z) => {
       c.x = x;
       c.z = z;
@@ -494,14 +599,17 @@ export function sandKids(S, o) {
       f.face = 1;
       if (t > 0.35) {
         const k = Math.min(1, (t - 0.35) / 0.6),
-          top = f.point(kidPoints('anna', 'side', 'stand').top);
-        bow(pail, [PAIL[0], o.y, PAIL[1]], f.x + 0.02, top.y - 0.22, f.z + 0.03, k, 0.3);
-        pail.lean = k * Math.PI * 0.98;
-        // (turned over it hangs from its foot: so much higher)
-        pail.y = pail.floatY = pail.y + 0.42 * k;
+          from = (r.from ||= [pail.x, raised, turned]),
+          mix = (a, b) => a + (b - a) * k;
+        // (from wherever it was: on the sand, or over a tower)
+        setPail(
+          mix(from[0], f.x + 0.027),
+          f.z + 0.03,
+          mix(from[1], f.H * 0.39) + Math.sin(k * Math.PI) * 0.45,
+          mix(from[2], 1)
+        );
         if (k >= 1) {
           pail.g.visible = false;
-          pail.lean = 0;
           helmet.set('emmer1', PLEIN.emmer, 1);
           heard(f, 'bonk', 0.6);
           next('on');
@@ -574,7 +682,7 @@ export function sandKids(S, o) {
           if (!(r.aside > 0.4)) flatten(true);
           // off it flies, all the way back
           helmet.off();
-          pail.setFrame(0);
+          setPail(PAIL[0], PAIL[1], 0, 0);
           pail.g.visible = true;
           at(pail, M[0] - 0.05, o.y + 0.3, M[1] + 0.2 + (r.aside || 0));
           fly = { t: 0, from: pos(pail) };
@@ -583,7 +691,7 @@ export function sandKids(S, o) {
       }
     } else if (r.ph === 'lie') {
       f.lean = 1.42;
-      R.robot = 0;
+      R.robot = FLAT - ROBOT;
       if (t > 0.9) {
         f.lean = 0;
         R.robot = null;
@@ -612,8 +720,193 @@ export function sandKids(S, o) {
     } else if (walkTo(R, SPOTS[1][0], SPOTS[1][1], dt, 1.4) && !fly) {
       robot = null;
       robots++;
-      rideIn = 5;
-      f.face = -1;
+      build = null;
+    }
+  };
+  /** the boy at his towers. The bucket goes where `h` (how high) and `k` (turned over) say, at a child's pace */
+  const LIFT = 0.5;
+  const building = dt => {
+    const f = R.f,
+      b = (build ||= { ph: 'look', t: 0 }),
+      was = b.t;
+    b.t += dt;
+    const t = b.t,
+      past = s => t >= s && was < s,
+      next = ph => {
+        build = { ph, t: 0 };
+      };
+    let h = 0,
+      k = 0;
+    f.face = 1;
+    R.does = 0;
+    if (b.ph === 'look') {
+      // (back from somewhere: an old tower goes first)
+      if (stands && !stands.falls && t > 0.6) topple();
+      if (t > 0.8 && !stands) next('fill');
+    } else if (b.ph === 'fill') {
+      // both hands down in the sand, up with it, and in; the third time he presses it down
+      const n = Math.floor(t / 1.15),
+        u = t - n * 1.15;
+      R.does = u < 0.42 ? SCOOP : u < 0.6 ? SCOOP + 1 : u < 0.95 ? SCOOP + 2 : 0;
+      for (const m of [0, 1, 2]) {
+        if (past(m * 1.15 + 0.15)) heard(f, 'rustle', 0.2);
+        if (past(m * 1.15 + 0.66)) S.confetti(PAIL[0] - 0.1, o.y + 0.62, PAIL[1] + 0.03, SAND, 5, S.circleGeo, 0.4);
+      }
+      if (n > 2) next('turn');
+    } else if (b.ph === 'turn') {
+      // up, over, and down with a thump
+      k = 1;
+      h = turned < 1 ? 0.32 : 0;
+      R.does = raised > 0.12 ? CHEER : SCOOP + 2;
+      if (turned >= 1 && raised <= 0) {
+        heard(pail, 'thud', 0.5);
+        S.confetti(PAIL[0], o.y + 0.05, PAIL[1] + 0.08, SAND, 6, S.circleGeo, 0.8);
+        next('pat');
+      }
+    } else if (b.ph === 'pat') {
+      k = 1;
+      const u = t % 0.36;
+      R.does = t > 0.3 && t < 1.38 && u < 0.18 ? SCOOP + 2 : SCOOP + 3;
+      for (const m of [1, 2, 3]) if (past(m * 0.36)) heard(pail, 'bonk', 0.16);
+      if (t > 1.6) {
+        stands = { t: 0 };
+        tower.g.visible = true;
+        tower.g.scale.setScalar(1);
+        tower.setFrame(0);
+        next('lift');
+      }
+    } else if (b.ph === 'lift') {
+      // slowly, straight up; there it is!
+      k = 1;
+      h = LIFT;
+      R.does = raised > 0.2 ? CHEER : SCOOP + 3;
+      if (raised >= LIFT) {
+        f.hopV = 2.2;
+        towers++;
+        heard(f, 'hello', 0.4);
+        next('there');
+      }
+    } else if (b.ph === 'there') {
+      k = 1;
+      h = LIFT;
+      R.does = CHEER;
+      const holds = towers % 3 === 0 ? 5 : 1.1;
+      if (holds > 2 && past(1.6)) f.hopV = 2.2;
+      if (t > holds) topple();
+      // (his arms still up; oh)
+      if (stands && stands.falls && stands.t > 1.1) next('down');
+    } else if (b.ph === 'down') {
+      R.does = raised > 0.2 ? CHEER : 0;
+      if (turned <= 0 && raised <= 0) next('hm');
+    } else if (b.ph === 'hm') {
+      R.does = t > 0.25 && t < 1.7 ? THINK : 0;
+      if (t > 2) next('fill');
+    }
+    // (also when this was its last moment: what comes next takes over from there)
+    build.h = h;
+    build.k = k;
+  };
+  /** the bucket follows his hands, and goes down by itself when he is off after the ball; and the tower */
+  const pailAndTower = dt => {
+    const busy = robot && !['to', 'home', 'sit', 'lie'].includes(robot.ph);
+    if (!fly && !busy) {
+      const h = build ? build.h || 0 : 0,
+        k = build ? build.k || 0 : 0,
+        go = (a, b, v) => (a < b ? Math.min(b, a + v * dt) : Math.max(b, a - v * dt));
+      // (over the sand's edge it turns: not while it stands)
+      const lift = k !== turned && raised < 0.3 && !(h > raised) ? 0.32 : h;
+      setPail(
+        PAIL[0],
+        PAIL[1],
+        go(raised, lift, build && build.ph === 'lift' ? 0.55 : 1.5),
+        raised > 0.15 ? go(turned, k, 2.2) : turned
+      );
+    }
+    if (!stands) {
+      // (what is left of the last one goes into the bucket again)
+      if (tower.g.visible && build && build.ph === 'fill') {
+        const left = tower.g.scale.x - dt * 0.32;
+        if (left < 0.15) tower.g.visible = false;
+        else tower.g.scale.setScalar(left);
+      }
+      return;
+    }
+    stands.t += dt;
+    if (!stands.falls) {
+      if (S.girl.walking && Math.hypot(S.girl.x - PAIL[0], S.girl.z - PAIL[1]) < 0.62) topple();
+      return;
+    }
+    const n = stands.t < 0.3 ? 1 : stands.t < 0.6 ? 2 : 3;
+    if (n !== tower.frame) {
+      tower.setFrame(n);
+      S.confetti(PAIL[0], o.y + 0.35 - n * 0.08, PAIL[1] + 0.05, SAND, 6, S.circleGeo, 0.9);
+      if (n === 3) heard(tower, 'thud', 0.4);
+    }
+    if (stands.t > 1.2) stands = null;
+  };
+  /** the girl digs beside her and throws it over on the heap; now and then she pats it with the flat of the blade */
+  const shovelling = dt => {
+    const f = D.f,
+      patting = loads >= 3;
+    digT += dt;
+    if (patting) {
+      // up, down, up, down
+      side = 1;
+      const n = Math.floor(digT / 0.2);
+      if (n !== Math.floor((digT - dt) / 0.2) && n % 2 === 1 && n < 6) {
+        heard(f, 'thud', 0.2);
+        S.confetti(M[0] - 0.15, o.y + 0.1 + up * 0.25, M[1] + 0.1, SAND, 2, S.circleGeo, 0.4);
+      }
+      dig = n < 6 && n % 2 ? 15 : 14;
+      if (digT > 1.45) dig = digT = loads = 0;
+    } else {
+      while (digT >= HELD[dig]) {
+        digT -= HELD[dig];
+        dig++;
+        if (dig === 3) heard(f, 'rustle', 0.3);
+        if (dig === 6) load.visible = true;
+        if (dig === THROWS) {
+          load.visible = false;
+          thrown = { t: 0, from: null };
+        }
+        if (dig >= HELD.length) {
+          dig = 0;
+          loads++;
+          if (up >= 1) {
+            start('cheer');
+            f.hopV = 2.8;
+            heard(f, 'hello', 0.5);
+            break;
+          }
+        }
+      }
+      // (she turns round with it, the load held back for a moment)
+      side = dig >= 8 && dig < 13 ? 1 : -1;
+    }
+    f.face = side;
+  };
+  /** the load in the air, from the blade to the top of the heap */
+  const flying2 = dt => {
+    if (!thrown) return;
+    if (!thrown.from) {
+      spade.updateMatrixWorld(true);
+      const p = spade.localToWorld(new THREE.Vector3(0, 0.42, 0.05));
+      thrown.from = [p.x - ox, p.y, p.z - oz];
+      clod.visible = true;
+    }
+    thrown.t += dt;
+    const k = Math.min(1, thrown.t / 0.3),
+      [x, y, z] = thrown.from;
+    clod.position.set(
+      x + (o.mound[0] - x) * k,
+      y + (o.y + 0.36 * up - y) * k + Math.sin(k * Math.PI) * 0.16,
+      z + (o.mound[1] + 0.05 - z) * k
+    );
+    clod.rotation.z = -k * 4;
+    if (k >= 1) {
+      clod.visible = false;
+      thrown = null;
+      if (job === 'dig') patOnce(0.13);
     }
   };
   let fly = null; // the bucket, on its way back to its place
@@ -633,7 +926,7 @@ export function sandKids(S, o) {
     pail.lean = -(1 - k) * (1 - k) * 9;
     for (const s of [0.55, 0.83, 1]) if (k >= s && (t - dt) / 1.9 < s) heard(pail, 'bonk', 0.45);
     if (k >= 1) {
-      pail.lean = 0;
+      setPail(PAIL[0], PAIL[1], 0, 0);
       fly = null;
     }
   };
@@ -652,6 +945,9 @@ export function sandKids(S, o) {
       bonks,
       ride: ride ? ride.ph : null,
       rides,
+      build: build ? build.ph : null,
+      tower: stands ? (stands.falls ? 'falls' : 'stands') : null,
+      towers,
       fetch,
       at: kids.map(k => [+(k.f.x - ox).toFixed(2), +(k.f.z - oz).toFixed(2)])
     }),
@@ -659,9 +955,9 @@ export function sandKids(S, o) {
     find(n) {
       holes = n;
     },
-    /** (tests) the one who stands by goes on the slide now */
+    /** (tests) the boy goes on the slide now */
     slide() {
-      rideIn = 0;
+      want = 'slide';
     },
     /** (tests) she does `what` now, the heap as high as `h` */
     build(what, h) {
@@ -680,19 +976,14 @@ export function sandKids(S, o) {
       }
       if (!near && !ride && !robot && !hole) return;
       if (fly) flying(dt);
-      // (a tap on him: down from the slide first, then the bucket)
-      if (
-        wantRobot &&
-        !robot &&
-        (!ride || !['climb', 'sit', 'whoosh'].includes(ride.ph)) &&
-        !(ride && ride.ph === 'back' && !ride.out)
-      ) {
-        wantRobot = false;
-        ride = null;
-        R.riding = false;
+      // (a tap on him. Down from the slide first; and the bucket back on the ground)
+      if (want && !robot && !ride && !fly) {
+        if (want === 'robot') robot = { ph: 'to', t: 0 };
+        else if (SL) ride = { ph: 'to', t: 0 };
+        want = null;
+        build = null;
         fetch = false;
         R.f.with = null;
-        robot = { ph: 'to', t: 0 };
       }
       // she (or her sister, or the unicorn) runs over the mound: flat it goes
       if (up > 0.5 && job !== 'jump' && Math.hypot(g.x - M[0], g.z - M[1]) < 0.36 && g.walking) flatten();
@@ -702,7 +993,9 @@ export function sandKids(S, o) {
         const f = R.f;
         ride.t += dt;
         if (ride.ph === 'to') {
-          if (walkTo(R, SL.x - 0.38, SL.z + 0.02, dt, 1.4)) ride = { ph: 'climb', t: 0 };
+          // (she wants it herself: hers it is)
+          if (nearLadder() || S.playing()) ride = { ph: 'home', t: 0 };
+          else if (walkTo(R, SL.x - 0.38, SL.z + 0.02, dt, 1.4)) ride = { ph: 'climb', t: 0 };
         } else if (ride.ph === 'climb') {
           const k = Math.min(1, ride.t / 1.3),
             rung = Math.floor(k * 5) / 5;
@@ -729,27 +1022,27 @@ export function sandKids(S, o) {
           if (k >= 1) {
             ground(f);
             f.x = SL.x + SL.X1 + 0.55;
-            f.hopV = 2.4;
             rides++;
-            heard(f, 'hello', 0.5);
+            heard(f, 'thud', 0.8);
+            S.confetti(f.x, o.y + 0.1, f.z + 0.1, SAND, 18, S.circleGeo, 2.2);
+            ride = { ph: 'bump', t: 0 };
+          }
+        } else if (ride.ph === 'bump') {
+          // off its end, and there he sits in the sand, laughing
+          const was = ride.t - dt;
+          if (ride.t >= 0.35 && was < 0.35) heard(f, 'giggle', 1);
+          for (const s of [0.35, 0.75, 1.15]) if (ride.t >= s && was < s) R.bob = 0.3;
+          if (ride.t > 1.8) {
+            f.hopV = 1.8;
             ride = { ph: 'back', t: 0 };
           }
         } else if (ride.ph === 'back') {
-          // round the front of the slide and up again, again and again (Oscar, 2026-12-21: "he's just standing there
-          // doing nothing"); unless the ball has been kicked his way, or she is at the ladder
-          const busy = (b && b.kicks > seen) || Math.hypot(g.x - SL.x, g.z - SL.z) < 1.6 || S.playing();
-          if (ride.t > 0.6) {
-            // (first out past the chute's end and to the front: a straight line back ran through it)
-            if (!ride.out) ride.out = walkTo(R, SL.x + SL.X1 + 0.75, SL.z + 0.7, dt, 1.5);
-            else if (busy) ride = { ph: 'home', t: 0 };
-            else if (walkTo(R, SL.x + 1.3, SL.z + 0.85, dt, 1.5)) ride = { ph: 'to', t: 0 };
-          }
+          // (first out past the chute's end and to the front: a straight line back ran through it)
+          if (ride.t > 0.4 && walkTo(R, SL.x + SL.X1 + 0.75, SL.z + 0.7, dt, 1.5)) ride = { ph: 'home', t: 0 };
         } else if (walkTo(R, SPOTS[1][0], SPOTS[1][1], dt)) {
           ride = null;
-          rideIn = 4;
-          glance = 1.5;
         }
-        R.riding = ride && (ride.ph === 'sit' || ride.ph === 'whoosh');
+        R.riding = !!ride && ['sit', 'whoosh', 'bump'].includes(ride.ph);
         R.f.with = null;
       } else {
         // the other: after the ball when it lies near and nobody else is at it, else at his spot, glancing over
@@ -767,11 +1060,13 @@ export function sandKids(S, o) {
           ballWait <= 0 &&
           dHome < 2.3 &&
           dHome > 0.5 &&
+          Math.hypot(b.x - PAIL[0], b.z - PAIL[1]) > 0.5 &&
           dGirl > 1.1 &&
           Math.hypot(b.x - M[0], b.z - M[1]) > 0.9;
         // (the ball belongs against who is at it, as it does against her foot)
         R.f.with = fetch || ballWait > 2.5 ? b.f : null;
         if (fetch) {
+          build = null;
           // up to it from his own side, and a soft roll back: to her when she is about, else out into the open sand
           const dx = b.x - R.f.x,
             dz = b.z - R.f.z,
@@ -783,30 +1078,11 @@ export function sandKids(S, o) {
             seen = b.kicks;
           }
         } else if (walkTo(R, SPOTS[1][0], SPOTS[1][1], dt)) {
-          glance -= dt;
-          if (glance <= 0) {
-            glance = 6 + ((pats * 3) % 4);
-            look = 1.6;
-          }
-          look -= dt;
-          // (a glance at the other child; else she watches whoever plays nearest: her, when she is close)
-          const at = look > 0 ? D.f : Math.hypot(g.x - R.f.x, g.z - R.f.z) < 5 ? g : D.f;
-          if (Math.abs(at.x - R.f.x) > 0.15) R.f.face = Math.sign(at.x - R.f.x);
-        }
-        // a go on the slide, when nothing else is on and she is not on it or at its ladder herself
-        rideIn -= dt;
-        if (
-          SL &&
-          rideIn <= 0 &&
-          !fetch &&
-          ballWait <= 0 &&
-          !S.playing() &&
-          Math.hypot(R.f.x - SPOTS[1][0], R.f.z - SPOTS[1][1]) < 0.1 &&
-          Math.hypot(g.x - SL.x, g.z - SL.z) > 1.6
-        ) {
-          ride = { ph: 'to', t: 0 };
-        }
+          building(dt);
+        } else build = null;
       }
+      pailAndTower(dt);
+      flying2(dt);
       // the girl at her heap
       jt += dt;
       const atHeap = Math.hypot(D.f.x - SPOTS[0][0], D.f.z - SPOTS[0][1]) < 0.1;
@@ -820,20 +1096,9 @@ export function sandKids(S, o) {
       else if (job === 'away') {
         if (walkTo(D, SPOTS[0][0], SPOTS[0][1], dt)) start(up > 0.95 ? 'pat' : 'dig');
       } else if (job === 'dig') {
-        D.f.face = 1;
-        // one stroke a third of a second, a throw lands its sand on the heap
-        const k = Math.floor(jt / 0.34) % STROKE.length;
-        if (k !== stroke) {
-          stroke = k;
-          if (k === 1) heard(D.f, 'rustle', 0.3);
-          if (k === 3) patOnce(0.11);
-          if (k === 0 && up >= 1) {
-            start('cheer');
-            D.f.hopV = 2.8;
-            heard(D.f, 'hello', 0.5);
-          }
-        }
+        shovelling(dt);
       } else if (job === 'cheer') {
+        D.f.face = 1;
         if (jt > 1.6) start('pat');
       } else if (job === 'pat') {
         D.f.face = 1;
@@ -888,13 +1153,23 @@ export function sandKids(S, o) {
             : k.moved
               ? 1 + (Math.floor(k.walk / 0.11) % WALK)
               : here && job === 'dig'
-                ? DIG + stroke
+                ? SHOVEL + dig
                 : here && job === 'cheer'
                   ? CHEER
-                  : sits || k.riding
-                    ? SIT
-                    : 0;
-        f.sink = inHole ? hole.sink : sits ? sitDown(f) + (k.bob > 0.18 ? 0.05 : 0) : k.riding ? sitDown(f) : 0;
+                  : k.riding && ride && ride.ph !== 'sit' && !(ride.ph === 'bump' && ride.t > 0.6)
+                    ? WHEE
+                    : sits || k.riding
+                      ? SIT
+                      : k === R && build && !robot && !ride
+                        ? R.does || 0
+                        : 0;
+        f.sink = inHole
+          ? hole.sink
+          : sits
+            ? sitDown(f) + (k.bob > 0.18 ? 0.05 : 0)
+            : k.riding
+              ? sitDown(f) + (k.bob > 0.18 ? 0.05 : 0)
+              : 0;
         if (fr !== k.shown) {
           k.shown = fr;
           f.setFrame(fr);
@@ -904,19 +1179,19 @@ export function sandKids(S, o) {
       wag = Math.max(0, wag - dt);
       flag.rotation.z = Math.sin(clock * 30) * wag * 0.5;
       helmet.step();
-      if ((job === 'dig' || (hole && hole.ph === 'down')) && D.shown >= DIG && D.shown < CHEER && D.f.g.visible) {
+      const digs = D.shown >= SHOVEL && D.shown < SCOOP;
+      if ((digs || (hole && hole.ph === 'down' && D.shown >= DIG && D.shown < CHEER)) && D.f.g.visible) {
         D.f.g.updateMatrixWorld(true);
-        const p = kidPoints('anna', 'side', STROKE[stroke]),
+        const p = kidPoints('anna', 'side', pose(D.shown), leg(D.shown)),
           top = D.f.point(p.hold),
           low = D.f.point(p.hand),
           dx = low.x - top.x,
           dy = low.y - top.y;
         spade.position.set(top.x - ox, top.y, top.z - oz + 0.06);
         spade.rotation.set(0, 0, Math.atan2(-dx, dy));
-      } else {
-        spade.position.set(o.mound[0] + 0.5, o.y + 0.5, o.mound[1] - 0.15);
-        spade.rotation.set(0, 0, Math.PI - 0.2);
-      }
+        // (the sand lies on top of the blade)
+        load.position.x = 0.045 * Math.sign(Math.sin(spade.rotation.z));
+      } else spadeRests();
     }
   };
 }

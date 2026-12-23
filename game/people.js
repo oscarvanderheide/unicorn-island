@@ -199,11 +199,11 @@ function bun(g, x, y, k = 1) {
   );
 }
 /** a small silver-blue fish, nose to the right, about 70 long */
-function fish(g, x, y, k = 1, rot = 0) {
+function fish(g, x, y, k = 1, rot = 0, [dark, body, belly] = ['#6F9BC0', '#9CC3DB', '#E3EFF3']) {
   put(g, x, y, k, rot, () => {
     piece(
       g,
-      '#6F9BC0',
+      dark,
       S([
         [-20, 0],
         [-38, -15],
@@ -216,7 +216,7 @@ function fish(g, x, y, k = 1, rot = 0) {
     );
     piece(
       g,
-      '#6F9BC0',
+      dark,
       S([
         [-8, -10],
         [0, -22],
@@ -227,7 +227,7 @@ function fish(g, x, y, k = 1, rot = 0) {
     );
     piece(
       g,
-      '#9CC3DB',
+      body,
       S([
         [-28, 0],
         [-14, -14],
@@ -242,7 +242,7 @@ function fish(g, x, y, k = 1, rot = 0) {
     );
     ink(
       g,
-      '#E3EFF3',
+      belly,
       S([
         [-22, 3],
         [0, 5],
@@ -252,8 +252,8 @@ function fish(g, x, y, k = 1, rot = 0) {
         [-12, 12]
       ])
     );
-    for (const sx of [-12, -2]) line(g, '#6F9BC0', 1.8, arc(sx - 6, -1, 8, -0.3 * PI, 0.3 * PI));
-    line(g, '#6F9BC0', 1.8, arc(4, 0, 12, -0.32 * PI, 0.32 * PI));
+    for (const sx of [-12, -2]) line(g, dark, 1.8, arc(sx - 6, -1, 8, -0.3 * PI, 0.3 * PI));
+    line(g, dark, 1.8, arc(4, 0, 12, -0.32 * PI, 0.32 * PI));
     ink(g, DARK, E(22, -3, 2.8, 3.2));
     ink(g, '#fff', E(22.9, -4.2, 1, 1));
     ink(g, 'rgba(240,120,150,.4)', E(18, 5, 4, 2.6));
@@ -915,8 +915,7 @@ const OMA_HANDS = {
       [84, 146, 44, 158]
     ]
   };
-/** where the pot stands in her hand (frames 4 to 6), and where the scarf comes off the needles in each frame, in her drawing */
-export const OMA_POT = { 4: [158, 176], 5: [165, 101], 6: [150, 36] };
+/** where the scarf comes off the needles in each frame, in her drawing */
 export const OMA_KNIT = [
   [150, 154],
   [154, 162],
@@ -947,7 +946,7 @@ function drawOma(g, f, scarfToo = true) {
     red = '#E8505B';
   const wave = f === 2,
     doze = f === 3,
-    pot = f >= 4 && f <= 6, // (one hand knits on, the other has the flower pot)
+    pot = f >= 4 && f <= 6, // (one hand knits on, the other is held out, then up: nobody asks for these now, the cat's flower pot is gone)
     look = f === 7,
     laugh = f === 8,
     mad = f === 9 || f === 10;
@@ -1362,7 +1361,7 @@ function drawTuinman(g, f) {
 
 /* ---------- the fisherman ---------- */
 // in a yellow raincoat and sou'wester, a white beard, sitting on a wooden crate with his rod out over the water (the line hangs at x = PEOPLE.visser.line).
-// 0 waits, 1 a bite: the rod bends, he leans back, eyes wide, 2 holds up a small silver fish, proud, 3 holds up an old boot and scratches his head
+// 0 waits, 1 a bite: the rod bends, he leans back, eyes wide, 2 holds up a small blue fish, proud, 3 holds up an old boot and scratches his head, 6 holds up a big orange fish
 // 4 a duck has come up under his float: a bite, and the line stops at its head; 5 he laughs about it
 const VISSER_LINE = 352,
   VISSER_DUCK = 176;
@@ -1381,7 +1380,8 @@ function drawVisser(g, f) {
     LX = VISSER_LINE;
   const duck = f === 4,
     bite = f === 1 || duck,
-    got = f === 2 || f === 3,
+    big = f === 6,
+    got = f === 2 || f === 3 || big,
     lean = bite ? -0.14 : got ? -0.04 : 0;
   // the crate
   piece(
@@ -1467,6 +1467,7 @@ function drawVisser(g, f) {
   } else {
     piece(g, '#4B3D3D', C(tip[0], tip[1], tip[0], 92, 1.1), 0.3);
     if (f === 2) fish(g, tip[0], 128, 0.86, -PI / 2);
+    else if (big) fish(g, tip[0], 150, 1.5, -PI / 2, ['#D9632F', '#F29A4A', '#FBE3B8']);
     else {
       boot(g, tip[0] + 7, 124, 0.92, 0.12);
       piece(g, '#9CCDE6', U(E(tip[0] - 5, 163, 3, 4.8), E(tip[0] + 15, 167, 3, 4.8)), 0.4);
@@ -1487,10 +1488,10 @@ function drawVisser(g, f) {
       ]),
       0.6
     );
-    head(g, cx + 6, 106, f === 3 ? 0.1 : f === 2 ? -0.08 : 0, {
+    head(g, cx + 6, 106, f === 3 ? 0.1 : f === 2 || big ? -0.08 : 0, {
       skin: [sk, sk2],
-      eyes: bite || f === 3 ? 'wide' : f === 2 || f === 5 ? 'glad' : 'open',
-      mouth: bite ? 'oh' : f === 3 ? 'hm' : f === 2 || f === 5 ? 'laugh' : 'smile',
+      eyes: bite || f === 3 ? 'wide' : f === 2 || f >= 5 ? 'glad' : 'open',
+      mouth: bite ? 'oh' : f === 3 ? 'hm' : f === 2 || f >= 5 ? 'laugh' : 'smile',
       back: (_, r) =>
         piece(
           g,
@@ -1950,9 +1951,9 @@ export const PEOPLE = {
     w: 382,
     h: 300,
     draw: drawVisser,
-    frames: 6,
+    frames: 7,
     size: 1.5,
-    does: ['wait', 'bite', 'fish', 'boot', 'a duck', 'laughs'],
+    does: ['wait', 'bite', 'fish', 'boot', 'a duck', 'laughs', 'big fish'],
     seat: [96, 232],
     line: VISSER_LINE,
     duckAt: VISSER_DUCK

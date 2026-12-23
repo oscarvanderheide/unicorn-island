@@ -7,12 +7,13 @@
 // look from the mockup (zwemzee.html, look B). Anybody may swim in it: she walks in down a smooth slope (shore.js), no snorkel, and
 // swims the crawl (paper.js, the pose 'swim').
 // Whoever swims makes rings on the water, white paper growing in three held steps.
-//   the girl in the ring    paddles round in the shallow west end. A tap: she waves and laughs, the water splashes
-//   the grandpa             floats on his back at the east end, eyes shut. A tap: he blows a fountain like a whale, then
+//   the girl in the ring    paddles round in the shallows. A tap: she tries to dive, and the ring holds: legs in the air,
+//                           and up again with a plop. When the girl swims beside her: she takes hold and is towed along
+//   the grandpa             floats on his back past the diving board, eyes shut. A tap: he blows a fountain like a whale, then
 //                           wiggles his toes and waves
 //   the snorkel boy         swims to and fro far out. A tap: face in, and he is under; only the tip of his snorkel goes
 //                           across the water, then he comes up and blows the water out of it
-//   the seal pup            paddles round the middle. A tap: it rolls over and claps; a tap while it claps and it dives,
+//   the seal pup            paddles round in the west. A tap: it rolls over and claps; a tap while it claps and it dives,
 //                           and comes up again beside her if she is in the water
 //   the rubber duck         a big yellow one to ride. A tap: she climbs on (it squeaks) and sits; the stick, the arrows or a
 //                           finger on the water paddle it about; a tap on her and she slides off into the water
@@ -271,24 +272,144 @@ export function lagoon(S, { y, sand, x0 }) {
   };
   const loop = (x, z, ax, az) => u => [x + Math.cos(u) * ax, z + Math.sin(u) * az];
 
-  // spread out over the bay, with water between them: the ring girl in the shallow west, the raft out from her, the duck and
-  // the pup in the middle, the snorkel boy far out, the grandpa in the east
-  // the girl in the ring: round and round in the west end
-  const kid = swimmer('zwemkind', CARDS4.zwemkind, 150, loop(-8.2, 11.4, 1.1, 0.4), 0.4); // (further out: her loop's north side ran up into the sand)
-  kid.f.onTap = () => {
-    if (kid.mode) return;
+  // spread out over the bay, with water between them: the ring girl in the shallows before the lifeguard, the pup in the
+  // west, the raft out from it, the duck in the middle; the snorkel boy west of the ring girl and the grandpa east of her
+  // the girl in the ring: round and round in the shallows. A tap: she wants to dive, but the ring does not: down goes her head
+  // and up go her legs, kicking, and plop, there she is again. Beside a girl who swims a tap makes her take hold, and she is
+  // towed along (it only pulls when the line is tight) until a tap, or until the girl is out of the water, on a toy or gone
+  const kid = swimmer('zwemkind', CARDS4.zwemkind, 150, loop(5.1, 9.6, 0.7, 0.25), 0.4); // (in the shallows where the lifeguard can see her; the pup has her old place in the west)
+  const LINE = 0.95,
+    EASTMOST = 6.9; // (no further: there floats the grandpa)
+  const towable = (x, z) => {
+    const [lx, lz] = local(x, z);
+    return lx < EASTMOST && inside(lx, lz, 0.4);
+  };
+  const letGo = () => {
+    kid.f.with = null;
     kid.mode = 'wave';
     kid.t = 0;
+    kid.back = true;
+    sfx.hello();
+    splash(kid.f.x, kid.f.z, 8, 1.8, 0.3);
+  };
+  kid.f.onTap = () => {
+    if (kid.mode === 'tow') {
+      if (kid.t > 0.6) letGo();
+      return;
+    }
+    if (kid.mode && kid.mode !== 'back') return;
     kid.taps++;
     kid.look();
-    kid.f.hopV = 1.6;
-    sfx.hello();
-    splash(kid.f.x, kid.f.z, 12, 2.4, 0.3);
+    kid.back = kid.back || kid.mode === 'back';
+    kid.t = 0;
+    if (inWater() && !S.playing() && near(kid.f, 2.2)) {
+      kid.mode = 'tow';
+      kid.tows = (kid.tows || 0) + 1;
+      sfx.giggle();
+      return;
+    }
+    kid.mode = 'dive';
+    sfx.hop();
   };
-  kid.f.act = tick => kid.f.setFrame(kid.mode === 'wave' ? 3 : kid.wait ? 0 : 1 + (Math.floor(tick / 4) % 2));
+  kid.f.act = tick => {
+    const m = kid.mode,
+      two = Math.floor(tick / 2) % 2;
+    kid.f.setFrame(
+      kid.hand > 0
+        ? 4
+        : m === 'dive'
+          ? kid.t < 0.4
+            ? 5
+            : 6 + two
+          : m === 'wave'
+            ? 3
+            : m === 'tow'
+              ? 8
+              : kid.wait
+                ? 0
+                : 1 + (Math.floor(tick / 4) % 2)
+    );
+  };
+  /** her own beats: the dive, the tow, and the way back to where she swims */
+  const stepKid = dt => {
+    const f = kid.f,
+      was = kid.t - dt,
+      cross = q => was < q && kid.t >= q;
+    if (kid.back && (kid.mode === 'wave' || kid.mode === 'back') && S.uni.g.visible) {
+      // just let go, and the unicorn swims up behind: the ring bobs aside, out of its way and out of hers
+      const uni = S.uni,
+        close = [uni, girl].filter(o => Math.abs(f.x - o.x) < 1.1 && Math.abs(f.z - o.z) < 0.7);
+      if (close.length) {
+        if (close.includes(uni)) uni.stay = 2;
+        const st = 1.3 * dt,
+          side = f.x < close.reduce((n, o) => n + o.x, 0) / close.length ? -1 : 1;
+        for (const q of [side, -side])
+          if (towable(f.x + q * st, f.z)) {
+            f.x += q * st;
+            break;
+          }
+      }
+    }
+    if (kid.mode === 'dive') {
+      if (cross(0.4)) {
+        sfx.splash();
+        splash(f.x + f.face * 0.2, f.z, 12, 2.2, 0.2);
+      }
+      if (kid.t > 0.6 && kid.t < 2.3 && Math.floor(kid.t / 0.45) !== Math.floor(was / 0.45))
+        splash(f.x, f.z, 4, 1.6, 0.35);
+      if (kid.t > 2.4) {
+        sfx.pop();
+        kid.mode = 'wave';
+        kid.t = 0;
+        f.hopV = 2;
+        splash(f.x, f.z, 14, 2.6, 0.3);
+      }
+    } else if (kid.mode === 'wave') {
+      if (kid.t > 1.6) {
+        kid.mode = kid.back ? 'back' : null;
+        kid.t = 0;
+      }
+    } else if (kid.mode === 'tow') {
+      const dx = girl.x - f.x,
+        dz = girl.z - f.z,
+        d = Math.hypot(dx, dz);
+      if (!inWater() || S.playing() || S.flying() || d > 2.8) return letGo();
+      if (Math.abs(dx) > 0.12) f.face = Math.sign(dx);
+      // (the unicorn, swimming behind them, keeps a length behind the ring too)
+      const uni = S.uni;
+      f.with = uni; // (a train of three: when she turns, they pass close by each other)
+      if (Math.hypot(uni.x - f.x, uni.z - f.z) < 1.2 && Math.hypot(uni.x - girl.x, uni.z - girl.z) < 3) uni.stay = 2;
+      if (d > LINE) {
+        const st = Math.min(d - LINE, 4 * dt),
+          nx = f.x + (dx / d) * st,
+          nz = f.z + (dz / d) * st;
+        if (!towable(nx, nz)) return letGo();
+        f.x = nx;
+        f.z = nz;
+        if (Math.floor(kid.t / 0.5) !== Math.floor(was / 0.5)) splash(f.x - f.face * 0.4, f.z, 3, 1, 0.1);
+      }
+    } else if (kid.mode === 'back') {
+      const [x, z] = W(kid.way(kid.u)),
+        dx = x - f.x,
+        dz = z - f.z,
+        d = Math.hypot(dx, dz);
+      kid.wait = near(f, 1.3) && d > 0.4 && kid.t < 6;
+      if (kid.wait) return kid.look();
+      if (d < 0.05) {
+        kid.mode = null;
+        kid.back = false;
+        return;
+      }
+      const st = Math.min(d, 0.9 * dt);
+      f.x += (dx / d) * st;
+      f.z += (dz / d) * st;
+      if (Math.abs(dx) > 0.05) f.face = Math.sign(dx);
+    }
+  };
 
-  // the grandpa on his back: hardly moves, turning slowly in the east end
-  const pa = swimmer('drijver', CARDS4.drijver, 178, loop(16.7, 14.4, 0.95, 0.45), 0.1, { face: -1 });
+  // the grandpa on his back: hardly moves, in the shallows east of the girl in the ring (2026-12-23: all three swim where they
+  // show in the lifeguard's picture, for her whistle; the camera does not move for it)
+  const pa = swimmer('drijver', CARDS4.drijver, 178, loop(8.4, 9.3, 0.45, 0.12), 0.1, { face: -1 });
   pa.f.onTap = () => {
     if (pa.mode) return;
     pa.mode = 'spout';
@@ -296,12 +417,13 @@ export function lagoon(S, { y, sand, x0 }) {
     pa.taps++;
     sfx.whoosh();
   };
-  pa.f.act = () => pa.f.setFrame(pa.mode === 'spout' ? 1 : pa.mode === 'wiggle' ? 2 : 0);
+  pa.f.act = () => pa.f.setFrame(pa.hand > 0 ? 3 : pa.mode === 'spout' ? 1 : pa.mode === 'wiggle' ? 2 : 0);
 
-  // the snorkel boy: to and fro across the middle; under water, only the tip of his snorkel goes along
+  // the snorkel boy: to and fro in the shallows; under water, only the tip of his snorkel goes along
   // (a little south-east, Oscar 2026-12-01: he swam right through the dive spot at (7.6, 12.0))
-  const A = [5.1, 17.0],
-    B = [14.6, 15.6];
+  // (and since the lifeguard counts them: in the shallows with the other two, west of them)
+  const A = [2.5, 9.35],
+    B = [3.4, 9.45];
   const fro = u => {
     const k = (1 - Math.cos(u)) / 2;
     return [A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k + Math.sin(u * 2) * 0.06];
@@ -316,10 +438,11 @@ export function lagoon(S, { y, sand, x0 }) {
     sfx.splash();
     splash(boy.f.x, boy.f.z, 8, 1.8);
   };
-  boy.f.act = () => boy.f.setFrame(boy.mode === 'in' ? 1 : boy.mode === 'under' ? 3 : boy.mode === 'up' ? 2 : 0);
+  boy.f.act = () =>
+    boy.f.setFrame(boy.hand > 0 ? 4 : boy.mode === 'in' ? 1 : boy.mode === 'under' ? 3 : boy.mode === 'up' ? 2 : 0);
 
   // the seal pup: round the near side
-  const pup = swimmer('zeehondje', CARDS4.zeehondje, 116, loop(1.6, 10.4, 1.6, 0.5), 0.5, { u: 1 });
+  const pup = swimmer('zeehondje', CARDS4.zeehondje, 116, loop(-7.6, 11.4, 1.6, 0.5), 0.5, { u: 1 });
   pup.f.onTap = () => {
     if (pup.mode === 'clap' && pup.t > 0.3) {
       pup.mode = 'dive';
@@ -342,6 +465,32 @@ export function lagoon(S, { y, sand, x0 }) {
     pup.f.setFrame(pup.mode === 'clap' ? (Math.floor(tick / 2) % 2 ? 1 : 0) : pup.mode === 'dive' ? 2 : 0);
 
   const swimmers = [kid, pa, boy, pup];
+  // hands up! (the lifeguard's whistle, beach2.js) One after the other: the girl in the ring, the grandpa, and last the snorkel
+  // boy, of whom only the hand comes above the water. It lies over whatever they are doing, with a clock of its own, and what
+  // they were doing goes on under it
+  const HANDS = [
+    [kid, 2.1],
+    [pa, 3],
+    [boy, 4]
+  ];
+  const handsUp = () => {
+    for (const [q, at] of HANDS) {
+      q.wantHand = q.hand > 0 ? 0 : at;
+      q.hand = q.hand > 0 ? Math.max(q.hand, 4.5) : 0;
+    }
+  };
+  const stepHands = dt => {
+    for (const [q, at] of HANDS) {
+      if (q.hand > 0) q.hand -= dt;
+      if (!(q.wantHand > 0)) continue;
+      q.wantHand -= dt;
+      if (q.wantHand > 0) continue;
+      q.hand = 6.6 - at; // (all down at the same moment)
+      q.f.hopV = q === pa ? 0 : 1.2;
+      sfx.pop();
+      splash(q.f.x, q.f.z, 5, 1.5, 0.15);
+    }
+  };
   const stepSwimmers = (dt, time) => {
     for (const [i, q] of swimmers.entries()) {
       const f = q.f;
@@ -353,7 +502,7 @@ export function lagoon(S, { y, sand, x0 }) {
         continue;
       }
       q.t += dt;
-      if (q === kid && q.t > 1.8) q.mode = null;
+      if (q === kid) stepKid(dt);
       if (q === pa) {
         if (q.mode === 'spout') {
           if (Math.floor(q.t / 0.4) !== Math.floor((q.t - dt) / 0.4) && q.t < 1.4) {
@@ -397,6 +546,7 @@ export function lagoon(S, { y, sand, x0 }) {
             S.confetti(p.x, p.y, p.z + 0.05, SPLASH, 12, undefined, 2.4);
           }
         } else if (q.mode === 'up' && q.t > 1.5) q.mode = null;
+        if (q.hand > 0) f.sink = 0;
       }
       if (q === pup) {
         if (q.mode === 'clap') {
@@ -584,6 +734,7 @@ export function lagoon(S, { y, sand, x0 }) {
         t = 0;
         rides++;
         from = [girl.x, girl.z];
+        toy.look = [duck.x, duck.z]; // (from the first frame: it looked at the far side of the world for one, and the picture jumped)
         squeak = 0.45;
         sfx.boing();
         setTimeout(() => sfx.peep(), 120);
@@ -602,6 +753,7 @@ export function lagoon(S, { y, sand, x0 }) {
   return {
     pts,
     toy,
+    handsUp,
     /** somebody of this island who may walk into the water (the crab): there, they sit in it up to their middle */
     wade: f => {
       waders.push(f);
@@ -611,7 +763,13 @@ export function lagoon(S, { y, sand, x0 }) {
     toys: {
       zwemkind: {
         f: kid.f,
-        state: () => ({ mode: kid.mode, taps: kid.taps, frame: kid.f.frame, at: [kid.f.x, kid.f.z] })
+        state: () => ({
+          mode: kid.mode,
+          taps: kid.taps,
+          tows: kid.tows || 0,
+          frame: kid.f.frame,
+          at: [kid.f.x, kid.f.z]
+        })
       },
       drijver: { f: pa.f, state: () => ({ mode: pa.mode, taps: pa.taps, frame: pa.f.frame, at: [pa.f.x, pa.f.z] }) },
       snorkelaar: {
@@ -645,6 +803,7 @@ export function lagoon(S, { y, sand, x0 }) {
     /** the camera by the bay: a little lower and closer */
     shot: { name: 'lagune', zone: [x0 - 1.4, 7.4, 21, 24.5], span: 11.5, tall: 6.6, rise: 0.33 },
     step({ dt, time }) {
+      stepHands(dt);
       stepSwimmers(dt, time);
       plank.step(dt);
       float.step(dt, time);

@@ -51,7 +51,18 @@ least where the water wheel is".
   the stream, so it takes fruit up on its east side), two gutters, two crates. All of it stands in one upright plane and the
   fruit is real balls in that plane (`rolling.js`, tried without the game by `t-rolling.mjs`). The old fruit hung a hand
   above the wood (the card's middle was taken for the ball's) and was led from plank to plank.
-- **Crates:** five fill one; full, a tap bursts it. Holding fruit, a tap on a crate only makes the trough wave.
+- **Crates:** five fill one (a coin); a tap opens it, however much is in it (Oscar: "we should be able to open the apple crate always"). Since 2026-12-23 one holds apples and one pears (Oscar: "one crate of
+  apples and one of pears would be nice"). The pears also come from the orchard's pear trees.
+- **Clear that fruit goes on the trough** (2026-12-23, Oscar: "its not clear for my kids they can put the apple on this
+  thing"). Signs with the fruit's picture were tried and refused the same day ("instead of the signs. put on apple on the
+  right gutter. and when we click it it glides to the wheel"). An apple lies ready there behind a peg; a tap and it goes the
+  whole way, as the fifth of the apple crate. The next one lies there once nobody is looking. While fruit is carried the
+  trough hops. A tap on a crate or the wheel with fruit in her hands: she takes it to the trough.
+- **Fruit size** `RUN.r` 0.115 (was 0.15, "too big"); crates lower, so that one sees what is in them. In a bucket the fruit
+  is seen whole: a low lip, no wood in front, and it is lifted only once the bucket is clear of the trough's end.
+- **Sorting** (Claude's idea): the lower gutter tips by itself to the crate of the fruit that comes next, and a gate on the
+  upper one keeps the other kind back until it is empty. A gutter she has touched stays hers for six seconds, so mixing
+  stays possible.
 - **Under a finger** (Claude's idea): loose fruit can be dragged to the trough, besides carried there one by one. Held over
   the trough it stays above the wood and under the finger; loose fruit comes to lie `APART` from the next one.
 - **Upper gutter tilted back** holds a row; the lower one chooses the crate.

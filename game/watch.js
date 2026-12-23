@@ -403,7 +403,19 @@ export function makeWatch(on) {
         const sawIt = () =>
           (on && inside(cam, f.x, y + f.H * 0.5, f.z) && !behind(s, cam, f.x, y + f.H * 0.6, f.z)) ||
           (p.on && inside(cam, p.x, p.y + f.H * 0.5, p.z) && !behind(s, cam, p.x, p.y + f.H * 0.6, p.z));
-        if ((on || p.on) && vis && p.vis && clock - p.since > 0.3 && d > 0.5 && d > 4 * (p.pace || 0) + 0.3 && sawIt())
+        // (what she carries changes hands as her drawing flips when she turns: meant)
+        const hers = (x, z) => Math.hypot(x - s.girl.x, z - s.girl.z) < 0.7,
+          changedHands = s.girl.poseName === 'hold' && f !== s.girl && f !== s.uni && hers(f.x, f.z) && hers(p.x, p.z);
+        if (
+          (on || p.on) &&
+          vis &&
+          p.vis &&
+          clock - p.since > 0.3 &&
+          d > 0.5 &&
+          d > 4 * (p.pace || 0) + 0.3 &&
+          !changedHands &&
+          sawIt()
+        )
           note(
             s,
             'jump',
