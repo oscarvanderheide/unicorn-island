@@ -10,6 +10,8 @@
 //                                                the ground was lost to, and the time the game takes over it)
 // (shut until something is done there, with or without this rule: [set, what the line says, why])
 const SHUT = [['schatkamer', /door trap/, 'the scale stands before it until it is level, and then sinks into the floor']];
+// what is left at the edges of things and is known (2026-12-23), a set: 40 spots more than that is something new she stands in
+const KNOWN = { dorp: 20, wei: 160, kasteel: 150, strand: 60, regenboog: 65 };
 export default async function (t) {
   const only = process.env.SETS ? process.env.SETS.split(',') : null,
     top = +process.env.TOP || 12;
@@ -36,11 +38,12 @@ export default async function (t) {
     into += r.bad;
     console.log(`== ${n}: ${r.spots} spots; in something at ${r.bad} (before ${r.bad0}), riding ${r.badRide}; ground lost behind something ${r.cut} (riding ${r.cutRide}); ${r.ms} ms`);
     for (const l of r.lines) console.log('   into  ' + l);
+    if (r.bad > (KNOWN[n] || 0) + 40) console.log(`   FAIL  she stands in something at ${r.bad} spots, ${KNOWN[n] || 0} is what was left (the "into" lines above say in what)`), fails++;
     for (const l of r.lost.filter(l => !SHUT.some(([s, w]) => s === n && w.test(l)))) console.log('   FAIL  ' + l), fails++;
     for (const l of r.cuts) console.log('   cut   ' + l);
     if (process.env.ALL) for (const l of r.taken) console.log('   taken ' + l);
   }
-  console.log(fails ? `FAIL ${fails} places or doors lost` : 'OK every place and door is still in reach');
+  console.log(fails ? `FAIL ${fails} things wrong` : 'OK every place and door is still in reach');
   console.log('she can stand in something at', into, 'spots');
 }
 function look(name, top) {
