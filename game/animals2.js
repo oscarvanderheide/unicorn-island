@@ -1364,31 +1364,60 @@ function drawPapegaai(g, f) {
 }
 
 // the flamingo: pink, a long bent neck, a pale beak with a dark tip, standing on one leg with the other folded up.
-// 0 stands on one leg, 1 has her head down in the water, 2 has her wings out
+// 0 stands on one leg, 1 has her head down in the water, 2 has her wings out; 3 stands on the other leg, 4 on none, 5 sits where
+// she fell; 6 has her neck in a loose loop and looks at you upside down, 7 thinks how it goes back, 8 pulls, 9 is halfway
 function drawFlamingo(g, f) {
   const p = '#F4A6C4',
     p2 = '#E888AE',
     p3 = '#D9608C',
     leg = '#E58AA6',
     dip = f === 1,
-    open = f === 2;
+    none = f === 4,
+    sits = f === 5,
+    open = f === 2 || none,
+    loop = f >= 6,
+    folded = pts => piece(g, p2, strip(pts, 2.8));
   g.save();
-  g.translate(0, 10);
-  piece(g, leg, C(78, 128, 78, 221, 2.8));
-  piece(g, leg, E(78, 176, 4.2, 4.2));
-  piece(g, leg, E(84, 224.5, 10, 3.5));
-  piece(
-    g,
-    p2,
-    strip(
-      [
+  g.translate(0, sits ? 82 : none ? 2 : 10);
+  if (sits) {
+    // (on her behind, both legs straight out before her)
+    for (const [y, x] of [
+      [122, 136],
+      [130, 142]
+    ]) {
+      piece(g, leg, C(84, y - 4, x, y + 3, 2.8));
+      piece(g, leg, E(x + 2, y - 3, 3.5, 9, 0.2));
+    }
+  } else if (none) {
+    folded([
+      [70, 126],
+      [54, 148],
+      [72, 162]
+    ]);
+    folded([
+      [88, 126],
+      [104, 146],
+      [88, 162]
+    ]);
+  } else {
+    // (the leg she stands on, and the other one folded up)
+    const x = f === 3 ? 86 : 78;
+    if (f === 3)
+      folded([
+        [68, 126],
+        [54, 148],
+        [70, 160]
+      ]);
+    piece(g, leg, C(x, 128, x, 221, 2.8));
+    piece(g, leg, E(x, 176, 4.2, 4.2));
+    piece(g, leg, E(x + 6, 224.5, 10, 3.5));
+    if (f !== 3)
+      folded([
         [88, 126],
         [100, 150],
         [84, 160]
-      ],
-      2.8
-    )
-  );
+      ]);
+  }
   g.save();
   if (dip) {
     g.translate(78, 128);
@@ -1481,6 +1510,73 @@ function drawFlamingo(g, f) {
     piece(g, WHITE, C(125, 217, 119, 221, 5, 4.4), 0.6);
     piece(g, '#4B3D3D', C(116, 222, 110, 221, 3.8, 2.6), 0.5);
     shut(g, 133, 209, 3.6);
+  } else if (loop) {
+    // the neck goes up, round, and through itself: the far end over the near one
+    const half = f === 9,
+      tight = f === 8,
+      hx = half ? 92 : tight ? 130 : 132,
+      hy = half ? 74 : tight ? 58 : 76;
+    piece(
+      g,
+      p,
+      strip(
+        half
+          ? [
+              [100, 98],
+              [120, 84],
+              [130, 62],
+              [122, 38],
+              [104, 30],
+              [90, 42],
+              [90, 60]
+            ]
+          : [
+              [100, 98],
+              [114, 82],
+              [120, 60],
+              [112, 40],
+              [94, 32],
+              [78, 40],
+              [74, 56]
+            ],
+        6
+      )
+    );
+    if (!half)
+      piece(
+        g,
+        p,
+        strip(
+          [
+            [74, 56],
+            [80, 70],
+            [96, 76],
+            [114, tight ? 66 : 74],
+            [hx, hy - 4]
+          ],
+          6
+        )
+      );
+    rot(g, hx, hy, f === 7 ? 0.35 : tight ? -0.2 : 0, () => {
+      // (hanging the wrong way up: the beak above, the eyes below)
+      piece(g, p, E(0, 0, 15, 13.5));
+      piece(g, WHITE, C(0, -4, 1, -13, 6, 5), 0.6);
+      piece(g, '#4B3D3D', C(1, -15, 2, -20, 4, 2.8), 0.5);
+      if (tight)
+        for (const s of [-1, 1])
+          line(g, DARK, 2.2, [
+            [s * 9.5, 2],
+            [s * 4, 4.5],
+            [s * 9.5, 7]
+          ]);
+      else
+        for (const x of [-6.5, 6.5]) {
+          ink(g, '#fff', E(x, 4, 4.8, 5.2));
+          ink(g, DARK, E(x + (f === 7 ? 1.6 : 0), f === 7 ? 1.6 : 4.4, 2.6, 2.9));
+        }
+      cheek(g, -11, -2, 3, 2.2);
+      cheek(g, 11, -2, 3, 2.2);
+    });
   } else {
     piece(
       g,
@@ -1502,7 +1598,10 @@ function drawFlamingo(g, f) {
     );
     piece(g, WHITE, C(125, 24, 134, 28, 5, 4.4), 0.6);
     piece(g, '#4B3D3D', C(136, 30, 134, 38, 4, 2.6), 0.5);
-    eye(g, 118, 20, 3.6);
+    if (none || sits) {
+      ink(g, '#fff', E(118, 20, 5.4, 5.8));
+      ink(g, DARK, E(119, sits ? 21.5 : 20, 2.6, 3));
+    } else eye(g, 118, 20, 3.6);
     cheek(g, 113, 27, 4, 2.8);
   }
   g.restore();
@@ -2268,7 +2367,8 @@ function drawGomvis(g, f) {
 }
 
 // the lollipop snail: a mint snail carrying a pink lollipop with a cream swirl for a shell.
-// 0 out, eyes up; 1 crawls, stretched; 2 hidden in its shell; 3 peeks out again
+// 0 out, eyes up; 1 crawls, stretched; 2 hidden in its shell; 3 peeks out again. At home: 4 its little door open, 5 shut, 6 shut
+// with a light on inside, 7 looks out through the door
 function drawLollyslak(g, f) {
   const m = '#9ED9CF',
     m2 = '#7FC4B8',
@@ -2287,7 +2387,7 @@ function drawLollyslak(g, f) {
       }
       line(g, '#FCF8F1', 7, sp);
     });
-  if (f === 2) {
+  if (f === 2 || f >= 4) {
     piece(
       g,
       m2,
@@ -2301,6 +2401,67 @@ function drawLollyslak(g, f) {
       ])
     );
     shell(84, 76, -0.08);
+    if (f >= 4) {
+      // the round window, and the door with its step
+      const lit = f === 6,
+        arch = (x0, x1, y0, y1) =>
+          S([
+            [x0, y1],
+            [x0, y1],
+            [x0, y0 + 9],
+            [(x0 + x1) / 2, y0],
+            [x1, y0 + 9],
+            [x1, y1],
+            [x1, y1]
+          ]);
+      piece(g, '#FCF8F1', E(84, 58, 14, 14), 0.5);
+      ink(g, lit ? '#FFC92E' : '#6A4E6E', E(84, 58, 10.5, 10.5));
+      if (lit) ink(g, '#FFE98A', E(84, 58, 6, 6));
+      line(g, '#FCF8F1', 2.4, [
+        [84, 47],
+        [84, 69]
+      ]);
+      line(g, '#FCF8F1', 2.4, [
+        [73, 58],
+        [95, 58]
+      ]);
+      piece(g, '#FCF8F1', arch(67, 101, 77, 120), 0.5);
+      if (f === 4 || f === 7) {
+        ink(g, '#4B3546', arch(71, 97, 81, 119));
+        if (f === 7) {
+          piece(g, m, E(84, 112, 9, 8), 0.4);
+          for (const x of [78, 90]) {
+            piece(g, m, C(84 + (x - 84) * 0.5, 108, x, 97, 2.4), 0.3);
+            piece(g, m, E(x, 95, 5, 5), 0.3);
+            eye(g, x, 95, 3.2);
+          }
+        }
+        piece(
+          g,
+          '#B98052',
+          S([
+            [101, 82],
+            [101, 82],
+            [113, 88],
+            [113, 122],
+            [113, 122],
+            [101, 118],
+            [101, 118]
+          ]),
+          0.5
+        );
+      } else {
+        if (lit) ink(g, '#FFE27A', arch(69, 99, 79, 121));
+        ink(g, '#B98052', arch(71, 97, 81, lit ? 117 : 119));
+        for (const x of [79.5, 88.5])
+          line(g, '#9A6840', 1.8, [
+            [x, 87],
+            [x, 116]
+          ]);
+        ink(g, '#F2C65C', E(93, 102, 2.6, 2.6));
+      }
+      piece(g, '#EBDCC0', C(68, 123, 100, 123, 3.6), 0.4);
+    }
     return;
   }
   if (f === 3) {
@@ -2355,17 +2516,53 @@ function drawLollyslak(g, f) {
 }
 
 // the marshmallow lamb: a soft pink marshmallow for a body, a round cream face, a pink puff on its head.
-// 0 stands, 1 and 2 walk, 3 bounces (legs tucked, eyes shut with joy, mouth open)
+// 0 stands, 1 and 2 walk, 3 bounces (legs tucked, eyes shut with joy, mouth open); 4 flat as a pancake, 5 half flat, 6 taller than
+// it was (candy-jokes.js); 7 and 8 walk with its face stuck to the lamb before it, 9 leans back and pulls, 10 the same with a
+// front foot stuck to the ground
 function drawSpekschaap(g, f) {
   const b = '#F8DDE4',
     b2 = '#EBC2CE',
     hoof = '#D9A3B4',
     G = 146,
     joy = f === 3,
-    sw = step(f),
+    stuck = f === 7 || f === 8,
+    pull = f === 9 || f === 10,
+    sw = stuck ? (f === 7 ? 1 : -1) : step(f),
     lift = joy ? -8 : 0,
     foot = joy ? G - 14 : G - 4;
+  if (f === 4) {
+    // (from the camera's side: a round of marshmallow on the grass, its face on top, four hooves sticking out)
+    for (const [x, y] of [
+      [20, 137],
+      [178, 137],
+      [48, 145],
+      [146, 146]
+    ])
+      piece(g, hoof, E(x, y, 9, 5), 0.6);
+    piece(g, b2, E(98, 137, 78, 11));
+    piece(g, b, E(98, 132, 78, 12));
+    piece(g, '#F4A6C4', E(94, 126, 9, 4.5, -0.2), 0.5);
+    piece(g, WHITE, E(132, 127, 33, 11));
+    piece(g, b, U(E(112, 119, 9, 5), E(124, 116.5, 9, 5), E(136, 116, 8, 5)), 0.5);
+    for (const x of [130, 148]) {
+      ink(g, '#fff', E(x, 125, 6.6, 6));
+      ink(g, DARK, E(x, 124, 3, 3.2));
+    }
+    ink(g, '#8A3D4C', E(140, 134, 4, 2));
+    cheek(g, 120, 131, 6, 3);
+    cheek(g, 158, 130, 5, 3);
+    return;
+  }
   g.save();
+  if (f === 5 || f === 6) {
+    g.translate(98, G);
+    g.scale(f === 5 ? 1.1 : 0.86, f === 5 ? 0.6 : 1.2);
+    g.translate(-98, -G);
+  } else if (pull) {
+    g.translate(56, G);
+    g.rotate(-0.13);
+    g.translate(-56, -G);
+  }
   g.translate(0, lift);
   const leg = (x0, x1, col) => {
     piece(g, col, C(x0, 116, x1, foot - lift, 6.5));
@@ -2375,7 +2572,13 @@ function drawSpekschaap(g, f) {
   leg(112 - sw * 4, 112 - sw * 6, b2);
   piece(g, b, E(28, 80, 8, 8));
   leg(54 - sw * 5, 52 - sw * 7, b);
-  leg(100 + sw * 5, 102 + sw * 7, b);
+  if (f === 10) {
+    // (the front foot stays where it is, the marshmallow of its leg gets long)
+    piece(g, b, U(C(104, 112, 128, 136, 7, 3.4), C(128, 136, 142, 152, 3.4, 7)));
+    piece(g, hoof, E(142, 156, 9, 4), 0.6);
+  } else leg(100 + sw * 5, 102 + sw * 7, b);
+  // (stuck: a thick strand of marshmallow from its chest to the one before it)
+  if (stuck) piece(g, b, C(124, 102, 179, 98, 13, 9), 0.5);
   piece(
     g,
     b,
@@ -2394,11 +2597,42 @@ function drawSpekschaap(g, f) {
   );
   piece(g, '#FCECEF', E(80, 64, 32, 4.5), 0.4);
   piece(g, '#F4A6C4', E(128, 58, 13, 6, -0.6));
+  if (stuck) {
+    // its face pressed flat, one cheek up over its eye
+    piece(g, WHITE, U(E(144, 76, 24, 28), E(160, 88, 13, 14)));
+    piece(g, b, U(E(134, 50, 9, 8), E(146, 47, 9, 8), E(156, 52, 7, 7)));
+    for (const [x, r] of [
+      [145, 6.5],
+      [160, 5.5]
+    ]) {
+      ink(g, '#fff', E(x, 69, r, r + 1));
+      ink(g, DARK, E(x - 1.5, 70, r * 0.5, r * 0.55));
+    }
+    cheek(g, 160, 86, 8, 7);
+    line(g, '#8A3D4C', 2.2, arc(150, 97, 4.5, 1.15 * PI, 1.85 * PI));
+    g.restore();
+    return;
+  }
   piece(g, WHITE, E(146, 76, 28, 25));
   piece(g, b, U(E(138, 52, 9, 8), E(150, 49, 9, 8), E(160, 54, 7, 7)));
   if (joy) {
     shut(g, 156, 72, 5);
     piece(g, '#8A3D4C', E(166, 88, 4, 4.5), 0.4);
+  } else if (pull) {
+    line(g, DARK, 2.4, [
+      [150, 67],
+      [158, 71],
+      [150, 75]
+    ]);
+    line(g, '#8A3D4C', 2.4, [
+      [160, 89],
+      [164, 86],
+      [168, 89]
+    ]);
+  } else if (f === 5) {
+    ink(g, '#fff', E(156, 70, 7.5, 10));
+    ink(g, DARK, E(157, 70, 3.6, 5.5));
+    ink(g, '#8A3D4C', E(165, 87, 4, 5));
   } else {
     eye(g, 156, 70, 5);
     smile(g, 166, 86, 4);
@@ -2483,7 +2717,10 @@ export const ANIMALS2 = {
   zeehond: { w: 198, h: 160, draw: drawZeehond, frames: 3, size: 0.8, does: ['lie', 'clap', 'ball'] },
   konijn: { w: 176, h: 176, draw: drawKonijn, frames: 4, size: 0.6, does: ['sit', 'hop', 'land', 'peek'] },
   papegaai: { w: 170, h: 190, draw: drawPapegaai, frames: 3, size: 0.6, does: ['perched', 'wings', 'talk'] },
-  flamingo: { w: 160, h: 250, draw: drawFlamingo, frames: 3, size: 1.15, does: ['one leg', 'head down', 'wings out'] },
+  flamingo: { w: 160, h: 250, draw: drawFlamingo, frames: 10, size: 1.15, does: [
+      ...['one leg', 'head down', 'wings out', 'other leg', 'no leg', 'sits'],
+      ...['neck in a loop', 'thinks', 'pulls', 'halfway']
+    ] },
   pauw: { w: 264, h: 220, draw: drawPauw, frames: 3, size: 1.2, does: ['closed', 'half open', 'fan'] },
   draakje: { w: 240, h: 180, draw: drawDraakje, frames: 4, size: 0.9, does: ['sit', 'smoke ring', 'flame', 'asleep'] },
   zwaan: {
@@ -2511,15 +2748,25 @@ export const ANIMALS2 = {
     size: 0.5,
     does: ['sits', 'wings up', 'wings down', 'peeps']
   },
-  lollyslak: { w: 212, h: 144, draw: drawLollyslak, frames: 4, size: 0.5, does: ['out', 'crawls', 'hidden', 'peeks'] },
+  lollyslak: {
+    w: 212,
+    h: 144,
+    draw: drawLollyslak,
+    frames: 8,
+    size: 0.5,
+    does: ['out', 'crawls', 'hidden', 'peeks', 'door open', 'door shut', 'light on', 'looks out']
+  },
   gomvis: { w: 180, h: 124, draw: drawGomvis, frames: 3, size: 0.4, does: ['swims', 'flips', 'leaps'] },
   spekschaap: {
     w: 196,
     h: 164,
     draw: drawSpekschaap,
-    frames: 4,
+    frames: 11,
     size: 0.7,
-    does: ['stands', 'walk', 'walk', 'bounces']
+    does: [
+      ...['stands', 'walk', 'walk', 'bounces', 'pancake', 'half flat', 'tall'],
+      ...['stuck', 'stuck', 'pulls', 'foot stuck']
+    ]
   },
   duif: { w: 164, h: 140, draw: drawDuif, frames: 4, size: 0.42, does: ['stand', 'pecks', 'wings up', 'wings down'] },
   strandloper: { w: 150, h: 132, draw: drawStrandloper, frames: 4, size: 0.34, does: ['stand', 'run', 'run', 'pecks'] }

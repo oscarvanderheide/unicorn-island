@@ -6,6 +6,7 @@
 //   the beach    the crab (dances, digs in), the gull (flaps up, lands), the turtle (tucks in), the seal (claps, balances a ball)
 import { ANIMALS2 } from './animals2.js';
 import { STORY } from './story.js';
+import { closer } from './candy-jokes.js';
 
 const near = (f, girl, r) => Math.hypot(f.x - girl.x, f.z - girl.z) < r;
 const look = (f, girl) => {
@@ -626,49 +627,119 @@ export function seal(S, x, z, y) {
 }
 
 /* ---------------- the rainbow island ---------------- */
-/** a flamingo on one leg. A tap: it dips its head, then spreads its wings. `friend`: another flamingo, who does the same a moment later */
-export function flamingo(S, x, z, name = 'flamingo') {
+/** a flamingo in the raspberry jelly (`x`, `z` in the set's measure). `kind` 'legs': a tap and she changes legs, and back, faster,
+ *  and then lifts both at once: down she sits, and the jelly wobbles (`splash(x, z)`, set later: candysteps.js). 'neck': she ties
+ *  her neck in a loose loop to look at you upside down, and has to think how it goes back. The other one does the legs along with
+ *  the first, but keeps one down, and flaps its wings at the fall; and when the neck is straight again both flap them */
+export function flamingo(S, x, z, name = 'flamingo', kind = 'legs') {
   const { sfx } = S,
-    f = make(S, 'flamingo', x, z, name);
+    f = make(S, 'flamingo', x, z, name),
+    // [until, drawing]
+    LEGS = [
+      [0.6, 3],
+      [1.15, 0],
+      [1.6, 3],
+      [1.95, 0],
+      [2.3, 4],
+      [4.0, 5],
+      [4.4, 0]
+    ],
+    ALONG = [
+      [0.6, 3],
+      [1.15, 0],
+      [1.6, 3],
+      [2.25, 0],
+      [3.4, 2]
+    ],
+    NECK = [
+      [0.35, 9],
+      [2.3, 6],
+      [3.4, 7],
+      [3.75, 8],
+      [4.0, 6],
+      [4.35, 8],
+      [5.2, 7],
+      [5.6, 9],
+      [5.9, 0],
+      [7.0, 2]
+    ],
+    FLAP = [[1.1, 2]];
   let t = -1,
+    act = null, // which row of drawings it goes through
     shows = 0,
     friend = null,
-    due = -1;
-  const show = () => {
+    due = -1,
+    next = null;
+  const start = row => {
     if (t >= 0) return false;
     t = 0;
-    shows++;
-    sfx.peep();
+    act = row;
     return true;
   };
   f.onTap = () => {
-    if (show() && friend) friend.later(0.45);
+    if (!start(kind === 'legs' ? LEGS : NECK)) return;
+    shows++;
+    sfx.peep();
+    if (kind === 'legs') friend?.later(0.16, 'along');
   };
-  f.act = () => f.setFrame(t < 0 ? 0 : t < 0.9 ? 1 : 2);
-  return {
+  f.act = () => f.setFrame(t < 0 ? 0 : (act.find(([to]) => t < to)?.[1] ?? 0));
+  f.relocate = () => {
+    t = due = -1;
+  };
+  const me = {
     f,
-    later(s) {
+    splash: null,
+    /** the other one does something: in `s` seconds, 'along' or 'flap' */
+    later(s, what) {
       due = s;
+      next = what === 'along' ? ALONG : FLAP;
     },
     pair(o) {
       friend = o;
     },
-    state: () => ({ frame: f.frame, shows }),
+    state: () => ({ frame: f.frame, shows, playing: t >= 0 }),
     step({ dt }) {
       if (due >= 0) {
         due -= dt;
-        if (due < 0) show();
+        if (due < 0) start(next);
       }
       if (t < 0) return;
-      const was = t;
+      const was = t,
+        cross = at => was < at && t >= at;
       t += dt;
-      if (was < 0.9 && t >= 0.9) {
-        f.hopV = 1.8;
+      if (shows && (act === LEGS || act === NECK))
+        closer(S, f, act === NECK ? { reach: 6, span: 4.4, tall: 3.2, rise: 0.18, ly: 0.62 } : { reach: 6, span: 5.4, tall: 3.8, rise: 0.22, ly: 0.4 });
+      if (act === LEGS) {
+        for (const at of [0.6, 1.15, 1.6]) if (cross(at)) sfx.blub();
+        if (cross(1.95)) {
+          f.hopV = 1.1;
+          sfx.squawk();
+        }
+        if (cross(2.3)) {
+          sfx.boing();
+          sfx.splash(0.6);
+          me.splash?.(f.x, f.z);
+          S.confetti(f.x, (f.y || 0) + 0.2, f.z + 0.1, ['#f55485', '#ff94ad', '#c33767'], 14, undefined, 2);
+        }
+        if (cross(4.0)) f.hopV = 1.6;
+      } else if (act === NECK) {
+        if (cross(0.35)) sfx.squeak();
+        if (cross(2.3)) sfx.hum(0.8);
+        if (cross(3.4) || cross(4.0)) sfx.squeeze();
+        if (cross(5.2)) sfx.squeak();
+        if (cross(5.9)) {
+          f.hopV = 1.8;
+          sfx.flutter();
+          friend?.later(0.25, 'flap');
+        }
+      } else if (act === ALONG ? cross(2.25) : was === 0) {
+        f.hopV = 1.6;
         sfx.flutter();
       }
-      if (t > 2.3) t = -1;
+      if (t > act[act.length - 1][0]) t = -1;
     }
   };
+  return me;
 }
 /** the parrot on its perch (`y`: how high the perch is). A tap: it spreads its wings and squawks twice */
 export function parrot(S, x, z, y) {

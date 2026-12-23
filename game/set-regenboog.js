@@ -14,7 +14,7 @@
 //                      rabbit behind. Inside the cake sits the gummy bear in his lemonade (set-taart.js): he needs a sweet
 //                      from each quarter before he can blow the bubble that takes her up inside it (cake-lift.js); the slide
 //                      brings her down onto the garden
-import { hairdos, bubbleGum } from './candy-jokes.js';
+import { hairdos, bubbleGum, atHome, sugarTrail } from './candy-jokes.js';
 import { biscuitGate, cove } from './biscuit-gate.js';
 import {
   THREE,
@@ -969,7 +969,7 @@ export default {
     }
     const live = {
       flamingo: flamingo(S, raspberry[0] - 0.56, raspberry[1] - 0.75),
-      flamingo2: flamingo(S, raspberry[0] + 0.98, raspberry[1] + 0.73, 'flamingo2'),
+      flamingo2: flamingo(S, raspberry[0] + 0.98, raspberry[1] + 0.73, 'flamingo2', 'neck'),
       papegaai: parrot(S, PERCH[0], PERCH[1], PERCH[2]),
       konijn: rabbit(S, HOLES)
     };
@@ -1002,9 +1002,9 @@ export default {
         [-8.4, -10.4]
       ],
       [
-        [-9.2, -1.8],
-        [-6.6, -1.2],
-        [-9.8, -3.0]
+        [-7.9, -1.8],
+        [-6.2, -1.2],
+        [-8.4, -3.0]
       ]
     ]);
     Object.assign(live, {
@@ -1026,14 +1026,15 @@ export default {
           [-10.6, 33.9],
           [-11.4, 32.9]
         ],
-        'baaislak'
+        'baaislak',
+        sugarTrail(S)
       ),
       suikervogels: sugarBirds(S, PERCH_BIRDS, 3),
       lollyslak: lollySnail(S, [
         [-22.2, 21.9],
         [-20.4, 22.3],
         [-21.4, 22.9]
-      ]),
+      ], 'lollyslak', atHome(S)),
       spekschaap1: lambs[0],
       spekschaap2: lambs[1],
       vlinder1: butterfly(S, -6.4, 12.2, 'snoepvlinder1', '#f7a8c8', '#fff0a6'),
@@ -1047,6 +1048,7 @@ export default {
     live.flamingo2.pair(live.flamingo);
     live.flamingo2.f.face = -1;
     const stepCandy = candySteps(S, [live.flamingo.f, live.flamingo2.f]);
+    live.flamingo.splash = stepCandy.fall;
     {
       const p = new THREE.Mesh(facet(new THREE.CylinderGeometry(0.035, 0.04, 1.25, 6)), P('post'));
       p.position.set(PERCH[0], 0.625, PERCH[1]);

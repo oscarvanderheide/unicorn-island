@@ -5,7 +5,8 @@
 //   the monkey             sitting on top of a giant lollipop. A tap: it claps; again: it hangs by one arm and swings; again: it waves
 //   the children           two children of the island dancing round a maypole, a ribbon each. When she comes near they cheer; a tap and they jump
 import { come, run, home } from './sister.js';
-import { CARDS3 } from './cards3.js';
+import { CARDS3, KNOOP } from './cards3.js';
+import { closer } from './candy-jokes.js';
 import { vendor } from './beach2.js';
 import { paper } from './kit.js';
 import { standCard } from './cardfield.js';
@@ -31,7 +32,45 @@ export const alpaca = (S, spots, name = 'alpaca', joke) =>
     },
     joke
   );
-export const candyFloss = (S, x, z) => vendor(S, 'suikerspin', 'spin', x, z, { rest: 0, make: 0, give: 1, wave: 2 });
+/** the candy floss seller. Asked again while she still holds her floss: a tuft of it sticks to the seller's lip, a splendid
+ *  moustache, and it gets a twirl; then it is blown off again */
+export function candyFloss(S, x, z) {
+  const { sfx } = S;
+  let t = -1;
+  const me = vendor(S, 'suikerspin', 'spin', x, z, { rest: 0, make: 0, give: 1, wave: 2 }, {
+      again() {
+        if (t >= 0) return;
+        t = 0;
+        sfx.lick();
+        S.confetti(f.x + 0.2, (f.y || 0) + 1.25, f.z + 0.1, ['#ffb3bd', '#f8c3da', '#ec5f98'], 7, undefined, 1.2);
+      }
+    }),
+    { f, step } = me,
+    act = f.act;
+  // (0.8 s it only has it; then it twirls the end, three times)
+  const twirl = () => t > 0.9 && t < 3.3 && Math.floor((t - 0.9) / 0.4) % 2 === 0;
+  f.act = tick => (t >= 0 ? f.setFrame(twirl() ? 4 : 3) : act(tick));
+  return {
+    ...me,
+    wave: () => (t < 0 ? me.wave() : undefined),
+    state: () => ({ ...me.state(), moustache: t >= 0 }),
+    step(e) {
+      step(e);
+      if (t < 0) return;
+      const was = t;
+      t += e.dt;
+      closer(S, f, { reach: 6, span: 4.8, tall: 3.8, rise: 0.16, ly: 0.75, ax: f.x + 0.5 });
+      for (const at of [0.9, 1.7, 2.5]) if (was < at && t >= at) sfx.squeak();
+      if (was < 3.3 && t >= 3.3) sfx.giggle();
+      if (t > 4.4) {
+        t = -1;
+        sfx.puff();
+        S.confetti(f.x + 0.25, (f.y || 0) + 1.25, f.z + 0.1, ['#ffb3bd', '#f8c3da', '#ec5f98'], 14, undefined, 2);
+        me.wave();
+      }
+    }
+  };
+}
 
 /** every wanderer, so they keep out of one another's way (a calf walked right through her mother the cow) */
 const WANDERERS = [];
@@ -369,8 +408,8 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
   const from = new THREE.Vector3(),
     to = new THREE.Vector3(),
     dir = new THREE.Vector3();
-  const stretch = (m, ang, x, y, z) => {
-    from.set(cx + Math.cos(ang) * 0.12, pole.position.y + TOP - 0.04, cz + Math.sin(ang) * 0.12);
+  const stretch = (m, ang, x, y, z, top = TOP - 0.04) => {
+    from.set(cx + Math.cos(ang) * 0.12, pole.position.y + top, cz + Math.sin(ang) * 0.12);
     to.set(x, y, z);
     dir.subVectors(to, from);
     const L = dir.length();
@@ -389,6 +428,88 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
       k.f.hopV = 3;
     }
     S.confetti(ox, 2.2, oz, ['#f4a6c4', '#f2c65c', '#9ed9cf', '#bba6ea'], 14, S.starGeo, 2.2);
+  };
+  // the first child runs the wrong way round, the second the right way: the ribbons wind round the pole and end in one enormous bow.
+  // Both look at it, everybody turns back, and it comes undone
+  const bow = standCard(KNOOP, 1.25);
+  bow.position.set(cx, y + 0.5, cz + 0.12);
+  bow.visible = false;
+  root.add(bow);
+  const WIND = 3.2,
+    STARE = 1.9,
+    BACK = 2.6,
+    soft = k => k * k * (3 - 2 * k);
+  let knot = -1,
+    knots = 0,
+    wound = 0; // 0 not, 1 all of it round the pole
+  const tangle = () => {
+    if (knot >= 0 || dancing || full >= 0) return;
+    // (she stands where they would run, or the two are not across from each other just now: the cheer)
+    // (they start from wherever they are in their round, opposite each other)
+    if (Math.cos(kids[1].a - kids[0].a) > -0.9 || [girl, S.uni].some(f => f && !f.away && Math.hypot(f.x - ox, f.z - oz) < r + 0.35)) return cheer();
+    knot = 0;
+    for (const k of kids) {
+      k.from = k.a;
+      k.jump = 0;
+    }
+    sfx.giggle();
+  };
+  // the second child has his cheeks full: he says hello and cannot, and a gumball rolls out, and another
+  const GUMS = ['#fa596e', '#ffbd32', '#6acbc0', '#9168cb', '#82b849', '#fc91bd'],
+    gums = GUMS.map(c => {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 9), mat(c, { roughness: 0.3 }));
+      m.castShadow = true;
+      m.visible = false;
+      m.userData.live = true;
+      root.add(m);
+      return { m, t: -1, v: [0, 0, 0] };
+    });
+  let full = -1,
+    nextGum = 0,
+    spat = 0;
+  const hello = () => {
+    if (knot >= 0 || dancing || full >= 0) return;
+    full = 0;
+    kids[1].jump = 0;
+    kids[1].f.walking = false;
+    sfx.hum(0.7);
+  };
+  const OUT = [1.3, 2.5];
+  const spit = () => {
+    const b = gums[nextGum++ % gums.length],
+      f = kids[1].f;
+    b.t = 0;
+    b.m.visible = true;
+    b.m.scale.setScalar(1);
+    b.m.position.set(f.x - bx + f.face * 0.13, (f.y || 0) + 0.58, f.z - bz + 0.1);
+    b.v = [f.face * (0.35 + 0.25 * (nextGum % 2)), 0.9, 0.5 + 0.2 * (nextGum % 2)];
+    spat++;
+    sfx.pop();
+  };
+  const rollGums = dt => {
+    for (const b of gums) {
+      if (b.t < 0) continue;
+      b.t += dt;
+      const p = b.m.position,
+        floor = y + 0.075;
+      b.v[1] -= 7 * dt;
+      p.x += b.v[0] * dt;
+      p.y += b.v[1] * dt;
+      p.z += b.v[2] * dt;
+      if (p.y < floor) {
+        p.y = floor;
+        if (b.v[1] < -0.7) sfx.click();
+        b.v[1] = b.v[1] < -0.5 ? -b.v[1] * 0.45 : 0;
+      }
+      const drag = Math.exp(-0.75 * dt);
+      b.v[0] *= drag;
+      b.v[2] *= drag;
+      if (b.t > 7) b.m.scale.setScalar(Math.max(0.01, 1 - (b.t - 7) * 3));
+      if (b.t > 7.3) {
+        b.t = -1;
+        b.m.visible = false;
+      }
+    }
   };
   let dancing = false,
     joined = false,
@@ -426,7 +547,7 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
       if (!joined) {
         // Wait outside the circle for the loose ends to reach the sisters.
         const ready = run(sister, ox, oz - r, dt, 5);
-        if (Math.abs(kids[0].a) < 0.01 && Math.abs(kids[1].a - Math.PI) < 0.01) {
+        if (knot < 0 && full < 0 && Math.abs(kids[0].a) < 0.01 && Math.abs(kids[1].a - Math.PI) < 0.01) {
           const dx = ox - girl.x,
             dz = oz + r - girl.z,
             d = Math.hypot(dx, dz),
@@ -501,8 +622,24 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
   S.tap(pole, join, 'meiboom');
   S.tap(strips, join);
   for (const k of kids) {
-    k.f.onTap = cheer;
-    k.f.act = tick => k.f.setFrame(k.jump > 0 ? 3 : 1 + (Math.floor(tick / 3) % 2));
+    const i = kids.indexOf(k);
+    k.f.onTap = i ? hello : tangle;
+    k.f.act = tick =>
+      k.f.setFrame(
+        i && full >= 0
+          ? OUT.some(at => full > at - 0.12 && full < at + 0.3)
+            ? 5
+            : full < OUT[1]
+              ? 4
+              : 3
+          : knot > WIND && knot < WIND + STARE
+            ? 6
+            : k.jump > 0
+              ? 3
+              : full >= 0
+                ? 0
+                : 1 + (Math.floor(tick / 3) % 2)
+      );
   }
   const place = (k, rr = r) => {
     k.f.x = ox + Math.cos(k.a) * rr;
@@ -512,16 +649,68 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
   return {
     kids: kids.map(k => k.f),
     pole,
-    state: () => ({ cheers, dancing, rounds, at: kids.map(k => [k.f.x, k.f.z]) }),
+    state: () => ({ cheers, dancing, rounds, knots, knot: knot >= 0, bow: bow.visible, full: full >= 0, spat, at: kids.map(k => [k.f.x, k.f.z]) }),
     step({ dt }) {
       t += dt;
       ball.userData.turn(S, { position: pole.position, rotation: ball.rotation });
       const close = Math.hypot(girl.x - ox, girl.z - oz) < r + 2;
       if (close && !near) cheer();
       near = close;
+      rollGums(dt);
+      if (full >= 0) {
+        const was = full;
+        full += dt;
+        for (const at of OUT) if (was < at && full >= at) spit();
+        closer(S, kids[1].f, { reach: 7, span: 3.5, tall: 2.7, rise: 0.2, ly: 0.3, min: 2.6 });
+        if (was < OUT[1] + 0.4 && full >= OUT[1] + 0.4) {
+          sfx.hello();
+          kids[1].f.hopV = 2.2;
+        }
+        if (full > OUT[1] + 1.5) full = -1;
+      }
+      if (knot >= 0) {
+        const was = knot;
+        knot += dt;
+        wound = knot < WIND ? soft(knot / WIND) : knot < WIND + STARE ? 1 : 1 - soft(Math.min(1, (knot - WIND - STARE) / BACK));
+        const k = Math.min(1, Math.max(0, (wound - 0.45) / 0.5));
+        bow.visible = k > 0.02;
+        bow.scale.setScalar(Math.max(0.02, knot > WIND && knot < WIND + 0.4 ? 1 + 0.12 * Math.sin(((knot - WIND) / 0.4) * Math.PI) : k));
+        bow.userData.turn(S, { position: bow.position, rotation: bow.rotation });
+        closer(S, { x: ox, z: oz }, { reach: 8, span: 6.8, tall: 5, rise: 0.26, ly: 0.7 });
+        if (was < WIND && knot >= WIND) {
+          sfx.squeeze();
+          sfx.boing();
+        }
+        if (was < WIND + 0.7 && knot >= WIND + 0.7) sfx.nope();
+        if (was < WIND + STARE && knot >= WIND + STARE) sfx.whirr();
+        if (knot >= WIND + STARE + BACK) {
+          knot = -1;
+          knots++;
+          wound = 0;
+          bow.visible = false;
+          for (const q of kids) q.a = q.from;
+          cheer();
+        }
+        kids[0].f.with = knot >= 0 ? kids[1].f : null;
+      }
       kids.forEach((k, i) => {
         k.jump = Math.max(0, k.jump - dt);
-        if (joined || k.jump <= 0 || (close && !joined)) {
+        if (knot >= 0) {
+          // (each its own way round, the one inside the other, closer to the pole as the ribbon gets shorter)
+          const s = i ? 1 : -1,
+            running = knot < WIND || knot > WIND + STARE;
+          k.a = k.from + s * wound * Math.PI * 2;
+          place(k, r - wound * 0.3 + s * 0.2 * Math.min(1, wound * 6));
+          k.f.lift = 0;
+          k.f.walking = running;
+          if (running) k.f.face = (-Math.sin(k.a) >= 0) === (s > 0 === knot < WIND) ? 1 : -1;
+          else k.f.face = k.f.x < ox ? 1 : -1;
+        } else if (full >= 0) {
+          // (the other one stands and looks at it)
+          k.f.walking = false;
+          if (!i) k.f.face = kids[1].f.x > k.f.x ? 1 : -1;
+        }
+        else if (joined || k.jump <= 0 || (close && !joined)) {
           if (!dancing && !close) k.a += dt * 0.9;
           else if (!joined) {
             const goal = i * Math.PI;
@@ -539,7 +728,8 @@ export function children(S, cx, cz, r = 1.35, y = 0) {
         const hx = k.f.x - Math.cos(k.a) * 0.14 - bx,
           hz = k.f.z - Math.sin(k.a) * 0.14 - bz,
           hy = (k.f.y || 0) + HAND * (i ? 0.9 : 1);
-        stretch(ribbons[i], k.a, hx, hy, hz);
+        // (wound round the pole, it comes off lower down, out of the bow)
+        stretch(ribbons[i], k.a, hx, hy, hz, TOP - 0.04 - wound * (TOP - 1.1));
       });
       // the two loose ones hang down the pole, swaying a little
       for (const j of [2, 3]) {

@@ -1006,10 +1006,8 @@ export function vendor(S, who, item, x, z, fr, o = {}) {
           it.z = h.z + 0.05;
           it.floatY = it.y = h.y - 0.15;
           it.face = girl.face;
-          if (o.card) {
-            o.card(it);
-            it.with = girl;
-          }
+          it.with = girl;
+          o.card?.(it);
           it.g.visible = true;
         } else it.g.visible = false;
       }

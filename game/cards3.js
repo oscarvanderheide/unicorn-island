@@ -1290,12 +1290,13 @@ function drawSuikerspin(g, f) {
   } else if (f === 1) {
     arm(g, dress, sk, [cx - 18, 140], [cx + 36, 136], [cx + 86, 120], 10);
     floss(g, cx + 94, 78, 0.9);
-  } else arm(g, dress, sk, [cx - 18, 140], [cx - 48, 104], [cx - 40, 62], 10);
-  head(g, cx + 4, 86, f === 2 ? -0.1 : 0, {
+  } else if (f === 2) arm(g, dress, sk, [cx - 18, 140], [cx - 48, 104], [cx - 40, 62], 10);
+  else if (f === 3) arm(g, dress, sk, [cx - 18, 140], [cx - 44, 158], [cx - 30, 176], 10);
+  head(g, cx + 4, 86, f === 2 ? -0.1 : f === 3 ? 0.05 : f === 4 ? -0.08 : 0, {
     skin: [sk, sk2],
     r: 38,
     ear: true,
-    eyes: f === 2 ? 'glad' : 'open',
+    eyes: f === 2 || f === 4 ? 'glad' : 'open',
     mouth: f === 2 ? 'laugh' : 'smile',
     back: (_, r) => piece(g, curl2, U(E(-12, 2, r + 4, r + 2), E(-r - 4, 22, 14, 14), E(-r + 6, 36, 13, 13))),
     top: (_, r) => {
@@ -1321,8 +1322,34 @@ function drawSuikerspin(g, f) {
       ])
         line(g, curl2, 1.8, arc(a, b, 6, 0.9 * PI, 1.9 * PI, 4));
     },
-    front: () => piece(g, '#F2C65C', E(-6, -38, 6, 5), 0.5)
+    front: () => {
+      piece(g, '#F2C65C', E(-6, -38, 6, 5), 0.5);
+      if (f < 3) return;
+      // the moustache: a tuft of floss either side of the nose, the ends curled up
+      piece(
+        g,
+        '#EC5F98',
+        U(
+          E(8, 21, 10, 7.5),
+          E(25, 21, 10, 7.5),
+          C(4, 22, -14, 21, 7, 5.5),
+          C(28, 22, 45, 20, 7, 5.5),
+          C(-14, 21, -23, 11, 5.5, 4),
+          C(45, 20, 53, 9, 5.5, 4),
+          E(-20, 6, 4.5, 4.5),
+          E(49, 5, 4.5, 4.5)
+        ),
+        0.8
+      );
+      for (const [x, y] of [
+        [2, 20],
+        [30, 20]
+      ])
+        line(g, '#F9A9C8', 2.4, arc(x, y, 5, PI, 1.8 * PI, 4));
+    }
   });
+  // (twirling its end, one hand up beside her face)
+  if (f === 4) arm(g, dress, sk, [cx - 18, 140], [cx - 50, 130], [cx - 24, 95], 10);
 }
 
 // the alpaca: fluffy cream wool, a long neck, pompom ears, a lilac blanket with pink tassels.
@@ -1562,6 +1589,30 @@ function drawAlpaca(g, f) {
   g.restore();
 }
 
+/** the maypole's ribbons in a knot: wound round the pole, and one enormous bow */
+export const KNOOP = {
+  w: 260,
+  h: 230,
+  draw(g) {
+    const R = '#e98f8f',
+      M = '#9ed9cf';
+    for (let i = 0; i < 6; i++)
+      piece(g, i % 2 ? M : R, C(116, 18 + i * 36, 144, 28 + i * 36, 8), 0.5);
+    // (the two ends hang down, then the loops, then the knot itself)
+    piece(g, M, strip([[122, 122], [96, 160], [100, 200], [82, 214]], 9), 0.6);
+    piece(g, R, strip([[138, 122], [164, 158], [158, 196], [178, 212]], 9), 0.6);
+    for (const [d, c, c2] of [
+      [-1, R, '#d47676'],
+      [1, M, '#7fc4b8']
+    ]) {
+      const X = x => 130 + d * x;
+      piece(g, c, S([[X(4), 106], [X(40), 62], [X(92), 50], [X(116), 82], [X(112), 126], [X(84), 150], [X(40), 134], [X(4), 118]]));
+      ink(g, c2, S([[X(28), 106], [X(56), 82], [X(88), 76], [X(98), 98], [X(88), 122], [X(56), 122]]));
+    }
+    piece(g, '#F2D86B', S([[112, 92], [148, 92], [152, 112], [148, 132], [112, 132], [108, 112]]));
+  }
+};
+
 /** the alpaca's bubble of gum: a round of thin pink paper with a shine */
 export const KAUWBEL = {
   w: 100,
@@ -1667,7 +1718,8 @@ function drawAapje(g, f) {
 }
 
 // a child of the island: a boy with dark curls, a yellow shirt, mint dungarees.
-// 0 stands, 1 and 2 walk, 3 jumps for joy, both arms up
+// 0 stands, 1 and 2 walk, 3 jumps for joy, both arms up; 4 says hello with both cheeks full, 5 and out comes a gumball;
+// 6 does not understand it, a hand on his curls
 function drawKind(g, f) {
   const cx = 90,
     [sk, sk2] = SKIN.brown,
@@ -1679,6 +1731,8 @@ function drawKind(g, f) {
     shoe2 = '#C93C48';
   const s = f === 1 ? 1 : f === 2 ? -1 : 0,
     jump = f === 3,
+    full = f === 4 || f === 5,
+    puzzled = f === 6,
     up = jump ? -12 : 0;
   g.save();
   g.translate(0, up);
@@ -1690,6 +1744,7 @@ function drawKind(g, f) {
     leg(g, dung, shoe, [cx + 10, 190], [cx + 10 + s * 8, 212], [cx + 10 + s * 14, 230], 10.5);
   }
   if (jump) arm(g, shirt2, sk2, [cx + 16, 128], [cx + 30, 100], [cx + 36, 70], 8.5, 8.5);
+  else if (full) arm(g, shirt2, sk2, [cx + 16, 128], [cx + 44, 122], [cx + 56, 92], 8.5, 8.5);
   else arm(g, shirt2, sk2, [cx + 16, 128], [cx + 20 + s * 6, 152], [cx + 22 + s * 12, 176], 8.5, 8.5);
   piece(
     g,
@@ -1734,13 +1789,14 @@ function drawKind(g, f) {
   );
   for (const x of [cx - 15, cx + 15]) ink(g, '#F2C65C', E(x, 142, 2.6, 2.6));
   if (jump) arm(g, shirt, sk, [cx - 16, 128], [cx - 34, 100], [cx - 36, 68], 9, 9);
+  else if (puzzled) arm(g, shirt, sk, [cx - 16, 128], [cx - 52, 108], [cx - 40, 62], 9, 9);
   else arm(g, shirt, sk, [cx - 16, 128], [cx - 18 - s * 6, 152], [cx - 16 - s * 12, 178], 9, 9);
   head(g, cx + 2, 76, jump ? -0.1 : 0, {
     skin: [sk, sk2],
     r: 40,
     ear: true,
     eyes: jump ? 'glad' : 'open',
-    mouth: jump ? 'laugh' : 'smile',
+    mouth: jump ? 'laugh' : full ? 'none' : puzzled ? 'oh' : 'smile',
     back: (_, r) =>
       piece(
         g,
@@ -1753,6 +1809,23 @@ function drawKind(g, f) {
           ].map(([a, b]) => E(a, b, 16, 15))
         )
       ),
+    front: () => {
+      if (!full) return;
+      // (as round as two apples)
+      for (const [x, y, r] of [
+        [-9, 26, 20],
+        [40, 23, 18]
+      ]) {
+        piece(g, sk, E(x, y, r, r - 1), 0.6);
+        ink(g, 'rgba(240,120,140,.5)', E(x, y + 2, r * 0.55, r * 0.45));
+      }
+      if (f === 5) ink(g, MOUTH, E(17, 27, 6, 6.5));
+      else
+        line(g, MOUTH, 2.8, [
+          [13, 26],
+          [21, 26]
+        ]);
+    },
     top: () =>
       piece(
         g,
@@ -2195,7 +2268,7 @@ export const CARDS3 = {
     // (the top of her head in each drawing: lying down it is at the right)
     heads: [[324, 66], [324, 66], [222, 8], [324, 66], [324, 66], [230, 6], [222, 6], [324, 60], [324, 60]]
   },
-  suikerspin: { w: 300, h: 340, draw: drawSuikerspin, frames: 3, size: 1.75, does: ['spin', 'give', 'wave'] },
+  suikerspin: { w: 300, h: 340, draw: drawSuikerspin, frames: 5, size: 1.75, does: ['spin', 'give', 'wave', 'moustache', 'twirls it'] },
   spin: { w: 70, h: 110, draw: drawSpin, frames: 1, size: 0.38, does: ['candy floss'] },
   alpaca: {
     w: 200,
@@ -2210,5 +2283,12 @@ export const CARDS3 = {
     ]
   },
   aapje: { w: 160, h: 200, draw: drawAapje, frames: 4, size: 0.85, does: ['sit', 'clap', 'hang', 'wave'] },
-  kind: { w: 180, h: 260, draw: drawKind, frames: 4, size: 1.1, does: ['stand', 'walk', 'walk', 'cheer'] }
+  kind: {
+    w: 180,
+    h: 260,
+    draw: drawKind,
+    frames: 7,
+    size: 1.1,
+    does: ['stand', 'walk', 'walk', 'cheer', 'cheeks full', 'a gumball', 'puzzled']
+  }
 };

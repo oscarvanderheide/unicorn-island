@@ -7,6 +7,7 @@
 //   marshmallow lambs graze on the cake garden's lawn (candy.js wanderer): a tap and they bounce, bleat and trot after her a bit
 import { ANIMALS2 } from './animals2.js';
 import { wanderer } from './candy.js';
+import { lambJokes } from './candy-jokes.js';
 
 const ease = k => k * k * (3 - 2 * k);
 
@@ -88,8 +89,8 @@ export function sugarBirds(S, perches, n = 3, name = 'suikervogel') {
   };
 }
 
-/** the lollipop snail: `spots` [x, z] in the set's measure, which it crawls between */
-export function lollySnail(S, spots, name = 'lollyslak') {
+/** the lollipop snail: `spots` [x, z] in the set's measure, which it crawls between; `joke` (candy-jokes.js): what a tap does */
+export function lollySnail(S, spots, name = 'lollyslak', joke) {
   const { girl, sfx } = S,
     P = spots.map(p => S.at(p)),
     f = S.figure(name, ANIMALS2.lollyslak);
@@ -105,12 +106,15 @@ export function lollySnail(S, spots, name = 'lollyslak') {
     hides++;
     sfx.click();
   };
-  f.onTap = hide;
-  f.act = tick => f.setFrame(hid >= 0 ? (hid < 3.2 ? 2 : 3) : f.walking ? (Math.floor(tick / 6) % 2 ? 1 : 0) : 0);
+  const act = joke?.(f);
+  f.onTap = () => (act && hid < 0 ? act.tap() : hide());
+  if (act) f.relocate = act.off;
+  f.act = tick => f.setFrame(act?.frame(tick) ?? (hid >= 0 ? (hid < 3.2 ? 2 : 3) : f.walking ? (Math.floor(tick / 6) % 2 ? 1 : 0) : 0));
   return {
     f,
-    state: () => ({ hides, hidden: hid >= 0 && hid < 3.2, at: [f.x, f.z] }),
+    state: () => ({ hides, hidden: hid >= 0 && hid < 3.2, at: [f.x, f.z], ...act?.state() }),
     step({ dt }) {
+      if (act?.step(dt)) return;
       if (hid >= 0) {
         f.walking = false;
         hid += dt;
@@ -141,5 +145,9 @@ export function lollySnail(S, spots, name = 'lollyslak') {
 
 /** marshmallow lambs: one wanderer each, with its own grazing spots in the set's measure */
 export function marshLambs(S, herds) {
-  return herds.map((spots, i) => wanderer(S, ANIMALS2.spekschaap, spots, 'spekschaap' + (i + 1), () => S.sfx.bleat()));
+  // (the first goes flat, the second is sticky: candy-jokes.js)
+  const jokes = lambJokes(S);
+  return herds.map((spots, i) =>
+    wanderer(S, ANIMALS2.spekschaap, spots, 'spekschaap' + (i + 1), () => S.sfx.bleat(), jokes[i])
+  );
 }
