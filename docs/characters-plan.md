@@ -169,9 +169,12 @@ animal really does, a step further with the next tap, than a prank with a prop; 
   gnawed was drawn and taken out: nobody could see it between the stalks). The sheep's poodle cut stays out: the alpaca does hairdos.
 - Cow: `wear.lik` in `kids.js`, for both sisters, every hat and outfit; flat again after 22 s. While she is milked or the bottle is out she does not
   lick. The calf startles itself instead of falling on its bottom.
-- Turnip: at the south end of the farmer's row, `TURNIP_AT` in `fieldfolk.js`. It stops by itself when she walks off, after 12 s without a tap, or
+- Turnip: at the lane's end of the farmer's field, `TURNIP_AT` in `fieldfolk.js` (the field moved from the corn's edge to the farm on
+  2026-12-23, Oscar: "it should be more on the farm area itself. like he's working the field"). It stops by itself when she walks off, after 12 s without a tap, or
   when a film starts. Out of the ground it lies there until she has been far away for a while; a new one takes two and a half minutes to grow
-  (his answer meanwhile is a wave). Without a unicorn the last one to pull is a field mouse out of the corn: the goat lives on the mountain.
+  (his answer meanwhile is a wave). Without a unicorn the last one to pull is a field mouse from between the rows: the goat lives on the mountain.
+- **Corn propper** (`steuner`, `cornprop.js`, 2026-12-23), Claude's answer to Oscar's "doing something completely useless but funny" at the
+  start of the corn: see his row in `characters.md`. Test: `t-wei-cornfolk.mjs`.
 - Tests: `t-wei-grap.mjs` (strips of pictures), `t-wei-break.mjs` (broken off halfway, `NOUNI=1`).
 - The same day the characters of beach, candy island, snow, castle and village were checked for close looks that start without a tap. Two did:
   the sunbather's shuffle (it starts because she stands in the sun) and the alpaca shaking its hairdo loose. Both are gone. What still moves the

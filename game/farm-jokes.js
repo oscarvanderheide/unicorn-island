@@ -719,14 +719,13 @@ export function proud(S, p) {
 }
 
 /* ---------------- the farmer and the enormous turnip ---------------- */
-/** o: { farmer (the figure), home: [x, z], at: [x, z] the turnip, y, act (his hoeing: tick => frame), hoeAt, mouseFrom, sisterFrom } in
- *  the set's measure. One tap, one more to pull: he, she, her sister, and then her unicorn; who has no unicorn yet gets the
- *  field mouse out of the corn. The last one does it. She walks off: they stop */
+/** o: { farmer (the figure), at: [x, z] the turnip, y, act (his hoeing: tick => frame), mouseFrom, sisterFrom } in the set's
+ *  measure. He leaves his hoe standing where he was at work, and goes back to it. One tap, one more to pull: he, she, her sister, and then her unicorn; who has no unicorn yet gets the
+ *  field mouse from between the rows. The last one does it. She walks off: they stop */
 export function enormousTurnip(S, o) {
   const { girl, sfx } = S,
     f = o.farmer,
     [tx, tz] = S.at(o.at),
-    [hx, hz] = S.at(o.home),
     [mx, mz] = S.at(o.mouseFrom),
     DOWN = -0.86,
     turnip = S.figure('raap', TURNIP),
@@ -735,11 +734,13 @@ export function enormousTurnip(S, o) {
     SPOT = { boer: tx + 0.62, girl: tx + 1.32, zus: tx + 1.95, uni: tx + 2.72, muis: tx + 2.34 };
   [turnip.x, turnip.z] = [tx, tz - 0.03];
   turnip.floatY = turnip.y = o.y + DOWN;
-  [hoe.x, hoe.z] = S.at(o.hoeAt);
   hoe.g.visible = mouse.g.visible = false;
+  hoe.with = f; // (he pulls it out of the soil again where it stands)
   [mouse.x, mouse.z] = [mx, mz];
   S.solid({ x: o.at[0], z: o.at[1], r: 0.34 });
-  let phase = null, // walk, heave, wait, join, pop, sat, cheer, home
+  let hx = f.x,
+    hz = f.z, // (where he was hoeing)
+    phase = null, // walk, heave, wait, join, pop, sat, cheer, home
     t = 0,
     crew = 0, // how many pull
     pulls = 0,
@@ -847,6 +848,8 @@ export function enormousTurnip(S, o) {
       return void sfx.hello();
     }
     if (!phase) {
+      [hx, hz] = [f.x, f.z];
+      [hoe.x, hoe.z] = [hx - 0.4, hz + 0.1];
       to('walk');
       return void sfx.hello();
     }
@@ -870,6 +873,7 @@ export function enormousTurnip(S, o) {
       if (help === 'muis') {
         [mouse.x, mouse.z] = [mx, mz];
         mouse.g.visible = true;
+        mouse.hopV = 2.4;
         sfx.squeak();
       } else sfx.neigh();
     }
@@ -928,7 +932,7 @@ export function enormousTurnip(S, o) {
         }
       } else if (grown < 1) grown = Math.min(1, grown + dt / 150);
       if (mouse.g.visible && (!phase || phase === 'home') && phase !== 'join') {
-        // home into the corn
+        // home between the rows
         if (go(S, mouse, mx, mz, 2.2, dt)) {
           mouse.g.visible = false;
           help = null;

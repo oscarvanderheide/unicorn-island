@@ -870,7 +870,7 @@ const WATCH = {
   // (2026-12-23: a fir among the firs, on the beech clearing's east side between two ways. He was in the wood by the east
   // way, where a bush and the pines hid him)
   bos: [0.0, -39.2],
-  // (2026-12-23: in the open at the corn's edge, below the farmer's row; he was in the corn, and nobody saw him)
+  // (2026-12-23: in the open at the corn's edge, by the ewe's patch; he was in the corn, and nobody saw him)
   wei: [49.9, 4.6],
   strand: [50.35, 38.35], // (at the big dune's foot, beside the sandpipers he watches: 2026-12-22)
   regenboog: [171.45, 74.73], // (by the flamingos' pond at the town's east bend: set-regenboog.js)
@@ -890,8 +890,9 @@ const HIDES = {
     [-13.1, -11.2]
   ],
   wei: [
-    // (two bales on the farm's lawn, one by the lane and one by the hay heap, the boat by the giant's lawn)
-    [56.15, -1.27],
+    // (two bales on the farm's lawn, one by the hedge south of the gate and one by the hay heap, the boat by the giant's
+    // lawn; the first stood where the farmer's field is now)
+    [54.35, 4.73],
     [60.95, 4.13],
     [102.25, 4.73]
   ],

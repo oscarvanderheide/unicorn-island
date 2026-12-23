@@ -104,9 +104,11 @@ in the source. It was not played through, so a row can be wrong in the detail.
 | peacock (erfpauw) | opens its fan; the next tap it rattles and turns right round, fluffy behind first | own |
 | sheep schaap, schaap2 | wool flies off, shorn | own ⧉ |
 | lamb (lam) | leaps, goes along | own |
+| its mother at the gate (schaap, while the lamb is lost) | calls; thinks of the lamb among the corn only when tapped, never by herself (Oscar, 2026-12-23) | job |
 | pig (varken) | oinks, shakes off mud | thin |
 | otter | knocks with its pebble, dives | own |
-| farmer (boer) | the enormous turnip: he pulls, then she, her sister and the unicorn (or a field mouse) behind him, one more a tap; out it comes and all sit down | own |
+| farmer (boer) | hoes his way along the furrow of his own turnip field, just inside the gate. A tap: the enormous turnip: he pulls, then she, her sister and the unicorn (or a field mouse) behind him, one more a tap; out it comes and all sit down | own |
+| corn propper (steuner) | on the grass by the village's bridge, before the corn: holds up a stalk that does not need it. A tap: waves with one hand and it sinks down on him; the next: tiptoes off, it leans after him and he runs back; the next: the tassel makes him sneeze, he sits on his bottom, it stands by itself, and he goes and holds it up again (`cornprop.js`) | own |
 | football boys (spits, keeper) | real football: they pass, wait for her, she keeps the ball (2026-12-22) | own |
 | baker, painter, flute player, gardener | a bun; the painter: her portrait, first a duck in her own hair and dress (then a nose, then all askew), the next tap a lovely one in what she wears, then a picture of the painter's own in three taps (2026-12-23); a concert; wakes up | own |
 | scarecrow and its three birds | their own game | own |

@@ -123,6 +123,7 @@ const KIND = {
     'kerstman',
     'waarzegster',
     'boer',
+    'steuner',
     'spits',
     'keeper'
   ],

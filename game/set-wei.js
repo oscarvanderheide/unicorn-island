@@ -25,7 +25,9 @@ import { wanderer } from './candy.js';
 import { CARDS3 } from './cards3.js';
 import { ANIMALS } from './animals.js';
 import { ANIMALS2 } from './animals2.js';
-import { fieldFolk, TURNIP_AT } from './fieldfolk.js';
+import { fieldFolk, TURNIP_AT, TURNIP_FIELD } from './fieldfolk.js';
+import { TOPS, ploughed } from './turnipfield.js';
+import { cornProp } from './cornprop.js';
 import { trampoline } from './trampoline.js';
 import {
   THREE,
@@ -815,6 +817,10 @@ export default {
       );
     // the pens' grass a little paler, laid into the farm's ground by the planting below (nothing grows on it)
     laid.push(PASTURE, PADDOCK);
+    {
+      const { x, z } = TURNIP_FIELD;
+      laid.push(rect(x[0], z[0], x[1], z[1]));
+    }
 
     /* ---------------- things ---------------- */
     let bake = null; // the farmhouse's cake game (bakeui.js): a tap on the house, she goes to its door and makes a cake; it stands on a little table left of the door
@@ -1000,6 +1006,7 @@ export default {
     // the mountain's monkeys, on its west half and over the chasm; the east half is the goat's (monkeys.js)
     const troop = monkeys(S, { low: T1W, high: T2W, Y0: H_GRASS, Y1: H_T1, Y2: H_T2, goat: () => field.geit.f });
     const meadowFolk = () => Object.values(field);
+    root.add(ploughed(TURNIP_FIELD, TURNIP_AT, G));
     const stepFieldFolk = fieldFolk(S, G);
     const TRAMP = [16.7, 7.65];
     const tramp = trampoline(S, TRAMP[0], G(...TRAMP), TRAMP[1]); // the farm's trampoline in the yard, on the southern lawn (trampoline.js)
@@ -1019,7 +1026,7 @@ export default {
     // the meadow's flowers, wheat and dandelion clocks: cut-paper cards that turn to the camera, every one can be picked (cardfield.js)
     const flora = cardField(
       S,
-      { lavender: LAVENDER, poppy: POPPY, wheat: WHEAT, dandelion: DANDELION, alpenrose: ALPENROSE, gentian: GENTIAN },
+      { lavender: LAVENDER, poppy: POPPY, wheat: WHEAT, dandelion: DANDELION, alpenrose: ALPENROSE, gentian: GENTIAN, knol: TOPS },
       bunch
     );
     const TABLE = [23.6, -12.4];
@@ -1164,6 +1171,16 @@ export default {
         }
       };
     });
+    // the farmer's field: young turnips in rows, and the enormous one among them (fieldfolk.js)
+    {
+      const RT = rng(485);
+      for (const x of TURNIP_FIELD.rows)
+        for (let z = TURNIP_FIELD.z[0] + 0.45; z < -2.9; z += 0.52) {
+          const px = x + (RT() - 0.5) * 0.06,
+            pz = z + (RT() - 0.5) * 0.1;
+          flora.add('knol', px, G(px, pz) + 0.04, pz, { scale: 0.85 + RT() * 0.3 });
+        }
+    }
     const flies = {
       vlinder1: butterfly(S, -12.4, 1.0, 'w1'),
       vlinder2: butterfly(S, 6.0, 2.4, 'w2', '#bba6ea', '#f6efe2'),
@@ -1206,12 +1223,6 @@ export default {
             pz = z + (RC() - 0.5) * 0.12;
           if (inPoly(CORNP, px, pz) && !open(px, pz)) corn.add('mais', px, H_GRASS, pz, { scale: 0.88 + RC() * 0.22 });
         }
-      // A short row of seedlings in the turned earth under the farmer's hoe.
-      const soil = paper('#b08b5e');
-      root.add(slab(blob(4.22, -3.25, 0.35, 1.18, 482, 24, 0.08), 0.018, 0.025, soil, soil));
-      // and a mound round the enormous turnip at its end (farm-jokes.js)
-      root.add(slab(blob(...TURNIP_AT, 0.66, 0.36, 483, 24, 0.08), 0.022, 0.025, soil, soil));
-      for (const z of [-4.02, -3.62, -2.8, -2.45]) corn.add('mais', 4.23, 0.02, z, { scale: 0.29 });
       corn.build();
     }
     // the field's own ground: a darker, furrowed green under the corn
@@ -1316,6 +1327,8 @@ export default {
     // (the bale lies against the strawberry patch's gate until she pushes it off: picnicfood.js)
     const BALE_HOME = S.gear.strawgate ? [12.6, -9.8] : [10.0, -11.1],
       rollBale = bale(S, BALE_HOME, { hay: [HAY[0], HAY[1], 0.8], onHay: () => hay.burst(0) });
+    // by the bridge, before the corn: somebody who holds up a stalk of it (cornprop.js)
+    const prop = cornProp(S, [-11.7, -0.45], corn);
     const hens = cornHens(S, NEST, corn);
     const bunny = cornBunny(S, BUNNY, corn);
     // the first time, with the egg: the lamb is lost in the corn, and its mother calls at the gate in the hedge. Bring her
@@ -1486,7 +1499,7 @@ export default {
       patch('poppy', -2.6, 9.0, 1.4, 0.5, 14);
       patch('poppy', 2.9, -8.4, 0.9, 0.6, 10);
       patch('lavender', 21.6, 2.6, 0.65, 1.1, 18);
-      patch('poppy', 10.1, -3.7, 0.75, 1.2, 18);
+      patch('poppy', 11.3, -7.45, 1.0, 0.35, 12); // (the far end of the farmer's field)
       // the basin under the mountain: poppies on its west side, lavender round the tarn's south
       patch('poppy', 52.2, 3.4, 1.0, 0.7, 14);
       patch('lavender', 57.4, 0.9, 0.9, 0.5, 12);
@@ -1876,6 +1889,7 @@ export default {
         rollBale.step(e);
         for (const b of yardBales) b.step(e);
         hens.step(e);
+        prop.step(e);
         bunny.step(e);
         theKite.step(e);
         lambFlower.step();
@@ -1949,6 +1963,7 @@ export default {
         fles: calfBottle,
         rolbaal: rollBale,
         kippen: hens,
+        steun: prop,
         maiskonijn: bunny,
         konijnen: rabbits,
         lamzoek: { state: () => ({ lost: lambLost.lost(), at: lambLost.at() }) },
@@ -2072,7 +2087,7 @@ export default {
         start: [W[0] + 3.6, W[1] - 0.3],
         landing: [-13.7, 2.55],
         corn: CLEAR,
-        farmer: [5.65, -2.35],
+        farmer: [12.0, -0.95], // (on the lane, before his field)
         football: [26.6, 4.4],
         cross: [6.0, 0.4], // (the ewe's patch)
         gap: [GATE[0] - 1.5, GATE[1] + 0.2], // (before the gate, on the patch's side)
