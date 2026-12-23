@@ -42,6 +42,7 @@ import {
   edgeDist,
   edgeMat,
   whiteEdge,
+  facet,
   grassMap,
   grassBump,
   clamp
@@ -74,7 +75,7 @@ import { weiLand, shoreThrough, inset, BACK } from './lands.js';
 import { giant, ZED } from './giant.js';
 import { lick, learnToMoo, mudRoll, wildLap, layEgg, dustBath, climb, proud } from './farm-jokes.js';
 import { MUDPIG, RUNPIG, YARDHEN } from './farmcards.js';
-import { hopWay, curtain } from './gorge.js';
+import { hopWay, curtain, waterPaper } from './gorge.js';
 import { eastCam } from './eastcam.js';
 import { flowerCave } from './flowercave.js';
 import { ropeBridge, crags, waterSlide } from './peak.js';
@@ -225,6 +226,75 @@ export default {
         }
       return HEDGE[HEDGE.length - 1][0];
     };
+    /* ---------------- the gorge's line and its stream ---------------- */
+    // (docs/islands/wei-east-plan.md) Its middle line bends a little, so its far end is not seen from its mouth; it is a
+    // little narrower in the middle. The rock on each side is cut in pieces of different heights, a ragged skyline, each
+    // reaching back to (and a little into) the sea.
+    const GC = [
+        [32.6, 0.45],
+        [36.4, 0.2],
+        [39.2, -0.5],
+        [42.0, -0.9],
+        [44.6, -0.7],
+        [46.2, -0.5],
+        [47.6, -0.45]
+      ],
+      CURTAIN_X = 45.9,
+      ARCH = 5.1; // (the arch's top; it is 0.9 thick, the slab's skirt)
+    const gcz = x => {
+      if (x <= GC[0][0]) return GC[0][1];
+      for (let i = 0; i < GC.length - 1; i++)
+        if (x <= GC[i + 1][0]) {
+          const k = ss((x - GC[i][0]) / (GC[i + 1][0] - GC[i][0]));
+          return GC[i][1] + (GC[i + 1][1] - GC[i][1]) * k;
+        }
+      return GC[GC.length - 1][1];
+    };
+    const ghw = x => 1.38 - 0.16 * Math.sin(((x - 33) / 14) * Math.PI),
+      gN = x => gcz(x) - ghw(x),
+      gS = x => gcz(x) + ghw(x),
+      edge = (f, xa, xb) => {
+        const out = [];
+        for (let x = xa; x < xb; x += 0.2) out.push([x, f(x)]);
+        out.push([xb, f(xb)]);
+        return out;
+      };
+    // The stream lies in a bed cut into the land, lower than the grass, with a real bank: from the pool under the waterfall
+    // through the gorge, out of its mouth in a bend round the rock's foot, and over a sill into the sea in a cove there. (Oscar,
+    // 2026-12-24, of a blue strip with a straight end that lay on the grass: "looks weird, and the land turns into water
+    // abruptly"). `BED`: its outline from the shore up along the rock, round the pool, and back down the west bank. The rock
+    // stands in it on both sides of the gorge
+    const WATER = -0.15,
+      BED = [
+        [33.9, 5.0],
+        [33.8, 3.2],
+        [33.9, 2.1],
+        ...edge(x => gS(x) + 0.3, 34.2, 46.0),
+        [46.5, 0.9],
+        [47.0, 0.55],
+        [47.25, 0.0],
+        [47.28, -0.6],
+        [47.1, -1.2],
+        [46.8, -1.9],
+        ...edge(x => gN(x) - 0.3, 33.4, 46.4).reverse(),
+        [33.0, -1.25],
+        [32.68, -0.9],
+        [32.45, -0.3],
+        [32.36, 0.4],
+        [32.3, 1.0],
+        [32.05, 1.8],
+        [31.75, 2.6],
+        [31.7, 3.4],
+        [31.85, 4.2],
+        [31.75, 4.9]
+      ],
+      coastAt = ([x, z]) =>
+        SAND0.reduce((b, p, k) => (Math.hypot(p[0] - x, p[1] - z) < Math.hypot(SAND0[b][0] - x, SAND0[b][1] - z) ? k : b), 0),
+      coastE = coastAt([33.6, 5.9]),
+      coastW = coastAt([31.65, 5.6]),
+      // the whole stream, closed along the shore
+      STREAM = [...BED, ...SAND0.slice(coastE, coastW + 1).reverse()],
+      fromStream = (x, z) => (inPoly(STREAM, x, z) ? 0 : edgeDist(STREAM, x, z));
     // The farm's ground: soft swells, no terraces (Oscar: the terraced ridge "feels .... weird and random"). The bank rises
     // from the ewe's patch to the hedge; behind it the land swells up to the windy knoll in the north-west (about 2), lies
     // level on a shelf for the farmhouse and the trampoline, and falls gently to the south shore and east to the valley,
@@ -269,7 +339,8 @@ export default {
             m =
               ss((x - (hx - 1.5)) / 1.4) *
               ss((33.2 + 3.6 * ss((-z - 6) / 2) - x) / 3.6) *
-              ss((edgeDist(SAND0, x, z) - 0.4) / 2.6);
+              ss((edgeDist(SAND0, x, z) - 0.4) / 2.6) *
+              (x > 28 ? ss((fromStream(x, z) - 0.2) / 2.2) : 1);
           h = m > 0 ? rawFarm(x, z) * m : 0;
         }
         HF[i * GN[1] + k] = h;
@@ -327,38 +398,6 @@ export default {
       0.12
     );
     /* ---------------- the gorge: the one way through the mountains east of the farm ---------------- */
-    // (docs/islands/wei-east-plan.md) Its middle line bends a little, so its far end is not seen from its mouth; it is a
-    // little narrower in the middle. The rock on each side is cut in pieces of different heights, a ragged skyline, each
-    // reaching back to (and a little into) the sea.
-    const GC = [
-        [32.6, 0.45],
-        [36.4, 0.2],
-        [39.2, -0.5],
-        [42.0, -0.9],
-        [44.6, -0.7],
-        [46.2, -0.5],
-        [47.6, -0.45]
-      ],
-      CURTAIN_X = 45.9,
-      ARCH = 5.1; // (the arch's top; it is 0.9 thick, the slab's skirt)
-    const gcz = x => {
-      if (x <= GC[0][0]) return GC[0][1];
-      for (let i = 0; i < GC.length - 1; i++)
-        if (x <= GC[i + 1][0]) {
-          const k = ss((x - GC[i][0]) / (GC[i + 1][0] - GC[i][0]));
-          return GC[i][1] + (GC[i + 1][1] - GC[i][1]) * k;
-        }
-      return GC[GC.length - 1][1];
-    };
-    const ghw = x => 1.38 - 0.16 * Math.sin(((x - 33) / 14) * Math.PI),
-      gN = x => gcz(x) - ghw(x),
-      gS = x => gcz(x) + ghw(x),
-      edge = (f, xa, xb) => {
-        const out = [];
-        for (let x = xa; x < xb; x += 0.2) out.push([x, f(x)]);
-        out.push([xb, f(xb)]);
-        return out;
-      };
     // [outline, height]: north, then south, west to east
     const RIDGES = [
       [
@@ -375,15 +414,13 @@ export default {
       [[...edge(gS, 37.6, 42.2), [42.4, 4.4], [39.4, 5.6], [37.4, 6.1]], 4.6],
       [[...edge(gS, 41.8, 45.4), [45.5, 4.3], [43.4, 4.3], [41.6, 4.7]], 4.0],
       // (the last one ends with the arch: out of the waterfall it is open to the south at once)
-      [[...edge(gS, 45.2, 46.2), [45.7, 1.7], [45.0, 3.2]], 4.9],
+      [[...edge(gS, 45.2, 46.45), [46.3, 1.2], [45.7, 1.9], [45.0, 3.2]], ARCH - 0.2],
       // a few higher crags on top, so the skyline is not a row of tables
       [blob(39.6, -7.6, 1.5, 1.8, 4731, 24, 0.12), 6.6],
       [blob(46.4, -8.6, 1.2, 2.2, 4732, 24, 0.12), 7.0],
       [blob(39.8, 3.2, 1.2, 1.1, 4733, 24, 0.12), 5.5],
       [blob(35.0, -6.6, 1.1, 1.4, 4734, 24, 0.12), 5.0]
     ].map(([pts, h]) => ({ pts, h }));
-    // the stream between them
-    const GORGE = [...edge(gN, 32.6, 46.9), ...edge(gS, 32.6, 46.9).reverse()];
     // the mountain's tiers (each [outline, height]): the first in two halves with a chasm between them (the rope bridge
     // crosses it), the second on each half (two rock pillars stand in the chasm between them), the third on the west half,
     // and the top on that. A climbing wall up each face (below)
@@ -405,7 +442,10 @@ export default {
       NEST_AT = [51.2, -14.7];
     const onRock = (x, z, m = 0) =>
       [...RIDGES.map(r => r.pts), ...TIERS.map(t => t[0])].some(q => inPoly(q, x, z) || (m && edgeDist(q, x, z) < m));
-    root.add(slab(SAND, H_GRASS, 0.87, MEADOW, edgeMat)); // (no beach round the meadow: the grass goes right to the water. Oscar: "i dont think we even need a coastline for meadow")
+    // (the land with the stream's bed cut out of it)
+    const nearest = p => SAND.reduce((b, q, k) => (Math.hypot(q[0] - p[0], q[1] - p[1]) < Math.hypot(SAND[b][0] - p[0], SAND[b][1] - p[1]) ? k : b), 0),
+      CUT = [...SAND.slice(0, nearest(SAND0[coastE]) + 1), ...BED, ...SAND.slice(nearest(SAND0[coastW]))];
+    root.add(slab(CUT, H_GRASS, 0.87, MEADOW, edgeMat)); // (no beach round the meadow: the grass goes right to the water. Oscar: "i dont think we even need a coastline for meadow")
     {
       const CAP = paper('#b7bf72'),
         MOSS = paper('#a9b878');
@@ -413,30 +453,68 @@ export default {
         root.add(slab(pts, h, h + 0.9, P(i % 2 ? 'rock2' : 'rock'), P(i % 2 ? 'rock' : 'rock2')));
         root.add(slab(inset(pts, 0.3), h + 0.01, 0.01, CAP, CAP));
       });
-      // the stream: pale water a little under the grass, foam round each stone (the stones are hopWay's, below)
-      root.add(slab(GORGE, H_GRASS + 0.012, 0.012, P('water'), whiteEdge)); // (over the meadow's sheet, which runs under it)
+      // the stream: a bed of pale gravel, and the water in it, which leaves a strip of the gravel dry along the west bank. At
+      // the shore its edge is running water: it falls over the sill into the sea
+      root.add(slab(STREAM, WATER - 0.02, 0.5, P('#d8cbb0'), P('#c9b99a')));
+      const wet = STREAM.map(([x, z], i) => {
+          const west = x < 33.3 && z > -1.3 && z < 5.2;
+          return west ? [x + 0.2 + 0.07 * Math.sin(i * 1.9), z] : [x, z];
+        }),
+        fallMat = waterPaper();
+      root.add(slab(wet, WATER, 0.6, P('water'), fallMat));
+      // foam where it falls, and a few boulders the stream has rolled down: at the bend, and on both sides of the sill
+      const foam = paper('#fbfdfc', { extra: { emissive: '#dff2f7', emissiveIntensity: 0.35 } }),
+        shore = SAND0.slice(coastE, coastW + 1);
+      for (let i = 0; i < 9; i++) {
+        const p = shore[Math.round((i / 8) * (shore.length - 1))],
+          m = new THREE.Mesh(facet(new THREE.IcosahedronGeometry(0.1 + ((i * 5) % 4) * 0.03, 1)), foam);
+        m.position.set(p[0] + 0.05 * Math.sin(i * 3), -0.52, p[1] + 0.14);
+        root.add(m);
+      }
+      [
+        [31.72, 5.32, 0.3, 0.24, 0],
+        [31.42, 5.05, 0.2, 0.15, 1],
+        [32.12, 2.05, 0.24, 0.2, 1],
+        [32.3, 2.36, 0.15, 0.12, 0],
+        [33.0, -1.05, 0.22, 0.2, 0],
+        [33.25, 5.55, 0.26, 0.22, 1]
+      ].forEach(([x, z, w, h, c], i) => {
+        const m = new THREE.Mesh(facet(new THREE.IcosahedronGeometry(1, 1)), P(c ? 'rock' : 'rock2'));
+        m.scale.set(w, h, w * 0.85);
+        m.rotation.y = i * 1.3;
+        m.position.set(x, WATER + h * 0.35, z);
+        m.castShadow = m.receiveShadow = true;
+        root.add(m);
+      });
       TIERS.forEach(([pts, h], i) => {
         root.add(slab(pts, h, h + 0.9, P(i % 2 ? 'rock2' : 'rock'), P(i % 2 ? 'rock' : 'rock2')));
         root.add(slab(inset(pts, 0.25), h + 0.01, 0.01, i === TIERS.length - 1 ? MOSS : CAP, CAP));
       });
       root.add(slab(TARN, H_GRASS + 0.02, 0.02, P('water'), whiteEdge));
       // the arch the curtain pours off, from rock to rock over the gorge
-      const ax0 = CURTAIN_X - 0.45,
-        ax1 = CURTAIN_X + 0.4;
-      root.add(
-        slab(
-          [
-            [ax0, gN(ax0) - 0.6],
-            [ax1, gN(ax1) - 0.6],
-            [ax1, gS(ax1) + 0.6],
-            [ax0, gS(ax0) + 0.6]
-          ],
-          ARCH,
-          0.9,
-          P('rock2'),
-          P('rock')
-        )
-      );
+      const ax0 = CURTAIN_X + 0.04,
+        ax1 = CURTAIN_X + 0.56;
+      const over = m => [
+        [ax0, gN(ax0) - m],
+        [ax1, gN(ax1) - m],
+        [ax1, gS(ax1) + m],
+        [ax0, gS(ax0) + m]
+      ];
+      root.add(slab(over(0.6), ARCH, 0.9, P('rock2'), P('rock')));
+      // the fall's water comes from up there: a spring at the foot of the ridge's highest crag, a brook over the ridge's
+      // grass, a step down onto the arch, along it, and over its edge
+      root.add(slab(over(0.02), ARCH + 0.03, 0.03, P('water'), whiteEdge));
+      const up = [
+          [46.5, -6.6],
+          [46.2, -5.6],
+          [46.6, -4.4],
+          [46.25, -3.0],
+          [46.2, gN(46.2) + 0.02]
+        ],
+        step = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 5.62 - ARCH), fallMat);
+      root.add(slab(ribbon(up, 0.5, 477), 5.6 + 0.04, 0.03, P('water'), whiteEdge));
+      step.position.set(46.2, (5.62 + ARCH) / 2, gN(46.2) + 0.05);
+      root.add(step);
     }
     S.sea({ land: [SAND], wavesUnderLand: true, x0: -34, x1: 92, z0: -52, z1: 38, deep: [230, 180, 0, 0], fine: 1.8 });
 
@@ -452,13 +530,13 @@ export default {
         return [x, gcz(x) + (i % 2 ? 0.1 : -0.08), 0.37];
       }),
       H_GRASS + 0.09,
-      { notes: TWINKLE, seed: 4800, reach: 0.95, mats: [P('stone'), P('rock')], depth: 0.2, width: 1.1 }
+      { notes: TWINKLE, seed: 4800, reach: 1.1, mats: [P('stone'), P('rock')], depth: 0.4, width: 1.1 }
     );
     S.guide((ix, iz, own) => (own ? (gorgeWay.guide(ix, iz) ?? pillarWay.guide(ix, iz)) : null));
-    S.floor(H_GRASS, GORGE).fn = () => null;
+    S.floor(H_GRASS, STREAM).fn = () => null;
     // the mountain's two treats on the way up (peak.js): a rope bridge over the chasm between the first tier's halves, and
     // two rock pillars to hop across between the second's (the floors before the rock's, so they count there)
-    const bridge = ropeBridge(S, [53.2, -7.5], [56.3, -7.5], H_T1);
+    const bridge = ropeBridge(S, [53.2, -7.5], [56.3, -7.5], H_T1, { ledges: [T1W, T1E] });
     const pillarWay = hopWay(
       S,
       [
@@ -552,7 +630,7 @@ export default {
             [24.6, -1.2],
             [28.2, -1.0],
             [31.2, -0.6],
-            [33.4, -0.45]
+            [32.2, 0.2]
           ],
           0.9
         ],
@@ -568,8 +646,8 @@ export default {
       ],
       GORGE_TRACK = [
         [29.8, -0.4],
-        [31.4, 0.2],
-        [32.8, 0.45]
+        [31.2, 0.2],
+        [32.3, 0.42]
       ],
       // the farmyard, trodden all over before the farmhouse
       YARD = blob(22.6, -13.0, 7.2, 5.0, 431, 48, 0.05);
@@ -599,45 +677,7 @@ export default {
     ]);
     for (const [line, w] of FARM_TRACKS) laid.push(ribbon(line, w, 433));
     laid.push(YARD, NOTCHES[1].flare, NOTCHES[2].flare);
-    // the brook: the gorge's stream, out of its mouth and south along the rock's foot to the sea (it never crosses the track)
-    const BROOK = [
-      [32.75, 0.9],
-      [32.9, 2.2],
-      [33.2, 3.4],
-      [33.3, 4.05]
-    ];
-    {
-      // Follow the actual shore across the width of the mouth.
-      const bank = x => {
-        let z = 3.5;
-        while (z < 8 && inPoly(SAND, x, z)) z += 0.01;
-        return z;
-      };
-      BROOK[BROOK.length - 1][1] = bank(33.3);
-      const pts = ribbon(BROOK, 0.55, 476);
-      for (const p of pts) if (p[1] > 3.5 && p[1] > bank(p[0]) - 0.18) p[1] = bank(p[0]);
-      const lip = Array.from({ length: 12 }, (_, i) => {
-        const x = 33.04 + i * 0.048;
-        return [x, bank(x)];
-      });
-      root.add(
-        slab(
-          [
-            ...lip,
-            ...lip
-              .slice()
-              .reverse()
-              .map(([x, z]) => [x, z - 0.12])
-          ],
-          0.013,
-          0.91,
-          P('water'),
-          P('water')
-        )
-      );
-      root.add(slab(pts, H_GRASS + 0.014, 0.014, P('water'), whiteEdge));
-      laid.push(pts);
-    }
+    laid.push(STREAM);
 
     // the farm's ground: one sheet of paper over the grid, its trodden ways painted into it a paler green, lit by its own
     // slopes so the swells show
@@ -671,7 +711,7 @@ export default {
           const h = HF[i * GN[1] + k],
             x = G0[0] + i * GD,
             z = G0[1] + k * GD;
-          if (h !== h || !inPoly(SAND, x, z)) continue;
+          if (h !== h || !inPoly(SAND, x, z) || (x > 31 && fromStream(x, z) < 0.03)) continue;
           id[i * GN[1] + k] = pos.length / 3;
           pos.push(x, h + 0.005, z);
           uv.push(x, -z);
@@ -1202,7 +1242,7 @@ export default {
             colour, with tufts at their feet; none where it would hide her on a path.
        Every patch is placed by hand here; only the places inside a patch are left to chance. */
     const rocky = (x, z, m = 0.35) =>
-      onRock(x, z, m) || [GORGE, TARN].some(q => inPoly(q, x, z) || edgeDist(q, x, z) < m);
+      onRock(x, z, m) || [STREAM, TARN].some(q => inPoly(q, x, z) || edgeDist(q, x, z) < m);
     const bare = (x, z) =>
       inPoly(GRASS, x, z) &&
       edgeDist(GRASS, x, z) > 0.35 &&
@@ -1477,6 +1517,9 @@ export default {
       [53.0, -15.0, H_TOPM, 2]
     ])
       for (let i = 0; i < n; i++) golden.push([cx + (i - n / 2) * 0.28 + R() * 0.1, h + 0.02, cz - R() * 0.25]);
+    // (and in two clumps on the stream's west bank, a step back from the way)
+    for (const [x, z] of [[31.85, 1.75], [31.62, 2.15], [31.5, 1.8], [31.5, 3.75], [31.62, 4.15], [31.35, 4.1]])
+      golden.push([x, H_GRASS, z]);
     for (const [x, y, z] of golden) flora.add('wheat', x, y, z, { scale: 0.75 + R() * 0.2 }); // (golden grass: wheat gone wild)
     // wild flowers in patches: poppies on the corn's ragged margin, as along a real field's edge; poppies on the knoll's
     // slope, lavender by the farmhouse's west wall and on the farm's south slope (every one picked, as before)
@@ -1625,20 +1668,68 @@ export default {
       KLOOF = { name: 'kloof', zone: [26.0, -3.6, CURTAIN_X, 3.2], ...FARMPIC, pad: 0, hold: true },
       VIEW = { name: 'uitzicht', zone: [CURTAIN_X, -4.9, 52.5, 3.4], ...BASIN, pad: 0, hold: true };
     const eastView = eastCam(S, { mid: gcz, arch: [46.2, -0.5], farm: FARMPIC, basin: BASIN });
-    // turning round halfway, the stones behind her are below the picture: a tap at her feet, or nearer than she is, takes
-    // her two stones back
-    const stonesBack = (x, z) => {
+    // a tap in the gorge: she goes to the stone nearest to where the finger points, wherever on the picture that is, on the
+    // water, a rock wall or a flower; on the waterfall or past it she goes on through it (Oscar, 2026-12-24: with a trackpad
+    // "it's hard to get onto the stone in the waterfall"). A tap at her own feet or nearer the camera: a stone back
+    const gorgeTap = (cx, cy, hit, onHer) => {
       const gx = girl.x - OX,
         gz = girl.z - OZ,
-        back = eastView.state().goal ? 1 : -1;
-      if (gx < 33.2 || gx > 46.6 || Math.abs(gz - gcz(gx)) > 0.6 || Math.abs(z - girl.z) > 1.5) return false;
-      if ((x - girl.x) * back < -0.12) return false;
-      const to = gx + back * 2;
-      S.walkThen(to + OX, gcz(to) + OZ, () => {});
-      return true;
+        out = eastView.state().goal ? -1 : 1; // (which way the camera looks: 1 east, -1 west)
+      if (S.playing() || Math.abs(girl.y || 0) > 1 || gz < -4.9 || gz > 4.6 || gx < 30.5 || gx > 53.5) return false;
+      if (gx < 32.4 && Math.abs(gz - gcz(gx)) > 1.6) return false;
+      const { from, to } = S.fingerRay(cx, cy),
+        at = k => [0, 1, 2].map(i => from[i] + to[i] * k - [OX, 0, OZ][i]),
+        toCurtain = (CURTAIN_X + OX - from[0]) / to[0],
+        c = at(toCurtain),
+        far = hit ? Math.hypot(...[0, 1, 2].map(i => hit.point.toArray()[i] - from[i])) : 1e9,
+        // (the finger is on the water, or on what is seen through it)
+        onFall =
+          toCurtain > 0 &&
+          toCurtain < far + 0.3 &&
+          c[1] > -0.2 &&
+          c[1] < ARCH &&
+          Math.abs(c[2] - gcz(CURTAIN_X)) < ghw(CURTAIN_X) + 0.15,
+        k = to[1] < -0.01 ? (H_GRASS + 0.09 - from[1]) / to[1] : 1e9,
+        p = k < far ? at(k) : hit ? [hit.point.x - OX, hit.point.y, hit.point.z - OZ] : null,
+        go = (x, z) => {
+          S.walkThen(x + OX, z + OZ, () => {});
+          return 'hold';
+        };
+      if (gx > CURTAIN_X + 0.7) {
+        // in the basin: only the waterfall itself is the way back in
+        if (!onFall || onHer) return false;
+        const x = p && p[0] < CURTAIN_X - 0.5 ? clamp(p[0], 41, 45.4) : 42.4;
+        return go(x, gcz(x));
+      }
+      const stones = gorgeWay.stones,
+        near = x => stones.reduce((b, q, i) => (Math.abs(q.x - x) < Math.abs(stones[b].x - x) ? i : b), 0),
+        mine = near(gx),
+        feet = S.onScreen(girl.x, girl.y || 0, girl.z);
+      if (onHer) {
+        if (gx < 32.4) return go(stones[0].x, stones[0].z);
+        const q = stones[mine + out];
+        return q ? go(q.x, q.z) : out > 0 ? go(51.4, -1.2) : go(30.8, 0.2);
+      }
+      // (nothing under the finger, or the finger far up on the rock: as far as it goes that way)
+      let x = p ? p[0] : out > 0 ? 99 : 0;
+      // (the rock and the flowers right beside the fall, too: from halfway they hang before it)
+      if (out > 0 && (onFall || (x > CURTAIN_X - 1.7 && p && p[1] > 0.5))) x = Math.max(x, CURTAIN_X + 2);
+      if (gx < 32.4 && x < 32.6) return false;
+      if (x > CURTAIN_X + 1.2) {
+        // through the water: to the spot on the grass if that is where the finger is, else to where the mountain is seen
+        const ok = theCurtain.state().open > 0.8 && p && p[0] > 47.4 && p[0] < 53 && Math.abs(p[2] + 0.8) < 2.6 && S.heightAt(p[0] + OX, p[2] + OZ) === H_GRASS;
+        return ok ? go(p[0], p[2]) : go(51.4, -1.2);
+      }
+      if (x < 32.6) {
+        const h = p && p[0] > 24 ? S.heightAt(p[0] + OX, p[2] + OZ) : null;
+        return h !== null && Math.abs(h) < 1 ? go(p[0], p[2]) : go(29.6, 0);
+      }
+      let i = near(x);
+      if (i === mine) i = clamp(mine + (cy > feet[1] - 6 ? -out : out), 0, stones.length - 1);
+      return go(stones[i].x, stones[i].z);
     };
     // the waterfall over the gorge's end (gorge.js)
-    const theCurtain = curtain(S, CURTAIN_X, gN(CURTAIN_X) - 0.05, gS(CURTAIN_X) + 0.05, H_GRASS + 0.01, ARCH - 0.9);
+    const theCurtain = curtain(S, CURTAIN_X, gN(CURTAIN_X) - 0.05, gS(CURTAIN_X) + 0.05, WATER + 0.02, ARCH + 0.03);
     // the island's ways, for a tap further off than she can see her way to (the whole of the gorge is in its picture)
     S.routes(
       [
@@ -1679,7 +1770,7 @@ export default {
       [51.0, T3, H_T2, H_T3, 630],
       [52.2, TOPM, H_T3, H_TOPM, 640]
     ].map(([x, poly, y0, y1, seed]) =>
-      climbWall(S, { x, face: faceAt(poly, x), faceOf: q => faceAt(poly, q), y0, y1, seed })
+      climbWall(S, { x, face: faceAt(poly, x), faceOf: q => faceAt(poly, q), y0, y1, seed, shot: { dist: 9.5, fov: 42 } })
     );
     const LEVELS = [H_GRASS, H_T1, H_T2, H_T3, H_TOPM];
     {
@@ -1742,18 +1833,87 @@ export default {
       walls.forEach((w, i) =>
         S.tap(
           w.hit,
-          () => {
+          hit => {
             if (S.playing()) return;
             const l = here();
             if (l <= i) upTo(i + 1);
-            else downTo(i);
+            // (from the ledge above: the wall's top rung is right under her feet on the picture. Only well down it means down)
+            else if (!hit?.point || hit.point.y < LEVELS[l] - 0.9) downTo(i);
+            else S.walkThen(hit.point.x, w.top[1], () => {});
           },
           'klimwand' + (i + 1)
         )
       );
+      // up on a ledge, where the finger is on the picture says what it is for (Oscar, 2026-12-24: "once we are on a higher
+      // platform, it's really difficult to click in the right places to proceed. It often happens that I suddenly go back
+      // down"). On her own ledge: walk there. Towards the next way up, or anywhere on it: she takes it (over the bridge or
+      // the pillars, or up the wall). Down only when the finger is well below her feet, on ground that lies below her
+      const NEXT = [
+        null,
+        { x: 54.75, z: -7.5, y: H_T1 + 0.4 },
+        { x: 55.0, z: -11.5, y: H_T2 + 0.3 }
+      ];
+      S.screenTap((cx, cy, hit, onHer) => {
+        if (gorgeTap(cx, cy, hit, onHer)) return 'hold';
+        if (onHer) return false;
+        const l = here();
+        if (S.playing() || l === 0 || !onMountain(girl.x, girl.z)) return false;
+        const tall = Math.min(innerWidth, innerHeight),
+          feet = S.onScreen(girl.x, girl.y || 0, girl.z),
+          p = hit?.point,
+          h = p ? S.heightAt(p.x, p.z) : null,
+          below = cy > feet[1] + tall * 0.09,
+          other = () => !!upSide[l] && (upSide[l] === 'west') !== westHalf();
+        // her own ledge, this half of it or the other
+        if (p && h !== null && Math.abs(h - LEVELS[l]) < 0.4 && Math.abs(p.y - LEVELS[l]) < 0.4) {
+          const there = () => S.walkThen(p.x, p.z, () => {});
+          if ((l === 1 || l === 2) && p.x < S.at([54.75, 0])[0] !== westHalf())
+            across(l === 1 ? BRIDGE : PILLARS, westHalf(), there);
+          else there();
+          return true;
+        }
+        // a ledge above
+        if (p && h !== null && h > LEVELS[l] + 1 && p.y > LEVELS[l] + 0.5 && onMountain(p.x, p.z)) {
+          sfx.hop();
+          upTo(other() ? l + 1 : levelOf(h));
+          return true;
+        }
+        // towards the next way up
+        if (l < 4) {
+          const goal = other()
+              ? S.onScreen(...(q => [S.at([q.x, q.z])[0], q.y, S.at([q.x, q.z])[1]])(NEXT[l]))
+              : S.onScreen(walls[l].foot[0], LEVELS[l] + 1.3, walls[l].foot[1] - 0.5),
+            d = Math.hypot(cx - goal[0], cy - goal[1]),
+            ux = goal[0] - feet[0],
+            uy = goal[1] - feet[1],
+            tx = cx - feet[0],
+            ty = cy - feet[1],
+            cos = (ux * tx + uy * ty) / ((Math.hypot(ux, uy) || 1) * (Math.hypot(tx, ty) || 1));
+          if (d < tall * 0.16 || (!below && cos > 0.6)) {
+            sfx.hop();
+            if (other()) across(l === 1 ? BRIDGE : PILLARS, upSide[l] === 'east', () => {});
+            else upTo(l + 1);
+            return true;
+          }
+        }
+        // well below her, on what lies below: down
+        if (below && (!p || p.y < LEVELS[l] - 0.9)) {
+          sfx.hop();
+          const k = h === null ? 0 : Math.min(l - 1, levelOf(h));
+          downTo(k, () => h !== null && Math.abs(h - LEVELS[k]) < 0.4 && S.walkThen(p.x, p.z, () => {}));
+          return true;
+        }
+        // anything else, the sky or a crag beside her: a few steps that way on her own ledge
+        const s = Math.sign(cx - feet[0]);
+        for (const q of [1.6, 1.0, 0.5])
+          if (S.heightAt(girl.x + s * q, girl.z) !== null && Math.abs(S.heightAt(girl.x + s * q, girl.z) - LEVELS[l]) < 0.3) {
+            S.walkThen(girl.x + s * q, girl.z, () => {});
+            break;
+          }
+        return true;
+      });
       S.groundTap((wx, wz) => {
         if (S.playing()) return false;
-        if (stonesBack(wx, wz)) return true;
         const h = S.heightAt(wx, wz),
           l = here();
         if (h === null) {
@@ -1933,36 +2093,32 @@ export default {
       shots: [
         // the mountain (docs/islands/wei-east-plan.md): on each ledge side-on and a little above, her own height kept (fy 1),
         // the top first (its zone inside the others)
-        {
-          name: 'top',
-          zone: [48.5, -16.6, 55.5, -13.0],
+        // the top first (its zone inside the others). `ax` and `fx`: it looks between her and the next way up, so that is
+        // always in the picture (Oscar, 2026-12-24)
+        ...[
+          ['top', [48.5, -16.6, 55.5, -13.75], 52.2, 0.6, 1.0],
+          ['berg3', [49.0, -13.75, 54.2, -12.05], 52.0, 0.6, 1.9],
+          ['berg2w', [47.4, -16.6, 54.75, -9.6], 51.4, 0.55, 1.7],
+          ['berg2', [54.75, -16.6, 62.8, -9.6], 53.0, 0.5, 1.4],
+          ['berg1', [47.4, -9.6, 54.75, -4.9], 57.0, 0.55, 1.5],
+          ['berg1oost', [54.75, -9.6, 62.8, -4.9], 57.8, 0.6, 1.6]
+        ].map(([name, zone, ax, fx, ly]) => ({
+          name,
+          zone,
+          ax: ax,
+          fx,
           span: 9.5,
           tall: 7,
-          rise: 0.22,
-          riseTall: 0.3,
-          ly: 0.3,
-          fy: 1
-        },
-        {
-          name: 'berg2',
-          zone: [47.4, -16.6, 62.8, -9.6],
-          span: 9.5,
-          tall: 7,
-          rise: 0.18,
-          riseTall: 0.24,
-          ly: 1.0,
-          fy: 1
-        },
-        {
-          name: 'berg1',
-          zone: [47.4, -9.6, 62.8, -4.9],
-          span: 9.5,
-          tall: 7,
-          rise: 0.16,
-          riseTall: 0.22,
-          ly: 1.4,
-          fy: 1
-        },
+          dist: 10,
+          fov: 42,
+          rise: 0.14,
+          riseTall: 0.2,
+          ly,
+          fy: 1,
+          dof: 0.5,
+          range: 2.5,
+          pad: 0.3
+        })),
         // the gorge (Oscar, 2026-12-22: "the camera should really get sort of close and behind us"): low behind her, looking
         // east along the water between the rock walls
         KLOOF,

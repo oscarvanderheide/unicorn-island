@@ -108,6 +108,7 @@ export function eastCam(S, o) {
       if (was === null || Math.abs(x - was) > 1.5) {
         far = x;
         if (x > 48.5 && was === null) turn = goal = 1;
+        else if (x > 32 && x < AX) turn = goal = 0;
       }
       was = x;
       if (x < 32.2 || x > AX + 0.9) {

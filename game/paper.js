@@ -1075,6 +1075,12 @@ function buildSet(def) {
     levelWay: fn => {
       s.levelWay = fn;
     },
+    /** a tap that hit nothing that answers by itself: fn(cx, cy, hit, onHer) with the finger's place on the screen and the piece of
+     *  ground under it (three's hit, or null on the sky and the sea's end). True: taken. 'hold': taken, and a finger that
+     *  stays down and moves asks again (the meadow's gorge: she keeps to the stones, wherever the finger is) */
+    screenTap: fn => {
+      s.screenTap = fn;
+    },
     groundTap: fn => {
       s.groundTap = fn;
     }, // a tap on the bare ground (the world's measure): fn(x, z, fromHer) says true if it took it (the beach's spade: dig there; fromHer: how far the finger is from her middle on the screen)   // (a name: the tests can tap it by name)
@@ -1339,6 +1345,13 @@ function buildSet(def) {
     camAt: () => [camera.position.x, camera.position.z, camera.position.y],
     /** she is up on her flying unicorn */
     flying: () => flight.on,
+    /** the finger's line into the world: { from: [x, y, z], to: [x, y, z] (its direction) } */
+    fingerRay: (cx, cy) => {
+      const r = canvas.getBoundingClientRect();
+      ndc.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      return { from: ray.ray.origin.toArray(), to: ray.ray.direction.toArray() };
+    },
     /** where the finger points, on the upright plane through `at` (a Vector3 in the world) that faces the camera */
     fingerAt: (cx, cy, at) => {
       const r = canvas.getBoundingClientRect();
@@ -6720,9 +6733,20 @@ canvas.addEventListener('pointerdown', e => {
   }
   if (hit && hit.object.userData.tap) {
     if (lift(hit)) return;
+    // (with the camera right behind her the stone she wants lies behind her on the picture: the set may say what it means)
+    if (hit.object.userData.fig === girl && sets.some(q => q.screenTap && q.screenTap(e.clientX, e.clientY, null, true)))
+      return;
     hit.object.userData.tap(hit);
     return;
   } // (the hit goes along: a field of flowers is one piece and has to know which flower)
+  for (const q of sets) {
+    const took = q.screenTap && q.screenTap(e.clientX, e.clientY, hit),
+      at = [e.clientX, e.clientY];
+    if (!took) continue;
+    hold =
+      took === 'hold' ? { id: e.pointerId, x: at[0], y: at[1], t: performance.now(), ask: q, at } : null;
+    return;
+  }
   {
     const p = hit ? hit.point : groundPoint(e.clientX, e.clientY),
       [hx, hy] = herOnScreen(),
@@ -6795,7 +6819,7 @@ const endHold = e => {
       hold.up = time;
       return;
     }
-    if (performance.now() - hold.t > 220) target = null;
+    if (!hold.ask && performance.now() - hold.t > 220) target = null;
     hold = null;
   }
 };
@@ -8410,7 +8434,14 @@ function frame(now) {
   } else stickYaw = null; // the stick: left is left on the screen, up is away from the camera, whatever the shot
   const ownPush = !!(ix || iz);
   let toGo = 0; // (how far it still is to the next corner of her walk)
-  if (hold && !flight.landing && performance.now() - hold.t > 220) {
+  if (hold && hold.ask) {
+    // (a set that answers the finger itself: asked again once the finger has gone somewhere else)
+    if (!playing && Math.hypot(hold.x - hold.at[0], hold.y - hold.at[1]) > 24 && performance.now() - hold.t > 250) {
+      hold.t = performance.now();
+      hold.at = [hold.x, hold.y];
+      if (!hold.ask.screenTap(hold.x, hold.y, pickAt(hold.x, hold.y))) hold = null;
+    }
+  } else if (hold && !flight.landing && performance.now() - hold.t > 220) {
     const p = groundPoint(hold.x, hold.y);
     if (p) target = { x: p.x, z: p.z };
   }
@@ -9560,6 +9591,8 @@ window.__p = {
     target = goTo(x, z);
     return target.way.map(([a, b]) => [+a.toFixed(2), +b.toFixed(2)]);
   },
+  /** (for tests) where she is walking to, or null */
+  goal: () => target && [target.gx ?? target.x, target.gz ?? target.z],
   /** what fell from trees, and (for tests) let the tree nearest her drop this: 'appel', 'rups', 'sok', 'laars', 'vogelaar' */
   coins: () => purse.coins,
   /** (for tests and screenshots) give her this many coins at once */
