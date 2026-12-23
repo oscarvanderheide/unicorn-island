@@ -529,7 +529,7 @@ function drawSchep(g) {
 }
 
 // the ice cream seller behind his cart: a striped cap, an apron, a big smile. 0 waits, 1 scoops, 2 holds out a cone, 3 waves
-function cone(g, x, y, k = 1, rot = 0) {
+function cone(g, x, y, k = 1, rot = 0, full = true) {
   g.save();
   g.translate(x, y);
   g.rotate(rot);
@@ -554,11 +554,33 @@ function cone(g, x, y, k = 1, rot = 0) {
       [-3 - i * 4, 26]
     ]);
   }
+  if (!full) return g.restore();
   piece(g, '#F4A6C4', U(E(0, -8, 14, 11), E(-9, -4, 6, 5), E(9, -4, 6, 5)), 0.7);
   piece(g, '#9ED9CF', E(0, -22, 11, 10), 0.7);
   ink(g, '#FCF8F1', E(-4, -26, 3, 2));
   g.restore();
 }
+const SCOOPS = ['#F4A6C4', '#9ED9CF', '#F7E7B0', '#BBA6EA', '#EE8C7E'];
+function scoop(g, x, y, r, i) {
+  piece(g, SCOOPS[i % SCOOPS.length], U(E(x, y, r, r * 0.86), E(x - r * 0.62, y + r * 0.42, r * 0.42, r * 0.34), E(x + r * 0.6, y + r * 0.42, r * 0.42, r * 0.34)), 0.7);
+  ink(g, 'rgba(255,255,255,.75)', E(x - r * 0.35, y - r * 0.35, r * 0.24, r * 0.16));
+}
+/** the cone she holds, with 2 to 5 scoops on it (frame: scoops - 2, + 4 when it bends one way, + 8 the other): the higher, the
+ *  further the top hangs over */
+function drawIjstoren(g, f) {
+  const n = 2 + (f % 4),
+    bend = [0, 1, -1][Math.floor(f / 4)];
+  if (n === 2 && !bend) return cone(g, 60, 128);
+  g.save();
+  g.translate(60, 128);
+  g.rotate(bend * 0.05);
+  g.translate(-60, -128);
+  cone(g, 60, 128, 1, 0, false);
+  for (let i = 0; i < n; i++) scoop(g, 60 + bend * Math.pow(i, 1.75) * 1.5, 120 - i * 15.5, 14.5 - i * 0.7, i);
+  g.restore();
+}
+/** one scoop on its own, in the air or where it landed */
+const drawIjsbol = (g, f) => scoop(g, 24, 24, 15, f);
 function drawIjsverkoper(g, f) {
   const cx = 150,
     [sk, sk2] = SKIN.sun,
@@ -638,14 +660,19 @@ function drawIjsverkoper(g, f) {
   } else if (f === 2) {
     arm(g, shirt, sk, [cx - 20, 136], [cx + 40, 132], [cx + 96, 118], 10.5);
     cone(g, cx + 104, 92, 1.1, 0.15);
+  } else if (f === 4 || f === 5) {
+    // another scoop, held out on its spoon (the scoop is a card of its own: beach2.js; 5: oh dear)
+    arm(g, shirt, sk, [cx - 20, 136], [cx + 40, 126], [cx + 90, 104], 10.5);
+    piece(g, '#B9B3C4', C(cx + 92, 102, cx + 116, 90, 3), 0.5);
+    piece(g, '#B9B3C4', E(cx + 122, 88, 10, 7), 0.5);
   } else if (f === 3) arm(g, shirt, sk, [cx - 20, 136], [cx - 50, 100], [cx - 46, 56], 10.5);
   else arm(g, shirt, sk, [cx - 20, 136], [cx - 8, 162], [cx + 18, 178], 10.5);
   head(g, cx + 4, 78, f === 3 ? -0.1 : 0, {
     skin: [sk, sk2],
     r: 40,
     ear: true,
-    eyes: f === 3 ? 'glad' : 'open',
-    mouth: f === 3 || f === 2 ? 'laugh' : 'smile',
+    eyes: f === 3 || f === 7 ? 'glad' : 'open',
+    mouth: f === 5 ? 'oh' : f === 6 ? 'none' : f === 3 || f === 2 || f === 7 ? 'laugh' : 'smile',
     back: (_, r) => piece(g, '#7A5A3E', E(-10, 2, r + 2, r - 2)),
     top: (_, r) => {
       const capS = S([
@@ -670,7 +697,7 @@ function drawIjsverkoper(g, f) {
         0.6
       );
     },
-    front: () =>
+    front: () => {
       piece(
         g,
         '#7A5A3E',
@@ -681,7 +708,21 @@ function drawIjsverkoper(g, f) {
           [16, 15]
         ]),
         0.4
-      )
+      );
+      if (f === 6) {
+        // a scoop of ice cream on his nose, and both eyes on it
+        for (const [x, dx] of [
+          [25, -3],
+          [4, 3]
+        ]) {
+          ink(g, WHITE, E(x, 2, 7.5, 8));
+          ink(g, DARK, E(x + dx, 5, 4, 4.6));
+        }
+        scoop(g, 17, 12, 13, 4);
+        ink(g, MOUTH, E(17, 29, 4.2, 4.6));
+      }
+      if (f === 7) ink(g, '#EE8FA6', E(24, 19, 4.6, 6.4, 0.5));
+    }
   }); // a little moustache
 }
 
@@ -1963,10 +2004,19 @@ export const CARDS3 = {
     w: 300,
     h: 330,
     draw: drawIjsverkoper,
-    frames: 4,
+    frames: 8,
     size: 1.75,
-    does: ['wait', 'scoop', 'cone', 'wave']
+    does: ['wait', 'scoop', 'cone', 'wave', 'another scoop', 'oh dear', 'on his nose', 'licks it off']
   },
+  ijstoren: {
+    w: 120,
+    h: 176,
+    draw: drawIjstoren,
+    frames: 12,
+    size: 0.32 * 1.76,
+    does: ['two', 'three', 'four', 'five', 'two', 'three', 'four', 'five', 'two', 'three', 'four', 'five']
+  },
+  ijsbol: { w: 48, h: 48, draw: drawIjsbol, frames: 5, size: 0.154, does: ['a scoop', 'mint', 'vanilla', 'lilac', 'red'] },
   ijsje: { w: 60, h: 100, draw: g => cone(g, 30, 58), frames: 1, size: 0.32, does: ['ice cream'] },
   badmeester: { w: 220, h: 420, draw: drawBadmeester, frames: 7, size: 2.6, does: ['look out', 'binoculars', 'wave', 'big eyes', 'big eyes, blink', 'cord empty', 'looks at the cord'] },
   zonnebader: {

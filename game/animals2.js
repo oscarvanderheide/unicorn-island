@@ -305,7 +305,7 @@ function drawOtter(g, f) {
 
 // the crab, looking at us: a red-orange shell, mitten claws, eyes on stalks.
 // 0 claws up, 1 left claw high and right low, 2 right claw high and left low (a dance), 3 dug into the sand: eyes and claw tips above a little mound
-function drawKrab(g, f) {
+function drawKrab(g, f, claws = null, look = 0) {
   const r = '#E2683E',
     r2 = '#C9532E',
     sand = '#EBD9B4',
@@ -355,10 +355,11 @@ function drawKrab(g, f) {
   }
   /** the claw on an arm: 0 low, 1 up, 2 high */
   const claw = up => {
-    const ex = up === 0 ? 62 : up === 2 ? 48 : 54,
-      ey = up === 0 ? 84 : up === 2 ? 46 : 64;
-    piece(g, r2, C(36, 90, ex - 2, ey + 8, 5.5, 5));
-    rot(g, ex + 2, ey - 6, up === 0 ? 0.6 : up === 2 ? -0.1 : 0.2, pincer);
+    // (3 stretched out ahead, pointing; 4 down on what it stands on)
+    const ex = [62, 54, 48, 64, 58][up],
+      ey = [84, 64, 46, 72, 108][up];
+    piece(g, r2, C(36, 90, ex - 2, ey + (up === 3 ? 3 : up === 4 ? -4 : 8), 5.5, 5));
+    rot(g, ex + 2, ey - (up === 3 ? 2 : up === 4 ? -4 : 6), [0.6, 0.2, -0.1, 1.45, 2.5][up], pincer);
   };
   g.save();
   g.translate(90, 100);
@@ -373,20 +374,34 @@ function drawKrab(g, f) {
       ])
         piece(g, r2, C(x1, y1, x2, y2, 4, 2.8));
     });
-  side(1, () => claw(f === 1 ? 0 : f === 2 ? 2 : 1));
-  side(-1, () => claw(f === 1 ? 2 : f === 2 ? 0 : 1));
+  side(1, () => claw(claws ? claws[0] : f === 1 ? 0 : f === 2 ? 2 : 1));
+  side(-1, () => claw(claws ? claws[1] : f === 1 ? 2 : f === 2 ? 0 : 1));
   for (const s of [-1, 1])
     side(s, () => {
       piece(g, r2, C(12, 80, 14, 62, 3));
       piece(g, r, E(14, 58, 8, 8.5));
     });
   piece(g, r, E(90, 98, 42, 26));
-  eye(g, 76, 58, 4.6);
-  eye(g, 104, 58, 4.6);
+  eye(g, 76 + look, 58 + Math.abs(look) * 0.4, 4.6);
+  eye(g, 104 + look, 58 + Math.abs(look) * 0.4, 4.6);
   cheek(g, 66, 100, 7, 5, 0.5);
   cheek(g, 114, 100, 7, 5, 0.5);
   smile(g, 90, 98, 9, '#7A2E2A');
   g.restore();
+  g.restore();
+}
+
+// the little crab that is captain of the turtle (critters2.js): the same crab with a folded paper hat. 0 dug in, 1-2 scuttles,
+// 3 points ahead, 4-5 knocks on the shell it stands on, 6 both claws up: there it is
+function drawKapiteinkrab(g, f) {
+  drawKrab(g, f === 0 ? 3 : f < 3 ? f : 0, [null, null, null, [3, 0], [2, 0], [4, 0], [2, 2]][f], f === 5 ? 3 : 0);
+  const y = f === 0 ? 65 : 41;
+  g.save();
+  g.translate(96, y);
+  g.rotate(f === 5 ? 0.12 : 0);
+  piece(g, '#FCF8F1', P([[-20, 2], [0, -27], [20, 2]]), 0.8);
+  piece(g, '#7CB3D9', P([[-29, 5], [-24, -9], [0, -4], [24, -9], [29, 5], [0, 9]]), 0.8);
+  ink(g, '#F2C65C', E(0, -14, 4.2, 4.2));
   g.restore();
 }
 
@@ -2414,6 +2429,14 @@ export const ANIMALS2 = {
     does: ['claws up', 'left high', 'right high', 'dug in']
   },
   meeuw: { w: 180, h: 148, draw: drawMeeuw, frames: 4, size: 0.7, does: ['stand', 'wings up', 'wings down', 'fish'] },
+  kapiteinkrab: {
+    w: 192,
+    h: 140,
+    draw: drawKapiteinkrab,
+    frames: 7,
+    size: 0.36,
+    does: ['dug in', 'scuttle', 'scuttle', 'points', 'knock', 'knocks', 'there it is']
+  },
   baaimeeuw: {
     w: 180,
     h: 148,

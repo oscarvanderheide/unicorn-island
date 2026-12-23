@@ -18,6 +18,8 @@ import { KID } from './kids.js';
 import { ANIMALS2 } from './animals2.js';
 import { CARDS3 } from './cards3.js';
 import { ball } from './dog.js';
+import { glued } from './gifts.js';
+import { babyHeadPoint } from './figures.js';
 import { gift, SNORKEL } from './gear.js';
 
 // the heap beside a dug hole: three cut layers of sand, each smaller than the one under it, seven-sided (folded card, not a
@@ -894,8 +896,9 @@ export function sealBall(S, theSeal, ballAt, y) {
 
 /** somebody at a cart who gives her something to hold (the ice cream man on the beach, the candy floss lady on the rainbow
  *  island): a tap and she walks up, they make it and hold it out, and it is in her hands. A tap on her and she eats it; a tap
- *  on her unicorn and it gets it. `fr`: their frames { rest, make, give, wave } */
-export function vendor(S, who, item, x, z, fr) {
+ *  on her unicorn and it gets it. `fr`: their frames { rest, make, give, wave }; `o`: what a tap does while she still holds one
+ *  (`again`), the drawing it has just now (`card(it)`), and what happens when it is gone (`gone`) */
+export function vendor(S, who, item, x, z, fr, o = {}) {
   const { girl, sfx, uni } = S,
     f = S.figure(who, CARDS3[who]),
     [wx, wz] = S.at([x, z]);
@@ -917,6 +920,7 @@ export function vendor(S, who, item, x, z, fr) {
     eaten = 0;
   const eat = () => {
     held = false;
+    o.gone?.();
     it.g.visible = false;
     eaten++;
     girl.poseName = null;
@@ -928,17 +932,19 @@ export function vendor(S, who, item, x, z, fr) {
     to => {
       if (!held || to !== uni) return null;
       held = false;
+      o.gone?.();
       it.g.visible = false;
       S.hands.free(me);
       girl.poseName = null;
       uni.hopV = 3;
       sfx.neigh();
       S.confetti(uni.x, (uni.y || 0) + 1, uni.z, ['#f4a6c4', '#9ed9cf', '#f8dde4'], 12, undefined, 2.2);
-      return item;
+      return o.kind || item;
     },
-    to => (held && to === uni ? item : null)
+    to => (held && to === uni ? o.kind || item : null)
   );
   f.onTap = () => {
+    if (held && o.again) return S.playing() ? undefined : o.again();
     if (S.playing() || mode || held) return;
     S.walkThen(
       wx + 1.4,
@@ -958,6 +964,7 @@ export function vendor(S, who, item, x, z, fr) {
   const steal = () => {
     if (!held) return false;
     held = false;
+    o.gone?.();
     it.g.visible = false;
     S.hands.free(me);
     girl.poseName = null;
@@ -966,6 +973,8 @@ export function vendor(S, who, item, x, z, fr) {
   return {
     f,
     steal,
+    held: () => held,
+    busy: () => mode === 'make' || mode === 'give',
     /** she waves at whoever comes by (the alpaca with her sugar: sugar.js) */
     wave() {
       if (mode) return;
@@ -997,14 +1006,215 @@ export function vendor(S, who, item, x, z, fr) {
           it.z = h.z + 0.05;
           it.floatY = it.y = h.y - 0.15;
           it.face = girl.face;
+          if (o.card) {
+            o.card(it);
+            it.with = girl;
+          }
           it.g.visible = true;
         } else it.g.visible = false;
       }
     }
   };
 }
-/** the ice cream man at his cart (`x`, `z`: where he stands, the set's measure) */
-export const iceCream = (S, x, z) => vendor(S, 'ijsverkoper', 'ijsje', x, z, { rest: 0, make: 1, give: 2, wave: 3 });
+/** the ice cream man at his cart (`x`, `z`: where he stands, the set's measure). Asked again while she still holds her cone he
+ *  puts another scoop on it, and another: five at most, and it wobbles more with each. The fifth is one too many: the tower
+ *  leans, and the top one falls, onto the unicorn's horn, or, when there is no unicorn by her, onto his own nose */
+export function iceCream(S, x, z) {
+  const { girl, sfx, uni } = S,
+    fr = { rest: 0, make: 1, give: 2, wave: 3, more: 1, put: 4, dear: 5, nose: 6, lick: 7 },
+    me = vendor(S, 'ijsverkoper', 'ijstoren', x, z, fr, {
+      kind: 'ijsje',
+      again: () => more(),
+      // (which drawing of the cone: how many scoops, and which way it hangs just now)
+      card: it => it.setFrame(n - 2 + (bend > 0.33 ? 4 : bend < -0.33 ? 8 : 0)),
+      gone: () => {
+        n = 2;
+        shake = 0;
+        if (mode === 'more' || mode === 'put' || mode === 'dear') mode = null;
+      }
+    }),
+    { f } = me,
+    MAX = 5,
+    ball = S.figure('ijsbol', CARDS3.ijsbol),
+    horn = glued(uni, fr => babyHeadPoint(177, 40, fr), 0.17, [0.5, 0.78], 0.12, 0.018);
+  ball.thing = true;
+  ball.g.visible = false;
+  ball.turns = 0;
+  ball.with = f;
+  let mode = null, // more | put | dear | nose | lick
+    t = 0,
+    n = 2, // scoops on her cone
+    bend = 0,
+    shake = 0,
+    wind = 0,
+    fly = null, // the scoop in the air
+    onHorn = 0,
+    horns = 0,
+    noses = 0,
+    look = 0;
+  const go = m => {
+    mode = m;
+    t = 0;
+  };
+  const near = () => Math.hypot(girl.x - f.x, girl.z - f.z) < 2.6;
+  const more = () => {
+    if (mode || fly || me.busy()) return;
+    if (n >= MAX) return;
+    S.walkThen(
+      f.x + 1.4,
+      f.z + 0.9,
+      () => {
+        if (mode || fly || !me.held()) return;
+        girl.face = -1;
+        girl.view = 'side';
+        go('more');
+        sfx.click();
+      },
+      0.8
+    );
+  };
+  /** the top of her tower */
+  const top = () => {
+    const h = S.hand();
+    return [h.x + girl.face * 0.04, h.y - 0.15 + 0.155 + (n - 0.4) * 0.0496, h.z + 0.07];
+  };
+  const throwBall = (from, to, secs, high, then) => {
+    fly = { from, to, secs, high, then, t: 0 };
+    ball.g.visible = true;
+  };
+  const uniHere = () =>
+    uni.g.visible && !uni.away && !uni.busy && !S.riding() && !uni.perched && Math.hypot(uni.x - girl.x, uni.z - girl.z) < 2.6;
+  const drop = () => {
+    n--;
+    ball.setFrame(MAX - 1);
+    shake = 1;
+    sfx.whoosh();
+    if (uniHere() && !onHorn) {
+      throwBall(
+        top(),
+        () => {
+          const p = uni.point(babyHeadPoint(177, 34, uni.frame));
+          return [p.x, p.y, uni.z + 0.05];
+        },
+        0.75,
+        0.5,
+        () => {
+          horn.set('ijsbol', CARDS3.ijsbol, MAX - 1);
+          onHorn = 7;
+          horns++;
+          uni.hopV = 1.4;
+          sfx.pop();
+          go(null);
+          look = 3;
+        }
+      );
+      go('dear');
+    } else {
+      throwBall(
+        top(),
+        () => {
+          const p = f.point([174, 90]);
+          return [p.x, p.y, f.z + 0.05];
+        },
+        0.75,
+        0.55,
+        () => {
+          noses++;
+          sfx.pop();
+          f.hopV = 1;
+          go('nose');
+          look = 4;
+        }
+      );
+      go('dear');
+    }
+  };
+  f.act = () => f.setFrame(mode ? fr[mode] : fr[me.state().mode || 'rest']);
+  const step0 = me.step;
+  return {
+    ...me,
+    state: () => ({ ...me.state(), more: mode, scoops: n, horn: onHorn > 0, horns, noses, flying: !!fly, frame: f.frame }),
+    step(e) {
+      const { dt } = e;
+      step0(e);
+      t += dt;
+      horn.step();
+      // the tower sways: hardly with three, with five it can only end one way; walking sets it going
+      wind += dt * (n === MAX ? 7.5 : 5.2);
+      shake = Math.max(0, shake - dt * 0.7);
+      const calm = [0, 0, 0, 0.36, 0.6, 1][n];
+      bend = Math.sin(wind) * Math.min(1, calm * (mode === 'dear' || girl.walking ? 1.3 : 0.85) + (n > 2 ? shake * 0.6 : 0));
+      if (mode === 'more' && t > 0.9) {
+        go('put');
+        sfx.peep();
+        // (the new scoop on his spoon, in the colour it will have on the cone)
+        ball.setFrame(n);
+      } else if (mode === 'put' && t <= 0.6 && !fly) {
+        const p = f.point([272, 74]);
+        ball.x = p.x;
+        ball.floatY = ball.y = p.y - 0.07;
+        ball.z = f.z + 0.06;
+        ball.g.visible = f.frame === fr.put;
+      } else if (mode === 'put' && !fly) {
+        ball.g.visible = false;
+        if (!near() || S.playing()) go(null);
+        else
+          throwBall(
+            [f.point([272, 74]).x, f.point([272, 74]).y, f.z + 0.06],
+            top,
+            0.45,
+            0.28,
+            () => {
+              if (!me.held()) return go(null);
+              n++;
+              shake = 1;
+              sfx.hop();
+              look = 2.4;
+              go(n === MAX ? 'dear' : null);
+            }
+          );
+      } else if (mode === 'dear' && n === MAX && !fly) {
+        // one too many: everybody holds their breath
+        if (uniHere()) uni.stay = 2;
+        if (t > 2 && !S.playing()) drop();
+      } else if (mode === 'nose' && t > 2.6) {
+        go('lick');
+        sfx.lick();
+      } else if (mode === 'lick' && t > 1.5) go(null);
+      if (fly) {
+        fly.t += dt;
+        if (uniHere()) uni.stay = 2;
+        const k = Math.min(1, fly.t / fly.secs),
+          q = typeof fly.to === 'function' ? fly.to() : fly.to;
+        ball.x = fly.from[0] + (q[0] - fly.from[0]) * k;
+        ball.floatY = ball.y = fly.from[1] + (q[1] - fly.from[1]) * k + Math.sin(k * Math.PI) * fly.high - 0.07;
+        ball.z = fly.from[2] + (q[2] - fly.from[2]) * k;
+        if (k >= 1) {
+          const { then } = fly;
+          fly = null;
+          ball.g.visible = false;
+          then();
+        }
+      }
+      if (onHorn > 0) {
+        onHorn -= dt;
+        if (onHorn <= 0 || !uni.g.visible || uni.away) {
+          // it shakes its head, and off it goes
+          if (uni.g.visible && !uni.away) {
+            const p = uni.point(babyHeadPoint(177, 34, uni.frame));
+            S.confetti(p.x, p.y, p.z + 0.05, ['#ee8c7e', '#f8dde4', '#fbf5ea'], 9, undefined, 1.5);
+            sfx.yum();
+          }
+          onHorn = 0;
+          horn.off();
+        }
+      }
+      if (look > 0) look -= dt;
+      if ((mode || look > 0 || fly) && !S.playing() && near())
+        S.lens({ anchor: true, span: 5.4, tall: 4.4, rise: 0.2, ax: f.x + 0.9, az: f.z + 0.5, fx: 0.4, fz: 0.4, ly: 0.32, min: 3.6 });
+    }
+  };
+}
 
 /** the lifeguard on her tall chair, looking out to sea. A tap: she turns her binoculars on whoever stands below: two enormous
  *  eyes in the lenses. Again: she blows her whistle, and everybody in the bay puts a hand up (`hands`: lagoon.js), as if they

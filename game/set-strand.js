@@ -659,9 +659,9 @@ export default {
       ), // the beach's companion: it scuttles after her (companion.js)
       schildpad: turtle(S, -7.5, 4.7, [
         [-7.5, 4.7],
-        [-4.6, 4.4],
+        [-6.3, 3.9],
         [-10.2, 5.8]
-      ]),
+      ], q => [live.krab, live.zeehond].some(o => o.f.with === q) || S.girl.with === q),
       meeuw: gull(S, [
         [perch[0][0], perch[0][1], DECK + 0.9],
         [perch[1][0], perch[1][1], DECK + 0.9],
@@ -1071,12 +1071,14 @@ export default {
         pool.step(e);
         for (const q of [...palms, ...benches, ...lamps, ...mills, ...Object.values(live)])
           if (!q.f?.perched) q.step(e);
+        live.schildpad.captain.step(e);
       },
       toys: {
         voetstappen: steps,
         krabbetjes: crabs,
         strandlopers: pipers,
         ...live,
+        schildkrab: live.schildpad.captain,
         ...people,
         meeuwspel: bucketGame,
         roeithuis: homeOar,

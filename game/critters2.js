@@ -392,43 +392,188 @@ export function gull(S, perches) {
     }
   };
 }
-/** the turtle: a tap and it pulls in its head and legs; then it comes out again and walks, slowly, to its next spot */
-export function turtle(S, x, z, spots) {
-  const { sfx } = S,
-    f = make(S, 'schildpad', x, z);
+/** the turtle, and the little crab that is its captain. A tap and the turtle pulls in its head and legs. The crab comes out of
+ *  the sand beside it, climbs up on its back and knocks on the shell until it comes out; then, claw ahead, it sails off with it to
+ *  the turtle's next spot. It stays aboard: tucked in again, it knocks again. It is a crab of its own (not the one that follows
+ *  her), it steps by itself (`captain`), because the turtle may be busy elsewhere: with the guitarist, in her arms, under a hen */
+export function turtle(S, x, z, spots, loads = () => false) {
+  const { sfx, girl } = S,
+    f = make(S, 'schildpad', x, z),
+    c = S.figure('kapiteinkrab', ANIMALS2.kapiteinkrab);
   let mode = null,
     t = 0,
     at = 0,
     to = null,
-    tucks = 0;
+    tucks = 0,
+    cm = 'dug', // dug | come | climb | ride | off
+    ct = 0,
+    from = null,
+    knocks = 0,
+    trips = 0,
+    look = 0,
+    cf = 0;
+  const cgo = m => {
+    cm = m;
+    ct = 0;
+    from = [c.x, c.floatY ?? c.y ?? 0, c.z];
+  };
+  // beside its tail, a little to the camera
+  const beside = () => {
+    for (const s of [-f.face || -1, f.face || 1]) {
+      const q = [f.x + s * 0.72, f.z + 0.22];
+      if (S.free(...q)) return q;
+    }
+    return [f.x - (f.face || 1) * 0.72, f.z + 0.22];
+  };
+  c.turns = 0;
+  c.with = f;
+  const dig = () => {
+    [c.x, c.z] = beside();
+    c.floatY = undefined;
+    cgo('dug');
+  };
+  /** on top of the shell, wherever that is */
+  const top = () => {
+    const p = f.point([81, f.frame === 3 ? 53 : 43]);
+    return [p.x, p.y - (12 / 140) * 0.36, f.z + 0.03];
+  };
+  const aboard = () => !f.perched && f.g.visible && !loads(f);
   f.onTap = () => {
     if (mode === 'tuck') return;
     mode = 'tuck';
     t = 0;
     tucks++;
+    look = 7.5;
     sfx.peep();
   };
+  c.onTap = () => {
+    if (cm === 'ride' && mode === null && aboard()) {
+      // the captain's orders: off we go
+      sfx.click();
+      mode = 'walk';
+      at = (at + 1) % spots.length;
+      to = S.at(spots[at]);
+      return;
+    }
+    if (mode === null && aboard()) f.onTap();
+  };
   f.act = tick => f.setFrame(mode === 'tuck' ? 3 : mode === 'walk' ? 1 + (Math.floor(tick / 4) % 2) : 0);
+  c.act = tick => c.setFrame(cm === 'come' || cm === 'off' ? 1 + (Math.floor(tick / 2) % 2) : cf);
+  const out = () => {
+    mode = 'walk';
+    t = 0;
+    trips++;
+    at = (at + 1) % spots.length;
+    to = S.at(spots[at]);
+  };
+  const captain = {
+    f: c,
+    state: () => ({ mode: cm, frame: c.frame, knocks, trips, at: [c.x, c.floatY ?? c.y, c.z] }),
+    step({ dt }) {
+      const was = ct;
+      ct += dt;
+      const cross = q => was < q && ct >= q;
+      c.g.visible = f.g.visible;
+      if (look > 0) {
+        look -= dt;
+        if (!S.playing() && aboard() && Math.hypot(girl.x - f.x, girl.z - f.z) < 4.5)
+          S.lens({ anchor: true, span: 5.6, tall: 4.4, rise: 0.34, ax: f.x, az: f.z + 0.3, fx: 0.3, fz: 0.3, ly: -0.05, min: 3.6 });
+      }
+      if (cm === 'dug') {
+        cf = 0;
+        // (the turtle has gone off without it: it turns up beside it once nobody looks)
+        if (Math.hypot(c.x - f.x, c.z - f.z) > 1.2 && aboard() && Math.hypot(girl.x - c.x, girl.z - c.z) > 9) dig();
+        if (mode === 'tuck' && t > 0.5 && aboard() && Math.hypot(c.x - f.x, c.z - f.z) < 3) {
+          sfx.rustle();
+          S.confetti(c.x, (c.y || 0) + 0.15, c.z + 0.1, SANDY, 8, undefined, 1.4);
+          cgo('come');
+        }
+        return;
+      }
+      if (cm !== 'off' && !aboard()) {
+        // somebody took the turtle, or sits on it: the crab gets down and digs itself in
+        const [x, z] = beside();
+        [c.x, c.z] = f.perched || !f.g.visible ? [c.x, c.z] : [x, z];
+        c.floatY = undefined;
+        c.hopV = 1.2;
+        cgo('dug');
+        return;
+      }
+      if (cm === 'come') {
+        // to the foot of the shell
+        const s = Math.sign(c.x - f.x) || -1,
+          gx = f.x + s * 0.4,
+          gz = f.z + 0.12,
+          d = Math.hypot(gx - c.x, gz - c.z);
+        if (d < 0.05) cgo('climb');
+        else {
+          const st = Math.min(d, 1.1 * dt);
+          c.x += ((gx - c.x) / d) * st;
+          c.z += ((gz - c.z) / d) * st;
+          c.face = -s;
+        }
+      } else if (cm === 'climb') {
+        const k = Math.min(1, ct / 0.45),
+          p = top();
+        cf = 6;
+        c.x = from[0] + (p[0] - from[0]) * k;
+        c.floatY = c.y = from[1] + (p[1] - from[1]) * k + Math.sin(k * Math.PI) * 0.2;
+        c.z = from[2] + (p[2] - from[2]) * k;
+        if (cross(0.02)) sfx.hop();
+        if (k >= 1) {
+          c.face = f.face;
+          cgo('ride');
+        }
+      } else if (cm === 'ride') {
+        [c.x, c.floatY, c.z] = top();
+        c.y = c.floatY;
+        c.face = f.face;
+        if (mode === 'tuck') {
+          // knock knock knock. Nobody? knock knock knock. There it is
+          if (f.frame !== 3 || ct > 5) ct = 0;
+          const at = [0.5, 0.85, 1.2, 2.2, 2.55, 2.9],
+            hit = at.findIndex(q => ct >= q - 0.17 && ct < q + 0.12);
+          cf = hit < 0 ? (ct > 1.4 && ct < 2 ? 3 : 4) : ct < at[hit] ? 4 : 5;
+          for (const q of at)
+            if (cross(q)) {
+              knocks++;
+              sfx.knock();
+            }
+          if (ct > 3.4) {
+            out();
+            cgo('ride');
+          }
+        } else cf = mode === 'walk' && t < 0.9 ? 6 : 3;
+      }
+    }
+  };
+  dig();
   return {
     f,
+    captain,
     state: () => ({ frame: f.frame, mode, tucks, at: [f.x, f.z] }),
     step({ dt }) {
+      t += dt;
       if (mode === 'tuck') {
-        t += dt;
-        if (t > 1.8) {
-          mode = 'walk';
-          at = (at + 1) % spots.length;
-          to = S.at(spots[at]);
-        }
+        // (it waits for the knocking; with no crab about it comes out by itself)
+        if (cm === 'dug' ? t > 1.8 : t > 9) out();
       } else if (mode === 'walk') {
         const dx = to[0] - f.x,
           dz = to[1] - f.z,
           d = Math.hypot(dx, dz);
         if (d < 0.05) mode = null;
-        else {
-          f.x += (dx / d) * Math.min(d, 0.45 * dt);
-          f.z += (dz / d) * Math.min(d, 0.45 * dt);
-          if (Math.abs(dx) > 0.05) f.face = Math.sign(dx);
+        else if (t > 0.6) {
+          // (round her and her unicorn when they stand in its way: first aside, on our side of them, then past)
+          const way = Math.sign(dx),
+            block = [girl, S.uni].find(o => {
+              const ox = (o.x - f.x) * way;
+              return o.g.visible && Math.abs(f.z - o.z) < 0.62 && ox > -0.75 && ox < 1.2 && Math.abs(dx) > 0.3;
+            }) && S.free(f.x, f.z + 0.3),
+            v = block ? 0.12 : 0.45;
+          f.x += (dx / d) * Math.min(d, v * dt);
+          if (block) f.z += 0.5 * dt;
+          else f.z += (dz / d) * Math.min(d, v * dt);
+          if (Math.abs(dx) > 0.05) f.face = way;
         }
       }
     }
