@@ -117,6 +117,7 @@ import { weather, weatherAuto } from './weather.js';
 import { ORIGIN, CASTLE_SEA, WORLDS, SPREAD } from './lands.js';
 import { makeWatch } from './watch.js';
 import { makeFooting } from './footing.js';
+import { makeAside } from './aside.js';
 const SETS = {
   eiland,
   dorp,
@@ -6121,6 +6122,40 @@ function free(x, z, fromH, me = girl, half = 0, was = 0) {
   }
   return half < 0 || inDrawn(x, z, h, me, half) <= was;
 }
+/* ---------------- animals step aside (aside.js) ---------------- */
+const dry = (f, x, z) => {
+  const fl = floorAt(x, z, f);
+  return fl && !fl.swim && !fl.sea ? fl.h : null;
+};
+let asideOn = true;
+const stepAside = makeAside({
+  figures,
+  camera,
+  keepers: () => [girl, uni, zus, eggF].filter(Boolean),
+  near: f => Math.abs(f.x - girl.x) < 22 && Math.abs(f.z - girl.z) < 22 && !f.homeSet?.dozing,
+  ground: f => {
+    const h = f.swimming ? null : dry(f, f.x, f.z);
+    return h !== null && Math.abs((f.y || 0) + (f.lift || 0) - h) < 0.35 ? h : null;
+  },
+  ok: (f, x, z) => {
+    const h0 = dry(f, f.x, f.z),
+      h = dry(f, x, z);
+    if (h === null || h0 === null || Math.abs(h - h0) > 0.25 || !free(x, z, h0, f, -1)) return null;
+    let n = 0;
+    for (const s of sets) {
+      if (s.sunk || x < s.box[0] || x > s.box[2] || z < s.box[1] || z > s.box[3]) continue;
+      const w = Math.min(0.3, f.W * 0.3);
+      n += footing.hits(s, x, z, h, w, camYaw, 0, true) - footing.hits(s, f.x, f.z, h0, w, camYaw, 0, true);
+    }
+    return n > 0 ? null : h;
+  },
+  rooted: f =>
+    sets.some(s =>
+      s.solids.some(o => o.fig === f || (Math.abs(o.x - f.x) < o.r && Math.abs(o.z - f.z) < o.r))
+    ),
+  meant: (a, f) => a === girl && !!invite && Math.hypot(invite[0] - f.x, invite[1] - f.z) < f.W * 0.5 + 0.8,
+  off: () => !!playing || !asideOn
+});
 /* Shut in: an older save, a landing or a toy may put her where what is drawn closes every way out (behind the crags on the
    meadow's mountain, say). Wherever she turns up, a flood over the floor from her feet, a little of it a frame, looks how far
    she can go; if she could go more than three times as far past what is drawn, it lets her through until she is out. */
@@ -8577,6 +8612,7 @@ function frame(now) {
       q.sleepAfter = time + 2;
     q.dozing = time > q.sleepAfter;
   }
+  stepAside(dt);
   for (const f of figures) {
     // (not one that is out visiting, carried along or in the middle of a jump; and one that just came home is placed first)
     const b = f.homeSet?.dozing && !f.perched && !f.dustT && !f.hopV && !f.dive && !f.flossT ? f.homeSet.box3 : null,
@@ -8686,8 +8722,13 @@ function frame(now) {
       f.mesh.scale.x = f.view === 'side' ? f.face : 1;
     }
     // (moon dust: whoever it caught floats up a while, on top of where their own owner puts them: dust.js)
-    f.g.position.set(f.x, f.y + (f.lift || 0) + (f.stroking ? f.strokeUp || 0 : 0) + dustY(f, dt), f.z);
-    f.drawnAt = [f.x, f.z];
+    // (and a step aside for who walks past: aside.js)
+    f.g.position.set(
+      f.x + (f.asideX || 0),
+      f.y + (f.lift || 0) + (f.stroking ? f.strokeUp || 0 : 0) + dustY(f, dt) + (f.asideUp || 0),
+      f.z + (f.asideZ || 0)
+    );
+    f.drawnAt = [f.g.position.x, f.g.position.z];
     f.drawnFloat = f.floatY;
     f.g.rotation.z = f.lean || 0; // a toy lifts her and leans her, smoothly, about the point she sits or stands on
     // (`f.turns`: how far a card turns after the camera, 0.85 unless set; grandma on her bench keeps 0, else her knitting swings back into the seat)
@@ -8867,9 +8908,11 @@ function frame(now) {
   for (const f of figures) {
     const a = f.drawnAt;
     if (!a || f.g.position.x !== a[0] || f.g.position.z !== a[1]) continue;
-    if (Math.abs(f.x - a[0]) < 0.5 && Math.abs(f.z - a[1]) < 0.5) {
-      f.g.position.x = f.x;
-      f.g.position.z = f.z;
+    const x = f.x + (f.asideX || 0),
+      z = f.z + (f.asideZ || 0);
+    if (Math.abs(x - a[0]) < 0.5 && Math.abs(z - a[1]) < 0.5) {
+      f.g.position.x = x;
+      f.g.position.z = z;
       // (its height too: what she carries bobs with her hands)
       const up = f.floatY - f.drawnFloat;
       if (Math.abs(up) < 0.5) {
@@ -9174,6 +9217,19 @@ function watchFrame(dt, cut) {
   }
 }
 function watchLook(dt, cut) {
+  // (it looks at where they are drawn: a step aside counts, aside.js)
+  const moved = figures.filter(f => f.asideX || f.asideZ).map(f => [f, f.x, f.z]);
+  for (const [f] of moved) {
+    f.x += f.asideX;
+    f.z += f.asideZ;
+  }
+  try {
+    watchDrawn(dt, cut);
+  } finally {
+    for (const [f, x, z] of moved) [f.x, f.z] = [x, z];
+  }
+}
+function watchDrawn(dt, cut) {
   watch.frame({
     dt,
     time,
@@ -9846,6 +9902,7 @@ window.__p = {
       return out;
     },
     footOn: on => (footOn = on),
+    asideOn: on => (asideOn = on),
     letOut: () => letOut,
     /** from (ax, az), on a floor at h, over to (x, z): free, and nothing drawn in between */
     step: (ax, az, x, z, h) => free(x, z, h) && past(ax, az, x, z, h, girl),

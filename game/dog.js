@@ -35,6 +35,7 @@ export function ball(S, x, y, z, color = '#e98f8f', name = 'bal', spec = null) {
   const { girl, sfx } = S,
     [wx, wz] = S.at([x, z]);
   const f = S.figure(name, spec || { w: 64, h: 64, draw: drawBall(color), frames: 1, size: 0.46 });
+  f.noAside = true; // (she kicks it: it does not step out of her way, aside.js)
   f.sink = -f.H / 2;
   f.mesh.position.y = -f.H / 2; // its card hangs from its own middle, so it turns about its middle (turned about its foot, half of every turn was under the ground)
   const b = { x: wx, z: wz, vx: 0, vz: 0, lift: 0, vy: 0, held: null, kicks: 0, roll: 0, f };
