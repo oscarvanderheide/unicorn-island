@@ -1826,7 +1826,11 @@ function bandages(g, o, R, wear, eyes, side, back) {
 }
 
 function kidSide(g, o, R, wear, eyes) {
-  if (wear.dress === 'verband') return bandages(g, o, R, wear, eyes, true, false);
+  if (wear.dress === 'verband') {
+    bandages(g, o, R, wear, eyes, true, false);
+    if (wear.lik) licked(g, o, R.cx + 4, o.headY, o.head, true);
+    return;
+  }
   const { cx, sh } = R,
     hy = o.headY,
     r = o.head,
@@ -1919,7 +1923,8 @@ function kidSide(g, o, R, wear, eyes) {
     );
     hoodTop(g, on, cx + 6, hy, r, 0.6);
   }
-  if (wear.head) headwear(g, wear.head, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
+  if (wear.lik) licked(g, o, cx + 4, hy, r, true, wear.head);
+  hatOn(g, wear, cx + 4, hy, o.style === 'krul' ? r + 8 : r, true);
   // face: two dot eyes (the far one a little smaller), rosy cheeks, a small smile
   const look = R.think && eyes === 'open' ? 'up' : eyes;
   eyeAt(g, cx + 28, hy + 6, 5, look);
@@ -1945,7 +1950,11 @@ function kidSide(g, o, R, wear, eyes) {
 }
 /** the same girl seen walking towards us (back = false) or away from us (back = true) */
 function kidFB(g, o, R, wear, eyes, back) {
-  if (wear.dress === 'verband') return bandages(g, o, R, wear, eyes, false, back);
+  if (wear.dress === 'verband') {
+    bandages(g, o, R, wear, eyes, false, back);
+    if (wear.lik) licked(g, o, R.cx, o.headY, o.head, false);
+    return;
+  }
   const { cx, sh, thigh, k } = R,
     hy = o.headY,
     r = o.head,
@@ -2058,7 +2067,8 @@ function kidFB(g, o, R, wear, eyes, back) {
       hoodTop(g, on, cx, hy, r);
       tail(g, cx + 4, o.hem - 12, -1, on);
     }
-    if (wear.head) headwear(g, wear.head, cx, hy, o.style === 'krul' ? r + 8 : r, false);
+    if (wear.lik) licked(g, o, cx, hy, r, false, wear.head);
+    hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
     return;
   }
   // the face, straight on: hair behind at the sides, a fringe on top
@@ -2079,7 +2089,8 @@ function kidFB(g, o, R, wear, eyes, back) {
     );
     hoodTop(g, on, cx, hy, r);
   }
-  if (wear.head) headwear(g, wear.head, cx, hy, o.style === 'krul' ? r + 8 : r, false);
+  if (wear.lik) licked(g, o, cx, hy, r, false, wear.head);
+  hatOn(g, wear, cx, hy, o.style === 'krul' ? r + 8 : r, false);
   const look = R.think && eyes === 'open' ? 'up' : eyes;
   eyeAt(g, cx - 14, hy + 8, 5, look);
   eyeAt(g, cx + 14, hy + 8, 5, look);
@@ -2115,6 +2126,79 @@ function kidFB(g, o, R, wear, eyes, back) {
     );
   if (R.hide)
     for (const s of [-1, 1]) coverEye(g, on ? on.c : o.skin, on ? on.c : o.skin, s < 0 ? R.shL : R.shR, cx, hy, s);
+}
+/** her hair after the cow has licked it (farm-jokes.js; `wear.lik`): stuck together and straight up from her forehead, the
+ *  tips bent over a little, whatever way she wears the rest of it */
+function licked(g, o, x, y, r, side, hat) {
+  const b = y - r * 0.72,
+    lock = (dx, h, w, bend) =>
+      piece(
+        g,
+        o.hair,
+        S([
+          [x + dx - w, b + 9],
+          [x + dx - w * 0.8 + bend * 0.2, b - h * 0.5],
+          [x + dx + bend, b - h],
+          [x + dx + bend, b - h],
+          [x + dx + w * 0.9 + bend * 0.3, b - h * 0.45],
+          [x + dx + w, b + 9]
+        ]),
+        0.6
+      );
+  const s = side ? 4 : 0;
+  // (under a hat only the short ends show)
+  if (hat) {
+    lock(-20 + s, 25, 8, -7);
+    lock(20 + s, 27, 8, 8);
+    lock(-8 + s, 34, 9, -5);
+    lock(8 + s, 36, 9, 5);
+    return;
+  }
+  // stuck together into one tuft, its tip curling over, a few hairs astray
+  lock(-19 + s, 22, 6, -12);
+  lock(20 + s, 20, 6, 11);
+  const X = x + s;
+  piece(
+    g,
+    o.hair,
+    S([
+      [X - 25, b + 10],
+      [X - 19, b - 10],
+      [X - 11, b - 30],
+      [X - 5, b - 46],
+      [X + 8, b - 57],
+      [X + 20, b - 52],
+      [X + 21, b - 43],
+      [X + 13, b - 44],
+      [X + 8, b - 36],
+      [X + 13, b - 18],
+      [X + 25, b + 10]
+    ]),
+    0.6
+  );
+  for (const [x0, x1, top] of [
+    [-11, -3, -34],
+    [1, 2, -40],
+    [13, 7, -26]
+  ])
+    line(g, o.hair2, 2.4, [
+      [X + x0, b + 4],
+      [X + (x0 + x1) / 2, b + top * 0.5],
+      [X + x1, b + top]
+    ]);
+}
+/** what she has on her head; on licked-up hair it sits askew, on top of the tips */
+function hatOn(g, wear, x, y, r, side) {
+  if (!wear.head) return;
+  if (!wear.lik) return headwear(g, wear.head, x, y, r, side);
+  // (the tall ones have less room above them on her card)
+  const up = { feesthoed: 6, heksenhoed: 8, kroon: 14, muts: 12, kerstmuts: 16 }[wear.head] ?? 18;
+  g.save();
+  g.translate(x, y - up);
+  g.rotate(0.2);
+  g.translate(-x, -y);
+  headwear(g, wear.head, x, y, r, side);
+  g.restore();
 }
 /** one arm up in one soft curve, a round mitten of a hand over her eye (side s: -1 left, 1 right). No elbow and no second
  *  colour: two straight parts looked creepy (Oscar, 2026-12-22) */

@@ -410,6 +410,8 @@ export function milking(S, { cow, post, stool, stand, hay, y, G, baker, top, onG
   };
   const walk = cow.step;
   cow.step = e => {
+    // (while she licks the girl she stays where she is, farm-jokes.js)
+    if (cow.joke?.state().phase && !sits) return walk(e);
     // up on the stand and down again
     const on = Math.abs(c.x - sx) < 0.8 && Math.abs(c.z - sz) < 0.35 ? STEP : 0;
     c.lift = (c.lift || 0) + (on - (c.lift || 0)) * Math.min(1, e.dt * 10);
@@ -423,6 +425,11 @@ export function milking(S, { cow, post, stool, stand, hay, y, G, baker, top, onG
       d = Math.hypot(dx, dz);
     if (d > 0.05) {
       ready = false;
+      // (the girl in her way: she waits for her, instead of walking through her)
+      if (!sits && Math.abs(girl.z - c.z) < 0.45 && (girl.x - c.x) * dx > 0 && Math.abs(girl.x - c.x) < 1.35) {
+        c.walking = false;
+        return;
+      }
       const v = Math.min(d, 1.3 * e.dt);
       // (round behind the pail and the stool, never through them)
       if (!S.move(c, (dx / d) * v, (dz / d) * v)) {

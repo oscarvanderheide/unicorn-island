@@ -1849,6 +1849,35 @@ function pauwFan(g, cx, cy, R, a0, a1, n) {
   for (let i = 0; i < n - 1; i++)
     pauwSpot(g, ...at((A(i) + A(i + 1)) / 2, R * 0.64), (A(i) + A(i + 1)) / 2 + PI / 2, 0.72);
 }
+/** its fan from behind: plain quills, and its fluffy white drawers */
+function pauwBack(g) {
+  const k = PAUW,
+    [x, y] = [132, 160];
+  piece(g, k.b, U(E(x, 58, 14, 14), C(x, 62, x, 100, 9)));
+  piece(
+    g,
+    '#8E9A6B',
+    U(E(x, y - 34, 92, 62), C(x - 84, y - 22, x - 88, y - 2, 9), C(x + 84, y - 22, x + 88, y - 2, 9))
+  );
+  for (let i = 0; i <= 12; i++) {
+    const a = PI + (i / 12) * PI;
+    line(g, '#E9DEC0', 2.6, [
+      [x + Math.cos(a) * 26, y + Math.sin(a) * 20 - 6],
+      [x + Math.cos(a) * 84, y - 14 + Math.sin(a) * 74]
+    ]);
+  }
+  for (const dx of [-13, 13]) {
+    piece(g, k.o, C(x + dx, 184, x + dx, 201, 2.8));
+    piece(g, k.o, E(x + dx, 204.5, 8.5, 3.4));
+  }
+  piece(g, k.tan, U(E(x - 34, 160, 18, 13, 0.5), E(x + 34, 160, 18, 13, -0.5)));
+  const fluff = [];
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * PI * 2;
+    fluff.push(E(x + Math.cos(a) * 24, 164 + Math.sin(a) * 18, 11, 11));
+  }
+  piece(g, WHITE, U(E(x, 164, 28, 22), ...fluff));
+}
 function drawPauw(g, f) {
   const k = PAUW;
   if (f === 0) {
@@ -1886,7 +1915,8 @@ function drawPauw(g, f) {
       [112, 171, 0.7]
     ])
       pauwSpot(g, x, y, -1.25, s);
-  } else if (f === 1) pauwFan(g, 130, 168, 64, PI * 0.95, PI * 1.6, 6);
+  } else if (f === 3) return pauwBack(g);
+  else if (f === 1) pauwFan(g, 130, 168, 64, PI * 0.95, PI * 1.6, 6);
   else pauwFan(g, 132, 160, 92, PI * 0.96, PI * 2.04, 11);
   for (const [x, col] of [
     [140, k.o2],
@@ -3063,7 +3093,14 @@ export const ANIMALS2 = {
       ...['neck in a loop', 'thinks', 'pulls', 'halfway']
     ]
   },
-  pauw: { w: 264, h: 220, draw: drawPauw, frames: 3, size: 1.2, does: ['closed', 'half open', 'fan'] },
+  pauw: {
+    w: 264,
+    h: 220,
+    draw: drawPauw,
+    frames: 4,
+    size: 1.2,
+    does: ['closed', 'half open', 'fan', 'fan from behind']
+  },
   draakje: { w: 240, h: 180, draw: drawDraakje, frames: 4, size: 0.9, does: ['sit', 'smoke ring', 'flame', 'asleep'] },
   zwaan: {
     w: 196,

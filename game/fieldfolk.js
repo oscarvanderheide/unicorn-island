@@ -1,5 +1,6 @@
 // The hoe comes down in two strokes. The players plant one shoe and swing the other.
 import { C, E, P, U, piece, ink, line, eye } from './cut.js';
+import { enormousTurnip } from './farm-jokes.js';
 
 const dark = '#483838',
   cream = '#fff4df';
@@ -8,12 +9,15 @@ function person(shirt, skin, hair, farmer = false, curls = false) {
     w: 200,
     h: 240,
     size: farmer ? 1.65 : 1.14,
-    frames: farmer ? 4 : 6,
+    frames: farmer ? 9 : 6,
+    still: true,
     // (the players: 0 stands, 1-3 the kick, 4-5 running)
     draw(g, frame) {
-      const bend = farmer ? [0, 9, 20, 12][frame] : 0;
-      const foot = farmer ? 0 : [0, -32, 52, 17, 34, -30][frame],
-        rear = frame === 4 ? -34 : frame === 5 ? 30 : -5;
+      // (the farmer: 0 stands, 1-3 hoes, 4-5 walks, 6 pulls with both hands, 7 sits on the ground, 8 wipes his brow)
+      if (farmer && frame === 7) return seated(g, shirt, skin, hair);
+      const bend = farmer ? [0, 9, 20, 12, 0, 0, 4, 0, 0][frame] : 0;
+      const foot = farmer ? [0, 0, 0, 0, 26, -24, 16, 0, 0][frame] : [0, -32, 52, 17, 34, -30][frame],
+        rear = farmer && frame > 5 ? (frame === 6 ? 12 : -5) : frame === 4 ? -34 : frame === 5 ? 30 : -5;
       const shorts = farmer ? '#41687a' : '#475071';
       for (const [x, dx] of [
         [83, rear],
@@ -60,19 +64,68 @@ function person(shirt, skin, hair, farmer = false, curls = false) {
         piece(g, '#f2ce76', E(96, 56, 74, 10, 0.06));
       }
       g.restore();
-      if (farmer) {
+      if (farmer && frame === 6) {
+        piece(g, shirt, C(104, 128, 150, 152, 12, 9));
+        piece(g, skin, E(156, 154, 10, 10));
+      }
+      if (farmer && frame < 4) {
         const x = [177, 168, 155, 134][frame],
           h = [162, 195, 220, 220][frame];
         piece(g, '#895534', C(90, 112, x, h, 6));
         piece(g, '#72828b', C(x - 15, h + 3, x + 5, h, 7));
         piece(g, skin, E(90 + (x - 90) * 0.67, 112 + (h - 112) * 0.67, 10, 10));
       }
-      const hand = farmer ? [111, 125 + bend] : [69 - foot * 0.48, 164 - Math.abs(foot) * 0.4];
+      const hand = farmer
+        ? frame === 6
+          ? [150, 162]
+          : frame === 8
+            ? [128, 74]
+            : frame > 3
+              ? [88 + (frame === 4 ? -16 : 18), 170]
+              : [111, 125 + bend]
+        : [69 - foot * 0.48, 164 - Math.abs(foot) * 0.4];
       piece(g, shirt, C(79, 125, hand[0], hand[1], 13, 10));
       piece(g, skin, E(...hand, 11, 11));
     }
   };
 }
+
+/** the farmer, sat down with a bump: his legs out before him, his hands behind him, his hat askew */
+function seated(g, shirt, skin, hair) {
+  const shorts = '#41687a';
+  piece(g, shirt, C(82, 158, 54, 212, 11, 9));
+  piece(g, skin, E(52, 214, 10, 10));
+  for (const [x, y] of [
+    [164, 214],
+    [156, 218]
+  ]) {
+    piece(g, shorts, C(98, 212, x, y, 14, 11));
+    piece(g, '#885436', C(x + 8, y - 12, x + 9, y + 2, 9, 10));
+  }
+  piece(g, shirt, C(94, 156, 94, 196, 28, 32));
+  piece(g, shorts, U(C(78, 206, 112, 206, 19), C(110, 172, 108, 200, 15), C(88, 146, 108, 180, 6)));
+  ink(g, '#efbc50', E(104, 172, 4, 4));
+  const y = 112;
+  piece(g, hair, E(87, y - 3, 46, 46));
+  piece(g, skin, E(103, y + 6, 39, 38));
+  piece(g, hair, U(E(75, y - 18, 30, 20, -0.75), E(100, y - 26, 34, 13)));
+  piece(g, skin, E(70, y + 11, 10, 11));
+  eye(g, 121, y + 5, 5.6);
+  ink(g, 'rgba(238,107,122,.46)', E(107, y + 18, 10, 6));
+  ink(g, dark, E(129, y + 26, 6, 6.5));
+  g.save();
+  g.translate(90, y - 24);
+  g.rotate(-0.28);
+  piece(g, '#eab955', C(-1, -22, -1, 0, 23, 38));
+  ink(g, '#b0653e', C(-33, -10, 31, -10, 6));
+  piece(g, '#f2ce76', E(2, 0, 74, 10, 0.06));
+  g.restore();
+  piece(g, shirt, C(76, 156, 62, 208, 13, 10));
+  piece(g, skin, E(60, 212, 11, 11));
+}
+
+/** where the farmer's enormous turnip grows, at the south end of his row by the corn (the set's measure) */
+export const TURNIP_AT = [4.35, -1.75];
 
 export const FIELD = {
   boer: person('#bd6243', '#e5ac7c', '#885133', true),
@@ -128,23 +181,28 @@ export function fieldFolk(S, ground) {
     return f;
   }
   const farmer = place('boer', 4.85, -3.15, -1);
-  let work = 0,
-    greeting = 0;
-  farmer.act = () =>
-    farmer.setFrame(greeting > 0 ? 0 : [0, 1, 2, 3, 1, 2, 3, 3, 0, 0, 0, 0][Math.floor(work * 5) % 12]);
-  farmer.onTap = () => {
-    greeting = 1.5;
-    farmer.hopV = 2;
-    S.sfx.hop();
-  };
+  let work = 0;
+  // the enormous turnip at the end of his row (farm-jokes.js)
+  const turnip = enormousTurnip(S, {
+    farmer,
+    home: [4.85, -3.15],
+    at: TURNIP_AT,
+    y: ground(...TURNIP_AT),
+    act: () => [0, 1, 2, 3, 1, 2, 3, 3, 0, 0, 0, 0][Math.floor(work * 5) % 12],
+    hoeAt: [4.45, -3.05],
+    mouseFrom: [3.2, -1.1],
+    sisterFrom: [5.8, 3.2]
+  });
   const play = football(S, ground, place);
   /** still(f): somebody who drinks from the bottle stands still (farmbits.js) */
   const step = (dt, still = () => false) => {
-    if (greeting > 0) greeting -= dt;
-    else if (!still(farmer)) work += dt;
+    if (still(farmer)) turnip.end();
+    else if (!turnip.busy()) work += dt;
+    turnip.step({ dt });
     play.step(Math.min(dt, 0.05), still);
   };
   step.play = play;
+  step.turnip = turnip;
   // (the two boys, for the picnic: yardfeast.js)
   step.players = play.players;
   return step;

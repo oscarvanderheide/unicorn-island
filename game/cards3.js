@@ -2070,6 +2070,10 @@ function bovine(g, f, calf) {
     sw = f === 1 ? 1 : f === 2 ? -1 : 0,
     joy = f === 3,
     jump = calf && joy,
+    // (farm-jokes.js: the cow's lick, 4 low, 5, 6 high; the calf learning to moo, 4 a peep, 5 half a moo, 6 a whole one,
+    //  7 astonished at it)
+    lick = !calf && f > 3 ? f - 3 : 0,
+    try_ = calf && f > 3 ? f - 3 : 0,
     moo = !calf && joy;
   const legLen = jump ? 26 : 50;
   const leg = (x, s, col) => {
@@ -2129,7 +2133,7 @@ function bovine(g, f, calf) {
     leg(x, s, k.c);
   // the head, on the right; up when she moos
   const hx = calf ? 198 : 204,
-    hy = moo ? 70 : calf ? 92 : 84;
+    hy = moo ? 70 : calf ? [92, 88, 78, 64, 86][try_] : [84, 92, 76, 60][lick];
   // (the neck slim and high, into the body's shoulder: a thick one hung under the head like a white bib)
   piece(g, k.c, C(162, 106, hx - 10, hy + 6, 22, 18));
   if (!calf)
@@ -2148,10 +2152,45 @@ function bovine(g, f, calf) {
     [hx + 26, hy + 15]
   ])
     ink(g, '#C98A98', E(x, y, 2.6, 2));
-  if (joy) line(g, DARK, 2.4, arc(hx + 4, hy - 4, 5.5, 1.2 * PI, 1.8 * PI));
-  else eye(g, hx + 4, hy - 6, 5.6);
+  if (lick)
+    piece(
+      g,
+      '#EE8FA2',
+      S([
+        [hx + 14, hy + 20],
+        [hx + 28, hy + 18],
+        [hx + 38, hy + [0, 34, 8, -16][lick]],
+        [hx + 44, hy + [0, 38, 2, -26][lick]],
+        [hx + 46, hy + [0, 47, 12, -16][lick]],
+        [hx + 36, hy + [0, 48, 24, 4][lick]],
+        [hx + 24, hy + 32]
+      ]),
+      0.4
+    );
+  if (joy || lick === 3 || try_ === 3) line(g, DARK, 2.4, arc(hx + 4, hy - 4, 5.5, 1.2 * PI, 1.8 * PI));
+  else if (try_ === 4) {
+    ink(g, '#ffffff', E(hx + 4, hy - 6, 9.5, 10.5));
+    ink(g, DARK, E(hx + 5, hy - 6, 5, 5.6));
+  } else eye(g, hx + 4, hy - 6, 5.6);
   cheek(g, hx - 2, hy + 10, 7, 4.5);
   if (moo) ink(g, MOUTH, E(hx + 22, hy + 26, 7.5, 6.5));
+  else if (try_)
+    ink(
+      g,
+      MOUTH,
+      E(
+        hx + 21,
+        hy + 24,
+        ...[
+          [0, 0],
+          [4, 3.5],
+          [8, 7],
+          [13, 13],
+          [4, 5]
+        ][try_]
+      )
+    );
+  else if (lick);
   else line(g, MOUTH, 2, arc(hx + 18, hy + 22, 5, 0.2 * PI, 0.8 * PI));
   if (!calf) {
     line(g, '#C9433F', 4, [
@@ -2201,7 +2240,7 @@ function drawGeit(g, f) {
     g.translate(-62, -204);
   }
   const leg = (x, s, col, tuck) => {
-    const ex = tuck ? x + 16 : x + s * 7,
+    const ex = tuck ? x + 16 : f === 4 ? 102 + (x - 102) * 0.3 : x + s * 7,
       ey = tuck ? 176 : 202;
     piece(g, col, C(x, 146, ex, ey, 6.5, 5.5));
     piece(g, hoof, E(ex, ey + 2, 6, 4), 0.3);
@@ -2420,9 +2459,25 @@ export const CARDS3 = {
   staart: { w: 80, h: 100, draw: drawStaart, frames: 2, size: 0.4, does: ['curl', 'curl'] },
   hangstoel: { w: 200, h: 320, draw: drawHangstoel, frames: 1, size: 2.1, does: ['chair'] },
   kijker: { w: 170, h: 200, draw: drawKijker, frames: 1, size: 1.15, does: ['telescope'] },
-  koe: { w: 260, h: 220, draw: drawKoe, frames: 4, size: 1.35, does: ['stand', 'walk', 'walk', 'moo'] },
-  kalf: { w: 200, h: 190, draw: drawKalf, frames: 4, size: 0.95, does: ['stand', 'walk', 'walk', 'jump'] },
-  geit: { w: 190, h: 210, draw: drawGeit, frames: 4, size: 1.0, does: ['stand', 'walk', 'walk', 'rear'] },
+  koe: {
+    w: 260,
+    h: 220,
+    draw: drawKoe,
+    frames: 7,
+    still: true,
+    size: 1.35,
+    does: ['stand', 'walk', 'walk', 'moo', 'lick', 'lick', 'lick']
+  },
+  kalf: {
+    w: 200,
+    h: 190,
+    draw: drawKalf,
+    frames: 8,
+    still: true,
+    size: 0.95,
+    does: ['stand', 'walk', 'walk', 'jump', 'peep', 'half a moo', 'moo', 'astonished']
+  },
+  geit: { w: 190, h: 210, draw: drawGeit, frames: 5, still: true, size: 1.0, does: ['stand', 'walk', 'walk', 'rear'] },
   fles: { w: 120, h: 140, draw: drawFles, frames: 1, size: 0.55, does: ['bottle'] },
   walvis: { w: 520, h: 220, draw: drawWalvis, frames: 3, size: 3.2, does: ['back up', 'blow', 'tail'] },
   zeilboot: { w: 200, h: 240, draw: drawBoat(BOATS.zeilboot), frames: 2, size: 1.9, does: ['full', 'flutter'] },

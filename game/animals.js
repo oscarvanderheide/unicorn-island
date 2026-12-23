@@ -238,11 +238,12 @@ function drawKuiken(g, f) {
 }
 
 // the pig: round and pink with a curly tail. 0 stands, 1-2 walk, 3 lies in the mud (legs tucked, eye shut, mud on her belly)
-function drawVarken(g, f) {
-  const sw = step(f) * 5,
+/** o (the piglets, farmcards.js): p, p2 its two pinks; tail: how far its curl is pulled straight, 0 to 1; run: legs far out */
+function drawVarken(g, f, o = {}) {
+  const sw = step(f) * (o.run ? 14 : 5),
     mud = f === 3,
-    p = '#F6BFCB',
-    p2 = '#E7A0B3',
+    p = o.p || '#F6BFCB',
+    p2 = o.p2 || '#E7A0B3',
     sn = '#EE98B0',
     m = '#8D6A48';
   const curl = [
@@ -252,7 +253,7 @@ function drawVarken(g, f) {
     [26, 51],
     [34, 53],
     [33, 60]
-  ];
+  ].map(([x, y], i) => [x + (40 - i * 5.6 - x) * (o.tail || 0), y + (72 - i * 5 - y) * (o.tail || 0)]);
   g.save();
   g.translate(0, mud ? 14 : 0);
   piece(g, p2, U(...curl.slice(1).map((q, i) => C(...curl[i], ...q, 3))));

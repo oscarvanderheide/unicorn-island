@@ -591,12 +591,11 @@ export function rollable(S, f, home, { hay = null, onHay = null, set = 'wei', wo
       () => {
         if (Math.hypot(vx, vz) > 0.3) return;
         // (up against something: it goes off sideways, or back past her side, rather than only bumping)
-        const [px, pz] =
-          [
-            [dx, dz],
-            [-dz, dx],
-            [dz, -dx]
-          ].find(([a, b]) => fits(x + a * 0.5, z + b * 0.5)) || [dx, dz];
+        const [px, pz] = [
+          [dx, dz],
+          [-dz, dx],
+          [dz, -dx]
+        ].find(([a, b]) => fits(x + a * 0.5, z + b * 0.5)) || [dx, dz];
         vx = px * 1.5;
         vz = pz * 1.5;
         rolls++;
@@ -781,18 +780,50 @@ export function cornBunny(S, spots, field) {
     hop = null,
     fled = 0,
     call = 5,
-    happy = 0;
+    happy = 0,
+    treat = -1, // seconds into what a tap started
+    leaps = 0; // how many it makes: one more with every tap, up to three
   [f.x, f.z] = P[0];
   f.onTap = () => {
     if (hop) return;
-    f.hopV = 2.6;
-    happy = 1.2;
-    sfx.peep();
-    S.confetti(f.x, f.y + 0.5, f.z, ['#f4a6c4', '#f8dde4'], 6, S.heartGeo, 1.4);
+    // (Oscar, 2026-12-23, of the village's cat: what the animal really does, a step further with every tap)
+    if (treat >= 0) return;
+    treat = 0;
+    leaps = (leaps % 3) + 1;
+    sfx.rustle();
   };
-  f.act = tick => f.setFrame(hop ? 1 + (Math.floor(tick / 3) % 2) : happy > 0 || fled >= 2 ? 0 : 3);
+  f.act = tick =>
+    f.setFrame(
+      hop
+        ? 1 + (Math.floor(tick / 3) % 2)
+        : treat >= 0
+          ? treat < 0.25 || f.hop > 0
+            ? 1
+            : 2
+          : happy > 0 || fled >= 2
+            ? 0
+            : 3
+    );
+  /** a rabbit's leap for joy: high over the corn, twisting, its hind legs flung sideways */
+  const enjoy = dt => {
+    const was = treat;
+    treat += dt;
+    for (let k = 0; k < leaps; k++) {
+      const beat = 0.2 + k * 1.05;
+      if (was >= beat || treat < beat) continue;
+      f.hopV = 5.4;
+      f.face = -f.face;
+      sfx.hop();
+      field.shake?.(spots[at][0], spots[at][1], 0.5);
+    }
+    f.tilt = f.hop > 0 ? Math.sin(treat * 9) * 0.5 : 0;
+    if (treat > 0.4 + leaps * 1.05) {
+      treat = -1;
+      f.tilt = 0;
+    }
+  };
   return {
-    state: () => ({ at: at, fled, hopping: !!hop, xz: [f.x, f.z] }),
+    state: () => ({ treat, leaps, at: at, fled, hopping: !!hop, xz: [f.x, f.z] }),
     step({ dt }) {
       happy = Math.max(0, happy - dt);
       const d = Math.hypot(girl.x - f.x, girl.z - f.z);
@@ -814,13 +845,17 @@ export function cornBunny(S, spots, field) {
         if (!(f.hop > 0)) f.hopV = 1.6;
         return;
       }
-      // twice it runs off to its next hiding place; the third time it stays and lets her pat it
+      if (treat >= 0) return enjoy(dt);
+      // twice it runs off to its next hiding place; the third time it stays
       if (d < 1.9 && fled < 2 && !S.playing()) {
         fled++;
         // (to whichever other hiding place lies furthest from her, so it never runs past her)
         let to = (at + 1) % P.length;
         for (let i = 0; i < P.length; i++)
-          if (i !== at && Math.hypot(P[i][0] - girl.x, P[i][1] - girl.z) > Math.hypot(P[to][0] - girl.x, P[to][1] - girl.z))
+          if (
+            i !== at &&
+            Math.hypot(P[i][0] - girl.x, P[i][1] - girl.z) > Math.hypot(P[to][0] - girl.x, P[to][1] - girl.z)
+          )
             to = i;
         hop = { to };
         sfx.rustle();
