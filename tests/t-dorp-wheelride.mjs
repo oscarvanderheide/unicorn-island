@@ -1,4 +1,4 @@
-// One apple and one pear all the way over the village's water wheel, picture after picture, cut out close round the fruit
+// One apple and one pear all the way over the village's water wheel and into the jar, picture after picture, cut out close round the fruit
 // (the game's own camera, only the picture is cut): tmp-shots/ride-<kind>-<nn>.png, and where it was in each.
 //   ONLY=peer STEP=0.16 node cdp.mjs tests/t-dorp-wheelride.mjs
 const port = process.env.SERVE || 8811,
@@ -14,7 +14,7 @@ export default async function (t) {
   await t.go(`http://127.0.0.1:${port}/game/?set=dorp&test`);
   for (let i = 0; i < 100 && !(await t.ev('!!window.__p')); i++) await t.sleep(300);
   await t.sleep(1500);
-  await t.ev('__p.placeAt(-7.2, 12.2)');
+  await t.ev('__p.placeAt(-8.2, 12.2)');
   await t.sleep(3000);
   const shot = async (name, clip) => {
     const m = await t.send('Page.captureScreenshot', { format: 'png', ...(clip && { clip }) });
@@ -45,9 +45,9 @@ export default async function (t) {
         height: 80,
         scale: 1
       });
-      const s = await t.ev("(({south, swung, docked}) => [south, swung, docked])(__p.toy('waterrad'))");
+      const s = await t.ev("(({docked, shut, waiting, jar}) => [docked, shut, waiting, jar])(__p.toy('waterrad'))");
       console.log(kind, i, x.toFixed(2), z.toFixed(2), l.toFixed(2), JSON.stringify(s));
-      still = was && Math.hypot(x - was[0], z - was[1], l - was[2]) < 0.004 && z > 10 ? still + 1 : 0;
+      still = was && Math.hypot(x - was[0], z - was[1], l - was[2]) < 0.004 && x < -10.6 ? still + 1 : 0;
       was = [x, z, l];
       // (on by STEP seconds of the game, whatever the picture took)
       await t.ev(

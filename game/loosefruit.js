@@ -2,7 +2,7 @@
 // and who has it.
 //   the orchard  a tap on one of its trees shakes down two or three of its own fruit, apples or pears, that bounce and roll
 //                (Oscar, 2026-12-21: the orchard "needs some sort of open ended thing")
-//   the crates   five apples and five pears in the two crates of the apple run (applerun.js); burst open, they roll all over the lawn
+//   the crates   five apples and five pears in the two crates of the juice press (applerun.js): a finger takes one out; burst open, they roll all over the lawn
 //   a finger     takes hold of a piece of fruit and carries it: let go over the run's trough it goes in, anywhere else it
 //                drops in the grass there
 //   a tap        she walks to it and picks it up. Held, it can be given to whoever she taps next (a munch), eaten (a tap on
@@ -20,7 +20,7 @@ import { RUN } from './rolling.js';
 
 /** the fruit as a ball: the same drawing, the middle of its round part in the middle of the card, so that it turns about
  *  that, and that part as big as the ball it is (RUN.r). (The card of an apple in the hand has its stalk on top and its
- *  middle in the air over it: on the wheel and in the gutters they hung a hand above the wood) */
+ *  middle in the air over it: on the wheel and on the wood they hung a hand above the wood) */
 const round = (spec, k, cx, cy, kx, ky, r) => ({
   w: 160,
   h: 160,
@@ -268,6 +268,7 @@ export function looseFruit(S, x, z, y) {
     run,
     drop,
     all,
+    finger, // (its handlers for a drag: the crates hand a piece over with them)
     takeHeld,
     spare,
     gone,
@@ -321,7 +322,7 @@ export function looseFruit(S, x, z, y) {
           continue;
         }
         if (b.state === 'run') {
-          // (on its way through the apple run, which moves it: applerun.js)
+          // (on its way through the juice press, which moves it: applerun.js)
           b.f.fx = true;
           show(b);
           continue;

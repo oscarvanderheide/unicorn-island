@@ -1,4 +1,4 @@
-// Round things rolling in one upright plane: the apples of the village's apple run (applerun.js). Oscar, 2026-12-22, of the
+// Round things rolling in one upright plane: the fruit of the village's juice press (applerun.js). Oscar, 2026-12-22, of the
 // run before this one: "its buggy sometimes when the apples make their way from the water wheel and sort of slide down on
 // the wooden structure. Make sure it looks tight." There each apple was led along a line and put onto the next one; tilted
 // another way they went through each other's planks. Now they are real balls: they fall, lie against wood and against one
@@ -109,45 +109,77 @@ export function rolling(r) {
   };
 }
 
-/** the apple run's wood and wheel as numbers, the set's measure across (x) and the height over the grass (h). Everything
- *  the drawing in applerun.js needs to stand where the balls feel it */
+/** the juice press's wood, wheel and glass as numbers, the set's measure across (x) and the height over the grass (h).
+ *  Everything the drawing in applerun.js needs to stand where the balls feel it */
 export const RUN = (() => {
   const WX = -8.0,
     RIM = 1.7;
   return {
     r: 0.115,
     // (the baskets hang from pins `at` from its middle, `drop` down to their floor and `half` a basket wide. It stands
-    // still with one at angle `load`, its floor level with the trough's end, and so another right across, level with the
-    // upper gutter's. The ends of all gutters, the south one's head too, stay just clear of the baskets' round)
-    wheel: { x: WX, h: RIM - 0.2, rim: RIM, at: 1.65, n: 8, load: -0.36, drop: 0.32, half: 0.14 },
+    // still with one at angle `load`, its floor level with the trough's end, and so another right across, its floor just
+    // over the funnel's lip. Trough and funnel stay just clear of the baskets' round)
+    wheel: { x: WX, h: RIM - 0.2, rim: RIM, at: 1.65, n: 4, load: -0.36, drop: 0.32, half: 0.14 },
     trough: { top: [-3.6, 1.02], end: [-6.18, 0.62], th: 0.022 },
-    // (tilt: + is its left end down. `stop`: a board across its left end, high enough that a row builds up behind it. To the wheel's side all are open)
-    max: 0.16,
-    gutters: [
-      { x: -10.61, h: 1.6, L: 0.8, to: 0.16 },
-      { x: -11.13, h: 1.08, L: 0.9, to: -0.16, stop: 0.38 }
-    ],
-    post: -10.95,
     th: 0.022,
-    // (the one going south: its head at x under the lower one's end, from `top` high down to `end`, L long)
-    south: { x: -10.02, top: 0.82, end: 0.48, L: 1.93, crateZ: 10.42 },
+    // (the funnel at x: `lip` its half width on top, at height `top`; the glass tube, `tube` its half width, goes down
+    // from `neck`, bends round `bend` and enters the jar through its side at height `mouth`; `gate` slides down in it)
+    press: {
+      x: -10.08,
+      lip: 0.35,
+      top: 1.725,
+      neck: 1.42,
+      tube: 0.16,
+      bend: 0.22,
+      mouth: 0.95,
+      gate: -10.47,
+      // (the jar: its middle, half as wide, its floor and its rim; the plate's under side, all the way up and all the way down)
+      jar: { x: -11.04, half: 0.48, floor: 0.45, rim: 1.28 },
+      plate: { up: 1.15, down: 0.51 },
+      holds: 3
+    },
     crates: [
-      { x: -9.3, w: 0.84, h: 0.32 },
-      { x: -10.74, w: 0.84, h: 0.32 }
+      { x: -5.75, w: 0.84, h: 0.32 },
+      { x: -4.55, w: 0.84, h: 0.32 }
     ],
+    crateZ: 10.1,
     full: 5
   };
 })();
-/** the boards of gutter q tilted by a */
-export const gutterBoards = (q, a) => {
-  const cx = Math.cos(a),
-    sn = Math.sin(a),
-    c = cx * q.L,
-    s = sn * q.L,
-    list = [{ ax: q.x - c, ah: q.h - s, bx: q.x + c, bh: q.h + s, th: RUN.th, gutter: q }];
-  if (q.stop) list.push({ ax: q.x - c, ah: q.h - s, bx: q.x - c - sn * q.stop, bh: q.h - s + cx * q.stop, th: RUN.th });
-  return list;
+/** the middle of the tube, from the funnel's neck to the jar's side; off: beside it (+ is the outer, lower side) */
+export const tubeLine = (off = 0) => {
+  const q = RUN.press,
+    c = [q.x - q.bend, q.mouth + q.bend],
+    pts = [[q.x + off, q.neck]];
+  for (let i = 0; i <= 8; i++) {
+    const a = -(i / 8) * (Math.PI / 2);
+    pts.push([c[0] + Math.cos(a) * (q.bend + off), c[1] + Math.sin(a) * (q.bend + off)]);
+  }
+  pts.push([q.jar.x + q.jar.half, q.mouth - off - 0.02]);
+  return pts;
 };
+/** funnel, tube and jar as the balls feel them; shut: the gate is down */
+export const pressBoards = (() => {
+  const q = RUN.press,
+    j = q.jar,
+    th = 0.012,
+    line = pts => pts.slice(1).map((b, i) => ({ ax: pts[i][0], ah: pts[i][1], bx: b[0], bh: b[1], th, slick: 0.6 })),
+    outer = tubeLine(q.tube + th),
+    inner = tubeLine(-q.tube - th),
+    x0 = j.x - j.half,
+    x1 = j.x + j.half,
+    fixed = [
+      ...line([[q.x + q.lip, q.top], ...outer, [x1, j.floor]]),
+      ...line([[q.x - q.lip, q.top], ...inner, [x1, j.rim]]),
+      ...line([
+        [x0, j.rim],
+        [x0, j.floor]
+      ]),
+      { ax: x0, ah: j.floor - th, bx: x1, bh: j.floor - th, th, still: true }
+    ],
+    gate = { ax: q.gate, ah: q.mouth - q.tube, bx: q.gate, bh: q.mouth + q.tube, th: 0.015 };
+  return shut => (shut ? [...fixed, gate] : fixed);
+})();
 /** the three sides of a crate (felt a little higher than drawn, or the fifth would roll out over the low side) */
 export const crateBoards = q => {
   const x0 = q.x - q.w / 2,

@@ -83,45 +83,41 @@ the apples ... slide down on the wooden structure. Make sure it looks tight ... 
 least where the water wheel is".
 
 - **Gone:** the cart, its heap, the woman catching and fetching apples, trees over the trough, fruit dropping by itself.
-- **Apple run** (`applerun.js`, places in `rolling.js` `RUN`), from the lane westward: a low trough, the wheel, two
-  gutters on a post, a third gutter going south, two crates on the lawn. The trough, baskets and two gutters stand in one
-  upright plane and the fruit is real balls in it (`rolling.js`, tried without the game by `t-rolling.mjs`); each crate has
-  a small plane of its own. In between, fruit is led along the wood by the code: over a basket's flap, down the south gutter.
-  - **Pears** (Oscar, 2026-12-23): one crate of apples, one of pears. No signs and no arrows on anything. An apple lies ready
-    on the trough and glides off at a tap; the next one is laid while nobody looks. A crate opens at any tap, however full.
-  - **The wheel** (Oscar, 2026-12-23: "is if the strings/ropes are upside down", "the gutters should have opening on the
-    waterside. then the apples can roll off into basket and also roll out of basket again"): baskets hang level on two
-    cords, always. The wheel stands still a moment when fruit is to get in or out, a flap folds down and the fruit rolls
-    across. A basket already past is missed; the fruit waits for the next.
-  - **South gutter** (his idea: "another guther that is oriented north-south and then the fruit falls in the crate which is
-    further south"): it swings by itself to the crate of the fruit on it. Drag or tap swings it by hand, for six seconds.
-  - **Put down where she stands:** fruit starts to roll at her hands, or where the finger lets go, never at the top.
-  - **The dog** ("i like the dog playing with the apples. but its a bit too wild"): he fetches one piece now and then at a
-    trot, stays off the run (`S.calm` in `applerun.js`, read by `dog.js`), and sits and watches while fruit is on its way.
-  - Tests: `t-dorp-garden.mjs` (`ONLY=crates|put|tilt|sort|dog`), `t-dorp-wheelride.mjs` (one apple and one pear all the way,
-    picture by picture).
-- **Crates:** five fill one (a coin); a tap opens it, however much is in it (Oscar: "we should be able to open the apple crate always"). Since 2026-12-23 one holds apples and one pears (Oscar: "one crate of
-  apples and one of pears would be nice"). The pears also come from the orchard's pear trees.
-- **Clear that fruit goes on the trough** (2026-12-23, Oscar: "its not clear for my kids they can put the apple on this
-  thing"). Signs with the fruit's picture were tried and refused the same day ("instead of the signs. put on apple on the
-  right gutter. and when we click it it glides to the wheel"). An apple lies ready there behind a peg; a tap and it goes the
-  whole way, as the fifth of the apple crate. The next one lies there once nobody is looking. While fruit is carried the
-  trough hops. A tap on a crate or the wheel with fruit in her hands: she takes it to the trough.
-- **Fruit size** `RUN.r` 0.115 (was 0.15, "too big"); crates lower, so that one sees what is in them. In a bucket the fruit
-  is seen whole: a low lip, no wood in front, and it is lifted only once the bucket is clear of the trough's end.
-- **Sorting** (Claude's idea): the lower gutter tips by itself to the crate of the fruit that comes next, and a gate on the
-  upper one keeps the other kind back until it is empty. A gutter she has touched stays hers for six seconds, so mixing
-  stays possible.
-- **Under a finger** (Claude's idea): loose fruit can be dragged to the trough, besides carried there one by one. Held over
-  the trough it stays above the wood and under the finger; loose fruit comes to lie `APART` from the next one.
-- **Upper gutter tilted back** holds a row; the lower one chooses the crate.
+- **Juice press** (`applerun.js`, places in `rolling.js` `RUN`; plain working version since the evening of 2026-12-23), from the
+  lane westward: two crates, a low trough, the wheel, a funnel with a glass tube, a glass jar with a screw, a tap and a
+  glass. It took the place of the apple run (two tilting gutters and one going south, filling the crates), of which Oscar
+  said "it feels kinda random. i think we can make something much more fun out of it".
+  - **What he wants:** mixing "all kinds of stuff together" as his girls do with potions, but no witch's pot ("doesnt fit the
+    starting island"); "objects like apples and pears going into some sort of machine"; calm ("way too busy, almost like im
+    watching cocomelon"); not "just a small house"; reactions from villagers nearby only. Of four drawn machines he chose
+    the glass press, with his own idea: "object drops into a tunnel thingy that enters the glass jar on the side, then we can
+    click on it to screw to lower the squasher".
+  - **The crates** "should not go. they are our source of fruit": a finger takes a piece out, a tap bursts one open ("we
+    should be able to open the apple crate always"). Full again while nobody looks. Nothing fills them by the wheel any more.
+  - **The wheel** has four plain baskets on two cords, always level. It stands still a moment with one at the trough and the
+    one across right over the funnel's lip ("the basket of the waterwheel dont get close to the tunnel"), a flap folds down
+    and the fruit rolls over. A basket already past is missed. With a full funnel the fruit stays in its basket.
+  - **The jar** holds three. A gate in the tube shuts while the plate is low or the jar is full; what comes waits in sight.
+    The plate waits for what is still falling. A tap is a quarter turn down; a finger drags it down or up. The juice mixes
+    the colours of what was squashed. In an empty jar the plate comes up by itself. The tap pours it all into one glass,
+    the plate goes up, and a tap on the full glass: she drinks it.
+  - **Not made yet:** flowers in the jar, what a drink does to her, villagers nearby who react, the finished look.
+  - **The jar is flat, front to back:** in a round one the plate's near edge hides the fruit it squashes from the camera.
+- **An apple lies ready on the trough** behind a peg ("put on apple on the right gutter. and when we click it it glides to the
+  wheel"; signs were refused). The next one lies there once nobody is looking. While fruit is carried the trough hops; a tap
+  on a crate, the wheel or the press with fruit in her hands: she takes it to the trough.
+- **Put down where she stands:** fruit starts to roll at her hands, or where the finger lets go, never at the top.
+- **The dog** ("i like the dog playing with the apples. but its a bit too wild"): he fetches one piece now and then at a trot,
+  stays off the press (`S.calm` in `applerun.js`, read by `dog.js`), and sits and watches while fruit is on its way.
+- **Fruit size** `RUN.r` 0.115 (was 0.15, "too big"). Loose fruit comes to lie `APART` from the next one.
 - **The pool** at the wheel is twice the brook's width (`brookWide` in `set-dorp.js`; `ribbon` takes a width that varies).
 - **Flower lady** (`flowerlady.js`), west of the lane just inside the hedge, two pails beside her. Her thought: a bouquet of
   three, those she has in colour, the others white. Two are there from the start, so the first flower makes a bouquet. Then
   she thinks of a house with flowers under its windows, and near a house the bouquet's flowers peep up out of its boxes
   (Claude's idea). A new petal shape comes with each bouquet now, not with a basket of apples.
 - **Hiding place:** the crates by the kennel became grandma's rose bush (`seek.js`), so two hiding places are left there.
-- **Tests:** `t-dorp-garden.mjs` (`ONLY=flowers|crates|tilt|bouquet`, `LOOK=1` for real pictures). Toys: `waterrad`,
+- **Tests:** `t-dorp-garden.mjs` (`ONLY=flowers|press|crates|put|dog|bouquet`, `LOOK=1` for real pictures), `t-rolling.mjs`
+  (the balls without the game), `t-dorp-wheelride.mjs` (one apple and one pear from trough to jar, picture by picture). Toys: `waterrad`,
   `bloemenvrouw`, `fruit`.
 
 ## Built first (2026-12-22, the same evening; what stands above has replaced its cart and its run)

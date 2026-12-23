@@ -1,36 +1,27 @@
-// The apple run of the village's orchard: from the grass, by hand, over the big water wheel, into the crates. Oscar,
-// 2026-12-22: "So the water wheel could be used to fill the crates. Once they're full, ... when you click on it, that by
-// accident they open up or something and the apples are all everywhere. And then we should be able to put the apples back
-// into the crates, not directly, but by using the water wheel. So it should not fill automatically from the apples in the
-// trees, but by us manually putting apples in there".
-//   the crates   two, one of apples and one of pears (Oscar, 2026-12-23), on the lawn two steps south of the water ("the
-//                crate is also very close to the water"); five fill one. The apples' has four to begin with: the one that
-//                lies ready on the trough is its fifth. A tap on one, however much is in it: it creaks, its front drops
-//                open and all of it rolls out over the lawn. The front swings shut again by itself
+// The juice press of the village's orchard: fruit from two crates, by hand, over the big water wheel into a glass jar, and a
+// screw to squash it with. Oscar, 2026-12-23, of the apple run that stood here (tilting gutters that filled the crates):
+// "it feels kinda random. i think we can make something much more fun out of it", "my kids like making potions in real life
+// by mixing all kinds of stuff together", "i liked objects like apples and pears going into some sort of machine", and of
+// how: "object drops into a tunnel thingy that enters the glass jar on the side, then we can click on it to screw to lower
+// the squasher". And calm: the first idea was "way too busy, almost like im watching cocomelon". (docs/islands/dorp-market-garden-plan.md)
+//   the crates   one of apples and one of pears, beside the trough: "they are our source of fruit". A finger takes one out; a
+//                tap and the front drops open and all of it rolls out over the lawn. Full again once nobody is looking
 //   the trough   low, by the lane. Fruit goes in from her hands (a tap on it) or from under a finger (loosefruit.js), rolls
-//                off from where it was put, and waits in a row at the wheel's side, behind a little peg. Oscar,
-//                2026-12-23: "its not clear for my kids they can put the apple on this thing", and of the signs that stood
-//                there first: "instead of the signs. put on apple on the right gutter. and when we click it it glides to
-//                the wheel". So one lies ready near its top; the next one lies there once nobody is looking. As long as she
-//                carries fruit (or a finger does) the trough hops. A tap on the wheel or a crate with fruit in her hands:
-//                she takes it to the trough
-//   the wheel    the brook turns it. Eight baskets hang level from its rim on two cords, in the same upright plane as the
-//                gutters. All gutters are open towards the wheel ("the gutters should have opening on the waterside. then
-//                the apples can roll off into basket and also roll out of basket again"). With fruit to take or to give the
-//                wheel stands still a moment, as a big wheel at a fair does; a basket is at the trough then and another at
-//                the upper gutter: a flap goes down as a little bridge, and the fruit rolls over it. A basket that has gone
-//                past is missed: the fruit waits for the next. A tap: it spins fast for a while, throwing water about
-//   the gutters  two, one under the other, each on a pin in one post. A finger on one tilts it, and it stays so; a tap tips
-//                it the other way: the upper one then lets fruit roll back out over the water, the lower one holds a row
-//   the south    one ("maybe we can have another guther that is oriented north-south and then the fruit falls in the crate
-//   gutter       which is further south"), from the lower one's end away from the water, on a caster: it swings to the crate
-//                of the fruit that is on it. A finger swings it too, a tap sends it to the other crate, and for six seconds
-//                it stays hers
-// On the trough and the two gutters fruit is a real ball in one upright plane (rolling.js), and in each crate in another:
-// it lies on the wood and against the next one, and heaps up by itself. Fruit that falls beside it all rolls away in the
-// grass (loosefruit.js).
+//                off from where it was put, and waits in a row at the wheel's side, behind a little peg. One apple lies ready
+//                near its top: a tap, and it rolls. As long as she carries fruit (or a finger does) the trough hops
+//   the wheel    the brook turns it. Four baskets hang level from its rim on two cords. It stands still for a moment when
+//                one is at the trough and another right across is over the funnel's lip ("in the drawing the basket of the
+//                waterwheel dont get close to the tunnel"): flaps down, and the fruit rolls in here and out there. A basket
+//                just missed: wait for the next. A tap on it spins it
+//   the tube     from the funnel down through the glass jar's side. A gate slides down in it while the plate is low or the
+//                jar holds three; what comes then waits behind it, in sight
+//   the screw    a tap on it is a quarter of the way down, a finger drags it down or up. The plate squashes what lies under
+//                it and the juice rises, in the colour of what went in. Down in an empty jar it comes up again by itself
+//   the tap      pours the glass full; then the plate goes up. A tap on the full glass: she drinks it
+// On the trough, in the tube and in the jar fruit is a real ball in one upright plane (rolling.js), and in each crate in
+// another. Fruit that falls beside it all rolls away in the grass (loosefruit.js).
 import { THREE, paper } from './kit.js';
-import { rolling, RUN, gutterBoards, crateBoards } from './rolling.js';
+import { rolling, RUN, tubeLine, pressBoards, crateBoards } from './rolling.js';
 
 const box = (w, h, d, m) => {
   const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
@@ -137,7 +128,7 @@ export function appleRun(S, o) {
   const W = RUN.wheel,
     RR = W.rim,
     N = W.n,
-    BACK = Z - o.wheelZ, // (the baskets hang on long pins, in the plane of the gutters)
+    BACK = Z - o.wheelZ, // (the baskets hang on long pins, in the plane of trough and funnel)
     wheelG = new THREE.Group(),
     wheel = new THREE.Group();
   wheelG.position.set(W.x, y + W.h, o.wheelZ);
@@ -181,13 +172,13 @@ export function appleRun(S, o) {
     wheelG.add(leg);
   }
   S.wall(W.x, Z + 0.28, 0.4, 0.14);
-  const COL = ['#f4a6c4', '#f2c65c', '#9ed9cf', '#e98f8f'];
+  const pail = paper('#7fb8ae');
   const DROP = W.drop, // (from the pin down to the basket's floor)
     HALF = W.half,
     FLAP = 0.1,
     buckets = Array.from({ length: N }, (_, i) => {
       const g = new THREE.Group(),
-        m = paper(COL[i % 4]),
+        m = pail,
         part = (w, h, d, x, q, z, mat = m) => {
           const b = box(w, h, d, mat);
           b.position.set(x, q, z);
@@ -250,166 +241,268 @@ export function appleRun(S, o) {
   const tapWheel = () => (fruit.holding() ? !S.playing() && feed() : spinUp());
   S.tap(wheelG, tapWheel);
 
-  /* ---------------- the two gutters on their post ---------------- */
-  const MAX = RUN.max,
-    PX = RUN.post,
-    PZ = Z - 0.24,
-    POST = 1.95,
-    NOTE = [783.99, 587.33];
-  add(box(0.13, POST, 0.1, wood2), PX, y + POST / 2, PZ);
-  const foot = box(0.62, 0.08, 0.12, wood2);
-  add(foot, PX, y + 0.04, PZ);
-  const cap = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), paper('#e98f8f'));
-  cap.castShadow = true;
-  add(cap, PX, y + POST + 0.06, PZ);
-  const gutters = RUN.gutters.map((q, i) => {
-    const g = channel(q.L),
-      h = y + q.h;
-    g.userData.live = true;
-    g.position.set(q.x, h, Z);
-    S.root.add(g);
-    if (q.stop) {
-      const s = box(RUN.th * 2, q.stop - 0.04, 0.3, wood);
-      s.position.set(-q.L, q.stop / 2 - 0.02, 0);
-      g.add(s);
-    }
-    // (an unseen board round it takes the touch of a small finger)
-    const grip = unseen(q.L * 2 + 0.2, 0.46, 0.1);
-    grip.position.set(0, 0.06, 0.1);
-    g.add(grip);
-    // (an arm from the post to its pin, and the round head of the pin under the plank, to take it by)
-    add(box(Math.abs(q.x - PX) + 0.12, 0.07, 0.06, wood2), (PX + q.x) / 2, h - 0.07, Z - 0.17);
-    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.05, 16), paper(COL[i]));
-    pin.rotation.x = Math.PI / 2;
-    pin.position.set(0, -0.06, 0.18);
-    pin.castShadow = true;
-    g.add(pin);
-    const G = { q, i, g, a: q.to, was: q.to, to: q.to, turns: 0, hers: 0 };
-    let from = null;
-    const mid = new THREE.Vector3(q.x + ox, h, ZW);
-    S.drag(g, {
-      start(cx, cy) {
-        if (S.playing()) return false;
-        const p = S.fingerAt(cx, cy, mid);
-        if (!p) return false;
-        from = { at: p.x - mid.x, y: p.y, a: G.to, cx, cy, moved: false };
-        return true;
-      },
-      move(cx, cy) {
-        if (!from || (!from.moved && Math.hypot(cx - from.cx, cy - from.cy) < 7)) return;
-        from.moved = true;
-        G.hers = 6;
-        const p = S.fingerAt(cx, cy, mid);
-        if (!p) return;
-        // (near the pin a small move would turn it far: never nearer than a hand)
-        const out = Math.max(0.4, Math.abs(from.at));
-        G.to = Math.max(-MAX, Math.min(MAX, from.a + ((p.y - from.y) / out) * Math.sign(from.at || 1)));
-        if (Math.abs(G.to) < 0.03) G.to = 0;
-      },
-      end() {
-        if (from && !from.moved) flip(G);
-        else if (from) G.turns++;
-        G.hers = 6;
-        from = null;
-      },
-      cancel() {
-        from = null;
-      }
-    });
-    return G;
-  });
-  function flip(G) {
-    G.to = G.to > 0.02 ? -MAX : MAX;
-    G.turns++;
-    sfx.creak ? sfx.creak() : sfx.click();
+  /* ---------------- the press: funnel, tube, jar, screw, tap and glass ---------------- */
+  const Q = RUN.press,
+    J = Q.jar,
+    FLAT = 0.45, // (the jar is flat, front to back: a round one's plate would hide what it squashes)
+    glassy = (color, opacity) =>
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide }),
+    clear = glassy('#cfe6e4', 0.06),
+    edge = paper('#b9d3cf'),
+    red = paper('#e98f7f'),
+    brass = paper('#d9a53c'),
+    turned = (r0, r1, h, m, n = 28) => {
+      const q = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, h, n), m);
+      q.castShadow = q.receiveShadow = true;
+      return q;
+    },
+    pressG = new THREE.Group();
+  pressG.position.set(J.x, y, Z);
+  pressG.userData.live = true;
+  S.root.add(pressG);
+  const inPress = (m, x, h, z = 0, flat = false) => {
+    m.position.set(x - J.x, h, z);
+    if (flat) m.scale.z = FLAT;
+    pressG.add(m);
+    return m;
+  };
+  // the block it stands on, and the jar: a pale back, a clear front, an edge above and below
+  inPress(box(J.half * 2 + 0.16, J.floor - 0.03, 0.56, wood2), J.x, (J.floor - 0.03) / 2);
+  const wallH = J.rim - J.floor,
+    half = (from, m) =>
+      new THREE.Mesh(new THREE.CylinderGeometry(J.half, J.half, wallH, 36, 1, true, from, Math.PI), m),
+    backM = paper('#cfe3df', { side: THREE.BackSide });
+  inPress(half(Math.PI / 2, backM), J.x, J.floor + wallH / 2, 0, true);
+  inPress(half(-Math.PI / 2, clear), J.x, J.floor + wallH / 2, 0, true).renderOrder = 4;
+  inPress(turned(J.half, J.half, 0.03, edge), J.x, J.floor - 0.015, 0, true);
+  const LID = J.rim + 0.035;
+  inPress(turned(J.half + 0.03, J.half + 0.03, 0.07, wood), J.x, LID, 0, true);
+  inPress(turned(0.09, 0.11, 0.06, wood2, 16), J.x, LID + 0.06);
+  // (a streak of light on the glass)
+  const shine = box(0.03, 0.45, 0.004, glassy('#ffffff', 0.75));
+  shine.castShadow = false;
+  inPress(shine, J.x - J.half * 0.78, J.floor + 0.45, J.half * FLAT * 0.7).renderOrder = 5;
+  // the funnel and the tube
+  const cone = new THREE.Mesh(
+    new THREE.CylinderGeometry(Q.lip, Q.tube + 0.01, Q.top - Q.neck, 32, 1, true),
+    paper('#b98a5a', { side: THREE.DoubleSide })
+  );
+  cone.castShadow = true;
+  inPress(cone, Q.x, (Q.top + Q.neck) / 2);
+  const ringOf = (r, t, m) => new THREE.Mesh(new THREE.TorusGeometry(r, t, 8, 36), m);
+  const lipRing = inPress(ringOf(Q.lip - 0.005, 0.014, wood2), Q.x, Q.top - 0.01);
+  lipRing.rotation.x = Math.PI / 2;
+  const path = new THREE.CurvePath(),
+    line = tubeLine().map(([x, h]) => new THREE.Vector3(x - J.x, h, 0));
+  line.slice(1).forEach((b, i) => path.add(new THREE.LineCurve3(line[i], b)));
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(path, 40, Q.tube + 0.01, 20), clear);
+  tube.renderOrder = 4;
+  // (its far side is solid: without anything at its own depth the lens blurred the tube and the fruit in it)
+  pressG.add(tube, new THREE.Mesh(tube.geometry, backM));
+  // (its two edges as the camera sees them, or a clear tube is nothing at all)
+  for (const off of [-1, 1]) {
+    const side = new THREE.CurvePath(),
+      pts = tubeLine(off * (Q.tube + 0.012)).map(([x, h]) => new THREE.Vector3(x - J.x, h, 0));
+    pts.slice(1).forEach((b, i) => side.add(new THREE.LineCurve3(pts[i], b)));
+    pressG.add(new THREE.Mesh(new THREE.TubeGeometry(side, 40, 0.013, 6), edge));
   }
-
-  /* ---------------- the gutter going south ----------------
-     fruit on it: { b, s: how far along, v, l: beside its middle, vl, h, vh }, the first one first */
-  const SO = RUN.south,
-    CZ = SO.crateZ,
-    SX = SO.x,
-    SLOPE = (SO.top - SO.end) / SO.L,
-    HEAD = 0.17,
-    south = new THREE.Group(),
-    onIt = [],
-    aimAt = q => Math.atan2(q.x - SX, CZ - Z),
-    So = { a: aimAt(RUN.crates[0]), to: aimAt(RUN.crates[0]), hers: 0, turns: 0, peg: 0 };
-  south.userData.live = true;
-  add(south, SX, y, Z, true);
-  add(box(0.1, SO.top + 0.2, 0.1, wood2), SX, y + SO.top / 2 - 0.13, Z);
-  const lie = channel((SO.L + HEAD) / 2, 0.32),
-    tilted = new THREE.Group();
-  // (its own x goes south)
-  tilted.rotation.y = -Math.PI / 2;
-  lie.position.set((SO.L - HEAD) / 2, (SO.top + SO.end + SLOPE * HEAD) / 2 - RUN.th, 0);
-  lie.rotation.z = -Math.atan(SLOPE);
-  tilted.add(lie);
-  south.add(tilted);
-  const back = box(0.044, 0.09, 0.32, wood),
-    lastPeg = box(0.035, 0.08, 0.12, wood2),
-    southGrip = unseen(SO.L + 0.2, 0.36, 0.44);
-  back.position.set(-(SO.L + HEAD) / 2, 0.045, 0);
-  lastPeg.position.set((SO.L + HEAD) / 2 - 0.03, -0.05, 0);
-  lie.add(back, lastPeg, southGrip);
-  // (it goes round on two casters)
-  const legS = SO.L * 0.74,
-    legH = SO.top - SLOPE * legS - 0.05;
+  const collar = inPress(ringOf(Q.tube + 0.012, 0.022, wood2), J.x + J.half + 0.01, Q.mouth - 0.01);
+  collar.rotation.y = Math.PI / 2;
+  // (a post behind it carries the funnel)
+  inPress(box(0.09, Q.neck + 0.1, 0.08, wood2), Q.x, (Q.neck + 0.1) / 2, -Q.tube - 0.1);
+  const gate = inPress(box(0.03, Q.tube * 2, 0.27, red), Q.gate, Q.mouth);
+  // the screw: handle, rod and plate go up and down as one
+  const TRAVEL = Q.plate.up - Q.plate.down,
+    HANDLE = LID + 0.14 + TRAVEL,
+    PLATE = 0.06,
+    screw = new THREE.Group(),
+    spinG = new THREE.Group();
+  pressG.add(screw);
+  const plate = turned(J.half - 0.04, J.half - 0.04, PLATE, wood);
+  plate.scale.z = 0.3;
+  plate.position.set(0, Q.plate.up + PLATE / 2, -0.03);
+  screw.add(plate, spinG);
+  const rodH = HANDLE - Q.plate.up - PLATE,
+    rod = turned(0.036, 0.036, rodH, brass, 12);
+  rod.position.y = HANDLE - rodH / 2;
+  const thread = new THREE.CatmullRomCurve3(
+    Array.from({ length: 81 }, (_, i) => {
+      const a = (i / 80) * TAU * 8;
+      return new THREE.Vector3(Math.cos(a) * 0.04, HANDLE - rodH + (i / 80) * rodH, Math.sin(a) * 0.04);
+    })
+  );
+  const bar = box(0.96, 0.075, 0.075, red);
+  bar.position.y = HANDLE;
+  spinG.add(rod, new THREE.Mesh(new THREE.TubeGeometry(thread, 200, 0.012, 5), paper('#a87b1f')), bar);
   for (const s of [-1, 1]) {
-    const leg = box(0.05, legH - 0.06, 0.05, wood2),
-      wheelie = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 14), paper(COL[1]));
-    leg.position.set(s * 0.11, legH / 2 + 0.03, legS);
-    wheelie.position.set(s * 0.11, 0.06, legS);
-    // (it rolls sideways)
-    wheelie.rotation.x = Math.PI / 2;
-    leg.castShadow = wheelie.castShadow = true;
-    south.add(leg, wheelie);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), red);
+    knob.castShadow = true;
+    knob.position.set(s * 0.48, HANDLE, 0);
+    spinG.add(knob);
   }
-  S.wall(SX, Z + 1.05, 0.28, 0.85);
-  const swing = () => {
-    const [a, b] = RUN.crates.map(aimAt);
-    So.to = Math.abs(So.to - a) < Math.abs(So.to - b) ? b : a;
-    So.hers = 6;
-    So.turns++;
+  // the juice, the tap and the glass
+  const juiceM = glassy('#ee9a3a', 0.72),
+    juice = inPress(
+      new THREE.Mesh(new THREE.CylinderGeometry(J.half - 0.02, J.half - 0.02, 1, 36), juiceM),
+      J.x,
+      J.floor,
+      0,
+      true
+    );
+  juice.renderOrder = 3;
+  juice.visible = false;
+  const TAPX = J.x - J.half - 0.33,
+    tapG = new THREE.Group(),
+    pipe = turned(0.032, 0.032, 0.3, brass, 12),
+    spout = turned(0.034, 0.03, 0.1, brass, 12),
+    lever = box(0.15, 0.03, 0.04, brass);
+  pipe.rotation.z = Math.PI / 2;
+  pipe.position.set(0.13, 0, 0);
+  spout.position.set(0, -0.04, 0);
+  lever.position.set(0, 0.06, 0);
+  tapG.add(pipe, spout, lever);
+  inPress(tapG, TAPX, 0.39, 0.12);
+  const glass = new THREE.Group(),
+    GH = 0.28,
+    cup = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.1, GH, 24, 1, true), glassy('#cfe6e4', 0.15)),
+    drink = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.092, 1, 24), paper('#ee9a3a')),
+    glassAt = [TAPX + ox, y + 0.02, ZW + 0.12];
+  cup.position.y = GH / 2;
+  cup.renderOrder = 4;
+  glass.add(new THREE.Mesh(cup.geometry, backM).translateY(GH / 2));
+  drink.visible = false;
+  const bottom = turned(0.102, 0.1, 0.015, edge, 24),
+    brim = ringOf(0.124, 0.008, edge);
+  brim.rotation.x = Math.PI / 2;
+  brim.position.y = GH;
+  glass.add(cup, bottom, brim, drink);
+  glass.userData.live = true;
+  S.root.add(glass);
+  glass.position.set(glassAt[0] - ox, glassAt[1], glassAt[2] - oz);
+  const stream = turned(0.014, 0.014, 1, paper('#ee9a3a'), 8);
+  stream.visible = false;
+  inPress(stream, TAPX, 0.2, 0.12);
+  S.wall((J.x + Q.x) / 2, Z, (Q.x - J.x) / 2 + J.half + 0.05, 0.3);
+
+  // P: how it stands. down: how far the plate is (0 up, 1 down) and `to` where it goes; mash: what was squashed, each as
+  // high as it is now; level: the juice in the jar, in pieces of fruit
+  const TINT = { appel: new THREE.Color('#e4574a'), peer: new THREE.Color('#d9cf45') },
+    mash = [],
+    P = {
+      down: 0,
+      to: 0,
+      spin: 0,
+      shut: 0,
+      level: 0,
+      took: 0,
+      left: 0,
+      pour: 0,
+      cup: 0,
+      fill: 0,
+      idle: 0,
+      nudge: 0,
+      hop: 0,
+      sip: null,
+      turns: 0,
+      squashed: 0,
+      poured: 0,
+      drunk: 0
+    },
+    mix = new THREE.Color('#ee9a3a');
+  const squashOf = m => (R * 2 - m.high) / (R * 2 - (Q.plate.down - J.floor));
+  const inJar = () => sim.balls.filter(p => p.x < Q.gate);
+  /** the screw a quarter further (or as far as asked) */
+  const turnScrew = (by = 0.25) => {
+    if (P.pour) return;
+    if (by > 0 && P.to >= 1) {
+      // (it is down: the handle will not go on, and the tap stirs)
+      P.nudge = 0.5;
+      return void sfx.click();
+    }
+    P.to = Math.max(0, Math.min(1, P.to + by));
+    if (P.to > 0.98) P.to = 1;
+    P.turns++;
     sfx.creak ? sfx.creak() : sfx.click();
   };
+  const tapTap = () => {
+    if (S.playing() || P.pour || P.sip) return;
+    if (P.fill > 0.02) return void sip();
+    P.nudge = 0.4;
+    if (P.level < 0.05) return void sfx.click();
+    P.pour = 1;
+    P.took = P.level;
+    sfx.splash(0.4);
+  };
+  /** she walks to the full glass and drinks it */
+  const sip = () => {
+    if (fruit.holding()) return void (P.hop = 0.5);
+    S.walkThen(
+      glassAt[0] + 0.35,
+      glassAt[2] + 0.45,
+      () => {
+        if (P.sip || P.fill < 0.02 || S.playing() || fruit.holding()) return;
+        S.girl.face = -1;
+        if (S.girl.views.front) S.girl.view = 'front';
+        P.sip = { t: 0, full: P.fill, from: glass.position.clone() };
+        sfx.hop();
+      },
+      0.35
+    );
+  };
   {
+    // a finger on the jar or the screw: down or up with it, a tap is a quarter
+    const grip = unseen(1.15, 2.15 - J.floor, 0.1),
+      mid = new THREE.Vector3(J.x + ox, y + 1.2, ZW);
+    inPress(grip, J.x, (2.15 + J.floor) / 2, 0.24);
+    // (the tap is no part of the screw: a touch on it is for the glass)
+    pressG.remove(tapG);
     let from = null;
-    const mid = new THREE.Vector3(SX + ox, y + SO.end, ZW + SO.L * 0.8),
-      most = Math.max(...RUN.crates.map(q => Math.abs(aimAt(q)))) + 0.12;
-    S.drag(south, {
+    S.drag(pressG, {
       start(cx, cy) {
         if (S.playing()) return false;
         const p = S.fingerAt(cx, cy, mid);
         if (!p) return false;
-        from = { x: p.x, a: So.to, cx, cy, moved: false };
+        from = { x: p.x, y: p.y, to: P.to, cx, cy, moved: false };
         return true;
       },
       move(cx, cy) {
         if (!from || (!from.moved && Math.hypot(cx - from.cx, cy - from.cy) < 7)) return;
+        if (P.pour) return;
+        if (!from.moved) sfx.creak ? sfx.creak() : sfx.click();
         from.moved = true;
-        So.hers = 6;
         const p = S.fingerAt(cx, cy, mid);
-        if (p) So.to = Math.max(-most, Math.min(most, from.a + (p.x - from.x) / (SO.L * 0.8)));
+        // (pushed down, or turned to the right)
+        if (p) P.to = Math.max(0, Math.min(1, from.to + (from.y - p.y) / TRAVEL + (p.x - from.x) * 0.5));
       },
       end() {
-        if (from && !from.moved) swing();
-        else if (from) So.turns++;
+        if (from && !from.moved) fruit.holding() ? feed() : turnScrew();
+        else if (from) P.turns++;
         from = null;
       },
       cancel() {
         from = null;
       }
     });
+    // (the tap and the glass, big enough for a small finger, in front of the rest)
+    const pad = unseen(0.5, 0.62, 0.08),
+      padG = new THREE.Group();
+    padG.add(pad);
+    padG.position.set(TAPX, y + 0.3, Z + 0.32);
+    S.root.add(padG);
+    S.tap(padG, tapTap);
+    pressG.add(tapG);
+    S.tap(tapG, tapTap);
+    S.tap(glass, tapTap);
   }
 
   /* ---------------- the crates ---------------- */
   const CD = 0.36, // (how deep)
+    CZ = RUN.crateZ,
     slat = paper('#e2c98a'),
     slat2 = paper('#c9a960');
   const KINDS = ['appel', 'peer'];
   let bursts = 0,
-    filled = 0;
+    picked = 0;
   const crates = RUN.crates.map((q, i) => {
     const g = new THREE.Group();
     g.position.set(q.x, y, CZ);
@@ -430,8 +523,8 @@ export function appleRun(S, o) {
     for (let k = 0; k < 2; k++) put(box(q.w + 0.04, 0.11, 0.03, slat), 0, 0.07 + k * 0.135, 0, front);
     for (const s of [-1, 1]) put(box(0.07, 0.28, 0.02, slat2), s * (q.w / 2 - 0.05), 0.14, 0.022, front);
     const kind = KINDS[i];
-    const pad = unseen(q.w + 0.2, 0.9, 0.1);
-    put(pad, 0, 0.42, CD / 2 + 0.03);
+    const pad = unseen(q.w + 0.16, 0.66, 0.1);
+    put(pad, 0, 0.3, CD / 2 + 0.03);
     const C = {
       q,
       i,
@@ -442,13 +535,50 @@ export function appleRun(S, o) {
       sim: rolling(R),
       boards: crateBoards(q),
       has: [],
-      full: kind !== 'appel',
       shake: 0,
       open: 0,
       t: -1,
       out: []
     };
-    S.tap(g, () => tapCrate(C));
+    // (a finger takes the nearest one out: from there on it is held as any loose fruit is, loosefruit.js)
+    let from = null;
+    S.drag(g, {
+      start(cx, cy) {
+        if (S.playing() || C.t >= 0) return false;
+        from = { cx, cy, hand: null };
+        return true;
+      },
+      move(cx, cy) {
+        if (!from) return;
+        if (from.hand) return from.hand.move(cx, cy);
+        if (Math.hypot(cx - from.cx, cy - from.cy) < 9 || fruit.holding()) return;
+        const far = p => {
+            const [sx, sy] = S.onScreen(p.x + ox, y + p.h, CZ + oz);
+            return Math.hypot(sx - from.cx, sy - from.cy);
+          },
+          p = [...C.sim.balls].sort((a, b) => far(a) - far(b))[0];
+        if (!p) return;
+        C.sim.remove(p);
+        picked++;
+        p.b.where = null;
+        p.b.state = 'loose';
+        p.b.z = CZ + oz + 0.45;
+        from.hand = fruit.finger(p.b);
+        from.hand.start(from.cx, from.cy);
+        from.hand.move(cx, cy);
+      },
+      end(cx, cy) {
+        const q = from;
+        from = null;
+        if (q && q.hand) q.hand.end(cx, cy);
+        else if (q && Math.hypot(cx - q.cx, cy - q.cy) < 14) tapCrate(C);
+      },
+      cancel() {
+        const q = from;
+        from = null;
+        if (q && q.hand) q.hand.cancel();
+      }
+    });
     return C;
   });
   for (const q of RUN.crates) S.wall(q.x, CZ, q.w / 2 + 0.05, CD / 2 + 0.03);
@@ -467,7 +597,7 @@ export function appleRun(S, o) {
   /* ---------------- the fruit on its way ----------------
      a ball p of rolling.js has p.b, the fruit it is; b.where: 'balls' or the bucket it lies in */
   const sim = rolling(R),
-    COUNT = { lifted: 0, spilt: 0, entered: 0 };
+    COUNT = { lifted: 0, tipped: 0, spilt: 0, entered: 0 };
   let wave = 0,
     ask = 0,
     went = null, // (the name of the last one that lay ready)
@@ -561,9 +691,11 @@ export function appleRun(S, o) {
     tap(b) {
       const C = crates.find(q => q.has.some(p => p.b === b));
       if (C) return tapCrate(C);
+      if (b.where === 'mash') return void turnScrew();
       const p = sim.balls.find(q => q.b === b);
       if (!p) return tapWheel();
       if (p === ready) return void letGo();
+      if (p.x < W.x) return void turnScrew();
       if (p.x > T1[0]) return void feed();
       p.vh = 1.4;
       sfx.pop();
@@ -580,24 +712,20 @@ export function appleRun(S, o) {
     return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k];
   };
   const lengthOf = pts => pts.slice(1).reduce((n, q, i) => n + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0);
-  /** where fruit from a basket comes onto the upper gutter: its open end and a bit further down it; null: it slopes the
-   *  other way, or there is no room */
-  const landing = () => {
-    const { q, a } = gutters[0];
-    if (a < 0.05) return null;
-    const at = u => [
-        q.x + Math.cos(a) * u - Math.sin(a) * (R + RUN.th),
-        q.h + Math.sin(a) * u + Math.cos(a) * (R + RUN.th)
-      ],
-      to = at(q.L - 0.16);
-    return sim.balls.some(p => Math.hypot(p.x - to[0], p.h - to[1]) < R * 3) ? null : [at(q.L), to];
-  };
+  /** where fruit from a basket goes over the funnel's lip; null: the funnel is full, it stays in its basket */
+  const landing = () =>
+    sim.balls.some(p => p.x < Q.x + Q.lip + 0.1 && p.h > Q.neck - 0.12)
+      ? null
+      : [
+          [Q.x + Q.lip, Q.top + 0.04 + R],
+          [Q.x + Q.lip - 0.12, Q.top + 0.02 + R]
+        ];
   const LT = 0.65,
     OPEN = 0.14;
   const turnWheel = (dt, first) => {
     if (!dock) {
       speed += (v * 0.6 - speed) * Math.min(1, dt * 5);
-      // the next basket to come to the trough, and the one that is at the upper gutter then
+      // the next basket to come to the trough, and the one that is at the funnel then
       let d = 9,
         at = null;
       for (const q of buckets) {
@@ -665,9 +793,8 @@ export function appleRun(S, o) {
       dock.t = 0;
       if (J.out) {
         q.b = null;
-        const a = gutters[0].a,
-          w = (2 * L) / LT;
-        ballOf(b, x, h, -w * Math.cos(a), -w * Math.sin(a));
+        ballOf(b, x, h, (-2 * L) / LT, -0.2);
+        COUNT.tipped++;
       } else {
         COUNT.lifted++;
         sfx.pop();
@@ -677,97 +804,167 @@ export function appleRun(S, o) {
     if (!at.job && !over.job && dock.t > (at.b || dock.t > 1.2 ? 0.22 : 0.9)) dock = null;
   };
 
-  /* ---------------- down the gutter going south ---------------- */
-  const bedS = s => SO.top - SLOPE * s,
-    rollSouth = dt => {
-      So.hers = Math.max(0, So.hers - dt);
-      // (what is nearest its end says where to; with nothing on it, what comes down next)
-      const low = gutters[1].q,
-        next = onIt[0] || sim.balls.filter(p => p.h < low.h + 0.4 && p.x < low.x + low.L).sort((a, b) => b.x - a.x)[0];
-      if (next && !So.hers) {
-        const to = aimAt(crates.find(C => C.kind === next.b.kind).q);
-        if (to !== So.to) sfx.click();
-        So.to = to;
+  /* ---------------- the plate comes down, the juice rises, the glass fills ---------------- */
+  const stepPress = dt => {
+    const inside = inJar(),
+      plateAt = d => Q.plate.up - TRAVEL * d,
+      hold = [];
+    // what is still coming in through the side, or falling, goes first: the plate waits for it
+    // (not for what lies behind the shut gate)
+    for (const p of sim.balls)
+      if (p.x < Q.gate + (P.shut ? 0 : R + 0.02) && p.h > J.floor + R + 0.06)
+        hold.push(p.x > J.x + J.half - R ? 0 : (Q.plate.up - p.h - R - 0.02) / TRAVEL);
+    let most = Math.min(1, ...hold.map(q => Math.max(0, q)));
+    const was = P.down,
+      want = Math.min(P.to, Math.max(most, 0));
+    // (slower where there is fruit under it; up by itself in a steady turn)
+    const pressing = [...inside.map(p => p.h + R), ...mash.map(m => J.floor + m.high)].some(
+        h => plateAt(P.down) < h + 0.02
+      ),
+      rate = want > P.down ? (pressing ? 0.55 : 1.3) : 0.8;
+    P.down += Math.max(-rate * dt, Math.min(rate * dt, want - P.down));
+    P.spin += (P.down - was) * Math.PI * 4;
+    screw.position.y = -TRAVEL * P.down;
+    P.nudge = Math.max(0, P.nudge - dt);
+    spinG.rotation.y = -P.spin + Math.sin(P.nudge * 40) * 0.12 * P.nudge;
+    tapG.rotation.z = P.down > 0.98 || P.pour ? Math.sin(P.nudge * 45) * 0.25 * P.nudge : 0;
+    lever.rotation.y += ((P.pour ? 1.3 : 0) - lever.rotation.y) * Math.min(1, dt * 12);
+    const under = plateAt(P.down);
+    for (const p of inside)
+      if (p.h < J.floor + R + 0.06 && under < p.h + R) {
+        // (from here on it is squashed, not rolled)
+        sim.remove(p);
+        p.b.where = 'mash';
+        mash.push({ b: p.b, x: p.x, high: R * 2, roll: ((p.turn + Math.PI) % TAU) - Math.PI });
+        P.squashed++;
+        sfx.splash(0.35);
       }
-      So.a += (So.to - So.a) * Math.min(1, dt * 7);
-      south.rotation.y = So.a;
-      const there = Math.abs(So.a - So.to) < 0.04,
-        sn = Math.sin(So.a),
-        cs = Math.cos(So.a);
-      So.peg += ((onIt.length && !there ? 1 : 0) - So.peg) * Math.min(1, dt * 14);
-      lastPeg.position.y = -0.05 + 0.09 * So.peg;
-      onIt.forEach((p, i) => {
-        const lies = bedS(p.s) + R;
-        p.vh -= 9.8 * dt;
-        p.h += p.vh * dt;
-        if (p.h <= lies) {
-          if (p.vh < -1.2) sfx.thud();
-          p.h = lies;
-          p.vh = 0;
-          p.v += (9.8 * SLOPE * 0.85 - p.v * 0.35) * dt;
-        }
-        // (against the far side and back to the middle)
-        p.l += p.vl * dt;
-        if (p.l > 0.035) {
-          p.l = 0.035;
-          p.vl *= -0.25;
-        }
-        p.vl *= Math.exp(-dt * 3);
-        if (p.h === lies) p.l += (0 - p.l) * Math.min(1, dt * 8);
-        p.s += p.v * dt;
-        const most = i ? onIt[i - 1].s - R * 2 : there ? 99 : SO.L - R - 0.04;
-        if (p.s > most) {
-          p.s = Math.max(0, most);
-          p.v = i ? Math.min(p.v, onIt[i - 1].v) : 0;
-        }
-        p.turn -= (p.v * dt) / R / 2;
-        const b = p.b;
-        b.x = SX + sn * p.s + cs * p.l + ox;
-        b.z = ZW + cs * p.s - sn * p.l + 0.01;
-        b.lift = p.h - R;
-        b.roll = p.turn;
-      });
-      while (onIt.length && onIt[0].s > SO.L) {
-        const p = onIt.shift(),
-          b = p.b,
-          x = b.x - ox,
-          C = crates.find(q => q.t < 0 && Math.abs(q.q.x - x) < q.q.w / 2 - 0.06);
-        if (C) {
-          const q = ballOf(b, x, p.h, p.v * sn * 0.6 + (Math.random() - 0.5) * 0.3, -p.v * SLOPE, C.sim);
-          q.z = b.z - oz;
-          q.vz = p.v * cs;
-        } else {
-          b.where = null;
-          COUNT.spilt++;
-          fruit.fly(b, p.v * sn, 0.4, p.v * cs, CZ + oz + 0.5);
-        }
+    let units = 0;
+    for (const m of mash) {
+      const before = squashOf(m);
+      m.high = Math.min(m.high, Math.max(Q.plate.down - J.floor, under - J.floor));
+      const now = squashOf(m);
+      if (now > before) {
+        // (its juice, in with what there is)
+        const add = now - before;
+        mix.lerp(TINT[m.b.kind], P.level + add > 0 ? add / (P.level + add) : 1);
+        P.level += add;
       }
-    };
+      units += now;
+      m.roll *= Math.exp(-dt * 14);
+      const b = m.b,
+        k = m.high / (R * 2);
+      b.x = m.x + ox;
+      b.z = ZW + 0.01;
+      b.roll = m.roll;
+      b.f.g.scale.set(1 + (1 - k) * 0.55, k, 1);
+      b.lift = J.floor + 0.004 - R * (1 - k);
+    }
+    // (down in an empty jar: up again by itself)
+    P.idle = P.down > 0.98 && !mash.length && P.level < 0.05 ? P.idle + dt : 0;
+    if (P.idle > 0.8) P.to = 0;
+    if (P.pour) {
+      const out = Math.min(P.level, (dt * P.took) / 1.7);
+      P.level -= out;
+      P.fill = Math.min(1, P.fill + (out / P.took) * (0.3 + 0.2 * P.took));
+      if (P.level < 0.004) {
+        P.level = 0;
+        P.pour = 0;
+        P.poured++;
+        P.to = 0;
+        for (const m of mash.splice(0)) {
+          m.b.f.g.scale.setScalar(1);
+          m.b.where = null;
+          fruit.gone(m.b);
+        }
+        P.hop = 0.6;
+        sfx.chime();
+        S.coins.reward('oogstmand', glassAt[0], y + 0.9, glassAt[2]);
+      }
+    }
+    juice.visible = P.level > 0.01;
+    juice.scale.y = Math.max(0.001, P.level * 0.13);
+    juice.position.y = J.floor + juice.scale.y / 2;
+    juiceM.color.copy(mix);
+    if (P.pour) {
+      drink.material.color.copy(mix);
+      stream.material.color.copy(mix);
+    }
+    stream.visible = !!P.pour;
+    const low = 0.03 + P.fill * GH;
+    stream.scale.y = 0.31 - low;
+    stream.position.y = (0.31 + low) / 2;
+    drink.visible = P.fill > 0.01;
+    drink.scale.y = Math.max(0.001, P.fill * (GH - 0.02));
+    drink.position.y = 0.01 + drink.scale.y / 2;
+    // the gate: open while the plate is up and there is room; never down onto fruit
+    const room = inside.length + mash.length < Q.holds,
+      inWay = sim.balls.some(p => Math.abs(p.x - Q.gate) < R + 0.03 && p.h < Q.mouth + Q.tube),
+      shut = P.to > 0.02 || P.down > 0.03 || P.pour || !room;
+    P.shut = shut ? (inWay && !P.shut ? 0 : 1) : 0;
+    gate.position.y += (Q.mouth + (P.shut ? 0 : Q.tube * 2 + 0.03) - gate.position.y) * Math.min(1, dt * 14);
+    // the glass: on its spot, or in her hands and up to her mouth
+    P.hop = Math.max(0, P.hop - dt);
+    const D = P.sip;
+    if (!D) {
+      glass.position.set(glassAt[0] - ox, glassAt[1] + Math.abs(Math.sin(P.hop * 12)) * 0.07 * P.hop, glassAt[2] - oz);
+      return;
+    }
+    if (S.playing()) D.t = Math.max(D.t, 2.6);
+    D.t += dt;
+    const g = S.girl,
+      h = S.hand(),
+      up = Math.max(0, Math.min(1, (D.t - 0.35) / 0.35)) * Math.max(0, Math.min(1, (2.4 - D.t) / 0.3)),
+      take = Math.min(1, D.t / 0.3),
+      back = Math.max(0, Math.min(1, (D.t - 2.5) / 0.45)),
+      hand = [h.x + g.face * 0.06 * (1 - up) - ox, h.y - 0.1 + up * (g.H || 1) * 0.17, h.z + 0.09 - oz],
+      home = [glassAt[0] - ox, glassAt[1], glassAt[2] - oz],
+      k = take * (1 - back);
+    if (D.t < 2.5) g.poseName = 'hold';
+    else if (!D.done) {
+      D.done = true;
+      g.poseName = null;
+      g.hopV = 2.4;
+      P.drunk++;
+      sfx.pop();
+    }
+    if (D.t > 0.75 && D.t < 2.1) {
+      if (Math.floor(D.t / 0.4) !== Math.floor((D.t - dt) / 0.4)) sfx.click();
+      P.fill = D.full * Math.max(0, 1 - (D.t - 0.75) / 1.3);
+    }
+    if (D.t > 2.1) P.fill = 0;
+    glass.position.set(...home.map((q, i) => q + (hand[i] - q) * k + (i === 1 ? Math.sin(back * Math.PI) * 0.15 : 0)));
+    glass.rotation.z = -g.face * -0.5 * up;
+    if (back >= 1) {
+      glass.rotation.z = 0;
+      P.sip = null;
+    }
+  };
   // for the dog: how long since anything rolled here or she had fruit in her hands
   let quiet = 9;
   S.calm = {
     busy: () => quiet < 3,
     keep: [-12.4 + ox, 7.5 + oz, -3.1 + ox, CZ + 0.75 + oz],
-    seats: [-6.6, -8.4, -4.8].map(x => [x + ox, CZ + 1.1 + oz]),
+    seats: [-7.6, -9.4, -3.6].map(x => [x + ox, CZ + 1.1 + oz]),
     look: W.x + ox
   };
   lay();
-  // full to begin with (the apples but for the one that lies ready)
-  for (const C of crates)
-    for (let k = 0; k < RUN.full - (C.kind === 'appel' ? 1 : 0); k++) {
+  const fill = C => {
+    for (let k = C.sim.balls.length; k < RUN.full; k++) {
       const x = C.q.x + (k < 3 ? (k - 1) * R * 2.1 : (k - 3.5) * R * 2.1),
         h = 0.05 + R + (k < 3 ? 0 : R * 1.8);
       ballOf(fruit.spare(C.kind, x + ox, CZ + oz, h - R), x, h, 0, 0, C.sim).turn = [0.2, -0.3, 0.1, -0.15, 0.35][k];
     }
+  };
+  for (const C of crates) fill(C);
 
   return {
     trough,
     feed,
     letGo,
     spin: spinUp,
-    flip: i => flip(gutters[i]),
-    swing,
-    tilt: (i, a) => (gutters[i].to = a),
+    screw: turnScrew,
+    tap: tapTap,
     tapCrate: i => tapCrate(crates[i]),
     /** (for tests) a loose piece of fruit into the trough, as a finger would */
     drop(i, u = 0.5) {
@@ -777,7 +974,19 @@ export function appleRun(S, o) {
     state: () => ({
       ...COUNT,
       bursts,
-      filled,
+      picked,
+      down: +P.down.toFixed(2),
+      to: +P.to.toFixed(2),
+      shut: P.shut,
+      jar: inJar().map(p => p.b.kind),
+      mash: mash.map(m => m.b.kind),
+      level: +P.level.toFixed(2),
+      juice: '#' + mix.getHexString(),
+      fill: +P.fill.toFixed(2),
+      squashed: P.squashed,
+      poured: P.poured,
+      drunk: P.drunk,
+      waiting: sim.balls.filter(p => p.x > Q.gate && p.x < Q.x + Q.lip + 0.1).length,
       crates: crates.map(C => C.has.length),
       kinds: crates.map(C => C.has.map(p => p.b.kind)),
       asks: +ask.toFixed(2),
@@ -785,11 +994,8 @@ export function appleRun(S, o) {
       went,
       open: crates.map(C => +C.open.toFixed(2)),
       balls: sim.balls.map(p => [+p.x.toFixed(2), +p.h.toFixed(2)]),
-      south: onIt.map(p => +p.s.toFixed(2)),
-      swung: +So.a.toFixed(2),
       docked: !!dock,
       wheel: buckets.filter(q => q.b).length,
-      tilt: gutters.map(G => +G.a.toFixed(2)),
       speed: +v.toFixed(2)
     }),
     step({ dt }) {
@@ -798,12 +1004,28 @@ export function appleRun(S, o) {
       endPeg.position.y +=
         ((buckets.some(q => q.job && !q.job.out) ? -0.05 : 0.04) - endPeg.position.y) * Math.min(1, dt * 18);
       peg.position.y += ((ready ? PEG / 2 : -PEG / 2) - peg.position.y) * Math.min(1, dt * 14);
-      // (the next one lies there once nobody sees it come)
+      // (the next one lies there once nobody sees it come, and so are the crates full again)
+      const unseenAt = (x, h, z) => {
+        const [sx, sy] = S.onScreen(x, h, z);
+        return (
+          !seen ||
+          Math.hypot(S.girl.x - x, S.girl.z - z) > 11 ||
+          sx < -60 ||
+          sy < -60 ||
+          sx > innerWidth + 60 ||
+          sy > innerHeight + 60
+        );
+      };
+      for (const C of crates)
+        if (
+          C.t < 0 &&
+          C.sim.balls.length < RUN.full &&
+          fruit.all.filter(b => b.state !== 'gone').length + RUN.full < 24 &&
+          unseenAt(C.q.x + ox, y, CZ + oz)
+        )
+          fill(C);
       if (!ready && fruit.all.filter(b => b.state !== 'gone').length < 22) {
-        const [sx, sy] = S.onScreen(READY + ox, y + T0[1], ZW),
-          far = Math.hypot(S.girl.x - READY - ox, S.girl.z - ZW) > 11,
-          out = far || sx < -60 || sy < -60 || sx > innerWidth + 60 || sy > innerHeight + 60;
-        if ((!seen || out) && !sim.balls.some(p => p.x > T1[0] - 0.1)) lay();
+        if (unseenAt(READY + ox, y + T0[1], ZW) && !sim.balls.some(p => p.x > T1[0] - 0.1)) lay();
       }
       v += (1 - v) * Math.min(1, dt * 0.45);
       const first = sim.balls.find(
@@ -822,7 +1044,9 @@ export function appleRun(S, o) {
       if (has && ask % 1.8 < dt) wave = Math.max(wave, 1);
       const goes =
         has ||
-        onIt.length ||
+        P.pour ||
+        P.sip ||
+        P.to !== P.down ||
         buckets.some(q => q.b) ||
         crates.some(C => C.t >= 0) ||
         sim.balls.some(p => p !== ready && (p.x > T1[0] - 0.1 || Math.hypot(p.vx, p.vh) > 0.1));
@@ -845,14 +1069,9 @@ export function appleRun(S, o) {
         }
       }
       if (!seen) return;
-      // the gutters under a finger, and everything that rolls
-      const a0 = gutters.map(G => G.a);
-      for (const G of gutters) {
-        G.a += (G.to - G.a) * Math.min(1, dt * 9);
-        G.g.rotation.z = G.a;
-      }
-      const still = [...troughWood, ...(ready ? [pegBoard] : [])];
-      sim.step(dt, k => [...still, ...gutters.flatMap((G, i) => gutterBoards(G.q, a0[i] + (G.a - a0[i]) * k))]);
+      // everything that rolls
+      const still = [...troughWood, ...(ready ? [pegBoard] : []), ...pressBoards(P.shut)];
+      sim.step(dt, () => still);
       for (const C of crates) C.sim.step(dt, () => C.boards);
       for (const p of [...sim.balls]) {
         const b = p.b;
@@ -862,8 +1081,6 @@ export function appleRun(S, o) {
         b.z += (ZW + 0.01 - b.z) * Math.min(1, dt * 9);
         if (p.knock > 0.9) {
           sfx.thud();
-          const G = gutters.find(q => p.on && p.on.gutter === q.q);
-          if (G) sfx.note(NOTE[G.i]);
         }
         p.knock = 0;
         if (p.off) {
@@ -873,15 +1090,10 @@ export function appleRun(S, o) {
           b.lift += p.off[1];
           if (Math.hypot(...p.off) < 0.01) p.off = null;
         }
-        if (p.x > RUN.gutters[1].x + RUN.gutters[1].L && Math.abs(p.x - SX) < 0.22 && p.h < SO.top + 0.4) {
-          // over the head of the gutter going south
-          sim.remove(p);
-          b.where = 'south';
-          onIt.push({ b, s: 0, v: 0, l: p.x - SX, vl: p.vx, h: p.h, vh: p.vh, turn: p.turn });
-        } else if (p.h < R + 0.02) leave(p);
+        if (p.h < R + 0.02) leave(p);
       }
-      rollSouth(dt);
-      // the crates: what lies in each, one that bursts, one that has just come full
+      stepPress(dt);
+      // the crates: what lies in each, one that bursts
       for (const C of crates) {
         const { q } = C;
         C.has = [...C.sim.balls];
@@ -912,7 +1124,6 @@ export function appleRun(S, o) {
           if (was < 0.5 && C.t >= 0.5) {
             // open it goes, and out they roll
             bursts++;
-            C.full = false;
             C.out = [...C.has].sort((a, b) => a.h - b.h);
             sfx.thud();
             sfx.boing();
@@ -940,14 +1151,6 @@ export function appleRun(S, o) {
         const to = C.t > 0.5 ? 1.5 : 0;
         C.open += (to - C.open) * Math.min(1, dt * (to ? 11 : 7));
         C.front.rotation.x = C.open + (to ? Math.exp(-(C.t - 0.5) * 5) * Math.sin((C.t - 0.5) * 22) * 0.18 : 0);
-        if (!C.full && C.t < 0 && C.has.length >= RUN.full && C.has.every(p => Math.hypot(p.vx, p.vh) < 0.2)) {
-          C.full = true;
-          filled++;
-          C.shake = 0.6;
-          sfx.chime();
-          S.confetti(q.x + ox, y + 0.8, CZ + oz + 0.2, ['#e98f8f', '#f2c65c', '#9ed9a0'], 16, S.starGeo, 2.2);
-          S.coins.reward('oogstmand', q.x + ox, y + 1, CZ + oz);
-        }
       }
     }
   };

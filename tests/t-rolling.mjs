@@ -1,102 +1,77 @@
-// The apple run's balls without the game (game/rolling.js): from the wheel's tip over the gutters into the crates, for every
-// way the two gutters can stand. No ball in wood or in another ball, none through a plank, all of them in a crate or at rest.
+// The juice press's balls without the game (game/rolling.js): tipped over the funnel's lip as from a basket, down the glass
+// tube and into the jar; then the same with the gate shut, and opened. None in the glass or in another ball.
 //   node tests/t-rolling.mjs
-import { rolling, RUN, gutterBoards, crateBoards } from '../game/rolling.js';
+import { rolling, RUN, pressBoards } from '../game/rolling.js';
 let bad = 0;
-const M = RUN.max;
-for (const a of [M, -M, 0])
-  for (const b of [M, -M, 0]) {
-    const W = rolling(RUN.r),
-      tilt = [a, b],
-      wood = () => [
-        ...RUN.gutters.flatMap((q, i) => gutterBoards(q, tilt[i])),
-        ...RUN.crates.flatMap(crateBoards),
-        { ax: -14, ah: -0.02, bx: -3, bh: -0.02, th: 0.02, still: true, grass: true }
-      ];
-    let deep = 0,
+const Q = RUN.press,
+  r = RUN.r;
+const say = (ok, ...a) => {
+  if (!ok) bad++;
+  console.log(ok ? 'ok  ' : 'FAIL', ...a);
+};
+for (const fps of [60, 30, 20])
+  for (const gap of [0.9, 2.6]) {
+    const W = rolling(r);
+    let n = 0,
+      deep = 0,
       over = 0,
-      hops = 0;
-    for (let f = 0; f < 60 * 22; f++) {
-      if (f % 78 === 0 && W.balls.length < 6) {
-        const q = RUN.gutters[0],
-          u = q.L - 0.16,
-          d = RUN.r + RUN.th;
-        // (onto the upper gutter as from a basket; tilted the other way none comes, so those start halfway)
-        const v = a > 0 ? u : 0;
-        W.add({
-          x: q.x + Math.cos(a) * v - Math.sin(a) * d,
-          h: q.h + Math.sin(a) * v + Math.cos(a) * d + W.balls.length * 0.001,
-          vx: a > 0 ? -1.2 : 0,
-          vh: 0
-        });
-      }
-      W.step(1 / 60, wood);
-      for (const p of W.balls) {
-        for (const s of wood()) {
-          const ex = s.bx - s.ax,
-            eh = s.bh - s.ah,
-            u = Math.max(0, Math.min(1, ((p.x - s.ax) * ex + (p.h - s.ah) * eh) / (ex * ex + eh * eh)));
-          deep = Math.max(deep, RUN.r + s.th - Math.hypot(p.x - s.ax - ex * u, p.h - s.ah - eh * u));
+      out = 0;
+    const run = (secs, shut, feed) => {
+      for (let f = 0; f < fps * secs; f++) {
+        if (n < feed && f % Math.round(fps * gap) === 0) {
+          n++;
+          W.add({ x: Q.x + Q.lip - 0.12, h: Q.top + 0.02 + r, vx: -1.1, vh: -0.2 });
         }
-        for (const q of W.balls) if (q !== p) over = Math.max(over, 2 * RUN.r - Math.hypot(p.x - q.x, p.h - q.h));
+        const wood = pressBoards(shut());
+        W.step(1 / fps, () => wood);
+        for (const p of W.balls) {
+          for (const s of wood) {
+            const ex = s.bx - s.ax,
+              eh = s.bh - s.ah,
+              u = Math.max(0, Math.min(1, ((p.x - s.ax) * ex + (p.h - s.ah) * eh) / (ex * ex + eh * eh)));
+            deep = Math.max(deep, r + s.th - Math.hypot(p.x - s.ax - ex * u, p.h - s.ah - eh * u));
+          }
+          for (const q of W.balls) if (q !== p) over = Math.max(over, 2 * r - Math.hypot(p.x - q.x, p.h - q.h));
+          if (p.h < Q.jar.floor || p.x < Q.jar.x - Q.jar.half || p.x > Q.x + Q.lip) out++;
+        }
       }
-    }
-    const where = W.balls.map(p => {
-        const c = RUN.crates.findIndex(q => Math.abs(p.x - q.x) < q.w / 2 && p.h < q.h + 0.3);
-        return c >= 0 ? 'c' + c : p.h < 0.2 ? 'grass' : p.h > 1.6 ? 'g0' : 'g1';
-      }),
-      fast = Math.max(...W.balls.map(p => Math.hypot(p.vx, p.vh)));
-    const fine = deep < 0.02 && over < 0.03 && fast < 0.15;
-    if (!fine) bad++;
-    console.log(
-      fine ? 'ok  ' : 'FAIL',
-      a,
-      b,
-      where.join(' '),
-      'deep',
-      deep.toFixed(3),
-      'over',
-      over.toFixed(3),
-      'v',
-      fast.toFixed(2),
+    };
+    const inside = () => W.balls.filter(p => p.x < Q.gate).length,
+      flat = () => W.balls.filter(p => p.x < Q.gate).every(p => p.h < Q.jar.floor + r + 0.05);
+    // three in, and the gate shuts behind the third
+    const gate = () => inside() >= Q.holds && !W.balls.some(p => Math.abs(p.x - Q.gate) < r + 0.03);
+    run(gap * 3 + 4, gate, 3);
+    say(
+      inside() === 3 && flat(),
+      fps,
+      gap,
+      'three side by side on its floor',
       W.balls.map(p => p.x.toFixed(2) + ',' + p.h.toFixed(2)).join(' ')
     );
+    // two more wait behind it
+    run(gap * 2 + 3, () => true, 5);
+    say(
+      inside() === 3 && W.balls.length === 5,
+      fps,
+      gap,
+      'two wait',
+      W.balls
+        .slice(3)
+        .map(p => p.x.toFixed(2) + ',' + p.h.toFixed(2))
+        .join(' ')
+    );
+    // the jar empty, the gate up: in they come
+    for (const p of W.balls.filter(q => q.x < Q.gate)) W.remove(p);
+    run(3, () => false, 0);
+    say(inside() === 2, fps, gap, 'and then come in');
+    say(
+      deep < 0.03 && over < 0.03 && !out,
+      fps,
+      gap,
+      'nothing through anything',
+      deep.toFixed(3),
+      over.toFixed(3),
+      out
+    );
   }
-// from a basket onto the upper gutter and down both, at a fast and at a slow picture rate: every one comes over the head of
-// the gutter going south, one after another
-for (const fps of [60, 30, 20]) {
-  const W = rolling(RUN.r),
-    [up, low] = RUN.gutters,
-    got = [];
-  let n = 0;
-  for (let f = 0; f < fps * 24; f++) {
-    if (f % Math.round(fps * 1.6) === 0 && n < 10) {
-      n++;
-      const u = up.L - 0.16,
-        a = RUN.max,
-        d = RUN.r + RUN.th;
-      W.add({
-        x: up.x + Math.cos(a) * u - Math.sin(a) * d,
-        h: up.h + Math.sin(a) * u + Math.cos(a) * d,
-        vx: -1.2,
-        vh: -0.2
-      });
-    }
-    W.step(1 / fps, () => [...gutterBoards(up, RUN.max), ...gutterBoards(low, -RUN.max)]);
-    for (const p of [...W.balls])
-      if (p.x > low.x + low.L && Math.abs(p.x - RUN.south.x) < 0.22 && p.h < RUN.south.top + 0.4) {
-        W.remove(p);
-        got.push(+p.h.toFixed(2));
-      }
-  }
-  const no = got.length < 10 || Math.min(...got) < RUN.south.top + 0.1;
-  if (no) bad++;
-  console.log(
-    no ? 'FAIL' : 'ok  ',
-    'onto the south gutter',
-    fps,
-    got.join(' '),
-    W.balls.map(p => [p.x.toFixed(2), p.h.toFixed(2)]).join(' | ')
-  );
-}
 console.log(bad ? bad + ' wrong' : 'all fine');
